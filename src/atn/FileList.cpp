@@ -25,10 +25,9 @@ public:
     int fn_8046F544(void* out, const char* dir, const char* ext, int flags); // inferred: files of the archives
 };
 } // namespace atn
-typedef atn::Loader Unk_8087F518;
-extern "C" Unk_8087F518* lbl_8087F518;
-extern "C" void fn_8046DD20(Unk_8087F518* mgr, void* data);
-extern "C" void* fn_8046DC5C(Unk_8087F518* mgr, const char* path, unsigned long* size, int align);
+extern "C" atn::Loader* lbl_8087F518;
+extern "C" void fn_8046DD20(atn::Loader* mgr, void* data);
+extern "C" void* fn_8046DC5C(atn::Loader* mgr, const char* path, unsigned long* size, int align);
 extern "C" char* strcpy(char* dst, const char* src);
 
 // inferred: DVDFileInfo of the RVL SDK (0x3C bytes; the length is at 0x34)
