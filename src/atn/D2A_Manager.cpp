@@ -26,9 +26,11 @@ struct Pad_unk;
 extern "C" Pad_unk* lbl_8087EF70;
 extern "C" unsigned int fn_800A58D0(Pad_unk* pad, int port); // inferred: classic controller in use
 
-struct TextMgr_unk;
-extern "C" TextMgr_unk* lbl_8087EEC8;
-extern "C" float fn_8006F17C(TextMgr_unk* mgr, wchar_t c, int arg, int font, float size); // inferred: char width
+namespace atn {
+class Font_unk; // inferred: the font of the texts (atn/Font_unk.h)
+}
+extern "C" atn::Font_unk* lbl_8087EEC8;
+extern "C" float fn_8006F17C(atn::Font_unk* mgr, wchar_t c, int arg, int font, float size); // inferred: char width
 
 // inferred: the texture loader of game/GimmickCommon.h (nonzero while loading)
 struct GimmickUvOwner_unk {

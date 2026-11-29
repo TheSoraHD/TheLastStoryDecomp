@@ -22,10 +22,11 @@ extern "C" unsigned long strlen(const char* s);
 extern "C" int sprintf(char* buf, const char* format, ...);
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 extern "C" int fn_8006BA30();                       // inferred: language (0 Japanese)
-// inferred: text manager (lbl_8087EEC8)
-struct SysTextMgr_unk;
-extern "C" SysTextMgr_unk* lbl_8087EEC8;
-extern "C" int fn_8006F2F0(SysTextMgr_unk* mgr, wchar_t* dst, const char* src, unsigned int size); // inferred: SJIS to wide
+namespace atn {
+class Font_unk; // inferred: the font of the texts (atn/Font_unk.h)
+}
+extern "C" atn::Font_unk* lbl_8087EEC8;
+extern "C" int fn_8006F2F0(atn::Font_unk* mgr, wchar_t* dst, const char* src, unsigned int size); // inferred: SJIS to wide
 extern "C" void DVDSetAutoFatalMessaging(int enable);
 extern "C" int DVDGetDriveStatus();
 extern "C" atn::Task* lbl_8087F530; // inferred: root task
