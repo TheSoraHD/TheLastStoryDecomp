@@ -2,6 +2,10 @@
 #define GAME_EM208QUEEN_H
 
 #include "game/EnemyTask.h"
+
+namespace atn {
+class D2A_Task;
+}
 #include "game/ResHandle.h"
 
 // inferred from __vt__10Em208Queen (0x80786860): the queen of the cannon battle (enemy id 4; the
@@ -66,7 +70,7 @@ public:
     int m152C;
     atn::Vector3 m1530; // inferred: jump velocity (state 7)
     int m153C;
-    atn::Task* m1540;   // inferred: d2anime "ui_point_slash.d2a" (made by fn_801F3FF8)
+    atn::D2A_Task* m1540;   // inferred: d2anime "ui_point_slash.d2a" (made by fn_801F3FF8)
     int m1544;          // inferred: set when a cannon shot reaches the queen (chr/ControlCannonLift.cpp)
     ResHandle m1548;    // inferred: debug menu group
     int m154C;          // inferred: "DebugDisp"

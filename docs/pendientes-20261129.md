@@ -63,6 +63,7 @@ Objetivos (se tachan al arreglarse):
 | 3af4d17 | `include/sdk/dvd.h` con `DVDCommandBlock`/`DVDFileInfo` del SDK: fuera las tres vistas (`DVDFileInfo_unk` de LoadManager_unk, FileList y AudioDevice.h, `DVDCommandBlock_unk`); la copia entera de AudioDevice da lo mismo. MP/Text fn_805061C8 93,21 -> 98,12 (solo por las etiquetas re-emparejadas) | 0 |
 | 7742803 | `atn::D2ATask_unk` (vista en `atn/D3Anime.h`) -> `atn::D2A_Task`: `D3Anime::GetTask`/`mTask`, CosEditProtector, CosEditPalette_unk, NewCampPartsStatus; D3Anime.h incluye D2A_Task.h (67 unidades re-emparejadas); 4 nombres con `8D2A_Task` | 0 |
 | 59f5a34 | NewCampPartsMapSelect/Item/Status: `NewCampMapCamp_unk`/`NewCampItemCamp_unk`/`NewCampStatusCamp_unk`/`NewCampStatusMember_unk` -> `NewCampTask` (`mOpen`, `m11F0`, `m1224` con `(int)size()`, `mCamera`, `m1350`) | 0 |
+| 44406cb | Vistas d2anime de NewCampParts (`NewCampHintD2A_unk`, `NewCampMapD2A_unk`, `NewCampOptionD2A_unk`, `NewCampStatusD2A_unk`, `NewCampTopLayout_unk`) -> `atn::D2A_Task` (`mLayout` = `&mData.m10`, como D2ACommonDialog) y `D2A_TaskInstanceBase<32,8>::mFrame`; `NewCampPartsOption::m174-m17C` y `NewCampPartsStatus::mSelect` tipados | 0 |
 
 ## Fuera y por que
 
