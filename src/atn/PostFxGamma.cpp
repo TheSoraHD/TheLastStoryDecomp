@@ -1,6 +1,7 @@
 // atn/PostFxGamma.cpp: gamma (tone) post effect: averages the luminance of the last frames on a 1x1
 // texture and maps the frame through a gamma ramp chosen by that luminance.
 #include "atn/PostFx.h"
+#include "atn/PostFxGamma.h"
 #include "atn/Texture_unk.h"
 #include "math/Vec.h"
 #include "atn/DrawHelper.h"
@@ -99,24 +100,6 @@ extern "C" void fn_800ACFC8(float m[2][3], int* exp) {
 
 namespace atn {
 
-class PostFxGamma : public IPostFx {
-public:
-    PostFxGamma();
-    virtual ~PostFxGamma() {}
-    virtual void vf10(RenderManager* view);
-    void fn_800AD340();
-    void fn_800AD484();
-    void fn_800AD648();
-
-    GammaParams_unk mParams;  // 0x004
-    GXTexObj mTex[8];         // 0x038: inferred: copies of the frame, smaller each time
-    Texture_unk mAverage;     // 0x138: inferred: 1x1 average luminance
-    int mNumFrames;           // 0x168: inferred: frames in mFrames
-    int mFrame;               // 0x16C: inferred: next entry of mFrames
-    Texture_unk mFrames[8];   // 0x170: inferred: luminance of the last frames
-    Texture_unk mLut;         // 0x2F0: inferred: 64x1 lookup table of this frame
-    Texture_unk mRamp;        // 0x320: inferred: 64x8 gamma ramps
-};
 
 PostFxGamma::PostFxGamma() : mNumFrames(0), mFrame(0) {
     mAverage.fn_800D5B58(1, 1, 1, 1, "AverageLum");

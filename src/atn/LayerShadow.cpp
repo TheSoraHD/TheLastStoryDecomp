@@ -42,16 +42,8 @@ extern "C" void fn_8006FE08(const atn::AABB_unk* box, unsigned int color);
 extern "C" void fn_800D5E18(float m[3][4], float t, float b, float l, float r, float scaleS, float scaleT,
                             float transS, float transT);
 
-namespace atn {
+#include "atn/PostFxManager.h"
 
-class PostFxManager {
-public:
-    void* fn_800A96AC(int width, int height, int format); // inferred: temporary texture
-};
-
-} // namespace atn
-
-extern "C" atn::PostFxManager* lbl_8087EF8C;
 
 // inferred: object of the render list; vf14 returns nonzero (and its bounds) when it casts a shadow
 struct ShadowObj_unk {

@@ -83,11 +83,7 @@
 #include "game/BattleCharaTask.h"
 #include "game/BattleEfp_unk.h"
 #include "game/ReplayBuffer.h"
-// inferred: post effect manager (atn/PostFx.h, which redefines atn::IRender here)
-namespace atn {
-class PostFxManager;
-}
-extern "C" atn::PostFxManager* lbl_8087EF8C;
+#include "atn/PostFxManager.h"
 
 extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes the task
 extern "C" GameTask* lbl_8087F430;
@@ -139,13 +135,6 @@ public:
 
 
 namespace atn {
-// inferred: motion blur post effect (class in atn/PostFxMotionBlur.cpp)
-class PostFxMotionBlur {
-public:
-    void fn_800AFEBC(int div);
-};
-} // namespace atn
-namespace atn {
 // inferred: cached composed texture (atn/CompositeIntensityTintMulti.cpp)
 struct CompositeCacheEntry_unk {
     void fn_800D8448(); // inferred: add a reference
@@ -153,11 +142,6 @@ struct CompositeCacheEntry_unk {
 };
 } // namespace atn
 
-// inferred: view of the post effect manager lbl_8087EF8C (motion blur at 0x118)
-struct PostFxMgrView_unk {
-    unsigned char m000[0x118];
-    atn::PostFxMotionBlur mMotionBlur;
-};
 
 // inferred: views of other singletons used by the constructor and the destructor
 struct Collision_unk {
@@ -450,7 +434,7 @@ GameTask::GameTask(atn::Task* parent, const Option& option)
         lbl_8087F048->fn_800F2C9C();
         lbl_8087F8A8->fn_8054A9A8();
     }
-    ((PostFxMgrView_unk*)lbl_8087EF8C)->mMotionBlur.fn_800AFEBC(IsSpecialField_unk(option.mType, option.mMap, option.mSub) ? 4 : 2);
+    lbl_8087EF8C->mMotionBlur.fn_800AFEBC(IsSpecialField_unk(option.mType, option.mMap, option.mSub) ? 4 : 2);
     fn_800EF588(option.mType, option.mMap);
     if (lbl_8087EE90 != 0 && lbl_8087F610 == 0) {
         const char* groups[2] = {"GROUP_SYSTEM", "GROUP_PC001"};
@@ -587,7 +571,7 @@ GameTask::~GameTask() {
             lbl_8087F018->m40E0[0] = 0;
         }
     }
-    ((PostFxMgrView_unk*)lbl_8087EF8C)->mMotionBlur.fn_800AFEBC(2);
+    lbl_8087EF8C->mMotionBlur.fn_800AFEBC(2);
 }
 
 // inferred: dungeon number of a map id ("dg01_00" -> 100; "dg09_xx01" adds the sub dungeon)
@@ -1431,7 +1415,7 @@ void GameTask::vf10() {
             }
             break;
         case 6:
-            ((PostFxMgrView_unk*)lbl_8087EF8C)
+            lbl_8087EF8C
                 ->mMotionBlur.fn_800AFEBC(IsSpecialField_unk(m550C.mType, m550C.mId, m550C.mSub) ? 4 : 2);
             fn_800EFA18(m550C.mType, m550C.mId);
             if (!fn_8036555C(m550C.mType, m550C.mId, m550C.mSub)) {

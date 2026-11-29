@@ -1,5 +1,6 @@
 // atn/PostFxBloom.cpp: efecto de post-proceso de resplandor (bloom).
 #include "atn/PostFx.h"
+#include "atn/PostFxBloom.h"
 #include "math/Vec.h"
 #include "atn/DrawHelper.h"
 #include "atn/RenderManager.h"
@@ -109,15 +110,6 @@ extern "C" void fn_800A981C(GXTexObj* src, void* dst, int width, int height, int
 
 namespace atn {
 
-class PostFxBloom : public IPostFx {
-public:
-    PostFxBloom();
-    virtual ~PostFxBloom() {}
-    virtual void vf10(RenderManager* view);
-
-    GXTexObj m04;
-    GXTexObj m24;
-};
 
 PostFxBloom::PostFxBloom() {}
 

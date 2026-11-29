@@ -5,6 +5,7 @@
 #include "atn/RenderManager.h"
 #include "atn/PostFxManager.h"
 #include "atn/IRender.h"
+#include "atn/IPostFx.h"
 
 // inferred: render manager (lbl_8087EEE0; see atn/Layer2DBlur.cpp)
 struct PostFxRenderMgr_unk {
@@ -20,8 +21,6 @@ extern "C" void fn_80075DEC(PostFxRenderMgr_unk* mgr);  // inferred: restores th
 
 namespace atn {
 
-// inferred: base of the post effects (only its RTTI is known, emitted by atn/PostFxBloom.cpp)
-class IPostFx : public IRender {};
 
 
 } // namespace atn

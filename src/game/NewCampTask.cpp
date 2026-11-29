@@ -323,13 +323,7 @@ void NewCampTask::vf14() {
 
 extern "C" int fn_80219544(int member); // inferred: character id of a party member
 extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
-namespace atn {
-// inferred: only the member used here (atn/PostFx.h clashes with atn/IRender.h)
-class PostFxManager {
-public:
-    void fn_800A97C4();
-};
-} // namespace atn
+#include "atn/PostFxManager.h"
 extern "C" atn::PostFxManager* fn_804ABF20(); // inferred: post effect manager
 
 extern "C" PlayerManager* lbl_8087F8A0;
@@ -534,7 +528,6 @@ void NewCampTask::fn_8052C9C4() {
 }
 
 extern "C" void fn_8036E624(GameTask* task); // inferred: defined in game/GameTask.cpp
-extern "C" atn::PostFxManager* lbl_8087EF8C;  // inferred: post effect manager (returned by fn_804ABF20)
 extern "C" int fn_800CB58C(atn::SoundRef* sound);                     // inferred: the sound is playing
 extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int detach); // inferred: stops the sound
 

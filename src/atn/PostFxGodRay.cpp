@@ -1,6 +1,7 @@
 // atn/PostFxGodRay.cpp: light shaft post effect (radial blur of the bright parts of the frame from the
 // screen position of the light).
 #include "atn/PostFx.h"
+#include "atn/PostFxGodRay.h"
 #include "atn/Texture_unk.h"
 #include "atn/LoadHandle.h"
 #include "atn/Sphere.h"
@@ -27,11 +28,6 @@ struct GimmickUvOwner_unk {
 };
 extern "C" void fn_800D594C(atn::Texture_unk* tex, const char* path); // inferred: loads a texture file
 
-// inferred: float color (names invented)
-struct GodRayColor_unk {
-    GodRayColor_unk(float r_, float g_, float b_, float a_) : r(r_), g(g_), b(b_), a(a_) {}
-    float r, g, b, a;
-};
 
 extern "C" RenderSetting_unk* lbl_8087EFA8;
 
@@ -217,22 +213,6 @@ inline bool IsZero2_unk(const Vector3& v) {
 
 namespace atn {
 
-class PostFxGodRay : public IPostFx {
-public:
-    PostFxGodRay();
-    virtual ~PostFxGodRay() {}
-    virtual void vf10(RenderManager* view);
-    int fn_800AEF4C();
-    void fn_800AEF68();
-
-    GodRayParam_unk* mParams; // 0x04
-    GXTexObj m08;              // 0x08
-    GodRayColor_unk mColor;    // 0x28: inferred: current color (follows mParams->mColor)
-    Texture_unk mRamp;         // 0x38: inferred: depth ramp
-    float m68;
-    Vector2_unk mScreen;       // 0x6C: inferred: screen position of the light (0-1)
-    float mIntensity;          // 0x74
-};
 
 PostFxGodRay::PostFxGodRay()
     : mParams(0), mColor(0.0f, 0.0f, 0.0f, 0.0f), m68(0.0f), mScreen(0.5f, 0.5f), mIntensity(0.0f) {

@@ -59,12 +59,7 @@ extern "C" atn::Loader* lbl_8087F518;
 extern "C" WPad_unk* lbl_8087F018;
 
 
-namespace atn {
-class PostFxManager {
-public:
-    static void fn_800A8FF0(Task* parent);
-};
-} // namespace atn
+#include "atn/PostFxManager.h"
 
 namespace atn {
 struct GraphicsDevice_unk;

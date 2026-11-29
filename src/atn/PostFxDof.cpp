@@ -1,6 +1,7 @@
 // atn/PostFxDof.cpp: depth of field post effect (blurred copy of the frame mixed by a depth lookup table).
 #include "atn/RenderSetting_unk.h"
 #include "atn/PostFx.h"
+#include "atn/PostFxDof.h"
 #include "atn/MemoryManager.h"
 #include "atn/DrawHelper.h"
 #include "atn/RenderManager.h"
@@ -27,23 +28,6 @@ extern "C" void fn_800A981C(GXTexObj* src, void* dst, int width, int height, int
 
 namespace atn {
 
-class PostFxDof : public IPostFx {
-public:
-    PostFxDof();
-    virtual ~PostFxDof() {}
-    virtual void vf10(RenderManager* view);
-    void fn_800ACCB8();
-
-    int m04;        // 0x04: inferred: last mE0
-    GXTexObj m08;   // 0x08
-    GXTexObj m28;   // 0x28
-    GXTexObj m48;   // 0x48: inferred: depth lookup table (256x256 IA8)
-    void* mTable;   // 0x68
-    int m6C;        // 0x6C: inferred: table built for these depths
-    int m70;
-    int m74;
-    int m78;
-};
 
 PostFxDof::PostFxDof() : m6C(-1), m70(-1), m74(-1), m78(-1) {
     unsigned int size = GXGetTexBufferSize(0x100, 0x100, 1, 0, 0);

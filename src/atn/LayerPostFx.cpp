@@ -19,15 +19,7 @@ struct RenderState {
     atn::Vec2f m58;
 };
 
-namespace atn {
-// inferred: see atn/LinearAllocator.cpp
-class PostFxManager {
-public:
-    void fn_800A9788();
-    void fn_800A9794();
-};
-} // namespace atn
-extern "C" atn::PostFxManager* lbl_8087EF8C;
+#include "atn/PostFxManager.h"
 extern "C" RenderState* lbl_8087EEE0;
 extern "C" void fn_80071E04(RenderState*);
 extern "C" void fn_80076174(RenderState*, int);
