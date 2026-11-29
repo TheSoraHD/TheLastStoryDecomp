@@ -65,6 +65,7 @@ Objetivos (se tachan al arreglarse):
 | 59f5a34 | NewCampPartsMapSelect/Item/Status: `NewCampMapCamp_unk`/`NewCampItemCamp_unk`/`NewCampStatusCamp_unk`/`NewCampStatusMember_unk` -> `NewCampTask` (`mOpen`, `m11F0`, `m1224` con `(int)size()`, `mCamera`, `m1350`) | 0 |
 | 44406cb | Vistas d2anime de NewCampParts (`NewCampHintD2A_unk`, `NewCampMapD2A_unk`, `NewCampOptionD2A_unk`, `NewCampStatusD2A_unk`, `NewCampTopLayout_unk`) -> `atn::D2A_Task` (`mLayout` = `&mData.m10`, como D2ACommonDialog) y `D2A_TaskInstanceBase<32,8>::mFrame`; `NewCampPartsOption::m174-m17C` y `NewCampPartsStatus::mSelect` tipados | 0 |
 | 8fa5475 | Em001Necromancer `NecroD2A_unk` y Em208Queen `QueenD2A_unk` -> `atn::D2A_Task` (`m15BC`/`m1540` tipados; `IsEnd_unk` el de D2A_Task) | 0 |
+| 6d5e364 | MP/Popup: `PopupD2A_unk` (Popup.h), `PopupTask_unk` y la redeclaracion local de `atn::D2A_Task` -> `atn::D2A_Task` real; `PopupItem_unk` -> `gmk::DropItem::mSlot` | 0 |
 
 ## Fuera y por que
 

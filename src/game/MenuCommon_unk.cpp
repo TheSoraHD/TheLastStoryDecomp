@@ -1,3 +1,4 @@
+#include "db/ItemParam_unk.h"
 // inferred file name (splits-auto): shared menu helpers (texts of the message manager, system sounds,
 // item category table, colors). The real name is unknown.
 #include "std/string.h"
@@ -25,13 +26,6 @@ extern "C" MenuMsgTable_unk* lbl_8087F1E4;
 extern "C" int fn_800DD3FC(wchar_t* dst, const wchar_t* fmt, ...); // inferred: swprintf
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: plays a sound
 
-// inferred: item data read by fn_8011728C/fn_801173A8 (class unknown)
-struct MenuItem_unk {
-    int m00;
-    int m04; // inferred: item id
-    unsigned char m08[0xBC - 0x08];
-    short mBC; // inferred: item kind
-};
 
 // inferred: color with a constructor (initialized by the __sinit)
 struct MenuColor_unk {
@@ -135,12 +129,12 @@ extern "C" atn::SoundRef fn_80117228(int id) {
 }
 
 // inferred: whether `item` belongs to category `category` (99 and 98 are special)
-extern "C" int fn_8011728C(int category, MenuItem_unk* item) {
+extern "C" int fn_8011728C(int category, ItemParamEntry_unk* item) {
     if (item == 0) {
         return 0;
     }
     if (category == 99) {
-        if (0x26D <= item->m04 && item->m04 <= 0x270) {
+        if (0x26D <= item->mId && item->mId <= 0x270) {
             return 1;
         }
     } else if (category == 98) {
@@ -163,7 +157,7 @@ extern "C" int fn_8011728C(int category, MenuItem_unk* item) {
 }
 
 // inferred: order of the category of `item` (100 if none)
-extern "C" int fn_801173A8(MenuItem_unk* item) {
+extern "C" int fn_801173A8(ItemParamEntry_unk* item) {
     if (item == 0) {
         return 100;
     }
