@@ -185,6 +185,7 @@ extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float
 extern "C" TacView* lbl_8087F9F8; // inferred: the tactical view
 #include "game/TownTask.h"
 #include "game/MiniMapTask.h"
+#include "MP/Manager2.h"
 extern "C" int fn_8006AA20(const char* path); // inferred: the file exists
 extern "C" void fn_800EFA18(int type, int map);
 extern "C" int fn_800A555C(void* obj, int a, int b);
@@ -4106,82 +4107,7 @@ void GameTask::fn_803727DC() {
 #define GT_ASSERT_UNK(x) ((void)0)
 
 // inferred: multiplayer session (lbl_8087F610; layout from MP/D2AMpMenuResult.cpp); names invented
-struct MpMember_unk {
-    EnemyTask* mChara; // inferred: character of the member
-    unsigned char m04[0xD5C - 4];
-};
-struct MpRoom_unk {
-    unsigned char m00[8];
-    atn::FixedArray_unk<MpMember_unk, 4> mMembers; // 0x08
-};
-struct MpArena_unk {
-    unsigned char m0000[0x2B80];
-    MpRoom_unk mRoom; // 0x2B80
-    MpRoom_unk* GetRoom_unk() {
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        return &mRoom;
-    }
-};
-extern "C" void fn_804DA3F4(MpArena_unk* arena); // inferred: ends the session battle
+extern "C" void fn_804DA3F4(MP::Manager2* s); // inferred: ends the session battle
 extern "C" SkillEffectManager* lbl_8087F9E8;
 // inferred: global accessors (weak copies of other files, called out of line by fn_803729B4)
 extern "C" inline atn::EffectManager* fn_800F7FA0() {
@@ -4283,8 +4209,8 @@ inline BattleTask* fn_8013A194() {
 inline void* fn_801404F8() {
     return lbl_8087EE98;
 }
-extern "C" inline MpArena_unk* fn_800F7F90() {
-    return (MpArena_unk*)lbl_8087F610;
+extern "C" inline MP::Manager2* fn_800F7F90() {
+    return lbl_8087F610;
 }
 
 extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
@@ -4403,11 +4329,11 @@ void GameTask::fn_803729B4(CharaTask* chara) {
         }
     }
     std::vector<EnemyTask*> list;
-    MpRoom_unk* room = fn_800F7F90()->GetRoom_unk();
-    atn::FixedArray_unk<MpMember_unk, 4>& members = room->mMembers;
+    PPResult_unk* room = fn_800F7F90()->GetResult_unk();
+    PPRanking_unk& members = room->m08;
     for (unsigned int i = 0; i < members.size(); i++) {
-        if (members[i].mChara != 0) {
-            list.push_back(members[i].mChara);
+        if (members[i].mRef.mChara != 0) {
+            list.push_back(static_cast<EnemyTask*>(members[i].mRef.mChara));
         }
     }
     mFinish.fn_803786F0();

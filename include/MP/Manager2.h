@@ -495,6 +495,71 @@ struct Manager2 : public atn::Task {
         }
         return r;
     }
+    // inferred: the result block (weak copy 0x8037308C of game/GameTask, also called by atn/PacketPack); the empty
+    // asserts put it over the inlining budget (as the original, called out of line); name invented
+    PPResult_unk* GetResult_unk() {
+        MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
+        MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
+        MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
+        MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
+        MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
+        MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
+        MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
+        MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
+        MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
+        MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
+        MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
+        MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
+        MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
+        MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
+        MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
+        MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
+        MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
+        MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
+        MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
+        MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
+        MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
+        MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
+        MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
+        MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
+        MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
+        MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
+        MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
+        MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
+        MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
+        MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
+        MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
+        MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
+        MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
+        MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
+        MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
+        MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
+        MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
+        MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
+        MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
+        MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
+        MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
+        MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
+        MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
+        MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
+        MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
+        MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
+        MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
+        MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
+        MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
+        MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
+        MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
+        MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
+        MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
+        MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
+        MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
+        MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
+        MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
+        MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
+        MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
+        MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
+        return &m2B80;
+    }
     // inferred: empty asserts: atn/PacketPack vf10 is over the inlining budget and calls this accessor out of line
     int GetM50C_unk() const {
         MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0); MP2_ASSERT_UNK(this != 0);
