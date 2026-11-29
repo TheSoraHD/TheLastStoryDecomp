@@ -331,17 +331,8 @@ int Inventory::AddItem(int id, int num, int a2, int a3, int* out, int a5, int a6
 }
 
 // inferred: drop tables (db, as in gmk/TreasureBox.cpp; names invented)
-struct ItemEntry_unk {
-    int mId;
-    int mCount;
-    int m08;
-};
-struct ItemTable_unk {
-    int m00;
-    ItemEntry_unk* mEntries; // 0x04
-};
-extern "C" ItemTable_unk* fn_8021E444(int table);
-extern "C" int fn_8021E5A4(ItemTable_unk* table, int flags); // inferred: draws an entry
+#include "db/TreasureBoxTable_unk.h"
+extern "C" int fn_8021E5A4(TreasureBox_unk* table, int flags); // inferred: draws an entry
 extern "C" HitInfo_unk* fn_80219E6C(int id);                // inferred: bullet data by id
 class BattleTask;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
@@ -360,7 +351,7 @@ extern "C" int fn_80444EFC(CharaTask* chara);
 // function (stack frame 0x80) and shares the final `return 1`
 extern "C" int fn_80444020(Inventory* inventory, int table, int message, int index, CharaTask* chara, int arg,
                            int* outCode, int* outCount, int* outAdded) {
-    ItemTable_unk* t = fn_8021E444(table);
+    TreasureBox_unk* t = fn_8021E444(table);
     if (t == 0) {
         return 0;
     }
@@ -368,14 +359,14 @@ extern "C" int fn_80444020(Inventory* inventory, int table, int message, int ind
     if (i < 0) {
         return 0;
     }
-    ItemEntry_unk* entry = &t->mEntries[i];
+    TreasureItem_unk* entry = &t->mItems[i];
     ItemParamEntry_unk* item = fn_80211480(entry->mId);
     if (item == 0) {
         inventory->AddItem(1, 1, 1, 0, 0, 1, 1);
         return 1;
     }
     int code = entry->mId;
-    int count = entry->mCount;
+    int count = entry->mNum;
     if ((int)item->mItemKind == 3 || (item->mAC & 0x100) == 0x100) {
         CharaTask* leader = lbl_8087F8A0->mHead;
         HitInfo_unk* hit = item->mC4 > 0 ? fn_80219E6C(item->mC4) : 0;

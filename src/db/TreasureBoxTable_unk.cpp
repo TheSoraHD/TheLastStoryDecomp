@@ -22,25 +22,7 @@ extern "C" atn::Loader* lbl_8087F518;
 extern "C" void* fn_8046DC5C(atn::Loader* mgr, const char* path, unsigned long* size, int align);
 extern "C" void fn_8046DD20(atn::Loader* mgr, void* data);
 
-// inferred: one item of a treasure box (0xC bytes); inline constructor emitted out of line
-// (fn_8021E42C) for __construct_new_array
-struct TreasureItem_unk {
-    TreasureItem_unk() : mId(0), mNum(0), mRate(0.0f) {}
-
-    int mId;
-    int mNum;
-    float mRate; // inferred: relative chance
-};
-
-// inferred: one treasure box (0xC bytes, "begin" .. "end" block of up to 16 items); inline
-// constructor emitted out of line (fn_8021E41C)
-struct TreasureBox_unk {
-    TreasureBox_unk() : mId(0), mCount(0) {}
-
-    int mId;
-    TreasureItem_unk* mItems;
-    unsigned int mCount;
-};
+#include "db/TreasureBoxTable_unk.h"
 
 static const char sFileNameStr[] = "/boot/treasure_box_table.csv";
 static const char* const sFileName = sFileNameStr; // inferred: .rodata array + .sdata2 pointer

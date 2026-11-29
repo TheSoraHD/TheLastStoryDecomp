@@ -26,17 +26,8 @@ extern "C" void fn_80232B7C(void* owner, int arg);
 class GameTask;
 extern "C" GameTask* lbl_8087F430; // inferred: field object
 // inferred: item tables (names invented)
-struct ItemEntry_unk {
-    int mId;
-    int mCount;
-    int m08;
-};
-struct ItemTable_unk {
-    int m00;
-    ItemEntry_unk* mEntries; // 0x04
-};
-extern "C" ItemTable_unk* fn_8021E444(int table);
-extern "C" int fn_8021E5A4(ItemTable_unk* table, int flags); // inferred: draws an entry
+#include "db/TreasureBoxTable_unk.h"
+extern "C" int fn_8021E5A4(TreasureBox_unk* table, int flags); // inferred: draws an entry
 extern "C" void fn_80445130(void* mgr, int* id, int* count, int arg);
 extern "C" int fn_80450B84(int table, int arg1, int arg2);
 extern "C" void* fn_80211480(int id); // inferred: item data
@@ -239,7 +230,7 @@ int TreasureBox::vf40(GimmickMsg_unk* msg) {
         mModel.fn_80097C08(0, 0, 0, 1, 1, 1.0f, 0.1f);
         mModel.mTracks[0].m0C = 1.0f;
         fn_800C344C(sOpenSound, &m6C, 0, -1, 1.0f);
-        ItemTable_unk* table = 0;
+        TreasureBox_unk* table = 0;
         int id = 0;
         void* item = 0;
         int count = 0;
@@ -249,9 +240,9 @@ int TreasureBox::vf40(GimmickMsg_unk* msg) {
         if (table != 0) {
             mItem = fn_8021E5A4(table, (Inventory::instance_ != 0 ? Inventory::instance_->fn_8044909C() : 0) | 1);
             if (mItem >= 0) {
-                ItemEntry_unk* entry = &table->mEntries[mItem];
+                TreasureItem_unk* entry = &table->mItems[mItem];
                 id = entry->mId;
-                count = entry->mCount;
+                count = entry->mNum;
                 mFirst = fn_80450B84(mData->mTable, 0, 1);
                 if (Inventory::instance_ != 0) {
                     fn_80445130(Inventory::instance_, &id, &count, 1);

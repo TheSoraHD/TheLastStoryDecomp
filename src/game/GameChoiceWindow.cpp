@@ -156,18 +156,9 @@ int GameMessageList::fn_803B3CA8() {
 }
 
 // inferred: item tables of fn_8021E444 (names invented; game/TreasureBox reads the same entries)
-struct GameChoiceItem_unk {
-    int mId;
-    int mCount;
-};
-struct GameChoiceItemTable_unk {
-    int m00;
-    GameChoiceItem_unk* mEntries; // 0x04
-    int mNumEntries;              // 0x08
-};
 extern "C" void itow(int value, wchar_t* buf, int radix);
 extern "C" const wchar_t* const* fn_80211480(int id);          // inferred: item data (+0x08: name)
-extern "C" GameChoiceItemTable_unk* fn_8021E444(int table);    // inferred: item table
+#include "db/TreasureBoxTable_unk.h"
 extern "C" int fn_80444CF8(wchar_t* buf, int id, int count, int arg); // inferred: text of an item
 
 // inferred: item data of fn_80211480: the name is the third word (name invented)
@@ -228,14 +219,14 @@ extern "C" int fn_803B3D2C(std::basic_string<wchar_t>* text) {
             break;
         }
         case L'T': {
-            GameChoiceItemTable_unk* table = fn_8021E444(value);
-            if (table != 0 && table->mNumEntries != 0) {
-                GameChoiceItem_unk* entry = table->mEntries;
+            TreasureBox_unk* table = fn_8021E444(value);
+            if (table != 0 && table->mCount != 0) {
+                TreasureItem_unk* entry = table->mItems;
                 wchar_t buf[0x100];
                 memset(buf, 0, sizeof(buf));
                 int count = 1;
                 if (entry->mId == 0x2714 || entry->mId == 0x2719) {
-                    count = entry->mCount;
+                    count = entry->mNum;
                 }
                 if (fn_80444CF8(buf, entry->mId, count, 1) != 0) {
                     repl += buf;
