@@ -1,4 +1,5 @@
 #include "game/PlayerManager.h"
+#include "db/HateParam_unk.h"
 #include "game/PlayerTask.h"
 #include "game/ChaseManager.h"
 #include "atn/GraphicsDevice.h"
@@ -8769,17 +8770,11 @@ void CharaTask::fn_80164DCC(int arg) {
     lbl_8087F048->fn_8010652C(this);
 }
 
-// inferred: returns a record whose m4C is compared with the shade timer (unknown type)
-struct Record80210220_unk {
-    unsigned char m00[0x4C];
-    int m4C;
-};
-extern "C" Record80210220_unk* fn_80210220(int id);
 
 // inferred: remaining shade time (0 without a shade)
 int CharaTask::fn_80164EF4() {
     if (mFlag28) {
-        Record80210220_unk* rec = fn_80210220(lbl_8087F0A8->mParamIndex);
+        HateParamEntry_unk* rec = fn_80210220(lbl_8087F0A8->mParamIndex);
         int elapsed = (int)mFC8.z;
         return rec->m4C - elapsed;
     }

@@ -1,4 +1,5 @@
 #include "atn/RenderSetting_unk.h"
+#include "db/HateParam_unk.h"
 #include "game/GameConfig_unk.h"
 #include "macros.h"
 #include "chr/ControlAttractHateCharge.h"
@@ -27,18 +28,6 @@ extern "C" void* lbl_8087F610; // inferred: arena mode (as in game/CharaTask.cpp
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" RenderSetting_unk* lbl_8087EFA8;
-// inferred: record returned by fn_80210220 (as in game/CharaTask.cpp); names invented
-struct Record80210220_unk {
-    unsigned char m00[0x1C];
-    int m1C;
-    unsigned char m20[0x28 - 0x20];
-    int m28;
-    int m2C;
-    unsigned char m30[0x48 - 0x30];
-    int m48;
-    int m4C;
-};
-extern "C" Record80210220_unk* fn_80210220(int id);
 // inferred: sound effects of chr::ControlAttractHateCharge (start and end)
 static const char* const sSe[] = {"SE_BTCOM_026", "SE_BTCOM_040"};
 
@@ -66,7 +55,7 @@ int ControlAttractHateCharge::vf0C() {
     if (mTime <= 0.0f) {
         if (mChara->fn_8016DCD4()) {
             GameConfig_unk* settings = lbl_8087F0A8;
-            Record80210220_unk* rec = fn_80210220(settings->mParamIndex);
+            HateParamEntry_unk* rec = fn_80210220(settings->mParamIndex);
             const atn::Vector3* pos = &mChara->mPos;
             fn_800C344C(sSe[1], pos, 0, -1, 1.0f);
             mChara->mFlag27 = 0;
