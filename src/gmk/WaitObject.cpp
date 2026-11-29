@@ -70,13 +70,6 @@ extern "C" void fn_80088724(void* group, const char* name, atn::Vector3* value, 
 extern "C" void fn_80087994(void* group, const char* name, int* value, void* func, void* arg);
 extern "C" void fn_8008771C(void* group, const char* name, float* value, float min, float max, float step, void* func,
                             void* arg);
-// inferred: collision target of a state (the collision of mStates[]: position at 0x3C, radius at
-// 0x48)
-struct WaitTarget_unk {
-    unsigned char m00[0x3C];
-    atn::Vector3 mPos; // 0x3C
-    float mRadius;     // 0x48
-};
 
 namespace gmk {
 
@@ -489,7 +482,7 @@ int WaitObject::vf44(GimmickHitMsg_unk* msg) {
         BattleTask* mgr = lbl_8087F048;
         int bullet = (int)((WaitArea_unk*)t->m08)->mValue;
         if (mgr != 0 && bullet > 0 && hit->mId != bullet) {
-            atn::Vector3 pos = ((WaitTarget_unk*)GetColli_unk(m54))->mPos;
+            atn::Vector3 pos = ((atn::ColliSphere*)GetColli_unk(m54))->mSphere.mCenter;
             atn::Vector3 rot(0.0f, 0.0f, 0.0f);
             mgr->fn_800FAB80(0, fn_80219E6C(bullet), mgr->fn_800F8548(), &pos, &rot, 0, 30, -1, -1, 0.0f, 1.0f);
         }
@@ -606,16 +599,16 @@ atn::ColliBase* WaitObject::vf50() {
 }
 
 atn::Vector3 WaitObject::vf54() {
-    WaitTarget_unk* target = (WaitTarget_unk*)vf50();
+    atn::ColliSphere* target = (atn::ColliSphere*)vf50();
     if (target != 0) {
-        return target->mPos;
+        return target->mSphere.mCenter;
     }
     return lbl_807C7030;
 }
 
 float WaitObject::vf58() {
-    WaitTarget_unk* target = (WaitTarget_unk*)vf50();
-    return target != 0 ? target->mRadius : 0.0f;
+    atn::ColliSphere* target = (atn::ColliSphere*)vf50();
+    return target != 0 ? target->mSphere.mRadius : 0.0f;
 }
 
 int WaitObject::vf5C() {
@@ -648,8 +641,8 @@ void WaitObject::vf6C(void* menu) {
             char sub[0x40];
             sprintf(sub, "targetCollision%d", i);
             void* target = fn_8008937C(group, sub);
-            fn_80087E9C(target, "pos", &((WaitTarget_unk*)mStates[i].mColli)->mPos, -9999.0f, 9999.0f, 0.25f, 0, 0);
-            fn_8008771C(target, "radius", &((WaitTarget_unk*)mStates[i].mColli)->mRadius, -9999.0f, 9999.0f, 0.25f, 0,
+            fn_80087E9C(target, "pos", &((atn::ColliSphere*)mStates[i].mColli)->mSphere.mCenter, -9999.0f, 9999.0f, 0.25f, 0, 0);
+            fn_8008771C(target, "radius", &((atn::ColliSphere*)mStates[i].mColli)->mSphere.mRadius, -9999.0f, 9999.0f, 0.25f, 0,
                         0);
         }
     }
