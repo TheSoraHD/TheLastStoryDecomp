@@ -1,6 +1,7 @@
 // Camera of the field (GameCamera, GameTask + 0x6C). Two stick modes (0x80384188, 0x80385B48) are still missing,
 // so the unit is not linked.
 #include "game/GameCamera.h"
+#include "atn/XsfCurveSet_unk.h"
 #include "game/GameScene.h"
 #include "game/CharaManager.h"
 #include "game/GameConfig_unk.h"
@@ -29,7 +30,7 @@
 
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 extern "C" GameConfig_unk* lbl_8087F0A8;
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" GameTask* lbl_8087F430; // inferred: the field
 struct ColliManager_unk;
@@ -133,7 +134,7 @@ GameCamera::GameCamera()
       m84C(0.0f, 0.0f, 0.0f), m858(0), m880(0), m884(0.0f, 0.0f, 0.0f), m890(0.0f, 0.0f, 0.0f), m89C(0),
       m8A0(3.1415927f), m8A4(0.0f, 0.0f, 0.0f), m8B0(0.0f, 0.0f, 0.0f), m8BC(0.0f, 0.0f, 0.0f), m8C8(0.0f), m8CC(0),
       m8D0(-1), m8D4(0), m8D8(0.03f), m8DC(16.0f), m8E0(1), m8E4(0), m8E8(0), m8EC(0), m8F0(0), m8F4(0), m8F8(0.0f),
-      m8FC(1.0f), m910(0), m911(0), m914(0), m918(15), m91C(0.0f, 0.0f, 0.0f), m928(0.0f, 0.0f, 0.0f),
+      m8FC(1.0f), mTarget(),
       m93C(0.0f, 0.0f, 0.0f), m948(0.0f, 0.0f, 0.0f), m954(0.0f), m958(0.0f), m95C(1.0f), m96C(0.0f), m970(0.0f),
       m974(0.0f), m984(0), m988(0.0f), m9EC(0.25f), m9F0(10), m9F4(1), mA04(0.6981317f), mA08(15), mA0C(0.0f),
       mA10(0.0f), mA14(0.0f), mA18(0.0f), mA1C(0.0f), mC14(-1.0f), mC1C(0.0f), mC20(0), mC84(0), mCA0(0.0f, 0.0f),
@@ -589,11 +590,11 @@ void GameCamera::fn_8037F744() {
     if (mShake.mFrame < mShake.mLength) {
         mShake.mFrame++;
     }
-    if (m910 != 0) {
-        m914 = m914 + 1 < m918 ? m914 + 1 : m918;
+    if (mTarget.m00 != 0) {
+        mTarget.m04 = mTarget.m04 + 1 < mTarget.m08 ? mTarget.m04 + 1 : mTarget.m08;
     } else {
-        int n = m914 - 2;
-        m914 = n > 0 ? n : 0;
+        int n = mTarget.m04 - 2;
+        mTarget.m04 = n > 0 ? n : 0;
     }
 }
 
@@ -690,8 +691,10 @@ extern "C" atn::Vector3 fn_805B81F0(const TownTask* town, int x, int z); // infe
 extern "C" double asin(double x);
 extern "C" int fn_800A58D0(void* pad, int port);             // inferred: classic controller connected
 extern "C" int fn_800A55D4(void* pad, int port, int button); // inferred: button held
-struct MpSession_unk;
-extern "C" MpSession_unk* lbl_8087F610; // inferred: multiplayer session (only tested against 0 here)
+namespace MP {
+struct Manager2; // MP/Manager2.h
+}
+extern "C" MP::Manager2* lbl_8087F610; // inferred: multiplayer session (only tested against 0 here)
 extern "C" atn::Vector3 lbl_807C7030;   // inferred: zero vector
 
 // inferred: the stick s left the direction of one of the last three frames (name invented)
@@ -2488,21 +2491,21 @@ void GameCamera::fn_80389884(int mode) {
     m804 = mode;
 }
 
-// inferred: default mode: when coming from mode 4 with the camera box flag m910 (and the character without
+// inferred: default mode: when coming from mode 4 with the camera box flag mTarget.m00 (and the character without
 // m648) the render camera blends back from the current one (mA20, weight 1 decreased by 0.1); when coming from
 // the event camera (mode 10) with its timer m424 running, the default camera is blended from the saved one (at
 // once when the two horizontal directions of view differ by more than 45 degrees); m98C is cleared
 // NONMATCHING: 90.7% - registers of the copy of the camera (as fn_80392D2C) and stack slots and registers of the
 // two blends (as fn_8038C928)
 void GameCamera::fn_80389A00(const CharaTask* chara) {
-    if (m800 == 4 && chara->m648 == 0 && m910 != 0) {
+    if (m800 == 4 && chara->m648 == 0 && mTarget.m00 != 0) {
         mA20 = mCamera;
         mC14 = 1.0f;
         mC18 = 0.1f;
         m800 = m7FC;
         fn_8037EF48(const_cast<CharaTask*>(chara), 1, 1, -1.0f);
         m834 = 0;
-        m914 = m918;
+        mTarget.m04 = mTarget.m08;
         fn_80392964(1, 1, 1, 1);
     } else if (m800 != 10 || !m424.fn_803829C0()) {
         if ((unsigned int)(m800 - 13) > 2 && (unsigned int)(m800 - 10) > 1 && m800 != 2) {
@@ -4089,12 +4092,6 @@ void GameCamera::fn_80390A88() {
 }
 
 
-// inferred: xsca camera curves (as in game/NewCampTask.cpp and game/Em309Ghoul.cpp)
-struct XsfCurveSet_unk {
-    void fn_805BF410(float time, float* out, int x, int y, int z);
-    unsigned char m00[0x14];
-    float mLength; // 0x14
-};
 struct Xsca_unk {
     XsfCurveSet_unk* fn_805BDCBC(unsigned int index);
 };
@@ -4116,7 +4113,7 @@ void GameCamera::fn_803918EC() {
         scale = 0.0f;
     }
     XsfCurveSet_unk* curve = ((Xsca_unk*)m8F4)->fn_805BDCBC(0);
-    if (m8F8 >= curve->mLength) {
+    if (m8F8 >= curve->mEnd) {
         m8F8 = 0.0f;
     }
     atn::Vector3 angle;
@@ -4170,33 +4167,33 @@ void GameCamera::fn_803920C8() {
 
 // NONMATCHING: 95.9% - stack slots of the vector temporaries and the copy of the target through a
 // register-held temporary
-// inferred: blends the target and the fovy of m1F4 towards m91C/m934 over m918 frames (eased with a
-// cosine; from m928/m938 when m910 and m911 are set, else from the current camera)
+// inferred: blends the target and the fovy of m1F4 towards mTarget.mPos/mTarget.m24 over mTarget.m08 frames (eased with a
+// cosine; from mTarget.m18/mTarget.m28 when mTarget.m00 and mTarget.m01 are set, else from the current camera)
 void GameCamera::fn_80392510() {
-    float k = 0.5f * (1.0f - (float)cos(3.1415927f * ((((float)m914 / (float)m918 > 0.0f ? (float)m914 / (float)m918 : 0.0f) < 1.0f) ? ((float)m914 / (float)m918 > 0.0f ? (float)m914 / (float)m918 : 0.0f) : 1.0f)));
-    if (m910 != 0 && m911 != 0) {
-        atn::Vector3 d = m91C - m928;
-        m928 = d * k + m928;
+    float k = 0.5f * (1.0f - (float)cos(3.1415927f * ((((float)mTarget.m04 / (float)mTarget.m08 > 0.0f ? (float)mTarget.m04 / (float)mTarget.m08 : 0.0f) < 1.0f) ? ((float)mTarget.m04 / (float)mTarget.m08 > 0.0f ? (float)mTarget.m04 / (float)mTarget.m08 : 0.0f) : 1.0f)));
+    if (mTarget.m00 != 0 && mTarget.m01 != 0) {
+        atn::Vector3 d = mTarget.mPos - mTarget.m18;
+        mTarget.m18 = d * k + mTarget.m18;
     } else {
-        atn::Vector3 d = m91C - m1F4.mTarget;
-        m928 = d * k + m1F4.mTarget;
+        atn::Vector3 d = mTarget.mPos - m1F4.mTarget;
+        mTarget.m18 = d * k + m1F4.mTarget;
     }
-    atn::Vector3 target = m928;
+    atn::Vector3 target = mTarget.m18;
     m1F4.SetTarget_unk(target);
     float fovy = m1F4.mFovy;
-    float k2 = 0.5f * (1.0f - (float)cos(3.1415927f * ((((float)m914 / (float)m918 > 0.0f ? (float)m914 / (float)m918 : 0.0f) < 1.0f) ? ((float)m914 / (float)m918 > 0.0f ? (float)m914 / (float)m918 : 0.0f) : 1.0f)));
-    if (m910 != 0 && m911 != 0) {
-        if (m934 > 0.0f) {
-            m938 = k2 * (m934 - m938) + m938;
+    float k2 = 0.5f * (1.0f - (float)cos(3.1415927f * ((((float)mTarget.m04 / (float)mTarget.m08 > 0.0f ? (float)mTarget.m04 / (float)mTarget.m08 : 0.0f) < 1.0f) ? ((float)mTarget.m04 / (float)mTarget.m08 > 0.0f ? (float)mTarget.m04 / (float)mTarget.m08 : 0.0f) : 1.0f)));
+    if (mTarget.m00 != 0 && mTarget.m01 != 0) {
+        if (mTarget.m24 > 0.0f) {
+            mTarget.m28 = k2 * (mTarget.m24 - mTarget.m28) + mTarget.m28;
         } else {
-            m938 = k2 * (fovy - m938) + m938;
+            mTarget.m28 = k2 * (fovy - mTarget.m28) + mTarget.m28;
         }
-    } else if (m934 > 0.0f) {
-        m938 = k2 * (m934 - fovy) + fovy;
+    } else if (mTarget.m24 > 0.0f) {
+        mTarget.m28 = k2 * (mTarget.m24 - fovy) + fovy;
     } else {
-        m938 = fovy;
+        mTarget.m28 = fovy;
     }
-    m1F4.mFovy = m938;
+    m1F4.mFovy = mTarget.m28;
 }
 
 // inferred: const (the original loads every member before the first store)
@@ -4290,8 +4287,8 @@ void GameCamera::fn_8039328C() {
 
 void GameCamera::fn_803933A4() {
     m834 = 0;
-    m910 = 0;
-    m914 = 0;
+    mTarget.m00 = 0;
+    mTarget.m04 = 0;
     m858 = 0;
     m838 = 0;
     m46C.mMode = 0;

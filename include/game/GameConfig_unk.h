@@ -189,6 +189,18 @@ struct GameConfigSurround_unk {
     float mMoveSpeedRatio;    // 0x18
 };
 
+// inferred: debug menu "UI" of the game settings (GameConfig_unk::mUI, 0x470; GameUI reads it through the
+// weak copy 0x803D6F60)
+struct GameConfigUI_unk {
+    int mShowPlayerUI;      // 0x00
+    int mShowActionIcon;    // 0x04
+    int mShowBattleCommand; // 0x08
+    int mShowReleadBar;     // 0x0C
+    int mShowDownIcon;      // 0x10
+    float mTipsYOffset;     // 0x14
+    int mShowReleadBar2;    // 0x18: inferred: registered with the same label
+};
+
 class GameConfig_unk {
 public:
     static void fn_80185AD4(); // inferred: creates the instance
@@ -199,6 +211,7 @@ public:
     float fn_80187CC0(int diff); // inferred: bonus damage for a level difference (-5..5)
     // inferred: weak accessors (defined inline by game/TutorialTask.cpp and game/CharaTask.cpp)
     Input_unk* fn_80116BAC();               // 0x80116BAC: &mInput
+    GameConfigUI_unk* GetFlags_unk();       // 0x803D6F60: &mUI (defined inline by game/GameUI.cpp)
     int fn_8013C41C();                      // 0x8013C41C: m418.m00
     GameConfigSurround_unk* fn_8013C434();  // 0x8013C434: &mSurround
     float fn_8013C50C();                    // 0x8013C50C: m048
@@ -376,13 +389,7 @@ public:
     float mExplsnAddTime;        // 0x414
     GameConfig418_unk m418;
     GameConfigSurround_unk mSurround; // 0x454: debug menu "Surround"
-    int mShowPlayerUI;           // 0x470: debug menu "UI"
-    int mShowActionIcon;         // 0x474
-    int mShowBattleCommand;      // 0x478
-    int mShowReleadBar;          // 0x47C
-    int mShowDownIcon;           // 0x480
-    float mTipsYOffset;          // 0x484
-    int mShowReleadBar2;         // 0x488: inferred: registered with the same label
+    GameConfigUI_unk mUI;        // 0x470: debug menu "UI"
     Input_unk mInput;            // 0x48C
     GameConfig4DC_unk m4DC;
     GameConfig53C_unk m53C;

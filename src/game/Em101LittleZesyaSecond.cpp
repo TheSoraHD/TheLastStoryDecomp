@@ -21,16 +21,16 @@ extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
 // inferred: debug menu entry (as in game/Em101ElderZesya.cpp)
 extern "C" void fn_80087994(void* group, const char* name, int* value, void* func, void* arg);
 // inferred: point the camera looks at (lbl_8087F430 + 0x97C, as ElderLook_unk in game/Em101ElderZesya.cpp)
-// inferred: the camera looks at a point (GameCamera::m910..m934; formerly the view ZesyaLook_unk at GameTask + 0x97C)
+// inferred: the camera looks at a point (GameCamera::mTarget; formerly the view ZesyaLook_unk at GameTask + 0x97C)
 inline void SetCameraLook_unk(GameCamera& camera, const atn::Vector3& pos, bool flag) {
-    camera.m911 = camera.m910;
-    camera.m910 = 1;
-    camera.m91C = pos;
-    camera.m934 = 0.0f;
+    camera.mTarget.m01 = camera.mTarget.m00;
+    camera.mTarget.m00 = 1;
+    camera.mTarget.mPos = pos;
+    camera.mTarget.m24 = 0.0f;
     if (flag) {
-        camera.m914 = 1;
+        camera.mTarget.m04 = 1;
     } else {
-        camera.m914 = 0;
+        camera.mTarget.m04 = 0;
     }
 }
 // inferred: starts a camera mode with its parameters (GameCamera::m46C; formerly the view ZesyaCamera_unk at GameTask
@@ -164,7 +164,7 @@ inline void Em101LittleZesyaSecond::ReleaseCamera_unk() {
         GameTask* field = lbl_8087F430;
         field->mCamera.m834 = 0;
         field->mCamera.m46C.mMode = 0;
-        field->mCamera.m910 = 0;
+        field->mCamera.mTarget.m00 = 0;
         m154C = 0;
     }
 }
@@ -367,7 +367,7 @@ void Em101LittleZesyaSecond::vf10() {
             if (camera != 0) {
                 field->mCamera.m834 = 0;
                 field->mCamera.m46C.mMode = 0;
-                field->mCamera.m910 = 0;
+                field->mCamera.mTarget.m00 = 0;
                 m154C = 0;
             }
         }
@@ -644,7 +644,7 @@ void Em101LittleZesyaSecond::fn_80261DC0() {
                 m154C = 1;
             } else {
                 field->mCamera.m834 = this;
-                field->mCamera.m91C = pos;
+                field->mCamera.mTarget.mPos = pos;
             }
             break;
         }

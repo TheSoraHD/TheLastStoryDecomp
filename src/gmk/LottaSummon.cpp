@@ -19,10 +19,6 @@ extern "C" void PSMTXRotRad(Mtx m, char axis, float rad);
 extern "C" void PSMTXMultVec(const Mtx m, const atn::Vector3* src, atn::Vector3* dst);
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 // inferred: next character of the player list (0x14AC)
-struct CharaListNode_unk {
-    unsigned char m0000[0x14AC];
-    CharaTask* mNext;
-};
 
 struct Color4f_unk {
     Color4f_unk(float r, float g, float b, float a) : r(r), g(g), b(b), a(a) {}
@@ -185,7 +181,7 @@ void LottaSummon::vf10() {
             }
         }
         if (mTimer > 0 && --mTimer <= 0 && lbl_8087F8A0 != 0) {
-            for (CharaTask* chara = lbl_8087F8A0->mHead; chara != 0; chara = ((CharaListNode_unk*)chara)->mNext) {
+            for (CharaTask* chara = lbl_8087F8A0->mHead; chara != 0; chara = static_cast<PlayerTask*>(chara)->mNext) {
                 if (chara->CanAct_unk()) {
                     atn::Vector3 d = chara->mPos - m6C;
                     float len = PSVECSquareMag(&d);

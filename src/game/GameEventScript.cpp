@@ -1,6 +1,7 @@
 // game/GameEventScript.cpp (0x803935AC-0x803B27F8): event script unit (GameEventScript,
 // boost::bad_lexical_cast and the weak copies of std::bad_cast and the MSL string streams).
 // The former GameEventScript_cont/_cont2 and std/bad_cast/_what splits are merged here.
+#include "db/CharaIdTable_unk.h"
 #include "atn/SoundManager.h"
 #include "atn/Memory.h"
 #include "atn/DrawHelper.h"
@@ -541,7 +542,6 @@ inline int GameEventScript::CanStart_unk(int event) {
     return ok;
 }
 
-extern "C" gmk::TreasureBox::Data_unk* fn_8021ECD0(int id); // inferred: chest data
 
 // inferred: the field value is in the range of the event (as the start of fn_80398590; name invented)
 static inline int EventInRange_unk(int event) {
@@ -1057,7 +1057,7 @@ void GameEventScript::vf10() {
         return;
     }
     if (mE4 != 0 && lbl_8087F430 != 0) {
-        lbl_8087F430->mCamera.m91C = LookPos_unk(mE4);
+        lbl_8087F430->mCamera.mTarget.mPos = LookPos_unk(mE4);
     }
     if (m8C != 0) {
         // inferred: the commands that go on every frame (the others are run once by fn_8039CF8C)
@@ -5289,11 +5289,11 @@ void GameEventScript::fn_803A6F90(ScriptResult_unk& result, const ScriptCmd_unk*
 // inferred: the camera blends its target to `pos` with the fovy `fovy` (as fn_8026610C of
 // game/Em201ZanGurgFinal.cpp; name invented)
 static inline void SetCameraTarget_unk(GameCamera* camera, const atn::Vector3& pos, float fovy, int keep) {
-    camera->m911 = camera->m910;
-    camera->m910 = 1;
-    camera->m91C = pos;
-    camera->m934 = fovy;
-    camera->m914 = keep != 0 ? camera->m918 : 0;
+    camera->mTarget.m01 = camera->mTarget.m00;
+    camera->mTarget.m00 = 1;
+    camera->mTarget.mPos = pos;
+    camera->mTarget.m24 = fovy;
+    camera->mTarget.m04 = keep != 0 ? camera->mTarget.m08 : 0;
 }
 
 // inferred: arguments of the look command (names invented)
@@ -5313,9 +5313,9 @@ void GameEventScript::fn_803A7124(ScriptResult_unk& result, const ScriptCmd_unk*
     GameTask* field = lbl_8087F430;
     if (field != 0) {
         if ((args->mFlags & 1) == 1) {
-            field->mCamera.m910 = 0;
+            field->mCamera.mTarget.m00 = 0;
             if ((args->mFlags & 2) == 2) {
-                field->mCamera.m914 = 0;
+                field->mCamera.mTarget.m04 = 0;
             }
             field->mCamera.m834 = 0;
             mE4 = 0;
@@ -6381,7 +6381,7 @@ void GameEventScript::fn_803AAA74(ScriptResult_unk& result, const ScriptCmd_unk*
     result.SetNext_unk(cmd);
 }
 
-extern "C" CharaInfo_unk* fn_8020924C(int id);         // inferred: character table entry
+extern "C" CharaIdEntry_unk* fn_8020924C(int id);         // inferred: character table entry
 extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);    // inferred: character data
 extern "C" db::GrowthEntry_unk* fn_8020FCE8(int id);   // inferred: growth table
 
@@ -6390,7 +6390,7 @@ extern "C" db::GrowthEntry_unk* fn_8020FCE8(int id);   // inferred: growth table
 void GameEventScript::fn_803AAAE4(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
     const ScriptArgs_unk* args = static_cast<const ScriptArgs_unk*>(cmd);
     if (lbl_8087F430 != 0 && !lbl_8087F430->fn_803754F0()) {
-        CharaInfo_unk* info = fn_8020924C(args->m08);
+        CharaIdEntry_unk* info = fn_8020924C(args->m08);
         chr::CharaData_unk* data = info != 0 ? fn_8020A81C(info->m14) : 0;
         if (data != 0) {
             ChapterEntry_unk* chapter = lbl_8087F430 != 0 ? lbl_8087F430->m10D4 : 0;

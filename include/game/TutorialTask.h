@@ -13,15 +13,7 @@ namespace atn {
 class D2A_Task;
 } // namespace atn
 
-// inferred: row of the tutorial table (fn_8021F09C, db/TutorialTable_unk.cpp); only the members used here
-struct TutorialData_unk {
-    int mId;
-    int m04;
-    char mName[0x20]; // 0x08: inferred: name of the tutorial files
-    wchar_t mTitle[0x40]; // 0x28
-    int mA8;
-    char mText[0x40]; // 0xAC: inferred: name of the text pane
-};
+struct TutorialEntry_unk; // db/TutorialTable_unk.h
 
 // inferred: page of a tutorial (0x4C bytes, "database/tutorial/<name>"); names invented
 struct TutorialPage_unk {
@@ -70,7 +62,7 @@ public:
     void fn_805BC1C0();                         // inferred: free position of the camera
 
     int mId;                   // 0x48
-    TutorialData_unk* mData;   // 0x4C
+    TutorialEntry_unk* mData;   // 0x4C
     CharaTask* mChara;         // 0x50
     atn::Vector3 mPos;         // 0x54: inferred: position of the character
     atn::Vector3 mRot;         // 0x60
@@ -111,7 +103,7 @@ public:
     void fn_805BD298();                                         // inferred: next line
 
     int mId;                 // 0x48
-    TutorialData_unk* mData; // 0x4C
+    TutorialEntry_unk* mData; // 0x4C
     CharaTask* mChara;       // 0x50
     float mTime;             // 0x54
     int mState;              // 0x58

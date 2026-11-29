@@ -47,7 +47,7 @@ extern "C" GameTask* lbl_8087F430;
 extern "C" inline GameTask* fn_80121F00() {
     return lbl_8087F430;
 }
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 extern "C" int fn_8004D388(void* world, atn::ColliResult_unk* result, CharaTask::Sphere_unk* sphere, atn::Vector3* move,
                            unsigned int mask, void* ignore, int arg, float radius); // inferred: sweep test
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length

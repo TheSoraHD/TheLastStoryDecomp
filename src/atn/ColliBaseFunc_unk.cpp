@@ -6,6 +6,7 @@
 #include "atn/ColliBase.h"
 #include "atn/Memory.h"
 #include "atn/ColliData_unk.h"
+#include "atn/ColliManager_unk.h"
 #include "math/Vec.h"
 #include "std/new.h"
 
@@ -21,35 +22,6 @@ using atn::ColliTree;
 using atn::ColliTreeBounds_unk;
 using atn::Vector3;
 
-// inferred: fixed array of shapes (count + 0x800 pointers)
-struct ColliPtrArray_unk {
-    ColliPtrArray_unk() : mCount(0) {}
-    // inferred: removes the first occurrence, keeping the order
-    void Erase_unk(ColliBase* colli) {
-        ColliBase** end = &mData[mCount];
-        ColliBase** p = mData;
-        while (p != end && *p != colli) {
-            p++;
-        }
-        if (p != end) {
-            unsigned int i = p - mData;
-            for (; i < mCount - 1; i++) {
-                mData[i] = mData[i + 1];
-            }
-            mCount = mCount - 1;
-        }
-    }
-
-    unsigned int Size_unk() const { return mCount; }
-    // inferred: appends (the element is passed by reference)
-    void PushBack_unk(ColliBase* const& colli) {
-        new (&mData[mCount]) ColliBase*(colli);
-        mCount++;
-    }
-
-    unsigned int mCount;
-    ColliBase* mData[0x800];
-};
 
 // inferred: grid cell range of a query (same form as ColliBase::m10-m18)
 struct ColliCell_unk {
@@ -66,25 +38,6 @@ struct ColliSegment_unk {
     Vector3 mEnd;
 };
 
-// inferred: the collision manager (0x9038 bytes, lbl_8087EE98)
-struct ColliManager_unk {
-    ColliManager_unk() {
-        mBounds.m00 = 0;
-        m902C = -1.0f;
-        m9030 = 0;
-        m9034 = 1;
-    }
-
-    ColliPtrArray_unk mAll;    // 0x0000: every shape
-    ColliPtrArray_unk mActive; // 0x2004: shapes with flag 1 (rebuilt by fn_8004D124)
-    ColliResult_unk mResults[0x100]; // 0x4008
-    ColliTreeBounds_unk mBounds; // 0x9008: grid of the collision trees and of the shapes
-    float m902C;   // inferred: height limit of the segment hits (used when m9030 is set)
-    int m9030;
-    int m9034;     // inferred: sets flag 1 of the floor hits
-};
-
-extern "C" ColliManager_unk* lbl_8087EE98;
 ColliManager_unk* lbl_8087EE98;
 
 extern "C" int fn_8004CD5C(ColliManager_unk* mgr, ColliResult_unk* results, int max, const ColliSphereShape_unk* sphere,

@@ -1,4 +1,5 @@
 #include "db/MapIdTable_unk.h"
+#include "db/MemberList_unk.h"
 #include "game/SelectMember.h"
 #include "game/Inventory.h"
 #include "atn/Memory.h"
@@ -46,30 +47,12 @@ extern "C" void fn_804A53D4(void* cursor, int a, void* b, const SelectMemberPoin
 extern "C" const wchar_t* fn_80116FC0(int a, int id); // inferred: message text
 extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text
 extern "C" GameTask* lbl_8087F430;
-// inferred: members available at a point of the story
-struct SelectMemberAvail_unk {
-    unsigned char m00[4];
-    unsigned char m04[7];
-};
-extern "C" SelectMemberAvail_unk* fn_80217D9C(int progress);
 extern "C" unsigned char* fn_80216544(int type, int progress, int value);
-// inferred: character manager (lbl_8087F8A0)
-extern "C" void* lbl_8087F8A0;
-struct SelectMemberChara_unk {
-    unsigned char m000[0x7D4];
-    CharaStatus mStatus; // 0x7D4
-};
-// inferred: view of PlayerManager (game/PlayerManager.cpp): fn_8054A33C finds the player of a party member
-class PlayerManager {
-public:
-    SelectMemberChara_unk* fn_8054A33C(int member);
-};
+#include "game/PlayerManager.h"
+#include "game/PlayerTask.h"
+extern "C" PlayerManager* lbl_8087F8A0; // inferred: player manager
 extern "C" int fn_80219544(int name); // inferred: character id of a name id
-struct SelectMemberInfo_unk {
-    unsigned char m00[8];
-    int m08; // inferred: name text id
-};
-extern "C" SelectMemberInfo_unk* fn_8020924C(int id);
+#include "db/CharaIdTable_unk.h"
 CharaParam_unk fn_80134800(CharaStatus* status, int id, int kindA, int indexA, int itemA, int kindB, int indexB,
                            int itemB);
 
@@ -345,11 +328,11 @@ void SelectMember::fn_80572290() {
         progress = lbl_8087F430->m10D0;
         value = lbl_8087F430->fn_80370174(99);
     }
-    SelectMemberAvail_unk* avail = fn_80217D9C(progress);
+    MemberList_unk* avail = fn_80217D9C(progress);
     if (avail != 0) {
         mMembers.PushBack_unk(Member_unk(0, 1, 1));
         for (int i = 1; i < 7; i++) {
-            if (avail->m04[i] != 0) {
+            if (avail->mMembers[i] != 0) {
                 mMembers.PushBack_unk(Member_unk(i, 0, 0));
             }
         }
@@ -397,10 +380,10 @@ void SelectMember::fn_80572450() {
         pos = __GetPos_unk(mAnims[0], name);
         ((D2A_TaskInstance32_unk*)mAnims[1 + i])->SetValues1_unk("base_pos", *(atn::D2A_DrawRect*)&pos);
         Member_unk* member = &mMembers.mData[(unsigned int)i];
-        SelectMemberInfo_unk* info = fn_8020924C(fn_80219544(member->mId));
+        CharaIdEntry_unk* info = fn_8020924C(fn_80219544(member->mId));
         mAnims[1 + i]->mFlags &= ~4;
-        ((D2A_TaskInstance32_unk*)mAnims[1 + i])->SetText_unk("name(1)", (const wchar_t*)info->m08);
-        SelectMemberChara_unk* chara = ((PlayerManager*)lbl_8087F8A0)->fn_8054A33C(member->mId);
+        ((D2A_TaskInstance32_unk*)mAnims[1 + i])->SetText_unk("name(1)", info->mShortName);
+        PlayerTask* chara = lbl_8087F8A0->fn_8054A33C(member->mId);
         CharaStatus* status = chara != 0 ? &chara->mStatus : Inventory::instance_->GetPlayerStatusInfo(member->mId);
         CharaParam_unk param = fn_80134800(status, member->mId, 0, 0, 0, 0, 0, 0);
         ((D2A_TaskInstance32_unk*)mAnims[1 + i])->SetNumber_unk("nowLv", param.m78, 0);

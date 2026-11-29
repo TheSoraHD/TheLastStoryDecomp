@@ -1,5 +1,6 @@
 // Status-condition controls (stone, paralysis, betrayal, sleep, dizziness "piyo", confusion
 // "psycho") and their restore controls; the out-of-line virtuals of ControlBase are at the end.
+#include "db/CharaIdTable_unk.h"
 #include "atn/RenderSetting_unk.h"
 #include "game/GameConfig_unk.h"
 #include "chr/ControlCdn.h"
@@ -23,7 +24,7 @@ struct CdnMessages_unk {
 };
 extern "C" CdnMessages_unk* lbl_8087F1E4;
 extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text (shared by the text tables, as in MP/Text.cpp)
-extern "C" RenderSetting_unk* lbl_8087EFA8; // inferred: nonzero in the arena (the betrayal of an enemy has no time limit)
+extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: nonzero in the arena (the betrayal of an enemy has no time limit)
 
 // inferred: vector rotated by a matrix (by value; name invented, as in chr/ControlDropDown.cpp)
 inline atn::Vector3 RotY_unk(Mtx m, const atn::Vector3& v) {
@@ -228,8 +229,8 @@ ControlCdnBetray::ControlCdnBetray(Chara_unk* chara, int a, int b) : ControlBase
     }
     mChara->fn_8016DA4C();
     wchar_t text[64];
-    CharaInfo_unk* info = mChara->m60;
-    fn_800DD3FC(text, lbl_8087F1E4->mDC != 0 ? lbl_8087F1E4->mDC : lbl_808813D0, info->m04);
+    CharaIdEntry_unk* info = mChara->m60;
+    fn_800DD3FC(text, lbl_8087F1E4->mDC != 0 ? lbl_8087F1E4->mDC : lbl_808813D0, info->mName);
     lbl_8087F048->fn_80109828(text);
     Motion_unk* motion = &mChara->mMotion;
     motion->m34C = 1;

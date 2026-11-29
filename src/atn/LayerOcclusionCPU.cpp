@@ -23,7 +23,7 @@ extern "C" void fn_80075F58(atn::GraphicsDevice_unk* rs, int x, int y, int w, in
 extern "C" void fn_80075DEC(atn::GraphicsDevice_unk* rs);
 extern "C" void fn_800C0D4C(void* data, int arg1, int w, int h); // inferred: flushes a texture
 
-extern "C" RenderSetting_unk* lbl_8087EFA8; // inferred: render settings (atn/RenderSetting_unk.h)
+extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings (atn/RenderSetting_unk.h)
 
 
 // inferred: identity matrix (.bss)

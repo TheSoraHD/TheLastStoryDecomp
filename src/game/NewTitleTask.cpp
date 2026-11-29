@@ -2,6 +2,7 @@
 // map, "Push A" opens the menu (new game, load, multiplayer) and the camera moves between the keys of the
 // title_param csv.
 #include "game/NewTitleTask.h"
+#include "atn/AudioDevice.h"
 #include "atn/Memory.h"
 #include "atn/D2A_Task.h"
 #include "atn/D2A_TaskApi_unk.h"
@@ -34,7 +35,7 @@ extern "C" int sprintf(char* buf, const char* format, ...);
 #include <string.h>
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
-extern "C" RenderSetting_unk* lbl_8087EFA8; // render settings
+extern "C" atn::RenderConfig* lbl_8087EFA8; // render settings
 struct Pad_unk;
 extern "C" Pad_unk* lbl_8087EF70; // inferred: pad (atn/Pad_unk.cpp)
 extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
@@ -43,9 +44,6 @@ extern "C" int fn_800A55D4(void* pad, int port, int button); // inferred: button
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: plays a SE
 extern "C" int fn_800C310C(const char* name); // inferred: nonzero while the message group loads
 extern "C" void fn_800D2338(atn::Task* task); // inferred: removes the task
-extern "C" void* lbl_8087EE90; // inferred: audio device
-extern "C" int fn_8004829C(void* audio, const char** groups, unsigned int count); // inferred: loads sound groups
-extern "C" void fn_8004895C(void* audio); // inferred: releases the sound groups
 extern "C" int fn_803CE44C(const Unk_803CE3B8* h); // inferred: the header is out of range
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device
 extern "C" float fn_80076FF8(atn::GraphicsDevice_unk* device); // inferred: screen aspect ratio
@@ -86,13 +84,13 @@ extern "C" int fn_803B8AC4(const char* path); // inferred: the save file exists
 
 // inferred: commands of the NAND manager (atn/NandManager.cpp; lbl_8087EF68 is declared in
 // game/GameSaveLoadBackgroundCommon.h)
-extern "C" int fn_800A45D0(SaveLoadMgr_unk* nand, const char* path, int* err, int file, int home); // inferred: exists
-extern "C" int fn_800A472C(SaveLoadMgr_unk* nand, unsigned long* length, int* err);   // inferred: file length
-extern "C" int fn_800A4794(SaveLoadMgr_unk* nand, const char* path, int size, int* err); // inferred: creates
-extern "C" int fn_800A4AD4(SaveLoadMgr_unk* nand, int size, int inodes, int* err);     // inferred: space check
-extern "C" int fn_800A4BE4(SaveLoadMgr_unk* nand, const char* path, int* err);         // inferred: opens
-extern "C" int fn_800A4E08(SaveLoadMgr_unk* nand, int* err);                           // inferred: closes
-extern "C" int fn_800A4F0C(SaveLoadMgr_unk* nand, const char* path, int* err);         // inferred: deletes
+extern "C" int fn_800A45D0(atn::NandManager* nand, const char* path, int* err, int file, int home); // inferred: exists
+extern "C" int fn_800A472C(atn::NandManager* nand, unsigned long* length, int* err);   // inferred: file length
+extern "C" int fn_800A4794(atn::NandManager* nand, const char* path, int size, int* err); // inferred: creates
+extern "C" int fn_800A4AD4(atn::NandManager* nand, int size, int inodes, int* err);     // inferred: space check
+extern "C" int fn_800A4BE4(atn::NandManager* nand, const char* path, int* err);         // inferred: opens
+extern "C" int fn_800A4E08(atn::NandManager* nand, int* err);                           // inferred: closes
+extern "C" int fn_800A4F0C(atn::NandManager* nand, const char* path, int* err);         // inferred: deletes
 extern "C" void fn_803B854C(char* name, int* size); // inferred: name and size of the save file
 extern "C" void fn_803B84DC(char* name);            // inferred: name of the save directory
 extern "C" int fn_800CB538(atn::SoundRef* sound);   // inferred: the sound is playing
@@ -155,11 +153,11 @@ NewTitleTask::NewTitleTask(atn::Task* parent, int index)
     mCapture->m78 = 0x12;
     lbl_8087EFE8->fn_800CDF84();
     const char* groups[1] = {"GROUP_SYSTEM"};
-    fn_8004829C(lbl_8087EE90, groups, 1);
+    lbl_8087EE90->fn_8004829C(groups, 1);
     atn::EffectManager::fn_80239798(parent, 0x240, 0x480, 8, 0x180);
     MapManager::SetTask(this);
     GimmickManager::SetTask(this);
-    RenderSetting_unk* rs = lbl_8087EFA8;
+    atn::RenderConfig* rs = lbl_8087EFA8;
     MotionBlurParam_unk blur = rs->m240;
     blur.mEnabled = 0;
     blur.mEndBlend = 1;
@@ -200,7 +198,7 @@ NewTitleTask::NewTitleTask(atn::Task* parent, int index)
 #include "std/vector_assign.h"
 
 // inferred: as in game/GameTask.cpp
-inline void RenderSetting_unk::SetDamage_unk(DamageEffectParam_unk p) {
+inline void atn::RenderConfig::SetDamage_unk(DamageEffectParam_unk p) {
     m374 = p;
 }
 
@@ -210,7 +208,7 @@ NewTitleTask::~NewTitleTask() {
         fn_800D2338(mFade);
     }
     MotionBlurParam_unk blur;
-    RenderSetting_unk* rs = lbl_8087EFA8;
+    atn::RenderConfig* rs = lbl_8087EFA8;
     blur = rs->m240;
     blur.mEnabled = 0;
     blur.mEndBlend = 0;
@@ -218,7 +216,7 @@ NewTitleTask::~NewTitleTask() {
     DamageEffectParam_unk damage = lbl_8087EFA8->m374;
     damage.mEnabled = 0;
     lbl_8087EFA8->SetDamage_unk(damage);
-    fn_8004895C(lbl_8087EE90);
+    lbl_8087EE90->fn_8004895C();
     lbl_8087EFE8->fn_800CE368();
     if (lbl_8087F3C0 != 0) {
         fn_800D2338(lbl_8087F3C0);
@@ -1039,7 +1037,7 @@ void NewTitleTask::vf10() {
             fn_803B854C(name, &size);
             size += GameSaveBanner::sInstance->fn_803B97C8();
             if (lbl_8087EF68 != 0) {
-                lbl_8087EF68->m168 = 0;
+                lbl_8087EF68->mLastError = 0;
                 int err;
                 fn_800A4AD4(lbl_8087EF68, size, 2, &err);
             }

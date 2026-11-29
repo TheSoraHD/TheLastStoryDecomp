@@ -1,4 +1,5 @@
 #include "game/NewCampPartsGmk.h"
+#include "atn/EffectManager.h"
 #include "atn/EfpHandle_unk.h"
 #include "math/Vec.h"
 #include "atn/LH_Scene.h"
@@ -14,18 +15,13 @@ extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 
 typedef atn::Color Color4f_unk;
 
-// inferred: effect manager (class unknown), global instance at 0x8087F3C0
-struct EffectMgr_unk {
-    // inferred: name invented (the value is set after the manager is loaded, 0x80512CF4)
-    void SetBC_unk(int v) { mBC = v; }
-    unsigned char m00[0xB8];
-    int mB8;
-    int mBC;
-};
-extern "C" EffectMgr_unk* lbl_8087F3C0;
-extern "C" void fn_80239DAC(EffectMgr_unk* mgr, void* owner, int id, int arg); // inferred: stops an effect
-extern "C" void fn_8023A108(EffectMgr_unk* mgr, void* owner, int id, int arg);
-extern "C" void fn_8023A8B4(EffectMgr_unk* mgr, atn::EfpFile* efp, void* model, void* node, const atn::Vector3& pos,
+// inferred: name invented (an inline: the value is set after the manager is loaded, 0x80512CF4)
+inline void SetSystemM70_unk(atn::EffectManager* mgr, int v) {
+    mgr->mSystem.m70 = v;
+}
+extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
+extern "C" void fn_8023A108(atn::EffectManager* mgr, void* owner, int id, int arg);
+extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, void* model, void* node, const atn::Vector3& pos,
                             const atn::Vector3& rot, const Color4f_unk& color, int arg7, int arg8, int arg9,
                             float scale);
 extern "C" void fn_80232B7C(void* owner, int arg);
@@ -36,12 +32,8 @@ inline void PlayEfp_unk(atn::EfpFile* efp, const atn::Vector3& pos, const atn::V
 }
 extern "C" void PSMTX44MultVec(const float m[4][4], const atn::Vector3* src, atn::Vector3* dst);
 
-// inferred: render settings (lbl_8087EFA8); m3C is the clear color
-struct Render_unk {
-    unsigned char m00[0x3C];
-    Color4f_unk mColor; // 0x3C
-};
-extern "C" Render_unk* lbl_8087EFA8;
+#include "atn/RenderSetting_unk.h"
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 
 // inferred: model names searched in the "menu_back" nodes (0x8075B32C)
@@ -147,11 +139,6 @@ struct SceneRec28b_unk {
     float m14;
     float m18;
     atn::Vector3 m1C;
-};
-// inferred: 0x50-byte record with a copy constructor of its own (0x8037309C)
-struct SceneRecExt_unk {
-    SceneRecExt_unk(const SceneRecExt_unk& o);
-    unsigned char m00[0x50];
 };
 struct ScenePair_unk {
     int a;
@@ -320,8 +307,8 @@ void NewCampPartsGmk::vf28() {
 // inferred: plays the effect on gimmick `i` (name unknown)
 void NewCampPartsGmk::fn_80512C90(int i) {
     fn_80239DAC(lbl_8087F3C0, this, 1, 0);
-    lbl_8087F3C0->SetBC_unk(1);
-    lbl_8087F3C0->mB8 = 6;
+    SetSystemM70_unk(lbl_8087F3C0, 1);
+    lbl_8087F3C0->mSystem.mLayer = 6;
     fn_80232B7C(this, 1);
     if (GetModelRes_unk(mInfo[i].mModel) != 0) {
         atn::Matrix3x4 mtx(mInfo[i].mMtx.GetRotation_unk());
@@ -331,8 +318,8 @@ void NewCampPartsGmk::fn_80512C90(int i) {
         PlayEfp_unk(&mEfp[0], mInfo[i].mMtx.GetTrans_unk(), rot);
     }
     fn_8023A108(lbl_8087F3C0, this, 1, 0x1E);
-    lbl_8087F3C0->mB8 = 0;
-    lbl_8087F3C0->mBC = 0;
+    lbl_8087F3C0->mSystem.mLayer = 0;
+    lbl_8087F3C0->mSystem.m70 = 0;
 }
 
 // inferred: sets the clear color (`color` 0: the one of the scene, else sColors[color]) and plays
@@ -349,7 +336,7 @@ void NewCampPartsGmk::fn_80513020(int color, int i) {
             model->mFlags &= ~0x80000000;
         }
         NewCampSceneState_unk state = ((NewCampTask_unk*)m48)->GetState_unk();
-        lbl_8087EFA8->mColor = state.mColor;
+        lbl_8087EFA8->m03C = state.mColor;
     } else {
         NewCampGmkInfo_unk* info = mInfo.mData;
         NewCampPartsModel_unk* model = info[11].mModel;
@@ -360,7 +347,7 @@ void NewCampPartsGmk::fn_80513020(int color, int i) {
         if (model != 0) {
             model->mFlags |= 0x80000000;
         }
-        lbl_8087EFA8->mColor = sColors[color];
+        lbl_8087EFA8->m03C = sColors[color];
     }
     if (((NewCampTask_unk*)m48)->m1354 <= 1) {
         fn_80512C90(i);

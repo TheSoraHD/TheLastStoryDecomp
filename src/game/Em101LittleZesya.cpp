@@ -1,4 +1,6 @@
+#include "db/CharaIdTable_unk.h"
 #include "game/Em101LittleZesya.h"
+#include "game/Em101ElderZesya.h"
 #include "math/VecAssign_unk.h"
 #include "game/GameScene.h"
 #include "chr/ControlBase.h"
@@ -304,12 +306,6 @@ inline void Em101LittleZesya::WarpNear_unk(CharaTask* target, atn::Vector3* dest
     }
 }
 
-// inferred: Em101ElderZesya seen through m1530 (only the flag at 0x16AC is read; name invented)
-struct ElderView_unk {
-    unsigned char m0000[0x16AC];
-    int m16AC; // inferred: nonzero while the elder keeps the little Zesya waiting
-    bool IsFree_unk() const { return !m16AC; }
-};
 
 // inferred: homing parameters with their defaults (name invented)
 struct ZesyaHoming_unk : public HomingParam_unk {
@@ -404,7 +400,7 @@ void Em101LittleZesya::fn_8025D90C() {
     float range = m151C->m40 + mStatus.mParamB.m28;
     m1538 = mStatus.IsState_unk(8) || mStatus.IsState_unk(0x200) ? 150 : 50;
     m153C = mStatus.IsState_unk(8) || mStatus.IsState_unk(0x200) ? 240 : 80;
-    if (!((ElderView_unk*)m1530)->IsFree_unk()) {
+    if (!m1530->IsFree_unk()) {
         if (m14D0 > m153C) {
             m14D0 = 0;
             m14F4 = 0;
@@ -709,7 +705,7 @@ void Em101LittleZesya::fn_8025F07C() {
     m14F4 = 0;
     wchar_t text[256];
     memset(text, 0, sizeof(text));
-    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0xA9), m60->m04);
+    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0xA9), m60->mName);
     lbl_8087F048->fn_80109828(text);
     atn::Vector3 dir;
     atn::Vector3 rot = (mPos - m1590).ToRotationZ_unk();
@@ -758,7 +754,7 @@ void Em101LittleZesya::fn_8025F45C() {
     m14F4 = 0;
     wchar_t text[256];
     memset(text, 0, sizeof(text));
-    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0xAB), m60->m04);
+    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0xAB), m60->mName);
     lbl_8087F048->fn_80109828(text);
     if (m15BC != 0) {
         m1590 = m14C4.mData[Nearest_unk(m15A8.m08)];

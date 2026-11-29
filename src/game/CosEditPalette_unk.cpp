@@ -69,15 +69,9 @@ inline atn::D2A_DrawRect GetRect_unk(atn::D2A_Task* task, const char* name) {
     return fn_801F4E8C(task, fn_800DC6B4(name));
 }
 
-struct Palette_unk;
-extern "C" Palette_unk* fn_8020BD14(int index); // inferred: part palette (db/PaletteTable_unk.cpp)
 
-// inferred: item data (only the icon is read)
-struct CosEditItemInfo_unk {
-    unsigned char m00[0x2C];
-    int mIcon; // 0x2C: inferred: 1-based, 4 per row
-};
-extern "C" CosEditItemInfo_unk* fn_802091E8(int id);
+#include "db/CharaIdTable_unk.h"
+extern "C" CharaIdEntry_unk* fn_802091E8(int id); // inferred: character entry (its face icon)
 
 
 // inferred: not used by this file (only its __sinit is left)
@@ -682,7 +676,7 @@ void CosEditProtector::fn_801D70EC(atn::D3Anime* base) {
         for (int x = 0; x < 8; x++) {
             CosEditCell_unk& cell = mColorCells[y][x];
             cell.mEnabled = 0;
-            OptionPalette_unk* palette = fn_8020BCEC(cell.mId);
+            Palette_unk* palette = fn_8020BCEC(cell.mId);
             if (cell.mIcon && cell.mFrame) {
                 char name[0x40];
                 sprintf(name, "slt_palette%d%d", x, y);
@@ -778,7 +772,7 @@ void CosEditProtector::fn_801D77A4(int* ids, atn::D3AnimeInstance** items, NewCa
     }
     CosEditUV_unk uv(1.0f, 1.0f, 1.0f, 1.0f);
     if (item >= 0) {
-        CosEditItemInfo_unk* info = fn_802091E8(item);
+        CharaIdEntry_unk* info = fn_802091E8(item);
         int icon = info ? info->mIcon : 0;
         if (icon > 0) {
             int index = icon - 1;
@@ -797,7 +791,7 @@ void CosEditProtector::fn_801D77A4(int* ids, atn::D3AnimeInstance** items, NewCa
         sprintf(name, "palette%02d", i);
         atn::D2A_DrawRect rect = base->GetTask()->GetRect_unk(name);
         mark->GetTask()->SetValues1_unk("base_pos", rect);
-        OptionPalette_unk* palette = fn_8020BCEC(ids[fn_80117214(i)]);
+        Palette_unk* palette = fn_8020BCEC(ids[fn_80117214(i)]);
         if (palette) {
             mark->GetTask()->SetValue0_unk("unlock", 1.0f);
             mark->GetTask()->SetColor_unk("paletteColor", 255.0f * (0.25f * palette->mColor.r), 255.0f * (0.25f * palette->mColor.g), 255.0f * (0.25f * palette->mColor.b));
@@ -815,7 +809,7 @@ void CosEditProtector::fn_801D7AC0(int* ids, atn::D3AnimeInstance** items, NewCa
     }
     CosEditUV_unk uv(1.0f, 1.0f, 1.0f, 1.0f);
     if (item >= 0) {
-        CosEditItemInfo_unk* info = fn_802091E8(item);
+        CharaIdEntry_unk* info = fn_802091E8(item);
         int icon = info ? info->mIcon : 0;
         if (icon > 0) {
             int index = icon - 1;
@@ -834,7 +828,7 @@ void CosEditProtector::fn_801D7AC0(int* ids, atn::D3AnimeInstance** items, NewCa
         sprintf(name, "palette%02d", i);
         atn::D2A_DrawRect rect = GetRect_unk((atn::D2A_Task*)base->GetTask(), name);
         mark->GetTask()->SetValues1_unk("base_pos", rect);
-        OptionPalette_unk* palette = fn_8020BCEC(ids[fn_80117214(i)]);
+        Palette_unk* palette = fn_8020BCEC(ids[fn_80117214(i)]);
         if (palette) {
             mark->GetTask()->SetValue0_unk("unlock", 1.0f);
             mark->GetTask()->SetColor_unk("paletteColor", 255.0f * (0.25f * palette->mColor.r), 255.0f * (0.25f * palette->mColor.g), 255.0f * (0.25f * palette->mColor.b));

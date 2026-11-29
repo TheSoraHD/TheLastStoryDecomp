@@ -2,6 +2,7 @@
 // and then the frame loop, which times each part of the frame into HeapInfo_unk and calls the
 // per-frame callbacks registered in lbl_8087EE94 (bound members of ResetShutdown/ErrorManager).
 #include "Event/Manager.h"
+#include "atn/AudioDevice.h"
 #include "atn/Array_unk.h"
 #include "atn/MemoryManager.h"
 #include "atn/Memory.h"
@@ -58,12 +59,7 @@ extern "C" atn::Loader* lbl_8087F518;
 extern "C" WPad_unk* lbl_8087F018;
 
 
-namespace atn {
-class PostFxManager {
-public:
-    static void fn_800A8FF0(Task* parent);
-};
-} // namespace atn
+#include "atn/PostFxManager.h"
 
 namespace atn {
 struct GraphicsDevice_unk;
@@ -73,7 +69,6 @@ struct Pad_unk;
 extern "C" Pad_unk* lbl_8087EF70;
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" void* lbl_8087EE90;
 extern "C" void fn_8006BA54(unsigned char lang);
 extern "C" void fn_80071220();
 extern "C" void fn_800713D4(void* obj, int w, int h);
@@ -94,7 +89,6 @@ extern "C" void fn_8004D124(void* obj);
 extern "C" void fn_800D2D7C(atn::Task* root);
 extern "C" void fn_800D2AD8(atn::Task* root);
 extern "C" void fn_8004D258(void* obj, int a, int b, int c, int d, int e);
-extern "C" void fn_80047DCC(void* obj);
 extern "C" void fn_80071D60(void* obj, int arg);
 
 // inferred: inline setters of the callbacks run around the frame (weak copies here)
@@ -175,7 +169,7 @@ int main() {
         lbl_8087EEB8->fn_80069E50(lbl_8087F0A8->mDrawErrorMessage);
         atn::RenderManager::instance_->fn_800BFAC4();
         lbl_8087F534->mTimer3.Start_unk();
-        fn_80047DCC(lbl_8087EE90);
+        lbl_8087EE90->fn_80047DCC();
         lbl_8087EFE8->fn_800CE6E0();
         lbl_8087EFE8->fn_800CECF0();
         lbl_8087F534->mTimer3.Stop_unk();

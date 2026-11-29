@@ -1,3 +1,4 @@
+#include "db/CharaIdTable_unk.h"
 #include "game/GameUI.h"
 #include "game/BattleResult.h"
 #include "game/Inventory.h"
@@ -23,15 +24,7 @@ inline void SetPaneValue_unk(void* layout, const char* name, int index, float va
 extern "C" int fn_80444020(Inventory* party, int item, int a, int b, void* c, int d, int* outA, int* outB, int* outC);
 extern "C" void fn_80444CF8(char* text, int a, int b, int c); // inferred: item name
 extern "C" GameTask* lbl_8087F430;
-// inferred: LogMessageTask (game/LogMessageTask.h); only the entry count
-struct ResultLog_unk {
-    unsigned char m00[0x48];
-    int mCount;
-};
-class LogMessageTask {
-public:
-    static ResultLog_unk* sInstance;
-};
+#include "game/LogMessageTask.h"
 
 // inferred: wrapper of D2A_TaskInstanceBase<32, 8>::Create (the paths given to it are hoisted out of the loops); name invented
 inline ResultLayout_unk* CreateLayout_unk(atn::Task* parent, const char* path) {
@@ -234,7 +227,7 @@ static inline atn::FixedArray_unk<Inventory::ExpEntry_unk, 8>* ExpMembers_unk() 
 }
 
 void BattleResult::fn_800F0D14(int mode) {
-    LogMessageTask::sInstance->mCount = 0;
+    LogMessageTask::sInstance->mEntries.clear();
     mExp.mSize = 0;
     fn_800C31F4("SE_UI001_010", 0, -1, 1.0f);
     if (IsFlag_unk(4)) {
@@ -300,9 +293,9 @@ void BattleResult::fn_800F0D14(int mode) {
             exp.mTo = left;
         }
         mExp.push_back(exp);
-        mExpOp[i]->SetText_unk("name", (const wchar_t*)chara->m60->m08);
-        mExpLoop[i]->SetText_unk("name", (const wchar_t*)chara->m60->m08);
-        mExpLoop[i]->SetText_unk("name_sdw", (const wchar_t*)chara->m60->m08);
+        mExpOp[i]->SetText_unk("name", (const wchar_t*)chara->m60->mShortName);
+        mExpLoop[i]->SetText_unk("name", (const wchar_t*)chara->m60->mShortName);
+        mExpLoop[i]->SetText_unk("name_sdw", (const wchar_t*)chara->m60->mShortName);
     }
     float count = members->size();
     mHasItems = 0;

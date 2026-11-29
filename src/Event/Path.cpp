@@ -3,6 +3,7 @@
 // towards them over the time curve of the event manager, can be turned and zoomed with the pad,
 // shaken, and driven by a camera animation (Xsca).
 #include "atn/RenderSetting_unk.h"
+#include "atn/XsfCurveSet_unk.h"
 #include "Event/Path.h"
 #include "Event/MotionData.h"
 #include "Event/Manager.h"
@@ -31,14 +32,8 @@ struct GraphicsDevice_unk;
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 extern "C" float fn_80076FF8(atn::GraphicsDevice_unk* screen); // inferred: aspect ratio
 
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 
-// inferred: camera animation curves (as in game/Em309Ghoul.cpp)
-struct XsfCurveSet_unk {
-    void fn_805BF410(float time, float* out, int x, int y, int z);
-    unsigned char m00[0x14];
-    float m14; // inferred: length
-};
 struct Xsca_unk {
     XsfCurveSet_unk* fn_805BDCBC(unsigned int index);
 };
@@ -359,7 +354,7 @@ void EventCamera_unk::fn_801144A8() {
         } else {
             t = 1.0f;
         }
-        RenderSetting_unk* gs = lbl_8087EFA8;
+        atn::RenderConfig* gs = lbl_8087EFA8;
         float d = t * (m430 - gs->mDof.mNearEnd) + gs->mDof.mNearEnd;
         float a = t * (m424 - gs->mDof.mStart) + gs->mDof.mStart;
         float b = t * (m428 - gs->mDof.mEnd) + gs->mDof.mEnd;
@@ -484,8 +479,8 @@ void EventCamera_unk::fn_80114AB4() {
     atn::Vector3 pos = mPos;
     atn::Vector3 target = mTarget;
     XsfCurveSet_unk* curves = m400->fn_805BDCBC(0);
-    if (m408 >= curves->m14) {
-        m408 -= curves->m14;
+    if (m408 >= curves->mEnd) {
+        m408 -= curves->mEnd;
     }
     if (m41C) {
         atn::Vector3 rot;

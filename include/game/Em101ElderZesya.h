@@ -128,7 +128,8 @@ public:
     Em101LittleZesya* m16A0;  // inferred: the little Zesya ("LittleID")
     int m16A4;
     int m16A8;
-    int m16AC;
+    int m16AC; // inferred: nonzero while the elder keeps the little Zesya waiting
+    bool IsFree_unk() const { return !m16AC; } // inferred: game/Em101LittleZesya.cpp; name invented
     int m16B0;                // inferred: "WaitFrame"
     float m16B4;              // inferred: "AttackChanceFrame"
     ResHandle m16B8;          // inferred: debug menu group

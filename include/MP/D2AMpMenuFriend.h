@@ -3,32 +3,8 @@
 
 #include "MP/D2AMpMenu_unk.h"
 #include "std/vector.h"
+#include "atn/net/Manager.h"
 
-struct MpFriendList_unk;
-extern "C" int wcsncmp(const wchar_t* a, const wchar_t* b, int n);
-extern "C" void fn_8050EAE8(MpFriendList_unk* list);
-extern "C" void fn_8050EFCC(MpFriendList_unk* list, const wchar_t* name, int save); // inferred: sets the own name
-extern "C" void fn_804F7EF0(MpFriendList_unk* list, int size); // inferred: saves
-// inferred: friend list (lbl_8087F628 + 0x430)
-struct MpFriendList_unk {
-    // inferred: changes the own name (first 8 characters) and saves the list
-    void SetOwnName_unk(const wchar_t* name) {
-        if (wcsncmp(m1C0, name, 8) != 0) {
-            fn_8050EFCC(this, name, 0);
-            m7F8 = 0;
-            fn_8050EAE8(this);
-            fn_804F7EF0(this, 0x9F0);
-        }
-    }
-    unsigned char m000[0x1C0];
-    wchar_t m1C0[16];                  // inferred: own name (as atn/NetFriend_unk.cpp)
-    unsigned char m1E0[0x7F8 - 0x1E0];
-    int m7F8;
-    unsigned char m7FC[0x9F8 - 0x7FC];
-    unsigned long long m9F8;           // inferred: own friend code
-    unsigned char mA00[0xA04 - 0xA00];
-    int mA04;                          // inferred: result of the registration
-};
 extern "C" int fn_8050F5A8(MpFriendList_unk* list, int arg);  // inferred: first friend
 extern "C" int fn_8050F664(MpFriendList_unk* list, int arg);  // inferred: next friend
 extern "C" int fn_8050F868(MpFriendList_unk* list, int id);   // inferred: nonzero if registered
@@ -41,27 +17,6 @@ extern "C" void fn_8050EBC8(MpFriendList_unk* list, unsigned long long code, int
 extern "C" int fn_8050EF14(MpFriendList_unk* list, int id, int arg); // inferred: removes
 extern "C" std::basic_string<wchar_t> fn_8050F470(unsigned long long code); // inferred: code as text
 
-// inferred: multiplayer data (lbl_8087F628); only the members used here
-// inferred: room settings sent to the other players (4 bytes at lbl_8087F628 + 0xC1)
-struct MpRoomInfo_unk {
-    unsigned char mHost; // inferred: fn_804EAA50
-    unsigned char mMode; // inferred: game mode (lbl_8087F610 + 0x540)
-    unsigned char m2[2];
-};
-struct MpData_unk {
-    unsigned char m000[0xC0];
-    unsigned char mC0; // inferred: 1 while a message is shown (MP/D2AMpMenu.cpp vf14)
-    MpRoomInfo_unk mC1;
-    unsigned char mC5[0xC8 - 0xC5];
-    int mC8; // inferred: number of friends
-    unsigned char mCC[0x430 - 0xCC];
-    MpFriendList_unk m430;
-    int mE38; // inferred: own player id (compared with RANKING_DATA::m4C)
-    unsigned char mE3C[0xC1F4 - 0xE3C];
-    int mC1F4; // inferred: 1 when connected (as MP/D2AMpMenuFriendRoom.cpp)
-    int mC1F8; // inferred: connection state (8: online)
-};
-extern "C" MpData_unk* lbl_8087F628;
 
 namespace MP {
 
@@ -110,7 +65,7 @@ public:
     void Rebuild_unk() {
         mIds.__shrink_unk(0); // inferred: the original computes size - size (erase of everything)
         int id;
-        MpFriendList_unk* list = &lbl_8087F628->m430;
+        MpFriendList_unk* list = &lbl_8087F628->mFriendList;
         id = fn_8050F5A8(list, 0);
         while (id != -1) {
             mIds.push_back(id);

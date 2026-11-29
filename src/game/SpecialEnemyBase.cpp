@@ -76,7 +76,7 @@ extern "C" double acos(double x);
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;  // inferred: player manager
-extern "C" CharaInfo_unk* fn_8020924C(int id);
+extern "C" CharaIdEntry_unk* fn_8020924C(int id);
 // inferred: debug menu entries (as in gmk/SwingObject.cpp)
 extern "C" void fn_8008771C(void* group, const char* name, float* value, float min, float max, float step, void* func,
                             void* arg);

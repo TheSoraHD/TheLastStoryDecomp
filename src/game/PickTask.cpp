@@ -1,4 +1,5 @@
 #include "game/GameScene.h"
+#include "game/BattleCharaTask.h"
 #include "game/PickTask.h"
 #include "game/BattleTask.h"
 #include "atn/Memory.h"
@@ -37,11 +38,6 @@ struct PickBox_unk {
 };
 extern "C" int fn_80051CD8(const CharaTask::Sphere_unk* sphere, const PickBox_unk* box); // inferred: sphere in box
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
-// inferred: link of the character lists (CharaTask + 0x14A8)
-struct PickCharaNode_unk {
-    unsigned char m0000[0x14A8];
-    unsigned int m14A8;
-};
 
 // inferred: sound names (separate 8-aligned objects before the table in .rodata)
 static const char sSound0[] = "SE_UI001_019";
@@ -293,7 +289,7 @@ void PickTask::vf10() {
             detect = false;
         }
         if (!special) {
-            ((PickCharaNode_unk*)c)->m14A8 &= ~0x04000000;
+            static_cast<BattleCharaTask*>(c)->m14A8 &= ~0x04000000; // inferred: the battle characters
             if (player->mFlag28 && seen) {
                 lost = true;
             } else if (!kind45) {

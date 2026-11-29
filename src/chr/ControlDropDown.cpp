@@ -13,11 +13,14 @@ extern "C" void PSVECCrossProduct(const atn::Vector3* a, const atn::Vector3* b, 
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: length
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;    // inferred: player manager
-extern "C" void* lbl_8087F610;
+namespace MP {
+struct Manager2; // MP/Manager2.h
+}
+extern "C" MP::Manager2* lbl_8087F610;
 class BattleTask;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" GameTask* lbl_8087F430;
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
 extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,

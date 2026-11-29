@@ -2,6 +2,7 @@
 // its subclasses ControlChargeAttack, ControlHighJumpAttack, ControlQuarkSeirenAttack;
 // ControlZanTackle).
 #include "atn/RenderSetting_unk.h"
+#include "MP/Manager2.h"
 #include "game/GameConfig_unk.h"
 #include "chr/ControlCharge.h"
 #include "game/AiTarget.h"
@@ -22,12 +23,7 @@
 #include "math/VecAssign_unk.h"
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
-// inferred: arena mode object (lbl_8087F610, as in game/CharaTask.cpp)
-struct Arena_unk {
-    unsigned char m000[0x540];
-    int m540;
-};
-extern "C" Arena_unk* lbl_8087F610;
+extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
 inline bool IsArenaMode_unk(int mode) {
     bool result = true;
     if (mode != 0 && mode != 1) {
@@ -40,24 +36,8 @@ extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 struct Pad_unk;
 extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
 extern "C" int fn_800A55D4(void* pad, int port, int button); // inferred: button held
-// inferred: cursor shown by the tactical view (lbl_8087F9F8 + 0x15D8); names invented
-struct TacCursor_unk {
-    TacCursor_unk() : m04(0.0f, 0.0f, 0.0f), m10(-1.0f), m15(false), m18(2), m1C(0), m20(0) {}
-    int m00;
-    atn::Vector3 m04;
-    float m10;
-    bool m14;
-    bool m15;
-    int m18;
-    int m1C;
-    int m20;
-};
-// inferred: tactical view (lbl_8087F9F8, as in game/CharaTask.cpp)
-struct TacView_unk {
-    unsigned char m00[0x15D8];
-    TacCursor_unk m15D8;
-};
-extern "C" TacView_unk* lbl_8087F9F8;
+#include "game/TacView.h"
+extern "C" TacView* lbl_8087F9F8; // inferred: the tactical view
 extern "C" GameTask* lbl_8087F430;
 extern "C" int fn_8004D388(void* colli, atn::ColliResult_unk* result, const atn::Vector3* pos, const atn::Vector3* move,
                            unsigned int mask, void* ignore, int arg7, float); // inferred: sweep test (last: radius)
@@ -75,7 +55,7 @@ struct VoiceEntry_unk {
 };
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 extern "C" float fn_800A56A8(void* pad, int port, int axis, int arg); // inferred: stick axis
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
@@ -199,8 +179,8 @@ static inline CharaTask* CharaOf_unk(const chr::ControlCharge* control) {
     return control->mChara;
 }
 
-static inline void SetCursor_unk(TacView_unk* view, const TacCursor_unk& cursor) {
-    view->m15D8 = cursor;
+static inline void SetCursor_unk(TacView* view, const TacViewAim_unk& cursor) {
+    view->mAim = cursor;
 }
 
 // NONMATCHING: 99.71% - registers of the two flags of the cursor test (r4/r5, as in the constructor) and of
@@ -279,11 +259,11 @@ int ControlCharge::vf0C() {
             done = 1;
         } else if (IsCursorPlayer_unk(this) && m2C >= 20.0f) {
             if (m3C == 0 && mChara->m50 == 1) {
-                TacCursor_unk cursor;
-                cursor.m00 = 1;
-                cursor.m04 = CharaOf_unk(this)->mPos + FrontDir_unk(mChara->mRot) * 5.0f;
-                cursor.m10 = 100.0f;
-                cursor.m14 = false;
+                TacViewAim_unk cursor;
+                cursor.mMode = 1;
+                cursor.mPos = CharaOf_unk(this)->mPos + FrontDir_unk(mChara->mRot) * 5.0f;
+                cursor.mRadius = 100.0f;
+                cursor.mA = false;
                 SetCursor_unk(lbl_8087F9F8, cursor);
             }
             lbl_8087F430->fn_80373FC4();
@@ -515,7 +495,7 @@ void ControlChargeAttackBase::fn_801A4E08(Chara_unk* chara, const atn::Vector3& 
         }
     }
     bool arena = false;
-    if (lbl_8087F610 != 0 && IsArenaMode_unk(lbl_8087F610->m540)) {
+    if (lbl_8087F610 != 0 && IsArenaMode_unk(lbl_8087F610->mMode)) {
         arena = true;
     }
     if (arena && lbl_8087F430->GetCurrentMap()->mId == 1 && lbl_8087F430->GetCurrentMap()->mSubId == 5) {

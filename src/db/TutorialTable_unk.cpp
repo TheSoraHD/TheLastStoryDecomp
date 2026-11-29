@@ -4,8 +4,6 @@
 #include "gmk/SeTable.h"
 #include "std/string.h"
 
-extern "C" unsigned long wcslen(const wchar_t* s);
-extern "C" wchar_t* wmemcpy(wchar_t* dst, const wchar_t* src, unsigned long n);
 extern "C" int fn_800DC1DC(const wchar_t* s); // inferred: wide string to int
 
 // inferred: the font (lbl_8087EEC8) converts UTF-16 text to the game encoding
@@ -25,32 +23,7 @@ extern "C" void fn_8046DD20(atn::Loader* mgr, void* data);
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
 
-// inferred: wide fixed-size string (as atn::FixedString_unk, with wcslen + wmemcpy). Name invented.
-template <int N>
-struct WFixedString_unk {
-    WFixedString_unk() { mStr[0] = 0; }
-    WFixedString_unk& operator=(const wchar_t* str) {
-        if (str != mStr) {
-            wmemcpy(mStr, str, wcslen(str) + 1);
-        }
-        return *this;
-    }
-    wchar_t mStr[N];
-};
-
-// inferred: one row of /boot/tutorial_table_xx.u16 (0xEC bytes); constructor and empty destructor
-// are emitted out of line for __construct_new_array (fn_8021F040, fn_8021F054)
-struct TutorialEntry_unk {
-    TutorialEntry_unk() {}
-    ~TutorialEntry_unk() {}
-
-    int mId;
-    int m04;
-    atn::FixedString_unk<0x20> m08;
-    WFixedString_unk<0x40> m28;
-    int mA8;
-    atn::FixedString_unk<0x40> mAC;
-};
+#include "db/TutorialTable_unk.h"
 
 static const char sFileNameStr[] = "/boot/tutorial_table_xx.u16";
 static const char sDemoFileNameStr[] = "/boot/tutorial_table_demo_xx.u16";
@@ -87,8 +60,8 @@ extern "C" void fn_8021ED08() {
             void* font = lbl_8087EEC8;
             fn_8006F5E8(font, &text, csv.fn_8005B9CC());
             entry->m08 = text.c_str();
-            entry->m28 = csv.fn_8005B9CC();
-            entry->mA8 = fn_800DC1DC(csv.fn_8005B9CC());
+            entry->mName = csv.fn_8005B9CC();
+            entry->mCategory = fn_800DC1DC(csv.fn_8005B9CC());
             font = lbl_8087EEC8;
             fn_8006F5E8(font, &text, csv.fn_8005B9CC());
             entry->mAC = text.c_str();

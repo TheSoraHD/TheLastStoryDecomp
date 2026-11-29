@@ -99,14 +99,9 @@ int TownTask::vf0C() {
     return 0;
 }
 
-// inferred: player (only the position is used)
-struct TownPlayer_unk {
-    unsigned char m000[0x528];
-    atn::Vector3 mPos; // 0x528
-};
 extern "C" PlayerManager* lbl_8087F8A0;
 
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 inline const ColorMatrixParam_unk& TownGetE_unk(const atn::Override_unk<ColorMatrixParam_unk>& p) {
     return p.mSet != 0 ? p.mValue : lbl_8087EFA8->m324;
 }
@@ -166,14 +161,14 @@ void TownTask::vf10() {
         }
         if (mNextArea != 0) {
             for (unsigned int j = 0; j < mNextArea->mAreas.size(); j++) {
-                MapPartsRain::Box_unk box = mNextArea->mAreas[j]->mRainPart->mBox;
-                MapPartsRain::Box_unk old = box;
+                atn::RainBox_unk box = mNextArea->mAreas[j]->mRainPart->mRain.mArea;
+                atn::RainBox_unk old = box;
                 atn::Vector3 size = box.mMax - box.mMin;
                 box.mMin = m168 - size * 0.5f;
                 box.mMax = m168 + size * 0.5f;
                 box.mMin.y = old.mMin.y;
                 box.mMax.y = old.mMax.y;
-                mNextArea->mAreas[j]->mRainPart->mBox = box;
+                mNextArea->mAreas[j]->mRainPart->mRain.mArea = box;
             }
         }
     }

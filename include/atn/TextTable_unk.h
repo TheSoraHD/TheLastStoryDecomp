@@ -1,18 +1,7 @@
 #ifndef ATN_TEXTTABLE_UNK_H
 #define ATN_TEXTTABLE_UNK_H
 
-namespace atn {
-// inferred: pointer to a string owned elsewhere (vptr + pointer; constructor 0x8020C4B0)
-template <class T, int N>
-class ptr_string_base {
-public:
-    ptr_string_base() : mPtr(0) {}
-    virtual ~ptr_string_base() {}
-    T* mPtr;
-};
-} // namespace atn
-
-extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text
+#include "atn/ptr_string_base.h"
 
 // inferred: table of the game texts read from two UTF-16 CSV files (0x1018 bytes, singleton lbl_8087F1E4,
 // atn/ptr_string_base_wchar_t_0.cpp); names invented

@@ -41,7 +41,7 @@ extern "C" void fn_8008771C(void* group, const char* name, float* value, float m
 extern "C" void fn_80088AF4(void* group, const char* name, float* value, float min, float max, float step, void* func,
                             void* arg); // inferred: color
 
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 
 

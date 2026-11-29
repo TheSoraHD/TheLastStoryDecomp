@@ -1,4 +1,5 @@
 #include "Event/Manager.h"
+#include "atn/AudioDevice.h"
 #include "game/EnvSeManager.h"
 #include "game/GameTask.h"
 #include "game/GameVoice.h"
@@ -27,9 +28,6 @@ extern "C" atn::Vector3* fn_800CB6C4(atn::SoundRef* sound); // inferred: positio
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;
 
 // inferred: sound engine and field (as in game/GameBgm.cpp)
-extern "C" void* lbl_8087EE90;
-extern "C" unsigned int fn_80049B74(void* engine, const char* name); // inferred: sound id of a name
-extern "C" int fn_80049B2C(void* engine, unsigned int id);
 class GameTask;
 extern "C" GameTask* lbl_8087F430;
 class MapTask;
@@ -259,8 +257,8 @@ extern "C" int fn_805A38F0(const char* name, int type, int arg) {
     if (!(lbl_8087F430 != 0 && ((GameTask*)lbl_8087F430)->GetCurrentMap() != 0) && !(lbl_8087F540 != 0 && lbl_8087F540->m70 != 0)) {
         return 1;
     }
-    unsigned int id = fn_80049B74(lbl_8087EE90, name);
-    if (id == 0 || fn_80049B2C(lbl_8087EE90, id) == 0) {
+    unsigned int id = lbl_8087EE90->fn_80049B74(name);
+    if (id == 0 || lbl_8087EE90->fn_80049B2C(id) == 0) {
         return 1;
     }
     int counts[9];

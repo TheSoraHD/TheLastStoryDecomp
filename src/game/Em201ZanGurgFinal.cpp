@@ -35,15 +35,10 @@ extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
 extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
 extern "C" void fn_80087994(void* group, const char* name, int* value, void* func, void* arg);
+#include "db/WeaponParam_unk.h"
 // inferred: shield of the arena (fn_800457A4 makes a part, as in game/CharaTask.cpp; fn_80206C50 returns the
 // weapon data of an item id, as in gmk/DropItem.cpp)
-struct ZanWeapon_unk {
-    unsigned char m00[0x78];
-    int m78;
-    unsigned char m7C[0x80 - 0x7C];
-    int m80;
-};
-extern "C" ZanWeapon_unk* fn_80206C50(int id);
+extern "C" WeaponParamEntry_unk* fn_80206C50(int id);
 extern "C" chr::CharaPart_unk* fn_800457A4(int kind, int id, int arg, CharaTask* chara, int arg2);
 extern "C" GameTask* lbl_8087F430;
 extern "C" GameTask* fn_80121F00();
@@ -65,7 +60,7 @@ extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 // inferred: arena UI (lbl_8087F490); fn_803E6850 shows a counter (as in game/Em003LesserDaemon.cpp)
 extern "C" GameUI* lbl_8087F490;
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 extern "C" GameConfig_unk* lbl_8087F0A8;
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
@@ -121,26 +116,13 @@ extern "C" inline void fn_802660EC(CharaParam_unk* param, unsigned int flags) {
 extern "C" inline void fn_802660FC(CharaParam_unk* param, unsigned int flags) {
     param->m9C |= flags;
 }
-// inferred: camera target of the field input (as PlayerInput_unk of game/EnemyJill.cpp); names invented
-struct PlayerInput_unk {
-    unsigned char m000[0x834];
-    int m834;
-    unsigned char m838[0x910 - 0x838];
-    unsigned char m910;
-    unsigned char m911;
-    unsigned char m912[0x914 - 0x912];
-    int m914;
-    int m918;
-    atn::Vector3 m91C;
-    unsigned char m928[0x934 - 0x928];
-    float m934;
-};
-extern "C" inline void fn_8026610C(PlayerInput_unk* input, const atn::Vector3& pos, float f, int keep) {
-    input->m911 = input->m910;
-    input->m910 = 1;
-    input->m91C = pos;
-    input->m934 = f;
-    input->m914 = keep != 0 ? input->m918 : 0;
+// inferred: camera target of the field (GameCamera members, as game/EnemyJill.cpp); names invented
+extern "C" inline void fn_8026610C(GameCamera* input, const atn::Vector3& pos, float f, int keep) {
+    input->mTarget.m01 = input->mTarget.m00;
+    input->mTarget.m00 = 1;
+    input->mTarget.mPos = pos;
+    input->mTarget.m24 = f;
+    input->mTarget.m04 = keep != 0 ? input->mTarget.m08 : 0;
 }
 extern "C" inline atn::Matrix3x4* fn_80266154(atn::Model* model) {
     return (atn::Matrix3x4*)model->mMtx.m;
@@ -148,16 +130,16 @@ extern "C" inline atn::Matrix3x4* fn_80266154(atn::Model* model) {
 extern "C" inline atn::Model* fn_8026615C(chr::CharaPart_unk* part) {
     return (atn::Model*)part->m010;
 }
-extern "C" inline atn::Vector3* fn_80266164(PlayerInput_unk* input) {
-    return (atn::Vector3*)&input->m910;
+extern "C" inline atn::Vector3* fn_80266164(GameCamera* input) {
+    return (atn::Vector3*)&input->mTarget.m00;
 }
-extern "C" inline void fn_8026616C(PlayerInput_unk* input, int value) {
+extern "C" inline void fn_8026616C(GameCamera* input, CharaTask* value) {
     input->m834 = value;
 }
 // inferred: asserts of the debug build, empty in release: they only count for the inline budget (with them
 // vf10 goes over it and calls every helper out of line, as the original; about 1200 are needed)
 #define ZANGURG_ASSERT_UNK(x) ((void)0)
-extern "C" inline void fn_80266174(PlayerInput_unk* input, int value) {
+extern "C" inline void fn_80266174(GameCamera* input, int value) {
     ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
     ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
     ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
@@ -458,12 +440,12 @@ extern "C" inline void fn_80266174(PlayerInput_unk* input, int value) {
     ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
     ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
     ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    input->m910 = 0;
+    input->mTarget.m00 = 0;
     if (value != 0) {
-        input->m914 = 0;
+        input->mTarget.m04 = 0;
     }
 }
-extern "C" PlayerInput_unk* fn_80122550(GameTask* field);
+extern "C" GameCamera* fn_80122550(GameTask* field);
 extern "C" PlayerManager* fn_8000D9E8();
 extern "C" atn::EffectManager* fn_800F7FA0(); // inferred: returns lbl_8087F3C0
 extern "C" void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int arg);
@@ -609,8 +591,8 @@ Em201ZanGurgFinal::Em201ZanGurgFinal(atn::Task* parent, EnemyInfo_unk* info)
     m160C.LoadRequest("ef_we006.efp");
     m1618.LoadRequest("ef_bs073f.efp");
     mFlagB11 = 1;
-    ZanWeapon_unk* shield = fn_80206C50(0x18875);
-    m1628 = m1624 = fn_800457A4(shield->m78, shield->m80, 0, this, 0);
+    WeaponParamEntry_unk* shield = fn_80206C50(0x18875);
+    m1628 = m1624 = fn_800457A4(shield->mKind, shield->mId, 0, this, 0);
 }
 
 Em201ZanGurgFinal::~Em201ZanGurgFinal() {
@@ -834,7 +816,7 @@ void Em201ZanGurgFinal::vf10() {
     }
     fn_8014C540();
     fn_80145334();
-    PlayerInput_unk* input = fn_80122550(fn_80121F00());
+    GameCamera* input = fn_80122550(fn_80121F00());
     fn_8000D9E8()->GetHead_unk();
     if (m163C == 0 && m1630 != 0 && m1644 != 0 && m1660 == 1 && m1668 < 0.7f) {
         if (m1640 == 0) {
@@ -2423,8 +2405,8 @@ struct ZanUIHint_unk : public GameUIElem1C_unk {
 
 // inferred: the leader takes the shield (names invented)
 inline void TakeShield_unk(Em201ZanGurgFinal* z, CharaTask* leader) {
-    ZanWeapon_unk* data = (ZanWeapon_unk*)z->m1624->m274;
-    fn_8044D104(Inventory::instance_, data->m78, data->m80, 0, leader->m50);
+    WeaponParamEntry_unk* data = (WeaponParamEntry_unk*)z->m1624->m274;
+    fn_8044D104(Inventory::instance_, data->mKind, data->mId, 0, leader->m50);
     chr::CharaPart_unk* old = leader->mParts.mData[1];
     fn_80044E0C(old, 1);
     leader->mParts.mData[1] = z->m1624;

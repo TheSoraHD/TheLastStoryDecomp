@@ -1,3 +1,4 @@
+#include "db/CharaIdTable_unk.h"
 #include "atn/RenderSetting_unk.h"
 #include "game/GameTask.h"
 #include "game/Em001Necromancer.h"
@@ -40,8 +41,8 @@ extern "C" SkillEffectManager* lbl_8087F9E8;
 extern "C" SkillEffect* fn_8059B66C(void* mgr, HitInfo_unk* skill, CharaTask* user, CharaTask* target,
                                    const atn::Vector3* pos, const atn::Vector3* rot,
                                    boost::function<void(SkillEffect*)> callback, float rate);
-extern "C" RenderSetting_unk* lbl_8087EFA8;
-inline float RenderSetting_unk::GetFrameSpeed_unk() const {
+extern "C" atn::RenderConfig* lbl_8087EFA8;
+inline float atn::RenderConfig::GetFrameSpeed_unk() const {
     return m3A4;
 }
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0
@@ -945,9 +946,9 @@ void Em001Necromancer::fn_80247258() {
         }
     }
     if (count > 1) {
-        CharaInfo_unk* info = first->m60;
-        fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x93), m60->m04,
-                    info->m04);
+        CharaIdEntry_unk* info = first->m60;
+        fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x93), m60->mName,
+                    info->mName);
         lbl_8087F048->fn_80109828(text);
     }
 }

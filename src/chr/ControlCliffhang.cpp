@@ -15,7 +15,7 @@ extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared len
 
 extern "C" GameTask* lbl_8087F430;
 
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 // inferred: pad (lbl_8087EF70); fn_800A55D4 tests a button of a player
 struct Pad_unk;

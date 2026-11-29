@@ -1,3 +1,4 @@
+#include "db/CharaIdTable_unk.h"
 #include "atn/EffectManager.h"
 #include "game/GameConfig_unk.h"
 #include "game/CopyRobotTask.h"
@@ -8,7 +9,7 @@
 #include "std/string_members.h"
 #include "atn/RenderManager.h"
 
-extern "C" CharaInfo_unk* fn_8020924C(int id);
+extern "C" CharaIdEntry_unk* fn_8020924C(int id);
 extern "C" void fn_8006AD24(std::string& path, const std::string& ext); // inferred: adds an extension
 extern "C" void fn_804776F4(atn::LH_MotionSet* set, atn::Model* model);    // inferred: applies the motions
 
@@ -32,11 +33,6 @@ extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" void PSMTXMultVec(const Mtx m, const atn::Vector3* src, atn::Vector3* dst);
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
-// inferred: resource of the model (atn::Model::m16C); names invented
-struct CopyModelRes_unk {
-    unsigned char m00[0x44];
-    int mNumNodes; // 0x44
-};
 
 static atn::Vector3 sFront_unk(0.0f, 0.0f, 1.0f);
 static atn::Vector3 sOffset_unk(0.0f, 0.0f, 26.81f);
@@ -80,7 +76,7 @@ CopyRobotTask::CopyRobotTask(atn::Task* parent, const EnemyInfo_unk* info)
     m54C |= 0x2000;
     m14BC.LoadRequest("/effect/ef_bu016.efp");
     m14C8.LoadRequest("/effect/ef_bu017.efp");
-    CharaInfo_unk* chara = fn_8020924C((int)info->m20);
+    CharaIdEntry_unk* chara = fn_8020924C((int)info->m20);
     std::string path("/database/chara/motion/");
     path += chara->m18;
     fn_8006AD24(path, "mchr");

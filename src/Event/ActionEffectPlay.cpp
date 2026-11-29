@@ -1,4 +1,5 @@
 #include "atn/EffectManager.h"
+#include "atn/AudioDevice.h"
 #include "Event/Section.h"
 #include "Event/Behavior.h"
 #include "Event/ActionProcessors_unk.h"
@@ -43,7 +44,7 @@ namespace atn {
 
 class NewStaffRoll;
 
-extern "C" RenderSetting_unk* lbl_8087EFA8; // inferred: render settings (frame speed at 0x3A4)
+extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings (frame speed at 0x3A4)
 // inferred: color gradation on / off (same arguments)
 namespace atn {
 
@@ -109,8 +110,6 @@ extern "C" void fn_800CB518(atn::SoundRef* sound, int frames);          // infer
 extern "C" void fn_800CB688(atn::SoundRef* sound, int arg, float pitch); // inferred: sets the pitch
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: 2D sound
 
-extern "C" void* lbl_8087EE90; // inferred: sound engine
-extern "C" unsigned int fn_80049B74(void* engine, const char* name); // inferred: sound id of a name
 extern "C" int fn_805A38F0(const char* name, int arg2, int arg3);   // inferred: the sound can be played
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume); // 3D sound
 extern "C" void fn_800CB654(atn::SoundRef* sound, float a, float b, float c); // inferred: 3D parameters
@@ -192,9 +191,11 @@ inline AudioEntry_unk* FindAudio_unk(EventManager_unk* manager, int id) {
 
 
 // inferred: text of the dialog balloons (atn, lbl_8087F008); the type is the one of Event/Dialog.cpp
-struct DialogTextMgr_unk;
-extern "C" DialogTextMgr_unk* lbl_8087F008;
-extern "C" void fn_800DBC1C(DialogTextMgr_unk* mgr); // inferred: shows all the texts at once
+namespace atn {
+class TextAnimation; // inferred: the text animation (atn/TextAnimation.h)
+}
+extern "C" atn::TextAnimation* lbl_8087F008;
+extern "C" void fn_800DBC1C(atn::TextAnimation* mgr); // inferred: shows all the texts at once
 extern "C" wchar_t* fn_800DC3C8(wchar_t* s, const wchar_t* delim, wchar_t** context); // inferred: wcstok
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 extern "C" unsigned long wcslen(const wchar_t* s);
@@ -787,9 +788,9 @@ int ActionSoundPlay::vf0C(Action* arg, int phase) {
                     }
                     handle = 0;
                 } else {
-                    unsigned int id = lbl_8087EE90 != 0 ? fn_80049B74(lbl_8087EE90, entry->m08.c_str()) : 0;
-                    if (id != 0 && (id == fn_80049B74(lbl_8087EE90, "SE_EV0605_001") ||
-                                    id == fn_80049B74(lbl_8087EE90, "SE_EV2527_001"))) {
+                    unsigned int id = lbl_8087EE90 != 0 ? lbl_8087EE90->fn_80049B74(entry->m08.c_str()) : 0;
+                    if (id != 0 && (id == lbl_8087EE90->fn_80049B74("SE_EV0605_001") ||
+                                    id == lbl_8087EE90->fn_80049B74("SE_EV2527_001"))) {
                         lbl_8087EFE8->m34D0 = 5;
                     } else {
                         lbl_8087EFE8->m34D0 = 3;
@@ -944,7 +945,7 @@ int ActionAudioEffect::vf0C(Action* arg, int phase) {
 
 // inferred: the sound engine knows `name` (it returns index + 1, as in atn/Se_unk fn_800C3094)
 inline bool HasSound_unk(const char* name) {
-    return fn_80049B74(lbl_8087EE90, name) - 1 != -1;
+    return lbl_8087EE90->fn_80049B74(name) - 1 != -1;
 }
 
 // inferred: plays the voice of an actor: with lip sync on its character (or on the balloon head when

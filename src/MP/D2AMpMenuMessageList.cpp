@@ -1,47 +1,18 @@
 #include "game/GameConfig_unk.h"
 #include "MP/D2AMpMenu_unk.h"
+#include "atn/net/Manager.h"
 #include "game/SetConfig.h"
 #include "game/Input_unk.h"
 #include "atn/DrawHelper.h"
 
 #include "MP/MpMessage_unk.h"
+#include "MP/Manager2.h"
 #include "MP/D2AMpMenuMessageList.h"
 #include "MP/D2AMpMenuLobby.h"
 
-// inferred: multiplayer session manager (lbl_8087F610); only the members used here
-struct MpSession_unk {
-    unsigned char m0000[0x4FC];
-    int m4FC;
-    unsigned char m500[0x508 - 0x500];
-    short m508;
-    unsigned char m50A[0x2A50 - 0x50A];
-    MpMessageTable_unk m2A50;
-};
-extern "C" MpSession_unk* lbl_8087F610;
-extern "C" int fn_804E82C4(MpSession_unk* s, int message); // inferred: sends a message
+extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
+extern "C" int fn_804E82C4(MP::Manager2* s, int message); // inferred: sends a message
 
-// inferred: one entry of the message list (category, index)
-struct MpMessageRef_unk {
-    short mCategory;
-    short mIndex;
-};
-// inferred: lobby settings saved at lbl_8087F628 + 0xC20 (message list at 0x18)
-struct MpMessageSave_unk {
-    unsigned char m00[0x18];
-    MpMessageRef_unk mMessages[40]; // 0x18 (0xC38)
-};
-// inferred: multiplayer data (lbl_8087F628); only the members used here
-struct MpData_unk {
-    unsigned char m0000[0x1F8];
-    unsigned int m1F8_hi : 11;
-    unsigned int m1F8_11 : 1;
-    unsigned int m1F8_lo : 20;
-    unsigned char m1FC[0xC20 - 0x1FC];
-    MpMessageSave_unk mC20;
-    unsigned char mCD8[0xC215 - 0xCD8];
-    unsigned char mC215;
-};
-extern "C" MpData_unk* lbl_8087F628;
 extern "C" int DWC_GetNumConnectionHost();
 extern "C" void fn_800D2338(atn::Task* task); // inferred: removes the task
 extern "C" int fn_806A8E70();
@@ -268,15 +239,15 @@ int D2AMpMenuMessageList::fn_804C4150(int count) {
 
 // NONMATCHING: inlined fn_804C35F0 copies (see there)
 void D2AMpMenuMessageList::fn_804C4530() {
-    MpData_unk* data = lbl_8087F628;
+    atn::net::Manager* data = lbl_8087F628;
     if (data != 0) {
         int count;
         if (data->mC215 == 0) {
-            count = data->m1F8_11 ? 1 : DWC_GetNumConnectionHost();
+            count = data->mFlags.mB11 ? 1 : DWC_GetNumConnectionHost();
         } else {
-            count = data->m1F8_11 ? 1 : fn_806A8E70();
+            count = data->mFlags.mB11 ? 1 : fn_806A8E70();
         }
-        if (count > 1 && lbl_8087F610->m4FC != 30 && lbl_8087F610->m508 < 90) {
+        if (count > 1 && lbl_8087F610->mStateVar.mValue != 30 && lbl_8087F610->m508 < 90) {
             fn_804C35F0(3);
             return;
         }
@@ -339,14 +310,14 @@ void D2AMpMenuMessageList::fn_804C50C0() {
     } else {
         scroll = (mB0 - 50.0f) * speed;
     }
-    MpMessageSave_unk* save = &lbl_8087F628->mC20;
+    MpSaveData_unk* save = &lbl_8087F628->mFriendList.mSave;
     for (int i = 0; i < 10; i++) {
         sprintf(name, "message_list%02d", i + 1);
         MpRect_unk pos = GetPaneRect_unk(m48, name);
         pos.x += 4.0f;
         pos.y += 6.0f;
         MpMessageRef_unk* ref = &save->mMessages[i + sPage * 10];
-        MpMessage_unk* msg = lbl_8087F610->m2A50.fn_804C54FC(ref->mCategory, ref->mIndex);
+        MpMessage_unk* msg = lbl_8087F610->Messages_unk().fn_804C54FC(ref->mCategory, ref->mIndex);
         if (msg != 0) {
             const wchar_t* text = msg->mText != 0 ? msg->mText : lbl_808813D0;
             if (text != 0) {

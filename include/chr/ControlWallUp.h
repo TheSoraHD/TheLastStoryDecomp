@@ -11,6 +11,7 @@ namespace chr {
 // inferred: climbs a wall (created by CharaTask::fn_801591E8); the cursor (m08/m14) is the jump target
 class ControlWallUp : public ControlMoveCursor {
 public:
+    void SetTarget_unk(CharaTask* chara) { m50 = chara; } // inferred: weak copy 0x803D6FD4 (game/GameUI)
     ControlWallUp(Chara_unk* chara, const atn::Vector3& pos, const atn::Vector3& dir); // 0x801C9F6C
     virtual int vf0C();                     // 0x801CA1E0
     virtual boost::function<void()> vf10() const; // 0x801CAAF0

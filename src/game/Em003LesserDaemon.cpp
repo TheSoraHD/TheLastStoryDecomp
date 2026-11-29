@@ -65,8 +65,8 @@ extern "C" void fn_8023A680(atn::EffectManager* mgr, void* res, int a, int b, vo
 extern "C" GameUI* lbl_8087F490;
 extern "C" double fmod(double x, double y);
 extern "C" double sin(double x);
-extern "C" RenderSetting_unk* lbl_8087EFA8;
-inline float RenderSetting_unk::GetFrameSpeed_unk() const {
+extern "C" atn::RenderConfig* lbl_8087EFA8;
+inline float atn::RenderConfig::GetFrameSpeed_unk() const {
     return m3A4;
 }
 // inferred: color as four floats (as ColorF_unk in game/Em315Coffin.cpp)

@@ -19,18 +19,7 @@ extern "C" void fn_8046DD20(atn::Loader* mgr, void* data);
 // inferred: splits a map id into its kind and two numbers (db/MapIdTable_unk.cpp)
 extern "C" bool fn_80216AFC(const char* id, int* type, int* map, int* point);
 
-// inferred: destination of a map link: map id (kind and two numbers) and an entry point (8 bytes)
-struct MapLinkJump_unk {
-    MapLinkJump_unk() : mType(0), mMap(0), mPoint(0), mEntry(0) {}
-    bool operator==(const MapLinkJump_unk& other) const {
-        return mType == other.mType && mMap == other.mMap && mPoint == other.mPoint && mEntry == other.mEntry;
-    }
-
-    unsigned char mType;
-    unsigned char mMap;
-    unsigned char mPoint;
-    int mEntry; // inferred: number after ':'
-};
+#include "db/MapLink_unk.h"
 
 // inferred: how a map link is shown (2 bytes)
 struct MapLinkDisp_unk {

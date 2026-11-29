@@ -1,6 +1,8 @@
 // MP/D2AMpMenu.cpp (0x804AE820-0x804B4C50): main multiplayer menu (title, match select, rankings) and
 // the rank mark task. Only part of the functions are reconstructed so far.
 #include "MP/D2AMpMenu.h"
+#include "atn/RenderSetting_unk.h"
+extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings (atn::RenderConfig)
 #include "MP/MpCampMsgTable_unk.h"
 #include "MP/D2AMpMenuFriendRoom.h"
 #include "MP/D2AMpMenuFriend.h"
@@ -16,49 +18,39 @@
 #include "game/GameConfig_unk.h"
 #include "atn/net/NetRanking.h"
 
-// inferred: view of atn::net::Manager (lbl_8087F628) with the only method used here: atn/net/Manager.h cannot be
-// included with MP/D2AMpMenuFriend.h (both define MpFriendList_unk and declare lbl_8087F628). Rule 10 debt.
-namespace atn {
-namespace net {
-class Manager {
-public:
-    int fn_80509AF8(); // inferred: resets the connection
-};
-} // namespace net
-} // namespace atn
 
 extern "C" int atoi(const char* s);
 extern "C" int strcmp(const char* a, const char* b);
 
 // inferred: setters of the session rules (the last argument: 1 = default)
-extern "C" void fn_804EA75C(MpMsgSession_unk* s, int value, int b);
-extern "C" void fn_804EA534(MpMsgSession_unk* s, int value, int b);
-extern "C" void fn_804EAA68(MpMsgSession_unk* s, int value);
-extern "C" void fn_804EA6B0(MpMsgSession_unk* s, int value, int b);
-extern "C" void fn_804EA810(MpMsgSession_unk* s, int value, int b);
-extern "C" void fn_804EA608(MpMsgSession_unk* s, int time, int b);
-extern "C" int fn_804EAA50(MpMsgSession_unk* s); // inferred: nonzero for the host of the room
+extern "C" void fn_804EA75C(MP::Manager2* s, int value, int b);
+extern "C" void fn_804EA534(MP::Manager2* s, int value, int b);
+extern "C" void fn_804EAA68(MP::Manager2* s, int value);
+extern "C" void fn_804EA6B0(MP::Manager2* s, int value, int b);
+extern "C" void fn_804EA810(MP::Manager2* s, int value, int b);
+extern "C" void fn_804EA608(MP::Manager2* s, int time, int b);
+extern "C" int fn_804EAA50(MP::Manager2* s); // inferred: nonzero for the host of the room
 extern "C" void fn_804A4738(MP::MpD2A_unk* bar, int top, int count, int visible); // inferred: scroll bar
 extern "C" void fn_804A53D4(MenuCommonTask* menu, int a, void* b, const MP::MpRect_unk* rect, int c);
-extern "C" int fn_804DCA4C(MpMsgSession_unk* s, int id, int arg); // inferred: state of a friend
+extern "C" int fn_804DCA4C(MP::Manager2* s, int id, int arg); // inferred: state of a friend
 extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
-extern "C" int fn_804E4DD4(MpMsgSession_unk* s, int mode, int arg); // inferred: starts the ranking request
+extern "C" int fn_804E4DD4(MP::Manager2* s, int mode, int arg); // inferred: starts the ranking request
 // inferred: changes the state of the session (as atn/PacketPack.cpp)
 extern "C" void fn_804FB220(int* state, int value);
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device (screen size)
-extern "C" const wchar_t* fn_804FA8E8(MpMsgSession_unk* s, int value); // inferred: text of a score
+extern "C" const wchar_t* fn_804FA8E8(MP::Manager2* s, int value); // inferred: text of a score
 extern "C" void fn_800D2338(atn::Task* task);                 // inferred: removes the task
-extern "C" void fn_804E4E74(MpMsgSession_unk* s);
+extern "C" void fn_804E4E74(MP::Manager2* s);
 extern "C" void fn_804A436C(int* cursor, int count, int arg2, int wrap, int sound); // inferred: moves a cursor
 extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" void* fn_801FEC08(void* layout, const char* name); // inferred: track of a pane value
 extern "C" float fn_801F0544(void* key, int frame);           // inferred: value of a key
-extern "C" void fn_804EAA5C(MpMsgSession_unk* s, int value);  // inferred: sets the kind of match
+extern "C" void fn_804EAA5C(MP::Manager2* s, int value);  // inferred: sets the kind of match
 extern "C" int SCCheckPCMessageRestriction();
-extern "C" const wchar_t* fn_804FA88C(MpMsgSession_unk* s, int exp); // inferred: rank name of an experience
-extern "C" void fn_804DB474(MpMsgSession_unk* s);
-extern "C" void fn_804DC450(MpMsgSession_unk* s, int state);
-extern "C" int fn_804EA520(MpMsgSession_unk* s); // inferred: nonzero when the session is idle (atn/PacketPack.cpp)
+extern "C" const wchar_t* fn_804FA88C(MP::Manager2* s, int exp); // inferred: rank name of an experience
+extern "C" void fn_804DB474(MP::Manager2* s);
+extern "C" void fn_804DC450(MP::Manager2* s, int state);
+extern "C" int fn_804EA520(MP::Manager2* s); // inferred: nonzero when the session is idle (atn/PacketPack.cpp)
 
 namespace MP {
 
@@ -79,8 +71,8 @@ D2AMpMenu::D2AMpMenu(atn::Task* parent)
     : atn::Task(parent), mBC(0), mC4(0), mC8(0), mCC(-1), mD0(0), mD4(0), mD8(0), mDC(0), mE4(0), mE8(-1),
       m154(3) {
     int i;
-    MpMenuColor_unk color(0.0f, 0.0f, 0.0f, 0.0f);
-    lbl_8087EFA8->m3C = color;
+    RsColor_unk color(0.0f, 0.0f, 0.0f, 0.0f);
+    lbl_8087EFA8->m03C = color;
     mLists[0] = &mNear;
     mLists[1] = &mTop;
     mLists[2] = &mFriend;
@@ -227,9 +219,9 @@ void D2AMpMenu::fn_804AF520(int state) {
         MenuCommonTask::sInstance->fn_800D246C(0);
         MenuCommonTask::sInstance->fn_804A2F98();
         if (mC0 == 8) {
-            ((atn::net::Manager*)lbl_8087F628)->fn_80509AF8();
+            lbl_8087F628->fn_80509AF8();
             lbl_8087F610->m9750 = -1;
-            fn_804FB220(&lbl_8087F610->m4FC, -2);
+            fn_804FB220(&lbl_8087F610->mStateVar.mValue, -2);
             D2ACommonDialog::sInstance->fn_804AC83C(0, 1.0f, 0);
             D2ACommonDialog::sInstance->fn_804ACD10();
             D2ACommonDialog::sInstance->fn_804AD000(lbl_8087F86C->Get_unk(0xE6), 0);
@@ -262,9 +254,9 @@ void D2AMpMenu::fn_804AF520(int state) {
         break;
     case 5: {
         mE4 = cursor;
-        MpData_unk* data = lbl_8087F628;
-        if (wcslen(data->m430.m1C0) != 0) {
-            if (data->m430.m7F8 > 0) {
+        atn::net::Manager* data = lbl_8087F628;
+        if (wcslen(data->mFriendList.mName) != 0) {
+            if (data->mFriendList.mSave.mExp > 0) {
                 m154 = 1;
                 D2ACommonDialog::sInstance->fn_804AC96C(0, 1.0f, 1, 1);
                 D2ACommonDialog::sInstance->fn_804AD000(lbl_8087F1E4->Get_unk(0x39B), 0);
@@ -274,7 +266,7 @@ void D2AMpMenu::fn_804AF520(int state) {
                 if (lbl_8087F860 == 0) {
                     SoftKeyboard::fn_80502974(this);
                 }
-                lbl_8087F860->SetText_unk(lbl_8087F628->m430.m1C0);
+                lbl_8087F860->SetText_unk(lbl_8087F628->mFriendList.mName);
                 lbl_8087F860->fn_805053F8();
             }
         } else {
@@ -298,7 +290,7 @@ void D2AMpMenu::fn_804AF520(int state) {
         Play_unk(mB8, 1, 1.0f);
         SetPaneText_unk(&mB8->mData.m10, "cmd01", lbl_8087F86C->Get_unk(0xFA));
         SetPaneText_unk(&mB8->mData.m10, "string0003(1)", lbl_8087F86C->Get_unk(0xFA));
-        fn_804FB220(&lbl_8087F610->m4FC, 8);
+        fn_804FB220(&lbl_8087F610->mStateVar.mValue, 8);
         break;
     }
     case 8:
@@ -325,7 +317,7 @@ void D2AMpMenu::fn_804AF520(int state) {
             Play_unk(m64, 0, 1.0f);
             D2AMpMenuRankMark::sInstance->fn_804B4678(0, 1.0f, 0);
             D2AMpMenuRankMark::sInstance->fn_804B4700(0);
-            if (mD4 = fn_8050F5A8(&lbl_8087F628->m430, 0) != -1) {
+            if (mD4 = fn_8050F5A8(&lbl_8087F628->mFriendList, 0) != -1) {
                 m50->SetColor_unk("col0006", 255.0f, 255.0f, 255.0f);
             } else {
                 m50->SetColor_unk("col0006", 100.0f, 100.0f, 100.0f);
@@ -339,9 +331,9 @@ void D2AMpMenu::fn_804AF520(int state) {
             }
         }
         wchar_t text[64] = {0};
-        MpData_unk* data = lbl_8087F628;
-        int exp = data->m430.m7F8;
-        SetPaneText_unk(&m64->mData.m10, "string0027(2)(1)", data->m430.m1C0);
+        atn::net::Manager* data = lbl_8087F628;
+        int exp = data->mFriendList.mSave.mExp;
+        SetPaneText_unk(&m64->mData.m10, "string0027(2)(1)", data->mFriendList.mName);
         fn_800DD3FC(text, L"%d", exp);
         SetPaneText_unk(&m64->mData.m10, "string0008(1)(1)", text);
         SetPaneText_unk(&m64->mData.m10, "string0007(1)(1)", fn_804FA88C(lbl_8087F610, exp));
@@ -451,7 +443,7 @@ void D2AMpMenu::fn_804B0A78() {
     switch (mC0) {
     case 3:
     case 8:
-        if (lbl_8087F610->m4FC != 43 && lbl_8087F610->m4FC != -1) {
+        if (lbl_8087F610->mStateVar.mValue != 43 && lbl_8087F610->mStateVar.mValue != -1) {
             D2ACommonDialog::sInstance->fn_804ACAF8();
             D2ACommonDialog::sInstance->fn_804ACDBC();
         }
@@ -483,7 +475,7 @@ void D2AMpMenu::fn_804B0A78() {
     case 5:
         if (lbl_8087F860 != 0) {
             if (lbl_8087F860->m25B8 != 0) {
-                lbl_8087F628->m430.SetOwnName_unk(lbl_8087F860->mFC);
+                lbl_8087F628->mFriendList.SetOwnName_unk(lbl_8087F860->mKeyboard.mText.m);
 
             }
             fn_800D2338(lbl_8087F860);
@@ -582,7 +574,7 @@ void D2AMpMenu::vf10() {
     case 16:
         if (lbl_8087F0A8->mInput.fn_801231D0(0x34) != 0 && fn_804EA520(lbl_8087F610) != 0 &&
             D2AMpMenuMessageList::sInstance != 0 && D2AMpMenuMessageList::sInstance->m94 == 4) {
-            if (lbl_8087F610->m4FC != 30 || lbl_8087F610->m50C == 0) {
+            if (lbl_8087F610->mStateVar.mValue != 30 || lbl_8087F610->m50C == 0) {
                 fn_80117228(10);
                 D2AMpMenuMessageList::sInstance->fn_804C35F0(1);
             }
@@ -648,7 +640,7 @@ void D2AMpMenu::fn_804B12F8() {
             return;
         }
     }
-    if (lbl_8087F628->mC1F4 == 1) {
+    if (lbl_8087F628->mThread.mRunning == 1) {
         int decide = Decide_unk(&mE4, 5);
         if (decide == 1) {
             if (mE4 == 0) {
@@ -702,7 +694,7 @@ void D2AMpMenu::fn_804B1528() {
             Play_unk(m64, 0, 1.0f);
             D2AMpMenuRankMark::sInstance->fn_804B4678(0, 1.0f, 0);
             D2AMpMenuRankMark::sInstance->fn_804B4700(0);
-            if (mD4 = fn_8050F5A8(&lbl_8087F628->m430, 0) != -1) {
+            if (mD4 = fn_8050F5A8(&lbl_8087F628->mFriendList, 0) != -1) {
                 m50->SetColor_unk("col0006", 255.0f, 255.0f, 255.0f);
             } else {
                 m50->SetColor_unk("col0006", 100.0f, 100.0f, 100.0f);
@@ -745,7 +737,7 @@ static inline void SendRoomInfo_unk() {
         MpRoomInfo_unk* info = &lbl_8087F628->mC1;
         if (info != 0) {
             info->mHost = fn_804EAA50(lbl_8087F610);
-            info->mMode = lbl_8087F610->m540;
+            info->mMode = lbl_8087F610->mMode;
             memcpy(&lbl_8087F628->mC1, info, sizeof(MpRoomInfo_unk));
         }
     }
@@ -782,7 +774,7 @@ void D2AMpMenu::fn_804B1C88() {
         mE0 = 0;
         if (mDC == 0) {
             fn_804AF520(0x12);
-            fn_804FB220(&lbl_8087F610->m4FC, 0x2A);
+            fn_804FB220(&lbl_8087F610->mStateVar.mValue, 0x2A);
         }
         MpRect_unk rect = GetPaneRect_unk(m80, "sb_null_0003(1)");
         rect.h = 1.0f;
@@ -928,12 +920,12 @@ void D2AMpMenu::fn_804B274C() {
         }
         if (mE4 == 0) {
             mC4 = 3;
-            lbl_8087F610->m540 = 0;
+            lbl_8087F610->mMode = 0;
             SendRoomInfo_unk();
             fn_804AF520(next);
         } else if (mE4 == 1) {
             mC4 = 2;
-            lbl_8087F610->m540 = 2;
+            lbl_8087F610->mMode = 2;
             SendRoomInfo_unk();
             fn_804AF520(next);
         } else if (mE4 == 2) {
@@ -967,7 +959,7 @@ inline void D2AMpMenu::OpenKeyboard_unk() {
     if (lbl_8087F860 == 0) {
         SoftKeyboard::fn_80502974(this);
     }
-    lbl_8087F860->SetText_unk(lbl_8087F628->m430.m1C0);
+    lbl_8087F860->SetText_unk(lbl_8087F628->mFriendList.mName);
     lbl_8087F860->fn_805053F8();
     mDC = 0;
     m154 = 3;
@@ -1012,7 +1004,7 @@ void D2AMpMenu::fn_804B2934() {
 }
 
 // inferred: typed reference to the network manager (case 12 of vf14 reloads it)
-static inline MpData_unk*& NetManagerRef_unk() { return *(MpData_unk**)&lbl_8087F628; }
+static inline atn::net::Manager*& NetManagerRef_unk() { return *(atn::net::Manager**)&lbl_8087F628; }
 
 // NONMATCHING: 99.7% - case 12 reloads lbl_8087F628 in the original; alpha and the device pointer of the fade
 // get r7/r8 swapped
@@ -1091,7 +1083,7 @@ void D2AMpMenu::vf14() {
         break;
     case 12:
         mB8->mFlags &= ~4;
-        if (lbl_8087F628->mC1F8 == 8 || lbl_8087F628->mC1F4 == 1) {
+        if (lbl_8087F628->mThread.mCmd == 8 || lbl_8087F628->mThread.mRunning == 1) {
             if (lbl_8087F610->m99EC <= 0) {
                 if (NetManagerRef_unk()->mC0 == 1) {
                     m150++;
@@ -1159,14 +1151,14 @@ void D2AMpMenu::fn_804B3494() {
                                   (float)lbl_8087EEE0->mHeight, 0x80000000);
         return;
     }
-    MpData_unk* data = lbl_8087F628;
+    atn::net::Manager* data = lbl_8087F628;
     m50->mFlags &= ~4;
     SetTopCursor_unk(this, m50);
     m54->mFlags &= ~4;
     m64->mFlags &= ~4;
     D2AMpMenuRankMark::sInstance->fn_804B4700(0);
-    if (lbl_8087F628->mC8 >= 8) {
-        int id = fn_8050F5A8(&lbl_8087F628->m430, 0);
+    if (lbl_8087F628->mState >= 8) {
+        int id = fn_8050F5A8(&lbl_8087F628->mFriendList, 0);
         while (id != -1) {
             if (fn_804DCA4C(lbl_8087F610, id, 1) != 0 || fn_804DCA4C(lbl_8087F610, id, 0) != 0 ||
                 fn_804DCA4C(lbl_8087F610, id, 2) != 0) {
@@ -1175,12 +1167,12 @@ void D2AMpMenu::fn_804B3494() {
                 fn_801F4728(m58[0], "pos0009(1)", &rect);
                 break;
             }
-            id = fn_8050F664(&lbl_8087F628->m430, 0);
+            id = fn_8050F664(&lbl_8087F628->mFriendList, 0);
         }
     }
     MpRect_unk rect = GetPaneRect_unk(m64, "rank_null");
     D2AMpMenuRankMark::sInstance->fn_804B49C0(rect, 0);
-    D2AMpMenuRankMark::sInstance->fn_804B49E0(data->m430.m7F8, 0);
+    D2AMpMenuRankMark::sInstance->fn_804B49E0(data->mFriendList.mSave.mExp, 0);
     // inferred: the original reads the dialog flag again at the end without using it (approved 2026-11-20)
     if (D2ACommonDialog::sInstance->m4C != 0) {
         return;
@@ -1211,8 +1203,8 @@ void D2AMpMenu::fn_804B39F8() {
     m6C->mFlags &= ~4;
     SetTopCursor_unk(this, m68);
     if (fn_804EAA50(lbl_8087F610) == 1) {
-        if (lbl_8087F628->mC8 >= 8) {
-            int id = fn_8050F5A8(&lbl_8087F628->m430, 0);
+        if (lbl_8087F628->mState >= 8) {
+            int id = fn_8050F5A8(&lbl_8087F628->mFriendList, 0);
             while (id != -1) {
                 if (fn_804DCA4C(lbl_8087F610, id, 2) != 0) {
                     m58[0]->mFlags &= ~4;
@@ -1224,7 +1216,7 @@ void D2AMpMenu::fn_804B39F8() {
                     MpRect_unk rect = GetPaneRect_unk(m68, "friend_online2");
                     fn_801F4728(m58[1], "pos0009(1)", &rect);
                 }
-                id = fn_8050F664(&lbl_8087F628->m430, 0);
+                id = fn_8050F664(&lbl_8087F628->mFriendList, 0);
             }
         }
         SetTaskText_unk(m6C, "title", fn_80116FC0(0, 0x166));
@@ -1310,14 +1302,14 @@ void D2AMpMenu::fn_804B3EFC(int list, int first, int count) {
 void D2AMpMenu::fn_804B4150(int state) {
     fn_804EA75C(lbl_8087F610, -1, 1);
     if (state == 3) {
-        lbl_8087F610->m540 = 0;
+        lbl_8087F610->mMode = 0;
         fn_804EA534(lbl_8087F610, 9, 1);
         fn_804EAA68(lbl_8087F610, 8);
         fn_804EA6B0(lbl_8087F610, 8, 1);
         fn_804EA810(lbl_8087F610, 0, 1);
         fn_804EA608(lbl_8087F610, 300, 1);
     } else if (state == 2) {
-        lbl_8087F610->m540 = 2;
+        lbl_8087F610->mMode = 2;
         fn_804EA534(lbl_8087F610, 5, 1);
         fn_804EAA68(lbl_8087F610, 8);
         fn_804EA6B0(lbl_8087F610, 8, 1);
@@ -1431,9 +1423,9 @@ void D2AMpMenuRankMark::fn_804B4770(int index) {
 // experience if negative) in the mark `index`
 void D2AMpMenuRankMark::fn_804B47E0(int exp, int index) {
     if (exp < 0) {
-        exp = lbl_8087F628->m430.m7F8;
+        exp = lbl_8087F628->mFriendList.mSave.mExp;
     }
-    unsigned int row = fn_805075C4(&lbl_8087F610->m610, exp)->m00;
+    unsigned int row = fn_805075C4(&lbl_8087F610->m610, exp)->mRank;
     char name[64] = {0};
     if (index > 3) {
         index = 3;
@@ -1459,7 +1451,7 @@ void D2AMpMenuRankMark::fn_804B49C0(MpRect_unk rect, int index) {
 
 // inferred: colours the mark `index` with the colours of the rank of the experience `exp`
 void D2AMpMenuRankMark::fn_804B49E0(int exp, int index) {
-    unsigned int row = fn_805075C4(&lbl_8087F610->m610, exp)->m00;
+    unsigned int row = fn_805075C4(&lbl_8087F610->m610, exp)->mRank;
     if (row >= mRows.mCount) {
         row = mRows.mCount - 1;
     }

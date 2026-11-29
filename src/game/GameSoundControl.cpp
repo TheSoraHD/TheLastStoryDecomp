@@ -9,40 +9,16 @@
 #include "game/Input_unk.h"
 #include "game/GameConfig_unk.h"
 #include "game/MapTask.h"
+#include "Event/Manager.h"
+#include "Event/Sequence.h"
 
-// inferred: stream of the field (two at Field_unk::m5620/m5624); names invented
-struct FieldStream_unk {
-    unsigned char m00[0x48];
-    int m48;
-    int m4C;
-    int m50;
-    int m54;
-    int m58;
-    unsigned char m5C[0x6C - 0x5C];
-    unsigned int m6C;
-    unsigned int m70;
-    float m74;
-
-};
-// inferred: the stream is near its end (written as a macro: the original evaluates it in the branch
+// inferred: the fade of the field (GameTask::m5620/m5624, atn::FadeCommon) is near its end (written as a macro: the original evaluates it in the branch
 // conditions); name invented
-#define STREAM_ENDING(s)                                                                           \
-    (((s)->m6C >> 24 > (s)->m70 >> 24 && (s)->m4C - (s)->m58 <= 0) ||                              \
-     (!((s)->m6C >> 24 > (s)->m70 >> 24) && (s)->m4C - (s)->m54 - (s)->m58 >= 0))
+#define FADE_ENDING(s)                                                                           \
+    (((s)->mColor0 >> 24 > (s)->mColor1 >> 24 && (s)->mFrame - (s)->mDelay <= 0) ||                \
+     (!((s)->mColor0 >> 24 > (s)->mColor1 >> 24) && (s)->mFrame - (s)->mDuration - (s)->mDelay >= 0))
 
-// inferred: field (lbl_8087F430, as in game/CharaTask.cpp); names invented
-struct Field_unk {
-    unsigned char m0000[0x38];
-    unsigned int mFlags;
-    unsigned char m003C[0x54E4 - 0x3C];
-    int m54E4;
-    unsigned char m54E8[0x5538 - 0x54E8];
-    int m5538;
-    unsigned char m553C[0x5620 - 0x553C];
-    FieldStream_unk* m5620;
-    FieldStream_unk* m5624;
-};
-extern "C" Field_unk* lbl_8087F430;
+extern "C" GameTask* lbl_8087F430;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" void* lbl_8087EE90;
 class EnvSeManager;
@@ -51,13 +27,6 @@ namespace Event {
 class Manager;
 }
 extern "C" Event::Manager* lbl_8087F540;
-struct Unk8087F540_unk {
-    unsigned char m00[0x70];
-    struct {
-        unsigned char m000[0x194];
-        int m194;
-    }* m70;
-};
 extern "C" GameConfig_unk* lbl_8087F0A8;
 
 // inferred: global checks (names invented)
@@ -86,7 +55,7 @@ GameSoundControl::~GameSoundControl() {
 }
 
 void GameSoundControl::fn_803CDAE4() {
-    if (lbl_8087F430 != 0 && ((GameTask*)lbl_8087F430)->fn_803761FC() && GameBgm::sInstance != 0) {
+    if (lbl_8087F430 != 0 && lbl_8087F430->fn_803761FC() && GameBgm::sInstance != 0) {
         int state = GameBgm::sInstance->m84 != 0 ? GameBgm::sInstance->mNext.mId : GameBgm::sInstance->mReq.mId;
         if (state <= 0 || state == 0x67) {
             GameBgm::sInstance->fn_8037D4C0(0x65, 0, 1, 0, 1.0f);
@@ -97,7 +66,7 @@ void GameSoundControl::fn_803CDAE4() {
 void GameSoundControl::fn_803CDB64() {}
 
 void GameSoundControl::fn_803CDB68() {
-    if (lbl_8087F430 != 0 && ((GameTask*)lbl_8087F430)->fn_803761FC() && GameBgm::sInstance != 0) {
+    if (lbl_8087F430 != 0 && lbl_8087F430->fn_803761FC() && GameBgm::sInstance != 0) {
         BattleTask* state = lbl_8087F048;
         if (state->m38C90.m10 == 0) {
             if (state->m38C90.m0C >= 3) {
@@ -116,43 +85,43 @@ void GameSoundControl::fn_803CDB68() {
 }
 
 void GameSoundControl::fn_803CDC48() {
-    if (lbl_8087F430 != 0 && ((GameTask*)lbl_8087F430)->fn_803761FC() && GameBgm::sInstance != 0) {
+    if (lbl_8087F430 != 0 && lbl_8087F430->fn_803761FC() && GameBgm::sInstance != 0) {
         GameBgm::sInstance->fn_8037D4C0(0x67, 0, 1, 0, 1.0f);
     }
 }
 
-// NONMATCHING: 93.0% - the second test of STREAM_ENDING is compiled as a branch (tried: bool local/inline, == false,
+// NONMATCHING: 93.0% - the second test of FADE_ENDING is compiled as a branch (tried: bool local/inline, == false,
 // != 1, bitfields, ternary); the original computes the unsigned
 // comparison as a value (xor/cntlzw/slw idiom) and uses other registers
 void GameSoundControl::vf10() {
     fn_803CDF84();
     int boss = 0;
-    if (lbl_8087F430 != 0 && ((GameTask*)lbl_8087F430)->GetCurrentMap() != 0) {
-        MapTask* info = ((GameTask*)lbl_8087F430)->GetCurrentMap();
+    if (lbl_8087F430 != 0 && lbl_8087F430->GetCurrentMap() != 0) {
+        MapTask* info = lbl_8087F430->GetCurrentMap();
         if (info->mType == 2 && info->mId == 0x36 && info->mSubId == 1) {
             boss = 1;
         }
     }
-    Field_unk* field = lbl_8087F430;
+    GameTask* field = lbl_8087F430;
     int quiet = 0;
     if (field != 0) {
-        if (field->m54E4 == 8 && lbl_8087F540 != 0 && ((Unk8087F540_unk*)lbl_8087F540)->m70 != 0 &&
-            ((Unk8087F540_unk*)lbl_8087F540)->m70->m194 != 10) {
-            FieldStream_unk* s = field->m5620;
-            if (s->m48 != 0 && STREAM_ENDING(s)) {
+        if (field->m54E4 == 8 && lbl_8087F540 != 0 && lbl_8087F540->m70 != 0 &&
+            lbl_8087F540->m70->m194 != 10) {
+            atn::FadeCommon* s = field->m5620;
+            if (s->mActive != 0 && FADE_ENDING(s)) {
                 quiet = 1;
             }
             s = field->m5624;
-            if (s->m48 != 0 && STREAM_ENDING(s)) {
+            if (s->mActive != 0 && FADE_ENDING(s)) {
                 quiet = 1;
             }
         }
-        if ((field->mFlags & 2) != 2 || field->m5538 != 0) {
+        if ((field->mFlags & 2) != 2 || field->m550C.mState != 0) {
             quiet = 1;
         }
         if (lbl_8087F0A8->mInput.fn_80124B60()) {
-            FieldStream_unk* s = lbl_8087F430->m5620;
-            if (s->m48 != 0 && (s->m74 < -1.0f || boss) && STREAM_ENDING(s)) {
+            atn::FadeCommon* s = lbl_8087F430->m5620;
+            if (s->mActive != 0 && (s->mZ < -1.0f || boss) && FADE_ENDING(s)) {
                 quiet = 1;
             }
         }
@@ -198,7 +167,7 @@ void GameSoundControl::fn_803CDF84() {
     if (lbl_8087F430 == 0 || GameBgm::sInstance == 0 || !Has8087F418_unk()) {
         return;
     }
-    if (((GameTask*)lbl_8087F430)->fn_80375184() && ((GameTask*)lbl_8087F430)->fn_803761FC() && lbl_8087F048 != 0) {
+    if (lbl_8087F430->fn_80375184() && lbl_8087F430->fn_803761FC() && lbl_8087F048 != 0) {
         BattleTask* state = lbl_8087F048;
         int cur = state->m38CCC;
         int prev = state->m38CD0;
@@ -271,38 +240,21 @@ extern "C" int fn_803CE154() {
     return 0x2D5000;
 }
 
-// inferred: area of the multiplayer room (lbl_8087F540->m70->m58, packed bytes)
-struct MpRoomId_unk {
-    unsigned short mRoom; // inferred
-    unsigned char mArea;
-    unsigned char mSub;
-};
-struct MpRoom_unk {
-    unsigned char m00[0x58];
-    MpRoomId_unk m58;
-};
-struct MpManager_unk {
-    unsigned char m00[0x70];
-    MpRoom_unk* m70;
-};
 
 // inferred: the map is a battle map (area 1, or area 2 rooms 0x10 / 0x44-1)
 extern "C" int fn_803CE160(int area, int room, int sub) {
     int ret = 0;
     if (area <= 0 || room <= 0) {
-        if (lbl_8087F430 != 0 && ((GameTask*)lbl_8087F430)->GetCurrentMap() != 0) {
-            area = ((GameTask*)lbl_8087F430)->GetCurrentMap()->mType;
-            room = ((GameTask*)lbl_8087F430)->GetCurrentMap()->mId;
-            sub = ((GameTask*)lbl_8087F430)->GetCurrentMap()->mSubId;
+        if (lbl_8087F430 != 0 && lbl_8087F430->GetCurrentMap() != 0) {
+            area = lbl_8087F430->GetCurrentMap()->mType;
+            room = lbl_8087F430->GetCurrentMap()->mId;
+            sub = lbl_8087F430->GetCurrentMap()->mSubId;
         } else if (lbl_8087F540 != 0) {
-            MpRoom_unk* r = ((MpManager_unk*)lbl_8087F540)->m70;
+            Event::Sequence* r = lbl_8087F540->m70; // inferred: the running event
             if (r != 0) {
-                MpRoomId_unk id1 = r->m58;
-                MpRoomId_unk id2 = r->m58;
-                MpRoomId_unk id3 = r->m58;
-                area = id1.mArea;
-                room = id2.mRoom;
-                sub = id3.mSub;
+                area = r->GetState_unk().m02;
+                room = r->GetState_unk().m00;
+                sub = r->GetState_unk().m03;
             } else {
                 return 0;
             }
@@ -325,19 +277,16 @@ extern "C" int fn_803CE160(int area, int room, int sub) {
 extern "C" int fn_803CE278(int area, int room, int sub) {
     int ret = 1;
     if (area <= 0 || room <= 0) {
-        if (lbl_8087F430 != 0 && ((GameTask*)lbl_8087F430)->GetCurrentMap() != 0) {
-            area = ((GameTask*)lbl_8087F430)->GetCurrentMap()->mType;
-            room = ((GameTask*)lbl_8087F430)->GetCurrentMap()->mId;
-            sub = ((GameTask*)lbl_8087F430)->GetCurrentMap()->mSubId;
+        if (lbl_8087F430 != 0 && lbl_8087F430->GetCurrentMap() != 0) {
+            area = lbl_8087F430->GetCurrentMap()->mType;
+            room = lbl_8087F430->GetCurrentMap()->mId;
+            sub = lbl_8087F430->GetCurrentMap()->mSubId;
         } else if (lbl_8087F540 != 0) {
-            MpRoom_unk* r = ((MpManager_unk*)lbl_8087F540)->m70;
+            Event::Sequence* r = lbl_8087F540->m70; // inferred: the running event
             if (r != 0) {
-                MpRoomId_unk id1 = r->m58;
-                MpRoomId_unk id2 = r->m58;
-                MpRoomId_unk id3 = r->m58;
-                area = id1.mArea;
-                room = id2.mRoom;
-                sub = id3.mSub;
+                area = r->GetState_unk().m02;
+                room = r->GetState_unk().m00;
+                sub = r->GetState_unk().m03;
             } else {
                 return 1;
             }
@@ -394,7 +343,7 @@ Unk_803CE3B8::Unk_803CE3B8() {
 }
 
 void Unk_803CE3B8::fn_803CE408() {
-    m00 = ((GameTask*)lbl_8087F430)->m10D0;
+    m00 = lbl_8087F430->m10D0;
     GameConfig_unk* sys = lbl_8087F0A8;
     if (sys == 0) {
         return;

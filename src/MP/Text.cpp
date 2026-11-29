@@ -3,11 +3,13 @@
 // code (atn/PacketPack): rewards per rank ("begin"/"PVP"/"RAID"/"end") and titles/points
 // ("title"/"point"). Names of the table structs invented.
 #include "atn/Array_unk.h"
+#include "atn/AudioDevice.h"
 #include "atn/Csv.h"
 #include "atn/FixedArray.h"
 #include "atn/LH_Binary.h"
 #include "atn/Memory.h"
 #include "atn/Task.h"
+#include "MP/Text.h"
 #include "game/GameSaveData.h"
 
 extern "C" int atoi(const char* s);
@@ -18,42 +20,12 @@ extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred:
 
 extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text (shared by the text tables)
 
-namespace atn {
-
-// inferred: pointer to a string owned elsewhere (see atn/ptr_string_base_wchar_t_0.cpp)
-template <class T, int N>
-class ptr_string_base {
-public:
-    ptr_string_base() : mPtr(0) {}
-    virtual ~ptr_string_base() {}
-    const T* c_str() const { return mPtr != 0 ? mPtr : lbl_808813D0; }
-    ptr_string_base& operator=(const ptr_string_base& o) {
-        mPtr = (T*)o.c_str();
-        return *this;
-    }
-
-    T* mPtr;
-};
-
-} // namespace atn
 
 namespace MP {
 
-class Text : public atn::Task {
-public:
-    static Text* fn_80505DD0(atn::Task* parent); // inferred: creates the instance
-    Text(atn::Task* parent);
-    virtual ~Text();
-    virtual int vf0C();
-    void fn_80505FC4(const wchar_t* data, unsigned long size); // inferred: reads the texts
-
-    atn::ptr_string_base<wchar_t, 0> mTexts[0x139]; // 0x48
-    atn::LH_Binary mLoader;                          // 0xA10
-};
 
 } // namespace MP
 
-extern "C" MP::Text* lbl_8087F86C; // inferred: instance
 extern "C" wchar_t* lbl_8087F868;  // inferred: buffer of all the texts
 
 static const char* const sPath = "/database/online/message_table_xx.u16";
@@ -244,16 +216,8 @@ struct MpRewardPair_unk {
 extern "C" int fn_80506C10(atn::FixedArray_unk<int, 16>* out, MpRewardPair_unk* pairs);
 extern "C" int fn_80206B9C(int id); // inferred: the item is a weapon (its upgrades follow its code)
 
-// inferred: multiplayer session (lbl_8087F610): save data of the player through its save/load manager
-struct MpRewardSaveLoad_unk {
-    unsigned char m00[0x48];
-    GameSaveData_unk* m48;
-};
-struct MpRewardSession_unk {
-    unsigned char m000[0x514];
-    MpRewardSaveLoad_unk* m514;
-};
-extern "C" MpRewardSession_unk* lbl_8087F610;
+#include "MP/Manager2.h"
+extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
 
 // inferred: number of items `code` the player has (a weapon counts with its `n` upgrades)
 inline int CountItem_unk(GameSaveData_unk* save, int code, int n) {
@@ -272,7 +236,7 @@ inline int CountItem_unk(GameSaveData_unk* save, int code, int n) {
 // not have yet, else a random one of the last row (PVP, mode 0/1); in the raids (mode 2+) a random item of
 // the last row the player does not have, once every item of the step rows is owned
 extern "C" int fn_8050655C(MpRewardTable_unk* table, unsigned int mode, int raid, int pvp) {
-    GameSaveData_unk* save = lbl_8087F610->m514->m48;
+    GameSaveData_unk* save = lbl_8087F610->mSaveLoad->m48;
     if (mode <= 1) {
         unsigned int i = 0;
         MpRewardRow_unk* row = fn_8050652C(table, table->mPvp[pvp][0]);
@@ -426,9 +390,7 @@ namespace atn {
 class Font_unk;
 }
 extern "C" atn::Font_unk* lbl_8087EEC8; // inferred: font used to convert the names
-extern "C" void* lbl_8087EE90; // inferred: sound engine
 extern "C" void fn_8006F420(void* font, char* out, const wchar_t* in, int size); // inferred: wide to multibyte
-extern "C" unsigned int fn_80049B74(void* engine, const char* name); // inferred: sound id of a name
 extern "C" int fn_800DC1DC(const wchar_t* s); // inferred: wide string to int
 extern "C" int fn_80209184(const wchar_t* id); // inferred: character id
 extern "C" int fn_8021F3E8(const char* name);
@@ -461,7 +423,7 @@ extern "C" void fn_80506D94(MpTextTable_unk* table, const wchar_t* data, unsigne
         MpTextEntry_unk e;
         char name[0x100];
         fn_8006F420(lbl_8087EEC8, name, csv.fn_8005B9CC(), 0x100);
-        e.mVoice = fn_80049B74(lbl_8087EE90, name);
+        e.mVoice = lbl_8087EE90->fn_80049B74(name);
         int category = fn_800DC1DC(csv.fn_8005B9CC());
         e.mCategory = category - 1;
         if (--category < 0 || category >= 21) {
@@ -489,20 +451,7 @@ MpTextEntry_unk::MpTextEntry_unk() {
 }
 
 // ---------------------------------------------------------------------------------------------
-// inferred: titles by experience ("title" rows: rank, experience, a, b) and points ("point" rows:
-// three values per row)
-struct MpLevel_unk {
-    int mRank;  // 0x00
-    int mExp;   // 0x04
-    int mNext;  // 0x08: inferred: experience to the next rank
-    int m0C;
-    int m10;
-};
-
-struct MpLevelTable_unk {
-    atn::SimpleArray<MpLevel_unk> mLevels; // 0x00
-    int mPoints[1][3];                    // 0x08
-};
+#include "MP/MpLevel_unk.h"
 
 // NONMATCHING: 98.6% - string pool offsets (see fn_805061C8) and registers of the point rows
 extern "C" void fn_80507310(MpLevelTable_unk* table, const char* data, int size) {

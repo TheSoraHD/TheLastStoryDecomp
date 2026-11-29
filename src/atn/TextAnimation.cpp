@@ -11,7 +11,7 @@
 // instance lbl_8087F008). Names of the functions are not known; the ones called from other files are
 // `extern "C"` with the object as first argument (Event/Dialog declares them that way).
 
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 extern "C" double floor(double x);
 
 // inferred: floorf of MSL (float wrapper of floor; weak copy 0x800DAD48)
@@ -19,61 +19,10 @@ inline float floorf(float x) {
     return floor(x);
 }
 
-namespace atn {
-
-// inferred: parameters of a text (same layout as DialogText_unk of Event/Dialog, plus m44)
-struct TextAnimEntry_unk {
-    unsigned int mSlot;                 // 0x00
-    float m04;                          // 0x04: time of the fade in
-    std::basic_string<wchar_t> mText;   // 0x08
-    float mPos[2];                      // 0x14
-    int mAlign;                         // 0x1C: index of the effect function (m90)
-    int mKind;                          // 0x20
-    int m24;                            // 0x24: flag 4 = other scale
-    float mColor[4];                    // 0x28
-    float mSize;                        // 0x38
-    float m3C;                          // 0x3C: characters per second
-    int m40;                            // 0x40: nonzero: appended to the previous text of the slot
-    float m44;                          // 0x44: fade in time
-    // inferred: weak copy 0x800DAD3C (called by fn_800DAB68 on the last text)
-    void ResetTime_unk() { m44 = 0.0f; }
-};
-
-// inferred: offset, rotation or scale of a character (12 bytes); the default is (0, 0, 1)
-struct TextAnimVec_unk {
-    TextAnimVec_unk();
-    float x, y, z;
-};
-
-typedef void (*TextAnimFunc_unk)(TextAnimVec_unk* out, float t);
-
-class TextAnimation : public Task {
-public:
-    TextAnimation(Task* parent);
-    virtual ~TextAnimation();
-    virtual int vf0C();
-    virtual void vf10();
-    virtual void vf14();
-
-    std::vector<TextAnimEntry_unk> m48;        // 0x48: texts
-    std::vector<int> m54;                      // 0x54: last visible character of each text
-    std::vector<std::vector<float> > m60;      // 0x60: time of each character
-    std::vector<float> m6C;                    // 0x6C: delay between characters
-    std::vector<float> m78;                    // 0x78: duration of the fade of a character
-    std::vector<int> m84;                      // 0x84: frames before the text is restarted
-    TextAnimFunc_unk m90[4];                   // 0x90: effects selected by TextAnimEntry_unk::mAlign
-    int mA0;                                   // 0xA0
-    int mA4;                                   // 0xA4: frames before every text is removed (-1: never)
-    float mA8;                                 // 0xA8
-    float mAC;                                 // 0xAC
-};
-
-} // namespace atn
+#include "atn/TextAnimation.h"
 
 using namespace atn;
 
-// inferred: the instance (created by fn_800D94F8)
-extern "C" TextAnimation* lbl_8087F008;
 
 extern "C" void fn_800D9960(TextAnimation* self, TextAnimEntry_unk* entry, int count, int index);
 

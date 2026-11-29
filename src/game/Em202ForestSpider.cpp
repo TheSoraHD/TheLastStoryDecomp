@@ -1,4 +1,6 @@
+#include "db/CharaIdTable_unk.h"
 #include "macros.h"
+#include "game/PlayerTask.h"
 #include "game/Em202ForestSpider.h"
 #include "game/GameTask.h"
 #include "atn/Csv.h"
@@ -37,13 +39,9 @@ extern "C" GameTask* lbl_8087F430;
 extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
 // inferred: player manager (lbl_8087F8A0)
 extern "C" PlayerManager* lbl_8087F8A0;
-// inferred: link of the character lists of the managers (CharaTask + 0x14AC, as in game/Em202Spider.cpp)
-struct CharaListNode_unk {
-    unsigned char m0000[0x14AC];
-    CharaTask* mNext;
-};
+// inferred: next character of the player lists (PlayerTask::mNext)
 inline CharaTask* NextChara_unk(CharaTask* chara) {
-    return ((CharaListNode_unk*)chara)->mNext;
+    return static_cast<PlayerTask*>(chara)->mNext;
 }
 // inferred: sends `id` to the gimmicks in a cone (game/SpecialEnemyBase.cpp)
 extern "C" void fn_805A5078(atn::Vector3* pos, atn::Vector3* dir, int id, float radius, float angle);
@@ -714,7 +712,7 @@ void Em202ForestSpider::vf110() {
             m18EC = m1538[0].m88;
             wchar_t text[256];
             memset(text, 0, sizeof(text));
-            const wchar_t* name = m18EC->m60->m04;
+            const wchar_t* name = m18EC->m60->mName;
             fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0xB5), name);
             lbl_8087F048->fn_80109828(text);
             lbl_8087F430->fn_80370AE4(0x6E, m18EC->mType == 0 ? 10 : m18EC->m58);
@@ -828,8 +826,8 @@ void Em202ForestSpider::vf118() {
     if (frame >= mMotion.fn_80097D7C(0)) {
         wchar_t text[256];
         memset(text, 0, sizeof(text));
-        CharaInfo_unk* info = m18EC->m60;
-        fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0xB7), info->m04);
+        CharaIdEntry_unk* info = m18EC->m60;
+        fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0xB7), info->mName);
         lbl_8087F048->fn_80109828(text);
         m14E0 = 600;
         m1908.push_back(m18EC);
@@ -1265,7 +1263,7 @@ void Em202ForestSpider::fn_80277DC4() {
     if (count > 0) {
         wchar_t text[256];
         memset(text, 0, sizeof(text));
-        fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0xB9), m60->m04);
+        fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0xB9), m60->mName);
         lbl_8087F048->fn_80109828(text);
     }
 }

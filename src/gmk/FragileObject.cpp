@@ -37,7 +37,10 @@ extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int ar
 extern "C" void fn_80232B7C(void* owner, int arg);
 extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" void* lbl_8087F610; // inferred: arena mode
+namespace MP {
+struct Manager2; // MP/Manager2.h
+}
+extern "C" MP::Manager2* lbl_8087F610; // inferred: arena mode
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 struct HitInfo_unk;
 extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet data by id
@@ -58,11 +61,6 @@ extern "C" void fn_8008771C(void* group, const char* name, float* value, float m
 #define __MAX_unk(a, b) ((a) > (b) ? (a) : (b))
 #define __MIN_unk(a, b) ((a) < (b) ? (a) : (b))
 
-// inferred: link of the character lists of the managers (CharaTask + 0x14AC)
-struct FragileCharaNode_unk {
-    unsigned char m0000[0x14AC];
-    CharaTask* mNext;
-};
 // inferred: float color (as in game/GimmickCommon.cpp)
 struct FragileColor_unk {
     FragileColor_unk(GXColor c) : r(c.r / 255.0f), g(c.g / 255.0f), b(c.b / 255.0f), a(c.a / 255.0f) {}
@@ -703,7 +701,7 @@ void FragileGlow_unk::fn_803F42C8(atn::Model* model) {
     CharaTask* nearest = 0;
     float best = 1e16f;
     if (lbl_8087F8A0 != 0) {
-        for (CharaTask* chara = lbl_8087F8A0->mHead; chara != 0; chara = ((FragileCharaNode_unk*)chara)->mNext) {
+        for (CharaTask* chara = lbl_8087F8A0->mHead; chara != 0; chara = static_cast<PlayerTask*>(chara)->mNext) {
             if ((!chara->IsFlag_unk(4) || chara->m55C == 8) && mType == chara->fn_80179AB4() &&
                 mId == chara->fn_80179A34() / 10000) {
                 float dist = PSVECSquareMag(&(((atn::Matrix3x4*)model->mMtx.m)->GetTrans_unk() - chara->mPos));
@@ -716,7 +714,7 @@ void FragileGlow_unk::fn_803F42C8(atn::Model* model) {
     }
     if (EnemyManager::sInstance != 0) {
         for (CharaTask* chara = EnemyManager::sInstance->mHead; chara != 0;
-             chara = ((FragileCharaNode_unk*)chara)->mNext) {
+             chara = static_cast<EnemyTask*>(chara)->mNext) {
             if ((!chara->IsFlag_unk(4) || chara->m55C == 8) && mType == chara->fn_80179AB4() &&
                 mId == chara->fn_80179A34() / 10000) {
                 float dist = PSVECSquareMag(&(((atn::Matrix3x4*)model->mMtx.m)->GetTrans_unk() - chara->mPos));

@@ -2,7 +2,7 @@
 #define GAME_GAMESAVEDATA_H
 
 // inferred: serialized game state (game/GameSaveData_unk.cpp, 0x803B9804-0x803BEBAC; 0x134A8 bytes).
-// MP::SaveData_unk (include/MP/SaveLoad.h) is another view of the same buffer. Names invented.
+// MP::SaveLoad::m48 points to it. Names invented.
 #include "game/CharaStatus.h"
 
 #include "game/GimmickCommon.h"

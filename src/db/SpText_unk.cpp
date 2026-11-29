@@ -17,15 +17,8 @@ extern "C" atn::Loader* lbl_8087F518;
 extern "C" void* fn_8046DC5C(atn::Loader* mgr, const char* path, unsigned long* size, int align);
 extern "C" void fn_8046DD20(atn::Loader* mgr, void* data);
 
-// inferred: entry of the character id table (db/CharaIdTable_unk.cpp)
-struct SpCharaId_unk {
-    int mId;
-    const wchar_t* mName;
-    const wchar_t* mShortName;
-    const char* m0C;
-    const char* m10; // inferred: "pcXXXXXX_YY..." model name
-};
-extern "C" SpCharaId_unk* fn_80209294(int index);
+#include "db/CharaIdTable_unk.h"
+extern "C" CharaIdEntry_unk* fn_80209294(int index);
 extern "C" unsigned int fn_802092F8();
 
 extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text (shared by the text tables)
@@ -356,7 +349,7 @@ extern "C" bool fn_8021BFA0(wchar_t* buf, int cond, int value) {
         fn_800DD3FC(buf, format, FindValue_unk(sCondValues6, value));
         return true;
     case 20: {
-        SpCharaId_unk* chara = 0;
+        CharaIdEntry_unk* chara = 0;
         for (unsigned int i = 0; i < fn_802092F8(); i++) {
             chara = fn_80209294(i);
             const char* model = chara->m10;

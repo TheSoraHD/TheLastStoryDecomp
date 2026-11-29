@@ -23,7 +23,7 @@ extern "C" double sin(double x);
 extern "C" double cos(double x);
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" unsigned int PSMTXInverse(const Mtx src, Mtx inv);
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 // inferred: sound effects (calm and scared flock)
 static const char* const sSe[] = {"SE_TWGIM_007", "SE_TWGIM_008"};

@@ -1,3 +1,4 @@
+#include "db/CharaIdTable_unk.h"
 #include "atn/SoundManager.h"
 #include "game/GameChoiceWindow.h"
 #include "game/GameTask.h"
@@ -26,7 +27,7 @@ class Font_unk;
 extern "C" atn::Font_unk* lbl_8087EEC8;                                // inferred: font
 extern "C" const wchar_t lbl_8077A0A8[];                      // inferred: separators of the message CSV
 extern "C" float fn_801F0544(void* key, int frame); // inferred: value of a key of a layout track
-extern "C" CharaInfo_unk* fn_8020924C(int id);      // inferred: character table entry
+extern "C" CharaIdEntry_unk* fn_8020924C(int id);      // inferred: character table entry
 // inferred: word wrap of atn/WordWrap_unk.cpp (called with its automatic name, as in game/LibraryTask)
 extern "C" std::basic_string<wchar_t> fn_800DFB40(const wchar_t* text, float maxWidth, float size, float spacing,
                                                   int a, int b, MeasureChar_unk measure, int mode);
@@ -155,18 +156,9 @@ int GameMessageList::fn_803B3CA8() {
 }
 
 // inferred: item tables of fn_8021E444 (names invented; game/TreasureBox reads the same entries)
-struct GameChoiceItem_unk {
-    int mId;
-    int mCount;
-};
-struct GameChoiceItemTable_unk {
-    int m00;
-    GameChoiceItem_unk* mEntries; // 0x04
-    int mNumEntries;              // 0x08
-};
 extern "C" void itow(int value, wchar_t* buf, int radix);
 extern "C" const wchar_t* const* fn_80211480(int id);          // inferred: item data (+0x08: name)
-extern "C" GameChoiceItemTable_unk* fn_8021E444(int table);    // inferred: item table
+#include "db/TreasureBoxTable_unk.h"
 extern "C" int fn_80444CF8(wchar_t* buf, int id, int count, int arg); // inferred: text of an item
 
 // inferred: item data of fn_80211480: the name is the third word (name invented)
@@ -227,14 +219,14 @@ extern "C" int fn_803B3D2C(std::basic_string<wchar_t>* text) {
             break;
         }
         case L'T': {
-            GameChoiceItemTable_unk* table = fn_8021E444(value);
-            if (table != 0 && table->mNumEntries != 0) {
-                GameChoiceItem_unk* entry = table->mEntries;
+            TreasureBox_unk* table = fn_8021E444(value);
+            if (table != 0 && table->mCount != 0) {
+                TreasureItem_unk* entry = table->mItems;
                 wchar_t buf[0x100];
                 memset(buf, 0, sizeof(buf));
                 int count = 1;
                 if (entry->mId == 0x2714 || entry->mId == 0x2719) {
-                    count = entry->mCount;
+                    count = entry->mNum;
                 }
                 if (fn_80444CF8(buf, entry->mId, count, 1) != 0) {
                     repl += buf;
@@ -620,11 +612,11 @@ void GameMessageWindow::fn_803B5974() {
             line3 = std::basic_string<wchar_t>(text, end2 + 1, end3 - (end2 + 1));
         }
     }
-    CharaInfo_unk* talker = fn_8020924C(mMessage->mTalker);
+    CharaIdEntry_unk* talker = fn_8020924C(mMessage->mTalker);
     mLayout->SetValue0_unk("showMsg", 1.0f);
     if (talker != 0 && mMessage->mTalker != 0) {
         mLayout->SetValue0_unk("talkerOn", 1.0f);
-        mLayout->SetText_unk("nameText", talker->m04);
+        mLayout->SetText_unk("nameText", talker->mName);
         mLayout->SetText_unk("messageText1", line1.c_str());
         mLayout->SetText_unk("messageText2", line2.c_str());
         mLayout->SetText_unk("messageText3", line3.c_str());
@@ -917,10 +909,10 @@ void GameTextMessageWindow::fn_803B710C() {
             line3 = std::basic_string<wchar_t>(text, end2 + 1, end3 - (end2 + 1));
         }
     }
-    CharaInfo_unk* talker = fn_8020924C(mMessage->mTalker);
+    CharaIdEntry_unk* talker = fn_8020924C(mMessage->mTalker);
     if (talker != 0 && mMessage->mTalker != 0) {
         mLayout->SetValue0_unk("talkerOn", 1.0f);
-        mLayout->SetText_unk("nameText", talker->m04);
+        mLayout->SetText_unk("nameText", talker->mName);
         mLayout->SetText_unk("messageText1", line1.c_str());
         mLayout->SetText_unk("messageText2", line2.c_str());
         mLayout->SetText_unk("messageText3", line3.c_str());

@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "MP/Manager2.h"
 #include "gmk/Brazier.h"
 #include "game/BattleTask.h"
 #include "atn/Csv.h"
@@ -50,38 +51,12 @@ extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 struct HitInfo_unk;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet data by id
-// inferred: arena characters (lbl_8087F610); 0xD5C bytes each
-struct BrazierArenaEntry_unk {
-    CharaTask* mChara;
-    unsigned char m04[0xD0 - 0x04];
-    unsigned int mD0_31 : 1; // inferred: in the battle
-    unsigned int mD0_30_0 : 31;
-    unsigned char mD4[0xD5C - 0xD4];
-};
-struct BrazierArena_unk {
-    unsigned char m000[0x5E4];
-    BrazierArenaEntry_unk* mEntries; // 0x5E4
-    int mCount;                      // 0x5E8
-    // inferred: name invented
-    int GetCount_unk() const { return mCount; }
-    BrazierArenaEntry_unk* Get_unk(int i) {
-        if (i >= 0 && i < mCount) {
-            return &mEntries[(unsigned int)i];
-        }
-        return 0;
-    }
-};
-extern "C" BrazierArena_unk* lbl_8087F610;
-// inferred: link of the character lists of the managers (CharaTask + 0x14AC)
-struct BrazierCharaNode_unk {
-    unsigned char m0000[0x14AC];
-    CharaTask* mNext;
-};
+extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
 // inferred: name invented
-inline BrazierArenaEntry_unk* GetArenaEntry_unk(int i) {
-    BrazierArena_unk* arena = lbl_8087F610;
-    if (i >= 0 && i < arena->mCount) {
-        return &arena->mEntries[(unsigned int)i];
+inline PPPlayer_unk* GetArenaEntry_unk(int i) {
+    MP::Manager2* arena = lbl_8087F610;
+    if (i >= 0 && i < (int)arena->mPlayers.size()) {
+        return &arena->mPlayers[(unsigned int)i];
     }
     return 0;
 }
@@ -478,7 +453,7 @@ int Brazier::fn_80407E8C() {
         return 0;
     }
     if (lbl_8087F8A0 != 0) {
-        for (CharaTask* chara = lbl_8087F8A0->mHead; chara != 0; chara = ((BrazierCharaNode_unk*)chara)->mNext) {
+        for (CharaTask* chara = lbl_8087F8A0->mHead; chara != 0; chara = static_cast<PlayerTask*>(chara)->mNext) {
             if (!chara->IsFlag_unk(4)) {
                 atn::Vector3 d1 = pos - chara->mPos;
                 if (PSVECSquareMag(&d1) < r * r) {
@@ -493,7 +468,7 @@ int Brazier::fn_80407E8C() {
     }
     if (EnemyManager::sInstance != 0) {
         for (CharaTask* chara = EnemyManager::sInstance->mHead; chara != 0;
-             chara = ((BrazierCharaNode_unk*)chara)->mNext) {
+             chara = static_cast<EnemyTask*>(chara)->mNext) {
             if (chara->CanAct_unk()) {
                 atn::Vector3 d1 = pos - chara->mPos;
                 if (PSVECSquareMag(&d1) < r * r) {
@@ -507,12 +482,12 @@ int Brazier::fn_80407E8C() {
         }
     }
     if (lbl_8087F610 != 0) {
-        for (int i = 0; i < lbl_8087F610->GetCount_unk(); i++) {
-            BrazierArenaEntry_unk* entry = GetArenaEntry_unk(i);
+        for (int i = 0; i < lbl_8087F610->GetPlayerCount_unk(); i++) {
+            PPPlayer_unk* entry = GetArenaEntry_unk(i);
 
             if (entry != 0) {
-                CharaTask* chara = entry->mChara;
-                if (chara != 0 && entry->mD0_31) {
+                CharaTask* chara = entry->mRef.mChara;
+                if (chara != 0 && entry->mFlags.mActive) {
                     atn::Vector3 d1 = pos - chara->mPos;
                     if (PSVECSquareMag(&d1) < r * r) {
                         return 0;

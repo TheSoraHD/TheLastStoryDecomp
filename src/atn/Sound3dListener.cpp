@@ -1,21 +1,15 @@
 #include "math/Vec.h"
+#include "atn/AudioDevice.h"
 
 #include "atn/SoundCore.h"
 #include "atn/DebugMessages_unk.h"
 
-extern "C" atn::SoundEngine_unk* lbl_8087EE90;
 
-// inferred: engine functions (atn/SoundEngine_unk); names unknown
-extern "C" unsigned int fn_80049B74(atn::SoundEngine_unk* engine, const char* label); // sound id of a label (0: none)
-extern "C" void fn_80049E3C(atn::SoundEngine_unk* engine, unsigned int id);
-extern "C" int fn_80049AE4(atn::SoundEngine_unk* engine, nw4r::snd::SoundHandle* handle, unsigned int id, void* info);
-extern "C" int fn_80049B08(atn::SoundEngine_unk* engine, nw4r::snd::SoundHandle* handle, unsigned int id, void* info);
-extern "C" const char* fn_80049CDC(atn::SoundEngine_unk* engine, unsigned int id); // label of a sound id
-extern "C" int fn_80049B2C(atn::SoundEngine_unk* engine, unsigned int id);
+// inferred: engine functions (atn::AudioDevice); names unknown
 
 inline atn::Sound3dActor::Sound3dActor()
-    : mActor(*reinterpret_cast<nw4r::snd::SoundArchivePlayer*>(lbl_8087EE90->mPlayer),
-             *reinterpret_cast<nw4r::snd::Sound3DManager*>(&lbl_8087EE90->m364)) {}
+    : mActor(lbl_8087EE90->mPlayer,
+             lbl_8087EE90->m364) {}
 
 
 // inferred: nw4r::snd::SoundStartable::StartResult names
@@ -135,7 +129,7 @@ inline void SoundCore::StartSetup_unk(unsigned int id) {
 }
 
 void SoundCore::fn_800C8780(const char* label) {
-    unsigned int id = fn_80049B74(lbl_8087EE90, label);
+    unsigned int id = lbl_8087EE90->fn_80049B74(label);
     if (id != 0) {
         Start_unk(id);
     } else {
@@ -144,19 +138,19 @@ void SoundCore::fn_800C8780(const char* label) {
 }
 
 void SoundCore::fn_800C8BA4(const char* label, const Vector3* pos) {
-    unsigned int id = fn_80049B74(lbl_8087EE90, label);
+    unsigned int id = lbl_8087EE90->fn_80049B74(label);
     if (id != 0) {
         fn_800CA7E8(pos);
         m08.mActor.mStartOffset_unk = mD0;
-        fn_80049E3C(lbl_8087EE90, id);
+        lbl_8087EE90->fn_80049E3C(id);
         SoundStartInfo_unk info;
         SetStartOffset_unk(info, m08.mActor.mStartOffset_unk);
         if ((m90 = m08.mActor.detail_StartSound(&mHandle, id - 1, reinterpret_cast<const nw4r::snd::SoundStartable::StartInfo*>(&info))) != 0) {
-            PrintSoundError_unk(m90, fn_80049CDC(lbl_8087EE90, id));
+            PrintSoundError_unk(m90, lbl_8087EE90->fn_80049CDC(id));
         }
         StartSetup_unk(id);
         m9C |= 2;
-        if (fn_80049B2C(lbl_8087EE90, id)) {
+        if (lbl_8087EE90->fn_80049B2C(id)) {
             m9C |= 8;
         }
     } else {
@@ -171,18 +165,18 @@ void SoundCore::fn_800C9010(unsigned int id) {
 inline void SoundCore::Start_unk(unsigned int id) {
     SoundStartInfo_unk info;
     SetStartOffset_unk(info, mD0);
-    fn_80049E3C(lbl_8087EE90, id);
-    if ((m90 = fn_80049AE4(lbl_8087EE90, &mHandle, id, &info)) != 0) {
-        PrintSoundError_unk(m90, fn_80049CDC(lbl_8087EE90, id));
+    lbl_8087EE90->fn_80049E3C(id);
+    if ((m90 = lbl_8087EE90->fn_80049AE4(&mHandle, id, &info)) != 0) {
+        PrintSoundError_unk(m90, lbl_8087EE90->fn_80049CDC(id));
     }
     StartSetup_unk(id);
-    if (fn_80049B2C(lbl_8087EE90, id)) {
+    if (lbl_8087EE90->fn_80049B2C(id)) {
         m9C |= 8;
     }
 }
 
 void SoundCore::fn_800C93D4(const char* label) {
-    unsigned int id = fn_80049B74(lbl_8087EE90, label);
+    unsigned int id = lbl_8087EE90->fn_80049B74(label);
     if (id != 0) {
         Prepare_unk(id);
     } else {
@@ -191,19 +185,19 @@ void SoundCore::fn_800C93D4(const char* label) {
 }
 
 void SoundCore::fn_800C97F8(const char* label, const Vector3* pos) {
-    unsigned int id = fn_80049B74(lbl_8087EE90, label);
+    unsigned int id = lbl_8087EE90->fn_80049B74(label);
     if (id != 0) {
         fn_800CA7E8(pos);
         m08.mActor.mStartOffset_unk = mD0;
-        fn_80049E3C(lbl_8087EE90, id);
+        lbl_8087EE90->fn_80049E3C(id);
         SoundStartInfo_unk info;
         SetStartOffset_unk(info, m08.mActor.mStartOffset_unk);
         if ((m90 = m08.mActor.detail_PrepareSound(&mHandle, id - 1, reinterpret_cast<const nw4r::snd::SoundStartable::StartInfo*>(&info))) != 0) {
-            PrintSoundError_unk(m90, fn_80049CDC(lbl_8087EE90, id));
+            PrintSoundError_unk(m90, lbl_8087EE90->fn_80049CDC(id));
         }
         StartSetup_unk(id);
         m9C |= 2;
-        if (fn_80049B2C(lbl_8087EE90, id)) {
+        if (lbl_8087EE90->fn_80049B2C(id)) {
             m9C |= 8;
         }
     } else {
@@ -218,12 +212,12 @@ void SoundCore::fn_800C9C64(unsigned int id) {
 inline void SoundCore::Prepare_unk(unsigned int id) {
     SoundStartInfo_unk info;
     SetStartOffset_unk(info, mD0);
-    fn_80049E3C(lbl_8087EE90, id);
-    if ((m90 = fn_80049B08(lbl_8087EE90, &mHandle, id, &info)) != 0) {
-        PrintSoundError_unk(m90, fn_80049CDC(lbl_8087EE90, id));
+    lbl_8087EE90->fn_80049E3C(id);
+    if ((m90 = lbl_8087EE90->fn_80049B08(&mHandle, id, &info)) != 0) {
+        PrintSoundError_unk(m90, lbl_8087EE90->fn_80049CDC(id));
     }
     StartSetup_unk(id);
-    if (fn_80049B2C(lbl_8087EE90, id)) {
+    if (lbl_8087EE90->fn_80049B2C(id)) {
         m9C |= 8;
     }
 }
@@ -346,7 +340,7 @@ void SoundCore::fn_800CA7E8(const Vector3* pos) {
 }
 
 const char* SoundCore::fn_800CA834() {
-    return fn_80049CDC(lbl_8087EE90, m98);
+    return lbl_8087EE90->fn_80049CDC(m98);
 }
 
 float SoundCore::fn_800CA844() const {

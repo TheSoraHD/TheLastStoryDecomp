@@ -18,6 +18,7 @@
 #include "atn/EffectParams_unk.h"
 #include "std/locale_facets_unk.h"
 #include "atn/EfpData_unk.h"
+#include "atn/EfpHandle_unk.h"
 
 namespace atn {
 
@@ -207,11 +208,11 @@ void EffectManager::fn_8023A2A8(void* owner) {
     NotifyStop_unk(owner, 0, 0, 0, 0, 0, 0);
 }
 
-void EffectManager::fn_8023A340(EffectRes_unk* res) {
+void EffectManager::fn_8023A340(EfpFile* res) {
     EffectEntry_unk* it = mEntries.mData;
     while (it != mEntries.mData + mEntries.mSize) {
         if (it->mRes == res) {
-            EfpData_unk* emitters = res->mData;
+            EfpData_unk* emitters = res->mResource;
             for (unsigned int i = 0; i < emitters->mCount; i++) {
                 if (it->mEmitter < 0 || it->mEmitter == i) {
                     if (emitters->mElems[i].m00 != 0) {
@@ -254,19 +255,19 @@ void EffectManager::fn_8023A678(unsigned int max) {
 
 } // namespace atn
 
-// NONMATCHING: 99% - the original loads res->mData before storing the stack arguments; its "ef_mr" is at
+// NONMATCHING: 99% - the original loads res->mResource before storing the stack arguments; its "ef_mr" is at
 // offset 0xD of the pool of the whole file (outside this split)
 // note: the last integer argument is not used
-extern "C" void* fn_8023A680(EffectManager* mgr, EffectRes_unk* res, int a, int b, int c, const atn::Vector3* pos,
+extern "C" void* fn_8023A680(EffectManager* mgr, atn::EffFile* res, int a, int b, int c, const atn::Vector3* pos,
                              const atn::Vector3* rot, const EffectColor_unk* color, int d, int e, int f, float scale) {
-    if (res->mData == 0) {
+    if (res->mResource == 0) {
         return 0;
     }
     fn_80232AC4(res);
-    void* effect = mgr->mSystem.fn_8022FAC4(res->mData, a, b, c, pos, rot, color, d, e, scale);
+    void* effect = mgr->mSystem.fn_8022FAC4(res->mResource, a, b, c, pos, rot, color, d, e, scale);
     if (mgr->mCheckTrace != 0) {
         unsigned int flags = 0;
-        if (strstr(((atn::LoadHandle*)res->m04)->fn_80473F18(), "ef_mr") != 0) {
+        if (strstr(res->mLoader.fn_80473F18(), "ef_mr") != 0) {
             flags |= 0x18;
         }
         if (flags != 0) {
@@ -297,10 +298,10 @@ extern "C" void* fn_8023A680(EffectManager* mgr, EffectRes_unk* res, int a, int 
     return effect;
 }
 
-extern "C" int fn_8023A8B4(EffectManager* mgr, EffectRes_unk* res, void* model, void* node, const atn::Vector3& pos,
+extern "C" int fn_8023A8B4(EffectManager* mgr, atn::EfpFile* res, void* model, void* node, const atn::Vector3& pos,
                            const atn::Vector3& rot, const EffectColor_unk& color, int emitter, int arg8, int arg9,
                            float scale) {
-    if (res->mData == 0) {
+    if (res->mResource == 0) {
         return 0;
     }
     if (mgr->mEntries.mSize >= mgr->mMax) {
@@ -378,7 +379,7 @@ void EffectManager::fn_8023AE34(unsigned int owner, int group, int arg) {
         }
         it->mTime = it->mRate * lbl_8087EFA8->mTimeScale + it->mTime;
         while (it->mTime >= 1.0f) {
-            EfpData_unk* emitters = it->mRes->mData;
+            EfpData_unk* emitters = it->mRes->mResource;
             for (unsigned int i = 0; i < emitters->mCount; i++) {
                 if (it->mEmitter >= 0 && it->mEmitter != i) {
                     continue;
@@ -484,7 +485,7 @@ void EffectManager::fn_8023AE34(unsigned int owner, int group, int arg) {
                     mSystem.m70 = it->m4A;
                     fn_80232B7C(it->mOwner, it->mGroup);
                     fn_802346AC(handle);
-                    fn_8023A680(this, (EffectRes_unk*)&em->mLoader, it->m46, mode, (int)target, &offset, &rot, &color,
+                    fn_8023A680(this, &em->mLoader, it->m46, mode, (int)target, &offset, &rot, &color,
                                 em->m40, em->m44, 1, scale);
                     mSystem.fn_80234764(handle, &it->m34);
                     mSystem.fn_802346F0(handle, it->mFlags);
@@ -499,7 +500,7 @@ void EffectManager::fn_8023AE34(unsigned int owner, int group, int arg) {
             it->mFrame++;
             it->mTime -= 1.0f;
         }
-        int length = it->mRes->mData->mLength;
+        int length = it->mRes->mResource->mLength;
         if (it->mFrame >= length && length != 0 && mSystem.fn_802346BC(it->mHandle) == 0) {
             it = Erase_unk(it);
         } else {
@@ -519,7 +520,7 @@ int EffectManager::fn_8023B724(EffectEvent_unk* event) {
     case 0:
         fn_80232B7C(event->mOwner, event->mGroup);
         fn_802346AC(event->m58);
-        result = (int)fn_8023A680(this, (EffectRes_unk*)event->mRes, (int)event->mModel, event->m0C, event->m10,
+        result = (int)fn_8023A680(this, (atn::EffFile*)event->mRes, (int)event->mModel, event->m0C, event->m10,
                                   &event->mPos, &event->mRot, &event->mColor, event->m40, event->m44, 1, event->mScale);
         fn_8023A02C(this, event->mOwner, event->mGroup, event->mFlags);
         break;

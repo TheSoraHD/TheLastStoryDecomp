@@ -34,11 +34,6 @@ extern "C" void fn_80087858(void* group, const char* name, float* value, float m
 extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" ChaseManager* lbl_8087F098;
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;
-// inferred: view of gmk::Lemon (velocity at 0x17C)
-struct LemonView_unk {
-    unsigned char m000[0x17C];
-    atn::Vector3 mVel;
-};
 
 static const char* const sSe[] = {"SE_EVCOM_013", "SE_DGCOM_010"};
 
@@ -206,7 +201,7 @@ void LemonBucket::fn_8042FDBC() {
         PSMTXMultVec(mtx.m, &vel, &vel);
         mLemons[i]->vf40(&msg);
         mLemons[i]->m6C = pos;
-        ((LemonView_unk*)mLemons[i])->mVel = vel;
+        static_cast<gmk::Lemon*>(mLemons[i])->mVel = vel; // inferred: the lemons are gmk::Lemon
         mLemons[i]->mFlags &= ~4;
     }
 }

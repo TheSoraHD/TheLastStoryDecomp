@@ -1,4 +1,6 @@
 #include "game/NewCampTask.h"
+#include "db/MemberList_unk.h"
+#include "atn/XsfCurveSet_unk.h"
 #include "game/GameTask.h"
 #include "atn/FadeCommon.h"
 #include "atn/Model_unk.h"
@@ -40,12 +42,6 @@ extern "C" atn::SoundRef fn_80117228(int id); // inferred: plays a system sound 
 extern "C" GameTask* lbl_8087F430;
 class TownTask;
 extern "C" TownTask* lbl_8087FA20; // inferred: town task
-// inferred: xsca camera curves (as in game/Em309Ghoul.cpp)
-struct XsfCurveSet_unk {
-    void fn_805BF410(float time, float* out, int x, int y, int z);
-    unsigned char m00[0x14];
-    float mLength; // 0x14
-};
 struct Xsca_unk {
     XsfCurveSet_unk* fn_805BDCBC(unsigned int index);
 };
@@ -152,10 +148,10 @@ extern "C" void fn_80087858(void* group, const char* name, float* value, float m
 extern "C" void fn_800874C8(void* group, const char* name, int* value, int min, int max, int step, void* func,
                             void* arg); // AddInt
 // inferred: gamma settings of the render settings (weak copy)
-extern "C" inline GammaParams_unk* fn_8052B7F0(RenderSetting_unk* settings) {
+extern "C" inline GammaParams_unk* fn_8052B7F0(atn::RenderConfig* settings) {
     return &settings->m3DC;
 }
-extern "C" RenderSetting_unk* fn_802F0990();
+extern "C" atn::RenderConfig* fn_802F0990();
 
 // inferred: loading of the camp: waits for its files, prepares the parts and the post effects and adds the debug
 // menu items
@@ -325,27 +321,13 @@ void NewCampTask::vf14() {
     }
 }
 
-// ---- fn_8052C108: opens the camp (over the inlining budget: the helpers below are weak copies at
-// 0x8052C64C-0x8052C6C0) ----
-// inferred: party members available at a progress (as game/ShopBuySell.cpp)
-struct ShopMembers_unk {
-    unsigned char m00[0x0C];
-    unsigned char mIn[8];
-};
-extern "C" ShopMembers_unk* fn_80217D9C(int progress); // inferred: members available at a progress (as game/ShopBuySell.cpp)
 extern "C" int fn_80219544(int member); // inferred: character id of a party member
 extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
-namespace atn {
-// inferred: only the member used here (atn/PostFx.h clashes with atn/IRender.h)
-class PostFxManager {
-public:
-    void fn_800A97C4();
-};
-} // namespace atn
+#include "atn/PostFxManager.h"
 extern "C" atn::PostFxManager* fn_804ABF20(); // inferred: post effect manager
 
 extern "C" PlayerManager* lbl_8087F8A0;
-extern "C" RenderSetting_unk* lbl_8087EFA8; // render settings (atn::RenderConfig)
+extern "C" atn::RenderConfig* lbl_8087EFA8; // render settings (atn::RenderConfig)
 // inferred: global accessors (inline: weak copies of other files; they count for the inline budget)
 extern "C" inline GameTask* fn_80121F00() {
     return lbl_8087F430;
@@ -353,7 +335,7 @@ extern "C" inline GameTask* fn_80121F00() {
 extern "C" inline PlayerManager* fn_8000D9E8() {
     return (PlayerManager*)lbl_8087F8A0;
 }
-extern "C" inline RenderSetting_unk* fn_802F0990() {
+extern "C" inline atn::RenderConfig* fn_802F0990() {
     return lbl_8087EFA8;
 }
 inline SetConfig* GetSetConfig_unk() {
@@ -365,7 +347,7 @@ extern "C" inline int fn_80244CA0(atn::Task* task) {
 extern "C" inline void fn_8037F688(atn::Camera* camera, float fovy) {
     camera->mFovy = fovy;
 }
-inline void RenderSetting_unk::SetDamage_unk(DamageEffectParam_unk p) {
+inline void atn::RenderConfig::SetDamage_unk(DamageEffectParam_unk p) {
     m374 = p;
 }
 // inferred: weak copies of game/NewCampTask.cpp (C names: their classes are unknown)
@@ -429,7 +411,7 @@ void NewCampTask::fn_8052C108(NewCampOpen_unk* open) {
     pair.m04 = fn_8000D9E8()->fn_8054A33C(pair.mId);
     m1224.push_back(pair);
     ((atn::FixedArray_unk<NewCampPair_unk, 8>*)&m1268)->push_back(pair);
-    ShopMembers_unk* members = fn_80217D9C(fn_8052C64C((GameTask*)fn_80121F00()));
+    MemberList_unk* members = fn_80217D9C(fn_8052C64C((GameTask*)fn_80121F00()));
     if (members != 0) {
         for (unsigned int i = 1; i < 7; i++) {
             int left = 0;
@@ -460,7 +442,7 @@ void NewCampTask::fn_8052C108(NewCampOpen_unk* open) {
                 left = fn_80121F00()->fn_80370174(0x129);
                 break;
             }
-            if (members->mIn[i] == 0 || left != 0) {
+            if (members->mCampMembers[i] == 0 || left != 0) {
                 continue;
             }
             pair.mId = i;
@@ -546,15 +528,14 @@ void NewCampTask::fn_8052C9C4() {
 }
 
 extern "C" void fn_8036E624(GameTask* task); // inferred: defined in game/GameTask.cpp
-extern "C" atn::PostFxManager* lbl_8087EF8C;  // inferred: post effect manager (returned by fn_804ABF20)
 extern "C" int fn_800CB58C(atn::SoundRef* sound);                     // inferred: the sound is playing
 extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int detach); // inferred: stops the sound
 
 // inferred: motion blur of the render settings (+0x240)
-extern "C" inline MotionBlurParam_unk* fn_8052D3C8(RenderSetting_unk* settings) {
+extern "C" inline MotionBlurParam_unk* fn_8052D3C8(atn::RenderConfig* settings) {
     return &settings->m240;
 }
-extern "C" inline void fn_8052D3D0(RenderSetting_unk* settings, const MotionBlurParam_unk& blur) {
+extern "C" inline void fn_8052D3D0(atn::RenderConfig* settings, const MotionBlurParam_unk& blur) {
     settings->m240 = blur;
 }
 // inferred: closes the camp: restores the scene, the camera and the post effects saved when the camp opened
@@ -603,7 +584,7 @@ extern "C" inline atn::Vector3 fn_8052DEB8(NewCampPartsBase* parts) {
     return parts->m70;
 }
 extern "C" inline float fn_8052DECC(XsfCurveSet_unk* curves) {
-    return curves->mLength;
+    return curves->mEnd;
 }
 extern "C" inline bool fn_8052DED4(NewCampTask* task) {
     return task->m11F8 != 1;
@@ -736,7 +717,7 @@ void NewCampTask::fn_8052DEEC(int state) {
         if (m11F4 != 0) {
             m11F8 = 1;
             m454 = m11F4->m5C.fn_804786F8();
-            m458 = ((Xsca_unk*)m11F4->m5C.fn_804786F8())->fn_805BDCBC(0)->mLength;
+            m458 = ((Xsca_unk*)m11F4->m5C.fn_804786F8())->fn_805BDCBC(0)->mEnd;
             m45C = -m1368;
         } else {
             m11F8 = 0;

@@ -1,4 +1,5 @@
 #include "game/EnvSeManager.h"
+#include "atn/AudioDevice.h"
 #include "game/GameTask.h"
 #include "atn/RenderManager.h"
 #include "game/GameVoice.h"
@@ -20,14 +21,8 @@ extern "C" char* strncpy(char* dst, const char* src, unsigned long n);
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" float PSVECSquareMag(const atn::Vector3* v);
 
-// inferred: sound engine (lbl_8087EE90)
-struct EnvSeEngine_unk;
-extern "C" EnvSeEngine_unk* lbl_8087EE90;
-extern "C" int fn_80049B2C(EnvSeEngine_unk* engine, unsigned int id);         // inferred: the sound is missing
-extern "C" unsigned int fn_80049B74(EnvSeEngine_unk* engine, const char* name); // inferred: sound id of a name
-extern "C" void fn_8004A1D4(EnvSeEngine_unk* engine, int reverb);              // inferred: sets the reverb
 // inferred: accessor of the engine (weak copy 0x8035FC00, called when the inline budget runs out)
-inline EnvSeEngine_unk* GetEngine_unk() {
+inline atn::AudioDevice* GetEngine_unk() {
     return lbl_8087EE90;
 }
 
@@ -483,7 +478,7 @@ void EnvSeManager::fn_8035F3D4() {
                             a.fn_80363108(m1AC);
                         }
                         if (GetEngine_unk() != 0) {
-                            a.m04 = fn_80049B74(GetEngine_unk(), a.mData.mName);
+                            a.m04 = (GetEngine_unk())->fn_80049B74(a.mData.mName);
                         } else {
                             a.m04 = 0;
                         }
@@ -548,7 +543,7 @@ void EnvSeManager::fn_8035FF94(int id, int fade, int wait) {
     if (area != 0) {
         sprintf(mNextReq.mName, "%s\0", area->mData.mName);
         mNextReq.mSoundId = area->m04;
-        if (m7C != 0 || (m80 != 0 && lbl_8087EE90 != 0 && fn_80049B2C(lbl_8087EE90, area->m04) != 0)) {
+        if (m7C != 0 || (m80 != 0 && lbl_8087EE90 != 0 && lbl_8087EE90->fn_80049B2C(area->m04) != 0)) {
             mNextReq.mSoundId = 0;
         }
         mNextReq.mVolume = area->mData.mVolume;
@@ -575,7 +570,7 @@ void EnvSeManager::fn_8035FF94(int id, int fade, int wait) {
 
 void EnvSeManager::fn_803601E4(int reverb, float volume) {
     if (mCurReq.mReverb != reverb) {
-        fn_8004A1D4(lbl_8087EE90, reverb);
+        lbl_8087EE90->fn_8004A1D4(reverb);
         mCurReq.mReverb = reverb;
     }
 }
@@ -587,7 +582,7 @@ int EnvSeManager::fn_80360230(int id) {
     int ready;
     if (lbl_8087EE90 == 0 || lbl_8087EFE8 == 0) {
         ready = 0;
-    } else if (fn_80049B2C(lbl_8087EE90, r->mData.mSoundId) == 0) {
+    } else if (lbl_8087EE90->fn_80049B2C(r->mData.mSoundId) == 0) {
         ready = 1;
     } else if (r->mData.m40 == 1) {
         ready = fn_805A38F0(r->mData.mName, 8, 0);
@@ -782,7 +777,7 @@ void EnvSeManager::fn_80360B00() {
 void EnvSeData_unk::fn_80360B40(atn::Csv* csv) {
     strncpy(mName, csv->fn_8005B9CC(), sizeof(mName));
     if (lbl_8087EE90 != 0) {
-        mSoundId = fn_80049B74(lbl_8087EE90, mName);
+        mSoundId = lbl_8087EE90->fn_80049B74(mName);
     }
     mVolume = fn_800DC288(csv->fn_8005B9CC());
     mDistance = fn_800DC288(csv->fn_8005B9CC());

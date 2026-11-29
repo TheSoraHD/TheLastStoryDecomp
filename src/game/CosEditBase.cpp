@@ -1,4 +1,5 @@
 #include "game/ChaseManager.h"
+#include "game/NewCampTask.h"
 #include "math/VecAssign_unk.h"
 #include "game/CosEditBase.h"
 #include "game/CostumeEditChara.h"
@@ -69,34 +70,9 @@ struct D2APoint_unk {
 };
 extern "C" D2APoint_unk fn_801F4E8C(atn::Task* layout, unsigned int hash);
 
-// inferred: game state (lbl_8087EFA8): camera override of the costume menu at 0x240
-struct CosEditCamera_unk {
-    int mEnabled;
-    int m04;
-    int m08;
-    float m0C;
-    float m10;
-    int m14;
-    int m18;
-    float m1C;
-    float m20;
-};
-struct CosEditGame_unk {
-    unsigned char m000[0x240];
-    CosEditCamera_unk mCamera;
-};
-extern "C" CosEditGame_unk* lbl_8087EFA8;
+#include "atn/RenderSetting_unk.h"
+extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings (the motion blur at 0x240)
 
-// inferred: parent of the costume menus (lists of the party members)
-struct CosEditParent_unk {
-    unsigned char m0000[0x458];
-    float m458;
-    unsigned char m045C[0x1224 - 0x45C];
-    int mCount0;                    // 0x1224
-    CosEditMember_unk mMembers0[8]; // 0x1228
-    int mCount1;                    // 0x1268
-    CosEditMember_unk mMembers1[8]; // 0x126C
-};
 
 extern "C" ChaseManager* lbl_8087F098;
 
@@ -302,8 +278,7 @@ void CosEditBase::fn_801CD648() {
         float v = mF8 + 0.1f;
         mF8 = v < 0.0f ? v : 0.0f;
     }
-    CosEditCamera_unk camera;
-    camera = lbl_8087EFA8->mCamera;
+    MotionBlurParam_unk camera = lbl_8087EFA8->m240;
     camera.mEnabled = 0;
     if (mF4) {
         camera.mEnabled = 1;
@@ -335,7 +310,7 @@ void CosEditBase::fn_801CD648() {
         }
     } else {
         if (mChara[0]) {
-            if (fn_8050FD20() && ((CosEditParent_unk*)m48)->m458 >= 25.0f) {
+            if (fn_8050FD20() && ((NewCampTask*)m48)->m458 >= 25.0f) {
                 mChara[0]->mVisible = 1;
             } else {
                 mChara[0]->mVisible = 0;
@@ -348,7 +323,7 @@ void CosEditBase::fn_801CD648() {
             mChara[2]->mVisible = 0;
         }
     }
-    lbl_8087EFA8->mCamera = camera;
+    lbl_8087EFA8->m240 = camera;
     if (mChara[0]) {
         if (fn_800A555C(lbl_8087EF70, 0, 9)) {
             mE0 -= 1.5707964f;
@@ -436,15 +411,15 @@ void CosEditBase::vf14() {
 
 void CosEditBase::vf64() {}
 
-__declspec(noinline) CosEditMember_unk* CosEditBase::fn_801CDD9C(int step) {
+__declspec(noinline) NewCampPair_unk* CosEditBase::fn_801CDD9C(int step) {
     if (!mChara[0]) {
         return 0;
     }
     int count;
     if (m1E0 == 0) {
-        count = ((CosEditParent_unk*)m48)->mCount0;
+        count = ((NewCampTask*)m48)->m1224.mSize;
     } else {
-        count = ((CosEditParent_unk*)m48)->mCount1;
+        count = ((NewCampTask*)m48)->m1268.mSize;
     }
     int index = m100 + step;
     if (index < 0) {
@@ -454,9 +429,9 @@ __declspec(noinline) CosEditMember_unk* CosEditBase::fn_801CDD9C(int step) {
         index = 0;
     }
     if (m1E0 == 0) {
-        return &((CosEditParent_unk*)m48)->mMembers0[index];
+        return &((NewCampTask*)m48)->m1224.mData[index];
     }
-    return &((CosEditParent_unk*)m48)->mMembers1[index];
+    return &((NewCampTask*)m48)->m1268.mData[index];
 }
 
 // inferred: face id of a costume chara (name invented)
@@ -466,7 +441,7 @@ static inline int FaceOf_unk(CostumeEditChara* c) {
 
 // inferred: the face through an inline (the original loads mFace before member->mId and compares
 // (mId, mFace): the inline call is evaluated first)
-void CosEditBase::fn_801CDE14(CosEditMember_unk* member, int dir) {
+void CosEditBase::fn_801CDE14(NewCampPair_unk* member, int dir) {
     if (!mChara[0]) {
         return;
     }
@@ -502,9 +477,9 @@ void CosEditBase::fn_801CDE14(CosEditMember_unk* member, int dir) {
     }
     int count;
     if (m1E0 == 0) {
-        count = ((CosEditParent_unk*)m48)->mCount0;
+        count = ((NewCampTask*)m48)->m1224.mSize;
     } else {
-        count = ((CosEditParent_unk*)m48)->mCount1;
+        count = ((NewCampTask*)m48)->m1268.mSize;
     }
     if ((m100 += mF4) < 0) {
         m100 = count - 1;
@@ -517,7 +492,7 @@ void CosEditBase::fn_801CDE14(CosEditMember_unk* member, int dir) {
 void CosEditBase::vf6C() {}
 
 // NONMATCHING: 97.4% - the static block base gets r31 here and r26 in the original (register coloring)
-void CosEditBase::fn_801CE148(CosEditMember_unk* member) {
+void CosEditBase::fn_801CE148(NewCampPair_unk* member) {
     if (mLoadCount) {
         for (unsigned int i = 0; i < mLoadCount; i++) {
             if (mLoads[i].mEquip) {
@@ -528,20 +503,20 @@ void CosEditBase::fn_801CE148(CosEditMember_unk* member) {
         mA88 = 0;
     }
     if (!mChara[0]) {
-        mChara[0] = CostumeEditChara::fn_801E7FF8(this, member->mChara, member->mId);
+        mChara[0] = CostumeEditChara::fn_801E7FF8(this, member->m04, member->mId);
         mChara[0]->fn_800D246C(1);
         mChara[0]->fn_801E917C(sMainPos);
         mChara[0]->mVisible = 0;
-        CosEditMember_unk* next = fn_801CDD9C(1);
-        CosEditMember_unk* prev = fn_801CDD9C(-1);
+        NewCampPair_unk* next = fn_801CDD9C(1);
+        NewCampPair_unk* prev = fn_801CDD9C(-1);
         if (prev != member) {
-            mChara[2] = CostumeEditChara::fn_801E7FF8(this, prev->mChara, prev->mId);
+            mChara[2] = CostumeEditChara::fn_801E7FF8(this, prev->m04, prev->mId);
             mChara[2]->fn_800D246C(1);
             mChara[2]->fn_801E917C(sPrevPos);
             mChara[2]->mVisible = 0;
         }
         if (next != member && prev != next) {
-            mChara[1] = CostumeEditChara::fn_801E7FF8(this, next->mChara, next->mId);
+            mChara[1] = CostumeEditChara::fn_801E7FF8(this, next->m04, next->mId);
             mChara[1]->fn_800D246C(1);
             mChara[1]->fn_801E917C(sNextPos);
             mChara[1]->mVisible = 0;
@@ -555,14 +530,14 @@ void CosEditBase::fn_801CE148(CosEditMember_unk* member) {
         CostumeEditChara* main = mChara[0];
         mChara[0] = mChara[1];
         mChara[2] = main;
-        CosEditMember_unk* next = fn_801CDD9C(1);
+        NewCampPair_unk* next = fn_801CDD9C(1);
         if (!next) {
-            next = ((CosEditParent_unk*)m48)->mMembers1;
+            next = ((NewCampTask*)m48)->m1268.mData;
         }
         if (next->mId == mChara[2]->mFace) {
             mChara[1] = 0;
         } else {
-            mChara[1] = CostumeEditChara::fn_801E7FF8(this, next->mChara, next->mId);
+            mChara[1] = CostumeEditChara::fn_801E7FF8(this, next->m04, next->mId);
             mChara[1]->fn_800D246C(1);
             mChara[1]->SetCur_unk(sNextPos);
             mChara[1]->fn_801E9168(sNextPos);
@@ -577,11 +552,11 @@ void CosEditBase::fn_801CE148(CosEditMember_unk* member) {
         CostumeEditChara* main = mChara[0];
         mChara[0] = mChara[2];
         mChara[1] = main;
-        CosEditMember_unk* prev = fn_801CDD9C(-1);
+        NewCampPair_unk* prev = fn_801CDD9C(-1);
         if (prev->mId == mChara[1]->mFace) {
             mChara[2] = 0;
         } else {
-            mChara[2] = CostumeEditChara::fn_801E7FF8(this, prev->mChara, prev->mId);
+            mChara[2] = CostumeEditChara::fn_801E7FF8(this, prev->m04, prev->mId);
             mChara[2]->fn_800D246C(1);
             mChara[2]->SetCur_unk(sPrevPos);
             mChara[2]->fn_801E9168(sPrevPos);

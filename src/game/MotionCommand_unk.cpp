@@ -40,8 +40,8 @@ extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int arg); // infer
 extern "C" void fn_800CB6B0(atn::SoundRef* sound, int arg, float value);
 extern "C" void fn_800CB6E4(atn::SoundRef* sound, const atn::Vector3* pos); // inferred: moves the sound
 
-extern "C" RenderSetting_unk* lbl_8087EFA8;
-inline float RenderSetting_unk::GetFrameSpeed_unk() const {
+extern "C" atn::RenderConfig* lbl_8087EFA8;
+inline float atn::RenderConfig::GetFrameSpeed_unk() const {
     return m3A4;
 }
 // inferred: starts a shake of the field camera (GameCamera::mShake; name invented)
@@ -330,7 +330,7 @@ int MotionCommand_unk::fn_8012133C(atn::MotionCommandData* data, int* found) {
         }
         switch (entry.mType) {
         case 0:
-            ColliAttrManager::sInstance->fn_8018412C((int)data->mNames[entry.mIndex].mStr, mChara, entry.mUseNode,
+            ColliAttrManager::sInstance->fn_8018412C(data->mNames[entry.mIndex].mStr, mChara, entry.mUseNode,
                                                      entry.mNode, &entry.mOffset);
             ran = 1;
             break;
@@ -417,7 +417,7 @@ int MotionCommand_unk::fn_8012133C(atn::MotionCommandData* data, int* found) {
                     if (entry.mNode == sRightFoot) {
                         side = 2;
                     }
-                    ColliAttrManager::sInstance->fn_80184548((int)data->mNames[entry.mIndex].mStr, mChara,
+                    ColliAttrManager::sInstance->fn_80184548(data->mNames[entry.mIndex].mStr, mChara,
                                                              entry.mUseNode, entry.mNode, &entry.mOffset, side,
                                                              volume);
                 }

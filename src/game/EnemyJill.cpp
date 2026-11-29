@@ -26,12 +26,9 @@ extern "C" void fn_80087E9C(void* group, const char* name, atn::Vector3* value, 
 extern "C" void fn_80087994(void* group, const char* name, int* value, void* func, void* arg);
 extern "C" void fn_8008771C(void* group, const char* name, float* value, float min, float max, float step, void* func,
                             void* arg);
-// inferred: render parameters (lbl_8087EFA8): color matrix at 0x324 (as in atn/PostFxColorMatrix.cpp)
-struct JillParams_unk {
-    unsigned char m000[0x324];
-    JillColMat_unk m324;
-};
-extern "C" JillParams_unk* lbl_8087EFA8;
+#include "atn/RenderSetting_unk.h"
+#include "atn/Lerp_unk.h"
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 
 // inferred: const info (the load of info->m20 is scheduled into the prologue only through a const pointer)
@@ -90,7 +87,7 @@ int EnemyJill::vf0C() {
     if (fn_8013655C() == 0 && m14B0.fn_80473F50() == 0 && m17A4.IsLoading() == 0 &&
         m17B0.IsLoading() == 0) {
     m58C = 6;
-    JillColMat_unk* mat = &m1660[0];
+    ColorMatrixParam_unk* mat = &m1660[0];
     *mat = lbl_8087EFA8->m324;
     m17A0 = mat;
     fn_8032E3DC();
@@ -145,7 +142,7 @@ void EnemyJill::fn_8032E3DC() {
         } else if (strcmp(key, "ColMat") == 0) {
             int i = atoi(csv.fn_8005B9CC());
             if (i < 4) {
-                m1660[i].mEnable = 1;
+                m1660[i].mEnabled = 1;
                 m1660[i].mRows[0].x = fn_800DC288(csv.fn_8005B9CC());
                 m1660[i].mRows[0].y = fn_800DC288(csv.fn_8005B9CC());
                 m1660[i].mRows[0].z = fn_800DC288(csv.fn_8005B9CC());
@@ -211,30 +208,20 @@ extern "C" inline GameTask* fn_80121F00() {
 }
 // inferred: input state of the field (0x80122550) with a byte flag at 0x910 and a value at 0x834 (weak
 // copies 0x8026616C/0x80266174 of game/Em201ZanGurgFinal.cpp); names invented
-struct PlayerInput_unk {
-    unsigned char m000[0x6C];
-    int m6C;
-    unsigned char m070[0x834 - 0x70];
-    int m834;
-    unsigned char m838[0x910 - 0x838];
-    unsigned char m910;
-    unsigned char m911[0x914 - 0x911];
-    int m914;
-};
-extern "C" inline PlayerInput_unk* fn_80122550(GameTask* field) {
-    return (PlayerInput_unk*)((char*)field + 0x6C);
+extern "C" inline GameCamera* fn_80122550(GameTask* field) {
+    return &field->mCamera;
 }
-extern "C" inline void fn_8026616C(PlayerInput_unk* input, int value) {
+extern "C" inline void fn_8026616C(GameCamera* input, CharaTask* value) {
     input->m834 = value;
 }
-extern "C" inline void fn_80266174(PlayerInput_unk* input, int value) {
-    input->m910 = 0;
+extern "C" inline void fn_80266174(GameCamera* input, int value) {
+    input->mTarget.m00 = 0;
     if (value != 0) {
-        input->m914 = 0;
+        input->mTarget.m04 = 0;
     }
 }
-extern "C" inline int* fn_8032ECA0(PlayerInput_unk* input) {
-    return (int*)((char*)input + 0x46C);
+extern "C" inline int* fn_8032ECA0(GameCamera* input) {
+    return &input->m46C.mMode;
 }
 extern "C" inline void fn_8032EC94(int* p) {
     *p = 0;
@@ -297,7 +284,7 @@ void EnemyJill::vf10() {
             }
         }
         if (m58C != 9) {
-            PlayerInput_unk* input = fn_80122550(fn_80121F00());
+            GameCamera* input = fn_80122550(fn_80121F00());
             if (m14CC != 0) {
                 fn_8026616C(input, 0);
                 fn_8032EC94(fn_8032ECA0(input));
@@ -1078,9 +1065,9 @@ void EnemyJill::fn_803317F4() {
 void EnemyJill::fn_80331898() {
     if (m55C == 6) {
         if (mMotion.mTracks[0].m08 >= 10.0f) {
-            JillParams_unk* params = lbl_8087EFA8;
-            JillColMat_unk cur(params->m324);
-            JillColMat_unk& dst = m1660[m1574];
+            atn::RenderConfig* params = lbl_8087EFA8;
+            ColorMatrixParam_unk cur(params->m324);
+            ColorMatrixParam_unk& dst = m1660[m1574];
             cur.mRows[0] = cur.mRows[0] + (dst.mRows[0] - cur.mRows[0]) * 0.1f;
             cur.mRows[1] = cur.mRows[1] + (dst.mRows[1] - cur.mRows[1]) * 0.1f;
             cur.mRows[2] = cur.mRows[2] + (dst.mRows[2] - cur.mRows[2]) * 0.1f;

@@ -31,7 +31,7 @@ extern "C" int fn_8006AA20(const char* path); // inferred: the file exists
 extern "C" std::string& fn_8006AD24(std::string& path, const std::string& ext); // inferred: changes the extension
 extern "C" std::string fn_8006B174(const std::string& path); // inferred: file name of a path
 std::string fn_8006B0C8(const std::string& path); // inferred: directory of a path
-extern "C" RenderSetting_unk* lbl_8087EFA8; // inferred: render settings (frame speed at 0x3A4)
+extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings (frame speed at 0x3A4)
 // inferred: base of the locked cache (scratch for the node matrices); name invented
 #define LOCKED_CACHE_UNK ((atn::Matrix3x4*)0xE0000000)
 extern "C" int sprintf(char* buf, const char* fmt, ...);

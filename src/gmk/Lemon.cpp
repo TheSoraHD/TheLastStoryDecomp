@@ -17,12 +17,7 @@ extern "C" char lbl_807C88A0[0x40];     // inferred: name buffer
 extern "C" InstData_unk* fn_8009F788(const char* name); // inferred: finds or loads a building model
 extern "C" int fn_8009FFCC(InstData_unk* data);         // inferred: nonzero while loading
 extern "C" GameConfig_unk* lbl_8087F0A8;
-// inferred: collision manager (lbl_8087EE98) with a buffer of results at 0x4008
-struct LemonColli_unk {
-    unsigned char m00[0x4008];
-    atn::ColliResult_unk mResults[0x100]; // 0x4008
-};
-extern "C" LemonColli_unk* lbl_8087EE98;
+#include "atn/ColliManager_unk.h"
 extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
                            unsigned int mask, void* ignore, int arg7); // inferred: ray test
 // inferred: sphere test, returns the number of results

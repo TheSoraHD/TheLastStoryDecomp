@@ -1,4 +1,5 @@
 #include "game/PlayerManager.h"
+#include "game/PlayerTask.h"
 #include "game/GameTask.h"
 #include "game/Em202_01_BSpider.h"
 #include "math/VecAssign_unk.h"
@@ -21,13 +22,9 @@ extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int ar
 extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int arg); // inferred: stops the sound
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 extern "C" PlayerManager* lbl_8087F8A0;
-// inferred: link of the character lists of the managers (CharaTask + 0x14AC, as in game/CharaTask.cpp)
-struct CharaListNode_unk {
-    unsigned char m0000[0x14AC];
-    CharaTask* mNext;
-};
+// inferred: next character of the player lists (PlayerTask::mNext)
 inline CharaTask* NextChara_unk(CharaTask* chara) {
-    return ((CharaListNode_unk*)chara)->mNext;
+    return static_cast<PlayerTask*>(chara)->mNext;
 }
 extern "C" double cos(double x);
 extern "C" int rand();

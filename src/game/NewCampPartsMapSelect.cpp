@@ -140,16 +140,9 @@ inline void SetEntryScale_unk(NewCampPartsEntry_unk* entry, float scale) {
         GetModel_unk(entry->mModel)->fn_8009EE30(mtx);
     }
 }
-// inferred: route data of the map table (fn_80216544); names invented
-struct MapSelectRouteData_unk {
-    unsigned char mMapType;
-    unsigned char mMapId;
-    unsigned char mMapSubId;
-    int mEntry;
-};
+#include "db/MapLink_unk.h" // fn_80216544: route data of the map table
 extern "C" int fn_80216988();                // inferred: number of routes of the table
 extern "C" int fn_80216954(int index);       // inferred: id of a route
-extern "C" MapSelectRouteData_unk* fn_80216544(int id, int chapter, int flag);
 extern "C" const char* fn_80216700(int id, int chapter, int flag); // inferred: state of the route
 extern "C" PlayerManager* lbl_8087F8A0;
 // inferred: the camp maps of Lazulis (the map select opens there with route 201); name invented
@@ -449,12 +442,7 @@ extern "C" atn::Font_unk* lbl_8087EEC8;                                  // infe
 extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, float f2, int a, int b); // inferred: width
 extern "C" void fn_801FEE08(void* layout, unsigned int hash, const wchar_t* text); // inferred: sets a text
 extern "C" void fn_801FED24(void* layout, unsigned int hash, int index, float value); // inferred: sets a vector item
-// inferred: data of a map (only the revisit level is read)
-struct MapSelectMapData_unk {
-    unsigned char m00[0xC8];
-    int mLevel; // 0xC8
-};
-extern "C" MapSelectMapData_unk* fn_8021771C(int type, int id, int arg); // inferred: data of a map
+#include "db/MapIdTable_unk.h" // fn_8021771C: data of a map (mC8: the revisit level)
 extern "C" void fn_804A5E40(MenuCommonTask* menu, int type, atn::Vector3 ofs, int id);
 static wchar_t sNoName_unk[] = L"???"; // inferred: name of a point without text (lbl_80793590)
 inline void SetPaneItem_unk(void* layout, const char* name, int index, float value) {
@@ -523,9 +511,9 @@ void NewCampPartsMapSelect::vf10() {
                     }
                     level = lv > 5 ? 5 : lv;
                 } else {
-                    MapSelectMapData_unk* data = fn_8021771C(route->mMapType, route->mMapId, 1);
+                    MapId_unk* data = fn_8021771C(route->mMapType, route->mMapId, 1);
                     if (data != 0) {
-                        level = data->mLevel;
+                        level = data->mC8;
                     }
                 }
             }
@@ -1301,7 +1289,7 @@ void NewCampPartsMapSelect::fn_80520B04() {
     }
     for (int i = 0; i < fn_80216988(); i++) {
         int id = fn_80216954(i);
-        MapSelectRouteData_unk* data = fn_80216544(id, chapter, flag);
+        MapLinkJump_unk* data = fn_80216544(id, chapter, flag);
         const char* text = fn_80216700(id, chapter, flag);
         if (id > 0 && data != 0 && text != 0) {
             int state = *text;
@@ -1314,9 +1302,9 @@ void NewCampPartsMapSelect::fn_80520B04() {
                     }
                 }
                 int open = 1;
-                int mapType = data->mMapType;
-                int mapId = data->mMapId;
-                int mapSubId = data->mMapSubId;
+                int mapType = data->mType;
+                int mapId = data->mMap;
+                int mapSubId = data->mPoint;
                 int entry = data->mEntry;
                 if (((NewCampMapCamp_unk*)m48)->m1350 == 0 && lbl_8087F430 != 0 && point != 0 && point->m04 > 0 &&
                     lbl_8087F430->fn_80370174(point->m04) == 0) {

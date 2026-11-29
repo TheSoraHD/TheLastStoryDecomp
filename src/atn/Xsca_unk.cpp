@@ -3,6 +3,7 @@
 // and its keys, read on demand by fn_805BDCBC. Names invented.
 
 #include "std/string.h"
+#include "atn/XsfCurveSet_unk.h"
 #include "atn/Memory.h"
 #include "std/string_members.h"
 #include "std/vector.h"
@@ -47,16 +48,6 @@ struct XsfVec_unk {
     float x, y, z;
 };
 
-// inferred: curve set of 13 channels (0xF4 bytes, atn/XsfParser_unk.cpp)
-struct XsfCurveSet_unk {
-    XsfCurveSet_unk(const char* name); // 0x805BEEC4
-    ~XsfCurveSet_unk();                // 0x805BF164
-    void fn_805BF660();                // inferred: finishes the set once its keys are read
-
-    unsigned char m00[4];
-    XsfVec_unk m04; // inferred: copied from the chunk header
-    unsigned char m10[0xF4 - 0x10];
-};
 
 // inferred: read the keys of a chunk into a channel (defined in atn/XsfParser_unk.cpp, where the
 // split of the original file is not known; they receive the Xsca_unk unchanged)
@@ -282,9 +273,9 @@ XsfCurveSet_unk* Xsca_unk::fn_805BDE48(XscaEntry_unk* entry, const std::string& 
     x = header[1];
     y = header[2];
     z = header[3];
-    curves->m04.x = x;
-    curves->m04.y = y;
-    curves->m04.z = z;
+    curves->m04 = x;
+    curves->m08 = y;
+    curves->m0C = z;
 
     it.mChunk = it.fn_805BED50();
     fn_805BEA34(this, __Data_unk(it), curves, 0);
@@ -355,9 +346,9 @@ XsfCurveSet_unk* Xsca_unk::fn_805BE37C(XscaEntry_unk* entry, const std::string& 
     __stwbrx(*(unsigned int*)&x, &rx, 0);
     __stwbrx(*(unsigned int*)&y, &ry, 0);
     __stwbrx(*(unsigned int*)&z, &rz, 0);
-    curves->m04.x = rx;
-    curves->m04.y = ry;
-    curves->m04.z = rz;
+    curves->m04 = rx;
+    curves->m08 = ry;
+    curves->m0C = rz;
 
     it.mChunk = it.fn_805BED50();
     fn_805BE8FC(this, __Data_unk(it), curves, 0);

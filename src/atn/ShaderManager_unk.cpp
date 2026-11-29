@@ -9,7 +9,7 @@
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 extern "C" void* fn_8008937C(void* parent, const char* name); // inferred: debug menu group
 
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 // inferred: data of a loaded shader file (LoadModel::m5C)
 struct ShaderFile_unk {

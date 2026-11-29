@@ -33,10 +33,12 @@ extern "C" atn::D2A_Manager* lbl_8087F138;
 extern "C" void fn_801F10E0(atn::D2A_Manager* icons, int icon, D2A_IconRect_unk* rect, float alpha);
 extern "C" float fn_801F1E7C(int icon, float size); // inferred: width of an icon
 
-struct TextMgr_unk;
-extern "C" TextMgr_unk* lbl_8087EEC8;
+namespace atn {
+class Font_unk; // inferred: the font of the texts (atn/Font_unk.h)
+}
+extern "C" atn::Font_unk* lbl_8087EEC8;
 // inferred: width of a text (atn/Font_unk.cpp: font, size, text, spacing, proportional, font index)
-extern "C" float fn_8006EF48(TextMgr_unk* mgr, float size, const wchar_t* text, float spacing, int proportional, int font);
+extern "C" float fn_8006EF48(atn::Font_unk* mgr, float size, const wchar_t* text, float spacing, int proportional, int font);
 
 // inferred: lines of the message being drawn (shared by all messages)
 static std::vector<std::basic_string<wchar_t> > sLines;

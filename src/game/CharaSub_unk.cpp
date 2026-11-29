@@ -29,22 +29,16 @@ bool fn_80135384(const float& a, const float& b) {
     return a < b;
 }
 
-// inferred: item lookups (Inventory::instance_ is probably the inventory); names unknown
-struct ItemList_unk {
-    int m00;
-    unsigned int mCount;
-    int* mIds;
-};
 class GameTask;
 extern "C" GameTask* lbl_8087F430;
-extern "C" ItemList_unk* fn_8020787C(int id);
+#include "db/ArrowSet_unk.h"
 extern "C" SkillParam_unk* fn_80219EB4(); // inferred: skill/bullet table (db/SkillParam_unk)
 extern "C" int fn_80219EBC();
 extern "C" int fn_804444E8(Inventory* inventory, int id);
 
 int fn_8013539C() {
-    ItemList_unk* list = fn_8020787C(((GameTask*)lbl_8087F430)->fn_80370174(100));
-    if (list == 0 || list->mCount == 0) {
+    ArrowSetEntry_unk* list = fn_8020787C(((GameTask*)lbl_8087F430)->fn_80370174(100));
+    if (list == 0 || list->mValues.mSize == 0) {
         SkillParam_unk* def = fn_80219EB4();
         int num = fn_80219EBC();
         for (int i = 0; i < num; def++, i++) {
@@ -57,8 +51,8 @@ int fn_8013539C() {
             return 1;
         }
     } else {
-        for (unsigned int i = 0; i < list->mCount; i++) {
-            if (fn_804444E8(Inventory::instance_, list->mIds[i]) > 0) {
+        for (unsigned int i = 0; i < (unsigned int)list->mValues.mSize; i++) {
+            if (fn_804444E8(Inventory::instance_, list->mValues.mData[i]) > 0) {
                 return 1;
             }
         }

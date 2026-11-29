@@ -29,18 +29,6 @@ extern "C" void* fn_8006BA8C(const char* path, unsigned long* size, int arg);
 // inferred: field (lbl_8087F430) and its flags
 extern "C" GameTask* lbl_8087F430;
 
-// inferred: one row of /boot/weapon_effect.csv (0x20 bytes)
-struct WeaponEffect_unk {
-    WeaponEffect_unk() : mKind(-1), mId(0), mCount(0) {}
-    ~WeaponEffect_unk();
-
-    int mKind;
-    int mId;
-    int mCount;
-    int m0C;
-    atn::FixedString_unk<0x10> mName;
-};
-
 static const char* const sRanks[5] = {"\x81\x7C", "S", "A", "B", "C"};
 static const char sFileNameStr[] = "/boot/weapon_param.csv";
 static const char sTextFileNameStr[] = "/boot/weapon_param_text_xx.u16";
@@ -403,8 +391,8 @@ extern "C" void fn_80206F44() {
         WeaponEffect_unk effect;
         ParseId_unk(csv.fn_8005B9CC(), &effect.mKind, &effect.mId);
         csv.fn_8005B9CC();
-        effect.mCount = atoi(csv.fn_8005B9CC());
-        if (effect.mCount <= 0) {
+        effect.mCond = atoi(csv.fn_8005B9CC());
+        if (effect.mCond <= 0) {
             continue;
         }
         effect.mName = csv.fn_8005B9CC();

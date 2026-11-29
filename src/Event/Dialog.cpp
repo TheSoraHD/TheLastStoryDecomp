@@ -36,16 +36,11 @@ extern "C" int fn_8006AA20(const char* path); // inferred: nonzero if the file e
 
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 
-// inferred: text renderer (lbl_8087F008)
-struct DialogTextMgr_unk {
-    unsigned char m00[0xA4];
-    int mA4;
-};
-extern "C" DialogTextMgr_unk* lbl_8087F008;
-extern "C" void fn_800DAA3C(DialogTextMgr_unk* mgr, int arg);
-extern "C" int fn_800DBCC8(DialogTextMgr_unk* mgr);
-extern "C" void fn_800DBC1C(DialogTextMgr_unk* mgr);
-extern "C" void fn_800D9560(DialogTextMgr_unk* mgr);
+#include "atn/TextAnimation.h"
+extern "C" void fn_800DAA3C(atn::TextAnimation* mgr, int arg);
+extern "C" int fn_800DBCC8(atn::TextAnimation* mgr);
+extern "C" void fn_800DBC1C(atn::TextAnimation* mgr);
+extern "C" void fn_800D9560(atn::TextAnimation* mgr);
 
 // inferred: parameters of a text (fn_800DAB68)
 struct DialogColor_unk {
@@ -74,44 +69,15 @@ struct DialogText_unk {
     float m3C;
     int m40;
 };
-extern "C" void fn_800DAB68(DialogTextMgr_unk* mgr, DialogText_unk* text);
+extern "C" void fn_800DAB68(atn::TextAnimation* mgr, DialogText_unk* text);
 extern "C" const wchar_t lbl_8087DBD8[2]; // inferred: one space (another unit's literal)
 
 // inferred: the field task (lbl_8087F430): map of its options and sub mode of its camera
 extern "C" GameTask* lbl_8087F430;
 
-// inferred: post effects (lbl_8087EF8C)
-struct DialogPostFx_unk {
-    unsigned char m000[0x778];
-    int m778;
-};
-extern "C" DialogPostFx_unk* lbl_8087EF8C;
+#include "atn/PostFxManager.h"
 
-// inferred: four floats copied with paired singles (color of the bloom)
-struct DialogVec4_unk {
-    DialogVec4_unk() {}
-    DialogVec4_unk(const DialogVec4_unk& o) { __Vec4Copy(&x, &o.x); }
-    DialogVec4_unk& operator=(const DialogVec4_unk& o) {
-        __Vec4Copy(&x, &o.x);
-        return *this;
-    }
-    float x, y, z, w;
-};
-// inferred: bloom parameters (lbl_8087EFA8 + 0x324)
-struct DialogBloom_unk {
-    int mEnable;
-    DialogVec4_unk m04[4];
-    int m44;
-    int m48;
-    float m4C;
-};
-struct DialogEnv_unk {
-    unsigned char m000[0xD4];
-    DialogFog_unk mFog;
-    unsigned char m104[0x324 - 0x104];
-    DialogBloom_unk mBloom;
-};
-extern "C" DialogEnv_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings (the dof at 0xD4, the color matrix at 0x324)
 // inferred: fog and bloom targets of the dialog (another unit's .sdata)
 extern "C" float lbl_8087DBB8;
 extern "C" float lbl_8087DBBC;
@@ -151,49 +117,6 @@ union DialogKey_unk {
 };
 
 // inferred: m184 and m190 are lip sync data (atn/LipSync_unk.h); m184 is passed to DialogHead::fn_80227F78
-
-// inferred: event data (the actors and the command lists)
-struct DialogCmd_unk;
-template <class T>
-struct DialogList_unk {
-    bool IsValid_unk(int i) { return 0 <= i && i < mCount; }
-    T* Get_unk(int i) { return IsValid_unk(i) ? mData[i].mPtr : 0; }
-    struct Entry {
-        T* mPtr;
-        int m04;
-    };
-    Entry* mData;
-    int mCount;
-};
-struct DialogCmd_unk {
-    unsigned char m00[0x2C];
-    ActionParam_unk* m2C;
-    int m30;
-    ActionParam_unk* GetParam_unk(int n) { return m30 > n ? &m2C[n] : 0; }
-};
-struct DialogGroup_unk {
-    unsigned char m00[0xC];
-    int mC; // inferred: type (0x29: dialog)
-    unsigned char m10[0x14 - 0x10];
-    DialogList_unk<DialogCmd_unk> m14;
-};
-struct DialogTrack_unk {
-    unsigned char m00[0xC];
-    int mC; // inferred: type (4: actor track)
-    unsigned char m10[0x18 - 0x10];
-    DialogList_unk<DialogGroup_unk> m18;
-};
-struct DialogScene2_unk {
-    unsigned char m00[0x3C];
-    DialogList_unk<DialogTrack_unk> m3C;
-};
-struct DialogEvent_unk {
-    unsigned char m000[0xB8];
-    DialogList_unk<DialogScene2_unk> mB8;
-    unsigned char m0C0[0x164 - 0xC0];
-    Actor* m164;
-    int m168;
-};
 
 static const char* const sSound = "SE_UICOM_027";
 static const DialogPos_unk sPos[4] = {{0.07f, 0.645f, 1}, {0.9f, 0.645f, 2}, {0.6f, 0.4f, 1}, {0.3f, 0.2f, 1}};
@@ -445,7 +368,7 @@ void Dialog::fn_80228FD8() {
     fn_800DAA3C(lbl_8087F008, 0);
     lbl_8087EF8C->m778 = 0x11;
     m150 = 0;
-    mFog = lbl_8087EFA8->mFog;
+    mFog = lbl_8087EFA8->mDof;
     m198 = 0;
     m199 = 1;
 }
@@ -591,21 +514,21 @@ static inline float LerpF_unk(float a, const float& b, float t) {
 }
 
 // inferred: fog of the render settings faded from `src` to the dialog fog (name invented)
-static inline void FadeFog_unk(const DialogFog_unk& src, float t) {
-    DialogFog_unk fog;
-    fog.m04 = src.m04;
-    fog.m08 = src.m08;
-    fog.m0C = src.m0C;
-    fog.m20 = src.m20;
-    fog.m24 = src.m24;
-    fog.mEnable = 1;
-    fog.m10 = LerpF_unk(src.m10, lbl_8087DBB8, t);
-    fog.m14 = LerpF_unk(src.m14, lbl_8087DBBC, t);
-    fog.m18 = LerpF_unk(src.m18, lbl_8087DBC0, t);
-    fog.m1C = LerpF_unk(src.m1C, lbl_8087DBC4, t);
-    fog.m28 = LerpF_unk(src.m28, lbl_8087DBC8, t);
-    fog.m2C = LerpF_unk(src.m28, lbl_8087DBCC, t);
-    lbl_8087EFA8->mFog = fog;
+static inline void FadeFog_unk(const DofParam_unk& src, float t) {
+    DofParam_unk fog;
+    fog.mDebug = src.mDebug;
+    fog.mView = src.mView;
+    fog.mClearFar = src.mClearFar;
+    fog.mWidth = src.mWidth;
+    fog.mHeight = src.mHeight;
+    fog.mEnabled = 1;
+    fog.mStart = LerpF_unk(src.mStart, lbl_8087DBB8, t);
+    fog.mEnd = LerpF_unk(src.mEnd, lbl_8087DBBC, t);
+    fog.mNearStart = LerpF_unk(src.mNearStart, lbl_8087DBC0, t);
+    fog.mNearEnd = LerpF_unk(src.mNearEnd, lbl_8087DBC4, t);
+    fog.mBlurWidth = LerpF_unk(src.mBlurWidth, lbl_8087DBC8, t);
+    fog.mBlurHeight = LerpF_unk(src.mBlurWidth, lbl_8087DBCC, t);
+    lbl_8087EFA8->mDof = fog;
 }
 
 // NONMATCHING: 98.93% - the 1 of mEnable and lbl_8087EFA8 swap r3/r8 (89.06 -> 98.93 with the patch of
@@ -629,11 +552,11 @@ void Dialog::fn_802297AC() {
     if (m150 >= 0 && ++m150 <= 30) {
         float t = DIALOG_MIN_UNK(1.0f, m150 / 30.0f);
         FadeFog_unk(mFog, t);
-        DialogBloom_unk bloom = lbl_8087EFA8->mBloom;
-        bloom.mEnable = 1;
-        bloom.m48 = 1;
-        bloom.m4C = lbl_8087DBD0 + t * (lbl_8087DBD4 - lbl_8087DBD0);
-        lbl_8087EFA8->mBloom = bloom;
+        ColorMatrixParam_unk bloom = lbl_8087EFA8->m324;
+        bloom.mEnabled = 1;
+        bloom.mMono = 1;
+        bloom.mMonoRate = lbl_8087DBD0 + t * (lbl_8087DBD4 - lbl_8087DBD0);
+        lbl_8087EFA8->m324 = bloom;
     }
 }
 

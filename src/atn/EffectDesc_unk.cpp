@@ -61,7 +61,7 @@ static inline void GXTexCoord2f32(float s, float t) {
 extern "C" void* fn_8008937C(void* menu, const char* name);
 extern "C" void fn_8008771C(void* group, const char* name, float* value, float min, float max, float step, void* func,
                             void* arg);
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 
 // inferred: renderer (automatic names)
@@ -677,13 +677,10 @@ extern "C" void fn_80235BF8() {
     sBufCount = 0;
 }
 
-// inferred: functions of the effect system (atn/EffectSystem_unk.cpp, automatic names)
-extern "C" void fn_802380D4(EffectSystem_unk* system, float dt);
-
 // inferred: update
 void EffectSystem_unk::fn_8023686C(float rate) {
     fn_8022D078(rate);
-    fn_802380D4(this, rate);
+    fn_802380D4(rate);
 }
 
 // inferred: draw: queues the primitives of the effects, then draws them sorted

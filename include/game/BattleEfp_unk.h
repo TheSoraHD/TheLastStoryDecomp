@@ -4,20 +4,7 @@
 #include "atn/EfpHandle_unk.h"
 #include "atn/LH_Xsca.h"
 
-// inferred: row of the battle effect table (atn/CsvBase_char_124_13_34.cpp); names invented
-struct BattleEfpData_unk {
-    int mId;
-    char mEfp1[0x20];  // 0x04
-    char mEfp2[0x20];  // 0x24
-    char mRes[0x20];   // 0x44
-    char mEfp3[0x20];  // 0x64
-    char m84[0x20];
-    char mA4[0x20];
-    char mC4[0x20];
-    char mXsca1[0x20]; // 0xE4: camera animation (without path)
-    char mXsca2[0x20]; // 0x104
-    int m124;          // inferred: always loaded (mode 1)
-};
+#include "db/BattleEffSeTable_unk.h"
 // inferred: loaded resources of one row (0x48 bytes)
 struct BattleEfpEntry_unk {
     BattleEfpEntry_unk() : mData(0), mLoaded(0) {}

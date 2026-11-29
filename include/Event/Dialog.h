@@ -2,6 +2,7 @@
 #define EVENT_DIALOG_H
 
 #include "atn/Task.h"
+#include "atn/RenderSetting_unk.h"
 #include "atn/Texture_unk.h"
 #include "atn/LipSync_unk.h"
 #include "math/Vec.h"
@@ -24,24 +25,6 @@ struct DialogVec2_unk {
     float x, y;
 };
 
-// inferred: fog parameters (lbl_8087EFA8 + 0xD4)
-struct DialogFog_unk {
-    DialogFog_unk()
-        : mEnable(1), m04(0), m08(0), m0C(1), m10(200.0f), m14(500.0f), m18(30.0f), m1C(10.0f), m20(0x140), m24(0xE0),
-          m28(1.5f), m2C(1.5f) {}
-    int mEnable;
-    int m04;
-    int m08;
-    int m0C;
-    float m10;
-    float m14;
-    float m18;
-    float m1C;
-    int m20;
-    int m24;
-    float m28;
-    float m2C;
-};
 
 namespace Event {
 
@@ -100,7 +83,7 @@ public:
     int m11C; // inferred: last slot with a text
     atn::Texture_unk m120;
     int m150; // inferred: fade counter
-    DialogFog_unk mFog;
+    DofParam_unk mFog;
     LipSyncData_unk m184;
     LipSyncKeys_unk m190; // inferred: default keys
     unsigned char m198;

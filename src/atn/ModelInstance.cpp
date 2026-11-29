@@ -21,7 +21,7 @@ struct InstPlane_unk {
     float mDist;
 };
 
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 // inferred: LOD entry of a model (0x18 bytes)
 struct InstLod_unk {

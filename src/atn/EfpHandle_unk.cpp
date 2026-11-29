@@ -5,7 +5,6 @@
 // Loaders of the effect resources (atn::EffFile: LH_Effect, EfpFile: LH_Efp) and the byte
 // swapper of the effect files. Name of the file invented.
 
-struct EffectRes_unk;
 extern "C" int fn_802386FC(void* res, int frames); // inferred: (EffectRes_unk.cpp)
 
 namespace atn {
@@ -13,7 +12,7 @@ namespace atn {
 class EffectManager {
 public:
     void fn_8023A2A8(void* owner);
-    void fn_8023A340(EffectRes_unk* res);
+    void fn_8023A340(EfpFile* res);
 };
 } // namespace atn
 
@@ -143,7 +142,7 @@ void EfpFile::LoadRequest(const char* path) {
 void EfpFile::Destroy() {
     if (mResource != 0) {
         if (lbl_8087F3C0 != 0) {
-            lbl_8087F3C0->fn_8023A340((EffectRes_unk*)this);
+            lbl_8087F3C0->fn_8023A340(this);
         }
         mLoader.fn_80473F88();
         mResource = 0;
@@ -152,7 +151,7 @@ void EfpFile::Destroy() {
 
 int EfpFile::IsLoading() {
     if (mLoader.fn_80473F50() == 0) {
-        mResource = mLoader.fn_80473C20();
+        mResource = (EfpData_unk*)mLoader.fn_80473C20();
         return 0;
     }
     return 1;

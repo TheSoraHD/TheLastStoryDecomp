@@ -3,6 +3,7 @@
 // the route search 0x80018D5C-0x8001A228), so the unit is not linked. The unit ends with the weak
 // copies of std::runtime_error, boost::bad_function_call and the std::tr1::shared_ptr deleter
 // (include/std/stdexcept.h; formerly the split std/runtime_error.cpp).
+#include "db/CharaIdTable_unk.h"
 #include "atn/RenderSetting_unk.h"
 #include <boost/function.hpp>
 #include <typeinfo>
@@ -53,16 +54,13 @@ extern "C" void fn_800142C4(CharaTask* chara); // inferred: sets the character o
 extern "C" void fn_800142CC(CharaLink_unk* link); // inferred: sets the link of the script
 
 // inferred: link of the friend list (CharaTask + 0x14AC, as in game/Em301LShade.cpp)
-struct CharaListNode_unk {
-    unsigned char m0000[0x14AC];
-    CharaTask* mNext;
-};
+// inferred: next character of the player lists (PlayerTask::mNext)
 inline CharaTask* NextChara_unk(CharaTask* chara) {
-    return ((CharaListNode_unk*)chara)->mNext;
+    return static_cast<PlayerTask*>(chara)->mNext;
 }
 
-extern "C" RenderSetting_unk* lbl_8087EFA8;
-inline float RenderSetting_unk::GetFrameSpeed_unk() const {
+extern "C" atn::RenderConfig* lbl_8087EFA8;
+inline float atn::RenderConfig::GetFrameSpeed_unk() const {
     return m3A4;
 }
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager

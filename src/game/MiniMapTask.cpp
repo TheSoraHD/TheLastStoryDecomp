@@ -586,21 +586,9 @@ extern "C" inline unsigned int fn_804ABF08(atn::Model* model) {
     MM_ASSERT100_UNK(model != 0);
     return (*(unsigned int*)((char*)model + 4) >> 4) & 1;
 }
-namespace atn {
-// inferred: atn::PostFxManager (include/atn/PostFx.h redeclares lbl_8087EEE0 with another type)
-class PostFxManager {
-public:
-    void* fn_800A96AC(int width, int height, int format); // inferred: temporary texture
-};
-} // namespace atn
-extern "C" atn::PostFxManager* lbl_8087EF8C;
-// inferred: view of atn::PostFxManager (lbl_8087EF8C), only the member used here
-struct MMPostFx_unk {
-    unsigned char m00[0x54];
-    int m54;
-};
+#include "atn/PostFxManager.h"
 extern "C" __declspec(noinline) inline void fn_804ABF14(atn::PostFxManager* fx) {
-    ((MMPostFx_unk*)fx)->m54 = 0;
+    fx->mAlloc.mUsed = 0;
 }
 extern "C" __declspec(noinline) inline atn::PostFxManager* fn_804ABF20() {
     return lbl_8087EF8C;

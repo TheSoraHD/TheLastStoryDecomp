@@ -1,6 +1,7 @@
 // Hit reactions: damage, guard, dodge, knockdown and getting up, revival, falling to death, guard
 // broken and the reaction of the enemies (ControlDamageLastOne).
 #include "atn/RenderSetting_unk.h"
+#include "MP/Manager2.h"
 #include "chr/ControlDamage.h"
 #include "atn/EffectSystem_unk.h"
 #include "game/GameTask.h"
@@ -18,14 +19,9 @@
 #include "game/BattleTask.h"
 #include "math/VecAssign_unk.h"
 
-// inferred: arena mode object (lbl_8087F610, as in chr/ControlCharge.cpp)
-struct Arena_unk {
-    unsigned char m000[0x540];
-    int m540;
-};
-extern "C" Arena_unk* lbl_8087F610;
-extern "C" void fn_804DA690(Arena_unk* arena); // inferred: the player got up
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
+extern "C" void fn_804DA690(MP::Manager2* arena); // inferred: the player got up
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 extern "C" GameTask* lbl_8087F430;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 // inferred: RGBA colour (names invented)
@@ -493,7 +489,7 @@ int ControlGetUp::vf0C() {
     float frame = mChara->mMotion.mTracks[0].m08;
     if (frame >= mChara->mMotion.fn_80097D7C(0)) {
         done = 1;
-        if (mChara->mType == 0 && lbl_8087F610 && lbl_8087F610->m540 != 2) {
+        if (mChara->mType == 0 && lbl_8087F610 && lbl_8087F610->mMode != 2) {
             fn_804DA690(lbl_8087F610);
         }
     }

@@ -5,6 +5,7 @@
 
 #include "std/string.h"
 #include "std/string_members.h"
+#include "atn/net/Manager.h"
 
 extern "C" void* memset(void* dst, int c, unsigned long n);
 extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
@@ -22,38 +23,6 @@ extern "C" unsigned char DWC_GetFriendStatus(void* friendData, void* status); //
 extern "C" int fn_806CF160(void* friendData);
 
 #define OS_TIMER_CLOCK_UNK (*(unsigned int*)0x800000F8 / 4)
-
-// inferred: one counter: current, maximum and last value per period
-struct NetCounter_unk {
-    NetCounter_unk() : mCount(0), mMax(0), mLast(0) {}
-    void Update() {
-        mLast = mCount;
-        if (mCount > mMax) {
-            mMax = mCount;
-        }
-        mCount = 0;
-    }
-    int mCount;
-    int mMax;
-    int mLast;
-    int m0C;
-};
-
-// inferred: statistics of the network manager (period, last update, four counters)
-struct NetStats_unk {
-    NetStats_unk();
-    void fn_8050E6CC(int ms);
-    void fn_8050E6F4();
-    float fn_8050E7DC(float value, int unit);
-
-    unsigned int mPeriod;  // 0x00: in ticks
-    unsigned int m04;
-    long long mLastTime;   // 0x08
-    NetCounter_unk m10;
-    NetCounter_unk m20;
-    NetCounter_unk m30;
-    NetCounter_unk m40;
-};
 
 NetStats_unk::NetStats_unk() : mPeriod(OS_TIMER_CLOCK_UNK), mLastTime(0) {}
 
@@ -92,32 +61,6 @@ float NetStats_unk::fn_8050E7DC(float value, int unit) {
     return result;
 }
 
-// inferred: friend data of DWC (12 bytes)
-struct DWCFriendData_unk {
-    unsigned char m00[0xC];
-};
-
-// inferred: friend list (see MP/D2AMpMenuFriend.cpp: lbl_8087F628 + 0x430)
-struct MpFriendList_unk {
-    MpFriendList_unk();
-
-    unsigned char mUserData[0x40];       // 0x000: DWC user data
-    DWCFriendData_unk mFriends[32];      // 0x040
-    wchar_t mName[16];                   // 0x1C0
-    int m1E0;
-    int m1E4;
-    int m1E8;
-    unsigned int m1EC;
-    wchar_t mFriendNames[32][16];        // 0x1F0
-    unsigned char mFriendKeys[32][16];   // 0x5F0
-    unsigned char m7F0[0x1E0];
-    unsigned int mHash;                  // 0x9D0
-    unsigned char m9D4[0x9F8 - 0x9D4];
-    unsigned long long mFriendKey;       // 0x9F8
-    int mA00;
-    int mA04;
-};
-
 MpFriendList_unk::MpFriendList_unk() {
     m1E0 = 1;
     m1E4 = 0;
@@ -126,7 +69,7 @@ MpFriendList_unk::MpFriendList_unk() {
     mFriendKey = 0;
     mA04 = 0;
     mName[0] = 0;
-    memset(m7F0, 0, sizeof(m7F0));
+    memset(&mSave, 0, sizeof(mSave));
     memset(mFriendNames, 0, sizeof(mFriendNames));
     memset(mFriendKeys, 0, sizeof(mFriendKeys));
     for (int i = 0; i < 32; i++) {
@@ -165,7 +108,7 @@ extern "C" int fn_8050E994(MpFriendList_unk* list) {
         }
     }
     wcsncpy(list->mName, L"", 16);
-    memset(list->m7F0, 0, sizeof(list->m7F0));
+    memset(&list->mSave, 0, sizeof(list->mSave));
     return 1;
 }
 

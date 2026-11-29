@@ -24,9 +24,11 @@ extern "C" void fn_801FDA20(atn::D2A_Common* element, int arg, int arg2);
 extern "C" void fn_801FFA04(void* data, int size, atn::D2A_Data* d2a, void* textures, int arg);
 
 extern "C" int fn_801F362C(void* textures); // inferred: nonzero while busy
-struct TextMgr_unk;
-extern "C" TextMgr_unk* lbl_8087EEC8;
-extern "C" void fn_8006F548(TextMgr_unk* mgr, std::basic_string<wchar_t>& out, int id); // inferred: text by id
+namespace atn {
+class Font_unk; // inferred: the font of the texts (atn/Font_unk.h)
+}
+extern "C" atn::Font_unk* lbl_8087EEC8;
+extern "C" void fn_8006F548(atn::Font_unk* mgr, std::basic_string<wchar_t>& out, int id); // inferred: text by id
 
 inline void GetText_unk(std::basic_string<wchar_t>& out, int id) {
     fn_8006F548(lbl_8087EEC8, out, id);

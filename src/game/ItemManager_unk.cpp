@@ -58,16 +58,7 @@ void Inventory::fn_80442F68() {
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
 
-// inferred: settings of the drops (db/InitSetting_unk.cpp, InitSetting_unk; only the members used here)
-struct DropSetting_unk {
-    struct {
-        int mCode;
-        int mCount;
-    } mItems[32]; // 0x000: "InitItem", the items of a new game
-    int mRate[10];  // 0x100: "DropItem", by item kind (mBC)
-    float mRare[3]; // 0x128: "DropItemRare"
-};
-extern "C" DropSetting_unk* fn_80210AC4();
+#include "db/InitSetting_unk.h"
 
 // inferred: equipment of a new game (protectors, weapons) by player; the debug one with m194 (defined with the
 // rates below)
@@ -128,11 +119,11 @@ Inventory::Inventory()
             mItems[i].m08 = 0;
         }
     }
-    DropSetting_unk* setting = fn_80210AC4();
+    InitSetting_unk* setting = fn_80210AC4();
     if (setting != 0) {
         for (int i = 0; i < 32; i++) {
-            if (setting->mItems[i].mCode > 0) {
-                AddItem(setting->mItems[i].mCode, setting->mItems[i].mCount, 1, 0, 0, 1, 1);
+            if (setting->mItems[i].mId > 0) {
+                AddItem(setting->mItems[i].mId, setting->mItems[i].mCount, 1, 0, 0, 1, 1);
             }
         }
         if (lbl_8087F0A8->m194 != 0) {
@@ -340,21 +331,15 @@ int Inventory::AddItem(int id, int num, int a2, int a3, int* out, int a5, int a6
 }
 
 // inferred: drop tables (db, as in gmk/TreasureBox.cpp; names invented)
-struct ItemEntry_unk {
-    int mId;
-    int mCount;
-    int m08;
-};
-struct ItemTable_unk {
-    int m00;
-    ItemEntry_unk* mEntries; // 0x04
-};
-extern "C" ItemTable_unk* fn_8021E444(int table);
-extern "C" int fn_8021E5A4(ItemTable_unk* table, int flags); // inferred: draws an entry
+#include "db/TreasureBoxTable_unk.h"
+extern "C" int fn_8021E5A4(TreasureBox_unk* table, int flags); // inferred: draws an entry
 extern "C" HitInfo_unk* fn_80219E6C(int id);                // inferred: bullet data by id
 class BattleTask;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" void* lbl_8087F610;                              // inferred: multiplayer session
+namespace MP {
+struct Manager2; // MP/Manager2.h
+}
+extern "C" MP::Manager2* lbl_8087F610;                              // inferred: multiplayer session
 // inferred: shows a damage on the battle UI (game/BattleTask)
 // inferred: message of an item got (game/BattleTask; 1 item, 2 weapon, 3 money)
 extern "C" int fn_80444EFC(CharaTask* chara);
@@ -366,7 +351,7 @@ extern "C" int fn_80444EFC(CharaTask* chara);
 // function (stack frame 0x80) and shares the final `return 1`
 extern "C" int fn_80444020(Inventory* inventory, int table, int message, int index, CharaTask* chara, int arg,
                            int* outCode, int* outCount, int* outAdded) {
-    ItemTable_unk* t = fn_8021E444(table);
+    TreasureBox_unk* t = fn_8021E444(table);
     if (t == 0) {
         return 0;
     }
@@ -374,14 +359,14 @@ extern "C" int fn_80444020(Inventory* inventory, int table, int message, int ind
     if (i < 0) {
         return 0;
     }
-    ItemEntry_unk* entry = &t->mEntries[i];
+    TreasureItem_unk* entry = &t->mItems[i];
     ItemParamEntry_unk* item = fn_80211480(entry->mId);
     if (item == 0) {
         inventory->AddItem(1, 1, 1, 0, 0, 1, 1);
         return 1;
     }
     int code = entry->mId;
-    int count = entry->mCount;
+    int count = entry->mNum;
     if ((int)item->mItemKind == 3 || (item->mAC & 0x100) == 0x100) {
         CharaTask* leader = lbl_8087F8A0->mHead;
         HitInfo_unk* hit = item->mC4 > 0 ? fn_80219E6C(item->mC4) : 0;
@@ -796,7 +781,7 @@ static inline void RemoveRare_unk(ItemCandidates_unk& list) {
 extern "C" int fn_80445130(Inventory* inventory, int* code, int* count, int arg) {
     ItemCandidates_unk list;
     int total = 0;
-    DropSetting_unk* setting = fn_80210AC4();
+    InitSetting_unk* setting = fn_80210AC4();
     int rare = 0;
     int found = 0;
     int ret = 1;
@@ -813,7 +798,7 @@ extern "C" int fn_80445130(Inventory* inventory, int* code, int* count, int arg)
                 found++;
             }
         }
-        float rate = setting->mRare[0];
+        float rate = setting->mDrop.mRare[0];
         if (*code == 0x271A) {
             rate *= 5.0f;
         }
@@ -851,9 +836,9 @@ extern "C" int fn_80445130(Inventory* inventory, int* code, int* count, int arg)
                 found++;
             }
         }
-        float rate = setting->mRare[1];
+        float rate = setting->mDrop.mRare[1];
         if (*code == 0x2717) {
-            rate = setting->mRare[2];
+            rate = setting->mDrop.mRare[2];
         }
         if (rate > 100.0f * ((rand() % 1001) / 1000.0f)) {
             rare = 1;
@@ -877,7 +862,7 @@ extern "C" int fn_80445130(Inventory* inventory, int* code, int* count, int arg)
             memset(rates, 0, sizeof(rates));
             for (int k = 0; k < 10; k++) {
                 if (kinds[k] > 0) {
-                    rates[k] = setting->mRate[k] * 100 / kinds[k];
+                    rates[k] = setting->mDrop.mRate[k] * 100 / kinds[k];
                 }
             }
         } else {

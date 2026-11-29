@@ -38,9 +38,9 @@ public:
     atn::static_string<32>* FindSe_unk(int id, int index);
     void PlayEffect_unk(atn::EffFile* res, const atn::Vector3* pos, const atn::Vector3* rot,
                         const struct ColorF_unk& color);
-    void fn_8018412C(int kind, CharaTask* chara, int useNode, int node, const atn::Vector3* ofs);
+    void fn_8018412C(const char* kind, CharaTask* chara, int useNode, int node, const atn::Vector3* ofs);
     void fn_80184188(int index, CharaTask* chara, int useNode, int node, const atn::Vector3* ofs);
-    void fn_80184548(int kind, CharaTask* chara, int useNode, int node, const atn::Vector3* ofs, int side,
+    void fn_80184548(const char* kind, CharaTask* chara, int useNode, int node, const atn::Vector3* ofs, int side,
                      float volume);
     void fn_801847C0(CharaTask* chara);
     int fn_80184864(atn::ColliResult_unk* result, CharaTask* chara, int useNode, int node);

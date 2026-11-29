@@ -45,7 +45,7 @@ extern "C" void PSMTXRotRad(Mtx m, char axis, float rad);
 extern "C" void PSMTXMultVec(const Mtx m, const atn::Vector3* src, atn::Vector3* dst);
 
 extern "C" PlayerManager* lbl_8087F8A0;         // inferred: the party manager
-extern "C" RenderSetting_unk* lbl_8087EFA8;     // inferred: render settings
+extern "C" atn::RenderConfig* lbl_8087EFA8;     // inferred: render settings
 extern "C" GameConfig_unk* lbl_8087F0A8;        // inferred: game settings
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" int fn_8006AA20(const char* path);    // inferred: the file exists
@@ -226,10 +226,10 @@ static inline GameScene* GetScene_unk() {
 }
 
 // inferred: accessors of the render settings (as in game/GameTask.cpp)
-inline ColorMatrixParam_unk* RenderSetting_unk::GetColorMatrix_unk() {
+inline ColorMatrixParam_unk* atn::RenderConfig::GetColorMatrix_unk() {
     return &m324;
 }
-inline void RenderSetting_unk::SetColorMatrix(const ColorMatrixParam_unk& p) {
+inline void atn::RenderConfig::SetColorMatrix(const ColorMatrixParam_unk& p) {
     m324 = p;
 }
 

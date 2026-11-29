@@ -11,13 +11,7 @@ extern "C" atn::Loader* lbl_8087F518;
 extern "C" void* fn_8046DC5C(atn::Loader* mgr, const char* path, unsigned long* size, int align);
 extern "C" void fn_8046DD20(atn::Loader* mgr, void* data);
 
-// inferred: one row of /boot/treasure_list.csv (0x10 bytes, no constructor)
-struct TreasureListEntry_unk {
-    int mId;
-    int m04;
-    int m08;
-    int m0C;
-};
+#include "db/TreasureList_unk.h"
 
 static const char sFileNameStr[] = "/boot/treasure_list.csv";
 static const char* const sFileName = sFileNameStr; // inferred: .rodata array + .sdata2 pointer
@@ -48,9 +42,9 @@ extern "C" void fn_8021EB04() {
             TreasureListEntry_unk* entry = (TreasureListEntry_unk*)((char*)sEntries + ofs);
             entry->mId = atoi(csv.fn_8005B9CC());
             csv.fn_8005B9CC(); // inferred: a column that is not used
-            entry->m04 = atoi(csv.fn_8005B9CC());
-            entry->m08 = atoi(csv.fn_8005B9CC());
-            entry->m0C = atoi(csv.fn_8005B9CC());
+            entry->mType = atoi(csv.fn_8005B9CC());
+            entry->mTable = atoi(csv.fn_8005B9CC());
+            entry->mFlag = atoi(csv.fn_8005B9CC());
             ofs += sizeof(TreasureListEntry_unk);
         }
         fn_8046DD20(lbl_8087F518, data);

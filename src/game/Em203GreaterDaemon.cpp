@@ -1,3 +1,5 @@
+#include "db/CharaIdTable_unk.h"
+#include "atn/EffectManager.h"
 #include "atn/RenderSetting_unk.h"
 #include "game/Em203GreaterDaemon.h"
 #include "game/GameScene.h"
@@ -31,38 +33,31 @@ extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
 extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
 // inferred: input state of the field (as in game/EnemyJill.cpp); the rumble block at 0x900
-struct PlayerInput_unk {
-    unsigned char m000[0x900];
-    int m900;
-    int m904;
-    float m908;
-    float m90C;
-};
 // inferred: point the camera looks at (lbl_8087F430 + 0x97C, as KrakenLook_unk of game/Em302Kraken.cpp)
-// inferred: the camera looks at a point (GameCamera::m910..m934; formerly the view DaemonLook_unk at GameTask + 0x97C)
+// inferred: the camera looks at a point (GameCamera::mTarget; formerly the view DaemonLook_unk at GameTask + 0x97C)
 inline void SetCameraLook_unk(GameCamera& camera, const atn::Vector3& pos, bool flag) {
-    camera.m911 = camera.m910;
-    camera.m910 = 1;
-    camera.m91C = pos;
-    camera.m934 = 0.0f;
+    camera.mTarget.m01 = camera.mTarget.m00;
+    camera.mTarget.m00 = 1;
+    camera.mTarget.mPos = pos;
+    camera.mTarget.m24 = 0.0f;
     if (flag) {
-        camera.m914 = 1;
+        camera.mTarget.m04 = 1;
     } else {
-        camera.m914 = 0;
+        camera.mTarget.m04 = 0;
     }
 }
 inline void SetCameraLookPos_unk(GameCamera& camera, const atn::Vector3& pos) {
-    camera.m91C = pos;
+    camera.mTarget.mPos = pos;
 }
 // inferred: input of the field (weak copy 0x80122550 of another file)
-extern "C" inline PlayerInput_unk* fn_80122550(GameTask* field) {
-    return (PlayerInput_unk*)&field->mCamera; // inferred: GameTask::mCamera (0x6C on the Wii)
+extern "C" inline GameCamera* fn_80122550(GameTask* field) {
+    return &field->mCamera;
 }
 // inferred: starts a rumble (weak copy 0x8028CFB8, also called by Em309Ghoul and EnemyQuarkSecond)
 // inferred: the empty asserts (release build) only count for the inline budget: with them fn_8028CB38 goes over
 // it and calls every inline out of line, as the original (about 130-150 are needed; the original had
 // statements of its own somewhere in its inline candidates, docs/inlining.md R3)
-extern "C" inline void fn_8028CFB8(PlayerInput_unk* input, int frames, float a, float b) {
+extern "C" inline void fn_8028CFB8(GameCamera* input, int frames, float a, float b) {
     ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0);
     ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0);
     ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0);
@@ -93,10 +88,10 @@ extern "C" inline void fn_8028CFB8(PlayerInput_unk* input, int frames, float a, 
     ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0);
     ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0);
     ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0);
-    input->m904 = frames;
-    input->m908 = a;
-    input->m900 = input->m900 % 2;
-    input->m90C = b;
+    input->mShake.mLength = frames;
+    input->mShake.mWidth = a;
+    input->mShake.mFrame = input->mShake.mFrame % 2;
+    input->mShake.mHeight = b;
 }
 extern "C" GameTask* lbl_8087F430;
 // inferred: field accessor (weak copy 0x80121F00 of another file)
@@ -117,7 +112,7 @@ class EffectManager;
 }
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 // inferred: skill effect manager (class unknown, as in gmk/HealPoint.cpp)
 class SkillEffect;
 class SkillEffectManager;
@@ -227,11 +222,6 @@ struct DaemonHoming_unk : public HomingParam_unk {
     }
 };
 extern "C" void PSMTXIdentity(Mtx m);
-// inferred: flag of the effect manager set while the hate lines start (name invented)
-struct EffectMgrD0_unk {
-    unsigned char m00[0xD0];
-    int mD0;
-};
 
 // NONMATCHING: 99.86% - register swap on the second std::string temporary (known)
 Em203GreaterDaemon::Em203GreaterDaemon(atn::Task* parent, EnemyInfo_unk* info)
@@ -470,7 +460,7 @@ inline void Em203GreaterDaemon::StartFly_unk() {
 // place (as an inline bool its result is kept in a register).
 // NONMATCHING: 97.21% - stack slot order of the vector temporaries
 // inferred: frame speed of the render settings (name invented; read through an inline, found with the Val_unk probe)
-static inline float FrameSpeedOf_unk(const RenderSetting_unk* setting) {
+static inline float FrameSpeedOf_unk(const atn::RenderConfig* setting) {
     return setting->m3A4;
 }
 
@@ -1131,7 +1121,7 @@ void Em203GreaterDaemon::fn_8028C834() {
     } else if (m14B4 == 1) {
         if (mMotion.mTracks[0].m08 >= 31.0f) {
             wchar_t text[256];
-            fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0xBD), m60->m04);
+            fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0xBD), m60->mName);
             lbl_8087F048->fn_80109828(text);
             atn::Vector3 pos = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("chin"))->GetTrans_unk();
             atn::Vector3 dir = m14B0->mPos - pos;
@@ -1456,11 +1446,11 @@ void Em203GreaterDaemon::fn_8028E800() {
                 m1540 = 1;
             } else {
                 field->mCamera.m834 = this;
-                field->mCamera.m91C = pos;
+                field->mCamera.mTarget.mPos = pos;
             }
         } else if (m1540 != 0) {
             field->mCamera.m834 = 0;
-            field->mCamera.m910 = 0;
+            field->mCamera.mTarget.m00 = 0;
             m1540 = 0;
         }
         if (m14DC != 0 && mMotion.mTracks[0].m08 < 36.0f && m14DC != 0 && mMotion.mTracks[0].m08 >= 35.0f) {
@@ -1492,11 +1482,11 @@ void Em203GreaterDaemon::fn_8028EDC4() {
             m1540 = 1;
         } else {
             field->mCamera.m834 = this;
-            field->mCamera.m91C = pos;
+            field->mCamera.mTarget.mPos = pos;
         }
     } else if (m1540 != 0) {
         field->mCamera.m834 = 0;
-        field->mCamera.m910 = 0;
+        field->mCamera.mTarget.m00 = 0;
         m1540 = 0;
     }
     float frame = mMotion.mTracks[0].m08;
@@ -1518,11 +1508,11 @@ void Em203GreaterDaemon::fn_8028EF20() {
             m1540 = 1;
         } else {
             field->mCamera.m834 = this;
-            field->mCamera.m91C = pos;
+            field->mCamera.mTarget.mPos = pos;
         }
     } else if (m1540 != 0) {
         field->mCamera.m834 = 0;
-        field->mCamera.m910 = 0;
+        field->mCamera.mTarget.m00 = 0;
         m1540 = 0;
     }
     float frame = mMotion.mTracks[0].m08;
@@ -1734,7 +1724,7 @@ void Em203GreaterDaemon::fn_8028FB30() {
     m590 = lbl_8087F048->fn_800F8548();
     PlayMotion_unk(0x13F, 0, 0, 1.0f);
     wchar_t text[256];
-    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0xCD), m60->m04);
+    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0xCD), m60->mName);
     lbl_8087F048->fn_80109828(text);
 }
 
@@ -2084,12 +2074,12 @@ void Em203GreaterDaemon::fn_802921F8() {
         __MtxCopy(m1674[i].m3C.m, t3);
         if (vfE4()) {
             if (m1674[i].m6C == 0) {
-                ((EffectMgrD0_unk*)lbl_8087F3C0)->mD0 = 1;
+                lbl_8087F3C0->mSystem.mReplaying = 1;
                 fn_80232B7C(&m1674[i], 0);
                 fn_8023A680(lbl_8087F3C0, &m195C.m00, -1, 5, &m1674[i].m3C, 0, 0, 0, 1.0f, arg[0], -1, 1);
                 fn_8023A680(lbl_8087F3C0, &m195C.m0C, -1, 5, &m1674[i].m0C, 0, 0, 0, 2.0f, arg[1], -1, 1);
                 fn_8023A680(lbl_8087F3C0, &m195C.m00, -1, 5, &m1674[i].m3C, 0, 0, 0, 1.0f, arg[2], -1, 1);
-                ((EffectMgrD0_unk*)lbl_8087F3C0)->mD0 = arg[3];
+                lbl_8087F3C0->mSystem.mReplaying = arg[3];
             }
             m1674[i].m6C = 1;
         } else {

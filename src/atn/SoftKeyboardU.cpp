@@ -3,6 +3,8 @@
 // The boost::bind type names in .rodata give the class and the callback signatures (the callbacks
 // take `const Key&` in the original; here Key*, as in include/atn/SoftKeyboardBase.h).
 #include "atn/SoftKeyboardU.h"
+#include "MP/SoftKeyboard.h"
+#include "game/MenuCommonTask.h"
 #include "MP/D2AMpMenu_unk.h"
 #include "MP/D2ACommonDialog.h"
 #include <boost/bind.hpp>
@@ -15,19 +17,9 @@ extern "C" int fn_8006BA30(); // inferred: language
 extern "C" int fn_800A58D0(void* pad, int port);
 extern "C" int fn_804F7F18();
 
-class MenuCommonTask;
 extern "C" void fn_804A53D4(MenuCommonTask* menu, int a, void* b, const MP::MpRect_unk* rect, int c);
-class MenuCommonTask {
-public:
-    static MenuCommonTask* sInstance;
-};
 
-// inferred: names of the players (see MP/D2AMpMenuFriend.cpp); only the name being entered
-struct SoftKeyboardPlayers_unk {
-    unsigned char m000[0x5F0];
-    wchar_t m5F0[1]; // inferred: name of the local player
-};
-extern "C" SoftKeyboardPlayers_unk* lbl_8087F628;
+#include "atn/net/Manager.h" // inferred: lbl_8087F628; the name of the local player is mFriendList.mName
 
 // inferred: camp message table (see game/MenuCommonTask.cpp); only the texts used here
 struct SoftKeyboardMsg_unk {
@@ -42,19 +34,7 @@ extern "C" SoftKeyboardMsg_unk* lbl_8087F1E4;
 
 // inferred: debug drawing (lbl_8087EEB0, see game/CharaTask.cpp)
 
-namespace atn {
-// inferred: pointer to a string owned elsewhere (see MP/Text.cpp)
-template <class T, int N>
-class ptr_string_base {
-public:
-    ptr_string_base() : mPtr(0) {}
-    ptr_string_base(const T* p) : mPtr((T*)p) {}
-    virtual ~ptr_string_base() {}
-    const T* c_str() const { return mPtr != 0 ? mPtr : MP::lbl_808813D0; }
-
-    T* mPtr;
-};
-} // namespace atn
+#include "atn/ptr_string_base.h"
 
 
 // inferred: characters of the keys for each keyboard layout (QWERTY, AZERTY, QWERTZ); 0x2190
@@ -131,45 +111,6 @@ inline wchar_t fn_805028D8(int row, int col) {
     return c;
 }
 
-namespace MP {
-
-class SoftKeyboard : public atn::Task {
-public:
-    typedef atn::SoftKeyboardBase<wchar_t, 0>::Key Key;
-
-    static SoftKeyboard* fn_80502974(atn::Task* parent); // inferred: creates the instance
-    SoftKeyboard(atn::Task* parent);
-    virtual ~SoftKeyboard();
-    virtual int vf0C();
-    virtual void vf10();
-    virtual void vf14();
-
-    void fn_80504C00(); // inferred: shows the name being entered
-    void fn_805053F8(); // inferred: opens the keyboard
-    void fn_80505418(); // inferred: closes the keyboard
-    void fn_80505510(int row, int col, Key* key);          // inferred: key decided
-    void fn_805058E4(int row, int col, Key* key);          // inferred: empty callback
-    void fn_805058E8(int row, int col, Key* key, int newRow, int newCol, Key* newKey); // inferred: cursor moved
-    void fn_80505970(); // inferred: confirms the name
-    void fn_80505AB4(); // inferred: deletes a character
-    void fn_80505BB8(); // inferred: cancels
-    void fn_80505C1C(int row, int col, Key* key, int cursor); // inferred: draws a key
-
-    MpD2A_unk* m48;       // inferred: online_name_logo.d2a
-    MpD2A_unk* m4C;       // inferred: online_name_base.d2a
-    MpD2A_unk* m50[0x26]; // inferred: online_name_key1.d2a, one per key
-    MpD2A_unk* mE8[4];    // inferred: online_name_key2/3.d2a (special keys)
-    atn::SoftKeyboardU mKeyboard; // 0xF8
-    int m25AC;  // inferred: state
-    int m25B0;  // inferred: cursor position
-    int m25B4;  // inferred: length of the name
-    int m25B8;
-    int m25BC;
-};
-
-} // namespace MP
-
-extern "C" MP::SoftKeyboard* lbl_8087F860;
 MP::SoftKeyboard* lbl_8087F860; // inferred: instance
 
 // inferred: labels of the keys for each keyboard layout (QWERTY, AZERTY, QWERTZ)
@@ -372,7 +313,7 @@ void SoftKeyboard::vf14() {
     sprintf(name, "cursor_%04d", m25B0 + 1);
     MpRect_unk rect = GetPaneRect_unk(m4C, name);
     fn_804A53D4(MenuCommonTask::sInstance, 0, 0, &rect, 0);
-    if (wcslen(lbl_8087F628->m5F0) == 0) {
+    if (wcslen(lbl_8087F628->mFriendList.mName) == 0) {
         SetPaneValue_unk(&m4C->mData.m10, "pos0017", 0, 1000.0f);
         SetPaneValue_unk(&m4C->mData.m10, "pos0007", 0, 1000.0f);
     } else {
@@ -510,7 +451,7 @@ void SoftKeyboard::fn_80505AB4() {
 }
 
 void SoftKeyboard::fn_80505BB8() {
-    if (wcslen(lbl_8087F628->m5F0) != 0) {
+    if (wcslen(lbl_8087F628->mFriendList.mName) != 0) {
         m25B8 = 0;
         fn_80117228(2);
         fn_80505418();

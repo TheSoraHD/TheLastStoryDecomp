@@ -1,4 +1,9 @@
+#include "db/CharaIdTable_unk.h"
 #include "game/PlayerManager.h"
+#include "MP/Manager2.h"
+#include "Event/PoseKey_unk.h"
+#include "db/HateParam_unk.h"
+#include "game/PlayerTask.h"
 #include "game/ChaseManager.h"
 #include "atn/GraphicsDevice.h"
 #include "atn/EffectManager.h"
@@ -193,11 +198,11 @@ extern "C" char lbl_807C7B28[32];
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" int rand();
-extern "C" CharaInfo_unk* fn_8020924C(int id);
+extern "C" CharaIdEntry_unk* fn_8020924C(int id);
 extern "C" int fn_802092C0(char* path, const char* name);
 extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);
 extern "C" CharaRes_unk* fn_80204E04(int type, int arg);
-extern "C" int fn_8021FC00(int id);
+extern "C" int fn_8021FC00(const char* name); // inferred: voice entry of the voice name m28 (atn/ptr_string_base_char_0.cpp)
 extern "C" void fn_80218260();
 extern "C" void fn_8006AD24(std::string& path, const std::string& ext); // inferred: adds an extension
 
@@ -236,19 +241,7 @@ struct Capsule_unk : public Segment_unk {
 
 extern "C" PlayerManager* lbl_8087F8A0;
 
-// inferred: arena mode (lbl_8087F610, as in CharaStatus.cpp; nonzero also disables "PBONE");
-// names invented
-struct Arena_unk {
-    unsigned char m000[0x4FC];
-    int m4FC;
-    unsigned char m500[0x50C - 0x500];
-    int m50C;
-    unsigned char m510[0x540 - 0x510];
-    int m540;
-    unsigned char m544[0x5C8 - 0x544];
-    float m5C8; // inferred: damping of CharaTask::m13D8 and m13E4 (fn_80145334)
-};
-extern "C" Arena_unk* lbl_8087F610;
+extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
 inline bool IsArenaMode_unk(int mode) {
     bool result = true;
     if (mode != 0 && mode != 1) {
@@ -458,12 +451,8 @@ typedef boost::function<void(atn::Matrix3x4*, const atn::NodeChunk&, const atn::
 extern "C" void fn_800F29D0(atn::Model* model, NodeCallback_unk callback);
 std::string fn_8006B0C8(const std::string& path); // inferred: directory of a path
 
-// inferred: node edit read from a CSV line or built by hand (0x2C bytes); names invented
-struct NodeEdit_unk {
-    unsigned char m00[0x2C];
-};
-extern "C" void fn_80089EE4(NodeEdit_unk* edit, atn::CsvTab* csv);
-extern "C" void fn_80089D70(NodeEdit_unk* edit, const char* node, const atn::Vector3& a, const atn::Vector3& b,
+extern "C" void fn_80089EE4(Event::PoseKey_unk* edit, atn::CsvTab* csv);
+extern "C" void fn_80089D70(Event::PoseKey_unk* edit, const char* node, const atn::Vector3& a, const atn::Vector3& b,
                             const atn::Vector3& c, int flags);
 
 // inferred: four floats read from the CSV (MATERIAL_EDIT); name invented
@@ -856,7 +845,7 @@ void CharaTask::fn_80137FC0() {
         } else if (strcmp(key, "MATERIAL_HIDE") == 0) {
             mMotion.fn_80093D98(csv.fn_8005B9CC(), 0);
         } else if (strcmp(key, "NODE_EDIT") == 0) {
-            NodeEdit_unk edit;
+            Event::PoseKey_unk edit;
             fn_80089EE4(&edit, &csv);
             mMotion.fn_80093F58(&edit);
         } else if (strcmp(key, "COLLISION") == 0) {
@@ -889,7 +878,7 @@ void CharaTask::fn_80137FC0() {
     } while (csv.fn_8005BBF8());
     if (m50 == 700017 || m50 == 700018) {
         atn::Vector3 scale(1.0f, 1.0f, 1.0f);
-        NodeEdit_unk edit;
+        Event::PoseKey_unk edit;
         fn_80089D70(&edit, "hair_r", lbl_807C7030, lbl_807C7030, scale, 8);
         mMotion.fn_80093F58(&edit);
     }
@@ -2235,7 +2224,7 @@ inline bool IsHeld_unk(CharaTask* chara) {
 // inferred: the two characters are on the same side (names invented)
 inline bool IsSameSideOf_unk(CharaTask* a, CharaTask* b) {
     if (a != b) {
-        if (lbl_8087F610 != 0 && lbl_8087F610->m540 == 0) {
+        if (lbl_8087F610 != 0 && lbl_8087F610->mMode == 0) {
             return false;
         }
         if (a->mStatus.IsState_unk(2) || b->mStatus.IsState_unk(2) || lbl_8087F0A8->m0CC != 0) {
@@ -4422,7 +4411,7 @@ inline bool IsMode2_unk(int mode) {
 }
 inline bool IsArenaMode2_unk() {
     bool result = false;
-    if (lbl_8087F610 != 0 && IsMode2_unk(lbl_8087F610->m540)) {
+    if (lbl_8087F610 != 0 && IsMode2_unk(lbl_8087F610->mMode)) {
         result = true;
     }
     return result;
@@ -4932,16 +4921,16 @@ inline bool CharaTask::IsShadowField_unk() {
 // inferred: name invented
 inline bool IsArenaActive_unk() {
     bool result = false;
-    if (lbl_8087F610 != 0 && IsArenaMode_unk(lbl_8087F610->m540)) {
+    if (lbl_8087F610 != 0 && IsArenaMode_unk(lbl_8087F610->mMode)) {
         result = true;
     }
     return result;
 }
 
 // inferred: name invented
-inline bool IsArenaWaiting_unk(Arena_unk* arena) {
+inline bool IsArenaWaiting_unk(MP::Manager2* arena) {
     bool result = false;
-    if (arena->m4FC == 30 && arena->m50C < 5) {
+    if (arena->mStateVar.mValue == 30 && arena->m50C < 5) {
         result = true;
     }
     return result;
@@ -5333,7 +5322,7 @@ void CharaTask::fn_80149A30() {
         if (mFlag10 && lbl_8087F048 != 0) {
             lbl_8087F048->fn_8010A4A8(this);
         }
-        Arena_unk* arena = lbl_8087F610;
+        MP::Manager2* arena = lbl_8087F610;
         if (arena == 0 || IsArenaWaiting_unk(arena)) {
             if (((unsigned int)mStatus.m14 & 0x2000) == 0x2000) {
                 atn::Vector3 pos = mColli.m48 + atn::Vector3(0.0f, 1.5f * m5B0, 0.0f);
@@ -5492,14 +5481,10 @@ void CharaTask::vf30(void* menu) {
 }
 
 // inferred: motion resource info (fn_802096A8 looks it up by the motion name)
-struct MotionInfo_unk {
-    int m00;
-    float m04; // inferred: speed/blend value scaled by CharaTask::m514
-};
-extern "C" MotionInfo_unk* fn_802096A8(const char* name);
+#include "db/CharaMotionParam_unk.h"
 
 // inferred: name invented
-inline MotionInfo_unk* FindMotionInfo_unk(atn::Model& model, int motion) {
+inline CharaMoveParam_unk* FindCharaMoveParam_unk(atn::Model& model, int motion) {
     atn::LoadHandle* handle = model.fn_80097D40(motion);
     return handle != 0 ? fn_802096A8(((atn::LoadHandle*)(handle))->fn_80473F18()) : 0;
 }
@@ -5508,10 +5493,10 @@ void CharaTask::fn_8014C0B4(int index, int motion) {
     m484[index] = motion;
     switch (index) {
     case 1: {
-        MotionInfo_unk* info = FindMotionInfo_unk(mMotion, motion);
+        CharaMoveParam_unk* info = FindCharaMoveParam_unk(mMotion, motion);
         float value;
         if (info != 0) {
-            value = info->m04;
+            value = info->mSpeed;
         } else {
             value = 0.2f;
         }
@@ -5519,10 +5504,10 @@ void CharaTask::fn_8014C0B4(int index, int motion) {
         break;
     }
     case 2: {
-        MotionInfo_unk* info = FindMotionInfo_unk(mMotion, motion);
+        CharaMoveParam_unk* info = FindCharaMoveParam_unk(mMotion, motion);
         float value;
         if (info != 0) {
-            value = info->m04;
+            value = info->mSpeed;
         } else {
             value = 0.8f;
         }
@@ -5530,10 +5515,10 @@ void CharaTask::fn_8014C0B4(int index, int motion) {
         break;
     }
     case 3: {
-        MotionInfo_unk* info = FindMotionInfo_unk(mMotion, motion);
+        CharaMoveParam_unk* info = FindCharaMoveParam_unk(mMotion, motion);
         float value;
         if (info != 0) {
-            value = info->m04;
+            value = info->mSpeed;
         } else {
             value = 1.0f;
         }
@@ -5541,10 +5526,10 @@ void CharaTask::fn_8014C0B4(int index, int motion) {
         break;
     }
     case 27: {
-        MotionInfo_unk* info = FindMotionInfo_unk(mMotion, motion);
+        CharaMoveParam_unk* info = FindCharaMoveParam_unk(mMotion, motion);
         float value;
         if (info != 0) {
-            value = info->m04;
+            value = info->mSpeed;
         } else {
             value = 0.25f;
         }
@@ -5602,13 +5587,9 @@ extern "C" void fn_8023A680(void* mgr, void* res, int a, int b, atn::Matrix3x4* 
                             float scale, int e, int f, int g);
 
 
-// inferred: link of the character lists of the managers (CharaTask + 0x14AC)
-struct CharaListNode_unk {
-    unsigned char m0000[0x14AC];
-    CharaTask* mNext;
-};
+// inferred: next character of the player lists (PlayerTask::mNext)
 inline CharaTask* NextChara_unk(CharaTask* chara) {
-    return ((CharaListNode_unk*)chara)->mNext;
+    return static_cast<PlayerTask*>(chara)->mNext;
 }
 
 // inferred: names invented
@@ -5686,7 +5667,7 @@ inline HitInfo_unk* CharaTask::FindHitBullet_unk() {
 
 // inferred: `other` is on the same side as this character
 inline bool CharaTask::IsSameSide_unk(CharaTask* other) {
-    if (other != this && ((lbl_8087F610 != 0 && lbl_8087F610->m540 == 0) || (other->mStatus.m0C & 2) == 2 ||
+    if (other != this && ((lbl_8087F610 != 0 && lbl_8087F610->mMode == 0) || (other->mStatus.m0C & 2) == 2 ||
                           (mStatus.m0C & 2) == 2 || lbl_8087F0A8->m0CC != 0)) {
         return false;
     }
@@ -5829,8 +5810,8 @@ void CharaTask::fn_8014C540() {
     if (mFlag31 && !IsLedgeLocked_unk()) {
         if (++mC4C > 30) {
             mStatus.mParamB.m8C += mStatus.fn_80134168(0x38, -1) / 100.0f;
-            if (lbl_8087F610 != 0 && IsArenaMode_unk(lbl_8087F610->m540)) {
-                mStatus.mParamB.m8C += (lbl_8087F610 != 0 && lbl_8087F610->m540 == 1) ? 0.1f : 0.15f;
+            if (lbl_8087F610 != 0 && IsArenaMode_unk(lbl_8087F610->mMode)) {
+                mStatus.mParamB.m8C += (lbl_8087F610 != 0 && lbl_8087F610->mMode == 1) ? 0.1f : 0.15f;
             }
         }
     } else {
@@ -6193,7 +6174,7 @@ void CharaTask::fn_8014EF48() {
     AttachWeapons_unk(this);
 }
 
-extern "C" int fn_804EB750(Arena_unk* arena, CharaTask* chara, int index); // inferred: part id in the arena
+extern "C" int fn_804EB750(MP::Manager2* arena, CharaTask* chara, int index); // inferred: part id in the arena
 extern "C" void* fn_80206BE4(void* item);
 extern "C" void* fn_80211480(void* data);
 extern "C" void fn_80211940(void* data, int arg);
@@ -6414,7 +6395,7 @@ struct ArenaEquip_unk {
     unsigned char m06[0x4C - 0x06];
     unsigned char m4C[4]; // inferred: data passed to chr::CharaEquip_unk (size unknown)
 };
-extern "C" ArenaEquip_unk* fn_804EB650(Arena_unk* arena, CharaTask* chara, int slot);
+extern "C" ArenaEquip_unk* fn_804EB650(MP::Manager2* arena, CharaTask* chara, int slot);
 extern "C" void* fn_8020ED84(int slot, int item);
 extern "C" void* fn_8020EF80(void* item);
 extern "C" int fn_8044D1A4(Inventory* party, int slot, int id); // inferred: equipment index of a party member
@@ -6473,7 +6454,7 @@ void CharaTask::fn_80150178(int slot, chr::CharaEquip_unk* equip) {
     }
 }
 
-extern "C" void* fn_804EB814(Arena_unk* arena, CharaTask* chara);
+extern "C" void* fn_804EB814(MP::Manager2* arena, CharaTask* chara);
 
 // inferred: name invented
 inline int CharaTask::ControlVf30_unk() {
@@ -6574,7 +6555,7 @@ inline bool IsSameSideType_unk(int a, int b) {
 // IsSameSideOf_unk and CharaTask::IsSameSide_unk, written differently (each form matches its callers)
 inline bool IsSameSidePair_unk(CharaTask* a, CharaTask* b) {
     if (a != b) {
-        if (lbl_8087F610 != 0 && lbl_8087F610->m540 == 0) {
+        if (lbl_8087F610 != 0 && lbl_8087F610->mMode == 0) {
             return false;
         }
         if ((a->mStatus.m0C & 2) == 2 || (b->mStatus.m0C & 2) == 2 || lbl_8087F0A8->m0CC != 0) {
@@ -6594,7 +6575,7 @@ inline bool IsSameSidePair_unk(CharaTask* a, CharaTask* b) {
 // 0x80178BFC); name invented
 inline bool IsSameSideHit_unk(CharaTask* a, CharaTask* b) {
     if (a != b) {
-        if (lbl_8087F610 != 0 && lbl_8087F610->m540 == 0) {
+        if (lbl_8087F610 != 0 && lbl_8087F610->mMode == 0) {
             return false;
         }
         if ((a->mStatus.m0C & 2) == 2 || (b->mStatus.m0C & 2) == 2 || lbl_8087F0A8->m0CC != 0) {
@@ -8772,17 +8753,11 @@ void CharaTask::fn_80164DCC(int arg) {
     lbl_8087F048->fn_8010652C(this);
 }
 
-// inferred: returns a record whose m4C is compared with the shade timer (unknown type)
-struct Record80210220_unk {
-    unsigned char m00[0x4C];
-    int m4C;
-};
-extern "C" Record80210220_unk* fn_80210220(int id);
 
 // inferred: remaining shade time (0 without a shade)
 int CharaTask::fn_80164EF4() {
     if (mFlag28) {
-        Record80210220_unk* rec = fn_80210220(lbl_8087F0A8->mParamIndex);
+        HateParamEntry_unk* rec = fn_80210220(lbl_8087F0A8->mParamIndex);
         int elapsed = (int)mFC8.z;
         return rec->m4C - elapsed;
     }
@@ -9552,7 +9527,7 @@ bool CharaTask::fn_8016F368(int type) {
 
 bool CharaTask::fn_8016F3D0(CharaTask* other, int check) {
     if (check && this != other) {
-        if (lbl_8087F610 != 0 && lbl_8087F610->m540 == 0) {
+        if (lbl_8087F610 != 0 && lbl_8087F610->mMode == 0) {
             return false;
         }
         if ((mStatus.m0C & 2) == 2 || (other->mStatus.m0C & 2) == 2 || lbl_8087F0A8->m0CC != 0) {
@@ -10364,7 +10339,7 @@ void CharaTask::fn_80175B18(float distSq) {
     if (lbl_8087F098 != 0 && lbl_8087F098->mState != 0 && IsPartyMember_unk()) {
         target = lbl_8087F8A0->mHead;
         float best = PSVECSquareMag(&(target->mPos - mPos));
-        for (CharaTask* enemy = (CharaTask*)EnemyManager::sInstance->mHead; enemy != 0; enemy = NextChara_unk(enemy)) {
+        for (CharaTask* enemy = (CharaTask*)EnemyManager::sInstance->mHead; enemy != 0; enemy = static_cast<EnemyTask*>(enemy)->mNext) {
             float d = PSVECSquareMag(&(enemy->mPos - mPos));
             if (best > d) {
                 best = d;
@@ -10973,7 +10948,7 @@ void CharaTask::fn_80178208(chr::ControlBase* control) {
 // inferred: arena modes 0 and 1 (name invented)
 inline bool IsArena01_unk() {
     bool result = false;
-    if (lbl_8087F610 != 0 && IsArenaMode_unk(lbl_8087F610->m540)) {
+    if (lbl_8087F610 != 0 && IsArenaMode_unk(lbl_8087F610->mMode)) {
         result = true;
     }
     return result;
@@ -11395,7 +11370,7 @@ void CharaTask::fn_80179AD0(unsigned int mask, int clear) {
 // inferred: arena mode 2 (name invented)
 inline bool IsArena2_unk() {
     bool result = false;
-    if (lbl_8087F610 != 0 && lbl_8087F610->m540 == 2) {
+    if (lbl_8087F610 != 0 && lbl_8087F610->mMode == 2) {
         result = true;
     }
     return result;

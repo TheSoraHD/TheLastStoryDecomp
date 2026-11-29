@@ -5,6 +5,7 @@
 // Everything here is inferred from the uses in those files; names are invented.
 
 #include "atn/Task.h"
+#include "MP/Text.h"
 #include "atn/D2A_Task.h"
 #include "atn/Color.h"
 #include "atn/FixedArray.h"
@@ -24,17 +25,7 @@ struct MpRect_unk {
     float x, y, w, h, z;
 };
 
-// inferred: message table (lbl_8087F86C): {id, text} entries from 0x48
 extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text
-struct MpMsgTable_unk {
-    struct Entry {
-        int mId;
-        const wchar_t* mText;
-    };
-    const wchar_t* Get_unk(int id) { return mEntries[id].mText != 0 ? mEntries[id].mText : lbl_808813D0; }
-    unsigned char m00[0x48];
-    Entry mEntries[1]; // 0x48
-};
 
 } // namespace MP
 
@@ -55,7 +46,6 @@ extern "C" void* lbl_8087EF70;
 extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
 extern "C" int fn_800A55AC(void* pad, int port, int button); // inferred: button repeated
 extern "C" void fn_804A436C(int* cursor, int count, int arg2, int wrap, int sound); // inferred: moves a cursor
-extern "C" MP::MpMsgTable_unk* lbl_8087F86C;
 // inferred: text of a pane (returned by value) and its width with the font lbl_8087EEC8
 extern "C" std::basic_string<wchar_t> fn_800A4450(void* pane, int a, int b);
 extern "C" void* lbl_8087EEC8;

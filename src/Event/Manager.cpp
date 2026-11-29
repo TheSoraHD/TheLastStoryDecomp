@@ -2,6 +2,7 @@
 // packed together in .rodata). SequenceRoot is declared first: vtables are emitted in reverse
 // declaration order.
 #include "db/MapIdTable_unk.h"
+#include "atn/AudioDevice.h"
 #include "game/BattleTask.h"
 #include "game/GameTask.h"
 #include "Event/SequenceRoot.h"
@@ -72,7 +73,7 @@ inline void vector<Event::SceneSettingEntry_unk>::push_back(const Event::SceneSe
 
 extern "C" GameTask* lbl_8087F430; // inferred: the field
 
-extern "C" RenderSetting_unk* lbl_8087EFA8; // inferred: render settings (frame speed at 0x3A4)
+extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings (frame speed at 0x3A4)
 
 // inferred: zoom of the damage effect at the start and at the end of the event flash (fn_80481A20)
 float lbl_8087E088 = 0.05f;
@@ -89,12 +90,11 @@ extern "C" std::string fn_800DC980(const char* format, ...); // inferred: format
 extern "C" char* fn_8006BA8C(const char* path, unsigned long* size, int arg); // inferred: loads a file
 extern "C" int fn_8006AA20(const char* path);                        // inferred: the file exists
 extern "C" void fn_800C3094(const char* group); // inferred: loads a sound group (atn/Se_unk.cpp)
-struct DialogTextMgr_unk;
-extern "C" DialogTextMgr_unk* lbl_8087F008;                     // inferred: text renderer (Event/Dialog.cpp)
-extern "C" void fn_800DAA3C(DialogTextMgr_unk* mgr, int arg);
-extern "C" void fn_8004895C(atn::SoundEngine_unk* sound);
-extern "C" void fn_80049654(atn::SoundEngine_unk* sound);
-extern "C" void fn_8004829C(atn::SoundEngine_unk* sound, const char** groups, int count);
+namespace atn {
+class TextAnimation; // inferred: the text animation (atn/TextAnimation.h)
+}
+extern "C" atn::TextAnimation* lbl_8087F008;                     // inferred: text renderer (Event/Dialog.cpp)
+extern "C" void fn_800DAA3C(atn::TextAnimation* mgr, int arg);
 extern "C" PlayerManager* lbl_8087F8A0; // inferred: the party
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: plays a sound
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
@@ -103,7 +103,6 @@ extern "C" Event::Manager* fn_8000DB1C();        // inferred: returns lbl_8087F5
 extern "C" void* fn_805381B8(void* action); // inferred: cut of the action (Event/Node.cpp)
 extern "C" void* fn_805381DC(void* action); // inferred: sequence of the action (Event/Node.cpp)
 extern "C" int fn_800CB6F8(atn::SoundRef* sound);                         // inferred: sound id
-extern "C" unsigned int fn_80049B74(atn::SoundEngine_unk* engine, const char* name); // inferred: id of a name
 extern "C" void fn_800CB640(atn::SoundRef* sound, int a, int b, int c);
 extern "C" int fn_805A38F0(const char* name, int a, int b); // inferred: the sound is ready
 extern "C" atn::Vector3 fn_80383728(Camera_unk* camera); // inferred: position looked at by the camera
@@ -144,7 +143,6 @@ inline void SetLayoutValue_unk(void* layout, const char* name, float value) {
     fn_801FECE0(layout, fn_800DC6B4(name), value);
 }
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" atn::SoundEngine_unk* lbl_8087EE90; // inferred: sound engine
 // inferred: items of the debug menu (atn/MindowsCommon.h)
 extern "C" void fn_80087994(void* folder, const char* name, int* value, void* func, void* arg);
 extern "C" void fn_800874C8(void* folder, const char* name, int* value, int min, int max, int step, void* func,
@@ -1180,10 +1178,10 @@ void Manager::fn_804805F0(Sequence* seq, unsigned int flags) {
             m1A60.push_back(MapTask::fn_8049D704(this, area, map, part));
         }
         if (lbl_8087EE90 != 0) {
-            fn_8004895C(lbl_8087EE90);
-            fn_80049654(lbl_8087EE90);
+            lbl_8087EE90->fn_8004895C();
+            lbl_8087EE90->fn_80049654();
             const char* groups[2] = {"GROUP_SYSTEM", "GROUP_PC001"};
-            fn_8004829C(lbl_8087EE90, groups, 2);
+            lbl_8087EE90->fn_8004829C(groups, 2);
         }
         if (areaData != 0) {
             fn_800C3094(areaData->m68);
@@ -1390,7 +1388,7 @@ void Manager::fn_80481A20() {
                 damage.mEnabled = 0;
             }
             DamageEffectParam_unk result = damage;
-            RenderSetting_unk* rs = lbl_8087EFA8;
+            atn::RenderConfig* rs = lbl_8087EFA8;
             rs->m374 = result;
         }
     }
@@ -1539,7 +1537,7 @@ void Manager::fn_80482ED8() {
     if (m1AB0.m00 != 0) {
         return;
     }
-    RenderSetting_unk* rs = lbl_8087EFA8;
+    atn::RenderConfig* rs = lbl_8087EFA8;
     atn::RenderManager* view = atn::RenderManager::instance_;
     if (rs != 0 && view != 0) {
         m1AB0.mBloom = rs->m054;
@@ -1580,7 +1578,7 @@ void Manager::fn_80483714(int a, int b) {
     if (m1AB0.m00 == 0) {
         return;
     }
-    RenderSetting_unk* rs = lbl_8087EFA8;
+    atn::RenderConfig* rs = lbl_8087EFA8;
     if (rs == 0) {
         return;
     }
@@ -2330,8 +2328,8 @@ inline unsigned int GetSoundId_unk(atn::SoundRef* sound) {
 // inferred: restarts the music of the multi audio action (if a stream is playing, it continues from
 // its position)
 void Manager::fn_80488A74(const char* name, int fade, float volume) {
-    atn::SoundEngine_unk* engine;
-    if (m1F20.mSound.mPtr == 0 || ((engine = lbl_8087EE90) != 0 && GetSoundId_unk(&m1F20.mSound) != fn_80049B74(engine, name))) {
+    atn::AudioDevice* engine;
+    if (m1F20.mSound.mPtr == 0 || ((engine = lbl_8087EE90) != 0 && GetSoundId_unk(&m1F20.mSound) != engine->fn_80049B74(name))) {
         fn_8048871C(m70, name, fade, 0);
     }
     m1F20.fn_8004B158(1.0f, 0);
@@ -2567,7 +2565,7 @@ void Manager::fn_80488E00(Sequence* seq) {
                             Action* action = channel->GetAction_unk(k);
                             StringData* data = seq->m114.Find_unk(action->GetParam_unk(0)->m04.i);
                             if (data != 0 && data->GetName_unk().size() != 0 &&
-                                (lbl_8087EE90 == 0 || fn_80049B74(lbl_8087EE90, data->GetName_unk().c_str()) != 0)) {
+                                (lbl_8087EE90 == 0 || lbl_8087EE90->fn_80049B74(data->GetName_unk().c_str()) != 0)) {
                                 if (mVoices.size() == 0 || seq->m190 != 0xE19 ||
                                     !(seq->m114.Find_unk(mVoices[mVoices.size() - 1].mAction->GetParam_unk(0)->m04.i)->GetName_unk() ==
                                       data->GetName_unk())) {

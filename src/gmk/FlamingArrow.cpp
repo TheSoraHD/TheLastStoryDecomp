@@ -58,10 +58,6 @@ inline void fn_80417F1C(atn::Model* model, const atn::Color* color) {
     *(atn::Color*)&model->m40 = *color;
 }
 // inferred: next character of the player/enemy lists (0x14AC)
-struct CharaListNode_unk {
-    unsigned char m0000[0x14AC];
-    CharaTask* mNext;
-};
 // inferred: names invented
 inline bool IsDisabled_unk(CharaTask* chara) {
     bool ret = false;
@@ -101,7 +97,7 @@ struct ArrowTargets_unk : public atn::FixedArrayBase_unk {
     // NONMATCHING: 96.1% - register allocation (the loop pointer reuses r4 in the original)
     template <class T>
     void Collect_unk(CharaManager<T>* manager) {
-        for (T* chara = manager->mHead; chara != 0; chara = (T*)((CharaListNode_unk*)chara)->mNext) {
+        for (T* chara = manager->mHead; chara != 0; chara = chara->mNext) {
             if (CanTarget_unk(chara)) {
                 CharaTask** slot = &mData[mSize];
                 if (slot != 0) {

@@ -2,6 +2,7 @@
 // blended with decreasing weights).
 #include "atn/RenderSetting_unk.h"
 #include "atn/PostFx.h"
+#include "atn/PostFxMotionBlur.h"
 #include "atn/MemoryManager.h"
 #include "atn/DrawHelper.h"
 #include "atn/RenderManager.h"
@@ -12,7 +13,7 @@ extern "C" unsigned int GXGetTexBufferSize(unsigned short width, unsigned short 
 
 // inferred: engine memory manager (class of atn/SmallAllocator_8.cpp; opaque here)
 
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 
 
@@ -21,23 +22,6 @@ extern "C" RenderSetting_unk* lbl_8087EFA8;
 static inline float Lerp1_unk(const float& a, const float& b, float t) { return t * (b - a) + a; }
 namespace atn {
 
-class PostFxMotionBlur : public IPostFx {
-public:
-    PostFxMotionBlur();
-    virtual ~PostFxMotionBlur() {}
-    virtual void vf10(RenderManager* view);
-    void fn_800AFEBC(int div);
-
-    GXTexObj mTex[4];  // 0x04: inferred: ring of the last frames
-    void* mImages[4];  // 0x84
-    int mIndex;        // 0x94: inferred: last frame written (-1: none)
-    int mCount;        // 0x98: inferred: number of older frames
-    float m9C;         // 0x9C: inferred: weight curve exponents
-    float mA0;
-    int mA4;           // 0xA4: inferred: last enabled flag
-    float mA8;         // 0xA8: inferred: fade factor
-    int mDiv;          // 0xAC: inferred: size divisor of the textures
-};
 
 PostFxMotionBlur::PostFxMotionBlur()
     : mIndex(-1), mCount(0), m9C(0.0f), mA0(1.0f), mA4(0), mA8(0.0f), mDiv(0) {

@@ -9,14 +9,7 @@ class D3Anime;
 class D3AnimeInstance;
 } // namespace atn
 
-// inferred: tutorial entry (fn_8021F0D4); names invented
-struct NewCampTutorial_unk {
-    int mFlag;   // 0x00: inferred: event flag that unlocks it
-    int mSeen;   // 0x04
-    unsigned char m08[0x28 - 0x08];
-    wchar_t mName[0x40]; // 0x28
-    int mCategory;       // 0xA8
-};
+struct TutorialEntry_unk; // db/TutorialTable_unk.h
 
 class TutorialTask;
 
@@ -29,7 +22,7 @@ struct NewCampColor_unk {
 
 // inferred: list of the tutorials (a class derived from std::vector: its destructor tests `this` four
 // times); name invented
-typedef std::vector<NewCampTutorial_unk*> NewCampTutorialList_unk;
+typedef std::vector<TutorialEntry_unk*> NewCampTutorialList_unk;
 
 // inferred from __vt__16NewCampPartsHint (0x807933C8): tutorial list of the camp
 class NewCampPartsHint : public NewCampPartsBase {

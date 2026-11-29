@@ -41,7 +41,7 @@ extern "C" unsigned char lbl_8087D81C[];
 extern "C" atn::Scene* lbl_8087EFB8; // inferred: default scene
 #include "atn/RenderSetting_unk.h"
 
-extern "C" RenderSetting_unk* lbl_8087EFA8; // render settings
+extern "C" atn::RenderConfig* lbl_8087EFA8; // render settings
 namespace atn {
 class PostFxManager;
 }

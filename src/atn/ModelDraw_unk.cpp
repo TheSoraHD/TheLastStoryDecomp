@@ -235,14 +235,6 @@ inline void DrawQueue_unk<T, N>::push_back(const T& v) {
     mSize++;
 }
 
-// inferred: view of a render layer (atn::RenderManager::mLayers) seen by the draw of a mesh
-struct DrawPass_unk {
-    unsigned char m00[0x0C];
-    unsigned int m0C; // inferred: material mask
-    unsigned int m10; // inferred: flag mask
-    unsigned char m14[0x7C - 0x14];
-    atn::Vector3 m7C; // inferred: eye
-};
 
 // inferred: queues a draw command (inlined)
 inline void atn::RenderManager::Push_unk(const DrawCmd_unk& cmd) {
@@ -250,7 +242,7 @@ inline void atn::RenderManager::Push_unk(const DrawCmd_unk& cmd) {
     mCmds.push_back(cmd);
 }
 
-extern "C" RenderSetting_unk* lbl_8087EFA8; // inferred: render options
+extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render options
 
 // inferred: render state cache (lbl_8087EEE0)
 namespace atn {
@@ -720,7 +712,7 @@ void fn_8009C84C(Material_unk* mat) {
 void fn_8009CC28(DrawMesh_unk* mesh, Material_unk* mat, DrawShader_unk* shader, int flag, float dist) {
     atn::RenderManager::instance_->fn_800C08B0();
     atn::Scene* lens = atn::RenderManager::instance_->mScene;
-    RenderSetting_unk* p = lbl_8087EFA8;
+    atn::RenderConfig* p = lbl_8087EFA8;
     float c[4];
     c[0] = p->m104.mColor.r;
     c[1] = p->m104.mColor.g;
@@ -853,7 +845,7 @@ void fn_8009D1A4(Material_unk* mat) {
     } else {
         tex = &sMip64;
     }
-    RenderSetting_unk* p = lbl_8087EFA8;
+    atn::RenderConfig* p = lbl_8087EFA8;
     int aniso = p->m224;
     int edge = 0;
     if (aniso != 0) {
@@ -909,7 +901,7 @@ void fn_8009D58C(DrawEntry_unk* entry, DrawNode_unk* node, DrawPart_unk* part, i
     if (mesh->m14 == -1) {
         flags |= 1;
     }
-    RenderSetting_unk* p = lbl_8087EFA8;
+    atn::RenderConfig* p = lbl_8087EFA8;
     if (p->m148 != 0) {
         flags |= 4;
     } else {

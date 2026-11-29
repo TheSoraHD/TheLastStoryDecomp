@@ -20,7 +20,7 @@ extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes the task
 // inferred: field (lbl_8087F430)
 class GameTask;
 extern "C" GameTask* lbl_8087F430;
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 // inferred: the event manager (lbl_8087F540, Event/Manager.h) and its current sequence
 // inferred: debug drawing (lbl_8087EEB0) and the font used to measure the text (lbl_8087EEC8)

@@ -2,6 +2,7 @@
 // de color y desaturacion).
 #include "atn/RenderSetting_unk.h"
 #include "atn/PostFx.h"
+#include "atn/PostFxColorMatrix.h"
 #include "math/Vec.h"
 #include "atn/RenderManager.h"
 #include "atn/Scene.h"
@@ -9,14 +10,13 @@
 
 // inferred: rows of the color matrix (atn::Vector4_unk; operators in atn/Vector4_unk.h)
 typedef atn::Vector4_unk ColorVec4_unk;
-typedef ColorMatrixParam_unk ColorMatrix_unk;
 
 struct ColorMatrixParams2_unk {
     unsigned char m000[0x36C];
     int m36C;   // 0x36C: inferred: desaturation enabled
     float m370; // 0x370: inferred: desaturation amount
 };
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 
 // inferred: clamp limits (0.0f, 1.0f) of the time and of the four components, kept as globals in .sdata.
@@ -55,20 +55,6 @@ float lbl_8087D84C = 1.0f;
 
 namespace atn {
 
-class PostFxColorMatrix : public IPostFx {
-public:
-    PostFxColorMatrix();
-    virtual ~PostFxColorMatrix() {}
-    virtual void vf10(RenderManager* view);
-    void fn_800AA8DC();
-    void fn_800AAE20();
-
-    ColorMatrix_unk mCurrent; // 0x04
-    ColorMatrix_unk mFrom;    // 0x54
-    ColorMatrix_unk mTo;      // 0xA4
-    atn::Scene* mOwner;       // 0xF4: inferred: scene whose matrix is shown
-    float mTime;              // 0xF8
-};
 
 PostFxColorMatrix::PostFxColorMatrix() : mOwner(0), mTime(0.0f) {}
 

@@ -5,155 +5,17 @@
 #include "atn/RenderManager.h"
 #include "atn/IRender.h"
 #include "atn/LinearAllocator.h"
+#include "atn/PostFxManager.h"
 
 // The real file defines atn::PostFxManager (RTTI name at 0x80732AC8), a task that owns the
 // post effects and a linear allocator for their temporary textures.
 
 #include "atn/RenderSetting_unk.h"
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 // inferred: allocates from a memory manager
 extern "C" unsigned long GXGetTexBufferSize(unsigned short width, unsigned short height, unsigned int format,
                                             unsigned char mipmap, unsigned char maxLod);
 extern "C" void DCInvalidateRange(void* addr, unsigned long size);
-
-namespace atn {
-
-
-// inferred: the post effects (constructors and vtables in their own files)
-class PostFxBloom : public IRender {
-public:
-    PostFxBloom(); // 0x800A9E54
-    virtual ~PostFxBloom() {}
-    virtual void vf10(RenderManager* view);
-    unsigned char m04[0x44 - 0x04];
-};
-
-class PostFxDof : public IRender {
-public:
-    PostFxDof(); // 0x800AC5F4
-    virtual ~PostFxDof() {}
-    virtual void vf10(RenderManager* view);
-    unsigned char m04[0x7C - 0x04];
-};
-
-class PostFxMotionBlur : public IRender {
-public:
-    PostFxMotionBlur(); // 0x800AFE40
-    virtual ~PostFxMotionBlur() {}
-    virtual void vf10(RenderManager* view);
-    void fn_800AAE20();
-    unsigned char m04[0xB0 - 0x04];
-};
-
-class PostFxColorMatrix : public IRender {
-public:
-    PostFxColorMatrix(); // 0x800AA6C4
-    virtual ~PostFxColorMatrix() {}
-    virtual void vf10(RenderManager* view);
-    void fn_800AA8DC();
-    void fn_800AAE20();
-    unsigned char m04[0x48 - 0x04];
-    int m48;
-    unsigned char m4C[0xFC - 0x4C];
-};
-
-class PostFxGodRay : public IRender {
-public:
-    PostFxGodRay(); // 0x800AEE9C
-    virtual ~PostFxGodRay() {}
-    virtual void vf10(RenderManager* view);
-    int fn_800AEF4C();
-    void fn_800AEF68();
-    unsigned char m04[0x38 - 0x04];
-    Texture_unk m38;
-    unsigned char m68[0x78 - 0x68];
-};
-
-class PostFxDamage : public IRender {
-public:
-    PostFxDamage(); // 0x800ABD84
-    virtual ~PostFxDamage() {}
-    virtual void vf10(RenderManager* view);
-};
-
-// inferred: element of the rain drop array (constructed with new[])
-struct PostFxRainDrop_unk {
-    PostFxRainDrop_unk();
-    unsigned char m00[0x10];
-};
-
-// inferred: array of rain drops (names invented)
-struct PostFxRainDrops_unk {
-    ~PostFxRainDrops_unk() {
-        if (mData != 0) {
-            delete[] mData;
-        }
-        mData = 0;
-        mCount = 0;
-    }
-    int mCount;
-    PostFxRainDrop_unk* mData;
-};
-
-class PostFxRain : public IRender {
-public:
-    PostFxRain(); // 0x800B089C
-    virtual ~PostFxRain() {}
-    virtual void vf10(RenderManager* view);
-    int fn_800B0A48();
-    void fn_800B1554();
-    void fn_800B1598();
-    unsigned char m04[0x80 - 0x04];
-    PostFxRainDrops_unk m80;
-    Texture_unk m88;
-    Texture_unk mB8;
-};
-
-class PostFxGamma : public IRender {
-public:
-    PostFxGamma(); // 0x800AD0F0
-    virtual ~PostFxGamma() {}
-    virtual void vf10(RenderManager* view);
-    void fn_800AD340();
-    unsigned char m04[0x138 - 0x04];
-    Texture_unk m138;
-    unsigned char m168[0x170 - 0x168];
-    Texture_unk m170[8];
-    Texture_unk m2F0;
-    Texture_unk m320;
-};
-
-// inferred: owner of the post effects (0x780 bytes)
-// note: private base (the RTTI base list flags it with 0x80000000)
-class PostFxManager : Task {
-public:
-    PostFxManager(Task* parent);
-    virtual ~PostFxManager();
-    virtual int vf0C();
-    virtual void vf10();
-    virtual void vf14();
-
-    static PostFxManager* fn_800A8FF0(Task* parent);
-    void fn_800A9558();
-    void* fn_800A96AC(int width, int height, int format);
-    void fn_800A9788();
-    void fn_800A9794();
-    void fn_800A97C4();
-
-    LinearAllocator mAlloc;         // 0x048
-    PostFxBloom mBloom;             // 0x058
-    PostFxDof mDof;                 // 0x09C
-    PostFxMotionBlur mMotionBlur;   // 0x118
-    PostFxColorMatrix mColorMatrix; // 0x1C8
-    PostFxGodRay mGodRay;           // 0x2C4
-    PostFxDamage mDamage;           // 0x33C
-    PostFxRain mRain;               // 0x340
-    PostFxGamma mGamma;             // 0x428
-    int m778;                       // 0x778
-    unsigned char m77C[0x780 - 0x77C];
-};
-
-} // namespace atn
 
 extern "C" {
 unsigned long lbl_8087EF88;       // inferred: largest use of the temporary buffer
@@ -201,7 +63,7 @@ void PostFxManager::fn_800A9558() {
     }
     atn::RenderManager::instance_->AddRender(&mMotionBlur, 0xE, 0.0f);
     if (lbl_8087EFA8->m324.mEnabled != 0) {
-        atn::RenderManager::instance_->AddRender(&mColorMatrix, m778, (float)mColorMatrix.m48);
+        atn::RenderManager::instance_->AddRender(&mColorMatrix, m778, (float)mColorMatrix.mCurrent.mPriority);
     }
     atn::RenderManager::instance_->AddRender(&mGamma, 0xE, lbl_8087EFA8->m3DC.mDepth);
     if (mRain.fn_800B0A48() != 0) {

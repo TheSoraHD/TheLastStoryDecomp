@@ -1,4 +1,5 @@
 #include "MP/Popup.h"
+#include "MP/Manager2.h"
 #include "atn/RenderManager.h"
 #include "atn/Memory.h"
 #include "game/CharaTask.h"
@@ -74,21 +75,8 @@ int Popup::vf0C() {
     return 0;
 }
 
-// inferred: player of the session (only the character is read)
-struct PopupPlayer_unk {
-    CharaTask* m00;
-};
-// inferred: multiplayer session (lbl_8087F610); only the members read here
-struct PopupSession_unk {
-    unsigned char m000[0x4FC];
-    int m4FC; // inferred: state
-    unsigned char m500[0x50C - 0x500];
-    int m50C;
-    // inferred: name invented
-    bool IsPlaying_unk() { return m4FC == 30 && m50C < 5; }
-};
-extern "C" PopupSession_unk* lbl_8087F610;
-extern "C" PopupPlayer_unk* fn_804EB870(PopupSession_unk* s); // inferred: local player
+extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
+extern "C" PPPlayer_unk* fn_804EB870(MP::Manager2* s); // inferred: local player
 extern "C" atn::Task* lbl_8087F430;                          // inferred: field task
 extern "C" float PSVECSquareMag(const atn::Vector3* v);       // inferred: squared length
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
@@ -144,21 +132,21 @@ inline void SetSlot_unk(PopupSlot_unk* p, GimmickCommon* g, float dist, atn::Vec
 // attack/magic difference with the equipped weapon
 // inferred: the beq body / b epilogue of the flag test of the field task is the `||` of the early return
 void Popup::vf10() {
-    PopupSession_unk* session = lbl_8087F610;
-    if (session == 0 || !session->IsPlaying_unk()) {
+    MP::Manager2* session = lbl_8087F610;
+    if (session == 0 || !session->IsStarting_unk()) {
         return;
     }
     if (fn_804EB870(session) == 0) {
         return;
     }
-    if (fn_804EB870(lbl_8087F610)->m00 == 0) {
+    if (fn_804EB870(lbl_8087F610)->mRef.mChara == 0) {
         return;
     }
     if (lbl_8087F430 == 0 || !lbl_8087F430->IsFlag_unk(2)) {
         return;
     }
     {
-    CharaTask* chara = fn_804EB870(lbl_8087F610)->m00;
+    CharaTask* chara = fn_804EB870(lbl_8087F610)->mRef.mChara;
     for (GimmickCommon* g = GimmickManager::instance_ != 0 ? GimmickManager::instance_->mHead : 0; g != 0; g = g->m5C) {
         if (g->m50 != 0x12 || g->vf60() == 0) {
             continue;

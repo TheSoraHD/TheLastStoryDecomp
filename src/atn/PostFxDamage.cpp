@@ -1,6 +1,7 @@
 // atn/PostFxDamage.cpp: damage post effect (rotating blur of a reduced copy of the frame, drawn through
 // the "slime_edge" texture with a tint).
 #include "atn/PostFx.h"
+#include "atn/PostFxDamage.h"
 #include "atn/Texture_unk.h"
 #include "math/Vec.h"
 #include "atn/DrawHelper.h"
@@ -27,7 +28,7 @@ struct DamageColor_unk {
     }
     float r, g, b, a;
 };
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 extern "C" void fn_800D594C(atn::Texture_unk* tex, const char* path); // inferred: loads a texture and waits
 // inferred: 2D texture matrix (atn/TextureDraw_unk.cpp)
@@ -133,12 +134,6 @@ inline int Shift_unk(float mx) {
 
 namespace atn {
 
-class PostFxDamage : public IPostFx {
-public:
-    PostFxDamage();
-    virtual ~PostFxDamage() {}
-    virtual void vf10(RenderManager* view);
-};
 
 PostFxDamage::PostFxDamage() {}
 

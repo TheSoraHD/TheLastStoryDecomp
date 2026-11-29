@@ -3,6 +3,7 @@
 // No vtable or RTTI; class name ErrorManager from the boost::bind type names (game/main.cpp). Instance at lbl_8087F420 (see game/GameSystem_unk.cpp).
 
 #include "atn/net/Manager.h"
+#include "atn/AudioDevice.h"
 #include "atn/GraphicsDevice.h"
 #include "atn/D2A_Task.h"
 #include "atn/D2A_TaskApi_unk.h"
@@ -21,10 +22,11 @@ extern "C" unsigned long strlen(const char* s);
 extern "C" int sprintf(char* buf, const char* format, ...);
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 extern "C" int fn_8006BA30();                       // inferred: language (0 Japanese)
-// inferred: text manager (lbl_8087EEC8)
-struct SysTextMgr_unk;
-extern "C" SysTextMgr_unk* lbl_8087EEC8;
-extern "C" int fn_8006F2F0(SysTextMgr_unk* mgr, wchar_t* dst, const char* src, unsigned int size); // inferred: SJIS to wide
+namespace atn {
+class Font_unk; // inferred: the font of the texts (atn/Font_unk.h)
+}
+extern "C" atn::Font_unk* lbl_8087EEC8;
+extern "C" int fn_8006F2F0(atn::Font_unk* mgr, wchar_t* dst, const char* src, unsigned int size); // inferred: SJIS to wide
 extern "C" void DVDSetAutoFatalMessaging(int enable);
 extern "C" int DVDGetDriveStatus();
 extern "C" atn::Task* lbl_8087F530; // inferred: root task
@@ -41,13 +43,13 @@ extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button
 extern "C" WPad_unk* lbl_8087F018; // inferred: input manager
 extern "C" int DVDCheckDisk();
 // inferred: arena (lbl_8087F610)
-struct SysArena_unk;
-extern "C" SysArena_unk* lbl_8087F610;
-extern "C" void fn_804FB530(SysArena_unk* arena);
+namespace MP {
+struct Manager2; // MP/Manager2.h
+}
+extern "C" MP::Manager2* lbl_8087F610;
+extern "C" void fn_804FB530(MP::Manager2* arena);
 extern "C" atn::net::Manager* lbl_8087F628;
 // inferred: sound, bgm, movie and field pauses
-extern "C" void* lbl_8087EE90;
-extern "C" void fn_8004A2CC(void* bgm, int pause, int frames, int arg);
 #include "atn/VideoTHP.h"
 extern "C" atn::VideoTHP* lbl_8087F010;
 extern "C" GameTask* lbl_8087F430;
@@ -564,7 +566,7 @@ void ErrorManager::fn_80363DBC() {
                 lbl_8087EFE8->fn_800CF7DC(0, 8, 9);
             }
             if (lbl_8087EE90 != 0 && (mPaused & 4) == 4) {
-                fn_8004A2CC(lbl_8087EE90, 0, 8, 0);
+                lbl_8087EE90->fn_8004A2CC(0, 8, 0);
             }
             if (lbl_8087F010 != 0 && lbl_8087F010->m08 == 5 && (mPaused & 8) == 8) {
                 lbl_8087F010->m08 = 4;
@@ -593,7 +595,7 @@ void ErrorManager::fn_80363DBC() {
                 mPaused |= 2;
             }
             if (lbl_8087EE90 != 0) {
-                fn_8004A2CC(lbl_8087EE90, 1, 8, 0);
+                lbl_8087EE90->fn_8004A2CC(1, 8, 0);
                 mPaused |= 4;
             }
             if (lbl_8087F010 != 0 && lbl_8087F010->m08 == 4) {

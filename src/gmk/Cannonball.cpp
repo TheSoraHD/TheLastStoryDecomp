@@ -54,10 +54,12 @@ extern "C" inline GameTask* fn_80121F00() {
     return lbl_8087F430;
 }
 // inferred: arena (lbl_8087F610)
-struct CannonArena_unk;
-extern "C" CannonArena_unk* lbl_8087F610;
-extern "C" int fn_804EB1AC(CannonArena_unk* arena); // inferred: nonzero while the battle runs
-extern "C" inline CannonArena_unk* fn_800F7F90() {
+namespace MP {
+struct Manager2; // MP/Manager2.h
+}
+extern "C" MP::Manager2* lbl_8087F610;
+extern "C" int fn_804EB1AC(MP::Manager2* arena); // inferred: nonzero while the battle runs
+extern "C" inline MP::Manager2* fn_800F7F90() {
     return lbl_8087F610;
 }
 // inferred: name invented (weak copy 0x803FAEB4)
@@ -70,11 +72,6 @@ inline int IsArenaBattle_unk() {
 }
 // inferred: character managers and lists (accessors, names keep the addresses)
 extern "C" PlayerManager* lbl_8087F8A0; // inferred: player manager
-// inferred: link of the character lists of the managers (CharaTask + 0x14AC)
-struct CannonCharaNode_unk {
-    unsigned char m0000[0x14AC];
-    CharaTask* mNext;
-};
 extern "C" inline PlayerManager* fn_8000D9E8() {
     return lbl_8087F8A0;
 }
@@ -85,7 +82,7 @@ extern "C" inline CharaTask* fn_802A36B0(CharaManager<PlayerTask>* mgr) {
     return mgr->mHead;
 }
 extern "C" inline CharaTask* fn_802A4094(CharaTask* chara) {
-    return ((CannonCharaNode_unk*)chara)->mNext;
+    return static_cast<PlayerTask*>(chara)->mNext;
 }
 extern "C" inline EnemyManager* fn_801A03E0() {
     return EnemyManager::sInstance;
@@ -94,7 +91,7 @@ extern "C" inline CharaTask* fn_801A0408(EnemyManager* mgr) {
     return mgr->mHead;
 }
 extern "C" inline CharaTask* fn_801A03EC(CharaTask* chara) {
-    return ((CannonCharaNode_unk*)chara)->mNext;
+    return static_cast<EnemyTask*>(chara)->mNext;
 }
 extern "C" inline atn::Model* fn_800F84C8(CharaTask* chara) {
     return (atn::Model*)&chara->mMotion;

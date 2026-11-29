@@ -1,6 +1,7 @@
 // inferred: controls of the characters stuck, thrust, held or thrown by enemies (vtables
 // 0x8077DE00-0x8077ED00, RTTI names in .data). The classes are declared in .dol order in
 // chr/ControlStickByQuark.h (their implicit destructors are emitted at the end of the file).
+#include "db/CharaIdTable_unk.h"
 #include "chr/ControlStickByQuark.h"
 #include "game/PopupTask.h"
 #include "game/GameVoice.h"

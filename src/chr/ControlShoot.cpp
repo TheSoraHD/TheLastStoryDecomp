@@ -8,7 +8,10 @@ class BattleTask;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 // inferred: the field task (lbl_8087F430)
 extern "C" GameTask* lbl_8087F430;
-extern "C" void* lbl_8087F610; // inferred: arena mode (as in game/CharaTask.cpp)
+namespace MP {
+struct Manager2; // MP/Manager2.h
+}
+extern "C" MP::Manager2* lbl_8087F610; // inferred: arena mode (as in game/CharaTask.cpp)
 // inferred: shot speed ranges (arena and normal); .sdata of this unit
 float lbl_8087DA48 = 1.0f;
 float lbl_8087DA4C = 1.3f;

@@ -93,12 +93,17 @@ struct DofParam_unk {
     float mBlurHeight; // 0x2C: Blur Height
 };
 
-class RenderSetting_unk {
+namespace atn {
+
+// inferred: render settings of the game (real name from the weak copies
+// SetClearColor__Q23atn12RenderConfigFRCQ23atn5Color and __as__Q33atn12RenderConfig6GodRay); lbl_8087EFA8
+class RenderConfig {
 public:
-    RenderSetting_unk();
+    RenderConfig();
     // inferred: weak copies of game/GameTask.cpp (0x80366D40-0x80366E08, 0x80373100); names invented except
     // SetColorMatrix (RSO)
     inline void SetColorMatrix(const ColorMatrixParam_unk& p);
+    void SetClearColor(const RsColor_unk& color) { m03C = color; } // weak copy 0x804D0304 (atn/PacketPack.cpp)
     inline DamageEffectParam_unk* GetDamage_unk();
     inline void SetDamage_unk(DamageEffectParam_unk p);
     inline void SetMotionBlur_unk(int enabled);
@@ -235,5 +240,7 @@ public:
     float m41C;               // Blur Height
     float m420;               // Blur Angle
 };
+
+} // namespace atn
 
 #endif

@@ -1,4 +1,5 @@
 #include "game/GameTask.h"
+#include "MP/Manager2.h"
 #include "game/Em204Mulue.h"
 #include "game/BattleTask.h"
 #include "atn/Material_unk.h"
@@ -53,29 +54,8 @@ extern "C" void fn_805A5078(atn::Vector3* pos, atn::Vector3* dir, int id, float 
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 extern "C" GameTask* lbl_8087F430;
-// inferred: player of the multiplayer session (0xD5C bytes, as in MP/D2AMpMenuCockpit.cpp)
-struct MulueMpPlayer_unk {
-    CharaTask* m00;
-    unsigned char m04[0xD0 - 0x04];
-    unsigned int mD0_hi : 1; // inferred: the player is in the game
-    unsigned int mD0_lo : 31;
-    unsigned char mD4[0xD5C - 0xD4];
-};
-// inferred: multiplayer session (lbl_8087F610); only the members used here
-struct MpSession_unk {
-    unsigned char m000[0x5E4];
-    MulueMpPlayer_unk* m5E4; // inferred: players
-    int m5E8;                // inferred: number of players
-
-    MulueMpPlayer_unk* GetPlayer_unk(int i) {
-        if (i >= 0 && i < m5E8) {
-            return &m5E4[i];
-        }
-        return 0;
-    }
-};
-extern "C" MpSession_unk* lbl_8087F610;
-extern "C" void fn_804DA48C(MpSession_unk* session, int arg);
+extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
+extern "C" void fn_804DA48C(MP::Manager2* session, int arg);
 // inferred: shot of a sting (BulletShot_unk with defaults; name invented)
 struct MulueMpShot_unk : public BulletShot_unk {
     MulueMpShot_unk() {
@@ -890,11 +870,11 @@ void Em204MulueMp::fn_802B55B0(int aimed, int arg) {
     atn::Vector3 hips = GetNodePos_unk(model->GetNodeMtx_unk("hips"));
     if (aimed && lbl_8087F610 != 0) {
         fn_800C344C("SE_EM204_014", &mPos, 0, -1, 1.0f);
-        int n = lbl_8087F610->m5E8;
+        int n = (int)lbl_8087F610->mPlayers.size();
         for (int i = 0; i < n; i++) {
-            MulueMpPlayer_unk* player = lbl_8087F610->GetPlayer_unk(i);
-            if (player != 0 && player->mD0_hi == 1 && player->m00 != 0) {
-                atn::Vector3 pos = GetNodePos_unk(player->m00->mMotion.GetNodeMtx_unk("hips"));
+            PPPlayer_unk* player = lbl_8087F610->GetPlayer_unk(i);
+            if (player != 0 && player->mFlags.mActive == 1 && player->mRef.mChara != 0) {
+                atn::Vector3 pos = GetNodePos_unk(player->mRef.mChara->mMotion.GetNodeMtx_unk("hips"));
                 atn::Vector3 to = (pos - hips).GetNormalize();
                 Bullet* bullet = lbl_8087F048->fn_801010A0();
                 if (bullet == 0) {

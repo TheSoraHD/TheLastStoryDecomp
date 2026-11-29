@@ -2,32 +2,55 @@
 #define MP_SOFTKEYBOARD_H
 
 #include "atn/Task.h"
+#include "atn/SoftKeyboardU.h"
+#include "MP/D2AMpMenu_unk.h"
 
 extern "C" unsigned long wcslen(const wchar_t* s);
 extern "C" wchar_t* wmemcpy(wchar_t* dst, const wchar_t* src, unsigned long n);
 
+// MP::SoftKeyboard (RTTI/vtable 0x80792D38, src/atn/SoftKeyboardU.cpp): name entry of the multiplayer mode
+// (lbl_8087F860); the text entered is the one of its atn::SoftKeyboardU
 namespace MP {
 
-// inferred: software keyboard of the multiplayer menus (lbl_8087F860); only the members used by
-// MP/D2AMpMenu are known
 class SoftKeyboard : public atn::Task {
 public:
-    static void fn_80502974(atn::Task* parent); // inferred: creates the instance
-    void fn_805053F8();                         // inferred: opens the keyboard
+    typedef atn::SoftKeyboardBase<wchar_t, 0>::Key Key;
 
-    // inferred: sets the text (wcslen + wmemcpy, as the wide static_string assignment)
+    static SoftKeyboard* fn_80502974(atn::Task* parent); // inferred: creates the instance
+    SoftKeyboard(atn::Task* parent);
+    virtual ~SoftKeyboard();
+    virtual int vf0C();
+    virtual void vf10();
+    virtual void vf14();
+
+    void fn_80504C00(); // inferred: shows the name being entered
+    void fn_805053F8(); // inferred: opens the keyboard
+    void fn_80505418(); // inferred: closes the keyboard
+    void fn_80505510(int row, int col, Key* key);          // inferred: key decided
+    void fn_805058E4(int row, int col, Key* key);          // inferred: empty callback
+    void fn_805058E8(int row, int col, Key* key, int newRow, int newCol, Key* newKey); // inferred: cursor moved
+    void fn_80505970(); // inferred: confirms the name
+    void fn_80505AB4(); // inferred: deletes a character
+    void fn_80505BB8(); // inferred: cancels
+    void fn_80505C1C(int row, int col, Key* key, int cursor); // inferred: draws a key
+
+    // inferred: sets the text (wcslen + wmemcpy, as the wide static_string assignment; MP/D2AMpMenu)
     void SetText_unk(const wchar_t* text) {
-        if (text != mFC) {
-            wmemcpy(mFC, text, wcslen(text) + 1);
+        if (text != mKeyboard.mText.m) {
+            wmemcpy(mKeyboard.mText.m, text, wcslen(text) + 1);
         }
     }
 
-    unsigned char m048[0xFC - 0x48];
-    wchar_t mFC[0x10];  // inferred: text entered
-    unsigned char m11C[0x25AC - 0x11C];
-    int m25AC;          // inferred: nonzero while the keyboard is open
-    unsigned char m25B0[0x25B8 - 0x25B0];
-    int m25B8;          // inferred: nonzero when the text was decided
+    MpD2A_unk* m48;       // inferred: online_name_logo.d2a
+    MpD2A_unk* m4C;       // inferred: online_name_base.d2a
+    MpD2A_unk* m50[0x26]; // inferred: online_name_key1.d2a, one per key
+    MpD2A_unk* mE8[4];    // inferred: online_name_key2/3.d2a (special keys)
+    atn::SoftKeyboardU mKeyboard; // 0xF8
+    int m25AC;  // inferred: state
+    int m25B0;  // inferred: cursor position
+    int m25B4;  // inferred: length of the name
+    int m25B8;
+    int m25BC;
 };
 
 } // namespace MP

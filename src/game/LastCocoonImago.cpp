@@ -1,4 +1,5 @@
 #include "atn/RenderSetting_unk.h"
+#include "atn/XsfCurveSet_unk.h"
 #include "atn/EffectManager.h"
 #include "game/LastCocoonImago.h"
 #include "chr/ControlBase.h"
@@ -659,7 +660,7 @@ extern "C" int fn_8004D388(void* world, atn::ColliResult_unk* result, CharaTask:
                            unsigned int mask, void* ignore, int arg, float radius); // inferred: sweep test
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 // NONMATCHING: 96% - float registers (dt, speed, move) and stack slots
 // inferred: turns towards `rot` and walks (when `move` is over a third) at `speed`, with gravity, the push
@@ -1080,11 +1081,6 @@ extern "C" double tan(double x);
 extern "C" double atan(double x);
 extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-// inferred: xsca camera curves (as in game/EnemyQuarkStand.cpp); only the members called here
-struct XsfCurveSet_unk {
-    float fn_805BF204(float time, int channel);
-    void fn_805BF410(float time, float* out, int x, int y, int z);
-};
 struct Xsca_unk {
     XsfCurveSet_unk* fn_805BDCBC(unsigned int index);
 };
@@ -1120,11 +1116,6 @@ inline void ImagoRotateYXZ_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
     PSMTXConcat(m.m, ImagoRotationYXZ_unk(rot, r).m, t);
     __MtxCopy(m.m, t);
 }
-// inferred: game state (lbl_8087EFA8): flag at 0x240 set while the camera event of mode 12 runs (name invented)
-struct ImagoEventState_unk {
-    unsigned char m000[0x240];
-    int m240;
-};
 
 // inferred: mode 12: the camera follows the xsca curves "cm000_em206_00" around the imago until the motion ends
 // (then the capsules are disabled), effects and sounds at fixed frames, and from frame 200 the field camera
@@ -1171,9 +1162,9 @@ void LastCocoonImago::fn_8045D3A4() {
     }
     frame = mMotion.mTracks[0].m08;
     if (frame >= 140.0f && frame < mMotion.fn_80097D7C(0) - 10.0f) {
-        ((ImagoEventState_unk*)lbl_8087EFA8)->m240 = 1;
+        lbl_8087EFA8->m240.mEnabled = 1;
     } else {
-        ((ImagoEventState_unk*)lbl_8087EFA8)->m240 = 0;
+        lbl_8087EFA8->m240.mEnabled = 0;
     }
     if (mMotion.mTracks[0].m08 >= 200.0f && (mStatus.m0C & 0x20) != 0x20) {
         lbl_8087F430->mCamera.fn_80392D2C(&camera, 0.033333335f);
@@ -1191,7 +1182,7 @@ void LastCocoonImago::fn_8045D3A4() {
         m14BC = 2;
         GimmickMsg_unk msg(3);
         m18F8->vf40(&msg);
-        ((ImagoEventState_unk*)lbl_8087EFA8)->m240 = 0;
+        lbl_8087EFA8->m240.mEnabled = 0;
     }
 }
 

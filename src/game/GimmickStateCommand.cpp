@@ -54,7 +54,7 @@ extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int arg); // infer
 extern "C" void fn_800CB518(atn::SoundRef* sound, int frames);           // inferred: fades the sound in
 extern "C" void fn_800CB688(atn::SoundRef* sound, int arg, float pitch); // inferred: sets the pitch
 extern "C" void fn_800CB6B0(atn::SoundRef* sound, int arg, float distance); // inferred: sets the distance
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;
 extern "C" float PSVECMag(const atn::Vector3* v);
 extern "C" void PSMTXRotRad(Mtx m, char axis, float rad);

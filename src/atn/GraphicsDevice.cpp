@@ -208,13 +208,13 @@ static unsigned int CountFrames_unk(FrameQueue_unk* queue) {
     return size + 1;
 }
 
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 
 // inferred: first object of .rodata; no reference left in the code
 extern const int lbl_807316B8[4] = {0xFF, 0, 0, 0};
 
-// inferred: texture caches selected by RenderSetting_unk::m3A8 (CacheMode); built by the static
+// inferred: texture caches selected by atn::RenderConfig::m3A8 (CacheMode); built by the static
 // initializer of the file (0x80077058)
 atn::TextureCacheManager8x32 lbl_807C6C08;
 atn::TextureCacheManager4x128 lbl_807C6DB4;
@@ -1176,7 +1176,7 @@ extern "C" void fn_80073A6C(TevStats_unk* stats, int flags) {
     int postMtx1 = postMtx0 + 3;
     GXSetTevSwapModeTable(swap0, 0, 3, 2, 3);
     GXSetTevSwapModeTable(swap1, 3, 1, 2, 3);
-    RenderSetting_unk* rs = lbl_8087EFA8;
+    atn::RenderConfig* rs = lbl_8087EFA8;
     RsColor_unk shadowColor = rs->m104.mColor;
     GXColor color = ToGXColor_unk(shadowColor);
     int mode = rs->m104.mMode;
@@ -1287,7 +1287,7 @@ extern "C" void fn_800742C8(TevStats_unk* stats, int flags) {
     }
     int postMtx0 = map0 * 3 + 0x40;
     int postMtx1 = postMtx0 + 3;
-    RenderSetting_unk* rs = lbl_8087EFA8;
+    atn::RenderConfig* rs = lbl_8087EFA8;
     RsColor_unk shadowColor = rs->m104.mColor;
     GXColor color = ToGXColor_unk(shadowColor);
     int mode = rs->m104.mMode;
@@ -1351,7 +1351,7 @@ extern "C" void fn_800742C8(TevStats_unk* stats, int flags) {
 }
 
 
-// inferred: light map projected from the shadow camera on the model (simple light map, RenderSetting_unk
+// inferred: light map projected from the shadow camera on the model (simple light map, atn::RenderConfig
 // m18C set); the material color is multiplied (or added, mode 1) with it
 // NONMATCHING: 99.57% - argument registers of GXSetTexCoordGen2 and of the inlined texture load; (load order of fn_800D5E18 fixed with getters)
 extern "C" void fn_800748D8(TevStats_unk* stats, int flags) {

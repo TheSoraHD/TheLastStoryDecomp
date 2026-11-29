@@ -1,4 +1,5 @@
 #include "atn/Memory.h"
+#include "atn/AudioDevice.h"
 #include "atn/Texture_unk.h"
 #include "atn/SoundManager.h"
 #include "game/HBMRso.h"
@@ -15,8 +16,6 @@ extern "C" int fn_800A4228(atn::NandManager* nand, int* err); // inferred: busy
 struct Pad_unk;
 extern "C" Pad_unk* lbl_8087EF70;                               // inferred: pad
 extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
-extern "C" void* lbl_8087EE90;
-extern "C" void fn_8004A2CC(void* obj, int a, int b, int c);
 #include "atn/WPad_unk.h"
 extern "C" WPad_unk* lbl_8087F018;
 extern "C" void fn_800DF0F0(WPad_unk* obj, int arg);
@@ -58,7 +57,7 @@ void HomeButtonMenu::fn_8044073C() {
                 if (busy == 0) {
                     m84 = 1;
                     lbl_8087EFE8->fn_800CF7DC(1, 1, 9);
-                    fn_8004A2CC(lbl_8087EE90, 1, 1, 8);
+                    lbl_8087EE90->fn_8004A2CC(1, 1, 8);
                     HBMRsoInit(m44);
                     fn_800DF0F0(lbl_8087F018, 1);
                     lbl_8087F018->m40E0[0] = 0;
@@ -92,7 +91,7 @@ void HomeButtonMenu::fn_8044073C() {
                 break;
             default:
                 lbl_8087EFE8->fn_800CF7DC(0, 1, 9);
-                fn_8004A2CC(lbl_8087EE90, 0, 1, 0);
+                lbl_8087EE90->fn_8004A2CC(0, 1, 0);
                 fn_800DF0F0(lbl_8087F018, 0);
                 lbl_8087F018->m40E0[0] = 1;
                 m84 = 0;

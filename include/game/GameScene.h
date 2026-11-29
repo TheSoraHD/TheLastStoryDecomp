@@ -322,11 +322,7 @@ struct Table2D_unk {
 class GameEventScript;
 class GimmickCommon;
 
-// inferred: save data used by GameScene (name invented)
-struct GameSceneSave_unk {
-    int m00;
-    unsigned char m04[4];
-};
+struct GameSaveData_unk; // game/GameSaveData.h
 
 
 // inferred: pair queued by GameScene::fn_803CCC84 (names invented)
@@ -461,7 +457,7 @@ public:
     atn::FixedArray_unk<GameScenePair_unk, 0x100> m190; // inferred: pairs queued by fn_803CCC84
     ResRef_unk m994;                       // inferred: levels/%s.pk
     ResRef_unk m998[6];                    // inferred: levels/%s_tmp%d.pk (the last one: town_sp)
-    GameSceneSave_unk* m9B0; // inferred: save data being loaded (entries at +4)
+    GameSaveData_unk* m9B0; // inferred: save data being loaded
 };
 
 #endif

@@ -8,16 +8,7 @@ extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet/skill data by i
 extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 extern "C" int fn_804444E8(void* items, int id);       // inferred: number of items `id` owned
 
-// inferred: owner of the weapon (the character, Arms::m270); only the members read here
-struct GunOwner_unk {
-    unsigned char m000[0x48];
-    int m48;
-    unsigned char m04C[0x50 - 0x4C];
-    int m50;
-    unsigned char m054[0x55C - 0x54];
-    int m55C; // inferred: state
-    int m560; // inferred: sub state
-};
+#include "game/CharaTask.h"
 
 // inferred: largest of three values (name invented; as in game/Arms.cpp)
 inline float Max3_unk(const atn::Vector3& v) {
@@ -53,8 +44,8 @@ inline void SetMtx_unk(atn::Model* model, const atn::Matrix3x4& mtx) {
 }
 
 Gun::Gun(int kind, int id, int arg0C, CharaTask* chara, int arg5) : Arms(kind, id, arg0C, chara, arg5) {
-    GunOwner_unk* owner = (GunOwner_unk*)m270;
-    if (owner->m48 == 0 || owner->m50 == 1) {
+    CharaTask* owner = m270;
+    if (owner->mType == 0 || owner->m50 == 1) {
         m2A8.reset(new ((MemoryTag)3, "", "", 0) atn::ModelBase(0x505));
         m2A8->GetModel_unk()->fn_8008AD4C("it090_00.model", 0);
     }
@@ -101,7 +92,7 @@ void Gun::vf14() {
             break;
         }
     }
-    GunOwner_unk* owner = (GunOwner_unk*)m270;
+    CharaTask* owner = m270;
     if (owner->m55C == 6 && owner->m560 == 0x62) {
         arrow = 0;
         show = 0;

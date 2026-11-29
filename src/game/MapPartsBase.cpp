@@ -51,7 +51,7 @@ MapPartsArea* MapPartsArea::fn_80491F94(atn::Task* parent, int type, const char*
 }
 
 extern "C" PlayerManager* lbl_8087F8A0; // inferred: the party
-extern "C" RenderSetting_unk* lbl_8087EFA8; // inferred: render settings
+extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings
 extern "C" GameConfig_unk* lbl_8087F0A8;
 
 // inferred: names invented (same inline in game/CharaTask.cpp and game/ColliAttrManager.cpp)

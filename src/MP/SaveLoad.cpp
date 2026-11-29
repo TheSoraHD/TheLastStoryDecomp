@@ -10,14 +10,14 @@ class Loader;
 }
 extern "C" atn::Loader* lbl_8087F518;
 extern "C" void fn_8046ECDC(void* obj, int arg);
-extern "C" MP::SaveData_unk* lbl_8087F460; // inferred: pending save data
+extern "C" GameSaveData_unk* lbl_8087F460; // inferred: pending save data
 extern "C" int lbl_8087DD60;               // inferred: its slot
 extern "C" int lbl_8087DD64;
 extern "C" unsigned char lbl_807C8508[0xB8]; // inferred: save header (same size as the work header)
 // inferred: calendar time (OSCalendarTime layout, 0x28 bytes); fn_8004B20C is declared with
 // SaveTime_unk in game/GameSaveLoadBackgroundCommon.h (included through GameLoadBackground.h)
 typedef SaveTime_unk CalendarTime_unk;
-extern "C" void fn_803BE550(MP::SaveData_unk* data);
+extern "C" void fn_803BE550(GameSaveData_unk* data);
 extern "C" void fn_803BEA08(MP::SaveWork_unk* work, void* header);
 extern "C" void fn_803BEA7C(MP::SaveWork_unk* work);
 

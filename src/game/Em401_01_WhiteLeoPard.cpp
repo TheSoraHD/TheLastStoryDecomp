@@ -278,7 +278,7 @@ extern "C" int rand();
 extern "C" double sqrt(double x);
 extern "C" double cos(double x);
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 // inferred: GameScene::FindPlace_unk with the array read inside the loop (as in game/Em208Queen.cpp)
 inline gs::WarpPoint* FindRoutePlace2_unk(GameScene* table, int id) {

@@ -27,24 +27,22 @@ extern "C" unsigned int fn_80232B88();
 extern "C" int fn_80232B90();
 extern "C" int fn_802346B4();
 extern "C" void fn_802346AC(int handle);
-struct EffectRes_unk;
-extern "C" void fn_80232AC4(EffectRes_unk* res); // inferred: marks the resource as used
+namespace atn {
+struct EffFile; // atn/ResLoader_unk.h
+class EfpFile; // atn/EfpHandle_unk.h
+}
+extern "C" void fn_80232AC4(atn::EffFile*); // inferred: marks the resource as used
 
 
 
 struct EfpData_unk; // atn/EfpData_unk.h
-// inferred: handle on a loaded efp resource
-struct EffectRes_unk {
-    EfpData_unk* mData;
-    unsigned char m04[4]; // inferred: resource name object
-};
 
 // inferred: one effect started by Play (0x64 bytes; names invented)
 struct EffectEntry_unk {
     EffectEntry_unk() {}
     bool IsMatch_unk(unsigned int owner, int group) const { return mOwner == owner && (mGroup == group || group == -2); }
 
-    EffectRes_unk* mRes;    // 0x00
+    atn::EfpFile* mRes;     // 0x00
     void* mTarget;          // 0x04: model, or node with flag 0x10000
     unsigned int mOwner;    // 0x08
     int mGroup;             // 0x0C
@@ -83,7 +81,7 @@ public:
     void fn_8023A1F4(unsigned int owner, int group, const atn::Vector3* vec);
     void fn_8023A254(unsigned int owner, int group, float rate);
     void fn_8023A2A8(void* owner);
-    void fn_8023A340(EffectRes_unk* res);
+    void fn_8023A340(EfpFile* res);
     void fn_8023A5A8(int clear);
     void fn_8023A60C(int layer);
     inline void SetPaused_unk(int paused); // inferred: weak copy 0x80373084 (game/GameTask.cpp); name invented

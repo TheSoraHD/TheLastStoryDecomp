@@ -16,7 +16,10 @@
 
 
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" void* lbl_8087F610;                     // inferred: arena mode (see game/CharaTask.cpp)
+namespace MP {
+struct Manager2; // MP/Manager2.h
+}
+extern "C" MP::Manager2* lbl_8087F610;                     // inferred: arena mode (see game/CharaTask.cpp)
 extern "C" GameTask* lbl_8087F430;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 typedef EffectColor_unk Color4f_unk;

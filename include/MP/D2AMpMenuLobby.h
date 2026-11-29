@@ -8,7 +8,7 @@ namespace atn {
 class FadeColor;
 }
 
-struct MpLobbyMember_unk; // inferred: player of the session (MP/D2AMpMenuLobby.cpp)
+struct PPPlayer_unk; // inferred: player of the session (MP/Manager2.h)
 
 namespace MP {
 
@@ -72,7 +72,7 @@ public:
     void fn_804C23E4(); // inferred: lottery of the map
     void fn_804C28A0(int count); // inferred: selects the next entry
     void fn_804C2994(int id); // inferred: setter of mDCC (called from atn/PacketPack)
-    void fn_804C2D5C(MpLobbyMember_unk* member, const wchar_t* text, int frames, int kind); // inferred: balloon
+    void fn_804C2D5C(PPPlayer_unk* member, const wchar_t* text, int frames, int kind); // inferred: balloon
     int fn_804C2C14(); // inferred: nonzero while busy
     void fn_804C2F98(); // inferred: removes the menu task
     bool fn_804C2F9C(); // inferred: true in states 7, 8 and 10

@@ -32,11 +32,7 @@ extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 extern "C" void fn_800D2338(atn::Task* task);       // inferred: removes the task
 extern "C" PlayerManager* lbl_8087F8A0;             // inferred: the party manager
 // inferred: motion resource info (as in game/CharaTask.cpp: fn_802096A8 looks it up by the motion name)
-struct MotionInfo_unk {
-    int m00;
-    float m04; // inferred: distance covered by the motion
-};
-extern "C" MotionInfo_unk* fn_802096A8(const char* name);
+#include "db/CharaMotionParam_unk.h"
 
 // inferred: the party manager and the event manager (weak copies 0x8000D9E8 and 0x8000DB1C; their names are
 // unknown, other files call them as fn_8000D9E8 and fn_8000DB1C)
@@ -1325,8 +1321,8 @@ void Actor::fn_800121F0(int motion, float distance) {
     if (m20 == 7 || m20 == 1) {
         atn::Model* model = m1C != 0 ? GetChara_unk()->GetModel_unk() : 0;
         atn::LoadHandle* handle = model->fn_80097D40(motion);
-        MotionInfo_unk* info = handle != 0 ? fn_802096A8(handle->fn_80473F18()) : 0;
-        model->mTracks[0].m0C = info != 0 ? distance / info->m04 : 0.0f;
+        CharaMoveParam_unk* info = handle != 0 ? fn_802096A8(handle->fn_80473F18()) : 0;
+        model->mTracks[0].m0C = info != 0 ? distance / info->mSpeed : 0.0f;
     }
 }
 

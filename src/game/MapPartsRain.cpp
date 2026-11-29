@@ -28,7 +28,7 @@ MapPartsRain* MapPartsRain::fn_8049CDBC(atn::Task* parent, int type, atn::CsvTab
 }
 
 // inferred: the BOX corners are copied into a local box with the paired-single copy helper itself
-// (src address hoisted before dst, as in the original); mBox = box reads mMax through box + 0xC
+// (src address hoisted before dst, as in the original); mRain.mArea = box reads mMax through box + 0xC
 MapPartsRain::MapPartsRain(atn::Task* parent, int type, atn::CsvTab* csv)
     : MapPartsBase(parent, type), mOn(0) {
     const char* field = csv->mField;
@@ -36,32 +36,32 @@ MapPartsRain::MapPartsRain(atn::Task* parent, int type, atn::CsvTab* csv)
         if (strcmp(field, "ON") == 0) {
             mOn = 1;
         } else if (strcmp(field, "COLOR") == 0) {
-            Color_unk color;
+            atn::RainColor_unk color;
             color.r = fn_800DC288(csv->fn_8005B9CC());
             color.g = fn_800DC288(csv->fn_8005B9CC());
             color.b = fn_800DC288(csv->fn_8005B9CC());
             color.a = fn_800DC288(csv->fn_8005B9CC());
-            mColor = color;
+            mRain.mColor = color;
         } else if (strcmp(field, "DIR") == 0) {
             atn::Vector3 dir;
             dir.x = fn_800DC288(csv->fn_8005B9CC());
             dir.y = fn_800DC288(csv->fn_8005B9CC());
             dir.z = fn_800DC288(csv->fn_8005B9CC());
-            mDir = dir;
+            mRain.mDirection = dir;
         } else if (strcmp(field, "COUNT") == 0) {
             int count = fn_800DC12C(csv->fn_8005B9CC());
-            mCount = __Clamp_unk(count, lbl_8087E0D0, lbl_8087E0D4);
+            mRain.mCount = __Clamp_unk(count, lbl_8087E0D0, lbl_8087E0D4);
         } else if (strcmp(field, "SIZE") == 0) {
-            mSize = fn_800DC288(csv->fn_8005B9CC());
+            mRain.mSize = fn_800DC288(csv->fn_8005B9CC());
         } else if (strcmp(field, "SPEED") == 0) {
             float min = fn_800DC288(csv->fn_8005B9CC());
             float max = fn_800DC288(csv->fn_8005B9CC());
-            mSpeedMin = min;
-            mSpeedMax = max;
+            mRain.mMinSpeed = min;
+            mRain.mMaxSpeed = max;
         } else if (strcmp(field, "LENGTH") == 0) {
-            mLength = fn_800DC288(csv->fn_8005B9CC());
+            mRain.mLength = fn_800DC288(csv->fn_8005B9CC());
         } else if (strcmp(field, "LENGTHV") == 0) {
-            mLengthV = fn_800DC288(csv->fn_8005B9CC());
+            mRain.mLengthVar = fn_800DC288(csv->fn_8005B9CC());
         } else if (strcmp(field, "BOX") == 0) {
             atn::Vector3 a;
             a.x = fn_800DC288(csv->fn_8005B9CC());
@@ -71,10 +71,10 @@ MapPartsRain::MapPartsRain(atn::Task* parent, int type, atn::CsvTab* csv)
             b.x = fn_800DC288(csv->fn_8005B9CC());
             b.y = fn_800DC288(csv->fn_8005B9CC());
             b.z = fn_800DC288(csv->fn_8005B9CC());
-            Box_unk box;
+            atn::RainBox_unk box;
             __VecCopy(&box.mMin.x, &a.x);
             __VecCopy(&box.mMax.x, &b.x);
-            mBox = box;
+            mRain.mArea = box;
         }
         field = csv->fn_8005B9CC();
     } while (field != 0 && strcmp("", field) != 0);

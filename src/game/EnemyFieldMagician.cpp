@@ -38,22 +38,13 @@ extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int ar
 extern "C" void fn_80232B7C(void* owner, int arg);
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 // inferred: result of a segment test (hit position at +4)
-struct CollSegResult_unk {
-    int m00;
-    atn::Vector3 m04;
-};
-// inferred: collision world (m4008: result of the segment tests)
-struct CollWorld_unk {
-    unsigned char m0000[0x4008];
-    CollSegResult_unk m4008;
-};
-extern "C" CollWorld_unk* lbl_8087EE98;
+#include "atn/ColliManager_unk.h"
 // inferred: weak getter of the collision world
-extern "C" inline CollWorld_unk* fn_801404F8() {
+extern "C" inline ColliManager_unk* fn_801404F8() {
     return lbl_8087EE98;
 }
 
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 inline float GetFrameTime_unk() {
     return lbl_8087EFA8->m3A4;
 }
@@ -408,7 +399,7 @@ void EnemyFieldMagician::vf3C(HitInfo_unk* hit, int) {
             atn::Vector3 to(mPos);
             from.y += 10.0f;
             to.y += 10.0f;
-            CollSegResult_unk* result = &fn_801404F8()->m4008;
+            atn::ColliResult_unk* result = &fn_801404F8()->mResults[0];
             Segment_unk seg;
             seg.mStart = from;
             seg.mEnd = to;

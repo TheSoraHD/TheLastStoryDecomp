@@ -1,3 +1,4 @@
+#include "db/CharaIdTable_unk.h"
 #include "game/ChaseManager.h"
 #include "db/ItemParam_unk.h"
 #include "atn/EffectManager.h"
@@ -119,49 +120,8 @@ inline ItemParamEntry_unk* GetItem_unk(int id) {
 }
 extern "C" void fn_80444CF8(wchar_t* text, int item, int count, int rare); // inferred: item name
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...);       // inferred: wide sprintf
-struct GameUISession_unk;
-extern "C" GameUISession_unk* lbl_8087F610; // inferred: multiplayer session
-// inferred: player of the multiplayer session (0xD5C bytes, as MP/D2AMpMenuLobby)
-struct GameUISessionPlayer_unk {
-    CharaTask* m00;
-    unsigned char m04[0xD0 - 0x04];
-    unsigned int mD0_31 : 1; // inferred: valid
-    unsigned int mD0_lo : 31;
-    unsigned char mD4[0xD5C - 0xD4];
-};
-// inferred: multiplayer session (lbl_8087F610)
-struct GameUISession_unk {
-    unsigned char m00[0x4FC];
-    int m4FC;
-    unsigned char m500[0x50C - 0x500];
-    int m50C;
-    // inferred: weak copies 0x803D6DF4, 0x803D6E1C, 0x803D7060; names invented
-    bool IsWaiting_unk() const {
-        bool r = false;
-        if (m4FC == 30 && m50C < 5) {
-            r = true;
-        }
-        return r;
-    }
-    int GetM50C_unk() const { return m50C; }
-    bool IsState30_unk() const { return m4FC == 30; }
-    // inferred: player of the session (as MP/D2AMpMenuCockpit GetPlayer_unk); name invented
-    GameUISessionPlayer_unk* GetPlayer_unk(int i) {
-        if (i >= 0 && i < m5E8) {
-            return &m5E4[i];
-        }
-        return 0;
-    }
-    // inferred: the level and the last attack of the characters are shown (byte of m5A8; GameUI::fn_803D022C)
-    unsigned char IsShowLevel_unk() const { return m5A8; }
-    unsigned char m510[0x540 - 0x510];
-    int m540; // inferred: state of the match (2: playing; GameUI::fn_803E2410)
-    unsigned char m544[0x5A8 - 0x544];
-    int m5A8;
-    unsigned char m5AC[0x5E4 - 0x5AC];
-    GameUISessionPlayer_unk* m5E4; // inferred: players
-    int m5E8;                      // inferred: number of players
-};
+#include "MP/Manager2.h"
+extern "C" MP::Manager2* lbl_8087F610; // inferred: multiplayer session (MP/Manager2.h)
 extern "C" void fn_804DA478(void* session); // inferred: notifies the session
 extern "C" void fn_801FED24(atn::D2A_Layout_unk* layout, unsigned int hash, int index, float value);
 // inferred: sets one component of a layout parameter by name (name invented)
@@ -1446,9 +1406,9 @@ struct GameUITrack_unk {
 };
 
 // inferred: the render settings (lbl_8087EFA8): the HUD sets the damage effect (scene colour) while the player is
-// in danger (RenderSetting_unk::SetDamage_unk, weak copies in game/GameTask.cpp)
-extern "C" RenderSetting_unk* fn_802F0990();                // inferred: returns lbl_8087EFA8
-extern "C" float fn_802F0988(RenderSetting_unk* settings);  // inferred: frame time (+0x3A4)
+// in danger (atn::RenderConfig::SetDamage_unk, weak copies in game/GameTask.cpp)
+extern "C" atn::RenderConfig* fn_802F0990();                // inferred: returns lbl_8087EFA8
+extern "C" float fn_802F0988(atn::RenderConfig* settings);  // inferred: frame time (+0x3A4)
 
 // inferred: weak getters of the field and its camera that this unit emits (0x803D6E24, 0x803D6EEC, 0x803D6F70,
 // 0x803D7044, 0x803D7058)
@@ -1471,26 +1431,17 @@ extern "C" GameTask* fn_80121F00();                               // inferred: r
 extern "C" GameCamera* fn_80122550(GameTask* field);   // inferred: &field->mCamera
 extern "C" int fn_80244CA0(atn::Task* table);                      // inferred: (flags >> 1) & 1
 
-extern "C" GameUISessionPlayer_unk* fn_804EB870(GameUISession_unk* s); // inferred: local player
-extern "C" GameUISession_unk* fn_800F7F90();                                 // inferred: returns lbl_8087F610
-extern "C" int fn_804EB010(GameUISession_unk* session, CharaTask* chara);   // inferred
-extern "C" void* fn_804EB7C4(GameUISession_unk* session, CharaTask* chara);   // inferred
+extern "C" PPPlayer_unk* fn_804EB870(MP::Manager2* s); // inferred: local player
+extern "C" MP::Manager2* fn_800F7F90();                                 // inferred: returns lbl_8087F610
+extern "C" int fn_804EB010(MP::Manager2* session, CharaTask* chara);   // inferred
+extern "C" void* fn_804EB7C4(MP::Manager2* session, CharaTask* chara);   // inferred
 
-// inferred: settings behind lbl_8087F0A8 (game/BattleTask.cpp, game/CharaTask.cpp)
-struct GameUISettingsFlags_unk {
-    int m00; // inferred: show the voice messages
-    int m04;
-    unsigned char m08[0x10 - 0x08];
-    int m10; // inferred: show the gauges of the friends
-};
-struct Settings_unk {
-    Input_unk* fn_80116BAC(); // inferred: pad (this + 0x48C)
-    GameUISettingsFlags_unk* GetFlags_unk() { return &m470; } // inferred: weak copy 0x803D6F60
-    unsigned char m00[0x470];
-    GameUISettingsFlags_unk m470;
-};
-extern "C" Settings_unk* fn_800F52F8();          // inferred: returns lbl_8087F0A8
-extern "C" void* fn_801231B0(Settings_unk* s);    // inferred: settings + 0x244
+// inferred: weak copy 0x803D6F60
+inline GameConfigUI_unk* GameConfig_unk::GetFlags_unk() {
+    return &mUI;
+}
+extern "C" GameConfig_unk* fn_800F52F8();        // inferred: returns lbl_8087F0A8
+extern "C" void* fn_801231B0(GameConfig_unk* s);  // inferred: settings + 0x244 (game/PlayerInput_unk.cpp)
 inline SetConfig* GetSetConfig_unk() {
     return SetConfig::sInstance;
 }
@@ -1524,13 +1475,9 @@ struct GameUICapsule_unk {
     atn::Vector3 m0C;
 };
 extern "C" GameUICapsule_unk* fn_80315644(atn::ColliCapsule* colli); // inferred: colli + 0x3C
-// inferred: control of the leader while aiming (chara + 0xF80)
-struct GameUIAimControl_unk {
-    void SetTarget_unk(CharaTask* chara) { m50 = chara; } // inferred: weak copy 0x803D6FD4
-    unsigned char m00[0x50];
-    CharaTask* m50;
-};
-extern "C" GameUIAimControl_unk* fn_80318F90(CharaTask* chara);
+#include "chr/ControlWallUp.h"
+// inferred: control of the leader (chara + 0xF80; the aim of the bow is chr::ControlWallUp)
+extern "C" chr::ControlBase* fn_80318F90(CharaTask* chara);
 extern "C" float fn_800F8524(const float* a, const float* b, float t); // inferred: lerp of two floats
 extern "C" float lbl_8087DEE8;
 extern "C" float lbl_8087DEEC;
@@ -1875,7 +1822,7 @@ void GameUI::fn_803D2A6C() {
             bool locked = false;
             if (m7C0.m00 >= 0) {
                 fn_803E3468(m7B8, 0, &m7C0, 0);
-                if (fn_800F52F8()->GetFlags_unk()->m04 != 0 && m7C0.m00 == 0x11) {
+                if (fn_800F52F8()->GetFlags_unk()->mShowActionIcon != 0 && m7C0.m00 == 0x11) {
                     locked = true;
                     if (m83C->IsEnd_unk()) {
                         m840->MeltTask();
@@ -1950,7 +1897,7 @@ void GameUI::fn_803D2A6C() {
                 }
                 // inferred: targets of the bow while aiming
                 if (fn_80267B20(leader) == 6 && fn_80267B28(leader) == 0xF) {
-                    GameUIAimControl_unk* aim = fn_80318F90(leader);
+                    chr::ControlWallUp* aim = static_cast<chr::ControlWallUp*>(fn_80318F90(leader));
                     aim->SetTarget_unk(0);
                     atn::Vector3 base(leader->GetF60_unk()[1]);
                     FixedArray_unk<GameUITarget_unk, 5> targets;
@@ -2101,7 +2048,7 @@ void GameUI::fn_803D2A6C() {
                                 m318[i].m1C = -1;
                             }
                         }
-                        if (fn_800F52F8()->GetFlags_unk()->m00 != 0) {
+                        if (fn_800F52F8()->GetFlags_unk()->mShowPlayerUI != 0) {
                             int msg = m318[i].m1C;
                             if (msg >= 0) {
                                 GameUIInst_unk* inst = m318[i].mInst[msg];
@@ -2178,13 +2125,13 @@ void GameUI::fn_803D2A6C() {
                                 show = true;
                             }
                         }
-                        if (fn_800F52F8()->GetFlags_unk()->m00 == 0) {
+                        if (fn_800F52F8()->GetFlags_unk()->mShowPlayerUI == 0) {
                             show = false;
                         }
                         if (show) {
                             if (n == 0) {
                                 m3D8->MeltTask();
-                                m3D8->SetLayoutText_unk("boss_name", (const wchar_t*)c->GetInfo_unk()->m08); // inferred: wide name
+                                m3D8->SetLayoutText_unk("boss_name", (const wchar_t*)c->GetInfo_unk()->mShortName); // inferred: wide name
                                 m3D8->SetLayoutValue_unk("frameOn", 1.0f);
                             }
                             if (n == 1) {
@@ -2674,7 +2621,7 @@ void GameUI::fn_803D2A6C() {
             }
 
             // inferred: icons over the friends (multiplayer: also over the other players)
-            if (fn_800F52F8()->GetFlags_unk()->m10 != 0) {
+            if (fn_800F52F8()->GetFlags_unk()->mShowDownIcon != 0) {
                 unsigned int n = 0;
                 atn::Vector3 hips;
                 atn::Vector3 screen;
@@ -2936,19 +2883,12 @@ inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 extern "C" GameConfig_unk* lbl_8087F0A8; // inferred: game settings (line colours of the hate display)
-// inferred: skill returned by fn_8021AF50 (only the members read here; names invented)
-struct GameUISkill_unk {
-    unsigned char m00[0x0C];
-    const wchar_t* m0C; // inferred: name
-    int m10;
-    const wchar_t* m14; // inferred: description
-};
-extern "C" GameUISkill_unk* fn_8021AF50(int bit); // inferred: skill of a status bit
+#include "db/SkillGrowth_unk.h" // fn_8021AF50: skill of a status bit
 extern "C" PlayerParam_unk* fn_80219160(int member, int level); // db/PlayerParam_unk.cpp
 extern "C" void fn_80232B7C(void* owner, int arg); // inferred: starts the effects of owner
 extern "C" bool fn_803E4DD4(CharaTask* chara); // inferred: filter of the enemies with icons
 extern "C" void fn_801F465C(atn::D2A_Task* task, int arg);
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 extern "C" const int lbl_80750658[12]; // inferred: message of each skill icon
 // inferred: the field is in an event (names invented)
 inline bool IsEventState_unk(GameTask* field) {
@@ -3008,8 +2948,8 @@ static inline void SetLevelUp_unk(atn::D2A_Task* task, CharaTask* c, Inventory::
     task->SetNumber_unk("nextAgi", c->mStatus.mParamB.m94, 0);
 }
 // inferred: name text of a skill, the empty text when it has none (name invented)
-inline const wchar_t* GetSkillName_unk(GameUISkill_unk* s) {
-    return s->m0C != 0 ? s->m0C : lbl_808813D0;
+inline const wchar_t* GetSkillName_unk(SkillGrowth_unk* s) {
+    return s->mName.c_str();
 }
 
 // inferred: per-frame update of the HUD (called by game/GameTask): hides every part, then the icons over the
@@ -3388,7 +3328,7 @@ void GameUI::fn_803D83A8() {
                             int n = 0;
                             for (int i = 0; i < 128; i++) {
                                 if (table->mSkills[i] == 0 && m110C->mStatus.fn_801346C8(i, 0)) {
-                                    new (&m1134[m1130]) GameUISkill_unk*(fn_8021AF50(i));
+                                    new (&m1134[m1130]) SkillGrowth_unk*(fn_8021AF50(i));
                                     m1130++;
                                     if (++n >= 2) {
                                         break;
@@ -3398,9 +3338,9 @@ void GameUI::fn_803D83A8() {
                         }
                     }
                     if (Inventory::instance_->mDF30.m90 > 0) {
-                        GameUISkill_unk* s = fn_8021AF50(Inventory::instance_->mDF30.m90);
+                        SkillGrowth_unk* s = fn_8021AF50(Inventory::instance_->mDF30.m90);
                         if (s != 0) {
-                            new (&m1134[m1130]) GameUISkill_unk*(s);
+                            new (&m1134[m1130]) SkillGrowth_unk*(s);
                             m1130++;
                             m1104->SetEnd_unk();
                         }
@@ -3417,7 +3357,7 @@ void GameUI::fn_803D83A8() {
                         SetLayoutText_unk(&m1108->mData.m10, "skillName01", GetSkillName_unk(m1134[m1124]));
                         SetLayoutText_unk(&m1108->mData.m10, "skillName02", GetSkillName_unk(m1134[m1124]));
                         SetLayoutText_unk(&m1108->mData.m10, "skillName03", GetSkillName_unk(m1134[m1124]));
-                        const wchar_t* desc = m1134[m1124]->m14 != 0 ? m1134[m1124]->m14 : lbl_808813D0;
+                        const wchar_t* desc = m1134[m1124]->mText.c_str();
                         if (desc != 0) {
                             mD90.m00 = 1;
                             mD90.m04 = 0;
@@ -4011,7 +3951,7 @@ void GameUI::fn_803DCD34(CharaTask* chara, int slot, int other, int fixed) {
         if (chara->mStatus.IsState_unk(0x400)) {
             level -= 3;
         }
-        window->SetText_unk("name", chara->m60->m04);
+        window->SetText_unk("name", chara->m60->mName);
         if (lbl_8087F610 == 0 || chara->mFlag22 == 1) {
             window->SetValue0_unk("showLevel", 1.0f);
             window->SetNumber_unk("nowLv", level, 0);
@@ -4730,19 +4670,17 @@ inline GameUIElem60_unk* GameUIFindWindow_unk(GameUIElem60_unk* windows, CharaTa
     return 0;
 }
 
-// NONMATCHING: 99.15% - the original reloads lbl_8087F610 and its count in the body of the loop over the
-// session players (here the load of the loop test is reused) and swaps r29/r30; tried a session local, the
-// accessor as if/else and with a result variable
 // inferred: gives a HUD window (mB0) to each friend (up to 6) and, in multiplayer, to each player of the same
 // side, frees the windows of the characters that left and sorts the active windows (m2F0)
-// inferred: typed reference to the session (the loop over its players reloads it)
-static inline GameUISession_unk*& SessionRef_unk() { return *(GameUISession_unk**)&lbl_8087F610; }
+// inferred: typed reference to the session (the loop over its players reloads it, and its count through the
+// size of MP::Manager2::mPlayers)
+static inline MP::Manager2*& SessionRef_unk() { return *(MP::Manager2**)&lbl_8087F610; }
 
 void GameUI::fn_803DF648(int arg) {
     FixedArray_unk<CharaTask*, 6> list;
     for (CharaTask* c = FriendManager::sInstance->fn_8036554C(); c != 0; c = ((PlayerTask*)c)->mNext) {
         if ((!c->IsFlag_unk(4) || c->m55C == 8) && !c->IsFlag54C_unk(0x2000) && c->mC54 != 0 &&
-            0 < c->GetInfo_unk()->m2C && c->GetInfo_unk()->m2C <= 26) {
+            0 < c->GetInfo_unk()->mIcon && c->GetInfo_unk()->mIcon <= 26) {
             list.PushBack_unk(c);
             if (list.full()) {
                 break;
@@ -4750,12 +4688,12 @@ void GameUI::fn_803DF648(int arg) {
         }
     }
     if (lbl_8087F610 != 0) {
-        for (int i = 0; i < lbl_8087F610->m5E8; i++) {
-            GameUISession_unk* session = SessionRef_unk();
-            GameUISessionPlayer_unk* p = session->GetPlayer_unk(i);
-            if (p != fn_804EB870(session) && p->m00 != 0 && p->mD0_31 == 1 && lbl_8087F8A0 != 0 &&
-                lbl_8087F8A0->mHead != 0 && lbl_8087F8A0->mHead->fn_8016F3D0(p->m00, 1)) {
-                list.PushBack_unk(p->m00);
+        for (int i = 0; i < (int)lbl_8087F610->mPlayers.size(); i++) {
+            MP::Manager2* session = SessionRef_unk();
+            PPPlayer_unk* p = session->GetPlayer_unk(i);
+            if (p != fn_804EB870(session) && p->mRef.mChara != 0 && p->mFlags.mActive == 1 && lbl_8087F8A0 != 0 &&
+                lbl_8087F8A0->mHead != 0 && lbl_8087F8A0->mHead->fn_8016F3D0(p->mRef.mChara, 1)) {
+                list.PushBack_unk(p->mRef.mChara);
             }
         }
     }
@@ -4818,7 +4756,7 @@ inline float GetMpRate_unk(CharaTask* c) {
 // The rate of the chant is computed and left unused, as in the original (its fcmpo is followed by no use of
 // f3: no missing panel)
 void GameUI::fn_803E0E10(CharaTask* chara, GameUIElem60_unk* window, int index) {
-    if (lbl_8087F610 != 0 && (lbl_8087F610->m50C != 0 || lbl_8087F610->m4FC != 30)) {
+    if (lbl_8087F610 != 0 && (lbl_8087F610->m50C != 0 || lbl_8087F610->mStateVar.mValue != 30)) {
         return;
     }
     GameTask* field = lbl_8087F430;
@@ -4864,7 +4802,7 @@ void GameUI::fn_803E0E10(CharaTask* chara, GameUIElem60_unk* window, int index) 
             show = 1;
         }
     }
-    int job = chara->m60->m2C;
+    int job = chara->m60->mIcon;
     bool hasJob = false;
     if (show != 0 && 0 < job && job <= 26) {
         hasJob = true;
@@ -4880,7 +4818,7 @@ void GameUI::fn_803E0E10(CharaTask* chara, GameUIElem60_unk* window, int index) 
         }
     }
     int on = 0;
-    if (visible && lbl_8087F0A8->mShowPlayerUI != 0) {
+    if (visible && lbl_8087F0A8->mUI.mShowPlayerUI != 0) {
         on = 1;
     }
     int lives = chara->mStatus.m300;
@@ -4964,7 +4902,7 @@ void GameUI::fn_803E0E10(CharaTask* chara, GameUIElem60_unk* window, int index) 
         window->m0C->SetValue0_unk("join", join);
         base = window->m0C->GetRect_unk("base_point");
         window->m0C->MeltTask();
-        window->m0C->SetText_unk("chara_name", (const wchar_t*)chara->m60->m08);
+        window->m0C->SetText_unk("chara_name", (const wchar_t*)chara->m60->mShortName);
         window->m0C->SetValue0_unk("hpRate", window->m3C);
         window->m0C->SetValue0_unk("expRate", expRate);
         window->m0C->SetNumber_unk("nowLv", chara->mStatus.mParamB.m78, 0);
@@ -5090,7 +5028,7 @@ void GameUI::fn_803E0E10(CharaTask* chara, GameUIElem60_unk* window, int index) 
             window->m18->SetValue0_unk("faceU", 0.0f);
             window->m18->SetValue0_unk("faceV", 0.0f);
         }
-        window->m18->SetText_unk("chara_name", (const wchar_t*)chara->m60->m08);
+        window->m18->SetText_unk("chara_name", (const wchar_t*)chara->m60->mShortName);
         window->m18->SetNumber_unk("nowLv", chara->mStatus.mParamB.m78, 0);
     }
     if (window->m24 != 0) {
@@ -5177,7 +5115,7 @@ void GameUI::fn_803E2410(CharaTask* chara) {
     if (chara->mFlag26 != 1) {
         return;
     }
-    if (lbl_8087F610 != 0 && type != 0 && lbl_8087F610->m540 != 2) {
+    if (lbl_8087F610 != 0 && type != 0 && lbl_8087F610->mMode != 2) {
         return;
     }
     if (chara->fn_80160324()) {
@@ -5433,7 +5371,7 @@ struct GameUINamed_unk {
 // pad, the attack type and the gathering type of the settings), the arrows of the cross pad on `arrows` and
 // the name and icon of the action (sButtonHelp2_unk for kind 6, else sButtonHelp_unk)
 void GameUI::fn_803E3468(atn::D2A_Task* task, atn::D2A_Task* arrows, GameUIElem1C_unk* button, int force) {
-    if (lbl_8087F0A8->mShowActionIcon == 0) {
+    if (lbl_8087F0A8->mUI.mShowActionIcon == 0) {
         return;
     }
     if (force == 0) {

@@ -17,20 +17,13 @@ extern "C" atn::Loader* lbl_8087F518;
 extern "C" void* fn_8046DC5C(atn::Loader* mgr, const char* path, unsigned long* size, int align);
 extern "C" void fn_8046DD20(atn::Loader* mgr, void* data);
 
-// inferred: one row of the table (0x12C bytes, no constructor; same view as BattleEfpData_unk of
-// game/BattleEfp_unk.cpp)
-struct BattleEffSeEntry_unk {
-    int mId;
-    char mNames[9][0x20];          // 0x04: effects, resources and camera animations
-    int m124;
-    unsigned char mLevels[4];      // 0x128: levels where the row is used (0: any)
-};
+#include "db/BattleEffSeTable_unk.h"
 
 static const char sFileNameStr[] = "/boot/battle_eff_se_table.csv";
 static const char* const sFileName = sFileNameStr; // inferred: .rodata array + .sdata2 pointer
 
 extern "C" {
-BattleEffSeEntry_unk* lbl_8087F180;
+BattleEfpData_unk* lbl_8087F180;
 int lbl_8087F184;
 }
 
@@ -40,7 +33,7 @@ int lbl_8087F184;
 // declared in or out of the loop, a block scope, a pointer to mLevels, unsigned/sizeof loop)
 extern "C" void fn_802078C4() {
     int offset;
-    BattleEffSeEntry_unk* entry;
+    BattleEfpData_unk* entry;
     int count;
     void* data;
     unsigned long size;
@@ -54,7 +47,7 @@ extern "C" void fn_802078C4() {
             count++;
         }
     }
-    lbl_8087F180 = new ((MemoryTag)1, "", "", 0) BattleEffSeEntry_unk[count];
+    lbl_8087F180 = new ((MemoryTag)1, "", "", 0) BattleEfpData_unk[count];
     lbl_8087F184 = count;
     csv.SetData((const char*)data, size);
     offset = 0;
@@ -64,17 +57,17 @@ extern "C" void fn_802078C4() {
         if (c == 0 || c == ';') {
             continue;
         }
-        entry = (BattleEffSeEntry_unk*)((char*)lbl_8087F180 + offset);
+        entry = (BattleEfpData_unk*)((char*)lbl_8087F180 + offset);
         entry->mId = atoi(field);
-        strncpy(entry->mNames[0], csv.fn_8005B9CC(), 0x20);
-        strncpy(entry->mNames[1], csv.fn_8005B9CC(), 0x20);
-        strncpy(entry->mNames[2], csv.fn_8005B9CC(), 0x20);
-        strncpy(entry->mNames[3], csv.fn_8005B9CC(), 0x20);
-        strncpy(entry->mNames[4], csv.fn_8005B9CC(), 0x20);
-        strncpy(entry->mNames[5], csv.fn_8005B9CC(), 0x20);
-        strncpy(entry->mNames[6], csv.fn_8005B9CC(), 0x20);
-        strncpy(entry->mNames[7], csv.fn_8005B9CC(), 0x20);
-        strncpy(entry->mNames[8], csv.fn_8005B9CC(), 0x20);
+        strncpy(entry->mEfp1, csv.fn_8005B9CC(), 0x20);
+        strncpy(entry->mEfp2, csv.fn_8005B9CC(), 0x20);
+        strncpy(entry->mRes, csv.fn_8005B9CC(), 0x20);
+        strncpy(entry->mEfp3, csv.fn_8005B9CC(), 0x20);
+        strncpy(entry->m84, csv.fn_8005B9CC(), 0x20);
+        strncpy(entry->mA4, csv.fn_8005B9CC(), 0x20);
+        strncpy(entry->mC4, csv.fn_8005B9CC(), 0x20);
+        strncpy(entry->mXsca1, csv.fn_8005B9CC(), 0x20);
+        strncpy(entry->mXsca2, csv.fn_8005B9CC(), 0x20);
         entry->m124 = atoi(csv.fn_8005B9CC());
         memset(entry->mLevels, 0, sizeof(entry->mLevels));
         const char* levels = csv.fn_8005B9CC();
@@ -82,7 +75,7 @@ extern "C" void fn_802078C4() {
         for (int i = 0; i < 4; i++) {
             entry->mLevels[i] = atoi(pipe.fn_8005B9CC());
         }
-        offset += sizeof(BattleEffSeEntry_unk);
+        offset += sizeof(BattleEfpData_unk);
     }
     fn_8046DD20(lbl_8087F518, data);
 }
@@ -93,7 +86,7 @@ extern "C" int fn_80207C00() {
 }
 
 // inferred: row `index` (0 when out of range)
-extern "C" BattleEffSeEntry_unk* fn_80207C08(int index) {
+extern "C" BattleEfpData_unk* fn_80207C08(int index) {
     if (index < 0 || index >= lbl_8087F184) {
         return 0;
     }
@@ -101,7 +94,7 @@ extern "C" BattleEffSeEntry_unk* fn_80207C08(int index) {
 }
 
 // inferred: nonzero when the row is used at `level` (a row without levels is used at every level)
-extern "C" int fn_80207C34(BattleEffSeEntry_unk* entry, int level) {
+extern "C" int fn_80207C34(BattleEfpData_unk* entry, int level) {
     int ret = 1;
     for (int i = 0; i < 4; i++) {
         if (level == entry->mLevels[i]) {

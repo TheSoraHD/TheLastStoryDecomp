@@ -484,9 +484,9 @@ void CosEditProtector::vf28() {
 void CosEditProtector::vf30() {
     m100 = 0;
     if (m1E0 == 0) {
-        m104 = (CosEditMember_unk*)((char*)m48 + 0x1228);
+        m104 = &((NewCampTask*)m48)->m1224.mData[0];
     } else {
-        m104 = (CosEditMember_unk*)((char*)m48 + 0x126C);
+        m104 = &((NewCampTask*)m48)->m1268.mData[0];
     }
     fn_801CE518();
     mE0 = 0.0f;
@@ -589,20 +589,9 @@ inline int GetDyeCount_unk(int kind) {
 inline bool HasDye_unk(int kind) {
     return GetDyeCount_unk(kind) > 0;
 }
-// inferred: name of a colour or effect palette (0x14 in the entries of db/PaletteTable_unk; the rest of the
-// entries is declared in db/OptionParts_unk.h and game/CosEditPalette_unk.cpp)
-struct CosEditPaletteName_unk {
-    unsigned char m00[0x14];
-    wchar_t mName[1]; // 0x14
-};
-extern "C" CosEditPaletteName_unk* fn_8020BCEC(int index); // inferred: colour palette
-extern "C" CosEditPaletteName_unk* fn_8020BD14(int index); // inferred: part palette
-// inferred: item data with its name (fn_802091E8, as in game/CosEditPalette_unk.cpp)
-struct CosEditItemName_unk {
-    unsigned char m00[0x08];
-    const wchar_t* mName; // 0x08
-};
-extern "C" CosEditItemName_unk* fn_802091E8(int id);
+#include "db/PaletteTable_unk.h"
+#include "db/CharaIdTable_unk.h"
+extern "C" CharaIdEntry_unk* fn_802091E8(int id); // inferred: character entry of a party member
 extern "C" void fn_80511ADC(atn::D2A_Task* task, CharaStatus* status, int chara, int full); // inferred: status board
 extern "C" float fn_800A08D4(atn::LH_Motion* motion);                                     // inferred: motion length
 extern "C" void fn_804A5E40(MenuCommonTask* menu, int a, atn::Vector3* pos, int b);
@@ -789,7 +778,7 @@ void CosEditProtector::vf64() {
     if (mColorPalette != 0 && mColorPalette->GetTask() != 0) {
         CosEditCell_unk* cell = fn_801D8040();
         if (cell != 0) {
-            CosEditPaletteName_unk* palette = fn_8020BCEC(cell->mId);
+            Palette_unk* palette = fn_8020BCEC(cell->mId);
             int code = fn_80444828(Inventory::instance_, cell->mId);
             ItemParamEntry_unk* item = fn_80211480(code);
             if (palette != 0 && item != 0 && fn_804444E8(Inventory::instance_, code) > 0) {
@@ -808,7 +797,7 @@ void CosEditProtector::vf64() {
     if (mEffectPalette != 0 && mEffectPalette->GetTask() != 0) {
         CosEditCell_unk* cell = fn_801D8060();
         if (cell != 0) {
-            CosEditPaletteName_unk* palette = fn_8020BD14(cell->mId);
+            Palette_unk* palette = fn_8020BD14(cell->mId);
             int code = fn_8044493C(Inventory::instance_, cell->mId);
             ItemParamEntry_unk* item = fn_80211480(code);
             if (cell->mId == 0x1F) {
@@ -900,10 +889,10 @@ void CosEditProtector::vf64() {
             int full = !IsGuest_unk(chara);
             fn_80511ADC((atn::D2A_Task*)mCampStatus->GetTask(), status, member, full);
             fn_801E714C(member, (atn::D2A_Task*)mSelect->GetTask());
-            CosEditItemName_unk* info = fn_802091E8(member);
+            CharaIdEntry_unk* info = fn_802091E8(member);
             if (info != 0 && mEquipStatus != 0 && mEquipStatus->GetTask() != 0) {
-                SetText_unk(mEquipStatus->GetTask(), "nowName", info->mName);
-                SetText_unk(mEquipStatus->GetTask(), "nowNameSub", info->mName);
+                SetText_unk(mEquipStatus->GetTask(), "nowName", info->mShortName);
+                SetText_unk(mEquipStatus->GetTask(), "nowNameSub", info->mShortName);
             }
             m50[3].mAnime = mCampStatus;
             fn_801E75F8(member, status, 0, &m50[3]);
@@ -1304,7 +1293,7 @@ void CosEditProtector::vf2C() {
                 }
             }
             if (dir != 0) {
-                CosEditMember_unk* member = fn_801CDD9C(dir);
+                NewCampPair_unk* member = fn_801CDD9C(dir);
                 if (member != 0 && member->mId != mChara[0]->mFace) {
                     fn_801CDE14(member, dir);
                     fn_80117228(10);

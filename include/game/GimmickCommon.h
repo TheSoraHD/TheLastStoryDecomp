@@ -157,7 +157,8 @@ struct GimmickHitMsg_unk {
     atn::Vector3 mPos; // 0x10: inferred: hit position (gmk::FlyObjManager)
     atn::Vector3 mDir; // 0x1C: inferred: push direction (gmk::Brazier)
     CharaTask* mSender; // 0x28: inferred: sender (game/EnemyQuarkSecond)
-    unsigned char m2C[0x30 - 0x2C];
+    struct HitInfo_unk* mSkill; // 0x2C: inferred: skill of the hit (gmk/SparkCube, gmk/MotionObject; the bullet
+                                // of a shot for gmk/WaitObject)
 };
 
 // Base of the gimmicks (gmk::*). The name is in the DOL (vtable 0x8078C9D0, RTTI bases

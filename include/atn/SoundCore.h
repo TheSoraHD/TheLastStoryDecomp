@@ -35,6 +35,7 @@ public:
         explicit Iterator(LinkListNode* p) : mPointer(p) {}
         LinkListNode* mPointer;
     };
+    ~LinkListImpl();
     Iterator GetEndIter() { return Iterator(&mEndNode); }
     void Insert(Iterator it, LinkListNode* p);
     void Erase(LinkListNode* p);
@@ -244,42 +245,6 @@ inline void nw4r::snd::SoundHandle::SetFxSend(AuxBus bus, float send) {
 
 namespace atn {
 
-// inferred: nw4r::snd::Sound3DManager (listener list at 0x0C)
-struct Snd3DManager_unk {
-    unsigned char m00[0x0C];
-    nw4r::ut::detail::LinkListImpl mListenerList; // 0x0C
-
-    // inferred: inline ut::LinkList<Sound3DListener, 0x64> members with the NW4R pointer assert
-    static nw4r::ut::LinkListNode* GetNodeFromPointer(nw4r::snd::Sound3DListener* p) {
-        if (p == 0) {
-            nw4r::db::Panic("LinkList.h", 0x233, "NW4R:Pointer must not be NULL (p)");
-        }
-        return &p->mLinkNode;
-    }
-    void Insert(nw4r::ut::detail::LinkListImpl::Iterator it, nw4r::snd::Sound3DListener* p) {
-        mListenerList.Insert(it, GetNodeFromPointer(p));
-    }
-    void PushBack(nw4r::snd::Sound3DListener* p) { Insert(mListenerList.GetEndIter(), p); }
-    void Erase(nw4r::snd::Sound3DListener* p) { mListenerList.Erase(GetNodeFromPointer(p)); }
-};
-
-// inferred: sound engine of the game (lbl_8087EE90); only the members used here
-struct SoundEngine_unk {
-    unsigned char m00[0x04];
-    int m04;                               // 0x004: the sound archive is open
-    unsigned char m08[0x1D8 - 0x08];
-    unsigned char mPlayer[0x364 - 0x1D8];  // 0x1D8: nw4r::snd::SoundArchivePlayer
-    Snd3DManager_unk m364;                 // 0x364: nw4r::snd::Sound3DManager
-    unsigned char m37C[0x394 - 0x37C];
-    unsigned int mBankCount;               // 0x394: banks loaded (AudioBank_unk, 0x54 bytes)
-    unsigned char m398[0x39C - 0x398];
-    unsigned char* mBanks;                 // 0x39C
-    unsigned char m3A0[0x408 - 0x3A0];
-    int m408;                              // 0x408: SoundFx enabled
-    unsigned char m40C[0x8BC - 0x40C];
-    int m8BC;                              // 0x8BC: reverb (current, target)
-    int m8C0;
-};
 
 } // namespace atn
 

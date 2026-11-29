@@ -28,14 +28,9 @@ namespace Event {
 
 } // namespace Event
 
-extern "C" RenderSetting_unk* lbl_8087EFA8; namespace atn {
+extern "C" atn::RenderConfig* lbl_8087EFA8; namespace atn {
 class RenderManager;
 }
-// inferred: scene of the event (fn_80541210): its kind at 0x0C
-struct EventScene_unk {
-    unsigned char m00[0x0C];
-    int m0C;
-};
 
 namespace Event {
 
@@ -379,7 +374,7 @@ void ActionCameraEffect::fn_8055BC5C(MapArea* area, void* arg) {
 
 } // namespace Event
 // inferred: weak copy of game/GameTask.cpp (by value: the argument is a copy)
-inline void RenderSetting_unk::SetDamage_unk(DamageEffectParam_unk p) {
+inline void atn::RenderConfig::SetDamage_unk(DamageEffectParam_unk p) {
     m374 = p;
 }
 namespace Event {

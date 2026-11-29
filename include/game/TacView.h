@@ -74,7 +74,7 @@ struct TacViewCursor_unk : public TacViewSel_unk {
 // inferred: aiming state of the view (0x24 bytes at 0x15D8): fn_805A96D4 builds one on the stack and copies
 // it; the constructor of TacView initialises the whole block in this order. Names invented.
 struct TacViewAim_unk {
-    inline TacViewAim_unk(); // inferred: defined in game/TacView.cpp
+    TacViewAim_unk() : mMode(0), mPos(0.0f, 0.0f, 0.0f), mRadius(-1.0f), mA(0), mB(0) {}
     int mMode;            // inferred: cursor shown by the view (chr/ControlCharge.cpp)
     atn::Vector3 mPos;
     float mRadius;

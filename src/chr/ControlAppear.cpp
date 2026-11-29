@@ -4,11 +4,11 @@
 #include "game/BattleTask.h"
 
 // inferred: collision object behind lbl_8087EE98 (class unknown)
-struct Colli_unk {};
-extern "C" Colli_unk* lbl_8087EE98;
+struct ColliManager_unk; // inferred: the collision world (atn/ColliManager_unk.h)
+extern "C" ColliManager_unk* lbl_8087EE98;
 class BattleTask;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" int fn_8004ED34(Colli_unk* colli, void* arg2, atn::Vector3* from, atn::Vector3* to, int mask, void* arg6,
+extern "C" int fn_8004ED34(ColliManager_unk* colli, void* arg2, atn::Vector3* from, atn::Vector3* to, int mask, void* arg6,
                            int arg7); // inferred: ray test
 
 // inferred: motion ids local to this file (the bound enum type is MOTION_ID::@enum...control_appear_cpp)
@@ -73,7 +73,7 @@ boost::function<void()> ControlAppear::vf10() const {
     from.y += 3.0f;
     to.y -= 9.0f;
     // inferred: the collision object is read before the mask is computed (0x80188440)
-    Colli_unk* colli = lbl_8087EE98;
+    ColliManager_unk* colli = lbl_8087EE98;
     if (fn_8004ED34(colli, 0, &from, &to, mChara->fn_80179D44() | 0x80000000, 0, 0) == 0) {
         return boost::bind(&CharaTask::vf8C, (CharaTask*)mChara, lbl_807C7030);
     }

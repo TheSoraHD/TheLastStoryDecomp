@@ -52,7 +52,6 @@ extern "C" double cos(double x);
 struct GameTask;
 extern "C" int fn_80435CBC(GimmickCommon* item); // inferred: gmk::RandomItem (game/RandomItem.cpp)
 extern "C" int fn_8043A530(GimmickCommon* item); // inferred: gmk::WindyItem (gmk/WindyItem.cpp)
-extern "C" gmk::TreasureBox::Data_unk* fn_8021ECD0(int id); // inferred: treasure data
 extern "C" int fn_80051CD8(const atn::ColliSphereShape_unk* sphere, const atn::ColliBoxShape_unk* box); // inferred: sphere in box
 extern "C" int fn_80219544(int member); // inferred: character id of a party member
 extern "C" unsigned int fn_800E0AA8(const IntVector_unk* v); // inferred: size (weak copy)
@@ -81,13 +80,8 @@ extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes a task
 extern "C" void fn_8036FE74(void* field, atn::Vector3* pos, atn::Vector3* rot); // inferred: start of the player
 extern "C" void fn_803EC374(atn::Task* parent, gs::Gimmick* gimmick); // inferred: creates a gimmick of the scene
 extern "C" GimmickCommon* fn_803EC16C(atn::Task* parent, int item, int index); // inferred: creates a gimmick
-// inferred: entry of the save data (8 bytes, game/GameSaveData_unk.cpp)
-struct SaveEntry_unk {
-    int m00;
-    unsigned char m04;
-    unsigned char m05;
-};
-extern "C" SaveEntry_unk* fn_803BA0CC(void* save, int type, int id); // inferred: entry of type/id
+#include "game/GameSaveData.h"
+extern "C" GameSaveChara_unk* fn_803BA0CC(GameSaveFlags_unk* flags, int type, int id); // inferred: entry of type/id
 
 #include "game/ErrorManager.h"
 
@@ -99,7 +93,10 @@ extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" GameTask* lbl_8087F430;
 
 
-extern "C" void* lbl_8087F610; // inferred: multiplayer session
+namespace MP {
+struct Manager2; // MP/Manager2.h
+}
+extern "C" MP::Manager2* lbl_8087F610; // inferred: multiplayer session
 
 extern "C" EnvSeManager* lbl_8087F418;
 extern "C" TownTask* lbl_8087FA20;
@@ -422,8 +419,8 @@ atn::Task* GameScene::fn_803C0634(unsigned int index) {
         npc->fn_80176DFC(1, 1, 1);
     }
     if (m9B0 != 0) {
-        SaveEntry_unk* entry = fn_803BA0CC(&m9B0->m04, 1, m80[index].mId);
-        if (entry != 0 && entry->m05 == 0) {
+        GameSaveChara_unk* entry = fn_803BA0CC(&m9B0->mFlags, 1, m80[index].mId);
+        if (entry != 0 && entry->mFlag == 0) {
             npc->mFlagB20 = 0;
             npc->mMotion.fn_8008B978(1);
         }
@@ -460,8 +457,8 @@ atn::Task* GameScene::fn_803C0938(unsigned int index) {
     }
     player->m137C |= m90[index].m12C;
     if (m9B0 != 0) {
-        SaveEntry_unk* entry = fn_803BA0CC(&m9B0->m04, 3, m90[index].mId);
-        if (entry != 0 && entry->m05 == 0) {
+        GameSaveChara_unk* entry = fn_803BA0CC(&m9B0->mFlags, 3, m90[index].mId);
+        if (entry != 0 && entry->mFlag == 0) {
             player->mFlagB20 = 0;
             player->mMotion.fn_8008B978(1);
         }
@@ -502,8 +499,8 @@ atn::Task* GameScene::fn_803C0C2C(unsigned int index) {
         enemy->mFlag16 = 1;
     }
     if (m9B0 != 0) {
-        SaveEntry_unk* entry = fn_803BA0CC(&m9B0->m04, 2, m88[index].mId);
-        if (entry != 0 && entry->m05 == 0) {
+        GameSaveChara_unk* entry = fn_803BA0CC(&m9B0->mFlags, 2, m88[index].mId);
+        if (entry != 0 && entry->mFlag == 0) {
             enemy->mFlagB20 = 0;
             enemy->mMotion.fn_8008B978(1);
         }

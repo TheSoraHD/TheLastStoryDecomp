@@ -12,11 +12,7 @@ extern "C" wchar_t* wmemcpy(wchar_t* dst, const wchar_t* src, unsigned long n);
 
 // colour of the costume editor palette (db/PaletteTable_unk.cpp): atn::Color
 typedef atn::Color Color4f_unk;
-struct OptionPalette_unk {
-    int m00;
-    Color4f_unk mColor;
-};
-extern "C" OptionPalette_unk* fn_8020BCEC(int index);
+#include "db/PaletteTable_unk.h" // fn_8020BCEC: colour of the costume editor palette
 // inferred: "option" row of database/cosedit/option/*.csv (0x44 bytes)
 struct OptionPart_unk {
     ~OptionPart_unk() {} // inferred: weak copy 0x8056387C (chr/CharaEquip_unk.cpp)

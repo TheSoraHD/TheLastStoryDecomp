@@ -1,6 +1,7 @@
 // inferred file name: from the RTTI of BootTask (vtable 0x80779ED8): the first sequence of the game. Its own
 // file: the RTTI name and a string pool of its own come before the strings of game/Bullet.cpp in .rodata.
 #include "game/BootTask.h"
+#include "atn/AudioDevice.h"
 #include "game/SetConfig.h"
 #include "atn/LoadManager.h"
 #include "atn/Memory.h"
@@ -8,10 +9,6 @@
 #include "atn/SoundManager.h"
 
 // inferred: sound engine (lbl_8087EE90)
-extern "C" atn::SoundEngine_unk* lbl_8087EE90;
-extern "C" void fn_80046EE0(atn::SoundEngine_unk* engine, const char* path); // inferred: opens the sound archive
-extern "C" int fn_800499D0(atn::SoundEngine_unk* engine);                    // inferred: output mode
-extern "C" void fn_80047B54(atn::SoundEngine_unk* engine, int arg);          // inferred
 extern "C" void fn_802144A8();                                               // inferred: loads the sound tables
 extern "C" int fn_803CE148();
 extern "C" void fn_800D2338(atn::Task* task); // inferred: removes the task
@@ -35,15 +32,15 @@ int BootTask::vf0C() {
             break;
         }
         lbl_8087F518->fn_8046EC7C();
-        fn_80046EE0(lbl_8087EE90, "/sound/LastWorld_xx.brsar");
-        lbl_8087EFE8->mOutputMode = fn_800499D0(lbl_8087EE90);
+        lbl_8087EE90->fn_80046EE0("/sound/LastWorld_xx.brsar");
+        lbl_8087EFE8->mOutputMode = lbl_8087EE90->fn_800499D0();
         if (SetConfig::sInstance != 0) {
             SetConfig::sInstance->fn_8057F0F8();
         }
         fn_802144A8();
         {
-            atn::SoundEngine_unk* engine = lbl_8087EE90;
-            fn_80047B54(engine, fn_803CE148());
+            atn::AudioDevice* engine = lbl_8087EE90;
+            engine->fn_80047B54(fn_803CE148());
         }
         mState = 1;
     case 1:

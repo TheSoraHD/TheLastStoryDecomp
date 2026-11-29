@@ -334,7 +334,7 @@ void EnemyQuarkFirst::vfFC() {
 
 extern "C" int rand();
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 namespace atn {
 class EffectManager;
 }

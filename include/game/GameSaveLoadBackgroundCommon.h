@@ -7,15 +7,12 @@
 
 extern "C" void* memset(void* dst, int c, unsigned long n);
 
-// inferred: save/load manager (class unknown), global instance at 0x8087EF68
-struct SaveLoadMgr_unk {
-    unsigned char m000[0x168];
-    int m168; // inferred: error/busy flag
-};
-extern "C" SaveLoadMgr_unk* lbl_8087EF68;
-extern "C" int fn_800A4228(SaveLoadMgr_unk* mgr, void* work);
-extern "C" void fn_800A48B8(SaveLoadMgr_unk* mgr, const char* name, void* data, int size, int arg, void* work);
-extern "C" void fn_800A49C4(SaveLoadMgr_unk* mgr, const char* name, int arg1, int arg2, int arg3, void* work);
+#include "atn/NandManager.h"
+// inferred: the NAND manager (lbl_8087EF68, atn/NandManager.h)
+extern "C" atn::NandManager* lbl_8087EF68;
+extern "C" int fn_800A4228(atn::NandManager* mgr, void* work);
+extern "C" void fn_800A48B8(atn::NandManager* mgr, const char* name, void* data, int size, int arg, void* work);
+extern "C" void fn_800A49C4(atn::NandManager* mgr, const char* name, int arg1, int arg2, int arg3, void* work);
 
 // inferred: calendar time filled by fn_8004B20C (same size as OSCalendarTime, 0x28)
 struct SaveTime_unk {

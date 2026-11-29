@@ -26,10 +26,12 @@ extern "C" void fn_800CB6E4(atn::SoundRef* sound, const atn::Vector3* pos); // i
 // inferred: arena of the multiplayer mode (lbl_8087F490); fn_803E6850 shows the arrows left
 extern "C" GameUI* lbl_8087F490;
 // inferred: multiplayer session (lbl_8087F610)
-struct MpSession_unk;
-extern "C" MpSession_unk* lbl_8087F610;
-extern "C" void fn_804DA48C(MpSession_unk* session, int arg);
-extern "C" void fn_804DA4A0(MpSession_unk* session, int arg);
+namespace MP {
+struct Manager2; // MP/Manager2.h
+}
+extern "C" MP::Manager2* lbl_8087F610;
+extern "C" void fn_804DA48C(MP::Manager2* session, int arg);
+extern "C" void fn_804DA4A0(MP::Manager2* session, int arg);
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0
 namespace atn {
 class EffectManager;

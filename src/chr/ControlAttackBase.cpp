@@ -18,14 +18,16 @@ extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" void PSMTXMultVec(const Mtx m, const atn::Vector3* src, atn::Vector3* dst);
 
 // inferred: attack table of a motion (by the path of its resource)
-extern "C" chr::AttackTable_unk* fn_802097C4(const char* path);
 
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 
 // inferred: multiplayer session (lbl_8087F610, see MP/CharaListeners_unk.cpp)
-extern "C" void* lbl_8087F610;
+namespace MP {
+struct Manager2; // MP/Manager2.h
+}
+extern "C" MP::Manager2* lbl_8087F610;
 
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 
 extern "C" const char* fn_800EFF04(int id); // inferred: sound name of an effect id
@@ -93,7 +95,7 @@ static inline bool InRange_unk(float v, float lo, float hi) {
 }
 
 // inferred: frame speed (as the other units that read it through the accessor)
-inline float RenderSetting_unk::GetFrameSpeed_unk() const {
+inline float atn::RenderConfig::GetFrameSpeed_unk() const {
     return m3A4;
 }
 
@@ -135,7 +137,7 @@ int ControlAttackBase::vf24() {
 }
 
 float ControlAttackBase::vf20() {
-    AttackTable_unk* table = mTable;
+    CharaAttackParam_unk* table = mTable;
     Chara_unk* chara = mChara;
     if (table != 0) {
         return table->mEnd[table->mCount - 1];
@@ -984,7 +986,7 @@ ControlAttackLastOne::ControlAttackLastOne(Chara_unk* chara, const atn::Vector3&
 }
 
 // inferred: lbl_8087EFA8 through a reference (the original reloads it for the store; name invented)
-static inline RenderSetting_unk*& RenderSettingRef_unk() { return *(RenderSetting_unk**)&lbl_8087EFA8; }
+static inline atn::RenderConfig*& RenderSettingRef_unk() { return *(atn::RenderConfig**)&lbl_8087EFA8; }
 // inferred: position of a character (name invented)
 static inline const atn::Vector3& PosOf_unk(const CharaTask* c) { return c->mPos; }
 

@@ -1,3 +1,4 @@
+#include "db/CharaIdTable_unk.h"
 #include "game/Em203GreaterDaemonRed.h"
 #include "game/GameTask.h"
 #include "game/GameScene.h"
@@ -35,16 +36,16 @@ extern "C" double sin(double x);
 extern "C" int rand();
 
 // inferred: point the camera looks at (lbl_8087F430 + 0x97C, as in game/Em203GreaterDaemon.cpp)
-// inferred: the camera looks at a point (GameCamera::m910..m934; formerly the view RedLook_unk at GameTask + 0x97C)
+// inferred: the camera looks at a point (GameCamera::mTarget; formerly the view RedLook_unk at GameTask + 0x97C)
 inline void SetCameraLook_unk(GameCamera& camera, const atn::Vector3& pos, bool flag) {
-    camera.m911 = camera.m910;
-    camera.m910 = 1;
-    camera.m91C = pos;
-    camera.m934 = 0.0f;
+    camera.mTarget.m01 = camera.mTarget.m00;
+    camera.mTarget.m00 = 1;
+    camera.mTarget.mPos = pos;
+    camera.mTarget.m24 = 0.0f;
     if (flag) {
-        camera.m914 = 1;
+        camera.mTarget.m04 = 1;
     } else {
-        camera.m914 = 0;
+        camera.mTarget.m04 = 0;
     }
 }
 extern "C" GameTask* lbl_8087F430;
@@ -71,7 +72,7 @@ struct Color4f_unk {
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
                             int arg8, int arg9, float scale);
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: plays a sound
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" SkillEffectManager* lbl_8087F9E8;
@@ -401,7 +402,7 @@ void Em203GreaterDaemonRed::vf10() {
         lbl_8087F430->fn_80370AE4(0xE6, 2);
         GameTask* field = lbl_8087F430;
         field->mCamera.m834 = 0;
-        field->mCamera.m910 = 0;
+        field->mCamera.mTarget.m00 = 0;
         mPos.z = m1558.z;
         mPos = m1558;
         mRot = atn::Vector3(0.0f, 0.0f, 0.0f);
@@ -919,7 +920,7 @@ void Em203GreaterDaemonRed::fn_80297114() {
                    m15B4 == m14F4[m14C8]) {
             wchar_t text[256];
             memset(text, 0, sizeof(text));
-            fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0xD5), m60->m04);
+            fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0xD5), m60->mName);
             lbl_8087F048->fn_80109828(text);
             atn::Vector3 pos = GetNodePos_unk(mMotion.GetNodeMtx_unk("chin"));
             atn::Vector3 dir;
@@ -993,7 +994,7 @@ void Em203GreaterDaemonRed::fn_80297474() {
         } else if (mMotion.mTracks[0].m08 >= 47.0f && mMotion.mTracks[0].m08 < 48.0f) {
             wchar_t text[256];
             memset(text, 0, sizeof(text));
-            fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0xD9), m60->m04);
+            fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0xD9), m60->mName);
             lbl_8087F048->fn_80109828(text);
             fn_80239DAC(lbl_8087F3C0, this, 1002, 1);
             fn_80232B7C(this, 1002);
@@ -1264,11 +1265,11 @@ void Em203GreaterDaemonRed::fn_802992F8() {
                 m1524 = 1;
             } else {
                 field->mCamera.m834 = this;
-                field->mCamera.m91C = pos;
+                field->mCamera.mTarget.mPos = pos;
             }
         } else if (m1524 != 0) {
             field->mCamera.m834 = 0;
-            field->mCamera.m910 = 0;
+            field->mCamera.mTarget.m00 = 0;
             m1524 = 0;
         }
         float end = mMotion.mTracks[0].m08;
@@ -1298,11 +1299,11 @@ void Em203GreaterDaemonRed::fn_802995D4() {
             m1524 = 1;
         } else {
             field->mCamera.m834 = this;
-            field->mCamera.m91C = pos;
+            field->mCamera.mTarget.mPos = pos;
         }
     } else if (m1524 != 0) {
         field->mCamera.m834 = 0;
-        field->mCamera.m910 = 0;
+        field->mCamera.mTarget.m00 = 0;
         m1524 = 0;
     }
     float end = mMotion.mTracks[0].m08;
@@ -1323,11 +1324,11 @@ void Em203GreaterDaemonRed::fn_802997B8() {
             m1524 = 1;
         } else {
             field->mCamera.m834 = this;
-            field->mCamera.m91C = pos;
+            field->mCamera.mTarget.mPos = pos;
         }
     } else if (m1524 != 0) {
         field->mCamera.m834 = 0;
-        field->mCamera.m910 = 0;
+        field->mCamera.mTarget.m00 = 0;
         m1524 = 0;
     }
     float end = mMotion.mTracks[0].m08;
@@ -1422,11 +1423,11 @@ void Em203GreaterDaemonRed::fn_8029A0A8() {
         GameTask* field = lbl_8087F430;
         atn::Vector3 pos = GetNodePos_unk(mMotion.GetNodeMtx_unk("neck"));
         field->mCamera.m834 = this;
-        field->mCamera.m91C = pos;
+        field->mCamera.mTarget.mPos = pos;
         float frame = mMotion.mTracks[0].m08;
         if (frame > 30.0f) {
             field->mCamera.m834 = 0;
-            field->mCamera.m910 = 0;
+            field->mCamera.mTarget.m00 = 0;
             MotionBlurParam_unk blur = lbl_8087EFA8->m240;
             blur.mEnabled = 0;
             lbl_8087EFA8->m240 = blur;

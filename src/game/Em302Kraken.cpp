@@ -1,3 +1,4 @@
+#include "db/CharaIdTable_unk.h"
 #include "game/Em302Kraken.h"
 #include "game/GameTask.h"
 #include "chr/ControlStickByQuark.h"
@@ -40,13 +41,13 @@ extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
 extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int arg); // inferred: stops the sound
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-// inferred: makes the camera look at a point (GameCamera::m910..m934, as in game/EnemyTrista.cpp); names invented
+// inferred: makes the camera look at a point (GameCamera::mTarget, as in game/EnemyTrista.cpp); names invented
 inline void SetCameraLook_unk(GameCamera& camera, const atn::Vector3& pos, bool flag) {
-    camera.m911 = camera.m910;
-    camera.m910 = 1;
-    camera.m91C = pos;
-    camera.m934 = 0.0f;
-    camera.m914 = flag ? 1 : 0;
+    camera.mTarget.m01 = camera.mTarget.m00;
+    camera.mTarget.m00 = 1;
+    camera.mTarget.mPos = pos;
+    camera.mTarget.m24 = 0.0f;
+    camera.mTarget.m04 = flag ? 1 : 0;
 }
 extern "C" GameTask* lbl_8087F430;
 struct ColliManager_unk;
@@ -464,11 +465,11 @@ void Em302Kraken::vf10() {
                     m165C = 1;
                 } else {
                     field->mCamera.m834 = this;
-                    field->mCamera.m91C = pos;
+                    field->mCamera.mTarget.mPos = pos;
                 }
             } else if (m165C != 0) {
                 field->mCamera.m834 = 0;
-                field->mCamera.m910 = 0;
+                field->mCamera.mTarget.m00 = 0;
                 m165C = 0;
             }
         }
@@ -941,7 +942,7 @@ void Em302Kraken::fn_802DAA38() {
         }
         wchar_t text[256];
         memset(text, 0, sizeof(text));
-        fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x12D), m60->m04);
+        fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x12D), m60->mName);
         lbl_8087F048->fn_80109828(text);
     }
     if (m14C4 > 20 && m14C4 <= 90) {
@@ -986,7 +987,7 @@ void Em302Kraken::fn_802DAA38() {
             lbl_8087F048->fn_80108C10(&damage, pos, 0, this, 0, 0);
             wchar_t text[256];
             memset(text, 0, sizeof(text));
-            fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x12F), m60->m04);
+            fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x12F), m60->mName);
             lbl_8087F048->fn_80109828(text);
         }
         Reset_unk();
@@ -1225,7 +1226,7 @@ void Em302Kraken::fn_802DC014() {
     PlayEffectAt_unk(this, 21, &m1570, mPos + atn::Vector3(0.0f, 70.0f, 0.0f), 1.0f);
     wchar_t text[256];
     memset(text, 0, sizeof(text));
-    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x135), m60->m04);
+    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x135), m60->mName);
     lbl_8087F048->fn_80109828(text);
 }
 
@@ -1248,7 +1249,7 @@ void Em302Kraken::fn_802DC1C0() {
     m15C8 = lbl_807C7030;
     wchar_t text[256];
     memset(text, 0, sizeof(text));
-    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x137), m60->m04);
+    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x137), m60->mName);
     lbl_8087F048->fn_80109828(text);
 }
 
@@ -1424,7 +1425,7 @@ void Em302Kraken::fn_802DCA34(int state, int count) {
         for (unsigned int i = 0; i < targets.size(); i++) {
             targets[i]->fn_80166760();
         }
-        fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x139), m60->m04);
+        fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x139), m60->mName);
         lbl_8087F048->fn_80109828(text);
         break;
     case 0:
@@ -1432,7 +1433,7 @@ void Em302Kraken::fn_802DCA34(int state, int count) {
             targets[i]->mStatus.fn_80133130(1, 900, 0);
             targets[i]->fn_80167F1C();
         }
-        fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x13B), m60->m04);
+        fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x13B), m60->mName);
         lbl_8087F048->fn_80109828(text);
         break;
     case 3:
@@ -1495,7 +1496,7 @@ void Em302Kraken::fn_802DD1B4(int level) {
     }
     wchar_t text[256];
     memset(text, 0, sizeof(text));
-    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x13D), m60->m04);
+    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x13D), m60->mName);
     lbl_8087F048->fn_80109828(text);
 }
 
@@ -1517,7 +1518,7 @@ void Em302Kraken::fn_802DDA90() {
     }
     wchar_t text[256];
     memset(text, 0, sizeof(text));
-    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x13F), m60->m04);
+    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x13F), m60->mName);
     lbl_8087F048->fn_80109828(text);
 }
 

@@ -13,14 +13,7 @@ extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" int rand();
 
-// inferred: row of the collision attribute table (names invented)
-struct ColliAttrData_unk {
-    char mSe[3][0x20]; // 0x00: sound names
-    char mEffect[1];   // 0x60: effect file name
-};
-extern "C" ColliAttrData_unk* fn_8020B1E0(int id);
-extern "C" int fn_8020B208(int kind); // inferred: sound index of a kind
-extern "C" int fn_8020B27C(int kind); // inferred: effect index of a kind
+#include "db/ColliAttrTable_unk.h"
 
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
@@ -161,12 +154,12 @@ void ColliAttrManager::fn_80183FFC(int index, int id) {
     ASSERT_UNK(index >= 0);
     ASSERT_UNK(index < mEntries.mSize);
     ASSERT_UNK(id >= 0);
-    ColliAttrData_unk* data = fn_8020B1E0(id);
+    ColliAttrEntry_unk* data = fn_8020B1E0(id);
     if (data != 0) {
         mEntries[index].mId = id;
         char path[0x20];
-        sprintf(path, "/effect/%s", data->mEffect);
-        if (data->mEffect[0] != 0) {
+        sprintf(path, "/effect/%s", data->mEff);
+        if (data->mEff[0] != 0) {
             mEntries[index].mRes->LoadRequest(path);
         }
         for (int i = 0; i < 3; i++) {
@@ -194,7 +187,7 @@ atn::EffFile* ColliAttrManager::fn_801840D8(int id, int index) {
     return 0;
 }
 
-void ColliAttrManager::fn_8018412C(int kind, CharaTask* chara, int useNode, int node, const atn::Vector3* ofs) {
+void ColliAttrManager::fn_8018412C(const char* kind, CharaTask* chara, int useNode, int node, const atn::Vector3* ofs) {
     fn_80184188(fn_8020B27C(kind), chara, useNode, node, ofs);
 }
 
@@ -235,7 +228,7 @@ void ColliAttrManager::fn_80184188(int index, CharaTask* chara, int useNode, int
     }
 }
 
-void ColliAttrManager::fn_80184548(int kind, CharaTask* chara, int useNode, int node, const atn::Vector3* ofs,
+void ColliAttrManager::fn_80184548(const char* kind, CharaTask* chara, int useNode, int node, const atn::Vector3* ofs,
                                    int side, float volume) {
     int index = fn_8020B208(kind);
     if (mEnabled == 0) {

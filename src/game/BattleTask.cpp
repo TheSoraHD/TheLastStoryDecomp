@@ -1,6 +1,8 @@
 // game/BattleTask.cpp (0x800F13BC-0x8010D98C): battle manager (BattleTask, HomingBullet). Only the
 // effect start/stop functions are reconstructed so far.
+#include "db/CharaIdTable_unk.h"
 #include "game/BattleTask.h"
+#include "MP/Manager2.h"
 #include "game/BattleTarget_unk.h"
 #include "db/ItemParam_unk.h"
 #include "db/WeaponParam_unk.h"
@@ -66,28 +68,11 @@
 
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" GameConfig_unk* lbl_8087F0A8;
-extern "C" void* fn_80210220(int id); // inferred: record of an attract-hate parameter (as in game/CharaTask.cpp)
+#include "db/HateParam_unk.h" // fn_80210220: row of the hate parameters
 extern "C" PlayerManager* lbl_8087F8A0;
 extern "C" GameTask* lbl_8087F430;
 extern "C" int rand();
-// inferred: multiplayer manager (as Arena_unk of game/CharaTask.cpp); only the member used here
-struct Arena_unk {
-    unsigned char m000[0x4FC];
-    int m4FC; // inferred: state (0x1E: in play; fn_801004FC)
-    unsigned char m500[0x50C - 0x500];
-    int m50C; // inferred: compared with 5 by fn_8010220C
-    unsigned char m510[0x540 - 0x510];
-    int m540; // inferred: mode (2: teams)
-    // inferred: modes 0 and 1 (name invented)
-    bool IsFreeMode_unk() const {
-        bool r = true;
-        if (m540 != 0 && m540 != 1) {
-            r = false;
-        }
-        return r;
-    }
-};
-extern "C" Arena_unk* lbl_8087F610; // inferred: multiplayer manager (null in single player)
+extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
 extern "C" atn::EfpFile* fn_800EFBC4(int id); // inferred: battle effect of row `id`
 extern "C" atn::EfpFile* fn_800EFDA0(int id); // inferred: skill effect of row `id`
 extern "C" const char* fn_800EFE3C(int id);   // inferred: sound of row `id`
@@ -1644,10 +1629,10 @@ void BattleTask::fn_800F72F4(BattleCharaTask* chara, int arg) {
         if ((marker->mFlags & 0x10) != 0x10) {
             fn_800F7F98(fn_800F7FA0(), 1);
             fn_800F7FA8(fn_800F7FA0(), marker, 0);
-            fn_8023A680(fn_800F7FA0(), (EffectRes_unk*)&mAppearLine.mBase, -1, 5, (int)marker, 0, 0, 0, 0, -1, 1, 1.0f);
-            fn_8023A680(fn_800F7FA0(), (EffectRes_unk*)&mAppearLine.mHead, -1, 5, (int)&marker->mMtx2, 0, 0, 0, 0, -1, 1, 2.0f);
+            fn_8023A680(fn_800F7FA0(), &mAppearLine.mBase, -1, 5, (int)marker, 0, 0, 0, 0, -1, 1, 1.0f);
+            fn_8023A680(fn_800F7FA0(), &mAppearLine.mHead, -1, 5, (int)&marker->mMtx2, 0, 0, 0, 0, -1, 1, 2.0f);
             if (((Player_unk*)chara)->GetM146C_unk() == 0x12 || ((Player_unk*)chara)->GetM146C_unk() == 0x11) {
-                fn_8023A680(fn_800F7FA0(), (EffectRes_unk*)&mAppearLine.mBase, -1, 5, (int)marker, 0, 0, 0, 0, -1, 1, 1.0f);
+                fn_8023A680(fn_800F7FA0(), &mAppearLine.mBase, -1, 5, (int)marker, 0, 0, 0, 0, -1, 1, 1.0f);
             }
             fn_800F7F98(fn_800F7FA0(), 0);
         }
@@ -1776,8 +1761,8 @@ void BattleTask::fn_800F72F4(BattleCharaTask* chara, int arg) {
         fn_800F7F98(fn_800F7FA0(), 1);
         fn_800F84D0(fn_800F7FA0(), 5);
         fn_800F7FA8(fn_800F7FA0(), marker, 0);
-        fn_8023A680(fn_800F7FA0(), (EffectRes_unk*)&res[0], -1, 5, (int)marker, 0, 0, (const EffectColor_unk*)&color, 0, -1, 1, 1.0f);
-        fn_8023A680(fn_800F7FA0(), (EffectRes_unk*)&res[1], -1, 5, (int)&marker->mMtx2, 0, 0, (const EffectColor_unk*)&color, 0, -1, 1,
+        fn_8023A680(fn_800F7FA0(), &res[0], -1, 5, (int)marker, 0, 0, (const EffectColor_unk*)&color, 0, -1, 1, 1.0f);
+        fn_8023A680(fn_800F7FA0(), &res[1], -1, 5, (int)&marker->mMtx2, 0, 0, (const EffectColor_unk*)&color, 0, -1, 1,
                     1.0f);
         fn_800F84D0(fn_800F7FA0(), 0);
         fn_800F7F98(fn_800F7FA0(), 0);
@@ -2373,7 +2358,7 @@ int BattleTask::fn_800FAB80(CharaTask* attacker, HitInfo_unk* data, int id, cons
             msg.mType = power;
             msg.mDir = d;
             msg.mPos = *pos;
-            *(HitInfo_unk**)msg.m2C = data; // inferred: the hit data of the bullet
+            msg.mSkill = data; // inferred: the hit data of the bullet
             msg.mSender = attacker;
             switch (gimmick->m50) {
             case 1:
@@ -3164,7 +3149,7 @@ inline bool IsNoHead_unk(CharaTask* chara) {
     if (chara == 0) {
         return false;
     }
-    CharaInfo_unk* info = chara->m60;
+    CharaIdEntry_unk* info = chara->m60;
     if (info == 0) {
         return false;
     }
@@ -3284,7 +3269,7 @@ int BattleTask::fn_800FDF14(BattleCalcParam_unk* p) {
                                 entry->m92E = 1;
                                 fn_80109864((SpEffect_unk*)attacker->mStatus.fn_80133EE8(0x3C), attacker);
                                 wchar_t text[256];
-                                fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x1F), attacker->GetInfo_unk()->m04, data->mName, count);
+                                fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x1F), attacker->GetInfo_unk()->mName, data->mName, count);
                                 if (lbl_8087F0A8->m06C > 0 && LogMessageTask::sInstance != 0) {
                                     LogMessageTask::sInstance->fn_8047961C(text, -0x3301, 0, 0);
                                 }
@@ -3414,7 +3399,7 @@ int BattleTask::fn_800FDF14(BattleCalcParam_unk* p) {
         HitDamage_unk damage;
         damage.mDamage = heal;
         attacker->mStatus.fn_8012DF7C(damage.mDamage, 0, 0);
-        if (lbl_8087F0A8->mShowPlayerUI != 0 && p->m90 != 0) {
+        if (lbl_8087F0A8->mUI.mShowPlayerUI != 0 && p->m90 != 0) {
             if (heal != m3E2F8) {
                 m3E2F4->Rewind_unk();
                 m3E2F8 = heal;
@@ -3872,7 +3857,7 @@ int BattleTask::fn_801004FC(BattleTarget_unk* out, CharaTask* chara, const atn::
     if (found < 0) {
         return 0;
     }
-    if (lbl_8087F610 != 0 && lbl_8087F610->m4FC != 0x1E) {
+    if (lbl_8087F610 != 0 && lbl_8087F610->mStateVar.mValue != 0x1E) {
         return 0;
     }
     out->mChara = target;
@@ -4067,7 +4052,7 @@ void BattleTask::fn_80101434(const atn::Vector3* pos, const atn::Vector3* rot, i
     if (flag) {
         fn_800F7FA0()->mSystem.m78 = 1;
     }
-    fn_8023A680(fn_800F7FA0(), (EffectRes_unk*)&mHitEff[level - 1][kind], -1, 0, 0, pos, rot, 0, 0, -1, 1, 1.0f);
+    fn_8023A680(fn_800F7FA0(), &mHitEff[level - 1][kind], -1, 0, 0, pos, rot, 0, 0, -1, 1, 1.0f);
     if (flag) {
         fn_800F7FA0()->mSystem.m78 = 0;
     }
@@ -4092,15 +4077,15 @@ void BattleTask::fn_80101524(const atn::Vector3* pos, const atn::Vector3* rot, u
     }
     if (added & 1) {
         fn_80232B7C((unsigned int)this, 0);
-        fn_8023A680(lbl_8087F3C0, (EffectRes_unk*)&mEff36594[0], -1, 0, 0, pos, rot, 0, 0, -1, 1, 1.0f);
+        fn_8023A680(lbl_8087F3C0, &mEff36594[0], -1, 0, 0, pos, rot, 0, 0, -1, 1, 1.0f);
     }
     if (added & 0x400000) {
         fn_80232B7C((unsigned int)this, 0);
-        fn_8023A680(lbl_8087F3C0, (EffectRes_unk*)&mEff36594[1], -1, 0, 0, pos, rot, 0, 0, -1, 1, 1.0f);
+        fn_8023A680(lbl_8087F3C0, &mEff36594[1], -1, 0, 0, pos, rot, 0, 0, -1, 1, 1.0f);
     }
     if (added & 0x40) {
         fn_80232B7C((unsigned int)this, 0);
-        fn_8023A680(lbl_8087F3C0, (EffectRes_unk*)&mEff36594[2], -1, 0, 0, pos, rot, 0, 0, -1, 1, 1.0f);
+        fn_8023A680(lbl_8087F3C0, &mEff36594[2], -1, 0, 0, pos, rot, 0, 0, -1, 1, 1.0f);
     }
     if ((added & 0x1800000) && chara != 0) {
         fn_80232B7C((unsigned int)this, 0);
@@ -4147,7 +4132,7 @@ void BattleTask::fn_801018E4(BattleCalcParam_unk* param) {
     if (chara != 0 && (chara->mStatus.m0C & 0x20) == 0x20) {
         int level = attacker != 0 ? attacker->fn_8017A160() : 0;
         fn_80232B7C((unsigned int)this, 0);
-        fn_8023A680(lbl_8087F3C0, (EffectRes_unk*)&mEff36558[level], -1, 0, 0, &param->m1C, &rot, 0, 0, -1, 1,
+        fn_8023A680(lbl_8087F3C0, &mEff36558[level], -1, 0, 0, &param->m1C, &rot, 0, 0, -1, 1,
                     1.0f);
         return;
     }
@@ -4161,14 +4146,14 @@ void BattleTask::fn_801018E4(BattleCalcParam_unk* param) {
             return;
         }
         fn_80232B7C((unsigned int)this, 0);
-        fn_8023A680(lbl_8087F3C0, (EffectRes_unk*)&mHitEff[effect - 1][5], -1, 0, 0, &param->m1C, &rot,
+        fn_8023A680(lbl_8087F3C0, &mHitEff[effect - 1][5], -1, 0, 0, &param->m1C, &rot,
                     0, 0, -1, 1, 1.0f);
         return;
     }
     int strong = (param->m0C >> 7) & 1;
     int level = attacker != 0 ? attacker->fn_8017A160() : 0;
     fn_80232B7C((unsigned int)this, 0);
-    fn_8023A680(lbl_8087F3C0, strong ? (EffectRes_unk*)&mEff36558[level] : (EffectRes_unk*)&mEff3651C[level], -1, 0,
+    fn_8023A680(lbl_8087F3C0, strong ? &mEff36558[level] : &mEff3651C[level], -1, 0,
                 0, &param->m1C, &rot, 0, 0, -1, 1, 1.0f);
 }
 
@@ -4298,9 +4283,9 @@ extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
 extern "C" float fn_800A56A8(void* pad, int port, int axis, int arg); // inferred: stick axis
 extern "C" atn::Vector2_unk lbl_807C7028; // inferred: zero 2D vector (atn/Math_unk.cpp)
 // inferred: playing with less than 5 ... (m50C) in multiplayer (inlined; name invented)
-inline bool IsReticleShown_unk(Arena_unk* arena) {
+inline bool IsReticleShown_unk(MP::Manager2* arena) {
     bool r = false;
-    if (arena->m4FC == 0x1E && arena->m50C < 5) {
+    if (arena->mStateVar.mValue == 0x1E && arena->m50C < 5) {
         r = true;
     }
     return r;
@@ -4413,11 +4398,6 @@ void BattleTask::fn_801028E4(CharaTask* chara, CharaTask* other, int value) {
     }
 }
 
-// inferred: entry of db/HateParam_unk (0x80210220); only the field read here (the type is local to that file)
-struct HateParamView_unk {
-    unsigned char m00[0x34];
-    float m34; // inferred: distance at which the attack hate falls to `base`
-};
 
 // inferred: hate added by an attack of `target` with damage `damage` (only from 100000 and outside multiplayer):
 // 200, or with `base` >= 0 from 200 at distance 0 down to `base` at HateParam m34, for `chara` or, without it,
@@ -4426,7 +4406,7 @@ struct HateParamView_unk {
 void BattleTask::fn_80102A40(CharaTask* chara, CharaTask* target, int damage, int base) {
     if (lbl_8087F610 == 0 && damage >= 100000) {
         int value = 200;
-        HateParamView_unk* param = (HateParamView_unk*)fn_80210220(lbl_8087F0A8->mParamIndex);
+        HateParamEntry_unk* param = fn_80210220(lbl_8087F0A8->mParamIndex);
         int a = FindChara_unk(chara);
         int b = FindChara_unk(target);
         if (b < 0) {
@@ -5059,13 +5039,8 @@ void BattleTask::fn_80105510(int value) {
     }
 }
 
-// inferred: next character of the FriendManager list (as game/AiTarget.cpp); names invented
-struct BattleFriendNode_unk {
-    unsigned char m0000[0x14AC];
-    BattleCharaTask* mNext;
-};
 inline BattleCharaTask* NextFriend_unk(BattleCharaTask* chara) {
-    return ((BattleFriendNode_unk*)chara)->mNext;
+    return static_cast<PlayerTask*>(chara)->mNext; // inferred: the friends are PlayerTask
 }
 
 // inferred: draws the target lines of the frame (option SetConfig::mBattleDrawHateLine: 1 only while the leader
@@ -5405,7 +5380,7 @@ void BattleTask::fn_8010743C(const atn::Vector3* pos, int changed, float f) {
         EffectColor_unk color = m3E304;
         color.a = m3E2FC;
         fn_80232B7C((unsigned int)&m389F4, 0);
-        fn_8023A680(lbl_8087F3C0, (EffectRes_unk*)&m389F4, -1, 6, (int)pos, 0, 0, &color, 0, -1, 1, f / 15.0f);
+        fn_8023A680(lbl_8087F3C0, &m389F4, -1, 6, (int)pos, 0, 0, &color, 0, -1, 1, f / 15.0f);
     }
     lbl_8087F3C0->mSystem.mReplaying = 0;
 }
@@ -5801,8 +5776,8 @@ void BattleTask::fn_80108A5C(CharaTask* chara, const atn::Vector3* dir) {
 }
 
 // inferred: the early return as !(a) || !(b) gives the bne over a blr of the original
-extern "C" void* fn_804EB7C4(Arena_unk* arena, CharaTask* chara); // inferred: player of a multiplayer session
-extern "C" void* fn_804EB814(Arena_unk* arena, CharaTask* chara); // inferred: team of a multiplayer session
+extern "C" void* fn_804EB7C4(MP::Manager2* arena, CharaTask* chara); // inferred: player of a multiplayer session
+extern "C" void* fn_804EB814(MP::Manager2* arena, CharaTask* chara); // inferred: team of a multiplayer session
 extern "C" int swprintf(wchar_t* s, unsigned int n, const wchar_t* format, ...);
 
 // inferred: the kind of damage has a popup (inlined); name invented
@@ -5811,7 +5786,7 @@ inline bool IsPopupKind_unk(int kind) {
 }
 
 // inferred: typed reference to the multiplayer manager (the original reloads lbl_8087F610 before its mode test)
-static inline Arena_unk*& ArenaRef_unk() { return *(Arena_unk**)&lbl_8087F610; }
+static inline MP::Manager2*& ArenaRef_unk() { return *(MP::Manager2**)&lbl_8087F610; }
 
 // inferred: shows the damage popup of `damage` dealt by `attacker` to `chara` at `pos`, unless the options hide the
 // popups of that side. called by other files
@@ -5830,7 +5805,7 @@ void BattleTask::fn_80108C10(DamageResult_unk* damage, const atn::Vector3& pos, 
     } else {
         PlayerTask* head = lbl_8087F8A0 != 0 ? lbl_8087F8A0->mHead : 0;
         if (attacker != 0 && !attacker->mFlag2) {
-            if (ArenaRef_unk()->m540 != 2) {
+            if (ArenaRef_unk()->mMode != 2) {
                 if (head != 0) {
                     if (chara != 0 && chara->fn_8016F3D0(head, 1) && SetConfig::sInstance->mDrawFriendPopup == 0) {
                         return;
@@ -5950,12 +5925,7 @@ void BattleTask::fn_80108F38(const atn::Vector3* pos, int status) {
     }
 }
 
-// inferred: status effect data (its name at +0xC)
-struct BattleState_unk {
-    unsigned char m00[0xC];
-    const wchar_t* mName;
-};
-extern "C" BattleState_unk* fn_8021AF50(int id);
+#include "db/SkillGrowth_unk.h"
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 
@@ -6020,23 +5990,23 @@ void BattleTask::fn_801092C8(int id, CharaTask* chara, int value, int arg) {
     case 10:
     case 11:
     case 0x16:
-        fn_800DD3FC(text, lbl_8087F1E4->GetPair_unk(def->mMsg), chara->GetInfo_unk()->m04);
+        fn_800DD3FC(text, lbl_8087F1E4->GetPair_unk(def->mMsg), chara->GetInfo_unk()->mName);
         break;
     case 0xC:
     case 0xD: {
         HitInfo_unk* skill = fn_80219E6C(value);
         if (skill != 0 && chara != 0 && chara->m60 != 0) {
-            fn_800DD3FC(text, lbl_8087F1E4->GetPair_unk(def->mMsg), chara->GetInfo_unk()->m04, skill->m08);
+            fn_800DD3FC(text, lbl_8087F1E4->GetPair_unk(def->mMsg), chara->GetInfo_unk()->mName, skill->m08);
         } else {
             fn_800DD3FC(text, lbl_8087F1E4->GetPair_unk(0x18), value);
         }
         break;
     }
     case 0xE: {
-        BattleState_unk* state = fn_8021AF50(value);
+        SkillGrowth_unk* state = fn_8021AF50(value);
         if (state != 0 && chara != 0 && chara->m60 != 0) {
-            fn_800DD3FC(text, lbl_8087F1E4->GetPair_unk(def->mMsg), chara->GetInfo_unk()->m04,
-                        state->mName != 0 ? state->mName : lbl_808813D0);
+            fn_800DD3FC(text, lbl_8087F1E4->GetPair_unk(def->mMsg), chara->GetInfo_unk()->mName,
+                        state->mName.c_str());
         } else {
             fn_800DD3FC(text, lbl_8087F1E4->GetPair_unk(0x18), value);
         }
@@ -6044,7 +6014,7 @@ void BattleTask::fn_801092C8(int id, CharaTask* chara, int value, int arg) {
     }
     case 0x10:
         if (chara != 0 && chara->m60 != 0) {
-            fn_800DD3FC(text, lbl_8087F1E4->GetPair_unk(def->mMsg), chara->GetInfo_unk()->m04, value);
+            fn_800DD3FC(text, lbl_8087F1E4->GetPair_unk(def->mMsg), chara->GetInfo_unk()->mName, value);
         }
         break;
     case 0x11:
@@ -6061,13 +6031,13 @@ void BattleTask::fn_801092C8(int id, CharaTask* chara, int value, int arg) {
     case 0x1D:
     case 0x1E:
     case 0x1F:
-        fn_800DD3FC(text, lbl_8087F1E4->GetPair_unk(def->mMsg), chara->GetInfo_unk()->m04, value);
+        fn_800DD3FC(text, lbl_8087F1E4->GetPair_unk(def->mMsg), chara->GetInfo_unk()->mName, value);
         break;
     case 0x14: {
-        BattleState_unk* state = fn_8021AF50(value);
+        SkillGrowth_unk* state = fn_8021AF50(value);
         if (chara != 0 && chara->m60 != 0 && state != 0) {
-            fn_800DD3FC(text, lbl_8087F1E4->GetPair_unk(def->mMsg), chara->GetInfo_unk()->m04,
-                        state->mName != 0 ? state->mName : lbl_808813D0);
+            fn_800DD3FC(text, lbl_8087F1E4->GetPair_unk(def->mMsg), chara->GetInfo_unk()->mName,
+                        state->mName.c_str());
         }
         break;
     }
@@ -6097,7 +6067,7 @@ void BattleTask::fn_80109864(SpEffect_unk* effect, CharaTask* chara) {
     wchar_t name[0x100];
     memset(name, 0, sizeof(name));
     if (fn_8021BE98(name, effect)) {
-        fn_800DD3FC(text, format, chara->GetInfo_unk()->m04, name);
+        fn_800DD3FC(text, format, chara->GetInfo_unk()->mName, name);
     }
     if (text[0] != 0) {
         LogMessageTask::sInstance->fn_8047961C(text, -0x333334, 2, 0);
@@ -7134,7 +7104,7 @@ void BattleTask::fn_8010CF28(int kind, CharaTask* chara, CharaTask* target) {
         wchar_t text[256];
         ItemParamEntry_unk* data = fn_80211480(got);
         if (data != 0) {
-            fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x1F), chara->GetInfo_unk()->m04, data->mName, count);
+            fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x1F), chara->GetInfo_unk()->mName, data->mName, count);
         } else {
             fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x2F), got);
         }

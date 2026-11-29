@@ -1,4 +1,5 @@
 #include "db/CharaIdTable_unk.h"
+#include "db/MemberList_unk.h"
 #include "game/GameTask.h"
 #include "game/ShopBuySell.h"
 #include "game/Inventory.h"
@@ -56,12 +57,6 @@ extern "C" int fn_80444BE8(Inventory* party, ItemParamEntry_unk* item);
 extern "C" int fn_80444C48(Inventory* party);
 extern "C" ShopUV_unk fn_80444C50(Inventory* party, int icon);
 extern "C" GameTask* lbl_8087F430;
-// inferred: members of the party (fn_80217D9C); flags at 0x0C
-struct ShopMembers_unk {
-    unsigned char m00[0x0C];
-    unsigned char mIn[8];
-};
-extern "C" ShopMembers_unk* fn_80217D9C(int progress);
 extern "C" void fn_804A39EC(ShopD2A_unk* anime, int arg1, int repeat, float frame, float speed);
 
 // inferred: message ids of the parameters (weapon: 0, 4, 2; armour: 1, 3, 2)
@@ -507,10 +502,10 @@ void ShopBuySell::fn_80586620(int id) {
         mStatusBase->mFlags &= ~4;
         int slot = 0;
         fn_805866F4(id, 0, slot++);
-        ShopMembers_unk* members = fn_80217D9C(lbl_8087F430->m10D0);
+        MemberList_unk* members = fn_80217D9C(lbl_8087F430->m10D0);
         if (members != 0) {
             for (unsigned int i = 1; i < 7; i++) {
-                if (members->mIn[i] != 0) {
+                if (members->mCampMembers[i] != 0) {
                     fn_805866F4(id, i, slot++);
                 }
             }

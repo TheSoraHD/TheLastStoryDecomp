@@ -1,4 +1,5 @@
 #include "Event/Manager.h"
+#include "db/HateParam_unk.h"
 #include "game/PopupTask.h"
 #include "atn/EffectSystem_unk.h"
 #include "game/GameCamera.h"
@@ -53,7 +54,6 @@ extern "C" void fn_804776F4(atn::LH_MotionSet* set, atn::Model* model); // infer
 extern "C" BattleTask* lbl_8087F048;
 // inferred: colour as four floats (as in game/CharaTask.cpp)
 typedef EffectColor_unk Color4f_unk;
-extern "C" void* fn_80210220(int id); // inferred: record of the parameters (result unused here)
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 // inferred: state checks of CharaTask written with a result flag (the original materializes each bool);
 // names invented
@@ -116,9 +116,11 @@ extern "C" bool* fn_802185F4(); // inferred: motions in use
 extern "C" void fn_80477694(atn::LH_MotionSet* set, const char* path);
 extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes the task
 // inferred: multiplayer session (lbl_8087F610)
-struct MpSession_unk;
-extern "C" MpSession_unk* lbl_8087F610;
-extern "C" int fn_804EB1AC(MpSession_unk* session);
+namespace MP {
+struct Manager2; // MP/Manager2.h
+}
+extern "C" MP::Manager2* lbl_8087F610;
+extern "C" int fn_804EB1AC(MP::Manager2* session);
 extern "C" int fn_8021446C(int index, int arg); // inferred: entry of the level equipment table
 
 // inferred: sound effects of the battle (names invented; 0 lock-on, 2 death, 4 crossbow selection)
@@ -223,12 +225,6 @@ struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
 atn::Vector3 fn_8017C9AC(CharaTask* chara); // inferred: position of the character's eyes
 
-// inferred: record of the parameters of fn_80210220 (as Record80210220_unk in chr/ControlAttractHateCharge.cpp)
-struct ParamRecord_unk {
-    unsigned char m00[0x48];
-    int m48;
-    int m4C;
-};
 // inferred: skill effect manager (lbl_8087F9E8, as in gmk/HealPoint.cpp)
 extern "C" SkillEffect* fn_8059B66C(void* mgr, HitInfo_unk* skill, CharaTask* user, CharaTask* target,
                                     const atn::Vector3* pos, const atn::Vector3* rot,
@@ -265,7 +261,7 @@ void BattleCharaTask::fn_800E2FE0() {
             case 5:
                 if (lbl_8087F430 != 0 && lbl_8087F430->m54E4 == 0) {
                     GameConfig_unk* config = lbl_8087F0A8;
-                    ParamRecord_unk* rec = (ParamRecord_unk*)fn_80210220(config->mParamIndex);
+                    HateParamEntry_unk* rec = fn_80210220(config->mParamIndex);
                     CharaShade_unk shade;
                     shade.m04 = rec->m48;
                     shade.m08 = rec->m4C;

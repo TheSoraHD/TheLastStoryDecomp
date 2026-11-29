@@ -30,8 +30,10 @@ extern "C" int fn_800DC12C(const char* s); // inferred: string to int
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
-struct Arena_unk;
-extern "C" Arena_unk* lbl_8087F610; // inferred: arena session
+namespace MP {
+struct Manager2; // MP/Manager2.h
+}
+extern "C" MP::Manager2* lbl_8087F610; // inferred: arena session
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 // inferred: equipment of an arena character (local view as in game/CharaTask.cpp, names invented)
@@ -42,7 +44,7 @@ struct ArenaEquip_unk {
     unsigned int mOptions; // inferred: option bits
     int mPalettes[8];      // 0x0C: inferred: palette of each colour slot
 };
-extern "C" ArenaEquip_unk* fn_804EB650(Arena_unk* arena, ::CharaTask* chara, int slot);
+extern "C" ArenaEquip_unk* fn_804EB650(MP::Manager2* arena, ::CharaTask* chara, int slot);
 // inferred: db/OptionParts_unk.cpp
 struct OptionColorOut_unk;
 extern "C" void fn_8020C4C8(int* palettes, OptionParts_unk* parts, OptionColorOut_unk* out);

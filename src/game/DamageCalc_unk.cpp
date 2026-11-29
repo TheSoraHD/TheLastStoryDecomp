@@ -44,34 +44,11 @@ extern "C" int fn_8004ED34(void* world, void* result, const atn::Vector3* from, 
 #include "atn/net/Manager.h"
 extern "C" atn::net::Manager* lbl_8087F628;
 
-// inferred: player of a multiplayer session (fn_804EB7C4)
-struct MpPlayer_unk {
-    unsigned char m000[0xD0];
-    unsigned int mD0_31 : 1; // inferred: present
-    unsigned int mD0_30 : 1;
-    unsigned int mD0_29_0 : 30;
-    unsigned char mD4[0xD4C - 0xD4];
-    unsigned int mD4C; // inferred: flags (0x400, 0x800: no damage)
-};
-// inferred: team of a multiplayer session (fn_804EB814)
-struct MpTeam_unk {
-    unsigned char m000[0xB0];
-    unsigned int mB0_31 : 1;
-    unsigned int mB0_30_0 : 31;
-};
-// inferred: multiplayer session (lbl_8087F610, see MP/D2AMpMenuCockpit.cpp)
-struct MpSession_unk {
-    unsigned char m0000[0x50C];
-    int m50C;
-    unsigned char m0510[0x540 - 0x510];
-    int m540; // inferred: game mode
-    unsigned char m0544[0x99BC - 0x544];
-    bool m99BC; // inferred: the damage is applied locally
-};
-extern "C" MpSession_unk* lbl_8087F610;
-extern "C" MpPlayer_unk* fn_804EB7C4(MpSession_unk* session, CharaTask* chara);
-extern "C" MpTeam_unk* fn_804EB814(MpSession_unk* session, CharaTask* chara);
-extern "C" int fn_804EB4AC(MpSession_unk* session, MpPlayer_unk* player);
+#include "MP/Manager2.h"
+extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
+extern "C" PPPlayer_unk* fn_804EB7C4(MP::Manager2* session, CharaTask* chara);
+extern "C" PPCharaEntry_unk* fn_804EB814(MP::Manager2* session, CharaTask* chara);
+extern "C" int fn_804EB4AC(MP::Manager2* session, PPPlayer_unk* player);
 
 #include "game/HitEvent_unk.h"
 
@@ -444,7 +421,7 @@ int fn_8003F538(HitInfo_unk* data, CharaStatus* attacker, CharaStatus* target, u
         if (lbl_8087F610->m50C != 0) {
             result = 0;
         } else if (target->mChara != 0) {
-            MpPlayer_unk* player = fn_804EB7C4(lbl_8087F610, target->mChara);
+            PPPlayer_unk* player = fn_804EB7C4(lbl_8087F610, target->mChara);
             if (player != 0 && ((player->mD4C & 0x400) || (player->mD4C & 0x800))) {
                 result = 0;
             }
@@ -759,26 +736,26 @@ int fn_80040B44(DamageResult_unk* result, HitInfo_unk* data, CharaStatus* attack
                 if (chara != 0) {
                     CharaTask* other = attacker->mChara;
                     fn_804EB7C4(lbl_8087F610, other);
-                    MpPlayer_unk* player = fn_804EB7C4(lbl_8087F610, chara);
-                    int mode = lbl_8087F610->m540;
+                    PPPlayer_unk* player = fn_804EB7C4(lbl_8087F610, chara);
+                    int mode = lbl_8087F610->mMode;
                     if (mode == 1 || !mode) {
-                        if (player != 0 && player->mD0_31 == 1 &&
-                            (player->mD0_30 == 1 || fn_804EB4AC(lbl_8087F610, player) != 0)) {
+                        if (player != 0 && player->mFlags.mActive == 1 &&
+                            (player->mFlags.m30 == 1 || fn_804EB4AC(lbl_8087F610, player) != 0)) {
                             local = true;
                         }
                     } else {
                         fn_804EB814(lbl_8087F610, other);
-                        MpTeam_unk* team = fn_804EB814(lbl_8087F610, chara);
+                        PPCharaEntry_unk* team = fn_804EB814(lbl_8087F610, chara);
                         if (other != 0) {
-                            if ((player != 0 && player->mD0_31 == 1 &&
-                                 (player->mD0_30 == 1 || fn_804EB4AC(lbl_8087F610, player) != 0)) ||
-                                (team != 0 && team->mB0_31 == 1)) {
+                            if ((player != 0 && player->mFlags.mActive == 1 &&
+                                 (player->mFlags.m30 == 1 || fn_804EB4AC(lbl_8087F610, player) != 0)) ||
+                                (team != 0 && team->mActive == 1)) {
                                 local = true;
                             }
                         } else {
-                            if ((player != 0 && player->mD0_31 == 1 &&
-                                 (player->mD0_30 == 1 || fn_804EB4AC(lbl_8087F610, player) != 0)) ||
-                                (team != 0 && team->mB0_31 == 1)) {
+                            if ((player != 0 && player->mFlags.mActive == 1 &&
+                                 (player->mFlags.m30 == 1 || fn_804EB4AC(lbl_8087F610, player) != 0)) ||
+                                (team != 0 && team->mActive == 1)) {
                                 local = true;
                             }
                         }
