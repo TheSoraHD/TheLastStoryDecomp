@@ -57,16 +57,6 @@ extern "C" void fn_80088AF4(void* group, const char* name, float* value, float m
 extern "C" void fn_80087994(void* group, const char* name, int* value, void* func, void* arg);
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-// inferred: camp task (the parent m48); only the members used here
-struct NewCampMapCamp_unk {
-    unsigned char m0000[0x48];
-    int mState; // 0x48: inferred: state of the camp (2: map select opened from the field)
-    int mId; // 0x4C: inferred: current camp
-    unsigned char m0050[0x11F0 - 0x50];
-    NewCampPartsBase* mParts; // 0x11F0: inferred: current parts
-    unsigned char m11F4[0x1350 - 0x11F4];
-    int m1350; // inferred: all the routes are shown (debug)
-};
 struct Color4f_unk {
     Color4f_unk() {}
     Color4f_unk(float r_, float g_, float b_, float a_) : r(r_), g(g_), b(b_), a(a_) {}
@@ -839,7 +829,7 @@ void NewCampPartsMapSelect::vf20() {
                 SetTexture_unk(m50[i].mAnime, "thumbnail", mPoints.mData[i].mThumbnail);
             }
         }
-        if (((NewCampMapCamp_unk*)m48)->mParts != this) {
+        if (((NewCampTask*)m48)->m11F0 != this) {
             vf3C(0);
         }
         vf48();
@@ -849,7 +839,7 @@ void NewCampPartsMapSelect::vf20() {
         fn_805201EC(&m19A4);
         m19A8 = 0;
         m19B0 = 0;
-        int id = ((NewCampMapCamp_unk*)m48)->mId;
+        int id = ((NewCampTask*)m48)->mOpen.m04;
         if (FindRouteIndex_unk(id) > 0) {
             FindRoute_unk(id);
         }
@@ -1107,7 +1097,7 @@ void NewCampPartsMapSelect::fn_8051FD20() {
     void* pad = lbl_8087EF70;
     fn_805212BC();
     if (fn_800A555C(pad, 0, 5)) {
-        if (((NewCampMapCamp_unk*)m48)->mState == 2) {
+        if (((NewCampTask*)m48)->mOpen.mMenu == 2) {
             ((NewCampTask*)m48)->fn_80530174();
             ((NewCampTask*)m48)->fn_8052C9C4();
         } else {
@@ -1306,7 +1296,7 @@ void NewCampPartsMapSelect::fn_80520B04() {
                 int mapId = data->mMap;
                 int mapSubId = data->mPoint;
                 int entry = data->mEntry;
-                if (((NewCampMapCamp_unk*)m48)->m1350 == 0 && lbl_8087F430 != 0 && point != 0 && point->m04 > 0 &&
+                if (((NewCampTask*)m48)->m1350 == 0 && lbl_8087F430 != 0 && point != 0 && point->m04 > 0 &&
                     lbl_8087F430->fn_80370174(point->m04) == 0) {
                     open = 0;
                 }

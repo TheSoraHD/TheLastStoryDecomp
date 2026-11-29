@@ -60,23 +60,6 @@ extern "C" void fn_805114D4(atn::D3AnimeInstance* anime, int a, int b, float c, 
 extern "C" void fn_805115D0(atn::Task* anime, int a, int b, float c, float d);
 extern "C" void fn_80511D9C(atn::D2AInstance_unk* task, CharaStatus* status, int chara, int arg);
 
-// inferred: camp task (the parent m48); only the members used here
-struct NewCampStatusMember_unk {
-    int mChara;
-    int m04;
-};
-struct NewCampStatusCamp_unk {
-    unsigned char m0000[0x6C];
-    unsigned char m6C[0x464 - 0x6C];
-    int m464; // inferred: mode of the camp
-    unsigned char m0468[0x11F0 - 0x468];
-    NewCampPartsBase* m11F0; // inferred: current parts
-    unsigned char m11F4[0x11F8 - 0x11F4];
-    int m11F8;
-    unsigned char m11FC[0x1224 - 0x11FC];
-    int mMemberCount;                    // 0x1224
-    NewCampStatusMember_unk mMembers[1]; // 0x1228
-};
 // inferred: tutorial entry (fn_8021F09C)
 #include "db/TutorialTable_unk.h" // fn_8021F09C: the help of a skill is a tutorial
 
@@ -222,8 +205,8 @@ void NewCampPartsStatus::vf10() {
 }
 
 // inferred: the camp task that owns the status page (the parent of the parts; name invented)
-static inline NewCampStatusCamp_unk* CampOf_unk(const NewCampPartsStatus* parts) {
-    return (NewCampStatusCamp_unk*)parts->m48;
+static inline NewCampTask* CampOf_unk(const NewCampPartsStatus* parts) {
+    return (NewCampTask*)parts->m48;
 }
 
 void NewCampPartsStatus::vf14() {
@@ -337,7 +320,7 @@ void NewCampPartsStatus::vf20() {
         fn_805114D4(mPages[i].mParam, 1, 0, 0.0f, 0.0f);
     }
     fn_805115D0(mSelect, 1, 0, 0.0f, 1.0f);
-    if (((NewCampStatusCamp_unk*)m48)->m11F0 != this) {
+    if (((NewCampTask*)m48)->m11F0 != this) {
         vf3C(0);
     }
     vf48();
@@ -353,9 +336,9 @@ void NewCampPartsStatus::vf24() {
     mOffset = lbl_807C7030;
     mSets.mSize = 0;
     NewCampStatusSet_unk set;
-    for (int i = 0; i < ((NewCampStatusCamp_unk*)m48)->mMemberCount; i++) {
+    for (int i = 0; i < (int)((NewCampTask*)m48)->m1224.size(); i++) {
         set.mIndex = i;
-        set.mChara = ((NewCampStatusCamp_unk*)m48)->mMembers[set.mIndex].mChara;
+        set.mChara = ((NewCampTask*)m48)->m1224.mData[set.mIndex].mId;
         mSets.push_back(set);
     }
     if (mTutorial != 0) {
@@ -389,7 +372,7 @@ void NewCampPartsStatus::vf2C() {
     switch (m7C) {
     case 0:
         fn_805289A8();
-        if (fn_8050FD20() && ((NewCampStatusCamp_unk*)m48)->m11F8 != 1 && mPage >= 0 &&
+        if (fn_8050FD20() && ((NewCampTask*)m48)->m11F8 != 1 && mPage >= 0 &&
             (unsigned int)mPage < (unsigned int)mSets.mSize && mSets[mPage].mSkills.mSize != 0) {
             fn_804A5E40(MenuCommonTask::sInstance, 0xF, lbl_807C7030, 0);
         }
@@ -403,7 +386,7 @@ void NewCampPartsStatus::vf2C() {
                 fn_805288BC(1);
             }
         } else if (mTutorial->IsFlag_unk(2) && mTutorial->mState == 0) {
-            mTutorial->fn_805BA354((const Camera_unk*)((NewCampStatusCamp_unk*)m48)->m6C);
+            mTutorial->fn_805BA354((const Camera_unk*)&((NewCampTask*)m48)->mCamera);
         } else if (mTutorial->mState == 4) {
             fn_800D2338(mTutorial);
             mTutorial = 0;

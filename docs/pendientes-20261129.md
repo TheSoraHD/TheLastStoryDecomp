@@ -61,6 +61,7 @@ Objetivos (se tachan al arreglarse):
 | 8f32310 | MapPartsLocatorSet: `LocatorInstData_unk`/`LocatorInstRes_unk` -> `atn::ModelBase::GetRes_unk()` del modelo de `InstData_unk` (`InstModel_unk` de ModelInstance.cpp sigue siendo una vista de `atn::Model` que empieza en 0x10 de `InstData_unk`, ver Fuera) | 0 |
 | 31d57f8 | SystemErrorMessage_unk: `SysSave_unk` -> `atn::NandManager::mIdle` (`fn_800A4228(atn::NandManager*, int*)`), `SysFont_unk` -> `OSFontHeader` del SDK en `include/sdk/OSFont.h` | 0 |
 | 3af4d17 | `include/sdk/dvd.h` con `DVDCommandBlock`/`DVDFileInfo` del SDK: fuera las tres vistas (`DVDFileInfo_unk` de LoadManager_unk, FileList y AudioDevice.h, `DVDCommandBlock_unk`); la copia entera de AudioDevice da lo mismo. MP/Text fn_805061C8 93,21 -> 98,12 (solo por las etiquetas re-emparejadas) | 0 |
+| 7742803 | `atn::D2ATask_unk` (vista en `atn/D3Anime.h`) -> `atn::D2A_Task`: `D3Anime::GetTask`/`mTask`, CosEditProtector, CosEditPalette_unk, NewCampPartsStatus; D3Anime.h incluye D2A_Task.h (67 unidades re-emparejadas); 4 nombres con `8D2A_Task` | 0 |
 
 ## Fuera y por que
 
