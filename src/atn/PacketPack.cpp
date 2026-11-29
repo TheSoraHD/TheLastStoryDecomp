@@ -506,6 +506,7 @@ extern "C" MP::PacketPackMP* lbl_8087F61C; // inferred: instance of MP::PacketPa
 #include "MP/D2AMpMenuSetRule.h"
 #include "MP/D2AMpMenuMessageList.h"
 #include "MP/D2AMpMenuFriendRoom.h"
+#include "MP/D2AMpMenuFriend.h"
 #include "MP/MpLevel_unk.h"
 #include "game/ResHandle.h"
 
@@ -1348,8 +1349,8 @@ extern "C" void OSSleepTicks(long long ticks);
 #include "atn/net/NetRanking.h"
 
 namespace MP {
-// inferred: views of MP::D2AMpMenu and MP::D2AMpMenuFriend (their headers redeclare lbl_8087EFA8 and
-// lbl_8087F628 with other types)
+// inferred: view of MP::D2AMpMenu (MP/D2AMpMenu.h declares lbl_8087EFA8 as MpMenuRender_unk, here it is
+// atn::RenderConfig: other views of RenderSetting_unk)
 class D2AMpMenu : public atn::Task {
 public:
     struct Work_unk {
@@ -1371,11 +1372,6 @@ public:
     int mE8;
     unsigned char m00EC[0x299C - 0xEC];
     Work_unk m299C;
-};
-class D2AMpMenuFriend {
-public:
-    void fn_804B9D40();
-    static D2AMpMenuFriend* sInstance;
 };
 class Text {
 public:
@@ -1579,7 +1575,6 @@ extern "C" void fn_80506D94(void* obj, void* data, int size);
 extern "C" void fn_80507310(void* obj, void* data, int size);
 extern "C" void fn_804F60E0(int result, atn::net::NetRankData_unk* data);
 extern "C" int fn_8050EB2C(MpFriendList_unk* list);
-extern "C" void fn_8050EAE8(MpFriendList_unk* list);
 extern "C" void fn_8050F8C4(MpFriendList_unk* list, int on);
 extern "C" void fn_8050E618(int kind);
 extern "C" int fn_804F7EC8(void* data, int size);
@@ -1818,7 +1813,7 @@ extern "C" __declspec(noinline) inline void fn_804D603C(PPManager2_unk* mgr, uns
     mgr->m99BC = value;
 }
 extern "C" __declspec(noinline) inline void* fn_804D6048(MpFriendList_unk* list) {
-    return list->m7F0;
+    return &list->mSave;
 }
 extern "C" __declspec(noinline) inline void fn_804D6050(MpFriendList_unk* list, int value) {
     list->mA00 = value;
@@ -4498,7 +4493,6 @@ extern "C" unsigned long long fn_8050F764(MpFriendList_unk*, int); // inferred: 
 extern "C" const wchar_t* fn_8050F724(MpFriendList_unk*, int);     // inferred: name
 extern "C" void fn_8050F734(MpFriendList_unk*, int, const wchar_t*); // inferred: sets the name
 extern "C" std::basic_string<wchar_t> fn_8050F470(unsigned long long); // inferred: code as text
-extern "C" void fn_8050EAE8(MpFriendList_unk*);
 extern "C" void fn_8006F420(void*, char*, const wchar_t*, int); // inferred: wide to multibyte
 extern "C" int fn_8006F2F0(void*, wchar_t*, const char*, int); // inferred: to wide text
 extern "C" int wcscmp(const wchar_t*, const wchar_t*);
@@ -5560,10 +5554,9 @@ extern "C" int fn_80507654(MpLevelTable_unk* table, int exp, int next); // infer
 extern "C" int fn_8050655C(void* table, int mode, int value, int rank); // inferred: item won in the game
 extern "C" bool fn_80206B9C(int code);                                 // inferred: whether an item code is a weapon
 extern "C" int fn_8020EF04(int code);                                 // inferred: whether an item code is equipment
-// inferred: experience in the online play: a word of the data saved by the game (MpFriendList_unk::m7F0 + 8,
-// not split in include/atn/net/Manager.h: a split changes the implicit copy of fn_804DBEC8); name invented
+// inferred: experience in the online play (a word of the data saved by the game); name invented
 static inline int& PPExp_unk(MpFriendList_unk* list) {
-    return *(int*)&list->m7F0[8];
+    return list->mSave.mExp;
 }
 // inferred: payload of the message 0x1012 (aid and item won); names invented
 struct PPMsgResult_unk {
@@ -5975,7 +5968,7 @@ extern "C" void fn_804E4EB0(PPManager2_unk* mgr) {
                     GameBgm::GetInstance_unk()->fn_8037D4C0(0x53D, 15, 1, 0, 0.7f);
                 }
                 atn::net::Manager* net = lbl_8087F628;
-                unsigned int* shown = (unsigned int*)&net->mFriendList.m7F0[0x0C];
+                unsigned int* shown = &net->mFriendList.mSave.mShown;
                 if ((*shown & 1) != 1 || (*shown & 2) != 2) {
                     if ((*shown & 1) != 1) {
                         *shown |= 1;
@@ -6050,7 +6043,7 @@ extern "C" void fn_804E4EB0(PPManager2_unk* mgr) {
                 Inventory::instance_->AddItem(0x70, 99, 0, 0, 0, 1, 1);
                 if (fn_800F7F90()->m50C == 0) {
                     atn::net::Manager* net = lbl_8087F628;
-                    unsigned int* shown = (unsigned int*)&net->mFriendList.m7F0[0x0C];
+                    unsigned int* shown = &net->mFriendList.mSave.mShown;
                     if ((*shown & 0x10) != 0x10 || (*shown & 0x20) != 0x20) {
                         if ((*shown & 0x10) != 0x10) {
                             *shown |= 0x10;
@@ -6243,7 +6236,7 @@ extern "C" void fn_804E5BC4(PPManager2_unk* mgr) {
                 continue;
             }
             atn::net::Manager* net = lbl_8087F628;
-            unsigned int* shown = (unsigned int*)&net->mFriendList.m7F0[0x0C];
+            unsigned int* shown = &net->mFriendList.mSave.mShown;
             if ((*shown & 4) != 4 || (*shown & 8) != 8) {
                 if ((*shown & 4) != 4) {
                     *shown |= 4;
@@ -6302,7 +6295,7 @@ extern "C" void fn_804E6518(PPManager2_unk* mgr) {
             }
             if ((unsigned int)message <= 4) {
                 // inferred: quick message ids saved with the friend list
-                fn_804E82C4(mgr, ((signed char*)&lbl_8087F628->mFriendList.m7F0[0xB8])[message]);
+                fn_804E82C4(mgr, (lbl_8087F628->mFriendList.mSave.mB8)[message]);
             }
         }
     }
@@ -6710,12 +6703,6 @@ struct PPMsgHalves_unk {
 static inline MpMessageTable_unk* PPMessages_unk(PPManager2_unk* mgr) {
     return (MpMessageTable_unk*)&mgr->m2A50;
 }
-// inferred: one entry of the quick message list saved with the friend list (lbl_8087F628 + 0xC38, as in
-// MP/D2AMpMenuMessageList.cpp); names invented
-struct PPMessageRef_unk {
-    short mCategory;
-    short mIndex;
-};
 // inferred: payload of the message 0x1030 (voice of a message); names invented
 struct PPMsgVoice_unk {
     unsigned int mVoice;
@@ -6740,8 +6727,8 @@ extern "C" int fn_804E82C4(PPManager2_unk* mgr, int slot) {
     if (lbl_8087F498->fn_803EBA54() == 0) {
         return 0;
     }
-    PPMessageRef_unk* ref =
-        &((PPMessageRef_unk*)&lbl_8087F628->mFriendList.m7F0[0x18])[MP::D2AMpMenuMessageList::sPage * 10 + slot];
+    MpMessageRef_unk* ref =
+        &lbl_8087F628->mFriendList.mSave.mMessages[MP::D2AMpMenuMessageList::sPage * 10 + slot];
     int category = ref->mCategory;
     int index = ref->mIndex;
     MpMessage_unk* msg = PPMessages_unk(mgr)->fn_804C54FC(category, index);
@@ -7653,7 +7640,7 @@ extern "C" void fn_804EB934(int id, CharaTask* chara, void* arg) {
             PPManager2_unk* global = fn_800F7F90();
             player->mD38[4] = global->mMode == 2 ? global->m5C4 : global->m5C4 / 3;
             if (player == GetMyPlayer_unk()) {
-                fn_804E82C4(fn_800F7F90(), ((signed char*)&lbl_8087F628->mFriendList.m7F0[0xB8])[4]);
+                fn_804E82C4(fn_800F7F90(), (lbl_8087F628->mFriendList.mSave.mB8)[4]);
             }
         }
         if (fn_800F7F90()->mMode == 2) {
@@ -7716,7 +7703,7 @@ extern "C" void fn_804EB934(int id, CharaTask* chara, void* arg) {
                 }
                 if (player == own) {
                     fn_804E82C4(fn_800F7F90(),
-                                ((signed char*)&lbl_8087F628->mFriendList.m7F0[0xB8])[3]);
+                                (lbl_8087F628->mFriendList.mSave.mB8)[3]);
                 }
                 break;
             }
@@ -9156,7 +9143,7 @@ extern "C" void fn_804F1124() {
             GameBgm::sInstance->fn_8037D4C0(0x53D, 15, 1, 0, 0.7f);
         }
         atn::net::Manager* net = lbl_8087F628;
-        unsigned int* shown = (unsigned int*)&net->mFriendList.m7F0[0x0C];
+        unsigned int* shown = &net->mFriendList.mSave.mShown;
         if ((*shown & 1) == 1 && (*shown & 2) == 2) {
             return;
         }
@@ -9877,7 +9864,7 @@ extern "C" void fn_804F3EEC() {
         winner->mE0++;
     }
     if (winner == GetMyPlayer_unk()) {
-        fn_804E82C4(fn_800F7F90(), ((signed char*)&lbl_8087F628->mFriendList.m7F0[0xB8])[3]);
+        fn_804E82C4(fn_800F7F90(), (lbl_8087F628->mFriendList.mSave.mB8)[3]);
     }
 }
 

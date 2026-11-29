@@ -2,6 +2,7 @@
 // first functions are reconstructed so far.
 #include "game/GameConfig_unk.h"
 #include "MP/D2AMpMenu_unk.h"
+#include "atn/net/Manager.h"
 #include "game/MenuCommonTask.h"
 #include "MP/D2ACommonDialog.h"
 #include "game/CharaTask.h"
@@ -12,32 +13,6 @@
 #include "MP/D2AMpMenuMessageList.h"
 #include "MP/D2AMpMenuSetMessage.h"
 
-// inferred: friend list (lbl_8087F628 + 0x430, as in MP/D2AMpMenuFriend.cpp)
-struct MpMsgFriendList_unk;
-extern "C" void fn_8050EAE8(MpMsgFriendList_unk* list);
-extern "C" void fn_804F7EF0(MpMsgFriendList_unk* list, int size); // inferred: saves
-
-// inferred: one entry of the lobby message list (category, index), as in MP/D2AMpMenuMessageList.cpp
-struct MpMsgRef_unk {
-    short mCategory;
-    short mIndex;
-};
-// inferred: lobby settings saved at lbl_8087F628 + 0xC20 (message list at 0x18)
-struct MpMsgSave_unk {
-    unsigned char m00[0x18];
-    MpMsgRef_unk mMessages[40]; // 0x18 (0xC38)
-    unsigned char mB8;          // 0xCD8
-    unsigned char mB9;
-    unsigned char mBA;
-    unsigned char mBB;
-    unsigned char mBC;
-};
-// inferred: multiplayer data (lbl_8087F628); only the members used here
-struct MpMsgData_unk {
-    unsigned char m000[0x430];
-    unsigned char m430[0xC20 - 0x430]; // inferred: friend list (saved with the next 0x9F0 bytes)
-    MpMsgSave_unk mC20;
-};
 extern "C" CharaInfo_unk* fn_8020924C(int id);
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
@@ -47,7 +22,6 @@ extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
 // inferred: cursor
 extern "C" void fn_804A53D4(MenuCommonTask* menu, int a, void* b, const MP::MpRect_unk* rect, int c);
 
-extern "C" MpMsgData_unk* lbl_8087F628;
 
 namespace MP {
 
@@ -123,7 +97,7 @@ D2AMpMenuSetMessage::D2AMpMenuSetMessage(atn::Task* parent)
 }
 
 D2AMpMenuSetMessage::~D2AMpMenuSetMessage() {
-    MpMsgFriendList_unk* list = (MpMsgFriendList_unk*)lbl_8087F628->m430;
+    MpFriendList_unk* list = &lbl_8087F628->mFriendList;
     if (m210 != 0) {
         m210 = 0;
         fn_8050EAE8(list);
@@ -352,25 +326,25 @@ void D2AMpMenuSetMessage::vf10() {
             if (D2ACommonDialog::sInstance->fn_804AC79C()) {
                 MpMsgIds_unk ids1;
                 MpMsgIds_unk ids0 = sDefaultIds0;
-                MpMsgData_unk* data = lbl_8087F628;
+                atn::net::Manager* data = lbl_8087F628;
                 for (int i = 0; i < 10; i++) {
-                    data->mC20.mMessages[i].mCategory = 20;
-                    data->mC20.mMessages[i].mIndex = ids0.mIds[i];
+                    data->mFriendList.mSave.mMessages[i].mCategory = 20;
+                    data->mFriendList.mSave.mMessages[i].mIndex = ids0.mIds[i];
                 }
                 ids1 = sDefaultIds1;
                 for (int i = 0; i < 10; i++) {
-                    data->mC20.mMessages[i + 10].mCategory = 20;
-                    data->mC20.mMessages[i + 10].mIndex = ids1.mIds[i];
+                    data->mFriendList.mSave.mMessages[i + 10].mCategory = 20;
+                    data->mFriendList.mSave.mMessages[i + 10].mIndex = ids1.mIds[i];
                 }
                 for (int i = 20; i < 40; i++) {
-                    data->mC20.mMessages[i].mCategory = -1;
-                    data->mC20.mMessages[i].mIndex = 0;
+                    data->mFriendList.mSave.mMessages[i].mCategory = -1;
+                    data->mFriendList.mSave.mMessages[i].mIndex = 0;
                 }
-                data->mC20.mB8 = 0;
-                data->mC20.mBA = 1;
-                data->mC20.mB9 = 2;
-                data->mC20.mBB = 8;
-                data->mC20.mBC = 9;
+                data->mFriendList.mSave.mB8[0] = 0;
+                data->mFriendList.mSave.mB8[2] = 1;
+                data->mFriendList.mSave.mB8[1] = 2;
+                data->mFriendList.mSave.mB8[3] = 8;
+                data->mFriendList.mSave.mB8[4] = 9;
                 fn_804C8D80(2);
             } else if (D2ACommonDialog::sInstance->fn_804AC7EC()) {
                 fn_804C8D80(2);
@@ -499,7 +473,7 @@ void D2AMpMenuSetMessage::fn_804C9EF8() {
         m170 = 0.0f;
     }
     if ((&lbl_8087F0A8->mInput)->fn_801231D0(0x34) != 0) {
-        MpMsgRef_unk* ref = &lbl_8087F628->mC20.mMessages[mE4 + D2AMpMenuMessageList::sPage * 10];
+        MpMessageRef_unk* ref = &lbl_8087F628->mFriendList.mSave.mMessages[mE4 + D2AMpMenuMessageList::sPage * 10];
         MpMessage_unk* msg = lbl_8087F610->m2A50.fn_804C54FC(ref->mCategory, ref->mIndex);
         if (msg != 0) {
             id = msg->mVoice;
@@ -518,7 +492,7 @@ void D2AMpMenuSetMessage::fn_804CA250() {
     fn_804CAD90();
     int ret = fn_804C9C88(0, 0);
     if (ret == 1) {
-        MpMsgRef_unk* ref = &lbl_8087F628->mC20.mMessages[m160 + D2AMpMenuMessageList::sPage * 10];
+        MpMessageRef_unk* ref = &lbl_8087F628->mFriendList.mSave.mMessages[m160 + D2AMpMenuMessageList::sPage * 10];
         ref->mCategory = m164;
         ref->mIndex = mF0[mE4];
         fn_804C8D80(1);
@@ -723,7 +697,7 @@ void D2AMpMenuSetMessage::fn_804CB2F0() {
     float scale = 0.05f;
     float speed = 1.5f;
     float width = 220.0f;
-    MpMsgSave_unk* save = &lbl_8087F628->mC20;
+    MpSaveData_unk* save = &lbl_8087F628->mFriendList.mSave;
     if (D2ACommonDialog::sInstance->m4C == 0) {
         if ((m170 += 1.0f) < 50.0f) {
             scroll = 0.0f;
@@ -738,7 +712,7 @@ void D2AMpMenuSetMessage::fn_804CB2F0() {
         SetPaneText_unk(&m4C->mData.m10, "controllerType", L"$Bd");
     }
     for (int i = 0; i < 10; i++) {
-        MpMsgRef_unk* ref = &save->mMessages[i + D2AMpMenuMessageList::sPage * 10];
+        MpMessageRef_unk* ref = &save->mMessages[i + D2AMpMenuMessageList::sPage * 10];
         MpMessage_unk* msg = lbl_8087F610->m2A50.fn_804C54FC(ref->mCategory, ref->mIndex);
         const wchar_t* text = msg == 0 ? 0 : (msg->mText != 0 ? msg->mText : lbl_808813D0);
         sprintf(name, "message_list%02d", i + 1);

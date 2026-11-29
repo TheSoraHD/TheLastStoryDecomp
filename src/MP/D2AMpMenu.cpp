@@ -16,16 +16,6 @@
 #include "game/GameConfig_unk.h"
 #include "atn/net/NetRanking.h"
 
-// inferred: view of atn::net::Manager (lbl_8087F628) with the only method used here: atn/net/Manager.h cannot be
-// included with MP/D2AMpMenuFriend.h (both define MpFriendList_unk and declare lbl_8087F628). Rule 10 debt.
-namespace atn {
-namespace net {
-class Manager {
-public:
-    int fn_80509AF8(); // inferred: resets the connection
-};
-} // namespace net
-} // namespace atn
 
 extern "C" int atoi(const char* s);
 extern "C" int strcmp(const char* a, const char* b);
@@ -227,7 +217,7 @@ void D2AMpMenu::fn_804AF520(int state) {
         MenuCommonTask::sInstance->fn_800D246C(0);
         MenuCommonTask::sInstance->fn_804A2F98();
         if (mC0 == 8) {
-            ((atn::net::Manager*)lbl_8087F628)->fn_80509AF8();
+            lbl_8087F628->fn_80509AF8();
             lbl_8087F610->m9750 = -1;
             fn_804FB220(&lbl_8087F610->m4FC, -2);
             D2ACommonDialog::sInstance->fn_804AC83C(0, 1.0f, 0);
@@ -262,9 +252,9 @@ void D2AMpMenu::fn_804AF520(int state) {
         break;
     case 5: {
         mE4 = cursor;
-        MpData_unk* data = lbl_8087F628;
-        if (wcslen(data->m430.m1C0) != 0) {
-            if (data->m430.m7F8 > 0) {
+        atn::net::Manager* data = lbl_8087F628;
+        if (wcslen(data->mFriendList.mName) != 0) {
+            if (data->mFriendList.mSave.mExp > 0) {
                 m154 = 1;
                 D2ACommonDialog::sInstance->fn_804AC96C(0, 1.0f, 1, 1);
                 D2ACommonDialog::sInstance->fn_804AD000(lbl_8087F1E4->Get_unk(0x39B), 0);
@@ -274,7 +264,7 @@ void D2AMpMenu::fn_804AF520(int state) {
                 if (lbl_8087F860 == 0) {
                     SoftKeyboard::fn_80502974(this);
                 }
-                lbl_8087F860->SetText_unk(lbl_8087F628->m430.m1C0);
+                lbl_8087F860->SetText_unk(lbl_8087F628->mFriendList.mName);
                 lbl_8087F860->fn_805053F8();
             }
         } else {
@@ -325,7 +315,7 @@ void D2AMpMenu::fn_804AF520(int state) {
             Play_unk(m64, 0, 1.0f);
             D2AMpMenuRankMark::sInstance->fn_804B4678(0, 1.0f, 0);
             D2AMpMenuRankMark::sInstance->fn_804B4700(0);
-            if (mD4 = fn_8050F5A8(&lbl_8087F628->m430, 0) != -1) {
+            if (mD4 = fn_8050F5A8(&lbl_8087F628->mFriendList, 0) != -1) {
                 m50->SetColor_unk("col0006", 255.0f, 255.0f, 255.0f);
             } else {
                 m50->SetColor_unk("col0006", 100.0f, 100.0f, 100.0f);
@@ -339,9 +329,9 @@ void D2AMpMenu::fn_804AF520(int state) {
             }
         }
         wchar_t text[64] = {0};
-        MpData_unk* data = lbl_8087F628;
-        int exp = data->m430.m7F8;
-        SetPaneText_unk(&m64->mData.m10, "string0027(2)(1)", data->m430.m1C0);
+        atn::net::Manager* data = lbl_8087F628;
+        int exp = data->mFriendList.mSave.mExp;
+        SetPaneText_unk(&m64->mData.m10, "string0027(2)(1)", data->mFriendList.mName);
         fn_800DD3FC(text, L"%d", exp);
         SetPaneText_unk(&m64->mData.m10, "string0008(1)(1)", text);
         SetPaneText_unk(&m64->mData.m10, "string0007(1)(1)", fn_804FA88C(lbl_8087F610, exp));
@@ -483,7 +473,7 @@ void D2AMpMenu::fn_804B0A78() {
     case 5:
         if (lbl_8087F860 != 0) {
             if (lbl_8087F860->m25B8 != 0) {
-                lbl_8087F628->m430.SetOwnName_unk(lbl_8087F860->mKeyboard.mText.m);
+                lbl_8087F628->mFriendList.SetOwnName_unk(lbl_8087F860->mKeyboard.mText.m);
 
             }
             fn_800D2338(lbl_8087F860);
@@ -648,7 +638,7 @@ void D2AMpMenu::fn_804B12F8() {
             return;
         }
     }
-    if (lbl_8087F628->mC1F4 == 1) {
+    if (lbl_8087F628->mThread.mRunning == 1) {
         int decide = Decide_unk(&mE4, 5);
         if (decide == 1) {
             if (mE4 == 0) {
@@ -702,7 +692,7 @@ void D2AMpMenu::fn_804B1528() {
             Play_unk(m64, 0, 1.0f);
             D2AMpMenuRankMark::sInstance->fn_804B4678(0, 1.0f, 0);
             D2AMpMenuRankMark::sInstance->fn_804B4700(0);
-            if (mD4 = fn_8050F5A8(&lbl_8087F628->m430, 0) != -1) {
+            if (mD4 = fn_8050F5A8(&lbl_8087F628->mFriendList, 0) != -1) {
                 m50->SetColor_unk("col0006", 255.0f, 255.0f, 255.0f);
             } else {
                 m50->SetColor_unk("col0006", 100.0f, 100.0f, 100.0f);
@@ -967,7 +957,7 @@ inline void D2AMpMenu::OpenKeyboard_unk() {
     if (lbl_8087F860 == 0) {
         SoftKeyboard::fn_80502974(this);
     }
-    lbl_8087F860->SetText_unk(lbl_8087F628->m430.m1C0);
+    lbl_8087F860->SetText_unk(lbl_8087F628->mFriendList.mName);
     lbl_8087F860->fn_805053F8();
     mDC = 0;
     m154 = 3;
@@ -1012,7 +1002,7 @@ void D2AMpMenu::fn_804B2934() {
 }
 
 // inferred: typed reference to the network manager (case 12 of vf14 reloads it)
-static inline MpData_unk*& NetManagerRef_unk() { return *(MpData_unk**)&lbl_8087F628; }
+static inline atn::net::Manager*& NetManagerRef_unk() { return *(atn::net::Manager**)&lbl_8087F628; }
 
 // NONMATCHING: 99.7% - case 12 reloads lbl_8087F628 in the original; alpha and the device pointer of the fade
 // get r7/r8 swapped
@@ -1091,7 +1081,7 @@ void D2AMpMenu::vf14() {
         break;
     case 12:
         mB8->mFlags &= ~4;
-        if (lbl_8087F628->mC1F8 == 8 || lbl_8087F628->mC1F4 == 1) {
+        if (lbl_8087F628->mThread.mCmd == 8 || lbl_8087F628->mThread.mRunning == 1) {
             if (lbl_8087F610->m99EC <= 0) {
                 if (NetManagerRef_unk()->mC0 == 1) {
                     m150++;
@@ -1159,14 +1149,14 @@ void D2AMpMenu::fn_804B3494() {
                                   (float)lbl_8087EEE0->mHeight, 0x80000000);
         return;
     }
-    MpData_unk* data = lbl_8087F628;
+    atn::net::Manager* data = lbl_8087F628;
     m50->mFlags &= ~4;
     SetTopCursor_unk(this, m50);
     m54->mFlags &= ~4;
     m64->mFlags &= ~4;
     D2AMpMenuRankMark::sInstance->fn_804B4700(0);
-    if (lbl_8087F628->mC8 >= 8) {
-        int id = fn_8050F5A8(&lbl_8087F628->m430, 0);
+    if (lbl_8087F628->mState >= 8) {
+        int id = fn_8050F5A8(&lbl_8087F628->mFriendList, 0);
         while (id != -1) {
             if (fn_804DCA4C(lbl_8087F610, id, 1) != 0 || fn_804DCA4C(lbl_8087F610, id, 0) != 0 ||
                 fn_804DCA4C(lbl_8087F610, id, 2) != 0) {
@@ -1175,12 +1165,12 @@ void D2AMpMenu::fn_804B3494() {
                 fn_801F4728(m58[0], "pos0009(1)", &rect);
                 break;
             }
-            id = fn_8050F664(&lbl_8087F628->m430, 0);
+            id = fn_8050F664(&lbl_8087F628->mFriendList, 0);
         }
     }
     MpRect_unk rect = GetPaneRect_unk(m64, "rank_null");
     D2AMpMenuRankMark::sInstance->fn_804B49C0(rect, 0);
-    D2AMpMenuRankMark::sInstance->fn_804B49E0(data->m430.m7F8, 0);
+    D2AMpMenuRankMark::sInstance->fn_804B49E0(data->mFriendList.mSave.mExp, 0);
     // inferred: the original reads the dialog flag again at the end without using it (approved 2026-11-20)
     if (D2ACommonDialog::sInstance->m4C != 0) {
         return;
@@ -1211,8 +1201,8 @@ void D2AMpMenu::fn_804B39F8() {
     m6C->mFlags &= ~4;
     SetTopCursor_unk(this, m68);
     if (fn_804EAA50(lbl_8087F610) == 1) {
-        if (lbl_8087F628->mC8 >= 8) {
-            int id = fn_8050F5A8(&lbl_8087F628->m430, 0);
+        if (lbl_8087F628->mState >= 8) {
+            int id = fn_8050F5A8(&lbl_8087F628->mFriendList, 0);
             while (id != -1) {
                 if (fn_804DCA4C(lbl_8087F610, id, 2) != 0) {
                     m58[0]->mFlags &= ~4;
@@ -1224,7 +1214,7 @@ void D2AMpMenu::fn_804B39F8() {
                     MpRect_unk rect = GetPaneRect_unk(m68, "friend_online2");
                     fn_801F4728(m58[1], "pos0009(1)", &rect);
                 }
-                id = fn_8050F664(&lbl_8087F628->m430, 0);
+                id = fn_8050F664(&lbl_8087F628->mFriendList, 0);
             }
         }
         SetTaskText_unk(m6C, "title", fn_80116FC0(0, 0x166));
@@ -1431,7 +1421,7 @@ void D2AMpMenuRankMark::fn_804B4770(int index) {
 // experience if negative) in the mark `index`
 void D2AMpMenuRankMark::fn_804B47E0(int exp, int index) {
     if (exp < 0) {
-        exp = lbl_8087F628->m430.m7F8;
+        exp = lbl_8087F628->mFriendList.mSave.mExp;
     }
     unsigned int row = fn_805075C4(&lbl_8087F610->m610, exp)->m00;
     char name[64] = {0};

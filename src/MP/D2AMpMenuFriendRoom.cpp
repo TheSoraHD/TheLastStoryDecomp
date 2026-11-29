@@ -1,4 +1,5 @@
 #include "MP/D2AMpMenu_unk.h"
+#include "atn/net/Manager.h"
 #include "MP/D2ACommonDialog.h"
 #include "game/MenuCommonTask.h"
 #include "std/vector.h"
@@ -23,29 +24,12 @@ extern "C" void fn_804DC858(MpSession_unk* s);           // inferred: requests t
 extern "C" void fn_804DB474(MpSession_unk* s);
 extern "C" void fn_804DC450(MpSession_unk* s, int arg);
 
-// inferred: list of the friend rooms (lbl_8087F628 + 0x430)
-struct MpRoomList_unk {
-    unsigned char m00[1];
-};
-extern "C" int fn_8050F5A8(MpRoomList_unk* list, int arg);         // inferred: first room
-extern "C" int fn_8050F664(MpRoomList_unk* list, int arg);         // inferred: next room
-extern "C" int fn_8050F868(MpRoomList_unk* list, int room);        // inferred: nonzero if valid
-extern "C" int fn_8050F764(MpRoomList_unk* list, int room);
-extern "C" const wchar_t* fn_8050F724(MpRoomList_unk* list, int room); // inferred: name
+extern "C" int fn_8050F5A8(MpFriendList_unk* list, int arg);         // inferred: first room
+extern "C" int fn_8050F664(MpFriendList_unk* list, int arg);         // inferred: next room
+extern "C" int fn_8050F868(MpFriendList_unk* list, int room);        // inferred: nonzero if valid
+extern "C" int fn_8050F764(MpFriendList_unk* list, int room);
+extern "C" const wchar_t* fn_8050F724(MpFriendList_unk* list, int room); // inferred: name
 
-// inferred: multiplayer data (lbl_8087F628); only the members used here
-struct MpData_unk {
-    unsigned char m0000[0x90];
-    unsigned char m90; // inferred: 1 when a new room is made
-    unsigned char m91[0x430 - 0x91];
-    MpRoomList_unk m430;
-    unsigned char m431[0xC1F4 - 0x431];
-    int mC1F4;
-    int mC1F8;
-    unsigned char mC1FC[0xC214 - 0xC1FC];
-    unsigned char mC214; // inferred: room to join
-};
-extern "C" MpData_unk* lbl_8087F628;
 
 
 extern "C" void fn_804A436C(int* cursor, int count, int arg2, int wrap, int sound);
@@ -356,7 +340,7 @@ void D2AMpMenuFriendRoom::vf14() {
         break;
     case 8:
         m84->mFlags &= ~4;
-        if (lbl_8087F628->mC1F8 == 8 || lbl_8087F628->mC1F4 == 1) {
+        if (lbl_8087F628->mThread.mCmd == 8 || lbl_8087F628->mThread.mRunning == 1) {
             if (lbl_8087F610->m99EC <= 0) {
                 m7C->mFlags &= ~4;
             }
@@ -389,7 +373,7 @@ void D2AMpMenuFriendRoom::fn_804BB10C() {
 void D2AMpMenuFriendRoom::fn_804BB2CC(int refresh) {
     if (refresh != 0) {
         mFC.clear();
-        MpRoomList_unk* list = &lbl_8087F628->m430;
+        MpFriendList_unk* list = &lbl_8087F628->mFriendList;
         int room = fn_8050F5A8(list, 0);
         while (room != -1) {
             if (fn_8050F868(list, room) != 0 && fn_804DC114(lbl_8087F610, room) != -1) {
@@ -419,7 +403,7 @@ void D2AMpMenuFriendRoom::fn_804BB2CC(int refresh) {
     int nulls[10] = {12, 20, 25, 30, 35, 40, 45, 50, 55, 61};
     char name[0x40] = {0};
     MpRect_unk rect;
-    MpRoomList_unk* list = &lbl_8087F628->m430;
+    MpFriendList_unk* list = &lbl_8087F628->mFriendList;
     for (int i = 0; i < 10; i++) {
         unsigned int index = i + m94;
         sprintf(name, "null_00%02d(1)", nulls[i]);

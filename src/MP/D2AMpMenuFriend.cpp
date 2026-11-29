@@ -86,7 +86,7 @@ int D2AMpMenuFriend::vf0C() {
         SetAll_unk(0);
         m2B8->mFlags |= 4;
         fn_804B6F08(1);
-        if (lbl_8087F628->mC8 >= 8) {
+        if (lbl_8087F628->mState >= 8) {
             SetTaskText_unk(m250, "string0001(1)", L"");
             SetPaneText_unk(&m250->mData.m10, "string0002(1)", L"");
         }
@@ -116,12 +116,12 @@ void D2AMpMenuFriend::fn_804B6F08(int state) {
             vf1C();
             Rebuild_unk();
             fn_804B9014();
-            if (lbl_8087F628->m430.m9F8 == 0 && m2C0 != 4) {
+            if (lbl_8087F628->mFriendList.mFriendKey == 0 && m2C0 != 4) {
                 D2ACommonDialog::sInstance->fn_804AC83C(0, 1.0f, 1);
                 D2ACommonDialog::sInstance->fn_804ACD10();
                 D2ACommonDialog::sInstance->fn_804AD1EC(lbl_8087F86C->Get_unk(0xF7));
             }
-            if (lbl_8087F628->mC8 >= 8) {
+            if (lbl_8087F628->mState >= 8) {
                 SetPaneValue2_unk(&m250->mData.m10, "col0068", 1, 153.0f);
                 SetPaneValue2_unk(&m250->mData.m10, "col0068", 2, 153.0f);
                 SetPaneValue2_unk(&m250->mData.m10, "col0068", 3, 153.0f);
@@ -146,7 +146,7 @@ void D2AMpMenuFriend::fn_804B6F08(int state) {
             m318 = cursor;
             wchar_t text[0x100] = {0};
             int index = m318 + m2C8 - 1;
-            const wchar_t* name = FriendName_unk(&lbl_8087F628->m430, mIds, index);
+            const wchar_t* name = FriendName_unk(&lbl_8087F628->mFriendList, mIds, index);
             fn_800DD3FC(text, lbl_8087F86C->Get_unk(0xEE), name);
             D2ACommonDialog::sInstance->fn_804AD000(text, 0);
             break;
@@ -254,7 +254,7 @@ void D2AMpMenuFriend::UpdateScrollBar_unk() {
 
 // inferred: no free slot in the friend list
 static inline bool IsListFull_unk() {
-    return fn_8050F404(&lbl_8087F628->m430) == -1;
+    return fn_8050F404(&lbl_8087F628->mFriendList) == -1;
 }
 
 void D2AMpMenuFriend::fn_804B79F4() {
@@ -343,7 +343,7 @@ void D2AMpMenuFriend::fn_804B79F4() {
     }
     if (decide == 1) {
         if (m2E0 == 0) {
-            if (lbl_8087F628->mC8 >= 8) {
+            if (lbl_8087F628->mState >= 8) {
                 D2ACommonDialog::sInstance->fn_804AC83C(0, 1.0f, 1);
                 D2ACommonDialog::sInstance->fn_804ACD10();
                 D2ACommonDialog::sInstance->fn_804AD1EC(lbl_8087F86C->Get_unk(0xF6));
@@ -358,7 +358,7 @@ void D2AMpMenuFriend::fn_804B79F4() {
     } else if (decide == 2) {
         fn_804B6F08(5);
     }
-    if ((&lbl_8087F0A8->mInput)->fn_801231D0(0x34) != 0 && m2E0 != 0 && lbl_8087F628->mC8 < 8) {
+    if ((&lbl_8087F0A8->mInput)->fn_801231D0(0x34) != 0 && m2E0 != 0 && lbl_8087F628->mState < 8) {
         fn_80117228(1);
         fn_804B6F08(3);
     }
@@ -421,7 +421,7 @@ void D2AMpMenuFriend::fn_804B83F4() {
         if (D2ACommonDialog::sInstance->fn_804AC734() != 0) {
             D2ACommonDialog::sInstance->fn_804ACAF8();
             D2ACommonDialog::sInstance->fn_804ACDBC();
-            if (lbl_8087F628->m430.mA04 == 0) {
+            if (lbl_8087F628->mFriendList.mA04 == 0) {
                 fn_804B6F08(1);
             }
         }
@@ -462,12 +462,12 @@ void D2AMpMenuFriend::fn_804B83F4() {
             for (int i = 0; i < 12; i++) {
                 code = code * 10 + m2E8[i];
             }
-            fn_8050EBC8(&lbl_8087F628->m430, code, 0);
-            MpFriendList_unk* list = &lbl_8087F628->m430;
+            fn_8050EBC8(&lbl_8087F628->mFriendList, code, 0);
+            MpFriendList_unk* list = &lbl_8087F628->mFriendList;
             int result = list->mA04;
             if (result == 0) {
                 fn_8050EAE8(list);
-                fn_804F7EF0(&lbl_8087F628->m430, 0x9F0);
+                fn_804F7EF0(&lbl_8087F628->mFriendList, 0x9F0);
                 m248 = 1;
                 fn_804B9694();
                 fn_80117228(1);
@@ -598,11 +598,11 @@ void D2AMpMenuFriend::fn_804B9014() {
     char name[0x40] = {0};
     int nulls[10] = {12, 20, 25, 30, 35, 40, 45, 50, 55, 61};
     MpRect_unk rect;
-    MpFriendList_unk* list = &lbl_8087F628->m430;
+    MpFriendList_unk* list = &lbl_8087F628->mFriendList;
     rect = GetPaneRect_unk(m250, "basePoint");
     fn_801F4728(m254, "pos0030(1)", &rect);
-    SetPaneText_unk(&m254->mData.m10, "string0028(1)", list->m1C0);
-    unsigned long long code = list->m9F8;
+    SetPaneText_unk(&m254->mData.m10, "string0028(1)", list->mName);
+    unsigned long long code = list->mFriendKey;
     if (code != 0) {
         m254->SetNumber_unk("code_first", code % 10000, -4);
         m254->SetNumber_unk("code_second", (code / 10000) % 10000, -4);
@@ -636,7 +636,7 @@ void D2AMpMenuFriend::fn_804B9014() {
             m258[i]->SetNumber_unk("code_second", (fc / 10000) % 10000, -4);
             m258[i]->SetNumber_unk("code_third", (fc / 10000 / 10000) % 10000, -4);
             SetPaneValue3_unk(&m258[i]->mData.m10, "showError", 0.0f);
-            if (lbl_8087F628->mC8 >= 8) {
+            if (lbl_8087F628->mState >= 8) {
                 SetPaneText_unk(&m258[i]->mData.m10, "string0027(1)", lbl_8087F86C->Get_unk(fn_804B988C(mIds[index])));
             } else {
                 SetPaneText_unk(&m258[i]->mData.m10, "string0027(1)", L"");
@@ -657,7 +657,7 @@ void D2AMpMenuFriend::fn_804B9014() {
 // NONMATCHING: 99.80% - index/layout registers of the L"" text
 void D2AMpMenuFriend::fn_804B9694() {
     char name[0x40] = {0};
-    MpFriendList_unk* list = &lbl_8087F628->m430;
+    MpFriendList_unk* list = &lbl_8087F628->mFriendList;
     for (int i = 0; i < 10; i++) {
         unsigned int index = i + m2C8;
         if (index >= mIds.size()) {
@@ -666,7 +666,7 @@ void D2AMpMenuFriend::fn_804B9694() {
         fn_8050F7D8(list, mIds[index]);
         int msg = fn_804B988C(mIds[index]);
         Play_unk(m258[i], 1, 0.0f);
-        if (lbl_8087F628->mC8 >= 8) {
+        if (lbl_8087F628->mState >= 8) {
             const wchar_t* text = lbl_8087F86C->Get_unk(msg);
             void* layout = &m258[i]->mData.m10;
             fn_801FEE08(layout, fn_800DC6B4("string0027(1)"), text);
@@ -693,7 +693,7 @@ int D2AMpMenuFriend::fn_804B988C(int id) {
     ((void)0);
     ((void)0);
     ((void)0);
-    MpFriendList_unk* list = &lbl_8087F628->m430;
+    MpFriendList_unk* list = &lbl_8087F628->mFriendList;
     int state = fn_8050F7D8(list, id);
     if (state == 0) {
         return 0x11B;
@@ -739,7 +739,7 @@ unsigned int D2AMpMenuFriend::fn_804B9B68(wchar_t* text) {
         return 0;
     }
     const wchar_t* name;
-    MpFriendList_unk* list = &lbl_8087F628->m430;
+    MpFriendList_unk* list = &lbl_8087F628->mFriendList;
     unsigned long long code = fn_8050F764(list, mIds[index]);
     if (fn_8050F868(list, mIds[index]) != 0) {
         const wchar_t* str = fn_8050F724(list, mIds[index]);

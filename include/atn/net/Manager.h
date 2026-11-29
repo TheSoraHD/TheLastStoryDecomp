@@ -29,8 +29,16 @@ struct NetOSThreadQueue_unk {
     void* mTail;
 };
 
-// inferred: one counter of NetStats_unk (atn/NetFriend_unk.cpp)
+// inferred: one counter of NetStats_unk (atn/NetFriend_unk.cpp): current, maximum and last value per period
 struct NetCounter_unk {
+    NetCounter_unk() : mCount(0), mMax(0), mLast(0) {}
+    void Update() {
+        mLast = mCount;
+        if (mCount > mMax) {
+            mMax = mCount;
+        }
+        mCount = 0;
+    }
     int mCount;
     int mMax;
     int mLast;
@@ -52,21 +60,65 @@ struct NetStats_unk {
         m40.mCount++;
     }
 
-    unsigned int mPeriod;
+    unsigned int mPeriod;  // 0x00: in ticks
     unsigned int m04;
-    long long mLastTime;
+    long long mLastTime;   // 0x08
     NetCounter_unk m10;
     NetCounter_unk m20;
     NetCounter_unk m30;
     NetCounter_unk m40;
 };
 
+// inferred: one entry of the lobby message list (category, index)
+struct MpMessageRef_unk {
+    short mCategory;
+    short mIndex;
+};
+
+// inferred: data of the game saved with the friend list (0x1E0 bytes at 0x7F0, given to the save callback)
+struct MpSaveData_unk {
+    unsigned char m00[0x08];
+    int mExp;                         // 0x08: inferred: experience (MP/D2AMpMenu)
+    unsigned int mShown;              // 0x0C: inferred: bits of the messages already shown (PacketPack)
+    unsigned char m10[0x18 - 0x10];
+    MpMessageRef_unk mMessages[40];   // 0x18: inferred: lobby messages (MP/D2AMpMenuMessageList)
+    signed char mB8[0x1E0 - 0xB8];    // 0xB8: inferred: messages sent on events (PacketPack)
+};
+
+extern "C" int wcsncmp(const wchar_t*, const wchar_t*, int);
+struct MpFriendList_unk;
+extern "C" int fn_8050EAE8(MpFriendList_unk*);                     // inferred: atn/NetFriend_unk.cpp
+extern "C" void fn_8050EFCC(MpFriendList_unk*, const wchar_t*, int); // inferred: sets the own name
+extern "C" int fn_804F7EF0(void*, int);                            // inferred: saves (atn/PacketPack.cpp)
+
+// inferred: room settings sent to the other players (4 bytes at 0xC1 of the manager)
+struct MpRoomInfo_unk {
+    unsigned char mHost; // inferred: fn_804EAA50
+    unsigned char mMode; // inferred: game mode (lbl_8087F610 + 0x540)
+    unsigned char m2[2];
+};
+
+// inferred: friend data of DWC (12 bytes)
+struct DWCFriendData_unk {
+    unsigned char m00[0xC];
+};
+
 // inferred: friend list of the Wi-Fi Connection (defined in atn/NetFriend_unk.cpp, 0xA08 bytes)
 struct MpFriendList_unk {
     MpFriendList_unk();
 
+    // inferred: changes the own name (first 8 characters) and saves the list (MP/D2AMpMenu)
+    void SetOwnName_unk(const wchar_t* name) {
+        if (wcsncmp(mName, name, 8) != 0) {
+            fn_8050EFCC(this, name, 0);
+            mSave.mExp = 0;
+            fn_8050EAE8(this);
+            fn_804F7EF0(this, 0x9F0);
+        }
+    }
+
     unsigned char mUserData[0x40];     // 0x000: DWC user data
-    unsigned char mFriends[32][0xC];   // 0x040
+    DWCFriendData_unk mFriends[32];    // 0x040
     wchar_t mName[16];                 // 0x1C0
     int m1E0;
     int m1E4;
@@ -74,7 +126,7 @@ struct MpFriendList_unk {
     unsigned int m1EC;
     wchar_t mFriendNames[32][16];      // 0x1F0 (as atn/NetFriend_unk.cpp)
     unsigned char mFriendKeys[32][16]; // 0x5F0
-    unsigned char m7F0[0x1E0];         // 0x7F0: inferred: data saved by the game
+    MpSaveData_unk mSave;              // 0x7F0: inferred: data saved by the game
     unsigned int mHash;                // 0x9D0
     unsigned char m9D4[0x20];          // inferred: 0x20 bytes (the copy in PacketPack fn_804DBEC8 skips 0x9F4)
     unsigned long long mFriendKey;     // 0x9F8
@@ -279,9 +331,10 @@ public:
     unsigned char m90;               // 0x090
     unsigned char m91[0x98 - 0x91];
     NetCallbacks_unk mCallbacks;     // 0x098
-    unsigned char mC0;               // 0x0C0
-    char mC1[0xC8 - 0xC1];           // 0x0C1
-    int mState;                      // 0x0C8
+    unsigned char mC0;               // 0x0C0: inferred: 1 while a message is shown (MP/D2AMpMenu vf14)
+    MpRoomInfo_unk mC1;              // 0x0C1: inferred: room settings sent to the other players
+    char mC5[0xC8 - 0xC5];
+    int mState;                      // 0x0C8: 8 and more: online (the MP menus compare it with 8)
     unsigned int mFrame;             // 0x0CC
     unsigned long long mD0;          // 0x0D0: inferred: 64-bit argument of fn_80509B20/fn_80509B4C (stored as r5:r6)
     NetFilterKey_unk mKeys[8];       // 0x0D8

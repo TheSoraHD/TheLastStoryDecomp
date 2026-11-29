@@ -108,7 +108,7 @@ extern "C" int fn_806B0260(int count, int arg1, const char* filter, void* cb0, v
 extern "C" int fn_806B0410(int count, int arg1, void* cb0, void* p0, void* cb1, void* p1, void* cb2, void* p2,
                            void* p3);
 extern "C" int fn_806B05B0(int count, int index, void* cb0, void* p0, void* cb1, void* p1, void* cb2,
-                           const char* name, void* p3);
+                           const void* data, void* p3); // inferred: data: the room settings (MpRoomInfo_unk)
 extern "C" void fn_806B0950(void (*cb)(), void* param);
 extern "C" void DWC_CloseAllConnectionsHard();
 extern "C" void fn_806B0CF0(unsigned char value);
@@ -133,7 +133,7 @@ extern "C" void fn_8050D728(int name, void* p, long size);
 // atn/NetFriend_unk.cpp
 extern "C" void fn_8050E994(MpFriendList_unk* list);
 extern "C" int fn_8050EAE4(MpFriendList_unk* list);
-extern "C" void fn_8050EAE8(MpFriendList_unk* list);
+extern "C" int fn_8050EAE8(MpFriendList_unk* list);
 extern "C" void fn_8050EB88(MpFriendList_unk* list);
 extern "C" void fn_8050F198(MpFriendList_unk* list);
 extern "C" int fn_8050F5A8(MpFriendList_unk* list, int arg);
@@ -329,10 +329,10 @@ int Manager::fn_805092FC() {
     case 1:
         if (running == 1 && mCallbacks.m20() == 0) {
             if (mCallbacks.m24() != 0 || mCallbacks.m00 != 0 ||
-                (mCallbacks.mSaveData != 0 && mCallbacks.mSaveData(mFriendList.m7F0, 0) == 0)) {
+                (mCallbacks.mSaveData != 0 && mCallbacks.mSaveData(&mFriendList.mSave, 0) == 0)) {
                 fn_8050E994(&mFriendList);
                 if (mCallbacks.mSaveData != 0) {
-                    mCallbacks.mSaveData(mFriendList.m7F0, 1);
+                    mCallbacks.mSaveData(&mFriendList.mSave, 1);
                 }
             }
             fn_8050EB88(&mFriendList);
@@ -1609,7 +1609,7 @@ void* fn_8050CFC8(void* arg) {
                                      0);
             } else {
                 result = fn_806B05B0(mgr->m260, mgr->mC214, (void*)fn_8050B224, 0, (void*)fn_8050B670, 0, 0,
-                                     mgr->mC1, 0);
+                                     &mgr->mC1, 0);
             }
             done = 1;
             lbl_8087F628->mFlags.mB6 = 1;
