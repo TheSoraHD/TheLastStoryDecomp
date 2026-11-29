@@ -664,7 +664,7 @@ int TutorialPopup::vf0C() {
     } else if (fn_800D3FA4() != 0) {
         float ofs = -16.0f;
         if (lbl_8087F0A8 != 0) {
-            ofs = lbl_8087F0A8->mTipsYOffset;
+            ofs = lbl_8087F0A8->mUI.mTipsYOffset;
         }
         if (mId == 0xC6) {
             ofs = 0.0f;

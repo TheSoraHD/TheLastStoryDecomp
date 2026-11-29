@@ -1476,21 +1476,12 @@ extern "C" GameUISession_unk* fn_800F7F90();                                 // 
 extern "C" int fn_804EB010(GameUISession_unk* session, CharaTask* chara);   // inferred
 extern "C" void* fn_804EB7C4(GameUISession_unk* session, CharaTask* chara);   // inferred
 
-// inferred: settings behind lbl_8087F0A8 (game/BattleTask.cpp, game/CharaTask.cpp)
-struct GameUISettingsFlags_unk {
-    int m00; // inferred: show the voice messages
-    int m04;
-    unsigned char m08[0x10 - 0x08];
-    int m10; // inferred: show the gauges of the friends
-};
-struct Settings_unk {
-    Input_unk* fn_80116BAC(); // inferred: pad (this + 0x48C)
-    GameUISettingsFlags_unk* GetFlags_unk() { return &m470; } // inferred: weak copy 0x803D6F60
-    unsigned char m00[0x470];
-    GameUISettingsFlags_unk m470;
-};
-extern "C" Settings_unk* fn_800F52F8();          // inferred: returns lbl_8087F0A8
-extern "C" void* fn_801231B0(Settings_unk* s);    // inferred: settings + 0x244
+// inferred: weak copy 0x803D6F60
+inline GameConfigUI_unk* GameConfig_unk::GetFlags_unk() {
+    return &mUI;
+}
+extern "C" GameConfig_unk* fn_800F52F8();        // inferred: returns lbl_8087F0A8
+extern "C" void* fn_801231B0(GameConfig_unk* s);  // inferred: settings + 0x244 (game/PlayerInput_unk.cpp)
 inline SetConfig* GetSetConfig_unk() {
     return SetConfig::sInstance;
 }
@@ -1875,7 +1866,7 @@ void GameUI::fn_803D2A6C() {
             bool locked = false;
             if (m7C0.m00 >= 0) {
                 fn_803E3468(m7B8, 0, &m7C0, 0);
-                if (fn_800F52F8()->GetFlags_unk()->m04 != 0 && m7C0.m00 == 0x11) {
+                if (fn_800F52F8()->GetFlags_unk()->mShowActionIcon != 0 && m7C0.m00 == 0x11) {
                     locked = true;
                     if (m83C->IsEnd_unk()) {
                         m840->MeltTask();
@@ -2101,7 +2092,7 @@ void GameUI::fn_803D2A6C() {
                                 m318[i].m1C = -1;
                             }
                         }
-                        if (fn_800F52F8()->GetFlags_unk()->m00 != 0) {
+                        if (fn_800F52F8()->GetFlags_unk()->mShowPlayerUI != 0) {
                             int msg = m318[i].m1C;
                             if (msg >= 0) {
                                 GameUIInst_unk* inst = m318[i].mInst[msg];
@@ -2178,7 +2169,7 @@ void GameUI::fn_803D2A6C() {
                                 show = true;
                             }
                         }
-                        if (fn_800F52F8()->GetFlags_unk()->m00 == 0) {
+                        if (fn_800F52F8()->GetFlags_unk()->mShowPlayerUI == 0) {
                             show = false;
                         }
                         if (show) {
@@ -2674,7 +2665,7 @@ void GameUI::fn_803D2A6C() {
             }
 
             // inferred: icons over the friends (multiplayer: also over the other players)
-            if (fn_800F52F8()->GetFlags_unk()->m10 != 0) {
+            if (fn_800F52F8()->GetFlags_unk()->mShowDownIcon != 0) {
                 unsigned int n = 0;
                 atn::Vector3 hips;
                 atn::Vector3 screen;
@@ -4880,7 +4871,7 @@ void GameUI::fn_803E0E10(CharaTask* chara, GameUIElem60_unk* window, int index) 
         }
     }
     int on = 0;
-    if (visible && lbl_8087F0A8->mShowPlayerUI != 0) {
+    if (visible && lbl_8087F0A8->mUI.mShowPlayerUI != 0) {
         on = 1;
     }
     int lives = chara->mStatus.m300;
@@ -5433,7 +5424,7 @@ struct GameUINamed_unk {
 // pad, the attack type and the gathering type of the settings), the arrows of the cross pad on `arrows` and
 // the name and icon of the action (sButtonHelp2_unk for kind 6, else sButtonHelp_unk)
 void GameUI::fn_803E3468(atn::D2A_Task* task, atn::D2A_Task* arrows, GameUIElem1C_unk* button, int force) {
-    if (lbl_8087F0A8->mShowActionIcon == 0) {
+    if (lbl_8087F0A8->mUI.mShowActionIcon == 0) {
         return;
     }
     if (force == 0) {

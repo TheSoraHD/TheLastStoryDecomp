@@ -1792,7 +1792,7 @@ void ShopUpGrade::fn_80597554(ShopUpGradeEntry_unk* entry) {
             arrow->SetValues1_unk("basePos", *(atn::D2A_DrawRect*)&arrowPos);
         }
     }
-    if (lbl_8087F0A8->mShowReleadBar2 != 0) {
+    if (lbl_8087F0A8->mUI.mShowReleadBar2 != 0) {
         MenuCommonTask::sInstance->fn_804A7DD4(entry->mCode);
     }
 }

@@ -3414,7 +3414,7 @@ int BattleTask::fn_800FDF14(BattleCalcParam_unk* p) {
         HitDamage_unk damage;
         damage.mDamage = heal;
         attacker->mStatus.fn_8012DF7C(damage.mDamage, 0, 0);
-        if (lbl_8087F0A8->mShowPlayerUI != 0 && p->m90 != 0) {
+        if (lbl_8087F0A8->mUI.mShowPlayerUI != 0 && p->m90 != 0) {
             if (heal != m3E2F8) {
                 m3E2F4->Rewind_unk();
                 m3E2F8 = heal;

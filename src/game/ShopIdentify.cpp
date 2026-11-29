@@ -552,7 +552,7 @@ void ShopIdentify::fn_80589DE0(ShopIdentifyEntry_unk* entry, int help) {
             MenuCommonTask* menu = MenuCommonTask::sInstance;
             menu->fn_804A3C24(fn_80116FC0(1, 0x15B), 0);
         }
-        if (lbl_8087F0A8->mShowReleadBar2 != 0) {
+        if (lbl_8087F0A8->mUI.mShowReleadBar2 != 0) {
             MenuCommonTask::sInstance->fn_804A7DD4(entry->mItem);
         }
     }
