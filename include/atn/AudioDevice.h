@@ -18,6 +18,7 @@
 #include "atn/SoundCore.h"
 
 extern "C" unsigned int fn_800DC6B4(const char*); // inferred: hash of a name
+struct ReverbPreset_unk; // inferred: reverb preset of the map (src/atn/AudioDevice.cpp)
 
 // inferred: std::map of MSL C++ (nodes {left, right, parent, value}); only what this file uses,
 // names invented. Extra is the size of the word between the root and the leftmost node (the maps
@@ -334,7 +335,7 @@ class SoundHandle;
 // inferred: only the members called here (no data of its own)
 class SoundArchive {
 public:
-    unsigned long GetSoundLabelString(unsigned long id) const;
+    const char* GetSoundLabelString(unsigned long id) const;
     unsigned long ConvertLabelStringToSoundId(const char* label) const;
     unsigned long ConvertLabelStringToGroupId(const char* label) const;
     int GetSoundType(unsigned long id) const;
@@ -634,11 +635,11 @@ public:
         }
         return 0;
     }
-    unsigned long GetLabel_unk(unsigned int id) {
+    const char* GetLabel_unk(unsigned int id) {
         if (m8E0 != 0) {
             AudioMap_unk<unsigned int, const char*, 0>::Node* it = m8E8.find(id - 1);
             if (it != m8E8.end()) {
-                return (unsigned long)it->mValue.second;
+                return it->mValue.second;
             }
             return 0;
         }
@@ -729,6 +730,43 @@ public:
     AudioMapL4_unk<unsigned int, const char*, 0> m8F4;
     Sound3dEngine m900;
     AudioPath_unk m91C;
+    // inferred: were extern "C" functions with the device (automatic names)
+    int fn_80046EE0(const char*);
+    void fn_80047628();
+    void fn_80047B54(unsigned long);
+    void fn_80047C74();
+    void fn_80047D20();
+    void fn_80047DCC();
+    int fn_8004829C(const char**, unsigned int);
+    void fn_8004895C();
+    int fn_800489F4(const char*);
+    int fn_80048F8C(const char*);
+    int fn_80049268(const char*);
+    void fn_8004937C(const char*);
+    void fn_80049654();
+    int fn_800496C0(const char*);
+    int fn_800498A4();
+    void fn_800498D4();
+    int fn_800499D0();
+    void fn_800499F4(int);
+    float fn_80049A28();
+    void fn_80049AAC(float);
+    int fn_80049AE4(void*, unsigned long, void*);
+    int fn_80049B08(void*, unsigned long, void*);
+    int fn_80049B2C(unsigned long);
+    unsigned int fn_80049B74(const char*);
+    int fn_80049C3C(const char*);
+    const char* fn_80049CDC(unsigned int); // inferred: label of a sound id
+    unsigned int fn_80049D74(const char*);
+    int fn_80049E3C(unsigned int); // inferred: the id is not used
+    float fn_80049E44(const atn::SoundCore*);
+    void fn_80049E54(const ReverbPreset_unk*);
+    void fn_8004A03C();
+    void fn_8004A1D4(int);
+    void fn_8004A2CC(int, unsigned int, int);
+    void fn_8004A388(int);
+    void fn_8004A3FC(const char*);
+    void fn_8004A660();
 };
 
 } // namespace atn

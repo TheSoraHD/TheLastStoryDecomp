@@ -1,4 +1,5 @@
 #include "std/string.h"
+#include "atn/AudioDevice.h"
 #include "atn/MemoryManager.h"
 #include "std/string_members.h"
 #include "atn/RenderManager.h"
@@ -35,7 +36,6 @@ extern "C" void OSPanic(const char* file, int line, const char* msg, ...);
 extern "C" void fn_80087BB4(void* group, const char* name, float* value, float min, float max, float step, void* func,
                             void* arg); // inferred: debug slider for a 2D vector
 extern "C" std::string fn_8006B174(const std::string& path); // inferred: file name of a path
-extern "C" int fn_800499D0(void* audio);          // inferred: AudioDevice output mode
 
 // inferred: debug menu manager (lbl_8087EF10); fn_8008937C adds a group, fn_800897D8 removes it
 struct DebugMenu_unk {
@@ -63,7 +63,6 @@ extern "C" unsigned long strlen(const char* s);
 extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 
 // inferred: global of unknown class
-extern "C" void* lbl_8087EE90;
 
 namespace atn {
 
@@ -140,7 +139,7 @@ void VideoTHP::vf10(RenderManager*) {
         fn_805B5E7C(1);
         fn_805B6004();
         if (lbl_8087EE90 != 0) {
-            fn_805B6C44(fn_800499D0(lbl_8087EE90) != 3);
+            fn_805B6C44(lbl_8087EE90->fn_800499D0() != 3);
         }
         m08 = 4;
         m80 = 0;

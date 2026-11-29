@@ -3,6 +3,7 @@
 // No vtable or RTTI; class name ErrorManager from the boost::bind type names (game/main.cpp). Instance at lbl_8087F420 (see game/GameSystem_unk.cpp).
 
 #include "atn/net/Manager.h"
+#include "atn/AudioDevice.h"
 #include "atn/GraphicsDevice.h"
 #include "atn/D2A_Task.h"
 #include "atn/D2A_TaskApi_unk.h"
@@ -46,8 +47,6 @@ extern "C" SysArena_unk* lbl_8087F610;
 extern "C" void fn_804FB530(SysArena_unk* arena);
 extern "C" atn::net::Manager* lbl_8087F628;
 // inferred: sound, bgm, movie and field pauses
-extern "C" void* lbl_8087EE90;
-extern "C" void fn_8004A2CC(void* bgm, int pause, int frames, int arg);
 #include "atn/VideoTHP.h"
 extern "C" atn::VideoTHP* lbl_8087F010;
 extern "C" GameTask* lbl_8087F430;
@@ -564,7 +563,7 @@ void ErrorManager::fn_80363DBC() {
                 lbl_8087EFE8->fn_800CF7DC(0, 8, 9);
             }
             if (lbl_8087EE90 != 0 && (mPaused & 4) == 4) {
-                fn_8004A2CC(lbl_8087EE90, 0, 8, 0);
+                lbl_8087EE90->fn_8004A2CC(0, 8, 0);
             }
             if (lbl_8087F010 != 0 && lbl_8087F010->m08 == 5 && (mPaused & 8) == 8) {
                 lbl_8087F010->m08 = 4;
@@ -593,7 +592,7 @@ void ErrorManager::fn_80363DBC() {
                 mPaused |= 2;
             }
             if (lbl_8087EE90 != 0) {
-                fn_8004A2CC(lbl_8087EE90, 1, 8, 0);
+                lbl_8087EE90->fn_8004A2CC(1, 8, 0);
                 mPaused |= 4;
             }
             if (lbl_8087F010 != 0 && lbl_8087F010->m08 == 4) {

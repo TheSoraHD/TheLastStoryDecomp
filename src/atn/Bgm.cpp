@@ -1,16 +1,10 @@
 #include "atn/Bgm.h"
+#include "atn/AudioDevice.h"
 #include "atn/SoundCore.h"
 #include "atn/SoundManager.h"
 
 extern "C" unsigned long strlen(const char* s);
 
-// inferred: sound engine (lbl_8087EE90); only the member read here
-struct BgmEngine_unk {
-    void* m00;
-    void* m04; // inferred: nonzero once the engine is ready
-};
-extern "C" BgmEngine_unk* lbl_8087EE90;
-extern "C" unsigned int fn_80049B74(BgmEngine_unk* engine, const char* name); // inferred: sound id of a name
 extern "C" int fn_800CB4EC(atn::SoundRef* sound);
 extern "C" void fn_800CB504(atn::SoundRef* sound);
 extern "C" void fn_800CB5B4(atn::SoundRef* sound, float volume, int frames);
@@ -50,7 +44,7 @@ int Bgm::fn_8004AE84(const char* name, int start) {
     if (lbl_8087EE90->m04 == 0 || lbl_8087EFE8 == 0 || !__IsName_unk(name)) {
         return 0;
     }
-    SoundObject* sound = (SoundObject*)lbl_8087EFE8->fn_800D0AB0(fn_80049B74(lbl_8087EE90, name));
+    SoundObject* sound = (SoundObject*)lbl_8087EFE8->fn_800D0AB0(lbl_8087EE90->fn_80049B74(name));
     if (sound == 0) {
         return 0;
     }
@@ -70,7 +64,7 @@ int Bgm::fn_8004AFAC(const char* name, int arg, int start) {
     if (lbl_8087EE90->m04 == 0 || lbl_8087EFE8 == 0 || !__IsName_unk(name)) {
         return 0;
     }
-    SoundObject* sound = (SoundObject*)lbl_8087EFE8->fn_800D0AB0(fn_80049B74(lbl_8087EE90, name));
+    SoundObject* sound = (SoundObject*)lbl_8087EFE8->fn_800D0AB0(lbl_8087EE90->fn_80049B74(name));
     if (sound == 0) {
         return 0;
     }

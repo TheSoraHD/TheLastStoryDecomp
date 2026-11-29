@@ -85,10 +85,6 @@ extern "C" void fn_800463A8() {
 }
 
 extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" void fn_80047628(AudioDevice* audio);
-extern "C" void fn_80047B54(AudioDevice* audio, unsigned long size);
-extern "C" void fn_8004A1D4(AudioDevice* audio, int preset);
-extern "C" void fn_8004A3FC(AudioDevice* audio, const char* path);
 
 // inferred: allocation of the device buffers (aligned to 32, heap 10)
 static inline void* AudioAlloc_unk(unsigned long size) {
@@ -106,7 +102,7 @@ AudioDevice::AudioDevice()
 }
 
 AudioDevice::~AudioDevice() {
-    fn_80047628(this);
+    this->fn_80047628();
     delete[] lbl_8087EE88;
     lbl_8087EE88 = 0;
     delete[] lbl_8087EE8C;
@@ -124,12 +120,12 @@ extern "C" void AXInit();
 extern "C" unsigned char SCGetSoundMode();
 
 // inferred: initializes the device with the sound archive `path`
-extern "C" int fn_80046EE0(AudioDevice* audio, const char* path) {
-    if (audio->m04 != 0) {
-        fn_80047628(audio);
+int AudioDevice::fn_80046EE0(const char* path) {
+    if (m04 != 0) {
+        this->fn_80047628();
     }
-    audio->m91C.m00 = fn_8006BA6C();
-    audio->m91C.mPath = path;
+    m91C.m00 = fn_8006BA6C();
+    m91C.mPath = path;
     AIInit(0);
     AXInit();
     nw4r::snd::SoundSystem::InitSoundSystem(4, 3);
@@ -148,31 +144,31 @@ extern "C" int fn_80046EE0(AudioDevice* audio, const char* path) {
     std::string ids(file);
     fn_8006AD24(ids, std::string("rsid.csv"));
     if (fn_8006AA20(ids.c_str()) != 0) {
-        fn_8004A3FC(audio, ids.c_str());
+        this->fn_8004A3FC(ids.c_str());
     }
-    audio->mArchive.Open(file.c_str());
-    unsigned long size = audio->mArchive.mHeaderSize;
-    audio->m194 = AudioAlloc_unk(size);
-    audio->mArchive.LoadHeader(audio->m194, size);
-    audio->mBankFile = audio->mArchive.mFileInfo;
-    if (audio->m8E0 == 0) {
-        unsigned long labelSize = audio->mArchive.mLabelSize;
-        audio->m198 = AudioAlloc_unk(labelSize);
-        audio->mArchive.LoadLabelStringData(audio->m198, labelSize);
+    mArchive.Open(file.c_str());
+    unsigned long size = mArchive.mHeaderSize;
+    m194 = AudioAlloc_unk(size);
+    mArchive.LoadHeader(m194, size);
+    mBankFile = mArchive.mFileInfo;
+    if (m8E0 == 0) {
+        unsigned long labelSize = mArchive.mLabelSize;
+        m198 = AudioAlloc_unk(labelSize);
+        mArchive.LoadLabelStringData(m198, labelSize);
     }
-    unsigned long playerSize = audio->mPlayer.GetRequiredMemSize(&audio->mArchive);
-    unsigned long strmSize = audio->mPlayer.GetRequiredStrmBufferSize(&audio->mArchive) * 2;
-    audio->m2C4 = AudioAlloc_unk(playerSize);
-    audio->m2C8 = AudioAlloc_unk(strmSize);
-    memset(audio->m2C4, 0, playerSize);
-    memset(audio->m2C8, 0, strmSize);
-    audio->mPlayer.Setup(&audio->mArchive, audio->m2C4, playerSize, audio->m2C8, strmSize);
-    unsigned long size3d = audio->m364.GetRequiredMemSize(reinterpret_cast<const nw4r::snd::SoundArchive*>(&audio->mArchive));
-    audio->m390 = AudioAlloc_unk(size3d);
-    audio->m364.Setup(reinterpret_cast<const nw4r::snd::SoundArchive*>(&audio->mArchive), audio->m390, size3d);
-    audio->m364.mMaxPriorityReduction = 0x20;
-    audio->m364.SetEngine(reinterpret_cast<nw4r::snd::Sound3DEngine*>(&audio->m900));
-    fn_80047B54(audio, 0x2D5000);
+    unsigned long playerSize = mPlayer.GetRequiredMemSize(&mArchive);
+    unsigned long strmSize = mPlayer.GetRequiredStrmBufferSize(&mArchive) * 2;
+    m2C4 = AudioAlloc_unk(playerSize);
+    m2C8 = AudioAlloc_unk(strmSize);
+    memset(m2C4, 0, playerSize);
+    memset(m2C8, 0, strmSize);
+    mPlayer.Setup(&mArchive, m2C4, playerSize, m2C8, strmSize);
+    unsigned long size3d = m364.GetRequiredMemSize(reinterpret_cast<const nw4r::snd::SoundArchive*>(&mArchive));
+    m390 = AudioAlloc_unk(size3d);
+    m364.Setup(reinterpret_cast<const nw4r::snd::SoundArchive*>(&mArchive), m390, size3d);
+    m364.mMaxPriorityReduction = 0x20;
+    m364.SetEngine(reinterpret_cast<nw4r::snd::Sound3DEngine*>(&m900));
+    this->fn_80047B54(0x2D5000);
     unsigned char mode = SCGetSoundMode();
     if (mode == 0) {
         nw4r::snd::detail::AxManager::GetInstance().SetOutputMode(nw4r::snd::OUTPUT_MODE_MONO);
@@ -181,84 +177,84 @@ extern "C" int fn_80046EE0(AudioDevice* audio, const char* path) {
     } else {
         nw4r::snd::detail::AxManager::GetInstance().SetOutputMode(nw4r::snd::OUTPUT_MODE_STEREO);
     }
-    audio->m04 = 1;
+    m04 = 1;
     return 1;
 }
 
 
 // inferred: shuts the device down
-extern "C" void fn_80047628(AudioDevice* audio) {
-    audio->UnloadBanks_unk();
-    fn_80047B54(audio, 0);
-    audio->mPlayer.Shutdown();
-    audio->mArchive.Close();
-    AudioDevice::Free_unk(audio->m194);
-    AudioDevice::Free_unk(audio->m198);
-    AudioDevice::Free_unk(audio->m2C4);
-    AudioDevice::Free_unk(audio->m2C8);
-    AudioDevice::Free_unk(audio->m390);
-    audio->m8D0.clear();
-    audio->m8E0 = 0;
-    audio->m8E8.clear();
-    audio->m8F4.clear();
-    if (audio->m8E4 != 0) {
-        delete[] audio->m8E4;
-        audio->m8E4 = 0;
+void AudioDevice::fn_80047628() {
+    UnloadBanks_unk();
+    this->fn_80047B54(0);
+    mPlayer.Shutdown();
+    mArchive.Close();
+    AudioDevice::Free_unk(m194);
+    AudioDevice::Free_unk(m198);
+    AudioDevice::Free_unk(m2C4);
+    AudioDevice::Free_unk(m2C8);
+    AudioDevice::Free_unk(m390);
+    m8D0.clear();
+    m8E0 = 0;
+    m8E8.clear();
+    m8F4.clear();
+    if (m8E4 != 0) {
+        delete[] m8E4;
+        m8E4 = 0;
     }
     nw4r::snd::SoundSystem::ShutdownSoundSystem();
-    audio->m04 = 0;
+    m04 = 0;
 }
 
 // inferred: sets the size of the bank heap
-extern "C" void fn_80047B54(AudioDevice* audio, unsigned long size) {
+void AudioDevice::fn_80047B54(unsigned long size) {
     ((void)0); // inferred: release asserts (the original calls this function out of line)
     ((void)0);
     ((void)0);
     ((void)0);
-    if (audio->m04 == 0) {
+    if (m04 == 0) {
         return;
     }
-    if (audio->m300.IsValid()) {
-        if (size == audio->m300.GetFreeSize()) {
+    if (m300.IsValid()) {
+        if (size == m300.GetFreeSize()) {
             return;
         }
-        audio->m300.Clear();
-        audio->m300.Destroy();
-        atn::MemoryManager::Instance()->Free(audio->m32C);
-        audio->m32C = 0;
-        audio->mBanks.clear();
+        m300.Clear();
+        m300.Destroy();
+        atn::MemoryManager::Instance()->Free(m32C);
+        m32C = 0;
+        mBanks.clear();
     }
     if (size != 0) {
-        audio->m32C = AudioAlloc_unk(size);
-        memset(audio->m32C, 0, size);
-        audio->m300.Create(audio->m32C, size);
+        m32C = AudioAlloc_unk(size);
+        memset(m32C, 0, size);
+        m300.Create(m32C, size);
     }
 }
 
 
 // inferred: starts the reverb and the remote speaker
-extern "C" void fn_80047C74(AudioDevice* audio) {
-    if (audio->m04 == 0) {
+void AudioDevice::fn_80047C74() {
+    if (m04 == 0) {
         return;
     }
-    if (audio->m408 != 0) {
-        audio->m8C4 = AudioAlloc_unk(audio->m8C8);
-        memset(audio->m8C4, 0, audio->m8C8);
-        audio->mReverb.AssignWorkBuffer(audio->m8C4, audio->m8C8);
+    if (m408 != 0) {
+        m8C4 = AudioAlloc_unk(m8C8);
+        memset(m8C4, 0, m8C8);
+        mReverb.AssignWorkBuffer(m8C4, m8C8);
     }
     nw4r::snd::detail::RemoteSpeakerManager::GetInstance().GetRemoteSpeaker(0).Setup(reinterpret_cast<void (*)(long, long)>(fn_80046220));
 }
 
 // inferred: stops them
-extern "C" void fn_80047D20(AudioDevice* audio) {
-    if (audio->m04 == 0) {
+void AudioDevice::fn_80047D20() {
+    if (m04 == 0) {
         return;
     }
-    if (audio->m408 != 0) {
-        fn_8004A1D4(audio, 0);
-        audio->mReverb.ReleaseWorkBuffer();
+    if (m408 != 0) {
+        this->fn_8004A1D4(0);
+        mReverb.ReleaseWorkBuffer();
     }
-    AudioDevice::Free_unk(audio->m8C4);
+    AudioDevice::Free_unk(m8C4);
     nw4r::snd::detail::RemoteSpeakerManager::GetInstance().GetRemoteSpeaker(0).Shutdown(reinterpret_cast<void (*)(long, long)>(fn_80046224));
 }
 
@@ -272,23 +268,23 @@ extern "C" int DVDReadAsyncPrio(DVDFileInfo_unk* file, void* addr, long length, 
 
 
 // inferred: updates the device and the loads of the banks
-extern "C" void fn_80047DCC(AudioDevice* audio) {
-    if (audio->m04 == 0) {
+void AudioDevice::fn_80047DCC() {
+    if (m04 == 0) {
         return;
     }
-    audio->mPlayer.Update();
-    if (audio->m400 != 0) {
-        for (AudioBank_unk* bank = audio->mBankQueue.mData;
-             bank != audio->mBankQueue.mData + audio->mBankQueue.mSize; bank++) {
+    mPlayer.Update();
+    if (m400 != 0) {
+        for (AudioBank_unk* bank = mBankQueue.mData;
+             bank != mBankQueue.mData + mBankQueue.mSize; bank++) {
             if (bank->mBusy != 0) {
                 break;
             }
             if (bank->mState == 0) {
                 bank->mState = 1;
                 bank->mBusy = 1;
-                audio->mBankFile.mUserData = bank;
+                mBankFile.mUserData = bank;
                 if (bank->mBuffer0 == 0 ||
-                    DVDReadAsyncPrio(&audio->mBankFile, bank->mBuffer0, bank->mInfo[3], bank->mInfo[2],
+                    DVDReadAsyncPrio(&mBankFile, bank->mBuffer0, bank->mInfo[3], bank->mInfo[2],
                                      fn_80047DBC, 2) == 0) {
                     bank->mState = 4;
                     bank->mBusy = 0;
@@ -297,9 +293,9 @@ extern "C" void fn_80047DCC(AudioDevice* audio) {
             } else if (bank->mState == 1) {
                 bank->mState = 2;
                 bank->mBusy = 1;
-                audio->mBankFile.mUserData = bank;
+                mBankFile.mUserData = bank;
                 if (bank->mBuffer1 == 0 ||
-                    DVDReadAsyncPrio(&audio->mBankFile, bank->mBuffer1, bank->mInfo[5], bank->mInfo[4],
+                    DVDReadAsyncPrio(&mBankFile, bank->mBuffer1, bank->mInfo[5], bank->mInfo[4],
                                      fn_80047DBC, 2) == 0) {
                     bank->mState = 4;
                     bank->mBusy = 0;
@@ -307,7 +303,7 @@ extern "C" void fn_80047DCC(AudioDevice* audio) {
                 break;
             } else if (bank->mState == 2) {
                 bank->mState = 3;
-                if (audio->mPlayer.LoadGroup_unk(bank->mId - 1, bank->mBuffer0, bank->mBuffer1) == 0) {
+                if (mPlayer.LoadGroup_unk(bank->mId - 1, bank->mBuffer0, bank->mBuffer1) == 0) {
                     bank->mState = 4;
                 }
             } else if (bank->mState == 4) {
@@ -319,25 +315,25 @@ extern "C" void fn_80047DCC(AudioDevice* audio) {
                 bank->mState = 3;
             }
         }
-        audio->m400 = 0;
-        for (AudioBank_unk* bank = audio->mBankQueue.mData;
-             bank != audio->mBankQueue.mData + audio->mBankQueue.mSize; bank++) {
+        m400 = 0;
+        for (AudioBank_unk* bank = mBankQueue.mData;
+             bank != mBankQueue.mData + mBankQueue.mSize; bank++) {
             if (bank->mState != 3 && bank->mState != 4) {
-                audio->m400 = 1;
+                m400 = 1;
                 return;
             }
         }
-    } else if (audio->m404 != 0) {
-        AudioBank_unk* bank = &audio->mExtraBank;
+    } else if (m404 != 0) {
+        AudioBank_unk* bank = &mExtraBank;
         if (bank->mBusy != 0) {
             return;
         }
         if (bank->mState == 0) {
             bank->mState = 1;
             bank->mBusy = 1;
-            audio->mBankFile.mUserData = bank;
+            mBankFile.mUserData = bank;
             if (bank->mBuffer0 == 0 ||
-                DVDReadAsyncPrio(&audio->mBankFile, bank->mBuffer0, bank->mInfo[3], bank->mInfo[2], fn_80047DBC,
+                DVDReadAsyncPrio(&mBankFile, bank->mBuffer0, bank->mInfo[3], bank->mInfo[2], fn_80047DBC,
                                  2) == 0) {
                 bank->mState = 4;
                 bank->mBusy = 0;
@@ -345,19 +341,19 @@ extern "C" void fn_80047DCC(AudioDevice* audio) {
         } else if (bank->mState == 1) {
             bank->mState = 2;
             bank->mBusy = 1;
-            audio->mBankFile.mUserData = bank;
+            mBankFile.mUserData = bank;
             if (bank->mBuffer1 == 0 ||
-                DVDReadAsyncPrio(&audio->mBankFile, bank->mBuffer1, bank->mInfo[5], bank->mInfo[4], fn_80047DBC,
+                DVDReadAsyncPrio(&mBankFile, bank->mBuffer1, bank->mInfo[5], bank->mInfo[4], fn_80047DBC,
                                  2) == 0) {
                 bank->mState = 4;
                 bank->mBusy = 0;
             }
         } else if (bank->mState == 2) {
             bank->mState = 3;
-            if (audio->mPlayer.LoadGroup_unk(bank->mId - 1, bank->mBuffer0, bank->mBuffer1) == 0) {
+            if (mPlayer.LoadGroup_unk(bank->mId - 1, bank->mBuffer0, bank->mBuffer1) == 0) {
                 bank->mState = 4;
             }
-            audio->m404 = 0;
+            m404 = 0;
         } else if (bank->mState == 4) {
             char buf[0x100];
             sprintf(buf, "SoundError: LoadError Extra Bank[%s]\0", bank);
@@ -365,10 +361,10 @@ extern "C" void fn_80047DCC(AudioDevice* audio) {
                 lbl_8087EEB8->fn_800697D8(buf);
             }
             bank->mState = 3;
-            audio->m404 = 0;
+            m404 = 0;
         }
     } else {
-        for (AudioBank_unk* bank = audio->mBanks.mData; bank != audio->mBanks.mData + audio->mBanks.mSize;
+        for (AudioBank_unk* bank = mBanks.mData; bank != mBanks.mData + mBanks.mSize;
              bank++) {
             if (bank->mBusy != 0) {
                 return;
@@ -376,9 +372,9 @@ extern "C" void fn_80047DCC(AudioDevice* audio) {
             if (bank->mState == 0) {
                 bank->mState = 1;
                 bank->mBusy = 1;
-                audio->mBankFile.mUserData = bank;
+                mBankFile.mUserData = bank;
                 if (bank->mBuffer0 == 0 ||
-                    DVDReadAsyncPrio(&audio->mBankFile, bank->mBuffer0, bank->mInfo[3], bank->mInfo[2],
+                    DVDReadAsyncPrio(&mBankFile, bank->mBuffer0, bank->mInfo[3], bank->mInfo[2],
                                      fn_80047DBC, 2) == 0) {
                     bank->mState = 4;
                     bank->mBusy = 0;
@@ -387,9 +383,9 @@ extern "C" void fn_80047DCC(AudioDevice* audio) {
             } else if (bank->mState == 1) {
                 bank->mState = 2;
                 bank->mBusy = 1;
-                audio->mBankFile.mUserData = bank;
+                mBankFile.mUserData = bank;
                 if (bank->mBuffer1 == 0 ||
-                    DVDReadAsyncPrio(&audio->mBankFile, bank->mBuffer1, bank->mInfo[5], bank->mInfo[4],
+                    DVDReadAsyncPrio(&mBankFile, bank->mBuffer1, bank->mInfo[5], bank->mInfo[4],
                                      fn_80047DBC, 2) == 0) {
                     bank->mState = 4;
                     bank->mBusy = 0;
@@ -397,7 +393,7 @@ extern "C" void fn_80047DCC(AudioDevice* audio) {
                 return;
             } else if (bank->mState == 2) {
                 bank->mState = 3;
-                if (audio->mPlayer.LoadGroup_unk(bank->mId - 1, bank->mBuffer0, bank->mBuffer1) == 0) {
+                if (mPlayer.LoadGroup_unk(bank->mId - 1, bank->mBuffer0, bank->mBuffer1) == 0) {
                     bank->mState = 4;
                 }
             } else if (bank->mState == 4) {
@@ -414,69 +410,69 @@ extern "C" void fn_80047DCC(AudioDevice* audio) {
 
 
 // inferred: loads the banks `names` into the queue heap
-extern "C" int fn_8004829C(AudioDevice* audio, const char** names, unsigned int n) {
-    if (audio->m2F8 == 0) {
-        audio->m2FC = 0;
+int AudioDevice::fn_8004829C(const char** names, unsigned int n) {
+    if (m2F8 == 0) {
+        m2FC = 0;
         for (unsigned int i = 0; i < n; i++) {
             const char* name = names[i];
             if (name != 0 && strlen(name) != 0) {
                 unsigned int info[6];
-                audio->mArchive.detail_ReadGroupInfo(audio->GetSoundId_unk(name) - 1, reinterpret_cast<nw4r::snd::SoundArchive::GroupInfo*>(info));
-                audio->m2FC += info[3];
-                audio->m2FC += info[5];
-                audio->m2FC += 0x100;
+                mArchive.detail_ReadGroupInfo(GetSoundId_unk(name) - 1, reinterpret_cast<nw4r::snd::SoundArchive::GroupInfo*>(info));
+                m2FC += info[3];
+                m2FC += info[5];
+                m2FC += 0x100;
             }
         }
-        audio->m2F8 = AudioAlloc_unk(audio->m2FC);
-        memset(audio->m2F8, 0, audio->m2FC);
+        m2F8 = AudioAlloc_unk(m2FC);
+        memset(m2F8, 0, m2FC);
     }
-    if (!audio->m2CC.IsValid()) {
-        audio->m2CC.Create(audio->m2F8, audio->m2FC);
+    if (!m2CC.IsValid()) {
+        m2CC.Create(m2F8, m2FC);
     }
     for (unsigned int i = 0; i < n; i++) {
         const char* name = names[i];
         if (name != 0 && strlen(name) != 0) {
-            unsigned int id = audio->GetSoundId_unk(name);
+            unsigned int id = GetSoundId_unk(name);
             AudioBank_unk bank;
             sprintf(bank.mName, "%s\0", names[i]);
             bank.mId = id;
-            audio->mArchive.detail_ReadGroupInfo(id - 1, reinterpret_cast<nw4r::snd::SoundArchive::GroupInfo*>(bank.mInfo));
-            bank.mBuffer0 = audio->m2CC.Alloc(bank.mInfo[3]);
-            bank.mBuffer1 = audio->m2CC.Alloc(bank.mInfo[5]);
-            audio->m2CC.SaveState();
-            bank.mHeapState = audio->m2CC.GetCurrentLevel();
-            audio->mBankQueue.push_back(bank);
-            audio->m400 = 1;
+            mArchive.detail_ReadGroupInfo(id - 1, reinterpret_cast<nw4r::snd::SoundArchive::GroupInfo*>(bank.mInfo));
+            bank.mBuffer0 = m2CC.Alloc(bank.mInfo[3]);
+            bank.mBuffer1 = m2CC.Alloc(bank.mInfo[5]);
+            m2CC.SaveState();
+            bank.mHeapState = m2CC.GetCurrentLevel();
+            mBankQueue.push_back(bank);
+            m400 = 1;
         }
     }
     return 1;
 }
 
 // inferred: unloads the bank queue
-extern "C" void fn_8004895C(AudioDevice* audio) {
-    if (audio->m04 == 0) {
+void AudioDevice::fn_8004895C() {
+    if (m04 == 0) {
         return;
     }
-    if (audio->m2CC.IsValid()) {
-        audio->m2CC.Clear();
-        audio->m2CC.Destroy();
-        atn::MemoryManager::Instance()->Free(audio->m2F8);
-        audio->m2F8 = 0;
+    if (m2CC.IsValid()) {
+        m2CC.Clear();
+        m2CC.Destroy();
+        atn::MemoryManager::Instance()->Free(m2F8);
+        m2F8 = 0;
     }
-    audio->mBankQueue.clear();
-    audio->m400 = 0;
+    mBankQueue.clear();
+    m400 = 0;
 }
 
 // inferred: loads a bank (reference counted)
-extern "C" int fn_800489F4(AudioDevice* audio, const char* name) {
-    if (audio->m04 == 0) {
+int AudioDevice::fn_800489F4(const char* name) {
+    if (m04 == 0) {
         return 1;
     }
     if (name == 0 || strlen(name) == 0) {
         return 0;
     }
-    unsigned int id = audio->GetSoundId_unk(name);
-    for (AudioBank_unk* it = audio->mBanks.mData; it != audio->mBanks.mData + audio->mBanks.mSize; it++) {
+    unsigned int id = GetSoundId_unk(name);
+    for (AudioBank_unk* it = mBanks.mData; it != mBanks.mData + mBanks.mSize; it++) {
         if (id == it->mId) {
             it->mRefCount++;
             return 1;
@@ -485,35 +481,35 @@ extern "C" int fn_800489F4(AudioDevice* audio, const char* name) {
     AudioBank_unk bank;
     sprintf(bank.mName, "%s\0", name);
     bank.mId = id;
-    audio->mArchive.detail_ReadGroupInfo(id - 1, reinterpret_cast<nw4r::snd::SoundArchive::GroupInfo*>(bank.mInfo));
-    bank.mBuffer0 = audio->m300.Alloc(bank.mInfo[3]);
-    bank.mBuffer1 = audio->m300.Alloc(bank.mInfo[5]);
-    audio->m300.SaveState();
-    bank.mHeapState = audio->m300.GetCurrentLevel();
-    audio->mBanks.push_back(bank);
+    mArchive.detail_ReadGroupInfo(id - 1, reinterpret_cast<nw4r::snd::SoundArchive::GroupInfo*>(bank.mInfo));
+    bank.mBuffer0 = m300.Alloc(bank.mInfo[3]);
+    bank.mBuffer1 = m300.Alloc(bank.mInfo[5]);
+    m300.SaveState();
+    bank.mHeapState = m300.GetCurrentLevel();
+    mBanks.push_back(bank);
     return 1;
 }
 
 // inferred: a bank (or any bank when name is 0) is still loading
-extern "C" int fn_80048F8C(AudioDevice* audio, const char* name) {
-    if (audio->m04 == 0) {
+int AudioDevice::fn_80048F8C(const char* name) {
+    if (m04 == 0) {
         return 0;
     }
     if (name == 0) {
-        for (AudioBank_unk* it = audio->mBanks.mData; it != audio->mBanks.mData + audio->mBanks.mSize; it++) {
+        for (AudioBank_unk* it = mBanks.mData; it != mBanks.mData + mBanks.mSize; it++) {
             if (it->mState != 3 && it->mState != 4) {
                 return 1;
             }
         }
-        if (audio->m400 != 0 && audio->IsQueueLoading_unk()) {
+        if (m400 != 0 && IsQueueLoading_unk()) {
             return 1;
         }
-        if (audio->HasExtra_unk() && audio->IsExtraLoading_unk()) {
+        if (HasExtra_unk() && IsExtraLoading_unk()) {
             return 1;
         }
     } else if (lbl_8087EE90->GetSoundIndex_unk(name) != 0xFFFFFFFF) {
-        unsigned int id = audio->GetSoundId_unk(name);
-        for (AudioBank_unk* it = audio->mBanks.mData; it != audio->mBanks.mData + audio->mBanks.mSize; it++) {
+        unsigned int id = GetSoundId_unk(name);
+        for (AudioBank_unk* it = mBanks.mData; it != mBanks.mData + mBanks.mSize; it++) {
             if (id == it->mId && it->mState != 3 && it->mState != 4) {
                 return 1;
             }
@@ -523,12 +519,12 @@ extern "C" int fn_80048F8C(AudioDevice* audio, const char* name) {
 }
 
 // inferred: the bank is loaded
-extern "C" int fn_80049268(AudioDevice* audio, const char* name) {
-    if (!audio->IsInit_unk()) {
+int AudioDevice::fn_80049268(const char* name) {
+    if (!IsInit_unk()) {
         return 1;
     }
-    unsigned int id = audio->GetSoundId_unk(name);
-    for (AudioBank_unk* it = audio->mBanks.mData; it != audio->mBanks.mData + audio->mBanks.mSize; it++) {
+    unsigned int id = GetSoundId_unk(name);
+    for (AudioBank_unk* it = mBanks.mData; it != mBanks.mData + mBanks.mSize; it++) {
         if (id == it->mId) {
             return 1;
         }
@@ -537,19 +533,19 @@ extern "C" int fn_80049268(AudioDevice* audio, const char* name) {
 }
 
 // inferred: releases a bank; the heap is rolled back to the highest state still in use
-extern "C" void fn_8004937C(AudioDevice* audio, const char* name) {
-    if (audio->m04 == 0 || !audio->m300.IsValid()) {
+void AudioDevice::fn_8004937C(const char* name) {
+    if (m04 == 0 || !m300.IsValid()) {
         return;
     }
     if (name == 0 || strlen(name) == 0) {
         return;
     }
-    unsigned int id = audio->GetSoundId_unk(name);
-    AudioBank_unk* it = audio->mBanks.mData;
-    while (it != audio->mBanks.mData + audio->mBanks.mSize) {
+    unsigned int id = GetSoundId_unk(name);
+    AudioBank_unk* it = mBanks.mData;
+    while (it != mBanks.mData + mBanks.mSize) {
         if (id == it->mId) {
             if (--it->mRefCount <= 0) {
-                audio->EraseBank_unk(it);
+                EraseBank_unk(it);
             } else {
                 it++;
             }
@@ -558,75 +554,75 @@ extern "C" void fn_8004937C(AudioDevice* audio, const char* name) {
         }
     }
     int level = 0;
-    for (it = audio->mBanks.mData; it != audio->mBanks.mData + audio->mBanks.mSize; it++) {
+    for (it = mBanks.mData; it != mBanks.mData + mBanks.mSize; it++) {
         if (level < it->mHeapState) {
             level = it->mHeapState;
         }
     }
-    if (level < audio->m300.GetCurrentLevel()) {
-        audio->m300.LoadState(level);
+    if (level < m300.GetCurrentLevel()) {
+        m300.LoadState(level);
     }
 }
 
 // inferred: unloads every bank
-extern "C" void fn_80049654(AudioDevice* audio) {
-    audio->UnloadBanks_unk();
+void AudioDevice::fn_80049654() {
+    UnloadBanks_unk();
 }
 
 // inferred: loads the extra bank
-extern "C" int fn_800496C0(AudioDevice* audio, const char* name) {
+int AudioDevice::fn_800496C0(const char* name) {
     if (name == 0 || strlen(name) == 0) {
         return 0;
     }
-    unsigned int id = audio->GetSoundId_unk(name);
-    if (audio->mExtraBank.mId == id) {
+    unsigned int id = GetSoundId_unk(name);
+    if (mExtraBank.mId == id) {
         return 1;
     }
-    audio->m35C = AudioAlloc_unk(audio->m360);
-    memset(audio->m35C, 0, audio->m360);
-    audio->m330.Create(audio->m35C, audio->m360);
-    AudioBank_unk* bank = &audio->mExtraBank;
+    m35C = AudioAlloc_unk(m360);
+    memset(m35C, 0, m360);
+    m330.Create(m35C, m360);
+    AudioBank_unk* bank = &mExtraBank;
     sprintf(bank->mName, "%s\0", name);
     bank->mId = id;
-    audio->mArchive.detail_ReadGroupInfo(id - 1, reinterpret_cast<nw4r::snd::SoundArchive::GroupInfo*>(bank->mInfo));
-    bank->mBuffer0 = audio->m330.Alloc(bank->mInfo[3]);
-    bank->mBuffer1 = audio->m330.Alloc(bank->mInfo[5]);
-    bank->mHeapState = audio->m300.GetCurrentLevel(); // inferred: the original reads the bank heap here
-    audio->m404 = 1;
+    mArchive.detail_ReadGroupInfo(id - 1, reinterpret_cast<nw4r::snd::SoundArchive::GroupInfo*>(bank->mInfo));
+    bank->mBuffer0 = m330.Alloc(bank->mInfo[3]);
+    bank->mBuffer1 = m330.Alloc(bank->mInfo[5]);
+    bank->mHeapState = m300.GetCurrentLevel(); // inferred: the original reads the bank heap here
+    m404 = 1;
     return 1;
 }
 
 // inferred: the extra bank is loading
-extern "C" int fn_800498A4(AudioDevice* audio) {
-    return audio->IsExtraLoading_unk();
+int AudioDevice::fn_800498A4() {
+    return IsExtraLoading_unk();
 }
 
 // inferred: unloads the extra bank
-extern "C" void fn_800498D4(AudioDevice* audio) {
-    if (audio->m04 == 0) {
+void AudioDevice::fn_800498D4() {
+    if (m04 == 0) {
         return;
     }
-    if (audio->m330.IsValid()) {
-        audio->m330.Clear();
-        audio->m330.Destroy();
-        atn::MemoryManager::Instance()->Free(audio->m35C);
-        audio->m35C = 0;
+    if (m330.IsValid()) {
+        m330.Clear();
+        m330.Destroy();
+        atn::MemoryManager::Instance()->Free(m35C);
+        m35C = 0;
     }
-    audio->mExtraBank = AudioBank_unk();
-    audio->m404 = 0;
+    mExtraBank = AudioBank_unk();
+    m404 = 0;
 }
 
 // inferred: output mode of the AX manager
-extern "C" int fn_800499D0(AudioDevice* audio) {
+int AudioDevice::fn_800499D0() {
     return nw4r::snd::detail::AxManager::GetInstance().GetOutputMode();
 }
 
-extern "C" void fn_800499F4(AudioDevice* audio, int mode) {
+void AudioDevice::fn_800499F4(int mode) {
     nw4r::snd::detail::AxManager::GetInstance().SetOutputMode((nw4r::snd::OutputMode)mode);
 }
 
 // inferred: current master volume
-extern "C" float fn_80049A28(AudioDevice* audio) {
+float AudioDevice::fn_80049A28() {
     nw4r::snd::detail::AxManager* ax = &nw4r::snd::detail::AxManager::GetInstance();
     if (ax->mMasterVolumeFrame >= ax->mMasterVolumeFrames) {
         return ax->mMasterVolumeTarget;
@@ -635,62 +631,62 @@ extern "C" float fn_80049A28(AudioDevice* audio) {
                                         (float)ax->mMasterVolumeFrames;
 }
 
-extern "C" void fn_80049AAC(AudioDevice* audio, float volume) {
+void AudioDevice::fn_80049AAC(float volume) {
     nw4r::snd::detail::AxManager::GetInstance().SetMasterVolume(volume, 0);
 }
 
 // inferred: starts a sound (the handle and the start info are passed through)
-extern "C" int fn_80049AE4(AudioDevice* audio, void* handle, unsigned long id, void* info) {
-    if (audio->m04 == 0) {
+int AudioDevice::fn_80049AE4(void* handle, unsigned long id, void* info) {
+    if (m04 == 0) {
         return 0;
     }
-    return reinterpret_cast<nw4r::snd::SoundStartable*>(audio->mPlayer.mStartable)
+    return reinterpret_cast<nw4r::snd::SoundStartable*>(mPlayer.mStartable)
         ->detail_StartSound(static_cast<nw4r::snd::SoundHandle*>(handle), id - 1,
                             static_cast<const nw4r::snd::SoundStartable::StartInfo*>(info));
 }
 
-extern "C" int fn_80049B08(AudioDevice* audio, void* handle, unsigned long id, void* info) {
-    if (audio->m04 == 0) {
+int AudioDevice::fn_80049B08(void* handle, unsigned long id, void* info) {
+    if (m04 == 0) {
         return 0;
     }
-    return reinterpret_cast<nw4r::snd::SoundStartable*>(audio->mPlayer.mStartable)
+    return reinterpret_cast<nw4r::snd::SoundStartable*>(mPlayer.mStartable)
         ->detail_PrepareSound(static_cast<nw4r::snd::SoundHandle*>(handle), id - 1,
                               static_cast<const nw4r::snd::SoundStartable::StartInfo*>(info));
 }
 
 // inferred: the sound is a stream
-extern "C" int fn_80049B2C(AudioDevice* audio, unsigned long id) {
-    if (audio->m04 != 0) {
-        return audio->mArchive.GetSoundType(id - 1) == 2;
+int AudioDevice::fn_80049B2C(unsigned long id) {
+    if (m04 != 0) {
+        return mArchive.GetSoundType(id - 1) == 2;
     }
     return 0;
 }
 
 // inferred: group id of a label
-extern "C" unsigned int fn_80049B74(AudioDevice* audio, const char* name) {
-    return audio->GetGroupId_unk(name);
+unsigned int AudioDevice::fn_80049B74(const char* name) {
+    return GetGroupId_unk(name);
 }
 
 // inferred: bank of a label (rsid.csv)
-extern "C" int fn_80049C3C(AudioDevice* audio, const char* name) {
-    return audio->GetBank_unk(name);
+int AudioDevice::fn_80049C3C(const char* name) {
+    return GetBank_unk(name);
 }
 
 // inferred: label of a sound id
-extern "C" unsigned long fn_80049CDC(AudioDevice* audio, unsigned int id) {
-    return audio->GetLabel_unk(id);
+const char* AudioDevice::fn_80049CDC(unsigned int id) {
+    return GetLabel_unk(id);
 }
 
-extern "C" unsigned int fn_80049D74(AudioDevice* audio, const char* name) {
-    return audio->GetSoundId_unk(name);
+unsigned int AudioDevice::fn_80049D74(const char* name) {
+    return GetSoundId_unk(name);
 }
 
-extern "C" int fn_80049E3C(AudioDevice* audio) {
+int AudioDevice::fn_80049E3C(unsigned int) {
     return 1;
 }
 
-extern "C" float fn_80049E44(AudioDevice* audio, const atn::SoundCore* core) {
-    return audio->m900.fn_800CB1F4(audio, core);
+float AudioDevice::fn_80049E44(const atn::SoundCore* core) {
+    return m900.fn_800CB1F4(this, core);
 }
 
 // inferred: one row of /boot/reverb_preset_param.csv (db/ReverbPresetParam_unk.cpp)
@@ -711,7 +707,7 @@ struct ReverbPreset_unk {
 #define AUDIO_MIN_UNK(a, b) ((a) < (b) ? (a) : (b))
 
 // inferred: adds a reverb preset
-extern "C" void fn_80049E54(AudioDevice* audio, const ReverbPreset_unk* preset) {
+void AudioDevice::fn_80049E54(const ReverbPreset_unk* preset) {
     AudioFxPreset_unk param;
     param.m1C = preset->mType;
     param.m04 = preset->m08;
@@ -726,71 +722,71 @@ extern "C" void fn_80049E54(AudioDevice* audio, const ReverbPreset_unk* preset) 
     AudioMap_unk<int, AudioFxPreset_unk, 4>::Value value;
     value.first = preset->mId;
     value.second = param;
-    audio->m8AC.insert(value);
-    audio->mReverb.SetParam(reinterpret_cast<const nw4r::snd::detail::FxReverbStdParam&>(param));
-    unsigned long size = audio->mReverb.GetRequiredMemSize();
-    if (audio->m8C8 < size) {
-        audio->m8C8 = size;
+    m8AC.insert(value);
+    mReverb.SetParam(reinterpret_cast<const nw4r::snd::detail::FxReverbStdParam&>(param));
+    unsigned long size = mReverb.GetRequiredMemSize();
+    if (m8C8 < size) {
+        m8C8 = size;
     }
 }
 
 // inferred: removes the reverb presets
-extern "C" void fn_8004A03C(AudioDevice* audio) {
-    fn_8004A1D4(audio, 0);
-    audio->m8AC.clear();
-    audio->m8C8 = 0;
-    audio->m8BC = 0;
-    audio->m8C0 = 0;
+void AudioDevice::fn_8004A03C() {
+    this->fn_8004A1D4(0);
+    m8AC.clear();
+    m8C8 = 0;
+    m8BC = 0;
+    m8C0 = 0;
 }
 
 
 // inferred: selects the reverb preset (0: none)
-extern "C" void fn_8004A1D4(AudioDevice* audio, int preset) {
-    if (audio->m408 == 0) {
+void AudioDevice::fn_8004A1D4(int preset) {
+    if (m408 == 0) {
         return;
     }
-    if (preset == audio->m8BC) {
+    if (preset == m8BC) {
         return;
     }
-    audio->m8C0 = audio->m8BC;
+    m8C0 = m8BC;
     if (preset <= 0) {
         nw4r::snd::detail::AxManager::GetInstance().ClearEffect(nw4r::snd::AUX_A, 0);
-        audio->m8BC = 0;
+        m8BC = 0;
         return;
     }
-    AudioMap_unk<int, AudioFxPreset_unk, 4>::Node* it = audio->m8AC.find(preset);
-    if (it != audio->m8AC.end()) {
-        audio->mReverb.SetParam(reinterpret_cast<const nw4r::snd::detail::FxReverbStdParam&>(it->mValue.second));
-        if (audio->m8BC <= 0) {
-            nw4r::snd::detail::AxManager::GetInstance().AppendEffect(nw4r::snd::AUX_A, &audio->mReverb);
+    AudioMap_unk<int, AudioFxPreset_unk, 4>::Node* it = m8AC.find(preset);
+    if (it != m8AC.end()) {
+        mReverb.SetParam(reinterpret_cast<const nw4r::snd::detail::FxReverbStdParam&>(it->mValue.second));
+        if (m8BC <= 0) {
+            nw4r::snd::detail::AxManager::GetInstance().AppendEffect(nw4r::snd::AUX_A, &mReverb);
         }
     }
-    audio->m8BC = preset;
+    m8BC = preset;
 }
 
 // inferred: suspends the reverb (mask of the users, fade in milliseconds)
-extern "C" void fn_8004A2CC(AudioDevice* audio, int suspend, unsigned int mask, int fade) {
+void AudioDevice::fn_8004A2CC(int suspend, unsigned int mask, int fade) {
     if (suspend != 0) {
-        if (audio->m40C == 0) {
+        if (m40C == 0) {
             nw4r::snd::detail::AxManager::GetInstance().ClearEffect(nw4r::snd::AUX_A, fade * 1000 / 30);
         }
-        audio->m40C |= mask;
+        m40C |= mask;
     } else {
-        if ((audio->m40C &= ~mask) == 0 && audio->m8BC > 0) {
-            nw4r::snd::detail::AxManager::GetInstance().AppendEffect(nw4r::snd::AUX_A, &audio->mReverb);
+        if ((m40C &= ~mask) == 0 && m8BC > 0) {
+            nw4r::snd::detail::AxManager::GetInstance().AppendEffect(nw4r::snd::AUX_A, &mReverb);
         }
     }
 }
 
 extern "C" void AXSetCompressor(unsigned long on);
 
-extern "C" void fn_8004A388(AudioDevice* audio, int on) {
-    if (on != 0 && audio->m8CC == 0) {
+void AudioDevice::fn_8004A388(int on) {
+    if (on != 0 && m8CC == 0) {
         AXSetCompressor(1);
-        audio->m8CC = 1;
-    } else if (on == 0 && audio->m8CC != 0) {
+        m8CC = 1;
+    } else if (on == 0 && m8CC != 0) {
         AXSetCompressor(0);
-        audio->m8CC = 0;
+        m8CC = 0;
     }
 }
 
@@ -803,8 +799,8 @@ extern "C" void* fn_8046DC5C(atn::Loader* mgr, const char* path, unsigned long* 
 extern "C" void fn_8046DD20(atn::Loader* mgr, void* data);
 
 // inferred: reads the sound id table (rsid.csv: label, id, bit, flag, bank)
-extern "C" void fn_8004A3FC(AudioDevice* audio, const char* path) {
-    if (audio->m8E0 != 0) {
+void AudioDevice::fn_8004A3FC(const char* path) {
+    if (m8E0 != 0) {
         return;
     }
     unsigned long size = 0;
@@ -820,12 +816,12 @@ extern "C" void fn_8004A3FC(AudioDevice* audio, const char* path) {
             lbl_8087EE88[bit / 32] |= 1 << (bit % 32);
         }
         int bank = fn_800DC12C(csv.fn_8005B9CC());
-        AudioSoundId_unk& entry = audio->m8D0[fn_800DC6B4(name)];
+        AudioSoundId_unk& entry = m8D0[fn_800DC6B4(name)];
         entry.mId = id;
         entry.mBank = bank;
     } while (csv.fn_8005BBF8() != 0);
     fn_8046DD20(lbl_8087F518, data);
-    audio->m8E0 = 1;
+    m8E0 = 1;
 }
 
 // inferred: the weak copies of the maps follow the order of the original (0x8004A600-0x8004AD9C); the explicit
@@ -835,7 +831,7 @@ AudioMap_unk<unsigned int, AudioSoundId_unk, 4>::FindInsertPos(const unsigned in
                                                               bool& leftmost);
 
 // inferred: empty (SoundManager::fn_800CE6E0 calls it with lbl_8087EE90 at the end of its update)
-extern "C" void fn_8004A660(AudioDevice* audio) {}
+void AudioDevice::fn_8004A660() {}
 
 template void AudioMap_unk<unsigned int, const char*, 0>::Destroy(Node* node);
 template AudioMap_unk<unsigned int, AudioSoundId_unk, 4>::Node*

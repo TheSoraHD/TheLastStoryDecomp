@@ -93,9 +93,6 @@ extern "C" void fn_800C3094(const char* group); // inferred: loads a sound group
 struct DialogTextMgr_unk;
 extern "C" DialogTextMgr_unk* lbl_8087F008;                     // inferred: text renderer (Event/Dialog.cpp)
 extern "C" void fn_800DAA3C(DialogTextMgr_unk* mgr, int arg);
-extern "C" void fn_8004895C(atn::AudioDevice* sound);
-extern "C" void fn_80049654(atn::AudioDevice* sound);
-extern "C" void fn_8004829C(atn::AudioDevice* sound, const char** groups, int count);
 extern "C" PlayerManager* lbl_8087F8A0; // inferred: the party
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: plays a sound
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
@@ -104,7 +101,6 @@ extern "C" Event::Manager* fn_8000DB1C();        // inferred: returns lbl_8087F5
 extern "C" void* fn_805381B8(void* action); // inferred: cut of the action (Event/Node.cpp)
 extern "C" void* fn_805381DC(void* action); // inferred: sequence of the action (Event/Node.cpp)
 extern "C" int fn_800CB6F8(atn::SoundRef* sound);                         // inferred: sound id
-extern "C" unsigned int fn_80049B74(atn::AudioDevice* engine, const char* name); // inferred: id of a name
 extern "C" void fn_800CB640(atn::SoundRef* sound, int a, int b, int c);
 extern "C" int fn_805A38F0(const char* name, int a, int b); // inferred: the sound is ready
 extern "C" atn::Vector3 fn_80383728(Camera_unk* camera); // inferred: position looked at by the camera
@@ -1180,10 +1176,10 @@ void Manager::fn_804805F0(Sequence* seq, unsigned int flags) {
             m1A60.push_back(MapTask::fn_8049D704(this, area, map, part));
         }
         if (lbl_8087EE90 != 0) {
-            fn_8004895C(lbl_8087EE90);
-            fn_80049654(lbl_8087EE90);
+            lbl_8087EE90->fn_8004895C();
+            lbl_8087EE90->fn_80049654();
             const char* groups[2] = {"GROUP_SYSTEM", "GROUP_PC001"};
-            fn_8004829C(lbl_8087EE90, groups, 2);
+            lbl_8087EE90->fn_8004829C(groups, 2);
         }
         if (areaData != 0) {
             fn_800C3094(areaData->m68);
@@ -2331,7 +2327,7 @@ inline unsigned int GetSoundId_unk(atn::SoundRef* sound) {
 // its position)
 void Manager::fn_80488A74(const char* name, int fade, float volume) {
     atn::AudioDevice* engine;
-    if (m1F20.mSound.mPtr == 0 || ((engine = lbl_8087EE90) != 0 && GetSoundId_unk(&m1F20.mSound) != fn_80049B74(engine, name))) {
+    if (m1F20.mSound.mPtr == 0 || ((engine = lbl_8087EE90) != 0 && GetSoundId_unk(&m1F20.mSound) != engine->fn_80049B74(name))) {
         fn_8048871C(m70, name, fade, 0);
     }
     m1F20.fn_8004B158(1.0f, 0);
@@ -2567,7 +2563,7 @@ void Manager::fn_80488E00(Sequence* seq) {
                             Action* action = channel->GetAction_unk(k);
                             StringData* data = seq->m114.Find_unk(action->GetParam_unk(0)->m04.i);
                             if (data != 0 && data->GetName_unk().size() != 0 &&
-                                (lbl_8087EE90 == 0 || fn_80049B74(lbl_8087EE90, data->GetName_unk().c_str()) != 0)) {
+                                (lbl_8087EE90 == 0 || lbl_8087EE90->fn_80049B74(data->GetName_unk().c_str()) != 0)) {
                                 if (mVoices.size() == 0 || seq->m190 != 0xE19 ||
                                     !(seq->m114.Find_unk(mVoices[mVoices.size() - 1].mAction->GetParam_unk(0)->m04.i)->GetName_unk() ==
                                       data->GetName_unk())) {

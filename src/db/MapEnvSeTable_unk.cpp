@@ -1,4 +1,5 @@
 #include "atn/Array_unk.h"
+#include "atn/AudioDevice.h"
 #include "atn/Csv.h"
 #include "atn/Memory.h"
 #include "gmk/SeTable.h"
@@ -8,13 +9,6 @@ extern "C" int sprintf(char* dst, const char* fmt, ...);
 // inferred: parses a map id ("xx000_000") into its three numbers (db/MapIdTable_unk)
 extern "C" void fn_80216AFC(const char* name, int* a, int* b, int* c);
 
-// inferred: sound engine (lbl_8087EE90); m04 must be set for the tables to be loaded
-struct EnvSeSound_unk {
-    int m00;
-    int m04;
-};
-extern "C" EnvSeSound_unk* lbl_8087EE90;
-extern "C" unsigned int fn_80049B74(EnvSeSound_unk* engine, const char* name); // inferred: sound id of a name
 
 // inferred: resource manager (lbl_8087F518): loads a whole file / releases it
 namespace atn {
@@ -87,7 +81,7 @@ extern "C" void fn_802144A8() {
     if (lbl_8087EE90 == 0 || lbl_8087EE90->m04 == 0) {
         return;
     }
-    EnvSeSound_unk* engine;
+    atn::AudioDevice* engine;
     atn::Csv csv;
     unsigned long size;
     void* data = fn_8046DC5C(lbl_8087F518, sFileName, &size, 0x20);
@@ -117,7 +111,7 @@ extern "C" void fn_802144A8() {
             EnvSe_unk se;
             se.mKey = atoi(field);
             engine = lbl_8087EE90;
-            se.mSe = fn_80049B74(engine, csv.fn_8005B9CC());
+            se.mSe = engine->fn_80049B74(csv.fn_8005B9CC());
             entry->mList.push_back(se);
         }
         count++;
@@ -132,7 +126,7 @@ extern "C" void fn_802144A8() {
             continue;
         }
         engine = lbl_8087EE90;
-        if (fn_80049B74(engine, csv.fn_8005B9CC()) != 0) {
+        if (engine->fn_80049B74(csv.fn_8005B9CC()) != 0) {
             loadingCount++;
         }
     }
@@ -146,7 +140,7 @@ extern "C" void fn_802144A8() {
         }
         const char* name;
         engine = lbl_8087EE90;
-        unsigned int se = fn_80049B74(engine, csv.fn_8005B9CC());
+        unsigned int se = engine->fn_80049B74(csv.fn_8005B9CC());
         if (se == 0) {
             continue;
         }

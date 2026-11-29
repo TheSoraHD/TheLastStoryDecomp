@@ -9,9 +9,6 @@
 #include "atn/SoundManager.h"
 
 // inferred: sound engine (lbl_8087EE90)
-extern "C" void fn_80046EE0(atn::AudioDevice* engine, const char* path); // inferred: opens the sound archive
-extern "C" int fn_800499D0(atn::AudioDevice* engine);                    // inferred: output mode
-extern "C" void fn_80047B54(atn::AudioDevice* engine, int arg);          // inferred
 extern "C" void fn_802144A8();                                               // inferred: loads the sound tables
 extern "C" int fn_803CE148();
 extern "C" void fn_800D2338(atn::Task* task); // inferred: removes the task
@@ -35,15 +32,15 @@ int BootTask::vf0C() {
             break;
         }
         lbl_8087F518->fn_8046EC7C();
-        fn_80046EE0(lbl_8087EE90, "/sound/LastWorld_xx.brsar");
-        lbl_8087EFE8->mOutputMode = fn_800499D0(lbl_8087EE90);
+        lbl_8087EE90->fn_80046EE0("/sound/LastWorld_xx.brsar");
+        lbl_8087EFE8->mOutputMode = lbl_8087EE90->fn_800499D0();
         if (SetConfig::sInstance != 0) {
             SetConfig::sInstance->fn_8057F0F8();
         }
         fn_802144A8();
         {
             atn::AudioDevice* engine = lbl_8087EE90;
-            fn_80047B54(engine, fn_803CE148());
+            engine->fn_80047B54(fn_803CE148());
         }
         mState = 1;
     case 1:

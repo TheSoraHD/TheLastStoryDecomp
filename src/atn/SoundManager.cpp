@@ -10,15 +10,6 @@
 extern "C" char lbl_807C7030[];
 
 // inferred: functions of the audio device (atn/AudioDevice.cpp)
-extern "C" void fn_80047C74(atn::AudioDevice* engine);
-extern "C" void fn_80047D20(atn::AudioDevice* engine);
-extern "C" int fn_800499D0(atn::AudioDevice* engine);               // output mode
-extern "C" void fn_800499F4(atn::AudioDevice* engine, int mode);
-extern "C" float fn_80049A28(atn::AudioDevice* engine);             // master volume
-extern "C" void fn_80049AAC(atn::AudioDevice* engine, float volume);
-extern "C" int fn_80049B2C(atn::AudioDevice* engine, unsigned int id); // the sound is a stream
-extern "C" void fn_8004A388(atn::AudioDevice* engine, int compressor);
-extern "C" void fn_8004A660(atn::AudioDevice* engine);
 // inferred: debug menu entries
 // The callback and its argument are pointers passed as integers: long gives the same code as int
 // and holds a pointer in a 64-bit build (PC port).
@@ -246,8 +237,8 @@ SoundManager::SoundManager()
       mMaxVolumeDistance(20.0f), mUnitDistance(80.0f), mInteriorSize(160.0f), mFxEnabled(1), mFx2dEnabled(0),
       m34B8(1), mCompressor(0), mDupLimitFrame(1), mMinimumVolume(0.05f), m34C8(1), mRandomPitch(0.4f), m34D0(0),
       m34D8(0), mDebugLevel(0) {
-    mOutputMode = fn_800499D0(lbl_8087EE90);
-    mMasterVolume = fn_80049A28(lbl_8087EE90);
+    mOutputMode = lbl_8087EE90->fn_800499D0();
+    mMasterVolume = lbl_8087EE90->fn_80049A28();
     SetPlayerParam_unk(SoundCategory_unk(0));
     SetPlayerParam_unk(SoundCategory_unk(1));
     SetPlayerParam_unk(SoundCategory_unk(2));
@@ -264,7 +255,7 @@ SoundManager::~SoundManager() {
 void SoundManager::fn_800CDF84() {
     fn_800CF45C(0, 0);
     lbl_8087EE90->m408 = mFxEnabled;
-    fn_80047C74(lbl_8087EE90);
+    lbl_8087EE90->fn_80047C74();
     for (int i = 0; i < 8; i++) {
         mDefPlayers[i] = mPlayers[i];
     }
@@ -287,7 +278,7 @@ inline void RestoreParam_unk(SoundCategory_unk& dst, const SoundCategory_unk& sr
 
 void SoundManager::fn_800CE368() {
     fn_800CF45C(0, 0);
-    fn_80047D20(lbl_8087EE90);
+    lbl_8087EE90->fn_80047D20();
     for (int i = 0; i < 8; i++) {
         RestoreParam_unk(mPlayers[i], mDefPlayers[i]);
     }
@@ -306,9 +297,9 @@ static inline void EraseLog_unk(SoundLog_unk& log, SoundLogEntry_unk* it) {
 }
 
 void SoundManager::fn_800CE6E0() {
-    fn_800499F4(lbl_8087EE90, mOutputMode);
-    fn_80049AAC(lbl_8087EE90, mMasterVolume);
-    fn_8004A388(lbl_8087EE90, mCompressor);
+    lbl_8087EE90->fn_800499F4(mOutputMode);
+    lbl_8087EE90->fn_80049AAC(mMasterVolume);
+    lbl_8087EE90->fn_8004A388(mCompressor);
     mListener.mListener.SetMaxVolumeDistance(mMaxVolumeDistance);
     mListener.mListener.SetUnitDistance(mUnitDistance);
     mListener.mListener.SetInteriorSize(mInteriorSize);
@@ -332,7 +323,7 @@ void SoundManager::fn_800CE6E0() {
         }
     }
     if (mDebugLevel > 0 && mDebugLevel != 7) {
-        fn_8004A660(lbl_8087EE90);
+        lbl_8087EE90->fn_8004A660();
     }
 }
 
@@ -712,7 +703,7 @@ SoundCore* SoundManager::fn_800D0AB0(unsigned int id) {
     if (lbl_8087EE90->m04 == 0 || mEnabled == 0) {
         return 0;
     }
-    if (mStreamEnabled == 0 && fn_80049B2C(lbl_8087EE90, id)) {
+    if (mStreamEnabled == 0 && lbl_8087EE90->fn_80049B2C(id)) {
         return 0;
     }
     SoundCore* found = 0;

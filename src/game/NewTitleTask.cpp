@@ -2,6 +2,7 @@
 // map, "Push A" opens the menu (new game, load, multiplayer) and the camera moves between the keys of the
 // title_param csv.
 #include "game/NewTitleTask.h"
+#include "atn/AudioDevice.h"
 #include "atn/Memory.h"
 #include "atn/D2A_Task.h"
 #include "atn/D2A_TaskApi_unk.h"
@@ -43,9 +44,6 @@ extern "C" int fn_800A55D4(void* pad, int port, int button); // inferred: button
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: plays a SE
 extern "C" int fn_800C310C(const char* name); // inferred: nonzero while the message group loads
 extern "C" void fn_800D2338(atn::Task* task); // inferred: removes the task
-extern "C" void* lbl_8087EE90; // inferred: audio device
-extern "C" int fn_8004829C(void* audio, const char** groups, unsigned int count); // inferred: loads sound groups
-extern "C" void fn_8004895C(void* audio); // inferred: releases the sound groups
 extern "C" int fn_803CE44C(const Unk_803CE3B8* h); // inferred: the header is out of range
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device
 extern "C" float fn_80076FF8(atn::GraphicsDevice_unk* device); // inferred: screen aspect ratio
@@ -155,7 +153,7 @@ NewTitleTask::NewTitleTask(atn::Task* parent, int index)
     mCapture->m78 = 0x12;
     lbl_8087EFE8->fn_800CDF84();
     const char* groups[1] = {"GROUP_SYSTEM"};
-    fn_8004829C(lbl_8087EE90, groups, 1);
+    lbl_8087EE90->fn_8004829C(groups, 1);
     atn::EffectManager::fn_80239798(parent, 0x240, 0x480, 8, 0x180);
     MapManager::SetTask(this);
     GimmickManager::SetTask(this);
@@ -218,7 +216,7 @@ NewTitleTask::~NewTitleTask() {
     DamageEffectParam_unk damage = lbl_8087EFA8->m374;
     damage.mEnabled = 0;
     lbl_8087EFA8->SetDamage_unk(damage);
-    fn_8004895C(lbl_8087EE90);
+    lbl_8087EE90->fn_8004895C();
     lbl_8087EFE8->fn_800CE368();
     if (lbl_8087F3C0 != 0) {
         fn_800D2338(lbl_8087F3C0);

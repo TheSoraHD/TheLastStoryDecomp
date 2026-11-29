@@ -1,4 +1,5 @@
 #include "atn/EffectManager.h"
+#include "atn/AudioDevice.h"
 #include "Event/Section.h"
 #include "Event/Behavior.h"
 #include "Event/ActionProcessors_unk.h"
@@ -109,8 +110,6 @@ extern "C" void fn_800CB518(atn::SoundRef* sound, int frames);          // infer
 extern "C" void fn_800CB688(atn::SoundRef* sound, int arg, float pitch); // inferred: sets the pitch
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: 2D sound
 
-extern "C" void* lbl_8087EE90; // inferred: sound engine
-extern "C" unsigned int fn_80049B74(void* engine, const char* name); // inferred: sound id of a name
 extern "C" int fn_805A38F0(const char* name, int arg2, int arg3);   // inferred: the sound can be played
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume); // 3D sound
 extern "C" void fn_800CB654(atn::SoundRef* sound, float a, float b, float c); // inferred: 3D parameters
@@ -787,9 +786,9 @@ int ActionSoundPlay::vf0C(Action* arg, int phase) {
                     }
                     handle = 0;
                 } else {
-                    unsigned int id = lbl_8087EE90 != 0 ? fn_80049B74(lbl_8087EE90, entry->m08.c_str()) : 0;
-                    if (id != 0 && (id == fn_80049B74(lbl_8087EE90, "SE_EV0605_001") ||
-                                    id == fn_80049B74(lbl_8087EE90, "SE_EV2527_001"))) {
+                    unsigned int id = lbl_8087EE90 != 0 ? lbl_8087EE90->fn_80049B74(entry->m08.c_str()) : 0;
+                    if (id != 0 && (id == lbl_8087EE90->fn_80049B74("SE_EV0605_001") ||
+                                    id == lbl_8087EE90->fn_80049B74("SE_EV2527_001"))) {
                         lbl_8087EFE8->m34D0 = 5;
                     } else {
                         lbl_8087EFE8->m34D0 = 3;
@@ -944,7 +943,7 @@ int ActionAudioEffect::vf0C(Action* arg, int phase) {
 
 // inferred: the sound engine knows `name` (it returns index + 1, as in atn/Se_unk fn_800C3094)
 inline bool HasSound_unk(const char* name) {
-    return fn_80049B74(lbl_8087EE90, name) - 1 != -1;
+    return lbl_8087EE90->fn_80049B74(name) - 1 != -1;
 }
 
 // inferred: plays the voice of an actor: with lip sync on its character (or on the balloon head when

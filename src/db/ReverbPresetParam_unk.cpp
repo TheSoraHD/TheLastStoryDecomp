@@ -1,4 +1,5 @@
 #include "atn/Csv.h"
+#include "atn/AudioDevice.h"
 #include "atn/Memory.h"
 
 extern "C" unsigned long strlen(const char* s);
@@ -17,9 +18,6 @@ extern "C" void fn_8046DD20(atn::Loader* mgr, void* data);
 struct ReverbPreset_unk;
 
 // inferred: sound engine (lbl_8087EE90): clears its reverb presets / adds one
-extern "C" void* lbl_8087EE90;
-extern "C" void fn_8004A03C(void* sound);
-extern "C" void fn_80049E54(void* sound, ReverbPreset_unk* preset);
 
 // inferred: one row of /boot/reverb_preset_param.csv (0x24 bytes, no constructor)
 struct ReverbPreset_unk {
@@ -110,7 +108,7 @@ extern "C" void fn_802196D0() {
             sCount++;
         }
         sEntries = new ((MemoryTag)12, "", "", 0) ReverbPreset_unk[sCount];
-        fn_8004A03C(lbl_8087EE90);
+        lbl_8087EE90->fn_8004A03C();
         csv.SetData((const char*)data, size);
         int i = 0;
         while (csv.fn_8005BBF8() != 0) {
@@ -131,7 +129,7 @@ extern "C" void fn_802196D0() {
             entry->m18 = fn_800DC288(csv.fn_8005B9CC());
             entry->m1C = fn_800DC288(csv.fn_8005B9CC());
             entry->m20 = fn_800DC288(csv.fn_8005B9CC());
-            fn_80049E54(lbl_8087EE90, entry);
+            lbl_8087EE90->fn_80049E54(entry);
             i++;
         }
         fn_8046DD20(lbl_8087F518, data);

@@ -2134,7 +2134,6 @@ extern "C" void fn_804EB934(int id, CharaTask* chara, void* arg); // inferred: l
 extern "C" void fn_804F60D4(void* arg, void* value);
 extern "C" void fn_804F60D8(void* arg, void* value);
 extern "C" void fn_804F60DC(void* arg, void* value);
-extern "C" int fn_8004829C(void* sound, const char** groups, int count); // inferred: loads sound groups
 namespace atn {
 namespace net {
 void* fn_8050CFC8(void* arg); // inferred: main function of the network thread (atn/NetManager.cpp)
@@ -2271,7 +2270,7 @@ MP::Manager2::Manager2(atn::Task* parent)
     m9770 = 0;
     lbl_8087EFE8->fn_800CDF84();
     const char* groups[3] = {"GROUP_SYSTEM", "GROUP_PC001", "GROUP_MP_EM003"};
-    fn_8004829C(lbl_8087EE90, groups, 3);
+    lbl_8087EE90->fn_8004829C(groups, 3);
     if (GameBgm::sInstance == 0) {
         GameBgm::fn_8037C8C4(this);
     }
@@ -2332,12 +2331,10 @@ extern "C" void fn_804D1F6C(PPPlayer_unk* player) {
     player->mD4 = 0;
 }
 
-extern "C" void fn_80049654(void* sound); // inferred: as in game/GameTask.cpp
-extern "C" void fn_8004895C(void* sound); // inferred: releases the sound groups (game/NewTitleTask.cpp)
 // NONMATCHING: 98.75% - registers of the clear of the list m99A4 (the original keeps its end in another register)
 MP::Manager2::~Manager2() {
-    fn_80049654(lbl_8087EE90);
-    fn_8004895C(lbl_8087EE90);
+    lbl_8087EE90->fn_80049654();
+    lbl_8087EE90->fn_8004895C();
     lbl_8087EFE8->fn_800CE368();
     SetConfig::sInstance->mShowTutorial = 1;
     // inferred: the thread pointer of the wait is reused for the stop (0x804D20B0)

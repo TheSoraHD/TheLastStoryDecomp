@@ -1,6 +1,7 @@
 // game/GameTask.cpp (0x8036555C-0x80376B68): the field task (GameTask). The functions that use the string
 // pool are written in order up to 0x80370AE4 (fn_80370A78); the rest are accessors and dungeon helpers.
 #include "game/GameTask.h"
+#include "atn/AudioDevice.h"
 #include "game/PopupTask.h"
 #include "game/NewCampTask.h"
 #include "db/StrategyAiTable_unk.h"
@@ -175,7 +176,6 @@ extern "C" Collision_unk* lbl_8087EE98;
 extern "C" void* lbl_8087F610; // inferred: multiplayer session (null in single player)
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" atn::SoundManager* lbl_8087EFE8;
-extern "C" void* lbl_8087EE90; // inferred: sound engine
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle task
 extern "C" int fn_80219558(int id);
 extern "C" GameConfig_unk* lbl_8087F0A8;
@@ -186,9 +186,7 @@ extern "C" void fn_80212790();
 extern "C" int fn_803CE160(int type, int map, int sub);
 extern "C" int fn_803CE154();
 extern "C" int fn_803CE148();
-extern "C" void fn_80047B54(void* sound, int arg);
 extern "C" void fn_800EF588(int type, int map);
-extern "C" void fn_8004829C(void* sound, const char** groups, int count);
 extern "C" atn::Task* fn_8052A888(atn::Task* parent);
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 
@@ -438,11 +436,11 @@ GameTask::GameTask(atn::Task* parent, const Option& option)
     }
     if (lbl_8087EE90 != 0) {
         if (fn_803CE160(option.mType, option.mMap, option.mSub)) {
-            void* sound = lbl_8087EE90;
-            fn_80047B54(sound, fn_803CE154());
+            atn::AudioDevice* sound = lbl_8087EE90;
+            sound->fn_80047B54(fn_803CE154());
         } else {
-            void* sound = lbl_8087EE90;
-            fn_80047B54(sound, fn_803CE148());
+            atn::AudioDevice* sound = lbl_8087EE90;
+            sound->fn_80047B54(fn_803CE148());
         }
     }
     if (!fn_8036555C(option.mType, option.mMap, option.mSub)) {
@@ -453,7 +451,7 @@ GameTask::GameTask(atn::Task* parent, const Option& option)
     fn_800EF588(option.mType, option.mMap);
     if (lbl_8087EE90 != 0 && lbl_8087F610 == 0) {
         const char* groups[2] = {"GROUP_SYSTEM", "GROUP_PC001"};
-        fn_8004829C(lbl_8087EE90, groups, 2);
+        lbl_8087EE90->fn_8004829C(groups, 2);
     }
     lbl_8087F490->fn_803D022C();
     if (!fn_8036555C(option.mType, option.mMap, option.mSub)) {
@@ -509,9 +507,6 @@ extern "C" void* fn_8036635C() {
 
 GameMessage::~GameMessage() {}
 
-extern "C" void fn_8004895C(void* sound); // inferred: releases the sound groups (game/NewTitleTask.cpp)
-extern "C" void fn_80049654(void* sound);
-extern "C" void fn_800498D4(void* sound);
 extern "C" void fn_800EF8DC(); // inferred: game/BattleEfp_unk.cpp
 
 // NONMATCHING: 98.6% - float registers and store order of the inlined ResetPostFx_unk (the depth of field
@@ -546,11 +541,11 @@ GameTask::~GameTask() {
     fn_800EF8DC();
     Inventory::fn_80442F68();
     if (lbl_8087EE90 != 0 && lbl_8087F610 == 0) {
-        fn_8004895C(lbl_8087EE90);
+        lbl_8087EE90->fn_8004895C();
     }
     if (lbl_8087EE90 != 0) {
-        fn_80049654(lbl_8087EE90);
-        fn_800498D4(lbl_8087EE90);
+        lbl_8087EE90->fn_80049654();
+        lbl_8087EE90->fn_800498D4();
     }
     lbl_8087EFE8->fn_800CE368();
     lbl_8087EFE8->m34D4 = 0;
@@ -1379,11 +1374,11 @@ void GameTask::vf10() {
                 int after = fn_803CE160(m550C.mType, m550C.mId, m550C.mSub);
                 if (before != after) {
                     if (after != 0) {
-                        void* sound = lbl_8087EE90;
-                        fn_80047B54(sound, fn_803CE154());
+                        atn::AudioDevice* sound = lbl_8087EE90;
+                        sound->fn_80047B54(fn_803CE154());
                     } else {
-                        void* sound = lbl_8087EE90;
-                        fn_80047B54(sound, fn_803CE148());
+                        atn::AudioDevice* sound = lbl_8087EE90;
+                        sound->fn_80047B54(fn_803CE148());
                     }
                 }
             }
@@ -2810,7 +2805,6 @@ void GameTask::fn_8036E430(int a, int b) {
     m568C = b;
 }
 
-extern "C" void fn_8004A1D4(void* engine, int reverb); // inferred: sets the reverb
 
 // inferred: opens the camp (fade out and the menu given to fn_8036E430)
 void GameTask::fn_8036E494() {
@@ -2852,7 +2846,7 @@ void GameTask::fn_8036E494() {
         ((NewCampTask*)m567C)->fn_8052C108(&open);
     }
     lbl_8087EFE8->mFx2dEnabled = 1;
-    fn_8004A1D4(lbl_8087EE90, 8);
+    lbl_8087EE90->fn_8004A1D4(8);
     EnvSeManager* envse = lbl_8087F418;
     envse->m70 = envse->m6C;
     envse->m6C = 4;
@@ -2878,7 +2872,7 @@ extern "C" void fn_8036E624(GameTask* task) {
         task->m567C->FreezeTask();
     }
     lbl_8087EFE8->mFx2dEnabled = 0;
-    fn_8004A1D4(lbl_8087EE90, ((SoundEngineReverb_unk*)lbl_8087EE90)->m8C0);
+    lbl_8087EE90->fn_8004A1D4(((SoundEngineReverb_unk*)lbl_8087EE90)->m8C0);
     EnvSeManager* envSe = lbl_8087F418;
     envSe->m70 = envSe->m6C;
     envSe->m6C = 1;
