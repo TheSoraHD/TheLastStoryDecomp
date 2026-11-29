@@ -32,20 +32,20 @@ extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
 extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
 // inferred: input state of the field (as in game/EnemyJill.cpp); the rumble block at 0x900
 // inferred: point the camera looks at (lbl_8087F430 + 0x97C, as KrakenLook_unk of game/Em302Kraken.cpp)
-// inferred: the camera looks at a point (GameCamera::m910..m934; formerly the view DaemonLook_unk at GameTask + 0x97C)
+// inferred: the camera looks at a point (GameCamera::mTarget; formerly the view DaemonLook_unk at GameTask + 0x97C)
 inline void SetCameraLook_unk(GameCamera& camera, const atn::Vector3& pos, bool flag) {
-    camera.m911 = camera.m910;
-    camera.m910 = 1;
-    camera.m91C = pos;
-    camera.m934 = 0.0f;
+    camera.mTarget.m01 = camera.mTarget.m00;
+    camera.mTarget.m00 = 1;
+    camera.mTarget.mPos = pos;
+    camera.mTarget.m24 = 0.0f;
     if (flag) {
-        camera.m914 = 1;
+        camera.mTarget.m04 = 1;
     } else {
-        camera.m914 = 0;
+        camera.mTarget.m04 = 0;
     }
 }
 inline void SetCameraLookPos_unk(GameCamera& camera, const atn::Vector3& pos) {
-    camera.m91C = pos;
+    camera.mTarget.mPos = pos;
 }
 // inferred: input of the field (weak copy 0x80122550 of another file)
 extern "C" inline GameCamera* fn_80122550(GameTask* field) {
@@ -1449,11 +1449,11 @@ void Em203GreaterDaemon::fn_8028E800() {
                 m1540 = 1;
             } else {
                 field->mCamera.m834 = this;
-                field->mCamera.m91C = pos;
+                field->mCamera.mTarget.mPos = pos;
             }
         } else if (m1540 != 0) {
             field->mCamera.m834 = 0;
-            field->mCamera.m910 = 0;
+            field->mCamera.mTarget.m00 = 0;
             m1540 = 0;
         }
         if (m14DC != 0 && mMotion.mTracks[0].m08 < 36.0f && m14DC != 0 && mMotion.mTracks[0].m08 >= 35.0f) {
@@ -1485,11 +1485,11 @@ void Em203GreaterDaemon::fn_8028EDC4() {
             m1540 = 1;
         } else {
             field->mCamera.m834 = this;
-            field->mCamera.m91C = pos;
+            field->mCamera.mTarget.mPos = pos;
         }
     } else if (m1540 != 0) {
         field->mCamera.m834 = 0;
-        field->mCamera.m910 = 0;
+        field->mCamera.mTarget.m00 = 0;
         m1540 = 0;
     }
     float frame = mMotion.mTracks[0].m08;
@@ -1511,11 +1511,11 @@ void Em203GreaterDaemon::fn_8028EF20() {
             m1540 = 1;
         } else {
             field->mCamera.m834 = this;
-            field->mCamera.m91C = pos;
+            field->mCamera.mTarget.mPos = pos;
         }
     } else if (m1540 != 0) {
         field->mCamera.m834 = 0;
-        field->mCamera.m910 = 0;
+        field->mCamera.mTarget.m00 = 0;
         m1540 = 0;
     }
     float frame = mMotion.mTracks[0].m08;

@@ -66,13 +66,13 @@ inline void SetCameraMode_unk(GameCameraModeParam_unk& camera, int mode, const G
         camera.mWeight = 1.0f;
     }
 }
-// inferred: the camera looks at a point (GameCamera::m910..m934; formerly the view QuarkFieldLook_unk at GameTask + 0x97C)
+// inferred: the camera looks at a point (GameCamera::mTarget; formerly the view QuarkFieldLook_unk at GameTask + 0x97C)
 inline void SetCameraLook_unk(GameCamera& camera, const atn::Vector3& pos, bool flag) {
-    camera.m911 = camera.m910;
-    camera.m910 = 1;
-    camera.m91C = pos;
-    camera.m934 = 0.0f;
-    camera.m914 = flag ? 1 : 0;
+    camera.mTarget.m01 = camera.mTarget.m00;
+    camera.mTarget.m00 = 1;
+    camera.mTarget.mPos = pos;
+    camera.mTarget.m24 = 0.0f;
+    camera.mTarget.m04 = flag ? 1 : 0;
 }
 extern "C" GameTask* lbl_8087F430;
 extern "C" GameTask* fn_80121F00(); // inferred: field accessor
@@ -1384,7 +1384,7 @@ void EnemyQuarkStand::fn_8034B8CC() {
                 m180B = 1;
             } else {
                 field->mCamera.m834 = (CharaTask*)this;
-                field->mCamera.m91C = GetTransOf_unk(mMotion.GetNodeMtx_unk("rightarm"));
+                field->mCamera.mTarget.mPos = GetTransOf_unk(mMotion.GetNodeMtx_unk("rightarm"));
                 m180B = 1;
             }
         }
@@ -1408,7 +1408,7 @@ void EnemyQuarkStand::fn_8034B8CC() {
         if (m180B != 0) {
             field->mCamera.m834 = 0;
             field->mCamera.m46C.mMode = 0;
-            field->mCamera.m910 = 0;
+            field->mCamera.mTarget.m00 = 0;
             m180B = 0;
         }
         float frame = mMotion.mTracks[0].m08;
@@ -1430,7 +1430,7 @@ void EnemyQuarkStand::fn_8034B8CC() {
             GameTask* f = lbl_8087F430;
             f->mCamera.m834 = 0;
             f->mCamera.m46C.mMode = 0;
-            f->mCamera.m910 = 0;
+            f->mCamera.mTarget.m00 = 0;
             m180B = 0;
         }
         if (m17E4 != 0) {
@@ -1447,7 +1447,7 @@ inline void EnemyQuarkStand::ReleaseCamera_unk() {
         GameTask* field = lbl_8087F430;
         field->mCamera.m834 = 0;
         field->mCamera.m46C.mMode = 0;
-        field->mCamera.m910 = 0;
+        field->mCamera.mTarget.m00 = 0;
         m180B = 0;
     }
 }
@@ -1825,7 +1825,7 @@ void EnemyQuarkStand::fn_8034ECE8() {
             m180B = 1;
         } else {
             field->mCamera.m834 = (CharaTask*)this;
-            field->mCamera.m91C = GetTransOf_unk(mMotion.GetNodeMtx_unk("spine1"));
+            field->mCamera.mTarget.mPos = GetTransOf_unk(mMotion.GetNodeMtx_unk("spine1"));
             m180B = 1;
         }
         float frame = mMotion.mTracks[0].m08;
@@ -1838,7 +1838,7 @@ void EnemyQuarkStand::fn_8034ECE8() {
         if (m180B != 0) {
             field->mCamera.m834 = 0;
             field->mCamera.m46C.mMode = 0;
-            field->mCamera.m910 = 0;
+            field->mCamera.mTarget.m00 = 0;
             m180B = 0;
         }
         CharaTask* leader = lbl_8087F8A0->mHead;

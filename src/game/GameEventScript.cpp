@@ -1057,7 +1057,7 @@ void GameEventScript::vf10() {
         return;
     }
     if (mE4 != 0 && lbl_8087F430 != 0) {
-        lbl_8087F430->mCamera.m91C = LookPos_unk(mE4);
+        lbl_8087F430->mCamera.mTarget.mPos = LookPos_unk(mE4);
     }
     if (m8C != 0) {
         // inferred: the commands that go on every frame (the others are run once by fn_8039CF8C)
@@ -5289,11 +5289,11 @@ void GameEventScript::fn_803A6F90(ScriptResult_unk& result, const ScriptCmd_unk*
 // inferred: the camera blends its target to `pos` with the fovy `fovy` (as fn_8026610C of
 // game/Em201ZanGurgFinal.cpp; name invented)
 static inline void SetCameraTarget_unk(GameCamera* camera, const atn::Vector3& pos, float fovy, int keep) {
-    camera->m911 = camera->m910;
-    camera->m910 = 1;
-    camera->m91C = pos;
-    camera->m934 = fovy;
-    camera->m914 = keep != 0 ? camera->m918 : 0;
+    camera->mTarget.m01 = camera->mTarget.m00;
+    camera->mTarget.m00 = 1;
+    camera->mTarget.mPos = pos;
+    camera->mTarget.m24 = fovy;
+    camera->mTarget.m04 = keep != 0 ? camera->mTarget.m08 : 0;
 }
 
 // inferred: arguments of the look command (names invented)
@@ -5313,9 +5313,9 @@ void GameEventScript::fn_803A7124(ScriptResult_unk& result, const ScriptCmd_unk*
     GameTask* field = lbl_8087F430;
     if (field != 0) {
         if ((args->mFlags & 1) == 1) {
-            field->mCamera.m910 = 0;
+            field->mCamera.mTarget.m00 = 0;
             if ((args->mFlags & 2) == 2) {
-                field->mCamera.m914 = 0;
+                field->mCamera.mTarget.m04 = 0;
             }
             field->mCamera.m834 = 0;
             mE4 = 0;

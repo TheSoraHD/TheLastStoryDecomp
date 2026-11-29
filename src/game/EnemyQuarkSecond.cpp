@@ -375,7 +375,7 @@ inline void EnemyQuarkSecond::fn_80344BB4() {
     if (field->mCamera.m834 != 0) {
         field->mCamera.m834 = 0;
         field->mCamera.m46C.mMode = 0;
-        field->mCamera.m910 = 0;
+        field->mCamera.mTarget.m00 = 0;
     }
 }
 

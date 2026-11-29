@@ -123,11 +123,11 @@ extern "C" inline void fn_802660FC(CharaParam_unk* param, unsigned int flags) {
 }
 // inferred: camera target of the field (GameCamera members, as game/EnemyJill.cpp); names invented
 extern "C" inline void fn_8026610C(GameCamera* input, const atn::Vector3& pos, float f, int keep) {
-    input->m911 = input->m910;
-    input->m910 = 1;
-    input->m91C = pos;
-    input->m934 = f;
-    input->m914 = keep != 0 ? input->m918 : 0;
+    input->mTarget.m01 = input->mTarget.m00;
+    input->mTarget.m00 = 1;
+    input->mTarget.mPos = pos;
+    input->mTarget.m24 = f;
+    input->mTarget.m04 = keep != 0 ? input->mTarget.m08 : 0;
 }
 extern "C" inline atn::Matrix3x4* fn_80266154(atn::Model* model) {
     return (atn::Matrix3x4*)model->mMtx.m;
@@ -136,7 +136,7 @@ extern "C" inline atn::Model* fn_8026615C(chr::CharaPart_unk* part) {
     return (atn::Model*)part->m010;
 }
 extern "C" inline atn::Vector3* fn_80266164(GameCamera* input) {
-    return (atn::Vector3*)&input->m910;
+    return (atn::Vector3*)&input->mTarget.m00;
 }
 extern "C" inline void fn_8026616C(GameCamera* input, CharaTask* value) {
     input->m834 = value;
@@ -445,9 +445,9 @@ extern "C" inline void fn_80266174(GameCamera* input, int value) {
     ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
     ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
     ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
-    input->m910 = 0;
+    input->mTarget.m00 = 0;
     if (value != 0) {
-        input->m914 = 0;
+        input->mTarget.m04 = 0;
     }
 }
 extern "C" GameCamera* fn_80122550(GameTask* field);

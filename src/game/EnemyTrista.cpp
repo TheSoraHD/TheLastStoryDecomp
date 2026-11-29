@@ -48,13 +48,13 @@ inline void SetCameraMode_unk(GameCameraModeParam_unk& camera, int mode, const G
     }
 }
 // inferred: point the camera looks at (lbl_8087F430 + 0x97C); names invented
-// inferred: the camera looks at a point (GameCamera::m910..m934; formerly the view FieldLook_unk at GameTask + 0x97C)
+// inferred: the camera looks at a point (GameCamera::mTarget; formerly the view FieldLook_unk at GameTask + 0x97C)
 inline void SetCameraLook_unk(GameCamera& camera, const atn::Vector3& pos, bool flag) {
-    camera.m911 = camera.m910;
-    camera.m910 = 1;
-    camera.m91C = pos;
-    camera.m934 = 0.0f;
-    camera.m914 = flag ? 1 : 0;
+    camera.mTarget.m01 = camera.mTarget.m00;
+    camera.mTarget.m00 = 1;
+    camera.mTarget.mPos = pos;
+    camera.mTarget.m24 = 0.0f;
+    camera.mTarget.m04 = flag ? 1 : 0;
 }
 extern "C" GameTask* lbl_8087F430;
 
@@ -209,7 +209,7 @@ inline void EnemyTrista::ResetCamera_unk() {
     if (m14D8 != 0) {
         field->mCamera.m834 = 0;
         field->mCamera.m46C.mMode = 0;
-        field->mCamera.m910 = 0;
+        field->mCamera.mTarget.m00 = 0;
         m14D8 = 0;
     }
 }
@@ -563,7 +563,7 @@ void EnemyTrista::fn_8035D294() {
                 m14D8 = 1;
             } else {
                 field->mCamera.m834 = this;
-                field->mCamera.m91C = pos;
+                field->mCamera.mTarget.mPos = pos;
             }
             break;
         }

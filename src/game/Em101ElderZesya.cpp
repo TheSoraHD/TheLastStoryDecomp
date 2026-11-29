@@ -55,16 +55,16 @@ inline atn::Vector3 FlatDiff_unk(const atn::Vector3& a, const atn::Vector3& b) {
 }
 
 // inferred: point the camera looks at (lbl_8087F430 + 0x97C, as in game/EnemyJill.cpp); names invented
-// inferred: the camera looks at a point (GameCamera::m910..m934; formerly the view ElderLook_unk at GameTask + 0x97C)
+// inferred: the camera looks at a point (GameCamera::mTarget; formerly the view ElderLook_unk at GameTask + 0x97C)
 inline void SetCameraLook_unk(GameCamera& camera, const atn::Vector3& pos, bool flag) {
-    camera.m911 = camera.m910;
-    camera.m910 = 1;
-    camera.m91C = pos;
-    camera.m934 = 0.0f;
+    camera.mTarget.m01 = camera.mTarget.m00;
+    camera.mTarget.m00 = 1;
+    camera.mTarget.mPos = pos;
+    camera.mTarget.m24 = 0.0f;
     if (flag) {
-        camera.m914 = 1;
+        camera.mTarget.m04 = 1;
     } else {
-        camera.m914 = 0;
+        camera.mTarget.m04 = 0;
     }
 }
 // inferred: starts a camera mode with its parameters (GameCamera::m46C; formerly the view ElderCamera_unk at GameTask
@@ -626,11 +626,11 @@ void Em101ElderZesya::vf10() {
             m164C = 1;
         } else {
             field->mCamera.m834 = this;
-            field->mCamera.m91C = m1654;
+            field->mCamera.mTarget.mPos = m1654;
         }
     } else if (m164C != 0) {
         field->mCamera.m834 = 0;
-        field->mCamera.m910 = 0;
+        field->mCamera.mTarget.m00 = 0;
         m164C = 0;
         field->mCamera.m46C.mMode = 0;
     }
@@ -975,7 +975,7 @@ void Em101ElderZesya::fn_8025922C() {
         if (m164C != 0) {
             field->mCamera.m834 = 0;
             field->mCamera.m46C.mMode = 0;
-            field->mCamera.m910 = 0;
+            field->mCamera.mTarget.m00 = 0;
             m164C = 0;
         }
         m14F4 = 1;

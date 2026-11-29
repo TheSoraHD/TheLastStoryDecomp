@@ -218,9 +218,9 @@ extern "C" inline void fn_8026616C(GameCamera* input, CharaTask* value) {
     input->m834 = value;
 }
 extern "C" inline void fn_80266174(GameCamera* input, int value) {
-    input->m910 = 0;
+    input->mTarget.m00 = 0;
     if (value != 0) {
-        input->m914 = 0;
+        input->mTarget.m04 = 0;
     }
 }
 extern "C" inline int* fn_8032ECA0(GameCamera* input) {

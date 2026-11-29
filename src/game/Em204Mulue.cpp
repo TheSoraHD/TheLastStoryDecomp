@@ -69,16 +69,16 @@ extern "C" Pad_unk* lbl_8087EF70;
 extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
 extern "C" GameUI* lbl_8087F490;
 // inferred: point the camera looks at (lbl_8087F430 + 0x97C, as in game/Em302Kraken.cpp); names invented
-// inferred: the camera looks at a point (GameCamera::m910..m934; formerly the view MulueLook_unk at GameTask + 0x97C)
+// inferred: the camera looks at a point (GameCamera::mTarget; formerly the view MulueLook_unk at GameTask + 0x97C)
 inline void SetCameraLook_unk(GameCamera& camera, const atn::Vector3& pos, bool flag) {
-    camera.m911 = camera.m910;
-    camera.m910 = 1;
-    camera.m91C = pos;
-    camera.m934 = 0.0f;
+    camera.mTarget.m01 = camera.mTarget.m00;
+    camera.mTarget.m00 = 1;
+    camera.mTarget.mPos = pos;
+    camera.mTarget.m24 = 0.0f;
     if (flag) {
-        camera.m914 = 1;
+        camera.mTarget.m04 = 1;
     } else {
-        camera.m914 = 0;
+        camera.mTarget.m04 = 0;
     }
 }
 extern "C" GameTask* lbl_8087F430;
@@ -1301,11 +1301,11 @@ void Em204Mulue::vfEC() {
                     m15F0 = 1;
                 } else {
                     field->mCamera.m834 = this;
-                    field->mCamera.m91C = pos;
+                    field->mCamera.mTarget.mPos = pos;
                 }
             } else if (m15F0 != 0) {
                 field->mCamera.m834 = 0;
-                field->mCamera.m910 = 0;
+                field->mCamera.mTarget.m00 = 0;
                 m15F0 = 0;
             }
         }

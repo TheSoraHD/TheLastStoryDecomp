@@ -83,6 +83,21 @@ struct CameraShake_unk {
     float mHeight;
 };
 
+// inferred: target the field camera blends to (GameCamera::mTarget, 0x910; set by the inline 0x8026610C)
+struct GameCameraTarget_unk {
+    GameCameraTarget_unk() : m00(0), m01(0), m04(0), m08(15), mPos(0.0f, 0.0f, 0.0f), m18(0.0f, 0.0f, 0.0f) {}
+
+    unsigned char m00;    // 0x00: inferred: on
+    unsigned char m01;    // 0x01: inferred: previous m00
+    unsigned char m02[2];
+    int m04;              // 0x04: inferred: frames of the blend
+    int m08;              // 0x08: inferred: maximum of m04
+    atn::Vector3 mPos;    // 0x0C: inferred: target
+    atn::Vector3 m18;     // 0x18: inferred: blended target
+    float m24;            // 0x24: inferred: fovy (none when <= 0)
+    float m28;            // 0x28: inferred: blended fovy
+};
+
 // Camera of the field (GameTask + 0x6C, constructed by the GameTask constructor; code in
 // game/GameCamera_unk.cpp). Real name from the RSO (__ct__10GameCameraFv, Update__10GameCameraFPC9CharaTask,
 // StartRollBack__10GameCameraFiif...); the constructor 0x8037D8B8 builds two atn::Camera at 0x00 and 0x1F4.
@@ -252,15 +267,7 @@ public:
     float m8F8;            // 0x8F8: inferred: frame of the ambient animation
     float m8FC;            // 0x8FC: inferred: scale of the ambient animation (MapId_unk::m64)
     CameraShake_unk mShake; // 0x900: inferred: set from the event scripts (fn_803A450C keeps the parity of the frame)
-    unsigned char m910;
-    unsigned char m911;
-    unsigned char m912[0x914 - 0x912];
-    int m914;
-    int m918; // inferred: maximum of m914
-    atn::Vector3 m91C; // inferred: target the camera blends to (fn_80392510)
-    atn::Vector3 m928; // inferred: blended target
-    float m934;        // inferred: fovy the camera blends to (none when <= 0)
-    float m938;        // inferred: blended fovy
+    GameCameraTarget_unk mTarget; // 0x910: inferred: target the camera blends to (fn_80392510)
     atn::Vector3 m93C; // inferred: offset of the position of the render camera (fn_803928C0)
     atn::Vector3 m948; // inferred: offset of the target
     float m954;        // inferred: offset of the fovy
