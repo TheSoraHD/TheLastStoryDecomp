@@ -32,7 +32,6 @@ extern "C" void fn_80445130(void* mgr, int* id, int* count, int arg);
 extern "C" int fn_80450B84(int table, int arg1, int arg2);
 extern "C" void* fn_80211480(int id); // inferred: item data
 extern "C" int fn_80206B9C(int id);
-extern "C" gmk::TreasureBox::Data_unk* fn_8021ECD0(int id);
 
 // inferred: sound of the opening
 static const char* const sOpenSound = "SE_DGCOM_006";

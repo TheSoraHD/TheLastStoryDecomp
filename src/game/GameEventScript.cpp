@@ -542,7 +542,6 @@ inline int GameEventScript::CanStart_unk(int event) {
     return ok;
 }
 
-extern "C" gmk::TreasureBox::Data_unk* fn_8021ECD0(int id); // inferred: chest data
 
 // inferred: the field value is in the range of the event (as the start of fn_80398590; name invented)
 static inline int EventInRange_unk(int event) {

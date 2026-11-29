@@ -4,6 +4,7 @@
 #include "atn/ColliBase.h"
 #include "atn/EfpHandle_unk.h"
 #include "atn/Model_unk.h"
+#include "db/TreasureList_unk.h"
 #include "game/GimmickCommon.h"
 #include "gmk/ItemSlotAnime.h"
 
@@ -13,13 +14,7 @@ namespace gmk {
 // gmk::ItemSlotAnime. The name is in the DOL (__vt__Q23gmk11TreasureBox, 0x658 bytes).
 class TreasureBox : public GimmickCommon {
 public:
-    // inferred: chest data (fn_8021ECD0); names invented
-    struct Data_unk {
-        int m00;
-        int mType;  // 0x04: inferred: kind of chest (gimmick id 21000 + mType)
-        int mTable; // 0x08: inferred: item table id
-        int mFlag;  // 0x0C: inferred: field flag (opened)
-    };
+    typedef TreasureListEntry_unk Data_unk; // inferred: chest data (fn_8021ECD0)
 
     TreasureBox(atn::Task* parent, int id, int arg)
         : GimmickCommon(parent, id, arg), mModel(8, 32), mData(0), mItem(-1), mFirst(1) {
