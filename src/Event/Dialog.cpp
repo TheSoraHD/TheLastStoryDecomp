@@ -82,31 +82,7 @@ extern "C" GameTask* lbl_8087F430;
 
 #include "atn/PostFxManager.h"
 
-// inferred: four floats copied with paired singles (color of the bloom)
-struct DialogVec4_unk {
-    DialogVec4_unk() {}
-    DialogVec4_unk(const DialogVec4_unk& o) { __Vec4Copy(&x, &o.x); }
-    DialogVec4_unk& operator=(const DialogVec4_unk& o) {
-        __Vec4Copy(&x, &o.x);
-        return *this;
-    }
-    float x, y, z, w;
-};
-// inferred: bloom parameters (lbl_8087EFA8 + 0x324)
-struct DialogBloom_unk {
-    int mEnable;
-    DialogVec4_unk m04[4];
-    int m44;
-    int m48;
-    float m4C;
-};
-struct DialogEnv_unk {
-    unsigned char m000[0xD4];
-    DialogFog_unk mFog;
-    unsigned char m104[0x324 - 0x104];
-    DialogBloom_unk mBloom;
-};
-extern "C" DialogEnv_unk* lbl_8087EFA8;
+extern "C" RenderSetting_unk* lbl_8087EFA8; // inferred: render settings (the dof at 0xD4, the color matrix at 0x324)
 // inferred: fog and bloom targets of the dialog (another unit's .sdata)
 extern "C" float lbl_8087DBB8;
 extern "C" float lbl_8087DBBC;
@@ -440,7 +416,7 @@ void Dialog::fn_80228FD8() {
     fn_800DAA3C(lbl_8087F008, 0);
     lbl_8087EF8C->m778 = 0x11;
     m150 = 0;
-    mFog = lbl_8087EFA8->mFog;
+    mFog = lbl_8087EFA8->mDof;
     m198 = 0;
     m199 = 1;
 }
@@ -586,21 +562,21 @@ static inline float LerpF_unk(float a, const float& b, float t) {
 }
 
 // inferred: fog of the render settings faded from `src` to the dialog fog (name invented)
-static inline void FadeFog_unk(const DialogFog_unk& src, float t) {
-    DialogFog_unk fog;
-    fog.m04 = src.m04;
-    fog.m08 = src.m08;
-    fog.m0C = src.m0C;
-    fog.m20 = src.m20;
-    fog.m24 = src.m24;
-    fog.mEnable = 1;
-    fog.m10 = LerpF_unk(src.m10, lbl_8087DBB8, t);
-    fog.m14 = LerpF_unk(src.m14, lbl_8087DBBC, t);
-    fog.m18 = LerpF_unk(src.m18, lbl_8087DBC0, t);
-    fog.m1C = LerpF_unk(src.m1C, lbl_8087DBC4, t);
-    fog.m28 = LerpF_unk(src.m28, lbl_8087DBC8, t);
-    fog.m2C = LerpF_unk(src.m28, lbl_8087DBCC, t);
-    lbl_8087EFA8->mFog = fog;
+static inline void FadeFog_unk(const DofParam_unk& src, float t) {
+    DofParam_unk fog;
+    fog.mDebug = src.mDebug;
+    fog.mView = src.mView;
+    fog.mClearFar = src.mClearFar;
+    fog.mWidth = src.mWidth;
+    fog.mHeight = src.mHeight;
+    fog.mEnabled = 1;
+    fog.mStart = LerpF_unk(src.mStart, lbl_8087DBB8, t);
+    fog.mEnd = LerpF_unk(src.mEnd, lbl_8087DBBC, t);
+    fog.mNearStart = LerpF_unk(src.mNearStart, lbl_8087DBC0, t);
+    fog.mNearEnd = LerpF_unk(src.mNearEnd, lbl_8087DBC4, t);
+    fog.mBlurWidth = LerpF_unk(src.mBlurWidth, lbl_8087DBC8, t);
+    fog.mBlurHeight = LerpF_unk(src.mBlurWidth, lbl_8087DBCC, t);
+    lbl_8087EFA8->mDof = fog;
 }
 
 // NONMATCHING: 98.93% - the 1 of mEnable and lbl_8087EFA8 swap r3/r8 (89.06 -> 98.93 with the patch of
@@ -624,11 +600,11 @@ void Dialog::fn_802297AC() {
     if (m150 >= 0 && ++m150 <= 30) {
         float t = DIALOG_MIN_UNK(1.0f, m150 / 30.0f);
         FadeFog_unk(mFog, t);
-        DialogBloom_unk bloom = lbl_8087EFA8->mBloom;
-        bloom.mEnable = 1;
-        bloom.m48 = 1;
-        bloom.m4C = lbl_8087DBD0 + t * (lbl_8087DBD4 - lbl_8087DBD0);
-        lbl_8087EFA8->mBloom = bloom;
+        ColorMatrixParam_unk bloom = lbl_8087EFA8->m324;
+        bloom.mEnabled = 1;
+        bloom.mMono = 1;
+        bloom.mMonoRate = lbl_8087DBD0 + t * (lbl_8087DBD4 - lbl_8087DBD0);
+        lbl_8087EFA8->m324 = bloom;
     }
 }
 

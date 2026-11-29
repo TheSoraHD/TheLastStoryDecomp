@@ -9,6 +9,7 @@
 #include "game/ResHandle.h"
 #include "std/string.h"
 #include "math/Vec.h"
+#include "atn/ColorMatrixParam_unk.h"
 
 // inferred: line "Event" of the data file: two event flags, a hit point ratio and the index of a voice
 // (names invented)
@@ -19,35 +20,8 @@ struct JillEvent_unk {
     int m0C;
 };
 
-// inferred: line "ColMat" of the data file: three rows of a color matrix (0x50 bytes, the same layout as
-// the color matrix of the render parameters lbl_8087EFA8 + 0x324); names invented
-// inferred: 4-component vector copied with paired singles (as ColorVec4_unk of atn/PostFxColorMatrix.cpp)
-struct JillVec4_unk {
-    JillVec4_unk() {}
-    JillVec4_unk(float x_, float y_, float z_, float w_) : x(x_), y(y_), z(z_), w(w_) {}
-    JillVec4_unk(const JillVec4_unk& v) { __Vec4Copy(&x, &v.x); }
-    JillVec4_unk& operator=(const JillVec4_unk& v) {
-        __Vec4Copy(&x, &v.x);
-        return *this;
-    }
-    JillVec4_unk operator*(float f) const { return JillVec4_unk(x * f, y * f, z * f, w * f); }
-    JillVec4_unk operator+(const JillVec4_unk& v) const { return JillVec4_unk(x + v.x, y + v.y, z + v.z, w + v.w); }
-    JillVec4_unk operator-(const JillVec4_unk& v) const { return JillVec4_unk(x - v.x, y - v.y, z - v.z, w - v.w); }
-    float x, y, z, w;
-};
-struct JillColMat_unk {
-    JillColMat_unk() : mEnable(0), m44(0), m48(0), m4C(1.0f) {
-        mRows[0] = JillVec4_unk(1.0f, 0.0f, 0.0f, 0.0f);
-        mRows[1] = JillVec4_unk(0.0f, 1.0f, 0.0f, 0.0f);
-        mRows[2] = JillVec4_unk(0.0f, 0.0f, 1.0f, 0.0f);
-        mRows[3] = JillVec4_unk(0.0f, 0.0f, 0.0f, 0.0f);
-    }
-    int mEnable;
-    JillVec4_unk mRows[4];
-    int m44;
-    int m48;
-    float m4C;
-};
+// inferred: line "ColMat" of the data file: a color matrix with the layout of the render parameters
+// (ColorMatrixParam_unk, lbl_8087EFA8 + 0x324)
 
 // inferred: ring queue of ten ints (0x30 bytes); names invented
 struct JillRing_unk {
@@ -162,8 +136,8 @@ public:
     int m1654;              // inferred: "DebugDisp"
     int m1658;              // inferred: "DebugLog"
     int m165C;              // inferred: "AttackTest"
-    JillColMat_unk m1660[4]; // inferred: "ColMat"
-    JillColMat_unk* m17A0;
+    ColorMatrixParam_unk m1660[4]; // inferred: "ColMat"
+    ColorMatrixParam_unk* m17A0;
     atn::EfpFile m17A4; // inferred: "ef_ev114.efp"
     atn::EffFile m17B0;      // inferred: "/effect/ef_ev107a_01.eff"
     int m17BC;

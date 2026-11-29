@@ -32,12 +32,8 @@ inline void PlayEfp_unk(atn::EfpFile* efp, const atn::Vector3& pos, const atn::V
 }
 extern "C" void PSMTX44MultVec(const float m[4][4], const atn::Vector3* src, atn::Vector3* dst);
 
-// inferred: render settings (lbl_8087EFA8); m3C is the clear color
-struct Render_unk {
-    unsigned char m00[0x3C];
-    Color4f_unk mColor; // 0x3C
-};
-extern "C" Render_unk* lbl_8087EFA8;
+#include "atn/RenderSetting_unk.h"
+extern "C" RenderSetting_unk* lbl_8087EFA8;
 
 
 // inferred: model names searched in the "menu_back" nodes (0x8075B32C)
@@ -345,7 +341,7 @@ void NewCampPartsGmk::fn_80513020(int color, int i) {
             model->mFlags &= ~0x80000000;
         }
         NewCampSceneState_unk state = ((NewCampTask_unk*)m48)->GetState_unk();
-        lbl_8087EFA8->mColor = state.mColor;
+        lbl_8087EFA8->m03C = state.mColor;
     } else {
         NewCampGmkInfo_unk* info = mInfo.mData;
         NewCampPartsModel_unk* model = info[11].mModel;
@@ -356,7 +352,7 @@ void NewCampPartsGmk::fn_80513020(int color, int i) {
         if (model != 0) {
             model->mFlags |= 0x80000000;
         }
-        lbl_8087EFA8->mColor = sColors[color];
+        lbl_8087EFA8->m03C = sColors[color];
     }
     if (((NewCampTask_unk*)m48)->m1354 <= 1) {
         fn_80512C90(i);

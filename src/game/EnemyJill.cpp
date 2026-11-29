@@ -26,12 +26,9 @@ extern "C" void fn_80087E9C(void* group, const char* name, atn::Vector3* value, 
 extern "C" void fn_80087994(void* group, const char* name, int* value, void* func, void* arg);
 extern "C" void fn_8008771C(void* group, const char* name, float* value, float min, float max, float step, void* func,
                             void* arg);
-// inferred: render parameters (lbl_8087EFA8): color matrix at 0x324 (as in atn/PostFxColorMatrix.cpp)
-struct JillParams_unk {
-    unsigned char m000[0x324];
-    JillColMat_unk m324;
-};
-extern "C" JillParams_unk* lbl_8087EFA8;
+#include "atn/RenderSetting_unk.h"
+#include "atn/Lerp_unk.h"
+extern "C" RenderSetting_unk* lbl_8087EFA8;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 
 // inferred: const info (the load of info->m20 is scheduled into the prologue only through a const pointer)
@@ -90,7 +87,7 @@ int EnemyJill::vf0C() {
     if (fn_8013655C() == 0 && m14B0.fn_80473F50() == 0 && m17A4.IsLoading() == 0 &&
         m17B0.IsLoading() == 0) {
     m58C = 6;
-    JillColMat_unk* mat = &m1660[0];
+    ColorMatrixParam_unk* mat = &m1660[0];
     *mat = lbl_8087EFA8->m324;
     m17A0 = mat;
     fn_8032E3DC();
@@ -145,7 +142,7 @@ void EnemyJill::fn_8032E3DC() {
         } else if (strcmp(key, "ColMat") == 0) {
             int i = atoi(csv.fn_8005B9CC());
             if (i < 4) {
-                m1660[i].mEnable = 1;
+                m1660[i].mEnabled = 1;
                 m1660[i].mRows[0].x = fn_800DC288(csv.fn_8005B9CC());
                 m1660[i].mRows[0].y = fn_800DC288(csv.fn_8005B9CC());
                 m1660[i].mRows[0].z = fn_800DC288(csv.fn_8005B9CC());
@@ -1068,9 +1065,9 @@ void EnemyJill::fn_803317F4() {
 void EnemyJill::fn_80331898() {
     if (m55C == 6) {
         if (mMotion.mTracks[0].m08 >= 10.0f) {
-            JillParams_unk* params = lbl_8087EFA8;
-            JillColMat_unk cur(params->m324);
-            JillColMat_unk& dst = m1660[m1574];
+            RenderSetting_unk* params = lbl_8087EFA8;
+            ColorMatrixParam_unk cur(params->m324);
+            ColorMatrixParam_unk& dst = m1660[m1574];
             cur.mRows[0] = cur.mRows[0] + (dst.mRows[0] - cur.mRows[0]) * 0.1f;
             cur.mRows[1] = cur.mRows[1] + (dst.mRows[1] - cur.mRows[1]) * 0.1f;
             cur.mRows[2] = cur.mRows[2] + (dst.mRows[2] - cur.mRows[2]) * 0.1f;

@@ -70,23 +70,8 @@ struct D2APoint_unk {
 };
 extern "C" D2APoint_unk fn_801F4E8C(atn::Task* layout, unsigned int hash);
 
-// inferred: game state (lbl_8087EFA8): camera override of the costume menu at 0x240
-struct CosEditCamera_unk {
-    int mEnabled;
-    int m04;
-    int m08;
-    float m0C;
-    float m10;
-    int m14;
-    int m18;
-    float m1C;
-    float m20;
-};
-struct CosEditGame_unk {
-    unsigned char m000[0x240];
-    CosEditCamera_unk mCamera;
-};
-extern "C" CosEditGame_unk* lbl_8087EFA8;
+#include "atn/RenderSetting_unk.h"
+extern "C" RenderSetting_unk* lbl_8087EFA8; // inferred: render settings (the motion blur at 0x240)
 
 
 extern "C" ChaseManager* lbl_8087F098;
@@ -293,8 +278,7 @@ void CosEditBase::fn_801CD648() {
         float v = mF8 + 0.1f;
         mF8 = v < 0.0f ? v : 0.0f;
     }
-    CosEditCamera_unk camera;
-    camera = lbl_8087EFA8->mCamera;
+    MotionBlurParam_unk camera = lbl_8087EFA8->m240;
     camera.mEnabled = 0;
     if (mF4) {
         camera.mEnabled = 1;
@@ -339,7 +323,7 @@ void CosEditBase::fn_801CD648() {
             mChara[2]->mVisible = 0;
         }
     }
-    lbl_8087EFA8->mCamera = camera;
+    lbl_8087EFA8->m240 = camera;
     if (mChara[0]) {
         if (fn_800A555C(lbl_8087EF70, 0, 9)) {
             mE0 -= 1.5707964f;

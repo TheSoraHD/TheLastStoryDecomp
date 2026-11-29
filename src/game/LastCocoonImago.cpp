@@ -1116,11 +1116,6 @@ inline void ImagoRotateYXZ_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
     PSMTXConcat(m.m, ImagoRotationYXZ_unk(rot, r).m, t);
     __MtxCopy(m.m, t);
 }
-// inferred: game state (lbl_8087EFA8): flag at 0x240 set while the camera event of mode 12 runs (name invented)
-struct ImagoEventState_unk {
-    unsigned char m000[0x240];
-    int m240;
-};
 
 // inferred: mode 12: the camera follows the xsca curves "cm000_em206_00" around the imago until the motion ends
 // (then the capsules are disabled), effects and sounds at fixed frames, and from frame 200 the field camera
@@ -1167,9 +1162,9 @@ void LastCocoonImago::fn_8045D3A4() {
     }
     frame = mMotion.mTracks[0].m08;
     if (frame >= 140.0f && frame < mMotion.fn_80097D7C(0) - 10.0f) {
-        ((ImagoEventState_unk*)lbl_8087EFA8)->m240 = 1;
+        lbl_8087EFA8->m240.mEnabled = 1;
     } else {
-        ((ImagoEventState_unk*)lbl_8087EFA8)->m240 = 0;
+        lbl_8087EFA8->m240.mEnabled = 0;
     }
     if (mMotion.mTracks[0].m08 >= 200.0f && (mStatus.m0C & 0x20) != 0x20) {
         lbl_8087F430->mCamera.fn_80392D2C(&camera, 0.033333335f);
@@ -1187,7 +1182,7 @@ void LastCocoonImago::fn_8045D3A4() {
         m14BC = 2;
         GimmickMsg_unk msg(3);
         m18F8->vf40(&msg);
-        ((ImagoEventState_unk*)lbl_8087EFA8)->m240 = 0;
+        lbl_8087EFA8->m240.mEnabled = 0;
     }
 }
 
