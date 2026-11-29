@@ -70,6 +70,7 @@ Objetivos (se tachan al arreglarse):
 | 847edf2 | db/PlayerParam_unk: `PlayerChara_unk` -> `CharaTask` (`m50` id, `mStatus.mParamA.m78` nivel, como GameUI) | 0 |
 | f2c96aa | Controles 10 y 12: `ControlTimer_unk` (BattleCharaTask) y `Control1C_unk` (Em101LittleZesyaSecond) -> `chr::ControlGuardCounter::mCounter` y `chr::ControlAttackSetup::IsDone_unk()` (inline nueva con `mWait <= 0`) | 0 |
 | 63f99f1 | Em209SmallGolem: `GolemMaterial_unk` -> `Material_unk` (`atn::Model::fn_80092954` ya lo devuelve) | 0 |
+| 0dc0d85 | WindyItem: `WindyTarget_unk` (gimmick 11001) -> `gmk::Leaf` (`m124` objetivo y `m128` frames de la rafaga) | 0 |
 
 ## Fuera y por que
 
@@ -86,3 +87,4 @@ Objetivos (se tachan al arreglarse):
 - Estructuras de fichero de `atn/LH_Binary` (`Bin*_unk`), `LayerOcclusionCPU`, `ModelDraw_unk`: son formatos de fichero o datos que solo lee esa unidad; viewscan las cuenta pero no son vistas de un objeto compartido.
 - CosEditItemList_unk `CosEditListTask_unk` (layout de un `atn::D2A_Task` a 0x58): con `&task->mData.m10` fn_801E714C baja 99,42 -> 89,70: el original saca `task + 0x58` del bucle a un registro guardado (`addi r26, r31, 0x58`) y con el miembro real MWCC no lo hace (probado `void*` y `D2A_Layout_unk*`). Falta: la forma que da esa subexpresion comun (quiza un accesor inline del layout en D2A_Task).
 - D2AMpMenuCockpit `MpChara_unk` (vista de `CharaTask` con `vf58` y el modelo en 0xB0): con `CharaTask` real (`mMotion`, `vf58()`) el codigo es el mismo pero MWCC emite la copia debil de `CharaTask::vf58` (inline virtual) y su 20.0f queda en `.sdata2` (poolcheck y etiquetas a uno de distancia). Falta: saber como llamaba el original a `vf58` sin instanciar la inline (quiza a traves de otra clase base).
+- Em101ElderZesya `Gimmick_unk`: es `gs::WarpPoint` (`GameScene::FindPlace_unk`, `m14` = giro); con el tipo real vf64 baja 100 -> 84,69: el original vuelve a leer `mDesc` despues de la prueba y la vista (con `unsigned char m00[4]` delante de `mPos`) lo reproduce por el alias de los `char`; `WarpPoint` (`PointBase_unk` con `int mId`) deja reutilizar la carga. Falta: la forma del acceso que obliga a releer (quiza `GetPos_unk` por referencia constante).
