@@ -80,11 +80,6 @@ extern "C" void fn_805113E8(atn::D3Anime* anime, int a, int b, float c, float d)
 extern "C" void fn_805114D4(atn::D3AnimeInstance* anime, int a, int b, float c, float d);
 extern "C" void fn_805115D0(atn::Task* anime, int a, int b, float c, float d);
 
-// inferred: camp task (the parent m48); only the members used here
-struct NewCampOptionCamp_unk {
-    unsigned char m0000[0x11F8];
-    int m11F8;
-};
 extern "C" GameTask* lbl_8087F430;
 
 extern "C" void fn_804A53D4(MenuCommonTask* menu, atn::Task* task, const char* name, const NewCampPartsPoint_unk* rect,
@@ -424,7 +419,7 @@ inline int GetBoard_unk(int page) {
 // NONMATCHING: 87.15% - written from m2c, only the pool order was tuned
 void NewCampPartsOption::vf14() {
     int show = 0;
-    if (fn_8050FD20() && ((NewCampOptionCamp_unk*)m48)->m11F8 != 1) {
+    if (fn_8050FD20() && static_cast<NewCampTask*>(m48)->m11F8 != 1) {
         show = 1;
     }
     vf3C(show);

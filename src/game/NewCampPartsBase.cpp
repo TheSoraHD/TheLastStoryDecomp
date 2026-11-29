@@ -33,12 +33,6 @@ extern "C" void fn_80087E9C(void* group, const char* name, atn::Vector3* value, 
 CharaParam_unk fn_80134800(CharaStatus* status, int id, int kindA, int indexA, int itemA, int kindB, int indexB,
                            int itemB);
 
-// inferred: camp task (NewCampPartsBase::m48; game/NewCampTask.cpp has no source yet); only the members
-// used here
-struct NewCampCamp_unk {
-    unsigned char m0000[0x11F0];
-    NewCampPartsBase* mCurrent; // 0x11F0: inferred: parts shown now
-};
 
 
 #define __MAX_unk(a, b) ((a) > (b) ? (a) : (b))
@@ -163,7 +157,7 @@ void NewCampPartsBase::fn_8050FC88(int count, NewCampPartsEntry_unk* entries, in
 }
 
 int NewCampPartsBase::fn_8050FD20() {
-    return ((NewCampCamp_unk*)m48)->mCurrent == this;
+    return static_cast<NewCampTask*>(m48)->m11F0 == this;
 }
 
 void NewCampPartsBase::fn_8050FD38(NewCampScene_unk* scene, NewCampPartsEntry_unk* entries,

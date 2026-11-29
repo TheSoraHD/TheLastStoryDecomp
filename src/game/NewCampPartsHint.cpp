@@ -46,12 +46,6 @@ inline NewCampHintD2A_unk* GetD2A_unk(atn::D3Anime* anime) {
 extern "C" void fn_805113E8(atn::D3Anime* anime, int a, int b, float c, float d);
 extern "C" void fn_805114D4(atn::D3AnimeInstance* anime, int a, int b, float c, float d);
 
-// inferred: camp task (the parent m48); only the members used here
-struct NewCampHintCamp_unk {
-    unsigned char m0000[0x6C];
-    unsigned char m6C[0x11F8 - 0x6C];
-    int m11F8;
-};
 
 // inferred: field (lbl_8087F430)
 extern "C" GameTask* lbl_8087F430;
@@ -174,7 +168,7 @@ void NewCampPartsHint::vf10() {
 // pointer get other saved registers)
 void NewCampPartsHint::vf14() {
     int show = 0;
-    if (fn_8050FD20() && ((NewCampHintCamp_unk*)m48)->m11F8 != 1) {
+    if (fn_8050FD20() && static_cast<NewCampTask*>(m48)->m11F8 != 1) {
         show = 1;
     }
     vf3C(show);
@@ -404,7 +398,7 @@ void NewCampPartsHint::vf2C() {
                 fn_80515F28(1);
             }
         } else if (mTutorial->IsFlag_unk(2) && mTutorial->mState == 0) {
-            mTutorial->fn_805BA354((const Camera_unk*)((NewCampHintCamp_unk*)m48)->m6C);
+            mTutorial->fn_805BA354((const Camera_unk*)&static_cast<NewCampTask*>(m48)->mCamera);
         } else if (mTutorial->mState == 4) {
             fn_800D2338(mTutorial);
             mTutorial = 0;
