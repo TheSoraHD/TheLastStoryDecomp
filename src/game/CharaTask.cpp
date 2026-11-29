@@ -2004,47 +2004,8 @@ float SkillEffect::fn_8013C544() {
     return m5C * m28;
 }
 
-// inferred: 16-byte block copied with paired singles; name invented
-struct Vec4_unk {
-    Vec4_unk(const Vec4_unk& v) {
-        __Vec4Copy(&x, &v.x);
-    }
-    Vec4_unk& operator=(const Vec4_unk& v) {
-        __Vec4Copy(&x, &v.x);
-        return *this;
-    }
-    float x, y, z, w;
-};
-
-// inferred: camera state at lbl_8087EFA8 + 0x324; names invented
-struct CameraState_unk {
-    // inferred: m48 is 1 only in CharaTask::fn_80167F1C
-    CameraState_unk(int mode, const CameraState_unk& o, int arg = 0)
-        : m00(mode), m04(o.m04), m14(o.m14), m24(o.m24), m34(o.m34), m44(o.m44), m48(arg), m4C(0.0f) {}
-    int m00;
-    Vec4_unk m04;
-    Vec4_unk m14;
-    Vec4_unk m24;
-    Vec4_unk m34;
-    int m44;
-    int m48;
-    float m4C;
-};
-// inferred: game state (lbl_8087EFA8, see CharaStatus.cpp); names invented
-struct GameState_unk {
-    unsigned char m000[0x218];
-    float m218; // inferred: distance beyond which characters are not updated (fn_80145334)
-    float m21C; // inferred: distance beyond which characters are updated every m220 frames; also
-                // the distance of the full motion blend for party members (vf24)
-    int m220;
-    unsigned char m224[0x324 - 0x224];
-    CameraState_unk m324;
-    unsigned char m374[0x3A4 - 0x374];
-    float m3A4; // inferred: time of a frame
-    unsigned char m3A8[0x410 - 0x3A8];
-    int m410; // inferred: nonzero calls CharaEquip_unk::fn_805663F8 on the equipment (fn_80145334)
-};
-extern "C" GameState_unk* lbl_8087EFA8;
+#include "atn/RenderSetting_unk.h"
+extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings
 
 extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
                            unsigned int mask,
@@ -3487,7 +3448,7 @@ void CharaTask::vf24() {
     }
     float dist = 200.0f;
     if (IsPartyMember_unk() || lbl_8087FA20 != 0) {
-        dist = lbl_8087EFA8->m21C;
+        dist = lbl_8087EFA8->m20C[4];
     }
     if (LengthSq_unk(atn::RenderManager::instance_->mCamera.mPos - mPos) > dist * dist) {
         mMotion.m34C = 1;
@@ -4085,7 +4046,7 @@ void CharaTask::fn_80145334() {
     }
     m1390++;
     if (far && !moved) {
-        float dist = lbl_8087EFA8->m218;
+        float dist = lbl_8087EFA8->m20C[3];
         if (IsPartyMember_unk() && mC54 == 0 && (m1400.mSize == 0 || m140C == -1)) {
             dist *= 0.75f;
         }
@@ -4095,7 +4056,7 @@ void CharaTask::fn_80145334() {
         if (distSq > dist * dist) {
             update = false;
         } else {
-            dist = lbl_8087EFA8->m21C;
+            dist = lbl_8087EFA8->m20C[4];
             if (IsPartyMember_unk() && mC54 == 0) {
                 dist *= 0.75f;
             }
@@ -5745,9 +5706,9 @@ void CharaTask::fn_8014C540() {
     }
     if (mType == 0) {
         if (mStatus.IsState_unk(1)) {
-            CameraState_unk state(lbl_8087EFA8->m324);
+            ColorMatrixParam_unk state(lbl_8087EFA8->m324);
             float t = mStatus.fn_801333A4(1) / 900.0f;
-            state.m4C = 1.0f - t;
+            state.mMonoRate = 1.0f - t;
             lbl_8087EFA8->m324 = state;
         }
         if (mF84 > 0) {
@@ -8893,9 +8854,9 @@ void CharaTask::fn_80167F1C() {
     }
     if (mType == 0) {
         mFlag20 = 1;
-        GameState_unk* state = lbl_8087EFA8;
-        int mode = state->m324.m00;
-        CameraState_unk cam(1, state->m324, 1);
+        atn::RenderConfig* state = lbl_8087EFA8;
+        int mode = state->m324.mEnabled;
+        ColorMatrixParam_unk cam(1, state->m324, 1);
         mFlag19 = mode;
         lbl_8087EFA8->m324 = cam;
     }
@@ -8904,16 +8865,16 @@ void CharaTask::fn_80167F1C() {
 // inferred: restores the camera mode saved by fn_80167F1C (also inlined in vf48)
 // NONMATCHING: ~45% by line (same instructions, different registers/schedule) - the original keeps
 // &state->m324.m34 in a register (addi r5,r10,0x358) for the read and the write of m34; tried:
-// temporary or named CameraState_unk, reloading lbl_8087EFA8, a reference/pointer to m324, a mode
-// local, explicit operator= and copy constructor in CameraState_unk.
+// temporary or named state, reloading lbl_8087EFA8, a reference/pointer to m324, a mode local, explicit
+// operator= and copy constructor in the old CameraState_unk view.
 void CharaTask::fn_80168048() {
     if (lbl_8087F048 != 0) {
         lbl_8087F048->fn_801079B0(&mMotion);
     }
     if (mFlag20 && mType == 0) {
         mFlag20 = 0;
-        GameState_unk* state = lbl_8087EFA8;
-        state->m324 = CameraState_unk(mFlag19, state->m324);
+        atn::RenderConfig* state = lbl_8087EFA8;
+        state->m324 = ColorMatrixParam_unk(mFlag19, state->m324);
     }
 }
 
@@ -10312,7 +10273,7 @@ void CharaTask::fn_80175B18(float distSq) {
         mLook.fn_80129A48(1.0f);
         return;
     }
-    if (distSq > lbl_8087EFA8->m21C * lbl_8087EFA8->m21C) {
+    if (distSq > lbl_8087EFA8->m20C[4] * lbl_8087EFA8->m20C[4]) {
         mLook.fn_80129A48(0.3f);
         return;
     }

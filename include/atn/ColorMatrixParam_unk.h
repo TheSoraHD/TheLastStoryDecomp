@@ -24,6 +24,16 @@ struct ColorMatrixParam_unk {
         mRows[2] = RsVector4_unk(0.0f, 0.0f, 1.0f, 0.0f);
         mRows[3] = RsVector4_unk(0.0f, 0.0f, 0.0f, 0.0f);
     }
+    // inferred: the matrix of `o` turned on or off (game/CharaTask: fn_80167F1C with mono 1, and its restore)
+    ColorMatrixParam_unk(int enabled, const ColorMatrixParam_unk& o, int mono = 0) : mEnabled(enabled) {
+        mRows[0] = o.mRows[0];
+        mRows[1] = o.mRows[1];
+        mRows[2] = o.mRows[2];
+        mRows[3] = o.mRows[3];
+        mPriority = o.mPriority;
+        mMono = mono;
+        mMonoRate = 0.0f;
+    }
     void fn_800BBFE8(RsCsv_unk* csv);
     void fn_800BC194(void* menu);
 
