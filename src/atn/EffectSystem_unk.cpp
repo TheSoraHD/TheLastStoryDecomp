@@ -14,10 +14,13 @@
 #include "atn/EffectTexturePair_unk.h"
 
 using atn::Vector3;
+namespace atn {
+struct EffFile; // atn/ResLoader_unk.h
+}
 
 // inferred: current resource, owner, group and handle of the effects being created, and the frame
 // offset (names invented; the other variables of .sdata/.sbss are not used by the code written)
-static EffectRes_unk* sCurrentRes;   // 0x8087F360
+static atn::EffFile* sCurrentRes;    // 0x8087F360: the effect file being played (fn_8023A680)
 static unsigned int sCurrentOwner;   // 0x8087F364
 static int sFrame;                   // 0x8087F368
 static int sFrameBase;               // 0x8087F36C
@@ -1926,7 +1929,7 @@ void EffectSystem_unk::fn_802328EC(EffectInst_unk* inst, int count) {
 }
 
 // inferred: marks the resource as used
-extern "C" void fn_80232AC4(EffectRes_unk* res) {
+extern "C" void fn_80232AC4(atn::EffFile* res) {
     sCurrentRes = res;
 }
 

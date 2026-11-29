@@ -3,6 +3,8 @@
 
 #include "atn/LH_Efp.h"
 
+struct EfpData_unk; // atn/EfpData_unk.h
+
 namespace atn {
 
 // atn::EfpFile: effect resource holder (0xC bytes); class name and Destroy from the RSO (the
@@ -16,7 +18,7 @@ public:
     void Destroy();                       // 0x8023781C: releases the resource
     int IsLoading();                      // 0x80237874: nonzero while loading
 
-    void* mResource;  // 0x00
+    EfpData_unk* mResource; // 0x00
     LH_Efp mLoader;   // 0x04
 };
 

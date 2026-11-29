@@ -250,7 +250,7 @@ void MapPartsGimmickLoc::vf10() {
             float min;
             float max = rec->m94;
             min = -max;
-            fn_8023A680(effects, (EffectRes_unk*)&mRecords[i], -1, 5, (int)&mRecords[i].mMtx, 0, 0,
+            fn_8023A680(effects, &mRecords[i].mEff, -1, 5, (int)&mRecords[i].mMtx, 0, 0,
                         (const EffectColor_unk*)&rec->mColor, 0, -1, 1,
                         mRecords[i].m44 + RandRange_unk(min, max));
             if ((mRecords[i].m9C & 1) == 1) {
@@ -281,7 +281,7 @@ void MapPartsGimmickLoc::vf10() {
                     float min;
                     float max = rec->m94;
                     min = -max;
-                    fn_8023A680(effects, (EffectRes_unk*)&mRecords[i], -1, 5, (int)&mRecords[i].mMtx, 0, 0,
+                    fn_8023A680(effects, &mRecords[i].mEff, -1, 5, (int)&mRecords[i].mMtx, 0, 0,
                                 (const EffectColor_unk*)&rec->mColor, 0, -1, 1,
                                 mRecords[i].m44 + RandRange_unk(min, max));
                     effects->mSystem.mLayer = 0;
