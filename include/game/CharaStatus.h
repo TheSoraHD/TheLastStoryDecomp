@@ -178,9 +178,7 @@ struct CharaParam_unk {
     int m94;
     int m98;
     int m9C;
-    // inferred: equipment letter at 0xA8 (fn_8020DB18, game/CosEditPalette_unk.cpp); kept inside the
-    // byte array: an int member changes the copies of this block in CharaStatus::fn_8012B3E8
-    int GetLetter_unk() const { return *(const int*)&mA0[0xA8 - 0xA0]; }
+    // inferred: kept as bytes: an int member changes the copies of this block in CharaStatus::fn_8012B3E8
     unsigned char mA0[0xC0 - 0xA0];
 };
 

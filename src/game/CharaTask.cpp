@@ -6387,16 +6387,7 @@ void CharaTask::fn_8014FD30() {
     }
 }
 
-// inferred: equipment of an arena character (returned by fn_804EB650); names invented
-struct ArenaEquip_unk {
-    int mId;
-    unsigned short mHasData : 1; // inferred: m4C is passed to the equipment
-    unsigned short mFlag : 1;    // inferred: passed to the equipment instead of the caller's flag
-    unsigned short m04_rest : 14;
-    unsigned char m06[0x4C - 0x06];
-    unsigned char m4C[4]; // inferred: data passed to chr::CharaEquip_unk (size unknown)
-};
-extern "C" ArenaEquip_unk* fn_804EB650(MP::Manager2* arena, CharaTask* chara, int slot);
+extern "C" PPEquip_unk* fn_804EB650(MP::Manager2* arena, CharaTask* chara, int slot); // inferred: equipment of an arena character
 struct EquipParamEntry_unk; // db/EquipParam_unk.h
 extern "C" EquipParamEntry_unk* fn_8020ED84(int kind, int id);
 extern "C" int fn_8020EF80(void* item); // inferred: item id of an equipment
@@ -6421,15 +6412,15 @@ void CharaTask::fn_8014FF9C(int slot, int id, int arg) {
         if (lbl_8087F610 != 0) {
             int kind = fn_80219558(m50);
             if (kind >= 0 && 7 > kind && fn_804EB650(lbl_8087F610, this, slot) != 0) {
-                ArenaEquip_unk* equip = fn_804EB650(lbl_8087F610, this, slot);
-                id = equip->mId;
+                PPEquip_unk* equip = fn_804EB650(lbl_8087F610, this, slot);
+                id = equip->m00;
                 if (id >= 1000 && fn_8020ED84(slot, id) == 0) {
                     fn_80211940(fn_80211480(fn_8020EF80(fn_8020ED84(slot, id % 1000))), id / 1000);
                 }
                 index = 0;
-                if (equip->mHasData) {
-                    data = equip->m4C;
-                    arg = equip->mFlag;
+                if (equip->m04.mOn) {
+                    data = &equip->m4C;
+                    arg = equip->m04.m04_14;
                 }
             }
         } else if (Inventory::instance_ != 0) {

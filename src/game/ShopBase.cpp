@@ -13,6 +13,8 @@
 #include "atn/D2A_TaskInstanceC.h"
 #include "atn/TextTable_unk.h"
 #include "db/ItemParam_unk.h"
+#include "db/WeaponParam_unk.h"
+#include "db/EquipParam_unk.h"
 
 // inferred: TextTable_unk::GetPair_unk written with an if (as the original allocates it here)
 inline const wchar_t* GetText_unk(TextTable_unk* table, int id) {
@@ -71,50 +73,10 @@ extern "C" void fn_804A4930(atn::Task* task, int top, int count, int page); // i
 // inferred: texture rectangle (as in game/ShopIdentify.cpp)
 typedef atn::Vector4_unk ShopUV_unk; // inferred: texture rectangle
 extern "C" ItemParamEntry_unk* fn_80211480(int id);
-// inferred: weapon data (fn_80206C50)
-// inferred: skill slot of a weapon or an armour (0x14 bytes)
-struct ShopSkill_unk {
-    unsigned char m00[0x14];
-};
-// inferred: parameters shared by weapons and armours (the first four floats)
-struct ShopParams_unk {
-    float m00;
-    float m04;
-    float m08;
-    float m0C;
-};
-struct ShopWeapon_unk {
-    ShopParams_unk mParams; // 0x00
-    unsigned char m10[0x78 - 0x10];
-    int m78; // inferred: sort key of the weapons
-    unsigned char m7C[0x88 - 0x7C];
-    const wchar_t* mHelp; // 0x88
-    unsigned char m8C[0xB8 - 0x8C];
-    int mKind; // 0xB8
-    unsigned char mBC[0xC4 - 0xBC];
-    ShopSkill_unk mSkills[2]; // 0xC4
-    unsigned char mEC[0x124 - 0xEC];
-    int mPrice; // 0x124
-};
-extern "C" int fn_80206B9C(int id); // inferred: nonzero for a weapon
-// inferred: armour data (fn_8020EFEC)
-struct ShopArmor_unk {
-    ShopParams_unk mParams; // 0x00
-    unsigned char m10[0x7C - 0x10];
-    int m7C;
-    unsigned char m80[0x84 - 0x80];
-    const wchar_t* mHelp; // 0x84
-    unsigned char m88[0xE4 - 0x88];
-    ShopSkill_unk mSkills[2]; // 0xE4
-};
-extern "C" int fn_8020EF4C(ShopArmor_unk* armor); // inferred: the armour has a bonus part
-extern "C" ShopParams_unk* fn_8020ED84(int slot, int item); // inferred: armour data
-extern "C" int fn_8021C6A4(wchar_t* out, const ShopSkill_unk* skill); // inferred: name of a skill
-extern "C" int fn_8020EF04(int id); // inferred: nonzero for an armour
-extern "C" ShopArmor_unk* fn_8020EFEC(int id);
+extern "C" int fn_8021C6A4(wchar_t* out, const ArmsCond_unk* skill); // inferred: name of a skill
 extern "C" const wchar_t* fn_80116FC0(int a, int id); // inferred: message text
 extern "C" unsigned long strlen(const char* s);
-extern "C" ShopWeapon_unk* fn_80206C50(int id);
+extern "C" WeaponParamEntry_unk* fn_80206C50(int id);
 extern "C" void fn_8044D6AC(Inventory* party, int money); // inferred: pays money
 extern "C" int fn_80211648(ItemParamEntry_unk* item); // inferred: nonzero if the item can be sold
 extern "C" int fn_8021150C(int code);           // inferred: index of an item code in the bag
@@ -154,24 +116,24 @@ struct ShopEntryLess_unk {
         if (a.m48 == 0 && b.m48 != 0) {
             return false;
         }
-        ShopWeapon_unk* wa = 0;
-        ShopWeapon_unk* wb = 0;
+        WeaponParamEntry_unk* wa = 0;
+        WeaponParamEntry_unk* wb = 0;
         if (fn_80206B9C(a.m00)) {
             wa = fn_80206C50(a.m00);
         }
         if (fn_80206B9C(b.m00)) {
             wb = fn_80206C50(b.m00);
         }
-        if (wa != 0 && wb != 0 && wa->m78 != wb->m78) {
-            return wa->m78 < wb->m78;
+        if (wa != 0 && wb != 0 && wa->mKind != wb->mKind) {
+            return wa->mKind < wb->mKind;
         }
         const wchar_t* na = ia->mName;
         if (a.m48 == 0 && wa != 0) {
-            na = GetText_unk(lbl_8087F1E4, wa->mKind + 0xEB);
+            na = GetText_unk(lbl_8087F1E4, wa->mType + 0xEB);
         }
         const wchar_t* nb = ib->mName;
         if (b.m48 == 0 && wb != 0) {
-            nb = GetText_unk(lbl_8087F1E4, wb->mKind + 0xEB);
+            nb = GetText_unk(lbl_8087F1E4, wb->mType + 0xEB);
         }
         wchar_t sa[0x40];
         fn_800DD3FC(sa, L"%s", na);
@@ -593,9 +555,9 @@ void ShopBase::fn_805807A4() {
                 mAC[i]->SetNumber_unk("num", fn_804444E8(inv, entry->m00), 0);
                 icon = fn_80444BE8(Inventory::instance_, item);
             } else {
-                ShopWeapon_unk* weapon = fn_80206C50(entry->m00);
+                WeaponParamEntry_unk* weapon = fn_80206C50(entry->m00);
                 if (weapon != 0) {
-                    mAC[i]->SetText_unk("itemName", GetText_unk(lbl_8087F1E4, weapon->mKind + 0xEB));
+                    mAC[i]->SetText_unk("itemName", GetText_unk(lbl_8087F1E4, weapon->mType + 0xEB));
                 } else {
                     mAC[i]->SetText_unk("itemName", L"WEAPON");
                 }
@@ -729,8 +691,8 @@ void ShopBase::fn_805811DC(int id) {
     }
     m94->MeltTask();
     int isWeapon;
-    ShopArmor_unk* armor;
-    ShopWeapon_unk* weapon;
+    EquipParamEntry_unk* armor;
+    WeaponParamEntry_unk* weapon;
     ShopPoint_unk pos;
     char name[0x40];
     for (int i = 0; i < 2; i++) {
@@ -741,11 +703,11 @@ void ShopBase::fn_805811DC(int id) {
     armor = fn_8020EFEC(id);
     weapon = fn_80206C50(id);
     for (int i = 0; i < 2; i++) {
-        const ShopSkill_unk* skill = 0;
+        const ArmsCond_unk* skill = 0;
         if (armor != 0) {
-            skill = &armor->mSkills[i];
+            skill = &armor->mE4[i];
         } else if (weapon != 0) {
-            skill = &weapon->mSkills[i];
+            skill = &weapon->mC4[i];
         }
         wchar_t text[0x100];
         if (skill != 0 && fn_8021C6A4(text, skill)) {
@@ -753,16 +715,16 @@ void ShopBase::fn_805811DC(int id) {
             m98[i]->SetText_unk("skillName", text);
         }
     }
-    ShopParams_unk* params;
-    ShopParams_unk* bonus = 0;
+    StatusParam_unk* params;
+    StatusParam_unk* bonus = 0;
     if (armor != 0) {
-        params = &armor->mParams;
+        params = armor;
         if (fn_8020EF4C(armor)) {
-            bonus = fn_8020ED84(1, armor->m7C);
+            bonus = fn_8020ED84(1, armor->mId);
         }
         isWeapon = 0;
     } else {
-        params = &weapon->mParams;
+        params = weapon;
         isWeapon = 1;
     }
     int values[5];
@@ -797,18 +759,18 @@ void ShopBase::fn_80581570(int id, int flag) {
     if (item != 0) {
         if (fn_80206B9C(item->mId)) {
             if (flag) {
-                ShopWeapon_unk* weapon = fn_80206C50(item->mId);
+                WeaponParamEntry_unk* weapon = fn_80206C50(item->mId);
                 if (weapon != 0) {
-                    MenuCommonTask::sInstance->fn_804A3C24(weapon->mHelp, 0);
+                    MenuCommonTask::sInstance->fn_804A3C24(weapon->mText, 0);
                 }
             } else {
                 MenuCommonTask* menu = MenuCommonTask::sInstance;
                 menu->fn_804A3C24(fn_80116FC0(1, 0x15B), 0);
             }
         } else if (fn_8020EF04(item->mId)) {
-            ShopArmor_unk* armor = fn_8020EFEC(item->mId);
+            EquipParamEntry_unk* armor = fn_8020EFEC(item->mId);
             if (armor != 0) {
-                MenuCommonTask::sInstance->fn_804A3C24(armor->mHelp, 0);
+                MenuCommonTask::sInstance->fn_804A3C24(armor->mText, 0);
             }
         } else {
             MenuCommonTask::sInstance->fn_804A3C24(item->mText, 0);
@@ -1135,9 +1097,9 @@ int ShopBase::fn_80584DD8(void* data, int num, float a, float b, float c) {
         return c * (item->mC8 * a);
     }
     if (num == 0) {
-        ShopWeapon_unk* weapon = fn_80206C50(item->mId);
+        WeaponParamEntry_unk* weapon = fn_80206C50(item->mId);
         if (weapon != 0) {
-            return weapon->mPrice * a;
+            return weapon->m124 * a;
         }
         return 10;
     }
@@ -1149,9 +1111,9 @@ int ShopBase::fn_80584F44(void* data, float rate) {
     if (item == 0) {
         return 0;
     }
-    ShopWeapon_unk* weapon = fn_80206C50(item->mId);
+    WeaponParamEntry_unk* weapon = fn_80206C50(item->mId);
     if (weapon != 0) {
-        return weapon->mPrice * rate;
+        return weapon->m124 * rate;
     }
     return 0;
 }
