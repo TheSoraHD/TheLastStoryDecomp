@@ -171,19 +171,7 @@ struct CosEditListMsg_unk {
     const wchar_t* mText[1];
 };
 extern "C" CosEditListMsg_unk* lbl_8087F1E4;
-// inferred: item data with its name
-struct CosEditListName_unk {
-    unsigned char m00[0x08];
-    const wchar_t* mName; // 0x08
-};
-// inferred: character data (only the name and the face icon are read)
-struct CosEditCharaInfo_unk {
-    unsigned char m00[0x04];
-    const wchar_t* mName; // 0x04
-    unsigned char m08[0x2C - 0x08];
-    int mIcon;            // 0x2C: inferred: 1-based, 4 per row
-};
-extern "C" CosEditCharaInfo_unk* fn_8020924C(int id); // inferred: character data
+#include "db/CharaIdTable_unk.h" // fn_8020924C: character data (its name and face icon)
 extern "C" int fn_80219558(int id);            // inferred: party member of a character id
 
 // inferred: state 2, the list of the equipments of the slot m1E4: A equips the item (taking it
@@ -224,11 +212,11 @@ void CosEditProtector::fn_801D8560() {
                 void* cur = fn_801CFAA8(member, m1E4);
                 if (e->mEnabled == 0) {
                     fn_80117228(0xB);
-                    CosEditCharaInfo_unk* info = fn_8020924C(e->mOwner);
+                    CharaIdEntry_unk* info = fn_8020924C(e->mOwner);
                     const wchar_t* format = lbl_8087F1E4->Get_unk(0x225);
                     wchar_t text[0x100];
                     fn_800DD3FC(text, format, info->mName,
-                                ((CosEditListName_unk*)fn_80211480(fn_8020EF80(cur)))->mName);
+                                fn_80211480(fn_8020EF80(cur))->mName);
                     MenuCommonTask::sInstance->fn_804A4300(text);
                     return;
                 }
@@ -361,11 +349,11 @@ void CosEditProtector::fn_801D8CC4() {
                         MenuCommonTask::sInstance->fn_804A4294(lbl_8087F1E4->Get_unk(0x223));
                         return;
                     }
-                    CosEditCharaInfo_unk* info = fn_8020924C(e->mOwner);
+                    CharaIdEntry_unk* info = fn_8020924C(e->mOwner);
                     const wchar_t* format = lbl_8087F1E4->Get_unk(0x225);
                     wchar_t text[0x100];
                     fn_800DD3FC(text, format, info->mName,
-                                ((CosEditListName_unk*)fn_80211480(fn_80206BE4(cur)))->mName);
+                                (fn_80211480(fn_80206BE4(cur)))->mName);
                     MenuCommonTask::sInstance->fn_804A4300(text);
                     return;
                 }
@@ -546,10 +534,10 @@ struct CosEditEquipLess_unk {
             }
             return false;
         }
-        CosEditListName_unk* na = (CosEditListName_unk*)fn_80211480(fn_8020EF80(a.mItem));
+        ItemParamEntry_unk* na = fn_80211480(fn_8020EF80(a.mItem));
         COSEDIT_ASSERT_UNK(na != 0);
         COSEDIT_ASSERT_UNK(na->mName != 0);
-        CosEditListName_unk* nb = (CosEditListName_unk*)fn_80211480(fn_8020EF80(b.mItem));
+        ItemParamEntry_unk* nb = fn_80211480(fn_8020EF80(b.mItem));
         COSEDIT_ASSERT_UNK(nb != 0);
         COSEDIT_ASSERT_UNK(nb->mName != 0);
         wchar_t sa[64];
@@ -599,8 +587,8 @@ struct CosEditArmourLess_unk {
         float vb = ((EquipParamEntry_unk*)b.mItem)->m08;
         float va = ((EquipParamEntry_unk*)a.mItem)->m08;
         if ((float)__fabs(va - vb) < 1.1920929e-7f) {
-            CosEditListName_unk* na = (CosEditListName_unk*)fn_80211480(fn_8020EF80(a.mItem));
-            CosEditListName_unk* nb = (CosEditListName_unk*)fn_80211480(fn_8020EF80(b.mItem));
+            ItemParamEntry_unk* na = fn_80211480(fn_8020EF80(a.mItem));
+            ItemParamEntry_unk* nb = fn_80211480(fn_8020EF80(b.mItem));
             return wcscmp(na->mName, nb->mName) < 0;
         }
         return va > vb;
@@ -620,8 +608,8 @@ struct CosEditRobeLess_unk {
         float vb = ((EquipParamEntry_unk*)b.mItem)->m0C;
         float va = ((EquipParamEntry_unk*)a.mItem)->m0C;
         if ((float)__fabs(va - vb) < 1.1920929e-7f) {
-            CosEditListName_unk* na = (CosEditListName_unk*)fn_80211480(fn_8020EF80(a.mItem));
-            CosEditListName_unk* nb = (CosEditListName_unk*)fn_80211480(fn_8020EF80(b.mItem));
+            ItemParamEntry_unk* na = fn_80211480(fn_8020EF80(a.mItem));
+            ItemParamEntry_unk* nb = fn_80211480(fn_8020EF80(b.mItem));
             return wcscmp(na->mName, nb->mName) < 0;
         }
         return va > vb;
@@ -1437,10 +1425,10 @@ struct CosEditArmorLess_unk {
             }
             return false;
         }
-        CosEditListName_unk* na = (CosEditListName_unk*)fn_80211480(fn_80206BE4(a.mItem));
+        ItemParamEntry_unk* na = fn_80211480(fn_80206BE4(a.mItem));
         COSEDIT_ASSERT_UNK(na != 0);
         COSEDIT_ASSERT_UNK(na->mName != 0);
-        CosEditListName_unk* nb = (CosEditListName_unk*)fn_80211480(fn_80206BE4(b.mItem));
+        ItemParamEntry_unk* nb = fn_80211480(fn_80206BE4(b.mItem));
         COSEDIT_ASSERT_UNK(nb != 0);
         COSEDIT_ASSERT_UNK(nb->mName != 0);
         wchar_t sa[64];
@@ -1493,8 +1481,8 @@ struct CosEditWeaponArmourLess_unk {
         float vb = ((CosEditWeaponStat_unk*)b.mItem)->mAttack;
         float va = ((CosEditWeaponStat_unk*)a.mItem)->mAttack;
         if ((float)__fabs(va - vb) < 1.1920929e-7f) {
-            CosEditListName_unk* na = (CosEditListName_unk*)fn_80211480(fn_80206BE4(a.mItem));
-            CosEditListName_unk* nb = (CosEditListName_unk*)fn_80211480(fn_80206BE4(b.mItem));
+            ItemParamEntry_unk* na = fn_80211480(fn_80206BE4(a.mItem));
+            ItemParamEntry_unk* nb = fn_80211480(fn_80206BE4(b.mItem));
             return wcscmp(na->mName, nb->mName) < 0;
         }
         return va > vb;
@@ -1517,8 +1505,8 @@ struct CosEditWeaponRobeLess_unk {
         float vb = ((CosEditWeaponStat_unk*)b.mItem)->mMagic;
         float va = ((CosEditWeaponStat_unk*)a.mItem)->mMagic;
         if ((float)__fabs(va - vb) < 1.1920929e-7f) {
-            CosEditListName_unk* na = (CosEditListName_unk*)fn_80211480(fn_80206BE4(a.mItem));
-            CosEditListName_unk* nb = (CosEditListName_unk*)fn_80211480(fn_80206BE4(b.mItem));
+            ItemParamEntry_unk* na = fn_80211480(fn_80206BE4(a.mItem));
+            ItemParamEntry_unk* nb = fn_80211480(fn_80206BE4(b.mItem));
             return wcscmp(na->mName, nb->mName) < 0;
         }
         return va > vb;
@@ -1644,7 +1632,7 @@ void CosEditProtector::fn_801E6714() {
                 sub = 1;
             }
             int id = fn_8020EF80(e->mItem);
-            CosEditListName_unk* data = (CosEditListName_unk*)fn_80211480(id);
+            ItemParamEntry_unk* data = fn_80211480(id);
             CosEditListUV_unk face(1.0f, 1.0f, 1.0f, 1.0f);
             CosEditListUV_unk uv = fn_80444C50(Inventory::instance_, fn_80444B64(Inventory::instance_, id));
             if (data != 0) {
@@ -1654,7 +1642,7 @@ void CosEditProtector::fn_801E6714() {
             }
             SetListUV_unk("iconUv01", task, uv);
             if (e->mOwner >= 0) {
-                CosEditCharaInfo_unk* info = fn_8020924C(e->mOwner);
+                CharaIdEntry_unk* info = fn_8020924C(e->mOwner);
                 int icon;
                 if (info != 0) {
                     icon = info->mIcon;
@@ -1681,7 +1669,7 @@ void CosEditProtector::fn_801E6714() {
     }
 }
 
-extern "C" int fn_80444BE8(Inventory* inv, CosEditListName_unk* item); // inferred: icon of an item
+extern "C" int fn_80444BE8(Inventory* inv, ItemParamEntry_unk* item); // inferred: icon of an item
 extern "C" int fn_80444C48(Inventory* inv);                            // inferred: icon of the empty slot
 
 // inferred: draws the page of the protector list (as fn_801E6714)
@@ -1704,7 +1692,7 @@ void CosEditProtector::fn_801E6B10() {
         int index = m88 + i;
         if (index >= 0 && index < (int)mB4C.size()) {
             CosEditWeaponItem_unk* e = &mB4C[index];
-            CosEditListName_unk* data = (CosEditListName_unk*)fn_80211480(e->mId);
+            ItemParamEntry_unk* data = fn_80211480(e->mId);
             WeaponParamEntry_unk* prot = fn_80206C50(e->mId);
             if (data != 0 && prot != 0) {
                 int icon;
@@ -1719,7 +1707,7 @@ void CosEditProtector::fn_801E6B10() {
                 SetListUV_unk("iconUv01", task, uv);
                 CosEditListUV_unk face(1.0f, 1.0f, 1.0f, 1.0f);
                 if (e->mOwner >= 0) {
-                    CosEditCharaInfo_unk* info = fn_8020924C(e->mOwner);
+                    CharaIdEntry_unk* info = fn_8020924C(e->mOwner);
                     int faceIcon;
                     if (info != 0) {
                         faceIcon = info->mIcon;
@@ -1849,7 +1837,7 @@ void CosEditProtector::fn_801E714C(int member, atn::D2A_Task* task) {
     Inventory::Equip_unk* equip = &Inventory::instance_->mEquip[member];
     CosEditListUV_unk uv(0.0f, 0.0f, 0.0f, 0.0f);
     void* item = fn_801CFA5C(member, 0);
-    CosEditListName_unk* data = (CosEditListName_unk*)fn_80211480(fn_80206BE4(item));
+    ItemParamEntry_unk* data = fn_80211480(fn_80206BE4(item));
     if (item != 0 && data != 0) {
         int icon = fn_80444BE8(Inventory::instance_, data);
         SetListText_unk(task, "main", data->mName);
@@ -1861,7 +1849,7 @@ void CosEditProtector::fn_801E714C(int member, atn::D2A_Task* task) {
         SetTaskUV_unk(task, "mainIconUv", uv);
     }
     item = fn_801CFA5C(member, 1);
-    data = (CosEditListName_unk*)fn_80211480(fn_80206BE4(item));
+    data = fn_80211480(fn_80206BE4(item));
     if (item != 0 && data != 0) {
         int icon = fn_80444BE8(Inventory::instance_, data);
         SetListText_unk(task, "sub", data->mName);
@@ -1874,7 +1862,7 @@ void CosEditProtector::fn_801E714C(int member, atn::D2A_Task* task) {
     }
     EquipParamEntry_unk* entry = fn_8020ED84(0, equip->mProtectors[0].mId);
     int id = fn_8020EF80(entry);
-    data = (CosEditListName_unk*)fn_80211480(id);
+    data = fn_80211480(id);
     if (entry != 0 && data != 0) {
         SetListText_unk(task, "protector01", data->mName);
         uv = fn_80444C50(Inventory::instance_, fn_80444B64(Inventory::instance_, id));
@@ -1889,7 +1877,7 @@ void CosEditProtector::fn_801E714C(int member, atn::D2A_Task* task) {
         entry = fn_8020ED84(0, equip->mProtectors[0].mId);
     }
     id = fn_8020EF80(entry);
-    data = (CosEditListName_unk*)fn_80211480(id);
+    data = fn_80211480(id);
     if (entry != 0 && data != 0) {
         SetListText_unk(task, "protector02", data->mName);
         uv = fn_80444C50(Inventory::instance_, fn_80444B64(Inventory::instance_, id));
