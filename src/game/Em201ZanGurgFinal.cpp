@@ -121,21 +121,8 @@ extern "C" inline void fn_802660EC(CharaParam_unk* param, unsigned int flags) {
 extern "C" inline void fn_802660FC(CharaParam_unk* param, unsigned int flags) {
     param->m9C |= flags;
 }
-// inferred: camera target of the field input (as PlayerInput_unk of game/EnemyJill.cpp); names invented
-struct PlayerInput_unk {
-    unsigned char m000[0x834];
-    int m834;
-    unsigned char m838[0x910 - 0x838];
-    unsigned char m910;
-    unsigned char m911;
-    unsigned char m912[0x914 - 0x912];
-    int m914;
-    int m918;
-    atn::Vector3 m91C;
-    unsigned char m928[0x934 - 0x928];
-    float m934;
-};
-extern "C" inline void fn_8026610C(PlayerInput_unk* input, const atn::Vector3& pos, float f, int keep) {
+// inferred: camera target of the field (GameCamera members, as game/EnemyJill.cpp); names invented
+extern "C" inline void fn_8026610C(GameCamera* input, const atn::Vector3& pos, float f, int keep) {
     input->m911 = input->m910;
     input->m910 = 1;
     input->m91C = pos;
@@ -148,16 +135,16 @@ extern "C" inline atn::Matrix3x4* fn_80266154(atn::Model* model) {
 extern "C" inline atn::Model* fn_8026615C(chr::CharaPart_unk* part) {
     return (atn::Model*)part->m010;
 }
-extern "C" inline atn::Vector3* fn_80266164(PlayerInput_unk* input) {
+extern "C" inline atn::Vector3* fn_80266164(GameCamera* input) {
     return (atn::Vector3*)&input->m910;
 }
-extern "C" inline void fn_8026616C(PlayerInput_unk* input, int value) {
+extern "C" inline void fn_8026616C(GameCamera* input, CharaTask* value) {
     input->m834 = value;
 }
 // inferred: asserts of the debug build, empty in release: they only count for the inline budget (with them
 // vf10 goes over it and calls every helper out of line, as the original; about 1200 are needed)
 #define ZANGURG_ASSERT_UNK(x) ((void)0)
-extern "C" inline void fn_80266174(PlayerInput_unk* input, int value) {
+extern "C" inline void fn_80266174(GameCamera* input, int value) {
     ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
     ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
     ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0); ZANGURG_ASSERT_UNK(input != 0);
@@ -463,7 +450,7 @@ extern "C" inline void fn_80266174(PlayerInput_unk* input, int value) {
         input->m914 = 0;
     }
 }
-extern "C" PlayerInput_unk* fn_80122550(GameTask* field);
+extern "C" GameCamera* fn_80122550(GameTask* field);
 extern "C" PlayerManager* fn_8000D9E8();
 extern "C" atn::EffectManager* fn_800F7FA0(); // inferred: returns lbl_8087F3C0
 extern "C" void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int arg);
@@ -834,7 +821,7 @@ void Em201ZanGurgFinal::vf10() {
     }
     fn_8014C540();
     fn_80145334();
-    PlayerInput_unk* input = fn_80122550(fn_80121F00());
+    GameCamera* input = fn_80122550(fn_80121F00());
     fn_8000D9E8()->GetHead_unk();
     if (m163C == 0 && m1630 != 0 && m1644 != 0 && m1660 == 1 && m1668 < 0.7f) {
         if (m1640 == 0) {

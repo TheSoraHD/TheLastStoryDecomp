@@ -289,22 +289,15 @@ extern "C" inline int fn_80267B28(CharaTask* chara) {
     return chara->m560;
 }
 // inferred: input state of the field (as in game/EnemyJill.cpp); the rumble block at 0x900
-struct PlayerInput_unk {
-    unsigned char m000[0x900];
-    int m900;
-    int m904;
-    float m908;
-    float m90C;
-};
-extern "C" inline PlayerInput_unk* fn_80122550(GameTask* field) {
-    return (PlayerInput_unk*)&field->mCamera; // inferred: GameTask::mCamera (0x6C on the Wii)
+extern "C" inline GameCamera* fn_80122550(GameTask* field) {
+    return &field->mCamera;
 }
 // inferred: starts a rumble (weak copy 0x8028CFB8 of game/Em203GreaterDaemon.cpp: toggles bit 0)
-extern "C" inline void fn_8028CFB8(PlayerInput_unk* input, int frames, float a, float b) {
-    input->m904 = frames;
-    input->m908 = a;
-    input->m900 = input->m900 % 2;
-    input->m90C = b;
+extern "C" inline void fn_8028CFB8(GameCamera* input, int frames, float a, float b) {
+    input->mShake.mLength = frames;
+    input->mShake.mWidth = a;
+    input->mShake.mFrame = input->mShake.mFrame % 2;
+    input->mShake.mHeight = b;
 }
 // inferred: hit points ratio (weak copy 0x8029F3AC of game/Em203GreaterDaemonRedMp.cpp; declared without
 // a body: its constants are in the pool of that unit)
@@ -1218,11 +1211,11 @@ void EnemyQuarkSecond::fn_8033D040() {
         GameTask* field = lbl_8087F430;
         if (mMotion.mTracks[0].m08 >= 49.0f) {
             m14B4++;
-            PlayerInput_unk* input = fn_80122550(field);
-            input->m900 = input->m900 % 2;
-            input->m904 = 10;
-            input->m908 = 7.0f;
-            input->m90C = 8.0f;
+            GameCamera* input = fn_80122550(field);
+            input->mShake.mFrame = input->mShake.mFrame % 2;
+            input->mShake.mLength = 10;
+            input->mShake.mWidth = 7.0f;
+            input->mShake.mHeight = 8.0f;
             atn::Vector3 ofs(0.0f, 0.0f, 65.0f);
             atn::Matrix3x4 m;
             QuarkRotZYX_unk(m, mRot);

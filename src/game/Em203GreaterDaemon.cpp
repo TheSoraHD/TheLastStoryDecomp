@@ -31,13 +31,6 @@ extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
 extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
 // inferred: input state of the field (as in game/EnemyJill.cpp); the rumble block at 0x900
-struct PlayerInput_unk {
-    unsigned char m000[0x900];
-    int m900;
-    int m904;
-    float m908;
-    float m90C;
-};
 // inferred: point the camera looks at (lbl_8087F430 + 0x97C, as KrakenLook_unk of game/Em302Kraken.cpp)
 // inferred: the camera looks at a point (GameCamera::m910..m934; formerly the view DaemonLook_unk at GameTask + 0x97C)
 inline void SetCameraLook_unk(GameCamera& camera, const atn::Vector3& pos, bool flag) {
@@ -55,14 +48,14 @@ inline void SetCameraLookPos_unk(GameCamera& camera, const atn::Vector3& pos) {
     camera.m91C = pos;
 }
 // inferred: input of the field (weak copy 0x80122550 of another file)
-extern "C" inline PlayerInput_unk* fn_80122550(GameTask* field) {
-    return (PlayerInput_unk*)&field->mCamera; // inferred: GameTask::mCamera (0x6C on the Wii)
+extern "C" inline GameCamera* fn_80122550(GameTask* field) {
+    return &field->mCamera;
 }
 // inferred: starts a rumble (weak copy 0x8028CFB8, also called by Em309Ghoul and EnemyQuarkSecond)
 // inferred: the empty asserts (release build) only count for the inline budget: with them fn_8028CB38 goes over
 // it and calls every inline out of line, as the original (about 130-150 are needed; the original had
 // statements of its own somewhere in its inline candidates, docs/inlining.md R3)
-extern "C" inline void fn_8028CFB8(PlayerInput_unk* input, int frames, float a, float b) {
+extern "C" inline void fn_8028CFB8(GameCamera* input, int frames, float a, float b) {
     ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0);
     ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0);
     ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0);
@@ -93,10 +86,10 @@ extern "C" inline void fn_8028CFB8(PlayerInput_unk* input, int frames, float a, 
     ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0);
     ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0);
     ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0); ASSERT_UNK(input != 0);
-    input->m904 = frames;
-    input->m908 = a;
-    input->m900 = input->m900 % 2;
-    input->m90C = b;
+    input->mShake.mLength = frames;
+    input->mShake.mWidth = a;
+    input->mShake.mFrame = input->mShake.mFrame % 2;
+    input->mShake.mHeight = b;
 }
 extern "C" GameTask* lbl_8087F430;
 // inferred: field accessor (weak copy 0x80121F00 of another file)

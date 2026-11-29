@@ -211,30 +211,20 @@ extern "C" inline GameTask* fn_80121F00() {
 }
 // inferred: input state of the field (0x80122550) with a byte flag at 0x910 and a value at 0x834 (weak
 // copies 0x8026616C/0x80266174 of game/Em201ZanGurgFinal.cpp); names invented
-struct PlayerInput_unk {
-    unsigned char m000[0x6C];
-    int m6C;
-    unsigned char m070[0x834 - 0x70];
-    int m834;
-    unsigned char m838[0x910 - 0x838];
-    unsigned char m910;
-    unsigned char m911[0x914 - 0x911];
-    int m914;
-};
-extern "C" inline PlayerInput_unk* fn_80122550(GameTask* field) {
-    return (PlayerInput_unk*)((char*)field + 0x6C);
+extern "C" inline GameCamera* fn_80122550(GameTask* field) {
+    return &field->mCamera;
 }
-extern "C" inline void fn_8026616C(PlayerInput_unk* input, int value) {
+extern "C" inline void fn_8026616C(GameCamera* input, CharaTask* value) {
     input->m834 = value;
 }
-extern "C" inline void fn_80266174(PlayerInput_unk* input, int value) {
+extern "C" inline void fn_80266174(GameCamera* input, int value) {
     input->m910 = 0;
     if (value != 0) {
         input->m914 = 0;
     }
 }
-extern "C" inline int* fn_8032ECA0(PlayerInput_unk* input) {
-    return (int*)((char*)input + 0x46C);
+extern "C" inline int* fn_8032ECA0(GameCamera* input) {
+    return &input->m46C.mMode;
 }
 extern "C" inline void fn_8032EC94(int* p) {
     *p = 0;
@@ -297,7 +287,7 @@ void EnemyJill::vf10() {
             }
         }
         if (m58C != 9) {
-            PlayerInput_unk* input = fn_80122550(fn_80121F00());
+            GameCamera* input = fn_80122550(fn_80121F00());
             if (m14CC != 0) {
                 fn_8026616C(input, 0);
                 fn_8032EC94(fn_8032ECA0(input));
