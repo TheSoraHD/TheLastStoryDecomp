@@ -89,15 +89,23 @@ struct GodRayParam_unk {
 };
 
 // inferred: rain parameters
-struct RainParam_unk {
-    RainParam_unk() : mEnabled(0), mDebug(0), mWarp(1.0f), mRate(0.05f) {}
-    void fn_800BB8D8(void* menu);
-    void fn_800BB994(RsCsv_unk* csv);
+// inferred: the values of RainParam_unk without its defaults: game/Em302Kraken.cpp builds one on the stack
+// and copies it into RenderConfig::m2AC (with the constructor of RainParam_unk the temporary changes the code
+// of vf10 and vfB0); name invented
+struct RainParamValues_unk {
+    RainParamValues_unk() {}
+    RainParamValues_unk(int enabled, int debug, float warp, float rate)
+        : mEnabled(enabled), mDebug(debug), mWarp(warp), mRate(rate) {}
 
     int mEnabled; // 0x00
     int mDebug;   // 0x04
     float mWarp;  // 0x08
     float mRate;  // 0x0C
+};
+struct RainParam_unk : public RainParamValues_unk {
+    RainParam_unk() : RainParamValues_unk(0, 0, 1.0f, 0.05f) {}
+    void fn_800BB8D8(void* menu);
+    void fn_800BB994(RsCsv_unk* csv);
 };
 
 // inferred: haze parameters
