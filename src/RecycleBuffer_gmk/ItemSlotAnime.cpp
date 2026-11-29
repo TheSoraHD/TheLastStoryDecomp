@@ -1092,17 +1092,8 @@ extern "C" int fn_80450B84(int table, int item, int arg) {
 extern "C" int fn_80206B68();                 // inferred: number of weapons
 extern "C" void* fn_80206B70(int index);      // inferred: weapon by index
 extern "C" int fn_80206BE4(void* weapon);     // inferred: item id of a weapon
-extern "C" int fn_8020EF04(int id);           // inferred: the item is an equipment (db/EquipParam_unk)
-extern "C" int fn_8020EE58();                 // inferred: number of equipments
-// inferred: equipment entry (only the kind and the part are used here)
-struct ItemSlotEquip_unk {
-    unsigned char m00[0x78];
-    int mKind; // 0x78: 2 and 3: parts of a costume
-    int mPart; // 0x7C
-};
-extern "C" ItemSlotEquip_unk* fn_8020EE60(int index);        // inferred: equipment by index
-extern "C" ItemSlotEquip_unk* fn_8020ED84(int slot, int part); // inferred: equipment of a costume part
-extern "C" int fn_8020EF80(ItemSlotEquip_unk* entry);         // inferred: item id of an equipment
+#include "db/EquipParam_unk.h"
+extern "C" int fn_8020EF80(EquipParamEntry_unk* entry); // inferred: item id of an equipment
 extern "C" int rand();
 
 // inferred: writes in `text` the name of the item drawn for the current step: from the treasure
@@ -1236,11 +1227,11 @@ extern "C" int fn_804515A8(gmk::ItemSlotAnime* anime, wchar_t* text) {
         }
         fn_80444CF8(text, fn_80206BE4(weapon), 1, anime->mFlag30);
     } else if (fn_8020EF04(anime->m20->mId)) {
-        ItemSlotEquip_unk* entry = fn_8020EE60(rand() % fn_8020EE58());
+        EquipParamEntry_unk* entry = fn_8020EE60(rand() % fn_8020EE58());
         if (entry->mKind == 2) {
-            entry = fn_8020ED84(0, entry->mPart);
+            entry = fn_8020ED84(0, entry->mId);
         } else if (entry->mKind == 3) {
-            entry = fn_8020ED84(1, entry->mPart);
+            entry = fn_8020ED84(1, entry->mId);
         }
         fn_80444CF8(text, fn_8020EF80(entry), 1, 1);
     } else if (anime->m20->mId == 10004) {
