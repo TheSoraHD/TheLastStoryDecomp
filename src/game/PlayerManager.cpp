@@ -1,4 +1,5 @@
 #include "game/GameScene.h"
+#include "MP/Manager2.h"
 #include "game/PlayerManager.h"
 #include "game/GameTask.h"
 #include "game/TeamAIManager.h"
@@ -6,16 +7,8 @@
 
 extern "C" PlayerManager* lbl_8087F8A0; // inferred: the singleton
 
-// inferred: multiplayer session (lbl_8087F610); fn_804EB870 gives the local player
-struct MpPlayer_unk {
-    unsigned char m00[0xB0];
-    int mB0; // inferred: character of the local player
-};
-namespace MP {
-struct Manager2; // MP/Manager2.h
-}
-extern "C" MP::Manager2* lbl_8087F610;
-extern "C" MpPlayer_unk* fn_804EB870(void* session);
+extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager; fn_804EB870 gives the local player
+extern "C" PPPlayer_unk* fn_804EB870(void* session);
 
 // inferred: weak getter 0x8013C504 of game/CharaTask.cpp, inlined here
 inline GameScene* GameTask::fn_8013C504() {
@@ -68,7 +61,7 @@ void PlayerManager::fn_80549F14(int mode) {
     PlayerTask* player;
     if (mode >= 3 && mode <= 4) {
         id = 700000;
-        MpPlayer_unk* mp = fn_804EB870(lbl_8087F610);
+        PPPlayer_unk* mp = fn_804EB870(lbl_8087F610);
         if (mp != 0) {
             id += mp->mB0;
         }
