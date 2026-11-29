@@ -140,11 +140,6 @@ struct SceneRec28b_unk {
     float m18;
     atn::Vector3 m1C;
 };
-// inferred: 0x50-byte record with a copy constructor of its own (0x8037309C)
-struct SceneRecExt_unk {
-    SceneRecExt_unk(const SceneRecExt_unk& o);
-    unsigned char m00[0x50];
-};
 struct ScenePair_unk {
     int a;
     int b;

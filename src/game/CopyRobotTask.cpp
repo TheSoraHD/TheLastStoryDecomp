@@ -33,11 +33,6 @@ extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" void PSMTXMultVec(const Mtx m, const atn::Vector3* src, atn::Vector3* dst);
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
-// inferred: resource of the model (atn::Model::m16C); names invented
-struct CopyModelRes_unk {
-    unsigned char m00[0x44];
-    int mNumNodes; // 0x44
-};
 
 static atn::Vector3 sFront_unk(0.0f, 0.0f, 1.0f);
 static atn::Vector3 sOffset_unk(0.0f, 0.0f, 26.81f);

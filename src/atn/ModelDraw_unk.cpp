@@ -235,14 +235,6 @@ inline void DrawQueue_unk<T, N>::push_back(const T& v) {
     mSize++;
 }
 
-// inferred: view of a render layer (atn::RenderManager::mLayers) seen by the draw of a mesh
-struct DrawPass_unk {
-    unsigned char m00[0x0C];
-    unsigned int m0C; // inferred: material mask
-    unsigned int m10; // inferred: flag mask
-    unsigned char m14[0x7C - 0x14];
-    atn::Vector3 m7C; // inferred: eye
-};
 
 // inferred: queues a draw command (inlined)
 inline void atn::RenderManager::Push_unk(const DrawCmd_unk& cmd) {

@@ -31,11 +31,6 @@ namespace Event {
 extern "C" atn::RenderConfig* lbl_8087EFA8; namespace atn {
 class RenderManager;
 }
-// inferred: scene of the event (fn_80541210): its kind at 0x0C
-struct EventScene_unk {
-    unsigned char m00[0x0C];
-    int m0C;
-};
 
 namespace Event {
 

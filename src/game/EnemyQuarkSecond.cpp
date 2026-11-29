@@ -309,10 +309,6 @@ struct MapHolder_unk {
     unsigned char m00[0x64];
     MapTask* m64;
 };
-struct FieldMap_unk {
-    unsigned char m0000[0x10D8];
-    MapHolder_unk* m10D8;
-};
 extern "C" void fn_80354110(EnemyTask* enemy); // inferred: EnemyQuarkStand member of another queue
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
