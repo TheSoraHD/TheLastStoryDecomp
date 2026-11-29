@@ -26,16 +26,6 @@ extern "C" void PSMTXMultVecArray(const Mtx m, const atn::Vector3* src, atn::Vec
 #include "game/TownTask.h"
 #include "game/GameConfig_unk.h"
 
-// inferred: resource data of an instance (bounding box at 0x10)
-struct LocatorInstRes_unk {
-    unsigned char m00[0x10];
-    atn::Vector3 mMin;
-    atn::Vector3 mMax;
-};
-struct LocatorInstData_unk {
-    unsigned char m000[0x17C];
-    LocatorInstRes_unk* m17C;
-};
 
 // inferred: box of the 8 corners of `box` transformed by `m` (same shape as ProjectBox_unk of
 // atn/Geometry_unk.cpp, with a 3x4 matrix)
@@ -244,7 +234,7 @@ void MapPartsLocatorSet::vf14() {
 atn::AABB_unk MapPartsLocatorSet::vf24(atn::AABBTree* tree) {
     atn::AABB_unk box = MapPartsBase::vf24(tree);
     for (unsigned int i = 0; i < (unsigned int)mInstances.mSize; i++) {
-        LocatorInstRes_unk* res = ((LocatorInstData_unk*)mInstances.mData[i]->mInst.mData)->m17C;
+        atn::ModelBase::Res_unk* res = ((atn::ModelBase*)&mInstances.mData[i]->mInst.mData->mModel)->GetRes_unk(); // inferred: InstModel_unk is a view of the model
         if (res != 0) {
             atn::AABB_unk local(res->mMin, res->mMax);
             box = box.Merge_unk(TransformBox_unk(mInstances.mData[i]->mInst.mMtx.m, &local));

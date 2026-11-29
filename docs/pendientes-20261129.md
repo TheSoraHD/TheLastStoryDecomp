@@ -57,6 +57,7 @@ Objetivos (se tachan al arreglarse):
 | e61064d | `atn::ModelInstance` real en `atn/ModelInstance.h` (con `InstData_unk`/`InstModel_unk` de ModelInstance.cpp); fuera las vistas de `gmk/Lemon.h` (usada por 31 unidades) y de MapLift; `m74`/`m78` -> `m74.x/.y`, `mBound` -> `mSphere`, `m6C` -> `mFlags`, `mBC` -> `mModel.mScale`; MapLift recorre `MapPartsBase` con `static_cast` a `MapPartsModel`/`MapPartsLocatorSet`/`MapPartsGimmickLoc` (vf0C 96,65 -> 96,87). refmap2 empareja mal un float de `.sdata2` con `SetConfig::sInstance` (enlace roto): revisar `git diff symbols.txt | grep -v @` | 0 |
 | c42f881 | Vista de `atn::ModelInstance` de `game/NewCampPartsBase.h` fuera (incluye `atn/ModelInstance.h`); `m04 + 0x10` -> `&mData->mModel`. Ojo: `relabel.sh` (refmap2 sobre todas las unidades, `timeout 590`) puede no llegar a todas: CosEditProtector necesito `refmap2.py` suelto | 0 |
 | 7b3787e | `include/sdk/nand.h` con `NANDStatus`/`NANDFileInfo`/`NANDCommandBlock` del SDK: fuera `atn::NandBlock_unk`/`NandFileInfo_unk` (NandManager, 12 callbacks renombrados) y las `NandFileInfo_unk` (0xA0, el SDK dice 0x8C: mismo codigo)/`NandStatus_unk` repetidas de GameSaveLoadCommon/BackgroundCommon | 0 |
+| b38dc31 | `MpArena_unk`/`MpRoom_unk`/`MpMember_unk` (GameTask, PacketPack) -> `MP::Manager2::GetResult_unk()` (copia debil 0x8037308C, 300 asserts vacios) y `PPResult_unk`/`PPRanking_unk`; renombrados la copia y `FixedArray_unk<PPPlayer_unk,8>::operator[]`. refmap2 emparejo mal dos `@STRING@` de `.sdata` (auto_09): revertidos | 0 |
 
 ## Fuera y por que
 
