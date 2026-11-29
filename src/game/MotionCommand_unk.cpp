@@ -330,7 +330,7 @@ int MotionCommand_unk::fn_8012133C(atn::MotionCommandData* data, int* found) {
         }
         switch (entry.mType) {
         case 0:
-            ColliAttrManager::sInstance->fn_8018412C((int)data->mNames[entry.mIndex].mStr, mChara, entry.mUseNode,
+            ColliAttrManager::sInstance->fn_8018412C(data->mNames[entry.mIndex].mStr, mChara, entry.mUseNode,
                                                      entry.mNode, &entry.mOffset);
             ran = 1;
             break;
@@ -417,7 +417,7 @@ int MotionCommand_unk::fn_8012133C(atn::MotionCommandData* data, int* found) {
                     if (entry.mNode == sRightFoot) {
                         side = 2;
                     }
-                    ColliAttrManager::sInstance->fn_80184548((int)data->mNames[entry.mIndex].mStr, mChara,
+                    ColliAttrManager::sInstance->fn_80184548(data->mNames[entry.mIndex].mStr, mChara,
                                                              entry.mUseNode, entry.mNode, &entry.mOffset, side,
                                                              volume);
                 }

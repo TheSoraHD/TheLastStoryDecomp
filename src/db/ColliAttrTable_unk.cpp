@@ -13,11 +13,7 @@ extern "C" atn::Loader* lbl_8087F518;
 extern "C" void* fn_8046DC5C(atn::Loader* mgr, const char* path, unsigned long* size, int align);
 extern "C" void fn_8046DD20(atn::Loader* mgr, void* data);
 
-// inferred: one row of /boot/colli_attr_table.csv (0x80 bytes, indexed by the attribute id)
-struct ColliAttrEntry_unk {
-    char mSe[3][0x20]; // inferred: names for the ATR_*_SE kinds
-    char mEff[0x20];   // inferred: name for ATR_EFF
-};
+#include "db/ColliAttrTable_unk.h"
 
 // inferred: kind names (the index is the column of ColliAttrEntry_unk::mSe)
 static const char sSeKinds[3][0x20] = {"ATR_HUMAN_SE", "ATR_CREATURE_SE", "ATR_MACHINE_SE"};
