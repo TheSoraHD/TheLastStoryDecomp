@@ -64,6 +64,7 @@ Objetivos (se tachan al arreglarse):
 | 7742803 | `atn::D2ATask_unk` (vista en `atn/D3Anime.h`) -> `atn::D2A_Task`: `D3Anime::GetTask`/`mTask`, CosEditProtector, CosEditPalette_unk, NewCampPartsStatus; D3Anime.h incluye D2A_Task.h (67 unidades re-emparejadas); 4 nombres con `8D2A_Task` | 0 |
 | 59f5a34 | NewCampPartsMapSelect/Item/Status: `NewCampMapCamp_unk`/`NewCampItemCamp_unk`/`NewCampStatusCamp_unk`/`NewCampStatusMember_unk` -> `NewCampTask` (`mOpen`, `m11F0`, `m1224` con `(int)size()`, `mCamera`, `m1350`) | 0 |
 | 44406cb | Vistas d2anime de NewCampParts (`NewCampHintD2A_unk`, `NewCampMapD2A_unk`, `NewCampOptionD2A_unk`, `NewCampStatusD2A_unk`, `NewCampTopLayout_unk`) -> `atn::D2A_Task` (`mLayout` = `&mData.m10`, como D2ACommonDialog) y `D2A_TaskInstanceBase<32,8>::mFrame`; `NewCampPartsOption::m174-m17C` y `NewCampPartsStatus::mSelect` tipados | 0 |
+| 8fa5475 | Em001Necromancer `NecroD2A_unk` y Em208Queen `QueenD2A_unk` -> `atn::D2A_Task` (`m15BC`/`m1540` tipados; `IsEnd_unk` el de D2A_Task) | 0 |
 
 ## Fuera y por que
 
@@ -78,3 +79,4 @@ Objetivos (se tachan al arreglarse):
 - `Control1C_unk` (Em101LittleZesyaSecond, em005_doppel_ganger): el control del estado (6, 10); no encontre la clase con el id 10 (ningun constructor de `chr/` guarda 10 en `m560`). Falta: la tabla de controles de CharaTask.
 - `InstModel_unk`/`InstLod_unk` de `atn/ModelInstance.h`: vista de `atn::Model` a 0x10 de `InstData_unk` (sus `mLods` estan 4 bytes desplazados respecto a `ModelBase::mLods` 0x164: `InstLod_unk` empieza a mitad de `ModelLod_unk`). Pasarla a `atn::Model` toca todo ModelInstance.cpp (campos 0x04-0x218, bitfields de `m20C`); no lo intente por tiempo.
 - Estructuras de fichero de `atn/LH_Binary` (`Bin*_unk`), `LayerOcclusionCPU`, `ModelDraw_unk`: son formatos de fichero o datos que solo lee esa unidad; viewscan las cuenta pero no son vistas de un objeto compartido.
+- CosEditItemList_unk `CosEditListTask_unk` (layout de un `atn::D2A_Task` a 0x58): con `&task->mData.m10` fn_801E714C baja 99,42 -> 89,70: el original saca `task + 0x58` del bucle a un registro guardado (`addi r26, r31, 0x58`) y con el miembro real MWCC no lo hace (probado `void*` y `D2A_Layout_unk*`). Falta: la forma que da esa subexpresion comun (quiza un accesor inline del layout en D2A_Task).

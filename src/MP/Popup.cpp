@@ -6,23 +6,15 @@
 #include "game/GimmickCommon.h"
 #include "db/WeaponParam_unk.h"
 #include "math/Vec.h"
-#include "gmk/ItemSlotAnime.h"
+#include "gmk/DropItem.h"
 #include <string.h>
 
 // inferred: creates a d2anime task playing `path` (returns the task)
-extern "C" atn::Task* fn_801F3FF8(atn::Task* parent, const char* path, int arg);
+extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int arg);
 
 static const char sPathStr[] = "/data/d2a/ui_item_pop2.d2a";
 static const char* const sPath = sPathStr; // inferred: separate .rodata array + .sdata2 pointer
 
-namespace atn {
-// inferred: d2anime task members used here (declared as in MP/D2AMpMenu_unk.h)
-class D2A_Task : public Task {
-public:
-    void SetColor_unk(const char* name, float r, float g, float b); // 0x801F4AA0
-    void SetNumber_unk(const char* name, int value, int digits);    // 0x801F4CB4
-};
-} // namespace atn
 
 namespace MP {
 
@@ -30,12 +22,12 @@ Popup* Popup::sInstance;
 
 inline Popup::Popup(atn::Task* parent) : atn::Task(parent) {
     for (unsigned int i = 0; i < 4; i++) {
-        PopupD2A_unk* item = (PopupD2A_unk*)fn_801F3FF8(this, sPath, 0);
+        atn::D2A_Task* item = fn_801F3FF8(this, sPath, 0);
         if (m48.size() < 4) {
             m48.push_back(item);
         }
     }
-    for (PopupD2A_unk** it = &m48[0]; it != &m48[m48.size()]; it++) {
+    for (atn::D2A_Task** it = &m48[0]; it != &m48[m48.size()]; it++) {
         if (*it != 0) {
             (*it)->fn_800D246C(1);
         }
@@ -55,17 +47,17 @@ Popup::~Popup() {
 
 int Popup::vf0C() {
     if (fn_800D3FA4() != 0) {
-        for (PopupD2A_unk** it = &m48[0]; it != &m48[m48.size()]; it++) {
+        for (atn::D2A_Task** it = &m48[0]; it != &m48[m48.size()]; it++) {
             if (*it != 0) {
                 (*it)->fn_800D246C(0);
             }
         }
-        for (PopupD2A_unk** it = &m48[0]; it != &m48[m48.size()]; it++) {
+        for (atn::D2A_Task** it = &m48[0]; it != &m48[m48.size()]; it++) {
             if (*it != 0) {
                 (*it)->mFlags |= 4;
             }
         }
-        for (PopupD2A_unk** it = &m48[0]; it != &m48[m48.size()]; it++) {
+        for (atn::D2A_Task** it = &m48[0]; it != &m48[m48.size()]; it++) {
             if (*it != 0) {
                 (*it)->mRepeat = 0;
             }
@@ -88,13 +80,6 @@ extern "C" void fn_801FED24(void* layout, unsigned int hash, int index, float va
 extern "C" void fn_801FEE08(void* layout, unsigned int hash, const wchar_t* text);
 
 
-// inferred: the popup d2anime task with its layout (as MP::MpD2A_unk)
-struct PopupTask_unk : public atn::D2A_Task {
-    unsigned char m48[0x58 - 0x48];
-    unsigned char mLayout[0xA0 - 0x58]; // 0x58
-    unsigned char mA0[0x100 - 0xA0];
-    float mFrame; // 0x100
-};
 
 inline void SetPaneValue_unk(void* layout, const char* name, int index, float value) {
     fn_801FED24(layout, fn_800DC6B4(name), index, value);
@@ -103,15 +88,6 @@ inline void SetPaneText_unk(void* layout, const char* name, const wchar_t* text)
     fn_801FEE08(layout, fn_800DC6B4(name), text);
 }
 
-// inferred: item gimmick (gmk::DropItem: ItemSlotAnime at 0x19C, its position at 0x1A4)
-struct PopupItem_unk {
-    unsigned char m000[0x19C];
-    unsigned char mSlot[0x08];
-    atn::Vector3 mPos; // 0x1A4
-
-    // inferred: the item slot animation starts at 0x19C (its position is mPos)
-    gmk::ItemSlotAnime* GetSlot_unk() { return (gmk::ItemSlotAnime*)mSlot; }
-};
 
 inline void SetPaneAlpha_unk(void* layout, const char* name, float value) {
     fn_801FECE0(layout, fn_800DC6B4(name), value);
@@ -151,7 +127,7 @@ void Popup::vf10() {
         if (g->m50 != 0x12 || g->vf60() == 0) {
             continue;
         }
-        if (fn_80206C50(((PopupItem_unk*)g)->GetSlot_unk()->fn_80450A5C()) == 0) {
+        if (fn_80206C50(static_cast<gmk::DropItem*>(g)->mSlot.fn_80450A5C()) == 0) {
             continue;
         }
         atn::Vector3 dir = g->m6C - chara->mPos;
@@ -176,7 +152,7 @@ void Popup::vf10() {
             SetSlot_unk(&m5C[slot], g, dist, dir, chara);
         }
     }
-    for (PopupD2A_unk** it = &m48[0]; it != &m48[m48.size()]; it++) {
+    for (atn::D2A_Task** it = &m48[0]; it != &m48[m48.size()]; it++) {
         if (*it != 0) {
             (*it)->mFlags |= 4;
         }
@@ -186,99 +162,99 @@ void Popup::vf10() {
         if (p->mTarget == 0 || p->mTarget->vf60() == 0) {
             continue;
         }
-        PopupTask_unk* task = (PopupTask_unk*)m48.mData[(unsigned int)i];
-        atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(((PopupItem_unk*)p->mTarget)->mPos);
+        atn::D2A_Task* task = m48.mData[(unsigned int)i];
+        atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(static_cast<gmk::DropItem*>(p->mTarget)->mSlot.mPos);
         if (0.0f <= screen.z && screen.z <= 1.0f && p->mDist < 3600.0f && p->mDot >= 0.5f) {
         float add, b, gr, r;
         add = 30.0f;
         r = 20.0f;
         gr = 100.0f;
         b = 200.0f;
-        SetPaneValue_unk(task->mLayout, "pos0001(1)", 0, screen.x);
-        SetPaneValue_unk(task->mLayout, "pos0001(1)", 1, screen.y);
+        SetPaneValue_unk(&task->mData.m10, "pos0001(1)", 0, screen.x);
+        SetPaneValue_unk(&task->mData.m10, "pos0001(1)", 1, screen.y);
         WeaponParamEntry_unk* own = chara->mParts.mSize != 0 ? chara->mParts[0]->m274 : 0;
         if (chara->m678 != 0) {
             own = chara->m678->m274;
         }
-        WeaponParamEntry_unk* item = fn_80206C50(((PopupItem_unk*)p->mTarget)->GetSlot_unk()->fn_80450A5C());
+        WeaponParamEntry_unk* item = fn_80206C50(static_cast<gmk::DropItem*>(p->mTarget)->mSlot.fn_80450A5C());
         if (own == 0 || item == 0) {
             continue;
         }
         int atk = (int)(item->m00 - own->m00);
         int matk = (int)(item->m04 - own->m04);
         if (atk > 0) {
-            SetPaneText_unk(task->mLayout, "string0006(1)", L"+");
+            SetPaneText_unk(&task->mData.m10, "string0006(1)", L"+");
             task->SetNumber_unk("string0001(1)", atk, 0);
-            SetPaneText_unk(task->mLayout, "stringUd0", fn_80116FC0(0, 0x79));
+            SetPaneText_unk(&task->mData.m10, "stringUd0", fn_80116FC0(0, 0x79));
             task->SetColor_unk("col0006", r + add, gr + add, b + add);
             task->SetColor_unk("col0001", r + add, gr + add, b + add);
             task->SetColor_unk("colorUd0", r + add, gr + add, b + add);
             task->SetColor_unk("colorArrow00", r + add, gr + add, b + add);
             task->SetColor_unk("colorArrow01", r + add, gr + add, b + add);
-            SetPaneAlpha_unk(task->mLayout, "atkOn", 1.0f);
-            SetPaneAlpha_unk(task->mLayout, "atkUp", 0.0f);
+            SetPaneAlpha_unk(&task->mData.m10, "atkOn", 1.0f);
+            SetPaneAlpha_unk(&task->mData.m10, "atkUp", 0.0f);
         } else if (atk < 0) {
-            SetPaneText_unk(task->mLayout, "string0006(1)", L"-");
+            SetPaneText_unk(&task->mData.m10, "string0006(1)", L"-");
             task->SetNumber_unk("string0001(1)", -atk, 0);
-            SetPaneText_unk(task->mLayout, "stringUd0", fn_80116FC0(0, 0x72));
+            SetPaneText_unk(&task->mData.m10, "stringUd0", fn_80116FC0(0, 0x72));
             task->SetColor_unk("col0006", 205.0f, 90.0f, 90.0f);
             task->SetColor_unk("col0001", 205.0f, 90.0f, 90.0f);
             task->SetColor_unk("colorUd0", 205.0f, 90.0f, 90.0f);
             task->SetColor_unk("colorArrow00", 205.0f, 90.0f, 90.0f);
             task->SetColor_unk("colorArrow01", 205.0f, 90.0f, 90.0f);
-            SetPaneAlpha_unk(task->mLayout, "atkOn", 1.0f);
-            SetPaneAlpha_unk(task->mLayout, "atkUp", 1.0f);
+            SetPaneAlpha_unk(&task->mData.m10, "atkOn", 1.0f);
+            SetPaneAlpha_unk(&task->mData.m10, "atkUp", 1.0f);
         } else {
-            SetPaneText_unk(task->mLayout, "string0006(1)", L"");
+            SetPaneText_unk(&task->mData.m10, "string0006(1)", L"");
             task->SetNumber_unk("string0001(1)", 0, 0);
-            SetPaneText_unk(task->mLayout, "stringUd0", L"\x2015\x2015");
+            SetPaneText_unk(&task->mData.m10, "stringUd0", L"\x2015\x2015");
             task->SetColor_unk("col0006", 150.0f, 150.0f, 150.0f);
             task->SetColor_unk("col0001", 150.0f, 150.0f, 150.0f);
             task->SetColor_unk("colorUd0", 150.0f, 150.0f, 150.0f);
             task->SetColor_unk("colorArrow00", 150.0f, 150.0f, 150.0f);
             task->SetColor_unk("colorArrow01", 150.0f, 150.0f, 150.0f);
-            SetPaneAlpha_unk(task->mLayout, "atkOn", 0.0f);
-            SetPaneAlpha_unk(task->mLayout, "atkUp", 0.0f);
+            SetPaneAlpha_unk(&task->mData.m10, "atkOn", 0.0f);
+            SetPaneAlpha_unk(&task->mData.m10, "atkUp", 0.0f);
         }
         if (matk > 0) {
-            SetPaneText_unk(task->mLayout, "string0013(1)", L"+");
+            SetPaneText_unk(&task->mData.m10, "string0013(1)", L"+");
             task->SetNumber_unk("string0007(1)", matk, 0);
-            SetPaneText_unk(task->mLayout, "stringUd1", fn_80116FC0(0, 0x79));
+            SetPaneText_unk(&task->mData.m10, "stringUd1", fn_80116FC0(0, 0x79));
             task->SetColor_unk("col0013", r + add, gr + add, b + add);
             task->SetColor_unk("col0007", r + add, gr + add, b + add);
             task->SetColor_unk("colorUd1", r + add, gr + add, b + add);
             task->SetColor_unk("colorArrow10", r + add, gr + add, b + add);
             task->SetColor_unk("colorArrow11", r + add, gr + add, b + add);
-            SetPaneAlpha_unk(task->mLayout, "matkOn", 1.0f);
-            SetPaneAlpha_unk(task->mLayout, "matkUp", 0.0f);
+            SetPaneAlpha_unk(&task->mData.m10, "matkOn", 1.0f);
+            SetPaneAlpha_unk(&task->mData.m10, "matkUp", 0.0f);
         } else if (matk < 0) {
-            SetPaneText_unk(task->mLayout, "string0013(1)", L"-");
+            SetPaneText_unk(&task->mData.m10, "string0013(1)", L"-");
             task->SetNumber_unk("string0007(1)", -matk, 0);
-            SetPaneText_unk(task->mLayout, "stringUd1", fn_80116FC0(0, 0x72));
+            SetPaneText_unk(&task->mData.m10, "stringUd1", fn_80116FC0(0, 0x72));
             task->SetColor_unk("col0013", 205.0f, 90.0f, 90.0f);
             task->SetColor_unk("col0007", 205.0f, 90.0f, 90.0f);
             task->SetColor_unk("colorUd1", 205.0f, 90.0f, 90.0f);
             task->SetColor_unk("colorArrow10", 205.0f, 90.0f, 90.0f);
             task->SetColor_unk("colorArrow11", 205.0f, 90.0f, 90.0f);
-            SetPaneAlpha_unk(task->mLayout, "matkOn", 1.0f);
-            SetPaneAlpha_unk(task->mLayout, "matkUp", 1.0f);
+            SetPaneAlpha_unk(&task->mData.m10, "matkOn", 1.0f);
+            SetPaneAlpha_unk(&task->mData.m10, "matkUp", 1.0f);
         } else {
-            SetPaneText_unk(task->mLayout, "string0013(1)", L"");
+            SetPaneText_unk(&task->mData.m10, "string0013(1)", L"");
             task->SetNumber_unk("string0007(1)", 0, 0);
-            SetPaneText_unk(task->mLayout, "stringUd1", L"\x2015\x2015");
+            SetPaneText_unk(&task->mData.m10, "stringUd1", L"\x2015\x2015");
             task->SetColor_unk("col0013", 150.0f, 150.0f, 150.0f);
             task->SetColor_unk("col0007", 150.0f, 150.0f, 150.0f);
             task->SetColor_unk("colorUd1", 150.0f, 150.0f, 150.0f);
             task->SetColor_unk("colorArrow10", 150.0f, 150.0f, 150.0f);
             task->SetColor_unk("colorArrow11", 150.0f, 150.0f, 150.0f);
-            SetPaneAlpha_unk(task->mLayout, "matkOn", 0.0f);
-            SetPaneAlpha_unk(task->mLayout, "matkUp", 0.0f);
+            SetPaneAlpha_unk(&task->mData.m10, "matkOn", 0.0f);
+            SetPaneAlpha_unk(&task->mData.m10, "matkUp", 0.0f);
         }
         wchar_t type[0x100];
         memset(type, 0, sizeof(type));
         fn_8021C6A4(type, item->mC4);
-        SetPaneText_unk(task->mLayout, "string0016(1)", type);
-        SetPaneAlpha_unk(task->mLayout, "type", 0.0f);
+        SetPaneText_unk(&task->mData.m10, "string0016(1)", type);
+        SetPaneAlpha_unk(&task->mData.m10, "type", 0.0f);
         task->mFlags &= ~4;
         } else {
             task->mFrame = 0.0f;
