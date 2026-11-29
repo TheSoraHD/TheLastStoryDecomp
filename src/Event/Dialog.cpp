@@ -80,12 +80,7 @@ extern "C" const wchar_t lbl_8087DBD8[2]; // inferred: one space (another unit's
 // inferred: the field task (lbl_8087F430): map of its options and sub mode of its camera
 extern "C" GameTask* lbl_8087F430;
 
-// inferred: post effects (lbl_8087EF8C)
-struct DialogPostFx_unk {
-    unsigned char m000[0x778];
-    int m778;
-};
-extern "C" DialogPostFx_unk* lbl_8087EF8C;
+#include "atn/PostFxManager.h"
 
 // inferred: four floats copied with paired singles (color of the bloom)
 struct DialogVec4_unk {

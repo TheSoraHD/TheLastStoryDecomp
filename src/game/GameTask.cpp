@@ -144,11 +144,6 @@ struct CompositeCacheEntry_unk {
 } // namespace atn
 
 
-// inferred: views of other singletons used by the constructor and the destructor
-struct Collision_unk {
-    unsigned char m0000[0x9034];
-    int m9034; // inferred: single player
-};
 
 #include "game/ErrorManager.h"
 #include "game/InventoryExp_unk.h"
@@ -157,7 +152,7 @@ struct Collision_unk {
 #include "atn/DebugMessages_unk.h"
 #include "game/GameConfig_unk.h"
 #include "atn/WPad_unk.h"
-extern "C" Collision_unk* lbl_8087EE98;
+#include "atn/ColliManager_unk.h"
 namespace MP {
 struct Manager2; // MP/Manager2.h
 }

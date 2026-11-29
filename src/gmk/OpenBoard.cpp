@@ -43,11 +43,6 @@ inline void PlayEfp3_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model*
     Color4f_unk color(1.0f, 1.0f, 1.0f, 1.0f);
     fn_8023A8B4(mgr, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
-// inferred: next character of the player list (0x14AC, as in gmk/FlamingArrow)
-struct BoardListNode_unk {
-    unsigned char m0000[0x14AC];
-    CharaTask* mNext;
-};
 inline float BoardAbs_unk(float x) {
     return x < 0.0f ? -x : x;
 }
@@ -137,7 +132,7 @@ void OpenBoard::vf10() {
         half = half * 1.5f;
         float width = half;
         for (PlayerTask* player = lbl_8087F8A0->mHead; player != 0;
-             player = (PlayerTask*)((BoardListNode_unk*)player)->mNext) {
+             player = player->mNext) {
             atn::Vector3 pos = player->mPos;
             PSMTXMultVec(inv.m, &pos, &pos);
             if (pos.x < width) {

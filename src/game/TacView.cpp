@@ -86,8 +86,6 @@ static const int sNames2[6] = {0x135, 0x136, 0x137, 0x138, -1, -1};
 static const int sTexts2[6] = {0x139, 0x13A, 0x13B, 0x13C, -1, -1};
 
 // inferred: whole aiming block cleared (TacView constructor), radius -1
-inline TacViewAim_unk::TacViewAim_unk() : mMode(0), mPos(0.0f, 0.0f, 0.0f), mRadius(-1.0f), mA(0), mB(0) {}
-
 // NONMATCHING: 99.5% - register coloring of the constants 0/2 and of the end of the mSlots loop
 TacView::TacView(atn::Task* parent)
     : atn::Task(parent), mA70(0), mA74(0), mA78(6), mA7C(0), mA80(0), mA84(0),

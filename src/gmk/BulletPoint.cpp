@@ -27,11 +27,6 @@ inline float Gravity_unk() {
 }
 // inferred: scale of the shot (an inline function: its constant goes before 1.0f in the pool)
 inline float ShotScale_unk() { return 0.1f; }
-// inferred: next character of the player/enemy lists (0x14AC, as in gmk/FlamingArrow)
-struct BulletListNode_unk {
-    unsigned char m0000[0x14AC];
-    CharaTask* mNext;
-};
 // inferred: names invented (same checks as gmk/FlamingArrow)
 inline bool CanTarget_unk(CharaTask* chara) {
     bool ok = false;
@@ -55,7 +50,7 @@ struct BulletTargets_unk {
     BulletTargets_unk() { mCount = 0; }
     template <class T>
     void Collect_unk(CharaManager<T>* manager) {
-        for (T* chara = manager->mHead; chara != 0; chara = (T*)((BulletListNode_unk*)chara)->mNext) {
+        for (T* chara = manager->mHead; chara != 0; chara = chara->mNext) {
             if (CanTarget_unk(chara)) {
                 CharaTask** slot = &mData[mCount];
                 if (slot != 0) {
