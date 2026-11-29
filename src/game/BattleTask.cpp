@@ -5925,12 +5925,7 @@ void BattleTask::fn_80108F38(const atn::Vector3* pos, int status) {
     }
 }
 
-// inferred: status effect data (its name at +0xC)
-struct BattleState_unk {
-    unsigned char m00[0xC];
-    const wchar_t* mName;
-};
-extern "C" BattleState_unk* fn_8021AF50(int id);
+#include "db/SkillGrowth_unk.h"
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 
@@ -6008,10 +6003,10 @@ void BattleTask::fn_801092C8(int id, CharaTask* chara, int value, int arg) {
         break;
     }
     case 0xE: {
-        BattleState_unk* state = fn_8021AF50(value);
+        SkillGrowth_unk* state = fn_8021AF50(value);
         if (state != 0 && chara != 0 && chara->m60 != 0) {
             fn_800DD3FC(text, lbl_8087F1E4->GetPair_unk(def->mMsg), chara->GetInfo_unk()->mName,
-                        state->mName != 0 ? state->mName : lbl_808813D0);
+                        state->mName.c_str());
         } else {
             fn_800DD3FC(text, lbl_8087F1E4->GetPair_unk(0x18), value);
         }
@@ -6039,10 +6034,10 @@ void BattleTask::fn_801092C8(int id, CharaTask* chara, int value, int arg) {
         fn_800DD3FC(text, lbl_8087F1E4->GetPair_unk(def->mMsg), chara->GetInfo_unk()->mName, value);
         break;
     case 0x14: {
-        BattleState_unk* state = fn_8021AF50(value);
+        SkillGrowth_unk* state = fn_8021AF50(value);
         if (chara != 0 && chara->m60 != 0 && state != 0) {
             fn_800DD3FC(text, lbl_8087F1E4->GetPair_unk(def->mMsg), chara->GetInfo_unk()->mName,
-                        state->mName != 0 ? state->mName : lbl_808813D0);
+                        state->mName.c_str());
         }
         break;
     }

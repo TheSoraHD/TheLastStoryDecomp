@@ -197,7 +197,7 @@ struct GameUIName0C_unk {
 };
 
 // inferred: skill shown by the level-up marker and object aimed at by the aim lines; defined in game/GameUI.cpp
-struct GameUISkill_unk;
+struct SkillGrowth_unk; // db/SkillGrowth_unk.h
 
 // inferred: 0x7C-byte element of the arrays at 0x1174 and 0x15BC (names invented)
 struct GameUIElem7C_unk {
@@ -507,7 +507,7 @@ public:
     int m1128;
     int m112C;
     int m1130;                // inferred: count of m1134
-    GameUISkill_unk* m1134[3]; // inferred: skills learnt shown by the level-up marker (fn_803D83A8)
+    SkillGrowth_unk* m1134[3]; // inferred: skills learnt shown by the level-up marker (fn_803D83A8)
     atn::D2A_Task* m1140;
     atn::D2A_Task* m1144;
     atn::D2A_Task* m1148;

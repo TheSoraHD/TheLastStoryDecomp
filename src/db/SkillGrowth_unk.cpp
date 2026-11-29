@@ -17,33 +17,7 @@ extern "C" atn::Loader* lbl_8087F518;
 extern "C" void* fn_8046DC5C(atn::Loader* mgr, const char* path, unsigned long* size, int align);
 extern "C" void fn_8046DD20(atn::Loader* mgr, void* data);
 
-namespace atn {
-
-// inferred: pointer to a string owned elsewhere (vptr + pointer); same declaration as in
-// atn/ptr_string_base_wchar_t_0.cpp
-template <class T, int N>
-class ptr_string_base {
-public:
-    ptr_string_base() : mPtr(0) {}
-    virtual ~ptr_string_base() {}
-
-    T* mPtr;
-};
-
-} // namespace atn
-
-// inferred: one row of /boot/skill_growth.csv (0x18 bytes) with its two texts of
-// /boot/skill_growth_text_xx.u16; constructor and empty destructor emitted out of line for
-// __construct_new_array (fn_8021AEF0, fn_8021AF10)
-struct SkillGrowth_unk {
-    SkillGrowth_unk() {}
-    ~SkillGrowth_unk() {}
-
-    int mId;
-    int mSkill; // inferred: skill id (fn_80219E6C)
-    atn::ptr_string_base<wchar_t, 0> mName;
-    atn::ptr_string_base<wchar_t, 0> mText;
-};
+#include "db/SkillGrowth_unk.h"
 
 static const char sFileNameStr[] = "/boot/skill_growth.csv";
 static const char sTextFileNameStr[] = "/boot/skill_growth_text_xx.u16";

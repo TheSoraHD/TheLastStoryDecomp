@@ -2883,14 +2883,7 @@ inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 extern "C" GameConfig_unk* lbl_8087F0A8; // inferred: game settings (line colours of the hate display)
-// inferred: skill returned by fn_8021AF50 (only the members read here; names invented)
-struct GameUISkill_unk {
-    unsigned char m00[0x0C];
-    const wchar_t* m0C; // inferred: name
-    int m10;
-    const wchar_t* m14; // inferred: description
-};
-extern "C" GameUISkill_unk* fn_8021AF50(int bit); // inferred: skill of a status bit
+#include "db/SkillGrowth_unk.h" // fn_8021AF50: skill of a status bit
 extern "C" PlayerParam_unk* fn_80219160(int member, int level); // db/PlayerParam_unk.cpp
 extern "C" void fn_80232B7C(void* owner, int arg); // inferred: starts the effects of owner
 extern "C" bool fn_803E4DD4(CharaTask* chara); // inferred: filter of the enemies with icons
@@ -2955,8 +2948,8 @@ static inline void SetLevelUp_unk(atn::D2A_Task* task, CharaTask* c, Inventory::
     task->SetNumber_unk("nextAgi", c->mStatus.mParamB.m94, 0);
 }
 // inferred: name text of a skill, the empty text when it has none (name invented)
-inline const wchar_t* GetSkillName_unk(GameUISkill_unk* s) {
-    return s->m0C != 0 ? s->m0C : lbl_808813D0;
+inline const wchar_t* GetSkillName_unk(SkillGrowth_unk* s) {
+    return s->mName.c_str();
 }
 
 // inferred: per-frame update of the HUD (called by game/GameTask): hides every part, then the icons over the
@@ -3335,7 +3328,7 @@ void GameUI::fn_803D83A8() {
                             int n = 0;
                             for (int i = 0; i < 128; i++) {
                                 if (table->mSkills[i] == 0 && m110C->mStatus.fn_801346C8(i, 0)) {
-                                    new (&m1134[m1130]) GameUISkill_unk*(fn_8021AF50(i));
+                                    new (&m1134[m1130]) SkillGrowth_unk*(fn_8021AF50(i));
                                     m1130++;
                                     if (++n >= 2) {
                                         break;
@@ -3345,9 +3338,9 @@ void GameUI::fn_803D83A8() {
                         }
                     }
                     if (Inventory::instance_->mDF30.m90 > 0) {
-                        GameUISkill_unk* s = fn_8021AF50(Inventory::instance_->mDF30.m90);
+                        SkillGrowth_unk* s = fn_8021AF50(Inventory::instance_->mDF30.m90);
                         if (s != 0) {
-                            new (&m1134[m1130]) GameUISkill_unk*(s);
+                            new (&m1134[m1130]) SkillGrowth_unk*(s);
                             m1130++;
                             m1104->SetEnd_unk();
                         }
@@ -3364,7 +3357,7 @@ void GameUI::fn_803D83A8() {
                         SetLayoutText_unk(&m1108->mData.m10, "skillName01", GetSkillName_unk(m1134[m1124]));
                         SetLayoutText_unk(&m1108->mData.m10, "skillName02", GetSkillName_unk(m1134[m1124]));
                         SetLayoutText_unk(&m1108->mData.m10, "skillName03", GetSkillName_unk(m1134[m1124]));
-                        const wchar_t* desc = m1134[m1124]->m14 != 0 ? m1134[m1124]->m14 : lbl_808813D0;
+                        const wchar_t* desc = m1134[m1124]->mText.c_str();
                         if (desc != 0) {
                             mD90.m00 = 1;
                             mD90.m04 = 0;
