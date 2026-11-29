@@ -28,6 +28,7 @@ extern "C" void fn_8008771C(void* group, const char* name, float* value, float m
                             void* arg);
 #include "atn/RenderSetting_unk.h"
 #include "atn/Lerp_unk.h"
+#include "chr/ControlAttackBase.h"
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 
@@ -195,11 +196,6 @@ inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     fn_8023A8B4(lbl_8087F3C0, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
-// inferred: control of the guard counter (the flag at 0x1C is set by fn_8032FDE8); name invented
-struct JillControl_unk : public chr::ControlBase {
-    unsigned char m08[0x1C - 0x08];
-    int m1C;
-};
 
 // inferred: accessors kept out of line (weak copies of other files; C names)
 // inferred: field accessor (weak copy 0x80121F00; inlined unless the caller is over the inline budget)
@@ -663,7 +659,7 @@ void EnemyJill::fn_8032FDE8() {
             m59C = 0;
             m59F = 1;
             SetHit_unk(m14D4);
-            ((JillControl_unk*)mControl.get())->m1C = 1;
+            static_cast<chr::ControlGuardCounter*>(mControl.get())->mCounter = 1;
         } else if (m560 == 0x27) {
             m14BC = 0;
         }
