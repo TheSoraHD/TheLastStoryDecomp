@@ -597,12 +597,8 @@ struct CosEditPaletteName_unk {
 };
 extern "C" CosEditPaletteName_unk* fn_8020BCEC(int index); // inferred: colour palette
 extern "C" CosEditPaletteName_unk* fn_8020BD14(int index); // inferred: part palette
-// inferred: item data with its name (fn_802091E8, as in game/CosEditPalette_unk.cpp)
-struct CosEditItemName_unk {
-    unsigned char m00[0x08];
-    const wchar_t* mName; // 0x08
-};
-extern "C" CosEditItemName_unk* fn_802091E8(int id);
+#include "db/CharaIdTable_unk.h"
+extern "C" CharaIdEntry_unk* fn_802091E8(int id); // inferred: character entry of a party member
 extern "C" void fn_80511ADC(atn::D2A_Task* task, CharaStatus* status, int chara, int full); // inferred: status board
 extern "C" float fn_800A08D4(atn::LH_Motion* motion);                                     // inferred: motion length
 extern "C" void fn_804A5E40(MenuCommonTask* menu, int a, atn::Vector3* pos, int b);
@@ -900,10 +896,10 @@ void CosEditProtector::vf64() {
             int full = !IsGuest_unk(chara);
             fn_80511ADC((atn::D2A_Task*)mCampStatus->GetTask(), status, member, full);
             fn_801E714C(member, (atn::D2A_Task*)mSelect->GetTask());
-            CosEditItemName_unk* info = fn_802091E8(member);
+            CharaIdEntry_unk* info = fn_802091E8(member);
             if (info != 0 && mEquipStatus != 0 && mEquipStatus->GetTask() != 0) {
-                SetText_unk(mEquipStatus->GetTask(), "nowName", info->mName);
-                SetText_unk(mEquipStatus->GetTask(), "nowNameSub", info->mName);
+                SetText_unk(mEquipStatus->GetTask(), "nowName", info->mShortName);
+                SetText_unk(mEquipStatus->GetTask(), "nowNameSub", info->mShortName);
             }
             m50[3].mAnime = mCampStatus;
             fn_801E75F8(member, status, 0, &m50[3]);

@@ -72,12 +72,8 @@ inline atn::D2A_DrawRect GetRect_unk(atn::D2A_Task* task, const char* name) {
 struct Palette_unk;
 extern "C" Palette_unk* fn_8020BD14(int index); // inferred: part palette (db/PaletteTable_unk.cpp)
 
-// inferred: item data (only the icon is read)
-struct CosEditItemInfo_unk {
-    unsigned char m00[0x2C];
-    int mIcon; // 0x2C: inferred: 1-based, 4 per row
-};
-extern "C" CosEditItemInfo_unk* fn_802091E8(int id);
+#include "db/CharaIdTable_unk.h"
+extern "C" CharaIdEntry_unk* fn_802091E8(int id); // inferred: character entry (its face icon)
 
 
 // inferred: not used by this file (only its __sinit is left)
@@ -778,7 +774,7 @@ void CosEditProtector::fn_801D77A4(int* ids, atn::D3AnimeInstance** items, NewCa
     }
     CosEditUV_unk uv(1.0f, 1.0f, 1.0f, 1.0f);
     if (item >= 0) {
-        CosEditItemInfo_unk* info = fn_802091E8(item);
+        CharaIdEntry_unk* info = fn_802091E8(item);
         int icon = info ? info->mIcon : 0;
         if (icon > 0) {
             int index = icon - 1;
@@ -815,7 +811,7 @@ void CosEditProtector::fn_801D7AC0(int* ids, atn::D3AnimeInstance** items, NewCa
     }
     CosEditUV_unk uv(1.0f, 1.0f, 1.0f, 1.0f);
     if (item >= 0) {
-        CosEditItemInfo_unk* info = fn_802091E8(item);
+        CharaIdEntry_unk* info = fn_802091E8(item);
         int icon = info ? info->mIcon : 0;
         if (icon > 0) {
             int index = icon - 1;
