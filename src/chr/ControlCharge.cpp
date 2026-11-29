@@ -2,6 +2,7 @@
 // its subclasses ControlChargeAttack, ControlHighJumpAttack, ControlQuarkSeirenAttack;
 // ControlZanTackle).
 #include "atn/RenderSetting_unk.h"
+#include "MP/Manager2.h"
 #include "game/GameConfig_unk.h"
 #include "chr/ControlCharge.h"
 #include "game/AiTarget.h"
@@ -22,12 +23,7 @@
 #include "math/VecAssign_unk.h"
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
-// inferred: arena mode object (lbl_8087F610, as in game/CharaTask.cpp)
-struct Arena_unk {
-    unsigned char m000[0x540];
-    int m540;
-};
-extern "C" Arena_unk* lbl_8087F610;
+extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
 inline bool IsArenaMode_unk(int mode) {
     bool result = true;
     if (mode != 0 && mode != 1) {
@@ -515,7 +511,7 @@ void ControlChargeAttackBase::fn_801A4E08(Chara_unk* chara, const atn::Vector3& 
         }
     }
     bool arena = false;
-    if (lbl_8087F610 != 0 && IsArenaMode_unk(lbl_8087F610->m540)) {
+    if (lbl_8087F610 != 0 && IsArenaMode_unk(lbl_8087F610->mMode)) {
         arena = true;
     }
     if (arena && lbl_8087F430->GetCurrentMap()->mId == 1 && lbl_8087F430->GetCurrentMap()->mSubId == 5) {

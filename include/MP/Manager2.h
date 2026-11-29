@@ -494,6 +494,17 @@ struct Manager2 : public atn::Task {
     virtual int vf0C();
     virtual void vf10();
     virtual void vf14();
+
+    // inferred: names invented (inline accessors of the units that read the session)
+    int IsState30_unk() { return mState == 30; }                   // MP/CharaListeners_unk
+    bool IsStarting_unk() { return mState == 30 && m50C < 5; }      // RecycleBuffer_gmk/ItemSlotAnime
+    bool IsFreeMode_unk() const {                                   // game/BattleTask: modes 0 and 1
+        bool r = true;
+        if (mMode != 0 && mMode != 1) {
+            r = false;
+        }
+        return r;
+    }
     PPRequest_unk mRequests[32];      // 0x48: inferred: mUsed cleared at the end of the ctor
     int m348;                         // inferred: room of the next game (fn_804D9BF4)
     int m34C;

@@ -1,22 +1,14 @@
 // inferred file name (splits-auto): helpers of atn/PacketPack (MP::ManagerMP) for the character
 // of a remote player; the class name is invented.
 #include "game/CharaTask.h"
+#include "MP/Manager2.h"
 #include "game/BattleTask.h"
 #include "MP/MpCharaRef_unk.h"
 
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 // inferred: effect/bullet of `chara` along `dir` (also called by chr::ControlDamage, CharaStatus)
 
-// inferred: multiplayer session manager (lbl_8087F610, see MP/D2AMpMenuCockpit.cpp)
-struct MpSession_unk {
-    unsigned char m000[0x4FC];
-    int m4FC; // inferred: state
-    unsigned char m500[0x50C - 0x500];
-    int m50C;
-
-    int IsState30_unk() { return m4FC == 30; } // inferred: name invented
-};
-extern "C" MpSession_unk* lbl_8087F610;
+extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
 
 // inferred: listeners (see gmk/Item.cpp)
 inline CharaListeners_unk* fn_8014F8F4() {

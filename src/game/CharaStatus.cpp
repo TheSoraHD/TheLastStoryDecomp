@@ -1,4 +1,5 @@
 #include "atn/RenderSetting_unk.h"
+#include "MP/Manager2.h"
 #include "db/ChapterList_unk.h"
 #include "game/CharaStatus.h"
 #include "game/AiTarget.h"
@@ -38,14 +39,7 @@ struct StatusCurves_unk {
     StatusCurve_unk mCurves[6];
 };
 extern "C" StatusCurves_unk* fn_8020FCE8(int id);
-// inferred: active only in some modes (lbl_8087F610); name invented
-struct Arena_unk {
-    unsigned char m000[0x540];
-    int m540;
-    unsigned char m544[0x99BC - 0x544];
-    unsigned char m99BC; // inferred: flag set while a revive effect plays (fn_8012E540)
-};
-extern "C" Arena_unk* lbl_8087F610;
+extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
 extern "C" int fn_8021A8D0(HitInfo_unk* hit);
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" float fn_80040588(void* obj, CharaStatus* status, int arg);
@@ -216,7 +210,7 @@ void CharaStatus::fn_8012B988() {
         fn_8012D628(&mParamB, &partA->m274->mParam);
     }
     int skip = 0;
-    if (lbl_8087F610 != 0 && IsArenaMode_unk(lbl_8087F610->m540)) {
+    if (lbl_8087F610 != 0 && IsArenaMode_unk(lbl_8087F610->mMode)) {
         skip = 1;
     }
     if (!skip) {
@@ -1880,7 +1874,7 @@ CharaParam_unk fn_80134800(CharaStatus* status, int id, int kindA, int indexA, i
         status->fn_8012D628(&param, &a->mParam);
     }
     int skip = 0;
-    if (lbl_8087F610 != 0 && IsArenaMode_unk(lbl_8087F610->m540)) {
+    if (lbl_8087F610 != 0 && IsArenaMode_unk(lbl_8087F610->mMode)) {
         skip = 1;
     }
     if (!skip) {

@@ -1,6 +1,7 @@
 // game/BattleTask.cpp (0x800F13BC-0x8010D98C): battle manager (BattleTask, HomingBullet). Only the
 // effect start/stop functions are reconstructed so far.
 #include "game/BattleTask.h"
+#include "MP/Manager2.h"
 #include "game/BattleTarget_unk.h"
 #include "db/ItemParam_unk.h"
 #include "db/WeaponParam_unk.h"
@@ -70,24 +71,7 @@ extern "C" void* fn_80210220(int id); // inferred: record of an attract-hate par
 extern "C" PlayerManager* lbl_8087F8A0;
 extern "C" GameTask* lbl_8087F430;
 extern "C" int rand();
-// inferred: multiplayer manager (as Arena_unk of game/CharaTask.cpp); only the member used here
-struct Arena_unk {
-    unsigned char m000[0x4FC];
-    int m4FC; // inferred: state (0x1E: in play; fn_801004FC)
-    unsigned char m500[0x50C - 0x500];
-    int m50C; // inferred: compared with 5 by fn_8010220C
-    unsigned char m510[0x540 - 0x510];
-    int m540; // inferred: mode (2: teams)
-    // inferred: modes 0 and 1 (name invented)
-    bool IsFreeMode_unk() const {
-        bool r = true;
-        if (m540 != 0 && m540 != 1) {
-            r = false;
-        }
-        return r;
-    }
-};
-extern "C" Arena_unk* lbl_8087F610; // inferred: multiplayer manager (null in single player)
+extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
 extern "C" atn::EfpFile* fn_800EFBC4(int id); // inferred: battle effect of row `id`
 extern "C" atn::EfpFile* fn_800EFDA0(int id); // inferred: skill effect of row `id`
 extern "C" const char* fn_800EFE3C(int id);   // inferred: sound of row `id`
@@ -3872,7 +3856,7 @@ int BattleTask::fn_801004FC(BattleTarget_unk* out, CharaTask* chara, const atn::
     if (found < 0) {
         return 0;
     }
-    if (lbl_8087F610 != 0 && lbl_8087F610->m4FC != 0x1E) {
+    if (lbl_8087F610 != 0 && lbl_8087F610->mState != 0x1E) {
         return 0;
     }
     out->mChara = target;
@@ -4298,9 +4282,9 @@ extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
 extern "C" float fn_800A56A8(void* pad, int port, int axis, int arg); // inferred: stick axis
 extern "C" atn::Vector2_unk lbl_807C7028; // inferred: zero 2D vector (atn/Math_unk.cpp)
 // inferred: playing with less than 5 ... (m50C) in multiplayer (inlined; name invented)
-inline bool IsReticleShown_unk(Arena_unk* arena) {
+inline bool IsReticleShown_unk(MP::Manager2* arena) {
     bool r = false;
-    if (arena->m4FC == 0x1E && arena->m50C < 5) {
+    if (arena->mState == 0x1E && arena->m50C < 5) {
         r = true;
     }
     return r;
@@ -5801,8 +5785,8 @@ void BattleTask::fn_80108A5C(CharaTask* chara, const atn::Vector3* dir) {
 }
 
 // inferred: the early return as !(a) || !(b) gives the bne over a blr of the original
-extern "C" void* fn_804EB7C4(Arena_unk* arena, CharaTask* chara); // inferred: player of a multiplayer session
-extern "C" void* fn_804EB814(Arena_unk* arena, CharaTask* chara); // inferred: team of a multiplayer session
+extern "C" void* fn_804EB7C4(MP::Manager2* arena, CharaTask* chara); // inferred: player of a multiplayer session
+extern "C" void* fn_804EB814(MP::Manager2* arena, CharaTask* chara); // inferred: team of a multiplayer session
 extern "C" int swprintf(wchar_t* s, unsigned int n, const wchar_t* format, ...);
 
 // inferred: the kind of damage has a popup (inlined); name invented
@@ -5811,7 +5795,7 @@ inline bool IsPopupKind_unk(int kind) {
 }
 
 // inferred: typed reference to the multiplayer manager (the original reloads lbl_8087F610 before its mode test)
-static inline Arena_unk*& ArenaRef_unk() { return *(Arena_unk**)&lbl_8087F610; }
+static inline MP::Manager2*& ArenaRef_unk() { return *(MP::Manager2**)&lbl_8087F610; }
 
 // inferred: shows the damage popup of `damage` dealt by `attacker` to `chara` at `pos`, unless the options hide the
 // popups of that side. called by other files
@@ -5830,7 +5814,7 @@ void BattleTask::fn_80108C10(DamageResult_unk* damage, const atn::Vector3& pos, 
     } else {
         PlayerTask* head = lbl_8087F8A0 != 0 ? lbl_8087F8A0->mHead : 0;
         if (attacker != 0 && !attacker->mFlag2) {
-            if (ArenaRef_unk()->m540 != 2) {
+            if (ArenaRef_unk()->mMode != 2) {
                 if (head != 0) {
                     if (chara != 0 && chara->fn_8016F3D0(head, 1) && SetConfig::sInstance->mDrawFriendPopup == 0) {
                         return;

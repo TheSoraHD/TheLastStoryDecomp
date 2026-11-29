@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "MP/Manager2.h"
 #include "MP/D2AMpMenu_unk.h"
 #include "MP/D2ACommonDialog.h"
 #include "game/MenuCommonTask.h"
@@ -7,16 +8,9 @@
 #include "MP/SaveLoad.h"
 #include "MP/D2AMpMenuFriend.h"
 
-// inferred: multiplayer session manager (lbl_8087F610); only the members used here
-struct MpSession_unk {
-    unsigned char m000[0x4FC];
-    int m4FC;
-    unsigned char m500[0x514 - 0x500];
-    MP::SaveLoad* m514; // inferred: save/load manager (MP::SaveLoad::fn_80502848)
-};
-extern "C" MpSession_unk* lbl_8087F610;
-extern "C" void fn_804DC858(MpSession_unk* s); // inferred: requests the list
-extern "C" int fn_804DCA4C(MpSession_unk* s, int id, int arg);
+extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
+extern "C" void fn_804DC858(MP::Manager2* s); // inferred: requests the list
+extern "C" int fn_804DCA4C(MP::Manager2* s, int id, int arg);
 
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
@@ -402,7 +396,7 @@ void D2AMpMenuFriend::fn_804B7F88() {
                 m318 = -1;
             }
         }
-    } else if (m48[0] == 0 || lbl_8087F610->m514 == 0 || lbl_8087F610->m514->fn_80502848() == 0) {
+    } else if (m48[0] == 0 || lbl_8087F610->mSaveLoad == 0 || lbl_8087F610->mSaveLoad->fn_80502848() == 0) {
         fn_80117228(12);
         fn_804B6F08(2);
         if (m48[0] != 0) {
@@ -493,7 +487,7 @@ void D2AMpMenuFriend::fn_804B83F4() {
             fn_804B6F08(1);
         }
         fn_804B9960();
-    } else if (lbl_8087F610->m514 == 0 || lbl_8087F610->m514->fn_80502848() == 0) {
+    } else if (lbl_8087F610->mSaveLoad == 0 || lbl_8087F610->mSaveLoad->fn_80502848() == 0) {
         D2ACommonDialog::sInstance->fn_804AC83C(0, 1.0f, 1);
         D2ACommonDialog::sInstance->fn_804ACD10();
         D2ACommonDialog::sInstance->fn_804AD1EC(lbl_8087F86C->Get_unk(0xEB));
@@ -612,7 +606,7 @@ void D2AMpMenuFriend::fn_804B9014() {
         SetPaneValue3_unk(&m254->mData.m10, "showError", 1.0f);
     }
     const wchar_t* text;
-    if (lbl_8087F610->m4FC == 7) {
+    if (lbl_8087F610->mState == 7) {
         text = lbl_8087F86C->Get_unk(0x11B);
     } else {
         text = lbl_8087F86C->Get_unk(0x11F);

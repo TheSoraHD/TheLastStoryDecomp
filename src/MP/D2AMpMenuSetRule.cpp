@@ -1,33 +1,26 @@
 #include "MP/D2AMpMenu_unk.h"
+#include "MP/Manager2.h"
 #include "MP/D2AMpMenu.h"
 #include "MP/MpCampMsgTable_unk.h"
 #include "MP/D2AMpMenuSetRule.h"
 #include "MP/D2ACommonDialog.h"
 #include "game/MenuCommonTask.h"
 
-struct MpSession_unk;
-extern "C" int fn_804EB870(MpSession_unk* s);
-extern "C" unsigned int fn_804D9C14(MpSession_unk* s, int a, int b);
-extern "C" void fn_804D824C(MpSession_unk* s, int a, int b);
+extern "C" int fn_804EB870(MP::Manager2* s);
+extern "C" unsigned int fn_804D9C14(MP::Manager2* s, int a, int b);
+extern "C" void fn_804D824C(MP::Manager2* s, int a, int b);
+// inferred: the rules of the local player (names invented)
+inline unsigned int fn_804D9C14_unk(MP::Manager2* s) {
+    return fn_804D9C14(s, fn_804EB870(s), 0);
+}
+inline void fn_804D824C_unk(MP::Manager2* s) {
+    fn_804D824C(s, fn_804EB870(s), 0);
+}
 
-// inferred: multiplayer session manager (lbl_8087F610); only the members used here
-struct MpSession_unk {
-    unsigned int fn_804D9C14_unk() { return fn_804D9C14(this, fn_804EB870(this), 0); }
-    void fn_804D824C_unk() { fn_804D824C(this, fn_804EB870(this), 0); }
-
-    unsigned char m000[0x540];
-    int m540; // inferred: game mode (2: special rule set)
-    unsigned char m544[0x564 - 0x544];
-    int m564; // inferred: time limit in seconds (-1: none)
-    unsigned char m568[0x5A4 - 0x568];
-    int m5A4; // inferred: number of lives (at most 6)
-    unsigned char m5A8[0x5B0 - 0x5A8];
-    int m5B0;
-};
-extern "C" MpSession_unk* lbl_8087F610;
-extern "C" int fn_804EB1AC(MpSession_unk* s);
-extern "C" void fn_804EA608(MpSession_unk* s, int time, int b);
-extern "C" int fn_804FB620(MpSession_unk* s, int mode); // inferred: highest value of the first rule
+extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
+extern "C" int fn_804EB1AC(MP::Manager2* s);
+extern "C" void fn_804EA608(MP::Manager2* s, int time, int b);
+extern "C" int fn_804FB620(MP::Manager2* s, int mode); // inferred: highest value of the first rule
 
 
 
@@ -42,7 +35,7 @@ namespace MP {
 
 
 inline int D2AMpMenuSetRule::GetMaxLives_unk() {
-    return fn_804FB620(lbl_8087F610, lbl_8087F610->m540 == 2 ? 2 : m6C[1] != 0);
+    return fn_804FB620(lbl_8087F610, lbl_8087F610->mMode == 2 ? 2 : m6C[1] != 0);
 }
 inline void D2AMpMenuSetRule::ReadTime_unk() {
     m6C[2] = 1;
@@ -228,7 +221,7 @@ int D2AMpMenuSetRule::fn_804CE2EC(int count) {
         }
         fn_804CE82C(m68, value, m6C[m68], 1);
     }
-    if (lbl_8087F610->m540 != 2 && m68 == 1 && m6C[0] >= GetMaxLives_unk() + 1) {
+    if (lbl_8087F610->mMode != 2 && m68 == 1 && m6C[0] >= GetMaxLives_unk() + 1) {
         m6C[0] = GetMaxLives_unk();
         fn_804CE82C(0, value, m6C[0], 1);
     }
@@ -249,14 +242,14 @@ void D2AMpMenuSetRule::fn_804CE61C() {
     void* pad = GetPad_unk();
     if (m5C == 6) {
         if (fn_804EB1AC(lbl_8087F610) == 0 ||
-            lbl_8087F610->fn_804D9C14_unk() == 1) {
+            fn_804D9C14_unk(lbl_8087F610) == 1) {
             fn_804CDE1C(4);
         }
     } else {
         int count = m68 == 1 ? 2 : m68 == 2 ? 4 : GetMaxLives_unk() + 1;
         if (fn_804CE2EC(count) == 2) {
             if (fn_804EB1AC(lbl_8087F610) == 1) {
-                lbl_8087F610->fn_804D824C_unk();
+                fn_804D824C_unk(lbl_8087F610);
             }
             fn_804CDE1C(6);
         } else if (fn_800A555C(pad, 0, 0xC) != 0) {
@@ -341,7 +334,7 @@ void D2AMpMenuSetRule::fn_804CECEC() {
     wchar_t unused0[0x20] = {0};
     MpRect_unk unused1;
     MpPoint_unk unused2[4];
-    m78 = lbl_8087F610->m540;
+    m78 = lbl_8087F610->mMode;
     const wchar_t* text = lbl_8087F86C->Get_unk(0xDB);
     const char* name = "name(1)";
     void* layout = &m4C[0]->mData.m10;
@@ -392,7 +385,7 @@ void D2AMpMenuSetRule::fn_804CF078(int arg) {
         fn_804EA608(lbl_8087F610, time, 0);
     }
     int lives = m6C[0];
-    MpSession_unk* session = lbl_8087F610;
+    MP::Manager2* session = lbl_8087F610;
     session->m5A4 = lives;
     if (lives > 6) {
         session->m5A4 = 6;
@@ -401,10 +394,10 @@ void D2AMpMenuSetRule::fn_804CF078(int arg) {
         lbl_8087F610->m5B0 = m6C[1] == 1;
     } else if (arg == 0) {
         if (m78 == 0 && m6C[1] == 1) {
-            lbl_8087F610->m540 = 1;
+            lbl_8087F610->mMode = 1;
             D2AMpMenu::sInstance->mC4 = 1;
         } else if (m78 == 1 && m6C[1] == 0) {
-            lbl_8087F610->m540 = 0;
+            lbl_8087F610->mMode = 0;
             D2AMpMenu::sInstance->mC4 = 3;
         }
     }

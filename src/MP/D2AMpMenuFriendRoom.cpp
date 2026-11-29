@@ -1,4 +1,5 @@
 #include "MP/D2AMpMenu_unk.h"
+#include "MP/Manager2.h"
 #include "atn/net/Manager.h"
 #include "MP/D2ACommonDialog.h"
 #include "game/MenuCommonTask.h"
@@ -8,21 +9,13 @@
 #include "MP/D2AMpMenu.h"
 #include "MP/D2AMpMenuMessageList.h"
 
-// inferred: multiplayer session manager (lbl_8087F610); only the members used here
-struct MpSession_unk {
-    unsigned char m000[0x540];
-    int m540; // inferred: game mode
-    int m544;
-    unsigned char m548[0x99EC - 0x548];
-    int m99EC;
-};
-extern "C" MpSession_unk* lbl_8087F610;
-extern "C" int fn_804DC114(MpSession_unk* s, int room); // inferred: state of a room (< 0: none)
-extern "C" int fn_804DC7C0(MpSession_unk* s, int room); // inferred: number of members
-extern "C" int fn_804DC80C(MpSession_unk* s, int room); // inferred: capacity
-extern "C" void fn_804DC858(MpSession_unk* s);           // inferred: requests the room list
-extern "C" void fn_804DB474(MpSession_unk* s);
-extern "C" void fn_804DC450(MpSession_unk* s, int arg);
+extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
+extern "C" int fn_804DC114(MP::Manager2* s, int room); // inferred: state of a room (< 0: none)
+extern "C" int fn_804DC7C0(MP::Manager2* s, int room); // inferred: number of members
+extern "C" int fn_804DC80C(MP::Manager2* s, int room); // inferred: capacity
+extern "C" void fn_804DC858(MP::Manager2* s);           // inferred: requests the room list
+extern "C" void fn_804DB474(MP::Manager2* s);
+extern "C" void fn_804DC450(MP::Manager2* s, int arg);
 
 extern "C" int fn_8050F5A8(MpFriendList_unk* list, int arg);         // inferred: first room
 extern "C" int fn_8050F664(MpFriendList_unk* list, int arg);         // inferred: next room
@@ -280,7 +273,7 @@ void D2AMpMenuFriendRoom::fn_804BA970() {
         if (mAC == 0) {
             lbl_8087F628->m90 = 1;
             ok = 1;
-            if (lbl_8087F610->m540 != 2) {
+            if (lbl_8087F610->mMode != 2) {
                 D2AMpMenu::sInstance->mC4 = 3;
             }
         } else if ((unsigned int)mAC <= mFC.size()) {
@@ -291,7 +284,7 @@ void D2AMpMenuFriendRoom::fn_804BA970() {
                 lbl_8087F628->m90 = 0;
                 ok = 1;
                 lbl_8087F628->mC214 = mFC[m94 + mAC - 1];
-                if (lbl_8087F610->m540 != 2) {
+                if (lbl_8087F610->mMode != 2) {
                     D2AMpMenu::sInstance->mC4 = 3;
                 }
             }

@@ -1,4 +1,5 @@
 #include "game/PlayerManager.h"
+#include "MP/Manager2.h"
 #include "Event/PoseKey_unk.h"
 #include "db/HateParam_unk.h"
 #include "game/PlayerTask.h"
@@ -239,19 +240,7 @@ struct Capsule_unk : public Segment_unk {
 
 extern "C" PlayerManager* lbl_8087F8A0;
 
-// inferred: arena mode (lbl_8087F610, as in CharaStatus.cpp; nonzero also disables "PBONE");
-// names invented
-struct Arena_unk {
-    unsigned char m000[0x4FC];
-    int m4FC;
-    unsigned char m500[0x50C - 0x500];
-    int m50C;
-    unsigned char m510[0x540 - 0x510];
-    int m540;
-    unsigned char m544[0x5C8 - 0x544];
-    float m5C8; // inferred: damping of CharaTask::m13D8 and m13E4 (fn_80145334)
-};
-extern "C" Arena_unk* lbl_8087F610;
+extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
 inline bool IsArenaMode_unk(int mode) {
     bool result = true;
     if (mode != 0 && mode != 1) {
@@ -2234,7 +2223,7 @@ inline bool IsHeld_unk(CharaTask* chara) {
 // inferred: the two characters are on the same side (names invented)
 inline bool IsSameSideOf_unk(CharaTask* a, CharaTask* b) {
     if (a != b) {
-        if (lbl_8087F610 != 0 && lbl_8087F610->m540 == 0) {
+        if (lbl_8087F610 != 0 && lbl_8087F610->mMode == 0) {
             return false;
         }
         if (a->mStatus.IsState_unk(2) || b->mStatus.IsState_unk(2) || lbl_8087F0A8->m0CC != 0) {
@@ -4421,7 +4410,7 @@ inline bool IsMode2_unk(int mode) {
 }
 inline bool IsArenaMode2_unk() {
     bool result = false;
-    if (lbl_8087F610 != 0 && IsMode2_unk(lbl_8087F610->m540)) {
+    if (lbl_8087F610 != 0 && IsMode2_unk(lbl_8087F610->mMode)) {
         result = true;
     }
     return result;
@@ -4931,16 +4920,16 @@ inline bool CharaTask::IsShadowField_unk() {
 // inferred: name invented
 inline bool IsArenaActive_unk() {
     bool result = false;
-    if (lbl_8087F610 != 0 && IsArenaMode_unk(lbl_8087F610->m540)) {
+    if (lbl_8087F610 != 0 && IsArenaMode_unk(lbl_8087F610->mMode)) {
         result = true;
     }
     return result;
 }
 
 // inferred: name invented
-inline bool IsArenaWaiting_unk(Arena_unk* arena) {
+inline bool IsArenaWaiting_unk(MP::Manager2* arena) {
     bool result = false;
-    if (arena->m4FC == 30 && arena->m50C < 5) {
+    if (arena->mState == 30 && arena->m50C < 5) {
         result = true;
     }
     return result;
@@ -5332,7 +5321,7 @@ void CharaTask::fn_80149A30() {
         if (mFlag10 && lbl_8087F048 != 0) {
             lbl_8087F048->fn_8010A4A8(this);
         }
-        Arena_unk* arena = lbl_8087F610;
+        MP::Manager2* arena = lbl_8087F610;
         if (arena == 0 || IsArenaWaiting_unk(arena)) {
             if (((unsigned int)mStatus.m14 & 0x2000) == 0x2000) {
                 atn::Vector3 pos = mColli.m48 + atn::Vector3(0.0f, 1.5f * m5B0, 0.0f);
@@ -5681,7 +5670,7 @@ inline HitInfo_unk* CharaTask::FindHitBullet_unk() {
 
 // inferred: `other` is on the same side as this character
 inline bool CharaTask::IsSameSide_unk(CharaTask* other) {
-    if (other != this && ((lbl_8087F610 != 0 && lbl_8087F610->m540 == 0) || (other->mStatus.m0C & 2) == 2 ||
+    if (other != this && ((lbl_8087F610 != 0 && lbl_8087F610->mMode == 0) || (other->mStatus.m0C & 2) == 2 ||
                           (mStatus.m0C & 2) == 2 || lbl_8087F0A8->m0CC != 0)) {
         return false;
     }
@@ -5824,8 +5813,8 @@ void CharaTask::fn_8014C540() {
     if (mFlag31 && !IsLedgeLocked_unk()) {
         if (++mC4C > 30) {
             mStatus.mParamB.m8C += mStatus.fn_80134168(0x38, -1) / 100.0f;
-            if (lbl_8087F610 != 0 && IsArenaMode_unk(lbl_8087F610->m540)) {
-                mStatus.mParamB.m8C += (lbl_8087F610 != 0 && lbl_8087F610->m540 == 1) ? 0.1f : 0.15f;
+            if (lbl_8087F610 != 0 && IsArenaMode_unk(lbl_8087F610->mMode)) {
+                mStatus.mParamB.m8C += (lbl_8087F610 != 0 && lbl_8087F610->mMode == 1) ? 0.1f : 0.15f;
             }
         }
     } else {
@@ -6188,7 +6177,7 @@ void CharaTask::fn_8014EF48() {
     AttachWeapons_unk(this);
 }
 
-extern "C" int fn_804EB750(Arena_unk* arena, CharaTask* chara, int index); // inferred: part id in the arena
+extern "C" int fn_804EB750(MP::Manager2* arena, CharaTask* chara, int index); // inferred: part id in the arena
 extern "C" void* fn_80206BE4(void* item);
 extern "C" void* fn_80211480(void* data);
 extern "C" void fn_80211940(void* data, int arg);
@@ -6409,7 +6398,7 @@ struct ArenaEquip_unk {
     unsigned char m06[0x4C - 0x06];
     unsigned char m4C[4]; // inferred: data passed to chr::CharaEquip_unk (size unknown)
 };
-extern "C" ArenaEquip_unk* fn_804EB650(Arena_unk* arena, CharaTask* chara, int slot);
+extern "C" ArenaEquip_unk* fn_804EB650(MP::Manager2* arena, CharaTask* chara, int slot);
 extern "C" void* fn_8020ED84(int slot, int item);
 extern "C" void* fn_8020EF80(void* item);
 extern "C" int fn_8044D1A4(Inventory* party, int slot, int id); // inferred: equipment index of a party member
@@ -6468,7 +6457,7 @@ void CharaTask::fn_80150178(int slot, chr::CharaEquip_unk* equip) {
     }
 }
 
-extern "C" void* fn_804EB814(Arena_unk* arena, CharaTask* chara);
+extern "C" void* fn_804EB814(MP::Manager2* arena, CharaTask* chara);
 
 // inferred: name invented
 inline int CharaTask::ControlVf30_unk() {
@@ -6569,7 +6558,7 @@ inline bool IsSameSideType_unk(int a, int b) {
 // IsSameSideOf_unk and CharaTask::IsSameSide_unk, written differently (each form matches its callers)
 inline bool IsSameSidePair_unk(CharaTask* a, CharaTask* b) {
     if (a != b) {
-        if (lbl_8087F610 != 0 && lbl_8087F610->m540 == 0) {
+        if (lbl_8087F610 != 0 && lbl_8087F610->mMode == 0) {
             return false;
         }
         if ((a->mStatus.m0C & 2) == 2 || (b->mStatus.m0C & 2) == 2 || lbl_8087F0A8->m0CC != 0) {
@@ -6589,7 +6578,7 @@ inline bool IsSameSidePair_unk(CharaTask* a, CharaTask* b) {
 // 0x80178BFC); name invented
 inline bool IsSameSideHit_unk(CharaTask* a, CharaTask* b) {
     if (a != b) {
-        if (lbl_8087F610 != 0 && lbl_8087F610->m540 == 0) {
+        if (lbl_8087F610 != 0 && lbl_8087F610->mMode == 0) {
             return false;
         }
         if ((a->mStatus.m0C & 2) == 2 || (b->mStatus.m0C & 2) == 2 || lbl_8087F0A8->m0CC != 0) {
@@ -9541,7 +9530,7 @@ bool CharaTask::fn_8016F368(int type) {
 
 bool CharaTask::fn_8016F3D0(CharaTask* other, int check) {
     if (check && this != other) {
-        if (lbl_8087F610 != 0 && lbl_8087F610->m540 == 0) {
+        if (lbl_8087F610 != 0 && lbl_8087F610->mMode == 0) {
             return false;
         }
         if ((mStatus.m0C & 2) == 2 || (other->mStatus.m0C & 2) == 2 || lbl_8087F0A8->m0CC != 0) {
@@ -10962,7 +10951,7 @@ void CharaTask::fn_80178208(chr::ControlBase* control) {
 // inferred: arena modes 0 and 1 (name invented)
 inline bool IsArena01_unk() {
     bool result = false;
-    if (lbl_8087F610 != 0 && IsArenaMode_unk(lbl_8087F610->m540)) {
+    if (lbl_8087F610 != 0 && IsArenaMode_unk(lbl_8087F610->mMode)) {
         result = true;
     }
     return result;
@@ -11384,7 +11373,7 @@ void CharaTask::fn_80179AD0(unsigned int mask, int clear) {
 // inferred: arena mode 2 (name invented)
 inline bool IsArena2_unk() {
     bool result = false;
-    if (lbl_8087F610 != 0 && lbl_8087F610->m540 == 2) {
+    if (lbl_8087F610 != 0 && lbl_8087F610->mMode == 2) {
         result = true;
     }
     return result;
