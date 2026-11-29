@@ -90,9 +90,11 @@ extern "C" std::string fn_800DC980(const char* format, ...); // inferred: format
 extern "C" char* fn_8006BA8C(const char* path, unsigned long* size, int arg); // inferred: loads a file
 extern "C" int fn_8006AA20(const char* path);                        // inferred: the file exists
 extern "C" void fn_800C3094(const char* group); // inferred: loads a sound group (atn/Se_unk.cpp)
-struct DialogTextMgr_unk;
-extern "C" DialogTextMgr_unk* lbl_8087F008;                     // inferred: text renderer (Event/Dialog.cpp)
-extern "C" void fn_800DAA3C(DialogTextMgr_unk* mgr, int arg);
+namespace atn {
+class TextAnimation; // inferred: the text animation (atn/TextAnimation.h)
+}
+extern "C" atn::TextAnimation* lbl_8087F008;                     // inferred: text renderer (Event/Dialog.cpp)
+extern "C" void fn_800DAA3C(atn::TextAnimation* mgr, int arg);
 extern "C" PlayerManager* lbl_8087F8A0; // inferred: the party
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: plays a sound
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash

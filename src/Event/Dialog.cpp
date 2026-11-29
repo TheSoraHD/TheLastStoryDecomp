@@ -36,16 +36,11 @@ extern "C" int fn_8006AA20(const char* path); // inferred: nonzero if the file e
 
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 
-// inferred: text renderer (lbl_8087F008)
-struct DialogTextMgr_unk {
-    unsigned char m00[0xA4];
-    int mA4;
-};
-extern "C" DialogTextMgr_unk* lbl_8087F008;
-extern "C" void fn_800DAA3C(DialogTextMgr_unk* mgr, int arg);
-extern "C" int fn_800DBCC8(DialogTextMgr_unk* mgr);
-extern "C" void fn_800DBC1C(DialogTextMgr_unk* mgr);
-extern "C" void fn_800D9560(DialogTextMgr_unk* mgr);
+#include "atn/TextAnimation.h"
+extern "C" void fn_800DAA3C(atn::TextAnimation* mgr, int arg);
+extern "C" int fn_800DBCC8(atn::TextAnimation* mgr);
+extern "C" void fn_800DBC1C(atn::TextAnimation* mgr);
+extern "C" void fn_800D9560(atn::TextAnimation* mgr);
 
 // inferred: parameters of a text (fn_800DAB68)
 struct DialogColor_unk {
@@ -74,7 +69,7 @@ struct DialogText_unk {
     float m3C;
     int m40;
 };
-extern "C" void fn_800DAB68(DialogTextMgr_unk* mgr, DialogText_unk* text);
+extern "C" void fn_800DAB68(atn::TextAnimation* mgr, DialogText_unk* text);
 extern "C" const wchar_t lbl_8087DBD8[2]; // inferred: one space (another unit's literal)
 
 // inferred: the field task (lbl_8087F430): map of its options and sub mode of its camera

@@ -191,9 +191,11 @@ inline AudioEntry_unk* FindAudio_unk(EventManager_unk* manager, int id) {
 
 
 // inferred: text of the dialog balloons (atn, lbl_8087F008); the type is the one of Event/Dialog.cpp
-struct DialogTextMgr_unk;
-extern "C" DialogTextMgr_unk* lbl_8087F008;
-extern "C" void fn_800DBC1C(DialogTextMgr_unk* mgr); // inferred: shows all the texts at once
+namespace atn {
+class TextAnimation; // inferred: the text animation (atn/TextAnimation.h)
+}
+extern "C" atn::TextAnimation* lbl_8087F008;
+extern "C" void fn_800DBC1C(atn::TextAnimation* mgr); // inferred: shows all the texts at once
 extern "C" wchar_t* fn_800DC3C8(wchar_t* s, const wchar_t* delim, wchar_t** context); // inferred: wcstok
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 extern "C" unsigned long wcslen(const wchar_t* s);
