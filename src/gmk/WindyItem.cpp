@@ -4,6 +4,7 @@
 #include "game/CharaManager.h"
 #include "game/CharaTask.h"
 #include "game/GimmickManager.h"
+#include "gmk/Leaf.h"
 #include "atn/RenderManager.h"
 #include "atn/DrawHelper.h"
 #include "game/GameTask.h"
@@ -59,12 +60,6 @@ extern "C" const char* lbl_80754260[4]; // inferred: sound effects of the wind
 struct WindySphere_unk {
     atn::Vector3 mCenter;
     float mRadius;
-};
-// inferred: gimmicks that react to the gust (scale and length set from the strength)
-struct WindyTarget_unk {
-    unsigned char m00[0x124];
-    float m124;
-    int m128;
 };
 
 extern "C" int fn_80051CD8(const WindySphere_unk* sphere, const atn::Vector3* box); // inferred: sphere in the
@@ -515,7 +510,7 @@ void gmk::WindyItem::fn_804392C0() {
                     1.0f);
     }
     for (int i = 1; i <= 16; i++) {
-        WindyTarget_unk* g = GimmickManager::instance_ != 0 ? (WindyTarget_unk*)GimmickManager::instance_->fn_803EEE10(11001, i) : 0;
+        gmk::Leaf* g = GimmickManager::instance_ != 0 ? static_cast<gmk::Leaf*>(GimmickManager::instance_->fn_803EEE10(11001, i)) : 0; // inferred: 11001 = leaves
         if (g != 0) {
             int len = (int)(0.8f * (float)mED8);
             g->m124 = 7.0f;
