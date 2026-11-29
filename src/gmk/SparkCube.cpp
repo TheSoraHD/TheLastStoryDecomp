@@ -37,7 +37,10 @@ extern "C" RenderSetting_unk* lbl_8087EFA8;
 // inferred: bullets
 class BattleTask;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" void* lbl_8087F610; // inferred: arena mode
+namespace MP {
+struct Manager2; // MP/Manager2.h
+}
+extern "C" MP::Manager2* lbl_8087F610; // inferred: arena mode
 
 // inferred: resource data of the spark model (atn::ModelBase::GetRes_unk): material names (names invented)
 struct SparkRes_unk {

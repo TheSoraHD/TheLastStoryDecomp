@@ -20,7 +20,10 @@ class GameTask;
 extern "C" GameTask* lbl_8087F430;
 
 // inferred: arena mode object (lbl_8087F610)
-extern "C" void* lbl_8087F610;
+namespace MP {
+struct Manager2; // MP/Manager2.h
+}
+extern "C" MP::Manager2* lbl_8087F610;
 
 extern "C" RenderSetting_unk* lbl_8087EFA8;
 

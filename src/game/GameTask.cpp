@@ -173,7 +173,10 @@ struct Collision_unk {
 #include "game/GameConfig_unk.h"
 #include "atn/WPad_unk.h"
 extern "C" Collision_unk* lbl_8087EE98;
-extern "C" void* lbl_8087F610; // inferred: multiplayer session (null in single player)
+namespace MP {
+struct Manager2; // MP/Manager2.h
+}
+extern "C" MP::Manager2* lbl_8087F610; // inferred: multiplayer session (null in single player)
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" atn::SoundManager* lbl_8087EFE8;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle task

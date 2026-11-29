@@ -11,7 +11,10 @@ struct MpPlayer_unk {
     unsigned char m00[0xB0];
     int mB0; // inferred: character of the local player
 };
-extern "C" void* lbl_8087F610;
+namespace MP {
+struct Manager2; // MP/Manager2.h
+}
+extern "C" MP::Manager2* lbl_8087F610;
 extern "C" MpPlayer_unk* fn_804EB870(void* session);
 
 // inferred: weak getter 0x8013C504 of game/CharaTask.cpp, inlined here

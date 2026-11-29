@@ -64,7 +64,10 @@ extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 extern "C" RenderSetting_unk* lbl_8087EFA8;
 extern "C" GameUI* lbl_8087F490;
 extern "C" GameVoice* lbl_8087F498;
-extern "C" void* lbl_8087F610; // inferred: multiplayer session (only tested against 0 here)
+namespace MP {
+struct Manager2; // MP/Manager2.h
+}
+extern "C" MP::Manager2* lbl_8087F610; // inferred: multiplayer session (only tested against 0 here)
 struct Pad_unk;
 extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
 extern "C" float fn_800A56A8(void* pad, int port, int axis, int arg); // inferred: stick axis

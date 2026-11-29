@@ -354,7 +354,10 @@ extern "C" int fn_8021E5A4(ItemTable_unk* table, int flags); // inferred: draws 
 extern "C" HitInfo_unk* fn_80219E6C(int id);                // inferred: bullet data by id
 class BattleTask;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" void* lbl_8087F610;                              // inferred: multiplayer session
+namespace MP {
+struct Manager2; // MP/Manager2.h
+}
+extern "C" MP::Manager2* lbl_8087F610;                              // inferred: multiplayer session
 // inferred: shows a damage on the battle UI (game/BattleTask)
 // inferred: message of an item got (game/BattleTask; 1 item, 2 weapon, 3 money)
 extern "C" int fn_80444EFC(CharaTask* chara);

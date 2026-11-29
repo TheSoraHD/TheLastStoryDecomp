@@ -10,7 +10,10 @@ extern "C" int rand();
 
 extern "C" EnemyTask* fn_805A5374(atn::Task* parent, EnemyInfo_unk* info); // inferred: multiplayer enemy
 extern "C" GimmickCommon* fn_803EC16C(atn::Task* parent, int item, int index); // inferred: creates a gimmick
-extern "C" void* lbl_8087F610; // inferred: multiplayer session
+namespace MP {
+struct Manager2; // MP/Manager2.h
+}
+extern "C" MP::Manager2* lbl_8087F610; // inferred: multiplayer session
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
 

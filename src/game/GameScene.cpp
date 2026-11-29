@@ -99,7 +99,10 @@ extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" GameTask* lbl_8087F430;
 
 
-extern "C" void* lbl_8087F610; // inferred: multiplayer session
+namespace MP {
+struct Manager2; // MP/Manager2.h
+}
+extern "C" MP::Manager2* lbl_8087F610; // inferred: multiplayer session
 
 extern "C" EnvSeManager* lbl_8087F418;
 extern "C" TownTask* lbl_8087FA20;
