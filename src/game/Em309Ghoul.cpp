@@ -1712,23 +1712,16 @@ void Em309Ghoul::fn_80302F94() {
     }
 }
 
-// inferred: input of the field and its rumble (weak copies 0x80122550 and 0x8028CFB8, as in
-// game/Em203GreaterDaemon.cpp)
-struct GhoulInput_unk {
-    unsigned char m000[0x900];
-    int m900;
-    int m904;
-    float m908;
-    float m90C;
-};
-extern "C" inline GhoulInput_unk* fn_80122550(GameTask* field) {
-    return (GhoulInput_unk*)&field->mCamera; // inferred: GameTask::mCamera (0x6C on the Wii)
+// inferred: the camera of the field and its shake (weak copies 0x80122550 and 0x8028CFB8)
+extern "C" inline GameCamera* fn_80122550(GameTask* field) {
+    return &field->mCamera;
 }
-extern "C" inline void fn_8028CFB8(GhoulInput_unk* input, int frames, float a, float b) {
-    input->m904 = frames;
-    input->m908 = a;
-    input->m900 = input->m900 % 2;
-    input->m90C = b;
+// inferred: shakes the camera (as in game/Em203GreaterDaemon.cpp)
+extern "C" inline void fn_8028CFB8(GameCamera* input, int frames, float a, float b) {
+    input->mShake.mLength = frames;
+    input->mShake.mWidth = a;
+    input->mShake.mFrame = input->mShake.mFrame % 2;
+    input->mShake.mHeight = b;
 }
 // inferred: rotation matrix from euler angles, z then y then x (weak copy 0x800109E0, as in
 // game/Em203GreaterDaemon.cpp)
