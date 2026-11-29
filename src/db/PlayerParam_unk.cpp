@@ -1,3 +1,4 @@
+#include "game/CharaTask.h"
 #include "game/GameConfig_unk.h"
 #include "atn/Csv.h"
 #include "db/PlayerParam_unk.h"
@@ -20,13 +21,6 @@ extern "C" void fn_8046DD20(atn::Loader* mgr, void* data);
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
 
-// inferred: a player character; only the members used here
-struct PlayerChara_unk {
-    unsigned char m000[0x50];
-    int mId; // inferred: 0x50, chara id
-    unsigned char m054[0x874 - 0x54];
-    int mLevel; // inferred: 0x874
-};
 
 // inferred: the constructor is emitted out of line (fn_80219018) for __construct_new_array
 inline PlayerParam_unk::PlayerParam_unk() : mPlayer(-1), mLevel(0) {
@@ -92,9 +86,9 @@ extern "C" void fn_80218BD4() {
 extern "C" PlayerParam_unk* fn_80219160(int player, int level);
 
 // inferred: skills of a chara at its level
-extern "C" PlayerParam_unk* fn_80219074(PlayerChara_unk* chara) {
-    int player = fn_80219558(chara->mId);
-    int level = chara->mLevel;
+extern "C" PlayerParam_unk* fn_80219074(CharaTask* chara) {
+    int player = fn_80219558(chara->m50);
+    int level = chara->mStatus.mParamA.m78; // inferred: level
     return fn_80219160(player, level);
 }
 
@@ -119,7 +113,7 @@ extern "C" PlayerParam_unk* fn_80219160(int player, int level) {
 
 // NONMATCHING: 99.05% - registers only inside the inlined search (the level read after the call is
 // in r9 in the original, r7 here); same for fn_80219344
-extern "C" int fn_8021921C(PlayerChara_unk* chara, int slot) {
+extern "C" int fn_8021921C(CharaTask* chara, int slot) {
     if (chara == 0) {
         return 0;
     }
@@ -130,7 +124,7 @@ extern "C" int fn_8021921C(PlayerChara_unk* chara, int slot) {
     return 0;
 }
 
-extern "C" HitInfo_unk* fn_80219344(PlayerChara_unk* chara, int slot) {
+extern "C" HitInfo_unk* fn_80219344(CharaTask* chara, int slot) {
     if (chara == 0) {
         return 0;
     }
