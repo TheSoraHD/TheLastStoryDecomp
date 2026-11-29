@@ -28,9 +28,9 @@ extern "C" int fn_8021E4E4(int* itemId, int* num, int id, unsigned int flags);
 extern "C" int fn_80450B60(int item);
 extern "C" void* fn_80211480(int id); // inferred: item data
 extern "C" int fn_80216AFC(const char* name, int* type, int* map, int* point); // inferred: parses a map id
-struct WindyTable_unk;
-extern "C" WindyTable_unk* fn_8021D990(int level); // inferred: random table of the wind items
-extern "C" bool fn_8021D9D4(WindyTable_unk* table, int* item, char* name, int index); // inferred: random item
+struct WindTable_unk; // db/RandomItemTable_unk.cpp: a "begin,Wind" block of random_item_table.csv
+extern "C" WindTable_unk* fn_8021D990(int level); // inferred: random table of the wind items
+extern "C" bool fn_8021D9D4(WindTable_unk* table, int* item, char* name, int index); // inferred: random item
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;                     // inferred: collision world
@@ -334,7 +334,7 @@ void WindyItem::vf10() {
                 e.m84 = mEE4;
                 lbl_8087F8A8->fn_8054E0FC(&e);
             }
-            WindyTable_unk* table = fn_8021D990(lbl_8087F430->m10D0);
+            WindTable_unk* table = fn_8021D990(lbl_8087F430->m10D0);
             char name[0x10];
             memset(name, 0, sizeof(name));
             int item;
