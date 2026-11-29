@@ -25,6 +25,9 @@ class ColliBase;
 struct ColliSphereShape_unk {
     ColliSphereShape_unk() {}
     ColliSphereShape_unk(const Vector3& center, float radius) : mCenter(center), mRadius(radius) {}
+    // inferred: the bounding sphere of atn/LH_ColliObject.cpp starts as (f, f, f), f
+    explicit ColliSphereShape_unk(float f) : mCenter(f, f, f), mRadius(f) {}
+    void SetCenter_unk(const Vector3& c) { mCenter = c; }
     Vector3 mCenter;
     float mRadius;
 };

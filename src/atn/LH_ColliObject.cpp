@@ -1,4 +1,5 @@
 #include "atn/LH_ColliObject.h"
+#include "atn/ColliBase.h"
 #include "atn/LoadManager.h"
 #include "math/Vec.h"
 
@@ -80,14 +81,6 @@ inline float __Length_unk(const atn::Vector3& v) {
     return PSVECMag(&v);
 }
 
-// inferred: sphere (name invented)
-struct Sphere_unk {
-    Sphere_unk() {}
-    Sphere_unk(float f) : mCenter(f, f, f), mRadius(f) {}
-    void SetCenter_unk(const atn::Vector3& c) { mCenter = c; }
-    atn::Vector3 mCenter;
-    float mRadius;
-};
 
 // inferred: node of the collision tree
 struct ColliNode_unk {
@@ -131,7 +124,7 @@ public:
     void fn_80472424(void* node, const Matrix3x4& mtx, const Vector3& scale);
 
     ColliObject_unk* m5C;
-    Sphere_unk mBound; // 0x60: inferred: bounding sphere of the whole object
+    atn::ColliSphereShape_unk mBound; // 0x60: inferred: bounding sphere of the whole object
 };
 
 LoadColliObject::~LoadColliObject() {}
@@ -165,7 +158,7 @@ void LoadColliObject::fn_80472424(void* p, const Matrix3x4& mtx, const Vector3& 
         }
         if (sphere != 0) {
             float k = 1.01f * (0.57735026f * PSVECMag(&scl));
-            Sphere_unk bound;
+            atn::ColliSphereShape_unk bound;
             Vector3 c;
             c.x = sphere->mX;
             c.y = sphere->mY;
@@ -208,7 +201,7 @@ void LH_ColliObject::vf0C(const char* path) {
 } // namespace atn
 
 // inferred: bounding sphere of the loaded object (called by atn/atn_colli.cpp as a free function)
-extern "C" Sphere_unk* fn_80472C90(atn::LH_ColliObject* loader) {
+extern "C" atn::ColliSphereShape_unk* fn_80472C90(atn::LH_ColliObject* loader) {
     if (loader->mCore != 0) {
         return &((atn::LoadColliObject*)loader->mCore)->mBound;
     }
