@@ -722,7 +722,7 @@ int GameTask::vf0C() {
             m10DC++;
             m10D8 = GameScene::fn_803BEBAC(this, mOption.mType, mOption.mMap, mOption.mSub);
             if (mOption.m1C != 0) {
-                m10D8->m9B0 = (GameSceneSave_unk*)mOption.m1C;
+                m10D8->m9B0 = (GameSaveData_unk*)mOption.m1C;
             }
             m10D8->fn_800D246C(1);
         }
@@ -1439,7 +1439,7 @@ void GameTask::vf10() {
             }
             m550C.mScene = GameScene::fn_803BEBAC(this, m550C.mType, m550C.mId, m550C.mSub);
             if (m550C.m30 != 0) {
-                m550C.mScene->m9B0 = (GameSceneSave_unk*)m550C.m30;
+                m550C.mScene->m9B0 = (GameSaveData_unk*)m550C.m30;
             }
             m550C.mScene->fn_800D246C(1);
             m550C.mState = 9;
