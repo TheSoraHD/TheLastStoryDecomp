@@ -84,13 +84,13 @@ extern "C" int fn_803B8AC4(const char* path); // inferred: the save file exists
 
 // inferred: commands of the NAND manager (atn/NandManager.cpp; lbl_8087EF68 is declared in
 // game/GameSaveLoadBackgroundCommon.h)
-extern "C" int fn_800A45D0(SaveLoadMgr_unk* nand, const char* path, int* err, int file, int home); // inferred: exists
-extern "C" int fn_800A472C(SaveLoadMgr_unk* nand, unsigned long* length, int* err);   // inferred: file length
-extern "C" int fn_800A4794(SaveLoadMgr_unk* nand, const char* path, int size, int* err); // inferred: creates
-extern "C" int fn_800A4AD4(SaveLoadMgr_unk* nand, int size, int inodes, int* err);     // inferred: space check
-extern "C" int fn_800A4BE4(SaveLoadMgr_unk* nand, const char* path, int* err);         // inferred: opens
-extern "C" int fn_800A4E08(SaveLoadMgr_unk* nand, int* err);                           // inferred: closes
-extern "C" int fn_800A4F0C(SaveLoadMgr_unk* nand, const char* path, int* err);         // inferred: deletes
+extern "C" int fn_800A45D0(atn::NandManager* nand, const char* path, int* err, int file, int home); // inferred: exists
+extern "C" int fn_800A472C(atn::NandManager* nand, unsigned long* length, int* err);   // inferred: file length
+extern "C" int fn_800A4794(atn::NandManager* nand, const char* path, int size, int* err); // inferred: creates
+extern "C" int fn_800A4AD4(atn::NandManager* nand, int size, int inodes, int* err);     // inferred: space check
+extern "C" int fn_800A4BE4(atn::NandManager* nand, const char* path, int* err);         // inferred: opens
+extern "C" int fn_800A4E08(atn::NandManager* nand, int* err);                           // inferred: closes
+extern "C" int fn_800A4F0C(atn::NandManager* nand, const char* path, int* err);         // inferred: deletes
 extern "C" void fn_803B854C(char* name, int* size); // inferred: name and size of the save file
 extern "C" void fn_803B84DC(char* name);            // inferred: name of the save directory
 extern "C" int fn_800CB538(atn::SoundRef* sound);   // inferred: the sound is playing
@@ -1037,7 +1037,7 @@ void NewTitleTask::vf10() {
             fn_803B854C(name, &size);
             size += GameSaveBanner::sInstance->fn_803B97C8();
             if (lbl_8087EF68 != 0) {
-                lbl_8087EF68->m168 = 0;
+                lbl_8087EF68->mLastError = 0;
                 int err;
                 fn_800A4AD4(lbl_8087EF68, size, 2, &err);
             }

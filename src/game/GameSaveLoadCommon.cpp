@@ -31,9 +31,9 @@ extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" int lbl_8087DCC8; // inferred: some slot after the first one is used
 extern "C" int lbl_8087DCCC; // inferred: the first slot is used
 extern "C" int lbl_8087F434;
-extern "C" void fn_800A4BE4(SaveLoadMgr_unk* mgr, const char* name, void* work); // inferred: open
-extern "C" void fn_800A4D00(SaveLoadMgr_unk* mgr, void* buf, int size, int offset, void* work); // inferred: read
-extern "C" void fn_800A4E08(SaveLoadMgr_unk* mgr, void* work); // inferred: close
+extern "C" void fn_800A4BE4(atn::NandManager* mgr, const char* name, void* work); // inferred: open
+extern "C" void fn_800A4D00(atn::NandManager* mgr, void* buf, int size, int offset, void* work); // inferred: read
+extern "C" void fn_800A4E08(atn::NandManager* mgr, void* work); // inferred: close
 namespace atn {
 class Loader;
 }

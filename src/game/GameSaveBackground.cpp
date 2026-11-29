@@ -30,7 +30,7 @@ void GameSaveBackground::vf10() {
     if (m154) {
         if (lbl_8087EF68 == 0 || fn_800A4228(lbl_8087EF68, work2) == 0) {
             fn_803B8270();
-            if (lbl_8087EF68 != 0 && lbl_8087EF68->m168 != 0) {
+            if (lbl_8087EF68 != 0 && lbl_8087EF68->mLastError != 0) {
                 m15C = -1;
                 return;
             }
