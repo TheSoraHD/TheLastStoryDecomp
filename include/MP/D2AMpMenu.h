@@ -5,15 +5,6 @@
 #include "atn/LH_Binary.h"
 
 // inferred: render parameters (lbl_8087EFA8); only the colour cleared by the menu
-struct MpMenuColor_unk {
-    MpMenuColor_unk(float r, float g, float b, float a) : r(r), g(g), b(b), a(a) {}
-    float r, g, b, a;
-};
-struct MpMenuRender_unk {
-    unsigned char m00[0x3C];
-    MpMenuColor_unk m3C;
-};
-extern "C" MpMenuRender_unk* lbl_8087EFA8;
 
 namespace MP {
 

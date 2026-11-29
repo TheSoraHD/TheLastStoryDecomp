@@ -507,6 +507,7 @@ extern "C" MP::PacketPackMP* lbl_8087F61C; // inferred: instance of MP::PacketPa
 #include "MP/D2AMpMenuMessageList.h"
 #include "MP/D2AMpMenuFriendRoom.h"
 #include "MP/D2AMpMenuFriend.h"
+#include "MP/D2AMpMenu.h"
 #include "MP/MpLevel_unk.h"
 #include "game/ResHandle.h"
 
@@ -1349,30 +1350,6 @@ extern "C" void OSSleepTicks(long long ticks);
 #include "atn/net/NetRanking.h"
 
 namespace MP {
-// inferred: view of MP::D2AMpMenu (MP/D2AMpMenu.h declares lbl_8087EFA8 as MpMenuRender_unk, here it is
-// atn::RenderConfig: other views of RenderSetting_unk)
-class D2AMpMenu : public atn::Task {
-public:
-    struct Work_unk {
-        int m00;
-        int m04;
-        int m08;
-        int m0C;
-    };
-    void fn_804AF520(int state);
-    static D2AMpMenu* fn_804AE820(atn::Task* parent); // inferred: creates the instance
-    static D2AMpMenu* sInstance;
-    unsigned char m0048[0xBC - 0x48];
-    int mBC;
-    unsigned char m00C0[0xC8 - 0xC0];
-    int mC8;
-    unsigned char m00CC[0xD8 - 0xCC];
-    int mD8;
-    unsigned char m00DC[0xE8 - 0xDC];
-    int mE8;
-    unsigned char m00EC[0x299C - 0xEC];
-    Work_unk m299C;
-};
 class Text {
 public:
     static Text* fn_80505DD0(atn::Task* parent);

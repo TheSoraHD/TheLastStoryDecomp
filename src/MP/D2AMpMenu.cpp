@@ -1,6 +1,8 @@
 // MP/D2AMpMenu.cpp (0x804AE820-0x804B4C50): main multiplayer menu (title, match select, rankings) and
 // the rank mark task. Only part of the functions are reconstructed so far.
 #include "MP/D2AMpMenu.h"
+#include "atn/RenderSetting_unk.h"
+extern "C" RenderSetting_unk* lbl_8087EFA8; // inferred: render settings (atn::RenderConfig)
 #include "MP/MpCampMsgTable_unk.h"
 #include "MP/D2AMpMenuFriendRoom.h"
 #include "MP/D2AMpMenuFriend.h"
@@ -69,8 +71,8 @@ D2AMpMenu::D2AMpMenu(atn::Task* parent)
     : atn::Task(parent), mBC(0), mC4(0), mC8(0), mCC(-1), mD0(0), mD4(0), mD8(0), mDC(0), mE4(0), mE8(-1),
       m154(3) {
     int i;
-    MpMenuColor_unk color(0.0f, 0.0f, 0.0f, 0.0f);
-    lbl_8087EFA8->m3C = color;
+    RsColor_unk color(0.0f, 0.0f, 0.0f, 0.0f);
+    lbl_8087EFA8->m03C = color;
     mLists[0] = &mNear;
     mLists[1] = &mTop;
     mLists[2] = &mFriend;

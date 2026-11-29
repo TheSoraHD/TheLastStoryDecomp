@@ -4,6 +4,7 @@
 // take `const Key&` in the original; here Key*, as in include/atn/SoftKeyboardBase.h).
 #include "atn/SoftKeyboardU.h"
 #include "MP/SoftKeyboard.h"
+#include "game/MenuCommonTask.h"
 #include "MP/D2AMpMenu_unk.h"
 #include "MP/D2ACommonDialog.h"
 #include <boost/bind.hpp>
@@ -16,12 +17,7 @@ extern "C" int fn_8006BA30(); // inferred: language
 extern "C" int fn_800A58D0(void* pad, int port);
 extern "C" int fn_804F7F18();
 
-class MenuCommonTask;
 extern "C" void fn_804A53D4(MenuCommonTask* menu, int a, void* b, const MP::MpRect_unk* rect, int c);
-class MenuCommonTask {
-public:
-    static MenuCommonTask* sInstance;
-};
 
 // inferred: names of the players (see MP/D2AMpMenuFriend.cpp); only the name being entered
 struct SoftKeyboardPlayers_unk {
