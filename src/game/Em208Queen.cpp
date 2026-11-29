@@ -1,5 +1,6 @@
 #include "game/GameConfig_unk.h"
 #include "game/Em208Queen.h"
+#include "db/CharaIdTable_unk.h"
 #include "atn/RenderManager.h"
 #include "game/CharaManager.h"
 #include "game/PlayerTask.h"
@@ -118,7 +119,7 @@ inline gs::WarpPoint* FindRoutePlace3_unk(int id) {
 }
 // inferred: shows the battle message `id` with the name of the queen (as in game/Em309Ghoul.cpp)
 inline void ShowMessage_unk(Em208Queen* queen, wchar_t* text, int id) {
-    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(id), *(const wchar_t**)((char*)queen->m60 + 4));
+    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(id), queen->m60->mName);
     lbl_8087F048->fn_80109828(text);
 }
 // inferred: as AngleDiffDeg_unk of game/Em201ZanGurg.cpp
