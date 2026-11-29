@@ -21,12 +21,7 @@ extern "C" int fn_804DD280(MP::Manager2* s, int arg);
 extern "C" void fn_804DA3F4(MP::Manager2* s);
 extern "C" const wchar_t* fn_804FA88C(MP::Manager2* s, int value); // inferred: rank name
 
-// inferred: character table entry (see game/CharaTask.h)
-struct MpCharaInfo_unk {
-    int m00;
-    const wchar_t* mName;
-};
-extern "C" MpCharaInfo_unk* fn_8020924C(int id);
+#include "db/CharaIdTable_unk.h"
 
 typedef atn::Vector4_unk MpUV_unk; // inferred: texture rectangle
 extern "C" ItemParamEntry_unk* fn_80211480(int id);
@@ -593,7 +588,7 @@ void D2AMpMenuResult::fn_804C76EC() {
             continue;
         }
         atn::net::NetPlayerInfo_unk* slot = &lbl_8087F610->m358[player->mAid];
-        MpCharaInfo_unk* chara = fn_8020924C(player->mB0 + 700000);
+        CharaIdEntry_unk* chara = fn_8020924C(player->mB0 + 700000);
         int gain = fn_804E4D70(lbl_8087F610, player);
         int exp;
         if (player->mFlags.m30) {

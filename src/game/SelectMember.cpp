@@ -52,11 +52,7 @@ extern "C" unsigned char* fn_80216544(int type, int progress, int value);
 #include "game/PlayerTask.h"
 extern "C" PlayerManager* lbl_8087F8A0; // inferred: player manager
 extern "C" int fn_80219544(int name); // inferred: character id of a name id
-struct SelectMemberInfo_unk {
-    unsigned char m00[8];
-    int m08; // inferred: name text id
-};
-extern "C" SelectMemberInfo_unk* fn_8020924C(int id);
+#include "db/CharaIdTable_unk.h"
 CharaParam_unk fn_80134800(CharaStatus* status, int id, int kindA, int indexA, int itemA, int kindB, int indexB,
                            int itemB);
 
@@ -384,9 +380,9 @@ void SelectMember::fn_80572450() {
         pos = __GetPos_unk(mAnims[0], name);
         ((D2A_TaskInstance32_unk*)mAnims[1 + i])->SetValues1_unk("base_pos", *(atn::D2A_DrawRect*)&pos);
         Member_unk* member = &mMembers.mData[(unsigned int)i];
-        SelectMemberInfo_unk* info = fn_8020924C(fn_80219544(member->mId));
+        CharaIdEntry_unk* info = fn_8020924C(fn_80219544(member->mId));
         mAnims[1 + i]->mFlags &= ~4;
-        ((D2A_TaskInstance32_unk*)mAnims[1 + i])->SetText_unk("name(1)", (const wchar_t*)info->m08);
+        ((D2A_TaskInstance32_unk*)mAnims[1 + i])->SetText_unk("name(1)", info->mShortName);
         PlayerTask* chara = lbl_8087F8A0->fn_8054A33C(member->mId);
         CharaStatus* status = chara != 0 ? &chara->mStatus : Inventory::instance_->GetPlayerStatusInfo(member->mId);
         CharaParam_unk param = fn_80134800(status, member->mId, 0, 0, 0, 0, 0, 0);
