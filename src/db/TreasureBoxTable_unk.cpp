@@ -1,4 +1,5 @@
 #include "atn/Csv.h"
+#include "MP/Manager2.h"
 #include "atn/Memory.h"
 #include "db/ItemParam_unk.h"
 
@@ -11,12 +12,7 @@ extern "C" ItemParamEntry_unk* fn_80211480(int id); // inferred: item data by id
 extern "C" int fn_80206B9C(int id);                   // inferred: item test (db/WeaponParam_unk)
 extern "C" int fn_8020EF04(int id);                   // inferred: item test (db/EquipParam_unk)
 
-// inferred: multiplayer session (lbl_8087F610); only the member used here
-struct TreasureMpSession_unk {
-    unsigned char m000[0x540];
-    int mMode; // inferred: 0x540
-};
-extern "C" TreasureMpSession_unk* lbl_8087F610;
+extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
 
 // inferred: resource manager (lbl_8087F518): loads a whole file / releases it
 namespace atn {

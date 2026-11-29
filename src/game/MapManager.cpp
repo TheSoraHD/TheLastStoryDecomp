@@ -15,7 +15,10 @@ inline atn::Scene* ToScene_unk(MapArea* area) {
 
 extern "C" int fn_800709F4(void* bound, const atn::Sphere* sphere); // inferred: intersection test
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" int lbl_8087F610; // inferred: debug flag
+namespace MP {
+struct Manager2; // MP/Manager2.h
+}
+extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (null out of the multiplayer mode)
 // inferred: field data (lbl_8087F430) and its current map part
 extern "C" GameTask* lbl_8087F430;
 

@@ -44,7 +44,10 @@ extern "C" int lbl_8087DAA0 = 0x19C;
 // inferred: bullet data (db/SkillParam_unk)
 extern "C" SkillParam_unk* fn_80219E6C(int id);
 extern "C" GameUI* lbl_8087F490;
-extern "C" int lbl_8087F610;
+namespace MP {
+struct Manager2; // MP/Manager2.h
+}
+extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (null out of the multiplayer mode)
 // inferred: player (only the members used here)
 struct CrossbowPlayerInfo_unk {
     unsigned char m000[0x11C];

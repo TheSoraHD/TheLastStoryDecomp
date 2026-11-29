@@ -23,11 +23,13 @@ struct ArenaSlot_unk {
     int m00;
     int m04;
 };
-struct Arena_unk;
-extern "C" Arena_unk* lbl_8087F610;
-extern "C" int fn_804F5E38(Arena_unk* arena, unsigned char id);
-extern "C" ArenaSlot_unk* fn_804F5B08(Arena_unk* arena, unsigned char id);
-extern "C" void fn_804F5C9C(Arena_unk* arena, unsigned char id);
+namespace MP {
+struct Manager2; // MP/Manager2.h
+}
+extern "C" MP::Manager2* lbl_8087F610;
+extern "C" int fn_804F5E38(MP::Manager2* arena, unsigned char id);
+extern "C" ArenaSlot_unk* fn_804F5B08(MP::Manager2* arena, unsigned char id);
+extern "C" void fn_804F5C9C(MP::Manager2* arena, unsigned char id);
 
 #include "atn/net/Manager.h"
 extern "C" atn::net::Manager* lbl_8087F628;

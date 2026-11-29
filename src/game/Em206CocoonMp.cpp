@@ -49,9 +49,11 @@ extern "C" RenderSetting_unk* lbl_8087EFA8;
 extern "C" void PSMTXMultVec(const Mtx m, const atn::Vector3* src, atn::Vector3* dst);
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 // inferred: multiplayer session (lbl_8087F610, as in game/Em204MulueMp.cpp)
-struct MpSession_unk;
-extern "C" MpSession_unk* lbl_8087F610;
-extern "C" void fn_804DA48C(MpSession_unk* session, int arg);
+namespace MP {
+struct Manager2; // MP/Manager2.h
+}
+extern "C" MP::Manager2* lbl_8087F610;
+extern "C" void fn_804DA48C(MP::Manager2* session, int arg);
 
 // inferred: damage spheres of the body (table lbl_80746964; names invented)
 struct CocoonSphereDef_unk {

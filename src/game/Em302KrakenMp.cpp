@@ -49,9 +49,11 @@ extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Mod
 extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
 extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
 // inferred: multiplayer session (lbl_8087F610, as in game/Em305VampireMp.cpp)
-struct MpSession_unk;
-extern "C" MpSession_unk* lbl_8087F610;
-extern "C" void fn_804DA48C(MpSession_unk* session, int arg);
+namespace MP {
+struct Manager2; // MP/Manager2.h
+}
+extern "C" MP::Manager2* lbl_8087F610;
+extern "C" void fn_804DA48C(MP::Manager2* session, int arg);
 extern "C" GameTask* lbl_8087F430;
 extern "C" GameTask* fn_80121F00();
 

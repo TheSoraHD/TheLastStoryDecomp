@@ -54,10 +54,12 @@ extern "C" inline GameTask* fn_80121F00() {
     return lbl_8087F430;
 }
 // inferred: arena (lbl_8087F610)
-struct CannonArena_unk;
-extern "C" CannonArena_unk* lbl_8087F610;
-extern "C" int fn_804EB1AC(CannonArena_unk* arena); // inferred: nonzero while the battle runs
-extern "C" inline CannonArena_unk* fn_800F7F90() {
+namespace MP {
+struct Manager2; // MP/Manager2.h
+}
+extern "C" MP::Manager2* lbl_8087F610;
+extern "C" int fn_804EB1AC(MP::Manager2* arena); // inferred: nonzero while the battle runs
+extern "C" inline MP::Manager2* fn_800F7F90() {
     return lbl_8087F610;
 }
 // inferred: name invented (weak copy 0x803FAEB4)

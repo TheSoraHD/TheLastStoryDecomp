@@ -116,9 +116,11 @@ extern "C" bool* fn_802185F4(); // inferred: motions in use
 extern "C" void fn_80477694(atn::LH_MotionSet* set, const char* path);
 extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes the task
 // inferred: multiplayer session (lbl_8087F610)
-struct MpSession_unk;
-extern "C" MpSession_unk* lbl_8087F610;
-extern "C" int fn_804EB1AC(MpSession_unk* session);
+namespace MP {
+struct Manager2; // MP/Manager2.h
+}
+extern "C" MP::Manager2* lbl_8087F610;
+extern "C" int fn_804EB1AC(MP::Manager2* session);
 extern "C" int fn_8021446C(int index, int arg); // inferred: entry of the level equipment table
 
 // inferred: sound effects of the battle (names invented; 0 lock-on, 2 death, 4 crossbow selection)

@@ -691,8 +691,10 @@ extern "C" atn::Vector3 fn_805B81F0(const TownTask* town, int x, int z); // infe
 extern "C" double asin(double x);
 extern "C" int fn_800A58D0(void* pad, int port);             // inferred: classic controller connected
 extern "C" int fn_800A55D4(void* pad, int port, int button); // inferred: button held
-struct MpSession_unk;
-extern "C" MpSession_unk* lbl_8087F610; // inferred: multiplayer session (only tested against 0 here)
+namespace MP {
+struct Manager2; // MP/Manager2.h
+}
+extern "C" MP::Manager2* lbl_8087F610; // inferred: multiplayer session (only tested against 0 here)
 extern "C" atn::Vector3 lbl_807C7030;   // inferred: zero vector
 
 // inferred: the stick s left the direction of one of the last three frames (name invented)

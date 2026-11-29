@@ -42,9 +42,11 @@ extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button
 extern "C" WPad_unk* lbl_8087F018; // inferred: input manager
 extern "C" int DVDCheckDisk();
 // inferred: arena (lbl_8087F610)
-struct SysArena_unk;
-extern "C" SysArena_unk* lbl_8087F610;
-extern "C" void fn_804FB530(SysArena_unk* arena);
+namespace MP {
+struct Manager2; // MP/Manager2.h
+}
+extern "C" MP::Manager2* lbl_8087F610;
+extern "C" void fn_804FB530(MP::Manager2* arena);
 extern "C" atn::net::Manager* lbl_8087F628;
 // inferred: sound, bgm, movie and field pauses
 #include "atn/VideoTHP.h"

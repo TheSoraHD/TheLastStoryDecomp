@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "MP/Manager2.h"
 #include "atn/EffectManager.h"
 #include "macros.h"
 // inferred: file boundaries from the vtable/RTTI of gmk::DropItem, its own 0.0f in .sdata2 (0x808862C0) and
@@ -57,22 +58,15 @@ extern "C" int fn_8004ECC0(void* world, atn::Vector3* hit, const atn::Vector3& f
                            unsigned int flags, void* arg5, int arg6);
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-// inferred: arena (lbl_8087F610)
-struct DropArena_unk {
-    unsigned char m000[0x4FC];
-    int m4FC; // inferred: state
-    unsigned char m500[0x50C - 0x500];
-    int m50C;
-};
 struct DropArenaSlot_unk {
     int mId;
     int mArg;
 };
-extern "C" DropArena_unk* lbl_8087F610;
-extern "C" int fn_804F5E38(DropArena_unk* arena, unsigned char id);
-extern "C" DropArenaSlot_unk* fn_804F5B08(DropArena_unk* arena, unsigned char id);
-extern "C" void fn_804F5C9C(DropArena_unk* arena, unsigned char id);
-extern "C" void fn_804DB1C4(DropArena_unk* arena, PlayerTask* player, int count);
+extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
+extern "C" int fn_804F5E38(MP::Manager2* arena, unsigned char id);
+extern "C" DropArenaSlot_unk* fn_804F5B08(MP::Manager2* arena, unsigned char id);
+extern "C" void fn_804F5C9C(MP::Manager2* arena, unsigned char id);
+extern "C" void fn_804DB1C4(MP::Manager2* arena, PlayerTask* player, int count);
 extern "C" GameConfig_unk* lbl_8087F0A8;
 #include "atn/net/Manager.h"
 #include "db/ItemParam_unk.h"
@@ -434,7 +428,7 @@ void DropItem::vf14() {
     }
     if (lbl_8087F610 != 0) {
         bool ok = false;
-        if (lbl_8087F610->m4FC == 30 && lbl_8087F610->m50C < 5) {
+        if (lbl_8087F610->mState == 30 && lbl_8087F610->m50C < 5) {
             ok = true;
         }
         if (!ok) {
