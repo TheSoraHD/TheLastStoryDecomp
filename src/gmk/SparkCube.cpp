@@ -42,13 +42,6 @@ struct Manager2; // MP/Manager2.h
 }
 extern "C" MP::Manager2* lbl_8087F610; // inferred: arena mode
 
-// inferred: resource data of the spark model (atn::ModelBase::GetRes_unk): material names (names invented)
-struct SparkRes_unk {
-    unsigned char m00[0x30];
-    int mCount;           // 0x30
-    unsigned char m34[0x50 - 0x34];
-    const char* mNames[1]; // 0x50
-};
 
 // inferred: inlined here (the local static is shared with the out-of-line copy in CharaTask.cpp)
 inline CharaListeners_unk* fn_8014F8F4() {
@@ -122,9 +115,9 @@ int SparkCube::vf0C() {
         if (mId == 48000) {
             mColli.m20 = 0xF8;
         } else {
-            mFades.Resize_unk(((SparkRes_unk*)mSpark.GetRes_unk())->mCount, 0);
-            for (int i = 0; i < ((SparkRes_unk*)mSpark.GetRes_unk())->mCount; i++) {
-                mFades.mData[(unsigned int)i].fn_803EBD6C(&mSpark, ((SparkRes_unk*)mSpark.GetRes_unk())->mNames[i], 30, 30, 0.0f);
+            mFades.Resize_unk(mSpark.GetRes_unk()->m30, 0);
+            for (int i = 0; i < mSpark.GetRes_unk()->m30; i++) {
+                mFades.mData[(unsigned int)i].fn_803EBD6C(&mSpark, mSpark.GetRes_unk()->m50[i], 30, 30, 0.0f);
             }
         }
         return 1;
