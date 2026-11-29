@@ -583,7 +583,7 @@ void CosEditProtector::fn_801D6C1C(int cursor) {
         m88 = m84 - m8C;
     }
     if (mLists[2].mBase) {
-        atn::D2ATask_unk* task = mLists[2].mBase->GetTask();
+        atn::D2A_Task* task = mLists[2].mBase->GetTask();
         if (cursor >= 0 && cursor < m84) {
             int slot = list->mData[cursor].mSlot;
             if (slot == 0 || slot == 2) {

@@ -11,9 +11,9 @@ extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 
 // inferred: d2anime task functions (automatic names)
-extern "C" atn::D2ATask_unk* fn_801F3FF8(atn::Task* parent, const char* path, int arg);
-extern "C" void fn_801F4484(atn::D2ATask_unk* task);
-extern "C" void fn_801F465C(atn::D2ATask_unk* task, int arg);
+extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int arg);
+extern "C" void fn_801F4484(atn::D2A_Task* task);
+extern "C" void fn_801F465C(atn::D2A_Task* task, int arg);
 
 
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
@@ -62,7 +62,7 @@ int D3Anime::Load(int arg) {
     return 1;
 }
 
-D2ATask_unk* D3Anime::GetTask() const {
+D2A_Task* D3Anime::GetTask() const {
     if (mState == 1) {
         return 0;
     }

@@ -8,7 +8,7 @@
 class CharaStatus;
 struct NewCampPair_unk;
 namespace atn {
-struct D2ATask_unk;
+class D2A_Task;
 template <int N, int M>
 class D2A_TaskInstanceBase;
 }
@@ -60,7 +60,7 @@ public:
 
     void fn_801D3DF4();                                         // game/CosEditProtector.cpp
     void fn_801D463C(atn::D3Anime** out, CosEditList_unk* lists, int state, int a, int b);
-    void fn_801D4E74(int member, atn::D2ATask_unk* task, int mode); // game/CosEditProtector.cpp
+    void fn_801D4E74(int member, atn::D2A_Task* task, int mode); // game/CosEditProtector.cpp
 
     // game/CosEditItemList_unk.cpp (0x801D80A0)
     void fn_801D80BC(); // inferred: state 0
@@ -139,19 +139,19 @@ public:
     atn::D3Anime* mCampStatus;    // 0xB10: camp_status.d2a
     int mB14;
     atn::D3Anime* mSortBase;      // 0xB18: camp_sort.d2a
-    atn::D2ATask_unk* mCharaSelect;  // 0xB1C: camp_chara_select.d2a
-    atn::D2ATask_unk* mCharaSelect2; // 0xB20: camp_chara_select2.d2a
+    atn::D2A_Task* mCharaSelect;  // 0xB1C: camp_chara_select.d2a
+    atn::D2A_Task* mCharaSelect2; // 0xB20: camp_chara_select2.d2a
     atn::D3Anime* mBest;          // 0xB24: equip_best.d2a
     float mB28;
-    atn::D2ATask_unk* mBestTask;  // 0xB2C: equip_best.d2a
-    atn::D2ATask_unk* mNaked;     // 0xB30: equip_naked.d2a
+    atn::D2A_Task* mBestTask;  // 0xB2C: equip_best.d2a
+    atn::D2A_Task* mNaked;     // 0xB30: equip_naked.d2a
     std::vector<CosEditItem_unk> mB34[2]; // inferred: lists of the protectors and of the equipments
     std::vector<CosEditWeaponItem_unk> mB4C; // inferred: list of the weapons of a hand
     std::vector<CosEditWeaponItem_unk> mB58; // inferred: weapons worn by the party
     CosEditWeaponItem_unk mB64; // inferred: entry given back by fn_801DD12C
     int mB7C;
     int mB80;
-    atn::D2ATask_unk* mSort;      // 0xB84: camp_sort.d2a
+    atn::D2A_Task* mSort;      // 0xB84: camp_sort.d2a
     atn::D2A_TaskInstanceBase<32, 8>* mB88; // inferred: "equip_face.d2a"; deleted by vf28 (fn_800D2338)
     int mB8C;
     atn::D3Anime* mIconCursor;                // 0xB90: equip_color_icon_cursor.d2a

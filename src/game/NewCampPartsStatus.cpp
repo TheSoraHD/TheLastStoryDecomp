@@ -42,14 +42,14 @@ struct NewCampStatusD2A_unk : public atn::Task {
     float mSpeed;                        // 0x104
 };
 // inferred: pane setters of a page task (names invented)
-inline void SetTaskFloat_unk(atn::D2ATask_unk* task, const char* name, float value);
-inline void SetTaskText_unk(atn::D2ATask_unk* task, const char* name, const wchar_t* text);
+inline void SetTaskFloat_unk(atn::D2A_Task* task, const char* name, float value);
+inline void SetTaskText_unk(atn::D2A_Task* task, const char* name, const wchar_t* text);
 extern "C" NewCampStatusD2A_unk* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
 inline NewCampStatusD2A_unk* GetD2A_unk(atn::D3Anime* anime) {
     return (NewCampStatusD2A_unk*)anime->GetTask();
 }
 // inferred: functions on the d2anime task of a page (names unknown)
-extern "C" void fn_803DD160(atn::D2ATask_unk* task, int arg);
+extern "C" void fn_803DD160(atn::D2A_Task* task, int arg);
 
 extern "C" NewCampPartsPoint_unk fn_801F4E8C(atn::Task* layout, unsigned int hash);
 
@@ -105,7 +105,7 @@ struct NewCampStatusSkillInfo_unk {
 extern "C" NewCampStatusSkillInfo_unk* fn_8021AF50(int id);
 
 extern "C" void fn_804A5E40(MenuCommonTask* menu, int type, atn::Vector3 ofs, int id);
-extern "C" void fn_804A4AEC(atn::D2ATask_unk* task, CharaIdEntry_unk* item, int cols, int rows);
+extern "C" void fn_804A4AEC(atn::D2A_Task* task, CharaIdEntry_unk* item, int cols, int rows);
 
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 
@@ -148,11 +148,11 @@ inline void SetPaneFloat_unk(void* layout, const char* name, float value) {
 }
 // inferred: the layout (0x58) taken as a byte offset here and as the member in SetTaskText_unk: with the same
 // expression in both setters MWCC keeps task + 0x58 in a register across the calls (fn_80528310/454/574)
-inline void SetTaskFloat_unk(atn::D2ATask_unk* task, const char* name, float value) {
+inline void SetTaskFloat_unk(atn::D2A_Task* task, const char* name, float value) {
     unsigned int hash = fn_800DC6B4(name);
     fn_801FECE0((char*)task + 0x58, hash, value);
 }
-inline void SetTaskText_unk(atn::D2ATask_unk* task, const char* name, const wchar_t* text) {
+inline void SetTaskText_unk(atn::D2A_Task* task, const char* name, const wchar_t* text) {
     unsigned int hash = fn_800DC6B4(name);
     fn_801FEE08(((NewCampStatusD2A_unk*)task)->mLayout, hash, text);
 }
@@ -434,7 +434,7 @@ void NewCampPartsStatus::fn_80527938() {
         CharaStatus* status;
         NewCampStatusSet_unk& set = mSets[i];
         ((GameUICounter_unk*)&set.mSkills)->fn_803CF734();
-        atn::D2ATask_unk* base = mPages[i].mBase->GetTask();
+        atn::D2A_Task* base = mPages[i].mBase->GetTask();
         atn::D2AInstance_unk* param = mPages[i].mParam->GetTask();
         if (base == 0 || param == 0) {
             continue;
@@ -579,7 +579,7 @@ void NewCampPartsStatus::fn_80527938() {
     }
 }
 
-void NewCampPartsStatus::fn_80528310(atn::D2ATask_unk* base, CharaStatus* status, int skill, int* count,
+void NewCampPartsStatus::fn_80528310(atn::D2A_Task* base, CharaStatus* status, int skill, int* count,
                                      NewCampStatusSet_unk* set, int help) {
     if (status->fn_801346C8(skill)) {
         char name[0x20];
@@ -598,7 +598,7 @@ void NewCampPartsStatus::fn_80528310(atn::D2ATask_unk* base, CharaStatus* status
     }
 }
 
-void NewCampPartsStatus::fn_80528454(atn::D2ATask_unk* base, int* count, NewCampStatusSet_unk* set) {
+void NewCampPartsStatus::fn_80528454(atn::D2A_Task* base, int* count, NewCampStatusSet_unk* set) {
     char name[0x20];
     sprintf(name, "skillOn%02d", *count);
     SetTaskFloat_unk(base, name, 1.0f);
@@ -613,7 +613,7 @@ void NewCampPartsStatus::fn_80528454(atn::D2ATask_unk* base, int* count, NewCamp
     (*count)++;
 }
 
-void NewCampPartsStatus::fn_80528574(atn::D2ATask_unk* base, int* count, NewCampStatusSet_unk* set) {
+void NewCampPartsStatus::fn_80528574(atn::D2A_Task* base, int* count, NewCampStatusSet_unk* set) {
     char name[0x20];
     sprintf(name, "skillOn%02d", *count);
     SetTaskFloat_unk(base, name, 1.0f);

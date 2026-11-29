@@ -161,11 +161,11 @@ CosEditProtector::CosEditProtector(atn::Task* parent)
     (mEffectPalette = atn::D3Anime::Create(this, "data/d2anime/equip_effect_palette.d2a", 1))->fn_800D246C(1);
     (mEquipStatus = atn::D3Anime::Create(this, "data/d2anime/equip_status.d2a", 1))->fn_800D246C(1);
     (mCampStatus = atn::D3Anime::Create(this, "data/d2anime/camp_status.d2a", 1))->fn_800D246C(1);
-    (mSort = (atn::D2ATask_unk*)fn_801F3FF8(this, "/data/d2anime/camp_sort.d2a", 0))->fn_800D246C(1);
+    (mSort = (atn::D2A_Task*)fn_801F3FF8(this, "/data/d2anime/camp_sort.d2a", 0))->fn_800D246C(1);
     (mSortBase = atn::D3Anime::Create(this, "/data/d2anime/camp_sort.d2a", 1))->fn_800D246C(1);
-    (mCharaSelect = (atn::D2ATask_unk*)fn_801F3FF8(this, "/data/d2anime/camp_chara_select.d2a", 0))
+    (mCharaSelect = (atn::D2A_Task*)fn_801F3FF8(this, "/data/d2anime/camp_chara_select.d2a", 0))
         ->fn_800D246C(1);
-    (mCharaSelect2 = (atn::D2ATask_unk*)fn_801F3FF8(this, "/data/d2anime/camp_chara_select2.d2a", 0))
+    (mCharaSelect2 = (atn::D2A_Task*)fn_801F3FF8(this, "/data/d2anime/camp_chara_select2.d2a", 0))
         ->fn_800D246C(1);
     (mIconCursor = atn::D3Anime::Create(this, "data/d2anime/equip_color_icon_cursor.d2a", 1))->fn_800D246C(1);
     for (int i = 0; i < 9; i++) {
@@ -248,8 +248,8 @@ CosEditProtector::CosEditProtector(atn::Task* parent)
     }
     (mBest = atn::D3Anime::Create(this, "/data/d2anime/equip_best.d2a", 1))->fn_800D246C(1);
     mB28 = 0.0f;
-    (mBestTask = (atn::D2ATask_unk*)fn_801F3FF8(this, "/data/d2anime/equip_best.d2a", 0))->fn_800D246C(1);
-    (mNaked = (atn::D2ATask_unk*)fn_801F3FF8(this, "/data/d2anime/equip_naked.d2a", 0))->fn_800D246C(1);
+    (mBestTask = (atn::D2A_Task*)fn_801F3FF8(this, "/data/d2anime/equip_best.d2a", 0))->fn_800D246C(1);
+    (mNaked = (atn::D2A_Task*)fn_801F3FF8(this, "/data/d2anime/equip_naked.d2a", 0))->fn_800D246C(1);
     m46C = atn::Vector3(10.0f, 15.0f, -30.0f);
     m7C = 0;
     m5C.vf0C("camera/ui/weapon_board_camera.xsca");
@@ -572,7 +572,7 @@ inline void SetTaskColor_unk(void* task, const char* name, int index, float valu
     fn_801FEDBC(&((atn::D2A_Task*)task)->mData.m10, fn_800DC6B4(name), index, value);
 }
 // inferred: text of the layout of a d2anime task (the layout address is taken after the hash)
-inline void SetText_unk(atn::D2ATask_unk* task, const char* name, const wchar_t* text) {
+inline void SetText_unk(atn::D2A_Task* task, const char* name, const wchar_t* text) {
     fn_801FEE08(&((atn::D2A_Task*)task)->mData.m10, fn_800DC6B4(name), text);
 }
 extern "C" const wchar_t* fn_80116FC0(int a, int id); // inferred: system text
@@ -879,7 +879,7 @@ void CosEditProtector::vf64() {
     if (member >= 0) {
         CharaStatus* status =
             IsGuest_unk(chara) ? chara->GetStatus_unk() : Inventory::instance_->GetPlayerStatusInfo(member);
-        atn::D2ATask_unk* task = mEquipStatus != 0 ? mEquipStatus->GetTask() : 0;
+        atn::D2A_Task* task = mEquipStatus != 0 ? mEquipStatus->GetTask() : 0;
         if (task != 0) {
             atn::D2A_DrawRect pos;
             pos = GetPaneRect_unk(task, "null_status");
@@ -921,7 +921,7 @@ void CosEditProtector::vf64() {
                 fn_805112A8(&m50[mB8C], mPalettes[i], atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f),
                             "reference");
                 if (mColorSelect != 0 && mColorSelect->GetTask() != 0) {
-                    atn::D2ATask_unk* select = mColorSelect->GetTask();
+                    atn::D2A_Task* select = mColorSelect->GetTask();
                     char name[0x40];
                     sprintf(name, "palette%02d", i);
                     atn::D2A_DrawRect rect = GetPaneRect_unk(select, name);
@@ -1483,11 +1483,11 @@ static inline void UVAssign_unk(CosEditUV_unk& dst, const CosEditUV_unk& src) {
     dst = src;
 }
 // inferred: the layout taken before the hash (name invented)
-static inline void SetItemText_unk(atn::D2ATask_unk* task, const char* name, const wchar_t* text) {
+static inline void SetItemText_unk(atn::D2A_Task* task, const char* name, const wchar_t* text) {
     void* layout = &((atn::D2A_Task*)task)->mData.m10;
     fn_801FEE08(layout, fn_800DC6B4(name), text);
 }
-void CosEditProtector::fn_801D4E74(int member, atn::D2ATask_unk* task, int mode) {
+void CosEditProtector::fn_801D4E74(int member, atn::D2A_Task* task, int mode) {
     if (task != 0) {
         CosEditUV_unk uv;
         std::basic_string<wchar_t> name;
