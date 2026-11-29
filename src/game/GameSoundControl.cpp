@@ -9,6 +9,8 @@
 #include "game/Input_unk.h"
 #include "game/GameConfig_unk.h"
 #include "game/MapTask.h"
+#include "Event/Manager.h"
+#include "Event/Sequence.h"
 
 // inferred: stream of the field (two at Field_unk::m5620/m5624); names invented
 struct FieldStream_unk {
@@ -51,13 +53,6 @@ namespace Event {
 class Manager;
 }
 extern "C" Event::Manager* lbl_8087F540;
-struct Unk8087F540_unk {
-    unsigned char m00[0x70];
-    struct {
-        unsigned char m000[0x194];
-        int m194;
-    }* m70;
-};
 extern "C" GameConfig_unk* lbl_8087F0A8;
 
 // inferred: global checks (names invented)
@@ -136,8 +131,8 @@ void GameSoundControl::vf10() {
     Field_unk* field = lbl_8087F430;
     int quiet = 0;
     if (field != 0) {
-        if (field->m54E4 == 8 && lbl_8087F540 != 0 && ((Unk8087F540_unk*)lbl_8087F540)->m70 != 0 &&
-            ((Unk8087F540_unk*)lbl_8087F540)->m70->m194 != 10) {
+        if (field->m54E4 == 8 && lbl_8087F540 != 0 && lbl_8087F540->m70 != 0 &&
+            lbl_8087F540->m70->m194 != 10) {
             FieldStream_unk* s = field->m5620;
             if (s->m48 != 0 && STREAM_ENDING(s)) {
                 quiet = 1;
@@ -271,20 +266,6 @@ extern "C" int fn_803CE154() {
     return 0x2D5000;
 }
 
-// inferred: area of the multiplayer room (lbl_8087F540->m70->m58, packed bytes)
-struct MpRoomId_unk {
-    unsigned short mRoom; // inferred
-    unsigned char mArea;
-    unsigned char mSub;
-};
-struct MpRoom_unk {
-    unsigned char m00[0x58];
-    MpRoomId_unk m58;
-};
-struct MpManager_unk {
-    unsigned char m00[0x70];
-    MpRoom_unk* m70;
-};
 
 // inferred: the map is a battle map (area 1, or area 2 rooms 0x10 / 0x44-1)
 extern "C" int fn_803CE160(int area, int room, int sub) {
@@ -295,14 +276,11 @@ extern "C" int fn_803CE160(int area, int room, int sub) {
             room = ((GameTask*)lbl_8087F430)->GetCurrentMap()->mId;
             sub = ((GameTask*)lbl_8087F430)->GetCurrentMap()->mSubId;
         } else if (lbl_8087F540 != 0) {
-            MpRoom_unk* r = ((MpManager_unk*)lbl_8087F540)->m70;
+            Event::Sequence* r = lbl_8087F540->m70; // inferred: the running event
             if (r != 0) {
-                MpRoomId_unk id1 = r->m58;
-                MpRoomId_unk id2 = r->m58;
-                MpRoomId_unk id3 = r->m58;
-                area = id1.mArea;
-                room = id2.mRoom;
-                sub = id3.mSub;
+                area = r->GetState_unk().m02;
+                room = r->GetState_unk().m00;
+                sub = r->GetState_unk().m03;
             } else {
                 return 0;
             }
@@ -330,14 +308,11 @@ extern "C" int fn_803CE278(int area, int room, int sub) {
             room = ((GameTask*)lbl_8087F430)->GetCurrentMap()->mId;
             sub = ((GameTask*)lbl_8087F430)->GetCurrentMap()->mSubId;
         } else if (lbl_8087F540 != 0) {
-            MpRoom_unk* r = ((MpManager_unk*)lbl_8087F540)->m70;
+            Event::Sequence* r = lbl_8087F540->m70; // inferred: the running event
             if (r != 0) {
-                MpRoomId_unk id1 = r->m58;
-                MpRoomId_unk id2 = r->m58;
-                MpRoomId_unk id3 = r->m58;
-                area = id1.mArea;
-                room = id2.mRoom;
-                sub = id3.mSub;
+                area = r->GetState_unk().m02;
+                room = r->GetState_unk().m00;
+                sub = r->GetState_unk().m03;
             } else {
                 return 1;
             }
