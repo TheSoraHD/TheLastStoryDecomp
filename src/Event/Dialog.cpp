@@ -118,49 +118,6 @@ union DialogKey_unk {
 
 // inferred: m184 and m190 are lip sync data (atn/LipSync_unk.h); m184 is passed to DialogHead::fn_80227F78
 
-// inferred: event data (the actors and the command lists)
-struct DialogCmd_unk;
-template <class T>
-struct DialogList_unk {
-    bool IsValid_unk(int i) { return 0 <= i && i < mCount; }
-    T* Get_unk(int i) { return IsValid_unk(i) ? mData[i].mPtr : 0; }
-    struct Entry {
-        T* mPtr;
-        int m04;
-    };
-    Entry* mData;
-    int mCount;
-};
-struct DialogCmd_unk {
-    unsigned char m00[0x2C];
-    ActionParam_unk* m2C;
-    int m30;
-    ActionParam_unk* GetParam_unk(int n) { return m30 > n ? &m2C[n] : 0; }
-};
-struct DialogGroup_unk {
-    unsigned char m00[0xC];
-    int mC; // inferred: type (0x29: dialog)
-    unsigned char m10[0x14 - 0x10];
-    DialogList_unk<DialogCmd_unk> m14;
-};
-struct DialogTrack_unk {
-    unsigned char m00[0xC];
-    int mC; // inferred: type (4: actor track)
-    unsigned char m10[0x18 - 0x10];
-    DialogList_unk<DialogGroup_unk> m18;
-};
-struct DialogScene2_unk {
-    unsigned char m00[0x3C];
-    DialogList_unk<DialogTrack_unk> m3C;
-};
-struct DialogEvent_unk {
-    unsigned char m000[0xB8];
-    DialogList_unk<DialogScene2_unk> mB8;
-    unsigned char m0C0[0x164 - 0xC0];
-    Actor* m164;
-    int m168;
-};
-
 static const char* const sSound = "SE_UICOM_027";
 static const DialogPos_unk sPos[4] = {{0.07f, 0.645f, 1}, {0.9f, 0.645f, 2}, {0.6f, 0.4f, 1}, {0.3f, 0.2f, 1}};
 
