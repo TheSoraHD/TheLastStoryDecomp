@@ -5,6 +5,7 @@
 #include "atn/Camera_unk.h"
 #include "game/ResHandle.h"
 #include "std/new.h"
+#include "game/NewCampPair_unk.h"
 
 // inferred: the resource handle of ResHandle.h without its zeroing constructor (the constructor of
 // CosEditBase zeroes mAA0 in its body, 0x801CCE50)
@@ -23,11 +24,6 @@ class CharaTask;
 struct OptionParts_unk;
 class CostumeEditChara;
 
-// inferred: party member shown by the costume menu (entry of the parent's list); names invented
-struct CosEditMember_unk {
-    int mId;          // 0x00: inferred: compared with CostumeEditChara::mFace
-    CharaTask* mChara; // 0x04
-};
 
 // inferred: list of one page of the menu (equipment, color or parts): 13 rows, a base and a scroll bar
 struct CosEditList_unk {
@@ -102,9 +98,9 @@ public:
 
     void fn_801CD648(); // inferred: rotation and visibility of the characters
     void fn_801CDA00(CosEditList_unk* list); // inferred: places a list
-    CosEditMember_unk* fn_801CDD9C(int step); // inferred: member next to the selected one
-    void fn_801CDE14(CosEditMember_unk* member, int dir); // inferred: scrolls to `member`
-    void fn_801CE148(CosEditMember_unk* member); // inferred: creates the characters around `member`
+    NewCampPair_unk* fn_801CDD9C(int step); // inferred: member next to the selected one
+    void fn_801CDE14(NewCampPair_unk* member, int dir); // inferred: scrolls to `member`
+    void fn_801CE148(NewCampPair_unk* member); // inferred: creates the characters around `member`
     int fn_801CE4CC();  // inferred: the main character is loading its equipment
     void fn_801CE518(); // inferred: removes the characters
     void fn_801CE5B0(int b, int c);
@@ -133,7 +129,7 @@ public:
     float mF8;
     int mFC;
     int m100;                     // inferred: selected member
-    CosEditMember_unk* m104;      // inferred: member being shown
+    NewCampPair_unk* m104;      // inferred: member being shown
     CosEditList_unk mLists[3];    // 0x108
     int m1E0;                     // inferred: list of the members (parent 0x1224 or 0x1268)
     int m1E4;

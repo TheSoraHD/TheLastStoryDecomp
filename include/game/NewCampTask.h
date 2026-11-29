@@ -29,13 +29,9 @@ class NewCampPartsGmk;
 #include "atn/LH_Binary.h"
 #include "atn/ResRef_unk.h"
 #include "game/ResHandle.h"
+#include "game/NewCampPair_unk.h"
 
 // inferred: (id, value) pair of the camp (0x8 bytes, fn_80530384); names invented
-struct NewCampPair_unk {
-    NewCampPair_unk() : mId(0), m04(0) {} // inferred: weak copy 0x8052AFF0 (sNullPair is built by __sinit)
-    int mId;
-    CharaTask* m04; // inferred: character of the member (PlayerManager::fn_8054A33C)
-};
 
 // inferred: what the camp opens with (GameTask::fn_8036E494; -1: none); names invented
 struct NewCampOpen_unk {

@@ -484,9 +484,9 @@ void CosEditProtector::vf28() {
 void CosEditProtector::vf30() {
     m100 = 0;
     if (m1E0 == 0) {
-        m104 = (CosEditMember_unk*)((char*)m48 + 0x1228);
+        m104 = &((NewCampTask*)m48)->m1224.mData[0];
     } else {
-        m104 = (CosEditMember_unk*)((char*)m48 + 0x126C);
+        m104 = &((NewCampTask*)m48)->m1268.mData[0];
     }
     fn_801CE518();
     mE0 = 0.0f;
@@ -1304,7 +1304,7 @@ void CosEditProtector::vf2C() {
                 }
             }
             if (dir != 0) {
-                CosEditMember_unk* member = fn_801CDD9C(dir);
+                NewCampPair_unk* member = fn_801CDD9C(dir);
                 if (member != 0 && member->mId != mChara[0]->mFace) {
                     fn_801CDE14(member, dir);
                     fn_80117228(10);
