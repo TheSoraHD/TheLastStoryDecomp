@@ -20,39 +20,39 @@ void* memcpy(void* dst, const void* src, unsigned long n);
 void* memset(void* dst, int c, unsigned long n);
 char* strrchr(const char* s, int c); // inferred: strrchr
 
-void* NANDGetUserData(const atn::NandBlock_unk* block);
-void NANDSetUserData(atn::NandBlock_unk* block, void* data);
+void* NANDGetUserData(const NANDCommandBlock* block);
+void NANDSetUserData(NANDCommandBlock* block, void* data);
 void NANDSetAutoErrorMessaging(int on);
 int NANDGetHomeDir(char* path);
-int NANDGetLength(atn::NandFileInfo_unk* info, unsigned long* length);
-int NANDOpen(const char* path, atn::NandFileInfo_unk* info, unsigned char mode);
-int NANDSeek(atn::NandFileInfo_unk* info, int offset, int whence);
-int NANDWrite(atn::NandFileInfo_unk* info, const void* buf, unsigned long size);
-int NANDClose(atn::NandFileInfo_unk* info);
-typedef void (*NandCallback_unk)(int result, atn::NandBlock_unk* block);
-int NANDOpenAsync(const char* path, atn::NandFileInfo_unk* info, unsigned char mode, NandCallback_unk cb,
-                  atn::NandBlock_unk* block);
-int NANDCloseAsync(atn::NandFileInfo_unk* info, NandCallback_unk cb, atn::NandBlock_unk* block);
-int NANDSeekAsync(atn::NandFileInfo_unk* info, int offset, int whence, NandCallback_unk cb,
-                  atn::NandBlock_unk* block);
-int NANDReadAsync(atn::NandFileInfo_unk* info, void* buf, unsigned long size, NandCallback_unk cb,
-                  atn::NandBlock_unk* block);
-int NANDWriteAsync(atn::NandFileInfo_unk* info, const void* buf, unsigned long size, NandCallback_unk cb,
-                   atn::NandBlock_unk* block);
+int NANDGetLength(NANDFileInfo* info, unsigned long* length);
+int NANDOpen(const char* path, NANDFileInfo* info, unsigned char mode);
+int NANDSeek(NANDFileInfo* info, int offset, int whence);
+int NANDWrite(NANDFileInfo* info, const void* buf, unsigned long size);
+int NANDClose(NANDFileInfo* info);
+typedef void (*NandCallback_unk)(int result, NANDCommandBlock* block);
+int NANDOpenAsync(const char* path, NANDFileInfo* info, unsigned char mode, NandCallback_unk cb,
+                  NANDCommandBlock* block);
+int NANDCloseAsync(NANDFileInfo* info, NandCallback_unk cb, NANDCommandBlock* block);
+int NANDSeekAsync(NANDFileInfo* info, int offset, int whence, NandCallback_unk cb,
+                  NANDCommandBlock* block);
+int NANDReadAsync(NANDFileInfo* info, void* buf, unsigned long size, NandCallback_unk cb,
+                  NANDCommandBlock* block);
+int NANDWriteAsync(NANDFileInfo* info, const void* buf, unsigned long size, NandCallback_unk cb,
+                   NANDCommandBlock* block);
 // inferred: NANDCheckAsync
 int NANDCheckAsync(unsigned long blocks, unsigned long inodes, unsigned int* answer, NandCallback_unk cb,
-                atn::NandBlock_unk* block);
+                NANDCommandBlock* block);
 // inferred: NANDSafeOpenAsync
-int NANDSimpleSafeOpenAsync(const char* path, atn::NandFileInfo_unk* info, unsigned char mode, void* buf, unsigned long size,
-                NandCallback_unk cb, atn::NandBlock_unk* block);
-int NANDSafeCancelAsync_unk(atn::NandFileInfo_unk* info, NandCallback_unk cb, atn::NandBlock_unk* block); // nand/NANDOpenClose.c
-int NANDSimpleSafeCloseAsync(atn::NandFileInfo_unk* info, NandCallback_unk cb, atn::NandBlock_unk* block); // inferred: close (read)
+int NANDSimpleSafeOpenAsync(const char* path, NANDFileInfo* info, unsigned char mode, void* buf, unsigned long size,
+                NandCallback_unk cb, NANDCommandBlock* block);
+int NANDSafeCancelAsync_unk(NANDFileInfo* info, NandCallback_unk cb, NANDCommandBlock* block); // nand/NANDOpenClose.c
+int NANDSimpleSafeCloseAsync(NANDFileInfo* info, NandCallback_unk cb, NANDCommandBlock* block); // inferred: close (read)
 int NANDCreateAsync(const char* path, unsigned char perm, unsigned char attr, NandCallback_unk cb,
-                atn::NandBlock_unk* block); // inferred: NANDCreateAsync
+                NANDCommandBlock* block); // inferred: NANDCreateAsync
 int NANDCreateDirAsync(const char* path, unsigned char perm, unsigned char attr, NandCallback_unk cb,
-                atn::NandBlock_unk* block); // inferred: NANDCreateDirAsync
-int NANDMoveAsync(const char* from, const char* to, NandCallback_unk cb, atn::NandBlock_unk* block); // inferred: NANDMoveAsync
-int NANDDeleteAsync(const char* path, NandCallback_unk cb, atn::NandBlock_unk* block); // inferred: NANDDeleteAsync
+                NANDCommandBlock* block); // inferred: NANDCreateDirAsync
+int NANDMoveAsync(const char* from, const char* to, NandCallback_unk cb, NANDCommandBlock* block); // inferred: NANDMoveAsync
+int NANDDeleteAsync(const char* path, NandCallback_unk cb, NANDCommandBlock* block); // inferred: NANDDeleteAsync
 int NANDGetType(const char* path, unsigned char* type); // inferred: NANDGetType
 int NANDGetCurrentDir(char* path);                            // inferred: NANDGetCurrentDir
 int NANDChangeDir(const char* path);                      // inferred: NANDChangeDir
@@ -92,27 +92,27 @@ extern "C" {
 NandManager* lbl_8087EF68;
 }
 
-static void CheckDone_unk(int result, NandBlock_unk* block) {
+static void CheckDone_unk(int result, NANDCommandBlock* block) {
     ((NandManager*)NANDGetUserData(block))->fn_800A500C(result, 3);
 }
 
-static void CreateDone_unk(int result, NandBlock_unk* block) {
+static void CreateDone_unk(int result, NANDCommandBlock* block) {
     ((NandManager*)NANDGetUserData(block))->fn_800A500C(result, 5);
 }
 
-static void SafeOpenDone_unk(int result, NandBlock_unk* block) {
+static void SafeOpenDone_unk(int result, NANDCommandBlock* block) {
     ((NandManager*)NANDGetUserData(block))->fn_800A500C(result, 7);
 }
 
-static void OpenDone_unk(int result, NandBlock_unk* block) {
+static void OpenDone_unk(int result, NANDCommandBlock* block) {
     ((NandManager*)NANDGetUserData(block))->fn_800A500C(result, 9);
 }
 
-static void ReadDone_unk(int result, NandBlock_unk* block) {
+static void ReadDone_unk(int result, NANDCommandBlock* block) {
     ((NandManager*)NANDGetUserData(block))->fn_800A500C(result, 13);
 }
 
-static void WriteDone_unk(int result, NandBlock_unk* block) {
+static void WriteDone_unk(int result, NANDCommandBlock* block) {
     ((NandManager*)NANDGetUserData(block))->fn_800A500C(result, 15);
 }
 
@@ -126,27 +126,27 @@ inline int NandManager::ReadAsync_unk(void* data, int size) {
     return NANDReadAsync(&mFile, data, size, ReadDone_unk, &mBlock);
 }
 
-static void ReadCloseDone_unk(int result, NandBlock_unk* block) {
+static void ReadCloseDone_unk(int result, NANDCommandBlock* block) {
     ((NandManager*)NANDGetUserData(block))->fn_800A500C(result, 17);
 }
 
-static void CloseDone_unk(int result, NandBlock_unk* block) {
+static void CloseDone_unk(int result, NANDCommandBlock* block) {
     ((NandManager*)NANDGetUserData(block))->fn_800A500C(result, 19);
 }
 
-static void SeekDone_unk(int result, NandBlock_unk* block) {
+static void SeekDone_unk(int result, NANDCommandBlock* block) {
     ((NandManager*)NANDGetUserData(block))->fn_800A500C(result, 11);
 }
 
-static void SafeCloseDone_unk(int result, NandBlock_unk* block) {
+static void SafeCloseDone_unk(int result, NANDCommandBlock* block) {
     ((NandManager*)NANDGetUserData(block))->fn_800A500C(result, 21);
 }
 
-static void DeleteDone_unk(int result, NandBlock_unk* block) {
+static void DeleteDone_unk(int result, NANDCommandBlock* block) {
     ((NandManager*)NANDGetUserData(block))->fn_800A500C(result, 23);
 }
 
-static void MoveDone_unk(int result, NandBlock_unk* block) {
+static void MoveDone_unk(int result, NANDCommandBlock* block) {
     ((NandManager*)NANDGetUserData(block))->fn_800A500C(result, 25);
 }
 
@@ -1002,7 +1002,7 @@ void NandManager::fn_800A500C(int result, int step) {
 // inferred: writes `data` at `offset` of a file of the home folder at once (used by the friend
 // list, 0x8050EBC8)
 extern "C" int fn_800A5218(const char* path, int offset, const void* data, int size) {
-    NandFileInfo_unk info;
+    NANDFileInfo info;
     char cur[0x40];
     char home[0x40];
     char full[0x40];
@@ -1073,10 +1073,10 @@ extern "C" int fn_800A5218(const char* path, int offset, const void* data, int s
 // inferred: synchronous read of a file. No caller is left in the game (stripped by the linker):
 // only its two strings remain in the pool, after the "/" of fn_800A5218. Body and name invented.
 extern "C" void OSPanic(const char* file, int line, const char* msg, ...);
-extern "C" int NANDRead(NandFileInfo_unk* info, void* buf, unsigned long size);
+extern "C" int NANDRead(NANDFileInfo* info, void* buf, unsigned long size);
 
 int Stripped1_unk(const char* path, void* buf, int size) {
-    NandFileInfo_unk info;
+    NANDFileInfo info;
     if (NANDOpen(path, &info, 1) != 0) {
         OSPanic("atn_nand.cpp", 0, "[NAND] Couldn't open a file.");
         return 0;

@@ -1,3 +1,4 @@
+#include "sdk/nand.h"
 // game/GameSaveLoadCommon.cpp: the slot list of the save/load menus (GameSaveLoadCommon) and the
 // file name helpers of GameSaveLoadBackgroundCommon. A file of its own: fn_803B8160 of
 // GameSaveLoadBackgroundCommon.cpp calls fn_803B83A4 out of line while the functions here inline it,
@@ -13,19 +14,13 @@ extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 extern "C" int sprintf(char* dst, const char* fmt, ...);
 
 // inferred: NAND file info (0xA0 bytes reserved on the stack)
-struct NandFileInfo_unk {
-    unsigned char m00[0xA0];
-};
-struct NandStatus_unk {
-    unsigned char m00[0x8];
-};
 extern "C" int NANDGetHomeDir(char* out);
-extern "C" int NANDGetStatus(const char* path, NandStatus_unk* stat);
-extern "C" int NANDSeek(NandFileInfo_unk* info, int offset, int whence);
-extern "C" int NANDRead(NandFileInfo_unk* info, void* buf, unsigned int len);
+extern "C" int NANDGetStatus(const char* path, NANDStatus* stat);
+extern "C" int NANDSeek(NANDFileInfo* info, int offset, int whence);
+extern "C" int NANDRead(NANDFileInfo* info, void* buf, unsigned int len);
 // inferred: NANDSafeOpen / NANDSafeClose
-extern "C" int NANDSimpleSafeOpen(const char* path, NandFileInfo_unk* info, unsigned char mode, void* buf, unsigned int len);
-extern "C" int NANDSimpleSafeClose(NandFileInfo_unk* info);
+extern "C" int NANDSimpleSafeOpen(const char* path, NANDFileInfo* info, unsigned char mode, void* buf, unsigned int len);
+extern "C" int NANDSimpleSafeClose(NANDFileInfo* info);
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" int lbl_8087DCC8; // inferred: some slot after the first one is used
@@ -126,7 +121,7 @@ static inline bool GetSaveFileName_unk(char* name, int* offset, int slot) {
 
 void GameSaveLoadCommon::fn_803B85EC() {
     unsigned char header[0xC0] __attribute__((aligned(32)));
-    NandFileInfo_unk info;
+    NANDFileInfo info;
     char name[0x100];
     char home[0x40];
     unsigned char buffer[0x8000] __attribute__((aligned(32)));
@@ -264,7 +259,7 @@ int GameSaveLoadCommon::fn_803B87A8() {
 
 // inferred: nonzero if `path` exists in the NAND
 extern "C" int fn_803B8AC4(const char* path) {
-    NandStatus_unk stat;
+    NANDStatus stat;
     if (lbl_8087F0A8->m198 != 0) {
         return 0;
     }

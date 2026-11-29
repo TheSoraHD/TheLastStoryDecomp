@@ -2,18 +2,12 @@
 #define ATN_NANDMANAGER_H
 
 #include "atn/Task.h"
+#include "sdk/nand.h"
 
 namespace atn {
 
 class D2A_Task;
 
-// NAND command block and file information of the SDK (sizes from the layout below)
-struct NandBlock_unk {
-    unsigned char m00[0xBC];
-};
-struct NandFileInfo_unk {
-    unsigned char m00[0x8C];
-};
 
 // inferred from __vt__Q23atn11NandManager (0x80778A9C) and the RTTI name; real file atn_nand.cpp
 // (string in its pool). Saves and loads files of the NAND asynchronously, one step per frame,
@@ -57,8 +51,8 @@ public:
     int mErrorCode;      // 0x16C
     int mWait;           // 0x170: inferred: frames before the save starts
     int mIdle;           // 0x174: inferred: frames before the icon is hidden
-    NandBlock_unk mBlock;       // 0x178
-    NandFileInfo_unk mFile;     // 0x234
+    NANDCommandBlock mBlock;       // 0x178
+    NANDFileInfo mFile;         // 0x234
     unsigned char mBuffer[0x8000]; // 0x2C0
     D2A_Task* mIcon;            // 0x82C0: inferred: saving icon
     unsigned char m82C4[0x82E0 - 0x82C4];
