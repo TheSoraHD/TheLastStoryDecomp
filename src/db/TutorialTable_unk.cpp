@@ -60,8 +60,8 @@ extern "C" void fn_8021ED08() {
             void* font = lbl_8087EEC8;
             fn_8006F5E8(font, &text, csv.fn_8005B9CC());
             entry->m08 = text.c_str();
-            entry->m28 = csv.fn_8005B9CC();
-            entry->mA8 = fn_800DC1DC(csv.fn_8005B9CC());
+            entry->mName = csv.fn_8005B9CC();
+            entry->mCategory = fn_800DC1DC(csv.fn_8005B9CC());
             font = lbl_8087EEC8;
             fn_8006F5E8(font, &text, csv.fn_8005B9CC());
             entry->mAC = text.c_str();

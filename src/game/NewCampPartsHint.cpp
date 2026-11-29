@@ -50,7 +50,7 @@ extern "C" void fn_805114D4(atn::D3AnimeInstance* anime, int a, int b, float c, 
 // inferred: field (lbl_8087F430)
 extern "C" GameTask* lbl_8087F430;
 extern "C" int fn_8021F094();                      // inferred: number of tutorials
-extern "C" NewCampTutorial_unk* fn_8021F0D4(int index); // inferred: tutorial entry
+#include "db/TutorialTable_unk.h"
 
 extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text
 
@@ -248,8 +248,8 @@ inline void NewCampPartsHint::ReadList_unk() {
     mList.clear();
     int count = fn_8021F094();
     for (int i = 0; i < count; i++) {
-        NewCampTutorial_unk* tutorial = fn_8021F0D4(i);
-        if (tutorial != 0 && lbl_8087F430->fn_80370174(tutorial->mFlag) > 0 && tutorial->mCategory < 7 &&
+        TutorialEntry_unk* tutorial = fn_8021F0D4(i);
+        if (tutorial != 0 && lbl_8087F430->fn_80370174(tutorial->mId) > 0 && tutorial->mCategory < 7 &&
             (kind < 0 || tutorial->mCategory == kind)) {
             mList.push_back(tutorial);
         }
@@ -420,16 +420,16 @@ void NewCampPartsHint::fn_80515F28(int mode) {
     case 2:
         fn_80516544();
         if (mCursor < (int)mList.size()) {
-            NewCampTutorial_unk* tutorial = mList[mCursor];
-            if (tutorial->mSeen != 0) {
+            TutorialEntry_unk* tutorial = mList[mCursor];
+            if (tutorial->m04 != 0) {
                 m128 = 1;
                 if (lbl_8087F430 != 0) {
                     lbl_8087F430->fn_803766E4();
-                    lbl_8087F430->fn_80376324(mList[mCursor]->mFlag);
+                    lbl_8087F430->fn_80376324(mList[mCursor]->mId);
                 }
                 fn_80515F28(1);
             } else {
-                mTutorial = TutorialTask::fn_805B9F50(this, tutorial->mFlag, 0);
+                mTutorial = TutorialTask::fn_805B9F50(this, tutorial->mId, 0);
             }
         }
         break;
@@ -472,7 +472,7 @@ void NewCampPartsHint::fn_8051640C() {
         fn_80117228(2);
         fn_80515F28(0);
     } else if (fn_800A555C(pad, 0, 4) && mCursor < (int)mList.size()) {
-        if (lbl_8087F430->fn_80370174(mList[mCursor]->mFlag) >= 1) {
+        if (lbl_8087F430->fn_80370174(mList[mCursor]->mId) >= 1) {
             fn_80117228(1);
             fn_80515F28(2);
         } else {
@@ -487,11 +487,11 @@ void NewCampPartsHint::fn_80516544() {
         if (task != 0) {
             int visible = 0;
             int index = mTop + i;
-            NewCampTutorial_unk* tutorial;
+            TutorialEntry_unk* tutorial;
             if (index < (int)mList.size() && (tutorial = mList[index]) != 0 &&
-                lbl_8087F430->fn_80370174(tutorial->mFlag) >= 1) {
-                task->SetText_unk("item", tutorial->mName);
-                if (tutorial->mSeen != 0) {
+                lbl_8087F430->fn_80370174(tutorial->mId) >= 1) {
+                task->SetText_unk("item", tutorial->mName.mStr);
+                if (tutorial->m04 != 0) {
                     task->SetValues2_unk("iconUvMask", atn::Vector4_unk(0.5f, 0.0f, 1.0f, 1.0f));
                     task->SetColor_unk("iconCol", 200.0f, 230.0f, 255.0f);
                 } else {
