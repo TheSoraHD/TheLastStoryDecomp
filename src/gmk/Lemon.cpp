@@ -1,5 +1,6 @@
 #include "game/GameConfig_unk.h"
 #include "gmk/Lemon.h"
+#include "game/CharaTask.h"
 #include "atn/Csv.h"
 #include "atn/Memory.h"
 
@@ -23,12 +24,6 @@ extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn:
 // inferred: sphere test, returns the number of results
 extern "C" int fn_8004CCA0(void* colli, atn::ColliResult_unk* results, int max, const void* sphere, unsigned int mask,
                            void* ignore, int arg7);
-// inferred: object that sends message 3 (its velocity at 0x574)
-struct LemonHitter_unk {
-    unsigned char m00[0x574];
-    atn::Vector3 m574;
-};
-
 // inferred: rotation matrix z * y * x (same as GimmickCommon.cpp)
 inline void __MakeRotation_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
     m.SetIdentity();
@@ -194,7 +189,7 @@ int Lemon::vf40(GimmickMsg_unk* msg) {
         break;
     case 3:
         m54 = 2;
-        mVel.Assign_unk(((LemonHitter_unk*)msg->m10)->m574);
+        mVel.Assign_unk(msg->m10->m574);
         mVel.y = 2.0f;
         mVel *= 1.0f + 0.2f * (rand() % 1001 / 1000.0f) - 0.1f;
         break;
