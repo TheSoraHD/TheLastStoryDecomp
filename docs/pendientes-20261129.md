@@ -55,7 +55,7 @@ Objetivos (se tachan al arreglarse):
 | c39af13 | EnemyQuarkStand: `QuarkStickControl_unk` -> `chr::ControlKnockdown::m24` (control 0x17) | 0 |
 | cf8f220 | SparkCube: `SparkRes_unk` -> `atn::ModelData_unk` (`GetRes_unk()->m30`/`m50`) | 0 |
 | e61064d | `atn::ModelInstance` real en `atn/ModelInstance.h` (con `InstData_unk`/`InstModel_unk` de ModelInstance.cpp); fuera las vistas de `gmk/Lemon.h` (usada por 31 unidades) y de MapLift; `m74`/`m78` -> `m74.x/.y`, `mBound` -> `mSphere`, `m6C` -> `mFlags`, `mBC` -> `mModel.mScale`; MapLift recorre `MapPartsBase` con `static_cast` a `MapPartsModel`/`MapPartsLocatorSet`/`MapPartsGimmickLoc` (vf0C 96,65 -> 96,87). refmap2 empareja mal un float de `.sdata2` con `SetConfig::sInstance` (enlace roto): revisar `git diff symbols.txt | grep -v @` | 0 |
-| 729ceb7 | Vista de `atn::ModelInstance` de `game/NewCampPartsBase.h` fuera (incluye `atn/ModelInstance.h`); `m04 + 0x10` -> `&mData->mModel`. Ojo: `relabel.sh` (refmap2 sobre todas las unidades, `timeout 590`) puede no llegar a todas: CosEditProtector necesito `refmap2.py` suelto | 0 |
+| c42f881 | Vista de `atn::ModelInstance` de `game/NewCampPartsBase.h` fuera (incluye `atn/ModelInstance.h`); `m04 + 0x10` -> `&mData->mModel`. Ojo: `relabel.sh` (refmap2 sobre todas las unidades, `timeout 590`) puede no llegar a todas: CosEditProtector necesito `refmap2.py` suelto | 0 |
 
 ## Fuera y por que
 
