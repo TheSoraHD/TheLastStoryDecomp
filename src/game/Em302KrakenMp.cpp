@@ -1,5 +1,6 @@
 #include "game/Em302KrakenMp.h"
 #include "game/GameTask.h"
+#include "game/GimmickCommon.h"
 #include "atn/Memory.h"
 #include "chr/ControlWallUp.h"
 #include <boost/bind.hpp>
@@ -80,44 +81,10 @@ extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn:
                            unsigned int mask, void* ignore, int arg7);
 extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet/skill data by id
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-// inferred: gimmicks (GimmickManager::instance_, as in game/Em302Kraken.cpp); names invented
-struct KrakenMpGimmick_unk {
-    virtual void vf08();
-    virtual void vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf18();
-    virtual void vf1C();
-    virtual void vf20();
-    virtual void vf24();
-    virtual void vf28();
-    virtual void vf2C();
-    virtual void vf30();
-    virtual void vf34();
-    virtual void vf38();
-    virtual void vf3C();
-    virtual void vf40(void* msg);
-    unsigned char m04[0x48 - 0x04];
-    int m48;
-    unsigned char m4C[0x54 - 0x4C];
-    int m54;
-    unsigned char m58[0x5C - 0x58];
-    KrakenMpGimmick_unk* mNext;
-};
-inline KrakenMpGimmick_unk* FirstGimmick_unk() {
-    return (KrakenMpGimmick_unk*)GimmickManager::instance_->mHead;
+// inferred: the first gimmick of GimmickManager::instance_ (as in game/Em302Kraken.cpp); name invented
+inline GimmickCommon* FirstGimmick_unk() {
+    return GimmickManager::instance_->mHead;
 }
-// inferred: message sent to the gimmicks (0x20 bytes); names invented
-struct KrakenMpGimmickMsg_unk {
-    int m00;
-    int m04;
-    int m08;
-    int m0C;
-    int m10;
-    float m14;
-    float m18;
-    float m1C;
-};
 // inferred: hit parameters (as in game/CharaTask.cpp); names invented
 struct HitParam_unk {
     int m00;
@@ -198,16 +165,8 @@ inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
 }
 
 // inferred: message to the gimmick `g` (names invented)
-inline void SendGimmick_unk(KrakenMpGimmick_unk* g, int kind) {
-    KrakenMpGimmickMsg_unk msg;
-    msg.m00 = kind;
-    msg.m04 = 0;
-    msg.m08 = 0;
-    msg.m0C = 0;
-    msg.m10 = 0;
-    msg.m14 = 0.0f;
-    msg.m18 = 0.0f;
-    msg.m1C = 0.0f;
+inline void SendGimmick_unk(GimmickCommon* g, int kind) {
+    GimmickMsg_unk msg(kind);
     g->vf40(&msg);
 }
 
@@ -417,7 +376,7 @@ inline void BreakPillarsMp_unk(Em302KrakenMp* k) {
     unsigned int i;
     unsigned int skip = k->m15E4;
     for (i = 0; i < k->m15F4.size(); i++) {
-        KrakenMpGimmick_unk* g = (KrakenMpGimmick_unk*)GimmickManager::instance_->fn_803EEE10(0x6DD6, k->m15F4[i]);
+        GimmickCommon* g = GimmickManager::instance_->fn_803EEE10(0x6DD6, k->m15F4[i]);
         if (g != 0) {
             int state = g->m54;
             if (i != skip && state == 1) {
@@ -428,12 +387,12 @@ inline void BreakPillarsMp_unk(Em302KrakenMp* k) {
 }
 
 // inferred: sends message 1 to the pillar of the current point and returns it (names invented)
-inline KrakenMpGimmick_unk* RaisePillar_unk(Em302KrakenMp* k) {
+inline GimmickCommon* RaisePillar_unk(Em302KrakenMp* k) {
     int index = k->m15E4;
     if (k->m15F4.size() == 0) {
         return 0;
     }
-    KrakenMpGimmick_unk* g = (KrakenMpGimmick_unk*)GimmickManager::instance_->fn_803EEE10(0x6DD6, k->m15F4[index]);
+    GimmickCommon* g = GimmickManager::instance_->fn_803EEE10(0x6DD6, k->m15F4[index]);
     if (g != 0) {
         SendGimmick_unk(g, 1);
         return g;
@@ -461,17 +420,9 @@ void Em302KrakenMp::vf10() {
         m1544 = m1540;
     }
     if (m154C != m1550) {
-        for (KrakenMpGimmick_unk* g = FirstGimmick_unk(); g != 0; g = g->mNext) {
-            if (g->m48 == 0x444) {
-                KrakenMpGimmickMsg_unk msg;
-                msg.m00 = 0;
-                msg.m04 = 0;
-                msg.m08 = 0;
-                msg.m0C = 0;
-                msg.m10 = 0;
-                msg.m14 = 0.0f;
-                msg.m18 = 0.0f;
-                msg.m1C = 0.0f;
+        for (GimmickCommon* g = FirstGimmick_unk(); g != 0; g = g->m5C) {
+            if (g->mId == 0x444) {
+                GimmickMsg_unk msg(0);
                 g->vf40(&msg);
             }
         }
@@ -972,17 +923,9 @@ void Em302KrakenMp::fn_802E0C60() {
         field->mCamera.mShake.mLength = 120;
         field->mCamera.mShake.mWidth = 1.0f;
         field->mCamera.mShake.mHeight = 1.0f;
-        for (KrakenMpGimmick_unk* g = FirstGimmick_unk(); g != 0; g = g->mNext) {
-            if (g->m48 == 0x444) {
-                KrakenMpGimmickMsg_unk msg;
-                msg.m00 = 2;
-                msg.m04 = 0;
-                msg.m08 = 0;
-                msg.m0C = 0;
-                msg.m10 = 0;
-                msg.m14 = 0.0f;
-                msg.m18 = 0.0f;
-                msg.m1C = 0.0f;
+        for (GimmickCommon* g = FirstGimmick_unk(); g != 0; g = g->m5C) {
+            if (g->mId == 0x444) {
+                GimmickMsg_unk msg(2);
                 g->vf40(&msg);
                 m15B0 = 300;
             }
