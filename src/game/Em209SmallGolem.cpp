@@ -1,3 +1,4 @@
+#include "atn/Material_unk.h"
 #include "game/PlayerManager.h"
 #include "game/Em209SmallGolem.h"
 #include "game/BattleTask.h"
@@ -62,14 +63,6 @@ struct GolemUIHint_unk : public GameUIElem1C_unk {
     }
 };
 
-// inferred: view of Material_unk with the colors at 0x1C/0x20 (as LeoMaterial_unk of
-// game/Em401_01_WhiteLeoPard.cpp; the shared header only names the one at 0x18)
-struct GolemMaterial_unk {
-    unsigned char m00[0x18];
-    GXColor m18;
-    GXColor m1C;
-    GXColor m20;
-};
 // inferred: material color as four floats (as in game/Em401_01_WhiteLeoPard.cpp)
 struct GolemMatColor_unk {
     GolemMatColor_unk(GXColor c) : r(c.r / 255.0f), g(c.g / 255.0f), b(c.b / 255.0f), a(c.a / 255.0f) {}
@@ -390,14 +383,14 @@ void Em209SmallGolem::vf10() {
     fn_8014C540();
     fn_80145334();
     {
-        GolemMaterial_unk* material = (GolemMaterial_unk*)mMotion.fn_80092954("em209_core");
+        Material_unk* material = mMotion.fn_80092954("em209_core");
         if (material != 0) {
             mMotion.fn_80094958("em209_core", &m14FC, &GolemMatColor_unk(material->m20),
                                 &GolemMatColor_unk(material->m1C));
         }
     }
     {
-        GolemMaterial_unk* material = (GolemMaterial_unk*)mMotion.fn_80092954("em209_core_light");
+        Material_unk* material = mMotion.fn_80092954("em209_core_light");
         if (material != 0) {
             mMotion.fn_80094958("em209_core_light", &m14FC, &GolemMatColor_unk(material->m20),
                                 &GolemMatColor_unk(material->m1C));
