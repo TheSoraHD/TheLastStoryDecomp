@@ -9,9 +9,6 @@
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" int sprintf(char* dst, const char* fmt, ...);
 
-extern "C" unsigned int fn_80207C00();                               // inferred: number of rows
-extern "C" BattleEfpData_unk* fn_80207C08(unsigned int index);       // inferred: row `index`
-extern "C" int fn_80207C34(BattleEfpData_unk* data, int level);     // inferred: row used at `level`
 
 int lbl_8087D968 = 2;                 // inferred: load mode (1: flagged rows, 2: rows of the level)
 BattleEfpEntry_unk* lbl_8087F030;     // inferred: entries
