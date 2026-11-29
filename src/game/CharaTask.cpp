@@ -1,3 +1,4 @@
+#include "db/CharaIdTable_unk.h"
 #include "game/PlayerManager.h"
 #include "MP/Manager2.h"
 #include "Event/PoseKey_unk.h"
@@ -197,11 +198,11 @@ extern "C" char lbl_807C7B28[32];
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" int rand();
-extern "C" CharaInfo_unk* fn_8020924C(int id);
+extern "C" CharaIdEntry_unk* fn_8020924C(int id);
 extern "C" int fn_802092C0(char* path, const char* name);
 extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);
 extern "C" CharaRes_unk* fn_80204E04(int type, int arg);
-extern "C" int fn_8021FC00(int id);
+extern "C" int fn_8021FC00(const char* name); // inferred: voice entry of the voice name m28 (atn/ptr_string_base_char_0.cpp)
 extern "C" void fn_80218260();
 extern "C" void fn_8006AD24(std::string& path, const std::string& ext); // inferred: adds an extension
 

@@ -1,3 +1,4 @@
+#include "db/CharaIdTable_unk.h"
 #include "game/GameUI.h"
 #include "game/BattleResult.h"
 #include "game/Inventory.h"
@@ -292,9 +293,9 @@ void BattleResult::fn_800F0D14(int mode) {
             exp.mTo = left;
         }
         mExp.push_back(exp);
-        mExpOp[i]->SetText_unk("name", (const wchar_t*)chara->m60->m08);
-        mExpLoop[i]->SetText_unk("name", (const wchar_t*)chara->m60->m08);
-        mExpLoop[i]->SetText_unk("name_sdw", (const wchar_t*)chara->m60->m08);
+        mExpOp[i]->SetText_unk("name", (const wchar_t*)chara->m60->mShortName);
+        mExpLoop[i]->SetText_unk("name", (const wchar_t*)chara->m60->mShortName);
+        mExpLoop[i]->SetText_unk("name_sdw", (const wchar_t*)chara->m60->mShortName);
     }
     float count = members->size();
     mHasItems = 0;

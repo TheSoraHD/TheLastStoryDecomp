@@ -3,6 +3,7 @@
 // the route search 0x80018D5C-0x8001A228), so the unit is not linked. The unit ends with the weak
 // copies of std::runtime_error, boost::bad_function_call and the std::tr1::shared_ptr deleter
 // (include/std/stdexcept.h; formerly the split std/runtime_error.cpp).
+#include "db/CharaIdTable_unk.h"
 #include "atn/RenderSetting_unk.h"
 #include <boost/function.hpp>
 #include <typeinfo>

@@ -1,6 +1,7 @@
 // MP::Manager2 / MP::ManagerMP (multiplayer manager) and the static helpers around them; the
 // atn::net::PacketPack methods themselves are in atn/PPDATAU.cpp. One translation unit: a single
 // string pool and a single .sdata2 pool for the whole range (see docs/auto-20261102.md).
+#include "db/CharaIdTable_unk.h"
 #include "atn/Task.h"
 #include "atn/AudioDevice.h"
 #include "math/VecAssign_unk.h"
@@ -1195,7 +1196,7 @@ extern "C" __declspec(noinline) inline int fn_804D6420(PPManager2_unk* mgr) {
     }
     return 5;
 }
-extern "C" __declspec(noinline) inline void fn_804D6484(CharaTask* chara, CharaInfo_unk* info) {
+extern "C" __declspec(noinline) inline void fn_804D6484(CharaTask* chara, CharaIdEntry_unk* info) {
     chara->m60 = info;
 }
 extern "C" __declspec(noinline) inline atn::SimpleArray<PPRoute_unk>* fn_804D649C(void* route) {
@@ -2372,12 +2373,12 @@ void MP::Manager2::vf10() {
                 } else if (mgr->mMode == 2) {
                     player->mRef.mChara->GetStatus_unk()->m1A8.m08 = 80 - hp;
                 }
-                CharaInfo_unk* info = (CharaInfo_unk*)fn_804D1694()->vf14(player->mAid);
+                CharaIdEntry_unk* info = (CharaIdEntry_unk*)fn_804D1694()->vf14(player->mAid);
                 if (info != 0 && fn_804EB3CC(mgr, i) == 0) {
                     fn_804D8078((PPCharaInfo_unk*)player->m004, (PPCharaInfo_unk*)player->mRef.mChara->GetInfo_unk());
                     player->m08 = (char*)info + 0x10;
                     player->m0C = (char*)info + 0x10;
-                    fn_804D6484(player->mRef.mChara, (CharaInfo_unk*)player->m004);
+                    fn_804D6484(player->mRef.mChara, (CharaIdEntry_unk*)player->m004);
                 }
                 PPCharaData_unk* data = fn_804D63D8(player->mRef.mChara);
                 if (data != 0 && data->mC8 >= 0) {
@@ -9245,27 +9246,27 @@ extern "C" int fn_804F50DC(PPManager2_unk* mgr, PPPlayer_unk* player, unsigned s
                     }
                     if (!enemy) {
                         kind = 1;
-                        fn_800DD3FC(buf, lbl_8087F1E4->Get_unk(17), a->mRef.mChara->GetInfo_unk()->m04,
-                                    b->mRef.mChara->GetInfo_unk()->m04);
+                        fn_800DD3FC(buf, lbl_8087F1E4->Get_unk(17), a->mRef.mChara->GetInfo_unk()->mName,
+                                    b->mRef.mChara->GetInfo_unk()->mName);
                     } else {
-                        fn_800DD3FC(buf, lbl_8087F1E4->Get_unk(15), a->mRef.mChara->GetInfo_unk()->m04,
-                                    b->mRef.mChara->GetInfo_unk()->m04);
+                        fn_800DD3FC(buf, lbl_8087F1E4->Get_unk(15), a->mRef.mChara->GetInfo_unk()->mName,
+                                    b->mRef.mChara->GetInfo_unk()->mName);
                     }
                 }
             } else if (type == 1) {
                 PPPlayer_unk* a = fn_804DD158(mgr, (index >> 8) & 0xFF);
                 PPCharaEntry_unk* b = &mgr->mCharas[index & 0xFF];
                 if (a != 0 && b != 0 && a->mRef.mChara != 0 && b->mRef.mChara != 0) {
-                    fn_800DD3FC(buf, lbl_8087F1E4->Get_unk(15), a->mRef.mChara->GetInfo_unk()->m04,
-                                b->mRef.mChara->GetInfo_unk()->m04);
+                    fn_800DD3FC(buf, lbl_8087F1E4->Get_unk(15), a->mRef.mChara->GetInfo_unk()->mName,
+                                b->mRef.mChara->GetInfo_unk()->mName);
                 }
             } else if (type == 2) {
                 PPCharaEntry_unk* a = &mgr->mCharas[(index >> 8) & 0xFF];
                 PPPlayer_unk* b = fn_804DD158(mgr, index & 0xFF);
                 kind = 1;
                 if (a != 0 && b != 0 && a->mRef.mChara != 0 && b->mRef.mChara != 0) {
-                    fn_800DD3FC(buf, lbl_8087F1E4->Get_unk(17), a->mRef.mChara->GetInfo_unk()->m04,
-                                b->mRef.mChara->GetInfo_unk()->m04);
+                    fn_800DD3FC(buf, lbl_8087F1E4->Get_unk(17), a->mRef.mChara->GetInfo_unk()->mName,
+                                b->mRef.mChara->GetInfo_unk()->mName);
                 }
             }
             if (buf[0] != 0) {

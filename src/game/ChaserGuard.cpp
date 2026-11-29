@@ -1,3 +1,4 @@
+#include "db/CharaIdTable_unk.h"
 #include "game/ChaserGuard.h"
 #include "atn/RenderManager.h"
 #include "game/GameScene.h"

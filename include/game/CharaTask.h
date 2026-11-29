@@ -1,6 +1,7 @@
 #ifndef GAME_CHARATASK_H
 #define GAME_CHARATASK_H
 
+struct CharaIdEntry_unk; // db/CharaIdTable_unk.h: the entry of the character table (CharaTask::m60)
 #include "atn/Task.h"
 #include "atn/LipSync_unk.h"
 #include "atn/Array_unk.h"
@@ -140,21 +141,6 @@ struct CharaListeners_unk {
 CharaListeners_unk* fn_8014F8F4();
 
 // inferred: type data returned by fn_80204E04 (CharaTask::m68)
-// inferred: entry of the character table returned by fn_8020924C (names invented)
-struct CharaInfo_unk {
-    unsigned char m00[0x04];
-    const wchar_t* m04; // inferred: name shown in the betrayal message (chr::ControlCdnBetray)
-    const char* m08; // inferred: name (shown by game/BattleResult)
-    const char* m0C; // inferred: name (shown by fn_80149A30)
-    const char* m10; // inferred: name (passed to fn_802092C0; digits read by fn_801546F4)
-    const char* m14; // inferred: name of the character parameters, passed to fn_8020A81C (CharaIdEntry_unk::m14)
-    const char* m18; // inferred: motion set file name ("/database/chara/motion/<m18>.mchr")
-    const char* m1C; // inferred: motion command file name
-    const char* m20; // inferred: extension file name
-    int m24;         // inferred: kind (2 and 3 revive as skeletons, CharaTask::fn_8015EFAC)
-    int m28;         // inferred: passed to fn_8021FC00
-    int m2C;         // inferred: face pattern index, 1-26 for the characters shown in the HUD windows (MP/D2AMpMenuLobby fn_804C18A8, GameUI::fn_803DF648)
-};
 
 // inferred: object at CharaTask+0xC58 (constructor 0x8011BD14 called out of line; class unknown)
 class GimmickCommon;
@@ -659,7 +645,7 @@ public:
     float GetFBC_unk() const { return mFBC; }
     float GetFB8_unk() const { return mFB8; }
     unsigned int GetFlag22_unk() const { return mFlag22; }
-    CharaInfo_unk* GetInfo_unk() const { return m60; }
+    CharaIdEntry_unk* GetInfo_unk() const { return m60; }
     unsigned int GetHitFlag7_unk() const { return (m1374 >> 7) & 1; }
     chr::CharaPart_unk* GetPart648_unk() const { return m648; }
     void fn_801698E4(const atn::Vector3& rot);
@@ -1078,7 +1064,7 @@ public:
     ResHandle m54;
     int m58;
     chr::CharaData_unk* m5C; // inferred: character data (read by CharaStatus)
-    CharaInfo_unk* m60;      // inferred: character table entry (fn_8020924C(m50))
+    CharaIdEntry_unk* m60;      // inferred: character table entry (fn_8020924C(m50))
     CharaRes_unk* m64; // inferred: current entry of m68 (fn_80154C08)
     CharaRes_unk* m68[5]; // inferred: m68[0] is set from fn_80204E04 and then cleared with the array
     int m7C;

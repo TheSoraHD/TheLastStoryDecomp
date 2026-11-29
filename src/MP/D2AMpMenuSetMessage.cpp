@@ -1,5 +1,6 @@
 // MP/D2AMpMenuSetMessage.cpp (0x804C8778-0x804CD97C): message settings of the multiplayer lobby. Only the
 // first functions are reconstructed so far.
+#include "db/CharaIdTable_unk.h"
 #include "game/GameConfig_unk.h"
 #include "MP/D2AMpMenu_unk.h"
 #include "atn/net/Manager.h"
@@ -13,7 +14,7 @@
 #include "MP/D2AMpMenuMessageList.h"
 #include "MP/D2AMpMenuSetMessage.h"
 
-extern "C" CharaInfo_unk* fn_8020924C(int id);
+extern "C" CharaIdEntry_unk* fn_8020924C(int id);
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
 // inferred: the camp text table (TextTable_unk of atn/TextTable_unk.h, lbl_8087F1E4) read as {id, text} entries
@@ -46,16 +47,16 @@ static const wchar_t* GetSpeaker_unk(int category, int index) {
     if (msg == 0 || msg->m10 == 0) {
         return 0;
     }
-    CharaInfo_unk* info = fn_8020924C(msg->m10);
-    return info != 0 ? info->m04 : L"";
+    CharaIdEntry_unk* info = fn_8020924C(msg->m10);
+    return info != 0 ? info->mName : L"";
 }
 // inferred: name of the character that says a message (0 = none)
 static const wchar_t* GetMsgSpeaker_unk(MpMessage_unk* msg) {
     if (msg == 0 || msg->m10 == 0) {
         return 0;
     }
-    CharaInfo_unk* info = fn_8020924C(msg->m10);
-    return info != 0 ? info->m04 : L"";
+    CharaIdEntry_unk* info = fn_8020924C(msg->m10);
+    return info != 0 ? info->mName : L"";
 }
 static const unsigned int sCustomData = fn_800DC6B4("CustomData");
 D2AMpMenuSetMessage* D2AMpMenuSetMessage::sInstance;
@@ -290,9 +291,9 @@ static const wchar_t* GetCharaName_unk(int idx) {
         return 0;
     }
     if (sCharaIds[idx] > 0) {
-        CharaInfo_unk* info = fn_8020924C(sCharaIds[idx]);
+        CharaIdEntry_unk* info = fn_8020924C(sCharaIds[idx]);
         if (info != 0) {
-            return info->m04;
+            return info->mName;
         }
     } else if (lbl_8087F86C != 0) {
         return lbl_8087F86C->Get_unk(idx + 0x2E);

@@ -1,3 +1,4 @@
+#include "db/CharaIdTable_unk.h"
 #include "game/GameTask.h"
 #include "game/GameConfig_unk.h"
 #include "game/EnvSeManager.h"

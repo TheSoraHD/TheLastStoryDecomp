@@ -1,5 +1,6 @@
 // game/GameTask.cpp (0x8036555C-0x80376B68): the field task (GameTask). The functions that use the string
 // pool are written in order up to 0x80370AE4 (fn_80370A78); the rest are accessors and dungeon helpers.
+#include "db/CharaIdTable_unk.h"
 #include "game/GameTask.h"
 #include "atn/AudioDevice.h"
 #include "chr/ControlWallUp.h"
@@ -218,7 +219,7 @@ extern "C" int fn_8006D3F8(atn::Font_unk* font);
 extern "C" EnvSeManager* lbl_8087F418;
 extern "C" int lbl_8087DD64;
 extern "C" int fn_80219544(int member); // inferred: character id of a party member
-extern "C" CharaInfo_unk* fn_8020924C(int id);
+extern "C" CharaIdEntry_unk* fn_8020924C(int id);
 extern "C" chr::CharaData_unk* fn_8020A81C(const char* name); // inferred: character data by name
 extern "C" int fn_80214394(int level, int magic); // inferred: weapon of the level
 extern "C" int fn_8021446C(int level, int magic); // inferred: second weapon of the level
@@ -652,7 +653,7 @@ int GameTask::vf0C() {
                 level += sGameTaskStatic_unk.m28;
             }
             for (int i = 0; i < 7; i++) {
-                CharaInfo_unk* info = fn_8020924C(fn_80219544(i));
+                CharaIdEntry_unk* info = fn_8020924C(fn_80219544(i));
                 chr::CharaData_unk* data;
                 if (info != 0) {
                     data = fn_8020A81C(info->m14);

@@ -1,5 +1,6 @@
 // Status-condition controls (stone, paralysis, betrayal, sleep, dizziness "piyo", confusion
 // "psycho") and their restore controls; the out-of-line virtuals of ControlBase are at the end.
+#include "db/CharaIdTable_unk.h"
 #include "atn/RenderSetting_unk.h"
 #include "game/GameConfig_unk.h"
 #include "chr/ControlCdn.h"
@@ -228,8 +229,8 @@ ControlCdnBetray::ControlCdnBetray(Chara_unk* chara, int a, int b) : ControlBase
     }
     mChara->fn_8016DA4C();
     wchar_t text[64];
-    CharaInfo_unk* info = mChara->m60;
-    fn_800DD3FC(text, lbl_8087F1E4->mDC != 0 ? lbl_8087F1E4->mDC : lbl_808813D0, info->m04);
+    CharaIdEntry_unk* info = mChara->m60;
+    fn_800DD3FC(text, lbl_8087F1E4->mDC != 0 ? lbl_8087F1E4->mDC : lbl_808813D0, info->mName);
     lbl_8087F048->fn_80109828(text);
     Motion_unk* motion = &mChara->mMotion;
     motion->m34C = 1;

@@ -1,5 +1,6 @@
 // game/TacView.cpp (0x805A6D20-0x805AE26C): tactical view of the battle (TacView). Only some members
 // are reconstructed so far.
+#include "db/CharaIdTable_unk.h"
 #include "game/TacView.h"
 #include "atn/D2A_Task.h"
 #include "atn/D2A_TaskApi_unk.h"
@@ -1558,7 +1559,7 @@ extern "C" atn::D2A_DrawRect fn_801F4E8C(atn::D2A_Task* task, unsigned int hash)
 inline atn::D2A_DrawRect GetPaneRect_unk(atn::D2A_Task* task, const char* name) {
     return fn_801F4E8C(task, fn_800DC6B4(name));
 }
-extern "C" void fn_804A4AEC(atn::D2A_Task* task, CharaInfo_unk* info, int cols, int rows); // inferred: name pane size
+extern "C" void fn_804A4AEC(atn::D2A_Task* task, CharaIdEntry_unk* info, int cols, int rows); // inferred: name pane size
 extern "C" void fn_803DDD54(atn::D2A_TaskInstanceBase<32, 8>* inst, int job); // inferred: job icon (game/GameUI.cpp)
 namespace atn {
 class Font_unk;
@@ -1614,10 +1615,10 @@ void TacView::fn_805AC758() {
             SetLayoutValue_unk(&mLayouts.mSelect->mData.m10, "fade", fade);
             SetLayoutValue_unk(&mLayouts.mHpFlash->mData.m10, "fade", fade);
         }
-        CharaInfo_unk* info = chara->m60;
+        CharaIdEntry_unk* info = chara->m60;
         if (info != 0) {
             mLayouts.mFace->MeltTask();
-            SetLayoutText_unk(&mLayouts.mFace->mData.m10, "chara_name", (const wchar_t*)info->m08);
+            SetLayoutText_unk(&mLayouts.mFace->mData.m10, "chara_name", (const wchar_t*)info->mShortName);
             fn_804A4AEC(mLayouts.mFace, info, 4, 2);
         }
         float rate = chara->mStatus.m04 / (float)chara->mStatus.mParamB.m84;

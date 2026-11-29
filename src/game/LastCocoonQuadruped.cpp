@@ -1,3 +1,4 @@
+#include "db/CharaIdTable_unk.h"
 #include "atn/RenderSetting_unk.h"
 #include "atn/EffectManager.h"
 #include "game/LastCocoonQuadruped.h"

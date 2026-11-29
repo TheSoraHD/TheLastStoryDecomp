@@ -1,3 +1,4 @@
+#include "db/CharaIdTable_unk.h"
 #include "atn/SoundManager.h"
 #include "game/GameChoiceWindow.h"
 #include "game/GameTask.h"
@@ -26,7 +27,7 @@ class Font_unk;
 extern "C" atn::Font_unk* lbl_8087EEC8;                                // inferred: font
 extern "C" const wchar_t lbl_8077A0A8[];                      // inferred: separators of the message CSV
 extern "C" float fn_801F0544(void* key, int frame); // inferred: value of a key of a layout track
-extern "C" CharaInfo_unk* fn_8020924C(int id);      // inferred: character table entry
+extern "C" CharaIdEntry_unk* fn_8020924C(int id);      // inferred: character table entry
 // inferred: word wrap of atn/WordWrap_unk.cpp (called with its automatic name, as in game/LibraryTask)
 extern "C" std::basic_string<wchar_t> fn_800DFB40(const wchar_t* text, float maxWidth, float size, float spacing,
                                                   int a, int b, MeasureChar_unk measure, int mode);
@@ -620,11 +621,11 @@ void GameMessageWindow::fn_803B5974() {
             line3 = std::basic_string<wchar_t>(text, end2 + 1, end3 - (end2 + 1));
         }
     }
-    CharaInfo_unk* talker = fn_8020924C(mMessage->mTalker);
+    CharaIdEntry_unk* talker = fn_8020924C(mMessage->mTalker);
     mLayout->SetValue0_unk("showMsg", 1.0f);
     if (talker != 0 && mMessage->mTalker != 0) {
         mLayout->SetValue0_unk("talkerOn", 1.0f);
-        mLayout->SetText_unk("nameText", talker->m04);
+        mLayout->SetText_unk("nameText", talker->mName);
         mLayout->SetText_unk("messageText1", line1.c_str());
         mLayout->SetText_unk("messageText2", line2.c_str());
         mLayout->SetText_unk("messageText3", line3.c_str());
@@ -917,10 +918,10 @@ void GameTextMessageWindow::fn_803B710C() {
             line3 = std::basic_string<wchar_t>(text, end2 + 1, end3 - (end2 + 1));
         }
     }
-    CharaInfo_unk* talker = fn_8020924C(mMessage->mTalker);
+    CharaIdEntry_unk* talker = fn_8020924C(mMessage->mTalker);
     if (talker != 0 && mMessage->mTalker != 0) {
         mLayout->SetValue0_unk("talkerOn", 1.0f);
-        mLayout->SetText_unk("nameText", talker->m04);
+        mLayout->SetText_unk("nameText", talker->mName);
         mLayout->SetText_unk("messageText1", line1.c_str());
         mLayout->SetText_unk("messageText2", line2.c_str());
         mLayout->SetText_unk("messageText3", line3.c_str());

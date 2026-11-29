@@ -1,3 +1,4 @@
+#include "db/CharaIdTable_unk.h"
 #include "game/ChaseManager.h"
 #include "db/ItemParam_unk.h"
 #include "atn/EffectManager.h"
@@ -2130,7 +2131,7 @@ void GameUI::fn_803D2A6C() {
                         if (show) {
                             if (n == 0) {
                                 m3D8->MeltTask();
-                                m3D8->SetLayoutText_unk("boss_name", (const wchar_t*)c->GetInfo_unk()->m08); // inferred: wide name
+                                m3D8->SetLayoutText_unk("boss_name", (const wchar_t*)c->GetInfo_unk()->mShortName); // inferred: wide name
                                 m3D8->SetLayoutValue_unk("frameOn", 1.0f);
                             }
                             if (n == 1) {
@@ -3957,7 +3958,7 @@ void GameUI::fn_803DCD34(CharaTask* chara, int slot, int other, int fixed) {
         if (chara->mStatus.IsState_unk(0x400)) {
             level -= 3;
         }
-        window->SetText_unk("name", chara->m60->m04);
+        window->SetText_unk("name", chara->m60->mName);
         if (lbl_8087F610 == 0 || chara->mFlag22 == 1) {
             window->SetValue0_unk("showLevel", 1.0f);
             window->SetNumber_unk("nowLv", level, 0);
@@ -4686,7 +4687,7 @@ void GameUI::fn_803DF648(int arg) {
     FixedArray_unk<CharaTask*, 6> list;
     for (CharaTask* c = FriendManager::sInstance->fn_8036554C(); c != 0; c = ((PlayerTask*)c)->mNext) {
         if ((!c->IsFlag_unk(4) || c->m55C == 8) && !c->IsFlag54C_unk(0x2000) && c->mC54 != 0 &&
-            0 < c->GetInfo_unk()->m2C && c->GetInfo_unk()->m2C <= 26) {
+            0 < c->GetInfo_unk()->mIcon && c->GetInfo_unk()->mIcon <= 26) {
             list.PushBack_unk(c);
             if (list.full()) {
                 break;
@@ -4808,7 +4809,7 @@ void GameUI::fn_803E0E10(CharaTask* chara, GameUIElem60_unk* window, int index) 
             show = 1;
         }
     }
-    int job = chara->m60->m2C;
+    int job = chara->m60->mIcon;
     bool hasJob = false;
     if (show != 0 && 0 < job && job <= 26) {
         hasJob = true;
@@ -4908,7 +4909,7 @@ void GameUI::fn_803E0E10(CharaTask* chara, GameUIElem60_unk* window, int index) 
         window->m0C->SetValue0_unk("join", join);
         base = window->m0C->GetRect_unk("base_point");
         window->m0C->MeltTask();
-        window->m0C->SetText_unk("chara_name", (const wchar_t*)chara->m60->m08);
+        window->m0C->SetText_unk("chara_name", (const wchar_t*)chara->m60->mShortName);
         window->m0C->SetValue0_unk("hpRate", window->m3C);
         window->m0C->SetValue0_unk("expRate", expRate);
         window->m0C->SetNumber_unk("nowLv", chara->mStatus.mParamB.m78, 0);
@@ -5034,7 +5035,7 @@ void GameUI::fn_803E0E10(CharaTask* chara, GameUIElem60_unk* window, int index) 
             window->m18->SetValue0_unk("faceU", 0.0f);
             window->m18->SetValue0_unk("faceV", 0.0f);
         }
-        window->m18->SetText_unk("chara_name", (const wchar_t*)chara->m60->m08);
+        window->m18->SetText_unk("chara_name", (const wchar_t*)chara->m60->mShortName);
         window->m18->SetNumber_unk("nowLv", chara->mStatus.mParamB.m78, 0);
     }
     if (window->m24 != 0) {

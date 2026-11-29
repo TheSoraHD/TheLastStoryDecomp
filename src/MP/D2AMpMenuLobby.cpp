@@ -1,5 +1,6 @@
 // MP/D2AMpMenuLobby.cpp (0x804BBBA0-0x804C2FF8): lobby of a multiplayer game. All the functions are written;
 // see the NONMATCHING notes.
+#include "db/CharaIdTable_unk.h"
 #include "MP/D2AMpMenuLobby.h"
 #include "MP/D2AMpMenuSetRule.h"
 #include "atn/FadeCommon.h"
@@ -58,7 +59,7 @@ extern "C" void fn_804DE2F8(MP::Manager2* s, int mode);   // inferred: sends the
 extern "C" void fn_804DC450(MP::Manager2* s, int state);
 extern "C" void fn_804DDFFC(MP::Manager2* s); // inferred: resumes the matching
 extern "C" int DWCi_IsMatchingSuspended();
-extern "C" CharaInfo_unk* fn_8020924C(int id); // inferred: character table entry
+extern "C" CharaIdEntry_unk* fn_8020924C(int id); // inferred: character table entry
 extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
 extern "C" const wchar_t* fn_804FA88C(MP::Manager2* s, int value); // inferred: rank name
 extern "C" int fn_804EB2D8(MP::Manager2* s);
@@ -1498,18 +1499,18 @@ void D2AMpMenuLobby::fn_804C18A8() {
             SetPaneFloat_unk(&mPlayers[i].mTasks[1]->mData.m10, "patternIndex", 0.0f);
         } else {
             SetPaneText_unk(&mPlayers[i].mTasks[0]->mData.m10, "string0027(2)", info->mName);
-            CharaInfo_unk* ci = fn_8020924C(chara + 0xAAE60);
+            CharaIdEntry_unk* ci = fn_8020924C(chara + 0xAAE60);
             if (chara == -1) {
                 fn_800DD3FC(text, lbl_8087F86C->Get_unk(0x2A));
             } else if (chara >= 0 && chara < 26) {
-                fn_800DD3FC(text, ci->m04);
+                fn_800DD3FC(text, ci->mName);
             } else {
-                fn_800DD3FC(text, ci != 0 ? ci->m04 : L"");
+                fn_800DD3FC(text, ci != 0 ? ci->mName : L"");
             }
             SetPaneText_unk(&mPlayers[i].mTasks[0]->mData.m10, "string0007(1)(1)", text);
             SetPaneText_unk(&mPlayers[i].mTasks[0]->mData.m10, "string0001(1)(1)", fn_804FA88C(lbl_8087F610, info->m30));
             SetPaneText_unk(&mPlayers[i].mTasks[0]->mData.m10, "string0001(1)", fn_804FA7C8(lbl_8087F610, lbl_8087F610->mMode, map));
-            int pattern = ci != 0 ? ci->m2C : 0;
+            int pattern = ci != 0 ? ci->mIcon : 0;
             SetPaneInt_unk(&mPlayers[i].mTasks[1]->mData.m10, "patternIndex", pattern);
             SetPaneValue2Int_unk(&mPlayers[i].mTasks[1]->mData.m10, "col0006", 0, (unsigned char)(pattern == 0 ? 0xFF : 0));
         }

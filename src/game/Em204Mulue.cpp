@@ -1,3 +1,4 @@
+#include "db/CharaIdTable_unk.h"
 #include "game/Em204Mulue.h"
 #include "atn/Material_unk.h"
 #include "atn/Csv.h"
@@ -225,7 +226,7 @@ inline void Em204Mulue::StartThrust_unk() {
 inline void Em204Mulue::ShowMessage_unk(int id) {
     wchar_t text[256];
     memset(text, 0, sizeof(text));
-    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(id), m60->m04);
+    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(id), m60->mName);
     lbl_8087F048->fn_80109828(text);
 }
 // inferred: turn toward `target` (frames and direction)
@@ -958,10 +959,10 @@ void Em204Mulue::fn_802A8BBC() {
             wchar_t text[256];
             memset(text, 0, sizeof(text));
             if (lbl_8087F8A0->mHead->m560 == 17) {
-                fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0xE5), m60->m04);
+                fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0xE5), m60->mName);
                 lbl_8087F048->fn_80109828(text);
             } else {
-                fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0xE7), m60->m04);
+                fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0xE7), m60->mName);
                 lbl_8087F048->fn_80109828(text);
             }
         } else {

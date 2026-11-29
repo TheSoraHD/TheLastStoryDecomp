@@ -1,6 +1,7 @@
 // game/GameEventScript.cpp (0x803935AC-0x803B27F8): event script unit (GameEventScript,
 // boost::bad_lexical_cast and the weak copies of std::bad_cast and the MSL string streams).
 // The former GameEventScript_cont/_cont2 and std/bad_cast/_what splits are merged here.
+#include "db/CharaIdTable_unk.h"
 #include "atn/SoundManager.h"
 #include "atn/Memory.h"
 #include "atn/DrawHelper.h"
@@ -6381,7 +6382,7 @@ void GameEventScript::fn_803AAA74(ScriptResult_unk& result, const ScriptCmd_unk*
     result.SetNext_unk(cmd);
 }
 
-extern "C" CharaInfo_unk* fn_8020924C(int id);         // inferred: character table entry
+extern "C" CharaIdEntry_unk* fn_8020924C(int id);         // inferred: character table entry
 extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);    // inferred: character data
 extern "C" db::GrowthEntry_unk* fn_8020FCE8(int id);   // inferred: growth table
 
@@ -6390,7 +6391,7 @@ extern "C" db::GrowthEntry_unk* fn_8020FCE8(int id);   // inferred: growth table
 void GameEventScript::fn_803AAAE4(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
     const ScriptArgs_unk* args = static_cast<const ScriptArgs_unk*>(cmd);
     if (lbl_8087F430 != 0 && !lbl_8087F430->fn_803754F0()) {
-        CharaInfo_unk* info = fn_8020924C(args->m08);
+        CharaIdEntry_unk* info = fn_8020924C(args->m08);
         chr::CharaData_unk* data = info != 0 ? fn_8020A81C(info->m14) : 0;
         if (data != 0) {
             ChapterEntry_unk* chapter = lbl_8087F430 != 0 ? lbl_8087F430->m10D4 : 0;

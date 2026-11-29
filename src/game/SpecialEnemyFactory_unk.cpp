@@ -1,6 +1,7 @@
 // inferred: second source file of what was one split with game/SpecialEnemyBase.cpp: the enemy name
 // table and the enemy factory have their own .rodata block (table strings, table, and a string pool with
 // only the "" of new at 0x807637DC), .data jump table and .sdata2 "" (I2, docs/i2-poolorder.md)
+#include "db/CharaIdTable_unk.h"
 #include "game/SpecialEnemyBase.h"
 #include "atn/ColliBase.h"
 #include "game/GimmickCommon.h"
@@ -74,7 +75,7 @@
 #include "game/QuadrupedTask.h"
 
 extern "C" int strcmp(const char* a, const char* b);
-extern "C" CharaInfo_unk* fn_8020924C(int id);
+extern "C" CharaIdEntry_unk* fn_8020924C(int id);
 
 static const char* const sEnemyNames[] = {
     "",
@@ -168,7 +169,7 @@ extern "C" int fn_805A52F4(const char* s) {
 // inferred: creates the enemy of the kind given by its character table entry (EnemyTask::fn_8035B534)
 extern "C" EnemyTask* fn_805A5374(atn::Task* parent, EnemyInfo_unk* info) {
     void* data = info->m20;
-    CharaInfo_unk* chara = fn_8020924C((int)data);
+    CharaIdEntry_unk* chara = fn_8020924C((int)data);
     if (chara != 0) {
         int kind = chara->m24;
         EnemyTask* enemy = 0;

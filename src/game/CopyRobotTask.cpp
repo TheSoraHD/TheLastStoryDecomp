@@ -1,3 +1,4 @@
+#include "db/CharaIdTable_unk.h"
 #include "atn/EffectManager.h"
 #include "game/GameConfig_unk.h"
 #include "game/CopyRobotTask.h"
@@ -8,7 +9,7 @@
 #include "std/string_members.h"
 #include "atn/RenderManager.h"
 
-extern "C" CharaInfo_unk* fn_8020924C(int id);
+extern "C" CharaIdEntry_unk* fn_8020924C(int id);
 extern "C" void fn_8006AD24(std::string& path, const std::string& ext); // inferred: adds an extension
 extern "C" void fn_804776F4(atn::LH_MotionSet* set, atn::Model* model);    // inferred: applies the motions
 
@@ -80,7 +81,7 @@ CopyRobotTask::CopyRobotTask(atn::Task* parent, const EnemyInfo_unk* info)
     m54C |= 0x2000;
     m14BC.LoadRequest("/effect/ef_bu016.efp");
     m14C8.LoadRequest("/effect/ef_bu017.efp");
-    CharaInfo_unk* chara = fn_8020924C((int)info->m20);
+    CharaIdEntry_unk* chara = fn_8020924C((int)info->m20);
     std::string path("/database/chara/motion/");
     path += chara->m18;
     fn_8006AD24(path, "mchr");

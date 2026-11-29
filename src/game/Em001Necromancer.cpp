@@ -1,3 +1,4 @@
+#include "db/CharaIdTable_unk.h"
 #include "atn/RenderSetting_unk.h"
 #include "game/GameTask.h"
 #include "game/Em001Necromancer.h"
@@ -945,9 +946,9 @@ void Em001Necromancer::fn_80247258() {
         }
     }
     if (count > 1) {
-        CharaInfo_unk* info = first->m60;
-        fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x93), m60->m04,
-                    info->m04);
+        CharaIdEntry_unk* info = first->m60;
+        fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x93), m60->mName,
+                    info->mName);
         lbl_8087F048->fn_80109828(text);
     }
 }
