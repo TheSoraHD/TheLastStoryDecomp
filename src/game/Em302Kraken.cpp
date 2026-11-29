@@ -607,15 +607,14 @@ void Em302Kraken::vf14() {
     fn_80149A30();
 }
 
-void Em302Kraken::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em302Kraken::vf3C(HitMsg_unk* msg, int) {
     msg->m50 |= 0x10;
     msg->m10 *= 0.0f;
     fn_80151448(msg);
-    vf40(hit);
+    vf40(msg);
 }
 
-void Em302Kraken::vf40(HitInfo_unk* hit) {
+void Em302Kraken::vf40(HitMsg_unk* hit) {
     if ((mStatus.m0C & 0x20) == 0x20) {
         fn_802DC618();
     }

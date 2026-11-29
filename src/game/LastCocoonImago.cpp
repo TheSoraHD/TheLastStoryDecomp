@@ -372,8 +372,7 @@ void LastCocoonImago::vf10() {
     }
 }
 
-void LastCocoonImago::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void LastCocoonImago::vf3C(HitMsg_unk* msg, int) {
     if (m58C == 12 && msg->mData->mId != 0x5BC) {
         return;
     }
@@ -426,7 +425,7 @@ void LastCocoonImago::vf3C(HitInfo_unk* hit, int) {
         PlayEfp_unk(&m196C, &mMotion);
     }
     fn_80151448(msg);
-    vf40(hit);
+    vf40(msg);
 }
 
 // inferred: hit point ratio (weak copy 0x8029F3AC of game/Em203GreaterDaemonRedMp.cpp)
@@ -457,8 +456,7 @@ inline void LastCocoonImago::Knockback_unk(atn::Vector3 dir, int mode, int motio
 
 // inferred: hit reaction: the attack 0x1791 pushes it (towards the place m18F4 while m18EC is set), the
 // hits of part 1 with a power of 3 or more knock it back; asks for help at 70 % of the hit points
-void LastCocoonImago::vf40(HitInfo_unk* hit) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void LastCocoonImago::vf40(HitMsg_unk* msg) {
     if (m58C == 12) {
         return;
     }

@@ -307,8 +307,7 @@ void Em303KrakenFoot::vf14() {
     fn_80149A30();
 }
 
-void Em303KrakenFoot::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em303KrakenFoot::vf3C(HitMsg_unk* msg, int) {
     if (m58C == 7 || m58C == 10) {
         return;
     }
@@ -316,7 +315,7 @@ void Em303KrakenFoot::vf3C(HitInfo_unk* hit, int) {
         return;
     }
     fn_80151448(msg);
-    vf40(hit);
+    vf40(msg);
 }
 
 // inferred: helpers of the state functions (names invented)
@@ -357,8 +356,7 @@ inline void Em303KrakenFoot::Release_unk() {
 
 // inferred: the real CharaTask::CanAct_unk gives the registers of the original (the local helpers written
 // with bool results did not)
-void Em303KrakenFoot::vf40(HitInfo_unk* hit) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em303KrakenFoot::vf40(HitMsg_unk* msg) {
     int heavy = 0;
     if (msg->mData->mKind == 0) {
         heavy = 1;

@@ -424,20 +424,18 @@ void Em204MulueMp::vf14() {
     fn_80149A30();
 }
 
-void Em204MulueMp::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em204MulueMp::vf3C(HitMsg_unk* msg, int) {
     msg->m10 = lbl_807C7030;
     msg->m50 |= 0x10;
     fn_80151448(msg);
     if (!CharaTask::mFlag2) {
-        vf40(hit);
+        vf40(msg);
     } else {
-        vf118(hit);
+        vf118(msg);
     }
 }
 
-void Em204MulueMp::vf40(HitInfo_unk* hit) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em204MulueMp::vf40(HitMsg_unk* msg) {
     if (msg->m68 != 0) {
         m14EC += msg->m68;
         if (m14EC >= mStatus.mParamB.m84 / 2 && m14E4 == 1) {

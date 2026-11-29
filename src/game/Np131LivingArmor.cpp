@@ -279,8 +279,7 @@ void Np131LivingArmor::fn_80546B84() {
     m624.mData[0].m04.mRadius = 3.0f;
 }
 
-void Np131LivingArmor::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Np131LivingArmor::vf3C(HitMsg_unk* msg, int) {
     if (m58C == 6) {
         msg->m64 = 3;
         msg->m90 = 0;
@@ -289,11 +288,11 @@ void Np131LivingArmor::vf3C(HitInfo_unk* hit, int) {
         msg->m68 = 0;
     } else {
         fn_80151448(msg);
-        vf40(hit);
+        vf40(msg);
     }
 }
 
-void Np131LivingArmor::vf40(HitInfo_unk* hit) {
+void Np131LivingArmor::vf40(HitMsg_unk* hit) {
     BattleCharaTask::vf40(hit);
 }
 

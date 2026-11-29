@@ -291,8 +291,7 @@ int EnemyQuarkFirst::vf10C(HitMsg_unk* msg) {
     return 1;
 }
 
-void EnemyQuarkFirst::vf40(HitInfo_unk* hit) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void EnemyQuarkFirst::vf40(HitMsg_unk* msg) {
     if ((mStatus.m0C & 0x20) == 0x20) {
         vf100(2);
         float k = 5.0f;

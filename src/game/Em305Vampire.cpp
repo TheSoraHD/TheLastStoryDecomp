@@ -364,11 +364,10 @@ inline void SetSeg_unk(atn::ColliCapsule& c, const atn::Vector3& a, const atn::V
 }
 
 // inferred: reaction to the hit (0x134: silver arrow, 0x1791: stun)
-void Em305Vampire::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em305Vampire::vf3C(HitMsg_unk* msg, int) {
     if (msg->mData->mId == 10000) {
         fn_80151448(msg);
-        vf40(hit);
+        vf40(msg);
         return;
     }
     if (m1524 <= 0 && msg->mData->mId != 0x134) {
@@ -402,7 +401,7 @@ void Em305Vampire::vf3C(HitInfo_unk* hit, int) {
         msg->m0C |= 0x800;
     }
     fn_80151448(msg);
-    vf40(hit);
+    vf40(msg);
 }
 
 inline void Em305Vampire::StartWeaken_unk() {
@@ -442,8 +441,7 @@ inline void Em305Vampire::StartStun_unk() {
     mgr->fn_80108F38(&pos, 0x80);
 }
 
-void Em305Vampire::vf40(HitInfo_unk* hit) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em305Vampire::vf40(HitMsg_unk* msg) {
     int id = msg->mData->mId;
     if (id == 0x134) {
         if (++m1540 >= m1604) {

@@ -34,8 +34,8 @@ public:
             CharaTask::vf24();
         }
     }
-    virtual void vf3C(HitInfo_unk* hit, int); // 0x805A4014
-    virtual void vf40(HitInfo_unk* hit); // 0x804F2C40
+    virtual void vf3C(HitMsg_unk* hit, int); // 0x805A4014
+    virtual void vf40(HitMsg_unk* hit); // 0x804F2C40
     virtual int vfF8();                  // 0x805A3F58: inferred: nonzero while a target is in range
     virtual void vfFC() = 0;             // inferred: start
     virtual void vf100(int state) = 0;   // inferred: sets the state (m58C)
@@ -44,7 +44,7 @@ public:
     virtual int vf10C(struct HitMsg_unk* msg); // 0x805A3FC8: inferred: filters a hit (1 = ignored)
     virtual void vf110(SpecialState_unk* state);       // 0x805A4F58: inferred: saves the state
     virtual void vf114(const SpecialState_unk* state); // 0x805A4F6C: inferred: restores the state
-    virtual void vf118(HitInfo_unk* hit);              // 0x805A4F80
+    virtual void vf118(HitMsg_unk* hit);              // 0x805A4F80
 
     // inferred: reads "key=value" parameters; nonzero when `params` names a data file (written to `name`)
     int fn_805A3D68(char* name, const char* params);

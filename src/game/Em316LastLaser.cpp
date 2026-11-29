@@ -364,13 +364,13 @@ void Em316LastLaser::vf14() {
     fn_80149A30();
 }
 
-void Em316LastLaser::vf3C(HitInfo_unk* hit, int) {
-    fn_80151448((HitMsg_unk*)hit);
+void Em316LastLaser::vf3C(HitMsg_unk* hit, int) {
+    fn_80151448(hit);
     vf40(hit);
 }
 
 // inferred: the time step read after the gravity (registers of the two globals)
-void Em316LastLaser::vf40(HitInfo_unk* hit) {
+void Em316LastLaser::vf40(HitMsg_unk* hit) {
     if ((mStatus.m0C & 0x20) == 0x20) {
         atn::Vector3 epos;
         atn::Vector3 erot;

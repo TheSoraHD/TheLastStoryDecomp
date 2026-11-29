@@ -379,8 +379,7 @@ int Em204BigMulue::vf10C(HitMsg_unk* msg) {
     return 1;
 }
 
-void Em204BigMulue::vf40(HitInfo_unk* hit) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em204BigMulue::vf40(HitMsg_unk* msg) {
     if ((mStatus.m0C & 0x20) == 0x20) {
         vf100(2);
     } else if (m58C == 14) {

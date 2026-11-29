@@ -257,8 +257,7 @@ inline void Em201ZanGurg::StartCounter_unk(CharaTask* attacker) {
     }
 }
 
-void Em201ZanGurg::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em201ZanGurg::vf3C(HitMsg_unk* msg, int) {
     msg->m10 *= 0.0f;
     if (m16CC == 1) {
         mStatus.mParamB.m08 -= (float)(rand() % 50 + 300);
@@ -281,7 +280,7 @@ void Em201ZanGurg::vf3C(HitInfo_unk* hit, int) {
         return;
     }
     fn_80151448(msg);
-    vf40(hit);
+    vf40(msg);
     m16DC -= 20;
     if (m16CC == 1) {
         mStatus.mParamB.m08 = 5000.0f;
@@ -298,8 +297,7 @@ inline void Em201ZanGurg::StartKnockback_unk(const atn::Vector3& dir) {
     fn_8016DA4C();
 }
 
-void Em201ZanGurg::vf40(HitInfo_unk* hit) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em201ZanGurg::vf40(HitMsg_unk* msg) {
     if (msg->m68 != 0 && m16CC == 1) {
         StartKnockback_unk(atn::Vector3(-msg->m28.x, -msg->m28.y, -msg->m28.z));
     }

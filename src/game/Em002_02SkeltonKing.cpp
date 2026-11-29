@@ -190,12 +190,11 @@ void Em002_02SkeltonKing::fn_80249588() {
     }
 }
 
-void Em002_02SkeltonKing::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em002_02SkeltonKing::vf3C(HitMsg_unk* msg, int) {
     atn::Vector3 dir = msg->m10;
     msg->m10 *= 0.0f;
     fn_80151448(msg);
-    vf40(hit);
+    vf40(msg);
     if (mStatus.IsState_unk(0x20)) {
         if (!(m55C == 6 && m560 == 0x17)) {
             fn_8015E7A0(dir, -1, 0);

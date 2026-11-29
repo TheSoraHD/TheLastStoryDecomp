@@ -384,20 +384,18 @@ void Em303KrakenFootMp::vf104() {
 
 void Em303KrakenFootMp::vf108() {}
 
-void Em303KrakenFootMp::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em303KrakenFootMp::vf3C(HitMsg_unk* msg, int) {
     if (m58C != 7 && msg->m44 != 1) {
         fn_80151448(msg);
         if (!mFlag2) {
-            vf40(hit);
+            vf40(msg);
         } else {
-            vf118(hit);
+            vf118(msg);
         }
     }
 }
 
-void Em303KrakenFootMp::vf40(HitInfo_unk* hit) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em303KrakenFootMp::vf40(HitMsg_unk* msg) {
     int heavy = 0;
     if (msg->mData->mKind == 0) {
         heavy = 1;

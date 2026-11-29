@@ -543,15 +543,14 @@ inline void QuarkPlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
 }
 
 // inferred: the state 1 of the vf3C reaction (hits while rising); the hit is reduced to nothing
-void EnemyQuarkStand::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void EnemyQuarkStand::vf3C(HitMsg_unk* msg, int) {
     if (m1809 == 0) {
         msg->m10 *= 0.0f;
         msg->m50 |= 0x10;
         if (m14BC != 1) {
             *(int*)&msg->m3C[4] = 0; // inferred: HitMsg_unk+0x40 (as in game/Em101ElderZesya.cpp)
             fn_80151448(msg);
-            vf40(hit);
+            vf40(msg);
         }
     }
 }
@@ -564,8 +563,7 @@ inline void QuarkPlayMotion_unk(atn::Model* model, int motion, int arg3, int arg
     model->fn_80097C08(0, motion, arg3, arg4, 1, 0.0f, 0.1f);
 }
 
-void EnemyQuarkStand::vf40(HitInfo_unk* hit) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void EnemyQuarkStand::vf40(HitMsg_unk* msg) {
     if (m58C == 15) {
         if (msg->mAttacker != 0 && msg->mAttacker->mType == 0) {
             m1804++;

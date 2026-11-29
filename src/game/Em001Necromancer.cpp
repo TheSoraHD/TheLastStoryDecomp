@@ -577,8 +577,7 @@ void Em001Necromancer::vf14() {
     }
 }
 
-void Em001Necromancer::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em001Necromancer::vf3C(HitMsg_unk* msg, int) {
     if (m15AC != 0) {
         goto ignore;
     }
@@ -600,12 +599,11 @@ void Em001Necromancer::vf3C(HitInfo_unk* hit, int) {
         break;
     }
     fn_80151448(msg);
-    vf40(hit);
+    vf40(msg);
 
 }
 
-void Em001Necromancer::vf40(HitInfo_unk* hit) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em001Necromancer::vf40(HitMsg_unk* msg) {
     if (m58C != 14 && m55C == 6 && m560 - 22U <= 1) {
         m58C = 0;
         m1514 = 0;

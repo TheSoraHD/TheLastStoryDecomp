@@ -458,21 +458,20 @@ void Em316LaserSphere::vf14() {
     }
 }
 
-void Em316LaserSphere::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em316LaserSphere::vf3C(HitMsg_unk* msg, int) {
     msg->m10 *= 0.0f;
     fn_80151448(msg);
-    vf40(hit);
+    vf40(msg);
 }
 
 // NONMATCHING: 99.16% - stack slots of the inlined fn_80318648 (pos/translation swapped) and the offset of
 // "spine1" in the pool; ~12 variants (locals, chained copies, accessors)
-void Em316LaserSphere::vf40(HitInfo_unk* hit) {
+void Em316LaserSphere::vf40(HitMsg_unk* hit) {
     if ((mStatus.m0C & 0x20) == 0x20) {
         fn_8031A484();
         return;
     }
-    HitInfo_unk* data = ((HitMsg_unk*)hit)->mData;
+    HitInfo_unk* data = hit->mData;
     if (data != 0 && (data->m90.mFlags & 0x800000) == 0x800000) {
         SetState_unk(12);
         atn::Vector3 pos = fn_80318648(m14B8);

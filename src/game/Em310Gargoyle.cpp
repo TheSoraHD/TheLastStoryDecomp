@@ -438,14 +438,13 @@ void Em310Gargoyle::vf14() {
 
 // NONMATCHING: 99.95% - only .sdata2 offsets: the pool here keeps the constants of the weak copies (ToU32 255,
 // fn_8028AC70 -3/3/5, WrapAngle_unk pi/2pi) that the original linker stripped with them
-void Em310Gargoyle::vf3C(HitInfo_unk* hit, int arg) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em310Gargoyle::vf3C(HitMsg_unk* msg, int arg) {
     switch (m15E0) {
     case 1:
         if (msg->mData != 0 && msg->mData->mId == 0x13C) {
             msg->m0C |= 0x880;
         }
-        CharaTask::vf3C(hit, arg);
+        CharaTask::vf3C(msg, arg);
         break;
     case 2:
     case 0: {
@@ -462,7 +461,7 @@ void Em310Gargoyle::vf3C(HitInfo_unk* hit, int arg) {
             msg->m0C |= 0x80000000;
         }
         fn_80151448(msg);
-        vf40(hit);
+        vf40(msg);
         if (m15E0 == 0) {
             mStatus.mParamB.m08 = 1000.0f;
         }
@@ -473,8 +472,7 @@ void Em310Gargoyle::vf3C(HitInfo_unk* hit, int arg) {
 
 // NONMATCHING: 99.85% - only .sdata2 offsets: the pool here keeps the constants of the weak copies (ToU32 255,
 // fn_8028AC70 -3/3/5, WrapAngle_unk pi/2pi) that the original linker stripped with them
-void Em310Gargoyle::vf40(HitInfo_unk* hit) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em310Gargoyle::vf40(HitMsg_unk* msg) {
     if ((mStatus.m0C & 0x20) == 0x20) {
         if (m14F1 == 0) {
             m14F1 = 1;

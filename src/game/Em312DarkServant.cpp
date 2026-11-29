@@ -204,8 +204,7 @@ int Em312DarkServant::vf10C(HitMsg_unk* msg) {
     return m14D8;
 }
 
-void Em312DarkServant::vf40(HitInfo_unk* hit) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em312DarkServant::vf40(HitMsg_unk* msg) {
     if ((mStatus.m0C & 0x20) == 0x20) {
         vf100(2);
         return;

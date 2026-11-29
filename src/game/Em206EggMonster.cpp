@@ -560,8 +560,7 @@ void Em206EggMonster::fn_802C1FEC() {
     m15FC++;
 }
 
-void Em206EggMonster::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em206EggMonster::vf3C(HitMsg_unk* msg, int) {
     if (msg->mAttacker == this) {
         msg->m90 = 0;
         msg->m84 = 2;
@@ -625,11 +624,11 @@ void Em206EggMonster::vf3C(HitInfo_unk* hit, int) {
     msg->m1C += msg->m28 * m624.mData[part].m04.mRadius;
     msg->m1C.y += m624.mData[part].m04.mRadius;
     fn_80151448(msg);
-    vf40(hit);
+    vf40(msg);
     fn_8017A300(m1704);
 }
 
-void Em206EggMonster::vf40(HitInfo_unk* hit) {
+void Em206EggMonster::vf40(HitMsg_unk* hit) {
     if (mStatus.IsState_unk(0x20)) {
         fn_802C4B70();
         return;

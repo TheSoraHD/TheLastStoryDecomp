@@ -411,8 +411,7 @@ inline void EnemyTasha::ClampHp_unk() {
     }
 }
 
-void EnemyTasha::vf40(HitInfo_unk* hit) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void EnemyTasha::vf40(HitMsg_unk* msg) {
     if ((mStatus.m0C & 0x20) == 0x20) {
         if (m14D4 < 2) {
             ClampHp_unk();

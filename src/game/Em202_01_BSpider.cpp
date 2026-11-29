@@ -272,8 +272,7 @@ inline float FrontDot_unk(CharaTask* self, const atn::Vector3& pos) {
 }
 
 // inferred: the spider guards the hits from the front (from the back in the states 9 and 10)
-void Em202_01_BSpider::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em202_01_BSpider::vf3C(HitMsg_unk* msg, int) {
     if (m58C - 9U <= 1) {
         msg->m10 = lbl_807C7030;
     }
@@ -306,11 +305,10 @@ void Em202_01_BSpider::vf3C(HitInfo_unk* hit, int) {
         msg->m10 *= 4.9f;
     }
     fn_80151448(msg);
-    vf40(hit);
+    vf40(msg);
 }
 
-void Em202_01_BSpider::vf40(HitInfo_unk* hit) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em202_01_BSpider::vf40(HitMsg_unk* msg) {
     if (m55C == 6 && m560 - 22U <= 1) {
         m58C = 0;
         m14B4 = 0;

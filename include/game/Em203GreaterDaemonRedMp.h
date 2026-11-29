@@ -21,7 +21,7 @@ public:
     virtual ~Em203GreaterDaemonRedMp() {}
     virtual int vf0C();                  // 0x8029CF00
     virtual void vf10();                 // 0x8029D7AC
-    virtual void vf40(HitInfo_unk* hit); // 0x8029DEF8
+    virtual void vf40(HitMsg_unk* hit); // 0x8029DEF8
     virtual void vf50();                 // 0x8029E2AC
     virtual void vf54();                 // 0x8029E480
     virtual atn::Vector3 vf64(int center); // 0x8029E848

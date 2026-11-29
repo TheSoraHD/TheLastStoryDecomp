@@ -32,12 +32,12 @@ Em209BigGolem::Em209BigGolem(atn::Task* parent, EnemyInfo_unk* info) : Em209Smal
 
 Em209BigGolem::~Em209BigGolem() {}
 
-void Em209BigGolem::vf3C(HitInfo_unk* hit, int) {
-    fn_80151448((HitMsg_unk*)hit);
+void Em209BigGolem::vf3C(HitMsg_unk* hit, int) {
+    fn_80151448(hit);
     vf40(hit);
 }
 
-void Em209BigGolem::vf40(HitInfo_unk* hit) {
+void Em209BigGolem::vf40(HitMsg_unk* hit) {
     if (m55C == 6 && m560 >= 22 && m560 <= 23) {
         m58C = 0;
     }

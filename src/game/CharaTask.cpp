@@ -6910,9 +6910,9 @@ int fn_80151270(CharaTask* chara) {
 
 extern "C" bool fn_8021AA48(HitInfo_unk* data); // inferred: db/ParseUtil_unk (kind 6)
 
-void CharaTask::vf3C(HitInfo_unk* hit, int) {
-    if (!IsFlag_unk(1) || fn_8021AA48(((HitMsg_unk*)hit)->mData) != 0) {
-        fn_80151448((HitMsg_unk*)hit); // inferred: the parameter of vf3C is the hit message
+void CharaTask::vf3C(HitMsg_unk* hit, int) {
+    if (!IsFlag_unk(1) || fn_8021AA48(hit->mData) != 0) {
+        fn_80151448(hit);
         vf40(hit);
     }
 }
@@ -7206,7 +7206,7 @@ void CharaTask::fn_80151448(HitMsg_unk* msg) {
     }
 }
 
-void CharaTask::vf40(HitInfo_unk* hit) {}
+void CharaTask::vf40(HitMsg_unk* hit) {}
 
 // inferred: hit reaction check (guard?); returns 0, 1 or 2. The parameters are read by the body,
 // so the symbol vf4C__9CharaTaskFv (in symbols.txt) has the wrong signature.

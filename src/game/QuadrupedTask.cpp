@@ -190,8 +190,7 @@ void QuadrupedTask::vf14() {
     }
 }
 
-void QuadrupedTask::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void QuadrupedTask::vf3C(HitMsg_unk* msg, int) {
     fn_80151448(msg);
     m638 = 0;
     if ((mStatus.m0C & 0x20) == 0x20) {

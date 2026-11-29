@@ -372,11 +372,10 @@ void Em403WarLion::vf14() {
     }
 }
 
-void Em403WarLion::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em403WarLion::vf3C(HitMsg_unk* msg, int) {
     if (msg->mData->mId == 10000) {
         fn_80151448(msg);
-        vf40(hit);
+        vf40(msg);
         return;
     }
     if (m58C == 9 || m58C == 10 || m58C == 19 || m58C == 17 || m58C == 16 || m58C == 20) {
@@ -384,7 +383,7 @@ void Em403WarLion::vf3C(HitInfo_unk* hit, int) {
     }
     if (msg->mData->mId == 0xD0) {
         fn_80151448(msg);
-        vf40(hit);
+        vf40(msg);
         return;
     }
     msg->m10 *= 0.0f;
@@ -394,11 +393,10 @@ void Em403WarLion::vf3C(HitInfo_unk* hit, int) {
         return;
     }
     fn_80151448(msg);
-    vf40(hit);
+    vf40(msg);
 }
 
-void Em403WarLion::vf40(HitInfo_unk* hit) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em403WarLion::vf40(HitMsg_unk* msg) {
     int stop = 0;
     if (m58C == 17) {
         m15CC++;

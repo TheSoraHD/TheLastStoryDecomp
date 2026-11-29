@@ -414,19 +414,17 @@ void LastCocoonQuadruped::vf14() {
     fn_80149A30();
 }
 
-void LastCocoonQuadruped::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void LastCocoonQuadruped::vf3C(HitMsg_unk* msg, int) {
     if (m14C4 != 7 && m58C != 8) {
         if (m14C4 == 6 || m14C4 == 1 || (m58C >= 17 && m58C <= 19)) {
             msg->m10 *= 0.0f;
         }
         fn_80151448(msg);
-        vf40(hit);
+        vf40(msg);
     }
 }
 
-void LastCocoonQuadruped::vf40(HitInfo_unk* hit) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void LastCocoonQuadruped::vf40(HitMsg_unk* msg) {
     int down = 0;
     if (m58C == 13 && ++m15A8 > 3) {
         down = 1;

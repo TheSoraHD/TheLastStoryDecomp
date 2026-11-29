@@ -784,8 +784,7 @@ void Em101LittleZesya::fn_8025F754() {
     fn_80139560();
 }
 
-void Em101LittleZesya::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em101LittleZesya::vf3C(HitMsg_unk* msg, int) {
     if (m58C - 11U > 2) {
         if (m58C == 10) {
             msg->m10 *= 0.0f;
@@ -800,7 +799,7 @@ void Em101LittleZesya::vf3C(HitInfo_unk* hit, int) {
         msg->m10 *= 0.0f;
     }
     fn_80151448(msg);
-    vf40(hit);
+    vf40(msg);
     m14D0 += 30;
 }
 
@@ -808,8 +807,7 @@ void Em101LittleZesya::vf3C(HitInfo_unk* hit, int) {
 // (9 variants: helper shared with fn_8025E100, declaration orders, pointer to the destination, HpRate_unk)
 // inferred: on a hit: below half HP the elder is told to warp next to its own route point (warp action 2);
 // HP never drops below 20%
-void Em101LittleZesya::vf40(HitInfo_unk* hit) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em101LittleZesya::vf40(HitMsg_unk* msg) {
     if (m55C == 6) {
         switch (m560) {
         case 22:

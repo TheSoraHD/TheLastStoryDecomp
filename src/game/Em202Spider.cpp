@@ -476,8 +476,7 @@ inline float FrontDot_unk(CharaTask* self, const atn::Vector3& pos) {
     return PSVECDotProduct(&d, &fwd);
 }
 
-void Em202Spider::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em202Spider::vf3C(HitMsg_unk* msg, int) {
     bool down = true;
     unsigned int flags = mStatus.m0C;
     if ((flags & 0x80000) != 0x80000 && (flags & 0x1000000) != 0x1000000) {
@@ -512,11 +511,10 @@ void Em202Spider::vf3C(HitInfo_unk* hit, int) {
         msg->m10 *= 4.9f;
     }
     fn_80151448(msg);
-    vf40(hit);
+    vf40(msg);
 }
 
-void Em202Spider::vf40(HitInfo_unk* hit) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em202Spider::vf40(HitMsg_unk* msg) {
     m14FC += msg->m68;
     if (m55C == 6 && m560 - 22U <= 1) {
         m58C = 0;

@@ -872,8 +872,7 @@ static inline bool IsSword_unk(CharaTask* c) {
     return sword;
 }
 
-void Em201ZanGurgFinal::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em201ZanGurgFinal::vf3C(HitMsg_unk* msg, int) {
     m1688++;
     if (m58C == 16) {
         msg->m10 *= 0.0f;
@@ -906,7 +905,7 @@ void Em201ZanGurgFinal::vf3C(HitInfo_unk* hit, int) {
         if (m1634 != 0) {
             msg->m10 *= 0.01f;
             fn_80151448(msg);
-            vf40(hit);
+            vf40(msg);
             return;
         }
         if (msg->mAttacker != 0 && msg->mAttacker->m648 != 0) {
@@ -955,17 +954,16 @@ void Em201ZanGurgFinal::vf3C(HitInfo_unk* hit, int) {
         return;
     hit_unk:
         fn_80151448(msg);
-        vf40(hit);
+        vf40(msg);
     } else if (m1544 == 0 || msg->m44 == 0) {
         fn_80151448(msg);
-        vf40(hit);
+        vf40(msg);
     }
 }
 
 // NONMATCHING: 98.86% - only the order of `mr r3, this` / the 0.1f load before fn_8015D8C0 (local, earlier
 // local, wrapper (not inlined: budget), getter: nothing)
-void Em201ZanGurgFinal::vf40(HitInfo_unk* hit) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em201ZanGurgFinal::vf40(HitMsg_unk* msg) {
     if (m14C0 == 1) {
         if (m1634 == 0) {
             m1658 -= msg->m68;

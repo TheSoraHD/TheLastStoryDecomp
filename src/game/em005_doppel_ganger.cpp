@@ -723,8 +723,7 @@ void Em005DoppelGanger::vf14() {
 
 // NONMATCHING: 98.98% - the original keeps an unreachable `b` after the `return` of the id test (5
 // variants: switch, else if, goto, empty branch, double return)
-void Em005DoppelGanger::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em005DoppelGanger::vf3C(HitMsg_unk* msg, int) {
     if (m14BC == 0) {
         if (msg->mAttacker != m1504) {
             return;
@@ -761,12 +760,12 @@ void Em005DoppelGanger::vf3C(HitInfo_unk* hit, int) {
         return;
     }
     fn_80151448(msg);
-    vf40(hit);
+    vf40(msg);
 }
 
 // NONMATCHING: 99.58% - r5/r6 of the copy of the record at 0x1470 (Vector3 copy from a temporary of an
 // inline: __VecCopy family, documented)
-void Em005DoppelGanger::vf40(HitInfo_unk* hit) {
+void Em005DoppelGanger::vf40(HitMsg_unk* hit) {
     if (m14BC == 0 && m55C == 6 && m560 - 20U <= 3) {
         m58C = 10;
         m14B4 = 0;

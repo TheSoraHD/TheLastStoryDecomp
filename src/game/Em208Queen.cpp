@@ -410,8 +410,7 @@ void Em208Queen::vf14() {
     m1544 = 0;
 }
 
-void Em208Queen::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em208Queen::vf3C(HitMsg_unk* msg, int) {
     if (msg->mAttacker == this) {
         msg->m68 = 0;
         msg->m84 = 2;
@@ -428,11 +427,10 @@ void Em208Queen::vf3C(HitInfo_unk* hit, int) {
         msg->m0C |= 0x80;
     }
     fn_80151448(msg);
-    vf40(hit);
+    vf40(msg);
 }
 
-void Em208Queen::vf40(HitInfo_unk* hit) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em208Queen::vf40(HitMsg_unk* msg) {
     float limit;
     float before = (mStatus.m04 + (float)msg->m68) / (float)mStatus.mParamB.m84;
     float now = mStatus.m04 / (float)mStatus.mParamB.m84;

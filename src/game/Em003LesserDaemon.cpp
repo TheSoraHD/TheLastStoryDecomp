@@ -696,8 +696,7 @@ void Em003LesserDaemon::vf14() {
     fn_80149A30();
 }
 
-void Em003LesserDaemon::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em003LesserDaemon::vf3C(HitMsg_unk* msg, int) {
     if (m58C == 12) {
         return;
     }
@@ -801,10 +800,10 @@ void Em003LesserDaemon::vf3C(HitInfo_unk* hit, int) {
         return;
     }
     fn_80151448(msg);
-    vf40(hit);
+    vf40(msg);
 }
 
-void Em003LesserDaemon::vf40(HitInfo_unk* hit) {
+void Em003LesserDaemon::vf40(HitMsg_unk* hit) {
     if ((mStatus.m0C & 0x20) == 0x20) {
         fn_8024FCDC();
         return;

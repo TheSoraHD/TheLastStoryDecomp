@@ -366,8 +366,7 @@ static inline float FrontDot_unk(const atn::Vector3& rot, const atn::Vector3& po
     return PSVECDotProduct(&d, &fwd);
 }
 
-void Em202MothersSpider::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em202MothersSpider::vf3C(HitMsg_unk* msg, int) {
     if (fn_8021A888(msg->mData) != 0 && msg->mAttacker->mType == 3 && fn_80277B84(msg->mAttacker) == 0 &&
         msg->mData->m74[4] > 0.0f) {
         msg->m68 = 0;
@@ -419,11 +418,10 @@ void Em202MothersSpider::vf3C(HitInfo_unk* hit, int) {
         msg->m10 *= 0.0f;
     }
     fn_80151448(msg);
-    vf40(hit);
+    vf40(msg);
 }
 
-void Em202MothersSpider::vf40(HitInfo_unk* hit) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em202MothersSpider::vf40(HitMsg_unk* msg) {
     if (m1908.size() != 0) {
         if (msg->mAttacker != 0 && msg->mAttacker->mFlagB9) {
             m19A4++;

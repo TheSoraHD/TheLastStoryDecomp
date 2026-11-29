@@ -384,8 +384,7 @@ void Em202SpiderBase::vf14() {
 
 // NONMATCHING: 99.89% - only the .sdata2 offsets (constants of the unwritten functions)
 // inferred: the spider guards the hits inside the angle m1534 from the front (from the back in state 8)
-void Em202SpiderBase::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em202SpiderBase::vf3C(HitMsg_unk* msg, int) {
     bool down = true;
     unsigned int flags = mStatus.m0C;
     if ((flags & 0x80000) != 0x80000 && (flags & 0x1000000) != 0x1000000) {
@@ -424,12 +423,11 @@ void Em202SpiderBase::vf3C(HitInfo_unk* hit, int) {
         msg->m10 *= 4.9f;
     }
     fn_80151448(msg);
-    vf40(hit);
+    vf40(msg);
 }
 
 // NONMATCHING: 99.97% - only the .sdata2 offset of 0.1f (constant of the unwritten functions)
-void Em202SpiderBase::vf40(HitInfo_unk* hit) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em202SpiderBase::vf40(HitMsg_unk* msg) {
     m1554++;
     if (m55C == 6 && m560 - 22U <= 1) {
         m58C = 6;

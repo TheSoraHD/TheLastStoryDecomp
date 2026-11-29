@@ -18,7 +18,7 @@ public:
     virtual void vf10();
     virtual void vf14();
     virtual void vf30(void* menu);
-    virtual void vf40(HitInfo_unk* hit);
+    virtual void vf40(HitMsg_unk* hit);
     virtual void vf50();
     virtual void vf54();
     virtual void vf7C(int arg);

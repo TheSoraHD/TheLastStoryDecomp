@@ -435,8 +435,7 @@ void Em202ForestSpider::vf14() {
     fn_80149A30();
 }
 
-void Em202ForestSpider::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em202ForestSpider::vf3C(HitMsg_unk* msg, int) {
     bool down = true;
     unsigned int flags = mStatus.m0C;
     if ((flags & 0x80000) != 0x80000 && (flags & 0x1000000) != 0x1000000) {
@@ -472,11 +471,10 @@ void Em202ForestSpider::vf3C(HitInfo_unk* hit, int) {
         msg->m10 *= 4.9f;
     }
     fn_80151448(msg);
-    vf40(hit);
+    vf40(msg);
 }
 
-void Em202ForestSpider::vf40(HitInfo_unk* hit) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em202ForestSpider::vf40(HitMsg_unk* msg) {
     if (mStatus.IsState_unk(0x20)) {
         vf164();
         return;

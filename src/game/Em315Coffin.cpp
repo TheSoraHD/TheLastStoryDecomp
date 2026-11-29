@@ -211,7 +211,7 @@ int Em315Coffin::vf10C(HitMsg_unk* msg) {
     return 1;
 }
 
-void Em315Coffin::vf40(HitInfo_unk* hit) {
+void Em315Coffin::vf40(HitMsg_unk* hit) {
     if (m58C == 10) {
         mC58.mC4->fn_8016EB48(0, 0, 0);
         m15E8.Reset_unk();

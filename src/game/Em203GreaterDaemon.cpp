@@ -578,8 +578,7 @@ void Em203GreaterDaemon::vf14() {
 }
 
 // inferred: the daemon is not knocked back; the absorb skill and the hits after the 10% rage do no damage
-void Em203GreaterDaemon::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em203GreaterDaemon::vf3C(HitMsg_unk* msg, int) {
     int down = (mStatus.m0C >> 2) & 1;
     msg->m10 *= 0.0f;
     if (m14C8 != 0 || msg->mData == m14D8) {
@@ -591,7 +590,7 @@ void Em203GreaterDaemon::vf3C(HitInfo_unk* hit, int) {
         msg->m0C |= 0x80;
     }
     fn_80151448(msg);
-    vf40(hit);
+    vf40(msg);
     if (m58C != 21 && msg->mData != 0) {
         if ((msg->mData->mAC & 0x40000) == 0x40000) {
             if (CanFall_unk()) {
@@ -644,8 +643,7 @@ static inline int SkillType_unk(HitInfo_unk* skill) {
     return skill->m02;
 }
 
-void Em203GreaterDaemon::vf40(HitInfo_unk* hit) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em203GreaterDaemon::vf40(HitMsg_unk* msg) {
     if (HpRate_unk() < 0.1f && m14C8 == 0) {
         m14C8 = 1;
         if (mStatus.IsState_unk(4)) {

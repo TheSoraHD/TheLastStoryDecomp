@@ -446,8 +446,7 @@ void Em308ParmCrab::vf20() {
 // state 14 (stunned) the knockback is cancelled
 // NONMATCHING: 98.84% - r5/r6 of the down test and of the direction temporaries (as Em308InvertCrab::vf3C)
 // and the load order of m1534 / 0.5f before cos (~12 forms)
-void Em308ParmCrab::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em308ParmCrab::vf3C(HitMsg_unk* msg, int) {
     if (!IsDown_unk()) {
         if (m58C == 8) {
             msg->m10 = lbl_807C7030;
@@ -481,12 +480,11 @@ void Em308ParmCrab::vf3C(HitInfo_unk* hit, int) {
         msg->m10 *= 0.0f;
     }
     fn_80151448(msg);
-    vf40(hit);
+    vf40(msg);
 }
 
 // inferred: dies when the status 0x20 is set; the stun skill 0x1791 starts state 14 (motion 2)
-void Em308ParmCrab::vf40(HitInfo_unk* hit) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em308ParmCrab::vf40(HitMsg_unk* msg) {
     m1590++;
     if (m55C == 6 && m560 - 22U <= 1) {
         m58C = 6;

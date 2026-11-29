@@ -605,8 +605,7 @@ inline void EnemyQuarkSecond::PlayMotion_unk(int motion, int loop, float speed) 
     mMotion.fn_80097C08(0, motion, loop, 0, 1, 0.0f, 0.1f);
 }
 
-void EnemyQuarkSecond::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void EnemyQuarkSecond::vf3C(HitMsg_unk* msg, int) {
     if (m16B4 != 0) {
         return;
     }
@@ -641,7 +640,7 @@ void EnemyQuarkSecond::vf3C(HitInfo_unk* hit, int) {
         break;
     }
     fn_80151448(msg);
-    vf40(hit);
+    vf40(msg);
 }
 
 // inferred: starts state 13 (down; inlined three times in vf40, as the reset of the state)
@@ -657,8 +656,7 @@ inline void EnemyQuarkSecond::StartDown_unk() {
     }
 }
 
-void EnemyQuarkSecond::vf40(HitInfo_unk* hit) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void EnemyQuarkSecond::vf40(HitMsg_unk* msg) {
     if (m58C == 13 && msg->mAttacker != 0 && msg->mAttacker->mType == 0) {
         m16AC++;
     }

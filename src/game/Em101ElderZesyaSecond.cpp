@@ -379,8 +379,7 @@ void Em101ElderZesyaSecond::vf14() {
     fn_80149A30();
 }
 
-void Em101ElderZesyaSecond::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em101ElderZesyaSecond::vf3C(HitMsg_unk* msg, int) {
     if (m58C - 10U <= 1) {
         msg->m90 = 1;
         msg->m84 = 2;
@@ -427,11 +426,10 @@ void Em101ElderZesyaSecond::vf3C(HitInfo_unk* hit, int) {
         msg->m10 *= 0.0f;
     }
     fn_80151448(msg);
-    vf40(hit);
+    vf40(msg);
 }
 
-void Em101ElderZesyaSecond::vf40(HitInfo_unk* hit) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em101ElderZesyaSecond::vf40(HitMsg_unk* msg) {
     m15D8++;
     if (m55C == 6) {
         switch (m560) {

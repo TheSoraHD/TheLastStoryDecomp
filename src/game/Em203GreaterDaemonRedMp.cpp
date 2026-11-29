@@ -492,7 +492,7 @@ int Em203GreaterDaemonRedMp::vf10C(HitMsg_unk* msg) {
 }
 
 // inferred: dies when the hit kills it, otherwise moves to the next "StunHPRate" threshold
-void Em203GreaterDaemonRedMp::vf40(HitInfo_unk* hit) {
+void Em203GreaterDaemonRedMp::vf40(HitMsg_unk* hit) {
     if (mFlag2 == 0) {
         if ((mStatus.m0C & 0x20) == 0x20) {
             if (m1674 == 0) {

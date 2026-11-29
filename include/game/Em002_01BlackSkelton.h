@@ -20,8 +20,8 @@ public:
     virtual int vf0C();
     virtual void vf10();
     virtual void vf14();
-    virtual void vf3C(HitInfo_unk* hit, int);
-    virtual void vf40(HitInfo_unk* hit);
+    virtual void vf3C(HitMsg_unk* hit, int);
+    virtual void vf40(HitMsg_unk* hit);
 
     void fn_80247C68(CharaTask* chara); // inferred: sets the event flags of the carried character
     void fn_80247DA4();                 // inferred: state 0

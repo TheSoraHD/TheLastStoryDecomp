@@ -666,11 +666,10 @@ void Em301LShade::vf14() {
     fn_80149A30();
 }
 
-void Em301LShade::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em301LShade::vf3C(HitMsg_unk* msg, int) {
     if (msg->mData->mId == 10000) {
         fn_80151448(msg);
-        vf40(hit);
+        vf40(msg);
         return;
     }
     if (m14E0 != 1 || m58C == 9 || m58C == 6 || m58C == 7 || m58C == 12) {
@@ -736,11 +735,11 @@ void Em301LShade::vf3C(HitInfo_unk* hit, int) {
     msg->m50 |= 0x10;
     msg->m10 *= 0.0f;
     fn_80151448(msg);
-    vf40(hit);
+    vf40(msg);
     msg->m1C = saved;
 }
 
-void Em301LShade::vf40(HitInfo_unk* hit) {
+void Em301LShade::vf40(HitMsg_unk* hit) {
     m14EC++;
     if ((mStatus.m0C & 0x20) == 0x20) {
         fn_802D57B8();

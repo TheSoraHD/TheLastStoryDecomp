@@ -616,17 +616,16 @@ void Em302KrakenMp::vf104() {
 
 void Em302KrakenMp::vf108() {}
 
-void Em302KrakenMp::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em302KrakenMp::vf3C(HitMsg_unk* msg, int) {
     if (m14DC == 3) {
         msg->m68 = 0;
         msg->m88 = msg->mData->mC4;
         msg->m84 = 1;
         msg->m90 = 0;
         if (!mFlag2) {
-            vf40(hit);
+            vf40(msg);
         } else {
-            vf118(hit);
+            vf118(msg);
         }
         return;
     }
@@ -634,13 +633,13 @@ void Em302KrakenMp::vf3C(HitInfo_unk* hit, int) {
     msg->m10 *= 0.0f;
     fn_80151448(msg);
     if (!mFlag2) {
-        vf40(hit);
+        vf40(msg);
     } else {
-        vf118(hit);
+        vf118(msg);
     }
 }
 
-void Em302KrakenMp::vf40(HitInfo_unk* hit) {
+void Em302KrakenMp::vf40(HitMsg_unk* hit) {
     if ((mStatus.m0C & 0x20) == 0x20 && m1650 == 0) {
         fn_802E177C();
     }

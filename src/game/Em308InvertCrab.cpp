@@ -470,8 +470,7 @@ int Em308InvertCrab::fn_802F2C50() {
 // NONMATCHING: 98.80% - r5/r6 of the down test and of the direction temporaries, stack slots of the two
 // vectors (~10 forms)
 // inferred: the crab only takes knockback while it is down or from behind (guard angle m152C)
-void Em308InvertCrab::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em308InvertCrab::vf3C(HitMsg_unk* msg, int) {
     if (msg->mData->mId != 0xD1 && m58C - 14U <= 4) {
         msg->m68 = 0;
         msg->m8C = 0;
@@ -508,13 +507,12 @@ void Em308InvertCrab::vf3C(HitInfo_unk* hit, int) {
         fn_800CB5C8(&m1514, 0, 0);
     }
     fn_80151448(msg);
-    vf40(hit);
+    vf40(msg);
 }
 
 // inferred: dead with the skill 0xD1 (needle): state 17 (motion 0x14C) if m15D0, else fn_802F66CC; with
 // another attack: state 14 (motion 0x14)
-void Em308InvertCrab::vf40(HitInfo_unk* hit) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em308InvertCrab::vf40(HitMsg_unk* msg) {
     m1554++;
     if (m55C == 6 && m560 - 22U <= 1) {
         m58C = 6;

@@ -487,7 +487,7 @@ void LastCocoonEgg::vf14() {
     }
 }
 
-void LastCocoonEgg::vf3C(HitInfo_unk* hit, int) {
+void LastCocoonEgg::vf3C(HitMsg_unk* hit, int) {
     vf40(hit);
 }
 
@@ -546,8 +546,7 @@ static inline void Guard_unk(HitMsg_unk* msg) {
     msg->m94 |= 8;
 }
 
-void LastCocoonEgg::vf40(HitInfo_unk* hit) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void LastCocoonEgg::vf40(HitMsg_unk* msg) {
     if (m1980 != 0) {
         Guard_unk(msg);
         return;

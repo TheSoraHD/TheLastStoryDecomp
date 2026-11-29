@@ -381,8 +381,7 @@ void EnemyFieldMagician::fn_8032D48C() {
 }
 
 // inferred: the segment is filled member by member and the hit is passed again through the parameter
-void EnemyFieldMagician::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void EnemyFieldMagician::vf3C(HitMsg_unk* msg, int) {
     if ((unsigned int)(m58C - 8) <= 1) {
         msg->m88 = -1;
         msg->m64 = 3;
@@ -450,16 +449,16 @@ void EnemyFieldMagician::vf3C(HitInfo_unk* hit, int) {
             }
         }
     }
-    fn_80151448((HitMsg_unk*)hit);
-    vf40(hit);
+    fn_80151448(msg);
+    vf40(msg);
 }
 
-void EnemyFieldMagician::vf40(HitInfo_unk* hit) {
+void EnemyFieldMagician::vf40(HitMsg_unk* hit) {
     BattleCharaTask::vf40(hit);
     if (m1608 != 0 || m58C == 6) {
         if (m58C >= 6) {
             if (m58C == 7 && m55C == 6 && m560 == 0x16) {
-                HitMsg_unk* msg = (HitMsg_unk*)hit;
+                HitMsg_unk* msg = hit;
                 if (LengthSq_unk(msg->m10) < 16.0f) {
                     if (LengthSq_unk(msg->m10) < 1e-5f) {
                         msg->m10 = Neg_unk(GetFront_unk(mRot));

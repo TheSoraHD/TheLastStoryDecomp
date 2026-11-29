@@ -434,8 +434,7 @@ void Em209SmallGolem::vf14() {
     fn_80149A30();
 }
 
-void Em209SmallGolem::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em209SmallGolem::vf3C(HitMsg_unk* msg, int) {
     if (m58C == 7) {
         msg->m68 = 0;
         msg->m6C = 0;
@@ -455,10 +454,10 @@ void Em209SmallGolem::vf3C(HitInfo_unk* hit, int) {
         msg->m10 *= 0.0f;
     }
     fn_80151448(msg);
-    vf40(hit);
+    vf40(msg);
 }
 
-void Em209SmallGolem::vf40(HitInfo_unk* hit) {
+void Em209SmallGolem::vf40(HitMsg_unk* hit) {
     if (m55C == 6 && m560 - 22U <= 1) {
         m58C = 0;
     }

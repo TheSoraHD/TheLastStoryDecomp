@@ -16,7 +16,7 @@ public:
     virtual void vf10();
     virtual void vf14();
     virtual void vf2C(const char* params, int arg); // inferred: calls CharaTask::vf2C
-    virtual void vf40(HitInfo_unk* hit);
+    virtual void vf40(HitMsg_unk* hit);
     virtual void vf44();
     virtual int vfA4(atn::Vector3* pos, atn::Vector3* rot); // inferred: point m1464 (0x800EE494)
     virtual int vfE4(); // inferred: returns 1/0 (EnemySeaLizerd 0x80355954 returns 1 or tail-calls it)

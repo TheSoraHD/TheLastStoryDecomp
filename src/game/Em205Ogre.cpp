@@ -204,7 +204,7 @@ int Em205Ogre::vf10C(HitMsg_unk* msg) {
     return 1;
 }
 
-void Em205Ogre::vf40(HitInfo_unk* hit) {
+void Em205Ogre::vf40(HitMsg_unk* hit) {
     if ((mStatus.m0C & 0x20) == 0x20) {
         vf100(2);
         return;
@@ -212,7 +212,7 @@ void Em205Ogre::vf40(HitInfo_unk* hit) {
     if (m1510 != 0 || m58C != 9 || m14BC > 1) {
         vf100(6);
     }
-    fn_805A4188((HitMsg_unk*)hit);
+    fn_805A4188(hit);
 }
 
 void Em205Ogre::vf7C(int arg) {

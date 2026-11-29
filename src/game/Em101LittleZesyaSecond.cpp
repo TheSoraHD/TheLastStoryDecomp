@@ -376,8 +376,7 @@ void Em101LittleZesyaSecond::vf10() {
     fn_80145334();
 }
 
-void Em101LittleZesyaSecond::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em101LittleZesyaSecond::vf3C(HitMsg_unk* msg, int) {
     switch (m58C) {
     case 6:
     case 7:
@@ -391,10 +390,10 @@ void Em101LittleZesyaSecond::vf3C(HitInfo_unk* hit, int) {
     mStatus.fn_80134674(2);
     mStatus.fn_80134674(3);
     fn_80151448(msg);
-    vf40(hit);
+    vf40(msg);
 }
 
-void Em101LittleZesyaSecond::vf40(HitInfo_unk* hit) {
+void Em101LittleZesyaSecond::vf40(HitMsg_unk* hit) {
     if (m55C == 6) {
         switch (m560) {
         case 22:

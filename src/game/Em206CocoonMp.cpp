@@ -263,8 +263,7 @@ void Em206CocoonMp::vf10() {
     fn_802BDA04();
 }
 
-void Em206CocoonMp::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em206CocoonMp::vf3C(HitMsg_unk* msg, int) {
     bool down = true;
     msg->m10 *= 0.0f;
     unsigned int flags = mStatus.m0C;
@@ -287,14 +286,13 @@ void Em206CocoonMp::vf3C(HitInfo_unk* hit, int) {
     }
     fn_80151448(msg);
     if (!CharaTask::mFlag2) {
-        vf40(hit);
+        vf40(msg);
     } else {
-        vf118(hit);
+        vf118(msg);
     }
 }
 
-void Em206CocoonMp::vf40(HitInfo_unk* hit) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em206CocoonMp::vf40(HitMsg_unk* msg) {
     if (mStatus.IsState_unk(0x20)) {
         if (m1914 == 0) {
             Die_unk();

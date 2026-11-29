@@ -592,8 +592,7 @@ void Em203GreaterDaemonRed::fn_802953C8() {
     }
 }
 
-void Em203GreaterDaemonRed::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em203GreaterDaemonRed::vf3C(HitMsg_unk* msg, int) {
     if (m58C == 22 || m58C == 2 || m58C == 23) {
         return;
     }
@@ -601,7 +600,7 @@ void Em203GreaterDaemonRed::vf3C(HitInfo_unk* hit, int) {
     msg->m10 = lbl_807C7030;
     msg->m50 |= 0x10;
     fn_80151448(msg);
-    vf40(hit);
+    vf40(msg);
     if (msg->mData == 0) {
         return;
     }
@@ -633,7 +632,7 @@ void Em203GreaterDaemonRed::vf3C(HitInfo_unk* hit, int) {
     }
 }
 
-void Em203GreaterDaemonRed::vf40(HitInfo_unk* hit) {
+void Em203GreaterDaemonRed::vf40(HitMsg_unk* hit) {
     if ((mStatus.m0C & 0x20) == 0x20) {
         if (m58C != 22 && m58C != 2) {
             fn_8029B59C();

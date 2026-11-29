@@ -428,8 +428,7 @@ inline void EffOrigin_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model
 // inferred: hits: the head spear (0x134) or a hit while weak (m40 == 1 outside state 10) knock the ghoul back
 // and start the rolling state 10 away from the attacker (bent towards the home place); other hits only do
 // damage while the ghoul is under the coffin (state 12)
-void Em309Ghoul::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em309Ghoul::vf3C(HitMsg_unk* msg, int) {
     int weak = *(int*)&msg->m3C[4]; // inferred: HitMsg_unk+0x40 (as in game/Em205Ogre.cpp)
     if ((weak == 1 && m58C != 10) || msg->mData->mId == 0x134) {
         if (weak == 1) {
@@ -444,7 +443,7 @@ void Em309Ghoul::vf3C(HitInfo_unk* hit, int) {
             msg->m10 *= 0.0f;
         }
         fn_80151448(msg);
-        vf40(hit);
+        vf40(msg);
         if (mStatus.IsState_unk(0x20)) {
             return;
         }
@@ -491,11 +490,10 @@ void Em309Ghoul::vf3C(HitInfo_unk* hit, int) {
         msg->m10 *= 0.0f;
     }
     fn_80151448(msg);
-    vf40(hit);
+    vf40(msg);
 }
 
-void Em309Ghoul::vf40(HitInfo_unk* hit) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em309Ghoul::vf40(HitMsg_unk* msg) {
     m14FC += msg->m68;
     if (m55C == 6 && m560 == 22 && (m58C == 1 || m58C == 6 || m58C == 8)) {
         m58C = 0;

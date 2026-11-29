@@ -188,18 +188,18 @@ void Em002_01BlackSkelton::vf14() {
     }
 }
 
-void Em002_01BlackSkelton::vf3C(HitInfo_unk* hit, int) {
+void Em002_01BlackSkelton::vf3C(HitMsg_unk* hit, int) {
     if (m58C == 0 || m58C == 3 || m58C == 4) {
         return;
     }
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+    HitMsg_unk* msg = hit;
     msg->m90 = 0;
     msg->m88 = -1;
     msg->m84 = 0;
     vf40(hit);
 }
 
-void Em002_01BlackSkelton::vf40(HitInfo_unk* hit) {
+void Em002_01BlackSkelton::vf40(HitMsg_unk* hit) {
     fn_80248A4C(1);
 }
 

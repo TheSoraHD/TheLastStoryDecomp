@@ -641,8 +641,7 @@ void Em204Mulue::vf14() {
     fn_80149A30();
 }
 
-void Em204Mulue::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em204Mulue::vf3C(HitMsg_unk* msg, int) {
     if (m58C == 22) {
         return;
     }
@@ -658,14 +657,13 @@ void Em204Mulue::vf3C(HitInfo_unk* hit, int) {
         msg->m50 |= 0x80;
     }
     fn_80151448(msg);
-    vf40(hit);
+    vf40(msg);
     if (msg->mData != 0 && msg->mData->mId == 0xCC) {
         msg->m94 |= 0x80;
     }
 }
 
-void Em204Mulue::vf40(HitInfo_unk* hit) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em204Mulue::vf40(HitMsg_unk* msg) {
     if (msg->m68 != 0) {
         m14D0 += msg->m68;
         if (m58C == 21) {

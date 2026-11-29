@@ -8717,7 +8717,7 @@ extern "C" void fn_804F2994() {
                 param.m40 = data->mBits.m40;
                 param.m48 = data->mBits.m48;
                 // inferred: vf40 is declared with HitInfo_unk* (include/game/CharaTask.h); here it gets the hit
-                target->vf40((HitInfo_unk*)&param);
+                target->vf40((HitMsg_unk*)&param);
                 break;
             }
             }
@@ -8726,7 +8726,7 @@ extern "C" void fn_804F2994() {
 }
 
 // inferred: empty in the original (the hits of other players reach the special enemies by fn_804F2994)
-void SpecialEnemyBase::vf40(HitInfo_unk*) {}
+void SpecialEnemyBase::vf40(HitMsg_unk*) {}
 
 // inferred: message 0x1F: shield parts of the character of the player (count in the data)
 extern "C" void fn_804F2C44(PPPlayer_unk* player) {

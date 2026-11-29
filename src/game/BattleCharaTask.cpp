@@ -1762,18 +1762,18 @@ void BattleCharaTask::fn_800E7F04() {
     }
 }
 
-void BattleCharaTask::vf40(HitInfo_unk* hit) {
+void BattleCharaTask::vf40(HitMsg_unk* hit) {
     if (mType == 0) {
         if (mStatus.IsState_unk(0x20)) {
             fn_80164DCC(1);
-            HitMsg_unk* msg = (HitMsg_unk*)hit;
+            HitMsg_unk* msg = hit;
             if (m55C != 6 || (m560 != 0x17 && m560 != 0x3B && m560 != 0x8E)) {
                 fn_8015E7A0(msg->m28 * 5.0f, -1, 0);
             }
             vf44();
         }
     } else {
-        vfE8((HitMsg_unk*)hit);
+        vfE8(hit);
     }
 }
 
