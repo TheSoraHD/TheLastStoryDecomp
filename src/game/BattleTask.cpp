@@ -3389,8 +3389,8 @@ int BattleTask::fn_800FDF14(BattleCalcParam_unk* p) {
             fn_80108C10(&damage, pos, attacker, attacker, 0, 0);
         }
     }
-    if (attacker != 0 && attacker->mFlag28 && p->m68 > 0 && lbl_8087F0A8->mHateAbsorbHpRate > 0.0f) {
-        int heal = -(int)(p->m68 * lbl_8087F0A8->mHateAbsorbHpRate);
+    if (attacker != 0 && attacker->mFlag28 && p->m68 > 0 && lbl_8087F0A8->mPlayer.mHateAbsorbHpRate > 0.0f) {
+        int heal = -(int)(p->m68 * lbl_8087F0A8->mPlayer.mHateAbsorbHpRate);
         HitDamage_unk damage;
         damage.mDamage = heal;
         attacker->mStatus.fn_8012DF7C(damage.mDamage, 0, 0);
@@ -5751,7 +5751,7 @@ void BattleTask::fn_80108A5C(CharaTask* chara, const atn::Vector3* dir) {
             target = 0;
         } else {
             atn::Vector3 d = target->mPos - chara->mPos;
-            if (d.LengthSq_unk() > config->mLockOnReleaseLen * config->mLockOnReleaseLen &&
+            if (d.LengthSq_unk() > config->mPlayer.mLockOnReleaseLen * config->mPlayer.mLockOnReleaseLen &&
                 !(target->m55C == 6 && target->m560 == 30)) {
                 target = 0;
             }
@@ -5762,7 +5762,7 @@ void BattleTask::fn_80108A5C(CharaTask* chara, const atn::Vector3* dir) {
         target = 0;
     }
     if (target == 0) {
-        CharaTask* found = fn_800FFE68(chara, dir, 0, 1, config->mLockOnLen, config->mLockOnTheta);
+        CharaTask* found = fn_800FFE68(chara, dir, 0, 1, config->mPlayer.mLockOnLen, config->mPlayer.mLockOnTheta);
         if (found != 0) {
             target = found;
         }

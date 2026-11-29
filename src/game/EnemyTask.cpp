@@ -107,7 +107,7 @@ int EnemyTask::vf68(CharaTask* attacker) {
                     count++;
                 }
             }
-            if (lbl_8087F0A8->m330 != 0 && CanAct_unk()) {
+            if (lbl_8087F0A8->mPlayer.m330 != 0 && CanAct_unk()) {
                 count = 1;
                 last = this;
             }
@@ -145,7 +145,7 @@ int EnemyTask::vf68(CharaTask* attacker) {
             if (ok) {
                 HitInfo_unk* hit = fn_80219E6C(200);
                 int damage = fn_8003F538(hit, &attacker->mStatus, &mStatus, 0x80, lbl_807C6B90);
-                if (mStatus.m04 - damage <= 0.0f || lbl_8087F0A8->m330 != 0) {
+                if (mStatus.m04 - damage <= 0.0f || lbl_8087F0A8->mPlayer.m330 != 0) {
                     return rand() % 3 + 9;
                 }
             }

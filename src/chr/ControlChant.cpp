@@ -460,7 +460,7 @@ ControlMagic::ControlMagic(Chara_unk* chara, CharaTask* target, float f, const a
     }
     model->mTracks[0].m0C = 1.0f;
     if ((mChara->mType == 0 || mChara->mType == 3) && !m1F) {
-        model->mTracks[0].m08 = lbl_8087F0A8->mMagicCutFrame;
+        model->mTracks[0].m08 = lbl_8087F0A8->mPlayer.mMagicCutFrame;
     }
     lbl_8087F490->fn_803E2110(2, mChara);
     if (m1F) {
@@ -504,7 +504,7 @@ int ControlMagic::vf0C() {
         m18 += dt;
     }
     int follow = 0;
-    if (lbl_8087F0A8->mFlickMagic && !m1D && (int)hit->m02 == 2 && m14 && m14 != mChara && m14->CanAct_unk()) {
+    if (lbl_8087F0A8->mPlayer.mFlickMagic && !m1D && (int)hit->m02 == 2 && m14 && m14 != mChara && m14->CanAct_unk()) {
         atn::Vector3 p = m14->vf64(2);
         m08 = p;
         atn::Vector3 d(p.x - mChara->mPos.x, 0.0f, p.z - mChara->mPos.z);

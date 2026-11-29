@@ -832,7 +832,7 @@ extern "C" float fn_800A6BDC(const unsigned char* code);
 void GameTask::fn_80367A40(int arg) {
     int done = 0;
     if (arg != 0) {
-        if (lbl_8087F0A8->m284 != 0 && mOption.m1C == 0 && m10D4 != 0) {
+        if (lbl_8087F0A8->mPlayer.m284 != 0 && mOption.m1C == 0 && m10D4 != 0) {
             for (int i = 0; i < 7; i++) {
                 fn_8020A81C((const char*)fn_8020924C(fn_80219544(i))->m14);
                 Inventory::instance_->mPlayers[i].m1A8.m08 = m10D4->m54 - 4;
@@ -2373,7 +2373,7 @@ void GameTask::fn_8036CFA4() {
     case 2:
     case 8:
     case 9:
-        if (lbl_8087F0A8->mAlwaysBirdview != 0) {
+        if (lbl_8087F0A8->mPlayer.mAlwaysBirdview != 0) {
             show = 1;
         }
         break;
@@ -2515,7 +2515,7 @@ void GameTask::fn_8036D2D0() {
     case 5:
     case 6:
         if (chara->m55C == 6 && chara->m560 == 0x1E && mFinish.m00 == 0 &&
-            chara->mMotion.mTracks[0].m08 < 3.0f + lbl_8087F0A8->mMagicCutFrame && chara->m638 != 0) {
+            chara->mMotion.mTracks[0].m08 < 3.0f + lbl_8087F0A8->mPlayer.mMagicCutFrame && chara->m638 != 0) {
             BattleEfpEntry_unk* entry = fn_800EFB78(chara->m638->mB0);
             if (entry != 0 && entry->m34.fn_804786F8() != 0) {
                 mFinish.fn_80378610(2, chara, chara->mPos);
@@ -2680,7 +2680,7 @@ extern "C" EnemyTask* fn_8036DDD4(GameTask* task) {
         float dist = PSVECSquareMag(&d);
         PSVECNormalize(&d, &d);
         float range = 30.0f;
-        if (lbl_8087F0A8->mTouchHelp != 0) {
+        if (lbl_8087F0A8->mPlayer.mTouchHelp != 0) {
             range *= 0.667f;
         }
         int found = 0;
@@ -4973,7 +4973,7 @@ void GameTask::fn_80374964(int kind) {
         }
         return;
     }
-    if (lbl_8087F0A8->mAddExpImmediately == 0) {
+    if (lbl_8087F0A8->mPlayer.mAddExpImmediately == 0) {
         Inventory::instance_->fn_80449ABC(0, -1);
     }
     if (lbl_8087F048 != 0) {

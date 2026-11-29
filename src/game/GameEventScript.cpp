@@ -6395,7 +6395,7 @@ void GameEventScript::fn_803AAAE4(ScriptResult_unk& result, const ScriptCmd_unk*
         if (data != 0) {
             ChapterEntry_unk* chapter = lbl_8087F430 != 0 ? lbl_8087F430->m10D4 : 0;
             int add = 0;
-            if (lbl_8087F0A8->m284 != 0 && fn_8020FCE8(data->mC8) && chapter != 0) {
+            if (lbl_8087F0A8->mPlayer.m284 != 0 && fn_8020FCE8(data->mC8) && chapter != 0) {
                 DifficultyParam_unk& difficulty = lbl_8087F0A8->mDifficulty[lbl_8087F0A8->mCurrentLevel];
                 add = (int)((float)chapter->m58 * difficulty.mLevelMul + 0.2f);
                 add += difficulty.mLevelAdd;

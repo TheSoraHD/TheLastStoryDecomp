@@ -89,7 +89,7 @@ inline float LengthXZSq_unk(const atn::Vector3& v) {
 // inferred: the target is chosen with the cursor (name invented)
 inline bool IsCursorMode_unk() {
     bool result = false;
-    if (lbl_8087F610 == 0 && lbl_8087F0A8->mTacViewWind != 0) {
+    if (lbl_8087F610 == 0 && lbl_8087F0A8->mPlayer.mTacViewWind != 0) {
         result = true;
     }
     return result;

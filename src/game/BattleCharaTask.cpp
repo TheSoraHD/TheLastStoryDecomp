@@ -266,7 +266,7 @@ void BattleCharaTask::fn_800E2FE0() {
                     CharaShade_unk shade;
                     shade.m04 = rec->m48;
                     shade.m08 = rec->m4C;
-                    shade.m0C = config->mHateAttackedDelayFrame;
+                    shade.m0C = config->mPlayer.mHateAttackedDelayFrame;
                     fn_80164B00(shade);
                     m1428 = this;
                     mFlagC27 = 1;
@@ -731,7 +731,7 @@ void BattleCharaTask::fn_800E4278(GameTask* task) {
                             }
                         } else if (type == 8) {
                             int ok = !mFlag5;
-                            if (config->mNewDiveMode == 2 && m648 != 0 && lbl_8087F0A8->mInput.fn_801248DC(0) > 0.4f) {
+                            if (config->mPlayer.mNewDiveMode == 2 && m648 != 0 && lbl_8087F0A8->mInput.fn_801248DC(0) > 0.4f) {
                                 ok = 0;
                             }
                             if (ok) {
@@ -741,7 +741,7 @@ void BattleCharaTask::fn_800E4278(GameTask* task) {
                             }
                         } else {
                             int ok = !mFlag5;
-                            if (config->mNewDiveMode == 2 && m648 != 0 && lbl_8087F0A8->mInput.fn_801248DC(0) > 0.4f) {
+                            if (config->mPlayer.mNewDiveMode == 2 && m648 != 0 && lbl_8087F0A8->mInput.fn_801248DC(0) > 0.4f) {
                                 ok = 0;
                             }
                             if (ok) {
@@ -774,7 +774,7 @@ void BattleCharaTask::fn_800E4278(GameTask* task) {
                             }
                         }
                     }
-                    if (m14A4 <= 0 && (action.m00 == -1 || lbl_8087F0A8->mTouchHelp != 0) && m139C == 0) {
+                    if (m14A4 <= 0 && (action.m00 == -1 || lbl_8087F0A8->mPlayer.mTouchHelp != 0) && m139C == 0) {
                         EnemyTask* enemy = fn_8036DDD4(task);
                         if (enemy != 0) {
                             FixedArray_unk<HitInfo_unk*, 4> items;
@@ -794,7 +794,7 @@ void BattleCharaTask::fn_800E4278(GameTask* task) {
                                     }
                                 }
                             }
-                            if (lbl_8087F0A8->mTouchHelp != 0 || lbl_8087F0A8->mInput.fn_801231D0(2)) {
+                            if (lbl_8087F0A8->mPlayer.mTouchHelp != 0 || lbl_8087F0A8->mInput.fn_801231D0(2)) {
                                 if (action.m00 == 9) {
                                     HitInfo_unk* data = fn_80219E6C(0x2711);
                                     if (!enemy->mStatus.IsState_unk(0x20)) {
@@ -1005,7 +1005,7 @@ void BattleCharaTask::fn_800E589C() {
                 BattleTarget_unk target;
                 m1424--;
                 float frame = HitFrame_unk(mMotion.mTracks[0].m00);
-                if (m560 == 4 && config->mAttackEndWait != 0 && mMotion.mTracks[0].m08 >= frame) {
+                if (m560 == 4 && config->mPlayer.mAttackEndWait != 0 && mMotion.mTracks[0].m08 >= frame) {
                     float speed = 4.0f / m638->m68;
                     if (((unsigned int)mStatus.m14 & 0x2000) == 0x2000) {
                         speed *= lbl_8087F048->fn_8010CA34();
@@ -1024,8 +1024,8 @@ void BattleCharaTask::fn_800E589C() {
                             mFlagC30 = 1;
                             BattleTask* mgr = lbl_8087F048;
                             atn::Vector3 dir = fn_80178018();
-                            CharaTask* chara = mgr->fn_800FFE68(this, &dir, 0, 0, config->mBtnAtkCorrectRadius,
-                                                           0.5f * config->mBtnAtkCorrectTheta);
+                            CharaTask* chara = mgr->fn_800FFE68(this, &dir, 0, 0, config->mPlayer.mBtnAtkCorrectRadius,
+                                                           0.5f * config->mPlayer.mBtnAtkCorrectTheta);
                             if (chara != 0) {
                                 target.mChara = chara;
                                 m1444 = chara->mPos;
@@ -1043,7 +1043,7 @@ void BattleCharaTask::fn_800E589C() {
                     }
                     m1424 = count;
                 }
-                if (mFlagC29 && config->mAttackGuardWait > 0.0f) {
+                if (mFlagC29 && config->mPlayer.mAttackGuardWait > 0.0f) {
                     if (mMotion.mTracks[0].m00 == 0x162) {
                         frame = mMotion.fn_80097D7C(0) - 5.0f;
                     } else {
@@ -1067,9 +1067,9 @@ void BattleCharaTask::fn_800E589C() {
         }
         float frame = HitFrame_unk(mMotion.mTracks[0].m00);
         config = lbl_8087F0A8;
-        if (mFlagC29 && config->mAttackGuardWait > 0.0f && mMotion.mTracks[0].m08 >= frame) {
+        if (mFlagC29 && config->mPlayer.mAttackGuardWait > 0.0f && mMotion.mTracks[0].m08 >= frame) {
             float rest = mMotion.fn_80097D7C(0) - frame;
-            float speed = rest / (rest + config->mAttackGuardWait);
+            float speed = rest / (rest + config->mPlayer.mAttackGuardWait);
             if (((unsigned int)mStatus.m14 & 0x2000) == 0x2000) {
                 speed *= lbl_8087F048->fn_8010CA34();
             }
@@ -1227,7 +1227,7 @@ void BattleCharaTask::fn_800E62AC(GameTask* field, int a, int b) {
         if ((unsigned int)(m560 - 4) > 1 && m560 != 9) {
             return;
         }
-        attack = mMotion.mTracks[0].m08 >= config->mBtnAtkChargeStart;
+        attack = mMotion.mTracks[0].m08 >= config->mPlayer.mBtnAtkChargeStart;
     } else {
         if (m1424 > 0) {
             m1424--;
@@ -1287,7 +1287,7 @@ void BattleCharaTask::fn_800E62AC(GameTask* field, int a, int b) {
                     if (mFC4 != 0) {
                         BattleTask* mgr = lbl_8087F048;
                         atn::Vector3 dir = fn_80178018();
-                        fn_8016DC14(mgr->fn_800FFE68(this, &dir, 0, 1, config->mLockOnLen, config->mLockOnTheta), 0);
+                        fn_8016DC14(mgr->fn_800FFE68(this, &dir, 0, 1, config->mPlayer.mLockOnLen, config->mPlayer.mLockOnTheta), 0);
                         mFC0 = mFC4;
                     } else {
                         fn_8016DC14(mFC0, 0);
@@ -1405,7 +1405,7 @@ int BattleCharaTask::fn_800E70EC(int a, int b, int c) {
                 BattleTask* mgr = lbl_8087F048;
                 atn::Vector3 dir = fn_80178018();
                 CharaTask* target =
-                    mgr->fn_800FFE68(this, &dir, 0, 0, config->mBtnAtkCorrectRadius, config->mBtnAtkCorrectTheta);
+                    mgr->fn_800FFE68(this, &dir, 0, 0, config->mPlayer.mBtnAtkCorrectRadius, config->mPlayer.mBtnAtkCorrectTheta);
                 if (target != 0) {
                     fn_800E8688(0xC8, 1, target, &target->mPos, 0, 0);
                 } else {
@@ -1430,7 +1430,7 @@ int BattleCharaTask::fn_800E7214(CharaTask** out, int keep) {
     } else {
         return 0;
     }
-    float range = config->m248;
+    float range = config->mPlayer.m248;
     atn::Vector3 dir = fn_80178018();
     int ok = 1;
     if (mFlag31) {
@@ -1440,13 +1440,13 @@ int BattleCharaTask::fn_800E7214(CharaTask** out, int keep) {
         range *= 1.2f;
     }
     if (ok) {
-        if (lbl_8087F048->fn_801004FC((BattleTarget_unk*)out, this, &dir, range, config->m24C)) {
+        if (lbl_8087F048->fn_801004FC((BattleTarget_unk*)out, this, &dir, range, config->mPlayer.m24C)) {
             if (keep == 0 || (CharaTask*)m1440 != *out || SetConfig::sInstance->mAttackType != 0) {
                 m1440 = (int)*out;
                 return 1;
             }
         }
-        if (lbl_8087F048->fn_80100BB8(out, this, &dir, config->m248, config->m24C)) {
+        if (lbl_8087F048->fn_80100BB8(out, this, &dir, config->mPlayer.m248, config->mPlayer.m24C)) {
             return 1;
         }
     }
@@ -1476,7 +1476,7 @@ int BattleCharaTask::fn_800E73EC(GameTask* field, int b, int c) {
             } else {
                 BattleTask* mgr = lbl_8087F048;
                 atn::Vector3 dir = fn_80178018();
-                mFC0 = mgr->fn_800FFE68(this, &dir, 0, 1, config->mLockOnLen, config->mLockOnTheta);
+                mFC0 = mgr->fn_800FFE68(this, &dir, 0, 1, config->mPlayer.mLockOnLen, config->mPlayer.mLockOnTheta);
             }
         }
         mFlag5 = 1;
@@ -1563,7 +1563,7 @@ void BattleCharaTask::fn_800E7650(GameTask* field, int, int) {
             if (mFC0 == 0) {
                 BattleTask* mgr = lbl_8087F048;
                 atn::Vector3 dir = fn_80178018();
-                mFC0 = mgr->fn_800FFE68(this, &dir, 0, 1, config->mLockOnLen, config->mLockOnTheta);
+                mFC0 = mgr->fn_800FFE68(this, &dir, 0, 1, config->mPlayer.mLockOnLen, config->mPlayer.mLockOnTheta);
             }
             mFlag4 = 1;
             obj->fn_8037EF30(0, 1, -1.0f);
@@ -1954,10 +1954,10 @@ void BattleCharaTask::fn_800E8688(int id, int b, CharaTask* target, const atn::V
         m63C = m638;
         m638 = hit;
     } else if (mFlagC30) {
-        m594 = config->m274;
+        m594 = config->mPlayer.m274;
         fn_80157444(hit, pos);
     } else {
-        m594 = id == 200 ? config->m270 : -1;
+        m594 = id == 200 ? config->mPlayer.m270 : -1;
         if (mode == 2) {
             fn_8015783C(hit, pos, radius);
         } else if (mode == 4) {
@@ -1970,12 +1970,12 @@ void BattleCharaTask::fn_800E8688(int id, int b, CharaTask* target, const atn::V
     }
     m598 = 0;
     int manual = 0;
-    if (config->m318 != 0) {
+    if (config->mPlayer.m318 != 0) {
         if (mType == 0 && SetConfig::sInstance->mAttackType != 0) {
             manual = 1;
         }
         if (manual && id == 200) {
-            m5A0 = config->mManualPower;
+            m5A0 = config->mPlayer.mManualPower;
         } else {
             m5A0 = 1.0f;
         }
@@ -2351,9 +2351,9 @@ void BattleCharaTask::fn_800E9ED8() {
         }
         GameConfig_unk* config = lbl_8087F0A8;
         float frame = HitFrame_unk(mMotion.mTracks[0].m00);
-        if (mFlagC29 && config->mAttackGuardWait > 0.0f && mMotion.mTracks[0].m08 >= frame) {
+        if (mFlagC29 && config->mPlayer.mAttackGuardWait > 0.0f && mMotion.mTracks[0].m08 >= frame) {
             float rest = mMotion.fn_80097D7C(0) - frame;
-            float speed = rest / (rest + config->mAttackGuardWait);
+            float speed = rest / (rest + config->mPlayer.mAttackGuardWait);
             if (((unsigned int)mStatus.m14 & 0x2000) == 0x2000) {
                 speed *= lbl_8087F048->fn_8010CA34();
             }
@@ -2586,7 +2586,7 @@ void BattleCharaTask::fn_800EB270(int id) {
     if (lbl_8087F048 != 0) {
         m590 = lbl_8087F048->fn_800F8548();
     }
-    m594 = id == 200 ? config->m270 : -1;
+    m594 = id == 200 ? config->mPlayer.m270 : -1;
     m598 = 0;
     mFlagC29 = 0;
     if (id == 0xD0 || id == 0xE5) {
@@ -2661,7 +2661,7 @@ void BattleCharaTask::fn_800EB7A0() {
     if (lbl_8087F430 != 0 && lbl_8087F430->fn_803754F0() != 0) {
         return;
     }
-    if (lbl_8087F0A8->mAddExpImmediately != 0 && lbl_8087F610 == 0 && !mFlag16 && mType == 2 &&
+    if (lbl_8087F0A8->mPlayer.mAddExpImmediately != 0 && lbl_8087F610 == 0 && !mFlag16 && mType == 2 &&
         (mStatus.m0C & 0x100) != 0x100 && (mStatus.m0C & 0x10000) != 0x10000) {
         CharaTask* killer = m13B0;
         if (killer != 0 && killer->mType == 2 && (killer->mStatus.m0C & 0x10000) != 0x10000) {
@@ -2687,14 +2687,14 @@ void BattleCharaTask::fn_800EB7A0() {
         float rate = 1.0f;
         if (mC58.m11C.IsFlag_unk(4) || (!mC58.m11C.fn_8011D21C() && mC58.m11C.IsFlag_unk(2))) {
             kind = 2;
-            rate *= lbl_8087F0A8->mPickSucceedBounus;
+            rate *= lbl_8087F0A8->mPlayer.mPickSucceedBounus;
             if (lbl_8087F430 != 0) {
                 lbl_8087F430->fn_803750E4(0xEB);
             }
         }
         if (fn_8017CB2C()) {
             kind = 2;
-            rate *= lbl_8087F0A8->mSummonExpBounus;
+            rate *= lbl_8087F0A8->mPlayer.mSummonExpBounus;
         }
         if (lbl_8087F8A8 != 0) {
             wchar_t text[0x40];

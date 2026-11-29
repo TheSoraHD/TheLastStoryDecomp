@@ -137,7 +137,7 @@ void CharaStatus::fn_8012B3E8() {
     ChapterEntry_unk* info = lbl_8087F430 != 0 ? lbl_8087F430->m10D4 : 0;
     int bonus = 0;
     int extra = 0;
-    if (lbl_8087F0A8->m284 != 0 && mChara->mType == 2 && info != 0 && fn_8020FCE8(mChara->m5C->mC8)) {
+    if (lbl_8087F0A8->mPlayer.m284 != 0 && mChara->mType == 2 && info != 0 && fn_8020FCE8(mChara->m5C->mC8)) {
         if (mChara->mFlag22 == 1 || (mChara->m5C->mParam.m9C & 0x20000) == 0x20000) {
             bonus = (int)((float)info->m58 * lbl_8087F0A8->mDifficulty[lbl_8087F0A8->mCurrentLevel].mLevelMulBoss + 0.2f);
             bonus += lbl_8087F0A8->mDifficulty[lbl_8087F0A8->mCurrentLevel].mLevelAddBoss;
@@ -159,7 +159,7 @@ void CharaStatus::fn_8012B3E8() {
     mParamA.m08 += m1A8.m18;
     mParamA.m0C += m1A8.m1C;
     mParamA.m94 += m1A8.m20;
-    if (lbl_8087F0A8->m284 != 0 && mChara->mType == 2 && info != 0 && !fn_8020FCE8(mChara->m5C->mC8)) {
+    if (lbl_8087F0A8->mPlayer.m284 != 0 && mChara->mType == 2 && info != 0 && !fn_8020FCE8(mChara->m5C->mC8)) {
         mParamA.m84 = (int)((float)mParamA.m84 * lbl_8087F0A8->mDifficulty[lbl_8087F0A8->mCurrentLevel].mHPMul + 0.2f);
         mParamA.m84 += lbl_8087F0A8->mDifficulty[lbl_8087F0A8->mCurrentLevel].mHPAdd;
         mParamA.m00 *= lbl_8087F0A8->mDifficulty[lbl_8087F0A8->mCurrentLevel].mAttack;
@@ -1737,7 +1737,7 @@ void CharaStatus::fn_801342D0(const StatusItem_unk* item, int stat) {
 
 void CharaStatus::fn_8013459C() {
     static const RandomPick_unk sTable[6] = {{30, 0}, {50, 1}, {70, 2}, {80, 3}, {90, 4}, {100, 5}};
-    if (lbl_8087F0A8->mEnemyRandOfs != 0) {
+    if (lbl_8087F0A8->mPlayer.mEnemyRandOfs != 0) {
         bool active = false;
         if (lbl_8087F430 != 0 && lbl_8087F430->m5694 != 0) {
             active = true;

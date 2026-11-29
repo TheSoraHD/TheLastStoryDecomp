@@ -66,7 +66,7 @@ int ControlAttractHateCharge::vf0C() {
                 CharaShade_unk shade;
                 shade.m04 = rec->m48;
                 shade.m08 = rec->m4C;
-                shade.m0C = settings->mHateAttackedDelayFrame;
+                shade.m0C = settings->mPlayer.mHateAttackedDelayFrame;
                 mChara->fn_80164B00(shade);
             }
             lbl_8087F048->fn_80102A40(0, mChara, rec->m28, rec->m2C);
@@ -159,7 +159,7 @@ int ControlOverdrive::vf0C() {
         if (lbl_8087EE68 != 0 && lbl_8087EE68->fn_800185B4(mChara, hit)) {
             lbl_8087EE68->fn_80018608(mChara, hit);
         }
-        if (lbl_8087F0A8->mOverdriveExplosion != 0) {
+        if (lbl_8087F0A8->mPlayer.mOverdriveExplosion != 0) {
             BattleTask* mgr2 = lbl_8087F048;
             mgr2->fn_800FAB80(mChara, fn_80219E6C(0x1F6), mgr2->fn_800F8548(), &mChara->mPos, &mChara->mRot, 0, 30, -1, -1,
                         0.0f, 1.0f);

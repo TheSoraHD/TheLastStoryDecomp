@@ -368,8 +368,8 @@ void GameCamera::fn_8037E12C(void* data, int size, int camera, int frames) {
         param.m38 = mode != 6;
         fn_8038EF94(&param, mode);
         if (mode == 0) {
-            lbl_8087F0A8->mLockOnLen = 60.0f + fn_800DC288(csv.fn_8005B9CC());
-            lbl_8087F0A8->mLockOnReleaseLen = 60.0f + fn_800DC288(csv.fn_8005B9CC());
+            lbl_8087F0A8->mPlayer.mLockOnLen = 60.0f + fn_800DC288(csv.fn_8005B9CC());
+            lbl_8087F0A8->mPlayer.mLockOnReleaseLen = 60.0f + fn_800DC288(csv.fn_8005B9CC());
         }
         if (mode == 11) {
             frames = 30;
@@ -496,7 +496,7 @@ void GameCamera::fn_8037EF48(CharaTask* chara, int place, int reset, float speed
         mA10 = 0.0f;
         mA14 = 0.0f;
     }
-    if (lbl_8087F0A8->mAlwaysBirdview != 0 && !reset) {
+    if (lbl_8087F0A8->mPlayer.mAlwaysBirdview != 0 && !reset) {
         m7F4 = 0;
     }
     if (place) {
@@ -719,7 +719,7 @@ static inline bool StickTurned_unk(const atn::Vector2_unk& s, const atn::Vector2
 // the original (it keeps the addresses of the sweep temporaries in r21-r25) and the layout of the stick loop
 void GameCamera::fn_8037F9AC(const CharaTask* chara) {
     CharaTask* c = const_cast<CharaTask*>(chara);
-    if (lbl_8087F0A8->mAlwaysBirdview != 0) {
+    if (lbl_8087F0A8->mPlayer.mAlwaysBirdview != 0) {
         fn_80387DE4(chara);
         return;
     }
@@ -1421,7 +1421,7 @@ extern "C" atn::Vector3 fn_80383728(const Camera_unk* camera) {
 // is turned a third of the way towards the current view direction; with the bird view setting it is the bird view
 // camera (fn_80387DE4)
 void GameCamera::fn_8038378C(const CharaTask* chara) {
-    if (lbl_8087F0A8->mAlwaysBirdview != 0) {
+    if (lbl_8087F0A8->mPlayer.mAlwaysBirdview != 0) {
         fn_80387DE4(chara);
         return;
     }
@@ -2018,7 +2018,7 @@ static inline int SideHalf_unk(const GameConfig_unk* config) {
 // (10 further in front while it is in control 14 of state 6), the eye stays beside it out of the walls; with
 // the debug option m28C, button 7 gives the default camera
 void GameCamera::fn_80387548(const CharaTask* chara) {
-    if (lbl_8087F0A8->m28C != 0 && lbl_8087F0A8->mInput.fn_801240B4(7)) {
+    if (lbl_8087F0A8->mPlayer.m28C != 0 && lbl_8087F0A8->mInput.fn_801240B4(7)) {
         fn_8037F9AC(chara);
         return;
     }
@@ -2625,7 +2625,7 @@ void GameCamera::fn_8038A5F0(const CharaTask* chara) {
         m970 = 0.0f;
         m7F4 = 0;
     }
-    if (lbl_8087F0A8->mAlwaysBirdview != 0) {
+    if (lbl_8087F0A8->mPlayer.mAlwaysBirdview != 0) {
         m800 = m7FC;
         m808 = 0;
         m834 = 0;

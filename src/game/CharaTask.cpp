@@ -2070,7 +2070,7 @@ inline bool CharaTask::IsLanded_unk(const atn::ColliResult_unk& result) {
 
 // inferred: the player rides with parts (name invented)
 inline bool CharaTask::HasRideParts_unk() {
-    if (mType == 0 && lbl_8087F0A8->m278 != 0 && m5C->m11C == 1) {
+    if (mType == 0 && lbl_8087F0A8->mPlayer.m278 != 0 && m5C->m11C == 1) {
         return true;
     }
     if (mType == 0 && mFlagB17) {
@@ -2621,7 +2621,7 @@ void CharaTask::fn_8013CB68(const atn::Vector3& target, int arg, float speed, fl
             }
         } else {
             m630 = 0;
-            if (hitResult != 0 && ((result.m3C & 0x400) == 0x400 || lbl_8087F0A8->mWallMountleTest != 0) &&
+            if (hitResult != 0 && ((result.m3C & 0x400) == 0x400 || lbl_8087F0A8->mPlayer.mWallMountleTest != 0) &&
                 fn_801749EC(&pos, &move) != 0) {
                 keepRot = 0;
             }
@@ -2858,7 +2858,7 @@ void CharaTask::fn_80140588(void* target, float a, float b) {
             }
         } else {
             m630 = 0;
-            if (hit && ((result.m3C & 0x400) == 0x400 || lbl_8087F0A8->mWallMountleTest != 0)) {
+            if (hit && ((result.m3C & 0x400) == 0x400 || lbl_8087F0A8->mPlayer.mWallMountleTest != 0)) {
                 fn_801749EC(&pos, &vel);
             }
         }
@@ -3245,7 +3245,7 @@ void CharaTask::fn_801426A4(void* target, float a, float b) {
             }
         } else {
             m630 = 0;
-            if (hit && ((result.m3C & 0x400) == 0x400 || lbl_8087F0A8->mWallMountleTest != 0)) {
+            if (hit && ((result.m3C & 0x400) == 0x400 || lbl_8087F0A8->mPlayer.mWallMountleTest != 0)) {
                 fn_801749EC(&pos, &vel);
             }
         }
@@ -4253,7 +4253,7 @@ void CharaTask::fn_80145334() {
                 }
                 break;
             case 0xD:
-                if (lbl_8087F610 == 0 && lbl_8087F0A8->mTacViewWind != 0 && m50 == 1) {
+                if (lbl_8087F610 == 0 && lbl_8087F0A8->mPlayer.mTacViewWind != 0 && m50 == 1) {
                     break;
                 }
             case 0x21:
@@ -5720,7 +5720,7 @@ void CharaTask::fn_8014C540() {
     if (mType == 2) {
         for (CharaHit_unk* hit = m12D0.begin(); hit != m12D0.end(); hit++) {
             if ((hit->m0C & 2) == 2) {
-                if (lbl_8087F0A8->mCircleComboType == 0) {
+                if (lbl_8087F0A8->mPlayer.mCircleComboType == 0) {
                     mFlagB31 = 1;
                 } else {
                     mFlagB30 = 1;
@@ -7233,7 +7233,7 @@ int CharaTask::vf4C(void* attacker, HitInfo_unk* hit, int arg, const atn::Vector
 
 // inferred: names invented
 inline bool CharaTask::IsPartsMode_unk() {
-    if (mType == 0 && lbl_8087F0A8->m278 != 0 && m5C->m11C == 1) {
+    if (mType == 0 && lbl_8087F0A8->mPlayer.m278 != 0 && m5C->m11C == 1) {
         return true;
     }
     if (mType == 0 && mFlagB17) {
@@ -7884,7 +7884,7 @@ void CharaTask::fn_801562A0(HitInfo_unk* hit, const atn::Vector3& pos, int type,
     if (m648 != 0) {
         m648->vf18(lbl_807C7030, lbl_807C7030, 0, 200);
     }
-    if (a == 0 && (mFlag31 || lbl_8087F0A8->m260 == 0 || dist < mStatus.mParamB.m28)) {
+    if (a == 0 && (mFlag31 || lbl_8087F0A8->mPlayer.m260 == 0 || dist < mStatus.mParamB.m28)) {
         fn_80178208(new ((MemoryTag)0, "", "", 0) chr::ControlAttack(this, dir));
     } else if (type > 0) {
         atn::Vector3 offset = mPos + atn::Vector3::fn_8013C394(mC14, atn::Vector3(0.0f, 1.0f, 0.0f)) * 5.0f;
@@ -8689,7 +8689,7 @@ void CharaTask::fn_80164D24() {
     if (mFD4 > 0.0f) {
         mFD4 -= step;
         if (mFD4 <= 0.0f) {
-            m1028 = lbl_8087F0A8->mHateAttackedNum;
+            m1028 = lbl_8087F0A8->mPlayer.mHateAttackedNum;
         }
     }
     if (mFC8.y > 0.0f) {
@@ -10059,7 +10059,7 @@ int CharaTask::fn_8017380C(atn::Vector3* pos, atn::Vector3* move) {
     to += dir * (3.0f + m620);
     atn::ColliResult_unk result;
     if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, 0x80000020, 0, 0) != 0 &&
-        ((result.m3C & 0x400) == 0x400 || lbl_8087F0A8->mWallMountleTest != 0)) {
+        ((result.m3C & 0x400) == 0x400 || lbl_8087F0A8->mPlayer.mWallMountleTest != 0)) {
         if (PSVECDotProduct(&result.m28, &-dir) > limit) {
             if (mPos.y >= 90.0f) {
                 fn_801591E8(dir);
@@ -11401,7 +11401,7 @@ int CharaTask::fn_80179D44() {
 // inferred: whether the character can react to an action of kind `kind`
 bool CharaTask::fn_80179EBC(int kind) {
     GameConfig_unk* settings = lbl_8087F0A8;
-    if ((mType == 0 && settings->mPlayableVoice == 0) || (mFlags & 4) == 4 || (m54C & 0x2000) == 0x2000 || mC54 == 0) {
+    if ((mType == 0 && settings->mPlayer.mPlayableVoice == 0) || (mFlags & 4) == 4 || (m54C & 0x2000) == 0x2000 || mC54 == 0) {
         return false;
     }
     if (m7C == 0) {
@@ -11716,7 +11716,7 @@ int CharaTask::vfB8(wchar_t* name) {
 }
 
 bool CharaTask::fn_8017B16C() {
-    if (mType == 0 && lbl_8087F0A8->m278 != 0 && m5C->m11C == 1) {
+    if (mType == 0 && lbl_8087F0A8->mPlayer.m278 != 0 && m5C->m11C == 1) {
         return true;
     }
     if (mType == 0 && mFlagB17) {

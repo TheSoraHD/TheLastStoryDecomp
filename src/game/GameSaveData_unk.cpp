@@ -1022,7 +1022,7 @@ void GameSaveInventory_unk::fn_803BD6C0(int mode) {
 // formats
 void GameSaveSettings_unk::fn_803BD79C() {
     if (lbl_8087DD64 >= 7) {
-        lbl_8087F0A8->mAlwaysBirdview = mAlwaysBirdview & 1;
+        lbl_8087F0A8->mPlayer.mAlwaysBirdview = mAlwaysBirdview & 1;
         SetConfig::sInstance->m24 = m08;
         SetConfig::sInstance->mAttackType = mAttackType;
         SetConfig::sInstance->mDiveType = mDiveType;
@@ -1092,7 +1092,7 @@ void GameSaveData_unk::fn_803BDEE4() {
     mSettings.mMagic = 0xDEADBEEF;
     mSettings.mAlwaysBirdview = 0;
     int mode = mFlags.mFlags[0x391];
-    mSettings.mAlwaysBirdview = lbl_8087F0A8->mAlwaysBirdview != 0;
+    mSettings.mAlwaysBirdview = lbl_8087F0A8->mPlayer.mAlwaysBirdview != 0;
     mSettings.m08 = SetConfig::sInstance->m24;
     mSettings.mAttackType = SetConfig::sInstance->mAttackType;
     mSettings.mDiveType = SetConfig::sInstance->mDiveType;

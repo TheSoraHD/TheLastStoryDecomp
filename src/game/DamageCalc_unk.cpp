@@ -310,12 +310,12 @@ int fn_8003F538(HitInfo_unk* data, CharaStatus* attacker, CharaStatus* target, u
         int magicDamage = MAX(0, (int)(magicRate * (magic - magicDefence) + 0.01f));
         GameConfig_unk* config = lbl_8087F0A8;
         int damage = MAX(0, power - defence) + magicDamage;
-        damage = MAX(damage, (int)(config->mAttackMinDamage * (power + magic)));
+        damage = MAX(damage, (int)(config->mPlayer.mAttackMinDamage * (power + magic)));
         float rateScale = 0.8f * param->mRate + 0.2f;
         damage = (int)(damage * rateScale);
         damage = (int)(damage * data->m38);
         if (lbl_8087F610 == 0 && attacker->mChara != 0 && target->mChara != 0) {
-            int type = config->mLvBonusType;
+            int type = config->mPlayer.mLvBonusType;
             if ((type == 0 && attacker->mChara->mType == 0 && target->mChara->mType == 2) ||
                 (type == 1 && attacker->mChara->mType == 0 && target->mChara->mType == 2) ||
                 (type == 1 && attacker->mChara->mType == 3 && target->mChara->mType == 2)) {
@@ -351,9 +351,9 @@ int fn_8003F538(HitInfo_unk* data, CharaStatus* attacker, CharaStatus* target, u
         }
         if ((flags & 0x80000000) == 0x80000000) {
             if (attacker->mChara != 0 && attacker->mChara->mType == 0 && data->mId == 0x133) {
-                damage = (int)(damage * config->mHeadShootDamage);
+                damage = (int)(damage * config->mPlayer.mHeadShootDamage);
             } else {
-                damage = (int)(damage * config->mHeadShootSubDamage);
+                damage = (int)(damage * config->mPlayer.mHeadShootSubDamage);
             }
         }
         if ((flags & 0x1000) == 0x1000) {
@@ -814,7 +814,7 @@ int fn_800413EC(int kind, CharaTask* chara, CharaTask* target) {
     if (kind == 0 && ((unsigned int)chara->mStatus.m14 & 0x2000) == 0x2000) {
         chance += lbl_8087F048->fn_8010CA2C();
     }
-    if (kind == 1 && lbl_8087F0A8->mCounterBonus == 0) {
+    if (kind == 1 && lbl_8087F0A8->mPlayer.mCounterBonus == 0) {
         chance = 0.0f;
     }
     if (kind == 1) {

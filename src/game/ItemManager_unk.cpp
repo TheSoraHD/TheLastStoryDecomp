@@ -1310,7 +1310,7 @@ extern "C" void fn_804491F4(int* a, int* b, int level, int exp, int arg4, float 
 // inferred: scales the rewards `a`/`b` by the difference between the levels `level` and `other` (the
 // experience is not reduced while the flag 0x123 is set and the difference is at most 10)
 extern "C" void fn_80449448(int* a, int* b, int level, int other) {
-    if (lbl_8087F0A8->m284 == 0) {
+    if (lbl_8087F0A8->mPlayer.m284 == 0) {
         return;
     }
     if (level <= other) {
@@ -1336,7 +1336,7 @@ void Inventory::fn_80449A18(CharaTask* killer, int level, int exp, int arg4, flo
         fn_804491F4(&a, &b, level, exp, arg4, rate);
         m6014 += a;
         m6018 += b;
-        if (lbl_8087F0A8->mAddExpImmediately != 0) {
+        if (lbl_8087F0A8->mPlayer.mAddExpImmediately != 0) {
             fn_80449ABC(killer, level);
         }
     }
@@ -1381,7 +1381,7 @@ void Inventory::fn_80449ABC(CharaTask* killer, int level) {
     for (unsigned int i = 0; i < party.size(); i++) {
         party[i].mExpA = expA;
         party[i].mExpB = expB;
-        if (lbl_8087F0A8->mExpKillBounus != 0 && party[i].mChara == killer) {
+        if (lbl_8087F0A8->mPlayer.mExpKillBounus != 0 && party[i].mChara == killer) {
             party[i].mExpA = (int)(1.2f * party[i].mExpA);
             party[i].mExpB = (int)(1.2f * party[i].mExpB);
         }
