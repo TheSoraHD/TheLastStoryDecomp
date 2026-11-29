@@ -1,4 +1,5 @@
 #include "game/EquipItemData.h"
+#include "Event/PoseKey_unk.h"
 #include "std/string.h"
 #include "std/string_members.h"
 #include <boost/function.hpp>
@@ -14,11 +15,7 @@ extern "C" char lbl_8087D710[2]; // inferred: " " (field separators of the tab C
 extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 extern "C" float PSVECMag(const atn::Vector3* v);
 
-// inferred: node edit read from a CSV line (0x2C bytes)
-struct NodeEdit_unk {
-    unsigned char m00[0x2C];
-};
-extern "C" void fn_80089EE4(NodeEdit_unk* edit, atn::CsvTab* csv);
+extern "C" void fn_80089EE4(Event::PoseKey_unk* edit, atn::CsvTab* csv);
 
 #define __MAX_unk(a, b) ((a) > (b) ? (a) : (b))
 
@@ -115,7 +112,7 @@ void EquipItemData::fn_803637D4() {
         } else if (strcmp(field, "CONSTRAIN_NODE") == 0) {
             mNode = fn_800DC6B4(csv.fn_8005B9CC());
         } else if (strcmp(field, "NODE_EDIT") == 0) {
-            NodeEdit_unk edit;
+            Event::PoseKey_unk edit;
             fn_80089EE4(&edit, &csv);
             mModel.fn_80093F58(&edit);
         }

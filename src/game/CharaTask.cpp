@@ -1,4 +1,5 @@
 #include "game/PlayerManager.h"
+#include "Event/PoseKey_unk.h"
 #include "db/HateParam_unk.h"
 #include "game/PlayerTask.h"
 #include "game/ChaseManager.h"
@@ -460,12 +461,8 @@ typedef boost::function<void(atn::Matrix3x4*, const atn::NodeChunk&, const atn::
 extern "C" void fn_800F29D0(atn::Model* model, NodeCallback_unk callback);
 std::string fn_8006B0C8(const std::string& path); // inferred: directory of a path
 
-// inferred: node edit read from a CSV line or built by hand (0x2C bytes); names invented
-struct NodeEdit_unk {
-    unsigned char m00[0x2C];
-};
-extern "C" void fn_80089EE4(NodeEdit_unk* edit, atn::CsvTab* csv);
-extern "C" void fn_80089D70(NodeEdit_unk* edit, const char* node, const atn::Vector3& a, const atn::Vector3& b,
+extern "C" void fn_80089EE4(Event::PoseKey_unk* edit, atn::CsvTab* csv);
+extern "C" void fn_80089D70(Event::PoseKey_unk* edit, const char* node, const atn::Vector3& a, const atn::Vector3& b,
                             const atn::Vector3& c, int flags);
 
 // inferred: four floats read from the CSV (MATERIAL_EDIT); name invented
@@ -858,7 +855,7 @@ void CharaTask::fn_80137FC0() {
         } else if (strcmp(key, "MATERIAL_HIDE") == 0) {
             mMotion.fn_80093D98(csv.fn_8005B9CC(), 0);
         } else if (strcmp(key, "NODE_EDIT") == 0) {
-            NodeEdit_unk edit;
+            Event::PoseKey_unk edit;
             fn_80089EE4(&edit, &csv);
             mMotion.fn_80093F58(&edit);
         } else if (strcmp(key, "COLLISION") == 0) {
@@ -891,7 +888,7 @@ void CharaTask::fn_80137FC0() {
     } while (csv.fn_8005BBF8());
     if (m50 == 700017 || m50 == 700018) {
         atn::Vector3 scale(1.0f, 1.0f, 1.0f);
-        NodeEdit_unk edit;
+        Event::PoseKey_unk edit;
         fn_80089D70(&edit, "hair_r", lbl_807C7030, lbl_807C7030, scale, 8);
         mMotion.fn_80093F58(&edit);
     }
