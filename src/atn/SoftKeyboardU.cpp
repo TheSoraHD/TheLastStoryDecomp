@@ -3,6 +3,7 @@
 // The boost::bind type names in .rodata give the class and the callback signatures (the callbacks
 // take `const Key&` in the original; here Key*, as in include/atn/SoftKeyboardBase.h).
 #include "atn/SoftKeyboardU.h"
+#include "MP/SoftKeyboard.h"
 #include "MP/D2AMpMenu_unk.h"
 #include "MP/D2ACommonDialog.h"
 #include <boost/bind.hpp>
@@ -131,45 +132,6 @@ inline wchar_t fn_805028D8(int row, int col) {
     return c;
 }
 
-namespace MP {
-
-class SoftKeyboard : public atn::Task {
-public:
-    typedef atn::SoftKeyboardBase<wchar_t, 0>::Key Key;
-
-    static SoftKeyboard* fn_80502974(atn::Task* parent); // inferred: creates the instance
-    SoftKeyboard(atn::Task* parent);
-    virtual ~SoftKeyboard();
-    virtual int vf0C();
-    virtual void vf10();
-    virtual void vf14();
-
-    void fn_80504C00(); // inferred: shows the name being entered
-    void fn_805053F8(); // inferred: opens the keyboard
-    void fn_80505418(); // inferred: closes the keyboard
-    void fn_80505510(int row, int col, Key* key);          // inferred: key decided
-    void fn_805058E4(int row, int col, Key* key);          // inferred: empty callback
-    void fn_805058E8(int row, int col, Key* key, int newRow, int newCol, Key* newKey); // inferred: cursor moved
-    void fn_80505970(); // inferred: confirms the name
-    void fn_80505AB4(); // inferred: deletes a character
-    void fn_80505BB8(); // inferred: cancels
-    void fn_80505C1C(int row, int col, Key* key, int cursor); // inferred: draws a key
-
-    MpD2A_unk* m48;       // inferred: online_name_logo.d2a
-    MpD2A_unk* m4C;       // inferred: online_name_base.d2a
-    MpD2A_unk* m50[0x26]; // inferred: online_name_key1.d2a, one per key
-    MpD2A_unk* mE8[4];    // inferred: online_name_key2/3.d2a (special keys)
-    atn::SoftKeyboardU mKeyboard; // 0xF8
-    int m25AC;  // inferred: state
-    int m25B0;  // inferred: cursor position
-    int m25B4;  // inferred: length of the name
-    int m25B8;
-    int m25BC;
-};
-
-} // namespace MP
-
-extern "C" MP::SoftKeyboard* lbl_8087F860;
 MP::SoftKeyboard* lbl_8087F860; // inferred: instance
 
 // inferred: labels of the keys for each keyboard layout (QWERTY, AZERTY, QWERTZ)

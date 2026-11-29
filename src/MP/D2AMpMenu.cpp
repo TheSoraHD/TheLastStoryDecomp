@@ -483,7 +483,7 @@ void D2AMpMenu::fn_804B0A78() {
     case 5:
         if (lbl_8087F860 != 0) {
             if (lbl_8087F860->m25B8 != 0) {
-                lbl_8087F628->m430.SetOwnName_unk(lbl_8087F860->mFC);
+                lbl_8087F628->m430.SetOwnName_unk(lbl_8087F860->mKeyboard.mText.m);
 
             }
             fn_800D2338(lbl_8087F860);
