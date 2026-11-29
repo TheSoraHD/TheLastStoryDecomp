@@ -5109,7 +5109,7 @@ void GameEventScript::fn_803A66B0(ScriptResult_unk& result, const ScriptCmd_unk*
 void GameEventScript::fn_803A6744(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
     const ScriptArgs_unk* args = static_cast<const ScriptArgs_unk*>(cmd);
     if (lbl_8087FA20 != 0) {
-        MiniMapTask* minimap = (MiniMapTask*)lbl_8087FA20->m258; // inferred: m258 is the minimap (fn_804A7EA4)
+        MiniMapTask* minimap = lbl_8087FA20->m258;
         CharaTask* chara = GetChara_unk(args->m0C, args->m10);
         switch (args->m08) {
         case 0: {

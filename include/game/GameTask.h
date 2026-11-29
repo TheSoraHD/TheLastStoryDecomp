@@ -57,6 +57,7 @@ struct GameTaskTable_unk {
 
 // inferred from __vt__8GameTask (0x8078A3D0): the field task (lbl_8087F430). Other units still use
 // partial views of it (Field_unk...). Method names invented unless noted.
+struct HitInfo_unk; // game/HitInfo_unk.h
 class GameTask : public atn::Task {
 public:
     // inferred: start options of the game task (0x24 bytes; names invented)
@@ -223,7 +224,7 @@ public:
     atn::SoundRef m55A8;
     int m55AC;
     int m55B0;
-    int m55B4;
+    HitInfo_unk* m55B4; // inferred: skill of the hit replayed by the rewind (fn_80373AE8)
     int m55B8;
     int m55BC;
     float m55C0; // inferred: frame speed saved by fn_80373FC4

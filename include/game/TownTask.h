@@ -65,6 +65,7 @@ struct TownTree_unk : public TownTree3_unk {
 typedef std::vector<void*> TownList_unk;
 
 // inferred from __vt__8TownTask (0x807978C8): the map task of the towns
+class MiniMapTask; // game/MiniMapTask.h
 class TownTask : public MapTask {
 public:
     static TownTask* Create_unk(atn::Task* parent, int type, int id, int subId); // inferred: stripped by the linker
@@ -102,7 +103,7 @@ public:
     TownTree_unk m240;
     int mWidth;  // 0x250
     int mHeight; // 0x254
-    void* m258;  // inferred: minimap csv data
+    MiniMapTask* m258; // inferred: minimap (fn_804A7EA4, boot/minimap_town.csv)
     TownList_unk m25C;
 };
 
