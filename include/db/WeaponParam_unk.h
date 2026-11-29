@@ -3,6 +3,7 @@
 
 #include "atn/Memory.h"
 #include "gmk/SeTable.h"
+#include "db/WeaponEffect_unk.h"
 
 extern "C" void* memset(void* dst, int c, unsigned long n);
 
@@ -98,5 +99,6 @@ extern "C" int fn_80206B68();                                   // inferred: num
 extern "C" WeaponParamEntry_unk* fn_80206B70(int index);         // inferred: entry by index
 extern "C" bool fn_80206B9C(int code);                           // inferred: whether an item code is a weapon
 extern "C" WeaponParamEntry_unk* fn_80206C50(int code);          // inferred: entry of an item code
+
 
 #endif

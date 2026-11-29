@@ -35,13 +35,7 @@ struct ArmsData_unk {
     ArmsCond_unk mC4[2];
 };
 
-// inferred: effect data returned by fn_802072AC (names invented)
-struct ArmsEffect_unk {
-    unsigned char m00[0x08];
-    int m08; // inferred: condition kind
-    int m0C; // inferred: condition parameter
-    char m10[0x20]; // inferred: name of the .efp file
-};
+struct WeaponEffect_unk; // db/WeaponParam_unk.h
 
 // inferred: weapon object (class name from RTTI, vtable at 0x80777494); the characters keep it as
 // chr::CharaPart_unk (CharaTask::m648). Parameters named by the members they are stored in.
@@ -88,7 +82,7 @@ public:
     HitInfo_unk* m290[3];
     boost::scoped_ptr<atn::EfpFile> m29C;
     int m2A0;                 // inferred: the effect is playing
-    ArmsEffect_unk* m2A4;
+    WeaponEffect_unk* m2A4;
 };
 
 #endif

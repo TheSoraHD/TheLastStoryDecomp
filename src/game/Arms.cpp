@@ -20,7 +20,7 @@ extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" atn::Matrix3x4 lbl_807C7060;
 
 extern "C" ArmsData_unk* fn_80206B14(int arg, int item);     // inferred: equipment data
-extern "C" ArmsEffect_unk* fn_802072AC(int arg, int item);   // inferred: effect data of the equipment
+#include "db/WeaponEffect_unk.h"
 extern "C" std::string fn_8006B2D8(const std::string& path);  // inferred: name without extension
 extern "C" HitInfo_unk* fn_80219E6C(int id);                   // inferred: bullet/skill data by id
 
@@ -131,7 +131,7 @@ void Arms::fn_8004439C() {
     if (!m29C && m2A4 != 0) {
         m29C.reset(new ((MemoryTag)1, "", "", 0) atn::EfpFile);
         char buf[0x100];
-        sprintf(buf, "%s.efp\0", m2A4->m10);
+        sprintf(buf, "%s.efp\0", m2A4->mName.mStr);
         m29C->LoadRequest(buf);
     }
 }
@@ -245,7 +245,7 @@ int Arms::fn_80044C50(CharaTask* chara) {
     int ret = 0;
     if (m2A4 != 0) {
         ArmsCond_unk cond;
-        cond.m08 = m2A4->m08;
+        cond.m08 = m2A4->mCond;
         cond.m0C = m2A4->m0C;
         if (fn_80045510(&cond, chara)) {
             ret = 1;
