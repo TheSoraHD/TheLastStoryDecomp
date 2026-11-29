@@ -39,19 +39,7 @@ extern "C" SoftKeyboardMsg_unk* lbl_8087F1E4;
 
 // inferred: debug drawing (lbl_8087EEB0, see game/CharaTask.cpp)
 
-namespace atn {
-// inferred: pointer to a string owned elsewhere (see MP/Text.cpp)
-template <class T, int N>
-class ptr_string_base {
-public:
-    ptr_string_base() : mPtr(0) {}
-    ptr_string_base(const T* p) : mPtr((T*)p) {}
-    virtual ~ptr_string_base() {}
-    const T* c_str() const { return mPtr != 0 ? mPtr : MP::lbl_808813D0; }
-
-    T* mPtr;
-};
-} // namespace atn
+#include "atn/ptr_string_base.h"
 
 
 // inferred: characters of the keys for each keyboard layout (QWERTY, AZERTY, QWERTZ); 0x2190

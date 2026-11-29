@@ -573,10 +573,6 @@ extern "C" void OSSleepTicks(long long ticks);
 #include "atn/net/NetRanking.h"
 
 namespace MP {
-class Text {
-public:
-    static Text* fn_80505DD0(atn::Task* parent);
-};
 // inferred: views of the menus of the multiplayer mode (only the members used here)
 class D2AMpMenuCockpit : public atn::Task {
 public:

@@ -9,6 +9,7 @@
 #include "atn/LH_Binary.h"
 #include "atn/Memory.h"
 #include "atn/Task.h"
+#include "MP/Text.h"
 #include "game/GameSaveData.h"
 
 extern "C" int atoi(const char* s);
@@ -19,42 +20,12 @@ extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred:
 
 extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text (shared by the text tables)
 
-namespace atn {
-
-// inferred: pointer to a string owned elsewhere (see atn/ptr_string_base_wchar_t_0.cpp)
-template <class T, int N>
-class ptr_string_base {
-public:
-    ptr_string_base() : mPtr(0) {}
-    virtual ~ptr_string_base() {}
-    const T* c_str() const { return mPtr != 0 ? mPtr : lbl_808813D0; }
-    ptr_string_base& operator=(const ptr_string_base& o) {
-        mPtr = (T*)o.c_str();
-        return *this;
-    }
-
-    T* mPtr;
-};
-
-} // namespace atn
 
 namespace MP {
 
-class Text : public atn::Task {
-public:
-    static Text* fn_80505DD0(atn::Task* parent); // inferred: creates the instance
-    Text(atn::Task* parent);
-    virtual ~Text();
-    virtual int vf0C();
-    void fn_80505FC4(const wchar_t* data, unsigned long size); // inferred: reads the texts
-
-    atn::ptr_string_base<wchar_t, 0> mTexts[0x139]; // 0x48
-    atn::LH_Binary mLoader;                          // 0xA10
-};
 
 } // namespace MP
 
-extern "C" MP::Text* lbl_8087F86C; // inferred: instance
 extern "C" wchar_t* lbl_8087F868;  // inferred: buffer of all the texts
 
 static const char* const sPath = "/database/online/message_table_xx.u16";

@@ -16,7 +16,18 @@
 extern "C" CharaInfo_unk* fn_8020924C(int id);
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
-extern "C" MP::MpMsgTable_unk* lbl_8087F1E4; // inferred: camp message table (same layout as lbl_8087F86C)
+// inferred: the camp text table (TextTable_unk of atn/TextTable_unk.h, lbl_8087F1E4) read as {id, text} entries
+// from 0x48 (entry `id` is mStrings[id + 9]); kept as the original reads it
+struct SetMsgTable_unk {
+    struct Entry {
+        int mId;
+        const wchar_t* mText;
+    };
+    const wchar_t* Get_unk(int id) { return mEntries[id].mText != 0 ? mEntries[id].mText : lbl_808813D0; }
+    unsigned char m00[0x48];
+    Entry mEntries[1]; // 0x48
+};
+extern "C" SetMsgTable_unk* lbl_8087F1E4;
 extern "C" void fn_804A4738(MP::MpD2A_unk* bar, int top, int count, int visible); // inferred: scroll bar
 extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
 // inferred: cursor
