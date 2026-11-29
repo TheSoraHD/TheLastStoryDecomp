@@ -93,7 +93,7 @@ Lemon::Lemon(atn::Task* parent, int id, int arg)
     : GimmickCommon(parent, id, arg), mInst(GetData_unk(id)), mVel(0.0f, 0.0f, 0.0f), mRadius(3.0f), mBounce(0.3f),
       mFriction(0.8f), m194(0), m198(-1) {
     m54 = 0;
-    mInst.mData->mBC = 2.0f;
+    mInst.mData->mModel.mScale = 2.0f;
 }
 
 Lemon::~Lemon() {}

@@ -361,8 +361,8 @@ inline void SetLightMap_unk(SwingPart_unk* part, atn::Texture_unk* tex) {
 inline void SetLod_unk(atn::ModelInstance* inst, float dist, const float* range) {
     inst->m70 = dist;
     double d = dist;
-    inst->m74 = -1.0f * range[0] / (float)d;
-    inst->m78 = 1.0f - (range[1] + dist) / (float)d;
+    inst->m74.x = -1.0f * range[0] / (float)d;
+    inst->m74.y = 1.0f - (range[1] + dist) / (float)d;
 }
 inline const char* CStr_unk(const atn::static_string<32, char, std::char_traits<char> >& s) {
     return s.mStr;
@@ -597,7 +597,7 @@ void MapPartsGimmickLoc::fn_80499CCC(atn::Scene* scene) {
 // inferred: the scene of each object of m6C is the one of the area it is in (default scene otherwise)
 void MapPartsGimmickLoc::fn_80499D60(MapPartsArea* areas) {
     for (unsigned int i = 0; i < mScenes.size(); i++) {
-        atn::Sphere sphere = mScenes.mData[i]->mInst.mBound;
+        atn::Sphere sphere = mScenes.mData[i]->mInst.mSphere;
         MapArea* area = areas->fn_804962B0(&sphere);
         if (area != 0) {
             mScenes.mData[i]->mInst.m64 = &area->GetScene_unk();

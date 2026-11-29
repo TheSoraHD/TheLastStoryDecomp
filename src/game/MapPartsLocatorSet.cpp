@@ -294,7 +294,7 @@ void MapPartsLocatorSet::fn_8049B1F0() {
         } else {
             mInstances[i] = new ((MemoryTag)12, "", "", 0) MapInstance_unk(path, loc);
         }
-        mInstances[i]->mInst.m6C = mFlags;
+        mInstances[i]->mInst.mFlags = mFlags;
     }
 }
 
@@ -303,7 +303,7 @@ void MapPartsLocatorSet::fn_8049B72C(unsigned int flags) {
         mMerged->GetModel_unk()->mFlags |= flags;
     }
     for (unsigned int i = 0; i < (unsigned int)mInstances.mSize; i++) {
-        mInstances.mData[i]->mInst.m6C = flags;
+        mInstances.mData[i]->mInst.mFlags = flags;
     }
     mFlags = flags;
 }
@@ -320,7 +320,7 @@ void MapPartsLocatorSet::fn_8049B780(atn::Scene* scene) {
 
 void MapPartsLocatorSet::fn_8049B7CC(MapPartsArea* areas) {
     for (unsigned int i = 0; i < (unsigned int)mInstances.mSize; i++) {
-        const atn::Sphere& bound = mInstances.mData[i]->mInst.mBound;
+        const atn::Sphere& bound = mInstances.mData[i]->mInst.mSphere;
         atn::Sphere sphere;
         sphere.mCenter = bound.mCenter;
         sphere.mRadius = bound.mRadius;

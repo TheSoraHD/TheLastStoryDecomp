@@ -539,7 +539,7 @@ int SwingPart_unk::fn_803FFF40() {
             mA0 = base + GetInstModel_unk(mInst.mData)->fn_800928B0(mCore.mNodes[1], 0);
             base = (Mtx*)m98.get();
             mA4 = base + GetInstModel_unk(mInst.mData)->fn_800928B0(mCore.mNodes[2], 0);
-            mInst.m80 = (Mtx*)m98.get();
+            mInst.m80 = m98.get();
         }
         if ((m134 & 2) != 2) {
             fn_80232B7C(this, 1);
