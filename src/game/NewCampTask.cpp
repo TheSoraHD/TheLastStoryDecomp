@@ -1,4 +1,5 @@
 #include "game/NewCampTask.h"
+#include "db/MemberList_unk.h"
 #include "atn/XsfCurveSet_unk.h"
 #include "game/GameTask.h"
 #include "atn/FadeCommon.h"
@@ -319,14 +320,6 @@ void NewCampTask::vf14() {
     }
 }
 
-// ---- fn_8052C108: opens the camp (over the inlining budget: the helpers below are weak copies at
-// 0x8052C64C-0x8052C6C0) ----
-// inferred: party members available at a progress (as game/ShopBuySell.cpp)
-struct ShopMembers_unk {
-    unsigned char m00[0x0C];
-    unsigned char mIn[8];
-};
-extern "C" ShopMembers_unk* fn_80217D9C(int progress); // inferred: members available at a progress (as game/ShopBuySell.cpp)
 extern "C" int fn_80219544(int member); // inferred: character id of a party member
 extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 namespace atn {
@@ -423,7 +416,7 @@ void NewCampTask::fn_8052C108(NewCampOpen_unk* open) {
     pair.m04 = fn_8000D9E8()->fn_8054A33C(pair.mId);
     m1224.push_back(pair);
     ((atn::FixedArray_unk<NewCampPair_unk, 8>*)&m1268)->push_back(pair);
-    ShopMembers_unk* members = fn_80217D9C(fn_8052C64C((GameTask*)fn_80121F00()));
+    MemberList_unk* members = fn_80217D9C(fn_8052C64C((GameTask*)fn_80121F00()));
     if (members != 0) {
         for (unsigned int i = 1; i < 7; i++) {
             int left = 0;
@@ -454,7 +447,7 @@ void NewCampTask::fn_8052C108(NewCampOpen_unk* open) {
                 left = fn_80121F00()->fn_80370174(0x129);
                 break;
             }
-            if (members->mIn[i] == 0 || left != 0) {
+            if (members->mCampMembers[i] == 0 || left != 0) {
                 continue;
             }
             pair.mId = i;

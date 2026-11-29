@@ -1,4 +1,5 @@
 #include "db/MapIdTable_unk.h"
+#include "db/MemberList_unk.h"
 #include "game/SelectMember.h"
 #include "game/Inventory.h"
 #include "atn/Memory.h"
@@ -46,12 +47,6 @@ extern "C" void fn_804A53D4(void* cursor, int a, void* b, const SelectMemberPoin
 extern "C" const wchar_t* fn_80116FC0(int a, int id); // inferred: message text
 extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text
 extern "C" GameTask* lbl_8087F430;
-// inferred: members available at a point of the story
-struct SelectMemberAvail_unk {
-    unsigned char m00[4];
-    unsigned char m04[7];
-};
-extern "C" SelectMemberAvail_unk* fn_80217D9C(int progress);
 extern "C" unsigned char* fn_80216544(int type, int progress, int value);
 // inferred: character manager (lbl_8087F8A0)
 extern "C" void* lbl_8087F8A0;
@@ -345,11 +340,11 @@ void SelectMember::fn_80572290() {
         progress = lbl_8087F430->m10D0;
         value = lbl_8087F430->fn_80370174(99);
     }
-    SelectMemberAvail_unk* avail = fn_80217D9C(progress);
+    MemberList_unk* avail = fn_80217D9C(progress);
     if (avail != 0) {
         mMembers.PushBack_unk(Member_unk(0, 1, 1));
         for (int i = 1; i < 7; i++) {
-            if (avail->m04[i] != 0) {
+            if (avail->mMembers[i] != 0) {
                 mMembers.PushBack_unk(Member_unk(i, 0, 0));
             }
         }

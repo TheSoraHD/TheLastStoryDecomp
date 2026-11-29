@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "db/MemberList_unk.h"
 #include "game/ShopUpGrade.h"
 #include "game/GameTask.h"
 #include "game/Inventory.h"
@@ -101,12 +102,6 @@ extern "C" int fn_8021C6A4(wchar_t* out, const void* skill); // inferred: name o
 extern "C" void fn_80212C34(EquipParamEntry_unk* equip, const EquipParamEntry_unk* base, int level);
 extern "C" void fn_80212840(WeaponParamEntry_unk* weapon, const WeaponParamEntry_unk* base, int level);
 extern "C" GameConfig_unk* lbl_8087F0A8;
-// inferred: party members available at a progress (as game/ShopBuySell.cpp)
-struct ShopMembers_unk {
-    unsigned char m00[0x0C];
-    unsigned char mIn[8];
-};
-extern "C" ShopMembers_unk* fn_80217D9C(int progress);
 
 
 // inferred: message ids of the parameters and the parameters shown for weapons and protectors
@@ -1342,10 +1337,10 @@ void ShopUpGrade::fn_8058DB10() {
     mItems.clear();
     atn::FixedArray_unk<int, 8> members;
     members.push_back(0);
-    ShopMembers_unk* in = fn_80217D9C(lbl_8087F430->m10D0);
+    MemberList_unk* in = fn_80217D9C(lbl_8087F430->m10D0);
     if (in != 0) {
         for (unsigned int i = 1; i < 7; i++) {
-            if (in->mIn[i] != 0) {
+            if (in->mCampMembers[i] != 0) {
                 members.push_back(i);
             }
         }
