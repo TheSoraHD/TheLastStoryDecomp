@@ -53,7 +53,7 @@ inline void SetCamera_unk(GameTask* field, const ShadeCamera_unk& c) {
     field->mCamera.m514 = c.mFov;
     field->mCamera.m518 = c.mFlag;
 }
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 extern "C" GameTask* lbl_8087F430;
 extern "C" GameTask* fn_80121F00();
 extern "C" CharaManager<EnemyTask>* fn_801A03E0(); // inferred: enemy manager
@@ -1305,7 +1305,7 @@ void Em301LShade::vfEC() {
         fn_801765D8();
         GameCamera* sub = &lbl_8087F430->mCamera;
         sub->fn_80389838(sub->m804);
-        RenderSetting_unk* game = lbl_8087EFA8;
+        atn::RenderConfig* game = lbl_8087EFA8;
         MotionBlurParam_unk blur = game->m240;
         blur.mEnabled = 0;
         game->m240 = blur;
@@ -1333,7 +1333,7 @@ fn_80232B7C(this, 20);
 }
 
 // inferred: time scale of the render settings through a setter (registers of the blur copy; name invented)
-static inline void SetTimeScale_unk(RenderSetting_unk* settings, float scale) {
+static inline void SetTimeScale_unk(atn::RenderConfig* settings, float scale) {
     settings->m3A4 = scale;
 }
 
@@ -1386,7 +1386,7 @@ void Em301LShade::fn_802D57B8() {
     c.mFlag = 0;
     SetCamera_unk(lbl_8087F430, c);
     lbl_8087F430->mCamera.fn_80389838(0x13);
-    RenderSetting_unk* game = lbl_8087EFA8;
+    atn::RenderConfig* game = lbl_8087EFA8;
     MotionBlurParam_unk blur = game->m240;
     blur.mEnabled = 1;
     game->m240 = blur;

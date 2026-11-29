@@ -58,7 +58,7 @@ extern "C" inline chr::ControlBase* fn_80318F90(CharaTask* chara) {
 extern "C" inline void fn_80319998(LaserCatch_unk* control) {
     control->m4C = 1;
 }
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 
 // inferred: sound effects of the sphere (laser, laser end, ?, death); name invented

@@ -660,7 +660,7 @@ extern "C" int fn_8004D388(void* world, atn::ColliResult_unk* result, CharaTask:
                            unsigned int mask, void* ignore, int arg, float radius); // inferred: sweep test
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 // NONMATCHING: 96% - float registers (dt, speed, move) and stack slots
 // inferred: turns towards `rot` and walks (when `move` is over a third) at `speed`, with gravity, the push

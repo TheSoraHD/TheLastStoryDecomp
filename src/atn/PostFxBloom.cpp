@@ -10,7 +10,7 @@ extern "C" double sin(double x);
 extern "C" double cos(double x);
 extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 // inferred: translation matrix by value (names invented)
 static inline atn::Matrix3x4 MakeTrans_unk(const atn::Vector3& v) {

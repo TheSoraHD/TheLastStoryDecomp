@@ -106,7 +106,7 @@ struct TownPlayer_unk {
 };
 extern "C" PlayerManager* lbl_8087F8A0;
 
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 inline const ColorMatrixParam_unk& TownGetE_unk(const atn::Override_unk<ColorMatrixParam_unk>& p) {
     return p.mSet != 0 ? p.mValue : lbl_8087EFA8->m324;
 }

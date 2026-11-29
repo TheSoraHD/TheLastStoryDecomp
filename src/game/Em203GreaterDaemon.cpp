@@ -111,7 +111,7 @@ class EffectManager;
 }
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 // inferred: skill effect manager (class unknown, as in gmk/HealPoint.cpp)
 class SkillEffect;
 class SkillEffectManager;
@@ -459,7 +459,7 @@ inline void Em203GreaterDaemon::StartFly_unk() {
 // place (as an inline bool its result is kept in a register).
 // NONMATCHING: 97.21% - stack slot order of the vector temporaries
 // inferred: frame speed of the render settings (name invented; read through an inline, found with the Val_unk probe)
-static inline float FrameSpeedOf_unk(const RenderSetting_unk* setting) {
+static inline float FrameSpeedOf_unk(const atn::RenderConfig* setting) {
     return setting->m3A4;
 }
 

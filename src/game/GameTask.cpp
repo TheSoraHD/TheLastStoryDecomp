@@ -192,7 +192,7 @@ extern "C" void fn_804A5E40(MenuCommonTask* menu, int kind, atn::Vector3* pos, i
 extern "C" atn::Vector3 lbl_807C7030;
 extern "C" void fn_800D2494(atn::Task* task); // inferred: runs one update of the task
 extern "C" atn::Task* lbl_8087F440;
-extern "C" RenderSetting_unk* lbl_8087EFA8; // render settings (atn::RenderConfig)
+extern "C" atn::RenderConfig* lbl_8087EFA8; // render settings (atn::RenderConfig)
 extern "C" double floor(double x);
 extern "C" double fmod(double x, double y);
 extern "C" float PSVECMag(const atn::Vector3* v);
@@ -543,7 +543,7 @@ GameTask::~GameTask() {
     atn::RenderManager::instance_->fn_800C16B4()->SetLight_unk(0);
     atn::RenderManager::instance_->fn_800C16B4()->fn_800C289C(0);
     atn::RenderManager::instance_->m54964 = 0;
-    RenderSetting_unk* render = lbl_8087EFA8;
+    atn::RenderConfig* render = lbl_8087EFA8;
     render->m054.mEnabled = 1;
     render->ResetPostFx_unk();
     lbl_8087EFA8->ResetShadow_unk();
@@ -2313,11 +2313,11 @@ void GameTask::fn_8036CA60(int warp) {
 
 // inferred: stores the depth of field through a reference (the reload of lbl_8087EFA8 in fn_8036CC90); name
 // invented
-inline void SetDof_unk(RenderSetting_unk* r, const DofParam_unk& d) {
+inline void SetDof_unk(atn::RenderConfig* r, const DofParam_unk& d) {
     r->mDof = d;
 }
 // inferred: typed reference to the render settings (the original reloads the global for the setter)
-static inline RenderSetting_unk*& RenderSettingRef_unk() { return *(RenderSetting_unk**)&lbl_8087EFA8; }
+static inline atn::RenderConfig*& RenderSettingRef_unk() { return *(atn::RenderConfig**)&lbl_8087EFA8; }
 
 // inferred: update of the field in state 0 (camera, leader input, depth of field, skip of the tutorial)
 void GameTask::fn_8036CC90() {
@@ -4211,7 +4211,7 @@ extern "C" inline atn::EffectManager* fn_800F7FA0() {
 extern "C" inline SkillEffectManager* fn_80356FFC() {
     return lbl_8087F9E8;
 }
-extern "C" inline RenderSetting_unk* fn_802F0990() {
+extern "C" inline atn::RenderConfig* fn_802F0990() {
     return lbl_8087EFA8;
 }
 extern "C" inline int fn_80267B20(CharaTask* chara) {
@@ -4368,22 +4368,22 @@ inline GameMessageWindow* GameUI::GetMessageWindow_unk() {
 inline GameTextMessageWindow* GameUI::GetTextWindow_unk() {
     return m2640;
 }
-inline void RenderSetting_unk::SetColorMatrix(const ColorMatrixParam_unk& p) {
+inline void atn::RenderConfig::SetColorMatrix(const ColorMatrixParam_unk& p) {
     m324 = p;
 }
-inline DamageEffectParam_unk* RenderSetting_unk::GetDamage_unk() {
+inline DamageEffectParam_unk* atn::RenderConfig::GetDamage_unk() {
     return &m374;
 }
-inline void RenderSetting_unk::SetDamage_unk(DamageEffectParam_unk p) {
+inline void atn::RenderConfig::SetDamage_unk(DamageEffectParam_unk p) {
     m374 = p;
 }
-inline void RenderSetting_unk::SetMotionBlur_unk(int enabled) {
+inline void atn::RenderConfig::SetMotionBlur_unk(int enabled) {
     m240.mEnabled = enabled;
 }
-inline void RenderSetting_unk::SetFrameSpeed_unk(float speed) {
+inline void atn::RenderConfig::SetFrameSpeed_unk(float speed) {
     m3A4 = speed;
 }
-inline ColorMatrixParam_unk* RenderSetting_unk::GetColorMatrix_unk() {
+inline ColorMatrixParam_unk* atn::RenderConfig::GetColorMatrix_unk() {
     return &m324;
 }
 
@@ -5412,7 +5412,7 @@ void GameTask::fn_8037624C(int value) {
 }
 
 // inferred: stores the motion blur through a reference (as SetDof_unk); name invented
-inline void SetBlur_unk(RenderSetting_unk* r, const MotionBlurParam_unk& b) {
+inline void SetBlur_unk(atn::RenderConfig* r, const MotionBlurParam_unk& b) {
     r->m240 = b;
 }
 

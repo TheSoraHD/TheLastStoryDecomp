@@ -21,7 +21,7 @@
 
 extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
 extern "C" void fn_804DA690(MP::Manager2* arena); // inferred: the player got up
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 extern "C" GameTask* lbl_8087F430;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 // inferred: RGBA colour (names invented)

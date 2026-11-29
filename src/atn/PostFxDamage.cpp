@@ -28,7 +28,7 @@ struct DamageColor_unk {
     }
     float r, g, b, a;
 };
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 extern "C" void fn_800D594C(atn::Texture_unk* tex, const char* path); // inferred: loads a texture and waits
 // inferred: 2D texture matrix (atn/TextureDraw_unk.cpp)

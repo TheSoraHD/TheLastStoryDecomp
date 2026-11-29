@@ -17,7 +17,7 @@ extern "C" double cos(double x);
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // inferred: dot product
 
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
 // inferred: gravity per frame (as in gmk/Cannonball.cpp)

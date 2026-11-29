@@ -1405,9 +1405,9 @@ struct GameUITrack_unk {
 };
 
 // inferred: the render settings (lbl_8087EFA8): the HUD sets the damage effect (scene colour) while the player is
-// in danger (RenderSetting_unk::SetDamage_unk, weak copies in game/GameTask.cpp)
-extern "C" RenderSetting_unk* fn_802F0990();                // inferred: returns lbl_8087EFA8
-extern "C" float fn_802F0988(RenderSetting_unk* settings);  // inferred: frame time (+0x3A4)
+// in danger (atn::RenderConfig::SetDamage_unk, weak copies in game/GameTask.cpp)
+extern "C" atn::RenderConfig* fn_802F0990();                // inferred: returns lbl_8087EFA8
+extern "C" float fn_802F0988(atn::RenderConfig* settings);  // inferred: frame time (+0x3A4)
 
 // inferred: weak getters of the field and its camera that this unit emits (0x803D6E24, 0x803D6EEC, 0x803D6F70,
 // 0x803D7044, 0x803D7058)
@@ -2894,7 +2894,7 @@ extern "C" PlayerParam_unk* fn_80219160(int member, int level); // db/PlayerPara
 extern "C" void fn_80232B7C(void* owner, int arg); // inferred: starts the effects of owner
 extern "C" bool fn_803E4DD4(CharaTask* chara); // inferred: filter of the enemies with icons
 extern "C" void fn_801F465C(atn::D2A_Task* task, int arg);
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 extern "C" const int lbl_80750658[12]; // inferred: message of each skill icon
 // inferred: the field is in an event (names invented)
 inline bool IsEventState_unk(GameTask* field) {

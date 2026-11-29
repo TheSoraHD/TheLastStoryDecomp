@@ -13,7 +13,7 @@ extern "C" unsigned int GXGetTexBufferSize(unsigned short width, unsigned short 
 
 // inferred: engine memory manager (class of atn/SmallAllocator_8.cpp; opaque here)
 
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 
 

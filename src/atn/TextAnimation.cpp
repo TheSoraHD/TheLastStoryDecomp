@@ -11,7 +11,7 @@
 // instance lbl_8087F008). Names of the functions are not known; the ones called from other files are
 // `extern "C"` with the object as first argument (Event/Dialog declares them that way).
 
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 extern "C" double floor(double x);
 
 // inferred: floorf of MSL (float wrapper of floor; weak copy 0x800DAD48)

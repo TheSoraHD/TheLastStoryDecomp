@@ -5,7 +5,7 @@
 
 extern "C" void* memset(void* dst, int c, unsigned long n);
 extern "C" int fn_80070A70(const atn::AABB_unk* box, const atn::AABB_unk* other); // inferred: a corner of other is in box
-extern "C" RenderSetting_unk* lbl_8087EFA8; // inferred: render settings
+extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings
 
 namespace atn {
 

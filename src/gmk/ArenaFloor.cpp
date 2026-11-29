@@ -14,7 +14,7 @@ extern "C" char lbl_8087D710[2]; // inferred: " " (field separators of the tab C
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
 
 
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 // inferred: a macro (the inner maximum is evaluated twice)
 #define __MAX_unk(a, b) ((a) > (b) ? (a) : (b))

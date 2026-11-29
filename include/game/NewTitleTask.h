@@ -49,7 +49,7 @@ struct TitleMapArea_unk {
 };
 
 // inferred: render state of the title (0x4C0 bytes at 0x6EC): light, clear colour, scene and the post effects
-// of atn::RenderSetting_unk, saved when the map is ready and restored when the menu opens. Same layout as
+// of atn::RenderConfig, saved when the map is ready and restored when the menu opens. Same layout as
 // NewCampView_unk (game/NewCampTask.h) from its light on. Name invented.
 struct TitleView_unk {
     atn::Light mLight;                 // 0x000

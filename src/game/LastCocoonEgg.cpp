@@ -110,16 +110,16 @@ extern "C" inline CharaTask* fn_802A36B0(CharaManager<PlayerTask>* mgr) {
 extern "C" inline CharaTask* fn_802A4094(CharaTask* chara) {
     return ((PlayerTask*)chara)->mNext;
 }
-extern "C" RenderSetting_unk* fn_802F0990();                // inferred: returns lbl_8087EFA8
+extern "C" atn::RenderConfig* fn_802F0990();                // inferred: returns lbl_8087EFA8
 // inferred: as in game/GameTask.cpp
-inline ColorMatrixParam_unk* RenderSetting_unk::GetColorMatrix_unk() {
+inline ColorMatrixParam_unk* atn::RenderConfig::GetColorMatrix_unk() {
     return &m324;
 }
 // The original calls every inline helper of vf0C and vf10 out of line (over the inline budget, their weak
 // copies follow each function); these empty asserts in an accessor that each of them calls carry the missing cost.
 #define EGG_ASSERT_UNK(x) ((void)0)
 // inferred: bloom settings of the render settings (weak copy 0x80453DB4; name of the original unknown)
-extern "C" inline BloomParam_unk* fn_80453DB4(RenderSetting_unk* rs) {
+extern "C" inline BloomParam_unk* fn_80453DB4(atn::RenderConfig* rs) {
     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0);     EGG_ASSERT_UNK(0); 
@@ -442,7 +442,7 @@ void LastCocoonEgg::vf10() {
     fn_8045531C();
 }
 
-extern "C" RenderSetting_unk* lbl_8087EFA8; // inferred: render settings
+extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings
 // inferred: colour and colour matrix row arithmetic of the post effect blend of vf14 (names invented)
 inline atn::Color operator-(const atn::Color& a, const atn::Color& b) {
     return atn::Color(a.r - b.r, a.g - b.g, a.b - b.b, a.a - b.a);

@@ -33,7 +33,7 @@ extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // i
 BattleTask* fn_8013A194();                   // inferred: effect/bullet manager (weak copy of another file)
 void* fn_801404F8();                         // inferred: collision world (weak copy of another file)
 extern "C" GameConfig_unk* fn_800F52F8();
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 extern "C" GameConfig_unk* lbl_8087F0A8;
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
@@ -46,10 +46,10 @@ extern "C" inline void fn_802F0964(BattleTask* mgr, CharaTask* owner, HitInfo_un
                                    float f) {
     mgr->fn_800F8C6C(0, 0, owner, bullet, id, f, time, c);
 }
-extern "C" inline float fn_802F0988(RenderSetting_unk* params) {
+extern "C" inline float fn_802F0988(atn::RenderConfig* params) {
     return params->m3A4;
 }
-extern "C" inline RenderSetting_unk* fn_802F0990() {
+extern "C" inline atn::RenderConfig* fn_802F0990() {
     return lbl_8087EFA8;
 }
 extern "C" inline float fn_802F0998(const GameConfig_unk* settings) {

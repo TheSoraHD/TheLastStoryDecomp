@@ -23,7 +23,7 @@ struct CdnMessages_unk {
 };
 extern "C" CdnMessages_unk* lbl_8087F1E4;
 extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text (shared by the text tables, as in MP/Text.cpp)
-extern "C" RenderSetting_unk* lbl_8087EFA8; // inferred: nonzero in the arena (the betrayal of an enemy has no time limit)
+extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: nonzero in the arena (the betrayal of an enemy has no time limit)
 
 // inferred: vector rotated by a matrix (by value; name invented, as in chr/ControlDropDown.cpp)
 inline atn::Vector3 RotY_unk(Mtx m, const atn::Vector3& v) {

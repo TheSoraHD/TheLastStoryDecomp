@@ -4,7 +4,7 @@
 #include "atn/DrawHelper.h"
 
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 extern "C" void fn_80075F58(atn::GraphicsDevice_unk* mgr, int x, int y, int w, int h); // inferred: set viewport
 extern "C" void fn_80075DEC(atn::GraphicsDevice_unk* mgr);
 

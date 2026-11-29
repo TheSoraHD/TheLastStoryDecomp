@@ -30,7 +30,7 @@ struct Manager2; // MP/Manager2.h
 extern "C" MP::Manager2* lbl_8087F610; // inferred: arena mode (as in game/CharaTask.cpp)
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 // inferred: sound effects of chr::ControlAttractHateCharge (start and end)
 static const char* const sSe[] = {"SE_BTCOM_026", "SE_BTCOM_040"};
 

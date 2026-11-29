@@ -28,7 +28,7 @@ extern "C" void fn_8008771C(void* group, const char* name, float* value, float m
                             void* arg);
 #include "atn/RenderSetting_unk.h"
 #include "atn/Lerp_unk.h"
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 
 // inferred: const info (the load of info->m20 is scheduled into the prologue only through a const pointer)
@@ -1065,7 +1065,7 @@ void EnemyJill::fn_803317F4() {
 void EnemyJill::fn_80331898() {
     if (m55C == 6) {
         if (mMotion.mTracks[0].m08 >= 10.0f) {
-            RenderSetting_unk* params = lbl_8087EFA8;
+            atn::RenderConfig* params = lbl_8087EFA8;
             ColorMatrixParam_unk cur(params->m324);
             ColorMatrixParam_unk& dst = m1660[m1574];
             cur.mRows[0] = cur.mRows[0] + (dst.mRows[0] - cur.mRows[0]) * 0.1f;

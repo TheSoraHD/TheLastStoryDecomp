@@ -32,7 +32,7 @@ struct GraphicsDevice_unk;
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 extern "C" float fn_80076FF8(atn::GraphicsDevice_unk* screen); // inferred: aspect ratio
 
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 struct Xsca_unk {
     XsfCurveSet_unk* fn_805BDCBC(unsigned int index);
@@ -354,7 +354,7 @@ void EventCamera_unk::fn_801144A8() {
         } else {
             t = 1.0f;
         }
-        RenderSetting_unk* gs = lbl_8087EFA8;
+        atn::RenderConfig* gs = lbl_8087EFA8;
         float d = t * (m430 - gs->mDof.mNearEnd) + gs->mDof.mNearEnd;
         float a = t * (m424 - gs->mDof.mStart) + gs->mDof.mStart;
         float b = t * (m428 - gs->mDof.mEnd) + gs->mDof.mEnd;

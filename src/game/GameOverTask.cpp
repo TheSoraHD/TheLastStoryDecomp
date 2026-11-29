@@ -76,20 +76,20 @@ extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, void* mo
                             const atn::Vector3& pos, const atn::Vector3& rot, const float* color, int arg7, int arg8,
                             int arg9, float scale);
 extern "C" void fn_80232B7C(void* owner, int arg);
-extern "C" RenderSetting_unk* lbl_8087EFA8; // inferred: render settings
+extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings
 // inferred: weak copy 0x802F0990 of another file (as in game/NewCampTask.cpp)
-extern "C" inline RenderSetting_unk* fn_802F0990() {
+extern "C" inline atn::RenderConfig* fn_802F0990() {
     return lbl_8087EFA8;
 }
 
 // inferred: as in game/GameTask.cpp
-inline void RenderSetting_unk::SetDamage_unk(DamageEffectParam_unk p) {
+inline void atn::RenderConfig::SetDamage_unk(DamageEffectParam_unk p) {
     m374 = p;
 }
-inline DamageEffectParam_unk* RenderSetting_unk::GetDamage_unk() {
+inline DamageEffectParam_unk* atn::RenderConfig::GetDamage_unk() {
     return &m374;
 }
-inline void RenderSetting_unk::SetColorMatrix(const ColorMatrixParam_unk& p) {
+inline void atn::RenderConfig::SetColorMatrix(const ColorMatrixParam_unk& p) {
     m324 = p;
 }
 

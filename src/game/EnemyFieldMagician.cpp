@@ -44,7 +44,7 @@ extern "C" inline ColliManager_unk* fn_801404F8() {
     return lbl_8087EE98;
 }
 
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 inline float GetFrameTime_unk() {
     return lbl_8087EFA8->m3A4;
 }

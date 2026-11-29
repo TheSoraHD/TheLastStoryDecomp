@@ -688,8 +688,8 @@ int CharaStatus::fn_8012E534() {
 
 extern "C" int fn_80219344(chr::Chara_unk* chara, int arg);
 
-extern "C" RenderSetting_unk* lbl_8087EFA8;
-inline float RenderSetting_unk::GetFrameSpeed_unk() const {
+extern "C" atn::RenderConfig* lbl_8087EFA8;
+inline float atn::RenderConfig::GetFrameSpeed_unk() const {
     return m3A4;
 }
 extern "C" atn::Task* lbl_8087F9E8;

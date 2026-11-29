@@ -29,7 +29,7 @@ struct GimmickUvOwner_unk {
 extern "C" void fn_800D594C(atn::Texture_unk* tex, const char* path); // inferred: loads a texture file
 
 
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 
 

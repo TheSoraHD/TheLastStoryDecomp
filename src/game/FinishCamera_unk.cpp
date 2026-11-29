@@ -61,7 +61,7 @@ float lbl_8087DCE8 = 1.0f;
 float lbl_8087DCEC = 0.3f;
 
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 extern "C" GameUI* lbl_8087F490;
 extern "C" GameVoice* lbl_8087F498;
 namespace MP {

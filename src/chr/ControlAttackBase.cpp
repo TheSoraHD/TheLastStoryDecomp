@@ -28,7 +28,7 @@ struct Manager2; // MP/Manager2.h
 }
 extern "C" MP::Manager2* lbl_8087F610;
 
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 
 extern "C" const char* fn_800EFF04(int id); // inferred: sound name of an effect id
@@ -96,7 +96,7 @@ static inline bool InRange_unk(float v, float lo, float hi) {
 }
 
 // inferred: frame speed (as the other units that read it through the accessor)
-inline float RenderSetting_unk::GetFrameSpeed_unk() const {
+inline float atn::RenderConfig::GetFrameSpeed_unk() const {
     return m3A4;
 }
 
@@ -987,7 +987,7 @@ ControlAttackLastOne::ControlAttackLastOne(Chara_unk* chara, const atn::Vector3&
 }
 
 // inferred: lbl_8087EFA8 through a reference (the original reloads it for the store; name invented)
-static inline RenderSetting_unk*& RenderSettingRef_unk() { return *(RenderSetting_unk**)&lbl_8087EFA8; }
+static inline atn::RenderConfig*& RenderSettingRef_unk() { return *(atn::RenderConfig**)&lbl_8087EFA8; }
 // inferred: position of a character (name invented)
 static inline const atn::Vector3& PosOf_unk(const CharaTask* c) { return c->mPos; }
 

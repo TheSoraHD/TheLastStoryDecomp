@@ -211,7 +211,7 @@ extern "C" GameTask* lbl_8087F430;
 extern "C" inline GameTask* fn_80121F00() {
     return lbl_8087F430;
 }
-extern "C" RenderSetting_unk* fn_802F0990(); // inferred: returns lbl_8087EFA8 (render settings)
+extern "C" atn::RenderConfig* fn_802F0990(); // inferred: returns lbl_8087EFA8 (render settings)
 // inferred: fade object of the tutorial (m5B8)
 struct TutorialFade_unk {
     virtual void vf08(int mode);

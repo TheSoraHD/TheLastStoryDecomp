@@ -39,12 +39,12 @@ extern "C" RsDebug_unk* lbl_8087EF10;
 
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 // inferred: creates the render settings
 extern "C" void fn_800B95C4() {
     if (lbl_8087EFA8 == 0) {
-        lbl_8087EFA8 = new ((MemoryTag)6, "", "", 0) RenderSetting_unk;
+        lbl_8087EFA8 = new ((MemoryTag)6, "", "", 0) atn::RenderConfig;
     }
 }
 
@@ -54,7 +54,7 @@ extern "C" void fn_800B95C4() {
 // the three white bloom colors get their stack temporaries in the opposite order and the scheduler
 // places some constant loads and stores differently (BloomParam_unk::White_unk returns the color by
 // value: slightly closer than the temporaries in the initializer list)
-RenderSetting_unk::RenderSetting_unk()
+atn::RenderConfig::RenderConfig()
     : m000(0), m004(0), m008(0), m00C(0), m010(0), m014(0), m018(0), m01C(0), m020(0), m024(0), m028(0), m02C(0),
       m030(0), m034(10), m038(0), m03C(0.0f, 0.0f, 0.0f, 1.0f), m050(0), m054(), mDof(),
       m12C(0), m138(1), m13C(0), m140(1), m144(1), m148(0), m14C(0), m150(1), m154(0),

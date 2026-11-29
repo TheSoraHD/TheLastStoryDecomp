@@ -73,7 +73,7 @@ inline void vector<Event::SceneSettingEntry_unk>::push_back(const Event::SceneSe
 
 extern "C" GameTask* lbl_8087F430; // inferred: the field
 
-extern "C" RenderSetting_unk* lbl_8087EFA8; // inferred: render settings (frame speed at 0x3A4)
+extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings (frame speed at 0x3A4)
 
 // inferred: zoom of the damage effect at the start and at the end of the event flash (fn_80481A20)
 float lbl_8087E088 = 0.05f;
@@ -1386,7 +1386,7 @@ void Manager::fn_80481A20() {
                 damage.mEnabled = 0;
             }
             DamageEffectParam_unk result = damage;
-            RenderSetting_unk* rs = lbl_8087EFA8;
+            atn::RenderConfig* rs = lbl_8087EFA8;
             rs->m374 = result;
         }
     }
@@ -1535,7 +1535,7 @@ void Manager::fn_80482ED8() {
     if (m1AB0.m00 != 0) {
         return;
     }
-    RenderSetting_unk* rs = lbl_8087EFA8;
+    atn::RenderConfig* rs = lbl_8087EFA8;
     atn::RenderManager* view = atn::RenderManager::instance_;
     if (rs != 0 && view != 0) {
         m1AB0.mBloom = rs->m054;
@@ -1576,7 +1576,7 @@ void Manager::fn_80483714(int a, int b) {
     if (m1AB0.m00 == 0) {
         return;
     }
-    RenderSetting_unk* rs = lbl_8087EFA8;
+    atn::RenderConfig* rs = lbl_8087EFA8;
     if (rs == 0) {
         return;
     }

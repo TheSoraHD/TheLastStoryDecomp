@@ -335,8 +335,8 @@ struct ReplayBullet_unk {
 static inline ReplayBullet_unk* GetBullet_unk(ReplayFrame_unk* frame, int i) {
     return &((ReplayBullet_unk*)frame->mBullets)[i];
 }
-extern "C" RenderSetting_unk* lbl_8087EFA8;
-inline float RenderSetting_unk::GetFrameSpeed_unk() const {
+extern "C" atn::RenderConfig* lbl_8087EFA8;
+inline float atn::RenderConfig::GetFrameSpeed_unk() const {
     return m3A4;
 }
 

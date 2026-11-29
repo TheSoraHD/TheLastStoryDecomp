@@ -35,7 +35,7 @@ extern "C" int sprintf(char* buf, const char* format, ...);
 #include <string.h>
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
-extern "C" RenderSetting_unk* lbl_8087EFA8; // render settings
+extern "C" atn::RenderConfig* lbl_8087EFA8; // render settings
 struct Pad_unk;
 extern "C" Pad_unk* lbl_8087EF70; // inferred: pad (atn/Pad_unk.cpp)
 extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
@@ -157,7 +157,7 @@ NewTitleTask::NewTitleTask(atn::Task* parent, int index)
     atn::EffectManager::fn_80239798(parent, 0x240, 0x480, 8, 0x180);
     MapManager::SetTask(this);
     GimmickManager::SetTask(this);
-    RenderSetting_unk* rs = lbl_8087EFA8;
+    atn::RenderConfig* rs = lbl_8087EFA8;
     MotionBlurParam_unk blur = rs->m240;
     blur.mEnabled = 0;
     blur.mEndBlend = 1;
@@ -198,7 +198,7 @@ NewTitleTask::NewTitleTask(atn::Task* parent, int index)
 #include "std/vector_assign.h"
 
 // inferred: as in game/GameTask.cpp
-inline void RenderSetting_unk::SetDamage_unk(DamageEffectParam_unk p) {
+inline void atn::RenderConfig::SetDamage_unk(DamageEffectParam_unk p) {
     m374 = p;
 }
 
@@ -208,7 +208,7 @@ NewTitleTask::~NewTitleTask() {
         fn_800D2338(mFade);
     }
     MotionBlurParam_unk blur;
-    RenderSetting_unk* rs = lbl_8087EFA8;
+    atn::RenderConfig* rs = lbl_8087EFA8;
     blur = rs->m240;
     blur.mEnabled = 0;
     blur.mEndBlend = 0;

@@ -43,7 +43,7 @@ extern "C" void fn_8023A680(atn::EffectManager* mgr, atn::EffFile* res, int a, i
                             int e, int f, int g, int h, float scale); // inferred: plays an effect on `mtx`
 extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int group, int arg); // inferred: stops effects
 
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 struct ColliManager_unk;

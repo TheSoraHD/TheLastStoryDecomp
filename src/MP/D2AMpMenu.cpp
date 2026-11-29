@@ -2,7 +2,7 @@
 // the rank mark task. Only part of the functions are reconstructed so far.
 #include "MP/D2AMpMenu.h"
 #include "atn/RenderSetting_unk.h"
-extern "C" RenderSetting_unk* lbl_8087EFA8; // inferred: render settings (atn::RenderConfig)
+extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings (atn::RenderConfig)
 #include "MP/MpCampMsgTable_unk.h"
 #include "MP/D2AMpMenuFriendRoom.h"
 #include "MP/D2AMpMenuFriend.h"

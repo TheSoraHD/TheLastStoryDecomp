@@ -16,7 +16,7 @@ struct ColorMatrixParams2_unk {
     int m36C;   // 0x36C: inferred: desaturation enabled
     float m370; // 0x370: inferred: desaturation amount
 };
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 
 // inferred: clamp limits (0.0f, 1.0f) of the time and of the four components, kept as globals in .sdata.

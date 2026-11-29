@@ -17,7 +17,7 @@ extern "C" void GXSetTevIndirect(int stage, int indStage, int format, int biasSe
                                  unsigned char addPrev, unsigned char utcLod, int alphaSel);
 
 
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 
 extern "C" void fn_800C0D4C(void* image, int format, int width, int height); // inferred: converts to texture tiles
@@ -119,7 +119,7 @@ PostFxGamma::PostFxGamma() : mNumFrames(0), mFrame(0) {
 // inferred: rebuilds the ramps when the parameters change
 // NONMATCHING: 81% - the original keeps the flag in one register and a dead induction variable
 void PostFxGamma::fn_800AD340() {
-    RenderSetting_unk* rp = lbl_8087EFA8;
+    atn::RenderConfig* rp = lbl_8087EFA8;
     const GammaParams_unk& p = rp->m3DC;
     int changed = 0;
     for (int i = 0; i < 8; i++) {

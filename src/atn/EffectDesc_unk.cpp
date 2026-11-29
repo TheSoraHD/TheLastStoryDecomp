@@ -61,7 +61,7 @@ static inline void GXTexCoord2f32(float s, float t) {
 extern "C" void* fn_8008937C(void* menu, const char* name);
 extern "C" void fn_8008771C(void* group, const char* name, float* value, float min, float max, float step, void* func,
                             void* arg);
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 
 // inferred: renderer (automatic names)

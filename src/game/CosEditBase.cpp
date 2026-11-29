@@ -71,7 +71,7 @@ struct D2APoint_unk {
 extern "C" D2APoint_unk fn_801F4E8C(atn::Task* layout, unsigned int hash);
 
 #include "atn/RenderSetting_unk.h"
-extern "C" RenderSetting_unk* lbl_8087EFA8; // inferred: render settings (the motion blur at 0x240)
+extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings (the motion blur at 0x240)
 
 
 extern "C" ChaseManager* lbl_8087F098;

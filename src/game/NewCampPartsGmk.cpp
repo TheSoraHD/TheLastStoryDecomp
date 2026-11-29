@@ -33,7 +33,7 @@ inline void PlayEfp_unk(atn::EfpFile* efp, const atn::Vector3& pos, const atn::V
 extern "C" void PSMTX44MultVec(const float m[4][4], const atn::Vector3* src, atn::Vector3* dst);
 
 #include "atn/RenderSetting_unk.h"
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 
 // inferred: model names searched in the "menu_back" nodes (0x8075B32C)

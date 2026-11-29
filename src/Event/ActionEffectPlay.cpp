@@ -44,7 +44,7 @@ namespace atn {
 
 class NewStaffRoll;
 
-extern "C" RenderSetting_unk* lbl_8087EFA8; // inferred: render settings (frame speed at 0x3A4)
+extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings (frame speed at 0x3A4)
 // inferred: color gradation on / off (same arguments)
 namespace atn {
 

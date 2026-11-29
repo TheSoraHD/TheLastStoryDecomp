@@ -413,18 +413,9 @@ extern "C" int fn_804D0140(int arg) {
     return 0;
 }
 
-namespace atn {
-// inferred: real name of the render settings (weak copy SetClearColor__Q23atn12RenderConfigFRCQ23atn5Color
-// 0x804D0304, called by vf10); the members are those of RenderSetting_unk
-class RenderConfig : public RenderSetting_unk {
-public:
-    void SetClearColor(const Color& color) { m03C = color; }
-};
-} // namespace atn
-
 extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings
 
-inline void RenderSetting_unk::SetColorMatrix(const ColorMatrixParam_unk& p) {
+inline void atn::RenderConfig::SetColorMatrix(const ColorMatrixParam_unk& p) {
     m324 = p;
 }
 

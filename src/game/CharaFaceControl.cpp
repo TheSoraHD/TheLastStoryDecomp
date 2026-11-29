@@ -21,7 +21,7 @@ extern "C" void fn_80099010(void* pose, atn::Model::NodeRes_unk* node);   // inf
 extern "C" void fn_80098948(void* dst, int arg, void* a, void* b, float t); // inferred: blends two poses
 // inferred: pose of the node `hash` of a motion at `frame`; zero on success
 extern "C" int fn_800A0548(atn::LoadHandle* motion, void* pose, unsigned int hash, void* work, float frame);
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 // inferred: work buffer of fn_800A0548 (0x12 bytes are cleared before each call)
 extern "C" {
 unsigned char lbl_807C7AF8[0x18];

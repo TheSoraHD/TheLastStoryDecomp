@@ -12,7 +12,7 @@ extern "C" void fn_8008771C(void* group, const char* name, float* value, float m
                             void* arg);
 extern "C" void fn_80087994(void* menu, const char* name, int* flag, void* func, void* arg);
 
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 extern "C" GameConfig_unk* lbl_8087F0A8;
 
 SetConfig* SetConfig::sInstance;

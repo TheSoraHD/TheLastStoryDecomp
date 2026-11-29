@@ -21,7 +21,7 @@ extern "C" void GXSetColorUpdate(unsigned char enable);
 // inferred: registers a debug toggle `name` bound to `flag` (see atn/Layer3D.h)
 
 // render settings (atn/RenderSetting_unk.cpp)
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 
 
@@ -219,7 +219,7 @@ void LayerShadow::vf10(void* arg) {
         atn::RenderManager::instance_->AddRender(0, 3, 0.0f);
     }
     mCamera = atn::RenderManager::instance_->mCamera;
-    RenderSetting_unk* s = lbl_8087EFA8;
+    atn::RenderConfig* s = lbl_8087EFA8;
     Vector3 dir(-s->m104.mDir.x, -s->m104.mDir.y, -s->m104.mDir.z);
     atn::Scene* light = atn::RenderManager::instance_->fn_800C1424();
     if (light->mShadowSet != 0) {
@@ -310,7 +310,7 @@ void LayerShadow::vf10(void* arg) {
 // NONMATCHING: 86.69% - registers of the frustum copy inside the camera copy (base and loop pointers
 // swapped) and scheduling of the clear color conversion
 void LayerShadow::vf1C() {
-    RenderSetting_unk* s = lbl_8087EFA8;
+    atn::RenderConfig* s = lbl_8087EFA8;
     int w = s->m158;
     int h = s->m15C;
     lbl_8087EFB0 = 1;
@@ -340,7 +340,7 @@ void LayerShadow::vf1C() {
 // NONMATCHING: 93.95% - registers of the frustum copy inside the camera copy, operand order of the
 // debug sizes and load order of the arguments of fn_800D5E18
 void LayerShadow::vf20() {
-    RenderSetting_unk* s = lbl_8087EFA8;
+    atn::RenderConfig* s = lbl_8087EFA8;
     int w = s->m158;
     int h = s->m15C;
     if (s->m134 == 0) {

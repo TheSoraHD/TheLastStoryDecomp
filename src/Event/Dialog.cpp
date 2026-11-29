@@ -82,7 +82,7 @@ extern "C" GameTask* lbl_8087F430;
 
 #include "atn/PostFxManager.h"
 
-extern "C" RenderSetting_unk* lbl_8087EFA8; // inferred: render settings (the dof at 0xD4, the color matrix at 0x324)
+extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings (the dof at 0xD4, the color matrix at 0x324)
 // inferred: fog and bloom targets of the dialog (another unit's .sdata)
 extern "C" float lbl_8087DBB8;
 extern "C" float lbl_8087DBBC;

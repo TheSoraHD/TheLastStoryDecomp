@@ -39,7 +39,7 @@ void fn_8049D264(void* arg, void* value) {
     ((MapTask*)arg)->fn_804A0E18("<all>", **(int**)value);
 }
 // inferred: maps drawn with the "No Depth" shadow setting (fn_8049ED90 stores the result in
-// RenderSetting_unk::m134): towns, some dungeons and types 3/4
+// atn::RenderConfig::m134): towns, some dungeons and types 3/4
 bool MapTask::fn_8049D2E4(int type, int id, int subId) {
     if (type == 1) {
         return true;
@@ -260,7 +260,7 @@ extern "C" void fn_800874C8(void* folder, const char* name, int* value, int min,
                             void* arg);
 extern "C" void fn_8008771C(void* folder, const char* name, float* value, float min, float max, float step,
                             void* func, void* arg);
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 // inferred: limits of the rain drop count of the areas (only used here)
 extern "C" {
@@ -290,7 +290,7 @@ int MapTask::vf0C() {
         fn_8049ED90();
         m74 = 1;
         if (mF4 == 0) {
-            RenderSetting_unk* setting = lbl_8087EFA8;
+            atn::RenderConfig* setting = lbl_8087EFA8;
             setting->m03C.r = m78;
             setting->m03C.g = m7C;
             setting->m03C.b = m80;
@@ -536,7 +536,7 @@ void MapTask::CreateParts(atn::CsvTab& csv, int replace) {
             m78 = fn_800DC288(csv.fn_8005B9CC());
             m7C = fn_800DC288(csv.fn_8005B9CC());
             m80 = fn_800DC288(csv.fn_8005B9CC());
-            RenderSetting_unk* setting = lbl_8087EFA8;
+            atn::RenderConfig* setting = lbl_8087EFA8;
             setting->m03C.r = m78;
             setting->m03C.g = m7C;
             setting->m03C.b = m80;

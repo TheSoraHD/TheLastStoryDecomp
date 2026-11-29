@@ -11,7 +11,7 @@
 #include "std/string_members.h"
 #include "atn/DebugMessages_unk.h"
 
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 extern "C" char* strchr(const char* s, int c);
 extern "C" char* strcpy(char* dst, const char* src);

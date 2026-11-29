@@ -11,7 +11,7 @@
 // post effects and a linear allocator for their temporary textures.
 
 #include "atn/RenderSetting_unk.h"
-extern "C" RenderSetting_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8;
 // inferred: allocates from a memory manager
 extern "C" unsigned long GXGetTexBufferSize(unsigned short width, unsigned short height, unsigned int format,
                                             unsigned char mipmap, unsigned char maxLod);

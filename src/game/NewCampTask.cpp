@@ -148,10 +148,10 @@ extern "C" void fn_80087858(void* group, const char* name, float* value, float m
 extern "C" void fn_800874C8(void* group, const char* name, int* value, int min, int max, int step, void* func,
                             void* arg); // AddInt
 // inferred: gamma settings of the render settings (weak copy)
-extern "C" inline GammaParams_unk* fn_8052B7F0(RenderSetting_unk* settings) {
+extern "C" inline GammaParams_unk* fn_8052B7F0(atn::RenderConfig* settings) {
     return &settings->m3DC;
 }
-extern "C" RenderSetting_unk* fn_802F0990();
+extern "C" atn::RenderConfig* fn_802F0990();
 
 // inferred: loading of the camp: waits for its files, prepares the parts and the post effects and adds the debug
 // menu items
@@ -327,7 +327,7 @@ extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 extern "C" atn::PostFxManager* fn_804ABF20(); // inferred: post effect manager
 
 extern "C" PlayerManager* lbl_8087F8A0;
-extern "C" RenderSetting_unk* lbl_8087EFA8; // render settings (atn::RenderConfig)
+extern "C" atn::RenderConfig* lbl_8087EFA8; // render settings (atn::RenderConfig)
 // inferred: global accessors (inline: weak copies of other files; they count for the inline budget)
 extern "C" inline GameTask* fn_80121F00() {
     return lbl_8087F430;
@@ -335,7 +335,7 @@ extern "C" inline GameTask* fn_80121F00() {
 extern "C" inline PlayerManager* fn_8000D9E8() {
     return (PlayerManager*)lbl_8087F8A0;
 }
-extern "C" inline RenderSetting_unk* fn_802F0990() {
+extern "C" inline atn::RenderConfig* fn_802F0990() {
     return lbl_8087EFA8;
 }
 inline SetConfig* GetSetConfig_unk() {
@@ -347,7 +347,7 @@ extern "C" inline int fn_80244CA0(atn::Task* task) {
 extern "C" inline void fn_8037F688(atn::Camera* camera, float fovy) {
     camera->mFovy = fovy;
 }
-inline void RenderSetting_unk::SetDamage_unk(DamageEffectParam_unk p) {
+inline void atn::RenderConfig::SetDamage_unk(DamageEffectParam_unk p) {
     m374 = p;
 }
 // inferred: weak copies of game/NewCampTask.cpp (C names: their classes are unknown)
@@ -532,10 +532,10 @@ extern "C" int fn_800CB58C(atn::SoundRef* sound);                     // inferre
 extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int detach); // inferred: stops the sound
 
 // inferred: motion blur of the render settings (+0x240)
-extern "C" inline MotionBlurParam_unk* fn_8052D3C8(RenderSetting_unk* settings) {
+extern "C" inline MotionBlurParam_unk* fn_8052D3C8(atn::RenderConfig* settings) {
     return &settings->m240;
 }
-extern "C" inline void fn_8052D3D0(RenderSetting_unk* settings, const MotionBlurParam_unk& blur) {
+extern "C" inline void fn_8052D3D0(atn::RenderConfig* settings, const MotionBlurParam_unk& blur) {
     settings->m240 = blur;
 }
 // inferred: closes the camp: restores the scene, the camera and the post effects saved when the camp opened
