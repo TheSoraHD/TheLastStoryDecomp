@@ -86,12 +86,6 @@ extern "C" GameTask* lbl_8087F430;
 // inferred: offset of the point hit by the cannon shots (same values as chr/ControlCannonLift.cpp)
 static atn::Vector3 sShotOffset_unk(3.882f, 98.679f, 10.846f);
 
-// inferred: object returned by GimmickCommon::vf50 (declared as int there); only the size is known
-struct GimmickShape_unk {
-    unsigned char m00[0x48];
-    float m48; // inferred: radius
-};
-
 // inferred: route points of state 15 (lbl_80746DB0)
 static const int sRoutePoints_unk[8] = {0x259, 0x25A, 0x25B, 0x25C, 0x25D, 0x25E, 0x25F, 0x260};
 
@@ -1102,9 +1096,9 @@ void Em208Queen::fn_802CC834(atn::Vector3 pos, float radius, float angle, int ar
             atn::Vector3 d = target - mPos;
             d.y = 0.0f;
             float dist = PSVECMag(&d);
-            GimmickShape_unk* shape = (GimmickShape_unk*)g->vf50();
+            atn::ColliSphere* shape = (atn::ColliSphere*)g->vf50();
             if (shape != 0) {
-                dist -= shape->m48;
+                dist -= shape->mSphere.mRadius;
             }
             if (dist <= radius) {
                 PSVECNormalize(&d, &d);
