@@ -1,4 +1,5 @@
 #include "atn/RenderSetting_unk.h"
+#include "atn/XsfCurveSet_unk.h"
 #include "atn/EffectManager.h"
 #include "game/LastCocoonImago.h"
 #include "chr/ControlBase.h"
@@ -1080,11 +1081,6 @@ extern "C" double tan(double x);
 extern "C" double atan(double x);
 extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-// inferred: xsca camera curves (as in game/EnemyQuarkStand.cpp); only the members called here
-struct XsfCurveSet_unk {
-    float fn_805BF204(float time, int channel);
-    void fn_805BF410(float time, float* out, int x, int y, int z);
-};
 struct Xsca_unk {
     XsfCurveSet_unk* fn_805BDCBC(unsigned int index);
 };

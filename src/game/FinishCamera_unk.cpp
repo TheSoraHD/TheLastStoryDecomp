@@ -1,4 +1,5 @@
 #include "game/FinishCamera_unk.h"
+#include "atn/XsfCurveSet_unk.h"
 #include "game/GameCamera.h"
 #include "game/CharaTask.h"
 #include "game/GameConfig_unk.h"
@@ -49,14 +50,6 @@ extern "C" int fn_8004D388(void* world, atn::ColliResult_unk* result, const atn:
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
 
-// inferred: xsca camera curves (as in game/EnemyQuarkStand.cpp)
-struct XsfCurveSet_unk {
-    int fn_805BF1E8(int channel);                 // inferred: the channel has keys
-    float fn_805BF204(float time, int channel);
-    void fn_805BF410(float time, float* out, int x, int y, int z);
-    unsigned char m00[0x14];
-    float m14; // inferred: last frame of the curves
-};
 struct Xsca_unk {
     XsfCurveSet_unk* fn_805BDCBC(unsigned int index);
 };
@@ -472,7 +465,7 @@ void FinishCamera_unk::fn_803792F0() {
             if (m35C != 0) {
                 atn::Vector3 start(mCamera.mPos);
                 XsfCurveSet_unk* curve = m35C->fn_805BDCBC(0);
-                float time = (float)m358 > curve->m14 ? curve->m14 : (float)m358;
+                float time = (float)m358 > curve->mEnd ? curve->mEnd : (float)m358;
                 float angle;
                 if (m3B4 != 0) {
                     angle = fn_80379104(curve, &mPos, 5.0f, mRot.y);
@@ -516,7 +509,7 @@ void FinishCamera_unk::fn_803792F0() {
                 Mtx rotZ;
                 PSMTXRotRad(rotZ, 'z', 0.017453292f * roll.z);
                 PSMTXMultVec(rotZ, &up, &up);
-                if ((m360 != 0 && (float)m358 > curve->m14 - 30.0f) || (m360 == 0 && (float)m358 > curve->m14)) {
+                if ((m360 != 0 && (float)m358 > curve->mEnd - 30.0f) || (m360 == 0 && (float)m358 > curve->mEnd)) {
                     if (mChara->m638 != 0 && mChara->m638->m04 == 0x179A) {
                         lbl_8087EFA8->m3A4 = 1.0f;
                     }
@@ -530,12 +523,12 @@ void FinishCamera_unk::fn_803792F0() {
             } else if (m360 != 0) {
                 atn::Vector3 start(mCamera.mPos);
                 XsfCurveSet_unk* curve = ((Xsca_unk*)m360)->fn_805BDCBC(0); // inferred: m360 holds a second camera animation
-                float time = (float)m358 > curve->m14 ? curve->m14 : (float)m358;
+                float time = (float)m358 > curve->mEnd ? curve->mEnd : (float)m358;
                 float angle = fn_80379104(curve, &(mTarget + atn::Vector3(0.0f, 5.0f, 0.0f)), 5.0f,
                                           3.1415927f + mRot.y);
                 float swing = 1.5f * (float)sin(0.5f * angle);
                 if (mChara->m638 != 0 && mChara->m638->m04 == 0x179A) {
-                    time = MIN(curve->m14, 0.6f * (float)m358);
+                    time = MIN(curve->mEnd, 0.6f * (float)m358);
                 }
                 target = mTarget;
                 eye = mTarget;
@@ -587,10 +580,10 @@ void FinishCamera_unk::fn_803792F0() {
                     target += shake;
                 }
                 if (mChara->m638 != 0 && mChara->m638->m04 == 0x179A) {
-                    if (0.6f * (float)m358 > curve->m14 && (float)m358 > m3B0) {
+                    if (0.6f * (float)m358 > curve->mEnd && (float)m358 > m3B0) {
                         fn_80378CCC();
                     }
-                } else if ((float)m358 > curve->m14 && (float)m358 > m3B0) {
+                } else if ((float)m358 > curve->mEnd && (float)m358 > m3B0) {
                     fn_80378CCC();
                 }
             }
@@ -600,10 +593,10 @@ void FinishCamera_unk::fn_803792F0() {
             if (m35C != 0) {
                 atn::Vector3 start(mCamera.mPos);
                 XsfCurveSet_unk* curve = m35C->fn_805BDCBC(0);
-                float time = (float)m358 > curve->m14 ? curve->m14 : (float)m358;
+                float time = (float)m358 > curve->mEnd ? curve->mEnd : (float)m358;
                 float angle;
                 if (time >= 61.0f) {
-                    angle = fn_80379104(curve, (mChara != 0 ? &mChara->mPos : &mPos), curve->m14, mRot.y);
+                    angle = fn_80379104(curve, (mChara != 0 ? &mChara->mPos : &mPos), curve->mEnd, mRot.y);
                 } else {
                     angle = fn_80379104(curve, (mChara != 0 ? &mChara->mPos : &mPos), 5.0f, mRot.y);
                 }
@@ -645,7 +638,7 @@ void FinishCamera_unk::fn_803792F0() {
                 Mtx rotZ;
                 PSMTXRotRad(rotZ, 'z', 0.017453292f * roll.z);
                 PSMTXMultVec(rotZ, &up, &up);
-                if ((float)m358 > curve->m14) {
+                if ((float)m358 > curve->mEnd) {
                     fn_80378CCC();
                 }
             }
@@ -660,7 +653,7 @@ void FinishCamera_unk::fn_803792F0() {
             int frames = entry.m1C * 30 + 120;
             XsfCurveSet_unk* curve = m35C->fn_805BDCBC(0);
             float time = mEntries.mData[m2F8].m1C > 0 ? 0.7f * (float)m358 : (float)m358;
-            time = time > curve->m14 ? curve->m14 : time;
+            time = time > curve->mEnd ? curve->mEnd : time;
             target = pos;
             Mtx mt;
             PSMTXRotRad(mt, 'y', rot.y);
@@ -771,7 +764,7 @@ void FinishCamera_unk::fn_803792F0() {
             atn::Vector3 pos(entry.m04);
             atn::Vector3 rot(entry.m10);
             XsfCurveSet_unk* curve = m35C->fn_805BDCBC(0);
-            float time = 0.6f * (float)m358 > curve->m14 ? curve->m14 : 0.6f * (float)m358;
+            float time = 0.6f * (float)m358 > curve->mEnd ? curve->mEnd : 0.6f * (float)m358;
             target = pos;
             Mtx mt;
             PSMTXRotRad(mt, 'y', rot.y);

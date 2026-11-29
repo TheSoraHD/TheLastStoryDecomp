@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "atn/XsfCurveSet_unk.h"
 #include "atn/RenderSetting_unk.h"
 #include "game/EnemyQuarkStand.h"
 #include "game/GameTask.h"
@@ -120,13 +121,6 @@ struct QuarkStickControl_unk {
 };
 extern "C" double tan(double x);
 extern "C" double atan(double x);
-// inferred: xsca camera curves (atn/Xsca_unk.cpp, atn/XsfParser_unk.cpp); only the members called here
-struct XsfCurveSet_unk {
-    float fn_805BF204(float time, int channel);
-    void fn_805BF410(float time, float* out, int x, int y, int z);
-    unsigned char m00[0x14];
-    float m14; // inferred: end time
-};
 struct Xsca_unk {
     XsfCurveSet_unk* fn_805BDCBC(unsigned int index);
 };
@@ -1731,7 +1725,7 @@ void EnemyQuarkStand::fn_8034DE90() {
         camera.mFovy = 2.0f * (float)atan((float)tan(0.5f * (0.017453292f * fov)) / camera.mAspect);
         camera.fn_8004B378();
         atn::RenderManager::instance_->mCamera = camera;
-        if (done != 0 || mMotion.mTracks[0].m08 >= curve->m14) {
+        if (done != 0 || mMotion.mTracks[0].m08 >= curve->mEnd) {
             lbl_8087F430->mCamera.fn_80392D2C(&camera, 0.05f);
             m1714 = 0;
         }

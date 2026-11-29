@@ -1,4 +1,5 @@
 #include "atn/RenderSetting_unk.h"
+#include "atn/XsfCurveSet_unk.h"
 #include "game/Em309Ghoul.h"
 #include "game/GameTask.h"
 #include "atn/Keyboard.h"
@@ -1056,11 +1057,6 @@ extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn:
                            unsigned int mask, void* ignore, int arg7); // inferred: ray test
 extern "C" double tan(double x);
 extern "C" double atan(double x);
-// inferred: xsca camera curves (as in game/EnemyQuarkStand.cpp)
-struct XsfCurveSet_unk {
-    float fn_805BF204(float time, int channel);
-    void fn_805BF410(float time, float* out, int x, int y, int z);
-};
 struct Xsca_unk {
     XsfCurveSet_unk* fn_805BDCBC(unsigned int index);
 };

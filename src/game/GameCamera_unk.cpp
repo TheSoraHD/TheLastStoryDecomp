@@ -1,6 +1,7 @@
 // Camera of the field (GameCamera, GameTask + 0x6C). Two stick modes (0x80384188, 0x80385B48) are still missing,
 // so the unit is not linked.
 #include "game/GameCamera.h"
+#include "atn/XsfCurveSet_unk.h"
 #include "game/GameScene.h"
 #include "game/CharaManager.h"
 #include "game/GameConfig_unk.h"
@@ -4089,12 +4090,6 @@ void GameCamera::fn_80390A88() {
 }
 
 
-// inferred: xsca camera curves (as in game/NewCampTask.cpp and game/Em309Ghoul.cpp)
-struct XsfCurveSet_unk {
-    void fn_805BF410(float time, float* out, int x, int y, int z);
-    unsigned char m00[0x14];
-    float mLength; // 0x14
-};
 struct Xsca_unk {
     XsfCurveSet_unk* fn_805BDCBC(unsigned int index);
 };
@@ -4116,7 +4111,7 @@ void GameCamera::fn_803918EC() {
         scale = 0.0f;
     }
     XsfCurveSet_unk* curve = ((Xsca_unk*)m8F4)->fn_805BDCBC(0);
-    if (m8F8 >= curve->mLength) {
+    if (m8F8 >= curve->mEnd) {
         m8F8 = 0.0f;
     }
     atn::Vector3 angle;

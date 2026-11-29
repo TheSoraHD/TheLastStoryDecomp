@@ -1,4 +1,5 @@
 #include "game/NewCampTask.h"
+#include "atn/XsfCurveSet_unk.h"
 #include "game/GameTask.h"
 #include "atn/FadeCommon.h"
 #include "atn/Model_unk.h"
@@ -39,14 +40,7 @@ extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 extern "C" atn::SoundRef fn_80117228(int id); // inferred: plays a system sound effect
 extern "C" GameTask* lbl_8087F430;
 class TownTask;
-extern "C" TownTask* lbl_8087FA20; // inferred: town task
-// inferred: xsca camera curves (as in game/Em309Ghoul.cpp)
-struct XsfCurveSet_unk {
-    void fn_805BF410(float time, float* out, int x, int y, int z);
-    unsigned char m00[0x14];
-    float mLength; // 0x14
-};
-struct Xsca_unk {
+extern "C" TownTask* lbl_8087FA20; struct Xsca_unk {
     XsfCurveSet_unk* fn_805BDCBC(unsigned int index);
 };
 
@@ -603,7 +597,7 @@ extern "C" inline atn::Vector3 fn_8052DEB8(NewCampPartsBase* parts) {
     return parts->m70;
 }
 extern "C" inline float fn_8052DECC(XsfCurveSet_unk* curves) {
-    return curves->mLength;
+    return curves->mEnd;
 }
 extern "C" inline bool fn_8052DED4(NewCampTask* task) {
     return task->m11F8 != 1;
@@ -736,7 +730,7 @@ void NewCampTask::fn_8052DEEC(int state) {
         if (m11F4 != 0) {
             m11F8 = 1;
             m454 = m11F4->m5C.fn_804786F8();
-            m458 = ((Xsca_unk*)m11F4->m5C.fn_804786F8())->fn_805BDCBC(0)->mLength;
+            m458 = ((Xsca_unk*)m11F4->m5C.fn_804786F8())->fn_805BDCBC(0)->mEnd;
             m45C = -m1368;
         } else {
             m11F8 = 0;
