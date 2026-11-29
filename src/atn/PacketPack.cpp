@@ -767,7 +767,6 @@ extern "C" inline void fn_8037F688(atn::Camera* camera, float fovy) {
 }
 extern "C" bool fn_800CB58C(atn::SoundRef* sound);
 extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int detach);
-extern "C" void fn_805061C8(void* obj, void* data, int size);
 extern "C" void fn_80506D94(void* obj, void* data, int size);
 extern "C" void fn_80507310(void* obj, void* data, int size);
 extern "C" void fn_804F60E0(int result, atn::net::NetRankData_unk* data);
@@ -1357,7 +1356,7 @@ void* fn_8050CFC8(void* arg); // inferred: main function of the network thread (
 // the managers of the multiplayer mode
 MP::Manager2::Manager2(atn::Task* parent)
     : atn::Task(parent), m354(0), m55C(10), m560(0), m564(300), m568(50), m598(0),
-      m59C(-1), m5A0(6), m5A4(0), m5A8(0), m5AC(0), m5B0(1), m5B4(0), m69C(0) {
+      m59C(-1), m5A0(6), m5A4(0), m5A8(0), m5AC(0), m5B0(1), m5B4(0) {
 
     if (HomeButtonMenu::sInstance != 0 && HomeButtonMenu::sInstance->m88 == 1) {
         HomeButtonMenu::sInstance->m88 = 0;
@@ -1861,7 +1860,7 @@ void MP::Manager2::vf10() {
         }
         if (ready != 0) {
             int size = mgr->m2B60.fn_8047059C();
-            fn_805061C8(&mgr->m69C, mgr->m2B60.fn_80470580(), size);
+            fn_805061C8(&mgr->m69C, (const char*)mgr->m2B60.fn_80470580(), size);
             size = mgr->m2B68.fn_8047059C();
             fn_80506D94(&mgr->m2A50, mgr->m2B68.fn_80470580(), size);
             size = mgr->m2B50.fn_8047059C();
@@ -4736,7 +4735,6 @@ extern "C" int fn_804E4C5C(const PPManager2_unk* mgr);
 extern "C" int fn_804E4A60(PPManager2_unk* mgr, PPPlayer_unk* player);
 extern "C" int fn_805076F8(void* table, int mode, int value, int arg);
 extern "C" int fn_80507654(MpLevelTable_unk* table, int exp, int next); // inferred: nonzero on a level up
-extern "C" int fn_8050655C(void* table, int mode, int value, int rank); // inferred: item won in the game
 extern "C" bool fn_80206B9C(int code);                                 // inferred: whether an item code is a weapon
 extern "C" int fn_8020EF04(int code);                                 // inferred: whether an item code is equipment
 // inferred: experience in the online play (a word of the data saved by the game); name invented
@@ -5496,13 +5494,6 @@ struct PPGameSettings_unk {
     unsigned char m2C[0xC];
     int m38;
 };
-// inferred: weighted table of a room (fn_8050652C): ids (0 ends the list) and their weights; names invented
-struct PPWeightTable_unk {
-    int m00;
-    int mIds[32];
-    int mWeights[32];
-};
-extern "C" PPWeightTable_unk* fn_8050652C(void* tables, int index);
 extern "C" int fn_804EA5DC(PPManager2_unk* mgr, int kind);
 // inferred: last value of a list of indices (0 when empty), removed; name invented
 static inline int PPPopIndex_unk(atn::FixedArray_unk<int, 10>& list) {
@@ -5547,26 +5538,26 @@ extern "C" void fn_804E679C(PPManager2_unk* mgr) {
     }
     for (int i = 0; i < 3; i++) {
         mgr->m58C.m[i] = 0;
-        PPWeightTable_unk* table = fn_8050652C(&mgr->m69C, i);
+        MpRewardRow_unk* table = fn_8050652C(&mgr->m69C, i);
         if (table != 0) {
             int total = 0;
             for (int j = 0; j < 32; j++) {
-                if (table->mIds[j] == 0) {
+                if (table->mIds.m[j] == 0) {
                     break;
                 }
-                total += table->mWeights[j];
+                total += table->mWeights.m[j];
             }
             if (total > 0) {
                 int r = rand() % total;
                 for (int j = 0; j < 32; j++) {
-                    if (table->mIds[j] == 0) {
+                    if (table->mIds.m[j] == 0) {
                         break;
                     }
-                    if (r < table->mWeights[j]) {
+                    if (r < table->mWeights.m[j]) {
                         mgr->m58C.m[i] = j;
                         break;
                     }
-                    r -= table->mWeights[j];
+                    r -= table->mWeights.m[j];
                 }
             }
         }
