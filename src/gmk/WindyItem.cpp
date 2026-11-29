@@ -26,7 +26,8 @@ extern "C" void PSVECNormalize(const atn::Vector3* src, atn::Vector3* dst);
 extern "C" void fn_80445130(void* mgr, int* id, int* count, int arg);
 extern "C" int fn_8021E4E4(int* itemId, int* num, int id, unsigned int flags);
 extern "C" int fn_80450B60(int item);
-extern "C" void* fn_80211480(int id); // inferred: item data
+struct ItemParamEntry_unk; // db/ItemParam_unk.h
+extern "C" ItemParamEntry_unk* fn_80211480(int id); // inferred: item data
 extern "C" int fn_80216AFC(const char* name, int* type, int* map, int* point); // inferred: parses a map id
 struct WindTable_unk; // db/RandomItemTable_unk.cpp: a "begin,Wind" block of random_item_table.csv
 extern "C" WindTable_unk* fn_8021D990(int level); // inferred: random table of the wind items
@@ -365,7 +366,7 @@ void WindyItem::vf10() {
                     inv->mDB24 = 0;
                     inv->mDB28 = 0;
                 }
-                void* data = fn_80211480(id);
+                ItemParamEntry_unk* data = fn_80211480(id);
                 if (data != 0) {
                     int rare = 0;
                     if (Inventory::instance_->fn_80448F9C(id) > rand() % 100) {

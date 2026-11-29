@@ -157,16 +157,9 @@ int GameMessageList::fn_803B3CA8() {
 
 // inferred: item tables of fn_8021E444 (names invented; game/TreasureBox reads the same entries)
 extern "C" void itow(int value, wchar_t* buf, int radix);
-extern "C" const wchar_t* const* fn_80211480(int id);          // inferred: item data (+0x08: name)
 #include "db/TreasureBoxTable_unk.h"
+#include "db/ItemParam_unk.h"
 extern "C" int fn_80444CF8(wchar_t* buf, int id, int count, int arg); // inferred: text of an item
-
-// inferred: item data of fn_80211480: the name is the third word (name invented)
-struct GameChoiceItemData_unk {
-    int m00;
-    int m04;
-    const wchar_t* mName; // 0x08
-};
 
 // inferred: converts the tags of a message text (LogMessageTask calls it): "$X[n]" becomes the value
 // `n` (X = V), the name of the item `n` (I) or the text of the first item of the table `n` (T); "[Ln]"
@@ -212,7 +205,7 @@ extern "C" int fn_803B3D2C(std::basic_string<wchar_t>* text) {
             break;
         }
         case L'I': {
-            GameChoiceItemData_unk* item = (GameChoiceItemData_unk*)fn_80211480(value);
+            ItemParamEntry_unk* item = fn_80211480(value);
             if (item != 0) {
                 repl += item->mName;
             }

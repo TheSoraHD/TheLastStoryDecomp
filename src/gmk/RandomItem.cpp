@@ -62,7 +62,8 @@ extern "C" void fn_800CB688(atn::SoundRef* sound, int arg, float pitch); // infe
 extern "C" void fn_80445130(void* mgr, int* id, int* count, int arg);
 extern "C" int fn_8021E4E4(int* itemId, int* num, int id, unsigned int flags);
 extern "C" int fn_80450B60(int item);
-extern "C" void* fn_80211480(int id); // inferred: item data
+struct ItemParamEntry_unk; // db/ItemParam_unk.h
+extern "C" ItemParamEntry_unk* fn_80211480(int id); // inferred: item data
 extern "C" int fn_80216AFC(const char* name, int* type, int* map, int* point); // inferred: parses a map id
 class BattleTask;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
@@ -447,7 +448,7 @@ void RandomItem::fn_804348C4() {
                         fn_80445130(Inventory::instance_, &id, &count, 0);
                         SetSource_unk(Inventory::instance_, 0, -1, -1, -1);
                     }
-                    void* data = fn_80211480(id);
+                    ItemParamEntry_unk* data = fn_80211480(id);
                     if (data != 0) {
                         int rare = 0;
                         int chance = Inventory::instance_->fn_80448F9C(id);

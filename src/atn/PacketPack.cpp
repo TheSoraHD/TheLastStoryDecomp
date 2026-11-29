@@ -4854,7 +4854,8 @@ extern "C" void fn_804E448C(PPManager2_unk* mgr) {
     fn_804AE3BC()->fn_8050DDDC(-1, 1);
 }
 
-extern "C" void* fn_80211480(int code); // inferred: entry of an item code
+struct ItemParamEntry_unk; // db/ItemParam_unk.h
+extern "C" ItemParamEntry_unk* fn_80211480(int code); // inferred: entry of an item code
 // inferred: adds the items won in the game to the save data and saves
 extern "C" void fn_804E49A4(PPManager2_unk* mgr) {
     if (mgr->m2B80.m6AF4 > 0 && fn_80211480(mgr->m2B80.m6AF4) != 0 && mgr->mSaveLoad->m48 != 0 &&

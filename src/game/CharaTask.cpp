@@ -6175,9 +6175,10 @@ void CharaTask::fn_8014EF48() {
 }
 
 extern "C" int fn_804EB750(MP::Manager2* arena, CharaTask* chara, int index); // inferred: part id in the arena
-extern "C" void* fn_80206BE4(void* item);
-extern "C" void* fn_80211480(void* data);
-extern "C" void fn_80211940(void* data, int arg);
+extern "C" int fn_80206BE4(void* item); // inferred: item id of a weapon
+struct ItemParamEntry_unk;
+extern "C" ItemParamEntry_unk* fn_80211480(int id); // inferred: item data (db/ItemParam_unk.h)
+extern "C" int fn_80211940(ItemParamEntry_unk* item, int level); // inferred: makes the upgraded item
 extern "C" int fn_8044D3A0(Inventory* party, int index, int id); // inferred: part id of a party member
 extern "C" void* fn_80206B14(int arg, int item);
 // inferred: creates a part (returns 0 on failure)
@@ -6397,7 +6398,7 @@ struct ArenaEquip_unk {
 };
 extern "C" ArenaEquip_unk* fn_804EB650(MP::Manager2* arena, CharaTask* chara, int slot);
 extern "C" void* fn_8020ED84(int slot, int item);
-extern "C" void* fn_8020EF80(void* item);
+extern "C" int fn_8020EF80(void* item); // inferred: item id of an equipment
 extern "C" int fn_8044D1A4(Inventory* party, int slot, int id); // inferred: equipment index of a party member
 extern "C" void* fn_8044D034(Inventory* party, int index);      // inferred: equipment data
 

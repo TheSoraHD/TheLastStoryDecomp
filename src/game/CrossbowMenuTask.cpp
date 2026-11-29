@@ -7,6 +7,8 @@
 #include "game/Inventory.h"
 #include "atn/Memory.h"
 #include "game/GameTask.h"
+#include "game/CharaManager.h"
+#include "game/PlayerTask.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" char* strcpy(char* dst, const char* src);
@@ -42,26 +44,7 @@ namespace MP {
 struct Manager2; // MP/Manager2.h
 }
 extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (null out of the multiplayer mode)
-// inferred: player (only the members used here)
-struct CrossbowPlayerInfo_unk {
-    unsigned char m000[0x11C];
-    int m11C;
-};
-struct CrossbowPlayer_unk {
-    unsigned char m000[0x50];
-    int m50;
-    unsigned char m54[0x5C - 0x54];
-    CrossbowPlayerInfo_unk* m5C;
-    unsigned char m60[0xAA4 - 0x60];
-    int mAA4;
-    unsigned char mAA8[0xAAC - 0xAA8];
-    int mAAC;
-};
-struct CrossbowPlayerManager_unk {
-    unsigned char m00[0x48];
-    CrossbowPlayer_unk* m48;
-};
-extern "C" CrossbowPlayerManager_unk* lbl_8087F8A0;
+extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 static CrossbowIcon_unk sIcons_unk[7] = {
     {0, CrossbowColor_unk(0.74509805f, 0.39215687f, 0.9411765f, 1.0f)},
@@ -266,15 +249,15 @@ void CrossbowMenuTask::fn_801E9B84(int index, int slot) {
             fn_800DD3FC(label, L"%s", item->mName);
         }
         if (lbl_8087F610 != 0 && item->mId == 0x65) {
-            CrossbowPlayer_unk* player = lbl_8087F8A0->m48;
+            PlayerTask* player = lbl_8087F8A0->mHead;
             int bullet = 0;
             if (player->m5C->m11C == 3 || player->m50 == 0xAAE72) {
-                HitInfo_unk* data = fn_80219E6C(player->mAA4);
+                HitInfo_unk* data = fn_80219E6C(player->mStatus.m2CC[0].m[0]);
                 if (data != 0 && data->mC8 > 0) {
                     bullet = data->mC8;
                 }
             } else if ((unsigned int)(player->m50 - 0xAAE76) <= 1) {
-                bullet = player->mAAC;
+                bullet = player->mStatus.m2CC[1].m[0];
             }
             if (bullet > 0) {
                 fn_800DD3FC(label, L"%s", fn_80219E6C(bullet)->mName);
