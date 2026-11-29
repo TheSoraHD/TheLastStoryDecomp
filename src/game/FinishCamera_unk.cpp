@@ -498,7 +498,7 @@ void FinishCamera_unk::fn_803792F0() {
                 if (curve->fn_805BF1E8(0)) {
                     fovy = FovY_unk(mCamera.mAspect, curve->fn_805BF204(time, 0));
                 }
-                if (time > 50.0f && mChara->m638 != 0 && mChara->m638->m04 == 0x179A) {
+                if (time > 50.0f && mChara->m638 != 0 && mChara->m638->mId == 0x179A) {
                     float k = (time - 50.0f) * 0.25f;
                     k = 1.0f < k ? 1.0f : k;
                     eye.y += 2.0f * k;
@@ -513,7 +513,7 @@ void FinishCamera_unk::fn_803792F0() {
                 PSMTXRotRad(rotZ, 'z', 0.017453292f * roll.z);
                 PSMTXMultVec(rotZ, &up, &up);
                 if ((m360 != 0 && (float)m358 > curve->mEnd - 30.0f) || (m360 == 0 && (float)m358 > curve->mEnd)) {
-                    if (mChara->m638 != 0 && mChara->m638->m04 == 0x179A) {
+                    if (mChara->m638 != 0 && mChara->m638->mId == 0x179A) {
                         lbl_8087EFA8->m3A4 = 1.0f;
                     }
                     if (m360 != 0) {
@@ -530,7 +530,7 @@ void FinishCamera_unk::fn_803792F0() {
                 float angle = fn_80379104(curve, &(mTarget + atn::Vector3(0.0f, 5.0f, 0.0f)), 5.0f,
                                           3.1415927f + mRot.y);
                 float swing = 1.5f * (float)sin(0.5f * angle);
-                if (mChara->m638 != 0 && mChara->m638->m04 == 0x179A) {
+                if (mChara->m638 != 0 && mChara->m638->mId == 0x179A) {
                     time = MIN(curve->mEnd, 0.6f * (float)m358);
                 }
                 target = mTarget;
@@ -558,7 +558,7 @@ void FinishCamera_unk::fn_803792F0() {
                 if (curve->fn_805BF1E8(0)) {
                     fovy = FovY_unk(mCamera.mAspect, curve->fn_805BF204(time, 0));
                 }
-                if (mChara->m638 != 0 && mChara->m638->m04 == 0x179A) {
+                if (mChara->m638 != 0 && mChara->m638->mId == 0x179A) {
                     fovy *= 1.2f;
                 }
                 fn_80378D34(&eye, &(mTarget + atn::Vector3(0.0f, 5.0f, 0.0f)), &start, m358 > 0);
@@ -582,7 +582,7 @@ void FinishCamera_unk::fn_803792F0() {
                     PSMTXMultVec(m, &shake, &shake);
                     target += shake;
                 }
-                if (mChara->m638 != 0 && mChara->m638->m04 == 0x179A) {
+                if (mChara->m638 != 0 && mChara->m638->mId == 0x179A) {
                     if (0.6f * (float)m358 > curve->mEnd && (float)m358 > m3B0) {
                         fn_80378CCC();
                     }

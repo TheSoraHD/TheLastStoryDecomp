@@ -160,7 +160,7 @@ inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
 // inferred: the shots of the cannons (bullets 2000 and 2009); name invented
 inline bool IsCannonShot_unk(HitMsg_unk* msg) {
     bool result = true;
-    if (msg->mData->m04 != 2000 && msg->mData->m04 != 2009) {
+    if (msg->mData->mId != 2000 && msg->mData->mId != 2009) {
         result = false;
     }
     return result;

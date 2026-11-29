@@ -654,12 +654,12 @@ void Em204Mulue::vf3C(HitInfo_unk* hit, int) {
             msg->m48 = 1;
         }
     }
-    if (msg->mData != 0 && msg->mData->m04 == 0xCC) {
+    if (msg->mData != 0 && msg->mData->mId == 0xCC) {
         msg->m50 |= 0x80;
     }
     fn_80151448(msg);
     vf40(hit);
-    if (msg->mData != 0 && msg->mData->m04 == 0xCC) {
+    if (msg->mData != 0 && msg->mData->mId == 0xCC) {
         msg->m94 |= 0x80;
     }
 }

@@ -387,7 +387,7 @@ void Em305VampireMp::vf14() {
 
 void Em305VampireMp::vf3C(HitInfo_unk* hit, int) {
     HitMsg_unk* msg = (HitMsg_unk*)hit;
-    if (m1524 <= 0 && msg->mData->m04 != 0x134) {
+    if (m1524 <= 0 && msg->mData->mId != 0x134) {
         msg->m68 = 0;
         msg->m88 = msg->mData->mC4;
         msg->m84 = 1;
@@ -400,7 +400,7 @@ void Em305VampireMp::vf3C(HitInfo_unk* hit, int) {
         return;
     }
     msg->m10 *= 0.0f;
-    if (msg->mData->m04 == 0x134) {
+    if (msg->mData->mId == 0x134) {
         msg->m0C |= 0x800;
     }
     fn_80151448(msg);
@@ -417,7 +417,7 @@ void Em305VampireMp::vf40(HitInfo_unk* hit) {
         fn_802EC280();
         return;
     }
-    if (msg->mData->m04 == 0x134) {
+    if (msg->mData->mId == 0x134) {
         if (m1524 > 0) {
             fn_802EC160();
         } else if (++m1540 >= m1604) {

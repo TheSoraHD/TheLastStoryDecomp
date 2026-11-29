@@ -446,7 +446,7 @@ void Em202ForestSpider::vf3C(HitInfo_unk* hit, int) {
         if (m58C != 6) {
             msg->m10 = lbl_807C7030;
         }
-        if (msg->mData->m01 != 1) {
+        if (msg->mData->mKind != 1) {
             int guard = 0;
             float dot = Dot_unk(msg->m1C - mPos, FrontDir_unk(mRot));
             if (dot > (float)cos(m1514 / 2.0f)) {
@@ -481,7 +481,7 @@ void Em202ForestSpider::vf40(HitInfo_unk* hit) {
         vf164();
         return;
     }
-    if (msg->mData != 0 && msg->mData->m04 == 0x1791) {
+    if (msg->mData != 0 && msg->mData->mId == 0x1791) {
         vf16C();
     }
 }

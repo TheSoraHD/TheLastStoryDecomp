@@ -399,7 +399,7 @@ void Em303KrakenFootMp::vf3C(HitInfo_unk* hit, int) {
 void Em303KrakenFootMp::vf40(HitInfo_unk* hit) {
     HitMsg_unk* msg = (HitMsg_unk*)hit;
     int heavy = 0;
-    if (msg->mData->m01 == 0) {
+    if (msg->mData->mKind == 0) {
         heavy = 1;
     }
     if ((mStatus.m0C & 0x20) == 0x20) {

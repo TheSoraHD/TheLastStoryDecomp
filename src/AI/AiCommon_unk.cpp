@@ -487,7 +487,7 @@ extern "C" int fn_8001BB04(CharaTask* chara, int slot, CharaTask* target) {
             if (id > 0) {
                 HitInfo_unk* skill = fn_80219E6C(id);
                 if (skill != 0) {
-                    float reach = skill->m01 == 0 ? skill->m40 + chara->mStatus.mParamB.m28 : skill->m44;
+                    float reach = skill->mKind == 0 ? skill->m40 + chara->mStatus.mParamB.m28 : skill->m44;
                     if (dist >= 0.9f * reach) {
                         ret = 0;
                         break;

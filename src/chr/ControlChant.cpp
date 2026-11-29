@@ -270,7 +270,7 @@ int ControlChant::vf0C() {
         } else if (m2C >= m38 || (hit && m2C >= hit->mC0)) {
             m44 = true;
             done = 1;
-            if (hit && base == hit && (unsigned int)(hit->m04 - 0x179A) <= 4) {
+            if (hit && base == hit && (unsigned int)(hit->mId - 0x179A) <= 4) {
                 m47 = true;
             }
         } else {
@@ -407,7 +407,7 @@ ControlMagic::ControlMagic(Chara_unk* chara, CharaTask* target, float f, const a
     HitInfo_unk* hit = mChara->m638;
     Motion_unk* model = &mChara->mMotion;
     m14 = target;
-    if (target && !target->CanAct_unk() && mChara->mC58.mC4 && hit && (hit->m04 == 0x179A || hit->m04 == 0x179C)) {
+    if (target && !target->CanAct_unk() && mChara->mC58.mC4 && hit && (hit->mId == 0x179A || hit->mId == 0x179C)) {
         m14 = mChara->mC58.mC4;
     }
     if (!m14) {
@@ -465,7 +465,7 @@ ControlMagic::ControlMagic(Chara_unk* chara, CharaTask* target, float f, const a
     lbl_8087F490->fn_803E2110(2, mChara);
     if (m1F) {
         int voice = 0x24;
-        if (hit && (hit->m04 == 0x179A || hit->m04 == 0x6C2)) {
+        if (hit && (hit->mId == 0x179A || hit->mId == 0x6C2)) {
             voice = 0x25;
         }
         if (mChara->m7C != 0 && ((VoiceEntry_unk*)mChara->m7C)->fn_8021FD7C(voice) != 0) {
@@ -519,7 +519,7 @@ int ControlMagic::vf0C() {
     if (cast) {
         mChara->fn_8016DA4C();
         m1D = true;
-        if (hit->m04 == 0x6C2) {
+        if (hit->mId == 0x6C2) {
             if (lbl_8087F430->fn_80370174(0x38D) > 0) {
                 lbl_8087F430->fn_80370320(0x38E, 1, 0);
                 mChara->mStatus.m228 = 0.0f;
@@ -536,7 +536,7 @@ int ControlMagic::vf0C() {
         PSVECNormalize(&dir, &dir);
         int type = (signed char)hit->m02;
         if (type == 2 || type == 1 || type == 6 || type == 9) {
-            switch (hit->m04) {
+            switch (hit->mId) {
             case 0x179A: {
                 atn::Vector3 pos = m1E ? m08 : m14->mPos;
                 BattleTask* battle = lbl_8087F048;
@@ -590,7 +590,7 @@ int ControlMagic::vf0C() {
                 break;
             }
         } else if (type == 8) {
-            if ((unsigned int)(hit->m04 - 0x179A) <= 4) {
+            if ((unsigned int)(hit->mId - 0x179A) <= 4) {
                 FixedArray_unk<CharaTask*, 16> enemies;
                 for (EnemyTask* e = EnemyManager::sInstance->mHead; e; e = e->mNext) {
                     if (e->CanAct_unk() && (e->m54C & 0x2000) != 0x2000) {
@@ -604,7 +604,7 @@ int ControlMagic::vf0C() {
                 up.y += 3.0f;
                 PSVECNormalize(&up, &up);
                 int count = 4;
-                if (hit->m04 == 0x179A) {
+                if (hit->mId == 0x179A) {
                     count = 6;
                 }
                 const char* nodes[6] = {"neck", "leftarm", "rightarm", "hips", "leftleg", "rightleg"};
@@ -628,7 +628,7 @@ int ControlMagic::vf0C() {
                     param.mNode = fn_800DC6B4(nodes[i]);
                     lbl_8087F048->fn_800F8574(mChara, hit, &from, &shot, &param, 2, 0, 0.0f, 1.0f);
                 }
-                if (hit->m04 == 0x179A) {
+                if (hit->mId == 0x179A) {
                     atn::Vector3 pos = m1E ? m08 : m14->mPos;
                     lbl_8087F048->fn_800FAB80(mChara, fn_80219E6C(0x17A1), lbl_8087F048->fn_800F8548(), &pos,
                                 &chr::lbl_807C7030, 0, 30, -1, -1, 0.0f, 1.0f);
@@ -640,9 +640,9 @@ int ControlMagic::vf0C() {
                 lbl_8087F048->fn_800F8574(mChara, hit, &from, &dir, &param, 0, 0, 0.0f, 1.0f);
             }
         } else {
-            if (hit->m04 == 0x177F) {
+            if (hit->mId == 0x177F) {
                 lbl_8087F048->fn_800FB4B0(mChara, hit, lbl_8087F048->fn_800F8548(), &mChara->mPos, 0, 30, -1, 1);
-            } else if (hit->m04 == 0x179F) {
+            } else if (hit->mId == 0x179F) {
                 CharaTask* player = lbl_8087F8A0->mHead;
                 DamageResult_unk damage;
                 fn_8003EA3C(&damage, hit, player, player, 0, lbl_807C6B90, 0, 0);
@@ -710,9 +710,9 @@ int ControlMagic::vf0C() {
         }
         if (lbl_8087F430 && lbl_8087F430->fn_80375184()) {
             if (mChara->mType == 2) {
-                lbl_8087F048->fn_801092C8(0xC, mChara, hit->m04, 0);
+                lbl_8087F048->fn_801092C8(0xC, mChara, hit->mId, 0);
             } else {
-                lbl_8087F048->fn_801092C8(0xD, mChara, hit->m04, 0);
+                lbl_8087F048->fn_801092C8(0xD, mChara, hit->mId, 0);
             }
         }
         if (lbl_8087F498 && (fn_8021A8D0(hit) || fn_8021A918(hit)) && mChara->mType == 2) {
@@ -742,7 +742,7 @@ int ControlMagic::vf0C() {
             } else {
                 m1C = true;
                 result = 1;
-                if (mChara->m638 && mChara->m638->m04 == 0x179A) {
+                if (mChara->m638 && mChara->m638->mId == 0x179A) {
                     mChara->mStatus.m228 = 0.0f;
                 }
             }

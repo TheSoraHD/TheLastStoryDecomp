@@ -225,7 +225,7 @@ int EnemyQuarkSecond::vf0C() {
         m16C0 = m16C4;
         m14C4 = fn_8000D9E8()->fn_8054A33C(4);
         if (m14D8 != 0) {
-            fn_803396FC(&mStatus, 3, CharaStatusPair_unk(m14D8->m04));
+            fn_803396FC(&mStatus, 3, CharaStatusPair_unk(m14D8->mId));
         }
         return 1;
     }
@@ -482,7 +482,7 @@ void EnemyQuarkSecond::vf10() {
                 fn_8034472C(0x75, 1);
                 m14C8 = 0;
             }
-        } else if (fn_80267B28(m14C4) == 0x1D && fn_80339F6C(m14C4)->m04 == 0x179A) {
+        } else if (fn_80267B28(m14C4) == 0x1D && fn_80339F6C(m14C4)->mId == 0x179A) {
             m14C8 = 1;
         }
     }
@@ -610,7 +610,7 @@ void EnemyQuarkSecond::vf3C(HitInfo_unk* hit, int) {
     if (m16B4 != 0) {
         return;
     }
-    if (m58C == 16 && msg->mData->m01 == 1) {
+    if (m58C == 16 && msg->mData->mKind == 1) {
         return;
     }
     if (m58C == 11) {
@@ -621,7 +621,7 @@ void EnemyQuarkSecond::vf3C(HitInfo_unk* hit, int) {
     *(int*)&msg->m3C[4] = 0; // inferred: HitMsg_unk+0x40 (as in game/Em101ElderZesya.cpp)
     switch (m14BC) {
     case 1:
-        if (msg->mData->m04 == 0x179A || msg->mData->m04 == 0x2710) {
+        if (msg->mData->mId == 0x179A || msg->mData->mId == 0x2710) {
             msg->m0C |= 0x80;
             fn_8034472C(0x94, 1);
         } else {
@@ -670,13 +670,13 @@ void EnemyQuarkSecond::vf40(HitInfo_unk* hit) {
             mStatus.fn_8013322C(0x20);
             m14BC = 2;
             StartDown_unk();
-        } else if (msg->mData->m04 == 0x1791) {
+        } else if (msg->mData->mId == 0x1791) {
             StartDown_unk();
         }
         break;
     case 2:
         if (mStatus.m04 <= 0.0f) {
-            if (m58C != 17 || msg->mData->m04 != 0xE2) {
+            if (m58C != 17 || msg->mData->mId != 0xE2) {
                 mStatus.m04 = 1.0f;
                 mStatus.fn_8013322C(0x20);
             } else {
@@ -689,7 +689,7 @@ void EnemyQuarkSecond::vf40(HitInfo_unk* hit) {
     case 1:
         mStatus.m04 += (float)msg->m68;
         mStatus.fn_8013322C(0x20);
-        if ((m16C0 -= msg->m68) <= 0 || msg->mData->m04 == 0x179A || msg->mData->m04 == 0x2710) {
+        if ((m16C0 -= msg->m68) <= 0 || msg->mData->mId == 0x179A || msg->mData->mId == 0x2710) {
             m16C0 = 0;
             msg->m94 = (msg->m94 & ~0x100) | 2;
             m14BC = 0;

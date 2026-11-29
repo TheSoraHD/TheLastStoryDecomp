@@ -375,7 +375,7 @@ extern "C" int fn_80444020(Inventory* inventory, int table, int message, int ind
             fn_8003EA3C(&result, hit, leader, leader, 0, &lbl_807C6B90, 0, 0);
             BattleTask* battle = lbl_8087F048;
             if (battle != 0 && (hit->mAC & 0x80000) != 0x80000 &&
-                (lbl_8087F610 == 0 || (hit->m04 != 6004 && hit->m04 != 20428))) {
+                (lbl_8087F610 == 0 || (hit->mId != 6004 && hit->mId != 20428))) {
                 atn::Vector3 pos = leader->vfAC();
                 battle->fn_80108C10(&result, pos, leader, leader, 0, 0);
             }

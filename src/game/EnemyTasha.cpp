@@ -365,7 +365,7 @@ int EnemyTasha::vf10C(HitMsg_unk* msg) {
         break;
     case 2: {
         HitInfo_unk* data = msg->mData;
-        if (data != 0 && data->m04 - 0x1F7U <= 2) {
+        if (data != 0 && data->mId - 0x1F7U <= 2) {
             return 0;
         }
         unsigned int f = data->m90.mFlags;

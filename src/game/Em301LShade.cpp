@@ -668,7 +668,7 @@ void Em301LShade::vf14() {
 
 void Em301LShade::vf3C(HitInfo_unk* hit, int) {
     HitMsg_unk* msg = (HitMsg_unk*)hit;
-    if (msg->mData->m04 == 10000) {
+    if (msg->mData->mId == 10000) {
         fn_80151448(msg);
         vf40(hit);
         return;
@@ -680,12 +680,12 @@ void Em301LShade::vf3C(HitInfo_unk* hit, int) {
         msg->m8C = 0;
         return;
     }
-    if (msg->mData->m74.m00 > 0.0f) {
+    if (msg->mData->m74[0] > 0.0f) {
         if (m15E8 <= 0) {
             StartAbsorb_unk(0);
         }
         m15E8 = 450;
-    } else if (msg->mData->m74.m0C > 0.0f) {
+    } else if (msg->mData->m74[3] > 0.0f) {
         if (m15E8 <= 0) {
             StartAbsorb_unk(1);
         }
@@ -694,7 +694,7 @@ void Em301LShade::vf3C(HitInfo_unk* hit, int) {
     int ok = 0;
     if (m15E8 > 0) {
         ok = 1;
-        if (lbl_8087F430->GetCurrentMap()->mId == 3 && msg->mData->m01 == 0 &&
+        if (lbl_8087F430->GetCurrentMap()->mId == 3 && msg->mData->mKind == 0 &&
             lbl_8087F430->fn_80370A78(0x6E) == 0) {
             lbl_8087F430->fn_80370AE4(0x6E, 1);
         }
@@ -702,13 +702,13 @@ void Em301LShade::vf3C(HitInfo_unk* hit, int) {
     if (ok == 0) {
         // inferred: the seven element rates of the hit (HitRange_unk as an array)
         for (int i = 0; i < 7; i++) {
-            if ((&msg->mData->m74.m00)[i] > 0.01f) {
+            if ((&msg->mData->m74[0])[i] > 0.01f) {
                 ok = 1;
                 break;
             }
         }
     }
-    if (ok == 0 && msg->mAttacker != 0 && msg->mData->m01 == 0 && msg->mAttacker->fn_8014FCC4()) {
+    if (ok == 0 && msg->mAttacker != 0 && msg->mData->mKind == 0 && msg->mAttacker->fn_8014FCC4()) {
         unsigned int flags = msg->mAttacker->fn_801799BC();
         if ((flags & 0x20) == 0x20 || (flags & 0x40) == 0x40 || (flags & 0x200) == 0x200 ||
             (flags & 0x400) == 0x400) {

@@ -655,7 +655,7 @@ void Em203GreaterDaemon::vf40(HitInfo_unk* hit) {
     }
     if (m58C >= 6 && m58C <= 12 && msg->mData != 0 && msg->m44 == 2) {
         HitInfo_unk* skill = fn_80219E6C(msg->mData->m6C);
-        if (msg->mAttacker != 0 && skill != 0 && skill->m04 != 0 && SkillType_unk(skill) != 7) {
+        if (msg->mAttacker != 0 && skill != 0 && skill->mId != 0 && SkillType_unk(skill) != 7) {
             msg->m94 |= 0x20000000;
             atn::Vector3 pos = mPos + (msg->mAttacker->mPos - mPos) * 0.5f;
             if (m1500 != 0) {

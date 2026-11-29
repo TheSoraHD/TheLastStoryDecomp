@@ -364,7 +364,7 @@ int SparkCube::vf44(GimmickHitMsg_unk* msg) {
         }
         HitInfo_unk* skill = hit->mSkill;
         if (skill != 0) {
-            switch (skill->m04) {
+            switch (skill->mId) {
             case 0x785:
             case 0x78D:
             case 0x78E:

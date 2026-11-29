@@ -28,7 +28,7 @@ inline void SetPaneText_unk(void* layout, const char* name, const wchar_t* text)
 class GameTask;
 extern "C" GameTask* lbl_8087F430;
 #include "db/ArrowSet_unk.h"
-extern "C" SkillParam_unk* fn_80219EB4(); // inferred: skill/bullet table (db/SkillParam_unk)
+extern "C" HitInfo_unk* fn_80219EB4(); // inferred: skill/bullet table (db/SkillParam_unk)
 extern "C" int fn_80219EBC();
 extern "C" int fn_804444E8(Inventory* inventory, int id);
 extern "C" void fn_8044441C(Inventory* inventory, int id, int count);
@@ -36,7 +36,7 @@ extern "C" int fn_80211734(CrossbowItem_unk* item); // inferred: infinite arrows
 // inferred: id of the last entry (0x19C, the bolt item of CharaSub_unk; .sdata of this unit)
 extern "C" int lbl_8087DAA0 = 0x19C;
 // inferred: bullet data (db/SkillParam_unk)
-extern "C" SkillParam_unk* fn_80219E6C(int id);
+extern "C" HitInfo_unk* fn_80219E6C(int id);
 extern "C" GameUI* lbl_8087F490;
 namespace MP {
 struct Manager2; // MP/Manager2.h
@@ -269,7 +269,7 @@ void CrossbowMenuTask::fn_801E9B84(int index, int slot) {
             CrossbowPlayer_unk* player = lbl_8087F8A0->m48;
             int bullet = 0;
             if (player->m5C->m11C == 3 || player->m50 == 0xAAE72) {
-                SkillParam_unk* data = fn_80219E6C(player->mAA4);
+                HitInfo_unk* data = fn_80219E6C(player->mAA4);
                 if (data != 0 && data->mC8 > 0) {
                     bullet = data->mC8;
                 }
@@ -381,8 +381,8 @@ CrossbowIcon_unk CrossbowMenuTask::fn_801EA11C(CrossbowItem_unk* item) {
                 return sIcons_unk[0];
             }
         }
-        SkillParam_unk* data = fn_80219E6C(item->mC4);
-        if (data != 0 && data->m90 != 0) {
+        HitInfo_unk* data = fn_80219E6C(item->mC4);
+        if (data != 0 && data->m90.mFlags != 0) {
             return sIcons_unk[2];
         }
     }

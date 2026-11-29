@@ -884,7 +884,7 @@ void Em201ZanGurgFinal::vf3C(HitInfo_unk* hit, int) {
         msg->m68 = 0;
         return;
     }
-    if (msg->m44 == 1 || msg->mData->m01 == 1) {
+    if (msg->m44 == 1 || msg->mData->mKind == 1) {
         msg->m10 *= 0.0f;
     }
     if (m58C == 12) {
@@ -925,7 +925,7 @@ void Em201ZanGurgFinal::vf3C(HitInfo_unk* hit, int) {
                 goto hit_unk;
             }
         }
-        if (msg->mData->m04 == 0xD0 && m1630 == 0) {
+        if (msg->mData->mId == 0xD0 && m1630 == 0) {
             SetState_unk(22, 3);
             PlayMotion_unk(&mMotion, 0x33, 0, 0.1f);
             fn_8026D0F8(1);
@@ -987,7 +987,7 @@ void Em201ZanGurgFinal::vf40(HitInfo_unk* hit) {
             if (m1658 < m165C / 2 && fn_80121F00()->fn_80370A78(0xEF) == 0) {
                 fn_80121F00()->fn_80370AE4(0xEF, 1);
             }
-        } else if (msg->mData->m04 == 0xD0 && m1630 == 0) {
+        } else if (msg->mData->mId == 0xD0 && m1630 == 0) {
             fn_8026CB50();
         }
     }

@@ -367,7 +367,7 @@ void Em308InvertCrab::vf10() {
     }
     if ((m157C & 8) == 8 && !mStatus.IsState_unk(0x20) && fn_802F2C50() &&
         lbl_8087F9E8->fn_8059C6DC(m1550, this) == 0) {
-        if ((unsigned char)(m1550->m01 - 4) <= 2) {
+        if ((unsigned char)(m1550->mKind - 4) <= 2) {
             fn_8059B66C(lbl_8087F9E8, m1550, this, this, &mPos, &mRot, boost::function<void(CrabSkill_unk*)>(),
                         1.0f);
         } else {
@@ -472,7 +472,7 @@ int Em308InvertCrab::fn_802F2C50() {
 // inferred: the crab only takes knockback while it is down or from behind (guard angle m152C)
 void Em308InvertCrab::vf3C(HitInfo_unk* hit, int) {
     HitMsg_unk* msg = (HitMsg_unk*)hit;
-    if (msg->mData->m04 != 0xD1 && m58C - 14U <= 4) {
+    if (msg->mData->mId != 0xD1 && m58C - 14U <= 4) {
         msg->m68 = 0;
         msg->m8C = 0;
         msg->m84 = 1;
@@ -483,14 +483,14 @@ void Em308InvertCrab::vf3C(HitInfo_unk* hit, int) {
         if (m58C == 8) {
             msg->m10 = lbl_807C7030;
         }
-        if (!(atn::Abs_unk(m152C) < 1.1920929e-7f) && msg->mData->m04 != 0xD1) {
+        if (!(atn::Abs_unk(m152C) < 1.1920929e-7f) && msg->mData->mId != 0xD1) {
             atn::Vector3 dir;
             dir = msg->m1C - mPos;
             PSVECNormalize(&dir, &dir);
             if (m58C == 8) {
                 dir *= -1.0f;
             }
-            if (msg->mData->m01 != 1) {
+            if (msg->mData->mKind != 1) {
                 atn::Vector3 front(0.0f, 0.0f, 1.0f);
                 Mtx m;
                 PSMTXRotRad(m, 'y', mRot.y);
@@ -524,7 +524,7 @@ void Em308InvertCrab::vf40(HitInfo_unk* hit) {
         fn_800CB5C8(&m1514, 15, 0);
     }
     if ((mStatus.m0C & 0x20) == 0x20) {
-        if (msg->mData->m04 != 0xD1) {
+        if (msg->mData->mId != 0xD1) {
             mStatus.fn_8013322C(0x20);
             mStatus.m04 = 1.0f;
             m1590 = 0;

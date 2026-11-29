@@ -94,7 +94,7 @@ void HomingBullet::vf28(BulletShot_unk* shot, const atn::Vector3* pos, const atn
     }
     ShotEvent_unk e;
     e.mOwner = owner;
-    e.mId = shot->m0C->m04;
+    e.mId = shot->m0C->mId;
     e.mPos = *pos;
     e.mDir = *dir;
     e.mArg = arg;
@@ -314,13 +314,13 @@ int HomingBullet::vf1C(CharaTask* chara, const atn::Vector3* pos, void* arg) {
                         PSMTXMultVec(m.m, &off, &off);
                         atn::Vector3 p = *pos + d * 5.0f;
                         int id = 0x5ED;
-                        if (m68->m74.m00 > 0.5f) {
+                        if (m68->m74[0] > 0.5f) {
                             id = 0x5ED;
-                        } else if (m68->m74.m04 > 0.5f) {
+                        } else if (m68->m74[1] > 0.5f) {
                             id = 0x5EE;
-                        } else if (m68->m74.m0C > 0.5f) {
+                        } else if (m68->m74[3] > 0.5f) {
                             id = 0x5EF;
-                        } else if (m68->m74.m10 > 0.5f) {
+                        } else if (m68->m74[4] > 0.5f) {
                             id = 0x5F0;
                         }
                         BattleTask* mgr = lbl_8087F048;

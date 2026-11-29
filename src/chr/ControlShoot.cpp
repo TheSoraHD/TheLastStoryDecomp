@@ -88,11 +88,11 @@ ControlShoot::ControlShoot(Chara_unk* chara, int id, const atn::Vector3& from, c
             break;
         }
     }
-    if ((unsigned int)(mData->m04 - 0x148) <= 2) {
+    if ((unsigned int)(mData->mId - 0x148) <= 2) {
         lbl_8087F048->fn_800F8574(mChara, mData, &mFrom, &mTo, 0, 0xA00000, 0, 0.0f, 1.0f);
         GameTask* field = lbl_8087F430;
         field->fn_80370320(0xCF7, field->fn_80370174(0xCF7) + 1, 0);
-    } else if (mData->m04 == 0x144) {
+    } else if (mData->mId == 0x144) {
         lbl_8087F048->fn_800F8574(mChara, mData, &mFrom, &mTo, 0, 0x40, 0, 0.0f, 1.0f);
     } else if (mChara->m50 == 700023) {
         lbl_8087F048->fn_800F8574(mChara, mData, &mFrom, &mTo, 0, 0, 0, 0.0f, 1.0f);

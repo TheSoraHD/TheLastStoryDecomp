@@ -1562,7 +1562,7 @@ void BattleTask::vf14() {
             atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(shot->mPos);
             if (0.0f <= screen.z && screen.z <= 1.0f) {
                 wchar_t wtext[256];
-                fn_800DD3FC(wtext, L"%d: %s\0", shot->mData->m04, shot->mData->m08);
+                fn_800DD3FC(wtext, L"%d: %s\0", shot->mData->mId, shot->mData->mName);
                 fn_800F7250()->fn_80061824(screen.x, screen.y, 0.0f, 14.0f, 14.0f, 0.0f, 0.0f, 0.0f, wtext,
                                            0xFFFFFFFF, 1, 1, 0, 0, 0xFF000000);
             }
@@ -2299,7 +2299,7 @@ inline bool IsSoftBullet_unk(const HitInfo_unk* data) {
     if (data == 0) {
         return false;
     }
-    int id = data->m04;
+    int id = data->mId;
     if (id == 0x136 || id == 0x139 || id == 0x13C || id == 0x146 || id == 0x15A || id == 0x232C) {
         return true;
     }
@@ -2337,7 +2337,7 @@ int BattleTask::fn_800FAB80(CharaTask* attacker, HitInfo_unk* data, int id, cons
     if (fn_8021A7A0(data) && attacker != 0) {
         scale = attacker->fn_8017AC24();
     }
-    if (HitsGimmicks_unk(data->m04)) {
+    if (HitsGimmicks_unk(data->mId)) {
         float range = data->m58 * scale;
         int power = data->m1C;
         if (attacker != 0) {
@@ -2461,12 +2461,12 @@ void BattleTask::fn_800FB1BC(CharaTask* chara, HitInfo_unk* data, const atn::Vec
     }
     if ((flags & 0x20000000) != 0x20000000) {
         HitInfo_unk* skill = self ? data : fn_80219E6C(data->m6C);
-        if (skill != 0 && skill->m04 != 0) {
+        if (skill != 0 && skill->mId != 0) {
             fn_8059B66C(lbl_8087F9E8, skill, chara, 0, pos, rot, boost::function<void(SkillEffect*)>(), scale);
         }
     }
     HitEffectEvent_unk event;
-    event.mId = data->m04;
+    event.mId = data->mId;
     event.mPos = *pos;
     event.mRot = *rot;
     event.mSelf = self;
@@ -2587,15 +2587,15 @@ int BattleTask::fn_800FBA30(CharaTask* chara, CharaTask* user, HitInfo_unk* data
 inline bool IsSkipped_unk(const HitInfo_unk* data, const CharaTask::Item14_unk* item) {
     bool skip = false;
     int flags = item->m00;
-    if (data->m04 == 0xCB) {
+    if (data->mId == 0xCB) {
         if ((flags & 4) == 4) {
             skip = true;
         }
     } else {
-        if (data->m01 == 1 && (flags & 2) == 2) {
+        if (data->mKind == 1 && (flags & 2) == 2) {
             skip = true;
         }
-        if (data->m01 == 0 && (flags & 1) == 1) {
+        if (data->mKind == 0 && (flags & 1) == 1) {
             skip = true;
         }
     }
@@ -2939,7 +2939,7 @@ void BattleTask::fn_800FC410(CharaTask* attacker, CharaTask* chara, int index, H
 // NONMATCHING: 98.5% - stack slots of the locals (as in fn_800FC410), copy of the record pairs
 void BattleTask::fn_800FCD24(CharaTask* attacker, CharaTask* chara, int index, HitInfo_unk* data, int id,
                             const atn::Vector3* pos, int time, BattleCalcParam_unk* out, float, float rate) {
-    if (lbl_8087F610 != 0 && (chara->mStatus.m14 & 1u) == 1 && data != 0 && (data->m04 == 0x142 || data->m04 == 0x131)) {
+    if (lbl_8087F610 != 0 && (chara->mStatus.m14 & 1u) == 1 && data != 0 && (data->mId == 0x142 || data->mId == 0x131)) {
         DamageResult_unk damage;
         damage.mDamage = 0;
         damage.mType = 1;
@@ -2997,10 +2997,10 @@ void BattleTask::fn_800FCD24(CharaTask* attacker, CharaTask* chara, int index, H
         m38A5C.m10 = atn::Vector3(-v.x, -v.y, -v.z);
     }
     m38A5C.m10 *= scale;
-    if (attacker != 0 && chara->mFlag31 && m38A5C.m08->m04 == 0x139) {
+    if (attacker != 0 && chara->mFlag31 && m38A5C.m08->mId == 0x139) {
         m38A5C.m10 *= 0.0f;
     }
-    if (m38A5C.m08 != 0 && m38A5C.m08->m04 == 0xD5) {
+    if (m38A5C.m08 != 0 && m38A5C.m08->mId == 0xD5) {
         m38A5C.m0C |= 0x80;
     }
     fn_800FDF14(&m38A5C);
@@ -3172,7 +3172,7 @@ inline void ClearHitFlag_unk(BattleCalcParam_unk* p, unsigned int flag) {
 // inferred: the attack is one of the special bullets (names invented)
 inline bool IsSpecialHit_unk(HitInfo_unk* hit) {
     if (hit != 0) {
-        switch (hit->m04) {
+        switch (hit->mId) {
         case 0xCC:
         case 0xD1:
         case 0xD5:
@@ -3240,7 +3240,7 @@ int BattleTask::fn_800FDF14(BattleCalcParam_unk* p) {
     if (target->fn_801789D8(0x4F60, 0)) {
         SetHitFlag_unk(p, 0x100);
     }
-    if ((unsigned int)(hit->m04 - 0x1FA) <= 2) {
+    if ((unsigned int)(hit->mId - 0x1FA) <= 2) {
         ClearHitFlag_unk(p, 0x80000000);
     }
     if (fn_8010B398(p)) {
@@ -3289,7 +3289,7 @@ int BattleTask::fn_800FDF14(BattleCalcParam_unk* p) {
             p->m10 *= 2.0f;
         }
     }
-    if (attacker != 0 && ((hit->m01 == 0 && p->m44 == 0) || IsSpecialHit_unk(hit))) {
+    if (attacker != 0 && ((hit->mKind == 0 && p->m44 == 0) || IsSpecialHit_unk(hit))) {
         unsigned int state = attacker->fn_801799BC();
         if ((state & 0x20) == 0x20) {
             p->m0C |= 0x800000;
@@ -3325,7 +3325,7 @@ int BattleTask::fn_800FDF14(BattleCalcParam_unk* p) {
             p->m0C &= ~0x80;
         }
     }
-    if ((unsigned int)(hit->m04 - 0x1FA) <= 2) {
+    if ((unsigned int)(hit->mId - 0x1FA) <= 2) {
         ClearHitFlag_unk(p, 0x80);
     }
     if (attacker != 0) {
@@ -4882,7 +4882,7 @@ void BattleTask::fn_80103FD4() {
                             entry->m5AC[j] = 0;
                         } else {
                             if (other->m638 != 0) {
-                                entry->m48C[j] = *(int*)other->m638->mA8;
+                                entry->m48C[j] = other->m638->mA8;
                             } else {
                                 entry->m48C[j] = 220;
                             }
@@ -5996,7 +5996,7 @@ void BattleTask::fn_801092C8(int id, CharaTask* chara, int value, int arg) {
     case 0xD: {
         HitInfo_unk* skill = fn_80219E6C(value);
         if (skill != 0 && chara != 0 && chara->m60 != 0) {
-            fn_800DD3FC(text, lbl_8087F1E4->GetPair_unk(def->mMsg), chara->GetInfo_unk()->mName, skill->m08);
+            fn_800DD3FC(text, lbl_8087F1E4->GetPair_unk(def->mMsg), chara->GetInfo_unk()->mName, skill->mName);
         } else {
             fn_800DD3FC(text, lbl_8087F1E4->GetPair_unk(0x18), value);
         }
@@ -6614,8 +6614,8 @@ inline Arms* AttackArms_unk(CharaTask* chara) {
 // inferred: the hit `hit` is one of the magic bullets that apply the status 0x3F (name invented)
 inline bool IsStatusBullet_unk(HitInfo_unk* hit) {
     bool r;
-    if (hit != 0 && (hit->m04 == 0xCC || hit->m04 == 0xD1 || hit->m04 == 0xD5 || hit->m04 == 0x5BC ||
-                     hit->m04 == 0x658)) {
+    if (hit != 0 && (hit->mId == 0xCC || hit->mId == 0xD1 || hit->mId == 0xD5 || hit->mId == 0x5BC ||
+                     hit->mId == 0x658)) {
         r = true;
     } else {
         r = false;
@@ -7179,7 +7179,7 @@ void BattleTask::fn_8010D320(atn::Vector3 pos) {
 
 int BattleTask::fn_8010D770(HitInfo_unk* hit) {
     if (hit != 0) {
-        int id = hit->m04;
+        int id = hit->mId;
         if (id == 0xCC || id == 0xD1 || id == 0xD5 || id == 0x5BC || id == 0x658) {
             return 1;
         }
@@ -7191,7 +7191,7 @@ int BattleTask::fn_8010D7B4(HitInfo_unk* hit) {
     if (hit == 0) {
         return 0;
     }
-    int id = hit->m04;
+    int id = hit->mId;
     if (id == 0x136 || id == 0x139 || id == 0x13C || id == 0x146 || id == 0x15A || id == 0x232C) {
         return 1;
     }

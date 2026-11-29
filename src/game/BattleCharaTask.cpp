@@ -819,11 +819,11 @@ void BattleCharaTask::fn_800E4278(GameTask* task) {
                                     unsigned int count = items.mSize;
                                     for (unsigned int i = 0; i < count; i++) {
                                         if (!fn_80211734(items.mData[i])) {
-                                            fn_8044441C(Inventory::instance_, items.mData[i]->m04, 1);
+                                            fn_8044441C(Inventory::instance_, items.mData[i]->mId, 1);
                                         }
                                         DamageResult_unk result;
                                         fn_8003F1E4(&result, items.mData[i], this, enemy, 0);
-                                        if (items.mData[i]->m04 != 400) {
+                                        if (items.mData[i]->mId != 400) {
                                             lbl_8087F048->fn_80108C10(&result, enemy->mPos + atn::Vector3(0.0f, 15.0f, 0.0f),
                                                         this, 0, 1, 0);
                                         }
@@ -1693,9 +1693,9 @@ void BattleCharaTask::fn_800E7F04() {
                 BattleTask* mgr = lbl_8087F048;
                 mgr->fn_800FAB80(this, skill, mgr->fn_800F8548(), &mPos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
                 Color4f_unk color(1.0f, 1.0f, 1.0f, 1.0f);
-                lbl_8087F048->fn_80107168(skill->m04, 0, 0, m1428->GetModel_unk(), &lbl_807C7030, &lbl_807C7030,
+                lbl_8087F048->fn_80107168(skill->mId, 0, 0, m1428->GetModel_unk(), &lbl_807C7030, &lbl_807C7030,
                             &color, 1.0f);
-                lbl_8087F048->fn_80107208(skill->m04, &m1428->mPos, 1.0f);
+                lbl_8087F048->fn_80107208(skill->mId, &m1428->mPos, 1.0f);
                 HitInfo_unk* sub = skill->m6C > 0 ? fn_80219E6C(skill->m6C) : 0;
                 if (sub != 0) {
                     FixedArray_unk<CharaTask*, 32> targets;
@@ -2644,7 +2644,7 @@ void BattleCharaTask::fn_800EB4AC() {
         mFA4 = aim;
         if (mC58.mStep == 2 && m640 <= 0 && mFB0 <= 0) {
             HitInfo_unk* hit = ((Arms*)m648)->fn_80044C30(0);
-            int id = hit != 0 ? hit->m04 : 0;
+            int id = hit != 0 ? hit->mId : 0;
             CharaStatusRef_unk* ref = mStatus.fn_80134134(0x3D);
             if (ref != 0 && fn_80219E6C(ref->mEntry->mValue) != 0) {
                 id = ref->mEntry->mValue;

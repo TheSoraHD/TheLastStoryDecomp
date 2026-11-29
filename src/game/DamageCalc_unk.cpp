@@ -147,7 +147,7 @@ int fn_8003EA3C(DamageResult_unk* result, HitInfo_unk* data, CharaTask* attacker
         }
     }
     HitEvent_unk event;
-    event.mId = data->m04;
+    event.mId = data->mId;
     event.mFlags = flags;
     event.mAttacker = attacker;
     event.mTarget = target;
@@ -186,7 +186,7 @@ int fn_8003F1E4(DamageResult_unk* result, HitInfo_unk* data, CharaTask* attacker
         }
     }
     HitEvent_unk event;
-    event.mId = data->m04;
+    event.mId = data->mId;
     event.mFlags = flags;
     event.mAttacker = attacker;
     event.mTarget = target;
@@ -350,7 +350,7 @@ int fn_8003F538(HitInfo_unk* data, CharaStatus* attacker, CharaStatus* target, u
             damage = (int)(1.1f * damage);
         }
         if ((flags & 0x80000000) == 0x80000000) {
-            if (attacker->mChara != 0 && attacker->mChara->mType == 0 && data->m04 == 0x133) {
+            if (attacker->mChara != 0 && attacker->mChara->mType == 0 && data->mId == 0x133) {
                 damage = (int)(damage * config->mHeadShootDamage);
             } else {
                 damage = (int)(damage * config->mHeadShootSubDamage);
@@ -379,7 +379,7 @@ int fn_8003F538(HitInfo_unk* data, CharaStatus* attacker, CharaStatus* target, u
             }
             if ((flags & 0x100000) != 0x100000) {
                 float elements[7];
-                damage += ElementDamage_unk(damage, &data->m74.m00, target, 1);
+                damage += ElementDamage_unk(damage, &data->m74[0], target, 1);
                 memset(elements, 0, sizeof(elements));
                 fn_80040434(elements, attacker, flags);
                 damage += ElementDamage_unk(damage, elements, target, 1);
@@ -703,7 +703,7 @@ int fn_80040B44(DamageResult_unk* result, HitInfo_unk* data, CharaStatus* attack
             status |= 0x4000;
         }
     }
-    if (data->m01 == 2) {
+    if (data->mKind == 2) {
         if (data->m24 != 0 && (data->mAC & 0x20) == 0x20) {
             target->m224 = MIN(target->m224 + data->m24, target->mParamB.m98);
         }
@@ -716,10 +716,10 @@ int fn_80040B44(DamageResult_unk* result, HitInfo_unk* data, CharaStatus* attack
         result->mDamage = -heal;
         result->m0C = 0;
         result->mType = 1;
-    } else if (data->m01 == 3) {
+    } else if (data->mKind == 3) {
         result->mDamage = 0;
         result->mType = 1;
-    } else if (data->m01 == 0 || data->m01 == 1) {
+    } else if (data->mKind == 0 || data->mKind == 1) {
         int levels = 0;
         if (data->m24 != 0) {
             levels = MIN(data->m24, target->mParamB.m78 - 1);

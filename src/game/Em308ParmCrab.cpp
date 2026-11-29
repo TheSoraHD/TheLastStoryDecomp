@@ -350,7 +350,7 @@ void Em308ParmCrab::vf10() {
     }
     if ((m15B8 & 8) == 8 && !mStatus.IsState_unk(0x20) && OnWater_unk()) {
         CrabDamage_unk result;
-        if ((unsigned char)(m1578->m01 - 4) <= 2) {
+        if ((unsigned char)(m1578->mKind - 4) <= 2) {
             fn_8059B66C(lbl_8087F9E8, m1578, this, this, &mPos, &mRot, boost::function<void(CrabSkill_unk*)>(),
                         1.0f);
         } else {
@@ -452,7 +452,7 @@ void Em308ParmCrab::vf3C(HitInfo_unk* hit, int) {
         if (m58C == 8) {
             msg->m10 = lbl_807C7030;
         }
-        if (!(atn::Abs_unk(m1534) < 1.1920929e-7f) && msg->mData->m04 != 0xD1) {
+        if (!(atn::Abs_unk(m1534) < 1.1920929e-7f) && msg->mData->mId != 0xD1) {
             atn::Vector3 dir;
             atn::Vector3 d = msg->m1C - mPos;
             dir = d;
@@ -460,7 +460,7 @@ void Em308ParmCrab::vf3C(HitInfo_unk* hit, int) {
             if (m1538 != 0) {
                 dir *= -1.0f;
             }
-            if (msg->mData->m01 != 1) {
+            if (msg->mData->mKind != 1) {
                 atn::Vector3 front(0.0f, 0.0f, 1.0f);
                 Mtx m;
                 PSMTXRotRad(m, 'y', mRot.y);
@@ -495,7 +495,7 @@ void Em308ParmCrab::vf40(HitInfo_unk* hit) {
     }
     if ((mStatus.m0C & 0x20) == 0x20) {
         fn_802FC188();
-    } else if (msg->mData != 0 && msg->mData->m04 == 0x1791) {
+    } else if (msg->mData != 0 && msg->mData->mId == 0x1791) {
         ResetAttack_unk();
         m58C = 14;
         fn_8016E970(3);

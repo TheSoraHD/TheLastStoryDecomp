@@ -1501,11 +1501,11 @@ int CharaTask::fn_8013A4E8(float* a, atn::Vector3* rot, float* b) {
         }
         if (mC58.mDC != 0 && fn_8003F440(this, mC58.mDC)) {
             HitInfo_unk* data = fn_80219E6C(mC58.mDC->mId);
-            if (data != 0 && data->m04 == 0x13B) {
+            if (data != 0 && data->mId == 0x13B) {
                 fn_8016125C(mC58.mDC, mC58.m10C, 0x6A, "righthand", 122.0f);
-            } else if (data != 0 && data->m04 == 0x74) {
+            } else if (data != 0 && data->mId == 0x74) {
                 fn_8016125C(mC58.mDC, mC58.m10C, 0x13F, "head", 21.0f);
-            } else if (data != 0 && ((0x1785 <= data->m04 && data->m04 <= 0x1788) || data->m04 == 0x1791)) {
+            } else if (data != 0 && ((0x1785 <= data->mId && data->mId <= 0x1788) || data->mId == 0x1791)) {
                 fn_8016D74C(data, 0, 0);
             } else {
                 if (data != 0 && (int)data->m02 == 4) {
@@ -5278,7 +5278,7 @@ void CharaTask::fn_80149A30() {
             for (unsigned int i = 0; i < m12D0.mSize; i++) {
                 CharaHit_unk* hit = &m12D0.mData[i];
                 if (hit->mHit != 0 && hit->m04 == 0) {
-                    fn_800DD3FC(text, L"CIRCLE [%d:%s] count=%d\0", hit->mHit->m04, hit->mHit->m08, hit->m08);
+                    fn_800DD3FC(text, L"CIRCLE [%d:%s] count=%d\0", hit->mHit->mId, hit->mHit->mName, hit->m08);
                     lbl_8087EEB0->fn_80061824(screen.x, y, 0.0f, 12.0f, 12.0f, 0.0f, 0.0f, 0.0f, text, 0xAFFFFFFF, 1, 1,
                                               0, 0, 0xFF000000);
                     y += 12.0f;
@@ -5658,8 +5658,8 @@ inline HitInfo_unk* CharaTask::FindHitBullet_unk() {
     CharaHit_unk* hits = m12D0.mData;
     for (unsigned int i = 0; i < m12D0.mSize; i++) {
         HitInfo_unk* hit = hits[i].mHit;
-        if ((hit->mAC & 0x440000) == 0x440000 && hit->m04 > 0) {
-            return fn_80219E6C(hit->m04);
+        if ((hit->mAC & 0x440000) == 0x440000 && hit->mId > 0) {
+            return fn_80219E6C(hit->mId);
         }
     }
     return 0;
@@ -6466,8 +6466,8 @@ inline int CharaTask::ControlVf30_unk() {
 static inline HitInfo_unk* FlaggedHitBullet_unk(CharaTask* chara) {
     CharaHit_unk* it = chara->m12D0.mData;
     for (unsigned int i = 0; i < chara->m12D0.mSize; i++, it++) {
-        if ((it->mHit->mAC & 0x04000000) == 0x04000000 && it->mHit->m04 > 0) {
-            return fn_80219E6C(it->mHit->m04);
+        if ((it->mHit->mAC & 0x04000000) == 0x04000000 && it->mHit->mId > 0) {
+            return fn_80219E6C(it->mHit->mId);
         }
     }
     return 0;
@@ -6679,7 +6679,7 @@ void CharaTask::fn_8015076C(int id, const atn::Vector3& dir, const atn::Vector3&
             break;
         }
     }
-    if ((flags & 8) != 8 && m55C == 6 && m560 == 30 && m638 != 0 && (m638->m01 == 1 || m638->m01 == 4)) {
+    if ((flags & 8) != 8 && m55C == 6 && m560 == 30 && m638 != 0 && (m638->mKind == 1 || m638->mKind == 4)) {
         lenSq = 0.0f;
     }
     if (fn_8017B16C() && m55C == 6 && (m560 == 29 || m560 == 31) && m674 >= 0) {
@@ -6908,10 +6908,10 @@ int fn_80151270(CharaTask* chara) {
     return 1;
 }
 
-extern "C" int fn_8021AA48(const char* name); // inferred
+extern "C" bool fn_8021AA48(HitInfo_unk* data); // inferred: db/ParseUtil_unk (kind 6)
 
 void CharaTask::vf3C(HitInfo_unk* hit, int) {
-    if (!IsFlag_unk(1) || fn_8021AA48(hit->m08) != 0) {
+    if (!IsFlag_unk(1) || fn_8021AA48(((HitMsg_unk*)hit)->mData) != 0) {
         fn_80151448((HitMsg_unk*)hit); // inferred: the parameter of vf3C is the hit message
         vf40(hit);
     }
@@ -7023,7 +7023,7 @@ void CharaTask::fn_80151448(HitMsg_unk* msg) {
         } else {
             msg->m74 = 0;
         }
-        if (lbl_8087F430->fn_80370174(0x548) == 1 && mType != 0 && msg->mData->m04 != 0xD0) {
+        if (lbl_8087F430->fn_80370174(0x548) == 1 && mType != 0 && msg->mData->mId != 0xD0) {
             flags |= 0x2008;
             msg->mAttacker->vf7C(1);
         } else if (lbl_8087F430->fn_80370174(0x28) == 0 && msg->mAttacker != 0 &&
@@ -7101,7 +7101,7 @@ void CharaTask::fn_80151448(HitMsg_unk* msg) {
         param.m08 = 1.0f;
         param.m14 = mFlag22;
         if (lbl_8087F430 != 0 && msg->mAttacker != 0 && msg->mAttacker->mType == 0 && msg->mData != 0 &&
-            msg->mData->m04 == 0x133) {
+            msg->mData->mId == 0x133) {
             param.m0C = lbl_8087F430->fn_80370174(0xDA);
         }
         if (msg->mAttacker != 0 && msg->mAttacker->mStatus.fn_80134134(0x43) != 0) {
@@ -7129,13 +7129,13 @@ void CharaTask::fn_80151448(HitMsg_unk* msg) {
             if (fn_80151270(this) && !mFlag2) {
                 fn_8016D0A0(1);
             }
-            if (msg->mData->m04 == 0x147) {
+            if (msg->mData->mId == 0x147) {
                 msg->m90 = 0;
             }
         }
     } else if (msg->m44 == 2) {
         if ((kinds & 8) != 8) {
-            if (msg->mData->m01 == 1) {
+            if (msg->mData->mKind == 1) {
                 if ((mType == 0 || lbl_8087F610 != 0) && mFlag31 && !HasC48_unk()) {
                     flags |= 0x80009;
                 } else if (mFlag5 && !IsDown_unk() && !(atn::Abs_unk(mStatus.mParamB.m1C) < 1.1920929e-7f)) {
@@ -7162,7 +7162,7 @@ void CharaTask::fn_80151448(HitMsg_unk* msg) {
             fn_8015076C(msg->m34, msg->m10, msg->m1C, msg->m38, flags, msg);
         }
         msg->m88 = -1;
-        if (msg->mData != 0 && msg->mData->m04 == 0xA4) {
+        if (msg->mData != 0 && msg->mData->mId == 0xA4) {
             msg->m88 = 2;
         }
         msg->m84 = 0;
@@ -7172,7 +7172,7 @@ void CharaTask::fn_80151448(HitMsg_unk* msg) {
             if (fn_80151270(this) && !mFlag2) {
                 fn_8016D0A0(1);
             }
-            if (msg->mData->m04 == 0x147) {
+            if (msg->mData->mId == 0x147) {
                 msg->m90 = 0;
             }
         }
@@ -7217,7 +7217,7 @@ int CharaTask::vf4C(void* attacker, HitInfo_unk* hit, int arg, const atn::Vector
     if (IsDown_unk()) {
         return 0;
     }
-    if (hit->m01 == 1) {
+    if (hit->mKind == 1) {
         if (mType == 0) {
             if (mFlag5 && m55C != 6) {
                 bool ok = true;
@@ -11120,7 +11120,7 @@ void CharaTask::fn_80178BFC() {
         if (it->m0E == 0 && it->m04 == 0 && !((guard || m55C == 5) && (it->m0C & 2) == 2) &&
             !((it->m0C & 0x100) == 0x100 && (it->m10 == 0 || it->m10 == this))) {
             mStatus.fn_8012E244(it->mHit);
-            if (it->mHit->m01 != 1 && it->mHit->m01 != 4) {
+            if (it->mHit->mKind != 1 && it->mHit->mKind != 4) {
                 effect |= it->mHit->m90.mFlags;
             }
         }
@@ -11212,7 +11212,7 @@ void CharaTask::fn_80178BFC() {
         bool enemy = false;
         bool friendly = false;
         for (CharaHit_unk* it = m12D0.begin(); it != m12D0.end(); it++) {
-            if (fn_8021A960(it->mHit) && it->mHit->mA0 < 0 && it->m10 != 0 &&
+            if (fn_8021A960(it->mHit) && it->mHit->m98[2] < 0 && it->m10 != 0 &&
                 !IsSameSideHit_unk(it->m10, this)) {
                 enemy = true;
             }
@@ -11263,16 +11263,16 @@ unsigned int CharaTask::fn_80179730(HitInfo_unk* hit, int flag) {
         }
     }
     if (flag) {
-        if (hit->m74.m00 > 0.0f) {
+        if (hit->m74[0] > 0.0f) {
             flags |= 0x20;
         }
-        if (hit->m74.m04 > 0.0f) {
+        if (hit->m74[1] > 0.0f) {
             flags |= 0x40;
         }
-        if (hit->m74.m10 > 0.0f) {
+        if (hit->m74[4] > 0.0f) {
             flags |= 0x200;
         }
-        if (hit->m74.m0C > 0.0f) {
+        if (hit->m74[3] > 0.0f) {
             flags |= 0x400;
         }
         if ((hit->mAC & 0x40000000) == 0x40000000) {
@@ -11281,8 +11281,8 @@ unsigned int CharaTask::fn_80179730(HitInfo_unk* hit, int flag) {
     } else if (fn_8021A960(hit)) {
         flags |= 2;
     }
-    if (hit->m98 != 0) {
-        if ((float)hit->m98 > 0.0f) {
+    if (hit->m98[0] != 0) {
+        if ((float)hit->m98[0] > 0.0f) {
             flags |= 8;
         }
         flags &= ~0x14;
@@ -11292,7 +11292,7 @@ unsigned int CharaTask::fn_80179730(HitInfo_unk* hit, int flag) {
         flags &= ~0x1C;
         lbl_8087F430->fn_803750E4(0xE9);
     }
-    if ((hit->mAC & 0x400000) == 0x400000 && hit->m98 == 0) {
+    if ((hit->mAC & 0x400000) == 0x400000 && hit->m98[0] == 0) {
         flags |= 0x800;
         flags &= ~0x1D;
     }

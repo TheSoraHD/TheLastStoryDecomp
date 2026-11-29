@@ -312,7 +312,7 @@ void Em303KrakenFoot::vf3C(HitInfo_unk* hit, int) {
     if (m58C == 7 || m58C == 10) {
         return;
     }
-    if (msg->m44 == 1 && msg->mData != 0 && msg->mData->m04 != 0x1FB && msg->mData->m04 != 0x1FC) {
+    if (msg->m44 == 1 && msg->mData != 0 && msg->mData->mId != 0x1FB && msg->mData->mId != 0x1FC) {
         return;
     }
     fn_80151448(msg);
@@ -360,7 +360,7 @@ inline void Em303KrakenFoot::Release_unk() {
 void Em303KrakenFoot::vf40(HitInfo_unk* hit) {
     HitMsg_unk* msg = (HitMsg_unk*)hit;
     int heavy = 0;
-    if (msg->mData->m01 == 0) {
+    if (msg->mData->mKind == 0) {
         heavy = 1;
     }
     if ((mStatus.m0C & 0x20) == 0x20) {

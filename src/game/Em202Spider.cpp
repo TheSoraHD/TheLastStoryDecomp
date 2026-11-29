@@ -487,7 +487,7 @@ void Em202Spider::vf3C(HitInfo_unk* hit, int) {
         if (m58C - 4U <= 1) {
             msg->m10 = lbl_807C7030;
         }
-        if (msg->mData->m01 != 1) {
+        if (msg->mData->mKind != 1) {
             int guard = 0;
             float dot = FrontDot_unk(this, msg->m1C);
             if (m58C - 4U <= 1) {
@@ -529,7 +529,7 @@ void Em202Spider::vf40(HitInfo_unk* hit) {
         fn_802829DC();
         return;
     }
-    if (msg->mData != 0 && msg->mData->m04 == 0x1791) {
+    if (msg->mData != 0 && msg->mData->mId == 0x1791) {
         m14D8 = 0;
         m590 = lbl_8087F048->fn_800F8548();
         m58C = 12;
@@ -559,13 +559,13 @@ void Em202Spider::vf40(HitInfo_unk* hit) {
     }
     switch (m14E4) {
     case 0:
-        if (msg->mData->m01 == 1 || (float)m14FC >= 60.0f) {
+        if (msg->mData->mKind == 1 || (float)m14FC >= 60.0f) {
             m14E8 = 1;
         }
         break;
     case 1:
         if (m58C != 4 && m58C != 5) {
-            if (msg->mData->m01 == 1) {
+            if (msg->mData->mKind == 1) {
                 m1500 = 1;
             }
             m14FC = 0;

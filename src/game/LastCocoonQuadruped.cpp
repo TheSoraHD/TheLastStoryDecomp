@@ -443,7 +443,7 @@ void LastCocoonQuadruped::vf40(HitInfo_unk* hit) {
         }
         fn_80239DAC(lbl_8087F3C0, this, 1000, 0);
     }
-    if (msg->mData->m04 == 0x5BA) {
+    if (msg->mData->mId == 0x5BA) {
         m18E8 = 1;
     }
     float rate = mStatus.mParamB.m84 > 0 ? mStatus.m04 / (float)mStatus.mParamB.m84 : 0.0f;
@@ -1368,7 +1368,7 @@ void LastCocoonQuadruped::fn_80465B88() {
     }
     for (int i = 0; i < 32; i++) {
         HomingBullet* b = &lbl_8087F048->mHomings[i];
-        if (b->HasFlag_unk(0x10000) && QuadShot_unk(*b).m0C != 0 && QuadShot_unk(*b).m0C->m04 == 0x5BA &&
+        if (b->HasFlag_unk(0x10000) && QuadShot_unk(*b).m0C != 0 && QuadShot_unk(*b).m0C->mId == 0x5BA &&
             b->m88 != this) {
             b->m04 |= 0x800;
         }
@@ -1561,7 +1561,7 @@ int LastCocoonQuadruped::fn_80468038(int* count, atn::Vector3* pos, float* angle
             }
         } else if (p->m560 == 30) {
             HitInfo_unk* data = p->m638;
-            if (data != 0 && data->m01 == 1) {
+            if (data != 0 && data->mKind == 1) {
                 atn::Vector3 dir;
                 dir = p->fn_80158E1C();
                 PSVECNormalize(&dir, &dir);

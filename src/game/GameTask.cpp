@@ -2551,7 +2551,7 @@ void GameTask::fn_8036D2D0() {
     }
     if (m56D4 != 0) {
         if (lbl_8087F490 != 0) {
-            lbl_8087F490->fn_803E598C(2, 0, m56D4->m638->m04);
+            lbl_8087F490->fn_803E598C(2, 0, m56D4->m638->mId);
         }
         NpcManager::sInstance->FreezeTask();
         lbl_8087F9E8->m2928 = 1;

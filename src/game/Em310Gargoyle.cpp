@@ -442,14 +442,14 @@ void Em310Gargoyle::vf3C(HitInfo_unk* hit, int arg) {
     HitMsg_unk* msg = (HitMsg_unk*)hit;
     switch (m15E0) {
     case 1:
-        if (msg->mData != 0 && msg->mData->m04 == 0x13C) {
+        if (msg->mData != 0 && msg->mData->mId == 0x13C) {
             msg->m0C |= 0x880;
         }
         CharaTask::vf3C(hit, arg);
         break;
     case 2:
     case 0: {
-        if (msg->mData != 0 && (msg->mData->m04 == 0x13C || msg->mData->m04 == 0x232C)) {
+        if (msg->mData != 0 && (msg->mData->mId == 0x13C || msg->mData->mId == 0x232C)) {
             msg->m0C |= 0x800;
         } else {
             msg->m68 = 0;

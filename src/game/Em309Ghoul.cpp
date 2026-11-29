@@ -431,12 +431,12 @@ inline void EffOrigin_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model
 void Em309Ghoul::vf3C(HitInfo_unk* hit, int) {
     HitMsg_unk* msg = (HitMsg_unk*)hit;
     int weak = *(int*)&msg->m3C[4]; // inferred: HitMsg_unk+0x40 (as in game/Em205Ogre.cpp)
-    if ((weak == 1 && m58C != 10) || msg->mData->m04 == 0x134) {
+    if ((weak == 1 && m58C != 10) || msg->mData->mId == 0x134) {
         if (weak == 1) {
             lbl_8087F430->fn_80376254(3, 5);
         }
         msg->m0C |= 0x800;
-        if (msg->mData->m04 == 0x134) {
+        if (msg->mData->mId == 0x134) {
             lbl_8087F430->fn_80370AE4(6, 1);
         }
         int state = m58C;

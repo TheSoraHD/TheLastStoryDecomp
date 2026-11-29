@@ -395,7 +395,7 @@ void Em202SpiderBase::vf3C(HitInfo_unk* hit, int) {
         if (m58C == 8) {
             msg->m10 = lbl_807C7030;
         }
-        if (msg->mData->m01 != 1 && !((float)__fabs(m1534) < 1.1920929e-7f)) {
+        if (msg->mData->mKind != 1 && !((float)__fabs(m1534) < 1.1920929e-7f)) {
             int guard = 0;
             float dot = FrontDot_unk(this, msg->m1C);
             if (m58C == 8) {
@@ -441,7 +441,7 @@ void Em202SpiderBase::vf40(HitInfo_unk* hit) {
         fn_80287788();
         return;
     }
-    if (msg->mData != 0 && msg->mData->m04 == 0x1791) {
+    if (msg->mData != 0 && msg->mData->mId == 0x1791) {
         ResetAttack_unk();
         m58C = 15;
         fn_8016E970(3);

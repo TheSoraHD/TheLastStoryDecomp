@@ -369,7 +369,7 @@ static inline float FrontDot_unk(const atn::Vector3& rot, const atn::Vector3& po
 void Em202MothersSpider::vf3C(HitInfo_unk* hit, int) {
     HitMsg_unk* msg = (HitMsg_unk*)hit;
     if (fn_8021A888(msg->mData) != 0 && msg->mAttacker->mType == 3 && fn_80277B84(msg->mAttacker) == 0 &&
-        msg->mData->m74.m10 > 0.0f) {
+        msg->mData->m74[4] > 0.0f) {
         msg->m68 = 0;
         msg->m88 = msg->mData->mC4;
         msg->m84 = 1;
@@ -385,7 +385,7 @@ void Em202MothersSpider::vf3C(HitInfo_unk* hit, int) {
         if (m58C != 6) {
             msg->m10 = lbl_807C7030;
         }
-        if (msg->mData->m01 != 1) {
+        if (msg->mData->mKind != 1) {
             int guard = 0;
             float dot = FrontDot_unk(mRot, msg->m1C, mPos);
             if (dot > (float)cos(m1514 / 2.0f)) {
@@ -406,7 +406,7 @@ void Em202MothersSpider::vf3C(HitInfo_unk* hit, int) {
         msg->m48 = 0;
         msg->m0C |= 0x800;
         msg->m0C |= 0x100000;
-        if (msg->mData->m01 == 1) {
+        if (msg->mData->mKind == 1) {
             msg->m10 = lbl_807C7030;
         }
     }
@@ -436,7 +436,7 @@ void Em202MothersSpider::vf40(HitInfo_unk* hit) {
                 m199C = 1;
             }
         }
-        if (msg->mData->m01 == 1) {
+        if (msg->mData->mKind == 1) {
             atn::Vector3 back = FrontDir_unk(mRot);
             atn::Matrix3x4 m;
             m.SetRotationY_unk(3.1415927f);
@@ -456,7 +456,7 @@ void Em202MothersSpider::vf40(HitInfo_unk* hit) {
 
 int Em202MothersSpider::vf4C(void* attacker, HitInfo_unk* hit, int arg, const atn::Vector3* dir) {
     if (fn_8021A888(hit) != 0 && ((CharaTask*)attacker)->mType == 3 && fn_80277B84((CharaTask*)attacker) == 0 &&
-        hit->m74.m10 > 0.0f) {
+        hit->m74[4] > 0.0f) {
         return 3;
     }
     return 0;

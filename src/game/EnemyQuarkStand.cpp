@@ -330,7 +330,7 @@ int EnemyQuarkStand::vf0C() {
             } while (csv.fn_8005BBF8());
         }
         if (m153C != 0) {
-            fn_803396FC(&mStatus, 3, CharaStatusPair_unk(m153C->m04));
+            fn_803396FC(&mStatus, 3, CharaStatusPair_unk(m153C->mId));
         }
         return 1;
     }
@@ -592,7 +592,7 @@ void EnemyQuarkStand::vf40(HitInfo_unk* hit) {
             lbl_8087F430->fn_80370320(0x389, 1, 0);
             m14A8 &= ~0x04000000;
             fn_800C31F4("SE_DG040_109", 0, -1, 1.0f);
-        } else if (msg->mData->m04 == 0x1791) {
+        } else if (msg->mData->mId == 0x1791) {
             fn_8034F384();
             fn_8016E970(3);
             m58C = 15;

@@ -147,13 +147,13 @@ void SkillEffect::fn_805991E0() {
     if (mCallback) {
         mCallback(this);
     }
-    fn_80239DAC(lbl_8087F3C0, this, m04->m04, 1);
+    fn_80239DAC(lbl_8087F3C0, this, m04->mId, 1);
     fn_800CB5C8(&m64, 30, 0);
     fn_8059A1FC(0);
     m00 = 3;
     if (m08 != 0) {
         m08->fn_801763E0(this);
-        if (m04->m04 == 6004) {
+        if (m04->mId == 6004) {
             m08->fn_80178864(m04, m08);
         }
     }
@@ -180,7 +180,7 @@ void SkillEffect::fn_80599454(int pause) {
         case 9:
             if (efp != 0) {
                 MapColor_unk light = MapManager::instance_->fn_80491D50(atn::Sphere(m0C->mPos, 10.0f));
-                fn_80232B7C(this, m04->m04);
+                fn_80232B7C(this, m04->mId);
                 fn_8023A8B4(lbl_8087F3C0, efp, m0C->GetModel_unk(), 0, lbl_807C7030, lbl_807C7030, light, -1, -1, 1,
                             scale);
             }
@@ -188,7 +188,7 @@ void SkillEffect::fn_80599454(int pause) {
         case 4:
             if (efp != 0) {
                 MapColor_unk light = MapManager::instance_->fn_80491D50(atn::Sphere(m0C->mPos, 10.0f));
-                fn_80232B7C(this, m04->m04);
+                fn_80232B7C(this, m04->mId);
                 fn_8023A8B4(lbl_8087F3C0, efp, m0C->GetModel_unk(), 0, lbl_807C7030, lbl_807C7030, light, -1, -1, 1,
                             scale);
             }
@@ -201,7 +201,7 @@ void SkillEffect::fn_80599454(int pause) {
             }
             if (efp != 0) {
                 MapColor_unk light = MapManager::instance_->fn_80491DF8(atn::Sphere(m10, 10.0f));
-                fn_80232B7C(this, m04->m04);
+                fn_80232B7C(this, m04->mId);
                 fn_8023A8B4(lbl_8087F3C0, efp, 0, 0, m10, m1C, light, -1, -1, 1, scale);
             }
             break;
@@ -225,7 +225,7 @@ void SkillEffect::fn_80599454(int pause) {
                     m60++;
                 }
             }
-            if (m04->m04 == 6004 || m04->m04 == 6047) {
+            if (m04->mId == 6004 || m04->mId == 6047) {
                 if (m08 != 0 && (m08->mFlags & 4) == 4) {
                     m00 = 2;
                 }
@@ -343,7 +343,7 @@ void SkillEffect::fn_80599FFC(const atn::Vector3* pos) {
     if (efp == 0) {
         return;
     }
-    fn_80232B7C(this, m04->m04);
+    fn_80232B7C(this, m04->mId);
     fn_8023A8B4(lbl_8087F3C0, efp, 0, 0, *pos, lbl_807C7030, MapColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
 }
 

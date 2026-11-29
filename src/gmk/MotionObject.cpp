@@ -450,7 +450,7 @@ int MotionObject::vf44(GimmickHitMsg_unk* msg) {
         if (hit->mSkill == 0) {
             return 0;
         }
-        if (hit->mSkill->m04 != 0xCD && hit->mSkill->m04 != 2000) {
+        if (hit->mSkill->mId != 0xCD && hit->mSkill->mId != 2000) {
             return 0;
         }
     }

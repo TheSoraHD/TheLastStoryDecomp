@@ -68,7 +68,7 @@ atn::SoundRef fn_805A70D4(int id, float volume) {
 }
 
 // inferred: skills shown by the view (filled by the constructor; 0x807C95B0)
-static SkillParam_unk sSkillParams_unk[6];
+static HitInfo_unk sSkillParams_unk[6];
 
 // inferred: layout anime task (declared with other return types by game/CosEditProtector.cpp and others)
 
@@ -509,7 +509,7 @@ void TacView::vf10() {
                         state.m00 = 10;
                     } else {
                         state.m00 = 1;
-                        state.m18 = skill->m04;
+                        state.m18 = skill->mId;
                         state.m02 = 8;
                     }
                     break;
@@ -711,7 +711,7 @@ void TacView::fn_805A96D4(CharaTask* chara, int dir) {
         case 6:
             if (cmd == 4) {
                 PlayerState_unk state(7);
-                state.m18 = skill->m04;
+                state.m18 = skill->mId;
                 static_cast<BattleCharaTask*>(chara)->SetState_unk(state);
             } else if (user->mType != 0 || cmd != 5) {
                 fn_805ADC20(user, skill);
@@ -726,11 +726,11 @@ void TacView::fn_805A96D4(CharaTask* chara, int dir) {
         if (cmd == 6 || cmd == 7) {
             lbl_8087EE68->fn_80018608(user, 0);
             PlayerState_unk state(7);
-            state.m18 = skill->m04;
+            state.m18 = skill->mId;
             static_cast<BattleCharaTask*>(chara)->SetState_unk(state);
         } else if (cmd == 8) {
             AiTarget* t = lbl_8087EE68 != 0 ? lbl_8087EE68->fn_800185B4(user, 0) : 0;
-            if (t != 0 && t->m28 != 0 && t->m28->m04 == 0x4FBD) {
+            if (t != 0 && t->m28 != 0 && t->m28->mId == 0x4FBD) {
                 m54.m94 = 0;
             }
         } else if (cmd == 9) {
@@ -758,7 +758,7 @@ void TacView::fn_805A96D4(CharaTask* chara, int dir) {
         return;
     }
     if (user->mType == 0) {
-        switch (skill->m04) {
+        switch (skill->mId) {
         case 0x1788:
         case 0x1791: {
             TacViewAim_unk aim;
@@ -786,9 +786,9 @@ void TacView::fn_805A96D4(CharaTask* chara, int dir) {
             }
             break;
         }
-    } else if (skill->m04 == 0x4FBB || skill->m04 == 0x1789) {
+    } else if (skill->mId == 0x4FBB || skill->mId == 0x1789) {
         TacViewSetAim_unk(this, 1, chara->mPos, skill->m58, 1);
-    } else if ((fn_8021A888(skill) != 0 || skill->m04 == 0x1788 || skill->m04 == 0x1791) && chara->mType != 2) {
+    } else if ((fn_8021A888(skill) != 0 || skill->mId == 0x1788 || skill->mId == 0x1791) && chara->mType != 2) {
         int count = 0;
         for (EnemyTask* e = EnemyManager::sInstance != 0 ? EnemyManager::sInstance->mHead : 0; e != 0;
              e = e->mNext) {
@@ -1018,7 +1018,7 @@ void TacView::fn_805AA82C(atn::Vector3* pos) {
 // invented)
 static inline HitInfo_unk* TacViewInfoHit_unk(HitInfo_unk* hit, const TacViewSel_unk& sel) {
     if (hit != 0) {
-        switch (hit->m04) {
+        switch (hit->mId) {
         case 7:
         case 10:
         case 13:
@@ -1031,10 +1031,10 @@ static inline HitInfo_unk* TacViewInfoHit_unk(HitInfo_unk* hit, const TacViewSel
             hit = fn_80219E6C(30001);
             break;
         }
-        if (hit->m04 == 0x4EF9) {
+        if (hit->mId == 0x4EF9) {
             hit = fn_80219E6C(30002);
         }
-        if ((hit->m04 == 0x4EEC || hit->m04 == 0x4EED) && sel.mTarget->m08 != 0 && sel.mTarget->m08->mType == 2) {
+        if ((hit->mId == 0x4EEC || hit->mId == 0x4EED) && sel.mTarget->m08 != 0 && sel.mTarget->m08->mType == 2) {
             hit = fn_80219E6C(3007);
         }
         if ((signed char)hit->m02 == 4 || (signed char)hit->m02 == 0) {
@@ -1090,10 +1090,10 @@ void TacView::fn_805AA94C(atn::Vector3* pos, atn::Vector3* move, int free, int r
                 HitInfo_unk* hit = TacViewInfoHit_unk(e->GetHit_unk(), sel);
                 if (hit != 0) {
                     HitInfo_unk* link = e->GetHit_unk();
-                    if (link != 0 && (link->m04 == 0x4EF8 || link->m04 == 0x4EF9)) {
+                    if (link != 0 && (link->mId == 0x4EF8 || link->mId == 0x4EF9)) {
                         link = fn_80219E6C(30000);
                     }
-                    if ((link->m04 == 0x4EEC || link->m04 == 0x4EED) && e->m08 != 0 && e->m08->mType == 2) {
+                    if ((link->mId == 0x4EEC || link->mId == 0x4EED) && e->m08 != 0 && e->m08->mType == 2) {
                         link = fn_80219E6C(3007);
                     }
                     lbl_8087F490->fn_803E4A20((int)hit, (int)link);
@@ -1455,7 +1455,7 @@ void TacView::fn_805ABE74() {
             m54.m74[1] = 0;
             m54.m50[1] = ((chara->mStatus.m0C >> 2) & 1) ^ 1;
             HitInfo_unk* skill = fn_80219E6C(chara->mStatus.m2CC[0].m[0]);
-            if (skill != 0 && skill->m74.m04 > 0.0f) {
+            if (skill != 0 && skill->m74[1] > 0.0f) {
                 m54.m84[1] = 6;
             } else {
                 m54.m84[1] = 5;
@@ -1663,10 +1663,10 @@ void TacView::fn_805AC758() {
             if (skill != 0) {
                 mLayouts.mDirs[i]->MeltTask();
                 atn::D2A_DrawRect text = mLayouts.mDirs[i]->GetRect_unk("TextMain");
-                mLayouts.mDirs[i]->SetValue0_unk("msgLen", fn_8006EF48(lbl_8087EEC8, text.w, (const wchar_t*)((HitInfo_unk*)m54.m54[i])->m08,
+                mLayouts.mDirs[i]->SetValue0_unk("msgLen", fn_8006EF48(lbl_8087EEC8, text.w, (const wchar_t*)((HitInfo_unk*)m54.m54[i])->mName,
                                         0.0f, 1, 1));
-                mLayouts.mDirs[i]->SetText_unk("text", (const wchar_t*)((HitInfo_unk*)m54.m54[i])->m08);
-                mLayouts.mDirs[i]->SetText_unk("textSub", (const wchar_t*)((HitInfo_unk*)m54.m54[i])->m08);
+                mLayouts.mDirs[i]->SetText_unk("text", (const wchar_t*)((HitInfo_unk*)m54.m54[i])->mName);
+                mLayouts.mDirs[i]->SetText_unk("textSub", (const wchar_t*)((HitInfo_unk*)m54.m54[i])->mName);
                 if (i == (int)m54.mObj) {
                     mLayouts.mDirs[i]->SetValue0_unk("skipSelect", 1.0f);
                 } else {
@@ -1694,7 +1694,7 @@ void TacView::fn_805AC758() {
                 HitInfo_unk* skill = (HitInfo_unk*)m54.m54[i];
                 if (skill != 0) {
                     wchar_t text[0x100];
-                    fn_800DD3FC(text, L"%s\xFF1A%s\n", skill->m08, skill->m0C); // inferred: description at 0x0C
+                    fn_800DD3FC(text, L"%s\xFF1A%s\n", skill->mName, skill->mText); // inferred: description at 0x0C
                     lines.push_back(std::basic_string<wchar_t>(text));
                 }
             }

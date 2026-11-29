@@ -390,7 +390,7 @@ void EnemyFieldMagician::vf3C(HitInfo_unk* hit, int) {
         msg->m84 = 2;
         return;
     }
-    if ((unsigned int)(msg->mData->m04 - 0x1FA) <= 2) {
+    if ((unsigned int)(msg->mData->mId - 0x1FA) <= 2) {
         return;
     }
     if (m1608 != 0 && msg->mAttacker != 0) {
@@ -424,7 +424,7 @@ void EnemyFieldMagician::vf3C(HitInfo_unk* hit, int) {
             if (PSVECDotProduct(&dir, &back) >= 0.0f) {
                 bool weak = m160C > 0;
                 bool through = false;
-                if (msg->mData->m01 == 1 && msg->mData->m74.m08 < 0.1f) {
+                if (msg->mData->mKind == 1 && msg->mData->m74[2] < 0.1f) {
                     m14B0[0].mFlags &= ~1;
                     m14B0[1].mFlags |= 1;
                     m160C = m1628;
@@ -441,7 +441,7 @@ void EnemyFieldMagician::vf3C(HitInfo_unk* hit, int) {
                         lbl_8087F430->fn_80370AE4(flag, 1);
                     }
                 }
-                if (weak && msg->mData->m01 == 0) {
+                if (weak && msg->mData->mKind == 0) {
                     through = true;
                 }
                 if (!through) {

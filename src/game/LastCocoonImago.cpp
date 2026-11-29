@@ -374,7 +374,7 @@ void LastCocoonImago::vf10() {
 
 void LastCocoonImago::vf3C(HitInfo_unk* hit, int) {
     HitMsg_unk* msg = (HitMsg_unk*)hit;
-    if (m58C == 12 && msg->mData->m04 != 0x5BC) {
+    if (m58C == 12 && msg->mData->mId != 0x5BC) {
         return;
     }
     // inferred: HitMsg_unk+0x40 is the index of the part hit (as in game/Em205Ogre.cpp)
@@ -472,7 +472,7 @@ void LastCocoonImago::vf40(HitInfo_unk* hit) {
         fn_8045EB60();
         return;
     }
-    if (msg->mData->m04 == 0x1791) {
+    if (msg->mData->mId == 0x1791) {
         atn::Vector3 dir = msg->m28 * 0.5f;
         if (m18EC != 0) {
             if (lbl_8087F430->fn_80370A78(0xCF) == 0) {

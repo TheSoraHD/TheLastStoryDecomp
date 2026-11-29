@@ -391,10 +391,10 @@ void Em101ElderZesyaSecond::vf3C(HitInfo_unk* hit, int) {
     if (m1554 != 0) {
         if (msg->mAttacker != 0 && msg->mData != 0) {
             int ok = 0;
-            if (m15D4 == 0 && msg->mData->m74.m0C > 0.0f) {
+            if (m15D4 == 0 && msg->mData->m74[3] > 0.0f) {
                 ok = 1;
             }
-            if (m15D4 == 1 && msg->mData->m74.m00 > 0.0f) {
+            if (m15D4 == 1 && msg->mData->m74[0] > 0.0f) {
                 ok = 1;
             }
             if (ok != 0) {
@@ -680,10 +680,10 @@ int Em101ElderZesyaSecond::fn_8025C7A8(atn::Vector3* pos, float* rot) {
 int Em101ElderZesyaSecond::vf4C(void* attacker, HitInfo_unk* hit, int arg, const atn::Vector3* dir) {
     if (m1554 != 0 && hit != 0) {
         int ok = 0;
-        if (m15D4 == 0 && hit->m74.m0C > 0.0f) {
+        if (m15D4 == 0 && hit->m74[3] > 0.0f) {
             ok = 1;
         }
-        if (m15D4 == 1 && hit->m74.m00 > 0.0f) {
+        if (m15D4 == 1 && hit->m74[0] > 0.0f) {
             ok = 1;
         }
         if (ok == 0) {

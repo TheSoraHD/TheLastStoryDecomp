@@ -6939,7 +6939,7 @@ extern "C" void fn_804EB934(int id, CharaTask* chara, void* arg) {
         unsigned short target = fn_804EAEE0(fn_800F7F90(), calc->m04) >> 16;
         NetMsgI_unk<PPMsgCalc_unk, 15> msg(0x1023);
         PPMsgCalc_unk* data = &msg.mData;
-        data->mHitId = calc->m08->m04;
+        data->mHitId = calc->m08->mId;
         data->mFlags = calc->m94 | 0x10000000;
         data->m08_0 = calc->m44;
         data->m08_1 = calc->m3C;
@@ -7030,7 +7030,7 @@ extern "C" void fn_804EB934(int id, CharaTask* chara, void* arg) {
         int big = 0;
         HitInfo_unk* hit = fn_80219E6C(ev->mHitId);
         if (hit != 0) {
-            if ((hit->m01 != 1 && hit->m01 != 0) || hit->m6C > 0 || hit->m70 > 0) {
+            if ((hit->mKind != 1 && hit->mKind != 0) || hit->m6C > 0 || hit->m70 > 0) {
                 big = 1;
             }
         }
@@ -8186,7 +8186,7 @@ extern "C" void fn_804EFF74(PPPlayer_unk* player, unsigned int type) {
                 target->fn_8016D0A0(1);
             }
             int apply = 1;
-            if (hit->m04 != 0x147) {
+            if (hit->mId != 0x147) {
                 if (attacker != 0) {
                     target->fn_80150460(attacker, data->mCombo);
                 }
@@ -8194,10 +8194,10 @@ extern "C" void fn_804EFF74(PPPlayer_unk* player, unsigned int type) {
                 DamageParam_unk param;
                 param.mCombo = target->mFE4;
                 param.mRate = data->mRate;
-                if (target->mStatus.IsState_unk(0x20) && hit->m04 != 0x2711) {
+                if (target->mStatus.IsState_unk(0x20) && hit->mId != 0x2711) {
                     apply = 0;
                 }
-                if ((target->mStatus.m14 & 1u) == 1 && !fn_8021A8D0(hit) && (hit->m04 == 0x142 || hit->m04 == 0x131)) {
+                if ((target->mStatus.m14 & 1u) == 1 && !fn_8021A8D0(hit) && (hit->mId == 0x142 || hit->mId == 0x131)) {
                     apply = 0;
                 }
                 if (apply) {
@@ -8259,8 +8259,8 @@ extern "C" void fn_804EFF74(PPPlayer_unk* player, unsigned int type) {
                 PSMTXMultVec(m, &front, &front);
                 target->fn_801681B0(atn::Vector3(-front.x, -front.y, -front.z), 0, (hit->mAC >> 9) & 1);
             }
-            if (apply && lbl_8087F048 != 0 && (hit->mAC & 0x80000) != 0x80000 && hit->m01 != 6 && hit->m01 != 5 &&
-                hit->m01 != 3 && hit->m04 != 0x1774 && hit->m04 != 0x4FCC) {
+            if (apply && lbl_8087F048 != 0 && (hit->mAC & 0x80000) != 0x80000 && hit->mKind != 6 && hit->mKind != 5 &&
+                hit->mKind != 3 && hit->mId != 0x1774 && hit->mId != 0x4FCC) {
                 fn_8013A194()->fn_80108C10(&result, target->vfAC(), attacker, 0, flags, 0);
             }
         }

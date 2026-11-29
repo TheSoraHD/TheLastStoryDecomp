@@ -987,8 +987,8 @@ public:
         CharaHit_unk* hits = m12D0.mData;
         for (unsigned int i = 0; i < m12D0.mSize; i++) {
             HitInfo_unk* hit = hits[i].mHit;
-            if ((hit->mAC & 0x04000000) == 0x04000000 && hit->m04 > 0) {
-                return fn_80219E6C(hit->m04);
+            if ((hit->mAC & 0x04000000) == 0x04000000 && hit->mId > 0) {
+                return fn_80219E6C(hit->mId);
             }
         }
         return 0;
@@ -997,8 +997,8 @@ public:
         CharaHit_unk* hits = m12D0.mData;
         for (unsigned int i = 0; i < m12D0.mSize; i++) {
             HitInfo_unk* hit = hits[i].mHit;
-            if (hit->m04 == id) {
-                return fn_80219E6C(hit->m04);
+            if (hit->mId == id) {
+                return fn_80219E6C(hit->mId);
             }
         }
         return 0;
@@ -1008,8 +1008,8 @@ public:
     HitInfo_unk* FindHit_unk(int id, unsigned int flags) {
         CharaHit_unk* hit = m12D0.mData;
         for (unsigned int i = 0; i < m12D0.mSize; i++) {
-            if ((id <= 0 || hit->mHit->m04 == id) && (flags == 0 || flags == (flags & hit->mHit->mAC))) {
-                int bullet = hit->mHit->m04;
+            if ((id <= 0 || hit->mHit->mId == id) && (flags == 0 || flags == (flags & hit->mHit->mAC))) {
+                int bullet = hit->mHit->mId;
                 if (bullet > 0) {
                     return fn_80219E6C(bullet);
                 }

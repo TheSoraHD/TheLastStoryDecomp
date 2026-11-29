@@ -244,7 +244,7 @@ int Em309GhoulSimple::vf10C(HitMsg_unk* msg) {
         return 0;
     }
     if (m58C == 13) {
-        if (msg->mData != 0 && msg->mData->m04 == 0x658) {
+        if (msg->mData != 0 && msg->mData->mId == 0x658) {
             msg->m10 *= 0.0f;
             msg->m0C |= 0x80;
             return 1;
@@ -279,7 +279,7 @@ void Em309GhoulSimple::vf40(HitInfo_unk* hit) {
         vf100(2);
         return;
     }
-    if (msg->mData != 0 && msg->mData->m04 == 0xCB) {
+    if (msg->mData != 0 && msg->mData->mId == 0xCB) {
         atn::Vector3 dir = msg->m10;
         dir.y = 0.0f;
         if (!((float)__fabs(PSVECSquareMag(&dir)) < 1.1920929e-7f)) {
@@ -290,7 +290,7 @@ void Em309GhoulSimple::vf40(HitInfo_unk* hit) {
         vfFC();
         vf100(12);
     }
-    if (m58C == 13 && msg->mData != 0 && msg->mData->m04 == 0x658) {
+    if (m58C == 13 && msg->mData != 0 && msg->mData->mId == 0x658) {
         fn_805A4A1C((SpecialFlag_unk*)&m1560, 1);
         m1570 = 1;
     }

@@ -423,7 +423,7 @@ void Em005DoppelGanger::vf10() {
         }
         for (int i = 0; i < 32; i++) {
             SkillEffect* b = lbl_8087F9E8->GetBullet_unk(i);
-            if (b->IsActive_unk() && (b->m08 == 0 || b->m08->mType != 2) && b->m04 != 0 && b->m04->m01 == 4) {
+            if (b->IsActive_unk() && (b->m08 == 0 || b->m08->mType != 2) && b->m04 != 0 && b->m04->mKind == 4) {
                 if (b->m10.z > sOffsetB_unk.z) {
                     atn::EfpFile* efp = fn_800EFC64(b->m04->mB0);
                     if (efp != 0) {
@@ -740,7 +740,7 @@ void Em005DoppelGanger::vf3C(HitInfo_unk* hit, int) {
         } else {
             HitInfo_unk* data = msg->mData;
             if (data != 0) {
-                int id = data->m04;
+                int id = data->mId;
                 if (id == 200) {
                     m14B4 = 0;
                     m14B8 = 0;
@@ -1046,7 +1046,7 @@ int ControlCall::vf0C() {
     SkillEffect* bullet = 0;
     for (int i = 0; i < 32; i++) {
         SkillEffect* b = lbl_8087F9E8->GetBullet_unk(i);
-        if (b->IsActive_unk() && b->m08 == chara && b->m04 != 0 && b->m04->m01 == 5) {
+        if (b->IsActive_unk() && b->m08 == chara && b->m04 != 0 && b->m04->mKind == 5) {
             bullet = b;
             break;
         }

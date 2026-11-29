@@ -338,7 +338,7 @@ int Arms::fn_80044FBC(ArmsCond_unk* cond, int a, int b, unsigned int flags, Char
         if (state == 6 && (sub == 11 || (sub >= 75 && sub <= 81))) {
             return 1;
         }
-        if (hit != 0 && hit->m04 == 0x4C0) {
+        if (hit != 0 && hit->mId == 0x4C0) {
             return 1;
         }
         break;
@@ -347,7 +347,7 @@ int Arms::fn_80044FBC(ArmsCond_unk* cond, int a, int b, unsigned int flags, Char
             if (state == 6 && ((sub >= 75 && sub <= 81) || sub == 11)) {
                 break;
             }
-            if (hit != 0 && hit->m04 == 0x4C0) {
+            if (hit != 0 && hit->mId == 0x4C0) {
                 break;
             }
             return 1;
@@ -479,7 +479,7 @@ int Arms::fn_80044FBC(ArmsCond_unk* cond, int a, int b, unsigned int flags, Char
         }
         break;
     case 23:
-        if (hit != 0 && ((hit->m04 >= 0x1FA && hit->m04 <= 0x1FC) || (hit->m04 >= 0x204 && hit->m04 <= 0x206))) {
+        if (hit != 0 && ((hit->mId >= 0x1FA && hit->mId <= 0x1FC) || (hit->mId >= 0x204 && hit->mId <= 0x206))) {
             return 1;
         }
         break;
@@ -543,7 +543,7 @@ int Arms::fn_80045510(ArmsCond_unk* cond, CharaTask* chara) {
             if (h.m04 != 0) {
                 hit = (HitInfo_unk*)h.m04;
             }
-            if (hit != 0 && hit->m9C >= 50) {
+            if (hit != 0 && hit->m98[1] >= 50) {
                 return 1;
             }
         }

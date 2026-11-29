@@ -15,7 +15,7 @@ extern "C" void* fn_8006BA8C(const char* path, unsigned long* size, int flag); /
 static const char sTextFileNameStr[] = "/boot/skill_param_text_xx.u16";
 static const char* const sTextFileName = sTextFileNameStr; // inferred: .rodata array + .sdata2 pointer
 
-static SkillParam_unk* sEntries;
+static HitInfo_unk* sEntries;
 static int sCount;
 static char* sBuf;
 static wchar_t* sTexts;
@@ -41,7 +41,7 @@ extern "C" void fn_8021996C() {
             sCount++;
         }
     }
-    sEntries = new ((MemoryTag)1, "", "", 0) SkillParam_unk[sCount];
+    sEntries = new ((MemoryTag)1, "", "", 0) HitInfo_unk[sCount];
     sBuf = new ((MemoryTag)1, "", "", 0) char[a];
     csv.SetData((const char*)data, size);
     csv.fn_8005BBF8();
@@ -50,7 +50,7 @@ extern "C" void fn_8021996C() {
     int i = 0;
     id = csv.mField + 2;
     while (csv.fn_8005BBF8() != 0) {
-        SkillParam_unk* entry = &sEntries[i];
+        HitInfo_unk* entry = &sEntries[i];
         entry->m00 = 0;
         fn_80219F84(entry, &csv, version, sBuf, sTexts, &a, &b);
         entry->mBC = atoi(csv.fn_8005B9CC());
@@ -110,7 +110,7 @@ extern "C" void fn_80219C30() {
 }
 
 // inferred: bullet/skill data by id (0 if there is none)
-extern "C" SkillParam_unk* fn_80219E6C(int id) {
+extern "C" HitInfo_unk* fn_80219E6C(int id) {
     for (int i = 0; i < sCount; i++) {
         if (id == sEntries[i].mId) {
             return &sEntries[i];
@@ -119,7 +119,7 @@ extern "C" SkillParam_unk* fn_80219E6C(int id) {
     return 0;
 }
 
-extern "C" SkillParam_unk* fn_80219EB4() {
+extern "C" HitInfo_unk* fn_80219EB4() {
     return sEntries;
 }
 
@@ -127,7 +127,7 @@ extern "C" int fn_80219EBC() {
     return sCount;
 }
 
-SkillParam_unk::SkillParam_unk() {
+HitInfo_unk::HitInfo_unk() {
     mBC = 0;
     mC0 = 0;
     mC4 = 1;

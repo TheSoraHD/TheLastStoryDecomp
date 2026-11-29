@@ -282,7 +282,7 @@ void Em202_01_BSpider::vf3C(HitInfo_unk* hit, int) {
     if ((flags & 0x80000) != 0x80000 && (flags & 0x1000000) != 0x1000000) {
         down = false;
     }
-    if (!down && m58C != 13 && msg->mData->m01 != 1) {
+    if (!down && m58C != 13 && msg->mData->mKind != 1) {
         int guard = 0;
         float dot = FrontDot_unk(this, msg->m1C);
         if (m58C - 9U <= 1) {
@@ -322,7 +322,7 @@ void Em202_01_BSpider::vf40(HitInfo_unk* hit) {
         fn_80272660();
         return;
     }
-    if (msg->mData != 0 && msg->mData->m04 == 0x1791) {
+    if (msg->mData != 0 && msg->mData->mId == 0x1791) {
         m14B4 = 0;
         m590 = lbl_8087F048->fn_800F8548();
         m58C = 14;

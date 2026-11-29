@@ -374,7 +374,7 @@ void Em403WarLion::vf14() {
 
 void Em403WarLion::vf3C(HitInfo_unk* hit, int) {
     HitMsg_unk* msg = (HitMsg_unk*)hit;
-    if (msg->mData->m04 == 10000) {
+    if (msg->mData->mId == 10000) {
         fn_80151448(msg);
         vf40(hit);
         return;
@@ -382,7 +382,7 @@ void Em403WarLion::vf3C(HitInfo_unk* hit, int) {
     if (m58C == 9 || m58C == 10 || m58C == 19 || m58C == 17 || m58C == 16 || m58C == 20) {
         msg->m10 *= 0.0f;
     }
-    if (msg->mData->m04 == 0xD0) {
+    if (msg->mData->mId == 0xD0) {
         fn_80151448(msg);
         vf40(hit);
         return;
@@ -1586,7 +1586,7 @@ int Em403WarLion::fn_80329ED8(int* count, atn::Vector3* pos, float* angle) {
             rot = c->mRot.y;
             break;
         } else if (c->m560 == 30) {
-            if (c->m638 == 0 || c->m638->m01 != 1) {
+            if (c->m638 == 0 || c->m638->mKind != 1) {
                 continue;
             }
             atn::Vector3 dir = c->fn_80158E1C().GetNormalize();

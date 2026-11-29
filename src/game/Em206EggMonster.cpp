@@ -570,7 +570,7 @@ void Em206EggMonster::vf3C(HitInfo_unk* hit, int) {
         return;
     }
     msg->m10 *= 0.0f;
-    if (msg->mData->m01 == 1 && *(int*)&msg->m3C[4] == 1 && msg->mData->m04 != 0x4E88) {
+    if (msg->mData->mKind == 1 && *(int*)&msg->m3C[4] == 1 && msg->mData->mId != 0x4E88) {
         fn_8017A300(m1708);
         if (lbl_8087F430->fn_80370A78(0xFC) == 0 && m15F4 == 0) {
             msg->m0C |= 0x200000;

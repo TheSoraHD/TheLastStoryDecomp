@@ -594,7 +594,7 @@ void CharaStatus::fn_8012DF7C(int damage, unsigned int flags, HitInfo_unk* hit) 
     int noBit21 = 0;
     int power = 0;
     if (hit != 0) {
-        kind2 = hit->m01 == 2;
+        kind2 = hit->mKind == 2;
         bit8 = (hit->mAC >> 8) & 1;
         bit9 = (hit->mAC >> 9) & 1;
         noBit21 = (hit->mAC & 0x200000) != 0x200000;
@@ -633,7 +633,7 @@ void CharaStatus::fn_8012DF7C(int damage, unsigned int flags, HitInfo_unk* hit) 
 // inferred: percentages of a hit applied to mParamB; name invented
 inline void CharaStatus::ApplyRates_unk(HitInfo_unk* hit) {
     float rateB;
-    float rateA = (float)hit->m98 / 100.0f;
+    float rateA = (float)hit->m98[0] / 100.0f;
     rateB = rateA;
     if ((hit->mAC & 0x20) == 0x20) {
         rateA = 0.0f;
@@ -643,7 +643,7 @@ inline void CharaStatus::ApplyRates_unk(HitInfo_unk* hit) {
     }
     mParamB.m00 += mParamB.m00 * rateA;
     mParamB.m04 += mParamB.m04 * rateB;
-    float rateC = (float)hit->m9C / 100.0f;
+    float rateC = (float)hit->m98[1] / 100.0f;
     mParamB.m08 += mParamB.m08 * rateC;
     mParamB.m0C += mParamB.m0C * rateC;
     m14 |= hit->mAC;
@@ -654,16 +654,16 @@ void CharaStatus::fn_8012E244(HitInfo_unk* hit) {
         ApplyRates_unk(hit);
         return;
     }
-    if ((float)hit->mA0 < 0.0f) {
+    if ((float)hit->m98[2] < 0.0f) {
         if ((mChara->m5C->mParam.m9C & 0x40000) == 0x40000) {
             mParamB.m8C -= 0.0001f;
         } else if (fn_80040588(&hit->m74, this, 0) <= 0.0f) {
-            mParamB.m8C += (float)hit->mA0 / 100.0f;
+            mParamB.m8C += (float)hit->m98[2] / 100.0f;
         }
     } else {
-        mParamB.m8C += (float)hit->mA0 / 100.0f;
+        mParamB.m8C += (float)hit->m98[2] / 100.0f;
     }
-    mParamB.m90 += (float)hit->mA4 / 100.0f;
+    mParamB.m90 += (float)hit->m98[3] / 100.0f;
     ApplyRates_unk(hit);
     int flag = 0;
     if (fn_8021A8D0(hit)) {
@@ -696,7 +696,7 @@ void CharaStatus::fn_8012E540() {
             FixedArray_unk<CharaHit_unk, 8>& hits = mChara->m12D0;
             CharaTask* effect = 0;
             for (CharaHit_unk* it = hits.begin(); it != hits.end(); it++) {
-                if (fn_8021A960(it->mHit) && it->mHit->mA0 < 0.0f && (it->mHit->mAC & 0x20) == 0x20) {
+                if (fn_8021A960(it->mHit) && it->mHit->m98[2] < 0.0f && (it->mHit->mAC & 0x20) == 0x20) {
                     effect = it->m10;
                     break;
                 }
