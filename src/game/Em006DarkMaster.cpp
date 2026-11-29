@@ -14,13 +14,7 @@ extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: length
 extern "C" GameTask* lbl_8087F430;
 
-// inferred: servant of the master (enemy of kind 42); its master is at 0x14D4
-struct DarkServant_unk : public EnemyTask {
-    unsigned char m14B0[0x14D4 - 0x14B0];
-    Em006DarkMaster* mMaster;
-};
-extern "C" int fn_8030E490(EnemyTask* servant); // inferred: nonzero once the servant is down
-extern "C" void fn_8030E4AC(EnemyTask* servant);
+#include "game/Em312DarkServant.h" // the servants (enemies of kind 42), their master at m14D4
 extern "C" void fn_8030E530(EnemyTask* servant);
 
 // inferred: normalizes unless the vector is (almost) zero; name invented (as in gmk/WaterLevel.cpp)
@@ -95,8 +89,8 @@ void Em006DarkMaster::fn_802549C8() {
         m14D4 = 0;
         if (EnemyManager::sInstance != 0) {
             for (unsigned int i = 0; i < m14D8.mSize; i++) {
-                DarkServant_unk* e = (DarkServant_unk*)m14D8.mData[i];
-                if (e->mMaster == this && e->CanAct_unk() && fn_8030E490(e) == 0) {
+                Em312DarkServant* e = (Em312DarkServant*)m14D8.mData[i];
+                if (e->m14D4 == this && e->CanAct_unk() && fn_8030E490(e) == 0) {
                     m14D4++;
                 }
             }
@@ -138,8 +132,8 @@ void Em006DarkMaster::vf40(HitInfo_unk* hit) {
     if (m58C != 9 || (msg->mAttacker != 0 && fn_80219558(msg->mAttacker->m50) == 0)) {
         if (m58C == 9) {
             for (unsigned int i = 0; i < m14D8.mSize; i++) {
-                DarkServant_unk* e = (DarkServant_unk*)m14D8.mData[i];
-                if (e->mMaster == this && e->CanAct_unk() && fn_8030E490(e) != 0) {
+                Em312DarkServant* e = (Em312DarkServant*)m14D8.mData[i];
+                if (e->m14D4 == this && e->CanAct_unk() && fn_8030E490(e) != 0) {
                     fn_8030E530(e);
                 }
             }
@@ -147,8 +141,8 @@ void Em006DarkMaster::vf40(HitInfo_unk* hit) {
         }
         if ((mStatus.m0C & 4) == 4) {
             for (unsigned int i = 0; i < m14D8.mSize; i++) {
-                DarkServant_unk* e = (DarkServant_unk*)m14D8.mData[i];
-                if (e->mMaster == this && e->CanAct_unk()) {
+                Em312DarkServant* e = (Em312DarkServant*)m14D8.mData[i];
+                if (e->m14D4 == this && e->CanAct_unk()) {
                     fn_8030E4AC(e);
                 }
             }
