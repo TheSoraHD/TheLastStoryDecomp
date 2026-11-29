@@ -1,4 +1,5 @@
 #include "atn/SoundRef.h"
+#include "atn/AudioDevice.h"
 #include "atn/SoundManager.h"
 #include "atn/DrawHelper.h"
 #include "math/Vec.h"
@@ -8,17 +9,16 @@
 
 extern "C" char lbl_807C7030[];
 
-extern "C" atn::SoundEngine_unk* lbl_8087EE90;
 // inferred: functions of the audio device (atn/AudioDevice.cpp)
-extern "C" void fn_80047C74(atn::SoundEngine_unk* engine);
-extern "C" void fn_80047D20(atn::SoundEngine_unk* engine);
-extern "C" int fn_800499D0(atn::SoundEngine_unk* engine);               // output mode
-extern "C" void fn_800499F4(atn::SoundEngine_unk* engine, int mode);
-extern "C" float fn_80049A28(atn::SoundEngine_unk* engine);             // master volume
-extern "C" void fn_80049AAC(atn::SoundEngine_unk* engine, float volume);
-extern "C" int fn_80049B2C(atn::SoundEngine_unk* engine, unsigned int id); // the sound is a stream
-extern "C" void fn_8004A388(atn::SoundEngine_unk* engine, int compressor);
-extern "C" void fn_8004A660(atn::SoundEngine_unk* engine);
+extern "C" void fn_80047C74(atn::AudioDevice* engine);
+extern "C" void fn_80047D20(atn::AudioDevice* engine);
+extern "C" int fn_800499D0(atn::AudioDevice* engine);               // output mode
+extern "C" void fn_800499F4(atn::AudioDevice* engine, int mode);
+extern "C" float fn_80049A28(atn::AudioDevice* engine);             // master volume
+extern "C" void fn_80049AAC(atn::AudioDevice* engine, float volume);
+extern "C" int fn_80049B2C(atn::AudioDevice* engine, unsigned int id); // the sound is a stream
+extern "C" void fn_8004A388(atn::AudioDevice* engine, int compressor);
+extern "C" void fn_8004A660(atn::AudioDevice* engine);
 // inferred: debug menu entries
 // The callback and its argument are pointers passed as integers: long gives the same code as int
 // and holds a pointer in a 64-bit build (PC port).
@@ -473,16 +473,16 @@ void SoundManager::fn_800CECF0() {
     }
     if (mDebugLevel == 5) {
         x = 10.0f;
-        SoundEngine_unk* engine = lbl_8087EE90;
+        AudioDevice* engine = lbl_8087EE90;
         unsigned int color = -1;
         y = 20.0f;
         char line[0x100];
         unsigned int i = 0;
         unsigned int off = 0; // inferred: byte offset of the bank name (0x54 bytes each)
-        if (engine->mBankCount != 0) {
+        if (engine->mBanks.mSize != 0) {
             color = -1;
-            for (; i < engine->mBankCount; i++, off += 0x54) {
-                sprintf(line, "%02d: %s\0", i, engine->mBanks + off);
+            for (; i < engine->mBanks.mSize; i++, off += 0x54) {
+                sprintf(line, "%02d: %s\0", i, (const char*)engine->mBanks.mData + off);
                 lbl_8087EEB0->fn_800616C0(x, y, z, h, h, line, -1, 0.0f, 1, 1, 0);
                 y += h;
             }

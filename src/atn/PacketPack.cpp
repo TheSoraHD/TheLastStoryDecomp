@@ -2,6 +2,7 @@
 // atn::net::PacketPack methods themselves are in atn/PPDATAU.cpp. One translation unit: a single
 // string pool and a single .sdata2 pool for the whole range (see docs/auto-20261102.md).
 #include "atn/Task.h"
+#include "atn/AudioDevice.h"
 #include "math/VecAssign_unk.h"
 #include "atn/Model_unk.h"
 #include "atn/Keyboard.h"
@@ -2133,7 +2134,6 @@ extern "C" void fn_804EB934(int id, CharaTask* chara, void* arg); // inferred: l
 extern "C" void fn_804F60D4(void* arg, void* value);
 extern "C" void fn_804F60D8(void* arg, void* value);
 extern "C" void fn_804F60DC(void* arg, void* value);
-extern "C" atn::SoundEngine_unk* lbl_8087EE90; // inferred: sound engine (atn/SoundCore.h)
 extern "C" int fn_8004829C(void* sound, const char** groups, int count); // inferred: loads sound groups
 namespace atn {
 namespace net {

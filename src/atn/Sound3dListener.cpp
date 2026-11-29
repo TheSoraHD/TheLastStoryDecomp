@@ -1,21 +1,21 @@
 #include "math/Vec.h"
+#include "atn/AudioDevice.h"
 
 #include "atn/SoundCore.h"
 #include "atn/DebugMessages_unk.h"
 
-extern "C" atn::SoundEngine_unk* lbl_8087EE90;
 
-// inferred: engine functions (atn/SoundEngine_unk); names unknown
-extern "C" unsigned int fn_80049B74(atn::SoundEngine_unk* engine, const char* label); // sound id of a label (0: none)
-extern "C" void fn_80049E3C(atn::SoundEngine_unk* engine, unsigned int id);
-extern "C" int fn_80049AE4(atn::SoundEngine_unk* engine, nw4r::snd::SoundHandle* handle, unsigned int id, void* info);
-extern "C" int fn_80049B08(atn::SoundEngine_unk* engine, nw4r::snd::SoundHandle* handle, unsigned int id, void* info);
-extern "C" const char* fn_80049CDC(atn::SoundEngine_unk* engine, unsigned int id); // label of a sound id
-extern "C" int fn_80049B2C(atn::SoundEngine_unk* engine, unsigned int id);
+// inferred: engine functions (atn::AudioDevice); names unknown
+extern "C" unsigned int fn_80049B74(atn::AudioDevice* engine, const char* label); // sound id of a label (0: none)
+extern "C" void fn_80049E3C(atn::AudioDevice* engine, unsigned int id);
+extern "C" int fn_80049AE4(atn::AudioDevice* engine, nw4r::snd::SoundHandle* handle, unsigned int id, void* info);
+extern "C" int fn_80049B08(atn::AudioDevice* engine, nw4r::snd::SoundHandle* handle, unsigned int id, void* info);
+extern "C" const char* fn_80049CDC(atn::AudioDevice* engine, unsigned int id); // label of a sound id
+extern "C" int fn_80049B2C(atn::AudioDevice* engine, unsigned int id);
 
 inline atn::Sound3dActor::Sound3dActor()
-    : mActor(*reinterpret_cast<nw4r::snd::SoundArchivePlayer*>(lbl_8087EE90->mPlayer),
-             *reinterpret_cast<nw4r::snd::Sound3DManager*>(&lbl_8087EE90->m364)) {}
+    : mActor(lbl_8087EE90->mPlayer,
+             lbl_8087EE90->m364) {}
 
 
 // inferred: nw4r::snd::SoundStartable::StartResult names

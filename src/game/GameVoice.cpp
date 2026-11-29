@@ -1,4 +1,5 @@
 #include "Event/Manager.h"
+#include "atn/AudioDevice.h"
 #include "math/VecAssign_unk.h"
 #include "game/GameVoice.h"
 #include "game/GameTask.h"
@@ -19,21 +20,20 @@ extern "C" int rand();
 extern "C" PlayerManager* lbl_8087F8A0; // inferred: the party
 extern "C" GameConfig_unk* lbl_8087F0A8;
 
-extern "C" atn::SoundEngine_unk* lbl_8087EE90;
-extern "C" unsigned int fn_80049B74(atn::SoundEngine_unk* engine, const char* name); // inferred: sound id of a name
-extern "C" const char* fn_80049CDC(atn::SoundEngine_unk* engine, unsigned int id);   // inferred: name of a sound id
+extern "C" unsigned int fn_80049B74(atn::AudioDevice* engine, const char* name); // inferred: sound id of a name
+extern "C" const char* fn_80049CDC(atn::AudioDevice* engine, unsigned int id);   // inferred: name of a sound id
 extern "C" int fn_800CB4EC(atn::SoundRef* sound);  // inferred: the sound is being prepared
 extern "C" bool fn_800CB58C(atn::SoundRef* sound); // inferred: the sound is playing
 extern "C" int fn_800CB6F8(atn::SoundRef* sound);  // inferred: sound id
 extern "C" int fn_8006AA20(const char* path);
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume); // inferred: 3D sound
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: 2D sound
-extern "C" int fn_80049B2C(atn::SoundEngine_unk* engine, unsigned int id); // inferred: the sound is a voice of the stream bank       // inferred: the file exists
+extern "C" int fn_80049B2C(atn::AudioDevice* engine, unsigned int id); // inferred: the sound is a voice of the stream bank       // inferred: the file exists
 extern "C" void fn_800CB504(atn::SoundRef* sound);  // inferred: starts the prepared sound
 extern "C" void fn_800CB6E4(atn::SoundRef* sound, const void* pos); // inferred: sets the position
 extern "C" void fn_800CB5B4(atn::SoundRef* sound, float volume, int frames); // inferred: sets the volume
 extern "C" void fn_800CB654(atn::SoundRef* sound, float a, float b, float c); // inferred: sets the effect sends
-extern "C" int fn_80049C3C(atn::SoundEngine_unk* engine, const char* name);  // inferred: the sound has no effects
+extern "C" int fn_80049C3C(atn::AudioDevice* engine, const char* name);  // inferred: the sound has no effects
 
 
 // inferred: one line of the voice table of the characters (CharaTask::m7C; db/VoiceTable, see
@@ -229,7 +229,7 @@ void GameVoiceChannel_unk::CheckPrepared_unk(const char* name) {
         if (id != fn_800CB6F8(&mSound)) {
             if (lbl_8087EEB8 != 0) {
                 char buf[0x100];
-                atn::SoundEngine_unk* engine = lbl_8087EE90;
+                atn::AudioDevice* engine = lbl_8087EE90;
                 const char* label = fn_80049CDC(engine, fn_800CB6F8(&mSound));
                 sprintf(buf, "SoundWarning: cannot match [%d:%s] with prepared voice [%d:%s]\0", id, name,
                         fn_800CB6F8(&mSound), label);
@@ -248,7 +248,7 @@ void GameVoiceChannel_unk::CheckPreparedId_unk(unsigned int id) {
             if (lbl_8087EEB8 != 0) {
                 char buf[0x100];
                 const char* name = fn_80049CDC(lbl_8087EE90, id);
-                atn::SoundEngine_unk* engine = lbl_8087EE90;
+                atn::AudioDevice* engine = lbl_8087EE90;
                 const char* label = fn_80049CDC(engine, fn_800CB6F8(&mSound));
                 sprintf(buf, "SoundWarning: cannot match [%d:%s] with prepared voice [%d:%s]\0", id, name,
                         fn_800CB6F8(&mSound), label);
@@ -405,7 +405,7 @@ atn::SoundRef GameVoice::fn_803EA09C(CharaTask* chara, const char* name, int at,
     channel->CheckPrepared_unk(name);
     if (!channel->mPlaying) {
         channel->Stop_unk(0);
-        atn::SoundEngine_unk* engine = lbl_8087EE90;
+        atn::AudioDevice* engine = lbl_8087EE90;
         if (fn_80049B2C(engine, fn_80049B74(engine, name))) {
             if (at != 0 && chara != 0) {
                 const atn::Vector3* pos = &chara->mPos;
@@ -697,7 +697,7 @@ void GameVoice::StopInvalid_unk() {
         if (channel.mPlaying && channel.mSound.mPtr == 0) {
             if (lbl_8087EEB8 != 0) {
                 char buf[0x100];
-                atn::SoundEngine_unk* engine = lbl_8087EE90;
+                atn::AudioDevice* engine = lbl_8087EE90;
                 const char* label = fn_80049CDC(engine, fn_800CB6F8(&channel.mSound));
                 sprintf(buf, "SoundWarning: stopped invalid prepared voice [%d:%s]", fn_800CB6F8(&channel.mSound), label);
                 lbl_8087EEB8->fn_800697D8(buf);

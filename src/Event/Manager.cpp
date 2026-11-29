@@ -2,6 +2,7 @@
 // packed together in .rodata). SequenceRoot is declared first: vtables are emitted in reverse
 // declaration order.
 #include "db/MapIdTable_unk.h"
+#include "atn/AudioDevice.h"
 #include "game/BattleTask.h"
 #include "game/GameTask.h"
 #include "Event/SequenceRoot.h"
@@ -92,9 +93,9 @@ extern "C" void fn_800C3094(const char* group); // inferred: loads a sound group
 struct DialogTextMgr_unk;
 extern "C" DialogTextMgr_unk* lbl_8087F008;                     // inferred: text renderer (Event/Dialog.cpp)
 extern "C" void fn_800DAA3C(DialogTextMgr_unk* mgr, int arg);
-extern "C" void fn_8004895C(atn::SoundEngine_unk* sound);
-extern "C" void fn_80049654(atn::SoundEngine_unk* sound);
-extern "C" void fn_8004829C(atn::SoundEngine_unk* sound, const char** groups, int count);
+extern "C" void fn_8004895C(atn::AudioDevice* sound);
+extern "C" void fn_80049654(atn::AudioDevice* sound);
+extern "C" void fn_8004829C(atn::AudioDevice* sound, const char** groups, int count);
 extern "C" PlayerManager* lbl_8087F8A0; // inferred: the party
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: plays a sound
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
@@ -103,7 +104,7 @@ extern "C" Event::Manager* fn_8000DB1C();        // inferred: returns lbl_8087F5
 extern "C" void* fn_805381B8(void* action); // inferred: cut of the action (Event/Node.cpp)
 extern "C" void* fn_805381DC(void* action); // inferred: sequence of the action (Event/Node.cpp)
 extern "C" int fn_800CB6F8(atn::SoundRef* sound);                         // inferred: sound id
-extern "C" unsigned int fn_80049B74(atn::SoundEngine_unk* engine, const char* name); // inferred: id of a name
+extern "C" unsigned int fn_80049B74(atn::AudioDevice* engine, const char* name); // inferred: id of a name
 extern "C" void fn_800CB640(atn::SoundRef* sound, int a, int b, int c);
 extern "C" int fn_805A38F0(const char* name, int a, int b); // inferred: the sound is ready
 extern "C" atn::Vector3 fn_80383728(Camera_unk* camera); // inferred: position looked at by the camera
@@ -144,7 +145,6 @@ inline void SetLayoutValue_unk(void* layout, const char* name, float value) {
     fn_801FECE0(layout, fn_800DC6B4(name), value);
 }
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" atn::SoundEngine_unk* lbl_8087EE90; // inferred: sound engine
 // inferred: items of the debug menu (atn/MindowsCommon.h)
 extern "C" void fn_80087994(void* folder, const char* name, int* value, void* func, void* arg);
 extern "C" void fn_800874C8(void* folder, const char* name, int* value, int min, int max, int step, void* func,
@@ -2330,7 +2330,7 @@ inline unsigned int GetSoundId_unk(atn::SoundRef* sound) {
 // inferred: restarts the music of the multi audio action (if a stream is playing, it continues from
 // its position)
 void Manager::fn_80488A74(const char* name, int fade, float volume) {
-    atn::SoundEngine_unk* engine;
+    atn::AudioDevice* engine;
     if (m1F20.mSound.mPtr == 0 || ((engine = lbl_8087EE90) != 0 && GetSoundId_unk(&m1F20.mSound) != fn_80049B74(engine, name))) {
         fn_8048871C(m70, name, fade, 0);
     }

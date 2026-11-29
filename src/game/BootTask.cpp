@@ -1,6 +1,7 @@
 // inferred file name: from the RTTI of BootTask (vtable 0x80779ED8): the first sequence of the game. Its own
 // file: the RTTI name and a string pool of its own come before the strings of game/Bullet.cpp in .rodata.
 #include "game/BootTask.h"
+#include "atn/AudioDevice.h"
 #include "game/SetConfig.h"
 #include "atn/LoadManager.h"
 #include "atn/Memory.h"
@@ -8,10 +9,9 @@
 #include "atn/SoundManager.h"
 
 // inferred: sound engine (lbl_8087EE90)
-extern "C" atn::SoundEngine_unk* lbl_8087EE90;
-extern "C" void fn_80046EE0(atn::SoundEngine_unk* engine, const char* path); // inferred: opens the sound archive
-extern "C" int fn_800499D0(atn::SoundEngine_unk* engine);                    // inferred: output mode
-extern "C" void fn_80047B54(atn::SoundEngine_unk* engine, int arg);          // inferred
+extern "C" void fn_80046EE0(atn::AudioDevice* engine, const char* path); // inferred: opens the sound archive
+extern "C" int fn_800499D0(atn::AudioDevice* engine);                    // inferred: output mode
+extern "C" void fn_80047B54(atn::AudioDevice* engine, int arg);          // inferred
 extern "C" void fn_802144A8();                                               // inferred: loads the sound tables
 extern "C" int fn_803CE148();
 extern "C" void fn_800D2338(atn::Task* task); // inferred: removes the task
@@ -42,7 +42,7 @@ int BootTask::vf0C() {
         }
         fn_802144A8();
         {
-            atn::SoundEngine_unk* engine = lbl_8087EE90;
+            atn::AudioDevice* engine = lbl_8087EE90;
             fn_80047B54(engine, fn_803CE148());
         }
         mState = 1;
