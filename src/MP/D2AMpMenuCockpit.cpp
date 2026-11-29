@@ -1,4 +1,5 @@
 #include "game/GameUI.h"
+#include "MP/Manager2.h"
 #include "atn/GraphicsDevice.h"
 #include "MP/D2AMpMenu_unk.h"
 #include "MP/D2AMpMenu.h"
@@ -7,6 +8,11 @@
 #include "math/Vec.h"
 #include "atn/Model_unk.h"
 
+
+
+
+// inferred: the character of a player slot as this file sees it (PPPlayer_unk::mRef.mChara; with the
+// CharaTask of game/CharaTask.h its inline vf58 would be emitted here, which the original does not have)
 // inferred: character of a multiplayer player (only the virtual used here)
 struct MpChara_unk {
     virtual void vf08();
@@ -34,61 +40,15 @@ struct MpChara_unk {
     unsigned char m04[0xB0 - 0x04];
     atn::Model mModel; // 0xB0: inferred: model (its node matrices at 0xEC)
 };
+extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
+extern "C" PPPlayer_unk* fn_804EB870(MP::Manager2* s); // inferred: local player
+extern "C" int fn_804EB480(MP::Manager2* s, PPPlayer_unk* player);
+extern "C" int fn_804DB408(MP::Manager2* s); // inferred: remaining time in seconds
 
-// inferred: player of the multiplayer session (0xD5C bytes)
-struct MpPlayer_unk {
-    MpChara_unk* m00;
-    unsigned char m04[0xD0 - 0x04];
-    unsigned int mD0_hi : 6;
-    unsigned int mTeam : 4; // inferred
-    unsigned int mD0_lo : 22;
-    unsigned char mD4[0xDC - 0xD4];
-    int mDC; // inferred: score
-    unsigned char mE0[0xD5C - 0xE0];
-};
-
-// inferred: ranking list of the session: count, then the players
-struct MpRanking_unk {
-    unsigned int mCount;
-    MpPlayer_unk mPlayers[1];
-};
-
-// inferred: multiplayer session manager (lbl_8087F610); only the members used here
-struct MpSession_unk {
-    unsigned char m000[0x50C];
-    int m50C;
-    unsigned char m510[0x540 - 0x510];
-    int m540; // inferred: game mode
-    unsigned char m544[0x5E4 - 0x544];
-    MpPlayer_unk* m5E4; // inferred: players
-    int m5E8;           // inferred: number of players
-    unsigned char m5EC[0x2B88 - 0x5EC];
-    MpRanking_unk m2B88;
-
-    MpPlayer_unk* GetPlayer_unk(int i) {
-        if (i >= 0 && i < m5E8) {
-            return &m5E4[i];
-        }
-        return 0;
-    }
-};
-extern "C" MpSession_unk* lbl_8087F610;
-extern "C" MpPlayer_unk* fn_804EB870(MpSession_unk* s); // inferred: local player
-extern "C" int fn_804EB480(MpSession_unk* s, MpPlayer_unk* player);
-extern "C" int fn_804DB408(MpSession_unk* s); // inferred: remaining time in seconds
-
-// inferred: names of the players (lbl_8087F628)
-struct MpPlayerInfo_unk {
-    unsigned char m00[0x10];
-    wchar_t mName[(0x34 - 0x10) / 2];
-};
-struct MpPlayerInfos_unk {
-    unsigned char m000[0x274];
-    MpPlayerInfo_unk mInfos[8];
-
-    MpPlayerInfo_unk* GetInfo_unk(int i) { return &mInfos[i]; }
-};
-extern "C" MpPlayerInfos_unk* lbl_8087F628;
+// inferred: information of the player `i` of the network manager (lbl_8087F628; name invented)
+inline atn::net::NetPlayerInfo_unk* GetInfo_unk(atn::net::Manager* mgr, int i) {
+    return &mgr->mPlayers.mData[i];
+}
 
 
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
@@ -330,40 +290,40 @@ void D2AMpMenuCockpit::vf14() {
 // The on-screen test is written in each if (an inline bool function leaves its result in a register).
 // inferred: typed reference to the session (the original reloads lbl_8087F610 at the top of the player loop
 // body; as SessionRef_unk of MP/D2AMpMenuLobby.cpp)
-static inline MpSession_unk*& SessionRef_unk() { return *(MpSession_unk**)&lbl_8087F610; }
+static inline MP::Manager2*& SessionRef_unk() { return *(MP::Manager2**)&lbl_8087F610; }
 
 void D2AMpMenuCockpit::fn_804B5B10() {
     if (fn_804EB870(lbl_8087F610) == 0) {
         return;
     }
-    MpPlayer_unk* self = fn_804EB870(lbl_8087F610);
-    MpSession_unk* session = lbl_8087F610;
-    int mode = session->m540;
-    int team = self->mTeam;
+    PPPlayer_unk* self = fn_804EB870(lbl_8087F610);
+    MP::Manager2* session = lbl_8087F610;
+    int mode = session->mMode;
+    int team = self->mFlags.m22;
     if (mode == 0 && session->m50C < 5) {
-        MpRanking_unk* ranking = &session->m2B88;
-        MpPlayer_unk* prev = 0;
+        PPRanking_unk* ranking = &session->m2B80.m08;
+        PPPlayer_unk* prev = 0;
         int rank = 1;
-        for (unsigned int i = 0; i < ranking->mCount; i++) {
-            MpPlayer_unk* player = &ranking->mPlayers[i];
-            if (player->m00 == 0) {
+        for (unsigned int i = 0; i < ranking->mSize; i++) {
+            PPPlayer_unk* player = &ranking->mData[i];
+            if (player->mRef.mChara == 0) {
                 continue;
             }
-            if (rank == 1 && player->mDC == 0) {
+            if (rank == 1 && player->mDCScore == 0) {
                 break;
             }
-            if (rank == 1 && player->mDC == 0) {
+            if (rank == 1 && player->mDCScore == 0) {
                 break;
             }
-            if (prev != 0 && prev->mDC > player->mDC) {
+            if (prev != 0 && prev->mDCScore > player->mDCScore) {
                 rank++;
             }
             if (rank > 2) {
                 break;
             }
-            float (*mtx)[4] = player->m00->mModel.GetNodeMtx_unk("neck");
+            float (*mtx)[4] = ((MpChara_unk*)player->mRef.mChara)->mModel.GetNodeMtx_unk("neck");
             atn::Vector3 pos = mtx != 0 ? ((atn::Matrix3x4*)mtx)->GetTrans_unk() + atn::Vector3(0.0f, 3.0f, 0.0f)
-                                        : player->m00->vf58();
+                                        : ((MpChara_unk*)player->mRef.mChara)->vf58();
             atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(pos);
             if (0.0f <= screen.z && screen.z <= 1.0f && -50.0f <= screen.x &&
                 screen.x < 50.0f + (float)lbl_8087EEE0->mWidth && -50.0f <= screen.y &&
@@ -377,14 +337,14 @@ void D2AMpMenuCockpit::fn_804B5B10() {
             prev = player;
         }
     }
-    if (lbl_8087F610->m540 == 1) {
-        for (int i = 0; i < lbl_8087F610->m5E8; i++) {
-            MpPlayer_unk* player = SessionRef_unk()->GetPlayer_unk(i);
-            MpPlayerInfo_unk* info = lbl_8087F628->GetInfo_unk(i);
-            if (info != 0 && player != 0 && team == player->mTeam) {
-                float (*mtx)[4] = player->m00->mModel.GetNodeMtx_unk("neck");
+    if (lbl_8087F610->mMode == 1) {
+        for (int i = 0; i < (int)lbl_8087F610->mPlayers.size(); i++) {
+            PPPlayer_unk* player = SessionRef_unk()->GetPlayer_unk(i);
+            atn::net::NetPlayerInfo_unk* info = GetInfo_unk(lbl_8087F628, i);
+            if (info != 0 && player != 0 && team == player->mFlags.m22) {
+                float (*mtx)[4] = ((MpChara_unk*)player->mRef.mChara)->mModel.GetNodeMtx_unk("neck");
                 atn::Vector3 pos = mtx != 0 ? ((atn::Matrix3x4*)mtx)->GetTrans_unk() + atn::Vector3(0.0f, 3.0f, 0.0f)
-                                        : player->m00->vf58();
+                                        : ((MpChara_unk*)player->mRef.mChara)->vf58();
                 atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(pos);
                 if (0.0f <= screen.z && screen.z <= 1.0f && -50.0f <= screen.x &&
                 screen.x < 50.0f + (float)lbl_8087EEE0->mWidth && -50.0f <= screen.y &&
@@ -418,7 +378,7 @@ void D2AMpMenuCockpit::fn_804B5B10() {
 
 void D2AMpMenuCockpit::fn_804B6204(int time) {
     if (time < 0) {
-        if (lbl_8087F610->m540 == 2) {
+        if (lbl_8087F610->mMode == 2) {
             SetPaneValue2_unk(&m4C->mData.m10, "col0040", 0, 0.0f);
             SetPaneValue2_unk(&m4C->mData.m10, "col0041", 0, 0.0f);
             SetPaneValue2_unk(&m4C->mData.m10, "col0042", 0, 0.0f);
@@ -433,7 +393,7 @@ void D2AMpMenuCockpit::fn_804B6204(int time) {
     fn_800DD3FC(text, L"%02d", time % 60);
     m4C->SetNumber_unk("string0040(1)", time / 60, 0);
     SetPaneText_unk(&m4C->mData.m10, "string0041(1)", text);
-    MpSession_unk* session = lbl_8087F610;
+    MP::Manager2* session = lbl_8087F610;
     int warning = 0;
     if (fn_804DB408(session) >= 0 && fn_804DB408(session) < 60) {
         warning = 1;

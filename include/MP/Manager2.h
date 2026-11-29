@@ -498,6 +498,12 @@ struct Manager2 : public atn::Task {
     // inferred: names invented (inline accessors of the units that read the session)
     int IsState30_unk() { return mState == 30; }                   // MP/CharaListeners_unk
     bool IsStarting_unk() { return mState == 30 && m50C < 5; }      // RecycleBuffer_gmk/ItemSlotAnime
+    PPPlayer_unk* GetPlayer_unk(int i) {                           // MP/D2AMpMenuCockpit: player i or null
+        if (i >= 0 && i < (int)mPlayers.size()) {
+            return &mPlayers[i];
+        }
+        return 0;
+    }
     bool IsFreeMode_unk() const {                                   // game/BattleTask: modes 0 and 1
         bool r = true;
         if (mMode != 0 && mMode != 1) {
