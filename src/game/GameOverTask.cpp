@@ -59,8 +59,8 @@ extern "C" int lbl_8087F434;
 #include "atn/RenderManager.h"
 #include "atn/TextTable_unk.h"
 #include "game/GameConfig_unk.h"
-extern "C" MP::SaveData_unk* lbl_8087F460;
-extern "C" int fn_803BE854(MP::SaveData_unk* data);
+extern "C" GameSaveData_unk* lbl_8087F460;
+extern "C" int fn_803BE854(GameSaveData_unk* data);
 extern "C" GameTask* lbl_8087F430;
 extern "C" GameConfig_unk* lbl_8087F0A8;
 // inferred: effects

@@ -20,13 +20,13 @@ extern "C" void fn_800D2338(atn::Task* task);                // inferred: remove
 extern "C" void* fn_8006BA8C(const char* path, unsigned long* size, int flag); // inferred: loads a file
 // inferred: defined here (between GameEventScript and GameLoadTask in .sdata/.sbss of the .dol)
 extern "C" {
-MP::SaveData_unk* lbl_8087F460; // inferred: current save data (game/GameSaveData_unk)
+GameSaveData_unk* lbl_8087F460; // inferred: current save data (game/GameSaveData_unk)
 int lbl_8087DD60 = -1;          // inferred: slot of the current save data
 int lbl_8087DD64 = -1;          // inferred: format of the current save data
 }
 extern "C" int lbl_8087F630;               // inferred: number of LAN match players
 // inferred: called after the save data is loaded (game/GameSaveData_unk.cpp)
-extern "C" void fn_803BE850(MP::SaveData_unk* data);
+extern "C" void fn_803BE850(GameSaveData_unk* data);
 
 // inferred: name shown for an empty slot (.sdata 0x8087DD68)
 static const char* sNewName_unk = "(New)";
@@ -40,7 +40,7 @@ GameSaveSlot_unk lbl_807C8508;
 static char sLanText_unk[0x40];
 
 // inferred: replaces the current save data with an empty one (inlined three times)
-// inferred: size of the save data (MP::SaveData_unk only declares its first 0xFF54 bytes)
+// inferred: size of the save data
 static const unsigned long kSaveDataSize_unk = sizeof(GameSaveData_unk); // 0x134A8
 
 static inline void ResetSaveData_unk() {
@@ -48,7 +48,7 @@ static inline void ResetSaveData_unk() {
         delete lbl_8087F460;
         lbl_8087F460 = 0;
     }
-    lbl_8087F460 = (MP::SaveData_unk*)new ((MemoryTag)1, "", "", 0) GameSaveData_unk;
+    lbl_8087F460 = new ((MemoryTag)1, "", "", 0) GameSaveData_unk;
 }
 
 // inferred: format of a slot (GameSaveSlot_unk::m04)

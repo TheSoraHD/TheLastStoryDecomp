@@ -5,6 +5,8 @@
 #include "game/CharaStatus.h"
 #include "MP/SaveElemB_unk.h"
 
+struct GameSaveData_unk; // game/GameSaveData.h
+
 class GameLoadBackground;
 class GameSaveBackground;
 
@@ -38,19 +40,6 @@ struct ArrayPtr_unk {
     T* mPtr;
 };
 
-struct SaveDataSub_unk {
-    unsigned char m0000[0x11C4];
-    SaveElemB_unk mElems[0x1C]; // 0x11C4
-};
-struct SaveDataSubA_unk {
-    CharaStatusBase mElems[7];
-};
-struct SaveData_unk {
-    unsigned char m0000[0x539C];
-    SaveDataSubA_unk mSubA;     // 0x539C
-    unsigned char m635C[0x9E60 - 0x635C];
-    SaveDataSub_unk mSub;       // 0x9E60
-};
 // inferred: ring buffer {count, elements, read index}; its end pointer is reused for the read
 // index in the constructor (0x80502300)
 template <class T, int N>
@@ -115,7 +104,7 @@ public:
     int fn_80502848();  // inferred: busy (state or queued requests)
     int fn_80502870(int type, void* data, int size); // inferred: queues a request
 
-    SaveData_unk* m48;
+    GameSaveData_unk* m48; // inferred: the save data (game/GameSaveData.h)
     int m4C;
     int m50;
     Ptr_unk<SaveWork_unk> mWork;          // 0x54

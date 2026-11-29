@@ -1039,25 +1039,17 @@ extern "C" __declspec(noinline) inline void fn_804D60EC(MP::D2AMpMenu* menu, int
     menu->m299C.m04 = 0;
     menu->m299C.m0C = 0;
 }
-extern "C" __declspec(noinline) inline MP::SaveData_unk* fn_804D6108(MP::SaveLoad* save) {
+extern "C" __declspec(noinline) inline GameSaveData_unk* fn_804D6108(MP::SaveLoad* save) {
     return save->m48;
 }
-// inferred: SaveDataSubA_unk with the mask of the valid entries after them
-struct PPSaveSlots_unk {
-    unsigned char m000[0xFC0];
-    unsigned int mFC0;
-};
-extern "C" __declspec(noinline) inline PPSaveSlots_unk* fn_804D613C(MP::SaveData_unk* data) {
-    return (PPSaveSlots_unk*)&data->mSubA;
+// inferred: the saved party of the save data (GameSaveParty_unk of game/GameSaveData.h)
+extern "C" __declspec(noinline) inline GameSaveParty_unk* fn_804D613C(GameSaveData_unk* data) {
+    return &data->mParty;
 }
-struct PPSaveSlot_unk {
-    unsigned char m00[0xA0];
-    int mA0;
-};
-extern "C" __declspec(noinline) inline PPSaveSlot_unk* fn_804D6110(PPSaveSlots_unk* slots, int index) {
+extern "C" __declspec(noinline) inline CharaStatusBase* fn_804D6110(GameSaveParty_unk* slots, int index) {
     unsigned int bit = 1 << index;
-    if ((slots->mFC0 & bit) == bit) {
-        return (PPSaveSlot_unk*)((char*)slots + index * 0x240);
+    if ((slots->mMask & bit) == bit) {
+        return &slots->mStatus[index];
     }
     return 0;
 }
@@ -1901,7 +1893,7 @@ void MP::Manager2::vf10() {
             fn_8026607C(fn_800F7FA0(), &mgr->m9968, 0, 1);
             if (fn_804D6108(mgr->mSaveLoad) != 0) {
                 if (fn_804D6110(fn_804D613C(fn_804D6108(mgr->mSaveLoad)), 0) != 0) {
-                    mgr->m550 = fn_804D6110(fn_804D613C(fn_804D6108(mgr->mSaveLoad)), 0)->mA0;
+                    mgr->m550 = fn_804D6110(fn_804D613C(fn_804D6108(mgr->mSaveLoad)), 0)->mParamA.m78;
                 }
                 ((GameSaveData_unk*)fn_804D6108(mgr->mSaveLoad))->fn_803BE590();
             }
@@ -4840,7 +4832,7 @@ extern "C" void fn_804E448C(PPManager2_unk* mgr) {
     mgr->m2B80.m6AF4 = fn_8050655C(&mgr->m69C, mgr->mMode, mgr->m560, rank);
     mgr->m2B80.m6AF8 = 1;
     if ((fn_80206B9C(mgr->m2B80.m6AF4) || fn_8020EF04(mgr->m2B80.m6AF4)) && mgr->mSaveLoad->m48 != 0 &&
-        ((GameSaveInventory_unk*)&mgr->mSaveLoad->m48->mSub)->fn_803BD49C(mgr->m2B80.m6AF4) >= 10) {
+        mgr->mSaveLoad->m48->mInventory.fn_803BD49C(mgr->m2B80.m6AF4) >= 10) {
         switch (mgr->m2B80.m6AF4) {
         case 0x1890D:
             mgr->m2B80.m6AF4 = 0x2B3;
@@ -4878,7 +4870,7 @@ extern "C" void* fn_80211480(int code); // inferred: entry of an item code
 // inferred: adds the items won in the game to the save data and saves
 extern "C" void fn_804E49A4(PPManager2_unk* mgr) {
     if (mgr->m2B80.m6AF4 > 0 && fn_80211480(mgr->m2B80.m6AF4) != 0 && mgr->mSaveLoad->m48 != 0 &&
-        ((GameSaveInventory_unk*)&mgr->mSaveLoad->m48->mSub)->fn_803BD2B0(mgr->m2B80.m6AF4, mgr->m2B80.m6AF8) != 0) {
+        mgr->mSaveLoad->m48->mInventory.fn_803BD2B0(mgr->m2B80.m6AF4, mgr->m2B80.m6AF8) != 0) {
         mgr->mSaveLoad->fn_8050272C();
     }
 }

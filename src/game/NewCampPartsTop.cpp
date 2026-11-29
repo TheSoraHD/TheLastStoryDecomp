@@ -55,8 +55,8 @@ struct NewCampTopLayout_unk : public atn::Task {
 
 
 extern "C" GameTask* lbl_8087F430;
-extern "C" MP::SaveData_unk* lbl_8087F460;
-extern "C" int fn_803BE854(MP::SaveData_unk* data);
+extern "C" GameSaveData_unk* lbl_8087F460;
+extern "C" int fn_803BE854(GameSaveData_unk* data);
 extern "C" atn::Task* lbl_8087F8A0;
 class EnemyManager {
 public:

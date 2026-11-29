@@ -644,8 +644,8 @@ void CampSaveLoad::fn_8011979C() {
 }
 
 // inferred: out-of-line destructor of the save elements (weak copy, emitted here)
-extern "C" MP::SaveData_unk* lbl_8087F460; // inferred: current save data (game/GameSaveData_unk)
-extern "C" int fn_803BE854(MP::SaveData_unk* data);
+extern "C" GameSaveData_unk* lbl_8087F460; // inferred: current save data (game/GameSaveData_unk)
+extern "C" int fn_803BE854(GameSaveData_unk* data);
 
 // NONMATCHING: 97.77% - one more saved register around the m64 panes, the text and layout registers of the
 // second warning swapped, and the string pool

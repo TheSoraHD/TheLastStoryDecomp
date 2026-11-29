@@ -167,7 +167,7 @@ extern "C" BattleTask* lbl_8087F048; // inferred: the battle task
 extern "C" int fn_80219558(int id);
 extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" WPad_unk* lbl_8087F018;
-extern "C" MP::SaveData_unk* lbl_8087F460; // inferred: pending save data
+extern "C" GameSaveData_unk* lbl_8087F460; // inferred: pending save data
 
 extern "C" void fn_80212790();
 extern "C" int fn_803CE160(int type, int map, int sub);
