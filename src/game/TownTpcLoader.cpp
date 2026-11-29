@@ -27,10 +27,6 @@ extern "C" GameTask* lbl_8087F430;
 extern "C" GameUI* lbl_8087F490;
 extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes the task
 
-struct Chara_unk : public atn::Task {
-    unsigned char m48[0x58 - 0x48];
-    void* m58;
-};
 
 TownTpcLoader* TownTpcLoader::fn_805B9B08(atn::Task* parent, int cellX, int cellZ, atn::Task* wait) {
     if (parent != 0) {
@@ -87,7 +83,7 @@ void TownTpcLoader::fn_805B9D58() {
     GameScene* list = lbl_8087F430->m10D8;
     for (int i = 0; i < mCharas.size(); i++) {
         ((GameScene*)list)->fn_803CC774(mCharas[i]);
-        list->m134->fn_803957F0((int)((Chara_unk*)mCharas[i])->m58);
+        list->m134->fn_803957F0(((CharaTask*)mCharas[i])->m58);
         ((GameScene*)list)->fn_803CC718(mCharas[i], 0);
         if (lbl_8087F498 != 0) {
             lbl_8087F498->fn_803EAC3C((CharaTask*)mCharas[i]);
