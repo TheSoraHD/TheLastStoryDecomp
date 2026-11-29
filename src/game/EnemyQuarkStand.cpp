@@ -11,6 +11,7 @@
 #include "atn/Csv.h"
 #include "atn/Camera_unk.h"
 #include "chr/ControlStickByQuark.h"
+#include "chr/ControlDamage.h"
 #include <boost/bind.hpp>
 #include "atn/D2A_Task.h"
 #include "atn/D2A_TaskApi_unk.h"
@@ -101,12 +102,6 @@ extern "C" int fn_8004ED34(void* colli, void* result, const atn::Vector3* from, 
                            unsigned int mask, void* ignore, int arg7); // inferred: segment test
 extern "C" void fn_8023A108(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: effect fade
 extern "C" GameUI* lbl_8087F490; // inferred: game UI
-// inferred: the stuck control keeps the action to run at its end (boost::function at +0x24; name
-// invented)
-struct QuarkStickControl_unk {
-    unsigned char m00[0x24];
-    boost::function<void()> m24;
-};
 extern "C" double tan(double x);
 extern "C" double atan(double x);
 struct Xsca_unk {
@@ -2449,7 +2444,7 @@ void EnemyQuarkStand::fn_8035359C() {
         }
         if (m17E4 != 0 && m17E4->mControl.get() != 0) {
             boost::function<void()> f = boost::bind(&CharaTask::fn_8016C7D8, m17E4, this);
-            ((QuarkStickControl_unk*)m17E4->mControl.get())->m24 = f;
+            static_cast<chr::ControlKnockdown*>(m17E4->mControl.get())->m24 = f; // inferred: control 0x17
         }
     } else {
         CharaTask* stuck = m17E4;

@@ -51,6 +51,7 @@ Objetivos (se tachan al arreglarse):
 | d2a92a9 | StatusItem_unk = ItemParamEntry_unk (fn_801342D0 renombrada), WaitHitBullet_unk = HitInfo_unk | 3 | |
 | 86295a8 | Bullet CollOwner_unk = atn::ColliBase (m0C), Lemon LemonHitter_unk = CharaTask (m574) | 2 | |
 | 3785d07 | Em309Ghoul: `GhoulInput_unk` -> `GameCamera` (`mShake`, como Em203) | 0 |
+| cadee4b | Em316LaserSphere: `LaserCatch_unk` -> `chr::ControlReflectLaser` (estado 6/0x8C), en `chr/ControlReflectLaser.h` propia: incluir `ControlStickByQuark.h` (por `ControlCdn.h`) agranda 0x10 la pila de fn_80318AA4 | 0 |
 
 ## Fuera y por que
 
