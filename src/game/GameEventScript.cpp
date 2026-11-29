@@ -3006,7 +3006,7 @@ void GameEventScript::fn_8039F9A4(CharaTask* chara, const ScriptArgs_unk* args) 
         value = chara->mF14;
         break;
     case 15:
-        value = chara->m5C->m122;
+        value = chara->m5C->m120[2];
         break;
     case 16:
         if (chara->mC58.m11C.m00 == 0) {
@@ -3260,7 +3260,7 @@ void GameEventScript::fn_803A064C(ScriptResult_unk& result, const ScriptCmd_unk*
                 third = p;
                 break;
             default:
-                if (p->m5C->m122 == 2) {
+                if (p->m5C->m120[2] == 2) {
                     fourth = p;
                 }
                 break;

@@ -207,26 +207,50 @@ struct CharaPartData_unk {
 // inferred: equipment object (CharaTask::m680[]): chr/CharaEquip_unk.h
 struct CharaEquip_unk;
 
-// inferred: character data pointed to by CharaTask::m5C; starts with the base parameters copied
-// into CharaStatusBase::mParamA (fn_8012B3E8). Name invented.
+// inferred: one row of /boot/chara_param.csv (0x13C bytes; db/CharaParam_unk.cpp builds them and fn_8020A81C/
+// fn_8020A888 return them): the character data pointed to by CharaTask::m5C; starts with the base parameters
+// copied into CharaStatusBase::mParamA (fn_8012B3E8). Name invented.
 struct CharaData_unk {
+    // inferred: weak copy 0x8020A3EC (the array new of db/CharaParam_unk.cpp)
+    CharaData_unk() : mHash(0), mC4(0), mC8(6), mCC(0), mD0(0) {
+        m120[0] = 0;
+        m120[1] = 0;
+        m120[2] = 0;
+        m120[3] = 0;
+        m124 = 100.0f;
+        m128 = 100;
+        m12C = 0;
+        m130 = 0;
+        m134 = 1.0f;
+        m138 = 1.0f;
+        memset(mD4, 0, sizeof(mD4));
+        memset(mD8, 0, sizeof(mD8));
+        memset(m108, 0, sizeof(m108));
+        for (int i = 0; i < 4; i++) {
+            memset(&mE8[i], 0, sizeof(mE8[i]));
+        }
+    }
+
     CharaParam_unk mParam; // 0x00
-    int mC0;
+    unsigned int mHash; // 0xC0: inferred: hash of the name (fn_800DC6B4)
     int mC4;
     int mC8; // inferred: passed to fn_8020FCE8 and fn_8012C6D4
     int mCC;
     int mD0; // inferred: gimmick created by the EnemyTask constructor when > 0 (passed to its vf68)
-    signed char mD4[4]; // inferred: passed with mD8 to CharaTask::fn_8014F2B4 by the BattleCharaTask constructor
-    int mD8[4];
+    signed char mD4[4]; // inferred: weapon kinds ("ws" 0, "wg" 1, other 2, none 3); passed with mD8 to
+                        // CharaTask::fn_8014F2B4 by the BattleCharaTask constructor
+    int mD8[4];         // inferred: weapon numbers
     ::CharaStatusPair_unk mE8[4]; // inferred: added to CharaStatus::m2CC on load (fn_8013655C)
     int m108[5];                  // inferred: passed to CharaTask::fn_8014FF9C on load
     int m11C;
-    unsigned char m120[0x122 - 0x120];
-    signed char m122;
-    unsigned char m123[0x134 - 0x123];
+    signed char m120[4]; // inferred: indices in the kind tables (Arms.cpp and GameUI test [2])
+    float m124;
+    int m128;
+    int m12C;
+    int m130;
     float m134; // inferred: copied to CharaTask::m568 by the constructor
-};
-} // namespace chr
+    float m138;
+};} // namespace chr
 
 // inferred: block of CharaStatusBase cleared with memset (0x1A8, 0x7C bytes); name invented
 // inferred: last 0x28 bytes of CharaStatusData_unk: copied as one block in 8-byte pairs (GameTask::fn_80367A40,

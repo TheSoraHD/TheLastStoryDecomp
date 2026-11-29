@@ -3034,7 +3034,7 @@ int BattleCharaTask::fn_800EE794(SkillEffect* effect) {
             if (healer == 0) {
                 float best = 1e16f;
                 for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
-                    if (fn_800EE640(p) && (unsigned char)(p->m5C->m122 - 2) <= 1) {
+                    if (fn_800EE640(p) && (unsigned char)(p->m5C->m120[2] - 2) <= 1) {
                         atn::Vector3 d = mPos - p->mPos;
                         float dist = PSVECSquareMag(&d);
                         if (dist < best) {

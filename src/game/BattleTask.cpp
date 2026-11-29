@@ -4925,7 +4925,7 @@ void BattleTask::fn_80103FD4() {
                         entry->m80C[j] += (aimed->m2C + 1) * 200;
                     } else if (leader != 0 && (leader->mFC0 == other || other->mFDC == leader)) {
                         if (leader->mFlag28) {
-                            int kind = entry->mChara->m5C != 0 ? entry->mChara->m5C->m122 : -1;
+                            int kind = entry->mChara->m5C != 0 ? entry->mChara->m5C->m120[2] : -1;
                             if (kind != 3) {
                                 if (kind == 2) {
                                     entry->m80C[j] += 70;

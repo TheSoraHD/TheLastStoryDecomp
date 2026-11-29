@@ -7662,7 +7662,7 @@ void CharaTask::fn_801546F4(int arg, atn::Vector3 pos, float rot) {
 
 int CharaTask::fn_8015487C() {
     int result = 0;
-    switch (m5C->m122) {
+    switch (m5C->m120[2]) {
     case 4:
         if (m50 != 0x18AED) {
             result = 1;

@@ -3863,7 +3863,7 @@ void GameUI::fn_803DCA84(CharaTask* chara, float* fade) {
     float radius = chara->m5B0;
     float size = 3.5f * (2.0f * radius);
     pos.y += 6.0f;
-    int kind = chara->m5C->m122;
+    int kind = chara->m5C->m120[2];
     bool selected = false;
     TacView* tac = lbl_8087F9F8;
     if (tac != 0 && tac->mA70 != 0 && !TacBusy_unk(tac) && tac->IsIdle_unk() && tac->m48.m04 == chara &&
@@ -3995,7 +3995,7 @@ extern "C" void fn_803DD160(atn::D2A_Task* task, chr::CharaData_unk* data) {
     }
     task->SetLayoutValue_unk("job01", 1.0f);
     task->SetLayoutValue_unk("job02", 0.0f);
-    fn_803DD90C(task, data->m122);
+    fn_803DD90C(task, data->m120[2]);
     int attr = (signed char)data->m120[0];
     if (attr == 2) {
         task->SetLayoutValue_unk("attr01", 1.0f);
@@ -6499,7 +6499,7 @@ extern "C" void fn_803E6D4C(GameUIWindow_unk* task, chr::CharaData_unk* data) {
     }
     task->SetValue0_unk("job01", 1.0f);
     task->SetValue0_unk("job02", 0.0f);
-    fn_803E746C(task, data->m122);
+    fn_803E746C(task, data->m120[2]);
     int attr = (signed char)data->m120[0];
     if (attr == 2) {
         task->SetValue0_unk("attr01", 1.0f);

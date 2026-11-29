@@ -870,7 +870,7 @@ void TacView::fn_805AA014(CharaTask* chara, int type) {
         }
         break;
     default:
-        if (chara->m5C->m122 == 4) {
+        if (chara->m5C->m120[2] == 4) {
             if (type == 11) {
                 chara->fn_8017ABD4(0x238E);
                 chara->fn_8014DEE4(0, 0, 0);
@@ -1438,7 +1438,7 @@ void TacView::fn_805ABE74() {
         m54.m50[2] = 0;
         break;
     default:
-        switch (chara->m5C->m122) {
+        switch (chara->m5C->m120[2]) {
         case 1:
             m54.m64[1] = 6;
             m54.m84[1] = 0;
@@ -1494,7 +1494,7 @@ void TacView::fn_805ABE74() {
         }
         for (PlayerTask* p = lbl_8087F8A0 != 0 ? lbl_8087F8A0->mHead : 0; p != 0; p = p->mNext) {
             if ((p->mFlags & 4) != 4 && (p->m54C & 0x2000) != 0x2000 && p->m5C != 0 &&
-                (unsigned char)(p->m5C->m122 - 2) <= 1) {
+                (unsigned char)(p->m5C->m120[2] - 2) <= 1) {
                 on = true;
                 break;
             }

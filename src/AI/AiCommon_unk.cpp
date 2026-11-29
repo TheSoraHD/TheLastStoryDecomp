@@ -539,7 +539,7 @@ extern "C" float fn_8001BD14(CharaTask* chara) {
             break;
         }
         if (chara->mType == 3 && lbl_8087F430 != 0 && lbl_8087F430->fn_80370174(10) > 0 && chara->m5C != 0 &&
-            (chara->m5C->m122 == 4 || chara->m5C->m122 == 2)) {
+            (chara->m5C->m120[2] == 4 || chara->m5C->m120[2] == 2)) {
             reach *= 3.0f;
         }
     }

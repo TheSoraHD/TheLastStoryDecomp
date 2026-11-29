@@ -1936,7 +1936,7 @@ void GameTask::vf10() {
     if (lbl_8087F8A0 != 0) {
         int count = 0;
         for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
-            if (!p->IsFlag_unk(4) && (p->m54C & 0x2000) != 0x2000 && p->m5C->m122 == 2) {
+            if (!p->IsFlag_unk(4) && (p->m54C & 0x2000) != 0x2000 && p->m5C->m120[2] == 2) {
                 count++;
             }
         }

@@ -370,10 +370,10 @@ int Arms::fn_80044FBC(ArmsCond_unk* cond, int a, int b, unsigned int flags, Char
             break;
         }
         int v = cond->m0C;
-        if (v > 0 && v == chara->m5C->m122) {
+        if (v > 0 && v == chara->m5C->m120[2]) {
             return 1;
         }
-        if ((v == 2 && chara->m5C->m122 == 3) || (v == 3 && chara->m5C->m122 == 2)) {
+        if ((v == 2 && chara->m5C->m120[2] == 3) || (v == 3 && chara->m5C->m120[2] == 2)) {
             return 1;
         }
         break;
@@ -438,7 +438,7 @@ int Arms::fn_80044FBC(ArmsCond_unk* cond, int a, int b, unsigned int flags, Char
         }
         break;
     case 14:
-        if ((signed char)chara->m5C->m123[0] == 1) {
+        if ((signed char)chara->m5C->m120[3] == 1) {
             return 1;
         }
         break;

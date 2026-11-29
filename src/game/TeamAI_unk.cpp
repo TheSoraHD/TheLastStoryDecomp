@@ -751,7 +751,7 @@ void TeamAI_unk::fn_805B1A9C(TeamVarOp_unk* op) {
 inline CharaTask* TeamAI_unk::FindGimmickUser_unk() {
     for (int i = 0; i < mNumMembers; i++) {
         CharaTask* chara = mMembers[i];
-        if (chara->m5C->m122 == 2) {
+        if (chara->m5C->m120[2] == 2) {
             return chara;
         }
     }

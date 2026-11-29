@@ -1614,7 +1614,7 @@ int CharaStatus::fn_801341B8(int id, int sub) {
 }
 
 bool CharaStatus::fn_80134208() {
-    int type = mChara->m5C->m122;
+    int type = mChara->m5C->m120[2];
     bool result = true;
     if (type != 1 && type != 0) {
         result = false;
@@ -1627,19 +1627,19 @@ bool CharaStatus::fn_80134234() {
 }
 
 bool CharaStatus::fn_80134250() {
-    return mChara->m5C->m122 == 4;
+    return mChara->m5C->m120[2] == 4;
 }
 
 bool CharaStatus::fn_80134270() {
-    return mChara->m5C->m122 == 2;
+    return mChara->m5C->m120[2] == 2;
 }
 
 bool CharaStatus::fn_80134290() {
-    return mChara->m5C->m122 == 3;
+    return mChara->m5C->m120[2] == 3;
 }
 
 bool CharaStatus::fn_801342B0() {
-    return mChara->m5C->m122 == 3;
+    return mChara->m5C->m120[2] == 3;
 }
 
 
