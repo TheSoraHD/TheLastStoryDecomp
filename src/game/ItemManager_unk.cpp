@@ -58,16 +58,7 @@ void Inventory::fn_80442F68() {
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
 
-// inferred: settings of the drops (db/InitSetting_unk.cpp, InitSetting_unk; only the members used here)
-struct DropSetting_unk {
-    struct {
-        int mCode;
-        int mCount;
-    } mItems[32]; // 0x000: "InitItem", the items of a new game
-    int mRate[10];  // 0x100: "DropItem", by item kind (mBC)
-    float mRare[3]; // 0x128: "DropItemRare"
-};
-extern "C" DropSetting_unk* fn_80210AC4();
+#include "db/InitSetting_unk.h"
 
 // inferred: equipment of a new game (protectors, weapons) by player; the debug one with m194 (defined with the
 // rates below)
@@ -128,11 +119,11 @@ Inventory::Inventory()
             mItems[i].m08 = 0;
         }
     }
-    DropSetting_unk* setting = fn_80210AC4();
+    InitSetting_unk* setting = fn_80210AC4();
     if (setting != 0) {
         for (int i = 0; i < 32; i++) {
-            if (setting->mItems[i].mCode > 0) {
-                AddItem(setting->mItems[i].mCode, setting->mItems[i].mCount, 1, 0, 0, 1, 1);
+            if (setting->mItems[i].mId > 0) {
+                AddItem(setting->mItems[i].mId, setting->mItems[i].mCount, 1, 0, 0, 1, 1);
             }
         }
         if (lbl_8087F0A8->m194 != 0) {
@@ -799,7 +790,7 @@ static inline void RemoveRare_unk(ItemCandidates_unk& list) {
 extern "C" int fn_80445130(Inventory* inventory, int* code, int* count, int arg) {
     ItemCandidates_unk list;
     int total = 0;
-    DropSetting_unk* setting = fn_80210AC4();
+    InitSetting_unk* setting = fn_80210AC4();
     int rare = 0;
     int found = 0;
     int ret = 1;
@@ -816,7 +807,7 @@ extern "C" int fn_80445130(Inventory* inventory, int* code, int* count, int arg)
                 found++;
             }
         }
-        float rate = setting->mRare[0];
+        float rate = setting->mDrop.mRare[0];
         if (*code == 0x271A) {
             rate *= 5.0f;
         }
@@ -854,9 +845,9 @@ extern "C" int fn_80445130(Inventory* inventory, int* code, int* count, int arg)
                 found++;
             }
         }
-        float rate = setting->mRare[1];
+        float rate = setting->mDrop.mRare[1];
         if (*code == 0x2717) {
-            rate = setting->mRare[2];
+            rate = setting->mDrop.mRare[2];
         }
         if (rate > 100.0f * ((rand() % 1001) / 1000.0f)) {
             rare = 1;
@@ -880,7 +871,7 @@ extern "C" int fn_80445130(Inventory* inventory, int* code, int* count, int arg)
             memset(rates, 0, sizeof(rates));
             for (int k = 0; k < 10; k++) {
                 if (kinds[k] > 0) {
-                    rates[k] = setting->mRate[k] * 100 / kinds[k];
+                    rates[k] = setting->mDrop.mRate[k] * 100 / kinds[k];
                 }
             }
         } else {

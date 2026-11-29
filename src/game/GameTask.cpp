@@ -5037,14 +5037,7 @@ void GameTask::fn_80374964(int kind) {
     lbl_8087F490->fn_803E0D84();
 }
 
-// inferred: skill parameters of a player (as in db/PlayerParam_unk.cpp)
-struct PlayerSkills_unk {
-    signed char mPlayer;
-    signed char mLevel;
-    bool mSkills[0x80];    // inferred: skill growth ids learnt
-    signed char mSlots[6]; // inferred: skill growth id of each slot
-};
-extern "C" PlayerSkills_unk* fn_80219074(PlayerTask* player);
+extern "C" PlayerParam_unk* fn_80219074(PlayerTask* player); // inferred: skill parameters of a player
 
 // inferred: sets the global flags of the skills learnt by the party (tutorials of the skills)
 void GameTask::fn_80374D64() {
@@ -5052,7 +5045,7 @@ void GameTask::fn_80374D64() {
         return;
     }
     for (PlayerTask* player = lbl_8087F8A0->mHead; player != 0; player = player->mNext) {
-        PlayerSkills_unk* skills = fn_80219074(player);
+        PlayerParam_unk* skills = fn_80219074(player);
         if (skills == 0) {
             continue;
         }
