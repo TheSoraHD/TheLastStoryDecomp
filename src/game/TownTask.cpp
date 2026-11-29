@@ -99,11 +99,6 @@ int TownTask::vf0C() {
     return 0;
 }
 
-// inferred: player (only the position is used)
-struct TownPlayer_unk {
-    unsigned char m000[0x528];
-    atn::Vector3 mPos; // 0x528
-};
 extern "C" PlayerManager* lbl_8087F8A0;
 
 extern "C" atn::RenderConfig* lbl_8087EFA8;

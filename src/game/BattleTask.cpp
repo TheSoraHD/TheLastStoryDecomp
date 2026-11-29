@@ -67,7 +67,7 @@
 
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" GameConfig_unk* lbl_8087F0A8;
-extern "C" void* fn_80210220(int id); // inferred: record of an attract-hate parameter (as in game/CharaTask.cpp)
+#include "db/HateParam_unk.h" // fn_80210220: row of the hate parameters
 extern "C" PlayerManager* lbl_8087F8A0;
 extern "C" GameTask* lbl_8087F430;
 extern "C" int rand();
@@ -4397,11 +4397,6 @@ void BattleTask::fn_801028E4(CharaTask* chara, CharaTask* other, int value) {
     }
 }
 
-// inferred: entry of db/HateParam_unk (0x80210220); only the field read here (the type is local to that file)
-struct HateParamView_unk {
-    unsigned char m00[0x34];
-    float m34; // inferred: distance at which the attack hate falls to `base`
-};
 
 // inferred: hate added by an attack of `target` with damage `damage` (only from 100000 and outside multiplayer):
 // 200, or with `base` >= 0 from 200 at distance 0 down to `base` at HateParam m34, for `chara` or, without it,
@@ -4410,7 +4405,7 @@ struct HateParamView_unk {
 void BattleTask::fn_80102A40(CharaTask* chara, CharaTask* target, int damage, int base) {
     if (lbl_8087F610 == 0 && damage >= 100000) {
         int value = 200;
-        HateParamView_unk* param = (HateParamView_unk*)fn_80210220(lbl_8087F0A8->mParamIndex);
+        HateParamEntry_unk* param = fn_80210220(lbl_8087F0A8->mParamIndex);
         int a = FindChara_unk(chara);
         int b = FindChara_unk(target);
         if (b < 0) {

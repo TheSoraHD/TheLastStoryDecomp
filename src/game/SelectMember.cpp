@@ -48,17 +48,9 @@ extern "C" const wchar_t* fn_80116FC0(int a, int id); // inferred: message text
 extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text
 extern "C" GameTask* lbl_8087F430;
 extern "C" unsigned char* fn_80216544(int type, int progress, int value);
-// inferred: character manager (lbl_8087F8A0)
-extern "C" void* lbl_8087F8A0;
-struct SelectMemberChara_unk {
-    unsigned char m000[0x7D4];
-    CharaStatus mStatus; // 0x7D4
-};
-// inferred: view of PlayerManager (game/PlayerManager.cpp): fn_8054A33C finds the player of a party member
-class PlayerManager {
-public:
-    SelectMemberChara_unk* fn_8054A33C(int member);
-};
+#include "game/PlayerManager.h"
+#include "game/PlayerTask.h"
+extern "C" PlayerManager* lbl_8087F8A0; // inferred: player manager
 extern "C" int fn_80219544(int name); // inferred: character id of a name id
 struct SelectMemberInfo_unk {
     unsigned char m00[8];
@@ -395,7 +387,7 @@ void SelectMember::fn_80572450() {
         SelectMemberInfo_unk* info = fn_8020924C(fn_80219544(member->mId));
         mAnims[1 + i]->mFlags &= ~4;
         ((D2A_TaskInstance32_unk*)mAnims[1 + i])->SetText_unk("name(1)", (const wchar_t*)info->m08);
-        SelectMemberChara_unk* chara = ((PlayerManager*)lbl_8087F8A0)->fn_8054A33C(member->mId);
+        PlayerTask* chara = lbl_8087F8A0->fn_8054A33C(member->mId);
         CharaStatus* status = chara != 0 ? &chara->mStatus : Inventory::instance_->GetPlayerStatusInfo(member->mId);
         CharaParam_unk param = fn_80134800(status, member->mId, 0, 0, 0, 0, 0, 0);
         ((D2A_TaskInstance32_unk*)mAnims[1 + i])->SetNumber_unk("nowLv", param.m78, 0);
