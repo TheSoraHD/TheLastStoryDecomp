@@ -1165,7 +1165,7 @@ extern "C" __declspec(noinline) inline void fn_804D602C(PPManager2_unk* mgr, int
 extern "C" __declspec(noinline) inline int fn_804D6034(ErrorManager* error) {
     return error->mSelect;
 }
-extern "C" __declspec(noinline) inline void fn_804D603C(PPManager2_unk* mgr, unsigned char value) {
+extern "C" __declspec(noinline) inline void fn_804D603C(PPManager2_unk* mgr, bool value) {
     mgr->m99BC = value;
 }
 extern "C" __declspec(noinline) inline void* fn_804D6048(MpFriendList_unk* list) {
@@ -4638,17 +4638,17 @@ extern "C" int fn_804DE884(PPManager2_unk* mgr) {
     mgr->m2B80.m00 = 0;
     mgr->m2B80.m04 = 5;
     mgr->m2B80.m08.clear();
-    mgr->m966C = -1;
-    mgr->m9670 = -1;
-    mgr->m9674 = 0;
-    mgr->m9678 = 0;
-    mgr->m967C = 0;
-    mgr->m9680 = 0;
-    mgr->m9684 = 0;
-    mgr->m9688 = 0;
-    mgr->m968C = 0;
-    mgr->m9690 = 0;
-    memset(mgr->m9694, -1, sizeof(mgr->m9694));
+    mgr->m2B80.m6AEC = -1;
+    mgr->m2B80.m6AF0 = -1;
+    mgr->m2B80.m6AF4 = 0;
+    mgr->m2B80.m6AF8 = 0;
+    mgr->m2B80.m6AFC = 0;
+    mgr->m2B80.m6B00 = 0;
+    mgr->m2B80.m6B04 = 0;
+    mgr->m2B80.m6B08 = 0;
+    mgr->m2B80.m6B0C = 0;
+    mgr->m2B80.m6B10 = 0;
+    memset(mgr->m2B80.m6B14, -1, sizeof(mgr->m2B80.m6B14));
     MP::D2AMpMenuResult::fn_804C566C(mgr);
     MP::D2AMpMenuResult::sInstance->fn_800D246C(1);
     mgr->m997A[0] = lbl_8087F628->GetServerAid_unk();
@@ -4957,26 +4957,26 @@ extern "C" void fn_804E448C(PPManager2_unk* mgr) {
     }
     list = PPFriendList_unk();
     mgr->m2B80.m04 = result;
-    mgr->m966C = rank;
-    mgr->m9670 = fn_804E4A60(mgr, own);
-    mgr->m967C = fn_805076F8(&mgr->m610, mgr->mMode, mgr->m55C, mgr->m9670);
+    mgr->m2B80.m6AEC = rank;
+    mgr->m2B80.m6AF0 = fn_804E4A60(mgr, own);
+    mgr->m2B80.m6AFC = fn_805076F8(&mgr->m610, mgr->mMode, mgr->m55C, mgr->m2B80.m6AF0);
     int exp0 = PPExp_unk(list);
-    mgr->m9680 = exp0 + mgr->m967C;
-    mgr->m9688 = fn_80507654(&mgr->m610.mTable, PPExp_unk(list), mgr->m9680);
-    if (mgr->m9688 != 0) {
-        MpLevel_unk* level = fn_805075C4(&mgr->m610.mTable, mgr->m9680);
-        mgr->m968C = ((int*)level)[3];
-        mgr->m9690 = ((int*)level)[4];
+    mgr->m2B80.m6B00 = exp0 + mgr->m2B80.m6AFC;
+    mgr->m2B80.m6B08 = fn_80507654(&mgr->m610.mTable, PPExp_unk(list), mgr->m2B80.m6B00);
+    if (mgr->m2B80.m6B08 != 0) {
+        MpLevel_unk* level = fn_805075C4(&mgr->m610.mTable, mgr->m2B80.m6B00);
+        mgr->m2B80.m6B0C = ((int*)level)[3];
+        mgr->m2B80.m6B10 = ((int*)level)[4];
     }
-    mgr->m9684 = (int)fn_805075C4(&mgr->m610.mTable, mgr->m9680);
-    int max = fn_80507764(&mgr->m610.mTable, mgr->m9680);
-    if (mgr->m9680 > max) {
-        int over = mgr->m9680 - max;
-        mgr->m9680 = max;
-        mgr->m967C = mgr->m967C - over;
+    mgr->m2B80.m6B04 = (int)fn_805075C4(&mgr->m610.mTable, mgr->m2B80.m6B00);
+    int max = fn_80507764(&mgr->m610.mTable, mgr->m2B80.m6B00);
+    if (mgr->m2B80.m6B00 > max) {
+        int over = mgr->m2B80.m6B00 - max;
+        mgr->m2B80.m6B00 = max;
+        mgr->m2B80.m6AFC = mgr->m2B80.m6AFC - over;
     }
     int exp1 = PPExp_unk(list);
-    int exp = exp1 + mgr->m967C;
+    int exp = exp1 + mgr->m2B80.m6AFC;
     PPExp_unk(list) = exp;
     list->mA00 = exp;
     fn_8050EAE8(&lbl_8087F628->mFriendList);
@@ -4984,28 +4984,28 @@ extern "C" void fn_804E448C(PPManager2_unk* mgr) {
     if (saveLoad != 0) {
         saveLoad->fn_80502870(1, list, 0x9F0);
     }
-    mgr->m9674 = fn_8050655C(&mgr->m69C, mgr->mMode, mgr->m560, rank);
-    mgr->m9678 = 1;
-    if ((fn_80206B9C(mgr->m9674) || fn_8020EF04(mgr->m9674)) && mgr->mSaveLoad->m48 != 0 &&
-        ((GameSaveInventory_unk*)&mgr->mSaveLoad->m48->mSub)->fn_803BD49C(mgr->m9674) >= 10) {
-        switch (mgr->m9674) {
+    mgr->m2B80.m6AF4 = fn_8050655C(&mgr->m69C, mgr->mMode, mgr->m560, rank);
+    mgr->m2B80.m6AF8 = 1;
+    if ((fn_80206B9C(mgr->m2B80.m6AF4) || fn_8020EF04(mgr->m2B80.m6AF4)) && mgr->mSaveLoad->m48 != 0 &&
+        ((GameSaveInventory_unk*)&mgr->mSaveLoad->m48->mSub)->fn_803BD49C(mgr->m2B80.m6AF4) >= 10) {
+        switch (mgr->m2B80.m6AF4) {
         case 0x1890D:
-            mgr->m9674 = 0x2B3;
+            mgr->m2B80.m6AF4 = 0x2B3;
             break;
         case 0x1890C:
-            mgr->m9674 = 0x28A;
+            mgr->m2B80.m6AF4 = 0x28A;
             break;
         case 0x1890B:
-            mgr->m9674 = 0x28B;
+            mgr->m2B80.m6AF4 = 0x28B;
             break;
         case 0x1890A:
-            mgr->m9674 = 0x296;
+            mgr->m2B80.m6AF4 = 0x296;
             break;
         case 0x18909:
-            mgr->m9674 = 0x295;
+            mgr->m2B80.m6AF4 = 0x295;
             break;
         default:
-            mgr->m9674 = 0x295;
+            mgr->m2B80.m6AF4 = 0x295;
             break;
         }
     }
@@ -5016,7 +5016,7 @@ extern "C" void fn_804E448C(PPManager2_unk* mgr) {
     NetMsgI_unk<PPMsgResult_unk> msg(0x1012);
     PPMsgResult_unk* data = &msg.mData;
     data->mAid = own->mAid;
-    data->mItem = mgr->m9674;
+    data->mItem = mgr->m2B80.m6AF4;
     fn_804AE3BC()->fn_8050E094(-1, 0x1012, data, 1);
     fn_804AE3BC()->fn_8050DDDC(-1, 1);
 }
@@ -5024,8 +5024,8 @@ extern "C" void fn_804E448C(PPManager2_unk* mgr) {
 extern "C" void* fn_80211480(int code); // inferred: entry of an item code
 // inferred: adds the items won in the game to the save data and saves
 extern "C" void fn_804E49A4(PPManager2_unk* mgr) {
-    if (mgr->m9674 > 0 && fn_80211480(mgr->m9674) != 0 && mgr->mSaveLoad->m48 != 0 &&
-        ((GameSaveInventory_unk*)&mgr->mSaveLoad->m48->mSub)->fn_803BD2B0(mgr->m9674, mgr->m9678) != 0) {
+    if (mgr->m2B80.m6AF4 > 0 && fn_80211480(mgr->m2B80.m6AF4) != 0 && mgr->mSaveLoad->m48 != 0 &&
+        ((GameSaveInventory_unk*)&mgr->mSaveLoad->m48->mSub)->fn_803BD2B0(mgr->m2B80.m6AF4, mgr->m2B80.m6AF8) != 0) {
         mgr->mSaveLoad->fn_8050272C();
     }
 }
@@ -5049,7 +5049,7 @@ extern "C" __declspec(noinline) int fn_804E4A60(PPManager2_unk* mgr, PPPlayer_un
     if (mgr->mMode == 0) {
         if (mgr->m2B80.m04 == 0) {
             result = 0;
-        } else if (mgr->m2B80.m04 == 1 && mgr->m966C == 5 && fn_804E4C34(mgr) != 0) {
+        } else if (mgr->m2B80.m04 == 1 && mgr->m2B80.m6AEC == 5 && fn_804E4C34(mgr) != 0) {
             result = 2;
         } else {
             result = 1;
@@ -5145,10 +5145,10 @@ extern "C" int fn_804E4C5C(const PPManager2_unk* mgr) {
 extern "C" int fn_804E4A60(PPManager2_unk* mgr, PPPlayer_unk* player);
 extern "C" int fn_805076F8(void* table, int mode, int value, int arg);
 
-// inferred: value of a player (m967C for the players marked m30)
+// inferred: value of a player (m2B80.m6AFC for the players marked m30)
 extern "C" int fn_804E4D70(PPManager2_unk* mgr, PPPlayer_unk* player) {
     if (player != 0 && player->mFlags.m30) {
-        return mgr->m967C;
+        return mgr->m2B80.m6AFC;
     }
     return fn_805076F8(&mgr->m610, mgr->mMode, mgr->m55C, fn_804E4A60(mgr, player));
 }
@@ -6050,11 +6050,6 @@ struct PPMsgHalves_unk {
     unsigned short m00;
     unsigned short m02;
 };
-#include "MP/MpMessage_unk.h"
-// inferred: the message table m2A50 of MP::Manager2 seen as the table of MP/MpMessage_unk.h
-static inline MpMessageTable_unk* PPMessages_unk(PPManager2_unk* mgr) {
-    return (MpMessageTable_unk*)&mgr->m2A50;
-}
 // inferred: payload of the message 0x1030 (voice of a message); names invented
 struct PPMsgVoice_unk {
     unsigned int mVoice;
@@ -6083,15 +6078,15 @@ extern "C" int fn_804E82C4(PPManager2_unk* mgr, int slot) {
         &lbl_8087F628->mFriendList.mSave.mMessages[MP::D2AMpMenuMessageList::sPage * 10 + slot];
     int category = ref->mCategory;
     int index = ref->mIndex;
-    MpMessage_unk* msg = PPMessages_unk(mgr)->fn_804C54FC(category, index);
+    MpMessage_unk* msg = mgr->Messages_unk().fn_804C54FC(category, index);
     if (category == 20) {
         int table[26] = {0, 2, 3, 4, 6, 5, 1, 8, 7, 9, 14, 17, 17, 17, 16, 16, 16, 11, 11, 12, 18, 18, 0, 13, 19, 0};
         PPPlayer_unk* own = fn_804DD158(mgr, lbl_8087F628->GetMyAid_unk());
         if (own != 0) {
             MpMessage_unk* found = 0;
             category = table[own->mB0];
-            for (unsigned int i = 0; i < PPMessages_unk(mgr)->GetCount_unk(category); i++) {
-                MpMessage_unk* other = PPMessages_unk(mgr)->fn_804C54FC(category, i);
+            for (unsigned int i = 0; i < mgr->Messages_unk().GetCount_unk(category); i++) {
+                MpMessage_unk* other = mgr->Messages_unk().fn_804C54FC(category, i);
                 if (other != 0 && (unsigned char)other->m04 == (unsigned char)msg->m04) {
                     found = other;
                     index = i;
@@ -9228,7 +9223,7 @@ extern "C" void fn_804F4728() {
     const unsigned int* data = (const unsigned int*)fn_804AE3BC()->GetWorkBuffer_unk();
     if (data[0] <= 7) {
         PPManager2_unk* mgr = (PPManager2_unk*)lbl_8087F610;
-        mgr->m9694[data[0]] = data[1];
+        mgr->m2B80.m6B14[data[0]] = data[1];
     }
 }
 
@@ -9396,7 +9391,7 @@ extern "C" int fn_804F50DC(PPManager2_unk* mgr, PPPlayer_unk* player, unsigned s
         }
         wchar_t buf[256];
         buf[0] = 0;
-        MpMessage_unk* msg = PPMessages_unk(mgr)->fn_804C54FC(category, index);
+        MpMessage_unk* msg = mgr->Messages_unk().fn_804C54FC(category, index);
         if (msg != 0) {
             atn::net::NetPlayerInfo_unk* info = lbl_8087F628->vf14(player->mAid);
             if (info != 0) {
@@ -9454,11 +9449,11 @@ extern "C" int fn_804F50DC(PPManager2_unk* mgr, PPPlayer_unk* player, unsigned s
             return 0;
         }
         if (category != 0xFFFF) {
-            MpMessage_unk* msg = PPMessages_unk(mgr)->fn_804C54FC(category, index);
+            MpMessage_unk* msg = mgr->Messages_unk().fn_804C54FC(category, index);
             if (msg == 0) {
                 return 0;
             }
-            MP::D2AMpMenuLobby::sInstance->fn_804C2D5C((MpLobbyMember_unk*)player,
+            MP::D2AMpMenuLobby::sInstance->fn_804C2D5C(player,
                                                      msg->mText != 0 ? msg->mText : MP::lbl_808813D0,
                                                      msg->m0C + 10, 0);
         } else {
@@ -9473,7 +9468,7 @@ extern "C" int fn_804F50DC(PPManager2_unk* mgr, PPPlayer_unk* player, unsigned s
             if (text == 0) {
                 return 0;
             }
-            lobby->fn_804C2D5C((MpLobbyMember_unk*)player, text, wcslen(text) + 10, 1);
+            lobby->fn_804C2D5C(player, text, wcslen(text) + 10, 1);
         }
     }
     return 1;

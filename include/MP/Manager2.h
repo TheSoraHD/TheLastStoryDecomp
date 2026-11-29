@@ -381,6 +381,19 @@ struct PPResult_unk {
     int m00;
     int m04;
     PPRanking_unk m08;
+    // inferred: the values of the game after the ranking (MP/D2AMpMenuResult reads them from the result: 0x966C-0x96B4
+    // of MP::Manager2)
+    int m6AEC;
+    int m6AF0;                        // inferred: result of fn_804E4A60 (fn_804E448C)
+    int m6AF4;                        // inferred: item won in the game (code, count)
+    int m6AF8;
+    int m6AFC;                        // inferred: value for the players marked m30 (fn_804E4D70)
+    int m6B00;                        // inferred: experience after the game (fn_804E448C)
+    int m6B04;                        // inferred: level of m6B00
+    int m6B08;
+    int m6B0C;
+    int m6B10;
+    int m6B14[8];                     // inferred: per aid values of message 0x35
 };
 
 // inferred: state variable of MP::Manager2 (value and last value set); names invented
@@ -503,6 +516,16 @@ struct Manager2 : public atn::Task {
     int IsState30_unk() { return mStateVar.mValue == 30; }                   // MP/CharaListeners_unk
     bool IsStarting_unk() { return mStateVar.mValue == 30 && m50C < 5; }      // RecycleBuffer_gmk/ItemSlotAnime
     int GetPlayerCount_unk() const { return mPlayers.size(); }     // gmk/Brazier
+    // inferred: player of the session with an aid (MP/D2AMpMenuLobby)
+    PPPlayer_unk* FindMember_unk(unsigned int aid) {
+        for (int j = 0; j < (int)mPlayers.size(); j++) {
+            PPPlayer_unk* m = &mPlayers[j];
+            if (m->mFlags.mActive == 1 && aid == m->mAid) {
+                return m;
+            }
+        }
+        return 0;
+    }
     PPPlayer_unk* GetPlayer_unk(int i) {                           // MP/D2AMpMenuCockpit: player i or null
         if (i >= 0 && i < (int)mPlayers.size()) {
             return &mPlayers[i];
@@ -596,17 +619,6 @@ struct Manager2 : public atn::Task {
     atn::SoundRef m2B78;
     atn::FadeColor* m2B7C;            // inferred: fade of the multiplayer (its mDelay is raised during the load, fn_804D2508)
     PPResult_unk m2B80;               // inferred: result of the game (m00, m04 state, m08 ranking)
-    int m966C;
-    int m9670;                        // inferred: result of fn_804E4A60 (fn_804E448C)
-    int m9674;                        // inferred: item won in the game (code, count)
-    int m9678;
-    int m967C;                        // inferred: value for the players marked m30 (fn_804E4D70)
-    int m9680;                        // inferred: experience after the game (fn_804E448C)
-    int m9684;                        // inferred: level of m9680
-    int m9688;
-    int m968C;
-    int m9690;
-    int m9694[8];                     // inferred: per aid values of message 0x35
     atn::EfpFile m96B4;               // inferred: effects of the game (fn_804DF404)
     atn::EffFile m96C0;
     unsigned char m96CC[0x20];
@@ -644,7 +656,7 @@ struct Manager2 : public atn::Task {
     unsigned char m99B2[0x99B4 - 0x99B2];
     int m99B4;
     int m99B8;                        // inferred: timer
-    unsigned char m99BC;
+    bool m99BC;                       // inferred: the damage is applied locally (game/DamageCalc_unk)
     unsigned char m99BD[0x99C0 - 0x99BD];
     PPThreadRequest_unk m99C0;        // inferred: request sent to the network thread
     unsigned char m99E8;

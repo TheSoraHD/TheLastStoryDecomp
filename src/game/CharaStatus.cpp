@@ -712,10 +712,10 @@ void CharaStatus::fn_8012E540() {
                 }
             }
             if (effect != 0 && lbl_8087F048 != 0) {
-                unsigned char saved = 0;
+                bool saved = false;
                 if (lbl_8087F610 != 0) {
                     saved = lbl_8087F610->m99BC;
-                    if (saved == 0) {
+                    if (!saved) {
                         lbl_8087F610->m99BC = 1;
                     }
                 }
