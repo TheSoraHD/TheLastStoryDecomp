@@ -119,49 +119,8 @@ inline ItemParamEntry_unk* GetItem_unk(int id) {
 }
 extern "C" void fn_80444CF8(wchar_t* text, int item, int count, int rare); // inferred: item name
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...);       // inferred: wide sprintf
-struct GameUISession_unk;
-extern "C" GameUISession_unk* lbl_8087F610; // inferred: multiplayer session
-// inferred: player of the multiplayer session (0xD5C bytes, as MP/D2AMpMenuLobby)
-struct GameUISessionPlayer_unk {
-    CharaTask* m00;
-    unsigned char m04[0xD0 - 0x04];
-    unsigned int mD0_31 : 1; // inferred: valid
-    unsigned int mD0_lo : 31;
-    unsigned char mD4[0xD5C - 0xD4];
-};
-// inferred: multiplayer session (lbl_8087F610)
-struct GameUISession_unk {
-    unsigned char m00[0x4FC];
-    int m4FC;
-    unsigned char m500[0x50C - 0x500];
-    int m50C;
-    // inferred: weak copies 0x803D6DF4, 0x803D6E1C, 0x803D7060; names invented
-    bool IsWaiting_unk() const {
-        bool r = false;
-        if (m4FC == 30 && m50C < 5) {
-            r = true;
-        }
-        return r;
-    }
-    int GetM50C_unk() const { return m50C; }
-    bool IsState30_unk() const { return m4FC == 30; }
-    // inferred: player of the session (as MP/D2AMpMenuCockpit GetPlayer_unk); name invented
-    GameUISessionPlayer_unk* GetPlayer_unk(int i) {
-        if (i >= 0 && i < m5E8) {
-            return &m5E4[i];
-        }
-        return 0;
-    }
-    // inferred: the level and the last attack of the characters are shown (byte of m5A8; GameUI::fn_803D022C)
-    unsigned char IsShowLevel_unk() const { return m5A8; }
-    unsigned char m510[0x540 - 0x510];
-    int m540; // inferred: state of the match (2: playing; GameUI::fn_803E2410)
-    unsigned char m544[0x5A8 - 0x544];
-    int m5A8;
-    unsigned char m5AC[0x5E4 - 0x5AC];
-    GameUISessionPlayer_unk* m5E4; // inferred: players
-    int m5E8;                      // inferred: number of players
-};
+#include "MP/Manager2.h"
+extern "C" MP::Manager2* lbl_8087F610; // inferred: multiplayer session (MP/Manager2.h)
 extern "C" void fn_804DA478(void* session); // inferred: notifies the session
 extern "C" void fn_801FED24(atn::D2A_Layout_unk* layout, unsigned int hash, int index, float value);
 // inferred: sets one component of a layout parameter by name (name invented)
@@ -1471,10 +1430,10 @@ extern "C" GameTask* fn_80121F00();                               // inferred: r
 extern "C" GameCamera* fn_80122550(GameTask* field);   // inferred: &field->mCamera
 extern "C" int fn_80244CA0(atn::Task* table);                      // inferred: (flags >> 1) & 1
 
-extern "C" GameUISessionPlayer_unk* fn_804EB870(GameUISession_unk* s); // inferred: local player
-extern "C" GameUISession_unk* fn_800F7F90();                                 // inferred: returns lbl_8087F610
-extern "C" int fn_804EB010(GameUISession_unk* session, CharaTask* chara);   // inferred
-extern "C" void* fn_804EB7C4(GameUISession_unk* session, CharaTask* chara);   // inferred
+extern "C" PPPlayer_unk* fn_804EB870(MP::Manager2* s); // inferred: local player
+extern "C" MP::Manager2* fn_800F7F90();                                 // inferred: returns lbl_8087F610
+extern "C" int fn_804EB010(MP::Manager2* session, CharaTask* chara);   // inferred
+extern "C" void* fn_804EB7C4(MP::Manager2* session, CharaTask* chara);   // inferred
 
 // inferred: weak copy 0x803D6F60
 inline GameConfigUI_unk* GameConfig_unk::GetFlags_unk() {
@@ -4721,13 +4680,11 @@ inline GameUIElem60_unk* GameUIFindWindow_unk(GameUIElem60_unk* windows, CharaTa
     return 0;
 }
 
-// NONMATCHING: 99.15% - the original reloads lbl_8087F610 and its count in the body of the loop over the
-// session players (here the load of the loop test is reused) and swaps r29/r30; tried a session local, the
-// accessor as if/else and with a result variable
 // inferred: gives a HUD window (mB0) to each friend (up to 6) and, in multiplayer, to each player of the same
 // side, frees the windows of the characters that left and sorts the active windows (m2F0)
-// inferred: typed reference to the session (the loop over its players reloads it)
-static inline GameUISession_unk*& SessionRef_unk() { return *(GameUISession_unk**)&lbl_8087F610; }
+// inferred: typed reference to the session (the loop over its players reloads it, and its count through the
+// size of MP::Manager2::mPlayers)
+static inline MP::Manager2*& SessionRef_unk() { return *(MP::Manager2**)&lbl_8087F610; }
 
 void GameUI::fn_803DF648(int arg) {
     FixedArray_unk<CharaTask*, 6> list;
@@ -4741,12 +4698,12 @@ void GameUI::fn_803DF648(int arg) {
         }
     }
     if (lbl_8087F610 != 0) {
-        for (int i = 0; i < lbl_8087F610->m5E8; i++) {
-            GameUISession_unk* session = SessionRef_unk();
-            GameUISessionPlayer_unk* p = session->GetPlayer_unk(i);
-            if (p != fn_804EB870(session) && p->m00 != 0 && p->mD0_31 == 1 && lbl_8087F8A0 != 0 &&
-                lbl_8087F8A0->mHead != 0 && lbl_8087F8A0->mHead->fn_8016F3D0(p->m00, 1)) {
-                list.PushBack_unk(p->m00);
+        for (int i = 0; i < (int)lbl_8087F610->mPlayers.size(); i++) {
+            MP::Manager2* session = SessionRef_unk();
+            PPPlayer_unk* p = session->GetPlayer_unk(i);
+            if (p != fn_804EB870(session) && p->mRef.mChara != 0 && p->mFlags.mActive == 1 && lbl_8087F8A0 != 0 &&
+                lbl_8087F8A0->mHead != 0 && lbl_8087F8A0->mHead->fn_8016F3D0(p->mRef.mChara, 1)) {
+                list.PushBack_unk(p->mRef.mChara);
             }
         }
     }
@@ -4809,7 +4766,7 @@ inline float GetMpRate_unk(CharaTask* c) {
 // The rate of the chant is computed and left unused, as in the original (its fcmpo is followed by no use of
 // f3: no missing panel)
 void GameUI::fn_803E0E10(CharaTask* chara, GameUIElem60_unk* window, int index) {
-    if (lbl_8087F610 != 0 && (lbl_8087F610->m50C != 0 || lbl_8087F610->m4FC != 30)) {
+    if (lbl_8087F610 != 0 && (lbl_8087F610->m50C != 0 || lbl_8087F610->mStateVar.mValue != 30)) {
         return;
     }
     GameTask* field = lbl_8087F430;
@@ -5168,7 +5125,7 @@ void GameUI::fn_803E2410(CharaTask* chara) {
     if (chara->mFlag26 != 1) {
         return;
     }
-    if (lbl_8087F610 != 0 && type != 0 && lbl_8087F610->m540 != 2) {
+    if (lbl_8087F610 != 0 && type != 0 && lbl_8087F610->mMode != 2) {
         return;
     }
     if (chara->fn_80160324()) {
