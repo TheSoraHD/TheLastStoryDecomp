@@ -3,6 +3,7 @@
 #include "db/ChapterList_unk.h"
 #include "game/CharaStatus.h"
 #include "db/WeaponParam_unk.h"
+#include "db/ItemParam_unk.h"
 #include "db/EquipParam_unk.h"
 #include "game/AiTarget.h"
 #include "game/GameTask.h"
@@ -1652,15 +1653,9 @@ struct RandomPick_unk {
     int mValue;
 };
 
-// inferred: item that raises a stat (type at 0xB4, amount at 0xB8); name invented
-struct StatusItem_unk {
-    unsigned char m00[0xB4];
-    int mB4;
-    float mB8;
-};
 extern "C" void* fn_8021AF50(int stat);
 
-void CharaStatus::fn_801342D0(const StatusItem_unk* item, int stat) {
+void CharaStatus::fn_801342D0(const ItemParamEntry_unk* item, int stat) {
     float value = 0.0f;
     float amount = item->mB8;
     int type = item->mB4;

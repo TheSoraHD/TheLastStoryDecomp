@@ -1269,7 +1269,7 @@ void Inventory::fn_804490E0(ItemParamEntry_unk* item, int member) {
         }
         CharaTask* chara = (CharaTask*)lbl_8087F8A0->fn_8054A33C(member);
         CharaStatus* status = chara != 0 ? chara->GetStatus_unk() : &mPlayers[member];
-        status->fn_801342D0((StatusItem_unk*)item, stat);
+        status->fn_801342D0(item, stat);
         status->fn_8012B988();
         if (lbl_8087F430 == 0 || lbl_8087F430->fn_80375184() == 0) {
             status->fn_8012D8B8();
