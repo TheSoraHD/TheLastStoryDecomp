@@ -2,6 +2,7 @@
 #include "game/CrowdSimulation.h"
 #include "game/GameScene.h"
 #include "game/CharaStatus.h"
+#include "game/CharaTask.h"
 #include "atn/Memory.h"
 #include <boost/function.hpp>
 #include "game/GameSceneFind_unk.h"
@@ -116,7 +117,7 @@ void CrowdSimulation::vf10() {
                         }
                     }
                 } else {
-                    walker->mPos = ((atn::Vector3*)((char*)walker->mChara + 0x528))[0];
+                    walker->mPos = walker->mChara->mPos;
                 }
             }
         }

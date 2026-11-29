@@ -6,6 +6,8 @@
 #include "game/ResHandle.h"
 #include "atn/Array_unk.h"
 
+class CharaTask;
+
 // inferred: group of walkers of the crowd description (0x20 bytes); names invented
 struct CrowdGroup_unk {
     // inferred: the group walks at `time` (inlined; the members are reloaded through the owner)
@@ -33,7 +35,7 @@ struct CrowdWalker_unk {
     atn::Vector3 mPos;   // 0x0C
     atn::Vector3 mNext;  // 0x18: inferred: position of the next point
     atn::Vector3 mDir;   // 0x24
-    void* mChara;        // 0x30: inferred: character following the walker
+    CharaTask* mChara;   // 0x30: inferred: character following the walker
 };
 
 // inferred from __vt__15CrowdSimulation (0x80782A18): walkers of the town (singleton 0x8087F130)
