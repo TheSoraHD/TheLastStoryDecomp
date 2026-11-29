@@ -11,6 +11,7 @@
 #include "math/Vec.h"
 #include "math/VecAssign_unk.h"
 #include "chr/ControlBase.h"
+#include "chr/ControlReflectLaser.h"
 #include "game/BattleCharaTask.h"
 #include "std/string.h"
 #include "std/vector.h"
@@ -46,17 +47,13 @@ extern "C" void fn_8008771C(void* group, const char* name, float* value, float m
 extern "C" void fn_80087E9C(void* group, const char* name, atn::Vector3* value, float min, float max, float step,
                             void* func, void* arg);
 extern "C" int fn_800DC12C(const char* s); // inferred: string to int
-// inferred: control of a character caught by the tackle (only m4C, set to end it); name invented
-struct LaserCatch_unk {
-    unsigned char m00[0x4C];
-    int m4C;
-};
-// inferred: accessors of the caught character and its control (weak copies 0x80318F90, 0x80319998)
+// inferred: state (6, 0x8C) = the player reflecting the laser (chr::ControlReflectLaser); accessors of the
+// character and its control (weak copies 0x80318F90, 0x80319998)
 extern "C" inline chr::ControlBase* fn_80318F90(CharaTask* chara) {
     return chara->mControl.get();
 }
-extern "C" inline void fn_80319998(LaserCatch_unk* control) {
-    control->m4C = 1;
+extern "C" inline void fn_80319998(chr::ControlReflectLaser* control) {
+    control->mDone = 1;
 }
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
@@ -948,7 +945,7 @@ void Em316LaserSphere::fn_8031958C() {
     if (m14C0 > 90) {
         fn_80319C10();
         if (fn_80267B20(m15B4) == 6 && fn_80267B28(m15B4) == 0x8C) {
-            fn_80319998((LaserCatch_unk*)fn_80318F90(m15B4));
+            fn_80319998(static_cast<chr::ControlReflectLaser*>(fn_80318F90(m15B4)));
             m15B4 = 0;
         }
         fn_80239DAC(fn_800F7FA0(), this, 1000, 1);
@@ -1079,7 +1076,7 @@ void Em316LaserSphere::fn_8031A484() {
     m154C = 1.5f * (g * dt);
     CharaTask* caught = m15B4;
     if (caught != 0 && caught->m55C == 6 && caught->m560 == 0x8C) {
-        fn_80319998((LaserCatch_unk*)fn_80318F90(caught));
+        fn_80319998(static_cast<chr::ControlReflectLaser*>(fn_80318F90(caught)));
         m15B4 = 0;
     }
     fn_800EB7A0();

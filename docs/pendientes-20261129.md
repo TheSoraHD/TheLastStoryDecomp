@@ -50,7 +50,7 @@ Objetivos (se tachan al arreglarse):
 | b801584 | CharaGimmick_unk/Cannon_unk = gmk::Cannonball (CharaTask::m1208, ControlCannonLift::mCannon); Queen_unk = Em208Queen | 2 | |
 | d2a92a9 | StatusItem_unk = ItemParamEntry_unk (fn_801342D0 renombrada), WaitHitBullet_unk = HitInfo_unk | 3 | |
 | 86295a8 | Bullet CollOwner_unk = atn::ColliBase (m0C), Lemon LemonHitter_unk = CharaTask (m574) | 2 | |
-| (siguiente) | Em309Ghoul: `GhoulInput_unk` -> `GameCamera` (`mShake`, como Em203) | 0 |
+| 3785d07 | Em309Ghoul: `GhoulInput_unk` -> `GameCamera` (`mShake`, como Em203) | 0 |
 
 ## Fuera y por que
 
