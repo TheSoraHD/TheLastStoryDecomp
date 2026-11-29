@@ -78,11 +78,7 @@ struct NewCampStatusCamp_unk {
     NewCampStatusMember_unk mMembers[1]; // 0x1228
 };
 // inferred: tutorial entry (fn_8021F09C)
-struct NewCampStatusHelp_unk {
-    int mFlag;
-    int mSeen;
-};
-extern "C" NewCampStatusHelp_unk* fn_8021F09C(int id);
+#include "db/TutorialTable_unk.h" // fn_8021F09C: the help of a skill is a tutorial
 
 // inferred: field (lbl_8087F430)
 extern "C" GameTask* lbl_8087F430;
@@ -684,16 +680,16 @@ void NewCampPartsStatus::fn_805288BC(int state) {
         }
         break;
     case 2: {
-        NewCampStatusHelp_unk* help = fn_8021F09C(mSets[mPage].mSkills.mData[mSkill].mHelp);
+        TutorialEntry_unk* help = fn_8021F09C(mSets[mPage].mSkills.mData[mSkill].mHelp);
         if (help != 0) {
-            if (help->mSeen != 0) {
+            if (help->m04 != 0) {
                 if (lbl_8087F430 != 0) {
                     lbl_8087F430->fn_803766E4();
-                    lbl_8087F430->fn_80376324(help->mFlag);
+                    lbl_8087F430->fn_80376324(help->mId);
                 }
                 fn_805288BC(1);
             } else {
-                mTutorial = TutorialTask::fn_805B9F50(this, help->mFlag, 0);
+                mTutorial = TutorialTask::fn_805B9F50(this, help->mId, 0);
             }
         } else {
             fn_805288BC(1);
@@ -725,7 +721,7 @@ void NewCampPartsStatus::fn_80528A90() {
     m84 = mSets[mPage].mSkills.mSize;
     fn_80510D64(1, 3);
     mSkill = m80;
-    NewCampStatusHelp_unk* help = fn_8021F09C(mSets[mPage].mSkills.mData[mSkill].mHelp);
+    TutorialEntry_unk* help = fn_8021F09C(mSets[mPage].mSkills.mData[mSkill].mHelp);
     if (help != 0) {
         fn_804A5E40(MenuCommonTask::sInstance, 8, lbl_807C7030, 0);
     }

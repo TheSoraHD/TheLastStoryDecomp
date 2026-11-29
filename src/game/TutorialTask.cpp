@@ -26,7 +26,7 @@ extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" int atoi(const char* s);
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" TutorialData_unk* fn_8021F09C(int id); // inferred: tutorial by id
+#include "db/TutorialTable_unk.h"
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 extern "C" void fn_801FED24(void* layout, unsigned int hash, int index, float value); // inferred: sets a value
 extern "C" void fn_801FEE08(void* layout, unsigned int hash, const wchar_t* text); // inferred: sets a text
@@ -68,7 +68,7 @@ TutorialTask::TutorialTask(atn::Task* parent, int id, CharaTask* chara)
     : atn::Task(parent), mId(id), mData(fn_8021F09C(id)), mChara(chara), m84(0.0f), mState(0), mCamera(0, 0),
       mCamera2(0, 0), mLoading(1), mPage(0), m5B4(0), m5B8(0), m5BC(0), m5C0(0) {
     char path[0x100];
-    sprintf(path, "database/tutorial/%s", mData->mName);
+    sprintf(path, "database/tutorial/%s", mData->m08.mStr);
     mFile.vf0C(path);
     if (mChara != 0) {
         mChara->mMotion.m34C = 1;
@@ -104,7 +104,7 @@ int TutorialTask::vf0C() {
                 if (page->mEnabled != 0) {
                     page->mLayout->mFlags |= 4;
                     page->mLayout->fn_800D246C(0);
-                    page->mLayout->SetText_unk("comment", (int)mData->mText);
+                    page->mLayout->SetText_unk("comment", (int)mData->mAC.mStr);
                     if (page->mVideo != 0) {
                         SetPaneText_unk(&page->mLayout->mData.m10, "string0009(1)(1)", fn_80116FC0(0, page->mMsg0));
                         SetPaneText_unk(&page->mLayout->mData.m10, "string0009(1)", fn_80116FC0(0, page->mMsg1));
@@ -638,10 +638,10 @@ TutorialPopup::TutorialPopup(atn::Task* parent, int id, CharaTask* chara)
     mLine = 0;
     mShadow = 0;
     char path[0x100];
-    if (fn_8006AC08(std::string(mData->mName)) == "d2b") {
+    if (fn_8006AC08(std::string(mData->m08.mStr)) == "d2b") {
         sprintf(path, "database/tutorial/tutorial_popup_temp.csv");
     } else {
-        sprintf(path, "database/tutorial/%s", mData->mName);
+        sprintf(path, "database/tutorial/%s", mData->m08.mStr);
     }
     mFile.vf0C(path);
     if (id != 0x8E) {
@@ -674,7 +674,7 @@ int TutorialPopup::vf0C() {
             if (line->mEnabled != 0) {
                 line->mLayout->mFlags |= 4;
                 line->mLayout->fn_800D246C(0);
-                line->mLayout->SetText_unk("comment", (int)mData->mText);
+                line->mLayout->SetText_unk("comment", (int)mData->mAC.mStr);
                 SetPaneValue_unk(&line->mLayout->mData.m10, "basePoint", 1, ofs);
             }
         }
@@ -776,8 +776,8 @@ void TutorialPopup::fn_805BCF04() {
         if (index <= 3) {
             TutorialPopupLine_unk* line = &mLines[index];
             line->mEnabled = 1;
-            std::string name = fn_8006B46C(std::string(mData->mName));
-            bool temp = fn_8006AC08(std::string(mData->mName)) == "d2b" && fn_8006AA20(name.c_str()) != 0;
+            std::string name = fn_8006B46C(std::string(mData->m08.mStr));
+            bool temp = fn_8006AC08(std::string(mData->m08.mStr)) == "d2b" && fn_8006AA20(name.c_str()) != 0;
             if (temp) {
                 csv.fn_8005B9CC();
                 line->mLayout = fn_801F3FF8(this, name.c_str(), 0);

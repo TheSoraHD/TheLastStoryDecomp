@@ -174,7 +174,7 @@ extern "C" void fn_800EF588(int type, int map);
 extern "C" atn::Task* fn_8052A888(atn::Task* parent);
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 
-extern "C" TutorialData_unk* fn_8021F09C(int id); // inferred: row of the tutorial table
+#include "db/TutorialTable_unk.h"
 extern "C" void fn_802328DC(int frame); // inferred: effect system frame
 extern "C" void fn_80450B28();         // inferred: freezes the item slot animations
 extern "C" void fn_80450B44(); // inferred: resumes the item slot animations
@@ -3592,7 +3592,7 @@ void GameTask::fn_80370320(int index, int value, int arg) {
     }
     if ((index >= 0x8C && index <= 0x15E) || (index >= 0x1AE && index <= 0x1E0)) {
         if (old != value && value != 0) {
-            TutorialData_unk* data = fn_8021F09C(index);
+            TutorialEntry_unk* data = fn_8021F09C(index);
             if (data != 0 && (SetConfig::sInstance->mShowTutorial != 0 || index == 0x1B3) &&
                 (mGlobalFlags[283] == 0 || (unsigned int)(index - 0x1B8) <= 1)) {
                 if (data->m04 != 0) {
@@ -5421,7 +5421,7 @@ void GameTask::fn_80376254(int delay, int frames) {
 // inferred: shows the help `id` (queued while another help is shown); the count is tested through a const
 // reference (the original reloads it for the push)
 void GameTask::fn_80376324(int id) {
-    TutorialData_unk* data = fn_8021F09C(id);
+    TutorialEntry_unk* data = fn_8021F09C(id);
     if (data == 0) {
         return;
     }
