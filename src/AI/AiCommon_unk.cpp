@@ -21,7 +21,7 @@ extern "C" atn::Vector3 lbl_807C7030;                // inferred: zero vector
 
 // inferred: current character and its link with 16 known characters (set by AI/AiUtil_unk)
 extern "C" CharaTask* lbl_8087EE60;
-extern "C" CharaLink_unk* lbl_8087EE64;
+extern "C" TeamAI_unk* lbl_8087EE64;
 extern "C" int fn_800197A4(void* ai, atn::Vector3* out, int* count, CharaTask* chara, const atn::Vector3* dir,
                            int arg, float angle);
 extern "C" int fn_80018C80(void* ai, int arg, float angle);
@@ -56,7 +56,7 @@ extern "C" int fn_8001A444(int index) {
 }
 
 // inferred: accessor of the list (it is reloaded for every element)
-static inline CharaLink_unk* GetList_unk() {
+static inline TeamAI_unk* GetList_unk() {
     return lbl_8087EE64;
 }
 
@@ -64,8 +64,8 @@ static inline CharaLink_unk* GetList_unk() {
 // pointer in the body reproduces it (the loop condition alone keeps the plain load)
 extern "C" void fn_8001A464(CharaTask** list) {
     int i;
-    for (i = 0; i < GetList_unk()->mCount && i < 16; i++) {
-        list[i] = (*(CharaLink_unk* volatile*)&lbl_8087EE64)->mCharas[i];
+    for (i = 0; i < GetList_unk()->mNumMembers && i < 16; i++) {
+        list[i] = (*(TeamAI_unk* volatile*)&lbl_8087EE64)->mMembers[i];
     }
     for (; i < 16; i++) {
         list[i] = 0;

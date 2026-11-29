@@ -51,7 +51,7 @@ extern "C" AiScriptInput_unk* fn_8001C260();  // inferred: input block of the AI
 extern "C" AiScriptOutput_unk* fn_8001C26C(); // inferred: output block
 extern "C" void fn_8001C1C0(void* script);    // inferred: runs an AI script
 extern "C" void fn_800142C4(CharaTask* chara); // inferred: sets the character of the script
-extern "C" void fn_800142CC(CharaLink_unk* link); // inferred: sets the link of the script
+extern "C" void fn_800142CC(TeamAI_unk* team); // inferred: sets the team of the script (AI/AiUtil_unk)
 
 // inferred: link of the friend list (CharaTask + 0x14AC, as in game/Em301LShade.cpp)
 // inferred: next character of the player lists (PlayerTask::mNext)
@@ -429,7 +429,7 @@ void AIManager::vf14() {
             dh->fn_800616C0(v0, y, z - 1.0f, size, size, buf, 0xD0FFFFFF, 0.0f, 1, 1, 0);
             dh->fn_800616C0(x1, y, z - 1.0f, size, size, "GroupID", 0xD0FFFFAA, 0.0f, 1, 1, 0);
             if (ai->mD4 != 0) {
-                int group = ai->mD4->m218 != 0 ? ai->mD4->m218->m04 : 0;
+                int group = ai->mD4->m218 != 0 ? ai->mD4->m218->mId : 0;
                 sprintf(buf, "%d\0", group);
                 dh->fn_800616C0(v1, y, z - 1.0f, size, size, buf, 0xD0FFFFFF, 0.0f, 1, 1, 0);
             }

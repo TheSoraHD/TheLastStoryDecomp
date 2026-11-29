@@ -216,7 +216,7 @@ static inline ScriptCmd_unk* SkipBlock_unk(ScriptData_unk* data, const ScriptCmd
 static inline void SetTeamMode_unk(TeamAI_unk* team, int mode) {
     if (team != 0) {
         for (int i = 0; i < team->mNumMembers; i++) {
-            CharaTask* member = (CharaTask*)team->mMembers[i]; // inferred: TeamChara_unk is a view of CharaTask
+            CharaTask* member = team->mMembers[i];
             member->mF18 = member->mF14;
             member->mF14 = mode;
         }
@@ -4446,7 +4446,7 @@ void GameEventScript::fn_803A47A4(ScriptResult_unk& result, const ScriptCmd_unk*
 void GameEventScript::fn_803A48A8(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
     const ScriptArgs_unk* args = static_cast<const ScriptArgs_unk*>(cmd);
     TeamAI_unk* team;
-    TeamChara_unk** members;
+    CharaTask** members;
     int wait;
     CharaTask* leader;
     wait = 0;
@@ -4458,7 +4458,7 @@ void GameEventScript::fn_803A48A8(ScriptResult_unk& result, const ScriptCmd_unk*
             CharaTask* far = 0;
             members = team->mMembers;
             for (int i = 0; i < team->mNumMembers; members++, i++) {
-                CharaTask* member = (CharaTask*)*members; // inferred: TeamChara_unk is a view of CharaTask
+                CharaTask* member = *members;
                 if (member->mC58.mC0 > 0) {
                     float dist = SqLength_unk(leader->mPos - member->mPos);
                     if (dist > best) {
@@ -4509,7 +4509,7 @@ static inline bool IsTargetable_unk(CharaTask* chara) {
 void GameEventScript::fn_803A4A7C(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
     const ScriptArgs_unk* args = static_cast<const ScriptArgs_unk*>(cmd);
     TeamAI_unk* team = lbl_8087FA00->Find_unk(args->m10, args->m14);
-    TeamChara_unk** members;
+    CharaTask** members;
     CharaTask* member;
     HitInfo_unk* hit = fn_80219E6C(args->m18);
     int i;
@@ -4518,7 +4518,7 @@ void GameEventScript::fn_803A4A7C(ScriptResult_unk& result, const ScriptCmd_unk*
             if (hit != 0) {
                 members = team->mMembers;
                 for (i = 0; i < team->mNumMembers; members++, i++) {
-                    member = (CharaTask*)*members; // inferred: TeamChara_unk views CharaTask
+                    member = *members;
                     if (IsTargetable_unk(member)) {
                         if (args->m1C == 0) {
                             DamageResult_unk damage;
@@ -4538,7 +4538,7 @@ void GameEventScript::fn_803A4A7C(ScriptResult_unk& result, const ScriptCmd_unk*
                     }
                 }
             } else {
-                TeamChara_unk** members = team->mMembers;
+                CharaTask** members = team->mMembers;
                 for (int i = 0; i < team->mNumMembers; members++, i++) {
                     CharaTask* member = (CharaTask*)*members;
                     if (IsTargetable_unk(member) && lbl_8087F9E8 != 0) {
@@ -4551,7 +4551,7 @@ void GameEventScript::fn_803A4A7C(ScriptResult_unk& result, const ScriptCmd_unk*
             atn::EfpFile* skillEfp = fn_800EFC64(args->m18);
             atn::EfpFile* charaEfp = fn_800EFDA0(args->m18);
             if (battleEfp != 0 || skillEfp != 0 || charaEfp != 0) {
-                TeamChara_unk** members = team->mMembers;
+                CharaTask** members = team->mMembers;
                 for (int i = 0; i < team->mNumMembers; members++, i++) {
                     CharaTask* member = (CharaTask*)*members;
                     fn_80232B7C((unsigned int)member, 9997);
@@ -4572,7 +4572,7 @@ void GameEventScript::fn_803A4A7C(ScriptResult_unk& result, const ScriptCmd_unk*
                     }
                 }
             } else {
-                TeamChara_unk** members = team->mMembers;
+                CharaTask** members = team->mMembers;
                 for (int i = 0; i < team->mNumMembers; members++, i++) {
                     fn_80239DAC(lbl_8087F3C0, (unsigned int)*members, 9997, 1);
                 }

@@ -147,22 +147,7 @@ class GimmickCommon;
 
 struct SkillRef_unk;
 
-// inferred: object at CharaTask+0xD2C; its +0x218 points to an object whose +0x8C is a character
-// (GameUI::fn_803DCA84 compares it with the character). Names invented.
-struct CharaLinkTarget_unk {
-    unsigned char m00[0x04];
-    int m04; // inferred: group id (shown as "GroupID" by AIManager::vf14)
-    unsigned char m08[0x8C - 0x08];
-    CharaTask* m8C;
-};
-struct CharaLink_unk {
-    unsigned char m00[0x218];
-    CharaLinkTarget_unk* m218;
-    CharaTask* GetChara_unk() { return m218 != 0 ? m218->m8C : 0; }
-    unsigned char m21C[0x24C - 0x21C];
-    unsigned char mCount;   // 0x24C: inferred: known characters (AI/AiCommon_unk, set by fn_800142CC)
-    CharaTask* mCharas[16]; // 0x250
-};
+struct TeamAI_unk; // game/TeamAIManager.h
 
 struct CharaC58_unk {
     CharaC58_unk();
@@ -180,7 +165,8 @@ struct CharaC58_unk {
     int mC8;
     CharaTask* mCC; // 0xD24: inferred: character followed in mode 9
     GimmickCommon* mD0; // 0xD28: inferred: gimmick (its position, vf54, is used by CharaTask::fn_80154488)
-    CharaLink_unk* mD4; // 0xD2C: inferred: the GameUI ring is highlighted when it links back to the character
+    TeamAI_unk* mD4; // 0xD2C: inferred: team of the character (TeamAI_unk::fn_805AE26C); the GameUI ring is
+                     // highlighted when its leader is the character
     unsigned int mD8; // 0xD30: inferred: flags (bit 2 is set by fn_8011BEB8)
     SkillRef_unk* mDC; // 0xD34: inferred: skill in use (its id is passed to fn_80219E6C)
     unsigned short mHeld_unk : 1; // 0xD38: inferred: set while held by gmk::InteractionSpot

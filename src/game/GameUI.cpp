@@ -20,6 +20,7 @@ struct GameUIDuration_unk : public atn::D2A_Task {
 // inferred: gauges of the HUD (GameUI 0x83C, 0x840): d2anime tasks (frame 0x100, end frame 0xA0)
 struct GameUIGauge_unk : public atn::D2A_Task {};
 #include "game/CharaTask.h"
+#include "game/TeamAIManager.h"
 #include "atn/Sphere.h"
 #include "game/GimmickCommon.h"
 #include "game/CharaManager.h"
@@ -3880,7 +3881,7 @@ void GameUI::fn_803DCA84(CharaTask* chara, float* fade) {
     bool linked = false;
     size += *fade;
     if (kind == 2 || kind == 3 || chara->mFlag22 == 1 ||
-        (chara->mC58.mD4 != 0 && chara->mC58.mD4->GetChara_unk() == chara)) {
+        (chara->mC58.mD4 != 0 && chara->mC58.mD4->GetLeader_unk() == chara)) {
         linked = true;
     }
     unsigned int rgb = 0x0A0AFF;

@@ -1,6 +1,5 @@
 // game/TeamAI_unk.cpp: AI of a team of characters (TeamAI_unk, include/game/TeamAIManager.h).
-// File name invented. The members of a team are characters: TeamChara_unk is the view of
-// include/game/TeamAIManager.h, used here as a CharaTask.
+// File name invented. The members of a team are characters (CharaTask).
 #include "game/TeamAIManager.h"
 #include "game/BattleTask.h"
 #include "game/GameTask.h"
@@ -21,11 +20,6 @@ extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" BattleTask* lbl_8087F048; // inferred: battle task
 extern "C" PlayerManager* lbl_8087F8A0; // inferred: player manager
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-
-// inferred: the member as a character (TeamChara_unk is a partial view)
-inline CharaTask* Chara_unk(TeamChara_unk* chara) {
-    return (CharaTask*)chara;
-}
 
 // inferred: std::map<float, int> of MSL (<map> is not available here), laid out by hand as the trees of
 // include/game/GameEventScript.h: Move_unk sorts the members and the points by their position along a
@@ -213,7 +207,7 @@ struct TeamDistTree_unk : public TeamDistTreeL2_unk<Node> {
 };
 typedef TeamDistTree_unk<TeamDistNode_unk> TeamDistMap_unk;
 
-void TeamAI_unk::fn_805AE26C(int type, TeamData_unk* data) {
+void TeamAI_unk::fn_805AE26C(int type, gs::SceneGroup_unk* data) {
     mType = type;
     m218 = data;
     if (data->mAIType == 0) {
@@ -238,7 +232,7 @@ void TeamAI_unk::fn_805AE3C4() {
         mNumMembers = fn_805AEC4C(mMembers, 0);
     }
     for (int i = 0; i < mNumMembers; i++) {
-        mMembers[i]->mTeam = this;
+        mMembers[i]->mC58.mD4 = this;
     }
 }
 
@@ -247,7 +241,7 @@ float TeamAI_unk::fn_805AE454() {
     int max = 0;
     float hp = 0.0f;
     for (int i = 0; i < mNumMembers; i++) {
-        CharaTask* chara = Chara_unk(mMembers[i]);
+        CharaTask* chara = mMembers[i];
         hp += chara->mStatus.m04;
         max += chara->mStatus.mParamB.m84;
     }
@@ -262,13 +256,13 @@ float TeamAI_unk::fn_805AE5E8() {
     int count = 0;
     if (mType == 2) {
         for (int i = 0; i < mNumMembers; i++) {
-            if (Chara_unk(mMembers[i])->IsActive_unk()) {
+            if (mMembers[i]->IsActive_unk()) {
                 count++;
             }
         }
     } else {
         for (int i = 0; i < mNumMembers; i++) {
-            CharaTask* chara = Chara_unk(mMembers[i]);
+            CharaTask* chara = mMembers[i];
             if (!chara->IsFlag_unk(4)) {
                 if (chara->CanAct_unk() || chara->mStatus.m224 > 0) {
                     count++;
@@ -284,7 +278,7 @@ float TeamAI_unk::fn_805AE5E8() {
 
 // inferred: HP of the leader, in percent
 float TeamAI_unk::fn_805AE74C() {
-    CharaTask* leader = (CharaTask*)GetLeader_unk();
+    CharaTask* leader = GetLeader_unk();
     if (leader == 0) {
         return 0.0f;
     }
@@ -295,7 +289,7 @@ float TeamAI_unk::fn_805AE74C() {
 int TeamAI_unk::fn_805AE7B4() {
     int count = 0;
     for (int i = 0; i < mNumMembers; i++) {
-        if (Chara_unk(mMembers[i])->CanAct_unk()) {
+        if (mMembers[i]->CanAct_unk()) {
             count++;
         }
     }
@@ -305,7 +299,7 @@ int TeamAI_unk::fn_805AE7B4() {
 // inferred: sets the HP of the members to `ratio` percent; the ones at 0 are knocked back
 void TeamAI_unk::fn_805AE864(int ratio) {
     for (int i = 0; i < mNumMembers; i++) {
-        CharaTask* chara = Chara_unk(mMembers[i]);
+        CharaTask* chara = mMembers[i];
         chara->mStatus.m04 = (float)(ratio * chara->mStatus.mParamB.m84) / 100.0f;
         chara->mStatus.fn_801333E4();
         if (ratio <= 0 && lbl_8087F048 != 0) {
@@ -330,7 +324,7 @@ void TeamAI_unk::SetBattleMode_unk(int mode) {
     mBattleMode = mode;
     m378 = 1;
     for (int i = 0; i < mNumMembers; i++) {
-        Chara_unk(mMembers[i])->mC58.mC0 = mode;
+        mMembers[i]->mC58.mC0 = mode;
     }
 }
 
@@ -338,14 +332,14 @@ void TeamAI_unk::SetAreaID_unk(int id) {
     mAreaID = id;
     m378 = 1;
     for (int i = 0; i < mNumMembers; i++) {
-        Chara_unk(mMembers[i])->mC58.mB4 = id;
+        mMembers[i]->mC58.mB4 = id;
     }
 }
 
 void TeamAI_unk::SetM242_unk(int value) {
     m242 = value;
     for (int i = 0; i < mNumMembers; i++) {
-        Chara_unk(mMembers[i])->mC58.mB8 = value;
+        mMembers[i]->mC58.mB8 = value;
     }
 }
 
@@ -358,7 +352,7 @@ void TeamAI_unk::fn_805AEAC0() {
     m10.mTail = 31;
     m23E = 0;
     for (int i = 0; i < mNumMembers; i++) {
-        Chara_unk(mMembers[i])->fn_80171DB0();
+        mMembers[i]->fn_80171DB0();
     }
 }
 
@@ -368,7 +362,7 @@ int TeamAI_unk::fn_805AEB34(int mode) {
     case 0:
     case 1:
         for (int i = 0; i < mNumMembers; i++) {
-            CharaTask* chara = Chara_unk(mMembers[i]);
+            CharaTask* chara = mMembers[i];
             if ((chara->CanAct_unk() || mode == 0) && chara->mRoute.m2C == 0) {
                 return 0;
             }
@@ -376,7 +370,7 @@ int TeamAI_unk::fn_805AEB34(int mode) {
         return 1;
     case 2:
         for (int i = 0; i < mNumMembers; i++) {
-            if (Chara_unk(mMembers[i])->mRoute.m2C != 0) {
+            if (mMembers[i]->mRoute.m2C != 0) {
                 return 1;
             }
         }
@@ -386,13 +380,13 @@ int TeamAI_unk::fn_805AEB34(int mode) {
 }
 
 // inferred: adds the characters of this team and of the teams below it to `list` (at most 32)
-int TeamAI_unk::fn_805AEC4C(TeamChara_unk** list, int count) {
+int TeamAI_unk::fn_805AEC4C(CharaTask** list, int count) {
     if (count == -1) {
         return -1;
     }
-    TeamChara_unk** out = &list[count];
+    CharaTask** out = &list[count];
     for (int i = 0; i < 32; i++) {
-        TeamChara_unk* chara = m218->mCharas[i];
+        CharaTask* chara = m218->mCharas[i];
         if (chara != 0) {
             if (count >= 32) {
                 return -1;
@@ -449,7 +443,7 @@ int TeamAI_unk::SelectPoint_unk(int index, P** points, int mode) {
         for (int i = 0; i < count; i++) {
             if (m21C[i] <= m23C / count) {
                 const atn::Vector3& pos = points[i]->mPos;
-                const atn::Vector3& from = Chara_unk(mMembers[index])->mPos;
+                const atn::Vector3& from = mMembers[index]->mPos;
                 atn::Vector3 d(pos.x - from.x, pos.y - from.y, pos.z - from.z);
                 float dist = d.LengthSq_unk();
                 if (dist < best) {
@@ -477,7 +471,7 @@ void TeamAI_unk::Move_unk(int kind, TeamPointList_unk<P>* list, unsigned int fla
     atn::Vector3 center(0.0f, 0.0f, 0.0f);
     int members = 0;
     for (unsigned int i = 0; i < mNumMembers; i++) {
-        CharaTask* chara = Chara_unk(mMembers[i]);
+        CharaTask* chara = mMembers[i];
         if ((flags & 4) == 4 && chara == GetLeader_unk()) {
             continue;
         }
@@ -528,7 +522,7 @@ void TeamAI_unk::Move_unk(int kind, TeamPointList_unk<P>* list, unsigned int fla
     TeamDistMap_unk charas;
     TeamDistMap_unk points;
     for (unsigned int i = 0; i < mNumMembers; i++) {
-        CharaTask* chara = Chara_unk(mMembers[i]);
+        CharaTask* chara = mMembers[i];
         if ((flags & 4) == 4 && chara == GetLeader_unk()) {
             continue;
         }
@@ -590,7 +584,7 @@ void TeamAI_unk::fn_805AED74(TeamMove_unk* move) {
             m23C = 0;
             memset(m21C, 0, sizeof(m21C));
             for (int i = 0; i < mNumMembers; i++) {
-                CharaTask* chara = Chara_unk(mMembers[i]);
+                CharaTask* chara = mMembers[i];
                 if ((move->mFlags & 4) == 4 && chara == GetLeader_unk()) {
                     continue;
                 }
@@ -626,6 +620,12 @@ void TeamAI_unk::fn_805AED74(TeamMove_unk* move) {
     } else if (fn_805AEB34(move->mMode)) {
         m23E = 0;
     }
+}
+
+// inferred: the member as a character; an inline in the original (fn_805B1918 keeps the registers of its
+// loop only with it), name invented
+inline CharaTask* Chara_unk(CharaTask* chara) {
+    return chara;
 }
 
 void TeamAI_unk::fn_805B1918(TeamMove_unk* move) {
@@ -748,10 +748,10 @@ void TeamAI_unk::fn_805B1A9C(TeamVarOp_unk* op) {
 }
 
 // inferred: the member whose data has m122 == 2, else the first one (name invented)
-inline TeamChara_unk* TeamAI_unk::FindGimmickUser_unk() {
+inline CharaTask* TeamAI_unk::FindGimmickUser_unk() {
     for (int i = 0; i < mNumMembers; i++) {
-        TeamChara_unk* chara = mMembers[i];
-        if (Chara_unk(chara)->m5C->m122 == 2) {
+        CharaTask* chara = mMembers[i];
+        if (chara->m5C->m122 == 2) {
             return chara;
         }
     }
@@ -763,16 +763,16 @@ void TeamAI_unk::fn_805B1C84(TeamGimmick_unk* order) {
     case 0:
     case 1:
         for (int i = 0; i < mNumMembers; i++) {
-            CharaTask* chara = Chara_unk(mMembers[i]);
+            CharaTask* chara = mMembers[i];
             if (chara->CanAct_unk() || order->mMode == 0) {
                 lbl_8087EE68->fn_80017EB0(chara, order->mGimmick, order->mArg);
             }
         }
         break;
     case 2: {
-        TeamChara_unk* chara = FindGimmickUser_unk();
+        CharaTask* chara = FindGimmickUser_unk();
         if (chara != 0) {
-            lbl_8087EE68->fn_80017EB0(Chara_unk(chara), order->mGimmick, order->mArg);
+            lbl_8087EE68->fn_80017EB0(chara, order->mGimmick, order->mArg);
         } else if (lbl_8087EEB8 != 0) {
             char buf[0x100];
             sprintf(buf, "[TeamAI] Error: ExecuteAimGimmick chara not found [gm%03d_%03d_%04d]\0",
@@ -789,7 +789,7 @@ void TeamAI_unk::fn_805B1E5C(TeamAttack_unk* order) {
     case 0:
     case 1:
         for (int i = 0; i < mNumMembers; i++) {
-            CharaTask* chara = Chara_unk(mMembers[i]);
+            CharaTask* chara = mMembers[i];
             if (chara->CanAct_unk() || order->mMode == 0) {
                 lbl_8087F048->fn_80102A40(chara, order->mTarget, 100000, -1);
             }
@@ -797,11 +797,11 @@ void TeamAI_unk::fn_805B1E5C(TeamAttack_unk* order) {
         break;
     case 2: {
         CharaTask* target = order->mTarget;
-        CharaTask* nearest = Chara_unk(mMembers[0]);
+        CharaTask* nearest = mMembers[0];
         float best = 3.4028235e38f;
         if (mNumMembers > 0) {
         for (int i = 0; i < mNumMembers; i++) {
-            CharaTask* chara = Chara_unk(mMembers[i]);
+            CharaTask* chara = mMembers[i];
             atn::Vector3 d(target->mPos.x - chara->mPos.x, target->mPos.y - chara->mPos.y,
                            target->mPos.z - chara->mPos.z);
             float dist = d.LengthSq_unk();
@@ -950,7 +950,7 @@ void TeamAI_unk::fn_805B27A0() {
         }
         if (team->fn_805AE7B4() > 0) {
             for (int i = 0; i < team->mNumMembers; i++) {
-                int index = lbl_8087F048->fn_80102890(Chara_unk(team->mMembers[i]));
+                int index = lbl_8087F048->fn_80102890(team->mMembers[i]);
                 if (index >= 0) {
                     enemies[index] = 1;
                 }
@@ -1072,7 +1072,7 @@ void TeamAI_unk::fn_805B27A0() {
         }
     }
     for (int i = 0; i < mNumMembers; i++) {
-        BattleChara_unk* entry = lbl_8087F048->fn_80103F60(Chara_unk(mMembers[i]));
+        BattleChara_unk* entry = lbl_8087F048->fn_80103F60(mMembers[i]);
         if (entry != 0) {
             for (int j = 0; j < 0x48; j++) {
                 if (enemies[j] != 0) {

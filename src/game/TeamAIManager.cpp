@@ -9,6 +9,9 @@
 #include "math/Vec.h"
 #include "atn/DrawHelper.h"
 #include "game/TeamAIManager.h"
+#include "game/GameTask.h"
+#include "game/GameScene.h"
+#include "game/CharaTask.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 
@@ -21,42 +24,19 @@ extern "C" void fn_80087994(void* menu, const char* name, int* flag, void* func,
 
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
-// inferred: entries of the field tables read here (names invented)
-typedef TeamData_unk TeamEntry_unk; // inferred: 0x90 bytes (include/game/TeamAIManager.h)
-struct TeamTarget_unk {
-    int mId;
-    unsigned char m04[0x94 - 0x04];
-};
-// inferred: {count, entries} with a lookup by id (names invented)
-struct TeamTargets_unk {
-    TeamTarget_unk* Find_unk(int id) {
-        for (int i = 0; i < mCount; i++) {
-            TeamTarget_unk* p = &mData[i];
-            if (id == p->mId) {
-                return p;
-            }
-        }
-        return 0;
-    }
+extern "C" GameTask* lbl_8087F430; // inferred: the field
 
-    int mCount;
-    TeamTarget_unk* mData;
-};
-// inferred: team tables of the field (lbl_8087F430->m10D8, see game/CharaStatus.h); only the
-// arrays used here
-struct TeamTable_unk {
-    unsigned char m000[0x148];
-    int mNumEnemies;              // 0x148
-    TeamEntry_unk* mEnemies;      // 0x14C
-    int mNumFriends;              // 0x150
-    TeamEntry_unk* mFriends;      // 0x154
-    TeamTargets_unk mTargets[3];  // 0x158
-};
-struct TeamField_unk {
-    unsigned char m00[0x10D8];
-    TeamTable_unk* m10D8;
-};
-extern "C" TeamField_unk* lbl_8087F430;
+// inferred: group of a point list of the scene by id (GameScene::m158/m160/m168; inlined); name invented
+template <class G>
+inline G* FindGroup_unk(atn::SimpleArray<G>& groups, int id) {
+    for (int i = 0; i < groups.mSize; i++) {
+        G* p = &groups.mData[i];
+        if (id == p->mId) {
+            return p;
+        }
+    }
+    return 0;
+}
 
 
 // inferred: messages sent to a team (16 bytes, names invented)
@@ -132,22 +112,22 @@ void TeamName_unk(char* buf, int id) {
 // NONMATCHING: 98.87% - register allocation of the linking loop and order of the induction variables
 // inferred: rebuilds the teams from the field tables (enemies, then friends)
 void TeamAIManager::Rebuild_unk() {
-    TeamTable_unk* table = lbl_8087F430->m10D8;
+    GameScene* table = lbl_8087F430->m10D8;
     mTeams.Free_unk();
     mRoot.mParent = mRoot.mChild = mRoot.mPrev = mRoot.mNext = 0;
-    int count = table->mNumEnemies + table->mNumFriends;
+    int count = table->m148.mSize + table->m150.mSize;
     if (count != 0) {
         mTeams.Resize_unk(count, 3);
         TeamNode_unk* root = &mRoot;
         for (int i = 0; i < count; i++) {
             root->Add_unk(&mTeams.mData[i]);
         }
-        // inferred: `count` is reused for the number of enemy teams
-        for (int i = 0; i < (count = table->mNumEnemies); i++) {
-            mTeams.mData[i].fn_805AE26C(3, &table->mEnemies[i]);
+        // inferred: `count` is reused for the number of teams of m148
+        for (int i = 0; i < (count = table->m148.mSize); i++) {
+            mTeams.mData[i].fn_805AE26C(3, &table->m148.mData[i]);
         }
-        for (int i = 0; i < table->mNumFriends; i++) {
-            mTeams.mData[count + i].fn_805AE26C(2, &table->mFriends[i]);
+        for (int i = 0; i < table->m150.mSize; i++) {
+            mTeams.mData[count + i].fn_805AE26C(2, &table->m150.mData[i]);
         }
     }
 }
@@ -177,13 +157,13 @@ void TeamAIManager::OnTarget_unk(const TeamMsgIn_unk* in) {
         msg.m0E = in->m1C;
         switch (in->m10) {
         case 0:
-            msg.mTarget = lbl_8087F430->m10D8->mTargets[0].Find_unk(in->m14);
+            msg.mTarget = FindGroup_unk(lbl_8087F430->m10D8->m158, in->m14);
             break;
         case 1:
-            msg.mTarget = lbl_8087F430->m10D8->mTargets[1].Find_unk(in->m14);
+            msg.mTarget = FindGroup_unk(lbl_8087F430->m10D8->m160, in->m14);
             break;
         case 2:
-            msg.mTarget = lbl_8087F430->m10D8->mTargets[2].Find_unk(in->m14);
+            msg.mTarget = FindGroup_unk(lbl_8087F430->m10D8->m168, in->m14);
             break;
         }
         team->fn_805AEA70((TeamCmd_unk*)&msg);
@@ -205,13 +185,13 @@ void TeamAIManager::OnTarget2_unk(const TeamMsgIn_unk* in) {
         msg.m0E = in->m1C;
         switch (in->m10) {
         case 0:
-            msg.mTarget = lbl_8087F430->m10D8->mTargets[0].Find_unk(in->m14);
+            msg.mTarget = FindGroup_unk(lbl_8087F430->m10D8->m158, in->m14);
             break;
         case 1:
-            msg.mTarget = lbl_8087F430->m10D8->mTargets[1].Find_unk(in->m14);
+            msg.mTarget = FindGroup_unk(lbl_8087F430->m10D8->m160, in->m14);
             break;
         case 2:
-            msg.mTarget = lbl_8087F430->m10D8->mTargets[2].Find_unk(in->m14);
+            msg.mTarget = FindGroup_unk(lbl_8087F430->m10D8->m168, in->m14);
             break;
         }
         team->fn_805AEA70((TeamCmd_unk*)&msg);
@@ -263,7 +243,7 @@ void TeamAIManager::OnMembers_unk(const TeamMsgIn_unk* in) {
     if (team != 0) {
         team->fn_805AEAC0();
         for (int i = 0; i < team->mNumMembers; i++) {
-            team->mMembers[i]->mTeam = team;
+            team->mMembers[i]->mC58.mD4 = team;
         }
     }
 }
@@ -439,9 +419,9 @@ void TeamAIManager::vf14() {
 
             float height = 17.0f;
             int i;
-            TeamChara_unk** members = team->mMembers;
+            CharaTask** members = team->mMembers;
             for (i = 0; i < team->mNumMembers; i++) {
-                TeamChara_unk* chara = members[i];
+                CharaTask* chara = members[i];
                 atn::Vector3 pos = chara->mPos;
                 pos.y += height;
                 if (chara == team->GetLeader_unk()) {
@@ -455,7 +435,7 @@ void TeamAIManager::vf14() {
                 for (int i = 0; i < mTeams.mSize; i++) {
                     other = &mTeams.mData[i];
                     if ((int)team->mType != (int)other->mType && other->fn_805AE7B4() > 0) {
-                        TeamChara_unk** members = other->mMembers;
+                        CharaTask** members = other->mMembers;
                         for (int j = 0; j < other->mNumMembers; j++) {
                             atn::Vector3 pos = members[j]->mPos;
                             pos.y += height;
@@ -472,7 +452,7 @@ void TeamAIManager::vf14() {
 TeamAI_unk* TeamAIManager::Find_unk(int type, int id) {
     for (int i = 0; i < mTeams.mSize; i++) {
         TeamAI_unk* team = &mTeams.mData[i];
-        TeamData_unk* data;
+        gs::SceneGroup_unk* data;
         if (type == team->mType && id == ((data = team->m218) != 0 ? data->mId : 0)) {
             return team;
         }

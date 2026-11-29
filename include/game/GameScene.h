@@ -18,6 +18,7 @@ class CharaTask;
 
 #include "atn/ResRef_unk.h"
 #include "game/GameSceneRoute_unk.h"
+#include "game/SceneGroup_unk.h"
 
 // inferred: run-length encoded array of u16 (see game/U16Table_unk.cpp)
 struct U16Table_unk;
@@ -278,15 +279,7 @@ struct CharaGroup : public PointBase_unk {
     int m9C;
 };
 
-// inferred: group of characters of the scene built from the groups of the file (0x90 bytes); names
-// invented
-struct SceneGroup_unk {
-    int mType;              // inferred: 3 party, 2 enemies
-    int mId;
-    int m08;
-    CharaTask* mCharas[32];
-    CharaTask* mLeader;     // 0x8C
-};
+// SceneGroup_unk: game/SceneGroup_unk.h
 
 // inferred: (unknown rows)
 struct Unk148_unk {

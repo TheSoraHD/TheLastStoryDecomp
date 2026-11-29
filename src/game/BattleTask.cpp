@@ -14,6 +14,7 @@
 #include "math/Vec.h"
 #include "atn/SoundRef.h"
 #include "game/CharaTask.h"
+#include "game/TeamAIManager.h"
 #include "game/GameConfig_unk.h"
 #include "game/HitInfo_unk.h"
 #include "game/LogMessageTask.h"
@@ -4562,7 +4563,7 @@ void BattleTask::fn_80103600(CharaTask* chara) {
     }
     chara->mC58.mC4 = 0;
     bool linked = false;
-    CharaTask* partner = chara->mC58.mD4 != 0 ? chara->mC58.mD4->GetChara_unk() : 0;
+    CharaTask* partner = chara->mC58.mD4 != 0 ? chara->mC58.mD4->GetLeader_unk() : 0;
     if (chara->mC58.m114 == 6 && partner != 0 && partner->CanAct_unk()) {
         linked = true;
     }
@@ -4602,11 +4603,11 @@ void BattleTask::fn_80103600(CharaTask* chara) {
                 bestAll = hate;
                 pickAll = i;
             }
-            CharaLink_unk* link = chara->mC58.mD4;
+            TeamAI_unk* link = chara->mC58.mD4;
             if (link != 0) {
                 BattleCharaTask* other = (BattleCharaTask*)mCharas[i].mChara;
                 int count;
-                int limit = link->m00[0x245];
+                int limit = link->m245;
                 count = other->m102C;
                 if (linked) {
                     limit = 1;
@@ -4849,8 +4850,8 @@ void BattleTask::fn_80103FD4() {
                 if (other->mFlagB16 && entry->m24C[j] < 1.5f * (float)m363BC && entry->m930 < (unsigned int)other->m138C) {
                     guard = other;
                 }
-                CharaLink_unk* link = entry->mChara->mC58.mD4;
-                CharaTask* linked = link != 0 ? link->GetChara_unk() : 0;
+                TeamAI_unk* link = entry->mChara->mC58.mD4;
+                CharaTask* linked = link != 0 ? link->GetLeader_unk() : 0;
                 if (linked != 0 && linked->CanAct_unk() && linked->mFlag28 &&
                     (entry->mChara->mC58.m114 == 3 || entry->mChara->mC58.m114 == 1)) {
                     atn::Vector3 v(0.0f, 0.0f, 25.0f);
@@ -5644,7 +5645,7 @@ int BattleChara_unk::fn_801083D8(int id) {
     GameConfig_unk* config = lbl_8087F0A8;
     CharaTask* other = lbl_8087F048 != 0 ? GetBattleChara_unk(lbl_8087F048, id) : 0;
     CharaTask* chara = mChara;
-    CharaTask* leader = chara->mC58.m114 == 6 ? (chara->mC58.mD4 != 0 ? chara->mC58.mD4->GetChara_unk() : 0) : chara;
+    CharaTask* leader = chara->mC58.m114 == 6 ? (chara->mC58.mD4 != 0 ? chara->mC58.mD4->GetLeader_unk() : 0) : chara;
     if (chara != 0 && (chara->mStatus.m0C & 0x800) != 0x800 && chara->mC58.m118 == 1 && leader != 0 &&
         leader->CanAct_unk()) {
         atn::Vector3 d = leader->mPos - other->mPos;
