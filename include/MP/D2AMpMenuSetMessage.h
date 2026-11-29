@@ -4,26 +4,9 @@
 #include "MP/D2AMpMenu_unk.h"
 #include "MP/MpMessage_unk.h"
 #include "MP/MpLevel_unk.h"
+#include "MP/Manager2.h"
 
-// inferred: multiplayer session manager (lbl_8087F610), as in MP/D2AMpMenuMessageList.cpp
-struct MpMsgSession_unk {
-    unsigned char m0000[0x4FC];
-    int m4FC;  // inferred: error code
-    unsigned char m0500[0x50C - 0x500];
-    int m50C;  // inferred: state of the match (tested with m4FC == 30)
-    unsigned char m0510[0x540 - 0x510];
-    int m540;  // inferred: game mode
-    int m544;  // inferred: argument of the lobby (MP/D2AMpMenu.cpp fn_804AF520)
-    unsigned char m0548[0x610 - 0x548];
-    MpLevelTable_unk m610; // inferred: experience table
-    unsigned char m0618[0x2A50 - 0x618];
-    MpMessageTable_unk m2A50;
-    unsigned char m2A50_end[0x9750 - 0x2A50 - sizeof(MpMessageTable_unk)];
-    int m9750; // inferred: last error (as PPManager2_unk::m9750 in atn/PacketPack.cpp)
-    unsigned char m9754[0x99EC - 0x9754];
-    int m99EC; // inferred: pending messages (as PPManager2_unk::m99EC in atn/PacketPack.cpp)
-};
-extern "C" MpMsgSession_unk* lbl_8087F610;
+extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
 extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int detach); // inferred: stops the sound
 extern "C" atn::SoundRef fn_800C32E0(unsigned int id, int arg2, int arg3, float volume);
 
@@ -62,7 +45,7 @@ public:
 
     // inferred: plays the voice of a message
     void PlayVoice_unk(int category, int index) {
-        MpMessage_unk* msg = lbl_8087F610->m2A50.fn_804C54FC(category, index);
+        MpMessage_unk* msg = lbl_8087F610->Messages_unk().fn_804C54FC(category, index);
         if (msg != 0) {
             unsigned int id = msg->mVoice;
             fn_800CB5C8(&m174, 0, 0);
@@ -74,9 +57,9 @@ public:
     // inferred: whether a message of `category` belongs to the lobby list `list`
     static int HasMessage_unk(int category, int list) {
         int found = 0;
-        int count = lbl_8087F610->m2A50.GetCount_unk(category);
+        int count = lbl_8087F610->Messages_unk().GetCount_unk(category);
         for (int j = 0; j < count; j++) {
-            MpMessage_unk* msg = lbl_8087F610->m2A50.fn_804C54FC(category, j);
+            MpMessage_unk* msg = lbl_8087F610->Messages_unk().fn_804C54FC(category, j);
             if (msg != 0 && ((msg->m04 >> 8) & (1 << list)) != 0) {
                 found = 1;
                 break;
@@ -86,13 +69,13 @@ public:
     }
     // inferred: number of messages of a category
     static int GetMsgCount_unk(int category) {
-        return lbl_8087F610->m2A50.GetCount_unk(category);
+        return lbl_8087F610->Messages_unk().GetCount_unk(category);
     }
     // inferred: counts the messages of the current category in the current list
     void CountMessages_unk(unsigned int count) {
         mE8 = 0;
         for (unsigned int i = 0; i < count; i++) {
-            MpMessage_unk* msg = lbl_8087F610->m2A50.fn_804C54FC(m164, i);
+            MpMessage_unk* msg = lbl_8087F610->Messages_unk().fn_804C54FC(m164, i);
             if (msg != 0 && ((msg->m04 >> 8) & (1 << m168)) != 0) {
                 mE8++;
             }

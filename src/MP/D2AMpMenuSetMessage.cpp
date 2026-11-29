@@ -31,7 +31,7 @@ static const wchar_t* GetSpeaker_unk(int category, int index) {
     if (category < 0) {
         return 0;
     }
-    MpMessage_unk* msg = lbl_8087F610->m2A50.fn_804C54FC(category, index);
+    MpMessage_unk* msg = lbl_8087F610->Messages_unk().fn_804C54FC(category, index);
     if (msg == 0 || msg->m10 == 0) {
         return 0;
     }
@@ -474,7 +474,7 @@ void D2AMpMenuSetMessage::fn_804C9EF8() {
     }
     if ((&lbl_8087F0A8->mInput)->fn_801231D0(0x34) != 0) {
         MpMessageRef_unk* ref = &lbl_8087F628->mFriendList.mSave.mMessages[mE4 + D2AMpMenuMessageList::sPage * 10];
-        MpMessage_unk* msg = lbl_8087F610->m2A50.fn_804C54FC(ref->mCategory, ref->mIndex);
+        MpMessage_unk* msg = lbl_8087F610->Messages_unk().fn_804C54FC(ref->mCategory, ref->mIndex);
         if (msg != 0) {
             id = msg->mVoice;
             fn_800CB5C8(&m174, 0, 0);
@@ -562,7 +562,7 @@ void D2AMpMenuSetMessage::fn_804CA250() {
             fn_804CD2F8(mEC - top);
         }
     }
-    MpMessage_unk* msg = lbl_8087F610->m2A50.fn_804C54FC(m164, mF0[mE4]);
+    MpMessage_unk* msg = lbl_8087F610->Messages_unk().fn_804C54FC(m164, mF0[mE4]);
     if (msg != 0 && (msg->m08 >> 24) < 20) {
         SetPaneValue2_unk(&m50->mData.m10, "col0035", 1, 255.0f);
         SetPaneValue2_unk(&m50->mData.m10, "col0035", 2, 255.0f);
@@ -713,7 +713,7 @@ void D2AMpMenuSetMessage::fn_804CB2F0() {
     }
     for (int i = 0; i < 10; i++) {
         MpMessageRef_unk* ref = &save->mMessages[i + D2AMpMenuMessageList::sPage * 10];
-        MpMessage_unk* msg = lbl_8087F610->m2A50.fn_804C54FC(ref->mCategory, ref->mIndex);
+        MpMessage_unk* msg = lbl_8087F610->Messages_unk().fn_804C54FC(ref->mCategory, ref->mIndex);
         const wchar_t* text = msg == 0 ? 0 : (msg->mText != 0 ? msg->mText : lbl_808813D0);
         sprintf(name, "message_list%02d", i + 1);
         pos = GetPaneRect_unk(m4C, name);
@@ -828,7 +828,7 @@ void D2AMpMenuSetMessage::fn_804CBCD0() {
     }
     for (unsigned int i = 0; i < 8; i++) {
         int index = mF0[i];
-        MpMessage_unk* msg = lbl_8087F610->m2A50.fn_804C54FC(m164, index);
+        MpMessage_unk* msg = lbl_8087F610->Messages_unk().fn_804C54FC(m164, index);
         if (msg == 0) {
             continue;
         }
@@ -936,14 +936,14 @@ void D2AMpMenuSetMessage::fn_804CCB54() {
         if (i >= mEC) {
             break;
         }
-        MpMessage_unk* msg = lbl_8087F610->m2A50.fn_804C54FC(m164, index);
+        MpMessage_unk* msg = lbl_8087F610->Messages_unk().fn_804C54FC(m164, index);
         index++;
         if (msg != 0 && ((msg->m04 >> 8) & (1 << m168)) != 0) {
             i++;
         }
     }
     for (; index < count; index++) {
-        MpMessage_unk* msg = lbl_8087F610->m2A50.fn_804C54FC(m164, index);
+        MpMessage_unk* msg = lbl_8087F610->Messages_unk().fn_804C54FC(m164, index);
         if (msg != 0 && ((msg->m04 >> 8) & (1 << m168)) != 0 && (int)n < 8) {
             mF0[n] = index;
             SetPaneText_unk(&m74[n]->mData.m10, "string0029(1)", L"");
@@ -975,7 +975,7 @@ void D2AMpMenuSetMessage::fn_804CD2F8(int move) {
             }
             mF0[7] = -1;
             for (int index = last + 1; index < count; index++) {
-                MpMessage_unk* msg = lbl_8087F610->m2A50.fn_804C54FC(m164, index);
+                MpMessage_unk* msg = lbl_8087F610->Messages_unk().fn_804C54FC(m164, index);
                 if (msg != 0 && ((msg->m04 >> 8) & (1 << m168)) != 0) {
                     GetMsgName_unk(msg);
                     mF0[7] = index;
@@ -991,7 +991,7 @@ void D2AMpMenuSetMessage::fn_804CD2F8(int move) {
             }
             mF0[0] = -1;
             for (int index = last - 1; index >= 0; index--) {
-                MpMessage_unk* msg = lbl_8087F610->m2A50.fn_804C54FC(m164, index);
+                MpMessage_unk* msg = lbl_8087F610->Messages_unk().fn_804C54FC(m164, index);
                 if (msg != 0 && ((msg->m04 >> 8) & (1 << m168)) != 0) {
                     GetMsgName_unk(msg);
                     mF0[0] = index;

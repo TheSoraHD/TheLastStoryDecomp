@@ -3679,7 +3679,7 @@ extern "C" int fn_804DBD08(PPManager2_unk* mgr, int mode) {
         }
         memset(mgr->m9984, 0, 8);
         memset(mgr->m998C, 0, 8);
-        if (mgr->mState > 10) {
+        if (mgr->mStateVar.mValue > 10) {
             fn_804FB220(&mgr->mStateVar, 10);
         }
     }
@@ -3854,7 +3854,7 @@ extern "C" std::basic_string<wchar_t> fn_8050F464(MpFriendList_unk*); // inferre
 extern "C" int DWC_SetOwnStatusString(const char* status);
 // inferred: writes the own status string: room status `status`, game mode, name, number of hosts, 6 and friend code
 extern "C" int fn_804DC450(PPManager2_unk* mgr, int status) {
-    if (mgr->mState == -1) {
+    if (mgr->mStateVar.mValue == -1) {
         return 0;
     }
     const char* room;
@@ -3889,7 +3889,7 @@ extern "C" int fn_804DC450(PPManager2_unk* mgr, int status) {
 
 // inferred: writes the own status string: room status 0, mode "9" (off line, GetModeField_unk), name (none in state 0x8B) and friend code
 extern "C" __declspec(noinline) bool fn_804DC684(PPManager2_unk* mgr) {
-    if (mgr->mState == -1) {
+    if (mgr->mStateVar.mValue == -1) {
         return 0;
     }
     char status[0x100];
@@ -4432,7 +4432,7 @@ extern "C" void fn_804DDA04(PPManager2_unk* mgr) {
 
 // inferred: state of the manager and the value set when a player slot is added (weak copies)
 extern "C" __declspec(noinline) inline int fn_804EE030(PPManager2_unk* mgr) {
-    return mgr->mState;
+    return mgr->mStateVar.mValue;
 }
 extern "C" __declspec(noinline) inline void fn_804EE038(PPManager2_unk* mgr, short value) {
     mgr->m50A = value;
@@ -6433,7 +6433,7 @@ extern "C" void fn_804E9C64(PPManager2_unk* mgr) {
 }
 
 extern "C" bool fn_804EA520(PPManager2_unk* mgr) {
-    return mgr->mState == 30;
+    return mgr->mStateVar.mValue == 30;
 }
 
 // inferred: setters of the game settings, sent to the other players when `send` is set (messages
@@ -6978,7 +6978,7 @@ struct PPEventDamage_unk {
 // 0x102F and 0x1049)
 extern "C" void fn_804EB934(int id, CharaTask* chara, void* arg) {
     PPManager2_unk* mgr = fn_800F7F90();
-    if (mgr->mState != 30) {
+    if (mgr->mStateVar.mValue != 30) {
         return;
     }
     switch (id) {
@@ -7399,7 +7399,7 @@ fail:
 extern "C" int fn_804EDCCC(unsigned char* userData, void* param) {
     if (IsServer_unk() == 1) {
         int kind = lbl_8087F628->m25C;
-        if (kind == 1 && ((PPManager2_unk*)lbl_8087F610)->mState != 12) {
+        if (kind == 1 && ((PPManager2_unk*)lbl_8087F610)->mStateVar.mValue != 12) {
             return 0;
         }
         if (userData != 0) {
@@ -7860,7 +7860,7 @@ static inline atn::Vector3 PPHalfway_unk(const atn::Vector3& from, const atn::Ve
 // driven by the network: mFlag2): position, velocity (none above 30 per frame), rotation, node and direction (the
 // direction turns halfway when it is within 45 degrees); 1 if applied
 extern "C" unsigned int fn_804EE4F0(PPPlayer_unk* player, const void* buf) {
-    if (((PPManager2_unk*)lbl_8087F610)->mState != 30) {
+    if (((PPManager2_unk*)lbl_8087F610)->mStateVar.mValue != 30) {
         return 0;
     }
     CharaTask* chara = player->mRef.mChara;
@@ -7910,7 +7910,7 @@ extern "C" void fn_804EE834(PPPlayer_unk* player) {
 
 // inferred: applies the state of a character received from another player (only in the game, state 30)
 extern "C" void fn_804EE904(MpCharaRef_unk* ref) {
-    if (((PPManager2_unk*)lbl_8087F610)->mState == 30) {
+    if (((PPManager2_unk*)lbl_8087F610)->mStateVar.mValue == 30) {
         const PPMsgCharaFull_unk* data = (const PPMsgCharaFull_unk*)fn_804AE3BC()->GetWorkBuffer_unk();
         if (data->mIndex != lbl_8087F628->GetMyAid_unk() && ref->mChara != 0) {
             fn_804CF640(&data->mChara, ref->mChara);
@@ -7921,7 +7921,7 @@ extern "C" void fn_804EE904(MpCharaRef_unk* ref) {
 
 // inferred: applies the state of a player received from another machine (only in the game, state 30)
 extern "C" void fn_804EE9F0(PPPlayer_unk* player) {
-    if (((PPManager2_unk*)lbl_8087F610)->mState == 30) {
+    if (((PPManager2_unk*)lbl_8087F610)->mStateVar.mValue == 30) {
         const PPPlayerInfo_unk* data = (const PPPlayerInfo_unk*)fn_804AE3BC()->GetWorkBuffer_unk();
         if (data->mAid != lbl_8087F628->GetMyAid_unk()) {
             if (player->mRef.mChara != 0) {
@@ -7939,7 +7939,7 @@ extern "C" void fn_804EE9F0(PPPlayer_unk* player) {
 // inferred: message 5: a bullet shot by another player (only in the game, state 30); the listeners of the
 // characters are off during the shot
 extern "C" void fn_804EEB34() {
-    if (((PPManager2_unk*)lbl_8087F610)->mState == 30) {
+    if (((PPManager2_unk*)lbl_8087F610)->mStateVar.mValue == 30) {
         const PPMsgShot_unk* data = (const PPMsgShot_unk*)fn_804AE3BC()->GetWorkBuffer_unk();
         PPManager2_unk* mgr = (PPManager2_unk*)lbl_8087F610;
         CharaTask* owner = GetHitAttacker_unk(mgr, &data->mShooter);
@@ -7988,7 +7988,7 @@ struct PPMsgHoming_unk {
 // inferred: message 58: a homing bullet shot by another player (only in the game, state 30); the listeners of the
 // characters are off during the shot (and stay off when the hit data or a free bullet is missing)
 extern "C" void fn_804EED7C() {
-    if (((PPManager2_unk*)lbl_8087F610)->mState == 30) {
+    if (((PPManager2_unk*)lbl_8087F610)->mStateVar.mValue == 30) {
         const PPMsgHoming_unk* data = (const PPMsgHoming_unk*)fn_804AE3BC()->GetWorkBuffer_unk();
         PPManager2_unk* mgr = (PPManager2_unk*)lbl_8087F610;
         CharaTask* owner = GetHitAttacker_unk(mgr, &data->mShooter);
@@ -8230,7 +8230,7 @@ extern "C" void fn_804EF0F0(unsigned int aid) {
 // inferred: message 7: hit received by a character (only in the game, state 30); the listeners are off during the
 // hit; a gimmick held by the character and released by the hit gets message 3
 extern "C" void fn_804EF9B4() {
-    if (((PPManager2_unk*)lbl_8087F610)->mState == 30) {
+    if (((PPManager2_unk*)lbl_8087F610)->mStateVar.mValue == 30) {
         GimmickCommon* held;
         unsigned int flags;
         const PPMsgDamage_unk* data = (const PPMsgDamage_unk*)fn_804AE3BC()->GetWorkBuffer_unk();
@@ -8264,7 +8264,7 @@ extern "C" void fn_804EF9B4() {
 // inferred: messages 8 and 64: a hit dealt by another player (only in the game, state 30); the listeners of the
 // characters are off during the hit
 extern "C" void fn_804EFC94() {
-    if (((PPManager2_unk*)lbl_8087F610)->mState == 30) {
+    if (((PPManager2_unk*)lbl_8087F610)->mStateVar.mValue == 30) {
         const PPMsgHit_unk* data = (const PPMsgHit_unk*)fn_804AE3BC()->GetWorkBuffer_unk();
         PPManager2_unk* mgr = (PPManager2_unk*)lbl_8087F610;
         CharaTask* attacker = GetHitAttacker_unk(mgr, &data->mAttacker);
@@ -8311,7 +8311,7 @@ extern "C" void fn_804EFF74(PPPlayer_unk* player, unsigned int type) {
     if (lbl_8087F430 != 0 && lbl_8087F430->m54E4 == 10) {
         return;
     }
-    if (((PPManager2_unk*)lbl_8087F610)->mState != 30) {
+    if (((PPManager2_unk*)lbl_8087F610)->mStateVar.mValue != 30) {
         return;
     }
     const PPMsgAttack_unk* data = (const PPMsgAttack_unk*)fn_804AE3BC()->GetWorkBuffer_unk();
@@ -8490,7 +8490,7 @@ extern "C" void fn_804F1124() {
     }
     const int* data = (const int*)fn_804AE3BC()->GetWorkBuffer_unk();
     ((PPManager2_unk*)lbl_8087F610)->m564 = data[0];
-    if (((PPManager2_unk*)lbl_8087F610)->mState == 30 && ((PPManager2_unk*)lbl_8087F610)->mMode == 2) {
+    if (((PPManager2_unk*)lbl_8087F610)->mStateVar.mValue == 30 && ((PPManager2_unk*)lbl_8087F610)->mMode == 2) {
         if (GameBgm::sInstance != 0) {
             GameBgm::sInstance->fn_8037D4C0(0x53D, 15, 1, 0, 0.7f);
         }
@@ -8703,7 +8703,7 @@ extern "C" void fn_804F1F34(PPPlayer_unk* player) {
 // player (not the own one), or of the character list (index in the data); with `type` 26 the special enemies also
 // restore their state (vf114) from +0x15 of the data
 extern "C" void fn_804F2040(unsigned int type) {
-    if (((PPManager2_unk*)lbl_8087F610)->mState == 30) {
+    if (((PPManager2_unk*)lbl_8087F610)->mStateVar.mValue == 30) {
         const PPMsgSpecialFull_unk* data = (const PPMsgSpecialFull_unk*)fn_804AE3BC()->GetWorkBuffer_unk();
         if (data->mChara.m12_1 == 0) {
             PPPlayer_unk* player = PPFindTeam_unk(&((PPManager2_unk*)lbl_8087F610)->mPlayers, data->mIndex);
@@ -8741,7 +8741,7 @@ extern "C" void fn_804F2040(unsigned int type) {
 // inferred: state of a player slot (network id mAid) or of a character of the list (index mAid) received from the
 // server; a character of the list is revived or killed to follow the value m00
 extern "C" void fn_804F2258() {
-    if (((PPManager2_unk*)lbl_8087F610)->mState == 30) {
+    if (((PPManager2_unk*)lbl_8087F610)->mStateVar.mValue == 30) {
         const PPPlayerInfo_unk* data = (const PPPlayerInfo_unk*)fn_804AE3BC()->GetWorkBuffer_unk();
         if (!data->mIsEntry) {
             PPPlayer_unk* player = PPFindTeam_unk(&((PPManager2_unk*)lbl_8087F610)->mPlayers, data->mAid);
@@ -8787,7 +8787,7 @@ struct PPMsgEnemyLoc_unk {
 // player through fn_804EE4F0, or a character of the list directly; with `type` 29 also its motion (the motion
 // commands of a new motion run once at frame 0)
 extern "C" void fn_804F2450(unsigned int type) {
-    if (((PPManager2_unk*)lbl_8087F610)->mState == 30) {
+    if (((PPManager2_unk*)lbl_8087F610)->mStateVar.mValue == 30) {
         const PPMsgEnemyLoc_unk* data = (const PPMsgEnemyLoc_unk*)fn_804AE3BC()->GetWorkBuffer_unk();
         if (!data->mIsEntry) {
             PPPlayer_unk* player = PPFindTeam_unk(&((PPManager2_unk*)lbl_8087F610)->mPlayers, (unsigned char)data->mIndex);
@@ -8863,7 +8863,7 @@ struct PPMsgSpecialHit_unk {
 // inferred: a hit on a special enemy dealt by another player (only in the game, state 30): the hit is rebuilt in
 // a BattleCalcParam_unk and given to vf40 of the enemy (SpecialEnemyBase ids, unless its flag 2 is set)
 extern "C" void fn_804F2994() {
-    if (((PPManager2_unk*)lbl_8087F610)->mState == 30) {
+    if (((PPManager2_unk*)lbl_8087F610)->mStateVar.mValue == 30) {
         const PPMsgSpecialHit_unk* data = (const PPMsgSpecialHit_unk*)fn_804AE3BC()->GetWorkBuffer_unk();
         CharaTask* attacker = GetHitAttacker_unk(PPManager2Ref_unk(), &data->mRefs.mAttacker);
         CharaTask* target = GetHitAttacker_unk(PPManager2Ref_unk(), &data->mRefs.mTarget);
@@ -8902,7 +8902,7 @@ void SpecialEnemyBase::vf40(HitInfo_unk*) {}
 
 // inferred: message 0x1F: shield parts of the character of the player (count in the data)
 extern "C" void fn_804F2C44(PPPlayer_unk* player) {
-    if (((PPManager2_unk*)lbl_8087F610)->mState != 30) {
+    if (((PPManager2_unk*)lbl_8087F610)->mStateVar.mValue != 30) {
         return;
     }
     const int* data = (const int*)fn_804AE3BC()->GetWorkBuffer_unk();
@@ -9056,7 +9056,7 @@ extern "C" void fn_804F36F8(PPPlayer_unk* player) {
 
 // inferred: message 0x2E: hit (or end of the hit) of skill 0x4FC1 on the character of a player
 extern "C" void fn_804F3880() {
-    if (fn_800F7F90()->mState != 30) {
+    if (fn_800F7F90()->mStateVar.mValue != 30) {
         return;
     }
     const unsigned char* data = (const unsigned char*)fn_804AE3BC()->GetWorkBuffer_unk();
@@ -9081,7 +9081,7 @@ extern "C" void fn_804F3880() {
 
 // inferred: message 0x2F: value m9F8 and flag 0x20 of the character of a player (or releases it)
 extern "C" void fn_804F39D4() {
-    if (fn_800F7F90()->mState != 30) {
+    if (fn_800F7F90()->mStateVar.mValue != 30) {
         return;
     }
     const unsigned char* data = (const unsigned char*)fn_804AE3BC()->GetWorkBuffer_unk();
@@ -9115,7 +9115,7 @@ extern "C" void fn_804EAA84(PPManager2_unk* mgr, CharaTask* chara, int a, int b)
 // (r29/r28/r30 in the original), registers of the team test
 // inferred: message 0x31: fn_804EAA84 on the characters of the players marked m30 and of the own team
 extern "C" void fn_804F3BAC() {
-    if (PPManager2Ref_unk()->mState != 30) {
+    if (PPManager2Ref_unk()->mStateVar.mValue != 30) {
         return;
     }
     for (int i = 0; i < (int)PPManager2Ref_unk()->mPlayers.size(); i++) {
@@ -9140,7 +9140,7 @@ extern "C" void fn_804F3D80(PPPlayer_unk* player) {
 
 // inferred: message 0x33: releases the character of entry `index` of the list
 extern "C" void fn_804F3E50() {
-    if (((PPManager2_unk*)lbl_8087F610)->mState != 30) {
+    if (((PPManager2_unk*)lbl_8087F610)->mStateVar.mValue != 30) {
         return;
     }
     const int* data = (const int*)fn_804AE3BC()->GetWorkBuffer_unk();
@@ -9239,7 +9239,7 @@ extern "C" void fn_804F47FC(PPPlayer_unk* player, unsigned int aid) {
     if (PP_NO_DATA_UNK) {
         return;
     }
-    if (fn_800F7F90()->mState == 30 && fn_800F7F90()->m50C != 0) {
+    if (fn_800F7F90()->mStateVar.mValue == 30 && fn_800F7F90()->m50C != 0) {
         return;
     }
     const PPMsgRoom_unk* data = (const PPMsgRoom_unk*)fn_804AE3BC()->GetWorkBuffer_unk();
@@ -9358,7 +9358,7 @@ extern "C" void fn_804F4F64() {
 
 // inferred: answers the time of the game to `aid` (message 0x1035)
 extern "C" void fn_804F4FC4(int aid) {
-    if (((PPManager2_unk*)lbl_8087F610)->mState != 30) {
+    if (((PPManager2_unk*)lbl_8087F610)->mStateVar.mValue != 30) {
         return;
     }
     unsigned char* in = (unsigned char*)fn_804AE3BC()->GetWorkBuffer_unk();
@@ -9387,7 +9387,7 @@ extern "C" void fn_804F50C4(unsigned int aid) {
 // table, or with category 0xFFFF one of the texts 0xDF-0xE5), in the game in the log (a message of the table
 // with the name of the sender, or the defeat messages 22-24 with the two names packed in `index`)
 extern "C" int fn_804F50DC(PPManager2_unk* mgr, PPPlayer_unk* player, unsigned short category, unsigned short index) {
-    if (mgr->mState != 12) {
+    if (mgr->mStateVar.mValue != 12) {
         if (category == -1 || player == 0) {
             return 0;
         }
@@ -9880,7 +9880,7 @@ extern "C" void fn_804F8464(PPManager2_unk* mgr) {
     PPDebugTextA_unk(line++, text, 0xFFFFFFFF);
 
     std::basic_string<wchar_t> mp(L"Mp: state=");
-    mp += PPDebugNames_unk::State(mgr->mState);
+    mp += PPDebugNames_unk::State(mgr->mStateVar.mValue);
     mp += L", mode=";
     mp += PPDebugNames_unk::Mode(mgr->mMode);
     mp += L", stage=";

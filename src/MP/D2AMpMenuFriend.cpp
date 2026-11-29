@@ -606,7 +606,7 @@ void D2AMpMenuFriend::fn_804B9014() {
         SetPaneValue3_unk(&m254->mData.m10, "showError", 1.0f);
     }
     const wchar_t* text;
-    if (lbl_8087F610->mState == 7) {
+    if (lbl_8087F610->mStateVar.mValue == 7) {
         text = lbl_8087F86C->Get_unk(0x11B);
     } else {
         text = lbl_8087F86C->Get_unk(0x11F);

@@ -3856,7 +3856,7 @@ int BattleTask::fn_801004FC(BattleTarget_unk* out, CharaTask* chara, const atn::
     if (found < 0) {
         return 0;
     }
-    if (lbl_8087F610 != 0 && lbl_8087F610->mState != 0x1E) {
+    if (lbl_8087F610 != 0 && lbl_8087F610->mStateVar.mValue != 0x1E) {
         return 0;
     }
     out->mChara = target;
@@ -4284,7 +4284,7 @@ extern "C" atn::Vector2_unk lbl_807C7028; // inferred: zero 2D vector (atn/Math_
 // inferred: playing with less than 5 ... (m50C) in multiplayer (inlined; name invented)
 inline bool IsReticleShown_unk(MP::Manager2* arena) {
     bool r = false;
-    if (arena->mState == 0x1E && arena->m50C < 5) {
+    if (arena->mStateVar.mValue == 0x1E && arena->m50C < 5) {
         r = true;
     }
     return r;

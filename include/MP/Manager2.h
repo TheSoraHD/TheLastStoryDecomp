@@ -16,6 +16,7 @@ class GameTask;
 #include "std/vector.h"
 #include "atn/net/Manager.h"
 #include "MP/MpLevel_unk.h"
+#include "MP/MpMessage_unk.h"
 #include "std/list.h"
 #include "atn/FixedArray.h"
 #include "MP/MpCharaRef_unk.h"
@@ -496,8 +497,11 @@ struct Manager2 : public atn::Task {
     virtual void vf14();
 
     // inferred: names invented (inline accessors of the units that read the session)
-    int IsState30_unk() { return mState == 30; }                   // MP/CharaListeners_unk
-    bool IsStarting_unk() { return mState == 30 && m50C < 5; }      // RecycleBuffer_gmk/ItemSlotAnime
+    // inferred: the message table m2A50 as the table of MP/MpMessage_unk.h (MP/D2AMpMenuMessageList,
+    // MP/D2AMpMenuSetMessage); the real element type is not known yet (see PPTable_unk)
+    MpMessageTable_unk& Messages_unk() { return *(MpMessageTable_unk*)&m2A50; }
+    int IsState30_unk() { return mStateVar.mValue == 30; }                   // MP/CharaListeners_unk
+    bool IsStarting_unk() { return mStateVar.mValue == 30 && m50C < 5; }      // RecycleBuffer_gmk/ItemSlotAnime
     int GetPlayerCount_unk() const { return mPlayers.size(); }     // gmk/Brazier
     PPPlayer_unk* GetPlayer_unk(int i) {                           // MP/D2AMpMenuCockpit: player i or null
         if (i >= 0 && i < (int)mPlayers.size()) {
@@ -519,10 +523,7 @@ struct Manager2 : public atn::Task {
     int m354;
     atn::net::NetPlayerInfo_unk m358[8]; // inferred: built with the NetPlayerInfo_unk ctor (L"<none>")
     int m4F8;
-    union {
-        int mState;                   // 0x4FC: inferred: state (30 = in game)
-        PPStateVar_unk mStateVar;
-    };
+    PPStateVar_unk mStateVar;         // 0x4FC: inferred: mValue is the state (30 = in game)
     int m504;                         // inferred: reset to -1 when the match ends (fn_804FB220)
     short m508;                       // inferred: reset to 3629 when the match ends
     short m50A;                       // inferred: set to 90 when a player slot is added

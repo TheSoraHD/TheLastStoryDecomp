@@ -4929,7 +4929,7 @@ inline bool IsArenaActive_unk() {
 // inferred: name invented
 inline bool IsArenaWaiting_unk(MP::Manager2* arena) {
     bool result = false;
-    if (arena->mState == 30 && arena->m50C < 5) {
+    if (arena->mStateVar.mValue == 30 && arena->m50C < 5) {
         result = true;
     }
     return result;

@@ -428,7 +428,7 @@ void DropItem::vf14() {
     }
     if (lbl_8087F610 != 0) {
         bool ok = false;
-        if (lbl_8087F610->mState == 30 && lbl_8087F610->m50C < 5) {
+        if (lbl_8087F610->mStateVar.mValue == 30 && lbl_8087F610->m50C < 5) {
             ok = true;
         }
         if (!ok) {
