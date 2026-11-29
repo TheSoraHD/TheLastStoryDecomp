@@ -1,4 +1,5 @@
 #include "macros.h"
+#include "game/PlayerTask.h"
 #include "game/Em202ForestSpider.h"
 #include "game/GameTask.h"
 #include "atn/Csv.h"
@@ -37,13 +38,9 @@ extern "C" GameTask* lbl_8087F430;
 extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
 // inferred: player manager (lbl_8087F8A0)
 extern "C" PlayerManager* lbl_8087F8A0;
-// inferred: link of the character lists of the managers (CharaTask + 0x14AC, as in game/Em202Spider.cpp)
-struct CharaListNode_unk {
-    unsigned char m0000[0x14AC];
-    CharaTask* mNext;
-};
+// inferred: next character of the player lists (PlayerTask::mNext)
 inline CharaTask* NextChara_unk(CharaTask* chara) {
-    return ((CharaListNode_unk*)chara)->mNext;
+    return static_cast<PlayerTask*>(chara)->mNext;
 }
 // inferred: sends `id` to the gimmicks in a cone (game/SpecialEnemyBase.cpp)
 extern "C" void fn_805A5078(atn::Vector3* pos, atn::Vector3* dir, int id, float radius, float angle);

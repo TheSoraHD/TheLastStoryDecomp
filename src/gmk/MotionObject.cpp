@@ -37,11 +37,6 @@ struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
 extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
                            unsigned int mask, void* ignore, int arg7); // inferred: ray test
-// inferred: link of the character lists of the managers (CharaTask + 0x14AC)
-struct CharaListNode_unk {
-    unsigned char m0000[0x14AC];
-    CharaTask* mNext;
-};
 // inferred: views of the hit message (names invented)
 struct MotionHitSrc_unk {
     unsigned char m00[0x48];
@@ -217,7 +212,7 @@ void MotionObject::vf10() {
         float frame = model->mTracks[0].m08;
         if (frame < model->fn_80097D7C(0)) {
             for (CharaTask* chara = lbl_8087F8A0->mHead; chara != 0;
-                 chara = ((CharaListNode_unk*)chara)->mNext) {
+                 chara = static_cast<PlayerTask*>(chara)->mNext) {
                 atn::Vector3 pos(chara->mPos);
                 atn::Vector3 from(pos);
                 atn::Vector3 to(pos);

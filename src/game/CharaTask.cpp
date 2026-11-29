@@ -1,4 +1,5 @@
 #include "game/PlayerManager.h"
+#include "game/PlayerTask.h"
 #include "game/ChaseManager.h"
 #include "atn/GraphicsDevice.h"
 #include "atn/EffectManager.h"
@@ -5602,13 +5603,9 @@ extern "C" void fn_8023A680(void* mgr, void* res, int a, int b, atn::Matrix3x4* 
                             float scale, int e, int f, int g);
 
 
-// inferred: link of the character lists of the managers (CharaTask + 0x14AC)
-struct CharaListNode_unk {
-    unsigned char m0000[0x14AC];
-    CharaTask* mNext;
-};
+// inferred: next character of the player lists (PlayerTask::mNext)
 inline CharaTask* NextChara_unk(CharaTask* chara) {
-    return ((CharaListNode_unk*)chara)->mNext;
+    return static_cast<PlayerTask*>(chara)->mNext;
 }
 
 // inferred: names invented
@@ -10364,7 +10361,7 @@ void CharaTask::fn_80175B18(float distSq) {
     if (lbl_8087F098 != 0 && lbl_8087F098->mState != 0 && IsPartyMember_unk()) {
         target = lbl_8087F8A0->mHead;
         float best = PSVECSquareMag(&(target->mPos - mPos));
-        for (CharaTask* enemy = (CharaTask*)EnemyManager::sInstance->mHead; enemy != 0; enemy = NextChara_unk(enemy)) {
+        for (CharaTask* enemy = (CharaTask*)EnemyManager::sInstance->mHead; enemy != 0; enemy = static_cast<EnemyTask*>(enemy)->mNext) {
             float d = PSVECSquareMag(&(enemy->mPos - mPos));
             if (best > d) {
                 best = d;

@@ -1,4 +1,5 @@
 #include "game/Em002_01BlackSkelton.h"
+#include "game/PlayerTask.h"
 #include "game/BattleTask.h"
 #include "game/GameTask.h"
 #include "chr/ControlBase.h"
@@ -39,13 +40,9 @@ inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     fn_8023A8B4(lbl_8087F3C0, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
-// inferred: link of the character lists of the managers (CharaTask + 0x14AC, as in game/CharaTask.cpp)
-struct CharaListNode_unk {
-    unsigned char m0000[0x14AC];
-    CharaTask* mNext;
-};
+// inferred: next character of the player lists (PlayerTask::mNext)
 inline CharaTask* NextChara_unk(CharaTask* chara) {
-    return ((CharaListNode_unk*)chara)->mNext;
+    return static_cast<PlayerTask*>(chara)->mNext;
 }
 
 // inferred: event flags set for each character carried to a mirror ({flag, character id}, one table

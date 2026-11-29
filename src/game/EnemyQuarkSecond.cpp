@@ -282,13 +282,8 @@ inline PlayerTask* PlayerManager::GetHead_unk() {
 extern "C" inline CharaTask* fn_802A36B0(PlayerManager* mgr) {
     return mgr->mHead;
 }
-// inferred: link of the character lists of the managers (CharaTask + 0x14AC, as in game/CharaTask.cpp)
-struct CharaListNode_unk {
-    unsigned char m0000[0x14AC];
-    CharaTask* mNext;
-};
 extern "C" inline CharaTask* fn_802A4094(CharaTask* chara) {
-    return ((CharaListNode_unk*)chara)->mNext;
+    return static_cast<PlayerTask*>(chara)->mNext;
 }
 extern "C" inline int fn_80267B28(CharaTask* chara) {
     return chara->m560;

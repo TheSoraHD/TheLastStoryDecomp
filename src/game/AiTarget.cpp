@@ -53,12 +53,9 @@ extern "C" void fn_800142C4(CharaTask* chara); // inferred: sets the character o
 extern "C" void fn_800142CC(CharaLink_unk* link); // inferred: sets the link of the script
 
 // inferred: link of the friend list (CharaTask + 0x14AC, as in game/Em301LShade.cpp)
-struct CharaListNode_unk {
-    unsigned char m0000[0x14AC];
-    CharaTask* mNext;
-};
+// inferred: next character of the player lists (PlayerTask::mNext)
 inline CharaTask* NextChara_unk(CharaTask* chara) {
-    return ((CharaListNode_unk*)chara)->mNext;
+    return static_cast<PlayerTask*>(chara)->mNext;
 }
 
 extern "C" RenderSetting_unk* lbl_8087EFA8;

@@ -167,13 +167,9 @@ static int fn_802DDD1C(const char* name) {
     return -1;
 }
 
-// inferred: link of the character lists (CharaTask + 0x14AC, as in game/CharaTask.cpp)
-struct CharaListNode_unk {
-    unsigned char m0000[0x14AC];
-    CharaTask* mNext;
-};
+// inferred: next character of the player lists (PlayerTask::mNext)
 inline CharaTask* NextChara_unk(CharaTask* chara) {
-    return ((CharaListNode_unk*)chara)->mNext;
+    return static_cast<PlayerTask*>(chara)->mNext;
 }
 
 // inferred: node position (name invented, as in game/Em209BigGolem.cpp)
@@ -901,7 +897,7 @@ int Em302KrakenMp::fn_802E0890() {
         return 1;
     }
     int count = 0;
-    for (CharaTask* c = EnemyManager::sInstance->mHead; c != 0; c = NextChara_unk(c)) {
+    for (CharaTask* c = EnemyManager::sInstance->mHead; c != 0; c = static_cast<EnemyTask*>(c)->mNext) {
         if (c->mType == 2 && c != this && (c->mFlags & 4) != 4) {
             count++;
         }
