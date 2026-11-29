@@ -1,6 +1,7 @@
 #ifndef CHR_CONTROLATTACKBASE_H
 #define CHR_CONTROLATTACKBASE_H
 
+#include "db/CharaMotionParam_unk.h"
 #include "chr/ControlBase.h"
 #include "game/CharaStatus.h"
 
@@ -9,17 +10,6 @@ class HomingBullet;
 
 namespace chr {
 
-// inferred: attack windows of a motion (returned by fn_802097C4 for the motion path); the frames
-// mStart[i]..mEnd[i] are the hit windows. Names invented.
-struct AttackTable_unk {
-    int m00;
-    int mCount;        // 0x04
-    float mStart[4];   // 0x08
-    float mEnd[4];     // 0x18
-    int m28[4];        // 0x28: returned by vf34
-    int m38[4];        // 0x38: returned by vf38(0)
-    int m48[4];        // 0x48: returned by vf38(1)
-};
 
 // inferred from __vt__Q23chr17ControlAttackBase (0x8077D578): base of the melee attack controls
 // (vf20..vf38 answer the hit windows of the current attack motion; vf60 is the motion speed).
@@ -41,7 +31,7 @@ public:
     // inferred: attack windows of the current motion (inlined in the constructors); name invented
     inline void LoadTable_unk();
 
-    AttackTable_unk* mTable; // 0x08
+    ::CharaAttackParam_unk* mTable; // 0x08
     int mHit;                // 0x0C: inferred: set once the hit window is reached
     atn::Vector3 mDir;       // 0x10
 };

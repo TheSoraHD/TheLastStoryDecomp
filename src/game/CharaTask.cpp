@@ -5481,14 +5481,10 @@ void CharaTask::vf30(void* menu) {
 }
 
 // inferred: motion resource info (fn_802096A8 looks it up by the motion name)
-struct MotionInfo_unk {
-    int m00;
-    float m04; // inferred: speed/blend value scaled by CharaTask::m514
-};
-extern "C" MotionInfo_unk* fn_802096A8(const char* name);
+#include "db/CharaMotionParam_unk.h"
 
 // inferred: name invented
-inline MotionInfo_unk* FindMotionInfo_unk(atn::Model& model, int motion) {
+inline CharaMoveParam_unk* FindCharaMoveParam_unk(atn::Model& model, int motion) {
     atn::LoadHandle* handle = model.fn_80097D40(motion);
     return handle != 0 ? fn_802096A8(((atn::LoadHandle*)(handle))->fn_80473F18()) : 0;
 }
@@ -5497,10 +5493,10 @@ void CharaTask::fn_8014C0B4(int index, int motion) {
     m484[index] = motion;
     switch (index) {
     case 1: {
-        MotionInfo_unk* info = FindMotionInfo_unk(mMotion, motion);
+        CharaMoveParam_unk* info = FindCharaMoveParam_unk(mMotion, motion);
         float value;
         if (info != 0) {
-            value = info->m04;
+            value = info->mSpeed;
         } else {
             value = 0.2f;
         }
@@ -5508,10 +5504,10 @@ void CharaTask::fn_8014C0B4(int index, int motion) {
         break;
     }
     case 2: {
-        MotionInfo_unk* info = FindMotionInfo_unk(mMotion, motion);
+        CharaMoveParam_unk* info = FindCharaMoveParam_unk(mMotion, motion);
         float value;
         if (info != 0) {
-            value = info->m04;
+            value = info->mSpeed;
         } else {
             value = 0.8f;
         }
@@ -5519,10 +5515,10 @@ void CharaTask::fn_8014C0B4(int index, int motion) {
         break;
     }
     case 3: {
-        MotionInfo_unk* info = FindMotionInfo_unk(mMotion, motion);
+        CharaMoveParam_unk* info = FindCharaMoveParam_unk(mMotion, motion);
         float value;
         if (info != 0) {
-            value = info->m04;
+            value = info->mSpeed;
         } else {
             value = 1.0f;
         }
@@ -5530,10 +5526,10 @@ void CharaTask::fn_8014C0B4(int index, int motion) {
         break;
     }
     case 27: {
-        MotionInfo_unk* info = FindMotionInfo_unk(mMotion, motion);
+        CharaMoveParam_unk* info = FindCharaMoveParam_unk(mMotion, motion);
         float value;
         if (info != 0) {
-            value = info->m04;
+            value = info->mSpeed;
         } else {
             value = 0.25f;
         }

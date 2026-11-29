@@ -18,7 +18,6 @@ extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" void PSMTXMultVec(const Mtx m, const atn::Vector3* src, atn::Vector3* dst);
 
 // inferred: attack table of a motion (by the path of its resource)
-extern "C" chr::AttackTable_unk* fn_802097C4(const char* path);
 
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 
@@ -138,7 +137,7 @@ int ControlAttackBase::vf24() {
 }
 
 float ControlAttackBase::vf20() {
-    AttackTable_unk* table = mTable;
+    CharaAttackParam_unk* table = mTable;
     Chara_unk* chara = mChara;
     if (table != 0) {
         return table->mEnd[table->mCount - 1];

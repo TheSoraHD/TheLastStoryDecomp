@@ -14,22 +14,7 @@ extern "C" int fn_802180A8(const char* s);          // inferred: id of a name (a
 // inferred: loads a whole file / releases it
 extern "C" void* fn_8006BA8C(const char* path, unsigned long* size, int arg);
 
-// inferred: rows of the "@move" section of /boot/chara_motion_param.csv (8 bytes)
-struct CharaMoveParam_unk {
-    unsigned int mHash;
-    float m04;
-};
-
-// inferred: rows of the "@attack" section (0x58 bytes)
-struct CharaAttackParam_unk {
-    unsigned int mHash;
-    int m04;
-    float m08[4];
-    float m18[4];
-    int m28[4];
-    int m38[4]; // inferred: ids from fn_802180A8, -1 for an empty field
-    int m48[4];
-};
+#include "db/CharaMotionParam_unk.h"
 
 static const char sFileNameStr[] = "/boot/chara_motion_param.csv";
 static const char* const sFileName = sFileNameStr; // inferred: .rodata array + .sdata2 pointer
@@ -93,10 +78,10 @@ extern "C" void fn_80209300() {
         if (section == 1) {
             CharaAttackParam_unk* param = &sAttackParams[attack];
             param->mHash = fn_800DC6B4(field);
-            param->m04 = atoi(csv.fn_8005B9CC());
+            param->mCount = atoi(csv.fn_8005B9CC());
             for (unsigned int i = 0; i < 4; i++) {
-                param->m08[i] = fn_800DC288(csv.fn_8005B9CC());
-                param->m18[i] = fn_800DC288(csv.fn_8005B9CC());
+                param->mStart[i] = fn_800DC288(csv.fn_8005B9CC());
+                param->mEnd[i] = fn_800DC288(csv.fn_8005B9CC());
             }
             for (unsigned int i = 0; i < 4; i++) {
                 param->m28[i] = atoi(csv.fn_8005B9CC());
@@ -121,7 +106,7 @@ extern "C" void fn_80209300() {
         } else {
             CharaMoveParam_unk* param = &sMoveParams[move];
             param->mHash = fn_800DC6B4(field);
-            param->m04 = fn_800DC288(csv.fn_8005B9CC());
+            param->mSpeed = fn_800DC288(csv.fn_8005B9CC());
             move++;
         }
     }
