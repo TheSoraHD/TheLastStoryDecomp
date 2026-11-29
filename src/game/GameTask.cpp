@@ -2840,11 +2840,6 @@ void GameTask::fn_8036E494() {
     lbl_8087F3C0->mSystem.mReplaying = 1;
 }
 
-// inferred: sound engine of lbl_8087EE90 (as EnvSeEngine_unk of game/EnvSeManager.cpp)
-struct SoundEngineReverb_unk {
-    unsigned char m000[0x8C0];
-    int m8C0; // inferred: reverb of the field
-};
 extern "C" void fn_803CE070(GameSoundControl* control);
 
 // inferred: leaves the field for the camp (called by game/NewCampTask)
@@ -2859,7 +2854,7 @@ extern "C" void fn_8036E624(GameTask* task) {
         task->m567C->FreezeTask();
     }
     lbl_8087EFE8->mFx2dEnabled = 0;
-    lbl_8087EE90->fn_8004A1D4(((SoundEngineReverb_unk*)lbl_8087EE90)->m8C0);
+    lbl_8087EE90->fn_8004A1D4(lbl_8087EE90->m8C0);
     EnvSeManager* envSe = lbl_8087F418;
     envSe->m70 = envSe->m6C;
     envSe->m6C = 1;

@@ -21,8 +21,6 @@ extern "C" char* strncpy(char* dst, const char* src, unsigned long n);
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" float PSVECSquareMag(const atn::Vector3* v);
 
-// inferred: sound engine (lbl_8087EE90)
-struct atn::AudioDevice;
 // inferred: accessor of the engine (weak copy 0x8035FC00, called when the inline budget runs out)
 inline atn::AudioDevice* GetEngine_unk() {
     return lbl_8087EE90;
