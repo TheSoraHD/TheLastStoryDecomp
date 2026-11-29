@@ -362,6 +362,9 @@ struct CharaPair_unk {
 // inferred from __vt__9CharaTask (0x8077C460). Base class of all characters
 // (NpcTask, BattleCharaTask, ...). Virtual methods are named by vtable offset; most of their
 // parameters are unknown.
+namespace gmk {
+class Cannonball; // gmk/Cannonball.h
+}
 class CharaTask : public atn::Task {
 public:
     // RTTI (boost::_bi::value<CharaTask::CONTROL_MODE>, chr/ControlCdnStone.cpp): type of the 2
@@ -1179,7 +1182,7 @@ public:
     CharaLook_unk mLook;    // 0x10D8
     Chara1154_unk m1154;
     CharaFaceControl m1188;
-    GimmickCommon* m1208; // inferred: held gimmick (the cannon of ControlCannonLift)
+    gmk::Cannonball* m1208; // inferred: held gimmick (the cannonball of ControlCannonLift)
     SkillEffect* m120C[4]; // inferred: cleared with memset; filled by fn_8017639C
     boost::scoped_ptr<atn::EfpFile> m121C;
     MotionCommand_unk m1220;

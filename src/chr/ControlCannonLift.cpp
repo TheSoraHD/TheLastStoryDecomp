@@ -11,12 +11,7 @@
 #include "game/Input_unk.h"
 #include "game/MapTask.h"
 
-// inferred: the cannon gimmick held in CharaTask::m1208 (class unknown, derived from GimmickCommon)
-struct Cannon_unk : public GimmickCommon {
-    unsigned char mF4[0x520 - 0xF4]; // inferred: the GimmickCommon members end at 0xF4 (its sizeof is padded to 8)
-    unsigned char m520; // inferred: slot id (0xFF: none)
-    int m524;           // inferred: arena slot request (-1 none, -2 local)
-};
+#include "gmk/Cannonball.h"
 
 // inferred: arena mode object (lbl_8087F610, class unknown); slots of the cannons
 #include "MP/PPRequestData_unk.h"
@@ -35,12 +30,7 @@ extern "C" GameConfig_unk* lbl_8087F0A8;
 
 extern "C" GameTask* lbl_8087F430;
 
-// inferred: the boss of the cannon battle (enemy id 4, chr Em208Queen); m1544 is set when a shot
-// reaches it
-struct Queen_unk : public EnemyTask {
-    unsigned char m14B0[0x1544 - 0x14B0];
-    int m1544;
-};
+#include "game/Em208Queen.h"
 extern "C" int fn_802CCA0C(EnemyTask* enemy); // inferred: nonzero while the queen can be hit
 
 
@@ -78,7 +68,7 @@ inline atn::Vector3* CharaTask::fn_8013C38C() {
 }
 
 // inferred: position of the point hit by the shots (name invented)
-inline atn::Vector3 GetQueenPoint_unk(Queen_unk* queen) {
+inline atn::Vector3 GetQueenPoint_unk(Em208Queen* queen) {
     Mtx mtx;
     PSMTXRotRad(mtx, 'y', queen->mRot.y);
     atn::Vector3 offset(sQueenOffset_unk);
@@ -114,7 +104,7 @@ inline atn::Vector3 GetFrontDir_unk(const chr::ControlBase* control) {
 namespace chr {
 
 ControlCannonLift::ControlCannonLift(Chara_unk* chara, GimmickCommon* cannon)
-    : ControlBase(chara), mCannon(cannon), m0C(true), m0D(false), m0E(false) {
+    : ControlBase(chara), mCannon(static_cast<gmk::Cannonball*>(cannon)), m0C(true), m0D(false), m0E(false) {
     chara->m560 = 0x20;
     Motion_unk* m = &mChara->mMotion;
     m->m34C = 1;
@@ -133,22 +123,22 @@ int ControlCannonLift::vf0C() {
             bool fail = false;
             if (!m0D) {
                 m0D = true;
-                if (((Cannon_unk*)mCannon)->m520 == 0xFF) {
+                if (mCannon->m520 == 0xFF) {
                     GimmickMsg_unk ev;
                     ev.mType = 2;
                     ev.m10 = chara;
                     ev.m08 = -1;
                     NotifyListeners_unk(fn_8014F8F4(), 11, mCannon, &ev);
-                    ((Cannon_unk*)mCannon)->m520 = lbl_8087F628->GetMyAid_unk();
+                    mCannon->m520 = lbl_8087F628->GetMyAid_unk();
                 } else {
                     fail = true;
                 }
                 m0E = true;
             } else {
                 bool release = true;
-                int id = ((Cannon_unk*)mCannon)->m524;
+                int id = mCannon->m524;
                 if (id == -2) {
-                    if (((Cannon_unk*)mCannon)->m520 == lbl_8087F628->GetMyAid_unk()) {
+                    if (mCannon->m520 == lbl_8087F628->GetMyAid_unk()) {
                         ok = true;
                     } else {
                         fail = true;
@@ -158,7 +148,7 @@ int ControlCannonLift::vf0C() {
                     if (state == 0) {
                         release = false;
                     } else if (state == 1) {
-                        PPRequestData_unk* slot = fn_804F5B08(lbl_8087F610, ((Cannon_unk*)mCannon)->m524);
+                        PPRequestData_unk* slot = fn_804F5B08(lbl_8087F610, mCannon->m524);
                         if (slot != 0 && slot->m00 == mCannon->mId && slot->m04 == mCannon->m4C) {
                             ok = true;
                         } else {
@@ -169,7 +159,7 @@ int ControlCannonLift::vf0C() {
                     }
                 }
                 if (release == true) {
-                    fn_804F5C9C(lbl_8087F610, ((Cannon_unk*)mCannon)->m524);
+                    fn_804F5C9C(lbl_8087F610, mCannon->m524);
                     m0E = false;
                 }
             }
@@ -224,7 +214,7 @@ boost::function<void()> ControlCannonLift::vf10() const {
 void ControlCannonLift::vf1C() {
     if (lbl_8087F610 != 0 && mChara->m1208 == 0) {
         if (m0E == true) {
-            fn_804F5C9C(lbl_8087F610, ((Cannon_unk*)mCannon)->m524);
+            fn_804F5C9C(lbl_8087F610, mCannon->m524);
             m0E = false;
         }
         GimmickMsg_unk ev;
@@ -256,9 +246,9 @@ ControlCannonThrow::ControlCannonThrow(Chara_unk* chara, const atn::Vector3& dir
 int ControlCannonThrow::vf0C() {
     Motion_unk* motion = &mChara->mMotion;
     if (motion->mTracks[0].m08 >= 10.0f && mChara->m1208 != 0) {
-        Queen_unk* queen;
+        Em208Queen* queen;
         if (lbl_8087F430 != 0 && lbl_8087F430->GetCurrentMap() != 0 && lbl_8087F430->GetCurrentMap()->mId == 11 &&
-            lbl_8087F430->GetCurrentMap()->mSubId == 3 && (queen = (Queen_unk*)EnemyManager::sInstance->Find_unk(4)) != 0 &&
+            lbl_8087F430->GetCurrentMap()->mSubId == 3 && (queen = (Em208Queen*)EnemyManager::sInstance->Find_unk(4)) != 0 &&
             fn_802CCA0C(queen)) {
             Mtx mtx;
             PSMTXRotRad(mtx, 'y', queen->mRot.y);
@@ -278,7 +268,7 @@ int ControlCannonThrow::vf0C() {
         msg.mType = 5;
         msg.m10 = mChara;
         msg.mVec = m08;
-        ((Cannon_unk*)mChara->m1208)->m520 = 0xFF;
+        mChara->m1208->m520 = 0xFF;
         ((GimmickCommon*)mChara->m1208)->vf40(&msg);
         mChara->m1208 = 0;
     } else {
@@ -287,9 +277,9 @@ int ControlCannonThrow::vf0C() {
             return 1;
         }
     }
-    Queen_unk* queen2;
+    Em208Queen* queen2;
     if (lbl_8087F430 != 0 && lbl_8087F430->GetCurrentMap() != 0 && lbl_8087F430->GetCurrentMap()->mId == 11 &&
-            lbl_8087F430->GetCurrentMap()->mSubId == 3 && (queen2 = (Queen_unk*)EnemyManager::sInstance->Find_unk(4)) != 0 &&
+            lbl_8087F430->GetCurrentMap()->mSubId == 3 && (queen2 = (Em208Queen*)EnemyManager::sInstance->Find_unk(4)) != 0 &&
         fn_802CCA0C(queen2)) {
         atn::Vector3 point = GetQueenPoint_unk(queen2);
         if (Dist_unk(point, m08) < m14) {
@@ -318,9 +308,9 @@ int ControlCannonTarget::vf0C() {
     if (mChara->mType == 0) {
         int found = 0;
         CursorTarget_unk target;
-        Queen_unk* queen;
+        Em208Queen* queen;
         if (lbl_8087F430 != 0 && lbl_8087F430->GetCurrentMap() != 0 && lbl_8087F430->GetCurrentMap()->mId == 11 &&
-            lbl_8087F430->GetCurrentMap()->mSubId == 3 && (queen = (Queen_unk*)EnemyManager::sInstance->Find_unk(4)) != 0 &&
+            lbl_8087F430->GetCurrentMap()->mSubId == 3 && (queen = (Em208Queen*)EnemyManager::sInstance->Find_unk(4)) != 0 &&
             fn_802CCA0C(queen)) {
             target.mPos = queen->mPos;
             target.mRadius = m28;
@@ -332,9 +322,9 @@ int ControlCannonTarget::vf0C() {
         } else {
             fn_801C3458(0, 30.0f, 450.0f, 6.2831855f);
         }
-        Queen_unk* queen2;
+        Em208Queen* queen2;
         if (lbl_8087F430 != 0 && lbl_8087F430->GetCurrentMap() != 0 && lbl_8087F430->GetCurrentMap()->mId == 11 &&
-            lbl_8087F430->GetCurrentMap()->mSubId == 3 && (queen2 = (Queen_unk*)EnemyManager::sInstance->Find_unk(4)) != 0 &&
+            lbl_8087F430->GetCurrentMap()->mSubId == 3 && (queen2 = (Em208Queen*)EnemyManager::sInstance->Find_unk(4)) != 0 &&
             fn_802CCA0C(queen2)) {
             atn::Vector3 point = GetQueenPoint_unk(queen2);
             if (Dist_unk(point, m08) < m28) {

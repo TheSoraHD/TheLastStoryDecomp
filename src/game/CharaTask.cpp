@@ -22,6 +22,7 @@
 #include "atn/LoadHandle.h"
 #include "game/CrowdManager.h"
 #include "game/CharaTask.h"
+#include "gmk/Cannonball.h"
 #include "game/GameUI.h"
 #include "game/BattleCharaTask.h"
 #include "game/ChaserNpc.h"
@@ -10123,21 +10124,14 @@ void CharaTask::fn_80174E04(GimmickCommon* cannon) {
     fn_80178208(new ((MemoryTag)0, "", "", 0) chr::ControlCannonLift(this, cannon));
 }
 
-// inferred: CharaTask::m1208 is a gimmick (GimmickCommon: m54 state, m9C shown, vf40 message); the
-// byte at 0x520 belongs to the derived class
-struct CharaGimmick_unk : public GimmickCommon {
-    unsigned char mF4[0x520 - 0xF4]; // inferred: the GimmickCommon members end at 0xF4 (its sizeof is padded to 8)
-    unsigned char m520;
-};
-
 // inferred: releases the held gimmick
 void CharaTask::fn_801750FC() {
     if (m1208 != 0) {
         GimmickMsg_unk msg;
         msg.mType = 3;
         msg.m10 = this;
-        ((CharaGimmick_unk*)m1208)->vf40(&msg);
-        ((CharaGimmick_unk*)m1208)->m520 = 0xFF;
+        m1208->vf40(&msg);
+        m1208->m520 = 0xFF;
         m1208 = 0;
     }
 }

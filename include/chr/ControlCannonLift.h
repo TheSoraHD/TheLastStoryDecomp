@@ -5,6 +5,10 @@
 
 class GimmickCommon;
 
+namespace gmk {
+class Cannonball; // gmk/Cannonball.h
+}
+
 namespace chr {
 
 // inferred: these classes declare no destructor (implicit destructors at 0x801A21AC, 0x801A21EC,
@@ -18,7 +22,7 @@ public:
     virtual boost::function<void()> vf10() const;                     // 0x801A10CC
     virtual void vf1C();                                        // 0x801A1548
 
-    GimmickCommon* mCannon; // 0x08
+    gmk::Cannonball* mCannon; // 0x08
     bool m0C;               // 0x0C: inferred: go on to chr::ControlCannonTarget when finished
     bool m0D;               // 0x0D: inferred: the arena request was sent
     bool m0E;               // 0x0E: inferred: the arena slot is held
