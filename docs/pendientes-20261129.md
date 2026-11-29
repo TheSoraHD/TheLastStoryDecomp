@@ -69,6 +69,7 @@ Objetivos (se tachan al arreglarse):
 | 2fd3c74 | MenuCommon_unk: `MenuItem_unk` -> `ItemParamEntry_unk` (`m04` = `mId`); `fn_8011728C`/`fn_801173A8` con la misma firma que en NewCampPartsItem y ShopBase | 0 |
 | 847edf2 | db/PlayerParam_unk: `PlayerChara_unk` -> `CharaTask` (`m50` id, `mStatus.mParamA.m78` nivel, como GameUI) | 0 |
 | f2c96aa | Controles 10 y 12: `ControlTimer_unk` (BattleCharaTask) y `Control1C_unk` (Em101LittleZesyaSecond) -> `chr::ControlGuardCounter::mCounter` y `chr::ControlAttackSetup::IsDone_unk()` (inline nueva con `mWait <= 0`) | 0 |
+| 63f99f1 | Em209SmallGolem: `GolemMaterial_unk` -> `Material_unk` (`atn::Model::fn_80092954` ya lo devuelve) | 0 |
 
 ## Fuera y por que
 
