@@ -40,7 +40,6 @@ struct NewCampStatusPage_unk {
     atn::D3AnimeInstance* mParam; // inferred: "camp_status"
 };
 
-struct NewCampStatusD2A_unk;
 
 // inferred from __vt__18NewCampPartsStatus (0x80793698): status pages of the camp
 class NewCampPartsStatus : public NewCampPartsBase {
@@ -72,7 +71,7 @@ public:
     void fn_80528BF0(); // inferred: places the pages
 
     NewCampStatusPage_unk mPages[7]; // 0xD4
-    NewCampStatusD2A_unk* mSelect;   // 0x10C: inferred: "status_select"
+    atn::D2A_Task* mSelect;       // 0x10C: inferred: "status_select"
     float mArrow;                    // 0x110
     int mPrevState;                  // 0x114
     int mPage;                       // 0x118

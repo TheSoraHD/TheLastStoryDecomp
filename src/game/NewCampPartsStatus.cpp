@@ -34,19 +34,12 @@ extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button
 extern "C" int fn_800A55AC(void* pad, int port, int button); // inferred: button repeated
 extern "C" int fn_800A58D0(void* pad, int port);
 
-// inferred: d2anime task of the D3Anime objects and of "status_select"; only the members used here
-struct NewCampStatusD2A_unk : public atn::Task {
-    unsigned char m48[0x58 - 0x48];
-    unsigned char mLayout[0x100 - 0x58]; // 0x58: inferred: layout
-    float mFrame;                        // 0x100
-    float mSpeed;                        // 0x104
-};
 // inferred: pane setters of a page task (names invented)
 inline void SetTaskFloat_unk(atn::D2A_Task* task, const char* name, float value);
 inline void SetTaskText_unk(atn::D2A_Task* task, const char* name, const wchar_t* text);
-extern "C" NewCampStatusD2A_unk* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
-inline NewCampStatusD2A_unk* GetD2A_unk(atn::D3Anime* anime) {
-    return (NewCampStatusD2A_unk*)anime->GetTask();
+extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
+inline atn::D2A_Task* GetD2A_unk(atn::D3Anime* anime) {
+    return (atn::D2A_Task*)anime->GetTask();
 }
 // inferred: functions on the d2anime task of a page (names unknown)
 extern "C" void fn_803DD160(atn::D2A_Task* task, int arg);
@@ -137,7 +130,7 @@ inline void SetTaskFloat_unk(atn::D2A_Task* task, const char* name, float value)
 }
 inline void SetTaskText_unk(atn::D2A_Task* task, const char* name, const wchar_t* text) {
     unsigned int hash = fn_800DC6B4(name);
-    fn_801FEE08(((NewCampStatusD2A_unk*)task)->mLayout, hash, text);
+    fn_801FEE08(&((atn::D2A_Task*)task)->mData.m10, hash, text);
 }
 
 NewCampPartsStatus* NewCampPartsStatus::fn_805268C8(atn::Task* parent) {
@@ -274,14 +267,14 @@ void NewCampPartsStatus::vf14() {
         }
         float arrow = mArrow;
         if (arrow > 0.0f) {
-            SetPaneFloat_unk(mSelect->mLayout, "arrowR", arrow);
-            SetPaneFloat_unk(mSelect->mLayout, "arrowL", 0.0f);
+            SetPaneFloat_unk(&mSelect->mData.m10, "arrowR", arrow);
+            SetPaneFloat_unk(&mSelect->mData.m10, "arrowL", 0.0f);
         } else if (arrow < 0.0f) {
-            SetPaneFloat_unk(mSelect->mLayout, "arrowR", 0.0f);
-            SetPaneFloat_unk(mSelect->mLayout, "arrowL", -mArrow);
+            SetPaneFloat_unk(&mSelect->mData.m10, "arrowR", 0.0f);
+            SetPaneFloat_unk(&mSelect->mData.m10, "arrowL", -mArrow);
         } else {
-            SetPaneFloat_unk(mSelect->mLayout, "arrowR", 0.0f);
-            SetPaneFloat_unk(mSelect->mLayout, "arrowL", 0.0f);
+            SetPaneFloat_unk(&mSelect->mData.m10, "arrowR", 0.0f);
+            SetPaneFloat_unk(&mSelect->mData.m10, "arrowL", 0.0f);
         }
     }
     fn_80528BF0();
@@ -803,12 +796,12 @@ void NewCampPartsStatus::vf48() {
     float frame = 0.0f;
     for (int i = 0; i < m4C; i++) {
         if (m50[i].mAnime != 0 && m50[i].mAnime->GetTask() != 0) {
-            SetPaneFloat_unk(GetD2A_unk(m50[i].mAnime)->mLayout, "frameOn", frame);
+            SetPaneFloat_unk(&GetD2A_unk(m50[i].mAnime)->mData.m10, "frameOn", frame);
         }
     }
     for (int i = 0; i < 7; i++) {
         if (mPages[i].mBase != 0 && mPages[i].mBase->GetTask() != 0) {
-            SetPaneFloat_unk(GetD2A_unk(mPages[i].mBase)->mLayout, "frameOn", frame);
+            SetPaneFloat_unk(&GetD2A_unk(mPages[i].mBase)->mData.m10, "frameOn", frame);
         }
     }
 }

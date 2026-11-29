@@ -62,6 +62,7 @@ Objetivos (se tachan al arreglarse):
 | 31d57f8 | SystemErrorMessage_unk: `SysSave_unk` -> `atn::NandManager::mIdle` (`fn_800A4228(atn::NandManager*, int*)`), `SysFont_unk` -> `OSFontHeader` del SDK en `include/sdk/OSFont.h` | 0 |
 | 3af4d17 | `include/sdk/dvd.h` con `DVDCommandBlock`/`DVDFileInfo` del SDK: fuera las tres vistas (`DVDFileInfo_unk` de LoadManager_unk, FileList y AudioDevice.h, `DVDCommandBlock_unk`); la copia entera de AudioDevice da lo mismo. MP/Text fn_805061C8 93,21 -> 98,12 (solo por las etiquetas re-emparejadas) | 0 |
 | 7742803 | `atn::D2ATask_unk` (vista en `atn/D3Anime.h`) -> `atn::D2A_Task`: `D3Anime::GetTask`/`mTask`, CosEditProtector, CosEditPalette_unk, NewCampPartsStatus; D3Anime.h incluye D2A_Task.h (67 unidades re-emparejadas); 4 nombres con `8D2A_Task` | 0 |
+| 59f5a34 | NewCampPartsMapSelect/Item/Status: `NewCampMapCamp_unk`/`NewCampItemCamp_unk`/`NewCampStatusCamp_unk`/`NewCampStatusMember_unk` -> `NewCampTask` (`mOpen`, `m11F0`, `m1224` con `(int)size()`, `mCamera`, `m1350`) | 0 |
 
 ## Fuera y por que
 

@@ -9,6 +9,7 @@
 namespace atn {
 class D3Anime;
 class D3AnimeInstance;
+class D2A_Task;
 } // namespace atn
 
 extern "C" unsigned long wcslen(const wchar_t* s);
@@ -146,9 +147,9 @@ public:
     float mSwapAlpha[2];             // 0x160
     float mSwapStep[2];              // 0x168
     int m170;                        // inferred: brightness
-    atn::Task* m174;                 // inferred: "brightness_base.d2a"
-    atn::Task* m178;                 // inferred: "brightness_bar.d2a"
-    atn::Task* m17C;                 // inferred: "status_select.d2a"
+    atn::D2A_Task* m174;             // inferred: "brightness_base.d2a"
+    atn::D2A_Task* m178;             // inferred: "brightness_bar.d2a"
+    atn::D2A_Task* m17C;             // inferred: "status_select.d2a"
     float m180;                      // inferred: arrows of status_select
     atn::LH_Binary m184;             // inferred: "database/camp/controller_info_xx.u16"
     NewCampOptionInfoList_unk mInfo; // 0x18C

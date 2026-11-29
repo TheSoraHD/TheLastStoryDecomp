@@ -47,11 +47,6 @@ extern "C" void fn_805113E8(atn::D3Anime* anime, int a, int b, float c, float d)
 extern "C" void fn_805114D4(atn::D3AnimeInstance* anime, int a, int b, float c, float d);
 extern "C" void fn_805115D0(atn::Task* anime, int a, int b, float c, float d);
 
-// inferred: d2anime instance task; only the members used here
-struct NewCampTopLayout_unk : public atn::Task {
-    unsigned char m48[0x50 - 0x48];
-    float mFrame; // 0x50
-};
 
 
 extern "C" GameTask* lbl_8087F430;
@@ -222,10 +217,10 @@ void NewCampPartsTop::vf14() {
         entry->mShine->GetTask()->SetText_unk("title", fn_80116FC0(0, entry->mInfo.mTitle));
         entry->mShine->GetTask()->SetValue0_unk("index", entry->mInfo.mIndex);
         if (i == m80) {
-            ((NewCampTopLayout_unk*)entry->mList->GetTask())->mFrame = zero;
+            entry->mList->GetTask()->mFrame = zero;
             entry->mShine->mVisible = 0;
         } else {
-            ((NewCampTopLayout_unk*)entry->mList->GetTask())->mFrame = one;
+            entry->mList->GetTask()->mFrame = one;
             entry->mShine->mVisible = 0;
         }
     }
