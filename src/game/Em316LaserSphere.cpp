@@ -7,6 +7,7 @@
 #include "game/EnemyManager.h"
 #include "game/HitInfo_unk.h"
 #include "game/PlayerTask.h"
+#include "chr/ControlChant.h"
 #include "math/Vec.h"
 #include "math/VecAssign_unk.h"
 #include "chr/ControlBase.h"
@@ -742,11 +743,6 @@ CharaTask* Em316LaserSphere::fn_80318A30() {
 // inferred: the magic `data` of `chara` targets `target` (bullet manager); returns < 0 when not (as in
 // game/Em403WarLion.cpp)
 extern "C" int fn_80051BC4(const atn::ColliCapsuleShape_unk* a, const atn::ColliCapsuleShape_unk* b);
-// inferred: control of a character that casts a magic (as in game/Em101ElderZesyaSecond.cpp)
-struct LaserMagic_unk {
-    unsigned char m00[0x1D];
-    unsigned char m1D; // inferred: nonzero once the magic is fired
-};
 
 // inferred: `chara` aims at the sphere: the magic it holds (state 6/30) once fired, its magic or skill, or the
 // line of its aimed shot crosses the capsule of the sphere
@@ -755,12 +751,12 @@ struct LaserMagic_unk {
 int Em316LaserSphere::fn_80318AA4(CharaTask* chara) {
     if (chara->IsActive_unk()) {
         if (chara->m55C == 6 && chara->m560 == 30) {
-            LaserMagic_unk* magic = (LaserMagic_unk*)fn_80318F90(chara);
+            chr::ControlMagic* magic = static_cast<chr::ControlMagic*>(fn_80318F90(chara)); // inferred: state 6/30
             if (chara->mC58.mC4 == this && magic->m1D != 0) {
                 atn::ColliCapsuleShape_unk line;
                 line.mStart = chara->mPos;
                 line.mStart.y += 20.0f;
-                atn::VecAssign_unk(line.mEnd, line.mStart + ((chr::ControlBase*)magic)->vf18() * 200.0f);
+                atn::VecAssign_unk(line.mEnd, line.mStart + magic->vf18() * 200.0f);
                 if (fn_80051BC4(&line, (atn::ColliCapsuleShape_unk*)&mColli.m3C)) {
                     return 1;
                 }

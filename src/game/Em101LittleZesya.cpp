@@ -1,4 +1,5 @@
 #include "game/Em101LittleZesya.h"
+#include "game/Em101ElderZesya.h"
 #include "math/VecAssign_unk.h"
 #include "game/GameScene.h"
 #include "chr/ControlBase.h"
@@ -304,12 +305,6 @@ inline void Em101LittleZesya::WarpNear_unk(CharaTask* target, atn::Vector3* dest
     }
 }
 
-// inferred: Em101ElderZesya seen through m1530 (only the flag at 0x16AC is read; name invented)
-struct ElderView_unk {
-    unsigned char m0000[0x16AC];
-    int m16AC; // inferred: nonzero while the elder keeps the little Zesya waiting
-    bool IsFree_unk() const { return !m16AC; }
-};
 
 // inferred: homing parameters with their defaults (name invented)
 struct ZesyaHoming_unk : public HomingParam_unk {
@@ -404,7 +399,7 @@ void Em101LittleZesya::fn_8025D90C() {
     float range = m151C->m40 + mStatus.mParamB.m28;
     m1538 = mStatus.IsState_unk(8) || mStatus.IsState_unk(0x200) ? 150 : 50;
     m153C = mStatus.IsState_unk(8) || mStatus.IsState_unk(0x200) ? 240 : 80;
-    if (!((ElderView_unk*)m1530)->IsFree_unk()) {
+    if (!m1530->IsFree_unk()) {
         if (m14D0 > m153C) {
             m14D0 = 0;
             m14F4 = 0;
