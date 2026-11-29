@@ -15,7 +15,9 @@ struct EffectColor_unk {
     float r, g, b, a;
 };
 
-struct EffectRes_unk;
+struct EffectAnimData_unk;
+struct EffectInst_unk;
+class EffectSystem_unk;
 namespace atn {
 class EffectManagerCallback;
 class Texture;
@@ -26,7 +28,7 @@ struct EffectParticle_unk {
     EffectParticle_unk();
     ~EffectParticle_unk();
     void fn_80238218(float dt);
-    int fn_802383D8(void* owner, struct EffectInstDef_unk* def, int index);
+    int fn_802383D8(EffectSystem_unk*, EffectInst_unk*, int);
     void fn_80238560();
     bool IsActive_unk() const { return m00 != 0; }
     // inferred: started for this owner/group (-2: any group); names invented
@@ -36,7 +38,7 @@ struct EffectParticle_unk {
     void fn_80238588(atn::Vector3* pos, float* alpha, EffectColor_unk* color);
 
     int m00;                // 0x00: inferred: active
-    EffectRes_unk* mRes;    // 0x04
+    EffectAnimData_unk* mRes; // 0x04
     int m08;
     int mDef;               // 0x0C
     float mTime;            // 0x10
@@ -77,17 +79,19 @@ struct EffectEmitterCurves_unk {
 };
 // inferred: animation data of an effect (fields named by use)
 struct EffectParam_unk;
+struct EffectDef_unk;    // atn/EffectRes_unk.cpp
+struct EffectCurves_unk; // atn/EffectRes_unk.cpp
 struct EffectAnimData_unk {
     int m00;
     EffectParam_unk* mParams;    // 0x04: inferred: one per emitter (0x26C bytes each)
     int m08;
     struct EffectFileEntry_unk* mEntries; // 0x0C: inferred: entries of the effect data (0x138 bytes each)
     unsigned int mParticleDefCount; // 0x10: inferred: particle definitions
-    int m14;
+    EffectDef_unk* mDefs;        // 0x14: particle definitions (0x110 bytes each)
     unsigned int* mAnimFlags;    // 0x18: per emitter, bit 0: animated
     EffectEmitterCurves_unk* mEmitters; // 0x1C
-    int m20;
-    int m24;
+    unsigned int* mDefFlags;     // 0x20: per particle definition, 1 position, 2 alpha, 4 color from curves
+    EffectCurves_unk* mCurves;   // 0x24: per particle definition
     int* mEmitterOn;             // 0x28: inferred: per emitter, started with the effect
     int* mParticleOn;            // 0x2C: inferred: per particle definition, started with the effect
     unsigned int* mLocked;       // 0x30: inferred: per emitter, curves not applied to the slots (may be null)
@@ -375,6 +379,7 @@ public:
     void fn_80234958(void* effect, int flag);
     void fn_8023686C(float rate);
     void fn_802368B0(void* arg);
+    void fn_802380D4(float); // inferred: updates the particles (atn/EffectRes_unk.cpp)
 
     int mInstMax;               // 0x00
     EffectInst_unk* mInstPool;  // 0x04: inferred: new[] of mInstMax instances

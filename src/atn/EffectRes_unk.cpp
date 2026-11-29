@@ -160,31 +160,9 @@ struct EffectDef_unk {
     unsigned char mC4[0x110 - 0xC4];
 };
 
-// inferred: emitter of a resource (0x26C bytes)
-struct EffectEmitter_unk {
-    unsigned char m00[0x48];
-    int m48; // inferred: start frame
-    unsigned char m4C[4];
-    int m50; // inferred: delay
-    int m54; // inferred: life
-    unsigned char m58[0x26C - 0x58];
-};
-
-// inferred: effect resource (efp data)
-struct EffectRes_unk {
-    unsigned int mCount;           // 0x00
-    EffectEmitter_unk* mEmitters;  // 0x04
-    unsigned char m08[0x14 - 0x08];
-    EffectDef_unk* mDefs;          // 0x14
-    unsigned char m18[0x20 - 0x18];
-    unsigned int* mDefFlags;       // 0x20: 1 position, 2 alpha, 4 color from curves
-    EffectCurves_unk* mCurves;     // 0x24
-    int* mEnabled;                 // 0x28
-};
-
 // inferred: value of a curve at `t`; `scale` multiplies by (1 + add), else adds `add`
 // NONMATCHING: 98.26% - registers of the curve address computation
-extern "C" float fn_80237CF0(int channel, int def, EffectRes_unk* res, int scale, float t, float add) {
+extern "C" float fn_80237CF0(int channel, int def, EffectAnimData_unk* res, int scale, float t, float add) {
     EffectCurve_unk* curve = &res->mCurves[def].mChannels[channel];
     EffectKey_unk* keys = curve->mKeys;
     EffectKey_unk* key = keys;
@@ -207,7 +185,7 @@ extern "C" float fn_80237CF0(int channel, int def, EffectRes_unk* res, int scale
 }
 
 // inferred: position, alpha and color of a particle definition at `time`; 0 outside its frames
-extern "C" int fn_80237DA8(EffectRes_unk* res, EffectDef_unk* def, atn::Vector3* pos, float* alpha,
+extern "C" int fn_80237DA8(EffectAnimData_unk* res, EffectDef_unk* def, atn::Vector3* pos, float* alpha,
                            EffectColor_unk* color, float time) {
     float start = def->mStart;
     float end = def->mEnd;
@@ -260,41 +238,9 @@ extern "C" int fn_80237DA8(EffectRes_unk* res, EffectDef_unk* def, atn::Vector3*
     return 1;
 }
 
-// inferred: emitter instance that starts a particle (fields named by use)
-struct EffectInstDef_unk {
-    unsigned char m00[0x08];
-    int m08;
-    int m0C;
-    int m10;
-    int m14;
-    unsigned char m18[0x30 - 0x18];
-    int m30;
-    unsigned char m34[0x3C - 0x34];
-    atn::Matrix3x4 mMtx;   // 0x3C
-    unsigned char m6C[0xA8 - 0x6C];
-    float mA8;
-    unsigned char mAC[0xBC - 0xAC];
-    EffectRes_unk* mRes;   // 0xBC
-    unsigned char mC0[0xD0 - 0xC0];
-    atn::Vector3 mD0;
-};
-
-// inferred: owner of the particles
-struct EffectOwner_unk {
-    unsigned char m00[0x6C];
-    int m6C;
-};
-
-// inferred: effect system (atn/EffectSystem_unk.cpp)
-struct EffectSystemData_unk {
-    unsigned char m00[0x20];
-    int mCount;                       // 0x20
-    EffectParticle_unk* mParticles;   // 0x24
-};
-
-extern "C" void fn_802380D4(EffectSystemData_unk* system, float dt) {
-    for (int i = 0; i < system->mCount; i++) {
-        system->mParticles[i].fn_80238218(dt);
+void EffectSystem_unk::fn_802380D4(float dt) {
+    for (int i = 0; i < mParticleCount; i++) {
+        mParticles[i].fn_80238218(dt);
     }
 }
 
@@ -322,7 +268,7 @@ void EffectParticle_unk::fn_80238218(float dt) {
     if ((mFlags & 4) == 4) {
         return;
     }
-    EffectRes_unk* res = mRes;
+    EffectAnimData_unk* res = mRes;
     EffectDef_unk* def = &res->mDefs[mDef];
     if (mTime > def->mEnd && def->mEnd != 0) {
         fn_80238560();
@@ -355,28 +301,28 @@ void EffectParticle_unk::fn_80238218(float dt) {
 
 // NONMATCHING: 57.07% - the original keeps the unreachable body with five saved registers and
 // another schedule (only the IsActive_unk inline keeps the body at all)
-int EffectParticle_unk::fn_802383D8(void* owner, EffectInstDef_unk* def, int index) {
+int EffectParticle_unk::fn_802383D8(EffectSystem_unk* owner, EffectInst_unk* def, int index) {
     // inferred: the second test repeats the first one (the body is unreachable but kept)
     if (IsActive_unk()) {
         return 0;
     }
     if (IsActive_unk()) {
-        mRes = def->mRes;
-        m08 = def->m30;
+        mRes = def->mData;
+        m08 = (int)def->mEffect;
         mMtx = def->mMtx;
-        m90 = ((EffectOwner_unk*)owner)->m6C;
+        m90 = owner->mLayer;
         m38 = def->m08;
-        m3C = def->m0C;
+        m3C = (int)def->m0C;
         m40 = def->m10;
         m44 = def->m14;
-        m78 = def->mD0;
+        m78 = def->mVec;
         m84 = def->mA8;
         mDef = index;
         mTime = 0.0f;
         mFading = 0;
         mFlags = 0;
         m8C = 0;
-        EffectRes_unk* res = def->mRes;
+        EffectAnimData_unk* res = def->mData;
         atn::Vector3 pos;
         float alpha;
         EffectColor_unk color;
@@ -425,12 +371,12 @@ void EffectParticle_unk::fn_80238588(atn::Vector3* pos, float* alpha, EffectColo
 }
 
 // inferred: frames the effect lasts when played for `frames` frames (0 = endless)
-extern "C" unsigned int fn_802386FC(EffectRes_unk* res, int frames) {
-    EffectEmitter_unk* em;
+extern "C" unsigned int fn_802386FC(EffectAnimData_unk* res, int frames) {
+    EffectParam_unk* em;
     unsigned int length = 0;
-    for (unsigned int i = 0; i < res->mCount; i++) {
-        if (res->mEnabled[i] != 0) {
-            em = &res->mEmitters[i];
+    for (unsigned int i = 0; i < res->m00; i++) {
+        if (res->mEmitterOn[i] != 0) {
+            em = &res->mParams[i];
             if (em->m54 <= 0 || em->m50 == 0) {
                 if (frames != 0 && em->m50 != 0) {
                     unsigned int end = frames + em->m50 + em->m48 - 1;

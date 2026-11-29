@@ -1163,7 +1163,7 @@ void* EffectSystem_unk::fn_8022FAC4(void* res, int emitter, int b, int c, const 
             }
             for (int k = 0; k < mParticleCount; k++) {
                 if (!mParticles[k].IsActive_unk()) {
-                    mParticles[k].fn_802383D8(this, (EffectInstDef_unk*)first, j);
+                    mParticles[k].fn_802383D8(this, first, j);
                     mParticles[k].m24 = (int)sCurrentRes;
                     SetParticleOwner_unk(mParticles[k], sCurrentOwner, sCurrentGroup);
                     mParticles[k].m30 = sCurrentHandle;

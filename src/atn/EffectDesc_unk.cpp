@@ -677,13 +677,10 @@ extern "C" void fn_80235BF8() {
     sBufCount = 0;
 }
 
-// inferred: functions of the effect system (atn/EffectSystem_unk.cpp, automatic names)
-extern "C" void fn_802380D4(EffectSystem_unk* system, float dt);
-
 // inferred: update
 void EffectSystem_unk::fn_8023686C(float rate) {
     fn_8022D078(rate);
-    fn_802380D4(this, rate);
+    fn_802380D4(rate);
 }
 
 // inferred: draw: queues the primitives of the effects, then draws them sorted
