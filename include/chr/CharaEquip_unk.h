@@ -7,7 +7,7 @@
 #include <boost/scoped_ptr.hpp>
 
 class CharaTask;
-struct CharaParam_unk;
+struct EquipParamEntry_unk;
 struct OptionParts_unk; // db/OptionParts_unk.h
 
 namespace chr {
@@ -60,7 +60,7 @@ struct CharaEquip_unk {
     float m408;
     ::CharaTask* m40C; // inferred: character wearing it
     ::CharaTask* m410;
-    CharaParam_unk* m414; // inferred: row of /boot/equip_param.csv (db/EquipParam_unk.h)
+    EquipParamEntry_unk* m414; // inferred: row of /boot/equip_param.csv (db/EquipParam_unk.h)
     atn::LH_Binary m418;  // inferred: equipment file
     int m420;             // inferred: loading state (3: done)
     unsigned int* m424;   // inferred: option bits

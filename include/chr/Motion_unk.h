@@ -4,10 +4,10 @@
 #include "math/Vec.h"
 #include "atn/Model_unk.h"
 
+struct WeaponParamEntry_unk; // db/WeaponParam_unk.h
+
 namespace chr {
 
-// inferred: data of a part (defined in game/CharaStatus.h)
-struct CharaPartData_unk;
 // inferred: polymorphic (CharaTask deletes parts through the vtable and calls vf0C, 0x8014FAD0)
 struct CharaPart_unk {
     virtual ~CharaPart_unk();
@@ -29,7 +29,7 @@ struct CharaPart_unk {
     MtxPtr m224; // inferred: node matrix followed by the weapon
     atn::Matrix3x4 m228; // inferred: offset matrix applied on top of m224 (fn_8014EF48)
     unsigned char m258[0x274 - 0x258];
-    CharaPartData_unk* m274;
+    ::WeaponParamEntry_unk* m274; // inferred: row of /boot/weapon_param.csv (db/WeaponParam_unk.h)
     unsigned char m278[0x288 - 0x278];
     int m288; // inferred: life (the part is removed when m28C is set and m288 <= 0, CharaTask::fn_80145334)
     int m28C;

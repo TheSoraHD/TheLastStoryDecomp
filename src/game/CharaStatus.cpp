@@ -2,6 +2,8 @@
 #include "MP/Manager2.h"
 #include "db/ChapterList_unk.h"
 #include "game/CharaStatus.h"
+#include "db/WeaponParam_unk.h"
+#include "db/EquipParam_unk.h"
 #include "game/AiTarget.h"
 #include "game/GameTask.h"
 #include "game/Inventory.h"
@@ -194,10 +196,10 @@ void CharaStatus::fn_8012B988() {
     if (kind == 3) {
         chr::CharaPart_unk* partB = mChara->m64C;
         if (partA != 0 && partB != 0) {
-            fn_8012D714(&mParamB, &partA->m274->mParam, &partB->m274->mParam);
+            fn_8012D714(&mParamB, partA->m274, partB->m274);
         }
     } else if (partA != 0) {
-        fn_8012D628(&mParamB, &partA->m274->mParam);
+        fn_8012D628(&mParamB, partA->m274);
     }
     int skip = 0;
     if (lbl_8087F610 != 0 && IsArenaMode_unk(lbl_8087F610->mMode)) {
@@ -474,7 +476,7 @@ void CharaStatus::fn_8012D180() {
     }
 }
 
-void CharaStatus::fn_8012D628(CharaParam_unk* dst, const CharaParam_unk* src) {
+void CharaStatus::fn_8012D628(CharaParam_unk* dst, const StatusParam_unk* src) {
     if (src == 0) {
         return;
     }
@@ -494,7 +496,7 @@ void CharaStatus::fn_8012D628(CharaParam_unk* dst, const CharaParam_unk* src) {
     dst->m34 += src->m34;
 }
 
-void CharaStatus::fn_8012D714(CharaParam_unk* dst, const CharaParam_unk* a, const CharaParam_unk* b) {
+void CharaStatus::fn_8012D714(CharaParam_unk* dst, const StatusParam_unk* a, const StatusParam_unk* b) {
     if (a == 0 || b == 0) {
         return;
     }
@@ -1803,20 +1805,7 @@ bool CharaStatus::fn_801347C8(int index) {
     return false;
 }
 
-// inferred: item data returned by fn_80206B14 / fn_8020ED84; names invented
-struct WeaponData_unk {
-    CharaParam_unk mParam;
-    int mC0;
-    ArmsCond_unk mEntries[2]; // 0xC4
-};
-struct AccessoryData_unk {
-    CharaParam_unk mParam;
-    unsigned char mC0[0xE4 - 0xC0];
-    ArmsCond_unk mEntries[2]; // 0xE4
-};
 extern "C" chr::CharaData_unk* fn_8020A888(int id);
-extern "C" WeaponData_unk* fn_80206B14(int arg, int item);
-extern "C" AccessoryData_unk* fn_8020ED84(int slot, int item);
 
 // inferred: item in slot (kind, index), replaced by the candidate items A or B (equipment preview)
 inline int PickItem_unk(int item, int kind, int index, int kindA, int indexA, int itemA, int kindB, int indexB,
@@ -1853,15 +1842,15 @@ CharaParam_unk fn_80134800(CharaStatus* status, int id, int kindA, int indexA, i
     param.m78 = MAX(1, param.m78 + status->m1C - ((status->m0C & 0x400) == 0x400 ? 3 : 0));
     Inventory::Equip_unk* equip = &Inventory::instance_->mEquip[id];
     if (id == 3) {
-        WeaponData_unk* a = fn_80206B14(
+        WeaponParamEntry_unk* a = fn_80206B14(
             0, PickItem_unk(equip->mWeapons[0].mId, 1, 0, kindA, indexA, itemA, kindB, indexB, itemB));
-        WeaponData_unk* b = fn_80206B14(
+        WeaponParamEntry_unk* b = fn_80206B14(
             0, PickItem_unk(equip->mWeapons[1].mId, 1, 1, kindA, indexA, itemA, kindB, indexB, itemB));
-        status->fn_8012D714(&param, &a->mParam, &b->mParam);
+        status->fn_8012D714(&param, a, b);
     } else {
-        WeaponData_unk* a = fn_80206B14(
+        WeaponParamEntry_unk* a = fn_80206B14(
             0, PickItem_unk(equip->mWeapons[0].mId, 1, 0, kindA, indexA, itemA, kindB, indexB, itemB));
-        status->fn_8012D628(&param, &a->mParam);
+        status->fn_8012D628(&param, a);
     }
     int skip = 0;
     if (lbl_8087F610 != 0 && IsArenaMode_unk(lbl_8087F610->mMode)) {
@@ -1869,9 +1858,9 @@ CharaParam_unk fn_80134800(CharaStatus* status, int id, int kindA, int indexA, i
     }
     if (!skip) {
         for (int i = 0; i < 4; i++) {
-            AccessoryData_unk* acc = fn_8020ED84(
+            EquipParamEntry_unk* acc = fn_8020ED84(
                 i, PickItem_unk(equip->mProtectors[i].mId, 2, i, kindA, indexA, itemA, kindB, indexB, itemB));
-            status->fn_8012D628(&param, &acc->mParam);
+            status->fn_8012D628(&param, acc);
         }
     }
     float bonus = 0.0f;
@@ -1883,11 +1872,11 @@ CharaParam_unk fn_80134800(CharaStatus* status, int id, int kindA, int indexA, i
         if (i == 1 && id != 3) {
             break;
         }
-        WeaponData_unk* weapon = fn_80206B14(
+        WeaponParamEntry_unk* weapon = fn_80206B14(
             0, PickItem_unk(equip->mWeapons[i].mId, 1, i, kindA, indexA, itemA, kindB, indexB, itemB));
         if (weapon != 0) {
             for (int j = 0; j < 2; j++) {
-                ArmsCond_unk* entry = &weapon->mEntries[j];
+                ArmsCond_unk* entry = &weapon->mC4[j];
                 if (entry->mId == 0x20 && entry->mSub == 1) {
                     c += 0.01f * entry->mValue;
                     e += 0.01f * entry->mValue;
@@ -1896,11 +1885,11 @@ CharaParam_unk fn_80134800(CharaStatus* status, int id, int kindA, int indexA, i
         }
     }
     for (int i = 0; i < 4; i++) {
-        AccessoryData_unk* acc = fn_8020ED84(
+        EquipParamEntry_unk* acc = fn_8020ED84(
             i, PickItem_unk(equip->mProtectors[i].mId, 2, i, kindA, indexA, itemA, kindB, indexB, itemB));
         if (acc != 0) {
             for (int j = 0; j < 2; j++) {
-                ArmsCond_unk* entry = &acc->mEntries[j];
+                ArmsCond_unk* entry = &acc->mE4[j];
                 if (entry->mId == 0x24 && entry->mSub == 1) {
                     b += 0.01f * entry->mValue;
                     d += 0.01f * entry->mValue;

@@ -195,16 +195,9 @@ struct CharaStatusPair_unk {
 };
 
 struct OptionParts_unk;
+struct StatusParam_unk; // db/StatusParam_unk.h
 
 namespace chr {
-// inferred: data of an equipped part (CharaPart_unk::m274): starts with the parameters it adds
-// (fn_8012B988); mF0 is tested by UpdatePartFlag_unk
-struct CharaPartData_unk {
-    CharaParam_unk mParam;
-    unsigned char mC0[0xF0 - 0xC0];
-    int mF0;
-};
-
 // inferred: equipment object (CharaTask::m680[]): chr/CharaEquip_unk.h
 struct CharaEquip_unk;
 
@@ -445,11 +438,11 @@ public:
     void fn_80133E24(int id, int sub);
     void fn_80133FBC(const CharaStatusRef_unk& ref, int replace);
     void fn_8013407C();
-    void fn_8012D628(CharaParam_unk* dst, const CharaParam_unk* src);
+    void fn_8012D628(CharaParam_unk* dst, const StatusParam_unk* src);
     void fn_80133130(unsigned int flags, int value, int both);
     void fn_801333E4();
     void fn_8013459C();
-    void fn_8012D714(CharaParam_unk* dst, const CharaParam_unk* a, const CharaParam_unk* b);
+    void fn_8012D714(CharaParam_unk* dst, const StatusParam_unk* a, const StatusParam_unk* b);
     void fn_8012F034(float amount);
     void fn_8013322C(unsigned int flags);
     // inferred: no longer defined (fn_8013322C is auto-inlined instead); the declaration stays so that the

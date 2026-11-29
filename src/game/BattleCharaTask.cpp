@@ -6,6 +6,7 @@
 #include "game/AiTarget.h"
 #include "game/GameTask.h"
 #include "game/BattleCharaTask.h"
+#include "db/WeaponParam_unk.h"
 #include "game/GameVoice.h"
 #include "game/GameScene.h"
 #include "game/GameUI.h"

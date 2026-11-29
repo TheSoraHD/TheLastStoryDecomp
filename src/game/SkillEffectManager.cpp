@@ -1,4 +1,5 @@
 #include "game/GameUI.h"
+#include "db/WeaponParam_unk.h"
 #include "atn/EffectSystem_unk.h"
 #include "game/GameTask.h"
 #include "game/SkillEffectManager.h"
@@ -54,10 +55,10 @@ inline Arms* GetArms_unk(chr::CharaPart_unk* part) {
 }
 // inferred: weapons 406-412 and 883-886 (of each thousand) carry their effects higher (name invented)
 inline bool IsHighArms_unk(CharaTask* chara) {
-    if (chara->m648 == 0 || GetArms_unk(chara->m648)->m274 == 0 || GetArms_unk(chara->m648)->m274->m78 != 0) {
+    if (chara->m648 == 0 || GetArms_unk(chara->m648)->m274 == 0 || GetArms_unk(chara->m648)->m274->mKind != 0) {
         return false;
     }
-    int n = GetArms_unk(chara->m648)->m274->m80 % 1000;
+    int n = GetArms_unk(chara->m648)->m274->mId % 1000;
     if ((406 <= n && n <= 412) || (883 <= n && n <= 886)) {
         return true;
     }
@@ -632,11 +633,11 @@ void SkillEffectManager::fn_8059CCAC(CharaTask* chara, int id, atn::EffFile* eff
     if (chara->m648 == 0) {
         return;
     }
-    ArmsData_unk* data = GetArms_unk(chara->m648)->m274;
-    if (strlen(data->m8C) == 0) {
+    WeaponParamEntry_unk* data = GetArms_unk(chara->m648)->m274;
+    if (strlen(data->mModel.c_str()) == 0) {
         return;
     }
-    float scale = data->mB8 == 1 ? 0.5f : 1.0f;
+    float scale = data->mType == 1 ? 0.5f : 1.0f;
     atn::Vector3 pos = *offset * scale;
     if (IsHighArms_unk(chara)) {
         pos.y += -9.0f * scale;
@@ -644,7 +645,7 @@ void SkillEffectManager::fn_8059CCAC(CharaTask* chara, int id, atn::EffFile* eff
     fn_80232B7C(chara, id);
     fn_8023A680(lbl_8087F3C0, eff, -1, 3, (atn::Model*)chara->m648->m010, &pos, 0, 0, 0, -1, 1, scale);
     if (chara->m64C != 0) {
-        float scale2 = GetArms_unk(chara->m64C)->m274->mB8 == 1 ? 0.5f : 1.0f;
+        float scale2 = GetArms_unk(chara->m64C)->m274->mType == 1 ? 0.5f : 1.0f;
         pos = *offset * scale2;
         if (IsHighArms_unk(chara)) {
             pos.y += -9.0f * scale2;

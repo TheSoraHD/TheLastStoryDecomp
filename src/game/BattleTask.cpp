@@ -4176,7 +4176,7 @@ void BattleTask::fn_80101CDC(BattleCalcParam_unk* param) {
                 }
             }
             if (arms != 0 && arms->m274 != 0) {
-                switch (arms->m274->m80 % 1000) {
+                switch (arms->m274->mId % 1000) {
                 case 0x253:
                     sound = 5;
                     break;
@@ -6702,8 +6702,8 @@ int BattleTask::fn_8010B398(BattleCalcParam_unk* param) {
             }
         }
     }
-    if (arms->m274->m78 == 0) {
-        int id = arms->m274->m80 % 1000;
+    if (arms->m274->mKind == 0) {
+        int id = arms->m274->mId % 1000;
         if (0x18F <= id && id <= 0x195) {
             ArmsCond_unk cond;
             cond.mId = 0x3F;
@@ -6830,12 +6830,12 @@ void BattleTask::fn_8010C00C(CharaTask* chara) {
                 ApplyEquipStatus_unk(chara, cond->mId, ref);
             }
         }
-        if (arms->m274->m78 == 1 && chara->m674 >= 1) {
+        if (arms->m274->mKind == 1 && chara->m674 >= 1) {
             Arms* shield = (Arms*)(chara->m678 != 0 ? chara->m678 : chara->mParts.mData[0]);
             if (shield != 0) {
                 for (int j = 0; j < 2; j++) {
                     if (shield->fn_80044F54(j, chara)) {
-                        ArmsData_unk* data = shield->m274;
+                        WeaponParamEntry_unk* data = shield->m274;
                         if (data->mC4[j].mId == 0x3D) {
                             CharaStatusRef_unk ref(&data->mC4[j], (unsigned int)data, chara, 1,
                                                    0);
@@ -6846,10 +6846,10 @@ void BattleTask::fn_8010C00C(CharaTask* chara) {
             }
             if (lbl_8087F610 != 0) {
                 Arms* part = (chara->m678 == 0 && chara->mParts.mSize >= 3) ? (Arms*)chara->mParts.mData[2] : 0;
-                if (part != 0 && part->m274 != 0 && part->m274->m78 == 0) {
+                if (part != 0 && part->m274 != 0 && part->m274->mKind == 0) {
                     for (int j = 0; j < 2; j++) {
                         if (part->fn_80044F54(j, chara)) {
-                            ArmsData_unk* data = part->m274;
+                            WeaponParamEntry_unk* data = part->m274;
                             if (data->mC4[j].mId == 0x3D) {
                                 CharaStatusRef_unk ref(&data->mC4[j], (unsigned int)data, chara,
                                                        1, 0);

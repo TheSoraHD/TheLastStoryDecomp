@@ -76,7 +76,7 @@ CharaEquip_unk::CharaEquip_unk(int slot, int id, int color, ::CharaTask* chara, 
         return;
     }
     EquipParamEntry_unk* entry = fn_8020ED84(slot, id);
-    m414 = (CharaParam_unk*)entry;
+    m414 = entry;
     atn::FixedString_unk<0x20> name = entry->mModel;
     if (m00C != 0 && 0 <= m000 && m000 < 4) {
         name = sBaseModels[m000];

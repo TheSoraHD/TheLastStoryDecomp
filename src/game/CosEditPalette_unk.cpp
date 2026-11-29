@@ -405,7 +405,7 @@ inline void CosEditProtector::ToggleOption_unk(int slot, int index) {
     OptionParts_unk* parts = fn_801CE7E8(slot);
     bits = fn_801CE87C(slot);
     chr::CharaEquip_unk* equip = fn_801CF334()->mChara->m680[slot];
-    OptionLevelList_unk* list = fn_8020DB18(equip->m414->GetLetter_unk(), slot);
+    OptionLevelList_unk* list = fn_8020DB18(equip->m414->mA8, slot);
     if (bits && list) {
         OptionLevel_unk* level = &list->mLevels[index];
         for (unsigned int i = 0; i < 3; i++) {
@@ -540,7 +540,7 @@ void CosEditProtector::fn_801D6AB0() {
         chr::CharaEquip_unk* equip = fn_801CE648(slot);
         if (equip->m00C == 0) {
             OptionParts_unk* parts = fn_801CE7E8(slot);
-            OptionLevelList_unk* list = fn_8020DB18(equip->m414->GetLetter_unk(), slot);
+            OptionLevelList_unk* list = fn_8020DB18(equip->m414->mA8, slot);
             for (unsigned int j = 0; j < list->mCount; j++) {
                 OptionLevel_unk* level = &list->mLevels[j];
                 if (level->mFree) {
@@ -605,7 +605,7 @@ void CosEditProtector::fn_801D6C1C(int cursor) {
             chr::CharaEquip_unk* equip = fn_801CE648(slot);
             unsigned int* bits = fn_801CE87C(slot);
             OptionParts_unk* parts = fn_801CE7E8(slot);
-            OptionLevelList_unk* levels = fn_8020DB18(equip->m414->GetLetter_unk(), slot);
+            OptionLevelList_unk* levels = fn_8020DB18(equip->m414->mA8, slot);
             OptionLevel_unk* level = &levels->mLevels[part.mIndex];
             item->SetText_unk("item01", level->mName.mStr);
             int set = 1;

@@ -1,4 +1,5 @@
 #include "db/CharaIdTable_unk.h"
+#include "db/WeaponParam_unk.h"
 #include "game/PlayerManager.h"
 #include "MP/Manager2.h"
 #include "Event/PoseKey_unk.h"
@@ -6022,7 +6023,7 @@ void CharaTask::fn_8014DEE4(int index, int keep, int noMotion) {
                 fn_8014C0B4(16, 0x1B6);
                 fn_8014C0B4(17, 0x19B);
                 fn_8014C0B4(18, 0x19C);
-                if (m648->m274->mParam.m7C == 1) {
+                if (m648->m274->m7C == 1) {
                     fn_8014C0B4(19, 0x165);
                     fn_8014C0B4(20, 0x165);
                     fn_8014C0B4(22, 0x166);
@@ -6117,7 +6118,7 @@ void CharaTask::fn_8014DEE4(int index, int keep, int noMotion) {
             fn_8014C0B4(28, 0x1CB);
             fn_8014C0B4(29, 0x1CC);
             fn_8014C0B4(30, 0x1CD);
-        } else if (m648->m274->mParam.m7C == 1) {
+        } else if (m648->m274->m7C == 1) {
             fn_8014C0B4(25, 0x1C4);
             fn_8014C0B4(26, 0x1C5);
             fn_8014C0B4(27, 0x1CE);
@@ -6180,7 +6181,6 @@ struct ItemParamEntry_unk;
 extern "C" ItemParamEntry_unk* fn_80211480(int id); // inferred: item data (db/ItemParam_unk.h)
 extern "C" int fn_80211940(ItemParamEntry_unk* item, int level); // inferred: makes the upgraded item
 extern "C" int fn_8044D3A0(Inventory* party, int index, int id); // inferred: part id of a party member
-extern "C" void* fn_80206B14(int arg, int item);
 // inferred: creates a part (returns 0 on failure)
 extern "C" chr::CharaPart_unk* fn_800457A4(int kind, int id, int arg, CharaTask* chara, int arg2);
 
@@ -6397,7 +6397,8 @@ struct ArenaEquip_unk {
     unsigned char m4C[4]; // inferred: data passed to chr::CharaEquip_unk (size unknown)
 };
 extern "C" ArenaEquip_unk* fn_804EB650(MP::Manager2* arena, CharaTask* chara, int slot);
-extern "C" void* fn_8020ED84(int slot, int item);
+struct EquipParamEntry_unk; // db/EquipParam_unk.h
+extern "C" EquipParamEntry_unk* fn_8020ED84(int kind, int id);
 extern "C" int fn_8020EF80(void* item); // inferred: item id of an equipment
 extern "C" int fn_8044D1A4(Inventory* party, int slot, int id); // inferred: equipment index of a party member
 extern "C" void* fn_8044D034(Inventory* party, int index);      // inferred: equipment data
@@ -11635,7 +11636,7 @@ int CharaTask::fn_8017A9A8() {
             bool same = mC58.mB4 == player->mC58.mB4;
             if (kind == 1) {
                 bool ok = false;
-                if (mParts.mSize > 1 && mParts.mData[1]->m274->mParam.m78 == 0) {
+                if (mParts.mSize > 1 && mParts.mData[1]->m274->mKind == 0) {
                     ok = true;
                 }
                 if (same && ok) {

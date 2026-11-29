@@ -11,19 +11,7 @@
 class CharaTask;
 struct HitInfo_unk;
 
-// inferred: equipment data returned by fn_80206B14 (names invented)
-struct ArmsData_unk {
-    unsigned char m00[0x78];
-    int m78;          // inferred: nonzero for some weapons (SkillEffectManager::fn_8059CCAC)
-    unsigned char m7C[0x80 - 0x7C];
-    int m80;          // inferred: compared with the condition 8 parameter + 300
-    unsigned char m84[0x8C - 0x84];
-    char m8C[0x20];   // inferred: name of the .chr file
-    int mAC[3];       // inferred: skill ids
-    int mB8;          // inferred: 1 halves the size of the weapon effects (SkillEffectManager::fn_8059CCAC)
-    unsigned char mBC[0xC4 - 0xBC];
-    ArmsCond_unk mC4[2];
-};
+struct WeaponParamEntry_unk; // db/WeaponParam_unk.h
 
 struct WeaponEffect_unk; // db/WeaponParam_unk.h
 
@@ -63,7 +51,7 @@ public:
     atn::Vector3 m258;        // inferred: rotation (degrees in the file)
     atn::Vector3 m264;        // inferred: scale
     CharaTask* m270; // inferred: owner
-    ArmsData_unk* m274;
+    WeaponParamEntry_unk* m274; // inferred: fn_80206B14(m04, m08)
     int m278;                 // inferred: index of the "shot" node
     atn::LH_Binary m27C;      // inferred: the .chr file
     int m284;                 // inferred: load state (3 = loaded)

@@ -4,59 +4,20 @@
 #include "atn/Memory.h"
 #include "gmk/SeTable.h"
 #include "db/ArmsCond_unk.h"
+#include "db/StatusParam_unk.h"
 
 extern "C" void* memset(void* dst, int c, unsigned long n);
 
-// inferred: two lists of up to 7 values (":"-separated columns), as in db/CharaParam_unk.cpp
-struct EquipParamLists_unk {
-    EquipParamLists_unk() {
-        for (int i = 0; i < 7; i++) {
-            mA[i] = 0.0f;
-            mB[i] = 0.0f;
-        }
-    }
-    // inferred: copies each list as a block of its own (the upgraded copies at 0x80212840 and
-    // 0x80212C34 do not merge the two lists)
-    EquipParamLists_unk& operator=(const EquipParamLists_unk& other) {
-        *(List_unk*)mA = *(const List_unk*)other.mA;
-        *(List_unk*)mB = *(const List_unk*)other.mB;
-        return *this;
-    }
-
-    struct List_unk {
-        float mValues[7];
-    };
-    float mA[7];
-    float mB[7];
-};
-
 // inferred: one row of /boot/equip_param.csv (0x10C bytes)
-struct EquipParamEntry_unk {
+struct EquipParamEntry_unk : public StatusParam_unk {
     EquipParamEntry_unk()
-        : m00(0.0f), m04(0.0f), m08(0.0f), m0C(0.0f), m10(1.0f), m14(1.0f), m18(0.0f), m1C(0.0f), m20(0), m24(0),
-          m28(0.0f), m2C(0.0f), m30(0), m34(0), mKind(5), mId(0), mBC(0), mE0(0) {
+        : mKind(5), mId(0), mBC(0), mE0(0) {
         memset(mAC, 0, sizeof(mAC));
         mName = 0;
         mText = 0;
     }
     ~EquipParamEntry_unk() {}
 
-    float m00;
-    float m04;
-    float m08;
-    float m0C;
-    float m10;
-    float m14;
-    float m18;
-    float m1C;
-    int m20;
-    int m24;
-    float m28;
-    float m2C;
-    int m30;
-    int m34;
-    EquipParamLists_unk m38;
-    int m70[2];
     int mKind; // inferred: index of the id prefix (sKinds)
     int mId;   // inferred: number after the prefix
     const wchar_t* mName;

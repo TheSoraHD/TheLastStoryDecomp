@@ -1,6 +1,7 @@
 // inferred file name (splits-auto): AI helpers of the scripts of AI/AI_archer_attack01.cpp. They
 // work on the current character (lbl_8087EE60) and on lists of 16 characters.
 #include "game/GameConfig_unk.h"
+#include "db/WeaponParam_unk.h"
 #include "game/CharaTask.h"
 #include "game/TeamAIManager.h"
 #include "game/BattleTask.h"
@@ -527,7 +528,7 @@ extern "C" int fn_8001BCB4(CharaTask* chara, int slot) {
 extern "C" float fn_8001BD14(CharaTask* chara) {
     float reach = 0.0f;
     if (chara != 0 && chara->m648 != 0 && chara->m64 != 0) {
-        switch (chara->m648->m274->mParam.m78) {
+        switch (chara->m648->m274->mKind) {
         case 0:
             reach = chara->m64->m30;
             break;

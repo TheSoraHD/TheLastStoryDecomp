@@ -196,7 +196,7 @@ void Popup::vf10() {
         b = 200.0f;
         SetPaneValue_unk(task->mLayout, "pos0001(1)", 0, screen.x);
         SetPaneValue_unk(task->mLayout, "pos0001(1)", 1, screen.y);
-        chr::CharaPartData_unk* own = chara->mParts.mSize != 0 ? chara->mParts[0]->m274 : 0;
+        WeaponParamEntry_unk* own = chara->mParts.mSize != 0 ? chara->mParts[0]->m274 : 0;
         if (chara->m678 != 0) {
             own = chara->m678->m274;
         }
@@ -204,8 +204,8 @@ void Popup::vf10() {
         if (own == 0 || item == 0) {
             continue;
         }
-        int atk = (int)(item->m00 - own->mParam.m00);
-        int matk = (int)(item->m04 - own->mParam.m04);
+        int atk = (int)(item->m00 - own->m00);
+        int matk = (int)(item->m04 - own->m04);
         if (atk > 0) {
             SetPaneText_unk(task->mLayout, "string0006(1)", L"+");
             task->SetNumber_unk("string0001(1)", atk, 0);

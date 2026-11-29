@@ -1,4 +1,5 @@
 #include "atn/EffectManager.h"
+#include "db/WeaponParam_unk.h"
 #include "atn/Csv.h"
 #include "game/Arms.h"
 #include "game/GameTask.h"
@@ -19,7 +20,6 @@ extern "C" char lbl_8087D710[2]; // inferred: field separators of the tab CSV
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" atn::Matrix3x4 lbl_807C7060;
 
-extern "C" ArmsData_unk* fn_80206B14(int arg, int item);     // inferred: equipment data
 #include "db/WeaponEffect_unk.h"
 extern "C" std::string fn_8006B2D8(const std::string& path);  // inferred: name without extension
 extern "C" HitInfo_unk* fn_80219E6C(int id);                   // inferred: bullet/skill data by id
@@ -46,7 +46,7 @@ Arms::Arms(int kind, int id, int arg0C, CharaTask* chara, int arg5)
     m228.SetIdentity();
     m274 = fn_80206B14(m04, m08);
     m2A4 = fn_802072AC(m04, m08);
-    const char* name = m274->m8C;
+    const char* name = m274->mModel.mStr;
     if (strlen(name) != 0) {
         std::string file = fn_8006B2D8(std::string(name));
         char path[0x100];
@@ -421,7 +421,7 @@ int Arms::fn_80044FBC(ArmsCond_unk* cond, int a, int b, unsigned int flags, Char
                     return 1;
                 }
                 if (last != 0 && last->fn_8014FCC4() &&
-                    cond->m0C == ((Arms*)last->m648)->m274->m80 - 300) {
+                    cond->m0C == ((Arms*)last->m648)->m274->mId - 300) {
                     return 1;
                 }
             }
