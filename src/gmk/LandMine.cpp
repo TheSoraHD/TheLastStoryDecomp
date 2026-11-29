@@ -25,16 +25,7 @@ extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Mod
 extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
 extern "C" void fn_80232B7C(void* owner, int arg);
 extern "C" GameConfig_unk* lbl_8087F0A8;
-// inferred: player character in the list of the player manager
-struct MinePlayer_unk {
-    unsigned char m000[0x528];
-    atn::Vector3 mPos; // 0x528
-    unsigned char m534[0x55C - 0x534];
-    int m55C;
-    int m560;
-    unsigned char m564[0x14AC - 0x564];
-    MinePlayer_unk* mNext; // 0x14AC
-};
+#include "game/PlayerTask.h"
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 // inferred: bullets
 class BattleTask;
@@ -118,7 +109,7 @@ void LandMine::vf10() {
         switch (m54) {
         case 2:
             mColli.mFlags |= 1;
-            for (MinePlayer_unk* player = (MinePlayer_unk*)lbl_8087F8A0->mHead; player != 0;
+            for (PlayerTask* player = lbl_8087F8A0->mHead; player != 0;
                  player = player->mNext) {
                 if (player->m55C == 6 && player->m560 == 14) {
                     continue;
