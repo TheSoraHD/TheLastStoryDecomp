@@ -25,28 +25,7 @@ extern "C" atn::Loader* lbl_8087F518;
 extern "C" void* fn_8046DC5C(atn::Loader* mgr, const char* path, unsigned long* size, int align);
 extern "C" void fn_8046DD20(atn::Loader* mgr, void* data);
 
-// inferred: colour
-struct PaletteColor_unk {
-    float r;
-    float g;
-    float b;
-    float a;
-};
-
-// inferred: colour read from the CSV (alpha 1 by default)
-struct PaletteColorInit_unk : public PaletteColor_unk {
-    PaletteColorInit_unk() { a = 1.0f; }
-};
-
-// inferred: one colour of the costume editor palette (0x54 bytes)
-struct Palette_unk {
-    Palette_unk() { mName[0] = 0; }
-    ~Palette_unk() {}
-
-    int m00;
-    PaletteColor_unk mColor;
-    wchar_t mName[0x20];
-};
+#include "db/PaletteTable_unk.h"
 
 // inferred: copies a UTF-16 name into a fixed buffer (the original passes the CSV field directly)
 static inline void CopyName_unk(wchar_t* dst, const wchar_t* src) {

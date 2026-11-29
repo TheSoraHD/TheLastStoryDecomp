@@ -589,14 +589,7 @@ inline int GetDyeCount_unk(int kind) {
 inline bool HasDye_unk(int kind) {
     return GetDyeCount_unk(kind) > 0;
 }
-// inferred: name of a colour or effect palette (0x14 in the entries of db/PaletteTable_unk; the rest of the
-// entries is declared in db/OptionParts_unk.h and game/CosEditPalette_unk.cpp)
-struct CosEditPaletteName_unk {
-    unsigned char m00[0x14];
-    wchar_t mName[1]; // 0x14
-};
-extern "C" CosEditPaletteName_unk* fn_8020BCEC(int index); // inferred: colour palette
-extern "C" CosEditPaletteName_unk* fn_8020BD14(int index); // inferred: part palette
+#include "db/PaletteTable_unk.h"
 #include "db/CharaIdTable_unk.h"
 extern "C" CharaIdEntry_unk* fn_802091E8(int id); // inferred: character entry of a party member
 extern "C" void fn_80511ADC(atn::D2A_Task* task, CharaStatus* status, int chara, int full); // inferred: status board
@@ -785,7 +778,7 @@ void CosEditProtector::vf64() {
     if (mColorPalette != 0 && mColorPalette->GetTask() != 0) {
         CosEditCell_unk* cell = fn_801D8040();
         if (cell != 0) {
-            CosEditPaletteName_unk* palette = fn_8020BCEC(cell->mId);
+            Palette_unk* palette = fn_8020BCEC(cell->mId);
             int code = fn_80444828(Inventory::instance_, cell->mId);
             ItemParamEntry_unk* item = fn_80211480(code);
             if (palette != 0 && item != 0 && fn_804444E8(Inventory::instance_, code) > 0) {
@@ -804,7 +797,7 @@ void CosEditProtector::vf64() {
     if (mEffectPalette != 0 && mEffectPalette->GetTask() != 0) {
         CosEditCell_unk* cell = fn_801D8060();
         if (cell != 0) {
-            CosEditPaletteName_unk* palette = fn_8020BD14(cell->mId);
+            Palette_unk* palette = fn_8020BD14(cell->mId);
             int code = fn_8044493C(Inventory::instance_, cell->mId);
             ItemParamEntry_unk* item = fn_80211480(code);
             if (cell->mId == 0x1F) {

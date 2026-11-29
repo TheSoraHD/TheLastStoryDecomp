@@ -76,7 +76,7 @@ extern "C" void fn_8020C4C8(int* palettes, OptionParts_unk* parts, OptionColorOu
     for (int k = 0; k < 8; k++) {
         for (int i = 0; i < parts->mColorCount; i++) {
             if (k == parts->mColors[i].mSlot) {
-                OptionPalette_unk* palette = fn_8020BCEC(palettes[k]);
+                Palette_unk* palette = fn_8020BCEC(palettes[k]);
                 Color4f_unk c;
                 int id;
                 if (palette == 0) {
