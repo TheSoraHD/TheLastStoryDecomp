@@ -101,25 +101,6 @@ struct Control1C_unk {
     unsigned char m00[0x1C];
     int m1C;
 };
-// inferred: 0x1C-byte record at 0x1470 of the battle characters (as PlayerState_unk in
-// game/CharaTask.cpp; names invented)
-struct DoppelState_unk {
-    DoppelState_unk(short id) : m00(id), m02(0), m04(0), m08(150), m0C(0.0f, 0.0f, 0.0f), m18(0) {}
-    short m00;
-    short m02;
-    int m04;
-    int m08;
-    atn::Vector3 m0C;
-    int m18;
-};
-// inferred: the doppelganger as a battle character with that record (names invented)
-struct DoppelChara_unk : public CharaTask {
-    void SetState_unk(const DoppelState_unk& state) { m1470 = state; }
-
-    unsigned char m1424[0x1470 - 0x1424];
-    DoppelState_unk m1470;
-};
-
 extern "C" int lbl_8087F3D8; // inferred: cleared by vf14 (file static)
 
 // inferred: offsets of the hit sphere (static constructors at 0x80254530)
@@ -506,24 +487,24 @@ void Em005DoppelGanger::vf10() {
                 status->fn_80133130(0x200000, 999999999, 1);
             }
         }
-        int state = m1470;
-        if (state != 0 && --m1474 < 0) {
+        int state = m1470.m00;
+        if (state != 0 && --m1470.m04 < 0) {
             if (m55C == 2) {
                 switch (state) {
                 case 13: {
                     ControlCall* control = new ((MemoryTag)3, "", "", 0) ControlCall(this);
                     fn_80178208(control);
-                    m1470 = 0;
+                    m1470.m00 = 0;
                     break;
                 }
                 case 1:
-                    fn_80155A88(((DoppelChara_unk*)this)->m1470.m0C, 0);
-                    m1470 = 2;
-                    m1478 = 60;
+                    fn_80155A88(m1470.m0C, 0);
+                    m1470.m00 = 2;
+                    m1470.m08 = 60;
                     break;
                 case 2:
                     fn_80161570(0x140, 0, 0, -1.0f, -1.0f);
-                    m1470 = 0;
+                    m1470.m00 = 0;
                     break;
                 case 14:
                     ResetStep_unk();
@@ -537,11 +518,11 @@ void Em005DoppelGanger::vf10() {
                         fn_80232B7C(0, 0);
                         PlayEffectB_unk(&m14EC, &m14FC->mMotion);
                     }
-                    m1470 = 0;
+                    m1470.m00 = 0;
                     break;
                 }
-            } else if (--m1478 < 0) {
-                m1470 = 0;
+            } else if (--m1470.m08 < 0) {
+                m1470.m00 = 0;
             }
         }
     } else if (m14BC == 3) {
@@ -787,7 +768,7 @@ void Em005DoppelGanger::vf40(HitMsg_unk* hit) {
         }
     } else if (m14BC == 2) {
         int kind = m560;
-        if (kind - 20U <= 3 && ++m1520 >= m1524 && m1470 != 14) {
+        if (kind - 20U <= 3 && ++m1520 >= m1524 && m1470.m00 != 14) {
             SetState_unk(PlayerState_unk(14));
             if (kind != 23 && PSVECMag(&m6B8) > 0.01f) {
                 PSVECNormalize(&m6B8, &m6B8);
@@ -1064,7 +1045,7 @@ int ControlCall::vf0C() {
             atn::Vector3 d(e->mPos.x - bullet->m10.x, 0.0f, e->mPos.z - bullet->m10.z);
             if (PSVECMag(&d) > bullet->m5C * bullet->m28) {
                 PSVECNormalize(&d, &d);
-                DoppelState_unk st(1);
+                PlayerState_unk st(1);
                 st.m04 = rand() % 10;
                 st.m0C = bullet->m10 + d * (bullet->m5C * bullet->m28) * 0.7f;
                 atn::Vector3 from = bullet->m10;
@@ -1092,12 +1073,12 @@ int ControlCall::vf0C() {
                     st.m0C = res.m10;
                     st.m0C.y -= 5.0f;
                 }
-                ((DoppelChara_unk*)e)->SetState_unk(st);
+                static_cast<BattleCharaTask*>(e)->SetState_unk(st);
             } else {
-                DoppelState_unk st(1);
+                PlayerState_unk st(1);
                 st.m04 = rand() % 10;
                 st.m0C = mChara->mPos;
-                ((DoppelChara_unk*)e)->SetState_unk(st);
+                static_cast<BattleCharaTask*>(e)->SetState_unk(st);
             }
         }
         result = 1;

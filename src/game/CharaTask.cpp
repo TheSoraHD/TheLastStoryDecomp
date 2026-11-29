@@ -6612,19 +6612,6 @@ int CharaTask::fn_8015061C(CharaTask* other) {
     return result;
 }
 
-// inferred: player character as seen from here (PlayerTask: BattleCharaTask: CharaTask)
-struct Player_unk : public CharaTask {
-    // inferred: weak copies 0x800F7FB4 and 0x801511C4 (names invented)
-    int GetM146C_unk() { return m146C; }
-    void SetState_unk(const PlayerState_unk& state) { m1470 = state; }
-
-    unsigned char m1424[0x146C - 0x1424];
-    int m146C;
-    PlayerState_unk m1470;
-    unsigned char m148C[0x14AC - 0x148C];
-    Player_unk* mNext; // 0x14AC: inferred: next player in the manager list
-};
-
 // inferred: data passed to the listeners of event 14 by fn_8015076C (names invented)
 struct HitReactEvent_unk {
     // inferred: implicit constructor (weak copy 0x80151218)
@@ -6847,8 +6834,8 @@ void CharaTask::fn_8015076C(int id, const atn::Vector3& dir, const atn::Vector3&
                 PlayerState_unk state(2);
                 state.m04 = rand() % 5;
                 state.m08 = 60;
-                if ((fn_80140518() || fn_8013A158()) && ((Player_unk*)this)->GetM146C_unk() <= 0) {
-                    ((Player_unk*)this)->SetState_unk(state);
+                if ((fn_80140518() || fn_8013A158()) && static_cast<BattleCharaTask*>(this)->GetM146C_unk() <= 0) {
+                    static_cast<BattleCharaTask*>(this)->SetState_unk(state);
                 }
             } else {
                 mC58.m2B4 = 30;
@@ -8690,7 +8677,7 @@ void CharaTask::fn_80164B00(const CharaShade_unk& shade) {
         lbl_8087F048->fn_8010337C(0, this);
     }
     if (lbl_8087F430 != 0 && lbl_8087F430->fn_80375184() == 0 && lbl_8087F430->fn_80370174(0xD6) == 1) {
-        Player_unk* player = (lbl_8087F8A0 != 0) ? (Player_unk*)lbl_8087F8A0->mHead : 0;
+        PlayerTask* player = (lbl_8087F8A0 != 0) ? lbl_8087F8A0->mHead : 0;
         for (; player != 0; player = player->mNext) {
             if (player->CanAct_unk() && (player->m54C & 0x2000) != 0x2000) {
                 int kind = fn_80219558(player->m50);

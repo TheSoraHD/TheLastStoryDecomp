@@ -61,7 +61,7 @@ struct CharaShade_unk {
     int m10;   // inferred: overwritten with Field_unk::m5744
 };
 
-// inferred: 0x1C-byte record at 0x1470 in the player characters (BattleCharaTask::fn_800E2FE0 runs it;
+// inferred: 0x1C-byte record at 0x1470 of the battle characters (BattleCharaTask::m1470; fn_800E2FE0 runs it;
 // names invented)
 struct PlayerState_unk {
     PlayerState_unk(short id, int value)
@@ -70,6 +70,9 @@ struct PlayerState_unk {
     }
     // inferred: weak copy 0x80151194
     PlayerState_unk(short id) : m00(id), m02(0), m04(0), m08(150), m0C(0.0f, 0.0f, 0.0f), m18(0) {}
+    // inferred: with the last member (game/CharaC58_unk)
+    PlayerState_unk(short id, int value, int last)
+        : m00(id), m02(0), m04(0), m08(value), m0C(0.0f, 0.0f, 0.0f), m18(last) {}
     short m00;
     short m02;
     int m04;

@@ -132,8 +132,8 @@ static const char* const sBattleSe_unk[] = {sSe009_unk, sSe009_unk, sSe023_unk, 
 
 BattleCharaTask::BattleCharaTask(atn::Task* parent, int type, void* data)
     : CharaTask(parent, type, data), m1424(0), m1428(0), m142C(0), m1430(0), m1434(0), m1438(0), m143C(0),
-      m1440(0), m1450(0), m1454(1), m1458(1.0f), m145C(0), m1460(0), m1464(0), m146C(0), m1470(0), m1472(0),
-      m1474(0), m1478(150), m147C(0.0f, 0.0f, 0.0f), m1488(0), m149C(0.0f), m14A0(0), m14A4(0) {
+      m1440(0), m1450(0), m1454(1), m1458(1.0f), m145C(0), m1460(0), m1464(0), m146C(0), m1470(0),
+      m149C(0.0f), m14A0(0), m14A4(0) {
     mFlagC31 = 0;
     mFlagC30 = 0;
     mFlagC29 = 0;
@@ -232,31 +232,31 @@ extern "C" SkillEffect* fn_8059B66C(void* mgr, HitInfo_unk* skill, CharaTask* us
 
 // NONMATCHING: 99.4% - stack slots 4 bytes apart (PlayerState_unk temporaries), registers of the state copy;
 // `!(mType != 3 && mType != 2)` keeps the two compares of the original
-// inferred: per-frame update of the player characters: runs the pending state m1470 (skills, combined
-// attack, charge...) when the timer m1474 ends, then the weapons, the movement and the falls of the guests
+// inferred: per-frame update of the player characters: runs the pending state m1470.m00 (skills, combined
+// attack, charge...) when the timer m1470.m04 ends, then the weapons, the movement and the falls of the guests
 void BattleCharaTask::fn_800E2FE0() {
     m14A0--;
     m14A4 = m14A4 - 1 < 0 ? 0 : m14A4 - 1;
-    if (m1470 != 0 && --m1474 < 0) {
+    if (m1470.m00 != 0 && --m1470.m04 < 0) {
         if ((mType == 0 && m55C == 1) ||
-            (!(mType != 3 && mType != 2) && (m55C == 2 || (m55C == 7 && mC58.m11C.fn_8011D1FC() && m1470 == 12)))) {
-            switch (m1470) {
+            (!(mType != 3 && mType != 2) && (m55C == 2 || (m55C == 7 && mC58.m11C.fn_8011D1FC() && m1470.m00 == 12)))) {
+            switch (m1470.m00) {
             case 1:
-                fn_80155A88(m147C, m1472 == 8);
-                m1470 = 0;
-                if (m1472 > 0) {
-                    PlayerState_unk state(m1472);
-                    state.m0C = m147C;
-                    state.m18 = m1488;
+                fn_80155A88(m1470.m0C, m1470.m02 == 8);
+                m1470.m00 = 0;
+                if (m1470.m02 > 0) {
+                    PlayerState_unk state(m1470.m02);
+                    state.m0C = m1470.m0C;
+                    state.m18 = m1470.m18;
                     SetState_unk(state);
                 }
                 break;
             case 2:
                 fn_80161570(0x153, 1, 0x78, -1.0f, -1.0f);
-                m1470 = 0;
+                m1470.m00 = 0;
                 break;
             case 4:
-                m1470 = 0;
+                m1470.m00 = 0;
                 break;
             case 5:
                 if (lbl_8087F430 != 0 && lbl_8087F430->m54E4 == 0) {
@@ -274,29 +274,29 @@ void BattleCharaTask::fn_800E2FE0() {
                         lbl_8087F048->fn_8010AB94();
                     }
                     lbl_8087F048->fn_80105DCC(this, &mMotion, 1);
-                    m1470 = 0;
+                    m1470.m00 = 0;
                 }
                 break;
             case 6: {
                 HitInfo_unk* skill = fn_80219344(this, 1);
                 m63C = m638;
                 m638 = skill;
-                fn_80178208(new ((MemoryTag)0, "", "", 0) chr::ControlChargeAttack(this, m147C, 1));
-                m1470 = 0;
+                fn_80178208(new ((MemoryTag)0, "", "", 0) chr::ControlChargeAttack(this, m1470.m0C, 1));
+                m1470.m00 = 0;
                 break;
             }
             case 7: {
                 if (lbl_8087F9E8 != 0) {
-                    HitInfo_unk* skill = fn_80219E6C(m1488);
+                    HitInfo_unk* skill = fn_80219E6C(m1470.m18);
                     fn_8059B66C(lbl_8087F9E8, skill, this, this, &lbl_807C7030, &mRot,
                                 boost::function<void(SkillEffect*)>(), 1.0f);
                 }
-                m1470 = 0;
+                m1470.m00 = 0;
                 break;
             }
             case 8: {
                 if (lbl_8087F9E8 != 0) {
-                    HitInfo_unk* skill = fn_80219E6C(m1488);
+                    HitInfo_unk* skill = fn_80219E6C(m1470.m18);
                     fn_8059B66C(lbl_8087F9E8, skill, this, this, &lbl_807C7030, &mRot,
                                 boost::bind(&TacView::fn_805AA4C8, lbl_8087F9F8, _1), 1.0f);
                     if (lbl_8087F498 != 0) {
@@ -305,13 +305,13 @@ void BattleCharaTask::fn_800E2FE0() {
                 }
                 mFlagB16 = 1;
                 m138C = lbl_8087F430 != 0 ? lbl_8087F430->m5744 : 0;
-                m1470 = 0;
+                m1470.m00 = 0;
                 break;
             }
             case 9:
                 if (m55C == 2 && !mFlag31) {
                     fn_80170A20(lbl_8087F8A0->mHead, 30.0f, 0);
-                    m1470 = 0;
+                    m1470.m00 = 0;
                 }
                 break;
             case 10:
@@ -319,8 +319,8 @@ void BattleCharaTask::fn_800E2FE0() {
                     HitInfo_unk* skill = fn_80219344(this, 5);
                     m63C = m638;
                     m638 = skill;
-                    fn_80178208(new ((MemoryTag)0, "", "", 0) chr::ControlQuarkSeirenAttack(this, m147C, 150.0f, 1));
-                    m1470 = 0;
+                    fn_80178208(new ((MemoryTag)0, "", "", 0) chr::ControlQuarkSeirenAttack(this, m1470.m0C, 150.0f, 1));
+                    m1470.m00 = 0;
                 }
                 break;
             case 11:
@@ -328,7 +328,7 @@ void BattleCharaTask::fn_800E2FE0() {
                     HitInfo_unk* skill = fn_80219344(this, 5);
                     m63C = m638;
                     m638 = skill;
-                    mF6C = m147C;
+                    mF6C = m1470.m0C;
                     mF7C = this;
                     mPos.y += 18.0f;
                     atn::Vector3 d = mF6C - mPos;
@@ -336,21 +336,21 @@ void BattleCharaTask::fn_800E2FE0() {
                         mRot.y = (mF6C - mPos).ToRotationZ_unk().y;
                     }
                     fn_801603CC(1, 1.0f);
-                    m1470 = 0;
+                    m1470.m00 = 0;
                 }
                 break;
             case 12:
                 if (mC58.m11C.fn_8011D1FC()) {
-                    if (!mC58.m11C.fn_8011D21C() || m1488 == 1) {
-                        mC58.m11C.fn_8011CD84(this, m1488);
+                    if (!mC58.m11C.fn_8011D21C() || m1470.m18 == 1) {
+                        mC58.m11C.fn_8011CD84(this, m1470.m18);
                     }
                 }
-                m1470 = 0;
+                m1470.m00 = 0;
                 break;
             }
-        } else if ((unsigned int)(m1470 - 3) > 2 && m1470 != 12) {
-            if (--m1478 < 0) {
-                m1470 = 0;
+        } else if ((unsigned int)(m1470.m00 - 3) > 2 && m1470.m00 != 12) {
+            if (--m1470.m08 < 0) {
+                m1470.m00 = 0;
             }
         }
     }
@@ -1785,7 +1785,7 @@ void BattleCharaTask::vf44() {
     if (lbl_8087F430 != 0) {
         lbl_8087F430->fn_80375184();
     }
-    m1470 = 0;
+    m1470.m00 = 0;
 }
 
 // NONMATCHING: 98.1% - cases 1 and 2 of mC48 become a range compare; the original keeps f1 = radius for
@@ -2966,7 +2966,7 @@ extern "C" int fn_8004D388(void* world, atn::ColliResult_unk* result, const atn:
 
 // NONMATCHING: 98.9% - registers and stack slots
 // inferred: sends the character to the healing magic `effect` (or to the nearest one, or to a player who can
-// heal): state 1 of m1470 with a point 0.7 of the way there put on the ground; returns 1 when it has to move
+// heal): state 1 of m1470.m00 with a point 0.7 of the way there put on the ground; returns 1 when it has to move
 int BattleCharaTask::fn_800EE794(SkillEffect* effect) {
     if (!CanAct_unk()) {
         return 0;

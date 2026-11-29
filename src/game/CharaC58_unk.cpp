@@ -1,5 +1,6 @@
 #include "game/GameTask.h"
 #include "game/CharaTask.h"
+#include "game/BattleCharaTask.h"
 #include "game/AiTarget.h"
 #include "game/CharaManager.h"
 #include "game/GimmickCommon.h"
@@ -20,27 +21,6 @@ extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 static inline GameScene* GetGameScene() {
     return lbl_8087F430 != 0 ? lbl_8087F430->m10D8 : 0;
 }
-
-// inferred: 0x1C-byte record at 0x1470 in the player characters (as PlayerState_unk in
-// game/CharaTask.cpp; names invented)
-struct LabelState_unk {
-    LabelState_unk(short id, int kind) : m00(id), m02(0), m04(0), m08(150), m0C(0.0f, 0.0f, 0.0f), m18(kind) {}
-    short m00;
-    short m02;
-    int m04;
-    int m08;
-    atn::Vector3 m0C;
-    int m18;
-};
-// inferred: player character as seen from here (names invented)
-struct LabelPlayer_unk : public CharaTask {
-    void SetLabel_unk(const LabelState_unk& state) { m1470 = state; }
-
-    unsigned char m1424[0x1470 - 0x1424];
-    LabelState_unk m1470;
-    unsigned char m148C[0x14A8 - 0x148C];
-    unsigned int m14A8; // inferred: flags
-};
 
 CharaC58_unk::CharaC58_unk()
     : m00(0), m04(0), m08(0), mB4(0), mB8(0), mBC(0), mC0(0), mC4(0), mC8(0), mCC(0), mD0(0), mD4(0), mDC(0),
@@ -385,7 +365,7 @@ static inline bool IsRouting_unk(CharaTask* chara) {
 // that the original keeps (tried if/else and else-block forms of the clamp)
 void CharaD74_unk::fn_8011CD84(CharaTask* chara, int kind) {
     if (chara != 0 && chara->mStatus.IsState_unk(0x80)) {
-        ((LabelPlayer_unk*)chara)->SetLabel_unk(LabelState_unk(12, kind));
+        static_cast<BattleCharaTask*>(chara)->SetState_unk(PlayerState_unk(12, 150, kind));
         return;
     }
     int prev = m00;
@@ -399,7 +379,7 @@ void CharaD74_unk::fn_8011CD84(CharaTask* chara, int kind) {
     }
     switch (m00) {
     case 0:
-        ((LabelPlayer_unk*)chara)->m14A8 |= 0x4000000;
+        static_cast<BattleCharaTask*>(chara)->m14A8 |= 0x4000000;
         m01 = m00;
         break;
     case 2:
@@ -473,7 +453,7 @@ void CharaD74_unk::fn_8011CD84(CharaTask* chara, int kind) {
         } else if (!chara->mStatus.IsState_unk(0x40)) {
             chara->fn_8016EB48(0, 0, 0);
         }
-        ((LabelPlayer_unk*)chara)->m14A8 |= 0x4000000;
+        static_cast<BattleCharaTask*>(chara)->m14A8 |= 0x4000000;
         if (IsFlag_unk(2)) {
             SetFlag_unk(4);
         } else {

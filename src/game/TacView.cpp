@@ -219,7 +219,7 @@ inline void TacViewUndo_unk(TacView* v, CharaTask* chara) {
     if (v->mCharas.size() != 0) {
         if (v->mCharas[v->mCharas.size() - 1].m4C >= 0) {
             lbl_8087EE68->fn_80018608(chara, 0);
-            static_cast<BattleCharaTask*>(chara)->m1470 = 0;
+            static_cast<BattleCharaTask*>(chara)->m1470.m00 = 0;
             v->fn_805ADF50(chara);
             if (v->mCharas[v->mCharas.size() - 1].m0C != 0 || v->mCharas[v->mCharas.size() - 1].m10 != 0) {
                 chara->fn_80160170((HitInfo_unk*)v->mCharas[v->mCharas.size() - 1].m10,
@@ -564,7 +564,7 @@ void TacView::vf10() {
                         ((CharaTask*)c->mType)->fn_80160324()) {
                         ((CharaTask*)c->mType)->fn_8016034C();
                     }
-                    if (((CharaTask*)c->mType)->fn_80160324() && static_cast<BattleCharaTask*>((CharaTask*)c->mType)->m1470 != 0) {
+                    if (((CharaTask*)c->mType)->fn_80160324() && static_cast<BattleCharaTask*>((CharaTask*)c->mType)->m1470.m00 != 0) {
                         ((CharaTask*)c->mType)->fn_8016034C();
                     }
                     if (c->m94 != 0 && lbl_8087F9E8 != 0) {
@@ -1219,12 +1219,6 @@ extern "C" inline CharaC58_unk* fn_800F530C(CharaTask* chara) {
 extern "C" inline int fn_805ABD6C(CharaTask* chara) {
     return chara->mF94;
 }
-// inferred: player character as seen from here (as game/BattleTask.cpp)
-struct Player_unk : public BattleCharaTask {
-    // inferred: weak copy 0x800F7FB4 (name invented)
-    int GetM146C_unk() { return m146C; }
-};
-
 // inferred: adds a party member that is set up (weak copy 0x805AB1D8, name invented)
 extern "C" inline void fn_805AB1D8(atn::SimpleVector<CharaTask*>* list, CharaTask* chara) {
     if (chara != 0 && chara->mType != 0) {
@@ -1292,7 +1286,7 @@ void TacView::fn_805AB828(int mode) {
         for (EnemyTask* chara = fn_801A03E0() ? fn_801A0408(fn_801A03E0()) : 0; chara != 0;
              chara = fn_801A03EC(chara)) {
             if (chara->CanAct_unk() && !chara->GetFlag54C13_unk() && fn_800F530C(chara)->mC0 != 0 &&
-                ((Player_unk*)chara)->GetM146C_unk() != 0x29) {
+                static_cast<BattleCharaTask*>(chara)->GetM146C_unk() != 0x29) {
                 TacViewSlot_unk slot;
                 slot.fn_805AB1B0(chara);
                 mSlots.push_back(slot);

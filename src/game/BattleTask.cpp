@@ -746,12 +746,6 @@ void BattleTask::fn_800F3D28() {
     }
 }
 
-// inferred: player character as seen from here (as game/CharaTask.cpp)
-struct Player_unk : public BattleCharaTask {
-    // inferred: weak copy 0x800F7FB4 (name invented)
-    int GetM146C_unk() { return m146C; }
-};
-
 // inferred: the "Hate" block of the game config (from 0x350); names as in GameConfig_unk
 struct HateConfig_unk {
     int mTargetedNumDefault;       // 0x00
@@ -1632,7 +1626,7 @@ void BattleTask::fn_800F72F4(BattleCharaTask* chara, int arg) {
             fn_800F7FA8(fn_800F7FA0(), marker, 0);
             fn_8023A680(fn_800F7FA0(), &mAppearLine.mBase, -1, 5, (int)marker, 0, 0, 0, 0, -1, 1, 1.0f);
             fn_8023A680(fn_800F7FA0(), &mAppearLine.mHead, -1, 5, (int)&marker->mMtx2, 0, 0, 0, 0, -1, 1, 2.0f);
-            if (((Player_unk*)chara)->GetM146C_unk() == 0x12 || ((Player_unk*)chara)->GetM146C_unk() == 0x11) {
+            if (static_cast<BattleCharaTask*>(chara)->GetM146C_unk() == 0x12 || static_cast<BattleCharaTask*>(chara)->GetM146C_unk() == 0x11) {
                 fn_8023A680(fn_800F7FA0(), &mAppearLine.mBase, -1, 5, (int)marker, 0, 0, 0, 0, -1, 1, 1.0f);
             }
             fn_800F7F98(fn_800F7FA0(), 0);
@@ -1660,7 +1654,7 @@ void BattleTask::fn_800F72F4(BattleCharaTask* chara, int arg) {
         } else {
             color = atn::Color(fn_800F8098(fn_800F52F8())->mLineColorSword);
         }
-        if ((unsigned int)(((Player_unk*)chara)->GetM146C_unk() - 0x11) <= 1) {
+        if ((unsigned int)(static_cast<BattleCharaTask*>(chara)->GetM146C_unk() - 0x11) <= 1) {
             color = atn::Color(fn_800F8098(fn_800F52F8())->mLineColorMagic);
         }
         break;
@@ -1673,7 +1667,7 @@ void BattleTask::fn_800F72F4(BattleCharaTask* chara, int arg) {
     }
     marker->mMode = mode;
     float size = 1.0f;
-    switch (((Player_unk*)chara)->GetM146C_unk()) {
+    switch (static_cast<BattleCharaTask*>(chara)->GetM146C_unk()) {
     case 0x11:
         size = 1.5f;
         break;
