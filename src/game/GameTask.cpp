@@ -3790,14 +3790,7 @@ void GameTask::fn_80370F8C(int count, void* save, int stay) {
     }
 }
 
-// inferred: route data of the map table (as in game/NewCampPartsMapSelect.cpp)
-struct MapRouteData_unk {
-    unsigned char mMapType;
-    unsigned char mMapId;
-    unsigned char mMapSubId;
-    int mEntry;
-};
-extern "C" MapRouteData_unk* fn_80216544(int id, int chapter, int flag);
+#include "db/MapLink_unk.h"
 
 // inferred: goes back to the map of the chapter (called by game/GameEventScript)
 void GameTask::fn_80371164() {
@@ -3818,10 +3811,10 @@ void GameTask::fn_80371164() {
             special = 1;
         }
     }
-    MapRouteData_unk* data = fn_80216544(route, m10D0, lbl_8087F430->mGlobalFlags[99]);
+    MapLinkJump_unk* data = fn_80216544(route, m10D0, lbl_8087F430->mGlobalFlags[99]);
     if (data != 0) {
         m5668 = 1;
-        fn_8036F268(this, data->mMapType, data->mMapId, data->mMapSubId, special ? 200 : data->mEntry, 1, 0, 0x12, 0);
+        fn_8036F268(this, data->mType, data->mMap, data->mPoint, special ? 200 : data->mEntry, 1, 0, 0x12, 0);
     }
 }
 
