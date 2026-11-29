@@ -17,6 +17,7 @@ class GameTask;
 #include "atn/net/Manager.h"
 #include "MP/MpLevel_unk.h"
 #include "MP/MpReward_unk.h"
+#include "MP/PPRequestData_unk.h"
 #include "MP/MpMessage_unk.h"
 #include "std/list.h"
 #include "atn/FixedArray.h"
@@ -436,7 +437,7 @@ struct PPRequest_unk {
     int mUsed;
     int m04;
     int m08;
-    unsigned int m0C[2]; // inferred: OSGetTime when the request was sent (long long, 4-byte aligned)
+    PPRequestData_unk m0C; // inferred: reply
     unsigned char m14;
     unsigned char m15;
     unsigned char m16[0x18 - 0x16];

@@ -19,16 +19,13 @@ struct Cannon_unk : public GimmickCommon {
 };
 
 // inferred: arena mode object (lbl_8087F610, class unknown); slots of the cannons
-struct ArenaSlot_unk {
-    int m00;
-    int m04;
-};
+#include "MP/PPRequestData_unk.h"
 namespace MP {
 struct Manager2; // MP/Manager2.h
 }
 extern "C" MP::Manager2* lbl_8087F610;
 extern "C" int fn_804F5E38(MP::Manager2* arena, unsigned char id);
-extern "C" ArenaSlot_unk* fn_804F5B08(MP::Manager2* arena, unsigned char id);
+extern "C" PPRequestData_unk* fn_804F5B08(MP::Manager2* arena, unsigned char id); // inferred: reply to a request
 extern "C" void fn_804F5C9C(MP::Manager2* arena, unsigned char id);
 
 #include "atn/net/Manager.h"
@@ -161,7 +158,7 @@ int ControlCannonLift::vf0C() {
                     if (state == 0) {
                         release = false;
                     } else if (state == 1) {
-                        ArenaSlot_unk* slot = fn_804F5B08(lbl_8087F610, ((Cannon_unk*)mCannon)->m524);
+                        PPRequestData_unk* slot = fn_804F5B08(lbl_8087F610, ((Cannon_unk*)mCannon)->m524);
                         if (slot != 0 && slot->m00 == mCannon->mId && slot->m04 == mCannon->m4C) {
                             ok = true;
                         } else {

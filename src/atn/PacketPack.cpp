@@ -832,7 +832,7 @@ extern "C" bool fn_804F5A98(PPManager2_unk* queue, unsigned char a, int b, unsig
 extern "C" void fn_804F5FCC(PPManager2_unk* queue);
 extern "C" int fn_804F5E38(PPManager2_unk* queue, unsigned int id);
 extern "C" int fn_804F5C9C(PPManager2_unk* queue, unsigned int id);
-extern "C" long long* fn_804F5B08(PPManager2_unk* queue, unsigned int id);
+extern "C" PPRequestData_unk* fn_804F5B08(PPManager2_unk* queue, unsigned int id);
 extern "C" int fn_804FB968(const PPManager2_unk* mgr, CharaTask* chara);
 extern "C" void fn_804EA8B8(PPManager2_unk* mgr, int arg);
 extern "C" void fn_804E448C(PPManager2_unk* mgr);
@@ -2479,7 +2479,7 @@ void MP::Manager2::vf10() {
             } else if (result == 1) {
                 long long now = fn_804CF194();
                 long long half = (now - mgr->m9A78) / 2;
-                mgr->mStartTime = now - (*fn_804F5B08(mgr, mgr->m9A80) + half);
+                mgr->mStartTime = now - (*(const long long*)fn_804F5B08(mgr, mgr->m9A80) + half); // inferred: the reply holds the OSGetTime of the host
                 fn_804F5C9C(fn_800F7F90(), mgr->m9A80);
                 mgr->m9A77 = 1;
             }
@@ -8822,7 +8822,7 @@ extern "C" void fn_804F3258() {
     if (req != 0) {
         req->m04 = 1;
         req->m08 = 300;
-        memcpy(req->m0C, data + 1, 8);
+        memcpy(&req->m0C, data + 1, 8);
     }
 }
 
@@ -9327,12 +9327,12 @@ extern "C" bool fn_804F5A98(PPManager2_unk* queue, unsigned char a, int b, unsig
 
 // inferred: ages the requests: after the timer a new request waits 150 more frames, an old one is freed
 
-extern "C" long long* fn_804F5B08(PPManager2_unk* queue, unsigned int id) {
+extern "C" PPRequestData_unk* fn_804F5B08(PPManager2_unk* queue, unsigned int id) {
     PPRequest_unk* req = FindRequest_unk(queue, id);
     if (req == 0) {
         return 0;
     }
-    return (long long*)req->m0C;
+    return &req->m0C;
 }
 
 extern "C" int fn_804F5C9C(PPManager2_unk* queue, unsigned int id) {
