@@ -2170,7 +2170,7 @@ int BattleTask::fn_800F8C6C(HitResult_unk* out, int outCount, CharaTask* chara, 
                         PlayRowEffect_unk(0x2330, h->GetModel_unk(), lbl_807C7030, lbl_807C7030, h->mPos, 1.0f);
                     }
                 }
-                CharaStatusEntry_unk* entry = chara->mStatus.fn_80133EE8(0x3E);
+                ArmsCond_unk* entry = chara->mStatus.fn_80133EE8(0x3E);
                 if (entry != 0 && fn_80219E6C(entry->mValue) != 0) {
                     int bullet = lbl_8087F048->fn_800F8548();
                     fn_800FAB80(chara, fn_80219E6C(entry->mValue), bullet, &hitPos, &chara->mRot, 0, 30, -1, -1,
@@ -3327,7 +3327,7 @@ int BattleTask::fn_800FDF14(BattleCalcParam_unk* p) {
         if ((p->m0C & 0x80) != 0x80) {
             attacker->mStatus.fn_80133E24(-1, 0x13);
         } else {
-            CharaStatusEntry_unk* entry = attacker->mStatus.mEntries.mData;
+            ArmsCond_unk* entry = attacker->mStatus.mEntries.mData;
             for (unsigned int i = 0; i < attacker->mStatus.mEntries.mSize; i++, entry++) {
                 if (entry->mSub == 0x13) {
                     fn_80109864((SpEffect_unk*)entry, attacker);
@@ -6675,7 +6675,7 @@ int BattleTask::fn_8010B398(BattleCalcParam_unk* param) {
     }
     if (target->fn_80134134(0x23)) {
         for (unsigned int i = 0; i < target->mRefs.mSize; i++) {
-            CharaStatusEntry_unk* entry = target->mRefs[i].mEntry;
+            ArmsCond_unk* entry = target->mRefs[i].mEntry;
             if (entry->mId == 0x23 && entry->m10 > rand() % 100 && (entry->mSub != 9 || (hit->mAC & 4) != 4)) {
                 status->mEntries.push_back(*entry);
             }
@@ -6686,7 +6686,7 @@ int BattleTask::fn_8010B398(BattleCalcParam_unk* param) {
         if (arms->fn_80044E98(i, kind, (int)&pos, flags, attacker, chara, hit)) {
             ArmsCond_unk* cond = &arms->m274->mC4[i];
             if (cond->m10 > rand() % 100) {
-                status->mEntries.push_back(*(CharaStatusEntry_unk*)cond);
+                status->mEntries.push_back(*cond);
             }
         }
     }
@@ -6694,11 +6694,10 @@ int BattleTask::fn_8010B398(BattleCalcParam_unk* param) {
         ItemParamEntry_unk* arrow =
             fn_80211480(CrossbowMenuTask::sInstance->m4C.mData[CrossbowMenuTask::sInstance->m150]);
         if (arrow != 0) {
-            // inferred: ItemParamFive_unk has the layout of ArmsCond_unk (status conditions of the arrow)
-            ArmsCond_unk* cond = (ArmsCond_unk*)arrow->mEC;
+            ArmsCond_unk* cond = arrow->mEC; // inferred: status conditions of the arrow
             for (int i = 0; i < 2; i++, cond++) {
                 if (Arms::fn_80044FBC(cond, kind, (int)&pos, flags, attacker, chara, 0) && cond->m10 > rand() % 100) {
-                    status->mEntries.push_back(*(CharaStatusEntry_unk*)cond);
+                    status->mEntries.push_back(*cond);
                 }
             }
         }
@@ -6707,13 +6706,13 @@ int BattleTask::fn_8010B398(BattleCalcParam_unk* param) {
         int id = arms->m274->m80 % 1000;
         if (0x18F <= id && id <= 0x195) {
             ArmsCond_unk cond;
-            cond.m00 = 0x3F;
-            cond.m04 = 7;
-            cond.m08 = 2;
+            cond.mId = 0x3F;
+            cond.mValue = 7;
+            cond.mSub = 2;
             cond.m0C = 0;
             cond.m10 = 100;
             if (Arms::fn_80044FBC(&cond, kind, (int)&pos, flags, attacker, chara, hit)) {
-                status->mEntries.push_back(*(CharaStatusEntry_unk*)&cond);
+                status->mEntries.push_back(cond);
             }
         }
     }
@@ -6758,7 +6757,7 @@ int BattleTask::fn_8010B398(BattleCalcParam_unk* param) {
         status->fn_80133E24(1, -1);
     }
     for (unsigned int i = 0; i < status->mEntries.mSize; i++) {
-        CharaStatusEntry_unk* entry = &status->mEntries[i];
+        ArmsCond_unk* entry = &status->mEntries[i];
         bool shown = true;
         if (entry->mSub == 0x13) {
             shown = false;
@@ -6827,8 +6826,8 @@ void BattleTask::fn_8010C00C(CharaTask* chara) {
         for (int j = 0; j < 2; j++) {
             if (arms->fn_80044F54(j, chara)) {
                 ArmsCond_unk* cond = &arms->m274->mC4[j];
-                CharaStatusRef_unk ref((CharaStatusEntry_unk*)cond, (unsigned int)arms, chara, 1, 0);
-                ApplyEquipStatus_unk(chara, cond->m00, ref);
+                CharaStatusRef_unk ref(cond, (unsigned int)arms, chara, 1, 0);
+                ApplyEquipStatus_unk(chara, cond->mId, ref);
             }
         }
         if (arms->m274->m78 == 1 && chara->m674 >= 1) {
@@ -6837,8 +6836,8 @@ void BattleTask::fn_8010C00C(CharaTask* chara) {
                 for (int j = 0; j < 2; j++) {
                     if (shield->fn_80044F54(j, chara)) {
                         ArmsData_unk* data = shield->m274;
-                        if (data->mC4[j].m00 == 0x3D) {
-                            CharaStatusRef_unk ref((CharaStatusEntry_unk*)&data->mC4[j], (unsigned int)data, chara, 1,
+                        if (data->mC4[j].mId == 0x3D) {
+                            CharaStatusRef_unk ref(&data->mC4[j], (unsigned int)data, chara, 1,
                                                    0);
                             chara->mStatus.fn_80133FBC(ref, 1);
                         }
@@ -6851,8 +6850,8 @@ void BattleTask::fn_8010C00C(CharaTask* chara) {
                     for (int j = 0; j < 2; j++) {
                         if (part->fn_80044F54(j, chara)) {
                             ArmsData_unk* data = part->m274;
-                            if (data->mC4[j].m00 == 0x3D) {
-                                CharaStatusRef_unk ref((CharaStatusEntry_unk*)&data->mC4[j], (unsigned int)data, chara,
+                            if (data->mC4[j].mId == 0x3D) {
+                                CharaStatusRef_unk ref(&data->mC4[j], (unsigned int)data, chara,
                                                        1, 0);
                                 chara->mStatus.fn_80133FBC(ref, 1);
                             }
@@ -6868,11 +6867,11 @@ void BattleTask::fn_8010C00C(CharaTask* chara) {
             continue;
         }
         for (int j = 0; j < 2; j++) {
-            // inferred: m414 is a row of equip_param.csv; its conditions mE4 have the layout of ArmsCond_unk
-            ArmsCond_unk* cond = (ArmsCond_unk*)&((EquipParamEntry_unk*)equip->m414)->mE4[j];
+            // inferred: m414 is a row of equip_param.csv
+            ArmsCond_unk* cond = &((EquipParamEntry_unk*)equip->m414)->mE4[j];
             if (Arms::fn_80045510(cond, chara)) {
-                CharaStatusRef_unk ref((CharaStatusEntry_unk*)cond, (unsigned int)equip->m414, chara, 1, 0);
-                ApplyEquipStatus_unk(chara, cond->m00, ref);
+                CharaStatusRef_unk ref(cond, (unsigned int)equip->m414, chara, 1, 0);
+                ApplyEquipStatus_unk(chara, cond->mId, ref);
             }
         }
     }

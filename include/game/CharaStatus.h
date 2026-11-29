@@ -3,6 +3,7 @@
 
 #include "math/Vec.h"
 #include "game/CharaSub_unk.h"
+#include "db/ArmsCond_unk.h"
 
 #include "std/new.h"
 #include "atn/FixedArrayBase_unk.h"
@@ -325,23 +326,15 @@ public:
     unsigned char m232[0x240 - 0x232];
 };
 
-// inferred: 20-byte entry of the first table in CharaStatus (id at 0, value at 4, sub id at 8)
-struct CharaStatusEntry_unk {
-    CharaStatusEntry_unk() : mId(0), mValue(0), mSub(0), m0C(0), m10(0) {}
-    int mId;
-    int mValue;
-    int mSub;
-    int m0C;
-    int m10;
-};
+// inferred: 20-byte entry of the first table in CharaStatus (id at 0, value at 4, sub id at 8): db/ArmsCond_unk.h
 
 // inferred: 20-byte entry of the second table; points to an entry of the first kind
 struct CharaStatusRef_unk {
     CharaStatusRef_unk() : mEntry(0), m04(0), m08(0), m0C(-1), m10(0) {}
     // inferred: game/DamageCalc_unk.cpp (fn_8003EA3C) builds the references in temporaries
-    CharaStatusRef_unk(CharaStatusEntry_unk* entry, unsigned int key, CharaTask* chara, int time, int arg)
+    CharaStatusRef_unk(ArmsCond_unk* entry, unsigned int key, CharaTask* chara, int time, int arg)
         : mEntry(entry), m04(key), m08(chara), m0C(time), m10(arg) {}
-    CharaStatusEntry_unk* mEntry;
+    ArmsCond_unk* mEntry;
     unsigned int m04;
     CharaTask* m08; // inferred: compared with CharaStatus::mChara (fn_8013407C)
     int m0C;
@@ -430,7 +423,7 @@ public:
     int fn_8012F3D8();
     void fn_8013310C(unsigned int flags, int both);
     int fn_801333A4(unsigned int mask);
-    CharaStatusEntry_unk* fn_80133EE8(int id);
+    ArmsCond_unk* fn_80133EE8(int id);
     int fn_80133F18(int id, int sub);
     int fn_80133F6C(int id, int sub);
     CharaStatusRef_unk* fn_80134134(int id);
@@ -480,7 +473,7 @@ public:
     float m2F8;
     float m2FC;
     int m300;
-    FixedArray_unk<CharaStatusEntry_unk, 6> mEntries; // 0x304
+    FixedArray_unk<ArmsCond_unk, 6> mEntries; // 0x304
     FixedArray_unk<CharaStatusRef_unk, 8> mRefs;      // 0x380
     int m424; // inferred: value picked at random by fn_8013459C
     float m428;

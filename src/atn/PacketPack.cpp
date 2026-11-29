@@ -6730,7 +6730,7 @@ struct PPMsgAttack_unk {
     unsigned int mFlags;              // 0x04
     float mRate;                      // 0x08: inferred: DamageParam_unk::mRate
     int mCombo;                       // 0x0C: inferred: passed to CharaTask::fn_80150460
-    CharaStatusEntry_unk mEntries[6]; // 0x10: inferred: status effects of the attacker
+    ArmsCond_unk mEntries[6]; // 0x10: inferred: status effects of the attacker
     PPMsgCharaRef_unk mAttacker;      // 0x88
     PPMsgCharaRef_unk mTarget;        // 0x8A
 };
@@ -7600,7 +7600,7 @@ extern "C" BattleTask* lbl_8087F048; // inferred: battle manager (as game/Battle
 
 
 // inferred: keeps a status entry of a message in a character status (name invented)
-static inline void PPAddEntry_unk(CharaStatus* status, const CharaStatusEntry_unk& entry) {
+static inline void PPAddEntry_unk(CharaStatus* status, const ArmsCond_unk& entry) {
     status->mEntries.push_back(entry);
 }
 // inferred: character of a reference of a message (name invented)

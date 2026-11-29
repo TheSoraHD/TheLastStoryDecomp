@@ -152,9 +152,9 @@ extern "C" void fn_80204E54() {
         }
         entry->mC0 = atoi(csv.fn_8005B9CC());
         for (int j = 0; j < 2; j++) {
-            entry->mC4[j].m00 = atoi(csv.fn_8005B9CC());
-            entry->mC4[j].m04 = atoi(csv.fn_8005B9CC());
-            entry->mC4[j].m08 = atoi(csv.fn_8005B9CC());
+            entry->mC4[j].mId = atoi(csv.fn_8005B9CC());
+            entry->mC4[j].mValue = atoi(csv.fn_8005B9CC());
+            entry->mC4[j].mSub = atoi(csv.fn_8005B9CC());
             entry->mC4[j].m0C = atoi(csv.fn_8005B9CC());
             entry->mC4[j].m10 = atoi(csv.fn_8005B9CC());
         }

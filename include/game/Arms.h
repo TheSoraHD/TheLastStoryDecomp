@@ -5,21 +5,11 @@
 #include "atn/EfpHandle_unk.h"
 #include "atn/LH_Binary.h"
 #include "math/Vec.h"
+#include "db/ArmsCond_unk.h"
 #include <boost/scoped_ptr.hpp>
 
 class CharaTask;
 struct HitInfo_unk;
-
-// inferred: condition of an equipment (0x14 bytes, two of them at ArmsData_unk::mC4); m08 is the
-// kind tested by Arms::fn_80044FBC / fn_80045510 and m0C its parameter. Names invented.
-struct ArmsCond_unk {
-    ArmsCond_unk() : m00(0), m04(0), m08(0), m0C(0), m10(0) {}
-    int m00;
-    int m04;
-    int m08;
-    int m0C;
-    int m10;
-};
 
 // inferred: equipment data returned by fn_80206B14 (names invented)
 struct ArmsData_unk {

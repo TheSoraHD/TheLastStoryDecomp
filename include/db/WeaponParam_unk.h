@@ -3,6 +3,7 @@
 
 #include "atn/Memory.h"
 #include "gmk/SeTable.h"
+#include "db/ArmsCond_unk.h"
 #include "db/WeaponEffect_unk.h"
 
 extern "C" void* memset(void* dst, int c, unsigned long n);
@@ -28,16 +29,6 @@ struct WeaponParamLists_unk {
     };
     float mA[7];
     float mB[7];
-};
-
-// inferred: five numbers
-struct WeaponParamFive_unk {
-    WeaponParamFive_unk() : m00(0), m04(0), m08(0), m0C(0), m10(0) {}
-    int m00;
-    int m04;
-    int m08;
-    int m0C;
-    int m10;
 };
 
 // inferred: one row of /boot/weapon_param.csv (0x130 bytes; same prefix as EquipParamEntry_unk)
@@ -79,7 +70,7 @@ struct WeaponParamEntry_unk {
     int mType;  // inferred: index in sTypes
     int mFlags; // inferred: characters that can use it (bit per member, 0x8000.. for guests)
     int mC0;
-    WeaponParamFive_unk mC4[2];
+    ArmsCond_unk mC4[2];
     int mEC;
     int mF0;
     atn::FixedString_unk<0x10> mF4;

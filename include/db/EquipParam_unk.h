@@ -3,6 +3,7 @@
 
 #include "atn/Memory.h"
 #include "gmk/SeTable.h"
+#include "db/ArmsCond_unk.h"
 
 extern "C" void* memset(void* dst, int c, unsigned long n);
 
@@ -27,16 +28,6 @@ struct EquipParamLists_unk {
     };
     float mA[7];
     float mB[7];
-};
-
-// inferred: five numbers
-struct EquipParamFive_unk {
-    EquipParamFive_unk() : m00(0), m04(0), m08(0), m0C(0), m10(0) {}
-    int m00;
-    int m04;
-    int m08;
-    int m0C;
-    int m10;
 };
 
 // inferred: one row of /boot/equip_param.csv (0x10C bytes)
@@ -77,7 +68,7 @@ struct EquipParamEntry_unk {
     atn::FixedString_unk<0x10> mC0;
     atn::FixedString_unk<0x10> mD0;
     int mE0;
-    EquipParamFive_unk mE4[2];
+    ArmsCond_unk mE4[2];
 };
 
 // inferred: accessors of db/EquipParam_unk.cpp

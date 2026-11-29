@@ -245,7 +245,7 @@ int Arms::fn_80044C50(CharaTask* chara) {
     int ret = 0;
     if (m2A4 != 0) {
         ArmsCond_unk cond;
-        cond.m08 = m2A4->mCond;
+        cond.mSub = m2A4->mCond;
         cond.m0C = m2A4->m0C;
         if (fn_80045510(&cond, chara)) {
             ret = 1;
@@ -306,7 +306,7 @@ int Arms::fn_80044E98(int i, int a, int b, int flags, CharaTask* user, CharaTask
     if (i < 0 || 2 <= i) {
         return 0;
     }
-    if (chara != 0 && (chara->mFlag22 == 1 || (chara->mStatus.m18 & 1)) && m274->mC4[i].m00 == 0x10) {
+    if (chara != 0 && (chara->mFlag22 == 1 || (chara->mStatus.m18 & 1)) && m274->mC4[i].mId == 0x10) {
         return 0;
     }
     return fn_80044FBC(&m274->mC4[i], a, b, flags, user, chara, hit) != 0;
@@ -330,7 +330,7 @@ int Arms::fn_80044FBC(ArmsCond_unk* cond, int a, int b, unsigned int flags, Char
     int effect = lbl_8087F048 != 0 ? lbl_8087F048->fn_8010D770(hit) : 0;
     int state = user->m55C;
     int sub = user->m560;
-    switch (cond->m08) {
+    switch (cond->mSub) {
     case 2:
         if ((user->fn_8014FCC4() && (a == 0 || effect != 0)) || (user->fn_8014FCE8() && (a == 1 || a == 2))) {
             return 1;
@@ -361,8 +361,8 @@ int Arms::fn_80044FBC(ArmsCond_unk* cond, int a, int b, unsigned int flags, Char
     case 5: {
         ArmsCond_unk cond3;
         ArmsCond_unk cond23;
-        cond3.m08 = 3;
-        cond23.m08 = 23;
+        cond3.mSub = 3;
+        cond23.mSub = 23;
         if (fn_80044FBC(&cond3, a, b, flags, user, chara, hit)) {
             break;
         }
@@ -381,8 +381,8 @@ int Arms::fn_80044FBC(ArmsCond_unk* cond, int a, int b, unsigned int flags, Char
     case 6: {
         ArmsCond_unk cond3;
         ArmsCond_unk cond23;
-        cond3.m08 = 3;
-        cond23.m08 = 23;
+        cond3.mSub = 3;
+        cond23.mSub = 23;
         if (fn_80044FBC(&cond3, a, b, flags, user, chara, hit)) {
             break;
         }
@@ -498,7 +498,7 @@ int Arms::fn_80045510(ArmsCond_unk* cond, CharaTask* chara) {
     if (chara == 0) {
         return 0;
     }
-    switch (cond->m08) {
+    switch (cond->mSub) {
     case 1:
         return 1;
     case 9:
@@ -559,7 +559,7 @@ ArmsCond_unk* Arms::fn_80045694(int kind, int value, int kind2, int value2) {
         bool ok = false;
         for (int i = 0; i < 2; i++) {
             ArmsCond_unk* c = &m274->mC4[i];
-            if (c->m08 == kind && (value < 0 || c->m0C == value)) {
+            if (c->mSub == kind && (value < 0 || c->m0C == value)) {
                 found = c;
                 ok = true;
                 break;
@@ -574,7 +574,7 @@ ArmsCond_unk* Arms::fn_80045694(int kind, int value, int kind2, int value2) {
         bool ok = false;
         for (int i = 0; i < 2; i++) {
             ArmsCond_unk* c = &m274->mC4[i];
-            if (c->m00 == kind2 && (value2 < 0 || c->m04 == value2)) {
+            if (c->mId == kind2 && (value2 < 0 || c->mValue == value2)) {
                 found = c;
                 ok = true;
                 break;

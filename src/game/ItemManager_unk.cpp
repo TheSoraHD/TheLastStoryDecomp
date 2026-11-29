@@ -320,8 +320,8 @@ int Inventory::AddItem(int id, int num, int a2, int a3, int* out, int a5, int a6
         }
         if (fn_80206B9C(id)) {
             WeaponParamEntry_unk* weapon = fn_80206C50(id);
-            if ((weapon->mC4[0].m00 == 0x3F && weapon->mC4[0].m04 == 7) ||
-                (weapon->mC4[1].m00 == 0x3F && weapon->mC4[1].m04 == 7) ||
+            if ((weapon->mC4[0].mId == 0x3F && weapon->mC4[0].mValue == 7) ||
+                (weapon->mC4[1].mId == 0x3F && weapon->mC4[1].mValue == 7) ||
                 (weapon->mKind == 0 && weapon->mId >= 399 && 405 >= weapon->mId)) {
                 lbl_8087F430->fn_803750E4(0x1B4);
             }

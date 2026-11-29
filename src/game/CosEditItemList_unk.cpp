@@ -1031,17 +1031,17 @@ void* CosEditProtector::fn_801DC9A4(void* priorities, void* a, void* b) {
         case 6: {
             int kind = c->mValue;
             CosEditStat_unk* ea = 0;
-            if (ga->mE4[0].m00 == kind && ga->mE4[0].m04 > 0) {
+            if (ga->mE4[0].mId == kind && ga->mE4[0].mValue > 0) {
                 ea = (CosEditStat_unk*)&ga->mE4[0];
             }
-            if (ga->mE4[1].m00 == kind && ga->mE4[1].m04 > 0) {
+            if (ga->mE4[1].mId == kind && ga->mE4[1].mValue > 0) {
                 ea = (CosEditStat_unk*)&ga->mE4[1];
             }
             CosEditStat_unk* eb = 0;
-            if (gb->mE4[0].m00 == kind && gb->mE4[0].m04 > 0) {
+            if (gb->mE4[0].mId == kind && gb->mE4[0].mValue > 0) {
                 eb = (CosEditStat_unk*)&gb->mE4[0];
             }
-            if (gb->mE4[1].m00 == kind && gb->mE4[1].m04 > 0) {
+            if (gb->mE4[1].mId == kind && gb->mE4[1].mValue > 0) {
                 eb = (CosEditStat_unk*)&gb->mE4[1];
             }
             if (ea != 0 && eb != 0) {
@@ -1119,17 +1119,17 @@ void* CosEditProtector::fn_801DCBA8(void* priorities, void* a, void* b) {
         case 6: {
             int kind = c->mValue;
             CosEditStat_unk* ea = 0;
-            if (ga->mC4[0].m00 == kind && ga->mC4[0].m04 > 0) {
+            if (ga->mC4[0].mId == kind && ga->mC4[0].mValue > 0) {
                 ea = (CosEditStat_unk*)&ga->mC4[0];
             }
-            if (ga->mC4[1].m00 == kind && ga->mC4[1].m04 > 0) {
+            if (ga->mC4[1].mId == kind && ga->mC4[1].mValue > 0) {
                 ea = (CosEditStat_unk*)&ga->mC4[1];
             }
             CosEditStat_unk* eb = 0;
-            if (gb->mC4[0].m00 == kind && gb->mC4[0].m04 > 0) {
+            if (gb->mC4[0].mId == kind && gb->mC4[0].mValue > 0) {
                 eb = (CosEditStat_unk*)&gb->mC4[0];
             }
-            if (gb->mC4[1].m00 == kind && gb->mC4[1].m04 > 0) {
+            if (gb->mC4[1].mId == kind && gb->mC4[1].mValue > 0) {
                 eb = (CosEditStat_unk*)&gb->mC4[1];
             }
             if (ea != 0 && eb != 0) {

@@ -1501,7 +1501,7 @@ int CharaStatus::fn_80133BD8(int force) const {
 }
 
 void CharaStatus::fn_80133E24(int id, int sub) {
-    CharaStatusEntry_unk* it = mEntries.begin();
+    ArmsCond_unk* it = mEntries.begin();
     while (it != mEntries.end()) {
         if ((sub < 0 || it->mSub == sub) && (id < 0 || it->mId == id)) {
             mEntries.erase(it);
@@ -1511,8 +1511,8 @@ void CharaStatus::fn_80133E24(int id, int sub) {
     }
 }
 
-CharaStatusEntry_unk* CharaStatus::fn_80133EE8(int id) {
-    CharaStatusEntry_unk* entry = mEntries.mData;
+ArmsCond_unk* CharaStatus::fn_80133EE8(int id) {
+    ArmsCond_unk* entry = mEntries.mData;
     for (unsigned int i = 0; i < mEntries.mSize; i++, entry++) {
         if (entry->mId == id) {
             return entry;
@@ -1523,7 +1523,7 @@ CharaStatusEntry_unk* CharaStatus::fn_80133EE8(int id) {
 
 int CharaStatus::fn_80133F18(int id, int sub) {
     int sum = 0;
-    CharaStatusEntry_unk* entry = mEntries.mData;
+    ArmsCond_unk* entry = mEntries.mData;
     for (unsigned int i = 0; i < mEntries.mSize; i++, entry++) {
         if ((id < 0 || entry->mId == id) && (sub < 0 || entry->mSub == sub)) {
             sum += entry->mValue;
@@ -1534,7 +1534,7 @@ int CharaStatus::fn_80133F18(int id, int sub) {
 
 int CharaStatus::fn_80133F6C(int id, int sub) {
     int count = 0;
-    CharaStatusEntry_unk* entry = mEntries.mData;
+    ArmsCond_unk* entry = mEntries.mData;
     for (unsigned int i = 0; i < mEntries.mSize; i++, entry++) {
         if ((id < 0 || entry->mId == id) && (sub < 0 || entry->mSub == sub)) {
             count++;
@@ -1593,7 +1593,7 @@ int CharaStatus::fn_80134168(int id, int sub) {
     int sum = 0;
     CharaStatusRef_unk* ref = mRefs.mData;
     for (unsigned int i = 0; i < mRefs.mSize; i++, ref++) {
-        CharaStatusEntry_unk* entry = ref->mEntry;
+        ArmsCond_unk* entry = ref->mEntry;
         if (entry->mId == id && (sub < 0 || entry->mSub == sub)) {
             sum += entry->mValue;
         }
@@ -1605,7 +1605,7 @@ int CharaStatus::fn_801341B8(int id, int sub) {
     int sum = 0;
     CharaStatusRef_unk* ref = mRefs.mData;
     for (unsigned int i = 0; i < mRefs.mSize; i++, ref++) {
-        CharaStatusEntry_unk* entry = ref->mEntry;
+        ArmsCond_unk* entry = ref->mEntry;
         if (entry->mId == id && (sub < 0 || entry->mSub == sub)) {
             sum += entry->m10;
         }
@@ -1807,12 +1807,12 @@ bool CharaStatus::fn_801347C8(int index) {
 struct WeaponData_unk {
     CharaParam_unk mParam;
     int mC0;
-    CharaStatusEntry_unk mEntries[2]; // 0xC4
+    ArmsCond_unk mEntries[2]; // 0xC4
 };
 struct AccessoryData_unk {
     CharaParam_unk mParam;
     unsigned char mC0[0xE4 - 0xC0];
-    CharaStatusEntry_unk mEntries[2]; // 0xE4
+    ArmsCond_unk mEntries[2]; // 0xE4
 };
 extern "C" chr::CharaData_unk* fn_8020A888(int id);
 extern "C" WeaponData_unk* fn_80206B14(int arg, int item);
@@ -1887,7 +1887,7 @@ CharaParam_unk fn_80134800(CharaStatus* status, int id, int kindA, int indexA, i
             0, PickItem_unk(equip->mWeapons[i].mId, 1, i, kindA, indexA, itemA, kindB, indexB, itemB));
         if (weapon != 0) {
             for (int j = 0; j < 2; j++) {
-                CharaStatusEntry_unk* entry = &weapon->mEntries[j];
+                ArmsCond_unk* entry = &weapon->mEntries[j];
                 if (entry->mId == 0x20 && entry->mSub == 1) {
                     c += 0.01f * entry->mValue;
                     e += 0.01f * entry->mValue;
@@ -1900,7 +1900,7 @@ CharaParam_unk fn_80134800(CharaStatus* status, int id, int kindA, int indexA, i
             i, PickItem_unk(equip->mProtectors[i].mId, 2, i, kindA, indexA, itemA, kindB, indexB, itemB));
         if (acc != 0) {
             for (int j = 0; j < 2; j++) {
-                CharaStatusEntry_unk* entry = &acc->mEntries[j];
+                ArmsCond_unk* entry = &acc->mEntries[j];
                 if (entry->mId == 0x24 && entry->mSub == 1) {
                     b += 0.01f * entry->mValue;
                     d += 0.01f * entry->mValue;

@@ -136,9 +136,9 @@ extern "C" void fn_80210ACC() {
             entry->mDC.mStr[0] = 0;
         }
         for (int j = 0; j < 2; j++) {
-            entry->mEC[j].m00 = atoi(csv.fn_8005B9CC());
-            entry->mEC[j].m04 = atoi(csv.fn_8005B9CC());
-            entry->mEC[j].m08 = atoi(csv.fn_8005B9CC());
+            entry->mEC[j].mId = atoi(csv.fn_8005B9CC());
+            entry->mEC[j].mValue = atoi(csv.fn_8005B9CC());
+            entry->mEC[j].mSub = atoi(csv.fn_8005B9CC());
             entry->mEC[j].m0C = atoi(csv.fn_8005B9CC());
             entry->mEC[j].m10 = atoi(csv.fn_8005B9CC());
         }

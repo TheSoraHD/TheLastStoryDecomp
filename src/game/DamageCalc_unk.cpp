@@ -121,27 +121,27 @@ int fn_8003EA3C(DamageResult_unk* result, HitInfo_unk* data, CharaTask* attacker
             CharaStatus* from = &attacker->mStatus;
             CharaStatus* to = &target->mStatus;
             if (from->fn_80133EE8(0x1A)) {
-                CharaStatusEntry_unk* entry = from->fn_80133EE8(0x1A);
+                ArmsCond_unk* entry = from->fn_80133EE8(0x1A);
                 CharaStatusRef_unk ref(entry, (unsigned int)attacker->m648, attacker, 900, 0);
                 to->fn_80133FBC(ref, 1);
             }
             if (from->fn_80133EE8(0x1C)) {
-                CharaStatusEntry_unk* entry = from->fn_80133EE8(0x1C);
+                ArmsCond_unk* entry = from->fn_80133EE8(0x1C);
                 CharaStatusRef_unk ref(entry, (unsigned int)attacker->m648, attacker, 900, 0);
                 to->fn_80133FBC(ref, 1);
             }
             if (from->fn_80133EE8(0x1E)) {
-                CharaStatusEntry_unk* entry = from->fn_80133EE8(0x1E);
+                ArmsCond_unk* entry = from->fn_80133EE8(0x1E);
                 CharaStatusRef_unk ref(entry, (unsigned int)attacker->m648, attacker, 900, 0);
                 to->fn_80133FBC(ref, 1);
             }
             if (from->fn_80133EE8(0x20)) {
-                CharaStatusEntry_unk* entry = from->fn_80133EE8(0x20);
+                ArmsCond_unk* entry = from->fn_80133EE8(0x20);
                 CharaStatusRef_unk ref(entry, (unsigned int)attacker->m648, attacker, 300, 0);
                 to->fn_80133FBC(ref, 0);
             }
             if (from->fn_80133EE8(0x34)) {
-                CharaStatusEntry_unk* entry = from->fn_80133EE8(0x34);
+                ArmsCond_unk* entry = from->fn_80133EE8(0x34);
                 Inventory::Order()->fn_8044D6E0((float)result->mDamage * entry->mValue / 100.0f + Inventory::Order()->mMoney);
             }
         }
@@ -432,7 +432,7 @@ int fn_8003F538(HitInfo_unk* data, CharaStatus* attacker, CharaStatus* target, u
 
 void fn_80040434(float* elements, CharaStatus* status, unsigned int flags) {
     if (status->fn_80133EE8(0x3F)) {
-        CharaStatusEntry_unk* entry = status->mEntries.mData;
+        ArmsCond_unk* entry = status->mEntries.mData;
         for (unsigned int i = 0; i < status->mEntries.mSize; entry++, i++) {
             if (entry->mId == 0x3F) {
                 switch (entry->mValue) {

@@ -360,7 +360,7 @@ CrossbowIcon_unk CrossbowMenuTask::fn_801EA11C(CrossbowItem_unk* item) {
             return sIcons_unk[4];
         }
         for (int i = 0; i < 2; i++) {
-            if ((unsigned int)(item->mEC[i].m08 - 5) <= 1) {
+            if ((unsigned int)(item->mEC[i].mSub - 5) <= 1) {
                 return sIcons_unk[0];
             }
         }
