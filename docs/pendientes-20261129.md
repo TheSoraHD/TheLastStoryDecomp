@@ -67,6 +67,7 @@ Objetivos (se tachan al arreglarse):
 | 8fa5475 | Em001Necromancer `NecroD2A_unk` y Em208Queen `QueenD2A_unk` -> `atn::D2A_Task` (`m15BC`/`m1540` tipados; `IsEnd_unk` el de D2A_Task) | 0 |
 | 6d5e364 | MP/Popup: `PopupD2A_unk` (Popup.h), `PopupTask_unk` y la redeclaracion local de `atn::D2A_Task` -> `atn::D2A_Task` real; `PopupItem_unk` -> `gmk::DropItem::mSlot` | 0 |
 | 2fd3c74 | MenuCommon_unk: `MenuItem_unk` -> `ItemParamEntry_unk` (`m04` = `mId`); `fn_8011728C`/`fn_801173A8` con la misma firma que en NewCampPartsItem y ShopBase | 0 |
+| 847edf2 | db/PlayerParam_unk: `PlayerChara_unk` -> `CharaTask` (`m50` id, `mStatus.mParamA.m78` nivel, como GameUI) | 0 |
 
 ## Fuera y por que
 

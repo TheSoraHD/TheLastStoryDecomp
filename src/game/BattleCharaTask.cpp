@@ -1150,14 +1150,6 @@ void BattleCharaTask::fn_800E610C() {
 extern "C" int fn_8021921C(CharaTask* chara, int slot); // inferred: magic of the slot (db/PlayerParam_unk.cpp)
 extern "C" int fn_8021AF98(int id); // inferred: skill id of a skill growth entry (db/SkillGrowth_unk)
 
-// inferred: control with a timer (ids 10 and 12 of m560; class unknown, names invented)
-class ControlTimer_unk : public chr::ControlBase {
-public:
-    bool IsDone_unk() const { return m08 <= 0.0f; }
-    float m08;
-    unsigned char m0C[0x1C - 0x0C];
-    int m1C; // inferred: set to end the control early
-};
 
 // inferred: hit point rate of a character (name invented)
 inline float HpRate_unk(CharaTask* c) {
@@ -1203,7 +1195,7 @@ void BattleCharaTask::fn_800E62AC(GameTask* field, int a, int b) {
                 float frame = mMotion.mTracks[0].m08;
                 ending = 1;
                 if (frame > 9.0f && frame < 12.0f) {
-                    ((ControlTimer_unk*)mControl.get())->m1C = 1;
+                    static_cast<chr::ControlGuardCounter*>(mControl.get())->mCounter = 1;
                     if (fn_8016E484()) {
                         fn_800E8688(fn_8021AF98(2), 0, 0, 0, 0, 0);
                     } else {
@@ -2252,9 +2244,9 @@ void BattleCharaTask::fn_800E9ED8() {
         } else if (m55C == 6 && m560 == 10) {
             float frame = mMotion.mTracks[0].m08;
             if (frame > 9.0f && frame < 12.0f && mControl) {
-                ControlTimer_unk* control = (ControlTimer_unk*)mControl.get();
+                chr::ControlGuardCounter* control = static_cast<chr::ControlGuardCounter*>(mControl.get());
                 if (control != 0) {
-                    control->m1C = 1;
+                    control->mCounter = 1;
                     if (fn_8016E484()) {
                         fn_800EB270(fn_8021AF98(2));
                     } else {
@@ -2394,7 +2386,7 @@ void BattleCharaTask::fn_800E9ED8() {
             fn_80139560();
         } else {
             fn_80139560();
-            if (((ControlTimer_unk*)mControl.get())->IsDone_unk()) {
+            if (static_cast<chr::ControlAttackSetup*>(mControl.get())->IsDone_unk()) {
                 fn_800EB270(WeaponSkill_unk((Arms*)m648));
             }
         }
