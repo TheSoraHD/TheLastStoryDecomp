@@ -6,6 +6,7 @@
 // what the device uses (their real layouts are in libs/nw4r, out of the game include path).
 
 #include "std/tree.h"
+#include "sdk/dvd.h"
 #include "atn/Memory.h"
 #include "atn/Array_unk.h"
 #include "atn/MemoryManager.h"
@@ -309,12 +310,6 @@ struct AudioFxPreset_unk {
     float m24;
 };
 
-// inferred: DVDFileInfo of the SDK (0x3C bytes, copied as a whole)
-struct DVDFileInfo_unk {
-    unsigned int m00[11];
-    void* mUserData; // 0x2C: inferred: the bank being read (fn_80047DBC)
-    unsigned int m30[3];
-};
 
 extern "C" void OSLockMutex(OSMutex_unk* mutex);
 extern "C" void OSUnlockMutex(OSMutex_unk* mutex);
@@ -462,7 +457,7 @@ public:
     unsigned long m120;
     unsigned long mHeaderSize; // 0x124: inferred: size of the header
     unsigned char m128[0x14C - 0x128];
-    DVDFileInfo_unk mFileInfo; // 0x14C
+    DVDFileInfo mFileInfo; // 0x14C
     unsigned char m188[4];
 };
 
@@ -693,7 +688,7 @@ public:
     nw4r::snd::DvdSoundArchive mArchive; // 0x08
     void* m194; // inferred: header buffer of the archive
     void* m198; // inferred: label buffer of the archive
-    DVDFileInfo_unk mBankFile;           // 0x19C: inferred: copy of the archive file (bank loads)
+    DVDFileInfo mBankFile;           // 0x19C: inferred: copy of the archive file (bank loads)
     nw4r::snd::SoundArchivePlayer mPlayer; // 0x1D8
     void* m2C4;
     void* m2C8;

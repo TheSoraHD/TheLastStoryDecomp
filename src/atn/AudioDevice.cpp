@@ -259,12 +259,12 @@ void AudioDevice::fn_80047D20() {
 }
 
 // inferred: DVD read callback of the banks
-extern "C" void fn_80047DBC(long result, DVDFileInfo_unk* fileInfo) {
-    ((AudioBank_unk*)fileInfo->mUserData)->mBusy = 0;
+extern "C" void fn_80047DBC(long result, DVDFileInfo* fileInfo) {
+    ((AudioBank_unk*)fileInfo->block.userData)->mBusy = 0;
 }
 
-extern "C" int DVDReadAsyncPrio(DVDFileInfo_unk* file, void* addr, long length, long offset,
-                                void (*callback)(long, DVDFileInfo_unk*), int prio);
+extern "C" int DVDReadAsyncPrio(DVDFileInfo* file, void* addr, long length, long offset,
+                                void (*callback)(long, DVDFileInfo*), int prio);
 
 
 // inferred: updates the device and the loads of the banks
@@ -282,7 +282,7 @@ void AudioDevice::fn_80047DCC() {
             if (bank->mState == 0) {
                 bank->mState = 1;
                 bank->mBusy = 1;
-                mBankFile.mUserData = bank;
+                mBankFile.block.userData = bank;
                 if (bank->mBuffer0 == 0 ||
                     DVDReadAsyncPrio(&mBankFile, bank->mBuffer0, bank->mInfo[3], bank->mInfo[2],
                                      fn_80047DBC, 2) == 0) {
@@ -293,7 +293,7 @@ void AudioDevice::fn_80047DCC() {
             } else if (bank->mState == 1) {
                 bank->mState = 2;
                 bank->mBusy = 1;
-                mBankFile.mUserData = bank;
+                mBankFile.block.userData = bank;
                 if (bank->mBuffer1 == 0 ||
                     DVDReadAsyncPrio(&mBankFile, bank->mBuffer1, bank->mInfo[5], bank->mInfo[4],
                                      fn_80047DBC, 2) == 0) {
@@ -331,7 +331,7 @@ void AudioDevice::fn_80047DCC() {
         if (bank->mState == 0) {
             bank->mState = 1;
             bank->mBusy = 1;
-            mBankFile.mUserData = bank;
+            mBankFile.block.userData = bank;
             if (bank->mBuffer0 == 0 ||
                 DVDReadAsyncPrio(&mBankFile, bank->mBuffer0, bank->mInfo[3], bank->mInfo[2], fn_80047DBC,
                                  2) == 0) {
@@ -341,7 +341,7 @@ void AudioDevice::fn_80047DCC() {
         } else if (bank->mState == 1) {
             bank->mState = 2;
             bank->mBusy = 1;
-            mBankFile.mUserData = bank;
+            mBankFile.block.userData = bank;
             if (bank->mBuffer1 == 0 ||
                 DVDReadAsyncPrio(&mBankFile, bank->mBuffer1, bank->mInfo[5], bank->mInfo[4], fn_80047DBC,
                                  2) == 0) {
@@ -372,7 +372,7 @@ void AudioDevice::fn_80047DCC() {
             if (bank->mState == 0) {
                 bank->mState = 1;
                 bank->mBusy = 1;
-                mBankFile.mUserData = bank;
+                mBankFile.block.userData = bank;
                 if (bank->mBuffer0 == 0 ||
                     DVDReadAsyncPrio(&mBankFile, bank->mBuffer0, bank->mInfo[3], bank->mInfo[2],
                                      fn_80047DBC, 2) == 0) {
@@ -383,7 +383,7 @@ void AudioDevice::fn_80047DCC() {
             } else if (bank->mState == 1) {
                 bank->mState = 2;
                 bank->mBusy = 1;
-                mBankFile.mUserData = bank;
+                mBankFile.block.userData = bank;
                 if (bank->mBuffer1 == 0 ||
                     DVDReadAsyncPrio(&mBankFile, bank->mBuffer1, bank->mInfo[5], bank->mInfo[4],
                                      fn_80047DBC, 2) == 0) {

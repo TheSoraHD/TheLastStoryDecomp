@@ -59,6 +59,7 @@ Objetivos (se tachan al arreglarse):
 | 7b3787e | `include/sdk/nand.h` con `NANDStatus`/`NANDFileInfo`/`NANDCommandBlock` del SDK: fuera `atn::NandBlock_unk`/`NandFileInfo_unk` (NandManager, 12 callbacks renombrados) y las `NandFileInfo_unk` (0xA0, el SDK dice 0x8C: mismo codigo)/`NandStatus_unk` repetidas de GameSaveLoadCommon/BackgroundCommon | 0 |
 | b38dc31 | `MpArena_unk`/`MpRoom_unk`/`MpMember_unk` (GameTask, PacketPack) -> `MP::Manager2::GetResult_unk()` (copia debil 0x8037308C, 300 asserts vacios) y `PPResult_unk`/`PPRanking_unk`; renombrados la copia y `FixedArray_unk<PPPlayer_unk,8>::operator[]`. refmap2 emparejo mal dos `@STRING@` de `.sdata` (auto_09): revertidos | 0 |
 | 8f32310 | MapPartsLocatorSet: `LocatorInstData_unk`/`LocatorInstRes_unk` -> `atn::ModelBase::GetRes_unk()` del modelo de `InstData_unk` (`InstModel_unk` de ModelInstance.cpp sigue siendo una vista de `atn::Model` que empieza en 0x10 de `InstData_unk`, ver Fuera) | 0 |
+| 31d57f8 | SystemErrorMessage_unk: `SysSave_unk` -> `atn::NandManager::mIdle` (`fn_800A4228(atn::NandManager*, int*)`), `SysFont_unk` -> `OSFontHeader` del SDK en `include/sdk/OSFont.h` | 0 |
 
 ## Fuera y por que
 
