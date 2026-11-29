@@ -1452,7 +1452,7 @@ void D2AMpMenuLobby::fn_804C18A8() {
         unsigned int aid = GetAid_unk(i);
         atn::net::NetPlayerInfo_unk* info = lbl_8087F628->vf14(aid);
         PPPlayer_unk* member = lbl_8087F610->FindMember_unk(aid);
-        fn_805075C4(&lbl_8087F610->m610.mTable, info != 0 ? info->m30 : 0);
+        fn_805075C4(&lbl_8087F610->m610, info != 0 ? info->m30 : 0);
         if (member == 0) {
             mPlayers[i].m18 = 1;
             mPlayers[i].m1C = 0;

@@ -4807,14 +4807,14 @@ extern "C" void fn_804E448C(PPManager2_unk* mgr) {
     mgr->m2B80.m6AFC = fn_805076F8(&mgr->m610, mgr->mMode, mgr->m55C, mgr->m2B80.m6AF0);
     int exp0 = PPExp_unk(list);
     mgr->m2B80.m6B00 = exp0 + mgr->m2B80.m6AFC;
-    mgr->m2B80.m6B08 = fn_80507654(&mgr->m610.mTable, PPExp_unk(list), mgr->m2B80.m6B00);
+    mgr->m2B80.m6B08 = fn_80507654(&mgr->m610, PPExp_unk(list), mgr->m2B80.m6B00);
     if (mgr->m2B80.m6B08 != 0) {
-        MpLevel_unk* level = fn_805075C4(&mgr->m610.mTable, mgr->m2B80.m6B00);
-        mgr->m2B80.m6B0C = ((int*)level)[3];
-        mgr->m2B80.m6B10 = ((int*)level)[4];
+        MpLevel_unk* level = fn_805075C4(&mgr->m610, mgr->m2B80.m6B00);
+        mgr->m2B80.m6B0C = level->m0C;
+        mgr->m2B80.m6B10 = level->m10;
     }
-    mgr->m2B80.m6B04 = (int)fn_805075C4(&mgr->m610.mTable, mgr->m2B80.m6B00);
-    int max = fn_80507764(&mgr->m610.mTable, mgr->m2B80.m6B00);
+    mgr->m2B80.m6B04 = (int)fn_805075C4(&mgr->m610, mgr->m2B80.m6B00);
+    int max = fn_80507764(&mgr->m610, mgr->m2B80.m6B00);
     if (mgr->m2B80.m6B00 > max) {
         int over = mgr->m2B80.m6B00 - max;
         mgr->m2B80.m6B00 = max;
@@ -9902,18 +9902,18 @@ extern "C" const wchar_t* fn_804FA7C8(PPManager2_unk* mgr, int kind, int value) 
 
 // inferred: name of the level of an experience
 extern "C" const wchar_t* fn_804FA88C(PPManager2_unk* mgr, int exp) {
-    MpLevel_unk* level = fn_805075C4(&mgr->m610.mTable, exp);
+    MpLevel_unk* level = fn_805075C4(&mgr->m610, exp);
     if (level != 0) {
-        return lbl_8087F86C->Get_unk(level->m00);
+        return lbl_8087F86C->Get_unk(level->mRank);
     }
     return L"UNSUPPORTED";
 }
 
 // inferred: title of the level of an experience
 extern "C" const wchar_t* fn_804FA8E8(PPManager2_unk* mgr, int exp) {
-    MpLevel_unk* level = fn_805075C4(&mgr->m610.mTable, exp);
+    MpLevel_unk* level = fn_805075C4(&mgr->m610, exp);
     if (level != 0) {
-        return lbl_8087F86C->Get_unk(level->m00 + 0x15);
+        return lbl_8087F86C->Get_unk(level->mRank + 0x15);
     }
     return L"UNSUPPORTED";
 }

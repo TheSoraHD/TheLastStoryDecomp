@@ -2,6 +2,7 @@
 // pool are written in order up to 0x80370AE4 (fn_80370A78); the rest are accessors and dungeon helpers.
 #include "game/GameTask.h"
 #include "atn/AudioDevice.h"
+#include "chr/ControlWallUp.h"
 #include "game/PopupTask.h"
 #include "game/NewCampTask.h"
 #include "db/StrategyAiTable_unk.h"
@@ -4959,11 +4960,6 @@ void GameTask::fn_803748E0(int arg) {
     }
 }
 
-// inferred: control of state 6/15 of the party (flag at 0x4E; class unknown)
-struct ControlFlag4E_unk {
-    unsigned char m00[0x4E];
-    unsigned char m4E;
-};
 
 // inferred: starts (kind 1-3) or ends (0) a battle of the field (called by GameEventScript and atn/PacketPack)
 void GameTask::fn_80374964(int kind) {
@@ -5039,7 +5035,7 @@ void GameTask::fn_80374964(int kind) {
             player->fn_8016EB48(0, 0, 0);
         }
         if (player->m55C == 6 && player->m560 == 0xF) {
-            ((ControlFlag4E_unk*)player->mControl.get())->m4E = 1;
+            static_cast<chr::ControlWallUp*>(player->mControl.get())->m4E = 1; // inferred: state 6/15
         }
         player->fn_801750FC();
         if (player->m55C == 6 && player->m560 == 0x21) {

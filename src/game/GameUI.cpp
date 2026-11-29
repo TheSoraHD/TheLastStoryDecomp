@@ -1474,13 +1474,9 @@ struct GameUICapsule_unk {
     atn::Vector3 m0C;
 };
 extern "C" GameUICapsule_unk* fn_80315644(atn::ColliCapsule* colli); // inferred: colli + 0x3C
-// inferred: control of the leader while aiming (chara + 0xF80)
-struct GameUIAimControl_unk {
-    void SetTarget_unk(CharaTask* chara) { m50 = chara; } // inferred: weak copy 0x803D6FD4
-    unsigned char m00[0x50];
-    CharaTask* m50;
-};
-extern "C" GameUIAimControl_unk* fn_80318F90(CharaTask* chara);
+#include "chr/ControlWallUp.h"
+// inferred: control of the leader (chara + 0xF80; the aim of the bow is chr::ControlWallUp)
+extern "C" chr::ControlBase* fn_80318F90(CharaTask* chara);
 extern "C" float fn_800F8524(const float* a, const float* b, float t); // inferred: lerp of two floats
 extern "C" float lbl_8087DEE8;
 extern "C" float lbl_8087DEEC;
@@ -1900,7 +1896,7 @@ void GameUI::fn_803D2A6C() {
                 }
                 // inferred: targets of the bow while aiming
                 if (fn_80267B20(leader) == 6 && fn_80267B28(leader) == 0xF) {
-                    GameUIAimControl_unk* aim = fn_80318F90(leader);
+                    chr::ControlWallUp* aim = static_cast<chr::ControlWallUp*>(fn_80318F90(leader));
                     aim->SetTarget_unk(0);
                     atn::Vector3 base(leader->GetF60_unk()[1]);
                     FixedArray_unk<GameUITarget_unk, 5> targets;

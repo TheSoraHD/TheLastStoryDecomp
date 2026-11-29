@@ -1,3 +1,4 @@
+#include "atn/EffectManager.h"
 #include "atn/RenderSetting_unk.h"
 #include "game/Em203GreaterDaemon.h"
 #include "game/GameScene.h"
@@ -220,11 +221,6 @@ struct DaemonHoming_unk : public HomingParam_unk {
     }
 };
 extern "C" void PSMTXIdentity(Mtx m);
-// inferred: flag of the effect manager set while the hate lines start (name invented)
-struct EffectMgrD0_unk {
-    unsigned char m00[0xD0];
-    int mD0;
-};
 
 // NONMATCHING: 99.86% - register swap on the second std::string temporary (known)
 Em203GreaterDaemon::Em203GreaterDaemon(atn::Task* parent, EnemyInfo_unk* info)
@@ -2077,12 +2073,12 @@ void Em203GreaterDaemon::fn_802921F8() {
         __MtxCopy(m1674[i].m3C.m, t3);
         if (vfE4()) {
             if (m1674[i].m6C == 0) {
-                ((EffectMgrD0_unk*)lbl_8087F3C0)->mD0 = 1;
+                lbl_8087F3C0->mSystem.mReplaying = 1;
                 fn_80232B7C(&m1674[i], 0);
                 fn_8023A680(lbl_8087F3C0, &m195C.m00, -1, 5, &m1674[i].m3C, 0, 0, 0, 1.0f, arg[0], -1, 1);
                 fn_8023A680(lbl_8087F3C0, &m195C.m0C, -1, 5, &m1674[i].m0C, 0, 0, 0, 2.0f, arg[1], -1, 1);
                 fn_8023A680(lbl_8087F3C0, &m195C.m00, -1, 5, &m1674[i].m3C, 0, 0, 0, 1.0f, arg[2], -1, 1);
-                ((EffectMgrD0_unk*)lbl_8087F3C0)->mD0 = arg[3];
+                lbl_8087F3C0->mSystem.mReplaying = arg[3];
             }
             m1674[i].m6C = 1;
         } else {

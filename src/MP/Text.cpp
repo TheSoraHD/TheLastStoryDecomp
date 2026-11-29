@@ -245,16 +245,8 @@ struct MpRewardPair_unk {
 extern "C" int fn_80506C10(atn::FixedArray_unk<int, 16>* out, MpRewardPair_unk* pairs);
 extern "C" int fn_80206B9C(int id); // inferred: the item is a weapon (its upgrades follow its code)
 
-// inferred: multiplayer session (lbl_8087F610): save data of the player through its save/load manager
-struct MpRewardSaveLoad_unk {
-    unsigned char m00[0x48];
-    GameSaveData_unk* m48;
-};
-struct MpRewardSession_unk {
-    unsigned char m000[0x514];
-    MpRewardSaveLoad_unk* m514;
-};
-extern "C" MpRewardSession_unk* lbl_8087F610;
+#include "MP/Manager2.h"
+extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
 
 // inferred: number of items `code` the player has (a weapon counts with its `n` upgrades)
 inline int CountItem_unk(GameSaveData_unk* save, int code, int n) {
@@ -273,7 +265,7 @@ inline int CountItem_unk(GameSaveData_unk* save, int code, int n) {
 // not have yet, else a random one of the last row (PVP, mode 0/1); in the raids (mode 2+) a random item of
 // the last row the player does not have, once every item of the step rows is owned
 extern "C" int fn_8050655C(MpRewardTable_unk* table, unsigned int mode, int raid, int pvp) {
-    GameSaveData_unk* save = lbl_8087F610->m514->m48;
+    GameSaveData_unk* save = lbl_8087F610->mSaveLoad->m48;
     if (mode <= 1) {
         unsigned int i = 0;
         MpRewardRow_unk* row = fn_8050652C(table, table->mPvp[pvp][0]);
@@ -488,20 +480,7 @@ MpTextEntry_unk::MpTextEntry_unk() {
 }
 
 // ---------------------------------------------------------------------------------------------
-// inferred: titles by experience ("title" rows: rank, experience, a, b) and points ("point" rows:
-// three values per row)
-struct MpLevel_unk {
-    int mRank;  // 0x00
-    int mExp;   // 0x04
-    int mNext;  // 0x08: inferred: experience to the next rank
-    int m0C;
-    int m10;
-};
-
-struct MpLevelTable_unk {
-    atn::SimpleArray<MpLevel_unk> mLevels; // 0x00
-    int mPoints[1][3];                    // 0x08
-};
+#include "MP/MpLevel_unk.h"
 
 // NONMATCHING: 98.6% - string pool offsets (see fn_805061C8) and registers of the point rows
 extern "C" void fn_80507310(MpLevelTable_unk* table, const char* data, int size) {

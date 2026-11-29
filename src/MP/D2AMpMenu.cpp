@@ -1425,7 +1425,7 @@ void D2AMpMenuRankMark::fn_804B47E0(int exp, int index) {
     if (exp < 0) {
         exp = lbl_8087F628->mFriendList.mSave.mExp;
     }
-    unsigned int row = fn_805075C4(&lbl_8087F610->m610.mTable, exp)->m00;
+    unsigned int row = fn_805075C4(&lbl_8087F610->m610, exp)->mRank;
     char name[64] = {0};
     if (index > 3) {
         index = 3;
@@ -1451,7 +1451,7 @@ void D2AMpMenuRankMark::fn_804B49C0(MpRect_unk rect, int index) {
 
 // inferred: colours the mark `index` with the colours of the rank of the experience `exp`
 void D2AMpMenuRankMark::fn_804B49E0(int exp, int index) {
-    unsigned int row = fn_805075C4(&lbl_8087F610->m610.mTable, exp)->m00;
+    unsigned int row = fn_805075C4(&lbl_8087F610->m610, exp)->mRank;
     if (row >= mRows.mCount) {
         row = mRows.mCount - 1;
     }

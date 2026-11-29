@@ -601,7 +601,7 @@ void D2AMpMenuResult::fn_804C76EC() {
         } else {
             exp = slot->m30 + gain;
         }
-        int max = fn_80507764(&lbl_8087F610->m610.mTable, exp);
+        int max = fn_80507764(&lbl_8087F610->m610, exp);
         if (exp > max) {
             int over = exp - max;
             exp = max;
@@ -637,9 +637,9 @@ void D2AMpMenuResult::fn_804C76EC() {
         int prev = exp - gain;
         D2AMpMenuRankMark::sInstance->fn_804B47E0(prev, n);
         mCC[n] = prev;
-        if (lbl_8087F610->m610.mTable.GetNext_unk(prev) > 0) {
-            int base = fn_805075C4(&lbl_8087F610->m610.mTable, prev)->m04;
-            int next = lbl_8087F610->m610.mTable.GetNext_unk(prev);
+        if (lbl_8087F610->m610.GetNext_unk(prev) > 0) {
+            int base = fn_805075C4(&lbl_8087F610->m610, prev)->mExp;
+            int next = lbl_8087F610->m610.GetNext_unk(prev);
 #define MAX_UNK(a, b) ((a) > (b) ? (a) : (b))
 #define MIN_UNK(a, b) ((a) < (b) ? (a) : (b))
             mD8[n] = MIN_UNK(MAX_UNK(1.0f - (float)(base - exp) / (float)next, 0.0f), 1.0f);
@@ -686,7 +686,7 @@ void D2AMpMenuResult::fn_804C7D7C() {
             } else {
                 exp = slot->m30 + gain;
             }
-            int max = fn_80507764(&lbl_8087F610->m610.mTable, exp);
+            int max = fn_80507764(&lbl_8087F610->m610, exp);
             if (exp > max) {
                 int over = exp - max;
                 exp = max;

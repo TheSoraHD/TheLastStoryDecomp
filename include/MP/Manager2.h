@@ -416,25 +416,6 @@ struct PPList_unk : public PPListImp_unk {
 };
 // inferred: level data of MP::Manager2 (0x8C bytes at +0x610, given to fn_805076F8 and fn_80507310); it starts
 // with the level table (count and array freed with delete[] by the destructor); names invented
-struct PPLevelTable_unk : public MpLevelTable_unk {
-    PPLevelTable_unk() {
-        m00 = 0;
-        m04 = 0;
-    }
-    ~PPLevelTable_unk() {
-        if (m04 != 0) {
-            delete[] m04;
-        }
-        m04 = 0;
-        m00 = 0;
-    }
-};
-struct PPLevelData_unk {
-    // inferred: the constructor clears the whole object after the table (0x804D0328)
-    PPLevelData_unk() { memset(this, 0, sizeof(PPLevelData_unk)); }
-    PPLevelTable_unk mTable;
-    unsigned char m08[0x8C - 0x8];
-};
 // inferred: request of the network thread (0x28 bytes at 0x99C0); names invented
 struct PPThreadRequest_unk {
     PPThreadRequest_unk() : m00(0), m04(0) {
@@ -759,7 +740,7 @@ struct Manager2 : public atn::Task {
     int m604;
     int m608;
     int m60C;
-    PPLevelData_unk m610;             // inferred: object given to fn_805076F8
+    MpLevelTable_unk m610;             // inferred: object given to fn_805076F8
     int m69C;                         // inferred: start of the data given to fn_805061C8
     PPEntry104_unk m6A0[32];
     PPEntry44_unk m2720[6];
