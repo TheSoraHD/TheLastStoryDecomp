@@ -2357,7 +2357,7 @@ int BattleTask::fn_800FAB80(CharaTask* attacker, HitInfo_unk* data, int id, cons
             msg.mType = power;
             msg.mDir = d;
             msg.mPos = *pos;
-            *(HitInfo_unk**)msg.m2C = data; // inferred: the hit data of the bullet
+            msg.mSkill = data; // inferred: the hit data of the bullet
             msg.mSender = attacker;
             switch (gimmick->m50) {
             case 1:

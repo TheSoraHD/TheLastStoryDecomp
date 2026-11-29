@@ -597,7 +597,7 @@ void Bullet::fn_80110858(atn::ColliResult_unk* res) {
             msg.mType = power;
             msg.mDir = back;
             msg.mPos = res->m10;
-            *(HitInfo_unk**)msg.m2C = m68;
+            msg.mSkill = m68;
             msg.mSender = m88;
             GimmickCommon* gimmick = (GimmickCommon*)res->m38->m0C;
             switch (gimmick->m50) {

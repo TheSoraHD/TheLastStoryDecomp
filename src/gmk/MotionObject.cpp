@@ -37,20 +37,6 @@ struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
 extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
                            unsigned int mask, void* ignore, int arg7); // inferred: ray test
-// inferred: views of the hit message (names invented)
-struct MotionHitSrc_unk {
-    unsigned char m00[0x48];
-    int m48;
-};
-struct MotionHitSkill_unk {
-    unsigned char m00[0x04];
-    int mId;
-};
-struct MotionHitMsg_unk {
-    unsigned char m00[0x28];
-    MotionHitSrc_unk* mSrc;     // 0x28
-    MotionHitSkill_unk* mSkill; // 0x2C
-};
 
 inline void PlayEfp_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
     atn::Vector3 pos;
@@ -457,14 +443,14 @@ int MotionObject::vf44(GimmickHitMsg_unk* msg) {
         return 0;
     }
     if (mId == 28120) {
-        MotionHitMsg_unk* hit = (MotionHitMsg_unk*)msg;
-        if (hit->mSrc == 0 || hit->mSrc->m48 != 0) {
+        GimmickHitMsg_unk* hit = msg;
+        if (hit->mSender == 0 || hit->mSender->mType != 0) {
             return 0;
         }
         if (hit->mSkill == 0) {
             return 0;
         }
-        if (hit->mSkill->mId != 0xCD && hit->mSkill->mId != 2000) {
+        if (hit->mSkill->m04 != 0xCD && hit->mSkill->m04 != 2000) {
             return 0;
         }
     }

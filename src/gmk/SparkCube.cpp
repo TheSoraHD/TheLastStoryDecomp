@@ -49,24 +49,6 @@ struct SparkRes_unk {
     unsigned char m34[0x50 - 0x34];
     const char* mNames[1]; // 0x50
 };
-// inferred: views of the hit message (names invented)
-struct SparkHitSrc_unk {
-    unsigned char m00[0x48];
-    int m48; // inferred: kind (2 hits the cube outside the arena)
-};
-struct SparkHitSkill_unk {
-    unsigned char m00[0x04];
-    int mId;
-    unsigned char m08[0x3C - 0x08];
-    int m3C; // inferred: level
-    unsigned char m40[0xAC - 0x40];
-    unsigned int mFlags; // 0xAC
-};
-struct SparkHitMsg_unk {
-    unsigned char m00[0x28];
-    SparkHitSrc_unk* mSrc;     // 0x28
-    SparkHitSkill_unk* mSkill; // 0x2C
-};
 
 // inferred: inlined here (the local static is shared with the out-of-line copy in CharaTask.cpp)
 inline CharaListeners_unk* fn_8014F8F4() {
@@ -376,20 +358,20 @@ int SparkCube::vf44(GimmickHitMsg_unk* msg) {
         return 0;
     }
     if (mId != 48000) {
-        SparkHitMsg_unk* hit = (SparkHitMsg_unk*)msg;
-        if (hit->mSrc == 0 || (hit->mSrc->m48 != 2 && lbl_8087F610 == 0)) {
+        GimmickHitMsg_unk* hit = msg;
+        if (hit->mSender == 0 || (hit->mSender->mType != 2 && lbl_8087F610 == 0)) {
             return 0;
         }
-        SparkHitSkill_unk* skill = hit->mSkill;
+        HitInfo_unk* skill = hit->mSkill;
         if (skill != 0) {
-            switch (skill->mId) {
+            switch (skill->m04) {
             case 0x785:
             case 0x78D:
             case 0x78E:
             case 0x78F:
                 return 0;
             }
-            if ((skill->mFlags & 0x2000000) == 0x2000000) {
+            if ((skill->mAC & 0x2000000) == 0x2000000) {
                 return 0;
             }
             if (skill->m3C < 2) {

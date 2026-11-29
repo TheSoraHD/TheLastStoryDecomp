@@ -482,7 +482,7 @@ int WaitObject::vf44(GimmickHitMsg_unk* msg) {
         if (t->mState != StateOf_unk(this) || t->mType != 5 || GetColli_unk(StateOf_unk(this)) == 0) {
             continue;
         }
-        WaitHitBullet_unk* hit = *(WaitHitBullet_unk**)&msg->m2C[0];
+        WaitHitBullet_unk* hit = (WaitHitBullet_unk*)msg->mSkill;
         if (hit == 0 || (float)hit->mPower < ((WaitArea_unk*)t->m08)->mRadius) {
             continue;
         }
