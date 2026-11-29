@@ -102,7 +102,7 @@ AudioDevice::AudioDevice()
 }
 
 AudioDevice::~AudioDevice() {
-    this->fn_80047628();
+    fn_80047628();
     delete[] lbl_8087EE88;
     lbl_8087EE88 = 0;
     delete[] lbl_8087EE8C;
@@ -122,7 +122,7 @@ extern "C" unsigned char SCGetSoundMode();
 // inferred: initializes the device with the sound archive `path`
 int AudioDevice::fn_80046EE0(const char* path) {
     if (m04 != 0) {
-        this->fn_80047628();
+        fn_80047628();
     }
     m91C.m00 = fn_8006BA6C();
     m91C.mPath = path;
@@ -144,7 +144,7 @@ int AudioDevice::fn_80046EE0(const char* path) {
     std::string ids(file);
     fn_8006AD24(ids, std::string("rsid.csv"));
     if (fn_8006AA20(ids.c_str()) != 0) {
-        this->fn_8004A3FC(ids.c_str());
+        fn_8004A3FC(ids.c_str());
     }
     mArchive.Open(file.c_str());
     unsigned long size = mArchive.mHeaderSize;
@@ -168,7 +168,7 @@ int AudioDevice::fn_80046EE0(const char* path) {
     m364.Setup(reinterpret_cast<const nw4r::snd::SoundArchive*>(&mArchive), m390, size3d);
     m364.mMaxPriorityReduction = 0x20;
     m364.SetEngine(reinterpret_cast<nw4r::snd::Sound3DEngine*>(&m900));
-    this->fn_80047B54(0x2D5000);
+    fn_80047B54(0x2D5000);
     unsigned char mode = SCGetSoundMode();
     if (mode == 0) {
         nw4r::snd::detail::AxManager::GetInstance().SetOutputMode(nw4r::snd::OUTPUT_MODE_MONO);
@@ -185,7 +185,7 @@ int AudioDevice::fn_80046EE0(const char* path) {
 // inferred: shuts the device down
 void AudioDevice::fn_80047628() {
     UnloadBanks_unk();
-    this->fn_80047B54(0);
+    fn_80047B54(0);
     mPlayer.Shutdown();
     mArchive.Close();
     AudioDevice::Free_unk(m194);
@@ -251,7 +251,7 @@ void AudioDevice::fn_80047D20() {
         return;
     }
     if (m408 != 0) {
-        this->fn_8004A1D4(0);
+        fn_8004A1D4(0);
         mReverb.ReleaseWorkBuffer();
     }
     AudioDevice::Free_unk(m8C4);
@@ -732,7 +732,7 @@ void AudioDevice::fn_80049E54(const ReverbPreset_unk* preset) {
 
 // inferred: removes the reverb presets
 void AudioDevice::fn_8004A03C() {
-    this->fn_8004A1D4(0);
+    fn_8004A1D4(0);
     m8AC.clear();
     m8C8 = 0;
     m8BC = 0;
