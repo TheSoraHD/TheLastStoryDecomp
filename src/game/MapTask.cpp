@@ -330,9 +330,9 @@ int MapTask::vf0C() {
                 MapPartsRain* rain = area->mRainPart;
                 if (rain != 0) {
                     if (rain->mOn != 0) {
-                        count = count > rain->mCount ? count : rain->mCount;
+                        count = count > rain->mRain.mCount ? count : rain->mRain.mCount;
                     } else {
-                        rain->mCount = Clamp_unk(0, lbl_8087E0D8, lbl_8087E0DC);
+                        rain->mRain.mCount = Clamp_unk(0, lbl_8087E0D8, lbl_8087E0DC);
                     }
                     area->mRainPart->fn_800D246C(0);
                     if (mNextArea != 0) {
@@ -346,7 +346,7 @@ int MapTask::vf0C() {
                 MapArea* area = mNextArea->mAreas[j];
                 if (area->mRainPart != 0) {
                     area->mRainPart->mOn = 1;
-                    area->mRainPart->mCount = Clamp_unk(count, lbl_8087E0D8, lbl_8087E0DC);
+                    area->mRainPart->mRain.mCount = Clamp_unk(count, lbl_8087E0D8, lbl_8087E0DC);
                     area->mRainPart->fn_804948D8();
                     area->mRainPart->fn_800D246C(0);
                 }

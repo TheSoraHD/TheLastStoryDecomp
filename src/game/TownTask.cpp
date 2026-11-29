@@ -166,14 +166,14 @@ void TownTask::vf10() {
         }
         if (mNextArea != 0) {
             for (unsigned int j = 0; j < mNextArea->mAreas.size(); j++) {
-                MapPartsRain::Box_unk box = mNextArea->mAreas[j]->mRainPart->mBox;
-                MapPartsRain::Box_unk old = box;
+                atn::RainBox_unk box = mNextArea->mAreas[j]->mRainPart->mRain.mArea;
+                atn::RainBox_unk old = box;
                 atn::Vector3 size = box.mMax - box.mMin;
                 box.mMin = m168 - size * 0.5f;
                 box.mMax = m168 + size * 0.5f;
                 box.mMin.y = old.mMin.y;
                 box.mMax.y = old.mMax.y;
-                mNextArea->mAreas[j]->mRainPart->mBox = box;
+                mNextArea->mAreas[j]->mRainPart->mRain.mArea = box;
             }
         }
     }

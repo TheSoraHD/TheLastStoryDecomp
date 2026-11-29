@@ -8,18 +8,6 @@
 
 class MapPartsRain : public MapPartsBase {
 public:
-    // inferred: RGBA colour read from the CSV
-    struct Color_unk {
-        float r, g, b, a;
-    };
-    // inferred: two corners of the rain volume
-    struct Box_unk {
-        Box_unk() {}
-        Box_unk(const atn::Vector3& a, const atn::Vector3& b) : mMin(a), mMax(b) {}
-        atn::Vector3 mMin;
-        atn::Vector3 mMax;
-    };
-
     MapPartsRain(atn::Task* parent, int type, atn::CsvTab* csv); // 0x8049CE40
     virtual ~MapPartsRain();
     virtual int vf0C();
@@ -38,16 +26,7 @@ public:
     }
 
     int mOn;          // 0x50
-    atn::Rain mRain;  // 0x54
-    atn::Vector3 mDir;         // 0x68
-    Color_unk mColor; // 0x74
-    Box_unk mBox;     // 0x84
-    int mCount;       // 0x9C
-    float mSpeedMin;  // 0xA0
-    float mSpeedMax;  // 0xA4
-    float mSize;      // 0xA8
-    float mLength;    // 0xAC
-    float mLengthV;   // 0xB0
+    atn::Rain mRain;  // 0x54: direction, colour, box, count, speeds, size and lengths of the CSV
     int mB4;
 };
 
