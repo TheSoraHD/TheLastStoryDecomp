@@ -25,15 +25,9 @@ inline void SetPaneText_unk(void* layout, const char* name, const wchar_t* text)
     fn_801FEE08(layout, fn_800DC6B4(name), text);
 }
 
-// inferred: item lookups (Inventory::instance_ is probably the inventory); names unknown (as in CharaSub_unk.cpp)
-struct ItemList_unk {
-    int m00;
-    unsigned int mCount;
-    int* mIds;
-};
 class GameTask;
 extern "C" GameTask* lbl_8087F430;
-extern "C" ItemList_unk* fn_8020787C(int id);
+#include "db/ArrowSet_unk.h"
 extern "C" SkillParam_unk* fn_80219EB4(); // inferred: skill/bullet table (db/SkillParam_unk)
 extern "C" int fn_80219EBC();
 extern "C" int fn_804444E8(Inventory* inventory, int id);
@@ -130,8 +124,8 @@ void CrossbowMenuTask::fn_801E9544() {
     }
     m4C.mSize = 0;
     m160 = 1;
-    ItemList_unk* list = fn_8020787C(((GameTask*)lbl_8087F430)->fn_80370174(100));
-    if (list == 0 || list->mCount == 0) {
+    ArrowSetEntry_unk* list = fn_8020787C(((GameTask*)lbl_8087F430)->fn_80370174(100));
+    if (list == 0 || list->mValues.mSize == 0) {
         m4C.push_back(m158);
         for (int i = 0; i < fn_80219EBC(); i++) {
             int id = Inventory::Order()->fn_804446BC(5, fn_80219EB4()[i].mId);
@@ -143,8 +137,8 @@ void CrossbowMenuTask::fn_801E9544() {
         m4C.push_back(lbl_8087DAA0);
     } else {
         int found = 0;
-        for (unsigned int i = 0; i < list->mCount; i++) {
-            const int& id = list->mIds[i];
+        for (unsigned int i = 0; i < (unsigned int)list->mValues.mSize; i++) {
+            const int& id = list->mValues.mData[i];
             if (m158 == id) {
                 Insert_unk(m4C, 0, id);
                 found = 1;

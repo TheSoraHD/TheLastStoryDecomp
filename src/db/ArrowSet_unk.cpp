@@ -14,12 +14,7 @@ extern "C" atn::Loader* lbl_8087F518;
 extern "C" void* fn_8046DC5C(atn::Loader* mgr, const char* path, unsigned long* size, int align);
 extern "C" void fn_8046DD20(atn::Loader* mgr, void* data);
 
-// inferred: one row of /boot/arrow_set.csv (0xC bytes): an id and the list of numbers that
-// follow it (constructor fn_802077F8 and destructor fn_80207808 are the implicit ones)
-struct ArrowSetEntry_unk {
-    int mId;
-    atn::SimpleArray<int> mValues;
-};
+#include "db/ArrowSet_unk.h"
 
 // inferred: the destructor of the local list tests `this` three times (one level more than a
 // plain std::vector)
