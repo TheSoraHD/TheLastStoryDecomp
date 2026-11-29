@@ -52,11 +52,6 @@ struct HitInfo_unk;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet data by id
 extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
-// inferred: link of the character lists of the managers (CharaTask + 0x14AC)
-struct BrazierCharaNode_unk {
-    unsigned char m0000[0x14AC];
-    CharaTask* mNext;
-};
 // inferred: name invented
 inline PPPlayer_unk* GetArenaEntry_unk(int i) {
     MP::Manager2* arena = lbl_8087F610;
@@ -458,7 +453,7 @@ int Brazier::fn_80407E8C() {
         return 0;
     }
     if (lbl_8087F8A0 != 0) {
-        for (CharaTask* chara = lbl_8087F8A0->mHead; chara != 0; chara = ((BrazierCharaNode_unk*)chara)->mNext) {
+        for (CharaTask* chara = lbl_8087F8A0->mHead; chara != 0; chara = static_cast<PlayerTask*>(chara)->mNext) {
             if (!chara->IsFlag_unk(4)) {
                 atn::Vector3 d1 = pos - chara->mPos;
                 if (PSVECSquareMag(&d1) < r * r) {
@@ -473,7 +468,7 @@ int Brazier::fn_80407E8C() {
     }
     if (EnemyManager::sInstance != 0) {
         for (CharaTask* chara = EnemyManager::sInstance->mHead; chara != 0;
-             chara = ((BrazierCharaNode_unk*)chara)->mNext) {
+             chara = static_cast<EnemyTask*>(chara)->mNext) {
             if (chara->CanAct_unk()) {
                 atn::Vector3 d1 = pos - chara->mPos;
                 if (PSVECSquareMag(&d1) < r * r) {

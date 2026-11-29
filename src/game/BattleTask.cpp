@@ -5043,13 +5043,8 @@ void BattleTask::fn_80105510(int value) {
     }
 }
 
-// inferred: next character of the FriendManager list (as game/AiTarget.cpp); names invented
-struct BattleFriendNode_unk {
-    unsigned char m0000[0x14AC];
-    BattleCharaTask* mNext;
-};
 inline BattleCharaTask* NextFriend_unk(BattleCharaTask* chara) {
-    return ((BattleFriendNode_unk*)chara)->mNext;
+    return static_cast<PlayerTask*>(chara)->mNext; // inferred: the friends are PlayerTask
 }
 
 // inferred: draws the target lines of the frame (option SetConfig::mBattleDrawHateLine: 1 only while the leader

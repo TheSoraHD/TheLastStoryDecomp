@@ -41,11 +41,6 @@ extern "C" void fn_80088724(void* group, const char* name, atn::Vector3* value, 
 extern "C" void fn_80087994(void* group, const char* name, int* value, void* func, void* arg);
 extern "C" void fn_8008771C(void* group, const char* name, float* value, float min, float max, float step, void* func,
                             void* arg);
-// inferred: next character of the player and friend lists (0x14AC)
-struct LeafCharaNode_unk {
-    unsigned char m0000[0x14AC];
-    CharaTask* mNext;
-};
 
 // inferred: debug switches (names invented)
 static int sUpdate = 1;
@@ -315,7 +310,7 @@ void Leaf::fn_80401BF0() {
     }
     if (FriendManager::sInstance != 0) {
         for (CharaTask* chara = FriendManager::sInstance->fn_8036554C(); chara != 0;
-             chara = ((LeafCharaNode_unk*)chara)->mNext) {
+             chara = static_cast<PlayerTask*>(chara)->mNext) {
             if (chara->CanAct_unk()) {
                 fn_80401E50(chara);
             }
