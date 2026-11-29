@@ -41,7 +41,8 @@ extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 extern "C" atn::SoundRef fn_80117228(int id); // inferred: plays a system sound effect
 extern "C" GameTask* lbl_8087F430;
 class TownTask;
-extern "C" TownTask* lbl_8087FA20; struct Xsca_unk {
+extern "C" TownTask* lbl_8087FA20; // inferred: town task
+struct Xsca_unk {
     XsfCurveSet_unk* fn_805BDCBC(unsigned int index);
 };
 

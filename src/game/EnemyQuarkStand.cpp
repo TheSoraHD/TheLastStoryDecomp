@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "atn/EffectManager.h"
 #include "atn/XsfCurveSet_unk.h"
 #include "atn/RenderSetting_unk.h"
 #include "game/EnemyQuarkStand.h"
@@ -77,32 +78,19 @@ inline void SetCameraLook_unk(GameCamera& camera, const atn::Vector3& pos, bool 
 extern "C" GameTask* lbl_8087F430;
 extern "C" GameTask* fn_80121F00(); // inferred: field accessor
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: 2D sound
-// inferred: effect manager (lbl_8087F3C0) and its methods (as in game/EnemyTasha.cpp)
-struct EffectMgr_unk {
-    unsigned char m00[0xB8];
-    int mB8;
-};
-extern "C" EffectMgr_unk* lbl_8087F3C0;
-namespace atn {
-// inferred: effect manager (atn/EffectManager.cpp); only the member called here is declared
-class EffectManager {
-public:
-    void fn_8023A254(unsigned int owner, int group, float rate); // inferred: speed of the effects
-};
-} // namespace atn
+extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" void fn_80239DAC(EffectMgr_unk* mgr, void* owner, int id, int arg); // inferred: stops an effect
 extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 BattleTask* fn_8013A194(); // inferred: bullet manager (returns lbl_8087F048)
 extern "C" atn::EffFile* fn_800EFD04(int id); // inferred: effect resources of a bullet
 extern "C" atn::EfpFile* fn_800EFDA0(int id);
 extern "C" float fn_800F8524(const float* a, const float* b, float t); // inferred: lerp of two floats
-extern "C" EffectMgr_unk* fn_800F7FA0(); // inferred: returns lbl_8087F3C0
-extern "C" void fn_800F7FA8(EffectMgr_unk* mgr, void* owner, int arg); // inferred: fn_80232B7C(owner, arg)
-extern "C" void fn_8023A680(EffectMgr_unk* mgr, atn::EffFile* res, int arg2, int arg3, void* mtx, int arg5,
+extern "C" atn::EffectManager* fn_800F7FA0(); // inferred: returns lbl_8087F3C0
+extern "C" void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int arg); // inferred: fn_80232B7C(owner, arg)
+extern "C" void fn_8023A680(atn::EffectManager* mgr, atn::EffFile* res, int arg2, int arg3, void* mtx, int arg5,
                             int arg6, int arg7, int arg8, int arg9, int arg10, float scale);
-extern "C" void fn_80276AE4(EffectMgr_unk* mgr, atn::EfpFile* efp, void* model, const atn::Vector3* pos,
+extern "C" void fn_80276AE4(atn::EffectManager* mgr, atn::EfpFile* efp, void* model, const atn::Vector3* pos,
                             const atn::Vector3* rot, int a, int b, int c, float scale);
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume); // 3D sound
@@ -111,7 +99,7 @@ struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
 extern "C" int fn_8004ED34(void* colli, void* result, const atn::Vector3* from, const atn::Vector3* to,
                            unsigned int mask, void* ignore, int arg7); // inferred: segment test
-extern "C" void fn_8023A108(EffectMgr_unk* mgr, void* owner, int id, int arg); // inferred: effect fade
+extern "C" void fn_8023A108(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: effect fade
 extern "C" GameUI* lbl_8087F490; // inferred: game UI
 // inferred: the stuck control keeps the action to run at its end (boost::function at +0x24; name
 // invented)
@@ -132,7 +120,7 @@ extern "C" int fn_8020EF80(void* item); // inferred: item id
 // inferred: weak copy of an accessor of game/EnemyQuarkSecond (bit 31 of the word at 8 of a model
 // part); name kept
 extern "C" void fn_80338CDC(void* part, int on);
-extern "C" void fn_8023A8B4(EffectMgr_unk* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
+extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const struct QColor_unk& color, int arg7,
                             int arg8, int arg9, float scale);
 // inferred: color as four floats (as Color4f_unk of game/EnemyTrista.cpp)
@@ -1916,7 +1904,7 @@ inline void QuarkPlayEffectAt_unk(atn::EfpFile* efp, atn::Model* model) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    EffectMgr_unk* mgr = lbl_8087F3C0;
+    atn::EffectManager* mgr = lbl_8087F3C0;
     fn_8023A8B4(mgr, efp, model, 0, lbl_807C7030, lbl_807C7030, color, -1, -1, 1, 1.0f);
 }
 
@@ -2531,11 +2519,11 @@ void EnemyQuarkStand::vf98() {
     }
     mMotion.fn_8009373C("op_01_horn_l", 0);
     mMotion.fn_8009373C("op_01_hornlight_l", 0);
-    lbl_8087F3C0->mB8 = 2;
+    lbl_8087F3C0->mSystem.mLayer = 2;
     fn_80232B7C(m121C.get(), 0);
     QuarkPlayEffect_unk(m121C.get(), &mMotion);
     QuarkPlayEffect_unk(&m1618, &mMotion);
-    lbl_8087F3C0->mB8 = 0;
+    lbl_8087F3C0->mSystem.mLayer = 0;
     mFlag18 = 1;
 }
 
