@@ -20,25 +20,15 @@
 extern "C" GameConfig_unk* lbl_8087F0A8;
 
 extern "C" GameTask* lbl_8087F430;
-extern "C" float fn_800A6BDC(void* tree); // inferred: evaluates an atn::ParseTree
+extern "C" float fn_800A6BDC(const unsigned char* code); // inferred: evaluates a compiled atn::ParseTree
 
-// inferred: formula of one variable (an atn::ParseTree and the value of its variable); names
-// invented
-struct StatusCurve_unk {
-    int m00;
-    void* mTree;
-    float mX;
-    float Get(float x) {
-        mX = x;
-        return fn_800A6BDC(mTree);
-    }
-};
-// inferred: growth formulas of a character (fn_8020FCE8)
-struct StatusCurves_unk {
-    int m00;
-    StatusCurve_unk mCurves[6];
-};
-extern "C" StatusCurves_unk* fn_8020FCE8(int id);
+#include "db/GrowthParseGlobal.h"
+// inferred: value of a growth formula for a value of its variable (name invented)
+inline float GetCurve_unk(db::GrowthParse& curve, float x) {
+    curve.m08 = x;
+    return fn_800A6BDC(curve.m04.m00);
+}
+extern "C" db::GrowthEntry_unk* fn_8020FCE8(int id);
 extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
 extern "C" int fn_8021A8D0(HitInfo_unk* hit);
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
@@ -284,7 +274,7 @@ void CharaStatus::fn_8012C6D4(CharaParam_unk* param, int level, int arg, int id)
             total = MIN(999, MAX(1, level + arg));
         }
     }
-    StatusCurves_unk* curves = fn_8020FCE8(id);
+    db::GrowthEntry_unk* curves = fn_8020FCE8(id);
     if (curves == 0) {
         return;
     }
@@ -298,19 +288,19 @@ void CharaStatus::fn_8012C6D4(CharaParam_unk* param, int level, int arg, int id)
         }
         int over = MAX(0, total - cap);
         int lv = MIN(total, cap);
-        param->m84 = over * 50 + MAX(1, (int)curves->mCurves[5].Get(lv));
-        param->m00 = over * 3 + MAX(1.0f, curves->mCurves[0].Get(lv));
-        param->m08 = over * 3 + MAX(1.0f, curves->mCurves[2].Get(lv));
-        param->m04 = over * 3 + MAX(1.0f, curves->mCurves[1].Get(lv));
-        param->m0C = over * 3 + MAX(1.0f, curves->mCurves[3].Get(lv));
-        param->m94 = over * 3 + MAX(1, (int)curves->mCurves[4].Get(lv));
+        param->m84 = over * 50 + MAX(1, (int)GetCurve_unk(curves->m40, lv));
+        param->m00 = over * 3 + MAX(1.0f, GetCurve_unk(curves->m04, lv));
+        param->m08 = over * 3 + MAX(1.0f, GetCurve_unk(curves->m1C, lv));
+        param->m04 = over * 3 + MAX(1.0f, GetCurve_unk(curves->m10, lv));
+        param->m0C = over * 3 + MAX(1.0f, GetCurve_unk(curves->m28, lv));
+        param->m94 = over * 3 + MAX(1, (int)GetCurve_unk(curves->m34, lv));
     } else {
-        param->m84 = MAX(1, (int)curves->mCurves[5].Get(total));
-        param->m00 = MAX(1.0f, curves->mCurves[0].Get(total));
-        param->m08 = MAX(1.0f, curves->mCurves[2].Get(total));
-        param->m04 = MAX(1.0f, curves->mCurves[1].Get(total));
-        param->m0C = MAX(1.0f, curves->mCurves[3].Get(total));
-        param->m94 = MAX(1, (int)curves->mCurves[4].Get(total));
+        param->m84 = MAX(1, (int)GetCurve_unk(curves->m40, total));
+        param->m00 = MAX(1.0f, GetCurve_unk(curves->m04, total));
+        param->m08 = MAX(1.0f, GetCurve_unk(curves->m1C, total));
+        param->m04 = MAX(1.0f, GetCurve_unk(curves->m10, total));
+        param->m0C = MAX(1.0f, GetCurve_unk(curves->m28, total));
+        param->m94 = MAX(1, (int)GetCurve_unk(curves->m34, total));
     }
 }
 
