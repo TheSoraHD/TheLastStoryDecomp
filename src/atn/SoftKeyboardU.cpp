@@ -19,12 +19,7 @@ extern "C" int fn_804F7F18();
 
 extern "C" void fn_804A53D4(MenuCommonTask* menu, int a, void* b, const MP::MpRect_unk* rect, int c);
 
-// inferred: names of the players (see MP/D2AMpMenuFriend.cpp); only the name being entered
-struct SoftKeyboardPlayers_unk {
-    unsigned char m000[0x5F0];
-    wchar_t m5F0[1]; // inferred: name of the local player
-};
-extern "C" SoftKeyboardPlayers_unk* lbl_8087F628;
+#include "atn/net/Manager.h" // inferred: lbl_8087F628; the name of the local player is mFriendList.mName
 
 // inferred: camp message table (see game/MenuCommonTask.cpp); only the texts used here
 struct SoftKeyboardMsg_unk {
@@ -318,7 +313,7 @@ void SoftKeyboard::vf14() {
     sprintf(name, "cursor_%04d", m25B0 + 1);
     MpRect_unk rect = GetPaneRect_unk(m4C, name);
     fn_804A53D4(MenuCommonTask::sInstance, 0, 0, &rect, 0);
-    if (wcslen(lbl_8087F628->m5F0) == 0) {
+    if (wcslen(lbl_8087F628->mFriendList.mName) == 0) {
         SetPaneValue_unk(&m4C->mData.m10, "pos0017", 0, 1000.0f);
         SetPaneValue_unk(&m4C->mData.m10, "pos0007", 0, 1000.0f);
     } else {
@@ -456,7 +451,7 @@ void SoftKeyboard::fn_80505AB4() {
 }
 
 void SoftKeyboard::fn_80505BB8() {
-    if (wcslen(lbl_8087F628->m5F0) != 0) {
+    if (wcslen(lbl_8087F628->mFriendList.mName) != 0) {
         m25B8 = 0;
         fn_80117228(2);
         fn_80505418();
