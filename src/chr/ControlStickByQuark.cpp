@@ -2116,9 +2116,6 @@ extern "C" inline int fn_801A03F4(atn::ColliBase* obj) {
     return (obj->mFlags >> 1) & 1;
 }
 // inferred: the character owning the shape
-extern "C" inline CharaTask* fn_801A0400(atn::ColliBase* obj) {
-    return (CharaTask*)obj->m0C;
-}
 // inferred: rotation matrix from euler angles (weak copy 0x800109E0 of Event/Puppeteer_CharaTask.cpp)
 extern "C" inline atn::Matrix3x4 fn_800109E0(const atn::Vector3& rot) {
     atn::Matrix3x4 m;
@@ -2223,7 +2220,7 @@ int ControlReflectLaser::vf0C() {
         if ((fn_801404F8())->fn_8004ED34(&result, &from, &to, 6, mChara->GetColli_unk(), 0)) {
             atn::ColliBase* obj = result.m38;
             if (obj != 0 && fn_801A03F4(obj)) {
-                CharaTask* hit = fn_801A0400(result.m38);
+                CharaTask* hit = result.m38->fn_801A0400();
                 if (hit != 0 && hit->fn_8013A158() && hit->CanAct_unk()) {
                     fn_8013A194()->fn_800FAB80(mChara, fn_80219E6C(0x76F), fn_8013A194()->fn_800F8548(), &result.m04,
                                 &lbl_807C7030, 0, 0x1E, -1, -1, 0.0f, 1.0f);

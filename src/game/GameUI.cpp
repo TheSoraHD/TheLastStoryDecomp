@@ -1403,7 +1403,6 @@ inline int GameCamera::GetMode_unk() const {
 }
 extern "C" GameTask* fn_80121F00();                               // inferred: returns lbl_8087F430
 extern "C" GameCamera* fn_80122550(GameTask* field);   // inferred: &field->mCamera
-extern "C" int fn_80244CA0(atn::Task* table);                      // inferred: (flags >> 1) & 1
 
 extern "C" PPPlayer_unk* fn_804EB870(MP::Manager2* s); // inferred: local player
 extern "C" MP::Manager2* fn_800F7F90();                                 // inferred: returns lbl_8087F610
@@ -1438,7 +1437,6 @@ extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // i
 extern "C" FriendManager* fn_80323C2C();                    // inferred: FriendManager::sInstance
 extern "C" int fn_80267B20(CharaTask* chara);               // inferred: returns m55C
 extern "C" int fn_80267B28(CharaTask* chara);               // inferred: returns m560
-extern "C" atn::ColliCapsuleShape_unk* fn_80315644(atn::ColliCapsule* colli); // inferred: the capsule of colli (gmk/Cannonball.cpp)
 #include "chr/ControlWallUp.h"
 // inferred: control of the leader (chara + 0xF80; the aim of the bow is chr::ControlWallUp)
 extern "C" chr::ControlBase* fn_80318F90(CharaTask* chara);
@@ -1794,7 +1792,7 @@ void GameUI::fn_803D2A6C() {
                         if (m83C->GetFrame_unk() <= 0.0f) {
                             m83C->SetFrame_unk(1.0f);
                             if (fn_80121F00() != 0 && fn_80121F00()->fn_8013C504() != 0 &&
-                                fn_80244CA0(fn_80121F00()->fn_8013C504()) &&
+                                (fn_80121F00()->fn_8013C504())->fn_80244CA0() &&
                                 fn_80121F00()->fn_8013C504()->fn_803CC900() > 0) {
                                 mSeState = 1;
                                 mSeMask |= 0x10;
@@ -1826,7 +1824,7 @@ void GameUI::fn_803D2A6C() {
                     m844->MeltTask();
                     MtxPtr mtx = m764.m0C->GetModel_unk()->GetNodeMtx_unk("head");
                     atn::Vector3 pos(mtx != 0 ? ((atn::Matrix3x4*)mtx)->GetTrans_unk()
-                                              : fn_80315644(m764.m0C->GetColli_unk())->mEnd);
+                                              : (m764.m0C->GetColli_unk())->fn_80315644()->mEnd);
                     pos.y += 2.0f;
                     atn::Vector3 screen = fn_8008B964()->GetScreenPosition(pos);
                     if (screen.z >= 0.0f && screen.z <= 1.0f) {
@@ -1847,7 +1845,7 @@ void GameUI::fn_803D2A6C() {
                         if (m85C[i] != m764.m0C) {
                             MtxPtr mtx = m85C[i]->GetModel_unk()->GetNodeMtx_unk("head");
                             atn::Vector3 pos(mtx != 0 ? ((atn::Matrix3x4*)mtx)->GetTrans_unk()
-                                                      : fn_80315644(m85C[i]->GetColli_unk())->mEnd);
+                                                      : (m85C[i]->GetColli_unk())->fn_80315644()->mEnd);
                             pos.y += 2.0f;
                             atn::Vector3 screen = fn_8008B964()->GetScreenPosition(pos);
                             if (screen.z >= 0.0f && screen.z <= 1.0f) {
@@ -1963,7 +1961,7 @@ void GameUI::fn_803D2A6C() {
             atn::Vector3 headScreen;
             CharaTask* player = fn_8000DCF4(fn_8000D9E8());
             MtxPtr mtx = player->GetModel_unk()->GetNodeMtx_unk("head");
-            head = mtx != 0 ? ((atn::Matrix3x4*)mtx)->GetTrans_unk() : fn_80315644(player->GetColli_unk())->mEnd;
+            head = mtx != 0 ? ((atn::Matrix3x4*)mtx)->GetTrans_unk() : (player->GetColli_unk())->fn_80315644()->mEnd;
             head.y += 5.0f;
             atn::Vector3 tmp = fn_8008B964()->GetScreenPosition(head);
             headScreen = tmp;
@@ -2452,7 +2450,7 @@ void GameUI::fn_803D2A6C() {
                     GameUIEntry_unk* e = &m3F0[i];
                     CharaTask* c = (CharaTask*)e->m08;
                     MtxPtr mtx = c->GetModel_unk()->GetNodeMtx_unk("head");
-                    atn::Vector3 pos(mtx != 0 ? ((atn::Matrix3x4*)mtx)->GetTrans_unk() : fn_80315644(c->GetColli_unk())->mEnd);
+                    atn::Vector3 pos(mtx != 0 ? ((atn::Matrix3x4*)mtx)->GetTrans_unk() : (c->GetColli_unk())->fn_80315644()->mEnd);
                     pos.y += 5.0f;
                     atn::Vector3 screen = fn_8008B964()->GetScreenPosition(pos);
                     if (0.0f < screen.z && screen.z < 1.0f) {
@@ -2544,7 +2542,7 @@ void GameUI::fn_803D2A6C() {
                     CharaTask* c = nearChara[i];
                     if (c != 0) {
                         MtxPtr mtx = c->GetModel_unk()->GetNodeMtx_unk("head");
-                        head = mtx != 0 ? ((atn::Matrix3x4*)mtx)->GetTrans_unk() : fn_80315644(c->GetColli_unk())->mEnd;
+                        head = mtx != 0 ? ((atn::Matrix3x4*)mtx)->GetTrans_unk() : (c->GetColli_unk())->fn_80315644()->mEnd;
                         head.y += 5.0f;
                         atn::Vector3 tmp2 = fn_8008B964()->GetScreenPosition(head);
                         screen = tmp2;

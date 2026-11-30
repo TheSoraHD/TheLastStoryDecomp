@@ -95,6 +95,8 @@ struct ShadowMap_unk {
 // (game/main.cpp, game/HomeButton_unk.cpp, atn/Layer3D.cpp). One type for every file: do not add
 // another partial view of this object.
 struct GraphicsDevice_unk {
+    int fn_804A9E8C() { return mHeight; } // inferred: weak copy 0x804A9E8C
+    int fn_804A9E84() { return mWidth; } // inferred: weak copy 0x804A9E84
     // inferred: weak copies in game/GameUI.cpp (0x803D71BC, 0x803D71CC); names invented
     int GetWidth_unk() const { return mWidth; }
     int GetHeight_unk() const { return mHeight; }

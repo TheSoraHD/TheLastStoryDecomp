@@ -2,6 +2,7 @@
 # fullcheck.sh: ninja -k0, dollar2 + relabel of the units labelcheck lists, configure, ninja, regress/fuzzdrop/labelcheck against $REF (/home/claude/ref)
 cd /home/claude/thelaststorydecomp
 timeout 590 ninja -k 0 > ${TMPDIR:-/tmp}/nF.log 2>&1; grep FAILED ${TMPDIR:-/tmp}/nF.log | grep -v "build/SLSP01/ok\|main.dol" && exit 1
+python3 tools/decomp/mangfix.py --apply $(cat /home/claude/ref/units.txt) | tail -1
 python3 tools/decomp/dollar2.py $(cat /home/claude/ref/units.txt)
 python3 tools/decomp/labelcheck.py $(cat /home/claude/ref/units.txt) 2>&1 | awk '{print $1}' > ${TMPDIR:-/tmp}/lcu.txt
 echo "lc units: $(wc -l < ${TMPDIR:-/tmp}/lcu.txt)"

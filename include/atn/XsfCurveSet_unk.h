@@ -8,6 +8,7 @@
 #include "std/string.h"
 #include "std/tree.h"
 #include "std/new.h"
+#include "math/Vec.h" // atn::Vector3 (fn_8052C688, fn_8052C6A4)
 
 // inferred: segment of a game curve built from two keys (defined in atn/Bezier_unk.cpp)
 struct CurveSegment_unk {
@@ -208,6 +209,19 @@ struct XsfKeyMap_unk : public XsfKeyTreeL2_unk<Node> {
 // inferred: curve set: duration, a vector copied from the chunk header, the time range of the keys,
 // the name and 13 channels of keys
 struct XsfCurveSet_unk {
+    // inferred: weak copy 0x8052C6A4
+    atn::Vector3 fn_8052C6A4(float time) {
+        atn::Vector3 v;
+        fn_805BF410(time, &v.x, 7, 8, 9);
+        return v;
+    }
+    // inferred: weak copy 0x8052C688
+    atn::Vector3 fn_8052C688(float time) {
+        atn::Vector3 v;
+        fn_805BF410(time, &v.x, 1, 2, 3);
+        return v;
+    }
+    float fn_8052DECC() { return mEnd; } // inferred: weak copy 0x8052DECC
     typedef XsfKeyMap_unk<XsfKeyNode_unk> Channel_unk;
 
     XsfCurveSet_unk(const char* name);

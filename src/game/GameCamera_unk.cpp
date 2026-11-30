@@ -3511,9 +3511,6 @@ extern "C" inline int fn_80267B28(CharaTask* chara) {
 extern "C" inline ChaseManager* fn_803903C4() {
     return lbl_8087F098;
 }
-extern "C" inline int fn_803903CC(ChaseManager* mgr) {
-    return mgr->mState != 0;
-}
 // inferred: settings (lbl_8087F0A8) and field (lbl_8087F430) accessors of other files
 extern "C" GameConfig_unk* fn_800F52F8(); // inferred: returns lbl_8087F0A8
 extern "C" GameTask* fn_80121F00(); // inferred: returns lbl_8087F430
@@ -3765,7 +3762,7 @@ void GameCamera::fn_8038F52C(CharaTask* chara) {
             }
         } else if (fn_803830A0() && fn_800F52F8()->fn_80116BAC()->fn_801240B4(0x24)) {
             fn_80389838(9);
-        } else if (fn_803903C4() && fn_803903CC(fn_803903C4())) {
+        } else if (fn_803903C4() && (fn_803903C4())->fn_803903CC()) {
             fn_80389838(8);
         } else if (fn_80121F00() && fn_80121F00()->fn_8013C504()) {
             gs::CameraBox* box = fn_80121F00()->fn_8013C504()->fn_803C2048(chara);

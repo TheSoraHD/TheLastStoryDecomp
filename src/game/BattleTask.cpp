@@ -815,9 +815,6 @@ inline atn::Color::Color(unsigned int rgba) {
     b = 0.003921569f * (float)(rgba & 0xFF);
     a = 0.003921569f * (float)(rgba >> 24);
 }
-extern "C" inline HateConfig_unk* fn_800F8098(GameConfig_unk* config) {
-    return (HateConfig_unk*)&config->mTargetedNumDefault;
-}
 // inferred: translation matrix by value
 extern "C" inline atn::Matrix3x4 fn_800F80A8(const atn::Vector3* pos) {
     atn::Matrix3x4 m;
@@ -1621,21 +1618,21 @@ void BattleTask::fn_800F72F4(BattleCharaTask* chara, int arg) {
     switch (mode) {
     case 1:
         if (chara->GetStatus_unk()->fn_80134270()) {
-            color = atn::Color(fn_800F8098(fn_800F52F8())->mLineColorMagic);
+            color = atn::Color((fn_800F52F8())->fn_800F8098()->mLineColorMagic);
         } else if (chara->GetStatus_unk()->fn_80134250()) {
-            color = atn::Color(fn_800F8098(fn_800F52F8())->mLineColorArcher);
+            color = atn::Color((fn_800F52F8())->fn_800F8098()->mLineColorArcher);
         } else {
-            color = atn::Color(fn_800F8098(fn_800F52F8())->mLineColorSword);
+            color = atn::Color((fn_800F52F8())->fn_800F8098()->mLineColorSword);
         }
         if ((unsigned int)(static_cast<BattleCharaTask*>(chara)->GetM146C_unk() - 0x11) <= 1) {
-            color = atn::Color(fn_800F8098(fn_800F52F8())->mLineColorMagic);
+            color = atn::Color((fn_800F52F8())->fn_800F8098()->mLineColorMagic);
         }
         break;
     case 2:
-        color = atn::Color(fn_800F8098(fn_800F52F8())->mLineColorMagic);
+        color = atn::Color((fn_800F52F8())->fn_800F8098()->mLineColorMagic);
         break;
     default:
-        color = atn::Color(fn_800F8098(fn_800F52F8())->mLineColorNormal);
+        color = atn::Color((fn_800F52F8())->fn_800F8098()->mLineColorNormal);
         break;
     }
     marker->mMode = mode;
@@ -4665,7 +4662,7 @@ BattleChara_unk* BattleTask::fn_80103F60(CharaTask* chara) {
 // NONMATCHING: 98.2% - registers of the CanAct_unk flags at the top of the loop, the count of mCharas reloaded by
 // the inlined FindChara_unk, order of the loads of the linked character (rotation)
 void BattleTask::fn_80103FD4() {
-    HateConfig_unk* hate = fn_800F8098(lbl_8087F0A8);
+    HateConfig_unk* hate = lbl_8087F0A8->fn_800F8098();
     fn_80210220(lbl_8087F0A8->mParamIndex);
     if (m363B4 > 0) {
         m363B4--;

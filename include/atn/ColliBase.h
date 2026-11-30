@@ -14,6 +14,7 @@
 // atn_colli.cpp are emitted in reverse order and the weak destructors in this order).
 
 // inferred: nodes of the loaded collision data (defined in atn/atn_colli.cpp)
+class CharaTask;
 struct ColliObjNode_unk;
 struct ColliTreeNode_unk;
 
@@ -117,6 +118,7 @@ struct ColliTreeBounds_unk {
 // Layout from the constructor (0x80056DB8).
 class ColliBase {
 public:
+    CharaTask* fn_801A0400() { return (CharaTask*)m0C; } // inferred: weak copy 0x801A0400
     void fn_804D0090(int);
     void fn_80338CDC(int);
     ColliBase(int type);  // 0x80056DB8 (inlined in this TU's own constructors)
@@ -186,6 +188,7 @@ public:
 // The name is in the DOL (__vt__Q23atn12ColliCapsule, 0x80777630); layout from CharaTask (+0x5B8).
 class ColliCapsule : public ColliBase {
 public:
+    atn::ColliCapsuleShape_unk* fn_80315644() { return (atn::ColliCapsuleShape_unk*)&m3C; } // inferred: weak copy 0x80315644
     ColliCapsule() : ColliBase(1) {}
     virtual int vf0C(ColliResult_unk* results, int max, const ColliSphereShape_unk* sphere, unsigned int mask,
                      int arg);

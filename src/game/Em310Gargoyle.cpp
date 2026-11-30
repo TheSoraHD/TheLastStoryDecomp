@@ -104,9 +104,6 @@ int Em310Gargoyle::vf0C() {
 }
 
 // inferred: route point by 1-based index (first emitted here as fn_8030C190)
-extern "C" inline gs::MovePoint* fn_8030C190(GameScene* table, int index) {
-    return &table->m98.mData[index - 1];
-}
 
 // inferred: unit vector rotated around y (name invented, as Front_unk in game/Em203GreaterDaemon.cpp)
 inline atn::Vector3 GargoyleFront_unk(const float& angle) {
@@ -546,10 +543,10 @@ void Em310Gargoyle::fn_8030B92C() {
         next2 = start;
     }
     atn::Vector3 points[4];
-    points[0].Assign_unk(fn_8030C190(lbl_8087F430->m10D8, prev)->mPos);
-    points[1].Assign_unk(fn_8030C190(lbl_8087F430->m10D8, cur)->mPos);
-    points[2].Assign_unk(fn_8030C190(lbl_8087F430->m10D8, next)->mPos);
-    points[3].Assign_unk(fn_8030C190(lbl_8087F430->m10D8, next2)->mPos);
+    points[0].Assign_unk(lbl_8087F430->m10D8->fn_8030C190(prev)->mPos);
+    points[1].Assign_unk(lbl_8087F430->m10D8->fn_8030C190(cur)->mPos);
+    points[2].Assign_unk(lbl_8087F430->m10D8->fn_8030C190(next)->mPos);
+    points[3].Assign_unk(lbl_8087F430->m10D8->fn_8030C190(next2)->mPos);
     m1590 += m14C4 / (points[2] - points[1]).Length_unk();
     fn_8030B74C(points, m1590);
     if (m1590 >= 1.0f) {
@@ -704,7 +701,7 @@ void Em310Gargoyle::fn_8030C490() {
             m14B8 = 0;
         }
     }
-    atn::Vector3 end(fn_8030C190(table, ((GameScene*)fn_80121F00()->fn_8013C504())->fn_803C17FC(mData.m18))->mPos);
+    atn::Vector3 end(table->fn_8030C190(((GameScene*)fn_80121F00()->fn_8013C504())->fn_803C17FC(mData.m18))->mPos);
     atn::Vector3 endDiff = end - mPos;
     if (fn_801C3910(endDiff) < 20.0f) {
         fn_8030CF84(0);
@@ -776,7 +773,7 @@ void Em310Gargoyle::fn_8030CF84(int warp) {
         m158C = ((GameScene*)lbl_8087F430->m10D8)->fn_803C17FC(mData.m18);
         m1588 = start;
         m1590 = 0.0f;
-        mPos = fn_8030C190(lbl_8087F430->m10D8, start)->mPos;
+        mPos = lbl_8087F430->m10D8->fn_8030C190(start)->mPos;
         m15D0 = 0.0f;
         mMotion.m34C = 1;
         mMotion.mTracks[0].m0C = 1.0f;
@@ -804,7 +801,7 @@ void Em310Gargoyle::fn_8030D0D8() {
     m58C = 8;
     fn_8016E970(3);
     GameScene* table = lbl_8087F430->m10D8;
-    m1594 = fn_8030C190(table, m158C)->mPos;
+    m1594 = table->fn_8030C190(m158C)->mPos;
     m15A0 = mPos;
     m15AC = mPos + GargoyleFront_unk(mRot.y) * 150.0f;
     m15AC.y += 20.0f;

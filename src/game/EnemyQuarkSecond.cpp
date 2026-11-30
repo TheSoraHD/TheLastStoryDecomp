@@ -319,9 +319,6 @@ extern "C" inline float fn_801C3910(const atn::Vector3& v) {
 
 // inferred: weak copies of this file (also called by game/EnemyQuarkStand.cpp and others); names keep
 // the addresses
-extern "C" inline void fn_80339F14(EquipItemData* item, int flag) {
-    item->mFlags.mFlag = flag;
-}
 extern "C" inline EquipItemData** fn_80339F24(FixedArray_unk<EquipItemData*, 4>* items, int i) {
     return &items->mData[i];
 }
@@ -367,7 +364,7 @@ void EnemyQuarkSecond::vf10() {
             fn_8016E4C4(1);
             if (mMotion.GetMotionFrame(0) >= 54.0f && m14B4 == 0) {
                 fn_8028CFB8(fn_80122550(fn_80121F00()), 0x14, 0.0f, 10.0f);
-                fn_80339F14(*fn_80339F24(&m6A4, 0), 1);
+                (*fn_80339F24(&m6A4, 0))->fn_80339F14(1);
                 m14B4++;
             }
         }

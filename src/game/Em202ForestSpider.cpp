@@ -1439,7 +1439,6 @@ extern "C" void fn_800F8290(atn::Matrix3x4* mtx, float x, float y, float z);
 ColliManager_unk* fn_801404F8(); // inferred: collision world
 extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // inferred: dot product
 extern "C" int fn_801A03F4(atn::ColliBase* poly);           // inferred: the polygon belongs to a character
-extern "C" CharaTask* fn_801A0400(atn::ColliBase* poly);    // inferred: its character
 
 // inferred: updates the four threads: a caught character drags the tip; a free tip flies on, breaks the webs of
 // the gimmicks of type 1 it crosses and catches the character it hits; then the thread is stretched from the head
@@ -1498,7 +1497,7 @@ void Em202ForestSpider::fn_80279280() {
             atn::ColliResult_unk result;
             if ((fn_801404F8())->fn_8004ED34(&result, &from, &to, m1900, &mColli, 0) != 0) {
                 if (result.m38 != 0 && fn_801A03F4(result.m38)) {
-                    if (fn_801A0400(result.m38) == t->m88) {
+                    if (result.m38->fn_801A0400() == t->m88) {
                         t->m28.fn_801479E4(result.m10);
                         (fn_800F7FA0())->fn_80239DAC(t, 100, 1);
                         t->m04 = 1;

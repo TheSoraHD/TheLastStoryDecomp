@@ -7,6 +7,7 @@
 // inferred from __vt__7NpcTask (0x80794780)
 class NpcTask : public CharaTask {
 public:
+    NpcTask* fn_8052C65C() { return mNext; } // inferred: weak copy 0x8052C65C
     NpcTask(atn::Task* parent, void* data) : CharaTask(parent, 1, data), mNext(0), m1428(0), m142C(-1) {
         if (NpcManager::sInstance != 0) {
             mId = NpcManager::sInstance->NextId_unk();

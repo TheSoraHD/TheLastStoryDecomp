@@ -444,9 +444,6 @@ inline atn::Matrix3x4& CoffinRotZYX_unk(atn::Matrix3x4& m, const atn::Vector3& r
 }
 
 // inferred: the segment and radius of the capsule as a capsule shape (weak copy 0x80315644, as in gmk/Cannonball.cpp)
-extern "C" inline atn::ColliCapsuleShape_unk* fn_80315644(atn::ColliCapsule* colli) {
-    return (atn::ColliCapsuleShape_unk*)&colli->m3C;
-}
 // inferred: sets the owner of the next effects (weak copy; name keeps the address)
 
 void Em315Coffin::vf108() {
@@ -565,7 +562,7 @@ void Em315Coffin::vf108() {
                 }
                 if (frame >= 39.0f) {
                     HitInfo_unk* bullet;
-                    atn::ColliCapsuleShape_unk* capsule = fn_80315644(&mColli);
+                    atn::ColliCapsuleShape_unk* capsule = mColli.fn_80315644();
                     bullet = fn_80219E6C(m15D8.mId);
                     fn_8013A194()->fn_800FAB80(this, bullet, m14C8, &capsule->mStart, &lbl_807C7030, 0,
                                 30, -1, -1, 0.0f, 1.0f);

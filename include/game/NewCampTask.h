@@ -67,6 +67,7 @@ struct NewCampView_unk {
 // bytes, fn_8052A888). Members keep their offsets (names unknown).
 class NewCampTask : public atn::Task {
 public:
+    bool fn_8052DED4() { return m11F8 != 1; } // inferred: weak copy 0x8052DED4
     virtual ~NewCampTask(); // 0x8052B010
     virtual int vf0C();     // 0x8052B18C
     virtual void vf10();    // 0x8052BCFC

@@ -142,6 +142,15 @@ struct SwapTable_unk {
 };
 
 struct Material_unk {
+    unsigned int fn_804AC3D0() { return m00; } // inferred: weak copy 0x804AC3D0
+    // inferred: weak copy 0x80316F9C
+    void fn_80316F9C(const GXColor* c) {
+        mColor.r = c->r;
+        mColor.g = c->g;
+        mColor.b = c->b;
+        mColor.a = c->a;
+    }
+    GXColor fn_8000DD98() { return mColor; } // inferred: weak copy 0x8000DD98
     Material_unk(ShaderTex_unk* shader);
     ~Material_unk();
     // inferred: reads one material from `data` and returns the end of what it read

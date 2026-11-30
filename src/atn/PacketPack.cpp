@@ -602,7 +602,6 @@ extern "C" inline chr::CharaPart_unk** fn_80266FB4(FixedArray_unk<chr::CharaPart
 }
 #include "db/EquipParam_unk.h"
 extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);
-extern "C" int fn_80244CA0(void* game);
 extern "C" bool fn_800CB58C(atn::SoundRef* sound);
 extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int detach);
 extern "C" void fn_80506D94(void* obj, void* data, int size);
@@ -2079,7 +2078,7 @@ void MP::Manager2::vf10() {
             fn_804AE3BC()->fn_8050E094(-1, 0x1010, 0, 1);
         } else if (fn_804D6390(mgr) == 1) {
             fn_804FB470(mgr, 0x9E, 9);
-        } else if (mgr->mGame != 0 && fn_80244CA0(mgr->mGame) != 0) {
+        } else if (mgr->mGame != 0 && mgr->mGame->fn_80244CA0() != 0) {
             mgr->mGame->fn_80373118();
         }
         break;

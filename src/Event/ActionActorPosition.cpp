@@ -1733,7 +1733,7 @@ int ActionActorMaterial::vf08(Action* arg) {
     target.b = arg->GetParam_unk(5)->m04.f;
     ColorF_unk base = actor->m170[index];
     float now = arg->fn_805381C8()->m198;
-    GXColor diffuseGX = fn_8000DD98(model->fn_80094B6C(*name));
+    GXColor diffuseGX = (model->fn_80094B6C(*name))->fn_8000DD98();
     ColorF_unk diffuse(diffuseGX);
     GXColor ambientGX = model->fn_80094B6C(*name)->m1C;
     ColorF_unk ambient(ambientGX);
@@ -1879,7 +1879,7 @@ int ActionActorMaterial::vf0C(Action* arg, int phase) {
             done = 1;
         }
         if (done == 0) {
-            ColorF_unk diffuse(fn_8000DD98(model->fn_80094B6C(*name)));
+            ColorF_unk diffuse((model->fn_80094B6C(*name))->fn_8000DD98());
             int shown = model->fn_80093E90(fn_800DC6B4(*name));
             actor->m170[index] = diffuse;
             actor->m17C[index] = shown;

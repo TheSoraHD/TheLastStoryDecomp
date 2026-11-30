@@ -90,9 +90,6 @@ extern "C" inline void fn_8026607C(atn::EffectManager* mgr, atn::EfpFile* efp, a
     color.a = 1.0f;
     mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, arg, 1.0f);
 }
-extern "C" inline void fn_802660EC(CharaParam_unk* param, unsigned int flags) {
-    param->m9C &= ~flags;
-}
 extern "C" inline void fn_802660FC(CharaParam_unk* param, unsigned int flags) {
     param->m9C |= flags;
 }
@@ -682,7 +679,7 @@ void Em201ZanGurgFinal::vf10() {
         fn_8014C0B4(25, 0x1C0);
         fn_8014C0B4(26, 0x1C1);
     }
-    fn_802660EC(&mStatus.mParamB, 4);
+    mStatus.mParamB.fn_802660EC(4);
     if (mC58.mC0 == 0 || m14B8 == 0) {
         if (m14B8 == 0) {
             if (m58C == 6) {

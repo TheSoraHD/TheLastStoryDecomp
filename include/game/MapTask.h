@@ -32,6 +32,7 @@ class CsvTab;
 // Member names invented unless noted.
 class MapTask : public atn::Task {
 public:
+    void fn_8052ACD0(int type) { mType = type; } // inferred: weak copy 0x8052ACD0
     MapTask(atn::Task* parent, const char* path);             // 0x8049D7E4
     MapTask(atn::Task* parent, int type, int id, int subId); // 0x8049D974
     virtual ~MapTask();         // 0x8049DDD8

@@ -37,8 +37,5 @@ struct ColorF_unk {
 };
 
 // inferred: color of a material (weak copy 0x8000DD98)
-extern "C" inline GXColor fn_8000DD98(Material_unk* material) {
-    return material->mColor;
-}
 
 #endif

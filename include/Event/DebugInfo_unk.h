@@ -25,6 +25,7 @@ struct DebugInfoColumnDef_unk {
 
 // inferred: table of the debug display (0x18 bytes). Names invented.
 struct DebugInfoTable_unk {
+    void fn_8022492C() { mColumns.clear(); } // inferred: weak copy 0x8022492C
     DebugInfoTable_unk() : m00(0), m04(0), m14(0) {}
     void fn_80220168(const DebugInfoColumnDef_unk* defs, int count, int rows); // inferred: sets the columns
     int fn_8022051C(const DebugInfoColumn_unk& column); // inferred: adds a row at the top (0: wrong width)

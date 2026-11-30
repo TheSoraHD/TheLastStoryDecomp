@@ -30,6 +30,7 @@ public:
 
 class Task : public TaskBase {
 public:
+    int fn_80244CA0() { return (mFlags >> 1) & 1; } // inferred: weak copy 0x80244CA0
     Task(Task* parent); // 0x800D1D3C
     void fn_800D2494();
     void fn_800D2AD8();

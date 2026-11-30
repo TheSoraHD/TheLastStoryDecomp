@@ -53,9 +53,6 @@ extern "C" int fn_800DC12C(const char* s); // inferred: string to int
 extern "C" inline chr::ControlBase* fn_80318F90(CharaTask* chara) {
     return chara->mControl.get();
 }
-extern "C" inline void fn_80319998(chr::ControlReflectLaser* control) {
-    control->mDone = 1;
-}
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 
@@ -304,9 +301,6 @@ extern "C" inline void fn_80316E38(atn::Model* model, const atn::Matrix3x4* mtx)
     model->m54 = LaserMax3_unk(s);
 }
 // inferred: color of a material (weak copy 0x8000DD98 in Event/Puppeteer_CharaTask)
-extern "C" inline GXColor fn_8000DD98(Material_unk* material) {
-    return material->mColor;
-}
 // inferred: color as four floats (as in game/Em315Coffin.cpp; constructor from GXColor: weak copy 0x8000DD14
 // in Event/Puppeteer_CharaTask)
 struct ColorF_unk {
@@ -328,12 +322,6 @@ extern "C" inline void fn_8000DD14(ColorF_unk* c, const GXColor* g) {
     c->a = g->a / 255.0f;
 }
 // inferred: sets the color of a material (weak copy 0x80316F9C)
-extern "C" inline void fn_80316F9C(Material_unk* material, const GXColor* c) {
-    material->mColor.r = c->r;
-    material->mColor.g = c->g;
-    material->mColor.b = c->b;
-    material->mColor.a = c->a;
-}
 inline float LaserMaxF_unk(float a, float b) {
     return a > b ? a : b;
 }
@@ -404,29 +392,29 @@ void Em316LaserSphere::vf10() {
         }
         if (fn_80316F74(&mStatus) || mStatus.IsState_unk(0x800000) || mStatus.IsState_unk(0x1000000)) {
             Material_unk* material = mMotion.fn_80092954("em316_light");
-            GXColor g = fn_8000DD98(material);
+            GXColor g = material->fn_8000DD98();
             ColorF_unk c;
             fn_8000DD14(&c, &g);
             c.r = LaserMaxF_unk(0.2f, c.r - 0.1f);
             c.g = LaserMaxF_unk(0.2f, c.g - 0.1f);
             c.b = LaserMaxF_unk(0.2f, c.b - 0.1f);
             GXColor out = c.ToGX();
-            fn_80316F9C(material, &out);
+            material->fn_80316F9C(&out);
         } else {
             Material_unk* material = mMotion.fn_80092954("em316_light");
-            GXColor g = fn_8000DD98(material);
+            GXColor g = material->fn_8000DD98();
             ColorF_unk c;
             fn_8000DD14(&c, &g);
             c.r = LaserMinF_unk(0.6f, 0.1f + c.r);
             c.g = LaserMinF_unk(0.6f, 0.1f + c.g);
             c.b = LaserMinF_unk(0.6f, 0.1f + c.b);
             GXColor out = c.ToGX();
-            fn_80316F9C(material, &out);
+            material->fn_80316F9C(&out);
         }
         for (int i = 2; i >= 0; i--) {
             Material_unk* dst = models[i].GetModel_unk()->fn_80092954("em316_light");
-            GXColor col = fn_8000DD98(mMotion.fn_80092954("em316_light"));
-            fn_80316F9C(dst, &col);
+            GXColor col = (mMotion.fn_80092954("em316_light"))->fn_8000DD98();
+            dst->fn_80316F9C(&col);
         }
     }
     fn_80318720();
@@ -929,7 +917,7 @@ void Em316LaserSphere::fn_8031958C() {
     if (m14C0 > 90) {
         fn_80319C10();
         if (fn_80267B20(m15B4) == 6 && fn_80267B28(m15B4) == 0x8C) {
-            fn_80319998(static_cast<chr::ControlReflectLaser*>(fn_80318F90(m15B4)));
+            (static_cast<chr::ControlReflectLaser*>(fn_80318F90(m15B4)))->fn_80319998();
             m15B4 = 0;
         }
         (fn_800F7FA0())->fn_80239DAC(this, 1000, 1);
@@ -1060,7 +1048,7 @@ void Em316LaserSphere::fn_8031A484() {
     m154C = 1.5f * (g * dt);
     CharaTask* caught = m15B4;
     if (caught != 0 && caught->m55C == 6 && caught->m560 == 0x8C) {
-        fn_80319998(static_cast<chr::ControlReflectLaser*>(fn_80318F90(caught)));
+        (static_cast<chr::ControlReflectLaser*>(fn_80318F90(caught)))->fn_80319998();
         m15B4 = 0;
     }
     fn_800EB7A0();

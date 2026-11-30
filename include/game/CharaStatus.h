@@ -134,6 +134,7 @@ public:
 
 // inferred: block of parameters, twice in CharaStatusBase (0x28 and 0xE8); names invented
 struct CharaParam_unk {
+    void fn_802660EC(unsigned int flags) { m9C &= ~flags; } // inferred: weak copy 0x802660EC
     bool fn_801404E0(unsigned int flag); // inferred: accessor called out of line from CharaTask
     CharaParam_unk() : m00(0.0f), m04(0.0f), m08(0.0f), m0C(0.0f), m10(1.0f), m14(1.0f), m18(0.0f), m1C(0.0f),
                        m20(0), m24(0), m28(0.0f), m2C(0.0f), m30(0), m34(0) {

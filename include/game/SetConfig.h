@@ -15,6 +15,7 @@ struct SoundSettings_unk {
 // The member names come from the debug menu labels registered in fn_8057EAF0.
 class SetConfig {
 public:
+    int fn_8052C0E8() { return 0; } // inferred: weak copy 0x8052C0E8
     static void fn_8057E8C4(); // inferred: creates the instance
     static SetConfig* sInstance;
     SetConfig();

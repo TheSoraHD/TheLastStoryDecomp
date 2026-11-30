@@ -13,6 +13,7 @@ class ChaserGuard;
 // singleton kept in lbl_8087F098
 class ChaseManager : public atn::Task {
 public:
+    int fn_803903CC() { return mState != 0; } // inferred: weak copy 0x803903CC
     static ChaseManager* fn_801823A8(atn::Task* parent); // inferred: creates the instance
     ChaseManager(atn::Task* parent); // 0x80182418
     virtual ~ChaseManager();         // 0x801825F0

@@ -71,9 +71,6 @@ extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int l
 // inferred: small task flag helpers (weak copies 0x80244CA0, 0x80244CBC first used by vf0C). The empty
 // asserts (debug build only) count against the inline budget of vf0C (docs/auto-20261101d.md).
 #define NECRO_ASSERT_UNK(x) ((void)0)
-extern "C" inline int fn_80244CA0(atn::Task* task) {
-    return (task->mFlags >> 1) & 1;
-}
 extern "C" inline void fn_80244CBC(atn::D2A_Task* task, int repeat) {
     NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0);
     NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0);
@@ -347,8 +344,8 @@ int Em001Necromancer::vf0C() {
             m159C.LoadRequest(effect.c_str());
         }
     } else if (m15A8 == 1) {
-        if (fn_8013655C() == 0 && (m1438 == 0 || fn_80244CA0(m1438) != 0) && m1578.IsLoading() == 0 &&
-            m1590.IsLoading() == 0 && m159C.IsLoading() == 0 && fn_80244CA0(m15BC) != 0) {
+        if (fn_8013655C() == 0 && (m1438 == 0 || m1438->fn_80244CA0() != 0) && m1578.IsLoading() == 0 &&
+            m1590.IsLoading() == 0 && m159C.IsLoading() == 0 && m15BC->fn_80244CA0() != 0) {
             m15BC->fn_800D246C(0);
             m15BC->FreezeTask();
             fn_80244CBC(m15BC, 0);

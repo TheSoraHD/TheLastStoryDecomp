@@ -8,6 +8,7 @@ namespace chr {
 // inferred: the player reflects a laser with the shield (state 6, 0x8C; chr/ControlStickByQuark.cpp; Em316LaserSphere ends it with mDone)
 class ControlReflectLaser : public ControlBase {
 public:
+    void fn_80319998() { mDone = 1; } // inferred: weak copy 0x80319998
     virtual ~ControlReflectLaser();
     virtual int vf0C();
 
