@@ -11,7 +11,6 @@ extern "C" wchar_t* wmemcpy(wchar_t* dst, const wchar_t* src, unsigned long n);
 // costume menus (game/CosEditPalette_unk.cpp).
 
 // colour of the costume editor palette (db/PaletteTable_unk.cpp): atn::Color
-typedef atn::Color Color4f_unk;
 #include "db/PaletteTable_unk.h" // fn_8020BCEC: colour of the costume editor palette
 // inferred: "option" row of database/cosedit/option/*.csv (0x44 bytes)
 struct OptionPart_unk {
@@ -26,7 +25,7 @@ struct OptionColor_unk {
     ~OptionColor_unk() {} // inferred: weak copy 0x8056383C (chr/CharaEquip_unk.cpp)
     atn::FixedString_unk<0x20> mGroup; // inferred: texture group
     atn::FixedString_unk<0x20> mLayer;
-    Color4f_unk mColor;
+    atn::Color mColor;
     signed char mChannel; // inferred: 'R' 0, 'G' 1, other 2
     signed char mSlot;    // inferred: index in sColorSlots, -1 if none
     signed char m52;

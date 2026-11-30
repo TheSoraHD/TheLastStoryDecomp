@@ -18,9 +18,6 @@ extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float
 
 #include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
 extern "C" void fn_80232B7C(const void* owner, int group);
 
 namespace atn {
@@ -137,7 +134,7 @@ void Fireworks::vf10() {
         fn_80232B7C(this, 0);
         float scale = m90.x;
         atn::EffectManager* mgr = lbl_8087F3C0;
-        fn_8023A8B4(mgr, &mEfp[index], 0, 0, pos, m78, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, scale);
+        mgr->fn_8023A8B4(&mEfp[index], 0, 0, pos, m78, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, scale);
         fn_800C31F4(mSe[index].mStr, 0, -1, 1.0f);
         SetLightPos_unk(&mLight, atn::Vector2_unk(pos.x, pos.z));
         mFlashes.PushBack_unk(mPresets[index]);

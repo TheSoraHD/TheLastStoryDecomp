@@ -35,9 +35,6 @@ extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 // set around the spin effect, as in game/Em209SmallGolem.cpp)
 extern "C" atn::EffectManager* lbl_8087F3C0;
 #include "math/Color4f_unk.h"
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
@@ -113,7 +110,7 @@ inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: the motion of track 0 reached its end (frame read before the length; name invented)
@@ -592,7 +589,7 @@ void Em204MulueMp::vf104() {
                         color.g = 1.0f;
                         color.b = 1.0f;
                         color.a = 1.0f;
-                        fn_8023A8B4(lbl_8087F3C0, &m1530, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
+                        lbl_8087F3C0->fn_8023A8B4(&m1530, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
                     }
                     lbl_8087F3C0->mSystem.m78 = 0;
                     lbl_8087F3C0->mSystem.m7C = 0;
@@ -1157,7 +1154,7 @@ void Em204MulueMp::fn_802B6AF8(int arg) {
         color.b = 1.0f;
         color.a = 1.0f;
         atn::EffectManager* mgr = lbl_8087F3C0;
-        fn_8023A8B4(mgr, &m1530, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
+        mgr->fn_8023A8B4(&m1530, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
     }
     lbl_8087F3C0->mSystem.m78 = 0;
     lbl_8087F3C0->mSystem.m7C = 0;

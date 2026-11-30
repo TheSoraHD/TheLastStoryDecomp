@@ -46,9 +46,6 @@ extern "C" GameTask* fn_80121F00();
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 #include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, void* efp, atn::Model* model, void* node, const atn::Vector3& pos,
-                            const atn::Vector3& rot, const Color4f_unk& color, int arg7, int arg8, int arg9,
-                            float scale);
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
@@ -77,7 +74,7 @@ extern "C" inline void fn_80265804(CharaStatus* status, float value) {
     status->m2FC = value;
 }
 // inferred: plays an effect on the model (name invented)
-extern "C" inline void fn_8026607C(atn::EffectManager* mgr, void* efp, atn::Model* model, int arg) {
+extern "C" inline void fn_8026607C(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, int arg) {
     atn::Vector3 pos;
     atn::Vector3 rot;
     Color4f_unk color;
@@ -91,7 +88,7 @@ extern "C" inline void fn_8026607C(atn::EffectManager* mgr, void* efp, atn::Mode
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(mgr, efp, model, 0, pos, rot, color, -1, -1, arg, 1.0f);
+    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, arg, 1.0f);
 }
 extern "C" inline void fn_802660EC(CharaParam_unk* param, unsigned int flags) {
     param->m9C &= ~flags;
@@ -466,7 +463,7 @@ inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 inline void PlayMotion_unk(atn::Model* model, int motion, int loop, float speed) {
     model->m34C = 1;
@@ -2066,8 +2063,7 @@ void Em201ZanGurgFinal::fn_8026AC8C() {
         m14C4 = 2;
         atn::Vector3 pos = mPos + FrontR_unk(mRot) * 20.0f;
         fn_80232B7C(0, 0);
-        fn_8023A8B4(lbl_8087F3C0, &m160C, 0, 0, pos, lbl_807C7030, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1,
-                    3.0f);
+        lbl_8087F3C0->fn_8023A8B4(&m160C, 0, 0, pos, lbl_807C7030, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 3.0f);
         HitInfo_unk* data = fn_80219E6C(0x619);
         BattleTask* mgr = lbl_8087F048;
         mgr->fn_800FAB80(this, data, mgr->fn_800F8548(), &pos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
@@ -2438,7 +2434,7 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
                 HitInfo_unk* data = fn_80219E6C(0x61A);
                 fn_80232B7C(this, 1000);
                 Color4f_unk color(1.0f, 1.0f, 1.0f, 1.0f);
-                fn_8023A8B4(lbl_8087F3C0, &m157C, 0, 0, m1678, mRot, color, -1, -1, 1, 1.0f);
+                lbl_8087F3C0->fn_8023A8B4(&m157C, 0, 0, m1678, mRot, color, -1, -1, 1, 1.0f);
                 lbl_8087F048->fn_800FAB80(this, data, id, &m1678, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
                 fn_800C344C("SE_SP016_002", &to, 0, -1, 1.0f);
             }
@@ -2646,7 +2642,7 @@ void Em201ZanGurgFinal::fn_8026F9BC(const char* node) {
     int id = lbl_8087F048->fn_800F8548();
     HitInfo_unk* data = fn_80219E6C(0x616);
     fn_80232B7C(this, 1000);
-    fn_8023A8B4(lbl_8087F3C0, &m157C, 0, 0, pos, mRot, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(&m157C, 0, 0, pos, mRot, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
     lbl_8087F048->fn_800FAB80(this, data, id, &pos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
     fn_800C344C("SE_SP016_002", &pos, 0, -1, 1.0f);
     m14F0 = 10;

@@ -9958,14 +9958,10 @@ extern "C" void fn_804FB668(PPManager2_unk* mgr) {
     mgr->m5A4 = 0;
 }
 
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const RsColor_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
 
 // inferred: plays an effect file at the origin, without model or owner
 inline void PlayEffect_unk(atn::EfpFile* efp) {
-    fn_8023A8B4(lbl_8087F3C0, efp, 0, 0, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(0.0f, 0.0f, 0.0f),
-                RsColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, 0, 0, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(0.0f, 0.0f, 0.0f), EffectColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
 }
 
 // inferred: back to the lobby: render settings, camera of the lobby, effects (be010_008.efp) and BGM

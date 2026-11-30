@@ -110,14 +110,6 @@ extern "C" void* fn_8020ED84(int slot, int item); // inferred: armor data
 extern "C" int fn_8020EF80(void* item); // inferred: item id
 // inferred: weak copy of an accessor of game/EnemyQuarkSecond (bit 31 of the word at 8 of a model
 // part); name kept
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const struct QColor_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
-// inferred: color as four floats (as Color4f_unk of game/EnemyTrista.cpp)
-struct QColor_unk {
-    QColor_unk() {}
-    float r, g, b, a;
-};
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
 // inferred: weak copies of small inline helpers of other files, called out of line because vf0C is over
@@ -516,7 +508,7 @@ inline atn::Vector3 GetTransOf_unk(MtxPtr m) {
 inline void QuarkPlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     atn::Vector3 pos;
     atn::Vector3 rot;
-    QColor_unk color;
+    EffectColor_unk color;
     rot.x = 0.0f;
     rot.y = 0.0f;
     rot.z = 0.0f;
@@ -527,7 +519,7 @@ inline void QuarkPlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: the state 1 of the vf3C reaction (hits while rising); the hit is reduced to nothing
@@ -1885,13 +1877,13 @@ void EnemyQuarkStand::fn_8034F41C() {
 
 // inferred: plays an effect on the model at the origin (the zero vector of lbl_807C7030; name invented)
 inline void QuarkPlayEffectAt_unk(atn::EfpFile* efp, atn::Model* model) {
-    QColor_unk color;
+    EffectColor_unk color;
     color.r = 1.0f;
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
     atn::EffectManager* mgr = lbl_8087F3C0;
-    fn_8023A8B4(mgr, efp, model, 0, lbl_807C7030, lbl_807C7030, color, -1, -1, 1, 1.0f);
+    mgr->fn_8023A8B4(efp, model, 0, lbl_807C7030, lbl_807C7030, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: starts attack 5 (state 6, motion 0x147): laser from the "spine" of the target toward the
@@ -2270,12 +2262,12 @@ void EnemyQuarkStand::fn_803526A8() {
             if (it->m0C <= 20.0f && it->m10 == 0) {
                 it->m10 = 1;
                 fn_80232B7C(&m1CAC, it->m11);
-                QColor_unk color;
+                EffectColor_unk color;
                 color.r = 1.0f;
                 color.g = 1.0f;
                 color.b = 1.0f;
                 color.a = 1.0f;
-                fn_8023A8B4(lbl_8087F3C0, &m1CAC, 0, 0, it->m00, lbl_807C7030, color, -1, -1, 1, 1.0f);
+                lbl_8087F3C0->fn_8023A8B4(&m1CAC, 0, 0, it->m00, lbl_807C7030, color, -1, -1, 1, 1.0f);
             }
             if (it->m0C <= 0.0f) {
                 lbl_8087F3C0->fn_80239DAC(&m1CAC, it->m11, 1);

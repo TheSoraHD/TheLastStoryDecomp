@@ -10438,9 +10438,6 @@ void CharaTask::fn_80176ACC() {
 }
 
 #include "math/Color4f_unk.h"
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
 
 // inferred: effect `efp` on the model at its origin
 inline void EffOrigin_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
@@ -10457,7 +10454,7 @@ inline void EffOrigin_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(mgr, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: starts the effect m121C on the model (mFlag18 is set while it is shown)

@@ -1,4 +1,5 @@
 #include "game/Em002_01BlackSkelton.h"
+#include "atn/EffectManager.h"
 #include "game/PlayerTask.h"
 #include "game/BattleTask.h"
 #include "game/GameTask.h"
@@ -15,9 +16,6 @@ class EffectManager;
 }
 #include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
 
 // inferred: plays an effect on the model (name invented)
 inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
@@ -34,7 +32,7 @@ inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: next character of the player lists (PlayerTask::mNext)

@@ -37,14 +37,7 @@ extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;                     // inferred: collision world
 
-struct WindyColor_unk {
-    WindyColor_unk(float r_, float g_, float b_, float a_) : r(r_), g(g_), b(b_), a(a_) {}
-    float r, g, b, a;
-};
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const WindyColor_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
 extern "C" void fn_80232B7C(const void* owner, int group);
 extern "C" void fn_8023A680(atn::EffectManager* mgr, atn::EffFile* res, int arg2, int arg3, atn::Model* model,
                             const atn::Vector3* pos, const atn::Vector3* rot, int arg7, int arg8, int arg9,
@@ -502,8 +495,7 @@ void gmk::WindyItem::fn_804392C0() {
         atn::Vector3 rot(0.0f, 3.1415927f + mArea->mRotY, 0.0f);
         lbl_8087F3C0->fn_80239DAC(this, 0, 1);
         fn_80232B7C(this, 0);
-        fn_8023A8B4(lbl_8087F3C0, &mEfp, 0, 0, pos, rot, WindyColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1,
-                    1.0f);
+        lbl_8087F3C0->fn_8023A8B4(&mEfp, 0, 0, pos, rot, EffectColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
     }
     for (int i = 1; i <= 16; i++) {
         gmk::Leaf* g = GimmickManager::instance_ != 0 ? static_cast<gmk::Leaf*>(GimmickManager::instance_->fn_803EEE10(11001, i)) : 0; // inferred: 11001 = leaves

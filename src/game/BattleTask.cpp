@@ -92,9 +92,6 @@ typedef boost::function<void(atn::Matrix3x4*, const atn::NodeChunk&, const atn::
 // other files call by this name; ModelBase::mB8 is declared with another signature)
 extern "C" void fn_800F29D0(atn::Model* model, NodeCallback_unk callback);
 extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const EffectColor_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
 
 // inferred: plays an EFP effect at the model, without offset (as gmk/Coffin.cpp); the manager is an argument
 // (fn_80101524 loads it before choosing the effect)
@@ -112,7 +109,7 @@ inline void PlayEfp_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* 
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(mgr, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: data of this file, in the order of its .rodata/.sdata2: names of the effect files and of the
@@ -2019,7 +2016,7 @@ inline void PlayRowEffect_unk(int id, atn::Model* model, const atn::Vector3& pos
     atn::EfpFile* efp = fn_800EFDA0(id);
     if (efp != 0) {
         fn_80232B7C(0, 0);
-        fn_8023A8B4(lbl_8087F3C0, efp, model, 0, pos, rot, color, -1, -1, 1, scale);
+        lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, scale);
     }
     const char* sound = fn_800EFE3C(id);
     if (sound != 0) {
@@ -2430,8 +2427,7 @@ void BattleTask::fn_800FB1BC(CharaTask* chara, HitInfo_unk* data, const atn::Vec
         lbl_8087F3C0->mSystem.m78 = 1;
         fn_80232B7C(0, 0);
         // inferred: the light of the map is passed as the color of the effect (same RGBA floats)
-        fn_8023A8B4(lbl_8087F3C0, efp, 0, 0, *pos, lbl_807C7030, *(const EffectColor_unk*)&light, -1, -1, 1,
-                    scale);
+        lbl_8087F3C0->fn_8023A8B4(efp, 0, 0, *pos, lbl_807C7030, *(const EffectColor_unk*)&light, -1, -1, 1, scale);
         lbl_8087F3C0->mSystem.m78 = 0;
     }
     const char* sound = fn_800EFE3C(data->mB0);
@@ -5104,7 +5100,7 @@ void BattleTask::fn_80105A08(void* owner, atn::Model* model) {
 
 void BattleTask::fn_80105AB0(void* owner, atn::Model* model, const EffectColor_unk& color) {
     fn_80232B7C(owner, 0);
-    fn_8023A8B4(lbl_8087F3C0, &mEfp363D8, model, 0, lbl_807C7030, lbl_807C7030, color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(&mEfp363D8, model, 0, lbl_807C7030, lbl_807C7030, color, -1, -1, 1, 1.0f);
 }
 
 void BattleTask::fn_80105B3C(CharaTask* chara) {
@@ -5113,7 +5109,7 @@ void BattleTask::fn_80105B3C(CharaTask* chara) {
 
 void BattleTask::fn_80105B4C(void* owner, atn::Model* model, const EffectColor_unk* color) {
     fn_80232B7C(owner, 0);
-    fn_8023A8B4(lbl_8087F3C0, &mEfp363E4, model, 0, lbl_807C7030, lbl_807C7030, *color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(&mEfp363E4, model, 0, lbl_807C7030, lbl_807C7030, *color, -1, -1, 1, 1.0f);
 }
 
 void BattleTask::fn_80105BD8(atn::Model* model) {
@@ -5177,8 +5173,7 @@ void BattleTask::fn_801061BC(CharaTask* chara, atn::Model* model, int level) {
     fn_80232B7C(chara, 30);
     lbl_8087F3C0->mSystem.m78 = 1;
     if (fn_80219558(chara->m50) == 2) {
-        fn_8023A8B4(lbl_8087F3C0, &mEfp38B90[0] + level, model, 0, lbl_807C7030, lbl_807C7030,
-                    EffectColor_unk(1.0f, 0.0f, 0.0f, 1.0f), -1, -1, 1, 1.0f);
+        lbl_8087F3C0->fn_8023A8B4(&mEfp38B90[0] + level, model, 0, lbl_807C7030, lbl_807C7030, EffectColor_unk(1.0f, 0.0f, 0.0f, 1.0f), -1, -1, 1, 1.0f);
     } else {
         PlayEfp_unk(lbl_8087F3C0, &mEfp38B6C[0] + level, model);
     }
@@ -5219,8 +5214,7 @@ void BattleTask::fn_801065E4(void* owner) {
 
 void BattleTask::fn_801065F4(CharaTask* chara, atn::Model* model, const ColorF_unk* color) {
     fn_80232B7C(chara, 7);
-    fn_8023A8B4(lbl_8087F3C0, &mEfp38C5C, model, 0, lbl_807C7030, lbl_807C7030, *(const EffectColor_unk*)color,
-                -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(&mEfp38C5C, model, 0, lbl_807C7030, lbl_807C7030, *(const EffectColor_unk*)color, -1, -1, 1, 1.0f);
 }
 
 void BattleTask::fn_80106680(void* owner, atn::Model* model) {
@@ -5297,7 +5291,7 @@ void BattleTask::fn_801070C8(int id, const void* owner, int group, atn::Model* m
     atn::EfpFile* efp = fn_800EFBC4(id);
     if (efp != 0) {
         fn_80232B7C(owner, group);
-        fn_8023A8B4(lbl_8087F3C0, efp, model, 0, *pos, *rot, *color, -1, -1, 1, scale);
+        lbl_8087F3C0->fn_8023A8B4(efp, model, 0, *pos, *rot, *color, -1, -1, 1, scale);
     }
 }
 
@@ -5306,7 +5300,7 @@ void BattleTask::fn_80107168(int id, const void* owner, int group, atn::Model* m
     atn::EfpFile* efp = fn_800EFDA0(id);
     if (efp != 0) {
         fn_80232B7C(owner, group);
-        fn_8023A8B4(lbl_8087F3C0, efp, model, 0, *pos, *rot, *color, -1, -1, 1, scale);
+        lbl_8087F3C0->fn_8023A8B4(efp, model, 0, *pos, *rot, *color, -1, -1, 1, scale);
     }
 }
 
@@ -5469,7 +5463,7 @@ void BattleTask::fn_80107CA8(void* owner, int flag) {
 void BattleTask::fn_80107CEC(void* owner, atn::Model* model, float scale) {
     fn_80232B7C(owner, 28);
     EffectColor_unk color(1.0f, 1.0f, 1.0f, 1.0f);
-    fn_8023A8B4(lbl_8087F3C0, &mEfp38C20, model, 0, lbl_807C7030, lbl_807C7030, color, -1, -1, 1, scale);
+    lbl_8087F3C0->fn_8023A8B4(&mEfp38C20, model, 0, lbl_807C7030, lbl_807C7030, color, -1, -1, 1, scale);
 }
 
 void BattleTask::fn_80107D94(void* owner) {
@@ -5483,7 +5477,7 @@ void BattleTask::fn_80107DA4(void* owner, atn::Model* model, float scale, const 
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, &mEfp38C2C, model, 0, pos, lbl_807C7030, color, -1, -1, 1, scale);
+    lbl_8087F3C0->fn_8023A8B4(&mEfp38C2C, model, 0, pos, lbl_807C7030, color, -1, -1, 1, scale);
 }
 
 void BattleTask::fn_80107E58(void* owner) {
@@ -5502,7 +5496,7 @@ void BattleTask::fn_80107F10(void* owner) {
 void BattleTask::fn_80107F20(void* owner, atn::Model* model, float scale) {
     fn_80232B7C(owner, 31);
     EffectColor_unk color(1.0f, 1.0f, 1.0f, 1.0f);
-    fn_8023A8B4(lbl_8087F3C0, &mEfp38C38, model, 0, lbl_807C7030, lbl_807C7030, color, -1, -1, 1, scale);
+    lbl_8087F3C0->fn_8023A8B4(&mEfp38C38, model, 0, lbl_807C7030, lbl_807C7030, color, -1, -1, 1, scale);
 }
 
 void BattleTask::fn_80107FC8(void* owner) {
@@ -6299,16 +6293,14 @@ void BattleTask::fn_8010A308(const atn::Vector3* from, const atn::Vector3* to, f
             scale = size / 8.0f;
         }
         fn_800F7FA8(fn_800F7FA0(), 0, 0);
-        fn_8023A8B4(lbl_8087F3C0, &mSplashEfp[kind], 0, 0, result.m04, lbl_807C7030,
-                    EffectColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, scale);
+        lbl_8087F3C0->fn_8023A8B4(&mSplashEfp[kind], 0, 0, result.m04, lbl_807C7030, EffectColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, scale);
         fn_800C344C(lbl_80735DD0[23], &result.m04, 0, -1, 1.0f);
     }
 }
 
 // inferred: plays an EFP effect at the model with a scale (inlined); name invented
 inline void PlayEfpScaled_unk(atn::EfpFile* efp, atn::Model* model, float scale) {
-    fn_8023A8B4(lbl_8087F3C0, efp, model, 0, lbl_807C7030, lbl_807C7030, EffectColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1,
-                -1, 1, scale);
+    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, lbl_807C7030, lbl_807C7030, EffectColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, scale);
 }
 
 // inferred: the character becomes stunned: restarts its timer if it is in mStuns, else adds it, starts the first

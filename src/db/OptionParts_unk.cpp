@@ -76,7 +76,7 @@ extern "C" void fn_8020C4C8(int* palettes, OptionParts_unk* parts, OptionColorOu
         for (int i = 0; i < parts->mColorCount; i++) {
             if (k == parts->mColors[i].mSlot) {
                 Palette_unk* palette = fn_8020BCEC(palettes[k]);
-                Color4f_unk c;
+                atn::Color c;
                 int id;
                 if (palette == 0) {
                     c = parts->mColors[i].mColor;
@@ -204,7 +204,7 @@ struct OptionLayer_unk {
 
     atn::FixedString_unk<0x20> mName;
     int mUse[3];
-    Color4f_unk mColor[3];
+    atn::Color mColor[3];
 };
 
 // inferred: texture group with its layers (0x24C bytes)
@@ -265,7 +265,7 @@ extern "C" void fn_8020CC64(atn::Model* model, OptionParts_unk* parts, OptionCol
             layer->mColor[parts->mColors[i].mChannel] = parts->mColors[i].mColor;
         } else {
             layer->mUse[parts->mColors[i].mChannel] = out[i].mPalette >= 0;
-            layer->mColor[parts->mColors[i].mChannel] = *(Color4f_unk*)out[i].mColor;
+            layer->mColor[parts->mColors[i].mChannel] = *(atn::Color*)out[i].mColor;
         }
     }
     for (unsigned int j = 0; j < groupCount; j++) {

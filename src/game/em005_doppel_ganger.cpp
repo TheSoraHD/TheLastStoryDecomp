@@ -34,9 +34,6 @@ extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 
 // inferred: plays an effect on the model (locals in the order of game/Em305Vampire.cpp)
@@ -54,7 +51,7 @@ inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: same as PlayEffect_unk with the locals in the order of game/Em003LesserDaemon.cpp
@@ -72,7 +69,7 @@ inline void PlayEffectB_unk(atn::EfpFile* efp, atn::Model* model) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 inline void PlayEffectM_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
@@ -89,7 +86,7 @@ inline void PlayEffectM_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Mod
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(mgr, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 #include "chr/ControlAttackBase.h" // inferred: the running controls (guard counter 10, attack setup 12)
@@ -411,8 +408,7 @@ void Em005DoppelGanger::vf10() {
                         }
                         fn_80232B7C(&m1530, 0);
                         float scale = m153C / 15.0f;
-                        fn_8023A8B4(lbl_8087F3C0, efp, 0, 0, m1530, chr::lbl_807C7030,
-                                    Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, scale);
+                        lbl_8087F3C0->fn_8023A8B4(efp, 0, 0, m1530, chr::lbl_807C7030, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, scale);
                         lbl_8087F3C0->fn_8023A02C(&m1530, 0, 16);
                         lbl_8087F3C0->fn_8023A02C(&m1530, 0, 8);
                         if (lbl_8087F430->fn_80370A78(0xE6) == 0) {

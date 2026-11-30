@@ -24,9 +24,6 @@ extern "C" void fn_80087994(void* group, const char* name, int* value, void* fun
 
 #include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
 extern "C" void fn_80232B7C(const void* owner, int group);
 extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" atn::RenderConfig* lbl_8087EFA8;
@@ -69,7 +66,7 @@ inline void PlayEfp_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* 
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(mgr, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: matrix of the named node, else the model matrix (name invented)

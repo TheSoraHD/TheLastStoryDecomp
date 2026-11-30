@@ -69,9 +69,6 @@ struct ColorF_unk {
     ColorF_unk(GXColor c) : r(c.r / 255.0f), g(c.g / 255.0f), b(c.b / 255.0f), a(c.a / 255.0f) {}
     float r, g, b, a;
 };
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
 
 // inferred: the zero members are in the initializer list (declaration order: the stores of m16E8 by
 // its ResHandle constructor fall between m16E4 and m16EC, and the li of the per-phase defaults are scheduled
@@ -244,7 +241,7 @@ inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: same with the locals in the order of game/Em305Vampire.cpp (name invented)
@@ -262,7 +259,7 @@ inline void PlayEffectA_unk(atn::EfpFile* efp, atn::Model* model) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: same as PlayEffect_unk with the manager read first (name invented)
@@ -280,7 +277,7 @@ inline void PlayEffectM_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Mod
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(mgr, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: same as PlayEffectA_unk with the manager read first (name invented)
@@ -298,7 +295,7 @@ inline void PlayEffectAM_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Mo
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(mgr, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: plays an effect at a position (name invented)
@@ -308,7 +305,7 @@ inline void PlayEffectAt_unk(atn::EfpFile* efp, const atn::Vector3& pos, const a
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, 0, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, 0, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: starts the warp motion (name invented)
@@ -1114,7 +1111,7 @@ void Em003LesserDaemon::vfEC() {
                 color.g = 1.0f;
                 color.b = 1.0f;
                 color.a = 1.0f;
-                fn_8023A8B4(lbl_8087F3C0, &m14EC, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
+                lbl_8087F3C0->fn_8023A8B4(&m14EC, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
             }
         } else {
             mFlag15 = 1;
@@ -1503,7 +1500,7 @@ void Em003LesserDaemon::fn_8024FE18(int arg) {
         color.g = 1.0f;
         color.b = 1.0f;
         color.a = 1.0f;
-        fn_8023A8B4(lbl_8087F3C0, &m14EC, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
+        lbl_8087F3C0->fn_8023A8B4(&m14EC, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
     }
     m14DC = 0;
     m14E4 = 0;

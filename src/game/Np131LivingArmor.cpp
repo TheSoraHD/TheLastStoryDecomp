@@ -17,9 +17,6 @@ extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_8023A680(atn::EffectManager* mgr, atn::EffFile* res, int arg2, int arg3, const void* mtx,
                             const atn::Vector3* pos, const atn::Vector3* rot, const EffectColor_unk* color,
                             int arg8, int arg9, int arg10, float scale); // inferred: plays an effect
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const EffectColor_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
 extern "C" void fn_80232B7C(const void* owner, int group);
 // inferred: bullets (as in gmk/LandMine.cpp)
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
@@ -359,7 +356,7 @@ extern "C" void fn_80547708(void* arg, chr::GmkTarget_unk* target) {
         color.b = 1.0f;
         color.a = 1.0f;
         fn_80232B7C(0, 0);
-        fn_8023A8B4(lbl_8087F3C0, &armor->m14D0, 0, 0, stand->m6C, stand->m78, color, -1, -1, 1, 1.0f);
+        lbl_8087F3C0->fn_8023A8B4(&armor->m14D0, 0, 0, stand->m6C, stand->m78, color, -1, -1, 1, 1.0f);
         fn_800C31F4("SE_NP132_002", 0, -1, 1.0f);
     }
 }

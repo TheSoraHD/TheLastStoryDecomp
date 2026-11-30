@@ -124,9 +124,6 @@ class EffectManager;
 #include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" atn::EfpFile* fn_800EFBC4(int id); // inferred: battle effect of row `id`
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
 
 // inferred: plays an effect on a model (name invented)
 static inline void PlayEfp_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
@@ -143,7 +140,7 @@ static inline void PlayEfp_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(mgr, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: special sword attack held by chr::ControlStickSwordSp (class unknown)
@@ -910,7 +907,7 @@ int ControlStickSwordSp::vf0C() {
                 color.g = 1.0f;
                 color.b = 1.0f;
                 color.a = 1.0f;
-                fn_8023A8B4(lbl_8087F3C0, efp, (atn::Model*)m, 0, pos, rot, color, -1, -1, 1, 1.0f);
+                lbl_8087F3C0->fn_8023A8B4(efp, (atn::Model*)m, 0, pos, rot, color, -1, -1, 1, 1.0f);
             }
             mAttack->vf0C(0, 1);
             mState = 1;

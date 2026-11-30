@@ -112,9 +112,6 @@ class EffectManager;
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
 
 // inferred: plays an effect on the model (locals in the order of game/Em305Vampire.cpp)
 inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
@@ -131,7 +128,7 @@ inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
@@ -738,7 +735,7 @@ inline void PlayEffectB_unk(atn::EfpFile* efp, atn::Model* model) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: starts the magic of state 10 (name invented)
@@ -935,11 +932,11 @@ void Em101ElderZesya::fn_80258F1C() {
         }
         m1674 += atn::Vector3(0.0f, 0.0f, 1.0f);
         fn_80232B7C(this, 1000);
-        fn_8023A8B4(lbl_8087F3C0, &m1604, 0, 0, m1674, mRot, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
+        lbl_8087F3C0->fn_8023A8B4(&m1604, 0, 0, m1674, mRot, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
         fn_800C31F4("SE_SP016_001_2", 0, -1, 1.0f);
     } else if ((float)__fabs(mMotion.mTracks[0].m08 - 62.0f) < 1.1920929e-7f) {
         fn_80232B7C(this, 1000);
-        fn_8023A8B4(lbl_8087F3C0, &m1610, 0, 0, m1674, mRot, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
+        lbl_8087F3C0->fn_8023A8B4(&m1610, 0, 0, m1674, mRot, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
         lbl_8087F048->fn_800FAB80(this, m638, m590, &m1674, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
     }
 }
@@ -1112,13 +1109,13 @@ void Em101ElderZesya::fn_802598DC() {
 // inferred: plays a barrier effect with the color of its kind (name invented)
 inline void Em101ElderZesya::PlayBarrier_unk(atn::EfpFile* efp, const atn::Vector3& pos, const atn::Vector3& rot,
                                              int kind) {
-    fn_8023A8B4(lbl_8087F3C0, efp, 0, 0, pos, rot, *(const Color4f_unk*)&(&m16C0)[kind], -1, -1, 1, 1.5f);
+    lbl_8087F3C0->fn_8023A8B4(efp, 0, 0, pos, rot, *(const Color4f_unk*)&(&m16C0)[kind], -1, -1, 1, 1.5f);
 }
 
 // inferred: same with the manager read first (name invented)
 inline void Em101ElderZesya::PlayBarrierM_unk(atn::EffectManager* mgr, atn::EfpFile* efp, const atn::Vector3& pos,
                                               const atn::Vector3& rot, int kind) {
-    fn_8023A8B4(mgr, efp, 0, 0, pos, rot, *(const Color4f_unk*)&(&m16C0)[kind], -1, -1, 1, 1.5f);
+    mgr->fn_8023A8B4(efp, 0, 0, pos, rot, *(const Color4f_unk*)&(&m16C0)[kind], -1, -1, 1, 1.5f);
 }
 
 // NONMATCHING: 98.87% - the argument scheduling of the second and third barrier effects (r4/r5/r7/r8; 4

@@ -60,9 +60,6 @@ extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet/skill data by i
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 #include "math/Color4f_unk.h"
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 // inferred: link of the character lists (CharaTask + 0x14AC, as in game/CharaTask.cpp)
@@ -86,7 +83,7 @@ inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 // inferred: the shake of the field camera (an inline accessor; name invented)
 inline CameraShake_unk* Shake_unk() {
@@ -169,7 +166,7 @@ inline void PlayEffectAt_unk(void* owner, int id, atn::EfpFile* efp, const atn::
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, 0, 0, pos, lbl_807C7030, color, -1, -1, 1, scale);
+    lbl_8087F3C0->fn_8023A8B4(efp, 0, 0, pos, lbl_807C7030, color, -1, -1, 1, scale);
 }
 
 // inferred: same as PlayEffect_unk with the locals in the other order (color, rot, pos; as in
@@ -188,7 +185,7 @@ inline void PlayEffectC_unk(atn::EfpFile* efp, atn::Model* model) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: legs alive and free (mC58.mC0 == 1); name invented
@@ -221,7 +218,7 @@ inline void PlayEffect2_unk(atn::EfpFile* efp, atn::Model* model) {
     color.b = 1.0f;
     color.a = 1.0f;
     atn::EffectManager* mgr = lbl_8087F3C0;
-    fn_8023A8B4(mgr, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // NONMATCHING: 98% - registers of the second std::string constructor (r26/r27, as in
@@ -883,14 +880,14 @@ void Em302Kraken::fn_802DA718() {
         color.g = one;
         color.b = one;
         color.a = one;
-        fn_8023A8B4(lbl_8087F3C0, &m1508, 0, 0, pos, lbl_807C7030, color, -1, -1, 1, one);
+        lbl_8087F3C0->fn_8023A8B4(&m1508, 0, 0, pos, lbl_807C7030, color, -1, -1, 1, one);
         fn_80232B7C(this, 500);
         Color4f_unk color2;
         color2.r = one;
         color2.g = one;
         color2.b = one;
         color2.a = one;
-        fn_8023A8B4(lbl_8087F3C0, &m1570, 0, 0, m14FC, lbl_807C7030, color2, -1, -1, 1, one);
+        lbl_8087F3C0->fn_8023A8B4(&m1570, 0, 0, m14FC, lbl_807C7030, color2, -1, -1, 1, one);
     }
     if (m14C4 == 30) {
         lbl_8087F3C0->fn_80239DAC(this, 500, 1);
@@ -981,7 +978,7 @@ void Em302Kraken::fn_802DB2D0() {
         color.g = 1.0f;
         color.b = 1.0f;
         color.a = 1.0f;
-        fn_8023A8B4(lbl_8087F3C0, &m14E0, (atn::Model*)&mMotion, 0, pos, lbl_807C7030, color, -1, -1, 1, 3.0f);
+        lbl_8087F3C0->fn_8023A8B4(&m14E0, (atn::Model*)&mMotion, 0, pos, lbl_807C7030, color, -1, -1, 1, 3.0f);
     }
     if (m14C4 == 50) {
         for (CharaTask* c = (CharaTask*)lbl_8087F8A0->mHead; c != 0; c = NextChara_unk(c)) {
@@ -1083,7 +1080,7 @@ void Em302Kraken::fn_802DB7C8() {
         color.g = 1.0f;
         color.b = 1.0f;
         color.a = 1.0f;
-        fn_8023A8B4(lbl_8087F3C0, &m160C, (atn::Model*)&mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
+        lbl_8087F3C0->fn_8023A8B4(&m160C, (atn::Model*)&mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
         fn_800C31F4("SE_SP016_001", 0, -1, 1.0f);
     } else if (m14C4 >= 90) {
         m14C8 = 0;
@@ -1103,7 +1100,7 @@ void Em302Kraken::fn_802DB7C8() {
         color.g = 1.0f;
         color.b = 1.0f;
         color.a = 1.0f;
-        fn_8023A8B4(lbl_8087F3C0, &m1618, (atn::Model*)&mMotion, 0, pos, lbl_807C7030, color, -1, -1, 1, 1.0f);
+        lbl_8087F3C0->fn_8023A8B4(&m1618, (atn::Model*)&mMotion, 0, pos, lbl_807C7030, color, -1, -1, 1, 1.0f);
         fn_800C31F4("SE_SP016_002", 0, -1, 1.0f);
     }
 }

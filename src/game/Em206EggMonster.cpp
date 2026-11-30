@@ -63,9 +63,6 @@ extern "C" void fn_8023A680(atn::EffectManager* mgr, atn::EffFile* eff, int a, i
 #include "math/Color4f_unk.h"
 
 extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: skill data
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
 extern "C" double acos(double x);
 extern "C" double fmod(double x, double y);
 extern "C" double sqrt(double x);
@@ -109,7 +106,7 @@ static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: same with the manager passed in (name invented)
@@ -127,7 +124,7 @@ static inline void PlayEffectM_unk(atn::EffectManager* mgr, atn::EfpFile* efp, a
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(mgr, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: front direction of the character (name invented)

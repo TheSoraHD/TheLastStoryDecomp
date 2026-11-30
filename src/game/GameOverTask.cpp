@@ -2,6 +2,7 @@
 // (__vt__12GameOverTask). File boundaries in docs/splits-auto-C.md (group 2).
 
 #include "atn/Camera_unk.h"
+#include "atn/EffectManager.h"
 #include "game/GameSaveData.h"
 #include "atn/D2A_Task.h"
 #include "game/GameTask.h"
@@ -72,9 +73,6 @@ extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" inline atn::EffectManager* fn_800F7FA0() {
     return lbl_8087F3C0;
 }
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, void* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const float* color, int arg7, int arg8,
-                            int arg9, float scale);
 extern "C" void fn_80232B7C(const void* owner, int group);
 extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings
 // inferred: weak copy 0x802F0990 of another file (as in game/NewCampTask.cpp)
@@ -186,18 +184,18 @@ GameOverTask::~GameOverTask() {
 inline void PlayEfp_unk(atn::EffectManager* mgr, atn::EfpFile* efp) {
     atn::Vector3 pos;
     atn::Vector3 rot;
-    float color[4];
+    EffectColor_unk color;
     rot.x = 0.0f;
     rot.y = 0.0f;
     rot.z = 0.0f;
     pos.x = 0.0f;
     pos.y = 0.0f;
     pos.z = 0.0f;
-    color[0] = 1.0f;
-    color[1] = 1.0f;
-    color[2] = 1.0f;
-    color[3] = 1.0f;
-    fn_8023A8B4(mgr, efp, 0, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    color.r = 1.0f;
+    color.g = 1.0f;
+    color.b = 1.0f;
+    color.a = 1.0f;
+    mgr->fn_8023A8B4(efp, 0, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // NONMATCHING: 96.23% - scheduling of the dead stores of the bloom and colour matrix temporaries

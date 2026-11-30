@@ -257,9 +257,6 @@ extern "C" void fn_8026607C(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Mod
 extern "C" void fn_80276AE4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, const atn::Vector3& pos,
                             const atn::Vector3& rot, int a, int b, int c, float scale);
 #include "math/Color4f_unk.h"
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg, int arg2, float volume); // inferred: plays a sound
@@ -690,7 +687,7 @@ void EnemyQuarkSecond::vf40(HitMsg_unk* msg) {
                 color.g = 1.0f;
                 color.b = 1.0f;
                 color.a = 1.0f;
-                fn_8023A8B4(lbl_8087F3C0, &m161C, &mMotion, 0, pos, rot, color, -1, -1, 1, 4.0f);
+                lbl_8087F3C0->fn_8023A8B4(&m161C, &mMotion, 0, pos, rot, color, -1, -1, 1, 4.0f);
             }
             fn_800C344C("SE_SP007_003", &mPos, 0, -1, 1.0f);
             if (lbl_8087F498 != 0) {
@@ -1007,7 +1004,7 @@ inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model, float scale) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, model, 0, pos, rot, color, -1, -1, 1, scale);
+    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, scale);
 }
 
 // inferred: starts a jump to `target` (inlined in the jump attacks); name invented
@@ -1053,7 +1050,7 @@ inline void PlayEffectB_unk(atn::EfpFile* efp, atn::Model* model) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: heights of the jump of state 13 (start and end of the rise and of the fall; .sdata of the unit, names
@@ -1122,7 +1119,7 @@ void EnemyQuarkSecond::fn_8033C490() {
             color.g = 1.0f;
             color.b = 1.0f;
             color.a = 1.0f;
-            fn_8023A8B4(lbl_8087F3C0, &m15BC, &mMotion, 0, lbl_807C7030, lbl_807C7030, color, -1, -1, 1, 1.0f);
+            lbl_8087F3C0->fn_8023A8B4(&m15BC, &mMotion, 0, lbl_807C7030, lbl_807C7030, color, -1, -1, 1, 1.0f);
         }
     } else if (m14B4 == 1) {
         if (mMotion.mTracks[0].m08 >= 75.0f) {
@@ -2122,7 +2119,7 @@ inline void QuarkPlayEffectAt_unk(atn::EfpFile* efp, atn::Model* model) {
     color.b = 1.0f;
     color.a = 1.0f;
     atn::EffectManager* mgr = lbl_8087F3C0;
-    fn_8023A8B4(mgr, efp, model, 0, lbl_807C7030, lbl_807C7030, color, -1, -1, 1, 1.0f);
+    mgr->fn_8023A8B4(efp, model, 0, lbl_807C7030, lbl_807C7030, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: starts attack 5 (state 6, motion 0x147): laser from the "spine" of the target toward the "head" (as
@@ -2207,7 +2204,7 @@ inline void PlayEffectA_unk(atn::EfpFile* efp, atn::Model* model, float scale) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, model, 0, pos, rot, color, -1, -1, 1, scale);
+    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, scale);
 }
 
 void EnemyQuarkSecond::fn_80342FB4() {
@@ -2452,7 +2449,7 @@ void EnemyQuarkSecond::vf6C(int kind, CharaTask* other) {
             color.g = 1.0f;
             color.b = 1.0f;
             color.a = 1.0f;
-            fn_8023A8B4(lbl_8087F3C0, &m1674, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
+            lbl_8087F3C0->fn_8023A8B4(&m1674, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
         }
         static_cast<EnemyQuarkStand*>(m1758)->fn_80354110();
     }

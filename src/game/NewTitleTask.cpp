@@ -70,9 +70,6 @@ extern "C" void fn_800874C8(void* folder, const char* name, int* value, int min,
                             void* arg); // AddInt
 extern "C" void fn_8008771C(void* folder, const char* name, float* value, float min, float max, float step,
                             void* func, void* arg); // AddFloat
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const atn::Color& color, int arg7,
-                            int arg8, int arg9, float scale); // inferred: plays an efp effect
 
 extern "C" WPad_unk* lbl_8087F018;
 extern "C" int fn_803B8AC4(const char* path); // inferred: the save file exists
@@ -480,11 +477,14 @@ void NewTitleTask::fn_80533BDC(int state) {
         mKey = &mKey0;
         fn_80232B7C(this, 0);
         {
-            atn::Color color;
+            EffectColor_unk color;
             atn::Vector3 rot(0.0f, 0.0f, 0.0f);
             atn::Vector3 pos(0.0f, 0.0f, 0.0f);
-            color.Set_unk(1.0f, 1.0f, 1.0f, 1.0f);
-            fn_8023A8B4(lbl_8087F3C0, &mEfp0, 0, 0, pos, rot, color, -1, -1, 1, 1.0f);
+            color.r = 1.0f;
+            color.g = 1.0f;
+            color.b = 1.0f;
+            color.a = 1.0f;
+            lbl_8087F3C0->fn_8023A8B4(&mEfp0, 0, 0, pos, rot, color, -1, -1, 1, 1.0f);
         }
         mFrame = 0;
         mLogo->mFrame = 0.0f;
@@ -681,8 +681,8 @@ void NewTitleTask::vf10() {
             fn_80232B7C(this, 1);
             atn::Vector3 pos(0.0f, 0.0f, 0.0f);
             atn::Vector3 rot(0.0f, 0.0f, 0.0f);
-            atn::Color color(1.0f, 1.0f, 1.0f, 1.0f);
-            fn_8023A8B4(lbl_8087F3C0, &mEfp1, 0, 0, pos, rot, color, -1, -1, 1, 1.0f);
+            EffectColor_unk color(1.0f, 1.0f, 1.0f, 1.0f);
+            lbl_8087F3C0->fn_8023A8B4(&mEfp1, 0, 0, pos, rot, color, -1, -1, 1, 1.0f);
         } else {
             mLogoCl->MeltTask();
             mLogoCl->mSpeed = 0.0f;

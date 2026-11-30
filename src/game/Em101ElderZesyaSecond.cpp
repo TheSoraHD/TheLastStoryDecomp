@@ -30,9 +30,6 @@ extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
 extern "C" int rand();
 extern "C" float PSVECSquareMag(const atn::Vector3* v);
 struct ColliManager_unk;
@@ -67,7 +64,7 @@ inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // NONMATCHING: 99.74% - r26/r27 of the second std::string, r25/r26 of the strlen of the parameters and of
@@ -172,12 +169,12 @@ inline void PlayEffectM_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Mod
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(mgr, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: plays a colored effect on the model (name invented)
 inline void PlayColorEffect_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, const Color4f_unk& color) {
-    fn_8023A8B4(mgr, efp, model, 0, lbl_807C7030, lbl_807C7030, color, -1, -1, 1, 1.0f);
+    mgr->fn_8023A8B4(efp, model, 0, lbl_807C7030, lbl_807C7030, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: translation of a node matrix (name invented)
@@ -559,7 +556,7 @@ void Em101ElderZesyaSecond::fn_8025BF58() {
         }
         m14E4 += atn::Vector3(0.0f, 0.0f, 1.0f);
         fn_80232B7C(this, 1000);
-        fn_8023A8B4(lbl_8087F3C0, &m153C, 0, 0, m14E4, mRot, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
+        lbl_8087F3C0->fn_8023A8B4(&m153C, 0, 0, m14E4, mRot, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
         fn_800C31F4("SE_SP016_001_2", 0, -1, 1.0f);
     } else if ((float)__fabs(mMotion.mTracks[0].m08 - 62.0f) < 1.1920929e-7f) {
         wchar_t text[256];

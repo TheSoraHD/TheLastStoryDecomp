@@ -299,28 +299,26 @@ extern "C" void* fn_8023A680(EffectManager* mgr, atn::EffFile* res, int a, int b
     return effect;
 }
 
-extern "C" int fn_8023A8B4(EffectManager* mgr, atn::EfpFile* res, void* model, void* node, const atn::Vector3& pos,
-                           const atn::Vector3& rot, const EffectColor_unk& color, int emitter, int arg8, int arg9,
-                           float scale) {
+int EffectManager::fn_8023A8B4(atn::EfpFile* res, void* model, void* node, const atn::Vector3& pos, const atn::Vector3& rot, const EffectColor_unk& color, int emitter, int arg8, int arg9, float scale) {
     if (res->mResource == 0) {
         return 0;
     }
-    if (mgr->mEntries.mSize >= mgr->mMax) {
+    if (this->mEntries.mSize >= this->mMax) {
         return 0;
     }
-    mgr->mSerial++;
-    if (mgr->mSerial >= 0x10000) {
-        mgr->mSerial = 1;
+    this->mSerial++;
+    if (this->mSerial >= 0x10000) {
+        this->mSerial = 1;
     }
     EffectEntry_unk entry;
     entry.mRes = res;
     entry.mOwner = fn_80232B88();
     entry.mGroup = fn_80232B90();
-    entry.mFlags = mgr->mFlags;
-    if (mgr->mSystem.m78 != 0) {
+    entry.mFlags = this->mFlags;
+    if (this->mSystem.m78 != 0) {
         entry.mFlags |= 0x20;
     }
-    if (mgr->mSystem.m7C != 0) {
+    if (this->mSystem.m7C != 0) {
         entry.mFlags |= 0x100;
     }
     if (node != 0) {
@@ -336,16 +334,16 @@ extern "C" int fn_8023A8B4(EffectManager* mgr, atn::EfpFile* res, void* model, v
     entry.m34.x = 0.0f;
     entry.m34.y = 0.0f;
     entry.m34.z = 0.0f;
-    entry.mHandle = mgr->mSerial << 16;
+    entry.mHandle = this->mSerial << 16;
     entry.mEmitter = emitter;
     entry.m46 = arg8;
-    entry.mLayer = mgr->mSystem.mLayer;
-    entry.m4A = mgr->mSystem.m70;
+    entry.mLayer = this->mSystem.mLayer;
+    entry.m4A = this->mSystem.m70;
     entry.mColor = color;
     entry.mRate = 1.0f;
     entry.mTime = 0.0f;
-    mgr->mEntries.push_back(entry);
-    return mgr->mSerial;
+    this->mEntries.push_back(entry);
+    return this->mSerial;
 }
 
 namespace atn {

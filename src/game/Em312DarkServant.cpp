@@ -22,9 +22,6 @@ class EffectManager;
 }
 #include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 extern "C" int rand();
 extern "C" float fn_80011220(float x); // inferred: fabs (weak copy of another helper)
@@ -352,7 +349,7 @@ inline void ServantEffect_unk(Em312DarkServant* s, const atn::Vector3& pos, floa
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, &s->m1580, &s->mMotion, 0, pos, lbl_807C7030, color, -1, -1, 1, scale);
+    lbl_8087F3C0->fn_8023A8B4(&s->m1580, &s->mMotion, 0, pos, lbl_807C7030, color, -1, -1, 1, scale);
 }
 
 void Em312DarkServant::vf104() {
@@ -500,7 +497,7 @@ void Em312DarkServant::fn_8030F380() {
         color.g = 1.0f;
         color.b = 1.0f;
         color.a = 1.0f;
-        fn_8023A8B4(lbl_8087F3C0, &m1580, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
+        lbl_8087F3C0->fn_8023A8B4(&m1580, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
         fn_800C344C("SE_DG020_008", &mPos, 0, -1, 1.0f);
     } else if (on == 0 && m14D8 != 0) {
         m14D8 = 0;
@@ -751,7 +748,7 @@ void Em312DarkServant::fn_8030FFF0() {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, &m158C, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(&m158C, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 void Em312DarkServant::fn_80310084() {

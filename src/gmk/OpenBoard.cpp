@@ -27,9 +27,6 @@ class EffectManager;
 #include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group);
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
 // inferred: plays an effect on a model (names invented)
 // inferred: plays an effect on a model (the vectors and the color are locals; names invented)
 inline void PlayEfp3_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
@@ -38,7 +35,7 @@ inline void PlayEfp3_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model*
     rot.Set_unk(0.0f, 0.0f, 0.0f);
     pos.Set_unk(0.0f, 0.0f, 0.0f);
     Color4f_unk color(1.0f, 1.0f, 1.0f, 1.0f);
-    fn_8023A8B4(mgr, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 inline float BoardAbs_unk(float x) {
     return x < 0.0f ? -x : x;

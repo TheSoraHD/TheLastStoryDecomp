@@ -45,9 +45,6 @@ extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
 
 // inferred: color of the spiders when they are down; defined here (its __sinit is the .ctors entry of this
 // file) and read by game/Em202Spider.cpp, Em202ForestSpider, Em202_01_BSpider and Em308ParmCrab
@@ -95,7 +92,7 @@ inline void PlayModelEffect_unk(CharaTask* self, int id, atn::EfpFile* efp) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, &self->mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, &self->mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: identity rotated by z, y and x (as QueenRotZYX_unk of game/Em208Queen.cpp; name invented)
@@ -456,7 +453,7 @@ void Em202SpiderBase::vf40(HitMsg_unk* msg) {
         color.g = 1.0f;
         color.b = 1.0f;
         color.a = 1.0f;
-        fn_8023A8B4(lbl_8087F3C0, &m15B0, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
+        lbl_8087F3C0->fn_8023A8B4(&m15B0, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
         BattleTask* mgr = lbl_8087F048;
         atn::Vector3 p = fn_801781B0();
         mgr->fn_80108F38(&p, 0x80);
@@ -867,7 +864,7 @@ void Em202SpiderBase::vfEC() {
                 color.g = 1.0f;
                 color.b = 1.0f;
                 color.a = 1.0f;
-                fn_8023A8B4(lbl_8087F3C0, &m15A4, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
+                lbl_8087F3C0->fn_8023A8B4(&m15A4, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
                 vf9C(1);
             }
         } else {

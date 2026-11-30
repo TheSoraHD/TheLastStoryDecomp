@@ -71,9 +71,6 @@ class EffectManager;
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
 // inferred: frame time and the motion blur parameters (lbl_8087EFA8, as in atn/PostFxMotionBlur.cpp)
 struct RedBlur_unk {
     int m00;
@@ -1193,7 +1190,7 @@ void Em203GreaterDaemonRedMp::fn_802A2070() {
                 color.g = 1.0f;
                 color.b = 1.0f;
                 color.a = 1.0f;
-                fn_8023A8B4(lbl_8087F3C0, &m1668, 0, 0, mPos, mRot, color, -1, -1, 1, 2.5f);
+                lbl_8087F3C0->fn_8023A8B4(&m1668, 0, 0, mPos, mRot, color, -1, -1, 1, 2.5f);
             } else {
                 m14D8 = 1;
                 PlayMotion_unk(0x1E2, 1, 0, 1.0f);

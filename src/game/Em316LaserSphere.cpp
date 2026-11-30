@@ -97,9 +97,6 @@ inline int IsZero3_unk(const atn::Vector3& v) {
 }
 
 #include "math/Color4f_unk.h"
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 
 // inferred: plays `efp` on `model` with default placement (as CoffinEffect_unk of game/Em315Coffin.cpp)
@@ -117,7 +114,7 @@ inline void LaserEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 inline void Em316LaserSphere::SetAppear_unk(const atn::Vector3& pos, const atn::Vector3& offset) {
@@ -507,7 +504,7 @@ void Em316LaserSphere::vf80(const atn::Vector3& pos, const atn::Vector3& offset)
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, &m1550, &mMotion, 0, epos, erot, color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(&m1550, &mMotion, 0, epos, erot, color, -1, -1, 1, 1.0f);
     fn_800C31F4(sSounds_unk[0], 0, -1, 1.0f);
 }
 

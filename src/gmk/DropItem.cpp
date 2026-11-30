@@ -35,9 +35,6 @@ extern "C" atn::Vector3 lbl_807C7030;              // inferred: zero vector
 // inferred: the field task (lbl_8087F430)
 extern "C" GameTask* lbl_8087F430;
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const float* color, int arg7, int arg8,
-                            int arg9, float scale);
 extern "C" void fn_80232B7C(const void* owner, int group);
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager (bullet pool)
 // inferred: segment and capsule of the touch test (names invented)
@@ -320,7 +317,7 @@ void DropItem::vf10() {
             if (lbl_8087F3C0->fn_80239D58(this, 0) == 0) {
                 lbl_8087F3C0->mSystem.mLayer = 1;
                 fn_80232B7C(this, 0);
-                fn_8023A8B4(lbl_8087F3C0, &mEfp[m168], 0, 0, m6C, lbl_807C7030, mColor, -1, -1, 1, 1.0f);
+                lbl_8087F3C0->fn_8023A8B4(&mEfp[m168], 0, 0, m6C, lbl_807C7030, mColor, -1, -1, 1, 1.0f);
                 lbl_8087F3C0->mSystem.mLayer = 0;
             }
         } else if (lbl_8087F3C0->fn_80239D58(this, 0) != 0) {
@@ -535,10 +532,10 @@ int DropItem::vf40(GimmickMsg_unk* msg) {
     case 3:
     case 4: {
         int ok = 0;
-        mColor[0] = 1.0f;
-        mColor[1] = 1.0f;
-        mColor[2] = 1.0f;
-        mColor[3] = 1.0f;
+        mColor.r = 1.0f;
+        mColor.g = 1.0f;
+        mColor.b = 1.0f;
+        mColor.a = 1.0f;
         mData = 0;
         if (msg->m0C == 0) {
             if (fn_8021E4E4(&mItem, &mCount, m154, Inventory::instance_ != 0 ? Inventory::instance_->fn_8044909C() : 0) == 0) {
@@ -558,10 +555,10 @@ int DropItem::vf40(GimmickMsg_unk* msg) {
         if (mData != 0) {
             m168 = fn_8040B394(mItem);
             ok = 1;
-            mColor[0] = 1.0f;
-            mColor[1] = 1.0f;
-            mColor[2] = 1.0f;
-            mColor[3] = 1.0f;
+            mColor.r = 1.0f;
+            mColor.g = 1.0f;
+            mColor.b = 1.0f;
+            mColor.a = 1.0f;
             m184.y = 14.5f;
             m17C = 1;
             if (fn_80206B9C(mItem)) {
@@ -618,7 +615,7 @@ int DropItem::vf40(GimmickMsg_unk* msg) {
                 fn_80232B7C(this, 0);
                 atn::EfpFile* efp = &mEfp[m168];
                 atn::EffectManager* mgr = lbl_8087F3C0;
-                fn_8023A8B4(mgr, efp, 0, 0, m6C, lbl_807C7030, mColor, -1, -1, 1, 1.0f);
+                mgr->fn_8023A8B4(efp, 0, 0, m6C, lbl_807C7030, mColor, -1, -1, 1, 1.0f);
                 lbl_8087F3C0->mSystem.mLayer = 0;
             }
         } else {
@@ -637,7 +634,7 @@ int DropItem::vf40(GimmickMsg_unk* msg) {
             mSlot.mFlag26 = 0;
             fn_80232B7C(this, 1);
             atn::EffectManager* mgr = lbl_8087F3C0;
-            fn_8023A8B4(mgr, &mEfpGet, 0, 0, m6C, lbl_807C7030, mColor, -1, -1, 1, 1.0f);
+            mgr->fn_8023A8B4(&mEfpGet, 0, 0, m6C, lbl_807C7030, mColor, -1, -1, 1, 1.0f);
         }
         break;
     case 6:
@@ -676,7 +673,7 @@ void DropItem::fn_8040B200() {
     lbl_8087F3C0->fn_80239DAC(this, 0, 0);
     fn_800C31F4(sGetSound, 0, -1, 1.0f);
     fn_80232B7C(this, 1);
-    fn_8023A8B4(lbl_8087F3C0, &mEfpGet, 0, 0, m6C, lbl_807C7030, mColor, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(&mEfpGet, 0, 0, m6C, lbl_807C7030, mColor, -1, -1, 1, 1.0f);
     mSlot.fn_80450778();
     if (m190 != 0 && player != 0 && weapon != 0) {
         player->fn_8014F698(weapon->mKind, weapon->mId, 1);

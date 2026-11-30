@@ -194,9 +194,6 @@ extern "C" void fn_8026607C(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Mod
 extern "C" void fn_8023A680(atn::EffectManager* mgr, void* res, int a, int b, void* mtx, const atn::Vector3* pos,
                             const atn::Vector3* rot, const float* color, float scale, int e, int f, int g);
 #include "math/Color4f_unk.h"
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
 struct HomingParam_unk;
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text
@@ -1239,7 +1236,7 @@ void Em203GreaterDaemon::fn_8028CFE0() {
         color.g = 1.0f;
         color.b = 1.0f;
         color.a = 1.0f;
-        fn_8023A8B4(lbl_8087F3C0, &m15B8, &mMotion, 0, pos, lbl_807C7030, color, -1, -1, 1, 2.0f);
+        lbl_8087F3C0->fn_8023A8B4(&m15B8, &mMotion, 0, pos, lbl_807C7030, color, -1, -1, 1, 2.0f);
     }
     if (mMotion.mTracks[0].m08 >= 212.0f && mMotion.mTracks[0].m08 < 213.0f) {
         fn_8016E970(6);
@@ -1308,7 +1305,7 @@ void Em203GreaterDaemon::fn_8028D5C8() {
             color.g = 1.0f;
             color.b = 1.0f;
             color.a = 1.0f;
-            fn_8023A8B4(lbl_8087F3C0, &m1634, &m1630->mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
+            lbl_8087F3C0->fn_8023A8B4(&m1634, &m1630->mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
             m162C++;
         }
     }
@@ -1539,7 +1536,7 @@ void Em203GreaterDaemon::fn_8028F1D0() {
             color.g = 1.0f;
             color.b = 1.0f;
             color.a = 1.0f;
-            fn_8023A8B4(lbl_8087F3C0, &m155C, &mMotion, 0, rot, pos, color, -1, -1, 1, 1.0f);
+            lbl_8087F3C0->fn_8023A8B4(&m155C, &mMotion, 0, rot, pos, color, -1, -1, 1, 1.0f);
         }
         return;
     }
@@ -1819,7 +1816,7 @@ void Em203GreaterDaemon::fn_8029055C() {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, &m1574, 0, 0, mPos, mRot, color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(&m1574, 0, 0, mPos, mRot, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: aims the breath: rotation from the head (10 units forward) to the target (m1534/m1538)

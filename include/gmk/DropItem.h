@@ -2,6 +2,7 @@
 #define GMK_DROPITEM_H
 
 #include "atn/EfpHandle_unk.h"
+#include "math/Color4f_unk.h"
 #include "atn/FixedArray.h"
 #include "game/GimmickCommon.h"
 #include "gmk/ItemSlotAnime.h"
@@ -68,7 +69,7 @@ public:
     ItemParamEntry_unk* mData; // 0x160
     float mAlpha;            // 0x164: inferred: alpha of the prompt
     int m168;                // inferred: effect of the item kind (fn_8040B394)
-    float mColor[4];         // 0x16C
+    Color4f_unk mColor;      // 0x16C: inferred: color of the effects (EffectColor_unk)
     int m17C;                // inferred: rare
     int m180;                // inferred: drops to the ground (ray test)
     atn::Vector3 m184;       // inferred: offset of the icon (0, 12, 0)

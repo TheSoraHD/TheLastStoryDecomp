@@ -7,9 +7,6 @@ extern "C" char lbl_8087D710[2]; // inferred: " " (field separators of the tab C
 
 #include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, void* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
 extern "C" void fn_80232B7C(const void* owner, int group);
 
 namespace gmk {
@@ -52,7 +49,7 @@ void RainDrops::vf10() {
             fn_80232B7C(this, m54);
             atn::EfpFile* efp = &mEfp[m54];
             float scale = m90.x;
-            fn_8023A8B4(lbl_8087F3C0, efp, 0, 0, m6C, m78, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, scale);
+            lbl_8087F3C0->fn_8023A8B4(efp, 0, 0, m6C, m78, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, scale);
             lbl_8087F3C0->mSystem.mLayer = 0;
         }
         if (mRain[m54] != 0) {

@@ -12,9 +12,6 @@
 // (0x80888178-0x808881C0) repeats 0.0f, which SkillEffectManager.cpp also uses (0x808881FC).
 
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const MapColor_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
 extern "C" void fn_8023A680(atn::EffectManager* mgr, atn::EffFile* res, int arg2, int arg3, atn::Model* model,
                             const atn::Vector3* pos, int arg6, const MapColor_unk* color, int arg8, int arg9,
                             int arg10, float scale);
@@ -176,16 +173,14 @@ void SkillEffect::fn_80599454(int pause) {
             if (efp != 0) {
                 MapColor_unk light = MapManager::instance_->fn_80491D50(atn::Sphere(m0C->mPos, 10.0f));
                 fn_80232B7C(this, m04->mId);
-                fn_8023A8B4(lbl_8087F3C0, efp, m0C->GetModel_unk(), 0, lbl_807C7030, lbl_807C7030, light, -1, -1, 1,
-                            scale);
+                lbl_8087F3C0->fn_8023A8B4(efp, m0C->GetModel_unk(), 0, lbl_807C7030, lbl_807C7030, light, -1, -1, 1, scale);
             }
             break;
         case 4:
             if (efp != 0) {
                 MapColor_unk light = MapManager::instance_->fn_80491D50(atn::Sphere(m0C->mPos, 10.0f));
                 fn_80232B7C(this, m04->mId);
-                fn_8023A8B4(lbl_8087F3C0, efp, m0C->GetModel_unk(), 0, lbl_807C7030, lbl_807C7030, light, -1, -1, 1,
-                            scale);
+                lbl_8087F3C0->fn_8023A8B4(efp, m0C->GetModel_unk(), 0, lbl_807C7030, lbl_807C7030, light, -1, -1, 1, scale);
             }
             break;
         case 3:
@@ -197,7 +192,7 @@ void SkillEffect::fn_80599454(int pause) {
             if (efp != 0) {
                 MapColor_unk light = MapManager::instance_->fn_80491DF8(atn::Sphere(m10, 10.0f));
                 fn_80232B7C(this, m04->mId);
-                fn_8023A8B4(lbl_8087F3C0, efp, 0, 0, m10, m1C, light, -1, -1, 1, scale);
+                lbl_8087F3C0->fn_8023A8B4(efp, 0, 0, m10, m1C, light, -1, -1, 1, scale);
             }
             break;
         case 7:
@@ -339,7 +334,7 @@ void SkillEffect::fn_80599FFC(const atn::Vector3* pos) {
         return;
     }
     fn_80232B7C(this, m04->mId);
-    fn_8023A8B4(lbl_8087F3C0, efp, 0, 0, *pos, lbl_807C7030, MapColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, 0, 0, *pos, lbl_807C7030, MapColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
 }
 
 // NONMATCHING: 99.15% - stack slots of the sphere and light temporaries (as SkillEffectManager::fn_8059D3B0)

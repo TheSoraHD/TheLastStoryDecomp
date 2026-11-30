@@ -1,6 +1,7 @@
 #ifndef GAME_MAPMANAGER_H
 #define GAME_MAPMANAGER_H
 
+#include "math/Color4f_unk.h"
 #include "atn/Task.h"
 #include "atn/FixedArray.h"
 #include "atn/Sphere.h"
@@ -14,11 +15,16 @@ class MapTask;
 class MapPartsArea;
 
 // inferred: color returned by the material of a model (AreaEffConfig::fn_80043014)
-struct MapColor_unk {
+// inferred: the effect color (Color4f_unk) as the map returns it, with its member-wise copy
+struct MapColor_unk : public Color4f_unk {
     MapColor_unk() {}
-    MapColor_unk(float r_, float g_, float b_, float a_) : r(r_), g(g_), b(b_), a(a_) {}
-    MapColor_unk(const MapColor_unk& c) : r(c.r), g(c.g), b(c.b), a(c.a) {}
-    float r, g, b, a;
+    MapColor_unk(float r_, float g_, float b_, float a_) : Color4f_unk(r_, g_, b_, a_) {}
+    MapColor_unk(const MapColor_unk& c) {
+        r = c.r;
+        g = c.g;
+        b = c.b;
+        a = c.a;
+    }
 };
 // inferred: camera callback: the map model hit by a sphere
 typedef boost::function<atn::Scene*(atn::Sphere, void*)> MapHitFunc_unk;

@@ -18,9 +18,6 @@
 
 #include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, void* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
 extern "C" void fn_80232B7C(const void* owner, int group);
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
@@ -494,7 +491,7 @@ static inline void PlayEfp2_unk(atn::EfpFile* efp, void* model, const atn::Vecto
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 static inline void PlayEfp_unk(atn::EfpFile* efp, void* model) {
     atn::Vector3 pos;
@@ -506,7 +503,7 @@ static inline void PlayEfp_unk(atn::EfpFile* efp, void* model) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 // inferred: same, other layout of the locals (names invented)
 static inline void PlayEfp3_unk(atn::EfpFile* efp, void* model) {
@@ -519,7 +516,7 @@ static inline void PlayEfp3_unk(atn::EfpFile* efp, void* model) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 static inline void PlayEfp4_unk(atn::EffectManager* mgr, atn::EfpFile* efp, void* model) {
     atn::Vector3 pos;
@@ -531,7 +528,7 @@ static inline void PlayEfp4_unk(atn::EffectManager* mgr, atn::EfpFile* efp, void
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(mgr, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 // inferred: the hit is guarded (no damage, reaction 1)
 static inline void Guard_unk(HitMsg_unk* msg) {
@@ -906,8 +903,7 @@ void LastCocoonEgg::fn_80456194() {
             m1974 = m14B8->mRot;
             m1974.z = 0.0f;
             m1974.x = 0.0f;
-            fn_8023A8B4(lbl_8087F3C0, &m195C, 0, 0, m1968, m1974, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1,
-                        1.0f);
+            lbl_8087F3C0->fn_8023A8B4(&m195C, 0, 0, m1968, m1974, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
         }
     } else if (m14C0 > 15) {
         BattleTask* mgr = lbl_8087F048;

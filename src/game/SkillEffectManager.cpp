@@ -42,9 +42,6 @@ namespace atn {
 class EffectManager;
 }
 extern "C" atn::EffectManager* lbl_8087F3C0; // inferred: effect manager of the efp files
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const MapColor_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: names the next effect of `owner`
 extern "C" void fn_8023A680(atn::EffectManager* mgr, atn::EffFile* res, int arg2, int arg3, atn::Model* model,
                             const atn::Vector3* pos, int arg6, int arg7, int arg8, int arg9, int arg10, float scale);
@@ -77,7 +74,7 @@ inline bool IsEnemyField_unk(CharaTask* chara) {
 inline void PlayEfp_unk(atn::EfpFile* efp, atn::Model* model, float scale) {
     atn::Vector3 pos;
     atn::Vector3 rot;
-    MapColor_unk color;
+    EffectColor_unk color;
     rot.x = 0.0f;
     rot.y = 0.0f;
     rot.z = 0.0f;
@@ -88,7 +85,7 @@ inline void PlayEfp_unk(atn::EfpFile* efp, atn::Model* model, float scale) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, model, 0, pos, rot, color, -1, -1, 1, scale);
+    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, scale);
 }
 
 // inferred: pair of pointers (Pair_unk is not available; names invented)
@@ -515,7 +512,7 @@ void SkillEffectManager::fn_8059C800(CharaTask* chara) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, chara->GetModel_unk(), 0, pos, rot, color, -1, -1, 1, scale);
+    lbl_8087F3C0->fn_8023A8B4(efp, chara->GetModel_unk(), 0, pos, rot, color, -1, -1, 1, scale);
 }
 
 void SkillEffectManager::fn_8059C8D8(CharaTask* chara) {
@@ -548,7 +545,7 @@ void SkillEffectManager::fn_8059C99C(CharaTask* chara) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, chara->GetModel_unk(), 0, pos, rot, color, -1, -1, 1, scale);
+    lbl_8087F3C0->fn_8023A8B4(efp, chara->GetModel_unk(), 0, pos, rot, color, -1, -1, 1, scale);
 }
 
 void SkillEffectManager::fn_8059CA74(CharaTask* chara) {
@@ -572,7 +569,7 @@ void SkillEffectManager::fn_8059CA84(CharaTask* chara) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, chara->GetModel_unk(), 0, pos, rot, color, -1, -1, 1, scale);
+    lbl_8087F3C0->fn_8023A8B4(efp, chara->GetModel_unk(), 0, pos, rot, color, -1, -1, 1, scale);
 }
 
 void SkillEffectManager::fn_8059CB2C(CharaTask* chara) {
@@ -596,7 +593,7 @@ void SkillEffectManager::fn_8059CB3C(CharaTask* chara) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, chara->GetModel_unk(), 0, pos, rot, color, -1, -1, 1, scale);
+    lbl_8087F3C0->fn_8023A8B4(efp, chara->GetModel_unk(), 0, pos, rot, color, -1, -1, 1, scale);
 }
 
 void SkillEffectManager::fn_8059CBE4(CharaTask* chara) {
@@ -620,7 +617,7 @@ void SkillEffectManager::fn_8059CBF4(CharaTask* chara) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, chara->GetModel_unk(), 0, pos, rot, color, -1, -1, 1, scale);
+    lbl_8087F3C0->fn_8023A8B4(efp, chara->GetModel_unk(), 0, pos, rot, color, -1, -1, 1, scale);
 }
 
 void SkillEffectManager::fn_8059CC9C(CharaTask* chara) {
@@ -703,7 +700,7 @@ void SkillEffectManager::fn_8059D0C0(CharaTask* chara) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, chara->GetModel_unk(), 0, pos, rot, color, -1, -1, 1, scale);
+    lbl_8087F3C0->fn_8023A8B4(efp, chara->GetModel_unk(), 0, pos, rot, color, -1, -1, 1, scale);
 }
 
 void SkillEffectManager::fn_8059D168(CharaTask* chara) {
@@ -776,13 +773,12 @@ void SkillEffectManager::fn_8059D3B0(CharaTask* chara) {
                 MapColor_unk light = MapManager::instance_->fn_80491DF8(atn::Sphere(bullet->m10, 10.0f));
                 lbl_8087F3C0->fn_80239DAC(bullet, bullet->m04->mId, 1);
                 fn_80232B7C(0, 0);
-                fn_8023A8B4(lbl_8087F3C0, &m2900, 0, 0, bullet->m10, bullet->m1C, MapColor_unk(1.0f, 1.0f, 1.0f, 1.0f),
-                            -1, -1, 1, scale);
+                lbl_8087F3C0->fn_8023A8B4(&m2900, 0, 0, bullet->m10, bullet->m1C, MapColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, scale);
                 fn_80232B7C(bullet, bullet->m04->mId);
                 if (fn_8021A960(hit)) {
-                    fn_8023A8B4(lbl_8087F3C0, &m2918, 0, 0, bullet->m10, bullet->m1C, light, -1, -1, 1, scale);
+                    lbl_8087F3C0->fn_8023A8B4(&m2918, 0, 0, bullet->m10, bullet->m1C, light, -1, -1, 1, scale);
                 } else {
-                    fn_8023A8B4(lbl_8087F3C0, &m290C, 0, 0, bullet->m10, bullet->m1C, light, -1, -1, 1, scale);
+                    lbl_8087F3C0->fn_8023A8B4(&m290C, 0, 0, bullet->m10, bullet->m1C, light, -1, -1, 1, scale);
                 }
             }
         } else if (fn_8021A960(hit) || fn_8021A984(hit)) {
@@ -793,13 +789,12 @@ void SkillEffectManager::fn_8059D3B0(CharaTask* chara) {
             MapColor_unk light = MapManager::instance_->fn_80491DF8(atn::Sphere(bullet->m10, 10.0f));
             lbl_8087F3C0->fn_80239DAC(bullet, bullet->m04->mId, 1);
             fn_80232B7C(0, 0);
-            fn_8023A8B4(lbl_8087F3C0, &m2900, 0, 0, bullet->m10, bullet->m1C, MapColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1,
-                        -1, 1, scale);
+            lbl_8087F3C0->fn_8023A8B4(&m2900, 0, 0, bullet->m10, bullet->m1C, MapColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, scale);
             fn_80232B7C(bullet, bullet->m04->mId);
             if (fn_8021A960(hit)) {
-                fn_8023A8B4(lbl_8087F3C0, &m2918, 0, 0, bullet->m10, bullet->m1C, light, -1, -1, 1, scale);
+                lbl_8087F3C0->fn_8023A8B4(&m2918, 0, 0, bullet->m10, bullet->m1C, light, -1, -1, 1, scale);
             } else {
-                fn_8023A8B4(lbl_8087F3C0, &m290C, 0, 0, bullet->m10, bullet->m1C, light, -1, -1, 1, scale);
+                lbl_8087F3C0->fn_8023A8B4(&m290C, 0, 0, bullet->m10, bullet->m1C, light, -1, -1, 1, scale);
             }
         }
     }

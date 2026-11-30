@@ -3,17 +3,14 @@
 
 #include "atn/Array_unk.h"
 #include "math/Vec.h"
+#include "math/Color4f_unk.h"
 #include "std/vector.h"
 
 // Effect system of the efp effects (code in atn/EffectSystem_unk.cpp, 0x8022B850-0x80234A8C; the
 // particles in atn/EffectRes_unk.cpp; kept by atn::EffectManager, atn/EffectManager.cpp).
 
-// inferred: RGBA color
-struct EffectColor_unk {
-    EffectColor_unk() {}
-    EffectColor_unk(float r_, float g_, float b_, float a_) : r(r_), g(g_), b(b_), a(a_) {}
-    float r, g, b, a;
-};
+// inferred: the RGBA color of the effects is the global Color4f_unk (same layout and constructors)
+typedef ::Color4f_unk EffectColor_unk;
 
 struct EffectAnimData_unk;
 struct EffectInst_unk;

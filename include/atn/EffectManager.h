@@ -68,6 +68,7 @@ namespace atn {
 // inferred: plays the effects (efp resources) of the game
 class EffectManager : public Task, public IRender {
 public:
+    int fn_8023A8B4(atn::EfpFile*, void*, void*, const atn::Vector3&, const atn::Vector3&, const EffectColor_unk&, int, int, int, float);
     int fn_80239D58(const void*, int);
     void fn_80239DAC(const void*, int, int);
     void fn_8023A02C(const void*, int, unsigned int);

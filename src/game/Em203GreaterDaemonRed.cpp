@@ -67,9 +67,6 @@ class EffectManager;
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: plays a sound
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
@@ -985,7 +982,7 @@ void Em203GreaterDaemonRed::fn_80297474() {
             color.g = 1.0f;
             color.b = 1.0f;
             color.a = 1.0f;
-            fn_8023A8B4(lbl_8087F3C0, &m15BC, &mMotion, 0, pos, lbl_807C7030, color, -1, -1, 1, 2.0f);
+            lbl_8087F3C0->fn_8023A8B4(&m15BC, &mMotion, 0, pos, lbl_807C7030, color, -1, -1, 1, 2.0f);
         } else if (mMotion.mTracks[0].m08 >= 47.0f && mMotion.mTracks[0].m08 < 48.0f) {
             wchar_t text[256];
             memset(text, 0, sizeof(text));
@@ -1000,7 +997,7 @@ void Em203GreaterDaemonRed::fn_80297474() {
             color.g = 1.0f;
             color.b = 1.0f;
             color.a = 1.0f;
-            fn_8023A8B4(lbl_8087F3C0, &m15C8, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
+            lbl_8087F3C0->fn_8023A8B4(&m15C8, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
             fn_8029BE7C();
             for (unsigned int i = 0; i < 32; i++) {
                 SkillEffect* skill = i < 32 ? &lbl_8087F9E8->mBullets[i] : 0;
@@ -1014,7 +1011,7 @@ void Em203GreaterDaemonRed::fn_80297474() {
                     c.g = 1.0f;
                     c.b = 1.0f;
                     c.a = 1.0f;
-                    fn_8023A8B4(lbl_8087F3C0, &m162C, 0, 0, skill->m10, skill->m1C, c, -1, -1, 1, 1.0f);
+                    lbl_8087F3C0->fn_8023A8B4(&m162C, 0, 0, skill->m10, skill->m1C, c, -1, -1, 1, 1.0f);
                 }
             }
         }
@@ -1077,7 +1074,7 @@ void Em203GreaterDaemonRed::fn_8029795C() {
                 color.g = 1.0f;
                 color.b = 1.0f;
                 color.a = 1.0f;
-                fn_8023A8B4(lbl_8087F3C0, &m15E4, 0, 0, m15D4[m15D4.mSize - 1].mPos, mRot, color, -1, -1, 1, 1.0f);
+                lbl_8087F3C0->fn_8023A8B4(&m15E4, 0, 0, m15D4[m15D4.mSize - 1].mPos, mRot, color, -1, -1, 1, 1.0f);
                 fn_800C31F4("SE_SP016_001", 0, -1, 1.0f);
             }
             m15D4.push_back(thunder);

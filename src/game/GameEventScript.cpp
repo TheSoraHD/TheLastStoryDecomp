@@ -4481,9 +4481,6 @@ void GameEventScript::fn_803A49F4(ScriptResult_unk& result, const ScriptCmd_unk*
 extern "C" atn::EfpFile* fn_800EFBC4(int id); // inferred: battle effect of row `id` (game/BattleTask.cpp)
 extern "C" atn::EfpFile* fn_800EFC64(int id); // inferred: effect of a skill
 extern "C" atn::EfpFile* fn_800EFDA0(int id); // inferred: skill effect of row `id`
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const atn::Color& color, int arg7,
-                            int arg8, int arg9, float scale); // inferred: plays an effect
 
 // inferred: the member can be hit by a script skill (name invented)
 static inline bool IsTargetable_unk(CharaTask* chara) {
@@ -4545,19 +4542,14 @@ void GameEventScript::fn_803A4A7C(ScriptResult_unk& result, const ScriptCmd_unk*
                     CharaTask* member = (CharaTask*)*members;
                     fn_80232B7C(member, 9997);
                     if (battleEfp != 0) {
-                        fn_8023A8B4(lbl_8087F3C0, battleEfp, member->GetModel_unk(), 0, atn::Vector3(0.0f, 0.0f, 0.0f),
-                                    atn::Vector3(0.0f, 0.0f, 0.0f), atn::Color(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1,
-                                    1.0f);
+                        lbl_8087F3C0->fn_8023A8B4(battleEfp, member->GetModel_unk(), 0, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(0.0f, 0.0f, 0.0f), EffectColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
                     }
                     if (skillEfp != 0) {
-                        fn_8023A8B4(lbl_8087F3C0, skillEfp, member->GetModel_unk(), 0, atn::Vector3(0.0f, 0.0f, 0.0f),
-                                    atn::Vector3(0.0f, 0.0f, 0.0f), atn::Color(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1,
-                                    1.0f);
+                        lbl_8087F3C0->fn_8023A8B4(skillEfp, member->GetModel_unk(), 0, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(0.0f, 0.0f, 0.0f), EffectColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
                     }
                     if (charaEfp != 0) {
                         float scale = member->vf90();
-                        fn_8023A8B4(lbl_8087F3C0, charaEfp, 0, 0, member->mPos, member->mRot,
-                                    atn::Color(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, scale);
+                        lbl_8087F3C0->fn_8023A8B4(charaEfp, 0, 0, member->mPos, member->mRot, EffectColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, scale);
                     }
                 }
             } else {
@@ -4573,8 +4565,7 @@ void GameEventScript::fn_803A4A7C(ScriptResult_unk& result, const ScriptCmd_unk*
             atn::EfpFile* efp = fn_800EFBC4(args->m18);
             if (efp != 0) {
                 fn_80232B7C(chara, 999);
-                fn_8023A8B4(lbl_8087F3C0, efp, chara->GetModel_unk(), 0, atn::Vector3(0.0f, 0.0f, 0.0f),
-                            atn::Vector3(0.0f, 0.0f, 0.0f), atn::Color(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
+                lbl_8087F3C0->fn_8023A8B4(efp, chara->GetModel_unk(), 0, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(0.0f, 0.0f, 0.0f), EffectColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
             } else {
                 lbl_8087F3C0->fn_80239DAC(chara, 999, 1);
             }

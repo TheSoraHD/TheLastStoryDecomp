@@ -1,4 +1,5 @@
 #include "game/GameTask.h"
+#include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
 #include "game/Em309GhoulSimple.h"
 #include "atn/Csv.h"
@@ -39,12 +40,6 @@ namespace atn {
 class EffectManager;
 }
 extern "C" atn::EffectManager* lbl_8087F3C0;
-struct GhoulColor_unk {
-    float r, g, b, a;
-};
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const GhoulColor_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 extern "C" GameTask* lbl_8087F430;
 
@@ -579,7 +574,7 @@ void Em309GhoulSimple::vf108() {
             if (m14C0 > 30) {
                 mMotion.fn_80097C08(0, 0x147, 0, 0, 1, 0.0f, 0.1f);
                 fn_80232B7C(&m152C, 0);
-                GhoulColor_unk color;
+                EffectColor_unk color;
                 atn::Vector3 erot;
                 atn::Vector3 epos;
                 erot.x = 0.0f;
@@ -592,7 +587,7 @@ void Em309GhoulSimple::vf108() {
                 color.g = 1.0f;
                 color.b = 1.0f;
                 color.a = 1.0f;
-                fn_8023A8B4(lbl_8087F3C0, &m152C, &mMotion, 0, epos, erot, color, -1, -1, 1, 1.0f);
+                lbl_8087F3C0->fn_8023A8B4(&m152C, &mMotion, 0, epos, erot, color, -1, -1, 1, 1.0f);
                 m14BC++;
             }
         } else if (m14BC == 2) {
@@ -731,7 +726,7 @@ void Em309GhoulSimple::vf108() {
                         enemy->m54C &= ~0x2000;
                         enemy->vf80(pos, dir);
                         fn_80232B7C(pair, i);
-                        GhoulColor_unk color;
+                        EffectColor_unk color;
                         atn::Vector3 erot;
                         atn::Vector3 epos;
                         erot.x = 0.0f;
@@ -744,7 +739,7 @@ void Em309GhoulSimple::vf108() {
                         color.g = 1.0f;
                         color.b = 1.0f;
                         color.a = 1.0f;
-                        fn_8023A8B4(lbl_8087F3C0, &m163C, &enemy->mMotion, 0, epos, erot, color, -1, -1, 1, 1.0f);
+                        lbl_8087F3C0->fn_8023A8B4(&m163C, &enemy->mMotion, 0, epos, erot, color, -1, -1, 1, 1.0f);
                     }
                 }
                 fn_805A4A1C(&m1568, 1);

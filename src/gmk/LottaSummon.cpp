@@ -22,9 +22,6 @@ extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 #include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
 extern "C" void fn_80232B7C(const void* owner, int group);
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 
@@ -47,15 +44,14 @@ extern "C" void fn_80087994(void* group, const char* name, int* value, void* fun
 inline void PlayEfp_unk(GimmickCommon* owner, atn::EfpFile* efp, int arg) {
     fn_80232B7C(owner, arg);
     lbl_8087F3C0->mSystem.mLayer = 1;
-    fn_8023A8B4(lbl_8087F3C0, efp, 0, 0, owner->m6C, owner->m78, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1,
-                1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, 0, 0, owner->m6C, owner->m78, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
     lbl_8087F3C0->mSystem.mLayer = 0;
 }
 inline void PlayEfp2_unk(GimmickCommon* owner, atn::EfpFile* efp, int arg) {
     fn_80232B7C(owner, arg);
     lbl_8087F3C0->mSystem.mLayer = 1;
     atn::EffectManager* mgr = lbl_8087F3C0;
-    fn_8023A8B4(mgr, efp, 0, 0, owner->m6C, owner->m78, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
+    mgr->fn_8023A8B4(efp, 0, 0, owner->m6C, owner->m78, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
     lbl_8087F3C0->mSystem.mLayer = 0;
 }
 

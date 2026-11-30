@@ -26,9 +26,6 @@ extern "C" void fn_8023A680(atn::EffectManager* mgr, atn::EffFile* res, int arg2
                             const atn::Vector3* pos, const atn::Vector3* rot, int arg7, int arg8, int arg9,
                             int arg10, float scale);
 #include "math/Color4f_unk.h"
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, const void* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
 extern "C" void fn_80232B7C(const void* owner, int group);
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int arg); // inferred: stops the sound
@@ -363,15 +360,14 @@ int MotionCommand_unk::fn_8012133C(atn::MotionCommandData* data, int* found) {
             if (entry.mUseNode != 0) {
                 atn::Vector3 rot(0.0f, 0.0f, 0.0f);
                 int part = GetPart_unk(entry.mNode);
-                const void* target;
+                void* target;
                 if (part == 0) {
                     target = (mChara->m648 != 0) ? &mChara->m648->mModel : 0;
                 } else {
                     target = &mChara->mMotion;
                 }
                 if (target != 0) {
-                    fn_8023A8B4(lbl_8087F3C0, &data->mEfps[entry.mIndex], target, 0, entry.mOffset, rot,
-                                Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, entry.mScale);
+                    lbl_8087F3C0->fn_8023A8B4(&data->mEfps[entry.mIndex], target, 0, entry.mOffset, rot, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, entry.mScale);
                 }
             } else {
                 Mtx mtx;
@@ -380,8 +376,7 @@ int MotionCommand_unk::fn_8012133C(atn::MotionCommandData* data, int* found) {
                 PSMTXMultVec(mtx, &ofs, &ofs);
                 atn::Vector3 pos = mChara->mPos + ofs;
                 atn::Vector3 rot = mChara->mRot;
-                fn_8023A8B4(lbl_8087F3C0, &data->mEfps[entry.mIndex], 0, 0, pos, rot,
-                            Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, entry.mScale);
+                lbl_8087F3C0->fn_8023A8B4(&data->mEfps[entry.mIndex], 0, 0, pos, rot, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, entry.mScale);
             }
             if ((entry.mFlags & 1) == 1) {
                 lbl_8087F3C0->mSystem.m78 = 0;

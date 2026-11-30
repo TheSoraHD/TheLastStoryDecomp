@@ -58,8 +58,6 @@ extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects (the event manager; the group is the action)
 extern "C" void fn_8023A680(atn::EffectManager* mgr, void* efp, int a, int b, MtxPtr mtx, const atn::Vector3* pos,
                             const atn::Vector3* rot, int c, int d, int e, int f, float scale); // inferred: plays an efp
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, void* data, atn::Model* model, void* node, const atn::Vector3* pos,
-                            const atn::Vector3* rot, const atn::Color4f_unk* color, int b, int c, int d, float scale);
 extern "C" unsigned int fn_800DC6B4(const char* str);
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 struct Pad_unk;
@@ -257,10 +255,10 @@ int ActionEffectPlay::vf0C(Action* arg, int phase) {
                 fn_8023A680(lbl_8087F3C0, efp, -1, 0, 0, &world, &angle, 0, 0, -1, 1, scale);
             }
         } else {
-            void* data = entry->m18;
+            atn::EfpFile* data = static_cast<atn::EfpFile*>(entry->m18);
             fn_80232B7C(manager, (int)arg);
-            atn::Color4f_unk color(1.0f, 1.0f, 1.0f, 1.0f);
-            fn_8023A8B4(lbl_8087F3C0, data, model, 0, &pos, &angle, &color, -1, -1, 1, scale);
+            EffectColor_unk color(1.0f, 1.0f, 1.0f, 1.0f);
+            lbl_8087F3C0->fn_8023A8B4(data, model, 0, pos, angle, color, -1, -1, 1, scale);
         }
         lbl_8087F3C0->mSystem.mLayer = 0;
         break;

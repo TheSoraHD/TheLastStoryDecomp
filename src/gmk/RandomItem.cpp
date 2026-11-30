@@ -25,14 +25,7 @@ extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 extern "C" GameTask* lbl_8087F430;
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 extern "C" int rand();
-struct RandomItemColor_unk {
-    RandomItemColor_unk(float r_, float g_, float b_, float a_) : r(r_), g(g_), b(b_), a(a_) {}
-    float r, g, b, a;
-};
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const RandomItemColor_unk& color,
-                            int arg7, int arg8, int arg9, float scale);
 extern "C" void fn_80232B7C(const void* owner, int group);
 extern "C" int fn_80435908(gmk::RandomItem* item); // inferred: places the item at a random point
 struct RandomTable_unk;
@@ -412,8 +405,7 @@ void RandomItem::fn_804348C4() {
                 m168 = 0;
                 m160++;
                 fn_80232B7C(this, 1);
-                fn_8023A8B4(lbl_8087F3C0, &mEfpGet, 0, 0, m154, lbl_807C7030,
-                            RandomItemColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
+                lbl_8087F3C0->fn_8023A8B4(&mEfpGet, 0, 0, m154, lbl_807C7030, EffectColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
                 if (lbl_8087F8A8 != 0) {
                     PopupEntry_unk e;
                     e.m10 = 9;
@@ -524,8 +516,7 @@ void RandomItem::fn_80435684(int state) {
             if (lbl_8087F3C0 != 0) {
                 lbl_8087F3C0->mSystem.mLayer = 1;
                 fn_80232B7C(this, 0);
-                fn_8023A8B4(lbl_8087F3C0, &mEfp, 0, 0, m154, lbl_807C7030,
-                            RandomItemColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
+                lbl_8087F3C0->fn_8023A8B4(&mEfp, 0, 0, m154, lbl_807C7030, EffectColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
                 lbl_8087F3C0->mSystem.mLayer = 0;
             }
         }
@@ -538,8 +529,7 @@ void RandomItem::fn_80435684(int state) {
             lbl_8087F3C0->fn_80239DAC(this, 0, 0);
             lbl_8087F3C0->mSystem.mLayer = 1;
             fn_80232B7C(this, 0);
-            fn_8023A8B4(lbl_8087F3C0, &mEfpItem, 0, 0, m154, lbl_807C7030,
-                        RandomItemColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
+            lbl_8087F3C0->fn_8023A8B4(&mEfpItem, 0, 0, m154, lbl_807C7030, EffectColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
             lbl_8087F3C0->mSystem.mLayer = 0;
         }
         break;
