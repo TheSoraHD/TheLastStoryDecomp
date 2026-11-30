@@ -12,6 +12,7 @@
 #include "game/PlayerTask.h"
 #include "math/Vec.h"
 #include "game/GameTask.h"
+#include "game/GameCamera.h"
 #include "game/EnemyQuarkSecond.h"
 #include "chr/ControlDamage.h"
 #include "atn/SoundRef.h"
@@ -44,23 +45,14 @@ struct QuarkCamParam_unk {
     int m38;
 };
 // inferred: point the camera looks at (lbl_8087F430 + 0x97C, as KrakenLook_unk in game/Em302Kraken.cpp)
-struct QuarkLook_unk {
-    void Set_unk(const atn::Vector3& pos, bool flag) {
-        m01 = m00;
-        m00 = 1;
-        mPos = pos;
-        m24 = 0.0f;
-        m04 = flag ? 1 : 0;
-    }
-    unsigned char m00;
-    unsigned char m01;
-    unsigned char m02[2];
-    int m04;
-    unsigned char m08[4];
-    atn::Vector3 mPos; // 0x0C
-    unsigned char m18[0x24 - 0x18];
-    float m24;
-};
+// inferred: the camera looks at `pos` (GameCamera::mTarget at GameTask + 0x97C; name invented)
+inline void SetLook_unk(GameCameraTarget_unk& t, const atn::Vector3& pos, bool flag) {
+    t.m01 = t.m00;
+    t.m00 = 1;
+    t.mPos = pos;
+    t.m24 = 0.0f;
+    t.m04 = flag ? 1 : 0;
+}
 // inferred: field (lbl_8087F430): camera mode and follow state (names invented)
 struct Field_unk {
     // inferred: changes the camera mode (name invented)
@@ -82,7 +74,7 @@ struct Field_unk {
     unsigned char m5C4[0x8A0 - 0x5C4];
     CharaTask* m8A0; // inferred: character the camera follows (as in game/Em302Kraken.cpp)
     unsigned char m8A4[0x97C - 0x8A4];
-    QuarkLook_unk m97C;
+    GameCameraTarget_unk m97C;
 };
 extern "C" Field_unk* lbl_8087F430;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
@@ -911,7 +903,7 @@ void EnemyQuarkFirst::vf108() {
                     param.m38 = field->m588.m38;
                     field->m8A0 = this;
                     field->SetCamera_unk(4, param);
-                    field->m97C.Set_unk(look, false);
+                    SetLook_unk(field->m97C, look, false);
                     m157C = 1;
                 } else {
                     field->m8A0 = this;
@@ -982,7 +974,7 @@ void EnemyQuarkFirst::vf108() {
                     field->SetCamera_unk(4, param);
                     atn::Vector3 look = mPos;
                     look.y += 25.0f;
-                    field->m97C.Set_unk(look, false);
+                    SetLook_unk(field->m97C, look, false);
                     m157C = 1;
                     } else {
                         field->m8A0 = this;

@@ -8,6 +8,7 @@
 #include "chr/ControlBase.h"
 #include "std/string_members.h"
 #include "game/GameTask.h"
+#include "game/GameCamera.h"
 #include "math/VecAssign_unk.h"
 #include "game/BattleTask.h"
 #include "game/GameUI.h"
@@ -874,23 +875,14 @@ struct JillCamera_unk {
     float m08;
     JillCamParam_unk mParam;
 };
-struct JillLook_unk {
-    unsigned char m00;
-    unsigned char m01;
-    unsigned char m02[2];
-    int m04;
-    unsigned char m08[4];
-    atn::Vector3 mPos;
-    unsigned char m18[0x24 - 0x18];
-    float m24;
-    void Set_unk(const atn::Vector3& pos, bool flag) {
-        m01 = m00;
-        m00 = 1;
-        mPos = pos;
-        m24 = 0.0f;
-        m04 = flag ? 1 : 0;
-    }
-};
+// inferred: the camera looks at `pos` (GameCamera::mTarget at GameTask + 0x97C; name invented)
+inline void SetLook_unk(GameCameraTarget_unk& t, const atn::Vector3& pos, bool flag) {
+    t.m01 = t.m00;
+    t.m00 = 1;
+    t.mPos = pos;
+    t.m24 = 0.0f;
+    t.m04 = flag ? 1 : 0;
+}
 struct JillCamField_unk {
     unsigned char m0000[0x4D8];
     JillCamera_unk m4D8;
@@ -899,7 +891,7 @@ struct JillCamField_unk {
     unsigned char m5C4[0x8A0 - 0x5C4];
     CharaTask* m8A0;
     unsigned char m8A4[0x97C - 0x8A4];
-    JillLook_unk m97C;
+    GameCameraTarget_unk m97C;
 };
 
 // NONMATCHING: 90.8% - the original addresses the camera mode (0x4D8) and the look point (0x97C) through base
@@ -925,7 +917,7 @@ void EnemyJill::fn_80330D74() {
                 field->m4D8.Set_unk(4, param);
                 atn::Vector3 look(mPos);
                 look.y += 25.0f;
-                field->m97C.Set_unk(look, false);
+                SetLook_unk(field->m97C, look, false);
                 m14CC = 1;
             } else {
                 field->m8A0 = this;

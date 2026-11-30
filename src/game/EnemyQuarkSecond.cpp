@@ -25,6 +25,7 @@
 #include "game/MapTask.h"
 #include "game/BattleTask.h"
 #include "game/GameTask.h"
+#include "game/GameCamera.h"
 #include "game/GameScene.h"
 #include "game/GameSceneFind_unk.h"
 
@@ -1967,27 +1968,18 @@ struct QuarkCamera_unk {
     float m08;
     QuarkCamParam_unk mParam;
 };
-struct QuarkLook_unk {
-    void Set_unk(const atn::Vector3& pos, bool flag) {
-        m01 = m00;
-        m00 = 1;
-        mPos = pos;
-        m24 = 0.0f;
-        if (flag) {
-            m04 = 1;
-        } else {
-            m04 = 0;
-        }
+// inferred: the camera looks at `pos` (GameCamera::mTarget at GameTask + 0x97C; name invented)
+inline void SetLook_unk(GameCameraTarget_unk& t, const atn::Vector3& pos, bool flag) {
+    t.m01 = t.m00;
+    t.m00 = 1;
+    t.mPos = pos;
+    t.m24 = 0.0f;
+    if (flag) {
+        t.m04 = 1;
+    } else {
+        t.m04 = 0;
     }
-    unsigned char m00;
-    unsigned char m01;
-    unsigned char m02[2];
-    int m04;
-    unsigned char m08[4];
-    atn::Vector3 mPos;
-    unsigned char m18[0x24 - 0x18];
-    float m24;
-};
+}
 // inferred: the same field seen with its camera members (GameTask of this file keeps only the words it clears)
 struct QuarkField_unk {
     unsigned char m000[0x4D8];
@@ -2001,7 +1993,7 @@ struct QuarkField_unk {
     int m970;
     float m974;
     float m978;
-    QuarkLook_unk m97C;
+    GameCameraTarget_unk m97C;
 };
 
 // inferred: scale of the boss while it rises in the finale (.sdata of the unit, names invented)
@@ -2076,8 +2068,8 @@ void EnemyQuarkSecond::fn_803412AC() {
             param.m10 = 8.0f;
             field->m8A0 = this;
             cam->Set_unk(4, param);
-            QuarkLook_unk* look = &field->m97C;
-            look->Set_unk(GetNodePos_unk(mMotion.GetNodeMtx_unk("spine1")), false);
+            GameCameraTarget_unk* look = &field->m97C;
+            SetLook_unk(*look, GetNodePos_unk(mMotion.GetNodeMtx_unk("spine1")), false);
         } else {
             field->m8A0 = this;
             field->m97C.mPos = GetNodePos_unk(mMotion.GetNodeMtx_unk("spine1"));
