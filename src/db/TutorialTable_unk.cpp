@@ -56,7 +56,7 @@ extern "C" void fn_8021ED08() {
             TutorialEntry_unk* entry = &sEntries[i];
             entry->mId = fn_800DC1DC(field);
             entry->m04 = fn_800DC1DC(csv.fn_8005B9CC());
-            void* font = lbl_8087EEC8;
+            atn::Font_unk* font = lbl_8087EEC8;
             fn_8006F5E8(font, &text, csv.fn_8005B9CC());
             entry->m08 = text.c_str();
             entry->mName = csv.fn_8005B9CC();

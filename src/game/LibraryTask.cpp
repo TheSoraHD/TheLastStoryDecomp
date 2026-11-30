@@ -306,7 +306,7 @@ void LibraryTask::fn_80469D60(const void* data, unsigned int size, int unlock) {
             }
             lbl_8087F430->fn_80370320(book.mId, 1, 0);
         }
-        void* font = lbl_8087EEC8;
+        atn::Font_unk* font = lbl_8087EEC8;
         fn_8006F420(font, book.mName, csv.fn_8005B9CC(), 0x10);
         wcscpy(book.mTitle, csv.fn_8005B9CC());
         mBooks.push_back(book);
@@ -630,7 +630,7 @@ void BookTask::fn_8046B798(const void* data, unsigned int size) {
         page->mRight = fn_800DC1DC(csv.fn_8005B9CC());
         char path[0x100];
         memset(path, 0, sizeof(path));
-        void* font = lbl_8087EEC8;
+        atn::Font_unk* font = lbl_8087EEC8;
         fn_8006F420(font, path, csv.fn_8005B9CC(), 0x100);
         if (path[0] != 0) {
             strcat(path, ".texture");

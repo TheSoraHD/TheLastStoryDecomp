@@ -87,7 +87,7 @@ void GameMessageList::fn_803B35FC(const wchar_t* data, unsigned int size) {
                     }
                 }
             }
-            void* font = lbl_8087EEC8;
+            atn::Font_unk* font = lbl_8087EEC8;
             fn_8006F420(font, name, csv.fn_8005B9CC(), 0x10);
             msg->mTalker = fn_80209120(name);
             void* font2 = lbl_8087EEC8;

@@ -48,7 +48,7 @@ extern "C" int fn_800A55AC(void* pad, int port, int button); // inferred: button
 extern "C" void fn_804A436C(int* cursor, int count, int arg2, int wrap, int sound); // inferred: moves a cursor
 // inferred: text of a pane (returned by value) and its width with the font lbl_8087EEC8
 extern "C" std::basic_string<wchar_t> fn_800A4450(void* pane, int a, int b);
-extern "C" void* lbl_8087EEC8;
+#include "atn/Font_unk.h"
 extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, float f2, int a, int b);
 
 namespace MP {

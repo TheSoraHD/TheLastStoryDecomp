@@ -285,7 +285,7 @@ void NewCampPartsOption::fn_80522938() {
     csv.SetData((const wchar_t*)m184.fn_80470580(), (unsigned int)m184.fn_8047059C() / 2);
     do {
         if (wcsncmp(csv.fn_8005B9CC(), L"", 1) != 0) {
-            void* font = lbl_8087EEC8;
+            atn::Font_unk* font = lbl_8087EEC8;
             std::string name;
             fn_8006F5E8(font, &name, csv.fn_8005B9CC());
             info.mName = name.c_str();

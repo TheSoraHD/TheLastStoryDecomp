@@ -909,7 +909,7 @@ void ShopBase::vf38(const char* data, int size) {
             if (entry.m58 <= 0) {
                 entry.m58 = 1;
             }
-            void* font = lbl_8087EEC8;
+            atn::Font_unk* font = lbl_8087EEC8;
             fn_8006F2F0(font, entry.m08, csv.fn_8005B9CC(), 0x20);
             int price = fn_800DC12C(csv.fn_8005B9CC());
             if (price > 0) {

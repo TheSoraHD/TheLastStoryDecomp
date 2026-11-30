@@ -1476,7 +1476,7 @@ namespace atn {
 class Font_unk;
 }
 extern "C" atn::Font_unk* lbl_8087EEC8; // inferred: font
-inline void* GetFont_unk() {
+inline atn::Font_unk* GetFont_unk() {
     return lbl_8087EEC8;
 }
 extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, float space, int a, int b); // inferred: width

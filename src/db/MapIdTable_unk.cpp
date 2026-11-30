@@ -22,7 +22,7 @@ class Font_unk;
 extern "C" atn::Font_unk* lbl_8087EEC8;
 extern "C" int fn_8006F420(void* font, char* dst, const wchar_t* src, int size);
 // inferred: weak getter of the font (a `lwz r3, lbl_8087EEC8; blr` copy in the DOL)
-inline void* GetFont_unk() { return lbl_8087EEC8; }
+inline atn::Font_unk* GetFont_unk() { return lbl_8087EEC8; }
 // inferred: copy / conversion of a text to buf + pos, returning the next position (db/CharaIdTable_unk)
 extern "C" int fn_80208B70(const char** out, const char* src, char* buf, int pos);
 extern "C" int fn_80208A3C(const char** out, const wchar_t* src, char* buf, int pos);
