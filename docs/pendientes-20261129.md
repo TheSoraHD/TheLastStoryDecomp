@@ -93,6 +93,7 @@ Objetivos (se tachan al arreglarse):
 | c4591a0 | `atn::MotionBuffer` (pose de nodo): cuatro definiciones locales (CharaFaceControl, QuadrupedTask, Em403WarLion, Em401_01_WhiteLeoPard) -> `atn/MotionBuffer.h` | 0 |
 | b2b9c13 | `Color4f_unk` (color de cuatro floats sin constructor de copia): 85 definiciones locales (con constructor por defecto, con el de cuatro floats o con los dos) -> una en `math/Color4f_unk.h` con los dos; quedan Em309Ghoul (con `ToU32`) y CopyRobotTask (agregado sin constructores). ~2300 etiquetas re-emparejadas | 0 |
 | 48c7524 | `GimmickUvOwner_unk` (12 declaraciones locales y la vista de `game/GimmickCommon.h`) era `atn::Texture`: `fn_800D59B8` (carga pendiente) pasa a `atn::Texture::fn_800D59B8`, los casts a `atn::Texture*`, `GimmickCommon::fn_803EDB0C(atn::Texture*, ...)`; 2 renombrados | 0 |
+| 92fe188 | `Segment_unk`: 5 definiciones locales (CharaTask, EnemyFieldMagician, ControlInteractionBase, ControlPushedDown, Geometry_unk) -> `atn/Segment_unk.h`; quedan GameScene (agregado) y Frustum_unk (`a`/`b`) | 0 |
 
 ## Fuera y por que
 
