@@ -12,6 +12,8 @@ class GameSaveBackground;
 
 extern "C" void* memset(void* dst, int c, unsigned long n);
 
+#include "atn/ArrayPtr_unk.h"
+
 namespace MP {
 
 // inferred: owning pointers with inline destructors (null-checked as members at 0x80502400)
@@ -25,17 +27,6 @@ struct Ptr_unk {
         T* old = mPtr;
         mPtr = p;
         delete old;
-    }
-    T* mPtr;
-};
-template <class T>
-struct ArrayPtr_unk {
-    ArrayPtr_unk() : mPtr(0) {}
-    ~ArrayPtr_unk() { delete[] mPtr; }
-    void reset(T* p) {
-        T* old = mPtr;
-        mPtr = p;
-        delete[] old;
     }
     T* mPtr;
 };

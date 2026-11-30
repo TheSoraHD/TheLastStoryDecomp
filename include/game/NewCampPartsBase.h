@@ -64,22 +64,7 @@ struct NewCampScene_unk {
     NewCampNode_unk* mNodes; // 0x70
 };
 
-// inferred: array owned through a pointer, replaced with new[] and freed with delete[] (pattern of
-// NewCampPartsBase::m50 in its constructor 0x8050F93C and NewCampPartsGmk::mD4); names invented
-template <class T>
-class ArrayPtr_unk {
-public:
-    ArrayPtr_unk() : mData(0) {}
-    ~ArrayPtr_unk() { delete[] mData; }
-    void Reset_unk(T* data) {
-        T* old = mData;
-        mData = data;
-        delete[] old;
-    }
-    T& operator[](int i) { return mData[i]; }
-
-    T* mData;
-};
+#include "atn/ArrayPtr_unk.h"
 
 // inferred: entry of the model tables of the parts (0x40 bytes, array NewCampPartsBase::m50); the
 // constructor is a weak copy at 0x801D082C (game/CosEditProtector.cpp), same body as
