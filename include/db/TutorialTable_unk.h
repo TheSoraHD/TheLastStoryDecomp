@@ -6,18 +6,7 @@
 extern "C" unsigned long wcslen(const wchar_t* s);
 extern "C" wchar_t* wmemcpy(wchar_t* dst, const wchar_t* src, unsigned long n);
 
-// inferred: wide fixed-size string (as atn::FixedString_unk, with wcslen + wmemcpy). Name invented.
-template <int N>
-struct WFixedString_unk {
-    WFixedString_unk() { mStr[0] = 0; }
-    WFixedString_unk& operator=(const wchar_t* str) {
-        if (str != mStr) {
-            wmemcpy(mStr, str, wcslen(str) + 1);
-        }
-        return *this;
-    }
-    wchar_t mStr[N];
-};
+#include "atn/WFixedString_unk.h"
 
 // inferred: one row of /boot/tutorial_table_xx.u16 (0xEC bytes); constructor and empty destructor
 // are emitted out of line for __construct_new_array (fn_8021F040, fn_8021F054)
