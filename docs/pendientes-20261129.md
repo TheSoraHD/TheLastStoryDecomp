@@ -89,6 +89,7 @@ Objetivos (se tachan al arreglarse):
 | 173043d | Vista de `MP::Manager2` de SequenceUnitParam1_const_int (relleno hasta 0x9A88) -> `MP/Manager2.h`, con `Create_unk` (copia debil 0x80572ED8) en la clase y `lbl_8087F610` declarado alli; PacketPack lo declaraba `void*` | 0 |
 | 497b1c8 | GameTask: redeclaracion de `atn::CompositeCacheEntry_unk` -> `atn/CompositeCache_unk.h` | 0 |
 | 0e6c136 | FileList: vista minima de `atn::Loader` -> `atn/LoadManager.h`; su `fn_8006B404` pasa a devolver `char*` como la definicion | 0 |
+| d95ce50 | D2A_Data: redeclaracion de `atn::D2A_Message` (relleno 0x12C-0x14C) -> `atn/D2A_Message.h` | 0 |
 
 ## Fuera y por que
 
