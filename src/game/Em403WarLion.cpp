@@ -1,3 +1,4 @@
+#include "atn/MotionBuffer.h"
 #include "game/PlayerManager.h"
 #include "atn/RenderSetting_unk.h"
 #include "game/GameConfig_unk.h"
@@ -725,17 +726,6 @@ void Em403WarLion::vf24() {
     mMotion.mTracks[2].m20 = weight;
 }
 
-// inferred: node pose (as in game/CharaFaceControl.cpp)
-
-namespace atn {
-
-struct MotionBuffer {
-    unsigned int m00;
-    Vector3 m04;
-    Quaternion_unk m10;
-    Vector3 m20;
-};
-} // namespace atn
 extern "C" void C_QUATRotAxisRad(atn::Quaternion_unk* q, const atn::Vector3* axis, float rad); // inferred: C_QUATRotAxisRad
 extern "C" int strcmp(const char* a, const char* b);
 
