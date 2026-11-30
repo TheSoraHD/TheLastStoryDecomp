@@ -740,7 +740,7 @@ void NewCampView_unk::fn_8052E1A0() {
     mScene = *atn::RenderManager::instance_->fn_800C16B4();
     mCamera = atn::RenderManager::instance_->mCamera;
     mShadow = fn_802F0990()->m104;
-    *(RsColor_unk*)m238 = fn_802F0990()->m03C;
+    mColor = fn_802F0990()->m03C;
     mBloom = fn_802F0990()->m054;
     mDof = fn_802F0990()->mDof;
     mColorMatrix = fn_802F0990()->m324;
@@ -752,7 +752,7 @@ void NewCampView_unk::fn_8052E1A0() {
 void NewCampView_unk::fn_8052FA44() {
     *atn::RenderManager::instance_->fn_800C16B4() = mScene;
     atn::RenderManager::instance_->SetCamera_unk(mCamera);
-    fn_802F0990()->m03C = *(RsColor_unk*)m238; // inferred: clear color
+    fn_802F0990()->m03C = mColor; // inferred: clear color
     fn_802F0990()->mDof = mDof;
     fn_802F0990()->m054 = mBloom;
     fn_802F0990()->m104 = mShadow;

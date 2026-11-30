@@ -1,4 +1,5 @@
 #include "game/NewCampPartsGmk.h"
+#include "game/NewCampTask.h"
 #include "atn/EffectManager.h"
 #include "atn/EfpHandle_unk.h"
 #include "math/Vec.h"
@@ -145,83 +146,6 @@ struct ScenePair_unk {
     int b;
 };
 
-// inferred: state of the camp scene (0x6B4 bytes), returned by value by NewCampTask_unk
-struct NewCampSceneState_unk {
-    Camera_unk mCamera;       // 0x000
-    Light_unk mLight;         // 0x1F4
-    Color4f_unk mColor;       // 0x238: clear color
-    Color4f_unk m248;
-    atn::Scene mScene;        // 0x258
-    int m50C;
-    int m510;
-    int m514;
-    int m518;
-    float m51C;
-    float m520;
-    float m524;
-    float m528;
-    int m52C;
-    int m530;
-    float m534;
-    float m538;
-    int m53C;
-    int m540;
-    int m544;
-    int m548;
-    int m54C;
-    float m550;
-    float m554;
-    float m558;
-    float m55C;
-    ScenePair_unk m560;
-    ScenePair_unk m568;
-    int m570;
-    float m574;
-    float m578;
-    float m57C;
-    float m580;
-    float m584;
-    float m588;
-    float m58C;
-    float m590;
-    float m594;
-    float m598;
-    float m59C;
-    float m5A0;
-    ScenePair_unk m5A4;
-    int m5AC;
-    ScenePair_unk m5B0;
-    int m5B8;
-    SceneRec48b_unk m5BC;
-    int m604;
-    atn::Quaternion_unk m608[4];
-    int m648;
-    int m64C;
-    float m650;
-    SceneRec28b_unk m654;
-    int m67C;
-    int m680;
-    float m684;
-    ScenePair_unk m688[4];
-    float m6A8;
-    float m6AC;
-    int m6B0;
-};
-
-// inferred: camp task (NewCampPartsBase::m48)
-struct NewCampTask_unk {
-    // inferred: weak copy 0x805134F4 (returns an object with a destructor: never inlined)
-    // NONMATCHING: the original inlines the copies of the camera, the light and the scene, whose
-    // own member copies (0x80513CF8-0x805143C8) stay out of line; here the scene copy inlines them
-    // (written out, with or without a user copy constructor) and the state copy then calls the
-    // camera, light and scene copies
-    NewCampSceneState_unk GetState_unk() const { return mState; }
-
-    unsigned char m0000[0x468];
-    NewCampSceneState_unk mState; // 0x468
-    unsigned char m0B1C[0x1354 - 0xB1C];
-    unsigned int m1354;
-};
 
 // inferred: clear colors of the camp
 static Color4f_unk sColors[8] = {
@@ -335,7 +259,7 @@ void NewCampPartsGmk::fn_80513020(int color, int i) {
         if (model != 0) {
             model->mFlags &= ~0x80000000;
         }
-        NewCampSceneState_unk state = ((NewCampTask_unk*)m48)->GetState_unk();
+        NewCampView_unk state = ((NewCampTask*)m48)->GetState_unk();
         lbl_8087EFA8->m03C = state.mColor;
     } else {
         NewCampGmkInfo_unk* info = mInfo.mData;
@@ -349,7 +273,7 @@ void NewCampPartsGmk::fn_80513020(int color, int i) {
         }
         lbl_8087EFA8->m03C = sColors[color];
     }
-    if (((NewCampTask_unk*)m48)->m1354 <= 1) {
+    if ((unsigned int)((NewCampTask*)m48)->m1354 <= 1) {
         fn_80512C90(i);
     } else {
         fn_80239DAC(lbl_8087F3C0, this, 1, 0);
