@@ -81,6 +81,7 @@ Objetivos (se tachan al arreglarse):
 | 91a7d1e | FlamingArrow: `SoundCfg_unk` -> `atn::SoundManager` (`mRandomPitch` 0x34CC); la copia debil 0x80417E88 es `SoundManager::fn_80417E88` (renombrada) y `GetSoundMgr_unk` devuelve `atn::SoundManager*` como en Event/Path | 0 |
 | 947f604 | Fichero de localizadores de mapa: `BuildingFile_unk` (MapPartsLocatorSet) y `GimmickLocTable_unk`/`GimmickLocFile_unk` (MapPartsGimmickLoc) -> `MapLocatorFile_unk`/`MapLocatorTable_unk`/`MapChunkHeader_unk` en `game/MapInstance_unk.h`; copia debil 0x80498E7C renombrada. `BinLocs_unk` de LH_Binary (el cargador) sigue aparte | 0 |
 | 0e7534d | `DVDFileInfo` definido una sola vez (`sdk/dvd.h`): fuera las vistas de `include/nw4r/ut/FileStream.h` y THPPlayer_unk | 0 |
+| 3a7cd27 | Np131LivingArmor: redeclaracion local de `atn::EffectManager` -> `atn/EffectManager.h` | 0 |
 
 ## Fuera y por que
 
@@ -99,3 +100,4 @@ Objetivos (se tachan al arreglarse):
 - D2AMpMenuCockpit `MpChara_unk` (vista de `CharaTask` con `vf58` y el modelo en 0xB0): con `CharaTask` real (`mMotion`, `vf58()`) el codigo es el mismo pero MWCC emite la copia debil de `CharaTask::vf58` (inline virtual) y su 20.0f queda en `.sdata2` (poolcheck y etiquetas a uno de distancia). Falta: saber como llamaba el original a `vf58` sin instanciar la inline (quiza a traves de otra clase base).
 - Em101ElderZesya `Gimmick_unk`: es `gs::WarpPoint` (`GameScene::FindPlace_unk`, `m14` = giro); con el tipo real vf64 baja 100 -> 84,69: el original vuelve a leer `mDesc` despues de la prueba y la vista (con `unsigned char m00[4]` delante de `mPos`) lo reproduce por el alias de los `char`; `WarpPoint` (`PointBase_unk` con `int mId`) deja reutilizar la carga. Falta: la forma del acceso que obliga a releer (quiza `GetPos_unk` por referencia constante).
 - CosEditItemList_unk `CosEditSkill_unk` (0x14 = `ArmsCond_unk`, con `mStat` delante): con `ArmsCond_unk*` fn_801E7D78/fn_801E7EA8 bajan 100 -> 93,05 (el original no saca `item + 0xC4` del bucle; la vista con relleno lo reproduce). Falta: la forma del bucle original.
+- Redeclaraciones locales de `atn::EffectManager`: EnemyQuarkSecond (con la cabecera la pila de fn_8033D040 crece 0x30, 97,88 -> 97,79), EfpHandle_unk (la cabecera trae los `__msl_ios_init_unk` de los iostream y el enlace los duplica con CryptMP), gmk/Cannon (lee `mB8` = un campo de `EffectSystem_unk mSystem` sin nombre aun).
