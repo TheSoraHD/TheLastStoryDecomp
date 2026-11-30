@@ -1,4 +1,5 @@
 #include "game/NewCampPartsTop.h"
+#include "game/GameSaveData.h"
 #include "game/GameTask.h"
 #include "game/CampSaveLoad.h"
 #include "game/TacView.h"
@@ -51,7 +52,6 @@ extern "C" void fn_805115D0(atn::Task* anime, int a, int b, float c, float d);
 
 extern "C" GameTask* lbl_8087F430;
 extern "C" GameSaveData_unk* lbl_8087F460;
-extern "C" int fn_803BE854(GameSaveData_unk* data);
 extern "C" atn::Task* lbl_8087F8A0;
 #include "game/EnemyManager.h"
 #include "game/NpcManager.h"
@@ -350,7 +350,7 @@ void NewCampPartsTop::vf2C() {
                     done = 1;
                 } else {
                     mSave->fn_803B2FBC(0);
-                    if (fn_803BE854(lbl_8087F460)) {
+                    if (lbl_8087F460->fn_803BE854()) {
                         if (lbl_8087F460 != 0) {
                             delete lbl_8087F460;
                             lbl_8087F460 = 0;

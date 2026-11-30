@@ -378,22 +378,22 @@ extern "C" unsigned int fn_800DC500(const void* data, unsigned long len); // inf
 
 // NONMATCHING: 94.9% - registers: the use and bank iterators swap r29/r30 and the erase keeps the
 // incremented iterator in a saved register
-extern "C" void fn_800A0A68(atn::MotionCmd_unk* cmd, atn::Model* model, const atn::LH_Motion* motion) {
-    if (cmd->mKey != 0) {
-        GetMotionBanks_unk().Release_unk(cmd->mKey);
+void atn::MotionCmd_unk::fn_800A0A68(atn::Model* model, const atn::LH_Motion* motion) {
+    if (this->mKey != 0) {
+        GetMotionBanks_unk().Release_unk(this->mKey);
     }
     MotionBankRef_unk result = fn_800A130C(&GetMotionBanks_unk(), model, (atn::LH_Motion*)motion);
-    cmd->mData = result.mData;
-    cmd->mKey = result.mKey;
+    this->mData = result.mData;
+    this->mKey = result.mKey;
 }
 
 // NONMATCHING: 94.0% - registers (as fn_800A0A68)
-extern "C" void fn_800A1060(atn::MotionCmd_unk* cmd) {
-    if (cmd->mKey != 0) {
-        GetMotionBanks_unk().Release_unk(cmd->mKey);
+void atn::MotionCmd_unk::fn_800A1060() {
+    if (this->mKey != 0) {
+        GetMotionBanks_unk().Release_unk(this->mKey);
     }
-    cmd->mKey = 0;
-    cmd->mData = 0;
+    this->mKey = 0;
+    this->mData = 0;
 }
 
 template <class Node>

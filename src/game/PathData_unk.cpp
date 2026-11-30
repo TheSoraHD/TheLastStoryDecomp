@@ -54,7 +54,6 @@ std::vector<T>::vector(size_type n, const T& value) {
     }
 }
 
-extern "C" void fn_8054875C(Event::Path* path);
 using Event::PathPoint_unk;
 using Event::PathSpline_unk;
 // inferred: helpers of the spline (another unit; C names)
@@ -119,23 +118,23 @@ inline atn::Vector3 GetPoint_unk(const Event::Path* path, int i, float u) {
 // inferred: removes the point `point` and rebuilds the path
 // NONMATCHING: 95.7% - same differences as fn_8054875C (inlined here) plus the register of the
 // erase loop.
-extern "C" void fn_80547EA0(Event::Path* path, PathPoint_unk* point) {
+void Event::Path::fn_80547EA0(PathPoint_unk* point) {
     int index = -1;
-    for (int i = 0; i < (int)path->mPoints.mSize; i++) {
-        if (&path->mPoints.mData[i] == point) {
+    for (int i = 0; i < (int)this->mPoints.mSize; i++) {
+        if (&this->mPoints.mData[i] == point) {
             index = i;
             break;
         }
     }
-    PathPoint_unk* dst = &path->mPoints.mData[index];
-    PathPoint_unk* end = &path->mPoints.mData[path->mPoints.mSize];
+    PathPoint_unk* dst = &this->mPoints.mData[index];
+    PathPoint_unk* end = &this->mPoints.mData[this->mPoints.mSize];
     if (end - dst - 1 != 0) {
         for (PathPoint_unk* src = dst + 1; src < end; src++, dst++) {
             *dst = *src;
         }
     }
-    path->mPoints.mSize = path->mPoints.mSize - 1;
-    fn_8054875C(path);
+    this->mPoints.mSize = this->mPoints.mSize - 1;
+    fn_8054875C();
 }
 
 // inferred: local position at `t` (0..1) along the path (name invented)
@@ -161,26 +160,26 @@ inline atn::Vector3 GetLocal_unk(Event::Path* path, float t) {
 // inferred: world position at `t` (0..1) along the path
 // NONMATCHING: 89.9% - order of the z store in the Vector3 copies (paired-single helper of
 // math/Vec.h) and the reload of the segment count.
-extern "C" atn::Vector3 fn_8054856C(Event::Path* path, float t) {
-    if (path->mPoints.mSize < 2) {
+atn::Vector3 Event::Path::fn_8054856C(float t) {
+    if (this->mPoints.mSize < 2) {
         return lbl_807C7030;
     }
-    return path->m04->fn_80541BD8(GetLocal_unk(path, t));
+    return this->m04->fn_80541BD8(GetLocal_unk(this, t));
 }
 
 // inferred: rebuilds the path from its points (also inlined by fn_80547EA0)
 // NONMATCHING: 97.8% - the original rebuilds the address of the default Vector3 of the
 // vector(n, value) constructor after the allocation (here kept in r29) and saves r27-r31.
-extern "C" void fn_8054875C(Event::Path* path) {
-        if (path->mPoints.mSize >= 2) {
-            std::vector<atn::Vector3> pts(path->mPoints.mSize, atn::Vector3());
-            for (int i = 0; i < (int)path->mPoints.mSize; i++) {
-                pts[i] = path->mPoints.mData[i].mPos;
+void Event::Path::fn_8054875C() {
+        if (this->mPoints.mSize >= 2) {
+            std::vector<atn::Vector3> pts(this->mPoints.mSize, atn::Vector3());
+            for (int i = 0; i < (int)this->mPoints.mSize; i++) {
+                pts[i] = this->mPoints.mData[i].mPos;
             }
-            PathSpline_unk* spline = &path->mSpline;
+            PathSpline_unk* spline = &this->mSpline;
             spline->Build_unk(&pts[0], pts.size());
         } else {
-            path->mSpline.Clear_unk();
+            this->mSpline.Clear_unk();
         }
     }
 

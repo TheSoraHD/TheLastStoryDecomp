@@ -125,7 +125,7 @@ inline atn::AABB_unk ProjectBox_unk(const float m[4][4], const atn::AABB_unk* bo
 }
 
 // inferred: screen rectangle of the box (projects the 8 corners with the camera)
-extern "C" void fn_8006FEBC(atn::AABB_unk* screen, const atn::AABB_unk* box) {
+void atn::AABB_unk::fn_8006FEBC(const atn::AABB_unk* box) {
     atn::RenderManager* cam = atn::RenderManager::instance_;
     atn::Matrix44_unk view;
     ToMatrix44_unk(&view, cam->mCamera.mView);
@@ -141,20 +141,20 @@ extern "C" void fn_8006FEBC(atn::AABB_unk* screen, const atn::AABB_unk* box) {
     r.mMax.y = -b.mMin.y * hh + hh;
     r.mMax.z = 1.0f + b.mMax.z;
     r.mMin.z = 1.0f + b.mMin.z;
-    *screen = r;
+    *this = r;
 }
 
 // inferred: as fn_8006FEBC with the combined matrix of the camera
-extern "C" void fn_800704DC(atn::AABB_unk* screen, const atn::AABB_unk* box) {
+void atn::AABB_unk::fn_800704DC(const atn::AABB_unk* box) {
     atn::AABB_unk b = ProjectBox_unk(atn::RenderManager::instance_->mCamera.mProj.m, box);
     float hw = 0.5f * (float)lbl_8087EEE0->mWidth;
     float hh = 0.5f * (float)lbl_8087EEE0->mHeight;
-    screen->mMax.x = b.mMax.x * hw + hw;
-    screen->mMin.x = b.mMin.x * hw + hw;
-    screen->mMin.y = -b.mMax.y * hh + hh;
-    screen->mMax.y = -b.mMin.y * hh + hh;
-    screen->mMax.z = 1.0f + b.mMax.z;
-    screen->mMin.z = 1.0f + b.mMin.z;
+    this->mMax.x = b.mMax.x * hw + hw;
+    this->mMin.x = b.mMin.x * hw + hw;
+    this->mMin.y = -b.mMax.y * hh + hh;
+    this->mMax.y = -b.mMin.y * hh + hh;
+    this->mMax.z = 1.0f + b.mMax.z;
+    this->mMin.z = 1.0f + b.mMin.z;
 }
 
 // inferred: true when the point is inside the box

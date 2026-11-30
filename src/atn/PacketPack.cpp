@@ -2,6 +2,7 @@
 // atn::net::PacketPack methods themselves are in atn/PPDATAU.cpp. One translation unit: a single
 // string pool and a single .sdata2 pool for the whole range (see docs/auto-20261102.md).
 #include "db/CharaIdTable_unk.h"
+#include "atn/ColliBase.h"
 #include "atn/LoadManager.h"
 #include "MP/MpReward_unk.h"
 #include "atn/Task.h"
@@ -4891,7 +4892,6 @@ extern "C" int fn_804E82C4(PPManager2_unk* mgr, int message);
 extern "C" void fn_804E4EB0(PPManager2_unk* mgr);
 extern const char* lbl_80791018[36];
 #include "game/DamageCalc_unk.h"
-extern "C" int fn_80051C78(const atn::ColliCapsuleShape_unk* a, const atn::ColliCapsuleShape_unk* b); // inferred: the capsules touch
 static inline int IsSameTeam_unk(PPPlayer_unk* player, PPPlayer_unk* leader);
 static inline PPPlayer_unk* GetMyPlayer_unk();
 // inferred: payload of message 0x103B (the player is down or back: aid, state, hit points); names invented
@@ -4979,8 +4979,7 @@ extern "C" void fn_804E4EB0(PPManager2_unk* mgr) {
                     continue;
                 }
                 if (player->mRef.mChara->fn_8016F3D0(other->mRef.mChara, 1) &&
-                    fn_80051C78((const atn::ColliCapsuleShape_unk*)&player->mRef.mChara->mColli.m3C,
-                                (const atn::ColliCapsuleShape_unk*)&other->mRef.mChara->mColli.m3C)) {
+                    ((const atn::ColliCapsuleShape_unk*)&player->mRef.mChara->mColli.m3C)->fn_80051C78((const atn::ColliCapsuleShape_unk*)&other->mRef.mChara->mColli.m3C)) {
                     player->mD38[4] = 0;
                     near = 1;
                     break;

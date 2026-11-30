@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "atn/MapModelCache_unk.h"
 #include "gmk/Lemon.h"
 #include "game/CharaTask.h"
 #include "atn/Csv.h"
@@ -16,7 +17,6 @@ extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 extern "C" atn::Matrix3x4 lbl_807C7060; // inferred: identity matrix
 extern "C" char lbl_807C88A0[0x40];     // inferred: name buffer
 extern "C" MapModelCache_unk* fn_8009F788(const char* name); // inferred: finds or loads a building model
-extern "C" int fn_8009FFCC(MapModelCache_unk* data);         // inferred: nonzero while loading
 extern "C" GameConfig_unk* lbl_8087F0A8;
 #include "atn/ColliManager_unk.h"
 extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
@@ -135,7 +135,7 @@ void Lemon::vf14() {
 
 int Lemon::vf1C() {
     int ret = 0;
-    if (fn_8009FFCC(mInst.mData) != 0) {
+    if (mInst.mData->fn_8009FFCC() != 0) {
         ret = 1;
     }
     return ret;

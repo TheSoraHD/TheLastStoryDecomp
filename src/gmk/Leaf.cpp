@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "atn/MapModelCache_unk.h"
 #include "gmk/Leaf.h"
 #include "atn/Csv.h"
 #include "atn/Memory.h"
@@ -27,7 +28,6 @@ extern "C" void PSMTXConcat(const Mtx a, const Mtx b, Mtx ab);
 extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 extern "C" void PSMTXMultVec(const Mtx m, const atn::Vector3* src, atn::Vector3* dst);
 extern "C" MapModelCache_unk* fn_8009F788(const char* name); // inferred: finds or loads a building model
-extern "C" int fn_8009FFCC(MapModelCache_unk* data);         // inferred: nonzero while loading
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;      // inferred: player manager
 extern "C" GameConfig_unk* lbl_8087F0A8;
 // inferred: debug menu
@@ -128,7 +128,7 @@ Leaf::~Leaf() {
 int Leaf::vf0C() {
     if (fn_803EC91C() == 0) {
         for (int i = 0; i < mNumLeaf; i++) {
-            if (fn_8009FFCC(mLeaves.mData[(unsigned int)i].mInst->mData) != 0) {
+            if ((mLeaves.mData[(unsigned int)i].mInst->mData)->fn_8009FFCC() != 0) {
                 return 0;
             }
         }

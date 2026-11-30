@@ -660,7 +660,6 @@ extern "C" int fn_8022D790(EffectUV_unk* uv, EffectFileEntry_unk* entry, int fra
 }
 
 extern "C" int fn_80230780(void* owner, EffectInst_unk* inst, EffectParam_unk* param, EffectSlot_unk* slot, float t);
-extern "C" void fn_80231508(EffectSlot_unk* slot);
 
 // inferred: takes a free block of the pool (null when all are used; name invented)
 static inline bool IsUsed_unk(EffectSystemPool_unk& pool, unsigned int i) {
@@ -710,7 +709,7 @@ EffectSlot_unk* fn_8022DA70(EffectSystem_unk* system, void* owner, EffectInst_un
     slot->m74.y += ofs.y;
     slot->m74.z += ofs.z;
     slot->m80 = slot->m74 + slot->m8C;
-    fn_80231508(slot);
+    slot->fn_80231508();
     if (param->m4C & 0x20000) {
         slot->m1A8 = AllocFade_unk(system->m2C);
         slot->m1B4 = 0x40;
@@ -1296,7 +1295,6 @@ void EffectSystem_unk::fn_802301EC(EffectInst_unk* inst, EffectParam_unk* param,
     }
 }
 
-extern "C" void fn_80233D74(EffectSlot_unk* slot, EffectParam_unk* param);
 extern "C" void fn_80233348(Vector3* out, EffectSlot_unk* slot, int emitter, EffectInst_unk* inst);
 extern "C" void fn_802334E0(Vector3* out, EffectSlot_unk* slot, int emitter, EffectInst_unk* inst);
 extern "C" void fn_80233678(Vector3* out, EffectSlot_unk* slot, int emitter, EffectInst_unk* inst);
@@ -1354,7 +1352,7 @@ extern "C" int fn_80230780(void* owner, EffectInst_unk* inst, EffectParam_unk* p
     if (slot->m08 == 0) {
         return 0;
     }
-    fn_80233D74(slot, param);
+    slot->fn_80233D74(param);
     EffectAnimData_unk* d = inst->mData;
     int emitter = param - d->mParams;
     Vector3 ofs;
@@ -1557,44 +1555,44 @@ extern "C" void fn_80230F3C(EffectInst_unk* inst, EffectSlot_unk* slot) {
 
 // inferred: moves a slot forward along its direction (mCC: distance; mD0/mD4/mD8: rotations x/y/z
 // over its matrix)
-extern "C" void fn_80231508(EffectSlot_unk* slot) {
-    if (slot->mCC == 0.0f) {
+void EffectSlot_unk::fn_80231508() {
+    if (this->mCC == 0.0f) {
         return;
     }
     atn::Matrix3x4 rot;
-    if (slot->mD0 != 0.0f || slot->mD4 != 0.0f || slot->mD8 != 0.0f) {
-        if (slot->mD0 != 0.0f || slot->mD4 != 0.0f) {
-            if (slot->mD0 != 0.0f) {
+    if (this->mD0 != 0.0f || this->mD4 != 0.0f || this->mD8 != 0.0f) {
+        if (this->mD0 != 0.0f || this->mD4 != 0.0f) {
+            if (this->mD0 != 0.0f) {
                 atn::Matrix3x4 m;
                 atn::Matrix3x4 rx;
                 atn::Matrix3x4 ry;
-                ry.SetRotationY_unk(slot->mD4);
-                PSMTXRotRad(rx.m, 'x', slot->mD0);
+                ry.SetRotationY_unk(this->mD4);
+                PSMTXRotRad(rx.m, 'x', this->mD0);
                 PSMTXConcat(ry.m, rx.m, m.m);
                 rot = m;
             } else {
                 atn::Matrix3x4 ry;
-                ry.SetRotationY_unk(slot->mD4);
+                ry.SetRotationY_unk(this->mD4);
                 rot = ry;
             }
         } else {
             rot.SetIdentity();
         }
-        if (slot->mD8 != 0.0f) {
+        if (this->mD8 != 0.0f) {
             atn::Matrix3x4 rz;
-            PSMTXRotRad(rz.m, 'z', slot->mD8);
+            PSMTXRotRad(rz.m, 'z', this->mD8);
             PSMTXConcat(rz.m, rot.m, rot.m);
         }
-        PSMTXConcat(slot->mMtx.m, rot.m, rot.m);
+        PSMTXConcat(this->mMtx.m, rot.m, rot.m);
     } else {
-        rot = slot->mMtx;
+        rot = this->mMtx;
     }
     Vector3 dir;
-    dir = Vector3(0.0f, 0.0f, slot->mCC);
+    dir = Vector3(0.0f, 0.0f, this->mCC);
     PSMTXMultVec(rot.m, &dir, &dir);
-    slot->m80.x += dir.x;
-    slot->m80.y += dir.y;
-    slot->m80.z += dir.z;
+    this->m80.x += dir.x;
+    this->m80.y += dir.y;
+    this->m80.z += dir.z;
 }
 
 extern "C" void fn_80230F3C(EffectInst_unk* inst, EffectSlot_unk* slot);
@@ -1618,7 +1616,7 @@ extern "C" void fn_80231754(EffectInst_unk* inst, EffectSlot_unk* slot, float* m
             slot->m74.y += ofs.y;
             slot->m74.z += ofs.z;
             slot->m80 = slot->m74 + slot->m8C;
-            fn_80231508(slot);
+            slot->fn_80231508();
         }
         if ((slot->m190 & 4) == 4) {
             continue;
@@ -1696,7 +1694,7 @@ extern "C" int fn_8023193C(EffectInst_unk* inst, EffectParam_unk* param, EffectS
     slot->m8C += ofs * sTimeStep;
     slot->m80 = slot->m74;
     slot->m80 += slot->m8C;
-    fn_80231508(slot);
+    slot->fn_80231508();
     if (data->mLocked == 0 || (data->mLocked[emitter] & 0x20) != 0x20) {
         if (EffectAnimFlag_unk(data, emitter, 0x40)) {
             slot->mCC = (float)fn_8023329C(0x12, emitter, data, 0, t, slot->m12C) * inst->mA8;
@@ -2425,33 +2423,33 @@ static inline float EffectRand_unk(float range) {
 // compare is loaded first; the original keeps a fourth saved float (f28) for the 0.0 base of m12C
 // inferred: random start values of a slot: each one is 1 or 0 (flag bit 0 of the parameters) plus a
 // random value in its range
-extern "C" void fn_80233D74(EffectSlot_unk* slot, EffectParam_unk* param) {
+void EffectSlot_unk::fn_80233D74(EffectParam_unk* param) {
     float base = (param->m84 & 1) ? 1.0f : 0.0f;
-    slot->m100.x = base + EffectRand_unk(param->m188);
-    slot->m100.y = base + EffectRand_unk(param->m18C);
-    slot->m100.z = base + EffectRand_unk(param->m190);
+    this->m100.x = base + EffectRand_unk(param->m188);
+    this->m100.y = base + EffectRand_unk(param->m18C);
+    this->m100.z = base + EffectRand_unk(param->m190);
     base = (param->m7C & 1) ? 1.0f : 0.0f;
-    slot->mE4.x = base + EffectRand_unk(param->m14C);
-    slot->mE4.y = base + EffectRand_unk(param->m150);
-    slot->mE4.z = base + EffectRand_unk(param->m154);
+    this->mE4.x = base + EffectRand_unk(param->m14C);
+    this->mE4.y = base + EffectRand_unk(param->m150);
+    this->mE4.z = base + EffectRand_unk(param->m154);
     base = (param->m8C & 1) ? 1.0f : 0.0f;
-    slot->mF0.a = base + EffectRand_unk(param->m1E0);
-    slot->mF0.r = base + EffectRand_unk(param->m1D4);
-    slot->mF0.g = base + EffectRand_unk(param->m1D8);
-    slot->mF0.b = base + EffectRand_unk(param->m1DC);
+    this->mF0.a = base + EffectRand_unk(param->m1E0);
+    this->mF0.r = base + EffectRand_unk(param->m1D4);
+    this->mF0.g = base + EffectRand_unk(param->m1D8);
+    this->mF0.b = base + EffectRand_unk(param->m1DC);
     base = (param->m6C & 1) ? 1.0f : 0.0f;
-    slot->m114.x = base + EffectRand_unk(param->mD4);
-    slot->m114.y = base + EffectRand_unk(param->mD8);
-    slot->m114.z = base + EffectRand_unk(param->mDC);
+    this->m114.x = base + EffectRand_unk(param->mD4);
+    this->m114.y = base + EffectRand_unk(param->mD8);
+    this->m114.z = base + EffectRand_unk(param->mDC);
     base = (param->m74 & 1) ? 1.0f : 0.0f;
-    slot->m120.x = base + EffectRand_unk(param->m110);
-    slot->m120.y = base + EffectRand_unk(param->m114);
-    slot->m120.z = base + EffectRand_unk(param->m118);
-    slot->m12C = 0.0f + EffectRand_unk(param->m1F4);
+    this->m120.x = base + EffectRand_unk(param->m110);
+    this->m120.y = base + EffectRand_unk(param->m114);
+    this->m120.z = base + EffectRand_unk(param->m118);
+    this->m12C = 0.0f + EffectRand_unk(param->m1F4);
     base = (param->m9C & 1) ? 1.0f : 0.0f;
-    slot->m130.x = base + EffectRand_unk(param->m228);
-    slot->m130.y = base + EffectRand_unk(param->m22C);
-    slot->m130.z = base + EffectRand_unk(param->m230);
+    this->m130.x = base + EffectRand_unk(param->m228);
+    this->m130.y = base + EffectRand_unk(param->m22C);
+    this->m130.z = base + EffectRand_unk(param->m230);
 }
 
 // inferred: handle of the effect being created

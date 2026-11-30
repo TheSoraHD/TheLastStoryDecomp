@@ -1,4 +1,5 @@
 #include "game/CampSaveLoad.h"
+#include "game/GameSaveData.h"
 #include "atn/D2A_TaskApi_unk.h"
 #include "game/GameTask.h"
 #include "macros.h"
@@ -645,7 +646,6 @@ void CampSaveLoad::fn_8011979C() {
 
 // inferred: out-of-line destructor of the save elements (weak copy, emitted here)
 extern "C" GameSaveData_unk* lbl_8087F460; // inferred: current save data (game/GameSaveData_unk)
-extern "C" int fn_803BE854(GameSaveData_unk* data);
 
 // NONMATCHING: 97.77% - one more saved register around the m64 panes, the text and layout registers of the
 // second warning swapped, and the string pool
@@ -684,7 +684,7 @@ void CampSaveLoad::fn_8011999C() {
                 m170 = 1;
             } else {
                 m50->fn_803B2FBC(m128);
-                if (fn_803BEB54(GetSlot_unk(m128)) != 0 || fn_803BE854(lbl_8087F460) != 0) {
+                if (fn_803BEB54(GetSlot_unk(m128)) != 0 || lbl_8087F460->fn_803BE854() != 0) {
                     fn_80119030(4, 1);
                     fn_80117228(11);
                     if (m64 != 0) {

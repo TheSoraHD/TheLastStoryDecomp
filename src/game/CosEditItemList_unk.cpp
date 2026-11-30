@@ -39,8 +39,6 @@ static atn::Vector3 sHidePos(0.0f, -600.0f, 0.0f);
 
 extern "C" int fn_80206BE4(void* item);                  // inferred: item id of a protector
 extern "C" int fn_8020EF80(void* entry);                 // inferred: item id of an equipment entry
-extern "C" void fn_801E7D78(atn::D3Anime* anime, void* item, int arg); // inferred: shows a protector
-extern "C" void fn_801E7EA8(atn::D3Anime* anime, void* entry, int arg); // inferred: shows an equipment
 
 // inferred: state 0, the top page: four slots (two protectors, two equipments) and the costume
 // page; A opens the list of the slot, B closes the menu
@@ -51,7 +49,7 @@ void CosEditProtector::fn_801D80BC() {
     case 1: {
         int slot = m1B98 != 0;
         void* item = fn_801CFA5C(fn_801CF334()->mFace, slot);
-        fn_801E7D78(mSelect, item, 1);
+        mSelect->fn_801E7D78(item, 1);
         ItemParamEntry_unk* data = fn_80211480(fn_80206BE4(item));
         if (data != 0) {
             MenuCommonTask::sInstance->fn_804A3C24(data->mText, 0);
@@ -67,7 +65,7 @@ void CosEditProtector::fn_801D80BC() {
             slot = 1;
         }
         void* entry = fn_801CFAA8(fn_801CF334()->mFace, slot);
-        fn_801E7EA8(mSelect, entry, 1);
+        mSelect->fn_801E7EA8(entry, 1);
         ItemParamEntry_unk* data = fn_80211480(fn_8020EF80(entry));
         if (data != 0) {
             MenuCommonTask::sInstance->fn_804A3C24(data->mText, 0);
@@ -75,7 +73,7 @@ void CosEditProtector::fn_801D80BC() {
         break;
     }
     default:
-        fn_801E7EA8(mSelect, 0, 1);
+        mSelect->fn_801E7EA8(0, 1);
         break;
     }
     void* pad = lbl_8087EF70;
@@ -167,7 +165,7 @@ void CosEditProtector::fn_801D8560() {
     if (mB34[m1E4].size() != 0 && m80 < (int)mB34[m1E4].size()) {
         CosEditItem_unk* e = &mB34[m1E4][m80];
         if (e != 0) {
-            fn_801E7EA8(mSelect, e->mItem, 1);
+            mSelect->fn_801E7EA8(e->mItem, 1);
             ItemParamEntry_unk* data = fn_80211480(fn_8020EF80(e->mItem));
             if (data != 0) {
                 MenuCommonTask::sInstance->fn_804A3C24(data->mText, 0);
@@ -309,7 +307,7 @@ void CosEditProtector::fn_801D8CC4() {
     if (mB4C.size() != 0 && m80 < (int)mB4C.size()) {
         CosEditWeaponItem_unk* e = &mB4C[m80];
         void* item = fn_80206C50(e->mId);
-        fn_801E7D78(mSelect, item, e->mIndex < 0);
+        mSelect->fn_801E7D78(item, e->mIndex < 0);
         ItemParamEntry_unk* data = fn_80211480(fn_80206BE4(item));
         if (data != 0) {
             MenuCommonTask::sInstance->fn_804A3C24(data->mText, 0);
@@ -2007,8 +2005,8 @@ struct CosEditSkill_unk {
 
 // inferred: writes the names of the two skills of the protector (dashes without one, question marks
 // while it is not known)
-extern "C" void fn_801E7D78(atn::D3Anime* anime, void* item, int known) {
-    if (anime == 0 || anime->GetTask() == 0) {
+void atn::D3Anime::fn_801E7D78(void* item, int known) {
+    if (this == 0 || this->GetTask() == 0) {
         return;
     }
     wchar_t names[2][64];
@@ -2025,14 +2023,14 @@ extern "C" void fn_801E7D78(atn::D3Anime* anime, void* item, int known) {
         }
         char name[0x40];
         sprintf(name, "skill_name%02d", i);
-        CosEditListTask_unk* task = (CosEditListTask_unk*)anime->GetTask();
+        CosEditListTask_unk* task = (CosEditListTask_unk*)this->GetTask();
         fn_801FEE08(task->mLayout, fn_800DC6B4(name), names[i]);
     }
 }
 
 // inferred: same for the two skills of an equipment
-extern "C" void fn_801E7EA8(atn::D3Anime* anime, void* entry, int known) {
-    if (anime == 0 || anime->GetTask() == 0) {
+void atn::D3Anime::fn_801E7EA8(void* entry, int known) {
+    if (this == 0 || this->GetTask() == 0) {
         return;
     }
     wchar_t names[2][64];
@@ -2049,7 +2047,7 @@ extern "C" void fn_801E7EA8(atn::D3Anime* anime, void* entry, int known) {
         }
         char name[0x40];
         sprintf(name, "skill_name%02d", i);
-        CosEditListTask_unk* task = (CosEditListTask_unk*)anime->GetTask();
+        CosEditListTask_unk* task = (CosEditListTask_unk*)this->GetTask();
         fn_801FEE08(task->mLayout, fn_800DC6B4(name), names[i]);
     }
 }

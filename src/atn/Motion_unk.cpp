@@ -36,8 +36,6 @@ std::basic_string<char> fn_8006B0C8(const std::basic_string<char>& path);
 
 #include "atn/MapModelCache_unk.h"
 
-extern "C" void fn_800A005C(MapModelCache_unk* model);
-extern "C" int fn_8009FFCC(MapModelCache_unk* model);
 
 // inferred: all the map models
 static std::vector<MapModelCache_unk*>& GetMapModels_unk() {
@@ -78,36 +76,36 @@ extern "C" void fn_8009FE24() {
             delete m;
             *it = 0;
         } else if (m != 0) {
-            if (fn_8009FFCC(*it) == 0 && (*it)->mModel.m20C_0) {
+            if ((*it)->fn_8009FFCC() == 0 && (*it)->mModel.m20C_0) {
                 (*it)->mModel.GetModel_unk()->fn_80095CD0();
             }
         }
     }
 }
 
-extern "C" int fn_8009FFCC(MapModelCache_unk* model) {
-    if (model->m08 == 0) {
-        if (model->mFile.fn_80473F50()) {
+int MapModelCache_unk::fn_8009FFCC() {
+    if (this->m08 == 0) {
+        if (this->mFile.fn_80473F50()) {
             return 1;
         }
-        fn_800A005C(model);
-        model->mFile.fn_80473F88();
-        model->m08 = 1;
+        fn_800A005C();
+        this->mFile.fn_80473F88();
+        this->m08 = 1;
     }
-    if (model->m0C == 0) {
-        if (model->mModel.GetModel_unk()->fn_8008B140()) {
+    if (this->m0C == 0) {
+        if (this->mModel.GetModel_unk()->fn_8008B140()) {
             return 1;
         }
-        model->m0C = 1;
+        this->m0C = 1;
     }
     return 0;
 }
 
 // NONMATCHING: 84.11% - evaluation order of the sprintf arguments and register allocation
-extern "C" void fn_800A005C(MapModelCache_unk* model) {
-    atn::CsvTab csv((const char*)model->mFile.fn_80470580(), model->mFile.fn_8047059C());
+void MapModelCache_unk::fn_800A005C() {
+    atn::CsvTab csv((const char*)this->mFile.fn_80470580(), this->mFile.fn_8047059C());
     csv.fn_8005BCE8(atn::lbl_8087D710);
-    std::basic_string<char> folder = fn_8006B0C8(std::basic_string<char>(model->mFile.fn_80473F18()));
+    std::basic_string<char> folder = fn_8006B0C8(std::basic_string<char>(this->mFile.fn_80473F18()));
     float scale = 0.6f;
     do {
         const char* key = csv.fn_8005B9CC();
@@ -118,18 +116,18 @@ extern "C" void fn_800A005C(MapModelCache_unk* model) {
             sprintf(path, "%s/%s", folder.c_str(), csv.fn_8005B9CC());
             const char* node = csv.fn_8005B9CC();
             if (strcmp(node, "") == 0) {
-                (model->mModel.GetModel_unk())->fn_8008AD4C(path, 0);
+                (this->mModel.GetModel_unk())->fn_8008AD4C(path, 0);
             } else {
                 char nodePath[0x100];
                 sprintf(nodePath, "%s/%s", folder.c_str(), node);
-                (model->mModel.GetModel_unk())->fn_8008AD4C(path, nodePath);
+                (this->mModel.GetModel_unk())->fn_8008AD4C(path, nodePath);
             }
         } else if (strcmp(key, "MODEL_LOD") == 0) {
             char path[0x100];
             sprintf(path, "%s/%s", folder.c_str(), csv.fn_8005B9CC());
             char nodePath[0x100];
             sprintf(nodePath, "%s/%s", folder.c_str(), csv.fn_8005B9CC());
-            (model->mModel.GetModel_unk())->fn_80092F1C(path, nodePath, scale * fn_800DC288(csv.fn_8005B9CC()));
+            (this->mModel.GetModel_unk())->fn_80092F1C(path, nodePath, scale * fn_800DC288(csv.fn_8005B9CC()));
         }
     } while (csv.fn_8005BBF8() != 0);
 }

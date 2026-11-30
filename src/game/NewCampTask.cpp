@@ -370,8 +370,8 @@ extern "C" inline void fn_8052C674(CharaStatus* status) {
 extern "C" inline NpcTask* fn_8052C990(NpcManager* mgr) {
     return mgr->mHead;
 }
-extern "C" inline void* fn_8052C680(NewCampPartsBase* parts) {
-    return parts->m5C.fn_804786F8();
+inline void* NewCampPartsBase::fn_8052C680() {
+    return this->m5C.fn_804786F8();
 }
 // inferred: point of the camera curves at `time` (channels x, y, z and the target channels)
 extern "C" inline atn::Vector3 fn_8052C688(XsfCurveSet_unk* curves, float time) {
@@ -384,12 +384,12 @@ extern "C" inline atn::Vector3 fn_8052C6A4(XsfCurveSet_unk* curves, float time) 
     curves->fn_805BF410(time, &v.x, 7, 8, 9);
     return v;
 }
-extern "C" inline void fn_8052C6C0(atn::RenderManager* rm) {
-    rm->m554 = 1;
+inline void atn::RenderManager::fn_8052C6C0() {
+    this->m554 = 1;
 }
 // inferred: second camera of the render manager (m558)
-extern "C" inline void fn_8052C6CC(atn::RenderManager* rm, const atn::Camera* camera) {
-    rm->m558 = *camera;
+inline void atn::RenderManager::fn_8052C6CC(const atn::Camera* camera) {
+    this->m558 = *camera;
 }
 // inferred: weak copy before fn_8052C108 (first used by vf10 in the original)
 extern "C" inline int fn_8052C0E8(SetConfig* config) {
@@ -483,7 +483,7 @@ void NewCampTask::fn_8052C108(NewCampOpen_unk* open) {
     mB1C.fn_8052E1A0();
     m468.fn_8052FA44();
     atn::Vector3 ofs(m136C != 0 ? m1370 : atn::Vector3(0.0f, 0.0f, 0.0f));
-    XsfCurveSet_unk* curves = ((Xsca_unk*)fn_8052C680((NewCampPartsBase*)mStatus))->fn_805BDCBC(0);
+    XsfCurveSet_unk* curves = ((Xsca_unk*)((NewCampPartsBase*)mStatus)->fn_8052C680())->fn_805BDCBC(0);
     m11FC = fn_8052C688(curves, 0.0f);
     m1208 = fn_8052C6A4(curves, 0.0f);
     mCamera.SetPosition(m11FC + ofs);
@@ -492,8 +492,8 @@ void NewCampTask::fn_8052C108(NewCampOpen_unk* open) {
     mCamera.fn_8004B378();
     fn_8008B964()->SetCamera_unk(mCamera);
     m260 = mCamera;
-    fn_8052C6C0(fn_8008B964());
-    fn_8052C6CC(fn_8008B964(), &m260);
+    (fn_8008B964())->fn_8052C6C0();
+    (fn_8008B964())->fn_8052C6CC(&m260);
     ((DamageEffectParam_unk*)&m130C[0x1310 - 0x130C])->mEnabled = 1;
     fn_802F0990()->SetDamage_unk(*(DamageEffectParam_unk*)&m130C[0x1310 - 0x130C]);
     if (mOpen.mMenu != 0) {
@@ -573,11 +573,11 @@ void* GetPad_unk();
 // inferred: end of the lerp of the camera path (passed by address to fn_800F8524); name invented
 static float sCamPathEnd_unk = 1.0f;
 // inferred: offsets of the camera of the parts (m64: 4:3 screen, m70: 16:9)
-extern "C" inline atn::Vector3 fn_8052DEA4(NewCampPartsBase* parts) {
-    return parts->m64;
+inline atn::Vector3 NewCampPartsBase::fn_8052DEA4() {
+    return this->m64;
 }
-extern "C" inline atn::Vector3 fn_8052DEB8(NewCampPartsBase* parts) {
-    return parts->m70;
+inline atn::Vector3 NewCampPartsBase::fn_8052DEB8() {
+    return this->m70;
 }
 extern "C" inline float fn_8052DECC(XsfCurveSet_unk* curves) {
     return curves->mEnd;
@@ -599,7 +599,7 @@ void NewCampTask::fn_8052D468() {
     target += *camera.GetPosition_unk();
     camera.SetTarget_unk(target);
     camera.fn_8004B378();
-    fn_8052C6CC(fn_8008B964(), &camera);
+    (fn_8008B964())->fn_8052C6CC(&camera);
     MotionBlurParam_unk blur(*fn_8052D3C8(fn_802F0990()));
     blur.mEnabled = 0;
     fn_8052D3D0(fn_802F0990(), blur);
@@ -619,8 +619,8 @@ void NewCampTask::fn_8052D468() {
             m12F8 = atn::Lerp_unk<atn::Vector3>(m12F8, m12E0, 0.3f);
         }
         if (m11F8 == 0) {
-            atn::Vector3 parts((m136C != 0 && m11F0 != 0) ? fn_8052DEA4(m11F0) : lbl_807C7030);
-            parts += (m136C == 0 && m11F0 != 0) ? fn_8052DEB8(m11F0) : lbl_807C7030;
+            atn::Vector3 parts((m136C != 0 && m11F0 != 0) ? m11F0->fn_8052DEA4() : lbl_807C7030);
+            parts += (m136C == 0 && m11F0 != 0) ? m11F0->fn_8052DEB8() : lbl_807C7030;
             mCamera.SetPosition(m11FC + m12EC + ofs + parts);
             mCamera.SetTarget_unk(m1208 + m12F8 + ofs + parts);
         } else if (m11F8 == 1 && m454 != 0) {
@@ -628,10 +628,10 @@ void NewCampTask::fn_8052D468() {
             XsfCurveSet_unk* curves = ((Xsca_unk*)m454)->fn_805BDCBC(0);
             m11FC = fn_8052C688(curves, m458);
             m1208 = fn_8052C6A4(curves, m458);
-            atn::Vector3 cur((m136C != 0 && m11F0 != 0) ? fn_8052DEA4(m11F0) : lbl_807C7030);
-            atn::Vector3 prev((m136C != 0 && m11F4 != 0) ? fn_8052DEA4(m11F4) : lbl_807C7030);
-            cur += (m136C == 0 && m11F0 != 0) ? fn_8052DEB8(m11F0) : lbl_807C7030;
-            prev += (m136C == 0 && m11F4 != 0) ? fn_8052DEB8(m11F4) : lbl_807C7030;
+            atn::Vector3 cur((m136C != 0 && m11F0 != 0) ? m11F0->fn_8052DEA4() : lbl_807C7030);
+            atn::Vector3 prev((m136C != 0 && m11F4 != 0) ? m11F4->fn_8052DEA4() : lbl_807C7030);
+            cur += (m136C == 0 && m11F0 != 0) ? m11F0->fn_8052DEB8() : lbl_807C7030;
+            prev += (m136C == 0 && m11F4 != 0) ? m11F4->fn_8052DEB8() : lbl_807C7030;
             atn::Vector3 parts = atn::Lerp_unk<atn::Vector3>(prev, cur, m458 / fn_8052DECC(curves));
             mCamera.SetPosition(m11FC + m12EC + ofs + parts);
             mCamera.SetTarget_unk(m1208 + m12F8 + ofs + parts);

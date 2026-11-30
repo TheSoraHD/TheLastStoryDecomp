@@ -40,7 +40,6 @@ extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 
 
-extern "C" void fn_8006FEBC(atn::AABB_unk* screen, const atn::AABB_unk* box);     // inferred: projects a box
 
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 
@@ -167,7 +166,7 @@ void LensFlare::vf10(RenderManager* arg) {
         float visible = atn::RenderManager::instance_->fn_800C169C(&box);
         if (visible != 0.0f) {
             atn::AABB_unk screen;
-            fn_8006FEBC(&screen, &box);
+            screen.fn_8006FEBC(&box);
             float width = lbl_8087EEE0->mWidth;
             float height = lbl_8087EEE0->mHeight;
             float area = (screen.mMin.x - screen.mMax.x) * (screen.mMin.y - screen.mMax.y);

@@ -1,4 +1,5 @@
 #include "atn/RenderSetting_unk.h"
+#include "atn/MapModelCache_unk.h"
 #include "atn/Camera_unk.h"
 #include "atn/Model_unk.h"
 #include "atn/Memory.h"
@@ -32,7 +33,6 @@ struct InstSphere2_unk {
 
 // inferred: axis-aligned box (min, max)
 
-extern "C" int fn_8009FFCC(MapModelCache_unk* data); // inferred: nonzero while loading
 extern "C" void PSMTXMultVecArray(const Mtx m, const atn::Vector3* src, atn::Vector3* dst, unsigned int count); // PSMTXMultVecArray
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 
@@ -263,7 +263,7 @@ void ModelInstance::fn_8009EE30(const Matrix3x4& mtx) {
     } else {
         maxScale = scale.z;
     }
-    if (fn_8009FFCC(mData) != 0) {
+    if (mData->fn_8009FFCC() != 0) {
         return;
     }
     mSphere = mData->mModel.mSphere;

@@ -663,8 +663,6 @@ int lbl_8087D8C0 = 0;
 int lbl_8087D8C4 = 31;
 }
 
-extern "C" void fn_8006FEBC(AABB_unk* screen, const AABB_unk* box); // inferred: projects a box
-extern "C" void fn_800704DC(AABB_unk* screen, const AABB_unk* box); // inferred: projects a view space box
 extern "C" void PSMTXMultVecArray(const Mtx m, const atn::Vector3* src, atn::Vector3* dst, unsigned long count);
 extern "C" double floor(double x);
 extern "C" double ceil(double x);
@@ -719,7 +717,7 @@ extern "C" int fn_800B5994(atn::LayerOcclusionCPU* layer, const atn::AABB_unk* b
         return 0;
     }
     atn::AABB_unk screen;
-    fn_800704DC(&screen, &view);
+    screen.fn_800704DC(&view);
     float width = lbl_8087EEE0->mWidth;
     float height = lbl_8087EEE0->mHeight;
     screen.mMin.x = atn::ClampF_unk(screen.mMin.x, lbl_8087D898, width);
@@ -799,7 +797,7 @@ float fn_800B65B4(LayerOcclusionCPU* layer, int x0, int y0, int x1, int y1, floa
 // buffer it covers and tests them at its nearest depth
 float fn_800B6218(LayerOcclusionCPU* layer, const AABB_unk* box) {
     AABB_unk screen;
-    fn_8006FEBC(&screen, box);
+    screen.fn_8006FEBC(box);
     float width = lbl_8087EEE0->mWidth;
     float height = lbl_8087EEE0->mHeight;
     screen.mMin.x = ClampF_unk(screen.mMin.x, lbl_8087D8C8, width);

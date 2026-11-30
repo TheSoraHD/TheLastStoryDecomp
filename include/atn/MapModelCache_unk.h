@@ -12,7 +12,9 @@ extern "C" std::basic_string<char> fn_8006B174(const std::basic_string<char>& pa
 
 // inferred: map model loaded from a csv list (0x22C bytes; created by fn_8009F788). Names invented
 // (not the MapArea of game/MapArea.h).
-struct MapModelCache_unk {
+struct MapModelCache_unk {    int fn_8009FFCC();
+    void fn_800A005C();
+
     MapModelCache_unk(const char* path) : m08(0), m0C(0), mModel(9), m228(0) {
         std::basic_string<char> name = fn_8006B174(std::basic_string<char>(path));
         mFile.vf0C(name.c_str());

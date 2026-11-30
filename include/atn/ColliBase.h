@@ -34,7 +34,9 @@ struct ColliSphereShape_unk {
 
 // inferred: capsule (segment + radius) used as the query of the capsule tests (vf10) and by
 // atn::ColliCapsule
-struct ColliCapsuleShape_unk {
+struct ColliCapsuleShape_unk {    float fn_80050E18(const ColliCapsuleShape_unk*, Vector3*, Vector3*) const;
+    int fn_80051C78(const ColliCapsuleShape_unk*) const;
+
     ColliCapsuleShape_unk() {}
     ColliCapsuleShape_unk(const Vector3& start, const Vector3& end, float radius)
         : mStart(start), mEnd(end), mRadius(radius) {}

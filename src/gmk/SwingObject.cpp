@@ -18,7 +18,6 @@ extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" double sin(double x);
 extern "C" double cos(double x);
 extern "C" MapModelCache_unk* fn_8009F788(const char* name); // inferred: finds or loads a building model
-extern "C" int fn_8009FFCC(MapModelCache_unk* data);         // inferred: nonzero while loading
 extern "C" char lbl_8087D710[2]; // inferred: " " (field separators of the tab CSV)
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: hash of a name (as atn/MapModelCache_unk.h)
@@ -514,7 +513,7 @@ inline void CalcNodes_unk(SwingPart_unk* part) {
 int SwingPart_unk::fn_803FFF40() {
     switch (m90) {
     case 0:
-        if (fn_8009FFCC(mInst.mData) != 0 || mLoader.fn_80473F50() != 0) {
+        if (mInst.mData->fn_8009FFCC() != 0 || mLoader.fn_80473F50() != 0) {
             return 0;
         }
         LoadSwing_unk((const char*)mLoader.fn_80470580(), mLoader.fn_8047059C(), mCore.mParams, mCore.mNodes, &mEfp);

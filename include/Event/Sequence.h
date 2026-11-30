@@ -260,7 +260,9 @@ struct ContinueEffect_unk {
 // an event; the callers of other files see it as EventManager_unk (Event/Behavior.h), and it is the
 // owner of the Event::*Data. Member names are invented.
 class Sequence : public atn::Task, public Node {
-public:
+public:    inline int fn_80223EB0();
+    inline DataList_unk<Actor>* fn_80224620();
+
     Sequence(atn::Task* parent);
     virtual ~Sequence();
     virtual int vf0C();

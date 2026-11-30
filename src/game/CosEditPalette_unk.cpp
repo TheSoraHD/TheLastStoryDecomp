@@ -404,7 +404,7 @@ inline void CosEditProtector::ToggleOption_unk(int slot, int index) {
         OptionLevel_unk* level = &list->mLevels[index];
         for (unsigned int i = 0; i < 3; i++) {
             if (level->mHashes[i]) {
-                int bit = fn_8020D608(parts, level->mHashes[i]);
+                int bit = parts->fn_8020D608(level->mHashes[i]);
                 if (bit >= 0) {
                     unsigned int mask = 1 << bit;
                     if ((mask & *bits) == mask) {
@@ -540,7 +540,7 @@ void CosEditProtector::fn_801D6AB0() {
                 if (level->mFree) {
                     int found = 0;
                     for (unsigned int k = 0; k < 3; k++) {
-                        if (level->mHashes[k] && parts->mParts[fn_8020D608(parts, level->mHashes[k])].mLevel) {
+                        if (level->mHashes[k] && parts->mParts[parts->fn_8020D608(level->mHashes[k])].mLevel) {
                             found = 1;
                         }
                     }
@@ -606,7 +606,7 @@ void CosEditProtector::fn_801D6C1C(int cursor) {
             if (bits) {
                 for (unsigned int k = 0; k < 3; k++) {
                     if (level->mHashes[k]) {
-                        unsigned int mask = 1 << fn_8020D608(parts, level->mHashes[k]);
+                        unsigned int mask = 1 << parts->fn_8020D608(level->mHashes[k]);
                         if ((mask & *bits) != mask) {
                             set = 0;
                         }

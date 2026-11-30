@@ -218,7 +218,10 @@ struct GameSaveSettings_unk {
     unsigned char m8C[0xFC - 0x8C];
 };
 
-struct GameSaveData_unk {
+struct GameSaveData_unk {    void fn_803BE550();
+    void fn_803BE850();
+    int fn_803BE854();
+
     GameSaveData_unk(); // 0x803BDB60
     void fn_803BDEE4(); // inferred: collects the current game state
     void fn_803BE590(); // inferred: restores the party, the inventory and the flags

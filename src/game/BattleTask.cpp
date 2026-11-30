@@ -798,18 +798,18 @@ extern "C" inline void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int gro
     fn_80232B7C((unsigned int)owner, group);
 }
 // inferred: center of the collision (the player keeps its own copy)
-extern "C" inline const atn::Vector3* fn_800F7FBC(BattleCharaTask* chara) {
-    if (chara->mFlagC31) {
-        return &chara->m148C;
+inline const atn::Vector3* BattleCharaTask::fn_800F7FBC() {
+    if (this->mFlagC31) {
+        return &this->m148C;
     }
-    return &chara->mColli.m48;
+    return &this->mColli.m48;
 }
 // inferred: radius of the collision
-extern "C" inline float fn_800F7FF8(BattleCharaTask* chara) {
-    if (chara->mFlagC31) {
-        return chara->m1498;
+inline float BattleCharaTask::fn_800F7FF8() {
+    if (this->mFlagC31) {
+        return this->m1498;
     }
-    return chara->m5B0;
+    return this->m5B0;
 }
 // inferred: colour of a 0xAARRGGBB value (constructor: the callers use the `this` it returns)
 inline atn::Color::Color(unsigned int rgba) {
@@ -1630,11 +1630,11 @@ void BattleTask::fn_800F72F4(BattleCharaTask* chara, int arg) {
     } else {
         marker->mFlags &= ~0x10;
     }
-    atn::Vector3 from(*fn_800F7FBC(chara));
-    atn::Vector3 to(*fn_800F7FBC((BattleCharaTask*)target));
+    atn::Vector3 from(*chara->fn_800F7FBC());
+    atn::Vector3 to(*((BattleCharaTask*)target)->fn_800F7FBC());
     atn::Vector3 dir = (to - from).GetNormalize();
-    from += dir * fn_800F7FF8(chara);
-    to -= dir * fn_800F7FF8((BattleCharaTask*)target) * 0.3f;
+    from += dir * chara->fn_800F7FF8();
+    to -= dir * ((BattleCharaTask*)target)->fn_800F7FF8() * 0.3f;
     dir = to - from;
     float scale = (dir.Length_unk() - 4.0f) / 50.0f;
     dir.Normalize_unk();

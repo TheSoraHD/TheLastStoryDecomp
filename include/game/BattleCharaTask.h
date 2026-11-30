@@ -9,7 +9,9 @@ struct WarpPoint;
 // inferred from __vt__15BattleCharaTask (0x80779B68)
 class GameTask;
 class BattleCharaTask : public CharaTask {
-public:
+public:    inline const atn::Vector3* fn_800F7FBC();
+    inline float fn_800F7FF8();
+
     BattleCharaTask(atn::Task* parent, int type, void* data); // 0x800E2AF8
     virtual ~BattleCharaTask();                               // 0x800E2D4C
     virtual int vf0C();

@@ -10,14 +10,14 @@
 #include "std/new.h"
 
 // inferred: segment of a game curve built from two keys (defined in atn/Bezier_unk.cpp)
-struct CurveSegment_unk {
+struct CurveSegment_unk {    void fn_80507790(float, const float*, const float*, unsigned char);
+    float fn_805077F0();
+
     float mX[4];
     float mY[4];
     float mTime;           // 0x20
     unsigned char mBezier; // 0x24
 };
-extern "C" void fn_80507790(CurveSegment_unk* seg, float time, const float* a, const float* b, unsigned char bezier);
-extern "C" float fn_805077F0(CurveSegment_unk* seg);
 
 // inferred: point of a curve segment: key time and value, tangent (x, y)
 struct XsfCurvePoint_unk {

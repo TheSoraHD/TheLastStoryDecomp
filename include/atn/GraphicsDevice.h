@@ -169,19 +169,5 @@ struct GraphicsDevice_unk {
 // declare them so).
 extern "C" int fn_80071088(const atn::VtxFormat_unk* a, const atn::VtxFormat_unk* b);
 extern "C" void fn_80071220();
-extern "C" int fn_800713D4(atn::GraphicsDevice_unk* device, int width, int height);
-extern "C" void fn_80071D60(atn::GraphicsDevice_unk* device, int value);
-extern "C" void fn_80071D68(atn::GraphicsDevice_unk* device, const float projection[4][4]);
-extern "C" void fn_80071D74(atn::GraphicsDevice_unk* device, const float projection[4][4]);
-extern "C" void fn_80071D80(atn::GraphicsDevice_unk* device, atn::Texture_unk* texture);
-extern "C" void fn_800760BC(atn::GraphicsDevice_unk* device, unsigned int left, unsigned int top,
-                            unsigned int width, unsigned int height);
-extern "C" void fn_800760D0(atn::GraphicsDevice_unk* device);
-extern "C" void fn_80076174(atn::GraphicsDevice_unk* device, int enabled);
-extern "C" void fn_800763C0(atn::GraphicsDevice_unk* device, unsigned int map, atn::Texture_unk* tex);
-extern "C" void fn_800763FC(atn::GraphicsDevice_unk* device, const void* texObj, unsigned int map);
-extern "C" void fn_8007642C(atn::GraphicsDevice_unk* device, int index, Light_unk* light);
-extern "C" int fn_80076C44(atn::GraphicsDevice_unk* device, const atn::VtxFormat_unk& format);
-extern "C" void fn_80076F88(atn::GraphicsDevice_unk* device, unsigned int index);
 
 #endif

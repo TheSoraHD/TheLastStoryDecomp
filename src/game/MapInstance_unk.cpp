@@ -1,9 +1,9 @@
 // inferred file name (splits-auto): model instances placed by game/MapPartsLocatorSet (0x90 bytes,
 // created with new(0xC)); names invented.
 #include "game/MapInstance_unk.h"
+#include "atn/MapModelCache_unk.h"
 
 extern "C" MapModelCache_unk* fn_8009F788(const char* path); // inferred: instance data of a model file
-extern "C" int fn_8009FFCC(MapModelCache_unk* data);          // inferred: nonzero while loading
 extern "C" unsigned int fn_800DC6B4(const char* str);    // inferred: hash of a name
 extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
@@ -92,7 +92,7 @@ MapInstance_unk::MapInstance_unk(const char* path, MapLocatorShear_unk* loc) : m
 
 // inferred: updates the matrix once loaded
 int MapInstance_unk::fn_80490DE8() {
-    if (fn_8009FFCC(mInst.mData) != 0) {
+    if (mInst.mData->fn_8009FFCC() != 0) {
         return 0;
     }
     mInst.fn_8009EE30(mInst.mMtx);

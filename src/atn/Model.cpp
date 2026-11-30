@@ -96,7 +96,6 @@ extern "C" void fn_800910D4(atn::Matrix3x4** out, const atn::Matrix3x4* mats, co
 
 #include "atn/MotionCmd_unk.h"
 #include "atn/DebugMessages_unk.h"
-extern "C" void fn_800A0A68(atn::MotionCmd_unk* cmd, atn::Model* model, const atn::LH_Motion* src); // inferred: copies
 extern "C" float fn_800A08D4(atn::LH_Motion* motion); // inferred: length of the motion
 
 namespace atn {
@@ -790,7 +789,6 @@ void ModelBase::fn_8008C950() {
     CalcMatrixStack(0, ModelNodeCallback_unk());
 }
 
-extern "C" void fn_8006FEBC(AABB_unk* screen, const AABB_unk* box); // inferred: screen rectangle of a box (atn/Geometry_unk.cpp)
 
 // inferred: the occlusion data of the model needs no test (flag 2, no occlusion data, or ready), as in
 // fn_8008CD60; name invented
@@ -988,7 +986,7 @@ void ModelBase::fn_8008D78C(RenderManager* view) {
         } else {
             AABB_unk box = GetModel_unk()->fn_80095300();
             AABB_unk screen;
-            fn_8006FEBC(&screen, &box);
+            screen.fn_8006FEBC(&box);
             if ((screen.mMax.x - screen.mMin.x) * (screen.mMax.y - screen.mMin.y) <
                 lbl_8087EFA8->m1F0 * lbl_8087EFA8->m1F0) {
                 mFlag6_unk = 0;
@@ -2568,7 +2566,7 @@ void Model::vf24() {
     if ((mFlags & 1) != 1) {
         m354.Resize_unk(m224.mSize, 6);
         for (unsigned int i = 0; i < m224.size(); i++) {
-            fn_800A0A68(&m354.mData[i], this, &m224.mData[i].mMotion);
+            m354.mData[i].fn_800A0A68(this, &m224.mData[i].mMotion);
         }
     }
 }
@@ -2577,7 +2575,7 @@ void Model::fn_80097A20(unsigned int motion) {
     LH_Motion* slot = &m224.mData[motion].GetMotion_unk();
     slot->fn_80473F88();
     slot->m08 = 0;
-    fn_800A1060(&m354.mData[motion]);
+    m354.mData[motion].fn_800A1060();
 }
 
 void Model::fn_80097A88(int motion, const char* path) {
@@ -2590,7 +2588,7 @@ void Model::fn_80097A9C(int motion, const LH_Motion* src) {
     }
     LH_Motion* slot = &m224.mData[motion].GetMotion_unk();
     *slot = *src;
-    fn_800A0A68(&m354.mData[motion], this, src);
+    m354.mData[motion].fn_800A0A68(this, src);
 }
 
 int Model::fn_80097B34() {

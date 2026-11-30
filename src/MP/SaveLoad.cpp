@@ -1,4 +1,5 @@
 #include "MP/SaveLoad.h"
+#include "game/GameSaveData.h"
 #include "atn/LoadManager.h"
 #include "atn/Memory.h"
 #include "game/GameLoadBackground.h"
@@ -17,7 +18,6 @@ extern "C" unsigned char lbl_807C8508[0xB8]; // inferred: save header (same size
 // inferred: calendar time (OSCalendarTime layout, 0x28 bytes); fn_8004B20C is declared with
 // SaveTime_unk in game/GameSaveLoadBackgroundCommon.h (included through GameLoadBackground.h)
 typedef SaveTime_unk CalendarTime_unk;
-extern "C" void fn_803BE550(GameSaveData_unk* data);
 extern "C" void fn_803BEA08(MP::SaveWork_unk* work, void* header);
 extern "C" void fn_803BEA7C(MP::SaveWork_unk* work);
 
@@ -111,7 +111,7 @@ void SaveLoad::fn_8050272C() {
     if (m48 == 0 || mWork.mPtr == 0 || m4C < 0) {
         return;
     }
-    fn_803BE550(m48);
+    m48->fn_803BE550();
     memcpy(mWork.mPtr->mData, m48, sizeof(mWork.mPtr->mData));
     SaveWork_unk* work = mWork.mPtr;
     CalendarTime_unk time;

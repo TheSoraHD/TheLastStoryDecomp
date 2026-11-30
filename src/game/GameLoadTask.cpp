@@ -2,6 +2,7 @@
 // virtual-base destructor thunks of basic_istream/basic_iostream/basic_stringstream<char>
 // (0x803B27AC-0x803B27F8) belong to game/GameEventScript.
 #include "game/GameLoadTask.h"
+#include "game/GameSaveData.h"
 #include "game/GameLoadBackground.h"
 #include "MP/SaveLoad.h"
 #include "atn/SequenceBoot_unk.h"
@@ -26,7 +27,6 @@ int lbl_8087DD64 = -1;          // inferred: format of the current save data
 }
 extern "C" int lbl_8087F630;               // inferred: number of LAN match players
 // inferred: called after the save data is loaded (game/GameSaveData_unk.cpp)
-extern "C" void fn_803BE850(GameSaveData_unk* data);
 
 // inferred: name shown for an empty slot (.sdata 0x8087DD68)
 static const char* sNewName_unk = "(New)";
@@ -112,7 +112,7 @@ static inline void LoadDebugData_unk(GameLoadTask* self) {
     GameSaveLoadBackgroundCommon::fn_803B83A4(path, &offset, self->m48);
     memcpy(lbl_8087F460, buf + offset + sizeof(GameSaveSlot_unk), kSaveDataSize_unk);
     atn::FileFreeBuffer(buf, false);
-    fn_803BE850(lbl_8087F460);
+    lbl_8087F460->fn_803BE850();
 }
 
 void GameLoadTask::vf10() {
@@ -166,7 +166,7 @@ void GameLoadTask::vf10() {
             } else {
                 memcpy(lbl_8087F460, &m1A00.mData, kSaveDataSize_unk);
             }
-            fn_803BE850(lbl_8087F460);
+            lbl_8087F460->fn_803BE850();
         }
         sSequenceBoot_unk->SetNext_unk(mD6C.mNext);
         fn_800D2338(this);
@@ -184,7 +184,7 @@ void GameLoadTask::fn_803B2FBC(int slot) {
         } else {
             memcpy(lbl_8087F460, &m1A00.mData, kSaveDataSize_unk);
         }
-        fn_803BE850(lbl_8087F460);
+        lbl_8087F460->fn_803BE850();
     }
 }
 

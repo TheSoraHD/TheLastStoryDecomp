@@ -252,8 +252,8 @@ float XsfCurveSet_unk::fn_805BF214(float time, Channel_unk* channel) {
     XsfCurvePoint_unk a(t0, v0, prev->mValue.second.mOutX, prev->mValue.second.mOutY);
     XsfCurvePoint_unk b(t1, v1, next->mValue.second.mInX, next->mValue.second.mInY);
     CurveSegment_unk seg;
-    fn_80507790(&seg, time, &a.mX, &b.mX, 1);
-    return fn_805077F0(&seg);
+    seg.fn_80507790(time, &a.mX, &b.mX, 1);
+    return seg.fn_805077F0();
 }
 
 void XsfCurveSet_unk::fn_805BF410(float time, float* out, int x, int y, int z) {

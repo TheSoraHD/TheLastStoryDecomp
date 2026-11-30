@@ -36,7 +36,9 @@ struct RenderEntry_unk {
 // dwarf tables of LastWorld_tools.rso (USA); the other names are invented. Built by fn_800BC798 with
 // the constructor 0x800BC874 (atn/RenderSystem_unk.cpp); it is passed to the IRender draw virtuals.
 class RenderManager {
-public:
+public:    inline void fn_8052C6C0();
+    inline void fn_8052C6CC(const atn::Camera*);
+
     // inferred: callback run around the frame (0x18 bytes; constructor 0x800BD94C)
     struct FrameCallbackEntry {
         FrameCallbackEntry(boost::function<void(void*)> func, int arg);
