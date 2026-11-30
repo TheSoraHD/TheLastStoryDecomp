@@ -509,38 +509,10 @@ extern "C" void OSSleepTicks(long long ticks);
 #include "game/ErrorManager.h"
 
 #include "atn/net/NetRanking.h"
+#include "MP/D2AMpMenuCockpit.h"
+#include "MP/D2AMpMenuResult.h"
 
 namespace MP {
-// inferred: views of the menus of the multiplayer mode (only the members used here)
-class D2AMpMenuCockpit : public atn::Task {
-public:
-    void fn_804B6944();
-    void fn_804B50C0(int state);
-    void fn_804B6204(int time);
-    void fn_804B671C(int score, int team); // inferred: score of a team
-    void fn_804B691C();
-    void fn_804B67E4(int value);
-    static D2AMpMenuCockpit* fn_804B4C50(atn::Task* parent); // inferred: creates the instance
-    static D2AMpMenuCockpit* sInstance;
-};
-class D2AMpMenuResult : public atn::Task {
-public:
-    static D2AMpMenuResult* fn_804C566C(atn::Task* parent); // inferred: creates the instance
-    void fn_804C8740();
-    void fn_804C5E1C();
-    void fn_804C6888(int time);
-    bool fn_804C8204();
-    void fn_804C5E9C(int state);
-    void fn_804C7C34(int a, int b, int c);
-    static D2AMpMenuResult* sInstance;
-    unsigned char m048[0xE4 - 0x48];
-    int mE4;
-    unsigned char m0E8[0x104 - 0xE8];
-    unsigned char m104;
-    unsigned char m105[0x1A4 - 0x105];
-    unsigned int m1A4_31 : 1;
-    unsigned int m1A4_0 : 31;
-};
 } // namespace MP
 
 // inferred: weak copies called by vf10 after fn_804D6688 (names invented)
@@ -1083,7 +1055,7 @@ extern "C" __declspec(noinline) inline int fn_804D65C0(MP::D2AMpMenuResult* resu
     return result->mE4;
 }
 extern "C" __declspec(noinline) inline unsigned int fn_804D65C8(MP::D2AMpMenuResult* result) {
-    return result->m1A4_31;
+    return (unsigned int)result->m1A4 >> 31; // inferred: top bit of the timer word
 }
 extern "C" __declspec(noinline) inline void fn_804D65D4(MP::D2AMpMenu* menu, int value) {
     menu->mE8 = value;
