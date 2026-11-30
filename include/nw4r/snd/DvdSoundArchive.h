@@ -31,8 +31,13 @@ public:
     bool LoadHeader(void* pBuffer, unsigned long size);
     bool LoadLabelStringData(void* pBuffer, unsigned long size);
 
+    unsigned long GetHeaderSize() const { return mFileReader.GetInfoChunkSize(); }
+    unsigned long GetLabelStringDataSize() const { return mFileReader.GetLabelStringChunkSize(); }
+
 private:
     bool LoadFileHeader();
+
+public: // inferred: atn::AudioDevice copies mFileInfo (atn/AudioDevice.cpp)
 
     detail::SoundArchiveFileReader mFileReader; // at 0x108
     DVDFileInfo mFileInfo;              // at 0x14C

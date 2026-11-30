@@ -17,6 +17,7 @@
 #include <boost/function.hpp>
 #include "std/string_members.h"
 #include "atn/SoundCore.h"
+#include "nw4r/snd/DvdSoundArchive.h"
 
 extern "C" unsigned int fn_800DC6B4(const char*); // inferred: hash of a name
 struct ReverbPreset_unk; // inferred: reverb preset of the map (src/atn/AudioDevice.cpp)
@@ -327,16 +328,6 @@ namespace snd {
 
 class SoundHandle;
 
-// inferred: only the members called here (no data of its own)
-class SoundArchive {
-public:
-    const char* GetSoundLabelString(unsigned long id) const;
-    unsigned long ConvertLabelStringToSoundId(const char* label) const;
-    unsigned long ConvertLabelStringToGroupId(const char* label) const;
-    int GetSoundType(unsigned long id) const;
-    struct GroupInfo;
-    void detail_ReadGroupInfo(unsigned long id, GroupInfo* info) const;
-};
 
 class SoundSystem {
 public:
@@ -443,23 +434,7 @@ public:
 };
 } // namespace detail
 
-// The names of the classes are in the DOL (vtables 0x80796BF0 and 0x80796D38); the layouts are only sizes.
-class DvdSoundArchive : public SoundArchive {
-public:
-    bool Open(const char* path);
-    void Close();
-    bool LoadHeader(void* buffer, unsigned long size);
-    bool LoadLabelStringData(void* buffer, unsigned long size);
-    DvdSoundArchive();
-    ~DvdSoundArchive();
-    unsigned char m00[0x11C];
-    unsigned long mLabelSize;  // 0x11C: inferred: size of the label string data
-    unsigned long m120;
-    unsigned long mHeaderSize; // 0x124: inferred: size of the header
-    unsigned char m128[0x14C - 0x128];
-    DVDFileInfo mFileInfo; // 0x14C
-    unsigned char m188[4];
-};
+// The names of the classes are in the DOL (vtables 0x80796BF0 and 0x80796D38).
 
 class SoundArchivePlayer {
 public:

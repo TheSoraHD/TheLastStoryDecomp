@@ -147,12 +147,12 @@ int AudioDevice::fn_80046EE0(const char* path) {
         fn_8004A3FC(ids.c_str());
     }
     mArchive.Open(file.c_str());
-    unsigned long size = mArchive.mHeaderSize;
+    unsigned long size = mArchive.GetHeaderSize();
     m194 = AudioAlloc_unk(size);
     mArchive.LoadHeader(m194, size);
     mBankFile = mArchive.mFileInfo;
     if (m8E0 == 0) {
-        unsigned long labelSize = mArchive.mLabelSize;
+        unsigned long labelSize = mArchive.GetLabelStringDataSize();
         m198 = AudioAlloc_unk(labelSize);
         mArchive.LoadLabelStringData(m198, labelSize);
     }
