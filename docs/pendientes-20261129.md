@@ -50,62 +50,62 @@ Objetivos (se tachan al arreglarse):
 | b801584 | CharaGimmick_unk/Cannon_unk = gmk::Cannonball (CharaTask::m1208, ControlCannonLift::mCannon); Queen_unk = Em208Queen | 2 | |
 | d2a92a9 | StatusItem_unk = ItemParamEntry_unk (fn_801342D0 renombrada), WaitHitBullet_unk = HitInfo_unk | 3 | |
 | 86295a8 | Bullet CollOwner_unk = atn::ColliBase (m0C), Lemon LemonHitter_unk = CharaTask (m574) | 2 | |
-| 3785d07 | Em309Ghoul: `GhoulInput_unk` -> `GameCamera` (`mShake`, como Em203) | 0 |
-| cadee4b | Em316LaserSphere: `LaserCatch_unk` -> `chr::ControlReflectLaser` (estado 6/0x8C), en `chr/ControlReflectLaser.h` propia: incluir `ControlStickByQuark.h` (por `ControlCdn.h`) agranda 0x10 la pila de fn_80318AA4 | 0 |
-| c39af13 | EnemyQuarkStand: `QuarkStickControl_unk` -> `chr::ControlKnockdown::m24` (control 0x17) | 0 |
-| cf8f220 | SparkCube: `SparkRes_unk` -> `atn::ModelData_unk` (`GetRes_unk()->m30`/`m50`) | 0 |
-| e61064d | `atn::ModelInstance` real en `atn/ModelInstance.h` (con `InstData_unk`/`InstModel_unk` de ModelInstance.cpp); fuera las vistas de `gmk/Lemon.h` (usada por 31 unidades) y de MapLift; `m74`/`m78` -> `m74.x/.y`, `mBound` -> `mSphere`, `m6C` -> `mFlags`, `mBC` -> `mModel.mScale`; MapLift recorre `MapPartsBase` con `static_cast` a `MapPartsModel`/`MapPartsLocatorSet`/`MapPartsGimmickLoc` (vf0C 96,65 -> 96,87). refmap2 empareja mal un float de `.sdata2` con `SetConfig::sInstance` (enlace roto): revisar `git diff symbols.txt | grep -v @` | 0 |
-| c42f881 | Vista de `atn::ModelInstance` de `game/NewCampPartsBase.h` fuera (incluye `atn/ModelInstance.h`); `m04 + 0x10` -> `&mData->mModel`. Ojo: `relabel.sh` (refmap2 sobre todas las unidades, `timeout 590`) puede no llegar a todas: CosEditProtector necesito `refmap2.py` suelto | 0 |
-| 7b3787e | `include/sdk/nand.h` con `NANDStatus`/`NANDFileInfo`/`NANDCommandBlock` del SDK: fuera `atn::NandBlock_unk`/`NandFileInfo_unk` (NandManager, 12 callbacks renombrados) y las `NandFileInfo_unk` (0xA0, el SDK dice 0x8C: mismo codigo)/`NandStatus_unk` repetidas de GameSaveLoadCommon/BackgroundCommon | 0 |
-| b38dc31 | `MpArena_unk`/`MpRoom_unk`/`MpMember_unk` (GameTask, PacketPack) -> `MP::Manager2::GetResult_unk()` (copia debil 0x8037308C, 300 asserts vacios) y `PPResult_unk`/`PPRanking_unk`; renombrados la copia y `FixedArray_unk<PPPlayer_unk,8>::operator[]`. refmap2 emparejo mal dos `@STRING@` de `.sdata` (auto_09): revertidos | 0 |
-| 8f32310 | MapPartsLocatorSet: `LocatorInstData_unk`/`LocatorInstRes_unk` -> `atn::ModelBase::GetRes_unk()` del modelo de `InstData_unk` (`InstModel_unk` de ModelInstance.cpp sigue siendo una vista de `atn::Model` que empieza en 0x10 de `InstData_unk`, ver Fuera) | 0 |
-| 31d57f8 | SystemErrorMessage_unk: `SysSave_unk` -> `atn::NandManager::mIdle` (`fn_800A4228(atn::NandManager*, int*)`), `SysFont_unk` -> `OSFontHeader` del SDK en `include/sdk/OSFont.h` | 0 |
-| 3af4d17 | `include/sdk/dvd.h` con `DVDCommandBlock`/`DVDFileInfo` del SDK: fuera las tres vistas (`DVDFileInfo_unk` de LoadManager_unk, FileList y AudioDevice.h, `DVDCommandBlock_unk`); la copia entera de AudioDevice da lo mismo. MP/Text fn_805061C8 93,21 -> 98,12 (solo por las etiquetas re-emparejadas) | 0 |
-| 7742803 | `atn::D2ATask_unk` (vista en `atn/D3Anime.h`) -> `atn::D2A_Task`: `D3Anime::GetTask`/`mTask`, CosEditProtector, CosEditPalette_unk, NewCampPartsStatus; D3Anime.h incluye D2A_Task.h (67 unidades re-emparejadas); 4 nombres con `8D2A_Task` | 0 |
-| 59f5a34 | NewCampPartsMapSelect/Item/Status: `NewCampMapCamp_unk`/`NewCampItemCamp_unk`/`NewCampStatusCamp_unk`/`NewCampStatusMember_unk` -> `NewCampTask` (`mOpen`, `m11F0`, `m1224` con `(int)size()`, `mCamera`, `m1350`) | 0 |
-| 44406cb | Vistas d2anime de NewCampParts (`NewCampHintD2A_unk`, `NewCampMapD2A_unk`, `NewCampOptionD2A_unk`, `NewCampStatusD2A_unk`, `NewCampTopLayout_unk`) -> `atn::D2A_Task` (`mLayout` = `&mData.m10`, como D2ACommonDialog) y `D2A_TaskInstanceBase<32,8>::mFrame`; `NewCampPartsOption::m174-m17C` y `NewCampPartsStatus::mSelect` tipados | 0 |
-| 8fa5475 | Em001Necromancer `NecroD2A_unk` y Em208Queen `QueenD2A_unk` -> `atn::D2A_Task` (`m15BC`/`m1540` tipados; `IsEnd_unk` el de D2A_Task) | 0 |
-| 6d5e364 | MP/Popup: `PopupD2A_unk` (Popup.h), `PopupTask_unk` y la redeclaracion local de `atn::D2A_Task` -> `atn::D2A_Task` real; `PopupItem_unk` -> `gmk::DropItem::mSlot` | 0 |
-| 2fd3c74 | MenuCommon_unk: `MenuItem_unk` -> `ItemParamEntry_unk` (`m04` = `mId`); `fn_8011728C`/`fn_801173A8` con la misma firma que en NewCampPartsItem y ShopBase | 0 |
-| 847edf2 | db/PlayerParam_unk: `PlayerChara_unk` -> `CharaTask` (`m50` id, `mStatus.mParamA.m78` nivel, como GameUI) | 0 |
-| f2c96aa | Controles 10 y 12: `ControlTimer_unk` (BattleCharaTask) y `Control1C_unk` (Em101LittleZesyaSecond) -> `chr::ControlGuardCounter::mCounter` y `chr::ControlAttackSetup::IsDone_unk()` (inline nueva con `mWait <= 0`) | 0 |
-| 63f99f1 | Em209SmallGolem: `GolemMaterial_unk` -> `Material_unk` (`atn::Model::fn_80092954` ya lo devuelve) | 0 |
-| 0dc0d85 | WindyItem: `WindyTarget_unk` (gimmick 11001) -> `gmk::Leaf` (`m124` objetivo y `m128` frames de la rafaga) | 0 |
-| 27aee23 | EnemyJill: `JillControl_unk` -> `chr::ControlGuardCounter::mCounter` (control 10) | 0 |
-| d747856 | TownTpcLoader: `Chara_unk` -> `CharaTask::m58` | 0 |
-| 4a0a412 | CosEditItemList_unk: `CosEditEquip_unk` -> `EquipParamEntry_unk` (`mKind` 0x78, `mName` 0x80; la fila de arma tiene `m7C` en medio, asi que no es un prefijo comun) | 0 |
-| cc34ea2 | CosEditItemList_unk: condiciones de elemento de las filas (`mC4`/`mE4`) como `ArmsCond_unk*` y no `CosEditStat_unk*` (la tabla de prioridades sigue con su tipo) | 0 |
-| 1c8a71e | GameSoundControl: `SoundPosTable_unk` (vista de `this`) -> miembro `atn::FixedArray_unk<SoundPos_unk, 4> m64` en la cabecera (antes `int m64` + relleno) | 0 |
-| 93e9d45 | GameCamera_unk: `TacViewTargetPos_unk` -> `SkillEffect::m10` (`TacView::m48.mTarget`), `TacViewTask_unk` -> `CharaTask::IsPlayer()` (`TacView::m15AC` es el personaje elegido, `m48.m04`; sigue como `int` en TacView.h) | 0 |
-| 802e63d | `TacView::m15AC` de `int` a `CharaTask*` (sin casts en TacView y GameCamera_unk); AiTarget fn_80016C10 99,17 -> 99,22 por etiquetas | 0 |
-| 91a7d1e | FlamingArrow: `SoundCfg_unk` -> `atn::SoundManager` (`mRandomPitch` 0x34CC); la copia debil 0x80417E88 es `SoundManager::fn_80417E88` (renombrada) y `GetSoundMgr_unk` devuelve `atn::SoundManager*` como en Event/Path | 0 |
-| 947f604 | Fichero de localizadores de mapa: `BuildingFile_unk` (MapPartsLocatorSet) y `GimmickLocTable_unk`/`GimmickLocFile_unk` (MapPartsGimmickLoc) -> `MapLocatorFile_unk`/`MapLocatorTable_unk`/`MapChunkHeader_unk` en `game/MapInstance_unk.h`; copia debil 0x80498E7C renombrada. `BinLocs_unk` de LH_Binary (el cargador) sigue aparte | 0 |
-| 0e7534d | `DVDFileInfo` definido una sola vez (`sdk/dvd.h`): fuera las vistas de `include/nw4r/ut/FileStream.h` y THPPlayer_unk | 0 |
-| 3a7cd27 | Np131LivingArmor: redeclaracion local de `atn::EffectManager` -> `atn/EffectManager.h` | 0 |
-| ac80508 | NewCampPartsTop: redeclaraciones locales de `EnemyManager`, `NpcManager` (`sInstance` como `atn::Task*`) y `GameBgm` -> sus cabeceras | 0 |
-| 0e74460 | GameEventScript y GameTask: redeclaraciones locales de `MenuSaveTask` -> `game/CampSaveLoad.h` | 0 |
-| ee297d4 | SelectMember: vista de `MenuSaveTask` (con relleno hasta `m13C`/`m4B0`) y redeclaracion de `atn::D2A_Task` -> `game/CampSaveLoad.h` y `atn/D2A_Task.h` | 0 |
-| 90aec59 | game/main: redeclaracion local de `SetConfig` -> `game/SetConfig.h` | 0 |
-| 173043d | Vista de `MP::Manager2` de SequenceUnitParam1_const_int (relleno hasta 0x9A88) -> `MP/Manager2.h`, con `Create_unk` (copia debil 0x80572ED8) en la clase y `lbl_8087F610` declarado alli; PacketPack lo declaraba `void*` | 0 |
-| 497b1c8 | GameTask: redeclaracion de `atn::CompositeCacheEntry_unk` -> `atn/CompositeCache_unk.h` | 0 |
-| 0e6c136 | FileList: vista minima de `atn::Loader` -> `atn/LoadManager.h`; su `fn_8006B404` pasa a devolver `char*` como la definicion | 0 |
-| d95ce50 | D2A_Data: redeclaracion de `atn::D2A_Message` (relleno 0x12C-0x14C) -> `atn/D2A_Message.h` | 0 |
-| c4591a0 | `atn::MotionBuffer` (pose de nodo): cuatro definiciones locales (CharaFaceControl, QuadrupedTask, Em403WarLion, Em401_01_WhiteLeoPard) -> `atn/MotionBuffer.h` | 0 |
-| b2b9c13 | `Color4f_unk` (color de cuatro floats sin constructor de copia): 85 definiciones locales (con constructor por defecto, con el de cuatro floats o con los dos) -> una en `math/Color4f_unk.h` con los dos; quedan Em309Ghoul (con `ToU32`) y CopyRobotTask (agregado sin constructores). ~2300 etiquetas re-emparejadas | 0 |
-| 48c7524 | `GimmickUvOwner_unk` (12 declaraciones locales y la vista de `game/GimmickCommon.h`) era `atn::Texture`: `fn_800D59B8` (carga pendiente) pasa a `atn::Texture::fn_800D59B8`, los casts a `atn::Texture*`, `GimmickCommon::fn_803EDB0C(atn::Texture*, ...)`; 2 renombrados | 0 |
-| 92fe188 | `Segment_unk`: 5 definiciones locales (CharaTask, EnemyFieldMagician, ControlInteractionBase, ControlPushedDown, Geometry_unk) -> `atn/Segment_unk.h`; quedan GameScene (agregado) y Frustum_unk (`a`/`b`) | 0 |
-| 30ac6a7 | Definiciones locales repetidas -> cabecera: `D2A_IconRect_unk` (D2A_Manager, D2A_Message), `D2APoint_unk` (MenuCommonTask, CosEditBase, Loader), `MpPoint_unk` (D2AMpMenuSetRule, D2AMpMenuResult) | 0 |
-| 081ab7e | Mas definiciones repetidas -> cabecera: `CrabDamage_unk` (Em308ParmCrab/InvertCrab), `Color4_unk` (Em201ZanGurg, CharaTask), `ReverbPreset_unk` (ReverbPresetParam_unk, AudioDevice), `MemoryMode_unk` (DrawHelper, RenderSystem_unk, SmallAllocator_8), `VoiceEntry_unk` (declaracion de ControlCharge/AttractHateCharge/Chant; la clase entera sigue en ptr_string_base_char_0 y GameVoice). SmallAllocator_8 ya tenia un fuera de orden (`MemoryManager` ctor) | 0 |
-| ab998f2 | `atn::D2A_Outline_unk`: 3 definiciones (D2A_Frame, D2A_Texture, D2A_Window) -> `atn/D2A_Outline_unk.h` | 0 |
-| a1c3dd4 | CharaTask y AutomaticDoor: definicion local de `ModelCamera_unk` -> `atn/ModelCamera_unk.h` (ya la usaba Event/DialogHead) | 0 |
-| 29aa748 | `HitParam_unk` (parametros de fn_8003EA3C): 4 definiciones (CharaTask con constructor, Em201ZanGurgFinal, Em302KrakenMp, EnemyQuarkFirst con `int m00[6]`) -> `game/HitParam_unk.h` (la de CharaTask) | 0 |
-| 21cda5e | Las dos `Color4f_unk` que quedaban: Em309Ghoul (`ToU32` pasa a la inline libre `ColorU32_unk`) y CopyRobotTask (era un agregado: mismo codigo con los constructores); CopyRobotTask fn_801CCE18 99,64 -> 100 por las etiquetas | 0 |
-| d28f6c9 | `WFixedString_unk<N>`: definida en dos cabeceras (`db/OptionParts_unk.h`, `db/TutorialTable_unk.h`) -> `atn/WFixedString_unk.h` | 0 |
-| c55fbd3 | `ArrayPtr_unk<T>`: definida en `MP/SaveLoad.h` (`MP::`, `mPtr`/`reset`) y `game/NewCampPartsBase.h` (`mData`/`Reset_unk`) -> `atn/ArrayPtr_unk.h` con la segunda; ~6000 etiquetas re-emparejadas en ~200 unidades | 0 |
-| 15c2db0 | Capsula de `atn::ColliCapsule` (`m3C`, `m48`, `m54`): `CannonCapsule_unk`, `CoffinCapsule_unk` y `GameUICapsule_unk` -> `atn::ColliCapsuleShape_unk` (`mStart`/`mEnd`/`mRadius`) devuelta por `fn_80315644` (queda el cast desde `&m3C`: los tres campos no son aun un miembro de ese tipo) | 0 |
-| a82f334 | RandomMerchant `MerchantMsg_unk` -> `GameMessage` (`mText`, `mId`, `mTalker`, `m30`, `m34`); `GameScene::fn_803CC6B4` devuelve `GameMessage*` (como `GameMessageList::fn_803B3B38`) | 0 |
-| 553cf6e | EnemyQuarkSecond: `MapHolder_unk` (vista sin usar) fuera | 0 |
-| f6f3743 | `atn::D2A_Common::mFC` de `D2A_Owner_unk*` a `D2A_Data*` (sin casts en D2A_Common); la vista `D2A_Owner_unk` de D2A_Window -> inline `GetDrawCallback_unk(const D2A_Data*)` con `D2A_Data::mA0` (copia debil renombrada) | 0 |
+| 3785d07 | Em309Ghoul: `GhoulInput_unk` -> `GameCamera` (`mShake`, como Em203) | | |
+| cadee4b | Em316LaserSphere: `LaserCatch_unk` -> `chr::ControlReflectLaser` (estado 6/0x8C), en `chr/ControlReflectLaser.h` propia: incluir `ControlStickByQuark.h` (por `ControlCdn.h`) agranda 0x10 la pila de fn_80318AA4 | | |
+| c39af13 | EnemyQuarkStand: `QuarkStickControl_unk` -> `chr::ControlKnockdown::m24` (control 0x17) | | |
+| cf8f220 | SparkCube: `SparkRes_unk` -> `atn::ModelData_unk` (`GetRes_unk()->m30`/`m50`) | | |
+| e61064d | `atn::ModelInstance` real en `atn/ModelInstance.h` (con `InstData_unk`/`InstModel_unk` de ModelInstance.cpp); fuera las vistas de `gmk/Lemon.h` (usada por 31 unidades) y de MapLift; `m74`/`m78` -> `m74.x/.y`, `mBound` -> `mSphere`, `m6C` -> `mFlags`, `mBC` -> `mModel.mScale`; MapLift recorre `MapPartsBase` con `static_cast` a `MapPartsModel`/`MapPartsLocatorSet`/`MapPartsGimmickLoc` (vf0C 96,65 -> 96,87). refmap2 empareja mal un float de `.sdata2` con `SetConfig::sInstance` (enlace roto): revisar `git diff symbols.txt | grep -v @` | | |
+| c42f881 | Vista de `atn::ModelInstance` de `game/NewCampPartsBase.h` fuera (incluye `atn/ModelInstance.h`); `m04 + 0x10` -> `&mData->mModel`. Ojo: `relabel.sh` (refmap2 sobre todas las unidades, `timeout 590`) puede no llegar a todas: CosEditProtector necesito `refmap2.py` suelto | | |
+| 7b3787e | `include/sdk/nand.h` con `NANDStatus`/`NANDFileInfo`/`NANDCommandBlock` del SDK: fuera `atn::NandBlock_unk`/`NandFileInfo_unk` (NandManager, 12 callbacks renombrados) y las `NandFileInfo_unk` (0xA0, el SDK dice 0x8C: mismo codigo)/`NandStatus_unk` repetidas de GameSaveLoadCommon/BackgroundCommon | | |
+| b38dc31 | `MpArena_unk`/`MpRoom_unk`/`MpMember_unk` (GameTask, PacketPack) -> `MP::Manager2::GetResult_unk()` (copia debil 0x8037308C, 300 asserts vacios) y `PPResult_unk`/`PPRanking_unk`; renombrados la copia y `FixedArray_unk<PPPlayer_unk,8>::operator[]`. refmap2 emparejo mal dos `@STRING@` de `.sdata` (auto_09): revertidos | | |
+| 8f32310 | MapPartsLocatorSet: `LocatorInstData_unk`/`LocatorInstRes_unk` -> `atn::ModelBase::GetRes_unk()` del modelo de `InstData_unk` (`InstModel_unk` de ModelInstance.cpp sigue siendo una vista de `atn::Model` que empieza en 0x10 de `InstData_unk`, ver Fuera) | | |
+| 31d57f8 | SystemErrorMessage_unk: `SysSave_unk` -> `atn::NandManager::mIdle` (`fn_800A4228(atn::NandManager*, int*)`), `SysFont_unk` -> `OSFontHeader` del SDK en `include/sdk/OSFont.h` | | |
+| 3af4d17 | `include/sdk/dvd.h` con `DVDCommandBlock`/`DVDFileInfo` del SDK: fuera las tres vistas (`DVDFileInfo_unk` de LoadManager_unk, FileList y AudioDevice.h, `DVDCommandBlock_unk`); la copia entera de AudioDevice da lo mismo. MP/Text fn_805061C8 93,21 -> 98,12 (solo por las etiquetas re-emparejadas) | | |
+| 7742803 | `atn::D2ATask_unk` (vista en `atn/D3Anime.h`) -> `atn::D2A_Task`: `D3Anime::GetTask`/`mTask`, CosEditProtector, CosEditPalette_unk, NewCampPartsStatus; D3Anime.h incluye D2A_Task.h (67 unidades re-emparejadas); 4 nombres con `8D2A_Task` | | |
+| 59f5a34 | NewCampPartsMapSelect/Item/Status: `NewCampMapCamp_unk`/`NewCampItemCamp_unk`/`NewCampStatusCamp_unk`/`NewCampStatusMember_unk` -> `NewCampTask` (`mOpen`, `m11F0`, `m1224` con `(int)size()`, `mCamera`, `m1350`) | | |
+| 44406cb | Vistas d2anime de NewCampParts (`NewCampHintD2A_unk`, `NewCampMapD2A_unk`, `NewCampOptionD2A_unk`, `NewCampStatusD2A_unk`, `NewCampTopLayout_unk`) -> `atn::D2A_Task` (`mLayout` = `&mData.m10`, como D2ACommonDialog) y `D2A_TaskInstanceBase<32,8>::mFrame`; `NewCampPartsOption::m174-m17C` y `NewCampPartsStatus::mSelect` tipados | | |
+| 8fa5475 | Em001Necromancer `NecroD2A_unk` y Em208Queen `QueenD2A_unk` -> `atn::D2A_Task` (`m15BC`/`m1540` tipados; `IsEnd_unk` el de D2A_Task) | | |
+| 6d5e364 | MP/Popup: `PopupD2A_unk` (Popup.h), `PopupTask_unk` y la redeclaracion local de `atn::D2A_Task` -> `atn::D2A_Task` real; `PopupItem_unk` -> `gmk::DropItem::mSlot` | | |
+| 2fd3c74 | MenuCommon_unk: `MenuItem_unk` -> `ItemParamEntry_unk` (`m04` = `mId`); `fn_8011728C`/`fn_801173A8` con la misma firma que en NewCampPartsItem y ShopBase | | |
+| 847edf2 | db/PlayerParam_unk: `PlayerChara_unk` -> `CharaTask` (`m50` id, `mStatus.mParamA.m78` nivel, como GameUI) | | |
+| f2c96aa | Controles 10 y 12: `ControlTimer_unk` (BattleCharaTask) y `Control1C_unk` (Em101LittleZesyaSecond) -> `chr::ControlGuardCounter::mCounter` y `chr::ControlAttackSetup::IsDone_unk()` (inline nueva con `mWait <= 0`) | | |
+| 63f99f1 | Em209SmallGolem: `GolemMaterial_unk` -> `Material_unk` (`atn::Model::fn_80092954` ya lo devuelve) | | |
+| 0dc0d85 | WindyItem: `WindyTarget_unk` (gimmick 11001) -> `gmk::Leaf` (`m124` objetivo y `m128` frames de la rafaga) | | |
+| 27aee23 | EnemyJill: `JillControl_unk` -> `chr::ControlGuardCounter::mCounter` (control 10) | | |
+| d747856 | TownTpcLoader: `Chara_unk` -> `CharaTask::m58` | | |
+| 4a0a412 | CosEditItemList_unk: `CosEditEquip_unk` -> `EquipParamEntry_unk` (`mKind` 0x78, `mName` 0x80; la fila de arma tiene `m7C` en medio, asi que no es un prefijo comun) | | |
+| cc34ea2 | CosEditItemList_unk: condiciones de elemento de las filas (`mC4`/`mE4`) como `ArmsCond_unk*` y no `CosEditStat_unk*` (la tabla de prioridades sigue con su tipo) | | |
+| 1c8a71e | GameSoundControl: `SoundPosTable_unk` (vista de `this`) -> miembro `atn::FixedArray_unk<SoundPos_unk, 4> m64` en la cabecera (antes `int m64` + relleno) | | |
+| 93e9d45 | GameCamera_unk: `TacViewTargetPos_unk` -> `SkillEffect::m10` (`TacView::m48.mTarget`), `TacViewTask_unk` -> `CharaTask::IsPlayer()` (`TacView::m15AC` es el personaje elegido, `m48.m04`; sigue como `int` en TacView.h) | | |
+| 802e63d | `TacView::m15AC` de `int` a `CharaTask*` (sin casts en TacView y GameCamera_unk); AiTarget fn_80016C10 99,17 -> 99,22 por etiquetas | | |
+| 91a7d1e | FlamingArrow: `SoundCfg_unk` -> `atn::SoundManager` (`mRandomPitch` 0x34CC); la copia debil 0x80417E88 es `SoundManager::fn_80417E88` (renombrada) y `GetSoundMgr_unk` devuelve `atn::SoundManager*` como en Event/Path | | |
+| 947f604 | Fichero de localizadores de mapa: `BuildingFile_unk` (MapPartsLocatorSet) y `GimmickLocTable_unk`/`GimmickLocFile_unk` (MapPartsGimmickLoc) -> `MapLocatorFile_unk`/`MapLocatorTable_unk`/`MapChunkHeader_unk` en `game/MapInstance_unk.h`; copia debil 0x80498E7C renombrada. `BinLocs_unk` de LH_Binary (el cargador) sigue aparte | | |
+| 0e7534d | `DVDFileInfo` definido una sola vez (`sdk/dvd.h`): fuera las vistas de `include/nw4r/ut/FileStream.h` y THPPlayer_unk | | |
+| 3a7cd27 | Np131LivingArmor: redeclaracion local de `atn::EffectManager` -> `atn/EffectManager.h` | | |
+| ac80508 | NewCampPartsTop: redeclaraciones locales de `EnemyManager`, `NpcManager` (`sInstance` como `atn::Task*`) y `GameBgm` -> sus cabeceras | | |
+| 0e74460 | GameEventScript y GameTask: redeclaraciones locales de `MenuSaveTask` -> `game/CampSaveLoad.h` | | |
+| ee297d4 | SelectMember: vista de `MenuSaveTask` (con relleno hasta `m13C`/`m4B0`) y redeclaracion de `atn::D2A_Task` -> `game/CampSaveLoad.h` y `atn/D2A_Task.h` | | |
+| 90aec59 | game/main: redeclaracion local de `SetConfig` -> `game/SetConfig.h` | | |
+| 173043d | Vista de `MP::Manager2` de SequenceUnitParam1_const_int (relleno hasta 0x9A88) -> `MP/Manager2.h`, con `Create_unk` (copia debil 0x80572ED8) en la clase y `lbl_8087F610` declarado alli; PacketPack lo declaraba `void*` | | |
+| 497b1c8 | GameTask: redeclaracion de `atn::CompositeCacheEntry_unk` -> `atn/CompositeCache_unk.h` | | |
+| 0e6c136 | FileList: vista minima de `atn::Loader` -> `atn/LoadManager.h`; su `fn_8006B404` pasa a devolver `char*` como la definicion | | |
+| d95ce50 | D2A_Data: redeclaracion de `atn::D2A_Message` (relleno 0x12C-0x14C) -> `atn/D2A_Message.h` | | |
+| c4591a0 | `atn::MotionBuffer` (pose de nodo): cuatro definiciones locales (CharaFaceControl, QuadrupedTask, Em403WarLion, Em401_01_WhiteLeoPard) -> `atn/MotionBuffer.h` | | |
+| b2b9c13 | `Color4f_unk` (color de cuatro floats sin constructor de copia): 85 definiciones locales (con constructor por defecto, con el de cuatro floats o con los dos) -> una en `math/Color4f_unk.h` con los dos; quedan Em309Ghoul (con `ToU32`) y CopyRobotTask (agregado sin constructores). ~2300 etiquetas re-emparejadas | | |
+| 48c7524 | `GimmickUvOwner_unk` (12 declaraciones locales y la vista de `game/GimmickCommon.h`) era `atn::Texture`: `fn_800D59B8` (carga pendiente) pasa a `atn::Texture::fn_800D59B8`, los casts a `atn::Texture*`, `GimmickCommon::fn_803EDB0C(atn::Texture*, ...)`; 2 renombrados | | |
+| 92fe188 | `Segment_unk`: 5 definiciones locales (CharaTask, EnemyFieldMagician, ControlInteractionBase, ControlPushedDown, Geometry_unk) -> `atn/Segment_unk.h`; quedan GameScene (agregado) y Frustum_unk (`a`/`b`) | | |
+| 30ac6a7 | Definiciones locales repetidas -> cabecera: `D2A_IconRect_unk` (D2A_Manager, D2A_Message), `D2APoint_unk` (MenuCommonTask, CosEditBase, Loader), `MpPoint_unk` (D2AMpMenuSetRule, D2AMpMenuResult) | | |
+| 081ab7e | Mas definiciones repetidas -> cabecera: `CrabDamage_unk` (Em308ParmCrab/InvertCrab), `Color4_unk` (Em201ZanGurg, CharaTask), `ReverbPreset_unk` (ReverbPresetParam_unk, AudioDevice), `MemoryMode_unk` (DrawHelper, RenderSystem_unk, SmallAllocator_8), `VoiceEntry_unk` (declaracion de ControlCharge/AttractHateCharge/Chant; la clase entera sigue en ptr_string_base_char_0 y GameVoice). SmallAllocator_8 ya tenia un fuera de orden (`MemoryManager` ctor) | | |
+| ab998f2 | `atn::D2A_Outline_unk`: 3 definiciones (D2A_Frame, D2A_Texture, D2A_Window) -> `atn/D2A_Outline_unk.h` | | |
+| a1c3dd4 | CharaTask y AutomaticDoor: definicion local de `ModelCamera_unk` -> `atn/ModelCamera_unk.h` (ya la usaba Event/DialogHead) | | |
+| 29aa748 | `HitParam_unk` (parametros de fn_8003EA3C): 4 definiciones (CharaTask con constructor, Em201ZanGurgFinal, Em302KrakenMp, EnemyQuarkFirst con `int m00[6]`) -> `game/HitParam_unk.h` (la de CharaTask) | | |
+| 21cda5e | Las dos `Color4f_unk` que quedaban: Em309Ghoul (`ToU32` pasa a la inline libre `ColorU32_unk`) y CopyRobotTask (era un agregado: mismo codigo con los constructores); CopyRobotTask fn_801CCE18 99,64 -> 100 por las etiquetas | | |
+| d28f6c9 | `WFixedString_unk<N>`: definida en dos cabeceras (`db/OptionParts_unk.h`, `db/TutorialTable_unk.h`) -> `atn/WFixedString_unk.h` | | |
+| c55fbd3 | `ArrayPtr_unk<T>`: definida en `MP/SaveLoad.h` (`MP::`, `mPtr`/`reset`) y `game/NewCampPartsBase.h` (`mData`/`Reset_unk`) -> `atn/ArrayPtr_unk.h` con la segunda; ~6000 etiquetas re-emparejadas en ~200 unidades | | |
+| 15c2db0 | Capsula de `atn::ColliCapsule` (`m3C`, `m48`, `m54`): `CannonCapsule_unk`, `CoffinCapsule_unk` y `GameUICapsule_unk` -> `atn::ColliCapsuleShape_unk` (`mStart`/`mEnd`/`mRadius`) devuelta por `fn_80315644` (queda el cast desde `&m3C`: los tres campos no son aun un miembro de ese tipo) | | |
+| a82f334 | RandomMerchant `MerchantMsg_unk` -> `GameMessage` (`mText`, `mId`, `mTalker`, `m30`, `m34`); `GameScene::fn_803CC6B4` devuelve `GameMessage*` (como `GameMessageList::fn_803B3B38`) | | |
+| 553cf6e | EnemyQuarkSecond: `MapHolder_unk` (vista sin usar) fuera | | |
+| f6f3743 | `atn::D2A_Common::mFC` de `D2A_Owner_unk*` a `D2A_Data*` (sin casts en D2A_Common); la vista `D2A_Owner_unk` de D2A_Window -> inline `GetDrawCallback_unk(const D2A_Data*)` con `D2A_Data::mA0` (copia debil renombrada) | | |
 
 ## Fuera y por que
 
@@ -131,3 +131,5 @@ Objetivos (se tachan al arreglarse):
 - `DamageResult_unk` local de Em002Skelton/ControlUseSkill (= `CrabDamage_unk`, ahora en cabecera): el real de `game/DamageResult_unk.h` limpia los cuatro bits uno a uno y estas los limpian como un campo de 4 bits (codigo distinto); campos de bits, fuera de alcance.
 - `ColorF_unk` (10 definiciones con constructores distintos: `GXColor` por valor o por referencia, `argb`, cuatro floats) frente a `atn/ColorF_unk.h` (con constructor de copia): el juego de constructores cambia el codigo; no se unificaron.
 - Sound3dEngine: vistas locales de clases de nw4r::snd y de `atn::AudioDevice`/`SoundCore` (las cabeceras reales de NW4R no estan en la ruta del juego).
+- La familia de ordenacion (`Swap_unk`, `Ref_unk`, `Median3_unk`, `MinElement_unk`, `Sort_unk`) esta copiada en CharaTask, Event/Manager, atn/Loader y atn/RenderSystem_unk; el orden de las plantillas (y con el, el de sus copias debiles) cambia de una unidad a otra (RenderSystem_unk declara `Median3_unk` despues), asi que una cabecera comun no sirve tal cual.
+- poolcheck de NewCampPartsMapSelect: el aviso conocido cambia de `B?atn::Csv` a `B?NewCampPartsMapSelect` (una cadena RTTI de mas en nuestro .o en vez de otra; mismo numero de avisos).
