@@ -350,7 +350,6 @@ void NewCampPartsItem::vf30() {
 
 extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text
 extern "C" int fn_8011728C(int category, ItemParamEntry_unk* item); // inferred: the item is in the category
-extern "C" int fn_801173A8(ItemParamEntry_unk* item);               // inferred: category of the item
 extern "C" int fn_8021150C(int id);                                   // inferred: order of the item in its table
 extern "C" int fn_800DD3FC(wchar_t* dst, const wchar_t* fmt, ...);   // inferred: swprintf
 extern "C" wchar_t* wcschr(const wchar_t* s, wchar_t c);
@@ -375,8 +374,8 @@ struct NewCampCategoryLess_unk {
     bool operator()(const NewCampItemEntry_unk& a, const NewCampItemEntry_unk& b) const {
         ItemParamEntry_unk* da = (ItemParamEntry_unk*)a.m10;
         ItemParamEntry_unk* db = (ItemParamEntry_unk*)b.m10;
-        int ca = fn_801173A8(da);
-        int cb = fn_801173A8(db);
+        int ca = da->fn_801173A8();
+        int cb = db->fn_801173A8();
         if (ca != cb) {
             return ca < cb;
         }

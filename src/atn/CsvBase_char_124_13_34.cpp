@@ -93,14 +93,14 @@ extern "C" BattleEfpData_unk* fn_80207C08(int index) {
 }
 
 // inferred: nonzero when the row is used at `level` (a row without levels is used at every level)
-extern "C" int fn_80207C34(BattleEfpData_unk* entry, int level) {
+int BattleEfpData_unk::fn_80207C34(int level) {
     int ret = 1;
     for (int i = 0; i < 4; i++) {
-        if (level == entry->mLevels[i]) {
+        if (level == this->mLevels[i]) {
             ret = 1;
             break;
         }
-        if (entry->mLevels[i] != 0) {
+        if (this->mLevels[i] != 0) {
             ret = 0;
         }
     }

@@ -320,11 +320,11 @@ extern "C" void fn_804CF640(const PackedChara_unk* in, CharaTask* chara) {
 }
 
 
-extern "C" void fn_804D0090(atn::ColliBase* obj, int on) {
+void atn::ColliBase::fn_804D0090(int on) {
     if (on) {
-        obj->mFlags |= 1;
+        this->mFlags |= 1;
     } else {
-        obj->mFlags &= ~1;
+        this->mFlags &= ~1;
     }
 }
 
@@ -692,7 +692,6 @@ extern "C" bool fn_804DA2D0(PPManager2_unk* mgr, int keep);
 extern "C" int fn_804DBD08(PPManager2_unk* mgr, int mode);
 extern "C" long long fn_804CF194();
 extern "C" void fn_804CF190(atn::Task* task);
-extern "C" void fn_804D0090(atn::ColliBase* obj, int on);
 extern "C" int fn_804CF634(CharaTask* chara);
 void fn_804D0164();
 extern "C" int fn_804D0140(int arg);
@@ -1451,9 +1450,9 @@ void MP::Manager2::vf10() {
         PPPlayer_unk* player = fn_804D5F0C(mgr, i);
         if (player != 0 && player->mFlags.mActive == 1 && player->mRef.mChara != 0) {
             if (player->mRef.mChara->GetStatus_unk()->fn_80139F4C() == 1 || fn_804CF634(player->mRef.mChara) != 0) {
-                fn_804D0090(player->mRef.mChara->GetColli_unk(), 0);
+                (player->mRef.mChara->GetColli_unk())->fn_804D0090(0);
             } else {
-                fn_804D0090(player->mRef.mChara->GetColli_unk(), 1);
+                (player->mRef.mChara->GetColli_unk())->fn_804D0090(1);
             }
         }
     }
@@ -7059,7 +7058,6 @@ extern "C" int fn_804EDCCC(unsigned char* userData, void* param) {
     return 1;
 }
 
-extern "C" void fn_804EE904(MpCharaRef_unk* ref);
 extern "C" void fn_804EEB34();
 extern "C" void fn_804EF0F0(unsigned int aid);
 extern "C" void fn_804EF9B4();
@@ -7097,7 +7095,6 @@ extern "C" void fn_804F4F40(unsigned int aid);
 extern "C" void fn_804F4F64();
 extern "C" void fn_804F4FC4(int aid);
 extern "C" void fn_804F50C4(unsigned int aid);
-extern "C" int fn_8050E410(atn::net::PacketPack* pack, unsigned char** p, unsigned int mode);
 extern "C" void fn_804EE4E0(atn::net::PacketPack* pack, unsigned int aid, unsigned short size);
 extern "C" const void* fn_804EE4E4(const void* data);
 extern "C" void fn_804EE4E8(atn::net::PacketPack* pack, unsigned int aid, unsigned short size);
@@ -7138,7 +7135,7 @@ extern "C" int fn_804EE040(unsigned int aid, void* data, unsigned int size) {
     for (;;) {
         unsigned char* header = cursor;
         fn_804D1694();
-        type = fn_8050E410(fn_804AE3BC(), &cursor, 1);
+        type = (fn_804AE3BC())->fn_8050E410(&cursor, 1);
         if ((unsigned char)type == 0) {
             break;
         }
@@ -7160,7 +7157,7 @@ extern "C" int fn_804EE040(unsigned int aid, void* data, unsigned int size) {
             fn_804AE3BC()->fn_8050E62C(0, "update loc\n");
             break;
         case 2:
-            fn_804EE904(&player->mRef);
+            player->mRef.fn_804EE904();
             break;
         case 3:
             player->fn_804EE9F0();
@@ -7515,11 +7512,11 @@ void PPPlayer_unk::fn_804EE834() {
 }
 
 // inferred: applies the state of a character received from another player (only in the game, state 30)
-extern "C" void fn_804EE904(MpCharaRef_unk* ref) {
+void MpCharaRef_unk::fn_804EE904() {
     if (((PPManager2_unk*)lbl_8087F610)->mStateVar.mValue == 30) {
         const PPMsgCharaFull_unk* data = (const PPMsgCharaFull_unk*)fn_804AE3BC()->GetWorkBuffer_unk();
-        if (data->mIndex != lbl_8087F628->GetMyAid_unk() && ref->mChara != 0) {
-            fn_804CF640(&data->mChara, ref->mChara);
+        if (data->mIndex != lbl_8087F628->GetMyAid_unk() && this->mChara != 0) {
+            fn_804CF640(&data->mChara, this->mChara);
         }
     }
 }

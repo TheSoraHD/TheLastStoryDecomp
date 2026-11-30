@@ -726,10 +726,10 @@ void Em209SmallGolem::vfEC() {
     }
 }
 
-extern "C" void fn_802CFAE4(Em209SmallGolem* golem) {
-    golem->m14BC = 0;
-    golem->m14C0 = 0;
-    golem->m590 = lbl_8087F048->fn_800F8548();
+void Em209SmallGolem::fn_802CFAE4() {
+    this->m14BC = 0;
+    this->m14C0 = 0;
+    this->m590 = lbl_8087F048->fn_800F8548();
 }
 
 // inferred: starts the needle attack (state 6) aimed at the hips of the target

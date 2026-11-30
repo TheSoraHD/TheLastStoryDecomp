@@ -16,6 +16,7 @@ class FadeColor;
 // "database/staffroll/staffroll_type1_xx.u16" (one line per CSV row)
 class NewStaffRoll : public atn::Task {
 public:
+    int fn_80531E80();
     // inferred: line of the staff roll (0x110 bytes)
     struct Line_unk {
         Line_unk() { mText[0] = 0; } // 0x80531810

@@ -330,14 +330,14 @@ void SoundManager::fn_800CE6E0() {
 } // namespace atn
 
 // inferred: volume bar of a sound in the debug display
-extern "C" void fn_800CE9A4(atn::SoundCore* sound, float x, float y, float z, float w, float h) {
-    if (sound->fn_800C8278() || sound->mHandle.mSound == 0) {
+void atn::SoundCore::fn_800CE9A4(float x, float y, float z, float w, float h) {
+    if (this->fn_800C8278() || this->mHandle.mSound == 0) {
         return;
     }
     atn::DrawHelper* draw;
     unsigned int color = 0x66FF8800;
-    if (sound->mA8 != 0) {
-        switch (sound->mA8->m00) {
+    if (this->mA8 != 0) {
+        switch (this->mA8->m00) {
         case 0:
             color = 0x66FF8800;
             break;
@@ -354,16 +354,16 @@ extern "C" void fn_800CE9A4(atn::SoundCore* sound, float x, float y, float z, fl
     }
     lbl_8087EEB0->fn_80060D58(x, y, z, w, h, 0x66888888);
     draw = lbl_8087EEB0;
-    draw->fn_80060D58(x, y, z, w * sound->fn_800CACEC(), h, color);
+    draw->fn_80060D58(x, y, z, w * this->fn_800CACEC(), h, color);
     char buf[0x100];
-    sprintf(buf, "%.2f%%", 100.0f * sound->fn_800CACEC());
+    sprintf(buf, "%.2f%%", 100.0f * this->fn_800CACEC());
     lbl_8087EEB0->fn_800616C0(1.0f + (2.0f + x), 1.0f + y, z, h, h, buf, 0xCC000000, 0.0f, 1, 0, 0);
     lbl_8087EEB0->fn_800616C0(2.0f + x, y, z, h, h, buf, 0xCCFFFFFF, 0.0f, 1, 0, 0);
-    if (sound->fn_800CA028()) {
+    if (this->fn_800CA028()) {
         lbl_8087EEB0->fn_800616C0(1.0f + (5.0f + (x + w)), 1.0f + y, z, h, h, "Loading...", 0xCC000000, 0.0f, 1, 0, 0);
         lbl_8087EEB0->fn_800616C0(5.0f + (x + w), y, z, h, h, "Loading...", 0xCCFFFFFF, 0.0f, 1, 0, 0);
     } else {
-        sprintf(buf, "%6d / %6d\0", sound->fn_800CAA88(), sound->fn_800CA910());
+        sprintf(buf, "%6d / %6d\0", this->fn_800CAA88(), this->fn_800CA910());
         lbl_8087EEB0->fn_800616C0(1.0f + (5.0f + (x + w)), 1.0f + y, z, h, h, buf, 0xCC000000, 0.0f, 1, 0, 0);
         lbl_8087EEB0->fn_800616C0(5.0f + (x + w), y, z, h, h, buf, 0xCCFFFFFF, 0.0f, 1, 0, 0);
     }
@@ -457,7 +457,7 @@ void SoundManager::fn_800CECF0() {
             lbl_8087EEB0->fn_800616C0(1.0f + x, 1.0f + y, z, h, h, buf, 0xCC000000, 0.0f, 1, 1, 0);
             lbl_8087EEB0->fn_800616C0(x, y, z, h, h, buf, color, 0.0f, 1, 1, 0);
             if (mDebugLevel == 8) {
-                fn_800CE9A4(&sound, x + d, y, z, w, h);
+                sound.fn_800CE9A4(x + d, y, z, w, h);
             }
             y += h;
         }
@@ -497,7 +497,7 @@ void SoundManager::fn_800CECF0() {
                 }
                 lbl_8087EEB0->fn_800616C0(1.0f + x, 1.0f + y, z, h, h, buf, 0xCC000000, 0.0f, 1, 1, 0);
                 lbl_8087EEB0->fn_800616C0(x, y, z, h, h, buf, 0xCCFFFFFF, 0.0f, 1, 1, 0);
-                fn_800CE9A4(&sound, x + 180.0f, y, z, w, h);
+                sound.fn_800CE9A4(x + 180.0f, y, z, w, h);
                 y += h;
             }
         }

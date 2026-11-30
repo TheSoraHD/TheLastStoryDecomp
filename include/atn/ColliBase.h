@@ -117,6 +117,8 @@ struct ColliTreeBounds_unk {
 // Layout from the constructor (0x80056DB8).
 class ColliBase {
 public:
+    void fn_804D0090(int);
+    void fn_80338CDC(int);
     ColliBase(int type);  // 0x80056DB8 (inlined in this TU's own constructors)
     virtual ~ColliBase(); // 0x80056E40
     // The base versions (0x8004CF34...) do nothing / return 0. results: array of `max` hits;

@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "atn/ColliBase.h"
 #include "atn/EffectManager.h"
 #include "atn/XsfCurveSet_unk.h"
 #include "atn/RenderSetting_unk.h"
@@ -112,7 +113,6 @@ extern "C" void* fn_8020ED84(int slot, int item); // inferred: armor data
 extern "C" int fn_8020EF80(void* item); // inferred: item id
 // inferred: weak copy of an accessor of game/EnemyQuarkSecond (bit 31 of the word at 8 of a model
 // part); name kept
-extern "C" void fn_80338CDC(void* part, int on);
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const struct QColor_unk& color, int arg7,
                             int arg8, int arg9, float scale);
@@ -196,7 +196,7 @@ EnemyQuarkStand::EnemyQuarkStand(atn::Task* parent, EnemyInfo_unk* info)
     m17F8->fn_800D246C(1);
     fn_80121F00()->fn_80370320(0x65, 1, 0);
     fn_80121F00()->fn_80370320(0x68, 1, 0);
-    fn_80338CDC(&mColli, 0);
+    mColli.fn_80338CDC(0);
     m160C.Set_unk(0.0f, 0.0f, 0.0f);
     mFlagB11 = 1;
     mFlag24 = 0;

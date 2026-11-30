@@ -12,6 +12,7 @@ namespace net {
 // destructor frees two buffers (weak copy at 0x804AE4C4)
 class Crypt {
 public:
+    int fn_805089E0(int, void*, unsigned int*);
     Crypt(); // inferred: inlined in MP::Manager2::Manager2 (atn/PacketPack.cpp)
     virtual ~Crypt();
     virtual char* vf0C() = 0;

@@ -1429,7 +1429,6 @@ inline GameConfigUI_unk* GameConfig_unk::GetFlags_unk() {
     return &mUI;
 }
 extern "C" GameConfig_unk* fn_800F52F8();        // inferred: returns lbl_8087F0A8
-extern "C" void* fn_801231B0(GameConfig_unk* s);  // inferred: settings + 0x244 (game/PlayerInput_unk.cpp)
 inline SetConfig* GetSetConfig_unk() {
     return SetConfig::sInstance;
 }
@@ -1934,7 +1933,7 @@ void GameUI::fn_803D2A6C() {
 
             // inferred: button prompts
             if (m728 != 0) {
-                void* pad = fn_801231B0(fn_800F52F8());
+                void* pad = (fn_800F52F8())->fn_801231B0();
                 int type = GetSetConfig_unk()->GetShakeType_unk();
                 if (m724 == 0) {
                     m714[0]->SetEnd_unk();

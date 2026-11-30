@@ -122,7 +122,6 @@ extern "C" int fn_800CB4A4(atn::SoundRef* sound);   // inferred: sound state fla
 extern "C" int fn_803CE160(int a, int b, int c);
 
 extern "C" int fn_80051B70(const atn::Vector3* from, const atn::Vector3* to); // inferred: visibility test
-extern "C" int fn_80531E80(NewStaffRoll* roll);
 extern "C" int fn_800A5584(void* pad, int port, int button); // inferred: button pressed
 extern "C" int fn_800A55D4(void* pad, int port, int button); // inferred: button held
 extern "C" float fn_800A56A8(void* pad, int port, int axis, int arg); // inferred: stick axis
@@ -539,7 +538,7 @@ int ActionCheck::vf08(Action* arg) {
         }
         if (state.s.mCount >= count) {
             if (manager->m190 != 0x151E ||
-                (lbl_8087F540->m2400 != 0 && fn_80531E80(lbl_8087F540->m2400) != 0)) {
+                (lbl_8087F540->m2400 != 0 && lbl_8087F540->m2400->fn_80531E80() != 0)) {
                 state.s.mDone = 1;
             }
         }

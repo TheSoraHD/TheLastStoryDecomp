@@ -28,6 +28,7 @@ struct GameSaveRoute_unk {
 // inferred: game flags of the save data (at +0x04 of GameSaveData_unk): values and work values of the
 // flag manager (lbl_8087F430), the route spots and the characters of the map
 struct GameSaveFlags_unk {
+    GameSaveChara_unk* fn_803BA0CC(int, int);
     inline GameSaveFlags_unk();
     void fn_803B9804(); // inferred: collects the flags
     void fn_803B9C98(); // inferred: restores the flags

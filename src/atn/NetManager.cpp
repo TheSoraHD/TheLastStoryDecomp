@@ -188,10 +188,10 @@ static void fn_8050B658(int error);
 void fn_8050B1A8(int result, int open, void* param);
 
 // 0x805089E0: inferred: encrypts (decode == 0) or decrypts a packet
-extern "C" int fn_805089E0(Crypt* crypt, int decode, void* data, unsigned int* size) {
+int Crypt::fn_805089E0(int decode, void* data, unsigned int* size) {
     int result = 1;
     if (decode == 0) {
-        if (crypt->vf14((unsigned char*)data, crypt->m04, (unsigned char*)data, *size) == 0) {
+        if (this->vf14((unsigned char*)data, this->m04, (unsigned char*)data, *size) == 0) {
             return 0;
         }
         *size += 2;
@@ -199,18 +199,18 @@ extern "C" int fn_805089E0(Crypt* crypt, int decode, void* data, unsigned int* s
     *size = (((int)*size + 15) / 16) * 16;
     unsigned char* iv;
     if (decode == 0) {
-        iv = crypt->vf1C(decode, (unsigned char*)crypt->m08, *size);
+        iv = this->vf1C(decode, (unsigned char*)this->m08, *size);
     } else {
-        iv = crypt->vf1C(decode, (unsigned char*)data, *size);
+        iv = this->vf1C(decode, (unsigned char*)data, *size);
     }
     NETAESContext_unk ctx;
-    NETAESCreate(&ctx, crypt->vf0C(), crypt->vf10(), iv);
+    NETAESCreate(&ctx, this->vf0C(), this->vf10(), iv);
     if (decode == 0) {
-        NETAESEncrypt(&ctx, crypt->m08, data, *size);
+        NETAESEncrypt(&ctx, this->m08, data, *size);
         *size += 16;
     } else {
-        NETAESDecrypt(&ctx, crypt->m0C, data, *size - 16);
-        result = crypt->vf18((unsigned char*)crypt->m0C, *size - 16);
+        NETAESDecrypt(&ctx, this->m0C, data, *size - 16);
+        result = this->vf18((unsigned char*)this->m0C, *size - 16);
     }
     NETAESDelete(&ctx);
     return result;

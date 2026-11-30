@@ -63,7 +63,6 @@ extern "C" inline PlayerManager* fn_8000D9E8() {
 }
 // inferred: atn::Model member of another unit (sets a value of the model, weak copy 0x80288E30 of
 // game/Em203GreaterDaemon.cpp)
-extern "C" void fn_80338CDC(atn::ColliBase* colli, int upright);
 
 EnemyQuarkSecond::EnemyQuarkSecond(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, info->m20), m14B0(0), m14B4(0), m14B8(0), m14BC(0), m14C0(0), m14C4(0), m14C8(0),
@@ -99,18 +98,18 @@ EnemyQuarkSecond::EnemyQuarkSecond(atn::Task* parent, EnemyInfo_unk* info)
     m1698.LoadRequest("ef_bs079b.efp");
     fn_80121F00()->fn_80370320(0x65, 1, 0);
     fn_80121F00()->fn_80370320(0x68, 1, 0);
-    fn_80338CDC(&mColli, 0);
+    mColli.fn_80338CDC(0);
     m1598.Set_unk(0.0f, 0.0f, 0.0f);
     mFlagB11 = 1;
     mFlag24 = 0;
 }
 
 // inferred: flag of the collision capsule (weak copy 0x80338CDC; also called by EnemyQuarkStand)
-extern "C" void fn_80338CDC(atn::ColliBase* colli, int upright) {
+void atn::ColliBase::fn_80338CDC(int upright) {
     if (upright) {
-        colli->mFlags |= 0x80000000;
+        this->mFlags |= 0x80000000;
     } else {
-        colli->mFlags &= ~0x80000000;
+        this->mFlags &= ~0x80000000;
     }
 }
 

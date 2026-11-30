@@ -572,8 +572,8 @@ void EffectSystem_unk::fn_8022D478(int layer) {
 }
 
 // inferred: prepares an entry of the effect data (atn::LoadEffect::vf0C)
-extern "C" void fn_8022D754(EffectFileEntry_unk* entry) {
-    entry->m10C = entry->m108 * entry->mUV.w;
+void EffectFileEntry_unk::fn_8022D754() {
+    this->m10C = this->m108 * this->mUV.w;
 }
 
 extern "C" double cos(double x);

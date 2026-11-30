@@ -13,6 +13,7 @@ struct EffectUV_unk {
 
 // inferred: entry of the effect data loaded by atn::LoadEffect (atn/LH_Effect.cpp; 0x138 bytes)
 struct EffectFileEntry_unk {
+    void fn_8022D754();
     char mName[0x80];    // 0x00
     char mTexture[0x84]; // 0x80
     unsigned int mType;  // 0x104: 1 = model, 2 = texture pair, otherwise a texture
@@ -26,6 +27,5 @@ struct EffectFileEntry_unk {
     float m130;          // 0x130: inferred: loops before it stays on the last frame (0: forever)
     float m134;          // 0x134: inferred: size (fn_80230F3C)
 };
-extern "C" void fn_8022D754(EffectFileEntry_unk* entry); // inferred: prepares an entry
 
 #endif

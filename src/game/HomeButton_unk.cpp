@@ -43,11 +43,11 @@ extern "C" int fn_80440B24(int event, int arg) {
 }
 
 // inferred: InitHomeButtonInfo of the SDK sample
-extern "C" void fn_80440B2C(HBMDataInfo* info) {
+void HBMDataInfo::fn_80440B2C() {
     char path[0x100];
     strcpy(path, sHbmDir_unk);
-    info->region = SCGetLanguage();
-    switch (info->region) {
+    this->region = SCGetLanguage();
+    switch (this->region) {
     case 0:
         strcat(path, "/homeBtn.arc");
         break;
@@ -76,35 +76,35 @@ extern "C" void fn_80440B2C(HBMDataInfo* info) {
         strcat(path, "/homeBtn_KOR.arc");
         break;
     default:
-        info->region = 0;
+        this->region = 0;
         strcat(path, "/homeBtn.arc");
         break;
     }
     unsigned long size = 0;
     void* data = fn_8006BA8C(path, &size, 0);
-    info->layoutBuf = atn::MemoryManager::Instance()->AllocFromMem2(size, 0x20, (MemoryTag)1, "", "", 0, 0);
-    memcpy(info->layoutBuf, data, size);
+    this->layoutBuf = atn::MemoryManager::Instance()->AllocFromMem2(size, 0x20, (MemoryTag)1, "", "", 0, 0);
+    memcpy(this->layoutBuf, data, size);
     atn::FileFreeBuffer((char*)data, false);
     strcpy(path, sHbmDir_unk);
     strcat(path, "/SpeakerSe.arc");
-    info->spkSeBuf = fn_8006BA8C(path, &size, 0);
+    this->spkSeBuf = fn_8006BA8C(path, &size, 0);
     strcpy(path, sHbmDir_unk);
     strcat(path, "/home.csv");
-    info->msgBuf = fn_8006BA8C(path, &size, 0);
+    this->msgBuf = fn_8006BA8C(path, &size, 0);
     strcpy(path, sHbmDir_unk);
     strcat(path, "/config.txt");
-    info->configBuf = fn_8006BA8C(path, &size, 0);
-    info->configBufSize = size;
-    info->sound_callback = fn_80440B24;
-    info->backFlag = 0;
-    info->cursor = 0;
-    info->adjustX = 1.0f;
-    info->adjustY = 1.0f;
-    info->frameDelta = 1.0f;
-    info->mem = 0;
-    info->memSize = 0;
-    info->pAllocator = atn::MemoryManager::Instance()->mSdk;
-    info->messageFlag = 0;
+    this->configBuf = fn_8006BA8C(path, &size, 0);
+    this->configBufSize = size;
+    this->sound_callback = fn_80440B24;
+    this->backFlag = 0;
+    this->cursor = 0;
+    this->adjustX = 1.0f;
+    this->adjustY = 1.0f;
+    this->frameDelta = 1.0f;
+    this->mem = 0;
+    this->memSize = 0;
+    this->pAllocator = atn::MemoryManager::Instance()->mSdk;
+    this->messageFlag = 0;
 }
 
 // inferred: moves the cursor with the classic controller buttons; 0 if none is held
@@ -150,7 +150,7 @@ extern "C" int fn_80440DC0(unsigned long hold, float* pos) {
 void HBMRsoCreate(HBMDataInfo& info, unsigned char*& soundData, unsigned char*& soundBuf) {
     int pal60 = VIGetTvFormat() == 1;
     int wide = lbl_8087EEE0->mWide;
-    fn_80440B2C(&info);
+    info.fn_80440B2C();
     if (wide == 0) {
         info.adjustX = 1.0f;
         info.adjustY = 1.0f;

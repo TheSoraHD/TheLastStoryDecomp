@@ -13,6 +13,7 @@ class D2A_Task;
 // (SpecialEnemyBase.cpp, case 26). Members keep their offsets (names invented).
 class Em208Queen : public EnemyTask {
 public:
+    int fn_802CCA0C();
     Em208Queen(atn::Task* parent, void* data); // 0x802C7BE4
     virtual ~Em208Queen();                     // 0x802C7CBC
     virtual int vf0C();                        // 0x802C7D3C

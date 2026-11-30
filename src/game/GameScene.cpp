@@ -79,7 +79,6 @@ extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes a task
 extern "C" void fn_803EC374(atn::Task* parent, gs::Gimmick* gimmick); // inferred: creates a gimmick of the scene
 extern "C" GimmickCommon* fn_803EC16C(atn::Task* parent, int item, int index); // inferred: creates a gimmick
 #include "game/GameSaveData.h"
-extern "C" GameSaveChara_unk* fn_803BA0CC(GameSaveFlags_unk* flags, int type, int id); // inferred: entry of type/id
 
 #include "game/ErrorManager.h"
 
@@ -418,7 +417,7 @@ atn::Task* GameScene::fn_803C0634(unsigned int index) {
         npc->fn_80176DFC(1, 1, 1);
     }
     if (m9B0 != 0) {
-        GameSaveChara_unk* entry = fn_803BA0CC(&m9B0->mFlags, 1, m80[index].mId);
+        GameSaveChara_unk* entry = m9B0->mFlags.fn_803BA0CC(1, m80[index].mId);
         if (entry != 0 && entry->mFlag == 0) {
             npc->mFlagB20 = 0;
             npc->mMotion.fn_8008B978(1);
@@ -456,7 +455,7 @@ atn::Task* GameScene::fn_803C0938(unsigned int index) {
     }
     player->m137C |= m90[index].m12C;
     if (m9B0 != 0) {
-        GameSaveChara_unk* entry = fn_803BA0CC(&m9B0->mFlags, 3, m90[index].mId);
+        GameSaveChara_unk* entry = m9B0->mFlags.fn_803BA0CC(3, m90[index].mId);
         if (entry != 0 && entry->mFlag == 0) {
             player->mFlagB20 = 0;
             player->mMotion.fn_8008B978(1);
@@ -498,7 +497,7 @@ atn::Task* GameScene::fn_803C0C2C(unsigned int index) {
         enemy->mFlag16 = 1;
     }
     if (m9B0 != 0) {
-        GameSaveChara_unk* entry = fn_803BA0CC(&m9B0->mFlags, 2, m88[index].mId);
+        GameSaveChara_unk* entry = m9B0->mFlags.fn_803BA0CC(2, m88[index].mId);
         if (entry != 0 && entry->mFlag == 0) {
             enemy->mFlagB20 = 0;
             enemy->mMotion.fn_8008B978(1);

@@ -362,10 +362,10 @@ void GameSaveFlags_unk::fn_803B9D78() {
 }
 
 // inferred: entry of the characters of the map (GameScene); type 1: npc, 2: enemy, 3: player
-extern "C" GameSaveChara_unk* fn_803BA0CC(GameSaveFlags_unk* flags, int type, int id) {
-    for (unsigned int i = 0; i < flags->mCharaCount; i++) {
-        if (type == flags->mCharas[i].mType && id == flags->mCharas[i].mId) {
-            return &flags->mCharas[i];
+GameSaveChara_unk* GameSaveFlags_unk::fn_803BA0CC(int type, int id) {
+    for (unsigned int i = 0; i < this->mCharaCount; i++) {
+        if (type == this->mCharas[i].mType && id == this->mCharas[i].mId) {
+            return &this->mCharas[i];
         }
     }
     return 0;

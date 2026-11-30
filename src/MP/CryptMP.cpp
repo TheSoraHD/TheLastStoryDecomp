@@ -1,4 +1,5 @@
 #include "MP/CryptMP.h"
+#include "atn/net/PacketPack.h"
 #include "atn/MemoryManager.h"
 #include "std/ios_init.h" // inferred: the __sinit (0x804AE7C4) constructs the MSL iostream statics
 
@@ -17,7 +18,6 @@ extern "C" unsigned long fn_806B3C20();
 // inferred: global packet manager (lbl_8087F628) and packer (lbl_8087F62C)
 extern "C" void* lbl_8087F628;
 extern "C" atn::net::PacketPack* lbl_8087F62C;
-extern "C" int fn_8050E410(atn::net::PacketPack* pack, unsigned char** p, int arg);
 
 // inferred: getter of the packer, called out of line from about 200 places in the DOL (weak copy
 // emitted after its first user): it is never inlined
@@ -107,7 +107,7 @@ int CryptMP::vf18(unsigned char* data, int maxLen) {
     unsigned char* p = data;
     while (true) {
         unsigned char end = fn_804AE3BC()->vf0C();
-        unsigned char c = fn_8050E410(fn_804AE3BC(), &p, 0);
+        unsigned char c = (fn_804AE3BC())->fn_8050E410(&p, 0);
         if (c == end) {
             break;
         }

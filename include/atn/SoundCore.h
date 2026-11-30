@@ -470,6 +470,7 @@ typedef nw4r::snd::WaveSoundHandle WaveSoundHandle_unk;
 
 class SoundCore {
 public:
+    void fn_800CE9A4(float, float, float, float, float);
     SoundCore();
     virtual ~SoundCore();
     bool fn_800C8278() const;

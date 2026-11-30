@@ -147,14 +147,14 @@ extern "C" int fn_8011728C(int category, ItemParamEntry_unk* item) {
 }
 
 // inferred: order of the category of `item` (100 if none)
-extern "C" int fn_801173A8(ItemParamEntry_unk* item) {
-    if (item == 0) {
+int ItemParamEntry_unk::fn_801173A8() {
+    if (this == 0) {
         return 100;
     }
     for (int i = 0; i < 6; i++) {
         const MenuCategory_unk* entry = &lbl_807369E0[i];
         for (int j = 0; j < 4; j++) {
-            if (entry->mKind[j] >= 0 && item->mBC == entry->mKind[j]) {
+            if (entry->mKind[j] >= 0 && this->mBC == entry->mKind[j]) {
                 return entry->mOrder;
             }
         }

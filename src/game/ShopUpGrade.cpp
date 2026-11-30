@@ -1,4 +1,6 @@
 #include "game/GameConfig_unk.h"
+#include "db/EquipParam_unk.h"
+#include "db/WeaponParam_unk.h"
 #include "atn/LoadManager.h"
 #include "db/MemberList_unk.h"
 #include "game/ShopUpGrade.h"
@@ -86,8 +88,6 @@ extern "C" ShopColor_unk lbl_807C78A8;
 extern "C" ShopColor_unk lbl_807C78C8;
 extern "C" const wchar_t* fn_80211770(int id, int slot); // inferred: name of an upgraded item
 extern "C" int fn_8021C6A4(wchar_t* out, const void* skill); // inferred: name of a skill
-extern "C" void fn_80212C34(EquipParamEntry_unk* equip, const EquipParamEntry_unk* base, int level);
-extern "C" void fn_80212840(WeaponParamEntry_unk* weapon, const WeaponParamEntry_unk* base, int level);
 extern "C" GameConfig_unk* lbl_8087F0A8;
 
 
@@ -1601,11 +1601,11 @@ void ShopUpGrade::fn_80597554(ShopUpGradeEntry_unk* entry) {
             weapon = fn_80206C50(next->mId);
         }
         if (equip != 0) {
-            fn_80212C34(&mEquipA, equip, 1);
+            mEquipA.fn_80212C34(equip, 1);
             equip = &mEquipA;
         }
         if (weapon != 0) {
-            fn_80212840(&mWeapon, weapon, 1);
+            mWeapon.fn_80212840(weapon, 1);
             weapon = &mWeapon;
         }
         mItem.mId += 1000000;

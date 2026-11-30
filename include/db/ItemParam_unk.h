@@ -8,6 +8,7 @@
 // inferred: one row of /boot/item_param.csv (0x138 bytes); the last 0x100 rows are free slots for the
 // upgraded weapons and equipment
 struct ItemParamEntry_unk : public BulletParam_unk {
+    int fn_801173A8();
     ItemParamEntry_unk();
 
     short mBC;

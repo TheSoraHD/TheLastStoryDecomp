@@ -320,7 +320,6 @@ int Inventory::AddItem(int id, int num, int a2, int a3, int* out, int a5, int a6
 
 // inferred: drop tables (db, as in gmk/TreasureBox.cpp; names invented)
 #include "db/TreasureBoxTable_unk.h"
-extern "C" int fn_8021E5A4(TreasureBox_unk* table, int flags); // inferred: draws an entry
 extern "C" HitInfo_unk* fn_80219E6C(int id);                // inferred: bullet data by id
 class BattleTask;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
@@ -342,7 +341,7 @@ int Inventory::fn_80444020(int table, int message, int index, CharaTask* chara, 
     if (t == 0) {
         return 0;
     }
-    int i = index < 0 ? fn_8021E5A4(t, Inventory::Order() != 0 ? Inventory::Order()->fn_8044909C() : 0) : index;
+    int i = index < 0 ? t->fn_8021E5A4(Inventory::Order() != 0 ? Inventory::Order()->fn_8044909C() : 0) : index;
     if (i < 0) {
         return 0;
     }

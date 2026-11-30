@@ -44,6 +44,7 @@ struct DrawCmd_unk {
 };
 
 struct DrawSortKey_unk {
+    void fn_800BECF0(unsigned int);
     DrawSortKey_unk() {}
     DrawSortKey_unk(int key, int index) : mKey(key), mIndex(index) {}
     int mKey;

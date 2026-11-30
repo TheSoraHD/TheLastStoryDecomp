@@ -4,6 +4,7 @@
 // Table of atn/CsvBase_char_124_13_34.cpp (used by game/BattleEfp_unk)
 // inferred: one row of /boot/battle_eff_se_table.csv (0x12C bytes, no constructor); names invented
 struct BattleEfpData_unk {
+    int fn_80207C34(int);
     int mId;
     char mEfp1[0x20];  // 0x04
     char mEfp2[0x20];  // 0x24
@@ -20,6 +21,5 @@ struct BattleEfpData_unk {
 
 extern "C" int fn_80207C00();                                 // inferred: number of rows
 extern "C" BattleEfpData_unk* fn_80207C08(int);                // inferred: row of an index (0 out of range)
-extern "C" int fn_80207C34(BattleEfpData_unk*, int);           // inferred: row used at a level
 
 #endif

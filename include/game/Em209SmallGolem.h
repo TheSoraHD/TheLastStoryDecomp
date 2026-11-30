@@ -9,6 +9,7 @@
 // inferred from __vt__15Em209SmallGolem (0x80786B18); layout from the constructor (0x802CCFD8)
 class Em209SmallGolem : public EnemyTask {
 public:
+    void fn_802CFAE4();
     Em209SmallGolem(atn::Task* parent, EnemyInfo_unk* info); // 0x802CCFD8
     virtual ~Em209SmallGolem();                              // 0x802CD2E4
     virtual int vf0C();

@@ -311,8 +311,6 @@ extern "C" const wchar_t* fn_80211770(int id, int slot) {
     return name;
 }
 
-extern "C" void fn_80212840(WeaponParamEntry_unk* weapon, const WeaponParamEntry_unk* base, int level);
-extern "C" void fn_80212C34(EquipParamEntry_unk* equip, const EquipParamEntry_unk* base, int level);
 
 // inferred: creates the upgraded item of a level in a free slot; returns its id (0 if none)
 // NONMATCHING: 90.59% - the original copies the BulletParam_unk part with blocks (0x14-0x74 in a
@@ -339,7 +337,7 @@ extern "C" int fn_80211940(ItemParamEntry_unk* item, int level) {
                     WeaponParamEntry_unk* weapon = fn_80206B70(count + j - 0x80);
                     WeaponParamEntry_unk* base = fn_80206C50(item->mId);
                     if (weapon->mId < 0 && base != 0) {
-                        fn_80212840(weapon, base, level);
+                        weapon->fn_80212840(base, level);
                         return entry->mId;
                     }
                 }
@@ -349,7 +347,7 @@ extern "C" int fn_80211940(ItemParamEntry_unk* item, int level) {
                     EquipParamEntry_unk* equip = fn_8020EE60(count + j - 0x80);
                     EquipParamEntry_unk* base = fn_8020EFEC(item->mId);
                     if (equip->mId < 0 && base != 0) {
-                        fn_80212C34(equip, base, level);
+                        equip->fn_80212C34(base, level);
                         return entry->mId;
                     }
                 }
@@ -424,36 +422,36 @@ extern "C" void fn_80212790() {
 
 // inferred: builds the upgraded weapon of a level from its base weapon
 // inferred: `base` is const (the original loads base->mId before saving r31)
-extern "C" void fn_80212840(WeaponParamEntry_unk* weapon, const WeaponParamEntry_unk* base, int level) {
+void WeaponParamEntry_unk::fn_80212840(const WeaponParamEntry_unk* base, int level) {
     WeaponParamEntry_unk* orig = fn_80206B14(base->mKind, base->mId % 1000);
     level += base->mId / 1000;
-    *weapon = *orig;
-    weapon->mId = orig->mId + level * 1000;
+    *this = *orig;
+    this->mId = orig->mId + level * 1000;
     int bonus = IP_MIN(level, 15) * 200 + IP_MIN(IP_MAX(level - 15, 0), 15) * 100 +
                 IP_MIN(IP_MAX(level - 30, 0), 20) * 50 + IP_MAX(level - 50, 0) * 20;
     float sum = orig->m00 + orig->m04;
     if (sum > 0.001f) {
         float ratio = orig->m00 / sum;
-        weapon->m00 += bonus * ratio;
-        weapon->m04 += bonus * (1.0f - ratio);
+        this->m00 += bonus * ratio;
+        this->m04 += bonus * (1.0f - ratio);
     }
 }
 
 // inferred: builds the upgraded equipment of a level from its base equipment
 // inferred: `base` is const (as fn_80212840)
-extern "C" void fn_80212C34(EquipParamEntry_unk* equip, const EquipParamEntry_unk* base, int level) {
+void EquipParamEntry_unk::fn_80212C34(const EquipParamEntry_unk* base, int level) {
     EquipParamEntry_unk* orig = fn_8020ED84(base->mKind, base->mId % 1000);
     level += base->mId / 1000;
-    *equip = *orig;
+    *this = *orig;
     int bonus = level * 30;
-    equip->mId = orig->mId + level * 1000;
+    this->mId = orig->mId + level * 1000;
     if (fn_8020EF4C(orig)) {
         bonus += level * 30;
     }
     float sum = orig->m08 + orig->m0C;
     if (sum > 0.001f) {
         float ratio = orig->m08 / sum;
-        equip->m08 += bonus * ratio;
-        equip->m0C += bonus * (1.0f - ratio);
+        this->m08 += bonus * ratio;
+        this->m0C += bonus * (1.0f - ratio);
     }
 }

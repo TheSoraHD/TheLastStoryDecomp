@@ -14,6 +14,7 @@ struct TreasureItem_unk {
 // inferred: one treasure box (0xC bytes, "begin" .. "end" block of up to 16 items); inline
 // constructor emitted out of line (fn_8021E41C)
 struct TreasureBox_unk {
+    int fn_8021E5A4(unsigned int);
     TreasureBox_unk() : mId(0), mCount(0) {}
 
     int mId;

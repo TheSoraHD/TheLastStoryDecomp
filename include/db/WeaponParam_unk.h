@@ -11,6 +11,7 @@ extern "C" void* memset(void* dst, int c, unsigned long n);
 
 // inferred: one row of /boot/weapon_param.csv (0x130 bytes)
 struct WeaponParamEntry_unk : public StatusParam_unk {
+    void fn_80212840(const WeaponParamEntry_unk*, int);
     WeaponParamEntry_unk()
         : mKind(3), mId(0), mFlags(0), mC0(0), mEC(0), mF0(0), m114(0),
           m118(0), m11C(0), m120(0), m124(0), m128(0), m12C(0) {

@@ -77,7 +77,6 @@ extern "C" WeaponParamEntry_unk* fn_80206C50(int id);
 extern "C" int fn_80211648(ItemParamEntry_unk* item); // inferred: nonzero if the item can be sold
 extern "C" int fn_8021150C(int code);           // inferred: index of an item code in the bag
 extern "C" int fn_8011728C(int kind, ItemParamEntry_unk* item); // inferred: the shop of kind `kind` deals the item
-extern "C" int fn_801173A8(ItemParamEntry_unk* item); // inferred: sort group of an item
 extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
 extern "C" unsigned long wcslen(const wchar_t* s);
 extern "C" wchar_t* wcschr(const wchar_t* s, wchar_t c);
@@ -93,8 +92,8 @@ struct ShopEntryLess_unk {
     bool operator()(const ShopEntry5C_unk& a, const ShopEntry5C_unk& b) const {
         ItemParamEntry_unk* ia = (ItemParamEntry_unk*)a.m54;
         ItemParamEntry_unk* ib = (ItemParamEntry_unk*)b.m54;
-        int ga = fn_801173A8(ia);
-        int gb = fn_801173A8(ib);
+        int ga = ia->fn_801173A8();
+        int gb = ib->fn_801173A8();
         if (ga != gb) {
             return ga < gb;
         }

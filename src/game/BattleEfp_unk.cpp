@@ -1,6 +1,7 @@
 // inferred file name (splits-auto): preloading of the battle effects listed in battle_eff_se_table
 // (atn/CsvBase_char_124_13_34.cpp); used by GameTask.
 #include "atn/Memory.h"
+#include "db/BattleEffSeTable_unk.h"
 #include "atn/EfpHandle_unk.h"
 #include "atn/LH_Xsca.h"
 #include "atn/ResLoader_unk.h"
@@ -16,49 +17,49 @@ unsigned int lbl_8087F034;            // inferred: number of entries
 int lbl_8087F038;                     // inferred: level (255: everything)
 
 // inferred: starts loading the resources of `entry`
-extern "C" void fn_800EF3EC(BattleEfpEntry_unk* entry) {
-    if (entry->mLoaded != 0) {
+void BattleEfpEntry_unk::fn_800EF3EC() {
+    if (this->mLoaded != 0) {
         return;
     }
-    entry->mLoaded = 1;
+    this->mLoaded = 1;
     {
-        const char* name = entry->mData->mEfp1;
+        const char* name = this->mData->mEfp1;
         if (strcmp(name, "") != 0) {
-            entry->m04.LoadRequest(name);
+            this->m04.LoadRequest(name);
         }
     }
     {
-        const char* name = entry->mData->mEfp2;
+        const char* name = this->mData->mEfp2;
         if (strcmp(name, "") != 0) {
-            entry->m10.LoadRequest(name);
+            this->m10.LoadRequest(name);
         }
     }
     {
-        const char* name = entry->mData->mRes;
+        const char* name = this->mData->mRes;
         if (strcmp(name, "") != 0) {
-            entry->m1C.LoadRequest(name);
+            this->m1C.LoadRequest(name);
         }
     }
     {
-        const char* name = entry->mData->mEfp3;
+        const char* name = this->mData->mEfp3;
         if (strcmp(name, "") != 0) {
-            entry->m28.LoadRequest(name);
+            this->m28.LoadRequest(name);
         }
     }
     {
-        const char* name = entry->mData->mXsca1;
+        const char* name = this->mData->mXsca1;
         if (strcmp(name, "") != 0) {
             char path[0x100];
             sprintf(path, "/camera/battle/%s.xsca", name);
-            entry->m34.vf0C(path);
+            this->m34.vf0C(path);
         }
     }
     {
-        const char* name = entry->mData->mXsca2;
+        const char* name = this->mData->mXsca2;
         if (strcmp(name, "") != 0) {
             char path[0x100];
             sprintf(path, "/camera/battle/%s.xsca", name);
-            entry->m3C.vf0C(path);
+            this->m3C.vf0C(path);
         }
     }
 }
@@ -79,10 +80,10 @@ extern "C" void fn_800EF588(int mode, int level) {
         if (lbl_8087D968 == 1 && entry->mData->m124 == 0) {
             continue;
         }
-        if (lbl_8087D968 == 2 && lbl_8087F038 < 255 && fn_80207C34(entry->mData, lbl_8087F038) == 0) {
+        if (lbl_8087D968 == 2 && lbl_8087F038 < 255 && entry->mData->fn_80207C34(lbl_8087F038) == 0) {
             continue;
         }
-        fn_800EF3EC(entry);
+        entry->fn_800EF3EC();
     }
 }
 
@@ -121,10 +122,10 @@ extern "C" void fn_800EFA18(int mode, int level) {
             if (entry->mData->m124 == 0) {
                 entry->Unload_unk();
             }
-        } else if (lbl_8087F038 < 255 && fn_80207C34(entry->mData, lbl_8087F038) == 0) {
+        } else if (lbl_8087F038 < 255 && entry->mData->fn_80207C34(lbl_8087F038) == 0) {
             entry->Unload_unk();
         } else {
-            fn_800EF3EC(entry);
+            entry->fn_800EF3EC();
         }
     }
 }

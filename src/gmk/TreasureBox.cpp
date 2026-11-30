@@ -24,7 +24,6 @@ class GameTask;
 extern "C" GameTask* lbl_8087F430; // inferred: field object
 // inferred: item tables (names invented)
 #include "db/TreasureBoxTable_unk.h"
-extern "C" int fn_8021E5A4(TreasureBox_unk* table, int flags); // inferred: draws an entry
 extern "C" int fn_80450B84(int table, int arg1, int arg2);
 struct ItemParamEntry_unk; // db/ItemParam_unk.h
 extern "C" ItemParamEntry_unk* fn_80211480(int id); // inferred: item data
@@ -234,7 +233,7 @@ int TreasureBox::vf40(GimmickMsg_unk* msg) {
             table = fn_8021E444(mData->mTable);
         }
         if (table != 0) {
-            mItem = fn_8021E5A4(table, (Inventory::instance_ != 0 ? Inventory::instance_->fn_8044909C() : 0) | 1);
+            mItem = table->fn_8021E5A4((Inventory::instance_ != 0 ? Inventory::instance_->fn_8044909C() : 0) | 1);
             if (mItem >= 0) {
                 TreasureItem_unk* entry = &table->mItems[mItem];
                 id = entry->mId;

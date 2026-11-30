@@ -55,7 +55,6 @@ extern "C" void GXProject(float x, float y, float z, const float matrix[3][4], c
                             const float viewport[6], float* screenX, float* screenY, float* screenZ);
 extern "C" void fn_800D5F68(Mtx out, int mode, int a, int b, int c);
 extern "C" void fn_8009DE60(void* batch, float bias);
-extern "C" void fn_800BECF0(DrawSortKey_unk* keys, unsigned int count);
 extern "C" void fn_8007A4CC__13LightList_unkFv(void* lights);
 extern "C" void LCEnable();
 extern "C" void LCDisable();
@@ -566,7 +565,7 @@ void atn::RenderManager::fn_800BDBC8() {
             mLayers[pass]->vf1C();
             ((LayerListCall)(*(void***)mLayers[pass])[5])(mLayers[pass], mPassHeads[pass]);
             if (lbl_8087EFA8->m39C != 0 && mCmds.mSize != 0) {
-                fn_800BECF0(mKeys.mData, mKeys.mSize);
+                mKeys.mData->fn_800BECF0(mKeys.mSize);
             }
             for (unsigned int i = 0; i < mCmds.mSize; ++i) {
                 fn_8009DE60(&mCmds.mData[mKeys.mData[i].mIndex], 0.0f);
@@ -601,13 +600,13 @@ void atn::RenderManager::fn_800BDBC8() {
 }
 
 // inferred: radix sort of the draw keys, one byte per pass, through a buffer on the stack
-extern "C" void fn_800BECF0(DrawSortKey_unk* keys, unsigned int count) {
+void DrawSortKey_unk::fn_800BECF0(unsigned int count) {
     unsigned char buffer[0x8000];
     DrawSortKey_unk* tmp = (DrawSortKey_unk*)buffer;
-    fn_800BEDA8(0, keys, tmp, count);
-    fn_800BEDA8(8, tmp, keys, count);
-    fn_800BEDA8(16, keys, tmp, count);
-    fn_800BEDA8(24, tmp, keys, count);
+    fn_800BEDA8(0, this, tmp, count);
+    fn_800BEDA8(8, tmp, this, count);
+    fn_800BEDA8(16, this, tmp, count);
+    fn_800BEDA8(24, tmp, this, count);
 }
 
 

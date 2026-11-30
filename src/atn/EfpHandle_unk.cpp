@@ -151,9 +151,9 @@ int EfpFile::IsLoading() {
 } // namespace atn
 
 // inferred: number of loops of the effect (field 0x0C of the efp resource), 0 without resource
-extern "C" int fn_802378C4(atn::EfpFile* efp) {
-    if (efp->mResource != 0) {
-        return ((int*)efp->mResource)[0x0C / 4];
+int atn::EfpFile::fn_802378C4() {
+    if (this->mResource != 0) {
+        return ((int*)this->mResource)[0x0C / 4];
     }
     return 0;
 }
