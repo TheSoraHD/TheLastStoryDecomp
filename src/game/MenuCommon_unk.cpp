@@ -1,4 +1,5 @@
 #include "db/ItemParam_unk.h"
+#include "atn/D2A_MessageTable_unk.h"
 // inferred file name (splits-auto): shared menu helpers (texts of the message manager, system sounds,
 // item category table, colors). The real name is unknown.
 #include "std/string.h"
@@ -10,19 +11,8 @@ extern "C" void* memset(void* dst, int c, unsigned long n);
 
 // inferred: text table of the d2anime manager (lbl_8087F138)
 struct MenuMsg_unk;
-extern "C" void fn_801F3E20(void* msg, std::basic_string<wchar_t>* out, int id); // inferred: text by id
 extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text
-// inferred: message table (lbl_8087F1E4) with 8-byte entries
-struct MenuMsgEntry_unk {
-    int m00;
-    const wchar_t* mText;
-};
-struct MenuMsgTable_unk {
-    // const: the table stays in r0 and the index in r3 (add r3, r0, r3) as in the original
-    const wchar_t* Get_unk(int id) const { return mEntries[id].mText != 0 ? mEntries[id].mText : lbl_808813D0; }
-    MenuMsgEntry_unk mEntries[1];
-};
-extern "C" MenuMsgTable_unk* lbl_8087F1E4;
+#include "atn/TextTable_unk.h"
 extern "C" int fn_800DD3FC(wchar_t* dst, const wchar_t* fmt, ...); // inferred: swprintf
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: plays a sound
 
@@ -86,14 +76,14 @@ extern "C" const wchar_t* fn_80116EB8(const MenuTextRef_unk* ref) {
 extern "C" const wchar_t* fn_80116FC0(int kind, int id) {
     lbl_807C78E4 = L"";
     if (kind == 0) {
-        void* msg = &lbl_8087F138->mTexts;
+        D2A_MessageTable_unk* msg = &lbl_8087F138->mTexts;
         if (msg != 0) {
-            fn_801F3E20(msg, &lbl_807C78E4, id);
+            msg->fn_801F3E20(&lbl_807C78E4, id);
         }
         return lbl_807C78E4.c_str();
     }
     if (kind == 1) {
-        const wchar_t* text = lbl_8087F1E4->Get_unk(id);
+        const wchar_t* text = lbl_8087F1E4->GetPairConst_unk(id);
         if (text != 0) {
             return text;
         }
@@ -157,14 +147,14 @@ extern "C" int fn_8011728C(int category, ItemParamEntry_unk* item) {
 }
 
 // inferred: order of the category of `item` (100 if none)
-extern "C" int fn_801173A8(ItemParamEntry_unk* item) {
-    if (item == 0) {
+int ItemParamEntry_unk::fn_801173A8() {
+    if (this == 0) {
         return 100;
     }
     for (int i = 0; i < 6; i++) {
         const MenuCategory_unk* entry = &lbl_807369E0[i];
         for (int j = 0; j < 4; j++) {
-            if (entry->mKind[j] >= 0 && item->mBC == entry->mKind[j]) {
+            if (entry->mKind[j] >= 0 && this->mBC == entry->mKind[j]) {
                 return entry->mOrder;
             }
         }

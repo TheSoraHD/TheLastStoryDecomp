@@ -13,19 +13,6 @@ extern "C" void* OSGetMEM1ArenaLo();
 extern "C" void* OSGetMEM2ArenaHi();
 extern "C" void* OSGetMEM2ArenaLo();
 
-// inferred: allocation call with the name argument the game passes (the IAllocator declaration
-// of atn/DLAllocator.cpp only lists size and alignment)
-class NamedAllocator_unk {
-public:
-    virtual ~NamedAllocator_unk();
-    virtual void* vf0C(unsigned long size, unsigned long align, int heap, const char* name);
-    virtual void vf10(void* p);
-    virtual void* vf14();
-    virtual void* vf18();
-};
-// inferred: DLAllocator::fn_80084EE8 also receives the heap name
-extern "C" void fn_80084EE8__Q23atn11DLAllocatorFPvUl(atn::DLAllocator* heap, void* base, unsigned long size,
-                                                     const char* name);
 
 
 // inferred: locks the manager mutex while in scope
@@ -104,19 +91,19 @@ extern "C" void fn_80082CAC(atn::MemoryManager* mgr) {
     unsigned char* hi = (unsigned char*)OSGetMEM1ArenaHi();
     unsigned char* lo = (unsigned char*)OSGetMEM1ArenaLo();
     unsigned long size = hi - lo;
-    fn_80084EE8__Q23atn11DLAllocatorFPvUl(&mgr->mMatrix, lo, 0x100000, "MatrixBuffers");
-    fn_80084EE8__Q23atn11DLAllocatorFPvUl(&mgr->mMem1, lo + 0x100000, size - 0x100000, "MEM1");
+    mgr->mMatrix.fn_80084EE8(lo, 0x100000, "MatrixBuffers");
+    mgr->mMem1.fn_80084EE8(lo + 0x100000, size - 0x100000, "MEM1");
     hi = (unsigned char*)OSGetMEM2ArenaHi();
     lo = (unsigned char*)OSGetMEM2ArenaLo();
     size = hi - lo;
     if (size > 0x4000000) {
         unsigned long mem2 = size - 0x4100000;
-        fn_80084EE8__Q23atn11DLAllocatorFPvUl(&mgr->mMem2, lo, mem2, "MEM2");
+        mgr->mMem2.fn_80084EE8(lo, mem2, "MEM2");
         lo += mem2;
-        fn_80084EE8__Q23atn11DLAllocatorFPvUl(&mgr->mOverflow, lo + 0x200000, size - mem2 - 0x200000, "Overflow");
-        fn_80084EE8__Q23atn11DLAllocatorFPvUl(&mgr->mMindows, lo, 0x200000, "Mindows");
+        mgr->mOverflow.fn_80084EE8(lo + 0x200000, size - mem2 - 0x200000, "Overflow");
+        mgr->mMindows.fn_80084EE8(lo, 0x200000, "Mindows");
     } else {
-        fn_80084EE8__Q23atn11DLAllocatorFPvUl(&mgr->mMem2, lo, size, "MEM2");
+        mgr->mMem2.fn_80084EE8(lo, size, "MEM2");
     }
     mgr->mSdk[0].mFunc = &sMem1Func;
     mgr->mSdk[0].mHeap = 0;
@@ -131,52 +118,52 @@ extern "C" void fn_80082CAC(atn::MemoryManager* mgr) {
     mgr->mSdk[2].mParam1 = 0;
     mgr->mSdk[2].mParam2 = 0;
 
-    mgr->mSmall8.Setup_unk(((NamedAllocator_unk*)&mgr->mMem1)->vf0C(mgr->mSmall8.GetSize_unk(), 0x20, 0, "SMA1"));
-    mgr->mSmall6.Setup_unk(((NamedAllocator_unk*)&mgr->mMem2)->vf0C(mgr->mSmall6.GetSize_unk(), 0x20, 0, "SMA2"));
+    mgr->mSmall8.Setup_unk(((IAllocator*)&mgr->mMem1)->vf0C(mgr->mSmall8.GetSize_unk(), 0x20, 0, "SMA1"));
+    mgr->mSmall6.Setup_unk(((IAllocator*)&mgr->mMem2)->vf0C(mgr->mSmall6.GetSize_unk(), 0x20, 0, "SMA2"));
 }
 
 // inferred: allocates size bytes; heap 0xD/0xE/9 select a heap, small blocks go to the pools
 extern "C" void* fn_800832AC(atn::MemoryManager* mgr, unsigned long size, unsigned long align, int heap) {
     MemoryLock_unk lock(mgr);
     if (heap == 0xD) {
-        return ((NamedAllocator_unk*)&mgr->mOverflow)->vf0C(size, align, heap, "");
+        return ((IAllocator*)&mgr->mOverflow)->vf0C(size, align, heap, "");
     }
     if (heap == 0xE) {
-        void* mindows = ((NamedAllocator_unk*)&mgr->mMindows)->vf0C(size, align, heap, "");
+        void* mindows = ((IAllocator*)&mgr->mMindows)->vf0C(size, align, heap, "");
         return mindows;
     }
     void* p;
     if (mgr->mMode == 0 && size <= 0x60 && mgr->mSmall8.m04 != 0) {
-        p = ((NamedAllocator_unk*)&mgr->mSmall8)->vf0C(size, align, heap, "");
+        p = ((IAllocator*)&mgr->mSmall8)->vf0C(size, align, heap, "");
         if (p != 0) {
             return p;
         }
         if (size <= 0x40 && mgr->mSmall6.m04 != 0) {
-            p = ((NamedAllocator_unk*)&mgr->mSmall6)->vf0C(size, align, heap, "");
+            p = ((IAllocator*)&mgr->mSmall6)->vf0C(size, align, heap, "");
             if (p != 0) {
                 return p;
             }
         }
     } else if (mgr->mMode == 1 && size <= 0x40 && mgr->mSmall6.m04 != 0) {
-        p = ((NamedAllocator_unk*)&mgr->mSmall6)->vf0C(size, align, heap, "");
+        p = ((IAllocator*)&mgr->mSmall6)->vf0C(size, align, heap, "");
         if (p != 0) {
             return p;
         }
     }
     if (heap == 9) {
-        p = ((NamedAllocator_unk*)&mgr->mMatrix)->vf0C(size, align, heap, "");
+        p = ((IAllocator*)&mgr->mMatrix)->vf0C(size, align, heap, "");
     } else if (mgr->mMode == 0) {
-        p = ((NamedAllocator_unk*)&mgr->mMem1)->vf0C(size, align, heap, "");
+        p = ((IAllocator*)&mgr->mMem1)->vf0C(size, align, heap, "");
         if (p == 0) {
-            p = ((NamedAllocator_unk*)&mgr->mMem2)->vf0C(size, align, heap, "");
+            p = ((IAllocator*)&mgr->mMem2)->vf0C(size, align, heap, "");
             if (p == 0) {
-                p = ((NamedAllocator_unk*)&mgr->mOverflow)->vf0C(size, align, heap, "");
+                p = ((IAllocator*)&mgr->mOverflow)->vf0C(size, align, heap, "");
             }
         }
     } else {
-        p = ((NamedAllocator_unk*)&mgr->mMem2)->vf0C(size, align, heap, "");
+        p = ((IAllocator*)&mgr->mMem2)->vf0C(size, align, heap, "");
         if (p == 0) {
-            p = ((NamedAllocator_unk*)&mgr->mOverflow)->vf0C(size, align, heap, "");
+            p = ((IAllocator*)&mgr->mOverflow)->vf0C(size, align, heap, "");
         }
     }
     return p;
@@ -233,15 +220,15 @@ extern "C" void* fn_800838B8(atn::MemoryManager* mgr, unsigned long size, unsign
     MemoryLock_unk lock(mgr);
     void* p;
     if (heap == 9) {
-        p = ((NamedAllocator_unk*)&mgr->mMatrix)->vf0C(size, align, heap, name);
+        p = ((IAllocator*)&mgr->mMatrix)->vf0C(size, align, heap, name);
     } else {
-        p = ((NamedAllocator_unk*)&mgr->mMem1)->vf0C(size, align, heap, name);
+        p = ((IAllocator*)&mgr->mMem1)->vf0C(size, align, heap, name);
     }
     if (p == 0) {
         if (mgr->mOverflow.fn_80084FA0() != 0) {
-            p = ((NamedAllocator_unk*)&mgr->mOverflow)->vf0C(size, align, heap, name);
+            p = ((IAllocator*)&mgr->mOverflow)->vf0C(size, align, heap, name);
         } else {
-            p = ((NamedAllocator_unk*)&mgr->mMem2)->vf0C(size, align, heap, name);
+            p = ((IAllocator*)&mgr->mMem2)->vf0C(size, align, heap, name);
         }
     }
     return p;
@@ -253,9 +240,9 @@ void* atn::MemoryManager::AllocFromMem2(unsigned long size, unsigned long align,
     void* p;
     {
         MemoryLock_unk lock(this);
-        p = ((NamedAllocator_unk*)&mMem2)->vf0C(size, align, heap, name);
+        p = ((IAllocator*)&mMem2)->vf0C(size, align, heap, name);
         if (p == 0) {
-            p = ((NamedAllocator_unk*)&mOverflow)->vf0C(size, align, heap, name);
+            p = ((IAllocator*)&mOverflow)->vf0C(size, align, heap, name);
         }
     }
     if (mayFail != 0 && p == 0) {

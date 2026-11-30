@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "atn/AABB_unk.h"
 #include "game/MapPartsModel.h"
 #include "atn/Memory.h"
 #include "std/string.h"
@@ -14,7 +15,6 @@ extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 extern "C" std::string fn_8006B174(const std::string& path); // inferred: file name of a path
 extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
-extern "C" int fn_800709F4(const atn::AABB_unk* box, const atn::Vector3* pos); // inferred: pos inside box
 
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
@@ -209,7 +209,7 @@ void MapPartsModel::vf14() {
         atn::Sphere cam;
         cam.mCenter = atn::RenderManager::instance_->mCamera.mTarget;
         cam.mRadius = 1.0f;
-        if (fn_800709F4(&mBox, &cam.mCenter) == 0) {
+        if (mBox.fn_800709F4(&cam.mCenter) == 0) {
             return;
         }
     }

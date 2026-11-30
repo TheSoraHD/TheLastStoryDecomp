@@ -1,4 +1,5 @@
 #include "db/GrowthParseGlobal.h"
+#include "atn/LoadManager.h"
 #include "atn/Csv.h"
 #include "atn/Memory.h"
 
@@ -12,8 +13,6 @@ namespace atn {
 class Loader;
 }
 extern "C" atn::Loader* lbl_8087F518;
-extern "C" void* fn_8046DC5C(atn::Loader* mgr, const char* path, unsigned long* size, int align);
-extern "C" void fn_8046DD20(atn::Loader* mgr, void* data);
 
 static const char sFileNameStr[] = "/boot/growth_curve.csv";
 static const char* const sFileName = sFileNameStr; // inferred: .rodata array + .sdata2 pointer
@@ -38,7 +37,7 @@ atn::BaseNode* GrowthParseGlobal::vf0C(const char* name) {
 
 extern "C" void fn_8020F84C() {
     unsigned long size = 0;
-    void* data = fn_8046DC5C(lbl_8087F518, sFileName, &size, 0x20);
+    void* data = lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
     atn::Csv csv((const char*)data, size);
     int count = 0;
     db::GrowthParseGlobal tree;
@@ -86,7 +85,7 @@ extern "C" void fn_8020F84C() {
             i++;
         }
     }
-    fn_8046DD20(lbl_8087F518, data);
+    lbl_8087F518->fn_8046DD20(data);
 }
 
 extern "C" db::GrowthEntry_unk* fn_8020FCE8(int id) {

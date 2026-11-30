@@ -1,4 +1,5 @@
 #include "game/GameLoadBackground.h"
+#include "atn/NandManager.h"
 #include "atn/Memory.h"
 
 extern "C" char* strcpy(char* dst, const char* src);
@@ -14,7 +15,7 @@ GameLoadBackground* GameLoadBackground::fn_803B33F8(atn::Task* parent) {
 void GameLoadBackground::vf10() {
     int work[2]; // inferred: output buffer, layout unknown
     if (m154) {
-        if (lbl_8087EF68 == 0 || fn_800A4228(lbl_8087EF68, work) == 0) {
+        if (lbl_8087EF68 == 0 || lbl_8087EF68->fn_800A4228(work) == 0) {
             fn_803B8270();
         }
     }
@@ -26,5 +27,5 @@ void GameLoadBackground::fn_803B3530(const char* name, int arg1, int arg2, int a
     m14C = arg2;
     strcpy(mName, name);
     fn_803B8200(0);
-    fn_800A49C4(lbl_8087EF68, name, arg1, arg2, arg3, work);
+    lbl_8087EF68->fn_800A49C4(name, (void*)arg1, arg2, arg3, work);
 }

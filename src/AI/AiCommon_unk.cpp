@@ -23,8 +23,6 @@ extern "C" atn::Vector3 lbl_807C7030;                // inferred: zero vector
 // inferred: current character and its link with 16 known characters (set by AI/AiUtil_unk)
 extern "C" CharaTask* lbl_8087EE60;
 extern "C" TeamAI_unk* lbl_8087EE64;
-extern "C" int fn_800197A4(void* ai, atn::Vector3* out, int* count, CharaTask* chara, const atn::Vector3* dir,
-                           int arg, float angle);
 extern "C" int fn_80018C80(void* ai, int arg, float angle);
 extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" GameTask* lbl_8087F430;
@@ -403,7 +401,7 @@ extern "C" int fn_8001B5B4(const atn::Vector3* a, int b) {
 extern "C" int fn_8001B5DC(CharaTask* chara) {
     atn::Vector3 out(0.0f, 0.0f, 0.0f);
     int count = 0;
-    return fn_800197A4(lbl_8087EE68, &out, &count, chara, &lbl_807C7030, 0, 180.0f);
+    return lbl_8087EE68->fn_800197A4(&out, &count, chara, &lbl_807C7030, 0, 180.0f);
 }
 
 // inferred: position of the character the AI follows (its own position without one)
@@ -419,7 +417,7 @@ extern "C" int fn_8001B634(CharaTask* chara) {
     if (!(atn::Abs_unk(PSVECSquareMag(&dir)) < 1.1920929e-7f)) {
         PSVECNormalize(&dir, &dir);
     }
-    return fn_800197A4(lbl_8087EE68, &out, &count, chara, &dir, 0, 30.0f);
+    return lbl_8087EE68->fn_800197A4(&out, &count, chara, &dir, 0, 30.0f);
 }
 
 extern "C" int fn_8001B714(CharaTask* chara) {
@@ -436,10 +434,10 @@ extern "C" int fn_8001B714(CharaTask* chara) {
     PSVECCrossProduct(&up, &dir, &side);
     float sign = 2.0f * (rand() % 2) - 1.0f;
     pos = side * 2.0f * sign + dir;
-    int ret = fn_800197A4(lbl_8087EE68, &out, &count, chara, &pos, 0, 30.0f);
+    int ret = lbl_8087EE68->fn_800197A4(&out, &count, chara, &pos, 0, 30.0f);
     if (ret == 0) {
         pos = side * 2.0f * -sign + dir;
-        ret = fn_800197A4(lbl_8087EE68, &out, &count, chara, &pos, 0, 30.0f);
+        ret = lbl_8087EE68->fn_800197A4(&out, &count, chara, &pos, 0, 30.0f);
     }
     return ret;
 }
@@ -453,7 +451,7 @@ extern "C" int fn_8001B984(CharaTask* chara) {
         PSVECNormalize(&dir, &dir);
     }
     atn::Vector3 back(-dir.x, -dir.y, -dir.z);
-    return fn_800197A4(lbl_8087EE68, &out, &count, chara, &back, 0, 60.0f);
+    return lbl_8087EE68->fn_800197A4(&out, &count, chara, &back, 0, 60.0f);
 }
 
 extern "C" int fn_8001BA88(int arg, float angle) {

@@ -825,7 +825,7 @@ ControlHitBackBullet::ControlHitBackBullet(Chara_unk* chara, const atn::Vector3&
     mChara->fn_801446F0();
     mChara->mRot = atn::Vector3(0.0f, dir.ToRotation_unk().y, 0.0f);
     LoadTable_unk();
-    mBullets.push_back(bullet);
+    mBullets.TryPushBack_unk(bullet);
     if (lbl_8087F498 != 0 && rand() % 2 == 0) {
         lbl_8087F498->fn_803EA77C(mChara, 2, 0, 1.0f, 10.0f);
     }

@@ -37,10 +37,6 @@ extern "C" int fn_8006AA20(const char* path); // inferred: nonzero if the file e
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 
 #include "atn/TextAnimation.h"
-extern "C" void fn_800DAA3C(atn::TextAnimation* mgr, int arg);
-extern "C" int fn_800DBCC8(atn::TextAnimation* mgr);
-extern "C" void fn_800DBC1C(atn::TextAnimation* mgr);
-extern "C" void fn_800D9560(atn::TextAnimation* mgr);
 
 // inferred: parameters of a text (fn_800DAB68)
 struct DialogColor_unk {
@@ -303,7 +299,7 @@ void Dialog::fn_80228CA0(int slot, const wchar_t* text, int align, int size, int
         mSlots[slot].mXY.x += fn_8006EF48(lbl_8087EEC8, fontSize, lbl_8087DBD8, 0.0f, 1, 1);
     }
     if (m11C != slot) {
-        fn_800DAA3C(lbl_8087F008, 0);
+        lbl_8087F008->fn_800DAA3C(0);
     }
     m11C = slot;
     DialogText_unk param;
@@ -365,7 +361,7 @@ void Dialog::fn_80228FD8() {
             camera->fn_80389838(0);
         }
     }
-    fn_800DAA3C(lbl_8087F008, 0);
+    lbl_8087F008->fn_800DAA3C(0);
     lbl_8087EF8C->m778 = 0x11;
     m150 = 0;
     mFog = lbl_8087EFA8->mDof;
@@ -410,7 +406,7 @@ void Dialog::fn_802292AC(int hide) {
     m10C->mSpeed = -1.0f;
     m10C->mFlags &= ~4;
     m10C->fn_800D246C(0);
-    fn_800DAA3C(lbl_8087F008, 10);
+    lbl_8087F008->fn_800DAA3C(10);
     lbl_8087F540->m2390 = 0;
     m110 = 0;
 }
@@ -418,13 +414,13 @@ void Dialog::fn_802292AC(int hide) {
 void Dialog::fn_80229414() {
     if (fn_800A555C(lbl_8087EF70, 0, 4) != 0 || lbl_8087F540->m2448 != 0) {
         if (m110 == 1 && lbl_8087F008->mA4 <= -1) {
-            if (fn_800DBCC8(lbl_8087F008) != 0) {
+            if (lbl_8087F008->fn_800DBCC8() != 0) {
                 lbl_8087F540->fn_80489C98();
-                fn_800DBC1C(lbl_8087F008);
+                lbl_8087F008->fn_800DBC1C();
                 m110 = 3;
             } else {
                 lbl_8087F540->fn_80489C98();
-                fn_800DBC1C(lbl_8087F008);
+                lbl_8087F008->fn_800DBC1C();
                 m110 = 2;
                 m114 = 2;
                 m198 = 1;
@@ -443,9 +439,9 @@ void Dialog::fn_80229414() {
             }
         }
     }
-    if (m110 == 1 && lbl_8087F008->mA4 <= -1 && fn_800DBCC8(lbl_8087F008) != 0) {
+    if (m110 == 1 && lbl_8087F008->mA4 <= -1 && lbl_8087F008->fn_800DBCC8() != 0) {
         lbl_8087F540->fn_80489C98();
-        fn_800DBC1C(lbl_8087F008);
+        lbl_8087F008->fn_800DBC1C();
         m110 = 2;
         m114 = 2;
         m198 = 1;
@@ -545,7 +541,7 @@ void Dialog::fn_802297AC() {
         m10C->SetParam2_unk("btnUvMask", uv);
     }
     fn_80229414();
-    fn_800D9560(lbl_8087F008);
+    lbl_8087F008->fn_800D9560();
     if (lbl_8087F0A8 != 0) {
         lbl_8087F0A8->mInput.fn_80122330(0);
     }

@@ -2,19 +2,12 @@
 // (THPGXRestore 0x805B4DF0, THPGXYuv2RgbSetup 0x805B4F08, THPGXYuv2RgbDraw 0x805B53CC); the texture
 // loads go through the engine renderer (fn_800763FC) instead of GXLoadTexObj. Name invented.
 
-struct GXColor {
-    unsigned char r, g, b, a;
-};
+#include "atn/GXDecl.h"
+#include "atn/GraphicsDevice.h"
+#include "sdk/gxstruct.h"
+
 struct GXColorS10 {
     short r, g, b, a;
-};
-struct GXTexObj {
-    unsigned int dummy[8];
-};
-struct GXRenderModeObj {
-    int viTVmode;
-    unsigned short fbWidth;   // 0x04
-    unsigned short efbHeight; // 0x06
 };
 union GXWGFifo_unk {
     unsigned char u8;
@@ -71,7 +64,6 @@ namespace atn {
 struct GraphicsDevice_unk;
 }
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
-extern "C" void fn_800763FC(void* renderer, GXTexObj* obj, int map);
 
 extern "C" void fn_805B4DF0() {
     GXSetZMode(1, 7, 0);
@@ -179,13 +171,13 @@ extern "C" void fn_805B53CC(void* yData, void* uData, void* vData, short x, shor
 
     GXInitTexObj(&yObj, yData, textureWidth, textureHeight, 1, 0, 0, 0);
     GXInitTexObjLOD(&yObj, 1, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
-    fn_800763FC(lbl_8087EEE0, &yObj, 0);
+    lbl_8087EEE0->fn_800763FC(&yObj, 0);
     GXInitTexObj(&uObj, uData, textureWidth >> 1, textureHeight >> 1, 1, 0, 0, 0);
     GXInitTexObjLOD(&uObj, 1, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
-    fn_800763FC(lbl_8087EEE0, &uObj, 1);
+    lbl_8087EEE0->fn_800763FC(&uObj, 1);
     GXInitTexObj(&vObj, vData, textureWidth >> 1, textureHeight >> 1, 1, 0, 0, 0);
     GXInitTexObjLOD(&vObj, 1, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
-    fn_800763FC(lbl_8087EEE0, &vObj, 2);
+    lbl_8087EEE0->fn_800763FC(&vObj, 2);
 
     GXBegin(0x80, 7, 4);
     GXWGFifo.s16 = x;

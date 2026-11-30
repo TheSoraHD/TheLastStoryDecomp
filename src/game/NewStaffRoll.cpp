@@ -263,12 +263,12 @@ void NewStaffRoll::vf14() {
 }
 
 // inferred: the staff roll reached its END line
-extern "C" int fn_80531E80(NewStaffRoll* roll) {
-    if (roll->mLines.mSize == 0) {
+int NewStaffRoll::fn_80531E80() {
+    if (this->mLines.mSize == 0) {
         return 1;
     }
-    NewStaffRoll::Line_unk& last = roll->mLines.mData[roll->mLines.mSize - 1];
-    if (last.mType == 4 && roll->mPos >= last.mY) {
+    NewStaffRoll::Line_unk& last = this->mLines.mData[this->mLines.mSize - 1];
+    if (last.mType == 4 && this->mPos >= last.mY) {
         return 1;
     }
     return 0;

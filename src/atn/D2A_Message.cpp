@@ -12,11 +12,7 @@ extern "C" void fn_801F0670(atn::D2A_StringTable_unk* table, int key, std::basic
 extern "C" std::basic_string<wchar_t> fn_801F0758(atn::D2A_StringTable_unk* table, int key);
 extern "C" void fn_801FEA9C(atn::D2A_Layout_unk* layout, atn::D2A_TextParam_unk* text); // inferred: unregisters
 
-// inferred: piece of a line of text: a string or an icon (mIcon >= 0)
-struct D2A_MsgPiece_unk {
-    std::basic_string<wchar_t> mText;
-    int mIcon; // 0x0C
-};
+#include "atn/D2A_MsgPiece_unk.h"
 
 // inferred: text helpers of other files (automatic names)
 extern "C" float fn_801F1418(wchar_t c, const wchar_t** text, float size);

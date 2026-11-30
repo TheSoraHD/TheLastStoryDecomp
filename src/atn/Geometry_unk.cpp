@@ -17,20 +17,20 @@ extern "C" void PSMTX44MultVecArray(const float m[4][4], const atn::Vector3* src
 // inferred: ray against box: true when the ray from `origin` along `dir` hits it (t is the
 // distance along dir)
 // NONMATCHING: 98.09% - FPR allocation of the hoisted constants
-extern "C" int fn_8006FAB0(const atn::AABB_unk* box, float* t, const atn::Vector3* origin, const atn::Vector3* dir) {
+int atn::AABB_unk::fn_8006FAB0(float* t, const atn::Vector3* origin, const atn::Vector3* dir) const {
     Plane_unk planes[6] = {};
     planes[0].mNormal = atn::Vector3(1.0f, 0.0f, 0.0f);
-    planes[0].mDist = -box->mMin.x;
+    planes[0].mDist = -this->mMin.x;
     planes[1].mNormal = atn::Vector3(-1.0f, 0.0f, 0.0f);
-    planes[1].mDist = box->mMax.x;
+    planes[1].mDist = this->mMax.x;
     planes[2].mNormal = atn::Vector3(0.0f, 1.0f, 0.0f);
-    planes[2].mDist = -box->mMin.y;
+    planes[2].mDist = -this->mMin.y;
     planes[3].mNormal = atn::Vector3(0.0f, -1.0f, 0.0f);
-    planes[3].mDist = box->mMax.y;
+    planes[3].mDist = this->mMax.y;
     planes[4].mNormal = atn::Vector3(0.0f, 0.0f, 1.0f);
-    planes[4].mDist = -box->mMin.z;
+    planes[4].mDist = -this->mMin.z;
     planes[5].mNormal = atn::Vector3(0.0f, 0.0f, -1.0f);
-    planes[5].mDist = box->mMax.z;
+    planes[5].mDist = this->mMax.z;
     *t = 0.0f;
     atn::Vector3 point(*origin);
     int hit = 0;
@@ -60,17 +60,17 @@ extern "C" int fn_8006FAB0(const atn::AABB_unk* box, float* t, const atn::Vector
 }
 
 // inferred: volume of the box
-extern "C" float fn_8006FDD8(const atn::AABB_unk* box) {
-    float w = box->mMax.x - box->mMin.x;
-    float h = box->mMax.y - box->mMin.y;
-    float d = box->mMax.z - box->mMin.z;
+float atn::AABB_unk::fn_8006FDD8() const {
+    float w = this->mMax.x - this->mMin.x;
+    float h = this->mMax.y - this->mMin.y;
+    float d = this->mMax.z - this->mMin.z;
     return w * h * d;
 }
 
 // inferred: debug drawing of the box
-extern "C" void fn_8006FE08(const atn::AABB_unk* box, unsigned int color) {
-    atn::Vector3 center = (box->mMax + box->mMin) * 0.5f;
-    atn::Vector3 half = (box->mMax - box->mMin) * 0.5f;
+void atn::AABB_unk::fn_8006FE08(unsigned int color) const {
+    atn::Vector3 center = (this->mMax + this->mMin) * 0.5f;
+    atn::Vector3 half = (this->mMax - this->mMin) * 0.5f;
     lbl_8087EEB0->fn_800629F0(center, half, 0.0f, color, 0);
 }
 
@@ -125,7 +125,7 @@ inline atn::AABB_unk ProjectBox_unk(const float m[4][4], const atn::AABB_unk* bo
 }
 
 // inferred: screen rectangle of the box (projects the 8 corners with the camera)
-extern "C" void fn_8006FEBC(atn::AABB_unk* screen, const atn::AABB_unk* box) {
+void atn::AABB_unk::fn_8006FEBC(const atn::AABB_unk* box) {
     atn::RenderManager* cam = atn::RenderManager::instance_;
     atn::Matrix44_unk view;
     ToMatrix44_unk(&view, cam->mCamera.mView);
@@ -141,38 +141,38 @@ extern "C" void fn_8006FEBC(atn::AABB_unk* screen, const atn::AABB_unk* box) {
     r.mMax.y = -b.mMin.y * hh + hh;
     r.mMax.z = 1.0f + b.mMax.z;
     r.mMin.z = 1.0f + b.mMin.z;
-    *screen = r;
+    *this = r;
 }
 
 // inferred: as fn_8006FEBC with the combined matrix of the camera
-extern "C" void fn_800704DC(atn::AABB_unk* screen, const atn::AABB_unk* box) {
+void atn::AABB_unk::fn_800704DC(const atn::AABB_unk* box) {
     atn::AABB_unk b = ProjectBox_unk(atn::RenderManager::instance_->mCamera.mProj.m, box);
     float hw = 0.5f * (float)lbl_8087EEE0->mWidth;
     float hh = 0.5f * (float)lbl_8087EEE0->mHeight;
-    screen->mMax.x = b.mMax.x * hw + hw;
-    screen->mMin.x = b.mMin.x * hw + hw;
-    screen->mMin.y = -b.mMax.y * hh + hh;
-    screen->mMax.y = -b.mMin.y * hh + hh;
-    screen->mMax.z = 1.0f + b.mMax.z;
-    screen->mMin.z = 1.0f + b.mMin.z;
+    this->mMax.x = b.mMax.x * hw + hw;
+    this->mMin.x = b.mMin.x * hw + hw;
+    this->mMin.y = -b.mMax.y * hh + hh;
+    this->mMax.y = -b.mMin.y * hh + hh;
+    this->mMax.z = 1.0f + b.mMax.z;
+    this->mMin.z = 1.0f + b.mMin.z;
 }
 
 // inferred: true when the point is inside the box
-extern "C" int fn_800709F4(const atn::AABB_unk* box, const atn::Vector3* p) {
+int atn::AABB_unk::fn_800709F4(const atn::Vector3* p) const {
     int ret = 0;
-    if (box->mMin.x <= p->x && box->mMax.x >= p->x && box->mMin.y <= p->y && box->mMax.y >= p->y &&
-        box->mMin.z <= p->z && box->mMax.z >= p->z) {
+    if (this->mMin.x <= p->x && this->mMax.x >= p->x && this->mMin.y <= p->y && this->mMax.y >= p->y &&
+        this->mMin.z <= p->z && this->mMax.z >= p->z) {
         ret = 1;
     }
     return ret;
 }
 
 // inferred: true when a corner of `other` is inside `box`
-extern "C" int fn_80070A70(const atn::AABB_unk* box, const atn::AABB_unk* other) {
+int atn::AABB_unk::fn_80070A70(const atn::AABB_unk* other) const {
     for (int i = 0; i < 8; i++) {
         atn::Vector3 corner((i & 1) ? other->mMin.x : other->mMax.x, (i & 2) ? other->mMin.y : other->mMax.y,
                             (i & 4) ? other->mMin.z : other->mMax.z);
-        if (fn_800709F4(box, &corner)) {
+        if (fn_800709F4(&corner)) {
             return 1;
         }
     }
@@ -181,11 +181,11 @@ extern "C" int fn_80070A70(const atn::AABB_unk* box, const atn::AABB_unk* other)
 
 // inferred: the box scaled around its center
 // NONMATCHING: ~58% - the original does not fuse the scale and the add (separate fmuls/fadds)
-extern "C" atn::AABB_unk fn_80070B60(const atn::AABB_unk* box, float scale) {
-    atn::Vector3 center = (box->mMax - box->mMin) * 0.5f + box->mMin;
+atn::AABB_unk atn::AABB_unk::fn_80070B60(float scale) const {
+    atn::Vector3 center = (this->mMax - this->mMin) * 0.5f + this->mMin;
     atn::AABB_unk r;
-    r.mMax = box->mMax - center;
-    r.mMin = box->mMin - center;
+    r.mMax = this->mMax - center;
+    r.mMin = this->mMin - center;
     r.mMax.x = r.mMax.x * scale + center.x;
     r.mMax.y = r.mMax.y * scale + center.y;
     r.mMax.z = r.mMax.z * scale + center.z;

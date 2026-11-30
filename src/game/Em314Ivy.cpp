@@ -28,10 +28,9 @@ extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet/skill data by id
 // inferred: color as four floats (name invented)
 typedef EffectColor_unk IvyColor_unk;
-extern "C" void fn_8044D6AC(void* mgr, int money); // inferred: adds money (gmk/RandomMerchant.cpp)
 extern "C" GameTask* lbl_8087F430;
 // inferred: path of a route point (8 bytes; as in gmk/MeetingSpot.cpp)
-extern "C" unsigned short fn_803CD958(U16Table_unk* path, int point); // inferred: next point towards `point`
+#include "game/U16Table_unk.h"
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 
 // inferred: sound effects of the ivy
@@ -96,7 +95,7 @@ int Em314Ivy::vf0C() {
                 if (mPoints.size() >= 0x20) {
                     break;
                 }
-                if (i == fn_803CD958(&table->mA0.mData[point - 1], i - 1)) {
+                if (i == table->mA0.mData[point - 1].fn_803CD958(i - 1)) {
                     mPoints.push_back(&table->m98.mData[i - 1]);
                 }
             }
@@ -115,7 +114,7 @@ int Em314Ivy::vf0C() {
                             break;
                         }
                     }
-                    if (!found && i == fn_803CD958(&table->mA0.mData[from->mIndex - 1], i - 1)) {
+                    if (!found && i == table->mA0.mData[from->mIndex - 1].fn_803CD958(i - 1)) {
                         more.push_back(p);
                     }
                 }
@@ -555,7 +554,7 @@ void Em314Ivy::vf108() {
                     lbl_8087F498->fn_803EA77C(m14E4, 0x2A, 0, 1.0f, 10.0f);
                 }
                 if (m14E4 != 0 && m14E4->mType == 0 && m15AC != 0 && Inventory::instance_ != 0) {
-                    fn_8044D6AC(Inventory::instance_, 10);
+                    (Inventory::instance_)->fn_8044D6AC(10);
                     IvyEffect_unk()->fn_80107168(0x232D, 0, 0, 0, &m14E4->fn_801781B0(),
                                                             &chr::lbl_807C7030, &IvyColor_unk(1.0f, 1.0f, 1.0f, 1.0f),
                                                             1.0f);
@@ -685,7 +684,7 @@ void Em314Ivy::fn_803132D0() {
         atn::Vector3 dir;
         if (m14E4->mType == 0 && m15AC != 0 && lbl_8087F048 != 0 && Inventory::instance_ != 0) {
             int money = Inventory::instance_->mMoney / 3;
-            fn_8044D6AC(Inventory::instance_, money);
+            (Inventory::instance_)->fn_8044D6AC(money);
             for (int i = 0; i < 5; i++) {
                 effect = lbl_8087F048;
                 effect->fn_80107168(0x232D, 0, 0, 0, &m14E4->fn_801781B0(), &chr::lbl_807C7030,

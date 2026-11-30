@@ -6,19 +6,12 @@
 #include "game/ResHandle.h"
 #include "game/SpecialEnemyBase.h"
 
-// inferred: event flag reference read with SpecialEnemyBase::fn_805A4980 ("G" = global flag); same
-// layout as SpecialFlag_unk with a constructor (-1, 0), as ShadeFlag_unk of Em301LShade. Name invented.
-struct TashaFlag_unk {
-    TashaFlag_unk() : mGlobal(-1), mIndex(0) {}
-    int mGlobal;
-    int mIndex;
-};
 
 // inferred: line "Event" of the data file: the flag that starts the event, the flag that ends it and
 // the hit point ratio that triggers it (as JillEvent_unk/TristaEvent_unk). Names invented.
 struct TashaEvent_unk {
-    TashaFlag_unk m00; // inferred: set when the event starts
-    TashaFlag_unk m08; // inferred: ends the event
+    SpecialFlag_unk m00; // inferred: set when the event starts
+    SpecialFlag_unk m08; // inferred: ends the event
     float m10;         // inferred: hit point ratio
 };
 
@@ -103,16 +96,16 @@ public:
     atn::EfpFile m1640; // inferred: "/effect/ef_sp007d.efp"
     atn::EfpFile m164C; // inferred: "/effect/ef_cm006.efp"
     atn::EfpFile m1658; // inferred: "/effect/ef_ev027.efp"
-    TashaFlag_unk m1664;    // inferred: "ProvokeNotifyFlag"
-    TashaFlag_unk m166C;    // inferred: "FullGuardActNotifyFlag"
-    TashaFlag_unk m1674;    // inferred: "FullGuardHitNotifyFlag"
-    TashaFlag_unk m167C;    // inferred: "FullGuardBreakNotifyFlag"
-    TashaFlag_unk m1684;    // inferred: "HasteActNotifyFlag"
-    TashaFlag_unk m168C;    // inferred: "HasteHitNotifyFlag"
-    TashaFlag_unk m1694;    // inferred: "HasteBreakNotifyFlag"
-    TashaFlag_unk m169C;    // inferred: "HasteStateNotifyFlag"
-    TashaFlag_unk m16A4;    // inferred: "PowerHitActNotifyFlag"
-    TashaFlag_unk m16AC;    // inferred: "PowerHitHitNotifyFlag"
+    SpecialFlag_unk m1664;    // inferred: "ProvokeNotifyFlag"
+    SpecialFlag_unk m166C;    // inferred: "FullGuardActNotifyFlag"
+    SpecialFlag_unk m1674;    // inferred: "FullGuardHitNotifyFlag"
+    SpecialFlag_unk m167C;    // inferred: "FullGuardBreakNotifyFlag"
+    SpecialFlag_unk m1684;    // inferred: "HasteActNotifyFlag"
+    SpecialFlag_unk m168C;    // inferred: "HasteHitNotifyFlag"
+    SpecialFlag_unk m1694;    // inferred: "HasteBreakNotifyFlag"
+    SpecialFlag_unk m169C;    // inferred: "HasteStateNotifyFlag"
+    SpecialFlag_unk m16A4;    // inferred: "PowerHitActNotifyFlag"
+    SpecialFlag_unk m16AC;    // inferred: "PowerHitHitNotifyFlag"
     ResHandle m16B4;        // inferred: debug menu group "EnemyTasha"
     int m16B8;              // inferred: "DebugDisp"
     int m16BC;              // inferred: "DebugLog"

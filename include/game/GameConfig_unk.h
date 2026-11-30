@@ -259,6 +259,7 @@ struct PlayerConfig_unk {
 
 class GameConfig_unk {
 public:
+    PlayerConfig_unk* fn_801231B0();
     static void fn_80185AD4(); // inferred: creates the instance
     GameConfig_unk();
     void fn_80186520();        // inferred: debug menu

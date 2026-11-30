@@ -1,4 +1,5 @@
 #include "atn/Csv.h"
+#include "atn/LoadManager.h"
 #include "atn/Model_unk.h"
 #include "atn/CompositeIntensityTintMulti.h"
 #include "atn/Memory.h"
@@ -21,8 +22,6 @@ namespace atn {
 class Loader;
 }
 extern "C" atn::Loader* lbl_8087F518;
-extern "C" void* fn_8046DC5C(atn::Loader* mgr, const char* path, unsigned long* size, int align);
-extern "C" void fn_8046DD20(atn::Loader* mgr, void* data);
 
 // inferred: index of an equipment letter (db/EquipParam_unk.cpp)
 extern "C" int fn_8020F064(const char* letter);
@@ -112,11 +111,11 @@ static inline int FindPart_unk(OptionParts_unk* parts, const char* name) {
 // inferred: reads database/cosedit/option/*.csv
 // NONMATCHING: 99.26% - register numbering in the "hide"/"base_hide" searches (the original gives the
 // two identical branches different registers) and the operands of the inlined std::equal
-extern "C" void fn_8020C5D4(OptionParts_unk* parts, const char* data, int size) {
-    parts->mColorCount = 0;
-    parts->mPartCount = 0;
-    parts->mHideCount = 0;
-    parts->mBaseHideCount = 0;
+void OptionParts_unk::fn_8020C5D4(const char* data, int size) {
+    this->mColorCount = 0;
+    this->mPartCount = 0;
+    this->mHideCount = 0;
+    this->mBaseHideCount = 0;
     if (data == 0 || size == 0) {
         return;
     }
@@ -127,69 +126,69 @@ extern "C" void fn_8020C5D4(OptionParts_unk* parts, const char* data, int size) 
             continue;
         }
         if (strcmp(field, "option") == 0) {
-            parts->mParts[parts->mPartCount].mName = csv.fn_8005B9CC();
-            parts->mParts[parts->mPartCount].mKey = csv.fn_8005B9CC();
-            parts->mParts[parts->mPartCount].mLevel = atoi(csv.fn_8005B9CC());
-            parts->mPartCount++;
+            this->mParts[this->mPartCount].mName = csv.fn_8005B9CC();
+            this->mParts[this->mPartCount].mKey = csv.fn_8005B9CC();
+            this->mParts[this->mPartCount].mLevel = atoi(csv.fn_8005B9CC());
+            this->mPartCount++;
         } else if (strcmp(field, "color") == 0) {
             csv.fn_8005B9CC();
             csv.fn_8005B9CC();
-            parts->mColors[parts->mColorCount].mGroup = csv.fn_8005B9CC();
-            parts->mColors[parts->mColorCount].mLayer = csv.fn_8005B9CC();
+            this->mColors[this->mColorCount].mGroup = csv.fn_8005B9CC();
+            this->mColors[this->mColorCount].mLayer = csv.fn_8005B9CC();
             const char* channel = csv.fn_8005B9CC();
             if (*channel == 'R') {
-                parts->mColors[parts->mColorCount].mChannel = 0;
+                this->mColors[this->mColorCount].mChannel = 0;
             } else if (*channel == 'G') {
-                parts->mColors[parts->mColorCount].mChannel = 1;
+                this->mColors[this->mColorCount].mChannel = 1;
             } else {
-                parts->mColors[parts->mColorCount].mChannel = 2;
+                this->mColors[this->mColorCount].mChannel = 2;
             }
-            parts->mColors[parts->mColorCount].mColor.r = fn_800DC288(csv.fn_8005B9CC());
-            parts->mColors[parts->mColorCount].mColor.g = fn_800DC288(csv.fn_8005B9CC());
-            parts->mColors[parts->mColorCount].mColor.b = fn_800DC288(csv.fn_8005B9CC());
-            parts->mColors[parts->mColorCount].mColor.a = 0.0f;
+            this->mColors[this->mColorCount].mColor.r = fn_800DC288(csv.fn_8005B9CC());
+            this->mColors[this->mColorCount].mColor.g = fn_800DC288(csv.fn_8005B9CC());
+            this->mColors[this->mColorCount].mColor.b = fn_800DC288(csv.fn_8005B9CC());
+            this->mColors[this->mColorCount].mColor.a = 0.0f;
             const char* slot = csv.fn_8005B9CC();
-            parts->mColors[parts->mColorCount].mSlot = -1;
+            this->mColors[this->mColorCount].mSlot = -1;
             for (int k = 0; k < 8; k++) {
                 if (*slot == *sColorSlots[k]) {
-                    parts->mColors[parts->mColorCount].mSlot = k;
+                    this->mColors[this->mColorCount].mSlot = k;
                     break;
                 }
             }
-            parts->mColors[parts->mColorCount].mEnable = atoi(csv.fn_8005B9CC()) != 0;
+            this->mColors[this->mColorCount].mEnable = atoi(csv.fn_8005B9CC()) != 0;
             const char* mode = csv.fn_8005B9CC();
             if (*mode == '1') {
-                parts->mColors[parts->mColorCount].m52 = 1;
+                this->mColors[this->mColorCount].m52 = 1;
             } else if (*mode == '2') {
-                parts->mColors[parts->mColorCount].m52 = 2;
+                this->mColors[this->mColorCount].m52 = 2;
             } else {
-                parts->mColors[parts->mColorCount].m52 = 0;
+                this->mColors[this->mColorCount].m52 = 0;
             }
-            parts->mColorCount++;
+            this->mColorCount++;
         } else if (strcmp(field, "hide") == 0) {
-            OptionHide_unk* hide = &parts->mHides[parts->mHideCount];
+            OptionHide_unk* hide = &this->mHides[this->mHideCount];
             hide->mName = csv.fn_8005B9CC();
             hide->mCount = 0;
             for (;;) {
-                int index = FindPart_unk(parts, csv.fn_8005B9CC());
+                int index = FindPart_unk(this, csv.fn_8005B9CC());
                 if (index < 0) {
                     break;
                 }
                 hide->mParts[hide->mCount++] = index;
             }
-            parts->mHideCount++;
+            this->mHideCount++;
         } else if (strcmp(field, "base_hide") == 0) {
-            OptionHide_unk* hide = &parts->mBaseHides[parts->mBaseHideCount];
+            OptionHide_unk* hide = &this->mBaseHides[this->mBaseHideCount];
             hide->mName = csv.fn_8005B9CC();
             hide->mCount = 0;
             for (;;) {
-                int index = FindPart_unk(parts, csv.fn_8005B9CC());
+                int index = FindPart_unk(this, csv.fn_8005B9CC());
                 if (index < 0) {
                     break;
                 }
                 hide->mParts[hide->mCount++] = index;
             }
-            parts->mBaseHideCount++;
+            this->mBaseHideCount++;
         }
     } while (csv.fn_8005BBF8() != 0);
 }
@@ -294,9 +293,9 @@ extern "C" void fn_8020CC64(atn::Model* model, OptionParts_unk* parts, OptionCol
 }
 
 // inferred: index of the option part with the hash of a name, -1 if none
-extern "C" int fn_8020D608(OptionParts_unk* parts, unsigned int hash) {
-    for (int i = 0; i < parts->mPartCount; i++) {
-        unsigned int h = fn_800DC6B4(parts->mParts[i].mName.c_str());
+int OptionParts_unk::fn_8020D608(unsigned int hash) {
+    for (int i = 0; i < this->mPartCount; i++) {
+        unsigned int h = fn_800DC6B4(this->mParts[i].mName.c_str());
         if (h == hash) {
             return i;
         }
@@ -339,10 +338,10 @@ extern "C" void fn_8020D688() {
         sLevels = new ((MemoryTag)1, "", "", 0) OptionLevelTable_unk;
     }
     unsigned long size;
-    void* data = fn_8046DC5C(lbl_8087F518, "database/cosedit/option/option_parts.csv", &size, 0x20);
+    void* data = lbl_8087F518->fn_8046DC5C("database/cosedit/option/option_parts.csv", &size, 0x20);
     int textSize;
     void* text =
-        fn_8046DC5C(lbl_8087F518, "database/cosedit/option/option_parts_name_xx.u16", (unsigned long*)&textSize, 0x20);
+        lbl_8087F518->fn_8046DC5C("database/cosedit/option/option_parts_name_xx.u16", (unsigned long*)&textSize, 0x20);
     atn::Csv csv((const char*)data, size);
     atn::CsvU csvu((const wchar_t*)text, textSize / 2);
     while (csv.fn_8005BBF8() != 0) {
@@ -373,8 +372,8 @@ extern "C" void fn_8020D688() {
         }
         list->mCount++;
     }
-    fn_8046DD20(lbl_8087F518, data);
-    fn_8046DD20(lbl_8087F518, text);
+    lbl_8087F518->fn_8046DD20(data);
+    lbl_8087F518->fn_8046DD20(text);
 }
 
 extern "C" OptionLevelList_unk* fn_8020DB18(int letter, int slot) {
@@ -395,7 +394,7 @@ extern "C" void fn_8020DB58() {
         char path[0x100];
         sprintf(path, "database/cosedit/option/pc_set_%c_level.csv", sLetters[i]);
         unsigned long size;
-        void* data = fn_8046DC5C(lbl_8087F518, path, &size, 0x20);
+        void* data = lbl_8087F518->fn_8046DC5C(path, &size, 0x20);
         atn::Csv csv((const char*)data, size);
         while (csv.fn_8005BBF8() != 0) {
             const char* field = csv.fn_8005B9CC();
@@ -430,7 +429,7 @@ extern "C" void fn_8020DB58() {
                 row = 0;
             }
         }
-        fn_8046DD20(lbl_8087F518, data);
+        lbl_8087F518->fn_8046DD20(data);
     }
 }
 
@@ -450,7 +449,7 @@ static inline bool* GetSets_unk(int level, int letter, int slot) {
 
 // inferred: sets the level of the option parts from the name of a costume model
 // ("pcXXXX_YY<slot>_<letter>..._<level>")
-extern "C" void fn_8020DE0C(OptionParts_unk* parts, const char* name) {
+void OptionParts_unk::fn_8020DE0C(const char* name) {
     int length = strlen(name);
     int level = -1;
     int letter = -1;
@@ -476,6 +475,6 @@ extern "C" void fn_8020DE0C(OptionParts_unk* parts, const char* name) {
     }
     bool* sets = GetSets_unk(level, letter, slot);
     if (sets != 0) {
-        parts->SetLevels_unk(sets);
+        this->SetLevels_unk(sets);
     }
 }

@@ -1,4 +1,5 @@
 #include "atn/GXDecl.h"
+#include "atn/GraphicsDevice.h"
 #include "atn/Memory.h"
 #include "math/Vec.h"
 #include "atn/RenderManager.h"
@@ -52,8 +53,6 @@ namespace atn {
 struct GraphicsDevice_unk;
 }
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
-extern "C" void fn_80076760(atn::GraphicsDevice_unk* rs, int state, int value);
-extern "C" void fn_800761A8(atn::GraphicsDevice_unk* rs);
 // inferred: ray test against the map (start, end, hit), returns nonzero on hit
 extern "C" int fn_8004ECC0(void* map, atn::Vector3* hit, const atn::Vector3* start, const atn::Vector3* end,
                            unsigned int mask, void* arg5, int arg6);
@@ -132,11 +131,11 @@ void fn_800B1C44(Rain* rain, RenderManager* camera) {
         return;
     }
     atn::GraphicsDevice_unk* rs = lbl_8087EEE0;
-    fn_80076760(rs, 8, 1);
-    fn_80076760(rs, 9, 2);
-    fn_80076760(rs, 10, 0);
-    fn_80076760(rs, 6, 0);
-    fn_800761A8(rs);
+    rs->fn_80076760(8, 1);
+    rs->fn_80076760(9, 2);
+    rs->fn_80076760(10, 0);
+    rs->fn_80076760(6, 0);
+    rs->fn_800761A8();
     GXClearVtxDesc();
     GXSetVtxAttrFmt(0, 9, 1, 4, 0);
     GXSetVtxDesc(9, 1);

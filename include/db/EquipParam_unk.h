@@ -10,6 +10,7 @@ extern "C" void* memset(void* dst, int c, unsigned long n);
 
 // inferred: one row of /boot/equip_param.csv (0x10C bytes)
 struct EquipParamEntry_unk : public StatusParam_unk {
+    void fn_80212C34(const EquipParamEntry_unk*, int);
     EquipParamEntry_unk()
         : mKind(5), mId(0), mBC(0), mE0(0) {
         memset(mAC, 0, sizeof(mAC));

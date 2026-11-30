@@ -30,12 +30,7 @@ extern "C" void fn_80088AF4(void* group, const char* name, RsColor_unk* value, f
 extern "C" void fn_80088FAC(void* group, const char* name, RsColor_unk* value, float min, float max, float step,
                             void* func, void* arg); // inferred: color (rgb)
 
-// inferred: owner of the debug menu (lbl_8087EF10; menu at 0x10)
-struct RsDebug_unk {
-    unsigned char m00[0x10];
-    unsigned char m10[1];
-};
-extern "C" RsDebug_unk* lbl_8087EF10;
+#include "atn/Mindows_unk.h" // inferred: the debug menu (lbl_8087EF10; its root at 0x10)
 
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 
@@ -78,7 +73,7 @@ atn::RenderConfig::RenderConfig()
     mDof.mHeight = lbl_8087EEE0->mHeight / 2;
     void* root;
     if (m000 == 0 && lbl_8087EF10 != 0) {
-        root = m000 = fn_8008937C(&lbl_8087EF10->m10, "Render");
+        root = m000 = fn_8008937C(&lbl_8087EF10->mRoot, "Render");
     } else {
         root = 0;
     }
@@ -486,15 +481,12 @@ void GammaParams_unk::fn_800BC328(RsCsv_unk* csv) {
 }
 
 // inferred: draw sort key of a model (called by atn/ModelDraw_unk): 6 low bits of m04, bits 4-26
-// of the address of m08 and the priority (m08->m44) in the top 4 bits; names invented
-struct RsSortObj_unk {
-    unsigned char m00[0x44];
-    int m44;
-};
+// of the address of the material m08 and its sort mode (m08->m44) in the top 4 bits; names invented
+#include "atn/Material_unk.h"
 struct RsSortKey_unk {
     unsigned int mKey;
     unsigned int m04;
-    RsSortObj_unk* m08;
+    Material_unk* m08;
 };
 extern "C" void fn_800BC438(RsSortKey_unk* k) {
     k->mKey = ((((unsigned int)k->m08 >> 4) & 0x7FFFFF) << 6) | (k->m04 & 0x3F);

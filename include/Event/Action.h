@@ -15,6 +15,11 @@ typedef Sequence EventManager_unk; // inferred: the event manager of the actions
 // inferred: action of a channel (0x40 bytes, vtable 0x80793AB0, defined in Event/Node)
 // inferred: parameter of an action (8 bytes)
 struct ActionParam_unk {
+    inline int fn_802245B8();
+    inline float fn_80224600();
+    inline int fn_80224608();
+    inline int fn_80224610();
+
     // inferred: the value read for different uses (four weak copies with the same code in
     // Event/ActionActorPosition: 0x80551D28, 0x80551D6C, 0x80551D88, 0x80552024; not templates, which
     // would be emitted after the other weak copies); names invented
@@ -45,6 +50,13 @@ struct ActionKey_unk {
 
 class Action : public Node {
 public:
+    inline int fn_802239F8();
+    inline int fn_80223A00();
+    inline int fn_80223A08();
+    inline int fn_80223EB8();
+    inline int fn_80223EC0();
+    inline ActionParam_unk* fn_802245C0(const char*);
+
     Action(Channel* channel, int index); // 0x80537708
     virtual ~Action();                   // 0x8053A40C
     virtual void vf0C(int n, int value); // 0x8053A3CC: inferred: sets the value of parameter n

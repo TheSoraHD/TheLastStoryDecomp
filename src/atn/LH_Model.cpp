@@ -53,7 +53,7 @@ public:
 
 LoadModel::~LoadModel() {
     for (unsigned int i = 0; i < mTextures.mSize; i++) {
-        fn_80076F88(lbl_8087EEE0, mTextures.mData[i]);
+        lbl_8087EEE0->fn_80076F88(mTextures.mData[i]);
     }
 }
 
@@ -278,7 +278,7 @@ void LoadModel::fn_80474F0C(ModelData_unk* model) {
         fmt.mList[n] = f;
         desc.mList[vd->mCount].attr = 0xFF;
         desc.mList[vd->mCount].type = 0;
-        mTextures[i] = fn_80076C44(lbl_8087EEE0, VtxFormat_unk(desc, fmt));
+        mTextures[i] = lbl_8087EEE0->fn_80076C44(VtxFormat_unk(desc, fmt));
     }
 }
 

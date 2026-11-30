@@ -94,7 +94,7 @@ inline void WarLionPath_unk::Reset_unk() {
 struct WarLionRes_unk {
     void* Load(const char* name) {
         if (mRes == 0 && lbl_8087EF10 != 0) {
-            mRes = fn_8008937C(lbl_8087EF10->m10, name);
+            mRes = fn_8008937C(&lbl_8087EF10->mRoot, name);
             return mRes;
         }
         return 0;

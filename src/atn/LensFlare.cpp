@@ -1,4 +1,5 @@
 #include "atn/GraphicsDevice.h"
+#include "atn/Camera_unk.h"
 #include "atn/RenderSetting_unk.h"
 #include "atn/LensFlare.h"
 #include "atn/GXDecl.h"
@@ -39,12 +40,8 @@ extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 
 
-extern "C" void fn_8006FEBC(atn::AABB_unk* screen, const atn::AABB_unk* box);     // inferred: projects a box
 
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
-extern "C" void fn_80076760(atn::GraphicsDevice_unk* rs, int index, int value); // inferred: sets a render state
-extern "C" void fn_80072914(atn::GraphicsDevice_unk* rs, int mode);
-extern "C" void fn_800761A8(atn::GraphicsDevice_unk* rs);                     // inferred: sends the render states
 
 // inferred: screen limits and alpha range (globals of another file)
 extern "C" float lbl_8087D740;
@@ -161,7 +158,7 @@ void LensFlare::vf10(RenderManager* arg) {
     atn::Sphere sphere;
     sphere.mCenter = mPos;
     sphere.mRadius = m14;
-    if (fn_8004FF58(&camera->mCamera.mFrustum, &sphere)) {
+    if (camera->mCamera.mFrustum.fn_8004FF58(&sphere)) {
         float r = sphere.mRadius;
         atn::AABB_unk box;
         box.mMin = sphere.mCenter - Vector3(r, r, r);
@@ -169,7 +166,7 @@ void LensFlare::vf10(RenderManager* arg) {
         float visible = atn::RenderManager::instance_->fn_800C169C(&box);
         if (visible != 0.0f) {
             atn::AABB_unk screen;
-            fn_8006FEBC(&screen, &box);
+            screen.fn_8006FEBC(&box);
             float width = lbl_8087EEE0->mWidth;
             float height = lbl_8087EEE0->mHeight;
             float area = (screen.mMin.x - screen.mMax.x) * (screen.mMin.y - screen.mMax.y);
@@ -252,10 +249,10 @@ void LensFlare::fn_80078938(float alpha) {
     GXSetVtxAttrFmt(0, 0xB, 1, 5, 0);
     GXSetVtxAttrFmt(0, 0xD, 1, 4, 0);
     atn::GraphicsDevice_unk* rs = lbl_8087EEE0;
-    fn_80076760(rs, 8, 0);
-    fn_80076760(rs, 9, 7);
-    fn_80076760(rs, 10, 0);
-    fn_80072914(lbl_8087EEE0, 1);
+    rs->fn_80076760(8, 0);
+    rs->fn_80076760(9, 7);
+    rs->fn_80076760(10, 0);
+    lbl_8087EEE0->fn_80072914(1);
     Matrix3x4 identity(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f);
     GXLoadPosMtxImm(identity.m, 0);
     GXSetCurrentMtx(0);
@@ -267,11 +264,11 @@ void LensFlare::fn_80078938(float alpha) {
     Vector3 axisX(1.0f, 0.0f, 0.0f);
     Vector3 center(0.5f * width, 0.5f * height, 1.0f);
     Vector3 toSun(screen.x - center.x, screen.y - center.y, 0.0f);
-    fn_800761A8(lbl_8087EEE0);
+    lbl_8087EEE0->fn_800761A8();
     for (unsigned int i = 0; i < mElems.mCount; i++) {
         LensFlareElem* e = &mElems[i];
         if (e->m00 != 0) {
-            fn_800763C0(lbl_8087EEE0, 0, &m20[e->m00 - 1]);
+            lbl_8087EEE0->fn_800763C0(0, &m20[e->m00 - 1]);
             float aspect = height / width;
             Vector3 right(axisY.x * e->m04, axisY.y * e->m04 * aspect, axisY.z * e->m04);
             Vector3 up = axisX * e->m04;

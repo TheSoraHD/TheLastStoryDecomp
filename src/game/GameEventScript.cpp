@@ -149,7 +149,6 @@ extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes a task
 // inferred: adds an item (as in game/BattleResult.cpp)
-extern "C" int fn_80444020(Inventory* party, int item, int a, int b, void* c, int d, int* outA, int* outB, int* outC);
 extern "C" int rand();
 extern "C" int atoi(const char* s);
 extern "C" int sprintf(char* buf, const char* format, ...);
@@ -157,7 +156,6 @@ struct Pad_unk;
 extern "C" Pad_unk* lbl_8087EF70;                                     // inferred: pad input
 extern "C" int fn_800A555C(void* pad, int port, int button);       // inferred: button triggered
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-extern "C" void fn_8044441C(Inventory* inv, int id, int num); // inferred: removes items
 extern "C" float PSVECSquareMag(const atn::Vector3* v);
 // inferred: squared length (name invented)
 static inline float SqLength_unk(const atn::Vector3& v) {
@@ -222,7 +220,6 @@ static inline void SetTeamMode_unk(TeamAI_unk* team, int mode) {
         }
     }
 }
-extern "C" void fn_8036E6D4(GameTask* task, int type, int sub, int arg); // inferred: opens a menu of the town
 // inferred: view of the commands that name a motion of a character (names invented)
 // inferred: view of the commands that name a sound (names invented)
 struct ScriptSoundArgs_unk : public ScriptCmd_unk {
@@ -261,10 +258,7 @@ struct ScriptMotionArgs_unk : public ScriptCmd_unk {
     int m34;          // inferred: flags (bit 0: wait)
 };
 extern "C" const char* const lbl_8074EF78[];
-extern "C" void fn_8036F268(GameTask* field, int type, int id, int subId, int entry, int a, void* b, int reason,
-                            int arg9); // inferred: changes the map (game/NewCampPartsMapSelect.cpp)
 extern "C" int lbl_8087D990; // inferred: last save slot (-1: none)
-extern "C" int fn_804444E8(Inventory* inv, int id); // inferred: number of items
 
 #include "game/CampSaveLoad.h"
 extern "C" PlayerManager* lbl_8087F8A0; // inferred: UI sound names (SE_UICOM_001...)
@@ -2506,7 +2500,7 @@ void GameEventScript::fn_8039D274(ScriptResult_unk& result, const ScriptCmd_unk*
                 GameBgm::sInstance->fn_8037D3E8(0, 4, 30);
             }
         } else {
-            fn_8046ECDC(lbl_8087F518, 0);
+            lbl_8087F518->fn_8046ECDC(0);
         }
     }
     result.mNext = NextCmd_unk(cmd);
@@ -2595,7 +2589,7 @@ void GameEventScript::fn_8039D4C4(ScriptResult_unk& result, const ScriptCmd_unk*
 
 void GameEventScript::fn_8039D930(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
     const ScriptArgs_unk* args = static_cast<const ScriptArgs_unk*>(cmd);
-    fn_8036F268(lbl_8087F430, args->m08, args->m0C, args->m10, args->m14, args->m18, 0, 0x12, 0);
+    lbl_8087F430->fn_8036F268(args->m08, args->m0C, args->m10, args->m14, args->m18, 0, 0x12, 0);
     result = ScriptResult_unk(0, 1);
 }
 
@@ -4334,7 +4328,7 @@ void GameEventScript::fn_803A3FFC(ScriptResult_unk& result, const ScriptCmd_unk*
     }
     Inventory::instance_->mDB0C = 0;
     if ((args->m14 & 1) == 1) {
-        fn_8044441C(Inventory::instance_, item, ScriptValue_unk(args->m0C, args->m10));
+        (Inventory::instance_)->fn_8044441C(item, ScriptValue_unk(args->m0C, args->m10));
     } else {
         int full = 1;
         Inventory::instance_->AddItem(item, ScriptValue_unk(args->m0C, args->m10), 0, 1, &full, 1, 1);
@@ -4362,7 +4356,7 @@ void GameEventScript::fn_803A4400(ScriptResult_unk& result, const ScriptCmd_unk*
 void GameEventScript::fn_803A4474(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
     const ScriptArgs_unk* args = static_cast<const ScriptArgs_unk*>(cmd);
     if (args->m0C == 0) {
-        int count = fn_804444E8(Inventory::instance_, args->m08);
+        int count = (Inventory::instance_)->fn_804444E8(args->m08);
         fn_8039BF04(args->m10, args->m14, 0, 0, count);
     }
     result.SetNext_unk(cmd);
@@ -5196,7 +5190,7 @@ void GameEventScript::fn_803A6B9C(ScriptResult_unk& result, const ScriptCmd_unk*
         int a;
         int b;
         int c;
-        if (fn_80444020(Inventory::instance_, args->m08, 1, -1, 0, 0, &a, &b, &c) != 0) {
+        if ((Inventory::instance_)->fn_80444020(args->m08, 1, -1, 0, 0, &a, &b, &c) != 0) {
             lbl_8087F490->fn_803E5E64(a, b, c);
             fn_800C31F4(lbl_8074EF78[4], 0, -1, 1.0f);
         }
@@ -5425,7 +5419,7 @@ void GameEventScript::fn_803A7CC0(ScriptResult_unk& result, const ScriptCmd_unk*
         if (args->m08 == 3) {
             lbl_8087F430->fn_8036EA04();
         } else if (args->m08 != 5) {
-            fn_8036E6D4(lbl_8087F430, args->m08, args->m0C, args->m14);
+            lbl_8087F430->fn_8036E6D4(args->m08, args->m0C, args->m14);
         }
     }
     result.mWait = 1;
@@ -6265,7 +6259,7 @@ void GameEventScript::fn_803A9DBC(ScriptResult_unk& result, const ScriptCmd_unk*
             int a;
             int b;
             int c;
-            got = fn_80444020(Inventory::instance_, args->m24, 1, -1, 0, 0, &a, &b, &c);
+            got = (Inventory::instance_)->fn_80444020(args->m24, 1, -1, 0, 0, &a, &b, &c);
             if (got != 0) {
                 lbl_8087F490->fn_803E5E64(a, b, c);
             }

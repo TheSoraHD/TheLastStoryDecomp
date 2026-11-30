@@ -8,43 +8,18 @@
 #include "math/Vec.h"
 
 // Minimal declarations of the NW4R classes used here (the game build does not include the NW4R
-// headers). LinkListImpl::Insert/Erase return an iterator in NW4R; the result is unused here and
-// the mangled names do not include it.
+// headers).
+#include "nw4r/math/VEC3.h"
+
 namespace nw4r {
 namespace math {
-struct VEC3;
 struct MTX34;
 } // namespace math
 } // namespace nw4r
 
+#include "nw4r/ut/LinkList.h"
+
 namespace nw4r {
-namespace db {
-void Panic(const char* file, int line, const char* fmt, ...);
-} // namespace db
-
-namespace ut {
-struct LinkListNode {
-    LinkListNode* mNext;
-    LinkListNode* mPrev;
-};
-namespace detail {
-class LinkListImpl {
-public:
-    class Iterator {
-    public:
-        explicit Iterator(LinkListNode* p) : mPointer(p) {}
-        LinkListNode* mPointer;
-    };
-    ~LinkListImpl();
-    Iterator GetEndIter() { return Iterator(&mEndNode); }
-    void Insert(Iterator it, LinkListNode* p);
-    void Erase(LinkListNode* p);
-
-    unsigned int mSize; // u32 of NW4R
-    LinkListNode mEndNode;
-};
-} // namespace detail
-} // namespace ut
 
 namespace snd {
 enum AuxBus { AUX_A, AUX_B, AUX_C };
@@ -150,7 +125,9 @@ public:
     void SetMaxVolumeDistance(float distance);
     void SetUnitDistance(float distance);
 
-    unsigned char m00[0x64];
+    unsigned char m00[0x30];
+    atn::Vector3 mPosition;     // 0x30 (atn/Sound3dEngine.cpp)
+    unsigned char m3C[0x28];
     ut::LinkListNode mLinkNode; // 0x64
 };
 
@@ -172,7 +149,8 @@ public:
     unsigned char m00[0x60];
     void* mUserParam_unk;   // 0x60
     atn::Vector3 mPosition; // 0x64
-    unsigned char m70[0x80 - 0x70];
+    atn::Vector3 mVelocity; // 0x70 (atn/Sound3dEngine.cpp)
+    unsigned char m7C[0x80 - 0x7C];
     int mStartOffset_unk;   // 0x80
 };
 
@@ -492,6 +470,7 @@ typedef nw4r::snd::WaveSoundHandle WaveSoundHandle_unk;
 
 class SoundCore {
 public:
+    void fn_800CE9A4(float, float, float, float, float);
     SoundCore();
     virtual ~SoundCore();
     bool fn_800C8278() const;

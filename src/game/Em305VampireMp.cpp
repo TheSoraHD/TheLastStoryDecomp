@@ -51,19 +51,7 @@ extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn:
                            unsigned int mask, void* ignore, int arg7); // inferred: ray test
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 
-// inferred: float color converted to GXColor (as in game/GimmickCommon.cpp)
-struct ColorF_unk {
-    ColorF_unk() {}
-    GXColor ToGX() const {
-        GXColor c;
-        c.r = (unsigned char)(255.0f * r);
-        c.g = (unsigned char)(255.0f * g);
-        c.b = (unsigned char)(255.0f * b);
-        c.a = (unsigned char)(255.0f * a);
-        return c;
-    }
-    float r, g, b, a;
-};
+#include "atn/ColorF_unk.h"
 
 // inferred: names invented
 inline float HpRatio_unk(CharaStatus* status) {

@@ -1,4 +1,5 @@
 #include "game/NewCampTask.h"
+#include "atn/LoadManager.h"
 #include "db/MemberList_unk.h"
 #include "atn/XsfCurveSet_unk.h"
 #include "game/GameTask.h"
@@ -42,9 +43,7 @@ extern "C" atn::SoundRef fn_80117228(int id); // inferred: plays a system sound 
 extern "C" GameTask* lbl_8087F430;
 class TownTask;
 extern "C" TownTask* lbl_8087FA20; // inferred: town task
-struct Xsca_unk {
-    XsfCurveSet_unk* fn_805BDCBC(unsigned int index);
-};
+#include "atn/Xsca_unk.h"
 
 struct Pad_unk;
 extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
@@ -67,7 +66,6 @@ static std::vector<NewCampElem_unk> sElems_unk; // inferred: cleared by the cons
 static NewCampPair_unk sNullPair; // inferred: returned by fn_80530384 for a missing id
 
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
-extern "C" float fn_80076FF8(atn::GraphicsDevice_unk* device); // inferred: screen aspect ratio
 inline atn::GraphicsDevice_unk* GetGraphics_unk() {
     return lbl_8087EEE0;
 }
@@ -96,8 +94,8 @@ NewCampTask::NewCampTask(atn::Task* parent)
     m134C.fn_80470364("/preload/camp.pk", 0, 0, 1);
     sElems_unk.clear();
     m1344.vf0C("database/camp/camp_font_conf.csv");
-    fn_8052ACC8(&mCamera, fn_80076FF8(GetGraphics_unk()));
-    if (fn_80076FF8(GetGraphics_unk()) < 1.5f) {
+    fn_8052ACC8(&mCamera, (GetGraphics_unk())->fn_80076FF8());
+    if ((GetGraphics_unk())->fn_80076FF8() < 1.5f) {
         m136C = 1;
         fn_8052ACC8(&mCamera, 1.3333334f);
     }
@@ -136,7 +134,6 @@ namespace atn {
 class Loader;
 }
 atn::Loader* ResMgr_unk(); // inferred: loader of the game (lbl_8087F518)
-extern "C" void fn_8046ECDC(atn::Loader* loader, int show); // inferred: shows the loading screen
 // inferred: debug menu (atn/MindowsCommon.h; arguments in the order of game/NewCampPartsBase.cpp)
 extern "C" void fn_80087994(void* group, const char* name, int* value, void* func, void* arg); // AddBool
 extern "C" void fn_80087E9C(void* group, const char* name, void* value, float min, float max, float step, void* func,
@@ -159,7 +156,7 @@ extern "C" atn::RenderConfig* fn_802F0990();
 // (auto-inline candidate) the function is over the inlining budget (R3) as in the original and calls the reset,
 // the gamma accessor, ResHandle::Load and the vector accessors out of line (it was 33% before)
 int NewCampTask::vf0C() {
-    fn_8046ECDC(ResMgr_unk(), 0);
+    (ResMgr_unk())->fn_8046ECDC(0);
     if (m60 == 0) {
         m60 = 1;
     } else if (m60 == 1) {
@@ -373,8 +370,8 @@ extern "C" inline void fn_8052C674(CharaStatus* status) {
 extern "C" inline NpcTask* fn_8052C990(NpcManager* mgr) {
     return mgr->mHead;
 }
-extern "C" inline void* fn_8052C680(NewCampPartsBase* parts) {
-    return parts->m5C.fn_804786F8();
+inline void* NewCampPartsBase::fn_8052C680() {
+    return this->m5C.fn_804786F8();
 }
 // inferred: point of the camera curves at `time` (channels x, y, z and the target channels)
 extern "C" inline atn::Vector3 fn_8052C688(XsfCurveSet_unk* curves, float time) {
@@ -387,12 +384,12 @@ extern "C" inline atn::Vector3 fn_8052C6A4(XsfCurveSet_unk* curves, float time) 
     curves->fn_805BF410(time, &v.x, 7, 8, 9);
     return v;
 }
-extern "C" inline void fn_8052C6C0(atn::RenderManager* rm) {
-    rm->m554 = 1;
+inline void atn::RenderManager::fn_8052C6C0() {
+    this->m554 = 1;
 }
 // inferred: second camera of the render manager (m558)
-extern "C" inline void fn_8052C6CC(atn::RenderManager* rm, const atn::Camera* camera) {
-    rm->m558 = *camera;
+inline void atn::RenderManager::fn_8052C6CC(const atn::Camera* camera) {
+    this->m558 = *camera;
 }
 // inferred: weak copy before fn_8052C108 (first used by vf10 in the original)
 extern "C" inline int fn_8052C0E8(SetConfig* config) {
@@ -486,7 +483,7 @@ void NewCampTask::fn_8052C108(NewCampOpen_unk* open) {
     mB1C.fn_8052E1A0();
     m468.fn_8052FA44();
     atn::Vector3 ofs(m136C != 0 ? m1370 : atn::Vector3(0.0f, 0.0f, 0.0f));
-    XsfCurveSet_unk* curves = ((Xsca_unk*)fn_8052C680((NewCampPartsBase*)mStatus))->fn_805BDCBC(0);
+    XsfCurveSet_unk* curves = ((Xsca_unk*)((NewCampPartsBase*)mStatus)->fn_8052C680())->fn_805BDCBC(0);
     m11FC = fn_8052C688(curves, 0.0f);
     m1208 = fn_8052C6A4(curves, 0.0f);
     mCamera.SetPosition(m11FC + ofs);
@@ -495,8 +492,8 @@ void NewCampTask::fn_8052C108(NewCampOpen_unk* open) {
     mCamera.fn_8004B378();
     fn_8008B964()->SetCamera_unk(mCamera);
     m260 = mCamera;
-    fn_8052C6C0(fn_8008B964());
-    fn_8052C6CC(fn_8008B964(), &m260);
+    (fn_8008B964())->fn_8052C6C0();
+    (fn_8008B964())->fn_8052C6CC(&m260);
     ((DamageEffectParam_unk*)&m130C[0x1310 - 0x130C])->mEnabled = 1;
     fn_802F0990()->SetDamage_unk(*(DamageEffectParam_unk*)&m130C[0x1310 - 0x130C]);
     if (mOpen.mMenu != 0) {
@@ -527,7 +524,6 @@ void NewCampTask::fn_8052C9C4() {
     m5C = 0;
 }
 
-extern "C" void fn_8036E624(GameTask* task); // inferred: defined in game/GameTask.cpp
 extern "C" int fn_800CB58C(atn::SoundRef* sound);                     // inferred: the sound is playing
 extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int detach); // inferred: stops the sound
 
@@ -546,7 +542,7 @@ extern "C" inline void fn_8052D3D0(atn::RenderConfig* settings, const MotionBlur
 // original since the operator= of std::vector is defined (std/vector_assign.h)
 void NewCampTask::fn_8052CA6C() {
     if (lbl_8087F430 != 0) {
-        fn_8036E624((GameTask*)lbl_8087F430);
+        ((GameTask*)lbl_8087F430)->fn_8036E624();
     }
     mB1C.fn_8052FA44();
     mTop->vf28();
@@ -577,11 +573,11 @@ void* GetPad_unk();
 // inferred: end of the lerp of the camera path (passed by address to fn_800F8524); name invented
 static float sCamPathEnd_unk = 1.0f;
 // inferred: offsets of the camera of the parts (m64: 4:3 screen, m70: 16:9)
-extern "C" inline atn::Vector3 fn_8052DEA4(NewCampPartsBase* parts) {
-    return parts->m64;
+inline atn::Vector3 NewCampPartsBase::fn_8052DEA4() {
+    return this->m64;
 }
-extern "C" inline atn::Vector3 fn_8052DEB8(NewCampPartsBase* parts) {
-    return parts->m70;
+inline atn::Vector3 NewCampPartsBase::fn_8052DEB8() {
+    return this->m70;
 }
 extern "C" inline float fn_8052DECC(XsfCurveSet_unk* curves) {
     return curves->mEnd;
@@ -603,7 +599,7 @@ void NewCampTask::fn_8052D468() {
     target += *camera.GetPosition_unk();
     camera.SetTarget_unk(target);
     camera.fn_8004B378();
-    fn_8052C6CC(fn_8008B964(), &camera);
+    (fn_8008B964())->fn_8052C6CC(&camera);
     MotionBlurParam_unk blur(*fn_8052D3C8(fn_802F0990()));
     blur.mEnabled = 0;
     fn_8052D3D0(fn_802F0990(), blur);
@@ -623,8 +619,8 @@ void NewCampTask::fn_8052D468() {
             m12F8 = atn::Lerp_unk<atn::Vector3>(m12F8, m12E0, 0.3f);
         }
         if (m11F8 == 0) {
-            atn::Vector3 parts((m136C != 0 && m11F0 != 0) ? fn_8052DEA4(m11F0) : lbl_807C7030);
-            parts += (m136C == 0 && m11F0 != 0) ? fn_8052DEB8(m11F0) : lbl_807C7030;
+            atn::Vector3 parts((m136C != 0 && m11F0 != 0) ? m11F0->fn_8052DEA4() : lbl_807C7030);
+            parts += (m136C == 0 && m11F0 != 0) ? m11F0->fn_8052DEB8() : lbl_807C7030;
             mCamera.SetPosition(m11FC + m12EC + ofs + parts);
             mCamera.SetTarget_unk(m1208 + m12F8 + ofs + parts);
         } else if (m11F8 == 1 && m454 != 0) {
@@ -632,10 +628,10 @@ void NewCampTask::fn_8052D468() {
             XsfCurveSet_unk* curves = ((Xsca_unk*)m454)->fn_805BDCBC(0);
             m11FC = fn_8052C688(curves, m458);
             m1208 = fn_8052C6A4(curves, m458);
-            atn::Vector3 cur((m136C != 0 && m11F0 != 0) ? fn_8052DEA4(m11F0) : lbl_807C7030);
-            atn::Vector3 prev((m136C != 0 && m11F4 != 0) ? fn_8052DEA4(m11F4) : lbl_807C7030);
-            cur += (m136C == 0 && m11F0 != 0) ? fn_8052DEB8(m11F0) : lbl_807C7030;
-            prev += (m136C == 0 && m11F4 != 0) ? fn_8052DEB8(m11F4) : lbl_807C7030;
+            atn::Vector3 cur((m136C != 0 && m11F0 != 0) ? m11F0->fn_8052DEA4() : lbl_807C7030);
+            atn::Vector3 prev((m136C != 0 && m11F4 != 0) ? m11F4->fn_8052DEA4() : lbl_807C7030);
+            cur += (m136C == 0 && m11F0 != 0) ? m11F0->fn_8052DEB8() : lbl_807C7030;
+            prev += (m136C == 0 && m11F4 != 0) ? m11F4->fn_8052DEB8() : lbl_807C7030;
             atn::Vector3 parts = atn::Lerp_unk<atn::Vector3>(prev, cur, m458 / fn_8052DECC(curves));
             mCamera.SetPosition(m11FC + m12EC + ofs + parts);
             mCamera.SetTarget_unk(m1208 + m12F8 + ofs + parts);
@@ -742,7 +738,7 @@ void NewCampView_unk::fn_8052E1A0() {
     mScene = *atn::RenderManager::instance_->fn_800C16B4();
     mCamera = atn::RenderManager::instance_->mCamera;
     mShadow = fn_802F0990()->m104;
-    *(RsColor_unk*)m238 = fn_802F0990()->m03C;
+    mColor = fn_802F0990()->m03C;
     mBloom = fn_802F0990()->m054;
     mDof = fn_802F0990()->mDof;
     mColorMatrix = fn_802F0990()->m324;
@@ -754,7 +750,7 @@ void NewCampView_unk::fn_8052E1A0() {
 void NewCampView_unk::fn_8052FA44() {
     *atn::RenderManager::instance_->fn_800C16B4() = mScene;
     atn::RenderManager::instance_->SetCamera_unk(mCamera);
-    fn_802F0990()->m03C = *(RsColor_unk*)m238; // inferred: clear color
+    fn_802F0990()->m03C = mColor; // inferred: clear color
     fn_802F0990()->mDof = mDof;
     fn_802F0990()->m054 = mBloom;
     fn_802F0990()->m104 = mShadow;

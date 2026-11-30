@@ -1,4 +1,6 @@
 #include "atn/Csv.h"
+#include "atn/Font_unk.h"
+#include "atn/LoadManager.h"
 #include "atn/Memory.h"
 
 extern "C" int strcmp(const char* a, const char* b);
@@ -15,15 +17,12 @@ namespace atn {
 class Font_unk;
 }
 extern "C" atn::Font_unk* lbl_8087EEC8;
-extern "C" int fn_8006F420(void* font, char* dst, const wchar_t* src, int size);
 
 // inferred: resource manager (lbl_8087F518): loads a whole file / releases it
 namespace atn {
 class Loader;
 }
 extern "C" atn::Loader* lbl_8087F518;
-extern "C" void* fn_8046DC5C(atn::Loader* mgr, const char* path, unsigned long* size, int align);
-extern "C" void fn_8046DD20(atn::Loader* mgr, void* data);
 
 #include "db/PaletteTable_unk.h"
 
@@ -98,7 +97,7 @@ extern "C" void fn_8020B2BC() {
         char path[0x100];
         sprintf(path, "database/cosedit/palette/db_palette_id_table.csv");
         unsigned long size;
-        void* data = fn_8046DC5C(lbl_8087F518, path, &size, 0x20);
+        void* data = lbl_8087F518->fn_8046DC5C(path, &size, 0x20);
         atn::Csv csv((const char*)data, size);
         while (csv.fn_8005BBF8() != 0) {
             const char* field = csv.fn_8005B9CC();
@@ -129,13 +128,13 @@ extern "C" void fn_8020B2BC() {
             sPalettes[index].mColor = color;
             sPalettes[index].m00 = 0;
         }
-        fn_8046DD20(lbl_8087F518, data);
+        lbl_8087F518->fn_8046DD20(data);
     }
     {
         char path[0x100];
         sprintf(path, "database/cosedit/palette/db_palette_name_table_xx.u16");
         unsigned long size;
-        void* data = fn_8046DC5C(lbl_8087F518, path, &size, 0x20);
+        void* data = lbl_8087F518->fn_8046DC5C(path, &size, 0x20);
         atn::CsvU csv((const wchar_t*)data, (int)size / 2);
         while (csv.fn_8005BBF8() != 0) {
             const wchar_t* field = csv.fn_8005B9CC();
@@ -146,7 +145,7 @@ extern "C" void fn_8020B2BC() {
                 continue;
             }
             char name[8];
-            fn_8006F420(lbl_8087EEC8, name, field, 8);
+            lbl_8087EEC8->fn_8006F420(name, field, 8);
             int index = -1;
             for (int i = 0; i < 64; i++) {
                 if (strcmp(name, sColorNames[i]) == 0) {
@@ -159,7 +158,7 @@ extern "C" void fn_8020B2BC() {
             }
             CopyName_unk(sPalettes[index].mName, csv.fn_8005B9CC());
         }
-        fn_8046DD20(lbl_8087F518, data);
+        lbl_8087F518->fn_8046DD20(data);
     }
     if (sEffPaletteIds == 0) {
         sEffPaletteIds = new ((MemoryTag)1, "", "", 0) EffPaletteIds_unk;
@@ -171,7 +170,7 @@ extern "C" void fn_8020B2BC() {
         char path[0x100];
         sprintf(path, "database/cosedit/palette/db_eff_palette_id_table.csv");
         unsigned long size;
-        void* data = fn_8046DC5C(lbl_8087F518, path, &size, 0x20);
+        void* data = lbl_8087F518->fn_8046DC5C(path, &size, 0x20);
         atn::Csv csv((const char*)data, size);
         while (csv.fn_8005BBF8() != 0) {
             const char* field = csv.fn_8005B9CC();
@@ -197,13 +196,13 @@ extern "C" void fn_8020B2BC() {
             sEffPaletteIds->mIds[id] = index;
             sEffPalettes[index].m00 = index;
         }
-        fn_8046DD20(lbl_8087F518, data);
+        lbl_8087F518->fn_8046DD20(data);
     }
     {
         char path[0x100];
         sprintf(path, "database/cosedit/palette/db_eff_palette_name_table_xx.u16");
         unsigned long size;
-        void* data = fn_8046DC5C(lbl_8087F518, path, &size, 0x20);
+        void* data = lbl_8087F518->fn_8046DC5C(path, &size, 0x20);
         atn::CsvU csv((const wchar_t*)data, (int)size / 2);
         while (csv.fn_8005BBF8() != 0) {
             const wchar_t* field = csv.fn_8005B9CC();
@@ -214,7 +213,7 @@ extern "C" void fn_8020B2BC() {
                 continue;
             }
             char name[8];
-            fn_8006F420(lbl_8087EEC8, name, field, 8);
+            lbl_8087EEC8->fn_8006F420(name, field, 8);
             int index = -1;
             for (int i = 0; i < 32; i++) {
                 if (strcmp(name, sEffNames[i]) == 0) {
@@ -227,7 +226,7 @@ extern "C" void fn_8020B2BC() {
             }
             CopyName_unk(sEffPalettes[index].mName, csv.fn_8005B9CC());
         }
-        fn_8046DD20(lbl_8087F518, data);
+        lbl_8087F518->fn_8046DD20(data);
     }
 }
 
@@ -239,7 +238,7 @@ extern "C" void fn_8020BB0C() {
     char path[0x100];
     sprintf(path, "database/cosedit/preset/edit_preset.csv");
     unsigned long size;
-    void* data = fn_8046DC5C(lbl_8087F518, path, &size, 0x20);
+    void* data = lbl_8087F518->fn_8046DC5C(path, &size, 0x20);
     atn::Csv csv((const char*)data, size);
     // inferred: unused local array (4-byte elements set to 1.0f; the original frame keeps them)
     struct Alpha_unk {
@@ -267,7 +266,7 @@ extern "C" void fn_8020BB0C() {
         }
         preset++;
     }
-    fn_8046DD20(lbl_8087F518, data);
+    lbl_8087F518->fn_8046DD20(data);
 }
 
 extern "C" Palette_unk* fn_8020BCEC(int index) {

@@ -18,9 +18,7 @@ extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 namespace atn {
 class Loader;
 }
-extern "C" atn::Loader* lbl_8087F518;
-extern "C" void* fn_8046DC5C(atn::Loader* mgr, const char* path, unsigned long* size, int align);
-extern "C" void fn_8046DD20(atn::Loader* mgr, void* data);
+#include "atn/LoadManager.h"
 
 static const char sFileNameStr[] = "/boot/voice_table.csv";
 static const char* const sFileName = sFileNameStr; // inferred: .rodata array + .sdata2 pointer
@@ -170,7 +168,7 @@ extern "C" void fn_8021F47C() {
     atn::Csv csv;
     if (lbl_8087F350 == 0) {
         unsigned long size;
-        void* data = fn_8046DC5C(lbl_8087F518, sFileName, &size, 0x20);
+        void* data = lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
         Map_unk<unsigned int, const char*> names;
         atn::SimpleVector<unsigned int> seen;
         csv.SetData((const char*)data, size);
@@ -242,7 +240,7 @@ extern "C" void fn_8021F47C() {
             }
             index++;
         }
-        fn_8046DD20(lbl_8087F518, data);
+        lbl_8087F518->fn_8046DD20(data);
     }
 }
 

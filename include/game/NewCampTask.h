@@ -4,6 +4,7 @@
 #include "atn/Task.h"
 #include "atn/FixedArray.h"
 #include "math/Vec.h"
+#include "atn/Color.h"
 #include "atn/Camera_unk.h"
 #include "Event/Sequence.h"
 
@@ -50,7 +51,8 @@ struct NewCampView_unk {
     void fn_8052FA44(); // inferred: setup of the view at 0x468 when the camp opens
     atn::Camera mCamera;               // 0x000
     atn::Light mLight;                 // 0x1F4
-    unsigned char m238[0x258 - 0x238];
+    atn::Color mColor;                 // 0x238: inferred: clear color (NewCampPartsGmk)
+    atn::Color m248;
     atn::Scene mScene;                 // 0x258
     DofParam_unk mDof;                 // 0x50C
     BloomParam_unk mBloom;             // 0x53C
@@ -103,6 +105,9 @@ public:
     float m45C;
     MapTask* m460; // inferred: map of the camp (ui_campmenu.map)
     int m464; // inferred: state (parts shown)
+    // inferred: weak copy 0x805134F4 (returns an object with a destructor: never inlined); name invented
+    NewCampView_unk GetState_unk() const { return m468; }
+
     NewCampView_unk m468;
     NewCampView_unk mB1C;
     NewCampPartsTop* mTop;             // 0x11D0
@@ -141,7 +146,7 @@ public:
     atn::LH_Binary m1344; // inferred: camp_font_conf.csv
     ResRef_unk m134C;     // inferred: /preload/camp.pk
     int m1350;
-    int m1354;
+    int m1354; // inferred: background type (debug menu "BackType"); NewCampPartsGmk compares it unsigned
     int m1358;
     int m135C;
     int m1360; // inferred: the parts must be refreshed (fn_80530DB4)

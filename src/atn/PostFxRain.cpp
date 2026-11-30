@@ -24,11 +24,7 @@ extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 
 
-// inferred: render manager with its clear color (ARGB) at 0x48
-struct RainRenderMgr_unk {
-    unsigned char m00[0x48];
-    unsigned int mClearColor;
-};
+#include "atn/GraphicsDevice.h" // inferred: the clear color (ARGB) of the graphics device
 
 
 extern "C" void fn_800D594C(atn::Texture_unk* tex, const char* path); // inferred: loads a texture and waits
@@ -84,7 +80,7 @@ void PostFxRain::fn_800B0A70() {
     GXSetTevOrder(0, 0, 0, 4);
     GXSetTevAlphaIn(0, 7, 5, 4, 7);
     GXSetTevAlphaOp(0, 0, 0, 0, 1, 0);
-    fn_800763FC(lbl_8087EEE0, &m88.mObj, 0);
+    lbl_8087EEE0->fn_800763FC(&m88.mObj, 0);
     GXSetBlendMode(1, 4, 5, 3);
     PostFxRainDrop_unk* drop;
     for (unsigned int i = 0; i < m80.mCount; i++) {
@@ -94,11 +90,11 @@ void PostFxRain::fn_800B0A70() {
             int y = drop->mY;
             int w = drop->mW;
             int h = drop->mH;
-            fn_80075F58(lbl_8087EEE0, x, y, w, h);
+            lbl_8087EEE0->fn_80075F58(x, y, w, h);
             atn::RenderManager::instance_->fn_800BFC18(atn::Color(1.0f, 1.0f, 1.0f, drop->mAlpha * m0C), 0.0f, 0.0f);
         }
     }
-    fn_80075DEC(lbl_8087EEE0);
+    lbl_8087EEE0->fn_80075DEC();
     GXSetBlendMode(0, 1, 0, 3);
 }
 
@@ -145,7 +141,7 @@ void PostFxRain::fn_800B0CD4() {
     GXSetTevOrder(0, 0, 0, 4);
     GXSetTevAlphaIn(0, 7, 5, 4, 7);
     GXSetTevAlphaOp(0, 0, 0, 0, 1, 0);
-    fn_800763FC(lbl_8087EEE0, &mB8.mObj, 0);
+    lbl_8087EEE0->fn_800763FC(&mB8.mObj, 0);
     GXSetBlendMode(1, 4, 5, 3);
     atn::Color c[4] = {
         atn::Color(1.0f, 1.0f, 1.0f, m20 * m54->mFade.x),
@@ -153,11 +149,11 @@ void PostFxRain::fn_800B0CD4() {
         atn::Color(1.0f, 1.0f, 1.0f, m20 * m54->mFade.z),
         atn::Color(1.0f, 1.0f, 1.0f, m20 * m54->mFade.w),
     };
-    fn_80075F58(lbl_8087EEE0, m54->mPos.x, m54->mPos.y, m54->mSize.x, m54->mSize.y);
+    lbl_8087EEE0->fn_80075F58(m54->mPos.x, m54->mPos.y, m54->mSize.x, m54->mSize.y);
     int sh = lbl_8087EEE0->mHeight;
     int sw = lbl_8087EEE0->mWidth;
     atn::RenderManager::instance_->fn_800BFCB4(c[0], c[1], c[2], c[3], sw, sh, 0.0f, 0.0f);
-    fn_80075DEC(lbl_8087EEE0);
+    lbl_8087EEE0->fn_80075DEC();
     GXSetBlendMode(0, 1, 0, 3);
 }
 
@@ -200,7 +196,7 @@ void PostFxRain::vf10(RenderManager* view) {
     GXPixModeSync();
     GXSetCopyClear(RainGXColor_unk(0x7F, 0x7F, 0x7F, 0x7F), 0xFFFFFF);
     atn::RenderManager::instance_->fn_800C0508(1);
-    GXSetCopyClear(RainARGB_unk(((RainRenderMgr_unk*)lbl_8087EEE0)->mClearColor), 0xFFFFFF);
+    GXSetCopyClear(RainARGB_unk(lbl_8087EEE0->mClearColor), 0xFFFFFF);
     fn_800B0CD4();
     fn_800B0A70();
     GXSetTexCopySrc(0, 0, (unsigned short)w * 2, (unsigned short)h * 2);
@@ -227,8 +223,8 @@ void PostFxRain::vf10(RenderManager* view) {
     GXLoadTexMtxImm(m.m, 0x1E, 1);
     GXSetIndTexOrder(0, 1, 1);
     GXSetIndTexCoordScale(0, 0, 0);
-    fn_800763FC(lbl_8087EEE0, &atn::RenderManager::instance_->m74C.mObj, 0);
-    fn_800763FC(lbl_8087EEE0, &m60, 1);
+    lbl_8087EEE0->fn_800763FC(&atn::RenderManager::instance_->m74C.mObj, 0);
+    lbl_8087EEE0->fn_800763FC(&m60, 1);
     GXSetTevIndWarp(0, 0, 1, 0, 1);
     float ind[2][3];
     ind[0][0] = 1.0f;
@@ -263,7 +259,7 @@ void PostFxRain::vf10(RenderManager* view) {
         }
     } while (again);
     GXSetIndTexMtx(1, ind, exp);
-    fn_80075DEC(lbl_8087EEE0);
+    lbl_8087EEE0->fn_80075DEC();
     atn::RenderManager::instance_->fn_800BFB70();
     GXSetBlendMode(0, 1, 0, 3);
     if (lbl_8087EFA8->m2AC.mDebug != 0 || lbl_8087EFA8->m2BC.mDebug != 0) {

@@ -145,25 +145,25 @@ void EnemyTasha::fn_80355DD8(const char* text, int length) {
             e.m10 = fn_800DC288(csv.fn_8005B9CC());
             m1588.PushBack_unk(e);
         } else if (strcmp(key, "ProvokeNotifyFlag") == 0) {
-            fn_805A4980((SpecialFlag_unk*)&m1664, &csv);
+            fn_805A4980(&m1664, &csv);
         } else if (strcmp(key, "FullGuardActNotifyFlag") == 0) {
-            fn_805A4980((SpecialFlag_unk*)&m166C, &csv);
+            fn_805A4980(&m166C, &csv);
         } else if (strcmp(key, "FullGuardHitNotifyFlag") == 0) {
-            fn_805A4980((SpecialFlag_unk*)&m1674, &csv);
+            fn_805A4980(&m1674, &csv);
         } else if (strcmp(key, "FullGuardBreakNotifyFlag") == 0) {
-            fn_805A4980((SpecialFlag_unk*)&m167C, &csv);
+            fn_805A4980(&m167C, &csv);
         } else if (strcmp(key, "HasteActNotifyFlag") == 0) {
-            fn_805A4980((SpecialFlag_unk*)&m1684, &csv);
+            fn_805A4980(&m1684, &csv);
         } else if (strcmp(key, "HasteHitNotifyFlag") == 0) {
-            fn_805A4980((SpecialFlag_unk*)&m168C, &csv);
+            fn_805A4980(&m168C, &csv);
         } else if (strcmp(key, "HasteBreakNotifyFlag") == 0) {
-            fn_805A4980((SpecialFlag_unk*)&m1694, &csv);
+            fn_805A4980(&m1694, &csv);
         } else if (strcmp(key, "HasteStateNotifyFlag") == 0) {
-            fn_805A4980((SpecialFlag_unk*)&m169C, &csv);
+            fn_805A4980(&m169C, &csv);
         } else if (strcmp(key, "PowerHitActNotifyFlag") == 0) {
-            fn_805A4980((SpecialFlag_unk*)&m16A4, &csv);
+            fn_805A4980(&m16A4, &csv);
         } else if (strcmp(key, "PowerHitHitNotifyFlag") == 0) {
-            fn_805A4980((SpecialFlag_unk*)&m16AC, &csv);
+            fn_805A4980(&m16AC, &csv);
         }
     } while (csv.fn_8005BBF8());
 }
@@ -231,16 +231,16 @@ void EnemyTasha::vf10() {
     if (mC58.mC0 == 0) {
         CharaTask* leader = lbl_8087F8A0 != 0 ? (CharaTask*)lbl_8087F8A0->mHead : 0;
         if (leader != 0 && leader->m55C == 5) {
-            fn_805A4A1C((SpecialFlag_unk*)&m1664, 0);
-            fn_805A4A1C((SpecialFlag_unk*)&m166C, 0);
-            fn_805A4A1C((SpecialFlag_unk*)&m1674, 0);
-            fn_805A4A1C((SpecialFlag_unk*)&m167C, 0);
-            fn_805A4A1C((SpecialFlag_unk*)&m1684, 0);
-            fn_805A4A1C((SpecialFlag_unk*)&m168C, 0);
-            fn_805A4A1C((SpecialFlag_unk*)&m1694, 0);
-            fn_805A4A1C((SpecialFlag_unk*)&m169C, 0);
-            fn_805A4A1C((SpecialFlag_unk*)&m16A4, 0);
-            fn_805A4A1C((SpecialFlag_unk*)&m16AC, 0);
+            fn_805A4A1C(&m1664, 0);
+            fn_805A4A1C(&m166C, 0);
+            fn_805A4A1C(&m1674, 0);
+            fn_805A4A1C(&m167C, 0);
+            fn_805A4A1C(&m1684, 0);
+            fn_805A4A1C(&m168C, 0);
+            fn_805A4A1C(&m1694, 0);
+            fn_805A4A1C(&m169C, 0);
+            fn_805A4A1C(&m16A4, 0);
+            fn_805A4A1C(&m16AC, 0);
             m14D4 = 0;
             m14E0 = 3;
             m1630 = -1;
@@ -251,8 +251,8 @@ void EnemyTasha::vf10() {
     }
     if (m162C >= 0) {
         TashaEvent_unk* e = &m1588.mData[m162C];
-        if (fn_805A49E4((SpecialFlag_unk*)&e->m00) != 1) {
-            if (fn_805A49E4((SpecialFlag_unk*)&e->m08) == 1) {
+        if (fn_805A49E4(&e->m00) != 1) {
+            if (fn_805A49E4(&e->m08) == 1) {
                 m1630 = m162C;
                 m14D4++;
                 mStatus.m04 -= 0.01f * mStatus.mParamB.m84;
@@ -302,8 +302,8 @@ void EnemyTasha::vf10() {
         unsigned int i = 0;
         TashaEvent_unk* e = m1588.mData;
         for (; i < m1588.mSize; i++) {
-            if (fn_805A49E4((SpecialFlag_unk*)&e->m00) == 0) {
-                fn_805A4A1C((SpecialFlag_unk*)&e->m00, 1);
+            if (fn_805A49E4(&e->m00) == 0) {
+                fn_805A4A1C(&e->m00, 1);
                 m162C = i;
                 break;
             }
@@ -311,9 +311,9 @@ void EnemyTasha::vf10() {
         }
     }
     if (m14E0 == 2) {
-        fn_805A4A1C((SpecialFlag_unk*)&m169C, 1);
+        fn_805A4A1C(&m169C, 1);
     } else {
-        fn_805A4A1C((SpecialFlag_unk*)&m169C, 0);
+        fn_805A4A1C(&m169C, 0);
     }
     if (m1550 > 0) {
         m1550--;
@@ -350,13 +350,13 @@ int EnemyTasha::vf10C(HitMsg_unk* msg) {
             m14E0 = 3;
             m14E8 = 300.0f;
             lbl_8087F9E8->fn_8059C2A8(this, m1578[1]);
-            if (fn_805A49E4((SpecialFlag_unk*)&m167C) == 0) {
-                fn_805A4A1C((SpecialFlag_unk*)&m167C, 1);
+            if (fn_805A49E4(&m167C) == 0) {
+                fn_805A4A1C(&m167C, 1);
             }
         } else {
             msg->m48 = 1;
-            if (fn_805A49E4((SpecialFlag_unk*)&m1674) == 0) {
-                fn_805A4A1C((SpecialFlag_unk*)&m1674, 1);
+            if (fn_805A49E4(&m1674) == 0) {
+                fn_805A4A1C(&m1674, 1);
             }
         }
         break;
@@ -370,8 +370,8 @@ int EnemyTasha::vf10C(HitMsg_unk* msg) {
             m14E0 = 3;
             m14E8 = 300.0f;
             lbl_8087F9E8->fn_8059C2A8(this, m1578[2]);
-            if (fn_805A49E4((SpecialFlag_unk*)&m1694) == 0) {
-                fn_805A4A1C((SpecialFlag_unk*)&m1694, 1);
+            if (fn_805A49E4(&m1694) == 0) {
+                fn_805A4A1C(&m1694, 1);
             }
         } else {
             StopEffect_unk();
@@ -687,16 +687,16 @@ void EnemyTasha::vf100(int state) {
         TashaDamage_unk result;
         fn_8003EA3C(&result, m1578[m14E0], this, this, 0, lbl_807C6B90, 0, 0);
         if (m14E0 == 0) {
-            if (fn_805A49E4((SpecialFlag_unk*)&m16A4) == 0) {
-                fn_805A4A1C((SpecialFlag_unk*)&m16A4, 1);
+            if (fn_805A49E4(&m16A4) == 0) {
+                fn_805A4A1C(&m16A4, 1);
             }
         } else if (m14E0 == 1) {
-            if (fn_805A49E4((SpecialFlag_unk*)&m166C) == 0) {
-                fn_805A4A1C((SpecialFlag_unk*)&m166C, 1);
+            if (fn_805A49E4(&m166C) == 0) {
+                fn_805A4A1C(&m166C, 1);
             }
         } else if (m14E0 == 2) {
-            if (fn_805A49E4((SpecialFlag_unk*)&m1684) == 0) {
-                fn_805A4A1C((SpecialFlag_unk*)&m1684, 1);
+            if (fn_805A49E4(&m1684) == 0) {
+                fn_805A4A1C(&m1684, 1);
             }
         }
         fn_8013C460(0);
@@ -728,8 +728,8 @@ void EnemyTasha::vf100(int state) {
         mRot.y = (m1534 - mPos).ToRotation_unk().y;
         break;
     case 17:
-        if (fn_805A49E4((SpecialFlag_unk*)&m168C) == 0) {
-            fn_805A4A1C((SpecialFlag_unk*)&m168C, 1);
+        if (fn_805A49E4(&m168C) == 0) {
+            fn_805A4A1C(&m168C, 1);
         }
         mMotion.fn_80097CCC(0, 0.0f);
         fn_8035ACB8(0x1EA, 0, 1.0f);
@@ -945,8 +945,8 @@ void EnemyTasha::vf108() {
         if (mMotion.mTracks[0].m08 >= 9.0f && mMotion.mTracks[0].m08 <= 10.0f) {
             fn_80144710();
             if (lbl_8087F048->fn_800F8C6C(0, 0, this, m155C, m590, 0.0f, 30, -1) > 0 && m14E0 == 0 &&
-                fn_805A49E4((SpecialFlag_unk*)&m16AC) == 0) {
-                fn_805A4A1C((SpecialFlag_unk*)&m16AC, 1);
+                fn_805A49E4(&m16AC) == 0) {
+                fn_805A4A1C(&m16AC, 1);
             }
         }
         break;
@@ -963,8 +963,8 @@ void EnemyTasha::vf108() {
         if (mMotion.mTracks[0].m08 >= 14.0f && mMotion.mTracks[0].m08 <= 15.0f) {
             hits += lbl_8087F048->fn_800F8C6C(0, 0, this, m155C, m590, 0.0f, 30, -1);
         }
-        if (hits > 0 && m14E0 == 0 && fn_805A49E4((SpecialFlag_unk*)&m16AC) == 0) {
-            fn_805A4A1C((SpecialFlag_unk*)&m16AC, 1);
+        if (hits > 0 && m14E0 == 0 && fn_805A49E4(&m16AC) == 0) {
+            fn_805A4A1C(&m16AC, 1);
         }
         break;
     }
@@ -1064,7 +1064,7 @@ void EnemyTasha::vf108() {
             if (frame >= mMotion.fn_80097D7C(0)) {
                 m14BC = 1;
                 if (m598 != 0) {
-                    fn_805A4A1C((SpecialFlag_unk*)&m1664, 1);
+                    fn_805A4A1C(&m1664, 1);
                     m154C = m151C;
                     mMotion.m34C = 1;
                     mMotion.mTracks[0].m20 = 1.0f;
@@ -1229,7 +1229,7 @@ int EnemyTasha::fn_8035AB78() {
     }
     float ratio = mStatus.m04 / (float)mStatus.mParamB.m84;
     for (int i = m1588.mSize - 1; i >= 0; i--) {
-        if (fn_805A49E4((SpecialFlag_unk*)&m1588[i].m00) == 0) {
+        if (fn_805A49E4(&m1588[i].m00) == 0) {
             if (ratio <= m1588[i].m10) {
                 return 1;
             }

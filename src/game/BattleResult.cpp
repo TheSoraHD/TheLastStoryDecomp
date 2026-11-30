@@ -21,7 +21,6 @@ inline void SetPaneValue_unk(void* layout, const char* name, int index, float va
 }
 
 // inferred: adds an item
-extern "C" int fn_80444020(Inventory* party, int item, int a, int b, void* c, int d, int* outA, int* outB, int* outC);
 extern "C" void fn_80444CF8(char* text, int a, int b, int c); // inferred: item name
 extern "C" GameTask* lbl_8087F430;
 #include "game/LogMessageTask.h"
@@ -316,7 +315,7 @@ void BattleResult::fn_800F0D14(int mode) {
             int a;
             int b;
             int c = 1;
-            if (fn_80444020(Inventory::instance_, mItems[j], 1, -1, 0, 0, &a, &b, &c)) {
+            if ((Inventory::instance_)->fn_80444020(mItems[j], 1, -1, 0, 0, &a, &b, &c)) {
                 char name[16];
                 sprintf(name, "item%02d", j);
                 char text[0x80];

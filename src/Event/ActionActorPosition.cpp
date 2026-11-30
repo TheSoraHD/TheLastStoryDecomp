@@ -1,4 +1,5 @@
 #include "Event/Section.h"
+#include "Event/Action.h"
 #include "Event/Behavior.h"
 #include "Event/ActionProcessors_unk.h"
 #include "Event/Path.h"
@@ -156,10 +157,6 @@ void ScaleStep_unk(atn::Vector3& v, float frames) {
 namespace Event {
 
 // inferred: getters compiled in another file (weak copies in Event/DebugInfo_unk)
-extern "C" int fn_80224610(ActionParam_unk* param);   // inferred: flag value of a parameter
-extern "C" int fn_802245B8(ActionParam_unk* param);   // inferred: integer value of a parameter
-extern "C" int fn_80224618(Section* section); // inferred: section->m10 (actor id)
-extern "C" int fn_80223EB8(Action* arg);              // inferred: arg->m18 (length in frames)
 extern "C" Manager* fn_8000DB1C();              // inferred: returns lbl_8087F540
 extern "C" void PSMTXTranspose(const Mtx src, Mtx dst);
 extern "C" int strcmp(const char* a, const char* b);
@@ -258,7 +255,7 @@ inline T Clamp_unk(T x, T lo, T hi) {
 void ActionActorPosition::fn_80551194(Action* arg, float t) {
     Section* section = arg->fn_805381A0();
     EventManager_unk* manager = arg->fn_805381C8();
-    Actor* actor = manager->GetActors_unk()->Find_unk(fn_80224618(section));
+    Actor* actor = manager->GetActors_unk()->Find_unk(section->fn_80224618());
     atn::Vector3 start = actor->fn_80010374();
     int moved = 0;
     int moveArg = 0;
@@ -267,8 +264,8 @@ void ActionActorPosition::fn_80551194(Action* arg, float t) {
         // to an actor (or one of its nodes) plus an offset
         Actor* target = manager->GetActors_unk()->Find_unk(arg->GetParamAt_unk(1)->GetActorId_unk());
         atn::Vector3 offset = arg->fn_805381F0(3);
-        int keepLocal = fn_80224610(arg->GetParamAt_unk(6));
-        int addRot = fn_80224610(arg->GetParamAt_unk(10));
+        int keepLocal = (arg->GetParamAt_unk(6))->fn_80224610();
+        int addRot = (arg->GetParamAt_unk(10))->fn_80224610();
         if (target->IsState6_unk()) {
             offset = manager->fn_80541BD8(offset);
         }
@@ -285,7 +282,7 @@ void ActionActorPosition::fn_80551194(Action* arg, float t) {
         pos += offset;
         atn::Vector3 rot(lbl_807C7030);
         atn::Vector3 diff = pos - cur;
-        int face = fn_80224610(arg->GetParamAt_unk(11));
+        int face = (arg->GetParamAt_unk(11))->fn_80224610();
         if (face != 0) {
             if (node == 0) {
                 rot = diff.ToRotation_unk();
@@ -301,7 +298,7 @@ void ActionActorPosition::fn_80551194(Action* arg, float t) {
             }
         }
         if (t > 0.0f) {
-            float s = fn_8000DB1C()->fn_8048BD04(actor->GetCurve_unk(), 1.0f - t / (float)fn_80223EB8(arg));
+            float s = fn_8000DB1C()->fn_8048BD04(actor->GetCurve_unk(), 1.0f - t / (float)arg->fn_80223EB8());
             atn::Vector3 from = actor->GetTarget_unk();
             atn::Vector3 d = pos - from;
             float len = d.Length_unk();
@@ -363,12 +360,12 @@ void ActionActorPosition::fn_80551194(Action* arg, float t) {
             }
         }
         actor->fn_8001122C(node, 1, 1, mtx);
-        moved = fn_80224610(arg->GetParamAt_unk(12));
-        moveArg = fn_802245B8(arg->GetParamAt_unk(13));
+        moved = (arg->GetParamAt_unk(12))->fn_80224610();
+        moveArg = (arg->GetParamAt_unk(13))->fn_802245B8();
     } else if (mode == 1) {
         // along the path of the actor
         if (arg->GetParamAt_unk(1)->GetIndex_unk() != -1) {
-            float u = Clamp_unk(1.0f - t / (float)fn_80223EB8(arg), 0.0f, 1.0f);
+            float u = Clamp_unk(1.0f - t / (float)arg->fn_80223EB8(), 0.0f, 1.0f);
             atn::Vector3 world = manager->fn_80541BD8(actor->GetPathPos_unk(u));
             actor->fn_8001011C(world);
             int turn = arg->GetParamAt_unk(2)->GetMode_unk();
@@ -384,8 +381,8 @@ void ActionActorPosition::fn_80551194(Action* arg, float t) {
                 }
             }
         }
-        moved = fn_80224610(arg->GetParamAt_unk(3));
-        moveArg = fn_802245B8(arg->GetParamAt_unk(4));
+        moved = (arg->GetParamAt_unk(3))->fn_80224610();
+        moveArg = (arg->GetParamAt_unk(4))->fn_802245B8();
     } else if (mode == 2) {
         // to an actor (or one of its nodes) plus an offset, without rotation
         int id = arg->GetParamAt_unk(1)->GetActorId_unk();
@@ -402,14 +399,14 @@ void ActionActorPosition::fn_80551194(Action* arg, float t) {
                 pos = ((atn::Matrix3x4*)node)->GetTrans_unk();
                 atn::Matrix3x4 m(node);
                 m.fn_8010F668();
-                if (fn_80224610(arg->GetParamAt_unk(6)) != 0) {
+                if ((arg->GetParamAt_unk(6))->fn_80224610() != 0) {
                     offset.fn_80011410(m);
                 }
             }
         }
         pos += offset;
         if (t > 0.0f) {
-            float s = 1.0f - t / (float)fn_80223EB8(arg);
+            float s = 1.0f - t / (float)arg->fn_80223EB8();
             s = fn_8000DB1C()->fn_8048BD04(actor->GetCurve_unk(), s);
             atn::Vector3 from = actor->GetTarget_unk();
             atn::Vector3 d = pos - from;
@@ -423,14 +420,14 @@ void ActionActorPosition::fn_80551194(Action* arg, float t) {
             actor->SetTarget_unk(pos);
             actor->fn_8001011C(pos);
         }
-        moved = fn_80224610(arg->GetParamAt_unk(8));
-        moveArg = fn_802245B8(arg->GetParamAt_unk(9));
+        moved = (arg->GetParamAt_unk(8))->fn_80224610();
+        moveArg = (arg->GetParamAt_unk(9))->fn_802245B8();
     } else if (mode == 3) {
         // rotation only (optionally relative to a node)
         int id = arg->GetParamAt_unk(1)->GetActorId_unk();
         Actor* target = manager->GetActors_unk()->Find_unk(id);
         MtxPtr node = arg->fn_805389B8(1);
-        int addRot = fn_80224610(arg->GetParamAt_unk(6));
+        int addRot = (arg->GetParamAt_unk(6))->fn_80224610();
         atn::Vector3 rot = arg->fn_80538C14(3);
         fn_DegToRad_unk(&rot.x);
         if (target->IsState6_unk()) {

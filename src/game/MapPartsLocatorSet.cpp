@@ -1,4 +1,5 @@
 #include "game/MapPartsLocatorSet.h"
+#include "atn/Camera_unk.h"
 #include "game/MapArea.h"
 #include "game/MapPartsArea.h"
 #include "atn/Loader_unk.h"
@@ -209,7 +210,7 @@ void MapPartsLocatorSet::vf14() {
             return;
         }
         int visible = 1;
-        if (lbl_8087FA20 != 0 && (lbl_8087FA20->mFlags & 4) != 4 && !fn_800502A8(&atn::RenderManager::instance_->mCamera.mFrustum, &mBox.mMin)) {
+        if (lbl_8087FA20 != 0 && (lbl_8087FA20->mFlags & 4) != 4 && !(&atn::RenderManager::instance_->mCamera.mFrustum)->fn_800502A8(&mBox.mMin)) {
             visible = 0;
         }
         if (visible && lbl_8087F0A8->mDrawMap != 0) {
@@ -225,7 +226,7 @@ void MapPartsLocatorSet::vf14() {
 atn::AABB_unk MapPartsLocatorSet::vf24(atn::AABBTree* tree) {
     atn::AABB_unk box = MapPartsBase::vf24(tree);
     for (unsigned int i = 0; i < (unsigned int)mInstances.mSize; i++) {
-        atn::ModelBase::Res_unk* res = ((atn::ModelBase*)&mInstances.mData[i]->mInst.mData->mModel)->GetRes_unk(); // inferred: InstModel_unk is a view of the model
+        atn::ModelBase::Res_unk* res = mInstances.mData[i]->mInst.mData->mModel.GetRes_unk();
         if (res != 0) {
             atn::AABB_unk local(res->mMin, res->mMax);
             box = box.Merge_unk(TransformBox_unk(mInstances.mData[i]->mInst.mMtx.m, &local));

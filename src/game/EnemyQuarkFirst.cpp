@@ -12,6 +12,7 @@
 #include "game/PlayerTask.h"
 #include "math/Vec.h"
 #include "game/GameTask.h"
+#include "game/GameCamera.h"
 #include "game/EnemyQuarkSecond.h"
 #include "chr/ControlDamage.h"
 #include "atn/SoundRef.h"
@@ -44,23 +45,14 @@ struct QuarkCamParam_unk {
     int m38;
 };
 // inferred: point the camera looks at (lbl_8087F430 + 0x97C, as KrakenLook_unk in game/Em302Kraken.cpp)
-struct QuarkLook_unk {
-    void Set_unk(const atn::Vector3& pos, bool flag) {
-        m01 = m00;
-        m00 = 1;
-        mPos = pos;
-        m24 = 0.0f;
-        m04 = flag ? 1 : 0;
-    }
-    unsigned char m00;
-    unsigned char m01;
-    unsigned char m02[2];
-    int m04;
-    unsigned char m08[4];
-    atn::Vector3 mPos; // 0x0C
-    unsigned char m18[0x24 - 0x18];
-    float m24;
-};
+// inferred: the camera looks at `pos` (GameCamera::mTarget at GameTask + 0x97C; name invented)
+inline void SetLook_unk(GameCameraTarget_unk& t, const atn::Vector3& pos, bool flag) {
+    t.m01 = t.m00;
+    t.m00 = 1;
+    t.mPos = pos;
+    t.m24 = 0.0f;
+    t.m04 = flag ? 1 : 0;
+}
 // inferred: field (lbl_8087F430): camera mode and follow state (names invented)
 struct Field_unk {
     // inferred: changes the camera mode (name invented)
@@ -82,7 +74,7 @@ struct Field_unk {
     unsigned char m5C4[0x8A0 - 0x5C4];
     CharaTask* m8A0; // inferred: character the camera follows (as in game/Em302Kraken.cpp)
     unsigned char m8A4[0x97C - 0x8A4];
-    QuarkLook_unk m97C;
+    GameCameraTarget_unk m97C;
 };
 extern "C" Field_unk* lbl_8087F430;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
@@ -179,15 +171,15 @@ void EnemyQuarkFirst::fn_80334FDC(const char* text, int length) {
         } else if (strcmp(key, "ChaseCancelFrame") == 0) {
             m1508 = fn_800DC12C(csv.fn_8005B9CC());
         } else if (strcmp(key, "FullGuardActNotifyFlag") == 0) {
-            fn_805A4980((SpecialFlag_unk*)&m1544, &csv);
+            fn_805A4980(&m1544, &csv);
         } else if (strcmp(key, "FullGuardHitNotifyFlag") == 0) {
-            fn_805A4980((SpecialFlag_unk*)&m154C, &csv);
+            fn_805A4980(&m154C, &csv);
         } else if (strcmp(key, "FullGuardBreakNotifyFlag") == 0) {
-            fn_805A4980((SpecialFlag_unk*)&m1554, &csv);
+            fn_805A4980(&m1554, &csv);
         } else if (strcmp(key, "PowerHitActNotifyFlag") == 0) {
-            fn_805A4980((SpecialFlag_unk*)&m155C, &csv);
+            fn_805A4980(&m155C, &csv);
         } else if (strcmp(key, "PowerHitHitNotifyFlag") == 0) {
-            fn_805A4980((SpecialFlag_unk*)&m1564, &csv);
+            fn_805A4980(&m1564, &csv);
         }
     } while (csv.fn_8005BBF8());
 }
@@ -268,8 +260,8 @@ int EnemyQuarkFirst::vf10C(HitMsg_unk* msg) {
             m14D8 = 2;
             m14E0 = 300.0f;
             lbl_8087F9E8->fn_8059C2A8(this, m1524);
-            if (fn_805A49E4((SpecialFlag_unk*)&m1554) == 0) {
-                fn_805A4A1C((SpecialFlag_unk*)&m1554, 1);
+            if (fn_805A49E4(&m1554) == 0) {
+                fn_805A4A1C(&m1554, 1);
             }
             done = 1;
         } else {
@@ -278,8 +270,8 @@ int EnemyQuarkFirst::vf10C(HitMsg_unk* msg) {
                 done = 1;
                 msg->m10 *= 0.01f;
             }
-            if (fn_805A49E4((SpecialFlag_unk*)&m154C) == 0) {
-                fn_805A4A1C((SpecialFlag_unk*)&m154C, 1);
+            if (fn_805A49E4(&m154C) == 0) {
+                fn_805A4A1C(&m154C, 1);
             }
         }
     }
@@ -465,14 +457,14 @@ void EnemyQuarkFirst::vf100(int state) {
         QuarkDamage_unk result;
         fn_8003EA3C(&result, (&m1520)[m14D8], this, this, 0, &lbl_807C6B90, 0, 0);
         if (m14D8 == 0) {
-            if (fn_805A49E4((SpecialFlag_unk*)&m155C) == 0) {
-                fn_805A4A1C((SpecialFlag_unk*)&m155C, 1);
+            if (fn_805A49E4(&m155C) == 0) {
+                fn_805A4A1C(&m155C, 1);
             }
         } else if (m14D8 == 1) {
             mStatus.fn_8013322C(0x80000);
             fn_80168F3C();
-            if (fn_805A49E4((SpecialFlag_unk*)&m1544) == 0) {
-                fn_805A4A1C((SpecialFlag_unk*)&m1544, 1);
+            if (fn_805A49E4(&m1544) == 0) {
+                fn_805A4A1C(&m1544, 1);
             }
         }
         mFlag5 = 0;
@@ -911,7 +903,7 @@ void EnemyQuarkFirst::vf108() {
                     param.m38 = field->m588.m38;
                     field->m8A0 = this;
                     field->SetCamera_unk(4, param);
-                    field->m97C.Set_unk(look, false);
+                    SetLook_unk(field->m97C, look, false);
                     m157C = 1;
                 } else {
                     field->m8A0 = this;
@@ -947,8 +939,8 @@ void EnemyQuarkFirst::vf108() {
                 }
             }
             if (lbl_8087F048->fn_800F8C6C(0, 0, this, m638, m590, 0.0f, 30, -1) > 0 && m14D8 == 0 &&
-                fn_805A49E4((SpecialFlag_unk*)&m1564) == 0) {
-                fn_805A4A1C((SpecialFlag_unk*)&m1564, 1);
+                fn_805A49E4(&m1564) == 0) {
+                fn_805A4A1C(&m1564, 1);
             }
         }
         fn_8013A258();
@@ -982,7 +974,7 @@ void EnemyQuarkFirst::vf108() {
                     field->SetCamera_unk(4, param);
                     atn::Vector3 look = mPos;
                     look.y += 25.0f;
-                    field->m97C.Set_unk(look, false);
+                    SetLook_unk(field->m97C, look, false);
                     m157C = 1;
                     } else {
                         field->m8A0 = this;

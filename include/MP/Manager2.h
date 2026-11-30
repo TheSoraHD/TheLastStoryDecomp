@@ -164,7 +164,6 @@ struct PPCharaRefNull_unk : MpCharaRef_unk {
     PPCharaRefNull_unk() { mChara = 0; }
 };
 struct PPPlayer_unk;
-extern "C" void fn_804D1F6C(PPPlayer_unk* player);
 // inferred: player slot of MP::Manager2 (0xD5C bytes, array at +0x5E4); names invented
 struct PPPlayer_unk {
     // inferred: weak copy 0x804D16F8 (construction of the array m2B8C in the constructor of MP::Manager2)
@@ -172,9 +171,30 @@ struct PPPlayer_unk {
         for (int i = 0; i < 4; i++) {
             mD38[i] = -1;
         }
-        fn_804D1F6C(this);
+        fn_804D1F6C();
     }
     ~PPPlayer_unk() {} // inferred: weak copy 0x804D1FD8 (destruction of m2B8C in the destructor of MP::Manager2)
+    void fn_804D1F6C();
+    unsigned int fn_804EE4F0(const void*);
+    void fn_804EE834();
+    void fn_804EE9F0();
+    void fn_804EFE98();
+    void fn_804EFF74(unsigned int);
+    void fn_804F1478();
+    void fn_804F1488();
+    void fn_804F1498();
+    void fn_804F1564(unsigned int);
+    void fn_804F1950();
+    void fn_804F1CA0();
+    void fn_804F1D70();
+    void fn_804F1F24();
+    void fn_804F1F34();
+    void fn_804F2C44();
+    void fn_804F34B4(unsigned int);
+    void fn_804F36F4(unsigned int);
+    void fn_804F36F8();
+    void fn_804F3D80();
+    void fn_804F47FC(unsigned int);
     PPCharaRefNull_unk mRef;              // 0x00: inferred: the character of the player
     union {
         int m004[12];                 // inferred: copy of the character information (fn_804D8078)

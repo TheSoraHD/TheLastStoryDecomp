@@ -1,4 +1,5 @@
 #include "atn/GraphicsDevice.h"
+#include "atn/Camera_unk.h"
 #include "atn/GXDecl.h"
 #include "atn/MemoryManager.h"
 #include "atn/Memory.h"
@@ -19,8 +20,6 @@ extern "C" unsigned int GXGetTexBufferSize(unsigned short width, unsigned short 
 extern "C" void* fn_800848B4(unsigned long size, int align, int heap, const char* name, const char* file, int line);
 
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
-extern "C" void fn_80075F58(atn::GraphicsDevice_unk* rs, int x, int y, int w, int h); // inferred: set viewport
-extern "C" void fn_80075DEC(atn::GraphicsDevice_unk* rs);
 extern "C" void fn_800C0D4C(void* data, int arg1, int w, int h); // inferred: flushes a texture
 
 extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings (atn/RenderSetting_unk.h)
@@ -97,26 +96,9 @@ extern "C" OccMeshList_unk* fn_80476194(void* data);
 extern "C" OccTree_unk* fn_804761B0(void* data);
 
 
-// inferred: software occlusion buffer (32x32 depth with 4 smaller levels)
-class LayerOcclusionCPU : public IRenderLayer {
-public:
-    LayerOcclusionCPU();
-    virtual ~LayerOcclusionCPU();
-    virtual void vf10(void* arg);
-    virtual void vf14(void* arg);
-    virtual void vf1C();
-    virtual void vf20();
-
-    void fn_800B448C(const OccTree_unk* tree, void* frustum, int index);
-    void fn_800B4694(OccModel_unk* model, OccMeshList_unk* list);
-
-    float* mBuffers[5]; // 0x14: inferred: (32 >> i) squared values each
-    struct Span_unk {
-        int mLeft;
-        int mRight;
-    }* m28;             // inferred: x range of each row of the triangle being drawn (fn_800B543C)
-    int m2C;            // inferred: something was drawn this frame
-};
+} // namespace atn
+#include "atn/LayerOcclusionCPU.h"
+namespace atn {
 
 } // namespace atn
 
@@ -241,7 +223,7 @@ void LayerOcclusionCPU::vf1C() {
     for (int i = 0; i < 32 * 32; i++) {
         buf[i] = 1.0f;
     }
-    fn_80075F58(lbl_8087EEE0, 0, 0, 32, 32);
+    lbl_8087EEE0->fn_80075F58(0, 0, 32, 32);
     m2C = 0;
 }
 
@@ -251,7 +233,7 @@ void LayerOcclusionCPU::vf20() {
         int size = 32 >> i;
         fn_800B3978(mBuffers[i + 1], mBuffers[i], size, size);
     }
-    fn_80075DEC(lbl_8087EEE0);
+    lbl_8087EEE0->fn_80075DEC();
     if (lbl_8087EFA8->m1DC != 0) {
         if (!sTexReady) {
             unsigned int size = GXGetTexBufferSize(32, 32, 1, 0, 0);
@@ -317,7 +299,7 @@ extern "C" void fn_800B4390(const Plane_unk* plane, const atn::Vector3* in, int 
 
 void LayerOcclusionCPU::fn_800B448C(const OccTree_unk* tree, void* frustum, int index) {
     OccNode_unk* node = &tree->mNodes[index];
-    int result = fn_800500FC((const Frustum_unk*)frustum, (const atn::Vector3*)node);
+    int result = ((const Frustum_unk*)frustum)->fn_800500FC((const atn::Vector3*)node);
     if (result == 2) {
         fn_800B47AC(this, &tree->mIndices[node->m20 * 3], node->m22 * 3, tree->m24 == -1 ? 4 : 1, tree->m24,
                     tree->m28, 0, 0);
@@ -664,9 +646,6 @@ int lbl_8087D8C0 = 0;
 int lbl_8087D8C4 = 31;
 }
 
-extern "C" void fn_8006FEBC(AABB_unk* screen, const AABB_unk* box); // inferred: projects a box
-extern "C" void fn_800704DC(AABB_unk* screen, const AABB_unk* box); // inferred: projects a view space box
-extern "C" void fn_8006FE08(const AABB_unk* box, unsigned int color);  // inferred: debug box
 extern "C" void PSMTXMultVecArray(const Mtx m, const atn::Vector3* src, atn::Vector3* dst, unsigned long count);
 extern "C" double floor(double x);
 extern "C" double ceil(double x);
@@ -716,12 +695,12 @@ extern "C" int fn_800B5994(atn::LayerOcclusionCPU* layer, const atn::AABB_unk* b
     atn::RenderManager* rm = atn::RenderManager::instance_;
     if (view.mMin.z < -rm->mCamera.mFar || view.mMax.z > -rm->mCamera.mNear) {
         if (lbl_8087EFA8->m1DC != 0) {
-            fn_8006FE08(box, 0xFFFFFFFF);
+            box->fn_8006FE08(0xFFFFFFFF);
         }
         return 0;
     }
     atn::AABB_unk screen;
-    fn_800704DC(&screen, &view);
+    screen.fn_800704DC(&view);
     float width = lbl_8087EEE0->mWidth;
     float height = lbl_8087EEE0->mHeight;
     screen.mMin.x = atn::ClampF_unk(screen.mMin.x, lbl_8087D898, width);
@@ -745,7 +724,7 @@ extern "C" int fn_800B5994(atn::LayerOcclusionCPU* layer, const atn::AABB_unk* b
     int y1 = atn::ClampRow_unk((int)(float)ceil(screen.mMax.y * scaleY), lbl_8087D8C0, lbl_8087D8C4);
     if (x1 - x0 >= 31 || y1 - y0 >= 31) {
         if (lbl_8087EFA8->m1E4 != 0) {
-            fn_8006FE08(box, 0xFF0000FF);
+            box->fn_8006FE08(0xFF0000FF);
         }
         return 0;
     }
@@ -754,7 +733,7 @@ extern "C" int fn_800B5994(atn::LayerOcclusionCPU* layer, const atn::AABB_unk* b
             lbl_8087EEB0->fn_800610A4(0xFFFF0000, screen.mMin.x, screen.mMin.y, 0.0f, w, h);
         }
         if (lbl_8087EFA8->m1E4 != 0) {
-            fn_8006FE08(box, 0xFF00FFFF);
+            box->fn_8006FE08(0xFF00FFFF);
         }
         return 1;
     }
@@ -762,7 +741,7 @@ extern "C" int fn_800B5994(atn::LayerOcclusionCPU* layer, const atn::AABB_unk* b
         lbl_8087EEB0->fn_800610A4(0xFF7F7F7F, screen.mMin.x, screen.mMin.y, 0.0f, w, h);
     }
     if (lbl_8087EFA8->m1E4 != 0) {
-        fn_8006FE08(box, 0xFF00FF00);
+        box->fn_8006FE08(0xFF00FF00);
     }
     return 0;
 }
@@ -801,7 +780,7 @@ float fn_800B65B4(LayerOcclusionCPU* layer, int x0, int y0, int x1, int y1, floa
 // buffer it covers and tests them at its nearest depth
 float fn_800B6218(LayerOcclusionCPU* layer, const AABB_unk* box) {
     AABB_unk screen;
-    fn_8006FEBC(&screen, box);
+    screen.fn_8006FEBC(box);
     float width = lbl_8087EEE0->mWidth;
     float height = lbl_8087EEE0->mHeight;
     screen.mMin.x = ClampF_unk(screen.mMin.x, lbl_8087D8C8, width);

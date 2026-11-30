@@ -1,4 +1,6 @@
 #include "game/GameConfig_unk.h"
+#include "atn/Font_unk.h"
+#include "atn/LoadManager.h"
 #include "atn/Csv.h"
 #include "atn/Memory.h"
 #include "gmk/SeTable.h"
@@ -11,15 +13,12 @@ namespace atn {
 class Font_unk;
 }
 extern "C" atn::Font_unk* lbl_8087EEC8;
-extern "C" void fn_8006F5E8(void* font, std::string* dst, const wchar_t* src);
 
 // inferred: resource manager (lbl_8087F518): loads a whole file / releases it
 namespace atn {
 class Loader;
 }
 extern "C" atn::Loader* lbl_8087F518;
-extern "C" void* fn_8046DC5C(atn::Loader* mgr, const char* path, unsigned long* size, int align);
-extern "C" void fn_8046DD20(atn::Loader* mgr, void* data);
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
 
@@ -38,7 +37,7 @@ static int sCount;
 extern "C" void fn_8021ED08() {
     if (sEntries == 0) {
         unsigned long size;
-        void* data = fn_8046DC5C(lbl_8087F518, lbl_8087F0A8->m194 != 0 ? sDemoFileName : sFileName, &size, 0x20);
+        void* data = lbl_8087F518->fn_8046DC5C(lbl_8087F0A8->m194 != 0 ? sDemoFileName : sFileName, &size, 0x20);
         atn::CsvU csv((const wchar_t*)data, (int)size / 2);
         while (csv.fn_8005BBF8() != 0) {
             if (*csv.fn_8005B9CC() != L';') {
@@ -57,17 +56,17 @@ extern "C" void fn_8021ED08() {
             TutorialEntry_unk* entry = &sEntries[i];
             entry->mId = fn_800DC1DC(field);
             entry->m04 = fn_800DC1DC(csv.fn_8005B9CC());
-            void* font = lbl_8087EEC8;
-            fn_8006F5E8(font, &text, csv.fn_8005B9CC());
+            atn::Font_unk* font = lbl_8087EEC8;
+            font->fn_8006F5E8(text, csv.fn_8005B9CC());
             entry->m08 = text.c_str();
             entry->mName = csv.fn_8005B9CC();
             entry->mCategory = fn_800DC1DC(csv.fn_8005B9CC());
             font = lbl_8087EEC8;
-            fn_8006F5E8(font, &text, csv.fn_8005B9CC());
+            font->fn_8006F5E8(text, csv.fn_8005B9CC());
             entry->mAC = text.c_str();
             i++;
         }
-        fn_8046DD20(lbl_8087F518, data);
+        lbl_8087F518->fn_8046DD20(data);
     }
 }
 

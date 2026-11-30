@@ -21,16 +21,7 @@ extern "C" void fn_804A53D4(MenuCommonTask* menu, int a, void* b, const MP::MpRe
 
 #include "atn/net/Manager.h" // inferred: lbl_8087F628; the name of the local player is mFriendList.mName
 
-// inferred: camp message table (see game/MenuCommonTask.cpp); only the texts used here
-struct SoftKeyboardMsg_unk {
-    struct Entry {
-        int mId;
-        const wchar_t* mText;
-    };
-    const wchar_t* Get_unk(int id) { return mEntries[id].mText != 0 ? mEntries[id].mText : MP::lbl_808813D0; }
-    Entry mEntries[1];
-};
-extern "C" SoftKeyboardMsg_unk* lbl_8087F1E4;
+#include "atn/TextTable_unk.h"
 
 // inferred: debug drawing (lbl_8087EEB0, see game/CharaTask.cpp)
 
@@ -300,7 +291,7 @@ void SoftKeyboard::vf14() {
         sprintf(name, "null_020%d", i + 1);
         MpRect_unk rect = GetPaneRect_unk(m4C, name);
         fn_801F4728(mE8[i], "pos0068(1)", &rect);
-        const wchar_t* text = lbl_8087F1E4->Get_unk(sSpecialText_unk[i]);
+        const wchar_t* text = lbl_8087F1E4->GetPair_unk(sSpecialText_unk[i]);
         SetPaneText_unk(&mE8[i]->mData.m10, "string0066(1)", text);
     }
     if (fn_800A58D0(lbl_8087EF70, 0) != 0) {
@@ -431,7 +422,7 @@ void SoftKeyboard::fn_80505970() {
         fn_80505418();
     } else {
         D2ACommonDialog::sInstance->fn_804AC83C(0, 1.0f, 0);
-        const wchar_t* msg = lbl_8087F1E4->mEntries[0x1CC].mText;
+        const wchar_t* msg = lbl_8087F1E4->mStrings[0x1CC].mPtr;
         D2ACommonDialog::sInstance->fn_804AD000(msg != 0 ? msg : lbl_808813D0, 0);
         D2ACommonDialog::sInstance->fn_804ACD10();
         m25AC = 4;

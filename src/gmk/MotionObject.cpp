@@ -1,4 +1,5 @@
 #include "atn/EffectManager.h"
+#include "atn/EfpHandle_unk.h"
 #include "game/GameConfig_unk.h"
 #include "gmk/MotionObject.h"
 #include "atn/Csv.h"
@@ -26,7 +27,6 @@ extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Mod
 extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
 extern "C" void fn_8023A02C(atn::EffectManager* mgr, void* owner, int arg2, int arg3);
 extern "C" void fn_80232B7C(void* owner, int arg);
-extern "C" int fn_802378C4(atn::EfpFile* efp); // inferred: number of loops of the effect
 extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 extern "C" atn::Matrix3x4 lbl_807C7060;
@@ -141,7 +141,7 @@ void MotionObject::vf10() {
         }
         fn_80239DAC(lbl_8087F3C0, this, 0, (prevEfp->mFlags & 1) ^ 1);
         if (efp->mEfp.mResource != 0) {
-            if (fn_802378C4(&efp->mEfp) <= 0) {
+            if (efp->mEfp.fn_802378C4() <= 0) {
                 lbl_8087F3C0->mSystem.mLayer = 1;
             }
             fn_80232B7C(this, 0);
@@ -153,7 +153,7 @@ void MotionObject::vf10() {
             if ((efp->mFlags & 2) == 2) {
                 fn_8023A02C(lbl_8087F3C0, this, 0, 8);
             }
-            if (fn_802378C4(&efp->mEfp) <= 0) {
+            if (efp->mEfp.fn_802378C4() <= 0) {
                 lbl_8087F3C0->mSystem.mLayer = 0;
             }
         }

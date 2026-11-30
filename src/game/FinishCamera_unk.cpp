@@ -1,4 +1,5 @@
 #include "game/FinishCamera_unk.h"
+#include "atn/GraphicsDevice.h"
 #include "atn/XsfCurveSet_unk.h"
 #include "game/GameCamera.h"
 #include "game/CharaTask.h"
@@ -29,7 +30,6 @@ namespace atn {
 struct GraphicsDevice_unk;
 }
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
-extern "C" float fn_80076FF8(atn::GraphicsDevice_unk* device); // inferred: screen aspect ratio
 
 // inferred: debug menu entries
 typedef void (*FinishMenuCallback_unk)(void* arg);
@@ -50,9 +50,7 @@ extern "C" int fn_8004D388(void* world, atn::ColliResult_unk* result, const atn:
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
 
-struct Xsca_unk {
-    XsfCurveSet_unk* fn_805BDCBC(unsigned int index);
-};
+#include "atn/Xsca_unk.h"
 
 // inferred: values of the slow motion of the finishing blow 0x179A (fovy blends of the modes 2 and 3)
 float lbl_8087DCE0 = 1.0f;
@@ -131,7 +129,7 @@ FinishCamera_unk::FinishCamera_unk()
       m3A8(0), m3AC(0.0f), m3B0(0.0f), m3B4(0) {
     m2F8 = 0;
     m3A4 = 0;
-    mCamera.mAspect = fn_80076FF8(lbl_8087EEE0);
+    mCamera.mAspect = lbl_8087EEE0->fn_80076FF8();
     mAngleOfView = 0.87266463f;
     mLength = 25.0f;
     mTargetRatio = 0.5f;

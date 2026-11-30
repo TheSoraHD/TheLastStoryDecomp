@@ -6,7 +6,7 @@
 #include "db/ArmsCond_unk.h"
 
 #include "std/new.h"
-#include "atn/FixedArrayBase_unk.h"
+#include "atn/FixedArray.h"
 
 class CharaTask;
 struct HitInfo_unk;
@@ -332,44 +332,7 @@ struct CharaStatusRef_unk {
     int m10;
 };
 
-// inferred: array with a count and a fixed capacity (erase shifts the elements down, push_back
-// constructs in place); name invented
-template <class T, int N>
-struct FixedArray_unk : public atn::FixedArrayBase_unk {
-    FixedArray_unk() {}
-    T* begin() { return mData; }
-    T* end() { return mData + mSize; }
-    T& operator[](int i) { return mData[i]; }
-    void erase(T* it) {
-        for (unsigned int i = it - mData; i < mSize - 1; i++) {
-            mData[i] = mData[i + 1];
-        }
-        mSize = mSize - 1;
-    }
-    bool full() const { return mSize >= N; }
-    // inferred: inserts before `it` (CharaTask::fn_8014F2B4)
-    void insert(T* it, const T& x) {
-        unsigned int pos = it - mData;
-        for (unsigned int i = mSize; i > pos; i--) {
-            mData[i] = mData[i - 1];
-        }
-        mData[pos] = x;
-        mSize++;
-    }
-    // inferred: without the capacity check (CharaTask::fn_801371AC); name invented
-    void PushBack_unk(const T& x) {
-        new (end()) T(x);
-        mSize++;
-    }
-    void push_back(const T& x) {
-        if (!full()) {
-            new (end()) T(x);
-            mSize++;
-        }
-    }
-
-    T mData[N];
-};
+using atn::FixedArray_unk; // inferred: one definition, in atn/FixedArray.h
 
 // inferred: hit kept by a character (CharaTask::m12D0); name invented
 struct CharaHit_unk {

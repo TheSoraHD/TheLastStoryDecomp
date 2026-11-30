@@ -438,7 +438,6 @@ static int ParsePANA_unk(unsigned int tag, int size, const char* data, ParserSta
     return size;
 }
 
-extern "C" void fn_8054875C(Path* path); // inferred: rebuilds the spline of the path (game/PathData_unk.cpp)
 
 // inferred: adds a point to the current path
 // NONMATCHING: 93.9% - registers of the inlined push_back (the original keeps the path in r31 and the
@@ -454,7 +453,7 @@ static int ParsePOIN_unk(unsigned int tag, int size, const char* data, ParserSta
     point.mPos.z = rec[2];
     point.mRotY = rec[3];
     path->mPoints.push_back(point);
-    fn_8054875C(path);
+    path->fn_8054875C();
     return sizeof(rec);
 }
 

@@ -3,6 +3,7 @@
 // towards them over the time curve of the event manager, can be turned and zoomed with the pad,
 // shaken, and driven by a camera animation (Xsca).
 #include "atn/RenderSetting_unk.h"
+#include "atn/GraphicsDevice.h"
 #include "atn/XsfCurveSet_unk.h"
 #include "Event/Path.h"
 #include "Event/MotionData.h"
@@ -30,13 +31,10 @@ namespace atn {
 struct GraphicsDevice_unk;
 }
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
-extern "C" float fn_80076FF8(atn::GraphicsDevice_unk* screen); // inferred: aspect ratio
 
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 
-struct Xsca_unk {
-    XsfCurveSet_unk* fn_805BDCBC(unsigned int index);
-};
+#include "atn/Xsca_unk.h"
 
 extern "C" int rand();
 extern "C" double sin(double x);
@@ -89,9 +87,6 @@ static float sZoomMin = 0.2f;
 static float sZoomMax = 1.0f;
 
 // inferred: path helpers of game/PathData_unk.cpp
-extern "C" atn::Vector3 fn_8054856C(Event::Path* path, float t);
-extern "C" void fn_80547EA0(Event::Path* path, Event::PathPoint_unk* point);
-extern "C" void fn_8054875C(Event::Path* path);
 
 // inferred: translation of a matrix (name invented)
 inline atn::Vector3 GetMtxPos_unk(MtxPtr m) {
@@ -153,7 +148,7 @@ void EventCamera_unk::fn_80112784() {
 
 void EventCamera_unk::fn_80112840() {
     if (lbl_8087EEE0) {
-        mAspect = fn_80076FF8(lbl_8087EEE0);
+        mAspect = lbl_8087EEE0->fn_80076FF8();
     }
     if (lbl_8087EFA8) {
         mNear = lbl_8087EFA8->m1C0;
@@ -200,7 +195,7 @@ void EventCamera_unk::fn_801129C0(float t) {
 
 atn::Vector3 EventCamera_unk::fn_80112A00(const CameraTarget_unk& target, float t) {
     if (target.mPath) {
-        return fn_8054856C(target.mPath, t);
+        return target.mPath->fn_8054856C(t);
     }
     atn::Model* model = target.mActor->fn_80012A1C();
     MtxPtr mtx = model ? model->GetNodeMtx_unk(model->fn_800928B0(target.mNode, 0)) : 0;
@@ -226,7 +221,7 @@ void EventCamera_unk::fn_80112B64(const atn::Vector3& pos, Path path, int keep) 
     if (!keep) {
         int n = path.mPoints.size();
         for (int i = 0; i < n; i++) {
-            fn_80547EA0(&path, &path.mPoints[0]);
+            path.fn_80547EA0(&path.mPoints[0]);
         }
     }
     path.m04 = owner;
@@ -234,9 +229,9 @@ void EventCamera_unk::fn_80112B64(const atn::Vector3& pos, Path path, int keep) 
     point.mPos = pos;
     point.mRotY = 0.0f;
     path.mPoints.push_back(point);
-    fn_8054875C(&path);
+    path.fn_8054875C();
     if (path.mPoints.size() > 2) {
-        fn_80547EA0(&path, &path.mPoints[0]);
+        path.fn_80547EA0(&path.mPoints[0]);
     }
 }
 

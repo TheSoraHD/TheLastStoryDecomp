@@ -1,4 +1,5 @@
 #include "atn/D2A_Task.h"
+#include "atn/D2A_MessageTable_unk.h"
 #include "atn/D2A_TaskApi_unk.h"
 #include "atn/Vector4_unk.h"
 #include "atn/Memory.h"
@@ -23,7 +24,6 @@ extern "C" void fn_801FD5A0(atn::D2A_Common* element, int arg, int arg2);
 extern "C" void fn_801FDA20(atn::D2A_Common* element, int arg, int arg2);
 extern "C" void fn_801FFA04(void* data, int size, atn::D2A_Data* d2a, void* textures, int arg);
 
-extern "C" int fn_801F362C(void* textures); // inferred: nonzero while busy
 namespace atn {
 class Font_unk; // inferred: the font of the texts (atn/Font_unk.h)
 }
@@ -83,7 +83,7 @@ int D2A_Task::vf0C() {
         mState = 1;
         break;
     case 1:
-        if (mFile.fn_80473F50() == 0 && fn_801F362C(&lbl_8087F138->mTexts) == 0) {
+        if (mFile.fn_80473F50() == 0 && lbl_8087F138->mTexts.fn_801F362C() == 0) {
             if (mFile.fn_80470580() != 0) {
                 mLoaded = 1;
                 int size = mFile.fn_8047059C();

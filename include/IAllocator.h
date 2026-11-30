@@ -12,6 +12,9 @@ public:
     virtual void* vf14() = 0;                                        // end of the managed area
     virtual void* vf18() = 0;                                        // start of the managed area
     virtual void vf1C() = 0;
+
+    // inferred: the pointer is inside the managed area (atn/DwcAllocator_unk.cpp); name invented
+    bool Contains_unk(void* p) { return p >= vf18() && p <= vf14(); }
 };
 
 #endif

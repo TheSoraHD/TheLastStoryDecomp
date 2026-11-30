@@ -1,12 +1,7 @@
 #include "atn/LH_Xsca.h"
 #include "atn/LoadManager.h"
 
-// inferred: object built from the loaded data (constructor 0x805BDD1C, destructor 0x805BDD74)
-struct Xsca_unk {
-    Xsca_unk(void* data);
-    ~Xsca_unk();
-    unsigned char m00[0x20];
-};
+#include "atn/Xsca_unk.h" // inferred: object built from the loaded data (constructor 0x805BDD1C, destructor 0x805BDD74)
 
 namespace atn {
 

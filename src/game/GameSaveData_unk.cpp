@@ -362,10 +362,10 @@ void GameSaveFlags_unk::fn_803B9D78() {
 }
 
 // inferred: entry of the characters of the map (GameScene); type 1: npc, 2: enemy, 3: player
-extern "C" GameSaveChara_unk* fn_803BA0CC(GameSaveFlags_unk* flags, int type, int id) {
-    for (unsigned int i = 0; i < flags->mCharaCount; i++) {
-        if (type == flags->mCharas[i].mType && id == flags->mCharas[i].mId) {
-            return &flags->mCharas[i];
+GameSaveChara_unk* GameSaveFlags_unk::fn_803BA0CC(int type, int id) {
+    for (unsigned int i = 0; i < this->mCharaCount; i++) {
+        if (type == this->mCharas[i].mType && id == this->mCharas[i].mId) {
+            return &this->mCharas[i];
         }
     }
     return 0;
@@ -1147,8 +1147,8 @@ void GameSaveData_unk::fn_803BDEE4() {
     mChecksum = fn_800DC500(this, (char*)&mChecksum - (char*)this);
 }
 
-extern "C" void fn_803BE550(GameSaveData_unk* data) {
-    data->mChecksum = fn_800DC500(data, (char*)&data->mChecksum - (char*)data);
+void GameSaveData_unk::fn_803BE550() {
+    this->mChecksum = fn_800DC500(this, (char*)&this->mChecksum - (char*)this);
 }
 
 // NONMATCHING: 92.8% - loop registers (the original keeps the stored zero in a copy of the counter)
@@ -1197,11 +1197,11 @@ void GameSaveData_unk::fn_803BE6B8() {
 }
 
 // inferred: called after the save data is loaded; empty in the release build
-extern "C" void fn_803BE850(GameSaveData_unk* data) {}
+void GameSaveData_unk::fn_803BE850() {}
 
 // inferred: nonzero if the checksum of a save data of format 12 or later is wrong
-extern "C" int fn_803BE854(GameSaveData_unk* data) {
-    if (lbl_8087DD64 >= 12 && data->mChecksum != fn_800DC500(data, (char*)&data->mChecksum - (char*)data)) {
+int GameSaveData_unk::fn_803BE854() {
+    if (lbl_8087DD64 >= 12 && this->mChecksum != fn_800DC500(this, (char*)&this->mChecksum - (char*)this)) {
         return 1;
     }
     return 0;

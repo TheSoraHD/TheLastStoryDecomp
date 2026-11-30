@@ -232,9 +232,6 @@ extern "C" void fn_80072BDC();
 namespace atn {
 struct ShaderDesc_unk;
 }
-extern "C" void fn_80074EC8(atn::GraphicsDevice_unk* device, const atn::ShaderDesc_unk* desc, int flags,
-                            CharaLightData_unk* light, CharaLightData_unk* light2, atn::ShadowMap_unk* shadow);
-extern "C" void fn_800761A8(atn::GraphicsDevice_unk* device);
 extern "C" GXTexRegion* fn_80076FD4(GXTexObj* obj, unsigned int id);
 extern "C" void fn_8009BF3C(void* mesh, void* material, void* lens, const float* color);
 
@@ -279,7 +276,7 @@ namespace atn {
 
 GraphicsDevice_unk::GraphicsDevice_unk()
     : mWidth(0), mHeight(0), mWide(0), mClearColor(0xFF000000), mClearZ(0x00FFFFFF), mFifo(0), mFifoBuffer(0),
-      mOffsetX(0.0f), mOffsetY(0.0f), mViewX(0), mViewY(0), mViewW(0), mViewH(0), mXfb0(0), mXfb1(0),
+      mOffset(0.0f, 0.0f), mViewX(0), mViewY(0), mViewW(0), mViewH(0), mXfb0(0), mXfb1(0),
       mCurrentXfb(0), mNextXfb(0), mShaderDesc(0), mShaderFlags(0), mShadow(0), mVtxFormat(0), mTexCache(0), mPrevRegionCallback(0) {}
 } // namespace atn
 
@@ -291,15 +288,14 @@ inline void SetViewRect_unk(GraphicsDevice_unk* device, int x, int y, int w, int
     device->mViewH = h;
 }
 
-extern "C" void fn_80075F58(GraphicsDevice_unk* device, int x, int y, int w, int h);
 
 // inferred: video and GX initialization
 // NONMATCHING: 98.73% - float registers of the inlined viewport (f6/f7) and the store of mFifo scheduled
 // before them (the original stores it after the conversions)
-extern "C" int fn_800713D4(GraphicsDevice_unk* device, int width, int height) {
-    device->mWidth = width;
-    device->mHeight = height;
-    SetViewRect_unk(device, 0, 0, 0, 0);
+int GraphicsDevice_unk::fn_800713D4(int width, int height) {
+    this->mWidth = width;
+    this->mHeight = height;
+    SetViewRect_unk(this, 0, 0, 0, 0);
     GXRenderModeObj* rm = 0;
     if (SCGetProgressiveMode() == 1 && VIGetDTVStatus() == 1) {
         switch (VIGetTvFormat()) {
@@ -340,64 +336,64 @@ extern "C" int fn_800713D4(GraphicsDevice_unk* device, int width, int height) {
             break;
         }
     }
-    device->mWide = SCGetAspectRatio();
+    this->mWide = SCGetAspectRatio();
     unsigned short xfbHeight = rm->xfbHeight;
-    GXAdjustForOverscan(rm, &device->mRMode, 0, 16);
-    device->mRMode.xfbHeight = xfbHeight;
-    device->mRMode.viHeight = xfbHeight;
-    device->mRMode.viYOrigin = 0;
+    GXAdjustForOverscan(rm, &this->mRMode, 0, 16);
+    this->mRMode.xfbHeight = xfbHeight;
+    this->mRMode.viHeight = xfbHeight;
+    this->mRMode.viYOrigin = 0;
     if (VIGetTvFormat() == 1) {
-        device->mRMode.fbWidth = 640;
-        device->mRMode.efbHeight = 448;
-        device->mRMode.viYOrigin = rm->viYOrigin;
+        this->mRMode.fbWidth = 640;
+        this->mRMode.efbHeight = 448;
+        this->mRMode.viYOrigin = rm->viYOrigin;
     }
-    if (device->mWide) {
-        device->mRMode.viWidth = 680;
-        device->mRMode.viXOrigin = (720 - device->mRMode.viWidth) / 2;
-    } else if (device->mRMode.viTVmode == 1) {
-        device->mRMode.viWidth = 654;
-        device->mRMode.viXOrigin = (720 - device->mRMode.viWidth) / 2;
+    if (this->mWide) {
+        this->mRMode.viWidth = 680;
+        this->mRMode.viXOrigin = (720 - this->mRMode.viWidth) / 2;
+    } else if (this->mRMode.viTVmode == 1) {
+        this->mRMode.viWidth = 654;
+        this->mRMode.viXOrigin = (720 - this->mRMode.viWidth) / 2;
     } else {
-        device->mRMode.viWidth = 658;
-        device->mRMode.viXOrigin = (720 - device->mRMode.viWidth) / 2;
+        this->mRMode.viWidth = 658;
+        this->mRMode.viXOrigin = (720 - this->mRMode.viWidth) / 2;
     }
-    device->mWidth = device->mRMode.fbWidth;
-    device->mHeight = device->mRMode.efbHeight;
+    this->mWidth = this->mRMode.fbWidth;
+    this->mHeight = this->mRMode.efbHeight;
     unsigned long xfbSize = (unsigned short)((unsigned short)(rm->fbWidth + 15) & ~15) * rm->xfbHeight * 2;
-    device->mFifoBuffer = fn_800838B8(atn::MemoryManager::Instance(), 0x80000, 0x20, 1, "", "", 0);
-    device->mXfb0 = atn::MemoryManager::Instance()->AllocFromMem2(xfbSize, 0x20, (MemoryTag)6, "", "", 0, 0);
-    device->mXfb1 = atn::MemoryManager::Instance()->AllocFromMem2(xfbSize, 0x20, (MemoryTag)6, "", "", 0, 0);
-    memset(device->mFifoBuffer, 0, 0x80000);
-    memset(device->mXfb0, 0, xfbSize);
-    memset(device->mXfb1, 0, xfbSize);
-    device->mFifo = GXInit(device->mFifoBuffer, 0x80000);
+    this->mFifoBuffer = fn_800838B8(atn::MemoryManager::Instance(), 0x80000, 0x20, 1, "", "", 0);
+    this->mXfb0 = atn::MemoryManager::Instance()->AllocFromMem2(xfbSize, 0x20, (MemoryTag)6, "", "", 0, 0);
+    this->mXfb1 = atn::MemoryManager::Instance()->AllocFromMem2(xfbSize, 0x20, (MemoryTag)6, "", "", 0, 0);
+    memset(this->mFifoBuffer, 0, 0x80000);
+    memset(this->mXfb0, 0, xfbSize);
+    memset(this->mXfb1, 0, xfbSize);
+    this->mFifo = GXInit(this->mFifoBuffer, 0x80000);
     int y;
     int x;
     int w;
     int h;
-    w = device->mWidth;
-    h = device->mHeight;
+    w = this->mWidth;
+    h = this->mHeight;
     y = 0;
     x = 0;
-    fn_80075F58(device, x, y, w, h);
-    unsigned short lines = GXSetDispCopyYScale(GXGetYScaleFactor(device->mRMode.efbHeight, device->mRMode.xfbHeight));
-    GXSetDispCopySrc(0, 0, device->mRMode.fbWidth, device->mRMode.efbHeight);
-    GXSetDispCopyDst(device->mRMode.fbWidth, lines);
-    GXSetCopyFilter(device->mRMode.aa, device->mRMode.sample_pattern, 0, device->mRMode.vfilter);
+    fn_80075F58(x, y, w, h);
+    unsigned short lines = GXSetDispCopyYScale(GXGetYScaleFactor(this->mRMode.efbHeight, this->mRMode.xfbHeight));
+    GXSetDispCopySrc(0, 0, this->mRMode.fbWidth, this->mRMode.efbHeight);
+    GXSetDispCopyDst(this->mRMode.fbWidth, lines);
+    GXSetCopyFilter(this->mRMode.aa, this->mRMode.sample_pattern, 0, this->mRMode.vfilter);
     GXSetDispCopyGamma(0);
-    if (device->mRMode.aa) {
+    if (this->mRMode.aa) {
         GXSetPixelFmt(2, 0);
     } else {
         GXSetPixelFmt(0, 0);
     }
-    GXCopyDisp(device->mXfb1, 1);
-    VIConfigure(&device->mRMode);
-    VISetNextFrameBuffer(device->mXfb0);
-    device->mNextXfb = device->mXfb1;
-    device->mCurrentXfb = device->mXfb0;
+    GXCopyDisp(this->mXfb1, 1);
+    VIConfigure(&this->mRMode);
+    VISetNextFrameBuffer(this->mXfb0);
+    this->mNextXfb = this->mXfb1;
+    this->mCurrentXfb = this->mXfb0;
     VIFlush();
     VIWaitForRetrace();
-    if (device->mRMode.viTVmode & 1) {
+    if (this->mRMode.viTVmode & 1) {
         VIWaitForRetrace();
     }
     VISetBlack(0);
@@ -421,34 +417,34 @@ inline GXColor ToGXColor_unk(unsigned int argb) {
 
 // inferred: start of a frame: gamma, clear color, full viewport, cache invalidation
 // NONMATCHING: 95.56% - float registers of the viewport and scissor (fn_80075F58 inlined)
-extern "C" void fn_8007192C(GraphicsDevice_unk* device) {
+void GraphicsDevice_unk::fn_8007192C() {
     if (lbl_8087D73C != lbl_8087EFA8->m034) {
         lbl_8087D73C = lbl_8087EFA8->m034;
         VISetGamma(lbl_8087D73C);
     }
     GXSetDispCopyGamma(lbl_8087EFA8->m030);
-    GXSetCopyClear(ToGXColor_unk(device->mClearColor), device->mClearZ);
-    int h = device->mHeight;
-    int w = device->mWidth;
+    GXSetCopyClear(ToGXColor_unk(this->mClearColor), this->mClearZ);
+    int h = this->mHeight;
+    int w = this->mWidth;
     int y = 0;
     int x = 0;
-    fn_80075F58(device, x, y, w, h);
+    fn_80075F58(x, y, w, h);
     GXInvalidateVtxCache();
     GXInvalidateTexAll();
 }
 
 // inferred: end of the frame: queues the copy to the XFB and waits while two frames are in flight
-extern "C" void fn_80071AFC(GraphicsDevice_unk* device) {
+void GraphicsDevice_unk::fn_80071AFC() {
     GXSetZMode(1, 3, 1);
     GXSetColorUpdate(1);
     GXFlush();
-    GXGetCPUFifo(device->mFifo);
+    GXGetCPUFifo(this->mFifo);
     void* readPtr;
     void* writePtr;
-    GXGetFifoPtrs(device->mFifo, &readPtr, &writePtr);
+    GXGetFifoPtrs(this->mFifo, &readPtr, &writePtr);
     void* fifoPtr = writePtr;
     unsigned short token = lbl_8087D738;
-    void* xfb = device->mCurrentXfb;
+    void* xfb = this->mCurrentXfb;
     int enabled = OSDisableInterrupts();
     PushFrame_unk(&lbl_807C6F68, fifoPtr, xfb, token);
     OSRestoreInterrupts(enabled);
@@ -465,10 +461,10 @@ extern "C" void fn_80071AFC(GraphicsDevice_unk* device) {
     }
     lbl_8087EFA8->m3B0[7] = sum;
     GXSetCopyFilter(0, 0, lbl_8087EFA8->m3AC, vfilter);
-    GXCopyDisp(device->mCurrentXfb, 1);
+    GXCopyDisp(this->mCurrentXfb, 1);
     GXFlush();
     lbl_8087D738++;
-    device->mCurrentXfb = device->mCurrentXfb == device->mXfb0 ? device->mXfb1 : device->mXfb0;
+    this->mCurrentXfb = this->mCurrentXfb == this->mXfb0 ? this->mXfb1 : this->mXfb0;
     GXResetOverflowCount();
     enabled = OSDisableInterrupts();
     while (CountFrames_unk(&lbl_807C6F68) > 1) {
@@ -492,8 +488,6 @@ inline void SetTexCache_unk(GraphicsDevice_unk* device, atn::ITextureCacheManage
     }
     device->mTexCache = cache;
 }
-extern "C" void fn_80071E04(GraphicsDevice_unk* device);
-extern "C" void fn_80075DEC(GraphicsDevice_unk* device);
 
 // inferred: blend factors (indices of fn_800761A8); marks them dirty when they change
 inline void SetBlendSrc_unk(GraphicsDevice_unk* device, int src) {
@@ -508,63 +502,62 @@ inline void SetBlendFactors_unk(GraphicsDevice_unk* device, int src, int dst) {
     SetBlendSrc_unk(device, src);
     SetBlendDst_unk(device, dst);
 }
-extern "C" void fn_80072914(GraphicsDevice_unk* device, int mode);
 static void NextFrame_unk();
 
-extern "C" void fn_80071D60(GraphicsDevice_unk* device, int value) {
-    device->mCC = value;
+void GraphicsDevice_unk::fn_80071D60(int value) {
+    this->mCC = value;
 }
 
-extern "C" void fn_80071D68(GraphicsDevice_unk* device, const float projection[4][4]) {
+void GraphicsDevice_unk::fn_80071D68(const float projection[4][4]) {
     GXSetProjection(projection, 0);
 }
 
-extern "C" void fn_80071D74(GraphicsDevice_unk* device, const float projection[4][4]) {
+void GraphicsDevice_unk::fn_80071D74(const float projection[4][4]) {
     GXSetProjection(projection, 1);
 }
 
 // inferred: copies the EFB into the texture
-extern "C" void fn_80071D80(GraphicsDevice_unk* device, atn::Texture_unk* texture) {
-    GXSetTexCopySrc(0, 0, (unsigned short)device->mWidth, (unsigned short)device->mHeight);
+void GraphicsDevice_unk::fn_80071D80(atn::Texture_unk* texture) {
+    GXSetTexCopySrc(0, 0, (unsigned short)this->mWidth, (unsigned short)this->mHeight);
     int format = GXGetTexObjFmt(&texture->mObj);
-    GXSetTexCopyDst((unsigned short)device->mWidth, (unsigned short)device->mHeight, format, 0);
+    GXSetTexCopyDst((unsigned short)this->mWidth, (unsigned short)this->mHeight, format, 0);
     GXCopyTex(texture->mImage, 0);
     GXPixModeSync();
 }
 
 // inferred: resets the GX state to the defaults of the game
-// NONMATCHING: 99.26% - float registers of the inlined viewports (f6/f7: the int->float constant and mOffsetX;
+// NONMATCHING: 99.26% - float registers of the inlined viewports (f6/f7: the int->float constant and mOffset.x;
 // fn_80075DEC on its own matches); the first one loads mWidth before mHeight
-extern "C" void fn_80071E04(GraphicsDevice_unk* device) {
-    fn_80074EC8(device, 0, 0, 0, 0, 0);
-    device->mVtxFormat = 0;
-    int h = device->mHeight;
-    int w = device->mWidth;
+void GraphicsDevice_unk::fn_80071E04() {
+    fn_80074EC8(0, 0, 0, 0, 0);
+    this->mVtxFormat = 0;
+    int h = this->mHeight;
+    int w = this->mWidth;
     int y = 0;
     int x = 0;
-    fn_80075F58(device, x, y, w, h);
+    fn_80075F58(x, y, w, h);
     float white[4];
     white[0] = 1.0f;
     white[1] = 1.0f;
     white[2] = 1.0f;
     white[3] = 1.0f;
     fn_8009BF3C(0, 0, 0, white);
-    device->mTexObjs[0] = 0;
-    device->mTexObjs[1] = 0;
-    device->mTexObjs[2] = 0;
-    device->mTexObjs[3] = 0;
-    device->mTexObjs[4] = 0;
-    device->mTexObjs[5] = 0;
-    device->mTexObjs[6] = 0;
-    device->mTexObjs[7] = 0;
-    device->mLights[0] = 0;
-    device->mLights[1] = 0;
-    device->mLights[2] = 0;
-    device->mLights[3] = 0;
-    device->mLights[4] = 0;
-    device->mLights[5] = 0;
-    device->mLights[6] = 0;
-    device->mLights[7] = 0;
+    this->mTexObjs[0] = 0;
+    this->mTexObjs[1] = 0;
+    this->mTexObjs[2] = 0;
+    this->mTexObjs[3] = 0;
+    this->mTexObjs[4] = 0;
+    this->mTexObjs[5] = 0;
+    this->mTexObjs[6] = 0;
+    this->mTexObjs[7] = 0;
+    this->mLights[0] = 0;
+    this->mLights[1] = 0;
+    this->mLights[2] = 0;
+    this->mLights[3] = 0;
+    this->mLights[4] = 0;
+    this->mLights[5] = 0;
+    this->mLights[6] = 0;
+    this->mLights[7] = 0;
     GXSetTexCoordGen2(0, 1, 4, 60, 0, 125);
     GXSetTexCoordGen2(1, 1, 5, 60, 0, 125);
     GXSetTexCoordGen2(2, 1, 6, 60, 0, 125);
@@ -611,7 +604,7 @@ extern "C" void fn_80071E04(GraphicsDevice_unk* device) {
     GXSetCurrentMtx(0);
     GXLoadTexMtxImm(identity, 60, 0);
     GXLoadTexMtxImm(identity, 125, 0);
-    fn_80075DEC(device);
+    fn_80075DEC();
     GXSetCoPlanar(0);
     GXSetCullMode(2);
     GXSetClipMode(0);
@@ -630,13 +623,13 @@ extern "C" void fn_80071E04(GraphicsDevice_unk* device) {
     GXInvalidateTexAll();
     switch (lbl_8087EFA8->m3A8) {
     default:
-        SetTexCache_unk(device, 0);
+        SetTexCache_unk(this, 0);
         break;
     case 1:
-        SetTexCache_unk(device, &lbl_807C6C08);
+        SetTexCache_unk(this, &lbl_807C6C08);
         break;
     case 2:
-        SetTexCache_unk(device, &lbl_807C6DB4);
+        SetTexCache_unk(this, &lbl_807C6DB4);
         break;
     }
     GXSetTevOrder(0, 0, 0, 4);
@@ -686,42 +679,42 @@ extern "C" void fn_80071E04(GraphicsDevice_unk* device) {
     GXSetZCompLoc(1);
     GXSetDither(0);
     GXSetDstAlpha(0, 0);
-    device->mDirty.mMask = 0xFFF;
-    device->mState.mAlphaTest = 0;
-    device->mState.mAlphaFunc = 7;
-    device->mState.mAlphaRef = 0;
-    device->mState.mBlend = 1;
-    device->mState.mBlendSrc = 4;
-    device->mState.mBlendDst = 5;
-    device->mState.mCull = 1;
-    device->mState.m20 = 0;
-    device->mState.mZTest = 1;
-    device->mState.mZFunc = 2;
-    device->mState.mZWrite = 1;
-    device->mState.mUpdateMask = 3;
-    fn_800761A8(device);
+    this->mDirty.mMask = 0xFFF;
+    this->mState.mAlphaTest = 0;
+    this->mState.mAlphaFunc = 7;
+    this->mState.mAlphaRef = 0;
+    this->mState.mBlend = 1;
+    this->mState.mBlendSrc = 4;
+    this->mState.mBlendDst = 5;
+    this->mState.mCull = 1;
+    this->mState.m20 = 0;
+    this->mState.mZTest = 1;
+    this->mState.mZFunc = 2;
+    this->mState.mZWrite = 1;
+    this->mState.mUpdateMask = 3;
+    fn_800761A8();
 }
 
 // inferred: blend presets (atn/ComDrawTexture)
-extern "C" void fn_80072914(GraphicsDevice_unk* device, int mode) {
+void GraphicsDevice_unk::fn_80072914(int mode) {
     switch (mode) {
     case 0:
-        SetBlendFactors_unk(device, 4, 5);
+        SetBlendFactors_unk(this, 4, 5);
         break;
     case 1:
-        SetBlendFactors_unk(device, 4, 1);
+        SetBlendFactors_unk(this, 4, 1);
         break;
     case 2:
-        SetBlendFactors_unk(device, 0, 2);
+        SetBlendFactors_unk(this, 0, 2);
         break;
     case 3:
-        SetBlendFactors_unk(device, 9, 1);
+        SetBlendFactors_unk(this, 9, 1);
         break;
     case 4:
-        SetBlendFactors_unk(device, 0, 5);
+        SetBlendFactors_unk(this, 0, 5);
         break;
     case 5:
-        SetBlendFactors_unk(device, 0, 3);
+        SetBlendFactors_unk(this, 0, 3);
         break;
     }
 }
@@ -1019,7 +1012,7 @@ extern "C" void fn_80073194(TevStats_unk* stats, int flags, CharaLightData_unk* 
         angle = 0.017453292f * proj->m1C;
         offset = proj->mPos;
     }
-    fn_800763C0(lbl_8087EEE0, map, tex);
+    lbl_8087EEE0->fn_800763C0(map, tex);
     atn::Matrix3x4 texMtx;
     atn::Matrix3x4 rot;
     fn_800D5C84(rot.m, 1.0f, 1.0f, sin(angle), cos(angle), 0.0f, 0.0f);
@@ -1410,7 +1403,7 @@ extern "C" void fn_80074B24(TevStats_unk* stats, atn::ShadowMap_unk* shadow, int
         }
         tex = &sDefault;
     }
-    fn_800763C0(lbl_8087EEE0, map, tex);
+    lbl_8087EEE0->fn_800763C0(map, tex);
     atn::Matrix3x4 proj;
     proj.SetIdentity();
     atn::RenderManager* view = atn::RenderManager::instance_;
@@ -1445,18 +1438,17 @@ CharaLightData_unk* lbl_8087EEEC; // inferred: projector of the effect of flag b
 // inferred: sets up the TEV for a material and the effects of the flags (bit 0: texture coordinates
 // split by type; bits 1-5: effects added after the material). The last setup is cached in the device.
 // NONMATCHING: 99.28% - the original recomputes the row of sTevCosts (mulli) for the coordinate sum of mode 1/2; order of the cache stores
-extern "C" void fn_80074EC8(GraphicsDevice_unk* device, const atn::ShaderDesc_unk* desc, int flags,
-                            CharaLightData_unk* light, CharaLightData_unk* light2, atn::ShadowMap_unk* shadow) {
-    if (lbl_8087EFA8->m204 != 0 && device->mShaderDesc != 0 && device->mShaderDesc == desc && device->mShaderFlags == flags &&
+void atn::GraphicsDevice_unk::fn_80074EC8(const atn::ShaderDesc_unk* desc, int flags, CharaLightData_unk* light, CharaLightData_unk* light2, atn::ShadowMap_unk* shadow) {
+    if (lbl_8087EFA8->m204 != 0 && this->mShaderDesc != 0 && this->mShaderDesc == desc && this->mShaderFlags == flags &&
         (!(flags & 8) || lbl_8087EEEC == light2) && (!(flags & 4) || lbl_8087EEE8 == light) &&
-        (shadow == 0 || !(flags & 0x20) || device->mShadow == shadow)) {
+        (shadow == 0 || !(flags & 0x20) || this->mShadow == shadow)) {
         return;
     }
-    device->mShaderDesc = desc;
-    device->mShaderFlags = flags;
+    this->mShaderDesc = desc;
+    this->mShaderFlags = flags;
     lbl_8087EEE8 = light;
     lbl_8087EEEC = light2;
-    device->mShadow = shadow;
+    this->mShadow = shadow;
     if (desc == 0) {
         lbl_8087EEE8 = 0;
         lbl_8087EEEC = 0;
@@ -1574,16 +1566,16 @@ extern "C" void fn_80074EC8(GraphicsDevice_unk* device, const atn::ShaderDesc_un
     if (flags & ~1) {
         if (shadow != 0 && (flags & 0x20)) {
             if (FitsTev_unk(&stats, 4)) {
-                fn_80074B24(&stats, shadow, device->mShaderFlags);
+                fn_80074B24(&stats, shadow, this->mShaderFlags);
             } else {
-                device->mShaderFlags &= ~0x20;
+                this->mShaderFlags &= ~0x20;
             }
         }
         if (flags & 2) {
             if (FitsTev_unk(&stats, 0)) {
-                fn_80073A6C(&stats, device->mShaderFlags);
+                fn_80073A6C(&stats, this->mShaderFlags);
             } else {
-                device->mShaderFlags &= ~2;
+                this->mShaderFlags &= ~2;
             }
         } else if (flags & 0x10) {
             int mode = 1;
@@ -1592,26 +1584,26 @@ extern "C" void fn_80074EC8(GraphicsDevice_unk* device, const atn::ShaderDesc_un
             }
             if (FitsTev_unk(&stats, mode)) {
                 if (mode == 2) {
-                    fn_800748D8(&stats, device->mShaderFlags);
+                    fn_800748D8(&stats, this->mShaderFlags);
                 } else {
-                    fn_800742C8(&stats, device->mShaderFlags);
+                    fn_800742C8(&stats, this->mShaderFlags);
                 }
             } else {
-                device->mShaderFlags &= ~0x10;
+                this->mShaderFlags &= ~0x10;
             }
         }
         if (flags & 4) {
             if (lbl_8087EEE8 != 0 && FitsTev_unk(&stats, 3)) {
-                fn_80073194(&stats, device->mShaderFlags, lbl_8087EEE8);
+                fn_80073194(&stats, this->mShaderFlags, lbl_8087EEE8);
             } else {
-                device->mShaderFlags &= ~4;
+                this->mShaderFlags &= ~4;
             }
         }
         if (flags & 8) {
             if (lbl_8087EEEC != 0 && FitsTev_unk(&stats, 3)) {
-                fn_80073194(&stats, device->mShaderFlags, lbl_8087EEEC);
+                fn_80073194(&stats, this->mShaderFlags, lbl_8087EEEC);
             } else {
-                device->mShaderFlags &= ~8;
+                this->mShaderFlags &= ~8;
             }
         }
     }
@@ -1630,9 +1622,6 @@ extern "C" void fn_80074EC8(GraphicsDevice_unk* device, const atn::ShaderDesc_un
     GXSetNumTexGens(numTexGens);
     GXSetNumTevStages(stats.mTevStages);
 }
-extern "C" void fn_800760BC(GraphicsDevice_unk* device, unsigned int left, unsigned int top, unsigned int width, unsigned int height);
-extern "C" void fn_800760D0(GraphicsDevice_unk* device);
-extern "C" void fn_80076174(GraphicsDevice_unk* device, int enabled);
 
 static const int sCompare[8] = {0, 1, 3, 2, 4, 6, 5, 7}; // GX_NEVER .. GX_ALWAYS
 static const int sBlendFactor[8] = {0, 1, 2, 3, 4, 5, 6, 7};
@@ -1640,48 +1629,40 @@ static const int sBlendFactor[8] = {0, 1, 2, 3, 4, 5, 6, 7};
 extern const int lbl_807317A0[2] = {2, 3};
 static const int sCull[2] = {0, 2}; // GX_CULL_NONE, GX_CULL_BACK
 extern const int lbl_807317B0[2] = {1, 0};
-extern "C" void fn_800761A8(GraphicsDevice_unk* device);
-extern "C" void fn_800763C0(GraphicsDevice_unk* device, unsigned int map, atn::Texture_unk* tex);
-extern "C" void fn_800763FC(GraphicsDevice_unk* device, const void* texObj, unsigned int map);
-extern "C" void fn_80076F88(GraphicsDevice_unk* device, unsigned int index);
 extern "C" int fn_800760E8(int numVerts, int prim);
-extern "C" void fn_80076BE4(GraphicsDevice_unk* device, const VtxFormat_unk* format);
-extern "C" float fn_80076FF8(const GraphicsDevice_unk* device);
 
 // inferred: full-screen viewport (atn/Layer2DBlur, atn/LayerOcclusionCPU)
-extern "C" void fn_80075DEC(GraphicsDevice_unk* device) {
+void GraphicsDevice_unk::fn_80075DEC() {
     int w;
     int h;
     int y;
     int x;
-    h = device->mHeight;
-    w = device->mWidth;
+    h = this->mHeight;
+    w = this->mWidth;
     y = 0;
     x = 0;
-    fn_80075F58(device, x, y, w, h);
+    fn_80075F58(x, y, w, h);
 }
 
-// inferred: sets the viewport and the scissor to a rectangle of the EFB (offset by mOffsetX/Y)
-extern "C" void fn_80075F58(GraphicsDevice_unk* device, int x, int y, int w, int h) {
-    device->mViewX = x;
-    device->mViewY = y;
-    device->mViewW = w;
-    device->mViewH = h;
-    GXSetViewport(device->mOffsetX + x, device->mOffsetY + y, w + device->mOffsetX, h + device->mOffsetY, 0.0f,
+// inferred: sets the viewport and the scissor to a rectangle of the EFB (offset by mOffset)
+void GraphicsDevice_unk::fn_80075F58(int x, int y, int w, int h) {
+    this->mViewX = x;
+    this->mViewY = y;
+    this->mViewW = w;
+    this->mViewH = h;
+    GXSetViewport(this->mOffset.x + x, this->mOffset.y + y, w + this->mOffset.x, h + this->mOffset.y, 0.0f,
                   1.0f);
-    GXSetScissor((float)device->mOffsetX + device->mViewX, (float)device->mOffsetY + device->mViewY,
-                 device->mViewW + device->mOffsetX, device->mViewH + device->mOffsetY);
+    GXSetScissor((float)this->mOffset.x + this->mViewX, (float)this->mOffset.y + this->mViewY,
+                 this->mViewW + this->mOffset.x, this->mViewH + this->mOffset.y);
 }
 
-extern "C" void fn_800760BC(GraphicsDevice_unk* device, unsigned int left, unsigned int top, unsigned int width,
-                            unsigned int height) {
+void GraphicsDevice_unk::fn_800760BC(unsigned int left, unsigned int top, unsigned int width, unsigned int height) {
     GXSetScissor(left, top, width, height);
 }
 
-extern "C" void fn_800760D0(GraphicsDevice_unk* device) {
-    GXSetScissor(device->mViewX, device->mViewY, device->mViewW, device->mViewH);
+void GraphicsDevice_unk::fn_800760D0() {
+    GXSetScissor(this->mViewX, this->mViewY, this->mViewW, this->mViewH);
 }
-extern "C" void fn_8007642C(GraphicsDevice_unk* device, int index, Light_unk* light);
 
 // inferred: number of primitives drawn by numVerts vertices (GXPrimitive)
 extern "C" int fn_800760E8(int numVerts, int prim) {
@@ -1703,81 +1684,81 @@ extern "C" int fn_800760E8(int numVerts, int prim) {
     return 0;
 }
 
-extern "C" void fn_80076174(GraphicsDevice_unk* device, int enabled) {
+void GraphicsDevice_unk::fn_80076174(int enabled) {
     if (enabled) {
-        GXSetCopyFilter(device->mRMode.aa, device->mRMode.sample_pattern, 1, device->mRMode.vfilter);
+        GXSetCopyFilter(this->mRMode.aa, this->mRMode.sample_pattern, 1, this->mRMode.vfilter);
     } else {
         GXSetCopyFilter(0, 0, 0, 0);
     }
 }
 
 // inferred: sends the dirty groups of mState to GX
-extern "C" void fn_800761A8(GraphicsDevice_unk* device) {
+void atn::GraphicsDevice_unk::fn_800761A8() {
     for (int i = 0; i < 12; i++) {
-        if (!(device->mDirty.mMask & (1 << i))) {
+        if (!(this->mDirty.mMask & (1 << i))) {
             continue;
         }
         switch (i) {
         case 0:
         case 1:
         case 2:
-            if (device->mState.mAlphaTest) {
-                GXSetAlphaCompare(sCompare[device->mState.mAlphaFunc], device->mState.mAlphaRef, 0, 7, 0);
+            if (this->mState.mAlphaTest) {
+                GXSetAlphaCompare(sCompare[this->mState.mAlphaFunc], this->mState.mAlphaRef, 0, 7, 0);
                 GXSetZCompLoc(0);
             } else {
                 GXSetAlphaCompare(7, 0, 0, 7, 0);
                 GXSetZCompLoc(1);
             }
-            device->mDirty.mMask &= ~(1 << 0);
-            device->mDirty.mMask &= ~(1 << 1);
-            device->mDirty.mMask &= ~(1 << 2);
+            this->mDirty.mMask &= ~(1 << 0);
+            this->mDirty.mMask &= ~(1 << 1);
+            this->mDirty.mMask &= ~(1 << 2);
             break;
         case 3:
         case 4:
         case 5:
-            if (device->mState.mBlend) {
-                GXSetBlendMode(1, sBlendFactor[device->mState.mBlendSrc], sBlendFactor[device->mState.mBlendDst], 15);
+            if (this->mState.mBlend) {
+                GXSetBlendMode(1, sBlendFactor[this->mState.mBlendSrc], sBlendFactor[this->mState.mBlendDst], 15);
             } else {
                 GXSetBlendMode(0, 4, 5, 15);
             }
-            device->mDirty.mMask &= ~(1 << 3);
-            device->mDirty.mMask &= ~(1 << 4);
-            device->mDirty.mMask &= ~(1 << 5);
+            this->mDirty.mMask &= ~(1 << 3);
+            this->mDirty.mMask &= ~(1 << 4);
+            this->mDirty.mMask &= ~(1 << 5);
             break;
         case 6:
-            GXSetCullMode(sCull[device->mState.mCull]);
+            GXSetCullMode(sCull[this->mState.mCull]);
             break;
         case 7:
             break;
         case 8:
         case 9:
         case 10:
-            GXSetZMode(device->mState.mZTest, sCompare[device->mState.mZFunc], device->mState.mZWrite);
-            device->mDirty.mMask &= ~(1 << 8);
-            device->mDirty.mMask &= ~(1 << 9);
-            device->mDirty.mMask &= ~(1 << 10);
+            GXSetZMode(this->mState.mZTest, sCompare[this->mState.mZFunc], this->mState.mZWrite);
+            this->mDirty.mMask &= ~(1 << 8);
+            this->mDirty.mMask &= ~(1 << 9);
+            this->mDirty.mMask &= ~(1 << 10);
             break;
         case 11:
-            GXSetAlphaUpdate(device->mState.mUpdateMask & 1);
-            GXSetColorUpdate((device->mState.mUpdateMask >> 1) & 1);
+            GXSetAlphaUpdate(this->mState.mUpdateMask & 1);
+            GXSetColorUpdate((this->mState.mUpdateMask >> 1) & 1);
             break;
         }
     }
-    device->mAppliedState = device->mState;
-    device->mDirty.mMask = 0;
+    this->mAppliedState = this->mState;
+    this->mDirty.mMask = 0;
 }
 
 // inferred: loads the GX texture of a Texture_unk (null: none) in a map
-extern "C" void fn_800763C0(GraphicsDevice_unk* device, unsigned int map, atn::Texture_unk* tex) {
+void GraphicsDevice_unk::fn_800763C0(unsigned int map, atn::Texture_unk* tex) {
     const GXTexObj* obj = 0;
     if (tex != 0) {
         obj = &tex->mObj;
     }
-    fn_800763FC(device, obj, map);
+    fn_800763FC(obj, map);
 }
 
-extern "C" void fn_800763FC(GraphicsDevice_unk* device, const void* texObj, unsigned int map) {
-    const void** slot = device->mTexObjs + map;
+void GraphicsDevice_unk::fn_800763FC(const void* texObj, unsigned int map) {
+    const void** slot = this->mTexObjs + map;
     if (*slot != texObj) {
         *slot = texObj;
         if (texObj != 0) {
@@ -1800,11 +1781,11 @@ inline atn::Vector3 atn::Vector3::Transform_unk(const Matrix3x4& mtx) const {
     return r;
 }
 
-extern "C" void fn_8007642C(GraphicsDevice_unk* device, int index, Light_unk* light) {
-    if (device->mLights[index] == light) {
+void GraphicsDevice_unk::fn_8007642C(int index, Light_unk* light) {
+    if (this->mLights[index] == light) {
         return;
     }
-    device->mLights[index] = light;
+    this->mLights[index] = light;
     if (light == 0) {
         return;
     }
@@ -1846,115 +1827,115 @@ extern "C" void fn_8007642C(GraphicsDevice_unk* device, int index, Light_unk* li
 }
 
 // inferred: sets one field of mState (field index = its dirty bit) and marks it when it changed
-extern "C" void fn_80076760(GraphicsDevice_unk* device, unsigned int field, unsigned int value) {
+void GraphicsDevice_unk::fn_80076760(unsigned int field, unsigned int value) {
     switch (field) {
     case 0:
-        device->mState.mAlphaTest = value;
+        this->mState.mAlphaTest = value;
         break;
     case 1:
-        device->mState.mAlphaFunc = value;
+        this->mState.mAlphaFunc = value;
         break;
     case 2:
-        device->mState.mAlphaRef = value;
+        this->mState.mAlphaRef = value;
         break;
     case 3:
-        device->mState.mBlend = value;
+        this->mState.mBlend = value;
         break;
     case 4:
-        device->mState.mBlendSrc = value;
+        this->mState.mBlendSrc = value;
         break;
     case 5:
-        device->mState.mBlendDst = value;
+        this->mState.mBlendDst = value;
         break;
     case 6:
-        device->mState.mCull = value;
+        this->mState.mCull = value;
         break;
     case 7:
-        device->mState.m20 = value;
+        this->mState.m20 = value;
         break;
     case 8:
-        device->mState.mZTest = value;
+        this->mState.mZTest = value;
         break;
     case 9:
-        device->mState.mZFunc = value;
+        this->mState.mZFunc = value;
         break;
     case 10:
-        device->mState.mZWrite = value;
+        this->mState.mZWrite = value;
         break;
     case 11:
-        device->mState.mUpdateMask = value;
+        this->mState.mUpdateMask = value;
         break;
     }
     unsigned int dirty;
     switch (field) {
     case 0:
-        dirty = (device->mAppliedState.mAlphaTest != device->mState.mAlphaTest) << 0;
+        dirty = (this->mAppliedState.mAlphaTest != this->mState.mAlphaTest) << 0;
         break;
     case 1:
-        dirty = (device->mAppliedState.mAlphaFunc != device->mState.mAlphaFunc) << 1;
+        dirty = (this->mAppliedState.mAlphaFunc != this->mState.mAlphaFunc) << 1;
         break;
     case 2:
-        dirty = (device->mAppliedState.mAlphaRef != device->mState.mAlphaRef) << 2;
+        dirty = (this->mAppliedState.mAlphaRef != this->mState.mAlphaRef) << 2;
         break;
     case 3:
-        dirty = (device->mAppliedState.mBlend != device->mState.mBlend) << 3;
+        dirty = (this->mAppliedState.mBlend != this->mState.mBlend) << 3;
         break;
     case 4:
-        dirty = (device->mAppliedState.mBlendSrc != device->mState.mBlendSrc) << 4;
+        dirty = (this->mAppliedState.mBlendSrc != this->mState.mBlendSrc) << 4;
         break;
     case 5:
-        dirty = (device->mAppliedState.mBlendDst != device->mState.mBlendDst) << 5;
+        dirty = (this->mAppliedState.mBlendDst != this->mState.mBlendDst) << 5;
         break;
     case 6:
-        dirty = (device->mAppliedState.mCull != device->mState.mCull) << 6;
+        dirty = (this->mAppliedState.mCull != this->mState.mCull) << 6;
         break;
     case 7:
-        dirty = (device->mAppliedState.m20 != device->mState.m20) << 7;
+        dirty = (this->mAppliedState.m20 != this->mState.m20) << 7;
         break;
     case 8:
-        dirty = (device->mAppliedState.mZTest != device->mState.mZTest) << 8;
+        dirty = (this->mAppliedState.mZTest != this->mState.mZTest) << 8;
         break;
     case 9:
-        dirty = (device->mAppliedState.mZFunc != device->mState.mZFunc) << 9;
+        dirty = (this->mAppliedState.mZFunc != this->mState.mZFunc) << 9;
         break;
     case 10:
-        dirty = (device->mAppliedState.mZWrite != device->mState.mZWrite) << 10;
+        dirty = (this->mAppliedState.mZWrite != this->mState.mZWrite) << 10;
         break;
     case 11:
-        dirty = (device->mAppliedState.mUpdateMask != device->mState.mUpdateMask) << 11;
+        dirty = (this->mAppliedState.mUpdateMask != this->mState.mUpdateMask) << 11;
         break;
     default:
         dirty = 0;
         break;
     }
-    device->mDirty.mMask |= dirty;
+    this->mDirty.mMask |= dirty;
 }
 
 // inferred: sets the whole state; the dirty mask becomes the fields that differ from the applied state
-extern "C" void fn_80076A28(GraphicsDevice_unk* device, const atn::GXStateBits_unk* state) {
-    device->mState = *state;
+void GraphicsDevice_unk::fn_80076A28(const atn::GXStateBits_unk* state) {
+    this->mState = *state;
     atn::GXDirtyBits_unk dirty;
-    dirty.mMask |= (device->mAppliedState.mAlphaTest != device->mState.mAlphaTest) << 0;
-    dirty.mMask |= (device->mAppliedState.mAlphaFunc != device->mState.mAlphaFunc) << 1;
-    dirty.mMask |= (device->mAppliedState.mAlphaRef != device->mState.mAlphaRef) << 2;
-    dirty.mMask |= (device->mAppliedState.mBlend != device->mState.mBlend) << 3;
-    dirty.mMask |= (device->mAppliedState.mBlendSrc != device->mState.mBlendSrc) << 4;
-    dirty.mMask |= (device->mAppliedState.mBlendDst != device->mState.mBlendDst) << 5;
-    dirty.mMask |= (device->mAppliedState.mCull != device->mState.mCull) << 6;
-    dirty.mMask |= (device->mAppliedState.m20 != device->mState.m20) << 7;
-    dirty.mMask |= (device->mAppliedState.mZTest != device->mState.mZTest) << 8;
-    dirty.mMask |= (device->mAppliedState.mZFunc != device->mState.mZFunc) << 9;
-    dirty.mMask |= (device->mAppliedState.mZWrite != device->mState.mZWrite) << 10;
-    dirty.mMask |= (device->mAppliedState.mUpdateMask != device->mState.mUpdateMask) << 11;
-    device->mDirty = dirty;
+    dirty.mMask |= (this->mAppliedState.mAlphaTest != this->mState.mAlphaTest) << 0;
+    dirty.mMask |= (this->mAppliedState.mAlphaFunc != this->mState.mAlphaFunc) << 1;
+    dirty.mMask |= (this->mAppliedState.mAlphaRef != this->mState.mAlphaRef) << 2;
+    dirty.mMask |= (this->mAppliedState.mBlend != this->mState.mBlend) << 3;
+    dirty.mMask |= (this->mAppliedState.mBlendSrc != this->mState.mBlendSrc) << 4;
+    dirty.mMask |= (this->mAppliedState.mBlendDst != this->mState.mBlendDst) << 5;
+    dirty.mMask |= (this->mAppliedState.mCull != this->mState.mCull) << 6;
+    dirty.mMask |= (this->mAppliedState.m20 != this->mState.m20) << 7;
+    dirty.mMask |= (this->mAppliedState.mZTest != this->mState.mZTest) << 8;
+    dirty.mMask |= (this->mAppliedState.mZFunc != this->mState.mZFunc) << 9;
+    dirty.mMask |= (this->mAppliedState.mZWrite != this->mState.mZWrite) << 10;
+    dirty.mMask |= (this->mAppliedState.mUpdateMask != this->mState.mUpdateMask) << 11;
+    this->mDirty = dirty;
 }
 
 // inferred: sets the vertex format when it changes (0: forget the current one)
-extern "C" void fn_80076BE4(GraphicsDevice_unk* device, const VtxFormat_unk* format) {
+void GraphicsDevice_unk::fn_80076BE4(const VtxFormat_unk* format) {
     if (format == 0) {
-        device->mVtxFormat = format;
-    } else if (device->mVtxFormat != format) {
-        device->mVtxFormat = format;
+        this->mVtxFormat = format;
+    } else if (this->mVtxFormat != format) {
+        this->mVtxFormat = format;
         GXClearVtxDesc();
         GXSetVtxDescv(format->mDesc.mList);
         GXSetVtxAttrFmtv(0, format->mAttrFmt.mList);
@@ -1962,25 +1943,25 @@ extern "C" void fn_80076BE4(GraphicsDevice_unk* device, const VtxFormat_unk* for
 }
 
 // inferred: finds or adds a vertex format in the cache; returns its index
-extern "C" int fn_80076C44(GraphicsDevice_unk* device, const VtxFormat_unk& format) {
+int GraphicsDevice_unk::fn_80076C44(const VtxFormat_unk& format) {
     int freeSlot = 256;
     for (int i = 0; i < 256; i++) {
-        if (freeSlot == 256 && device->mVtxFormats[i].mFormat == 0) {
+        if (freeSlot == 256 && this->mVtxFormats[i].mFormat == 0) {
             freeSlot = i;
         }
-        if (device->mVtxFormats[i].mFormat != 0 && fn_80071088(&format, device->mVtxFormats[i].mFormat)) {
-            device->mVtxFormats[i].mRefs++;
+        if (this->mVtxFormats[i].mFormat != 0 && fn_80071088(&format, this->mVtxFormats[i].mFormat)) {
+            this->mVtxFormats[i].mRefs++;
             return i;
         }
     }
-    device->mVtxFormats[freeSlot].mFormat = new ((MemoryTag)6, "", "", 0) VtxFormat_unk(format);
-    device->mVtxFormats[freeSlot].mRefs = 1;
+    this->mVtxFormats[freeSlot].mFormat = new ((MemoryTag)6, "", "", 0) VtxFormat_unk(format);
+    this->mVtxFormats[freeSlot].mRefs = 1;
     return freeSlot;
 }
 
 // inferred: releases one reference to a cached vertex format
-extern "C" void fn_80076F88(GraphicsDevice_unk* device, unsigned int index) {
-    GraphicsDevice_unk::VtxFormatRef_unk* ref = &device->mVtxFormats[index];
+void GraphicsDevice_unk::fn_80076F88(unsigned int index) {
+    GraphicsDevice_unk::VtxFormatRef_unk* ref = &this->mVtxFormats[index];
     if (--ref->mRefs <= 0) {
         ::operator delete(ref->mFormat);
         ref->mFormat = 0;
@@ -1993,12 +1974,12 @@ extern "C" GXTexRegion* fn_80076FD4(GXTexObj* obj, unsigned int id) {
 }
 
 // inferred: aspect ratio of the displayed image (const: the load of mWide goes above the stwu)
-extern "C" float fn_80076FF8(const GraphicsDevice_unk* device) {
+float GraphicsDevice_unk::fn_80076FF8() const {
     float aspect;
-    if (device->mWide) {
+    if (this->mWide) {
         aspect = 1.7777778f;
     } else {
         aspect = 1.3333334f;
     }
-    return aspect * ((float)device->mRMode.efbHeight / (float)device->mRMode.xfbHeight);
+    return aspect * ((float)this->mRMode.efbHeight / (float)this->mRMode.xfbHeight);
 }

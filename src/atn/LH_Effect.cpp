@@ -116,7 +116,7 @@ void LoadEffect::vf0C() {
     std::string dir = fn_8006B0C8(path);
     for (unsigned int i = 0; i < mData.mNumEntries; i++) {
         EffectEntry_unk* entry = &mData.mEntries[i];
-        fn_8022D754(entry);
+        entry->fn_8022D754();
         std::string name = dir + "/" + entry->mName;
         if (entry->mType == 1) {
             atn::ModelBase* model = new ((MemoryTag)7, "", "", 0) atn::ModelBase(0x2000001);

@@ -1,4 +1,5 @@
 #include "game/CharaTask.h"
+#include "atn/LoadManager.h"
 #include "game/GameConfig_unk.h"
 #include "atn/Csv.h"
 #include "db/PlayerParam_unk.h"
@@ -16,8 +17,6 @@ namespace atn {
 class Loader;
 }
 extern "C" atn::Loader* lbl_8087F518;
-extern "C" void* fn_8046DC5C(atn::Loader* mgr, const char* path, unsigned long* size, int align);
-extern "C" void fn_8046DD20(atn::Loader* mgr, void* data);
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
 
@@ -43,7 +42,7 @@ static PlayerParam_unk* sEntries;
 // (level, skill, slot) up to "end"
 extern "C" void fn_80218BD4() {
     unsigned long size;
-    void* data = fn_8046DC5C(lbl_8087F518, lbl_8087F0A8->m194 != 0 ? sDemoFileName : sFileName, &size, 0x20);
+    void* data = lbl_8087F518->fn_8046DC5C(lbl_8087F0A8->m194 != 0 ? sDemoFileName : sFileName, &size, 0x20);
     sEntries = new ((MemoryTag)3, "", "", 0) PlayerParam_unk[7 * 32];
     atn::Csv csv((const char*)data, size);
     while (csv.fn_8005BBF8() != 0) {
@@ -80,7 +79,7 @@ extern "C" void fn_80218BD4() {
             }
         }
     }
-    fn_8046DD20(lbl_8087F518, data);
+    lbl_8087F518->fn_8046DD20(data);
 }
 
 extern "C" PlayerParam_unk* fn_80219160(int player, int level);

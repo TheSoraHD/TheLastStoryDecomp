@@ -1,6 +1,7 @@
 // Camera of the field (GameCamera, GameTask + 0x6C). Two stick modes (0x80384188, 0x80385B48) are still missing,
 // so the unit is not linked.
 #include "game/GameCamera.h"
+#include "game/TownTask.h"
 #include "atn/XsfCurveSet_unk.h"
 #include "game/GameScene.h"
 #include "game/CharaManager.h"
@@ -126,7 +127,6 @@ inline GameCameraModeParam_unk::GameCameraModeParam_unk() : mMode(0) {}
 inline CameraShake_unk::CameraShake_unk() : mFrame(0), mLength(0), mWidth(0.0f), mHeight(0.0f) {}
 
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device
-extern "C" float fn_80076FF8(atn::GraphicsDevice_unk* device); // inferred: aspect ratio of the screen
 
 // inferred: builds the three cameras and the parameters, then resets the camera (fn_8037DD00) and registers its
 // debug menu
@@ -140,7 +140,7 @@ GameCamera::GameCamera()
       m974(0.0f), m984(0), m988(0.0f), m9EC(0.25f), m9F0(10), m9F4(1), mA04(0.6981317f), mA08(15), mA0C(0.0f),
       mA10(0.0f), mA14(0.0f), mA18(0.0f), mA1C(0.0f), mC14(-1.0f), mC1C(0.0f), mC20(0), mC84(0), mCA0(0.0f, 0.0f),
       mCA8(1.0f) {
-    mCamera.mAspect = fn_80076FF8(lbl_8087EEE0);
+    mCamera.mAspect = lbl_8087EEE0->fn_80076FF8();
     m800 = m7FC;
     memset(&m4FC, 0, 0x20);
     fn_8037DD00();
@@ -687,7 +687,6 @@ inline void* fn_801404F8() {
 extern "C" inline float fn_8037F640(float x) {
     return cos(x);
 }
-extern "C" atn::Vector3 fn_805B81F0(const TownTask* town, int x, int z); // inferred: centre of a cell (game/TownTask.cpp)
 
 extern "C" double asin(double x);
 extern "C" int fn_800A58D0(void* pad, int port);             // inferred: classic controller connected
@@ -1263,7 +1262,7 @@ void GameCamera::fn_80382A1C(const CharaTask* chara) {
     }
     float pitch = -m6FC.m08;
     if (fn_803830A0()) {
-        atn::Vector3 d = head - fn_805B81F0(fn_803830A0(), 3, 2);
+        atn::Vector3 d = head - (fn_803830A0())->fn_805B81F0(3, 2);
         d.y = 0.0f;
         if (head.y < 30.0f && d.LengthSq_unk() < 122500.0f) {
             pitch *= 0.25f;
@@ -4082,9 +4081,7 @@ void GameCamera::fn_80390A88() {
 }
 
 
-struct Xsca_unk {
-    XsfCurveSet_unk* fn_805BDCBC(unsigned int index);
-};
+#include "atn/Xsca_unk.h"
 
 // inferred: ambient sway of the camera m1F4 played from the xsca of the map (m8F4, frame m8F8, scale m8FC;
 // off unless bit 0x10 of the SetConfig flags is set): channels 4-6 turn the view and the up vector, channels

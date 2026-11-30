@@ -22,13 +22,13 @@ struct MpRewardRow_unk {
 
 struct MpRewardTable_unk {
     atn::FixedArray_unk<MpRewardRow_unk, 32> mRows; // 0x0000
+    void fn_805061C8(const char*, int);
+    MpRewardRow_unk* fn_8050652C(int);
+    int fn_8050655C(unsigned int, int, int);
     atn::FixedArray_unk<int, 16> mPvp[6];           // 0x2084
     atn::FixedArray_unk<int, 16> mRaid[6];          // 0x221C
 };
 
 // inferred: MP/Text.cpp
-extern "C" void fn_805061C8(MpRewardTable_unk* table, const char* data, int size); // inferred: reads the table
-extern "C" MpRewardRow_unk* fn_8050652C(MpRewardTable_unk* table, int id);       // inferred: row by id
-extern "C" int fn_8050655C(MpRewardTable_unk* table, unsigned int mode, int raid, int pvp); // inferred: item won
 
 #endif

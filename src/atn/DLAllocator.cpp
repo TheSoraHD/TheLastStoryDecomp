@@ -20,7 +20,7 @@ DLAllocator::~DLAllocator() {
     }
 }
 
-void DLAllocator::fn_80084EE8(void* base, unsigned long size) {
+void DLAllocator::fn_80084EE8(void* base, unsigned long size, const char*) {
     mBase = base;
     mSize = size;
     mSpace = create_mspace_with_base(base, size, 1);

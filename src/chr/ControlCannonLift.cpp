@@ -31,7 +31,6 @@ extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" GameTask* lbl_8087F430;
 
 #include "game/Em208Queen.h"
-extern "C" int fn_802CCA0C(EnemyTask* enemy); // inferred: nonzero while the queen can be hit
 
 
 // inferred: offset of the point of the queen hit by the shots
@@ -249,7 +248,7 @@ int ControlCannonThrow::vf0C() {
         Em208Queen* queen;
         if (lbl_8087F430 != 0 && lbl_8087F430->GetCurrentMap() != 0 && lbl_8087F430->GetCurrentMap()->mId == 11 &&
             lbl_8087F430->GetCurrentMap()->mSubId == 3 && (queen = (Em208Queen*)EnemyManager::sInstance->Find_unk(4)) != 0 &&
-            fn_802CCA0C(queen)) {
+            queen->fn_802CCA0C()) {
             Mtx mtx;
             PSMTXRotRad(mtx, 'y', queen->mRot.y);
             atn::Vector3 point = queen->mPos + MultVec_unk(mtx, sQueenOffset_unk);
@@ -280,7 +279,7 @@ int ControlCannonThrow::vf0C() {
     Em208Queen* queen2;
     if (lbl_8087F430 != 0 && lbl_8087F430->GetCurrentMap() != 0 && lbl_8087F430->GetCurrentMap()->mId == 11 &&
             lbl_8087F430->GetCurrentMap()->mSubId == 3 && (queen2 = (Em208Queen*)EnemyManager::sInstance->Find_unk(4)) != 0 &&
-        fn_802CCA0C(queen2)) {
+        queen2->fn_802CCA0C()) {
         atn::Vector3 point = GetQueenPoint_unk(queen2);
         if (Dist_unk(point, m08) < m14) {
             queen2->m1544 = 1;
@@ -311,7 +310,7 @@ int ControlCannonTarget::vf0C() {
         Em208Queen* queen;
         if (lbl_8087F430 != 0 && lbl_8087F430->GetCurrentMap() != 0 && lbl_8087F430->GetCurrentMap()->mId == 11 &&
             lbl_8087F430->GetCurrentMap()->mSubId == 3 && (queen = (Em208Queen*)EnemyManager::sInstance->Find_unk(4)) != 0 &&
-            fn_802CCA0C(queen)) {
+            queen->fn_802CCA0C()) {
             target.mPos = queen->mPos;
             target.mRadius = m28;
             target.mHeight = sQueenOffset_unk.y;
@@ -325,7 +324,7 @@ int ControlCannonTarget::vf0C() {
         Em208Queen* queen2;
         if (lbl_8087F430 != 0 && lbl_8087F430->GetCurrentMap() != 0 && lbl_8087F430->GetCurrentMap()->mId == 11 &&
             lbl_8087F430->GetCurrentMap()->mSubId == 3 && (queen2 = (Em208Queen*)EnemyManager::sInstance->Find_unk(4)) != 0 &&
-            fn_802CCA0C(queen2)) {
+            queen2->fn_802CCA0C()) {
             atn::Vector3 point = GetQueenPoint_unk(queen2);
             if (Dist_unk(point, m08) < m28) {
                 queen2->m1544 = 1;

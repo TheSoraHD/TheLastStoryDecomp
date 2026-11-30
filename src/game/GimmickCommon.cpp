@@ -71,7 +71,7 @@ extern "C" unsigned long strlen(const char* s);
 extern "C" char* strstr(const char* s, const char* find);
 extern "C" int atoi(const char* s);
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" int fn_800DC6B4(const char* s);   // inferred: string hash
+extern "C" unsigned int fn_800DC6B4(const char* s);   // inferred: string hash
 extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 extern "C" float PSVECMag(const atn::Vector3* v);
 extern "C" void PSVECNormalize(const atn::Vector3* src, atn::Vector3* dst);

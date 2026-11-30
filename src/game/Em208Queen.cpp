@@ -1100,8 +1100,8 @@ void Em208Queen::fn_802CC834(atn::Vector3 pos, float radius, float angle, int ar
 }
 
 // inferred: nonzero while the queen can be hit by the cannons (called by chr/ControlCannonLift.cpp)
-extern "C" int fn_802CCA0C(Em208Queen* queen) {
-    return queen->CanAct_unk() && queen->m58C == 10;
+int Em208Queen::fn_802CCA0C() {
+    return this->CanAct_unk() && this->m58C == 10;
 }
 
 atn::Vector3 Em208Queen::vf64(int center) {

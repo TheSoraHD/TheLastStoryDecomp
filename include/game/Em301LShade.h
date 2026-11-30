@@ -12,79 +12,7 @@ struct WarpPoint;
 }
 
 
-// inferred: same layout as SpecialFlag_unk (global flag, index) with a constructor; the empty asserts
-// (debug build only) of IsSet_unk count against the inline budget of Em301LShade::vf0C. The out-of-line
-// check fn_802D0B6C follows vf0C (weak copy of an inline method). Names invented.
-#define SHADE_ASSERT_UNK(x) ((void)0)
-struct ShadeFlag_unk {
-    ShadeFlag_unk() : mGlobal(-1), mIndex(0) {}
-    bool IsSet_unk() {
-        SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0);
-        SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0);
-        SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0);
-        SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0);
-        SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0);
-        SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0);
-        SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0);
-        SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0);
-        SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0);
-        SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0);
-        SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0);
-        SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0);
-        SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0);
-        SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0);
-        SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0);
-        SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0);
-        SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0);
-        SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0);
-        SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0);
-        SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0);
-        SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0);
-        SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0);
-        SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0);
-        SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0);
-        SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0);
-        SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0);
-        SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0);
-        SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0);
-        SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0);
-        SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0);
-        SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0);
-        SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0);
-        SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0);
-        SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0);
-        SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0);
-        SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0);
-        SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0);
-        SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0);
-        SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0);
-        SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0);
-        SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0);
-        SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0);
-        SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0);
-        SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0);
-        SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0);
-        SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0);
-        SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0);
-        SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0);
-        SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0);
-        SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0); SHADE_ASSERT_UNK(this != 0);
-        return mGlobal != -1;
-    }
-    int mGlobal;
-    int mIndex;
-};
 
-// inferred: same layout as SpecialAim_unk of game/SpecialEnemyBase.cpp (node matrix, offset, radius,
-// a flag and the enabled byte); names invented
-struct ShadeAim_unk {
-    ShadeAim_unk() : mNode(0), mOffset(0.0f, 0.0f, 0.0f), mRadius(0.0f), mEnabled(0) {}
-    MtxPtr mNode;
-    atn::Vector3 mOffset;
-    float mRadius;
-    ShadeFlag_unk mFlag; // inferred: "head_objectlock_notify_flag"
-    unsigned char mEnabled;
-};
 
 // inferred: 0x1C-byte entry of m15AC (a character and two positions, fn_802D6004); names invented
 struct ShadeTarget_unk {
@@ -194,13 +122,13 @@ public:
     ShadePlaceList_unk m1638;   // inferred: "reinforce_point"
     ShadeEnemyList_unk m1644;   // inferred: "reinforce_chara"
     atn::LH_Binary m1650;       // inferred: data file
-    ShadeAim_unk m1658;         // inferred: the head the player can aim at
-    ShadeFlag_unk m1678;        // inferred: "disappear_notify_flag"
-    ShadeFlag_unk m1680;        // inferred: "hit_magic_notify_flag"
-    ShadeFlag_unk m1688;        // inferred: "attack_miss_notify_flag"
-    ShadeFlag_unk m1690;        // inferred: "friend_shade_notify_flag"
-    ShadeFlag_unk m1698;        // inferred: "absorb_notify_flag"
-    ShadeFlag_unk m16A0;        // inferred: "reinforce_notify_flag"
+    SpecialAim_unk m1658;         // inferred: the head the player can aim at
+    SpecialFlag_unk m1678;        // inferred: "disappear_notify_flag"
+    SpecialFlag_unk m1680;        // inferred: "hit_magic_notify_flag"
+    SpecialFlag_unk m1688;        // inferred: "attack_miss_notify_flag"
+    SpecialFlag_unk m1690;        // inferred: "friend_shade_notify_flag"
+    SpecialFlag_unk m1698;        // inferred: "absorb_notify_flag"
+    SpecialFlag_unk m16A0;        // inferred: "reinforce_notify_flag"
     ResHandle m16A8;            // inferred: debug menu group
     int m16AC;
 };

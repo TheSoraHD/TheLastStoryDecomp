@@ -8,6 +8,7 @@
 #include "chr/ControlBase.h"
 #include "std/string_members.h"
 #include "game/GameTask.h"
+#include "game/GameCamera.h"
 #include "math/VecAssign_unk.h"
 #include "game/BattleTask.h"
 #include "game/GameUI.h"
@@ -820,93 +821,30 @@ void EnemyJill::fn_80330218() {
     }
 }
 
-// inferred: camera of the field (lbl_8087F430): mode at 0x4D8, default parameters at 0x588, character followed
-// at 0x8A0 and look point at 0x97C (as in game/EnemyTrista.cpp); names invented
-struct JillCamParam_unk {
-    JillCamParam_unk(const JillCamParam_unk& o)
-        : m00(o.m00), m04(o.m04), m08(o.m08), m0C(o.m0C), m10(o.m10), m14(o.m14), m18(o.m18), m1C(o.m1C),
-          m20(o.m20), m24(o.m24), m28(o.m28), m2C(o.m2C), m30(o.m30), m34(o.m34), m38(o.m38) {}
-    JillCamParam_unk& operator=(const JillCamParam_unk& o) {
-        m00 = o.m00;
-        m04 = o.m04;
-        m08 = o.m08;
-        m0C = o.m0C;
-        m10 = o.m10;
-        m14 = o.m14;
-        m18 = o.m18;
-        m1C = o.m1C;
-        m20 = o.m20;
-        m24 = o.m24;
-        m28 = o.m28;
-        m2C = o.m2C;
-        m30 = o.m30;
-        m34 = o.m34;
-        m38 = o.m38;
-        return *this;
+// inferred: starts a camera mode with its parameters (GameCamera::m46C at GameTask + 0x4D8; formerly the view
+// JillCamera_unk, as SetCameraMode_unk of game/EnemyTrista.cpp)
+inline void SetCameraMode_unk(GameCameraModeParam_unk& camera, int mode, const GameCameraParam_unk& param) {
+    if (camera.mMode != mode) {
+        camera.mMode = mode;
+        camera.mParam = param;
+        camera.mStep = 0.05f;
+        camera.mWeight = 1.0f;
     }
-    float m00;
-    float m04;
-    float m08;
-    float m0C;
-    float m10;
-    float m14;
-    float m18;
-    float m1C;
-    float m20;
-    float m24;
-    float m28;
-    float m2C;
-    float m30;
-    float m34;
-    int m38;
-};
-struct JillCamera_unk {
-    void Set_unk(int mode, const JillCamParam_unk& param) {
-        if (mMode != mode) {
-            mMode = mode;
-            mParam = param;
-            m08 = 0.05f;
-            m04 = 1.0f;
-        }
-    }
-    int mMode;
-    float m04;
-    float m08;
-    JillCamParam_unk mParam;
-};
-struct JillLook_unk {
-    unsigned char m00;
-    unsigned char m01;
-    unsigned char m02[2];
-    int m04;
-    unsigned char m08[4];
-    atn::Vector3 mPos;
-    unsigned char m18[0x24 - 0x18];
-    float m24;
-    void Set_unk(const atn::Vector3& pos, bool flag) {
-        m01 = m00;
-        m00 = 1;
-        mPos = pos;
-        m24 = 0.0f;
-        m04 = flag ? 1 : 0;
-    }
-};
-struct JillCamField_unk {
-    unsigned char m0000[0x4D8];
-    JillCamera_unk m4D8;
-    unsigned char m520[0x588 - 0x520];
-    JillCamParam_unk m588;
-    unsigned char m5C4[0x8A0 - 0x5C4];
-    CharaTask* m8A0;
-    unsigned char m8A4[0x97C - 0x8A4];
-    JillLook_unk m97C;
-};
+}
+// inferred: the camera looks at `pos` (GameCamera::mTarget at GameTask + 0x97C; name invented)
+inline void SetLook_unk(GameCameraTarget_unk& t, const atn::Vector3& pos, bool flag) {
+    t.m01 = t.m00;
+    t.m00 = 1;
+    t.mPos = pos;
+    t.m24 = 0.0f;
+    t.m04 = flag ? 1 : 0;
+}
 
 // NONMATCHING: 90.8% - the original addresses the camera mode (0x4D8) and the look point (0x97C) through base
 // registers (addi/lbzu) and loads the default parameters before storing the followed character (6 variants:
 // local pointers, helper, order of the parameter stores)
 void EnemyJill::fn_80330D74() {
-    JillCamField_unk* field = (JillCamField_unk*)lbl_8087F430;
+    GameTask* field = lbl_8087F430;
     switch (m55C) {
     case 6:
         if (m560 == 13) {
@@ -916,27 +854,27 @@ void EnemyJill::fn_80330D74() {
             atn::Vector3 pos(mPos);
             pos.y += 15.0f;
             if (m14CC == 0) {
-                field->m8A0 = this;
-                JillCamParam_unk param = field->m588;
+                field->mCamera.m834 = this;
+                GameCameraParam_unk param = field->mCamera.m51C;
                 param.m08 = -0.43633232f;
                 param.m04 = 0.7853982f;
                 param.m00 = 15.0f;
                 param.m10 = 8.0f;
-                field->m4D8.Set_unk(4, param);
+                SetCameraMode_unk(field->mCamera.m46C, 4, param);
                 atn::Vector3 look(mPos);
                 look.y += 25.0f;
-                field->m97C.Set_unk(look, false);
+                SetLook_unk(field->mCamera.mTarget, look, false);
                 m14CC = 1;
             } else {
-                field->m8A0 = this;
-                field->m97C.mPos = pos;
+                field->mCamera.m834 = this;
+                field->mCamera.mTarget.mPos = pos;
             }
             break;
         }
         if (m14CC != 0) {
-            field->m8A0 = 0;
-            field->m4D8.mMode = 0;
-            field->m97C.m00 = 0;
+            field->mCamera.m834 = 0;
+            field->mCamera.m46C.mMode = 0;
+            field->mCamera.mTarget.m00 = 0;
             m14CC = 0;
         }
         ResetState_unk();

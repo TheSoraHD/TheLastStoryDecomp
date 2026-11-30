@@ -389,8 +389,8 @@ int Input_unk::fn_80122C70(int action) {
     return 0x21;
 }
 
-extern "C" PlayerConfig_unk* fn_801231B0(GameConfig_unk* settings) {
-    return &settings->mPlayer;
+PlayerConfig_unk* GameConfig_unk::fn_801231B0() {
+    return &this->mPlayer;
 }
 extern "C" int fn_801231B8(SetConfig* config) {
     return config->mAttackType == 0;
@@ -402,7 +402,7 @@ extern "C" int fn_801231C8(SetConfig* config) {
 // The unsigned range test of actions 39/40 gives the `return 0` before the call. The forms of
 // cases 13 and 18 decide the numbering of the @N constants of the function (objdiff compares them).
 int Input_unk::fn_801231D0(int action) {
-    PlayerConfig_unk* opt = fn_801231B0(fn_800F52F8());
+    PlayerConfig_unk* opt = (fn_800F52F8())->fn_801231B0();
     switch (action) {
     case 4:
         return fn_80121F08(fn_80122C70(action), 1);

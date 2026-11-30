@@ -32,8 +32,6 @@ extern "C" void HBMDraw();
 extern "C" int WPADProbe(int chan, unsigned long* type);
 
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
-extern "C" void fn_80071E04(atn::GraphicsDevice_unk* device);
-extern "C" void fn_80076760(atn::GraphicsDevice_unk* device, int arg1, int arg2);
 
 #include "atn/WPad_unk.h"
 extern "C" WPad_unk* lbl_8087F018; // inferred: input manager
@@ -45,11 +43,11 @@ extern "C" int fn_80440B24(int event, int arg) {
 }
 
 // inferred: InitHomeButtonInfo of the SDK sample
-extern "C" void fn_80440B2C(HBMDataInfo* info) {
+void HBMDataInfo::fn_80440B2C() {
     char path[0x100];
     strcpy(path, sHbmDir_unk);
-    info->region = SCGetLanguage();
-    switch (info->region) {
+    this->region = SCGetLanguage();
+    switch (this->region) {
     case 0:
         strcat(path, "/homeBtn.arc");
         break;
@@ -78,35 +76,35 @@ extern "C" void fn_80440B2C(HBMDataInfo* info) {
         strcat(path, "/homeBtn_KOR.arc");
         break;
     default:
-        info->region = 0;
+        this->region = 0;
         strcat(path, "/homeBtn.arc");
         break;
     }
     unsigned long size = 0;
     void* data = fn_8006BA8C(path, &size, 0);
-    info->layoutBuf = atn::MemoryManager::Instance()->AllocFromMem2(size, 0x20, (MemoryTag)1, "", "", 0, 0);
-    memcpy(info->layoutBuf, data, size);
+    this->layoutBuf = atn::MemoryManager::Instance()->AllocFromMem2(size, 0x20, (MemoryTag)1, "", "", 0, 0);
+    memcpy(this->layoutBuf, data, size);
     atn::FileFreeBuffer((char*)data, false);
     strcpy(path, sHbmDir_unk);
     strcat(path, "/SpeakerSe.arc");
-    info->spkSeBuf = fn_8006BA8C(path, &size, 0);
+    this->spkSeBuf = fn_8006BA8C(path, &size, 0);
     strcpy(path, sHbmDir_unk);
     strcat(path, "/home.csv");
-    info->msgBuf = fn_8006BA8C(path, &size, 0);
+    this->msgBuf = fn_8006BA8C(path, &size, 0);
     strcpy(path, sHbmDir_unk);
     strcat(path, "/config.txt");
-    info->configBuf = fn_8006BA8C(path, &size, 0);
-    info->configBufSize = size;
-    info->sound_callback = fn_80440B24;
-    info->backFlag = 0;
-    info->cursor = 0;
-    info->adjustX = 1.0f;
-    info->adjustY = 1.0f;
-    info->frameDelta = 1.0f;
-    info->mem = 0;
-    info->memSize = 0;
-    info->pAllocator = atn::MemoryManager::Instance()->mSdk;
-    info->messageFlag = 0;
+    this->configBuf = fn_8006BA8C(path, &size, 0);
+    this->configBufSize = size;
+    this->sound_callback = fn_80440B24;
+    this->backFlag = 0;
+    this->cursor = 0;
+    this->adjustX = 1.0f;
+    this->adjustY = 1.0f;
+    this->frameDelta = 1.0f;
+    this->mem = 0;
+    this->memSize = 0;
+    this->pAllocator = atn::MemoryManager::Instance()->mSdk;
+    this->messageFlag = 0;
 }
 
 // inferred: moves the cursor with the classic controller buttons; 0 if none is held
@@ -152,7 +150,7 @@ extern "C" int fn_80440DC0(unsigned long hold, float* pos) {
 void HBMRsoCreate(HBMDataInfo& info, unsigned char*& soundData, unsigned char*& soundBuf) {
     int pal60 = VIGetTvFormat() == 1;
     int wide = lbl_8087EEE0->mWide;
-    fn_80440B2C(&info);
+    info.fn_80440B2C();
     if (wide == 0) {
         info.adjustX = 1.0f;
         info.adjustY = 1.0f;
@@ -265,19 +263,19 @@ void HBMRsoDraw() {
         float scale = 1.0f;
         C_MTXOrtho(proj.m, 228.0f * scale, 228.0f * -scale, 416.0f * -scale, 416.0f * scale, 0.0f, 500.0f);
     }
-    fn_80071D74(rs, proj.m);
+    rs->fn_80071D74(proj.m);
     HBMDraw();
-    fn_80071E04(rs);
+    rs->fn_80071E04();
     {
         atn::Matrix44_unk ortho;
         C_MTXOrtho(ortho.m, 0.0f, (float)rs->mHeight, 0.0f, (float)rs->mWidth, 0.0f, -100.0f);
         __Mtx44Copy(proj.m, ortho.m);
     }
-    fn_80071D74(rs, proj.m);
-    fn_80076760(rs, 6, 0);
-    fn_80076760(rs, 8, 0);
-    fn_80076760(rs, 9, 7);
-    fn_80076760(rs, 10, 0);
-    fn_80076760(rs, 4, 4);
-    fn_80076760(rs, 5, 5);
+    rs->fn_80071D74(proj.m);
+    rs->fn_80076760(6, 0);
+    rs->fn_80076760(8, 0);
+    rs->fn_80076760(9, 7);
+    rs->fn_80076760(10, 0);
+    rs->fn_80076760(4, 4);
+    rs->fn_80076760(5, 5);
 }

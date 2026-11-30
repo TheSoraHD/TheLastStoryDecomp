@@ -247,9 +247,9 @@ void Em204BigMulue::fn_802AC8E8(const char* text, int length) {
         } else if (strcmp(key, "TumbleDamageRate") == 0) {
             m154C = fn_800DC288(csv.fn_8005B9CC());
         } else if (strcmp(key, "StaggerNotifyFlag") == 0) {
-            fn_805A4980((SpecialFlag_unk*)&m1A84, &csv);
+            fn_805A4980(&m1A84, &csv);
         } else if (strcmp(key, "TumbleNotifyFlag") == 0) {
-            fn_805A4980((SpecialFlag_unk*)&m1A8C, &csv);
+            fn_805A4980(&m1A8C, &csv);
         } else if (strcmp(key, "Collision") == 0) {
             BigMulueCapsule_unk c;
             c.mFrom = csv.fn_8005B9CC();
@@ -562,7 +562,7 @@ void Em204BigMulue::vf100(int state) {
             fn_802B1744(0x31, 0, 2.0f * m1524, 0.0f);
         } else if (m14BC == 0) {
             m1550 = 0.0f;
-            fn_805A4A1C((SpecialFlag_unk*)&m1A84, 1);
+            fn_805A4A1C(&m1A84, 1);
             fn_802B1744(0x35, 0, 2.0f * m1524, 0.0f);
         } else {
             fn_802B1744(0x38, 0, 2.0f * m1524, 0.0f);
@@ -853,7 +853,7 @@ void Em204BigMulue::vf108() {
                 m14BC = 4;
                 m14C0 = 0;
                 fn_802B1744(0x3B, 1, m1524, 0.0f);
-                fn_805A4A1C((SpecialFlag_unk*)&m1A8C, 1);
+                fn_805A4A1C(&m1A8C, 1);
             }
             if (mMotion.GetMotionFrame(0) < 20.0f) {
                 fn_802B17AC(40.0f, 20.0f, 0.0f);

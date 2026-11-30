@@ -1,9 +1,9 @@
 #include "game/Em209BigGolem.h"
+#include "game/Em209SmallGolem.h"
 #include "math/Vec.h"
 #include "math/VecAssign_unk.h"
 
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-extern "C" void fn_802CFAE4(Em209SmallGolem* golem); // inferred: Em209SmallGolem (not decompiled yet)
 
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0
 namespace atn {
@@ -39,7 +39,7 @@ void Em209BigGolem::vf40(HitMsg_unk* hit) {
         m58C = 0;
     }
     if ((mStatus.m0C & 0x20) == 0x20) {
-        fn_802CFAE4(this);
+        fn_802CFAE4();
         vf48();
         fn_80178A6C();
         fn_8015495C(0, 1, 1, 1);

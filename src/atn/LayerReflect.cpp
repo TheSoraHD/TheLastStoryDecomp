@@ -5,8 +5,6 @@
 
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 extern "C" atn::RenderConfig* lbl_8087EFA8;
-extern "C" void fn_80075F58(atn::GraphicsDevice_unk* mgr, int x, int y, int w, int h); // inferred: set viewport
-extern "C" void fn_80075DEC(atn::GraphicsDevice_unk* mgr);
 
 namespace atn {
 
@@ -30,7 +28,7 @@ void LayerReflect::vf1C() {
     Layer3D::vf1C();
     int h = GXGetTexObjHeight(&mTexture.mObj);
     int w = GXGetTexObjWidth(&mTexture.mObj);
-    fn_80075F58(mgr, 0, 0, w, h);
+    mgr->fn_80075F58(0, 0, w, h);
 }
 
 void LayerReflect::vf20() {
@@ -46,7 +44,7 @@ void LayerReflect::vf20() {
     GXCopyTex(image, 1);
     GXPixModeSync();
     Layer3D::vf20();
-    fn_80075DEC(lbl_8087EEE0);
+    lbl_8087EEE0->fn_80075DEC();
     if (lbl_8087EFA8->m308 != 0) {
         atn::GraphicsDevice_unk* m = lbl_8087EEE0;
         int height = m->mHeight;

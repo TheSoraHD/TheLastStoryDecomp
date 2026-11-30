@@ -2,6 +2,7 @@
 // (__vt__12GameOverTask). File boundaries in docs/splits-auto-C.md (group 2).
 
 #include "atn/Camera_unk.h"
+#include "game/GameSaveData.h"
 #include "atn/D2A_Task.h"
 #include "game/GameTask.h"
 #include "game/CampSaveLoad.h"
@@ -60,7 +61,6 @@ extern "C" int lbl_8087F434;
 #include "atn/TextTable_unk.h"
 #include "game/GameConfig_unk.h"
 extern "C" GameSaveData_unk* lbl_8087F460;
-extern "C" int fn_803BE854(GameSaveData_unk* data);
 extern "C" GameTask* lbl_8087F430;
 extern "C" GameConfig_unk* lbl_8087F0A8;
 // inferred: effects
@@ -414,7 +414,7 @@ void GameOverTask::vf10() {
                 done = 1;
             } else {
                 mSave->fn_803B2FBC(0);
-                if (fn_803BE854(lbl_8087F460)) {
+                if (lbl_8087F460->fn_803BE854()) {
                     if (lbl_8087F460 != 0) {
                         delete lbl_8087F460;
                         lbl_8087F460 = 0;

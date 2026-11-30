@@ -1,4 +1,5 @@
 #include "atn/Font_unk.h"
+#include "atn/GraphicsDevice.h"
 #include "atn/LoadManager.h"
 #include "atn/Memory.h"
 #include "game/GimmickCommon.h"
@@ -22,8 +23,6 @@ using namespace atn;
 atn::Font_unk* lbl_8087EEC8;
 const char* lbl_8087D730 = "cp932_unicode.tbl";
 
-extern "C" int fn_8006D54C(Font_unk* self, int font, int style, int size, const void* data, int dataSize);
-extern "C" int fn_8006F684(Font_unk* self, const void* data, unsigned int dataSize);
 
 // inferred: texture name of a font
 extern "C" void fn_8006C6A0(char* buf, int font, int style, int size, int town) {
@@ -89,7 +88,7 @@ Font_unk::Font_unk() {
 
 // inferred: loads the font textures and glyph tables of `dir` and the conversion table
 // NONMATCHING: 93% - stack slots of the string temporaries and saved register allocation
-extern "C" int fn_8006CABC(Font_unk* self, const std::string& dir) {
+int Font_unk::fn_8006CABC(const std::string& dir) {
     std::string path;
     for (int style = 0; style < 2; style++) {
         for (int font = 0; font < 7; font++) {
@@ -102,14 +101,14 @@ extern "C" int fn_8006CABC(Font_unk* self, const std::string& dir) {
                     path += name;
                 }
                 if (fn_8006AA20(path.c_str())) {
-                    fn_800D594C(&self->mTextures[font][style][size], path.c_str());
+                    fn_800D594C(&this->mTextures[font][style][size], path.c_str());
                     if (lbl_8087F518 != 0 && lbl_8087F518->fn_8046D184() == 0) {
                         path = dir + "/" + name;
                     }
                     fn_8006AD24(path, std::string("gly"));
                     LH_Binary bin;
                     bin.fn_80473FCC(path.c_str());
-                    fn_8006D54C(self, font, style, size, bin.fn_80470580(), bin.fn_8047059C());
+                    fn_8006D54C(font, style, size, bin.fn_80470580(), bin.fn_8047059C());
                 }
             }
         }
@@ -118,73 +117,73 @@ extern "C" int fn_8006CABC(Font_unk* self, const std::string& dir) {
     tbl += lbl_8087D730;
     LH_Binary bin;
     bin.fn_80473FCC(tbl.c_str());
-    fn_8006F684(self, bin.fn_80470580(), bin.fn_8047059C());
+    fn_8006F684(bin.fn_80470580(), bin.fn_8047059C());
     return 1;
 }
 
 // inferred: starts reloading the textures and glyph tables of font 1 (sizes 1-3)
-extern "C" void fn_8006D0C8(Font_unk* self, int town) {
-    if (self->m33298 == 0) {
+void Font_unk::fn_8006D0C8(int town) {
+    if (this->m33298 == 0) {
         return;
     }
-    self->m3329C = 1;
-    self->m33298 = 0;
+    this->m3329C = 1;
+    this->m33298 = 0;
     std::string path;
     for (int style = 0; style < 2; style++) {
         for (int size = 1; size < 4; size++) {
             char name[64];
-            fn_800D58A4(&self->mTextures[1][style][size]);
-            if (self->mInfos[1][style][size].mGlyphs != 0) {
-                delete[] self->mInfos[1][style][size].mGlyphs;
+            fn_800D58A4(&this->mTextures[1][style][size]);
+            if (this->mInfos[1][style][size].mGlyphs != 0) {
+                delete[] this->mInfos[1][style][size].mGlyphs;
             }
-            self->mInfos[1][style][size].mGlyphs = 0;
+            this->mInfos[1][style][size].mGlyphs = 0;
             fn_8006C6A0(name, 1, style, size, 0);
             path = "data/texture/";
             path += name;
             if (!fn_8006AA20(path.c_str())) {
                 break;
             }
-            self->mTextures[1][style][size].fn_800D5908(path.c_str());
+            this->mTextures[1][style][size].fn_800D5908(path.c_str());
             path = "font/";
             path += name;
             fn_8006AD24(path, std::string("gly"));
-            self->mBinaries[1][style][size].vf0C(path.c_str());
+            this->mBinaries[1][style][size].vf0C(path.c_str());
         }
     }
 }
 
 // inferred: finishes the reload started by fn_8006D0C8; returns 1 while loading
-extern "C" int fn_8006D3F8(Font_unk* self) {
-    if (self->m3329C == 0) {
+int Font_unk::fn_8006D3F8() {
+    if (this->m3329C == 0) {
         return 0;
     }
     for (int style = 0; style < 2; style++) {
         for (int size = 1; size < 4; size++) {
-            if (self->mTextures[1][style][size].fn_800D59B8()) {
+            if (this->mTextures[1][style][size].fn_800D59B8()) {
                 return 1;
             }
-            if (self->mBinaries[1][style][size].fn_80473F50()) {
+            if (this->mBinaries[1][style][size].fn_80473F50()) {
                 return 1;
             }
         }
     }
     for (int style = 0; style < 2; style++) {
         for (int size = 1; size < 4; size++) {
-            if (self->mInfos[1][style][size].mGlyphs == 0 && self->mBinaries[1][style][size].fn_80470580() != 0) {
-                fn_8006D54C(self, 1, style, size, self->mBinaries[1][style][size].fn_80470580(),
-                            self->mBinaries[1][style][size].fn_8047059C());
-                self->mBinaries[1][style][size].fn_80473F88();
+            if (this->mInfos[1][style][size].mGlyphs == 0 && this->mBinaries[1][style][size].fn_80470580() != 0) {
+                fn_8006D54C(1, style, size, this->mBinaries[1][style][size].fn_80470580(),
+                            this->mBinaries[1][style][size].fn_8047059C());
+                this->mBinaries[1][style][size].fn_80473F88();
             }
         }
     }
-    self->m3329C = 0;
+    this->m3329C = 0;
     return 0;
 }
 
 // NONMATCHING: 43% - instruction scheduling of the header conversions
 // inferred: reads a glyph table
-extern "C" int fn_8006D54C(Font_unk* self, int font, int style, int size, const void* data, int dataSize) {
-    FontInfo_unk& info = self->mInfos[font][style][size];
+int Font_unk::fn_8006D54C(int font, int style, int size, const void* data, int dataSize) {
+    FontInfo_unk& info = this->mInfos[font][style][size];
     const FontGlyphHeader_unk* h = (const FontGlyphHeader_unk*)data;
     float f04 = (unsigned int)h->m02;
     float f08 = h->m04 / 32767.0f;
@@ -202,7 +201,7 @@ extern "C" int fn_8006D54C(Font_unk* self, int font, int style, int size, const 
 }
 
 // inferred: finds the glyph of `code`
-extern "C" int fn_8006D680(Font_unk* self, unsigned int code, float size, int font, FontGlyphRef_unk* ref) {
+int Font_unk::fn_8006D680(unsigned int code, float size, int font, FontGlyphRef_unk* ref) {
     int found = 0;
     int style = 0;
     if (size <= 15.001f) {
@@ -214,7 +213,7 @@ extern "C" int fn_8006D680(Font_unk* self, unsigned int code, float size, int fo
             if (i >= 1) {
                 ref->mFont = 1;
             }
-            FontInfo_unk& info = self->mInfos[ref->mFont][style][i];
+            FontInfo_unk& info = this->mInfos[ref->mFont][style][i];
             FontGlyph_unk* glyphs = info.mGlyphs;
             if (glyphs == 0) {
                 break;
@@ -265,16 +264,15 @@ namespace atn {
 struct GraphicsDevice_unk;
 }
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device
-extern "C" void fn_800763C0(void* device, int map, Texture_unk* tex); // inferred: loads a texture
 extern "C" void GXBegin(int type, int fmt, unsigned short n);
 extern "C" double floor(double x);
 
 // inferred: draws the pending quads (written out at every use in the original: no calls)
 #define FONT_FLUSH(tex)                                                                                       \
     if ((flags & 4) == 4) {                                                                                   \
-        fn_800763C0(lbl_8087EEE0, 0, tex);                                                                    \
+        lbl_8087EEE0->fn_800763C0(0, tex);                                                                    \
         GXBegin(0x80, 0, count * 4);                                                                          \
-        FontVertex_unk* fv = self->mVertices[0];                                                              \
+        FontVertex_unk* fv = this->mVertices[0];                                                              \
         for (int fi = 0; fi < count; fi++) {                                                                  \
             for (int fj = 0; fj < 4; fj++) {                                                                  \
                 FONT_GX_FIFO.f = fv[fj].mPos[0];                                                              \
@@ -287,9 +285,9 @@ extern "C" double floor(double x);
             fv += 4;                                                                                          \
         }                                                                                                     \
     } else {                                                                                                  \
-        fn_800763C0(lbl_8087EEE0, 0, tex);                                                                    \
+        lbl_8087EEE0->fn_800763C0(0, tex);                                                                    \
         GXBegin(0x80, 0, count * 4);                                                                          \
-        FontVertex_unk* fv = self->mVertices[0];                                                              \
+        FontVertex_unk* fv = this->mVertices[0];                                                              \
         for (int fi = 0; fi < count; fi++) {                                                                  \
             for (int fj = 0; fj < 4; fj++) {                                                                  \
                 FONT_GX_FIFO.f = fv[fj].mPos[0];                                                              \
@@ -306,7 +304,7 @@ extern "C" double floor(double x);
     {                                                                                                         \
         Vector3 p;                                                                                            \
         p = Vector3(px, py, 0.0f);                                                                            \
-        PSMTXMultVec(self->m33268, &p, &p);                                                                   \
+        PSMTXMultVec(this->m33268, &p, &p);                                                                   \
         *(Vector3*)(v).mPos = p;                                                                              \
         (v).mColor = color;                                                                                   \
         (v).mUV[0] = u;                                                                                       \
@@ -318,7 +316,7 @@ extern "C" double floor(double x);
 // inferred: adds the quad of a character
 #define FONT_QUAD(l, t, r, b)                                                                                 \
     {                                                                                                         \
-        FontVertex_unk* qv = self->mVertices[count];                                                          \
+        FontVertex_unk* qv = this->mVertices[count];                                                          \
         FONT_VERTEX(qv[0], l, t, u0, v0, 0.0f, 0.0f)                                                          \
         FONT_VERTEX(qv[1], r, t, u1, v0, 1.0f, 0.0f)                                                          \
         FONT_VERTEX(qv[2], r, b, u1, v1, 1.0f, 1.0f)                                                          \
@@ -327,9 +325,7 @@ extern "C" double floor(double x);
     }
 
 // inferred: the second argument is the view (unused; atn/DrawHelper passes it), the text is r5
-extern "C" void fn_8006D7B0(Font_unk* self, void* view, float x, float y, float size, float height,
-                            const wchar_t* text, int arg6, unsigned int flags, int font, float spacing,
-                            unsigned int color, float ox, float oy) {
+void Font_unk::fn_8006D7B0(void* view, float x, float y, float size, float height, const wchar_t* text, int arg6, unsigned int flags, int font, float spacing, unsigned int color, float ox, float oy) {
     unsigned int len = wcslen(text);
     int count = 0;
     Texture_unk* curTex = 0;
@@ -339,15 +335,15 @@ extern "C" void fn_8006D7B0(Font_unk* self, void* view, float x, float y, float 
         for (unsigned int i = 0; i < len; i++) {
             unsigned short c = text[i];
             FontGlyphRef_unk ref;
-            if (!fn_8006D680(self, c, size, font, &ref)) {
+            if (!fn_8006D680(c, size, font, &ref)) {
                 w += size;
             } else {
-                Texture_unk* tex = &self->mTextures[ref.mFont][ref.mStyle][ref.mSize];
+                Texture_unk* tex = &this->mTextures[ref.mFont][ref.mStyle][ref.mSize];
                 if ((curTex != tex && count > 0) || count >= 0x40) {
                     FONT_FLUSH(curTex)
                     count = 0;
                 }
-                FontInfo_unk& info = self->mInfos[ref.mFont][ref.mStyle][ref.mSize];
+                FontInfo_unk& info = this->mInfos[ref.mFont][ref.mStyle][ref.mSize];
                 FontGlyph_unk& g = info.mGlyphs[ref.mGlyph];
                 float base = floor(info.m14 * height + 0.1f);
                 float a = g.m08 / 32767.0f;
@@ -436,7 +432,7 @@ extern "C" float fn_8006EF48(Font_unk* self, float size, const wchar_t* text, fl
         for (unsigned int i = 0; i < len; i++) {
             unsigned int c = *text;
             FontGlyphRef_unk ref;
-            if (fn_8006D680(self, c, size, font, &ref)) {
+            if (self->fn_8006D680(c, size, font, &ref)) {
                 FontGlyph_unk& g = self->mInfos[ref.mFont][ref.mStyle][ref.mSize].mGlyphs[ref.mGlyph];
                 w += size * (2.0f * (g.m08 / 32767.0f));
                 w += size * (2.0f * (g.m0A / 32767.0f));
@@ -470,7 +466,7 @@ extern "C" float fn_8006F17C(Font_unk* self, unsigned int c, int proportional, i
     float w = 0.0f;
     if (proportional) {
         FontGlyphRef_unk ref;
-        if (fn_8006D680(self, c, size, font, &ref)) {
+        if (self->fn_8006D680(c, size, font, &ref)) {
             FontGlyph_unk& g = self->mInfos[ref.mFont][ref.mStyle][ref.mSize].mGlyphs[ref.mGlyph];
             float k = 0.0f;
             w += size * (2.0f * (g.m08 / 32767.0f));
@@ -493,7 +489,7 @@ extern "C" float fn_8006F17C(Font_unk* self, unsigned int c, int proportional, i
 
 // inferred: SJIS to wide string; returns the number of characters written with the terminator
 // NONMATCHING: 91% - loop variables (pointer and index) allocation
-extern "C" int fn_8006F2F0(Font_unk* self, wchar_t* dst, const char* src, unsigned int size) {
+int Font_unk::fn_8006F2F0(wchar_t* dst, const char* src, unsigned int size) {
     if (dst == 0 || src == 0) {
         return 0;
     }
@@ -505,7 +501,7 @@ extern "C" int fn_8006F2F0(Font_unk* self, wchar_t* dst, const char* src, unsign
             unsigned short c = (unsigned char)src[i + 1] | ((unsigned char)src[i] << 8);
             i++;
             p++;
-            dst[n++] = self->m3260[(c >> 8) - 0x80][c & 0xFF];
+            dst[n++] = this->m3260[(c >> 8) - 0x80][c & 0xFF];
         } else {
             dst[n++] = src[i];
         }
@@ -524,7 +520,7 @@ extern "C" int fn_8006F2F0(Font_unk* self, wchar_t* dst, const char* src, unsign
 
 // inferred: wide string to SJIS; returns the number of bytes written with the terminator
 // NONMATCHING: 96% - loop variables allocation
-extern "C" int fn_8006F420(Font_unk* self, char* dst, const wchar_t* src, unsigned int size) {
+int Font_unk::fn_8006F420(char* dst, const wchar_t* src, unsigned int size) {
     if (src == 0 || dst == 0) {
         return 0;
     }
@@ -541,8 +537,8 @@ extern "C" int fn_8006F420(Font_unk* self, char* dst, const wchar_t* src, unsign
                 break;
             }
             n += 2;
-            q[0] = self->m13260[c >> 8][c & 0xFF] >> 8;
-            q[1] = self->m13260[c >> 8][c & 0xFF];
+            q[0] = this->m13260[c >> 8][c & 0xFF] >> 8;
+            q[1] = this->m13260[c >> 8][c & 0xFF];
             q += 2;
         }
         if (n >= size - 1) {
@@ -563,15 +559,15 @@ extern "C" int fn_8006F420(Font_unk* self, char* dst, const wchar_t* src, unsign
 // inferred: SJIS to std::wstring
 extern "C" int fn_8006F548(Font_unk* self, std::basic_string<wchar_t>& dst, const char* src) {
     wchar_t buf[256];
-    int n = fn_8006F2F0(self, buf, src, 256);
+    int n = self->fn_8006F2F0(buf, src, 256);
     dst = buf;
     return n;
 }
 
 // inferred: wide string to std::string
-extern "C" int fn_8006F5E8(Font_unk* self, std::string& dst, const wchar_t* src) {
+int Font_unk::fn_8006F5E8(std::string& dst, const wchar_t* src) {
     char buf[256];
-    int n = fn_8006F420(self, buf, src, 256);
+    int n = fn_8006F420(buf, src, 256);
     dst = buf;
     return n;
 }
@@ -579,7 +575,7 @@ extern "C" int fn_8006F5E8(Font_unk* self, std::string& dst, const wchar_t* src)
 // inferred: reads "cp932_unicode.tbl" (pairs of SJIS and unicode codes, ended by 0xFFFF)
 // NONMATCHING: 67% - the original computes both table addresses before the test and keeps dead
 // code after the first store (some if/else shape not found)
-extern "C" int fn_8006F684(Font_unk* self, const void* data, unsigned int dataSize) {
+int Font_unk::fn_8006F684(const void* data, unsigned int dataSize) {
     if (data == 0) {
         return 0;
     }
@@ -594,9 +590,9 @@ extern "C" int fn_8006F684(Font_unk* self, const void* data, unsigned int dataSi
         int lo = sjis & 0xFF;
         int uhi = (uni >> 8) & 0xFF;
         int ulo = uni & 0xFF;
-        self->m13260[uhi][ulo] = sjis;
+        this->m13260[uhi][ulo] = sjis;
         if (hi >= 0x80) {
-            self->m3260[(unsigned short)(hi - 0x80)][lo] = uni;
+            this->m3260[(unsigned short)(hi - 0x80)][lo] = uni;
         }
     }
     return 1;

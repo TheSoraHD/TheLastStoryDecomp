@@ -3,6 +3,7 @@
 // No vtable or RTTI; class name ErrorManager from the boost::bind type names (game/main.cpp). Instance at lbl_8087F420 (see game/GameSystem_unk.cpp).
 
 #include "atn/net/Manager.h"
+#include "atn/Font_unk.h"
 #include "atn/AudioDevice.h"
 #include "atn/GraphicsDevice.h"
 #include "atn/D2A_Task.h"
@@ -26,7 +27,6 @@ namespace atn {
 class Font_unk; // inferred: the font of the texts (atn/Font_unk.h)
 }
 extern "C" atn::Font_unk* lbl_8087EEC8;
-extern "C" int fn_8006F2F0(atn::Font_unk* mgr, wchar_t* dst, const char* src, unsigned int size); // inferred: SJIS to wide
 extern "C" void DVDSetAutoFatalMessaging(int enable);
 extern "C" int DVDGetDriveStatus();
 extern "C" atn::Task* lbl_8087F530; // inferred: root task
@@ -56,12 +56,7 @@ extern "C" atn::net::Manager* lbl_8087F628;
 extern "C" atn::VideoTHP* lbl_8087F010;
 extern "C" GameTask* lbl_8087F430;
 extern "C" atn::NandManager* lbl_8087EF68; // inferred: save manager
-extern "C" int fn_800A4228(atn::NandManager* nand, int* err); // inferred: nonzero while saving
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
-extern "C" void fn_8007192C(atn::GraphicsDevice_unk* gfx); // inferred: begins the frame
-extern "C" void fn_80075DEC(atn::GraphicsDevice_unk* gfx);
-extern "C" void fn_80071AFC(atn::GraphicsDevice_unk* gfx);
-extern "C" void fn_80071D60(atn::GraphicsDevice_unk* gfx, int arg);
 // GX and OS
 typedef float SysMtx[3][4];
 typedef float SysMtx44[4][4];
@@ -319,7 +314,7 @@ static const char* sChoicePanes[] = {"select00_text", "select01_text"};
 // inferred: converts a message to wide characters, returns the length with the terminator
 extern "C" int fn_80363C28(wchar_t* dst, const char* src, unsigned int size) {
     if (fn_8006BA30() == 0) {
-        return fn_8006F2F0(lbl_8087EEC8, dst, src, size);
+        return lbl_8087EEC8->fn_8006F2F0(dst, src, size);
     }
     if (dst == 0 || src == 0) {
         return 0;
@@ -356,7 +351,7 @@ ErrorManager::ErrorManager()
 inline int IsSaving_unk(atn::NandManager* save) {
     int work;
     int saving = 1;
-    if (fn_800A4228(save, &work) == 0 && save->mIdle <= 0) {
+    if (save->fn_800A4228(&work) == 0 && save->mIdle <= 0) {
         saving = 0;
     }
     return saving;
@@ -626,8 +621,8 @@ static inline atn::GraphicsDevice_unk* BeginFontDraw_unk() {
     atn::GraphicsDevice_unk* gfx;
     gfx = lbl_8087EEE0;
     gfx->mClearColor = ErrColor_unk(0.0f, 0.0f, 0.0f, 1.0f).ToARGB_unk();
-    fn_8007192C(gfx);
-    fn_80075DEC(gfx);
+    gfx->fn_8007192C();
+    gfx->fn_80075DEC();
     return gfx;
 }
 
@@ -654,8 +649,8 @@ void ErrorManager::fn_803646C4() {
             for (unsigned int i = 0; i < 4; i++) {
                 DrawLine_unk(this, sMessages[fn_8006BA30()][mError][i], i * 30 + 50);
             }
-            fn_80071AFC(gfx);
-            fn_80071D60(gfx, 1);
+            gfx->fn_80071AFC();
+            gfx->fn_80071D60(1);
         } else if (mReady == 0 || mWindow->IsFlag_unk(4)) {
             fn_80364BE8();
         }

@@ -70,21 +70,8 @@ extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 extern "C" void fn_801FECE0(atn::D2A_Layout_unk* layout, unsigned int hash, float value);
 extern "C" void fn_801FEE08(atn::D2A_Layout_unk* layout, unsigned int hash, const wchar_t* text);
 // inferred: message table (lbl_8087F1E4, as in game/MenuCommonTask.cpp)
-extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text
-struct GameUIMsgTable_unk {
-    const wchar_t* Get_unk(int id) { return mText[id] != 0 ? mText[id] : lbl_808813D0; }
-    // inferred: same table seen as {id, text} entries (weak copy 0x803D7084); name invented
-    struct Entry_unk {
-        int mId;
-        const wchar_t* mText;
-    };
-    const wchar_t* GetEntry_unk(int id) {
-        const wchar_t* text = ((Entry_unk*)this)[id].mText;
-        return text != 0 ? text : lbl_808813D0;
-    }
-    const wchar_t* mText[1];
-};
-extern "C" GameUIMsgTable_unk* lbl_8087F1E4;
+extern "C" const wchar_t lbl_808813D0[2];
+#include "atn/TextTable_unk.h"
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 // inferred: state checks of CharaTask written with a result flag (as in game/BattleCharaTask.cpp)
 static inline bool IsActiveB_unk(CharaTask* c) {
@@ -465,7 +452,7 @@ void GameUI::fn_803CFC78() {
     const char* name = "GameUI";
     void* group;
     if (m2664.mRes == 0 && lbl_8087EF10 != 0) {
-        group = m2664.mRes = fn_8008937C(lbl_8087EF10->m10, name);
+        group = m2664.mRes = fn_8008937C(&lbl_8087EF10->mRoot, name);
     } else {
         group = 0;
     }
@@ -1442,7 +1429,6 @@ inline GameConfigUI_unk* GameConfig_unk::GetFlags_unk() {
     return &mUI;
 }
 extern "C" GameConfig_unk* fn_800F52F8();        // inferred: returns lbl_8087F0A8
-extern "C" void* fn_801231B0(GameConfig_unk* s);  // inferred: settings + 0x244 (game/PlayerInput_unk.cpp)
 inline SetConfig* GetSetConfig_unk() {
     return SetConfig::sInstance;
 }
@@ -1490,7 +1476,7 @@ namespace atn {
 class Font_unk;
 }
 extern "C" atn::Font_unk* lbl_8087EEC8; // inferred: font
-inline void* GetFont_unk() {
+inline atn::Font_unk* GetFont_unk() {
     return lbl_8087EEC8;
 }
 extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, float space, int a, int b); // inferred: width
@@ -1504,7 +1490,7 @@ extern "C" int fn_803CE8A8(int frames); // inferred: seconds of a time
 inline TacView* GetTacView_unk() { // inferred: weak copy 0x803D7184
     return lbl_8087F9F8;
 }
-inline GameUIMsgTable_unk* GetMsgTable_unk() { // inferred: weak copy 0x803D70A0
+inline TextTable_unk* GetMsgTable_unk() { // inferred: weak copy 0x803D70A0
     return lbl_8087F1E4;
 }
 inline void* GetGraphics_unk() { // inferred: weak copy 0x803D71C4
@@ -1947,7 +1933,7 @@ void GameUI::fn_803D2A6C() {
 
             // inferred: button prompts
             if (m728 != 0) {
-                void* pad = fn_801231B0(fn_800F52F8());
+                void* pad = (fn_800F52F8())->fn_801231B0();
                 int type = GetSetConfig_unk()->GetShakeType_unk();
                 if (m724 == 0) {
                     m714[0]->SetEnd_unk();
@@ -2077,7 +2063,7 @@ void GameUI::fn_803D2A6C() {
                                     int k = m30C[j].m00;
                                     m318[i].m1C = k;
                                     m318[i].mInst[k]->Rewind_unk();
-                                    m318[i].mInst[k]->SetText_unk("voiceMsg", GetMsgTable_unk()->GetEntry_unk(k + 0xE3));
+                                    m318[i].mInst[k]->SetText_unk("voiceMsg", GetMsgTable_unk()->GetPair_unk(k + 0xE3));
                                     if (k == 1) {
                                         mSeMask |= 0x40;
                                     }
@@ -2195,11 +2181,11 @@ void GameUI::fn_803D2A6C() {
                 memset(text, 0, sizeof(text));
                 switch (mD88) {
                 case 1:
-                    wcscpy(text, GetMsgTable_unk()->GetEntry_unk(0x1C3));
+                    wcscpy(text, GetMsgTable_unk()->GetPair_unk(0x1C3));
                     uv = fn_800F52F8()->fn_80116BAC()->fn_80124C6C(0);
                     break;
                 case 2:
-                    wcscpy(text, GetMsgTable_unk()->GetEntry_unk(0x1C4));
+                    wcscpy(text, GetMsgTable_unk()->GetPair_unk(0x1C4));
                     uv = fn_800F52F8()->fn_80116BAC()->fn_80124C6C(8);
                     break;
                 }
@@ -2637,13 +2623,13 @@ void GameUI::fn_803D2A6C() {
                                     m6FC[n]->SetFrame_unk(50.0f);
                                 }
                                 if (c->GetStatus_unk()->m224 > 0) {
-                                    m6FC[n]->SetText_unk("string0002", GetMsgTable_unk()->GetEntry_unk(0xE8));
-                                    m6FC[n]->SetText_unk("string0006(1)", GetMsgTable_unk()->GetEntry_unk(0xE8));
-                                    m6FC[n]->SetText_unk("string0007(1)", GetMsgTable_unk()->GetEntry_unk(0xE8));
+                                    m6FC[n]->SetText_unk("string0002", GetMsgTable_unk()->GetPair_unk(0xE8));
+                                    m6FC[n]->SetText_unk("string0006(1)", GetMsgTable_unk()->GetPair_unk(0xE8));
+                                    m6FC[n]->SetText_unk("string0007(1)", GetMsgTable_unk()->GetPair_unk(0xE8));
                                 } else {
-                                    m6FC[n]->SetText_unk("string0002", GetMsgTable_unk()->GetEntry_unk(0xE9));
-                                    m6FC[n]->SetText_unk("string0006(1)", GetMsgTable_unk()->GetEntry_unk(0xE9));
-                                    m6FC[n]->SetText_unk("string0007(1)", GetMsgTable_unk()->GetEntry_unk(0xE9));
+                                    m6FC[n]->SetText_unk("string0002", GetMsgTable_unk()->GetPair_unk(0xE9));
+                                    m6FC[n]->SetText_unk("string0006(1)", GetMsgTable_unk()->GetPair_unk(0xE9));
+                                    m6FC[n]->SetText_unk("string0007(1)", GetMsgTable_unk()->GetPair_unk(0xE9));
                                 }
                             }
                         }
@@ -2671,13 +2657,13 @@ void GameUI::fn_803D2A6C() {
                                         m6FC[n]->SetFrame_unk(50.0f);
                                     }
                                     if (c->GetStatus_unk()->m224 > 0) {
-                                        m6FC[n]->SetText_unk("string0002", GetMsgTable_unk()->GetEntry_unk(0xE8));
-                                        m6FC[n]->SetText_unk("string0006(1)", GetMsgTable_unk()->GetEntry_unk(0xE8));
-                                        m6FC[n]->SetText_unk("string0007(1)", GetMsgTable_unk()->GetEntry_unk(0xE8));
+                                        m6FC[n]->SetText_unk("string0002", GetMsgTable_unk()->GetPair_unk(0xE8));
+                                        m6FC[n]->SetText_unk("string0006(1)", GetMsgTable_unk()->GetPair_unk(0xE8));
+                                        m6FC[n]->SetText_unk("string0007(1)", GetMsgTable_unk()->GetPair_unk(0xE8));
                                     } else {
-                                        m6FC[n]->SetText_unk("string0002", GetMsgTable_unk()->GetEntry_unk(0xE9));
-                                        m6FC[n]->SetText_unk("string0006(1)", GetMsgTable_unk()->GetEntry_unk(0xE9));
-                                        m6FC[n]->SetText_unk("string0007(1)", GetMsgTable_unk()->GetEntry_unk(0xE9));
+                                        m6FC[n]->SetText_unk("string0002", GetMsgTable_unk()->GetPair_unk(0xE9));
+                                        m6FC[n]->SetText_unk("string0006(1)", GetMsgTable_unk()->GetPair_unk(0xE9));
+                                        m6FC[n]->SetText_unk("string0007(1)", GetMsgTable_unk()->GetPair_unk(0xE9));
                                     }
                                 }
                             }
@@ -2921,9 +2907,7 @@ inline void SetIconColorHalf_unk(atn::D2A_Task* task, const char* name, const Ga
 }
 // inferred: text of a message id, checked and then read again (name invented)
 inline const wchar_t* GetMsgEntry_unk(int id) {
-    return ((GameUIMsgTable_unk::Entry_unk*)lbl_8087F1E4)[id].mText != 0
-               ? ((GameUIMsgTable_unk::Entry_unk*)lbl_8087F1E4)[id].mText
-               : lbl_808813D0;
+    return lbl_8087F1E4->mStrings[id].mPtr != 0 ? lbl_8087F1E4->mStrings[id].mPtr : lbl_808813D0;
 }
 // inferred: old and new values of the stats of a character that levelled up (names invented)
 // inferred: static (its strings are in the pool of the file, @stringBase0, as in the original)
@@ -5589,14 +5573,14 @@ void GameUI::fn_803E3468(atn::D2A_Task* task, atn::D2A_Task* arrows, GameUIElem1
     }
     if (button->m00 == 6) {
         int msg = sButtonHelp2_unk[sub].mMsg;
-        task->SetLayoutText_unk("action_name", lbl_8087F1E4->GetEntry_unk(msg));
-        task->SetLayoutText_unk("action_name_sub", lbl_8087F1E4->GetEntry_unk(msg));
+        task->SetLayoutText_unk("action_name", lbl_8087F1E4->GetPair_unk(msg));
+        task->SetLayoutText_unk("action_name_sub", lbl_8087F1E4->GetPair_unk(msg));
         task->SetParam2_unk("icon_uv", sButtonHelp2_unk[sub].mUv);
         task->SetParam2_unk("icon_mk_uv", sButtonHelp2_unk[sub].mUv);
     } else {
         int msg = sButtonHelp_unk[kind].mMsg;
-        task->SetLayoutText_unk("action_name", lbl_8087F1E4->GetEntry_unk(msg));
-        task->SetLayoutText_unk("action_name_sub", lbl_8087F1E4->GetEntry_unk(msg));
+        task->SetLayoutText_unk("action_name", lbl_8087F1E4->GetPair_unk(msg));
+        task->SetLayoutText_unk("action_name_sub", lbl_8087F1E4->GetPair_unk(msg));
         task->SetParam2_unk("icon_uv", sButtonHelp_unk[kind].mUv);
         task->SetParam2_unk("icon_mk_uv", sButtonHelp_unk[kind].mUv);
     }

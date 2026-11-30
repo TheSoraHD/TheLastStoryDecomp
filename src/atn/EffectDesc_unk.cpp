@@ -68,14 +68,9 @@ extern "C" atn::RenderConfig* lbl_8087EFA8;
 // inferred: the graphics device (atn/GraphicsDevice.h)
 typedef atn::GraphicsDevice_unk EffectRender_unk;
 extern "C" EffectRender_unk* lbl_8087EEE0;
-extern "C" void fn_80072914(EffectRender_unk* render, int arg);
-extern "C" void fn_800761A8(EffectRender_unk* render);
 
 // inferred: vertex of a strip (position and uv)
-struct EffectVertex_unk {
-    atn::Vector3 mPos;
-    float u, v;
-};
+#include "atn/EffectVertex_unk.h"
 
 // inferred: queued strip (0x70 bytes)
 struct EffectStrip_unk {
@@ -211,8 +206,6 @@ extern "C" void fn_80236938(int count, EffectVertex_unk* verts, const float* col
                             int lit);
 
 // inferred: functions of the renderer and the camera (automatic names)
-extern "C" void fn_80071E04(EffectRender_unk* render);
-extern "C" void fn_80076760(EffectRender_unk* render, int state, int value);
 
 // inferred: blend state of the renderer (bit fields set by fn_80234CD8, names invented)
 struct EffectBlend_unk {
@@ -229,7 +222,6 @@ struct EffectBlend_unk {
     unsigned int m25 : 3;
     unsigned int m28 : 4;
 };
-extern "C" void fn_80076A28(EffectRender_unk* render, EffectBlend_unk* blend);
 
 // inferred: the virtual functions of the models used here
 struct EffectModelVt_unk {
@@ -255,9 +247,9 @@ inline float Mag_unk(const atn::Vector3& v) {
 // inferred: render settings of an item
 inline void SetItemRender_unk(unsigned int flags, void* tex0, void* tex1) {
     EffectRender_unk* render = lbl_8087EEE0;
-    fn_80076760(render, 8, !((flags >> 7) & 1));
-    fn_80076760(render, 9, 2);
-    fn_80076760(render, 10, !((flags >> 3) & 1));
+    render->fn_80076760(8, !((flags >> 7) & 1));
+    render->fn_80076760(9, 2);
+    render->fn_80076760(10, !((flags >> 3) & 1));
     int blend;
     switch (flags & 0x1F00) {
     case 0x100:
@@ -279,8 +271,8 @@ inline void SetItemRender_unk(unsigned int flags, void* tex0, void* tex1) {
         blend = 0;
         break;
     }
-    fn_80072914(lbl_8087EEE0, blend);
-    fn_800763C0(lbl_8087EEE0, 0, (atn::Texture_unk*)(tex0));
+    lbl_8087EEE0->fn_80072914(blend);
+    lbl_8087EEE0->fn_800763C0(0, (atn::Texture_unk*)(tex0));
 }
 
 // NONMATCHING: 95.14% - one saved register more than the original; the flag of the camera is
@@ -293,7 +285,7 @@ extern "C" void fn_80234CD8() {
     }
     if (sModelCount != 0) {
         SortByDepth_unk((EffectModelItem_unk**)sBuckets, sModels, sModelCount, 0x400, sModelFar, sModelNear);
-        fn_80071E04(lbl_8087EEE0);
+        lbl_8087EEE0->fn_80071E04();
         int restore = 0;
         atn::RenderManager* view = atn::RenderManager::instance_;
         if (view->m954 != 0 && !IsFar_unk(view)) {
@@ -368,11 +360,11 @@ extern "C" void fn_80234CD8() {
     state.m21 = 1;
     state.m22 = 2;
     state.m25 = 7;
-    fn_80076A28(lbl_8087EEE0, &state);
-    fn_80076760(lbl_8087EEE0, 6, 0);
+    lbl_8087EEE0->fn_80076A28(reinterpret_cast<const atn::GXStateBits_unk*>(&state)); // inferred: EffectBlend_unk is set as fields of its own
+    lbl_8087EEE0->fn_80076760(6, 0);
     EffectRender_unk* render = lbl_8087EEE0;
-    fn_80076760(render, 4, 4);
-    fn_80076760(render, 5, 5);
+    render->fn_80076760(4, 4);
+    render->fn_80076760(5, 5);
     GXSetNumChans(1);
     GXSetNumTexGens(1);
     GXSetNumTevStages(1);
@@ -452,7 +444,7 @@ extern "C" void fn_80234CD8() {
                 }
                 SetItemRender_unk(item->mFlags, item->m0C, item->m10);
                 if ((item->mFlags & 0x200000) == 0x200000 && item->m10 != 0) {
-                    fn_800763C0(lbl_8087EEE0, 1, (atn::Texture_unk*)(item->m10));
+                    lbl_8087EEE0->fn_800763C0(1, (atn::Texture_unk*)(item->m10));
                 }
                 if (atn::RenderManager::instance_->m2F8 == 4) {
                     GXLoadPosMtxImm(item->mMtx.m, 0);
@@ -473,7 +465,7 @@ extern "C" void fn_80234CD8() {
                 }
                 SetItemRender_unk(item->mFlags, item->m0C, item->m10);
                 if ((item->mFlags & 0x200000) == 0x200000 && item->m10 != 0) {
-                    fn_800763C0(lbl_8087EEE0, 1, (atn::Texture_unk*)(item->m10));
+                    lbl_8087EEE0->fn_800763C0(1, (atn::Texture_unk*)(item->m10));
                 }
                 if (atn::RenderManager::instance_->m2F8 == 4) {
                     GXLoadPosMtxImm(item->mMtx.m, 0);
@@ -521,7 +513,7 @@ extern "C" void fn_80235BF8() {
     if (sBufCount == 0) {
         return;
     }
-    fn_80072914(lbl_8087EEE0, 0);
+    lbl_8087EEE0->fn_80072914(0);
     atn::RenderManager::instance_->fn_800C0508(0);
     GXSetNumChans(1);
     GXSetNumTexGens(2);
@@ -565,7 +557,7 @@ extern "C" void fn_80235BF8() {
     GXSetVtxAttrFmt(0, 9, 1, 4, 0);
     GXSetVtxAttrFmt(0, 0xD, 1, 4, 0);
     GXSetVtxAttrFmt(0, 0xE, 1, 4, 0);
-    fn_800763C0(lbl_8087EEE0, 0, (atn::Texture_unk*)(&atn::RenderManager::instance_->m74C));
+    lbl_8087EEE0->fn_800763C0(0, (atn::Texture_unk*)(&atn::RenderManager::instance_->m74C));
     float width = (float)lbl_8087EEE0->mWidth;
     float height = (float)lbl_8087EEE0->mHeight;
     // inferred: indirect matrix of the heat haze (scaled by the first colour component)
@@ -578,12 +570,12 @@ extern "C" void fn_80235BF8() {
             continue;
         }
         EffectRender_unk* render = lbl_8087EEE0;
-        fn_80076760(render, 8, ((flags >> 7) & 1) ^ 1);
-        fn_80076760(render, 9, 2);
-        fn_80076760(render, 10, ((flags >> 3) & 1) ^ 1);
-        fn_800763C0(lbl_8087EEE0, 1, (atn::Texture_unk*)(item->m0C));
+        render->fn_80076760(8, ((flags >> 7) & 1) ^ 1);
+        render->fn_80076760(9, 2);
+        render->fn_80076760(10, ((flags >> 3) & 1) ^ 1);
+        lbl_8087EEE0->fn_800763C0(1, (atn::Texture_unk*)(item->m0C));
         if ((item->mFlags & 0x200000) == 0x200000 && item->m10 != 0) {
-            fn_800763C0(lbl_8087EEE0, 2, (atn::Texture_unk*)(item->m10));
+            lbl_8087EEE0->fn_800763C0(2, (atn::Texture_unk*)(item->m10));
             GXSetNumTevStages(2);
         } else {
             GXSetNumTevStages(1);
@@ -592,7 +584,7 @@ extern "C" void fn_80235BF8() {
         mtx[0][0] = 0.2f * item->mColor[0];
         mtx[1][1] = 0.2f * item->mColor[0];
         GXSetIndTexMtx(1, mtx, 1);
-        fn_800761A8(lbl_8087EEE0);
+        lbl_8087EEE0->fn_800761A8();
         GXBegin(0x98, 0, item->mCount);
         for (int j = 0; j < item->mCount; j++, v++) {
             atn::Vector3 screen =
@@ -652,14 +644,14 @@ extern "C" void fn_80235BF8() {
             continue;
         }
         EffectRender_unk* render = lbl_8087EEE0;
-        fn_80076760(render, 8, ((flags >> 7) & 1) ^ 1);
-        fn_80076760(render, 9, 2);
-        fn_80076760(render, 10, ((flags >> 3) & 1) ^ 1);
+        render->fn_80076760(8, ((flags >> 7) & 1) ^ 1);
+        render->fn_80076760(9, 2);
+        render->fn_80076760(10, ((flags >> 3) & 1) ^ 1);
         GXSetChanMatColor(4, ToGXColor_unk(item->mColor));
-        fn_800763C0(lbl_8087EEE0, 1, (atn::Texture_unk*)(item->m10 != 0 ? item->m10 : item->m0C));
+        lbl_8087EEE0->fn_800763C0(1, (atn::Texture_unk*)(item->m10 != 0 ? item->m10 : item->m0C));
         atn::Vector3 c3 = atn::RenderManager::instance_->GetScreenPosition(item->mCenter);
         atn::Vector2_unk center(c3.x / width, c3.y / height);
-        fn_800761A8(lbl_8087EEE0);
+        lbl_8087EEE0->fn_800761A8();
         GXBegin(0x98, 0, item->mCount);
         for (int j = 0; j < item->mCount; j++, v++) {
             atn::Vector3 s3 =
@@ -685,7 +677,7 @@ void EffectSystem_unk::fn_8023686C(float rate) {
 
 // inferred: draw: queues the primitives of the effects, then draws them sorted
 void EffectSystem_unk::fn_802368B0(void* arg) {
-    fn_80072914(lbl_8087EEE0, 0);
+    lbl_8087EEE0->fn_80072914(0);
     sStripCount = 0;
     sModelCount = 0;
     sVertUsed = 0;
@@ -696,7 +688,7 @@ void EffectSystem_unk::fn_802368B0(void* arg) {
     fn_8022D478((int)arg);
     fn_80234CD8();
     fn_80235BF8();
-    fn_80072914(lbl_8087EEE0, 0);
+    lbl_8087EEE0->fn_80072914(0);
 }
 
 
@@ -717,7 +709,7 @@ extern "C" void fn_80236938(int count, EffectVertex_unk* verts, const float* col
         __VecCopy(&eye.x, &atn::RenderManager::instance_->mCamera.mPos.x);
     }
     GXSetChanMatColor(4, ToGXColor_unk(color));
-    fn_800761A8(lbl_8087EEE0);
+    lbl_8087EEE0->fn_800761A8();
     GXBegin(0x98, 0, count);
     for (int i = 0; i < count; i++) {
         float x = verts[i].mPos.x;

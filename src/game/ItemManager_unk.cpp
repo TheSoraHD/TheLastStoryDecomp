@@ -27,15 +27,6 @@ extern "C" int fn_8021150C(int code); // inferred: index of an item code in the 
 extern "C" int fn_80206BE4(WeaponParamEntry_unk* weapon); // inferred: item code of a weapon
 extern "C" int fn_8020EF80(EquipParamEntry_unk* equip);   // inferred: item code of a protector
 
-// inferred: texture rectangle of an item icon (16 x 16 icons per texture); callers declare their own
-// copy of this struct
-struct InventoryIconUV_unk {
-    InventoryIconUV_unk(float u0_, float v0_, float u1_, float v1_) : u0(u0_), v0(v0_), u1(u1_), v1(v1_) {}
-    float u0;
-    float v0;
-    float u1;
-    float v1;
-};
 
 extern "C" GameTask* lbl_8087F430;
 extern "C" PlayerManager* lbl_8087F8A0; // inferred: party
@@ -65,7 +56,6 @@ extern "C" GameConfig_unk* lbl_8087F0A8;
 extern const int lbl_80754650[7][4];
 extern const int lbl_807546C0[7][4];
 extern "C" int* fn_8020C000(int slot); // inferred: colours of the default costume of a player (db/PaletteTable_unk)
-extern "C" int fn_80444828(Inventory* inventory, int palette);
 
 // inferred: sets the count of the item at `index` of the bag (separate compares of the bounds); name invented
 static inline void SetCount_unk(Inventory* inventory, int index, int count) {
@@ -166,7 +156,7 @@ Inventory::Inventory()
         if (colors != 0) {
             for (int k = 0; k < 8; k++) {
                 (&mEquipShown[p].mProtectors[0].mId)[k] = colors[k];
-                SetCount_unk(this, fn_8021150C(fn_80444828(this, colors[k])), 1);
+                SetCount_unk(this, fn_8021150C(fn_80444828(colors[k])), 1);
             }
         }
     }
@@ -207,12 +197,10 @@ const int lbl_807546C0[7][4] = {
 };
 
 extern "C" int rand();
-extern "C" int fn_80445130(Inventory* inventory, int* code, int* count, int arg); // inferred: random item
-extern "C" int fn_80444564(Inventory* inventory, int code);
 
 // inferred: items of a weapon that is not got go to the list to identify (with flag 0xA1)
 int Inventory::AddItem(int id, int num, int a2, int a3, int* out, int a5, int a6) {
-    fn_80445130(this, &id, &num, 0);
+    fn_80445130(&id, &num, 0);
     int index = fn_8021150C(id);
     if (index < 0 || 0x600 <= index) {
         return 0;
@@ -262,8 +250,8 @@ int Inventory::AddItem(int id, int num, int a2, int a3, int* out, int a5, int a6
         }
     }
     if (fn_80206B9C(id) || fn_8020EF04(id)) {
-        if (a5 != 0 && got != 0 && num + fn_80444564(this, id) > 10) {
-            num = 10 - fn_80444564(this, id);
+        if (a5 != 0 && got != 0 && num + fn_80444564(id) > 10) {
+            num = 10 - fn_80444564(id);
         }
     } else if (item->mBC == 6) {
         if (item->m64 == 2) {
@@ -332,7 +320,6 @@ int Inventory::AddItem(int id, int num, int a2, int a3, int* out, int a5, int a6
 
 // inferred: drop tables (db, as in gmk/TreasureBox.cpp; names invented)
 #include "db/TreasureBoxTable_unk.h"
-extern "C" int fn_8021E5A4(TreasureBox_unk* table, int flags); // inferred: draws an entry
 extern "C" HitInfo_unk* fn_80219E6C(int id);                // inferred: bullet data by id
 class BattleTask;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
@@ -349,20 +336,19 @@ extern "C" int fn_80444EFC(CharaTask* chara);
 // `message` shows the message of the battle. Returns 0 without a table or an entry (game/BattleTask)
 // NONMATCHING: 88.7% - the original keeps the constants 0, -1, 1 and 0xF0000 in r19-r23 for the whole
 // function (stack frame 0x80) and shares the final `return 1`
-extern "C" int fn_80444020(Inventory* inventory, int table, int message, int index, CharaTask* chara, int arg,
-                           int* outCode, int* outCount, int* outAdded) {
+int Inventory::fn_80444020(int table, int message, int index, CharaTask* chara, int arg, int* outCode, int* outCount, int* outAdded) {
     TreasureBox_unk* t = fn_8021E444(table);
     if (t == 0) {
         return 0;
     }
-    int i = index < 0 ? fn_8021E5A4(t, Inventory::Order() != 0 ? Inventory::Order()->fn_8044909C() : 0) : index;
+    int i = index < 0 ? t->fn_8021E5A4(Inventory::Order() != 0 ? Inventory::Order()->fn_8044909C() : 0) : index;
     if (i < 0) {
         return 0;
     }
     TreasureItem_unk* entry = &t->mItems[i];
     ItemParamEntry_unk* item = fn_80211480(entry->mId);
     if (item == 0) {
-        inventory->AddItem(1, 1, 1, 0, 0, 1, 1);
+        this->AddItem(1, 1, 1, 0, 0, 1, 1);
         return 1;
     }
     int code = entry->mId;
@@ -390,7 +376,7 @@ extern "C" int fn_80444020(Inventory* inventory, int table, int message, int ind
             *outAdded = 1;
         }
     } else {
-        fn_80445130(inventory, &code, &count, 0);
+        fn_80445130(&code, &count, 0);
         if (code != 0x2714 && code != 0x2719) {
             int added = 1;
             Inventory::instance_->AddItem(code, count, arg, 1, &added, 1, 1);
@@ -434,12 +420,12 @@ extern "C" int fn_80444020(Inventory* inventory, int table, int message, int ind
 }
 
 // inferred: removes `num` items `code`; returns the number removed (game shops, gimmicks)
-extern "C" int fn_8044441C(Inventory* inventory, int code, int num) {
+int Inventory::fn_8044441C(int code, int num) {
     int index = fn_8021150C(code);
     if (index < 0 || 0x600 <= index) {
         return 0;
     }
-    Inventory::Item_unk* item = &inventory->mItems[index];
+    Inventory::Item_unk* item = &this->mItems[index];
     int have = item->mCount;
     if (have < num) {
         item->mCount = 0;
@@ -454,26 +440,26 @@ extern "C" int fn_8044441C(Inventory* inventory, int code, int num) {
 }
 
 // inferred: number of items `code` in the bag (-1 if the code is not an item)
-extern "C" int fn_804444E8(Inventory* inventory, int code) {
+int Inventory::fn_804444E8(int code) {
     int index = fn_8021150C(code);
     if (index < 0 || 0x600 <= index) {
         return -1;
     }
-    return inventory->mItems[index].mCount;
+    return this->mItems[index].mCount;
 }
 
 // inferred: number of items of the slot `index`
-extern "C" int fn_8044453C(Inventory* inventory, int index) {
+int Inventory::fn_8044453C(int index) {
     if (index < 0 || 0x600 <= index) {
         return -1;
     }
-    return inventory->mItems[index].mCount;
+    return this->mItems[index].mCount;
 }
 
 // inferred: number of items `code` in the bag and on the party (game shops)
 // NONMATCHING: the equipment pointer and its offset swap r29/r30
-extern "C" int fn_80444564(Inventory* inventory, int code) {
-    int count = fn_804444E8(inventory, code);
+int Inventory::fn_80444564(int code) {
+    int count = fn_804444E8(code);
     Inventory::Equip_unk* equip;
     if (fn_80206B9C(code)) {
         for (unsigned int c = 0; c < 7; c++) {
@@ -535,7 +521,7 @@ Inventory::Item_unk* Inventory::fn_80444804(int index) {
 }
 
 // inferred: item whose key (m114) is the name of a colour group (game/CosEditPalette_unk)
-extern "C" int fn_80444828(Inventory* inventory, int palette) {
+int Inventory::fn_80444828(int palette) {
     atn::FixedString_unk<8> name = fn_8020BD3C(palette);
     int i = 0;
     const char* key = name.c_str();
@@ -549,7 +535,7 @@ extern "C" int fn_80444828(Inventory* inventory, int palette) {
 }
 
 // inferred: same for an effect palette
-extern "C" int fn_8044493C(Inventory* inventory, int part) {
+int Inventory::fn_8044493C(int part) {
     atn::FixedString_unk<8> name = fn_8020BD78(part);
     int i = 0;
     const char* key = name.c_str();
@@ -563,7 +549,7 @@ extern "C" int fn_8044493C(Inventory* inventory, int part) {
 }
 
 // inferred: same for an inverted palette
-extern "C" int fn_80444A50(Inventory* inventory, int kind) {
+int Inventory::fn_80444A50(int kind) {
     atn::FixedString_unk<8> name = fn_8020BDAC(kind);
     int i = 0;
     const char* key = name.c_str();
@@ -576,15 +562,14 @@ extern "C" int fn_80444A50(Inventory* inventory, int kind) {
     return 0;
 }
 
-extern "C" int fn_80444BE8(Inventory* inventory, ItemParamEntry_unk* item);
 
 // inferred: icon of the item `code`
-extern "C" int fn_80444B64(Inventory* inventory, int code) {
-    return fn_80444BE8(inventory, fn_80211480(code));
+int Inventory::fn_80444B64(int code) {
+    return fn_80444BE8(fn_80211480(code));
 }
 
 // inferred: icon of an item (texture cell, game shops)
-extern "C" int fn_80444BE8(Inventory* inventory, ItemParamEntry_unk* item) {
+int Inventory::fn_80444BE8(ItemParamEntry_unk* item) {
     int icon = 0;
     if (item == 0) {
         return 0;
@@ -596,41 +581,28 @@ extern "C" int fn_80444BE8(Inventory* inventory, ItemParamEntry_unk* item) {
 }
 
 // inferred: icon of the money (game/ShopIdentify, game/ShopBuySell)
-extern "C" int fn_80444C48(Inventory* inventory) {
+int Inventory::fn_80444C48() {
     return 0x58;
 }
 
 // inferred: texture rectangle of the icon `icon`
-extern "C" InventoryIconUV_unk fn_80444C50(Inventory* inventory, int icon) {
+atn::Vector4_unk Inventory::fn_80444C50(int icon) {
     int x = icon % 16;
     int y = icon / 16;
     float size = 0.0625f;
-    return InventoryIconUV_unk(x * size, y * size, (x + 1) * size, (y + 1) * size);
+    return atn::Vector4_unk(x * size, y * size, (x + 1) * size, (y + 1) * size);
 }
 
 extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text
-// inferred: message table (lbl_8087F1E4), read as single texts or as pairs (as in game/CharaTask.cpp and
-// game/ShopIdentify.cpp); names invented
-struct InventoryMsgPair_unk {
-    const wchar_t* mKey;
-    const wchar_t* mText;
-};
-struct InventoryMsgTable_unk {
-    const wchar_t* Get_unk(int id) {
-        if (mText[id] != 0) {
-            return mText[id];
-        }
-        return lbl_808813D0;
+#include "atn/TextTable_unk.h"
+// inferred: word `id` of the text table written with an if (a free inline; name invented)
+inline const wchar_t* MsgText_unk(TextTable_unk* t, int id) {
+    const wchar_t* const* w = reinterpret_cast<const wchar_t* const*>(t->mStrings);
+    if (w[id] != 0) {
+        return w[id];
     }
-    const wchar_t* GetPair_unk(int id) {
-        return mPairs[id].mText != 0 ? mPairs[id].mText : lbl_808813D0;
-    }
-    union {
-        const wchar_t* mText[1];
-        InventoryMsgPair_unk mPairs[1];
-    };
-};
-extern "C" InventoryMsgTable_unk* lbl_8087F1E4;
+    return lbl_808813D0;
+}
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 
 // inferred: text of `count` items `code` (game/GameUI, gmk/DropItem, game/BattleResult); 0 without a name
@@ -643,22 +615,22 @@ extern "C" int fn_80444CF8(wchar_t* text, int code, int count, int rare) {
     }
     if (fn_80206B9C(item->mId)) {
         if (rare) {
-            fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x283), item->mName);
+            fn_800DD3FC(text, MsgText_unk(lbl_8087F1E4, 0x283), item->mName);
         } else {
             WeaponParamEntry_unk* weapon = fn_80206C50(item->mId);
             if (weapon) {
-                const wchar_t* rank = lbl_8087F1E4->GetPair_unk(weapon->mType + 0xEB);
-                fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x1D5), rank);
+                const wchar_t* rank = TextPair_unk(lbl_8087F1E4, weapon->mType + 0xEB);
+                fn_800DD3FC(text, MsgText_unk(lbl_8087F1E4, 0x1D5), rank);
             }
         }
     } else if (fn_8020EF04(item->mId)) {
-        fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x283), item->mName);
+        fn_800DD3FC(text, MsgText_unk(lbl_8087F1E4, 0x283), item->mName);
     } else if (item->mId == 0x2714 || item->mId == 0x2719) {
-        fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x287), count);
+        fn_800DD3FC(text, MsgText_unk(lbl_8087F1E4, 0x287), count);
     } else if (count == 1) {
-        fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x283), item->mName);
+        fn_800DD3FC(text, MsgText_unk(lbl_8087F1E4, 0x283), item->mName);
     } else {
-        fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x285), item->mName, count);
+        fn_800DD3FC(text, MsgText_unk(lbl_8087F1E4, 0x285), item->mName, count);
     }
     return 1;
 }
@@ -718,20 +690,7 @@ extern "C" int fn_80444EFC(CharaTask* chara) {
 
 extern "C" bool fn_80213B78(int code, int type, int id, int sub); // db/ItemRare_unk: rare item of a place
 
-// inferred: candidate of a random item (0xC bytes; names invented)
-struct ItemCandidate_unk {
-    ItemCandidate_unk() : mCode(0), mCount(1), mWeight(10), mItem(0) {}
-    ItemCandidate_unk(int code, short count, short weight, void* item)
-        : mCode(code), mCount(count), mWeight(weight), mItem(item) {}
-    int mCode;
-    short mCount;
-    short mWeight;
-    void* mItem; // inferred: ItemParamEntry_unk, WeaponParamEntry_unk or EquipParamEntry_unk
-};
-typedef atn::FixedArray_unk<ItemCandidate_unk, 384> ItemCandidates_unk;
-extern "C" int fn_80448B80(Inventory* inventory, const char* map, const char* from);
 // inferred: fills `list` with the candidates of the random code `code` (defined below)
-extern "C" int fn_80445F44(Inventory* inventory, ItemCandidates_unk* list, int code, int count, int arg);
 
 // inferred: the item is rare in the current place (the map of the field, else the place of the item being
 // added); name invented
@@ -778,7 +737,7 @@ static inline void RemoveRare_unk(ItemCandidates_unk& list) {
 // kinds (cmpwi without a branch)
 // inferred: replaces the random codes 0x2711-0x271A by an item drawn from the candidates of fn_80445F44 (the
 // rare ones of the place with the chance mRare); 0 for the code 0x2719 and the unknown ones
-extern "C" int fn_80445130(Inventory* inventory, int* code, int* count, int arg) {
+int Inventory::fn_80445130(int* code, int* count, int arg) {
     ItemCandidates_unk list;
     int total = 0;
     InitSetting_unk* setting = fn_80210AC4();
@@ -790,7 +749,7 @@ extern "C" int fn_80445130(Inventory* inventory, int* code, int* count, int arg)
     case 0x2715:
     case 0x2718:
     case 0x271A: {
-        if (fn_80445F44(inventory, &list, *code, *count, arg) == 0) {
+        if (fn_80445F44(&list, *code, *count, arg) == 0) {
             break;
         }
         for (unsigned int i = 0; i < list.size(); i++) {
@@ -819,7 +778,7 @@ extern "C" int fn_80445130(Inventory* inventory, int* code, int* count, int arg)
     }
     case 0x2712:
     case 0x2716:
-        if (fn_80445F44(inventory, &list, *code, *count, arg) == 0) {
+        if (fn_80445F44(&list, *code, *count, arg) == 0) {
             break;
         }
         for (unsigned int i = 0; i < list.size(); i++) {
@@ -828,7 +787,7 @@ extern "C" int fn_80445130(Inventory* inventory, int* code, int* count, int arg)
         break;
     case 0x2713:
     case 0x2717: {
-        if (fn_80445F44(inventory, &list, *code, *count, arg) == 0) {
+        if (fn_80445F44(&list, *code, *count, arg) == 0) {
             break;
         }
         for (unsigned int i = 0; i < list.size(); i++) {
@@ -877,7 +836,7 @@ extern "C" int fn_80445130(Inventory* inventory, int* code, int* count, int arg)
         break;
     }
     case 0x2714:
-        if (fn_80445F44(inventory, &list, *code, *count, arg) == 0) {
+        if (fn_80445F44(&list, *code, *count, arg) == 0) {
             break;
         }
         for (unsigned int i = 0; i < list.size(); i++) {
@@ -905,9 +864,9 @@ extern "C" int fn_80445130(Inventory* inventory, int* code, int* count, int arg)
             *count = fn_80444EFC(0);
         }
     }
-    if (inventory->mDB0C != 0) {
+    if (this->mDB0C != 0) {
         if ((lbl_8087F430 != 0 && lbl_8087F430->fn_80370174(0x11B) > 0) ||
-            (inventory->mDB14 != 0 && inventory->mDB28 > 0)) {
+            (this->mDB14 != 0 && this->mDB28 > 0)) {
             if (*code == 0x137 || *code == 0x138) {
                 *code = 0x139;
             }
@@ -949,7 +908,7 @@ struct EquipCandidateLess_unk {
 // (the original keeps two compares) and the early returns are not shared
 // inferred: candidates of the random code `code` (weapons, protectors, items or money) that can be found in
 // the current place (fn_80448B80); the halves of the sorted list are dropped by codes and flags
-extern "C" int fn_80445F44(Inventory* inventory, ItemCandidates_unk* list, int code, int count, int arg) {
+int Inventory::fn_80445F44(ItemCandidates_unk* list, int code, int count, int arg) {
     switch (code) {
     case 0x2711:
     case 0x2715:
@@ -958,12 +917,12 @@ extern "C" int fn_80445F44(Inventory* inventory, ItemCandidates_unk* list, int c
         int n = fn_80206B68();
         for (int i = 0; i < n; i++) {
             WeaponParamEntry_unk* weapon = fn_80206B70(i);
-            if (fn_80448B80(inventory, weapon->mF4.c_str(), weapon->m104.c_str()) == 0) {
+            if (fn_80448B80(weapon->mF4.c_str(), weapon->m104.c_str()) == 0) {
                 continue;
             }
             if (IsRareHere_unk(fn_80206BE4(weapon)) &&
                 !(weapon->mKind == 0 && weapon->mId >= 617 && weapon->mId <= 620)) {
-                int have = fn_80444564(inventory, fn_80206BE4(weapon));
+                int have = fn_80444564(fn_80206BE4(weapon));
                 int max = 2;
                 if (weapon->mKind == 0 && weapon->mId >= 434 && weapon->mId <= 461) {
                     max = 1;
@@ -1024,7 +983,7 @@ extern "C" int fn_80445F44(Inventory* inventory, ItemCandidates_unk* list, int c
             } else {
                 ok = false;
             }
-            if (ok && fn_80448B80(inventory, equip->mC0.c_str(), equip->mD0.c_str()) != 0) {
+            if (ok && fn_80448B80(equip->mC0.c_str(), equip->mD0.c_str()) != 0) {
                 int c = fn_8020EF80(equip);
                 if (list->size() < 0x180) {
                     list->push_back(ItemCandidate_unk(c, 1, 10, equip));
@@ -1056,10 +1015,10 @@ extern "C" int fn_80445F44(Inventory* inventory, ItemCandidates_unk* list, int c
                 if (item->mBC == 6 || item->mBC == 9) {
                     continue;
                 }
-            } else if (inventory->mDB10 == 0 || item->mBC != 6 || item->mB4 > 7) {
+            } else if (this->mDB10 == 0 || item->mBC != 6 || item->mB4 > 7) {
                 continue;
             }
-            if (fn_80448B80(inventory, item->mCC.c_str(), item->mDC.c_str()) != 0) {
+            if (fn_80448B80(item->mCC.c_str(), item->mDC.c_str()) != 0) {
                 short num = (signed char)item->mC3 > 0 ? (signed char)item->mC3 : 1;
                 if (list->size() < 0x180) {
                     list->push_back(ItemCandidate_unk(item->mId, num, 10, item));
@@ -1091,7 +1050,7 @@ extern "C" int fn_80445F44(Inventory* inventory, ItemCandidates_unk* list, int c
     }
     if ((code >= 0x2711 && code <= 0x2718) || code == 0x271A) {
         if ((lbl_8087F430 != 0 && lbl_8087F430->fn_80370174(0x11B) > 0) ||
-            (inventory->mDB14 != 0 && inventory->mDB28 > 0)) {
+            (this->mDB14 != 0 && this->mDB28 > 0)) {
             if (arg != 0 || code == 0x2713 || code == 0x2717) {
                 ItemParamEntry_unk* item = fn_80211480(0x143);
                 if (item != 0) {
@@ -1118,7 +1077,7 @@ extern "C" int fn_80208740();                       // db/ChapterList_unk: numbe
 // inferred: map name number test
 static inline bool AtoiIs_unk(const char* s, int n) { int value = atoi(s); return value == n; }
 
-extern "C" int fn_80448B80(Inventory* inventory, const char* map, const char* from) {
+int Inventory::fn_80448B80(const char* map, const char* from) {
     if (map == 0 || *map == 0) {
         return 0;
     }
@@ -1141,12 +1100,12 @@ extern "C" int fn_80448B80(Inventory* inventory, const char* map, const char* fr
         }
     }
     if (type != 2 || id == 999) {
-        if (inventory->mDB14 == 0) {
+        if (this->mDB14 == 0) {
             return 1;
         }
-        type = inventory->mDB18;
-        id = inventory->mDB1C;
-        sub = inventory->mDB20;
+        type = this->mDB18;
+        id = this->mDB1C;
+        sub = this->mDB20;
     }
     int ret = 0;
     if (strcmp(map, "any") == 0) {
@@ -1166,9 +1125,9 @@ extern "C" int fn_80448B80(Inventory* inventory, const char* map, const char* fr
         if (strcmp(from, "any") == 0) {
             if (lbl_8087F430 != 0 && lbl_8087F430->fn_803752F4(map) != 0) {
                 ret = 1;
-            } else if (inventory->mDB14 != 0 && strncmp(map, "dg", 2) == 0 && inventory->mDB18 == 2) {
+            } else if (this->mDB14 != 0 && strncmp(map, "dg", 2) == 0 && this->mDB18 == 2) {
                 ChapterEntry_unk* chapter = fn_802085E0(2, atoi(map + 2));
-                ret = fn_802085E0(2, inventory->mDB1C) >= chapter;
+                ret = fn_802085E0(2, this->mDB1C) >= chapter;
             }
         } else if (strncmp(map, "dg", 2) == 0 && strncmp(from, "to_dg", 5) == 0) {
             int dst = atoi(map + 2);
@@ -1446,11 +1405,11 @@ void Inventory::fn_8044D028() {
 }
 
 // inferred: upgrade data of an equipment piece (game/CharaTask, game/CosEditBase)
-extern "C" void* fn_8044D034(Inventory* inventory, int index) {
+void* Inventory::fn_8044D034(int index) {
     if (index < 0 || 28 <= index) {
         return 0;
     }
-    return &inventory->mUpgrades[index].m00C;
+    return &this->mUpgrades[index].m00C;
 }
 
 void Inventory::fn_8044D060(int slot, int item, int unused, int chara) {
@@ -1467,30 +1426,28 @@ void Inventory::fn_8044D0DC(int slot, int item, int unused, int index) {
 }
 
 // inferred: sets a weapon of a party member (game/Em201ZanGurgFinal)
-extern "C" void fn_8044D104(Inventory* inventory, int slot, int item, int upgrade, int chara) {
+void Inventory::fn_8044D104(int slot, int item, int upgrade, int chara) {
     int index = fn_80219558(chara);
     if (0 <= index && index < 7) {
-        inventory->mEquip[index].mWeapons[slot].mId = item;
-        inventory->mEquip[index].mWeapons[slot].m04 = upgrade;
+        this->mEquip[index].mWeapons[slot].mId = item;
+        this->mEquip[index].mWeapons[slot].m04 = upgrade;
     }
 }
 
 // inferred: sets a weapon of the party member `index` (game/CosEditBase)
-extern "C" void fn_8044D184(Inventory* inventory, int slot, int item, int upgrade, int index) {
-    inventory->mEquip[index].mWeapons[slot].mId = item;
-    inventory->mEquip[index].mWeapons[slot].m04 = upgrade;
+void Inventory::fn_8044D184(int slot, int item, int upgrade, int index) {
+    this->mEquip[index].mWeapons[slot].mId = item;
+    this->mEquip[index].mWeapons[slot].m04 = upgrade;
 }
 
 // inferred: upgrade index of a protector of a party member (game/CharaTask)
-extern "C" int fn_8044D1A4(Inventory* inventory, int slot, int chara) {
+int Inventory::fn_8044D1A4(int slot, int chara) {
     int index = fn_80219558(chara);
     if (index >= 0 && index < 7) {
-        return inventory->mEquip[index].mProtectors[slot].m04;
+        return this->mEquip[index].mProtectors[slot].m04;
     }
     return -1;
 }
-extern "C" int fn_8044D3A0(Inventory* inventory, int slot, int chara);
-extern "C" void fn_8044D490(Inventory* inventory, int index);
 
 
 int Inventory::fn_8044D208(int slot, int chara) {
@@ -1527,10 +1484,10 @@ int Inventory::fn_8044D208(int slot, int chara) {
 }
 
 // inferred: weapon of a party member (game/CharaTask)
-extern "C" int fn_8044D3A0(Inventory* inventory, int slot, int chara) {
+int Inventory::fn_8044D3A0(int slot, int chara) {
     int index = fn_80219558(chara);
     if (index >= 0 && index < 7) {
-        return inventory->mEquip[index].mWeapons[slot].mId;
+        return this->mEquip[index].mWeapons[slot].mId;
     }
     return -1;
 }
@@ -1543,11 +1500,11 @@ void Inventory::fn_8044D404(const int& code) {
 }
 
 // inferred: removes an item to identify (game/CosEditBase)
-extern "C" void fn_8044D490(Inventory* inventory, int index) {
-    if (index < 0 || index >= (int)inventory->mIdentify.size()) {
+void Inventory::fn_8044D490(int index) {
+    if (index < 0 || index >= (int)this->mIdentify.size()) {
         return;
     }
-    inventory->mIdentify.erase(&inventory->mIdentify[index]);
+    this->mIdentify.erase(&this->mIdentify[index]);
 }
 
 void Inventory::fn_8044D4F0() {
@@ -1555,11 +1512,11 @@ void Inventory::fn_8044D4F0() {
 }
 
 // inferred: item to identify (game/ShopIdentify)
-extern "C" int fn_8044D500(Inventory* inventory, int index) {
-    if (index < 0 || index >= (int)inventory->mIdentify.size()) {
+int Inventory::fn_8044D500(int index) {
+    if (index < 0 || index >= (int)this->mIdentify.size()) {
         return -1;
     }
-    return inventory->mIdentify[index];
+    return this->mIdentify[index];
 }
 
 int Inventory::fn_8044D530(int index) {
@@ -1570,27 +1527,27 @@ int Inventory::fn_8044D530(int index) {
 }
 
 // inferred: number of items to identify (game/ShopIdentify)
-extern "C" int fn_8044D560(Inventory* inventory) {
-    return inventory->mIdentify.size();
+int Inventory::fn_8044D560() {
+    return this->mIdentify.size();
 }
 
 // NONMATCHING: the original recomputes the erased element from `index` (r30) instead of reusing r31
 // inferred: identifies the item `index` of the list: adds it to the bag and removes it from the list
 // (game/ShopIdentify)
-extern "C" void fn_8044D56C(Inventory* inventory, int index) {
-    if (index < 0 || index >= (int)inventory->mIdentify.size()) {
+void Inventory::fn_8044D56C(int index) {
+    if (index < 0 || index >= (int)this->mIdentify.size()) {
         return;
     }
-    int slot = fn_8021150C(inventory->mIdentify[index]);
+    int slot = fn_8021150C(this->mIdentify[index]);
     if (slot < 0 || 0x600 <= slot) {
         return;
     }
-    inventory->AddItem(inventory->mIdentify[index], 1, 1, 0, 0, 1, 1);
-    slot = fn_8021150C(inventory->mIdentify[index]);
+    this->AddItem(this->mIdentify[index], 1, 1, 0, 0, 1, 1);
+    slot = fn_8021150C(this->mIdentify[index]);
     if (0 <= slot && slot < 0x600) {
-        inventory->mItems[slot].m0C = 1;
+        this->mItems[slot].m0C = 1;
     }
-    inventory->mIdentify.erase(&inventory->mIdentify[index]);
+    this->mIdentify.erase(&this->mIdentify[index]);
 }
 
 void Inventory::AddMoney(int n) {
@@ -1603,12 +1560,12 @@ void Inventory::AddMoney(int n) {
 }
 
 // inferred: pays money (gmk/RandomMerchant, game/ShopIdentify)
-extern "C" void fn_8044D6AC(Inventory* inventory, int money) {
-    inventory->mMoney -= money;
-    if (inventory->mMoney < 0) {
-        inventory->mMoney = 0;
-    } else if (inventory->mMoney > 999999) {
-        inventory->mMoney = 999999;
+void Inventory::fn_8044D6AC(int money) {
+    this->mMoney -= money;
+    if (this->mMoney < 0) {
+        this->mMoney = 0;
+    } else if (this->mMoney > 999999) {
+        this->mMoney = 999999;
     }
 }
 

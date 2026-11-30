@@ -1,4 +1,6 @@
 #include "sdk/nand.h"
+#include "atn/LoadManager.h"
+#include "atn/NandManager.h"
 // game/GameSaveLoadCommon.cpp: the slot list of the save/load menus (GameSaveLoadCommon) and the
 // file name helpers of GameSaveLoadBackgroundCommon. A file of its own: fn_803B8160 of
 // GameSaveLoadBackgroundCommon.cpp calls fn_803B83A4 out of line while the functions here inline it,
@@ -26,14 +28,10 @@ extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" int lbl_8087DCC8; // inferred: some slot after the first one is used
 extern "C" int lbl_8087DCCC; // inferred: the first slot is used
 extern "C" int lbl_8087F434;
-extern "C" void fn_800A4BE4(atn::NandManager* mgr, const char* name, void* work); // inferred: open
-extern "C" void fn_800A4D00(atn::NandManager* mgr, void* buf, int size, int offset, void* work); // inferred: read
-extern "C" void fn_800A4E08(atn::NandManager* mgr, void* work); // inferred: close
 namespace atn {
 class Loader;
 }
 extern "C" atn::Loader* lbl_8087F518;
-extern "C" void fn_8046ECDC(void* obj, int arg);
 // inferred: text (the float after the color is evaluated after it, see game/GameSaveTask.cpp)
 
 const char* const lbl_80885C78 = "savedata.dat"; // inferred: name of the save file
@@ -176,14 +174,14 @@ int GameSaveLoadCommon::fn_803B87A8() {
         }
         int work;
         if (lbl_8087EF68 != 0) {
-            fn_800A4BE4(lbl_8087EF68, name, &work);
+            lbl_8087EF68->fn_800A4BE4(name, &work);
         }
         mC84 = 2;
         break;
     }
     case 2: {
         int result = 0;
-        if (lbl_8087EF68 == 0 || fn_800A4228(lbl_8087EF68, &result) == 0) {
+        if (lbl_8087EF68 == 0 || lbl_8087EF68->fn_800A4228(&result) == 0) {
             if (result == 0) {
                 mC84 = 3;
             } else {
@@ -198,14 +196,14 @@ int GameSaveLoadCommon::fn_803B87A8() {
         GameSaveLoadBackgroundCommon::fn_803B83A4(name, &offset, mC88);
         int work;
         if (lbl_8087EF68 != 0) {
-            fn_800A4D00(lbl_8087EF68, mCA0, sizeof(mCA0), offset, &work);
+            lbl_8087EF68->fn_800A4D00(mCA0, sizeof(mCA0), offset, &work);
         }
         mC84 = 4;
         break;
     }
     case 4: {
         int result = 0;
-        if (lbl_8087EF68 == 0 || fn_800A4228(lbl_8087EF68, &result) == 0) {
+        if (lbl_8087EF68 == 0 || lbl_8087EF68->fn_800A4228(&result) == 0) {
             if (result == 0) {
                 memcpy(&mSlots[mC88], mCA0, sizeof(GameSaveSlot_unk));
                 if (mSlots[mC88].fn_803BEAB4() != 0) {
@@ -231,14 +229,14 @@ int GameSaveLoadCommon::fn_803B87A8() {
     case 5: {
         int work;
         if (lbl_8087EF68 != 0) {
-            fn_800A4E08(lbl_8087EF68, &work);
+            lbl_8087EF68->fn_800A4E08(&work);
         }
         mC84 = 6;
         break;
     }
     case 6: {
         int result = 0;
-        if (lbl_8087EF68 == 0 || fn_800A4228(lbl_8087EF68, &result) == 0) {
+        if (lbl_8087EF68 == 0 || lbl_8087EF68->fn_800A4228(&result) == 0) {
             if (result == 0) {
                 mC84 = 0;
                 mD60 = 1;
@@ -252,7 +250,7 @@ int GameSaveLoadCommon::fn_803B87A8() {
         return 0;
     }
     if (mC88 < mC8C) {
-        fn_8046ECDC(lbl_8087F518, 0);
+        lbl_8087F518->fn_8046ECDC(0);
     }
     return 1;
 }

@@ -1,4 +1,5 @@
 #include "db/EventIdTable_unk.h"
+#include "atn/LoadManager.h"
 #include "db/ChapterList_unk.h"
 #include "atn/Csv.h"
 #include "atn/Memory.h"
@@ -15,8 +16,6 @@ namespace atn {
 class Loader;
 }
 extern "C" atn::Loader* lbl_8087F518;
-extern "C" void* fn_8046DC5C(atn::Loader* mgr, const char* path, unsigned long* size, int align);
-extern "C" void fn_8046DD20(atn::Loader* mgr, void* data);
 
 // inferred: loaders of the other /boot tables (db/*_unk.cpp)
 extern "C" void fn_80204958();
@@ -65,11 +64,7 @@ extern "C" void fn_8021ED08();
 extern "C" void fn_8021F100();
 extern "C" void fn_8021F47C();
 
-// inferred: table of the game texts (defined in atn/ptr_string_base_wchar_t_0.cpp)
-class TextTable_unk {
-public:
-    static void fn_8020C028(); // inferred: creates the singleton
-};
+#include "atn/TextTable_unk.h" // inferred: table of the game texts (atn/ptr_string_base_wchar_t_0.cpp)
 
 
 static const char sFileNameStr[] = "/boot/chapter_list.csv";
@@ -151,7 +146,7 @@ extern "C" void fn_8020805C(const char* id, int* type, int* map, int* point) {
 extern "C" void fn_80208144() {
     if (sEntries == 0) {
         unsigned long size;
-        void* data = fn_8046DC5C(lbl_8087F518, sFileName, &size, 0x20);
+        void* data = lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
         atn::Csv csv((const char*)data, size);
         for (int i = 0; i < 7; i++) {
             csv.fn_8005BBF8();
@@ -213,7 +208,7 @@ extern "C" void fn_80208144() {
                 i++;
             }
         } while (csv.fn_8005BBF8() != 0);
-        fn_8046DD20(lbl_8087F518, data);
+        lbl_8087F518->fn_8046DD20(data);
         for (int j = 1; j < sCount; j++) {
             ChapterEntry_unk* entry = &sEntries[j];
             if (j > 1) {

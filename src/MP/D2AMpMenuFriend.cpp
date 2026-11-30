@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "atn/net/Manager.h"
 #include "MP/Manager2.h"
 #include "MP/D2AMpMenu_unk.h"
 #include "MP/D2ACommonDialog.h"
@@ -92,8 +93,8 @@ int D2AMpMenuFriend::vf0C() {
 // inferred: name of a friend for the deletion message (name invented; the two reads of the id and the
 // list come out in the registers of the original only through this inline)
 static inline const wchar_t* FriendName_unk(MpFriendList_unk* list, MpFriendIds_unk& ids, int index) {
-    if (fn_8050F868(list, ids[index]) != 0) {
-        const wchar_t* str = fn_8050F724(list, ids[index]);
+    if (list->fn_8050F868(ids[index]) != 0) {
+        const wchar_t* str = list->fn_8050F724(ids[index]);
         return str[0] == 0 ? lbl_8087F86C->Get_unk(0x122) : str;
     }
     return lbl_8087F86C->Get_unk(0x120);
@@ -248,7 +249,7 @@ void D2AMpMenuFriend::UpdateScrollBar_unk() {
 
 // inferred: no free slot in the friend list
 static inline bool IsListFull_unk() {
-    return fn_8050F404(&lbl_8087F628->mFriendList) == -1;
+    return lbl_8087F628->mFriendList.fn_8050F404() == -1;
 }
 
 void D2AMpMenuFriend::fn_804B79F4() {
@@ -456,11 +457,11 @@ void D2AMpMenuFriend::fn_804B83F4() {
             for (int i = 0; i < 12; i++) {
                 code = code * 10 + m2E8[i];
             }
-            fn_8050EBC8(&lbl_8087F628->mFriendList, code, 0);
+            lbl_8087F628->mFriendList.fn_8050EBC8(code, 0);
             MpFriendList_unk* list = &lbl_8087F628->mFriendList;
             int result = list->mA04;
             if (result == 0) {
-                fn_8050EAE8(list);
+                list->fn_8050EAE8();
                 fn_804F7EF0(&lbl_8087F628->mFriendList, 0x9F0);
                 m248 = 1;
                 fn_804B9694();
@@ -618,11 +619,11 @@ void D2AMpMenuFriend::fn_804B9014() {
         rect = GetPaneRect_unk(m250, name);
         fn_801F4728(m258[i], "pos0030(1)", &rect);
         if (index < mIds.size()) {
-            unsigned long long fc = fn_8050F764(list, mIds[index]);
-            if (fn_8050F868(list, mIds[index]) == 0) {
+            unsigned long long fc = list->fn_8050F764(mIds[index]);
+            if (list->fn_8050F868(mIds[index]) == 0) {
                 SetPaneText_unk(&m258[i]->mData.m10, "string0028(1)", lbl_8087F86C->Get_unk(0x120));
             } else {
-                const wchar_t* str = fn_8050F724(list, mIds[index]);
+                const wchar_t* str = list->fn_8050F724(mIds[index]);
                 SetPaneText_unk(&m258[i]->mData.m10, "string0028(1)", str[0] == 0 ? lbl_8087F86C->Get_unk(0x122) : str);
             }
             SetPaneValue3_unk(&m258[i]->mData.m10, "showList", 1.0f);
@@ -657,7 +658,7 @@ void D2AMpMenuFriend::fn_804B9694() {
         if (index >= mIds.size()) {
             break;
         }
-        fn_8050F7D8(list, mIds[index]);
+        list->fn_8050F7D8(mIds[index]);
         int msg = fn_804B988C(mIds[index]);
         Play_unk(m258[i], 1, 0.0f);
         if (lbl_8087F628->mState >= 8) {
@@ -688,11 +689,11 @@ int D2AMpMenuFriend::fn_804B988C(int id) {
     ((void)0);
     ((void)0);
     MpFriendList_unk* list = &lbl_8087F628->mFriendList;
-    int state = fn_8050F7D8(list, id);
+    int state = list->fn_8050F7D8(id);
     if (state == 0) {
         return 0x11B;
     }
-    if (fn_8050F8A0(list, id) != 0) {
+    if (list->fn_8050F8A0(id) != 0) {
         return 0x11B;
     }
     if (state == 4 || fn_804DCA4C(lbl_8087F610, id, 1) != 0 || fn_804DCA4C(lbl_8087F610, id, 0) != 0 ||
@@ -734,15 +735,15 @@ unsigned int D2AMpMenuFriend::fn_804B9B68(wchar_t* text) {
     }
     const wchar_t* name;
     MpFriendList_unk* list = &lbl_8087F628->mFriendList;
-    unsigned long long code = fn_8050F764(list, mIds[index]);
-    if (fn_8050F868(list, mIds[index]) != 0) {
-        const wchar_t* str = fn_8050F724(list, mIds[index]);
+    unsigned long long code = list->fn_8050F764(mIds[index]);
+    if (list->fn_8050F868(mIds[index]) != 0) {
+        const wchar_t* str = list->fn_8050F724(mIds[index]);
         name = str[0] == 0 ? lbl_8087F86C->Get_unk(0x122) : str;
     } else {
         name = lbl_8087F86C->Get_unk(0x120);
     }
-    int removed = fn_8050EF14(list, mIds[index], 0);
-    fn_8050EAE8(list);
+    int removed = list->fn_8050EF14(mIds[index], 0);
+    list->fn_8050EAE8();
     fn_804F7EF0(list, 0x9F0);
     {
         std::basic_string<wchar_t> str = fn_8050F470(code);

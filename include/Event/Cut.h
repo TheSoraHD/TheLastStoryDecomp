@@ -24,6 +24,9 @@ struct CutLightFlags_unk {
 // index follow the attributes of the cut ("skip", "cinematic", "in_effect", ... in Cut.cpp).
 class Cut : public Node {
 public:
+    inline int fn_80221E00();
+    inline int fn_80223ED8();
+
     Cut(Sequence* sequence, int index); // 0x8053AFB8
     virtual ~Cut();                     // 0x8053C208
     int fn_8053B028();                  // inferred: index of the next cut

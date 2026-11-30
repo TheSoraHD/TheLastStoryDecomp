@@ -18,8 +18,6 @@ static inline float BlurHeight_unk(const atn::RenderConfig* r) { return r->m41C;
 #include "atn/PostFxManager.h"
 extern "C" void fn_800A981C(GXTexObj* src, void* dst, int width, int height, int format, void* arg5, int arg6,
                             float offsetX, float offsetY); // inferred: directional blur pass
-extern "C" void fn_80075F58(atn::GraphicsDevice_unk* mgr, int x, int y, int w, int h);
-extern "C" void fn_80075DEC(atn::GraphicsDevice_unk* mgr);
 
 namespace atn {
 
@@ -53,8 +51,8 @@ void Layer2DBlur::vf20() {
     GXSetTevOrder(0, 0, 0, 0xFF);
     GXSetTexCoordGen2(0, 1, 4, 0x3C, 0, 0x7D);
     GXSetTevDirect(0);
-    fn_800763FC(lbl_8087EEE0, &atn::RenderManager::instance_->m74C.mObj, 0);
-    fn_80075F58(lbl_8087EEE0, 0, 0, w * 2, h * 2);
+    lbl_8087EEE0->fn_800763FC(&atn::RenderManager::instance_->m74C.mObj, 0);
+    lbl_8087EEE0->fn_80075F58(0, 0, w * 2, h * 2);
     atn::RenderManager::instance_->fn_800BFB70();
     GXSetTexCopySrc(0, 0, (unsigned short)w * 2, (unsigned short)h * 2);
     GXSetTexCopyDst(w, h, 6, 1);
@@ -68,13 +66,13 @@ void Layer2DBlur::vf20() {
     GXSetNumChans(0);
     GXSetNumTevStages(1);
     GXSetNumIndStages(0);
-    fn_800763FC(lbl_8087EEE0, &obj0, 0);
+    lbl_8087EEE0->fn_800763FC(&obj0, 0);
     GXSetTevOp(0, 3);
     GXSetTevOrder(0, 0, 0, 4);
     GXSetChanCtrl(4, 0, 1, 1, 1, 0, 2);
     GXSetTevDirect(0);
     GXSetBlendMode(0, 1, 0, 3);
-    fn_80075DEC(lbl_8087EEE0);
+    lbl_8087EEE0->fn_80075DEC();
     atn::RenderManager::instance_->fn_800BFB70();
     Layer2D::vf20();
 }

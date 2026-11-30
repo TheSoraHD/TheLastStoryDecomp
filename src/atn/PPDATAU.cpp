@@ -15,7 +15,6 @@ extern "C" atn::net::Manager* lbl_8087F628;
 extern "C" int fn_8050BA68(unsigned char** aids); // inferred: list of connected aids
 extern "C" void fn_8050B7EC(atn::net::Manager* net, const void* data, unsigned int size, unsigned char aid,
                             int reliable); // inferred: sends a packet
-extern "C" int fn_805089E0(atn::net::Crypt* crypt, int decode, const void* data, unsigned int* size);
 
 // inferred: getter of the packer (out of line, see MP/CryptMP.cpp)
 atn::net::PacketPack* fn_804AE3BC();
@@ -128,7 +127,7 @@ int PacketPack::fn_8050DC58(int reliable, int id) {
                 data->vf0C();
                 const void* buf;
                 if (m10 != 0) {
-                    fn_805089E0(m10, 0, data->mData, &size);
+                    m10->fn_805089E0(0, data->mData, &size);
                     buf = m10->m08;
                 } else {
                     buf = data->mData;
@@ -282,11 +281,11 @@ int PacketPack::fn_8050E094(int id, int arg, const void* src, int reliable) {
 } // namespace atn
 
 // inferred: reads one message of a received packet (called by MP::CryptMP)
-extern "C" int fn_8050E410(atn::net::PacketPack* pack, unsigned char** p, unsigned int mode) {
+int atn::net::PacketPack::fn_8050E410(unsigned char** p, unsigned int mode) {
     unsigned char id = **p;
-    atn::net::FuncMessage* msg = pack->vf18(id);
+    atn::net::FuncMessage* msg = this->vf18(id);
     if (msg == 0) {
-        return pack->vf0C();
+        return this->vf0C();
     }
     if (mode == 1) {
         __TraceMessage_unk(msg->vf08(), msg->vf0C());
@@ -313,7 +312,7 @@ void* PacketPack::fn_8050E530(void* data, unsigned int size) {
     if (m10 == 0) {
         return 0;
     }
-    if (fn_805089E0(m10, 1, data, &size) == 0) {
+    if (m10->fn_805089E0(1, data, &size) == 0) {
         return 0;
     }
     return m10->m0C;

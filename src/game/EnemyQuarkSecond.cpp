@@ -1,5 +1,6 @@
 #include "game/GameConfig_unk.h"
 #include "game/EnemyQuarkSecond.h"
+#include "game/EnemyQuarkStand.h"
 #include "math/VecAssign_unk.h"
 #include "macros.h"
 #include "game/GameVoice.h"
@@ -25,6 +26,7 @@
 #include "game/MapTask.h"
 #include "game/BattleTask.h"
 #include "game/GameTask.h"
+#include "game/GameCamera.h"
 #include "game/GameScene.h"
 #include "game/GameSceneFind_unk.h"
 
@@ -61,7 +63,6 @@ extern "C" inline PlayerManager* fn_8000D9E8() {
 }
 // inferred: atn::Model member of another unit (sets a value of the model, weak copy 0x80288E30 of
 // game/Em203GreaterDaemon.cpp)
-extern "C" void fn_80338CDC(atn::ColliBase* colli, int upright);
 
 EnemyQuarkSecond::EnemyQuarkSecond(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, info->m20), m14B0(0), m14B4(0), m14B8(0), m14BC(0), m14C0(0), m14C4(0), m14C8(0),
@@ -97,18 +98,18 @@ EnemyQuarkSecond::EnemyQuarkSecond(atn::Task* parent, EnemyInfo_unk* info)
     m1698.LoadRequest("ef_bs079b.efp");
     fn_80121F00()->fn_80370320(0x65, 1, 0);
     fn_80121F00()->fn_80370320(0x68, 1, 0);
-    fn_80338CDC(&mColli, 0);
+    mColli.fn_80338CDC(0);
     m1598.Set_unk(0.0f, 0.0f, 0.0f);
     mFlagB11 = 1;
     mFlag24 = 0;
 }
 
 // inferred: flag of the collision capsule (weak copy 0x80338CDC; also called by EnemyQuarkStand)
-extern "C" void fn_80338CDC(atn::ColliBase* colli, int upright) {
+void atn::ColliBase::fn_80338CDC(int upright) {
     if (upright) {
-        colli->mFlags |= 0x80000000;
+        this->mFlags |= 0x80000000;
     } else {
-        colli->mFlags &= ~0x80000000;
+        this->mFlags &= ~0x80000000;
     }
 }
 
@@ -253,14 +254,7 @@ extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int ar
 // a body: its constants are in the pool of that unit, not in this one)
 extern "C" void fn_8026607C(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, int arg);
 extern "C" void fn_8023A108(atn::EffectManager* mgr, atn::EfpFile* efp, int id, int arg);
-namespace atn {
-// inferred: effect manager (atn/EffectManager.cpp); only the member called here is declared (as in
-// game/EnemyQuarkStand.cpp)
-class EffectManager {
-public:
-    void fn_8023A254(unsigned int owner, int group, float rate); // inferred: speed of the effects
-};
-} // namespace atn
+#include "atn/EffectManager.h"
 extern "C" void fn_80276AE4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, const atn::Vector3& pos,
                             const atn::Vector3& rot, int a, int b, int c, float scale);
 #include "math/Color4f_unk.h"
@@ -302,7 +296,6 @@ extern "C" float fn_8029F3AC(CharaStatus* status);
 extern "C" inline void fn_80265804(CharaStatus* status, float rate) {
     status->m2FC = rate;
 }
-extern "C" void fn_80354110(EnemyTask* enemy); // inferred: EnemyQuarkStand member of another queue
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
 extern "C" int fn_8004ED34(void* colli, void* result, const atn::Vector3* from, const atn::Vector3* to,
@@ -1967,27 +1960,18 @@ struct QuarkCamera_unk {
     float m08;
     QuarkCamParam_unk mParam;
 };
-struct QuarkLook_unk {
-    void Set_unk(const atn::Vector3& pos, bool flag) {
-        m01 = m00;
-        m00 = 1;
-        mPos = pos;
-        m24 = 0.0f;
-        if (flag) {
-            m04 = 1;
-        } else {
-            m04 = 0;
-        }
+// inferred: the camera looks at `pos` (GameCamera::mTarget at GameTask + 0x97C; name invented)
+inline void SetLook_unk(GameCameraTarget_unk& t, const atn::Vector3& pos, bool flag) {
+    t.m01 = t.m00;
+    t.m00 = 1;
+    t.mPos = pos;
+    t.m24 = 0.0f;
+    if (flag) {
+        t.m04 = 1;
+    } else {
+        t.m04 = 0;
     }
-    unsigned char m00;
-    unsigned char m01;
-    unsigned char m02[2];
-    int m04;
-    unsigned char m08[4];
-    atn::Vector3 mPos;
-    unsigned char m18[0x24 - 0x18];
-    float m24;
-};
+}
 // inferred: the same field seen with its camera members (GameTask of this file keeps only the words it clears)
 struct QuarkField_unk {
     unsigned char m000[0x4D8];
@@ -2001,7 +1985,7 @@ struct QuarkField_unk {
     int m970;
     float m974;
     float m978;
-    QuarkLook_unk m97C;
+    GameCameraTarget_unk m97C;
 };
 
 // inferred: scale of the boss while it rises in the finale (.sdata of the unit, names invented)
@@ -2076,8 +2060,8 @@ void EnemyQuarkSecond::fn_803412AC() {
             param.m10 = 8.0f;
             field->m8A0 = this;
             cam->Set_unk(4, param);
-            QuarkLook_unk* look = &field->m97C;
-            look->Set_unk(GetNodePos_unk(mMotion.GetNodeMtx_unk("spine1")), false);
+            GameCameraTarget_unk* look = &field->m97C;
+            SetLook_unk(*look, GetNodePos_unk(mMotion.GetNodeMtx_unk("spine1")), false);
         } else {
             field->m8A0 = this;
             field->m97C.mPos = GetNodePos_unk(mMotion.GetNodeMtx_unk("spine1"));
@@ -2473,7 +2457,7 @@ void EnemyQuarkSecond::vf6C(int kind, CharaTask* other) {
             color.a = 1.0f;
             fn_8023A8B4(lbl_8087F3C0, &m1674, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
         }
-        fn_80354110(m1758);
+        static_cast<EnemyQuarkStand*>(m1758)->fn_80354110();
     }
 }
 

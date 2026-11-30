@@ -131,14 +131,6 @@ extern "C" void* fn_8050D67C(int name, long size);
 extern "C" void fn_8050D728(int name, void* p, long size);
 
 // atn/NetFriend_unk.cpp
-extern "C" void fn_8050E994(MpFriendList_unk* list);
-extern "C" int fn_8050EAE4(MpFriendList_unk* list);
-extern "C" int fn_8050EAE8(MpFriendList_unk* list);
-extern "C" void fn_8050EB88(MpFriendList_unk* list);
-extern "C" void fn_8050F198(MpFriendList_unk* list);
-extern "C" int fn_8050F5A8(MpFriendList_unk* list, int arg);
-extern "C" int fn_8050F664(MpFriendList_unk* list, int arg);
-extern "C" int fn_8050F754(MpFriendList_unk* list, int index);
 
 // atn/PacketPack.cpp
 extern "C" atn::net::PacketPack* lbl_8087F62C;
@@ -196,10 +188,10 @@ static void fn_8050B658(int error);
 void fn_8050B1A8(int result, int open, void* param);
 
 // 0x805089E0: inferred: encrypts (decode == 0) or decrypts a packet
-extern "C" int fn_805089E0(Crypt* crypt, int decode, void* data, unsigned int* size) {
+int Crypt::fn_805089E0(int decode, void* data, unsigned int* size) {
     int result = 1;
     if (decode == 0) {
-        if (crypt->vf14((unsigned char*)data, crypt->m04, (unsigned char*)data, *size) == 0) {
+        if (this->vf14((unsigned char*)data, this->m04, (unsigned char*)data, *size) == 0) {
             return 0;
         }
         *size += 2;
@@ -207,18 +199,18 @@ extern "C" int fn_805089E0(Crypt* crypt, int decode, void* data, unsigned int* s
     *size = (((int)*size + 15) / 16) * 16;
     unsigned char* iv;
     if (decode == 0) {
-        iv = crypt->vf1C(decode, (unsigned char*)crypt->m08, *size);
+        iv = this->vf1C(decode, (unsigned char*)this->m08, *size);
     } else {
-        iv = crypt->vf1C(decode, (unsigned char*)data, *size);
+        iv = this->vf1C(decode, (unsigned char*)data, *size);
     }
     NETAESContext_unk ctx;
-    NETAESCreate(&ctx, crypt->vf0C(), crypt->vf10(), iv);
+    NETAESCreate(&ctx, this->vf0C(), this->vf10(), iv);
     if (decode == 0) {
-        NETAESEncrypt(&ctx, crypt->m08, data, *size);
+        NETAESEncrypt(&ctx, this->m08, data, *size);
         *size += 16;
     } else {
-        NETAESDecrypt(&ctx, crypt->m0C, data, *size - 16);
-        result = crypt->vf18((unsigned char*)crypt->m0C, *size - 16);
+        NETAESDecrypt(&ctx, this->m0C, data, *size - 16);
+        result = this->vf18((unsigned char*)this->m0C, *size - 16);
     }
     NETAESDelete(&ctx);
     return result;
@@ -330,12 +322,12 @@ int Manager::fn_805092FC() {
         if (running == 1 && mCallbacks.m20() == 0) {
             if (mCallbacks.m24() != 0 || mCallbacks.m00 != 0 ||
                 (mCallbacks.mSaveData != 0 && mCallbacks.mSaveData(&mFriendList.mSave, 0) == 0)) {
-                fn_8050E994(&mFriendList);
+                mFriendList.fn_8050E994();
                 if (mCallbacks.mSaveData != 0) {
                     mCallbacks.mSaveData(&mFriendList.mSave, 1);
                 }
             }
-            fn_8050EB88(&mFriendList);
+            mFriendList.fn_8050EB88();
             mState = 2;
         }
         return 0;
@@ -846,7 +838,7 @@ void Manager::fn_8050AB58(int error, int arg) {
                     lbl_8087F628->PushError_unk(10, 0);
                     lbl_8087F628->mState = 3;
                 } else {
-                    fn_8050F198(&lbl_8087F628->mFriendList);
+                    lbl_8087F628->mFriendList.fn_8050F198();
                     lbl_8087F628->mFlags.mB4 = 1;
                     lbl_8087F628->mFlags.mB5 = 0;
                 }
@@ -863,7 +855,7 @@ void Manager::fn_8050AB58(int error, int arg) {
 // 0x8050ADA4: inferred: friend callback
 static void fn_8050ADA4(int index, void* param) {
     if (lbl_8087F628->mCallbacks.mSaveFriends != 0) {
-        fn_8050EAE8(&lbl_8087F628->mFriendList);
+        lbl_8087F628->mFriendList.fn_8050EAE8();
         lbl_8087F628->mCallbacks.mSaveFriends(&lbl_8087F628->mFriendList, 0x9F0);
     }
 }
@@ -871,7 +863,7 @@ static void fn_8050ADA4(int index, void* param) {
 // 0x8050ADF0: inferred: friend deleted callback
 static void fn_8050ADF0(int index, int index2, void* param) {
     if (lbl_8087F628->mCallbacks.mSaveFriends != 0) {
-        fn_8050EAE8(&lbl_8087F628->mFriendList);
+        lbl_8087F628->mFriendList.fn_8050EAE8();
         lbl_8087F628->mCallbacks.mSaveFriends(&lbl_8087F628->mFriendList, 0x9F0);
     }
 }
@@ -890,19 +882,19 @@ static void fn_8050AE3C(int error, int changed, void* param) {
     if (error == 0) {
         if (changed != 0) {
             if (lbl_8087F628->mCallbacks.mSaveFriends != 0) {
-                fn_8050EAE8(&lbl_8087F628->mFriendList);
+                lbl_8087F628->mFriendList.fn_8050EAE8();
                 lbl_8087F628->mCallbacks.mSaveFriends(&lbl_8087F628->mFriendList, 0x9F0);
             }
         }
         if (lbl_8087F628->mState == 6) {
             lbl_8087F628->mFlags.mB5 = 1;
-            fn_8050EB88(&lbl_8087F628->mFriendList);
-            if (fn_8050EAE4(&lbl_8087F628->mFriendList) != 0) {
+            lbl_8087F628->mFriendList.fn_8050EB88();
+            if (lbl_8087F628->mFriendList.fn_8050EAE4() != 0) {
                 if (DWC_CheckDirtyFlag(&lbl_8087F628->mFriendList) != 0) {
                     DWC_ClearDirtyFlag(&lbl_8087F628->mFriendList);
                 }
                 if (lbl_8087F628->mCallbacks.mSaveFriends != 0) {
-                    fn_8050EAE8(&lbl_8087F628->mFriendList);
+                    lbl_8087F628->mFriendList.fn_8050EAE8();
                     lbl_8087F628->mCallbacks.mSaveFriends(&lbl_8087F628->mFriendList, 0x9F0);
                 }
                 lbl_8087F628->mState = 7;
@@ -1439,11 +1431,11 @@ int NetRanking_unk::fn_8050CB24(unsigned long category, int limit, unsigned long
     param.mSort = 1;
     param.mLimit = limit > 2 ? limit : 2;
     param.mSince = since;
-    int index = fn_8050F5A8(&lbl_8087F628->mFriendList, 1);
+    int index = lbl_8087F628->mFriendList.fn_8050F5A8(1);
     unsigned long* friends = (unsigned long*)&param;
     while (index != -1) {
-        friends[4] = fn_8050F754(&lbl_8087F628->mFriendList, index);
-        index = fn_8050F664(&lbl_8087F628->mFriendList, 1);
+        friends[4] = lbl_8087F628->mFriendList.fn_8050F754(index);
+        index = lbl_8087F628->mFriendList.fn_8050F664(1);
         friends++;
     }
     bool ok = __RnkOk_unk(DWC_RnkGetScoreAsync(3, category, 4, &param));

@@ -160,9 +160,9 @@ void Em309GhoulSimple::fn_80306078(const char* text, int length) {
         } else if (strcmp(key, "SometimeAttackLong") == 0) {
             m1538 = atoi(csv.fn_8005B9CC());
         } else if (strcmp(key, "HeadAttackStartFlag") == 0) {
-            fn_805A4980((SpecialFlag_unk*)&m1558, &csv);
+            fn_805A4980(&m1558, &csv);
         } else if (strcmp(key, "HeadAttackNotifyFlag") == 0) {
-            fn_805A4980((SpecialFlag_unk*)&m1560, &csv);
+            fn_805A4980(&m1560, &csv);
         } else if (strcmp(key, "SummonHp") == 0) {
             m15B8 = fn_800DC288(csv.fn_8005B9CC()) / 100.0f;
         } else if (strcmp(key, "SummonEnemy") == 0) {
@@ -179,7 +179,7 @@ void Em309GhoulSimple::fn_80306078(const char* text, int length) {
                 p->m04 = atoi(csv.fn_8005B9CC());
             }
         } else if (strcmp(key, "SummonNotifyFlag") == 0) {
-            fn_805A4980((SpecialFlag_unk*)&m1568, &csv);
+            fn_805A4980(&m1568, &csv);
         } else if (strcmp(key, "SummonEfp") == 0) {
             m15BC = csv.fn_8005B9CC();
         } else if (strcmp(key, "Speed") == 0) {
@@ -290,7 +290,7 @@ void Em309GhoulSimple::vf40(HitMsg_unk* msg) {
         vf100(12);
     }
     if (m58C == 13 && msg->mData != 0 && msg->mData->mId == 0x658) {
-        fn_805A4A1C((SpecialFlag_unk*)&m1560, 1);
+        fn_805A4A1C(&m1560, 1);
         m1570 = 1;
     }
 }
@@ -750,7 +750,7 @@ void Em309GhoulSimple::vf108() {
                         fn_8023A8B4(lbl_8087F3C0, &m163C, &enemy->mMotion, 0, epos, erot, color, -1, -1, 1, 1.0f);
                     }
                 }
-                fn_805A4A1C((SpecialFlag_unk*)&m1568, 1);
+                fn_805A4A1C(&m1568, 1);
                 m14BC++;
             }
         } else if (frame >= mMotion.fn_80097D7C(0)) {
@@ -824,7 +824,7 @@ atn::Vector3 Em309GhoulSimple::vf64(int center) {
     atn::Vector3 result = mPos;
     if (center == 0) {
         result = mPos;
-    } else if (fn_805A49E4((SpecialFlag_unk*)&m1558) > 0 && m624.mSize >= 2) {
+    } else if (fn_805A49E4(&m1558) > 0 && m624.mSize >= 2) {
         result = m624.mData[1].m04.mCenter;
     } else {
         result = mPos;

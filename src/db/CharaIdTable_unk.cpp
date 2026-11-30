@@ -1,4 +1,5 @@
 #include "db/CharaIdTable_unk.h"
+#include "atn/Font_unk.h"
 #include "atn/Csv.h"
 #include "atn/FileList.h"
 #include "atn/Memory.h"
@@ -22,7 +23,6 @@ namespace atn {
 class Font_unk;
 }
 extern "C" atn::Font_unk* lbl_8087EEC8;
-extern "C" int fn_8006F420(void* font, char* dst, const wchar_t* src, int size);
 
 // inferred: loads a whole file / releases it
 extern "C" void* fn_8006BA8C(const char* path, unsigned long* size, int arg);
@@ -60,7 +60,7 @@ extern "C" std::string fn_80208814(const WString_unk& str) {
 // inferred: converts UTF-16 text to the game encoding, returns the length
 extern "C" int fn_802088A4(char* dst, const wchar_t* src, int size) {
     if (lbl_8087EEC8 != 0) {
-        return fn_8006F420(lbl_8087EEC8, dst, src, size);
+        return lbl_8087EEC8->fn_8006F420(dst, src, size);
     }
     std::string str = fn_80208814(WString_unk(src));
     strcpy(dst, str.c_str());

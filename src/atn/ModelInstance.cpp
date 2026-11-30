@@ -1,4 +1,6 @@
 #include "atn/RenderSetting_unk.h"
+#include "atn/MapModelCache_unk.h"
+#include "atn/Camera_unk.h"
 #include "atn/Model_unk.h"
 #include "atn/Memory.h"
 #include "atn/Sphere.h"
@@ -31,9 +33,7 @@ struct InstSphere2_unk {
 
 // inferred: axis-aligned box (min, max)
 
-extern "C" int fn_8009FFCC(InstData_unk* data); // inferred: nonzero while loading
 extern "C" void PSMTXMultVecArray(const Mtx m, const atn::Vector3* src, atn::Vector3* dst, unsigned int count); // PSMTXMultVecArray
-extern "C" atn::AABB_unk fn_80070B60(const atn::AABB_unk* box, float scale); // inferred: scales a box
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 
 
@@ -42,7 +42,7 @@ static atn::Matrix3x4* lbl_8087EF40;
 
 namespace atn {
 
-ModelInstance::ModelInstance(InstData_unk* data) : mData(data) {
+ModelInstance::ModelInstance(MapModelCache_unk* data) : mData(data) {
     mMtx.SetIdentity();
     mLod = 0;
     m64 = 0;
@@ -56,16 +56,21 @@ ModelInstance::ModelInstance(InstData_unk* data) : mData(data) {
         lbl_8087EF40 = new ((MemoryTag)6, "", "", 0) Matrix3x4[0x100];
     }
     m84 = 0;
-    mData->mModel.mInstances++;
+    mData->m228++;
+}
+
+// inferred: one reference less to the cache entry (inline, name invented)
+inline void Release_unk(MapModelCache_unk* data) {
+    data->m228--;
 }
 
 // inferred: the release is an inline call (a call in the body makes MWCC reset the vtable pointer)
 ModelInstance::~ModelInstance() {
-    mData->Release_unk();
+    Release_unk(mData);
 }
 
 // inferred: shadow test of the model flags (inline, name invented)
-inline int HasShadow_unk(InstModel_unk* model) {
+inline int HasShadow_unk(ModelBase* model) {
     unsigned int flags = model->mFlags;
     int shadow = false;
     int cast = true;
@@ -73,7 +78,7 @@ inline int HasShadow_unk(InstModel_unk* model) {
         cast = false;
     }
     if (cast) {
-        atn::Scene* lens = model->mLens;
+        atn::Scene* lens = model->m1DC;
         int enabled = true;
         if (lens == 0) {
             lens = atn::RenderManager::instance_->mScene;
@@ -92,29 +97,29 @@ inline int HasShadow_unk(InstModel_unk* model) {
 // original); DataOf_unk/DrawOrderOf_unk (Val_unk probe) fixed the reloads of the flags (97.53 -> 99.11)
 // inferred: data of an instance; draw order of a model (names invented; read through an inline, found with the
 // Val_unk probe)
-static inline InstData_unk* DataOf_unk(const ModelInstance* inst) {
+static inline MapModelCache_unk* DataOf_unk(const ModelInstance* inst) {
     return inst->mData;
 }
 
-static inline float DrawOrderOf_unk(const InstModel_unk& model) {
-    return model.mDrawOrder;
+static inline float DrawOrderOf_unk(const ModelBase& model) {
+    return model.m98;
 }
 
 void ModelInstance::fn_8009E6EC(int arg) {
     Sphere* sphere = &mSphere;
-    InstModel_unk* model = &mData->mModel;
+    ModelBase* model = &mData->mModel;
     SetupLens_unk(model);
     mData->mModel.mFlags &= 0x42030;
     int flags = mFlags;
     DataOf_unk(this)->mModel.mFlags |= flags;
     mVisible = 1;
-    if (fn_8004FF58(&atn::RenderManager::instance_->mCamera.mFrustum, sphere) == 0) {
+    if ((&atn::RenderManager::instance_->mCamera.mFrustum)->fn_8004FF58(sphere) == 0) {
         mVisible = 0;
     }
     mShadowVisible = 0;
     InstSphere2_unk shadow;
     if (HasShadow_unk(&mData->mModel) && (mData->mModel.mFlags & 0x400) == 0x400) {
-        atn::Scene* lens = mData->mModel.mLens;
+        atn::Scene* lens = mData->mModel.m1DC;
         if (lens == 0) {
             lens = atn::RenderManager::instance_->mScene;
         }
@@ -122,7 +127,7 @@ void ModelInstance::fn_8009E6EC(int arg) {
         PSMTXMultVec(lens->mReflect.m, &center, &center);
         shadow.mCenter = center;
         shadow.mRadius = sphere->mRadius;
-        if (fn_8004FF58(&atn::RenderManager::instance_->mCamera.mFrustum, (Sphere*)&shadow) != 0) {
+        if ((&atn::RenderManager::instance_->mCamera.mFrustum)->fn_8004FF58((Sphere*)&shadow) != 0) {
             mShadowVisible = 1;
         }
     }
@@ -132,19 +137,19 @@ void ModelInstance::fn_8009E6EC(int arg) {
     }
     atn::RenderManager::instance_->AddRender(this, 2, 0.0f);
     if ((mData->mModel.mFlags & 4) == 4 && mVisible) {
-        atn::RenderManager::instance_->AddRender(this, 3, mData->mModel.mDrawOrder);
+        atn::RenderManager::instance_->AddRender(this, 3, mData->mModel.m98);
     }
     if (HasShadow_unk(&mData->mModel)) {
         if ((mData->mModel.mFlags & 0x400) == 0x400) {
             if (mShadowVisible) {
-                atn::Scene* lens = mData->mModel.mLens;
+                atn::Scene* lens = mData->mModel.m1DC;
                 if (lens == 0) {
                     lens = atn::RenderManager::instance_->mScene;
                 }
                 InstPlane_unk* plane = (InstPlane_unk*)&lens->mPlane;
                 if (plane->Distance_unk(shadow.mCenter) < shadow.mRadius) {
 
-                    atn::RenderManager::instance_->AddRender(this, 4, mData->mModel.mDrawOrder);
+                    atn::RenderManager::instance_->AddRender(this, 4, mData->mModel.m98);
                 }
             }
         } else if (mVisible) {
@@ -153,14 +158,14 @@ void ModelInstance::fn_8009E6EC(int arg) {
     }
     if (mVisible) {
         if ((mData->mModel.mFlags & 0x10) == 0x10) {
-            atn::RenderManager::instance_->AddRender(this, 8, mData->mModel.mDrawOrder);
+            atn::RenderManager::instance_->AddRender(this, 8, mData->mModel.m98);
         }
         if ((mData->mModel.mFlags & 0x20) == 0x20) {
-            atn::RenderManager::instance_->AddRender(this, 6, mData->mModel.mDrawOrder);
+            atn::RenderManager::instance_->AddRender(this, 6, mData->mModel.m98);
         }
     }
     if ((mData->mModel.mFlags & 0x2000) == 0x2000) {
-        atn::RenderManager::instance_->AddRender(this, 9, mData->mModel.mDrawOrder);
+        atn::RenderManager::instance_->AddRender(this, 9, mData->mModel.m98);
     }
     if ((mData->mModel.mFlags & 0x40000) == 0x40000) {
         atn::RenderManager::instance_->m54960 = 1;
@@ -171,7 +176,7 @@ void ModelInstance::fn_8009E6EC(int arg) {
 }
 
 void ModelInstance::fn_8009EB20() {
-    if (mData->mModel.mLodCount <= 1) {
+    if (mData->mModel.m20C_23_16 <= 1) {
         return;
     }
     RenderManager* camera = atn::RenderManager::instance_;
@@ -179,8 +184,8 @@ void ModelInstance::fn_8009EB20() {
     Vector3 d(mSphere.mCenter.x - eye->x, mSphere.mCenter.y - eye->y, mSphere.mCenter.z - eye->z);
     float dist = PSVECMag(&d) - mSphere.mRadius;
     float zero = (0.0f > dist) ? 0.0f : dist;
-    for (mLod = mData->mModel.mLodCount - 1; mLod != 0; mLod--) {
-        float lod = ((InstLod_unk*)((unsigned char*)mData->mModel.mLods + mLod * 0x18))->mDistance;
+    for (mLod = mData->mModel.m20C_23_16 - 1; mLod != 0; mLod--) {
+        float lod = mData->mModel.mLods[mLod].m0C;
         if ((float)__fabs(lod) < 1.1920929e-7f) {
             lod = lbl_8087EFA8->m20C[mLod - 1];
         }
@@ -191,18 +196,17 @@ void ModelInstance::fn_8009EB20() {
 }
 
 // inferred: draws the shared model with this instance (inline, name invented)
-inline void ModelInstance::DrawModel_unk(InstModel_unk* model, RenderManager* camera) {
-    if (model->mType == 8) {
+inline void ModelInstance::DrawModel_unk(ModelBase* model, RenderManager* camera) {
+    if (model->m20C_31_24 == 8) {
         int flags = mFlags;
         model->mFlags |= flags;
-        *(Matrix3x4*)(model->m08) = mMtx;
-        model->mCallback = InstCallback_unk((void (*)(ModelInstance*, atn::Model*))fn_8009F444,
-                                            (void (*)(ModelInstance*, atn::Model*))fn_8009F448, this,
-                                            (atn::Model*)model);
-        model->mLod = mLod;
-        int count = model->mLodCount;
-        if (model->mLod >= count) {
-            model->mLod = count - 1;
+        static_cast<Matrix3x4&>(model->mMtx) = mMtx;
+        model->mCallback = ModelCallback_unk((void (*)(void*, void*))fn_8009F444, (void (*)(void*, void*))fn_8009F448,
+                                            this, model);
+        model->m50 = mLod;
+        int count = model->m20C_23_16;
+        if (model->m50 >= count) {
+            model->m50 = count - 1;
         }
         if (model == &mData->mModel) {
             SetupLens_unk(model);
@@ -211,7 +215,7 @@ inline void ModelInstance::DrawModel_unk(InstModel_unk* model, RenderManager* ca
     model->vf10(camera);
     model->mCallback.Clear_unk();
     if (model == &mData->mModel) {
-        model->mLens = mLens;
+        model->m1DC = mLens;
     }
     int flags = mFlags;
     model->mFlags &= ~flags;
@@ -221,7 +225,7 @@ inline void ModelInstance::DrawModel_unk(InstModel_unk* model, RenderManager* ca
 // temporaries; the draw part is an inline (its camera parameter gives the saved registers)
 void ModelInstance::vf10(RenderManager* view) {
     RenderManager* camera = view;
-    InstModel_unk* model = &mData->mModel;
+    ModelBase* model = &mData->mModel;
     switch (camera->m2F8) {
     case 0:
         if (!mFlag40) {
@@ -259,13 +263,13 @@ void ModelInstance::fn_8009EE30(const Matrix3x4& mtx) {
     } else {
         maxScale = scale.z;
     }
-    if (fn_8009FFCC(mData) != 0) {
+    if (mData->fn_8009FFCC() != 0) {
         return;
     }
     mSphere = mData->mModel.mSphere;
     PSMTXMultVec(mMtx.m, &mSphere.mCenter, &mSphere.mCenter);
-    mSphere.mRadius *= maxScale * mData->mModel.mScale;
-    atn::AABB_unk* box = *(atn::AABB_unk**)((unsigned char*)&mData->mModel + 0x16C);
+    mSphere.mRadius *= maxScale * mData->mModel.mAC;
+    atn::AABB_unk* box = (atn::AABB_unk*)mData->mModel.GetRes_unk(); // inferred: box at 0x10 of the loaded data
     if (box == 0) {
         return;
     }
@@ -292,32 +296,37 @@ void ModelInstance::fn_8009EE30(const Matrix3x4& mtx) {
         if (corners[i].z > out.mMax.z) out.mMax.z = corners[i].z;
     }
     mBox = out;
-    mBox = fn_80070B60(&mBox, mData->mModel.mScale);
+    mBox = mBox.fn_80070B60(mData->mModel.mAC);
 }
 
-void ModelInstance::fn_8009F444(ModelInstance* instance, InstModel_unk* model) {
+// inferred: node matrices of the model (read through an inline, Val_unk probe; name invented)
+static inline Matrix3x4* NodesOf_unk(const ModelBase* model) {
+    return model->mMtx.mNodes.mData;
+}
+
+void ModelInstance::fn_8009F444(ModelInstance* instance, ModelBase* model) {
     instance->fn_8009F4AC(model);
 }
 
-void ModelInstance::fn_8009F448(ModelInstance* instance, InstModel_unk* model) {
+void ModelInstance::fn_8009F448(ModelInstance* instance, ModelBase* model) {
     unsigned int i;
-    Matrix3x4* nodes = model->mNodeMtx;
-    for (i = 0; i < model->mNodeCount; i++) {
+    Matrix3x4* nodes = model->mMtx.mNodes.mData;
+    for (i = 0; i < model->mMtx.mNodes.size(); i++) {
         nodes[i] = lbl_8087EF40[i];
     }
 }
 
 // inferred: the nodes read through GetNodes_unk (Val_unk probe) and the skinning built by the ModelBase method
-// (InstModel_unk is a view of the model)
-void ModelInstance::fn_8009F4AC(InstModel_unk* model) {
+// (ModelBase is a view of the model)
+void ModelInstance::fn_8009F4AC(ModelBase* model) {
     Matrix3x4 base(mMtx);
     if ((mFlags & 0x400) == 0x400 && atn::RenderManager::instance_->m2F8 == 4) {
         Matrix3x4 m;
         PSMTXConcat(atn::RenderManager::instance_->mScene->mReflect.m, base.m, m.m);
         base = m;
     }
-    Matrix3x4* nodes = model->GetNodes_unk();
-    for (unsigned int i = 0; i < model->mNodeCount; i++) {
+    Matrix3x4* nodes = NodesOf_unk(model);
+    for (unsigned int i = 0; i < model->mMtx.mNodes.size(); i++) {
         lbl_8087EF40[i] = nodes[i];
         Matrix3x4* src;
         Matrix3x4 tmp;
@@ -329,9 +338,9 @@ void ModelInstance::fn_8009F4AC(InstModel_unk* model) {
         }
         nodes[i] = *src;
     }
-    ((atn::ModelBase*)model)->fn_80091684(atn::RenderManager::instance_->mCamera.mView.m, (const int*)((InstLod_unk*)((unsigned char*)model->mLods + model->mLod * 0x18))->mData);
+    model->fn_80091684(atn::RenderManager::instance_->mCamera.mView.m, (const int*)model->mLods[model->m50].m10.mData);
     if (model == &mData->mModel && m7C != 0) {
-        ((atn::Model*)model)->fn_800954DC(m7C, m74, m70);
+        model->GetModel_unk()->fn_800954DC(m7C, m74, m70);
     }
 }
 

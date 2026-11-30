@@ -3,6 +3,8 @@
 // draws its parts with fn_8009D58C, which either queues a draw command in the camera (sorted
 // later) or draws it at once with fn_8009DE60. All names are invented.
 #include "atn/RenderSetting_unk.h"
+#include "atn/Camera_unk.h"
+#include "atn/GraphicsDevice.h"
 #include "atn/GXDecl.h"
 #include "atn/LH_Model.h"
 #include "atn/Material_unk.h"
@@ -249,14 +251,6 @@ namespace atn {
 struct GraphicsDevice_unk;
 }
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
-extern "C" void fn_800761A8(atn::GraphicsDevice_unk* rs);
-extern "C" void fn_800763C0(atn::GraphicsDevice_unk* rs, int stage, void* texture);
-extern "C" void fn_8007642C(atn::GraphicsDevice_unk* rs, int index, void* light);
-extern "C" void fn_80076760(atn::GraphicsDevice_unk* rs, int state, int value);
-extern "C" void fn_80076A28(atn::GraphicsDevice_unk* rs, const atn::GXStateBits_unk* state);
-extern "C" void fn_80076BE4(atn::GraphicsDevice_unk* rs, void* vtx);
-extern "C" void fn_80074EC8(atn::GraphicsDevice_unk* rs, DrawDesc_unk* desc, unsigned int flags, void* light, void* shadow,
-                            void* arg);
 
 // inferred: default textures (lbl_8087EEB0)
 
@@ -517,7 +511,7 @@ static inline void SetMatColor_unk(Material_unk* mat, atn::Scene* lens, DrawColo
     GXSetChanAmbColor(4, ac);
     if (mat->m4C) {
         atn::GraphicsDevice_unk* rs = lbl_8087EEE0;
-        fn_8007642C(rs, 0, (void*)((const atn::Scene*)lens)->GetLight(0));
+        rs->fn_8007642C(0, (atn::Light*)((const atn::Scene*)lens)->GetLight(0));
     }
 }
 
@@ -561,12 +555,12 @@ void fn_8009BF3C(DrawMesh_unk* mesh, Material_unk* mat, atn::Scene* lens, DrawCo
     fn_8009C688(mat);
     fn_8009C84C(mat);
     atn::GraphicsDevice_unk* rs = lbl_8087EEE0;
-    fn_80076A28(rs, &mat->mState);
+    rs->fn_80076A28(&mat->mState);
     GXSetTevSwapModeTable(3, SwapR_unk(mat->m38), SwapG_unk(mat->m38), SwapB_unk(mat->m38), SwapA_unk(mat->m38));
     if (atn::RenderManager::instance_->m2F8 == 4 && (int)mat->m14_19 == 1) {
-        fn_80076760(rs, 6, 2);
+        rs->fn_80076760(6, 2);
     }
-    fn_800761A8(lbl_8087EEE0);
+    lbl_8087EEE0->fn_800761A8();
 }
 
 // NONMATCHING: 90.72% - the original keeps the address of the light set in a saved register (one more saved register)
@@ -594,7 +588,7 @@ void fn_8009C508(Material_unk* mat) {
             LightSet_unk lights = LightSet_unk::fn_8007A41C(lbl_8087EEF8);
             for (int j = 0; j < lights.mCount; j++) {
                 mask |= 1 << (j + 2);
-                fn_8007642C(lbl_8087EEE0, j + 2, lights.mLight[j]);
+                lbl_8087EEE0->fn_8007642C(j + 2, lights.mLight[j]);
             }
         }
         int matSrc;
@@ -656,7 +650,7 @@ void fn_8009C688(Material_unk* mat) {
         if (tex == 0) {
             tex = &lbl_8087EEB0->m10;
         }
-        fn_800763C0(lbl_8087EEE0, shader->mTex[i].mIndex, tex);
+        lbl_8087EEE0->fn_800763C0(shader->mTex[i].mIndex, (atn::Texture*)tex);
     }
 }
 
@@ -753,16 +747,16 @@ void fn_8009CC28(DrawMesh_unk* mesh, Material_unk* mat, DrawShader_unk* shader, 
     GXSetChanCtrl(4, 0, 0, 0, 0, 2, 2);
     atn::GraphicsDevice_unk* rs = lbl_8087EEE0;
     if (on) {
-        fn_80076760(rs, 3, 1);
-        fn_80076760(rs, 0, 1);
-        fn_80076760(rs, 1, 4);
-        fn_80076760(rs, 2, 0x40);
-        fn_800761A8(rs);
+        rs->fn_80076760(3, 1);
+        rs->fn_80076760(0, 1);
+        rs->fn_80076760(1, 4);
+        rs->fn_80076760(2, 0x40);
+        rs->fn_800761A8();
         TexStage_unk* stage = mat->fn_80080528(3);
         if (stage == 0) {
             stage = mat->fn_80080528(0);
         }
-        fn_800763C0(rs, 0, stage->mTexture);
+        rs->fn_800763C0(0, stage->mTexture);
         Mtx uvm;
         UvMtx_unk(uvm, stage->mUv);
         int skinned = mesh->m14 == -1;
@@ -783,9 +777,9 @@ void fn_8009CC28(DrawMesh_unk* mesh, Material_unk* mat, DrawShader_unk* shader, 
             GXSetTexCoordGen2(0, 1, 4, 0x3C, 0, 0x40);
         }
     } else {
-        fn_80076760(rs, 3, 0);
-        fn_80076760(rs, 0, 0);
-        fn_800761A8(rs);
+        rs->fn_80076760(3, 0);
+        rs->fn_80076760(0, 0);
+        rs->fn_800761A8();
         GXSetNumTevStages(1);
         GXSetNumTexGens(0);
         GXSetTevSwapMode(0, 0, 0);
@@ -854,7 +848,7 @@ void fn_8009D1A4(Material_unk* mat) {
     float bias = p->m22C;
     int levels = tex->mImage != 0 ? tex->m2F : tex->m20.fn_80478198();
     GXInitTexObjLOD(&tex->mObj, 5, 1, 0.0f, levels - 1, bias, 0, edge, aniso);
-    fn_800763C0(lbl_8087EEE0, 0, tex);
+    lbl_8087EEE0->fn_800763C0(0, tex);
 }
 
 static inline int IsShadowA_unk(DrawEntry_unk* entry, atn::Scene* lens) {
@@ -1026,7 +1020,7 @@ void fn_8009DCE0(Material_unk* mat) {
             if (tex == 0) {
                 tex = &lbl_8087EEB0->m10;
             }
-            fn_800763C0(lbl_8087EEE0, index, tex);
+            lbl_8087EEE0->fn_800763C0(index, (atn::Texture*)tex);
         }
     }
 }
@@ -1060,10 +1054,10 @@ void fn_8009DE60(DrawCmd_unk* cmd, float dist) {
         fn_8009BF3C(mesh, mat, lens, &cmd->m24);
         if ((flags & 0x20) == 0x20 && (*(unsigned int*)cmd->m34 & 2)) {
             atn::GraphicsDevice_unk* rs = lbl_8087EEE0;
-            fn_80076760(rs, 0, 1);
-            fn_80076760(rs, 1, 4);
-            fn_80076760(rs, 2, 0xC0);
-            fn_800761A8(rs);
+            rs->fn_80076760(0, 1);
+            rs->fn_80076760(1, 4);
+            rs->fn_80076760(2, 0xC0);
+            rs->fn_800761A8();
         }
         void* light = cmd->m20;
         if (mesh->m20 != -1) {
@@ -1071,13 +1065,14 @@ void fn_8009DE60(DrawCmd_unk* cmd, float dist) {
         } else {
             lbl_8087EFA8->m18C = 1;
         }
-        fn_80074EC8(lbl_8087EEE0, shader->mDesc, flags, light, lens->GetLight_unk(), cmd->m34);
+        lbl_8087EEE0->fn_80074EC8((const atn::ShaderDesc_unk*)shader->mDesc, flags, (CharaLightData_unk*)light, lens->GetLight_unk(),
+                                  (atn::ShadowMap_unk*)cmd->m34);
         DrawDesc_unk* desc = shader->mDesc;
         int last = desc->m190 - 1;
         DrawTevStage_unk* st = &desc->m194[last];
         GXSetTevColorOp(last, st->m28, st->m2C, mat->m34, st->m34, st->m38);
     }
-    fn_80076BE4(lbl_8087EEE0, vtx);
+    lbl_8087EEE0->fn_80076BE4((const atn::VtxFormat_unk*)vtx);
     for (; arrays->m00 != 0xFF; arrays++) {
         SetArray_unk(arrays);
     }
@@ -1090,18 +1085,18 @@ void fn_8009DE60(DrawCmd_unk* cmd, float dist) {
     }
     if (sSecondPass_unk != 0) {
         atn::GraphicsDevice_unk* rs = lbl_8087EEE0;
-        fn_80076760(rs, 0xB, 0);
-        fn_80076760(rs, 8, 1);
-        fn_80076760(rs, 9, 2);
-        fn_80076760(rs, 10, 1);
-        fn_800761A8(rs);
+        rs->fn_80076760(0xB, 0);
+        rs->fn_80076760(8, 1);
+        rs->fn_80076760(9, 2);
+        rs->fn_80076760(10, 1);
+        rs->fn_800761A8();
         for (int i = 0; i < mesh->m4C; i++) {
             DrawSubMesh_unk* sub = mesh->m50[i];
             fn_8009B9E8(mat, mesh, sub, mtx, cache);
             GXCallDisplayList(sub->m38->m14, sub->m38->m10);
         }
-        fn_80076A28(rs, &mat->mState);
-        fn_800761A8(rs);
+        rs->fn_80076A28(&mat->mState);
+        rs->fn_800761A8();
     } else {
         for (int i = 0; i < mesh->m4C; i++) {
             DrawSubMesh_unk* sub = mesh->m50[i];
@@ -1152,7 +1147,7 @@ void fn_8009E448(DrawEntry_unk* entry, DrawNode_unk* root) {
     int visible = 1;
     if ((((entry->m04 & 8) == 8 && lbl_8087EFA8->m104.mEnabled != 0) || lbl_8087EFA8->m13C != 0) &&
         lbl_8087EFA8->m150 != 0) {
-        if (fn_8004FF58(&atn::RenderManager::instance_->mShadowCamera.mFrustum, &entry->m30) == 0) {
+        if ((&atn::RenderManager::instance_->mShadowCamera.mFrustum)->fn_8004FF58(&entry->m30) == 0) {
             visible = 0;
         }
     }

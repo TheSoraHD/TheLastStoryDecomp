@@ -44,7 +44,6 @@ inline void SetPaneValue2_unk(void* layout, const char* name, float value) {
     fn_801FECE0(layout, fn_800DC6B4(name), value);
 }
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
-extern "C" float fn_80076FF8(void* obj); // inferred: screen aspect ratio
 extern "C" void fn_8008771C(void* group, const char* name, float* value, float min, float max, float step, void* func,
                             void* arg);
 
@@ -298,7 +297,7 @@ void MenuCommonTask::vf14() {
     }
     m1C0 = -1;
     m1C4 = 0;
-    if (fn_80076FF8(lbl_8087EEE0) < 1.5f) {
+    if (lbl_8087EEE0->fn_80076FF8() < 1.5f) {
         SetPaneValue2_unk(&m1C8->mData.m10, "ofs", m1FC);
     } else {
         SetPaneValue2_unk(&m1C8->mData.m10, "ofs", 0.0f);

@@ -1,4 +1,5 @@
 #include "atn/ModelCamera_unk.h"
+#include "atn/GraphicsDevice.h"
 #include "Event/DialogHead.h"
 #include "atn/RenderManager.h"
 #include "game/GameConfig_unk.h"
@@ -25,11 +26,6 @@ namespace atn {
 struct GraphicsDevice_unk;
 }
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
-extern "C" float fn_80076FF8(atn::GraphicsDevice_unk* device); // inferred: screen aspect ratio
-extern "C" void fn_8007642C(atn::GraphicsDevice_unk* device, int a, void* b);
-extern "C" void fn_80071D68(atn::GraphicsDevice_unk* device, const float projection[4][4]);
-extern "C" void fn_800760BC(atn::GraphicsDevice_unk* device, int left, int top, int width, int height); // inferred: viewport
-extern "C" void fn_800760D0(atn::GraphicsDevice_unk* device); // inferred: restores the viewport
 extern "C" std::string fn_8006B174(const std::string& path); // inferred: file name of a path
 extern "C" std::string fn_800DC980(const char* format, ...); // inferred: formatted string
 extern "C" int fn_802180A8(const char* name);                // inferred: motion id from its name
@@ -215,7 +211,7 @@ void DialogHead::vf10() {
     mMotion.fn_80097E80(1);
     mMotion.CalcMatrixStack(atn::ModelNodeCallback_unk());
     fn_80148B38(1.0f);
-    m142C.mAspect = fn_80076FF8(lbl_8087EEE0);
+    m142C.mAspect = lbl_8087EEE0->fn_80076FF8();
     m142C.mFovy = GetSide_unk()->mCamAngleOfView;
     m142C.mTarget = m1828 + m1834 + GetSide_unk()->mCamTarget;
     m142C.mPos = m1828 + m1834 + GetSide_unk()->mCamPos;
@@ -279,11 +275,11 @@ void DialogHead::fn_80226B28(int dark, int right) {
 // camera copies
 void DialogHead::vf10(atn::RenderManager* view) {
     m142C.fn_8004B378();
-    fn_8007642C(lbl_8087EEE0, 0, 0);
+    lbl_8087EEE0->fn_8007642C(0, 0);
     Camera_unk saved(view->mCamera);
     view->SetCamera_unk(m142C);
-    fn_80071D68(lbl_8087EEE0, m142C.mProj.m);
-    fn_800760BC(lbl_8087EEE0, (int)GetSide_unk()->mVPos.x, (int)GetSide_unk()->mVPos.y,
+    lbl_8087EEE0->fn_80071D68(m142C.mProj.m);
+    lbl_8087EEE0->fn_800760BC((int)GetSide_unk()->mVPos.x, (int)GetSide_unk()->mVPos.y,
                 (int)GetSide_unk()->mVSize.x, (int)GetSide_unk()->mVSize.y);
     GetModel_unk()->vf10(view);
     chr::CharaEquip_unk** p = m680;
@@ -297,9 +293,9 @@ void DialogHead::vf10(atn::RenderManager* view) {
             m6A4.mData[i]->mModel.vf10(view);
         }
     }
-    fn_800760D0(lbl_8087EEE0);
+    lbl_8087EEE0->fn_800760D0();
     view->SetCamera_unk(saved);
-    fn_80071D68(lbl_8087EEE0, saved.mProj.m);
+    lbl_8087EEE0->fn_80071D68(saved.mProj.m);
 }
 
 // NONMATCHING: 99.79% - registers of the inlined SimpleVector copy (count/data r25/r27); the motion name

@@ -1,6 +1,7 @@
 #ifndef ATN_FONT_UNK_H
 #define ATN_FONT_UNK_H
 
+#include "std/string.h"
 #include "atn/LH_Binary.h"
 #include "atn/Texture_unk.h"
 
@@ -74,6 +75,16 @@ struct FontCodePair_unk {
 class Font_unk {
 public:
     Font_unk(); // 0x8006C8F8
+    int fn_8006F2F0(wchar_t*, const char*, unsigned int);
+    int fn_8006F420(char*, const wchar_t*, unsigned int);
+    int fn_8006F5E8(std::string&, const wchar_t*);
+    int fn_8006CABC(const std::string&);
+    void fn_8006D0C8(int);
+    int fn_8006D3F8();
+    int fn_8006D54C(int, int, int, const void*, int);
+    int fn_8006D680(unsigned int, float, int, FontGlyphRef_unk*);
+    void fn_8006D7B0(void*, float, float, float, float, const wchar_t*, int, unsigned int, int, float, unsigned int, float, float);
+    int fn_8006F684(const void*, unsigned int);
 
     Texture_unk mTextures[7][2][4];  // 0x0000: [font][style][size]
     FontInfo_unk mInfos[7][2][4];    // 0x0A80

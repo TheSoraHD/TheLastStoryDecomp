@@ -1,4 +1,5 @@
 #include "atn/GraphicsDevice.h"
+#include "atn/Camera_unk.h"
 #include "atn/D3Anime.h"
 #include "atn/Memory.h"
 #include "atn/DrawHelper.h"
@@ -23,7 +24,7 @@ inline Frustum_unk* GetFrustum_unk(atn::RenderManager* manager) {
     return &manager->mCamera.mFrustum;
 }
 inline bool IsCulled_unk(Frustum_unk* frustum, const atn::Sphere& sphere) {
-    return fn_8004FF58(frustum, &sphere) == 0;
+    return frustum->fn_8004FF58(&sphere) == 0;
 }
 
 namespace atn {

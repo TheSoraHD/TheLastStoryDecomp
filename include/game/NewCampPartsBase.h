@@ -133,6 +133,10 @@ struct NewCampPartsMotionFile_unk {
 // (0x801CFC28-0x801CFC44).
 class NewCampPartsBase : public atn::Task {
 public:
+    inline void* fn_8052C680();
+    inline atn::Vector3 fn_8052DEA4();
+    inline atn::Vector3 fn_8052DEB8();
+
     static NewCampPartsBase* Create_unk(atn::Task* parent); // inferred: removed by the linker
     NewCampPartsBase(atn::Task* parent); // 0x8050F93C
     virtual ~NewCampPartsBase();         // 0x8050FA7C

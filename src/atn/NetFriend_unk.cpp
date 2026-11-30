@@ -4,6 +4,7 @@
 // (L"Friend%02d\0", L"%s\0"): the original pool has the extra empty strings at 0x16 and 0x20.
 
 #include "std/string.h"
+#include "atn/Font_unk.h"
 #include "std/string_members.h"
 #include "atn/net/Manager.h"
 
@@ -86,54 +87,51 @@ class Font_unk;
 }
 extern "C" atn::Font_unk* lbl_8087EEC8; // inferred: font
 // inferred: wide to multibyte text with the font
-extern "C" void fn_8006F420(void* font, char* out, const wchar_t* in, int size);
-extern "C" const wchar_t* fn_8050F2F0(MpFriendList_unk* list, DWCFriendData_unk* data, unsigned char* status,
-                                      int* state);
 
 // inferred: creates new DWC user data and clears the friend list (debug report of every friend)
 // NONMATCHING: 99.11% - saved register numbering of the loop
-extern "C" int fn_8050E994(MpFriendList_unk* list) {
-    DWC_CreateUserData(list);
-    DWC_ReportUserData(list);
-    memset(list->mFriends, 0, sizeof(list->mFriends));
+int MpFriendList_unk::fn_8050E994() {
+    DWC_CreateUserData(this);
+    DWC_ReportUserData(this);
+    memset(this->mFriends, 0, sizeof(this->mFriends));
     unsigned char status[0x110];
     char buf[0x200];
-    DWCFriendData_unk* data = list->mFriends;
+    DWCFriendData_unk* data = this->mFriends;
     for (int i = 0; i < 32; i++, data++) {
         if (DWC_IsValidFriendData(data)) {
             status[0] = 0;
-            std::basic_string<wchar_t> text(fn_8050F2F0(list, data, status, 0));
-            fn_8006F420(lbl_8087EEC8, buf, text.c_str(), 0x200);
-            DWC_ReportFriendData(list, data);
+            std::basic_string<wchar_t> text(fn_8050F2F0(data, status, 0));
+            lbl_8087EEC8->fn_8006F420(buf, text.c_str(), 0x200);
+            DWC_ReportFriendData(this, data);
         }
     }
-    wcsncpy(list->mName, L"", 16);
-    memset(&list->mSave, 0, sizeof(list->mSave));
+    wcsncpy(this->mName, L"", 16);
+    memset(&this->mSave, 0, sizeof(this->mSave));
     return 1;
 }
 
-extern "C" int fn_8050EAE4(MpFriendList_unk* list) {
-    return DWC_CheckDirtyFlag(list);
+int MpFriendList_unk::fn_8050EAE4() {
+    return DWC_CheckDirtyFlag(this);
 }
 
 // inferred: marks the list as saved (hash of everything before mHash)
-extern "C" int fn_8050EAE8(MpFriendList_unk* list) {
-    list->m1E0 = 1;
-    list->mHash = fn_800DC500(list, (char*)&list->mHash - (char*)list);
+int MpFriendList_unk::fn_8050EAE8() {
+    this->m1E0 = 1;
+    this->mHash = fn_800DC500(this, (char*)&this->mHash - (char*)this);
     return 1;
 }
 
 // inferred: nonzero when the list changed since fn_8050EAE8
-extern "C" int fn_8050EB2C(MpFriendList_unk* list) {
-    if (list->m1E0 >= 1) {
-        return fn_800DC500(list, (char*)&list->mHash - (char*)list) != list->mHash;
+int MpFriendList_unk::fn_8050EB2C() {
+    if (this->m1E0 >= 1) {
+        return fn_800DC500(this, (char*)&this->mHash - (char*)this) != this->mHash;
     }
     return 0;
 }
 
-extern "C" int fn_8050EB88(MpFriendList_unk* list) {
-    list->mFriendKey = DWC_CreateFriendKey(list);
-    return list->mFriendKey != 0;
+int MpFriendList_unk::fn_8050EB88() {
+    this->mFriendKey = DWC_CreateFriendKey(this);
+    return this->mFriendKey != 0;
 }
 
 extern "C" int DWC_CanChangeFriendList();
@@ -188,110 +186,107 @@ static inline bool __HasFriend_unk(DWCFriendData_unk* friends, const DWCFriendDa
 // format arguments (r4/r5)
 // inferred: adds a friend by friend key; mA04 gets the result (0 added, 1 own key, 2 already in the
 // list, 3 invalid key, 4 list full, 5 cannot change the list)
-extern "C" int fn_8050EBC8(MpFriendList_unk* list, unsigned long long key, int save) {
+int MpFriendList_unk::fn_8050EBC8(unsigned long long key, int save) {
     DWCFriendData_unk token;
     char text[0x200];
     {
         std::basic_string<wchar_t> str = fn_8050F470(key);
-        fn_8006F420(lbl_8087EEC8, text, str.c_str(), 0x200);
+        lbl_8087EEC8->fn_8006F420(text, str.c_str(), 0x200);
     }
-    if (key == list->mFriendKey && key != 0) {
-        list->mA04 = 1;
+    if (key == this->mFriendKey && key != 0) {
+        this->mA04 = 1;
         return 0;
     }
-    if (key == 0 || !DWC_CheckFriendKey(list, key)) {
-        list->mA04 = 3;
+    if (key == 0 || !DWC_CheckFriendKey(this, key)) {
+        this->mA04 = 3;
         return 0;
     }
-    DWCFriendData_unk* friends = list->mFriends;
+    DWCFriendData_unk* friends = this->mFriends;
     for (int id = __FirstFriend_unk(friends); id != -1; id = __NextFriend_unk(friends)) {
-        unsigned long long other = fn_806D0030(&list->mFriends[id]);
+        unsigned long long other = fn_806D0030(&this->mFriends[id]);
         if (other == 0) {
-            memcpy(&other, list->mFriendKeys[id], 8);
+            memcpy(&other, this->mFriendKeys[id], 8);
         }
         if (key == other) {
-            list->mA04 = 2;
+            this->mA04 = 2;
             return 0;
         }
     }
     int slot = __FreeSlot_unk(friends);
     if (slot == -1) {
-        list->mA04 = 4;
+        this->mA04 = 4;
         return 0;
     }
     if (!DWC_CanChangeFriendList()) {
-        list->mA04 = 5;
+        this->mA04 = 5;
         return 0;
     }
     DWC_CreateFriendKeyToken(&token, key);
     if (__HasFriend_unk(friends, &token)) {
         return 0;
     }
-    list->mFriends[slot] = token;
-    fn_800DD3FC(list->mFriendNames[slot], L"%s\0", L"");
-    memcpy(list->mFriendKeys[slot], &key, 8);
+    this->mFriends[slot] = token;
+    fn_800DD3FC(this->mFriendNames[slot], L"%s\0", L"");
+    memcpy(this->mFriendKeys[slot], &key, 8);
     if (save) {
-        if (DWC_CheckDirtyFlag(list)) {
-            DWC_ClearDirtyFlag(list);
-            fn_800A5218("online/playerinfo7", 0, list, sizeof(list->mUserData));
+        if (DWC_CheckDirtyFlag(this)) {
+            DWC_ClearDirtyFlag(this);
+            fn_800A5218("online/playerinfo7", 0, this, sizeof(this->mUserData));
         }
-        fn_800A5218("online/playerinfo7", sizeof(list->mUserData), list->mFriends, 0x9B0);
+        fn_800A5218("online/playerinfo7", sizeof(this->mUserData), this->mFriends, 0x9B0);
     }
-    list->mA04 = 0;
+    this->mA04 = 0;
     return 1;
 }
 
 // inferred: removes friend `id`; with `save`, writes the user data (if changed) and the friend list
-extern "C" int fn_8050EF14(MpFriendList_unk* list, int id, int save) {
+int MpFriendList_unk::fn_8050EF14(int id, int save) {
     if (!DWC_CanChangeFriendList()) {
         return 0;
     }
-    DWC_DeleteBuddyFriendData(&list->mFriends[id]);
+    DWC_DeleteBuddyFriendData(&this->mFriends[id]);
     if (save) {
-        if (DWC_CheckDirtyFlag(list)) {
-            DWC_ClearDirtyFlag(list);
-            fn_800A5218("online/playerinfo7", 0, list, sizeof(list->mUserData));
+        if (DWC_CheckDirtyFlag(this)) {
+            DWC_ClearDirtyFlag(this);
+            fn_800A5218("online/playerinfo7", 0, this, sizeof(this->mUserData));
         }
-        fn_800A5218("online/playerinfo7", sizeof(list->mUserData), list->mFriends, 0x9B0);
+        fn_800A5218("online/playerinfo7", sizeof(this->mUserData), this->mFriends, 0x9B0);
     }
     return 1;
 }
-extern "C" int fn_8050F404(MpFriendList_unk* list);
 
 extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 extern "C" void fn_806AC0A0(const char* keyValues, int arg); // inferred: DWC buddy status data
-extern "C" void fn_8050F198(MpFriendList_unk* list);
 
 // inferred: calls fn_8050F198, defined below and inlined by -ipa file (stack slots and registers)
 // inferred: sets the own name (reported to the friends as "\name\<name>"); with `save`, writes the list
-extern "C" void fn_8050EFCC(MpFriendList_unk* list, const wchar_t* name, int save) {
-    if (wcscmp(list->mName, name) == 0) {
+void MpFriendList_unk::fn_8050EFCC(const wchar_t* name, int save) {
+    if (wcscmp(this->mName, name) == 0) {
         return;
     }
-    wcscpy(list->mName, name);
+    wcscpy(this->mName, name);
     if (save) {
-        if (DWC_CheckDirtyFlag(list)) {
-            DWC_ClearDirtyFlag(list);
-            fn_800A5218("online/playerinfo7", 0, list, sizeof(list->mUserData));
+        if (DWC_CheckDirtyFlag(this)) {
+            DWC_ClearDirtyFlag(this);
+            fn_800A5218("online/playerinfo7", 0, this, sizeof(this->mUserData));
         }
-        fn_800A5218("online/playerinfo7", sizeof(list->mUserData), list->mFriends, 0x9B0);
+        fn_800A5218("online/playerinfo7", sizeof(this->mUserData), this->mFriends, 0x9B0);
     }
-    fn_8050F198(list);
+    fn_8050F198();
 }
 
 // inferred: reports the own name again
-extern "C" void fn_8050F198(MpFriendList_unk* list) {
+void MpFriendList_unk::fn_8050F198() {
     std::basic_string<wchar_t> status(L"\\name\\");
-    status += list->mName;
+    status += this->mName;
     char buf[0x100];
-    fn_8006F420(lbl_8087EEC8, buf, status.c_str(), status.size() * 2);
+    lbl_8087EEC8->fn_8006F420(buf, status.c_str(), status.size() * 2);
     fn_806AC0A0(buf, 0);
 }
 
 // inferred: state of a friend as text (and the raw state in `state`)
-extern "C" const wchar_t* fn_8050F2F0(MpFriendList_unk* list, DWCFriendData_unk* data, unsigned char* status,
-                                      int* state) {
+const wchar_t* MpFriendList_unk::fn_8050F2F0(DWCFriendData_unk* data, unsigned char* status, int* state) {
     if (status != 0) {
         *status = 0;
     }
@@ -322,9 +317,9 @@ extern "C" const wchar_t* fn_8050F2F0(MpFriendList_unk* list, DWCFriendData_unk*
 }
 
 // inferred: first free friend slot (-1: none)
-extern "C" int fn_8050F404(MpFriendList_unk* list) {
+int MpFriendList_unk::fn_8050F404() {
     for (int i = 0; i < 32; i++) {
-        if (!DWC_IsValidFriendData(&list->mFriends[i])) {
+        if (!DWC_IsValidFriendData(&this->mFriends[i])) {
             return i;
         }
     }
@@ -334,8 +329,8 @@ extern "C" int fn_8050F404(MpFriendList_unk* list) {
 extern "C" std::basic_string<wchar_t> fn_8050F470(unsigned long long key);
 
 // inferred: friend key of the list as text
-extern "C" std::basic_string<wchar_t> fn_8050F464(MpFriendList_unk* list) {
-    return fn_8050F470(list->mFriendKey);
+std::basic_string<wchar_t> MpFriendList_unk::fn_8050F464() {
+    return fn_8050F470(this->mFriendKey);
 }
 
 // inferred: friend key as text ("0000-0000-0000", dashes when there is none)
@@ -361,13 +356,13 @@ static inline bool __IsRegistered_unk(DWCFriendData_unk* data) {
 // inferred: first friend slot (only registered ones when `registered` is 1)
 // NONMATCHING: 94.0% - the slot pointer and the index swap r30/r31 and the found test is laid out
 // as beq+b in the original. Tried: break + test after the loop, index initialised at declaration.
-extern "C" int fn_8050F5A8(MpFriendList_unk* list, unsigned int registered) {
+int MpFriendList_unk::fn_8050F5A8(unsigned int registered) {
     unsigned int i;
     lbl_8087F880 = 0;
     for (i = 0; i < 32; i++) {
         lbl_8087F880++;
-        if (registered != 1 || __IsRegistered_unk(&list->mFriends[i])) {
-            if (DWC_IsValidFriendData(&list->mFriends[i])) {
+        if (registered != 1 || __IsRegistered_unk(&this->mFriends[i])) {
+            if (DWC_IsValidFriendData(&this->mFriends[i])) {
                 goto found;
             }
         }
@@ -378,11 +373,11 @@ found:
 }
 
 // inferred: next friend slot
-extern "C" int fn_8050F664(MpFriendList_unk* list, unsigned int registered) {
+int MpFriendList_unk::fn_8050F664(unsigned int registered) {
     for (unsigned int i = lbl_8087F880; i < 32; i++) {
         lbl_8087F880++;
-        if (registered != 1 || __IsRegistered_unk(&list->mFriends[i])) {
-            if (DWC_IsValidFriendData(&list->mFriends[i])) {
+        if (registered != 1 || __IsRegistered_unk(&this->mFriends[i])) {
+            if (DWC_IsValidFriendData(&this->mFriends[i])) {
                 return i;
             }
         }
@@ -390,29 +385,29 @@ extern "C" int fn_8050F664(MpFriendList_unk* list, unsigned int registered) {
     return -1;
 }
 
-extern "C" wchar_t* fn_8050F724(MpFriendList_unk* list, int id) {
-    return list->mFriendNames[id];
+wchar_t* MpFriendList_unk::fn_8050F724(int id) {
+    return this->mFriendNames[id];
 }
 
-extern "C" void fn_8050F734(MpFriendList_unk* list, int id, const wchar_t* name) {
-    fn_800DD3FC(list->mFriendNames[id], L"%s\0", name);
+void MpFriendList_unk::fn_8050F734(int id, const wchar_t* name) {
+    fn_800DD3FC(this->mFriendNames[id], L"%s\0", name);
 }
 
-extern "C" int fn_8050F754(MpFriendList_unk* list, int id) {
-    return DWC_GetGsProfileId(list, &list->mFriends[id]);
+int MpFriendList_unk::fn_8050F754(int id) {
+    return DWC_GetGsProfileId(this, &this->mFriends[id]);
 }
 
-extern "C" unsigned long long fn_8050F764(MpFriendList_unk* list, int id) {
-    unsigned long long key = fn_806D0030(&list->mFriends[id]);
+unsigned long long MpFriendList_unk::fn_8050F764(int id) {
+    unsigned long long key = fn_806D0030(&this->mFriends[id]);
     if (key == 0) {
-        memcpy(&key, list->mFriendKeys[id], 8);
+        memcpy(&key, this->mFriendKeys[id], 8);
     }
     return key;
 }
 
 // inferred: state of a friend (0 offline, 1 online, 2 playing, 3 matching, -1 other)
-extern "C" int fn_8050F7D8(MpFriendList_unk* list, int id) {
-    switch (DWC_GetFriendStatus(&list->mFriends[id], 0)) {
+int MpFriendList_unk::fn_8050F7D8(int id) {
+    switch (DWC_GetFriendStatus(&this->mFriends[id], 0)) {
     case 0:
         return 0;
     case 1:
@@ -429,16 +424,16 @@ extern "C" int fn_8050F7D8(MpFriendList_unk* list, int id) {
     }
 }
 
-extern "C" const wchar_t* fn_8050F858(MpFriendList_unk* list, int id, unsigned char* out, int* arg) {
-    return fn_8050F2F0(list, &list->mFriends[id], out, arg);
+const wchar_t* MpFriendList_unk::fn_8050F858(int id, unsigned char* out, int* arg) {
+    return fn_8050F2F0(&this->mFriends[id], out, arg);
 }
 
-extern "C" int fn_8050F868(MpFriendList_unk* list, int id) {
-    return DWC_GetFriendDataType(&list->mFriends[id]) == 3;
+int MpFriendList_unk::fn_8050F868(int id) {
+    return DWC_GetFriendDataType(&this->mFriends[id]) == 3;
 }
 
-extern "C" int fn_8050F8A0(MpFriendList_unk* list, int id) {
-    return fn_806CF160(&list->mFriends[id]);
+int MpFriendList_unk::fn_8050F8A0(int id) {
+    return fn_806CF160(&this->mFriends[id]);
 }
 
 static const char sLwMode[] = "lw_mode";
@@ -449,26 +444,26 @@ static const char sLwInvite[] = "lw_invite";
 static const char* sLwKeys[] = {sLwMode, sLwGroup, sLwLevel, sLwPenalty, sLwInvite};
 
 // inferred: key name of the matchmaking values
-extern "C" const char* fn_8050F8B0(MpFriendList_unk* list, int index) {
+const char* MpFriendList_unk::fn_8050F8B0(int index) {
     return sLwKeys[index];
 }
 
 // inferred: adjusts the penalty (+5 up to 128 on a disconnection, else -5, and -10 more every ten
 // games)
-extern "C" void fn_8050F8C4(MpFriendList_unk* list, unsigned int disconnected) {
+void MpFriendList_unk::fn_8050F8C4(unsigned int disconnected) {
     if (disconnected == 1) {
-        list->m1E8 += 5;
-        if (list->m1E8 > 0x80) {
-            list->m1E8 = 0x80;
+        this->m1E8 += 5;
+        if (this->m1E8 > 0x80) {
+            this->m1E8 = 0x80;
         }
         return;
     }
-    list->m1EC++;
-    if (list->m1EC % 10 == 0) {
-        list->m1E8 -= 10;
+    this->m1EC++;
+    if (this->m1EC % 10 == 0) {
+        this->m1E8 -= 10;
     }
-    list->m1E8 -= 5;
-    if (list->m1E8 < 0) {
-        list->m1E8 = 0;
+    this->m1E8 -= 5;
+    if (this->m1E8 < 0) {
+        this->m1E8 = 0;
     }
 }

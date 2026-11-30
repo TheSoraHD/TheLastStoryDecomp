@@ -97,18 +97,6 @@ extern "C" int fn_803ABE54(const atn::Vector3* from, const atn::Vector3* to, flo
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 
 // inferred: reference to a flag of the data files ("G" = global flag, else event flag); names invented
-struct SpecialFlag_unk {
-    int mGlobal;
-    int mIndex;
-};
-// inferred: target the player can aim at (Em301LShade + 0x1658); names invented
-struct SpecialAim_unk {
-    MtxPtr mNode;        // inferred: node matrix
-    atn::Vector3 mOffset;
-    float mRadius;
-    unsigned char m14[0x1C - 0x14];
-    unsigned char mEnabled;
-};
 struct SpecialRect_unk {
     float mHeight;
     float mWidth;

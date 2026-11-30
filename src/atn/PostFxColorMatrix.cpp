@@ -1,6 +1,7 @@
 // atn/PostFxColorMatrix.cpp: efecto de post-proceso de matriz de color (transicion suave entre matrices
 // de color y desaturacion).
 #include "atn/RenderSetting_unk.h"
+#include "atn/GraphicsDevice.h"
 #include "atn/PostFx.h"
 #include "atn/PostFxColorMatrix.h"
 #include "math/Vec.h"
@@ -11,11 +12,6 @@
 // inferred: rows of the color matrix (atn::Vector4_unk; operators in atn/Vector4_unk.h)
 typedef atn::Vector4_unk ColorVec4_unk;
 
-struct ColorMatrixParams2_unk {
-    unsigned char m000[0x36C];
-    int m36C;   // 0x36C: inferred: desaturation enabled
-    float m370; // 0x370: inferred: desaturation amount
-};
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 
@@ -87,12 +83,12 @@ void PostFxColorMatrix::fn_800AA8DC() {
     for (int i = 0; i < 4; i++) {
         mCurrent.mRows[i] = mFrom.mRows[i] * (1.0f - s) + mTo.mRows[i] * s;
     }
-    ColorMatrixParams2_unk* p = (ColorMatrixParams2_unk*)lbl_8087EFA8;
-    if (p->m36C != 0) {
-        float g = CM_MAX(0.0f, CM_MIN(1.0f, p->m370));
+    ColorMatrixParam_unk* p = &lbl_8087EFA8->m324; // inferred: desaturation of the color matrix settings
+    if (p->mMono != 0) {
+        float g = CM_MAX(0.0f, CM_MIN(1.0f, p->mMonoRate));
         float g2 = g * g;
         float k = 3.0f * g2 - 2.0f * (g * g2);
-        float lumScale = CM_MAX(1.0f, p->m370);
+        float lumScale = CM_MAX(1.0f, p->mMonoRate);
         float lum[4] = {0.298912f * lumScale, 0.586611f * lumScale, 0.114478f * lumScale};
         for (int i = 0; i < 4; i++) {
             ColorVec4_unk gray(lum[i], lum[i], lum[i], lum[i]);
@@ -131,7 +127,7 @@ void PostFxColorMatrix::vf10(RenderManager* view) {
     GXSetNumChans(0);
     GXSetNumTevStages(4);
     GXSetNumIndStages(0);
-    fn_800763FC(lbl_8087EEE0, &atn::RenderManager::instance_->m74C.mObj, 0);
+    lbl_8087EEE0->fn_800763FC(&atn::RenderManager::instance_->m74C.mObj, 0);
     GXSetTexCoordGen2(0, 1, 4, 0x3C, 0, 0x7D);
     // inferred: columns of the matrix (rgb rows transposed, alpha 0)
     ColorF_unk cols[4] = {

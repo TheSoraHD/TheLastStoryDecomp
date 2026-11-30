@@ -59,7 +59,6 @@ extern "C" void PSVECNormalize(const atn::Vector3* src, atn::Vector3* dst);
 extern "C" int fn_80051B70(const atn::Vector3* line, const RandomItemSphere_unk* sphere); // inferred: segment hits sphere
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: 2D sound
 extern "C" void fn_800CB688(atn::SoundRef* sound, int arg, float pitch); // inferred: sets the pitch
-extern "C" void fn_80445130(void* mgr, int* id, int* count, int arg);
 extern "C" int fn_8021E4E4(int* itemId, int* num, int id, unsigned int flags);
 extern "C" int fn_80450B60(int item);
 struct ItemParamEntry_unk; // db/ItemParam_unk.h
@@ -445,7 +444,7 @@ void RandomItem::fn_804348C4() {
                         if (fn_80216AFC(name, &type, &map, &point)) {
                             SetSource_unk(Inventory::instance_, 1, type, map, point);
                         }
-                        fn_80445130(Inventory::instance_, &id, &count, 0);
+                        (Inventory::instance_)->fn_80445130(&id, &count, 0);
                         SetSource_unk(Inventory::instance_, 0, -1, -1, -1);
                     }
                     ItemParamEntry_unk* data = fn_80211480(id);

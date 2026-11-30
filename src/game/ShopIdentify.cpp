@@ -61,16 +61,6 @@ inline ShopLayout_unk* CreateLayout_unk(atn::Task* parent, const char* path) {
 extern "C" ItemParamEntry_unk* fn_80211480(int id);
 extern "C" int fn_80211648(ItemParamEntry_unk* item); // inferred: nonzero if the item can be sold
 extern "C" WeaponParamEntry_unk* fn_80206C50(int id);
-extern "C" int fn_804444E8(Inventory* party, int id); // inferred: number of items
-extern "C" void fn_8044441C(Inventory* party, int id, int num); // inferred: removes items
-extern "C" int fn_80444564(Inventory* party, int id);
-extern "C" int fn_80444BE8(Inventory* party, ItemParamEntry_unk* item);
-extern "C" int fn_80444C48(Inventory* party);
-extern "C" ShopUV_unk fn_80444C50(Inventory* party, int icon);
-extern "C" int fn_8044D560(Inventory* party);           // inferred: number of items to identify
-extern "C" int fn_8044D500(Inventory* party, int index); // inferred: item to identify
-extern "C" void fn_8044D56C(Inventory* party, int index);
-extern "C" void fn_8044D6AC(Inventory* party, int money);
 // inferred: wide literals of this file kept in .sdata (L"", L"1", L"WEAPON")
 extern "C" const wchar_t lbl_8087E690[2];
 extern "C" GameConfig_unk* lbl_8087F0A8;
@@ -107,11 +97,11 @@ ShopIdentify::~ShopIdentify() {
 inline void ShopIdentify::ReadItems_unk() {
     mItems.clear();
     Inventory* party = Inventory::instance_;
-    int num = fn_8044D560(party);
+    int num = party->fn_8044D560();
     for (int i = 0; i < num; i++) {
         ShopIdentifyEntry_unk entry;
         entry.mIndex = i;
-        entry.mItem = fn_8044D500(party, i);
+        entry.mItem = party->fn_8044D500(i);
         entry.mDone = 0;
         entry.mPrice = fn_80584F44(fn_80211480(entry.mItem), 1.0f);
         mItems.insert(mItems.begin(), entry);
@@ -280,7 +270,7 @@ void ShopIdentify::vf1C(int state) {
         m25B40 = 0;
         m25B24 = 1;
         if (mEntries5C[mDC].m48 != 0) {
-            m25B28 = fn_804444E8(Inventory::instance_, mEntries5C[mDC].m00);
+            m25B28 = (Inventory::instance_)->fn_804444E8(mEntries5C[mDC].m00);
         } else {
             m25B28 = 1;
         }
@@ -301,7 +291,7 @@ void ShopIdentify::vf20(int result) {
     if (result == 3) {
         fn_80117228(28);
         vf1C(8);
-        fn_8044D6AC(Inventory::instance_, entry->mPrice);
+        (Inventory::instance_)->fn_8044D6AC(entry->mPrice);
     } else if (result == 5) {
         fn_80584D78(&mEntries5C[mDC], m25B24);
         fn_80581FD8();
@@ -328,7 +318,7 @@ int ShopIdentify::fn_805892CC(int* cursor, int remove) {
     ShopIdentifyEntry_unk* entry = &mItems[*cursor];
     int money = fn_80584DD8(fn_80211480(entry->mItem), 1, 1.0f, 1.0f, 1.0f);
     if (remove) {
-        fn_8044441C(Inventory::instance_, entry->mItem, 1);
+        (Inventory::instance_)->fn_8044441C(entry->mItem, 1);
     }
     Inventory::instance_->AddMoney(money);
     ShopIdentifyEntry_unk* pos = &mItems[*cursor];
@@ -391,7 +381,7 @@ void ShopIdentify::fn_805895B4() {
             ItemParamEntry_unk* item = fn_80211480(entry->mItem);
             if (item != 0 && fn_80211648(item) == 0) {
                 error = 3;
-            } else if (fn_804444E8(Inventory::instance_, entry->mItem) <= 0) {
+            } else if ((Inventory::instance_)->fn_804444E8(entry->mItem) <= 0) {
                 error = 16;
             } else {
                 error = 6;
@@ -433,10 +423,10 @@ void ShopIdentify::fn_805897D4() {
         void* pad = lbl_8087EF70;
         if (fn_800A555C(pad, 0, 4) || fn_800A555C(pad, 0, 5)) {
             mItems[mCursor].mDone = 1;
-            int num = fn_80444564(Inventory::instance_, mItems[mCursor].mItem);
+            int num = (Inventory::instance_)->fn_80444564(mItems[mCursor].mItem);
             ShopIdentifyEntry_unk& item = mItems[mCursor];
             ShiftIndices_unk(&mItems, item.mIndex);
-            fn_8044D56C(Inventory::instance_, item.mIndex);
+            (Inventory::instance_)->fn_8044D56C(item.mIndex);
             fn_80117228(1);
             if (num >= 10) {
                 fn_8058181C(1, 17, 0);
@@ -495,8 +485,8 @@ void ShopIdentify::fn_80589AF4() {
                 mList[i]->SetValue0_unk("nonePrice", 1.0f);
                 mList[i]->SetText_unk("price", lbl_8087E690);
                 mList[i]->SetText_unk("num", lbl_8087E690 + 1);
-                icon = fn_80444BE8(Inventory::instance_, item);
-                if (fn_80211648(item) == 0 || fn_804444E8(Inventory::instance_, entry->mItem) <= 0) {
+                icon = (Inventory::instance_)->fn_80444BE8(item);
+                if (fn_80211648(item) == 0 || (Inventory::instance_)->fn_804444E8(entry->mItem) <= 0) {
                     mList[i]->SetColor_unk("itemCol", 128.0f, 128.0f, 128.0f);
                 }
             } else {
@@ -510,9 +500,9 @@ void ShopIdentify::fn_80589AF4() {
                 mList[i]->SetValue0_unk("nonePrice", 0.0f);
                 mList[i]->SetNumber_unk("price", entry->mPrice, 0);
                 mList[i]->SetText_unk("num", lbl_8087E690 + 1);
-                icon = fn_80444C48(Inventory::instance_);
+                icon = (Inventory::instance_)->fn_80444C48();
             }
-            ShopUV_unk uv = fn_80444C50(Inventory::instance_, icon);
+            ShopUV_unk uv = (Inventory::instance_)->fn_80444C50(icon);
             mList[i]->SetValues2_unk("iconUv", uv);
             mList[i]->mFlags &= ~4;
         }
@@ -570,7 +560,7 @@ void ShopIdentify::fn_8058A0F0(ShopIdentifyEntry_unk* entry) {
     }
     SetPaneText_unk(&mResult->mData.m10, "before", fn_801170C8(0, 0x2760, name.data()));
     SetPaneText_unk(&mResult->mData.m10, "after", item->mName);
-    ShopUV_unk uv = fn_80444C50(Inventory::instance_, fn_80444BE8(Inventory::instance_, item));
+    ShopUV_unk uv = (Inventory::instance_)->fn_80444C50((Inventory::instance_)->fn_80444BE8(item));
     ((atn::D2A_Task*)mResult)->SetParam2_unk("iconUv01", uv);
     float width;
     {

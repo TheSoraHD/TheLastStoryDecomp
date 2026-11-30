@@ -43,6 +43,7 @@ struct GmkTarget_unk;
 // inferred: hit/damage description passed to CharaTask::vf3C and vf40 (0x801513D0);
 // 0x10 holds a vector (knockback?) and 0x68/0x90 values that FriendArganan clears.
 #include "game/HitInfo_unk.h"
+#include "game/Arms.h" // chr::CharaPart_unk (the weapons m648/m64C and mParts)
 
 // inferred: argument of CharaTask::fn_80164B00, copied to CharaTask::mFC8-mFD8 (names invented)
 struct CharaShade_unk {
@@ -1190,72 +1191,82 @@ public:
     float m1258;
     FixedArray_unk<CharaPair_unk, 8> m125C;
     int m12A0;
-    // 0x12A4: flag word (bitfields, MSB first)
-    unsigned int mFlag31 : 1;
-    unsigned int mFlag30 : 1;
-    unsigned int mFlag29 : 1;
-    unsigned int mFlag28 : 1; // inferred: tested by CharaStatus::fn_8012F3D8
-    unsigned int mFlag27 : 1;
-    unsigned int mFlag26 : 1;
-    unsigned int mFlag25 : 1;
-    unsigned int mFlag24 : 1;
-    unsigned int mFlag23 : 1;
-    unsigned int mFlag22 : 1; // inferred: tested by CharaStatus::fn_8012B3E8
-    unsigned int mFlag21 : 1;
-    unsigned int mFlag20 : 1;
-    unsigned int mFlag19 : 1;
-    unsigned int mFlag18 : 1;
-    unsigned int mFlag17 : 1;
-    unsigned int mFlag16 : 1;
-    unsigned int mFlag15 : 1;
-    unsigned int mFlag14 : 1;
-    unsigned int mFlag13 : 1;
-    unsigned int mFlag12 : 1;
-    unsigned int mFlag11 : 1;
-    unsigned int mFlag10 : 1;
-    unsigned int mFlag9 : 1;
-    unsigned int mFlag8 : 1;
-    unsigned int mFlag7 : 1;
-    unsigned int mFlag6 : 1;
-    unsigned int mFlag5 : 1;
-    unsigned int mFlag4 : 1;
-    unsigned int mFlag3 : 1;
-    unsigned int mFlag2 : 1; // inferred: tested by CharaStatus::fn_8012E244
-    unsigned int mFlag1 : 1; // inferred: cleared by fn_80145334 when mFlag2 is set
-    unsigned int mFlag0 : 1;
+    // 0x12A4: flag word (bitfields, MSB first); atn/PacketPack reads the whole word
+    union {
+        unsigned int mFlagsA_unk; // inferred: name invented
+        struct {
+            unsigned int mFlag31 : 1;
+            unsigned int mFlag30 : 1;
+            unsigned int mFlag29 : 1;
+            unsigned int mFlag28 : 1; // inferred: tested by CharaStatus::fn_8012F3D8
+            unsigned int mFlag27 : 1;
+            unsigned int mFlag26 : 1;
+            unsigned int mFlag25 : 1;
+            unsigned int mFlag24 : 1;
+            unsigned int mFlag23 : 1;
+            unsigned int mFlag22 : 1; // inferred: tested by CharaStatus::fn_8012B3E8
+            unsigned int mFlag21 : 1;
+            unsigned int mFlag20 : 1;
+            unsigned int mFlag19 : 1;
+            unsigned int mFlag18 : 1;
+            unsigned int mFlag17 : 1;
+            unsigned int mFlag16 : 1;
+            unsigned int mFlag15 : 1;
+            unsigned int mFlag14 : 1;
+            unsigned int mFlag13 : 1;
+            unsigned int mFlag12 : 1;
+            unsigned int mFlag11 : 1;
+            unsigned int mFlag10 : 1;
+            unsigned int mFlag9 : 1;
+            unsigned int mFlag8 : 1;
+            unsigned int mFlag7 : 1;
+            unsigned int mFlag6 : 1;
+            unsigned int mFlag5 : 1;
+            unsigned int mFlag4 : 1;
+            unsigned int mFlag3 : 1;
+            unsigned int mFlag2 : 1; // inferred: tested by CharaStatus::fn_8012E244
+            unsigned int mFlag1 : 1; // inferred: cleared by fn_80145334 when mFlag2 is set
+            unsigned int mFlag0 : 1;
+        };
+    };
     // 0x12A8: second flag word
-    unsigned int mFlagB31 : 1; // inferred: set by fn_8014C540 when a hit has flag 2 (setting m294 clear); vf5C then always counts the hit as a combo
-    unsigned int mFlagB30 : 1; // inferred: same, setting m294 set
-    unsigned int mFlagB29 : 1; // inferred: set when the damage sphere is created (vf50)
-    unsigned int mFlagB28 : 1;
-    unsigned int mFlagB27 : 1; // inferred: "HAIR_BACK_CONTROL", enables the "hair_b" hook (fn_80148CC4)
-    unsigned int mFlagB26 : 1;
-    unsigned int mFlagB25 : 1; // inferred: "USE_MAP_BRIGHTNESS"
-    unsigned int mFlagB24 : 1; // inferred: set by fn_80145334 when the magic effect is shown
-    unsigned int mFlagB23 : 1;
-    unsigned int mFlagB22 : 1;
-    unsigned int mFlagB21 : 1; // inferred: set when the shield parts m678/m67C are created (fn_8014F698)
-    unsigned int mFlagB20 : 1;
-    unsigned int mFlagB19 : 1;
-    unsigned int mFlagB18 : 1;
-    unsigned int mFlagB17 : 1; // inferred: tested by vf34 for the player
-    unsigned int mFlagB16 : 1; // inferred: doubles the number of linked characters (mFE8)
-    unsigned int mFlagB15 : 1;
-    unsigned int mFlagB14 : 1;
-    unsigned int mFlagB13 : 1;
-    unsigned int mFlagB12 : 1; // inferred: calls vf28 every frame (fn_80145334)
-    unsigned int mFlagB11 : 1;
-    unsigned int mFlagB10 : 1;
-    unsigned int mFlagB9 : 1;
-    unsigned int mFlagB8 : 1; // inferred: cleared by fn_8016034C (end of a magic)
-    unsigned int mFlagB7 : 1;
-    unsigned int mFlagB6 : 1;
-    unsigned int mFlagB5 : 1; // inferred: keeps the left weapon on the identity offset (fn_8014EF48)
-    unsigned int mFlagB4 : 1;
-    unsigned int mFlagB3 : 1; // inferred: never hidden by distance (fn_80145334)
-    unsigned int mFlagB2 : 1; // inferred: forces mFlag6 (fn_80155DAC)
-    unsigned int mFlagB1 : 1; // inferred: set by fn_8017C7F8 (motion mode 4 instead of 1)
-    unsigned int mFlagB0 : 1;
+    union {
+        unsigned int mFlagsB_unk; // inferred: name invented
+        struct {
+            unsigned int mFlagB31 : 1; // inferred: set by fn_8014C540 when a hit has flag 2 (setting m294 clear); vf5C then always counts the hit as a combo
+            unsigned int mFlagB30 : 1; // inferred: same, setting m294 set
+            unsigned int mFlagB29 : 1; // inferred: set when the damage sphere is created (vf50)
+            unsigned int mFlagB28 : 1;
+            unsigned int mFlagB27 : 1; // inferred: "HAIR_BACK_CONTROL", enables the "hair_b" hook (fn_80148CC4)
+            unsigned int mFlagB26 : 1;
+            unsigned int mFlagB25 : 1; // inferred: "USE_MAP_BRIGHTNESS"
+            unsigned int mFlagB24 : 1; // inferred: set by fn_80145334 when the magic effect is shown
+            unsigned int mFlagB23 : 1;
+            unsigned int mFlagB22 : 1;
+            unsigned int mFlagB21 : 1; // inferred: set when the shield parts m678/m67C are created (fn_8014F698)
+            unsigned int mFlagB20 : 1;
+            unsigned int mFlagB19 : 1;
+            unsigned int mFlagB18 : 1;
+            unsigned int mFlagB17 : 1; // inferred: tested by vf34 for the player
+            unsigned int mFlagB16 : 1; // inferred: doubles the number of linked characters (mFE8)
+            unsigned int mFlagB15 : 1;
+            unsigned int mFlagB14 : 1;
+            unsigned int mFlagB13 : 1;
+            unsigned int mFlagB12 : 1; // inferred: calls vf28 every frame (fn_80145334)
+            unsigned int mFlagB11 : 1;
+            unsigned int mFlagB10 : 1;
+            unsigned int mFlagB9 : 1;
+            unsigned int mFlagB8 : 1; // inferred: cleared by fn_8016034C (end of a magic)
+            unsigned int mFlagB7 : 1;
+            unsigned int mFlagB6 : 1;
+            unsigned int mFlagB5 : 1; // inferred: keeps the left weapon on the identity offset (fn_8014EF48)
+            unsigned int mFlagB4 : 1;
+            unsigned int mFlagB3 : 1; // inferred: never hidden by distance (fn_80145334)
+            unsigned int mFlagB2 : 1; // inferred: forces mFlag6 (fn_80155DAC)
+            unsigned int mFlagB1 : 1; // inferred: set by fn_8017C7F8 (motion mode 4 instead of 1)
+            unsigned int mFlagB0 : 1;
+        };
+    };
     int m12AC;
     int m12B0;
     int m12B4;

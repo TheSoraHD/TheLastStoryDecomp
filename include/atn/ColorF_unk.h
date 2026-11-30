@@ -7,6 +7,15 @@
 #include "atn/Material_unk.h"
 
 struct ColorF_unk {
+    ColorF_unk() {}
+    ColorF_unk(float r_, float g_, float b_, float a_) : r(r_), g(g_), b(b_), a(a_) {}
+    // inferred: color 0xAARRGGBB (game/CharaTask, game/ColliAttrManager)
+    ColorF_unk(unsigned int argb) {
+        r = (1.0f / 255.0f) * (float)((argb >> 16) & 0xFF);
+        g = (1.0f / 255.0f) * (float)((argb >> 8) & 0xFF);
+        b = (1.0f / 255.0f) * (float)(argb & 0xFF);
+        a = (1.0f / 255.0f) * (float)(argb >> 24);
+    }
     // inferred: weak copy 0x8000DD14 (Event/Puppeteer_CharaTask)
     ColorF_unk(const GXColor& c) {
         r = c.r / 255.0f;

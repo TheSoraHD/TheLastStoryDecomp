@@ -9,13 +9,8 @@
 extern "C" int fn_8006969C(); // inferred: nonzero when the data must be byte swapped
 
 #include "atn/XsfCurveSet_unk.h"
+#include "atn/XsfFile_unk.h"
 
-// inferred: chunk header
-struct XsfChunk_unk {
-    unsigned int mSize;
-    unsigned short mType;  // 0x04
-    unsigned short mFlags; // 0x06
-};
 
 // inferred: byte swap written with the rlwimi intrinsic (slwi + three rlwimi in the original)
 static inline unsigned int __Swap32_unk(unsigned int x) {
@@ -83,19 +78,6 @@ extern "C" void fn_805BEA34(void* self, unsigned int* chunk, XsfCurveSet_unk* cu
 static const char sMagic[] = "XSF@";
 static const char sMagicSwapped[] = "@FSX";
 
-// inferred: header check of an XSF file
-class XsfFile_unk {
-public:
-    XsfFile_unk(void* data);
-    ~XsfFile_unk();
-    void fn_805BEB54();
-
-    unsigned int* mData; // 0x00
-    void* m04;
-    int mValid;          // 0x08
-    int mSwapped;        // 0x0C
-    XsfChunk_unk* mFirst; // 0x10
-};
 
 XsfFile_unk::XsfFile_unk(void* data) {
     mData = (unsigned int*)data;
@@ -135,21 +117,6 @@ void XsfFile_unk::fn_805BEB54() {
     mFirst = (XsfChunk_unk*)(mData + 1);
 }
 
-// inferred: position in the chunk list
-class XsfIter_unk {
-public:
-    static bool IsValid(XsfChunk_unk* p) { return p != 0 && p->mSize != 0; }
-    static unsigned short GetType(XsfChunk_unk* p) { return p != 0 ? p->mType : 0; }
-    static unsigned int GetSize(XsfChunk_unk* p) { return p != 0 ? p->mSize : 0; }
-
-    void fn_805BEC68(XsfChunk_unk* p);
-    int fn_805BEC70();
-    XsfChunk_unk* fn_805BECA0();
-    XsfChunk_unk* fn_805BED50();
-    int fn_805BEE04();
-
-    XsfChunk_unk* mChunk;
-};
 
 void XsfIter_unk::fn_805BEC68(XsfChunk_unk* p) {
     mChunk = p;
@@ -285,8 +252,8 @@ float XsfCurveSet_unk::fn_805BF214(float time, Channel_unk* channel) {
     XsfCurvePoint_unk a(t0, v0, prev->mValue.second.mOutX, prev->mValue.second.mOutY);
     XsfCurvePoint_unk b(t1, v1, next->mValue.second.mInX, next->mValue.second.mInY);
     CurveSegment_unk seg;
-    fn_80507790(&seg, time, &a.mX, &b.mX, 1);
-    return fn_805077F0(&seg);
+    seg.fn_80507790(time, &a.mX, &b.mX, 1);
+    return seg.fn_805077F0();
 }
 
 void XsfCurveSet_unk::fn_805BF410(float time, float* out, int x, int y, int z) {

@@ -68,35 +68,34 @@ D2A_MessageTable_unk::~D2A_MessageTable_unk() {
     }
 }
 
-extern "C" void fn_801F36C8(D2A_MessageTable_unk* table, const wchar_t* text, int length);
 
 // inferred: loads the table; `wait` loads synchronously (the text is then not read here)
-extern "C" void fn_801F35B4(D2A_MessageTable_unk* table, const char* path, int wait) {
+void D2A_MessageTable_unk::fn_801F35B4(const char* path, int wait) {
     if (wait != 0) {
-        table->mLoader.fn_80473FCC(path);
-        if (table->mLoader.fn_80470580() != 0) {
-            table->mState = 2;
+        this->mLoader.fn_80473FCC(path);
+        if (this->mLoader.fn_80470580() != 0) {
+            this->mState = 2;
         } else {
-            table->mState = 0;
+            this->mState = 0;
         }
     } else {
-        table->mState = 1;
-        table->mLoader.vf0C(path);
+        this->mState = 1;
+        this->mLoader.vf0C(path);
     }
 }
 
 // inferred: reads the table when its file is loaded; nonzero while loading
-extern "C" int fn_801F362C(D2A_MessageTable_unk* table) {
-    if (table->mState == 1) {
-        if (table->mLoader.fn_80473F50() != 0) {
+int D2A_MessageTable_unk::fn_801F362C() {
+    if (this->mState == 1) {
+        if (this->mLoader.fn_80473F50() != 0) {
             return 1;
         }
-        if (table->mLoader.fn_80470580() != 0) {
-            unsigned int length = (unsigned int)table->mLoader.fn_8047059C() / 2;
-            fn_801F36C8(table, (const wchar_t*)table->mLoader.fn_80470580(), length - 1);
+        if (this->mLoader.fn_80470580() != 0) {
+            unsigned int length = (unsigned int)this->mLoader.fn_8047059C() / 2;
+            fn_801F36C8((const wchar_t*)this->mLoader.fn_80470580(), length - 1);
         }
-        table->mLoader.fn_80473F88();
-        table->mState = 2;
+        this->mLoader.fn_80473F88();
+        this->mState = 2;
     }
     return 0;
 }
@@ -106,11 +105,11 @@ extern "C" int fn_801F362C(D2A_MessageTable_unk* table) {
 // The CsvU address is in a saved register as in the original (empty ~CsvBase())
 // inferred: reads the CSV text (two header lines, then "id,text"; '#', ';' and empty lines are
 // skipped) into one buffer of texts
-extern "C" void fn_801F36C8(D2A_MessageTable_unk* table, const wchar_t* text, int length) {
-    table->mEntries.Clear();
-    if (table->mText != 0) {
-        delete[] table->mText;
-        table->mText = 0;
+void D2A_MessageTable_unk::fn_801F36C8(const wchar_t* text, int length) {
+    this->mEntries.Clear();
+    if (this->mText != 0) {
+        delete[] this->mText;
+        this->mText = 0;
     }
     std::vector<D2A_TextLine_unk> lines;
     int total = 0;
@@ -128,22 +127,22 @@ extern "C" void fn_801F36C8(D2A_MessageTable_unk* table, const wchar_t* text, in
         total += line.mText.size() + 1;
         lines.push_back(line);
     } while (csv.fn_8005BBF8());
-    table->mEntries.Alloc(lines.size());
-    table->mText = new ((MemoryTag)8, "", "", 0) wchar_t[total];
+    this->mEntries.Alloc(lines.size());
+    this->mText = new ((MemoryTag)8, "", "", 0) wchar_t[total];
     int pos = 0;
-    for (unsigned int i = 0; i < table->mEntries.mCount; i++) {
-        table->mEntries.mEntries[i].mId = lines[i].mId;
-        table->mEntries.mEntries[i].mText = table->mText + pos;
-        wcscpy(table->mText + pos, lines[i].mText.c_str());
+    for (unsigned int i = 0; i < this->mEntries.mCount; i++) {
+        this->mEntries.mEntries[i].mId = lines[i].mId;
+        this->mEntries.mEntries[i].mText = this->mText + pos;
+        wcscpy(this->mText + pos, lines[i].mText.c_str());
         pos += lines[i].mText.size() + 1;
     }
 }
 
 // inferred: copies the text of `id` to `out`; 0 if there is none
-extern "C" int fn_801F3E20(D2A_MessageTable_unk* table, std::basic_string<wchar_t>* out, unsigned int id) {
-    for (unsigned int i = 0; i < table->mEntries.mCount; i++) {
-        if (id == table->mEntries.mEntries[i].mId) {
-            *out = table->mEntries.mEntries[i].mText;
+int D2A_MessageTable_unk::fn_801F3E20(std::basic_string<wchar_t>* out, unsigned int id) {
+    for (unsigned int i = 0; i < this->mEntries.mCount; i++) {
+        if (id == this->mEntries.mEntries[i].mId) {
+            *out = this->mEntries.mEntries[i].mText;
             return 1;
         }
     }

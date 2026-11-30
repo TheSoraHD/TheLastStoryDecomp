@@ -6,7 +6,6 @@
 
 extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet/skill data by id
 extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
-extern "C" int fn_804444E8(void* items, int id);       // inferred: number of items `id` owned
 
 #include "game/CharaTask.h"
 
@@ -79,7 +78,7 @@ void Gun::vf14() {
         switch (menu->m4C[menu->m150]) {
         case 0x70:
             arrow = 0;
-            if (Inventory::instance_ != 0 && fn_804444E8(Inventory::instance_, 0x70) > 0) {
+            if (Inventory::instance_ != 0 && (Inventory::instance_)->fn_804444E8(0x70) > 0) {
                 arrow = 1;
             }
             show = 0;

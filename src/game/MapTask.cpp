@@ -1,4 +1,5 @@
 #include "game/MapTask.h"
+#include "atn/AABB_unk.h"
 #include "game/GameTask.h"
 #include "game/GameConfig_unk.h"
 #include "game/MapInstance_unk.h"
@@ -435,10 +436,9 @@ void MapTask::vf10() {
 }
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
-extern "C" void fn_8006FE08(const atn::AABB_unk* box, unsigned int color); // inferred: draws a box (debug)
 void MapTask::vf14() {
     if (lbl_8087F0A8->mDrawMapBounds != 0) {
-        fn_8006FE08(&mBox, 0xFF00FFFFu);
+        mBox.fn_8006FE08(0xFF00FFFFu);
     }
 }
 

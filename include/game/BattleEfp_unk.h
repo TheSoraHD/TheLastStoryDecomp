@@ -7,6 +7,7 @@
 #include "db/BattleEffSeTable_unk.h"
 // inferred: loaded resources of one row (0x48 bytes)
 struct BattleEfpEntry_unk {
+    void fn_800EF3EC();
     BattleEfpEntry_unk() : mData(0), mLoaded(0) {}
 
     // inferred: nonzero while one of the resources is loading

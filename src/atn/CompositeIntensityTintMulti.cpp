@@ -55,34 +55,6 @@ namespace atn {
 // atn::Color4f_unk is atn::Color (atn/Color.h)
 
 
-// inferred: cache of composed textures (an MSL std::list in a function-level static; names invented)
-struct CompositeCacheNode_unk {
-    CompositeCacheNode_unk* mPrev;
-    CompositeCacheNode_unk* mNext;
-};
-struct CompositeCacheList_unk {
-    CompositeCacheList_unk() {
-        CompositeCacheList_unk* self = this;
-        self->mSize = 0;
-        CompositeCacheNode_unk* tail = &self->mTail;
-        tail->mNext = tail;
-        tail->mPrev = tail;
-    }
-    unsigned int mSize;
-    CompositeCacheNode_unk mTail;
-};
-class CompositeCache_unk {
-public:
-    ~CompositeCache_unk(); // 0x800D8568
-    CompositeCacheEntry_unk* fn_800D8624(const char* base, const CompositeLayerDesc_unk* layers, int count);
-    CompositeCacheEntry_unk* fn_800D8698(const char* base, const CompositeLayerDesc_unk* layers, int count);
-    static CompositeCache_unk& Get_unk() {
-        static CompositeCache_unk sCache;
-        return sCache;
-    }
-
-    CompositeCacheList_unk mList;
-};
 
 // Reference to a cache entry and compositor interface: atn/TextureCompositor_unk.h. The handle's
 // constructor, AddRef_unk and Release_unk are plain functions of this file (Model.cpp calls them out of

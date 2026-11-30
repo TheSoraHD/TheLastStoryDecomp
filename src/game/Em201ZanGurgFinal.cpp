@@ -70,7 +70,6 @@ extern "C" void fn_8003EA3C(DamageResult_unk* result, HitInfo_unk* data, CharaTa
                             unsigned int flags, const HitParam_unk* param, int arg, int arg2);
 // inferred: item manager (Inventory::instance_)
 extern "C" int fn_80206BE4(void* item); // inferred: item id
-extern "C" void fn_8044D104(void* mgr, int kind, int id, int arg, int chara);
 extern "C" int fn_80219558(int id); // inferred: party member kind of a character id
 
 // inferred: small inline helpers whose weak copies are emitted in this file (other files call them by these
@@ -116,7 +115,7 @@ extern "C" inline atn::Matrix3x4* fn_80266154(atn::Model* model) {
     return (atn::Matrix3x4*)model->mMtx.m;
 }
 extern "C" inline atn::Model* fn_8026615C(chr::CharaPart_unk* part) {
-    return (atn::Model*)part->m010;
+    return (atn::Model*)&part->mModel;
 }
 extern "C" inline atn::Vector3* fn_80266164(GameCamera* input) {
     return (atn::Vector3*)&input->mTarget.m00;
@@ -2293,12 +2292,12 @@ inline float ZanMaxScale_unk(const atn::Matrix3x4& mtx) {
 }
 // inferred: puts the shield model on a node matrix (name invented)
 inline void SetShieldMtx_unk(chr::CharaPart_unk* part, const atn::Matrix3x4& m) {
-    atn::Model* model = (atn::Model*)part->m010;
+    atn::Model* model = (atn::Model*)&part->mModel;
     __MtxCopy(model->mMtx.m, m.m);
     model->m54 = ZanMaxScale_unk(m);
 }
 inline atn::Matrix3x4& ShieldMtx_unk(chr::CharaPart_unk* part) {
-    return *(atn::Matrix3x4*)((atn::Model*)part->m010)->mMtx.m;
+    return *(atn::Matrix3x4*)((atn::Model*)&part->mModel)->mMtx.m;
 }
 
 // NONMATCHING: stack layout of the temporaries and the scale helper (f0/f8 of the column loads); logic follows
@@ -2392,7 +2391,7 @@ struct ZanUIHint_unk : public GameUIElem1C_unk {
 // inferred: the leader takes the shield (names invented)
 inline void TakeShield_unk(Em201ZanGurgFinal* z, CharaTask* leader) {
     WeaponParamEntry_unk* data = (WeaponParamEntry_unk*)z->m1624->m274;
-    fn_8044D104(Inventory::instance_, data->mKind, data->mId, 0, leader->m50);
+    (Inventory::instance_)->fn_8044D104(data->mKind, data->mId, 0, leader->m50);
     chr::CharaPart_unk* old = leader->mParts.mData[1];
     fn_80044E0C(old, 1);
     leader->mParts.mData[1] = z->m1624;
@@ -2573,7 +2572,7 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
         break;
     }
     }
-    ((atn::Model*)m1624->m010)->CalcMatrixStack(0, atn::ModelNodeCallback_unk());
+    ((atn::Model*)&m1624->mModel)->CalcMatrixStack(0, atn::ModelNodeCallback_unk());
 }
 
 // inferred: local copy helper (one more inline level: dst/src registers of the original in the __VecCopy)

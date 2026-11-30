@@ -1,4 +1,5 @@
 #include "game/GameTask.h"
+#include "atn/Font_unk.h"
 #include "game/CrowdManager.h"
 #include "game/AiTarget.h"
 #include "game/GameVoice.h"
@@ -126,7 +127,6 @@ namespace atn {
 class Font_unk;
 }
 extern "C" atn::Font_unk* lbl_8087EEC8; // inferred: font
-extern "C" void fn_8006F2F0(void* font, wchar_t* dst, const char* src, int n); // inferred: to wide characters
 extern "C" int sprintf(char* dst, const char* format, ...);
 
 // inferred: float colour (names invented)
@@ -174,17 +174,17 @@ void CrowdManager::vf14() {
             if (screen.z > 0.0f && screen.z < 1.0f) {
                 float y = screen.y;
                 sprintf(text, "Point: %3d to %3d", walker->mPoint, walker->mDest);
-                fn_8006F2F0(lbl_8087EEC8, wtext, text, 256);
+                lbl_8087EEC8->fn_8006F2F0(wtext, text, 256);
                 lbl_8087EEB0->fn_80061824(screen.x, y, 0.0f, 12.0f, 12.0f, 0.0f, 0.0f, 0.0f, wtext, 0xAFFFFFFF, 1, 1, 0,
                                           0, 0xFF000000);
                 y += 12.0f;
                 sprintf(text, "Unit %d, Chara %d", walker->mGroup, mDesc->mGroups[walker->mGroup].mChara);
-                fn_8006F2F0(lbl_8087EEC8, wtext, text, 256);
+                lbl_8087EEC8->fn_8006F2F0(wtext, text, 256);
                 lbl_8087EEB0->fn_80061824(screen.x, y, 0.0f, 12.0f, 12.0f, 0.0f, 0.0f, 0.0f, wtext, 0xAFFFFFFF, 1, 1, 0,
                                           0, 0xFF000000);
                 y += 12.0f;
                 sprintf(text, "DPos: %3.3f, %3.3f, %3.3f", walker->mNext.x, walker->mNext.y, walker->mNext.z);
-                fn_8006F2F0(lbl_8087EEC8, wtext, text, 256);
+                lbl_8087EEC8->fn_8006F2F0(wtext, text, 256);
                 lbl_8087EEB0->fn_80061824(screen.x, y, 0.0f, 12.0f, 12.0f, 0.0f, 0.0f, 0.0f, wtext, 0xAFFFFFFF, 1, 1, 0,
                                           0, 0xFF000000);
             }

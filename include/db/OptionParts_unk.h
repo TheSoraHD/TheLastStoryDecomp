@@ -43,6 +43,10 @@ struct OptionHide_unk {
 
 // inferred: option parts of a costume (0x10E0 bytes, member of the equipment at 0x80564340)
 struct OptionParts_unk {
+    void fn_8020C5D4(const char*, int);
+    int fn_8020D608(unsigned int);
+    void fn_8020DE0C(const char*);
+
     OptionPart_unk mParts[16];     // 0x000
     OptionColor_unk mColors[24];   // 0x440
     OptionHide_unk mHides[8];      // 0xC20
@@ -61,7 +65,6 @@ struct OptionParts_unk {
 };
 
 // inferred: index of the option part with the hash of a name, -1 if none
-extern "C" int fn_8020D608(OptionParts_unk* parts, unsigned int hash);
 
 #include "atn/WFixedString_unk.h"
 

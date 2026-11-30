@@ -2,6 +2,7 @@
 // fade out and shutdown, return to the Wii menu, idle timer). The ReplayBuffer members before it are at the
 // end of game/ReplayBuffer.cpp.
 #include "game/GameConfig_unk.h"
+#include "atn/NandManager.h"
 #include "atn/FadeCommon.h"
 #include "atn/SequenceControl.h"
 #include "atn/Memory.h"
@@ -27,7 +28,6 @@ namespace atn {
 class NandManager;
 }
 extern "C" atn::NandManager* lbl_8087EF68; // inferred: save manager
-extern "C" int fn_800A4228(void* obj, int* out); // inferred: nonzero while saving
 struct Pad_unk;
 extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
 extern "C" bool fn_800A5920(void* pad, int port, int all); // inferred: a button was pressed
@@ -140,7 +140,7 @@ void ResetShutdown::fn_80570CF8() {
         }
     }
     if (mShutdown != 0) {
-        if (mPower != 0 && mWait != 0 && fn_800A4228(lbl_8087EF68, &out) == 0) {
+        if (mPower != 0 && mWait != 0 && lbl_8087EF68->fn_800A4228(&out) == 0) {
             OSRestart(0);
         }
         return;
@@ -160,7 +160,7 @@ void ResetShutdown::fn_80570CF8() {
                 return;
             }
         }
-        if (lbl_8087EF68 != 0 && fn_800A4228(lbl_8087EF68, &out) != 0) {
+        if (lbl_8087EF68 != 0 && lbl_8087EF68->fn_800A4228(&out) != 0) {
             return;
         }
         VISetPreRetraceCallback(0);
@@ -183,7 +183,7 @@ void ResetShutdown::fn_80570CF8() {
     if (mPower != 0) {
         if (HomeButtonMenu::sInstance != 0 && HomeButtonMenu::sInstance->m84 >= 1 && HomeButtonMenu::sInstance->m84 <= 2) {
             if (mWait != 0) {
-                if (fn_800A4228(lbl_8087EF68, &out) == 0) {
+                if (lbl_8087EF68->fn_800A4228(&out) == 0) {
                     OSRestart(0);
                 }
             } else {
@@ -198,7 +198,7 @@ void ResetShutdown::fn_80570CF8() {
         }
     } else if (mToMenu != 0) {
         if (mWait != 0) {
-            if (fn_800A4228(lbl_8087EF68, &out) == 0) {
+            if (lbl_8087EF68->fn_800A4228(&out) == 0) {
                 OSReturnToMenu();
             }
         } else {

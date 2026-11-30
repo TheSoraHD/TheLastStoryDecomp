@@ -15,13 +15,7 @@ class Scene;
 }
 struct DrawArray_unk;
 
-// inferred: callbacks around the drawing of a mesh (InstCallback_unk of atn/ModelInstance.cpp)
-struct DrawCallback_unk {
-    void (*mFunc1)(void*, void*);
-    void (*mFunc2)(void*, void*);
-    void* mArg1;
-    void* mArg2;
-};
+#include "atn/DrawCallback_unk.h"
 
 // inferred: the colour of a draw is an atn::Color (Model passes its m40; copies through Color's copy
 // constructor, lfs/stfs, in fn_8009D58C)
@@ -50,6 +44,7 @@ struct DrawCmd_unk {
 };
 
 struct DrawSortKey_unk {
+    void fn_800BECF0(unsigned int);
     DrawSortKey_unk() {}
     DrawSortKey_unk(int key, int index) : mKey(key), mIndex(index) {}
     int mKey;

@@ -1,6 +1,8 @@
 // atn::Model / atn::ModelBase (0x800899DC-0x8009A5CC). Written in the order of the .dol; the
 // functions not written yet are missing from this file (the unit is not linked).
 #include "atn/MotionSlot_unk.h"
+#include "atn/Camera_unk.h"
+#include "atn/GraphicsDevice.h"
 #include "atn/Model_unk.h"
 #include "atn/Material_unk.h"
 #include "atn/LH_Motion.h"
@@ -47,7 +49,6 @@ namespace atn { struct ModelBase; }
 extern "C" void fn_8008BD10(atn::ModelBase* model); // inferred: creates the materials (a ModelBase member in the original)
 extern "C" ShaderManager_unk* lbl_8087EFE0; // inferred: shader manager
 extern "C" int fn_80476204(atn::LH_Model* model); // inferred: the model keeps the material flags
-extern "C" atn::AABB_unk fn_80070B60(const atn::AABB_unk* box, float scale); // inferred: scales a box
 
 // inferred: empty asserts of the release build (they keep fn_80091684 and fn_80095300 over the inline
 // budget, as in the original); name invented
@@ -95,7 +96,6 @@ extern "C" void fn_800910D4(atn::Matrix3x4** out, const atn::Matrix3x4* mats, co
 
 #include "atn/MotionCmd_unk.h"
 #include "atn/DebugMessages_unk.h"
-extern "C" void fn_800A0A68(atn::MotionCmd_unk* cmd, atn::Model* model, const atn::LH_Motion* src); // inferred: copies
 extern "C" float fn_800A08D4(atn::LH_Motion* motion); // inferred: length of the motion
 
 namespace atn {
@@ -244,13 +244,13 @@ void NewNodePoses_unk() {
 // order of m20C and m210)
 ModelBase::ModelBase(unsigned int flags)
     : mFlags(flags), m40(1.0f, 1.0f, 1.0f, 1.0f), m50(0), m54(1.0f), m58(0), m5C(0), m94(6), m98(0.0f), m134(0),
-      m138(0), m14C(1.0f), m150(1.0f), m154(0.0f), m158(1.0f), m15C(0), m160(0), m1DC(0), m1E0(0), m1F0(0), m1F4(0),
-      m1F8(0), m1FC(0), m208(0), m20C_31_24(0), m20C_23_16(1), m20C_15_8(0), m20C_7(0), mFlag6_unk(1), mFlag5_unk(0),
+      m138(0), m14C(1.0f), m150(1.0f), m154(0.0f), m158(1.0f), m15C(0), m160(0), m1DC(0), m1E0(0), mCallback(),
+      m208(0), m20C_31_24(0), m20C_23_16(1), m20C_15_8(0), m20C_7(0), mFlag6_unk(1), mFlag5_unk(0),
       mFlag4_unk(0), mFlag3_unk(0), mFlag2_unk(0), mFlag1_unk(0), m20C_0(0) {
-    m9C.x = 0.0f;
-    m9C.y = 0.0f;
-    m9C.z = 0.0f;
-    mA8 = 0.0f;
+    mSphere.mCenter.x = 0.0f;
+    mSphere.mCenter.y = 0.0f;
+    mSphere.mCenter.z = 0.0f;
+    mSphere.mRadius = 0.0f;
     mAC = 1.0f;
     mB0 = -1;
     mB4 = -1;
@@ -784,12 +784,11 @@ void ModelBase::fn_8008C950() {
     }
     m90 = fn_80476130(&lod->mHandle);
     res = (Res_unk*)lod->m08;
-    m9C = (res->GetMax_unk() + res->GetMin_unk()) * 0.5f;
-    mA8 = (res->GetMax_unk() - res->GetMin_unk()).Length_unk() * 0.5f;
+    mSphere.mCenter = (res->GetMax_unk() + res->GetMin_unk()) * 0.5f;
+    mSphere.mRadius = (res->GetMax_unk() - res->GetMin_unk()).Length_unk() * 0.5f;
     CalcMatrixStack(0, ModelNodeCallback_unk());
 }
 
-extern "C" void fn_8006FEBC(AABB_unk* screen, const AABB_unk* box); // inferred: screen rectangle of a box (atn/Geometry_unk.cpp)
 
 // inferred: the occlusion data of the model needs no test (flag 2, no occlusion data, or ready), as in
 // fn_8008CD60; name invented
@@ -961,11 +960,11 @@ static inline int IsVisible_unk(const AABBTree::Handle& handle) {
 void ModelBase::fn_8008D78C(RenderManager* view) {
     Sphere sphere = GetModel_unk()->fn_80094F98();
     mFlag6_unk = IsVisible_unk(m200);
-    if (mFlag6_unk && !fn_8004FF58(&view->mCamera.mFrustum, &sphere)) {
+    if (mFlag6_unk && !view->mCamera.mFrustum.fn_8004FF58(&sphere)) {
         mFlag6_unk = 0;
         if (mFlag5_unk && mFlag4_unk) {
             Sphere shadow = ShadowSphere_unk(this);
-            if (fn_8004FF58(&view->mCamera.mFrustum, &shadow)) {
+            if (view->mCamera.mFrustum.fn_8004FF58(&shadow)) {
                 mFlag6_unk = 1;
             }
         }
@@ -987,7 +986,7 @@ void ModelBase::fn_8008D78C(RenderManager* view) {
         } else {
             AABB_unk box = GetModel_unk()->fn_80095300();
             AABB_unk screen;
-            fn_8006FEBC(&screen, &box);
+            screen.fn_8006FEBC(&box);
             if ((screen.mMax.x - screen.mMin.x) * (screen.mMax.y - screen.mMin.y) <
                 lbl_8087EFA8->m1F0 * lbl_8087EFA8->m1F0) {
                 mFlag6_unk = 0;
@@ -1003,7 +1002,7 @@ void ModelBase::fn_8008D78C(RenderManager* view) {
             Vector3 center = sphere.mCenter;
             PSMTXMultVec(scene->mReflect.m, &center, &center);
             Sphere mirrored(center, sphere.mRadius);
-            if (fn_8004FF58(&view->mCamera.mFrustum, &mirrored)) {
+            if (view->mCamera.mFrustum.fn_8004FF58(&mirrored)) {
                 mFlag6_unk = 1;
             }
         }
@@ -1058,7 +1057,6 @@ namespace atn {
 struct GraphicsDevice_unk;
 }
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device (include/atn/GraphicsDevice.h)
-extern "C" void fn_80076760(atn::GraphicsDevice_unk* device, int state, int value); // inferred: render state
 extern "C" unsigned short* fn_804761CC(atn::LH_Model* model); // inferred: nodes to draw (atn/LH_Model.cpp)
 extern "C" int fn_804761E8(atn::LH_Model* model);             // inferred: number of nodes to draw
 
@@ -1126,7 +1124,7 @@ void ModelBase::fn_8008E818(RenderManager* view) {
         matRemap = &m15C->m08[m50];
     }
     Sphere sphere = GetModel_unk()->fn_80094F98();
-    DrawCallback_unk cb = *(DrawCallback_unk*)&m1F0;
+    DrawCallback_unk cb = mCallback;
     DrawEntry_unk entry(&lod->mHandle, (Mtx*)mtx, (Mtx*)m58, (int)mtx->mNodes.mData, (DrawColor_unk*)&m40,
                         (DrawMaterials_unk*)mats, (DrawRemap_unk*)matRemap, &sphere, remap, mFlags,
                         m1DC != 0 ? m1DC : RenderManager::instance_->mScene,
@@ -1154,9 +1152,9 @@ void ModelBase::fn_8008E818(RenderManager* view) {
         entry.m00 = 4;
     } else if (pass == 0) {
         if ((mFlags & 0x80) == 0x80) {
-            fn_80076760(lbl_8087EEE0, 6, 2);
+            lbl_8087EEE0->fn_80076760(6, 2);
         } else {
-            fn_80076760(lbl_8087EEE0, 6, 1);
+            lbl_8087EEE0->fn_80076760(6, 1);
         }
     }
     fn_8009B93C(&entry);
@@ -1192,9 +1190,9 @@ extern "C" void fn_8008EEDC(atn::ModelBase* model, const atn::ModelBase::NodeRes
             sphere.mRadius = PSVECMag(&d) * 0.5f;
             sphere.mRadius *= model->mAC;
             PSMTXMultVec(model->mMtx.mNodes.mData[node->m18].m, &sphere.mCenter, &sphere.mCenter);
-            if (fn_8004FF58(frustum, &sphere)) {
+            if (frustum->fn_8004FF58(&sphere)) {
                 AABB_unk box(node->m58, node->m64);
-                AABB_unk scaled = fn_80070B60(&box, model->mAC);
+                AABB_unk scaled = box.fn_80070B60(model->mAC);
                 AABB_unk world = fn_8008F5F8(scaled, model->mMtx.mNodes.mData[node->m18]);
                 AABB_unk merged = out->Merge_unk(world);
                 out->mMin = merged.mMin;
@@ -1261,7 +1259,7 @@ int ModelBase::vf14(const Matrix3x4* view, const Vector3* pos, const Frustum_unk
     } else {
         sphere = GetModel_unk()->fn_80094F98();
     }
-    if (!fn_8004FF58(frustum, &sphere)) {
+    if (!frustum->fn_8004FF58(&sphere)) {
         return 0;
     }
     if ((*pos - sphere.mCenter).Length_unk() > lbl_8087EFA8->m104.mCullDist) {
@@ -2328,11 +2326,11 @@ Model::Sphere_unk Model::fn_80094F98() {
         }
     }
     float scale = m54 * mAC;
-    Vector3 center = m9C;
+    Vector3 center = mSphere.mCenter;
     PSMTXMultVec(mtx.m, &center, &center);
     Sphere_unk sphere;
     sphere.mCenter = center;
-    sphere.mRadius = mA8 * scale;
+    sphere.mRadius = mSphere.mRadius * scale;
     return sphere;
 }
 
@@ -2350,11 +2348,11 @@ AABB_unk Model::fn_80095300() {
         if (mB4 >= 0) {
             n = mB0;
             Matrix3x4 m0 = MulMtx_unk(inv[n], mtx->mNodes[n]);
-            AABB_unk a = fn_80070B60(&box, mAC);
+            AABB_unk a = box.fn_80070B60(mAC);
             a = fn_8008F5F8(a, m0);
             n = mB4;
             Matrix3x4 m1 = MulMtx_unk(inv[n], mtx->mNodes[n]);
-            AABB_unk b = fn_80070B60(&box, mAC);
+            AABB_unk b = box.fn_80070B60(mAC);
             b = fn_8008F5F8(b, m1);
             box = a.Merge_unk(b);
             return box;
@@ -2362,7 +2360,7 @@ AABB_unk Model::fn_80095300() {
         n = mB0;
         world = MulMtx_unk(inv[n], mtx->mNodes[n]);
     }
-    box = fn_80070B60(&box, mAC);
+    box = box.fn_80070B60(mAC);
     box = fn_8008F5F8(box, world);
     return box;
 }
@@ -2428,12 +2426,12 @@ void Model::fn_80095D44(int node, int parent) {
     mB4 = parent;
     if (node >= 0) {
         if (parent >= 0) {
-            m9C -= (((const Matrix3x4*)GetNodeMtx_unk(node))->GetTrans_unk() +
+            mSphere.mCenter -= (((const Matrix3x4*)GetNodeMtx_unk(node))->GetTrans_unk() +
                     ((const Matrix3x4*)GetNodeMtx_unk(parent))->GetTrans_unk()) *
                        0.5f -
                    mMtx.GetTrans_unk();
         } else {
-            m9C -= ((const Matrix3x4*)GetNodeMtx_unk(node))->GetTrans_unk() - mMtx.GetTrans_unk();
+            mSphere.mCenter -= ((const Matrix3x4*)GetNodeMtx_unk(node))->GetTrans_unk() - mMtx.GetTrans_unk();
         }
     }
 }
@@ -2510,11 +2508,11 @@ void Model::fn_800973C0(CsvTab* csv) {
         int type = fn_800DC12C(csv->fn_8005B9CC());
         if (type == 0) {
             PBoneInterface* bone = new ((MemoryTag)6, "", "", 0) PBoneBasic;
-            bone->vf1C((PBoneModel_unk*)this, csv);
+            bone->vf1C(this, csv);
             PushBone_unk(this, bone);
         } else if (type == 1) {
             PBoneInterface* bone = new ((MemoryTag)6, "", "", 0) PBoneOutForce;
-            bone->vf1C((PBoneModel_unk*)this, csv);
+            bone->vf1C(this, csv);
             PushBone_unk(this, bone);
         }
     }
@@ -2568,7 +2566,7 @@ void Model::vf24() {
     if ((mFlags & 1) != 1) {
         m354.Resize_unk(m224.mSize, 6);
         for (unsigned int i = 0; i < m224.size(); i++) {
-            fn_800A0A68(&m354.mData[i], this, &m224.mData[i].mMotion);
+            m354.mData[i].fn_800A0A68(this, &m224.mData[i].mMotion);
         }
     }
 }
@@ -2577,7 +2575,7 @@ void Model::fn_80097A20(unsigned int motion) {
     LH_Motion* slot = &m224.mData[motion].GetMotion_unk();
     slot->fn_80473F88();
     slot->m08 = 0;
-    fn_800A1060(&m354.mData[motion]);
+    m354.mData[motion].fn_800A1060();
 }
 
 void Model::fn_80097A88(int motion, const char* path) {
@@ -2590,7 +2588,7 @@ void Model::fn_80097A9C(int motion, const LH_Motion* src) {
     }
     LH_Motion* slot = &m224.mData[motion].GetMotion_unk();
     *slot = *src;
-    fn_800A0A68(&m354.mData[motion], this, src);
+    m354.mData[motion].fn_800A0A68(this, src);
 }
 
 int Model::fn_80097B34() {

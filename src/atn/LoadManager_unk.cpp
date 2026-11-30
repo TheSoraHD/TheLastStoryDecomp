@@ -20,19 +20,9 @@ extern "C" void DCZeroRange(void* addr, unsigned long size);
 
 // inferred: engine memory manager (see atn/DwcAllocator_unk.cpp)
 
-// inferred: decompression (whole buffer, and by parts with a state of 0x18 bytes). The state is the
-// CXUncompContextLZ of the SDK (revolution/cx/CXStreamingUncompression.h): same fields
-struct Decoder_unk {
-    unsigned char* mDest;    // 0x00
-    int mDestCount;          // 0x04
-    int mForceDestCount;     // 0x08
-    int mLength;             // 0x0C
-    unsigned char m10[5];    // 0x10: lengthFlg, flags, flagIndex, headerSize, exFormat
-};
-extern "C" void CXUncompressAny(const void* src, void* dst);
-extern "C" void CXInitUncompContextLZ(Decoder_unk* decoder, void* dst);
-// inferred: the length is slot->mLength, left in r5 by the comparison before the call
-extern "C" int CXReadUncompLZ(Decoder_unk* decoder, const void* src, unsigned int len);
+// inferred: decompression (whole buffer, and by parts with the CXUncompContextLZ of the SDK); the length is
+// slot->mLength, left in r5 by the comparison before the call
+#include "sdk/cx.h"
 
 namespace atn {
 
@@ -49,7 +39,7 @@ struct ReadRequest_unk {
     unsigned int mOffset;      // 0x18: offset in the file
     unsigned int mDone;        // 0x1C: bytes read
     int mPackedSize;           // 0x20: nonzero when compressed
-    Decoder_unk mDecoder;      // 0x24
+    CXUncompContextLZ mDecoder;      // 0x24
     int m3C;
     int m40;
     int mUrgent;               // 0x44: .pk files are read first

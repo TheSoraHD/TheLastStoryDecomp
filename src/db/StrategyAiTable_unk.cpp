@@ -1,4 +1,5 @@
 #include "atn/Array_unk.h"
+#include "atn/LoadManager.h"
 #include "atn/Csv.h"
 #include "atn/Memory.h"
 #include "db/StrategyAiTable_unk.h"
@@ -11,8 +12,6 @@ namespace atn {
 class Loader;
 }
 extern "C" atn::Loader* lbl_8087F518;
-extern "C" void* fn_8046DC5C(atn::Loader* mgr, const char* path, unsigned long* size, int align);
-extern "C" void fn_8046DD20(atn::Loader* mgr, void* data);
 
 
 static const char sFileNameStr[] = "/boot/strategy_ai_table.csv";
@@ -38,7 +37,7 @@ extern "C" void fn_8021CCC4() {
     if (sEntries == 0) {
         unsigned long size;
         StrategyAiEntry_unk* entry;
-        void* data = fn_8046DC5C(lbl_8087F518, sFileName, &size, 0x20);
+        void* data = lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
         csv.SetData((const char*)data, size);
         sCount = 0;
         while (csv.fn_8005BBF8() != 0) {
@@ -71,7 +70,7 @@ extern "C" void fn_8021CCC4() {
             }
             i++;
         }
-        fn_8046DD20(lbl_8087F518, data);
+        lbl_8087F518->fn_8046DD20(data);
     }
 }
 

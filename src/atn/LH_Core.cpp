@@ -47,7 +47,7 @@ void LoadCore::fn_80473104(unsigned char state) {
 
 void LoadCore::fn_80473130() {
     if (m54 != 0 && m58 == 0) {
-        fn_8046DD20(lbl_8087F518, m54);
+        lbl_8087F518->fn_8046DD20(m54);
     }
     m54 = 0;
     m50 = 0;

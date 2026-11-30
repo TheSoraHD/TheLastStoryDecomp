@@ -16,7 +16,7 @@ extern "C" int rand();
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 extern "C" GameTask* lbl_8087F430;
-extern "C" unsigned short fn_803CD958(U16Table_unk* entry, int point); // inferred: the two points are linked
+#include "game/U16Table_unk.h"
 
 // inferred: names invented
 inline float LenSq_unk(atn::Vector3 v) {
@@ -255,7 +255,7 @@ CharaTask* Augur::fn_8041F434(CharaTask* last) {
         if (point <= 0) {
             continue;
         }
-        int linked = fn_803CD958(&lbl_8087F430->m10D8->mA0.mData[point - 1], mRoute - 1);
+        int linked = lbl_8087F430->m10D8->mA0.mData[point - 1].fn_803CD958(mRoute - 1);
         if (linked <= 0) {
             continue;
         }

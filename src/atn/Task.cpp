@@ -203,14 +203,14 @@ static inline void Wrap26A4_unk(Task* t) {
     fn_800D26A4(t);
 }
 // inferred: update of the whole tree
-extern "C" void fn_800D2494(Task* root) {
-    TASK_ASSERT_VALID(root);
-    if (root->m20 == 0 || (root->mFlags & 0x10)) {
-        if (!IsKilled_unk(root)) {
-            if (!root->IsFlag_unk(1)) {
-                fn_800D2868(root);
+void Task::fn_800D2494() {
+    TASK_ASSERT_VALID(this);
+    if (this->m20 == 0 || (this->mFlags & 0x10)) {
+        if (!IsKilled_unk(this)) {
+            if (!this->IsFlag_unk(1)) {
+                fn_800D2868(this);
             } else {
-                Wrap26A4_unk(root);
+                Wrap26A4_unk(this);
             }
         }
     }
@@ -277,13 +277,13 @@ static void fn_800D2868(Task* task) {
 
 // inferred: draw of the whole tree
 // inferred: the `bne + b` of the exit is the `||` with return (docs/trucos-mwcc.md)
-extern "C" void fn_800D2AD8(Task* root) {
-    TASK_ASSERT_VALID(root);
-    if (root->m20 == 0 || (root->mFlags & 0x10)) {
-        if (IsKilled_unk(root) || root->IsFlag_unk(4)) {
+void Task::fn_800D2AD8() {
+    TASK_ASSERT_VALID(this);
+    if (this->m20 == 0 || (this->mFlags & 0x10)) {
+        if (IsKilled_unk(this) || this->IsFlag_unk(4)) {
             return;
         }
-        fn_800D2C50(root);
+        fn_800D2C50(this);
     }
 }
 
@@ -317,11 +317,11 @@ static void fn_800D2C50(Task* task) {
 
 // inferred: deletes the killed tasks of the tree
 // NONMATCHING: 90.93% - registros de los niveles inlineados y addic. -1 frente a subic. 1.
-extern "C" void fn_800D2D7C(Task* root) {
-    TASK_ASSERT_VALID(root);
-    if (root->m20 == 0 || (root->mFlags & 0x10)) {
+void Task::fn_800D2D7C() {
+    TASK_ASSERT_VALID(this);
+    if (this->m20 == 0 || (this->mFlags & 0x10)) {
         if (lbl_8087EFF0 != 0) {
-            fn_800D32B8(root);
+            fn_800D32B8(this);
         }
         lbl_8087EFF0 = 0;
     }

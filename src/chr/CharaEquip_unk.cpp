@@ -38,9 +38,7 @@ extern "C" PPEquip_unk* fn_804EB650(MP::Manager2* arena, ::CharaTask* chara, int
 // inferred: db/OptionParts_unk.cpp
 struct OptionColorOut_unk;
 extern "C" void fn_8020C4C8(int* palettes, OptionParts_unk* parts, OptionColorOut_unk* out);
-extern "C" void fn_8020C5D4(OptionParts_unk* parts, const char* data, int size);
 extern "C" void fn_8020CC64(atn::Model* model, OptionParts_unk* parts, OptionColorOut_unk* out);
-extern "C" void fn_8020DE0C(OptionParts_unk* parts, const char* name);
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
                             int arg8, int arg9, float scale); // inferred: plays an effect
@@ -284,12 +282,12 @@ void CharaEquip_unk::fn_80564340() {
     } while (csv.fn_8005BBF8() != 0);
     if (m000 < 4) {
         m430.reset(new ((MemoryTag)6, "", "", 0) OptionParts_unk);
-        fn_8020C5D4(m430.get(), (const char*)m428.fn_80470580(), m428.fn_8047059C());
+        (m430.get())->fn_8020C5D4((const char*)m428.fn_80470580(), m428.fn_8047059C());
         int member = fn_80219558(m40C->m50);
         if (m018 != 0 && member < 7 && m424 != 0 && m00C == 0 && m010 == 0 && m014 == 0) {
             std::string name(m428.fn_80473F18());
             name = fn_8006B2D8(fn_8006B174(name));
-            fn_8020DE0C(m430.get(), name.c_str());
+            (m430.get())->fn_8020DE0C(name.c_str());
             if (Inventory::instance_ != 0) {
                 if (lbl_8087F610 != 0) {
                     PPEquip_unk* equip = fn_804EB650(lbl_8087F610, m40C, m000);

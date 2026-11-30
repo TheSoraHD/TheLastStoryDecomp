@@ -1,4 +1,5 @@
 #include "atn/Csv.h"
+#include "atn/LoadManager.h"
 #include "MP/Manager2.h"
 #include "atn/Memory.h"
 #include "db/ItemParam_unk.h"
@@ -19,8 +20,6 @@ namespace atn {
 class Loader;
 }
 extern "C" atn::Loader* lbl_8087F518;
-extern "C" void* fn_8046DC5C(atn::Loader* mgr, const char* path, unsigned long* size, int align);
-extern "C" void fn_8046DD20(atn::Loader* mgr, void* data);
 
 #include "db/TreasureBoxTable_unk.h"
 
@@ -37,7 +36,7 @@ extern "C" void fn_8021E0B0() {
     atn::Csv csv;
     if (sBoxes == 0) {
         unsigned long size;
-        void* data = fn_8046DC5C(lbl_8087F518, sFileName, &size, 0x20);
+        void* data = lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
         sBoxCount = 0;
         sItemCount = 0;
         csv.SetData((const char*)data, size);
@@ -109,7 +108,7 @@ extern "C" void fn_8021E0B0() {
             }
             i++;
         } while (csv.fn_8005BBF8() != 0);
-        fn_8046DD20(lbl_8087F518, data);
+        lbl_8087F518->fn_8046DD20(data);
     }
 }
 
@@ -123,13 +122,12 @@ extern "C" TreasureBox_unk* fn_8021E444(int id) {
     return 0;
 }
 
-extern "C" int fn_8021E5A4(TreasureBox_unk* box, unsigned int flags);
 
 // inferred: index of a random item of a box (-1 if none)
 extern "C" int fn_8021E48C(int id, unsigned int flags) {
     TreasureBox_unk* box = fn_8021E444(id);
     if (box != 0) {
-        return fn_8021E5A4(box, flags);
+        return box->fn_8021E5A4(flags);
     }
     return -1;
 }
@@ -138,7 +136,7 @@ extern "C" int fn_8021E48C(int id, unsigned int flags) {
 extern "C" int fn_8021E4E4(int* itemId, int* num, int id, unsigned int flags) {
     TreasureBox_unk* box = fn_8021E444(id);
     if (box != 0) {
-        int index = fn_8021E5A4(box, flags);
+        int index = box->fn_8021E5A4(flags);
         if (index >= 0) {
             TreasureItem_unk* item = &box->mItems[index];
             *itemId = item->mId;
@@ -210,11 +208,11 @@ static inline float GetRate_unk(TreasureItem_unk* item, unsigned int flags) {
 // the flag masks). Passing (int)flags to the second GetRate_unk makes MWCC compute the masks again
 // before the second loop, as in the original. Tried: loops in inline functions, int indexes,
 // reusing total for r, return inside the loop, declaration order of total/result.
-extern "C" int fn_8021E5A4(TreasureBox_unk* box, unsigned int flags) {
+int TreasureBox_unk::fn_8021E5A4(unsigned int flags) {
     float total = 0.0f;
     int result = -1;
-    for (unsigned int i = 0; i < box->mCount; i++) {
-        TreasureItem_unk* item = &box->mItems[i];
+    for (unsigned int i = 0; i < this->mCount; i++) {
+        TreasureItem_unk* item = &this->mItems[i];
         total += item->mRate * GetRate_unk(item, flags);
     }
     if (total > 0.0f) {
@@ -222,8 +220,8 @@ extern "C" int fn_8021E5A4(TreasureBox_unk* box, unsigned int flags) {
             total = 100.0f;
         }
         float r = (float)(int)(100.0f * (total * ((float)(rand() % 1001) / 1000.0f))) / 100.0f;
-        for (unsigned int i = 0; i < box->mCount; i++) {
-            TreasureItem_unk* item = &box->mItems[i];
+        for (unsigned int i = 0; i < this->mCount; i++) {
+            TreasureItem_unk* item = &this->mItems[i];
             r -= item->mRate * GetRate_unk(item, (int)flags);
             if (r < 0.01f) {
                 result = i;

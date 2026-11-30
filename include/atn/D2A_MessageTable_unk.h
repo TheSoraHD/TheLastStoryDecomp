@@ -1,6 +1,7 @@
 #ifndef ATN_D2A_MESSAGETABLE_UNK_H
 #define ATN_D2A_MESSAGETABLE_UNK_H
 
+#include "std/string.h"
 #include "atn/LH_Binary.h"
 #include "atn/Memory.h"
 
@@ -44,6 +45,10 @@ struct D2A_TextEntries_unk {
 struct D2A_MessageTable_unk {
     D2A_MessageTable_unk();
     ~D2A_MessageTable_unk();
+    void fn_801F35B4(const char*, int);
+    int fn_801F362C();
+    void fn_801F36C8(const wchar_t*, int);
+    int fn_801F3E20(std::basic_string<wchar_t>*, unsigned int);
 
     D2A_TextEntries_unk mEntries; // 0x00
     int mState;                   // 0x08: inferred: 1 loading, 2 loaded

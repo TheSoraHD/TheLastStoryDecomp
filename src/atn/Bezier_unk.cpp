@@ -39,12 +39,7 @@ union EngineSegment_unk {
 
 // inferred: segment of a game curve: control points x[4] (0x00) and y[4] (0x10), the time to
 // evaluate (0x20) and whether the tangents are weighted (Bezier) or not (Hermite)
-struct CurveSegment_unk {
-    float mX[4];
-    float mY[4];
-    float mTime;          // 0x20
-    unsigned char mBezier; // 0x24
-};
+#include "atn/XsfCurveSet_unk.h"
 
 static float sMachineTolerance;
 static int sToleranceInit;
@@ -56,17 +51,17 @@ extern "C" float fn_80508818(EngineBezier_unk* bezier, float time);
 extern "C" void fn_80508908(EngineHermite_unk* hermite, float* x, float* y);
 
 // inferred: builds a segment from two keys {x, y, tangent x, tangent y}
-extern "C" void fn_80507790(CurveSegment_unk* seg, float time, const float* a, const float* b, unsigned char bezier) {
-    seg->mTime = time;
-    seg->mBezier = bezier;
-    seg->mX[0] = a[0];
-    seg->mY[0] = a[1];
-    seg->mX[1] = a[0] + kOneThird * a[2];
-    seg->mY[1] = a[1] + kOneThird * a[3];
-    seg->mX[3] = b[0];
-    seg->mY[3] = b[1];
-    seg->mX[2] = b[0] - kOneThird * b[2];
-    seg->mY[2] = b[1] - kOneThird * b[3];
+void CurveSegment_unk::fn_80507790(float time, const float* a, const float* b, unsigned char bezier) {
+    this->mTime = time;
+    this->mBezier = bezier;
+    this->mX[0] = a[0];
+    this->mY[0] = a[1];
+    this->mX[1] = a[0] + kOneThird * a[2];
+    this->mY[1] = a[1] + kOneThird * a[3];
+    this->mX[3] = b[0];
+    this->mY[3] = b[1];
+    this->mX[2] = b[0] - kOneThird * b[2];
+    this->mY[2] = b[1] - kOneThird * b[3];
 }
 
 static inline float engineHermiteEvaluate(EngineHermite_unk* hermite, float time) {
@@ -78,17 +73,17 @@ static inline float engineHermiteEvaluate(EngineHermite_unk* hermite, float time
 }
 
 // inferred: value of the segment at mTime
-extern "C" float fn_805077F0(CurveSegment_unk* seg) {
+float CurveSegment_unk::fn_805077F0() {
     EngineSegment_unk curve;
     curve.mBezier.mIsLinear = 0;
-    if (seg->mBezier) {
-        if (fn_80508458(&curve.mBezier, seg->mX, seg->mY)) {
-            return fn_80508818(&curve.mBezier, seg->mTime);
+    if (this->mBezier) {
+        if (fn_80508458(&curve.mBezier, this->mX, this->mY)) {
+            return fn_80508818(&curve.mBezier, this->mTime);
         }
         return 0.0f;
     }
-    fn_80508908(&curve.mHermite, seg->mX, seg->mY);
-    return engineHermiteEvaluate(&curve.mHermite, seg->mTime);
+    fn_80508908(&curve.mHermite, this->mX, this->mY);
+    return engineHermiteEvaluate(&curve.mHermite, this->mTime);
 }
 
 // inferred: polynomial of the root finder (coefficients from degree 0, degree)

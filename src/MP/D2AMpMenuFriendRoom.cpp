@@ -17,11 +17,6 @@ extern "C" void fn_804DC858(MP::Manager2* s);           // inferred: requests th
 extern "C" void fn_804DB474(MP::Manager2* s);
 extern "C" void fn_804DC450(MP::Manager2* s, int arg);
 
-extern "C" int fn_8050F5A8(MpFriendList_unk* list, int arg);         // inferred: first room
-extern "C" int fn_8050F664(MpFriendList_unk* list, int arg);         // inferred: next room
-extern "C" int fn_8050F868(MpFriendList_unk* list, int room);        // inferred: nonzero if valid
-extern "C" int fn_8050F764(MpFriendList_unk* list, int room);
-extern "C" const wchar_t* fn_8050F724(MpFriendList_unk* list, int room); // inferred: name
 
 
 
@@ -367,12 +362,12 @@ void D2AMpMenuFriendRoom::fn_804BB2CC(int refresh) {
     if (refresh != 0) {
         mFC.clear();
         MpFriendList_unk* list = &lbl_8087F628->mFriendList;
-        int room = fn_8050F5A8(list, 0);
+        int room = list->fn_8050F5A8(0);
         while (room != -1) {
-            if (fn_8050F868(list, room) != 0 && fn_804DC114(lbl_8087F610, room) != -1) {
+            if (list->fn_8050F868(room) != 0 && fn_804DC114(lbl_8087F610, room) != -1) {
                 mFC.push_back(room);
             }
-            room = fn_8050F664(list, 0);
+            room = list->fn_8050F664(0);
         }
         mB4 = 0;
         for (unsigned int i = 0; i < mFC.size(); i++) {
@@ -406,8 +401,8 @@ void D2AMpMenuFriendRoom::fn_804BB2CC(int refresh) {
             int state = fn_804DC114(lbl_8087F610, mFC[index]);
             float frame = 10.0f;
             if (state >= 0) {
-                fn_8050F764(list, mFC[index]);
-                SetPaneText_unk(&m50[i]->mData.m10, "string0028(1)", fn_8050F724(list, mFC[index]));
+                list->fn_8050F764(mFC[index]);
+                SetPaneText_unk(&m50[i]->mData.m10, "string0028(1)", list->fn_8050F724(mFC[index]));
                 int msg;
                 if (state == 1) {
                     if (fn_804DC7C0(lbl_8087F610, mFC[index]) >= fn_804DC80C(lbl_8087F610, mFC[index])) {

@@ -1,4 +1,5 @@
 #include "game/ChaseManager.h"
+#include "atn/NandManager.h"
 #include "game/GameConfig_unk.h"
 #include "atn/EffectManager.h"
 #include "gmk/SavePoint.h"
@@ -31,7 +32,6 @@ namespace atn {
 class NandManager;
 }
 extern "C" atn::NandManager* lbl_8087EF68;
-extern "C" int fn_800A4228(void* obj, int* out);
 extern "C" GameConfig_unk* lbl_8087F0A8;
 
 extern "C" void* fn_8008937C(void* menu, const char* name);
@@ -304,7 +304,7 @@ int SavePoint::vf48(const atn::Vector3* pos, const atn::Vector3* dir, int flag) 
         return 0;
     }
     int out;
-    if (lbl_8087EF68 != 0 && fn_800A4228(lbl_8087EF68, &out) != 0) {
+    if (lbl_8087EF68 != 0 && lbl_8087EF68->fn_800A4228(&out) != 0) {
         return 0;
     }
     if (LenSq_unk(m6C - *pos) < 64.0f) {

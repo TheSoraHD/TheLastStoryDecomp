@@ -12,6 +12,7 @@ namespace atn {
 // same order as in atn::EffFile.
 class EfpFile {
 public:
+    int fn_802378C4();
     EfpFile();                            // 0x802377B8
     ~EfpFile() { Destroy(); }
     void LoadRequest(const char* path);   // 0x8023780C

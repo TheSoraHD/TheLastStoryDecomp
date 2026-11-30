@@ -1,6 +1,9 @@
 #include "MP/D2AMpMenu_unk.h"
 #include "MP/D2AMpMenu.h"
-#include "MP/MpCampMsgTable_unk.h"
+#include "MP/D2AMpMenuCockpit.h"
+#include "MP/D2AMpMenuResult.h"
+#include "MP/D2AMpMenu_unk.h"
+#include "atn/TextTable_unk.h"
 #include "MP/MpLevel_unk.h"
 #include "game/Inventory.h"
 #include "atn/DrawHelper.h"
@@ -25,8 +28,6 @@ extern "C" const wchar_t* fn_804FA88C(MP::Manager2* s, int value); // inferred: 
 
 typedef atn::Vector4_unk MpUV_unk; // inferred: texture rectangle
 extern "C" ItemParamEntry_unk* fn_80211480(int id);
-extern "C" int fn_80444BE8(void* mgr, ItemParamEntry_unk* item);
-extern "C" MpUV_unk fn_80444C50(void* mgr, int icon);
 
 extern "C" GameTask* lbl_8087F430;
 
@@ -39,79 +40,7 @@ extern "C" void fn_800D2338(atn::Task* task); // inferred: removes the task
 
 namespace MP {
 
-// inferred: declared in MP/D2AMpMenuCockpit.cpp; only the members used here
-class D2AMpMenuCockpit {
-public:
-    void fn_804B50C0(int state);
-    static D2AMpMenuCockpit* sInstance;
-};
 
-// inferred from __vt__Q22MP15D2AMpMenuResult (0x80790EB0): result screen of the multiplayer
-class D2AMpMenuResult : public atn::Task {
-public:
-    static D2AMpMenuResult* fn_804C566C(atn::Task* parent); // inferred: creates the instance
-    D2AMpMenuResult(atn::Task* parent);
-    virtual ~D2AMpMenuResult();
-    virtual int vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf1C();
-    virtual void vf20();
-
-    void fn_804C5E1C();          // inferred: opens the result
-    void fn_804C5E9C(int state); // inferred: changes the state
-    void fn_804C66D0();          // inferred: leaves the previous state
-    void fn_804C6888();
-    void fn_804C7408();          // inferred: places the rank icon
-    void fn_804C76EC();          // inferred: sets the own results
-    void fn_804C7C34(int value);
-    void fn_804C7D7C();          // inferred: sets the ranking list
-    bool fn_804C8204();
-    void fn_804C822C();          // inferred: sets the item list
-    static void fn_804C8740();   // inferred: closes the task
-
-    void Add_unk(MpD2A_unk* task) {
-        if (mTasks.size() < 0x24) {
-            mTasks.push_back(task);
-        }
-    }
-    void SetAll_unk(int arg) {
-        for (MpD2A_unk** it = &mTasks[0]; it != &mTasks[mTasks.size()]; it++) {
-            if (*it != 0) {
-                (*it)->fn_800D246C(arg);
-            }
-        }
-    }
-
-    MpD2A_unk* m48;     // inferred: online_raid_result_base.d2a
-    MpD2A_unk* m4C;     // inferred: online_friend_result_base.d2a
-    MpD2A_unk* m50;     // inferred: online_battlerank_base.d2a
-    MpD2A_unk* m54;     // inferred: online_battlerank2_base.d2a
-    MpD2A_unk* m58;     // inferred: online_connect_base.d2a
-    MpD2A_unk* m5C[3];  // inferred: online_result.d2a
-    MpD2A_unk* m68;     // inferred: arena_timeup_xx.d2a
-    MpD2A_unk* m6C[5];  // inferred: arena_win/lose/draw/clear/failed_xx.d2a
-    MpD2A_unk* m80[8];  // inferred: online_battlerank_list.d2a
-    MpD2A_unk* mA0[8];  // inferred: online_battlerank2_list.d2a
-    MpD2A_unk* mC0;     // inferred: online_info_check.d2a
-    MpD2A_unk* mC4;     // inferred: online_item_mark.d2a
-    MpD2A_unk* mC8;     // inferred: online_rankup_info.d2a
-    int mCC[3];
-    float mD8[3];
-    int mE4; // inferred: state
-    int mE8; // inferred: previous state
-    int mEC;
-    int mF0; // inferred: result
-    int mF4;
-    int mF8[3];
-    unsigned char m104;
-    atn::FixedArray_unk<MpD2A_unk*, 0x24> mTasks; // 0x108
-    int m19C;
-    int m1A0; // inferred: timer
-    int m1A4; // inferred: timer
-
-    static D2AMpMenuResult* sInstance;
-};
 
 // inferred: const (the store of the __sinit is scheduled after the reload of the return address)
 static const unsigned int sCustomData = fn_800DC6B4("CustomData");
@@ -342,7 +271,7 @@ void D2AMpMenuResult::fn_804C66D0() {
     }
 }
 
-void D2AMpMenuResult::fn_804C6888() {
+void D2AMpMenuResult::fn_804C6888(int) {
     SetTaskText_unk(m48, "string0002(1)(1)", L"");
 }
 
@@ -592,7 +521,7 @@ void D2AMpMenuResult::fn_804C76EC() {
         } else {
             exp = slot->m30 + gain;
         }
-        int max = fn_80507764(&lbl_8087F610->m610, exp);
+        int max = lbl_8087F610->m610.fn_80507764(exp);
         if (exp > max) {
             int over = exp - max;
             exp = max;
@@ -629,7 +558,7 @@ void D2AMpMenuResult::fn_804C76EC() {
         D2AMpMenuRankMark::sInstance->fn_804B47E0(prev, n);
         mCC[n] = prev;
         if (lbl_8087F610->m610.GetNext_unk(prev) > 0) {
-            int base = fn_805075C4(&lbl_8087F610->m610, prev)->mExp;
+            int base = lbl_8087F610->m610.fn_805075C4(prev)->mExp;
             int next = lbl_8087F610->m610.GetNext_unk(prev);
 #define MAX_UNK(a, b) ((a) > (b) ? (a) : (b))
 #define MIN_UNK(a, b) ((a) < (b) ? (a) : (b))
@@ -642,11 +571,11 @@ void D2AMpMenuResult::fn_804C76EC() {
     SetPaneText_unk(&mC0->mData.m10, "string0001(1)", L"");
 }
 
-void D2AMpMenuResult::fn_804C7C34(int value) {
+void D2AMpMenuResult::fn_804C7C34(int value, int, int) {
     char name[0x40] = {0};
     wchar_t text[0x100] = {0};
     D2AMpMenuRankMark::sInstance->fn_804B47E0(value, 0);
-    MpCampMsgTable_unk* table = lbl_8087F1E4;
+    TextTable_unk* table = lbl_8087F1E4;
     MP::Manager2* session = lbl_8087F610;
     const wchar_t* format = table->Get_unk(0x37B);
     fn_800DD3FC(text, format, fn_804FA88C(session, value));
@@ -677,7 +606,7 @@ void D2AMpMenuResult::fn_804C7D7C() {
             } else {
                 exp = slot->m30 + gain;
             }
-            int max = fn_80507764(&lbl_8087F610->m610, exp);
+            int max = lbl_8087F610->m610.fn_80507764(exp);
             if (exp > max) {
                 int over = exp - max;
                 exp = max;
@@ -778,14 +707,14 @@ void D2AMpMenuResult::fn_804C822C() {
                 mA0[i]->SetText_unk("string0029(1)", (int)"");
                 if (fn_804EB480(lbl_8087F610, player) == 0 && item > 0) {
                     ItemParamEntry_unk* data = fn_80211480(item);
-                    int icon = fn_80444BE8(Inventory::instance_, data);
+                    int icon = (Inventory::instance_)->fn_80444BE8(data);
                     if (data != 0) {
                         fn_800DD3FC(text, L"%s\0", data->mName);
                         SetPaneText_unk(&mA0[i]->mData.m10, "string0029(1)", text);
                         if (player->mFlags.m30 == 1) {
                             SetPaneText_unk(&mC4->mData.m10, "string0013(1)", text);
-                            mC4->SetParam2_unk("uv0021(1)(1)(1)", fn_80444C50(Inventory::instance_, icon));
-                            mC4->SetParam2_unk("uv0001(1)(1)", fn_80444C50(Inventory::instance_, icon));
+                            mC4->SetParam2_unk("uv0021(1)(1)(1)", (Inventory::instance_)->fn_80444C50(icon));
+                            mC4->SetParam2_unk("uv0001(1)(1)", (Inventory::instance_)->fn_80444C50(icon));
                         }
                     }
                 }

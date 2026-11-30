@@ -1,6 +1,8 @@
 // game/GameTask.cpp (0x8036555C-0x80376B68): the field task (GameTask). The functions that use the string
 // pool are written in order up to 0x80370AE4 (fn_80370A78); the rest are accessors and dungeon helpers.
 #include "db/CharaIdTable_unk.h"
+#include "atn/Task.h"
+#include "atn/NandManager.h"
 #include "game/GameTask.h"
 #include "atn/AudioDevice.h"
 #include "chr/ControlWallUp.h"
@@ -182,7 +184,6 @@ struct Pad_unk;
 extern "C" Pad_unk* lbl_8087EF70;
 extern "C" void fn_804A5E40(MenuCommonTask* menu, int kind, atn::Vector3* pos, int arg);
 extern "C" atn::Vector3 lbl_807C7030;
-extern "C" void fn_800D2494(atn::Task* task); // inferred: runs one update of the task
 extern "C" atn::Task* lbl_8087F440;
 extern "C" atn::RenderConfig* lbl_8087EFA8; // render settings (atn::RenderConfig)
 extern "C" double floor(double x);
@@ -191,13 +192,10 @@ extern "C" float PSVECMag(const atn::Vector3* v);
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 extern "C" void fn_801FECE0(atn::D2A_Layout_unk* layout, unsigned int hash, float value);
 extern "C" float fn_8006EF48(atn::Font_unk* font, float size, const wchar_t* text, float f2, int a, int b);
-extern "C" void fn_8006F2F0(atn::Font_unk* font, wchar_t* dst, const char* src, int size); // inferred: to wide text
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 extern "C" int lbl_8087F438; // inferred: the loading time is being measured
 extern "C" HeapInfo_unk* lbl_8087F534;
 extern "C" atn::Font_unk* lbl_8087EEC8;
-extern "C" void fn_8006D0C8(atn::Font_unk* font, int town);
-extern "C" int fn_8006D3F8(atn::Font_unk* font);
 extern "C" EnvSeManager* lbl_8087F418;
 extern "C" int lbl_8087DD64;
 extern "C" int fn_80219544(int member); // inferred: character id of a party member
@@ -206,7 +204,6 @@ extern "C" chr::CharaData_unk* fn_8020A81C(const char* name); // inferred: chara
 extern "C" int fn_80214394(int level, int magic); // inferred: weapon of the level
 extern "C" int fn_8021446C(int level, int magic); // inferred: second weapon of the level
 extern "C" int fn_802143EC(int level, int magic, int seed); // inferred: protector of the level
-extern "C" void fn_8044D184(Inventory* inventory, int slot, int item, int upgrade, int index);
 extern "C" void fn_80218268(int type, int map, int sub);
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int atoi(const char* s);
@@ -620,7 +617,7 @@ int GameTask::vf0C() {
         lbl_8087F438 = 1;
         lbl_8087F534->mTimer4.Start_unk();
     }
-    fn_8046ECDC(lbl_8087F518, 1);
+    lbl_8087F518->fn_8046ECDC(1);
     if (m10DC == 0) {
         if (fn_800D3FA4() && !Inventory::instance_->fn_8044386C() && GameSaveBanner::sInstance == 0) {
         m10DC++;
@@ -649,12 +646,12 @@ int GameTask::vf0C() {
                         magic = 1;
                     }
                     int weapon = fn_80214394(level + data->mParam.m78 - 4, magic);
-                    fn_8044D184(Inventory::instance_, 0, weapon, 0, i);
+                    (Inventory::instance_)->fn_8044D184(0, weapon, 0, i);
                     if (kind == 2) {
-                        fn_8044D184(Inventory::instance_, 1, weapon, 0, i);
+                        (Inventory::instance_)->fn_8044D184(1, weapon, 0, i);
                     }
                     if (kind == 1) {
-                        fn_8044D184(Inventory::instance_, 1, fn_8021446C(level + data->mParam.m78 - 4, magic), 0, i);
+                        (Inventory::instance_)->fn_8044D184(1, fn_8021446C(level + data->mParam.m78 - 4, magic), 0, i);
                     }
                     int protector = fn_802143EC(level + data->mParam.m78 - 4, magic, mOption.mMap + i);
                     for (int j = 0; j < 4; j++) {
@@ -689,7 +686,7 @@ int GameTask::vf0C() {
         if (fn_8036562C(mOption.mType, mOption.mMap, mOption.mSub, m10D0)) {
             NpcManager::sInstance->fn_80547980();
         }
-        fn_8006D0C8(lbl_8087EEC8, mOption.mType == 1);
+        lbl_8087EEC8->fn_8006D0C8(mOption.mType == 1);
         if (lbl_8087F418 != 0) {
             lbl_8087F418->fn_8036097C(mOption.mType, mOption.mMap, mOption.mSub, mOption.m10, mOption.m1C);
         }
@@ -731,7 +728,7 @@ int GameTask::vf0C() {
     if (lbl_8087F490->fn_803D1574()) {
         ready = 0;
     }
-    if (fn_8006D3F8(lbl_8087EEC8)) {
+    if (lbl_8087EEC8->fn_8006D3F8()) {
         ready = 0;
     }
     if (ready) {
@@ -1262,7 +1259,7 @@ void GameTask::vf10() {
             lbl_8087F8A0->mHead->fn_800EBA5C();
             fn_80218268(m550C.mType, m550C.mId, m550C.mSub);
             if (m550C.mType != m550C.mPrevType) {
-                fn_8006D0C8(lbl_8087EEC8, m550C.mType == 1);
+                lbl_8087EEC8->fn_8006D0C8(m550C.mType == 1);
             }
             lbl_8087F3C0->fn_8023A5A8(1);
             lbl_8087F3C0->fn_800D246C(1);
@@ -1390,7 +1387,7 @@ void GameTask::vf10() {
                         m550C.mState = 6;
                     }
                 }
-                fn_8046ECDC(lbl_8087F518, 1);
+                lbl_8087F518->fn_8046ECDC(1);
             }
             break;
         case 6:
@@ -1403,17 +1400,17 @@ void GameTask::vf10() {
                 lbl_8087F490->fn_803D0B20();
             }
             m550C.mState = 7;
-            fn_8046ECDC(lbl_8087F518, 1);
+            lbl_8087F518->fn_8046ECDC(1);
             break;
         case 7:
-            fn_8046ECDC(lbl_8087F518, 1);
+            lbl_8087F518->fn_8046ECDC(1);
             if (!lbl_8087F048->fn_800F3490() && !lbl_8087F490->fn_803D1574() && lbl_8087F8A8->fn_800D3FA4()) {
                 m5690.fn_80470528();
                 m550C.mState = 8;
             }
             break;
         case 8: {
-            fn_8046ECDC(lbl_8087F518, 1);
+            lbl_8087F518->fn_8046ECDC(1);
             if (m550C.m30 != 0) {
                 int cleared = IsDungeonCleared_unk(mOption.mType, mOption.mMap, mOption.mSub);
                 m5694 = cleared;
@@ -1832,7 +1829,7 @@ void GameTask::vf10() {
                 int flag = mFlags & 1;
                 fn_800D246C(0);
                 for (int i = frames; i > 0; i--) {
-                    fn_800D2494(this);
+                    fn_800D2494();
                     lbl_8087F3C0->fn_8023AE34(0, 0, -1);
                     lbl_8087F3C0->fn_80239C14();
                 }
@@ -2012,7 +2009,7 @@ void GameTask::vf14() {
         wchar_t name[0x100];
         if (GetCurrentMap() != 0 && GetCurrentMap()->m54 != 0) {
             MapId_unk* id = GetCurrentMap()->m54;
-            fn_8006F2F0(lbl_8087EEC8, name, id->mId, 0x100);
+            lbl_8087EEC8->fn_8006F2F0(name, id->mId, 0x100);
             fn_800DD3FC(text, L"%s %s", name, id->mName);
             DrawDebugLine_unk(text, y, 14.0f, 0.0f);
             y += 15.0f;
@@ -2025,7 +2022,7 @@ void GameTask::vf14() {
             y += 15.0f;
             if (m54E4 == 8 && lbl_8087F540->m70 != 0) {
                 Event::Sequence* sequence = lbl_8087F540->m70;
-                fn_8006F2F0(lbl_8087EEC8, name, sequence->mName.c_str(), 0x100);
+                lbl_8087EEC8->fn_8006F2F0(name, sequence->mName.c_str(), 0x100);
                 if (sequence->fn_80541210() != 0) {
                     fn_800DD3FC(text, L"Event: %s  cut %d", name, sequence->fn_80541210()->mIndex);
                 } else {
@@ -2053,11 +2050,11 @@ void GameTask::vf14() {
         float freeDbg = GetHeapFree_unk(&atn::MemoryManager::Instance()->mOverflow);
         char buf[0x100];
         sprintf(buf, "MEM1+2: %8.4f / %8.4f", free1 + free2, used1 + used2);
-        fn_8006F2F0(lbl_8087EEC8, text, buf, 0x100);
+        lbl_8087EEC8->fn_8006F2F0(text, buf, 0x100);
         DrawDebugLine_unk(text, y, 12.0f, -1000000.0f);
         y += 13.0f;
         sprintf(buf, "MEMDBG: %8.4f / %8.4f", freeDbg, usedDbg);
-        fn_8006F2F0(lbl_8087EEC8, text, buf, 0x100);
+        lbl_8087EEC8->fn_8006F2F0(text, buf, 0x100);
         DrawDebugLine_unk(text, y, 12.0f, -1000000.0f);
         lbl_8087EEB0->mA0 = 0x12;
     }
@@ -2209,7 +2206,7 @@ void GameTask::vf14() {
         }
         break;
     case 12:
-        fn_8046ECDC(lbl_8087F518, 1);
+        lbl_8087F518->fn_8046ECDC(1);
         m5620->MeltTask();
         if (m56E4 == 0) {
             GameScene* scene = m10D8;
@@ -2597,11 +2594,11 @@ int GameTask::fn_8036DB3C(atn::Vector3* pos, int* index, CharaTask* chara) {
 }
 
 // inferred: a character moving fast enough slips on a nearby gimmick of kind 30/31 (called by CharaTask)
-extern "C" int fn_8036DBC0(GameTask* task, const atn::Vector3* pos, const atn::Vector3* move, CharaTask* chara) {
-    if (task->m10D8 == 0) {
+int GameTask::fn_8036DBC0(const atn::Vector3* pos, const atn::Vector3* move, CharaTask* chara) {
+    if (this->m10D8 == 0) {
         return 0;
     }
-    if (task->m10D8->fn_803CB820(pos, move, chara)) {
+    if (this->m10D8->fn_803CB820(pos, move, chara)) {
         return 1;
     }
     if (chara->m55C == 6) {
@@ -2609,7 +2606,7 @@ extern "C" int fn_8036DBC0(GameTask* task, const atn::Vector3* pos, const atn::V
     }
     float speed = PSVECSquareMag(move);
     int slow = 0;
-    if (chara->IsPartyMember_unk() && ((task->m5744 + chara->mId) & 3) == 0) {
+    if (chara->IsPartyMember_unk() && ((this->m5744 + chara->mId) & 3) == 0) {
         slow = 1;
     }
     if (speed > (slow ? 0.1f : 0.7f) && !chara->mFlag3) {
@@ -2636,7 +2633,7 @@ extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 
 // inferred: friend in front of the leader and close enough to talk (called by BattleCharaTask)
 // NONMATCHING: 99.7% - r28/r29 swapped (the found flag and the int-to-float constant)
-extern "C" EnemyTask* fn_8036DDD4(GameTask* task) {
+EnemyTask* GameTask::fn_8036DDD4() {
     PlayerTask* leader = lbl_8087F8A0->mHead;
     atn::Vector3 dir(0.0f, 0.0f, 1.0f);
     Mtx m;
@@ -2757,7 +2754,7 @@ int GameTask::fn_8036E170() {
         return 0;
     }
     int state;
-    if (lbl_8087EF68 != 0 && fn_800A4228(lbl_8087EF68, &state)) {
+    if (lbl_8087EF68 != 0 && lbl_8087EF68->fn_800A4228(&state)) {
         return 0;
     }
     return 1;
@@ -2822,15 +2819,15 @@ void GameTask::fn_8036E494() {
 extern "C" void fn_803CE070(GameSoundControl* control);
 
 // inferred: leaves the field for the camp (called by game/NewCampTask)
-extern "C" void fn_8036E624(GameTask* task) {
-    if (task->m5590 != 0) {
-        task->m5590->fn_80570A14(0);
-        task->m5590->fn_80570A40(0);
+void GameTask::fn_8036E624() {
+    if (this->m5590 != 0) {
+        this->m5590->fn_80570A14(0);
+        this->m5590->fn_80570A40(0);
     }
-    task->m558C.mPtr->fn_8056BD34();
-    task->fn_8036EE0C();
-    if (task->m567C != 0) {
-        task->m567C->FreezeTask();
+    this->m558C.mPtr->fn_8056BD34();
+    this->fn_8036EE0C();
+    if (this->m567C != 0) {
+        this->m567C->FreezeTask();
     }
     lbl_8087EFE8->mFx2dEnabled = 0;
     lbl_8087EE90->fn_8004A1D4(lbl_8087EE90->m8C0);
@@ -2843,36 +2840,36 @@ extern "C" void fn_8036E624(GameTask* task) {
 
 
 // inferred: opens a shop of the field (called by game/GameEventScript)
-extern "C" void fn_8036E6D4(GameTask* task, int type, int sub, int arg) {
+void GameTask::fn_8036E6D4(int type, int sub, int arg) {
     if (lbl_8087F430 != 0) {
         lbl_8087F430->fn_80370320(0x394, 1, 0);
     }
-    task->fn_8036EA6C(3);
+    this->fn_8036EA6C(3);
     switch (type) {
     case 0:
-        ShopBuySell::fn_80584FE4(task, type, sub, arg);
+        ShopBuySell::fn_80584FE4(this, type, sub, arg);
         break;
     case 1:
-        ShopBuySell::fn_80584FE4(task, type, sub, arg);
+        ShopBuySell::fn_80584FE4(this, type, sub, arg);
         break;
     case 4:
-        ShopBuySell::fn_80584FE4(task, 4, sub, arg);
+        ShopBuySell::fn_80584FE4(this, 4, sub, arg);
         break;
     case 2:
         if (sub == 0) {
-            ShopIdentify::fn_80588684(task, sub, arg);
+            ShopIdentify::fn_80588684(this, sub, arg);
         } else if (sub == 1) {
-            ShopUpGrade::fn_8058ABF4(task, sub, arg, 0);
+            ShopUpGrade::fn_8058ABF4(this, sub, arg, 0);
         } else if (sub == 2) {
-            ShopColor::fn_80586DB0(task, sub, arg);
+            ShopColor::fn_80586DB0(this, sub, arg);
         } else if (sub == 3) {
-            ShopUpGrade::fn_8058ABF4(task, sub, arg, 1);
+            ShopUpGrade::fn_8058ABF4(this, sub, arg, 1);
         } else if (sub == 4) {
-            ShopUpGrade::fn_8058ABF4(task, sub, arg, 2);
+            ShopUpGrade::fn_8058ABF4(this, sub, arg, 2);
         } else if (sub == 5) {
-            ShopUpGrade::fn_8058ABF4(task, sub, arg, 3);
+            ShopUpGrade::fn_8058ABF4(this, sub, arg, 3);
         } else {
-            ShopIdentify::fn_80588684(task, sub, arg);
+            ShopIdentify::fn_80588684(this, sub, arg);
         }
         break;
     }
@@ -3124,10 +3121,9 @@ void GameTask::fn_8036EE0C() {
 // NONMATCHING: 99.8% - the registers of the inlined IsDungeonCleared_unk (the original reuses those of the dead arguments)
 // inferred: changes the map (save: data to restore; else the party is saved in m5628); a: kept in m550C.m24,
 // reason: copy format of the capture fade; arg9 unused
-extern "C" void fn_8036F268(GameTask* task, int type, int id, int subId, int entry, int a, GameSaveData_unk* save,
-                            int reason, int arg9) {
+void GameTask::fn_8036F268(int type, int id, int subId, int entry, int a, GameSaveData_unk* save, int reason, int arg9) {
     if (save == 0) {
-        task->m5628->fn_803BAAE0();
+        this->m5628->fn_803BAAE0();
     }
     for (PlayerTask* player = lbl_8087F8A0->mHead; player != 0; player = player->mNext) {
         int member = fn_80219558(player->m50);
@@ -3137,93 +3133,93 @@ extern "C" void fn_8036F268(GameTask* task, int type, int id, int subId, int ent
             Inventory::instance_->mPlayers[member].mRefs.mSize = 0;
         }
     }
-    task->m550C.m30 = (int)save;
+    this->m550C.m30 = (int)save;
     if (save != 0) {
-        task->m550C.m34 = 0;
-        task->m550C.mType = save->mFlags.mMap;
-        task->m550C.mId = save->mFlags.mPoint;
-        task->m550C.mSub = save->mFlags.mArea;
-        task->m550C.m14 = -1;
+        this->m550C.m34 = 0;
+        this->m550C.mType = save->mFlags.mMap;
+        this->m550C.mId = save->mFlags.mPoint;
+        this->m550C.mSub = save->mFlags.mArea;
+        this->m550C.m14 = -1;
     } else {
-        task->m550C.m34 = (int)task->m5628;
-        task->m550C.mType = type;
-        task->m550C.mId = id;
-        task->m550C.mSub = subId;
-        task->m550C.m14 = entry;
+        this->m550C.m34 = (int)this->m5628;
+        this->m550C.mType = type;
+        this->m550C.mId = id;
+        this->m550C.mSub = subId;
+        this->m550C.m14 = entry;
     }
-    if (task->m10D8 != 0 && task->m10D8->m64 != 0) {
-        task->m550C.mPrevType = task->m10D8->m64->mType;
-        task->m550C.mPrevId = task->m10D8->m64->mId;
-        task->m550C.mPrevSub = task->m10D8->m64->mSubId;
+    if (this->m10D8 != 0 && this->m10D8->m64 != 0) {
+        this->m550C.mPrevType = this->m10D8->m64->mType;
+        this->m550C.mPrevId = this->m10D8->m64->mId;
+        this->m550C.mPrevSub = this->m10D8->m64->mSubId;
     } else {
-        task->m550C.mPrevType = -1;
-        task->m550C.mPrevId = -1;
-        task->m550C.mPrevSub = -1;
+        this->m550C.mPrevType = -1;
+        this->m550C.mPrevId = -1;
+        this->m550C.mPrevSub = -1;
     }
-    task->m550C.m24 = a;
-    task->m550C.mState = 1;
-    if (task->m54F0 == 1) {
-        task->m5620->mZ = -100.1f;
+    this->m550C.m24 = a;
+    this->m550C.mState = 1;
+    if (this->m54F0 == 1) {
+        this->m5620->mZ = -100.1f;
     }
-    task->m5624->mFrame = 0;
-    task->m5624->mDelay = 0;
-    task->m5624->mWait = 9999999;
-    task->m5624->mColor0 = 0xFFFFFFFF;
-    task->m5624->mColor1 = 0xFF000000;
-    task->m5624->m78 = reason;
-    task->m5624->mDuration = 30;
-    if (task->m563C >= 0) {
-        task->m5624->mActive = 1;
-        task->m563C = -1;
+    this->m5624->mFrame = 0;
+    this->m5624->mDelay = 0;
+    this->m5624->mWait = 9999999;
+    this->m5624->mColor0 = 0xFFFFFFFF;
+    this->m5624->mColor1 = 0xFF000000;
+    this->m5624->m78 = reason;
+    this->m5624->mDuration = 30;
+    if (this->m563C >= 0) {
+        this->m5624->mActive = 1;
+        this->m563C = -1;
     }
     if (save == 0) {
-        task->m5670 = 0;
+        this->m5670 = 0;
     }
-    int oldType = task->mOption.mType;
-    int oldMap = task->mOption.mMap;
-    task->mOption.mType = task->m550C.mType;
-    task->mOption.mMap = task->m550C.mId;
-    task->mOption.mSub = task->m550C.mSub;
-    task->mOption.m10 = task->m550C.m14;
-    task->mGlobalFlags[6] = 0;
-    task->mGlobalFlags[27] = 0;
-    task->mGlobalFlags[37] = 0;
-    task->mGlobalFlags[3] = 0;
-    task->mGlobalFlags[10] = 0;
-    task->mGlobalFlags[11] = 0;
-    task->mGlobalFlags[31] = 0;
-    task->mGlobalFlags[32] = 0;
-    task->mGlobalFlags[38] = 0;
-    task->mGlobalFlags[43] = 0;
-    task->mGlobalFlags[100] = 0;
-    task->mGlobalFlags[102] = 0;
-    task->mGlobalFlags[104] = 0;
-    task->mGlobalFlags[105] = 0;
-    task->mGlobalFlags[109] = 0;
-    task->mGlobalFlags[137] = 0;
-    task->mGlobalFlags[206] = 0;
-    task->mGlobalFlags[210] = 0;
-    task->mGlobalFlags[905] = 0;
-    task->mGlobalFlags[906] = 0;
-    task->mGlobalFlags[208] = 0;
-    task->mGlobalFlags[212] = 0;
-    task->mGlobalFlags[1352] = 0;
-    task->mGlobalFlags[103] = 0;
-    task->mGlobalFlags[217] = 0;
-    task->mGlobalFlags[219] = 0;
-    task->mGlobalFlags[281] = 0;
-    task->mGlobalFlags[282] = 0;
-    task->mGlobalFlags[101] = 0;
-    task->mGlobalFlags[908] = 0;
-    task->mGlobalFlags[909] = 0;
-    task->mGlobalFlags[910] = 0;
-    task->mGlobalFlags[288] = 0;
-    task->mGlobalFlags[289] = 0;
-    task->mGlobalFlags[916] = 0;
-    task->mGlobalFlags[291] = 0;
-    task->mGlobalFlags[917] = 0;
-    task->mGlobalFlags[918] = 0;
-    task->mGlobalFlags[921] = 0;
+    int oldType = this->mOption.mType;
+    int oldMap = this->mOption.mMap;
+    this->mOption.mType = this->m550C.mType;
+    this->mOption.mMap = this->m550C.mId;
+    this->mOption.mSub = this->m550C.mSub;
+    this->mOption.m10 = this->m550C.m14;
+    this->mGlobalFlags[6] = 0;
+    this->mGlobalFlags[27] = 0;
+    this->mGlobalFlags[37] = 0;
+    this->mGlobalFlags[3] = 0;
+    this->mGlobalFlags[10] = 0;
+    this->mGlobalFlags[11] = 0;
+    this->mGlobalFlags[31] = 0;
+    this->mGlobalFlags[32] = 0;
+    this->mGlobalFlags[38] = 0;
+    this->mGlobalFlags[43] = 0;
+    this->mGlobalFlags[100] = 0;
+    this->mGlobalFlags[102] = 0;
+    this->mGlobalFlags[104] = 0;
+    this->mGlobalFlags[105] = 0;
+    this->mGlobalFlags[109] = 0;
+    this->mGlobalFlags[137] = 0;
+    this->mGlobalFlags[206] = 0;
+    this->mGlobalFlags[210] = 0;
+    this->mGlobalFlags[905] = 0;
+    this->mGlobalFlags[906] = 0;
+    this->mGlobalFlags[208] = 0;
+    this->mGlobalFlags[212] = 0;
+    this->mGlobalFlags[1352] = 0;
+    this->mGlobalFlags[103] = 0;
+    this->mGlobalFlags[217] = 0;
+    this->mGlobalFlags[219] = 0;
+    this->mGlobalFlags[281] = 0;
+    this->mGlobalFlags[282] = 0;
+    this->mGlobalFlags[101] = 0;
+    this->mGlobalFlags[908] = 0;
+    this->mGlobalFlags[909] = 0;
+    this->mGlobalFlags[910] = 0;
+    this->mGlobalFlags[288] = 0;
+    this->mGlobalFlags[289] = 0;
+    this->mGlobalFlags[916] = 0;
+    this->mGlobalFlags[291] = 0;
+    this->mGlobalFlags[917] = 0;
+    this->mGlobalFlags[918] = 0;
+    this->mGlobalFlags[921] = 0;
     if (atn::RenderManager::instance_->mLayers[4] != 0) {
         atn::RenderManager::instance_->mLayers[4]->m04 = 1;
     }
@@ -3232,14 +3228,14 @@ extern "C" void fn_8036F268(GameTask* task, int type, int id, int subId, int ent
     }
     lbl_8087EFA8->m104.mEnabled = 1;
     lbl_8087EFA8->m02C = 0;
-    task->m56F4.mCount = 0;
-    task->m571C.mCount = 0;
-    if (oldType != task->mOption.mType || oldMap != task->mOption.mMap) {
-        int cleared = task->IsDungeonCleared_unk(task->mOption.mType, task->mOption.mMap, task->mOption.mSub);
-        task->m5694 = cleared;
-        task->m5698 = cleared;
+    this->m56F4.mCount = 0;
+    this->m571C.mCount = 0;
+    if (oldType != this->mOption.mType || oldMap != this->mOption.mMap) {
+        int cleared = this->IsDungeonCleared_unk(this->mOption.mType, this->mOption.mMap, this->mOption.mSub);
+        this->m5694 = cleared;
+        this->m5698 = cleared;
     } else {
-        task->m5698 = 0;
+        this->m5698 = 0;
     }
     HomeButtonMenu::sInstance->m88 = 0;
     if (lbl_8087F498 != 0) {
@@ -3249,16 +3245,16 @@ extern "C" void fn_8036F268(GameTask* task, int type, int id, int subId, int ent
     if (lbl_8087F490 != 0 && lbl_8087F490->m262C.m0C != 0) {
         lbl_8087F490->fn_803E63D0();
     }
-    if (task->m56F0 != 0 && task->m56F0->mId == 0x8E) {
-        fn_800D2338(task->m56F0);
-        task->m56F0 = 0;
+    if (this->m56F0 != 0 && this->m56F0->mId == 0x8E) {
+        fn_800D2338(this->m56F0);
+        this->m56F0 = 0;
     }
     if (save != 0) {
         if (SongManager::sInstance != 0) {
             SongManager::sInstance->fn_805A2FD4(0);
         }
         if (lbl_8087EFE8 != 0) {
-            lbl_8087EFE8->fn_800CFD18(task, 15);
+            lbl_8087EFE8->fn_800CFD18(this, 15);
         }
     }
     int play = 1;
@@ -3266,17 +3262,17 @@ extern "C" void fn_8036F268(GameTask* task, int type, int id, int subId, int ent
         switch (oldMap) {
         case 0x21:
         case 0x3F:
-            if (task->mOption.mType == 2 && (task->mOption.mMap == 0x21 || task->mOption.mMap == 0x3F)) {
+            if (this->mOption.mType == 2 && (this->mOption.mMap == 0x21 || this->mOption.mMap == 0x3F)) {
                 play = 0;
             }
             break;
         case 0x22:
-            if (task->mOption.mType == 2 && task->mOption.mMap == 0x22) {
+            if (this->mOption.mType == 2 && this->mOption.mMap == 0x22) {
                 play = 0;
             }
             break;
         case 0x28:
-            if (task->mOption.mType == 2 && task->mOption.mMap == 0x28) {
+            if (this->mOption.mType == 2 && this->mOption.mMap == 0x28) {
                 play = 0;
             }
             break;
@@ -3363,14 +3359,14 @@ int GameTask::fn_8036FD4C() {
     if (!BattleResult::sInstance->fn_800D3FA4()) {
         busy = 1;
     }
-    if (fn_8006D3F8(lbl_8087EEC8)) {
+    if (lbl_8087EEC8->fn_8006D3F8()) {
         busy = 1;
     }
     atn::FadeCapture* fade = m5624;
     if (fade->mFrame < fade->mDelay + fade->mDuration) {
         busy = 1;
     } else if (busy) {
-        fn_8046ECDC(lbl_8087F518, 1);
+        lbl_8087F518->fn_8046ECDC(1);
     }
     return busy;
 }
@@ -3389,18 +3385,18 @@ static inline gs::WarpPoint* FindRoutePlace_unk(GameScene* table, int id) {
 // inferred: start position of the party: from the save data, else from the route place of the entry
 // (called by game/GameScene)
 // NONMATCHING: 98.7% - registers of the inlined FindRoutePlace_unk loops (the id in r6/r8, ours r3)
-extern "C" void fn_8036FE74(GameTask* task, atn::Vector3* pos, atn::Vector3* rot) {
+void GameTask::fn_8036FE74(atn::Vector3* pos, atn::Vector3* rot) {
     *pos = lbl_807C7030;
     *rot = lbl_807C7030;
-    if (task->m550C.m30 != 0) {
-        GameSaveData_unk* save = (GameSaveData_unk*)task->m550C.m30; // inferred: the leader of the save data
+    if (this->m550C.m30 != 0) {
+        GameSaveData_unk* save = (GameSaveData_unk*)this->m550C.m30; // inferred: the leader of the save data
         *pos = save->mPlayers.mEntries[0].mPos;
         *rot = save->mPlayers.mEntries[0].mRot;
         return;
     }
-    if (task->m550C.mScene != 0) {
-        GameScene* table = (GameScene*)task->m550C.mScene;
-        gs::WarpPoint* place = FindRoutePlace_unk(table, task->m550C.m14);
+    if (this->m550C.mScene != 0) {
+        GameScene* table = (GameScene*)this->m550C.mScene;
+        gs::WarpPoint* place = FindRoutePlace_unk(table, this->m550C.m14);
         if (place == 0) {
             place = FindRoutePlace_unk(table, table->m70);
         }
@@ -3410,15 +3406,15 @@ extern "C" void fn_8036FE74(GameTask* task, atn::Vector3* pos, atn::Vector3* rot
         }
         return;
     }
-    if (task->mOption.m1C != 0) {
-        GameSaveData_unk* save = (GameSaveData_unk*)task->mOption.m1C; // inferred: the leader of the save data
+    if (this->mOption.m1C != 0) {
+        GameSaveData_unk* save = (GameSaveData_unk*)this->mOption.m1C; // inferred: the leader of the save data
         *pos = save->mPlayers.mEntries[0].mPos;
         *rot = save->mPlayers.mEntries[0].mRot;
         return;
     }
-    if (task->m10D8 != 0) {
-        GameScene* table = (GameScene*)task->m10D8;
-        gs::WarpPoint* place = FindRoutePlace_unk(table, task->mOption.m10);
+    if (this->m10D8 != 0) {
+        GameScene* table = (GameScene*)this->m10D8;
+        gs::WarpPoint* place = FindRoutePlace_unk(table, this->mOption.m10);
         if (place == 0) {
             place = FindRoutePlace_unk(table, table->m70);
         }
@@ -3756,9 +3752,9 @@ void GameTask::fn_80370F8C(int count, void* save, int stay) {
     GameBgm::sInstance->fn_8037D4C0(0, 60, 1, 0, 1.0f);
     if (stay == 0) {
         if (save != 0) {
-            fn_8036F268(lbl_8087F430, 0, 0, 0, 0, 1, (GameSaveData_unk*)save, 0x12, 0);
+            lbl_8087F430->fn_8036F268(0, 0, 0, 0, 1, (GameSaveData_unk*)save, 0x12, 0);
         } else {
-            fn_8036F268(lbl_8087F430, 0, 0, 0, 0, 1, (GameSaveData_unk*)m562C.mPtr->mData, 0x12, 0);
+            lbl_8087F430->fn_8036F268(0, 0, 0, 0, 1, (GameSaveData_unk*)m562C.mPtr->mData, 0x12, 0);
         }
     } else if (m10D8 != 0) {
         m10D8->MeltTask();
@@ -3789,7 +3785,7 @@ void GameTask::fn_80371164() {
     MapLinkJump_unk* data = fn_80216544(route, m10D0, lbl_8087F430->mGlobalFlags[99]);
     if (data != 0) {
         m5668 = 1;
-        fn_8036F268(this, data->mType, data->mMap, data->mPoint, special ? 200 : data->mEntry, 1, 0, 0x12, 0);
+        fn_8036F268(data->mType, data->mMap, data->mPoint, special ? 200 : data->mEntry, 1, 0, 0x12, 0);
     }
 }
 

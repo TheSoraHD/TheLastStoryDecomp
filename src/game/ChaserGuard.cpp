@@ -1,4 +1,5 @@
 #include "db/CharaIdTable_unk.h"
+#include "atn/Font_unk.h"
 #include "game/ChaserGuard.h"
 #include "atn/RenderManager.h"
 #include "game/GameScene.h"
@@ -44,7 +45,6 @@ namespace atn {
 class Font_unk;
 }
 extern "C" atn::Font_unk* lbl_8087EEC8;
-extern "C" void fn_8006F2F0(void* font, wchar_t* dst, const char* src, int n); // inferred: to wide characters
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg, int arg2, float volume); // inferred: plays a sound
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 
@@ -239,7 +239,7 @@ void ChaserGuard::fn_8017D13C() {
         atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(mPos + atn::Vector3(0.0f, 25.0f, 0.0f));
         if (screen.z > 0.0f && screen.z < 1.0f) {
             wchar_t text[0x100];
-            fn_8006F2F0(lbl_8087EEC8, text, sStateNames_unk[m14B0], 0x100);
+            lbl_8087EEC8->fn_8006F2F0(text, sStateNames_unk[m14B0], 0x100);
             lbl_8087EEB0->fn_80061824(screen.x, screen.y, 0.0f, 12.0f, 12.0f, 0.0f, 0.0f, 0.0f, text, ToArgb_unk(color), 1, 1, 0, 0, 0xFF000000);
         }
     }

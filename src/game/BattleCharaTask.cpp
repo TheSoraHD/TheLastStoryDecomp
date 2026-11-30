@@ -495,10 +495,7 @@ struct Pad_unk;
 extern "C" Pad_unk* lbl_8087EF70; // inferred: pad of the stick
 // inferred: target in front of the character for the cover actions (game/BattleTask.cpp, BattleAim_unk)
 extern "C" int fn_80211734(HitInfo_unk* item);                 // inferred: infinite item
-extern "C" void fn_8044441C(Inventory* inv, int id, int num);  // inferred: removes items
-extern "C" int fn_804444E8(Inventory* inv, int id);            // inferred: number of items
 extern "C" HitInfo_unk* fn_80211480(int code);                 // inferred: entry of an item code (db/ItemParam_unk.h)
-extern "C" EnemyTask* fn_8036DDD4(GameTask* task); // inferred: enemy in reach of the leader (game/GameTask.cpp)
 
 // inferred: button of the cover attack (2 with the attack type A); name invented
 // inferred: drops the lock-on target when it can no longer be targeted (name invented)
@@ -775,7 +772,7 @@ void BattleCharaTask::fn_800E4278(GameTask* task) {
                         }
                     }
                     if (m14A4 <= 0 && (action.m00 == -1 || lbl_8087F0A8->mPlayer.mTouchHelp != 0) && m139C == 0) {
-                        EnemyTask* enemy = fn_8036DDD4(task);
+                        EnemyTask* enemy = task->fn_8036DDD4();
                         if (enemy != 0) {
                             FixedArray_unk<HitInfo_unk*, 4> items;
                             if (enemy->mStatus.IsState_unk(0x20) && enemy->mStatus.m224 > 0) {
@@ -783,7 +780,7 @@ void BattleCharaTask::fn_800E4278(GameTask* task) {
                                     action.m00 = 9;
                                 }
                             } else if (enemy->mStatus.IsState_unk(0x40)) {
-                                int num = fn_804444E8(Inventory::instance_, 400);
+                                int num = (Inventory::instance_)->fn_804444E8(400);
                                 if (num > 0) {
                                     HitInfo_unk* item = fn_80211480(400);
                                     items.PushBack_unk(item);
@@ -820,7 +817,7 @@ void BattleCharaTask::fn_800E4278(GameTask* task) {
                                     unsigned int count = items.mSize;
                                     for (unsigned int i = 0; i < count; i++) {
                                         if (!fn_80211734(items.mData[i])) {
-                                            fn_8044441C(Inventory::instance_, items.mData[i]->mId, 1);
+                                            (Inventory::instance_)->fn_8044441C(items.mData[i]->mId, 1);
                                         }
                                         DamageResult_unk result;
                                         fn_8003F1E4(&result, items.mData[i], this, enemy, 0);
@@ -2727,7 +2724,7 @@ void BattleCharaTask::fn_800EBA5C() {
     mMotion.CalcMatrixStack(atn::ModelNodeCallback_unk());
     mMotion.fn_80097510();
     for (unsigned int i = 0; i < mParts.mSize; i++) {
-        ((atn::Model*)mParts.mData[i]->m010)->m1DC = 0;
+        ((atn::Model*)&mParts.mData[i]->mModel)->m1DC = 0;
     }
     chr::CharaEquip_unk** equips = m680;
     for (unsigned int i = 0; i < 8; i++, equips++) {

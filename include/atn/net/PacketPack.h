@@ -53,6 +53,7 @@ struct PPUserList_unk : public PPUserListMid_unk {
 // after the virtual functions are defined in atn/PPDATAU.cpp.
 class PacketPack {
 public:
+    int fn_8050E410(unsigned char**, unsigned int);
     virtual ~PacketPack();
     // 0x804AE3C4 (weak copy, defined inline in MP/CryptMP.cpp: atn/PPDATAU.cpp calls it without
     // emitting a copy): inferred: end marker id

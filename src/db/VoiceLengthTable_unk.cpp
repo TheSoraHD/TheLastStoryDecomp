@@ -1,4 +1,5 @@
 #include "atn/Csv.h"
+#include "atn/LoadManager.h"
 #include "atn/Memory.h"
 #include "std/string.h"
 #include "std/string_members.h"
@@ -13,8 +14,6 @@ namespace atn {
 class Loader;
 }
 extern "C" atn::Loader* lbl_8087F518;
-extern "C" void* fn_8046DC5C(atn::Loader* mgr, const char* path, unsigned long* size, int align);
-extern "C" void fn_8046DD20(atn::Loader* mgr, void* data);
 
 // inferred: one row of /boot/voice_length_table_xx.csv (8 bytes, no constructor)
 struct VoiceLengthEntry_unk {
@@ -35,7 +34,7 @@ extern "C" void fn_8021F100() {
         std::string path(sFileName);
         path = fn_8006B53C(path);
         unsigned long size;
-        void* data = fn_8046DC5C(lbl_8087F518, path.c_str(), &size, 0x20);
+        void* data = lbl_8087F518->fn_8046DC5C(path.c_str(), &size, 0x20);
         csv.SetData((const char*)data, size);
         while (csv.fn_8005BBF8() != 0) {
             char c = *csv.fn_8005B9CC();
@@ -60,7 +59,7 @@ extern "C" void fn_8021F100() {
             entry->mLength = atoi(csv.fn_8005B9CC());
             i++;
         }
-        fn_8046DD20(lbl_8087F518, data);
+        lbl_8087F518->fn_8046DD20(data);
     }
 }
 

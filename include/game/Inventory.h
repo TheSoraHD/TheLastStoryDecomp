@@ -2,6 +2,7 @@
 #define GAME_INVENTORY_H
 
 #include "atn/FixedArray.h"
+#include "atn/Vector4_unk.h"
 #include "MP/SaveElemB_unk.h"
 #include "game/CharaStatus.h"
 #include "atn/LH_Binary.h"
@@ -26,6 +27,19 @@ struct InventoryFinish_unk {
 // HomingBullet and LastCocoonChrysalis in the alphabetical order of the game files, i.e.
 // Inventory.cpp). Only the members used so far are declared; offsets from the code that uses
 // them (member names inferred).
+// inferred: candidate of a random item (0xC bytes; names invented)
+struct ItemCandidate_unk {
+    ItemCandidate_unk() : mCode(0), mCount(1), mWeight(10), mItem(0) {}
+    ItemCandidate_unk(int code, short count, short weight, void* item)
+        : mCode(code), mCount(count), mWeight(weight), mItem(item) {}
+    int mCode;
+    short mCount;
+    short mWeight;
+    void* mItem; // inferred: ItemParamEntry_unk, WeaponParamEntry_unk or EquipParamEntry_unk
+};
+typedef atn::FixedArray_unk<ItemCandidate_unk, 384> ItemCandidates_unk;
+
+
 class Inventory {
 public:
     // inferred: experience won in a battle by one party member (0x90 bytes, game/BattleResult)
@@ -66,6 +80,31 @@ public:
     };
 
     Inventory(); // 0x80442FF4
+    int fn_80444020(int, int, int, CharaTask*, int, int*, int*, int*);
+    int fn_8044441C(int, int);
+    int fn_804444E8(int);
+    int fn_8044453C(int);
+    int fn_80444564(int);
+    int fn_80444828(int);
+    int fn_8044493C(int);
+    int fn_80444A50(int);
+    int fn_80444B64(int);
+    int fn_80444BE8(ItemParamEntry_unk*);
+    int fn_80444C48();
+    atn::Vector4_unk fn_80444C50(int); // inferred: uv rectangle of an icon (16 x 16 per texture)
+    int fn_80445130(int*, int*, int);
+    int fn_80445F44(ItemCandidates_unk*, int, int, int);
+    int fn_80448B80(const char*, const char*);
+    void* fn_8044D034(int);
+    void fn_8044D104(int, int, int, int);
+    void fn_8044D184(int, int, int, int);
+    int fn_8044D1A4(int, int);
+    int fn_8044D3A0(int, int);
+    void fn_8044D490(int);
+    int fn_8044D500(int);
+    int fn_8044D560();
+    void fn_8044D56C(int);
+    void fn_8044D6AC(int);
     // inferred: creates / deletes the instance (0x80442F10, 0x80442F68)
     static void fn_80442F10();
     static void fn_80442F68();

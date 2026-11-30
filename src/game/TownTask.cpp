@@ -322,12 +322,12 @@ void TownTask::fn_805B8110(const atn::Vector3* pos, int* x, int* z) {
 }
 
 // inferred: center of a block
-extern "C" atn::Vector3 fn_805B81F0(const TownTask* town, int x, int z) {
+atn::Vector3 TownTask::fn_805B81F0(int x, int z) const {
     atn::Vector3 v;
-    v.x = x * town->m134 + 0.5f * town->m134;
+    v.x = x * this->m134 + 0.5f * this->m134;
     v.y = 0.0f;
-    v.z = z * town->m134 + 0.5f * town->m134;
-    return v + town->m140;
+    v.z = z * this->m134 + 0.5f * this->m134;
+    return v + this->m140;
 }
 
 extern "C" float PSVECSquareMag(const atn::Vector3* v);      // inferred: squared length
@@ -363,71 +363,71 @@ inline TownNode_unk* TownTreeFind_unk(TownTree_unk* tree, int key) {
     (l).m[8] = (a8)
 
 // inferred: id of the block (x, z)
-#define TOWN_ID(x, z) ((x) + (z) * town->m138)
+#define TOWN_ID(x, z) ((x) + (z) * this->m138)
 
 // NONMATCHING: 98.5% - the -1 of the list gets r31 here and r27 in the original (the parameters are one
 // register higher); tried other forms of the list constructor and of its declaration.
 // inferred: blocks to show around the block (x, z): special cases of the town map near some positions, the
 // BLOCKSHOW list of the block, or the blocks of the mWidth x mHeight area around it (names invented)
-extern "C" TownBlockList_unk fn_805B827C(TownTask* town, int x, int z, int special) {
+TownBlockList_unk TownTask::fn_805B827C(int x, int z, int special) {
     TownBlockList_unk list;
     if (special != 0 && lbl_8087F430 != 0 && (lbl_8087F430->mFlags & 2) == 2 && lbl_8087F430->m550C.m30 == 0) {
-        atn::Vector3 v = town->m168 - atn::Vector3(104.0f, 0.0f, 235.0f);
+        atn::Vector3 v = this->m168 - atn::Vector3(104.0f, 0.0f, 235.0f);
         v.y = 0.0f;
         if (PSVECSquareMag(&v) < 900.0f && lbl_8087F430 != 0 && lbl_8087F430->fn_80370174(0x713)) {
             TOWN_SET(list, TOWN_ID(3, 2), TOWN_ID(2, 2), TOWN_ID(4, 2), TOWN_ID(2, 3), TOWN_ID(3, 3), -1, -1, -1, -1);
             return list;
         }
-        v = town->m168 - atn::Vector3(186.0f, 0.0f, -893.0f);
+        v = this->m168 - atn::Vector3(186.0f, 0.0f, -893.0f);
         v.y = 0.0f;
         if (PSVECSquareMag(&v) < 2500.0f) {
             TOWN_SET(list, TOWN_ID(3, 0), TOWN_ID(2, 1), TOWN_ID(3, 1), TOWN_ID(4, 1), TOWN_ID(3, 2), -1, -1, -1, -1);
             return list;
         }
-        v = town->m168 - atn::Vector3(-751.0f, 0.0f, -213.0f);
+        v = this->m168 - atn::Vector3(-751.0f, 0.0f, -213.0f);
         v.y = 0.0f;
         if (PSVECSquareMag(&v) < 3600.0f) {
             TOWN_SET(list, TOWN_ID(1, 2), TOWN_ID(0, 1), TOWN_ID(1, 1), TOWN_ID(0, 2), TOWN_ID(1, 2), TOWN_ID(2, 2), -1, -1, -1);
             return list;
         }
-        v = town->m168 - atn::Vector3(964.0f, 0.0f, 189.0f);
+        v = this->m168 - atn::Vector3(964.0f, 0.0f, 189.0f);
         v.y = 0.0f;
         if (PSVECSquareMag(&v) < 900.0f) {
             TOWN_SET(list, TOWN_ID(4, 2), TOWN_ID(4, 1), TOWN_ID(4, 3), TOWN_ID(5, 1), TOWN_ID(5, 2), TOWN_ID(5, 3), -1, -1, -1);
             return list;
         }
-        v = town->m168 - atn::Vector3(698.0f, 0.0f, -409.0f);
+        v = this->m168 - atn::Vector3(698.0f, 0.0f, -409.0f);
         v.y = 0.0f;
         if (PSVECSquareMag(&v) < 900.0f) {
             TOWN_SET(list, TOWN_ID(4, 1), TOWN_ID(3, 1), TOWN_ID(3, 2), TOWN_ID(4, 2), TOWN_ID(5, 1), TOWN_ID(5, 2), -1, -1, -1);
             return list;
         }
     }
-    if (town->m168.y < 45.0f) {
+    if (this->m168.y < 45.0f) {
         if (x == 4 && z == 2) {
             TOWN_SET(list, TOWN_ID(4, 2), TOWN_ID(3, 1), TOWN_ID(3, 2), TOWN_ID(3, 3), TOWN_ID(4, 1), TOWN_ID(4, 3), TOWN_ID(5, 1), TOWN_ID(5, 2), TOWN_ID(2, 2));
             return list;
         }
     } else {
         if (x == 4 && z == 2) {
-            atn::Vector3 c = fn_805B81F0(town, x, z);
-            if (town->m168.x < c.x && town->m168.z > c.z) {
+            atn::Vector3 c = fn_805B81F0(x, z);
+            if (this->m168.x < c.x && this->m168.z > c.z) {
                 TOWN_SET(list, TOWN_ID(4, 2), TOWN_ID(2, 2), TOWN_ID(3, 2), TOWN_ID(3, 3), TOWN_ID(4, 1), TOWN_ID(4, 3), TOWN_ID(2, 3), TOWN_ID(5, 2), TOWN_ID(5, 3));
                 return list;
             }
         }
         if (x == 2 && z == 2) {
-            atn::Vector3 c = fn_805B81F0(town, x, z);
-            if (town->m168.x > c.x && town->m168.z < c.z) {
+            atn::Vector3 c = fn_805B81F0(x, z);
+            if (this->m168.x > c.x && this->m168.z < c.z) {
                 TOWN_SET(list, TOWN_ID(2, 2), TOWN_ID(3, 0), TOWN_ID(1, 1), TOWN_ID(1, 2), TOWN_ID(2, 1), TOWN_ID(2, 3), TOWN_ID(3, 1), TOWN_ID(3, 2), TOWN_ID(3, 3));
                 return list;
             }
         }
         if (x == 3 && z == 1) {
             atn::Vector3 d(480.0f, 0.0f, -521.0f);
-            d.x -= town->m168.x;
-            d.y -= town->m168.y;
-            d.z -= town->m168.z;
+            d.x -= this->m168.x;
+            d.y -= this->m168.y;
+            d.z -= this->m168.z;
             d.y = 0.0f;
             if (PSVECSquareMag(&d) < 22500.0f) {
                 TOWN_SET(list, TOWN_ID(3, 1), TOWN_ID(5, 2), TOWN_ID(2, 1), TOWN_ID(2, 2), TOWN_ID(3, 0), TOWN_ID(3, 2), TOWN_ID(4, 1), TOWN_ID(4, 2), TOWN_ID(5, 1));
@@ -436,9 +436,9 @@ extern "C" TownBlockList_unk fn_805B827C(TownTask* town, int x, int z, int speci
         }
         if (x == 4 && z == 3) {
             atn::Vector3 d(535.0f, 0.0f, 245.0f);
-            d.x -= town->m168.x;
-            d.y -= town->m168.y;
-            d.z -= town->m168.z;
+            d.x -= this->m168.x;
+            d.y -= this->m168.y;
+            d.z -= this->m168.z;
             d.y = 0.0f;
             if (PSVECSquareMag(&d) < 4900.0f) {
                 TOWN_SET(list, TOWN_ID(4, 3), TOWN_ID(2, 2), TOWN_ID(3, 2), TOWN_ID(3, 3), TOWN_ID(4, 1), TOWN_ID(4, 2), TOWN_ID(2, 3), TOWN_ID(5, 2), TOWN_ID(5, 3));
@@ -447,16 +447,16 @@ extern "C" TownBlockList_unk fn_805B827C(TownTask* town, int x, int z, int speci
         }
     }
     int key = TOWN_ID(x, z);
-    TownNode_unk* node = TownTreeFind_unk(&town->m230, key);
-    if (node != (TownNode_unk*)&town->m230.mRoot) {
+    TownNode_unk* node = TownTreeFind_unk(&this->m230, key);
+    if (node != (TownNode_unk*)&this->m230.mRoot) {
         return ((TownPair_unk*)&node->mValue)->mList;
     }
     list.m[0] = key;
     int* p = &list.m[1];
-    for (int i = x - town->mWidth / 2; i <= x + town->mWidth / 2; i++) {
-        if (i >= 0 && i < town->m138) {
-            for (int j = z - town->mHeight / 2; j <= z + town->mHeight / 2; j++) {
-                if (j >= 0 && j < town->m13C) {
+    for (int i = x - this->mWidth / 2; i <= x + this->mWidth / 2; i++) {
+        if (i >= 0 && i < this->m138) {
+            for (int j = z - this->mHeight / 2; j <= z + this->mHeight / 2; j++) {
+                if (j >= 0 && j < this->m13C) {
                     if (i != x || j != z) {
                         *p++ = TOWN_ID(i, j);
                     }
@@ -527,7 +527,7 @@ void TownTask::fn_805B8DB4(int reload) {
     for (int i = 0; i < 9; i++) {
         mBlocks[i].m00 = 0;
     }
-    TownBlockList_unk list = fn_805B827C(this, m174, m178, reload);
+    TownBlockList_unk list = fn_805B827C(m174, m178, reload);
     TownBlock_unk* blocks = mBlocks;
     for (int i = 0; i < 9; i++) {
         TownBlock_unk* block = &blocks[i];

@@ -502,7 +502,7 @@ void Em209SmallGolem::vf98() {
     if (m648 != 0) {
         fn_80232B7C(&m1534, 0);
         lbl_8087F3C0->mSystem.mLayer = 2;
-        EffOrigin_unk(lbl_8087F3C0, &m1534, (atn::Model*)m648->m010);
+        EffOrigin_unk(lbl_8087F3C0, &m1534, (atn::Model*)&m648->mModel);
         lbl_8087F3C0->mSystem.mLayer = 0;
     }
     mFlag18 = 1;
@@ -726,10 +726,10 @@ void Em209SmallGolem::vfEC() {
     }
 }
 
-extern "C" void fn_802CFAE4(Em209SmallGolem* golem) {
-    golem->m14BC = 0;
-    golem->m14C0 = 0;
-    golem->m590 = lbl_8087F048->fn_800F8548();
+void Em209SmallGolem::fn_802CFAE4() {
+    this->m14BC = 0;
+    this->m14C0 = 0;
+    this->m590 = lbl_8087F048->fn_800F8548();
 }
 
 // inferred: starts the needle attack (state 6) aimed at the hips of the target

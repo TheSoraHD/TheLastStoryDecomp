@@ -12,7 +12,6 @@
 
 #include "atn/NandManager.h"
 extern "C" atn::NandManager* lbl_8087EF68;
-extern "C" int fn_800A4228(atn::NandManager* nand, int* err); // inferred: busy
 struct Pad_unk;
 extern "C" Pad_unk* lbl_8087EF70;                               // inferred: pad
 extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
@@ -51,7 +50,7 @@ void HomeButtonMenu::fn_8044073C() {
                 atn::NandManager* mgr = lbl_8087EF68;
                 int out;
                 int busy = 1;
-                if (fn_800A4228(mgr, &out) == 0 && mgr->mIdle <= 0) {
+                if (mgr->fn_800A4228(&out) == 0 && mgr->mIdle <= 0) {
                     busy = 0;
                 }
                 if (busy == 0) {

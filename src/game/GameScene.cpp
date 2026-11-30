@@ -1,4 +1,5 @@
 #include "db/MapIdTable_unk.h"
+#include "atn/Camera_unk.h"
 #include "math/VecAssign_unk.h"
 #include "game/BattleTask.h"
 #include "game/GameTask.h"
@@ -55,8 +56,6 @@ extern "C" int fn_8043A530(GimmickCommon* item); // inferred: gmk::WindyItem (gm
 extern "C" int fn_80051CD8(const atn::ColliSphereShape_unk* sphere, const atn::ColliBoxShape_unk* box); // inferred: sphere in box
 extern "C" int fn_80219544(int member); // inferred: character id of a party member
 extern "C" unsigned int fn_800E0AA8(const IntVector_unk* v); // inferred: size (weak copy)
-extern "C" void fn_803CCF64(U16Table_unk* table, const unsigned short* values, unsigned int count);
-extern "C" void fn_803CD598(U16Table_unk* table, atn::Csv* csv, unsigned int count);
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" int strcmp(const char* a, const char* b);
@@ -77,16 +76,15 @@ extern "C" int fn_800C3118(const char* group); // inferred: the sound group is l
 extern "C" void fn_800C317C();
 extern "C" void fn_800C31EC();
 extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes a task
-extern "C" void fn_8036FE74(void* field, atn::Vector3* pos, atn::Vector3* rot); // inferred: start of the player
 extern "C" void fn_803EC374(atn::Task* parent, gs::Gimmick* gimmick); // inferred: creates a gimmick of the scene
 extern "C" GimmickCommon* fn_803EC16C(atn::Task* parent, int item, int index); // inferred: creates a gimmick
 #include "game/GameSaveData.h"
-extern "C" GameSaveChara_unk* fn_803BA0CC(GameSaveFlags_unk* flags, int type, int id); // inferred: entry of type/id
 
 #include "game/ErrorManager.h"
 
 #include "game/GameConfig_unk.h"
 #include "atn/SoundManager.h"
+#include "atn/Segment_unk.h"
 extern "C" GameConfig_unk* lbl_8087F0A8;
 
 
@@ -308,7 +306,7 @@ int GameScene::vf0C() {
             }
             atn::Vector3 pos;
             atn::Vector3 rot;
-            fn_8036FE74(lbl_8087F430, &pos, &rot);
+            lbl_8087F430->fn_8036FE74(&pos, &rot);
             if (lbl_8087FA20 != 0) {
                 atn::Vector3 start = pos;
                 lbl_8087FA20->fn_805B7B04(start);
@@ -419,7 +417,7 @@ atn::Task* GameScene::fn_803C0634(unsigned int index) {
         npc->fn_80176DFC(1, 1, 1);
     }
     if (m9B0 != 0) {
-        GameSaveChara_unk* entry = fn_803BA0CC(&m9B0->mFlags, 1, m80[index].mId);
+        GameSaveChara_unk* entry = m9B0->mFlags.fn_803BA0CC(1, m80[index].mId);
         if (entry != 0 && entry->mFlag == 0) {
             npc->mFlagB20 = 0;
             npc->mMotion.fn_8008B978(1);
@@ -457,7 +455,7 @@ atn::Task* GameScene::fn_803C0938(unsigned int index) {
     }
     player->m137C |= m90[index].m12C;
     if (m9B0 != 0) {
-        GameSaveChara_unk* entry = fn_803BA0CC(&m9B0->mFlags, 3, m90[index].mId);
+        GameSaveChara_unk* entry = m9B0->mFlags.fn_803BA0CC(3, m90[index].mId);
         if (entry != 0 && entry->mFlag == 0) {
             player->mFlagB20 = 0;
             player->mMotion.fn_8008B978(1);
@@ -499,7 +497,7 @@ atn::Task* GameScene::fn_803C0C2C(unsigned int index) {
         enemy->mFlag16 = 1;
     }
     if (m9B0 != 0) {
-        GameSaveChara_unk* entry = fn_803BA0CC(&m9B0->mFlags, 2, m88[index].mId);
+        GameSaveChara_unk* entry = m9B0->mFlags.fn_803BA0CC(2, m88[index].mId);
         if (entry != 0 && entry->mFlag == 0) {
             enemy->mFlagB20 = 0;
             enemy->mMotion.fn_8008B978(1);
@@ -874,7 +872,7 @@ inline int IsSphereInView_unk(const Frustum_unk* fr, const atn::Vector3& center,
     static atn::Sphere sphere;
     sphere.mCenter = center;
     sphere.mRadius = radius;
-    return fn_8004FF58(fr, &sphere);
+    return fr->fn_8004FF58(&sphere);
 }
 
 // inferred: the box between two points is in the view (static box of the debug drawing of vf14; name
@@ -883,10 +881,9 @@ inline int IsBoxInView_unk(const Frustum_unk* fr, const atn::Vector3& a, const a
     static Frustum_unk::Bounds_unk box;
     box.mMin = a;
     box.mMax = b;
-    return fn_800502A8(fr, &box.mMin);
+    return fr->fn_800502A8(&box.mMin);
 }
 
-extern "C" unsigned short fn_803CD958(U16Table_unk* table, int point); // inferred: next point of the route
 
 // inferred: debug drawing of the points, links and boxes of the scene
 void GameScene::vf14() {
@@ -974,7 +971,7 @@ void GameScene::vf14() {
                     if (debug.mAIArea != 0 && areaA > 0 && areaB > 0 && areaA == areaB) {
                         color = colors[areaA % 3];
                     }
-                    if (fn_803CD958(&mA0[i], j) != j + 1) {
+                    if (mA0[i].fn_803CD958(j) != j + 1) {
                         continue;
                     }
                     if (!IsBoxInView_unk(fr, m98[i].mPos, m98[j].mPos)) {
@@ -1602,7 +1599,7 @@ void GameScene::fn_803C3894(const char* text, int length, int file) {
                 atn::MemoryManager::Instance()->SetMode_unk(1, 0x20);
                 mA0.Resize_unk(m74, 3, "ScenePointConnect");
                 for (unsigned int j = 0; j < mA0.size(); j++) {
-                    fn_803CCF64(&mA0[j], table[j], mA0.size());
+                    mA0[j].fn_803CCF64(table[j], mA0.size());
                 }
                 atn::MemoryManager::Instance()->ResetMode_unk();
             } else if (s == "MovePointConnectionPack" && file <= 0) {
@@ -1616,7 +1613,7 @@ void GameScene::fn_803C3894(const char* text, int length, int file) {
                     if (s[0] == ';') {
                         continue;
                     }
-                    fn_803CD598(&mA0[j], &csv, m74);
+                    mA0[j].fn_803CD598(&csv, m74);
                     j++;
                 }
             } else if (s == "HideVsHideConnection" && file <= 0) {
@@ -2140,11 +2137,6 @@ void GameScene::fn_803CAED0(GameSceneRoute_unk* out, gs::HideLink_unk* link) {
     out->mToIndex = link->mTo + 1;
 }
 
-// inferred: segment passed to fn_80050A1C
-struct Segment_unk {
-    atn::Vector3 mStart;
-    atn::Vector3 mEnd;
-};
 // inferred: squared distance from a point to a segment; the closest point goes to `out`
 extern "C" float fn_80050A1C(const atn::Vector3* point, const Segment_unk* seg, atn::Vector3* out);
 

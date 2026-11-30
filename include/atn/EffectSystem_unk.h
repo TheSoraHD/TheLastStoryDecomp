@@ -21,6 +21,7 @@ class EffectSystem_unk;
 namespace atn {
 class EffectManagerCallback;
 class Texture;
+class Scene;
 }
 
 // inferred: particle of the effect system (0x94 bytes, names invented)
@@ -210,9 +211,15 @@ struct EffectParam_unk {
     float m268;             // 0x268: inferred: emission scale at full reduction
 };
 
+struct EffectSlot_unk;
 // inferred: effect instance of the system (one per started effect; linked list from
 // EffectSystem_unk::mInsts; fields named by use, the size is not known yet)
 struct EffectInst_unk {
+    int fn_8022D328(int);
+    void fn_8022DD1C(EffectSlot_unk*, atn::Matrix3x4*, atn::Matrix3x4*, atn::Scene*);
+    void fn_80230F3C(EffectSlot_unk*);
+    void fn_80231754(EffectSlot_unk*, float*);
+    int fn_8023193C(EffectParam_unk*, EffectSlot_unk*, atn::Vector3*, float*, int);
     EffectInst_unk(); // 0x8022BDB4
     EffectInst_unk* m00;    // 0x00: inferred: previous of the list (EffectNode_unk::mPrev, atn/EffectRes_unk.cpp)
     EffectInst_unk* mNext;  // 0x04
@@ -257,6 +264,9 @@ struct EffectFade_unk {
 
 // inferred: element of the system with a constructor (0x1B8 bytes; fields named by offset)
 struct EffectSlot_unk {
+    void fn_80231508();
+    void fn_80233D74(EffectParam_unk*);
+
     EffectSlot_unk(); // 0x8022BE1C
     EffectSlot_unk* m00; // 0x00: inferred: previous of the list (EffectNode_unk::mPrev)
     EffectSlot_unk* mNext; // 0x04: inferred: next slot of the instance

@@ -763,12 +763,7 @@ struct HateConfig_unk {
     int mIgnoreLongHateRand[10];   // 0x54
 };
 
-// inferred: segment clipped by the frustum (empty constructor: weak copy 0x800F8544); names invented
-struct LineSeg_unk {
-    LineSeg_unk() {}
-    atn::Vector3 mStart;
-    atn::Vector3 mEnd;
-};
+#include "atn/Segment_unk.h" // inferred: empty constructor = weak copy 0x800F8544
 
 // inferred: vertex of the texture commands (0x18, as atn/DrawHelper.cpp)
 namespace atn {
@@ -803,18 +798,18 @@ extern "C" inline void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int gro
     fn_80232B7C((unsigned int)owner, group);
 }
 // inferred: center of the collision (the player keeps its own copy)
-extern "C" inline const atn::Vector3* fn_800F7FBC(BattleCharaTask* chara) {
-    if (chara->mFlagC31) {
-        return &chara->m148C;
+inline const atn::Vector3* BattleCharaTask::fn_800F7FBC() {
+    if (this->mFlagC31) {
+        return &this->m148C;
     }
-    return &chara->mColli.m48;
+    return &this->mColli.m48;
 }
 // inferred: radius of the collision
-extern "C" inline float fn_800F7FF8(BattleCharaTask* chara) {
-    if (chara->mFlagC31) {
-        return chara->m1498;
+inline float BattleCharaTask::fn_800F7FF8() {
+    if (this->mFlagC31) {
+        return this->m1498;
     }
-    return chara->m5B0;
+    return this->m5B0;
 }
 // inferred: colour of a 0xAARRGGBB value (constructor: the callers use the `this` it returns)
 inline atn::Color::Color(unsigned int rgba) {
@@ -972,7 +967,6 @@ inline void SetPaneValue_unk(void* layout, const char* name, int index, float va
     fn_801FED24(layout, fn_800DC6B4(name), index, value);
 }
 extern "C" float fn_8006EF48(atn::Font_unk* font, float size, const wchar_t* text, float f2, int a, int b);
-extern "C" void fn_8006F2F0(atn::Font_unk* font, wchar_t* dst, const char* src, int n); // inferred: to wide text
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...);                      // inferred: wide sprintf
 extern "C" int swprintf(wchar_t* s, unsigned int n, const wchar_t* format, ...);
 extern "C" double sin(double x);
@@ -1385,7 +1379,7 @@ void BattleTask::vf14() {
                 wchar_t wtext[256];
                 if (mode == 1) {
                     sprintf(text, "Timer:%d/%d\0", entry->m6DC, entry->m6E0);
-                    fn_8006F2F0(lbl_8087EEC8, wtext, text, 256);
+                    lbl_8087EEC8->fn_8006F2F0(wtext, text, 256);
                     fn_800F7250()->fn_80061824(60.0f + x, y, 0.0f, 12.0f, 12.0f, 0.0f, 0.0f, 0.0f, wtext, 0xAFFFFFFF, 1,
                                                1, 0, 0, 0xFF000000);
                     y += 12.0f;
@@ -1402,7 +1396,7 @@ void BattleTask::vf14() {
                         fn_800F7250()->fn_80061824(x, y, 0.0f, 12.0f, 12.0f, 0.0f, 0.0f, 0.0f, wtext, color, 1, 1, 0,
                                                    0, 0xFF000000);
                         sprintf(text, "[%d: %s]", charas[j].mChara->m58, charas[j].mChara->m60->m0C);
-                        fn_8006F2F0(lbl_8087EEC8, wtext, text, 256);
+                        lbl_8087EEC8->fn_8006F2F0(wtext, text, 256);
                         fn_800F7250()->fn_80061824(30.0f + x, y, 0.0f, 12.0f, 12.0f, 0.0f, 0.0f, 0.0f, wtext, color, 1,
                                                    1, 0, 0, 0xFF000000);
                         y += 12.0f;
@@ -1421,7 +1415,7 @@ void BattleTask::vf14() {
                         fn_800F7250()->fn_80061824(x, y, 0.0f, 12.0f, 12.0f, 0.0f, 0.0f, 0.0f, wtext, color, 1, 1, 0,
                                                    0, 0xFF000000);
                         sprintf(text, "[%d: %s]", charas[j].mChara->m58, charas[j].mChara->m60->m0C);
-                        fn_8006F2F0(lbl_8087EEC8, wtext, text, 256);
+                        lbl_8087EEC8->fn_8006F2F0(wtext, text, 256);
                         fn_800F7250()->fn_80061824(30.0f + x, y, 0.0f, 12.0f, 12.0f, 0.0f, 0.0f, 0.0f, wtext, color, 1,
                                                    1, 0, 0, 0xFF000000);
                         y += 12.0f;
@@ -1467,7 +1461,7 @@ void BattleTask::vf14() {
                                                0xFF000000);
                     char text[256];
                     sprintf(text, "[%d: %s]", other->m58, other->m60->m0C);
-                    fn_8006F2F0(lbl_8087EEC8, wtext, text, 256);
+                    lbl_8087EEC8->fn_8006F2F0(wtext, text, 256);
                     fn_800F7250()->fn_80061824(60.0f + x, y, 0.0f, 12.0f, 12.0f, 0.0f, 0.0f, 0.0f, wtext, color, 1, 1,
                                                0, 0, 0xFF000000);
                     y += 12.0f;
@@ -1635,11 +1629,11 @@ void BattleTask::fn_800F72F4(BattleCharaTask* chara, int arg) {
     } else {
         marker->mFlags &= ~0x10;
     }
-    atn::Vector3 from(*fn_800F7FBC(chara));
-    atn::Vector3 to(*fn_800F7FBC((BattleCharaTask*)target));
+    atn::Vector3 from(*chara->fn_800F7FBC());
+    atn::Vector3 to(*((BattleCharaTask*)target)->fn_800F7FBC());
     atn::Vector3 dir = (to - from).GetNormalize();
-    from += dir * fn_800F7FF8(chara);
-    to -= dir * fn_800F7FF8((BattleCharaTask*)target) * 0.3f;
+    from += dir * chara->fn_800F7FF8();
+    to -= dir * ((BattleCharaTask*)target)->fn_800F7FF8() * 0.3f;
     dir = to - from;
     float scale = (dir.Length_unk() - 4.0f) / 50.0f;
     dir.Normalize_unk();
@@ -1686,12 +1680,12 @@ void BattleTask::fn_800F72F4(BattleCharaTask* chara, int arg) {
         scale = fn_800F8524(&scale, &marker->m6C, size);
         dir.Normalize_unk();
         rot = dir.ToRotation_unk();
-        LineSeg_unk seg;
-        LineSeg_unk clipped;
+        Segment_unk seg;
+        Segment_unk clipped;
         seg.mStart = from;
         seg.mEnd = to;
         float len;
-        if (fn_80050420(fn_800F80A0(fn_8008B964()->fn_800F7258()), &seg.mStart, &clipped.mStart)) {
+        if ((fn_800F80A0(fn_8008B964()->fn_800F7258()))->fn_80050420(&seg.mStart, &clipped.mStart)) {
             len = ((clipped.mEnd - clipped.mStart).Length_unk() - 4.0f) / 50.0f;
         } else {
             len = 0.001f;
@@ -1730,11 +1724,11 @@ void BattleTask::fn_800F72F4(BattleCharaTask* chara, int arg) {
         }
     } else {
         float last = scale;
-        LineSeg_unk seg;
-        LineSeg_unk clipped;
+        Segment_unk seg;
+        Segment_unk clipped;
         seg.mStart = from;
         seg.mEnd = to;
-        if (fn_80050420(fn_800F80A0(fn_8008B964()->fn_800F7258()), &seg.mStart, &clipped.mStart)) {
+        if ((fn_800F80A0(fn_8008B964()->fn_800F7258()))->fn_80050420(&seg.mStart, &clipped.mStart)) {
             scale = ((clipped.mEnd - clipped.mStart).Length_unk() - 4.0f) / 50.0f;
         } else {
             scale = 0.001f;
@@ -3118,26 +3112,10 @@ void BattleTask::fn_800FDE60(CharaTask* attacker, CharaTask* chara, const atn::V
 
 
 extern "C" double cos(double x);
-extern "C" int fn_80444020(Inventory* party, int item, int a, int b, int c, int d, int* outA, int* outB,
-                           int* outC); // inferred: adds an item (as in game/BattleResult.cpp)
 extern "C" int fn_8021E48C(int item, int arg); // inferred: count of the item given at once
 extern "C" int rand();
 
-// inferred: camp message table (lbl_8087F1E4, as in game/CosEditItemList_unk.cpp)
-struct BattleMsg_unk {
-    struct Pair_unk {
-        int m00;
-        const wchar_t* mText;
-    };
-    const wchar_t* Get_unk(int id) { return mText[id] != 0 ? mText[id] : lbl_808813D0; }
-    // inferred: text of an (id, text) pair of the table (as in game/CosEditItemList_unk.cpp)
-    const wchar_t* GetPair_unk(int id) {
-        Pair_unk* pairs = (Pair_unk*)mText;
-        return pairs[id].mText != 0 ? pairs[id].mText : lbl_808813D0;
-    }
-    const wchar_t* mText[1];
-};
-extern "C" BattleMsg_unk* lbl_8087F1E4;
+#include "atn/TextTable_unk.h"
 
 // inferred: the character is one of sNoHead_unk (inlined; name invented)
 inline bool IsNoHead_unk(CharaTask* chara) {
@@ -3258,7 +3236,7 @@ int BattleTask::fn_800FDF14(BattleCalcParam_unk* p) {
                         int count = 0;
                         int rest = 0;
                         Inventory::instance_->mDB10 = 0;
-                        if (fn_80444020(Inventory::instance_, item, 0, num, 0, 0, &got, &count, &rest)) {
+                        if ((Inventory::instance_)->fn_80444020(item, 0, num, 0, 0, &got, &count, &rest)) {
                             ItemParamEntry_unk* data = fn_80211480(got > 0 ? got : -1);
                             if (got > 0 && count > 0 && data != 0) {
                                 entry->m92E = 1;
@@ -6655,29 +6633,29 @@ int BattleTask::fn_8010B398(BattleCalcParam_unk* param) {
         return 0;
     }
     if (status->fn_80134134(0x30)) {
-        status->mEntries.push_back(*status->fn_80134134(0x30)->mEntry);
+        status->mEntries.TryPushBack_unk(*status->fn_80134134(0x30)->mEntry);
     }
     if (status->fn_80134134(0x3E)) {
-        status->mEntries.push_back(*status->fn_80134134(0x3E)->mEntry);
+        status->mEntries.TryPushBack_unk(*status->fn_80134134(0x3E)->mEntry);
     }
     if (status->fn_80134134(0x3F) && (kind == 0 || IsStatusBullet_unk(hit))) {
-        status->mEntries.push_back(*status->fn_80134134(0x3F)->mEntry);
+        status->mEntries.TryPushBack_unk(*status->fn_80134134(0x3F)->mEntry);
     }
     if (status->fn_80134134(0x42) && hit != 0 && (hit->mAC & 0x2000000) == 0x2000000) {
-        status->mEntries.push_back(*status->fn_80134134(0x42)->mEntry);
+        status->mEntries.TryPushBack_unk(*status->fn_80134134(0x42)->mEntry);
     }
     if (target->fn_80134134(0x40)) {
         CharaStatusRef_unk* ref = target->fn_80134134(0x40);
         int chance = target->fn_801341B8(0x40, -1);
         if (chance > rand() % 100 && hit != 0 && (hit->mAC & 4) != 4) {
-            status->mEntries.push_back(*ref->mEntry);
+            status->mEntries.TryPushBack_unk(*ref->mEntry);
         }
     }
     if (target->fn_80134134(0x23)) {
         for (unsigned int i = 0; i < target->mRefs.mSize; i++) {
             ArmsCond_unk* entry = target->mRefs[i].mEntry;
             if (entry->mId == 0x23 && entry->m10 > rand() % 100 && (entry->mSub != 9 || (hit->mAC & 4) != 4)) {
-                status->mEntries.push_back(*entry);
+                status->mEntries.TryPushBack_unk(*entry);
             }
         }
     }
@@ -6686,7 +6664,7 @@ int BattleTask::fn_8010B398(BattleCalcParam_unk* param) {
         if (arms->fn_80044E98(i, kind, (int)&pos, flags, attacker, chara, hit)) {
             ArmsCond_unk* cond = &arms->m274->mC4[i];
             if (cond->m10 > rand() % 100) {
-                status->mEntries.push_back(*cond);
+                status->mEntries.TryPushBack_unk(*cond);
             }
         }
     }
@@ -6697,7 +6675,7 @@ int BattleTask::fn_8010B398(BattleCalcParam_unk* param) {
             ArmsCond_unk* cond = arrow->mEC; // inferred: status conditions of the arrow
             for (int i = 0; i < 2; i++, cond++) {
                 if (Arms::fn_80044FBC(cond, kind, (int)&pos, flags, attacker, chara, 0) && cond->m10 > rand() % 100) {
-                    status->mEntries.push_back(*cond);
+                    status->mEntries.TryPushBack_unk(*cond);
                 }
             }
         }
@@ -6712,7 +6690,7 @@ int BattleTask::fn_8010B398(BattleCalcParam_unk* param) {
             cond.m0C = 0;
             cond.m10 = 100;
             if (Arms::fn_80044FBC(&cond, kind, (int)&pos, flags, attacker, chara, hit)) {
-                status->mEntries.push_back(cond);
+                status->mEntries.TryPushBack_unk(cond);
             }
         }
     }
@@ -7063,8 +7041,6 @@ int BattleTask::fn_8010CD3C(int kind, CharaTask* chara, CharaTask* other) {
     return 0;
 }
 
-extern "C" int fn_80444020(Inventory* party, int item, int a, int b, int c, int d, int* outA, int* outB,
-                           int* outC); // inferred: adds an item (as in game/BattleResult.cpp)
 extern "C" int fn_8021E48C(int item, int arg); // inferred: count of the item given at once
 
 // inferred: effect `kind` of a special hit of `chara` on `target`: 4 steals the item of `target` once (message, sound
@@ -7088,7 +7064,7 @@ void BattleTask::fn_8010CF28(int kind, CharaTask* chara, CharaTask* target) {
         }
         int got = 0;
         int count = 0;
-        if (!fn_80444020(Inventory::instance_, item, 0, fn_8021E48C(item, 1), 0, 0, &got, &count, 0)) {
+        if (!(Inventory::instance_)->fn_80444020(item, 0, fn_8021E48C(item, 1), 0, 0, &got, &count, 0)) {
             break;
         }
         if (got <= 0 || count <= 0) {

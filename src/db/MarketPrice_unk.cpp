@@ -1,4 +1,5 @@
 #include "atn/Csv.h"
+#include "atn/LoadManager.h"
 #include "atn/Memory.h"
 
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
@@ -8,8 +9,6 @@ namespace atn {
 class Loader;
 }
 extern "C" atn::Loader* lbl_8087F518;
-extern "C" void* fn_8046DC5C(atn::Loader* mgr, const char* path, unsigned long* size, int align);
-extern "C" void fn_8046DD20(atn::Loader* mgr, void* data);
 
 // inferred: one column of /boot/market_price.csv (58 prices, 0xE8 bytes); the inline constructor
 // is emitted out of line (fn_802178C4) for __construct_new_array
@@ -32,7 +31,7 @@ static MarketPrice_unk* sEntries;
 extern "C" void fn_80217778() {
     atn::Csv csv;
     unsigned long size;
-    void* data = fn_8046DC5C(lbl_8087F518, sFileName, &size, 0x20);
+    void* data = lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
     csv.SetData((const char*)data, size);
     sEntries = new ((MemoryTag)1, "", "", 0) MarketPrice_unk[10];
     int row = 0;
@@ -46,7 +45,7 @@ extern "C" void fn_80217778() {
         }
         row++;
     } while (csv.fn_8005BBF8() != 0);
-    fn_8046DD20(lbl_8087F518, data);
+    lbl_8087F518->fn_8046DD20(data);
 }
 
 // inferred: number of columns

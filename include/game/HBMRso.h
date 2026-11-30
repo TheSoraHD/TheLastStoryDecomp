@@ -23,6 +23,7 @@ struct HBMKPADStatus_unk {
 
 // SDK HBMDataInfo (0x40 bytes)
 struct HBMDataInfo {
+    void fn_80440B2C();
     void* layoutBuf;                 // 0x00
     void* spkSeBuf;                  // 0x04
     void* msgBuf;                    // 0x08

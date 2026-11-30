@@ -4,24 +4,11 @@
 #include "math/Vec.h"
 #include "atn/Camera_unk.h"
 #include "atn/GXStateBits_unk.h"
+#include "atn/Vec2_unk.h"
 
 // SDK structures used by the graphics device (the SDK headers are not on the game include path;
 // same layout and tags as revolution/gx and revolution/vi).
-struct GXRenderModeObj {
-    int viTVmode;                         // 0x00
-    unsigned short fbWidth;               // 0x04
-    unsigned short efbHeight;             // 0x06
-    unsigned short xfbHeight;             // 0x08
-    unsigned short viXOrigin;             // 0x0A
-    unsigned short viYOrigin;             // 0x0C
-    unsigned short viWidth;               // 0x0E
-    unsigned short viHeight;              // 0x10
-    int xFBmode;                          // 0x14
-    unsigned char field_rendering;        // 0x18
-    unsigned char aa;                     // 0x19
-    unsigned char sample_pattern[12][2];  // 0x1A
-    unsigned char vfilter[7];             // 0x32
-};
+#include "sdk/gxstruct.h"
 struct GXVtxDescList {
     int attr; // 0x00
     int type; // 0x04
@@ -110,6 +97,31 @@ struct GraphicsDevice_unk {
     // inferred: weak copies in game/GameUI.cpp (0x803D71BC, 0x803D71CC); names invented
     int GetWidth_unk() const { return mWidth; }
     int GetHeight_unk() const { return mHeight; }
+    int fn_800713D4(int, int);
+    void fn_8007192C();
+    void fn_80071AFC();
+    void fn_80071D60(int);
+    void fn_80071D68(const float[4][4]);
+    void fn_80071D74(const float[4][4]);
+    void fn_80071D80(atn::Texture_unk*);
+    void fn_80071E04();
+    void fn_80072914(int);
+    void fn_80074EC8(const atn::ShaderDesc_unk*, int, CharaLightData_unk*, CharaLightData_unk*, atn::ShadowMap_unk*);
+    void fn_80075DEC();
+    void fn_80075F58(int, int, int, int);
+    void fn_800760BC(unsigned int, unsigned int, unsigned int, unsigned int);
+    void fn_800760D0();
+    void fn_80076174(int);
+    void fn_800761A8();
+    void fn_800763C0(unsigned int, atn::Texture_unk*);
+    void fn_800763FC(const void*, unsigned int);
+    void fn_8007642C(int, Light_unk*);
+    void fn_80076760(unsigned int, unsigned int);
+    void fn_80076A28(const atn::GXStateBits_unk*);
+    void fn_80076BE4(const VtxFormat_unk*);
+    int fn_80076C44(const VtxFormat_unk&);
+    void fn_80076F88(unsigned int);
+    float fn_80076FF8() const;
     // inferred: vertex format shared by the models that use it (fn_80076C44, fn_80076F88)
     struct VtxFormatRef_unk {
         VtxFormatRef_unk() : mFormat(0), mRefs(0) {}
@@ -127,8 +139,7 @@ struct GraphicsDevice_unk {
     unsigned int mClearZ;                 // 0x4C
     GXFifoObj* mFifo;                     // 0x50
     void* mFifoBuffer;                    // 0x54
-    float mOffsetX;                       // 0x58: inferred: added to the viewport and scissor
-    float mOffsetY;                       // 0x5C
+    Vec2_unk mOffset;                     // 0x58: inferred: added to the viewport and scissor (saved by LayerPostFx)
     int mViewX;                           // 0x60: viewport/scissor rectangle (fn_800760D0)
     int mViewY;                           // 0x64
     int mViewW;                           // 0x68
@@ -158,19 +169,5 @@ struct GraphicsDevice_unk {
 // declare them so).
 extern "C" int fn_80071088(const atn::VtxFormat_unk* a, const atn::VtxFormat_unk* b);
 extern "C" void fn_80071220();
-extern "C" int fn_800713D4(atn::GraphicsDevice_unk* device, int width, int height);
-extern "C" void fn_80071D60(atn::GraphicsDevice_unk* device, int value);
-extern "C" void fn_80071D68(atn::GraphicsDevice_unk* device, const float projection[4][4]);
-extern "C" void fn_80071D74(atn::GraphicsDevice_unk* device, const float projection[4][4]);
-extern "C" void fn_80071D80(atn::GraphicsDevice_unk* device, atn::Texture_unk* texture);
-extern "C" void fn_800760BC(atn::GraphicsDevice_unk* device, unsigned int left, unsigned int top,
-                            unsigned int width, unsigned int height);
-extern "C" void fn_800760D0(atn::GraphicsDevice_unk* device);
-extern "C" void fn_80076174(atn::GraphicsDevice_unk* device, int enabled);
-extern "C" void fn_800763C0(atn::GraphicsDevice_unk* device, unsigned int map, atn::Texture_unk* tex);
-extern "C" void fn_800763FC(atn::GraphicsDevice_unk* device, const void* texObj, unsigned int map);
-extern "C" void fn_8007642C(atn::GraphicsDevice_unk* device, int index, Light_unk* light);
-extern "C" int fn_80076C44(atn::GraphicsDevice_unk* device, const atn::VtxFormat_unk& format);
-extern "C" void fn_80076F88(atn::GraphicsDevice_unk* device, unsigned int index);
 
 #endif

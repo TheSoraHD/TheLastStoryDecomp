@@ -1,6 +1,7 @@
 // atn/PostFxMotionBlur.cpp: motion blur post effect (the last frames kept in a ring of four textures and
 // blended with decreasing weights).
 #include "atn/RenderSetting_unk.h"
+#include "atn/GraphicsDevice.h"
 #include "atn/PostFx.h"
 #include "atn/PostFxMotionBlur.h"
 #include "atn/MemoryManager.h"
@@ -122,9 +123,9 @@ void PostFxMotionBlur::vf10(RenderManager* view) {
     GXSetTevOrder(0, 0, 0, 0xFF);
     GXSetTexCoordGen2(0, 1, 4, 0x3C, 0, 0x7D);
     GXSetTevDirect(0);
-    fn_800763FC(lbl_8087EEE0, &atn::RenderManager::instance_->m74C.mObj, 0);
+    lbl_8087EEE0->fn_800763FC(&atn::RenderManager::instance_->m74C.mObj, 0);
     GXSetBlendMode(0, 1, 0, 3);
-    fn_80075F58(lbl_8087EEE0, 0, 0, w, h);
+    lbl_8087EEE0->fn_80075F58(0, 0, w, h);
     atn::RenderManager::instance_->fn_800BFB70();
     GXSetTexCopySrc(0, 0, w, h);
     GXSetTexCopyDst(w, h, 4, 0);
@@ -139,8 +140,8 @@ void PostFxMotionBlur::vf10(RenderManager* view) {
     GXSetChanCtrl(4, 0, 1, 1, 0, 0, 2);
     GXSetTexCoordGen2(0, 1, 4, 0x3C, 0, 0x7D);
     GXSetTevDirect(0);
-    fn_800763FC(lbl_8087EEE0, &atn::RenderManager::instance_->m74C.mObj, 0);
-    fn_80075DEC(lbl_8087EEE0);
+    lbl_8087EEE0->fn_800763FC(&atn::RenderManager::instance_->m74C.mObj, 0);
+    lbl_8087EEE0->fn_80075DEC();
     GXSetBlendMode(1, 4, 0, 3);
     atn::Color color;
     color.r = weights[0];
@@ -153,7 +154,7 @@ void PostFxMotionBlur::vf10(RenderManager* view) {
         color.r = weights[i + 1];
         color.g = weights[i + 1];
         color.b = weights[i + 1];
-        fn_800763FC(lbl_8087EEE0, &mTex[(mIndex - i + 4) % 4], 0);
+        lbl_8087EEE0->fn_800763FC(&mTex[(mIndex - i + 4) % 4], 0);
         atn::RenderManager::instance_->fn_800BFC18(color, 0.0f, 0.0f);
     }
     if (lbl_8087EFA8->m240.mDebug != 0) {

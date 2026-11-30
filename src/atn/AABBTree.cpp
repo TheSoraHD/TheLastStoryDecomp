@@ -1,10 +1,11 @@
 #include "atn/AABBTree.h"
+#include "atn/Camera_unk.h"
+#include "atn/AABB_unk.h"
 #include "atn/Memory.h"
 #include "atn/RenderManager.h"
 #include "atn/RenderSetting_unk.h"
 
 extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" int fn_80070A70(const atn::AABB_unk* box, const atn::AABB_unk* other); // inferred: a corner of other is in box
 extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings
 
 namespace atn {
@@ -37,7 +38,7 @@ AABBTree::Node::~Node() {
 
 void AABBTree::Node::fn_80045C88(void* frustum, int* visible) {
     ((void)0); // inferred: keeps the recursive inlining to one level, as in the original
-    int vis = fn_800502A8((const Frustum_unk*)frustum, &mBounds.mMin);
+    int vis = ((const Frustum_unk*)frustum)->fn_800502A8(&mBounds.mMin);
     visible[mIndex] = vis;
     if (vis != 0) {
         vis = atn::RenderManager::instance_->fn_800C0A50(&mBounds);
@@ -92,7 +93,7 @@ AABBTree::Node* AABBTree::Node::fn_80045D7C(const AABB_unk* box, int depth) {
             area.mMax.y = mArea.mMax.y;
             break;
         }
-        if (fn_80070A70(&area, box)) {
+        if (area.fn_80070A70(box)) {
             index = i;
             count++;
         }

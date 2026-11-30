@@ -31,6 +31,9 @@ public:
 class Task : public TaskBase {
 public:
     Task(Task* parent); // 0x800D1D3C
+    void fn_800D2494();
+    void fn_800D2AD8();
+    void fn_800D2D7C();
     virtual ~Task();
     virtual int vf0C();
     // inferred: inline and empty (the only copies are weak, first emitted in game/AreaEffConfig.cpp at

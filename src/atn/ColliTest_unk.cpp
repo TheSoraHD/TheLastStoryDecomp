@@ -24,17 +24,9 @@ using atn::ColliTriangle_unk;
 using atn::Matrix3x4;
 using atn::Vector3;
 
-// inferred: infinite line (a point and a unit direction)
-struct ColliLine_unk {
-    Vector3 mPos;
-    Vector3 mDir;
-};
+#include "atn/ColliLine_unk.h"
 
-// inferred: segment (two points; the distance tests take the capsule shape and ignore its radius)
-struct ColliSegment_unk {
-    Vector3 mStart;
-    Vector3 mEnd;
-};
+#include "atn/Segment_unk.h"
 
 // inferred: squared distance from a point to a line; out: closest point of the line
 extern "C" float fn_80050900(const Vector3* p, const ColliLine_unk* line, Vector3* out) {
@@ -115,14 +107,14 @@ inline float Dot_unk(const Vector3& a, const Vector3& b) {
 // inferred: squared distance between two segments; out: the closest point of each segment,
 // lineOut: the closest points of the two lines
 // NONMATCHING: 98.7% - FPR allocation in the both-clipped case (q.z in f6)
-extern "C" float fn_80050E18(const ColliCapsuleShape_unk* a, const ColliCapsuleShape_unk* b, Vector3* out, Vector3* lineOut) {
-    Vector3 da = a->mEnd - a->mStart;
+float ColliCapsuleShape_unk::fn_80050E18(const ColliCapsuleShape_unk* b, Vector3* out, Vector3* lineOut) const {
+    Vector3 da = this->mEnd - this->mStart;
     Vector3 db = b->mEnd - b->mStart;
     float lenA = da.Length_unk();
     float lenB = db.Length_unk();
     da.Normalize_unk();
     db.Normalize_unk();
-    Vector3 d = b->mStart - a->mStart;
+    Vector3 d = b->mStart - this->mStart;
     float dd = PSVECDotProduct(&da, &db);
     float d1 = PSVECDotProduct(&d, &da);
     float d2 = PSVECDotProduct(&d, &db);
@@ -140,17 +132,17 @@ extern "C" float fn_80050E18(const ColliCapsuleShape_unk* a, const ColliCapsuleS
         s = inv * (d1 - dd * d2);
         t = inv * (dd * d1 - d2);
     }
-    Vector3 pa = a->mStart + da * s;
+    Vector3 pa = this->mStart + da * s;
     Vector3 pb = b->mStart + db * t;
     if (lineOut) {
         lineOut[0] = pa;
         lineOut[1] = pb;
     }
     if (s < 0.0f) {
-        pa = a->mStart;
+        pa = this->mStart;
         clip += 1;
     } else if (s > lenA) {
-        pa = a->mEnd;
+        pa = this->mEnd;
         clip += 1;
     }
     if (t < 0.0f) {
@@ -172,7 +164,7 @@ extern "C" float fn_80050E18(const ColliCapsuleShape_unk* a, const ColliCapsuleS
         atn::VecAssign_unk(pb, pa - diff);
         dist = PSVECSquareMag(&diff);
     } else if (clip == 2) {
-        diff = pb - a->mStart;
+        diff = pb - this->mStart;
         float u = PSVECDotProduct(&da, &diff);
         diff -= da * u;
         atn::VecAssign_unk(pa, pb - diff);
@@ -188,12 +180,12 @@ extern "C" float fn_80050E18(const ColliCapsuleShape_unk* a, const ColliCapsuleS
         if (Dot_unk(q - b->mStart, q - b->mEnd) > 0.0f) {
             distB = 1e16f;
         }
-        Vector3 g = pb - a->mStart;
+        Vector3 g = pb - this->mStart;
         float v = PSVECDotProduct(&da, &g);
         g -= da * v;
         float distA = PSVECSquareMag(&g);
         Vector3 r = pb - g;
-        if (Dot_unk(r - a->mStart, r - a->mEnd) > 0.0f) {
+        if (Dot_unk(r - this->mStart, r - this->mEnd) > 0.0f) {
             distA = 1e16f;
         }
         if (dist <= distB && dist <= distA) {
@@ -264,7 +256,7 @@ extern "C" int fn_80051684(Vector3* pts, const ColliCapsuleShape_unk* segA, cons
     }
     Vector3 posA = lineA->mPos;
     Vector3 posB = lineB->mPos;
-    float dist = fn_80050E18(segA, segB, pts, 0);
+    float dist = segA->fn_80050E18(segB, pts, 0);
     float rr = radius * radius;
     if (dist > rr) {
         return -1;
@@ -292,7 +284,7 @@ extern "C" int fn_80051B70(const ColliCapsuleShape_unk* c, const ColliSphereShap
 
 // inferred: the segment is in the capsule
 extern "C" int fn_80051BC4(const ColliCapsuleShape_unk* seg, const ColliCapsuleShape_unk* c) {
-    return fn_80050E18(seg, c, 0, 0) <= c->mRadius * c->mRadius;
+    return seg->fn_80050E18(c, 0, 0) <= c->mRadius * c->mRadius;
 }
 
 // inferred: the swept sphere touches the sphere
@@ -301,8 +293,8 @@ extern "C" int fn_80051C10(const ColliCapsuleShape_unk* b, const ColliSphereShap
 }
 
 // inferred: the two capsules touch
-extern "C" int fn_80051C78(const ColliCapsuleShape_unk* a, const ColliCapsuleShape_unk* b) {
-    return fn_80050E18(a, b, 0, 0) <= (a->mRadius + b->mRadius) * (a->mRadius + b->mRadius);
+int ColliCapsuleShape_unk::fn_80051C78(const ColliCapsuleShape_unk* b) const {
+    return fn_80050E18(b, 0, 0) <= (this->mRadius + b->mRadius) * (this->mRadius + b->mRadius);
 }
 
 // inferred: the sphere overlaps the box (name invented)
@@ -343,7 +335,7 @@ extern "C" int fn_80051CD8(const ColliSphereShape_unk* s, const ColliBoxShape_un
 }
 
 // inferred: the segment may overlap the box (bounds of its two points; name invented)
-inline bool Overlap_unk(const AABB_unk& box, const ColliSegment_unk& s) {
+inline bool Overlap_unk(const AABB_unk& box, const Segment_unk& s) {
     if (box.mMin.x > s.mStart.x && box.mMin.x > s.mEnd.x) {
         return false;
     }
@@ -392,7 +384,7 @@ inline bool Overlap_unk(const AABB_unk& box, const ColliCapsuleShape_unk& c) {
 extern "C" int fn_80051E90(const ColliCapsuleShape_unk* c, const ColliBoxShape_unk* box) {
     Matrix3x4 inv0;
     Matrix3x4 inv1;
-    ColliSegment_unk seg;
+    Segment_unk seg;
     AABB_unk aabb;
     inv0 = box->mMtx;
     PSMTXInverse(inv0.m, inv0.m);
@@ -790,7 +782,7 @@ extern "C" int fn_80053BD0(ColliResult_unk* r, const ColliCapsuleShape_unk* c, c
         }
         return 1;
     }
-    if (fn_80050E18(c, cap, pts, linePts) > rad * rad) {
+    if (c->fn_80050E18(cap, pts, linePts) > rad * rad) {
         return 0;
     }
     if (r) {
@@ -956,7 +948,7 @@ extern "C" int fn_8005454C(ColliResult_unk* r, const ColliCapsuleShape_unk* c, c
     Matrix3x4 inv;
     inv = box->mMtx;
     PSMTXInverse(inv.m, inv.m);
-    ColliSegment_unk seg;
+    Segment_unk seg;
     seg.mStart = atn::Transform_unk(inv, c->mStart);
     seg.mEnd = atn::Transform_unk(inv, c->mEnd);
     AABB_unk aabb;
@@ -1129,7 +1121,7 @@ extern "C" int fn_80055810(ColliResult_unk* r, const ColliCapsuleShape_unk* b, c
         r->m00 = 0;
     }
     float rad = b->mRadius + cap->mRadius;
-    if (fn_80050E18(b, cap, 0, linePts) > rad * rad) {
+    if (b->fn_80050E18(cap, 0, linePts) > rad * rad) {
         return 0;
     }
     if (r) {
@@ -1227,15 +1219,15 @@ extern "C" int fn_80055C40(ColliResult_unk* r, const ColliCapsuleShape_unk* b, c
             }
         }
     }
-    ColliSegment_unk pts[3];
-    ColliSegment_unk edges[3];
+    Segment_unk pts[3];
+    Segment_unk edges[3];
     edges[0].mStart = *v0;
     edges[0].mEnd = *v1;
     edges[1].mStart = *v1;
     edges[1].mEnd = *v2;
     edges[2].mStart = *v2;
     edges[2].mEnd = *v0;
-    ColliSegment_unk seg;
+    Segment_unk seg;
     seg.mStart = b->mStart;
     seg.mEnd = *end;
     int hits[3] = {-1, -1, -1};
@@ -1258,7 +1250,7 @@ extern "C" int fn_80055C40(ColliResult_unk* r, const ColliCapsuleShape_unk* b, c
             break;
         }
         Vector3 linePts[2];
-        if (fn_80050E18((const ColliCapsuleShape_unk*)&seg, (const ColliCapsuleShape_unk*)&edges[i], 0, linePts) <=
+        if (((const ColliCapsuleShape_unk*)&seg)->fn_80050E18((const ColliCapsuleShape_unk*)&edges[i], 0, linePts) <=
             radius) {
             ColliLine_unk la;
             ColliLine_unk lb;
@@ -1276,7 +1268,7 @@ extern "C" int fn_80055C40(ColliResult_unk* r, const ColliCapsuleShape_unk* b, c
     }
     float best = 1e16f;
     int bi = -1;
-    ColliSegment_unk bp;
+    Segment_unk bp;
     for (int i = 0; i < 3; i++) {
         if (hits[i] == 0) {
             float sq = SquareMag_unk(pts[i].mStart - b->mStart);

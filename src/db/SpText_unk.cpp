@@ -1,4 +1,5 @@
 #include "atn/Array_unk.h"
+#include "atn/LoadManager.h"
 #include "atn/Csv.h"
 #include "atn/Memory.h"
 #include "db/WeaponParam_unk.h"
@@ -14,30 +15,12 @@ namespace atn {
 class Loader;
 }
 extern "C" atn::Loader* lbl_8087F518;
-extern "C" void* fn_8046DC5C(atn::Loader* mgr, const char* path, unsigned long* size, int align);
-extern "C" void fn_8046DD20(atn::Loader* mgr, void* data);
 
 #include "db/CharaIdTable_unk.h"
 extern "C" CharaIdEntry_unk* fn_80209294(int index);
 extern "C" unsigned int fn_802092F8();
 
-extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text (shared by the text tables)
-
-namespace atn {
-
-// inferred: pointer to a string owned elsewhere (see atn/ptr_string_base_wchar_t_0.cpp and
-// atn/ptr_string_base_char_0.cpp)
-template <class T, int N>
-class ptr_string_base {
-public:
-    ptr_string_base() : mPtr(0) {}
-    virtual ~ptr_string_base() {}
-    const T* c_str() const { return mPtr != 0 ? mPtr : lbl_808813D0; }
-
-    T* mPtr;
-};
-
-} // namespace atn
+#include "atn/ptr_string_base.h"
 
 typedef atn::ptr_string_base<wchar_t, 0> SpString_unk;
 
@@ -99,7 +82,7 @@ extern "C" void fn_8021B060() {
     sConds = new ((MemoryTag)3, "", "", 0) SpString_unk[0x1B];
     if (sTypeTexts == 0) {
         unsigned long size;
-        void* data = fn_8046DC5C(lbl_8087F518, sTypesFileName, &size, 0x20);
+        void* data = lbl_8087F518->fn_8046DC5C(sTypesFileName, &size, 0x20);
         int length = 0;
         csv.SetData((const wchar_t*)data, (int)size / 2);
         while (csv.fn_8005BBF8() != 0) {
@@ -126,7 +109,7 @@ extern "C" void fn_8021B060() {
             pos += wcslen(text) + 1;
             i++;
         }
-        fn_8046DD20(lbl_8087F518, data);
+        lbl_8087F518->fn_8046DD20(data);
     }
 }
 
@@ -168,7 +151,7 @@ extern "C" void fn_8021B2F8() {
     atn::CsvU csv;
     if (sCondTexts == 0) {
         unsigned long size;
-        void* data = fn_8046DC5C(lbl_8087F518, sCondsFileName, &size, 0x20);
+        void* data = lbl_8087F518->fn_8046DC5C(sCondsFileName, &size, 0x20);
         int length = 0;
         int section = 0;
         int count = 0;
@@ -242,7 +225,7 @@ extern "C" void fn_8021B2F8() {
                 break;
             }
         }
-        fn_8046DD20(lbl_8087F518, data);
+        lbl_8087F518->fn_8046DD20(data);
     }
 }
 
@@ -382,7 +365,7 @@ extern "C" void fn_8021C3F4() {
     atn::CsvU csv;
     int pos;
     unsigned long size;
-    void* data = fn_8046DC5C(lbl_8087F518, sTextFileName, &size, 0x20);
+    void* data = lbl_8087F518->fn_8046DC5C(sTextFileName, &size, 0x20);
     csv.SetData((const wchar_t*)data, (int)size / 2);
     int length = 0;
     sTextCount = 0;
@@ -418,7 +401,7 @@ extern "C" void fn_8021C3F4() {
         sTexts[(unsigned int)i].mPercent = fn_800DC1DC(csv.fn_8005B9CC());
         i++;
     }
-    fn_8046DD20(lbl_8087F518, data);
+    lbl_8087F518->fn_8046DD20(data);
 }
 
 // inferred: whole text of a type and condition (0 if none)

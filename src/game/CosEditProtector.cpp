@@ -32,9 +32,6 @@ extern "C" int fn_8020BE40(int id);    // inferred: cell of a palette colour
 extern "C" int fn_8020BF20(int mark);  // inferred: cell of a colour mark
 extern "C" int fn_80206BE4(void* item);                   // inferred: item id
 extern "C" int fn_8020EF80(EquipParamEntry_unk* entry);    // inferred: item id of an equipment entry
-extern "C" int fn_80444B64(Inventory* inv, int id);       // inferred: icon of an item
-extern "C" int fn_80444BE8(Inventory* inv, ItemParamEntry_unk* item);
-extern "C" int fn_80444C48(Inventory* inv);
 extern "C" void fn_801FEE08(void* layout, unsigned int hash, const wchar_t* text); // inferred: sets a text
 inline void SetPaneText_unk(void* layout, const char* name, const wchar_t* text) {
     fn_801FEE08(layout, fn_800DC6B4(name), text);
@@ -42,7 +39,6 @@ inline void SetPaneText_unk(void* layout, const char* name, const wchar_t* text)
 // inferred: the wide literals of this file (L"", L"???", four U+2015 bars) go to .sdata (@wstringBase0)
 // inferred: texture rectangle (as ShopUV_unk in game/ShopIdentify.cpp)
 typedef atn::Vector4_unk CosEditUV_unk;
-extern "C" CosEditUV_unk fn_80444C50(Inventory* inv, int icon);
 inline void SetUV_unk(atn::D2A_Task* task, const char* name, const CosEditUV_unk& uv) {
     task->SetParam2_unk(name, uv);
 }
@@ -577,14 +573,10 @@ inline void SetText_unk(atn::D2A_Task* task, const char* name, const wchar_t* te
 }
 extern "C" const wchar_t* fn_80116FC0(int a, int id); // inferred: system text
 extern "C" const wchar_t lbl_808813D0[2];             // inferred: empty text
-extern "C" int fn_80444A50(Inventory* inv, int kind);    // inferred: item of a kind
-extern "C" int fn_804444E8(Inventory* inv, int id);      // inferred: number of items
-extern "C" int fn_80444828(Inventory* inv, int palette); // inferred: item of a palette colour
-extern "C" int fn_8044493C(Inventory* inv, int part);    // inferred: item of a part
 // inferred: number of dye items of a kind (as in game/CosEditPalette_unk.cpp)
 inline int GetDyeCount_unk(int kind) {
     Inventory* inv = Inventory::instance_;
-    return fn_804444E8(inv, fn_80444A50(inv, kind));
+    return inv->fn_804444E8(inv->fn_80444A50(kind));
 }
 inline bool HasDye_unk(int kind) {
     return GetDyeCount_unk(kind) > 0;
@@ -779,9 +771,9 @@ void CosEditProtector::vf64() {
         CosEditCell_unk* cell = fn_801D8040();
         if (cell != 0) {
             Palette_unk* palette = fn_8020BCEC(cell->mId);
-            int code = fn_80444828(Inventory::instance_, cell->mId);
+            int code = (Inventory::instance_)->fn_80444828(cell->mId);
             ItemParamEntry_unk* item = fn_80211480(code);
-            if (palette != 0 && item != 0 && fn_804444E8(Inventory::instance_, code) > 0) {
+            if (palette != 0 && item != 0 && (Inventory::instance_)->fn_804444E8(code) > 0) {
                 SetText_unk(mColorPalette->GetTask(), "colorName", palette->mName);
                 SetText_unk(mColorPalette->GetTask(), "colorNameSub", palette->mName);
                 SetText_unk(mColorPalette->GetTask(), "itemName00", item->mName);
@@ -798,14 +790,14 @@ void CosEditProtector::vf64() {
         CosEditCell_unk* cell = fn_801D8060();
         if (cell != 0) {
             Palette_unk* palette = fn_8020BD14(cell->mId);
-            int code = fn_8044493C(Inventory::instance_, cell->mId);
+            int code = (Inventory::instance_)->fn_8044493C(cell->mId);
             ItemParamEntry_unk* item = fn_80211480(code);
             if (cell->mId == 0x1F) {
                 SetText_unk(mEffectPalette->GetTask(), "colorName", fn_80116FC0(0, 0x2740));
                 SetText_unk(mEffectPalette->GetTask(), "colorNameSub", fn_80116FC0(0, 0x2740));
                 SetText_unk(mEffectPalette->GetTask(), "itemName00", L"");
                 SetText_unk(mEffectPalette->GetTask(), "itemName01", L"");
-            } else if (palette != 0 && item != 0 && fn_804444E8(Inventory::instance_, code) > 0) {
+            } else if (palette != 0 && item != 0 && (Inventory::instance_)->fn_804444E8(code) > 0) {
                 SetText_unk(mEffectPalette->GetTask(), "colorName", palette->mName);
                 SetText_unk(mEffectPalette->GetTask(), "colorNameSub", palette->mName);
                 SetText_unk(mEffectPalette->GetTask(), "itemName00", L"");
@@ -1495,12 +1487,12 @@ void CosEditProtector::fn_801D4E74(int member, atn::D2A_Task* task, int mode) {
             void* item = fn_801CFA5C(member, mode);
             if (item != 0) {
                 ItemParamEntry_unk* data = fn_80211480(fn_80206BE4(item));
-                uv = fn_80444C50(Inventory::instance_, fn_80444BE8(Inventory::instance_, data));
+                uv = (Inventory::instance_)->fn_80444C50((Inventory::instance_)->fn_80444BE8(data));
                 if (data != 0) {
                     name = data->mName;
                 }
             } else {
-                fn_80444C48(Inventory::instance_);
+                (Inventory::instance_)->fn_80444C48();
                 UVAssign_unk(uv, CosEditUV_unk(0.0f, 0.0f, 0.0f, 0.0f));
                 name = L"\x2015\x2015\x2015\x2015";
             }
@@ -1512,7 +1504,7 @@ void CosEditProtector::fn_801D4E74(int member, atn::D2A_Task* task, int mode) {
             }
             int id = fn_8020EF80(entry);
             ItemParamEntry_unk* data = fn_80211480(id);
-            uv = fn_80444C50(Inventory::instance_, fn_80444B64(Inventory::instance_, id));
+            uv = (Inventory::instance_)->fn_80444C50((Inventory::instance_)->fn_80444B64(id));
             if (data != 0) {
                 name = data->mName;
             }
@@ -1522,7 +1514,7 @@ void CosEditProtector::fn_801D4E74(int member, atn::D2A_Task* task, int mode) {
         } else {
             int id = fn_8020EF80((EquipParamEntry_unk*)fn_801CFAA8(member, 2));
             ItemParamEntry_unk* data = fn_80211480(id);
-            uv = fn_80444C50(Inventory::instance_, fn_80444B64(Inventory::instance_, id));
+            uv = (Inventory::instance_)->fn_80444C50((Inventory::instance_)->fn_80444B64(id));
             if (data != 0) {
                 name = data->mName;
             }

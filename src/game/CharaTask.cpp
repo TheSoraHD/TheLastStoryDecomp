@@ -1,4 +1,5 @@
 #include "db/CharaIdTable_unk.h"
+#include "atn/Font_unk.h"
 #include "db/WeaponParam_unk.h"
 #include "game/PlayerManager.h"
 #include "MP/Manager2.h"
@@ -252,25 +253,22 @@ class Font_unk;
 }
 extern "C" atn::Font_unk* lbl_8087EEC8;
 extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, float f2, int a, int b); // inferred: width
-extern "C" void fn_8006F2F0(void* font, wchar_t* dst, const char* src, int n); // inferred: to wide characters
 extern "C" int swprintf(wchar_t* s, unsigned long n, const wchar_t* format, ...);
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 extern "C" int fn_8021BE98(char* name, ArmsCond_unk* entry);  // inferred: name of an entry
 
 
 
-extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text
-// inferred: message table (lbl_8087F1E4); name invented
-struct MsgTable_unk {
-    const wchar_t* Get_unk(int id) {
-        if (mText[id] != 0) {
-            return mText[id];
-        }
-        return lbl_808813D0;
+extern "C" const wchar_t lbl_808813D0[2];
+#include "atn/TextTable_unk.h"
+// inferred: word `id` of the text table written with an if (a free inline; name invented)
+inline const wchar_t* MsgText_unk(TextTable_unk* t, int id) {
+    const wchar_t* const* w = reinterpret_cast<const wchar_t* const*>(t->mStrings);
+    if (w[id] != 0) {
+        return w[id];
     }
-    const wchar_t* mText[1];
-};
-extern "C" MsgTable_unk* lbl_8087F1E4;
+    return lbl_808813D0;
+}
 extern "C" ChaseManager* lbl_8087F098;
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 
@@ -1939,7 +1937,7 @@ GameConfigSurround_unk* GameConfig_unk::fn_8013C434() {
     return &mSurround;
 }
 
-int chr::CharaPart_unk::fn_8013C43C() {
+int Arms::fn_8013C43C() {
     return m04;
 }
 
@@ -4306,9 +4304,9 @@ void CharaTask::fn_80147A18(int value) {
     m13F4 = value;
     mMotion.fn_80094E2C(value);
     if (m648 != 0) {
-        ((atn::Model*)m648->m010)->fn_80094E2C(value);
+        ((atn::Model*)&m648->mModel)->fn_80094E2C(value);
         if (m64C != 0) {
-            ((atn::Model*)m64C->m010)->fn_80094E2C(value);
+            ((atn::Model*)&m64C->mModel)->fn_80094E2C(value);
         }
     }
     chr::CharaEquip_unk** p = m680;
@@ -4533,10 +4531,10 @@ void CharaTask::fn_80148B38(float distSq) {
             }
             m648->m224 = mMotion.GetNodeMtx_unk(name);
         }
-        m648->m050 = mMotion.m40;
+        m648->mModel.m40 = mMotion.m40;
         m648->vf10();
         if (m64C != 0) {
-            m64C->m050 = mMotion.m40;
+            m64C->mModel.m40 = mMotion.m40;
             m64C->vf10();
         }
     }
@@ -4994,9 +4992,9 @@ void CharaTask::fn_80149A30() {
             if (visible) {
                 mMotion.mFlags |= 0x400;
                 if (fn_8014FB60()) {
-                    m648->m014 |= 0x400;
+                    m648->mModel.mFlags |= 0x400;
                     if (m64C != 0) {
-                        m64C->m014 |= 0x400;
+                        m64C->mModel.mFlags |= 0x400;
                     }
                 }
                 chr::CharaEquip_unk** p = m680;
@@ -5014,9 +5012,9 @@ void CharaTask::fn_80149A30() {
             } else {
                 mMotion.mFlags &= ~0x400;
                 if (fn_8014FB60()) {
-                    m648->m014 &= ~0x400;
+                    m648->mModel.mFlags &= ~0x400;
                     if (m64C != 0) {
-                        m64C->m014 &= ~0x400;
+                        m64C->mModel.mFlags &= ~0x400;
                     }
                 }
                 chr::CharaEquip_unk** p = m680;
@@ -5065,16 +5063,16 @@ void CharaTask::fn_80149A30() {
                 }
             } else {
                 if (shadow) {
-                    m648->m014 |= 4;
+                    m648->mModel.mFlags |= 4;
                 } else {
-                    m648->m014 &= ~4;
+                    m648->mModel.mFlags &= ~4;
                 }
                 m648->vf14();
                 if (m64C != 0) {
                     if (shadow) {
-                        m64C->m014 |= 4;
+                        m64C->mModel.mFlags |= 4;
                     } else {
-                        m64C->m014 &= ~4;
+                        m64C->mModel.mFlags &= ~4;
                     }
                     m64C->vf14();
                 }
@@ -5147,7 +5145,7 @@ void CharaTask::fn_80149A30() {
             if (screen.z > 0.0f && screen.z < 1.0f) {
                 wchar_t text[256];
                 sprintf(lbl_807C7B28, "ch%04d_%02d", m50 / 100, m50 % 100);
-                fn_8006F2F0(lbl_8087EEC8, text, lbl_807C7B28, 256);
+                lbl_8087EEC8->fn_8006F2F0(text, lbl_807C7B28, 256);
                 float w = fn_8006EF48(lbl_8087EEC8, 12.0f, text, 0.0f, 1, 1);
                 lbl_8087EEB0->fn_80061824(screen.x - 0.5f * w, y, 0.0f, 12.0f, 12.0f, 0.0f, 0.0f, 0.0f, text, -1, 1, 1,
                                           0, 0, 0xFF000000);
@@ -5181,7 +5179,7 @@ void CharaTask::fn_80149A30() {
             } else {
                 sprintf(buf, "Area: ---\0", area->mName);
             }
-            fn_8006F2F0(lbl_8087EEC8, text, buf, 256);
+            lbl_8087EEC8->fn_8006F2F0(text, buf, 256);
             lbl_8087EEB0->fn_80061824(screen.x, y, 0.0f, 12.0f, 12.0f, 0.0f, 0.0f, 0.0f, text, 0xAFFFFFFF, 1, 1, 0, 0,
                                       0xFF000000);
             y += 12.0f;
@@ -5192,7 +5190,7 @@ void CharaTask::fn_80149A30() {
             char buf[256];
             sprintf(lbl_807C7B28, "ch%04d_%02d", m50 / 100, m50 % 100);
             sprintf(buf, "%d: %s (%s)\0", m58, m60->m0C, lbl_807C7B28);
-            fn_8006F2F0(lbl_8087EEC8, text, buf, 256);
+            lbl_8087EEC8->fn_8006F2F0(text, buf, 256);
             lbl_8087EEB0->fn_80061824(screen.x, y, 0.0f, 12.0f, 12.0f, 0.0f, 0.0f, 0.0f, text, 0xAFFFFFFF, 1, 1, 0, 0,
                                       0xFF000000);
             y += 12.0f;
@@ -5241,7 +5239,7 @@ void CharaTask::fn_80149A30() {
             for (unsigned int i = 0; i < 32; i++) {
                 if (mStatus.IsState_unk(1 << i)) {
                     sprintf(buf, "COND [%s] count=%d\0", sStatusNames_unk[i], mStatus.fn_801333A4(1 << i));
-                    fn_8006F2F0(lbl_8087EEC8, text, buf, 256);
+                    lbl_8087EEC8->fn_8006F2F0(text, buf, 256);
                     lbl_8087EEB0->fn_80061824(screen.x, y, 0.0f, 12.0f, 12.0f, 0.0f, 0.0f, 0.0f, text, 0xAFFFFFFF, 1, 1,
                                               0, 0, 0xFF000000);
                     y += 12.0f;
@@ -5274,9 +5272,9 @@ void CharaTask::fn_80149A30() {
                 const wchar_t* text;
                 if (mType == 2 && !mStatus.IsState_unk(0x100) && !mStatus.IsState_unk(0x10000) &&
                     !IsArenaActive_unk()) {
-                    text = lbl_8087F1E4->Get_unk(127);
+                    text = MsgText_unk(lbl_8087F1E4, 127);
                 } else {
-                    text = lbl_8087F1E4->Get_unk(129);
+                    text = MsgText_unk(lbl_8087F1E4, 129);
                 }
                 float size = 12.0f;
                 float w = fn_8006EF48(lbl_8087EEC8, size, text, 0.0f, 1, 1);
@@ -5287,7 +5285,7 @@ void CharaTask::fn_80149A30() {
                 }
             } else if (mStatus.IsState_unk(1)) {
                 atn::Vector3 pos = mColli.m48 + atn::Vector3(0.0f, 1.5f * m5B0, 0.0f);
-                const wchar_t* text = lbl_8087F1E4->Get_unk(65);
+                const wchar_t* text = MsgText_unk(lbl_8087F1E4, 65);
                 float size = 12.0f;
                 float w = fn_8006EF48(lbl_8087EEC8, size, text, 0.0f, 1, 1);
                 atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(pos);
@@ -5297,7 +5295,7 @@ void CharaTask::fn_80149A30() {
                 }
             } else if (mStatus.IsState_unk(0x400000)) {
                 atn::Vector3 pos = mColli.m48 + atn::Vector3(0.0f, 1.5f * m5B0, 0.0f);
-                const wchar_t* text = lbl_8087F1E4->Get_unk(97);
+                const wchar_t* text = MsgText_unk(lbl_8087F1E4, 97);
                 float size = 12.0f;
                 float w = fn_8006EF48(lbl_8087EEC8, size, text, 0.0f, 1, 1);
                 atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(pos);
@@ -5317,9 +5315,9 @@ void CharaTask::fn_80149A30() {
             }
             atn::Vector3 pos = mColli.m48 + atn::Vector3(0.0f, 1.5f * m5B0, 0.0f);
             float size = 30.0f * (0.4f * m12C8 + 1.0f);
-            const wchar_t* text1 = lbl_8087F1E4->Get_unk(121);
-            const wchar_t* text2 = lbl_8087F1E4->Get_unk(123);
-            const wchar_t* text = lbl_8087F1E4->Get_unk(927);
+            const wchar_t* text1 = MsgText_unk(lbl_8087F1E4, 121);
+            const wchar_t* text2 = MsgText_unk(lbl_8087F1E4, 123);
+            const wchar_t* text = MsgText_unk(lbl_8087F1E4, 927);
             unsigned int color = 0xA0FFC040;
             if ((mC58.m11C.fn_8011D21C() == 0 && (mC58.m11C.m20 & 2) == 2) || (mC58.m11C.m20 & 4) == 4) {
                 size *= 0.6f;
@@ -5353,7 +5351,7 @@ void CharaTask::fn_80149A30() {
                 return;
             }
             atn::Vector3 pos = mColli.m48 + atn::Vector3(0.0f, 1.5f * m5B0, 0.0f);
-            const wchar_t* text = SelectText_unk((unsigned char)mC58.m11C.m01, lbl_8087F1E4->Get_unk(121), lbl_8087F1E4->Get_unk(123));
+            const wchar_t* text = SelectText_unk((unsigned char)mC58.m11C.m01, MsgText_unk(lbl_8087F1E4, 121), MsgText_unk(lbl_8087F1E4, 123));
             unsigned int color = (mC58.m11C.m01 == 1) ? 0xA0FF4040 : 0xA0FFC040;
 
             float size = 30.0f * (0.4f * m12C8 + 1.0f);
@@ -5365,7 +5363,7 @@ void CharaTask::fn_80149A30() {
             }
         } else if (m55C == 6 && m560 == 96 && !mStatus.fn_80134290()) {
             atn::Vector3 pos = mColli.m48 + atn::Vector3(0.0f, 1.5f * m5B0, 0.0f);
-            const wchar_t* text = lbl_8087F1E4->Get_unk(121);
+            const wchar_t* text = MsgText_unk(lbl_8087F1E4, 121);
             float size = 30.0f * (0.4f * m12C8 + 1.0f);
             float w = fn_8006EF48(lbl_8087EEC8, size, text, 0.0f, 1, 1);
             atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(pos);
@@ -6124,7 +6122,6 @@ extern "C" int fn_80206BE4(void* item); // inferred: item id of a weapon
 struct ItemParamEntry_unk;
 extern "C" ItemParamEntry_unk* fn_80211480(int id); // inferred: item data (db/ItemParam_unk.h)
 extern "C" int fn_80211940(ItemParamEntry_unk* item, int level); // inferred: makes the upgraded item
-extern "C" int fn_8044D3A0(Inventory* party, int index, int id); // inferred: part id of a party member
 // inferred: creates a part (returns 0 on failure)
 extern "C" chr::CharaPart_unk* fn_800457A4(int kind, int id, int arg, CharaTask* chara, int arg2);
 
@@ -6141,7 +6138,7 @@ void CharaTask::fn_8014F2B4(int a, int b, int index) {
             }
         }
     } else if (Inventory::instance_ != 0 && index >= 0) {
-        int id = fn_8044D3A0(Inventory::instance_, index, m50);
+        int id = (Inventory::instance_)->fn_8044D3A0(index, m50);
         if (id >= 0) {
             b = id;
         }
@@ -6335,8 +6332,6 @@ extern "C" PPEquip_unk* fn_804EB650(MP::Manager2* arena, CharaTask* chara, int s
 struct EquipParamEntry_unk; // db/EquipParam_unk.h
 extern "C" EquipParamEntry_unk* fn_8020ED84(int kind, int id);
 extern "C" int fn_8020EF80(void* item); // inferred: item id of an equipment
-extern "C" int fn_8044D1A4(Inventory* party, int slot, int id); // inferred: equipment index of a party member
-extern "C" void* fn_8044D034(Inventory* party, int index);      // inferred: equipment data
 
 // inferred: deletes the object and clears the pointer (name invented)
 inline void SafeDelete_unk(chr::CharaEquip_unk*& p) {
@@ -6368,9 +6363,9 @@ void CharaTask::fn_8014FF9C(int slot, int id, int arg) {
                 }
             }
         } else if (Inventory::instance_ != 0) {
-            index = fn_8044D1A4(Inventory::instance_, slot, m50);
+            index = (Inventory::instance_)->fn_8044D1A4(slot, m50);
             if (index >= 0) {
-                data = fn_8044D034(Inventory::instance_, index);
+                data = (Inventory::instance_)->fn_8044D034(index);
             }
         }
     }
@@ -9644,7 +9639,6 @@ void CharaTask::fn_80171DB0() {
     }
 }
 
-extern "C" int fn_8036DBC0(GameTask* field, const atn::Vector3* pos, const atn::Vector3* dest, CharaTask* chara);
 
 int CharaTask::fn_80171F3C(const atn::Vector3* pos, const atn::Vector3* dest) {
     if (lbl_8087F430 == 0) {
@@ -9675,7 +9669,7 @@ int CharaTask::fn_80171F3C(const atn::Vector3* pos, const atn::Vector3* dest) {
     } else if (PSVECSquareMag(dest) < 0.1f) {
         return 0;
     }
-    return fn_8036DBC0(lbl_8087F430, pos, dest, this);
+    return lbl_8087F430->fn_8036DBC0(pos, dest, this);
 }
 
 // inferred: starts chr::ControlGuardMountle (shared by fn_801720AC and fn_801725EC; name invented;
@@ -10519,21 +10513,7 @@ void CharaTask::fn_80176DFC(int a, int b, int c) {
 // recursive part); Median3_unk is 0x80177EB8. Names invented.
 typedef bool (*FloatLess_unk)(const float& a, const float& b);
 
-template <class T>
-inline void Swap_unk(T& a, T& b) {
-    T tmp = a;
-    a = b;
-    b = tmp;
-}
-
-template <class T>
-struct Ref_unk {
-    typedef T& type;
-};
-template <class T>
-struct Ref_unk<T&> {
-    typedef T& type;
-};
+#include "std/SortUtil_unk.h"
 
 template <class T, class Compare>
 void Median3_unk(T* a, T* b, T* c, Compare& comp) {
@@ -11236,9 +11216,9 @@ void CharaTask::fn_80179AD0(unsigned int mask, int clear) {
     if (clear) {
         mMotion.mFlags &= ~mask;
         if (m648 != 0) {
-            m648->m014 &= ~mask;
+            m648->mModel.mFlags &= ~mask;
             if (m64C != 0) {
-                m64C->m014 &= ~mask;
+                m64C->mModel.mFlags &= ~mask;
             }
         }
         chr::CharaEquip_unk** equip = m680;
@@ -11253,9 +11233,9 @@ void CharaTask::fn_80179AD0(unsigned int mask, int clear) {
     } else {
         mMotion.mFlags |= mask;
         if (m648 != 0) {
-            m648->m014 |= mask;
+            m648->mModel.mFlags |= mask;
             if (m64C != 0) {
-                m64C->m014 |= mask;
+                m64C->mModel.mFlags |= mask;
             }
         }
         chr::CharaEquip_unk** equip = m680;
@@ -11613,7 +11593,7 @@ extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 void CharaTask::fn_8017AD44(atn::SimpleVector<unsigned int>* list, void* arg) {
     mMotion.fn_80096218(list, arg);
     for (unsigned int i = 0; i < mParts.mSize; i++) {
-        ((atn::Model*)mParts.mData[i]->m010)->fn_80096218(list, arg);
+        ((atn::Model*)&mParts.mData[i]->mModel)->fn_80096218(list, arg);
     }
     chr::CharaEquip_unk** equips = m680;
     for (unsigned int i = 0; i < 8; i++) {
@@ -11834,7 +11814,7 @@ void CharaTask::fn_8017C7F8(unsigned int on) {
         mMotion.fn_80094BD8(mode);
         for (unsigned int i = 0; i < mParts.mSize; i++) {
             if (mParts.mData[i] != 0) {
-                ((atn::Model*)mParts.mData[i]->m010)->fn_80094BD8(mode);
+                ((atn::Model*)&mParts.mData[i]->mModel)->fn_80094BD8(mode);
             }
         }
         chr::CharaEquip_unk** equips = m680;

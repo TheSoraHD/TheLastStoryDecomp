@@ -35,6 +35,9 @@ struct ColliSphereShape_unk {
 // inferred: capsule (segment + radius) used as the query of the capsule tests (vf10) and by
 // atn::ColliCapsule
 struct ColliCapsuleShape_unk {
+    float fn_80050E18(const ColliCapsuleShape_unk*, Vector3*, Vector3*) const;
+    int fn_80051C78(const ColliCapsuleShape_unk*) const;
+
     ColliCapsuleShape_unk() {}
     ColliCapsuleShape_unk(const Vector3& start, const Vector3& end, float radius)
         : mStart(start), mEnd(end), mRadius(radius) {}
@@ -114,6 +117,8 @@ struct ColliTreeBounds_unk {
 // Layout from the constructor (0x80056DB8).
 class ColliBase {
 public:
+    void fn_804D0090(int);
+    void fn_80338CDC(int);
     ColliBase(int type);  // 0x80056DB8 (inlined in this TU's own constructors)
     virtual ~ColliBase(); // 0x80056E40
     // The base versions (0x8004CF34...) do nothing / return 0. results: array of `max` hits;

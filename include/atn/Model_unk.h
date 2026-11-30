@@ -15,6 +15,7 @@
 #include <boost/function.hpp>
 #include <boost/scoped_ptr.hpp>
 #include "atn/AABBTree.h"
+#include "atn/DrawCallback_unk.h"
 
 namespace atn {
 class LoadHandle;
@@ -162,8 +163,7 @@ struct ModelBase : public IRender {
     Matrix3x4* m90; // inferred: inverse joint matrices of the loaded data
     int m94;
     float m98; // inferred: draw priority ("PRIORITY" of the map parts)
-    Vector3 m9C; // inferred: center of the bounding box
-    float mA8;   // inferred: radius of the bounding sphere
+    Sphere mSphere; // 0x9C: inferred: bounding sphere (atn::ModelInstance copies it whole)
     float mAC; // inferred: draw distance scale (CharaTask sets 1.0 or 1.3, 0x80149A30)
     int mB0; // inferred: compared with 0 by CharaTask::fn_8013655C
     int mB4;
@@ -190,10 +190,7 @@ struct ModelBase : public IRender {
     atn::Scene* m1DC;      // inferred: own scene (lights, reflection plane), else the one of RenderManager
     int m1E0;
     SimpleVector<ModelComposite_unk*> m1E4; // inferred: composite textures
-    int m1F0;
-    int m1F4;
-    int m1F8;
-    int m1FC;
+    ModelCallback_unk mCallback; // 0x1F0: inferred: set by atn::ModelInstance while it draws the model
     AABBTree::Handle m200; // inferred: entry of the model in a map tree (set by MapPartsModel::vf24)
     boost::scoped_ptr<ModelCamera_unk> m208; // inferred
     int m20C_31_24 : 8; // inferred: load state (8 = ready)

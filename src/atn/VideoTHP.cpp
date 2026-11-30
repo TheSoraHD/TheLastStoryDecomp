@@ -37,14 +37,10 @@ extern "C" void fn_80087BB4(void* group, const char* name, float* value, float m
                             void* arg); // inferred: debug slider for a 2D vector
 extern "C" std::string fn_8006B174(const std::string& path); // inferred: file name of a path
 
-// inferred: debug menu manager (lbl_8087EF10); fn_8008937C adds a group, fn_800897D8 removes it
-struct DebugMenu_unk {
-    unsigned char m00[0x10];
-    unsigned char m10[1];
-};
-extern "C" DebugMenu_unk* lbl_8087EF10;
+// inferred: debug menu (atn::Mindows_unk); fn_8008937C adds a group, fn_800897D8 removes it
+#include "atn/Mindows_unk.h"
 extern "C" void* fn_8008937C(void* parent, const char* name);
-extern "C" void fn_800897D8(DebugMenu_unk* menu, void* group);
+extern "C" void fn_800897D8(atn::Mindows_unk* menu, void* group);
 
 inline DebugGroup_unk::~DebugGroup_unk() {
     if (mGroup != 0 && lbl_8087EF10 != 0) {
@@ -53,7 +49,7 @@ inline DebugGroup_unk::~DebugGroup_unk() {
 }
 inline void* DebugGroup_unk::Create(const char* name) {
     if (mGroup == 0 && lbl_8087EF10 != 0) {
-        mGroup = fn_8008937C(lbl_8087EF10->m10, name);
+        mGroup = fn_8008937C(&lbl_8087EF10->mRoot, name);
         return mGroup;
     }
     return 0;

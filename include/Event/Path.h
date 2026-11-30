@@ -28,6 +28,10 @@ struct PathPoint_unk {
 // NONMATCHING: implicit copy constructor 95.7% (Event/Path.cpp) - r6/r7 swapped between the vtable and m08
 class Path : public CommonData {
 public:
+    void fn_80547EA0(PathPoint_unk*);
+    atn::Vector3 fn_8054856C(float);
+    void fn_8054875C();
+
     Path() : m18(1) {}
     Path(Sequence* owner, const char* name, int id); // inferred: inlined by "PATH" (Event/EventParser_unk.cpp)
     virtual void vf08() {}

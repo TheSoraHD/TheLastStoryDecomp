@@ -7,10 +7,9 @@
 #include "math/Vec.h"
 #include "std/string.h"
 
-// inferred: view of the model used by the bones (defined in atn/PBoneBasic.cpp)
-struct PBoneModel_unk;
-
 namespace atn {
+
+struct Model; // atn/Model_unk.h: the model of the bones
 
 // inferred: interface of the physics bones
 class PBoneInterface {
@@ -20,7 +19,7 @@ public:
     virtual void vf10() = 0;
     virtual void vf14() = 0;
     virtual void vf18() = 0;
-    virtual int vf1C(PBoneModel_unk* model, CsvBase<char, 9, 13, 34>* csv) = 0;
+    virtual int vf1C(Model* model, CsvBase<char, 9, 13, 34>* csv) = 0;
     virtual void vf20(int enable) = 0;
     virtual int vf24() = 0;
     virtual void vf28(Vector3& force) = 0;
@@ -37,7 +36,7 @@ public:
     virtual void vf10(); // inferred: update
     virtual void vf14(); // inferred: rest pose
     virtual void vf18(); // inferred: debug draw
-    virtual int vf1C(PBoneModel_unk* model, CsvBase<char, 9, 13, 34>* csv); // inferred: load
+    virtual int vf1C(Model* model, CsvBase<char, 9, 13, 34>* csv); // inferred: load
     virtual void vf20(int enable) { m04 = enable; }
     virtual int vf24() { return m04; }
     virtual void vf28(Vector3& force);
@@ -61,7 +60,7 @@ public:
     float m58;        // inferred: Z limit max
     float m5C;        // inferred: length
     float m60;        // inferred: wait
-    PBoneModel_unk* m64;
+    Model* m64;
     int m68;          // inferred: debug display
     std::string mName; // 0x6C
 };

@@ -1,9 +1,12 @@
 // MP/D2AMpMenu.cpp (0x804AE820-0x804B4C50): main multiplayer menu (title, match select, rankings) and
 // the rank mark task. Only part of the functions are reconstructed so far.
 #include "MP/D2AMpMenu.h"
+#include "MP/MpLevel_unk.h"
+#include "atn/net/Manager.h"
 #include "atn/RenderSetting_unk.h"
 extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings (atn::RenderConfig)
-#include "MP/MpCampMsgTable_unk.h"
+#include "MP/D2AMpMenu_unk.h"
+#include "atn/TextTable_unk.h"
 #include "MP/D2AMpMenuFriendRoom.h"
 #include "MP/D2AMpMenuFriend.h"
 #include "MP/D2ACommonDialog.h"
@@ -317,7 +320,7 @@ void D2AMpMenu::fn_804AF520(int state) {
             Play_unk(m64, 0, 1.0f);
             D2AMpMenuRankMark::sInstance->fn_804B4678(0, 1.0f, 0);
             D2AMpMenuRankMark::sInstance->fn_804B4700(0);
-            if (mD4 = fn_8050F5A8(&lbl_8087F628->mFriendList, 0) != -1) {
+            if (mD4 = lbl_8087F628->mFriendList.fn_8050F5A8(0) != -1) {
                 m50->SetColor_unk("col0006", 255.0f, 255.0f, 255.0f);
             } else {
                 m50->SetColor_unk("col0006", 100.0f, 100.0f, 100.0f);
@@ -694,7 +697,7 @@ void D2AMpMenu::fn_804B1528() {
             Play_unk(m64, 0, 1.0f);
             D2AMpMenuRankMark::sInstance->fn_804B4678(0, 1.0f, 0);
             D2AMpMenuRankMark::sInstance->fn_804B4700(0);
-            if (mD4 = fn_8050F5A8(&lbl_8087F628->mFriendList, 0) != -1) {
+            if (mD4 = lbl_8087F628->mFriendList.fn_8050F5A8(0) != -1) {
                 m50->SetColor_unk("col0006", 255.0f, 255.0f, 255.0f);
             } else {
                 m50->SetColor_unk("col0006", 100.0f, 100.0f, 100.0f);
@@ -1158,7 +1161,7 @@ void D2AMpMenu::fn_804B3494() {
     m64->mFlags &= ~4;
     D2AMpMenuRankMark::sInstance->fn_804B4700(0);
     if (lbl_8087F628->mState >= 8) {
-        int id = fn_8050F5A8(&lbl_8087F628->mFriendList, 0);
+        int id = lbl_8087F628->mFriendList.fn_8050F5A8(0);
         while (id != -1) {
             if (fn_804DCA4C(lbl_8087F610, id, 1) != 0 || fn_804DCA4C(lbl_8087F610, id, 0) != 0 ||
                 fn_804DCA4C(lbl_8087F610, id, 2) != 0) {
@@ -1167,7 +1170,7 @@ void D2AMpMenu::fn_804B3494() {
                 fn_801F4728(m58[0], "pos0009(1)", &rect);
                 break;
             }
-            id = fn_8050F664(&lbl_8087F628->mFriendList, 0);
+            id = lbl_8087F628->mFriendList.fn_8050F664(0);
         }
     }
     MpRect_unk rect = GetPaneRect_unk(m64, "rank_null");
@@ -1204,7 +1207,7 @@ void D2AMpMenu::fn_804B39F8() {
     SetTopCursor_unk(this, m68);
     if (fn_804EAA50(lbl_8087F610) == 1) {
         if (lbl_8087F628->mState >= 8) {
-            int id = fn_8050F5A8(&lbl_8087F628->mFriendList, 0);
+            int id = lbl_8087F628->mFriendList.fn_8050F5A8(0);
             while (id != -1) {
                 if (fn_804DCA4C(lbl_8087F610, id, 2) != 0) {
                     m58[0]->mFlags &= ~4;
@@ -1216,7 +1219,7 @@ void D2AMpMenu::fn_804B39F8() {
                     MpRect_unk rect = GetPaneRect_unk(m68, "friend_online2");
                     fn_801F4728(m58[1], "pos0009(1)", &rect);
                 }
-                id = fn_8050F664(&lbl_8087F628->mFriendList, 0);
+                id = lbl_8087F628->mFriendList.fn_8050F664(0);
             }
         }
         SetTaskText_unk(m6C, "title", fn_80116FC0(0, 0x166));
@@ -1425,7 +1428,7 @@ void D2AMpMenuRankMark::fn_804B47E0(int exp, int index) {
     if (exp < 0) {
         exp = lbl_8087F628->mFriendList.mSave.mExp;
     }
-    unsigned int row = fn_805075C4(&lbl_8087F610->m610, exp)->mRank;
+    unsigned int row = lbl_8087F610->m610.fn_805075C4(exp)->mRank;
     char name[64] = {0};
     if (index > 3) {
         index = 3;
@@ -1451,7 +1454,7 @@ void D2AMpMenuRankMark::fn_804B49C0(MpRect_unk rect, int index) {
 
 // inferred: colours the mark `index` with the colours of the rank of the experience `exp`
 void D2AMpMenuRankMark::fn_804B49E0(int exp, int index) {
-    unsigned int row = fn_805075C4(&lbl_8087F610->m610, exp)->mRank;
+    unsigned int row = lbl_8087F610->m610.fn_805075C4(exp)->mRank;
     if (row >= mRows.mCount) {
         row = mRows.mCount - 1;
     }

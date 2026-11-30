@@ -1,4 +1,5 @@
 #include "atn/Csv.h"
+#include "atn/LoadManager.h"
 #include "atn/Memory.h"
 
 // Table of the battle effects (/boot/battle_eff_se_table.csv, used by game/BattleEfp_unk). The unit
@@ -14,8 +15,6 @@ namespace atn {
 class Loader;
 }
 extern "C" atn::Loader* lbl_8087F518;
-extern "C" void* fn_8046DC5C(atn::Loader* mgr, const char* path, unsigned long* size, int align);
-extern "C" void fn_8046DD20(atn::Loader* mgr, void* data);
 
 #include "db/BattleEffSeTable_unk.h"
 
@@ -38,7 +37,7 @@ extern "C" void fn_802078C4() {
     void* data;
     unsigned long size;
     size = 0;
-    data = fn_8046DC5C(lbl_8087F518, sFileName, &size, 0x20);
+    data = lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
     atn::Csv csv((const char*)data, size);
     count = 0;
     while (csv.fn_8005BBF8() != 0) {
@@ -77,7 +76,7 @@ extern "C" void fn_802078C4() {
         }
         offset += sizeof(BattleEfpData_unk);
     }
-    fn_8046DD20(lbl_8087F518, data);
+    lbl_8087F518->fn_8046DD20(data);
 }
 
 // inferred: number of rows
@@ -94,14 +93,14 @@ extern "C" BattleEfpData_unk* fn_80207C08(int index) {
 }
 
 // inferred: nonzero when the row is used at `level` (a row without levels is used at every level)
-extern "C" int fn_80207C34(BattleEfpData_unk* entry, int level) {
+int BattleEfpData_unk::fn_80207C34(int level) {
     int ret = 1;
     for (int i = 0; i < 4; i++) {
-        if (level == entry->mLevels[i]) {
+        if (level == this->mLevels[i]) {
             ret = 1;
             break;
         }
-        if (entry->mLevels[i] != 0) {
+        if (this->mLevels[i] != 0) {
             ret = 0;
         }
     }

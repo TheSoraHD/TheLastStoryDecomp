@@ -1,6 +1,7 @@
-// The 8-byte float pair copies are psq_l/psq_st in the original: Vec2f copies through __Vec2Copy
+// The 8-byte float pair copies are psq_l/psq_st in the original: Vec2_unk copies through __Vec2Copy
 // (math/Vec.h, approved paired-single helper).
 #include "atn/LayerPostFx.h"
+#include "atn/GraphicsDevice.h"
 #include "atn/RenderManager.h"
 
 // inferred: unknown callees and globals (automatic names)
@@ -14,15 +15,9 @@ struct RenderNode {
     void* m04;
     RenderNode* mNext; // 0x08
 };
-struct RenderState {
-    char pad[0x58];
-    atn::Vec2f m58;
-};
 
 #include "atn/PostFxManager.h"
-extern "C" RenderState* lbl_8087EEE0;
-extern "C" void fn_80071E04(RenderState*);
-extern "C" void fn_80076174(RenderState*, int);
+extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 
 namespace atn {
 
@@ -38,20 +33,20 @@ void LayerPostFx::vf14(void* arg) {
 }
 
 void LayerPostFx::vf1C() {
-    Vec2f zero;
+    Vec2_unk zero;
     zero.x = 0.0f;
     zero.y = 0.0f;
-    // inferred: the save is a direct paired-single copy (assigning through Vec2f::operator= swaps r4/r5)
-    __Vec2Copy(&mSaved.x, &lbl_8087EEE0->m58.x);
-    lbl_8087EEE0->m58 = zero;
-    fn_80071E04(lbl_8087EEE0);
-    fn_80076174(lbl_8087EEE0, 0);
+    // inferred: the save is a direct paired-single copy (assigning through Vec2_unk::operator= swaps r4/r5)
+    __Vec2Copy(&mSaved.x, &lbl_8087EEE0->mOffset.x);
+    lbl_8087EEE0->mOffset = zero;
+    lbl_8087EEE0->fn_80071E04();
+    lbl_8087EEE0->fn_80076174(0);
     atn::RenderManager::instance_->fn_800C0590(0, 0x13);
 }
 
 void LayerPostFx::vf20() {
-    lbl_8087EEE0->m58 = mSaved;
-    fn_80076174(lbl_8087EEE0, 1);
+    lbl_8087EEE0->mOffset = mSaved;
+    lbl_8087EEE0->fn_80076174(1);
 }
 
 void LayerPostFx::vf10(void*) {}
