@@ -96,13 +96,7 @@
 extern "C" GameConfig_unk* lbl_8087F0A8;
 
 
-// inferred: line segment passed to fn_80050A1C
-struct Segment_unk {
-    Segment_unk() {}
-    Segment_unk(const atn::Vector3& start, const atn::Vector3& end) : mStart(start), mEnd(end) {}
-    atn::Vector3 mStart;
-    atn::Vector3 mEnd;
-};
+#include "atn/Segment_unk.h"
 // inferred: squared distance from a point to a segment; the closest point goes to `out` if given
 // (0x80050A1C)
 extern "C" float fn_80050A1C(const atn::Vector3* point, const Segment_unk* seg, atn::Vector3* out);

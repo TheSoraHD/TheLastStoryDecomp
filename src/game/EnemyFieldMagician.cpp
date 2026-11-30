@@ -45,13 +45,7 @@ inline float GetFrameTime_unk() {
     return lbl_8087EFA8->m3A4;
 }
 
-// inferred: segment (as in game/CharaTask.cpp)
-struct Segment_unk {
-    Segment_unk() {}
-    Segment_unk(const atn::Vector3& start, const atn::Vector3& end) : mStart(start), mEnd(end) {}
-    atn::Vector3 mStart;
-    atn::Vector3 mEnd;
-};
+#include "atn/Segment_unk.h"
 
 // inferred: sounds of the field (raised, weakened, broken)
 static const char* const sFieldSounds[] = {"SE_SP007_001", "SE_SP007_002", "SE_SP007_003"};

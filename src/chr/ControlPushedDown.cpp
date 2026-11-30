@@ -28,12 +28,7 @@ extern "C" atn::RenderConfig* lbl_8087EFA8;
 float lbl_8087DA40 = 1.5f; // inferred: side step speed at the start (.sdata, global)
 float lbl_8087DA44 = 0.5f; // inferred: side step speed at the end (.sdata, global)
 
-// inferred: segment (as in game/CharaTask.cpp)
-struct Segment_unk {
-    Segment_unk() {}
-    atn::Vector3 mStart;
-    atn::Vector3 mEnd;
-};
+#include "atn/Segment_unk.h"
 // inferred: segment against capsule test (nonzero on a hit)
 extern "C" int fn_80053BD0(void* out, const Segment_unk* seg, const atn::Vector3* capsule);
 

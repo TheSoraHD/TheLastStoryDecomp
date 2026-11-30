@@ -212,13 +212,7 @@ struct Cylinder_unk {
     float mRadius;
     float mHeight;
 };
-// inferred: line segment passed to fn_80050A1C (see game/CharaTask.cpp)
-struct Segment_unk {
-    Segment_unk() {}
-    Segment_unk(const atn::Vector3& start, const atn::Vector3& end) : mStart(start), mEnd(end) {}
-    atn::Vector3 mStart;
-    atn::Vector3 mEnd;
-};
+#include "atn/Segment_unk.h"
 extern "C" float fn_80050A1C(const atn::Vector3* point, const Segment_unk* seg, atn::Vector3* out);
 
 // inferred: cylinder against sphere
