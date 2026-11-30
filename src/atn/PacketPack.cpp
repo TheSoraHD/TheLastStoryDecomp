@@ -183,10 +183,10 @@ struct PackedChara_unk {
     unsigned char m13_0 : 1;
 };
 
-extern "C" void* lbl_8087F610; // inferred: MP::Manager2 instance
 namespace MP {
 struct Manager2;
 }
+extern "C" MP::Manager2* lbl_8087F610; // inferred: MP::Manager2 instance
 typedef MP::Manager2 PPManager2_unk;
 extern "C" unsigned int fn_804EAEE0(PPManager2_unk* mgr, CharaTask* chara);
 

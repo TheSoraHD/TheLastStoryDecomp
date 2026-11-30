@@ -25,25 +25,7 @@ Task* fn_80365708(Task* parent, const GameTask::Option& option); // inferred: Ga
 
 
 
-namespace MP {
-class Manager2;
-}
-extern "C" MP::Manager2* lbl_8087F610; // inferred: MP::Manager2 instance
-
-namespace MP {
-class Manager2 : public Task {
-public:
-    Manager2(Task* parent); // 0x804D0328
-    // inferred: creates the instance once (inline, its "" literals are @STRING@ pools in .sdata)
-    static Manager2* Create_unk(Task* parent) {
-        if (lbl_8087F610 == 0) {
-            lbl_8087F610 = new ((MemoryTag)1, "", "", 0) Manager2(parent);
-        }
-        return lbl_8087F610;
-    }
-    char m48[0x9A88 - 0x48];
-};
-} // namespace MP
+#include "MP/Manager2.h"
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
 

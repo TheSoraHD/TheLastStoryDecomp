@@ -475,9 +475,21 @@ struct PPTable_unk {
 // inferred: MP::Manager2 (lbl_8087F610), only the members used here; names invented
 #define MP2_ASSERT_UNK(x) ((void)0)
 namespace MP {
+struct Manager2;
+}
+extern "C" MP::Manager2* lbl_8087F610; // inferred: the instance (null in single player)
+namespace MP {
 // inferred: MP::Manager2 (vtable 0x807916E0: dtor, vf0C, vf10, vf14 and atn::Task::vf18)
 struct Manager2 : public atn::Task {
     Manager2(atn::Task* parent);
+    // inferred: creates the instance once (weak copy 0x80572ED8 of atn/SequenceUnitParam1_const_int; its ""
+    // literals are @STRING@ pools in .sdata)
+    static Manager2* Create_unk(atn::Task* parent) {
+        if (lbl_8087F610 == 0) {
+            lbl_8087F610 = new ((MemoryTag)1, "", "", 0) Manager2(parent);
+        }
+        return lbl_8087F610;
+    }
     virtual ~Manager2();
     virtual int vf0C();
     virtual void vf10();
