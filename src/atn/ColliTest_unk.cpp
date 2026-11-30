@@ -30,11 +30,7 @@ struct ColliLine_unk {
     Vector3 mDir;
 };
 
-// inferred: segment (two points; the distance tests take the capsule shape and ignore its radius)
-struct ColliSegment_unk {
-    Vector3 mStart;
-    Vector3 mEnd;
-};
+#include "atn/Segment_unk.h"
 
 // inferred: squared distance from a point to a line; out: closest point of the line
 extern "C" float fn_80050900(const Vector3* p, const ColliLine_unk* line, Vector3* out) {
@@ -343,7 +339,7 @@ extern "C" int fn_80051CD8(const ColliSphereShape_unk* s, const ColliBoxShape_un
 }
 
 // inferred: the segment may overlap the box (bounds of its two points; name invented)
-inline bool Overlap_unk(const AABB_unk& box, const ColliSegment_unk& s) {
+inline bool Overlap_unk(const AABB_unk& box, const Segment_unk& s) {
     if (box.mMin.x > s.mStart.x && box.mMin.x > s.mEnd.x) {
         return false;
     }
@@ -392,7 +388,7 @@ inline bool Overlap_unk(const AABB_unk& box, const ColliCapsuleShape_unk& c) {
 extern "C" int fn_80051E90(const ColliCapsuleShape_unk* c, const ColliBoxShape_unk* box) {
     Matrix3x4 inv0;
     Matrix3x4 inv1;
-    ColliSegment_unk seg;
+    Segment_unk seg;
     AABB_unk aabb;
     inv0 = box->mMtx;
     PSMTXInverse(inv0.m, inv0.m);
@@ -956,7 +952,7 @@ extern "C" int fn_8005454C(ColliResult_unk* r, const ColliCapsuleShape_unk* c, c
     Matrix3x4 inv;
     inv = box->mMtx;
     PSMTXInverse(inv.m, inv.m);
-    ColliSegment_unk seg;
+    Segment_unk seg;
     seg.mStart = atn::Transform_unk(inv, c->mStart);
     seg.mEnd = atn::Transform_unk(inv, c->mEnd);
     AABB_unk aabb;
@@ -1227,15 +1223,15 @@ extern "C" int fn_80055C40(ColliResult_unk* r, const ColliCapsuleShape_unk* b, c
             }
         }
     }
-    ColliSegment_unk pts[3];
-    ColliSegment_unk edges[3];
+    Segment_unk pts[3];
+    Segment_unk edges[3];
     edges[0].mStart = *v0;
     edges[0].mEnd = *v1;
     edges[1].mStart = *v1;
     edges[1].mEnd = *v2;
     edges[2].mStart = *v2;
     edges[2].mEnd = *v0;
-    ColliSegment_unk seg;
+    Segment_unk seg;
     seg.mStart = b->mStart;
     seg.mEnd = *end;
     int hits[3] = {-1, -1, -1};
@@ -1276,7 +1272,7 @@ extern "C" int fn_80055C40(ColliResult_unk* r, const ColliCapsuleShape_unk* b, c
     }
     float best = 1e16f;
     int bi = -1;
-    ColliSegment_unk bp;
+    Segment_unk bp;
     for (int i = 0; i < 3; i++) {
         if (hits[i] == 0) {
             float sq = SquareMag_unk(pts[i].mStart - b->mStart);

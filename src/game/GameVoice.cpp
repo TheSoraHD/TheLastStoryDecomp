@@ -32,12 +32,7 @@ extern "C" void fn_800CB5B4(atn::SoundRef* sound, float volume, int frames); // 
 extern "C" void fn_800CB654(atn::SoundRef* sound, float a, float b, float c); // inferred: sets the effect sends
 
 
-// inferred: one line of the voice table of the characters (CharaTask::m7C; db/VoiceTable, see
-// atn/ptr_string_base_char_0.cpp)
-struct VoiceEntry_unk {
-    const char* fn_8021FD7C(int kind) const; // inferred: name of the voice
-    int fn_8021FFB0(int kind) const;         // inferred: message of the voice
-};
+#include "game/VoiceEntry_unk.h"
 
 extern "C" GameTask* lbl_8087F430;
 extern "C" Event::Manager* lbl_8087F540;

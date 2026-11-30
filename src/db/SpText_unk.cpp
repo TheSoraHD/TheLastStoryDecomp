@@ -21,23 +21,7 @@ extern "C" void fn_8046DD20(atn::Loader* mgr, void* data);
 extern "C" CharaIdEntry_unk* fn_80209294(int index);
 extern "C" unsigned int fn_802092F8();
 
-extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text (shared by the text tables)
-
-namespace atn {
-
-// inferred: pointer to a string owned elsewhere (see atn/ptr_string_base_wchar_t_0.cpp and
-// atn/ptr_string_base_char_0.cpp)
-template <class T, int N>
-class ptr_string_base {
-public:
-    ptr_string_base() : mPtr(0) {}
-    virtual ~ptr_string_base() {}
-    const T* c_str() const { return mPtr != 0 ? mPtr : lbl_808813D0; }
-
-    T* mPtr;
-};
-
-} // namespace atn
+#include "atn/ptr_string_base.h"
 
 typedef atn::ptr_string_base<wchar_t, 0> SpString_unk;
 

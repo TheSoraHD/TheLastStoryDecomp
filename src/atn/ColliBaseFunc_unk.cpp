@@ -31,19 +31,14 @@ struct ColliCell_unk {
     int size;
 };
 
-// inferred: segment of the segment queries (the query shape of vf10 without a radius)
-struct ColliSegment_unk {
-    ColliSegment_unk(const Vector3& start, const Vector3& end) : mStart(start), mEnd(end) {}
-    Vector3 mStart;
-    Vector3 mEnd;
-};
+#include "atn/Segment_unk.h"
 
 ColliManager_unk* lbl_8087EE98;
 
 extern "C" int fn_8004CD5C(ColliManager_unk* mgr, ColliResult_unk* results, int max, const ColliSphereShape_unk* sphere,
                            unsigned int mask, ColliBase* ignore, int attr, const ColliCell_unk* cell);
 extern "C" int fn_8004CF3C(ColliManager_unk* mgr, ColliResult_unk* results, int max,
-                           const ColliSegment_unk* segment, unsigned int mask, ColliBase* ignore, int attr,
+                           const Segment_unk* segment, unsigned int mask, ColliBase* ignore, int attr,
                            const ColliCell_unk* cell);
 extern "C" int fn_8004D388(ColliManager_unk* mgr, ColliResult_unk* result, const Vector3* pos, const Vector3* move,
                            unsigned int mask, ColliBase* ignore, int attr, float radius);
@@ -146,7 +141,7 @@ int ColliBase::vf0C(ColliResult_unk* results, int max, const ColliSphereShape_un
 
 // inferred: segment query (same filter as fn_8004CD5C)
 extern "C" int fn_8004CF3C(ColliManager_unk* mgr, ColliResult_unk* results, int max,
-                           const ColliSegment_unk* segment, unsigned int mask, ColliBase* ignore, int attr,
+                           const Segment_unk* segment, unsigned int mask, ColliBase* ignore, int attr,
                            const ColliCell_unk* cell) {
     unsigned int m = mask & 0xFFFFFF;
     if ((mask & 0x04000000) != 0x04000000) {
@@ -265,7 +260,7 @@ void ColliBase::vf18(int a, int b, int c, int d) {
 
 // inferred: segment query in the grid cells covered by the segment (inlined; same form as
 // fn_8004CCA0; name invented)
-inline int QuerySegment_unk(ColliManager_unk* mgr, ColliResult_unk* results, int max, const ColliSegment_unk& s,
+inline int QuerySegment_unk(ColliManager_unk* mgr, ColliResult_unk* results, int max, const Segment_unk& s,
                             unsigned int mask, ColliBase* ignore, int attr) {
     ColliCell_unk cell;
     const ColliTreeBounds_unk* grid = &mgr->mBounds;
@@ -771,7 +766,7 @@ extern "C" int fn_8004ECC0(ColliManager_unk* mgr, Vector3* hit, const Vector3* f
 // inferred: segment query: nearest hit to the start (long segments are tested by steps of 200)
 extern "C" int fn_8004ED34(ColliManager_unk* mgr, ColliResult_unk* result, const Vector3* from, const Vector3* to,
                            unsigned int mask, ColliBase* ignore, int attr) {
-    ColliSegment_unk seg(*from, *to);
+    Segment_unk seg(*from, *to);
     Vector3 dir = *to - *from;
     ColliResult_unk* results = mgr->mResults;
     float len2 = PSVECSquareMag(&dir);

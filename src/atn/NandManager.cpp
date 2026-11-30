@@ -170,10 +170,9 @@ NandManager::NandManager(Task* parent) : Task(parent) {
     mIcon->fn_800D246C(1);
 }
 
-// inferred: local object of gmk Em001Necromancer (0x80244BC4) with an empty destructor
-struct NandEmpty_unk {
-    ~NandEmpty_unk();
-};
+} // namespace atn
+#include "atn/NandEmpty_unk.h"
+namespace atn {
 
 NandEmpty_unk::~NandEmpty_unk() {}
 

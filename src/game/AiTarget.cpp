@@ -952,25 +952,21 @@ int AIManager::fn_80017F18(CharaTask* chara, atn::Vector3* pos) {
     return 0;
 }
 
-// inferred: segment and oriented box tested by fn_80051E90 (atn/ColliTest_unk; box as in gmk/RandomItem.cpp)
-struct ColliSegment_unk {
-    atn::Vector3 mFrom;
-    atn::Vector3 mTo;
-};
+#include "atn/Segment_unk.h"
 struct ColliBox_unk {
     atn::Vector3 mSize; // inferred: half size
     atn::Matrix3x4 mMtx;
 };
-extern "C" int fn_80051E90(const ColliSegment_unk* seg, const ColliBox_unk* box); // inferred: segment hits box
+extern "C" int fn_80051E90(const Segment_unk* seg, const ColliBox_unk* box); // inferred: segment hits box
 
 // inferred: zero when a vertical segment through `chara` crosses an AI area of its group
 int AIManager::fn_80018078(CharaTask* chara) {
     GameScene* scene = TableOf_unk(lbl_8087F430);
     int ret = 0;
     if (scene != 0 && chara->mC58.mB8 > 0) {
-        ColliSegment_unk seg;
-        atn::VecAssign_unk(seg.mFrom, chara->mPos + atn::Vector3(0.0f, 20.0f, 0.0f));
-        seg.mTo = chara->mPos + atn::Vector3(0.0f, -20.0f, 0.0f);
+        Segment_unk seg;
+        atn::VecAssign_unk(seg.mStart, chara->mPos + atn::Vector3(0.0f, 20.0f, 0.0f));
+        seg.mEnd = chara->mPos + atn::Vector3(0.0f, -20.0f, 0.0f);
         for (unsigned int i = 0; i < scene->mF4.size(); i++) {
             gs::AiArea& area = scene->mF4[i];
             if (area.m2C != 0 && area.m24 == chara->mC58.mB8) {

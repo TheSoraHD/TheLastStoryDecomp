@@ -162,17 +162,7 @@ extern "C" inline void fn_80244CBC(atn::D2A_Task* task, int repeat) {
     task->mRepeat = repeat;
 }
 
-namespace atn {
-// inferred: fixed-size path (0x100 bytes) with an empty destructor; the destructor is the weak copy
-// kept in atn/NandManager.cpp (0x800A2D20, named NandEmpty_unk there)
-struct NandEmpty_unk {
-    NandEmpty_unk(const char* str);
-    ~NandEmpty_unk();
-    NandEmpty_unk& operator=(const char* str);
-    const char* c_str() const;
-    char mStr[0x100];
-};
-} // namespace atn
+#include "atn/NandEmpty_unk.h"
 
 // inferred: plays an effect on the model (as in game/Em302KrakenMp.cpp; names invented)
 inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
