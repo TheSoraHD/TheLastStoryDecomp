@@ -47,30 +47,15 @@ extern "C" void fn_805113E8(atn::D3Anime* anime, int a, int b, float c, float d)
 extern "C" void fn_805114D4(atn::D3AnimeInstance* anime, int a, int b, float c, float d);
 extern "C" void fn_805115D0(atn::Task* anime, int a, int b, float c, float d);
 
-// inferred: d2anime instance task; only the members used here
-struct NewCampTopLayout_unk : public atn::Task {
-    unsigned char m48[0x50 - 0x48];
-    float mFrame; // 0x50
-};
 
 
 extern "C" GameTask* lbl_8087F430;
 extern "C" GameSaveData_unk* lbl_8087F460;
 extern "C" int fn_803BE854(GameSaveData_unk* data);
 extern "C" atn::Task* lbl_8087F8A0;
-class EnemyManager {
-public:
-    static atn::Task* sInstance;
-};
-class NpcManager {
-public:
-    static atn::Task* sInstance;
-};
-class GameBgm {
-public:
-    int fn_8037D4C0(int id, int fade, int b, int c, float volume); // inferred: requests a BGM
-    static GameBgm* sInstance;
-};
+#include "game/EnemyManager.h"
+#include "game/NpcManager.h"
+#include "game/GameBgm.h"
 #include "atn/SequenceBoot_unk.h"
 #include "std/string_members.h"
 #include "atn/D2A_TaskInstanceC.h"
@@ -222,10 +207,10 @@ void NewCampPartsTop::vf14() {
         entry->mShine->GetTask()->SetText_unk("title", fn_80116FC0(0, entry->mInfo.mTitle));
         entry->mShine->GetTask()->SetValue0_unk("index", entry->mInfo.mIndex);
         if (i == m80) {
-            ((NewCampTopLayout_unk*)entry->mList->GetTask())->mFrame = zero;
+            entry->mList->GetTask()->mFrame = zero;
             entry->mShine->mVisible = 0;
         } else {
-            ((NewCampTopLayout_unk*)entry->mList->GetTask())->mFrame = one;
+            entry->mList->GetTask()->mFrame = one;
             entry->mShine->mVisible = 0;
         }
     }

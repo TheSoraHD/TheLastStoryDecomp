@@ -45,4 +45,36 @@ public:
     unsigned int mHash;        // 0x8C
 };
 
+// inferred: header of a chunk of a binary map file and of the file itself (16 bytes, as BinChunk_unk of
+// atn/LH_Binary.cpp, the loader that turns the offsets into pointers); names invented
+struct MapChunkHeader_unk {
+    unsigned int mTag; // four-character code
+    unsigned int mVersion;
+    unsigned int m08;
+    unsigned int mSize;
+};
+
+// inferred: chunk of locators of a map file ('locs': 0x3C bytes per locator, with a shear; 'loct': 0x30
+// bytes), read by game/MapPartsLocatorSet (".building") and game/MapPartsGimmickLoc; names invented
+struct MapLocatorTable_unk {
+    // inferred: weak copy 0x80498E7C (game/MapPartsGimmickLoc)
+    MapLocator_unk* GetLocator_unk(int i) {
+        if (mHeader.mTag == 'locs') {
+            return (MapLocator_unk*)(mLocators + i * 0x3C);
+        }
+        return (MapLocator_unk*)(mLocators + i * 0x30);
+    }
+
+    MapChunkHeader_unk mHeader;
+    const char* mTexture; // 0x10: inferred: texture of the part (in "<dir>/textures/")
+    int mCount;           // 0x14
+    char* mLocators;      // 0x18
+};
+
+// inferred: map file with one chunk of locators (".building" files, locators of the gimmicks)
+struct MapLocatorFile_unk {
+    MapChunkHeader_unk mHeader;
+    MapLocatorTable_unk mTable; // 0x10
+};
+
 #endif

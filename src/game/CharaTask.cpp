@@ -1,4 +1,5 @@
 #include "db/CharaIdTable_unk.h"
+#include "db/WeaponParam_unk.h"
 #include "game/PlayerManager.h"
 #include "MP/Manager2.h"
 #include "Event/PoseKey_unk.h"
@@ -21,6 +22,7 @@
 #include "atn/LoadHandle.h"
 #include "game/CrowdManager.h"
 #include "game/CharaTask.h"
+#include "gmk/Cannonball.h"
 #include "game/GameUI.h"
 #include "game/BattleCharaTask.h"
 #include "game/ChaserNpc.h"
@@ -94,13 +96,7 @@
 extern "C" GameConfig_unk* lbl_8087F0A8;
 
 
-// inferred: line segment passed to fn_80050A1C
-struct Segment_unk {
-    Segment_unk() {}
-    Segment_unk(const atn::Vector3& start, const atn::Vector3& end) : mStart(start), mEnd(end) {}
-    atn::Vector3 mStart;
-    atn::Vector3 mEnd;
-};
+#include "atn/Segment_unk.h"
 // inferred: squared distance from a point to a segment; the closest point goes to `out` if given
 // (0x80050A1C)
 extern "C" float fn_80050A1C(const atn::Vector3* point, const Segment_unk* seg, atn::Vector3* out);
@@ -259,7 +255,7 @@ extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, float 
 extern "C" void fn_8006F2F0(void* font, wchar_t* dst, const char* src, int n); // inferred: to wide characters
 extern "C" int swprintf(wchar_t* s, unsigned long n, const wchar_t* format, ...);
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
-extern "C" int fn_8021BE98(char* name, CharaStatusEntry_unk* entry);  // inferred: name of an entry
+extern "C" int fn_8021BE98(char* name, ArmsCond_unk* entry);  // inferred: name of an entry
 
 
 
@@ -419,12 +415,7 @@ void CharaTask::fn_80136544(const char* path) {
     m84.vf0C(path);
 }
 
-struct ModelCamera_unk {
-    ModelCamera_unk() : m00(0) {}
-    int m00;
-    void* m04;
-    Camera_unk mCamera; // 0x08
-};
+#include "atn/ModelCamera_unk.h"
 // inferred: inlined in fn_8013655C (its literals are @STRING@ objects in .sdata); name invented
 inline void CreateCamera_unk(atn::Model* model) {
     model->m208.reset(new ((MemoryTag)6, "", "", 0) ModelCamera_unk());
@@ -455,14 +446,7 @@ extern "C" void fn_80089EE4(Event::PoseKey_unk* edit, atn::CsvTab* csv);
 extern "C" void fn_80089D70(Event::PoseKey_unk* edit, const char* node, const atn::Vector3& a, const atn::Vector3& b,
                             const atn::Vector3& c, int flags);
 
-// inferred: four floats read from the CSV (MATERIAL_EDIT); name invented
-struct Color4_unk {
-    Color4_unk(float r_, float g_, float b_, float a_) : r(r_), g(g_), b(b_), a(a_) {}
-    float r;
-    float g;
-    float b;
-    float a;
-};
+#include "game/Color4_unk.h"
 
 // inferred: adds a model LOD read from the CSV; not an inline function (its "" is the file pool
 // one), inlined in fn_801371AC and fn_80137B78 by -ipa file; name invented
@@ -1501,11 +1485,11 @@ int CharaTask::fn_8013A4E8(float* a, atn::Vector3* rot, float* b) {
         }
         if (mC58.mDC != 0 && fn_8003F440(this, mC58.mDC)) {
             HitInfo_unk* data = fn_80219E6C(mC58.mDC->mId);
-            if (data != 0 && data->m04 == 0x13B) {
+            if (data != 0 && data->mId == 0x13B) {
                 fn_8016125C(mC58.mDC, mC58.m10C, 0x6A, "righthand", 122.0f);
-            } else if (data != 0 && data->m04 == 0x74) {
+            } else if (data != 0 && data->mId == 0x74) {
                 fn_8016125C(mC58.mDC, mC58.m10C, 0x13F, "head", 21.0f);
-            } else if (data != 0 && ((0x1785 <= data->m04 && data->m04 <= 0x1788) || data->m04 == 0x1791)) {
+            } else if (data != 0 && ((0x1785 <= data->mId && data->mId <= 0x1788) || data->mId == 0x1791)) {
                 fn_8016D74C(data, 0, 0);
             } else {
                 if (data != 0 && (int)data->m02 == 4) {
@@ -2003,47 +1987,8 @@ float SkillEffect::fn_8013C544() {
     return m5C * m28;
 }
 
-// inferred: 16-byte block copied with paired singles; name invented
-struct Vec4_unk {
-    Vec4_unk(const Vec4_unk& v) {
-        __Vec4Copy(&x, &v.x);
-    }
-    Vec4_unk& operator=(const Vec4_unk& v) {
-        __Vec4Copy(&x, &v.x);
-        return *this;
-    }
-    float x, y, z, w;
-};
-
-// inferred: camera state at lbl_8087EFA8 + 0x324; names invented
-struct CameraState_unk {
-    // inferred: m48 is 1 only in CharaTask::fn_80167F1C
-    CameraState_unk(int mode, const CameraState_unk& o, int arg = 0)
-        : m00(mode), m04(o.m04), m14(o.m14), m24(o.m24), m34(o.m34), m44(o.m44), m48(arg), m4C(0.0f) {}
-    int m00;
-    Vec4_unk m04;
-    Vec4_unk m14;
-    Vec4_unk m24;
-    Vec4_unk m34;
-    int m44;
-    int m48;
-    float m4C;
-};
-// inferred: game state (lbl_8087EFA8, see CharaStatus.cpp); names invented
-struct GameState_unk {
-    unsigned char m000[0x218];
-    float m218; // inferred: distance beyond which characters are not updated (fn_80145334)
-    float m21C; // inferred: distance beyond which characters are updated every m220 frames; also
-                // the distance of the full motion blend for party members (vf24)
-    int m220;
-    unsigned char m224[0x324 - 0x224];
-    CameraState_unk m324;
-    unsigned char m374[0x3A4 - 0x374];
-    float m3A4; // inferred: time of a frame
-    unsigned char m3A8[0x410 - 0x3A8];
-    int m410; // inferred: nonzero calls CharaEquip_unk::fn_805663F8 on the equipment (fn_80145334)
-};
-extern "C" GameState_unk* lbl_8087EFA8;
+#include "atn/RenderSetting_unk.h"
+extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings
 
 extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
                            unsigned int mask,
@@ -2069,7 +2014,7 @@ inline bool CharaTask::IsLanded_unk(const atn::ColliResult_unk& result) {
 
 // inferred: the player rides with parts (name invented)
 inline bool CharaTask::HasRideParts_unk() {
-    if (mType == 0 && lbl_8087F0A8->m278 != 0 && m5C->m11C == 1) {
+    if (mType == 0 && lbl_8087F0A8->mPlayer.m278 != 0 && m5C->m11C == 1) {
         return true;
     }
     if (mType == 0 && mFlagB17) {
@@ -2620,7 +2565,7 @@ void CharaTask::fn_8013CB68(const atn::Vector3& target, int arg, float speed, fl
             }
         } else {
             m630 = 0;
-            if (hitResult != 0 && ((result.m3C & 0x400) == 0x400 || lbl_8087F0A8->mWallMountleTest != 0) &&
+            if (hitResult != 0 && ((result.m3C & 0x400) == 0x400 || lbl_8087F0A8->mPlayer.mWallMountleTest != 0) &&
                 fn_801749EC(&pos, &move) != 0) {
                 keepRot = 0;
             }
@@ -2857,7 +2802,7 @@ void CharaTask::fn_80140588(void* target, float a, float b) {
             }
         } else {
             m630 = 0;
-            if (hit && ((result.m3C & 0x400) == 0x400 || lbl_8087F0A8->mWallMountleTest != 0)) {
+            if (hit && ((result.m3C & 0x400) == 0x400 || lbl_8087F0A8->mPlayer.mWallMountleTest != 0)) {
                 fn_801749EC(&pos, &vel);
             }
         }
@@ -3244,7 +3189,7 @@ void CharaTask::fn_801426A4(void* target, float a, float b) {
             }
         } else {
             m630 = 0;
-            if (hit && ((result.m3C & 0x400) == 0x400 || lbl_8087F0A8->mWallMountleTest != 0)) {
+            if (hit && ((result.m3C & 0x400) == 0x400 || lbl_8087F0A8->mPlayer.mWallMountleTest != 0)) {
                 fn_801749EC(&pos, &vel);
             }
         }
@@ -3486,7 +3431,7 @@ void CharaTask::vf24() {
     }
     float dist = 200.0f;
     if (IsPartyMember_unk() || lbl_8087FA20 != 0) {
-        dist = lbl_8087EFA8->m21C;
+        dist = lbl_8087EFA8->m20C[4];
     }
     if (LengthSq_unk(atn::RenderManager::instance_->mCamera.mPos - mPos) > dist * dist) {
         mMotion.m34C = 1;
@@ -4084,7 +4029,7 @@ void CharaTask::fn_80145334() {
     }
     m1390++;
     if (far && !moved) {
-        float dist = lbl_8087EFA8->m218;
+        float dist = lbl_8087EFA8->m20C[3];
         if (IsPartyMember_unk() && mC54 == 0 && (m1400.mSize == 0 || m140C == -1)) {
             dist *= 0.75f;
         }
@@ -4094,7 +4039,7 @@ void CharaTask::fn_80145334() {
         if (distSq > dist * dist) {
             update = false;
         } else {
-            dist = lbl_8087EFA8->m21C;
+            dist = lbl_8087EFA8->m20C[4];
             if (IsPartyMember_unk() && mC54 == 0) {
                 dist *= 0.75f;
             }
@@ -4252,7 +4197,7 @@ void CharaTask::fn_80145334() {
                 }
                 break;
             case 0xD:
-                if (lbl_8087F610 == 0 && lbl_8087F0A8->mTacViewWind != 0 && m50 == 1) {
+                if (lbl_8087F610 == 0 && lbl_8087F0A8->mPlayer.mTacViewWind != 0 && m50 == 1) {
                     break;
                 }
             case 0x21:
@@ -5278,7 +5223,7 @@ void CharaTask::fn_80149A30() {
             for (unsigned int i = 0; i < m12D0.mSize; i++) {
                 CharaHit_unk* hit = &m12D0.mData[i];
                 if (hit->mHit != 0 && hit->m04 == 0) {
-                    fn_800DD3FC(text, L"CIRCLE [%d:%s] count=%d\0", hit->mHit->m04, hit->mHit->m08, hit->m08);
+                    fn_800DD3FC(text, L"CIRCLE [%d:%s] count=%d\0", hit->mHit->mId, hit->mHit->mName, hit->m08);
                     lbl_8087EEB0->fn_80061824(screen.x, y, 0.0f, 12.0f, 12.0f, 0.0f, 0.0f, 0.0f, text, 0xAFFFFFFF, 1, 1,
                                               0, 0, 0xFF000000);
                     y += 12.0f;
@@ -5658,8 +5603,8 @@ inline HitInfo_unk* CharaTask::FindHitBullet_unk() {
     CharaHit_unk* hits = m12D0.mData;
     for (unsigned int i = 0; i < m12D0.mSize; i++) {
         HitInfo_unk* hit = hits[i].mHit;
-        if ((hit->mAC & 0x440000) == 0x440000 && hit->m04 > 0) {
-            return fn_80219E6C(hit->m04);
+        if ((hit->mAC & 0x440000) == 0x440000 && hit->mId > 0) {
+            return fn_80219E6C(hit->mId);
         }
     }
     return 0;
@@ -5719,7 +5664,7 @@ void CharaTask::fn_8014C540() {
     if (mType == 2) {
         for (CharaHit_unk* hit = m12D0.begin(); hit != m12D0.end(); hit++) {
             if ((hit->m0C & 2) == 2) {
-                if (lbl_8087F0A8->mCircleComboType == 0) {
+                if (lbl_8087F0A8->mPlayer.mCircleComboType == 0) {
                     mFlagB31 = 1;
                 } else {
                     mFlagB30 = 1;
@@ -5744,9 +5689,9 @@ void CharaTask::fn_8014C540() {
     }
     if (mType == 0) {
         if (mStatus.IsState_unk(1)) {
-            CameraState_unk state(lbl_8087EFA8->m324);
+            ColorMatrixParam_unk state(lbl_8087EFA8->m324);
             float t = mStatus.fn_801333A4(1) / 900.0f;
-            state.m4C = 1.0f - t;
+            state.mMonoRate = 1.0f - t;
             lbl_8087EFA8->m324 = state;
         }
         if (mF84 > 0) {
@@ -6022,7 +5967,7 @@ void CharaTask::fn_8014DEE4(int index, int keep, int noMotion) {
                 fn_8014C0B4(16, 0x1B6);
                 fn_8014C0B4(17, 0x19B);
                 fn_8014C0B4(18, 0x19C);
-                if (m648->m274->mParam.m7C == 1) {
+                if (m648->m274->m7C == 1) {
                     fn_8014C0B4(19, 0x165);
                     fn_8014C0B4(20, 0x165);
                     fn_8014C0B4(22, 0x166);
@@ -6117,7 +6062,7 @@ void CharaTask::fn_8014DEE4(int index, int keep, int noMotion) {
             fn_8014C0B4(28, 0x1CB);
             fn_8014C0B4(29, 0x1CC);
             fn_8014C0B4(30, 0x1CD);
-        } else if (m648->m274->mParam.m7C == 1) {
+        } else if (m648->m274->m7C == 1) {
             fn_8014C0B4(25, 0x1C4);
             fn_8014C0B4(26, 0x1C5);
             fn_8014C0B4(27, 0x1CE);
@@ -6175,11 +6120,11 @@ void CharaTask::fn_8014EF48() {
 }
 
 extern "C" int fn_804EB750(MP::Manager2* arena, CharaTask* chara, int index); // inferred: part id in the arena
-extern "C" void* fn_80206BE4(void* item);
-extern "C" void* fn_80211480(void* data);
-extern "C" void fn_80211940(void* data, int arg);
+extern "C" int fn_80206BE4(void* item); // inferred: item id of a weapon
+struct ItemParamEntry_unk;
+extern "C" ItemParamEntry_unk* fn_80211480(int id); // inferred: item data (db/ItemParam_unk.h)
+extern "C" int fn_80211940(ItemParamEntry_unk* item, int level); // inferred: makes the upgraded item
 extern "C" int fn_8044D3A0(Inventory* party, int index, int id); // inferred: part id of a party member
-extern "C" void* fn_80206B14(int arg, int item);
 // inferred: creates a part (returns 0 on failure)
 extern "C" chr::CharaPart_unk* fn_800457A4(int kind, int id, int arg, CharaTask* chara, int arg2);
 
@@ -6386,18 +6331,10 @@ void CharaTask::fn_8014FD30() {
     }
 }
 
-// inferred: equipment of an arena character (returned by fn_804EB650); names invented
-struct ArenaEquip_unk {
-    int mId;
-    unsigned short mHasData : 1; // inferred: m4C is passed to the equipment
-    unsigned short mFlag : 1;    // inferred: passed to the equipment instead of the caller's flag
-    unsigned short m04_rest : 14;
-    unsigned char m06[0x4C - 0x06];
-    unsigned char m4C[4]; // inferred: data passed to chr::CharaEquip_unk (size unknown)
-};
-extern "C" ArenaEquip_unk* fn_804EB650(MP::Manager2* arena, CharaTask* chara, int slot);
-extern "C" void* fn_8020ED84(int slot, int item);
-extern "C" void* fn_8020EF80(void* item);
+extern "C" PPEquip_unk* fn_804EB650(MP::Manager2* arena, CharaTask* chara, int slot); // inferred: equipment of an arena character
+struct EquipParamEntry_unk; // db/EquipParam_unk.h
+extern "C" EquipParamEntry_unk* fn_8020ED84(int kind, int id);
+extern "C" int fn_8020EF80(void* item); // inferred: item id of an equipment
 extern "C" int fn_8044D1A4(Inventory* party, int slot, int id); // inferred: equipment index of a party member
 extern "C" void* fn_8044D034(Inventory* party, int index);      // inferred: equipment data
 
@@ -6419,15 +6356,15 @@ void CharaTask::fn_8014FF9C(int slot, int id, int arg) {
         if (lbl_8087F610 != 0) {
             int kind = fn_80219558(m50);
             if (kind >= 0 && 7 > kind && fn_804EB650(lbl_8087F610, this, slot) != 0) {
-                ArenaEquip_unk* equip = fn_804EB650(lbl_8087F610, this, slot);
-                id = equip->mId;
+                PPEquip_unk* equip = fn_804EB650(lbl_8087F610, this, slot);
+                id = equip->m00;
                 if (id >= 1000 && fn_8020ED84(slot, id) == 0) {
                     fn_80211940(fn_80211480(fn_8020EF80(fn_8020ED84(slot, id % 1000))), id / 1000);
                 }
                 index = 0;
-                if (equip->mHasData) {
-                    data = equip->m4C;
-                    arg = equip->mFlag;
+                if (equip->m04.mOn) {
+                    data = &equip->m4C;
+                    arg = equip->m04.m04_14;
                 }
             }
         } else if (Inventory::instance_ != 0) {
@@ -6466,8 +6403,8 @@ inline int CharaTask::ControlVf30_unk() {
 static inline HitInfo_unk* FlaggedHitBullet_unk(CharaTask* chara) {
     CharaHit_unk* it = chara->m12D0.mData;
     for (unsigned int i = 0; i < chara->m12D0.mSize; i++, it++) {
-        if ((it->mHit->mAC & 0x04000000) == 0x04000000 && it->mHit->m04 > 0) {
-            return fn_80219E6C(it->mHit->m04);
+        if ((it->mHit->mAC & 0x04000000) == 0x04000000 && it->mHit->mId > 0) {
+            return fn_80219E6C(it->mHit->mId);
         }
     }
     return 0;
@@ -6520,7 +6457,7 @@ void CharaTask::fn_80150460(CharaTask* other, int combo) {
         if (status->fn_80133EE8(10) != 0) {
             mFE0 += status->fn_80133F18(10, -1) * 30;
         } else if (prev != 0 && prev->m648 != 0 && HasPartParam_unk(prev->m648, 8, 0, 10, -1)) {
-            mFE0 += ((Arms*)prev->m648)->fn_80045694(8, 0, 10, -1)->m04 * 30;
+            mFE0 += ((Arms*)prev->m648)->fn_80045694(8, 0, 10, -1)->mValue * 30;
         }
         if (FlaggedHitBullet_unk(other) != 0 || (prev != 0 && FlaggedHitBullet_unk(prev) != 0)) {
             mFE0 += 150;
@@ -6611,19 +6548,6 @@ int CharaTask::fn_8015061C(CharaTask* other) {
     return result;
 }
 
-// inferred: player character as seen from here (PlayerTask: BattleCharaTask: CharaTask)
-struct Player_unk : public CharaTask {
-    // inferred: weak copies 0x800F7FB4 and 0x801511C4 (names invented)
-    int GetM146C_unk() { return m146C; }
-    void SetState_unk(const PlayerState_unk& state) { m1470 = state; }
-
-    unsigned char m1424[0x146C - 0x1424];
-    int m146C;
-    PlayerState_unk m1470;
-    unsigned char m148C[0x14AC - 0x148C];
-    Player_unk* mNext; // 0x14AC: inferred: next player in the manager list
-};
-
 // inferred: data passed to the listeners of event 14 by fn_8015076C (names invented)
 struct HitReactEvent_unk {
     // inferred: implicit constructor (weak copy 0x80151218)
@@ -6679,7 +6603,7 @@ void CharaTask::fn_8015076C(int id, const atn::Vector3& dir, const atn::Vector3&
             break;
         }
     }
-    if ((flags & 8) != 8 && m55C == 6 && m560 == 30 && m638 != 0 && (m638->m01 == 1 || m638->m01 == 4)) {
+    if ((flags & 8) != 8 && m55C == 6 && m560 == 30 && m638 != 0 && (m638->mKind == 1 || m638->mKind == 4)) {
         lenSq = 0.0f;
     }
     if (fn_8017B16C() && m55C == 6 && (m560 == 29 || m560 == 31) && m674 >= 0) {
@@ -6846,8 +6770,8 @@ void CharaTask::fn_8015076C(int id, const atn::Vector3& dir, const atn::Vector3&
                 PlayerState_unk state(2);
                 state.m04 = rand() % 5;
                 state.m08 = 60;
-                if ((fn_80140518() || fn_8013A158()) && ((Player_unk*)this)->GetM146C_unk() <= 0) {
-                    ((Player_unk*)this)->SetState_unk(state);
+                if ((fn_80140518() || fn_8013A158()) && static_cast<BattleCharaTask*>(this)->GetM146C_unk() <= 0) {
+                    static_cast<BattleCharaTask*>(this)->SetState_unk(state);
                 }
             } else {
                 mC58.m2B4 = 30;
@@ -6908,25 +6832,16 @@ int fn_80151270(CharaTask* chara) {
     return 1;
 }
 
-extern "C" int fn_8021AA48(const char* name); // inferred
+extern "C" bool fn_8021AA48(HitInfo_unk* data); // inferred: db/ParseUtil_unk (kind 6)
 
-void CharaTask::vf3C(HitInfo_unk* hit, int) {
-    if (!IsFlag_unk(1) || fn_8021AA48(hit->m08) != 0) {
-        fn_80151448((HitMsg_unk*)hit); // inferred: the parameter of vf3C is the hit message
+void CharaTask::vf3C(HitMsg_unk* hit, int) {
+    if (!IsFlag_unk(1) || fn_8021AA48(hit->mData) != 0) {
+        fn_80151448(hit);
         vf40(hit);
     }
 }
 
-// inferred: parameters of fn_8003EA3C (names invented)
-struct HitParam_unk {
-    HitParam_unk() : m00(1), m04(1.0f), m08(1.0f), m0C(0), m10(1.0f), m14(0) {}
-    int m00; // inferred: combo count
-    float m04;
-    float m08;
-    int m0C;
-    float m10;
-    int m14;
-};
+#include "game/HitParam_unk.h"
 extern "C" HitParam_unk lbl_807C6B90; // inferred: default parameters
 extern "C" void fn_8003EA3C(int* result, HitInfo_unk* data, CharaTask* attacker, CharaTask* owner, unsigned int flags,
                             const HitParam_unk* param, int arg, int arg2); // inferred: computes the damage
@@ -7023,7 +6938,7 @@ void CharaTask::fn_80151448(HitMsg_unk* msg) {
         } else {
             msg->m74 = 0;
         }
-        if (lbl_8087F430->fn_80370174(0x548) == 1 && mType != 0 && msg->mData->m04 != 0xD0) {
+        if (lbl_8087F430->fn_80370174(0x548) == 1 && mType != 0 && msg->mData->mId != 0xD0) {
             flags |= 0x2008;
             msg->mAttacker->vf7C(1);
         } else if (lbl_8087F430->fn_80370174(0x28) == 0 && msg->mAttacker != 0 &&
@@ -7101,7 +7016,7 @@ void CharaTask::fn_80151448(HitMsg_unk* msg) {
         param.m08 = 1.0f;
         param.m14 = mFlag22;
         if (lbl_8087F430 != 0 && msg->mAttacker != 0 && msg->mAttacker->mType == 0 && msg->mData != 0 &&
-            msg->mData->m04 == 0x133) {
+            msg->mData->mId == 0x133) {
             param.m0C = lbl_8087F430->fn_80370174(0xDA);
         }
         if (msg->mAttacker != 0 && msg->mAttacker->mStatus.fn_80134134(0x43) != 0) {
@@ -7129,13 +7044,13 @@ void CharaTask::fn_80151448(HitMsg_unk* msg) {
             if (fn_80151270(this) && !mFlag2) {
                 fn_8016D0A0(1);
             }
-            if (msg->mData->m04 == 0x147) {
+            if (msg->mData->mId == 0x147) {
                 msg->m90 = 0;
             }
         }
     } else if (msg->m44 == 2) {
         if ((kinds & 8) != 8) {
-            if (msg->mData->m01 == 1) {
+            if (msg->mData->mKind == 1) {
                 if ((mType == 0 || lbl_8087F610 != 0) && mFlag31 && !HasC48_unk()) {
                     flags |= 0x80009;
                 } else if (mFlag5 && !IsDown_unk() && !(atn::Abs_unk(mStatus.mParamB.m1C) < 1.1920929e-7f)) {
@@ -7162,7 +7077,7 @@ void CharaTask::fn_80151448(HitMsg_unk* msg) {
             fn_8015076C(msg->m34, msg->m10, msg->m1C, msg->m38, flags, msg);
         }
         msg->m88 = -1;
-        if (msg->mData != 0 && msg->mData->m04 == 0xA4) {
+        if (msg->mData != 0 && msg->mData->mId == 0xA4) {
             msg->m88 = 2;
         }
         msg->m84 = 0;
@@ -7172,7 +7087,7 @@ void CharaTask::fn_80151448(HitMsg_unk* msg) {
             if (fn_80151270(this) && !mFlag2) {
                 fn_8016D0A0(1);
             }
-            if (msg->mData->m04 == 0x147) {
+            if (msg->mData->mId == 0x147) {
                 msg->m90 = 0;
             }
         }
@@ -7206,7 +7121,7 @@ void CharaTask::fn_80151448(HitMsg_unk* msg) {
     }
 }
 
-void CharaTask::vf40(HitInfo_unk* hit) {}
+void CharaTask::vf40(HitMsg_unk* hit) {}
 
 // inferred: hit reaction check (guard?); returns 0, 1 or 2. The parameters are read by the body,
 // so the symbol vf4C__9CharaTaskFv (in symbols.txt) has the wrong signature.
@@ -7217,7 +7132,7 @@ int CharaTask::vf4C(void* attacker, HitInfo_unk* hit, int arg, const atn::Vector
     if (IsDown_unk()) {
         return 0;
     }
-    if (hit->m01 == 1) {
+    if (hit->mKind == 1) {
         if (mType == 0) {
             if (mFlag5 && m55C != 6) {
                 bool ok = true;
@@ -7253,7 +7168,7 @@ int CharaTask::vf4C(void* attacker, HitInfo_unk* hit, int arg, const atn::Vector
 
 // inferred: names invented
 inline bool CharaTask::IsPartsMode_unk() {
-    if (mType == 0 && lbl_8087F0A8->m278 != 0 && m5C->m11C == 1) {
+    if (mType == 0 && lbl_8087F0A8->mPlayer.m278 != 0 && m5C->m11C == 1) {
         return true;
     }
     if (mType == 0 && mFlagB17) {
@@ -7674,7 +7589,7 @@ void CharaTask::fn_801546F4(int arg, atn::Vector3 pos, float rot) {
 
 int CharaTask::fn_8015487C() {
     int result = 0;
-    switch (m5C->m122) {
+    switch (m5C->m120[2]) {
     case 4:
         if (m50 != 0x18AED) {
             result = 1;
@@ -7904,7 +7819,7 @@ void CharaTask::fn_801562A0(HitInfo_unk* hit, const atn::Vector3& pos, int type,
     if (m648 != 0) {
         m648->vf18(lbl_807C7030, lbl_807C7030, 0, 200);
     }
-    if (a == 0 && (mFlag31 || lbl_8087F0A8->m260 == 0 || dist < mStatus.mParamB.m28)) {
+    if (a == 0 && (mFlag31 || lbl_8087F0A8->mPlayer.m260 == 0 || dist < mStatus.mParamB.m28)) {
         fn_80178208(new ((MemoryTag)0, "", "", 0) chr::ControlAttack(this, dir));
     } else if (type > 0) {
         atn::Vector3 offset = mPos + atn::Vector3::fn_8013C394(mC14, atn::Vector3(0.0f, 1.0f, 0.0f)) * 5.0f;
@@ -8689,7 +8604,7 @@ void CharaTask::fn_80164B00(const CharaShade_unk& shade) {
         lbl_8087F048->fn_8010337C(0, this);
     }
     if (lbl_8087F430 != 0 && lbl_8087F430->fn_80375184() == 0 && lbl_8087F430->fn_80370174(0xD6) == 1) {
-        Player_unk* player = (lbl_8087F8A0 != 0) ? (Player_unk*)lbl_8087F8A0->mHead : 0;
+        PlayerTask* player = (lbl_8087F8A0 != 0) ? lbl_8087F8A0->mHead : 0;
         for (; player != 0; player = player->mNext) {
             if (player->CanAct_unk() && (player->m54C & 0x2000) != 0x2000) {
                 int kind = fn_80219558(player->m50);
@@ -8709,7 +8624,7 @@ void CharaTask::fn_80164D24() {
     if (mFD4 > 0.0f) {
         mFD4 -= step;
         if (mFD4 <= 0.0f) {
-            m1028 = lbl_8087F0A8->mHateAttackedNum;
+            m1028 = lbl_8087F0A8->mPlayer.mHateAttackedNum;
         }
     }
     if (mFC8.y > 0.0f) {
@@ -8913,9 +8828,9 @@ void CharaTask::fn_80167F1C() {
     }
     if (mType == 0) {
         mFlag20 = 1;
-        GameState_unk* state = lbl_8087EFA8;
-        int mode = state->m324.m00;
-        CameraState_unk cam(1, state->m324, 1);
+        atn::RenderConfig* state = lbl_8087EFA8;
+        int mode = state->m324.mEnabled;
+        ColorMatrixParam_unk cam(1, state->m324, 1);
         mFlag19 = mode;
         lbl_8087EFA8->m324 = cam;
     }
@@ -8924,16 +8839,16 @@ void CharaTask::fn_80167F1C() {
 // inferred: restores the camera mode saved by fn_80167F1C (also inlined in vf48)
 // NONMATCHING: ~45% by line (same instructions, different registers/schedule) - the original keeps
 // &state->m324.m34 in a register (addi r5,r10,0x358) for the read and the write of m34; tried:
-// temporary or named CameraState_unk, reloading lbl_8087EFA8, a reference/pointer to m324, a mode
-// local, explicit operator= and copy constructor in CameraState_unk.
+// temporary or named state, reloading lbl_8087EFA8, a reference/pointer to m324, a mode local, explicit
+// operator= and copy constructor in the old CameraState_unk view.
 void CharaTask::fn_80168048() {
     if (lbl_8087F048 != 0) {
         lbl_8087F048->fn_801079B0(&mMotion);
     }
     if (mFlag20 && mType == 0) {
         mFlag20 = 0;
-        GameState_unk* state = lbl_8087EFA8;
-        state->m324 = CameraState_unk(mFlag19, state->m324);
+        atn::RenderConfig* state = lbl_8087EFA8;
+        state->m324 = ColorMatrixParam_unk(mFlag19, state->m324);
     }
 }
 
@@ -10079,7 +9994,7 @@ int CharaTask::fn_8017380C(atn::Vector3* pos, atn::Vector3* move) {
     to += dir * (3.0f + m620);
     atn::ColliResult_unk result;
     if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, 0x80000020, 0, 0) != 0 &&
-        ((result.m3C & 0x400) == 0x400 || lbl_8087F0A8->mWallMountleTest != 0)) {
+        ((result.m3C & 0x400) == 0x400 || lbl_8087F0A8->mPlayer.mWallMountleTest != 0)) {
         if (PSVECDotProduct(&result.m28, &-dir) > limit) {
             if (mPos.y >= 90.0f) {
                 fn_801591E8(dir);
@@ -10182,21 +10097,14 @@ void CharaTask::fn_80174E04(GimmickCommon* cannon) {
     fn_80178208(new ((MemoryTag)0, "", "", 0) chr::ControlCannonLift(this, cannon));
 }
 
-// inferred: CharaTask::m1208 is a gimmick (GimmickCommon: m54 state, m9C shown, vf40 message); the
-// byte at 0x520 belongs to the derived class
-struct CharaGimmick_unk : public GimmickCommon {
-    unsigned char mF4[0x520 - 0xF4]; // inferred: the GimmickCommon members end at 0xF4 (its sizeof is padded to 8)
-    unsigned char m520;
-};
-
 // inferred: releases the held gimmick
 void CharaTask::fn_801750FC() {
     if (m1208 != 0) {
         GimmickMsg_unk msg;
         msg.mType = 3;
         msg.m10 = this;
-        ((CharaGimmick_unk*)m1208)->vf40(&msg);
-        ((CharaGimmick_unk*)m1208)->m520 = 0xFF;
+        m1208->vf40(&msg);
+        m1208->m520 = 0xFF;
         m1208 = 0;
     }
 }
@@ -10332,7 +10240,7 @@ void CharaTask::fn_80175B18(float distSq) {
         mLook.fn_80129A48(1.0f);
         return;
     }
-    if (distSq > lbl_8087EFA8->m21C * lbl_8087EFA8->m21C) {
+    if (distSq > lbl_8087EFA8->m20C[4] * lbl_8087EFA8->m20C[4]) {
         mLook.fn_80129A48(0.3f);
         return;
     }
@@ -10546,12 +10454,7 @@ void CharaTask::fn_80176ACC() {
     }
 }
 
-// inferred: color as four floats (as in gmk/PlayEffect.cpp)
-struct Color4f_unk {
-    Color4f_unk() {}
-    Color4f_unk(float r_, float g_, float b_, float a_) : r(r_), g(g_), b(b_), a(a_) {}
-    float r, g, b, a;
-};
+#include "math/Color4f_unk.h"
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
                             int arg8, int arg9, float scale);
@@ -11120,7 +11023,7 @@ void CharaTask::fn_80178BFC() {
         if (it->m0E == 0 && it->m04 == 0 && !((guard || m55C == 5) && (it->m0C & 2) == 2) &&
             !((it->m0C & 0x100) == 0x100 && (it->m10 == 0 || it->m10 == this))) {
             mStatus.fn_8012E244(it->mHit);
-            if (it->mHit->m01 != 1 && it->mHit->m01 != 4) {
+            if (it->mHit->mKind != 1 && it->mHit->mKind != 4) {
                 effect |= it->mHit->m90.mFlags;
             }
         }
@@ -11212,7 +11115,7 @@ void CharaTask::fn_80178BFC() {
         bool enemy = false;
         bool friendly = false;
         for (CharaHit_unk* it = m12D0.begin(); it != m12D0.end(); it++) {
-            if (fn_8021A960(it->mHit) && it->mHit->mA0 < 0 && it->m10 != 0 &&
+            if (fn_8021A960(it->mHit) && it->mHit->m98[2] < 0 && it->m10 != 0 &&
                 !IsSameSideHit_unk(it->m10, this)) {
                 enemy = true;
             }
@@ -11263,16 +11166,16 @@ unsigned int CharaTask::fn_80179730(HitInfo_unk* hit, int flag) {
         }
     }
     if (flag) {
-        if (hit->m74.m00 > 0.0f) {
+        if (hit->m74[0] > 0.0f) {
             flags |= 0x20;
         }
-        if (hit->m74.m04 > 0.0f) {
+        if (hit->m74[1] > 0.0f) {
             flags |= 0x40;
         }
-        if (hit->m74.m10 > 0.0f) {
+        if (hit->m74[4] > 0.0f) {
             flags |= 0x200;
         }
-        if (hit->m74.m0C > 0.0f) {
+        if (hit->m74[3] > 0.0f) {
             flags |= 0x400;
         }
         if ((hit->mAC & 0x40000000) == 0x40000000) {
@@ -11281,8 +11184,8 @@ unsigned int CharaTask::fn_80179730(HitInfo_unk* hit, int flag) {
     } else if (fn_8021A960(hit)) {
         flags |= 2;
     }
-    if (hit->m98 != 0) {
-        if ((float)hit->m98 > 0.0f) {
+    if (hit->m98[0] != 0) {
+        if ((float)hit->m98[0] > 0.0f) {
             flags |= 8;
         }
         flags &= ~0x14;
@@ -11292,7 +11195,7 @@ unsigned int CharaTask::fn_80179730(HitInfo_unk* hit, int flag) {
         flags &= ~0x1C;
         lbl_8087F430->fn_803750E4(0xE9);
     }
-    if ((hit->mAC & 0x400000) == 0x400000 && hit->m98 == 0) {
+    if ((hit->mAC & 0x400000) == 0x400000 && hit->m98[0] == 0) {
         flags |= 0x800;
         flags &= ~0x1D;
     }
@@ -11421,7 +11324,7 @@ int CharaTask::fn_80179D44() {
 // inferred: whether the character can react to an action of kind `kind`
 bool CharaTask::fn_80179EBC(int kind) {
     GameConfig_unk* settings = lbl_8087F0A8;
-    if ((mType == 0 && settings->mPlayableVoice == 0) || (mFlags & 4) == 4 || (m54C & 0x2000) == 0x2000 || mC54 == 0) {
+    if ((mType == 0 && settings->mPlayer.mPlayableVoice == 0) || (mFlags & 4) == 4 || (m54C & 0x2000) == 0x2000 || mC54 == 0) {
         return false;
     }
     if (m7C == 0) {
@@ -11647,7 +11550,7 @@ int CharaTask::fn_8017A9A8() {
             bool same = mC58.mB4 == player->mC58.mB4;
             if (kind == 1) {
                 bool ok = false;
-                if (mParts.mSize > 1 && mParts.mData[1]->m274->mParam.m78 == 0) {
+                if (mParts.mSize > 1 && mParts.mData[1]->m274->mKind == 0) {
                     ok = true;
                 }
                 if (same && ok) {
@@ -11736,7 +11639,7 @@ int CharaTask::vfB8(wchar_t* name) {
 }
 
 bool CharaTask::fn_8017B16C() {
-    if (mType == 0 && lbl_8087F0A8->m278 != 0 && m5C->m11C == 1) {
+    if (mType == 0 && lbl_8087F0A8->mPlayer.m278 != 0 && m5C->m11C == 1) {
         return true;
     }
     if (mType == 0 && mFlagB17) {

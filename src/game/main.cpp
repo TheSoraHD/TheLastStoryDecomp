@@ -43,12 +43,7 @@ extern "C" void fn_80363CE4(); // inferred: creates the ErrorManager singleton
 // GameConfig_unk (lbl_8087F0A8): game/GameConfig_unk.h
 extern "C" GameConfig_unk* lbl_8087F0A8;
 
-class SetConfig {
-public:
-    static void fn_8057E8C4(); // inferred: creates the instance
-    void fn_8057EAF0();        // inferred: registers the debug menu
-    static SetConfig* sInstance;
-};
+#include "game/SetConfig.h"
 
 
 extern "C" Event::Manager* lbl_8087F540;

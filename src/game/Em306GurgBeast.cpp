@@ -98,7 +98,7 @@ struct Rider_unk {
     virtual void vf30();
     virtual void vf34();
     virtual void vf38();
-    virtual void vf3C(HitInfo_unk* hit, int arg);
+    virtual void vf3C(HitMsg_unk* hit, int arg);
 };
 
 Em306GurgBeast::Em306GurgBeast(atn::Task* parent, EnemyInfo_unk* info)
@@ -297,11 +297,11 @@ int Em306GurgBeast::vf10C(HitMsg_unk* msg) {
     if (m1548 != 0) {
         if (m14E8 != 0) {
             msg->m04 = m14E8;
-            ((Rider_unk*)m14E8)->vf3C((HitInfo_unk*)msg, 1);
+            ((Rider_unk*)m14E8)->vf3C(msg, 1);
             m1558--;
         } else if (m152C != 0) {
             msg->m04 = m152C;
-            ((Rider_unk*)m152C)->vf3C((HitInfo_unk*)msg, 1);
+            ((Rider_unk*)m152C)->vf3C(msg, 1);
             if (m154C != 0) {
                 m1554--;
             }
@@ -311,7 +311,7 @@ int Em306GurgBeast::vf10C(HitMsg_unk* msg) {
     return 1;
 }
 
-void Em306GurgBeast::vf40(HitInfo_unk* hit) {
+void Em306GurgBeast::vf40(HitMsg_unk* hit) {
     if ((mStatus.m0C & 0x20) == 0x20) {
         vf100(2);
     }

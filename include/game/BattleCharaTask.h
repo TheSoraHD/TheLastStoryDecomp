@@ -16,7 +16,7 @@ public:
     virtual void vf10();
     virtual void vf14();
     virtual void vf2C(const char* params, int arg); // inferred: calls CharaTask::vf2C
-    virtual void vf40(HitInfo_unk* hit);
+    virtual void vf40(HitMsg_unk* hit);
     virtual void vf44();
     virtual int vfA4(atn::Vector3* pos, atn::Vector3* rot); // inferred: point m1464 (0x800EE494)
     virtual int vfE4(); // inferred: returns 1/0 (EnemySeaLizerd 0x80355954 returns 1 or tail-calls it)
@@ -25,15 +25,16 @@ public:
     virtual void vfF0();
 
     void fn_800E2FE0(); // inferred: update (the body of vf10)
-    // inferred: copy of a pending state into m1470 (name invented, as Player_unk::SetState_unk in
-    // game/CharaTask.cpp)
-    void SetState_unk(const PlayerState_unk& s) {
-        m1470 = s.m00;
-        m1472 = s.m02;
-        m1474 = s.m04;
-        m1478 = s.m08;
-        m147C = s.m0C;
-        m1488 = s.m18;
+    // inferred: weak copies 0x800F7FB4 and 0x801511C4 (names invented); member by member (with the implicit
+    // operator= of PlayerState_unk the inlined copies of GameTask fn_8036CC90 and em005 vf40 change registers)
+    int GetM146C_unk() { return m146C; }
+    void SetState_unk(const PlayerState_unk& state) {
+        m1470.m00 = state.m00;
+        m1470.m02 = state.m02;
+        m1470.m04 = state.m04;
+        m1470.m08 = state.m08;
+        m1470.m0C = state.m0C;
+        m1470.m18 = state.m18;
     }
     void fn_800E589C(); // 0x800E589C: inferred: update with a weapon
     void fn_800E9ED8(); // 0x800E9ED8: inferred: update with a weapon (types 1-3)
@@ -89,12 +90,7 @@ public:
     gs::WarpPoint* m1464; // inferred: "magicPointId" place (vf2C)
     int m1468;
     int m146C;
-    short m1470;
-    short m1472;
-    int m1474;
-    int m1478;
-    atn::Vector3 m147C;
-    int m1488;
+    PlayerState_unk m1470; // inferred: pending state (fn_800E2FE0 runs it)
     atn::Vector3 m148C; // inferred: copied from mColli.m3C
     float m1498;        // inferred: copied from mColli.m54
     float m149C;

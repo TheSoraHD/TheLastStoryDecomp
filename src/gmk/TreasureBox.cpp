@@ -13,10 +13,7 @@ extern "C" char lbl_8087D710[2]; // inferred: " " (field separators of the tab C
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 
-struct Color4f_unk {
-    Color4f_unk() {}
-    float r, g, b, a;
-};
+#include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
@@ -30,7 +27,8 @@ extern "C" GameTask* lbl_8087F430; // inferred: field object
 extern "C" int fn_8021E5A4(TreasureBox_unk* table, int flags); // inferred: draws an entry
 extern "C" void fn_80445130(void* mgr, int* id, int* count, int arg);
 extern "C" int fn_80450B84(int table, int arg1, int arg2);
-extern "C" void* fn_80211480(int id); // inferred: item data
+struct ItemParamEntry_unk; // db/ItemParam_unk.h
+extern "C" ItemParamEntry_unk* fn_80211480(int id); // inferred: item data
 extern "C" int fn_80206B9C(int id);
 
 // inferred: sound of the opening
@@ -231,7 +229,7 @@ int TreasureBox::vf40(GimmickMsg_unk* msg) {
         fn_800C344C(sOpenSound, &m6C, 0, -1, 1.0f);
         TreasureBox_unk* table = 0;
         int id = 0;
-        void* item = 0;
+        ItemParamEntry_unk* item = 0;
         int count = 0;
         if (mData != 0) {
             table = fn_8021E444(mData->mTable);

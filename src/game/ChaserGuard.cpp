@@ -27,12 +27,7 @@ extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" GameTask* lbl_8087F430;
 extern "C" GameUI* lbl_8087F490; // inferred: the HUD (fn_803E3BE8 shows a message)
-// inferred: color as four floats (as in gmk/PlayEffect.cpp)
-struct Color4f_unk {
-    Color4f_unk() {}
-    Color4f_unk(float r_, float g_, float b_, float a_) : r(r_), g(g_), b(b_), a(a_) {}
-    float r, g, b, a;
-};
+#include "math/Color4f_unk.h"
 extern "C" ChaseManager* lbl_8087F098;
 extern "C" GameConfig_unk* lbl_8087F0A8;
 // inferred: accessor (the original computes the address of the parameters once and reuses it)

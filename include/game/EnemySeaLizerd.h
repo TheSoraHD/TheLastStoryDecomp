@@ -11,8 +11,8 @@ public:
     virtual int vf0C();
     virtual void vf10();
     virtual void vf28();
-    virtual void vf3C(HitInfo_unk* hit, int);
-    virtual void vf40(HitInfo_unk* hit);
+    virtual void vf3C(HitMsg_unk* hit, int);
+    virtual void vf40(HitMsg_unk* hit);
     virtual bool vfC4();
     virtual int vfE4();
 

@@ -1941,7 +1941,7 @@ void GameScene::fn_803CA0F4() {
         } else {
             e.mLeader = 0;
         }
-        e.m08 = g.m98;
+        e.mAIType = g.m98;
         k++;
     }
     if (m148.mSize == 0) {
@@ -1978,7 +1978,7 @@ void GameScene::fn_803CA0F4() {
         } else {
             e.mLeader = 0;
         }
-        e.m08 = g.m98;
+        e.mAIType = g.m98;
         k++;
     }
 }
@@ -2604,7 +2604,7 @@ int GameScene::fn_803CC5E4(int type, int id) {
     return -1;
 }
 
-void* GameScene::fn_803CC6B4(int id) {
+GameMessage* GameScene::fn_803CC6B4(int id) {
     if (id < 10000) {
         return m11C.fn_803B3B38(id);
     }

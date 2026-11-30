@@ -1,3 +1,4 @@
+#include "sdk/dvd.h"
 // Asynchronous disc reader of the load manager: requests read in 256 KB chunks by two read slots,
 // decompressed while they arrive, and the queue of the loads (atn::Loader::fn_8046C3FC).
 // Names invented (the pool only has ".pk").
@@ -10,21 +11,10 @@
 extern "C" char* strstr(const char* s, const char* sub);
 extern "C" int DVDConvertPathToEntrynum(const char* path); // inferred: DVDConvertPathToEntrynum
 
-// inferred: SDK DVD file (only what is used here)
-struct DVDCommandBlock_unk {
-    unsigned char m00[0x2C];
-    void* mUserData; // 0x2C
-};
-struct DVDFileInfo_unk {
-    DVDCommandBlock_unk mBlock;
-    unsigned int mStartAddr; // 0x30: in words
-    unsigned int mLength;    // 0x34
-    void* mCallback;
-};
-extern "C" int DVDFastOpen(int entry, DVDFileInfo_unk* file);
-extern "C" int DVDClose(DVDFileInfo_unk* file);
-extern "C" int DVDReadAsyncPrio(DVDFileInfo_unk* file, void* addr, int length, int offset,
-                                void (*callback)(int, DVDFileInfo_unk*), int prio);
+extern "C" int DVDFastOpen(int entry, DVDFileInfo* file);
+extern "C" int DVDClose(DVDFileInfo* file);
+extern "C" int DVDReadAsyncPrio(DVDFileInfo* file, void* addr, int length, int offset,
+                                void (*callback)(int, DVDFileInfo*), int prio);
 extern "C" void DCFlushRangeNoSync(void* addr, unsigned long size);
 extern "C" void DCZeroRange(void* addr, unsigned long size);
 
@@ -90,7 +80,7 @@ struct ReadSlot_unk {
     unsigned int mLength; // 0x08
     unsigned int mPos;    // 0x0C
     int mResult;          // 0x10
-    DVDFileInfo_unk mFile; // 0x14
+    DVDFileInfo mFile; // 0x14
     FixedArray_unk<ReadRequest_unk*, 0x10> mRequests; // 0x50
     unsigned char mBuf[0x40020];
     void* mAligned; // 0x400B4
@@ -136,8 +126,8 @@ ReadSlot_unk::ReadSlot_unk() {
     mAligned = (void*)(((unsigned int)mBuf + 0x1F) & ~0x1F);
 }
 
-extern "C" void fn_8046BBE0(int result, DVDFileInfo_unk* file) {
-    ((ReadSlot_unk*)file->mBlock.mUserData)->mState = 2;
+extern "C" void fn_8046BBE0(int result, DVDFileInfo* file) {
+    ((ReadSlot_unk*)file->block.userData)->mState = 2;
 }
 
 extern "C" void fn_8046BF88(Reader_unk* reader);
@@ -165,7 +155,7 @@ inline void ReadSlot_unk::Start_unk(Reader_unk* reader, ReadRequest_unk* req) {
     mPos = pos;
     mResult = 0;
     DVDFastOpen(mRequests[0]->mEntry, &mFile);
-    mFile.mBlock.mUserData = this;
+    mFile.block.userData = this;
     if (DVDReadAsyncPrio(&mFile, mDst, (mLength + 0x1F) & ~0x1F, mPos, fn_8046BBE0, 2) == 0) {
         req->mCore->fn_80473104(4);
         delete req;
@@ -353,9 +343,9 @@ inline void FindMounted_unk(Loader* mgr, const char* path, ReadRequest_unk* req,
             offset = (*it)->fn_8046FD1C(index)->mOffset;
             size = (*it)->fn_8046FD1C(index)->mSize;
             packed = (*it)->fn_8046FD1C(index)->mPackedSize;
-            DVDFileInfo_unk file;
+            DVDFileInfo file;
             DVDFastOpen(req->mEntry, &file);
-            pos = (unsigned long long)file.mStartAddr << 2;
+            pos = (unsigned long long)file.offset << 2;
             DVDClose(&file);
             break;
         }
@@ -364,10 +354,10 @@ inline void FindMounted_unk(Loader* mgr, const char* path, ReadRequest_unk* req,
 
 // inferred: position and size of a file on disc
 inline void GetFileInfo_unk(int entry, unsigned long long& pos, unsigned int& size) {
-    DVDFileInfo_unk file;
+    DVDFileInfo file;
     DVDFastOpen(entry, &file);
-    pos = (unsigned long long)file.mStartAddr << 2;
-    size = file.mLength;
+    pos = (unsigned long long)file.offset << 2;
+    size = file.size;
     DVDClose(&file);
 }
 

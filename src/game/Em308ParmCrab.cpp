@@ -34,10 +34,7 @@ class EffectManager;
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
 extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int arg); // inferred: stops the sound
-struct Color4f_unk {
-    Color4f_unk() {}
-    float r, g, b, a;
-};
+#include "math/Color4f_unk.h"
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
                             int arg8, int arg9, float scale);
@@ -75,21 +72,7 @@ extern "C" CrabSkill_unk* fn_8059B66C(void* mgr, HitInfo_unk* skill, CharaTask* 
                                       boost::function<void(CrabSkill_unk*)> callback, float rate);
 struct HitParam_unk;
 extern "C" HitParam_unk lbl_807C6B90;
-struct CrabDamage_unk {
-    CrabDamage_unk() : m00(0), m04(0), m08(0), m0C(0), m10(0), m14(-1) {
-        mFlags31_28 = 0;
-        m18 = -1;
-    }
-    int m00;
-    int m04;
-    int m08;
-    int m0C;
-    int m10;
-    int m14;
-    int m18;
-    unsigned int mFlags31_28 : 4;
-    unsigned int mFlags27_0 : 28;
-};
+#include "game/CrabDamage_unk.h"
 extern "C" void fn_80040B40(CrabDamage_unk* result, HitInfo_unk* data, CharaStatus* status, CharaStatus* owner,
                             unsigned int flags, const HitParam_unk* param); // inferred: applies the skill
 extern "C" double sqrt(double x);
@@ -350,7 +333,7 @@ void Em308ParmCrab::vf10() {
     }
     if ((m15B8 & 8) == 8 && !mStatus.IsState_unk(0x20) && OnWater_unk()) {
         CrabDamage_unk result;
-        if ((unsigned char)(m1578->m01 - 4) <= 2) {
+        if ((unsigned char)(m1578->mKind - 4) <= 2) {
             fn_8059B66C(lbl_8087F9E8, m1578, this, this, &mPos, &mRot, boost::function<void(CrabSkill_unk*)>(),
                         1.0f);
         } else {
@@ -446,13 +429,12 @@ void Em308ParmCrab::vf20() {
 // state 14 (stunned) the knockback is cancelled
 // NONMATCHING: 98.84% - r5/r6 of the down test and of the direction temporaries (as Em308InvertCrab::vf3C)
 // and the load order of m1534 / 0.5f before cos (~12 forms)
-void Em308ParmCrab::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em308ParmCrab::vf3C(HitMsg_unk* msg, int) {
     if (!IsDown_unk()) {
         if (m58C == 8) {
             msg->m10 = lbl_807C7030;
         }
-        if (!(atn::Abs_unk(m1534) < 1.1920929e-7f) && msg->mData->m04 != 0xD1) {
+        if (!(atn::Abs_unk(m1534) < 1.1920929e-7f) && msg->mData->mId != 0xD1) {
             atn::Vector3 dir;
             atn::Vector3 d = msg->m1C - mPos;
             dir = d;
@@ -460,7 +442,7 @@ void Em308ParmCrab::vf3C(HitInfo_unk* hit, int) {
             if (m1538 != 0) {
                 dir *= -1.0f;
             }
-            if (msg->mData->m01 != 1) {
+            if (msg->mData->mKind != 1) {
                 atn::Vector3 front(0.0f, 0.0f, 1.0f);
                 Mtx m;
                 PSMTXRotRad(m, 'y', mRot.y);
@@ -481,12 +463,11 @@ void Em308ParmCrab::vf3C(HitInfo_unk* hit, int) {
         msg->m10 *= 0.0f;
     }
     fn_80151448(msg);
-    vf40(hit);
+    vf40(msg);
 }
 
 // inferred: dies when the status 0x20 is set; the stun skill 0x1791 starts state 14 (motion 2)
-void Em308ParmCrab::vf40(HitInfo_unk* hit) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em308ParmCrab::vf40(HitMsg_unk* msg) {
     m1590++;
     if (m55C == 6 && m560 - 22U <= 1) {
         m58C = 6;
@@ -495,7 +476,7 @@ void Em308ParmCrab::vf40(HitInfo_unk* hit) {
     }
     if ((mStatus.m0C & 0x20) == 0x20) {
         fn_802FC188();
-    } else if (msg->mData != 0 && msg->mData->m04 == 0x1791) {
+    } else if (msg->mData != 0 && msg->mData->mId == 0x1791) {
         ResetAttack_unk();
         m58C = 14;
         fn_8016E970(3);

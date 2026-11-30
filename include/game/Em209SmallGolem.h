@@ -16,8 +16,8 @@ public:
     virtual void vf14();
     virtual int vf1C(atn::Matrix3x4* mtx, struct ModelNodeDesc_unk* node);
     virtual void vf20();
-    virtual void vf3C(HitInfo_unk* hit, int);
-    virtual void vf40(HitInfo_unk* hit);
+    virtual void vf3C(HitMsg_unk* hit, int);
+    virtual void vf40(HitMsg_unk* hit);
     virtual void vf50();
     virtual void vf54();
     virtual void vf80(const atn::Vector3& pos, const atn::Vector3& offset);

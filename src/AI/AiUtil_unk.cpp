@@ -1,13 +1,14 @@
 // inferred file name (splits-auto): AI helpers used by AI/AiCommon_unk and game/AiTarget.
 #include "game/GameConfig_unk.h"
 #include "game/CharaTask.h"
+#include "game/TeamAIManager.h"
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
 
 // inferred: current character and its link, set by game/AiTarget and read by AI/AiCommon_unk
 extern "C" {
 CharaTask* lbl_8087EE60;
-CharaLink_unk* lbl_8087EE64;
+TeamAI_unk* lbl_8087EE64;
 }
 
 #define AI_MAX(a, b) ((a) > (b) ? (a) : (b))
@@ -17,7 +18,7 @@ extern "C" void fn_800142C4(CharaTask* p) {
     lbl_8087EE60 = p;
 }
 
-extern "C" void fn_800142CC(CharaLink_unk* p) {
+extern "C" void fn_800142CC(TeamAI_unk* p) {
     lbl_8087EE64 = p;
 }
 

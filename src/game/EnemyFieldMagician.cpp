@@ -18,11 +18,7 @@ extern "C" GameTask* lbl_8087F430;
 namespace atn {
 class EffectManager;
 }
-struct Color4f_unk {
-    Color4f_unk() {}
-    Color4f_unk(float r_, float g_, float b_, float a_) : r(r_), g(g_), b(b_), a(a_) {}
-    float r, g, b, a;
-};
+#include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
 // inferred: weak getter of the effect manager (lwz r3, lbl_8087F3C0; blr)
 extern "C" inline atn::EffectManager* fn_800F7FA0() {
@@ -49,13 +45,7 @@ inline float GetFrameTime_unk() {
     return lbl_8087EFA8->m3A4;
 }
 
-// inferred: segment (as in game/CharaTask.cpp)
-struct Segment_unk {
-    Segment_unk() {}
-    Segment_unk(const atn::Vector3& start, const atn::Vector3& end) : mStart(start), mEnd(end) {}
-    atn::Vector3 mStart;
-    atn::Vector3 mEnd;
-};
+#include "atn/Segment_unk.h"
 
 // inferred: sounds of the field (raised, weakened, broken)
 static const char* const sFieldSounds[] = {"SE_SP007_001", "SE_SP007_002", "SE_SP007_003"};
@@ -381,8 +371,7 @@ void EnemyFieldMagician::fn_8032D48C() {
 }
 
 // inferred: the segment is filled member by member and the hit is passed again through the parameter
-void EnemyFieldMagician::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void EnemyFieldMagician::vf3C(HitMsg_unk* msg, int) {
     if ((unsigned int)(m58C - 8) <= 1) {
         msg->m88 = -1;
         msg->m64 = 3;
@@ -390,7 +379,7 @@ void EnemyFieldMagician::vf3C(HitInfo_unk* hit, int) {
         msg->m84 = 2;
         return;
     }
-    if ((unsigned int)(msg->mData->m04 - 0x1FA) <= 2) {
+    if ((unsigned int)(msg->mData->mId - 0x1FA) <= 2) {
         return;
     }
     if (m1608 != 0 && msg->mAttacker != 0) {
@@ -424,7 +413,7 @@ void EnemyFieldMagician::vf3C(HitInfo_unk* hit, int) {
             if (PSVECDotProduct(&dir, &back) >= 0.0f) {
                 bool weak = m160C > 0;
                 bool through = false;
-                if (msg->mData->m01 == 1 && msg->mData->m74.m08 < 0.1f) {
+                if (msg->mData->mKind == 1 && msg->mData->m74[2] < 0.1f) {
                     m14B0[0].mFlags &= ~1;
                     m14B0[1].mFlags |= 1;
                     m160C = m1628;
@@ -441,7 +430,7 @@ void EnemyFieldMagician::vf3C(HitInfo_unk* hit, int) {
                         lbl_8087F430->fn_80370AE4(flag, 1);
                     }
                 }
-                if (weak && msg->mData->m01 == 0) {
+                if (weak && msg->mData->mKind == 0) {
                     through = true;
                 }
                 if (!through) {
@@ -450,16 +439,16 @@ void EnemyFieldMagician::vf3C(HitInfo_unk* hit, int) {
             }
         }
     }
-    fn_80151448((HitMsg_unk*)hit);
-    vf40(hit);
+    fn_80151448(msg);
+    vf40(msg);
 }
 
-void EnemyFieldMagician::vf40(HitInfo_unk* hit) {
+void EnemyFieldMagician::vf40(HitMsg_unk* hit) {
     BattleCharaTask::vf40(hit);
     if (m1608 != 0 || m58C == 6) {
         if (m58C >= 6) {
             if (m58C == 7 && m55C == 6 && m560 == 0x16) {
-                HitMsg_unk* msg = (HitMsg_unk*)hit;
+                HitMsg_unk* msg = hit;
                 if (LengthSq_unk(msg->m10) < 16.0f) {
                     if (LengthSq_unk(msg->m10) < 1e-5f) {
                         msg->m10 = Neg_unk(GetFront_unk(mRot));

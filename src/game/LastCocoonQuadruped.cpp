@@ -109,10 +109,7 @@ static const QuadPlace_unk sQuadPlaces[10] = {
     {608, 0, 1}, {604, 1, 0}, {609, 0, 1}, {605, 1, 0}, {610, 0, 1},
 };
 
-struct Color4f_unk {
-    Color4f_unk() {}
-    float r, g, b, a;
-};
+#include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, void* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
@@ -414,19 +411,17 @@ void LastCocoonQuadruped::vf14() {
     fn_80149A30();
 }
 
-void LastCocoonQuadruped::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void LastCocoonQuadruped::vf3C(HitMsg_unk* msg, int) {
     if (m14C4 != 7 && m58C != 8) {
         if (m14C4 == 6 || m14C4 == 1 || (m58C >= 17 && m58C <= 19)) {
             msg->m10 *= 0.0f;
         }
         fn_80151448(msg);
-        vf40(hit);
+        vf40(msg);
     }
 }
 
-void LastCocoonQuadruped::vf40(HitInfo_unk* hit) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void LastCocoonQuadruped::vf40(HitMsg_unk* msg) {
     int down = 0;
     if (m58C == 13 && ++m15A8 > 3) {
         down = 1;
@@ -443,7 +438,7 @@ void LastCocoonQuadruped::vf40(HitInfo_unk* hit) {
         }
         fn_80239DAC(lbl_8087F3C0, this, 1000, 0);
     }
-    if (msg->mData->m04 == 0x5BA) {
+    if (msg->mData->mId == 0x5BA) {
         m18E8 = 1;
     }
     float rate = mStatus.mParamB.m84 > 0 ? mStatus.m04 / (float)mStatus.mParamB.m84 : 0.0f;
@@ -1368,7 +1363,7 @@ void LastCocoonQuadruped::fn_80465B88() {
     }
     for (int i = 0; i < 32; i++) {
         HomingBullet* b = &lbl_8087F048->mHomings[i];
-        if (b->HasFlag_unk(0x10000) && QuadShot_unk(*b).m0C != 0 && QuadShot_unk(*b).m0C->m04 == 0x5BA &&
+        if (b->HasFlag_unk(0x10000) && QuadShot_unk(*b).m0C != 0 && QuadShot_unk(*b).m0C->mId == 0x5BA &&
             b->m88 != this) {
             b->m04 |= 0x800;
         }
@@ -1561,7 +1556,7 @@ int LastCocoonQuadruped::fn_80468038(int* count, atn::Vector3* pos, float* angle
             }
         } else if (p->m560 == 30) {
             HitInfo_unk* data = p->m638;
-            if (data != 0 && data->m01 == 1) {
+            if (data != 0 && data->mKind == 1) {
                 atn::Vector3 dir;
                 dir = p->fn_80158E1C();
                 PSVECNormalize(&dir, &dir);

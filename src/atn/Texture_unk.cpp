@@ -13,10 +13,6 @@ extern "C" void fn_800D58A4(atn::Texture_unk* tex);
 extern "C" void fn_800D594C(atn::Texture_unk* tex, const char* path);
 extern "C" int fn_800D5A3C(atn::Texture_unk* tex);
 
-// inferred: name used by the callers for the "still loading" check (see include/game/GimmickCommon.h)
-struct GimmickUvOwner_unk {
-    int fn_800D59B8();
-};
 
 namespace atn {
 
@@ -58,7 +54,7 @@ extern "C" void fn_800D594C(atn::Texture_unk* tex, const char* path) {
 }
 
 // inferred: nonzero while loading; initialises the GX texture once loaded
-int GimmickUvOwner_unk::fn_800D59B8() {
+int atn::Texture::fn_800D59B8() {
     atn::Texture_unk* tex = (atn::Texture_unk*)this;
     if (tex->m20.fn_80473F50() != 0) {
         return 1;

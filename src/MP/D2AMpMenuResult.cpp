@@ -35,11 +35,7 @@ extern "C" GameTask* lbl_8087F430;
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 extern "C" void fn_800D2338(atn::Task* task); // inferred: removes the task
 
-// inferred: unused locals (only their partially removed initialisation is left in the original)
-struct MpPoint_unk {
-    MpPoint_unk() {}
-    float m00[6];
-};
+#include "MP/MpPoint_unk.h"
 
 namespace MP {
 

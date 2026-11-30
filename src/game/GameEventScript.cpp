@@ -216,7 +216,7 @@ static inline ScriptCmd_unk* SkipBlock_unk(ScriptData_unk* data, const ScriptCmd
 static inline void SetTeamMode_unk(TeamAI_unk* team, int mode) {
     if (team != 0) {
         for (int i = 0; i < team->mNumMembers; i++) {
-            CharaTask* member = (CharaTask*)team->mMembers[i]; // inferred: TeamChara_unk is a view of CharaTask
+            CharaTask* member = team->mMembers[i];
             member->mF18 = member->mF14;
             member->mF14 = mode;
         }
@@ -266,11 +266,7 @@ extern "C" void fn_8036F268(GameTask* field, int type, int id, int subId, int en
 extern "C" int lbl_8087D990; // inferred: last save slot (-1: none)
 extern "C" int fn_804444E8(Inventory* inv, int id); // inferred: number of items
 
-// inferred: save menu (game/CampSaveLoad.cpp)
-class MenuSaveTask {
-public:
-    static MenuSaveTask* sInstance;
-};
+#include "game/CampSaveLoad.h"
 extern "C" PlayerManager* lbl_8087F8A0; // inferred: UI sound names (SE_UICOM_001...)
 
 inline CharaTask* GameEventScript::GetChara_unk(int kind, int id) const {
@@ -2626,7 +2622,7 @@ void GameEventScript::fn_8039DA10(ScriptResult_unk& result, const ScriptCmd_unk*
 void GameEventScript::fn_8039DA38(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
     const ScriptArgs_unk* args = static_cast<const ScriptArgs_unk*>(cmd);
     CharaTask* leader = lbl_8087F8A0->mHead;
-    GameMessage* msg = (GameMessage*)mScene->fn_803CC6B4(args->m08);
+    GameMessage* msg = mScene->fn_803CC6B4(args->m08);
     GameMessageWindow* window = lbl_8087F490->m263C;
     if (msg != 0) {
         if (window->IsShown_unk()) {
@@ -2682,7 +2678,7 @@ void GameEventScript::fn_8039DB2C(ScriptResult_unk& result, const ScriptCmd_unk*
 
 void GameEventScript::fn_8039E280(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
     GameMessageWindow* window = lbl_8087F490->m263C;
-    GameMessage* msg = (GameMessage*)mScene->fn_803CC6B4(static_cast<const ScriptArgs_unk*>(cmd)->m08);
+    GameMessage* msg = mScene->fn_803CC6B4(static_cast<const ScriptArgs_unk*>(cmd)->m08);
     CharaTask* leader = lbl_8087F8A0->mHead;
     if (msg != 0) {
         window->fn_803B58D8(msg);
@@ -3006,7 +3002,7 @@ void GameEventScript::fn_8039F9A4(CharaTask* chara, const ScriptArgs_unk* args) 
         value = chara->mF14;
         break;
     case 15:
-        value = chara->m5C->m122;
+        value = chara->m5C->m120[2];
         break;
     case 16:
         if (chara->mC58.m11C.m00 == 0) {
@@ -3260,7 +3256,7 @@ void GameEventScript::fn_803A064C(ScriptResult_unk& result, const ScriptCmd_unk*
                 third = p;
                 break;
             default:
-                if (p->m5C->m122 == 2) {
+                if (p->m5C->m120[2] == 2) {
                     fourth = p;
                 }
                 break;
@@ -4446,7 +4442,7 @@ void GameEventScript::fn_803A47A4(ScriptResult_unk& result, const ScriptCmd_unk*
 void GameEventScript::fn_803A48A8(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
     const ScriptArgs_unk* args = static_cast<const ScriptArgs_unk*>(cmd);
     TeamAI_unk* team;
-    TeamChara_unk** members;
+    CharaTask** members;
     int wait;
     CharaTask* leader;
     wait = 0;
@@ -4458,7 +4454,7 @@ void GameEventScript::fn_803A48A8(ScriptResult_unk& result, const ScriptCmd_unk*
             CharaTask* far = 0;
             members = team->mMembers;
             for (int i = 0; i < team->mNumMembers; members++, i++) {
-                CharaTask* member = (CharaTask*)*members; // inferred: TeamChara_unk is a view of CharaTask
+                CharaTask* member = *members;
                 if (member->mC58.mC0 > 0) {
                     float dist = SqLength_unk(leader->mPos - member->mPos);
                     if (dist > best) {
@@ -4509,7 +4505,7 @@ static inline bool IsTargetable_unk(CharaTask* chara) {
 void GameEventScript::fn_803A4A7C(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
     const ScriptArgs_unk* args = static_cast<const ScriptArgs_unk*>(cmd);
     TeamAI_unk* team = lbl_8087FA00->Find_unk(args->m10, args->m14);
-    TeamChara_unk** members;
+    CharaTask** members;
     CharaTask* member;
     HitInfo_unk* hit = fn_80219E6C(args->m18);
     int i;
@@ -4518,7 +4514,7 @@ void GameEventScript::fn_803A4A7C(ScriptResult_unk& result, const ScriptCmd_unk*
             if (hit != 0) {
                 members = team->mMembers;
                 for (i = 0; i < team->mNumMembers; members++, i++) {
-                    member = (CharaTask*)*members; // inferred: TeamChara_unk views CharaTask
+                    member = *members;
                     if (IsTargetable_unk(member)) {
                         if (args->m1C == 0) {
                             DamageResult_unk damage;
@@ -4538,7 +4534,7 @@ void GameEventScript::fn_803A4A7C(ScriptResult_unk& result, const ScriptCmd_unk*
                     }
                 }
             } else {
-                TeamChara_unk** members = team->mMembers;
+                CharaTask** members = team->mMembers;
                 for (int i = 0; i < team->mNumMembers; members++, i++) {
                     CharaTask* member = (CharaTask*)*members;
                     if (IsTargetable_unk(member) && lbl_8087F9E8 != 0) {
@@ -4551,7 +4547,7 @@ void GameEventScript::fn_803A4A7C(ScriptResult_unk& result, const ScriptCmd_unk*
             atn::EfpFile* skillEfp = fn_800EFC64(args->m18);
             atn::EfpFile* charaEfp = fn_800EFDA0(args->m18);
             if (battleEfp != 0 || skillEfp != 0 || charaEfp != 0) {
-                TeamChara_unk** members = team->mMembers;
+                CharaTask** members = team->mMembers;
                 for (int i = 0; i < team->mNumMembers; members++, i++) {
                     CharaTask* member = (CharaTask*)*members;
                     fn_80232B7C((unsigned int)member, 9997);
@@ -4572,7 +4568,7 @@ void GameEventScript::fn_803A4A7C(ScriptResult_unk& result, const ScriptCmd_unk*
                     }
                 }
             } else {
-                TeamChara_unk** members = team->mMembers;
+                CharaTask** members = team->mMembers;
                 for (int i = 0; i < team->mNumMembers; members++, i++) {
                     fn_80239DAC(lbl_8087F3C0, (unsigned int)*members, 9997, 1);
                 }
@@ -4699,7 +4695,7 @@ static inline bool TextFree_unk(GameTextMessageWindow* w, float t) {
 // bit 1: closes the window instead, bit 2: sets the event counter (m08, m0C))
 void GameEventScript::fn_803A5804(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
     const ScriptArgs_unk* args = static_cast<const ScriptArgs_unk*>(cmd);
-    GameMessage* msg = (GameMessage*)mScene->fn_803CC6B4(args->m10);
+    GameMessage* msg = mScene->fn_803CC6B4(args->m10);
     GameTextMessageWindow* window = TextWindow_unk();
     if ((args->m14 & 2) != 2) {
         if (window != 0 && TextFree_unk(window, 5.0f) && msg != 0) {
@@ -4711,7 +4707,7 @@ void GameEventScript::fn_803A5804(ScriptResult_unk& result, const ScriptCmd_unk*
             window->mCount = 0;
             if (args->m1C > args->m10) {
                 for (int i = args->m10 + 1; i <= args->m1C; i++) {
-                    GameMessage* next = (GameMessage*)mScene->fn_803CC6B4(i);
+                    GameMessage* next = mScene->fn_803CC6B4(i);
                     if (next != 0) {
                         window->fn_803B78B4(next);
                     }
@@ -4750,7 +4746,7 @@ void GameEventScript::fn_803A59D4(ScriptResult_unk& result, const ScriptCmd_unk*
 
 // inferred: writes a message of the scene to the battle log
 void GameEventScript::fn_803A5A10(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
-    GameMessage* msg = (GameMessage*)mScene->fn_803CC6B4(static_cast<const ScriptArgs_unk*>(cmd)->m0C);
+    GameMessage* msg = mScene->fn_803CC6B4(static_cast<const ScriptArgs_unk*>(cmd)->m0C);
     if (msg != 0) {
         lbl_8087F048->fn_80109828(msg->mText);
     }
@@ -5109,7 +5105,7 @@ void GameEventScript::fn_803A66B0(ScriptResult_unk& result, const ScriptCmd_unk*
 void GameEventScript::fn_803A6744(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
     const ScriptArgs_unk* args = static_cast<const ScriptArgs_unk*>(cmd);
     if (lbl_8087FA20 != 0) {
-        MiniMapTask* minimap = (MiniMapTask*)lbl_8087FA20->m258; // inferred: m258 is the minimap (fn_804A7EA4)
+        MiniMapTask* minimap = lbl_8087FA20->m258;
         CharaTask* chara = GetChara_unk(args->m0C, args->m10);
         switch (args->m08) {
         case 0: {
@@ -6395,7 +6391,7 @@ void GameEventScript::fn_803AAAE4(ScriptResult_unk& result, const ScriptCmd_unk*
         if (data != 0) {
             ChapterEntry_unk* chapter = lbl_8087F430 != 0 ? lbl_8087F430->m10D4 : 0;
             int add = 0;
-            if (lbl_8087F0A8->m284 != 0 && fn_8020FCE8(data->mC8) && chapter != 0) {
+            if (lbl_8087F0A8->mPlayer.m284 != 0 && fn_8020FCE8(data->mC8) && chapter != 0) {
                 DifficultyParam_unk& difficulty = lbl_8087F0A8->mDifficulty[lbl_8087F0A8->mCurrentLevel];
                 add = (int)((float)chapter->m58 * difficulty.mLevelMul + 0.2f);
                 add += difficulty.mLevelAdd;

@@ -34,22 +34,15 @@ extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button
 extern "C" int fn_800A55AC(void* pad, int port, int button); // inferred: button repeated
 extern "C" int fn_800A58D0(void* pad, int port);
 
-// inferred: d2anime task of the D3Anime objects and of "status_select"; only the members used here
-struct NewCampStatusD2A_unk : public atn::Task {
-    unsigned char m48[0x58 - 0x48];
-    unsigned char mLayout[0x100 - 0x58]; // 0x58: inferred: layout
-    float mFrame;                        // 0x100
-    float mSpeed;                        // 0x104
-};
 // inferred: pane setters of a page task (names invented)
-inline void SetTaskFloat_unk(atn::D2ATask_unk* task, const char* name, float value);
-inline void SetTaskText_unk(atn::D2ATask_unk* task, const char* name, const wchar_t* text);
-extern "C" NewCampStatusD2A_unk* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
-inline NewCampStatusD2A_unk* GetD2A_unk(atn::D3Anime* anime) {
-    return (NewCampStatusD2A_unk*)anime->GetTask();
+inline void SetTaskFloat_unk(atn::D2A_Task* task, const char* name, float value);
+inline void SetTaskText_unk(atn::D2A_Task* task, const char* name, const wchar_t* text);
+extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
+inline atn::D2A_Task* GetD2A_unk(atn::D3Anime* anime) {
+    return (atn::D2A_Task*)anime->GetTask();
 }
 // inferred: functions on the d2anime task of a page (names unknown)
-extern "C" void fn_803DD160(atn::D2ATask_unk* task, int arg);
+extern "C" void fn_803DD160(atn::D2A_Task* task, int arg);
 
 extern "C" NewCampPartsPoint_unk fn_801F4E8C(atn::Task* layout, unsigned int hash);
 
@@ -60,23 +53,6 @@ extern "C" void fn_805114D4(atn::D3AnimeInstance* anime, int a, int b, float c, 
 extern "C" void fn_805115D0(atn::Task* anime, int a, int b, float c, float d);
 extern "C" void fn_80511D9C(atn::D2AInstance_unk* task, CharaStatus* status, int chara, int arg);
 
-// inferred: camp task (the parent m48); only the members used here
-struct NewCampStatusMember_unk {
-    int mChara;
-    int m04;
-};
-struct NewCampStatusCamp_unk {
-    unsigned char m0000[0x6C];
-    unsigned char m6C[0x464 - 0x6C];
-    int m464; // inferred: mode of the camp
-    unsigned char m0468[0x11F0 - 0x468];
-    NewCampPartsBase* m11F0; // inferred: current parts
-    unsigned char m11F4[0x11F8 - 0x11F4];
-    int m11F8;
-    unsigned char m11FC[0x1224 - 0x11FC];
-    int mMemberCount;                    // 0x1224
-    NewCampStatusMember_unk mMembers[1]; // 0x1228
-};
 // inferred: tutorial entry (fn_8021F09C)
 #include "db/TutorialTable_unk.h" // fn_8021F09C: the help of a skill is a tutorial
 
@@ -105,7 +81,7 @@ struct NewCampStatusSkillInfo_unk {
 extern "C" NewCampStatusSkillInfo_unk* fn_8021AF50(int id);
 
 extern "C" void fn_804A5E40(MenuCommonTask* menu, int type, atn::Vector3 ofs, int id);
-extern "C" void fn_804A4AEC(atn::D2ATask_unk* task, CharaIdEntry_unk* item, int cols, int rows);
+extern "C" void fn_804A4AEC(atn::D2A_Task* task, CharaIdEntry_unk* item, int cols, int rows);
 
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 
@@ -148,13 +124,13 @@ inline void SetPaneFloat_unk(void* layout, const char* name, float value) {
 }
 // inferred: the layout (0x58) taken as a byte offset here and as the member in SetTaskText_unk: with the same
 // expression in both setters MWCC keeps task + 0x58 in a register across the calls (fn_80528310/454/574)
-inline void SetTaskFloat_unk(atn::D2ATask_unk* task, const char* name, float value) {
+inline void SetTaskFloat_unk(atn::D2A_Task* task, const char* name, float value) {
     unsigned int hash = fn_800DC6B4(name);
     fn_801FECE0((char*)task + 0x58, hash, value);
 }
-inline void SetTaskText_unk(atn::D2ATask_unk* task, const char* name, const wchar_t* text) {
+inline void SetTaskText_unk(atn::D2A_Task* task, const char* name, const wchar_t* text) {
     unsigned int hash = fn_800DC6B4(name);
-    fn_801FEE08(((NewCampStatusD2A_unk*)task)->mLayout, hash, text);
+    fn_801FEE08(&((atn::D2A_Task*)task)->mData.m10, hash, text);
 }
 
 NewCampPartsStatus* NewCampPartsStatus::fn_805268C8(atn::Task* parent) {
@@ -222,8 +198,8 @@ void NewCampPartsStatus::vf10() {
 }
 
 // inferred: the camp task that owns the status page (the parent of the parts; name invented)
-static inline NewCampStatusCamp_unk* CampOf_unk(const NewCampPartsStatus* parts) {
-    return (NewCampStatusCamp_unk*)parts->m48;
+static inline NewCampTask* CampOf_unk(const NewCampPartsStatus* parts) {
+    return (NewCampTask*)parts->m48;
 }
 
 void NewCampPartsStatus::vf14() {
@@ -291,14 +267,14 @@ void NewCampPartsStatus::vf14() {
         }
         float arrow = mArrow;
         if (arrow > 0.0f) {
-            SetPaneFloat_unk(mSelect->mLayout, "arrowR", arrow);
-            SetPaneFloat_unk(mSelect->mLayout, "arrowL", 0.0f);
+            SetPaneFloat_unk(&mSelect->mData.m10, "arrowR", arrow);
+            SetPaneFloat_unk(&mSelect->mData.m10, "arrowL", 0.0f);
         } else if (arrow < 0.0f) {
-            SetPaneFloat_unk(mSelect->mLayout, "arrowR", 0.0f);
-            SetPaneFloat_unk(mSelect->mLayout, "arrowL", -mArrow);
+            SetPaneFloat_unk(&mSelect->mData.m10, "arrowR", 0.0f);
+            SetPaneFloat_unk(&mSelect->mData.m10, "arrowL", -mArrow);
         } else {
-            SetPaneFloat_unk(mSelect->mLayout, "arrowR", 0.0f);
-            SetPaneFloat_unk(mSelect->mLayout, "arrowL", 0.0f);
+            SetPaneFloat_unk(&mSelect->mData.m10, "arrowR", 0.0f);
+            SetPaneFloat_unk(&mSelect->mData.m10, "arrowL", 0.0f);
         }
     }
     fn_80528BF0();
@@ -337,7 +313,7 @@ void NewCampPartsStatus::vf20() {
         fn_805114D4(mPages[i].mParam, 1, 0, 0.0f, 0.0f);
     }
     fn_805115D0(mSelect, 1, 0, 0.0f, 1.0f);
-    if (((NewCampStatusCamp_unk*)m48)->m11F0 != this) {
+    if (((NewCampTask*)m48)->m11F0 != this) {
         vf3C(0);
     }
     vf48();
@@ -353,9 +329,9 @@ void NewCampPartsStatus::vf24() {
     mOffset = lbl_807C7030;
     mSets.mSize = 0;
     NewCampStatusSet_unk set;
-    for (int i = 0; i < ((NewCampStatusCamp_unk*)m48)->mMemberCount; i++) {
+    for (int i = 0; i < (int)((NewCampTask*)m48)->m1224.size(); i++) {
         set.mIndex = i;
-        set.mChara = ((NewCampStatusCamp_unk*)m48)->mMembers[set.mIndex].mChara;
+        set.mChara = ((NewCampTask*)m48)->m1224.mData[set.mIndex].mId;
         mSets.push_back(set);
     }
     if (mTutorial != 0) {
@@ -389,7 +365,7 @@ void NewCampPartsStatus::vf2C() {
     switch (m7C) {
     case 0:
         fn_805289A8();
-        if (fn_8050FD20() && ((NewCampStatusCamp_unk*)m48)->m11F8 != 1 && mPage >= 0 &&
+        if (fn_8050FD20() && ((NewCampTask*)m48)->m11F8 != 1 && mPage >= 0 &&
             (unsigned int)mPage < (unsigned int)mSets.mSize && mSets[mPage].mSkills.mSize != 0) {
             fn_804A5E40(MenuCommonTask::sInstance, 0xF, lbl_807C7030, 0);
         }
@@ -403,7 +379,7 @@ void NewCampPartsStatus::vf2C() {
                 fn_805288BC(1);
             }
         } else if (mTutorial->IsFlag_unk(2) && mTutorial->mState == 0) {
-            mTutorial->fn_805BA354((const Camera_unk*)((NewCampStatusCamp_unk*)m48)->m6C);
+            mTutorial->fn_805BA354((const Camera_unk*)&((NewCampTask*)m48)->mCamera);
         } else if (mTutorial->mState == 4) {
             fn_800D2338(mTutorial);
             mTutorial = 0;
@@ -434,7 +410,7 @@ void NewCampPartsStatus::fn_80527938() {
         CharaStatus* status;
         NewCampStatusSet_unk& set = mSets[i];
         ((GameUICounter_unk*)&set.mSkills)->fn_803CF734();
-        atn::D2ATask_unk* base = mPages[i].mBase->GetTask();
+        atn::D2A_Task* base = mPages[i].mBase->GetTask();
         atn::D2AInstance_unk* param = mPages[i].mParam->GetTask();
         if (base == 0 || param == 0) {
             continue;
@@ -579,7 +555,7 @@ void NewCampPartsStatus::fn_80527938() {
     }
 }
 
-void NewCampPartsStatus::fn_80528310(atn::D2ATask_unk* base, CharaStatus* status, int skill, int* count,
+void NewCampPartsStatus::fn_80528310(atn::D2A_Task* base, CharaStatus* status, int skill, int* count,
                                      NewCampStatusSet_unk* set, int help) {
     if (status->fn_801346C8(skill)) {
         char name[0x20];
@@ -598,7 +574,7 @@ void NewCampPartsStatus::fn_80528310(atn::D2ATask_unk* base, CharaStatus* status
     }
 }
 
-void NewCampPartsStatus::fn_80528454(atn::D2ATask_unk* base, int* count, NewCampStatusSet_unk* set) {
+void NewCampPartsStatus::fn_80528454(atn::D2A_Task* base, int* count, NewCampStatusSet_unk* set) {
     char name[0x20];
     sprintf(name, "skillOn%02d", *count);
     SetTaskFloat_unk(base, name, 1.0f);
@@ -613,7 +589,7 @@ void NewCampPartsStatus::fn_80528454(atn::D2ATask_unk* base, int* count, NewCamp
     (*count)++;
 }
 
-void NewCampPartsStatus::fn_80528574(atn::D2ATask_unk* base, int* count, NewCampStatusSet_unk* set) {
+void NewCampPartsStatus::fn_80528574(atn::D2A_Task* base, int* count, NewCampStatusSet_unk* set) {
     char name[0x20];
     sprintf(name, "skillOn%02d", *count);
     SetTaskFloat_unk(base, name, 1.0f);
@@ -820,12 +796,12 @@ void NewCampPartsStatus::vf48() {
     float frame = 0.0f;
     for (int i = 0; i < m4C; i++) {
         if (m50[i].mAnime != 0 && m50[i].mAnime->GetTask() != 0) {
-            SetPaneFloat_unk(GetD2A_unk(m50[i].mAnime)->mLayout, "frameOn", frame);
+            SetPaneFloat_unk(&GetD2A_unk(m50[i].mAnime)->mData.m10, "frameOn", frame);
         }
     }
     for (int i = 0; i < 7; i++) {
         if (mPages[i].mBase != 0 && mPages[i].mBase->GetTask() != 0) {
-            SetPaneFloat_unk(GetD2A_unk(mPages[i].mBase)->mLayout, "frameOn", frame);
+            SetPaneFloat_unk(&GetD2A_unk(mPages[i].mBase)->mData.m10, "frameOn", frame);
         }
     }
 }

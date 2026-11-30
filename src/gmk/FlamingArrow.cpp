@@ -1,3 +1,4 @@
+#include "atn/SoundManager.h"
 #include "game/GameTask.h"
 #include "gmk/FlamingArrow.h"
 #include "atn/Csv.h"
@@ -35,13 +36,11 @@ extern "C" void fn_80276AE4(ArrowEffectMgr_unk* mgr, atn::EfpFile* efp, void* mo
 // inferred: sounds
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" void fn_800CB688(atn::SoundRef* sound, int arg, float pitch); // inferred: sets the pitch
-struct SoundCfg_unk {
-    // inferred: random pitch (weak copy 0x80417E88); name invented
-    float fn_80417E88() { return 1.0f + (m34CC * (rand() % 1001 / 1000.0f) - 0.5f * m34CC); }
-    unsigned char m00[0x34CC];
-    float m34CC; // inferred: pitch variation
-};
-SoundCfg_unk* GetSoundMgr_unk(); // inferred: sound manager (Event/Path.cpp)
+// inferred: random pitch (weak copy 0x80417E88)
+inline float atn::SoundManager::fn_80417E88() {
+    return 1.0f + (mRandomPitch * (rand() % 1001 / 1000.0f) - 0.5f * mRandomPitch);
+}
+atn::SoundManager* GetSoundMgr_unk(); // inferred: sound manager (Event/Path.cpp)
 // inferred: model matrix helpers (class unknown, 0x30 bytes)
 struct ArrowMtx_unk {
     float m[3][4];

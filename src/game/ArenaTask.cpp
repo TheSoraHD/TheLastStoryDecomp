@@ -282,14 +282,14 @@ void ArenaTask::fn_80043D58(int side) {
     unsigned int n = voices.mSize;
     Voice_unk& v = voices.mData[rand() % n];
 
-    GameMessage* msg = (GameMessage*)((GameScene*)table)->fn_803CC6B4(v.mFirst);
+    GameMessage* msg = ((GameScene*)table)->fn_803CC6B4(v.mFirst);
     if (msg != 0) {
         win->fn_803B6970(msg, 0, 6.0f);
     }
     win->mCount = 0;
     if (v.mLast > 0) {
         for (int id = v.mFirst + 1; id <= v.mLast; id++) {
-            msg = (GameMessage*)((GameScene*)table)->fn_803CC6B4(id);
+            msg = ((GameScene*)table)->fn_803CC6B4(id);
             if (msg != 0) {
                 win->fn_803B78B4(msg);
             }

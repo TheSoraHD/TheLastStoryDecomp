@@ -13,10 +13,7 @@ extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: length
 namespace atn {
 class EffectManager;
 }
-struct Color4f_unk {
-    Color4f_unk() {}
-    float r, g, b, a;
-};
+#include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
@@ -188,18 +185,18 @@ void Em002_01BlackSkelton::vf14() {
     }
 }
 
-void Em002_01BlackSkelton::vf3C(HitInfo_unk* hit, int) {
+void Em002_01BlackSkelton::vf3C(HitMsg_unk* hit, int) {
     if (m58C == 0 || m58C == 3 || m58C == 4) {
         return;
     }
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+    HitMsg_unk* msg = hit;
     msg->m90 = 0;
     msg->m88 = -1;
     msg->m84 = 0;
     vf40(hit);
 }
 
-void Em002_01BlackSkelton::vf40(HitInfo_unk* hit) {
+void Em002_01BlackSkelton::vf40(HitMsg_unk* hit) {
     fn_80248A4C(1);
 }
 

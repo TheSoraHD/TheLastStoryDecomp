@@ -289,14 +289,13 @@ void EnemyLizerdBlade::vf24() {
     CharaTask::vf24();
 }
 
-void EnemyLizerdBlade::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void EnemyLizerdBlade::vf3C(HitMsg_unk* msg, int) {
     msg->m10 *= 0.0f;
     fn_80151448(msg);
-    vf40(hit);
+    vf40(msg);
 }
 
-void EnemyLizerdBlade::vf40(HitInfo_unk* hit) {
+void EnemyLizerdBlade::vf40(HitMsg_unk* hit) {
     BattleCharaTask::vf40(hit);
     if (m58C >= 6 && m55C != 2) {
         m58C = 0;

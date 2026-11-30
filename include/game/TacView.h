@@ -179,7 +179,7 @@ public:
     int m1598;
     atn::Vector3 m159C; // inferred: point the view moves to (fn_805AA82C)
     int m15A8;          // inferred: frames left to move
-    int m15AC;
+    CharaTask* m15AC;   // inferred: character the view moved to (m48.m04)
     TacViewLayouts_unk mLayouts; // 0x15B0
     unsigned char m15D4;
     TacViewAim_unk mAim; // 0x15D8

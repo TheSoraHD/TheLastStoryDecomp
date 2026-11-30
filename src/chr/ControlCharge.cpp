@@ -49,10 +49,7 @@ extern "C" double sqrt(double x);
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" unsigned long strlen(const char* s);
 extern "C" int rand();
-// inferred: one line of the voice table (defined in atn/ptr_string_base_char_0.cpp)
-struct VoiceEntry_unk {
-    const char* fn_8021FD7C(int kind) const;
-};
+#include "game/VoiceEntry_unk.h"
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 extern "C" float fn_800A56A8(void* pad, int port, int axis, int arg); // inferred: stick axis
 extern "C" atn::RenderConfig* lbl_8087EFA8;
@@ -89,7 +86,7 @@ inline float LengthXZSq_unk(const atn::Vector3& v) {
 // inferred: the target is chosen with the cursor (name invented)
 inline bool IsCursorMode_unk() {
     bool result = false;
-    if (lbl_8087F610 == 0 && lbl_8087F0A8->mTacViewWind != 0) {
+    if (lbl_8087F610 == 0 && lbl_8087F0A8->mPlayer.mTacViewWind != 0) {
         result = true;
     }
     return result;
@@ -221,7 +218,7 @@ int ControlCharge::vf0C() {
             }
         }
         atn::Vector3 pos(mChara->mPos);
-        if (pos.y - m14.y < 4.0f && fn_801C3D1C() && m40->m01 == 1) {
+        if (pos.y - m14.y < 4.0f && fn_801C3D1C() && m40->mKind == 1) {
             pos.y += 4.0f * rate / base->mC0;
         }
         mChara->mPos = pos;
@@ -282,7 +279,7 @@ int ControlCharge::vf0C() {
         } else {
             m28 = hit->m58;
             if (m38 == 0) {
-                if (hit->m04 == 0x1788 || hit->m04 == 0x1791) {
+                if (hit->mId == 0x1788 || hit->mId == 0x1791) {
                     AiTarget* redirect = lbl_8087EE68->fn_800185B4(mChara, hit);
                     if (redirect != 0 && redirect->m08 == 0 && redirect->m0C != 0) {
                         CharaTask* other = redirect->m0C;
@@ -306,7 +303,7 @@ int ControlCharge::vf0C() {
     }
     if (done && m30) {
         HitInfo_unk* hit = mChara->m638;
-        if ((hit->m04 == 0x1788 || hit->m04 == 0x1791) && (hit->mAC & 0x40000) == 0x40000 &&
+        if ((hit->mId == 0x1788 || hit->mId == 0x1791) && (hit->mAC & 0x40000) == 0x40000 &&
             lbl_8087F430->fn_8036DAA8(mChara) == 0) {
             done = 0;
         }
@@ -320,11 +317,11 @@ int ControlCharge::vf0C() {
 boost::function<void()> ControlCharge::vf10() const {
     if (m30 != 0) {
         HitInfo_unk* hit = mChara->m638;
-        if (hit->m01 == 1) {
+        if (hit->mKind == 1) {
             return boost::bind(&CharaTask::fn_80178208, (CharaTask*)mChara,
                                new ((MemoryTag)0, "", "", 0) ControlChargeAttack(mChara, m08, m38 == 0));
         }
-        if ((hit->m04 == 0x1788 || hit->m04 == 0x1791) && (hit->mAC & 0x40000) == 0x40000) {
+        if ((hit->mId == 0x1788 || hit->mId == 0x1791) && (hit->mAC & 0x40000) == 0x40000) {
             ControlQuarkSeirenAttack* next =
                 new ((MemoryTag)0, "", "", 0) ControlQuarkSeirenAttack(mChara, m08, 150.0f, m38 == 0);
             return boost::bind(&CharaTask::fn_80178208, (CharaTask*)mChara, next);

@@ -41,10 +41,7 @@ extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0 (two flags at 0xC4/0xC8 are
 // set around the spin effect, as in game/Em209SmallGolem.cpp)
 extern "C" atn::EffectManager* lbl_8087F3C0;
-struct Color4f_unk {
-    Color4f_unk() {}
-    float r, g, b, a;
-};
+#include "math/Color4f_unk.h"
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
                             int arg8, int arg9, float scale);
@@ -641,8 +638,7 @@ void Em204Mulue::vf14() {
     fn_80149A30();
 }
 
-void Em204Mulue::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em204Mulue::vf3C(HitMsg_unk* msg, int) {
     if (m58C == 22) {
         return;
     }
@@ -654,18 +650,17 @@ void Em204Mulue::vf3C(HitInfo_unk* hit, int) {
             msg->m48 = 1;
         }
     }
-    if (msg->mData != 0 && msg->mData->m04 == 0xCC) {
+    if (msg->mData != 0 && msg->mData->mId == 0xCC) {
         msg->m50 |= 0x80;
     }
     fn_80151448(msg);
-    vf40(hit);
-    if (msg->mData != 0 && msg->mData->m04 == 0xCC) {
+    vf40(msg);
+    if (msg->mData != 0 && msg->mData->mId == 0xCC) {
         msg->m94 |= 0x80;
     }
 }
 
-void Em204Mulue::vf40(HitInfo_unk* hit) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em204Mulue::vf40(HitMsg_unk* msg) {
     if (msg->m68 != 0) {
         m14D0 += msg->m68;
         if (m58C == 21) {

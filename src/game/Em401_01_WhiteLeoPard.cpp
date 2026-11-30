@@ -1,3 +1,4 @@
+#include "atn/MotionBuffer.h"
 #include "game/GameConfig_unk.h"
 #include "atn/RenderSetting_unk.h"
 #include "macros.h"
@@ -58,17 +59,6 @@ extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 
-// inferred: node pose (as in game/Em403WarLion.cpp)
-
-namespace atn {
-
-struct MotionBuffer {
-    unsigned int m00;
-    Vector3 m04;
-    Quaternion_unk m10;
-    Vector3 m20;
-};
-} // namespace atn
 extern "C" void C_QUATRotAxisRad(atn::Quaternion_unk* q, const atn::Vector3* axis, float rad); // inferred: C_QUATRotAxisRad
 
 // inferred: node callbacks of the model (as in game/Em403WarLion.cpp)
@@ -222,8 +212,7 @@ void Em401_01_WhiteLeoPard::fn_8031FAA4() {
     }
 }
 
-void Em401_01_WhiteLeoPard::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em401_01_WhiteLeoPard::vf3C(HitMsg_unk* msg, int) {
     if (m1594 != 0) {
         if (msg->m44 == 1) {
             msg->m10 *= 2.0f;

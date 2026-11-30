@@ -36,10 +36,7 @@ extern "C" void fn_804DA4A0(MP::Manager2* session, int arg);
 namespace atn {
 class EffectManager;
 }
-struct Color4f_unk {
-    Color4f_unk() {}
-    float r, g, b, a;
-};
+#include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
@@ -385,39 +382,37 @@ void Em305VampireMp::vf14() {
     fn_80149A30();
 }
 
-void Em305VampireMp::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
-    if (m1524 <= 0 && msg->mData->m04 != 0x134) {
+void Em305VampireMp::vf3C(HitMsg_unk* msg, int) {
+    if (m1524 <= 0 && msg->mData->mId != 0x134) {
         msg->m68 = 0;
         msg->m88 = msg->mData->mC4;
         msg->m84 = 1;
         msg->m90 = 1;
         if (!mFlag2) {
-            vf40(hit);
+            vf40(msg);
         } else {
-            vf118(hit);
+            vf118(msg);
         }
         return;
     }
     msg->m10 *= 0.0f;
-    if (msg->mData->m04 == 0x134) {
+    if (msg->mData->mId == 0x134) {
         msg->m0C |= 0x800;
     }
     fn_80151448(msg);
     if (!mFlag2) {
-        vf40(hit);
+        vf40(msg);
     } else {
-        vf118(hit);
+        vf118(msg);
     }
 }
 
-void Em305VampireMp::vf40(HitInfo_unk* hit) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em305VampireMp::vf40(HitMsg_unk* msg) {
     if ((mStatus.m0C & 0x20) == 0x20) {
         fn_802EC280();
         return;
     }
-    if (msg->mData->m04 == 0x134) {
+    if (msg->mData->mId == 0x134) {
         if (m1524 > 0) {
             fn_802EC160();
         } else if (++m1540 >= m1604) {

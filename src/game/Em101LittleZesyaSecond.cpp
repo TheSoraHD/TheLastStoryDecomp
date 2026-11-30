@@ -1,3 +1,4 @@
+#include "chr/ControlAttackBase.h"
 #include "game/Em101LittleZesyaSecond.h"
 #include "game/GameScene.h"
 #include "game/CharaManager.h"
@@ -44,11 +45,6 @@ inline void SetCameraMode_unk(GameCameraModeParam_unk& camera, int mode, const G
     }
 }
 extern "C" GameTask* lbl_8087F430;
-// inferred: word at 0x1C of the running control (class unknown)
-struct Control1C_unk {
-    unsigned char m00[0x1C];
-    int m1C;
-};
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 // inferred: weak copy 0x8013A194 (fn_8013A194__Fv)
 inline BattleTask* fn_8013A194() {
@@ -60,10 +56,7 @@ class EffectManager;
 }
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
-struct Color4f_unk {
-    Color4f_unk() {}
-    float r, g, b, a;
-};
+#include "math/Color4f_unk.h"
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
                             int arg8, int arg9, float scale);
@@ -376,8 +369,7 @@ void Em101LittleZesyaSecond::vf10() {
     fn_80145334();
 }
 
-void Em101LittleZesyaSecond::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em101LittleZesyaSecond::vf3C(HitMsg_unk* msg, int) {
     switch (m58C) {
     case 6:
     case 7:
@@ -391,10 +383,10 @@ void Em101LittleZesyaSecond::vf3C(HitInfo_unk* hit, int) {
     mStatus.fn_80134674(2);
     mStatus.fn_80134674(3);
     fn_80151448(msg);
-    vf40(hit);
+    vf40(msg);
 }
 
-void Em101LittleZesyaSecond::vf40(HitInfo_unk* hit) {
+void Em101LittleZesyaSecond::vf40(HitMsg_unk* hit) {
     if (m55C == 6) {
         switch (m560) {
         case 22:
@@ -548,7 +540,7 @@ void Em101LittleZesyaSecond::fn_80261948() {
             m59F = 1;
             m590 = lbl_8087F048->fn_800F8548();
             SetHit_unk(fn_80219E6C(0xE5));
-            ((Control1C_unk*)mControl.get())->m1C = 1;
+            static_cast<chr::ControlGuardCounter*>(mControl.get())->mCounter = 1;
             m58C = 1;
             GameTask* field = lbl_8087F430;
             ((GameTask*)field)->fn_80370AE4(0xF1, ((GameTask*)field)->fn_80370A78(0xF0) + 1);

@@ -19,18 +19,7 @@ struct ReverbPreset_unk;
 
 // inferred: sound engine (lbl_8087EE90): clears its reverb presets / adds one
 
-// inferred: one row of /boot/reverb_preset_param.csv (0x24 bytes, no constructor)
-struct ReverbPreset_unk {
-    int mId;
-    int mType; // inferred: index in sTypes (-1 if not found)
-    float m08;
-    float m0C;
-    float m10;
-    float m14;
-    float m18;
-    float m1C;
-    float m20;
-};
+#include "db/ReverbPreset_unk.h"
 
 // inferred: chara ids of the players (fn_80219544) and a second id list searched by fn_80219558
 // (db/PlayerParam_unk uses fn_80219558 as "player index of a chara id")

@@ -121,33 +121,33 @@ int fn_8003EA3C(DamageResult_unk* result, HitInfo_unk* data, CharaTask* attacker
             CharaStatus* from = &attacker->mStatus;
             CharaStatus* to = &target->mStatus;
             if (from->fn_80133EE8(0x1A)) {
-                CharaStatusEntry_unk* entry = from->fn_80133EE8(0x1A);
+                ArmsCond_unk* entry = from->fn_80133EE8(0x1A);
                 CharaStatusRef_unk ref(entry, (unsigned int)attacker->m648, attacker, 900, 0);
                 to->fn_80133FBC(ref, 1);
             }
             if (from->fn_80133EE8(0x1C)) {
-                CharaStatusEntry_unk* entry = from->fn_80133EE8(0x1C);
+                ArmsCond_unk* entry = from->fn_80133EE8(0x1C);
                 CharaStatusRef_unk ref(entry, (unsigned int)attacker->m648, attacker, 900, 0);
                 to->fn_80133FBC(ref, 1);
             }
             if (from->fn_80133EE8(0x1E)) {
-                CharaStatusEntry_unk* entry = from->fn_80133EE8(0x1E);
+                ArmsCond_unk* entry = from->fn_80133EE8(0x1E);
                 CharaStatusRef_unk ref(entry, (unsigned int)attacker->m648, attacker, 900, 0);
                 to->fn_80133FBC(ref, 1);
             }
             if (from->fn_80133EE8(0x20)) {
-                CharaStatusEntry_unk* entry = from->fn_80133EE8(0x20);
+                ArmsCond_unk* entry = from->fn_80133EE8(0x20);
                 CharaStatusRef_unk ref(entry, (unsigned int)attacker->m648, attacker, 300, 0);
                 to->fn_80133FBC(ref, 0);
             }
             if (from->fn_80133EE8(0x34)) {
-                CharaStatusEntry_unk* entry = from->fn_80133EE8(0x34);
+                ArmsCond_unk* entry = from->fn_80133EE8(0x34);
                 Inventory::Order()->fn_8044D6E0((float)result->mDamage * entry->mValue / 100.0f + Inventory::Order()->mMoney);
             }
         }
     }
     HitEvent_unk event;
-    event.mId = data->m04;
+    event.mId = data->mId;
     event.mFlags = flags;
     event.mAttacker = attacker;
     event.mTarget = target;
@@ -186,7 +186,7 @@ int fn_8003F1E4(DamageResult_unk* result, HitInfo_unk* data, CharaTask* attacker
         }
     }
     HitEvent_unk event;
-    event.mId = data->m04;
+    event.mId = data->mId;
     event.mFlags = flags;
     event.mAttacker = attacker;
     event.mTarget = target;
@@ -310,12 +310,12 @@ int fn_8003F538(HitInfo_unk* data, CharaStatus* attacker, CharaStatus* target, u
         int magicDamage = MAX(0, (int)(magicRate * (magic - magicDefence) + 0.01f));
         GameConfig_unk* config = lbl_8087F0A8;
         int damage = MAX(0, power - defence) + magicDamage;
-        damage = MAX(damage, (int)(config->mAttackMinDamage * (power + magic)));
+        damage = MAX(damage, (int)(config->mPlayer.mAttackMinDamage * (power + magic)));
         float rateScale = 0.8f * param->mRate + 0.2f;
         damage = (int)(damage * rateScale);
         damage = (int)(damage * data->m38);
         if (lbl_8087F610 == 0 && attacker->mChara != 0 && target->mChara != 0) {
-            int type = config->mLvBonusType;
+            int type = config->mPlayer.mLvBonusType;
             if ((type == 0 && attacker->mChara->mType == 0 && target->mChara->mType == 2) ||
                 (type == 1 && attacker->mChara->mType == 0 && target->mChara->mType == 2) ||
                 (type == 1 && attacker->mChara->mType == 3 && target->mChara->mType == 2)) {
@@ -350,10 +350,10 @@ int fn_8003F538(HitInfo_unk* data, CharaStatus* attacker, CharaStatus* target, u
             damage = (int)(1.1f * damage);
         }
         if ((flags & 0x80000000) == 0x80000000) {
-            if (attacker->mChara != 0 && attacker->mChara->mType == 0 && data->m04 == 0x133) {
-                damage = (int)(damage * config->mHeadShootDamage);
+            if (attacker->mChara != 0 && attacker->mChara->mType == 0 && data->mId == 0x133) {
+                damage = (int)(damage * config->mPlayer.mHeadShootDamage);
             } else {
-                damage = (int)(damage * config->mHeadShootSubDamage);
+                damage = (int)(damage * config->mPlayer.mHeadShootSubDamage);
             }
         }
         if ((flags & 0x1000) == 0x1000) {
@@ -379,7 +379,7 @@ int fn_8003F538(HitInfo_unk* data, CharaStatus* attacker, CharaStatus* target, u
             }
             if ((flags & 0x100000) != 0x100000) {
                 float elements[7];
-                damage += ElementDamage_unk(damage, &data->m74.m00, target, 1);
+                damage += ElementDamage_unk(damage, &data->m74[0], target, 1);
                 memset(elements, 0, sizeof(elements));
                 fn_80040434(elements, attacker, flags);
                 damage += ElementDamage_unk(damage, elements, target, 1);
@@ -432,7 +432,7 @@ int fn_8003F538(HitInfo_unk* data, CharaStatus* attacker, CharaStatus* target, u
 
 void fn_80040434(float* elements, CharaStatus* status, unsigned int flags) {
     if (status->fn_80133EE8(0x3F)) {
-        CharaStatusEntry_unk* entry = status->mEntries.mData;
+        ArmsCond_unk* entry = status->mEntries.mData;
         for (unsigned int i = 0; i < status->mEntries.mSize; entry++, i++) {
             if (entry->mId == 0x3F) {
                 switch (entry->mValue) {
@@ -703,7 +703,7 @@ int fn_80040B44(DamageResult_unk* result, HitInfo_unk* data, CharaStatus* attack
             status |= 0x4000;
         }
     }
-    if (data->m01 == 2) {
+    if (data->mKind == 2) {
         if (data->m24 != 0 && (data->mAC & 0x20) == 0x20) {
             target->m224 = MIN(target->m224 + data->m24, target->mParamB.m98);
         }
@@ -716,10 +716,10 @@ int fn_80040B44(DamageResult_unk* result, HitInfo_unk* data, CharaStatus* attack
         result->mDamage = -heal;
         result->m0C = 0;
         result->mType = 1;
-    } else if (data->m01 == 3) {
+    } else if (data->mKind == 3) {
         result->mDamage = 0;
         result->mType = 1;
-    } else if (data->m01 == 0 || data->m01 == 1) {
+    } else if (data->mKind == 0 || data->mKind == 1) {
         int levels = 0;
         if (data->m24 != 0) {
             levels = MIN(data->m24, target->mParamB.m78 - 1);
@@ -814,7 +814,7 @@ int fn_800413EC(int kind, CharaTask* chara, CharaTask* target) {
     if (kind == 0 && ((unsigned int)chara->mStatus.m14 & 0x2000) == 0x2000) {
         chance += lbl_8087F048->fn_8010CA2C();
     }
-    if (kind == 1 && lbl_8087F0A8->mCounterBonus == 0) {
+    if (kind == 1 && lbl_8087F0A8->mPlayer.mCounterBonus == 0) {
         chance = 0.0f;
     }
     if (kind == 1) {

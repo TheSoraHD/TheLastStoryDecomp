@@ -3,6 +3,7 @@
 #include "chr/CharaEquip_unk.h"
 #include "game/GameTask.h"
 #include "game/CharaTask.h"
+#include "MP/Manager2.h"
 #include "game/BattleTask.h"
 #include "game/GameConfig_unk.h"
 #include "game/Inventory.h"
@@ -30,21 +31,10 @@ extern "C" int fn_800DC12C(const char* s); // inferred: string to int
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
-namespace MP {
-struct Manager2; // MP/Manager2.h
-}
 extern "C" MP::Manager2* lbl_8087F610; // inferred: arena session
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-// inferred: equipment of an arena character (local view as in game/CharaTask.cpp, names invented)
-struct ArenaEquip_unk {
-    int mId;
-    unsigned short mFlags;
-    unsigned char m06[0x08 - 0x06];
-    unsigned int mOptions; // inferred: option bits
-    int mPalettes[8];      // 0x0C: inferred: palette of each colour slot
-};
-extern "C" ArenaEquip_unk* fn_804EB650(MP::Manager2* arena, ::CharaTask* chara, int slot);
+extern "C" PPEquip_unk* fn_804EB650(MP::Manager2* arena, ::CharaTask* chara, int slot);
 // inferred: db/OptionParts_unk.cpp
 struct OptionColorOut_unk;
 extern "C" void fn_8020C4C8(int* palettes, OptionParts_unk* parts, OptionColorOut_unk* out);
@@ -76,7 +66,7 @@ CharaEquip_unk::CharaEquip_unk(int slot, int id, int color, ::CharaTask* chara, 
         return;
     }
     EquipParamEntry_unk* entry = fn_8020ED84(slot, id);
-    m414 = (CharaParam_unk*)entry;
+    m414 = entry;
     atn::FixedString_unk<0x20> name = entry->mModel;
     if (m00C != 0 && 0 <= m000 && m000 < 4) {
         name = sBaseModels[m000];
@@ -302,9 +292,9 @@ void CharaEquip_unk::fn_80564340() {
             fn_8020DE0C(m430.get(), name.c_str());
             if (Inventory::instance_ != 0) {
                 if (lbl_8087F610 != 0) {
-                    ArenaEquip_unk* equip = fn_804EB650(lbl_8087F610, m40C, m000);
-                    *m424 = equip->mOptions;
-                    fn_8020C4C8(equip->mPalettes, m430.get(), (OptionColorOut_unk*)m424);
+                    PPEquip_unk* equip = fn_804EB650(lbl_8087F610, m40C, m000);
+                    *m424 = equip->m08;
+                    fn_8020C4C8(equip->mIds, m430.get(), (OptionColorOut_unk*)m424);
                 } else {
                     fn_8020C4C8(&Inventory::instance_->mEquipShown[member].mProtectors[0].mId, m430.get(),
                                 (OptionColorOut_unk*)m424);

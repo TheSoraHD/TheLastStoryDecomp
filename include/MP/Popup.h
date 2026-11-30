@@ -3,21 +3,12 @@
 
 #include "atn/Task.h"
 #include "atn/FixedArray.h"
+#include "atn/D2A_Task.h"
 
 class GimmickCommon;
 
 namespace MP {
 
-// inferred: d2anime task used by the popup (fn_801F3FF8); only the members used here
-struct PopupD2A_unk : public atn::Task {
-    unsigned char m48[0xFC - 0x48];
-    // inferred: flags as atn::D2A_Task::mLoop... (bitfields: the same bits on the Wii and on PC)
-    unsigned int mLoop : 1; // 0xFC
-    unsigned int mVisible : 1;
-    unsigned int mPlaying : 1;
-    unsigned int mRepeat : 1;
-    unsigned int mFC_rest : 28;
-};
 
 // inferred: one popup slot (0xC bytes); names invented
 struct PopupSlot_unk {
@@ -37,7 +28,7 @@ public:
     virtual int vf0C();
     virtual void vf10();
 
-    atn::FixedArray_unk<PopupD2A_unk*, 4> m48;
+    atn::FixedArray_unk<atn::D2A_Task*, 4> m48;
     PopupSlot_unk m5C[4];
     int m8C;
 

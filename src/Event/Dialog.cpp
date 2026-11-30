@@ -498,7 +498,7 @@ int Dialog::vf0C() {
     if (!m10C->IsFlag_unk(2)) {
         return 0;
     }
-    if (((GimmickUvOwner_unk*)&m120)->fn_800D59B8() != 0) {
+    if (m120.fn_800D59B8() != 0) {
         return 0;
     }
     m10C->mFlags |= 4;

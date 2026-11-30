@@ -8,7 +8,7 @@
 namespace atn {
 class D3Anime;
 class D3AnimeInstance;
-struct D2ATask_unk;
+class D2A_Task;
 } // namespace atn
 class CharaStatus;
 
@@ -40,7 +40,6 @@ struct NewCampStatusPage_unk {
     atn::D3AnimeInstance* mParam; // inferred: "camp_status"
 };
 
-struct NewCampStatusD2A_unk;
 
 // inferred from __vt__18NewCampPartsStatus (0x80793698): status pages of the camp
 class NewCampPartsStatus : public NewCampPartsBase {
@@ -61,10 +60,10 @@ public:
     virtual void vf40(void* group);                              // 0x80528ED4
     virtual void vf48();                                         // 0x80528FE8
     void fn_80527938(); // inferred: fills the pages
-    void fn_80528310(atn::D2ATask_unk* base, CharaStatus* status, int skill, int* count, NewCampStatusSet_unk* set,
+    void fn_80528310(atn::D2A_Task* base, CharaStatus* status, int skill, int* count, NewCampStatusSet_unk* set,
                      int help); // inferred: adds a skill
-    void fn_80528454(atn::D2ATask_unk* base, int* count, NewCampStatusSet_unk* set);
-    void fn_80528574(atn::D2ATask_unk* base, int* count, NewCampStatusSet_unk* set);
+    void fn_80528454(atn::D2A_Task* base, int* count, NewCampStatusSet_unk* set);
+    void fn_80528574(atn::D2A_Task* base, int* count, NewCampStatusSet_unk* set);
     void fn_80528694(); // inferred: input of the page cursor
     void fn_805288BC(int state);
     void fn_805289A8(); // inferred: input of the pages
@@ -72,7 +71,7 @@ public:
     void fn_80528BF0(); // inferred: places the pages
 
     NewCampStatusPage_unk mPages[7]; // 0xD4
-    NewCampStatusD2A_unk* mSelect;   // 0x10C: inferred: "status_select"
+    atn::D2A_Task* mSelect;       // 0x10C: inferred: "status_select"
     float mArrow;                    // 0x110
     int mPrevState;                  // 0x114
     int mPage;                       // 0x118

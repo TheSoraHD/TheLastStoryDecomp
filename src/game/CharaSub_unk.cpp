@@ -32,14 +32,14 @@ bool fn_80135384(const float& a, const float& b) {
 class GameTask;
 extern "C" GameTask* lbl_8087F430;
 #include "db/ArrowSet_unk.h"
-extern "C" SkillParam_unk* fn_80219EB4(); // inferred: skill/bullet table (db/SkillParam_unk)
+extern "C" HitInfo_unk* fn_80219EB4(); // inferred: skill/bullet table (db/SkillParam_unk)
 extern "C" int fn_80219EBC();
 extern "C" int fn_804444E8(Inventory* inventory, int id);
 
 int fn_8013539C() {
     ArrowSetEntry_unk* list = fn_8020787C(((GameTask*)lbl_8087F430)->fn_80370174(100));
     if (list == 0 || list->mValues.mSize == 0) {
-        SkillParam_unk* def = fn_80219EB4();
+        HitInfo_unk* def = fn_80219EB4();
         int num = fn_80219EBC();
         for (int i = 0; i < num; def++, i++) {
             int id = Inventory::Order()->fn_804446BC(5, def->mId);

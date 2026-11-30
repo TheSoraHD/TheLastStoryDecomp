@@ -1,3 +1,4 @@
+#include "sdk/dvd.h"
 #include "atn/FileList.h"
 #include "atn/MemoryManager.h"
 #include "atn/Memory.h"
@@ -13,32 +14,16 @@
 extern "C" char* strstr(const char* s, const char* sub);
 extern "C" char* strncpy(char* dst, const char* src, unsigned long n);
 
+#include "atn/LoadManager.h"
 // inferred: resource manager (lbl_8087F518, atn::Loader): releases a buffer of fn_8046DC5C
-
-namespace atn {
-
-// inferred: minimal view of atn::Loader (include/atn/LoadManager.h declares these functions with
-// other signatures)
-class Loader {
-public:
-    int fn_8046F4D4(const char* path); // inferred: some mounted archive has `path`
-    int fn_8046F544(void* out, const char* dir, const char* ext, int flags); // inferred: files of the archives
-};
-} // namespace atn
 extern "C" atn::Loader* lbl_8087F518;
 extern "C" void fn_8046DD20(atn::Loader* mgr, void* data);
 extern "C" void* fn_8046DC5C(atn::Loader* mgr, const char* path, unsigned long* size, int align);
 extern "C" char* strcpy(char* dst, const char* src);
 
-// inferred: DVDFileInfo of the RVL SDK (0x3C bytes; the length is at 0x34)
-struct DVDFileInfo_unk {
-    unsigned char m00[0x34];
-    unsigned long mLength;
-    unsigned char m38[4];
-};
-extern "C" int DVDOpen(const char* path, DVDFileInfo_unk* info); // DVDOpen
-extern "C" int DVDReadPrio(DVDFileInfo_unk* info, void* addr, long length, long offset, long prio);
-extern "C" int DVDClose(DVDFileInfo_unk* info);
+extern "C" int DVDOpen(const char* path, DVDFileInfo* info); // DVDOpen
+extern "C" int DVDReadPrio(DVDFileInfo* info, void* addr, long length, long offset, long prio);
+extern "C" int DVDClose(DVDFileInfo* info);
 
 // inferred: language suffixes of the localised files, indexed by the language (0 Japanese)
 static const char* const sLangSuffix[7] = {"_jp", "_en", "_de", "_fr", "_es", "_it", "_xx"};
@@ -343,10 +328,10 @@ extern "C" void* fn_8006BA8C(const char* path, unsigned long* size, int own) {
     if (lbl_8087F518 != 0 && own == 0) {
         return fn_8046DC5C(lbl_8087F518, path, size, 0x20);
     }
-    DVDFileInfo_unk info;
+    DVDFileInfo info;
     void* data = 0;
     if (DVDOpen(path, &info)) {
-        *size = info.mLength;
+        *size = info.size;
         data = atn::MemoryManager::Instance()->AllocFromMem2((*size + 0x1F) & ~0x1F, 0x20, (MemoryTag)1, "", "", 0, 0);
         DVDReadPrio(&info, data, (*size + 0x1F) & ~0x1F, 0, 2);
         DVDClose(&info);

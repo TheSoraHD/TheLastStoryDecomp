@@ -59,13 +59,6 @@ static const char* const sBoard = "item_board";
 // inferred: offset of the list in the camp state 8 (constructed by __sinit 0x8051B900)
 static atn::Vector3 sOffset(0.0f, 340.0f, 0.0f);
 
-// inferred: camp task (the parent m48); only the members used here
-struct NewCampItemCamp_unk {
-    unsigned char m0000[0x464];
-    int m464;                  // inferred: state of the camp
-    unsigned char m0468[0x11F8 - 0x468];
-    int m11F8;
-};
 
 inline NewCampItemD2A_unk* GetD2A_unk(atn::D3Anime* anime) {
     return (NewCampItemD2A_unk*)anime->GetTask();
@@ -144,11 +137,11 @@ void NewCampPartsItem::vf10() {
 
 void NewCampPartsItem::vf14() {
     int show = 0;
-    if (fn_8050FD20() && ((NewCampItemCamp_unk*)m48)->m11F8 != 1) {
+    if (fn_8050FD20() && ((NewCampTask*)m48)->m11F8 != 1) {
         show = 1;
     }
     vf3C(show);
-    NewCampItemCamp_unk* camp = (NewCampItemCamp_unk*)m48;
+    NewCampTask* camp = (NewCampTask*)m48;
     atn::Vector3 target = camp->m464 == 8 ? sOffset : lbl_807C7030;
     mMove = atn::Lerp_unk<atn::Vector3>(mMove, target, 0.2f);
     for (int i = 0; i < m4C; i++) {

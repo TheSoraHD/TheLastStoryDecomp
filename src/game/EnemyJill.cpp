@@ -28,6 +28,7 @@ extern "C" void fn_8008771C(void* group, const char* name, float* value, float m
                             void* arg);
 #include "atn/RenderSetting_unk.h"
 #include "atn/Lerp_unk.h"
+#include "chr/ControlAttackBase.h"
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 
@@ -166,10 +167,7 @@ extern "C" GameTask* lbl_8087F430;
 namespace atn {
 class EffectManager;
 }
-struct Color4f_unk {
-    Color4f_unk() {}
-    float r, g, b, a;
-};
+#include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
@@ -195,11 +193,6 @@ inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     fn_8023A8B4(lbl_8087F3C0, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
-// inferred: control of the guard counter (the flag at 0x1C is set by fn_8032FDE8); name invented
-struct JillControl_unk : public chr::ControlBase {
-    unsigned char m08[0x1C - 0x08];
-    int m1C;
-};
 
 // inferred: accessors kept out of line (weak copies of other files; C names)
 // inferred: field accessor (weak copy 0x80121F00; inlined unless the caller is over the inline budget)
@@ -361,8 +354,7 @@ int EnemyJill::vfA8(int kind) {
     return result;
 }
 
-void EnemyJill::vf3C(HitInfo_unk* hit, int arg) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void EnemyJill::vf3C(HitMsg_unk* msg, int arg) {
     switch (m58C) {
     case 20:
     case 15:
@@ -375,7 +367,7 @@ void EnemyJill::vf3C(HitInfo_unk* hit, int arg) {
         }
         break;
     }
-    CharaTask::vf3C(hit, arg);
+    CharaTask::vf3C(msg, arg);
     m1590 = 0;
     m17BC++;
     if (m55C == 6 && (m560 == 22 || m560 == 23 || m560 == 20)) {
@@ -664,7 +656,7 @@ void EnemyJill::fn_8032FDE8() {
             m59C = 0;
             m59F = 1;
             SetHit_unk(m14D4);
-            ((JillControl_unk*)mControl.get())->m1C = 1;
+            static_cast<chr::ControlGuardCounter*>(mControl.get())->mCounter = 1;
         } else if (m560 == 0x27) {
             m14BC = 0;
         }

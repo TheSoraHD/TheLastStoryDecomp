@@ -322,11 +322,7 @@ void D2AMpMenuSetRule::vf14() {
     }
 }
 
-// inferred: unused locals (only their partially removed initialisation is left in the original)
-struct MpPoint_unk {
-    MpPoint_unk() {}
-    float m00[6];
-};
+#include "MP/MpPoint_unk.h"
 
 // inferred: the first text is set with text, name and layout in locals (in that order) and a direct call
 // (register and instruction order of the original)

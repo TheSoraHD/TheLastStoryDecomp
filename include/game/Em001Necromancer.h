@@ -5,6 +5,10 @@
 #include "atn/LH_Binary.h"
 #include "game/CharaStatus.h"
 #include "game/EnemyTask.h"
+
+namespace atn {
+class D2A_Task;
+}
 #include "game/ResHandle.h"
 #include "std/vector.h"
 namespace gs {
@@ -29,8 +33,8 @@ public:
     virtual int vf0C();
     virtual void vf10();
     virtual void vf14();
-    virtual void vf3C(HitInfo_unk* hit, int);
-    virtual void vf40(HitInfo_unk* hit);
+    virtual void vf3C(HitMsg_unk* hit, int);
+    virtual void vf40(HitMsg_unk* hit);
     virtual int vf68(CharaTask* attacker);
     virtual void vf6C(int kind, CharaTask* other);
     virtual void vfEC();
@@ -82,7 +86,7 @@ public:
     int m15A8;                  // inferred: loading state
     int m15AC;                  // inferred: dead
     atn::Vector3 m15B0;         // inferred: rotation of the knock down
-    atn::Task* m15BC;           // inferred: d2anime "ui_point_slash.d2a" (made by fn_801F3FF8)
+    atn::D2A_Task* m15BC;           // inferred: d2anime "ui_point_slash.d2a" (made by fn_801F3FF8)
     ResHandle m15C0;            // inferred: debug menu group
     int m15C4;
 };

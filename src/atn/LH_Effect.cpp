@@ -13,14 +13,9 @@ extern "C" void fn_802396A0(void* data);                  // inferred: releases 
 std::string fn_8006B0C8(const std::string& path); // inferred: directory of a path
 extern "C" void fn_8006AD24(std::string& path, const std::string& dir); // inferred
 
-// inferred: fn_800D59B8 is a member of the texture class (it follows its constructor), declared for
-// now in include/game/GimmickCommon.h under this name: nonzero while the texture is loading
-struct GimmickUvOwner_unk {
-    int fn_800D59B8();
-};
 
 inline bool EffectTexturePair_unk::IsLoading_unk() {
-    return ((GimmickUvOwner_unk*)&m00)->fn_800D59B8() || ((GimmickUvOwner_unk*)&m30)->fn_800D59B8();
+    return m00.fn_800D59B8() || m30.fn_800D59B8();
 }
 
 // inferred: entry of the effect data, EffectFileEntry_unk of atn/EffectFileEntry_unk.h
@@ -101,7 +96,7 @@ void LoadEffect::vf0C() {
                         loading = true;
                     }
                 } else {
-                    if (((GimmickUvOwner_unk*)mData.mObjects[i])->fn_800D59B8() != 0) {
+                    if (((atn::Texture*)mData.mObjects[i])->fn_800D59B8() != 0) {
                         loading = true;
                     }
                 }

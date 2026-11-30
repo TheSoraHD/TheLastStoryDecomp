@@ -225,7 +225,7 @@ int EnemyQuarkSecond::vf0C() {
         m16C0 = m16C4;
         m14C4 = fn_8000D9E8()->fn_8054A33C(4);
         if (m14D8 != 0) {
-            fn_803396FC(&mStatus, 3, CharaStatusPair_unk(m14D8->m04));
+            fn_803396FC(&mStatus, 3, CharaStatusPair_unk(m14D8->mId));
         }
         return 1;
     }
@@ -263,10 +263,7 @@ public:
 } // namespace atn
 extern "C" void fn_80276AE4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, const atn::Vector3& pos,
                             const atn::Vector3& rot, int a, int b, int c, float scale);
-struct Color4f_unk {
-    Color4f_unk() {}
-    float r, g, b, a;
-};
+#include "math/Color4f_unk.h"
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
                             int arg8, int arg9, float scale);
@@ -305,10 +302,6 @@ extern "C" float fn_8029F3AC(CharaStatus* status);
 extern "C" inline void fn_80265804(CharaStatus* status, float rate) {
     status->m2FC = rate;
 }
-struct MapHolder_unk {
-    unsigned char m00[0x64];
-    MapTask* m64;
-};
 extern "C" void fn_80354110(EnemyTask* enemy); // inferred: EnemyQuarkStand member of another queue
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
@@ -482,7 +475,7 @@ void EnemyQuarkSecond::vf10() {
                 fn_8034472C(0x75, 1);
                 m14C8 = 0;
             }
-        } else if (fn_80267B28(m14C4) == 0x1D && fn_80339F6C(m14C4)->m04 == 0x179A) {
+        } else if (fn_80267B28(m14C4) == 0x1D && fn_80339F6C(m14C4)->mId == 0x179A) {
             m14C8 = 1;
         }
     }
@@ -605,12 +598,11 @@ inline void EnemyQuarkSecond::PlayMotion_unk(int motion, int loop, float speed) 
     mMotion.fn_80097C08(0, motion, loop, 0, 1, 0.0f, 0.1f);
 }
 
-void EnemyQuarkSecond::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void EnemyQuarkSecond::vf3C(HitMsg_unk* msg, int) {
     if (m16B4 != 0) {
         return;
     }
-    if (m58C == 16 && msg->mData->m01 == 1) {
+    if (m58C == 16 && msg->mData->mKind == 1) {
         return;
     }
     if (m58C == 11) {
@@ -621,7 +613,7 @@ void EnemyQuarkSecond::vf3C(HitInfo_unk* hit, int) {
     *(int*)&msg->m3C[4] = 0; // inferred: HitMsg_unk+0x40 (as in game/Em101ElderZesya.cpp)
     switch (m14BC) {
     case 1:
-        if (msg->mData->m04 == 0x179A || msg->mData->m04 == 0x2710) {
+        if (msg->mData->mId == 0x179A || msg->mData->mId == 0x2710) {
             msg->m0C |= 0x80;
             fn_8034472C(0x94, 1);
         } else {
@@ -641,7 +633,7 @@ void EnemyQuarkSecond::vf3C(HitInfo_unk* hit, int) {
         break;
     }
     fn_80151448(msg);
-    vf40(hit);
+    vf40(msg);
 }
 
 // inferred: starts state 13 (down; inlined three times in vf40, as the reset of the state)
@@ -657,8 +649,7 @@ inline void EnemyQuarkSecond::StartDown_unk() {
     }
 }
 
-void EnemyQuarkSecond::vf40(HitInfo_unk* hit) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void EnemyQuarkSecond::vf40(HitMsg_unk* msg) {
     if (m58C == 13 && msg->mAttacker != 0 && msg->mAttacker->mType == 0) {
         m16AC++;
     }
@@ -670,13 +661,13 @@ void EnemyQuarkSecond::vf40(HitInfo_unk* hit) {
             mStatus.fn_8013322C(0x20);
             m14BC = 2;
             StartDown_unk();
-        } else if (msg->mData->m04 == 0x1791) {
+        } else if (msg->mData->mId == 0x1791) {
             StartDown_unk();
         }
         break;
     case 2:
         if (mStatus.m04 <= 0.0f) {
-            if (m58C != 17 || msg->mData->m04 != 0xE2) {
+            if (m58C != 17 || msg->mData->mId != 0xE2) {
                 mStatus.m04 = 1.0f;
                 mStatus.fn_8013322C(0x20);
             } else {
@@ -689,7 +680,7 @@ void EnemyQuarkSecond::vf40(HitInfo_unk* hit) {
     case 1:
         mStatus.m04 += (float)msg->m68;
         mStatus.fn_8013322C(0x20);
-        if ((m16C0 -= msg->m68) <= 0 || msg->mData->m04 == 0x179A || msg->mData->m04 == 0x2710) {
+        if ((m16C0 -= msg->m68) <= 0 || msg->mData->mId == 0x179A || msg->mData->mId == 0x2710) {
             m16C0 = 0;
             msg->m94 = (msg->m94 & ~0x100) | 2;
             m14BC = 0;

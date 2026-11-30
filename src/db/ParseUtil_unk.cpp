@@ -63,7 +63,7 @@ extern "C" void fn_80219F84(BulletParam_unk* param, atn::Csv* csv, int version, 
     }
 
     str = csv->fn_8005B9CC();
-    param->m90 = atoi(str.c_str());
+    param->m90.mFlags = atoi(str.c_str());
     const char* second = strchr(str.c_str(), ':');
     if (second != 0) {
         param->m94 = atoi(second + 1);
@@ -131,7 +131,7 @@ BulletParam_unk::BulletParam_unk() {
     m6C = 0;
     m70 = 0;
     memset(m74, 0, sizeof(m74));
-    m90 = 0;
+    m90.mFlags = 0;
     m94 = 0;
     memset(m98, 0, sizeof(m98));
     mName = 0;

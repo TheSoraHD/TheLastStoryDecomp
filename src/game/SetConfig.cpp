@@ -83,7 +83,7 @@ inline void SetConfig::Init_unk() {
 inline SetConfig::SetConfig()
     : mSwingReplay(1), mPlayerHpBarShow(0), mAutoSave(1), mTacviewHint(1), mDrawHateLine(1), mCampVariation(0),
       mWindKey(1), mA4(0) {
-    mShakeType = lbl_8087F0A8->m244;
+    mShakeType = lbl_8087F0A8->mPlayer.m244;
     Init_unk();
 }
 

@@ -1,3 +1,4 @@
+#include "atn/Material_unk.h"
 #include "game/PlayerManager.h"
 #include "game/Em209SmallGolem.h"
 #include "game/BattleTask.h"
@@ -31,12 +32,7 @@ extern "C" void fn_80088FAC(void* group, const char* name, float* color, float m
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
 extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int a, int b); // inferred: stops the effects
-// inferred: color as four floats (as in game/CharaTask.cpp)
-struct Color4f_unk {
-    Color4f_unk() {}
-    Color4f_unk(float r_, float g_, float b_, float a_) : r(r_), g(g_), b(b_), a(a_) {}
-    float r, g, b, a;
-};
+#include "math/Color4f_unk.h"
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
                             int arg8, int arg9, float scale);
@@ -62,14 +58,6 @@ struct GolemUIHint_unk : public GameUIElem1C_unk {
     }
 };
 
-// inferred: view of Material_unk with the colors at 0x1C/0x20 (as LeoMaterial_unk of
-// game/Em401_01_WhiteLeoPard.cpp; the shared header only names the one at 0x18)
-struct GolemMaterial_unk {
-    unsigned char m00[0x18];
-    GXColor m18;
-    GXColor m1C;
-    GXColor m20;
-};
 // inferred: material color as four floats (as in game/Em401_01_WhiteLeoPard.cpp)
 struct GolemMatColor_unk {
     GolemMatColor_unk(GXColor c) : r(c.r / 255.0f), g(c.g / 255.0f), b(c.b / 255.0f), a(c.a / 255.0f) {}
@@ -390,14 +378,14 @@ void Em209SmallGolem::vf10() {
     fn_8014C540();
     fn_80145334();
     {
-        GolemMaterial_unk* material = (GolemMaterial_unk*)mMotion.fn_80092954("em209_core");
+        Material_unk* material = mMotion.fn_80092954("em209_core");
         if (material != 0) {
             mMotion.fn_80094958("em209_core", &m14FC, &GolemMatColor_unk(material->m20),
                                 &GolemMatColor_unk(material->m1C));
         }
     }
     {
-        GolemMaterial_unk* material = (GolemMaterial_unk*)mMotion.fn_80092954("em209_core_light");
+        Material_unk* material = mMotion.fn_80092954("em209_core_light");
         if (material != 0) {
             mMotion.fn_80094958("em209_core_light", &m14FC, &GolemMatColor_unk(material->m20),
                                 &GolemMatColor_unk(material->m1C));
@@ -434,8 +422,7 @@ void Em209SmallGolem::vf14() {
     fn_80149A30();
 }
 
-void Em209SmallGolem::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em209SmallGolem::vf3C(HitMsg_unk* msg, int) {
     if (m58C == 7) {
         msg->m68 = 0;
         msg->m6C = 0;
@@ -455,10 +442,10 @@ void Em209SmallGolem::vf3C(HitInfo_unk* hit, int) {
         msg->m10 *= 0.0f;
     }
     fn_80151448(msg);
-    vf40(hit);
+    vf40(msg);
 }
 
-void Em209SmallGolem::vf40(HitInfo_unk* hit) {
+void Em209SmallGolem::vf40(HitMsg_unk* hit) {
     if (m55C == 6 && m560 - 22U <= 1) {
         m58C = 0;
     }

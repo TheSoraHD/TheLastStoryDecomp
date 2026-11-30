@@ -19,10 +19,7 @@ extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 // inferred: RGBA colour (names invented)
 typedef EffectColor_unk Color4f_unk;
-// inferred: one line of the voice table (defined in atn/ptr_string_base_char_0.cpp)
-struct VoiceEntry_unk {
-    const char* fn_8021FD7C(int kind) const;
-};
+#include "game/VoiceEntry_unk.h"
 // inferred: party manager (as in game/CharaTask.cpp)
 namespace MP {
 struct Manager2; // MP/Manager2.h
@@ -66,7 +63,7 @@ int ControlAttractHateCharge::vf0C() {
                 CharaShade_unk shade;
                 shade.m04 = rec->m48;
                 shade.m08 = rec->m4C;
-                shade.m0C = settings->mHateAttackedDelayFrame;
+                shade.m0C = settings->mPlayer.mHateAttackedDelayFrame;
                 mChara->fn_80164B00(shade);
             }
             lbl_8087F048->fn_80102A40(0, mChara, rec->m28, rec->m2C);
@@ -159,7 +156,7 @@ int ControlOverdrive::vf0C() {
         if (lbl_8087EE68 != 0 && lbl_8087EE68->fn_800185B4(mChara, hit)) {
             lbl_8087EE68->fn_80018608(mChara, hit);
         }
-        if (lbl_8087F0A8->mOverdriveExplosion != 0) {
+        if (lbl_8087F0A8->mPlayer.mOverdriveExplosion != 0) {
             BattleTask* mgr2 = lbl_8087F048;
             mgr2->fn_800FAB80(mChara, fn_80219E6C(0x1F6), mgr2->fn_800F8548(), &mChara->mPos, &mChara->mRot, 0, 30, -1, -1,
                         0.0f, 1.0f);

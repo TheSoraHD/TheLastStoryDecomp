@@ -33,10 +33,7 @@ extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0 (two flags at 0xC4/0xC8 are
 // set around the spin effect, as in game/Em209SmallGolem.cpp)
 extern "C" atn::EffectManager* lbl_8087F3C0;
-struct Color4f_unk {
-    Color4f_unk() {}
-    float r, g, b, a;
-};
+#include "math/Color4f_unk.h"
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
                             int arg8, int arg9, float scale);
@@ -424,20 +421,18 @@ void Em204MulueMp::vf14() {
     fn_80149A30();
 }
 
-void Em204MulueMp::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em204MulueMp::vf3C(HitMsg_unk* msg, int) {
     msg->m10 = lbl_807C7030;
     msg->m50 |= 0x10;
     fn_80151448(msg);
     if (!CharaTask::mFlag2) {
-        vf40(hit);
+        vf40(msg);
     } else {
-        vf118(hit);
+        vf118(msg);
     }
 }
 
-void Em204MulueMp::vf40(HitInfo_unk* hit) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em204MulueMp::vf40(HitMsg_unk* msg) {
     if (msg->m68 != 0) {
         m14EC += msg->m68;
         if (m14EC >= mStatus.mParamB.m84 / 2 && m14E4 == 1) {

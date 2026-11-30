@@ -22,10 +22,7 @@ extern "C" void fn_800874C8(void* group, const char* name, int* value, int arg3,
 extern "C" void fn_8008771C(void* group, const char* name, float* value, float min, float max, float step, void* func,
                             void* arg);
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-struct Color4f_unk {
-    Color4f_unk() {}
-    float r, g, b, a;
-};
+#include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
@@ -654,8 +651,7 @@ inline bool HasHit_unk(const FixedArray_unk<HitInfo_unk*, 8>& hits, HitInfo_unk*
 
 // NONMATCHING: 95.0% - the original keeps r5 (a second argument of vf3C, unused by CharaTask::vf3C)
 // and passes it to CharaTask::vf3C
-void EnemyTrista::vf3C(HitInfo_unk* hit, int arg) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void EnemyTrista::vf3C(HitMsg_unk* msg, int arg) {
     if (msg->m44 == 1) {
         msg->m0C |= 0x8008;
         if (m55C == 6 && m560 == 14) {
@@ -682,7 +678,7 @@ void EnemyTrista::vf3C(HitInfo_unk* hit, int arg) {
             m14DC = 1;
         }
     }
-    CharaTask::vf3C(hit, arg);
+    CharaTask::vf3C(msg, arg);
     m14B8 += m15A8;
     ClampHp_unk();
 }

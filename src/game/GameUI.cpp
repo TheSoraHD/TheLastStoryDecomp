@@ -20,6 +20,7 @@ struct GameUIDuration_unk : public atn::D2A_Task {
 // inferred: gauges of the HUD (GameUI 0x83C, 0x840): d2anime tasks (frame 0x100, end frame 0xA0)
 struct GameUIGauge_unk : public atn::D2A_Task {};
 #include "game/CharaTask.h"
+#include "game/TeamAIManager.h"
 #include "atn/Sphere.h"
 #include "game/GimmickCommon.h"
 #include "game/CharaManager.h"
@@ -963,9 +964,9 @@ void GameUI::fn_803D11B4() {
 int GameUI::fn_803D1574() {
     int busy = 0;
     if (mDC8 != 0) {
-        // inferred: the textures are seen through GimmickUvOwner_unk, as in the other callers of fn_800D59B8
-        if (((GimmickUvOwner_unk*)&mDD4)->fn_800D59B8() || ((GimmickUvOwner_unk*)&mE04)->fn_800D59B8() ||
-            ((GimmickUvOwner_unk*)&mE34)->fn_800D59B8() || ((GimmickUvOwner_unk*)&mE64)->fn_800D59B8()) {
+        // inferred: the textures are seen through atn::Texture, as in the other callers of fn_800D59B8
+        if (mDD4.fn_800D59B8() || mE04.fn_800D59B8() ||
+            mE34.fn_800D59B8() || mE64.fn_800D59B8()) {
             busy = 1;
         }
         for (int i = 0; i < 4; i++) {
@@ -1469,12 +1470,7 @@ extern "C" int fn_80267B28(CharaTask* chara);               // inferred: returns
 extern "C" int fn_8038B648(CharaTask* chara);               // inferred: returns +0xC48
 extern "C" int fn_80339F04(CharaTask* chara);               // inferred: !(m54C bit 3)
 extern "C" CharaC58_unk* fn_800F530C(CharaTask* chara);     // inferred: chara + 0xC58
-// inferred: shape of the collision capsule; its centre is at +0xC
-struct GameUICapsule_unk {
-    unsigned char m00[0xC];
-    atn::Vector3 m0C;
-};
-extern "C" GameUICapsule_unk* fn_80315644(atn::ColliCapsule* colli); // inferred: colli + 0x3C
+extern "C" atn::ColliCapsuleShape_unk* fn_80315644(atn::ColliCapsule* colli); // inferred: the capsule of colli (gmk/Cannonball.cpp)
 #include "chr/ControlWallUp.h"
 // inferred: control of the leader (chara + 0xF80; the aim of the bow is chr::ControlWallUp)
 extern "C" chr::ControlBase* fn_80318F90(CharaTask* chara);
@@ -1862,7 +1858,7 @@ void GameUI::fn_803D2A6C() {
                     m844->MeltTask();
                     MtxPtr mtx = m764.m0C->GetModel_unk()->GetNodeMtx_unk("head");
                     atn::Vector3 pos(mtx != 0 ? ((atn::Matrix3x4*)mtx)->GetTrans_unk()
-                                              : fn_80315644(m764.m0C->GetColli_unk())->m0C);
+                                              : fn_80315644(m764.m0C->GetColli_unk())->mEnd);
                     pos.y += 2.0f;
                     atn::Vector3 screen = fn_8008B964()->GetScreenPosition(pos);
                     if (screen.z >= 0.0f && screen.z <= 1.0f) {
@@ -1883,7 +1879,7 @@ void GameUI::fn_803D2A6C() {
                         if (m85C[i] != m764.m0C) {
                             MtxPtr mtx = m85C[i]->GetModel_unk()->GetNodeMtx_unk("head");
                             atn::Vector3 pos(mtx != 0 ? ((atn::Matrix3x4*)mtx)->GetTrans_unk()
-                                                      : fn_80315644(m85C[i]->GetColli_unk())->m0C);
+                                                      : fn_80315644(m85C[i]->GetColli_unk())->mEnd);
                             pos.y += 2.0f;
                             atn::Vector3 screen = fn_8008B964()->GetScreenPosition(pos);
                             if (screen.z >= 0.0f && screen.z <= 1.0f) {
@@ -1999,7 +1995,7 @@ void GameUI::fn_803D2A6C() {
             atn::Vector3 headScreen;
             CharaTask* player = fn_8000DCF4(fn_8000D9E8());
             MtxPtr mtx = player->GetModel_unk()->GetNodeMtx_unk("head");
-            head = mtx != 0 ? ((atn::Matrix3x4*)mtx)->GetTrans_unk() : fn_80315644(player->GetColli_unk())->m0C;
+            head = mtx != 0 ? ((atn::Matrix3x4*)mtx)->GetTrans_unk() : fn_80315644(player->GetColli_unk())->mEnd;
             head.y += 5.0f;
             atn::Vector3 tmp = fn_8008B964()->GetScreenPosition(head);
             headScreen = tmp;
@@ -2488,7 +2484,7 @@ void GameUI::fn_803D2A6C() {
                     GameUIEntry_unk* e = &m3F0[i];
                     CharaTask* c = (CharaTask*)e->m08;
                     MtxPtr mtx = c->GetModel_unk()->GetNodeMtx_unk("head");
-                    atn::Vector3 pos(mtx != 0 ? ((atn::Matrix3x4*)mtx)->GetTrans_unk() : fn_80315644(c->GetColli_unk())->m0C);
+                    atn::Vector3 pos(mtx != 0 ? ((atn::Matrix3x4*)mtx)->GetTrans_unk() : fn_80315644(c->GetColli_unk())->mEnd);
                     pos.y += 5.0f;
                     atn::Vector3 screen = fn_8008B964()->GetScreenPosition(pos);
                     if (0.0f < screen.z && screen.z < 1.0f) {
@@ -2580,7 +2576,7 @@ void GameUI::fn_803D2A6C() {
                     CharaTask* c = nearChara[i];
                     if (c != 0) {
                         MtxPtr mtx = c->GetModel_unk()->GetNodeMtx_unk("head");
-                        head = mtx != 0 ? ((atn::Matrix3x4*)mtx)->GetTrans_unk() : fn_80315644(c->GetColli_unk())->m0C;
+                        head = mtx != 0 ? ((atn::Matrix3x4*)mtx)->GetTrans_unk() : fn_80315644(c->GetColli_unk())->mEnd;
                         head.y += 5.0f;
                         atn::Vector3 tmp2 = fn_8008B964()->GetScreenPosition(head);
                         screen = tmp2;
@@ -3862,7 +3858,7 @@ void GameUI::fn_803DCA84(CharaTask* chara, float* fade) {
     float radius = chara->m5B0;
     float size = 3.5f * (2.0f * radius);
     pos.y += 6.0f;
-    int kind = chara->m5C->m122;
+    int kind = chara->m5C->m120[2];
     bool selected = false;
     TacView* tac = lbl_8087F9F8;
     if (tac != 0 && tac->mA70 != 0 && !TacBusy_unk(tac) && tac->IsIdle_unk() && tac->m48.m04 == chara &&
@@ -3880,7 +3876,7 @@ void GameUI::fn_803DCA84(CharaTask* chara, float* fade) {
     bool linked = false;
     size += *fade;
     if (kind == 2 || kind == 3 || chara->mFlag22 == 1 ||
-        (chara->mC58.mD4 != 0 && chara->mC58.mD4->GetChara_unk() == chara)) {
+        (chara->mC58.mD4 != 0 && chara->mC58.mD4->GetLeader_unk() == chara)) {
         linked = true;
     }
     unsigned int rgb = 0x0A0AFF;
@@ -3967,9 +3963,9 @@ void GameUI::fn_803DCD34(CharaTask* chara, int slot, int other, int fixed) {
                 skill = ((Arms*)chara->m648)->fn_80044C30(0);
             }
         }
-        if (skill != 0 && skill->m04 != 200) {
+        if (skill != 0 && skill->mId != 200) {
             window->SetValue0_unk("showSkill", 1.0f);
-            window->SetText_unk("jobName", (const wchar_t*)skill->m08);
+            window->SetText_unk("jobName", (const wchar_t*)skill->mName);
         } else {
             window->SetValue0_unk("showSkill", 0.0f);
             window->SetText_unk("jobName", lbl_8078C638 + 41);
@@ -3994,7 +3990,7 @@ extern "C" void fn_803DD160(atn::D2A_Task* task, chr::CharaData_unk* data) {
     }
     task->SetLayoutValue_unk("job01", 1.0f);
     task->SetLayoutValue_unk("job02", 0.0f);
-    fn_803DD90C(task, data->m122);
+    fn_803DD90C(task, data->m120[2]);
     int attr = (signed char)data->m120[0];
     if (attr == 2) {
         task->SetLayoutValue_unk("attr01", 1.0f);
@@ -4344,7 +4340,7 @@ void GameUI::fn_803DE89C(SkillEffect* bullet, int index) {
     m10B4[index]->SetValue1_unk("base_point", 1, screen.y);
     HitInfo_unk* skill = bullet->GetHit_unk();
     if (skill != 0) {
-        switch (skill->m04) {
+        switch (skill->mId) {
         case 7:
         case 10:
         case 13:
@@ -4357,10 +4353,10 @@ void GameUI::fn_803DE89C(SkillEffect* bullet, int index) {
             skill = fn_80219E6C(30001);
             break;
         }
-        if (skill->m04 == 0x4EF9) {
+        if (skill->mId == 0x4EF9) {
             skill = fn_80219E6C(30002);
         }
-        m10B4[index]->SetText_unk("skill_name", (const wchar_t*)skill->m08);
+        m10B4[index]->SetText_unk("skill_name", (const wchar_t*)skill->mName);
     }
     const wchar_t* link = fn_803DF2DC(bullet);
     GameUIColor_unk color = fn_803DF138(bullet);
@@ -4384,16 +4380,16 @@ void GameUI::fn_803DEE24(SkillEffect* bullet, GameUIColor_unk* add, GameUIColor_
         } else if (fn_8021A984(hit)) {
             *mul = m26D8;
             *add = GameUIColor_unk(1.0f, 1.0f, 1.0f, 1.0f);
-        } else if (hit->m74.m00 > 0.0f) {
+        } else if (hit->m74[0] > 0.0f) {
             *mul = m26E8;
             *add = GameUIColor_unk(1.0f, 1.0f, 1.0f, 1.0f);
-        } else if (hit->m74.m04 > 0.0f) {
+        } else if (hit->m74[1] > 0.0f) {
             *mul = m26F8;
             *add = GameUIColor_unk(1.0f, 1.0f, 1.0f, 1.0f);
-        } else if (hit->m74.m0C > 0.0f) {
+        } else if (hit->m74[3] > 0.0f) {
             *mul = m2708;
             *add = GameUIColor_unk(1.0f, 1.0f, 1.0f, 1.0f);
-        } else if (hit->m74.m10 > 0.0f) {
+        } else if (hit->m74[4] > 0.0f) {
             *mul = m2718;
             *add = GameUIColor_unk(1.0f, 1.0f, 1.0f, 1.0f);
         } else {
@@ -4410,16 +4406,16 @@ GameUIColor_unk GameUI::fn_803DF138(SkillEffect* bullet) {
         if (fn_8021A984(hit)) {
             return GameUIColor_unk(220, 220, 200, 255);
         }
-        if (hit->m74.m00 > 0.0f) {
+        if (hit->m74[0] > 0.0f) {
             return GameUIColor_unk(250, 150, 90, 255);
         }
-        if (hit->m74.m04 > 0.0f) {
+        if (hit->m74[1] > 0.0f) {
             return GameUIColor_unk(140, 170, 220, 255);
         }
-        if (hit->m74.m0C > 0.0f) {
+        if (hit->m74[3] > 0.0f) {
             return GameUIColor_unk(60, 100, 70, 255);
         }
-        if (hit->m74.m10 > 0.0f) {
+        if (hit->m74[4] > 0.0f) {
             return GameUIColor_unk(250, 240, 130, 255);
         }
         return GameUIColor_unk(250, 150, 90, 255);
@@ -4433,7 +4429,7 @@ const wchar_t* GameUI::fn_803DF2DC(SkillEffect* bullet) {
         hit = bullet->GetHit_unk();
     }
     if (bullet != 0 && bullet->m08 != 0 && bullet->m08->mType != 2) {
-        switch (hit->m04) {
+        switch (hit->mId) {
         case 0x4EEC:
             return lbl_8087F1E4->Get_unk(0x253);
         case 0x4EED:
@@ -4940,7 +4936,7 @@ void GameUI::fn_803E0E10(CharaTask* chara, GameUIElem60_unk* window, int index) 
         }
         window->m0C->SetValues2_unk("faceUV", uv);
         window->m0C->SetValues2_unk("faceMUV", uv);
-        if (skill != 0 && skill->m04 > 0 && lbl_8087F610 == 0) {
+        if (skill != 0 && skill->mId > 0 && lbl_8087F610 == 0) {
             window->m0C->SetValue0_unk("tpBarOn", 1.0f);
             if (chara->mStatus.m2F4 > 0.0f) {
                 window->m0C->SetValue0_unk("tpRate", chara->mStatus.m2F4 / (1e-5f + chara->mStatus.m2F8));
@@ -4964,7 +4960,7 @@ void GameUI::fn_803E0E10(CharaTask* chara, GameUIElem60_unk* window, int index) 
     }
     if (window->m10 != 0) {
         window->m10->SetValues1_unk("base_pos", base);
-        if (skill != 0 && skill->m04 > 0) {
+        if (skill != 0 && skill->mId > 0) {
             window->m10->SetValue0_unk("faceU", 0.125f * (float)(job % 8));
             window->m10->SetValue0_unk("faceV", 0.25f * (float)(job / 8));
             if (chara->mStatus.m2F4 > 0.0f) {
@@ -6056,7 +6052,7 @@ void GameUI::fn_803E598C(int index, int value, int skill) {
         HitInfo_unk* hit = skill > 0 ? fn_80219E6C(skill) : 0;
         if (hit != 0) {
             const wchar_t* text;
-            switch (hit->m04) {
+            switch (hit->mId) {
             case 0x1774:
                 text = lbl_8087F1E4->Get_unk(0x2CF);
                 break;
@@ -6085,7 +6081,7 @@ void GameUI::fn_803E598C(int index, int value, int skill) {
                 text = lbl_8087F1E4->Get_unk(0x3A1);
                 break;
             default:
-                text = (const wchar_t*)hit->m08;
+                text = (const wchar_t*)hit->mName;
                 break;
             }
             if (text != 0) {
@@ -6365,11 +6361,11 @@ void GameUI::fn_803E6890(CharaTask* chara, HitInfo_unk* hit) {
     }
     icon = -1;
     if (chara == 0 || chara->mType == 2) {
-        if (hit->m04 == 0x8A) {
+        if (hit->mId == 0x8A) {
             icon = 10;
         }
     } else {
-        switch (hit->m04) {
+        switch (hit->mId) {
         case 0x82:
         case 0x88:
             icon = 0;
@@ -6498,7 +6494,7 @@ extern "C" void fn_803E6D4C(GameUIWindow_unk* task, chr::CharaData_unk* data) {
     }
     task->SetValue0_unk("job01", 1.0f);
     task->SetValue0_unk("job02", 0.0f);
-    fn_803E746C(task, data->m122);
+    fn_803E746C(task, data->m120[2]);
     int attr = (signed char)data->m120[0];
     if (attr == 2) {
         task->SetValue0_unk("attr01", 1.0f);

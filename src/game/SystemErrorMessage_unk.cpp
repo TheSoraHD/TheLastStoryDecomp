@@ -51,17 +51,12 @@ extern "C" void fn_804FB530(MP::Manager2* arena);
 extern "C" atn::net::Manager* lbl_8087F628;
 // inferred: sound, bgm, movie and field pauses
 #include "atn/VideoTHP.h"
+#include "atn/NandManager.h"
+#include "sdk/OSFont.h"
 extern "C" atn::VideoTHP* lbl_8087F010;
 extern "C" GameTask* lbl_8087F430;
-namespace atn {
-class NandManager;
-}
 extern "C" atn::NandManager* lbl_8087EF68; // inferred: save manager
-extern "C" int fn_800A4228(void* obj, int* out); // inferred: nonzero while saving
-struct SysSave_unk {
-    unsigned char m000[0x174];
-    int m174;
-};
+extern "C" int fn_800A4228(atn::NandManager* nand, int* err); // inferred: nonzero while saving
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 extern "C" void fn_8007192C(atn::GraphicsDevice_unk* gfx); // inferred: begins the frame
 extern "C" void fn_80075DEC(atn::GraphicsDevice_unk* gfx);
@@ -71,7 +66,7 @@ extern "C" void fn_80071D60(atn::GraphicsDevice_unk* gfx, int arg);
 typedef float SysMtx[3][4];
 typedef float SysMtx44[4][4];
 extern "C" unsigned short OSGetFontEncode();
-extern "C" int OSInitFont(void* font);
+extern "C" int OSInitFont(OSFontHeader* font);
 extern "C" const char* OSGetFontTexture(const char* string, void** image, int* x, int* y, int* width);
 extern "C" void C_MTXOrtho(SysMtx44 m, float t, float b, float l, float r, float n, float f);
 extern "C" void GXSetProjection(SysMtx44 m, int type);
@@ -84,17 +79,6 @@ extern "C" void GXSetVtxDesc(int attr, int type);
 extern "C" void GXSetVtxAttrFmt(int fmt, int attr, int cnt, int type, int frac);
 extern "C" void GXLoadTexObj(GXTexObj* obj, int id);
 extern "C" void GXBegin(int type, int fmt, unsigned short n);
-// inferred: font header of the OS (OSFontHeader)
-struct SysFont_unk {
-    unsigned char m00[0x10];
-    unsigned short m10; // inferred: cell width
-    unsigned short m12; // inferred: cell height
-    unsigned char m14[0x18 - 0x14];
-    unsigned short m18; // inferred: sheet format
-    unsigned char m1A[0x1E - 0x1A];
-    unsigned short m1E; // inferred: sheet width
-    unsigned short m20; // inferred: sheet height
-};
 // inferred: write gather pipe of the GX FIFO (as in atn/LensFlare.cpp)
 union SysWGPipe_unk {
     unsigned char u8;
@@ -369,10 +353,10 @@ ErrorManager::ErrorManager()
 }
 
 
-inline int IsSaving_unk(void* save) {
+inline int IsSaving_unk(atn::NandManager* save) {
     int work;
     int saving = 1;
-    if (fn_800A4228(save, &work) == 0 && ((SysSave_unk*)save)->m174 <= 0) {
+    if (fn_800A4228(save, &work) == 0 && save->mIdle <= 0) {
         saving = 0;
     }
     return saving;
@@ -394,13 +378,13 @@ static inline void DrawString_unk(ErrorManager* m, const char* msg, int y) {
         p = OSGetFontTexture(p, &image, &cx, &cy, &width);
         // inferred: not get(); a reference to get() here emits its weak copy behind fn_803646C4 (the original has
         // it behind fn_80364BE8)
-        SysFont_unk* font = (SysFont_unk*)&*m->mFont;
+        OSFontHeader* font = (OSFontHeader*)&*m->mFont;
         GXTexObj obj;
-        GXInitTexObj(&obj, image, font->m1E, font->m20, font->m18, 0, 0, 0);
+        GXInitTexObj(&obj, image, font->sheetWidth, font->sheetHeight, font->sheetFormat, 0, 0, 0);
         GXInitTexObjLOD(&obj, 1, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
         GXLoadTexObj(&obj, 0);
         SysMtx mtx;
-        PSMTXScale(mtx, 1.0f / ((SysFont_unk*)&*m->mFont)->m1E, 1.0f / ((SysFont_unk*)&*m->mFont)->m20, 1.0f);
+        PSMTXScale(mtx, 1.0f / ((OSFontHeader*)&*m->mFont)->sheetWidth, 1.0f / ((OSFontHeader*)&*m->mFont)->sheetHeight, 1.0f);
         GXLoadTexMtxImm(mtx, 30, 1);
         GXSetNumTexGens(1);
         GXSetTexCoordGen2(0, 1, 4, 30, 0, 125);
@@ -581,7 +565,7 @@ void ErrorManager::fn_80363DBC() {
         if (lbl_8087F610 != 0 && lbl_8087F628->mState >= 8) {
             pause = 0;
         }
-        void* save = lbl_8087EF68;
+        atn::NandManager* save = lbl_8087EF68;
         if (save != 0 && IsSaving_unk(save)) {
             pause = 0;
         }
@@ -684,7 +668,7 @@ void ErrorManager::fn_80364BE8() {
     } else {
         mFont.reset(new ((MemoryTag)1, "", "", 0) unsigned char[0x20120]);
     }
-    OSInitFont(mFont.get());
+    OSInitFont((OSFontHeader*)mFont.get());
     atn::GraphicsDevice_unk* gfx = lbl_8087EEE0;
     SysMtx44 proj;
     C_MTXOrtho(proj, 0.0f, gfx->mHeight, 0.0f, gfx->mWidth, 0.0f, -100.0f);
@@ -708,13 +692,13 @@ void ErrorManager::fn_80364BE8() {
 
 void ErrorManager::fn_80364DB4(int x, int y, int s, int t) {
     short x0 = x;
-    short x1 = x0 + ((SysFont_unk*)mFont.get())->m10;
+    short x1 = x0 + ((OSFontHeader*)mFont.get())->cellWidth;
     short y0 = y;
-    short y1 = y0 + ((SysFont_unk*)mFont.get())->m12;
+    short y1 = y0 + ((OSFontHeader*)mFont.get())->cellHeight;
     short s0 = s;
-    short s1 = s + ((SysFont_unk*)mFont.get())->m10;
+    short s1 = s + ((OSFontHeader*)mFont.get())->cellWidth;
     short t0 = t;
-    short t1 = t + ((SysFont_unk*)mFont.get())->m12;
+    short t1 = t + ((OSFontHeader*)mFont.get())->cellHeight;
     GXBegin(0x80, 0, 4);
     GXPosition3s16_unk(x0, y0, 0);
     GXTexCoord2s16_unk(s0, t0);

@@ -63,18 +63,7 @@ struct OptionParts_unk {
 // inferred: index of the option part with the hash of a name, -1 if none
 extern "C" int fn_8020D608(OptionParts_unk* parts, unsigned int hash);
 
-// inferred: wide string of a fixed size
-template <int N>
-struct WFixedString_unk {
-    WFixedString_unk() { mStr[0] = 0; }
-    WFixedString_unk& operator=(const wchar_t* str) {
-        if (str != mStr) {
-            wmemcpy(mStr, str, wcslen(str) + 1);
-        }
-        return *this;
-    }
-    wchar_t mStr[N];
-};
+#include "atn/WFixedString_unk.h"
 
 // inferred: option of a level list (0x54 bytes)
 struct OptionLevel_unk {

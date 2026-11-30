@@ -946,11 +946,6 @@ extern "C" void fn_80072F64(TevStats_unk* stats, const atn::ShaderDesc_unk* desc
     }
 }
 
-// inferred: nonzero while a texture is loading. The symbol is named after its first known user
-// (game/GimmickCommon.h); it is an atn::Texture_unk member.
-struct GimmickUvOwner_unk {
-    int fn_800D59B8();
-};
 
 extern "C" double sin(double x);
 extern "C" double cos(double x);
@@ -989,7 +984,7 @@ inline float Dot_unk(const atn::Vector3& a, const atn::Vector3& b) {
 
 // inferred: the texture is loaded (same test as GimmickCommon::fn_803EDB0C)
 inline bool IsTextureReady_unk(atn::Texture_unk* tex) {
-    return tex->mImage != 0 || (((GimmickUvOwner_unk*)tex)->fn_800D59B8() == 0 && tex->m20.fn_80473EFC() == 3);
+    return tex->mImage != 0 || (((atn::Texture*)tex)->fn_800D59B8() == 0 && tex->m20.fn_80473EFC() == 3);
 }
 
 // inferred: projects a texture on the model from above (orthographic when mDir is zero) and

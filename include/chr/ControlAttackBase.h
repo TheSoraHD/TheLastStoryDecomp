@@ -53,6 +53,8 @@ class ControlAttackSetup : public ControlBase {
 public:
     ControlAttackSetup(Chara_unk* chara, int wait); // 0x8018B48C
     virtual int vf0C();
+    // inferred: the wait ran out (read by BattleCharaTask and em005_doppel_ganger, control id 12); name invented
+    bool IsDone_unk() const { return mWait <= 0.0f; }
 
     float mWait; // 0x08
 };

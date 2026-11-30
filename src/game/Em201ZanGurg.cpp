@@ -22,10 +22,7 @@ extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 namespace atn {
 class EffectManager;
 }
-struct Color4f_unk {
-    Color4f_unk() {}
-    float r, g, b, a;
-};
+#include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
@@ -36,14 +33,7 @@ extern "C" void fn_80087994(void* group, const char* name, int* value, void* fun
 // inferred: field (lbl_8087F430); fn_80370AE4 sets an event flag
 extern "C" GameTask* lbl_8087F430;
 
-// inferred: four floats passed to the material edit (as in game/CharaTask.cpp); name invented
-struct Color4_unk {
-    Color4_unk(float r_, float g_, float b_, float a_) : r(r_), g(g_), b(b_), a(a_) {}
-    float r;
-    float g;
-    float b;
-    float a;
-};
+#include "game/Color4_unk.h"
 
 // inferred: node position (name invented, as in game/Em209BigGolem.cpp)
 inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
@@ -257,8 +247,7 @@ inline void Em201ZanGurg::StartCounter_unk(CharaTask* attacker) {
     }
 }
 
-void Em201ZanGurg::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em201ZanGurg::vf3C(HitMsg_unk* msg, int) {
     msg->m10 *= 0.0f;
     if (m16CC == 1) {
         mStatus.mParamB.m08 -= (float)(rand() % 50 + 300);
@@ -281,7 +270,7 @@ void Em201ZanGurg::vf3C(HitInfo_unk* hit, int) {
         return;
     }
     fn_80151448(msg);
-    vf40(hit);
+    vf40(msg);
     m16DC -= 20;
     if (m16CC == 1) {
         mStatus.mParamB.m08 = 5000.0f;
@@ -298,8 +287,7 @@ inline void Em201ZanGurg::StartKnockback_unk(const atn::Vector3& dir) {
     fn_8016DA4C();
 }
 
-void Em201ZanGurg::vf40(HitInfo_unk* hit) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em201ZanGurg::vf40(HitMsg_unk* msg) {
     if (msg->m68 != 0 && m16CC == 1) {
         StartKnockback_unk(atn::Vector3(-msg->m28.x, -msg->m28.y, -msg->m28.z));
     }

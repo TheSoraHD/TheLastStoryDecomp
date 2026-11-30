@@ -61,7 +61,7 @@ struct CharaShade_unk {
     int m10;   // inferred: overwritten with Field_unk::m5744
 };
 
-// inferred: 0x1C-byte record at 0x1470 in the player characters (BattleCharaTask::fn_800E2FE0 runs it;
+// inferred: 0x1C-byte record at 0x1470 of the battle characters (BattleCharaTask::m1470; fn_800E2FE0 runs it;
 // names invented)
 struct PlayerState_unk {
     PlayerState_unk(short id, int value)
@@ -70,6 +70,9 @@ struct PlayerState_unk {
     }
     // inferred: weak copy 0x80151194
     PlayerState_unk(short id) : m00(id), m02(0), m04(0), m08(150), m0C(0.0f, 0.0f, 0.0f), m18(0) {}
+    // inferred: with the last member (game/CharaC58_unk)
+    PlayerState_unk(short id, int value, int last)
+        : m00(id), m02(0), m04(0), m08(value), m0C(0.0f, 0.0f, 0.0f), m18(last) {}
     short m00;
     short m02;
     int m04;
@@ -147,22 +150,7 @@ class GimmickCommon;
 
 struct SkillRef_unk;
 
-// inferred: object at CharaTask+0xD2C; its +0x218 points to an object whose +0x8C is a character
-// (GameUI::fn_803DCA84 compares it with the character). Names invented.
-struct CharaLinkTarget_unk {
-    unsigned char m00[0x04];
-    int m04; // inferred: group id (shown as "GroupID" by AIManager::vf14)
-    unsigned char m08[0x8C - 0x08];
-    CharaTask* m8C;
-};
-struct CharaLink_unk {
-    unsigned char m00[0x218];
-    CharaLinkTarget_unk* m218;
-    CharaTask* GetChara_unk() { return m218 != 0 ? m218->m8C : 0; }
-    unsigned char m21C[0x24C - 0x21C];
-    unsigned char mCount;   // 0x24C: inferred: known characters (AI/AiCommon_unk, set by fn_800142CC)
-    CharaTask* mCharas[16]; // 0x250
-};
+struct TeamAI_unk; // game/TeamAIManager.h
 
 struct CharaC58_unk {
     CharaC58_unk();
@@ -180,7 +168,8 @@ struct CharaC58_unk {
     int mC8;
     CharaTask* mCC; // 0xD24: inferred: character followed in mode 9
     GimmickCommon* mD0; // 0xD28: inferred: gimmick (its position, vf54, is used by CharaTask::fn_80154488)
-    CharaLink_unk* mD4; // 0xD2C: inferred: the GameUI ring is highlighted when it links back to the character
+    TeamAI_unk* mD4; // 0xD2C: inferred: team of the character (TeamAI_unk::fn_805AE26C); the GameUI ring is
+                     // highlighted when its leader is the character
     unsigned int mD8; // 0xD30: inferred: flags (bit 2 is set by fn_8011BEB8)
     SkillRef_unk* mDC; // 0xD34: inferred: skill in use (its id is passed to fn_80219E6C)
     unsigned short mHeld_unk : 1; // 0xD38: inferred: set while held by gmk::InteractionSpot
@@ -373,6 +362,9 @@ struct CharaPair_unk {
 // inferred from __vt__9CharaTask (0x8077C460). Base class of all characters
 // (NpcTask, BattleCharaTask, ...). Virtual methods are named by vtable offset; most of their
 // parameters are unknown.
+namespace gmk {
+class Cannonball; // gmk/Cannonball.h
+}
 class CharaTask : public atn::Task {
 public:
     // RTTI (boost::_bi::value<CharaTask::CONTROL_MODE>, chr/ControlCdnStone.cpp): type of the 2
@@ -393,8 +385,8 @@ public:
     virtual void vf30(void* menu); // inferred: debug menu (the symbol is still named vf30__9CharaTaskFv)
     virtual void vf34(const atn::Vector3& rot, int arg, float a, float b); // inferred: turns to rot and moves
     virtual void vf38(int arg) {} // inferred: fn_801765D8 passes 0 (weak copy 0x800EF3D8)
-    virtual void vf3C(HitInfo_unk* hit, int);
-    virtual void vf40(HitInfo_unk* hit);
+    virtual void vf3C(HitMsg_unk* hit, int);
+    virtual void vf40(HitMsg_unk* hit);
     virtual void vf44();
     virtual void vf48();
     // inferred: hit reaction check (the symbol is still named vf4C__9CharaTaskFv)
@@ -987,8 +979,8 @@ public:
         CharaHit_unk* hits = m12D0.mData;
         for (unsigned int i = 0; i < m12D0.mSize; i++) {
             HitInfo_unk* hit = hits[i].mHit;
-            if ((hit->mAC & 0x04000000) == 0x04000000 && hit->m04 > 0) {
-                return fn_80219E6C(hit->m04);
+            if ((hit->mAC & 0x04000000) == 0x04000000 && hit->mId > 0) {
+                return fn_80219E6C(hit->mId);
             }
         }
         return 0;
@@ -997,8 +989,8 @@ public:
         CharaHit_unk* hits = m12D0.mData;
         for (unsigned int i = 0; i < m12D0.mSize; i++) {
             HitInfo_unk* hit = hits[i].mHit;
-            if (hit->m04 == id) {
-                return fn_80219E6C(hit->m04);
+            if (hit->mId == id) {
+                return fn_80219E6C(hit->mId);
             }
         }
         return 0;
@@ -1008,8 +1000,8 @@ public:
     HitInfo_unk* FindHit_unk(int id, unsigned int flags) {
         CharaHit_unk* hit = m12D0.mData;
         for (unsigned int i = 0; i < m12D0.mSize; i++) {
-            if ((id <= 0 || hit->mHit->m04 == id) && (flags == 0 || flags == (flags & hit->mHit->mAC))) {
-                int bullet = hit->mHit->m04;
+            if ((id <= 0 || hit->mHit->mId == id) && (flags == 0 || flags == (flags & hit->mHit->mAC))) {
+                int bullet = hit->mHit->mId;
                 if (bullet > 0) {
                     return fn_80219E6C(bullet);
                 }
@@ -1190,7 +1182,7 @@ public:
     CharaLook_unk mLook;    // 0x10D8
     Chara1154_unk m1154;
     CharaFaceControl m1188;
-    GimmickCommon* m1208; // inferred: held gimmick (the cannon of ControlCannonLift)
+    gmk::Cannonball* m1208; // inferred: held gimmick (the cannonball of ControlCannonLift)
     SkillEffect* m120C[4]; // inferred: cleared with memset; filled by fn_8017639C
     boost::scoped_ptr<atn::EfpFile> m121C;
     MotionCommand_unk m1220;

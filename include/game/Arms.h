@@ -5,35 +5,13 @@
 #include "atn/EfpHandle_unk.h"
 #include "atn/LH_Binary.h"
 #include "math/Vec.h"
+#include "db/ArmsCond_unk.h"
 #include <boost/scoped_ptr.hpp>
 
 class CharaTask;
 struct HitInfo_unk;
 
-// inferred: condition of an equipment (0x14 bytes, two of them at ArmsData_unk::mC4); m08 is the
-// kind tested by Arms::fn_80044FBC / fn_80045510 and m0C its parameter. Names invented.
-struct ArmsCond_unk {
-    ArmsCond_unk() : m00(0), m04(0), m08(0), m0C(0), m10(0) {}
-    int m00;
-    int m04;
-    int m08;
-    int m0C;
-    int m10;
-};
-
-// inferred: equipment data returned by fn_80206B14 (names invented)
-struct ArmsData_unk {
-    unsigned char m00[0x78];
-    int m78;          // inferred: nonzero for some weapons (SkillEffectManager::fn_8059CCAC)
-    unsigned char m7C[0x80 - 0x7C];
-    int m80;          // inferred: compared with the condition 8 parameter + 300
-    unsigned char m84[0x8C - 0x84];
-    char m8C[0x20];   // inferred: name of the .chr file
-    int mAC[3];       // inferred: skill ids
-    int mB8;          // inferred: 1 halves the size of the weapon effects (SkillEffectManager::fn_8059CCAC)
-    unsigned char mBC[0xC4 - 0xBC];
-    ArmsCond_unk mC4[2];
-};
+struct WeaponParamEntry_unk; // db/WeaponParam_unk.h
 
 struct WeaponEffect_unk; // db/WeaponParam_unk.h
 
@@ -73,7 +51,7 @@ public:
     atn::Vector3 m258;        // inferred: rotation (degrees in the file)
     atn::Vector3 m264;        // inferred: scale
     CharaTask* m270; // inferred: owner
-    ArmsData_unk* m274;
+    WeaponParamEntry_unk* m274; // inferred: fn_80206B14(m04, m08)
     int m278;                 // inferred: index of the "shot" node
     atn::LH_Binary m27C;      // inferred: the .chr file
     int m284;                 // inferred: load state (3 = loaded)

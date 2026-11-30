@@ -6,13 +6,11 @@ FriendArganan::FriendArganan(atn::Task* parent, int type, void* data) : PlayerTa
 
 FriendArganan::~FriendArganan() {}
 
-// inferred: Arganan takes no damage nor knockback (the parameter is the hit message, as in
-// CharaTask::vf3C)
-void FriendArganan::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+// inferred: Arganan takes no damage nor knockback
+void FriendArganan::vf3C(HitMsg_unk* msg, int) {
     msg->m10.x *= 0.0f;
     msg->m10.y *= 0.0f;
     msg->m10.z *= 0.0f;
-    hit->m90.mFlags = 0;
-    hit->m68 = 0;
+    msg->m90 = 0;
+    msg->m68 = 0;
 }

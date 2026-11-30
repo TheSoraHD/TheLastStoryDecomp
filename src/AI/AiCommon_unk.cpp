@@ -1,6 +1,7 @@
 // inferred file name (splits-auto): AI helpers of the scripts of AI/AI_archer_attack01.cpp. They
 // work on the current character (lbl_8087EE60) and on lists of 16 characters.
 #include "game/GameConfig_unk.h"
+#include "db/WeaponParam_unk.h"
 #include "game/CharaTask.h"
 #include "game/TeamAIManager.h"
 #include "game/BattleTask.h"
@@ -21,7 +22,7 @@ extern "C" atn::Vector3 lbl_807C7030;                // inferred: zero vector
 
 // inferred: current character and its link with 16 known characters (set by AI/AiUtil_unk)
 extern "C" CharaTask* lbl_8087EE60;
-extern "C" CharaLink_unk* lbl_8087EE64;
+extern "C" TeamAI_unk* lbl_8087EE64;
 extern "C" int fn_800197A4(void* ai, atn::Vector3* out, int* count, CharaTask* chara, const atn::Vector3* dir,
                            int arg, float angle);
 extern "C" int fn_80018C80(void* ai, int arg, float angle);
@@ -56,7 +57,7 @@ extern "C" int fn_8001A444(int index) {
 }
 
 // inferred: accessor of the list (it is reloaded for every element)
-static inline CharaLink_unk* GetList_unk() {
+static inline TeamAI_unk* GetList_unk() {
     return lbl_8087EE64;
 }
 
@@ -64,8 +65,8 @@ static inline CharaLink_unk* GetList_unk() {
 // pointer in the body reproduces it (the loop condition alone keeps the plain load)
 extern "C" void fn_8001A464(CharaTask** list) {
     int i;
-    for (i = 0; i < GetList_unk()->mCount && i < 16; i++) {
-        list[i] = (*(CharaLink_unk* volatile*)&lbl_8087EE64)->mCharas[i];
+    for (i = 0; i < GetList_unk()->mNumMembers && i < 16; i++) {
+        list[i] = (*(TeamAI_unk* volatile*)&lbl_8087EE64)->mMembers[i];
     }
     for (; i < 16; i++) {
         list[i] = 0;
@@ -487,7 +488,7 @@ extern "C" int fn_8001BB04(CharaTask* chara, int slot, CharaTask* target) {
             if (id > 0) {
                 HitInfo_unk* skill = fn_80219E6C(id);
                 if (skill != 0) {
-                    float reach = skill->m01 == 0 ? skill->m40 + chara->mStatus.mParamB.m28 : skill->m44;
+                    float reach = skill->mKind == 0 ? skill->m40 + chara->mStatus.mParamB.m28 : skill->m44;
                     if (dist >= 0.9f * reach) {
                         ret = 0;
                         break;
@@ -527,7 +528,7 @@ extern "C" int fn_8001BCB4(CharaTask* chara, int slot) {
 extern "C" float fn_8001BD14(CharaTask* chara) {
     float reach = 0.0f;
     if (chara != 0 && chara->m648 != 0 && chara->m64 != 0) {
-        switch (chara->m648->m274->mParam.m78) {
+        switch (chara->m648->m274->mKind) {
         case 0:
             reach = chara->m64->m30;
             break;
@@ -539,7 +540,7 @@ extern "C" float fn_8001BD14(CharaTask* chara) {
             break;
         }
         if (chara->mType == 3 && lbl_8087F430 != 0 && lbl_8087F430->fn_80370174(10) > 0 && chara->m5C != 0 &&
-            (chara->m5C->m122 == 4 || chara->m5C->m122 == 2)) {
+            (chara->m5C->m120[2] == 4 || chara->m5C->m120[2] == 2)) {
             reach *= 3.0f;
         }
     }

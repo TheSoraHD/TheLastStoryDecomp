@@ -37,10 +37,7 @@ typedef boost::function<void(atn::Matrix3x4*, const atn::NodeChunk&, const atn::
     NodeCallback_unk;
 extern "C" void fn_800F29D0(atn::Model* model, NodeCallback_unk callback);
 
-struct Color4f_unk {
-    Color4f_unk() {}
-    float r, g, b, a;
-};
+#include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* owner,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
@@ -539,7 +536,7 @@ int SwingPart_unk::fn_803FFF40() {
             mA0 = base + GetInstModel_unk(mInst.mData)->fn_800928B0(mCore.mNodes[1], 0);
             base = (Mtx*)m98.get();
             mA4 = base + GetInstModel_unk(mInst.mData)->fn_800928B0(mCore.mNodes[2], 0);
-            mInst.m80 = (Mtx*)m98.get();
+            mInst.m80 = m98.get();
         }
         if ((m134 & 2) != 2) {
             fn_80232B7C(this, 1);

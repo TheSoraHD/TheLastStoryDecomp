@@ -16,11 +16,7 @@
 #include "game/DamageResult_unk.h"
 #include "game/GameSceneFind_unk.h"
 
-struct Color4f_unk {
-    Color4f_unk() {}
-    Color4f_unk(float r_, float g_, float b_, float a_) : r(r_), g(g_), b(b_), a(a_) {}
-    float r, g, b, a;
-};
+#include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, void* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
@@ -487,7 +483,7 @@ void LastCocoonEgg::vf14() {
     }
 }
 
-void LastCocoonEgg::vf3C(HitInfo_unk* hit, int) {
+void LastCocoonEgg::vf3C(HitMsg_unk* hit, int) {
     vf40(hit);
 }
 
@@ -546,8 +542,7 @@ static inline void Guard_unk(HitMsg_unk* msg) {
     msg->m94 |= 8;
 }
 
-void LastCocoonEgg::vf40(HitInfo_unk* hit) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void LastCocoonEgg::vf40(HitMsg_unk* msg) {
     if (m1980 != 0) {
         Guard_unk(msg);
         return;

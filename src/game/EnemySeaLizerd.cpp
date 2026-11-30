@@ -265,14 +265,14 @@ void EnemySeaLizerd::vf28() {
     }
 }
 
-void EnemySeaLizerd::vf3C(HitInfo_unk* hit, int) {
+void EnemySeaLizerd::vf3C(HitMsg_unk* hit, int) {
     if (m58C != 6) {
-        fn_80151448((HitMsg_unk*)hit);
+        fn_80151448(hit);
         vf40(hit);
     }
 }
 
-void EnemySeaLizerd::vf40(HitInfo_unk* hit) {
+void EnemySeaLizerd::vf40(HitMsg_unk* hit) {
     BattleCharaTask::vf40(hit);
     if (!mFlag2) {
         if (IsFlag3_unk()) {

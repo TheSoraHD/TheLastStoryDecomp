@@ -30,15 +30,8 @@ extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button
 
 extern "C" NewCampPartsPoint_unk fn_801F4E8C(atn::Task* layout, unsigned int hash);
 
-// inferred: d2anime task of the D3Anime objects; only the members used here
-struct NewCampHintD2A_unk : public atn::Task {
-    unsigned char m48[0x58 - 0x48];
-    unsigned char mLayout[0x100 - 0x58]; // 0x58: inferred: layout
-    float mFrame;                        // 0x100
-    float mSpeed;                        // 0x104
-};
-inline NewCampHintD2A_unk* GetD2A_unk(atn::D3Anime* anime) {
-    return (NewCampHintD2A_unk*)anime->GetTask();
+inline atn::D2A_Task* GetD2A_unk(atn::D3Anime* anime) {
+    return (atn::D2A_Task*)anime->GetTask();
 }
 
 
@@ -298,14 +291,14 @@ void NewCampPartsHint::vf20() {
         NewCampPartsEntry_unk* entries = m50.mData;
         if (entries[index].mAnime->GetTask() != 0) {
             const wchar_t* text = lbl_8087F1E4->GetPair_unk(sCategories[i].mMsg);
-            SetPaneText_unk(GetD2A_unk(entries[index].mAnime)->mLayout, "name", text);
+            SetPaneText_unk(&GetD2A_unk(entries[index].mAnime)->mData.m10, "name", text);
             GetD2A_unk(entries[index].mAnime)->mSpeed = 0.0f;
             GetD2A_unk(entries[index].mAnime)->mFrame = 10.0f;
         }
     }
     if (mNoItem->GetTask() != 0) {
         const wchar_t* text = fn_80116FC0(0, 0x2742);
-        SetPaneText_unk(GetD2A_unk(mNoItem)->mLayout, "message", text);
+        SetPaneText_unk(&GetD2A_unk(mNoItem)->mData.m10, "message", text);
     }
     if (fn_8050FD20()) {
         vf3C(0);
@@ -533,10 +526,10 @@ void NewCampPartsHint::vf48() {
     float frame = 0.0f;
     for (int i = 0; i < m4C; i++) {
         if (m50[i].mAnime != 0 && m50[i].mAnime->GetTask() != 0) {
-            SetPaneFloat_unk(GetD2A_unk(m50[i].mAnime)->mLayout, "frameOn", frame);
+            SetPaneFloat_unk(&GetD2A_unk(m50[i].mAnime)->mData.m10, "frameOn", frame);
         }
     }
     if (mBase->GetTask() != 0) {
-        SetPaneFloat_unk(GetD2A_unk(mBase)->mLayout, "frameOn", frame);
+        SetPaneFloat_unk(&GetD2A_unk(mBase)->mData.m10, "frameOn", frame);
     }
 }

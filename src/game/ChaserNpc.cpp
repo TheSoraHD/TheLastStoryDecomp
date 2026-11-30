@@ -32,12 +32,7 @@ extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn:
 // inferred: debug drawing (lbl_8087EEB0) and camera (atn::RenderManager::instance_)
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg, int arg2, float volume); // inferred: plays a sound
 
-// inferred: color as four floats (as in gmk/PlayEffect.cpp)
-struct Color4f_unk {
-    Color4f_unk() {}
-    Color4f_unk(float r_, float g_, float b_, float a_) : r(r_), g(g_), b(b_), a(a_) {}
-    float r, g, b, a;
-};
+#include "math/Color4f_unk.h"
 // inferred: converts a [0,1] float channel to 0..255 (as in atn/D2A_Line.cpp)
 inline unsigned int ToU8_unk(float f) {
     return (f >= 1.0f) ? 255 : (f <= 0.0f) ? 0 : (unsigned int)(f * 255.0f + 0.5f);

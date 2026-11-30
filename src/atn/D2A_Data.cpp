@@ -4,6 +4,7 @@
 #include "atn/D2A_Line.h"
 #include "atn/D2A_Reference.h"
 #include "atn/D2A_Window.h"
+#include "atn/D2A_Message.h"
 #include "std/new.h"
 #include "std/string_members.h"
 
@@ -13,11 +14,6 @@ extern "C" void fn_801FE89C(atn::D2A_Layout_unk* layout, atn::D2A_Track_unk* tra
 
 namespace atn {
 
-class D2A_Message : public D2A_Common {
-public:
-    D2A_Message(D2A_Data* owner, unsigned short id); // 0x801F2398
-    unsigned char m12C[0x14C - 0x12C];
-};
 
 D2A_Data::D2A_Data() : mEndFrame(1.0f), m60(0.0f), m64(-1.0f), m9C(0), mA0(0), mA4(0) {}
 

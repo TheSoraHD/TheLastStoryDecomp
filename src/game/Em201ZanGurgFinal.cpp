@@ -43,11 +43,7 @@ extern "C" chr::CharaPart_unk* fn_800457A4(int kind, int id, int arg, CharaTask*
 extern "C" GameTask* lbl_8087F430;
 extern "C" GameTask* fn_80121F00();
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-struct Color4f_unk {
-    Color4f_unk() {}
-    Color4f_unk(float r_, float g_, float b_, float a_) : r(r_), g(g_), b(b_), a(a_) {}
-    float r, g, b, a;
-};
+#include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, void* efp, atn::Model* model, void* node, const atn::Vector3& pos,
                             const atn::Vector3& rot, const Color4f_unk& color, int arg7, int arg8, int arg9,
@@ -68,15 +64,7 @@ extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn:
                            unsigned int mask, void* ignore, int arg7); // inferred: ray test
 extern "C" void fn_8004D388(void* mgr, atn::ColliResult_unk* result, CharaTask::Sphere_unk* sphere, atn::Vector3* move,
                             unsigned int mask, void* ignore, int arg, float radius); // inferred: sweep test
-// inferred: hit parameters (as in game/CharaTask.cpp); names invented
-struct HitParam_unk {
-    int m00;
-    float m04;
-    float m08;
-    int m0C;
-    float m10;
-    int m14;
-};
+#include "game/HitParam_unk.h"
 extern "C" HitParam_unk lbl_807C6B90; // inferred: default parameters
 extern "C" void fn_8003EA3C(DamageResult_unk* result, HitInfo_unk* data, CharaTask* attacker, CharaTask* owner,
                             unsigned int flags, const HitParam_unk* param, int arg, int arg2);
@@ -872,8 +860,7 @@ static inline bool IsSword_unk(CharaTask* c) {
     return sword;
 }
 
-void Em201ZanGurgFinal::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em201ZanGurgFinal::vf3C(HitMsg_unk* msg, int) {
     m1688++;
     if (m58C == 16) {
         msg->m10 *= 0.0f;
@@ -884,7 +871,7 @@ void Em201ZanGurgFinal::vf3C(HitInfo_unk* hit, int) {
         msg->m68 = 0;
         return;
     }
-    if (msg->m44 == 1 || msg->mData->m01 == 1) {
+    if (msg->m44 == 1 || msg->mData->mKind == 1) {
         msg->m10 *= 0.0f;
     }
     if (m58C == 12) {
@@ -906,7 +893,7 @@ void Em201ZanGurgFinal::vf3C(HitInfo_unk* hit, int) {
         if (m1634 != 0) {
             msg->m10 *= 0.01f;
             fn_80151448(msg);
-            vf40(hit);
+            vf40(msg);
             return;
         }
         if (msg->mAttacker != 0 && msg->mAttacker->m648 != 0) {
@@ -925,7 +912,7 @@ void Em201ZanGurgFinal::vf3C(HitInfo_unk* hit, int) {
                 goto hit_unk;
             }
         }
-        if (msg->mData->m04 == 0xD0 && m1630 == 0) {
+        if (msg->mData->mId == 0xD0 && m1630 == 0) {
             SetState_unk(22, 3);
             PlayMotion_unk(&mMotion, 0x33, 0, 0.1f);
             fn_8026D0F8(1);
@@ -955,17 +942,16 @@ void Em201ZanGurgFinal::vf3C(HitInfo_unk* hit, int) {
         return;
     hit_unk:
         fn_80151448(msg);
-        vf40(hit);
+        vf40(msg);
     } else if (m1544 == 0 || msg->m44 == 0) {
         fn_80151448(msg);
-        vf40(hit);
+        vf40(msg);
     }
 }
 
 // NONMATCHING: 98.86% - only the order of `mr r3, this` / the 0.1f load before fn_8015D8C0 (local, earlier
 // local, wrapper (not inlined: budget), getter: nothing)
-void Em201ZanGurgFinal::vf40(HitInfo_unk* hit) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em201ZanGurgFinal::vf40(HitMsg_unk* msg) {
     if (m14C0 == 1) {
         if (m1634 == 0) {
             m1658 -= msg->m68;
@@ -987,7 +973,7 @@ void Em201ZanGurgFinal::vf40(HitInfo_unk* hit) {
             if (m1658 < m165C / 2 && fn_80121F00()->fn_80370A78(0xEF) == 0) {
                 fn_80121F00()->fn_80370AE4(0xEF, 1);
             }
-        } else if (msg->mData->m04 == 0xD0 && m1630 == 0) {
+        } else if (msg->mData->mId == 0xD0 && m1630 == 0) {
             fn_8026CB50();
         }
     }

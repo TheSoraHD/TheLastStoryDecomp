@@ -313,11 +313,7 @@ void SmallAllocator<N>::vf10(void* p) {
 
 } // namespace atn
 
-// inferred: selects the allocation mode while in scope (name invented)
-struct MemoryMode_unk {
-    MemoryMode_unk(int mode, unsigned long align);
-    ~MemoryMode_unk();
-};
+#include "atn/MemoryMode_unk.h"
 
 MemoryMode_unk::MemoryMode_unk(int mode, unsigned long align) {
     atn::MemoryManager* mgr = atn::MemoryManager::Instance();

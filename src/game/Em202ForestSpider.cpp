@@ -65,11 +65,7 @@ class EffectManager;
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
 extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
-// inferred: color as four floats (as in game/CharaTask.cpp)
-struct Color4f_unk {
-    Color4f_unk() {}
-    float r, g, b, a;
-};
+#include "math/Color4f_unk.h"
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
                             int arg8, int arg9, float scale);
@@ -435,8 +431,7 @@ void Em202ForestSpider::vf14() {
     fn_80149A30();
 }
 
-void Em202ForestSpider::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em202ForestSpider::vf3C(HitMsg_unk* msg, int) {
     bool down = true;
     unsigned int flags = mStatus.m0C;
     if ((flags & 0x80000) != 0x80000 && (flags & 0x1000000) != 0x1000000) {
@@ -446,7 +441,7 @@ void Em202ForestSpider::vf3C(HitInfo_unk* hit, int) {
         if (m58C != 6) {
             msg->m10 = lbl_807C7030;
         }
-        if (msg->mData->m01 != 1) {
+        if (msg->mData->mKind != 1) {
             int guard = 0;
             float dot = Dot_unk(msg->m1C - mPos, FrontDir_unk(mRot));
             if (dot > (float)cos(m1514 / 2.0f)) {
@@ -472,16 +467,15 @@ void Em202ForestSpider::vf3C(HitInfo_unk* hit, int) {
         msg->m10 *= 4.9f;
     }
     fn_80151448(msg);
-    vf40(hit);
+    vf40(msg);
 }
 
-void Em202ForestSpider::vf40(HitInfo_unk* hit) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em202ForestSpider::vf40(HitMsg_unk* msg) {
     if (mStatus.IsState_unk(0x20)) {
         vf164();
         return;
     }
-    if (msg->mData != 0 && msg->mData->m04 == 0x1791) {
+    if (msg->mData != 0 && msg->mData->mId == 0x1791) {
         vf16C();
     }
 }

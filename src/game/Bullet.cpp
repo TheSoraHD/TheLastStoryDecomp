@@ -64,12 +64,6 @@ extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" float PSVECMag(const atn::Vector3* v);
 extern "C" int rand();
 
-// inferred: collision object of a character (atn::ColliResult_unk::m38 when m3C has the flag 2)
-struct CollOwner_unk {
-    unsigned char m00[0x0C];
-    CharaTask* m0C;
-};
-
 // inferred: sound effects of the bullets
 static const char* const sSeNames_unk[] = {
     "SE_BTCOM_006", "SE_BTCOM_007", "SE_BTCOM_016", "SE_SP015_001", "SE_BTCOM_102", 0,
@@ -104,7 +98,7 @@ void Bullet::fn_8010EE78(BulletShot_unk* shot, const atn::Vector3* pos, const at
     fn_8010F018(shot, pos, dir, count, flags, 1, speed);
     ShotEvent_unk e;
     e.mOwner = owner;
-    e.mId = shot->m0C->m04;
+    e.mId = shot->m0C->mId;
     e.mPos = *pos;
     e.mDir = *dir;
     e.mArg = flags;
@@ -526,7 +520,7 @@ void Bullet::fn_801100A0() {
         hit = 0;
     }
     if (hit != 0 && HasFlag_unk(0x2000) && (res.m3C & 2) == 2) {
-        CharaTask* target = ((CollOwner_unk*)res.m38)->m0C;
+        CharaTask* target = (CharaTask*)res.m38->m0C; // inferred: owner of the hit collision
         if (target != vf24()) {
             hit = 0;
         }
@@ -791,7 +785,7 @@ void Bullet::fn_80110858(atn::ColliResult_unk* res) {
             }
         }
     }
-    if (lbl_8087F498 != 0 && rand() % 2 == 0 && m68->m04 >= 0x148 && m68->m04 <= 0x14A && lbl_8087F430 != 0 &&
+    if (lbl_8087F498 != 0 && rand() % 2 == 0 && m68->mId >= 0x148 && m68->mId <= 0x14A && lbl_8087F430 != 0 &&
         !lbl_8087F430->fn_80375184() && m88 != 0) {
         atn::FixedArray_unk<CharaTask*, 16> near;
         for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {

@@ -37,10 +37,7 @@ class EffectManager;
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
 extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int arg); // inferred: stops the sound
-struct Color4f_unk {
-    Color4f_unk() {}
-    float r, g, b, a;
-};
+#include "math/Color4f_unk.h"
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
                             int arg8, int arg9, float scale);
@@ -61,21 +58,7 @@ extern "C" CrabSkill_unk* fn_8059B66C(void* mgr, HitInfo_unk* skill, CharaTask* 
 // game/Em002Skelton.cpp
 struct HitParam_unk;
 extern "C" HitParam_unk lbl_807C6B90;
-struct CrabDamage_unk {
-    CrabDamage_unk() : m00(0), m04(0), m08(0), m0C(0), m10(0), m14(-1) {
-        mFlags31_28 = 0;
-        m18 = -1;
-    }
-    int m00;
-    int m04;
-    int m08;
-    int m0C;
-    int m10;
-    int m14;
-    int m18;
-    unsigned int mFlags31_28 : 4;
-    unsigned int mFlags27_0 : 28;
-};
+#include "game/CrabDamage_unk.h"
 extern "C" void fn_80040B40(CrabDamage_unk* result, HitInfo_unk* data, CharaStatus* status, CharaStatus* owner,
                             unsigned int flags, const HitParam_unk* param); // inferred: applies the skill
 // inferred: the tutorial request is the GameUIElem1C_unk of the HUD (GameUI::m764)
@@ -367,7 +350,7 @@ void Em308InvertCrab::vf10() {
     }
     if ((m157C & 8) == 8 && !mStatus.IsState_unk(0x20) && fn_802F2C50() &&
         lbl_8087F9E8->fn_8059C6DC(m1550, this) == 0) {
-        if ((unsigned char)(m1550->m01 - 4) <= 2) {
+        if ((unsigned char)(m1550->mKind - 4) <= 2) {
             fn_8059B66C(lbl_8087F9E8, m1550, this, this, &mPos, &mRot, boost::function<void(CrabSkill_unk*)>(),
                         1.0f);
         } else {
@@ -470,9 +453,8 @@ int Em308InvertCrab::fn_802F2C50() {
 // NONMATCHING: 98.80% - r5/r6 of the down test and of the direction temporaries, stack slots of the two
 // vectors (~10 forms)
 // inferred: the crab only takes knockback while it is down or from behind (guard angle m152C)
-void Em308InvertCrab::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
-    if (msg->mData->m04 != 0xD1 && m58C - 14U <= 4) {
+void Em308InvertCrab::vf3C(HitMsg_unk* msg, int) {
+    if (msg->mData->mId != 0xD1 && m58C - 14U <= 4) {
         msg->m68 = 0;
         msg->m8C = 0;
         msg->m84 = 1;
@@ -483,14 +465,14 @@ void Em308InvertCrab::vf3C(HitInfo_unk* hit, int) {
         if (m58C == 8) {
             msg->m10 = lbl_807C7030;
         }
-        if (!(atn::Abs_unk(m152C) < 1.1920929e-7f) && msg->mData->m04 != 0xD1) {
+        if (!(atn::Abs_unk(m152C) < 1.1920929e-7f) && msg->mData->mId != 0xD1) {
             atn::Vector3 dir;
             dir = msg->m1C - mPos;
             PSVECNormalize(&dir, &dir);
             if (m58C == 8) {
                 dir *= -1.0f;
             }
-            if (msg->mData->m01 != 1) {
+            if (msg->mData->mKind != 1) {
                 atn::Vector3 front(0.0f, 0.0f, 1.0f);
                 Mtx m;
                 PSMTXRotRad(m, 'y', mRot.y);
@@ -508,13 +490,12 @@ void Em308InvertCrab::vf3C(HitInfo_unk* hit, int) {
         fn_800CB5C8(&m1514, 0, 0);
     }
     fn_80151448(msg);
-    vf40(hit);
+    vf40(msg);
 }
 
 // inferred: dead with the skill 0xD1 (needle): state 17 (motion 0x14C) if m15D0, else fn_802F66CC; with
 // another attack: state 14 (motion 0x14)
-void Em308InvertCrab::vf40(HitInfo_unk* hit) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em308InvertCrab::vf40(HitMsg_unk* msg) {
     m1554++;
     if (m55C == 6 && m560 - 22U <= 1) {
         m58C = 6;
@@ -524,7 +505,7 @@ void Em308InvertCrab::vf40(HitInfo_unk* hit) {
         fn_800CB5C8(&m1514, 15, 0);
     }
     if ((mStatus.m0C & 0x20) == 0x20) {
-        if (msg->mData->m04 != 0xD1) {
+        if (msg->mData->mId != 0xD1) {
             mStatus.fn_8013322C(0x20);
             mStatus.m04 = 1.0f;
             m1590 = 0;

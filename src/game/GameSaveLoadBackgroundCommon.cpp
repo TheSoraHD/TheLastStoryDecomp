@@ -1,3 +1,4 @@
+#include "sdk/nand.h"
 #include "game/GameConfig_unk.h"
 #include "game/GameSaveLoadBackgroundCommon.h"
 #include "atn/Memory.h"
@@ -8,19 +9,13 @@ extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 extern "C" int sprintf(char* dst, const char* fmt, ...);
 
 // inferred: NAND file info (0xA0 bytes reserved on the stack)
-struct NandFileInfo_unk {
-    unsigned char m00[0xA0];
-};
-struct NandStatus_unk {
-    unsigned char m00[0x8];
-};
 extern "C" int NANDGetHomeDir(char* out);
-extern "C" int NANDGetStatus(const char* path, NandStatus_unk* stat);
-extern "C" int NANDSeek(NandFileInfo_unk* info, int offset, int whence);
-extern "C" int NANDRead(NandFileInfo_unk* info, void* buf, unsigned int len);
+extern "C" int NANDGetStatus(const char* path, NANDStatus* stat);
+extern "C" int NANDSeek(NANDFileInfo* info, int offset, int whence);
+extern "C" int NANDRead(NANDFileInfo* info, void* buf, unsigned int len);
 // inferred: NANDSafeOpen / NANDSafeClose
-extern "C" int NANDSimpleSafeOpen(const char* path, NandFileInfo_unk* info, unsigned char mode, void* buf, unsigned int len);
-extern "C" int NANDSimpleSafeClose(NandFileInfo_unk* info);
+extern "C" int NANDSimpleSafeOpen(const char* path, NANDFileInfo* info, unsigned char mode, void* buf, unsigned int len);
+extern "C" int NANDSimpleSafeClose(NANDFileInfo* info);
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" int lbl_8087DCC8; // inferred: some slot after the first one is used

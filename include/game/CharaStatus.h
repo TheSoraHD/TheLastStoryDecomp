@@ -3,6 +3,7 @@
 
 #include "math/Vec.h"
 #include "game/CharaSub_unk.h"
+#include "db/ArmsCond_unk.h"
 
 #include "std/new.h"
 #include "atn/FixedArrayBase_unk.h"
@@ -177,9 +178,7 @@ struct CharaParam_unk {
     int m94;
     int m98;
     int m9C;
-    // inferred: equipment letter at 0xA8 (fn_8020DB18, game/CosEditPalette_unk.cpp); kept inside the
-    // byte array: an int member changes the copies of this block in CharaStatus::fn_8012B3E8
-    int GetLetter_unk() const { return *(const int*)&mA0[0xA8 - 0xA0]; }
+    // inferred: kept as bytes: an int member changes the copies of this block in CharaStatus::fn_8012B3E8
     unsigned char mA0[0xC0 - 0xA0];
 };
 
@@ -194,39 +193,56 @@ struct CharaStatusPair_unk {
 };
 
 struct OptionParts_unk;
+struct StatusParam_unk; // db/StatusParam_unk.h
 
 namespace chr {
-// inferred: data of an equipped part (CharaPart_unk::m274): starts with the parameters it adds
-// (fn_8012B988); mF0 is tested by UpdatePartFlag_unk
-struct CharaPartData_unk {
-    CharaParam_unk mParam;
-    unsigned char mC0[0xF0 - 0xC0];
-    int mF0;
-};
-
 // inferred: equipment object (CharaTask::m680[]): chr/CharaEquip_unk.h
 struct CharaEquip_unk;
 
-// inferred: character data pointed to by CharaTask::m5C; starts with the base parameters copied
-// into CharaStatusBase::mParamA (fn_8012B3E8). Name invented.
+// inferred: one row of /boot/chara_param.csv (0x13C bytes; db/CharaParam_unk.cpp builds them and fn_8020A81C/
+// fn_8020A888 return them): the character data pointed to by CharaTask::m5C; starts with the base parameters
+// copied into CharaStatusBase::mParamA (fn_8012B3E8). Name invented.
 struct CharaData_unk {
+    // inferred: weak copy 0x8020A3EC (the array new of db/CharaParam_unk.cpp)
+    CharaData_unk() : mHash(0), mC4(0), mC8(6), mCC(0), mD0(0) {
+        m120[0] = 0;
+        m120[1] = 0;
+        m120[2] = 0;
+        m120[3] = 0;
+        m124 = 100.0f;
+        m128 = 100;
+        m12C = 0;
+        m130 = 0;
+        m134 = 1.0f;
+        m138 = 1.0f;
+        memset(mD4, 0, sizeof(mD4));
+        memset(mD8, 0, sizeof(mD8));
+        memset(m108, 0, sizeof(m108));
+        for (int i = 0; i < 4; i++) {
+            memset(&mE8[i], 0, sizeof(mE8[i]));
+        }
+    }
+
     CharaParam_unk mParam; // 0x00
-    int mC0;
+    unsigned int mHash; // 0xC0: inferred: hash of the name (fn_800DC6B4)
     int mC4;
     int mC8; // inferred: passed to fn_8020FCE8 and fn_8012C6D4
     int mCC;
     int mD0; // inferred: gimmick created by the EnemyTask constructor when > 0 (passed to its vf68)
-    signed char mD4[4]; // inferred: passed with mD8 to CharaTask::fn_8014F2B4 by the BattleCharaTask constructor
-    int mD8[4];
+    signed char mD4[4]; // inferred: weapon kinds ("ws" 0, "wg" 1, other 2, none 3); passed with mD8 to
+                        // CharaTask::fn_8014F2B4 by the BattleCharaTask constructor
+    int mD8[4];         // inferred: weapon numbers
     ::CharaStatusPair_unk mE8[4]; // inferred: added to CharaStatus::m2CC on load (fn_8013655C)
     int m108[5];                  // inferred: passed to CharaTask::fn_8014FF9C on load
     int m11C;
-    unsigned char m120[0x122 - 0x120];
-    signed char m122;
-    unsigned char m123[0x134 - 0x123];
+    signed char m120[4]; // inferred: indices in the kind tables (Arms.cpp and GameUI test [2])
+    float m124;
+    int m128;
+    int m12C;
+    int m130;
     float m134; // inferred: copied to CharaTask::m568 by the constructor
-};
-} // namespace chr
+    float m138;
+};} // namespace chr
 
 // inferred: block of CharaStatusBase cleared with memset (0x1A8, 0x7C bytes); name invented
 // inferred: last 0x28 bytes of CharaStatusData_unk: copied as one block in 8-byte pairs (GameTask::fn_80367A40,
@@ -301,23 +317,15 @@ public:
     unsigned char m232[0x240 - 0x232];
 };
 
-// inferred: 20-byte entry of the first table in CharaStatus (id at 0, value at 4, sub id at 8)
-struct CharaStatusEntry_unk {
-    CharaStatusEntry_unk() : mId(0), mValue(0), mSub(0), m0C(0), m10(0) {}
-    int mId;
-    int mValue;
-    int mSub;
-    int m0C;
-    int m10;
-};
+// inferred: 20-byte entry of the first table in CharaStatus (id at 0, value at 4, sub id at 8): db/ArmsCond_unk.h
 
 // inferred: 20-byte entry of the second table; points to an entry of the first kind
 struct CharaStatusRef_unk {
     CharaStatusRef_unk() : mEntry(0), m04(0), m08(0), m0C(-1), m10(0) {}
     // inferred: game/DamageCalc_unk.cpp (fn_8003EA3C) builds the references in temporaries
-    CharaStatusRef_unk(CharaStatusEntry_unk* entry, unsigned int key, CharaTask* chara, int time, int arg)
+    CharaStatusRef_unk(ArmsCond_unk* entry, unsigned int key, CharaTask* chara, int time, int arg)
         : mEntry(entry), m04(key), m08(chara), m0C(time), m10(arg) {}
-    CharaStatusEntry_unk* mEntry;
+    ArmsCond_unk* mEntry;
     unsigned int m04;
     CharaTask* m08; // inferred: compared with CharaStatus::mChara (fn_8013407C)
     int m0C;
@@ -398,7 +406,7 @@ public:
     void fn_8012DF7C(int damage, unsigned int flags, HitInfo_unk* hit);
     int fn_8012F440(int flags, int power, int remove, int damage, int strong, int both, int effect);
     void ApplyRates_unk(HitInfo_unk* hit);
-    void fn_801342D0(const struct StatusItem_unk* item, int stat);
+    void fn_801342D0(const struct ItemParamEntry_unk* item, int stat); // inferred: item that raises a stat (mB4, mB8)
     int fn_80133BD8(int force) const; // inferred: level of the character
     void ClearBit_unk(int bit);
     int fn_8012E534();
@@ -406,7 +414,7 @@ public:
     int fn_8012F3D8();
     void fn_8013310C(unsigned int flags, int both);
     int fn_801333A4(unsigned int mask);
-    CharaStatusEntry_unk* fn_80133EE8(int id);
+    ArmsCond_unk* fn_80133EE8(int id);
     int fn_80133F18(int id, int sub);
     int fn_80133F6C(int id, int sub);
     CharaStatusRef_unk* fn_80134134(int id);
@@ -428,11 +436,11 @@ public:
     void fn_80133E24(int id, int sub);
     void fn_80133FBC(const CharaStatusRef_unk& ref, int replace);
     void fn_8013407C();
-    void fn_8012D628(CharaParam_unk* dst, const CharaParam_unk* src);
+    void fn_8012D628(CharaParam_unk* dst, const StatusParam_unk* src);
     void fn_80133130(unsigned int flags, int value, int both);
     void fn_801333E4();
     void fn_8013459C();
-    void fn_8012D714(CharaParam_unk* dst, const CharaParam_unk* a, const CharaParam_unk* b);
+    void fn_8012D714(CharaParam_unk* dst, const StatusParam_unk* a, const StatusParam_unk* b);
     void fn_8012F034(float amount);
     void fn_8013322C(unsigned int flags);
     // inferred: no longer defined (fn_8013322C is auto-inlined instead); the declaration stays so that the
@@ -456,7 +464,7 @@ public:
     float m2F8;
     float m2FC;
     int m300;
-    FixedArray_unk<CharaStatusEntry_unk, 6> mEntries; // 0x304
+    FixedArray_unk<ArmsCond_unk, 6> mEntries; // 0x304
     FixedArray_unk<CharaStatusRef_unk, 8> mRefs;      // 0x380
     int m424; // inferred: value picked at random by fn_8013459C
     float m428;

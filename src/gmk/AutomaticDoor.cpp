@@ -23,10 +23,7 @@ extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" void PSMTXInverse(const Mtx src, Mtx inv);
 extern "C" void PSMTXTranspose(const Mtx src, Mtx dst);
 
-struct Color4f_unk {
-    Color4f_unk() {}
-    float r, g, b, a;
-};
+#include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
@@ -35,13 +32,7 @@ extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int ar
 extern "C" void fn_80232B7C(void* owner, int arg);
 extern "C" GameConfig_unk* lbl_8087F0A8;
 
-// inferred: camera owned by a model (as in game/CharaTask.cpp)
-struct ModelCamera_unk {
-    ModelCamera_unk() : m00(0) {}
-    int m00;
-    void* m04;
-    Camera_unk mCamera; // 0x08
-};
+#include "atn/ModelCamera_unk.h"
 // inferred: inlined (its literals are @STRING@ objects in .sdata, shared with game/CharaTask.cpp)
 inline void CreateCamera_unk(atn::Model* model) {
     model->m208.reset(new ((MemoryTag)6, "", "", 0) ModelCamera_unk());
@@ -107,7 +98,7 @@ AutomaticDoor::~AutomaticDoor() {
 static inline int IsTextureReady_unk(atn::Texture_unk& tex) {
     int ready = 0;
     if (tex.mImage != 0 ||
-        (((GimmickUvOwner_unk*)&tex)->fn_800D59B8() == 0 && ((atn::LoadHandle*)&tex.m20)->fn_80473EFC() == 3)) {
+        (tex.fn_800D59B8() == 0 && ((atn::LoadHandle*)&tex.m20)->fn_80473EFC() == 3)) {
         ready = 1;
     }
     return ready;
@@ -367,7 +358,7 @@ int AutomaticDoor::vf1C() {
     if (mColliClose.fn_800580BC() != 0 || mColliOpen.fn_800580BC() != 0) {
         return 1;
     }
-    if (((GimmickUvOwner_unk*)&mTexture)->fn_800D59B8() != 0) {
+    if (mTexture.fn_800D59B8() != 0) {
         return 1;
     }
     for (int i = 0; i < 3; i++) {

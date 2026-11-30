@@ -25,7 +25,7 @@ public:
     virtual int vf0C();                                       // 0x80334E74
     virtual void vf10();                                      // 0x80335374
     virtual void vf30(void* menu);                            // 0x80338568
-    virtual void vf40(HitInfo_unk* hit);                      // 0x80335788
+    virtual void vf40(HitMsg_unk* hit);                      // 0x80335788
     virtual int vf4C(void* attacker, HitInfo_unk* hit, int arg, const atn::Vector3* dir); // 0x803386FC
     virtual int vfA8(int kind);                               // 0x80338770
     virtual void vfFC();                                      // 0x80335940

@@ -127,13 +127,6 @@ struct GimmickUvTable_unk {
     int mCount;                  // 0x28
     GimmickUvEntry_unk* mEntries; // 0x2C
 };
-// inferred: owner of the UV animation (atn::Task-like: fn_800D59B8, loader at +0x20)
-struct GimmickUvOwner_unk {
-    int fn_800D59B8();
-    unsigned char m00[0x20];
-    atn::LH_Binary mLoader; // 0x20: inferred type
-    int m28;
-};
 
 // inferred: message passed to GimmickCommon::vf40 (same layout as chr::BreakMsg_unk)
 struct GimmickMsg_unk {
@@ -216,7 +209,7 @@ public:
     void fn_803ED774(atn::Model* model);                 // inferred: debug draw
     void fn_803ED8D8(GimmickCommon* gimmick);           // inferred: appends to the m5C list
     void fn_803ED8F4(GimmickCommon* gimmick);           // inferred: removes from the m5C list
-    void fn_803EDB0C(GimmickUvOwner_unk* owner, GimmickUvTable_unk* table);
+    void fn_803EDB0C(atn::Texture* owner, GimmickUvTable_unk* table);
     void fn_803EDB18(atn::Model* model);                 // inferred: UV scroll
     void fn_803EDCF4();                                 // inferred: debug draw
     // inferred: accessors of m54 and m9C; copies at 0x8013A184/0x8013A18C in game/CharaTask (called on
@@ -239,7 +232,7 @@ public:
     int m9C;           // inferred: shown
     int mA0;
     int mA4;
-    GimmickUvOwner_unk* mA8;
+    atn::Texture* mA8;
     GimmickUvTable_unk* mAC;
     GimmickCommonB0_unk mB0;
     GimmickStateCommand* mE4;

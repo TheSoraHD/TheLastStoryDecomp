@@ -10,7 +10,7 @@
 
 extern "C" void fn_8046D1EC(char* out, const char* path); // inferred: builds the full path
 extern "C" void fn_8006A950(char* path);                  // inferred: path normalisation
-extern "C" void fn_8006B404(char* path);
+extern "C" char* fn_8006B404(char* path);
 extern "C" unsigned int fn_800DC6B4(const char* s);       // inferred: string hash
 
 namespace atn {

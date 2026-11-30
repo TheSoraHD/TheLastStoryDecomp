@@ -31,14 +31,7 @@ extern "C" int strcmp(const char* a, const char* b);
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 
 // inferred: node pose (as in game/Em403WarLion.cpp)
-namespace atn {
-struct MotionBuffer {
-    unsigned int m00;
-    Vector3 m04;
-    Quaternion_unk m10;
-    Vector3 m20;
-};
-} // namespace atn
+#include "atn/MotionBuffer.h"
 extern "C" void C_QUATRotAxisRad(atn::Quaternion_unk* q, const atn::Vector3* axis, float rad); // inferred: C_QUATRotAxisRad
 
 // inferred: node callbacks of the model (as in game/Em403WarLion.cpp)
@@ -190,8 +183,7 @@ void QuadrupedTask::vf14() {
     }
 }
 
-void QuadrupedTask::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void QuadrupedTask::vf3C(HitMsg_unk* msg, int) {
     fn_80151448(msg);
     m638 = 0;
     if ((mStatus.m0C & 0x20) == 0x20) {

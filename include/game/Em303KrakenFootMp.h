@@ -21,8 +21,8 @@ public:
     virtual void vf10();
     virtual void vf14();
     virtual void vf24();
-    virtual void vf3C(HitInfo_unk* hit, int);
-    virtual void vf40(HitInfo_unk* hit);
+    virtual void vf3C(HitMsg_unk* hit, int);
+    virtual void vf40(HitMsg_unk* hit);
     virtual void vf54();
     virtual void vf80(const atn::Vector3& pos, const atn::Vector3& offset);
     virtual void vfEC();

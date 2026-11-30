@@ -119,12 +119,11 @@ int Em006DarkMaster::vf10C(HitMsg_unk* msg) {
     msg->m68 = 0;
     msg->m8C = 0;
     msg->m84 = 2;
-    vf40((HitInfo_unk*)msg);
+    vf40(msg);
     return 0;
 }
 
-void Em006DarkMaster::vf40(HitInfo_unk* hit) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em006DarkMaster::vf40(HitMsg_unk* msg) {
     if ((mStatus.m0C & 0x20) == 0x20) {
         vf100(2);
         return;

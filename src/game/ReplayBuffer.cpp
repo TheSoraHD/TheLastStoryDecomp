@@ -1,3 +1,4 @@
+#include "atn/EfpData_unk.h"
 #include "atn/RenderSetting_unk.h"
 #include "game/ReplayBuffer.h"
 #include "math/Vec.h"
@@ -1234,22 +1235,12 @@ void ReplayBuffer::fn_80570A64() {
     m4517C = 0;
 }
 
-// inferred: emitters of an efp resource (atn::EfpFile::mResource; 0x54 bytes each, the owner of the
-// effects at 0x48); names invented
-struct EfpEmitter_unk {
-    unsigned char m00[0x48];
-    unsigned char m48[0x54 - 0x48];
-};
-struct EfpRes_unk {
-    unsigned int mCount;
-    EfpEmitter_unk* mItems;
-};
 
 // inferred: removes the effect events of an emitter (name invented)
-inline void RemoveEffects_unk(atn::FixedArray_unk<ReplayEffectEntry_unk*, 512>& effects, EfpEmitter_unk* emitter) {
+inline void RemoveEffects_unk(atn::FixedArray_unk<ReplayEffectEntry_unk*, 512>& effects, EfpElem_unk* emitter) {
     ReplayEffectEntry_unk** it = effects.begin();
     while (it != effects.end()) {
-        if ((*it)->mEvent.mRes == emitter->m48) {
+        if ((*it)->mEvent.mRes == &emitter->mLoader) {
             effects.erase(it);
         } else {
             it++;
@@ -1262,9 +1253,9 @@ inline void RemoveEffects_unk(atn::FixedArray_unk<ReplayEffectEntry_unk*, 512>& 
 // (r10/r11/r12) and the original loads the resource before saving r31 (tried the declaration orders, an
 // early return, the whole loop in an inline, the helper with a pointer or the owner)
 void ReplayBuffer::fn_80570A74(atn::EfpFile* efp) {
-    if (EfpRes_unk* res = (EfpRes_unk*)efp->mResource) {
+    if (EfpData_unk* res = efp->mResource) {
         for (unsigned int i = 0; i < res->mCount; i++) {
-            RemoveEffects_unk(mEffects, &res->mItems[i]);
+            RemoveEffects_unk(mEffects, &res->mElems[i]);
         }
     }
 }

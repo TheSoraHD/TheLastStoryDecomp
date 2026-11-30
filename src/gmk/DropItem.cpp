@@ -58,13 +58,9 @@ extern "C" int fn_8004ECC0(void* world, atn::Vector3* hit, const atn::Vector3& f
                            unsigned int flags, void* arg5, int arg6);
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-struct DropArenaSlot_unk {
-    int mId;
-    int mArg;
-};
 extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
 extern "C" int fn_804F5E38(MP::Manager2* arena, unsigned char id);
-extern "C" DropArenaSlot_unk* fn_804F5B08(MP::Manager2* arena, unsigned char id);
+extern "C" PPRequestData_unk* fn_804F5B08(MP::Manager2* arena, unsigned char id); // inferred: reply to a request
 extern "C" void fn_804F5C9C(MP::Manager2* arena, unsigned char id);
 extern "C" void fn_804DB1C4(MP::Manager2* arena, PlayerTask* player, int count);
 extern "C" GameConfig_unk* lbl_8087F0A8;
@@ -368,8 +364,8 @@ void DropItem::vf10() {
             if (state == 0) {
                 done = 0;
             } else if (state == 1) {
-                DropArenaSlot_unk* slot = fn_804F5B08(lbl_8087F610, m2A0);
-                if (slot != 0 && slot->mId == mId && slot->mArg == m4C) {
+                PPRequestData_unk* slot = fn_804F5B08(lbl_8087F610, m2A0);
+                if (slot != 0 && slot->m00 == mId && slot->m04 == m4C) {
                     if (mData != 0) {
                         mSlot.fn_8044F14C();
                     }

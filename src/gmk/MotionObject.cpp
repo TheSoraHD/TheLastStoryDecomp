@@ -18,10 +18,7 @@ extern "C" char lbl_8087D710[2]; // inferred: " " (field separators of the tab C
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 
-struct Color4f_unk {
-    Color4f_unk() {}
-    float r, g, b, a;
-};
+#include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
@@ -450,7 +447,7 @@ int MotionObject::vf44(GimmickHitMsg_unk* msg) {
         if (hit->mSkill == 0) {
             return 0;
         }
-        if (hit->mSkill->m04 != 0xCD && hit->mSkill->m04 != 2000) {
+        if (hit->mSkill->mId != 0xCD && hit->mSkill->mId != 2000) {
             return 0;
         }
     }

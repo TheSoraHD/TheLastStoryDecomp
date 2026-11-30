@@ -5,6 +5,7 @@
 #include "atn/Memory.h"
 #include "atn/Csv.h"
 #include "game/CharaTask.h"
+#include "game/HitInfo_unk.h"
 #include "game/EnemyManager.h"
 #include "game/EnemyTask.h"
 #include "game/NpcManager.h"
@@ -30,10 +31,7 @@ extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 // inferred: field (lbl_8087F430); class unknown
 extern "C" GameTask* lbl_8087F430;
-struct Color4f_unk {
-    Color4f_unk(float r, float g, float b, float a) : r(r), g(g), b(b), a(a) {}
-    float r, g, b, a;
-};
+#include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
@@ -43,13 +41,6 @@ extern "C" void fn_80232B7C(void* owner, int arg);
 class BattleTask;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet data by id
-// inferred: bullet that hit the object (GimmickHitMsg_unk + 0x2C; names invented)
-struct WaitHitBullet_unk {
-    unsigned char m00[0x04];
-    int mId;  // 0x04: inferred: bullet id
-    unsigned char m08[0x3C - 0x08];
-    int mPower; // 0x3C
-};
 // inferred: clamps (MAX/MIN macros: the value is computed again; names invented)
 #define Max_unk(a, b) ((a) > (b) ? (a) : (b))
 #define Min_unk(a, b) ((a) < (b) ? (a) : (b))
@@ -475,8 +466,8 @@ int WaitObject::vf44(GimmickHitMsg_unk* msg) {
         if (t->mState != StateOf_unk(this) || t->mType != 5 || GetColli_unk(StateOf_unk(this)) == 0) {
             continue;
         }
-        WaitHitBullet_unk* hit = (WaitHitBullet_unk*)msg->mSkill;
-        if (hit == 0 || (float)hit->mPower < ((WaitArea_unk*)t->m08)->mRadius) {
+        HitInfo_unk* hit = msg->mSkill;
+        if (hit == 0 || (float)hit->m3C < ((WaitArea_unk*)t->m08)->mRadius) {
             continue;
         }
         BattleTask* mgr = lbl_8087F048;

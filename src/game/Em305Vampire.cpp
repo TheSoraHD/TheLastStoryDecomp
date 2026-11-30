@@ -28,10 +28,7 @@ class EffectManager;
 }
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
-struct Color4f_unk {
-    Color4f_unk() {}
-    float r, g, b, a;
-};
+#include "math/Color4f_unk.h"
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
                             int arg8, int arg9, float scale);
@@ -364,14 +361,13 @@ inline void SetSeg_unk(atn::ColliCapsule& c, const atn::Vector3& a, const atn::V
 }
 
 // inferred: reaction to the hit (0x134: silver arrow, 0x1791: stun)
-void Em305Vampire::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
-    if (msg->mData->m04 == 10000) {
+void Em305Vampire::vf3C(HitMsg_unk* msg, int) {
+    if (msg->mData->mId == 10000) {
         fn_80151448(msg);
-        vf40(hit);
+        vf40(msg);
         return;
     }
-    if (m1524 <= 0 && msg->mData->m04 != 0x134) {
+    if (m1524 <= 0 && msg->mData->mId != 0x134) {
         msg->m68 = 0;
         msg->m88 = msg->mData->mC4;
         msg->m84 = 1;
@@ -392,7 +388,7 @@ void Em305Vampire::vf3C(HitInfo_unk* hit, int) {
     if (m58C == 15) {
         msg->m0C |= 0x80;
     }
-    if (msg->mData->m04 == 0x134) {
+    if (msg->mData->mId == 0x134) {
         if (m153C == 0) {
             lbl_8087F430->fn_80370AE4(4, 2);
             m153C = 1;
@@ -402,7 +398,7 @@ void Em305Vampire::vf3C(HitInfo_unk* hit, int) {
         msg->m0C |= 0x800;
     }
     fn_80151448(msg);
-    vf40(hit);
+    vf40(msg);
 }
 
 inline void Em305Vampire::StartWeaken_unk() {
@@ -442,9 +438,8 @@ inline void Em305Vampire::StartStun_unk() {
     mgr->fn_80108F38(&pos, 0x80);
 }
 
-void Em305Vampire::vf40(HitInfo_unk* hit) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
-    int id = msg->mData->m04;
+void Em305Vampire::vf40(HitMsg_unk* msg) {
+    int id = msg->mData->mId;
     if (id == 0x134) {
         if (++m1540 >= m1604) {
             StartWeaken_unk();

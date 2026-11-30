@@ -1,3 +1,4 @@
+#include "atn/D2A_Outline_unk.h"
 #include "atn/D2A_Frame.h"
 #include "atn/Color.h"
 #include "atn/DrawHelper.h"
@@ -13,12 +14,6 @@ inline unsigned int fn_ToU8(const float& f) {
 
 // atn::Color4f_unk is atn::Color (atn/Color.h)
 
-// inferred: outline parameters filled by D2A_Common::fn_801ED928 (offset and color)
-struct D2A_Outline_unk {
-    float x;
-    float y;
-    Color4f_unk mColor;
-};
 
 D2A_Frame::D2A_Frame(D2A_Data* owner, unsigned short id) : D2A_Common(owner, id) {
     mType = 2;

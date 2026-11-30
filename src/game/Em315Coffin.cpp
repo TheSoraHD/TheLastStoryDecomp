@@ -42,10 +42,7 @@ extern "C" float fn_802F0988(void* p); // inferred: returns +0x3A4
 extern "C" atn::EffectManager* fn_800F7FA0(); // inferred: returns lbl_8087F3C0
 extern "C" void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int arg); // inferred: fn_80232B7C(owner, arg)
 extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
-struct Color4f_unk {
-    Color4f_unk() {}
-    float r, g, b, a;
-};
+#include "math/Color4f_unk.h"
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
                             int arg8, int arg9, float scale);
@@ -211,7 +208,7 @@ int Em315Coffin::vf10C(HitMsg_unk* msg) {
     return 1;
 }
 
-void Em315Coffin::vf40(HitInfo_unk* hit) {
+void Em315Coffin::vf40(HitMsg_unk* hit) {
     if (m58C == 10) {
         mC58.mC4->fn_8016EB48(0, 0, 0);
         m15E8.Reset_unk();
@@ -454,14 +451,9 @@ inline atn::Matrix3x4& CoffinRotZYX_unk(atn::Matrix3x4& m, const atn::Vector3& r
     return m;
 }
 
-// inferred: segment and radius of a capsule (as in gmk/Cannonball.cpp)
-struct CoffinCapsule_unk {
-    atn::Vector3 m00;
-    atn::Vector3 m0C;
-    float m18; // inferred: radius
-};
-extern "C" inline CoffinCapsule_unk* fn_80315644(atn::ColliCapsule* colli) {
-    return (CoffinCapsule_unk*)&colli->m3C;
+// inferred: the segment and radius of the capsule as a capsule shape (weak copy 0x80315644, as in gmk/Cannonball.cpp)
+extern "C" inline atn::ColliCapsuleShape_unk* fn_80315644(atn::ColliCapsule* colli) {
+    return (atn::ColliCapsuleShape_unk*)&colli->m3C;
 }
 // inferred: sets the owner of the next effects (weak copy; name keeps the address)
 extern "C" inline void fn_8031564C(atn::EffectManager* mgr, int on) {
@@ -584,9 +576,9 @@ void Em315Coffin::vf108() {
                 }
                 if (frame >= 39.0f) {
                     HitInfo_unk* bullet;
-                    CoffinCapsule_unk* capsule = fn_80315644(&mColli);
+                    atn::ColliCapsuleShape_unk* capsule = fn_80315644(&mColli);
                     bullet = fn_80219E6C(m15D8.mId);
-                    fn_8013A194()->fn_800FAB80(this, bullet, m14C8, (atn::Vector3*)capsule, &lbl_807C7030, 0,
+                    fn_8013A194()->fn_800FAB80(this, bullet, m14C8, &capsule->mStart, &lbl_807C7030, 0,
                                 30, -1, -1, 0.0f, 1.0f);
                     m14BC++;
                 }

@@ -4,41 +4,8 @@
 #include "game/GimmickCommon.h"
 #include "atn/Sphere.h"
 #include "atn/ColliBase.h"
+#include "atn/ModelInstance.h"
 
-// inferred: shared data of a model instance (atn/ModelInstance.cpp); only what is used here
-struct InstData_unk {
-    unsigned char m00[0xBC];
-    float mBC; // inferred: set to 2.0f by gmk::Lemon
-};
-
-namespace atn {
-
-// inferred: view of atn::ModelInstance (the class is defined in atn/ModelInstance.cpp); 0x88 bytes
-class ModelInstance {
-public:
-    ModelInstance(InstData_unk* data);
-    virtual ~ModelInstance(); // inferred: virtual (gmk::Leaf deletes its instances through the vtable)
-    void fn_8009E6EC(int arg); // inferred: culling and queueing (callers pass 0 or 1 in r4)
-    void fn_8009EB20();        // inferred: LOD selection
-    void fn_8009EE30(const Matrix3x4& mtx); // inferred: sets the matrix
-
-    InstData_unk* mData; // 0x04
-    Sphere mBound;       // 0x08: inferred: bounding sphere (game/MapPartsLocatorSet::fn_8049B7CC)
-    unsigned char m18[0x30 - 0x18];
-    Matrix3x4 mMtx;      // 0x30
-    unsigned char m60[0x64 - 0x60];
-    void* m64; // inferred: screen data
-    unsigned char m68[0x6C - 0x68];
-    unsigned int m6C; // inferred: draw flags (copied from MapPartsLocatorSet::m10C)
-    float m70; // inferred: LOD distance (game/MapInstance_unk)
-    float m74; // inferred: LOD scale
-    float m78; // inferred: LOD offset
-    void* m7C; // inferred: light map texture (MapPartsLocatorSet::vf0C)
-    Mtx* m80; // inferred: node matrices (set by the swinging map parts, gmk/SwingObject.cpp)
-    unsigned char m84[0x88 - 0x84];
-};
-
-} // namespace atn
 
 namespace gmk {
 

@@ -20,7 +20,7 @@
 
 extern "C" void fn_800874C8(void* group, const char* name, int* value, int arg3, int max, int step, void* func,
                             void* arg);
-extern "C" void* fn_804A7EA4(TownTask* task, const char* path); // inferred: loads a minimap csv
+extern "C" MiniMapTask* fn_804A7EA4(atn::Task* parent, const char* path); // inferred: creates the minimap (game/MiniMapTask.cpp)
 extern "C" GameTask* lbl_8087F430;
 
 TownTask* lbl_8087FA20;

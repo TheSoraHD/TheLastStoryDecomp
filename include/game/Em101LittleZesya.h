@@ -28,8 +28,8 @@ public:
     virtual ~Em101LittleZesya();
     virtual int vf0C();
     virtual void vf10();
-    virtual void vf3C(HitInfo_unk* hit, int);
-    virtual void vf40(HitInfo_unk* hit);
+    virtual void vf3C(HitMsg_unk* hit, int);
+    virtual void vf40(HitMsg_unk* hit);
 
     void fn_8025CFF4(); // inferred: reads the data file
     void fn_8025D7B0(); // inferred: runs the state machine

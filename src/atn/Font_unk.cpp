@@ -160,7 +160,7 @@ extern "C" int fn_8006D3F8(Font_unk* self) {
     }
     for (int style = 0; style < 2; style++) {
         for (int size = 1; size < 4; size++) {
-            if (((GimmickUvOwner_unk*)&self->mTextures[1][style][size])->fn_800D59B8()) {
+            if (self->mTextures[1][style][size].fn_800D59B8()) {
                 return 1;
             }
             if (self->mBinaries[1][style][size].fn_80473F50()) {

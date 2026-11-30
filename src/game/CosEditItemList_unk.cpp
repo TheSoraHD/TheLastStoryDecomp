@@ -860,13 +860,6 @@ void CosEditProtector::fn_801D94D0() {
 
 extern "C" int fn_80219544(int member); // inferred: character id of a party member
 
-// inferred: equipment data (only the kind and the name are read)
-struct CosEditEquip_unk {
-    unsigned char m00[0x78];
-    int mKind;            // 0x78: inferred: 1 and 3 use the second slot
-    unsigned char m7C[0x80 - 0x7C];
-    const wchar_t* mName; // 0x80
-};
 extern "C" void fn_8044441C(Inventory* inv, int id, int num); // inferred: removes items
 
 // inferred: equips the equipment entry on the member (a: puts the old one back in the inventory, b:
@@ -878,7 +871,7 @@ int CosEditProtector::fn_801DC42C(int member, CharaTask* chara, CosEditItem_unk*
     if (e != 0 && e->mIndex >= 0) {
         Inventory::Equip_unk* equip = &Inventory::instance_->mEquip[member];
         int slot = 0;
-        int kind = ((CosEditEquip_unk*)e->mItem)->mKind;
+        int kind = ((EquipParamEntry_unk*)e->mItem)->mKind;
         if (kind == 1 || kind == 3) {
             slot = 1;
         }
@@ -1030,19 +1023,19 @@ void* CosEditProtector::fn_801DC9A4(void* priorities, void* a, void* b) {
             break;
         case 6: {
             int kind = c->mValue;
-            CosEditStat_unk* ea = 0;
-            if (ga->mE4[0].m00 == kind && ga->mE4[0].m04 > 0) {
-                ea = (CosEditStat_unk*)&ga->mE4[0];
+            ArmsCond_unk* ea = 0;
+            if (ga->mE4[0].mId == kind && ga->mE4[0].mValue > 0) {
+                ea = &ga->mE4[0];
             }
-            if (ga->mE4[1].m00 == kind && ga->mE4[1].m04 > 0) {
-                ea = (CosEditStat_unk*)&ga->mE4[1];
+            if (ga->mE4[1].mId == kind && ga->mE4[1].mValue > 0) {
+                ea = &ga->mE4[1];
             }
-            CosEditStat_unk* eb = 0;
-            if (gb->mE4[0].m00 == kind && gb->mE4[0].m04 > 0) {
-                eb = (CosEditStat_unk*)&gb->mE4[0];
+            ArmsCond_unk* eb = 0;
+            if (gb->mE4[0].mId == kind && gb->mE4[0].mValue > 0) {
+                eb = &gb->mE4[0];
             }
-            if (gb->mE4[1].m00 == kind && gb->mE4[1].m04 > 0) {
-                eb = (CosEditStat_unk*)&gb->mE4[1];
+            if (gb->mE4[1].mId == kind && gb->mE4[1].mValue > 0) {
+                eb = &gb->mE4[1];
             }
             if (ea != 0 && eb != 0) {
                 if (ea->mValue > eb->mValue) {
@@ -1118,19 +1111,19 @@ void* CosEditProtector::fn_801DCBA8(void* priorities, void* a, void* b) {
             break;
         case 6: {
             int kind = c->mValue;
-            CosEditStat_unk* ea = 0;
-            if (ga->mC4[0].m00 == kind && ga->mC4[0].m04 > 0) {
-                ea = (CosEditStat_unk*)&ga->mC4[0];
+            ArmsCond_unk* ea = 0;
+            if (ga->mC4[0].mId == kind && ga->mC4[0].mValue > 0) {
+                ea = &ga->mC4[0];
             }
-            if (ga->mC4[1].m00 == kind && ga->mC4[1].m04 > 0) {
-                ea = (CosEditStat_unk*)&ga->mC4[1];
+            if (ga->mC4[1].mId == kind && ga->mC4[1].mValue > 0) {
+                ea = &ga->mC4[1];
             }
-            CosEditStat_unk* eb = 0;
-            if (gb->mC4[0].m00 == kind && gb->mC4[0].m04 > 0) {
-                eb = (CosEditStat_unk*)&gb->mC4[0];
+            ArmsCond_unk* eb = 0;
+            if (gb->mC4[0].mId == kind && gb->mC4[0].mValue > 0) {
+                eb = &gb->mC4[0];
             }
-            if (gb->mC4[1].m00 == kind && gb->mC4[1].m04 > 0) {
-                eb = (CosEditStat_unk*)&gb->mC4[1];
+            if (gb->mC4[1].mId == kind && gb->mC4[1].mValue > 0) {
+                eb = &gb->mC4[1];
             }
             if (ea != 0 && eb != 0) {
                 if (ea->mValue > eb->mValue) {
@@ -1627,7 +1620,7 @@ void CosEditProtector::fn_801E6714() {
         if (index >= 0 && index < (int)mB34[m1E4].size()) {
             CosEditItem_unk* e = &mB34[m1E4][index];
             int sub = 0;
-            int kind = ((CosEditEquip_unk*)e->mItem)->mKind;
+            int kind = ((EquipParamEntry_unk*)e->mItem)->mKind;
             if (kind == 1 || kind == 3) {
                 sub = 1;
             }
@@ -1638,7 +1631,7 @@ void CosEditProtector::fn_801E6714() {
             if (data != 0) {
                 task->SetText_unk("item01", data->mName);
             } else if (e->mItem != 0) {
-                task->SetText_unk("item01", ((CosEditEquip_unk*)e->mItem)->mName);
+                task->SetText_unk("item01", ((EquipParamEntry_unk*)e->mItem)->mName);
             }
             SetListUV_unk("iconUv01", task, uv);
             if (e->mOwner >= 0) {

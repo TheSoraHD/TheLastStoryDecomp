@@ -144,7 +144,7 @@ int EnemyQuarkFirst::vf0C() {
     vfFC();
     mStatus.fn_80134674(2);
     mStatus.fn_80134674(3);
-    mStatus.m2CC[3] = CharaStatusPair_unk(m151C->m04);
+    mStatus.m2CC[3] = CharaStatusPair_unk(m151C->mId);
     mStatus.m2FC = 2.0f;
     return 1;
 }
@@ -291,8 +291,7 @@ int EnemyQuarkFirst::vf10C(HitMsg_unk* msg) {
     return 1;
 }
 
-void EnemyQuarkFirst::vf40(HitInfo_unk* hit) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void EnemyQuarkFirst::vf40(HitMsg_unk* msg) {
     if ((mStatus.m0C & 0x20) == 0x20) {
         vf100(2);
         float k = 5.0f;
@@ -341,10 +340,7 @@ class EffectManager;
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
 
-// inferred: hit parameters (lbl_807C6B90, as in game/Em302KrakenMp.cpp); only the default is used
-struct HitParam_unk {
-    int m00[6];
-};
+#include "game/HitParam_unk.h"
 extern "C" HitParam_unk lbl_807C6B90; // inferred: default parameters
 // inferred: damage result of fn_8003EA3C (0x20 bytes, as in game/Em302KrakenMp.cpp); names invented
 struct QuarkDamage_unk {
@@ -361,10 +357,7 @@ struct QuarkDamage_unk {
 };
 extern "C" void fn_8003EA3C(QuarkDamage_unk* result, HitInfo_unk* data, CharaTask* attacker, CharaTask* owner,
                             unsigned int flags, const HitParam_unk* param, int arg, int arg2);
-struct Color4f_unk {
-    Color4f_unk() {}
-    float r, g, b, a;
-};
+#include "math/Color4f_unk.h"
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
                             int arg8, int arg9, float scale);

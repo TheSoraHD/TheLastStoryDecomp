@@ -1,6 +1,7 @@
 #include "game/Input_unk.h"
 #include "atn/RenderManager.h"
 #include "game/SetConfig.h"
+#include "game/GameConfig_unk.h"
 #include "game/CharaManager.h"
 #include "game/CharaTask.h"
 #include "atn/Camera_unk.h"
@@ -23,17 +24,7 @@ extern "C" GameTask* lbl_8087F430;
 extern "C" TacView* lbl_8087F9F8; // inferred: tactics view
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
-// inferred: settings (lbl_8087F0A8), only the members read here
-struct SettingsOpt_unk {
-    unsigned char m00[0x34];
-    int m34;
-    int m38;
-};
-struct Settings_unk {
-    unsigned char m000[0x244];
-    SettingsOpt_unk m244;
-};
-extern "C" Settings_unk* lbl_8087F0A8;
+extern "C" GameConfig_unk* lbl_8087F0A8;
 
 // inferred: part of SetConfig from m24 (mAttackType at 0x04, mDiveType at 0x08, mGatheringType at 0x10)
 struct ControlConfig_unk {
@@ -44,7 +35,7 @@ struct ControlConfig_unk {
     int m10;
 };
 // inferred: part of SetConfig from mShowDialog (mEventSkipType at 0x08)
-struct DialogConfig_unk {
+struct SetConfigDialog_unk {
     int m00;
     int m04;
     int m08;
@@ -55,10 +46,10 @@ extern "C" int fn_801237E0(SetConfig* config);
 inline atn::Camera* atn::RenderManager::fn_800F7258() {
     return &mCamera;
 }
-extern "C" DialogConfig_unk* fn_801237E8(SetConfig* config);
+extern "C" SetConfigDialog_unk* fn_801237E8(SetConfig* config);
 
 // inferred: weak copy of another file
-extern "C" inline Settings_unk* fn_800F52F8() {
+extern "C" inline GameConfig_unk* fn_800F52F8() {
     return lbl_8087F0A8;
 }
 // inferred: weak copies 0x801156BC and 0x801156C4 of Event/Path.cpp
@@ -262,7 +253,7 @@ int Input_unk::fn_80122C70(int action) {
     if (m14[action]) {
         return 0x21;
     }
-    Settings_unk* settings = lbl_8087F0A8;
+    GameConfig_unk* settings = lbl_8087F0A8;
     switch (action) {
     case 0:
         return 4;
@@ -296,7 +287,7 @@ int Input_unk::fn_80122C70(int action) {
         }
         break;
     case 10:
-        return settings->m244.m34 ? 0x21 : 0xE;
+        return settings->mPlayer.m278 ? 0x21 : 0xE;
     case 11:
         return 0xF;
     case 12:
@@ -355,9 +346,9 @@ int Input_unk::fn_80122C70(int action) {
     case 30:
         return GetSetConfig_unk()->mGatheringType == 0 ? 9 : 6;
     case 32:
-        return settings->m244.m38 ? 4 : 0x21;
+        return settings->mPlayer.m27C ? 4 : 0x21;
     case 31:
-        return settings->m244.m38 ? 5 : 4;
+        return settings->mPlayer.m27C ? 5 : 4;
     case 35:
         return 4;
     case 36:
@@ -398,8 +389,8 @@ int Input_unk::fn_80122C70(int action) {
     return 0x21;
 }
 
-extern "C" SettingsOpt_unk* fn_801231B0(Settings_unk* settings) {
-    return &settings->m244;
+extern "C" PlayerConfig_unk* fn_801231B0(GameConfig_unk* settings) {
+    return &settings->mPlayer;
 }
 extern "C" int fn_801231B8(SetConfig* config) {
     return config->mAttackType == 0;
@@ -411,7 +402,7 @@ extern "C" int fn_801231C8(SetConfig* config) {
 // The unsigned range test of actions 39/40 gives the `return 0` before the call. The forms of
 // cases 13 and 18 decide the numbering of the @N constants of the function (objdiff compares them).
 int Input_unk::fn_801231D0(int action) {
-    SettingsOpt_unk* opt = fn_801231B0(fn_800F52F8());
+    PlayerConfig_unk* opt = fn_801231B0(fn_800F52F8());
     switch (action) {
     case 4:
         return fn_80121F08(fn_80122C70(action), 1);
@@ -480,7 +471,7 @@ int Input_unk::fn_801231D0(int action) {
         }
         break;
     case 32:
-        if (opt->m38) {
+        if (opt->m27C) {
             if (!fn_801231B8(GetSetConfig_unk()) && !m14[0x16] && fn_8012216C(fn_80122238(), 1)) {
                 return 1;
             }
@@ -491,7 +482,7 @@ int Input_unk::fn_801231D0(int action) {
             return value > 0.6f;
         }
     case 33:
-        if (opt->m38) {
+        if (opt->m27C) {
             int result;
             if (fn_801231B8(GetSetConfig_unk())) {
                 result = !fn_8012216C(4, 1);
@@ -555,8 +546,8 @@ int Input_unk::fn_801231D0(int action) {
 extern "C" int fn_801237E0(SetConfig* config) {
     return config->mSwingReplay;
 }
-extern "C" DialogConfig_unk* fn_801237E8(SetConfig* config) {
-    return (DialogConfig_unk*)&config->mShowDialog;
+extern "C" SetConfigDialog_unk* fn_801237E8(SetConfig* config) {
+    return (SetConfigDialog_unk*)&config->mShowDialog;
 }
 
 int Input_unk::fn_801237F0(int action) {

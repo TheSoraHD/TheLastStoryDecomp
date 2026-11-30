@@ -1,3 +1,4 @@
+#include "atn/D2A_Outline_unk.h"
 #include "atn/D2A_Texture.h"
 #include "atn/Color.h"
 #include "atn/D2A_Data.h"
@@ -23,9 +24,6 @@ extern "C" std::basic_string<wchar_t> fn_801F0758(void* table, int key);
 extern "C" void fn_801F0364(void* table, int key, int value, int arg);
 extern "C" const float lbl_80882CB4;
 
-struct GimmickUvOwner_unk {
-    int fn_800D59B8();
-};
 
 inline float D2A_DegToRad_unk(float deg) {
     return lbl_80882CB4 * deg;
@@ -182,12 +180,6 @@ void D2A_Texture::vf0C() {
 
 void D2A_Texture::vf14() {}
 
-// atn::Color4f_unk is atn::Color (atn/Color.h)
-struct D2A_Outline_unk {
-    float x;
-    float y;
-    Color4f_unk mColor;
-};
 
 // inferred: copies the animated UV rectangle and scale, applying the element expressions.
 extern "C" void fn_801F9E70(atn::D2A_Texture* texture, float* rect, float* scale) {
@@ -222,11 +214,11 @@ void D2A_Texture::vf18() {
     if (!fn_801EDC78()) {
         return;
     }
-    if (((GimmickUvOwner_unk*)&mTexture0)->fn_800D59B8() != 0) {
+    if (mTexture0.fn_800D59B8() != 0) {
         return;
     }
     if ((m10 & 8) == 8) {
-        if (((GimmickUvOwner_unk*)&mTexture1)->fn_800D59B8() != 0) {
+        if (mTexture1.fn_800D59B8() != 0) {
             return;
         }
     }
@@ -316,11 +308,11 @@ void D2A_Texture::vf18() {
 void D2A_Texture::vf10() {}
 
 int D2A_Texture::vf1C() {
-    if (((GimmickUvOwner_unk*)&mTexture0)->fn_800D59B8() != 0) {
+    if (mTexture0.fn_800D59B8() != 0) {
         return 1;
     }
     if ((m10 & 8) == 8) {
-        if (((GimmickUvOwner_unk*)&mTexture1)->fn_800D59B8() != 0) {
+        if (mTexture1.fn_800D59B8() != 0) {
             return 1;
         }
     }

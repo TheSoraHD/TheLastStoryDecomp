@@ -134,6 +134,6 @@ void LastCocoonChrysalis::vf10() {
 
 void LastCocoonChrysalis::vf14() {}
 
-void LastCocoonChrysalis::vf3C(HitInfo_unk* hit, int) {}
+void LastCocoonChrysalis::vf3C(HitMsg_unk* hit, int) {}
 
-void LastCocoonChrysalis::vf40(HitInfo_unk* hit) {}
+void LastCocoonChrysalis::vf40(HitMsg_unk* hit) {}

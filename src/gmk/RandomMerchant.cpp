@@ -1,3 +1,4 @@
+#include "game/GameMessageList.h"
 #include "gmk/RandomMerchant.h"
 #include "game/GameTask.h"
 #include "game/GameScene.h"
@@ -32,16 +33,6 @@ extern "C" void* fn_8021DE88(int level);                                  // inf
 extern "C" bool fn_8021DECC(void* lot, int* item, int* num, int* price);  // inferred: item of the lot
 typedef ItemParamEntry_unk MerchantItem_unk; // inferred: item definition (db/ItemParam_unk.h)
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
-// inferred: message of the message table (class unknown)
-struct MerchantMsg_unk {
-    int m00;
-    unsigned char m04[0x08 - 0x04];
-    const wchar_t* mFormat; // 0x08
-    int m0C;
-    unsigned char m10[0x30 - 0x10];
-    int m30;
-    int m34;
-};
 extern "C" void itow(int value, wchar_t* buf, int radix);
 extern "C" void fn_800DD8A8(wchar_t* buf, const wchar_t* format, int count, ...); // inferred: formats a message
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
@@ -296,17 +287,17 @@ void RandomMerchant::vf10() {
                 sprintf(buf, "cannot found item %d!", mItemId);
                 lbl_8087EEB8->fn_800697D8(buf);
             }
-            MerchantMsg_unk* msg = (MerchantMsg_unk*)lbl_8087F430->m10D8->fn_803CC6B4(mEntries[mCur].m290);
+            GameMessage* msg = lbl_8087F430->m10D8->fn_803CC6B4(mEntries[mCur].m290);
             wchar_t numText[0x40] = {0};
             wchar_t priceText[0x40] = {0};
             itow(mItemNum, numText, 10);
             itow(mPrice, priceText, 10);
-            fn_800DD8A8(text, msg->mFormat, 3, name, numText, priceText);
+            fn_800DD8A8(text, msg->mText, 3, name, numText, priceText);
             m3070 = text;
             m309C = msg->m34;
             m3098 = msg->m30;
-            m3068 = msg->m00;
-            m3074 = msg->m0C;
+            m3068 = msg->mId;
+            m3074 = msg->mTalker;
             lbl_8087F490->fn_803E3BE8(&m3068, m309C, 7.5f);
             if (lbl_8087F430 != 0) {
                 lbl_8087F430->fn_803750E4(0xDC);

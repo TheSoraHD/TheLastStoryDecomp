@@ -3,6 +3,7 @@
 
 #include "chr/ControlBase.h"
 #include "chr/ControlCdn.h"
+#include "chr/ControlReflectLaser.h"
 #include "atn/SoundRef.h"
 
 class EnemyQuarkStand;
@@ -364,18 +365,6 @@ public:
     atn::Vector3 mDir; // 0x14
 };
 
-// inferred: the player reflects a laser with the shield (never constructed in this file)
-class ControlReflectLaser : public ControlBase {
-public:
-    virtual ~ControlReflectLaser();
-    virtual int vf0C();
-
-    atn::Vector3 mDir;     // 0x08: inferred: direction of the reflected laser
-    atn::Matrix3x4 mMtx;   // 0x14: inferred: matrix of the laser effect
-    unsigned char m44[4];
-    float mLength;         // 0x48
-    int mDone;             // 0x4C
-};
 
 } // namespace chr
 

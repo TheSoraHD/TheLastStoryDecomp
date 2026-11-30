@@ -2,6 +2,9 @@
 #include "MP/Manager2.h"
 #include "db/ChapterList_unk.h"
 #include "game/CharaStatus.h"
+#include "db/WeaponParam_unk.h"
+#include "db/ItemParam_unk.h"
+#include "db/EquipParam_unk.h"
 #include "game/AiTarget.h"
 #include "game/GameTask.h"
 #include "game/Inventory.h"
@@ -135,7 +138,7 @@ void CharaStatus::fn_8012B3E8() {
     ChapterEntry_unk* info = lbl_8087F430 != 0 ? lbl_8087F430->m10D4 : 0;
     int bonus = 0;
     int extra = 0;
-    if (lbl_8087F0A8->m284 != 0 && mChara->mType == 2 && info != 0 && fn_8020FCE8(mChara->m5C->mC8)) {
+    if (lbl_8087F0A8->mPlayer.m284 != 0 && mChara->mType == 2 && info != 0 && fn_8020FCE8(mChara->m5C->mC8)) {
         if (mChara->mFlag22 == 1 || (mChara->m5C->mParam.m9C & 0x20000) == 0x20000) {
             bonus = (int)((float)info->m58 * lbl_8087F0A8->mDifficulty[lbl_8087F0A8->mCurrentLevel].mLevelMulBoss + 0.2f);
             bonus += lbl_8087F0A8->mDifficulty[lbl_8087F0A8->mCurrentLevel].mLevelAddBoss;
@@ -157,7 +160,7 @@ void CharaStatus::fn_8012B3E8() {
     mParamA.m08 += m1A8.m18;
     mParamA.m0C += m1A8.m1C;
     mParamA.m94 += m1A8.m20;
-    if (lbl_8087F0A8->m284 != 0 && mChara->mType == 2 && info != 0 && !fn_8020FCE8(mChara->m5C->mC8)) {
+    if (lbl_8087F0A8->mPlayer.m284 != 0 && mChara->mType == 2 && info != 0 && !fn_8020FCE8(mChara->m5C->mC8)) {
         mParamA.m84 = (int)((float)mParamA.m84 * lbl_8087F0A8->mDifficulty[lbl_8087F0A8->mCurrentLevel].mHPMul + 0.2f);
         mParamA.m84 += lbl_8087F0A8->mDifficulty[lbl_8087F0A8->mCurrentLevel].mHPAdd;
         mParamA.m00 *= lbl_8087F0A8->mDifficulty[lbl_8087F0A8->mCurrentLevel].mAttack;
@@ -194,10 +197,10 @@ void CharaStatus::fn_8012B988() {
     if (kind == 3) {
         chr::CharaPart_unk* partB = mChara->m64C;
         if (partA != 0 && partB != 0) {
-            fn_8012D714(&mParamB, &partA->m274->mParam, &partB->m274->mParam);
+            fn_8012D714(&mParamB, partA->m274, partB->m274);
         }
     } else if (partA != 0) {
-        fn_8012D628(&mParamB, &partA->m274->mParam);
+        fn_8012D628(&mParamB, partA->m274);
     }
     int skip = 0;
     if (lbl_8087F610 != 0 && IsArenaMode_unk(lbl_8087F610->mMode)) {
@@ -474,7 +477,7 @@ void CharaStatus::fn_8012D180() {
     }
 }
 
-void CharaStatus::fn_8012D628(CharaParam_unk* dst, const CharaParam_unk* src) {
+void CharaStatus::fn_8012D628(CharaParam_unk* dst, const StatusParam_unk* src) {
     if (src == 0) {
         return;
     }
@@ -494,7 +497,7 @@ void CharaStatus::fn_8012D628(CharaParam_unk* dst, const CharaParam_unk* src) {
     dst->m34 += src->m34;
 }
 
-void CharaStatus::fn_8012D714(CharaParam_unk* dst, const CharaParam_unk* a, const CharaParam_unk* b) {
+void CharaStatus::fn_8012D714(CharaParam_unk* dst, const StatusParam_unk* a, const StatusParam_unk* b) {
     if (a == 0 || b == 0) {
         return;
     }
@@ -594,7 +597,7 @@ void CharaStatus::fn_8012DF7C(int damage, unsigned int flags, HitInfo_unk* hit) 
     int noBit21 = 0;
     int power = 0;
     if (hit != 0) {
-        kind2 = hit->m01 == 2;
+        kind2 = hit->mKind == 2;
         bit8 = (hit->mAC >> 8) & 1;
         bit9 = (hit->mAC >> 9) & 1;
         noBit21 = (hit->mAC & 0x200000) != 0x200000;
@@ -633,7 +636,7 @@ void CharaStatus::fn_8012DF7C(int damage, unsigned int flags, HitInfo_unk* hit) 
 // inferred: percentages of a hit applied to mParamB; name invented
 inline void CharaStatus::ApplyRates_unk(HitInfo_unk* hit) {
     float rateB;
-    float rateA = (float)hit->m98 / 100.0f;
+    float rateA = (float)hit->m98[0] / 100.0f;
     rateB = rateA;
     if ((hit->mAC & 0x20) == 0x20) {
         rateA = 0.0f;
@@ -643,7 +646,7 @@ inline void CharaStatus::ApplyRates_unk(HitInfo_unk* hit) {
     }
     mParamB.m00 += mParamB.m00 * rateA;
     mParamB.m04 += mParamB.m04 * rateB;
-    float rateC = (float)hit->m9C / 100.0f;
+    float rateC = (float)hit->m98[1] / 100.0f;
     mParamB.m08 += mParamB.m08 * rateC;
     mParamB.m0C += mParamB.m0C * rateC;
     m14 |= hit->mAC;
@@ -654,16 +657,16 @@ void CharaStatus::fn_8012E244(HitInfo_unk* hit) {
         ApplyRates_unk(hit);
         return;
     }
-    if ((float)hit->mA0 < 0.0f) {
+    if ((float)hit->m98[2] < 0.0f) {
         if ((mChara->m5C->mParam.m9C & 0x40000) == 0x40000) {
             mParamB.m8C -= 0.0001f;
         } else if (fn_80040588(&hit->m74, this, 0) <= 0.0f) {
-            mParamB.m8C += (float)hit->mA0 / 100.0f;
+            mParamB.m8C += (float)hit->m98[2] / 100.0f;
         }
     } else {
-        mParamB.m8C += (float)hit->mA0 / 100.0f;
+        mParamB.m8C += (float)hit->m98[2] / 100.0f;
     }
-    mParamB.m90 += (float)hit->mA4 / 100.0f;
+    mParamB.m90 += (float)hit->m98[3] / 100.0f;
     ApplyRates_unk(hit);
     int flag = 0;
     if (fn_8021A8D0(hit)) {
@@ -696,7 +699,7 @@ void CharaStatus::fn_8012E540() {
             FixedArray_unk<CharaHit_unk, 8>& hits = mChara->m12D0;
             CharaTask* effect = 0;
             for (CharaHit_unk* it = hits.begin(); it != hits.end(); it++) {
-                if (fn_8021A960(it->mHit) && it->mHit->mA0 < 0.0f && (it->mHit->mAC & 0x20) == 0x20) {
+                if (fn_8021A960(it->mHit) && it->mHit->m98[2] < 0.0f && (it->mHit->mAC & 0x20) == 0x20) {
                     effect = it->m10;
                     break;
                 }
@@ -1501,7 +1504,7 @@ int CharaStatus::fn_80133BD8(int force) const {
 }
 
 void CharaStatus::fn_80133E24(int id, int sub) {
-    CharaStatusEntry_unk* it = mEntries.begin();
+    ArmsCond_unk* it = mEntries.begin();
     while (it != mEntries.end()) {
         if ((sub < 0 || it->mSub == sub) && (id < 0 || it->mId == id)) {
             mEntries.erase(it);
@@ -1511,8 +1514,8 @@ void CharaStatus::fn_80133E24(int id, int sub) {
     }
 }
 
-CharaStatusEntry_unk* CharaStatus::fn_80133EE8(int id) {
-    CharaStatusEntry_unk* entry = mEntries.mData;
+ArmsCond_unk* CharaStatus::fn_80133EE8(int id) {
+    ArmsCond_unk* entry = mEntries.mData;
     for (unsigned int i = 0; i < mEntries.mSize; i++, entry++) {
         if (entry->mId == id) {
             return entry;
@@ -1523,7 +1526,7 @@ CharaStatusEntry_unk* CharaStatus::fn_80133EE8(int id) {
 
 int CharaStatus::fn_80133F18(int id, int sub) {
     int sum = 0;
-    CharaStatusEntry_unk* entry = mEntries.mData;
+    ArmsCond_unk* entry = mEntries.mData;
     for (unsigned int i = 0; i < mEntries.mSize; i++, entry++) {
         if ((id < 0 || entry->mId == id) && (sub < 0 || entry->mSub == sub)) {
             sum += entry->mValue;
@@ -1534,7 +1537,7 @@ int CharaStatus::fn_80133F18(int id, int sub) {
 
 int CharaStatus::fn_80133F6C(int id, int sub) {
     int count = 0;
-    CharaStatusEntry_unk* entry = mEntries.mData;
+    ArmsCond_unk* entry = mEntries.mData;
     for (unsigned int i = 0; i < mEntries.mSize; i++, entry++) {
         if ((id < 0 || entry->mId == id) && (sub < 0 || entry->mSub == sub)) {
             count++;
@@ -1593,7 +1596,7 @@ int CharaStatus::fn_80134168(int id, int sub) {
     int sum = 0;
     CharaStatusRef_unk* ref = mRefs.mData;
     for (unsigned int i = 0; i < mRefs.mSize; i++, ref++) {
-        CharaStatusEntry_unk* entry = ref->mEntry;
+        ArmsCond_unk* entry = ref->mEntry;
         if (entry->mId == id && (sub < 0 || entry->mSub == sub)) {
             sum += entry->mValue;
         }
@@ -1605,7 +1608,7 @@ int CharaStatus::fn_801341B8(int id, int sub) {
     int sum = 0;
     CharaStatusRef_unk* ref = mRefs.mData;
     for (unsigned int i = 0; i < mRefs.mSize; i++, ref++) {
-        CharaStatusEntry_unk* entry = ref->mEntry;
+        ArmsCond_unk* entry = ref->mEntry;
         if (entry->mId == id && (sub < 0 || entry->mSub == sub)) {
             sum += entry->m10;
         }
@@ -1614,7 +1617,7 @@ int CharaStatus::fn_801341B8(int id, int sub) {
 }
 
 bool CharaStatus::fn_80134208() {
-    int type = mChara->m5C->m122;
+    int type = mChara->m5C->m120[2];
     bool result = true;
     if (type != 1 && type != 0) {
         result = false;
@@ -1627,19 +1630,19 @@ bool CharaStatus::fn_80134234() {
 }
 
 bool CharaStatus::fn_80134250() {
-    return mChara->m5C->m122 == 4;
+    return mChara->m5C->m120[2] == 4;
 }
 
 bool CharaStatus::fn_80134270() {
-    return mChara->m5C->m122 == 2;
+    return mChara->m5C->m120[2] == 2;
 }
 
 bool CharaStatus::fn_80134290() {
-    return mChara->m5C->m122 == 3;
+    return mChara->m5C->m120[2] == 3;
 }
 
 bool CharaStatus::fn_801342B0() {
-    return mChara->m5C->m122 == 3;
+    return mChara->m5C->m120[2] == 3;
 }
 
 
@@ -1650,15 +1653,9 @@ struct RandomPick_unk {
     int mValue;
 };
 
-// inferred: item that raises a stat (type at 0xB4, amount at 0xB8); name invented
-struct StatusItem_unk {
-    unsigned char m00[0xB4];
-    int mB4;
-    float mB8;
-};
 extern "C" void* fn_8021AF50(int stat);
 
-void CharaStatus::fn_801342D0(const StatusItem_unk* item, int stat) {
+void CharaStatus::fn_801342D0(const ItemParamEntry_unk* item, int stat) {
     float value = 0.0f;
     float amount = item->mB8;
     int type = item->mB4;
@@ -1735,7 +1732,7 @@ void CharaStatus::fn_801342D0(const StatusItem_unk* item, int stat) {
 
 void CharaStatus::fn_8013459C() {
     static const RandomPick_unk sTable[6] = {{30, 0}, {50, 1}, {70, 2}, {80, 3}, {90, 4}, {100, 5}};
-    if (lbl_8087F0A8->mEnemyRandOfs != 0) {
+    if (lbl_8087F0A8->mPlayer.mEnemyRandOfs != 0) {
         bool active = false;
         if (lbl_8087F430 != 0 && lbl_8087F430->m5694 != 0) {
             active = true;
@@ -1803,20 +1800,7 @@ bool CharaStatus::fn_801347C8(int index) {
     return false;
 }
 
-// inferred: item data returned by fn_80206B14 / fn_8020ED84; names invented
-struct WeaponData_unk {
-    CharaParam_unk mParam;
-    int mC0;
-    CharaStatusEntry_unk mEntries[2]; // 0xC4
-};
-struct AccessoryData_unk {
-    CharaParam_unk mParam;
-    unsigned char mC0[0xE4 - 0xC0];
-    CharaStatusEntry_unk mEntries[2]; // 0xE4
-};
 extern "C" chr::CharaData_unk* fn_8020A888(int id);
-extern "C" WeaponData_unk* fn_80206B14(int arg, int item);
-extern "C" AccessoryData_unk* fn_8020ED84(int slot, int item);
 
 // inferred: item in slot (kind, index), replaced by the candidate items A or B (equipment preview)
 inline int PickItem_unk(int item, int kind, int index, int kindA, int indexA, int itemA, int kindB, int indexB,
@@ -1853,15 +1837,15 @@ CharaParam_unk fn_80134800(CharaStatus* status, int id, int kindA, int indexA, i
     param.m78 = MAX(1, param.m78 + status->m1C - ((status->m0C & 0x400) == 0x400 ? 3 : 0));
     Inventory::Equip_unk* equip = &Inventory::instance_->mEquip[id];
     if (id == 3) {
-        WeaponData_unk* a = fn_80206B14(
+        WeaponParamEntry_unk* a = fn_80206B14(
             0, PickItem_unk(equip->mWeapons[0].mId, 1, 0, kindA, indexA, itemA, kindB, indexB, itemB));
-        WeaponData_unk* b = fn_80206B14(
+        WeaponParamEntry_unk* b = fn_80206B14(
             0, PickItem_unk(equip->mWeapons[1].mId, 1, 1, kindA, indexA, itemA, kindB, indexB, itemB));
-        status->fn_8012D714(&param, &a->mParam, &b->mParam);
+        status->fn_8012D714(&param, a, b);
     } else {
-        WeaponData_unk* a = fn_80206B14(
+        WeaponParamEntry_unk* a = fn_80206B14(
             0, PickItem_unk(equip->mWeapons[0].mId, 1, 0, kindA, indexA, itemA, kindB, indexB, itemB));
-        status->fn_8012D628(&param, &a->mParam);
+        status->fn_8012D628(&param, a);
     }
     int skip = 0;
     if (lbl_8087F610 != 0 && IsArenaMode_unk(lbl_8087F610->mMode)) {
@@ -1869,9 +1853,9 @@ CharaParam_unk fn_80134800(CharaStatus* status, int id, int kindA, int indexA, i
     }
     if (!skip) {
         for (int i = 0; i < 4; i++) {
-            AccessoryData_unk* acc = fn_8020ED84(
+            EquipParamEntry_unk* acc = fn_8020ED84(
                 i, PickItem_unk(equip->mProtectors[i].mId, 2, i, kindA, indexA, itemA, kindB, indexB, itemB));
-            status->fn_8012D628(&param, &acc->mParam);
+            status->fn_8012D628(&param, acc);
         }
     }
     float bonus = 0.0f;
@@ -1883,11 +1867,11 @@ CharaParam_unk fn_80134800(CharaStatus* status, int id, int kindA, int indexA, i
         if (i == 1 && id != 3) {
             break;
         }
-        WeaponData_unk* weapon = fn_80206B14(
+        WeaponParamEntry_unk* weapon = fn_80206B14(
             0, PickItem_unk(equip->mWeapons[i].mId, 1, i, kindA, indexA, itemA, kindB, indexB, itemB));
         if (weapon != 0) {
             for (int j = 0; j < 2; j++) {
-                CharaStatusEntry_unk* entry = &weapon->mEntries[j];
+                ArmsCond_unk* entry = &weapon->mC4[j];
                 if (entry->mId == 0x20 && entry->mSub == 1) {
                     c += 0.01f * entry->mValue;
                     e += 0.01f * entry->mValue;
@@ -1896,11 +1880,11 @@ CharaParam_unk fn_80134800(CharaStatus* status, int id, int kindA, int indexA, i
         }
     }
     for (int i = 0; i < 4; i++) {
-        AccessoryData_unk* acc = fn_8020ED84(
+        EquipParamEntry_unk* acc = fn_8020ED84(
             i, PickItem_unk(equip->mProtectors[i].mId, 2, i, kindA, indexA, itemA, kindB, indexB, itemB));
         if (acc != 0) {
             for (int j = 0; j < 2; j++) {
-                CharaStatusEntry_unk* entry = &acc->mEntries[j];
+                ArmsCond_unk* entry = &acc->mE4[j];
                 if (entry->mId == 0x24 && entry->mSub == 1) {
                     b += 0.01f * entry->mValue;
                     d += 0.01f * entry->mValue;

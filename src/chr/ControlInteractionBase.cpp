@@ -7,14 +7,7 @@
 extern "C" int rand();
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 
-// inferred: closest point to `pos` on the segment a-b (written to `out`)
-// inferred: line segment passed to fn_80050A1C (same struct as game/CharaTask.cpp, atn/Geometry_unk.cpp)
-struct Segment_unk {
-    Segment_unk() {}
-    Segment_unk(const atn::Vector3& start, const atn::Vector3& end) : mStart(start), mEnd(end) {}
-    atn::Vector3 mStart;
-    atn::Vector3 mEnd;
-};
+#include "atn/Segment_unk.h"
 // inferred: squared distance from a point to a segment; the closest point goes to `out` if given
 // (0x80050A1C)
 extern "C" float fn_80050A1C(const atn::Vector3* point, const Segment_unk* seg, atn::Vector3* out);

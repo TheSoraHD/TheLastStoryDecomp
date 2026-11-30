@@ -8,6 +8,9 @@
 #include "std/vector_string.h"
 #include "game/MapTask.h"
 #include "game/MapPartsGimmickLoc_unk.h"
+#include "game/MapPartsModel.h"
+#include "game/MapPartsLocatorSet.h"
+#include "game/MapInstance_unk.h"
 
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" char* strcpy(char* dst, const char* src);
@@ -23,25 +26,7 @@ extern "C" int fn_800A04A0(atn::LH_Motion* motion, MotionPose_unk* pose, const c
                            float frame);
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 
-// inferred: object of a map part (matrix at 0x30; as ArenaObj_unk in gmk/ArenaFloor.cpp)
-namespace atn {
-class ModelInstance {
-public:
-    void fn_8009EE30(const Matrix3x4& m); // inferred: sets the matrix
-    unsigned char m00[0x30];
-    Matrix3x4 mMtx; // 0x30
-};
-} // namespace atn
 
-// inferred: part of a map group (as ArenaPart_unk in gmk/ArenaFloor.cpp)
-struct LiftMapPart_unk {
-    unsigned char m00[0x48];
-    int mType;
-    LiftMapPart_unk* mNext;
-    unsigned char m50[0x344 - 0x50]; // inferred: by type: model (0), name at 0x5C (4), resource at 0x58 (5)
-    int mObjCount;               // 0x344
-    atn::ModelInstance** mObjs;  // 0x348
-};
 extern "C" GameTask* lbl_8087F430;
 // inferred: places the gimmicks of a part (pointers in gmk/ArenaFloor.cpp; references here, the
 // offset is a temporary)
@@ -121,20 +106,20 @@ int MapLift::vf0C() {
     MapTask* group = GetMapGroup_unk();
     if (fn_803EC91C() == 0 && group != 0 && (group->mFlags & 2) == 2) {
         int count = 0;
-        for (LiftMapPart_unk* part = (LiftMapPart_unk*)group->mParts; part != 0; part = part->mNext) {
+        for (MapPartsBase* part = group->mParts; part != 0; part = part->mNext) {
             switch (part->mType) {
             case 0:
-                if (HasLocator_unk(((atn::Model*)part->m50)->fn_8008B130())) {
+                if (HasLocator_unk(static_cast<MapPartsModel*>(part)->mModel.fn_8008B130())) {
                     count++;
                 }
                 break;
             case 4:
-                if (HasLocator_unk((const char*)part->m50 + 0xC)) {
-                    count += part->mObjCount;
+                if (HasLocator_unk(static_cast<MapPartsLocatorSet*>(part)->mName.c_str())) {
+                    count += static_cast<MapPartsLocatorSet*>(part)->mInstances.mSize;
                 }
                 break;
             case 5:
-                if (HasLocator_unk(((atn::LoadHandle*)(part->m50 + 8))->fn_80473F18())) {
+                if (HasLocator_unk(static_cast<MapPartsGimmickLoc*>(part)->mFile.fn_80473F18())) {
                     count++;
                     for (GimmickCommon* g = GimmickManager::instance_->mHead; g != 0; g = g->m5C) {
                         if (g->m20 == part) {
@@ -147,20 +132,20 @@ int MapLift::vf0C() {
         }
         mEntries.Resize_unk(count, 0);
         int n = 0;
-        for (LiftMapPart_unk* part = (LiftMapPart_unk*)group->mParts; part != 0; part = part->mNext) {
+        for (MapPartsBase* part = group->mParts; part != 0; part = part->mNext) {
             switch (part->mType) {
             case 0:
-                if (HasLocator_unk(((atn::Model*)part->m50)->fn_8008B130())) {
+                if (HasLocator_unk(static_cast<MapPartsModel*>(part)->mModel.fn_8008B130())) {
                     Entry_unk& e = mEntries.mData[n++];
                     e.mType = 0;
-                    e.mObject = part->m50;
-                    e.mPos = ((atn::Matrix3x4*)((atn::Model*)part->m50)->mMtx.m)->GetTrans_unk();
+                    e.mObject = &static_cast<MapPartsModel*>(part)->mModel;
+                    e.mPos = ((atn::Matrix3x4*)static_cast<MapPartsModel*>(part)->mModel.mMtx.m)->GetTrans_unk();
                 }
                 break;
             case 4:
-                if (HasLocator_unk((const char*)part->m50 + 0xC)) {
-                    for (int i = 0; i < part->mObjCount; i++) {
-                        atn::ModelInstance* obj = part->mObjs[i];
+                if (HasLocator_unk(static_cast<MapPartsLocatorSet*>(part)->mName.c_str())) {
+                    for (int i = 0; i < static_cast<MapPartsLocatorSet*>(part)->mInstances.mSize; i++) {
+                        atn::ModelInstance* obj = &static_cast<MapPartsLocatorSet*>(part)->mInstances.mData[i]->mInst;
                         Entry_unk& e = mEntries.mData[n++];
                         e.mType = 1;
                         e.mObject = obj;
@@ -169,7 +154,7 @@ int MapLift::vf0C() {
                 }
                 break;
             case 5:
-                if (HasLocator_unk(((atn::LoadHandle*)(part->m50 + 8))->fn_80473F18())) {
+                if (HasLocator_unk(static_cast<MapPartsGimmickLoc*>(part)->mFile.fn_80473F18())) {
                     Entry_unk& e = mEntries.mData[n++];
                     e.mType = 3;
                     e.mObject = part;

@@ -60,10 +60,7 @@ extern "C" void fn_8023A680(atn::EffectManager* mgr, void* res, int a, int b, at
 extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet/skill data by id
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
-struct Color4f_unk {
-    Color4f_unk() {}
-    float r, g, b, a;
-};
+#include "math/Color4f_unk.h"
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
                             int arg8, int arg9, float scale);
@@ -92,29 +89,11 @@ inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     color.a = 1.0f;
     fn_8023A8B4(lbl_8087F3C0, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
-// inferred: field camera shake (lbl_8087F430 + 0x96C); names invented
-struct KrakenShake_unk {
-    int m00;
-    int m04;
-    float m08;
-    float m0C;
-};
-inline KrakenShake_unk* Shake_unk() {
-    // inferred: GameCamera::mShake (the Wii offset 0x96C lands on other camera fields on PC)
-    return (KrakenShake_unk*)&((GameTask*)lbl_8087F430)->mCamera.mShake;
+// inferred: the shake of the field camera (an inline accessor; name invented)
+inline CameraShake_unk* Shake_unk() {
+    return &((GameTask*)lbl_8087F430)->mCamera.mShake;
 }
-// inferred: game state (lbl_8087EFA8, see game/CharaTask.cpp): screen blur parameters at 0x2AC
-struct KrakenBlur_unk {
-    int m00;
-    int m04;
-    float m08;
-    float m0C;
-};
-struct KrakenGame_unk {
-    unsigned char m000[0x2AC];
-    KrakenBlur_unk m2AC;
-};
-extern "C" KrakenGame_unk* lbl_8087EFA8;
+extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings (the rain at 0x2AC)
 
 // inferred: default command of fn_802DC8B0 (first object of .data)
 static KrakenCommand_unk sDefaultCommand_unk = {8, 0};
@@ -587,16 +566,16 @@ void Em302Kraken::vf10() {
             m16A0 += m1678[i]->fn_802E2360();
         }
         m16A0 = m16A0 < 1.0f ? m16A0 : 1.0f;
-        KrakenBlur_unk blur;
-        KrakenGame_unk* game = lbl_8087EFA8;
-        blur.m04 = game->m2AC.m04;
-        blur.m00 = 1;
-        blur.m0C = m16A0;
-        blur.m08 = 5.0f;
+        RainParamValues_unk rain;
+        atn::RenderConfig* config = lbl_8087EFA8;
+        rain.mDebug = config->m2AC.mDebug;
+        rain.mEnabled = 1;
+        rain.mRate = m16A0;
+        rain.mWarp = 5.0f;
         if (leader->m570 > 1.0f) {
-            blur.m0C = m16A0 + 0.1f;
+            rain.mRate = m16A0 + 0.1f;
         }
-        game->m2AC = blur;
+        static_cast<RainParamValues_unk&>(config->m2AC) = rain;
     }
 }
 
@@ -607,15 +586,14 @@ void Em302Kraken::vf14() {
     fn_80149A30();
 }
 
-void Em302Kraken::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em302Kraken::vf3C(HitMsg_unk* msg, int) {
     msg->m50 |= 0x10;
     msg->m10 *= 0.0f;
     fn_80151448(msg);
-    vf40(hit);
+    vf40(msg);
 }
 
-void Em302Kraken::vf40(HitInfo_unk* hit) {
+void Em302Kraken::vf40(HitMsg_unk* hit) {
     if ((mStatus.m0C & 0x20) == 0x20) {
         fn_802DC618();
     }
@@ -1056,11 +1034,11 @@ void Em302Kraken::fn_802DB534() {
         lbl_8087F430->fn_80370AE4(0xC9, 1);
     }
     if (m14C4 == 20) {
-        KrakenShake_unk* shake = Shake_unk();
-        shake->m00 = shake->m00 % 2;
-        shake->m04 = 120;
-        shake->m08 = 1.0f;
-        shake->m0C = 1.0f;
+        CameraShake_unk* shake = Shake_unk();
+        shake->mFrame = shake->mFrame % 2;
+        shake->mLength = 120;
+        shake->mWidth = 1.0f;
+        shake->mHeight = 1.0f;
         for (GimmickCommon* g = GimmickManager::instance_->mHead; g != 0; g = g->m5C) {
             if (g->mId == 0x444) {
                 GimmickMsg_unk msg(2);
@@ -1324,13 +1302,13 @@ void Em302Kraken::fn_802DC618() {
     if (lbl_8087F430 != 0 && lbl_8087F430->fn_80375184() != 0 && mType == 2) {
         lbl_8087F048->fn_801092C8(6, this, 0, 0);
     }
-    KrakenBlur_unk blur;
-    KrakenGame_unk* game = lbl_8087EFA8;
-    blur.m04 = game->m2AC.m04;
-    blur.m08 = game->m2AC.m08;
-    blur.m00 = 0;
-    blur.m0C = m16A0;
-    game->m2AC = blur;
+    RainParamValues_unk rain;
+    atn::RenderConfig* config = lbl_8087EFA8;
+    rain.mDebug = config->m2AC.mDebug;
+    rain.mWarp = config->m2AC.mWarp;
+    rain.mEnabled = 0;
+    rain.mRate = m16A0;
+    static_cast<RainParamValues_unk&>(config->m2AC) = rain;
     fn_800C31F4("SE_EM302_020", 0, -1, 1.0f);
     fn_800EB7A0();
 }

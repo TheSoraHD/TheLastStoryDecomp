@@ -36,10 +36,7 @@ namespace atn {
 class EffectManager;
 }
 extern "C" atn::EffectManager* lbl_8087F3C0;
-struct Color4f_unk {
-    Color4f_unk() {}
-    float r, g, b, a;
-};
+#include "math/Color4f_unk.h"
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
                             int arg8, int arg9, float scale);
@@ -66,25 +63,6 @@ extern "C" int fn_8004ED34(void* world, atn::ColliResult_unk* result, const atn:
                            unsigned int mask, void* ignore, int arg7); // inferred: ray test
 extern "C" int fn_8004D314(void* world, atn::Vector3* hit, const atn::Vector3* pos, const atn::Vector3* move,
                            unsigned int mask, void* ignore, int arg, float radius); // inferred: sphere sweep
-
-// inferred: 0x1C-byte record at 0x1470 of the battle characters (as PlayerState_unk in
-// game/CharaTask.cpp; names invented)
-struct BigMulueState_unk {
-    BigMulueState_unk(short id) : m00(id), m02(0), m04(0), m08(150), m0C(0.0f, 0.0f, 0.0f), m18(0) {}
-    short m00;
-    short m02;
-    int m04;
-    int m08;
-    atn::Vector3 m0C;
-    int m18;
-};
-// inferred: a battle character with that record (names invented)
-struct BigMulueChara_unk : public CharaTask {
-    void SetState_unk(const BigMulueState_unk& state) { m1470 = state; }
-
-    unsigned char m1424[0x1470 - 0x1424];
-    BigMulueState_unk m1470;
-};
 
 // inferred: node position (weak copies of atn::Model::GetNodeMtx_unk and Matrix3x4::GetTrans_unk)
 inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
@@ -338,11 +316,11 @@ void Em204BigMulue::vf10() {
                 atn::Vector3 pos = m624.mData[0].m04.mCenter;
                 pos.y += 18.0f;
                 m1A48 = player->mPos;
-                BigMulueState_unk state(1);
+                PlayerState_unk state(1);
                 state.m0C = m1A48;
                 state.m04 = 5;
                 state.m08 = 90;
-                ((BigMulueChara_unk*)player)->SetState_unk(state);
+                static_cast<BattleCharaTask*>(player)->SetState_unk(state);
                 player->fn_801588A0(m1544, pos);
                 fn_800C31F4("SE_UICOM_011", 0, -1, 1.0f);
                 if (lbl_8087F490 != 0) {
@@ -379,8 +357,7 @@ int Em204BigMulue::vf10C(HitMsg_unk* msg) {
     return 1;
 }
 
-void Em204BigMulue::vf40(HitInfo_unk* hit) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em204BigMulue::vf40(HitMsg_unk* msg) {
     if ((mStatus.m0C & 0x20) == 0x20) {
         vf100(2);
     } else if (m58C == 14) {

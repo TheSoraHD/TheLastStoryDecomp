@@ -23,9 +23,7 @@ extern "C" float fn_801F1418(wchar_t c, const wchar_t** text, float size);
 extern "C" float fn_801F14FC(const wchar_t* text, int arg1, int font, float size, float spacing); // inferred: width
 extern "C" void fn_801F1658(std::vector<D2A_MsgPiece_unk>* pieces, std::basic_string<wchar_t>* line);
 
-struct D2A_IconRect_unk {
-    float x, y, w, h, z;
-};
+#include "atn/D2A_IconRect_unk.h"
 namespace atn {
 class D2A_Manager;
 }

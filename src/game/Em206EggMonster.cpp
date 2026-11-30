@@ -58,11 +58,7 @@ extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the nex
 extern "C" void fn_8023A680(atn::EffectManager* mgr, atn::EffFile* eff, int a, int b, const atn::Matrix3x4* mtx, int c,
                             int d, int e, int f, int g, int h, float scale); // inferred: effect on a matrix
 
-// inferred: color as four floats (as in game/CharaTask.cpp)
-struct Color4f_unk {
-    Color4f_unk() {}
-    float r, g, b, a;
-};
+#include "math/Color4f_unk.h"
 
 extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: skill data
 extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
@@ -560,8 +556,7 @@ void Em206EggMonster::fn_802C1FEC() {
     m15FC++;
 }
 
-void Em206EggMonster::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em206EggMonster::vf3C(HitMsg_unk* msg, int) {
     if (msg->mAttacker == this) {
         msg->m90 = 0;
         msg->m84 = 2;
@@ -570,7 +565,7 @@ void Em206EggMonster::vf3C(HitInfo_unk* hit, int) {
         return;
     }
     msg->m10 *= 0.0f;
-    if (msg->mData->m01 == 1 && *(int*)&msg->m3C[4] == 1 && msg->mData->m04 != 0x4E88) {
+    if (msg->mData->mKind == 1 && *(int*)&msg->m3C[4] == 1 && msg->mData->mId != 0x4E88) {
         fn_8017A300(m1708);
         if (lbl_8087F430->fn_80370A78(0xFC) == 0 && m15F4 == 0) {
             msg->m0C |= 0x200000;
@@ -625,11 +620,11 @@ void Em206EggMonster::vf3C(HitInfo_unk* hit, int) {
     msg->m1C += msg->m28 * m624.mData[part].m04.mRadius;
     msg->m1C.y += m624.mData[part].m04.mRadius;
     fn_80151448(msg);
-    vf40(hit);
+    vf40(msg);
     fn_8017A300(m1704);
 }
 
-void Em206EggMonster::vf40(HitInfo_unk* hit) {
+void Em206EggMonster::vf40(HitMsg_unk* hit) {
     if (mStatus.IsState_unk(0x20)) {
         fn_802C4B70();
         return;

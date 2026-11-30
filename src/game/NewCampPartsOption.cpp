@@ -54,18 +54,11 @@ extern "C" atn::Font_unk* lbl_8087EEC8;                        // inferred: font
 extern "C" void fn_8006F5E8(void* font, std::string* dst, const wchar_t* src);
 extern "C" void PSMTXConcat(const float a[3][4], const float b[3][4], float ab[3][4]);
 
-// inferred: d2anime task of the D3Anime objects and of fn_801F3FF8; only the members used here
-struct NewCampOptionD2A_unk : public atn::Task {
-    unsigned char m48[0x58 - 0x48];
-    unsigned char mLayout[0x100 - 0x58]; // 0x58: inferred: layout
-    float mFrame;                        // 0x100
-    float mSpeed;                        // 0x104
-};
 // inferred: d2anime instance task of the D3AnimeInstance objects
 typedef D2A_TaskInstance32_unk NewCampOptionInst_unk;
-extern "C" NewCampOptionD2A_unk* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
-inline NewCampOptionD2A_unk* GetD2A_unk(atn::D3Anime* anime) {
-    return (NewCampOptionD2A_unk*)anime->GetTask();
+extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
+inline atn::D2A_Task* GetD2A_unk(atn::D3Anime* anime) {
+    return (atn::D2A_Task*)anime->GetTask();
 }
 inline NewCampOptionInst_unk* GetInst_unk(atn::D3AnimeInstance* anime) {
     return anime->GetTask();
@@ -313,7 +306,7 @@ void NewCampPartsOption::fn_80522938() {
 void NewCampPartsOption::fn_80522DD8() {
     for (int i = 0; i < 2; i++) {
         if (GetD2A_unk(mController[i]) != 0) {
-            SetPaneFloat_unk(GetD2A_unk(mController[i])->mLayout, "changeCZ", 0.0f);
+            SetPaneFloat_unk(&GetD2A_unk(mController[i])->mData.m10, "changeCZ", 0.0f);
         }
     }
     atn::static_string<32, wchar_t> tmp;
@@ -332,7 +325,7 @@ void NewCampPartsOption::fn_80522DD8() {
         mInfo.mData[13].mText[3] = tmp;
         for (int i = 0; i < 2; i++) {
             if (GetD2A_unk(mController[i]) != 0) {
-                SetPaneFloat_unk(GetD2A_unk(mController[i])->mLayout, "changeCZ", 1.0f);
+                SetPaneFloat_unk(&GetD2A_unk(mController[i])->mData.m10, "changeCZ", 1.0f);
             }
         }
     }
@@ -350,9 +343,9 @@ void NewCampPartsOption::fn_80522DD8() {
 // (its string is in the pool before "reference")
 void NewCampPartsOption::SetInfo_unk(atn::D3Anime* anime, int index) {
     for (unsigned int k = 0; k < mInfo.size(); k++) {
-        SetPaneText_unk(GetD2A_unk(anime)->mLayout, mInfo[k].mName.mStr, mInfo[k].mText[index].mStr);
+        SetPaneText_unk(&GetD2A_unk(anime)->mData.m10, mInfo[k].mName.mStr, mInfo[k].mText[index].mStr);
     }
-    SetPaneFloat_unk(GetD2A_unk(anime)->mLayout, "commandOn", 1.0f);
+    SetPaneFloat_unk(&GetD2A_unk(anime)->mData.m10, "commandOn", 1.0f);
 }
 
 // inferred: the d2anime of an option is moving between two choices (name invented)
@@ -485,8 +478,8 @@ void NewCampPartsOption::vf14() {
             } else {
                 GetD2A_unk(mController[i])->mSpeed = -1.0f;
             }
-            SetPaneFloat_unk(GetD2A_unk(mController[i])->mLayout, "czAlpha", mSwapAlpha[0]);
-            SetPaneFloat_unk(GetD2A_unk(mController[i])->mLayout, "udAlpha", mSwapAlpha[1]);
+            SetPaneFloat_unk(&GetD2A_unk(mController[i])->mData.m10, "czAlpha", mSwapAlpha[0]);
+            SetPaneFloat_unk(&GetD2A_unk(mController[i])->mData.m10, "udAlpha", mSwapAlpha[1]);
         }
     }
     int attack = mPages[1].mItems[1].mValue;
@@ -509,7 +502,7 @@ void NewCampPartsOption::vf14() {
             }
         }
     }
-    NewCampOptionD2A_unk* layout = GetD2A_unk(mPages[1].mAnime);
+    atn::D2A_Task* layout = GetD2A_unk(mPages[1].mAnime);
     int dive = GetBoard_unk(7 - mE8);
     NewCampOptionItem_unk* guard = &mPages[1].mItems[0];
     for (int i = 0; i < 2; i++) {
@@ -527,36 +520,36 @@ void NewCampPartsOption::vf14() {
                 float v = mDiveAlpha[i] - 0.1f;
                 mDiveAlpha[i] = v > 0.0f ? v : 0.0f;
             }
-            fn_801FEDBC(GetD2A_unk(mDive[i])->mLayout, fn_800DC6B4("base_color"), 0, 255.0f * mDiveAlpha[i]);
-            SetPaneFloat_unk(GetD2A_unk(mDive[i])->mLayout, "onGuard", guard->mValue == 0 ? 0.0f : 1.0f);
+            fn_801FEDBC(&GetD2A_unk(mDive[i])->mData.m10, fn_800DC6B4("base_color"), 0, 255.0f * mDiveAlpha[i]);
+            SetPaneFloat_unk(&GetD2A_unk(mDive[i])->mData.m10, "onGuard", guard->mValue == 0 ? 0.0f : 1.0f);
         }
     }
     SetConfig* config = SetConfig::sInstance;
-    NewCampOptionD2A_unk* page1 = GetD2A_unk(mPages[1].mAnime);
+    atn::D2A_Task* page1 = GetD2A_unk(mPages[1].mAnime);
     if (config->mAttackType == 1) {
-        SetPaneFloat_unk(page1->mLayout, "aDive", 0.0f);
+        SetPaneFloat_unk(&page1->mData.m10, "aDive", 0.0f);
         for (int i = 0; i < 2; i++) {
             if (GetD2A_unk(mDive[i]) != 0) {
-                SetPaneFloat_unk(GetD2A_unk(mDive[i])->mLayout, "aDive", 0.0f);
+                SetPaneFloat_unk(&GetD2A_unk(mDive[i])->mData.m10, "aDive", 0.0f);
             }
         }
     } else {
-        SetPaneFloat_unk(page1->mLayout, "aDive", 1.0f);
+        SetPaneFloat_unk(&page1->mData.m10, "aDive", 1.0f);
         for (int i = 0; i < 2; i++) {
             if (GetD2A_unk(mDive[i]) != 0) {
-                SetPaneFloat_unk(GetD2A_unk(mDive[i])->mLayout, "aDive", 1.0f);
+                SetPaneFloat_unk(&GetD2A_unk(mDive[i])->mData.m10, "aDive", 1.0f);
             }
         }
     }
     if (fn_800A58D0(lbl_8087EF70, 0) != 0) {
-        SetPaneText_unk(page1->mLayout, "dive_desc", fn_80116FC0(0, 0xF42A6));
-        SetPaneText_unk(page1->mLayout, "dive_desc2", fn_80116FC0(0, 0xF42AA));
+        SetPaneText_unk(&page1->mData.m10, "dive_desc", fn_80116FC0(0, 0xF42A6));
+        SetPaneText_unk(&page1->mData.m10, "dive_desc2", fn_80116FC0(0, 0xF42AA));
     } else if (config->mInTacviewType == 1) {
-        SetPaneText_unk(page1->mLayout, "dive_desc", fn_80116FC0(0, 0xF42A4));
-        SetPaneText_unk(page1->mLayout, "dive_desc2", fn_80116FC0(0, 0xF42A8));
+        SetPaneText_unk(&page1->mData.m10, "dive_desc", fn_80116FC0(0, 0xF42A4));
+        SetPaneText_unk(&page1->mData.m10, "dive_desc2", fn_80116FC0(0, 0xF42A8));
     } else {
-        SetPaneText_unk(page1->mLayout, "dive_desc", fn_80116FC0(0, 0xF42A5));
-        SetPaneText_unk(page1->mLayout, "dive_desc2", fn_80116FC0(0, 0xF42A9));
+        SetPaneText_unk(&page1->mData.m10, "dive_desc", fn_80116FC0(0, 0xF42A5));
+        SetPaneText_unk(&page1->mData.m10, "dive_desc2", fn_80116FC0(0, 0xF42A9));
     }
     mPages[1].mItems[0].mShow = SetConfig::sInstance->mAttackType != 1;
     mPages[2].mItems[4].mEnabled = fn_800A58D0(lbl_8087EF70, 0);
@@ -647,7 +640,7 @@ void NewCampPartsOption::vf14() {
         }
         }
     }
-    NewCampOptionD2A_unk* select = (NewCampOptionD2A_unk*)m17C;
+    atn::D2A_Task* select = m17C;
     if (select != 0 && !m96) {
         if (show && mD8 == 0) {
             select->mSpeed = 1.0f;
@@ -656,14 +649,14 @@ void NewCampPartsOption::vf14() {
         }
         float arrow = m180;
         if (arrow > 0.0f) {
-            SetPaneFloat_unk(select->mLayout, "arrowR", arrow);
-            SetPaneFloat_unk(select->mLayout, "arrowL", 0.0f);
+            SetPaneFloat_unk(&select->mData.m10, "arrowR", arrow);
+            SetPaneFloat_unk(&select->mData.m10, "arrowL", 0.0f);
         } else if (arrow < 0.0f) {
-            SetPaneFloat_unk(select->mLayout, "arrowR", 0.0f);
-            SetPaneFloat_unk(select->mLayout, "arrowL", -m180);
+            SetPaneFloat_unk(&select->mData.m10, "arrowR", 0.0f);
+            SetPaneFloat_unk(&select->mData.m10, "arrowL", -m180);
         } else {
-            SetPaneFloat_unk(select->mLayout, "arrowR", 0.0f);
-            SetPaneFloat_unk(select->mLayout, "arrowL", 0.0f);
+            SetPaneFloat_unk(&select->mData.m10, "arrowR", 0.0f);
+            SetPaneFloat_unk(&select->mData.m10, "arrowL", 0.0f);
         }
     }
     m178->mFlags |= 4;
@@ -676,13 +669,13 @@ void NewCampPartsOption::vf14() {
         pos.m10 = 0.0f;
         pos = GetPanePos_unk(m174, "null_0053(1)");
         fn_801F4728(m178, "base_pos", &pos);
-        ((NewCampOptionD2A_unk*)m178)->mFrame = 0.0f;
-        SetPaneFloat_unk(((NewCampOptionD2A_unk*)m178)->mLayout, "point", m170 + 5);
+        m178->mFrame = 0.0f;
+        SetPaneFloat_unk(&m178->mData.m10, "point", m170 + 5);
         if (mD8 == 7) {
-            ((NewCampOptionD2A_unk*)m174)->mSpeed = 1.0f;
+            m174->mSpeed = 1.0f;
             m178->mFlags &= ~4;
         } else {
-            ((NewCampOptionD2A_unk*)m174)->mSpeed = -1.0f;
+            m174->mSpeed = -1.0f;
         }
     }
     if (show) {
@@ -860,7 +853,7 @@ void NewCampPartsOption::vf28() {
         }
     }
     if (m174 != 0) {
-        ((NewCampOptionD2A_unk*)m174)->mFrame = 0.0f;
+        m174->mFrame = 0.0f;
     }
     m96 = 0;
 }
@@ -1295,12 +1288,12 @@ void NewCampPartsOption::vf48() {
     float off = 0.0f;
     for (int i = 0; i < m4C; i++) {
         if (m50[i].mAnime != 0 && GetD2A_unk(m50[i].mAnime) != 0) {
-            SetPaneFloat_unk(GetD2A_unk(m50[i].mAnime)->mLayout, "frameOn", off);
+            SetPaneFloat_unk(&GetD2A_unk(m50[i].mAnime)->mData.m10, "frameOn", off);
         }
     }
     for (int i = 0; i < 6; i++) {
         if (mPages[i].mAnime != 0 && GetD2A_unk(mPages[i].mAnime) != 0) {
-            SetPaneFloat_unk(GetD2A_unk(mPages[i].mAnime)->mLayout, "frameOn", off);
+            SetPaneFloat_unk(&GetD2A_unk(mPages[i].mAnime)->mData.m10, "frameOn", off);
         }
     }
 }

@@ -1,3 +1,4 @@
+#include "atn/D2A_Task.h"
 #include "game/GameConfig_unk.h"
 #include "game/Em208Queen.h"
 #include "db/CharaIdTable_unk.h"
@@ -54,25 +55,7 @@ extern "C" void fn_801FED24(void* layout, unsigned int hash, int index, float va
 extern "C" void fn_801FEE08(void* layout, unsigned int hash, const wchar_t* text);
 extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text
 
-// inferred: d2anime task made by fn_801F3FF8 (same layout as atn::D2A_Task; as MenuD2A_unk of
-// game/MenuCommonTask.h); only the members used here
-struct QueenD2A_unk : public atn::Task {
-    bool IsEnd_unk() {
-        float last = mLastFrame;
-        return mFrame >= last;
-    }
-    unsigned char m48[0x58 - 0x48];
-    unsigned char mLayout[0xA0 - 0x58]; // 0x58
-    float mLastFrame;                   // 0xA0
-    unsigned char mA4[0xFC - 0xA4];
-    unsigned int mLoop : 1; // 0xFC
-    unsigned int mVisible : 1;
-    unsigned int mPlaying : 1;
-    unsigned int mRepeat : 1;
-    unsigned int mFC_rest : 28;
-    float mFrame; // 0x100
-};
-extern "C" atn::Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop);
+extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop);
 
 // inferred: skill effects (as in gmk/HealPoint.cpp); the callback is empty here
 struct SkillEffect;
@@ -141,8 +124,8 @@ inline int TenthHp_unk(CharaStatus* status) {
 inline int HpLeft_unk(CharaStatus* status) {
     return (int)status->m04 - 1;
 }
-inline QueenD2A_unk* GetSlash_unk(Em208Queen* queen) {
-    return (QueenD2A_unk*)queen->m1540;
+inline atn::D2A_Task* GetSlash_unk(Em208Queen* queen) {
+    return queen->m1540;
 }
 inline void SetPaneValue_unk(void* layout, const char* name, int index, float value) {
     fn_801FED24(layout, fn_800DC6B4(name), index, value);
@@ -151,7 +134,7 @@ inline void SetPaneText_unk(void* layout, const char* name, const wchar_t* text)
     fn_801FEE08(layout, fn_800DC6B4(name), text);
 }
 inline void SetSlashText_unk(Em208Queen* queen, const char* name, const wchar_t* text) {
-    SetPaneText_unk(GetSlash_unk(queen)->mLayout, name, text);
+    SetPaneText_unk(&GetSlash_unk(queen)->mData.m10, name, text);
 }
 // inferred: node position (name invented, as in game/Em205Ogre.cpp)
 inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
@@ -160,7 +143,7 @@ inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
 // inferred: the shots of the cannons (bullets 2000 and 2009); name invented
 inline bool IsCannonShot_unk(HitMsg_unk* msg) {
     bool result = true;
-    if (msg->mData->m04 != 2000 && msg->mData->m04 != 2009) {
+    if (msg->mData->mId != 2000 && msg->mData->mId != 2009) {
         result = false;
     }
     return result;
@@ -395,13 +378,13 @@ void Em208Queen::vf14() {
             atn::Vector3 pos = GetNodePos_unk(head);
             pos.y += 2.0f;
             atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(pos);
-            SetPaneValue_unk(GetSlash_unk(this)->mLayout, "base_point", 0, screen.x);
-            SetPaneValue_unk(GetSlash_unk(this)->mLayout, "base_point", 1, screen.y);
+            SetPaneValue_unk(&GetSlash_unk(this)->mData.m10, "base_point", 0, screen.x);
+            SetPaneValue_unk(&GetSlash_unk(this)->mData.m10, "base_point", 1, screen.y);
             const wchar_t* text = lbl_8087F1E4->Get_unk(0x2DB);
             if (text != 0) {
-                SetPaneText_unk(GetSlash_unk(this)->mLayout, "string0001(1)", text);
-                SetPaneText_unk(GetSlash_unk(this)->mLayout, "string0005(1)", text);
-                SetPaneText_unk(GetSlash_unk(this)->mLayout, "string0006(1)", text);
+                SetPaneText_unk(&GetSlash_unk(this)->mData.m10, "string0001(1)", text);
+                SetPaneText_unk(&GetSlash_unk(this)->mData.m10, "string0005(1)", text);
+                SetPaneText_unk(&GetSlash_unk(this)->mData.m10, "string0006(1)", text);
             }
         } else if (!m1540->IsFlag_unk(4)) {
             m1540->mFlags |= 4;
@@ -410,8 +393,7 @@ void Em208Queen::vf14() {
     m1544 = 0;
 }
 
-void Em208Queen::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em208Queen::vf3C(HitMsg_unk* msg, int) {
     if (msg->mAttacker == this) {
         msg->m68 = 0;
         msg->m84 = 2;
@@ -428,11 +410,10 @@ void Em208Queen::vf3C(HitInfo_unk* hit, int) {
         msg->m0C |= 0x80;
     }
     fn_80151448(msg);
-    vf40(hit);
+    vf40(msg);
 }
 
-void Em208Queen::vf40(HitInfo_unk* hit) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em208Queen::vf40(HitMsg_unk* msg) {
     float limit;
     float before = (mStatus.m04 + (float)msg->m68) / (float)mStatus.mParamB.m84;
     float now = mStatus.m04 / (float)mStatus.mParamB.m84;

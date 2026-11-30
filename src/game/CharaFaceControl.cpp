@@ -27,15 +27,7 @@ extern "C" {
 unsigned char lbl_807C7AF8[0x18];
 }
 
-namespace atn {
-// inferred: node pose (as atn::Model::Node_unk)
-struct MotionBuffer {
-    unsigned int m00;
-    Vector3 m04;
-    Quaternion_unk m10;
-    Vector3 m20;
-};
-} // namespace atn
+#include "atn/MotionBuffer.h"
 
 
 CharaFaceControl::CharaFaceControl() : m00(0), m5C(0), m60(-1.0f), m78(0), m7C(1.0f) {}

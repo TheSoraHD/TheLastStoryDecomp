@@ -9,10 +9,7 @@ extern "C" void fn_802CFAE4(Em209SmallGolem* golem); // inferred: Em209SmallGole
 namespace atn {
 class EffectManager;
 }
-struct Color4f_unk {
-    Color4f_unk() {}
-    float r, g, b, a;
-};
+#include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
@@ -32,12 +29,12 @@ Em209BigGolem::Em209BigGolem(atn::Task* parent, EnemyInfo_unk* info) : Em209Smal
 
 Em209BigGolem::~Em209BigGolem() {}
 
-void Em209BigGolem::vf3C(HitInfo_unk* hit, int) {
-    fn_80151448((HitMsg_unk*)hit);
+void Em209BigGolem::vf3C(HitMsg_unk* hit, int) {
+    fn_80151448(hit);
     vf40(hit);
 }
 
-void Em209BigGolem::vf40(HitInfo_unk* hit) {
+void Em209BigGolem::vf40(HitMsg_unk* hit) {
     if (m55C == 6 && m560 >= 22 && m560 <= 23) {
         m58C = 0;
     }

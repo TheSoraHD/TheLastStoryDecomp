@@ -173,9 +173,9 @@ int SpecialEnemyBase::vf10C(HitMsg_unk* msg) {
     return 1;
 }
 
-void SpecialEnemyBase::vf3C(HitInfo_unk* hit, int) {
-    if (m58C != 2 && vf10C((HitMsg_unk*)hit) != 0) {
-        fn_80151448((HitMsg_unk*)hit);
+void SpecialEnemyBase::vf3C(HitMsg_unk* hit, int) {
+    if (m58C != 2 && vf10C(hit) != 0) {
+        fn_80151448(hit);
         if (!mFlag2) {
             vf40(hit);
         } else {
@@ -402,7 +402,7 @@ inline CharaListeners_unk* fn_8014F8F4() {
     return &sListeners;
 }
 
-void SpecialEnemyBase::vf118(HitInfo_unk* hit) {
+void SpecialEnemyBase::vf118(HitMsg_unk* hit) {
     CharaListeners_unk* listeners = fn_8014F8F4();
     if (listeners->mEnabled != 0) {
         for (int i = 0; i < (int)listeners->mList.size(); i++) {

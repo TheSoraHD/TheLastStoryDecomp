@@ -43,18 +43,15 @@ inline unsigned int GhoulToU8_unk(float f) {
     return (unsigned int)(f * 255.0f + 0.5f);
 }
 // inferred: RGBA color of the engine (atn::Color4f_unk, see game/Em310Gargoyle.cpp)
-struct Color4f_unk {
-    Color4f_unk() {}
-    Color4f_unk(float r_, float g_, float b_, float a_) : r(r_), g(g_), b(b_), a(a_) {}
-    unsigned int ToU32() const {
-        unsigned int ur = GhoulToU8_unk(r);
-        unsigned int ug = GhoulToU8_unk(g);
-        unsigned int ub = GhoulToU8_unk(b);
-        unsigned int ua = GhoulToU8_unk(a);
-        return (ua << 24) | (ur << 16) | (ug << 8) | ub;
-    }
-    float r, g, b, a;
-};
+#include "math/Color4f_unk.h"
+// inferred: 0xAARRGGBB value of a color (name invented)
+inline unsigned int ColorU32_unk(const Color4f_unk& c) {
+    unsigned int ur = GhoulToU8_unk(c.r);
+    unsigned int ug = GhoulToU8_unk(c.g);
+    unsigned int ub = GhoulToU8_unk(c.b);
+    unsigned int ua = GhoulToU8_unk(c.a);
+    return (ua << 24) | (ur << 16) | (ug << 8) | ub;
+}
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
                             int arg8, int arg9, float scale);
@@ -428,15 +425,14 @@ inline void EffOrigin_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model
 // inferred: hits: the head spear (0x134) or a hit while weak (m40 == 1 outside state 10) knock the ghoul back
 // and start the rolling state 10 away from the attacker (bent towards the home place); other hits only do
 // damage while the ghoul is under the coffin (state 12)
-void Em309Ghoul::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em309Ghoul::vf3C(HitMsg_unk* msg, int) {
     int weak = *(int*)&msg->m3C[4]; // inferred: HitMsg_unk+0x40 (as in game/Em205Ogre.cpp)
-    if ((weak == 1 && m58C != 10) || msg->mData->m04 == 0x134) {
+    if ((weak == 1 && m58C != 10) || msg->mData->mId == 0x134) {
         if (weak == 1) {
             lbl_8087F430->fn_80376254(3, 5);
         }
         msg->m0C |= 0x800;
-        if (msg->mData->m04 == 0x134) {
+        if (msg->mData->mId == 0x134) {
             lbl_8087F430->fn_80370AE4(6, 1);
         }
         int state = m58C;
@@ -444,7 +440,7 @@ void Em309Ghoul::vf3C(HitInfo_unk* hit, int) {
             msg->m10 *= 0.0f;
         }
         fn_80151448(msg);
-        vf40(hit);
+        vf40(msg);
         if (mStatus.IsState_unk(0x20)) {
             return;
         }
@@ -491,11 +487,10 @@ void Em309Ghoul::vf3C(HitInfo_unk* hit, int) {
         msg->m10 *= 0.0f;
     }
     fn_80151448(msg);
-    vf40(hit);
+    vf40(msg);
 }
 
-void Em309Ghoul::vf40(HitInfo_unk* hit) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em309Ghoul::vf40(HitMsg_unk* msg) {
     m14FC += msg->m68;
     if (m55C == 6 && m560 == 22 && (m58C == 1 || m58C == 6 || m58C == 8)) {
         m58C = 0;
@@ -1317,8 +1312,8 @@ void Em309Ghoul::fn_80301DDC() {
             PSMTXMultVec(mb.m, &b, &b);
             PSMTXRotRad(rb, 'y', 0.017453292f * (m16A4 / 2.0f));
             PSMTXMultVec(rb, &b, &b);
-            lbl_8087EEB0->fn_80063764(mPos, a + mPos, 100.0f, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f).ToU32());
-            lbl_8087EEB0->fn_80063764(mPos, b + mPos, 100.0f, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f).ToU32());
+            lbl_8087EEB0->fn_80063764(mPos, a + mPos, 100.0f, ColorU32_unk(Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f)));
+            lbl_8087EEB0->fn_80063764(mPos, b + mPos, 100.0f, ColorU32_unk(Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f)));
         }
     }
 }
@@ -1714,23 +1709,16 @@ void Em309Ghoul::fn_80302F94() {
     }
 }
 
-// inferred: input of the field and its rumble (weak copies 0x80122550 and 0x8028CFB8, as in
-// game/Em203GreaterDaemon.cpp)
-struct GhoulInput_unk {
-    unsigned char m000[0x900];
-    int m900;
-    int m904;
-    float m908;
-    float m90C;
-};
-extern "C" inline GhoulInput_unk* fn_80122550(GameTask* field) {
-    return (GhoulInput_unk*)&field->mCamera; // inferred: GameTask::mCamera (0x6C on the Wii)
+// inferred: the camera of the field and its shake (weak copies 0x80122550 and 0x8028CFB8)
+extern "C" inline GameCamera* fn_80122550(GameTask* field) {
+    return &field->mCamera;
 }
-extern "C" inline void fn_8028CFB8(GhoulInput_unk* input, int frames, float a, float b) {
-    input->m904 = frames;
-    input->m908 = a;
-    input->m900 = input->m900 % 2;
-    input->m90C = b;
+// inferred: shakes the camera (as in game/Em203GreaterDaemon.cpp)
+extern "C" inline void fn_8028CFB8(GameCamera* input, int frames, float a, float b) {
+    input->mShake.mLength = frames;
+    input->mShake.mWidth = a;
+    input->mShake.mFrame = input->mShake.mFrame % 2;
+    input->mShake.mHeight = b;
 }
 // inferred: rotation matrix from euler angles, z then y then x (weak copy 0x800109E0, as in
 // game/Em203GreaterDaemon.cpp)
@@ -1970,8 +1958,8 @@ int Em309Ghoul::fn_80304B40() {
                 atn::Vector3* l = lines[j];
                 l[0].Set_unk(m1638[j][0].x, 30.0f, m1638[j][0].y);
                 l[1].Set_unk(m1638[j][1].x, 30.0f, m1638[j][1].y);
-                lbl_8087EEB0->fn_80063764(l[0], l[1], 5000.0f, Color4f_unk(255.0f, 0.0f, 0.0f, 255.0f).ToU32());
-                lbl_8087EEB0->fn_80063764(leader->mPos, mPos, 1000.0f, Color4f_unk(0.0f, 0.0f, 255.0f, 255.0f).ToU32());
+                lbl_8087EEB0->fn_80063764(l[0], l[1], 5000.0f, ColorU32_unk(Color4f_unk(255.0f, 0.0f, 0.0f, 255.0f)));
+                lbl_8087EEB0->fn_80063764(leader->mPos, mPos, 1000.0f, ColorU32_unk(Color4f_unk(0.0f, 0.0f, 255.0f, 255.0f)));
             }
         }
     }

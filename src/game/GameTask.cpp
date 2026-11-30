@@ -91,12 +91,7 @@ extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes the task
 extern "C" GameTask* lbl_8087F430;
 extern "C" PlayerManager* lbl_8087F8A0; // inferred: the party
 
-// inferred: save menu (game/CampSaveLoad.cpp)
-class MenuSaveTask {
-public:
-    static MenuSaveTask* fn_8011770C(atn::Task* parent);
-    static MenuSaveTask* sInstance;
-};
+#include "game/CampSaveLoad.h"
 
 #include "game/GameTaskStatic_unk.h"
 
@@ -136,13 +131,7 @@ public:
 };
 
 
-namespace atn {
-// inferred: cached composed texture (atn/CompositeIntensityTintMulti.cpp)
-struct CompositeCacheEntry_unk {
-    void fn_800D8448(); // inferred: add a reference
-    void fn_800D8458(); // inferred: release
-};
-} // namespace atn
+#include "atn/CompositeCache_unk.h"
 
 
 
@@ -183,7 +172,9 @@ extern "C" int VISetTimeToDimming(int type);
 extern "C" int VIEnableDimming(int enable);
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: plays a sound
 extern "C" TacView* lbl_8087F9F8; // inferred: the tactical view
-extern "C" atn::Task* lbl_8087FA20;
+#include "game/TownTask.h"
+#include "game/MiniMapTask.h"
+#include "MP/Manager2.h"
 extern "C" int fn_8006AA20(const char* path); // inferred: the file exists
 extern "C" void fn_800EFA18(int type, int map);
 extern "C" int fn_800A555C(void* obj, int a, int b);
@@ -197,15 +188,6 @@ extern "C" atn::RenderConfig* lbl_8087EFA8; // render settings (atn::RenderConfi
 extern "C" double floor(double x);
 extern "C" double fmod(double x, double y);
 extern "C" float PSVECMag(const atn::Vector3* v);
-// inferred: object at 0x258 of lbl_8087FA20 (switch at 0x160C toggled with a button)
-struct TacSwitch_unk {
-    unsigned char m0000[0x160C];
-    int m160C;
-};
-struct TaskWithTac_unk {
-    unsigned char m000[0x258];
-    TacSwitch_unk* m258;
-};
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 extern "C" void fn_801FECE0(atn::D2A_Layout_unk* layout, unsigned int hash, float value);
 extern "C" float fn_8006EF48(atn::Font_unk* font, float size, const wchar_t* text, float f2, int a, int b);
@@ -832,7 +814,7 @@ extern "C" float fn_800A6BDC(const unsigned char* code);
 void GameTask::fn_80367A40(int arg) {
     int done = 0;
     if (arg != 0) {
-        if (lbl_8087F0A8->m284 != 0 && mOption.m1C == 0 && m10D4 != 0) {
+        if (lbl_8087F0A8->mPlayer.m284 != 0 && mOption.m1C == 0 && m10D4 != 0) {
             for (int i = 0; i < 7; i++) {
                 fn_8020A81C((const char*)fn_8020924C(fn_80219544(i))->m14);
                 Inventory::instance_->mPlayers[i].m1A8.m08 = m10D4->m54 - 4;
@@ -1728,7 +1710,7 @@ void GameTask::vf10() {
                     fn_8036CC90();
                 }
                 if (lbl_8087FA20 != 0 && lbl_8087F0A8->mInput.fn_801231D0(0x2D) && m56F0 == 0) {
-                    TacSwitch_unk* tac = ((TaskWithTac_unk*)lbl_8087FA20)->m258;
+                    MiniMapTask* tac = lbl_8087FA20->m258;
                     tac->m160C = tac->m160C == 0;
                 }
             }
@@ -1936,7 +1918,7 @@ void GameTask::vf10() {
     if (lbl_8087F8A0 != 0) {
         int count = 0;
         for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
-            if (!p->IsFlag_unk(4) && (p->m54C & 0x2000) != 0x2000 && p->m5C->m122 == 2) {
+            if (!p->IsFlag_unk(4) && (p->m54C & 0x2000) != 0x2000 && p->m5C->m120[2] == 2) {
                 count++;
             }
         }
@@ -2373,7 +2355,7 @@ void GameTask::fn_8036CFA4() {
     case 2:
     case 8:
     case 9:
-        if (lbl_8087F0A8->mAlwaysBirdview != 0) {
+        if (lbl_8087F0A8->mPlayer.mAlwaysBirdview != 0) {
             show = 1;
         }
         break;
@@ -2515,7 +2497,7 @@ void GameTask::fn_8036D2D0() {
     case 5:
     case 6:
         if (chara->m55C == 6 && chara->m560 == 0x1E && mFinish.m00 == 0 &&
-            chara->mMotion.mTracks[0].m08 < 3.0f + lbl_8087F0A8->mMagicCutFrame && chara->m638 != 0) {
+            chara->mMotion.mTracks[0].m08 < 3.0f + lbl_8087F0A8->mPlayer.mMagicCutFrame && chara->m638 != 0) {
             BattleEfpEntry_unk* entry = fn_800EFB78(chara->m638->mB0);
             if (entry != 0 && entry->m34.fn_804786F8() != 0) {
                 mFinish.fn_80378610(2, chara, chara->mPos);
@@ -2551,7 +2533,7 @@ void GameTask::fn_8036D2D0() {
     }
     if (m56D4 != 0) {
         if (lbl_8087F490 != 0) {
-            lbl_8087F490->fn_803E598C(2, 0, m56D4->m638->m04);
+            lbl_8087F490->fn_803E598C(2, 0, m56D4->m638->mId);
         }
         NpcManager::sInstance->FreezeTask();
         lbl_8087F9E8->m2928 = 1;
@@ -2680,7 +2662,7 @@ extern "C" EnemyTask* fn_8036DDD4(GameTask* task) {
         float dist = PSVECSquareMag(&d);
         PSVECNormalize(&d, &d);
         float range = 30.0f;
-        if (lbl_8087F0A8->mTouchHelp != 0) {
+        if (lbl_8087F0A8->mPlayer.mTouchHelp != 0) {
             range *= 0.667f;
         }
         int found = 0;
@@ -3011,8 +2993,8 @@ void GameTask::fn_8036EA6C(int state) {
         lbl_8087F8A0->mHead->m54C |= 0x10;
         break;
     }
-    if (lbl_8087FA20 != 0 && ((TaskWithTac_unk*)lbl_8087FA20)->m258 != 0) {
-        ((atn::Task*)((TaskWithTac_unk*)lbl_8087FA20)->m258)->FreezeTask();
+    if (lbl_8087FA20 != 0 && lbl_8087FA20->m258 != 0) {
+        lbl_8087FA20->m258->FreezeTask();
     }
     MenuCommonTask::sInstance->fn_804A2F98();
     MenuCommonTask::sInstance->fn_804A313C();
@@ -3103,8 +3085,8 @@ void GameTask::fn_8036EE0C() {
         GameTimer::sInstance->MeltTask();
     }
     if (!keep) {
-        if (lbl_8087FA20 != 0 && ((TaskWithTac_unk*)lbl_8087FA20)->m258 != 0) {
-            ((atn::Task*)((TaskWithTac_unk*)lbl_8087FA20)->m258)->MeltTask();
+        if (lbl_8087FA20 != 0 && lbl_8087FA20->m258 != 0) {
+            lbl_8087FA20->m258->MeltTask();
         }
         lbl_8087F490->m263C->MeltTask();
         lbl_8087F490->m2640->MeltTask();
@@ -3393,13 +3375,6 @@ int GameTask::fn_8036FD4C() {
     return busy;
 }
 
-// inferred: position of the party in the save data (names invented)
-struct SavePosition_unk {
-    unsigned char m0000[0x4F64];
-    atn::Vector3 mPos; // 0x4F64
-    atn::Vector3 mRot; // 0x4F70
-};
-
 // inferred: GameScene::FindPlace_unk with the array read inside the loop (as in game/Em208Queen.cpp)
 static inline gs::WarpPoint* FindRoutePlace_unk(GameScene* table, int id) {
     for (unsigned int i = 0; i < table->m78.size(); i++) {
@@ -3418,9 +3393,9 @@ extern "C" void fn_8036FE74(GameTask* task, atn::Vector3* pos, atn::Vector3* rot
     *pos = lbl_807C7030;
     *rot = lbl_807C7030;
     if (task->m550C.m30 != 0) {
-        SavePosition_unk* save = (SavePosition_unk*)task->m550C.m30;
-        *pos = save->mPos;
-        *rot = save->mRot;
+        GameSaveData_unk* save = (GameSaveData_unk*)task->m550C.m30; // inferred: the leader of the save data
+        *pos = save->mPlayers.mEntries[0].mPos;
+        *rot = save->mPlayers.mEntries[0].mRot;
         return;
     }
     if (task->m550C.mScene != 0) {
@@ -3436,9 +3411,9 @@ extern "C" void fn_8036FE74(GameTask* task, atn::Vector3* pos, atn::Vector3* rot
         return;
     }
     if (task->mOption.m1C != 0) {
-        SavePosition_unk* save = (SavePosition_unk*)task->mOption.m1C;
-        *pos = save->mPos;
-        *rot = save->mRot;
+        GameSaveData_unk* save = (GameSaveData_unk*)task->mOption.m1C; // inferred: the leader of the save data
+        *pos = save->mPlayers.mEntries[0].mPos;
+        *rot = save->mPlayers.mEntries[0].mRot;
         return;
     }
     if (task->m10D8 != 0) {
@@ -3706,8 +3681,8 @@ void GameTask::fn_80370CD0() {
     if (GameBgm::sInstance != 0) {
         GameBgm::sInstance->fn_8037D4C0(0, 30, 1, 0, 0.0f);
     }
-    if (lbl_8087FA20 != 0 && ((TaskWithTac_unk*)lbl_8087FA20)->m258 != 0) {
-        ((atn::Task*)((TaskWithTac_unk*)lbl_8087FA20)->m258)->FreezeTask();
+    if (lbl_8087FA20 != 0 && lbl_8087FA20->m258 != 0) {
+        lbl_8087FA20->m258->FreezeTask();
     }
     if (lbl_8087F498 != 0 && m5638 == 0 && lbl_8087F8A0 != 0) {
         PlayerTask* leader = lbl_8087F8A0->mHead;
@@ -3761,8 +3736,8 @@ void GameTask::fn_80370F8C(int count, void* save, int stay) {
     if (count != 0) {
         m574C = mGlobalFlags[282] + 1;
     }
-    if (lbl_8087FA20 != 0 && ((TaskWithTac_unk*)lbl_8087FA20)->m258 != 0) {
-        ((atn::Task*)((TaskWithTac_unk*)lbl_8087FA20)->m258)->MeltTask();
+    if (lbl_8087FA20 != 0 && lbl_8087FA20->m258 != 0) {
+        lbl_8087FA20->m258->MeltTask();
     }
     lbl_8087F490->MeltTask();
     ((atn::Task*)lbl_8087F048)->MeltTask();
@@ -3839,8 +3814,8 @@ void GameTask::fn_80371334() {
     m54E4 = 8;
     lbl_8087F490->m263C->fn_803B57B0(1);
     lbl_8087F490->m2640->fn_803B6C88(1);
-    if (lbl_8087FA20 != 0 && ((TaskWithTac_unk*)lbl_8087FA20)->m258 != 0) {
-        ((atn::Task*)((TaskWithTac_unk*)lbl_8087FA20)->m258)->FreezeTask();
+    if (lbl_8087FA20 != 0 && lbl_8087FA20->m258 != 0) {
+        lbl_8087FA20->m258->FreezeTask();
     }
     if (m5590 != 0) {
         m5590->fn_80570A14(1);
@@ -3895,8 +3870,8 @@ void BattleTask::fn_80371664() {
 // inferred: ends the event of the field (field state 0; called by game/GameEventScript)
 void GameTask::fn_80371674() {
     m54E4 = 0;
-    if (lbl_8087FA20 != 0 && ((TaskWithTac_unk*)lbl_8087FA20)->m258 != 0) {
-        ((atn::Task*)((TaskWithTac_unk*)lbl_8087FA20)->m258)->MeltTask();
+    if (lbl_8087FA20 != 0 && lbl_8087FA20->m258 != 0) {
+        lbl_8087FA20->m258->MeltTask();
     }
     if (m5590 != 0) {
         m5590->fn_80570A14(0);
@@ -4121,82 +4096,7 @@ void GameTask::fn_803727DC() {
 #define GT_ASSERT_UNK(x) ((void)0)
 
 // inferred: multiplayer session (lbl_8087F610; layout from MP/D2AMpMenuResult.cpp); names invented
-struct MpMember_unk {
-    EnemyTask* mChara; // inferred: character of the member
-    unsigned char m04[0xD5C - 4];
-};
-struct MpRoom_unk {
-    unsigned char m00[8];
-    atn::FixedArray_unk<MpMember_unk, 4> mMembers; // 0x08
-};
-struct MpArena_unk {
-    unsigned char m0000[0x2B80];
-    MpRoom_unk mRoom; // 0x2B80
-    MpRoom_unk* GetRoom_unk() {
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0); GT_ASSERT_UNK(this != 0);
-        return &mRoom;
-    }
-};
-extern "C" void fn_804DA3F4(MpArena_unk* arena); // inferred: ends the session battle
+extern "C" void fn_804DA3F4(MP::Manager2* s); // inferred: ends the session battle
 extern "C" SkillEffectManager* lbl_8087F9E8;
 // inferred: global accessors (weak copies of other files, called out of line by fn_803729B4)
 extern "C" inline atn::EffectManager* fn_800F7FA0() {
@@ -4298,8 +4198,8 @@ inline BattleTask* fn_8013A194() {
 inline void* fn_801404F8() {
     return lbl_8087EE98;
 }
-extern "C" inline MpArena_unk* fn_800F7F90() {
-    return (MpArena_unk*)lbl_8087F610;
+extern "C" inline MP::Manager2* fn_800F7F90() {
+    return lbl_8087F610;
 }
 
 extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
@@ -4418,11 +4318,11 @@ void GameTask::fn_803729B4(CharaTask* chara) {
         }
     }
     std::vector<EnemyTask*> list;
-    MpRoom_unk* room = fn_800F7F90()->GetRoom_unk();
-    atn::FixedArray_unk<MpMember_unk, 4>& members = room->mMembers;
+    PPResult_unk* room = fn_800F7F90()->GetResult_unk();
+    PPRanking_unk& members = room->m08;
     for (unsigned int i = 0; i < members.size(); i++) {
-        if (members[i].mChara != 0) {
-            list.push_back(members[i].mChara);
+        if (members[i].mRef.mChara != 0) {
+            list.push_back(static_cast<EnemyTask*>(members[i].mRef.mChara));
         }
     }
     mFinish.fn_803786F0();
@@ -4670,12 +4570,6 @@ extern "C" void fn_800CB5B4(atn::SoundRef* sound, float volume, int frames); // 
 extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int detach);  // inferred: stops the sound
 extern "C" const char* fn_800EFE3C(int id); // inferred: sound name of a voice
 extern "C" int fn_8021A984(HitInfo_unk* hit);
-// inferred: owner of the hit replayed by the rewind (m55B4; class unknown)
-struct ReplayHit_unk {
-    unsigned char m00[0xB0];
-    int mB0; // inferred: voice id
-};
-
 // inferred: update of the replay rewind (field state 0 with m5598 frames to rewind)
 // NONMATCHING: 99.5% - registers of the colour matrix block (left count and render settings swapped; tried
 // m55A0-- first, --m55A0, the copy constructor); the store through SetColorMatrix is the original one
@@ -4734,7 +4628,7 @@ void GameTask::fn_80373AE8() {
             m5598--;
             m5590->fn_8056D8C8(m559C - m5598, 1, 1);
             if (m5614 == m5598 && m55B4 != 0) {
-                const char* name = fn_800EFE3C(((ReplayHit_unk*)m55B4)->mB0);
+                const char* name = fn_800EFE3C(m55B4->mB0);
                 if (name != 0) {
                     fn_800C31F4(name, 0, -1, 1.0f);
                 }
@@ -4748,7 +4642,7 @@ void GameTask::fn_80373AE8() {
                 m563C = 14;
                 m55AC = 0;
                 fn_800CB5C8(&m55A8, 30, 0);
-                if (m55B4 != 0 && fn_8021A984((HitInfo_unk*)m55B4)) {
+                if (m55B4 != 0 && fn_8021A984(m55B4)) {
                     mCamera.m8D4 = 1;
                 }
             }
@@ -4973,7 +4867,7 @@ void GameTask::fn_80374964(int kind) {
         }
         return;
     }
-    if (lbl_8087F0A8->mAddExpImmediately == 0) {
+    if (lbl_8087F0A8->mPlayer.mAddExpImmediately == 0) {
         Inventory::instance_->fn_80449ABC(0, -1);
     }
     if (lbl_8087F048 != 0) {

@@ -1,4 +1,5 @@
 #include "game/GameUI.h"
+#include "db/WeaponParam_unk.h"
 #include "atn/EffectSystem_unk.h"
 #include "game/GameTask.h"
 #include "game/SkillEffectManager.h"
@@ -54,10 +55,10 @@ inline Arms* GetArms_unk(chr::CharaPart_unk* part) {
 }
 // inferred: weapons 406-412 and 883-886 (of each thousand) carry their effects higher (name invented)
 inline bool IsHighArms_unk(CharaTask* chara) {
-    if (chara->m648 == 0 || GetArms_unk(chara->m648)->m274 == 0 || GetArms_unk(chara->m648)->m274->m78 != 0) {
+    if (chara->m648 == 0 || GetArms_unk(chara->m648)->m274 == 0 || GetArms_unk(chara->m648)->m274->mKind != 0) {
         return false;
     }
-    int n = GetArms_unk(chara->m648)->m274->m80 % 1000;
+    int n = GetArms_unk(chara->m648)->m274->mId % 1000;
     if ((406 <= n && n <= 412) || (883 <= n && n <= 886)) {
         return true;
     }
@@ -450,7 +451,7 @@ void SkillEffectManager::fn_8059C084(CharaTask* chara) {
                 chara->fn_801784BC(bullet, 0);
             } else if (fn_8021A960(bullet->m04) && bullet->fn_80599D60(chara, 0)) {
                 HitInfo_unk* hit = bullet->m04;
-                if (hit->m74.m00 > 0.0f || hit->m74.m04 > 0.0f || hit->m74.m10 > 0.0f || hit->m74.m0C > 0.0f) {
+                if (hit->m74[0] > 0.0f || hit->m74[1] > 0.0f || hit->m74[4] > 0.0f || hit->m74[3] > 0.0f) {
                     chara->fn_801784BC(bullet, 1);
                 }
             }
@@ -482,7 +483,7 @@ void SkillEffectManager::fn_8059C32C(int clear) {
 SkillEffect* SkillEffectManager::fn_8059C5DC(CharaTask* owner, int id, int flags) {
     SkillEffect* bullet = mBullets;
     for (int i = 0; i < 32; bullet++, i++) {
-        if (bullet->IsActive_unk() && (owner == 0 || bullet->m08 == owner) && (id <= 0 || id == bullet->m04->m04) &&
+        if (bullet->IsActive_unk() && (owner == 0 || bullet->m08 == owner) && (id <= 0 || id == bullet->m04->mId) &&
             (flags <= 0 || (flags & bullet->m04->mAC) == flags)) {
             return bullet;
         }
@@ -494,7 +495,7 @@ int SkillEffectManager::fn_8059C6DC(HitInfo_unk* hit, CharaTask* owner) {
     if (hit == 0) {
         return 0;
     }
-    return fn_8059C5DC(owner, hit->m04, hit->mAC) != 0;
+    return fn_8059C5DC(owner, hit->mId, hit->mAC) != 0;
 }
 
 void SkillEffectManager::fn_8059C800(CharaTask* chara) {
@@ -632,11 +633,11 @@ void SkillEffectManager::fn_8059CCAC(CharaTask* chara, int id, atn::EffFile* eff
     if (chara->m648 == 0) {
         return;
     }
-    ArmsData_unk* data = GetArms_unk(chara->m648)->m274;
-    if (strlen(data->m8C) == 0) {
+    WeaponParamEntry_unk* data = GetArms_unk(chara->m648)->m274;
+    if (strlen(data->mModel.c_str()) == 0) {
         return;
     }
-    float scale = data->mB8 == 1 ? 0.5f : 1.0f;
+    float scale = data->mType == 1 ? 0.5f : 1.0f;
     atn::Vector3 pos = *offset * scale;
     if (IsHighArms_unk(chara)) {
         pos.y += -9.0f * scale;
@@ -644,7 +645,7 @@ void SkillEffectManager::fn_8059CCAC(CharaTask* chara, int id, atn::EffFile* eff
     fn_80232B7C(chara, id);
     fn_8023A680(lbl_8087F3C0, eff, -1, 3, (atn::Model*)chara->m648->m010, &pos, 0, 0, 0, -1, 1, scale);
     if (chara->m64C != 0) {
-        float scale2 = GetArms_unk(chara->m64C)->m274->mB8 == 1 ? 0.5f : 1.0f;
+        float scale2 = GetArms_unk(chara->m64C)->m274->mType == 1 ? 0.5f : 1.0f;
         pos = *offset * scale2;
         if (IsHighArms_unk(chara)) {
             pos.y += -9.0f * scale2;
@@ -773,11 +774,11 @@ void SkillEffectManager::fn_8059D3B0(CharaTask* chara) {
                 bullet->m08 = chara;
                 float scale = bullet->fn_80599FB4(0);
                 MapColor_unk light = MapManager::instance_->fn_80491DF8(atn::Sphere(bullet->m10, 10.0f));
-                fn_80239DAC(lbl_8087F3C0, bullet, bullet->m04->m04, 1);
+                fn_80239DAC(lbl_8087F3C0, bullet, bullet->m04->mId, 1);
                 fn_80232B7C(0, 0);
                 fn_8023A8B4(lbl_8087F3C0, &m2900, 0, 0, bullet->m10, bullet->m1C, MapColor_unk(1.0f, 1.0f, 1.0f, 1.0f),
                             -1, -1, 1, scale);
-                fn_80232B7C(bullet, bullet->m04->m04);
+                fn_80232B7C(bullet, bullet->m04->mId);
                 if (fn_8021A960(hit)) {
                     fn_8023A8B4(lbl_8087F3C0, &m2918, 0, 0, bullet->m10, bullet->m1C, light, -1, -1, 1, scale);
                 } else {
@@ -790,11 +791,11 @@ void SkillEffectManager::fn_8059D3B0(CharaTask* chara) {
             bullet->m08 = chara;
             float scale = bullet->fn_80599FB4(0);
             MapColor_unk light = MapManager::instance_->fn_80491DF8(atn::Sphere(bullet->m10, 10.0f));
-            fn_80239DAC(lbl_8087F3C0, bullet, bullet->m04->m04, 1);
+            fn_80239DAC(lbl_8087F3C0, bullet, bullet->m04->mId, 1);
             fn_80232B7C(0, 0);
             fn_8023A8B4(lbl_8087F3C0, &m2900, 0, 0, bullet->m10, bullet->m1C, MapColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1,
                         -1, 1, scale);
-            fn_80232B7C(bullet, bullet->m04->m04);
+            fn_80232B7C(bullet, bullet->m04->mId);
             if (fn_8021A960(hit)) {
                 fn_8023A8B4(lbl_8087F3C0, &m2918, 0, 0, bullet->m10, bullet->m1C, light, -1, -1, 1, scale);
             } else {

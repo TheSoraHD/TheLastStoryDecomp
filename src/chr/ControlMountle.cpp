@@ -433,7 +433,7 @@ bool ControlJump::fn_801C2198(atn::Vector3& out, const atn::Vector3& dir) {
     from.y -= 3.0f;
     to.y -= 3.0f;
     if (fn_8004ED34(fn_801404F8(), &res, &from, &to, mChara->fn_80179D44() | 0x80000000, 0, 0)) {
-        if ((res.m3C & 0x400) == 0x400 || lbl_8087F0A8->mWallMountleTest != 0) {
+        if ((res.m3C & 0x400) == 0x400 || lbl_8087F0A8->mPlayer.mWallMountleTest != 0) {
             atn::VecAssign_unk(to, res.m04 - res.m28 * 5.0f);
             float dist = (to - from).Length_unk();
             out.y = LerpJ_unk(sDownHeight0, sDownHeight1, MIN(1.0f, MAX(0.0f, (dist - 20.0f) / 40.0f)));
@@ -455,7 +455,7 @@ bool ControlJump::fn_801C2198(atn::Vector3& out, const atn::Vector3& dir) {
     from.y += 3.0f;
     to.y += 3.0f;
     if (fn_8004ED34(fn_801404F8(), &res, &from, &to, mChara->fn_80179D44() | 0x80000000, 0, 0)) {
-        if ((res.m3C & 0x400) == 0x400 || lbl_8087F0A8->mWallMountleTest != 0) {
+        if ((res.m3C & 0x400) == 0x400 || lbl_8087F0A8->mPlayer.mWallMountleTest != 0) {
             float dist = (res.m04 - from).Length_unk();
             out.y = LerpJ_unk(sUpHeight0, sUpHeight1, MIN(1.0f, MAX(0.0f, (dist - 20.0f) / 40.0f)));
             m2C = LerpJ_unk(sUpSpeed0, sUpSpeed1, MIN(1.0f, MAX(0.0f, (dist - 20.0f) / 40.0f)));

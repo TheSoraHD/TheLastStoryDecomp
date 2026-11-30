@@ -195,10 +195,7 @@ extern "C" inline void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int arg
 extern "C" void fn_8026607C(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, int arg);
 extern "C" void fn_8023A680(atn::EffectManager* mgr, void* res, int a, int b, void* mtx, const atn::Vector3* pos,
                             const atn::Vector3* rot, const float* color, float scale, int e, int f, int g);
-struct Color4f_unk {
-    Color4f_unk() {}
-    float r, g, b, a;
-};
+#include "math/Color4f_unk.h"
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
                             int arg8, int arg9, float scale);
@@ -578,8 +575,7 @@ void Em203GreaterDaemon::vf14() {
 }
 
 // inferred: the daemon is not knocked back; the absorb skill and the hits after the 10% rage do no damage
-void Em203GreaterDaemon::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em203GreaterDaemon::vf3C(HitMsg_unk* msg, int) {
     int down = (mStatus.m0C >> 2) & 1;
     msg->m10 *= 0.0f;
     if (m14C8 != 0 || msg->mData == m14D8) {
@@ -591,7 +587,7 @@ void Em203GreaterDaemon::vf3C(HitInfo_unk* hit, int) {
         msg->m0C |= 0x80;
     }
     fn_80151448(msg);
-    vf40(hit);
+    vf40(msg);
     if (m58C != 21 && msg->mData != 0) {
         if ((msg->mData->mAC & 0x40000) == 0x40000) {
             if (CanFall_unk()) {
@@ -644,8 +640,7 @@ static inline int SkillType_unk(HitInfo_unk* skill) {
     return skill->m02;
 }
 
-void Em203GreaterDaemon::vf40(HitInfo_unk* hit) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em203GreaterDaemon::vf40(HitMsg_unk* msg) {
     if (HpRate_unk() < 0.1f && m14C8 == 0) {
         m14C8 = 1;
         if (mStatus.IsState_unk(4)) {
@@ -655,7 +650,7 @@ void Em203GreaterDaemon::vf40(HitInfo_unk* hit) {
     }
     if (m58C >= 6 && m58C <= 12 && msg->mData != 0 && msg->m44 == 2) {
         HitInfo_unk* skill = fn_80219E6C(msg->mData->m6C);
-        if (msg->mAttacker != 0 && skill != 0 && skill->m04 != 0 && SkillType_unk(skill) != 7) {
+        if (msg->mAttacker != 0 && skill != 0 && skill->mId != 0 && SkillType_unk(skill) != 7) {
             msg->m94 |= 0x20000000;
             atn::Vector3 pos = mPos + (msg->mAttacker->mPos - mPos) * 0.5f;
             if (m1500 != 0) {

@@ -1,4 +1,5 @@
 #include "atn/EffectManager.h"
+#include "db/WeaponParam_unk.h"
 #include "atn/Csv.h"
 #include "game/Arms.h"
 #include "game/GameTask.h"
@@ -19,15 +20,11 @@ extern "C" char lbl_8087D710[2]; // inferred: field separators of the tab CSV
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" atn::Matrix3x4 lbl_807C7060;
 
-extern "C" ArmsData_unk* fn_80206B14(int arg, int item);     // inferred: equipment data
 #include "db/WeaponEffect_unk.h"
 extern "C" std::string fn_8006B2D8(const std::string& path);  // inferred: name without extension
 extern "C" HitInfo_unk* fn_80219E6C(int id);                   // inferred: bullet/skill data by id
 
-struct Color4f_unk {
-    Color4f_unk() {}
-    float r, g, b, a;
-};
+#include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
@@ -46,7 +43,7 @@ Arms::Arms(int kind, int id, int arg0C, CharaTask* chara, int arg5)
     m228.SetIdentity();
     m274 = fn_80206B14(m04, m08);
     m2A4 = fn_802072AC(m04, m08);
-    const char* name = m274->m8C;
+    const char* name = m274->mModel.mStr;
     if (strlen(name) != 0) {
         std::string file = fn_8006B2D8(std::string(name));
         char path[0x100];
@@ -245,7 +242,7 @@ int Arms::fn_80044C50(CharaTask* chara) {
     int ret = 0;
     if (m2A4 != 0) {
         ArmsCond_unk cond;
-        cond.m08 = m2A4->mCond;
+        cond.mSub = m2A4->mCond;
         cond.m0C = m2A4->m0C;
         if (fn_80045510(&cond, chara)) {
             ret = 1;
@@ -306,7 +303,7 @@ int Arms::fn_80044E98(int i, int a, int b, int flags, CharaTask* user, CharaTask
     if (i < 0 || 2 <= i) {
         return 0;
     }
-    if (chara != 0 && (chara->mFlag22 == 1 || (chara->mStatus.m18 & 1)) && m274->mC4[i].m00 == 0x10) {
+    if (chara != 0 && (chara->mFlag22 == 1 || (chara->mStatus.m18 & 1)) && m274->mC4[i].mId == 0x10) {
         return 0;
     }
     return fn_80044FBC(&m274->mC4[i], a, b, flags, user, chara, hit) != 0;
@@ -330,7 +327,7 @@ int Arms::fn_80044FBC(ArmsCond_unk* cond, int a, int b, unsigned int flags, Char
     int effect = lbl_8087F048 != 0 ? lbl_8087F048->fn_8010D770(hit) : 0;
     int state = user->m55C;
     int sub = user->m560;
-    switch (cond->m08) {
+    switch (cond->mSub) {
     case 2:
         if ((user->fn_8014FCC4() && (a == 0 || effect != 0)) || (user->fn_8014FCE8() && (a == 1 || a == 2))) {
             return 1;
@@ -338,7 +335,7 @@ int Arms::fn_80044FBC(ArmsCond_unk* cond, int a, int b, unsigned int flags, Char
         if (state == 6 && (sub == 11 || (sub >= 75 && sub <= 81))) {
             return 1;
         }
-        if (hit != 0 && hit->m04 == 0x4C0) {
+        if (hit != 0 && hit->mId == 0x4C0) {
             return 1;
         }
         break;
@@ -347,7 +344,7 @@ int Arms::fn_80044FBC(ArmsCond_unk* cond, int a, int b, unsigned int flags, Char
             if (state == 6 && ((sub >= 75 && sub <= 81) || sub == 11)) {
                 break;
             }
-            if (hit != 0 && hit->m04 == 0x4C0) {
+            if (hit != 0 && hit->mId == 0x4C0) {
                 break;
             }
             return 1;
@@ -361,8 +358,8 @@ int Arms::fn_80044FBC(ArmsCond_unk* cond, int a, int b, unsigned int flags, Char
     case 5: {
         ArmsCond_unk cond3;
         ArmsCond_unk cond23;
-        cond3.m08 = 3;
-        cond23.m08 = 23;
+        cond3.mSub = 3;
+        cond23.mSub = 23;
         if (fn_80044FBC(&cond3, a, b, flags, user, chara, hit)) {
             break;
         }
@@ -370,10 +367,10 @@ int Arms::fn_80044FBC(ArmsCond_unk* cond, int a, int b, unsigned int flags, Char
             break;
         }
         int v = cond->m0C;
-        if (v > 0 && v == chara->m5C->m122) {
+        if (v > 0 && v == chara->m5C->m120[2]) {
             return 1;
         }
-        if ((v == 2 && chara->m5C->m122 == 3) || (v == 3 && chara->m5C->m122 == 2)) {
+        if ((v == 2 && chara->m5C->m120[2] == 3) || (v == 3 && chara->m5C->m120[2] == 2)) {
             return 1;
         }
         break;
@@ -381,8 +378,8 @@ int Arms::fn_80044FBC(ArmsCond_unk* cond, int a, int b, unsigned int flags, Char
     case 6: {
         ArmsCond_unk cond3;
         ArmsCond_unk cond23;
-        cond3.m08 = 3;
-        cond23.m08 = 23;
+        cond3.mSub = 3;
+        cond23.mSub = 23;
         if (fn_80044FBC(&cond3, a, b, flags, user, chara, hit)) {
             break;
         }
@@ -421,7 +418,7 @@ int Arms::fn_80044FBC(ArmsCond_unk* cond, int a, int b, unsigned int flags, Char
                     return 1;
                 }
                 if (last != 0 && last->fn_8014FCC4() &&
-                    cond->m0C == ((Arms*)last->m648)->m274->m80 - 300) {
+                    cond->m0C == ((Arms*)last->m648)->m274->mId - 300) {
                     return 1;
                 }
             }
@@ -438,7 +435,7 @@ int Arms::fn_80044FBC(ArmsCond_unk* cond, int a, int b, unsigned int flags, Char
         }
         break;
     case 14:
-        if ((signed char)chara->m5C->m123[0] == 1) {
+        if ((signed char)chara->m5C->m120[3] == 1) {
             return 1;
         }
         break;
@@ -479,7 +476,7 @@ int Arms::fn_80044FBC(ArmsCond_unk* cond, int a, int b, unsigned int flags, Char
         }
         break;
     case 23:
-        if (hit != 0 && ((hit->m04 >= 0x1FA && hit->m04 <= 0x1FC) || (hit->m04 >= 0x204 && hit->m04 <= 0x206))) {
+        if (hit != 0 && ((hit->mId >= 0x1FA && hit->mId <= 0x1FC) || (hit->mId >= 0x204 && hit->mId <= 0x206))) {
             return 1;
         }
         break;
@@ -498,7 +495,7 @@ int Arms::fn_80045510(ArmsCond_unk* cond, CharaTask* chara) {
     if (chara == 0) {
         return 0;
     }
-    switch (cond->m08) {
+    switch (cond->mSub) {
     case 1:
         return 1;
     case 9:
@@ -543,7 +540,7 @@ int Arms::fn_80045510(ArmsCond_unk* cond, CharaTask* chara) {
             if (h.m04 != 0) {
                 hit = (HitInfo_unk*)h.m04;
             }
-            if (hit != 0 && hit->m9C >= 50) {
+            if (hit != 0 && hit->m98[1] >= 50) {
                 return 1;
             }
         }
@@ -559,7 +556,7 @@ ArmsCond_unk* Arms::fn_80045694(int kind, int value, int kind2, int value2) {
         bool ok = false;
         for (int i = 0; i < 2; i++) {
             ArmsCond_unk* c = &m274->mC4[i];
-            if (c->m08 == kind && (value < 0 || c->m0C == value)) {
+            if (c->mSub == kind && (value < 0 || c->m0C == value)) {
                 found = c;
                 ok = true;
                 break;
@@ -574,7 +571,7 @@ ArmsCond_unk* Arms::fn_80045694(int kind, int value, int kind2, int value2) {
         bool ok = false;
         for (int i = 0; i < 2; i++) {
             ArmsCond_unk* c = &m274->mC4[i];
-            if (c->m00 == kind2 && (value2 < 0 || c->m04 == value2)) {
+            if (c->mId == kind2 && (value2 < 0 || c->mValue == value2)) {
                 found = c;
                 ok = true;
                 break;

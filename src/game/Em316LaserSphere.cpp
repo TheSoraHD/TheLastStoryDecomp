@@ -11,6 +11,7 @@
 #include "math/Vec.h"
 #include "math/VecAssign_unk.h"
 #include "chr/ControlBase.h"
+#include "chr/ControlReflectLaser.h"
 #include "game/BattleCharaTask.h"
 #include "std/string.h"
 #include "std/vector.h"
@@ -46,17 +47,13 @@ extern "C" void fn_8008771C(void* group, const char* name, float* value, float m
 extern "C" void fn_80087E9C(void* group, const char* name, atn::Vector3* value, float min, float max, float step,
                             void* func, void* arg);
 extern "C" int fn_800DC12C(const char* s); // inferred: string to int
-// inferred: control of a character caught by the tackle (only m4C, set to end it); name invented
-struct LaserCatch_unk {
-    unsigned char m00[0x4C];
-    int m4C;
-};
-// inferred: accessors of the caught character and its control (weak copies 0x80318F90, 0x80319998)
+// inferred: state (6, 0x8C) = the player reflecting the laser (chr::ControlReflectLaser); accessors of the
+// character and its control (weak copies 0x80318F90, 0x80319998)
 extern "C" inline chr::ControlBase* fn_80318F90(CharaTask* chara) {
     return chara->mControl.get();
 }
-extern "C" inline void fn_80319998(LaserCatch_unk* control) {
-    control->m4C = 1;
+extern "C" inline void fn_80319998(chr::ControlReflectLaser* control) {
+    control->mDone = 1;
 }
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
@@ -98,11 +95,7 @@ inline int IsZero3_unk(const atn::Vector3& v) {
     return zero;
 }
 
-// inferred: color as four floats (as in game/Em315Coffin.cpp)
-struct Color4f_unk {
-    Color4f_unk() {}
-    float r, g, b, a;
-};
+#include "math/Color4f_unk.h"
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
                             int arg8, int arg9, float scale);
@@ -458,21 +451,20 @@ void Em316LaserSphere::vf14() {
     }
 }
 
-void Em316LaserSphere::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em316LaserSphere::vf3C(HitMsg_unk* msg, int) {
     msg->m10 *= 0.0f;
     fn_80151448(msg);
-    vf40(hit);
+    vf40(msg);
 }
 
 // NONMATCHING: 99.16% - stack slots of the inlined fn_80318648 (pos/translation swapped) and the offset of
 // "spine1" in the pool; ~12 variants (locals, chained copies, accessors)
-void Em316LaserSphere::vf40(HitInfo_unk* hit) {
+void Em316LaserSphere::vf40(HitMsg_unk* hit) {
     if ((mStatus.m0C & 0x20) == 0x20) {
         fn_8031A484();
         return;
     }
-    HitInfo_unk* data = ((HitMsg_unk*)hit)->mData;
+    HitInfo_unk* data = hit->mData;
     if (data != 0 && (data->m90.mFlags & 0x800000) == 0x800000) {
         SetState_unk(12);
         atn::Vector3 pos = fn_80318648(m14B8);
@@ -949,7 +941,7 @@ void Em316LaserSphere::fn_8031958C() {
     if (m14C0 > 90) {
         fn_80319C10();
         if (fn_80267B20(m15B4) == 6 && fn_80267B28(m15B4) == 0x8C) {
-            fn_80319998((LaserCatch_unk*)fn_80318F90(m15B4));
+            fn_80319998(static_cast<chr::ControlReflectLaser*>(fn_80318F90(m15B4)));
             m15B4 = 0;
         }
         fn_80239DAC(fn_800F7FA0(), this, 1000, 1);
@@ -1080,7 +1072,7 @@ void Em316LaserSphere::fn_8031A484() {
     m154C = 1.5f * (g * dt);
     CharaTask* caught = m15B4;
     if (caught != 0 && caught->m55C == 6 && caught->m560 == 0x8C) {
-        fn_80319998((LaserCatch_unk*)fn_80318F90(caught));
+        fn_80319998(static_cast<chr::ControlReflectLaser*>(fn_80318F90(caught)));
         m15B4 = 0;
     }
     fn_800EB7A0();

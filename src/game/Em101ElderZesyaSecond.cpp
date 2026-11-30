@@ -29,11 +29,7 @@ extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
 extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
-struct Color4f_unk {
-    Color4f_unk() {}
-    Color4f_unk(float r_, float g_, float b_, float a_) : r(r_), g(g_), b(b_), a(a_) {}
-    float r, g, b, a;
-};
+#include "math/Color4f_unk.h"
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
                             int arg8, int arg9, float scale);
@@ -379,8 +375,7 @@ void Em101ElderZesyaSecond::vf14() {
     fn_80149A30();
 }
 
-void Em101ElderZesyaSecond::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em101ElderZesyaSecond::vf3C(HitMsg_unk* msg, int) {
     if (m58C - 10U <= 1) {
         msg->m90 = 1;
         msg->m84 = 2;
@@ -391,10 +386,10 @@ void Em101ElderZesyaSecond::vf3C(HitInfo_unk* hit, int) {
     if (m1554 != 0) {
         if (msg->mAttacker != 0 && msg->mData != 0) {
             int ok = 0;
-            if (m15D4 == 0 && msg->mData->m74.m0C > 0.0f) {
+            if (m15D4 == 0 && msg->mData->m74[3] > 0.0f) {
                 ok = 1;
             }
-            if (m15D4 == 1 && msg->mData->m74.m00 > 0.0f) {
+            if (m15D4 == 1 && msg->mData->m74[0] > 0.0f) {
                 ok = 1;
             }
             if (ok != 0) {
@@ -427,11 +422,10 @@ void Em101ElderZesyaSecond::vf3C(HitInfo_unk* hit, int) {
         msg->m10 *= 0.0f;
     }
     fn_80151448(msg);
-    vf40(hit);
+    vf40(msg);
 }
 
-void Em101ElderZesyaSecond::vf40(HitInfo_unk* hit) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em101ElderZesyaSecond::vf40(HitMsg_unk* msg) {
     m15D8++;
     if (m55C == 6) {
         switch (m560) {
@@ -680,10 +674,10 @@ int Em101ElderZesyaSecond::fn_8025C7A8(atn::Vector3* pos, float* rot) {
 int Em101ElderZesyaSecond::vf4C(void* attacker, HitInfo_unk* hit, int arg, const atn::Vector3* dir) {
     if (m1554 != 0 && hit != 0) {
         int ok = 0;
-        if (m15D4 == 0 && hit->m74.m0C > 0.0f) {
+        if (m15D4 == 0 && hit->m74[3] > 0.0f) {
             ok = 1;
         }
-        if (m15D4 == 1 && hit->m74.m00 > 0.0f) {
+        if (m15D4 == 1 && hit->m74[0] > 0.0f) {
             ok = 1;
         }
         if (ok == 0) {

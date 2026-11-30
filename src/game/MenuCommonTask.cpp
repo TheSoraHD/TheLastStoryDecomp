@@ -29,15 +29,7 @@ extern "C" int fn_800A55AC(void* pad, int port, int button); // inferred: button
 extern "C" atn::SoundRef fn_80117228(int id);
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-// inferred: 2D point of a d2anime pane (names invented, as in CampSaveLoad.cpp)
-struct D2APoint_unk {
-    D2APoint_unk() {}
-    float x;
-    float y;
-    float mScaleX;
-    float mScaleY;
-    float m10;
-};
+#include "atn/D2APoint_unk.h"
 extern "C" D2APoint_unk fn_801F4E8C(atn::Task* layout, unsigned int hash);
 extern "C" void fn_801FED24(void* layout, unsigned int hash, int index, float value);
 extern "C" void fn_801FECE0(void* layout, unsigned int hash, float value);

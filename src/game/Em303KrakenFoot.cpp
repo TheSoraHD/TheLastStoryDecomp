@@ -40,10 +40,7 @@ extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn:
 namespace atn {
 class EffectManager;
 }
-struct Color4f_unk {
-    Color4f_unk() {}
-    float r, g, b, a;
-};
+#include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
@@ -307,16 +304,15 @@ void Em303KrakenFoot::vf14() {
     fn_80149A30();
 }
 
-void Em303KrakenFoot::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em303KrakenFoot::vf3C(HitMsg_unk* msg, int) {
     if (m58C == 7 || m58C == 10) {
         return;
     }
-    if (msg->m44 == 1 && msg->mData != 0 && msg->mData->m04 != 0x1FB && msg->mData->m04 != 0x1FC) {
+    if (msg->m44 == 1 && msg->mData != 0 && msg->mData->mId != 0x1FB && msg->mData->mId != 0x1FC) {
         return;
     }
     fn_80151448(msg);
-    vf40(hit);
+    vf40(msg);
 }
 
 // inferred: helpers of the state functions (names invented)
@@ -357,10 +353,9 @@ inline void Em303KrakenFoot::Release_unk() {
 
 // inferred: the real CharaTask::CanAct_unk gives the registers of the original (the local helpers written
 // with bool results did not)
-void Em303KrakenFoot::vf40(HitInfo_unk* hit) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em303KrakenFoot::vf40(HitMsg_unk* msg) {
     int heavy = 0;
-    if (msg->mData->m01 == 0) {
+    if (msg->mData->mKind == 0) {
         heavy = 1;
     }
     if ((mStatus.m0C & 0x20) == 0x20) {

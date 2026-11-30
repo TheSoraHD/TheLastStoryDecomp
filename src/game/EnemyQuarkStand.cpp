@@ -11,6 +11,7 @@
 #include "atn/Csv.h"
 #include "atn/Camera_unk.h"
 #include "chr/ControlStickByQuark.h"
+#include "chr/ControlDamage.h"
 #include <boost/bind.hpp>
 #include "atn/D2A_Task.h"
 #include "atn/D2A_TaskApi_unk.h"
@@ -101,12 +102,6 @@ extern "C" int fn_8004ED34(void* colli, void* result, const atn::Vector3* from, 
                            unsigned int mask, void* ignore, int arg7); // inferred: segment test
 extern "C" void fn_8023A108(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: effect fade
 extern "C" GameUI* lbl_8087F490; // inferred: game UI
-// inferred: the stuck control keeps the action to run at its end (boost::function at +0x24; name
-// invented)
-struct QuarkStickControl_unk {
-    unsigned char m00[0x24];
-    boost::function<void()> m24;
-};
 extern "C" double tan(double x);
 extern "C" double atan(double x);
 struct Xsca_unk {
@@ -330,7 +325,7 @@ int EnemyQuarkStand::vf0C() {
             } while (csv.fn_8005BBF8());
         }
         if (m153C != 0) {
-            fn_803396FC(&mStatus, 3, CharaStatusPair_unk(m153C->m04));
+            fn_803396FC(&mStatus, 3, CharaStatusPair_unk(m153C->mId));
         }
         return 1;
     }
@@ -543,15 +538,14 @@ inline void QuarkPlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
 }
 
 // inferred: the state 1 of the vf3C reaction (hits while rising); the hit is reduced to nothing
-void EnemyQuarkStand::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void EnemyQuarkStand::vf3C(HitMsg_unk* msg, int) {
     if (m1809 == 0) {
         msg->m10 *= 0.0f;
         msg->m50 |= 0x10;
         if (m14BC != 1) {
             *(int*)&msg->m3C[4] = 0; // inferred: HitMsg_unk+0x40 (as in game/Em101ElderZesya.cpp)
             fn_80151448(msg);
-            vf40(hit);
+            vf40(msg);
         }
     }
 }
@@ -564,8 +558,7 @@ inline void QuarkPlayMotion_unk(atn::Model* model, int motion, int arg3, int arg
     model->fn_80097C08(0, motion, arg3, arg4, 1, 0.0f, 0.1f);
 }
 
-void EnemyQuarkStand::vf40(HitInfo_unk* hit) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void EnemyQuarkStand::vf40(HitMsg_unk* msg) {
     if (m58C == 15) {
         if (msg->mAttacker != 0 && msg->mAttacker->mType == 0) {
             m1804++;
@@ -592,7 +585,7 @@ void EnemyQuarkStand::vf40(HitInfo_unk* hit) {
             lbl_8087F430->fn_80370320(0x389, 1, 0);
             m14A8 &= ~0x04000000;
             fn_800C31F4("SE_DG040_109", 0, -1, 1.0f);
-        } else if (msg->mData->m04 == 0x1791) {
+        } else if (msg->mData->mId == 0x1791) {
             fn_8034F384();
             fn_8016E970(3);
             m58C = 15;
@@ -2451,7 +2444,7 @@ void EnemyQuarkStand::fn_8035359C() {
         }
         if (m17E4 != 0 && m17E4->mControl.get() != 0) {
             boost::function<void()> f = boost::bind(&CharaTask::fn_8016C7D8, m17E4, this);
-            ((QuarkStickControl_unk*)m17E4->mControl.get())->m24 = f;
+            static_cast<chr::ControlKnockdown*>(m17E4->mControl.get())->m24 = f; // inferred: control 0x17
         }
     } else {
         CharaTask* stuck = m17E4;

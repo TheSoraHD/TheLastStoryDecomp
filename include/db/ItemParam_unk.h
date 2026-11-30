@@ -2,17 +2,8 @@
 #define DB_ITEMPARAM_UNK_H
 
 #include "gmk/SeTable.h"
+#include "db/ArmsCond_unk.h"
 #include "db/ParseUtil_unk.h"
-
-// inferred: five numbers
-struct ItemParamFive_unk {
-    ItemParamFive_unk() : m00(0), m04(0), m08(0), m0C(0), m10(0) {}
-    int m00;
-    int m04;
-    int m08;
-    int m0C;
-    int m10;
-};
 
 // inferred: one row of /boot/item_param.csv (0x138 bytes); the last 0x100 rows are free slots for the
 // upgraded weapons and equipment
@@ -29,7 +20,7 @@ struct ItemParamEntry_unk : public BulletParam_unk {
     int mC8; // inferred: price
     atn::FixedString_unk<0x10> mCC;
     atn::FixedString_unk<0x10> mDC;
-    ItemParamFive_unk mEC[2];
+    ArmsCond_unk mEC[2];
     atn::FixedString_unk<0x8> m114;
     int m11C[4];
     unsigned char m12C[4];

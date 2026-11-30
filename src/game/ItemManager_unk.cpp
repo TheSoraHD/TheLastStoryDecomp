@@ -320,8 +320,8 @@ int Inventory::AddItem(int id, int num, int a2, int a3, int* out, int a5, int a6
         }
         if (fn_80206B9C(id)) {
             WeaponParamEntry_unk* weapon = fn_80206C50(id);
-            if ((weapon->mC4[0].m00 == 0x3F && weapon->mC4[0].m04 == 7) ||
-                (weapon->mC4[1].m00 == 0x3F && weapon->mC4[1].m04 == 7) ||
+            if ((weapon->mC4[0].mId == 0x3F && weapon->mC4[0].mValue == 7) ||
+                (weapon->mC4[1].mId == 0x3F && weapon->mC4[1].mValue == 7) ||
                 (weapon->mKind == 0 && weapon->mId >= 399 && 405 >= weapon->mId)) {
                 lbl_8087F430->fn_803750E4(0x1B4);
             }
@@ -375,7 +375,7 @@ extern "C" int fn_80444020(Inventory* inventory, int table, int message, int ind
             fn_8003EA3C(&result, hit, leader, leader, 0, &lbl_807C6B90, 0, 0);
             BattleTask* battle = lbl_8087F048;
             if (battle != 0 && (hit->mAC & 0x80000) != 0x80000 &&
-                (lbl_8087F610 == 0 || (hit->m04 != 6004 && hit->m04 != 20428))) {
+                (lbl_8087F610 == 0 || (hit->mId != 6004 && hit->mId != 20428))) {
                 atn::Vector3 pos = leader->vfAC();
                 battle->fn_80108C10(&result, pos, leader, leader, 0, 0);
             }
@@ -1269,7 +1269,7 @@ void Inventory::fn_804490E0(ItemParamEntry_unk* item, int member) {
         }
         CharaTask* chara = (CharaTask*)lbl_8087F8A0->fn_8054A33C(member);
         CharaStatus* status = chara != 0 ? chara->GetStatus_unk() : &mPlayers[member];
-        status->fn_801342D0((StatusItem_unk*)item, stat);
+        status->fn_801342D0(item, stat);
         status->fn_8012B988();
         if (lbl_8087F430 == 0 || lbl_8087F430->fn_80375184() == 0) {
             status->fn_8012D8B8();
@@ -1310,7 +1310,7 @@ extern "C" void fn_804491F4(int* a, int* b, int level, int exp, int arg4, float 
 // inferred: scales the rewards `a`/`b` by the difference between the levels `level` and `other` (the
 // experience is not reduced while the flag 0x123 is set and the difference is at most 10)
 extern "C" void fn_80449448(int* a, int* b, int level, int other) {
-    if (lbl_8087F0A8->m284 == 0) {
+    if (lbl_8087F0A8->mPlayer.m284 == 0) {
         return;
     }
     if (level <= other) {
@@ -1336,7 +1336,7 @@ void Inventory::fn_80449A18(CharaTask* killer, int level, int exp, int arg4, flo
         fn_804491F4(&a, &b, level, exp, arg4, rate);
         m6014 += a;
         m6018 += b;
-        if (lbl_8087F0A8->mAddExpImmediately != 0) {
+        if (lbl_8087F0A8->mPlayer.mAddExpImmediately != 0) {
             fn_80449ABC(killer, level);
         }
     }
@@ -1381,7 +1381,7 @@ void Inventory::fn_80449ABC(CharaTask* killer, int level) {
     for (unsigned int i = 0; i < party.size(); i++) {
         party[i].mExpA = expA;
         party[i].mExpB = expB;
-        if (lbl_8087F0A8->mExpKillBounus != 0 && party[i].mChara == killer) {
+        if (lbl_8087F0A8->mPlayer.mExpKillBounus != 0 && party[i].mChara == killer) {
             party[i].mExpA = (int)(1.2f * party[i].mExpA);
             party[i].mExpB = (int)(1.2f * party[i].mExpB);
         }

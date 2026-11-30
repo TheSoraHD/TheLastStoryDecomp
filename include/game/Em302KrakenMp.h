@@ -49,8 +49,8 @@ public:
     virtual void vf20();
     virtual int vfB0(atn::Vector3* out);
     virtual boost::function<void()> vfB4(CharaTask* chara);
-    virtual void vf3C(HitInfo_unk* hit, int);
-    virtual void vf40(HitInfo_unk* hit);
+    virtual void vf3C(HitMsg_unk* hit, int);
+    virtual void vf40(HitMsg_unk* hit);
     virtual void vf50();
     virtual void vf54();
     virtual float vf90() { return 1.3f; } // inferred: inline (weak copy 0x802E1D48)

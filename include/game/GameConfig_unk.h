@@ -201,6 +201,62 @@ struct GameConfigUI_unk {
     int mShowReleadBar2;    // 0x18: inferred: registered with the same label
 };
 
+// inferred: the "Player" block of the config (debug menu "Player", 0x244-0x334 of GameConfig_unk; the
+// comments give the offsets in GameConfig_unk); game/PlayerInput_unk.cpp reads it through fn_801231B0.
+// Name invented.
+struct PlayerConfig_unk {
+    int m244;                    // 0x244
+    float m248;
+    float m24C;
+    int mHateAttackedNum;        // 0x250
+    int mHateAttackedDelayFrame; // 0x254
+    float mHateAbsorbHpRate;     // 0x258
+    int m25C;
+    int m260;
+    float mLockOnLen;            // 0x264
+    float mLockOnReleaseLen;     // 0x268
+    float mLockOnTheta;          // 0x26C
+    int m270;
+    int m274;
+    int m278; // inferred: read by Input_unk::fn_80122C70 (action 10)
+    int m27C; // inferred: read by Input_unk::fn_80122C70 (actions 31, 32)
+    int mAddExpImmediately;      // 0x280
+    int m284;
+    int mLevelCap;               // 0x288
+    int m28C;
+    int mAlwaysBirdview;         // 0x290
+    int mCircleComboType;        // 0x294
+    int mExpKillBounus;          // 0x298
+    int mCounterBonus;           // 0x29C
+    int m2A0;
+    float mBtnAtkCorrectRadius;  // 0x2A4
+    float mBtnAtkCorrectTheta;   // 0x2A8
+    float mBtnAtkCutFrame;       // 0x2AC
+    int mAttackEndWait;          // 0x2B0
+    float mAttackGuardWait;      // 0x2B4
+    float mBtnAtkChargeStart;    // 0x2B8
+    float mMagicCutFrame;        // 0x2BC
+    int mWallMountleTest;        // 0x2C0
+    int mFlickMagic;             // 0x2C4
+    float mAttackMinDamage;      // 0x2C8
+    int mEnemyRandOfs;           // 0x2CC
+    int mLvBonusType;            // 0x2D0
+    LvBonus_unk mLvBonus;        // 0x2D4
+    int m300;
+    int mOverdriveExplosion;     // 0x304
+    int mPlayableVoice;          // 0x308
+    float mPickSucceedBounus;    // 0x30C
+    float mSummonExpBounus;      // 0x310
+    int mTacViewWind;            // 0x314
+    int m318;
+    float mManualPower;          // 0x31C
+    int mTouchHelp;              // 0x320
+    float mHeadShootDamage;      // 0x324
+    float mHeadShootSubDamage;   // 0x328
+    int mNewDiveMode;            // 0x32C
+    int m330;
+};
+
 class GameConfig_unk {
 public:
     static void fn_80185AD4(); // inferred: creates the instance
@@ -298,56 +354,7 @@ public:
     ConfigString_unk mDate;      // 0x1D4: inferred: "--/--/-- --:--"
     ConfigString_unk m1F4;
     SceneDebugConfig_unk mSceneDebug; // 0x214: debug menu "SceneDebug"
-    int m244;                    // 0x244: inferred: start of the player settings (game/PlayerInput_unk.cpp)
-    float m248;
-    float m24C;
-    int mHateAttackedNum;        // 0x250: debug menu "Player"
-    int mHateAttackedDelayFrame; // 0x254
-    float mHateAbsorbHpRate;     // 0x258
-    int m25C;
-    int m260;
-    float mLockOnLen;            // 0x264
-    float mLockOnReleaseLen;     // 0x268
-    float mLockOnTheta;          // 0x26C
-    int m270;
-    int m274;
-    int m278;
-    int m27C;
-    int mAddExpImmediately;      // 0x280
-    int m284;
-    int mLevelCap;               // 0x288
-    int m28C;
-    int mAlwaysBirdview;         // 0x290
-    int mCircleComboType;        // 0x294
-    int mExpKillBounus;          // 0x298
-    int mCounterBonus;           // 0x29C
-    int m2A0;
-    float mBtnAtkCorrectRadius;  // 0x2A4
-    float mBtnAtkCorrectTheta;   // 0x2A8
-    float mBtnAtkCutFrame;       // 0x2AC
-    int mAttackEndWait;          // 0x2B0
-    float mAttackGuardWait;      // 0x2B4
-    float mBtnAtkChargeStart;    // 0x2B8
-    float mMagicCutFrame;        // 0x2BC
-    int mWallMountleTest;        // 0x2C0
-    int mFlickMagic;             // 0x2C4
-    float mAttackMinDamage;      // 0x2C8
-    int mEnemyRandOfs;           // 0x2CC
-    int mLvBonusType;            // 0x2D0
-    LvBonus_unk mLvBonus;        // 0x2D4
-    int m300;
-    int mOverdriveExplosion;     // 0x304
-    int mPlayableVoice;          // 0x308
-    float mPickSucceedBounus;    // 0x30C
-    float mSummonExpBounus;      // 0x310
-    int mTacViewWind;            // 0x314
-    int m318;
-    float mManualPower;          // 0x31C
-    int mTouchHelp;              // 0x320
-    float mHeadShootDamage;      // 0x324
-    float mHeadShootSubDamage;   // 0x328
-    int mNewDiveMode;            // 0x32C
-    int m330;
+    PlayerConfig_unk mPlayer;    // 0x244: debug menu "Player" (fn_801231B0 returns it)
     float mGuardTheta;           // 0x334: debug menu "Guard"
     int mGuardDamage;            // 0x338
     int mGuardHide;              // 0x33C

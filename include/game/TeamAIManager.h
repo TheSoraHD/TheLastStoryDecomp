@@ -7,24 +7,10 @@
 #include "game/ResHandle.h"
 #include "game/EventScriptCmd_unk.h"
 #include "math/Vec.h"
+#include "game/SceneGroup_unk.h"
 
-// inferred: team data (probably the TeamEntry_unk given to fn_805AE26C; names invented)
-struct TeamData_unk {
-    unsigned char m00[0x04];
-    int mId; // 0x04
-    unsigned int mAIType; // 0x08
-    struct TeamChara_unk* mCharas[0x20]; // 0x0C: inferred: members (null: none)
-    void* mLeader; // 0x8C: inferred
-};
-
+class CharaTask;
 struct TeamAI_unk;
-// inferred: member of a team (a character)
-struct TeamChara_unk {
-    unsigned char m000[0x528];
-    atn::Vector3 mPos; // 0x528
-    unsigned char m534[0xD2C - 0x534];
-    TeamAI_unk* mTeam; // 0xD2C
-};
 
 // inferred: node of the team tree (names invented)
 struct TeamNode_unk {
@@ -190,11 +176,11 @@ struct TeamAI_unk : public TeamNode_unk {
         : m218(0), m23C(0), mType(0xFF), m23E(0), mAIType(0), mBattleMode(0), mAreaID(0), mTargetMode(0),
           mTargetType(0), m245(2), mState(0), mNumMembers(0) {}
     int GetId_unk() const { return m218 != 0 ? m218->mId : 0; }
-    void* GetLeader_unk() const { return m218 != 0 ? m218->mLeader : 0; }
+    CharaTask* GetLeader_unk() const { return m218 != 0 ? m218->mLeader : 0; }
     int GetAIType_unk() const { return m218 != 0 ? m218->mAIType : 0; } // inferred: name invented
 
     // game/TeamAI_unk.cpp (names invented)
-    void fn_805AE26C(int type, TeamData_unk* data); // inferred: setup
+    void fn_805AE26C(int type, gs::SceneGroup_unk* data); // inferred: setup
     void fn_805AE3C4();                             // inferred: collects the members
     float fn_805AE454();                            // inferred: HP ratio
     float fn_805AE5E8();                            // inferred: member ratio
@@ -208,14 +194,14 @@ struct TeamAI_unk : public TeamNode_unk {
     void fn_805AEA70(TeamCmd_unk* cmd);       // inferred: queues a command
     void fn_805AEAC0();                             // inferred: resets the commands
     int fn_805AEB34(int mode);
-    int fn_805AEC4C(TeamChara_unk** list, int count); // inferred: collects the members of the tree
+    int fn_805AEC4C(CharaTask** list, int count); // inferred: collects the members of the tree
     void fn_805AED74(TeamMove_unk* move);       // inferred: sends the members to points
     // inferred: point for the member `index` (mode 0: by index, 1: random, 2: nearest; at most an even
     // share of the members on each point). Instantiations 0x805AEF9C, 0x805AF1C4 and 0x805AF3EC.
     void fn_805B1918(TeamMove_unk* move); // inferred: sends the members to hide points
     void fn_805B1A9C(TeamVarOp_unk* op);  // inferred: operation on a field value
     void fn_805B1C84(TeamGimmick_unk* order);
-    TeamChara_unk* FindGimmickUser_unk();
+    CharaTask* FindGimmickUser_unk();
     void fn_805B1E5C(TeamAttack_unk* order);
     void fn_805B2028(TeamSetParam_unk* order);
     void fn_805B228C(TeamGetParam_unk* order);
@@ -227,7 +213,7 @@ struct TeamAI_unk : public TeamNode_unk {
     void Move_unk(int kind, TeamPointList_unk<P>* list, unsigned int flags, int); // 0x805AF614, 0x805B01C0, 0x805B0D6C
 
     TeamRing_unk<TeamCmd_unk, 32> m10; // 0x010
-    TeamData_unk* m218;                // 0x218
+    gs::SceneGroup_unk* m218;          // 0x218
     unsigned char m21C[0x23C - 0x21C];
     unsigned char m23C;
     unsigned char mType;       // 0x23D: 1 NPC, 2 enemy, 3 friend
@@ -241,7 +227,7 @@ struct TeamAI_unk : public TeamNode_unk {
     unsigned char m245;
     int mState;                // 0x248
     unsigned char mNumMembers; // 0x24C
-    TeamChara_unk* mMembers[32]; // 0x250
+    CharaTask* mMembers[32];     // 0x250
     void* m2D0[32];
     TeamRing_unk<unsigned char, 32> mTgtCtrlMode; // 0x350
     int m378; // inferred: changed flag

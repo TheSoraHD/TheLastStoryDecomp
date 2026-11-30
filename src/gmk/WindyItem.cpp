@@ -4,6 +4,7 @@
 #include "game/CharaManager.h"
 #include "game/CharaTask.h"
 #include "game/GimmickManager.h"
+#include "gmk/Leaf.h"
 #include "atn/RenderManager.h"
 #include "atn/DrawHelper.h"
 #include "game/GameTask.h"
@@ -26,7 +27,8 @@ extern "C" void PSVECNormalize(const atn::Vector3* src, atn::Vector3* dst);
 extern "C" void fn_80445130(void* mgr, int* id, int* count, int arg);
 extern "C" int fn_8021E4E4(int* itemId, int* num, int id, unsigned int flags);
 extern "C" int fn_80450B60(int item);
-extern "C" void* fn_80211480(int id); // inferred: item data
+struct ItemParamEntry_unk; // db/ItemParam_unk.h
+extern "C" ItemParamEntry_unk* fn_80211480(int id); // inferred: item data
 extern "C" int fn_80216AFC(const char* name, int* type, int* map, int* point); // inferred: parses a map id
 struct WindTable_unk; // db/RandomItemTable_unk.cpp: a "begin,Wind" block of random_item_table.csv
 extern "C" WindTable_unk* fn_8021D990(int level); // inferred: random table of the wind items
@@ -58,12 +60,6 @@ extern "C" const char* lbl_80754260[4]; // inferred: sound effects of the wind
 struct WindySphere_unk {
     atn::Vector3 mCenter;
     float mRadius;
-};
-// inferred: gimmicks that react to the gust (scale and length set from the strength)
-struct WindyTarget_unk {
-    unsigned char m00[0x124];
-    float m124;
-    int m128;
 };
 
 extern "C" int fn_80051CD8(const WindySphere_unk* sphere, const atn::Vector3* box); // inferred: sphere in the
@@ -365,7 +361,7 @@ void WindyItem::vf10() {
                     inv->mDB24 = 0;
                     inv->mDB28 = 0;
                 }
-                void* data = fn_80211480(id);
+                ItemParamEntry_unk* data = fn_80211480(id);
                 if (data != 0) {
                     int rare = 0;
                     if (Inventory::instance_->fn_80448F9C(id) > rand() % 100) {
@@ -514,7 +510,7 @@ void gmk::WindyItem::fn_804392C0() {
                     1.0f);
     }
     for (int i = 1; i <= 16; i++) {
-        WindyTarget_unk* g = GimmickManager::instance_ != 0 ? (WindyTarget_unk*)GimmickManager::instance_->fn_803EEE10(11001, i) : 0;
+        gmk::Leaf* g = GimmickManager::instance_ != 0 ? static_cast<gmk::Leaf*>(GimmickManager::instance_->fn_803EEE10(11001, i)) : 0; // inferred: 11001 = leaves
         if (g != 0) {
             int len = (int)(0.8f * (float)mED8);
             g->m124 = 7.0f;

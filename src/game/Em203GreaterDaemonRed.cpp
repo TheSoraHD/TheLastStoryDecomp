@@ -65,10 +65,7 @@ class EffectManager;
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
 extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
-struct Color4f_unk {
-    Color4f_unk() {}
-    float r, g, b, a;
-};
+#include "math/Color4f_unk.h"
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
                             int arg8, int arg9, float scale);
@@ -592,8 +589,7 @@ void Em203GreaterDaemonRed::fn_802953C8() {
     }
 }
 
-void Em203GreaterDaemonRed::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em203GreaterDaemonRed::vf3C(HitMsg_unk* msg, int) {
     if (m58C == 22 || m58C == 2 || m58C == 23) {
         return;
     }
@@ -601,7 +597,7 @@ void Em203GreaterDaemonRed::vf3C(HitInfo_unk* hit, int) {
     msg->m10 = lbl_807C7030;
     msg->m50 |= 0x10;
     fn_80151448(msg);
-    vf40(hit);
+    vf40(msg);
     if (msg->mData == 0) {
         return;
     }
@@ -633,7 +629,7 @@ void Em203GreaterDaemonRed::vf3C(HitInfo_unk* hit, int) {
     }
 }
 
-void Em203GreaterDaemonRed::vf40(HitInfo_unk* hit) {
+void Em203GreaterDaemonRed::vf40(HitMsg_unk* hit) {
     if ((mStatus.m0C & 0x20) == 0x20) {
         if (m58C != 22 && m58C != 2) {
             fn_8029B59C();

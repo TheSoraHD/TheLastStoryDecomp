@@ -9,11 +9,6 @@ extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" unsigned char SCGetLanguage();
 extern "C" void fn_800D2338(atn::Task* task);                              // inferred: deletes a task
 
-// inferred: fn_800D59B8 is a member of the texture class, declared in include/game/GimmickCommon.h
-// under this name (nonzero while the texture is loading)
-struct GimmickUvOwner_unk {
-    int fn_800D59B8();
-};
 
 #include "atn/WPad_unk.h"
 extern "C" WPad_unk* lbl_8087F018;
@@ -65,7 +60,7 @@ StrapTask::~StrapTask() {
 int StrapTask::vf0C() {
     int ready = 1;
     for (int i = 0; i < 2; i++) {
-        if (((GimmickUvOwner_unk*)&m54[i])->fn_800D59B8() != 0) {
+        if (m54[i].fn_800D59B8() != 0) {
             ready = 0;
         }
     }

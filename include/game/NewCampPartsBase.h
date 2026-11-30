@@ -9,6 +9,7 @@
 
 #include "atn/Array_unk.h"
 #include "atn/MotionSlot_unk.h"
+#include "atn/ModelInstance.h"
 
 namespace atn {
 class D3Anime;
@@ -18,17 +19,6 @@ class D2A_Task;
 template <int N, int M>
 class D2A_TaskInstanceBase;
 
-// inferred: view of atn::ModelInstance (src/atn/ModelInstance.cpp) shared by the camp parts; only the
-// members used by them
-class ModelInstance {
-public:
-    void fn_8009EE30(const Matrix3x4& mtx); // inferred: sets the matrix
-    unsigned char* m00;
-    unsigned char* m04; // inferred: resource; its model (a ModelBase) starts at 0x10
-    unsigned char m08[0x30 - 0x08];
-    Matrix3x4 mMtx; // 0x30
-    unsigned char m60[0x88 - 0x60];
-};
 } // namespace atn
 
 // inferred: model of a camp scene node (an atn::ModelInstance with flags and a name hash); the parts
@@ -49,13 +39,13 @@ inline atn::ModelInstance* GetModel_unk(NewCampPartsModel_unk* model) {
 }
 // inferred: model data of the resource of the model, null without a model (name invented)
 inline atn::ModelBase* GetModelData_unk(NewCampPartsModel_unk* model) {
-    return model != 0 ? (atn::ModelBase*)(model->m04 + 0x10) : 0;
+    return model != 0 ? (atn::ModelBase*)&model->mData->mModel : 0;
 }
 
 // inferred: the same with the test written the other way round (0x80512D24 in NewCampPartsGmk, and
 // NewCampPartsBase); name invented
 inline atn::ModelBase* GetModelRes_unk(NewCampPartsModel_unk* model) {
-    return model == 0 ? 0 : (atn::ModelBase*)(model->m04 + 0x10);
+    return model == 0 ? 0 : (atn::ModelBase*)&model->mData->mModel;
 }
 
 // inferred: node of the camp scene list (type 4 nodes hold models; names invented)
@@ -74,22 +64,7 @@ struct NewCampScene_unk {
     NewCampNode_unk* mNodes; // 0x70
 };
 
-// inferred: array owned through a pointer, replaced with new[] and freed with delete[] (pattern of
-// NewCampPartsBase::m50 in its constructor 0x8050F93C and NewCampPartsGmk::mD4); names invented
-template <class T>
-class ArrayPtr_unk {
-public:
-    ArrayPtr_unk() : mData(0) {}
-    ~ArrayPtr_unk() { delete[] mData; }
-    void Reset_unk(T* data) {
-        T* old = mData;
-        mData = data;
-        delete[] old;
-    }
-    T& operator[](int i) { return mData[i]; }
-
-    T* mData;
-};
+#include "atn/ArrayPtr_unk.h"
 
 // inferred: entry of the model tables of the parts (0x40 bytes, array NewCampPartsBase::m50); the
 // constructor is a weak copy at 0x801D082C (game/CosEditProtector.cpp), same body as

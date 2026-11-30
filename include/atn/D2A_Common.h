@@ -5,7 +5,6 @@
 
 namespace atn {
 
-struct D2A_Owner_unk;
 class D2A_Data;
 
 // inferred: table of {key, value} float parameters; fn_801F04FC sets the value of `key`.
@@ -105,7 +104,7 @@ public:
     float mB4;
     D2A_Anim_unk<4> mShadowColor;  // 0xB8: "sdw_col": a, r, g, b
     D2A_Anim_unk<1> mShadowOffset; // 0xEC: "sdw_ofs"
-    D2A_Owner_unk* mFC;         // inferred: owner (a D2A_Data; D2A_Window reads it as D2A_Owner_unk)
+    D2A_Data* mFC;              // inferred: owner
     D2A_Common* mParent;        // 0x100
     D2A_Expr_unk mRectCode[5];  // 0x104: inferred: expressions of the values
     D2A_Expr_unk mColorCode[4]; // 0x118

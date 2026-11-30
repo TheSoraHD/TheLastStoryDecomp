@@ -30,11 +30,7 @@ class EffectManager;
 }
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
-// inferred: color as four floats (as in game/CharaTask.cpp)
-struct Color4f_unk {
-    Color4f_unk() {}
-    float r, g, b, a;
-};
+#include "math/Color4f_unk.h"
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
                             int arg8, int arg9, float scale);
@@ -263,8 +259,7 @@ void Em206CocoonMp::vf10() {
     fn_802BDA04();
 }
 
-void Em206CocoonMp::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em206CocoonMp::vf3C(HitMsg_unk* msg, int) {
     bool down = true;
     msg->m10 *= 0.0f;
     unsigned int flags = mStatus.m0C;
@@ -287,14 +282,13 @@ void Em206CocoonMp::vf3C(HitInfo_unk* hit, int) {
     }
     fn_80151448(msg);
     if (!CharaTask::mFlag2) {
-        vf40(hit);
+        vf40(msg);
     } else {
-        vf118(hit);
+        vf118(msg);
     }
 }
 
-void Em206CocoonMp::vf40(HitInfo_unk* hit) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em206CocoonMp::vf40(HitMsg_unk* msg) {
     if (mStatus.IsState_unk(0x20)) {
         if (m1914 == 0) {
             Die_unk();

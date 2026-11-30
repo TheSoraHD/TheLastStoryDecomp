@@ -189,20 +189,10 @@ void GameSoundControl::fn_803CDF84() {
 
 extern "C" void fn_803CE070() {}
 
-// inferred: {id, position} pairs kept in GameSoundControl::m64/m68 (at most 4)
-struct SoundPos_unk {
-    unsigned int mId;
-    int mPos;
-};
-struct SoundPosTable_unk {
-    unsigned char m00[0x64];
-    atn::FixedArray_unk<SoundPos_unk, 4> mArray;
-};
 
 // inferred: saved position of the stream `id` (-1 when missing)
 int GameSoundControl::fn_803CE074(unsigned int id) {
-    SoundPosTable_unk* t = (SoundPosTable_unk*)this;
-    for (SoundPos_unk* p = t->mArray.mData; p != t->mArray.mData + t->mArray.mSize; p++) {
+    for (SoundPos_unk* p = m64.mData; p != m64.mData + m64.mSize; p++) {
         if (p->mId == id) {
             return p->mPos;
         }
@@ -212,12 +202,11 @@ int GameSoundControl::fn_803CE074(unsigned int id) {
 
 // inferred: stores the position of the stream `id`
 int GameSoundControl::fn_803CE0B4(unsigned int id, int pos) {
-    SoundPosTable_unk* t = (SoundPosTable_unk*)this;
-    if (t->mArray.size() >= 4) {
+    if (m64.size() >= 4) {
         return 0;
     }
     if (pos >= 0) {
-        for (SoundPos_unk* p = t->mArray.mData; p != t->mArray.mData + t->mArray.mSize; p++) {
+        for (SoundPos_unk* p = m64.mData; p != m64.mData + m64.mSize; p++) {
             if (p->mId == id) {
                 p->mPos = pos;
                 return 1;
@@ -226,7 +215,7 @@ int GameSoundControl::fn_803CE0B4(unsigned int id, int pos) {
         SoundPos_unk e;
         e.mId = id;
         e.mPos = pos;
-        t->mArray.push_back(e);
+        m64.push_back(e);
         return 1;
     }
     return 0;

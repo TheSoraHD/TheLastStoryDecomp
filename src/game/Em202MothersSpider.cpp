@@ -45,11 +45,7 @@ class EffectManager;
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
 extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
-// inferred: color as four floats (as in game/CharaTask.cpp)
-struct Color4f_unk {
-    Color4f_unk() {}
-    float r, g, b, a;
-};
+#include "math/Color4f_unk.h"
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
                             int arg8, int arg9, float scale);
@@ -366,10 +362,9 @@ static inline float FrontDot_unk(const atn::Vector3& rot, const atn::Vector3& po
     return PSVECDotProduct(&d, &fwd);
 }
 
-void Em202MothersSpider::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em202MothersSpider::vf3C(HitMsg_unk* msg, int) {
     if (fn_8021A888(msg->mData) != 0 && msg->mAttacker->mType == 3 && fn_80277B84(msg->mAttacker) == 0 &&
-        msg->mData->m74.m10 > 0.0f) {
+        msg->mData->m74[4] > 0.0f) {
         msg->m68 = 0;
         msg->m88 = msg->mData->mC4;
         msg->m84 = 1;
@@ -385,7 +380,7 @@ void Em202MothersSpider::vf3C(HitInfo_unk* hit, int) {
         if (m58C != 6) {
             msg->m10 = lbl_807C7030;
         }
-        if (msg->mData->m01 != 1) {
+        if (msg->mData->mKind != 1) {
             int guard = 0;
             float dot = FrontDot_unk(mRot, msg->m1C, mPos);
             if (dot > (float)cos(m1514 / 2.0f)) {
@@ -406,7 +401,7 @@ void Em202MothersSpider::vf3C(HitInfo_unk* hit, int) {
         msg->m48 = 0;
         msg->m0C |= 0x800;
         msg->m0C |= 0x100000;
-        if (msg->mData->m01 == 1) {
+        if (msg->mData->mKind == 1) {
             msg->m10 = lbl_807C7030;
         }
     }
@@ -419,11 +414,10 @@ void Em202MothersSpider::vf3C(HitInfo_unk* hit, int) {
         msg->m10 *= 0.0f;
     }
     fn_80151448(msg);
-    vf40(hit);
+    vf40(msg);
 }
 
-void Em202MothersSpider::vf40(HitInfo_unk* hit) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em202MothersSpider::vf40(HitMsg_unk* msg) {
     if (m1908.size() != 0) {
         if (msg->mAttacker != 0 && msg->mAttacker->mFlagB9) {
             m19A4++;
@@ -436,7 +430,7 @@ void Em202MothersSpider::vf40(HitInfo_unk* hit) {
                 m199C = 1;
             }
         }
-        if (msg->mData->m01 == 1) {
+        if (msg->mData->mKind == 1) {
             atn::Vector3 back = FrontDir_unk(mRot);
             atn::Matrix3x4 m;
             m.SetRotationY_unk(3.1415927f);
@@ -456,7 +450,7 @@ void Em202MothersSpider::vf40(HitInfo_unk* hit) {
 
 int Em202MothersSpider::vf4C(void* attacker, HitInfo_unk* hit, int arg, const atn::Vector3* dir) {
     if (fn_8021A888(hit) != 0 && ((CharaTask*)attacker)->mType == 3 && fn_80277B84((CharaTask*)attacker) == 0 &&
-        hit->m74.m10 > 0.0f) {
+        hit->m74[4] > 0.0f) {
         return 3;
     }
     return 0;

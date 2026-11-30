@@ -17,9 +17,7 @@ extern "C" int fn_80219544(int member); // inferred: character id of a party mem
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
 
-struct Color4f_unk {
-    float r, g, b, a;
-};
+#include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
@@ -232,7 +230,7 @@ void CopyRobotTask::vf14() {
     }
 }
 
-void CopyRobotTask::vf3C(HitInfo_unk* hit, int) {}
+void CopyRobotTask::vf3C(HitMsg_unk* hit, int) {}
 
 void CopyRobotTask::fn_801CCD00(int state) {
     if (state != m14B0) {

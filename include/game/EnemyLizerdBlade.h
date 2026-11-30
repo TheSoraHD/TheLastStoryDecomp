@@ -11,8 +11,8 @@ public:
     virtual int vf0C();
     virtual void vf10();
     virtual void vf24();
-    virtual void vf3C(HitInfo_unk* hit, int);
-    virtual void vf40(HitInfo_unk* hit);
+    virtual void vf3C(HitMsg_unk* hit, int);
+    virtual void vf40(HitMsg_unk* hit);
     virtual bool vfC4();
 
     void fn_803338D8(); // inferred: reads the parameters from the csv file

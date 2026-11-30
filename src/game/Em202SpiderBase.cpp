@@ -45,11 +45,7 @@ extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
-// inferred: color as four floats (as in game/CharaTask.cpp)
-struct Color4f_unk {
-    Color4f_unk() {}
-    float r, g, b, a;
-};
+#include "math/Color4f_unk.h"
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
                             int arg8, int arg9, float scale);
@@ -384,8 +380,7 @@ void Em202SpiderBase::vf14() {
 
 // NONMATCHING: 99.89% - only the .sdata2 offsets (constants of the unwritten functions)
 // inferred: the spider guards the hits inside the angle m1534 from the front (from the back in state 8)
-void Em202SpiderBase::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em202SpiderBase::vf3C(HitMsg_unk* msg, int) {
     bool down = true;
     unsigned int flags = mStatus.m0C;
     if ((flags & 0x80000) != 0x80000 && (flags & 0x1000000) != 0x1000000) {
@@ -395,7 +390,7 @@ void Em202SpiderBase::vf3C(HitInfo_unk* hit, int) {
         if (m58C == 8) {
             msg->m10 = lbl_807C7030;
         }
-        if (msg->mData->m01 != 1 && !((float)__fabs(m1534) < 1.1920929e-7f)) {
+        if (msg->mData->mKind != 1 && !((float)__fabs(m1534) < 1.1920929e-7f)) {
             int guard = 0;
             float dot = FrontDot_unk(this, msg->m1C);
             if (m58C == 8) {
@@ -424,12 +419,11 @@ void Em202SpiderBase::vf3C(HitInfo_unk* hit, int) {
         msg->m10 *= 4.9f;
     }
     fn_80151448(msg);
-    vf40(hit);
+    vf40(msg);
 }
 
 // NONMATCHING: 99.97% - only the .sdata2 offset of 0.1f (constant of the unwritten functions)
-void Em202SpiderBase::vf40(HitInfo_unk* hit) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em202SpiderBase::vf40(HitMsg_unk* msg) {
     m1554++;
     if (m55C == 6 && m560 - 22U <= 1) {
         m58C = 6;
@@ -441,7 +435,7 @@ void Em202SpiderBase::vf40(HitInfo_unk* hit) {
         fn_80287788();
         return;
     }
-    if (msg->mData != 0 && msg->mData->m04 == 0x1791) {
+    if (msg->mData != 0 && msg->mData->mId == 0x1791) {
         ResetAttack_unk();
         m58C = 15;
         fn_8016E970(3);

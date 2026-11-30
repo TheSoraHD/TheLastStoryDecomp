@@ -13,10 +13,6 @@
 // of its inline helpers (0x800D87A4-0x800D8C14: handle ctor/AddRef/Release/texture, RGBA ctor, texture
 // accessors, push_back of the command list...) before the constructor.
 
-// inferred: fn_800D59B8 is a member of the texture class (see game/StrapTask.cpp)
-struct GimmickUvOwner_unk {
-    int fn_800D59B8(); // inferred: still loading
-};
 // inferred: texture accessors (inline; weak copies 0x800D8828, 0x800D884C, 0x800D8870)
 inline int fn_800D8828(atn::Texture_unk* tex) {
     return GXGetTexObjWidth(&tex->mObj);
@@ -146,9 +142,9 @@ CompositeIntensityTintMulti::~CompositeIntensityTintMulti() {
 
 int CompositeIntensityTintMulti::vf0C() {
     if (mDone == 0) {
-        int loading = ((GimmickUvOwner_unk*)&mBase)->fn_800D59B8();
+        int loading = mBase.fn_800D59B8();
         for (int i = 0; i < mCount; i++) {
-            loading |= ((GimmickUvOwner_unk*)&mLayers[i])->fn_800D59B8();
+            loading |= mLayers[i].fn_800D59B8();
         }
         return loading;
     }

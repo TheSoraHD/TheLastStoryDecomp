@@ -1,3 +1,4 @@
+#include "atn/MotionBuffer.h"
 #include "game/PlayerManager.h"
 #include "atn/RenderSetting_unk.h"
 #include "game/GameConfig_unk.h"
@@ -76,10 +77,7 @@ extern "C" HitInfo_unk* fn_80219E6C(int id);
 namespace atn {
 class EffectManager;
 }
-struct Color4f_unk {
-    Color4f_unk() {}
-    float r, g, b, a;
-};
+#include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
@@ -372,19 +370,18 @@ void Em403WarLion::vf14() {
     }
 }
 
-void Em403WarLion::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
-    if (msg->mData->m04 == 10000) {
+void Em403WarLion::vf3C(HitMsg_unk* msg, int) {
+    if (msg->mData->mId == 10000) {
         fn_80151448(msg);
-        vf40(hit);
+        vf40(msg);
         return;
     }
     if (m58C == 9 || m58C == 10 || m58C == 19 || m58C == 17 || m58C == 16 || m58C == 20) {
         msg->m10 *= 0.0f;
     }
-    if (msg->mData->m04 == 0xD0) {
+    if (msg->mData->mId == 0xD0) {
         fn_80151448(msg);
-        vf40(hit);
+        vf40(msg);
         return;
     }
     msg->m10 *= 0.0f;
@@ -394,11 +391,10 @@ void Em403WarLion::vf3C(HitInfo_unk* hit, int) {
         return;
     }
     fn_80151448(msg);
-    vf40(hit);
+    vf40(msg);
 }
 
-void Em403WarLion::vf40(HitInfo_unk* hit) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em403WarLion::vf40(HitMsg_unk* msg) {
     int stop = 0;
     if (m58C == 17) {
         m15CC++;
@@ -727,17 +723,6 @@ void Em403WarLion::vf24() {
     mMotion.mTracks[2].m20 = weight;
 }
 
-// inferred: node pose (as in game/CharaFaceControl.cpp)
-
-namespace atn {
-
-struct MotionBuffer {
-    unsigned int m00;
-    Vector3 m04;
-    Quaternion_unk m10;
-    Vector3 m20;
-};
-} // namespace atn
 extern "C" void C_QUATRotAxisRad(atn::Quaternion_unk* q, const atn::Vector3* axis, float rad); // inferred: C_QUATRotAxisRad
 extern "C" int strcmp(const char* a, const char* b);
 
@@ -1586,7 +1571,7 @@ int Em403WarLion::fn_80329ED8(int* count, atn::Vector3* pos, float* angle) {
             rot = c->mRot.y;
             break;
         } else if (c->m560 == 30) {
-            if (c->m638 == 0 || c->m638->m01 != 1) {
+            if (c->m638 == 0 || c->m638->mKind != 1) {
                 continue;
             }
             atn::Vector3 dir = c->fn_80158E1C().GetNormalize();

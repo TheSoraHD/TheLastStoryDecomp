@@ -26,16 +26,6 @@ extern "C" void PSMTXMultVecArray(const Mtx m, const atn::Vector3* src, atn::Vec
 #include "game/TownTask.h"
 #include "game/GameConfig_unk.h"
 
-// inferred: resource data of an instance (bounding box at 0x10)
-struct LocatorInstRes_unk {
-    unsigned char m00[0x10];
-    atn::Vector3 mMin;
-    atn::Vector3 mMax;
-};
-struct LocatorInstData_unk {
-    unsigned char m000[0x17C];
-    LocatorInstRes_unk* m17C;
-};
 
 // inferred: box of the 8 corners of `box` transformed by `m` (same shape as ProjectBox_unk of
 // atn/Geometry_unk.cpp, with a 3x4 matrix)
@@ -72,15 +62,6 @@ extern "C" GameConfig_unk* lbl_8087F0A8;
 
 
 
-// inferred: ".building" file (names invented)
-struct BuildingFile_unk {
-    unsigned char m00[0x10];
-    unsigned int mKind;   // 0x10: 'locs' = locators with shear (0x3C bytes), else 0x30 bytes
-    unsigned char m14[0x20 - 0x14];
-    const char* mTexture; // 0x20: inferred: light map
-    int mCount;           // 0x24
-    char* mLocators;      // 0x28
-};
 
 MapPartsLocatorSet* MapPartsLocatorSet::SetTask(atn::Task* parent, int type, atn::CsvTab& csv) {
     if (parent != 0) {
@@ -164,15 +145,15 @@ int MapPartsLocatorSet::vf0C() {
         fn_8049B1F0();
         mLoader.fn_80473F88();
     }
-    // inferred: the texture is seen through the declarations of GimmickUvOwner_unk
-    if (((GimmickUvOwner_unk*)&mTexture)->fn_800D59B8()) {
+    // inferred: the texture is seen through the declarations of atn::Texture
+    if (mTexture.fn_800D59B8()) {
         return 0;
     }
     if (!mHasMerged && !mLinked) {
         mLinked = 1;
         int ok = 0;
         if (mTexture.mImage != 0 ||
-            (!((GimmickUvOwner_unk*)&mTexture)->fn_800D59B8() && mTexture.m20.fn_80473EFC() == 3)) {
+            (!mTexture.fn_800D59B8() && mTexture.m20.fn_80473EFC() == 3)) {
             ok = 1;
         }
         if (ok) {
@@ -244,7 +225,7 @@ void MapPartsLocatorSet::vf14() {
 atn::AABB_unk MapPartsLocatorSet::vf24(atn::AABBTree* tree) {
     atn::AABB_unk box = MapPartsBase::vf24(tree);
     for (unsigned int i = 0; i < (unsigned int)mInstances.mSize; i++) {
-        LocatorInstRes_unk* res = ((LocatorInstData_unk*)mInstances.mData[i]->mInst.mData)->m17C;
+        atn::ModelBase::Res_unk* res = ((atn::ModelBase*)&mInstances.mData[i]->mInst.mData->mModel)->GetRes_unk(); // inferred: InstModel_unk is a view of the model
         if (res != 0) {
             atn::AABB_unk local(res->mMin, res->mMax);
             box = box.Merge_unk(TransformBox_unk(mInstances.mData[i]->mInst.mMtx.m, &local));
@@ -264,7 +245,7 @@ void MapPartsLocatorSet::fn_8049B1F0() {
     Loader_unk loader;
     fn_804714A4(&loader);
     fn_804714B0(&loader, mLoader.fn_80470580(), (void*)mLoader.fn_8047059C(), LoaderCallback_unk(), 0);
-    BuildingFile_unk* file = (BuildingFile_unk*)mLoader.fn_80470580();
+    MapLocatorTable_unk* file = &((MapLocatorFile_unk*)mLoader.fn_80470580())->mTable;
     std::string dir = fn_8006B0C8(std::string(mLoader.fn_80473F18()));
     if (mTexName.Equals_unk("") && strcmp(file->mTexture, "") != 0) {
         std::string tex(dir);
@@ -281,20 +262,20 @@ void MapPartsLocatorSet::fn_8049B1F0() {
     mInstances.Resize_unk(file->mCount, 6);
     for (int i = 0; i < file->mCount; i++) {
         MapLocator_unk* loc;
-        if (file->mKind == 'locs') {
+        if (file->mHeader.mTag == 'locs') {
             loc = (MapLocator_unk*)(file->mLocators + i * 0x3C);
         } else {
             loc = (MapLocator_unk*)(file->mLocators + i * 0x30);
         }
         char path[0x100];
         sprintf(path, "data/building/%s.building", loc->mLod->mName);
-        if (file->mKind == 'locs') {
+        if (file->mHeader.mTag == 'locs') {
             MapLocatorShear_unk* shear = (MapLocatorShear_unk*)(file->mLocators + i * 0x3C);
             mInstances[i] = new ((MemoryTag)12, "", "", 0) MapInstance_unk(path, shear);
         } else {
             mInstances[i] = new ((MemoryTag)12, "", "", 0) MapInstance_unk(path, loc);
         }
-        mInstances[i]->mInst.m6C = mFlags;
+        mInstances[i]->mInst.mFlags = mFlags;
     }
 }
 
@@ -303,7 +284,7 @@ void MapPartsLocatorSet::fn_8049B72C(unsigned int flags) {
         mMerged->GetModel_unk()->mFlags |= flags;
     }
     for (unsigned int i = 0; i < (unsigned int)mInstances.mSize; i++) {
-        mInstances.mData[i]->mInst.m6C = flags;
+        mInstances.mData[i]->mInst.mFlags = flags;
     }
     mFlags = flags;
 }
@@ -320,7 +301,7 @@ void MapPartsLocatorSet::fn_8049B780(atn::Scene* scene) {
 
 void MapPartsLocatorSet::fn_8049B7CC(MapPartsArea* areas) {
     for (unsigned int i = 0; i < (unsigned int)mInstances.mSize; i++) {
-        const atn::Sphere& bound = mInstances.mData[i]->mInst.mBound;
+        const atn::Sphere& bound = mInstances.mData[i]->mInst.mSphere;
         atn::Sphere sphere;
         sphere.mCenter = bound.mCenter;
         sphere.mRadius = bound.mRadius;

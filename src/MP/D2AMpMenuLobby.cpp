@@ -44,7 +44,7 @@ extern "C" void fn_804DD9CC(MP::Manager2* s, PPPlayer_unk* player, int face);
 // inferred: requests the face
 extern "C" unsigned int fn_804FAB40(MP::Manager2* s, int face, PPPlayer_unk* player, int* id, int arg);
 extern "C" int fn_804F5E38(MP::Manager2* s, unsigned char id);  // inferred: state of a request
-extern "C" int* fn_804F5B08(MP::Manager2* s, unsigned char id); // inferred: result of a request
+extern "C" PPRequestData_unk* fn_804F5B08(MP::Manager2* s, unsigned char id); // inferred: reply to a request
 extern "C" void fn_804F5C9C(MP::Manager2* s, unsigned char id); // inferred: frees a request
 extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" void fn_804A436C(int* cursor, int count, int arg2, int wrap, int sound); // inferred: moves a cursor
@@ -1132,9 +1132,9 @@ void D2AMpMenuLobby::fn_804C0548() {
             fn_804F5C9C(lbl_8087F610, mE64);
             mE64 = -1;
         } else if (state == 1) {
-            int* result = fn_804F5B08(lbl_8087F610, mE64);
+            PPRequestData_unk* result = fn_804F5B08(lbl_8087F610, mE64);
             if (result != 0) {
-                player->mFlags.m22 = *result;
+                player->mFlags.m22 = result->m00;
             }
             fn_804F5C9C(lbl_8087F610, mE64);
             mE64 = -1;

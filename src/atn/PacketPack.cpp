@@ -183,10 +183,10 @@ struct PackedChara_unk {
     unsigned char m13_0 : 1;
 };
 
-extern "C" void* lbl_8087F610; // inferred: MP::Manager2 instance
 namespace MP {
 struct Manager2;
 }
+extern "C" MP::Manager2* lbl_8087F610; // inferred: MP::Manager2 instance
 typedef MP::Manager2 PPManager2_unk;
 extern "C" unsigned int fn_804EAEE0(PPManager2_unk* mgr, CharaTask* chara);
 
@@ -606,65 +606,6 @@ public:
 };
 } // namespace MP
 
-struct MpRoom_unk {
-    unsigned char m0000[0x6B00];
-    int m6B00;
-    unsigned char m6B04[0x6B08 - 0x6B04];
-    int m6B08;
-    int m6B0C;
-    int m6B10;
-};
-// inferred: MP::Manager2 as seen by game/GameTask.cpp (same inline GetRoom_unk, with its asserts)
-struct MpArena_unk {
-    unsigned char m0000[0x2B80];
-    MpRoom_unk mRoom; // 0x2B80
-    MpRoom_unk* GetRoom_unk() {
-        PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0);
-        PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0);
-        PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0);
-        PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0);
-        PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0);
-        PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0);
-        PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0);
-        PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0);
-        PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0);
-        PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0);
-        PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0);
-        PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0);
-        PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0);
-        PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0);
-        PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0);
-        PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0);
-        PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0);
-        PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0);
-        PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0);
-        PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0);
-        PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0);
-        PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0);
-        PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0);
-        PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0);
-        PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0);
-        PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0);
-        PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0);
-        PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0);
-        PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0);
-        PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0);
-        PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0);
-        PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0);
-        PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0);
-        PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0);
-        PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0);
-        PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0);
-        PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0);
-        PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0);
-        PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0);
-        PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0);
-        PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0);
-        PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0); PP_ASSERT_UNK(this != 0);
-        return &mRoom;
-    }
-};
-
 // inferred: entry of the list returned by fn_804D649C (names invented)
 struct PPRoute_unk {
     unsigned char m00[0x24];
@@ -767,7 +708,6 @@ extern "C" inline void fn_8037F688(atn::Camera* camera, float fovy) {
 }
 extern "C" bool fn_800CB58C(atn::SoundRef* sound);
 extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int detach);
-extern "C" void fn_805061C8(void* obj, void* data, int size);
 extern "C" void fn_80506D94(void* obj, void* data, int size);
 extern "C" void fn_80507310(void* obj, void* data, int size);
 extern "C" void fn_804F60E0(int result, atn::net::NetRankData_unk* data);
@@ -833,7 +773,7 @@ extern "C" bool fn_804F5A98(PPManager2_unk* queue, unsigned char a, int b, unsig
 extern "C" void fn_804F5FCC(PPManager2_unk* queue);
 extern "C" int fn_804F5E38(PPManager2_unk* queue, unsigned int id);
 extern "C" int fn_804F5C9C(PPManager2_unk* queue, unsigned int id);
-extern "C" long long* fn_804F5B08(PPManager2_unk* queue, unsigned int id);
+extern "C" PPRequestData_unk* fn_804F5B08(PPManager2_unk* queue, unsigned int id);
 extern "C" int fn_804FB968(const PPManager2_unk* mgr, CharaTask* chara);
 extern "C" void fn_804EA8B8(PPManager2_unk* mgr, int arg);
 extern "C" void fn_804E448C(PPManager2_unk* mgr);
@@ -1357,7 +1297,7 @@ void* fn_8050CFC8(void* arg); // inferred: main function of the network thread (
 // the managers of the multiplayer mode
 MP::Manager2::Manager2(atn::Task* parent)
     : atn::Task(parent), m354(0), m55C(10), m560(0), m564(300), m568(50), m598(0),
-      m59C(-1), m5A0(6), m5A4(0), m5A8(0), m5AC(0), m5B0(1), m5B4(0), m69C(0) {
+      m59C(-1), m5A0(6), m5A4(0), m5A8(0), m5AC(0), m5B0(1), m5B4(0) {
 
     if (HomeButtonMenu::sInstance != 0 && HomeButtonMenu::sInstance->m88 == 1) {
         HomeButtonMenu::sInstance->m88 = 0;
@@ -1861,7 +1801,7 @@ void MP::Manager2::vf10() {
         }
         if (ready != 0) {
             int size = mgr->m2B60.fn_8047059C();
-            fn_805061C8(&mgr->m69C, mgr->m2B60.fn_80470580(), size);
+            fn_805061C8(&mgr->m69C, (const char*)mgr->m2B60.fn_80470580(), size);
             size = mgr->m2B68.fn_8047059C();
             fn_80506D94(&mgr->m2A50, mgr->m2B68.fn_80470580(), size);
             size = mgr->m2B50.fn_8047059C();
@@ -2480,7 +2420,7 @@ void MP::Manager2::vf10() {
             } else if (result == 1) {
                 long long now = fn_804CF194();
                 long long half = (now - mgr->m9A78) / 2;
-                mgr->mStartTime = now - (*fn_804F5B08(mgr, mgr->m9A80) + half);
+                mgr->mStartTime = now - (*(const long long*)fn_804F5B08(mgr, mgr->m9A80) + half); // inferred: the reply holds the OSGetTime of the host
                 fn_804F5C9C(fn_800F7F90(), mgr->m9A80);
                 mgr->m9A77 = 1;
             }
@@ -2643,7 +2583,7 @@ void MP::Manager2::vf10() {
             } else if (mgr->m99A0 < 360) {
                 if ((fn_804D5FC8() == 0 || fn_804D65AC(fn_804D5FC8()) != 0) && state != 6 && state != 5 &&
                     (mgr->m99A0 <= 0 || fn_800A555C(GetPad_unk(), 0, 4) != 0)) {
-                    MpRoom_unk* room = ((MpArena_unk*)mgr)->GetRoom_unk();
+                    PPResult_unk* room = mgr->GetResult_unk();
                     if (room->m6B08 != 0) {
                         fn_804D600C(mgr, 6);
                         fn_804D9BF4(mgr, room->m6B00, room->m6B0C, room->m6B10);
@@ -4736,7 +4676,6 @@ extern "C" int fn_804E4C5C(const PPManager2_unk* mgr);
 extern "C" int fn_804E4A60(PPManager2_unk* mgr, PPPlayer_unk* player);
 extern "C" int fn_805076F8(void* table, int mode, int value, int arg);
 extern "C" int fn_80507654(MpLevelTable_unk* table, int exp, int next); // inferred: nonzero on a level up
-extern "C" int fn_8050655C(void* table, int mode, int value, int rank); // inferred: item won in the game
 extern "C" bool fn_80206B9C(int code);                                 // inferred: whether an item code is a weapon
 extern "C" int fn_8020EF04(int code);                                 // inferred: whether an item code is equipment
 // inferred: experience in the online play (a word of the data saved by the game); name invented
@@ -4854,7 +4793,8 @@ extern "C" void fn_804E448C(PPManager2_unk* mgr) {
     fn_804AE3BC()->fn_8050DDDC(-1, 1);
 }
 
-extern "C" void* fn_80211480(int code); // inferred: entry of an item code
+struct ItemParamEntry_unk; // db/ItemParam_unk.h
+extern "C" ItemParamEntry_unk* fn_80211480(int code); // inferred: entry of an item code
 // inferred: adds the items won in the game to the save data and saves
 extern "C" void fn_804E49A4(PPManager2_unk* mgr) {
     if (mgr->m2B80.m6AF4 > 0 && fn_80211480(mgr->m2B80.m6AF4) != 0 && mgr->mSaveLoad->m48 != 0 &&
@@ -5495,13 +5435,6 @@ struct PPGameSettings_unk {
     unsigned char m2C[0xC];
     int m38;
 };
-// inferred: weighted table of a room (fn_8050652C): ids (0 ends the list) and their weights; names invented
-struct PPWeightTable_unk {
-    int m00;
-    int mIds[32];
-    int mWeights[32];
-};
-extern "C" PPWeightTable_unk* fn_8050652C(void* tables, int index);
 extern "C" int fn_804EA5DC(PPManager2_unk* mgr, int kind);
 // inferred: last value of a list of indices (0 when empty), removed; name invented
 static inline int PPPopIndex_unk(atn::FixedArray_unk<int, 10>& list) {
@@ -5546,26 +5479,26 @@ extern "C" void fn_804E679C(PPManager2_unk* mgr) {
     }
     for (int i = 0; i < 3; i++) {
         mgr->m58C.m[i] = 0;
-        PPWeightTable_unk* table = fn_8050652C(&mgr->m69C, i);
+        MpRewardRow_unk* table = fn_8050652C(&mgr->m69C, i);
         if (table != 0) {
             int total = 0;
             for (int j = 0; j < 32; j++) {
-                if (table->mIds[j] == 0) {
+                if (table->mIds.m[j] == 0) {
                     break;
                 }
-                total += table->mWeights[j];
+                total += table->mWeights.m[j];
             }
             if (total > 0) {
                 int r = rand() % total;
                 for (int j = 0; j < 32; j++) {
-                    if (table->mIds[j] == 0) {
+                    if (table->mIds.m[j] == 0) {
                         break;
                     }
-                    if (r < table->mWeights[j]) {
+                    if (r < table->mWeights.m[j]) {
                         mgr->m58C.m[i] = j;
                         break;
                     }
-                    r -= table->mWeights[j];
+                    r -= table->mWeights.m[j];
                 }
             }
         }
@@ -6729,7 +6662,7 @@ struct PPMsgAttack_unk {
     unsigned int mFlags;              // 0x04
     float mRate;                      // 0x08: inferred: DamageParam_unk::mRate
     int mCombo;                       // 0x0C: inferred: passed to CharaTask::fn_80150460
-    CharaStatusEntry_unk mEntries[6]; // 0x10: inferred: status effects of the attacker
+    ArmsCond_unk mEntries[6]; // 0x10: inferred: status effects of the attacker
     PPMsgCharaRef_unk mAttacker;      // 0x88
     PPMsgCharaRef_unk mTarget;        // 0x8A
 };
@@ -6939,7 +6872,7 @@ extern "C" void fn_804EB934(int id, CharaTask* chara, void* arg) {
         unsigned short target = fn_804EAEE0(fn_800F7F90(), calc->m04) >> 16;
         NetMsgI_unk<PPMsgCalc_unk, 15> msg(0x1023);
         PPMsgCalc_unk* data = &msg.mData;
-        data->mHitId = calc->m08->m04;
+        data->mHitId = calc->m08->mId;
         data->mFlags = calc->m94 | 0x10000000;
         data->m08_0 = calc->m44;
         data->m08_1 = calc->m3C;
@@ -7030,7 +6963,7 @@ extern "C" void fn_804EB934(int id, CharaTask* chara, void* arg) {
         int big = 0;
         HitInfo_unk* hit = fn_80219E6C(ev->mHitId);
         if (hit != 0) {
-            if ((hit->m01 != 1 && hit->m01 != 0) || hit->m6C > 0 || hit->m70 > 0) {
+            if ((hit->mKind != 1 && hit->mKind != 0) || hit->m6C > 0 || hit->m70 > 0) {
                 big = 1;
             }
         }
@@ -7599,7 +7532,7 @@ extern "C" BattleTask* lbl_8087F048; // inferred: battle manager (as game/Battle
 
 
 // inferred: keeps a status entry of a message in a character status (name invented)
-static inline void PPAddEntry_unk(CharaStatus* status, const CharaStatusEntry_unk& entry) {
+static inline void PPAddEntry_unk(CharaStatus* status, const ArmsCond_unk& entry) {
     status->mEntries.push_back(entry);
 }
 // inferred: character of a reference of a message (name invented)
@@ -8186,7 +8119,7 @@ extern "C" void fn_804EFF74(PPPlayer_unk* player, unsigned int type) {
                 target->fn_8016D0A0(1);
             }
             int apply = 1;
-            if (hit->m04 != 0x147) {
+            if (hit->mId != 0x147) {
                 if (attacker != 0) {
                     target->fn_80150460(attacker, data->mCombo);
                 }
@@ -8194,10 +8127,10 @@ extern "C" void fn_804EFF74(PPPlayer_unk* player, unsigned int type) {
                 DamageParam_unk param;
                 param.mCombo = target->mFE4;
                 param.mRate = data->mRate;
-                if (target->mStatus.IsState_unk(0x20) && hit->m04 != 0x2711) {
+                if (target->mStatus.IsState_unk(0x20) && hit->mId != 0x2711) {
                     apply = 0;
                 }
-                if ((target->mStatus.m14 & 1u) == 1 && !fn_8021A8D0(hit) && (hit->m04 == 0x142 || hit->m04 == 0x131)) {
+                if ((target->mStatus.m14 & 1u) == 1 && !fn_8021A8D0(hit) && (hit->mId == 0x142 || hit->mId == 0x131)) {
                     apply = 0;
                 }
                 if (apply) {
@@ -8259,8 +8192,8 @@ extern "C" void fn_804EFF74(PPPlayer_unk* player, unsigned int type) {
                 PSMTXMultVec(m, &front, &front);
                 target->fn_801681B0(atn::Vector3(-front.x, -front.y, -front.z), 0, (hit->mAC >> 9) & 1);
             }
-            if (apply && lbl_8087F048 != 0 && (hit->mAC & 0x80000) != 0x80000 && hit->m01 != 6 && hit->m01 != 5 &&
-                hit->m01 != 3 && hit->m04 != 0x1774 && hit->m04 != 0x4FCC) {
+            if (apply && lbl_8087F048 != 0 && (hit->mAC & 0x80000) != 0x80000 && hit->mKind != 6 && hit->mKind != 5 &&
+                hit->mKind != 3 && hit->mId != 0x1774 && hit->mId != 0x4FCC) {
                 fn_8013A194()->fn_80108C10(&result, target->vfAC(), attacker, 0, flags, 0);
             }
         }
@@ -8717,7 +8650,7 @@ extern "C" void fn_804F2994() {
                 param.m40 = data->mBits.m40;
                 param.m48 = data->mBits.m48;
                 // inferred: vf40 is declared with HitInfo_unk* (include/game/CharaTask.h); here it gets the hit
-                target->vf40((HitInfo_unk*)&param);
+                target->vf40((HitMsg_unk*)&param);
                 break;
             }
             }
@@ -8726,7 +8659,7 @@ extern "C" void fn_804F2994() {
 }
 
 // inferred: empty in the original (the hits of other players reach the special enemies by fn_804F2994)
-void SpecialEnemyBase::vf40(HitInfo_unk*) {}
+void SpecialEnemyBase::vf40(HitMsg_unk*) {}
 
 // inferred: message 0x1F: shield parts of the character of the player (count in the data)
 extern "C" void fn_804F2C44(PPPlayer_unk* player) {
@@ -8830,7 +8763,7 @@ extern "C" void fn_804F3258() {
     if (req != 0) {
         req->m04 = 1;
         req->m08 = 300;
-        memcpy(req->m0C, data + 1, 8);
+        memcpy(&req->m0C, data + 1, 8);
     }
 }
 
@@ -9335,12 +9268,12 @@ extern "C" bool fn_804F5A98(PPManager2_unk* queue, unsigned char a, int b, unsig
 
 // inferred: ages the requests: after the timer a new request waits 150 more frames, an old one is freed
 
-extern "C" long long* fn_804F5B08(PPManager2_unk* queue, unsigned int id) {
+extern "C" PPRequestData_unk* fn_804F5B08(PPManager2_unk* queue, unsigned int id) {
     PPRequest_unk* req = FindRequest_unk(queue, id);
     if (req == 0) {
         return 0;
     }
-    return (long long*)req->m0C;
+    return &req->m0C;
 }
 
 extern "C" int fn_804F5C9C(PPManager2_unk* queue, unsigned int id) {

@@ -1,3 +1,4 @@
+#include "atn/D2A_Task.h"
 #include "db/CharaIdTable_unk.h"
 #include "atn/RenderSetting_unk.h"
 #include "game/GameTask.h"
@@ -49,10 +50,7 @@ inline float atn::RenderConfig::GetFrameSpeed_unk() const {
 namespace atn {
 class EffectManager;
 }
-struct Color4f_unk {
-    Color4f_unk() {}
-    float r, g, b, a;
-};
+#include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
@@ -71,20 +69,8 @@ extern "C" void fn_801FED24(void* layout, unsigned int hash, int index, float va
 extern "C" void fn_801FEE08(void* layout, unsigned int hash, const wchar_t* text);
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text
-extern "C" atn::Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop);
+extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop);
 
-// inferred: d2anime task made by fn_801F3FF8 (same layout as atn::D2A_Task, as QueenD2A_unk of
-// game/Em208Queen.cpp); only the members used here
-struct NecroD2A_unk : public atn::Task {
-    unsigned char m48[0x58 - 0x48];
-    unsigned char mLayout[0xFC - 0x58]; // 0x58
-    unsigned int mLoop : 1;             // 0xFC
-    unsigned int mVisible : 1;
-    unsigned int mPlaying : 1;
-    unsigned int mRepeat : 1;
-    unsigned int mFC_rest : 28;
-    float mFrame; // 0x100
-};
 
 // inferred: small task flag helpers (weak copies 0x80244CA0, 0x80244CBC first used by vf0C). The empty
 // asserts (debug build only) count against the inline budget of vf0C (docs/auto-20261101d.md).
@@ -92,7 +78,7 @@ struct NecroD2A_unk : public atn::Task {
 extern "C" inline int fn_80244CA0(atn::Task* task) {
     return (task->mFlags >> 1) & 1;
 }
-extern "C" inline void fn_80244CBC(NecroD2A_unk* task, int repeat) {
+extern "C" inline void fn_80244CBC(atn::D2A_Task* task, int repeat) {
     NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0);
     NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0);
     NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0);
@@ -242,8 +228,8 @@ inline void SetPaneValue_unk(void* layout, const char* name, int index, float va
 inline void SetPaneText_unk(void* layout, const char* name, const wchar_t* text) {
     fn_801FEE08(layout, fn_800DC6B4(name), text);
 }
-inline NecroD2A_unk* GetSlash_unk(Em001Necromancer* necro) {
-    return (NecroD2A_unk*)necro->m15BC;
+inline atn::D2A_Task* GetSlash_unk(Em001Necromancer* necro) {
+    return necro->m15BC;
 }
 // inferred: death sequence (names invented)
 inline void Die_unk(Em001Necromancer* necro) {
@@ -379,7 +365,7 @@ int Em001Necromancer::vf0C() {
             m1590.IsLoading() == 0 && m159C.IsLoading() == 0 && fn_80244CA0(m15BC) != 0) {
             m15BC->fn_800D246C(0);
             m15BC->FreezeTask();
-            fn_80244CBC((NecroD2A_unk*)m15BC, 0);
+            fn_80244CBC(m15BC, 0);
             if (m1438 != 0) {
                 m1438->fn_800D246C(0);
                 m1438->FreezeTask();
@@ -565,20 +551,19 @@ void Em001Necromancer::vf14() {
         atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(pos);
         if (0.0f <= screen.z && screen.z <= 1.0f) {
             m15BC->mFlags &= ~4;
-            SetPaneValue_unk(GetSlash_unk(this)->mLayout, "base_point", 0, screen.x);
-            SetPaneValue_unk(GetSlash_unk(this)->mLayout, "base_point", 1, screen.y);
+            SetPaneValue_unk(&GetSlash_unk(this)->mData.m10, "base_point", 0, screen.x);
+            SetPaneValue_unk(&GetSlash_unk(this)->mData.m10, "base_point", 1, screen.y);
             const wchar_t* text = lbl_8087F1E4->Get_unk(0x2D9);
             if (text != 0) {
-                SetPaneText_unk(GetSlash_unk(this)->mLayout, "string0001(1)", text);
-                SetPaneText_unk(GetSlash_unk(this)->mLayout, "string0005(1)", text);
-                SetPaneText_unk(GetSlash_unk(this)->mLayout, "string0006(1)", text);
+                SetPaneText_unk(&GetSlash_unk(this)->mData.m10, "string0001(1)", text);
+                SetPaneText_unk(&GetSlash_unk(this)->mData.m10, "string0005(1)", text);
+                SetPaneText_unk(&GetSlash_unk(this)->mData.m10, "string0006(1)", text);
             }
         }
     }
 }
 
-void Em001Necromancer::vf3C(HitInfo_unk* hit, int) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em001Necromancer::vf3C(HitMsg_unk* msg, int) {
     if (m15AC != 0) {
         goto ignore;
     }
@@ -600,12 +585,11 @@ void Em001Necromancer::vf3C(HitInfo_unk* hit, int) {
         break;
     }
     fn_80151448(msg);
-    vf40(hit);
+    vf40(msg);
 
 }
 
-void Em001Necromancer::vf40(HitInfo_unk* hit) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void Em001Necromancer::vf40(HitMsg_unk* msg) {
     if (m58C != 14 && m55C == 6 && m560 - 22U <= 1) {
         m58C = 0;
         m1514 = 0;

@@ -72,6 +72,7 @@ public:
     void fn_800CDF84();                                  // inferred: reset (stops every sound)
     // inferred: weak copy 0x80116E74 (Event/Path.cpp)
     void SetListener_unk(const Vector3&, const Vector3&);
+    inline float fn_80417E88(); // inferred: random pitch from mRandomPitch (weak copy, body in gmk/FlamingArrow.cpp)
     void fn_800CE368();                                  // inferred: restores the default parameters
     void fn_800CE6E0();                                  // inferred: per frame update
     void fn_800CECF0();                                  // inferred: debug display

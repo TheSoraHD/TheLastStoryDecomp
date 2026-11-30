@@ -31,10 +31,7 @@ extern "C" char lbl_807C6B90[0x18];
 // inferred: damage of `hit` from `attacker` to `target` (game/DamageCalc_unk.cpp)
 extern "C" int fn_8003F538(HitInfo_unk* hit, CharaStatus* attacker, CharaStatus* target, int flags, void* work);
 
-struct Color4f_unk {
-    Color4f_unk() {}
-    float r, g, b, a;
-};
+#include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
@@ -365,7 +362,7 @@ int EnemyTasha::vf10C(HitMsg_unk* msg) {
         break;
     case 2: {
         HitInfo_unk* data = msg->mData;
-        if (data != 0 && data->m04 - 0x1F7U <= 2) {
+        if (data != 0 && data->mId - 0x1F7U <= 2) {
             return 0;
         }
         unsigned int f = data->m90.mFlags;
@@ -411,8 +408,7 @@ inline void EnemyTasha::ClampHp_unk() {
     }
 }
 
-void EnemyTasha::vf40(HitInfo_unk* hit) {
-    HitMsg_unk* msg = (HitMsg_unk*)hit;
+void EnemyTasha::vf40(HitMsg_unk* msg) {
     if ((mStatus.m0C & 0x20) == 0x20) {
         if (m14D4 < 2) {
             ClampHp_unk();

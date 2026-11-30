@@ -18,6 +18,7 @@ class CharaTask;
 
 #include "atn/ResRef_unk.h"
 #include "game/GameSceneRoute_unk.h"
+#include "game/SceneGroup_unk.h"
 
 // inferred: run-length encoded array of u16 (see game/U16Table_unk.cpp)
 struct U16Table_unk;
@@ -30,6 +31,8 @@ struct U16Table_unk {
     unsigned short mRuns;  // inferred: number of runs
     void* mData;
 };
+
+struct GameMessage; // game/GameMessageList.h
 
 namespace gs {
 
@@ -278,15 +281,7 @@ struct CharaGroup : public PointBase_unk {
     int m9C;
 };
 
-// inferred: group of characters of the scene built from the groups of the file (0x90 bytes); names
-// invented
-struct SceneGroup_unk {
-    int mType;              // inferred: 3 party, 2 enemies
-    int mId;
-    int m08;
-    CharaTask* mCharas[32];
-    CharaTask* mLeader;     // 0x8C
-};
+// SceneGroup_unk: game/SceneGroup_unk.h
 
 // inferred: (unknown rows)
 struct Unk148_unk {
@@ -384,7 +379,7 @@ public:
     int fn_803CC1A4(const atn::Vector3* pos, float radius, float cosMin, const atn::Vector3* dir); // inferred: a wall link is near
     int fn_803CC3BC(const atn::Vector3* pos, const atn::Vector3* dir, CharaTask* chara);
     int fn_803CC5E4(int type, int id); // inferred: chara of a set point (-1 if missing)
-    void* fn_803CC6B4(int id); // inferred: message `id` (>= 10000: common messages of the field)
+    GameMessage* fn_803CC6B4(int id); // inferred: message `id` (>= 10000: common messages of the field)
     gs::ConstrainModel* fn_803CC6D0(int id); // inferred: constrained model with the given id
     void fn_803CC718(atn::Task* chara, int value);
     atn::Vector3 fn_803CC754(unsigned int index); // inferred: position of a NPC set point
