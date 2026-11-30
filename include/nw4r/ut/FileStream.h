@@ -5,10 +5,7 @@
 // virtual order as libs/nw4r/include/nw4r/ut/ut_IOStream.h and ut_FileStream.h). Only the parts
 // used are declared.
 
-// DVDFileInfo of the RVL SDK (0x3C bytes); only its address is used here
-struct DVDFileInfo {
-    unsigned char m00[0x3C];
-};
+#include "sdk/dvd.h" // DVDFileInfo of the RVL SDK
 
 namespace nw4r {
 namespace db {

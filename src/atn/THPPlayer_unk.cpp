@@ -1,3 +1,4 @@
+#include "sdk/dvd.h"
 // inferred: THP movie player without threads, adapted from THPSimple.c of the THP SDK sample
 // "thpsimple" (THPSimpleInit 0x805B55A8 ... THPSimpleGetVolume 0x805B6C0C, plus a stereo/mono
 // switch at 0x805B6C44). The decoding, drawing and audio mixing run from atn::VideoTHP. The public
@@ -14,10 +15,6 @@ typedef int BOOL;
 
 extern "C" {
 
-// inferred: DVDFileInfo of the RVL SDK (0x3C bytes)
-struct DVDFileInfo {
-    u8 m00[0x3C];
-};
 typedef void (*DVDCallback)(s32 result, DVDFileInfo* fileInfo);
 typedef void (*AIDCallback)(void);
 
