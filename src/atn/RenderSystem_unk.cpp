@@ -64,19 +64,7 @@ extern "C" int SCGetProgressiveMode();
 extern "C" unsigned int VIGetDTVStatus();
 extern "C" void* memset(void* dest, int value, unsigned long size);
 void operator delete[](void* ptr);
-namespace atn {
-// inferred: declared here only for its constructor; the class is in atn/LayerOcclusionCPU.cpp, which uses
-// the IRenderLayer of atn/Layer3D.h.
-class LayerOcclusionCPU : public IRenderLayer {
-public:
-    LayerOcclusionCPU();
-    virtual void vf10(void*);
-    virtual void vf14(void* arg);
-    virtual void vf1C();
-    virtual void vf20();
-    unsigned char m14[0x30 - 0x14];
-};
-} // namespace atn
+#include "atn/LayerOcclusionCPU.h"
 // inferred: draw order of the pass lists (std::sort comparator of fn_800BDBC8): higher mOrder first, then
 // by address
 struct RenderEntryLess_unk {

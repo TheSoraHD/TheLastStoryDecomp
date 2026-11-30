@@ -96,26 +96,9 @@ extern "C" OccMeshList_unk* fn_80476194(void* data);
 extern "C" OccTree_unk* fn_804761B0(void* data);
 
 
-// inferred: software occlusion buffer (32x32 depth with 4 smaller levels)
-class LayerOcclusionCPU : public IRenderLayer {
-public:
-    LayerOcclusionCPU();
-    virtual ~LayerOcclusionCPU();
-    virtual void vf10(void* arg);
-    virtual void vf14(void* arg);
-    virtual void vf1C();
-    virtual void vf20();
-
-    void fn_800B448C(const OccTree_unk* tree, void* frustum, int index);
-    void fn_800B4694(OccModel_unk* model, OccMeshList_unk* list);
-
-    float* mBuffers[5]; // 0x14: inferred: (32 >> i) squared values each
-    struct Span_unk {
-        int mLeft;
-        int mRight;
-    }* m28;             // inferred: x range of each row of the triangle being drawn (fn_800B543C)
-    int m2C;            // inferred: something was drawn this frame
-};
+} // namespace atn
+#include "atn/LayerOcclusionCPU.h"
+namespace atn {
 
 } // namespace atn
 
