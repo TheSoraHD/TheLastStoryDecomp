@@ -3,13 +3,20 @@
 
 #include "atn/Task.h"
 #include "game/ResHandle.h"
+#include "atn/FixedArray.h"
+
+// inferred: saved position of a stream (fn_803CE074/fn_803CE0B4); names invented
+struct SoundPos_unk {
+    unsigned int mId;
+    int mPos;
+};
 
 // inferred from __vt__16GameSoundControl (0x8078BDD0): singleton task that picks the BGM and the
 // volume of the sound groups (created by GameTask)
 class GameSoundControl : public atn::Task {
 public:
     GameSoundControl(atn::Task* parent)
-        : atn::Task(parent), m4C(0), m50(0), m54(0), m58(0), m5C(0.5f), m60(15), m64(0) {}
+        : atn::Task(parent), m4C(0), m50(0), m54(0), m58(0), m5C(0.5f), m60(15) {}
     virtual ~GameSoundControl();
     virtual void vf10();
 
@@ -30,8 +37,7 @@ public:
     int m58;
     float m5C;
     int m60;
-    int m64;
-    unsigned char m68[0x88 - 0x68];
+    atn::FixedArray_unk<SoundPos_unk, 4> m64; // inferred: saved stream positions
 
     static GameSoundControl* sInstance; // 0x8087F480
 };
