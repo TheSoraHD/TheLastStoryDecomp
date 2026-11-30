@@ -5,9 +5,9 @@
 // libs/RVL_SDK/include/revolution/cx/CXStreamingUncompression.h)
 struct CXUncompContextLZ {
     unsigned char* destp;    // 0x00
-    long destCount;          // 0x04
-    long forceDestCount;     // 0x08
-    long length;             // 0x0C
+    int destCount;           // 0x04
+    int forceDestCount;      // 0x08
+    int length;              // 0x0C
     unsigned char lengthFlg; // 0x10
     unsigned char flags;     // 0x11
     unsigned char flagIndex; // 0x12
