@@ -1,39 +1,25 @@
 // inferred: heap of the DWC (Nintendo Wi-Fi Connection) library: a 1 MB atn::DLAllocator taken from
 // the engine memory manager, with the alloc/free callbacks given to the SDK. Name invented.
+#include "IAllocator.h"
 #include "atn/net/Manager.h"
 #include "atn/DLAllocator.h"
 #include "atn/MemoryManager.h"
 #include "atn/Memory.h"
 
 
-// inferred: DLAllocator::fn_80084EE8 also receives the heap name (as in atn/SmallAllocator_8.cpp)
-extern "C" void fn_80084EE8__Q23atn11DLAllocatorFPvUl(atn::DLAllocator* heap, void* base, unsigned long size,
-                                                     const char* name);
 
-// inferred: allocation call with the name argument the game passes (as in atn/SmallAllocator_8.cpp)
-class NamedAllocator_unk {
-public:
-    virtual ~NamedAllocator_unk();
-    virtual void* vf0C(unsigned long size, unsigned long align, int heap, const char* name);
-    virtual void vf10(void* p);
-    virtual void* vf14();
-    virtual void* vf18();
-
-    // inferred: the pointer is inside the managed area
-    bool Contains_unk(void* p) { return p >= vf18() && p <= vf14(); }
-};
 
 // inferred: network manager (its mutex: lock 0x80509A88, unlock 0x80509A90)
 extern "C" atn::net::Manager* lbl_8087F628;
 
-NamedAllocator_unk* lbl_8087F878;
+IAllocator* lbl_8087F878;
 
 extern "C" void fn_8050D3E8() {
     atn::MemoryManager* mgr = atn::MemoryManager::Instance();
     mgr->mUseMutex = 1;
-    lbl_8087F878 = (NamedAllocator_unk*)new ((MemoryTag)5, "", "", 0) atn::DLAllocator;
+    lbl_8087F878 = (IAllocator*)new ((MemoryTag)5, "", "", 0) atn::DLAllocator;
     void* base = atn::MemoryManager::Instance()->AllocFromMem2(0x100000, 0x20, (MemoryTag)5, "", "", 0, 0);
-    fn_80084EE8__Q23atn11DLAllocatorFPvUl((atn::DLAllocator*)lbl_8087F878, base, 0x100000, "DwcAllocator");
+    ((atn::DLAllocator*)lbl_8087F878)->fn_80084EE8(base, 0x100000, "DwcAllocator");
 }
 
 extern "C" void fn_8050D484() {

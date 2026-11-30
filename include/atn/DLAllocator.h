@@ -10,7 +10,7 @@ class DLAllocator : public IAllocator {
 public:
     DLAllocator();
     virtual ~DLAllocator();
-    void fn_80084EE8(void* base, unsigned long size); // inferred: init
+    void fn_80084EE8(void* base, unsigned long size, const char*); // inferred: init; the callers pass the heap name (unused)
     virtual void* vf0C(unsigned long size, unsigned long align, int heap, const char* name);
     virtual void vf10(void* p);
     virtual void* vf14();
