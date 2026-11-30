@@ -14,25 +14,7 @@ extern "C" float fn_800DC288(const char* s);        // inferred: string to float
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: CRC-32 of a string (atn/Util_unk.cpp)
 extern "C" int fn_80237784(atn::EffFile* loader, int frames); // inferred: (atn/EfpHandle_unk.cpp)
 
-// inferred: reader of the tagged text files (functions 0x800E0CF0-0x800E1A48 in
-// std/allocator_char); token type 1 opens a block "<Name args...>", 2 closes it. Names invented.
-struct TextParser_unk {
-    TextParser_unk(void* data, void* size); // 0x800E0CF0
-    int GetType_unk() { return mType; }
-
-    void* mData;
-    void* mSize;
-    int m08;
-    std::string m0C;
-    std::string m18;
-    char m24[0x100];
-    int mType; // 0x124
-    int m128;
-};
-extern "C" int fn_800E0D54(TextParser_unk* parser);                 // inferred: nonzero while there is text
-extern "C" void fn_800E0D70(TextParser_unk* parser);                // inferred: next token
-extern "C" std::string* fn_800E0F84(TextParser_unk* parser);        // inferred: name of the token
-extern "C" std::string* fn_800E114C(TextParser_unk* parser, int i); // inferred: argument `i`
+#include "atn/TextParser_unk.h"
 
 EfpData_unk::EfpData_unk() : mCount(0), mElems(0), mState(0), mLength(0), mEnd(0) {}
 
@@ -79,51 +61,51 @@ void EfpData_unk::fn_802438D4(void* data, void* size) {
     int state = 0;
     int version = 1;
     mEnd = 0;
-    while (fn_800E0D54(&parser)) {
+    while (parser.fn_800E0D54()) {
         int type = parser.GetType_unk();
         if (type == 1) {
-            std::string name = *fn_800E0F84(&parser);
+            std::string name = *parser.fn_800E0F84();
             switch (state) {
             case 0:
                 if (name == "EffectSequencer") {
-                    version = fn_800DC12C(fn_800E114C(&parser, 0)->c_str());
+                    version = fn_800DC12C(parser.fn_800E114C(0)->c_str());
                 } else if (name == "EffectLine") {
-                    fn_80243FAC(fn_800DC12C(fn_800E114C(&parser, 0)->c_str()), 7, "EffectLine");
+                    fn_80243FAC(fn_800DC12C(parser.fn_800E114C(0)->c_str()), 7, "EffectLine");
                 } else if (name == "Effect") {
                     char path[0x100];
-                    sprintf(path, "%s", fn_800E114C(&parser, 0)->c_str());
+                    sprintf(path, "%s", parser.fn_800E114C(0)->c_str());
                     fn_802438C4(index)->mLoader.LoadRequest(path);
-                    fn_802438C4(index)->m00 = fn_800DC12C(fn_800E114C(&parser, 1)->c_str());
+                    fn_802438C4(index)->m00 = fn_800DC12C(parser.fn_800E114C(1)->c_str());
                     state = 1;
                 }
                 break;
             case 1:
                 if (name == "Frame") {
-                    fn_802438C4(index)->mStart = fn_800DC12C(fn_800E114C(&parser, 0)->c_str());
-                    fn_802438C4(index)->mEnd = fn_800DC12C(fn_800E114C(&parser, 1)->c_str());
+                    fn_802438C4(index)->mStart = fn_800DC12C(parser.fn_800E114C(0)->c_str());
+                    fn_802438C4(index)->mEnd = fn_800DC12C(parser.fn_800E114C(1)->c_str());
                     mEnd = mEnd > fn_802438C4(index)->mEnd ? mEnd : fn_802438C4(index)->mEnd;
                 } else if (name == "Pos") {
-                    fn_802438C4(index)->mPos.x = fn_800DC288(fn_800E114C(&parser, 0)->c_str());
-                    fn_802438C4(index)->mPos.y = fn_800DC288(fn_800E114C(&parser, 1)->c_str());
-                    fn_802438C4(index)->mPos.z = fn_800DC288(fn_800E114C(&parser, 2)->c_str());
+                    fn_802438C4(index)->mPos.x = fn_800DC288(parser.fn_800E114C(0)->c_str());
+                    fn_802438C4(index)->mPos.y = fn_800DC288(parser.fn_800E114C(1)->c_str());
+                    fn_802438C4(index)->mPos.z = fn_800DC288(parser.fn_800E114C(2)->c_str());
                 } else if (name == "Rot") {
-                    fn_802438C4(index)->mRot.x = fn_800DC288(fn_800E114C(&parser, 0)->c_str());
-                    fn_802438C4(index)->mRot.y = fn_800DC288(fn_800E114C(&parser, 1)->c_str());
-                    fn_802438C4(index)->mRot.z = fn_800DC288(fn_800E114C(&parser, 2)->c_str());
+                    fn_802438C4(index)->mRot.x = fn_800DC288(parser.fn_800E114C(0)->c_str());
+                    fn_802438C4(index)->mRot.y = fn_800DC288(parser.fn_800E114C(1)->c_str());
+                    fn_802438C4(index)->mRot.z = fn_800DC288(parser.fn_800E114C(2)->c_str());
                     fn_DegToRad_unk(&fn_802438C4(index)->mRot.x);
                 } else if (name == "Scl") {
-                    fn_802438C4(index)->mScale = fn_800DC288(fn_800E114C(&parser, 0)->c_str());
+                    fn_802438C4(index)->mScale = fn_800DC288(parser.fn_800E114C(0)->c_str());
                 } else if (name == "Color") {
-                    fn_802438C4(index)->mColor0 = fn_800DC288(fn_800E114C(&parser, 0)->c_str());
-                    fn_802438C4(index)->mColor1 = fn_800DC288(fn_800E114C(&parser, 1)->c_str());
-                    fn_802438C4(index)->mColor2 = fn_800DC288(fn_800E114C(&parser, 2)->c_str());
-                    fn_802438C4(index)->mColor3 = fn_800DC288(fn_800E114C(&parser, 3)->c_str());
+                    fn_802438C4(index)->mColor0 = fn_800DC288(parser.fn_800E114C(0)->c_str());
+                    fn_802438C4(index)->mColor1 = fn_800DC288(parser.fn_800E114C(1)->c_str());
+                    fn_802438C4(index)->mColor2 = fn_800DC288(parser.fn_800E114C(2)->c_str());
+                    fn_802438C4(index)->mColor3 = fn_800DC288(parser.fn_800E114C(3)->c_str());
                 } else if (name == "Parent") {
-                    fn_802438C4(index)->mParent = fn_800DC12C(fn_800E114C(&parser, 0)->c_str());
-                    std::string node = *fn_800E114C(&parser, 1);
+                    fn_802438C4(index)->mParent = fn_800DC12C(parser.fn_800E114C(0)->c_str());
+                    std::string node = *parser.fn_800E114C(1);
                     fn_802438C4(index)->mNode = fn_800DC6B4(node.c_str());
-                    fn_802438C4(index)->m40 = fn_800DC12C(fn_800E114C(&parser, 3)->c_str());
-                    fn_802438C4(index)->m44 = fn_800DC12C(fn_800E114C(&parser, 4)->c_str());
+                    fn_802438C4(index)->m40 = fn_800DC12C(parser.fn_800E114C(3)->c_str());
+                    fn_802438C4(index)->m44 = fn_800DC12C(parser.fn_800E114C(4)->c_str());
                     if (version < 2 && fn_802438C4(index)->m44 == 0) {
                         fn_802438C4(index)->m44 = -1;
                     }
@@ -134,7 +116,7 @@ void EfpData_unk::fn_802438D4(void* data, void* size) {
                 break;
             }
         } else if (type == 2) {
-            std::string name = *fn_800E0F84(&parser);
+            std::string name = *parser.fn_800E0F84();
             switch (state) {
             case 1:
                 if (name == "Effect") {
@@ -149,7 +131,7 @@ void EfpData_unk::fn_802438D4(void* data, void* size) {
                 break;
             }
         }
-        fn_800E0D70(&parser);
+        parser.fn_800E0D70();
     }
 }
 

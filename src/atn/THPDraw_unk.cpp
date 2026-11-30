@@ -2,19 +2,11 @@
 // (THPGXRestore 0x805B4DF0, THPGXYuv2RgbSetup 0x805B4F08, THPGXYuv2RgbDraw 0x805B53CC); the texture
 // loads go through the engine renderer (fn_800763FC) instead of GXLoadTexObj. Name invented.
 
-struct GXColor {
-    unsigned char r, g, b, a;
-};
+#include "atn/GXDecl.h"
+#include "sdk/gxstruct.h"
+
 struct GXColorS10 {
     short r, g, b, a;
-};
-struct GXTexObj {
-    unsigned int dummy[8];
-};
-struct GXRenderModeObj {
-    int viTVmode;
-    unsigned short fbWidth;   // 0x04
-    unsigned short efbHeight; // 0x06
 };
 union GXWGFifo_unk {
     unsigned char u8;

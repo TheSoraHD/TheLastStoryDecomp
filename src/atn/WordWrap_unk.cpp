@@ -658,20 +658,7 @@ streamsize basic_streambuf<C, T>::xsputn(const char_type* s, streamsize n) {
 
 } // namespace std
 
-// inferred: reader of the tagged text files ("<Name args...>", "</Name>", "<!-- -->"); token type 1
-// opens a block, 2 closes it, 3 is the text after a block, 4 a comment (names invented)
-struct TextParser_unk {
-    TextParser_unk(void* data, void* size); // inferred: size passed as a pointer-sized word
-
-    const char* mData;
-    unsigned int mSize;
-    unsigned int mPos;
-    std::string mName;  // 0x0C
-    std::string mLast;  // 0x18
-    char mBuf[0x100];   // 0x24
-    int mType;          // 0x124
-    int mClosed;        // 0x128: inferred: the last block was "<Name/>"
-};
+#include "atn/TextParser_unk.h"
 
 static inline bool IsSpace_unk(char c) {
     return c == 9 || c == 10 || c == 13 || c == 0x20;
@@ -684,7 +671,6 @@ static inline void AppendChar_unk(char* buf, char c) {
     buf[n + 1] = 0;
 }
 
-extern "C" void fn_800E1374(TextParser_unk* parser);
 
 template std::basic_ostream<char>::~basic_ostream();      // 0x800E0B18
 template std::basic_stringbuf<char>::~basic_stringbuf();  // 0x800E0B90
@@ -695,193 +681,191 @@ TextParser_unk::TextParser_unk(void* data, void* size)
     mBuf[0] = 0;
     mType = 0;
     mClosed = 0;
-    fn_800E1374(this);
+    fn_800E1374();
 }
 
-extern "C" {
 
 // inferred: true while there is text left
-int fn_800E0D54(TextParser_unk* parser) {
-    return parser->mPos < parser->mSize;
+int TextParser_unk::fn_800E0D54() {
+    return this->mPos < this->mSize;
 }
 
 // inferred: next token
-void fn_800E0D70(TextParser_unk* parser) {
-    parser->mClosed = 0;
-    switch (parser->mType) {
+void TextParser_unk::fn_800E0D70() {
+    this->mClosed = 0;
+    switch (this->mType) {
     case 1:
-        while (parser->mPos < parser->mSize) {
-            if (parser->mData[parser->mPos] == 0x3E) {
-                parser->mPos++;
+        while (this->mPos < this->mSize) {
+            if (this->mData[this->mPos] == 0x3E) {
+                this->mPos++;
                 break;
             }
-            if (parser->mData[parser->mPos] == 0x2F && parser->mData[parser->mPos + 1] == 0x3E) {
-                parser->mClosed = 1;
-                parser->mPos += 2;
+            if (this->mData[this->mPos] == 0x2F && this->mData[this->mPos + 1] == 0x3E) {
+                this->mClosed = 1;
+                this->mPos += 2;
                 break;
             }
-            if ((unsigned char)parser->mData[parser->mPos] >= 0x80) {
-                parser->mPos++;
+            if ((unsigned char)this->mData[this->mPos] >= 0x80) {
+                this->mPos++;
             }
-            parser->mPos++;
+            this->mPos++;
         }
         break;
     case 4:
-        while (parser->mPos < parser->mSize) {
-            if (parser->mData[parser->mPos] == 0x3E) {
-                parser->mPos++;
+        while (this->mPos < this->mSize) {
+            if (this->mData[this->mPos] == 0x3E) {
+                this->mPos++;
                 break;
             }
-            if ((unsigned char)parser->mData[parser->mPos] >= 0x80) {
-                parser->mPos++;
+            if ((unsigned char)this->mData[this->mPos] >= 0x80) {
+                this->mPos++;
             }
-            parser->mPos++;
+            this->mPos++;
         }
         break;
     case 2:
     case 3:
-        while (parser->mPos < parser->mSize) {
-            if (parser->mData[parser->mPos] == 0x3C) {
+        while (this->mPos < this->mSize) {
+            if (this->mData[this->mPos] == 0x3C) {
                 break;
             }
-            if ((unsigned char)parser->mData[parser->mPos] >= 0x80) {
-                parser->mPos++;
+            if ((unsigned char)this->mData[this->mPos] >= 0x80) {
+                this->mPos++;
             }
-            parser->mPos++;
+            this->mPos++;
         }
         break;
     }
-    if (parser->mClosed != 0) {
-        parser->mType = 2;
+    if (this->mClosed != 0) {
+        this->mType = 2;
         return;
     }
-    if (parser->mData[parser->mPos] == 0x3C) {
-        if (parser->mData[parser->mPos + 1] == 0x2F) {
-            parser->mType = 2;
-            parser->mPos += 2;
+    if (this->mData[this->mPos] == 0x3C) {
+        if (this->mData[this->mPos + 1] == 0x2F) {
+            this->mType = 2;
+            this->mPos += 2;
             return;
         }
-        if (parser->mData[parser->mPos + 1] == 0x2D && parser->mData[parser->mPos + 2] == 0x2D) {
-            parser->mType = 4;
-            parser->mPos += 3;
+        if (this->mData[this->mPos + 1] == 0x2D && this->mData[this->mPos + 2] == 0x2D) {
+            this->mType = 4;
+            this->mPos += 3;
             return;
         }
-        parser->mType = 1;
-        parser->mPos++;
+        this->mType = 1;
+        this->mPos++;
         return;
     }
-    if (parser->mType == 1) {
-        parser->mType = 3;
+    if (this->mType == 1) {
+        this->mType = 3;
         return;
     }
-    parser->mType = 0;
+    this->mType = 0;
 }
 
 // NONMATCHING: 99.69% - buffer pointer and size use different saved registers in the inlined string assignment.
 // inferred: name of the current block
-std::string* fn_800E0F84(TextParser_unk* parser) {
-    if (parser->mClosed != 0) {
-        return &parser->mLast;
+std::string* TextParser_unk::fn_800E0F84() {
+    if (this->mClosed != 0) {
+        return &this->mLast;
     }
-    parser->mBuf[0] = 0;
-    for (unsigned int i = parser->mPos; i < parser->mSize; i++) {
-        if (IsSpace_unk(parser->mData[i]) || parser->mData[i] == 0x3E) {
+    this->mBuf[0] = 0;
+    for (unsigned int i = this->mPos; i < this->mSize; i++) {
+        if (IsSpace_unk(this->mData[i]) || this->mData[i] == 0x3E) {
             break;
         }
-        AppendChar_unk(parser->mBuf, parser->mData[i]);
-        if ((unsigned char)parser->mData[i] >= 0x80) {
-            AppendChar_unk(parser->mBuf, parser->mData[++i]);
+        AppendChar_unk(this->mBuf, this->mData[i]);
+        if ((unsigned char)this->mData[i] >= 0x80) {
+            AppendChar_unk(this->mBuf, this->mData[++i]);
         }
     }
-    char* buf = parser->mBuf;
-    parser->mName = buf;
-    parser->mLast = parser->mName;
-    return &parser->mName;
+    char* buf = this->mBuf;
+    this->mName = buf;
+    this->mLast = this->mName;
+    return &this->mName;
 }
 
 // NONMATCHING: 93.10% - locals use different saved registers from the original throughout the scan.
 // inferred: argument `index` of the current block (quoted strings)
-std::string* fn_800E114C(TextParser_unk* parser, int index) {
-    parser->mBuf[0] = 0;
-    if (parser->mType != 1) {
-        parser->mName.clear();
-        return &parser->mName;
+std::string* TextParser_unk::fn_800E114C(int index) {
+    this->mBuf[0] = 0;
+    if (this->mType != 1) {
+        this->mName.clear();
+        return &this->mName;
     }
-    unsigned int i = parser->mPos;
-    while (i < parser->mSize) {
-        if (IsSpace_unk(parser->mData[i]) || parser->mData[i] == 0x3E) {
+    unsigned int i = this->mPos;
+    while (i < this->mSize) {
+        if (IsSpace_unk(this->mData[i]) || this->mData[i] == 0x3E) {
             break;
         }
-        if ((unsigned char)parser->mData[i] >= 0x80) {
+        if ((unsigned char)this->mData[i] >= 0x80) {
             i++;
         }
         i++;
     }
     int count = 0;
     bool quoted = false;
-    for (; i < parser->mSize; i++) {
-        if (parser->mData[i] == 0x3E) {
+    for (; i < this->mSize; i++) {
+        if (this->mData[i] == 0x3E) {
             break;
         }
-        if (!quoted && IsSpace_unk(parser->mData[i])) {
+        if (!quoted && IsSpace_unk(this->mData[i])) {
             continue;
         }
-        if (parser->mData[i] == 0x22) {
+        if (this->mData[i] == 0x22) {
             quoted = !quoted;
             if (!quoted) {
                 count++;
             }
         } else if (quoted && index == count) {
-            AppendChar_unk(parser->mBuf, parser->mData[i]);
-            if ((unsigned char)parser->mData[i] >= 0x80) {
-                AppendChar_unk(parser->mBuf, parser->mData[++i]);
+            AppendChar_unk(this->mBuf, this->mData[i]);
+            if ((unsigned char)this->mData[i] >= 0x80) {
+                AppendChar_unk(this->mBuf, this->mData[++i]);
             }
         }
         if (index < count) {
             break;
         }
     }
-    parser->mName = parser->mBuf;
-    return &parser->mName;
+    this->mName = this->mBuf;
+    return &this->mName;
 }
 
 // inferred: skips the spaces and the declarations ("<?...?>", "<!...!>")
-void fn_800E1374(TextParser_unk* parser) {
+void TextParser_unk::fn_800E1374() {
     for (;;) {
-        while (parser->mPos < parser->mSize) {
-            if (!IsSpace_unk(parser->mData[parser->mPos])) {
+        while (this->mPos < this->mSize) {
+            if (!IsSpace_unk(this->mData[this->mPos])) {
                 break;
             }
-            if ((unsigned char)parser->mData[parser->mPos] >= 0x80) {
-                parser->mPos++;
+            if ((unsigned char)this->mData[this->mPos] >= 0x80) {
+                this->mPos++;
             }
-            parser->mPos++;
+            this->mPos++;
         }
-        if (parser->mPos >= parser->mSize) {
+        if (this->mPos >= this->mSize) {
             return;
         }
-        if (parser->mData[parser->mPos] != 0x3C) {
+        if (this->mData[this->mPos] != 0x3C) {
             return;
         }
-        if (parser->mData[parser->mPos + 1] != 0x3F && parser->mData[parser->mPos + 1] != 0x21) {
+        if (this->mData[this->mPos + 1] != 0x3F && this->mData[this->mPos + 1] != 0x21) {
             return;
         }
-        parser->mPos += 3;
-        while (parser->mPos < parser->mSize) {
-            if ((parser->mData[parser->mPos - 1] == 0x3F || parser->mData[parser->mPos - 1] == 0x21) &&
-                parser->mData[parser->mPos] == 0x3E) {
-                parser->mPos++;
+        this->mPos += 3;
+        while (this->mPos < this->mSize) {
+            if ((this->mData[this->mPos - 1] == 0x3F || this->mData[this->mPos - 1] == 0x21) &&
+                this->mData[this->mPos] == 0x3E) {
+                this->mPos++;
                 break;
             }
-            if ((unsigned char)parser->mData[parser->mPos] >= 0x80) {
-                parser->mPos++;
+            if ((unsigned char)this->mData[this->mPos] >= 0x80) {
+                this->mPos++;
             }
-            parser->mPos++;
+            this->mPos++;
         }
     }
 }
 
-} // extern "C"
 
 template std::basic_ostream<char>::sentry::sentry(std::basic_ostream<char>&); // 0x800E14A4
 template std::basic_ostream<char>::sentry::~sentry();                         // 0x800E1630
