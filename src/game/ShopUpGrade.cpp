@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "db/ItemParam_unk.h"
 #include "db/EquipParam_unk.h"
 #include "db/WeaponParam_unk.h"
 #include "atn/LoadManager.h"
@@ -27,7 +28,6 @@ extern "C" atn::SoundRef fn_80117228(int id); // inferred: plays a system sound 
 extern "C" void fn_804A39EC(ShopD2A_unk* anime, int arg1, int repeat, float frame, float speed);
 extern "C" void fn_804A3A68(ShopLayout_unk* layout, int arg1, int repeat, float frame, float speed);
 extern "C" GameTask* lbl_8087F430; // inferred: field
-extern "C" void fn_80212714(ItemParamEntry_unk* item); // inferred: frees an upgraded item
 extern "C" int fn_80206BE4(WeaponParamEntry_unk* weapon); // inferred: item code of a weapon
 extern "C" int fn_8020EF80(EquipParamEntry_unk* equip); // inferred: item code of a protector
 struct Pad_unk;
@@ -41,8 +41,6 @@ extern "C" PlayerManager* lbl_8087F8A0; // inferred: the party
 extern "C" int fn_80219544(int member); // inferred: character id of a party member
 class BattleTask;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" bool fn_802124B4(ItemParamEntry_unk* item, int level); // inferred: the item can be upgraded
-extern "C" int fn_80211940(ItemParamEntry_unk* item, int level);   // inferred: makes the upgraded item
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 extern "C" void fn_801FEE08(void* layout, unsigned int hash, const wchar_t* text); // inferred: sets a text
 extern "C" void fn_801FECE0(void* layout, unsigned int hash, float value);
@@ -141,7 +139,7 @@ void ShopUpGrade::fn_8058AABC() {
                 }
             }
             if (!worn) {
-                fn_80212714(fn_80211480(item->mCode));
+                (fn_80211480(item->mCode))->fn_80212714();
                 item->mCode = -1;
             }
         }
@@ -455,7 +453,7 @@ void ShopUpGrade::vf20(int result) {
             } else {
                 if (code == 0) {
                     fn_8058AABC();
-                    code = fn_80211940(item, 1);
+                    code = item->fn_80211940(1);
                 }
                 if (fn_8020EF04(code)) {
                     EquipParamEntry_unk* param = fn_8020EFEC(code);
@@ -879,7 +877,7 @@ int ShopUpGrade::fn_8058D7F8(ShopUpGradeEntry_unk* entry) {
         if ((Inventory::instance_)->fn_804444E8(0x143) < 1) {
             return 14;
         }
-        if (!fn_802124B4(item, 1)) {
+        if (!item->fn_802124B4(1)) {
             return 2;
         }
         if ((Inventory::instance_)->fn_80444564(item->mId + 1000000) >= 10) {
@@ -912,7 +910,7 @@ int ShopUpGrade::fn_8058D994(ShopUpGradeEntry_unk* entry, int give) {
             (Inventory::instance_)->fn_8044D6AC(entry->mPrice);
             if (give) {
                 fn_8058AABC();
-                int upgraded = fn_80211940(item, 1);
+                int upgraded = item->fn_80211940(1);
                 if (upgraded >= 0) {
                     Inventory::instance_->AddItem(upgraded, 1, 1, 0, 0, 1, 1);
                     code = upgraded;

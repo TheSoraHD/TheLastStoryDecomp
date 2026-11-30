@@ -123,6 +123,7 @@ struct LoaderD2A_unk : public Task {
 // atn/Loader.cpp and atn/FileSystem_unk.cpp.
 class Loader : public Task {
 public:
+    void fn_8046C2D4(PfsArchive_unk*, LoadCore*, const char*, int);
     Loader(Task* parent);
     void* fn_8046DC5C(const char*, unsigned long*, int);
     void fn_8046DD20(void*);

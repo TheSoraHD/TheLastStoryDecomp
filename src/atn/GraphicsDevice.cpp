@@ -249,16 +249,16 @@ VtxFormat_unk::VtxFormat_unk(const VtxDescArray_unk& desc, const VtxAttrFmtArray
 } // namespace atn
 
 // inferred: same vertex format (attribute formats, then descriptors)
-extern "C" int fn_80071088(const VtxFormat_unk* a, const VtxFormat_unk* b) {
+int VtxFormat_unk::fn_80071088(const VtxFormat_unk* b) const {
     for (int i = 0; i < 27; i++) {
         const GXVtxAttrFmtList* y = &b->mAttrFmt.mList[i];
-        const GXVtxAttrFmtList* x = &a->mAttrFmt.mList[i];
+        const GXVtxAttrFmtList* x = &this->mAttrFmt.mList[i];
         if (x->attr != y->attr || x->cnt != y->cnt || x->type != y->type || x->frac != y->frac) {
             return 0;
         }
     }
     for (int i = 0; i < 27; i++) {
-        if (a->mDesc.mList[i].attr != b->mDesc.mList[i].attr || a->mDesc.mList[i].type != b->mDesc.mList[i].type) {
+        if (this->mDesc.mList[i].attr != b->mDesc.mList[i].attr || this->mDesc.mList[i].type != b->mDesc.mList[i].type) {
             return 0;
         }
     }
@@ -1949,7 +1949,7 @@ int GraphicsDevice_unk::fn_80076C44(const VtxFormat_unk& format) {
         if (freeSlot == 256 && this->mVtxFormats[i].mFormat == 0) {
             freeSlot = i;
         }
-        if (this->mVtxFormats[i].mFormat != 0 && fn_80071088(&format, this->mVtxFormats[i].mFormat)) {
+        if (this->mVtxFormats[i].mFormat != 0 && format.fn_80071088(this->mVtxFormats[i].mFormat)) {
             this->mVtxFormats[i].mRefs++;
             return i;
         }

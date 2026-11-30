@@ -10,14 +10,14 @@ struct HitInfo_unk;
 // (BattleTask keeps one at 0x38A5C, filled by BattleTask::fn_800FDE60)
 struct BattleCalcParam_unk;
 // inferred: resets the block (game/BattleCalc_unk.cpp)
-extern "C" void fn_800E2A24(BattleCalcParam_unk*);
 
 struct BattleCalcParam_unk {
+    void fn_800E2A24();
     // inferred: inlined in the constructor of BattleTask (0x800F1430)
     BattleCalcParam_unk() : m64(0), m68(0), m6C(0), m70(0), m74(0), m78(-1) {
         m80 &= 0x0FFFFFFF;
         m7C = -1;
-        fn_800E2A24(this);
+        fn_800E2A24();
     }
     CharaTask* m00;   // inferred: attacker (read as HitMsg_unk::mAttacker by CharaTask::vf3C)
     CharaTask* m04;   // inferred: character

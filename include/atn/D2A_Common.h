@@ -68,6 +68,8 @@ struct D2A_Expr_unk {
 // inferred from __vt__Q23atn10D2A_Common; field layout only as far as derived classes use it.
 class D2A_Common {
 public:
+    void fn_801EDCB8();
+    void fn_801ED910(atn::D2A_Common*);
     D2A_Common(D2A_Data* owner, unsigned short id); // 0x801EC158
     virtual ~D2A_Common(); // 0x801EC6C0
     virtual void vf0C();

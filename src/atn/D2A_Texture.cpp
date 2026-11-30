@@ -1,4 +1,5 @@
 #include "atn/D2A_Outline_unk.h"
+#include "atn/D2A_Common.h"
 #include "atn/D2A_Texture.h"
 #include "atn/Color.h"
 #include "atn/D2A_Data.h"
@@ -17,7 +18,6 @@ extern "C" const char lbl_8073E57C[];
 extern "C" void fn_800D58A4(atn::Texture_unk* texture);
 extern "C" void fn_801FE99C(atn::D2A_Layout_unk* layout, atn::D2A_TexAnim_unk* value);
 extern "C" float fn_800A6BD4(const unsigned char* code, float value);
-extern "C" void fn_801EDCB8(atn::D2A_Common* element);
 extern "C" unsigned int fn_800DC6B4(const char* text);
 extern "C" int fn_801F03AC(void* table, int key);
 extern "C" std::basic_string<wchar_t> fn_801F0758(void* table, int key);
@@ -392,7 +392,7 @@ extern "C" int fn_801FDA20(atn::D2A_Texture* texture, const char* path, int arg)
     return 1;
 }
 
-void D2A_Texture::vf20() { fn_801EDCB8(this); }
+void D2A_Texture::vf20() { fn_801EDCB8(); }
 
 D2A_Layout_unk::D2A_Layout_unk() {}
 

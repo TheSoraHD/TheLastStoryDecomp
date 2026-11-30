@@ -27,8 +27,6 @@ extern "C" void* fn_800838AC(atn::MemoryManager* mgr, unsigned long size, int he
                              const char* func, int line);
 
 extern "C" void fn_8046C1C8();
-extern "C" void fn_8046C2D4(atn::Loader* mgr, atn::PfsArchive_unk* archive, atn::LoadCore* core,
-                            const char* path, int index);
 
 #include "atn/D2APoint_unk.h"
 extern "C" atn::LoaderD2A_unk* fn_801F3FF8(atn::Task* parent, const char* path, int loop);
@@ -343,7 +341,7 @@ void Loader::vf10() {
     for (p = mPending.begin(); p != mPending.end();) {
         archive = (*p).mArchive;
         if (IsLoaded_unk(archive)) {
-            fn_8046C2D4(this, (*p).mArchive, (*p).mCore, (*p).mPath.m, (*p).mIndex);
+            fn_8046C2D4((*p).mArchive, (*p).mCore, (*p).mPath.m, (*p).mIndex);
             p = mPending.erase(p);
             if (++count > 0x30) {
                 break;

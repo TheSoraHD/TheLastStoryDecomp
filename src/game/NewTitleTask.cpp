@@ -46,7 +46,6 @@ extern "C" int fn_800A55D4(void* pad, int port, int button); // inferred: button
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: plays a SE
 extern "C" int fn_800C310C(const char* name); // inferred: nonzero while the message group loads
 extern "C" void fn_800D2338(atn::Task* task); // inferred: removes the task
-extern "C" int fn_803CE44C(const Unk_803CE3B8* h); // inferred: the header is out of range
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device
 extern "C" void* fn_801FEB9C(void* layout, const char* name); // inferred: track of a pane value
 extern "C" void fn_801FECE0(void* layout, unsigned int hash, float value); // inferred: sets a value of a pane
@@ -234,12 +233,12 @@ int NewTitleTask::vf0C() {
             mLoadTask->mD64 = 0;
             Unk_803CE3B8* header = (Unk_803CE3B8*)mHeader;
             header->fn_803CE448();
-            if (fn_803CE44C(header) == 0 && lbl_8087F0A8 != 0) {
+            if (header->fn_803CE44C() == 0 && lbl_8087F0A8 != 0) {
                 lbl_8087F0A8->m1140 = header->m0A & 1;
                 lbl_8087F0A8->m113C = header->m08;
             }
             if (mIndex == -1) {
-                int progress = fn_803CE44C(header) == 0 ? header->m00 : 0;
+                int progress = header->fn_803CE44C() == 0 ? header->m00 : 0;
                 if (progress < 401000) {
                     if (progress < 201000) {
                         if (progress < 106000) {
@@ -723,7 +722,7 @@ void NewTitleTask::vf10() {
         mLogoCl->mSpeed = 0.0f;
         mLogoCl->mFrame = 0.0f;
         if (Trig_unk(4) != 0) {
-            if (mNoSave == 0 && fn_803CE44C((Unk_803CE3B8*)mHeader) != 0) {
+            if (mNoSave == 0 && ((Unk_803CE3B8*)mHeader)->fn_803CE44C() != 0) {
                 fn_80533BDC(6);
                 if (lbl_8087F420 != 0) {
                     lbl_8087F420->fn_80364E7C(12);

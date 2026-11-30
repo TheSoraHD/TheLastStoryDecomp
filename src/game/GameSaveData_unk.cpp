@@ -791,7 +791,6 @@ void GameSaveInventory_unk::fn_803BB584() {
 }
 
 extern "C" void fn_80212790();                                     // inferred: clears the found items
-extern "C" int fn_80211940(ItemParamEntry_unk* item, int count);   // inferred: adds an item, returns its code
 
 // NONMATCHING: 87.31% - register allocation and addressing of the copies (the bag loops keep pointers
 // in other registers)
@@ -842,7 +841,7 @@ void GameSaveInventory_unk::fn_803BC2D4() {
                 item->m08 = mItems[i].mAge;
                 item->m0C = mItems[i].m05;
             } else if (mItems[i].mCode >= 1000000) {
-                int code = fn_80211940(fn_80211480(mItems[i].mCode % 1000000), mItems[i].mCode / 1000000);
+                int code = (fn_80211480(mItems[i].mCode % 1000000))->fn_80211940(mItems[i].mCode / 1000000);
                 if (code > 0) {
                     Inventory::Item_unk* slot = inv->fn_80444804(fn_8021150C(code));
                     if (slot != 0) {
@@ -879,11 +878,11 @@ void GameSaveInventory_unk::fn_803BC2D4() {
         for (int j = 0; j < 4; j++) {
             int id = mEquips[i].mProtectors[j].mId;
             if (id >= 1000 && fn_8020ED84(j, id) == 0) {
-                fn_80211940(fn_80211480(fn_8020EF80(fn_8020ED84(j, id % 1000))), mEquips[i].mProtectors[j].mId / 1000);
+                (fn_80211480(fn_8020EF80(fn_8020ED84(j, id % 1000))))->fn_80211940(mEquips[i].mProtectors[j].mId / 1000);
             }
             id = weapons[j].mId;
             if (id >= 1000 && fn_80206B14(0, id) == 0) {
-                fn_80211940(fn_80211480(fn_80206BE4(fn_80206B14(0, id % 1000))), weapons[j].mId / 1000);
+                (fn_80211480(fn_80206BE4(fn_80206B14(0, id % 1000))))->fn_80211940(weapons[j].mId / 1000);
             }
         }
     }

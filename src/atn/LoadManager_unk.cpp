@@ -292,8 +292,7 @@ extern "C" void fn_8046C1C8() {
     }
 }
 
-extern "C" void fn_8046C2D4(Loader* mgr, PfsArchive_unk* archive, LoadCore* core, const char* path,
-                            int index) {
+void Loader::fn_8046C2D4(PfsArchive_unk* archive, LoadCore* core, const char* path, int index) {
     archive->fn_8046FD1C(index);
     unsigned int size = archive->fn_8046FD1C(index)->mSize;
     unsigned int packed = archive->fn_8046FD1C(index)->mPackedSize;
@@ -388,7 +387,7 @@ int Loader::fn_8046C3FC(LoadCore* core) {
                     mPending.insert(mPending.begin(), PendingLoad_unk(*it, core, path, i));
                     return 1;
                 }
-                fn_8046C2D4(this, *it, core, path, i);
+                fn_8046C2D4(*it, core, path, i);
                 return 1;
             }
         }

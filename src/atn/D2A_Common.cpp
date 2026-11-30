@@ -124,10 +124,10 @@ void D2A_Common::vf14() {}
 } // namespace atn
 
 // inferred: sets the parent element (name kept: called by the loader as extern "C")
-extern "C" void fn_801ED910(atn::D2A_Common* child, atn::D2A_Common* parent) {
-    child->mParent = parent;
+void atn::D2A_Common::fn_801ED910(atn::D2A_Common* parent) {
+    this->mParent = parent;
     if (parent != 0) {
-        child->m0C = parent->mId;
+        this->m0C = parent->mId;
     }
 }
 
@@ -234,7 +234,7 @@ int D2A_Common::fn_801EDC78() {
 
 } // namespace atn
 
-extern "C" void fn_801EDCB8(atn::D2A_Common* element) {}
+void atn::D2A_Common::fn_801EDCB8() {}
 
 namespace atn {
 

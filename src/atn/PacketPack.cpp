@@ -7094,10 +7094,7 @@ extern "C" void fn_804F4F40(unsigned int aid);
 extern "C" void fn_804F4F64();
 extern "C" void fn_804F4FC4(int aid);
 extern "C" void fn_804F50C4(unsigned int aid);
-extern "C" void fn_804EE4E0(atn::net::PacketPack* pack, unsigned int aid, unsigned short size);
 extern "C" const void* fn_804EE4E4(const void* data);
-extern "C" void fn_804EE4E8(atn::net::PacketPack* pack, unsigned int aid, unsigned short size);
-extern "C" void fn_804EE4EC(atn::net::PacketPack* pack, const void* data, unsigned short size);
 
 // NONMATCHING: 99.16% - the zero of m99B0 and the switch value in other registers (the original passes the
 // unsigned char of the type in r4 to the handlers fn_804EFF74, fn_804F1564, fn_804F2040 and fn_804F2450; see the notes
@@ -7107,7 +7104,7 @@ extern "C" void fn_804EE4EC(atn::net::PacketPack* pack, const void* data, unsign
 extern "C" int fn_804EE040(unsigned int aid, void* data, unsigned int size) {
     int type;
     fn_804D1694();
-    fn_804EE4E0(fn_804AE3BC(), aid, size);
+    (fn_804AE3BC())->fn_804EE4E0(aid, size);
     PPPlayer_unk* player = fn_804DD158(fn_800F7F90(), aid);
     if (player == 0 && fn_804EE030(fn_800F7F90()) <= 12 && aid < fn_804D5F40(&fn_800F7F90()->mPlayers)) {
         player = fn_804D5F48(&fn_800F7F90()->mPlayers, aid);
@@ -7125,11 +7122,11 @@ extern "C" int fn_804EE040(unsigned int aid, void* data, unsigned int size) {
     unsigned char* cursor = (unsigned char*)fn_804AE3BC()->fn_8050E530(data, size);
     if (cursor == 0) {
         fn_804D1694();
-        fn_804EE4E8(fn_804AE3BC(), aid, size);
+        (fn_804AE3BC())->fn_804EE4E8(aid, size);
         return 0;
     }
     fn_804D1694();
-    fn_804EE4EC(fn_804AE3BC(), cursor, size);
+    (fn_804AE3BC())->fn_804EE4EC(cursor, size);
     fn_800F7F90()->m99B0 = 0;
     for (;;) {
         unsigned char* header = cursor;
@@ -7344,15 +7341,15 @@ extern "C" int fn_804EE040(unsigned int aid, void* data, unsigned int size) {
 
 // inferred: empty traces of the receive loop, called on the packer (their arguments are still evaluated);
 // fn_804EE4E4 gives the data back unchanged
-extern "C" void fn_804EE4E0(atn::net::PacketPack* pack, unsigned int aid, unsigned short size) {}
+void atn::net::PacketPack::fn_804EE4E0(unsigned int aid, unsigned short size) {}
 
 extern "C" const void* fn_804EE4E4(const void* data) {
     return data;
 }
 
-extern "C" void fn_804EE4E8(atn::net::PacketPack* pack, unsigned int aid, unsigned short size) {}
+void atn::net::PacketPack::fn_804EE4E8(unsigned int aid, unsigned short size) {}
 
-extern "C" void fn_804EE4EC(atn::net::PacketPack* pack, const void* data, unsigned short size) {}
+void atn::net::PacketPack::fn_804EE4EC(const void* data, unsigned short size) {}
 
 // inferred: listeners of the character events (inline in the original, as in game/BattleCharaTask.cpp)
 

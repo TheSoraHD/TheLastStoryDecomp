@@ -227,7 +227,6 @@ static inline unsigned char ToByte_unk(float v) {
     return (unsigned char)(int)REPLAY_MAX(0.0f, REPLAY_MIN(255.0f, 255.0f * v));
 }
 
-extern "C" void fn_8056BAA4(ReplayChara_unk* dst, atn::Model* model);
 
 // inferred: vector to three half floats (name invented)
 static inline void ToHalf3_unk(short* dst, const atn::Vector3& v) {
@@ -252,7 +251,7 @@ void ReplayRecorder_unk::fn_8056B558(CharaTask* chara, const atn::Matrix3x4& inv
             unsigned int c = j & 3;
             entry->mMtx[r][c] = ToHalf_unk(mtx[r][c]);
         }
-        fn_8056BAA4(entry, model);
+        entry->fn_8056BAA4(model);
         atn::Model::Node_unk* nodes = model->m21C.mData;
         atn::Model::Node_unk* node = &nodes[model->GetNodeNoByName("reference", 0)];
         ToHalf3_unk(entry->mRefPos, node->mPos);
@@ -265,21 +264,21 @@ void ReplayRecorder_unk::fn_8056B558(CharaTask* chara, const atn::Matrix3x4& inv
 }
 
 // inferred: packs the first four motion tracks of the model
-extern "C" void fn_8056BAA4(ReplayChara_unk* dst, atn::Model* model) {
+void ReplayChara_unk::fn_8056BAA4(atn::Model* model) {
     for (int i = 0; i < 4; i++) {
         atn::Model::Track_unk& t = model->mTracks[i];
-        dst->mTracks[i].mId = t.m00;
-        dst->mTracks[i].mMotion = t.m04;
-        dst->mTracks[i].mFrame = ToHalf_unk(t.m08);
-        dst->mTracks[i].mSpeed = ToHalf_unk(t.m0C);
-        dst->mTracks[i].mFlag = t.m18;
-        dst->mTracks[i].m11 = ToByte_unk(t.m10);
-        dst->mTracks[i].mWeight = ToByte_unk(t.m14);
-        dst->mTracks[i].m13 = ToByte_unk(t.m1C);
-        dst->mTracks[i].m14 = ToByte_unk(t.m20);
-        dst->mTracks[i].mPrev = t.m24;
-        dst->mTracks[i].mPrevFrame = ToHalf_unk(t.m28);
-        dst->mTracks[i].m15 = ToByte_unk(t.m2C);
+        this->mTracks[i].mId = t.m00;
+        this->mTracks[i].mMotion = t.m04;
+        this->mTracks[i].mFrame = ToHalf_unk(t.m08);
+        this->mTracks[i].mSpeed = ToHalf_unk(t.m0C);
+        this->mTracks[i].mFlag = t.m18;
+        this->mTracks[i].m11 = ToByte_unk(t.m10);
+        this->mTracks[i].mWeight = ToByte_unk(t.m14);
+        this->mTracks[i].m13 = ToByte_unk(t.m1C);
+        this->mTracks[i].m14 = ToByte_unk(t.m20);
+        this->mTracks[i].mPrev = t.m24;
+        this->mTracks[i].mPrevFrame = ToHalf_unk(t.m28);
+        this->mTracks[i].m15 = ToByte_unk(t.m2C);
     }
 }
 extern "C" __declspec(noinline) void fn_8056D60C(ReplayModel_unk* dst, atn::Model* model);
@@ -418,7 +417,7 @@ void fn_8056CB20(ReplayFrame_unk* frame, CharaTask* chara, const atn::Matrix3x4&
             unsigned int c = j & 3;
             entry->mMtx[r][c] = ToHalf_unk(mtx[r][c]);
         }
-        fn_8056BAA4(entry, model);
+        entry->fn_8056BAA4(model);
         atn::Model::Node_unk* nodes = model->m21C.mData;
         atn::Model::Node_unk* node = &nodes[model->GetNodeNoByName("reference", 0)];
         ToHalf3_unk(entry->mRefPos, node->mPos);

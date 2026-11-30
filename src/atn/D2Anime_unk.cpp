@@ -1,4 +1,5 @@
 #include "atn/D2A_Data.h"
+#include "atn/D2A_Common.h"
 #include "atn/D2A_MessageTable_unk.h"
 #include "atn/Memory.h"
 #include "std/vector.h"
@@ -13,7 +14,6 @@ struct D2A_MessageTable_unk;
 // inferred: text of an id from the table of texts (atn/D2A_MessageTable_unk.cpp)
 // inferred: functions of the layout and the elements (automatic names)
 extern "C" void fn_801FE090(atn::D2A_Layout_unk* layout, void* header);
-extern "C" void fn_801ED910(atn::D2A_Common* child, atn::D2A_Common* parent);
 extern "C" void fn_801FD5A0(atn::D2A_Common* element, const char* path, int arg);
 extern "C" void fn_801FDA20(atn::D2A_Common* element, const char* path, int arg);
 // inferred: resolves the variables of the expression byte code (atn/ParseTree.cpp)
@@ -374,7 +374,7 @@ extern "C" int fn_801FFA04(const char* file, int size, D2A_Data* d2a, D2A_Messag
             for (unsigned int j = 0; j < e->mChildren.mCount; j++) {
                 D2A_Common* child = d2a->fn_801EFA38(e->mChildren.mData[j]);
                 e->mChildren.mData[j] = (unsigned int)child;
-                fn_801ED910(child, (D2A_Common*)e);
+                child->fn_801ED910((D2A_Common*)e);
             }
         }
     }

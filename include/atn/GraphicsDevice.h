@@ -58,6 +58,7 @@ struct VtxDescArray_unk {
     GXVtxDescList mList[27];
 };
 struct VtxFormat_unk {
+    int fn_80071088(const VtxFormat_unk*) const;
     VtxFormat_unk(const VtxDescArray_unk& desc, const VtxAttrFmtArray_unk& fmt); // 0x80070E14
     VtxFormat_unk(const VtxFormat_unk& other) {
         for (int i = 0; i < 27; i++) {
@@ -167,7 +168,6 @@ struct GraphicsDevice_unk {
 
 // The class name is not known (no RTTI), so the functions keep their C names (callers in other units
 // declare them so).
-extern "C" int fn_80071088(const atn::VtxFormat_unk* a, const atn::VtxFormat_unk* b);
 extern "C" void fn_80071220();
 
 #endif

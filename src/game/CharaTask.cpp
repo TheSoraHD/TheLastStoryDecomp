@@ -1,4 +1,5 @@
 #include "db/CharaIdTable_unk.h"
+#include "db/ItemParam_unk.h"
 #include "atn/LH_Motion.h"
 #include "atn/ColliManager_unk.h"
 #include "atn/Font_unk.h"
@@ -6110,7 +6111,6 @@ extern "C" int fn_804EB750(MP::Manager2* arena, CharaTask* chara, int index); //
 extern "C" int fn_80206BE4(void* item); // inferred: item id of a weapon
 struct ItemParamEntry_unk;
 extern "C" ItemParamEntry_unk* fn_80211480(int id); // inferred: item data (db/ItemParam_unk.h)
-extern "C" int fn_80211940(ItemParamEntry_unk* item, int level); // inferred: makes the upgraded item
 // inferred: creates a part (returns 0 on failure)
 extern "C" chr::CharaPart_unk* fn_800457A4(int kind, int id, int arg, CharaTask* chara, int arg2);
 
@@ -6121,7 +6121,7 @@ void CharaTask::fn_8014F2B4(int a, int b, int index) {
             int id = fn_804EB750(lbl_8087F610, this, index);
             if (id >= 0) {
                 if (id >= 1000 && fn_80206B14(0, id) == 0) {
-                    fn_80211940(fn_80211480(fn_80206BE4(fn_80206B14(0, id % 1000))), id / 1000);
+                    (fn_80211480(fn_80206BE4(fn_80206B14(0, id % 1000))))->fn_80211940(id / 1000);
                 }
                 b = id;
             }
@@ -6343,7 +6343,7 @@ void CharaTask::fn_8014FF9C(int slot, int id, int arg) {
                 PPEquip_unk* equip = fn_804EB650(lbl_8087F610, this, slot);
                 id = equip->m00;
                 if (id >= 1000 && fn_8020ED84(slot, id) == 0) {
-                    fn_80211940(fn_80211480(fn_8020EF80(fn_8020ED84(slot, id % 1000))), id / 1000);
+                    (fn_80211480(fn_8020EF80(fn_8020ED84(slot, id % 1000))))->fn_80211940(id / 1000);
                 }
                 index = 0;
                 if (equip->m04.mOn) {

@@ -35,6 +35,7 @@ struct ReplayTrack_unk {
 
 // inferred: character recorded in a frame of the replay (0x8C bytes; names invented)
 struct ReplayChara_unk {
+    void fn_8056BAA4(atn::Model*);
     CharaTask* mChara;
     signed char mMotion;  // 0x04: inferred: motion (negative: none)
     signed char mNode;    // 0x05: inferred: value of Model::m50

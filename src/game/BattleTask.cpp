@@ -1,6 +1,7 @@
 // game/BattleTask.cpp (0x800F13BC-0x8010D98C): battle manager (BattleTask, HomingBullet). Only the
 // effect start/stop functions are reconstructed so far.
 #include "db/CharaIdTable_unk.h"
+#include "game/BattleCalc_unk.h"
 #include "atn/ColliManager_unk.h"
 #include "game/BattleTask.h"
 #include "MP/Manager2.h"
@@ -2299,7 +2300,7 @@ inline bool IsSoftBullet_unk(const HitInfo_unk* data) {
 // vectors first (a constructor) and reaches the ring through its address; .sdata2 pool
 int BattleTask::fn_800FAB80(CharaTask* attacker, HitInfo_unk* data, int id, const atn::Vector3* pos,
                            const atn::Vector3* rot, int any, int time, int, int type, float f1, float f2) {
-    fn_800E2A24(&m38A5C);
+    m38A5C.fn_800E2A24();
     if (data == 0) {
         return 0;
     }
@@ -2811,7 +2812,7 @@ inline atn::Vector3 HitCenterAt_unk(CharaTask* chara, int index) {
 // locals, and 0x30 bytes at 0xD8 are not used
 void BattleTask::fn_800FC410(CharaTask* attacker, CharaTask* chara, int index, HitInfo_unk* hit, int id,
                             int frames) {
-    fn_800E2A24(&m38A5C);
+    m38A5C.fn_800E2A24();
     m38A5C.m00 = attacker;
     m38A5C.m04 = chara;
     m38A5C.m40 = index;
@@ -2930,7 +2931,7 @@ void BattleTask::fn_800FCD24(CharaTask* attacker, CharaTask* chara, int index, H
         fn_80108C10(&damage, *pos, attacker, chara, 0x108, 0);
         return;
     }
-    fn_800E2A24(&m38A5C);
+    m38A5C.fn_800E2A24();
     m38A5C.m00 = attacker;
     m38A5C.m04 = chara;
     m38A5C.m40 = index;
@@ -3004,7 +3005,7 @@ inline atn::Vector3 HitNeg_unk(const atn::Vector3& v) {
 
 int BattleTask::fn_800FD658(CharaTask* attacker, CharaTask* chara, HitInfo_unk* data, int a, int flag,
                            int b) {
-    fn_800E2A24(&m38A5C);
+    m38A5C.fn_800E2A24();
     m38A5C.m00 = attacker;
     m38A5C.m04 = chara;
     m38A5C.m08 = data;
@@ -3057,7 +3058,7 @@ int BattleTask::fn_800FDB20(CharaTask* attacker, CharaTask* chara, int arg, HitI
         fn_80108C10(&damage, *pos, attacker, chara, 0x108, 0);
         return 4;
     }
-    fn_800E2A24(&m38A5C);
+    m38A5C.fn_800E2A24();
     m38A5C.m00 = attacker;
     m38A5C.m04 = chara;
     m38A5C.m40 = arg;
@@ -3093,7 +3094,7 @@ int BattleTask::fn_800FDB20(CharaTask* attacker, CharaTask* chara, int arg, HitI
 }
 
 void BattleTask::fn_800FDE60(CharaTask* attacker, CharaTask* chara, const atn::Vector3& dir) {
-    fn_800E2A24(&m38A5C);
+    m38A5C.fn_800E2A24();
     m38A5C.m00 = attacker; // inferred: attacker of the status entry (CharaHit_unk::m10)
     m38A5C.m04 = chara;
     m38A5C.m08 = fn_80219E6C(10000);

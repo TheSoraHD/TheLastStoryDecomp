@@ -6,6 +6,7 @@
 // inferred: 0x20-byte save header filled from global state (class name unknown)
 class Unk_803CE3B8 {
 public:
+    int fn_803CE44C() const;
     Unk_803CE3B8(); // 0x803CE3B8
     void fn_803CE408();
     void fn_803CE448();

@@ -349,14 +349,14 @@ void Unk_803CE3B8::fn_803CE408() {
 void Unk_803CE3B8::fn_803CE448() {}
 
 // inferred: the header is out of range (name invented)
-extern "C" int fn_803CE44C(const Unk_803CE3B8* h) {
-    if (h->m00 < 0 || 999999 < h->m00) {
+int Unk_803CE3B8::fn_803CE44C() const {
+    if (this->m00 < 0 || 999999 < this->m00) {
         return 1;
     }
-    if (h->m04 < 0 || 999 < h->m04) {
+    if (this->m04 < 0 || 999 < this->m04) {
         return 1;
     }
-    if (h->m08 < 0 || 17 <= h->m08) {
+    if (this->m08 < 0 || 17 <= this->m08) {
         return 1;
     }
     return 0;
