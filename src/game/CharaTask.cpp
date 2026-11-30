@@ -9639,7 +9639,6 @@ void CharaTask::fn_80171DB0() {
     }
 }
 
-extern "C" int fn_8036DBC0(GameTask* field, const atn::Vector3* pos, const atn::Vector3* dest, CharaTask* chara);
 
 int CharaTask::fn_80171F3C(const atn::Vector3* pos, const atn::Vector3* dest) {
     if (lbl_8087F430 == 0) {
@@ -9670,7 +9669,7 @@ int CharaTask::fn_80171F3C(const atn::Vector3* pos, const atn::Vector3* dest) {
     } else if (PSVECSquareMag(dest) < 0.1f) {
         return 0;
     }
-    return fn_8036DBC0(lbl_8087F430, pos, dest, this);
+    return lbl_8087F430->fn_8036DBC0(pos, dest, this);
 }
 
 // inferred: starts chr::ControlGuardMountle (shared by fn_801720AC and fn_801725EC; name invented;

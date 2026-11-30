@@ -18,6 +18,7 @@ class GimmickCommon;
 class MapTask;
 class PlayerTask;
 class CharaTask;
+class EnemyTask;
 class SelectMember;
 class ReplayBuffer;
 namespace atn {
@@ -188,6 +189,12 @@ public:
 
     GameTask(atn::Task* parent, const Option& option); // 0x803658B8
     virtual ~GameTask();  // 0x80366454
+    int fn_8036DBC0(const atn::Vector3*, const atn::Vector3*, CharaTask*);
+    EnemyTask* fn_8036DDD4();
+    void fn_8036E624();
+    void fn_8036E6D4(int, int, int);
+    void fn_8036F268(int, int, int, int, int, GameSaveData_unk*, int, int);
+    void fn_8036FE74(atn::Vector3*, atn::Vector3*);
     virtual int vf0C();   // 0x80366E54
     virtual void vf10();  // 0x80368280
     virtual void vf14();  // 0x8036B7F4

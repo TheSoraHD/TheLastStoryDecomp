@@ -524,7 +524,6 @@ void NewCampTask::fn_8052C9C4() {
     m5C = 0;
 }
 
-extern "C" void fn_8036E624(GameTask* task); // inferred: defined in game/GameTask.cpp
 extern "C" int fn_800CB58C(atn::SoundRef* sound);                     // inferred: the sound is playing
 extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int detach); // inferred: stops the sound
 
@@ -543,7 +542,7 @@ extern "C" inline void fn_8052D3D0(atn::RenderConfig* settings, const MotionBlur
 // original since the operator= of std::vector is defined (std/vector_assign.h)
 void NewCampTask::fn_8052CA6C() {
     if (lbl_8087F430 != 0) {
-        fn_8036E624((GameTask*)lbl_8087F430);
+        ((GameTask*)lbl_8087F430)->fn_8036E624();
     }
     mB1C.fn_8052FA44();
     mTop->vf28();

@@ -220,7 +220,6 @@ static inline void SetTeamMode_unk(TeamAI_unk* team, int mode) {
         }
     }
 }
-extern "C" void fn_8036E6D4(GameTask* task, int type, int sub, int arg); // inferred: opens a menu of the town
 // inferred: view of the commands that name a motion of a character (names invented)
 // inferred: view of the commands that name a sound (names invented)
 struct ScriptSoundArgs_unk : public ScriptCmd_unk {
@@ -259,8 +258,6 @@ struct ScriptMotionArgs_unk : public ScriptCmd_unk {
     int m34;          // inferred: flags (bit 0: wait)
 };
 extern "C" const char* const lbl_8074EF78[];
-extern "C" void fn_8036F268(GameTask* field, int type, int id, int subId, int entry, int a, void* b, int reason,
-                            int arg9); // inferred: changes the map (game/NewCampPartsMapSelect.cpp)
 extern "C" int lbl_8087D990; // inferred: last save slot (-1: none)
 
 #include "game/CampSaveLoad.h"
@@ -2592,7 +2589,7 @@ void GameEventScript::fn_8039D4C4(ScriptResult_unk& result, const ScriptCmd_unk*
 
 void GameEventScript::fn_8039D930(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
     const ScriptArgs_unk* args = static_cast<const ScriptArgs_unk*>(cmd);
-    fn_8036F268(lbl_8087F430, args->m08, args->m0C, args->m10, args->m14, args->m18, 0, 0x12, 0);
+    lbl_8087F430->fn_8036F268(args->m08, args->m0C, args->m10, args->m14, args->m18, 0, 0x12, 0);
     result = ScriptResult_unk(0, 1);
 }
 
@@ -5422,7 +5419,7 @@ void GameEventScript::fn_803A7CC0(ScriptResult_unk& result, const ScriptCmd_unk*
         if (args->m08 == 3) {
             lbl_8087F430->fn_8036EA04();
         } else if (args->m08 != 5) {
-            fn_8036E6D4(lbl_8087F430, args->m08, args->m0C, args->m14);
+            lbl_8087F430->fn_8036E6D4(args->m08, args->m0C, args->m14);
         }
     }
     result.mWait = 1;

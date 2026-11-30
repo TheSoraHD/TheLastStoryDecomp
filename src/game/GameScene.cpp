@@ -75,7 +75,6 @@ extern "C" int fn_800C3118(const char* group); // inferred: the sound group is l
 extern "C" void fn_800C317C();
 extern "C" void fn_800C31EC();
 extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes a task
-extern "C" void fn_8036FE74(void* field, atn::Vector3* pos, atn::Vector3* rot); // inferred: start of the player
 extern "C" void fn_803EC374(atn::Task* parent, gs::Gimmick* gimmick); // inferred: creates a gimmick of the scene
 extern "C" GimmickCommon* fn_803EC16C(atn::Task* parent, int item, int index); // inferred: creates a gimmick
 #include "game/GameSaveData.h"
@@ -307,7 +306,7 @@ int GameScene::vf0C() {
             }
             atn::Vector3 pos;
             atn::Vector3 rot;
-            fn_8036FE74(lbl_8087F430, &pos, &rot);
+            lbl_8087F430->fn_8036FE74(&pos, &rot);
             if (lbl_8087FA20 != 0) {
                 atn::Vector3 start = pos;
                 lbl_8087FA20->fn_805B7B04(start);

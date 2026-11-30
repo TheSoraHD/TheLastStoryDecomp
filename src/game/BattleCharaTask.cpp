@@ -496,7 +496,6 @@ extern "C" Pad_unk* lbl_8087EF70; // inferred: pad of the stick
 // inferred: target in front of the character for the cover actions (game/BattleTask.cpp, BattleAim_unk)
 extern "C" int fn_80211734(HitInfo_unk* item);                 // inferred: infinite item
 extern "C" HitInfo_unk* fn_80211480(int code);                 // inferred: entry of an item code (db/ItemParam_unk.h)
-extern "C" EnemyTask* fn_8036DDD4(GameTask* task); // inferred: enemy in reach of the leader (game/GameTask.cpp)
 
 // inferred: button of the cover attack (2 with the attack type A); name invented
 // inferred: drops the lock-on target when it can no longer be targeted (name invented)
@@ -773,7 +772,7 @@ void BattleCharaTask::fn_800E4278(GameTask* task) {
                         }
                     }
                     if (m14A4 <= 0 && (action.m00 == -1 || lbl_8087F0A8->mPlayer.mTouchHelp != 0) && m139C == 0) {
-                        EnemyTask* enemy = fn_8036DDD4(task);
+                        EnemyTask* enemy = task->fn_8036DDD4();
                         if (enemy != 0) {
                             FixedArray_unk<HitInfo_unk*, 4> items;
                             if (enemy->mStatus.IsState_unk(0x20) && enemy->mStatus.m224 > 0) {

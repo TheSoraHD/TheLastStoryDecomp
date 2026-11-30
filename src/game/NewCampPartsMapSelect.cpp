@@ -90,7 +90,6 @@ static const MapSelectRouteEffect_unk sRouteEffects[5] = {
 extern "C" atn::SoundRef fn_80117228(int id);                   // inferred: plays a system sound effect
 extern "C" void fn_800CB5B4(atn::SoundRef* sound, float b, int a);
 // inferred: changes the map
-extern "C" void fn_8036F268(GameTask* field, int type, int id, int subId, int entry, int a, void* b, int reason, int c);
 struct Pad_unk;
 extern "C" Pad_unk* lbl_8087EF70;
 extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
@@ -1161,7 +1160,7 @@ void NewCampPartsMapSelect::fn_80520098() {
         lbl_8087F9F8->fn_805AA734();
         lbl_8087F430->fn_803743AC();
     }
-    fn_8036F268(lbl_8087F430, route->mMapType, route->mMapId, route->mMapSubId, route->mEntry, 1, 0, 0x12, 1);
+    lbl_8087F430->fn_8036F268(route->mMapType, route->mMapId, route->mMapSubId, route->mEntry, 1, 0, 0x12, 1);
     if (lbl_8087F430->m10D8 != 0) {
         lbl_8087F430->m10D8->FreezeTask();
     }
