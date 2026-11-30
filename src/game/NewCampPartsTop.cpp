@@ -53,19 +53,9 @@ extern "C" GameTask* lbl_8087F430;
 extern "C" GameSaveData_unk* lbl_8087F460;
 extern "C" int fn_803BE854(GameSaveData_unk* data);
 extern "C" atn::Task* lbl_8087F8A0;
-class EnemyManager {
-public:
-    static atn::Task* sInstance;
-};
-class NpcManager {
-public:
-    static atn::Task* sInstance;
-};
-class GameBgm {
-public:
-    int fn_8037D4C0(int id, int fade, int b, int c, float volume); // inferred: requests a BGM
-    static GameBgm* sInstance;
-};
+#include "game/EnemyManager.h"
+#include "game/NpcManager.h"
+#include "game/GameBgm.h"
 #include "atn/SequenceBoot_unk.h"
 #include "std/string_members.h"
 #include "atn/D2A_TaskInstanceC.h"
