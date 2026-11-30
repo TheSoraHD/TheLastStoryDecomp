@@ -45,7 +45,6 @@ extern "C" void GXSetChanAmbColor(int chan, GXColor color);
 extern "C" void GXSetChanMatColor(int chan, GXColor color);
 extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 extern "C" int fn_800760E8(int n, int arg); // inferred: vertex format of the 3D texture commands
-extern "C" void fn_8006F2F0(void* font, wchar_t* dst, const char* src, unsigned long len); // inferred: SJIS to wide
 
 // inferred: write gather pipe of the GX FIFO (as in atn/atn_colli.cpp)
 union DrawWGPipe_unk {
@@ -877,7 +876,7 @@ void DrawHelper::fn_800616C0(float x, float y, float z, float w, float h, const 
         heap.reset(new ((MemoryTag)6, "", "", 0) wchar_t[len]);
         buf = heap.get();
     }
-    fn_8006F2F0(lbl_8087EEC8, buf, text, len);
+    lbl_8087EEC8->fn_8006F2F0(buf, text, len);
     fn_80061824(x, y, z, w, h, f6, 0.0f, 0.0f, buf, color, a, b, c, 0, 0xFF000000);
 }
 

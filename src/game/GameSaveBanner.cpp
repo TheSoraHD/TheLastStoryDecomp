@@ -1,4 +1,5 @@
 #include "game/GameSaveBanner.h"
+#include "atn/Font_unk.h"
 #include "atn/NandManager.h"
 #include "game/GameSaveBackground.h"
 #include "atn/Csv.h"
@@ -18,7 +19,6 @@ class Font_unk;
 }
 extern "C" atn::Font_unk* lbl_8087EEC8;            // inferred: font
 // inferred: converts a wide string with the font (as in game/CharaTask.cpp)
-extern "C" void fn_8006F420(void* font, char* out, const wchar_t* in, int size);
 
 // inferred: the pool also has "banner.bin" after "" (a literal of code removed by the linker)
 static const char sPathStr[] = "/savebanner/savebanner_xx.u16";
@@ -104,11 +104,11 @@ void GameSaveBanner::fn_803B9324() {
             CopyWString_unk(m104, csv.fn_8005B9CC());
         } else if (wcscmp(field, L"Banner") == 0) {
             atn::Font_unk* font = lbl_8087EEC8;
-            fn_8006F420(font, path, csv.fn_8005B9CC(), 0x100);
+            font->fn_8006F420(path, csv.fn_8005B9CC(), 0x100);
             m58.vf0C(path);
         } else if (wcscmp(field, L"Icon") == 0) {
             atn::Font_unk* font = lbl_8087EEC8;
-            fn_8006F420(font, path, csv.fn_8005B9CC(), 0x100);
+            font->fn_8006F420(path, csv.fn_8005B9CC(), 0x100);
             m60[mC0].vf0C(path);
             const wchar_t* speed = csv.fn_8005B9CC();
             if (wcscmp(speed, L"FAST") == 0) {

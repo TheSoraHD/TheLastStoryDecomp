@@ -1,4 +1,5 @@
 #include "game/NewCampPartsOption.h"
+#include "atn/Font_unk.h"
 #include "game/NewCampTask.h"
 #include "atn/Memory.h"
 #include "atn/SoundRef.h"
@@ -51,7 +52,6 @@ namespace atn {
 class Font_unk;
 }
 extern "C" atn::Font_unk* lbl_8087EEC8;                        // inferred: font
-extern "C" void fn_8006F5E8(void* font, std::string* dst, const wchar_t* src);
 extern "C" void PSMTXConcat(const float a[3][4], const float b[3][4], float ab[3][4]);
 
 // inferred: d2anime instance task of the D3AnimeInstance objects
@@ -287,7 +287,7 @@ void NewCampPartsOption::fn_80522938() {
         if (wcsncmp(csv.fn_8005B9CC(), L"", 1) != 0) {
             atn::Font_unk* font = lbl_8087EEC8;
             std::string name;
-            fn_8006F5E8(font, &name, csv.fn_8005B9CC());
+            font->fn_8006F5E8(name, csv.fn_8005B9CC());
             info.mName = name.c_str();
             info.mText[0] = csv.fn_8005B9CC();
             info.mText[1] = csv.fn_8005B9CC();

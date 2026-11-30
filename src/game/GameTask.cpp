@@ -192,7 +192,6 @@ extern "C" float PSVECMag(const atn::Vector3* v);
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 extern "C" void fn_801FECE0(atn::D2A_Layout_unk* layout, unsigned int hash, float value);
 extern "C" float fn_8006EF48(atn::Font_unk* font, float size, const wchar_t* text, float f2, int a, int b);
-extern "C" void fn_8006F2F0(atn::Font_unk* font, wchar_t* dst, const char* src, int size); // inferred: to wide text
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 extern "C" int lbl_8087F438; // inferred: the loading time is being measured
 extern "C" HeapInfo_unk* lbl_8087F534;
@@ -2010,7 +2009,7 @@ void GameTask::vf14() {
         wchar_t name[0x100];
         if (GetCurrentMap() != 0 && GetCurrentMap()->m54 != 0) {
             MapId_unk* id = GetCurrentMap()->m54;
-            fn_8006F2F0(lbl_8087EEC8, name, id->mId, 0x100);
+            lbl_8087EEC8->fn_8006F2F0(name, id->mId, 0x100);
             fn_800DD3FC(text, L"%s %s", name, id->mName);
             DrawDebugLine_unk(text, y, 14.0f, 0.0f);
             y += 15.0f;
@@ -2023,7 +2022,7 @@ void GameTask::vf14() {
             y += 15.0f;
             if (m54E4 == 8 && lbl_8087F540->m70 != 0) {
                 Event::Sequence* sequence = lbl_8087F540->m70;
-                fn_8006F2F0(lbl_8087EEC8, name, sequence->mName.c_str(), 0x100);
+                lbl_8087EEC8->fn_8006F2F0(name, sequence->mName.c_str(), 0x100);
                 if (sequence->fn_80541210() != 0) {
                     fn_800DD3FC(text, L"Event: %s  cut %d", name, sequence->fn_80541210()->mIndex);
                 } else {
@@ -2051,11 +2050,11 @@ void GameTask::vf14() {
         float freeDbg = GetHeapFree_unk(&atn::MemoryManager::Instance()->mOverflow);
         char buf[0x100];
         sprintf(buf, "MEM1+2: %8.4f / %8.4f", free1 + free2, used1 + used2);
-        fn_8006F2F0(lbl_8087EEC8, text, buf, 0x100);
+        lbl_8087EEC8->fn_8006F2F0(text, buf, 0x100);
         DrawDebugLine_unk(text, y, 12.0f, -1000000.0f);
         y += 13.0f;
         sprintf(buf, "MEMDBG: %8.4f / %8.4f", freeDbg, usedDbg);
-        fn_8006F2F0(lbl_8087EEC8, text, buf, 0x100);
+        lbl_8087EEC8->fn_8006F2F0(text, buf, 0x100);
         DrawDebugLine_unk(text, y, 12.0f, -1000000.0f);
         lbl_8087EEB0->mA0 = 0x12;
     }

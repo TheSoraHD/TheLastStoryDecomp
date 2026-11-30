@@ -1,4 +1,5 @@
 #include "atn/Csv.h"
+#include "atn/Font_unk.h"
 #include "atn/LoadManager.h"
 #include "atn/Memory.h"
 
@@ -16,7 +17,6 @@ namespace atn {
 class Font_unk;
 }
 extern "C" atn::Font_unk* lbl_8087EEC8;
-extern "C" int fn_8006F420(void* font, char* dst, const wchar_t* src, int size);
 
 // inferred: resource manager (lbl_8087F518): loads a whole file / releases it
 namespace atn {
@@ -145,7 +145,7 @@ extern "C" void fn_8020B2BC() {
                 continue;
             }
             char name[8];
-            fn_8006F420(lbl_8087EEC8, name, field, 8);
+            lbl_8087EEC8->fn_8006F420(name, field, 8);
             int index = -1;
             for (int i = 0; i < 64; i++) {
                 if (strcmp(name, sColorNames[i]) == 0) {
@@ -213,7 +213,7 @@ extern "C" void fn_8020B2BC() {
                 continue;
             }
             char name[8];
-            fn_8006F420(lbl_8087EEC8, name, field, 8);
+            lbl_8087EEC8->fn_8006F420(name, field, 8);
             int index = -1;
             for (int i = 0; i < 32; i++) {
                 if (strcmp(name, sEffNames[i]) == 0) {

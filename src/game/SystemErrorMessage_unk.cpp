@@ -3,6 +3,7 @@
 // No vtable or RTTI; class name ErrorManager from the boost::bind type names (game/main.cpp). Instance at lbl_8087F420 (see game/GameSystem_unk.cpp).
 
 #include "atn/net/Manager.h"
+#include "atn/Font_unk.h"
 #include "atn/AudioDevice.h"
 #include "atn/GraphicsDevice.h"
 #include "atn/D2A_Task.h"
@@ -26,7 +27,6 @@ namespace atn {
 class Font_unk; // inferred: the font of the texts (atn/Font_unk.h)
 }
 extern "C" atn::Font_unk* lbl_8087EEC8;
-extern "C" int fn_8006F2F0(atn::Font_unk* mgr, wchar_t* dst, const char* src, unsigned int size); // inferred: SJIS to wide
 extern "C" void DVDSetAutoFatalMessaging(int enable);
 extern "C" int DVDGetDriveStatus();
 extern "C" atn::Task* lbl_8087F530; // inferred: root task
@@ -314,7 +314,7 @@ static const char* sChoicePanes[] = {"select00_text", "select01_text"};
 // inferred: converts a message to wide characters, returns the length with the terminator
 extern "C" int fn_80363C28(wchar_t* dst, const char* src, unsigned int size) {
     if (fn_8006BA30() == 0) {
-        return fn_8006F2F0(lbl_8087EEC8, dst, src, size);
+        return lbl_8087EEC8->fn_8006F2F0(dst, src, size);
     }
     if (dst == 0 || src == 0) {
         return 0;

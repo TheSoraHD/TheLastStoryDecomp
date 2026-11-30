@@ -1,4 +1,5 @@
 #include "db/CharaIdTable_unk.h"
+#include "atn/Font_unk.h"
 #include "atn/SoundManager.h"
 #include "game/GameChoiceWindow.h"
 #include "game/GameTask.h"
@@ -20,7 +21,6 @@ extern "C" unsigned long wcslen(const wchar_t* s);
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 extern "C" int fn_800DC1DC(const wchar_t* s);                 // inferred: wide string to int
 extern "C" unsigned int fn_80209120(const char* name);        // inferred: id of a character name
-extern "C" int fn_8006F420(void* font, char* dst, const wchar_t* src, int size); // inferred: to the game encoding
 namespace atn {
 class Font_unk;
 }
@@ -88,10 +88,10 @@ void GameMessageList::fn_803B35FC(const wchar_t* data, unsigned int size) {
                 }
             }
             atn::Font_unk* font = lbl_8087EEC8;
-            fn_8006F420(font, name, csv.fn_8005B9CC(), 0x10);
+            font->fn_8006F420(name, csv.fn_8005B9CC(), 0x10);
             msg->mTalker = fn_80209120(name);
-            void* font2 = lbl_8087EEC8;
-            fn_8006F420(font2, name, csv.fn_8005B9CC(), 0x10);
+            atn::Font_unk* font2 = lbl_8087EEC8;
+            font2->fn_8006F420(name, csv.fn_8005B9CC(), 0x10);
             msg->mName = name;
             msg->m30 = fn_800DC1DC(csv.fn_8005B9CC());
             msg->m34 = fn_800DC1DC(csv.fn_8005B9CC());

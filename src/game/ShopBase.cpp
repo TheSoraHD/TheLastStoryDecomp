@@ -1,4 +1,5 @@
 #include "game/ShopBase.h"
+#include "atn/Font_unk.h"
 #include "game/GameTask.h"
 #include "game/GameUI.h"
 #include "atn/Memory.h"
@@ -170,7 +171,6 @@ namespace atn {
 class Font_unk;
 }
 extern "C" atn::Font_unk* lbl_8087EEC8;                // inferred: font
-extern "C" void fn_8006F2F0(void* font, wchar_t* dst, const char* src, int n); // inferred: to wide characters
 // inferred: debug menu items (atn/MindowsCommon.h: AddBool, AddInt)
 extern "C" void fn_80087994(void* folder, const char* name, int* value, void* func, void* arg);
 extern "C" void fn_800874C8(void* folder, const char* name, int* value, int min, int max, int step, void* func,
@@ -910,7 +910,7 @@ void ShopBase::vf38(const char* data, int size) {
                 entry.m58 = 1;
             }
             atn::Font_unk* font = lbl_8087EEC8;
-            fn_8006F2F0(font, entry.m08, csv.fn_8005B9CC(), 0x20);
+            font->fn_8006F2F0(entry.m08, csv.fn_8005B9CC(), 0x20);
             int price = fn_800DC12C(csv.fn_8005B9CC());
             if (price > 0) {
                 entry.m04 = entry.m48 * (price * entry.m58);

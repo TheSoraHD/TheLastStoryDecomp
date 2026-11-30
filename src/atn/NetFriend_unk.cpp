@@ -4,6 +4,7 @@
 // (L"Friend%02d\0", L"%s\0"): the original pool has the extra empty strings at 0x16 and 0x20.
 
 #include "std/string.h"
+#include "atn/Font_unk.h"
 #include "std/string_members.h"
 #include "atn/net/Manager.h"
 
@@ -86,7 +87,6 @@ class Font_unk;
 }
 extern "C" atn::Font_unk* lbl_8087EEC8; // inferred: font
 // inferred: wide to multibyte text with the font
-extern "C" void fn_8006F420(void* font, char* out, const wchar_t* in, int size);
 
 // inferred: creates new DWC user data and clears the friend list (debug report of every friend)
 // NONMATCHING: 99.11% - saved register numbering of the loop
@@ -101,7 +101,7 @@ int MpFriendList_unk::fn_8050E994() {
         if (DWC_IsValidFriendData(data)) {
             status[0] = 0;
             std::basic_string<wchar_t> text(fn_8050F2F0(data, status, 0));
-            fn_8006F420(lbl_8087EEC8, buf, text.c_str(), 0x200);
+            lbl_8087EEC8->fn_8006F420(buf, text.c_str(), 0x200);
             DWC_ReportFriendData(this, data);
         }
     }
@@ -191,7 +191,7 @@ int MpFriendList_unk::fn_8050EBC8(unsigned long long key, int save) {
     char text[0x200];
     {
         std::basic_string<wchar_t> str = fn_8050F470(key);
-        fn_8006F420(lbl_8087EEC8, text, str.c_str(), 0x200);
+        lbl_8087EEC8->fn_8006F420(text, str.c_str(), 0x200);
     }
     if (key == this->mFriendKey && key != 0) {
         this->mA04 = 1;
@@ -281,7 +281,7 @@ void MpFriendList_unk::fn_8050F198() {
     std::basic_string<wchar_t> status(L"\\name\\");
     status += this->mName;
     char buf[0x100];
-    fn_8006F420(lbl_8087EEC8, buf, status.c_str(), status.size() * 2);
+    lbl_8087EEC8->fn_8006F420(buf, status.c_str(), status.size() * 2);
     fn_806AC0A0(buf, 0);
 }
 

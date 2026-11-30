@@ -967,7 +967,6 @@ inline void SetPaneValue_unk(void* layout, const char* name, int index, float va
     fn_801FED24(layout, fn_800DC6B4(name), index, value);
 }
 extern "C" float fn_8006EF48(atn::Font_unk* font, float size, const wchar_t* text, float f2, int a, int b);
-extern "C" void fn_8006F2F0(atn::Font_unk* font, wchar_t* dst, const char* src, int n); // inferred: to wide text
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...);                      // inferred: wide sprintf
 extern "C" int swprintf(wchar_t* s, unsigned int n, const wchar_t* format, ...);
 extern "C" double sin(double x);
@@ -1380,7 +1379,7 @@ void BattleTask::vf14() {
                 wchar_t wtext[256];
                 if (mode == 1) {
                     sprintf(text, "Timer:%d/%d\0", entry->m6DC, entry->m6E0);
-                    fn_8006F2F0(lbl_8087EEC8, wtext, text, 256);
+                    lbl_8087EEC8->fn_8006F2F0(wtext, text, 256);
                     fn_800F7250()->fn_80061824(60.0f + x, y, 0.0f, 12.0f, 12.0f, 0.0f, 0.0f, 0.0f, wtext, 0xAFFFFFFF, 1,
                                                1, 0, 0, 0xFF000000);
                     y += 12.0f;
@@ -1397,7 +1396,7 @@ void BattleTask::vf14() {
                         fn_800F7250()->fn_80061824(x, y, 0.0f, 12.0f, 12.0f, 0.0f, 0.0f, 0.0f, wtext, color, 1, 1, 0,
                                                    0, 0xFF000000);
                         sprintf(text, "[%d: %s]", charas[j].mChara->m58, charas[j].mChara->m60->m0C);
-                        fn_8006F2F0(lbl_8087EEC8, wtext, text, 256);
+                        lbl_8087EEC8->fn_8006F2F0(wtext, text, 256);
                         fn_800F7250()->fn_80061824(30.0f + x, y, 0.0f, 12.0f, 12.0f, 0.0f, 0.0f, 0.0f, wtext, color, 1,
                                                    1, 0, 0, 0xFF000000);
                         y += 12.0f;
@@ -1416,7 +1415,7 @@ void BattleTask::vf14() {
                         fn_800F7250()->fn_80061824(x, y, 0.0f, 12.0f, 12.0f, 0.0f, 0.0f, 0.0f, wtext, color, 1, 1, 0,
                                                    0, 0xFF000000);
                         sprintf(text, "[%d: %s]", charas[j].mChara->m58, charas[j].mChara->m60->m0C);
-                        fn_8006F2F0(lbl_8087EEC8, wtext, text, 256);
+                        lbl_8087EEC8->fn_8006F2F0(wtext, text, 256);
                         fn_800F7250()->fn_80061824(30.0f + x, y, 0.0f, 12.0f, 12.0f, 0.0f, 0.0f, 0.0f, wtext, color, 1,
                                                    1, 0, 0, 0xFF000000);
                         y += 12.0f;
@@ -1462,7 +1461,7 @@ void BattleTask::vf14() {
                                                0xFF000000);
                     char text[256];
                     sprintf(text, "[%d: %s]", other->m58, other->m60->m0C);
-                    fn_8006F2F0(lbl_8087EEC8, wtext, text, 256);
+                    lbl_8087EEC8->fn_8006F2F0(wtext, text, 256);
                     fn_800F7250()->fn_80061824(60.0f + x, y, 0.0f, 12.0f, 12.0f, 0.0f, 0.0f, 0.0f, wtext, color, 1, 1,
                                                0, 0, 0xFF000000);
                     y += 12.0f;

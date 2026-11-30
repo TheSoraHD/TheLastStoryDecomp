@@ -1,4 +1,5 @@
 #include "game/LibraryTask.h"
+#include "atn/Font_unk.h"
 #include "game/GameTask.h"
 #include "atn/Keyboard.h"
 #include "atn/LoadHandle.h"
@@ -36,7 +37,6 @@ class Font_unk;
 }
 extern "C" atn::Font_unk* lbl_8087EEC8; // inferred: font
 extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, float f2, int a, int b); // inferred: width
-extern "C" void fn_8006F420(void* font, char* out, const wchar_t* in, int size); // inferred: wide to multibyte
 // inferred: word wrap of a text
 extern "C" std::basic_string<wchar_t> fn_800DFB40(const wchar_t* text, float width, float size, float f3, int a,
                                                    int b, int c, int d);
@@ -307,7 +307,7 @@ void LibraryTask::fn_80469D60(const void* data, unsigned int size, int unlock) {
             lbl_8087F430->fn_80370320(book.mId, 1, 0);
         }
         atn::Font_unk* font = lbl_8087EEC8;
-        fn_8006F420(font, book.mName, csv.fn_8005B9CC(), 0x10);
+        font->fn_8006F420(book.mName, csv.fn_8005B9CC(), 0x10);
         wcscpy(book.mTitle, csv.fn_8005B9CC());
         mBooks.push_back(book);
     } while (csv.fn_8005BBF8());
@@ -631,7 +631,7 @@ void BookTask::fn_8046B798(const void* data, unsigned int size) {
         char path[0x100];
         memset(path, 0, sizeof(path));
         atn::Font_unk* font = lbl_8087EEC8;
-        fn_8006F420(font, path, csv.fn_8005B9CC(), 0x100);
+        font->fn_8006F420(path, csv.fn_8005B9CC(), 0x100);
         if (path[0] != 0) {
             strcat(path, ".texture");
             page->mPicture.fn_800D5908(path);

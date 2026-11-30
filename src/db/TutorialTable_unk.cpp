@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "atn/Font_unk.h"
 #include "atn/LoadManager.h"
 #include "atn/Csv.h"
 #include "atn/Memory.h"
@@ -12,7 +13,6 @@ namespace atn {
 class Font_unk;
 }
 extern "C" atn::Font_unk* lbl_8087EEC8;
-extern "C" void fn_8006F5E8(void* font, std::string* dst, const wchar_t* src);
 
 // inferred: resource manager (lbl_8087F518): loads a whole file / releases it
 namespace atn {
@@ -57,12 +57,12 @@ extern "C" void fn_8021ED08() {
             entry->mId = fn_800DC1DC(field);
             entry->m04 = fn_800DC1DC(csv.fn_8005B9CC());
             atn::Font_unk* font = lbl_8087EEC8;
-            fn_8006F5E8(font, &text, csv.fn_8005B9CC());
+            font->fn_8006F5E8(text, csv.fn_8005B9CC());
             entry->m08 = text.c_str();
             entry->mName = csv.fn_8005B9CC();
             entry->mCategory = fn_800DC1DC(csv.fn_8005B9CC());
             font = lbl_8087EEC8;
-            fn_8006F5E8(font, &text, csv.fn_8005B9CC());
+            font->fn_8006F5E8(text, csv.fn_8005B9CC());
             entry->mAC = text.c_str();
             i++;
         }

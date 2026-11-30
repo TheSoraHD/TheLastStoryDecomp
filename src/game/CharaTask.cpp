@@ -1,4 +1,5 @@
 #include "db/CharaIdTable_unk.h"
+#include "atn/Font_unk.h"
 #include "db/WeaponParam_unk.h"
 #include "game/PlayerManager.h"
 #include "MP/Manager2.h"
@@ -252,7 +253,6 @@ class Font_unk;
 }
 extern "C" atn::Font_unk* lbl_8087EEC8;
 extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, float f2, int a, int b); // inferred: width
-extern "C" void fn_8006F2F0(void* font, wchar_t* dst, const char* src, int n); // inferred: to wide characters
 extern "C" int swprintf(wchar_t* s, unsigned long n, const wchar_t* format, ...);
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 extern "C" int fn_8021BE98(char* name, ArmsCond_unk* entry);  // inferred: name of an entry
@@ -5145,7 +5145,7 @@ void CharaTask::fn_80149A30() {
             if (screen.z > 0.0f && screen.z < 1.0f) {
                 wchar_t text[256];
                 sprintf(lbl_807C7B28, "ch%04d_%02d", m50 / 100, m50 % 100);
-                fn_8006F2F0(lbl_8087EEC8, text, lbl_807C7B28, 256);
+                lbl_8087EEC8->fn_8006F2F0(text, lbl_807C7B28, 256);
                 float w = fn_8006EF48(lbl_8087EEC8, 12.0f, text, 0.0f, 1, 1);
                 lbl_8087EEB0->fn_80061824(screen.x - 0.5f * w, y, 0.0f, 12.0f, 12.0f, 0.0f, 0.0f, 0.0f, text, -1, 1, 1,
                                           0, 0, 0xFF000000);
@@ -5179,7 +5179,7 @@ void CharaTask::fn_80149A30() {
             } else {
                 sprintf(buf, "Area: ---\0", area->mName);
             }
-            fn_8006F2F0(lbl_8087EEC8, text, buf, 256);
+            lbl_8087EEC8->fn_8006F2F0(text, buf, 256);
             lbl_8087EEB0->fn_80061824(screen.x, y, 0.0f, 12.0f, 12.0f, 0.0f, 0.0f, 0.0f, text, 0xAFFFFFFF, 1, 1, 0, 0,
                                       0xFF000000);
             y += 12.0f;
@@ -5190,7 +5190,7 @@ void CharaTask::fn_80149A30() {
             char buf[256];
             sprintf(lbl_807C7B28, "ch%04d_%02d", m50 / 100, m50 % 100);
             sprintf(buf, "%d: %s (%s)\0", m58, m60->m0C, lbl_807C7B28);
-            fn_8006F2F0(lbl_8087EEC8, text, buf, 256);
+            lbl_8087EEC8->fn_8006F2F0(text, buf, 256);
             lbl_8087EEB0->fn_80061824(screen.x, y, 0.0f, 12.0f, 12.0f, 0.0f, 0.0f, 0.0f, text, 0xAFFFFFFF, 1, 1, 0, 0,
                                       0xFF000000);
             y += 12.0f;
@@ -5239,7 +5239,7 @@ void CharaTask::fn_80149A30() {
             for (unsigned int i = 0; i < 32; i++) {
                 if (mStatus.IsState_unk(1 << i)) {
                     sprintf(buf, "COND [%s] count=%d\0", sStatusNames_unk[i], mStatus.fn_801333A4(1 << i));
-                    fn_8006F2F0(lbl_8087EEC8, text, buf, 256);
+                    lbl_8087EEC8->fn_8006F2F0(text, buf, 256);
                     lbl_8087EEB0->fn_80061824(screen.x, y, 0.0f, 12.0f, 12.0f, 0.0f, 0.0f, 0.0f, text, 0xAFFFFFFF, 1, 1,
                                               0, 0, 0xFF000000);
                     y += 12.0f;

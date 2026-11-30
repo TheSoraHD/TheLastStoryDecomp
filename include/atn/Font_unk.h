@@ -75,6 +75,9 @@ struct FontCodePair_unk {
 class Font_unk {
 public:
     Font_unk(); // 0x8006C8F8
+    int fn_8006F2F0(wchar_t*, const char*, unsigned int);
+    int fn_8006F420(char*, const wchar_t*, unsigned int);
+    int fn_8006F5E8(std::string&, const wchar_t*);
     int fn_8006CABC(const std::string&);
     void fn_8006D0C8(int);
     int fn_8006D3F8();

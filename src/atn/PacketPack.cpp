@@ -2,6 +2,7 @@
 // atn::net::PacketPack methods themselves are in atn/PPDATAU.cpp. One translation unit: a single
 // string pool and a single .sdata2 pool for the whole range (see docs/auto-20261102.md).
 #include "db/CharaIdTable_unk.h"
+#include "atn/Font_unk.h"
 #include "atn/ColliBase.h"
 #include "atn/LoadManager.h"
 #include "MP/MpReward_unk.h"
@@ -3487,8 +3488,6 @@ extern "C" int fn_804DC374(PPManager2_unk* mgr, int mode) {
 }
 
 extern "C" std::basic_string<wchar_t> fn_8050F470(unsigned long long); // inferred: code as text
-extern "C" void fn_8006F420(void*, char*, const wchar_t*, int); // inferred: wide to multibyte
-extern "C" int fn_8006F2F0(void*, wchar_t*, const char*, int); // inferred: to wide text
 extern "C" int wcscmp(const wchar_t*, const wchar_t*);
 
 extern "C" char* fn_800DC97C(int value, char* buf, int radix); // inferred: itoa (atn/Util_unk.cpp)
@@ -3520,10 +3519,10 @@ extern "C" int fn_804DC450(PPManager2_unk* mgr, int status) {
     char hosts[8];
     char six[8];
     MpFriendList_unk* list = &lbl_8087F628->mFriendList;
-    fn_8006F420(lbl_8087EEC8, name, list->mName, 0x11);
+    lbl_8087EEC8->fn_8006F420(name, list->mName, 0x11);
     fn_800DC97C(GetNumHosts_unk(lbl_8087F628), hosts, 10);
     fn_800DC97C(6, six, 10);
-    fn_8006F420(lbl_8087EEC8, code, list->fn_8050F464().c_str(), list->fn_8050F464().size() * 2);
+    lbl_8087EEC8->fn_8006F420(code, list->fn_8050F464().c_str(), list->fn_8050F464().size() * 2);
     sprintf(text, "%s,%s,%s,%s,%s,%s", room ? room : "", own ? own : "", name, hosts, six, code);
     return DWC_SetOwnStatusString(text);
 }
@@ -3538,11 +3537,11 @@ extern "C" __declspec(noinline) bool fn_804DC684(PPManager2_unk* mgr) {
     char code[0x20];
     MpFriendList_unk* list = &lbl_8087F628->mFriendList;
     if (mgr->m9750 != 0x8B) {
-        fn_8006F420(lbl_8087EEC8, name, list->mName, 0x11);
+        lbl_8087EEC8->fn_8006F420(name, list->mName, 0x11);
     } else {
         name[0] = 0;
     }
-    fn_8006F420(lbl_8087EEC8, code, list->fn_8050F464().c_str(), list->fn_8050F464().size() * 2);
+    lbl_8087EEC8->fn_8006F420(code, list->fn_8050F464().c_str(), list->fn_8050F464().size() * 2);
     sprintf(status, "%s,%s,%s,%s,%s,%s", lbl_80791190[0], GetModeField_unk(-1), name, "", "", code);
     return DWC_SetOwnStatusString(status) != 0;
 }
@@ -3577,7 +3576,7 @@ static inline bool IsOwnStatus_unk(PPManager2_unk* mgr, int id) {
     }
     char code[0x18];
     unsigned long long key = lbl_8087F628->mFriendList.fn_8050F764(id);
-    fn_8006F420(lbl_8087EEC8, code, fn_8050F470(key).c_str(), fn_8050F470(key).size() * 2);
+    lbl_8087EEC8->fn_8006F420(code, fn_8050F470(key).c_str(), fn_8050F470(key).size() * 2);
     return strcmp(code, fields[5]) == 0;
 }
 
@@ -3594,7 +3593,7 @@ extern "C" void fn_804DC858(PPManager2_unk* mgr) {
             int arg;
             if (fn_804DBEC8(mgr, id, buf, fields, &arg) != 0) {
                 wchar_t name[0x100];
-                fn_8006F2F0(lbl_8087EEC8, name, fields[2], 0x100);
+                lbl_8087EEC8->fn_8006F2F0(name, fields[2], 0x100);
                 if (wcscmp(name, list->fn_8050F724(id)) != 0) {
                     list->fn_8050F734(id, name);
                     changed = 1;
@@ -9448,7 +9447,7 @@ static inline int PPNumNetPlayers_unk(atn::net::Manager* net) {
     return net->m264;
 }
 // inferred: font of the debug texts (lbl_8087EEC8)
-static inline void* PPDebugFont_unk() {
+static inline atn::Font_unk* PPDebugFont_unk() {
     return lbl_8087EEC8;
 }
 
@@ -9467,7 +9466,7 @@ extern "C" void fn_804F8464(PPManager2_unk* mgr) {
 
     wchar_t buf[256];
     std::basic_string<wchar_t> net(L"Net: state=");
-    wchar_t c = fn_8006F2F0(PPDebugFont_unk(), buf, lbl_8087F628->fn_8050B968(lbl_8087F628->mState), 0x100);
+    wchar_t c = (PPDebugFont_unk())->fn_8006F2F0(buf, lbl_8087F628->fn_8050B968(lbl_8087F628->mState), 0x100);
     net.replace(net.size(), 0, &c, &c + 1);
     net += L", connect=";
     net += L", type=";

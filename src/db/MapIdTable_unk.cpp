@@ -1,4 +1,5 @@
 #include "atn/Csv.h"
+#include "atn/Font_unk.h"
 #include "atn/LoadManager.h"
 #include "atn/Memory.h"
 #include "db/MapIdTable_unk.h"
@@ -20,7 +21,6 @@ namespace atn {
 class Font_unk;
 }
 extern "C" atn::Font_unk* lbl_8087EEC8;
-extern "C" int fn_8006F420(void* font, char* dst, const wchar_t* src, int size);
 // inferred: weak getter of the font (a `lwz r3, lbl_8087EEC8; blr` copy in the DOL)
 inline atn::Font_unk* GetFont_unk() { return lbl_8087EEC8; }
 // inferred: copy / conversion of a text to buf + pos, returning the next position (db/CharaIdTable_unk)
@@ -117,7 +117,7 @@ extern "C" void fn_80216CD0() {
         if (wcscmp(wcsv.fn_8005B9CC(), L"") != 0) {
             continue;
         }
-        fn_8006F420(GetFont_unk(), id, wcsv.fn_8005B9CC(), 0x20);
+        (GetFont_unk())->fn_8006F420(id, wcsv.fn_8005B9CC(), 0x20);
         if (strcmp(id, "") == 0) {
             continue;
         }
@@ -128,16 +128,16 @@ extern "C" void fn_80216CD0() {
         wcsv.fn_8005B9CC();
         wcsv.fn_8005B9CC();
         wcsv.fn_8005B9CC();
-        fn_8006F420(GetFont_unk(), id, wcsv.fn_8005B9CC(), 0x20);
+        (GetFont_unk())->fn_8006F420(id, wcsv.fn_8005B9CC(), 0x20);
         textSize += strlen(id) + 2;
-        fn_8006F420(GetFont_unk(), id, wcsv.fn_8005B9CC(), 0x20);
+        (GetFont_unk())->fn_8006F420(id, wcsv.fn_8005B9CC(), 0x20);
         textSize += strlen(id) + 2;
         wcsv.fn_8005B9CC();
-        fn_8006F420(GetFont_unk(), id, wcsv.fn_8005B9CC(), 0x20);
+        (GetFont_unk())->fn_8006F420(id, wcsv.fn_8005B9CC(), 0x20);
         textSize += strlen(id) + 2;
-        fn_8006F420(GetFont_unk(), id, wcsv.fn_8005B9CC(), 0x20);
+        (GetFont_unk())->fn_8006F420(id, wcsv.fn_8005B9CC(), 0x20);
         textSize += strlen(id) + 2;
-        fn_8006F420(GetFont_unk(), id, wcsv.fn_8005B9CC(), 0x40);
+        (GetFont_unk())->fn_8006F420(id, wcsv.fn_8005B9CC(), 0x40);
         textSize += strlen(id) + 2;
         sCount++;
     }
@@ -150,7 +150,7 @@ extern "C" void fn_80216CD0() {
         if (wcscmp(wcsv.fn_8005B9CC(), L"") != 0) {
             continue;
         }
-        fn_8006F420(GetFont_unk(), id, wcsv.fn_8005B9CC(), 0x20);
+        (GetFont_unk())->fn_8006F420(id, wcsv.fn_8005B9CC(), 0x20);
         if (strcmp(id, "") == 0) {
             continue;
         }

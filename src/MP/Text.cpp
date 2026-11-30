@@ -3,6 +3,7 @@
 // code (atn/PacketPack): rewards per rank ("begin"/"PVP"/"RAID"/"end") and titles/points
 // ("title"/"point"). Names of the table structs invented.
 #include "atn/Array_unk.h"
+#include "atn/Font_unk.h"
 #include "atn/AudioDevice.h"
 #include "atn/Csv.h"
 #include "atn/FixedArray.h"
@@ -373,7 +374,6 @@ namespace atn {
 class Font_unk;
 }
 extern "C" atn::Font_unk* lbl_8087EEC8; // inferred: font used to convert the names
-extern "C" void fn_8006F420(void* font, char* out, const wchar_t* in, int size); // inferred: wide to multibyte
 extern "C" int fn_800DC1DC(const wchar_t* s); // inferred: wide string to int
 extern "C" int fn_80209184(const wchar_t* id); // inferred: character id
 extern "C" int fn_8021F3E8(const char* name);
@@ -405,7 +405,7 @@ extern "C" void fn_80506D94(MpTextTable_unk* table, const wchar_t* data, unsigne
         }
         MpTextEntry_unk e;
         char name[0x100];
-        fn_8006F420(lbl_8087EEC8, name, csv.fn_8005B9CC(), 0x100);
+        lbl_8087EEC8->fn_8006F420(name, csv.fn_8005B9CC(), 0x100);
         e.mVoice = lbl_8087EE90->fn_80049B74(name);
         int category = fn_800DC1DC(csv.fn_8005B9CC());
         e.mCategory = category - 1;

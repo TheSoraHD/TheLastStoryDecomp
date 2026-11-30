@@ -489,7 +489,7 @@ extern "C" float fn_8006F17C(Font_unk* self, unsigned int c, int proportional, i
 
 // inferred: SJIS to wide string; returns the number of characters written with the terminator
 // NONMATCHING: 91% - loop variables (pointer and index) allocation
-extern "C" int fn_8006F2F0(Font_unk* self, wchar_t* dst, const char* src, unsigned int size) {
+int Font_unk::fn_8006F2F0(wchar_t* dst, const char* src, unsigned int size) {
     if (dst == 0 || src == 0) {
         return 0;
     }
@@ -501,7 +501,7 @@ extern "C" int fn_8006F2F0(Font_unk* self, wchar_t* dst, const char* src, unsign
             unsigned short c = (unsigned char)src[i + 1] | ((unsigned char)src[i] << 8);
             i++;
             p++;
-            dst[n++] = self->m3260[(c >> 8) - 0x80][c & 0xFF];
+            dst[n++] = this->m3260[(c >> 8) - 0x80][c & 0xFF];
         } else {
             dst[n++] = src[i];
         }
@@ -520,7 +520,7 @@ extern "C" int fn_8006F2F0(Font_unk* self, wchar_t* dst, const char* src, unsign
 
 // inferred: wide string to SJIS; returns the number of bytes written with the terminator
 // NONMATCHING: 96% - loop variables allocation
-extern "C" int fn_8006F420(Font_unk* self, char* dst, const wchar_t* src, unsigned int size) {
+int Font_unk::fn_8006F420(char* dst, const wchar_t* src, unsigned int size) {
     if (src == 0 || dst == 0) {
         return 0;
     }
@@ -537,8 +537,8 @@ extern "C" int fn_8006F420(Font_unk* self, char* dst, const wchar_t* src, unsign
                 break;
             }
             n += 2;
-            q[0] = self->m13260[c >> 8][c & 0xFF] >> 8;
-            q[1] = self->m13260[c >> 8][c & 0xFF];
+            q[0] = this->m13260[c >> 8][c & 0xFF] >> 8;
+            q[1] = this->m13260[c >> 8][c & 0xFF];
             q += 2;
         }
         if (n >= size - 1) {
@@ -559,15 +559,15 @@ extern "C" int fn_8006F420(Font_unk* self, char* dst, const wchar_t* src, unsign
 // inferred: SJIS to std::wstring
 extern "C" int fn_8006F548(Font_unk* self, std::basic_string<wchar_t>& dst, const char* src) {
     wchar_t buf[256];
-    int n = fn_8006F2F0(self, buf, src, 256);
+    int n = self->fn_8006F2F0(buf, src, 256);
     dst = buf;
     return n;
 }
 
 // inferred: wide string to std::string
-extern "C" int fn_8006F5E8(Font_unk* self, std::string& dst, const wchar_t* src) {
+int Font_unk::fn_8006F5E8(std::string& dst, const wchar_t* src) {
     char buf[256];
-    int n = fn_8006F420(self, buf, src, 256);
+    int n = fn_8006F420(buf, src, 256);
     dst = buf;
     return n;
 }

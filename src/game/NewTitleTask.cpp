@@ -2,6 +2,7 @@
 // map, "Push A" opens the menu (new game, load, multiplayer) and the camera moves between the keys of the
 // title_param csv.
 #include "game/NewTitleTask.h"
+#include "atn/Font_unk.h"
 #include "atn/NandManager.h"
 #include "atn/AudioDevice.h"
 #include "atn/Memory.h"
@@ -51,7 +52,6 @@ extern "C" void* fn_801FEB9C(void* layout, const char* name); // inferred: track
 extern "C" void fn_801FECE0(void* layout, unsigned int hash, float value); // inferred: sets a value of a pane
 extern "C" void fn_801F4728(atn::D2A_Task* task, const char* name, const float* v); // inferred: SetParam0
 extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, float f2, int a, int b); // inferred: width
-extern "C" void fn_8006F2F0(void* font, wchar_t* dst, const char* src, int n); // inferred: to wide characters
 namespace atn {
 class Font_unk;
 }
@@ -1326,7 +1326,7 @@ void NewTitleTask::vf14() {
                         0.0f, 0.0f, 0.0f, sVoiceSelect, 0x96FFFA96, 1, 1, 0, 0, 0xFF000000);
         for (int i = 0; i < 2; i++) {
             wchar_t text[0x100];
-            fn_8006F2F0(lbl_8087EEC8, text, lbl_80793940[i].mName, 0x100);
+            lbl_8087EEC8->fn_8006F2F0(text, lbl_80793940[i].mName, 0x100);
             float tw = fn_8006EF48(lbl_8087EEC8, size, text, 0.0f, 1, 1);
             float x = 0.5f * lbl_8087EEE0->mWidth - 0.5f * tw;
             float y = (i + 1) * (size + space) + 0.5f * (lbl_8087EEE0->mHeight - height);
