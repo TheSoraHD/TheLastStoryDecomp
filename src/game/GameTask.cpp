@@ -91,12 +91,7 @@ extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes the task
 extern "C" GameTask* lbl_8087F430;
 extern "C" PlayerManager* lbl_8087F8A0; // inferred: the party
 
-// inferred: save menu (game/CampSaveLoad.cpp)
-class MenuSaveTask {
-public:
-    static MenuSaveTask* fn_8011770C(atn::Task* parent);
-    static MenuSaveTask* sInstance;
-};
+#include "game/CampSaveLoad.h"
 
 #include "game/GameTaskStatic_unk.h"
 

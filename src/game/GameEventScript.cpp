@@ -266,11 +266,7 @@ extern "C" void fn_8036F268(GameTask* field, int type, int id, int subId, int en
 extern "C" int lbl_8087D990; // inferred: last save slot (-1: none)
 extern "C" int fn_804444E8(Inventory* inv, int id); // inferred: number of items
 
-// inferred: save menu (game/CampSaveLoad.cpp)
-class MenuSaveTask {
-public:
-    static MenuSaveTask* sInstance;
-};
+#include "game/CampSaveLoad.h"
 extern "C" PlayerManager* lbl_8087F8A0; // inferred: UI sound names (SE_UICOM_001...)
 
 inline CharaTask* GameEventScript::GetChara_unk(int kind, int id) const {
