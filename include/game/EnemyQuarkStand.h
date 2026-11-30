@@ -132,6 +132,9 @@ public:
     void fn_803519C4(); // inferred: state 20
     void fn_803524AC(int motion, int arg3, float speed);
     void fn_80352EA4();
+    void fn_80353EE4(); // inferred: releases the camera
+    void fn_80353F0C(); // inferred: frees the character stuck by the sword
+    void fn_80354110(); // inferred: called by EnemyQuarkSecond (m1758)
     // inferred: states and helpers still in asm (names keep the address)
     void fn_80346D8C(); // inferred: picks the next attack
     void fn_8034701C(int kind); // inferred: starts attack `kind`

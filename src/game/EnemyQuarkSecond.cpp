@@ -1,5 +1,6 @@
 #include "game/GameConfig_unk.h"
 #include "game/EnemyQuarkSecond.h"
+#include "game/EnemyQuarkStand.h"
 #include "math/VecAssign_unk.h"
 #include "macros.h"
 #include "game/GameVoice.h"
@@ -296,7 +297,6 @@ extern "C" float fn_8029F3AC(CharaStatus* status);
 extern "C" inline void fn_80265804(CharaStatus* status, float rate) {
     status->m2FC = rate;
 }
-extern "C" void fn_80354110(EnemyTask* enemy); // inferred: EnemyQuarkStand member of another queue
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
 extern "C" int fn_8004ED34(void* colli, void* result, const atn::Vector3* from, const atn::Vector3* to,
@@ -2458,7 +2458,7 @@ void EnemyQuarkSecond::vf6C(int kind, CharaTask* other) {
             color.a = 1.0f;
             fn_8023A8B4(lbl_8087F3C0, &m1674, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
         }
-        fn_80354110(m1758);
+        static_cast<EnemyQuarkStand*>(m1758)->fn_80354110();
     }
 }
 

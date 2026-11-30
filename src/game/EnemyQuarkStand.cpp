@@ -137,8 +137,6 @@ extern "C" CharaTask* fn_802A36B0(CharaManager<PlayerTask>* mgr); // inferred: f
 extern "C" CharaTask* fn_802A4094(CharaTask* chara);             // inferred: next player
 extern "C" int fn_80267B28(CharaTask* chara);                    // inferred: returns m560
 class EnemyQuarkStand;
-extern "C" void fn_80353EE4(EnemyQuarkStand* self); // inferred: releases the camera
-extern "C" void fn_80353F0C(EnemyQuarkStand* self); // inferred: frees the character stuck by the sword
 // inferred: stores a pair in CharaStatus::m2CC (weak copy in game/EnemyQuarkSecond.cpp)
 extern "C" void fn_803396FC(CharaStatus* status, int index, const CharaStatusPair_unk& pair);
 extern "C" HitInfo_unk* fn_80219E6C(int id);
@@ -376,8 +374,8 @@ void EnemyQuarkStand::vf10() {
             fn_8016E970(3);
             fn_8034F41C();
             fn_8034F384();
-            fn_80353EE4(this);
-            fn_80353F0C(this);
+            fn_80353EE4();
+            fn_80353F0C();
             for (CharaTask* p = fn_802A36B0(fn_8000D9E8()); p != 0; p = fn_802A4094(p)) {
                 if (fn_80267B28(p) == 0x53 && p->CanAct_unk()) {
                     p->fn_8015ECC4();
@@ -2490,14 +2488,14 @@ int EnemyQuarkStand::vf78() {
     return 0;
 }
 
-extern "C" void fn_80353EE4(EnemyQuarkStand* self) {
-    self->ReleaseCamera_unk();
+void EnemyQuarkStand::fn_80353EE4() {
+    ReleaseCamera_unk();
 }
 
-extern "C" void fn_80353F0C(EnemyQuarkStand* self) {
-    if (self->m17E4 != 0) {
-        self->m17E4->fn_8015ECC4();
-        self->m17E4 = 0;
+void EnemyQuarkStand::fn_80353F0C() {
+    if (m17E4 != 0) {
+        m17E4->fn_8015ECC4();
+        m17E4 = 0;
     }
 }
 
@@ -2525,14 +2523,14 @@ void EnemyQuarkStand::vf9C(int arg) {
     }
 }
 
-extern "C" void fn_80354110(EnemyQuarkStand* self) {
-    self->m1809 = 1;
-    self->fn_8016E4C4(0);
-    self->m54C |= 0x2000;
-    self->mMotion.m34C = 1;
-    self->mMotion.mTracks[0].m20 = 1.0f;
-    self->mMotion.fn_80097C08(0, 0x1E1, 0, 1, 1, 0.0f, 0.1f);
-    self->mMotion.mTracks[0].m0C = 0.01f;
+void EnemyQuarkStand::fn_80354110() {
+    m1809 = 1;
+    fn_8016E4C4(0);
+    m54C |= 0x2000;
+    mMotion.m34C = 1;
+    mMotion.mTracks[0].m20 = 1.0f;
+    mMotion.fn_80097C08(0, 0x1E1, 0, 1, 1, 0.0f, 0.1f);
+    mMotion.mTracks[0].m0C = 0.01f;
 }
 
 atn::Vector3 EnemyQuarkStand::vfD0(float angle) {
