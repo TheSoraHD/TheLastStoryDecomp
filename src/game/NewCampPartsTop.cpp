@@ -1,4 +1,5 @@
 #include "game/NewCampPartsTop.h"
+#include "atn/D2A_Task.h"
 #include "atn/D2A_Data.h"
 #include "game/GameSaveData.h"
 #include "game/GameTask.h"
@@ -27,7 +28,6 @@ extern "C" atn::SoundRef fn_80117228(int id);        // inferred: plays a system
 extern "C" void fn_800D2338(atn::Task* task);        // inferred: deletes the task
 
 extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
-extern "C" NewCampPartsPoint_unk fn_801F4E8C(atn::Task* layout, unsigned int hash);
 // inferred: text parameter of a d2anime message (fn_801FEC74)
 namespace atn {
 struct D2A_TextParam_unk;
@@ -75,8 +75,8 @@ static const NewCampTopInfo_unk sInfo[8] = {
 static const int sActions[3] = {0, 1, 2};
 static const int sActionsB[3] = {3, 1, 2};
 
-inline NewCampPartsPoint_unk GetPanePos_unk(atn::Task* layout, const char* name) {
-    return fn_801F4E8C(layout, fn_800DC6B4(name));
+inline NewCampPartsPoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* name) {
+    return layout->fn_801F4E8C(fn_800DC6B4(name));
 }
 // inferred: set a text/value of the pane `name` (names invented)
 inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {

@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "atn/D2A_Task.h"
 #include "atn/D2A_Data.h"
 #include "db/ItemParam_unk.h"
 #include "db/EquipParam_unk.h"
@@ -43,12 +44,10 @@ extern "C" int fn_80219544(int member); // inferred: character id of a party mem
 class BattleTask;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-extern "C" ShopPoint_unk fn_801F4E8C(atn::Task* layout, unsigned int hash);
-extern "C" void fn_801F4728(atn::Task* task, const char* name, const ShopPoint_unk* pos); // inferred: SetParam0
 extern "C" void fn_804A55FC(MenuCommonTask* menu, atn::Task* id, const char* name, const ShopPoint_unk* rect,
                             int end);
-inline ShopPoint_unk GetPanePos_unk(atn::Task* layout, const char* name) {
-    return fn_801F4E8C(layout, fn_800DC6B4(name));
+inline ShopPoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* name) {
+    return layout->fn_801F4E8C(fn_800DC6B4(name));
 }
 inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
     layout->fn_801FEE08(fn_800DC6B4(name), text);
@@ -787,7 +786,7 @@ void ShopUpGrade::fn_8058D16C() {
     pos.y = 360.0f;
     pos.h = 1.0f;
     pos.w = 1.0f;
-    fn_801F4728(mSort, "basePos", &pos);
+    mSort->fn_801F4728("basePos", &pos);
     if (mTab == 1) {
         SetPaneText_unk(&mSort->mData.m10, "sortMainName", fn_80116FC0(0, 0x192));
         SetPaneText_unk(&mSort->mData.m10, "sortSubName", fn_80116FC0(0, 0x196));

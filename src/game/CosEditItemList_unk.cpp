@@ -1975,7 +1975,7 @@ void CosEditProtector::fn_801E75F8(int member, CharaStatus* status, atn::D3Anime
         mStatusDown[i]->mVisible = 0;
         char pos[0x40];
         sprintf(pos, "%supdw_pos", fn_80117200(i));
-        atn::D2A_DrawRect rect = fn_801F4E8C(task, fn_800DC6B4(pos));
+        atn::D2A_DrawRect rect = task->fn_801F4E8C(fn_800DC6B4(pos));
         atn::D3Anime* arrow = 0;
         if (diff[i] > 0) {
             arrow = mStatusUp[i];

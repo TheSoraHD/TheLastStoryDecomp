@@ -60,7 +60,7 @@ inline void SetPos_unk(const char* name, D2A_TaskInstance32_unk* inst, const atn
 
 // inferred: rectangle of a pane by name (as in include/MP/D2AMpMenu_unk.h)
 inline atn::D2A_DrawRect GetRect_unk(atn::D2A_Task* task, const char* name) {
-    return fn_801F4E8C(task, fn_800DC6B4(name));
+    return task->fn_801F4E8C(fn_800DC6B4(name));
 }
 
 
@@ -674,7 +674,7 @@ void CosEditProtector::fn_801D70EC(atn::D3Anime* base) {
             if (cell.mIcon && cell.mFrame) {
                 char name[0x40];
                 sprintf(name, "slt_palette%d%d", x, y);
-                pos = fn_801F4E8C(task, fn_800DC6B4(name));
+                pos = task->fn_801F4E8C(fn_800DC6B4(name));
                 cell.mIcon->GetTask()->SetValues1_unk("base_pos", pos);
                 cell.mFrame->GetTask()->SetValues1_unk("base_pos", pos);
                 if (palette) {
@@ -708,7 +708,7 @@ void CosEditProtector::fn_801D7354(atn::D3Anime* base) {
             if (cell.mIcon && cell.mFrame) {
                 char name[0x40];
                 sprintf(name, "slt_palette%d%d", x, y);
-                pos = fn_801F4E8C(task, fn_800DC6B4(name));
+                pos = task->fn_801F4E8C(fn_800DC6B4(name));
                 cell.mIcon->GetTask()->SetValues1_unk("base_pos", pos);
                 cell.mFrame->GetTask()->SetValues1_unk("base_pos", pos);
                 if (part) {
@@ -740,12 +740,12 @@ void CosEditProtector::fn_801D7560(int member, CharaStatus* status, NewCampParts
     if (inst && inst->GetTask()) {
         inst->mVisible = 1;
         fn_805112A8(entry, inst, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
-        SetPos_unk("base_pos", inst->GetTask(), fn_801F4E8C(task, fn_800DC6B4(name)));
+        SetPos_unk("base_pos", inst->GetTask(), task->fn_801F4E8C(fn_800DC6B4(name)));
     }
     if (m1378->GetTask()) {
         m1378->mVisible = 1;
         fn_805112A8(entry, m1378, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
-        SetPos_unk("base_pos", m1378->GetTask(), fn_801F4E8C(task, fn_800DC6B4(name)));
+        SetPos_unk("base_pos", m1378->GetTask(), task->fn_801F4E8C(fn_800DC6B4(name)));
         if (mark > 0) {
             m1378->GetTask()->SetValue0_unk("unlock", 1.0f);
         } else {

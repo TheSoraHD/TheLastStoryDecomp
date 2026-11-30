@@ -1,4 +1,5 @@
 #include "game/ShopColor.h"
+#include "atn/D2A_Task.h"
 #include "atn/D2A_Data.h"
 #include "game/Inventory.h"
 #include "atn/Memory.h"
@@ -23,9 +24,8 @@ struct Pad_unk;
 extern "C" Pad_unk* lbl_8087EF70;
 extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
 
-extern "C" ShopPoint_unk fn_801F4E8C(atn::Task* layout, unsigned int hash);
-inline ShopPoint_unk GetPanePos_unk(atn::Task* layout, const char* name) {
-    return fn_801F4E8C(layout, fn_800DC6B4(name));
+inline ShopPoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* name) {
+    return layout->fn_801F4E8C(fn_800DC6B4(name));
 }
 // inferred: texture rectangle (as MenuUV_unk in game/MenuCommonTask.cpp)
 typedef atn::Vector4_unk ShopUV_unk; // inferred: texture rectangle

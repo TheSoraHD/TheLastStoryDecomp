@@ -1,4 +1,5 @@
 #include "game/NewCampPartsItem.h"
+#include "atn/D2A_Task.h"
 #include "atn/D2A_Data.h"
 #include "game/NewCampTask.h"
 #include "atn/Memory.h"
@@ -31,9 +32,7 @@ extern "C" bool fn_8021175C(ItemParamEntry_unk* item); // inferred: the item has
 extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop);
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" void fn_804A4930(atn::Task* task, int top, int count, int page); // inferred: scroll bar
-extern "C" NewCampPartsPoint_unk fn_801F4E8C(atn::Task* layout, unsigned int hash);
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-extern "C" void fn_801F4728(atn::Task* task, const char* name, const NewCampPartsPoint_unk* rect); // inferred: sets a rect
 // inferred: functions of NewCampPartsBase (0x8050F93C-0x80512024) still called by their automatic names
 extern "C" void fn_805113E8(atn::D3Anime* anime, int a, int b, float c, float d);
 extern "C" void fn_805114D4(atn::D3AnimeInstance* anime, int a, int b, float c, float d);
@@ -62,8 +61,8 @@ static atn::Vector3 sOffset(0.0f, 340.0f, 0.0f);
 inline atn::D2A_Task* GetD2A_unk(atn::D3Anime* anime) {
     return anime->GetTask();
 }
-inline NewCampPartsPoint_unk GetPanePos_unk(atn::Task* layout, const char* name) {
-    return fn_801F4E8C(layout, fn_800DC6B4(name));
+inline NewCampPartsPoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* name) {
+    return layout->fn_801F4E8C(fn_800DC6B4(name));
 }
 inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
     layout->fn_801FEE08(fn_800DC6B4(name), text);
@@ -162,9 +161,9 @@ void NewCampPartsItem::vf14() {
     NewCampPartsPoint_unk pos;
     pos.x = 0.0f;
     pos.y = 0.0f;
-    pos.m08 = 0.0f;
-    pos.m0C = 0.0f;
-    pos.m10 = 0.0f;
+    pos.w = 0.0f;
+    pos.h = 0.0f;
+    pos.z = 0.0f;
     NewCampPartsEntry_unk* cat = &m50[mE0 + 5];
     for (int i = 0; i < 7; i++) {
         int index = i + 5;
@@ -216,9 +215,9 @@ void NewCampPartsItem::vf14() {
             mSort->MeltTask();
             pos.x = 515.0f;
             pos.y = 360.0f;
-            pos.m0C = 1.0f;
-            pos.m08 = 1.0f;
-            fn_801F4728(mSort, "basePos", &pos);
+            pos.h = 1.0f;
+            pos.w = 1.0f;
+            mSort->fn_801F4728("basePos", &pos);
             SetTaskText_unk(mSort, "sortMainName", fn_80116FC0(0, 0x196));
             SetTaskText_unk(mSort, "sortSubName", fn_80116FC0(0, 0x197));
             if (mEC == 0) {

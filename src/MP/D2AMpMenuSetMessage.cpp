@@ -1,6 +1,7 @@
 // MP/D2AMpMenuSetMessage.cpp (0x804C8778-0x804CD97C): message settings of the multiplayer lobby. Only the
 // first functions are reconstructed so far.
 #include "db/CharaIdTable_unk.h"
+#include "atn/D2A_Task.h"
 #include "atn/D2A_Data.h"
 #include "game/GameConfig_unk.h"
 #include "MP/D2AMpMenu_unk.h"
@@ -588,20 +589,20 @@ void D2AMpMenuSetMessage::fn_804CAAE8() {
     for (int i = 0; i < 3; i++) {
         sprintf(name, "online_message_select1_%02d", i + 1);
         rect = GetPaneRect_unk(m50, name);
-        fn_801F4728(m58[i], "pos0114(1)", &rect);
+        (m58[i])->fn_801F4728("pos0114(1)", &rect);
     }
     for (int i = 0; i < 24; i++) {
         int page = (int)(i / 8.0f);
         sprintf(name, "message_list%02d", i % 8 + 1);
         rect = GetPaneRect_unk(m58[page], name);
-        fn_801F4728(m74[i], "pos0030(1)(1)(1)", &rect);
+        (m74[i])->fn_801F4728("pos0030(1)(1)(1)", &rect);
     }
     for (int i = 0; i < 2; i++) {
         sprintf(name, "online_message_select2_%02d", i + 1);
         rect = GetPaneRect_unk(m50, name);
-        fn_801F4728(m64[i], "pos0114(1)", &rect);
+        (m64[i])->fn_801F4728("pos0114(1)", &rect);
         rect = GetPaneRect_unk(m64[i], "message_list01");
-        fn_801F4728(m6C[i], "pos0030(1)(1)(1)", &rect);
+        (m6C[i])->fn_801F4728("pos0030(1)(1)(1)", &rect);
     }
 }
 
@@ -611,15 +612,15 @@ void D2AMpMenuSetMessage::fn_804CAD90() {
     for (int i = 0; i < 2; i++) {
         sprintf(name, "online_message_select2_%02d", i + 1);
         rect = GetPaneRect_unk(m50, name);
-        fn_801F4728(m64[i], "pos0114(1)", &rect);
+        (m64[i])->fn_801F4728("pos0114(1)", &rect);
         rect = GetPaneRect_unk(m64[i], "message_list01");
-        fn_801F4728(m6C[i], "pos0030(1)(1)(1)", &rect);
+        (m6C[i])->fn_801F4728("pos0030(1)(1)(1)", &rect);
     }
     rect = GetPaneRect_unk(m50, "online_message_select1_01");
-    fn_801F4728(m54, "pos0114(1)", &rect);
+    m54->fn_801F4728("pos0114(1)", &rect);
     rect = GetPaneRect_unk(m54, "sb_null_0003(1)");
     rect.h = 1.0f;
-    fn_801F4728(mD4, "basePos", &rect);
+    mD4->fn_801F4728("basePos", &rect);
     SetPaneFloat_unk(&mD4->mData.m10, "s_hightMax", 192.0f);
 }
 

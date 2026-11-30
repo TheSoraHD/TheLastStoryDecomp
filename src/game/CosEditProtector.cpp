@@ -551,7 +551,7 @@ extern "C" void fn_804A53D4(MenuCommonTask* menu, int a, int b, const atn::D2A_D
 
 // inferred: rectangle of the pane `name` of a layout (name invented)
 inline atn::D2A_DrawRect GetPaneRect_unk(atn::Task* layout, const char* name) {
-    return fn_801F4E8C((atn::D2A_Task*)layout, fn_800DC6B4(name));
+    return ((atn::D2A_Task*)layout)->fn_801F4E8C(fn_800DC6B4(name));
 }
 
 // inferred: helpers of vf64 (names invented)
@@ -872,7 +872,7 @@ void CosEditProtector::vf64() {
         if (task != 0) {
             atn::D2A_DrawRect pos;
             pos = GetPaneRect_unk(task, "null_status");
-            fn_801F4728((atn::D2A_Task*)mCampStatus->GetTask(), "basePos", &pos.x);
+            ((atn::D2A_Task*)mCampStatus->GetTask())->fn_801F4728("basePos", &pos);
         }
         if (mLoadCount == 0 && mA88 <= 0 && fn_801CE4CC() == 0) {
             int full = !IsGuest_unk(chara);
@@ -940,7 +940,7 @@ void CosEditProtector::vf64() {
         char name[0x20];
         sprintf(name, "sort_null");
         atn::D2A_DrawRect rect = GetPaneRect_unk(mLists[1].mBase->GetTask(), name);
-        fn_801F4728((atn::D2A_Task*)mSortBase->GetTask(), "basePos", &rect.x);
+        ((atn::D2A_Task*)mSortBase->GetTask())->fn_801F4728("basePos", &rect);
         SetTaskFloat_unk(mSortBase->GetTask(), "titleType", 4.0f);
         SetText_unk(mSortBase->GetTask(), "string0001(1)(1)", lbl_8087F1E4->Get_unk(0x345));
         SetText_unk(mSortBase->GetTask(), "sortMainName", lbl_8087F1E4->Get_unk(0x347));
@@ -1032,7 +1032,7 @@ void CosEditProtector::vf64() {
             pos.w = 1.0f;
             pos.h = 1.0f;
             pos.z = 0.0f;
-            fn_801F4728((atn::D2A_Task*)mSort, "basePos", &pos.x);
+            ((atn::D2A_Task*)mSort)->fn_801F4728("basePos", &pos);
             if (m7C == 3) {
                 if (mB4C.size() != 0 && m80 < (int)mB4C.size()) {
                     if (MenuCommonTask::sInstance->fn_804A4264() >= -5.0f) {
@@ -1219,7 +1219,7 @@ void CosEditProtector::fn_801D3DF4() {
         fn_80511258(entry, mIconCursor, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
         if (palette != 0 && palette->GetTask() != 0) {
             atn::D2A_DrawRect base = GetPaneRect_unk(palette->GetTask(), name);
-            fn_801F4728((atn::D2A_Task*)mIconCursor->GetTask(), "base_pos", &base.x);
+            ((atn::D2A_Task*)mIconCursor->GetTask())->fn_801F4728("base_pos", &base);
         }
     }
 }

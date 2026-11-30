@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "atn/D2A_Task.h"
 #include "atn/D2A_Data.h"
 #include "MP/D2AMpMenu_unk.h"
 #include "atn/net/Manager.h"
@@ -303,7 +304,7 @@ void D2AMpMenuMessageList::fn_804C50C0() {
     cursor.w = 2.56f;
     cursor.h = 0.24f;
     cursor.z = -19.0f;
-    fn_801F4728(m4C, "cursor_pos", &cursor);
+    m4C->fn_801F4728("cursor_pos", &cursor);
     m4C->mFlags &= ~4;
     float scroll;
     if ((mB0 += 1.0f) < 50.0f) {

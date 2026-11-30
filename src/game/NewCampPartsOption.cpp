@@ -1,4 +1,5 @@
 #include "game/NewCampPartsOption.h"
+#include "atn/D2A_Task.h"
 #include "atn/D2A_Data.h"
 #include "atn/Font_unk.h"
 #include "game/NewCampTask.h"
@@ -61,8 +62,6 @@ inline atn::D2A_Task* GetD2A_unk(atn::D3Anime* anime) {
 inline NewCampOptionInst_unk* GetInst_unk(atn::D3AnimeInstance* anime) {
     return anime->GetTask();
 }
-extern "C" NewCampPartsPoint_unk fn_801F4E8C(atn::Task* layout, unsigned int hash);
-extern "C" void fn_801F4728(atn::Task* task, const char* name, const NewCampPartsPoint_unk* pos);
 // inferred: rectangle of a pane of an instance (D2A_TaskInstanceBase<32, 8>::GetRect_unk)
 extern "C" NewCampPartsPoint_unk fn_801F7068(atn::Task* task, const char* name);
 
@@ -139,8 +138,8 @@ static const NewCampOptionDef_unk sPage3[3] = {
 static const NewCampOptionDef_unk* const sPages[6] = {sPage0, sPage1, sPage2, sPage3, sPage4, sPage5};
 static const NewCampOptionText_unk sSwapHelp[2] = {{0, 0xF4240}, {0, 0xF4257}};
 
-inline NewCampPartsPoint_unk GetPanePos_unk(atn::Task* layout, const char* name) {
-    return fn_801F4E8C(layout, fn_800DC6B4(name));
+inline NewCampPartsPoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* name) {
+    return layout->fn_801F4E8C(fn_800DC6B4(name));
 }
 // inferred: set a text/value of the pane `name` (names invented)
 inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
@@ -509,7 +508,7 @@ void NewCampPartsOption::vf14() {
         if (GetD2A_unk(mDive[i]) != 0) {
             if (layout != 0) {
                 NewCampPartsPoint_unk pos = GetPanePos_unk(layout, "controller_point");
-                fn_801F4728(GetD2A_unk(mDive[i]), "base_pos", &pos);
+                (GetD2A_unk(mDive[i]))->fn_801F4728("base_pos", &pos);
             }
             if (classic == i) {
                 float v = 0.1f + mDiveAlpha[i];
@@ -556,9 +555,9 @@ void NewCampPartsOption::vf14() {
         NewCampPartsPoint_unk pos;
         pos.x = 0.0f;
         pos.y = 0.0f;
-        pos.m08 = 0.0f;
-        pos.m0C = 0.0f;
-        pos.m10 = 0.0f;
+        pos.w = 0.0f;
+        pos.h = 0.0f;
+        pos.z = 0.0f;
         char name[0x40];
         sprintf(name, "cursor_point");
         pos = GetPanePos_unk(GetD2A_unk(mPages[mE8].mAnime), name);
@@ -572,9 +571,9 @@ void NewCampPartsOption::vf14() {
                 NewCampPartsPoint_unk p = GetPanePos_unk(m178, name);
                 pos.x = 151.0f + p.x;
                 pos.y = p.y - 6.0f;
-                pos.m08 = 2.1f;
-                pos.m0C = 0.2f;
-                pos.m10 = 0.0f;
+                pos.w = 2.1f;
+                pos.h = 0.2f;
+                pos.z = 0.0f;
                 fn_804A53D4(MenuCommonTask::sInstance, m178, 0, &pos, 0);
             }
             break;
@@ -582,14 +581,14 @@ void NewCampPartsOption::vf14() {
             if (m154 == 0) {
                 m138->mVisible = 1;
                 sprintf(name, "arrow_select%02d", mE4 + 1);
-                atn::Task* task;
+                atn::D2A_Task* task;
                 if (fn_800A58D0(lbl_8087EF70, 0) != 0) {
                     task = GetD2A_unk(mController[1]);
                 } else {
                     task = GetD2A_unk(mController[0]);
                 }
                 NewCampPartsPoint_unk p = GetPanePos_unk(task, name);
-                fn_801F4728(GetD2A_unk(m138), "basePoint", &p);
+                (GetD2A_unk(m138))->fn_801F4728("basePoint", &p);
             }
             break;
         default: {
@@ -624,9 +623,9 @@ void NewCampPartsOption::vf14() {
             case 11:
                 pos.x = 154.0f + p.x;
                 pos.y = p.y - 6.0f;
-                pos.m08 = 2.1f;
-                pos.m0C = 0.2f;
-                pos.m10 = 0.0f;
+                pos.w = 2.1f;
+                pos.h = 0.2f;
+                pos.z = 0.0f;
                 if (item->mEnabled == 0 || item->mShow == 0) {
                     fn_805119C8(GetInst_unk(item->mAnime), "dummy", &m50[3], pos, 0);
                 } else {
@@ -662,11 +661,11 @@ void NewCampPartsOption::vf14() {
         NewCampPartsPoint_unk pos;
         pos.x = 0.0f;
         pos.y = 0.0f;
-        pos.m08 = 0.0f;
-        pos.m0C = 0.0f;
-        pos.m10 = 0.0f;
+        pos.w = 0.0f;
+        pos.h = 0.0f;
+        pos.z = 0.0f;
         pos = GetPanePos_unk(m174, "null_0053(1)");
-        fn_801F4728(m178, "base_pos", &pos);
+        m178->fn_801F4728("base_pos", &pos);
         m178->mFrame = 0.0f;
         SetPaneFloat_unk(&m178->mData.m10, "point", m170 + 5);
         if (mD8 == 7) {

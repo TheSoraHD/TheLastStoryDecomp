@@ -1,4 +1,5 @@
 #include "db/CharaIdTable_unk.h"
+#include "atn/D2A_Task.h"
 #include "atn/D2A_Data.h"
 #include "db/MemberList_unk.h"
 #include "game/GameTask.h"
@@ -27,10 +28,8 @@ extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button
 extern "C" int abs(int x);
 
 
-extern "C" ShopPoint_unk fn_801F4E8C(atn::Task* layout, unsigned int hash);
-extern "C" void fn_801F4728(atn::Task* task, const char* name, const ShopPoint_unk* pos); // inferred: SetParam0
-inline ShopPoint_unk GetPanePos_unk(atn::Task* layout, const char* name) {
-    return fn_801F4E8C(layout, fn_800DC6B4(name));
+inline ShopPoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* name) {
+    return layout->fn_801F4E8C(fn_800DC6B4(name));
 }
 // inferred: texture rectangle (as MenuUV_unk in game/MenuCommonTask.cpp)
 typedef atn::Vector4_unk ShopUV_unk; // inferred: texture rectangle
@@ -520,7 +519,7 @@ void ShopBuySell::fn_805866F4(int id, int member, int slot) {
     char name[0x40];
     sprintf(name, "list_point%d", slot + 1);
     pos = GetPanePos_unk(base, name);
-    fn_801F4728(anime, "basePos", &pos);
+    anime->fn_801F4728("basePos", &pos);
     SetPaneText_unk(&anime->mData.m10, "name", chara->mShortName);
     if (chara->mIcon > 0) {
         int index = chara->mIcon - 1;

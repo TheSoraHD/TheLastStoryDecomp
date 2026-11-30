@@ -1,4 +1,5 @@
 #include "MP/D2AMpMenu_unk.h"
+#include "atn/D2A_Task.h"
 #include "atn/D2A_Data.h"
 #include "MP/D2AMpMenu.h"
 #include "MP/D2AMpMenuCockpit.h"
@@ -318,7 +319,7 @@ void D2AMpMenuResult::vf10() {
         for (int i = 0; i < 8; i++) {
             sprintf(name, "ranking_list%02d", i + 1);
             rect = GetPaneRect_unk(m50, name);
-            fn_801F4728(m80[i], "pos0030(1)(1)(1)", &rect);
+            (m80[i])->fn_801F4728("pos0030(1)(1)(1)", &rect);
         }
         break;
     }
@@ -329,7 +330,7 @@ void D2AMpMenuResult::vf10() {
         for (int i = 0; i < 8; i++) {
             sprintf(name, "ranking_list%02d", i + 1);
             rect = GetPaneRect_unk(m50, name);
-            fn_801F4728(m80[i], "pos0030(1)(1)(1)", &rect);
+            (m80[i])->fn_801F4728("pos0030(1)(1)(1)", &rect);
         }
         break;
     }
@@ -340,10 +341,10 @@ void D2AMpMenuResult::vf10() {
         for (int i = 0; i < 8; i++) {
             sprintf(name, "ranking_list%02d", i + 1);
             rect = GetPaneRect_unk(m54, name);
-            fn_801F4728(mA0[i], "pos0030(1)(1)(1)", &rect);
+            (mA0[i])->fn_801F4728("pos0030(1)(1)(1)", &rect);
         }
         rect = GetPaneRect_unk(m54, "item_null");
-        fn_801F4728(mC4, "pos0026(1)", &rect);
+        mC4->fn_801F4728("pos0026(1)", &rect);
         break;
     }
     case 8:
@@ -480,7 +481,7 @@ void D2AMpMenuResult::fn_804C7408() {
     } else {
         rect = GetPaneRect_unk(m48, "profile_null01");
     }
-    fn_801F4728(m5C[0], "pos0001(1)(1)(1)", &rect);
+    (m5C[0])->fn_801F4728("pos0001(1)(1)(1)", &rect);
     rect = GetPaneRect_unk(m5C[0], "rank_null");
     rect.z = -1.0f;
     D2AMpMenuRankMark::sInstance->fn_804B49C0(rect, 0);
@@ -652,7 +653,7 @@ void D2AMpMenuResult::fn_804C7D7C() {
                 }
                 sprintf(name, "ranking_list%02d", i + 1);
                 rect = GetPaneRect_unk(m50, name);
-                fn_801F4728(m80[i], "pos0030(1)(1)(1)", &rect);
+                (m80[i])->fn_801F4728("pos0030(1)(1)(1)", &rect);
             }
         } else {
             SetPaneText_unk(&m80[i]->mData.m10, "string0006(1)", L"");
@@ -681,7 +682,7 @@ void D2AMpMenuResult::fn_804C822C() {
         Stop_unk(mA0[i]);
     }
     rect = GetPaneRect_unk(m54, "item_null");
-    fn_801F4728(mC4, "pos0026(1)", &rect);
+    mC4->fn_801F4728("pos0026(1)", &rect);
     const wchar_t* str = lbl_8087F86C->Get_unk(0x135);
     SetPaneText_unk(&mC4->mData.m10, "string0013(1)", str);
     for (int i = 0; i < (int)result->m08.mSize; i++) {
@@ -727,7 +728,7 @@ void D2AMpMenuResult::fn_804C822C() {
                 }
                 sprintf(name, "ranking_list%02d", i + 1);
                 rect = GetPaneRect_unk(m54, name);
-                fn_801F4728(mA0[i], "pos0030(1)(1)(1)", &rect);
+                (mA0[i])->fn_801F4728("pos0030(1)(1)(1)", &rect);
             }
         } else {
             SetPaneText_unk(&mA0[i]->mData.m10, "string0006(1)", L"");

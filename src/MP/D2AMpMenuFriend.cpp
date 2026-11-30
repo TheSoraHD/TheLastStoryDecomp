@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "atn/D2A_Task.h"
 #include "atn/D2A_Data.h"
 #include "atn/net/Manager.h"
 #include "MP/Manager2.h"
@@ -242,7 +243,7 @@ void D2AMpMenuFriend::UpdateScrollBar_unk() {
     rect.w = pos.w;
     rect.z = pos.z;
     rect.h = 1.0f;
-    fn_801F4728(m2B8, "basePos", &rect);
+    m2B8->fn_801F4728("basePos", &rect);
     atn::D2A_Layout_unk* layout = &m2B8->mData.m10;
     SetPaneValue3_unk(layout, "s_hightMax", 197.0f);
 }
@@ -365,7 +366,7 @@ void D2AMpMenuFriend::fn_804B79F4() {
     rect.w = pos.w;
     rect.z = pos.z;
     rect.h = 1.0f;
-    fn_801F4728(m2B8, "basePos", &rect);
+    m2B8->fn_801F4728("basePos", &rect);
     atn::D2A_Layout_unk* layout = &m2B8->mData.m10;
     SetPaneValue3_unk(layout, "s_hightMax", 197.0f);
 }
@@ -595,7 +596,7 @@ void D2AMpMenuFriend::fn_804B9014() {
     MpRect_unk rect;
     MpFriendList_unk* list = &lbl_8087F628->mFriendList;
     rect = GetPaneRect_unk(m250, "basePoint");
-    fn_801F4728(m254, "pos0030(1)", &rect);
+    m254->fn_801F4728("pos0030(1)", &rect);
     SetPaneText_unk(&m254->mData.m10, "string0028(1)", list->mName);
     unsigned long long code = list->mFriendKey;
     if (code != 0) {
@@ -617,7 +618,7 @@ void D2AMpMenuFriend::fn_804B9014() {
         unsigned int index = i + m2C8;
         sprintf(name, "null_00%02d(1)", nulls[i]);
         rect = GetPaneRect_unk(m250, name);
-        fn_801F4728(m258[i], "pos0030(1)", &rect);
+        (m258[i])->fn_801F4728("pos0030(1)", &rect);
         if (index < mIds.size()) {
             unsigned long long fc = list->fn_8050F764(mIds[index]);
             if (list->fn_8050F868(mIds[index]) == 0) {
@@ -711,11 +712,11 @@ void D2AMpMenuFriend::fn_804B9960() {
     for (int i = 0; i < 12; i++) {
         sprintf(name, "null_00%02d(1)", nulls[i]);
         rect = GetPaneRect_unk(m280, name);
-        fn_801F4728(m288[i], "pos0003(1)", &rect);
+        (m288[i])->fn_801F4728("pos0003(1)", &rect);
         itow(m2E8[i], text, 10);
         SetPaneText_unk(&m288[i]->mData.m10, "num", text);
         if (i == m2E4) {
-            fn_801F4728(m284, "pos0003(1)", &rect);
+            m284->fn_801F4728("pos0003(1)", &rect);
             SetPaneText_unk(&m284->mData.m10, "num", text);
         }
     }

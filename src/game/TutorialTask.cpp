@@ -160,7 +160,7 @@ inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int 
 
 // inferred: rectangle of a pane of a layout (the layout is evaluated before the hash of the name)
 inline atn::D2A_DrawRect GetPaneRect_unk(atn::D2A_Task* layout, const char* name) {
-    return fn_801F4E8C(layout, fn_800DC6B4(name));
+    return layout->fn_801F4E8C(fn_800DC6B4(name));
 }
 
 extern "C" int fn_801231B8(SetConfig* config); // inferred: inline, defined below (weak copy)
@@ -463,7 +463,7 @@ void TutorialTask::vf10() {
 void TutorialTask::vf14() {
     if (mState == 1 && mPage < 4 && mPages[mPage].mVideo != 0) {
         atn::D2A_Task* layout = mPages[mPage].mLayout;
-        atn::D2A_DrawRect pos = fn_801F4E8C(layout, fn_800DC6B4("tt_mv"));
+        atn::D2A_DrawRect pos = layout->fn_801F4E8C(fn_800DC6B4("tt_mv"));
         if (mPages[mPage].mLayout->mFrame >= pos.w) {
             mPages[mPage].mVideo->vf28();
         }

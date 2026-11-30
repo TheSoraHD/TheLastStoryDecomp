@@ -12,6 +12,8 @@ struct Vector4_unk; // inferred: uv rectangle passed by value to SetParam2_unk (
 // inferred: task that loads and plays a d2anime file (names of the members invented)
 class D2A_Task : public Task {
 public:
+    void fn_801F4728(const char*, const atn::D2A_DrawRect*);
+    atn::D2A_DrawRect fn_801F4E8C(unsigned int);
     void fn_801F4484();
     void fn_801F465C(int);
     D2A_Task(Task* parent, const char* path, int loop);               // 0x801F407C

@@ -31,13 +31,12 @@ extern "C" atn::SoundRef fn_80117228(int id);
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 #include "atn/D2APoint_unk.h"
-extern "C" D2APoint_unk fn_801F4E8C(atn::Task* layout, unsigned int hash);
 // inferred: sets the value `index` of the pane `name` (name invented)
 inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
     layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
-inline D2APoint_unk GetPanePos_unk(atn::Task* layout, const char* name) {
-    return fn_801F4E8C(layout, fn_800DC6B4(name));
+inline D2APoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* name) {
+    return layout->fn_801F4E8C(fn_800DC6B4(name));
 }
 inline void SetPaneValue2_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
     layout->fn_801FECE0(fn_800DC6B4(name), value);
@@ -262,9 +261,9 @@ void MenuCommonTask::vf14() {
             D2APoint_unk pos = GetPanePos_unk(m6C, name);
             SetPaneValue_unk(&m70->mData.m10, "cursor_pos", 0, pos.x);
             SetPaneValue_unk(&m70->mData.m10, "cursor_pos", 1, pos.y);
-            SetPaneValue_unk(&m70->mData.m10, "cursor_pos", 4, pos.m10);
-            SetPaneValue2_unk(&m70->mData.m10, "wRate", pos.mScaleX);
-            SetPaneValue2_unk(&m70->mData.m10, "hRate", pos.mScaleY);
+            SetPaneValue_unk(&m70->mData.m10, "cursor_pos", 4, pos.z);
+            SetPaneValue2_unk(&m70->mData.m10, "wRate", pos.w);
+            SetPaneValue2_unk(&m70->mData.m10, "hRate", pos.h);
         }
     } else {
         m6C->mSpeed = -1.0f;
@@ -734,9 +733,9 @@ extern "C" void fn_804A53D4(MenuCommonTask* menu, int id, const char* name, cons
         if (menu->m8C[menu->m88] != 0) {
             menu->m8C[menu->m88]->SetValue1_unk("cursor_pos", 0, rect->x);
             menu->m8C[menu->m88]->SetValue1_unk("cursor_pos", 1, rect->y);
-            menu->m8C[menu->m88]->SetValue1_unk("cursor_pos", 4, rect->m10);
-            menu->m8C[menu->m88]->SetValue0_unk("wRate", rect->mScaleX);
-            menu->m8C[menu->m88]->SetValue0_unk("hRate", rect->mScaleY);
+            menu->m8C[menu->m88]->SetValue1_unk("cursor_pos", 4, rect->z);
+            menu->m8C[menu->m88]->SetValue0_unk("wRate", rect->w);
+            menu->m8C[menu->m88]->SetValue0_unk("hRate", rect->h);
             if (end) {
                 menu->m8C[menu->m88]->mFrame = menu->m8C[menu->m88]->GetEndFrame() - 2.0f;
             }
@@ -760,9 +759,9 @@ extern "C" void fn_804A55FC(MenuCommonTask* menu, int id, const char* name, cons
         if (menu->m8C[menu->m88] != 0) {
             menu->m8C[menu->m88]->SetValue1_unk("cursor_pos", 0, rect->x);
             menu->m8C[menu->m88]->SetValue1_unk("cursor_pos", 1, rect->y);
-            menu->m8C[menu->m88]->SetValue1_unk("cursor_pos", 4, rect->m10);
-            menu->m8C[menu->m88]->SetValue0_unk("wRate", rect->mScaleX);
-            menu->m8C[menu->m88]->SetValue0_unk("hRate", rect->mScaleY);
+            menu->m8C[menu->m88]->SetValue1_unk("cursor_pos", 4, rect->z);
+            menu->m8C[menu->m88]->SetValue0_unk("wRate", rect->w);
+            menu->m8C[menu->m88]->SetValue0_unk("hRate", rect->h);
             if (end) {
                 menu->m8C[menu->m88]->mFrame = menu->m8C[menu->m88]->GetEndFrame() - 2.0f;
             }
@@ -801,7 +800,7 @@ void MenuCommonTask::fn_804A5824(atn::D2A_Task* anime, const char* name, int end
     float width;
     {
         std::basic_string<wchar_t> text = fn_800A4450(&msg->mText, 0, 0);
-        width = fn_8006EF48(lbl_8087EEC8, text.data(), rect.mScaleX, 0.0f, 1, msg->mFont);
+        width = fn_8006EF48(lbl_8087EEC8, text.data(), rect.w, 0.0f, 1, msg->mFont);
     }
     if (msg->mAlign == 1) {
         rect.x -= 0.5f * width + 1.0f;
@@ -810,9 +809,9 @@ void MenuCommonTask::fn_804A5824(atn::D2A_Task* anime, const char* name, int end
     } else {
         rect.x -= 1.0f;
     }
-    rect.mScaleX = 0.01f * (1.0f + (1.0f + width));
-    rect.mScaleY = 0.01f * rect.mScaleY;
-    rect.m10 = rect.m10 - 10.0f;
+    rect.w = 0.01f * (1.0f + (1.0f + width));
+    rect.h = 0.01f * rect.h;
+    rect.z = rect.z - 10.0f;
     // inferred: same code as fn_804A53D4 (written again in the original: its strings are in @stringBase0)
     MenuCommonTask* menu = MenuCommonTask::sInstance;
     int id = (int)anime;
@@ -822,9 +821,9 @@ void MenuCommonTask::fn_804A5824(atn::D2A_Task* anime, const char* name, int end
         if (menu->m8C[menu->m88] != 0) {
             menu->m8C[menu->m88]->SetValue1_unk("cursor_pos", 0, r->x);
             menu->m8C[menu->m88]->SetValue1_unk("cursor_pos", 1, r->y);
-            menu->m8C[menu->m88]->SetValue1_unk("cursor_pos", 4, r->m10);
-            menu->m8C[menu->m88]->SetValue0_unk("wRate", r->mScaleX);
-            menu->m8C[menu->m88]->SetValue0_unk("hRate", r->mScaleY);
+            menu->m8C[menu->m88]->SetValue1_unk("cursor_pos", 4, r->z);
+            menu->m8C[menu->m88]->SetValue0_unk("wRate", r->w);
+            menu->m8C[menu->m88]->SetValue0_unk("hRate", r->h);
             if (end) {
                 menu->m8C[menu->m88]->mFrame = menu->m8C[menu->m88]->GetEndFrame() - 2.0f;
             }

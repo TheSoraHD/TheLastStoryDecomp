@@ -1,4 +1,5 @@
 #include "game/CampSaveLoad.h"
+#include "atn/D2A_Task.h"
 #include "atn/D2A_Data.h"
 #include "game/GameSaveData.h"
 #include "atn/D2A_TaskApi_unk.h"
@@ -866,7 +867,7 @@ void CampSaveLoad::fn_8011A4D0() {
             m6C->MeltTask();
             char name[0x40];
             sprintf(name, "cursor_point%d", m148 + 1);
-            atn::D2A_DrawRect rect = fn_801F4E8C(window, fn_800DC6B4(name));
+            atn::D2A_DrawRect rect = window->fn_801F4E8C(fn_800DC6B4(name));
             SetLayoutValue_unk(&m6C->mData.m10, "cursor_pos", 0, rect.x);
             SetLayoutValue_unk(&m6C->mData.m10, "cursor_pos", 1, rect.y);
             SetLayoutValue_unk(&m6C->mData.m10, "cursor_pos", 4, rect.z);
@@ -926,10 +927,10 @@ void CampSaveLoad::fn_8011AD38() {
     for (int i = 0; i < 8; i++) {
         char name[0x40];
         sprintf(name, "save_data%02d", i);
-        atn::D2A_DrawRect pos = fn_801F4E8C(layout, fn_800DC6B4(name));
+        atn::D2A_DrawRect pos = layout->fn_801F4E8C(fn_800DC6B4(name));
         pos.w = 1.0f;
         pos.h = 1.0f;
-        fn_801F4728(m74[i], "basePoint", &pos.x);
+        (m74[i])->fn_801F4728("basePoint", &pos);
         mF4[i]->SetValues1_unk("basePoint", *(atn::D2A_DrawRect*)&pos);
         atn::D2A_Task* frame = m74[i];
         float cur = frame->mFrame;

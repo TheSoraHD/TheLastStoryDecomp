@@ -1,4 +1,5 @@
 #include "game/LibraryTask.h"
+#include "atn/D2A_Task.h"
 #include "atn/D2A_Data.h"
 #include "atn/Font_unk.h"
 #include "game/GameTask.h"
@@ -70,7 +71,7 @@ inline bool IsEnd_unk(atn::D2A_Task* task) {
     return task->mFrame >= last;
 }
 inline atn::D2A_DrawRect GetPanePos_unk(atn::D2A_Task* task, const char* name) {
-    return fn_801F4E8C(task, fn_800DC6B4(name));
+    return task->fn_801F4E8C(fn_800DC6B4(name));
 }
 
 LibraryTask* LibraryTask::sInstance;
@@ -544,9 +545,9 @@ void BookTask::fn_8046AE7C() {
     right = GetPanePos_unk(m50, "page_r");
     for (int i = 0; i < 3; i++) {
         SetLayoutValue_unk(&m54[i]->mData.m10, "fade", mTextFade);
-        fn_801F4728(m54[i], "basePos", (const float*)&left);
+        (m54[i])->fn_801F4728("basePos", &left);
         SetLayoutValue_unk(&m60[i]->mData.m10, "fade", mTextFade);
-        fn_801F4728(m60[i], "basePos", (const float*)&right);
+        (m60[i])->fn_801F4728("basePos", &right);
     }
     LibraryPage_unk* page = &mPages[mPage];
     m54[page->mLeft]->mFlags &= ~4;

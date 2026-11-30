@@ -196,12 +196,12 @@ void atn::D2A_Task::fn_801F465C(int setCurrent) {
 }
 
 // NONMATCHING: 96.67% - v[0] is loaded at the top instead of right before the first hash call
-void fn_801F4728(atn::D2A_Task* task, const char* name, const float* v) {
-    atn::SetParamA_unk(task, name, 0, v[0]);
-    atn::SetParamA_unk(task, name, 1, v[1]);
-    atn::SetParamA_unk(task, name, 2, v[2]);
-    atn::SetParamA_unk(task, name, 3, v[3]);
-    atn::SetParamA_unk(task, name, 4, v[4]);
+void atn::D2A_Task::fn_801F4728(const char* name, const atn::D2A_DrawRect* rect) {
+    atn::SetParamA_unk(this, name, 0, rect->x);
+    atn::SetParamA_unk(this, name, 1, rect->y);
+    atn::SetParamA_unk(this, name, 2, rect->w);
+    atn::SetParamA_unk(this, name, 3, rect->h);
+    atn::SetParamA_unk(this, name, 4, rect->z);
 }
 
 namespace atn {
@@ -286,9 +286,9 @@ void D2A_Task::fn_801F4E30(const char* name, const char* path) {
 
 } // namespace atn
 
-atn::D2A_DrawRect fn_801F4E8C(atn::D2A_Task* task, unsigned int id) {
+atn::D2A_DrawRect atn::D2A_Task::fn_801F4E8C(unsigned int id) {
     atn::D2A_DrawRect rect;
-    atn::D2A_Common* element = task->mData.fn_801EFA78(id);
+    atn::D2A_Common* element = this->mData.fn_801EFA78(id);
     if (element != 0) {
         atn::D2A_DrawColor color;
         atn::D2A_DrawExtra extra;

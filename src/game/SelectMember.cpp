@@ -1,4 +1,5 @@
 #include "db/MapIdTable_unk.h"
+#include "atn/D2A_Task.h"
 #include "atn/D2A_Data.h"
 #include "db/MemberList_unk.h"
 #include "game/SelectMember.h"
@@ -24,15 +25,8 @@ extern "C" Pad_unk* lbl_8087EF70;
 extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
 extern "C" void fn_804A436C(int* cursor, int count, int wrap, int step, int arg); // inferred: moves a cursor
 // inferred: 2D point of a d2anime pane (0x14 bytes here); names invented
-struct SelectMemberPoint_unk {
-    SelectMemberPoint_unk() {}
-    float x;
-    float y;
-    float m08;
-    float m0C;
-    float m10;
-};
-extern "C" SelectMemberPoint_unk fn_801F4E8C(atn::Task* layout, unsigned int hash);
+// inferred: the draw rectangle of a pane (atn::D2A_DrawRect)
+typedef atn::D2A_DrawRect SelectMemberPoint_unk;
 extern "C" void fn_804A53D4(void* cursor, int a, void* b, const SelectMemberPoint_unk* pos, int c);
 extern "C" const wchar_t* fn_80116FC0(int a, int id); // inferred: message text
 extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text
@@ -50,7 +44,7 @@ CharaParam_unk fn_80134800(CharaStatus* status, int id, int kindA, int indexA, i
 
 // inferred: position of the pane `name` (name invented)
 static inline SelectMemberPoint_unk __GetPos_unk(atn::Task* anim, const char* name) {
-    return fn_801F4E8C(anim, fn_800DC6B4(name));
+    return static_cast<atn::D2A_Task*>(anim)->fn_801F4E8C(fn_800DC6B4(name));
 }
 
 // inferred: sets the text of the pane `name` (name invented)
@@ -348,9 +342,9 @@ void SelectMember::fn_80572450() {
     SelectMemberPoint_unk pos;
     pos.x = 0.0f;
     pos.y = 0.0f;
-    pos.m08 = 0.0f;
-    pos.m0C = 0.0f;
-    pos.m10 = 0.0f;
+    pos.w = 0.0f;
+    pos.h = 0.0f;
+    pos.z = 0.0f;
     for (int i = 0; i < 7; i++) {
         if (i >= (int)mMembers.mSize) {
             continue;

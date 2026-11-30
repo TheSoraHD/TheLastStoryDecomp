@@ -21,18 +21,14 @@ namespace MP {
 typedef atn::D2A_Task MpD2A_unk;
 
 // inferred: rectangle of a d2anime pane (as atn::D2A_DrawRect)
-struct MpRect_unk {
-    MpRect_unk() : x(0.0f), y(0.0f), w(0.0f), h(0.0f), z(0.0f) {}
-    float x, y, w, h, z;
-};
+// inferred: the draw rectangle of a pane (atn::D2A_DrawRect: x, y, w, h, z, cleared by its constructor)
+typedef atn::D2A_DrawRect MpRect_unk;
 
 extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text
 
 } // namespace MP
 
 extern "C" MP::MpD2A_unk* fn_801F3FF8(atn::Task* parent, const char* path, int loop);
-extern "C" MP::MpRect_unk fn_801F4E8C(MP::MpD2A_unk* task, unsigned int hash);
-extern "C" void fn_801F4728(MP::MpD2A_unk* task, const char* name, const MP::MpRect_unk* rect);
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
@@ -50,7 +46,7 @@ extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, float 
 namespace MP {
 
 inline MpRect_unk GetPaneRect_unk(MpD2A_unk* task, const char* name) {
-    return fn_801F4E8C(task, fn_800DC6B4(name));
+    return task->fn_801F4E8C(fn_800DC6B4(name));
 }
 inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
     layout->fn_801FED24(fn_800DC6B4(name), index, value);

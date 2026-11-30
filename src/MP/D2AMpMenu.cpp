@@ -1,6 +1,7 @@
 // MP/D2AMpMenu.cpp (0x804AE820-0x804B4C50): main multiplayer menu (title, match select, rankings) and
 // the rank mark task. Only part of the functions are reconstructed so far.
 #include "MP/D2AMpMenu.h"
+#include "atn/D2A_Task.h"
 #include "atn/D2A_Data.h"
 #include "MP/MpLevel_unk.h"
 #include "atn/net/Manager.h"
@@ -781,7 +782,7 @@ void D2AMpMenu::fn_804B1C88() {
         }
         MpRect_unk rect = GetPaneRect_unk(m80, "sb_null_0003(1)");
         rect.h = 1.0f;
-        fn_801F4728(mB4, "basePos", &rect);
+        mB4->fn_801F4728("basePos", &rect);
         SetPaneFloat_unk(&mB4->mData.m10, "s_hightMax", 170.0f);
     }
 }
@@ -826,7 +827,7 @@ void D2AMpMenu::fn_804B1E48() {
     for (int i = 0; i < 10; i++) {
         sprintf(name, "ranking_list%02d", i + 1);
         rect = GetPaneRect_unk(m80, name);
-        fn_801F4728(m8C[i], "pos0030(1)(1)(1)", &rect);
+        (m8C[i])->fn_801F4728("pos0030(1)(1)(1)", &rect);
     }
     int decide = Decide_unk(&mE4, 1);
     if (decide == 1) {
@@ -909,7 +910,7 @@ void D2AMpMenu::fn_804B1E48() {
     }
     rect = GetPaneRect_unk(m80, "sb_null_0003(1)");
     rect.h = 1.0f;
-    fn_801F4728(mB4, "basePos", &rect);
+    mB4->fn_801F4728("basePos", &rect);
     SetPaneFloat_unk(&mB4->mData.m10, "s_hightMax", 170.0f);
 }
 
@@ -1167,7 +1168,7 @@ void D2AMpMenu::fn_804B3494() {
                 fn_804DCA4C(lbl_8087F610, id, 2) != 0) {
                 m58[0]->mFlags &= ~4;
                 MpRect_unk rect = GetPaneRect_unk(m50, "friend_online");
-                fn_801F4728(m58[0], "pos0009(1)", &rect);
+                (m58[0])->fn_801F4728("pos0009(1)", &rect);
                 break;
             }
             id = lbl_8087F628->mFriendList.fn_8050F664(0);
@@ -1212,12 +1213,12 @@ void D2AMpMenu::fn_804B39F8() {
                 if (fn_804DCA4C(lbl_8087F610, id, 2) != 0) {
                     m58[0]->mFlags &= ~4;
                     MpRect_unk rect = GetPaneRect_unk(m68, "friend_online1");
-                    fn_801F4728(m58[0], "pos0009(1)", &rect);
+                    (m58[0])->fn_801F4728("pos0009(1)", &rect);
                 }
                 if (fn_804DCA4C(lbl_8087F610, id, 0) != 0) {
                     m58[1]->mFlags &= ~4;
                     MpRect_unk rect = GetPaneRect_unk(m68, "friend_online2");
-                    fn_801F4728(m58[1], "pos0009(1)", &rect);
+                    (m58[1])->fn_801F4728("pos0009(1)", &rect);
                 }
                 id = lbl_8087F628->mFriendList.fn_8050F664(0);
             }
@@ -1449,7 +1450,7 @@ void D2AMpMenuRankMark::fn_804B47E0(int exp, int index) {
 }
 
 void D2AMpMenuRankMark::fn_804B49C0(MpRect_unk rect, int index) {
-    fn_801F4728(mMarks[index], "pos0026(1)", &rect);
+    (mMarks[index])->fn_801F4728("pos0026(1)", &rect);
 }
 
 // inferred: colours the mark `index` with the colours of the rank of the experience `exp`

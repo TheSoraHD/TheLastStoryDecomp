@@ -744,9 +744,9 @@ void ErrorManager::fn_8036503C() {
     }
     atn::D2A_DrawRect rect;
     if (mSelect == 0) {
-        rect = fn_801F4E8C(choice, fn_800DC6B4("cursor_point0"));
+        rect = choice->fn_801F4E8C(fn_800DC6B4("cursor_point0"));
     } else {
-        rect = fn_801F4E8C(choice, fn_800DC6B4("cursor_point1"));
+        rect = choice->fn_801F4E8C(fn_800DC6B4("cursor_point1"));
     }
     SetParam_unk(&mCursor->mData.m10, "cursor_pos", 0, rect.x);
     SetParam_unk(&mCursor->mData.m10, "cursor_pos", 1, rect.y);

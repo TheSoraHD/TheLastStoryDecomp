@@ -1,6 +1,7 @@
 // MP/D2AMpMenuLobby.cpp (0x804BBBA0-0x804C2FF8): lobby of a multiplayer game. All the functions are written;
 // see the NONMATCHING notes.
 #include "db/CharaIdTable_unk.h"
+#include "atn/D2A_Task.h"
 #include "atn/D2A_Data.h"
 #include "MP/D2AMpMenuLobby.h"
 #include "MP/D2AMpMenuSetRule.h"
@@ -992,16 +993,16 @@ void D2AMpMenuLobby::fn_804BF9AC() {
 inline void D2AMpMenuLobby::Player_unk::SetPos_unk(const MpRect_unk& base) {
     MpRect_unk rect = base;
     if (m18 != 0) {
-        fn_801F4728(mTasks[2], "pos0111(1)", &rect);
+        (mTasks[2])->fn_801F4728("pos0111(1)", &rect);
     } else {
-        fn_801F4728(mTasks[0], "pos0001(1)(1)", &rect);
+        (mTasks[0])->fn_801F4728("pos0001(1)(1)", &rect);
         rect = GetPaneRect_unk(mTasks[0], "rank_null");
-        fn_801F4728(mTasks[1], "pos0026(1)", &rect);
+        (mTasks[1])->fn_801F4728("pos0026(1)", &rect);
         rect = GetPaneRect_unk(mTasks[0], "fukidasi_null");
-        fn_801F4728(mTasks[3], "basePos", &rect);
-        fn_801F4728(mTasks[4], "basePos", &rect);
+        (mTasks[3])->fn_801F4728("basePos", &rect);
+        (mTasks[4])->fn_801F4728("basePos", &rect);
         rect = base;
-        fn_801F4728(mTasks[5], "pos0001(1)(1)", &rect);
+        (mTasks[5])->fn_801F4728("pos0001(1)(1)", &rect);
     }
 }
 
@@ -1021,7 +1022,7 @@ void D2AMpMenuLobby::fn_804BFB54() {
         mPlayers[i].SetPos_unk(rect);
         if (mD88 == 4 && i == mE60) {
             rect = GetPaneRect_unk(mPlayers[i].mTasks[0], "rank_null");
-            fn_801F4728(m5C, "pos0003(1)", &rect);
+            m5C->fn_801F4728("pos0003(1)", &rect);
         }
         if (mPlayers[i].m20 > 0) {
             if (--mPlayers[i].m20 <= 0) {

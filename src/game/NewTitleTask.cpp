@@ -48,7 +48,6 @@ extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float
 extern "C" int fn_800C310C(const char* name); // inferred: nonzero while the message group loads
 extern "C" void fn_800D2338(atn::Task* task); // inferred: removes the task
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device
-extern "C" void fn_801F4728(atn::D2A_Task* task, const char* name, const float* v); // inferred: SetParam0
 extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, float f2, int a, int b); // inferred: width
 namespace atn {
 class Font_unk;
@@ -1352,7 +1351,7 @@ void NewTitleTask::vf14() {
     int work[6]; // inferred: as in D2A_Task::GetColor_unk
     atn::D2A_Task* menu = mMenu;
     menu->GetDrawParams_unk(fn_800DC6B4(name), &rect, &color, &extra, work);
-    fn_801F4728(mCursor, "base_pos", &rect.x);
+    mCursor->fn_801F4728("base_pos", &rect);
     unsigned int r = ToU8_unk(color.r);
     unsigned int g = ToU8_unk(color.g);
     unsigned int b = ToU8_unk(color.b);

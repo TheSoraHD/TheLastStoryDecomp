@@ -3,6 +3,7 @@
 // The boost::bind type names in .rodata give the class and the callback signatures (the callbacks
 // take `const Key&` in the original; here Key*, as in include/atn/SoftKeyboardBase.h).
 #include "atn/SoftKeyboardU.h"
+#include "atn/D2A_Task.h"
 #include "MP/SoftKeyboard.h"
 #include "game/MenuCommonTask.h"
 #include "MP/D2AMpMenu_unk.h"
@@ -275,7 +276,7 @@ void SoftKeyboard::vf14() {
     for (int i = 0; i < 0x26; i++) {
         sprintf(name, "null_%04d", i + 1);
         MpRect_unk rect = GetPaneRect_unk(m4C, name);
-        fn_801F4728(m50[i], "pos0003(1)", &rect);
+        (m50[i])->fn_801F4728("pos0003(1)", &rect);
         const wchar_t* label;
         int lang = fn_8006BA30();
         if (lang == 3) {
@@ -290,7 +291,7 @@ void SoftKeyboard::vf14() {
     for (int i = 0; i < 4; i++) {
         sprintf(name, "null_020%d", i + 1);
         MpRect_unk rect = GetPaneRect_unk(m4C, name);
-        fn_801F4728(mE8[i], "pos0068(1)", &rect);
+        (mE8[i])->fn_801F4728("pos0068(1)", &rect);
         const wchar_t* text = lbl_8087F1E4->GetPair_unk(sSpecialText_unk[i]);
         SetPaneText_unk(&mE8[i]->mData.m10, "string0066(1)", text);
     }

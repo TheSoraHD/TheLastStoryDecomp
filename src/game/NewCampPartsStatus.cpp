@@ -43,7 +43,6 @@ inline atn::D2A_Task* GetD2A_unk(atn::D3Anime* anime) {
 // inferred: functions on the d2anime task of a page (names unknown)
 extern "C" void fn_803DD160(atn::D2A_Task* task, int arg);
 
-extern "C" NewCampPartsPoint_unk fn_801F4E8C(atn::Task* layout, unsigned int hash);
 
 
 // inferred: functions of NewCampPartsBase (0x8050F93C-0x80512024) still called by their automatic names
@@ -111,8 +110,8 @@ inline atn::Vector3 LerpFrom_unk(const atn::Vector3& a, const atn::Vector3& b, f
     return (b - a) * t + a;
 }
 
-inline NewCampPartsPoint_unk GetPanePos_unk(atn::Task* layout, const char* name) {
-    return fn_801F4E8C(layout, fn_800DC6B4(name));
+inline NewCampPartsPoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* name) {
+    return layout->fn_801F4E8C(fn_800DC6B4(name));
 }
 // inferred: set a text/value of the pane `name` (names invented)
 inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
@@ -742,9 +741,9 @@ void NewCampPartsStatus::fn_80528BF0() {
         NewCampPartsPoint_unk pos;
         pos.x = 0.0f;
         pos.y = 0.0f;
-        pos.m08 = 0.0f;
-        pos.m0C = 0.0f;
-        pos.m10 = 0.0f;
+        pos.w = 0.0f;
+        pos.h = 0.0f;
+        pos.z = 0.0f;
         if (mPages[i].mBase->GetTask() != 0) {
             pos = GetPanePos_unk(mPages[i].mBase->GetTask(), "status_point");
         }

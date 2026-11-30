@@ -629,7 +629,7 @@ void NewCampPartsBase::fn_805118B4(atn::Task* task, const char* name, NewCampPar
                                    const NewCampPartsPoint_unk& pos, int b) {
     atn::Matrix3x4 mtx(((atn::Model*)GetModelRes_unk(entry->mModel))->GetNodeMtx_unk("reference"));
     PSMTXConcat(GetModel_unk(entry->mModel)->mMtx.m, mtx.m, mtx.m);
-    MenuCommonTask::sInstance->fn_804A4EEC(task, name, mtx, b, pos.x, pos.y, pos.m08, pos.m0C, pos.m10);
+    MenuCommonTask::sInstance->fn_804A4EEC(task, name, mtx, b, pos.x, pos.y, pos.w, pos.h, pos.z);
 }
 
 // NONMATCHING: 65.9% - see fn_805118B4
@@ -637,7 +637,7 @@ void NewCampPartsBase::fn_805119C8(atn::Task* task, const char* name, NewCampPar
                                    const NewCampPartsPoint_unk& pos, int b) {
     atn::Matrix3x4 mtx(((atn::Model*)GetModelRes_unk(entry->mModel))->GetNodeMtx_unk("reference"));
     PSMTXConcat(GetModel_unk(entry->mModel)->mMtx.m, mtx.m, mtx.m);
-    MenuCommonTask::sInstance->fn_804A5160(task, name, mtx, b, pos.x, pos.y, pos.m08, pos.m0C, pos.m10);
+    MenuCommonTask::sInstance->fn_804A5160(task, name, mtx, b, pos.x, pos.y, pos.w, pos.h, pos.z);
 }
 
 // NONMATCHING: 88.3% - string pool and the order of the clamps

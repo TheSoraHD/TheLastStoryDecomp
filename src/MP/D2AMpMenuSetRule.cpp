@@ -1,4 +1,5 @@
 #include "MP/D2AMpMenu_unk.h"
+#include "atn/D2A_Task.h"
 #include "atn/D2A_Data.h"
 #include "MP/Manager2.h"
 #include "MP/D2AMpMenu.h"
@@ -91,7 +92,7 @@ void D2AMpMenuSetRule::UpdateListPos_unk() {
         rect.w = pos.w;
         rect.h = pos.h;
         rect.z = -5.0f;
-        fn_801F4728(m4C[i], "base_pos(1)", &rect);
+        (m4C[i])->fn_801F4728("base_pos(1)", &rect);
     }
 }
 

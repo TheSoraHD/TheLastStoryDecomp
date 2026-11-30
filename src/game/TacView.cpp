@@ -1546,9 +1546,8 @@ inline void SetLayoutText_unk(atn::D2A_Layout_unk* layout, const char* name, con
     layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
 // inferred: rectangle of a pane of a d2anime task (as MP code reads it)
-extern "C" atn::D2A_DrawRect fn_801F4E8C(atn::D2A_Task* task, unsigned int hash);
 inline atn::D2A_DrawRect GetPaneRect_unk(atn::D2A_Task* task, const char* name) {
-    return fn_801F4E8C(task, fn_800DC6B4(name));
+    return task->fn_801F4E8C(fn_800DC6B4(name));
 }
 extern "C" void fn_804A4AEC(atn::D2A_Task* task, CharaIdEntry_unk* info, int cols, int rows); // inferred: name pane size
 extern "C" void fn_803DDD54(atn::D2A_TaskInstanceBase<32, 8>* inst, int job); // inferred: job icon (game/GameUI.cpp)

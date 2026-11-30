@@ -698,7 +698,7 @@ void NewCampPartsMapSelect::vf14() {
                 if (point->m18->mAnime != 0 && point->m18->mAnime->GetTask() != 0) {
                     mBattleBoard->MeltTask();
                     atn::D2A_Task* task = (atn::D2A_Task*)point->m18->mAnime->GetTask();
-                    atn::D2A_DrawRect p = fn_801F4E8C(task, fn_800DC6B4("new_point"));
+                    atn::D2A_DrawRect p = task->fn_801F4E8C(fn_800DC6B4("new_point"));
                     atn::Vector3 pos(p.x, p.y, 0.0f);
                     PSMTXMultVec(point->m18->mAnime->mMtx.m, &pos, &pos);
                     pos = atn::RenderManager::instance_->GetScreenPosition(pos);

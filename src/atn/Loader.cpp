@@ -30,7 +30,6 @@ extern "C" std::string fn_8006B174(const std::string& path); // inferred: file n
 extern "C" void fn_8046C1C8();
 
 #include "atn/D2APoint_unk.h"
-extern "C" D2APoint_unk fn_801F4E8C(atn::Task* layout, unsigned int hash);
 extern "C" std::basic_string<wchar_t> fn_800A4450(void* text, int index, int table);
 namespace atn {
 class Font_unk;
@@ -63,8 +62,8 @@ inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, floa
 inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
     layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
-inline D2APoint_unk GetPanePos_unk(Task* layout, const char* name) {
-    return fn_801F4E8C(layout, fn_800DC6B4(name));
+inline D2APoint_unk GetPanePos_unk(D2A_Task* layout, const char* name) {
+    return layout->fn_801F4E8C(fn_800DC6B4(name));
 }
 
 // inferred: first functions of the file (0x8046CBB0, 0x8046CBBC); the constructor and the destructor call
@@ -635,7 +634,7 @@ static inline void SetDotPos_unk(Loader* loader) {
     void* text = loader->m3EE0->mData.m10.fn_801FEC74("string0011");
     if (text != 0) {
         D2APoint_unk pos = GetPanePos_unk(loader->m3EE0, "message_0011");
-        float w = GetTextWidth_unk(fn_800A4450(text, 0, 0), pos.mScaleX, lbl_8087EEC8);
+        float w = GetTextWidth_unk(fn_800A4450(text, 0, 0), pos.w, lbl_8087EEC8);
         SetPaneValue_unk(&loader->m3EE0->mData.m10, "dotpos", 0, 35.0f + w);
     }
 }

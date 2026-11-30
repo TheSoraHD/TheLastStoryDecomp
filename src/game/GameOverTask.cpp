@@ -37,15 +37,8 @@ extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, float 
 typedef MenuD2A_unk GameOverD2A_unk;
 extern "C" GameOverD2A_unk* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
 // inferred: 2D point of a d2anime pane (0x14 bytes)
-struct GameOverPoint_unk {
-    GameOverPoint_unk() {}
-    float x;
-    float y;
-    float m08;
-    float m0C;
-    float m10;
-};
-extern "C" GameOverPoint_unk fn_801F4E8C(atn::Task* layout, unsigned int hash);
+// inferred: the draw rectangle of a pane (atn::D2A_DrawRect)
+typedef atn::D2A_DrawRect GameOverPoint_unk;
 extern "C" void fn_804A39EC(GameOverD2A_unk* anime, int arg1, int repeat, float frame, float speed);
 
 extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text
@@ -283,8 +276,8 @@ inline void SetRate_unk(atn::D2A_Layout_unk* layout, const char* name, float val
 inline void SetText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
     layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
-inline GameOverPoint_unk GetPoint_unk(atn::Task* task, const char* name) {
-    return fn_801F4E8C(task, fn_800DC6B4(name));
+inline GameOverPoint_unk GetPoint_unk(atn::D2A_Task* task, const char* name) {
+    return task->fn_801F4E8C(fn_800DC6B4(name));
 }
 
 // inferred: the names of the panes are formatted in one 0x40-byte buffer; the options are read before the
@@ -495,9 +488,9 @@ void GameOverTask::vf10() {
     GameOverPoint_unk point = GetPoint_unk(mMenu, name);
     SetParam_unk(&mCursor->mData.m10, "cursor_pos", 0, point.x);
     SetParam_unk(&mCursor->mData.m10, "cursor_pos", 1, point.y);
-    SetParam_unk(&mCursor->mData.m10, "cursor_pos", 4, point.m10);
-    SetRate_unk(&mCursor->mData.m10, "wRate", point.m08);
-    SetRate_unk(&mCursor->mData.m10, "hRate", point.m0C);
+    SetParam_unk(&mCursor->mData.m10, "cursor_pos", 4, point.z);
+    SetRate_unk(&mCursor->mData.m10, "wRate", point.w);
+    SetRate_unk(&mCursor->mData.m10, "hRate", point.h);
     if (MenuCommonTask::sInstance != 0) {
         sprintf(name, "select_text%02d", pos);
         MenuCommonTask::sInstance->fn_804A5B9C((int)mMenu, name);
