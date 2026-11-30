@@ -222,16 +222,16 @@ inline bool HasFlag54C_unk(CharaTask* c, unsigned int flag) {
     return (c->m54C & flag) == flag;
 }
 
-extern "C" int fn_8030E490(EnemyTask* servant) {
-    return ((Em312DarkServant*)servant)->IsDown_unk();
+int Em312DarkServant::fn_8030E490() {
+    return IsDown_unk();
 }
 
-extern "C" void fn_8030E4AC(EnemyTask* servant) {
-    ((Em312DarkServant*)servant)->KnockDown_unk();
+void Em312DarkServant::fn_8030E4AC() {
+    KnockDown_unk();
 }
 
-extern "C" void fn_8030E530(EnemyTask* servant) {
-    Em312DarkServant* s = (Em312DarkServant*)servant;
+void Em312DarkServant::fn_8030E530() {
+    Em312DarkServant* s = this;
     s->m14E0 = 0;
     if ((s->mStatus.m0C & 0x4000) == 0x4000) {
         s->mStatus.fn_8012F440(0x4000, 0, 1, 0, 0, 0, 1);
@@ -690,7 +690,7 @@ void Em312DarkServant::vf108() {
                     mMotion.fn_80097C08(0, 0x1E2, 1, 0, 1, 0.0f, 0.1f);
                 }
             } else if (m14BC == 1) {
-                if (!fn_8030E490(this)) {
+                if (!fn_8030E490()) {
                     m14BC++;
                     mMotion.fn_80097C08(0, 0x1E3, 0, 1, 1, 0.0f, 0.1f);
                 }

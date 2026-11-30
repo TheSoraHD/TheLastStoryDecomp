@@ -15,7 +15,6 @@ extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: length
 extern "C" GameTask* lbl_8087F430;
 
 #include "game/Em312DarkServant.h" // the servants (enemies of kind 42), their master at m14D4
-extern "C" void fn_8030E530(EnemyTask* servant);
 
 // inferred: normalizes unless the vector is (almost) zero; name invented (as in gmk/WaterLevel.cpp)
 inline void SafeNormalize_unk(atn::Vector3* v) {
@@ -90,7 +89,7 @@ void Em006DarkMaster::fn_802549C8() {
         if (EnemyManager::sInstance != 0) {
             for (unsigned int i = 0; i < m14D8.mSize; i++) {
                 Em312DarkServant* e = (Em312DarkServant*)m14D8.mData[i];
-                if (e->m14D4 == this && e->CanAct_unk() && fn_8030E490(e) == 0) {
+                if (e->m14D4 == this && e->CanAct_unk() && ((Em312DarkServant*)e)->fn_8030E490() == 0) {
                     m14D4++;
                 }
             }
@@ -132,8 +131,8 @@ void Em006DarkMaster::vf40(HitMsg_unk* msg) {
         if (m58C == 9) {
             for (unsigned int i = 0; i < m14D8.mSize; i++) {
                 Em312DarkServant* e = (Em312DarkServant*)m14D8.mData[i];
-                if (e->m14D4 == this && e->CanAct_unk() && fn_8030E490(e) != 0) {
-                    fn_8030E530(e);
+                if (e->m14D4 == this && e->CanAct_unk() && ((Em312DarkServant*)e)->fn_8030E490() != 0) {
+                    ((Em312DarkServant*)e)->fn_8030E530();
                 }
             }
             mStatus.fn_8012F440(4, 0, 1, 0, 0, 0, 1);
@@ -142,7 +141,7 @@ void Em006DarkMaster::vf40(HitMsg_unk* msg) {
             for (unsigned int i = 0; i < m14D8.mSize; i++) {
                 Em312DarkServant* e = (Em312DarkServant*)m14D8.mData[i];
                 if (e->m14D4 == this && e->CanAct_unk()) {
-                    fn_8030E4AC(e);
+                    ((Em312DarkServant*)e)->fn_8030E4AC();
                 }
             }
         }
