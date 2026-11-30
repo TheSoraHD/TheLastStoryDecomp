@@ -92,11 +92,7 @@ inline void PlayEffectM_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Mod
     fn_8023A8B4(mgr, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
-// inferred: word at 0x1C of the running control (class unknown)
-struct Control1C_unk {
-    unsigned char m00[0x1C];
-    int m1C;
-};
+#include "chr/ControlAttackBase.h" // inferred: the running controls (guard counter 10, attack setup 12)
 extern "C" int lbl_8087F3D8; // inferred: cleared by vf14 (file static)
 
 // inferred: offsets of the hit sphere (static constructors at 0x80254530)
@@ -279,14 +275,9 @@ inline bool IsShown_unk(CharaTask* chara) {
     return (chara->m54C & 8) != 8;
 }
 
-// inferred: timer of the running control (class unknown)
-struct ControlTime_unk {
-    unsigned char m00[0x08];
-    float m08;
-};
 // inferred: the running control ran out of time (name invented)
 inline bool IsControlTimeUp_unk(CharaTask* chara) {
-    return ((ControlTime_unk*)chara->mControl.get())->m08 <= 0.0f;
+    return static_cast<chr::ControlAttackSetup*>(chara->mControl.get())->mWait <= 0.0f;
 }
 
 namespace {
@@ -723,7 +714,7 @@ void Em005DoppelGanger::vf3C(HitMsg_unk* msg, int) {
                     m590 = lbl_8087F048->fn_800F8548();
                     m58C = 1;
                     fn_8015DEC0(msg->m10);
-                    ((Control1C_unk*)mControl.get())->m1C = 1;
+                    static_cast<chr::ControlGuardCounter*>(mControl.get())->mCounter = 1;
                     msg->mAttacker->vf7C(1);
                     msg->m90 = 0;
                     msg->m84 = 2;
