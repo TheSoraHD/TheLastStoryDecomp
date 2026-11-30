@@ -5,16 +5,6 @@
 #include "std/vector.h"
 #include "atn/net/Manager.h"
 
-extern "C" int fn_8050F5A8(MpFriendList_unk* list, int arg);  // inferred: first friend
-extern "C" int fn_8050F664(MpFriendList_unk* list, int arg);  // inferred: next friend
-extern "C" int fn_8050F868(MpFriendList_unk* list, int id);   // inferred: nonzero if registered
-extern "C" unsigned long long fn_8050F764(MpFriendList_unk* list, int id); // inferred: friend code
-extern "C" const wchar_t* fn_8050F724(MpFriendList_unk* list, int id);     // inferred: name
-extern "C" int fn_8050F7D8(MpFriendList_unk* list, int id);   // inferred: state
-extern "C" int fn_8050F8A0(MpFriendList_unk* list, int id);
-extern "C" int fn_8050F404(MpFriendList_unk* list);           // inferred: free slot (-1: none)
-extern "C" void fn_8050EBC8(MpFriendList_unk* list, unsigned long long code, int arg); // inferred: adds
-extern "C" int fn_8050EF14(MpFriendList_unk* list, int id, int arg); // inferred: removes
 extern "C" std::basic_string<wchar_t> fn_8050F470(unsigned long long code); // inferred: code as text
 
 
@@ -66,10 +56,10 @@ public:
         mIds.__shrink_unk(0); // inferred: the original computes size - size (erase of everything)
         int id;
         MpFriendList_unk* list = &lbl_8087F628->mFriendList;
-        id = fn_8050F5A8(list, 0);
+        id = list->fn_8050F5A8(0);
         while (id != -1) {
             mIds.push_back(id);
-            id = fn_8050F664(list, 0);
+            id = list->fn_8050F664(0);
         }
     }
 

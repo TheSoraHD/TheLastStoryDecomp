@@ -101,7 +101,7 @@ D2AMpMenuSetMessage::~D2AMpMenuSetMessage() {
     MpFriendList_unk* list = &lbl_8087F628->mFriendList;
     if (m210 != 0) {
         m210 = 0;
-        fn_8050EAE8(list);
+        list->fn_8050EAE8();
         fn_804F7EF0(list, 0x9F0);
     }
     m178.clear();

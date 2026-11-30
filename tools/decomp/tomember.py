@@ -11,9 +11,9 @@ import re, sys, glob, subprocess
 def split_args(s):
     out, depth, cur = [], 0, ''
     for ch in s:
-        if ch in '(<[':
+        if ch in '([':
             depth += 1
-        elif ch in ')>]':
+        elif ch in ')]':
             depth -= 1
         if ch == ',' and depth == 0:
             out.append(cur.strip()); cur = ''
@@ -118,6 +118,9 @@ def main():
         d = rewrite_calls(d, n, selfn)
     open(opts['--def'], 'w').write(d)
     h = open(opts['--header']).read()
+    for n in funcs:
+        h = re.sub(r'^extern "C" [^\n;{]*\b' + n + r'\([^;{]*\);[^\n]*\n', '', h, flags=re.M)
+        h = rewrite_calls(h, n)
     assert opts['--anchor'] in h, 'anchor'
     h = h.replace(opts['--anchor'], opts['--anchor'] + '\n'.join(decls) + '\n', 1)
     open(opts['--header'], 'w').write(h)

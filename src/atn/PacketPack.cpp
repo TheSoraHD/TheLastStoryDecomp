@@ -614,8 +614,6 @@ extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int detach);
 extern "C" void fn_80506D94(void* obj, void* data, int size);
 extern "C" void fn_80507310(void* obj, void* data, int size);
 extern "C" void fn_804F60E0(int result, atn::net::NetRankData_unk* data);
-extern "C" int fn_8050EB2C(MpFriendList_unk* list);
-extern "C" void fn_8050F8C4(MpFriendList_unk* list, int on);
 extern "C" void fn_8050E618(int kind);
 extern "C" int fn_804F7EC8(void* data, int size);
 extern "C" int fn_804F7EF0(void* data, int size);
@@ -1595,7 +1593,7 @@ void MP::Manager2::vf10() {
         break;
     case 1:
         if (fn_804F7F18() == 0) {
-            if (fn_8050EB2C(fn_804D6024(fn_804D1694())) != 0) {
+            if ((fn_804D6024(fn_804D1694()))->fn_8050EB2C() != 0) {
                 if (fn_804D16F0() != 0) {
                     fn_804D16F0()->fn_80364E7C(12);
                 }
@@ -1707,7 +1705,7 @@ void MP::Manager2::vf10() {
                 ((GameSaveData_unk*)fn_804D6108(mgr->mSaveLoad))->fn_803BE590();
             }
             if (mgr->m99C0.m00 != 0) {
-                fn_8050EAE8(fn_804D6024(fn_804D1694()));
+                (fn_804D6024(fn_804D1694()))->fn_8050EAE8();
                 fn_804F7EF0(fn_804D6020(fn_804D6024(fn_804D1694())), 0x9F0);
             }
             if (GameBgm::GetInstance_unk() != 0) {
@@ -2173,8 +2171,8 @@ void MP::Manager2::vf10() {
         mgr->m534 = 0;
         fn_804D169C(&mgr->mStateVar, 30);
         mgr->m544 = mgr->mMode;
-        fn_8050F8C4(fn_804D6024(fn_804D1694()), 1);
-        fn_8050EAE8(fn_804D6024(fn_804D1694()));
+        (fn_804D6024(fn_804D1694()))->fn_8050F8C4(1);
+        (fn_804D6024(fn_804D1694()))->fn_8050EAE8();
         fn_804F7EF0(fn_804D6020(fn_804D6024(fn_804D1694())), 0x9F0);
         fn_804D00B8(0xFB, 2);
         fn_804E9C64(mgr);
@@ -2391,7 +2389,7 @@ void MP::Manager2::vf10() {
             }
             break;
         case 3:
-            fn_8050F8C4(fn_804D6024(fn_804D1694()), 0);
+            (fn_804D6024(fn_804D1694()))->fn_8050F8C4(0);
             mgr->m997C = 0;
             mgr->m9980 = 0;
             if ((unsigned int)mgr->mMode <= 1) {
@@ -2419,7 +2417,7 @@ void MP::Manager2::vf10() {
                     if (mgr->m997C == 1) {
                         fn_804E448C(mgr);
                     } else {
-                        fn_8050EAE8(fn_804D6024(fn_804D1694()));
+                        (fn_804D6024(fn_804D1694()))->fn_8050EAE8();
                         fn_804F7EF0(fn_804D6020(fn_804D6024(fn_804D1694())), 0x9F0);
                     }
                     if (GameBgm::GetInstance_unk() != 0) {
@@ -3281,7 +3279,6 @@ extern "C" int fn_804DB408(const PPManager2_unk* mgr) {
     return -1;
 }
 
-extern "C" const char* fn_8050F8B0(MpFriendList_unk*, int); // inferred: name of a matchmaking key
 
 // inferred: key of the filter with an int value
 inline atn::net::NetFilterKey_unk::NetFilterKey_unk(const char* key, int value, unsigned int flags)
@@ -3302,10 +3299,10 @@ extern "C" int fn_804DB474(PPManager2_unk* mgr) {
     for (int i = 0; i < 8; i++) {
         net->mKeys[i].mType = 0;
     }
-    SetKeyInt_unk(0, fn_8050F8B0(list, 0), mgr->mMode, 0);
-    SetKeyInt_unk(1, fn_8050F8B0(list, 1), mgr->m54C, 0);
-    SetKeyInt_unk(2, fn_8050F8B0(list, 2), mgr->m550, 1);
-    SetKeyInt_unk(3, fn_8050F8B0(list, 3), list->m1E8, 1);
+    SetKeyInt_unk(0, list->fn_8050F8B0(0), mgr->mMode, 0);
+    SetKeyInt_unk(1, list->fn_8050F8B0(1), mgr->m54C, 0);
+    SetKeyInt_unk(2, list->fn_8050F8B0(2), mgr->m550, 1);
+    SetKeyInt_unk(3, list->fn_8050F8B0(3), list->m1E8, 1);
     int result = lbl_8087F628->fn_80509B20(0);
     fn_804FB220(&mgr->mStateVar, 11);
     return result;
@@ -3386,11 +3383,10 @@ extern "C" int fn_804DBE24(PPManager2_unk* mgr, char* text, char** fields) {
     return 1;
 }
 
-extern "C" const wchar_t* fn_8050F858(MpFriendList_unk*, int, unsigned char*, int*);
 // inferred: reads a message of a friend from a copy of the friend list and splits its fields
 extern "C" int fn_804DBEC8(PPManager2_unk* mgr, int id, char* buf, char** fields, int* arg) {
     MpFriendList_unk list = lbl_8087F628->mFriendList;
-    if (fn_8050F858(&list, id, (unsigned char*)buf, arg) != 0) {
+    if (list.fn_8050F858(id, (unsigned char*)buf, arg) != 0) {
         return fn_804DBE24(mgr, buf, fields);
     }
     return 0;
@@ -3491,18 +3487,12 @@ extern "C" int fn_804DC374(PPManager2_unk* mgr, int mode) {
     return 1;
 }
 
-extern "C" int fn_8050F5A8(MpFriendList_unk*, int);  // inferred: first friend (-1: none)
-extern "C" int fn_8050F664(MpFriendList_unk*, int);  // inferred: next friend (-1: none)
-extern "C" unsigned long long fn_8050F764(MpFriendList_unk*, int); // inferred: friend code
-extern "C" const wchar_t* fn_8050F724(MpFriendList_unk*, int);     // inferred: name
-extern "C" void fn_8050F734(MpFriendList_unk*, int, const wchar_t*); // inferred: sets the name
 extern "C" std::basic_string<wchar_t> fn_8050F470(unsigned long long); // inferred: code as text
 extern "C" void fn_8006F420(void*, char*, const wchar_t*, int); // inferred: wide to multibyte
 extern "C" int fn_8006F2F0(void*, wchar_t*, const char*, int); // inferred: to wide text
 extern "C" int wcscmp(const wchar_t*, const wchar_t*);
 
 extern "C" char* fn_800DC97C(int value, char* buf, int radix); // inferred: itoa (atn/Util_unk.cpp)
-extern "C" std::basic_string<wchar_t> fn_8050F464(MpFriendList_unk*); // inferred: own friend code as text
 extern "C" int DWC_SetOwnStatusString(const char* status);
 // inferred: writes the own status string: room status `status`, game mode, name, number of hosts, 6 and friend code
 extern "C" int fn_804DC450(PPManager2_unk* mgr, int status) {
@@ -3534,7 +3524,7 @@ extern "C" int fn_804DC450(PPManager2_unk* mgr, int status) {
     fn_8006F420(lbl_8087EEC8, name, list->mName, 0x11);
     fn_800DC97C(GetNumHosts_unk(lbl_8087F628), hosts, 10);
     fn_800DC97C(6, six, 10);
-    fn_8006F420(lbl_8087EEC8, code, fn_8050F464(list).c_str(), fn_8050F464(list).size() * 2);
+    fn_8006F420(lbl_8087EEC8, code, list->fn_8050F464().c_str(), list->fn_8050F464().size() * 2);
     sprintf(text, "%s,%s,%s,%s,%s,%s", room ? room : "", own ? own : "", name, hosts, six, code);
     return DWC_SetOwnStatusString(text);
 }
@@ -3553,7 +3543,7 @@ extern "C" __declspec(noinline) bool fn_804DC684(PPManager2_unk* mgr) {
     } else {
         name[0] = 0;
     }
-    fn_8006F420(lbl_8087EEC8, code, fn_8050F464(list).c_str(), fn_8050F464(list).size() * 2);
+    fn_8006F420(lbl_8087EEC8, code, list->fn_8050F464().c_str(), list->fn_8050F464().size() * 2);
     sprintf(status, "%s,%s,%s,%s,%s,%s", lbl_80791190[0], GetModeField_unk(-1), name, "", "", code);
     return DWC_SetOwnStatusString(status) != 0;
 }
@@ -3587,7 +3577,7 @@ static inline bool IsOwnStatus_unk(PPManager2_unk* mgr, int id) {
         return 0;
     }
     char code[0x18];
-    unsigned long long key = fn_8050F764(&lbl_8087F628->mFriendList, id);
+    unsigned long long key = lbl_8087F628->mFriendList.fn_8050F764(id);
     fn_8006F420(lbl_8087EEC8, code, fn_8050F470(key).c_str(), fn_8050F470(key).size() * 2);
     return strcmp(code, fields[5]) == 0;
 }
@@ -3598,7 +3588,7 @@ extern "C" void fn_804DC858(PPManager2_unk* mgr) {
     MpFriendList_unk* list;
     int changed = 0;
     list = &lbl_8087F628->mFriendList;
-    for (int id = fn_8050F5A8(list, 0); id != -1; id = fn_8050F664(list, 0)) {
+    for (int id = list->fn_8050F5A8(0); id != -1; id = list->fn_8050F664(0)) {
         if (IsOwnStatus_unk(mgr, id) == 1) {
             char* fields[6];
             char buf[0x100];
@@ -3606,15 +3596,15 @@ extern "C" void fn_804DC858(PPManager2_unk* mgr) {
             if (fn_804DBEC8(mgr, id, buf, fields, &arg) != 0) {
                 wchar_t name[0x100];
                 fn_8006F2F0(lbl_8087EEC8, name, fields[2], 0x100);
-                if (wcscmp(name, fn_8050F724(list, id)) != 0) {
-                    fn_8050F734(list, id, name);
+                if (wcscmp(name, list->fn_8050F724(id)) != 0) {
+                    list->fn_8050F734(id, name);
                     changed = 1;
                 }
             }
         }
     }
     if (changed) {
-        fn_8050EAE8(&lbl_8087F628->mFriendList);
+        lbl_8087F628->mFriendList.fn_8050EAE8();
         MP::SaveLoad* saveLoad = ((PPManager2_unk*)lbl_8087F610)->mSaveLoad;
         if (saveLoad != 0) {
             saveLoad->fn_80502870(1, list, 0x9F0);
@@ -4630,7 +4620,7 @@ extern "C" void fn_804E448C(PPManager2_unk* mgr) {
     int exp = exp1 + mgr->m2B80.m6AFC;
     PPExp_unk(list) = exp;
     list->mA00 = exp;
-    fn_8050EAE8(&lbl_8087F628->mFriendList);
+    lbl_8087F628->mFriendList.fn_8050EAE8();
     MP::SaveLoad* saveLoad = ((PPManager2_unk*)lbl_8087F610)->mSaveLoad;
     if (saveLoad != 0) {
         saveLoad->fn_80502870(1, list, 0x9F0);
@@ -7022,7 +7012,7 @@ extern "C" int fn_804EDB0C(int index, void* param) {
         }
     }
     if (lbl_8087F628->m25C != 1) {
-        int v = DWC_GetMatchIntValue(index, fn_8050F8B0(list, 3), 66666);
+        int v = DWC_GetMatchIntValue(index, list->fn_8050F8B0(3), 66666);
         if (v == 66666) {
             goto fail;
         }

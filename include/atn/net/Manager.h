@@ -87,8 +87,6 @@ struct MpSaveData_unk {
 
 extern "C" int wcsncmp(const wchar_t*, const wchar_t*, int);
 struct MpFriendList_unk;
-extern "C" int fn_8050EAE8(MpFriendList_unk*);                     // inferred: atn/NetFriend_unk.cpp
-extern "C" void fn_8050EFCC(MpFriendList_unk*, const wchar_t*, int); // inferred: sets the own name
 extern "C" int fn_804F7EF0(void*, int);                            // inferred: saves (atn/PacketPack.cpp)
 
 // inferred: room settings sent to the other players (4 bytes at 0xC1 of the manager)
@@ -106,13 +104,37 @@ struct DWCFriendData_unk {
 // inferred: friend list of the Wi-Fi Connection (defined in atn/NetFriend_unk.cpp, 0xA08 bytes)
 struct MpFriendList_unk {
     MpFriendList_unk();
+    int fn_8050E994();
+    int fn_8050EAE4();
+    int fn_8050EAE8();
+    int fn_8050EB2C();
+    int fn_8050EB88();
+    int fn_8050EBC8(unsigned long long, int);
+    int fn_8050EF14(int, int);
+    void fn_8050EFCC(const wchar_t*, int);
+    void fn_8050F198();
+    const wchar_t* fn_8050F2F0(DWCFriendData_unk*, unsigned char*, int*);
+    int fn_8050F404();
+    std::basic_string<wchar_t> fn_8050F464();
+    int fn_8050F5A8(unsigned int);
+    int fn_8050F664(unsigned int);
+    wchar_t* fn_8050F724(int);
+    void fn_8050F734(int, const wchar_t*);
+    int fn_8050F754(int);
+    unsigned long long fn_8050F764(int);
+    int fn_8050F7D8(int);
+    const wchar_t* fn_8050F858(int, unsigned char*, int*);
+    int fn_8050F868(int);
+    int fn_8050F8A0(int);
+    const char* fn_8050F8B0(int);
+    void fn_8050F8C4(unsigned int);
 
     // inferred: changes the own name (first 8 characters) and saves the list (MP/D2AMpMenu)
     void SetOwnName_unk(const wchar_t* name) {
         if (wcsncmp(mName, name, 8) != 0) {
-            fn_8050EFCC(this, name, 0);
+            fn_8050EFCC(name, 0);
             mSave.mExp = 0;
-            fn_8050EAE8(this);
+            fn_8050EAE8();
             fn_804F7EF0(this, 0x9F0);
         }
     }
