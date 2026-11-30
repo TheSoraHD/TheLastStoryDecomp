@@ -259,18 +259,16 @@ extern "C" int fn_8021BE98(char* name, ArmsCond_unk* entry);  // inferred: name 
 
 
 
-extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text
-// inferred: message table (lbl_8087F1E4); name invented
-struct MsgTable_unk {
-    const wchar_t* Get_unk(int id) {
-        if (mText[id] != 0) {
-            return mText[id];
-        }
-        return lbl_808813D0;
+extern "C" const wchar_t lbl_808813D0[2];
+#include "atn/TextTable_unk.h"
+// inferred: word `id` of the text table written with an if (a free inline; name invented)
+inline const wchar_t* MsgText_unk(TextTable_unk* t, int id) {
+    const wchar_t* const* w = reinterpret_cast<const wchar_t* const*>(t->mStrings);
+    if (w[id] != 0) {
+        return w[id];
     }
-    const wchar_t* mText[1];
-};
-extern "C" MsgTable_unk* lbl_8087F1E4;
+    return lbl_808813D0;
+}
 extern "C" ChaseManager* lbl_8087F098;
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 
@@ -5274,9 +5272,9 @@ void CharaTask::fn_80149A30() {
                 const wchar_t* text;
                 if (mType == 2 && !mStatus.IsState_unk(0x100) && !mStatus.IsState_unk(0x10000) &&
                     !IsArenaActive_unk()) {
-                    text = lbl_8087F1E4->Get_unk(127);
+                    text = MsgText_unk(lbl_8087F1E4, 127);
                 } else {
-                    text = lbl_8087F1E4->Get_unk(129);
+                    text = MsgText_unk(lbl_8087F1E4, 129);
                 }
                 float size = 12.0f;
                 float w = fn_8006EF48(lbl_8087EEC8, size, text, 0.0f, 1, 1);
@@ -5287,7 +5285,7 @@ void CharaTask::fn_80149A30() {
                 }
             } else if (mStatus.IsState_unk(1)) {
                 atn::Vector3 pos = mColli.m48 + atn::Vector3(0.0f, 1.5f * m5B0, 0.0f);
-                const wchar_t* text = lbl_8087F1E4->Get_unk(65);
+                const wchar_t* text = MsgText_unk(lbl_8087F1E4, 65);
                 float size = 12.0f;
                 float w = fn_8006EF48(lbl_8087EEC8, size, text, 0.0f, 1, 1);
                 atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(pos);
@@ -5297,7 +5295,7 @@ void CharaTask::fn_80149A30() {
                 }
             } else if (mStatus.IsState_unk(0x400000)) {
                 atn::Vector3 pos = mColli.m48 + atn::Vector3(0.0f, 1.5f * m5B0, 0.0f);
-                const wchar_t* text = lbl_8087F1E4->Get_unk(97);
+                const wchar_t* text = MsgText_unk(lbl_8087F1E4, 97);
                 float size = 12.0f;
                 float w = fn_8006EF48(lbl_8087EEC8, size, text, 0.0f, 1, 1);
                 atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(pos);
@@ -5317,9 +5315,9 @@ void CharaTask::fn_80149A30() {
             }
             atn::Vector3 pos = mColli.m48 + atn::Vector3(0.0f, 1.5f * m5B0, 0.0f);
             float size = 30.0f * (0.4f * m12C8 + 1.0f);
-            const wchar_t* text1 = lbl_8087F1E4->Get_unk(121);
-            const wchar_t* text2 = lbl_8087F1E4->Get_unk(123);
-            const wchar_t* text = lbl_8087F1E4->Get_unk(927);
+            const wchar_t* text1 = MsgText_unk(lbl_8087F1E4, 121);
+            const wchar_t* text2 = MsgText_unk(lbl_8087F1E4, 123);
+            const wchar_t* text = MsgText_unk(lbl_8087F1E4, 927);
             unsigned int color = 0xA0FFC040;
             if ((mC58.m11C.fn_8011D21C() == 0 && (mC58.m11C.m20 & 2) == 2) || (mC58.m11C.m20 & 4) == 4) {
                 size *= 0.6f;
@@ -5353,7 +5351,7 @@ void CharaTask::fn_80149A30() {
                 return;
             }
             atn::Vector3 pos = mColli.m48 + atn::Vector3(0.0f, 1.5f * m5B0, 0.0f);
-            const wchar_t* text = SelectText_unk((unsigned char)mC58.m11C.m01, lbl_8087F1E4->Get_unk(121), lbl_8087F1E4->Get_unk(123));
+            const wchar_t* text = SelectText_unk((unsigned char)mC58.m11C.m01, MsgText_unk(lbl_8087F1E4, 121), MsgText_unk(lbl_8087F1E4, 123));
             unsigned int color = (mC58.m11C.m01 == 1) ? 0xA0FF4040 : 0xA0FFC040;
 
             float size = 30.0f * (0.4f * m12C8 + 1.0f);
@@ -5365,7 +5363,7 @@ void CharaTask::fn_80149A30() {
             }
         } else if (m55C == 6 && m560 == 96 && !mStatus.fn_80134290()) {
             atn::Vector3 pos = mColli.m48 + atn::Vector3(0.0f, 1.5f * m5B0, 0.0f);
-            const wchar_t* text = lbl_8087F1E4->Get_unk(121);
+            const wchar_t* text = MsgText_unk(lbl_8087F1E4, 121);
             float size = 30.0f * (0.4f * m12C8 + 1.0f);
             float w = fn_8006EF48(lbl_8087EEC8, size, text, 0.0f, 1, 1);
             atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(pos);

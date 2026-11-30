@@ -112,11 +112,7 @@ void StrapTask::vf10() {
 
 // inferred: message table (lbl_8087F1E4, see game/CharaTask.cpp)
 extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text
-struct StrapMsgTable_unk {
-    const wchar_t* Get_unk(int id) { return mText[id] != 0 ? mText[id] : lbl_808813D0; }
-    const wchar_t* mText[1];
-};
-extern "C" StrapMsgTable_unk* lbl_8087F1E4;
+#include "atn/TextTable_unk.h"
 namespace atn {
 class Font_unk;
 }
@@ -175,7 +171,7 @@ void StrapTask::vf14() {
     case 4: {
         alpha = MIN(alpha, m4C / 15.0f);
         std::vector<std::basic_string<wchar_t> > lines;
-        fn_800E0000(&lines, lbl_8087F1E4->Get_unk(0x38F), 560.0f, 20.0f, 0.0f, 1, 1, 0);
+        fn_800E0000(&lines, TextWord_unk(lbl_8087F1E4, 0x38F), 560.0f, 20.0f, 0.0f, 1, 1, 0);
         for (unsigned int i = 0; i < lines.size(); i++) {
             float w = fn_8006EF48(lbl_8087EEC8, 20.0f, lines[i].c_str(), 0.0f, 1, 1);
             float x = 0.5f * (640.0f - w);

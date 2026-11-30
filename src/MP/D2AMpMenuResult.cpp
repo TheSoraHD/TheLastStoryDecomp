@@ -1,6 +1,7 @@
 #include "MP/D2AMpMenu_unk.h"
 #include "MP/D2AMpMenu.h"
-#include "MP/MpCampMsgTable_unk.h"
+#include "MP/D2AMpMenu_unk.h"
+#include "atn/TextTable_unk.h"
 #include "MP/MpLevel_unk.h"
 #include "game/Inventory.h"
 #include "atn/DrawHelper.h"
@@ -646,7 +647,7 @@ void D2AMpMenuResult::fn_804C7C34(int value) {
     char name[0x40] = {0};
     wchar_t text[0x100] = {0};
     D2AMpMenuRankMark::sInstance->fn_804B47E0(value, 0);
-    MpCampMsgTable_unk* table = lbl_8087F1E4;
+    TextTable_unk* table = lbl_8087F1E4;
     MP::Manager2* session = lbl_8087F610;
     const wchar_t* format = table->Get_unk(0x37B);
     fn_800DD3FC(text, format, fn_804FA88C(session, value));

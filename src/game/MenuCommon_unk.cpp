@@ -12,17 +12,7 @@ extern "C" void* memset(void* dst, int c, unsigned long n);
 struct MenuMsg_unk;
 extern "C" void fn_801F3E20(void* msg, std::basic_string<wchar_t>* out, int id); // inferred: text by id
 extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text
-// inferred: message table (lbl_8087F1E4) with 8-byte entries
-struct MenuMsgEntry_unk {
-    int m00;
-    const wchar_t* mText;
-};
-struct MenuMsgTable_unk {
-    // const: the table stays in r0 and the index in r3 (add r3, r0, r3) as in the original
-    const wchar_t* Get_unk(int id) const { return mEntries[id].mText != 0 ? mEntries[id].mText : lbl_808813D0; }
-    MenuMsgEntry_unk mEntries[1];
-};
-extern "C" MenuMsgTable_unk* lbl_8087F1E4;
+#include "atn/TextTable_unk.h"
 extern "C" int fn_800DD3FC(wchar_t* dst, const wchar_t* fmt, ...); // inferred: swprintf
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: plays a sound
 
@@ -93,7 +83,7 @@ extern "C" const wchar_t* fn_80116FC0(int kind, int id) {
         return lbl_807C78E4.c_str();
     }
     if (kind == 1) {
-        const wchar_t* text = lbl_8087F1E4->Get_unk(id);
+        const wchar_t* text = lbl_8087F1E4->GetPairConst_unk(id);
         if (text != 0) {
             return text;
         }

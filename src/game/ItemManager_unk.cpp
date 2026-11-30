@@ -609,28 +609,15 @@ extern "C" InventoryIconUV_unk fn_80444C50(Inventory* inventory, int icon) {
 }
 
 extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text
-// inferred: message table (lbl_8087F1E4), read as single texts or as pairs (as in game/CharaTask.cpp and
-// game/ShopIdentify.cpp); names invented
-struct InventoryMsgPair_unk {
-    const wchar_t* mKey;
-    const wchar_t* mText;
-};
-struct InventoryMsgTable_unk {
-    const wchar_t* Get_unk(int id) {
-        if (mText[id] != 0) {
-            return mText[id];
-        }
-        return lbl_808813D0;
+#include "atn/TextTable_unk.h"
+// inferred: word `id` of the text table written with an if (a free inline; name invented)
+inline const wchar_t* MsgText_unk(TextTable_unk* t, int id) {
+    const wchar_t* const* w = reinterpret_cast<const wchar_t* const*>(t->mStrings);
+    if (w[id] != 0) {
+        return w[id];
     }
-    const wchar_t* GetPair_unk(int id) {
-        return mPairs[id].mText != 0 ? mPairs[id].mText : lbl_808813D0;
-    }
-    union {
-        const wchar_t* mText[1];
-        InventoryMsgPair_unk mPairs[1];
-    };
-};
-extern "C" InventoryMsgTable_unk* lbl_8087F1E4;
+    return lbl_808813D0;
+}
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 
 // inferred: text of `count` items `code` (game/GameUI, gmk/DropItem, game/BattleResult); 0 without a name
@@ -643,22 +630,22 @@ extern "C" int fn_80444CF8(wchar_t* text, int code, int count, int rare) {
     }
     if (fn_80206B9C(item->mId)) {
         if (rare) {
-            fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x283), item->mName);
+            fn_800DD3FC(text, MsgText_unk(lbl_8087F1E4, 0x283), item->mName);
         } else {
             WeaponParamEntry_unk* weapon = fn_80206C50(item->mId);
             if (weapon) {
-                const wchar_t* rank = lbl_8087F1E4->GetPair_unk(weapon->mType + 0xEB);
-                fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x1D5), rank);
+                const wchar_t* rank = TextPair_unk(lbl_8087F1E4, weapon->mType + 0xEB);
+                fn_800DD3FC(text, MsgText_unk(lbl_8087F1E4, 0x1D5), rank);
             }
         }
     } else if (fn_8020EF04(item->mId)) {
-        fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x283), item->mName);
+        fn_800DD3FC(text, MsgText_unk(lbl_8087F1E4, 0x283), item->mName);
     } else if (item->mId == 0x2714 || item->mId == 0x2719) {
-        fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x287), count);
+        fn_800DD3FC(text, MsgText_unk(lbl_8087F1E4, 0x287), count);
     } else if (count == 1) {
-        fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x283), item->mName);
+        fn_800DD3FC(text, MsgText_unk(lbl_8087F1E4, 0x283), item->mName);
     } else {
-        fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x285), item->mName, count);
+        fn_800DD3FC(text, MsgText_unk(lbl_8087F1E4, 0x285), item->mName, count);
     }
     return 1;
 }

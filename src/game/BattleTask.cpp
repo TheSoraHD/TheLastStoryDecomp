@@ -3123,21 +3123,7 @@ extern "C" int fn_80444020(Inventory* party, int item, int a, int b, int c, int 
 extern "C" int fn_8021E48C(int item, int arg); // inferred: count of the item given at once
 extern "C" int rand();
 
-// inferred: camp message table (lbl_8087F1E4, as in game/CosEditItemList_unk.cpp)
-struct BattleMsg_unk {
-    struct Pair_unk {
-        int m00;
-        const wchar_t* mText;
-    };
-    const wchar_t* Get_unk(int id) { return mText[id] != 0 ? mText[id] : lbl_808813D0; }
-    // inferred: text of an (id, text) pair of the table (as in game/CosEditItemList_unk.cpp)
-    const wchar_t* GetPair_unk(int id) {
-        Pair_unk* pairs = (Pair_unk*)mText;
-        return pairs[id].mText != 0 ? pairs[id].mText : lbl_808813D0;
-    }
-    const wchar_t* mText[1];
-};
-extern "C" BattleMsg_unk* lbl_8087F1E4;
+#include "atn/TextTable_unk.h"
 
 // inferred: the character is one of sNoHead_unk (inlined; name invented)
 inline bool IsNoHead_unk(CharaTask* chara) {

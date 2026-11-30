@@ -16,13 +16,8 @@ extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: length
-extern "C" int fn_800DD3FC(wchar_t* dst, const wchar_t* fmt, ...); // inferred: swprintf
-// inferred: message table (lbl_8087F1E4); mDC is the betrayal message
-struct CdnMessages_unk {
-    unsigned char m00[0xDC];
-    const wchar_t* mDC;
-};
-extern "C" CdnMessages_unk* lbl_8087F1E4;
+extern "C" int fn_800DD3FC(wchar_t* dst, const wchar_t* fmt, ...);
+#include "atn/TextTable_unk.h"
 extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text (shared by the text tables, as in MP/Text.cpp)
 extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: nonzero in the arena (the betrayal of an enemy has no time limit)
 
@@ -230,7 +225,7 @@ ControlCdnBetray::ControlCdnBetray(Chara_unk* chara, int a, int b) : ControlBase
     mChara->fn_8016DA4C();
     wchar_t text[64];
     CharaIdEntry_unk* info = mChara->m60;
-    fn_800DD3FC(text, lbl_8087F1E4->mDC != 0 ? lbl_8087F1E4->mDC : lbl_808813D0, info->mName);
+    fn_800DD3FC(text, TextWord_unk(lbl_8087F1E4, 0xDC / 4), info->mName);
     lbl_8087F048->fn_80109828(text);
     Motion_unk* motion = &mChara->mMotion;
     motion->m34C = 1;

@@ -17,18 +17,7 @@
 extern "C" CharaIdEntry_unk* fn_8020924C(int id);
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
-// inferred: the camp text table (TextTable_unk of atn/TextTable_unk.h, lbl_8087F1E4) read as {id, text} entries
-// from 0x48 (entry `id` is mStrings[id + 9]); kept as the original reads it
-struct SetMsgTable_unk {
-    struct Entry {
-        int mId;
-        const wchar_t* mText;
-    };
-    const wchar_t* Get_unk(int id) { return mEntries[id].mText != 0 ? mEntries[id].mText : lbl_808813D0; }
-    unsigned char m00[0x48];
-    Entry mEntries[1]; // 0x48
-};
-extern "C" SetMsgTable_unk* lbl_8087F1E4;
+#include "atn/TextTable_unk.h"
 extern "C" void fn_804A4738(MP::MpD2A_unk* bar, int top, int count, int visible); // inferred: scroll bar
 extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
 // inferred: cursor
@@ -970,7 +959,7 @@ void D2AMpMenuSetMessage::fn_804CCB54() {
     m50->SetNumber_unk("string0038(1)", mE8 == 0 ? 0 : mEC + mE4 + 1, 0);
     SetPaneText_unk(&m50->mData.m10, "string0039(1)", L"/");
     SetPaneText_unk(&m50->mData.m10, "string0035(1)", L"$B-");
-    SetTaskText_unk(m50, "string0029(1)", lbl_8087F1E4->Get_unk(0x1B3));
+    SetTaskText_unk(m50, "string0029(1)", lbl_8087F1E4->GetPair_unk(0x1B3 + 9));
 }
 
 void D2AMpMenuSetMessage::fn_804CD2F8(int move) {

@@ -155,22 +155,8 @@ void CosEditProtector::fn_801D80BC() {
 
 extern "C" void fn_804A4494(int* cursor, int* top, int count, int page, int a, int b); // inferred: moves a list cursor
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...);                  // inferred: wide sprintf
-extern "C" const wchar_t lbl_808813D0[2];                                            // inferred: empty text
-// inferred: camp message table (lbl_8087F1E4, as in game/CosEditPalette_unk.cpp)
-struct CosEditListMsg_unk {
-    struct Pair_unk {
-        int m00;
-        const wchar_t* mText;
-    };
-    const wchar_t* Get_unk(int id) { return mText[id] != 0 ? mText[id] : lbl_808813D0; }
-    // inferred: text of an (id, text) pair of the table
-    const wchar_t* GetPair_unk(int id) {
-        Pair_unk* pairs = (Pair_unk*)mText;
-        return pairs[id].mText != 0 ? pairs[id].mText : lbl_808813D0;
-    }
-    const wchar_t* mText[1];
-};
-extern "C" CosEditListMsg_unk* lbl_8087F1E4;
+extern "C" const wchar_t lbl_808813D0[2];
+#include "atn/TextTable_unk.h"
 #include "db/CharaIdTable_unk.h" // fn_8020924C: character data (its name and face icon)
 extern "C" int fn_80219558(int id);            // inferred: party member of a character id
 

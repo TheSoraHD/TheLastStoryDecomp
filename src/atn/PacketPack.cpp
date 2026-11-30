@@ -9048,7 +9048,8 @@ extern "C" void fn_804F50C4(unsigned int aid) {
     }
 }
 
-#include "MP/MpCampMsgTable_unk.h"
+#include "MP/D2AMpMenu_unk.h"
+#include "atn/TextTable_unk.h"
 #include "game/LogMessageTask.h"
 // NONMATCHING: 96.2% - the original addresses the categories of m2A50 from the manager (the table typed as
 // MpMessageTable_unk inside MP::Manager2; here a cast of PPTable_unk), aid/offset of the inlined own-slot searches swapped, the color as a select instead of two branches and the
