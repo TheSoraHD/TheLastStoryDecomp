@@ -451,14 +451,9 @@ inline atn::Matrix3x4& CoffinRotZYX_unk(atn::Matrix3x4& m, const atn::Vector3& r
     return m;
 }
 
-// inferred: segment and radius of a capsule (as in gmk/Cannonball.cpp)
-struct CoffinCapsule_unk {
-    atn::Vector3 m00;
-    atn::Vector3 m0C;
-    float m18; // inferred: radius
-};
-extern "C" inline CoffinCapsule_unk* fn_80315644(atn::ColliCapsule* colli) {
-    return (CoffinCapsule_unk*)&colli->m3C;
+// inferred: the segment and radius of the capsule as a capsule shape (weak copy 0x80315644, as in gmk/Cannonball.cpp)
+extern "C" inline atn::ColliCapsuleShape_unk* fn_80315644(atn::ColliCapsule* colli) {
+    return (atn::ColliCapsuleShape_unk*)&colli->m3C;
 }
 // inferred: sets the owner of the next effects (weak copy; name keeps the address)
 extern "C" inline void fn_8031564C(atn::EffectManager* mgr, int on) {
@@ -581,9 +576,9 @@ void Em315Coffin::vf108() {
                 }
                 if (frame >= 39.0f) {
                     HitInfo_unk* bullet;
-                    CoffinCapsule_unk* capsule = fn_80315644(&mColli);
+                    atn::ColliCapsuleShape_unk* capsule = fn_80315644(&mColli);
                     bullet = fn_80219E6C(m15D8.mId);
-                    fn_8013A194()->fn_800FAB80(this, bullet, m14C8, (atn::Vector3*)capsule, &lbl_807C7030, 0,
+                    fn_8013A194()->fn_800FAB80(this, bullet, m14C8, &capsule->mStart, &lbl_807C7030, 0,
                                 30, -1, -1, 0.0f, 1.0f);
                     m14BC++;
                 }

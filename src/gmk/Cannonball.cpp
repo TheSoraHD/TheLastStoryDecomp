@@ -93,14 +93,9 @@ extern "C" inline CharaTask* fn_801A03EC(CharaTask* chara) {
 extern "C" inline atn::Model* fn_800F84C8(CharaTask* chara) {
     return (atn::Model*)&chara->mMotion;
 }
-// inferred: segment and radius of a capsule
-struct CannonCapsule_unk {
-    atn::Vector3 m00;
-    atn::Vector3 m0C;
-    float m18; // inferred: radius
-};
-extern "C" inline CannonCapsule_unk* fn_80315644(atn::ColliCapsule* colli) {
-    return (CannonCapsule_unk*)&colli->m3C;
+// inferred: the segment and radius of the capsule (m3C, m48, m54) as a capsule shape (weak copy 0x80315644)
+extern "C" inline atn::ColliCapsuleShape_unk* fn_80315644(atn::ColliCapsule* colli) {
+    return (atn::ColliCapsuleShape_unk*)&colli->m3C;
 }
 extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" inline GameConfig_unk* fn_800F52F8() {
@@ -452,7 +447,7 @@ void Cannonball::vf10() {
                 for (CharaTask* chara = fn_802A36B0(fn_8000D9E8()); chara != 0; chara = fn_802A4094(chara)) {
                     if (chara->CanAct_unk()) {
                         atn::Vector3 d = *chara->fn_8013C38C() - m6C;
-                        float r = fn_80315644(chara->GetColli_unk())->m18;
+                        float r = fn_80315644(chara->GetColli_unk())->mRadius;
                         r += 1.0f;
                         if (d.LengthSq_unk() < r * r) {
                             fn_803FB870(&m6C, 0, 0);
@@ -462,7 +457,7 @@ void Cannonball::vf10() {
                 for (CharaTask* chara = fn_801A0408(fn_801A03E0()); chara != 0; chara = fn_801A03EC(chara)) {
                     if (chara->CanAct_unk()) {
                         atn::Vector3 d = *chara->fn_8013C38C() - m6C;
-                        float r = fn_80315644(chara->GetColli_unk())->m18;
+                        float r = fn_80315644(chara->GetColli_unk())->mRadius;
                         r += 8.0f;
                         if (d.LengthSq_unk() < r * r) {
                             fn_803FB870(&m6C, 0, 0);
