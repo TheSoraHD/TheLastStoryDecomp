@@ -71,6 +71,10 @@ Objetivos (se tachan al arreglarse):
 | f2c96aa | Controles 10 y 12: `ControlTimer_unk` (BattleCharaTask) y `Control1C_unk` (Em101LittleZesyaSecond) -> `chr::ControlGuardCounter::mCounter` y `chr::ControlAttackSetup::IsDone_unk()` (inline nueva con `mWait <= 0`) | 0 |
 | 63f99f1 | Em209SmallGolem: `GolemMaterial_unk` -> `Material_unk` (`atn::Model::fn_80092954` ya lo devuelve) | 0 |
 | 0dc0d85 | WindyItem: `WindyTarget_unk` (gimmick 11001) -> `gmk::Leaf` (`m124` objetivo y `m128` frames de la rafaga) | 0 |
+| 27aee23 | EnemyJill: `JillControl_unk` -> `chr::ControlGuardCounter::mCounter` (control 10) | 0 |
+| d747856 | TownTpcLoader: `Chara_unk` -> `CharaTask::m58` | 0 |
+| 4a0a412 | CosEditItemList_unk: `CosEditEquip_unk` -> `EquipParamEntry_unk` (`mKind` 0x78, `mName` 0x80; la fila de arma tiene `m7C` en medio, asi que no es un prefijo comun) | 0 |
+| cc34ea2 | CosEditItemList_unk: condiciones de elemento de las filas (`mC4`/`mE4`) como `ArmsCond_unk*` y no `CosEditStat_unk*` (la tabla de prioridades sigue con su tipo) | 0 |
 
 ## Fuera y por que
 
@@ -88,3 +92,4 @@ Objetivos (se tachan al arreglarse):
 - CosEditItemList_unk `CosEditListTask_unk` (layout de un `atn::D2A_Task` a 0x58): con `&task->mData.m10` fn_801E714C baja 99,42 -> 89,70: el original saca `task + 0x58` del bucle a un registro guardado (`addi r26, r31, 0x58`) y con el miembro real MWCC no lo hace (probado `void*` y `D2A_Layout_unk*`). Falta: la forma que da esa subexpresion comun (quiza un accesor inline del layout en D2A_Task).
 - D2AMpMenuCockpit `MpChara_unk` (vista de `CharaTask` con `vf58` y el modelo en 0xB0): con `CharaTask` real (`mMotion`, `vf58()`) el codigo es el mismo pero MWCC emite la copia debil de `CharaTask::vf58` (inline virtual) y su 20.0f queda en `.sdata2` (poolcheck y etiquetas a uno de distancia). Falta: saber como llamaba el original a `vf58` sin instanciar la inline (quiza a traves de otra clase base).
 - Em101ElderZesya `Gimmick_unk`: es `gs::WarpPoint` (`GameScene::FindPlace_unk`, `m14` = giro); con el tipo real vf64 baja 100 -> 84,69: el original vuelve a leer `mDesc` despues de la prueba y la vista (con `unsigned char m00[4]` delante de `mPos`) lo reproduce por el alias de los `char`; `WarpPoint` (`PointBase_unk` con `int mId`) deja reutilizar la carga. Falta: la forma del acceso que obliga a releer (quiza `GetPos_unk` por referencia constante).
+- CosEditItemList_unk `CosEditSkill_unk` (0x14 = `ArmsCond_unk`, con `mStat` delante): con `ArmsCond_unk*` fn_801E7D78/fn_801E7EA8 bajan 100 -> 93,05 (el original no saca `item + 0xC4` del bucle; la vista con relleno lo reproduce). Falta: la forma del bucle original.
