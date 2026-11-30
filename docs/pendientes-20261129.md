@@ -101,6 +101,7 @@ Objetivos (se tachan al arreglarse):
 | 29aa748 | `HitParam_unk` (parametros de fn_8003EA3C): 4 definiciones (CharaTask con constructor, Em201ZanGurgFinal, Em302KrakenMp, EnemyQuarkFirst con `int m00[6]`) -> `game/HitParam_unk.h` (la de CharaTask) | 0 |
 | 21cda5e | Las dos `Color4f_unk` que quedaban: Em309Ghoul (`ToU32` pasa a la inline libre `ColorU32_unk`) y CopyRobotTask (era un agregado: mismo codigo con los constructores); CopyRobotTask fn_801CCE18 99,64 -> 100 por las etiquetas | 0 |
 | d28f6c9 | `WFixedString_unk<N>`: definida en dos cabeceras (`db/OptionParts_unk.h`, `db/TutorialTable_unk.h`) -> `atn/WFixedString_unk.h` | 0 |
+| c55fbd3 | `ArrayPtr_unk<T>`: definida en `MP/SaveLoad.h` (`MP::`, `mPtr`/`reset`) y `game/NewCampPartsBase.h` (`mData`/`Reset_unk`) -> `atn/ArrayPtr_unk.h` con la segunda; ~6000 etiquetas re-emparejadas en ~200 unidades | 0 |
 
 ## Fuera y por que
 
