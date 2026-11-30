@@ -18,7 +18,6 @@ extern "C" int fn_8006BA30(); // inferred: language
 extern "C" int fn_800A58D0(void* pad, int port);
 extern "C" int fn_804F7F18();
 
-extern "C" void fn_804A53D4(MenuCommonTask* menu, int a, void* b, const MP::MpRect_unk* rect, int c);
 
 #include "atn/net/Manager.h" // inferred: lbl_8087F628; the name of the local player is mFriendList.mName
 
@@ -304,7 +303,7 @@ void SoftKeyboard::vf14() {
     }
     sprintf(name, "cursor_%04d", m25B0 + 1);
     MpRect_unk rect = GetPaneRect_unk(m4C, name);
-    fn_804A53D4(MenuCommonTask::sInstance, 0, 0, &rect, 0);
+    (MenuCommonTask::sInstance)->fn_804A53D4(0, 0, &rect, 0);
     if (wcslen(lbl_8087F628->mFriendList.mName) == 0) {
         SetPaneValue_unk(&m4C->mData.m10, "pos0017", 0, 1000.0f);
         SetPaneValue_unk(&m4C->mData.m10, "pos0007", 0, 1000.0f);

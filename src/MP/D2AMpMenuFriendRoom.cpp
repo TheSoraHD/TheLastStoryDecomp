@@ -23,7 +23,6 @@ extern "C" void fn_804DC450(MP::Manager2* s, int arg);
 
 
 extern "C" void fn_804A436C(int* cursor, int count, int arg2, int wrap, int sound);
-extern "C" void fn_804A53D4(MenuCommonTask* menu, int a, void* b, const MP::MpRect_unk* rect, int c);
 extern "C" void fn_804A4738(MP::MpD2A_unk* bar, int top, int count, int visible); // inferred: scroll bar
 extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
 
@@ -344,7 +343,7 @@ void D2AMpMenuFriendRoom::fn_804BB10C() {
             char name[0x40];
             sprintf(name, "cursor_%04d", mAC + 1);
             MpRect_unk rect = GetPaneRect_unk(m4C, name);
-            fn_804A53D4(MenuCommonTask::sInstance, 0, 0, &rect, 0);
+            (MenuCommonTask::sInstance)->fn_804A53D4(0, 0, &rect, 0);
         }
         m48->mFlags &= ~4;
         m4C->mFlags &= ~4;

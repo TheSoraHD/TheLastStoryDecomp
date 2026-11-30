@@ -72,9 +72,6 @@ extern "C" void fn_805115D0(atn::Task* anime, int a, int b, float c, float d);
 
 extern "C" GameTask* lbl_8087F430;
 
-extern "C" void fn_804A53D4(MenuCommonTask* menu, atn::Task* task, const char* name, const NewCampPartsPoint_unk* rect,
-                            int end);
-extern "C" void fn_804A5E40(MenuCommonTask* menu, int type, atn::Vector3 ofs, int id);
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 
 static const NewCampPartsFile_unk sFiles[7] = {
@@ -574,7 +571,7 @@ void NewCampPartsOption::vf14() {
                 pos.w = 2.1f;
                 pos.h = 0.2f;
                 pos.z = 0.0f;
-                fn_804A53D4(MenuCommonTask::sInstance, m178, 0, &pos, 0);
+                (MenuCommonTask::sInstance)->fn_804A53D4(m178, 0, &pos, 0);
             }
             break;
         case 1:
@@ -678,10 +675,10 @@ void NewCampPartsOption::vf14() {
     if (show) {
         switch (mD8) {
         case 0:
-            fn_804A5E40(MenuCommonTask::sInstance, 4, lbl_807C7030, 0);
-            fn_804A5E40(MenuCommonTask::sInstance, 3, lbl_807C7030, 0);
+            (MenuCommonTask::sInstance)->fn_804A5E40(4, atn::Vector3(lbl_807C7030), 0);
+            (MenuCommonTask::sInstance)->fn_804A5E40(3, atn::Vector3(lbl_807C7030), 0);
         default:
-            fn_804A5E40(MenuCommonTask::sInstance, 5, lbl_807C7030, 0);
+            (MenuCommonTask::sInstance)->fn_804A5E40(5, atn::Vector3(lbl_807C7030), 0);
             break;
         case 7:
         case 8:

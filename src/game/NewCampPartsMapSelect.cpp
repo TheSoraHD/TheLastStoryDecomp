@@ -412,7 +412,6 @@ class Font_unk;
 extern "C" atn::Font_unk* lbl_8087EEC8;                                  // inferred: font used to measure the text
 extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, float f2, int a, int b); // inferred: width
 #include "db/MapIdTable_unk.h" // fn_8021771C: data of a map (mC8: the revisit level)
-extern "C" void fn_804A5E40(MenuCommonTask* menu, int type, atn::Vector3 ofs, int id);
 static wchar_t sNoName_unk[] = L"???"; // inferred: name of a point without text (lbl_80793590)
 inline void SetPaneItem_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
     layout->fn_801FED24(fn_800DC6B4(name), index, value);
@@ -546,9 +545,9 @@ void NewCampPartsMapSelect::vf10() {
     m18FC = MIN(1.0f, MAX(0.0f, m18FC));
     if (m1998 == 0) {
         if (mDC == 1) {
-            fn_804A5E40(MenuCommonTask::sInstance, 2, lbl_807C7030, 0);
+            (MenuCommonTask::sInstance)->fn_804A5E40(2, atn::Vector3(lbl_807C7030), 0);
         } else {
-            fn_804A5E40(MenuCommonTask::sInstance, 1, lbl_807C7030, 0);
+            (MenuCommonTask::sInstance)->fn_804A5E40(1, atn::Vector3(lbl_807C7030), 0);
         }
         ((atn::D2A_Task*)mUiCursor)->mSpeed = 1.0f;
         if (((atn::D2A_Task*)mUiCursor)->mFrame >= 5.0f) {

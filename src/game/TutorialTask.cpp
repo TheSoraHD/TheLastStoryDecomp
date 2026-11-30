@@ -236,7 +236,6 @@ inline void SetVideoState4_unk(atn::VideoTHP* video) {
 inline MenuCommonTask* GetMenuCommon_unk() { // inferred: weak copy 0x805BB58C
     return MenuCommonTask::sInstance;
 }
-extern "C" void fn_804A5E40(MenuCommonTask* menu, int kind, atn::Vector3 pos, int arg); // inferred: shows a help mark
 // inferred: accessors of other files called by vf10 (their weak copies are elsewhere)
 inline SetConfig* GetSetConfig_unk() {
     return SetConfig::sInstance;
@@ -420,9 +419,9 @@ void TutorialTask::vf10() {
                 }
                 if (m5BC != 0 && GetMenuCommon_unk() != 0) {
                     if (page->mVideo != 0) {
-                        fn_804A5E40(GetMenuCommon_unk(), 7, atn::Vector3(lbl_807C7030), 0);
+                        (GetMenuCommon_unk())->fn_804A5E40(7, atn::Vector3(lbl_807C7030), 0);
                     } else {
-                        fn_804A5E40(GetMenuCommon_unk(), 6, atn::Vector3(lbl_807C7030), 0);
+                        (GetMenuCommon_unk())->fn_804A5E40(6, atn::Vector3(lbl_807C7030), 0);
                     }
                 }
                 if (next) {

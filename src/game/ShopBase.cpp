@@ -47,9 +47,6 @@ extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 inline ShopPoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* name) {
     return layout->fn_801F4E8C(fn_800DC6B4(name));
 }
-extern "C" void fn_804A53D4(MenuCommonTask* menu, int id, const char* name, const ShopPoint_unk* rect, int end);
-extern "C" void fn_804A55FC(MenuCommonTask* menu, atn::Task* id, const char* name, const ShopPoint_unk* rect,
-                            int end);
 inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
     layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
@@ -424,7 +421,7 @@ void ShopBase::fn_80580264() {
                 char name[0x40];
                 sprintf(name, "cursor_point%d", m8C + 1);
                 ShopPoint_unk pos = GetPanePos_unk(m80, name);
-                fn_804A53D4(MenuCommonTask::sInstance, 0, 0, &pos, 0);
+                (MenuCommonTask::sInstance)->fn_804A53D4(0, 0, &pos, 0);
             }
         } else {
             m80->mSpeed = -3.0f;
@@ -486,7 +483,7 @@ void ShopBase::fn_80580580() {
         ShopLayout_unk* item = mAC[i];
         sprintf(name, "list_cursor%d", i + 1);
         ShopPoint_unk pos = GetPanePos_unk(base, name);
-        fn_804A55FC(MenuCommonTask::sInstance, item, 0, &pos, 0);
+        (MenuCommonTask::sInstance)->fn_804A55FC(item, 0, &pos, 0);
     }
 }
 
@@ -506,7 +503,7 @@ void ShopBase::fn_80580690() {
     ShopLayout_unk* item = mAC[i];
     sprintf(name, "list_cursor%d", i + 1);
     ShopPoint_unk pos = GetPanePos_unk(base, name);
-    fn_804A55FC(MenuCommonTask::sInstance, item, 0, &pos, 1);
+    (MenuCommonTask::sInstance)->fn_804A55FC(item, 0, &pos, 1);
     m25B18 = mDC - mE0;
     m25B14 = 1;
 }
@@ -979,7 +976,7 @@ void ShopBase::fn_805846C0(ShopD2A_unk* anime, ShopLayout_unk* layout, int curso
     char name[0x40];
     sprintf(name, "list_cursor%d", cursor - top + 1);
     ShopPoint_unk pos = GetPanePos_unk(anime, name);
-    fn_804A55FC(MenuCommonTask::sInstance, layout, 0, &pos, arg);
+    (MenuCommonTask::sInstance)->fn_804A55FC(layout, 0, &pos, arg);
 }
 
 void ShopBase::fn_80584750(ShopD2A_unk* anime, int top, int count, int page) {

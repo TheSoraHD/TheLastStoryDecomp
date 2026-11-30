@@ -47,7 +47,6 @@ struct __vec_split_unk<basic_string<wchar_t> > : public __vec_storage_unk<basic_
 // inferred: splits a text in lines (see game/MenuCommonTask.cpp)
 // inferred: moves a list cursor (game/MenuCommonTask.cpp)
 extern "C" void fn_804A436C(int* cursor, int count, int arg2, int wrap, int sound);
-extern "C" void fn_804A53D4(MenuCommonTask* menu, int a, void* b, const MP::MpRect_unk* rect, int c);
 
 namespace MP {
 
@@ -358,7 +357,7 @@ void D2ACommonDialog::vf14() {
             sprintf(name, "cursor_point%d", m48);
             rect = GetPaneRect_unk(m64, name);
         }
-        fn_804A53D4(MenuCommonTask::sInstance, 0, 0, &rect, 0);
+        (MenuCommonTask::sInstance)->fn_804A53D4(0, 0, &rect, 0);
     }
 }
 

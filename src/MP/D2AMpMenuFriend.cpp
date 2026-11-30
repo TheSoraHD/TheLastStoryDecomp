@@ -19,7 +19,6 @@ extern "C" int fn_804DCA4C(MP::Manager2* s, int id, int arg);
 extern "C" GameConfig_unk* lbl_8087F0A8;
 
 extern "C" void fn_804A436C(int* cursor, int count, int arg2, int wrap, int sound);
-extern "C" void fn_804A53D4(MenuCommonTask* menu, int a, void* b, const MP::MpRect_unk* rect, int c);
 extern "C" void fn_804A4738(MP::MpD2A_unk* bar, int top, int count, int visible); // inferred: scroll bar
 extern "C" void itow(int value, wchar_t* buf, int radix);
 extern "C" void fn_800D2338(atn::Task* task);                    // inferred: removes the task
@@ -554,7 +553,7 @@ void D2AMpMenuFriend::fn_804B8C54() {
             char name[0x40];
             sprintf(name, "cursor_%04d", m2E0 + 1);
             MpRect_unk rect = GetPaneRect_unk(m250, name);
-            fn_804A53D4(MenuCommonTask::sInstance, 0, 0, &rect, 0);
+            (MenuCommonTask::sInstance)->fn_804A53D4(0, 0, &rect, 0);
         }
         m24C->mFlags &= ~4;
         m250->mFlags &= ~4;

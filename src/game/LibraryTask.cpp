@@ -1,4 +1,5 @@
 #include "game/LibraryTask.h"
+#include "game/MenuCommonTask.h"
 #include "atn/D2A_Task.h"
 #include "atn/D2A_Data.h"
 #include "atn/Font_unk.h"
@@ -19,8 +20,6 @@ extern "C" void fn_804A39EC(atn::D2A_Task* anime, int arg1, int repeat, float fr
 extern "C" void fn_804A3A68(MenuLayout_unk* layout, int arg1, int repeat, float frame, float speed);
 extern "C" void fn_804A4494(int* cursor, int* top, int count, int page, int arg4, int sound);
 extern "C" void fn_804A4930(MenuLayout_unk* layout, int pos, int count, int page);
-extern "C" void fn_804A55FC(MenuCommonTask* menu, MenuLayout_unk* layout, int arg2, const atn::D2A_DrawRect* rect,
-                            int arg4);
 extern "C" void fn_800C3094(const char* group); // inferred: loads a sound group
 extern "C" void fn_800C3124(const char* group); // inferred: releases a sound group
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: plays a sound
@@ -250,7 +249,7 @@ void LibraryTask::fn_80469AB8() {
             char name[0x40];
             sprintf(name, "list_cursor%d", cursor - mTop + 1);
             atn::D2A_DrawRect rect = GetPanePos_unk(m54, name);
-            fn_804A55FC(MenuCommonTask::sInstance, m58[mCursor - mTop], 0, &rect, 0);
+            (MenuCommonTask::sInstance)->fn_804A55FC(m58[mCursor - mTop], 0, &rect, 0);
         }
         atn::D2A_DrawRect pos = GetPanePos_unk(m54, "sb_null");
         m80->SetValues1_unk("basePos", *(atn::D2A_DrawRect*)&pos);

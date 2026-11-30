@@ -27,7 +27,6 @@ extern "C" void fn_804A436C(int* cursor, int count, int wrap, int step, int arg)
 // inferred: 2D point of a d2anime pane (0x14 bytes here); names invented
 // inferred: the draw rectangle of a pane (atn::D2A_DrawRect)
 typedef atn::D2A_DrawRect SelectMemberPoint_unk;
-extern "C" void fn_804A53D4(void* cursor, int a, void* b, const SelectMemberPoint_unk* pos, int c);
 extern "C" const wchar_t* fn_80116FC0(int a, int id); // inferred: message text
 extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text
 extern "C" GameTask* lbl_8087F430;
@@ -137,7 +136,7 @@ void SelectMember::vf14() {
             sprintf(name, "cursur_point%d", mCursor);
         }
         SelectMemberPoint_unk pos = __GetPos_unk(mAnims[0], name);
-        fn_804A53D4(MenuCommonTask::sInstance, 0, 0, &pos, 0);
+        (MenuCommonTask::sInstance)->fn_804A53D4(0, 0, &pos, 0);
         break;
     }
     case 3: {
@@ -146,7 +145,7 @@ void SelectMember::vf14() {
         char name[64];
         sprintf(name, "cursor_point%d", mCursor2 + 1);
         SelectMemberPoint_unk pos = __GetPos_unk(mAnims[8], name);
-        fn_804A53D4(MenuCommonTask::sInstance, 0, 0, &pos, 0);
+        (MenuCommonTask::sInstance)->fn_804A53D4(0, 0, &pos, 0);
         break;
     }
     case 4: {
@@ -155,7 +154,7 @@ void SelectMember::vf14() {
         char name[64];
         sprintf(name, "cursor_point%d", mCursor2 + 1);
         SelectMemberPoint_unk pos = __GetPos_unk(mAnims[8], name);
-        fn_804A53D4(MenuCommonTask::sInstance, 0, 0, &pos, 0);
+        (MenuCommonTask::sInstance)->fn_804A53D4(0, 0, &pos, 0);
         break;
     }
     }

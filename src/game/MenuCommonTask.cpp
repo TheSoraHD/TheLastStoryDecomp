@@ -727,54 +727,54 @@ void MenuCommonTask::fn_804A5160(atn::Task* id, const char* name, const atn::Mat
 }
 
 // inferred: places the next 2D cursor and adds an entry (id in m00)
-extern "C" void fn_804A53D4(MenuCommonTask* menu, int id, const char* name, const D2APoint_unk* rect, int end) {
-    if (menu->m88 + 1 < 4) {
-        menu->m88++;
-        if (menu->m8C[menu->m88] != 0) {
-            menu->m8C[menu->m88]->SetValue1_unk("cursor_pos", 0, rect->x);
-            menu->m8C[menu->m88]->SetValue1_unk("cursor_pos", 1, rect->y);
-            menu->m8C[menu->m88]->SetValue1_unk("cursor_pos", 4, rect->z);
-            menu->m8C[menu->m88]->SetValue0_unk("wRate", rect->w);
-            menu->m8C[menu->m88]->SetValue0_unk("hRate", rect->h);
+void MenuCommonTask::fn_804A53D4(const void* id, const char* name, const D2APoint_unk* rect, int end) {
+    if (this->m88 + 1 < 4) {
+        this->m88++;
+        if (this->m8C[this->m88] != 0) {
+            this->m8C[this->m88]->SetValue1_unk("cursor_pos", 0, rect->x);
+            this->m8C[this->m88]->SetValue1_unk("cursor_pos", 1, rect->y);
+            this->m8C[this->m88]->SetValue1_unk("cursor_pos", 4, rect->z);
+            this->m8C[this->m88]->SetValue0_unk("wRate", rect->w);
+            this->m8C[this->m88]->SetValue0_unk("hRate", rect->h);
             if (end) {
-                menu->m8C[menu->m88]->mFrame = menu->m8C[menu->m88]->GetEndFrame() - 2.0f;
+                this->m8C[this->m88]->mFrame = this->m8C[this->m88]->GetEndFrame() - 2.0f;
             }
         }
     }
-    if (id != 0 && (unsigned int)menu->m9C < 4) {
+    if (id != 0 && (unsigned int)this->m9C < 4) {
         MenuCommonEntry_unk entry;
         entry.m00 = (int)id;
         if (name != 0) {
             strcpy(entry.m08.mText, name);
         }
-        new (&menu->mA0[menu->m9C]) MenuCommonEntry_unk(entry);
-        menu->m9C++;
+        new (&this->mA0[this->m9C]) MenuCommonEntry_unk(entry);
+        this->m9C++;
     }
 }
 
 // inferred: same as fn_804A53D4 with the id in m04
-extern "C" void fn_804A55FC(MenuCommonTask* menu, int id, const char* name, const D2APoint_unk* rect, int end) {
-    if (menu->m88 + 1 < 4) {
-        menu->m88++;
-        if (menu->m8C[menu->m88] != 0) {
-            menu->m8C[menu->m88]->SetValue1_unk("cursor_pos", 0, rect->x);
-            menu->m8C[menu->m88]->SetValue1_unk("cursor_pos", 1, rect->y);
-            menu->m8C[menu->m88]->SetValue1_unk("cursor_pos", 4, rect->z);
-            menu->m8C[menu->m88]->SetValue0_unk("wRate", rect->w);
-            menu->m8C[menu->m88]->SetValue0_unk("hRate", rect->h);
+void MenuCommonTask::fn_804A55FC(const void* id, const char* name, const D2APoint_unk* rect, int end) {
+    if (this->m88 + 1 < 4) {
+        this->m88++;
+        if (this->m8C[this->m88] != 0) {
+            this->m8C[this->m88]->SetValue1_unk("cursor_pos", 0, rect->x);
+            this->m8C[this->m88]->SetValue1_unk("cursor_pos", 1, rect->y);
+            this->m8C[this->m88]->SetValue1_unk("cursor_pos", 4, rect->z);
+            this->m8C[this->m88]->SetValue0_unk("wRate", rect->w);
+            this->m8C[this->m88]->SetValue0_unk("hRate", rect->h);
             if (end) {
-                menu->m8C[menu->m88]->mFrame = menu->m8C[menu->m88]->GetEndFrame() - 2.0f;
+                this->m8C[this->m88]->mFrame = this->m8C[this->m88]->GetEndFrame() - 2.0f;
             }
         }
     }
-    if (id != 0 && (unsigned int)menu->m9C < 4) {
+    if (id != 0 && (unsigned int)this->m9C < 4) {
         MenuCommonEntry_unk entry;
         entry.m04 = (int)id;
         if (name != 0) {
             strcpy(entry.m08.mText, name);
         }
-        new (&menu->mA0[menu->m9C]) MenuCommonEntry_unk(entry);
-        menu->m9C++;
+        new (&this->mA0[this->m9C]) MenuCommonEntry_unk(entry);
+        this->m9C++;
     }
 }
 
@@ -906,42 +906,42 @@ extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" const wchar_t* fn_80116FC0(int group, int id); // inferred: message text
 
 // inferred: shows an A button prompt (ui_abtn_reaction_*.d2a)
-extern "C" void fn_804A5E40(MenuCommonTask* menu, int type, const float* ofs, int id) {
+void MenuCommonTask::fn_804A5E40(int type, const atn::Vector3& ofs, int id) {
     if (!(0 <= type && type < 17)) {
         return;
     }
-    if (menu->m1CC >= 2) {
+    if (this->m1CC >= 2) {
         return;
     }
     int wide = lbl_8087EEE0->mWide;
     const MenuButtonInfo_unk* info = &lbl_80757110[type];
     float x = wide != 0 ? info->mX : info->mX43;
     float y = wide != 0 ? info->mY : info->mY43;
-    menu->m1D0[menu->m1CC] = id;
-    SetPaneValue_unk(&menu->m1D8[menu->m1CC]->mData.m10, "basePos", 0, x + ofs[0]);
-    SetPaneValue_unk(&menu->m1D8[menu->m1CC]->mData.m10, "basePos", 1, y + ofs[1]);
-    SetPaneValue_unk(&menu->m1D8[menu->m1CC]->mData.m10, "basePos", 4, info->mZ);
-    SetPaneValue2_unk(&menu->m1D8[menu->m1CC]->mData.m10, "crossOn", info->mCross);
-    ((atn::D2A_Task*)menu->m1D8[menu->m1CC])->SetParam2_unk("btnUv", lbl_8087F0A8->mInput.fn_80124C6C(info->mUV));
-    ((atn::D2A_Task*)menu->m1D8[menu->m1CC])->SetParam2_unk("btnUvMask", lbl_8087F0A8->mInput.fn_80124C6C(info->mUV));
-    SetPaneText_unk(&menu->m1D8[menu->m1CC]->mData.m10, "buttonStr", info->mButton);
-    SetPaneText_unk(&menu->m1D8[menu->m1CC]->mData.m10, "action_name", fn_80116FC0(0, info->mMsg));
-    SetPaneValue_unk(&menu->m1E0[menu->m1CC]->mData.m10, "basePos", 0, x + ofs[0]);
-    SetPaneValue_unk(&menu->m1E0[menu->m1CC]->mData.m10, "basePos", 1, y + ofs[1]);
-    SetPaneValue_unk(&menu->m1E0[menu->m1CC]->mData.m10, "basePos", 4, info->mZ);
-    SetPaneValue2_unk(&menu->m1E0[menu->m1CC]->mData.m10, "crossOn", info->mCross);
-    ((atn::D2A_Task*)menu->m1E0[menu->m1CC])->SetParam2_unk("btnUv", lbl_8087F0A8->mInput.fn_80124C6C(info->mUV));
-    ((atn::D2A_Task*)menu->m1E0[menu->m1CC])->SetParam2_unk("btnUvMask", lbl_8087F0A8->mInput.fn_80124C6C(info->mUV));
-    SetPaneText_unk(&menu->m1E0[menu->m1CC]->mData.m10, "buttonStr", info->mButton);
-    SetPaneText_unk(&menu->m1E0[menu->m1CC]->mData.m10, "action_name", fn_80116FC0(0, info->mMsg));
+    this->m1D0[this->m1CC] = id;
+    SetPaneValue_unk(&this->m1D8[this->m1CC]->mData.m10, "basePos", 0, x + ofs.x);
+    SetPaneValue_unk(&this->m1D8[this->m1CC]->mData.m10, "basePos", 1, y + ofs.y);
+    SetPaneValue_unk(&this->m1D8[this->m1CC]->mData.m10, "basePos", 4, info->mZ);
+    SetPaneValue2_unk(&this->m1D8[this->m1CC]->mData.m10, "crossOn", info->mCross);
+    ((atn::D2A_Task*)this->m1D8[this->m1CC])->SetParam2_unk("btnUv", lbl_8087F0A8->mInput.fn_80124C6C(info->mUV));
+    ((atn::D2A_Task*)this->m1D8[this->m1CC])->SetParam2_unk("btnUvMask", lbl_8087F0A8->mInput.fn_80124C6C(info->mUV));
+    SetPaneText_unk(&this->m1D8[this->m1CC]->mData.m10, "buttonStr", info->mButton);
+    SetPaneText_unk(&this->m1D8[this->m1CC]->mData.m10, "action_name", fn_80116FC0(0, info->mMsg));
+    SetPaneValue_unk(&this->m1E0[this->m1CC]->mData.m10, "basePos", 0, x + ofs.x);
+    SetPaneValue_unk(&this->m1E0[this->m1CC]->mData.m10, "basePos", 1, y + ofs.y);
+    SetPaneValue_unk(&this->m1E0[this->m1CC]->mData.m10, "basePos", 4, info->mZ);
+    SetPaneValue2_unk(&this->m1E0[this->m1CC]->mData.m10, "crossOn", info->mCross);
+    ((atn::D2A_Task*)this->m1E0[this->m1CC])->SetParam2_unk("btnUv", lbl_8087F0A8->mInput.fn_80124C6C(info->mUV));
+    ((atn::D2A_Task*)this->m1E0[this->m1CC])->SetParam2_unk("btnUvMask", lbl_8087F0A8->mInput.fn_80124C6C(info->mUV));
+    SetPaneText_unk(&this->m1E0[this->m1CC]->mData.m10, "buttonStr", info->mButton);
+    SetPaneText_unk(&this->m1E0[this->m1CC]->mData.m10, "action_name", fn_80116FC0(0, info->mMsg));
     if (type == 6 || type == 7) {
-        menu->m1D8[menu->m1CC]->mBlend = 0x13;
-        menu->m1E0[menu->m1CC]->mBlend = 0x13;
+        this->m1D8[this->m1CC]->mBlend = 0x13;
+        this->m1E0[this->m1CC]->mBlend = 0x13;
     } else {
-        menu->m1D8[menu->m1CC]->mBlend = 0x12;
-        menu->m1E0[menu->m1CC]->mBlend = 0x12;
+        this->m1D8[this->m1CC]->mBlend = 0x12;
+        this->m1E0[this->m1CC]->mBlend = 0x12;
     }
-    menu->m1CC++;
+    this->m1CC++;
 }
 
 // inferred: shows a confirmation message in camp_info2.d2a

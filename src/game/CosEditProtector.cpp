@@ -547,7 +547,6 @@ void CosEditProtector::vf48() {
 }
 
 extern "C" void fn_804A4930(atn::Task* task, int top, int count, int page); // inferred: scroll bar
-extern "C" void fn_804A53D4(MenuCommonTask* menu, int a, int b, const atn::D2A_DrawRect* rect, int c);
 
 // inferred: rectangle of the pane `name` of a layout (name invented)
 inline atn::D2A_DrawRect GetPaneRect_unk(atn::Task* layout, const char* name) {
@@ -583,7 +582,6 @@ inline bool HasDye_unk(int kind) {
 #include "db/CharaIdTable_unk.h"
 extern "C" CharaIdEntry_unk* fn_802091E8(int id); // inferred: character entry of a party member
 extern "C" void fn_80511ADC(atn::D2A_Task* task, CharaStatus* status, int chara, int full); // inferred: status board
-extern "C" void fn_804A5E40(MenuCommonTask* menu, int a, atn::Vector3* pos, int b);
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 // inferred: the character is not a party member (its status is its own)
 inline int IsGuest_unk(CharaTask* chara) {
@@ -1103,7 +1101,7 @@ void CosEditProtector::vf64() {
     if (fn_8050FD20() != 0 && ((NewCampTask*)m48)->m458 >= 25.0f && fn_801CF334() != 0 &&
         fn_801CF334()->mChara != 0) {
         atn::Vector3 v(0.0f, -(60.0f * MenuCommonTask::sInstance->fn_804A4280()), 0.0f);
-        fn_804A5E40(MenuCommonTask::sInstance, 0x10, &v, 0);
+        (MenuCommonTask::sInstance)->fn_804A5E40(0x10, v, 0);
     }
 }
 
@@ -1206,12 +1204,12 @@ void CosEditProtector::fn_801D3DF4() {
     case 11:
         sprintf(name, "list_cursor%d", m1BBC + 1);
         pos = GetPaneRect_unk(mBestTask, name);
-        fn_804A53D4(MenuCommonTask::sInstance, 0, 0, &pos, 0);
+        (MenuCommonTask::sInstance)->fn_804A53D4(0, 0, &pos, 0);
         break;
     case 14:
         sprintf(name, "list_cursor%d", m1BC0 + 1);
         pos = GetPaneRect_unk(mNaked, name);
-        fn_804A53D4(MenuCommonTask::sInstance, 0, 0, &pos, 0);
+        (MenuCommonTask::sInstance)->fn_804A53D4(0, 0, &pos, 0);
         break;
     }
     if (kind == 2 && entry != 0 && palette != 0 && mB8C >= 0) {

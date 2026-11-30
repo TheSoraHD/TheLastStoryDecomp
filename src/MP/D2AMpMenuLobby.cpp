@@ -34,7 +34,6 @@ extern "C" int fn_804FC010(MP::Manager2* s);              // inferred: nonzero w
 extern "C" int fn_804DE560(MP::Manager2* s, void* arg, unsigned char* ok); // inferred: ready state of the room
 extern "C" int sprintf(char* s, const char* format, ...);
 // inferred: cursor
-extern "C" void fn_804A53D4(MenuCommonTask* menu, int a, void* b, const MP::MpRect_unk* rect, int c);
 extern "C" const wchar_t* fn_804FA7C8(MP::Manager2* s, int mode, int map); // inferred: name of a map
 // inferred: list of the connected aids
 struct MpLobbyAids_unk {
@@ -1364,7 +1363,7 @@ void D2AMpMenuLobby::fn_804C1370() {
         rect.w = 2.56f;
         rect.h = 0.24f;
         rect.z = -10.0f;
-        fn_804A53D4(MenuCommonTask::sInstance, 0, 0, &rect, mD88 == 7);
+        (MenuCommonTask::sInstance)->fn_804A53D4(0, 0, &rect, mD88 == 7);
         for (int i = 0; i < 16; i++) {
             if (mDD4[i] == -1) {
                 continue;

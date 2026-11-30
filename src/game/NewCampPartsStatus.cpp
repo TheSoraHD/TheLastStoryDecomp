@@ -78,7 +78,6 @@ struct NewCampStatusSkillInfo_unk {
 };
 extern "C" NewCampStatusSkillInfo_unk* fn_8021AF50(int id);
 
-extern "C" void fn_804A5E40(MenuCommonTask* menu, int type, atn::Vector3 ofs, int id);
 extern "C" void fn_804A4AEC(atn::D2A_Task* task, CharaIdEntry_unk* item, int cols, int rows);
 
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
@@ -365,7 +364,7 @@ void NewCampPartsStatus::vf2C() {
         fn_805289A8();
         if (fn_8050FD20() && ((NewCampTask*)m48)->m11F8 != 1 && mPage >= 0 &&
             (unsigned int)mPage < (unsigned int)mSets.mSize && mSets[mPage].mSkills.mSize != 0) {
-            fn_804A5E40(MenuCommonTask::sInstance, 0xF, lbl_807C7030, 0);
+            (MenuCommonTask::sInstance)->fn_804A5E40(0xF, atn::Vector3(lbl_807C7030), 0);
         }
         break;
     case 1:
@@ -697,7 +696,7 @@ void NewCampPartsStatus::fn_80528A90() {
     mSkill = m80;
     TutorialEntry_unk* help = fn_8021F09C(mSets[mPage].mSkills.mData[mSkill].mHelp);
     if (help != 0) {
-        fn_804A5E40(MenuCommonTask::sInstance, 8, lbl_807C7030, 0);
+        (MenuCommonTask::sInstance)->fn_804A5E40(8, atn::Vector3(lbl_807C7030), 0);
     }
     if (fn_800A555C(pad, 0, 4)) {
         if (help != 0) {

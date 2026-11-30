@@ -27,7 +27,6 @@ extern "C" int fn_804FB620(MP::Manager2* s, int mode); // inferred: highest valu
 
 
 
-extern "C" void fn_804A53D4(MenuCommonTask* menu, int a, int b, const MP::MpRect_unk* rect, int c);
 
 inline atn::D2A_TextParam_unk* FindPane_unk(atn::D2A_Layout_unk* layout, const char* name) { return layout->fn_801FEC74(name); }
 
@@ -308,7 +307,7 @@ void D2AMpMenuSetRule::vf14() {
             rect.w = pos.w;
             rect.h = pos.h;
             rect.z = -10.0f;
-            fn_804A53D4(MenuCommonTask::sInstance, 0, 0, &rect, 0);
+            (MenuCommonTask::sInstance)->fn_804A53D4(0, 0, &rect, 0);
         }
         if (m78 == 2) {
             MenuCommonTask::sInstance->fn_804A3C24(lbl_8087F86C->Get_unk(m68 + 0xD6), 0);

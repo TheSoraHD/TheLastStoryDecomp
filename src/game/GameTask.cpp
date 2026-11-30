@@ -184,7 +184,6 @@ extern "C" void fn_800EFA18(int type, int map);
 extern "C" int fn_800A555C(void* obj, int a, int b);
 struct Pad_unk;
 extern "C" Pad_unk* lbl_8087EF70;
-extern "C" void fn_804A5E40(MenuCommonTask* menu, int kind, atn::Vector3* pos, int arg);
 extern "C" atn::Vector3 lbl_807C7030;
 extern "C" atn::Task* lbl_8087F440;
 extern "C" atn::RenderConfig* lbl_8087EFA8; // render settings (atn::RenderConfig)
@@ -1780,7 +1779,7 @@ void GameTask::vf10() {
                 if (m5654 > 0) {
                     m5654--;
                     atn::Vector3 pos = lbl_807C7030;
-                    fn_804A5E40(MenuCommonTask::sInstance, 7, &pos, 0);
+                    (MenuCommonTask::sInstance)->fn_804A5E40(7, pos, 0);
                     if (lbl_8087F0A8->mInput.fn_801231D0(0x28)) {
                         lbl_8087F540->fn_8047F994(0, 0);
                     }

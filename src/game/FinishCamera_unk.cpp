@@ -65,7 +65,6 @@ struct Pad_unk;
 extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
 extern "C" float fn_800A56A8(void* pad, int port, int axis, int arg); // inferred: stick axis
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-extern "C" void fn_804A5E40(MenuCommonTask* menu, int type, atn::Vector3 ofs, int id); // inferred: info window
 extern "C" void PSVECCrossProduct(const atn::Vector3* a, const atn::Vector3* b, atn::Vector3* r);
 extern "C" void PSMTXConcat(const Mtx a, const Mtx b, Mtx ab);
 extern "C" double sin(double x);
@@ -745,7 +744,7 @@ void FinishCamera_unk::fn_803792F0() {
                         } else {
                             m358 = frames - 6;
                             lbl_8087F490->m112C = 1;
-                            fn_804A5E40(MenuCommonTask::sInstance, 14, lbl_807C7030, 0);
+                            (MenuCommonTask::sInstance)->fn_804A5E40(14, atn::Vector3(lbl_807C7030), 0);
                         }
                     }
                 } else if (m358 < frames - 5) {

@@ -44,8 +44,6 @@ extern "C" int fn_80219544(int member); // inferred: character id of a party mem
 class BattleTask;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-extern "C" void fn_804A55FC(MenuCommonTask* menu, atn::Task* id, const char* name, const ShopPoint_unk* rect,
-                            int end);
 inline ShopPoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* name) {
     return layout->fn_801F4E8C(fn_800DC6B4(name));
 }
@@ -778,7 +776,7 @@ void ShopUpGrade::fn_8058D16C() {
         int line = mCursors[mTab] - mTops[mTab];
         sprintf(name, "list_cursor%d", line + 1);
         ShopPoint_unk pos = GetPanePos_unk(mListBase, name);
-        fn_804A55FC(MenuCommonTask::sInstance, mList[line], 0, &pos, 0);
+        (MenuCommonTask::sInstance)->fn_804A55FC(mList[line], 0, &pos, 0);
     }
     mSort->mFlags &= ~4;
     ShopPoint_unk pos;

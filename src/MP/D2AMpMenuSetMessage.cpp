@@ -23,7 +23,6 @@ extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" void fn_804A4738(MP::MpD2A_unk* bar, int top, int count, int visible); // inferred: scroll bar
 extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
 // inferred: cursor
-extern "C" void fn_804A53D4(MenuCommonTask* menu, int a, void* b, const MP::MpRect_unk* rect, int c);
 
 
 namespace MP {
@@ -687,7 +686,7 @@ void D2AMpMenuSetMessage::fn_804CB0B8() {
             rect.h = 0.24f;
             rect.z = -10.0f;
         }
-        fn_804A53D4(MenuCommonTask::sInstance, 0, 0, &rect, 0);
+        (MenuCommonTask::sInstance)->fn_804A53D4(0, 0, &rect, 0);
     }
 }
 

@@ -39,8 +39,6 @@ inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, floa
 
 extern "C" ItemParamEntry_unk* fn_80211480(int id);
 // inferred: party data (Inventory::instance_)
-extern "C" void fn_804A55FC(MenuCommonTask* menu, atn::Task* id, const char* name, const ShopPoint_unk* rect,
-                            int end);
 extern "C" void fn_804A39EC(ShopD2A_unk* anime, int arg1, int repeat, float frame, float speed);
 extern "C" void fn_804A3A68(ShopLayout_unk* layout, int arg1, int repeat, float frame, float speed);
 
@@ -171,7 +169,7 @@ void ShopColor::vf14() {
             char name[0x40];
             sprintf(name, "list_cursor%d", mCursor - mScrollTop + 1);
             ShopPoint_unk pos = GetPanePos_unk(mListBase, name);
-            fn_804A55FC(MenuCommonTask::sInstance, mList[mCursor - mScrollTop], 0, &pos, 0);
+            (MenuCommonTask::sInstance)->fn_804A55FC(mList[mCursor - mScrollTop], 0, &pos, 0);
         }
         break;
     case 8:
