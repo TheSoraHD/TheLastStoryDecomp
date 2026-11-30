@@ -521,7 +521,7 @@ void D2AMpMenuResult::fn_804C76EC() {
         } else {
             exp = slot->m30 + gain;
         }
-        int max = fn_80507764(&lbl_8087F610->m610, exp);
+        int max = lbl_8087F610->m610.fn_80507764(exp);
         if (exp > max) {
             int over = exp - max;
             exp = max;
@@ -558,7 +558,7 @@ void D2AMpMenuResult::fn_804C76EC() {
         D2AMpMenuRankMark::sInstance->fn_804B47E0(prev, n);
         mCC[n] = prev;
         if (lbl_8087F610->m610.GetNext_unk(prev) > 0) {
-            int base = fn_805075C4(&lbl_8087F610->m610, prev)->mExp;
+            int base = lbl_8087F610->m610.fn_805075C4(prev)->mExp;
             int next = lbl_8087F610->m610.GetNext_unk(prev);
 #define MAX_UNK(a, b) ((a) > (b) ? (a) : (b))
 #define MIN_UNK(a, b) ((a) < (b) ? (a) : (b))
@@ -606,7 +606,7 @@ void D2AMpMenuResult::fn_804C7D7C() {
             } else {
                 exp = slot->m30 + gain;
             }
-            int max = fn_80507764(&lbl_8087F610->m610, exp);
+            int max = lbl_8087F610->m610.fn_80507764(exp);
             if (exp > max) {
                 int over = exp - max;
                 exp = max;

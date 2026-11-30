@@ -437,7 +437,7 @@ MpTextEntry_unk::MpTextEntry_unk() {
 #include "MP/MpLevel_unk.h"
 
 // NONMATCHING: 98.6% - string pool offsets (see fn_805061C8) and registers of the point rows
-extern "C" void fn_80507310(MpLevelTable_unk* table, const char* data, int size) {
+void MpLevelTable_unk::fn_80507310(const char* data, int size) {
     atn::Csv csv(data, size);
     while (csv.fn_8005BBF8()) {
         const char* f = csv.fn_8005B9CC();
@@ -450,7 +450,7 @@ extern "C" void fn_80507310(MpLevelTable_unk* table, const char* data, int size)
         const char* name = csv.fn_8005B9CC();
         if (strcmp(name, "title") == 0) {
             int n = atoi(csv.fn_8005B9CC());
-            table->mLevels.Resize_unk(n, 0);
+            this->mLevels.Resize_unk(n, 0);
             int last;
             while (csv.fn_8005BBF8()) {
                 const char* f2 = csv.fn_8005B9CC();
@@ -464,22 +464,22 @@ extern "C" void fn_80507310(MpLevelTable_unk* table, const char* data, int size)
                 if (last >= n) {
                     break;
                 }
-                MpLevel_unk* e = &table->mLevels.mData[last];
+                MpLevel_unk* e = &this->mLevels.mData[last];
                 e->mRank = last;
                 e->mExp = atoi(csv.fn_8005B9CC());
                 e->m0C = atoi(csv.fn_8005B9CC());
                 e->m10 = atoi(csv.fn_8005B9CC());
             }
-            for (unsigned int i = 0; i < (unsigned int)table->mLevels.mSize; i++) {
-                MpLevel_unk* e = &table->mLevels.mData[i];
-                if (i + 1 < (unsigned int)table->mLevels.mSize) {
+            for (unsigned int i = 0; i < (unsigned int)this->mLevels.mSize; i++) {
+                MpLevel_unk* e = &this->mLevels.mData[i];
+                if (i + 1 < (unsigned int)this->mLevels.mSize) {
                     e->mNext = e[1].mExp - e->mExp;
                 } else {
                     e->mNext = 0;
                 }
             }
         } else if (strcmp(name, "point") == 0) {
-            int(*row)[3] = table->mPoints;
+            int(*row)[3] = this->mPoints;
             while (csv.fn_8005BBF8()) {
                 const char* f2 = csv.fn_8005B9CC();
                 if (f2[0] == ';') {
@@ -499,27 +499,27 @@ extern "C" void fn_80507310(MpLevelTable_unk* table, const char* data, int size)
 }
 
 // inferred: level reached with `exp` (the first one above it, else the last)
-extern "C" MpLevel_unk* fn_805075C4(MpLevelTable_unk* table, int exp) {
+MpLevel_unk* MpLevelTable_unk::fn_805075C4(int exp) {
     MpLevel_unk* e;
     unsigned int n;
-    n = table->mLevels.mSize - 1;
+    n = this->mLevels.mSize - 1;
     for (unsigned int i = 0; i < n; i++) {
         // inferred: the data pointer is reloaded every iteration (volatile read; visible where the
         // function is inlined twice in fn_80507654)
-        e = &(*(MpLevel_unk* volatile*)&table->mLevels.mData)[i];
+        e = &(*(MpLevel_unk* volatile*)&this->mLevels.mData)[i];
         if (exp < e->mExp) {
             return e;
         }
     }
-    return &table->mLevels.mData[n];
+    return &this->mLevels.mData[n];
 }
 
 // inferred: last level whose experience is not above `exp`
-extern "C" MpLevel_unk* fn_80507610(MpLevelTable_unk* table, int exp) {
+MpLevel_unk* MpLevelTable_unk::fn_80507610(int exp) {
     MpLevel_unk* found = 0;
-    unsigned int n = table->mLevels.mSize - 1;
+    unsigned int n = this->mLevels.mSize - 1;
     for (unsigned int i = 0; i < n; i++) {
-        MpLevel_unk* e = &table->mLevels.mData[i];
+        MpLevel_unk* e = &this->mLevels.mData[i];
         if (exp < e->mExp) {
             break;
         }
@@ -529,26 +529,26 @@ extern "C" MpLevel_unk* fn_80507610(MpLevelTable_unk* table, int exp) {
 }
 
 // inferred: the two experiences are in different levels
-extern "C" int fn_80507654(MpLevelTable_unk* table, int a, int b) {
-    MpLevel_unk* la = fn_805075C4(table, a);
-    MpLevel_unk* lb = fn_805075C4(table, b);
+int MpLevelTable_unk::fn_80507654(int a, int b) {
+    MpLevel_unk* la = fn_805075C4(a);
+    MpLevel_unk* lb = fn_805075C4(b);
     return la != 0 && lb != 0 && la != lb;
 }
 
 // inferred: points of a result (kind 0/1: first row, kind 2: row 5 + rank; index clamped to 0..2)
-extern "C" int fn_805076F8(MpLevelTable_unk* table, int kind, int rank, int index) {
+int MpLevelTable_unk::fn_805076F8(int kind, int rank, int index) {
     int i = (index > 0 ? index : 0) < 2 ? (index > 0 ? index : 0) : 2;
     if ((unsigned int)kind <= 1) {
-        return table->mPoints[0][i];
+        return this->mPoints[0][i];
     }
     if (kind == 2) {
-        return table->mPoints[rank + 5][i];
+        return this->mPoints[rank + 5][i];
     }
     return 0;
 }
 
 // inferred: experience clamped to 0..99999
-extern "C" int fn_80507764(MpLevelTable_unk* table, int exp) {
+int MpLevelTable_unk::fn_80507764(int exp) {
     int max = 99999;
     if ((exp > 0 ? exp : 0) >= max) {
         return max;

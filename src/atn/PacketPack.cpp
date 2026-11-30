@@ -612,7 +612,6 @@ extern "C" inline void fn_8037F688(atn::Camera* camera, float fovy) {
 extern "C" bool fn_800CB58C(atn::SoundRef* sound);
 extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int detach);
 extern "C" void fn_80506D94(void* obj, void* data, int size);
-extern "C" void fn_80507310(void* obj, void* data, int size);
 extern "C" void fn_804F60E0(int result, atn::net::NetRankData_unk* data);
 extern "C" void fn_8050E618(int kind);
 extern "C" int fn_804F7EC8(void* data, int size);
@@ -1683,7 +1682,7 @@ void MP::Manager2::vf10() {
             size = mgr->m2B68.fn_8047059C();
             fn_80506D94(&mgr->m2A50, mgr->m2B68.fn_80470580(), size);
             size = mgr->m2B50.fn_8047059C();
-            fn_80507310(&mgr->m610, mgr->m2B50.fn_80470580(), size);
+            mgr->m610.fn_80507310((const char*)mgr->m2B50.fn_80470580(), size);
             mgr->m2B58.fn_80473F88();
             mgr->m2B60.fn_80473F88();
             mgr->m2B68.fn_80473F88();
@@ -4542,8 +4541,6 @@ template void MslSort_unk<PPPlayer_unk*, PPScoreLess_unk>(PPPlayer_unk*, PPPlaye
 extern "C" int fn_804E4C34(PPManager2_unk* mgr);
 extern "C" int fn_804E4C5C(const PPManager2_unk* mgr);
 extern "C" int fn_804E4A60(PPManager2_unk* mgr, PPPlayer_unk* player);
-extern "C" int fn_805076F8(void* table, int mode, int value, int arg);
-extern "C" int fn_80507654(MpLevelTable_unk* table, int exp, int next); // inferred: nonzero on a level up
 extern "C" bool fn_80206B9C(int code);                                 // inferred: whether an item code is a weapon
 extern "C" int fn_8020EF04(int code);                                 // inferred: whether an item code is equipment
 // inferred: experience in the online play (a word of the data saved by the game); name invented
@@ -4599,17 +4596,17 @@ extern "C" void fn_804E448C(PPManager2_unk* mgr) {
     mgr->m2B80.m04 = result;
     mgr->m2B80.m6AEC = rank;
     mgr->m2B80.m6AF0 = fn_804E4A60(mgr, own);
-    mgr->m2B80.m6AFC = fn_805076F8(&mgr->m610, mgr->mMode, mgr->m55C, mgr->m2B80.m6AF0);
+    mgr->m2B80.m6AFC = mgr->m610.fn_805076F8(mgr->mMode, mgr->m55C, mgr->m2B80.m6AF0);
     int exp0 = PPExp_unk(list);
     mgr->m2B80.m6B00 = exp0 + mgr->m2B80.m6AFC;
-    mgr->m2B80.m6B08 = fn_80507654(&mgr->m610, PPExp_unk(list), mgr->m2B80.m6B00);
+    mgr->m2B80.m6B08 = mgr->m610.fn_80507654(PPExp_unk(list), mgr->m2B80.m6B00);
     if (mgr->m2B80.m6B08 != 0) {
-        MpLevel_unk* level = fn_805075C4(&mgr->m610, mgr->m2B80.m6B00);
+        MpLevel_unk* level = mgr->m610.fn_805075C4(mgr->m2B80.m6B00);
         mgr->m2B80.m6B0C = level->m0C;
         mgr->m2B80.m6B10 = level->m10;
     }
-    mgr->m2B80.m6B04 = (int)fn_805075C4(&mgr->m610, mgr->m2B80.m6B00);
-    int max = fn_80507764(&mgr->m610, mgr->m2B80.m6B00);
+    mgr->m2B80.m6B04 = (int)mgr->m610.fn_805075C4(mgr->m2B80.m6B00);
+    int max = mgr->m610.fn_80507764(mgr->m2B80.m6B00);
     if (mgr->m2B80.m6B00 > max) {
         int over = mgr->m2B80.m6B00 - max;
         mgr->m2B80.m6B00 = max;
@@ -4784,14 +4781,13 @@ extern "C" int fn_804E4C5C(const PPManager2_unk* mgr) {
 }
 
 extern "C" int fn_804E4A60(PPManager2_unk* mgr, PPPlayer_unk* player);
-extern "C" int fn_805076F8(void* table, int mode, int value, int arg);
 
 // inferred: value of a player (m2B80.m6AFC for the players marked m30)
 extern "C" int fn_804E4D70(PPManager2_unk* mgr, PPPlayer_unk* player) {
     if (player != 0 && player->mFlags.m30) {
         return mgr->m2B80.m6AFC;
     }
-    return fn_805076F8(&mgr->m610, mgr->mMode, mgr->m55C, fn_804E4A60(mgr, player));
+    return mgr->m610.fn_805076F8(mgr->mMode, mgr->m55C, fn_804E4A60(mgr, player));
 }
 
 // inferred: enters the ranking (state 35, or 37 when mode is not 1); not in local play
@@ -9673,7 +9669,7 @@ extern "C" const wchar_t* fn_804FA7C8(PPManager2_unk* mgr, int kind, int value) 
 
 // inferred: name of the level of an experience
 extern "C" const wchar_t* fn_804FA88C(PPManager2_unk* mgr, int exp) {
-    MpLevel_unk* level = fn_805075C4(&mgr->m610, exp);
+    MpLevel_unk* level = mgr->m610.fn_805075C4(exp);
     if (level != 0) {
         return lbl_8087F86C->Get_unk(level->mRank);
     }
@@ -9682,7 +9678,7 @@ extern "C" const wchar_t* fn_804FA88C(PPManager2_unk* mgr, int exp) {
 
 // inferred: title of the level of an experience
 extern "C" const wchar_t* fn_804FA8E8(PPManager2_unk* mgr, int exp) {
-    MpLevel_unk* level = fn_805075C4(&mgr->m610, exp);
+    MpLevel_unk* level = mgr->m610.fn_805075C4(exp);
     if (level != 0) {
         return lbl_8087F86C->Get_unk(level->mRank + 0x15);
     }
