@@ -244,13 +244,13 @@ void NewNodePoses_unk() {
 // order of m20C and m210)
 ModelBase::ModelBase(unsigned int flags)
     : mFlags(flags), m40(1.0f, 1.0f, 1.0f, 1.0f), m50(0), m54(1.0f), m58(0), m5C(0), m94(6), m98(0.0f), m134(0),
-      m138(0), m14C(1.0f), m150(1.0f), m154(0.0f), m158(1.0f), m15C(0), m160(0), m1DC(0), m1E0(0), m1F0(0), m1F4(0),
-      m1F8(0), m1FC(0), m208(0), m20C_31_24(0), m20C_23_16(1), m20C_15_8(0), m20C_7(0), mFlag6_unk(1), mFlag5_unk(0),
+      m138(0), m14C(1.0f), m150(1.0f), m154(0.0f), m158(1.0f), m15C(0), m160(0), m1DC(0), m1E0(0), mCallback(),
+      m208(0), m20C_31_24(0), m20C_23_16(1), m20C_15_8(0), m20C_7(0), mFlag6_unk(1), mFlag5_unk(0),
       mFlag4_unk(0), mFlag3_unk(0), mFlag2_unk(0), mFlag1_unk(0), m20C_0(0) {
-    m9C.x = 0.0f;
-    m9C.y = 0.0f;
-    m9C.z = 0.0f;
-    mA8 = 0.0f;
+    mSphere.mCenter.x = 0.0f;
+    mSphere.mCenter.y = 0.0f;
+    mSphere.mCenter.z = 0.0f;
+    mSphere.mRadius = 0.0f;
     mAC = 1.0f;
     mB0 = -1;
     mB4 = -1;
@@ -784,8 +784,8 @@ void ModelBase::fn_8008C950() {
     }
     m90 = fn_80476130(&lod->mHandle);
     res = (Res_unk*)lod->m08;
-    m9C = (res->GetMax_unk() + res->GetMin_unk()) * 0.5f;
-    mA8 = (res->GetMax_unk() - res->GetMin_unk()).Length_unk() * 0.5f;
+    mSphere.mCenter = (res->GetMax_unk() + res->GetMin_unk()) * 0.5f;
+    mSphere.mRadius = (res->GetMax_unk() - res->GetMin_unk()).Length_unk() * 0.5f;
     CalcMatrixStack(0, ModelNodeCallback_unk());
 }
 
@@ -1126,7 +1126,7 @@ void ModelBase::fn_8008E818(RenderManager* view) {
         matRemap = &m15C->m08[m50];
     }
     Sphere sphere = GetModel_unk()->fn_80094F98();
-    DrawCallback_unk cb = *(DrawCallback_unk*)&m1F0;
+    DrawCallback_unk cb = mCallback;
     DrawEntry_unk entry(&lod->mHandle, (Mtx*)mtx, (Mtx*)m58, (int)mtx->mNodes.mData, (DrawColor_unk*)&m40,
                         (DrawMaterials_unk*)mats, (DrawRemap_unk*)matRemap, &sphere, remap, mFlags,
                         m1DC != 0 ? m1DC : RenderManager::instance_->mScene,
@@ -2328,11 +2328,11 @@ Model::Sphere_unk Model::fn_80094F98() {
         }
     }
     float scale = m54 * mAC;
-    Vector3 center = m9C;
+    Vector3 center = mSphere.mCenter;
     PSMTXMultVec(mtx.m, &center, &center);
     Sphere_unk sphere;
     sphere.mCenter = center;
-    sphere.mRadius = mA8 * scale;
+    sphere.mRadius = mSphere.mRadius * scale;
     return sphere;
 }
 
@@ -2428,12 +2428,12 @@ void Model::fn_80095D44(int node, int parent) {
     mB4 = parent;
     if (node >= 0) {
         if (parent >= 0) {
-            m9C -= (((const Matrix3x4*)GetNodeMtx_unk(node))->GetTrans_unk() +
+            mSphere.mCenter -= (((const Matrix3x4*)GetNodeMtx_unk(node))->GetTrans_unk() +
                     ((const Matrix3x4*)GetNodeMtx_unk(parent))->GetTrans_unk()) *
                        0.5f -
                    mMtx.GetTrans_unk();
         } else {
-            m9C -= ((const Matrix3x4*)GetNodeMtx_unk(node))->GetTrans_unk() - mMtx.GetTrans_unk();
+            mSphere.mCenter -= ((const Matrix3x4*)GetNodeMtx_unk(node))->GetTrans_unk() - mMtx.GetTrans_unk();
         }
     }
 }

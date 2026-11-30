@@ -15,8 +15,8 @@ extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 extern "C" atn::Matrix3x4 lbl_807C7060; // inferred: identity matrix
 extern "C" char lbl_807C88A0[0x40];     // inferred: name buffer
-extern "C" InstData_unk* fn_8009F788(const char* name); // inferred: finds or loads a building model
-extern "C" int fn_8009FFCC(InstData_unk* data);         // inferred: nonzero while loading
+extern "C" MapModelCache_unk* fn_8009F788(const char* name); // inferred: finds or loads a building model
+extern "C" int fn_8009FFCC(MapModelCache_unk* data);         // inferred: nonzero while loading
 extern "C" GameConfig_unk* lbl_8087F0A8;
 #include "atn/ColliManager_unk.h"
 extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
@@ -84,7 +84,7 @@ GimmickCommon* Lemon::fn_8041537C(atn::Task* parent, GimmickDesc_unk* desc) {
 }
 
 // inferred: model of a gimmick id (name invented)
-static InstData_unk* GetData_unk(int id) {
+static MapModelCache_unk* GetData_unk(int id) {
     sprintf(lbl_807C88A0, "gm%03d_%03d.building", id / 1000, id % 1000);
     return fn_8009F788(lbl_807C88A0);
 }
@@ -93,7 +93,7 @@ Lemon::Lemon(atn::Task* parent, int id, int arg)
     : GimmickCommon(parent, id, arg), mInst(GetData_unk(id)), mVel(0.0f, 0.0f, 0.0f), mRadius(3.0f), mBounce(0.3f),
       mFriction(0.8f), m194(0), m198(-1) {
     m54 = 0;
-    mInst.mData->mModel.mScale = 2.0f;
+    mInst.mData->mModel.mAC = 2.0f;
 }
 
 Lemon::~Lemon() {}

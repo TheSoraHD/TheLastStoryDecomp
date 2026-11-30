@@ -2,8 +2,8 @@
 // created with new(0xC)); names invented.
 #include "game/MapInstance_unk.h"
 
-extern "C" InstData_unk* fn_8009F788(const char* path); // inferred: instance data of a model file
-extern "C" int fn_8009FFCC(InstData_unk* data);          // inferred: nonzero while loading
+extern "C" MapModelCache_unk* fn_8009F788(const char* path); // inferred: instance data of a model file
+extern "C" int fn_8009FFCC(MapModelCache_unk* data);          // inferred: nonzero while loading
 extern "C" unsigned int fn_800DC6B4(const char* str);    // inferred: hash of a name
 extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);

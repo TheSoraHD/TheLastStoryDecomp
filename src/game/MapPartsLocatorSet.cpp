@@ -225,7 +225,7 @@ void MapPartsLocatorSet::vf14() {
 atn::AABB_unk MapPartsLocatorSet::vf24(atn::AABBTree* tree) {
     atn::AABB_unk box = MapPartsBase::vf24(tree);
     for (unsigned int i = 0; i < (unsigned int)mInstances.mSize; i++) {
-        atn::ModelBase::Res_unk* res = ((atn::ModelBase*)&mInstances.mData[i]->mInst.mData->mModel)->GetRes_unk(); // inferred: InstModel_unk is a view of the model
+        atn::ModelBase::Res_unk* res = mInstances.mData[i]->mInst.mData->mModel.GetRes_unk();
         if (res != 0) {
             atn::AABB_unk local(res->mMin, res->mMax);
             box = box.Merge_unk(TransformBox_unk(mInstances.mData[i]->mInst.mMtx.m, &local));

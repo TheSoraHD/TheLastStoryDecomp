@@ -17,8 +17,8 @@ extern "C" int strcmp(const char* a, const char* b);
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" double sin(double x);
 extern "C" double cos(double x);
-extern "C" InstData_unk* fn_8009F788(const char* name); // inferred: finds or loads a building model
-extern "C" int fn_8009FFCC(InstData_unk* data);         // inferred: nonzero while loading
+extern "C" MapModelCache_unk* fn_8009F788(const char* name); // inferred: finds or loads a building model
+extern "C" int fn_8009FFCC(MapModelCache_unk* data);         // inferred: nonzero while loading
 extern "C" char lbl_8087D710[2]; // inferred: " " (field separators of the tab CSV)
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: hash of a name (as atn/MapModelCache_unk.h)
@@ -459,15 +459,15 @@ void SwingObject::fn_803FFC50() {
 }
 } // namespace gmk
 
-// inferred: model of the building data (InstData_unk is an entry of the map model cache)
-inline atn::Model* GetInstModel_unk(InstData_unk* data) {
+// inferred: model of the building data (MapModelCache_unk is an entry of the map model cache)
+inline atn::Model* GetInstModel_unk(MapModelCache_unk* data) {
     return ((MapModelCache_unk*)data)->mModel.GetModel_unk();
 }
 
 static char sSwingPath_unk[0x100]; // inferred: path buffer of the swinging map parts (0x807C8770)
 
 // inferred: model of a swinging map part: the .gmk path is also the name of its building model
-static InstData_unk* GetSwingData_unk(int id) {
+static MapModelCache_unk* GetSwingData_unk(int id) {
     SwingPath_unk(sSwingPath_unk, id);
     return fn_8009F788(sSwingPath_unk);
 }

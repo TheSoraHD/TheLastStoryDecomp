@@ -26,8 +26,8 @@ extern "C" void PSMTXRotRad(Mtx m, char axis, float rad);
 extern "C" void PSMTXConcat(const Mtx a, const Mtx b, Mtx ab);
 extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 extern "C" void PSMTXMultVec(const Mtx m, const atn::Vector3* src, atn::Vector3* dst);
-extern "C" InstData_unk* fn_8009F788(const char* name); // inferred: finds or loads a building model
-extern "C" int fn_8009FFCC(InstData_unk* data);         // inferred: nonzero while loading
+extern "C" MapModelCache_unk* fn_8009F788(const char* name); // inferred: finds or loads a building model
+extern "C" int fn_8009FFCC(MapModelCache_unk* data);         // inferred: nonzero while loading
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;      // inferred: player manager
 extern "C" GameConfig_unk* lbl_8087F0A8;
 // inferred: debug menu
