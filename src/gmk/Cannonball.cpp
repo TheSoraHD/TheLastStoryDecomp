@@ -91,9 +91,6 @@ extern "C" inline GameConfig_unk* fn_800F52F8() {
     return lbl_8087F0A8;
 }
 // inferred: gravity per frame
-extern "C" inline float fn_802F0998(GameConfig_unk* settings) {
-    return -98.1f / (float)(settings->m030 * settings->m030);
-}
 // inferred: collision world and its tests
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
@@ -374,7 +371,7 @@ void Cannonball::vf10() {
         m6C = mModel.fn_80266154()->GetTrans_unk();
     } else {
         if (m54 == 3) {
-            mFallSpeed += fn_802F0998(fn_800F52F8());
+            mFallSpeed += (fn_800F52F8())->fn_802F0998();
             m6C.y += mFallSpeed;
             atn::Vector3 from(m6C);
             from.y += 10.0f;
@@ -386,7 +383,7 @@ void Cannonball::vf10() {
             }
         } else if (m54 == 5) {
             atn::Vector3 from(m6C);
-            mVel.y += fn_802F0998(fn_800F52F8());
+            mVel.y += (fn_800F52F8())->fn_802F0998();
             from -= mVel;
             m6C += mVel;
             atn::Vector3 unused;
@@ -421,7 +418,7 @@ void Cannonball::vf10() {
         } else if (m54 == 6) {
             atn::Vector3 prev(m6C);
             m6C += mVel;
-            mVel.y += 1.5f * fn_802F0998(fn_800F52F8());
+            mVel.y += 1.5f * (fn_800F52F8())->fn_802F0998();
             m78 = mVel.GetNormalize().ToRotation_unk();
             m78.x += 1.5707964f;
         } else if (m54 == 7) {
@@ -550,7 +547,7 @@ int Cannonball::vf40(GimmickMsg_unk* msg) {
         float speed = 5.0f;
         float t = mag / speed;
         float dy = m6C.y - mTarget.y;
-        float vy = t * (-0.5f * fn_802F0998(fn_800F52F8())) - dy / t;
+        float vy = t * (-0.5f * (fn_800F52F8())->fn_802F0998()) - dy / t;
         PSVECNormalize(&d, &d);
         d.x *= speed;
         d.y = vy;
@@ -568,7 +565,7 @@ int Cannonball::vf40(GimmickMsg_unk* msg) {
         mTarget = msg->mVec;
         float frames = (float)mTimer;
         mVel = VelTo_unk(mTarget - m6C, frames);
-        float g = fn_802F0998(fn_800F52F8());
+        float g = (fn_800F52F8())->fn_802F0998();
         mVel.y -= 0.5f * (frames * (1.5f * g));
         fn_800C344C(sSe[2], &m6C, 0, -1, 1.0f);
         break;

@@ -260,6 +260,7 @@ struct PlayerConfig_unk {
 struct HateConfig_unk; // inferred: view of the hate parameters (game/BattleTask.cpp)
 class GameConfig_unk {
 public:
+    float fn_802F0998() const { return -98.1f / (float)(m030 * m030); } // inferred: weak copy 0x802F0998
     HateConfig_unk* fn_800F8098() { return (HateConfig_unk*)&mTargetedNumDefault; } // inferred: weak copy 0x800F8098
     PlayerConfig_unk* fn_801231B0();
     static void fn_80185AD4(); // inferred: creates the instance

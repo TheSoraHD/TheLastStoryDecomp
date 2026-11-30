@@ -1,3 +1,4 @@
+#include "game/GameConfig_unk.h"
 #include "game/EnemyManager.h"
 #include "atn/SoundManager.h"
 #include "atn/EffectManager.h"
@@ -22,8 +23,8 @@ extern "C" char lbl_8087D710[2]; // inferred: field separators of the tab CSV
 extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: skill data
 
 // inferred: frame time (class unknown)
-extern "C" void* fn_800F52F8();
-extern "C" float fn_802F0998(void* settings); ColliManager_unk* fn_801404F8();
+extern "C" GameConfig_unk* fn_800F52F8();
+ColliManager_unk* fn_801404F8();
 extern "C" int fn_801A03F4(atn::ColliBase* obj); // inferred: the hit object is a character (chr/ControlStickByQuark.cpp)
 extern "C" float fn_801A03E8(const atn::Vector3* a, const atn::Vector3* b); // inferred: dot product
 // inferred: effect manager (class unknown)
@@ -231,7 +232,7 @@ void FlamingArrow::vf10() {
     }
     for (unsigned int i = 0; i < 8; i++) {
         if (mArrows[i].mState == 1) {
-            mArrows[i].mVel.y += fn_802F0998(fn_800F52F8());
+            mArrows[i].mVel.y += (fn_800F52F8())->fn_802F0998();
             atn::Vector3 from(mArrows[i].mPos);
             atn::Vector3 to = mArrows[i].mPos + mArrows[i].mVel;
             atn::ColliResult_unk result;
@@ -326,7 +327,7 @@ void FlamingArrow::vf10() {
         dir.y = 0.0f;
         float time = dir.Length_unk() / speed;
         float height = mDesc->mPos.y - target.y;
-        float vy = time * (-0.5f * fn_802F0998(fn_800F52F8())) - height / time;
+        float vy = time * (-0.5f * (fn_800F52F8())->fn_802F0998()) - height / time;
         dir.Normalize_unk();
         dir *= speed;
         dir.y = vy;

@@ -25,8 +25,10 @@ def main():
         glob.glob('include/**/*.h', recursive=True)
     texts = {f: open(f, encoding='utf-8', errors='surrogateescape').read() for f in files}
     members = []
+    names_of = {}
     for name in names:
         bodies = set()
+        consts = set()
         ret = None
         for f, s in texts.items():
             for m in find_defs(s, name):
@@ -39,10 +41,21 @@ def main():
                 x = pm.group(1)
                 body = re.sub(r'\b' + x + r'\b', 'this', m.group(3))
                 body = re.sub(r'\bthis->', '', body)
-                bodies.add((ret, body.strip(), plist[0].startswith('const '), ', '.join(plist[1:])))
+                # the other parameters keep the names of the first copy (copies differ in the names)
+                rest = plist[1:]
+                for i, r in enumerate(rest):
+                    nm = re.search(r'(\w+)$', r).group(1)
+                    if i < len(names_of.setdefault(name, [])):
+                        body = re.sub(r'\b' + nm + r'\b', names_of[name][i], body)
+                        rest[i] = r[:len(r) - len(nm)] + names_of[name][i]
+                    else:
+                        names_of[name].append(nm)
+                consts.add(plist[0].startswith('const '))
+                bodies.add((ret, body.strip(), ', '.join(rest)))
         if len(bodies) != 1:
             print('bodies differ or none', name, bodies); return 1
-        ret, body, const, rest = bodies.pop()
+        ret, body, rest = bodies.pop()
+        const = True in consts  # a const member also serves the copies without const
         if '\n' in body:
             members.append('    // inferred: weak copy 0x%s\n    %s %s(%s)%s {\n        %s\n    }\n' % (
                 name[3:], ret, name, rest, ' const' if const else '',
@@ -54,7 +67,7 @@ def main():
             s = texts[f]
             for m in reversed(find_defs(s, name)):
                 s = s[:m.start()] + s[m.end():]
-            s = re.sub(r'^(?:extern "C" )?(?!\s)(?!return)[^\n;{}()=]*\b' + name + r'\([^()]*\);[^\n]*\n', '', s, flags=re.M)
+            s = re.sub(r'^(?:extern "C" )?(?!\s)(?!return)[^\n;{}()=]*\b' + name + r'\([^()]*\);[ \t]*(?://[^\n]*)?\n', '', s, flags=re.M)
             s = rewrite_calls(s, name)
             texts[f] = s
     h = texts[hdr]

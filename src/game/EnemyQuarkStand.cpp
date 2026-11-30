@@ -116,7 +116,6 @@ extern "C" PlayerManager* fn_8000D9E8();
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager                  // inferred: player manager
 // inferred: more weak copies of small inline helpers called out of line by vf10 (names kept)
 extern "C" float fn_8029F3AC(CharaStatus* status);               // inferred: hit point ratio
-extern "C" void fn_80265804(CharaStatus* status, float value);   // inferred: m128 = value
 extern "C" CharaTask* fn_802A36B0(CharaManager<PlayerTask>* mgr); // inferred: first player
 extern "C" CharaTask* fn_802A4094(CharaTask* chara);             // inferred: next player
 extern "C" int fn_80267B28(CharaTask* chara);                    // inferred: returns m560
@@ -375,11 +374,11 @@ void EnemyQuarkStand::vf10() {
         m15CC = 0;
     }
     if (m15CC > 1) {
-        fn_80265804(&mStatus, 1.2f);
+        mStatus.fn_80265804(1.2f);
     } else if (m15CC > 0) {
-        fn_80265804(&mStatus, 0.7f);
+        mStatus.fn_80265804(0.7f);
     } else {
-        fn_80265804(&mStatus, 0.0f);
+        mStatus.fn_80265804(0.0f);
     }
     CharaTask* leader = fn_8000D9E8()->GetHead_unk();
     if (m1808 == 0 && leader->fn_8013C38C()->y >= 25.0f) {

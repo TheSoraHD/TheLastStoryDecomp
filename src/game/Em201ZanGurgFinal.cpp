@@ -70,9 +70,6 @@ extern "C" int fn_80219558(int id); // inferred: party member kind of a characte
 extern "C" inline void fn_802657FC(CharaTask* chara, int state) {
     chara->m58C = state;
 }
-extern "C" inline void fn_80265804(CharaStatus* status, float value) {
-    status->m2FC = value;
-}
 // inferred: plays an effect on the model (name invented)
 extern "C" inline void fn_8026607C(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, int arg) {
     atn::Vector3 pos;
@@ -571,7 +568,7 @@ int Em201ZanGurgFinal::vf0C() {
         m58C = 0;
         fn_8016E970(2);
         fn_8026580C();
-        fn_80265804(&mStatus, 1.0f);
+        mStatus.fn_80265804(1.0f);
         if (m1438 != 0) {
             m1438->fn_800D246C(0);
             m1438->mFlags |= 4;
@@ -663,9 +660,9 @@ void Em201ZanGurgFinal::vf10() {
             fn_80121F00()->fn_80370AE4(0xE9, 3);
         }
         if (m1634 != 0) {
-            fn_80265804(&mStatus, 1.0f);
+            mStatus.fn_80265804(1.0f);
         } else {
-            fn_80265804(&mStatus, 0.0f);
+            mStatus.fn_80265804(0.0f);
         }
     }
     fn_80121F00()->fn_80370320(0x396, 0, 0);

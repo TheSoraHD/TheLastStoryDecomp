@@ -289,9 +289,6 @@ extern "C" inline void fn_8028CFB8(GameCamera* input, int frames, float a, float
 // inferred: hit points ratio (weak copy 0x8029F3AC of game/Em203GreaterDaemonRedMp.cpp; declared without
 // a body: its constants are in the pool of that unit)
 extern "C" float fn_8029F3AC(CharaStatus* status);
-extern "C" inline void fn_80265804(CharaStatus* status, float rate) {
-    status->m2FC = rate;
-}
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
 // inferred: size of a vector (weak copy 0x800E0AA8 of atn/WordWrap_unk.cpp) and element i (weak copy
@@ -425,11 +422,11 @@ void EnemyQuarkSecond::vf10() {
         m1558 = 0;
     }
     if (m1558 > 1) {
-        fn_80265804(&mStatus, 1.2f);
+        mStatus.fn_80265804(1.2f);
     } else if (m1558 > 0) {
-        fn_80265804(&mStatus, 0.7f);
+        mStatus.fn_80265804(0.7f);
     } else {
-        fn_80265804(&mStatus, 0.0f);
+        mStatus.fn_80265804(0.0f);
     }
     if (m14BC == 1 && m14C4->GetStatus_unk()->m228 >= 1.0f) {
         if (m14C8 != 0) {

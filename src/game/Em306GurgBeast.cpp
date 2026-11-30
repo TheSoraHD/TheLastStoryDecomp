@@ -48,9 +48,6 @@ extern "C" inline void fn_802F0964(BattleTask* mgr, CharaTask* owner, HitInfo_un
 extern "C" inline atn::RenderConfig* fn_802F0990() {
     return lbl_8087EFA8;
 }
-extern "C" inline float fn_802F0998(const GameConfig_unk* settings) {
-    return -98.1f / (float)(settings->m030 * settings->m030);
-}
 
 struct Pad_unk;
 extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
@@ -752,7 +749,7 @@ void Em306GurgBeast::vf108() {
             mPos -= m5A4;
             mPos.y -= m620;
             if ((result.m3C & 1) != 1) {
-                m14D8.y += fn_802F0998(fn_800F52F8());
+                m14D8.y += (fn_800F52F8())->fn_802F0998();
             } else {
                 m14D8.y = 0.0f;
             }
