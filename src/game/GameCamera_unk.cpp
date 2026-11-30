@@ -27,6 +27,7 @@
 #include "atn/Csv.h"
 #include "atn/GraphicsDevice.h"
 #include "atn/Lerp_unk.h"
+#include "game/SkillEffectManager.h"
 
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 extern "C" GameConfig_unk* lbl_8087F0A8;
@@ -3883,17 +3884,6 @@ void GameCamera::fn_803903E0(const atn::Vector3* target, float angle, int arg) {
 
 // ---- fn_80390A88: free camera of the tactical view ----
 extern "C" int fn_800A55D4(void* pad, int port, int button); // inferred: button held
-// inferred: parts of TacView not declared in game/TacView.h (names invented): the object aimed at by the cursor
-// keeps its position at 0x10, and m15AC is a task with a state at 0x48
-struct TacViewTargetPos_unk {
-    unsigned char m00[0x10];
-    atn::Vector3 m10;
-};
-struct TacViewTask_unk {
-    int IsIdle_unk() const { return m48 == 0; }
-    unsigned char m00[0x48];
-    int m48;
-};
 
 // inferred: normalizes `v` unless it is (almost) zero
 static inline void SafeNormalize_unk(atn::Vector3* v) {
@@ -4017,7 +4007,7 @@ void GameCamera::fn_80390A88() {
                 if (lbl_8087F9F8 != 0 && lbl_8087F9F8->m15AC != 0) {
                     sub = true;
                 }
-                if (sub && !((TacViewTask_unk*)lbl_8087F9F8->m15AC)->IsIdle_unk()) {
+                if (sub && !((CharaTask*)lbl_8087F9F8->m15AC)->IsPlayer()) {
                     aimed = true;
                 }
                 int floor = aimed ? lbl_8087F9F8->mAim.mPos.y : m8BC.y;
@@ -4068,7 +4058,7 @@ void GameCamera::fn_80390A88() {
     } else if (lbl_8087F9F8->m48.mState == 0) {
         m8A4 += (lbl_8087F9F8->m48.m04->GetTacViewPosition() - m8A4) * 0.2f;
     } else if (lbl_8087F9F8->m48.mState == 1) {
-        m8A4 += (((TacViewTargetPos_unk*)lbl_8087F9F8->m48.mTarget)->m10 - m8A4) * 0.2f;
+        m8A4 += (lbl_8087F9F8->m48.mTarget->m10 - m8A4) * 0.2f;
     }
     float turn = 0.0f;
     if (fn_800A58D0(lbl_8087EF70, 0)) {
