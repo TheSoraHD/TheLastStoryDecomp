@@ -2,6 +2,7 @@
 // ColliSphere, ColliCapsule, ColliBox, ColliObject and ColliTree). The file name is inferred from
 // the engine files atn_<name>.cpp, which are linked in alphabetical order.
 #include "atn/ColliBase.h"
+#include "atn/ColliManager_unk.h"
 #include "atn/ColliData_unk.h"
 #include "atn/Camera_unk.h"
 #include "atn/RenderManager.h"
@@ -15,8 +16,6 @@ extern "C" void GXBegin(int type, int fmt, unsigned short n);
 // inferred: collision manager (atn/ColliBaseFunc_unk.cpp): lists of the shapes
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" int fn_8004CB70(ColliManager_unk* mgr, atn::ColliBase* colli);  // inferred: adds a shape
-extern "C" void fn_8004CBB0(ColliManager_unk* mgr, atn::ColliBase* colli); // inferred: removes a shape
 
 // inferred: debug drawing (atn::DrawHelper, lbl_8087EEB0)
 // inferred: queue the drawing of a collision object/tree (DrawHelper::ComDrawColliObject/Tree)
@@ -85,13 +84,13 @@ ColliBase::ColliBase(int type)
     : m04(type), mFlags(0), m0C(0), m10(-1), m14(-1), m18(-1), m1C(0), m20(0), m24(0) {
     memset(m28, 0, sizeof(m28));
     if (lbl_8087EE98 != 0) {
-        fn_8004CB70(lbl_8087EE98, this);
+        lbl_8087EE98->fn_8004CB70(this);
     }
 }
 
 ColliBase::~ColliBase() {
     if (lbl_8087EE98 != 0) {
-        fn_8004CBB0(lbl_8087EE98, this);
+        lbl_8087EE98->fn_8004CBB0(this);
     }
 }
 

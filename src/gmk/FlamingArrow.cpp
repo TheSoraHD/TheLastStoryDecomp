@@ -1,4 +1,5 @@
 #include "atn/SoundManager.h"
+#include "atn/ColliManager_unk.h"
 #include "game/GameTask.h"
 #include "gmk/FlamingArrow.h"
 #include "atn/Csv.h"
@@ -20,9 +21,7 @@ extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: skill data
 
 // inferred: frame time (class unknown)
 extern "C" void* fn_800F52F8();
-extern "C" float fn_802F0998(void* settings); void* fn_801404F8();
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
+extern "C" float fn_802F0998(void* settings); ColliManager_unk* fn_801404F8();
 extern "C" int fn_801A03F4(atn::ColliBase* obj); // inferred: the hit object is a character (chr/ControlStickByQuark.cpp)
 extern "C" float fn_801A03E8(const atn::Vector3* a, const atn::Vector3* b); // inferred: dot product
 // inferred: effect manager (class unknown)
@@ -236,7 +235,7 @@ void FlamingArrow::vf10() {
             atn::Vector3 from(mArrows[i].mPos);
             atn::Vector3 to = mArrows[i].mPos + mArrows[i].mVel;
             atn::ColliResult_unk result;
-            if (fn_8004ED34(fn_801404F8(), &result, &from, &to, 0x80000004, 0, 0) != 0) {
+            if ((fn_801404F8())->fn_8004ED34(&result, &from, &to, 0x80000004, 0, 0) != 0) {
                 mArrows[i].mPos = result.m04;
                 mArrows[i].mState = 2;
                 mArrows[i].mModel.fn_80097C08(0, 0, 0, 1, 1, 1.0f, 0.1f);

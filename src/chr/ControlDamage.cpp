@@ -1,6 +1,7 @@
 // Hit reactions: damage, guard, dodge, knockdown and getting up, revival, falling to death, guard
 // broken and the reaction of the enemies (ControlDamageLastOne).
 #include "atn/RenderSetting_unk.h"
+#include "atn/ColliManager_unk.h"
 #include "MP/Manager2.h"
 #include "chr/ControlDamage.h"
 #include "atn/EffectSystem_unk.h"
@@ -30,11 +31,9 @@ extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
 // inferred: collision world (out-of-line copy 0x801404F8 in game/CharaTask.cpp)
-inline void* fn_801404F8() {
+inline ColliManager_unk* fn_801404F8() {
     return lbl_8087EE98;
 }
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
 extern "C" std::string fn_8006B174(const std::string& path); // inferred: file name of a path
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" void PSVECNormalize(const atn::Vector3* src, atn::Vector3* dst);
@@ -328,7 +327,7 @@ int ControlKnockdown::vf0C() {
             PSMTXMultVec(mtx, &to, &to);
             to += from;
             atn::ColliResult_unk res;
-            if (fn_8004ED34(fn_801404F8(), &res, &from, &to, mChara->fn_80179D44() | 0x80000000, 0, 0)) {
+            if ((fn_801404F8())->fn_8004ED34(&res, &from, &to, mChara->fn_80179D44() | 0x80000000, 0, 0)) {
                 atn::ColliBase* colli = (atn::ColliBase*)res.m38;
                 if ((colli->mFlags & 8) == 8 && m20) {
                     GimmickCommon* gimmick = (GimmickCommon*)colli->m0C;
@@ -370,7 +369,7 @@ int ControlKnockdown::vf0C() {
             atn::Vector3 to = mChara->mPos;
             from.y += 3.0f;
             to.y -= 3.0f;
-            if (fn_8004ED34(fn_801404F8(), 0, &from, &to, mChara->fn_80179D44() | 0x80000000, 0, 0)) {
+            if ((fn_801404F8())->fn_8004ED34(0, &from, &to, mChara->fn_80179D44() | 0x80000000, 0, 0)) {
                 model->fn_80097C08(0, 0x3D, 1, 0, 1, 0.0f, 0.1f);
                 m14 = 0;
                 m18 = 3;
@@ -415,7 +414,7 @@ int ControlKnockdown::vf0C() {
                 to.y -= 3.0f;
             }
             atn::ColliResult_unk res;
-            if (fn_8004ED34(fn_801404F8(), &res, &from, &to, mChara->fn_80179D44() | 0x80000000, 0, 0) && res.m34) {
+            if ((fn_801404F8())->fn_8004ED34(&res, &from, &to, mChara->fn_80179D44() | 0x80000000, 0, 0) && res.m34) {
                 int attr = *(int*)res.m34;
                 if ((attr >= 0x14 && attr <= 0x15) || (attr >= 0x1C && attr <= 0x1D)) {
                     atn::Vector3 pos = HitPos_unk(res);
@@ -598,7 +597,7 @@ int ControlFallDead::vf0C() {
         to.y -= mChara->mColli.m54;
         to.y += mChara->m574.y;
         atn::ColliResult_unk res;
-        if (fn_8004ED34(fn_801404F8(), &res, &from, &to, mChara->fn_80179D44() | 0x80000000, 0, 0) &&
+        if ((fn_801404F8())->fn_8004ED34(&res, &from, &to, mChara->fn_80179D44() | 0x80000000, 0, 0) &&
             (mChara->m54C & 0x400) == 0x400 && res.m34 && *(unsigned int*)res.m34 == 0x1A) {
             mChara->fn_8015495C(0, 1, 1, 1);
             return 1;

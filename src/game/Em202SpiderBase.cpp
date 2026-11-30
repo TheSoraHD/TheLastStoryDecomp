@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "atn/ColliManager_unk.h"
 #include "game/GameTask.h"
 #include "game/Em202SpiderBase.h"
 #include "atn/Material_unk.h"
@@ -39,8 +40,6 @@ extern "C" double cos(double x);
 extern "C" double sqrt(double x);
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
-extern "C" int fn_8004D314(void* world, void* arg, const atn::Vector3* pos, const atn::Vector3* dir, unsigned int mask,
-                           void* arg5, int arg6, float radius); // inferred: sphere test
 extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
@@ -557,7 +556,7 @@ void Em202SpiderBase::fn_80284CC8() {
         return;
     }
     atn::Vector3 down(0.0f, -3.0f, 0.0f);
-    if (fn_8004D314(lbl_8087EE98, 0, &mPos, &down, 0x80000000, 0, 0, 3.0f) == 0) {
+    if (lbl_8087EE98->fn_8004D314(0, &mPos, &down, 0x80000000, 0, 0, 3.0f) == 0) {
         return;
     }
     float reach = 30.0f;

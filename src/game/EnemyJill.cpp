@@ -1,4 +1,5 @@
 #include "game/PlayerManager.h"
+#include "atn/ColliManager_unk.h"
 #include "game/EnemyJill.h"
 #include "game/GameVoice.h"
 #include "atn/Keyboard.h"
@@ -430,8 +431,6 @@ int EnemyJill::fn_8032F0EC() {
 // inferred: collision world and its ray test (as in game/EnemyTrista.cpp)
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: length
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 
@@ -439,7 +438,7 @@ int EnemyJill::fn_8032F204() {
     if (mC58.mC4 == 0) {
         return 0;
     }
-    void* world;
+    ColliManager_unk* world;
     int result = 0;
     atn::Vector3 d = mC58.mC4->mPos - mPos;
     if (PSVECMag(&d) > 45.0f) {
@@ -448,7 +447,7 @@ int EnemyJill::fn_8032F204() {
         atn::Vector3 to(mC58.mC4->mPos);
         from.y += 10.0f;
         to.y += 10.0f;
-        if (fn_8004ED34(world, 0, &from, &to, fn_80179D44() | 0x80000000, 0, 0) == 0) {
+        if (world->fn_8004ED34(0, &from, &to, fn_80179D44() | 0x80000000, 0, 0) == 0) {
             result = 1;
         }
     }
@@ -460,7 +459,7 @@ int EnemyJill::fn_8032F314() {
     if (mC58.mC4 == 0) {
         return 0;
     }
-    void* world;
+    ColliManager_unk* world;
     unsigned int i;
     int result = 0;
     atn::ColliResult_unk hit;
@@ -483,7 +482,7 @@ int EnemyJill::fn_8032F314() {
             atn::Vector3 dest = mPos + dir * 50.0f;
             from.y += 10.0f;
             dest.y += 10.0f;
-            if (fn_8004ED34(world, &hit, &from, &dest, fn_80179D44() | 0x80000000, 0, 0) == 0) {
+            if (world->fn_8004ED34(&hit, &from, &dest, fn_80179D44() | 0x80000000, 0, 0) == 0) {
                 atn::VecAssign_unk(m14C0, dest);
                 m14C0.y -= 10.0f;
                 result = 1;

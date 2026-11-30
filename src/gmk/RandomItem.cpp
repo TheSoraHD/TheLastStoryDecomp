@@ -1,4 +1,5 @@
 #include "gmk/RandomItem.h"
+#include "atn/ColliManager_unk.h"
 #include "game/CharaManager.h"
 #include "game/CharaTask.h"
 #include "atn/Csv.h"
@@ -41,8 +42,6 @@ extern "C" bool fn_8021D770(RandomTable_unk* table, int* item, char* name, int i
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
-extern "C" int fn_8004ECC0(void* world, atn::Vector3* hit, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg); // inferred: ray test
 // inferred: sphere and oriented box of the collision tests
 struct RandomItemSphere_unk {
     atn::Vector3 mCenter;
@@ -99,7 +98,7 @@ inline int CanSee_unk(const atn::Vector3& eye, const RandomItemSphere_unk& spher
         PSVECNormalize(&line[1], &line[1]);
         line[1] = line[1] * (len - radius) + line[0];
     }
-    return fn_8004ECC0(lbl_8087EE98, 0, &line[0], &line[1], 0x80000010, 0, 0) == 0;
+    return lbl_8087EE98->fn_8004ECC0(0, &line[0], &line[1], 0x80000010, 0, 0) == 0;
 }
 
 inline void CopyMtx_unk(const Mtx src, Mtx dst) {
@@ -602,7 +601,7 @@ extern "C" int fn_80435908(gmk::RandomItem* item) {
             to.y = to.y * k + start.y;
             to.z = to.z * k + start.z;
         }
-        if (fn_8004ECC0(lbl_8087EE98, 0, &start, &to, 0x80000010, 0, 0) == 0) {
+        if (lbl_8087EE98->fn_8004ECC0(0, &start, &to, 0x80000010, 0, 0) == 0) {
             points.push_back(point);
         }
     }

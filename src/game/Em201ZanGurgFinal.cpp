@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "atn/ColliManager_unk.h"
 #include "atn/RenderSetting_unk.h"
 #include "atn/EffectManager.h"
 #include "game/SkillEffectManager.h"
@@ -60,10 +61,6 @@ extern "C" atn::RenderConfig* lbl_8087EFA8;
 extern "C" GameConfig_unk* lbl_8087F0A8;
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
-extern "C" void fn_8004D388(void* mgr, atn::ColliResult_unk* result, CharaTask::Sphere_unk* sphere, atn::Vector3* move,
-                            unsigned int mask, void* ignore, int arg, float radius); // inferred: sweep test
 #include "game/HitParam_unk.h"
 extern "C" HitParam_unk lbl_807C6B90; // inferred: default parameters
 extern "C" void fn_8003EA3C(DamageResult_unk* result, HitInfo_unk* data, CharaTask* attacker, CharaTask* owner,
@@ -1536,7 +1533,7 @@ void Em201ZanGurgFinal::fn_80268CB4() {
     PSMTXMultVec(m.m, &move, &move);
     atn::ColliResult_unk result;
     CharaTask::Sphere_unk sphere = fn_80176548(mPos);
-    fn_8004D388(lbl_8087EE98, &result, &sphere, &move, 0x80000000, &mColli, 0, sphere.mRadius);
+    lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &move, 0x80000000, &mColli, 0, sphere.mRadius);
     SetPos_unk(this, result, sphere);
 }
 
@@ -1785,7 +1782,7 @@ void Em201ZanGurgFinal::fn_8026A010() {
     move.y += -98.1f / (float)(fps * fps);
     atn::ColliResult_unk result;
     CharaTask::Sphere_unk sphere = fn_80176548(mPos);
-    fn_8004D388(lbl_8087EE98, &result, &sphere, &move, 0x80000000, &mColli, 0, sphere.mRadius);
+    lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &move, 0x80000000, &mColli, 0, sphere.mRadius);
     SetPos_unk(this, result, sphere);
 }
 
@@ -2325,7 +2322,7 @@ void Em201ZanGurgFinal::fn_8026D0F8(int mode) {
         atn::Vector3 to = from;
         to.y -= 30.0f;
         atn::ColliResult_unk result;
-        if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, 0x80000000, 0, 0)) {
+        if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0)) {
             m1678 = result.m04;
         }
         m1678.y = mPos.y + 3.0f;
@@ -2359,7 +2356,7 @@ void Em201ZanGurgFinal::fn_8026D0F8(int mode) {
         PSVECNormalize(&n, &n);
         to += n * 40.0f;
         m1678 = to;
-        if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, 0x80000000, 0, 0)) {
+        if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0)) {
             m1678 = result.m04 - n * 5.0f;
         }
         m1678.y = mPos.y + 11.0f;
@@ -2464,7 +2461,7 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
         SetShieldMtx_unk(m1624, m);
         if (hit) {
             atn::ColliResult_unk result;
-            if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, 2, &mColli, 0) && result.m38 != 0 &&
+            if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 2, &mColli, 0) && result.m38 != 0 &&
                 (result.m38->mFlags & 2) == 2) {
                 atn::Vector3 at = result.m04;
                 CharaTask* chara = (CharaTask*)result.m38->m0C;
@@ -2627,7 +2624,7 @@ void Em201ZanGurgFinal::fn_8026F38C(int point, atn::Vector3* pos, float* rot) {
     }
     atn::ColliResult_unk result;
     atn::Vector3 to = atn::Vector3(0.0f, -100.0f, 0.0f) + *pos;
-    if (fn_8004ED34(lbl_8087EE98, &result, pos, &to, 0x80000000, &mColli, 0)) {
+    if (lbl_8087EE98->fn_8004ED34(&result, pos, &to, 0x80000000, &mColli, 0)) {
         *pos = result.m10;
     }
     *rot = (TargetPos_unk(m14B8) - *pos).ToRotationZ_unk().y;
@@ -2643,7 +2640,7 @@ void Em201ZanGurgFinal::fn_8026F9BC(const char* node) {
     atn::Vector3 pos = mPos + v;
     atn::ColliResult_unk result;
     atn::Vector3 to = atn::Vector3(0.0f, -100.0f, 0.0f) + pos;
-    if (fn_8004ED34(lbl_8087EE98, &result, &pos, &to, 0x80000000, &mColli, 0)) {
+    if (lbl_8087EE98->fn_8004ED34(&result, &pos, &to, 0x80000000, &mColli, 0)) {
         atn::Vector3* hit = &result.m10;
         pos = *hit;
     }

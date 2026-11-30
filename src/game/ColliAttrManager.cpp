@@ -1,4 +1,5 @@
 #include "db/MapIdTable_unk.h"
+#include "atn/ColliManager_unk.h"
 #include "game/ColliAttrManager.h"
 #include "atn/SoundManager.h"
 #include "atn/Memory.h"
@@ -17,8 +18,6 @@ extern "C" int rand();
 
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
 
 namespace atn {
 struct Camera;
@@ -296,8 +295,8 @@ int ColliAttrManager::fn_80184864(atn::ColliResult_unk* result, CharaTask* chara
         result->m10.y = 0.0f;
         return mForceAttr;
     }
-    void* colli = lbl_8087EE98;
-    if (fn_8004ED34(colli, result, &from, &to, chara->fn_80179D44(), &chara->mColli, 0)) {
+    ColliManager_unk* colli = lbl_8087EE98;
+    if (colli->fn_8004ED34(result, &from, &to, chara->fn_80179D44(), &chara->mColli, 0)) {
         if (result->m34 != 0) {
             return *(int*)result->m34;
         }

@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "atn/ColliManager_unk.h"
 #include "atn/Color4f_unk.h"
 #include "game/GameCamera.h"
 #include "atn/RenderManager.h"
@@ -72,9 +73,6 @@ extern "C" double sin(double x);
 extern "C" int rand();
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
-extern "C" int fn_8004ECC0(void* world, atn::Vector3* hit, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* a, int b, CharaTask* ignore); extern "C" void fn_8004D388(void* mgr, atn::ColliResult_unk* result, CharaTask::Sphere_unk* sphere, atn::Vector3* move,
-                            unsigned int mask, void* ignore, int arg, float radius); // inferred: sweep test
 // inferred: angle wrap to [-180, 180] (name invented)
 inline float WrapDeg_unk(float deg) {
     float d = fmod(deg, 360.0);
@@ -844,7 +842,7 @@ int Em206EggMonster::fn_802C38E4() {
             atn::Vector3 to = m1584->mPos;
             from.y += 20.0f;
             to.y += 20.0f;
-            int clear = fn_8004ECC0(lbl_8087EE98, 0, &from, &to, 0x80000000, 0, 0, m1584) == 0;
+            int clear = lbl_8087EE98->fn_8004ECC0(0, &from, &to, 0x80000000, 0, 0) == 0;
             switch (m1594) {
             case 0:
                 if (dist < 60.0f && m15B4 != 0) {
@@ -987,7 +985,7 @@ void Em206EggMonster::fn_802C4480() {
         PSMTXMultVec(m.m, &move, &move);
         atn::ColliResult_unk result;
         CharaTask::Sphere_unk sphere = fn_80176548(mPos);
-        fn_8004D388(lbl_8087EE98, &result, &sphere, &move, 0x80000000, &mColli, 0, sphere.mRadius);
+        lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &move, 0x80000000, &mColli, 0, sphere.mRadius);
         const atn::Vector3& hit = result.m10;
         atn::Vector3 pos = hit;
         pos -= m5A4;
@@ -1334,8 +1332,6 @@ __declspec(noinline) int Em206EggMonster::fn_802C69BC() {
     return 0;
 }
 
-extern "C" int fn_8004ED34(void* world, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg); // inferred: ray test
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 
 // NONMATCHING: 98.4% - stack slots of the local vectors and matrices
@@ -1398,7 +1394,7 @@ void Em206EggMonster::fn_802C6DF4() {
     atn::Vector3 from = m14F4.GetTrans_unk();
     atn::Vector3 to = from + m14DC;
     atn::ColliResult_unk result;
-    if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, 6, &mColli, 0) != 0) {
+    if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 6, &mColli, 0) != 0) {
         CharaTask* chara = 0;
         if (result.m38 != 0 && (result.m38->mFlags & 2) == 2) {
             chara = (CharaTask*)result.m38->m0C;

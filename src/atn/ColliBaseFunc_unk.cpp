@@ -23,27 +23,10 @@ using atn::ColliTreeBounds_unk;
 using atn::Vector3;
 
 
-// inferred: grid cell range of a query (same form as ColliBase::m10-m18)
-struct ColliCell_unk {
-    ColliCell_unk() : x(-1), z(-1), size(-1) {}
-    int x;
-    int z;
-    int size;
-};
-
 #include "atn/Segment_unk.h"
 
 ColliManager_unk* lbl_8087EE98;
 
-extern "C" int fn_8004CD5C(ColliManager_unk* mgr, ColliResult_unk* results, int max, const ColliSphereShape_unk* sphere,
-                           unsigned int mask, ColliBase* ignore, int attr, const ColliCell_unk* cell);
-extern "C" int fn_8004CF3C(ColliManager_unk* mgr, ColliResult_unk* results, int max,
-                           const Segment_unk* segment, unsigned int mask, ColliBase* ignore, int attr,
-                           const ColliCell_unk* cell);
-extern "C" int fn_8004D388(ColliManager_unk* mgr, ColliResult_unk* result, const Vector3* pos, const Vector3* move,
-                           unsigned int mask, ColliBase* ignore, int attr, float radius);
-extern "C" int fn_8004ED34(ColliManager_unk* mgr, ColliResult_unk* result, const Vector3* from, const Vector3* to,
-                           unsigned int mask, ColliBase* ignore, int attr);
 
 // inferred: creates the manager
 extern "C" void fn_8004C9B4() {
@@ -53,25 +36,24 @@ extern "C" void fn_8004C9B4() {
 }
 
 // inferred: adds a shape (0 when full)
-extern "C" int fn_8004CB70(ColliManager_unk* mgr, ColliBase* colli) {
-    if (mgr->mAll.Size_unk() >= 0x800) {
+int ColliManager_unk::fn_8004CB70(ColliBase* colli) {
+    if (this->mAll.Size_unk() >= 0x800) {
         return 0;
     }
-    mgr->mAll.PushBack_unk(colli);
+    this->mAll.PushBack_unk(colli);
     return 1;
 }
 
 // inferred: removes a shape
-extern "C" void fn_8004CBB0(ColliManager_unk* mgr, ColliBase* colli) {
-    mgr->mAll.Erase_unk(colli);
-    mgr->mActive.Erase_unk(colli);
+void ColliManager_unk::fn_8004CBB0(ColliBase* colli) {
+    this->mAll.Erase_unk(colli);
+    this->mActive.Erase_unk(colli);
 }
 
 // inferred: sphere query: hits of the enabled shapes in the cells of the sphere
-extern "C" int fn_8004CCA0(ColliManager_unk* mgr, ColliResult_unk* results, int max, const ColliSphereShape_unk* sphere,
-                           unsigned int mask, ColliBase* ignore, int attr) {
+int ColliManager_unk::fn_8004CCA0(ColliResult_unk* results, int max, const ColliSphereShape_unk* sphere, unsigned int mask, const ColliBase* ignore, int attr) {
     ColliCell_unk cell;
-    const ColliTreeBounds_unk* grid = &mgr->mBounds;
+    const ColliTreeBounds_unk* grid = &this->mBounds;
     float size = grid->mCellSize;
     float inv = 1.0f / size;
     Vector3 c = sphere->mCenter - grid->mMin;
@@ -79,18 +61,17 @@ extern "C" int fn_8004CCA0(ColliManager_unk* mgr, ColliResult_unk* results, int 
     cell.x = (int)c.x;
     cell.z = (int)c.z;
     cell.size = (int)(sphere->mRadius / size) + 1;
-    return fn_8004CD5C(mgr, results, max, sphere, mask, ignore, attr, &cell);
+    return fn_8004CD5C(results, max, sphere, mask, ignore, attr, &cell);
 }
 
-extern "C" int fn_8004CD5C(ColliManager_unk* mgr, ColliResult_unk* results, int max, const ColliSphereShape_unk* sphere,
-                           unsigned int mask, ColliBase* ignore, int attr, const ColliCell_unk* cell) {
+int ColliManager_unk::fn_8004CD5C(ColliResult_unk* results, int max, const ColliSphereShape_unk* sphere, unsigned int mask, const ColliBase* ignore, int attr, const ColliCell_unk* cell) {
     unsigned int m = mask & 0xFFFFFF;
     if ((mask & 0x04000000) != 0x04000000) {
         attr = -1;
     }
     int n = 0;
-    for (unsigned int i = 0; i < mgr->mActive.mCount; i++) {
-        ColliBase* c = mgr->mActive.mData[i];
+    for (unsigned int i = 0; i < this->mActive.mCount; i++) {
+        ColliBase* c = this->mActive.mData[i];
         if (c == ignore) {
             continue;
         }
@@ -140,16 +121,14 @@ int ColliBase::vf0C(ColliResult_unk* results, int max, const ColliSphereShape_un
 } // namespace atn
 
 // inferred: segment query (same filter as fn_8004CD5C)
-extern "C" int fn_8004CF3C(ColliManager_unk* mgr, ColliResult_unk* results, int max,
-                           const Segment_unk* segment, unsigned int mask, ColliBase* ignore, int attr,
-                           const ColliCell_unk* cell) {
+int ColliManager_unk::fn_8004CF3C(ColliResult_unk* results, int max, const Segment_unk* segment, unsigned int mask, const ColliBase* ignore, int attr, const ColliCell_unk* cell) {
     unsigned int m = mask & 0xFFFFFF;
     if ((mask & 0x04000000) != 0x04000000) {
         attr = -1;
     }
     int n = 0;
-    for (unsigned int i = 0; i < mgr->mActive.mCount; i++) {
-        ColliBase* c = mgr->mActive.mData[i];
+    for (unsigned int i = 0; i < this->mActive.mCount; i++) {
+        ColliBase* c = this->mActive.mData[i];
         if (c == ignore) {
             continue;
         }
@@ -204,21 +183,21 @@ int ColliBase::vf14(ColliResult_unk* results, int max, const void* box, unsigned
 } // namespace atn
 
 // inferred: rebuilds the grid from the collision trees and the list of enabled shapes
-extern "C" void fn_8004D124(ColliManager_unk* mgr) {
-    mgr->mBounds.m00 = 0;
-    for (unsigned int i = 0; i < mgr->mAll.mCount; i++) {
-        ColliBase* c = mgr->mAll.mData[i];
+void ColliManager_unk::fn_8004D124() {
+    this->mBounds.m00 = 0;
+    for (unsigned int i = 0; i < this->mAll.mCount; i++) {
+        ColliBase* c = this->mAll.mData[i];
         if ((c->mFlags & 1) == 1 && (c->mFlags & 4) == 4) {
-            ((ColliTree*)c)->fn_80058EE4(&mgr->mBounds);
+            ((ColliTree*)c)->fn_80058EE4(&this->mBounds);
         }
     }
-    mgr->mActive.mCount = 0;
-    for (unsigned int i = 0; i < mgr->mAll.mCount; i++) {
-        ColliBase* c = mgr->mAll.mData[i];
+    this->mActive.mCount = 0;
+    for (unsigned int i = 0; i < this->mAll.mCount; i++) {
+        ColliBase* c = this->mAll.mData[i];
         if ((c->mFlags & 1) == 1) {
-            mgr->mActive.PushBack_unk(c);
-            if (mgr->mBounds.m00 != 0) {
-                c->vf1C(&mgr->mBounds);
+            this->mActive.PushBack_unk(c);
+            if (this->mBounds.m00 != 0) {
+                c->vf1C(&this->mBounds);
             } else {
                 c->m10 = -1;
                 c->m14 = -1;
@@ -236,9 +215,9 @@ void ColliBase::vf1C(const ColliTreeBounds_unk* grid) {
 } // namespace atn
 
 // inferred: debug drawing of the enabled shapes (flag 0x20 selects one of the two groups)
-extern "C" void fn_8004D258(ColliManager_unk* mgr, int a, int b, int c, int d, int group) {
-    for (unsigned int i = 0; i < mgr->mAll.mCount; i++) {
-        ColliBase* colli = mgr->mAll.mData[i];
+void ColliManager_unk::fn_8004D258(int a, int b, int c, int d, int group) {
+    for (unsigned int i = 0; i < this->mAll.mCount; i++) {
+        ColliBase* colli = this->mAll.mData[i];
         if ((colli->mFlags & 1) == 1) {
             if (group != 0 && (colli->mFlags & 0x20) != 0x20) {
                 continue;
@@ -261,7 +240,7 @@ void ColliBase::vf18(int a, int b, int c, int d) {
 // inferred: segment query in the grid cells covered by the segment (inlined; same form as
 // fn_8004CCA0; name invented)
 inline int QuerySegment_unk(ColliManager_unk* mgr, ColliResult_unk* results, int max, const Segment_unk& s,
-                            unsigned int mask, ColliBase* ignore, int attr) {
+                            unsigned int mask, const ColliBase* ignore, int attr) {
     ColliCell_unk cell;
     const ColliTreeBounds_unk* grid = &mgr->mBounds;
     Vector3 a = s.mStart - grid->mMin;
@@ -274,7 +253,7 @@ inline int QuerySegment_unk(ColliManager_unk* mgr, ColliResult_unk* results, int
     cell.x = (int)c.x;
     cell.z = (int)c.z;
     cell.size = (int)(r / size) + 1;
-    return fn_8004CF3C(mgr, results, max, &s, mask, ignore, attr, &cell);
+    return mgr->fn_8004CF3C(results, max, &s, mask, ignore, attr, &cell);
 }
 
 // inferred: helpers of the queries (names invented)
@@ -297,10 +276,9 @@ inline unsigned int AttrFlags_unk(const ColliResult_unk* r) {
 }
 
 // inferred: moving sphere query returning only the hit position
-extern "C" int fn_8004D314(ColliManager_unk* mgr, Vector3* hit, const Vector3* pos, const Vector3* move,
-                           unsigned int mask, ColliBase* ignore, int attr, float radius) {
+int ColliManager_unk::fn_8004D314(Vector3* hit, const Vector3* pos, const Vector3* move, unsigned int mask, const ColliBase* ignore, int attr, float radius) {
     ColliResult_unk result;
-    if (fn_8004D388(mgr, &result, pos, move, mask, ignore, attr, radius) != 0) {
+    if (fn_8004D388(&result, pos, move, mask, ignore, attr, radius) != 0) {
         if (hit != 0) {
             *hit = result.m10;
         }
@@ -328,13 +306,12 @@ extern "C" double sqrt(double x);
 // de suelo); orden de bloques, registros y pila sin ajustar
 // inferred: moving sphere query: moves the sphere by `move` in steps, sliding along the hit
 // triangles; returns nonzero when something was hit
-extern "C" int fn_8004D388(ColliManager_unk* mgr, ColliResult_unk* result, const Vector3* pos, const Vector3* move,
-                           unsigned int mask, ColliBase* ignore, int attr, float radius) {
+int ColliManager_unk::fn_8004D388(ColliResult_unk* result, const Vector3* pos, const Vector3* move, unsigned int mask, const ColliBase* ignore, int attr, float radius) {
     if (radius <= 0.0f) {
         return 0;
     }
     Vector3 mv = *move;
-    ColliResult_unk* results = mgr->mResults;
+    ColliResult_unk* results = this->mResults;
     ColliSphereShape_unk sphere(*pos, radius);
     int hit = 0;
     void* hitAttr = 0;
@@ -348,7 +325,7 @@ extern "C" int fn_8004D388(ColliManager_unk* mgr, ColliResult_unk* result, const
     if (moveSq > 0.25f * (radius * radius)) {
         ColliResult_unk ray;
         Vector3 to = sphere.mCenter + mv;
-        if (fn_8004ED34(mgr, &ray, pos, &to, mask | 0x800000, ignore, attr) != 0) {
+        if (fn_8004ED34(&ray, pos, &to, mask | 0x800000, ignore, attr) != 0) {
             mv = ray.m04 - *pos;
             float len = mv.Length_unk();
             if (len > 0.01f) {
@@ -379,7 +356,7 @@ extern "C" int fn_8004D388(ColliManager_unk* mgr, ColliResult_unk* result, const
             if (ray.m34 != 0) {
                 if ((AttrFlags_unk(&ray) & 0x100) == 0x100) {
                     fl |= 4;
-                    if (mgr->m9034 != 0) {
+                    if (this->m9034 != 0) {
                         fl |= 1;
                     }
                     if (Dot_unk(ray.m28, dir) < -0.8660254f) {
@@ -430,7 +407,7 @@ extern "C" int fn_8004D388(ColliManager_unk* mgr, ColliResult_unk* result, const
             Vector3 prev = sphere.mCenter;
             sphere.mCenter += mv;
             ColliCell_unk cell;
-            const ColliTreeBounds_unk* grid = &mgr->mBounds;
+            const ColliTreeBounds_unk* grid = &this->mBounds;
             float size = grid->mCellSize;
             float inv = 1.0f / size;
             Vector3 c = sphere.mCenter - grid->mMin;
@@ -438,7 +415,7 @@ extern "C" int fn_8004D388(ColliManager_unk* mgr, ColliResult_unk* result, const
             cell.x = (int)c.x;
             cell.z = (int)c.z;
             cell.size = (int)(sphere.mRadius / size) + 1;
-            int k = fn_8004CD5C(mgr, results, 0x100, &sphere, mask, ignore, attr, &cell);
+            int k = fn_8004CD5C(results, 0x100, &sphere, mask, ignore, attr, &cell);
             if (k == 0) {
                 break;
             }
@@ -616,7 +593,7 @@ extern "C" int fn_8004D388(ColliManager_unk* mgr, ColliResult_unk* result, const
             if (hr->m34 != 0) {
                 if ((AttrFlags_unk(hr) & 0x100) == 0x100) {
                     fl |= 4;
-                    if (mgr->m9034 != 0) {
+                    if (this->m9034 != 0) {
                         fl |= 1;
                     }
                     if (Dot_unk(hr->m28, dir) < floorLimit) {
@@ -654,7 +631,7 @@ extern "C" int fn_8004D388(ColliManager_unk* mgr, ColliResult_unk* result, const
         total.Normalize_unk();
         ColliResult_unk ray;
         Vector3 to = sphere.mCenter + total * radius;
-        if (fn_8004ED34(mgr, &ray, pos, &to, mask | 0x80000000, ignore, attr) != 0) {
+        if (fn_8004ED34(&ray, pos, &to, mask | 0x80000000, ignore, attr) != 0) {
             sphere.mCenter = ray.m04 + ray.m1C * radius;
             if (Dot_unk(ray.m28, up) > 0.70710677f) {
                 if (ray.m34 != 0) {
@@ -678,7 +655,7 @@ extern "C" int fn_8004D388(ColliManager_unk* mgr, ColliResult_unk* result, const
             if (ray.m34 != 0) {
                 if ((AttrFlags_unk(&ray) & 0x100) == 0x100) {
                     fl |= 4;
-                    if (mgr->m9034 != 0) {
+                    if (this->m9034 != 0) {
                         fl |= 1;
                     }
                     if (Dot_unk(ray.m28, dir) < -0.8660254f) {
@@ -734,7 +711,7 @@ extern "C" int fn_8004D388(ColliManager_unk* mgr, ColliResult_unk* result, const
         (mask & 0x01000000) != 0x01000000) {
         mv = sphere.mCenter - *pos;
         if (PSVECSquareMag(&mv) > 0.04f * (radius * radius)) {
-            fn_8004D388(mgr, result, pos, &mv, mask | 0x81000000, ignore, attr, radius);
+            fn_8004D388(result, pos, &mv, mask | 0x81000000, ignore, attr, radius);
             result->m34 = hitAttr;
             result->m3C = flags;
             result->m38 = hitObj;
@@ -745,10 +722,9 @@ extern "C" int fn_8004D388(ColliManager_unk* mgr, ColliResult_unk* result, const
 }
 
 // inferred: segment query returning only the hit position
-extern "C" int fn_8004ECC0(ColliManager_unk* mgr, Vector3* hit, const Vector3* from, const Vector3* to,
-                           unsigned int mask, ColliBase* ignore, int attr) {
+int ColliManager_unk::fn_8004ECC0(Vector3* hit, const Vector3* from, const Vector3* to, unsigned int mask, const ColliBase* ignore, int attr) {
     ColliResult_unk result;
-    if (fn_8004ED34(mgr, &result, from, to, mask, ignore, attr) != 0) {
+    if (fn_8004ED34(&result, from, to, mask, ignore, attr) != 0) {
         if (hit != 0) {
             *hit = result.m10;
         }
@@ -760,11 +736,10 @@ extern "C" int fn_8004ECC0(ColliManager_unk* mgr, Vector3* hit, const Vector3* f
 // NONMATCHING: 93.20% - numeracion de GPR salvados, forma de la referencia a hit->m38 en los flags de lado
 // y planificacion del bloque de atributos
 // inferred: segment query: nearest hit to the start (long segments are tested by steps of 200)
-extern "C" int fn_8004ED34(ColliManager_unk* mgr, ColliResult_unk* result, const Vector3* from, const Vector3* to,
-                           unsigned int mask, ColliBase* ignore, int attr) {
+int ColliManager_unk::fn_8004ED34(ColliResult_unk* result, const Vector3* from, const Vector3* to, unsigned int mask, const ColliBase* ignore, int attr) {
     Segment_unk seg(*from, *to);
     Vector3 dir = *to - *from;
-    ColliResult_unk* results = mgr->mResults;
+    ColliResult_unk* results = this->mResults;
     float len2 = PSVECSquareMag(&dir);
     if (len2 < 1e-7f) {
         return 0;
@@ -780,13 +755,13 @@ extern "C" int fn_8004ED34(ColliManager_unk* mgr, ColliResult_unk* result, const
         if (split) {
             seg.mEnd = seg.mStart + dir * 200.0f;
         }
-        int n = QuerySegment_unk(mgr, results, 0x100, seg, mask, ignore, attr);
+        int n = QuerySegment_unk(this, results, 0x100, seg, mask, ignore, attr);
         if (n != 0) {
             float best = 1e16f;
             int bi = -1;
             ColliResult_unk* r = results;
             for (int i = 0; i < n; i++, r++) {
-                if (mgr->m9030 != 0 && r->m10.y > mgr->m902C) {
+                if (this->m9030 != 0 && r->m10.y > this->m902C) {
                     continue;
                 }
                 float dist = Distance_unk(seg.mStart, r->m04);
@@ -819,7 +794,7 @@ extern "C" int fn_8004ED34(ColliManager_unk* mgr, ColliResult_unk* result, const
                         result->m38 = h.m38;
                     }
                     ColliAttr_unk* a = (ColliAttr_unk*)hit->m34;
-                    int land = mgr->m9034;
+                    int land = this->m9034;
                     unsigned int fl = 0;
                     if (a != 0) {
                         if ((a->mFlags & 0x100) == 0x100) {

@@ -20,6 +20,7 @@ namespace chr {
 class CharaEquip_unk;
 }
 namespace atn {
+class ColliCapsule;
 class Task;
 }
 
@@ -94,7 +95,7 @@ struct Actor : public CommonData {
     void fn_80012540(int arg);
     void fn_8001256C(int show);
     void fn_800125C8(int on);
-    void* fn_8001260C();
+    atn::ColliCapsule* fn_8001260C();
     void fn_80012638(int on);
     void fn_8001271C(int on);
     void fn_80012774(int on);

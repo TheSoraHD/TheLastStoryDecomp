@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "atn/ColliManager_unk.h"
 #include "atn/RenderSetting_unk.h"
 #include "game/GameTask.h"
 #include "macros.h"
@@ -31,15 +32,13 @@ extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet/skill data by i
 extern "C" float fn_80011220(float x);       // inferred: fabs (weak copy of another file)
 extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // inferred: dot product
 BattleTask* fn_8013A194();                   // inferred: effect/bullet manager (weak copy of another file)
-void* fn_801404F8();                         // inferred: collision world (weak copy of another file)
+ColliManager_unk* fn_801404F8();                         // inferred: collision world (weak copy of another file)
 extern "C" GameConfig_unk* fn_800F52F8();
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 extern "C" GameConfig_unk* lbl_8087F0A8;
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
 extern "C" double sqrt(double x);
-extern "C" int fn_8004D388(void* world, atn::ColliResult_unk* result, atn::Vector3* sphere, atn::Vector3* move,
-                           unsigned int mask, void* ignore, int arg, float radius); // inferred: sweep test
 // inferred: weak copies emitted after vf108 (fn_802F0964 is also called by game/Em312DarkServant.cpp,
 // fn_802F0998 by gmk/Cannonball.cpp and gmk/FlamingArrow.cpp)
 extern "C" inline void fn_802F0964(BattleTask* mgr, CharaTask* owner, HitInfo_unk* bullet, int id, int time, int c,
@@ -751,7 +750,7 @@ void Em306GurgBeast::vf108() {
             atn::Vector3 move = m14D8 * k;
             move *= scale;
             atn::ColliResult_unk result;
-            fn_8004D388(fn_801404F8(), &result, &m614, &move, 0x80, &mColli, 0, m620);
+            (fn_801404F8())->fn_8004D388(&result, &m614, &move, 0x80, &mColli, 0, m620);
             mPos = result.m10;
             mPos -= m5A4;
             mPos.y -= m620;
@@ -848,7 +847,7 @@ void Em306GurgBeast::fn_802F09D4(const atn::Vector3* target, float rate) {
     atn::Vector3 start(pos);
     atn::ColliResult_unk result;
     Sphere_unk sphere = fn_80176548(pos);
-    int hit = fn_8004D388(lbl_8087EE98, &result, &sphere.mCenter, &vel, fn_80179D44(), &mColli, 0, sphere.mRadius);
+    int hit = lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &vel, fn_80179D44(), &mColli, 0, sphere.mRadius);
     pos = result.m10;
     pos -= m5A4;
     pos.y -= sphere.mRadius;

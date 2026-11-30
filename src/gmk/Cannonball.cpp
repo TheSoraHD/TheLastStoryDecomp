@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "atn/ColliManager_unk.h"
 #include "gmk/Cannonball.h"
 #include "game/BattleTask.h"
 #include "game/GameTask.h"
@@ -108,13 +109,9 @@ extern "C" inline float fn_802F0998(GameConfig_unk* settings) {
 // inferred: collision world and its tests
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-inline void* fn_801404F8() {
+inline ColliManager_unk* fn_801404F8() {
     return lbl_8087EE98;
 }
-extern "C" int fn_8004ECC0(void* world, atn::Vector3* hit, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg); // inferred: ray test
-extern "C" int fn_8004ED34(void* world, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg); // inferred: ray test
 // inferred: dot product
 extern "C" inline float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b) {
     return PSVECDotProduct(&a, &b);
@@ -397,7 +394,7 @@ void Cannonball::vf10() {
             atn::Vector3 from(m6C);
             from.y += 10.0f;
             atn::Vector3 hit;
-            if (fn_8004ECC0(fn_801404F8(), &hit, &from, &m6C, 0x80000020, 0, 0) != 0) {
+            if ((fn_801404F8())->fn_8004ECC0(&hit, &from, &m6C, 0x80000020, 0, 0) != 0) {
                 m54 = 4;
                 SetM520_unk(0xFF);
                 m6C = hit;
@@ -413,7 +410,7 @@ void Cannonball::vf10() {
                 mask |= 0x80000000;
             }
             atn::ColliResult_unk res;
-            if (fn_8004ED34(fn_801404F8(), &res, &from, &m6C, mask, mIgnore, 0) != 0) {
+            if ((fn_801404F8())->fn_8004ED34(&res, &from, &m6C, mask, mIgnore, 0) != 0) {
                 if (mDesc->m20 == 1) {
                     if (fn_801A03E8(res.m28, atn::Vector3(0.0f, 1.0f, 0.0f)) < 0.70710677f) {
                         atn::Vector3 n = fn_801A03E8(res.m28, mVel) * res.m28;

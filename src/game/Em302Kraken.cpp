@@ -1,4 +1,5 @@
 #include "db/CharaIdTable_unk.h"
+#include "atn/ColliManager_unk.h"
 #include "game/Em302Kraken.h"
 #include "game/GameTask.h"
 #include "chr/ControlStickByQuark.h"
@@ -52,8 +53,6 @@ inline void SetCameraLook_unk(GameCamera& camera, const atn::Vector3& pos, bool 
 extern "C" GameTask* lbl_8087F430;
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7);
 extern "C" int rand();
 extern "C" void fn_8023A680(atn::EffectManager* mgr, void* res, int a, int b, atn::Vector3* pos, int c, int d, const float* color,
                             float scale, int e, int f, int g);
@@ -871,7 +870,7 @@ void Em302Kraken::fn_802DA718() {
         atn::Vector3 to = m14FC;
         to.y -= 100.0f;
         atn::ColliResult_unk result;
-        if (fn_8004ED34(lbl_8087EE98, &result, &m14FC, &to, 0, &m1630->mColli, 0) != 0) {
+        if (lbl_8087EE98->fn_8004ED34(&result, &m14FC, &to, 0, &m1630->mColli, 0) != 0) {
             m14FC = result.m10;
         }
         m14FC.x += 0.3f;

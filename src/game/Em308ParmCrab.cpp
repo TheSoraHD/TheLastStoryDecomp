@@ -1,4 +1,5 @@
 #include "game/PlayerManager.h"
+#include "atn/ColliManager_unk.h"
 #include "game/GameConfig_unk.h"
 #include "game/GameTask.h"
 #include "game/Em308ParmCrab.h"
@@ -48,8 +49,6 @@ extern "C" double cos(double x);
 extern "C" PlayerManager* lbl_8087F8A0;
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
 // inferred: skill effects (as in game/Em308InvertCrab.cpp)
 struct CrabSkill_unk;
 class SkillEffectManager;
@@ -63,8 +62,6 @@ extern "C" HitParam_unk lbl_807C6B90;
 extern "C" void fn_80040B40(CrabDamage_unk* result, HitInfo_unk* data, CharaStatus* status, CharaStatus* owner,
                             unsigned int flags, const HitParam_unk* param); // inferred: applies the skill
 extern "C" double sqrt(double x);
-extern "C" int fn_8004D314(void* world, void* arg, const atn::Vector3* pos, const atn::Vector3* dir, unsigned int mask,
-                           void* ignore, int arg7, float radius); // inferred: sphere/ray test (as in gmk/Brazier.cpp)
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 
 // NONMATCHING: 99.83% - r26/r27 of the second std::string constructor (known blocker, as in Em308InvertCrab)
@@ -219,7 +216,7 @@ inline int Em308ParmCrab::OnWater_unk() {
     to = mPos;
     to.y -= 5.0f;
     atn::ColliResult_unk result;
-    if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, 0x80000000, 0, 0) != 0 && result.m34 != 0) {
+    if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0) != 0 && result.m34 != 0) {
         unsigned int attr = *(int*)result.m34;
         if (attr == 0x14 || attr == 0x15 || attr - 0x1A <= 3) {
             ret = 1;
@@ -578,7 +575,7 @@ void Em308ParmCrab::fn_802F93F0() {
         }
     } else {
         atn::Vector3 down(0.0f, -3.0f, 0.0f);
-        if (fn_8004D314(lbl_8087EE98, 0, &mPos, &down, 0x80000000, 0, 0, 3.0f) != 0) {
+        if (lbl_8087EE98->fn_8004D314(0, &mPos, &down, 0x80000000, 0, 0, 3.0f) != 0) {
             float reach = 30.0f;
             if (m1530 != 0) {
                 reach = m1530->m40;

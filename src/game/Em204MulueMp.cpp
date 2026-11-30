@@ -1,4 +1,5 @@
 #include "game/GameTask.h"
+#include "atn/ColliManager_unk.h"
 #include "MP/Manager2.h"
 #include "game/Em204Mulue.h"
 #include "game/BattleTask.h"
@@ -46,7 +47,6 @@ extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int arg); // infer
 extern "C" void fn_800CB6E4(atn::SoundRef* sound, const atn::Vector3* pos); // inferred: moves the sound
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
-extern "C" void fn_8004D124(void* world); // inferred: rebuilds the active shapes
 extern "C" void fn_805A5078(atn::Vector3* pos, atn::Vector3* dir, int id, float radius, float angle);
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
@@ -524,7 +524,7 @@ void Em204MulueMp::vf104() {
         case 7:
             if (fn_80158BB4()) {
                 m151C = 1;
-                fn_8004D124(lbl_8087EE98);
+                lbl_8087EE98->fn_8004D124();
                 Rest_unk();
             }
             if (mMotion.mTracks[0].m08 >= 23.0f && mMotion.mTracks[0].m08 <= 27.0f) {
@@ -681,11 +681,11 @@ void Em204MulueMp::fn_802B43C8() {
         return;
     }
     ClearPartsFlag_unk();
-    fn_8004D124(lbl_8087EE98);
+    lbl_8087EE98->fn_8004D124();
     mFlag30 = 1;
     fn_8013CB68(rot, 1, dist, m568 * scale);
     SetPartsFlag_unk();
-    fn_8004D124(lbl_8087EE98);
+    lbl_8087EE98->fn_8004D124();
 }
 
 void Em204MulueMp::fn_802B475C() {
@@ -1119,7 +1119,7 @@ void Em204MulueMp::vfEC() {
 void Em204MulueMp::fn_802B6928() {
     SetState_unk(7);
     PlayMotion_unk(0x156, 0, 0.75f);
-    fn_8004D124(lbl_8087EE98);
+    lbl_8087EE98->fn_8004D124();
 }
 
 void Em204MulueMp::fn_802B69C0() {

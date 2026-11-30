@@ -1,4 +1,5 @@
 #include "db/MapIdTable_unk.h"
+#include "atn/ColliManager_unk.h"
 #include "atn/Camera_unk.h"
 #include "math/VecAssign_unk.h"
 #include "game/BattleTask.h"
@@ -46,8 +47,6 @@ extern "C" int rand();
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
-extern "C" int fn_8004ED34(void* world, void* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
 extern "C" double sin(double x);
 extern "C" double cos(double x);
 struct GameTask;
@@ -638,7 +637,7 @@ int GameScene::fn_803C1560(const atn::Vector3* pos, int mask, int group, int typ
             if (check != 0) {
                 atn::Vector3 from = *pos + up;
                 atn::Vector3 to = near[i].mPos + up;
-                if (fn_8004ED34(lbl_8087EE98, 0, &from, &to, mask | 0x80000000, 0, 0) != 0) {
+                if (lbl_8087EE98->fn_8004ED34(0, &from, &to, mask | 0x80000000, 0, 0) != 0) {
                     continue;
                 }
             }
@@ -2215,9 +2214,8 @@ int GameScene::fn_803CB044(GameSceneRoute_unk* out, CharaTask* chara, int check,
             int blocked = 0;
             if (point < 0) {
                 atn::ColliResult_unk result;
-                void* world = lbl_8087EE98;
-                if (fn_8004ED34(world, &result, &sphere.mCenter, &closest, chara->fn_80179D44() | 0x80000000, 0,
-                                0) != 0) {
+                ColliManager_unk* world = lbl_8087EE98;
+                if (world->fn_8004ED34(&result, &sphere.mCenter, &closest, chara->fn_80179D44() | 0x80000000, 0, 0) != 0) {
                     blocked = 1;
                 }
                 if ((float)__fabs(closest.y - chara->mPos.y) > 8.0f) {

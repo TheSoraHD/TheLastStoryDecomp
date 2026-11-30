@@ -1,4 +1,5 @@
 #include "game/Em204Mulue.h"
+#include "atn/ColliManager_unk.h"
 #include "math/VecAssign_unk.h"
 #include "game/BattleTask.h"
 #include "game/GameTask.h"
@@ -46,9 +47,8 @@ extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
-extern "C" void fn_8004D124(void* world); // inferred: rebuilds the active shapes
 // inferred: collision world (as in gmk/Cannonball.cpp; weak copy of another file)
-inline void* fn_801404F8() {
+inline ColliManager_unk* fn_801404F8() {
     return lbl_8087EE98;
 }
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
@@ -59,10 +59,6 @@ extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button
 extern "C" GameUI* lbl_8087F490;
 extern "C" bool fn_80051A88(const CharaTask::Sphere_unk* sphere, const atn::Vector3* point); // inferred: point in sphere
 extern "C" GameTask* lbl_8087F430;
-extern "C" int fn_8004ED34(void* world, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
-extern "C" int fn_8004D314(void* world, atn::Vector3* hit, const atn::Vector3* pos, const atn::Vector3* move,
-                           unsigned int mask, void* ignore, int arg, float radius); // inferred: sphere sweep
 
 // inferred: node position (weak copies of atn::Model::GetNodeMtx_unk and Matrix3x4::GetTrans_unk)
 inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
@@ -897,11 +893,11 @@ void Em204BigMulue::vf108() {
         return;
     }
     fn_802B1B08(0);
-    fn_8004D124(fn_801404F8());
+    (fn_801404F8())->fn_8004D124();
     fn_8013CB68(rot, 1, dist, m568 * speed);
     if (m1A44 != 0) {
         fn_802B1B08(1);
-        fn_8004D124(fn_801404F8());
+        (fn_801404F8())->fn_8004D124();
     }
 }
 
@@ -945,7 +941,7 @@ int Em204BigMulue::fn_802B0430(int state, float* over) {
     dir += mPos;
     from.y += 15.0f;
     dir.y += 15.0f;
-    if (fn_8004ED34(fn_801404F8(), &res, &from, &dir, fn_80179D44() | 0x80000000, 0, 0) != 0) {
+    if ((fn_801404F8())->fn_8004ED34(&res, &from, &dir, fn_80179D44() | 0x80000000, 0, 0) != 0) {
         dist = BigMulueDistSq_unk(res.m10, mPos);
         if (dist < (float)near) {
             result = -1;
@@ -1023,7 +1019,7 @@ int Em204BigMulue::fn_802B0D90(atn::Vector3* out) {
         PSMTXRotRad(m, 'y', a);
         PSMTXMultVec(m, &dir, &dir);
         atn::Vector3 hit;
-        if (fn_8004D314(lbl_8087EE98, &hit, &from, &dir, 0x80000000, 0, 0, s.mRadius) == 0) {
+        if (lbl_8087EE98->fn_8004D314(&hit, &from, &dir, 0x80000000, 0, 0, s.mRadius) == 0) {
             break;
         }
         hits[i] = hit;

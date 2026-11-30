@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "atn/ColliManager_unk.h"
 #include "game/Em005DoppelGanger.h"
 #include "game/GameTask.h"
 #include "game/CharaManager.h"
@@ -116,10 +117,6 @@ extern "C" GameConfig_unk* lbl_8087F0A8;
 
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
-extern "C" int fn_8004D388(void* world, atn::ColliResult_unk* result, const atn::Vector3* center, const atn::Vector3* move,
-                           unsigned int mask, void* ignore, int arg, float radius); // inferred: sweep test
 
 // NONMATCHING: 99.6% - r26/r27 of the second std::string and r25/r26 of the strlen of the parameters (same
 // as Em101ElderZesya / Em201ZanGurg)
@@ -1040,23 +1037,22 @@ int ControlCall::vf0C() {
                 from.y += 10.0f;
                 to.y += 10.0f;
                 atn::ColliResult_unk res;
-                void* colli = lbl_8087EE98;
-                if (fn_8004ED34(colli, &res, &from, &to, e->fn_80179D44() | 0x80000000, 0, 0) != 0) {
+                ColliManager_unk* colli = lbl_8087EE98;
+                if (colli->fn_8004ED34(&res, &from, &to, e->fn_80179D44() | 0x80000000, 0, 0) != 0) {
                     st.m0C = res.m04;
                 }
                 from = st.m0C;
                 to = st.m0C;
                 from.y += 10.0f;
                 to.y -= 10.0f;
-                void* colli2 = lbl_8087EE98;
-                if (fn_8004ED34(colli2, &res, &from, &to, e->fn_80179D44() | 0x80000000, 0, 0) != 0) {
+                ColliManager_unk* colli2 = lbl_8087EE98;
+                if (colli2->fn_8004ED34(&res, &from, &to, e->fn_80179D44() | 0x80000000, 0, 0) != 0) {
                     st.m0C = res.m04;
                 }
                 from = st.m0C;
                 from.y += 5.0f;
-                void* world = lbl_8087EE98;
-                if (fn_8004D388(world, &res, &from, &atn::Vector3(0.0f, 0.0f, 0.0f), e->fn_80179D44() | 0x80000000, 0,
-                                0, 5.0f) != 0) {
+                ColliManager_unk* world = lbl_8087EE98;
+                if (world->fn_8004D388(&res, &from, &atn::Vector3(0.0f, 0.0f, 0.0f), e->fn_80179D44() | 0x80000000, 0, 0, 5.0f) != 0) {
                     st.m0C = res.m10;
                     st.m0C.y -= 5.0f;
                 }

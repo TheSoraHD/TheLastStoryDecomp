@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "atn/ColliManager_unk.h"
 #include "atn/RenderSetting_unk.h"
 #include "game/Em316LastLaser.h"
 #include "game/CharaStatus.h"
@@ -37,9 +38,7 @@ extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" int rand();
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;   extern "C" void* lbl_8087EE98; // inferred: collision world
-extern "C" int fn_8004ED34(void* world, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg); // inferred: ray test
+extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;
 extern "C" int atoi(const char* s);
 extern "C" void fn_80087994(void* group, const char* name, int* value, void* func, void* arg);
 extern "C" void fn_800874C8(void* group, const char* name, int* value, int arg3, int max, int step, void* func,
@@ -348,7 +347,7 @@ void Em316LastLaser::vf10() {
         PSMTXMultVec(m.m, &dir, &dir);
         atn::Vector3 to = mPos + dir;
         atn::ColliResult_unk result;
-        if (fn_8004ED34(lbl_8087EE98, &result, &mPos, &to, 0x80000004, &mColli, 0) != 0) {
+        if (lbl_8087EE98->fn_8004ED34(&result, &mPos, &to, 0x80000004, &mColli, 0) != 0) {
             to = result.m10;
             m1538.fn_8031E8BC(to, result.m28);
         }
@@ -482,7 +481,7 @@ void Em316LastLaser::fn_8031CA30() {
         PSMTXMultVec(m.m, &dir, &dir);
         atn::Vector3 to = mPos + dir;
         atn::ColliResult_unk result;
-        if (fn_8004ED34(lbl_8087EE98, &result, &mPos, &to, 0x40000000, &mColli, 0) != 0 && result.m38 != 0 &&
+        if (lbl_8087EE98->fn_8004ED34(&result, &mPos, &to, 0x40000000, &mColli, 0) != 0 && result.m38 != 0 &&
             (result.m38->mFlags & 2) == 2) {
             HitInfo_unk* skill = fn_80219E6C(0x76E);
             CharaTask* chara = (CharaTask*)result.m38->m0C;
@@ -566,7 +565,7 @@ extern "C" inline void fn_8026607C(atn::EffectManager* mgr, atn::EfpFile* efp, a
     color.a = 1.0f;
     fn_8023A8B4(mgr, efp, model, 0, pos, rot, color, -1, -1, arg, 1.0f);
 }
-inline void* fn_801404F8() {
+inline ColliManager_unk* fn_801404F8() {
     return lbl_8087EE98;
 }
 extern "C" void fn_8023A680(atn::EffectManager* mgr, void* res, int a, int b, void* mtx, const atn::Vector3* pos,
@@ -612,7 +611,7 @@ void Em316LastLaser::fn_8031D350() {
     dir = (m150C - mPos).GetNormalize();
     atn::Vector3 to = mPos + dir * 1000.0f;
     atn::ColliResult_unk result;
-    if (fn_8004ED34(fn_801404F8(), &result, &mPos, &to, 0x80000004, &mColli, 0) != 0) {
+    if ((fn_801404F8())->fn_8004ED34(&result, &mPos, &to, 0x80000004, &mColli, 0) != 0) {
         fn_8031D6DC(&m1538, result.m10, result.m28);
         mRot = (result.m10 - mPos).GetNormalize().ToRotation_unk();
     } else {

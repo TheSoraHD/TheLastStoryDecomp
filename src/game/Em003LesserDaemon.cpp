@@ -1,4 +1,5 @@
 #include "atn/Task.h"
+#include "atn/ColliManager_unk.h"
 #include "atn/RenderSetting_unk.h"
 #include "game/Em003LesserDaemon.h"
 #include "game/GameUI.h"
@@ -38,10 +39,6 @@ extern "C" ColliManager_unk* lbl_8087EE98;
 extern "C" void PSMTXRotAxisRad(Mtx m, const atn::Vector3* axis, float rad);
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" int rand();
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
-extern "C" int fn_8004D388(void* world, atn::ColliResult_unk* result, const atn::Vector3* center, const atn::Vector3* move,
-                           unsigned int mask, void* ignore, int arg, float radius); // inferred: sweep test
 extern "C" double cos(double x);
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
@@ -1168,7 +1165,7 @@ void Em003LesserDaemon::fn_8024E7E4() {
         d.z *= MIN(dist, 5.0f);
         atn::ColliResult_unk result;
         Sphere_unk sphere = fn_80176548(mPos);
-        fn_8004D388(lbl_8087EE98, &result, &sphere.mCenter, &d, 0x80000000, &mColli, 0, sphere.mRadius);
+        lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &d, 0x80000000, &mColli, 0, sphere.mRadius);
         atn::Vector3 pos;
         __VecCopy(&pos.x, &result.m10.x);
         pos -= m5A4;
@@ -1411,19 +1408,19 @@ int Em003LesserDaemon::fn_8024F9B8() {
     atn::Vector3 off = d * 8.0f;
     to -= off;
     atn::ColliResult_unk result;
-    void* colli = lbl_8087EE98;
-    if (fn_8004ED34(colli, &result, &from, &to, fn_80179D44() | 0x80000000, 0, 0) == 0) {
+    ColliManager_unk* colli = lbl_8087EE98;
+    if (colli->fn_8004ED34(&result, &from, &to, fn_80179D44() | 0x80000000, 0, 0) == 0) {
         from = to;
         from.y += 5.0f;
         to.y -= 20.0f;
-        void* colli2 = lbl_8087EE98;
-        if (fn_8004ED34(colli2, &result, &from, &to, fn_80179D44() | 0x80000000, 0, 0) != 0) {
+        ColliManager_unk* colli2 = lbl_8087EE98;
+        if (colli2->fn_8004ED34(&result, &from, &to, fn_80179D44() | 0x80000000, 0, 0) != 0) {
             if ((float)__fabs(result.m04.y - mPos.y) < 5.0f) {
                 from = result.m04;
                 from.y += 0.5f + m620;
                 atn::Vector3 move(0.0f, 0.0f, 0.0f);
-                void* world = lbl_8087EE98;
-                int hit = fn_8004D388(world, &result, &from, &move, fn_80179D44() | 0x80000000, 0, 0, m620);
+                ColliManager_unk* world = lbl_8087EE98;
+                int hit = world->fn_8004D388(&result, &from, &move, fn_80179D44() | 0x80000000, 0, 0, m620);
                 pos = result.m10;
                 pos.y -= 0.5f + m620;
                 if (hit == 0) {
@@ -1434,8 +1431,8 @@ int Em003LesserDaemon::fn_8024F9B8() {
                 to = pos;
                 from.y += 10.0f;
                 to.y += 10.0f;
-                void* colli3 = lbl_8087EE98;
-                if (fn_8004ED34(colli3, &result, &from, &to, fn_80179D44() | 0x80000000, 0, 0) == 0) {
+                ColliManager_unk* colli3 = lbl_8087EE98;
+                if (colli3->fn_8004ED34(&result, &from, &to, fn_80179D44() | 0x80000000, 0, 0) == 0) {
                     mWarpDest = pos;
                     return 1;
                 }

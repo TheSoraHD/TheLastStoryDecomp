@@ -3898,8 +3898,6 @@ void GameTask::fn_8037177C() {
 }
 
 // inferred: helpers defined further down (inline)
-extern "C" int fn_8004ED34(void* colli, void* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg);
 inline void RotateYXZ_unk(atn::Matrix3x4& mtx, const atn::Vector3& rot);
 inline void Scale_unk(atn::Matrix3x4& mtx, const atn::Vector3& s);
 extern "C" inline atn::Matrix3x4 fn_800F80A8(const atn::Vector3* pos);
@@ -3963,7 +3961,7 @@ void GameTask::fn_80371790() {
                 m.SetRotationY_unk(rot.y);
                 PSMTXMultVec(m.m, &dir, &dir);
                 atn::Vector3 to = from + dir * 20.0f;
-                if (fn_8004ED34(lbl_8087EE98, 0, &from, &to, 0x80000008, 0, 0) == 0) {
+                if (lbl_8087EE98->fn_8004ED34(0, &from, &to, 0x80000008, 0, 0) == 0) {
                     break;
                 }
                 rot.y = atn::WrapAngle_unk(1.5707964f + rot.y);
@@ -4134,8 +4132,6 @@ struct AimControl_unk {
 extern "C" inline AimControl_unk* fn_80318F90(CharaTask* chara) {
     return (AimControl_unk*)chara->mControl.get();
 }
-extern "C" int fn_8004ED34(void* colli, void* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg);
 // inferred: rotation matrix z, y, x (weak copy, as in game/Em203GreaterDaemon.cpp)
 extern "C" inline atn::Matrix3x4 fn_800109E0(const atn::Vector3& rot) {
     atn::Matrix3x4 m;
@@ -4191,7 +4187,7 @@ extern "C" inline void fn_80316E38(atn::Model* model, const atn::Matrix3x4* mtx)
 inline BattleTask* fn_8013A194() {
     return lbl_8087F048;
 }
-inline void* fn_801404F8() {
+inline ColliManager_unk* fn_801404F8() {
     return lbl_8087EE98;
 }
 extern "C" inline MP::Manager2* fn_800F7F90() {
@@ -4307,7 +4303,7 @@ void GameTask::fn_803729B4(CharaTask* chara) {
             atn::Matrix3x4 m = atn::Matrix3x4::fn_8013A13C(rot.y);
             dir.fn_80011410(m);
             atn::Vector3 to = from + dir * 20.0f;
-            if (fn_8004ED34(fn_801404F8(), 0, &from, &to, 0x80000008, 0, 0) == 0) {
+            if ((fn_801404F8())->fn_8004ED34(0, &from, &to, 0x80000008, 0, 0) == 0) {
                 break;
             }
             rot.y = atn::WrapAngle_unk(1.5707964f + rot.y);

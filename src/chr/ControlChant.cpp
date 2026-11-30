@@ -1,6 +1,7 @@
 // Chant of a magic (ControlChant), casting it (ControlMagic) and the end of the cast
 // (ControlMagicEnd).
 #include "atn/RenderSetting_unk.h"
+#include "atn/ColliManager_unk.h"
 #include "game/GameConfig_unk.h"
 #include "chr/ControlChant.h"
 #include "game/AiTarget.h"
@@ -58,10 +59,6 @@ extern "C" GameTask* lbl_8087F430;
 extern "C" PlayerManager* lbl_8087F8A0;
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
-extern "C" int fn_8004ECC0(void* world, atn::Vector3* hit, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg); // inferred: ray test
 extern "C" int fn_80219558(int id);
 extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet/skill data by id
 extern "C" int fn_80219344(CharaTask* chara, int arg);
@@ -201,7 +198,7 @@ ControlChant::ControlChant(Chara_unk* chara, CharaTask* target, const atn::Vecto
     atn::Vector3 to(mChara->mPos);
     from.y += 5.0f;
     to.y -= 60.0f;
-    if (fn_8004ED34(lbl_8087EE98, &res, &from, &to, 0x80000000, 0, 0)) {
+    if (lbl_8087EE98->fn_8004ED34(&res, &from, &to, 0x80000000, 0, 0)) {
         m14 = res.m04;
     }
     lbl_8087F490->fn_803E2110(0, mChara);
@@ -311,18 +308,18 @@ int ControlChant::vf0C() {
                     PSVECNormalize(&dir, &dir);
                     float radius = hit ? hit->m58 : 1.0f;
                     to -= dir * radius * 0.8f;
-                    if (dist > radius && fn_8004ECC0(lbl_8087EE98, 0, &from, &to, 0x80000002, 0, 0)) {
+                    if (dist > radius && lbl_8087EE98->fn_8004ECC0(0, &from, &to, 0x80000002, 0, 0)) {
                         atn::Vector3 side = Cross_unk(dir, atn::Vector3(0.0f, 1.0f, 0.0f));
                         to = m08 - side * radius * 0.8f;
                         dir = to - from;
                         PSVECNormalize(&dir, &dir);
                         to -= dir;
-                        if (fn_8004ECC0(lbl_8087EE98, 0, &from, &to, 0x80000002, 0, 0)) {
+                        if (lbl_8087EE98->fn_8004ECC0(0, &from, &to, 0x80000002, 0, 0)) {
                             to = m08 + side * radius * 0.8f;
                             dir = to - from;
                             PSVECNormalize(&dir, &dir);
                             to -= dir;
-                            if (fn_8004ECC0(lbl_8087EE98, 0, &from, &to, 0x80000002, 0, 0)) {
+                            if (lbl_8087EE98->fn_8004ECC0(0, &from, &to, 0x80000002, 0, 0)) {
                                 ok = 0;
                             } else {
                                 m08 = to + dir;

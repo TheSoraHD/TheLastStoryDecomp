@@ -1,4 +1,5 @@
 #include "game/Em303KrakenFoot.h"
+#include "atn/ColliManager_unk.h"
 #include "math/VecAssign_unk.h"
 #include "game/GameTask.h"
 #include "game/GameVoice.h"
@@ -34,8 +35,6 @@ extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0 (as in game/Em303KrakenFootMp.cpp)
 namespace atn {
 class EffectManager;
@@ -342,7 +341,7 @@ inline void Em303KrakenFoot::Release_unk() {
             atn::Vector3 from = mPos;
             from.y = to.y;
             atn::ColliResult_unk result;
-            if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, 0x80000000, 0, 0) != 0) {
+            if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0) != 0) {
                 result.m10 += result.m28;
                 m14D0->mPos = result.m10;
             }
@@ -384,7 +383,7 @@ void Em303KrakenFoot::vf40(HitMsg_unk* msg) {
                 atn::Vector3 from = mPos;
                 from.y = to.y;
                 atn::ColliResult_unk result;
-                if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, 0x80000000, 0, 0) != 0) {
+                if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0) != 0) {
                     result.m10 += result.m28;
                     m14D0->mPos = result.m10;
                 }
@@ -596,7 +595,7 @@ inline void Em303KrakenFoot::Drop_unk() {
         from = mPos;
         from.y = to.y;
         atn::ColliResult_unk result;
-        if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, 0x80000000, 0, 0) != 0) {
+        if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0) != 0) {
             result.m10 += result.m28;
             m14D0->mPos = result.m10;
         }

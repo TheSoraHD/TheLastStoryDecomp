@@ -2,6 +2,7 @@
 // 0x8077DE00-0x8077ED00, RTTI names in .data). The classes are declared in .dol order in
 // chr/ControlStickByQuark.h (their implicit destructors are emitted at the end of the file).
 #include "db/CharaIdTable_unk.h"
+#include "atn/ColliManager_unk.h"
 #include "chr/ControlStickByQuark.h"
 #include "game/PopupTask.h"
 #include "game/GameVoice.h"
@@ -53,10 +54,6 @@ struct Pad_unk;
 extern "C" Pad_unk* lbl_8087EF70;
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7);
-extern "C" int fn_8004D388(void* world, atn::ColliResult_unk* result, CharaTask::Sphere_unk* sphere, atn::Vector3* move,
-                           unsigned int mask, void* ignore, int arg, float radius); // inferred: sweep test
 // inferred: the damage computation (game/DamageCalc_unk.h, with the record above)
 struct DamageParam_unk;
 extern "C" DamageParam_unk lbl_807C6B90;
@@ -745,21 +742,21 @@ int ControlThrustForGhoul::vf0C() {
             from.y += 10.0f;
             atn::Vector3 to = from + back;
             atn::ColliResult_unk result;
-            if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, 0x80000000, 0, 0)) {
+            if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0)) {
                 back = Front_unk(mChara) * -25.0f;
                 atn::Matrix3x4 rl;
                 PSMTXRotRad(rl.m, 'y', 0.9424779f);
                 PSMTXMultVec(rl.m, &back, &back);
                 mTarget = Owner_unk(this)->mPos + back;
                 to = from + back;
-                if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, 0x80000000, 0, 0)) {
+                if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0)) {
                     back = Front_unk(mChara) * -25.0f;
                     atn::Matrix3x4 rr;
                     PSMTXRotRad(rr.m, 'y', -0.9424779f);
                     PSMTXMultVec(rr.m, &back, &back);
                     mTarget = Owner_unk(this)->mPos + back;
                     to = from + back;
-                    if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, 0x80000000, 0, 0)) {
+                    if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0)) {
                         back = Front_unk(mChara) * -20.0f;
                         mTarget = Owner_unk(this)->mPos + back;
                     }
@@ -769,7 +766,7 @@ int ControlThrustForGhoul::vf0C() {
             from.y += 10.0f;
             to = mTarget;
             to.y -= 10.0f;
-            if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, 0x80000000, 0, 0)) {
+            if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0)) {
                 mTarget = result.m04;
             }
             mStart = mChara->mPos;
@@ -1176,7 +1173,7 @@ int ControlMatHoldDamage::vf0C() {
         PSMTXMultVec(rot.m, &move, &move);
         atn::ColliResult_unk result;
         CharaTask::Sphere_unk sphere = mChara->fn_80176548(mChara->mPos);
-        fn_8004D388(lbl_8087EE98, &result, &sphere, &move, 0x80000000, mChara->GetColli_unk(), 0, sphere.mRadius);
+        lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &move, 0x80000000, mChara->GetColli_unk(), 0, sphere.mRadius);
         atn::Vector3 pos = result.m10;
         CharaTask* o = mChara;
         pos -= o->m5A4;
@@ -1478,7 +1475,7 @@ int ControlThrownSkelton::vf0C() {
     atn::ColliCapsule* colli = &mChara->mColli;
     atn::Vector3 from = mChara->mPos + mDir * 5.0f;
     atn::Vector3 to = mChara->mPos + mDir * 30.0f;
-    if (fn_8004ED34(world, &result, &from, &to, mChara->fn_80179D44(), colli, 0)) {
+    if (world->fn_8004ED34(&result, &from, &to, mChara->fn_80179D44(), colli, 0)) {
         CharaTask* c = mChara;
         c->mPos = result.m04;
         mDir.y = 0.0f;
@@ -2169,7 +2166,7 @@ extern "C" inline GameConfig_unk* fn_800F52F8() {
 inline BattleTask* fn_8013A194() {
     return lbl_8087F048;
 }
-inline void* fn_801404F8() {
+inline ColliManager_unk* fn_801404F8() {
     return lbl_8087EE98;
 }
 namespace chr {
@@ -2229,7 +2226,7 @@ int ControlReflectLaser::vf0C() {
         atn::ColliResult_unk result;
         atn::Vector3 from(pos);
         atn::Vector3 to = pos + mDir * 1000.0f;
-        if (fn_8004ED34(fn_801404F8(), &result, &from, &to, 6, mChara->GetColli_unk(), 0)) {
+        if ((fn_801404F8())->fn_8004ED34(&result, &from, &to, 6, mChara->GetColli_unk(), 0)) {
             atn::ColliBase* obj = result.m38;
             if (obj != 0 && fn_801A03F4(obj)) {
                 CharaTask* hit = fn_801A0400(result.m38);

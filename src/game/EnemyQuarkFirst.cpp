@@ -1,4 +1,5 @@
 #include "atn/RenderSetting_unk.h"
+#include "atn/ColliManager_unk.h"
 #include "math/VecAssign_unk.h"
 #include "game/SkillEffectManager.h"
 #include "game/GameVoice.h"
@@ -83,8 +84,6 @@ extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 // inferred: collision world and its ray test (see game/ChaserNpc.cpp)
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7);
 // inferred: debug menu entries (as in game/Em315Coffin.cpp)
 extern "C" void fn_80087994(void* group, const char* name, int* value, void* func, void* arg);
 extern "C" void fn_800874C8(void* group, const char* name, int* value, int min, int max, int step, void* func,
@@ -528,7 +527,7 @@ void EnemyQuarkFirst::vf100(int state) {
 // 12 units, tested with a ray; name invented
 inline int EnemyQuarkFirst::FindJumpPlace_unk() {
     atn::Vector3 target = mC58.mC4->mPos;
-    void* world; // inferred: read before the mask call in the original
+    ColliManager_unk* world; // inferred: read before the mask call in the original
     for (int i = 0; i < 8; i++) {
         atn::Vector3 d(0.0f, 0.0f, 12.0f);
         Mtx m;
@@ -540,7 +539,7 @@ inline int EnemyQuarkFirst::FindJumpPlace_unk() {
         atn::Vector3 to = m14EC;
         to.y += 3.0f;
         world = lbl_8087EE98;
-        if (fn_8004ED34(world, 0, &from, &to, fn_80179D44() | 0x80000000, 0, 0) == 0) {
+        if (world->fn_8004ED34(0, &from, &to, fn_80179D44() | 0x80000000, 0, 0) == 0) {
             return 1;
         }
     }
@@ -1011,7 +1010,7 @@ int EnemyQuarkFirst::fn_803383E4() {
         from.y += 5.0f;
         atn::Vector3 to = from;
         to += dir * (dist - 12.0f);
-        if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, 0x80000000, 0, 0) == 0) {
+        if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0) == 0) {
             m14F8 = mPos;
             m14EC = to;
             m14EC.y = mPos.y;

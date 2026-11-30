@@ -1,4 +1,5 @@
 #include "chr/ControlStagger.h"
+#include "atn/ColliManager_unk.h"
 #include "game/GameTask.h"
 #include "game/GameVoice.h"
 #include "macros.h"
@@ -7,8 +8,6 @@
 extern "C" int rand();
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
 // inferred: field (lbl_8087F430, as in game/CharaTask.cpp)
 extern "C" GameTask* lbl_8087F430;
 
@@ -67,7 +66,7 @@ ControlStagger::ControlStagger(Chara_unk* chara, int time, int kind)
         if (speed > fast) {
             motion = 0x48;
             loop = 0;
-        } else if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, 0x80000000, 0, 0)) {
+        } else if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0)) {
             motion = 0x51;
             loop = 0;
             SetPushBack_unk();
@@ -83,7 +82,7 @@ ControlStagger::ControlStagger(Chara_unk* chara, int time, int kind)
         motion = 0x11;
         loop = 1;
     } else if (kind == 2) {
-        if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, 0x80000000, 0, 0)) {
+        if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0)) {
             motion = 0x51;
             loop = 0;
             SetPushBack_unk();
@@ -92,7 +91,7 @@ ControlStagger::ControlStagger(Chara_unk* chara, int time, int kind)
             loop = 0;
         }
     } else if (kind == 3) {
-        if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, 0x80000000, 0, 0)) {
+        if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0)) {
             motion = 0x51;
             loop = 0;
             SetPushBack_unk();

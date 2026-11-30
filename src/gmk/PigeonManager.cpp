@@ -1,4 +1,5 @@
 #include "atn/RenderSetting_unk.h"
+#include "atn/ColliManager_unk.h"
 #include "game/GameConfig_unk.h"
 #include "gmk/PigeonManager.h"
 #include "atn/Csv.h"
@@ -24,8 +25,6 @@ extern "C" void fn_800CB6E4(atn::SoundRef* sound, const atn::Vector3* pos); // i
 // inferred: collision world (lbl_8087EE98)
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" int fn_8004D314(void* world, atn::Vector3* hit, const atn::Vector3* pos, const atn::Vector3* move,
-                           unsigned int mask, void* ignore, int attr, float radius); // inferred: sphere sweep
 extern "C" double sqrt(double x);
 extern "C" double sin(double x);
 extern "C" double cos(double x);
@@ -307,7 +306,7 @@ void Pigeon_unk::fn_804058A4() {
     atn::Vector3 tmp = m3EC * m414;
     atn::Vector3 move = tmp;
     atn::Vector3 hit;
-    if (fn_8004D314(lbl_8087EE98, &hit, &pos, &move, 0x80000000, 0, 0, 5.0f) == 0) {
+    if (lbl_8087EE98->fn_8004D314(&hit, &pos, &move, 0x80000000, 0, 0, 5.0f) == 0) {
         hit = pos;
     }
     mPos = hit;

@@ -1,4 +1,5 @@
 #include "atn/RenderSetting_unk.h"
+#include "atn/ColliManager_unk.h"
 #include "atn/EffectManager.h"
 #include "game/SkillEffectManager.h"
 #include "game/EnemyTasha.h"
@@ -44,8 +45,6 @@ BattleTask* fn_8013A194();
 
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
 
 EnemyTasha::EnemyTasha(atn::Task* parent, EnemyInfo_unk* info)
     : SpecialEnemyBase(parent, info), m14D4(0), m14DC(0), m14E0(3), m14E4(1), m14E8(300.0f), m14F0(0.0f),
@@ -525,8 +524,8 @@ void EnemyTasha::fn_803576F8(float radius) {
         PSMTXRotRad(m, 'y', angle);
         PSMTXMultVec(m, &front, &front);
         __VecCopy(&m1534.x, &(center + atn::Vector3(front.x * radius, front.y * radius, front.z * radius)).x);
-        void* colli = lbl_8087EE98;
-        if (fn_8004ED34(colli, 0, &center, &m1534, fn_80179D44() | 0x80000000, 0, 0) == 0) {
+        ColliManager_unk* colli = lbl_8087EE98;
+        if (colli->fn_8004ED34(0, &center, &m1534, fn_80179D44() | 0x80000000, 0, 0) == 0) {
             return;
         }
     }
@@ -579,9 +578,9 @@ extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 // inferred: nonzero when a wall stands between Tasha and the target
 inline int TashaHitWall_unk(EnemyTasha* e) {
-    void* colli = lbl_8087EE98;
+    ColliManager_unk* colli = lbl_8087EE98;
     const atn::Vector3* to = &e->mC58.mC4->mPos;
-    return fn_8004ED34(colli, 0, &e->mPos, to, e->fn_80179D44() | 0x80000000, 0, 0);
+    return colli->fn_8004ED34(0, &e->mPos, to, e->fn_80179D44() | 0x80000000, 0, 0);
 }
 
 // inferred: identity rotated by z, y and x (as ChaserRotZYX_unk of game/ChaserNpc.cpp)
@@ -1202,7 +1201,7 @@ int EnemyTasha::fn_8035A9F4() {
         from.y += 5.0f;
         atn::Vector3 to = from;
         to += dir * (dist - 12.0f);
-        if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, 0x80000000, 0, 0) == 0) {
+        if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0) == 0) {
             m150C = mPos;
             m1500 = to;
             m1500.y = mPos.y;

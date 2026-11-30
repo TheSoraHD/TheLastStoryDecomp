@@ -1,4 +1,5 @@
 #include "atn/GXDecl.h"
+#include "atn/ColliManager_unk.h"
 #include "atn/GraphicsDevice.h"
 #include "atn/Memory.h"
 #include "math/Vec.h"
@@ -54,8 +55,6 @@ struct GraphicsDevice_unk;
 }
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 // inferred: ray test against the map (start, end, hit), returns nonzero on hit
-extern "C" int fn_8004ECC0(void* map, atn::Vector3* hit, const atn::Vector3* start, const atn::Vector3* end,
-                           unsigned int mask, void* arg5, int arg6);
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
 extern "C" void* fn_8008937C(void* parent, const char* name);
@@ -219,7 +218,7 @@ void Rain::fn_800B257C(RainDrop_unk* drop, int randomY) {
     Vector3 up = mDirection * 250.0f;
     Vector3 top(x, y, z);
     Vector3 hit;
-    if (fn_8004ECC0(lbl_8087EE98, &hit, &(top - up), &(pos + down), 0x80000000, 0, 0) == 0) {
+    if (lbl_8087EE98->fn_8004ECC0(&hit, &(top - up), &(pos + down), 0x80000000, 0, 0) == 0) {
 
         drop->mFloor = mArea.mMin.y;
     } else {

@@ -1,4 +1,5 @@
 #include "db/CharaIdTable_unk.h"
+#include "atn/ColliManager_unk.h"
 #include "game/Em301LShade.h"
 #include "macros.h"
 #include "game/GameCamera.h"
@@ -77,8 +78,6 @@ extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet/skill data by i
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
 
 // inferred: plays an effect on the model (same as in game/Em305Vampire.cpp; names invented)
 inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
@@ -1116,7 +1115,7 @@ void Em301LShade::fn_802D4378() {
         atn::Vector3 to = m153C;
         to.y -= 100.0f;
         atn::ColliResult_unk result;
-        if (fn_8004ED34(lbl_8087EE98, &result, &m153C, &to, 0x80000000, 0, 0)) {
+        if (lbl_8087EE98->fn_8004ED34(&result, &m153C, &to, 0x80000000, 0, 0)) {
             m153C = result.m10;
         }
         CharaTask* target = m1620;

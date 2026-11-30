@@ -1,4 +1,5 @@
 #include "chr/ControlAttackBase.h"
+#include "atn/ColliManager_unk.h"
 #include "game/Em101LittleZesyaSecond.h"
 #include "game/GameScene.h"
 #include "game/CharaManager.h"
@@ -70,8 +71,6 @@ extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" int rand();
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
 
 // NONMATCHING: 99.81% - r26/r27 of the second std::string and r25/r26 of the strlen of the parameters
 // (same as Em101LittleZesya / Em101ElderZesya / Em201ZanGurg)
@@ -702,7 +701,7 @@ void Em101LittleZesyaSecond::fn_802621D4(atn::Vector3* pos, float* rot) {
     }
     atn::ColliResult_unk result;
     atn::Vector3 to = atn::Vector3(0.0f, -200.0f, 0.0f) + *pos;
-    if (fn_8004ED34(lbl_8087EE98, &result, pos, &to, 0x80000000, &mColli, 0) != 0) {
+    if (lbl_8087EE98->fn_8004ED34(&result, pos, &to, 0x80000000, &mColli, 0) != 0) {
         *pos = result.m10;
     }
     int point = ((GameScene*)lbl_8087F430->m10D8)->fn_803C1560(pos, 0, 0, 0, 1, -1.0f);

@@ -1,4 +1,5 @@
 #include "atn/D2A_Task.h"
+#include "atn/ColliManager_unk.h"
 #include "db/CharaIdTable_unk.h"
 #include "atn/RenderSetting_unk.h"
 #include "game/GameTask.h"
@@ -60,8 +61,6 @@ extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the nex
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
 // inferred: camera and projection to the screen (as in game/Em208Queen.cpp)
 // inferred: panes of a d2anime layout (as in include/MP/D2AMpMenu_unk.h)
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
@@ -823,7 +822,7 @@ void Em001Necromancer::fn_80246E48() {
     atn::ColliResult_unk result;
     mPos = m155C;
     atn::Vector3 to = atn::Vector3(0.0f, -100.0f, 0.0f) + m155C;
-    if (fn_8004ED34(lbl_8087EE98, &result, &m155C, &to, 0x80000000, &mColli, 0) != 0) {
+    if (lbl_8087EE98->fn_8004ED34(&result, &m155C, &to, 0x80000000, &mColli, 0) != 0) {
         mPos = result.m10;
     }
     mRot.y = m1568;
@@ -893,7 +892,7 @@ void Em001Necromancer::fn_80247258() {
             to = pos;
             to.y -= 10.0f;
 
-            if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, 0x80000000, 0, 0) != 0) {
+            if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0) != 0) {
                 pos = result.m04;
             }
             enemy->mFlag15 = 0;

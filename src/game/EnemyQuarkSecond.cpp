@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "atn/ColliManager_unk.h"
 #include "game/EnemyQuarkSecond.h"
 #include "game/EnemyQuarkStand.h"
 #include "math/VecAssign_unk.h"
@@ -298,8 +299,6 @@ extern "C" inline void fn_80265804(CharaStatus* status, float rate) {
 }
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" int fn_8004ED34(void* colli, void* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
 // inferred: size of a vector (weak copy 0x800E0AA8 of atn/WordWrap_unk.cpp) and element i (weak copy
 // 0x8028B74C of game/Em203GreaterDaemon.cpp)
 // inferred: asserts of the debug build, empty in release: with them fn_8033A7A0 goes over the inline budget and
@@ -2490,8 +2489,9 @@ atn::Vector3 EnemyQuarkSecond::vfD8(CharaTask* target) {
         atn::Vector3 to = from;
         to.y += 5.0f;
         atn::Vector3 at = to - d * (5.0f + 25.0f);
+        // inferred: the original does not construct the result (no stores of the ColliResult_unk ctor)
         unsigned char hit[0x50];
-        if (fn_8004ED34(lbl_8087EE98, hit, &to, &at, 0x80000000, 0, 0) == 0) {
+        if (lbl_8087EE98->fn_8004ED34((atn::ColliResult_unk*)hit, &to, &at, 0x80000000, 0, 0) == 0) {
             result = from - d * 25.0f;
             break;
         }

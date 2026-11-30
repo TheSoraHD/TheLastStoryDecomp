@@ -1,4 +1,5 @@
 #include "atn/D2A_Task.h"
+#include "atn/ColliManager_unk.h"
 #include "game/GameConfig_unk.h"
 #include "game/Em208Queen.h"
 #include "db/CharaIdTable_unk.h"
@@ -38,16 +39,10 @@ inline void SetDamage_unk(DamageResult_unk& damage, int kind, int value) {
     damage.mType = kind;
     damage.mDamage = value;
 }
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
-extern "C" void fn_8004D388(void* mgr, atn::ColliResult_unk* result, CharaTask::Sphere_unk* sphere, atn::Vector3* move,
-                            unsigned int mask, void* ignore, int arg, float radius); // inferred: sweep test
 extern "C" GameConfig_unk* lbl_8087F0A8;
 // inferred: debug drawing (lbl_8087EEB0, as in gmk/Brazier.cpp)
-extern "C" int fn_8004ECC0(void* world, atn::Vector3* hit, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg); // inferred: ray test
 // inferred: camera and projection to the screen (as in MP/D2AMpMenuCockpit.cpp)
 // inferred: panes of a d2anime layout (as in include/MP/D2AMpMenu_unk.h)
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
@@ -620,7 +615,7 @@ void Em208Queen::fn_802CA490() {
             move.y += -98.1f / (float)(fps * fps);
             atn::ColliResult_unk result;
             CharaTask::Sphere_unk sphere = fn_80176548(mPos);
-            fn_8004D388(lbl_8087EE98, &result, &sphere, &move, 0x20000000, &mColli, 0, sphere.mRadius);
+            lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &move, 0x20000000, &mColli, 0, sphere.mRadius);
             mPos = result.m10;
             mPos -= m5A4;
             mPos.y -= sphere.mRadius;
@@ -816,7 +811,7 @@ void Em208Queen::fn_802CB1CC() {
         atn::Vector3 to = m14D0->mPos;
         to.y += 3.0f;
         atn::ColliResult_unk result;
-        if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, 0x80000000, 0, 0) != 0 &&
+        if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0) != 0 &&
             (result.m38->mFlags & 4) == 4) {
             result.m10 += result.m28;
             m14D0->mPos = result.m10;
@@ -942,7 +937,7 @@ void Em208Queen::fn_802CB8A0() {
         atn::Vector3 to = m151C;
         to.y += 10.0f;
         atn::ColliResult_unk result;
-        if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, 0x20000000, 0, 0) != 0) {
+        if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x20000000, 0, 0) != 0) {
             m14C0 = 1;
             fn_802CC19C(1, &atn::Vector3(m151C));
             m14CC -= m1550;
@@ -987,7 +982,7 @@ void Em208Queen::fn_802CC19C(int arg, const atn::Vector3* pos) {
         atn::Vector3 to = dest;
         from.y += 10.0f;
         to.y -= 1000.0f;
-        fn_8004ECC0(lbl_8087EE98, &dest, &from, &to, 0x20000000, &mColli, 0);
+        lbl_8087EE98->fn_8004ECC0(&dest, &from, &to, 0x20000000, &mColli, 0);
     }
     atn::VecAssign_unk(m1530, atn::Vector3(dest.x - mPos.x, dest.y - mPos.y, dest.z - mPos.z) * 0.05f);
 }

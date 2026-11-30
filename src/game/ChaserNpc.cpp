@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "atn/ColliManager_unk.h"
 #include "game/GameTask.h"
 #include "game/ChaserNpc.h"
 #include "atn/RenderManager.h"
@@ -27,8 +28,6 @@ extern "C" GameTask* lbl_8087F430;
 #include "game/U16Table_unk.h"
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
 // inferred: debug drawing (lbl_8087EEB0) and camera (atn::RenderManager::instance_)
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg, int arg2, float volume); // inferred: plays a sound
 
@@ -185,7 +184,7 @@ void ChaserNpc::fn_8018128C() {
     }
     m14C8++;
     if (dist > settings->m53C.mChRunToWalkDistance &&
-        fn_8004ED34(lbl_8087EE98, 0, &mPos, &lbl_8087F8A0->mHead->mPos, 0x80000000, 0, 0) != 0) {
+        lbl_8087EE98->fn_8004ED34(0, &mPos, &lbl_8087F8A0->mHead->mPos, 0x80000000, 0, 0) != 0) {
         if (++m14CC > settings->m53C.mChRunToWalkFrames) {
             fn_8018161C(2);
             return;
@@ -419,7 +418,7 @@ bool ChaserNpc::fn_80182134() {
         float angle = acos(PSVECDotProduct(&front.GetNormalize(), &dir));
         if (angle < 0.5f * angleMax) {
             atn::ColliResult_unk result;
-            seen = fn_8004ED34(lbl_8087EE98, &result, &eye, &target, 0x80000000, 0, 0) == 0;
+            seen = lbl_8087EE98->fn_8004ED34(&result, &eye, &target, 0x80000000, 0, 0) == 0;
             if (lbl_8087F0A8->m53C.m00 != 0) {
                 if (!seen) {
                     lbl_8087EEB0->fn_80063764(eye, result.m04, 0.0f, 0xFFFFFF00);

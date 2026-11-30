@@ -1,4 +1,5 @@
 #include "game/Em305Vampire.h"
+#include "atn/ColliManager_unk.h"
 #include "atn/Csv.h"
 #include "math/Vec.h"
 #include "game/CharaStatus.h"
@@ -34,10 +35,7 @@ extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Mod
                             int arg8, int arg9, float scale);
 extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
- extern "C" void* lbl_8087EE98;
-extern "C" int fn_8004D388(void* world, atn::ColliResult_unk* result, const atn::Vector3* center,
-                           const atn::Vector3* move,
-                           unsigned int mask, void* ignore, int arg, float radius); // inferred: sweep test
+
 // inferred: debug menu entries (as in game/CharaTask.cpp and game/NewCampPartsHint.cpp)
 extern "C" void fn_80087994(void* group, const char* name, int* value, void* func, void* arg);
 extern "C" void fn_800874C8(void* group, const char* name, int* value, int arg3, int max, int step, void* func,
@@ -673,7 +671,7 @@ void Em305Vampire::fn_802EAF68() {
     } else if (m14F8 == 1) {
         int hit = 0;
         atn::ColliResult_unk result;
-        if (fn_8004D388(lbl_8087EE98, &result, &m614, &m1518, 0x80000000, &mColli, 0, m620) != 0) {
+        if (lbl_8087EE98->fn_8004D388(&result, &m614, &m1518, 0x80000000, &mColli, 0, m620) != 0) {
             hit = 1;
         }
         fn_80144710();

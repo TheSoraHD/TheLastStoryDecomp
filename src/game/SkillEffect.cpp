@@ -1,4 +1,5 @@
 #include "game/SkillEffectManager.h"
+#include "atn/ColliManager_unk.h"
 #include "game/CharaTask.h"
 #include "game/MapManager.h"
 #include "game/GameTask.h"
@@ -32,11 +33,7 @@ extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2
 extern "C" void fn_800CB6E4(atn::SoundRef* sound, const atn::Vector3* pos); // inferred: moves the sound
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
-extern "C" int fn_8004ECC0(void* world, atn::Vector3* hit, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg); // inferred: ray test
 extern "C" int fn_8059A298(atn::Vector3* pos, atn::Vector3* rot, int arg); // inferred: places a ground effect
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
 extern "C" float PSVECSquareMag(const atn::Vector3* v);
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" double cos(double x);
@@ -244,7 +241,7 @@ void SkillEffect::fn_80599454(int pause) {
             if (kind == 5 || kind == 3) {
                 atn::Vector3 from = m10 + atn::Vector3(0.0f, 10.0f, 0.0f);
                 atn::Vector3 to = m10 + atn::Vector3(0.0f, -12.0f, 0.0f);
-                if (!fn_8004ECC0(lbl_8087EE98, 0, &from, &to, 0x80000000, 0, 0)) {
+                if (!lbl_8087EE98->fn_8004ECC0(0, &from, &to, 0x80000000, 0, 0)) {
                     m00 = 2;
                 }
             }
@@ -442,7 +439,7 @@ extern "C" int fn_8059A298(atn::Vector3* pos, atn::Vector3* rot, int steep) {
     atn::Vector3 d;
     unsigned int mask = 0x80080000;
     atn::ColliResult_unk res;
-    if (fn_8004ED34(lbl_8087EE98, &res, &from, &to, mask, 0, 0)) {
+    if (lbl_8087EE98->fn_8004ED34(&res, &from, &to, mask, 0, 0)) {
         if (steep != 0 && Dot_unk(res.m28, atn::Vector3(0.0f, 1.0f, 0.0f)) < 0.8660254f) {
             fail = 1;
         } else {
@@ -464,13 +461,13 @@ extern "C" int fn_8059A298(atn::Vector3* pos, atn::Vector3* rot, int steep) {
                 for (int i = 0; i < 4; i++) {
                     atn::Vector3 a = *pos + atn::Vector3(0.0f, 1.0f, 0.0f);
                     atn::Vector3 b = *pos + offset + atn::Vector3(0.0f, 1.0f, 0.0f);
-                    if (fn_8004ED34(lbl_8087EE98, &res, &a, &b, mask, 0, 0)) {
+                    if (lbl_8087EE98->fn_8004ED34(&res, &a, &b, mask, 0, 0)) {
                         b = res.m10;
                         b += res.m28 * 2.0f;
                     }
                     c = b;
                     d = b + atn::Vector3(0.0f, -25.0f, 0.0f);
-                    if (fn_8004ED34(lbl_8087EE98, &res, &c, &d, mask, 0, 0)) {
+                    if (lbl_8087EE98->fn_8004ED34(&res, &c, &d, mask, 0, 0)) {
                         float limit = cos(0.0872664600610733);
                         if (Dot_unk(res.m28, atn::Vector3(0.0f, 1.0f, 0.0f)) >= limit && res.m10.y < best) {
                             best = res.m10.y;

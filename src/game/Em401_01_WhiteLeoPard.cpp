@@ -1,4 +1,5 @@
 #include "atn/MotionBuffer.h"
+#include "atn/ColliManager_unk.h"
 #include "game/GameConfig_unk.h"
 #include "atn/RenderSetting_unk.h"
 #include "macros.h"
@@ -259,8 +260,6 @@ void Em401_01_WhiteLeoPard::fn_8031FD34(HitMsg_unk* msg) {
 
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
-extern "C" int fn_8004D388(void* world, atn::ColliResult_unk* result, CharaTask::Sphere_unk* sphere, atn::Vector3* move,
-                           unsigned int mask, void* ignore, int arg, float radius); // inferred: sweep test
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 
 extern "C" int rand();
@@ -570,7 +569,7 @@ void Em401_01_WhiteLeoPard::fn_803209E0(const atn::Vector3& target, int arg, flo
     } else if (mType == 2) {
         mask |= 0x80;
     }
-    int hit = fn_8004D388(lbl_8087EE98, &result, &sphere, &move, mask, &mColli, 0, sphere.mRadius);
+    int hit = lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &move, mask, &mColli, 0, sphere.mRadius);
     const atn::Vector3& hitPos = result.m10;
     pos = hitPos;
     pos -= m5A4;
@@ -881,7 +880,7 @@ void Em401_01_WhiteLeoPard::fn_80322AD4() {
     atn::Vector3 move(m157C * (float)m1588);
     atn::ColliResult_unk result;
     Sphere_unk sphere = fn_80176548(mPos);
-    fn_8004D388(lbl_8087EE98, &result, &sphere, &move, 0x80000080, &mColli, 0, sphere.mRadius);
+    lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &move, 0x80000080, &mColli, 0, sphere.mRadius);
     mPos = result.m10;
     mPos -= m5A4;
     mPos.y -= sphere.mRadius;

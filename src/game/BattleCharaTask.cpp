@@ -1,4 +1,5 @@
 #include "Event/Manager.h"
+#include "atn/ColliManager_unk.h"
 #include "db/HateParam_unk.h"
 #include "game/PopupTask.h"
 #include "atn/EffectSystem_unk.h"
@@ -220,8 +221,6 @@ int BattleCharaTask::vf0C() {
     return ok;
 }
 
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
 atn::Vector3 fn_8017C9AC(CharaTask* chara); // inferred: position of the character's eyes
@@ -450,7 +449,7 @@ void BattleCharaTask::fn_800E3F5C() {
             mask = 0x10;
         }
         int found = 0;
-        if (fn_8004ED34(lbl_8087EE98, &result, &start, &to, mask, &mColli, 0) != 0 && result.m38 != 0 &&
+        if (lbl_8087EE98->fn_8004ED34(&result, &start, &to, mask, &mColli, 0) != 0 && result.m38 != 0 &&
             (result.m38->mFlags & 2) == 2) {
             CharaTask* chara = (CharaTask*)result.m38->m0C;
             enemy = 0;
@@ -2104,7 +2103,7 @@ void BattleCharaTask::fn_800E932C(atn::Vector3* pos, atn::Vector3* dir, int from
             if (m648 != 0 && m648->m04 != 0) {
                 atn::ColliResult_unk result;
                 atn::Vector3 to = *pos + *dir * 800.0f;
-                if (fn_8004ED34(lbl_8087EE98, &result, pos, &to, 4, &mColli, 0)) {
+                if (lbl_8087EE98->fn_8004ED34(&result, pos, &to, 4, &mColli, 0)) {
                     if (fromShot) {
                         *dir = result.m04 - shot;
                     } else {
@@ -2130,7 +2129,7 @@ void BattleCharaTask::fn_800E932C(atn::Vector3* pos, atn::Vector3* dir, int from
         if (m648 != 0) {
             atn::ColliResult_unk result;
             atn::Vector3 to = *pos + *dir * 800.0f;
-            if (fn_8004ED34(lbl_8087EE98, &result, pos, &to, 4, &mColli, 0)) {
+            if (lbl_8087EE98->fn_8004ED34(&result, pos, &to, 4, &mColli, 0)) {
                 if (fromShot) {
                     *dir = result.m04 - shot;
                 } else if (mFlagB19) {
@@ -2951,8 +2950,6 @@ __declspec(noinline) int BattleCharaTask::fn_800EE640(CharaTask* chara) {
 }
 
 extern "C" int fn_8021A984(HitInfo_unk* skill); // inferred: the skill heals
-extern "C" int fn_8004D388(void* world, atn::ColliResult_unk* result, const atn::Vector3* center, const atn::Vector3* move,
-                           unsigned int mask, void* ignore, int arg, float radius); // inferred: sweep test
 
 // NONMATCHING: 98.9% - registers and stack slots
 // inferred: sends the character to the healing magic `effect` (or to the nearest one, or to a player who can
@@ -3054,9 +3051,9 @@ int BattleCharaTask::fn_800EE794(SkillEffect* effect) {
         atn::Vector3 from = state.m0C;
         atn::Vector3 to = from + atn::Vector3(0.0f, -400.0f, 0.0f);
         from.y += 10.0f;
-        void* world = lbl_8087EE98;
+        ColliManager_unk* world = lbl_8087EE98;
         atn::ColliResult_unk result;
-        if (fn_8004ED34(world, &result, &from, &to, fn_80179D44() | 0x80000000, 0, 0)) {
+        if (world->fn_8004ED34(&result, &from, &to, fn_80179D44() | 0x80000000, 0, 0)) {
             state.m0C = result.m04;
         }
         from = target;
@@ -3064,7 +3061,7 @@ int BattleCharaTask::fn_800EE794(SkillEffect* effect) {
         from.y += 10.0f;
         to.y += 10.0f;
         world = lbl_8087EE98;
-        if (fn_8004ED34(world, &result, &from, &to, fn_80179D44() | 0x80000000, 0, 0)) {
+        if (world->fn_8004ED34(&result, &from, &to, fn_80179D44() | 0x80000000, 0, 0)) {
             state.m0C = result.m04;
         }
         from = state.m0C;
@@ -3072,14 +3069,14 @@ int BattleCharaTask::fn_800EE794(SkillEffect* effect) {
         from.y += 10.0f;
         to.y -= 10.0f;
         world = lbl_8087EE98;
-        if (fn_8004ED34(world, &result, &from, &to, fn_80179D44() | 0x80000000, 0, 0)) {
+        if (world->fn_8004ED34(&result, &from, &to, fn_80179D44() | 0x80000000, 0, 0)) {
             state.m0C = result.m04;
         }
         from = state.m0C;
         from.y += 5.0f;
         atn::Vector3 move(0.0f, 0.0f, 0.0f);
         world = lbl_8087EE98;
-        if (fn_8004D388(world, &result, &from, &move, fn_80179D44() | 0x80000000, 0, 0, 5.0f)) {
+        if (world->fn_8004D388(&result, &from, &move, fn_80179D44() | 0x80000000, 0, 0, 5.0f)) {
             state.m0C = result.m10;
             state.m0C.y -= 5.0f;
         }

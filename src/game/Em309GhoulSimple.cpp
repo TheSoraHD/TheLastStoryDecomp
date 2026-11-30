@@ -1,4 +1,5 @@
 #include "game/GameTask.h"
+#include "atn/ColliManager_unk.h"
 #include "game/Em309GhoulSimple.h"
 #include "atn/Csv.h"
 #include "chr/ControlStickByQuark.h"
@@ -31,10 +32,6 @@ extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" int fn_8004D388(void* world, atn::ColliResult_unk* result, CharaTask::Sphere_unk* sphere, atn::Vector3* move,
-                           unsigned int mask, void* ignore, int arg, float radius); // inferred: sweep test
-extern "C" int fn_8004ED34(void* world, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg); // inferred: ray test
 extern "C" void PSMTXRotAxisRad(Mtx m, const atn::Vector3* axis, float rad);
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 // inferred: effect manager (class unknown, as in game/Em309Ghoul.cpp)
@@ -659,14 +656,14 @@ void Em309GhoulSimple::vf108() {
             Sphere_unk sphere = fn_80176548(mPos);
             atn::ColliResult_unk result;
             atn::Vector3 move(m1540.x * 10.0f, -5.0f, m1540.z * 10.0f);
-            if (fn_8004D388(lbl_8087EE98, &result, &sphere, &move, 0x80020000, 0, 0, sphere.mRadius)) {
+            if (lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &move, 0x80020000, 0, 0, sphere.mRadius)) {
                 mPos = result.m10;
                 if ((result.m3C & 0x20) == 0x20) {
                     fn_800C344C("SE_EM309_016", &result.m10, 0, -1, 1.0f);
                     atn::Vector3 to = sphere.mCenter + m1540 * 50.0f;
                     atn::ColliResult_unk wall;
                     atn::Vector3 dir;
-                    if (fn_8004ED34(lbl_8087EE98, &wall, &sphere.mCenter, &to, 0x80000000, 0, 0)) {
+                    if (lbl_8087EE98->fn_8004ED34(&wall, &sphere.mCenter, &to, 0x80000000, 0, 0)) {
                         dir = m1540;
                         dir.y = 0.0f;
                         Mtx m;

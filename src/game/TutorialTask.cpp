@@ -1,4 +1,5 @@
 #include "atn/SoundManager.h"
+#include "atn/ColliManager_unk.h"
 #include "game/TutorialTask.h"
 #include <ctype.h>
 #include "game/GameTask.h"
@@ -582,8 +583,6 @@ void TutorialTask::fn_805BBD7C() {
     }
 }
 
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test (game/BattleCharaTask.cpp)
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision of the map
 
@@ -613,7 +612,7 @@ __declspec(noinline) void TutorialTask::fn_805BC1C0() {
             PSMTXRotRad(m, 'y', angle);
             PSMTXMultVec(m, &front, &front);
             atn::Vector3 end = start + front * 20.0f;
-            if (fn_8004ED34(lbl_8087EE98, 0, &start, &end, 0x80000008, 0, 0) == 0) {
+            if (lbl_8087EE98->fn_8004ED34(0, &start, &end, 0x80000008, 0, 0) == 0) {
                 break;
             }
             if (i >= 0) {

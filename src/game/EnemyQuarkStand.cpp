@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "atn/ColliManager_unk.h"
 #include "atn/ColliBase.h"
 #include "atn/EffectManager.h"
 #include "atn/XsfCurveSet_unk.h"
@@ -99,8 +100,6 @@ extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
-extern "C" int fn_8004ED34(void* colli, void* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: segment test
 extern "C" void fn_8023A108(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: effect fade
 extern "C" GameUI* lbl_8087F490; // inferred: game UI
 extern "C" double tan(double x);
@@ -2053,7 +2052,7 @@ void EnemyQuarkStand::fn_80350BF0() {
         PSVECCrossProduct(&dir, &up, &side);
         to = from - side * 20.0f;
     }
-    if (fn_8004ED34(lbl_8087EE98, 0, &from, &to, 0x80000000, 0, 0) != 0) {
+    if (lbl_8087EE98->fn_8004ED34(0, &from, &to, 0x80000000, 0, 0) != 0) {
         m17F0 = m17F0 == 0;
     }
     fn_80232B7C(&m16A8, 0);

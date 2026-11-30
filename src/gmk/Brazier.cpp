@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "atn/ColliManager_unk.h"
 #include "atn/Camera_unk.h"
 #include "MP/Manager2.h"
 #include "gmk/Brazier.h"
@@ -38,10 +39,6 @@ extern "C" void fn_800CB6E4(atn::SoundRef* sound, const atn::Vector3* pos); // i
 // inferred: collision world (lbl_8087EE98)
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" int fn_8004D314(void* world, void* arg, const atn::Vector3* pos, const atn::Vector3* dir, unsigned int mask,
-                           void* arg5, int arg6, float radius); // inferred: sphere test
-extern "C" int fn_8004D388(void* world, atn::ColliResult_unk* result, CharaTask::Sphere_unk* sphere, atn::Vector3* move,
-                           unsigned int mask, void* ignore, int arg, float); // inferred: sweep test (last: radius)
 extern "C" GameConfig_unk* lbl_8087F0A8;
 // inferred: the field task (lbl_8087F430); the frustum of its camera tests the spawn points
 extern "C" GameTask* lbl_8087F430;
@@ -142,10 +139,10 @@ inline int Brazier::IsBlocked_unk() {
     dir.y = 0.0f;
     atn::Vector3 pos = m6C + dir * mRadius;
     pos.y += mRadius;
-    if (fn_8004D314(lbl_8087EE98, 0, &pos, &lbl_807C7030, 0x80000000, 0, 0, 0.5f * mRadius) != 0) {
+    if (lbl_8087EE98->fn_8004D314(0, &pos, &lbl_807C7030, 0x80000000, 0, 0, 0.5f * mRadius) != 0) {
         return 1;
     }
-    if (fn_8004D314(lbl_8087EE98, 0, &m6C, &lbl_807C7030, 0x40000000, 0, 0, 2.5f * mRadius) != 0) {
+    if (lbl_8087EE98->fn_8004D314(0, &m6C, &lbl_807C7030, 0x40000000, 0, 0, 2.5f * mRadius) != 0) {
         return 1;
     }
     return 0;
@@ -409,7 +406,7 @@ void Brazier::fn_80407D24() {
     sphere.mCenter = m6C;
     sphere.mCenter.y += mRadius;
     sphere.mRadius = mRadius;
-    if (fn_8004D388(lbl_8087EE98, &res, &sphere, &mDir, 0, 0, 0, sphere.mRadius) != 0) {
+    if (lbl_8087EE98->fn_8004D388(&res, &sphere.mCenter, &mDir, 0, 0, 0, sphere.mRadius) != 0) {
         mDir.y = 0.0f;
     } else {
         mDir.y += -98.1f / (float)(lbl_8087F0A8->m030 * lbl_8087F0A8->m030);

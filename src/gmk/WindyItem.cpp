@@ -1,4 +1,5 @@
 #include "gmk/WindyItem.h"
+#include "atn/ColliManager_unk.h"
 #include "atn/Csv.h"
 #include "atn/Memory.h"
 #include "game/CharaManager.h"
@@ -35,8 +36,6 @@ extern "C" bool fn_8021D9D4(WindTable_unk* table, int* item, char* name, int ind
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;                     // inferred: collision world
-extern "C" int fn_8004ECC0(void* world, atn::Vector3* hit, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg); // inferred: ray test
 
 struct WindyColor_unk {
     WindyColor_unk(float r_, float g_, float b_, float a_) : r(r_), g(g_), b(b_), a(a_) {}
@@ -188,7 +187,7 @@ inline int CanSee_unk(const atn::Vector3& eye, const WindySphere_unk& sphere) {
         PSVECNormalize(&line[1], &line[1]);
         line[1] = line[1] * (len - radius) + line[0];
     }
-    return fn_8004ECC0(lbl_8087EE98, 0, &line[0], &line[1], 0x80000010, 0, 0) == 0;
+    return lbl_8087EE98->fn_8004ECC0(0, &line[0], &line[1], 0x80000010, 0, 0) == 0;
 }
 
 // inferred: update: finds the area of the player, runs the gusts and the blown items; looked at through
@@ -718,7 +717,7 @@ extern "C" int fn_8043A530(gmk::WindyItem* item) {
                 to.y = to.y * k + from.y;
                 to.z = to.z * k + from.z;
             }
-            if (fn_8004ECC0(lbl_8087EE98, 0, &from, &to, 0x80000010, 0, 0) == 0) {
+            if (lbl_8087EE98->fn_8004ECC0(0, &from, &to, 0x80000010, 0, 0) == 0) {
                 count++;
             }
         }

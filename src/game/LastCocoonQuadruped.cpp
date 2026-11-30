@@ -1,4 +1,5 @@
 #include "db/CharaIdTable_unk.h"
+#include "atn/ColliManager_unk.h"
 #include "atn/RenderSetting_unk.h"
 #include "atn/EffectManager.h"
 #include "game/LastCocoonQuadruped.h"
@@ -132,13 +133,8 @@ static inline void PlayEfp_unk(atn::EfpFile* efp, void* model) {
 
 extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98; extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result,
-                                                          const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
+extern "C" ColliManager_unk* lbl_8087EE98; // inferred: ray test
 
-extern "C" int fn_8004D388(void* world, atn::ColliResult_unk* result, const atn::Vector3* from,
-                           const atn::Vector3* to, unsigned int mask, void* ignore, int arg,
-                           float radius); // inferred: sphere sweep
 // inferred: GameScene::FindPlace_unk on the field table with the array read inside the loop
 // (as in game/Em208Queen.cpp)
 inline gs::WarpPoint* FindQuadPlace_unk(int id) {
@@ -684,7 +680,7 @@ void LastCocoonQuadruped::fn_80462038(const atn::Vector3& target, int arg, float
     } else if (mType == 2) {
         mask |= 0x80;
     }
-    int hit = fn_8004D388(lbl_8087EE98, &result, &sphere.mCenter, &move, mask, &mColli, 0, sphere.mRadius);
+    int hit = lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &move, mask, &mColli, 0, sphere.mRadius);
     const atn::Vector3& hitPos = result.m10;
     pos = hitPos;
     pos -= m5A4;
@@ -871,9 +867,7 @@ extern "C" int fn_804635A4(GimmickCommon* g);
 extern "C" CharaTask* fn_804635AC(GimmickCommon* g);
 extern "C" float fn_802A7964(float rad); // inferred: radians to degrees
 extern "C" float fn_802A7910(float deg); // inferred: wraps an angle in degrees
-void* fn_801404F8();                     // inferred: collision world
-extern "C" int fn_8004ECC0(void* world, atn::Vector3* hit, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg); // inferred: line check
+ColliManager_unk* fn_801404F8();                     // inferred: collision world
 
 void LastCocoonQuadruped::fn_80463174() {
     if (m14B8 == 0) {
@@ -946,7 +940,7 @@ void LastCocoonQuadruped::fn_80463174() {
             from.y += 10.0f;
             atn::Vector3 to(tpos);
             to.y += 10.0f;
-            if (fn_8004ECC0(fn_801404F8(), 0, &from, &to, 0x80000080, &mColli, 0) == 0) {
+            if ((fn_801404F8())->fn_8004ECC0(0, &from, &to, 0x80000080, &mColli, 0) == 0) {
                 m14C4 = 5;
                 fn_804678F4();
             }
@@ -1054,7 +1048,7 @@ void LastCocoonQuadruped::fn_80463C58() {
         mPos = m14D4;
         atn::Vector3 offset(0.0f, -1000.0f, 0.0f);
         atn::Vector3 to = offset + m14D4;
-        if (fn_8004ED34(lbl_8087EE98, &res, &m14D4, &to, 0x20000000, &mColli, 0) != 0) {
+        if (lbl_8087EE98->fn_8004ED34(&res, &m14D4, &to, 0x20000000, &mColli, 0) != 0) {
             mPos = res.m10;
         }
         mRot = m14E0;
@@ -1151,7 +1145,7 @@ void LastCocoonQuadruped::fn_80464CF0() {
         CharaTask::Sphere_unk sphere = fn_80176548(mPos);
         sphere.mRadius += 30.0f;
         sphere.mCenter.y += 30.0f;
-        fn_8004D388(lbl_8087EE98, &result, &sphere.mCenter, &move, 0x80000080, &mColli, 0, sphere.mRadius);
+        lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &move, 0x80000080, &mColli, 0, sphere.mRadius);
         mPos = result.m10;
         mPos.x -= m5A4.x;
         mPos.y -= m5A4.y;
@@ -1173,7 +1167,7 @@ void LastCocoonQuadruped::fn_80464CF0() {
         CharaTask::Sphere_unk sphere = fn_80176548(mPos);
         sphere.mRadius += 30.0f;
         sphere.mCenter.y += 30.0f;
-        fn_8004D388(lbl_8087EE98, &result, &sphere.mCenter, &move, 0x80000080, &mColli, 0, sphere.mRadius);
+        lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &move, 0x80000080, &mColli, 0, sphere.mRadius);
         mPos = result.m10;
         mPos.x -= m5A4.x;
         mPos.y -= m5A4.y;
@@ -1564,7 +1558,7 @@ int LastCocoonQuadruped::fn_80468038(int* count, atn::Vector3* pos, float* angle
                 from.y += 20.0f;
                 atn::Vector3 to = from + dir * 1000.0f;
                 atn::ColliResult_unk result;
-                if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, 0, &p->mColli, 0) != 0 &&
+                if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0, &p->mColli, 0) != 0 &&
                     (((atn::ColliBase*)result.m38)->mFlags & 2) == 2 &&
                     ((atn::ColliBase*)result.m38)->m0C == this) {
                     at = mPos;
@@ -1617,7 +1611,7 @@ void LastCocoonQuadruped::fn_80468534(atn::Vector3* pos, float* angle, const atn
         atn::Vector3 v;
         atn::VecAssign_unk(v, dir);
         PSMTXMultVec(m.m, &v, &v);
-        fn_8004D388(lbl_8087EE98, &result, &from, &v, 0x80000000, &mColli, 0, m620);
+        lbl_8087EE98->fn_8004D388(&result, &from, &v, 0x80000000, &mColli, 0, m620);
         v = result.m10;
         float sq = LengthSq_unk(v - from);
         if (sq > best) {

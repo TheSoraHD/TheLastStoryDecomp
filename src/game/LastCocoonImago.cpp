@@ -1,4 +1,5 @@
 #include "atn/RenderSetting_unk.h"
+#include "atn/ColliManager_unk.h"
 #include "atn/XsfCurveSet_unk.h"
 #include "atn/EffectManager.h"
 #include "game/LastCocoonImago.h"
@@ -651,8 +652,6 @@ void LastCocoonImago::vf54() {
     }
 }
 
-extern "C" int fn_8004D388(void* world, atn::ColliResult_unk* result, CharaTask::Sphere_unk* sphere, atn::Vector3* move,
-                           unsigned int mask, void* ignore, int arg, float radius); // inferred: sweep test
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
 extern "C" atn::RenderConfig* lbl_8087EFA8;
@@ -710,7 +709,7 @@ void LastCocoonImago::fn_8045ABB4(const atn::Vector3& target, float move, float 
     Sphere_unk sphere;
     sphere.mCenter = m614;
     sphere.mRadius = m620;
-    fn_8004D388(lbl_8087EE98, &result, &sphere, &vel, fn_80179D44() | 0x80000000, &mColli, 0, sphere.mRadius);
+    lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &vel, fn_80179D44() | 0x80000000, &mColli, 0, sphere.mRadius);
     pos = result.m10;
     pos -= m5A4;
     pos.y -= sphere.mRadius;
@@ -1393,8 +1392,6 @@ __declspec(noinline) void LastCocoonImago::fn_8045ECC4() {
     m18F8->vf40(&msg);
 }
 
-extern "C" int fn_8004ECC0(void* world, atn::Vector3* hit, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg); // inferred: ray test
 extern "C" int fn_80051B70(const atn::Vector3* line, const CharaTask::Sphere_unk* sphere); // inferred: segment hits
                                                                                              // sphere
 // inferred: the field camera looks around (as in gmk/WindyItem.cpp; name invented)
@@ -1414,7 +1411,7 @@ inline int ImagoCanSee_unk(const atn::Vector3& eye, const CharaTask::Sphere_unk&
         PSVECNormalize(&line[1], &line[1]);
         line[1] = line[1] * (len - radius) + line[0];
     }
-    return fn_8004ECC0(lbl_8087EE98, 0, &line[0], &line[1], 0x80000000, 0, 0) == 0;
+    return lbl_8087EE98->fn_8004ECC0(0, &line[0], &line[1], 0x80000000, 0, 0) == 0;
 }
 
 // inferred: arrow of the weak point `index` (sphere of m624): when the field camera looks around and the sphere is

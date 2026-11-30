@@ -1,4 +1,5 @@
 #include "db/CharaIdTable_unk.h"
+#include "atn/ColliManager_unk.h"
 #include "game/Em302KrakenMp.h"
 #include "game/GameTask.h"
 #include "game/GimmickCommon.h"
@@ -75,8 +76,6 @@ inline void ClearModelFlag_unk(atn::Model* model, unsigned int flag) {
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7);
 extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet/skill data by id
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 // inferred: the first gimmick of GimmickManager::instance_ (as in game/Em302Kraken.cpp); name invented
@@ -875,7 +874,7 @@ void Em302KrakenMp::fn_802E094C() {
         atn::Vector3 to = m1504;
         to.y -= 100.0f;
         atn::ColliResult_unk result;
-        if (fn_8004ED34(lbl_8087EE98, &result, &m1504, &to, 0, &mC58.mC4->mColli, 0) != 0) {
+        if (lbl_8087EE98->fn_8004ED34(&result, &m1504, &to, 0, &mC58.mC4->mColli, 0) != 0) {
             m1504 = result.m10;
         }
         m1504.x += 0.3f;

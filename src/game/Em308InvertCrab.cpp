@@ -1,4 +1,5 @@
 #include "game/PlayerManager.h"
+#include "atn/ColliManager_unk.h"
 #include "game/GameConfig_unk.h"
 #include "game/GameTask.h"
 #include "game/SkillEffectManager.h"
@@ -68,13 +69,9 @@ extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
 extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: 2D sound
 extern "C" double sqrt(double x);
-extern "C" int fn_8004D314(void* world, void* arg, const atn::Vector3* pos, const atn::Vector3* dir, unsigned int mask,
-                           void* ignore, int arg7, float radius); // inferred: sphere/ray test (as in gmk/Brazier.cpp)
 // inferred: debug drawing (lbl_8087EEB0, as in gmk/Brazier.cpp)
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
 
 // NONMATCHING: 99.81% - r26/r27 of the second std::string constructor (known blocker of the string
 // constructors, as in Em101LittleZesya/Em305Vampire)
@@ -441,7 +438,7 @@ int Em308InvertCrab::fn_802F2C50() {
     to = mPos;
     to.y -= 100.0f;
     atn::ColliResult_unk result;
-    if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, 0x20000000, 0, 0) != 0 && result.m34 != 0) {
+    if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x20000000, 0, 0) != 0 && result.m34 != 0) {
         unsigned int attr = *(int*)result.m34;
         if (attr == 0x14 || attr == 0x15 || attr - 0x1A <= 3) {
             ret = 1;
@@ -616,7 +613,7 @@ void Em308InvertCrab::fn_802F389C() {
         }
     } else {
         atn::Vector3 down(0.0f, -3.0f, 0.0f);
-        if (fn_8004D314(lbl_8087EE98, 0, &mPos, &down, 0x80000000, 0, 0, 3.0f) != 0) {
+        if (lbl_8087EE98->fn_8004D314(0, &mPos, &down, 0x80000000, 0, 0, 3.0f) != 0) {
             float reach = 30.0f;
             if (m1528 != 0) {
                 reach = m1528->m40;

@@ -1,4 +1,5 @@
 #include "atn/EffectManager.h"
+#include "atn/ColliManager_unk.h"
 #include "atn/TextAnimation.h"
 #include "atn/AudioDevice.h"
 #include "Event/Section.h"
@@ -74,8 +75,6 @@ extern "C" void fn_800CB5B4(atn::SoundRef* sound, float volume, int frames); // 
 extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;                                // inferred: collision world
-extern "C" int fn_8004ECC0(void* world, atn::Vector3* hit, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg); // inferred: ray test
 
 // inferred: preset color matrices of ActionColorMatrix (identity, mono, sepia, negative, brightness and
 // contrast)
@@ -1401,12 +1400,12 @@ int ActionCameraChange::vf08(Action* arg) {
                     break;
                 }
                 EventCamera_unk* cam = &lbl_8087F540->mCameras[camera - 1];
-                void* ignore = 0;
+                atn::ColliCapsule* ignore = 0;
                 if (cam->m240.mActor != 0) {
                     ignore = cam->m240.mActor->fn_8001260C();
                 }
-                int a = fn_8004ECC0(lbl_8087EE98, &hit, &cam->mPos, &cam->mTarget, 0, ignore, 0);
-                int b = fn_8004ECC0(lbl_8087EE98, &hit, &cam->mTarget, &cam->mPos, 0, ignore, 0);
+                int a = lbl_8087EE98->fn_8004ECC0(&hit, &cam->mPos, &cam->mTarget, 0, ignore, 0);
+                int b = lbl_8087EE98->fn_8004ECC0(&hit, &cam->mTarget, &cam->mPos, 0, ignore, 0);
                 if (a == 0 && b == 0) {
                     selected = camera - 1;
                     break;

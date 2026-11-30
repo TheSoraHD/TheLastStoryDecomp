@@ -1,4 +1,5 @@
 #include "atn/RenderSetting_unk.h"
+#include "atn/ColliManager_unk.h"
 #include "atn/EffectManager.h"
 #include "game/EnemyTrista.h"
 #include "atn/Csv.h"
@@ -32,8 +33,6 @@ extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the nex
 extern "C" int fn_80041A28(int arg, CharaTask* chara, CharaTask* target);
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
 // inferred: starts a camera mode with its parameters (GameCamera::m46C; formerly the view FieldCamera_unk at GameTask
 // + 0x4D8)
 inline void SetCameraMode_unk(GameCameraModeParam_unk& camera, int mode, const GameCameraParam_unk& param) {
@@ -400,14 +399,14 @@ void EnemyTrista::fn_8035C8CC() {
             atn::Vector3 from = mPos;
             from.y += 5.0f;
             atn::Vector3 to = from + side * 10.0f;
-            void* world = lbl_8087EE98;
-            if (fn_8004ED34(world, 0, &from, &to, fn_80179D44() | 0x80000000, 0, 0) == 0) {
+            ColliManager_unk* world = lbl_8087EE98;
+            if (world->fn_8004ED34(0, &from, &to, fn_80179D44() | 0x80000000, 0, 0) == 0) {
                 fn_80155790(side);
             } else {
                 side = Side_unk(this, -1.0f);
                 to = from + side * 10.0f;
-                void* world2 = lbl_8087EE98;
-                if (fn_8004ED34(world2, 0, &from, &to, fn_80179D44() | 0x80000000, 0, 0) == 0) {
+                ColliManager_unk* world2 = lbl_8087EE98;
+                if (world2->fn_8004ED34(0, &from, &to, fn_80179D44() | 0x80000000, 0, 0) == 0) {
                     fn_80155790(side);
                 }
             }
@@ -432,8 +431,8 @@ void EnemyTrista::fn_8035C8CC() {
                             atn::Vector3 to = mC58.mC4->mPos;
                             from.y += 9.5f;
                             to.y += 9.5f;
-                            void* world = lbl_8087EE98;
-                            if (fn_8004ED34(world, 0, &from, &to, fn_80179D44() | 0x80000000, 0, 0) == 0) {
+                            ColliManager_unk* world = lbl_8087EE98;
+                            if (world->fn_8004ED34(0, &from, &to, fn_80179D44() | 0x80000000, 0, 0) == 0) {
                                 jump = true;
                             }
                         }
@@ -588,8 +587,8 @@ int EnemyTrista::fn_8035D4E0(HitMsg_unk* msg) {
     from.y += 4.0f;
     to.y += 4.0f;
     atn::ColliResult_unk result;
-    void* world = lbl_8087EE98;
-    if (fn_8004ED34(world, &result, &from, &to, fn_80179D44() | 0x80000000, 0, 0) == 0) {
+    ColliManager_unk* world = lbl_8087EE98;
+    if (world->fn_8004ED34(&result, &from, &to, fn_80179D44() | 0x80000000, 0, 0) == 0) {
         m14C4 = to;
         m14C4.y -= 4.0f;
         return 1;

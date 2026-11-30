@@ -1,4 +1,5 @@
 #include "db/CharaIdTable_unk.h"
+#include "atn/ColliManager_unk.h"
 #include "game/Em101ElderZesya.h"
 #include "game/AiTarget.h"
 #include "chr/ControlChant.h"
@@ -103,8 +104,6 @@ extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0
 namespace atn {
 class EffectManager;
@@ -931,7 +930,7 @@ void Em101ElderZesya::fn_80258F1C() {
         atn::Vector3 from = m1674 + atn::Vector3(0.0f, 1.0f, 0.0f);
         atn::Vector3 to = m1674 + atn::Vector3(0.0f, -100.0f, 0.0f);
         atn::ColliResult_unk result;
-        if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, 0x80000000, 0, 0) != 0) {
+        if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0) != 0) {
             m1674 = result.m10;
         }
         m1674 += atn::Vector3(0.0f, 0.0f, 1.0f);
@@ -997,7 +996,7 @@ void Em101ElderZesya::fn_8025941C() {
     atn::ColliResult_unk result;
     mPos = m1684;
     atn::Vector3 to = atn::Vector3(0.0f, -100.0f, 0.0f) + m1684;
-    if (fn_8004ED34(lbl_8087EE98, &result, &m1684, &to, 0x80000000, &mColli, 0) != 0) {
+    if (lbl_8087EE98->fn_8004ED34(&result, &m1684, &to, 0x80000000, &mColli, 0) != 0) {
         mPos = result.m10;
     }
     mRot.y = m1690;

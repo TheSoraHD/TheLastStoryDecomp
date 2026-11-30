@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "atn/ColliManager_unk.h"
 #include "atn/RenderSetting_unk.h"
 #include "macros.h"
 #include "math/VecAssign_unk.h"
@@ -43,8 +44,6 @@ extern "C" void fn_800F29D0(atn::Model* model, NodeCallback_unk callback);
 extern "C" void fn_8031F2A4(atn::Model* model, boost::function<void(atn::MotionBuffer*, int)> callback);
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
-extern "C" int fn_8004D388(void* world, atn::ColliResult_unk* result, CharaTask::Sphere_unk* sphere, atn::Vector3* move,
-                           unsigned int mask, void* ignore, int arg, float radius); // inferred: sweep test
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 
 extern "C" int rand();
@@ -619,7 +618,7 @@ void QuadrupedTask::fn_80567968(const atn::Vector3& target, int arg, float speed
     } else if (mType == 2) {
         mask |= 0x80;
     }
-    int hit = fn_8004D388(lbl_8087EE98, &result, &sphere, &move, mask, &mColli, 0, sphere.mRadius);
+    int hit = lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &move, mask, &mColli, 0, sphere.mRadius);
     const atn::Vector3& hitPos = result.m10;
     pos = hitPos;
     pos -= m5A4;

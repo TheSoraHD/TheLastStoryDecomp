@@ -1,4 +1,5 @@
 #include "db/CharaIdTable_unk.h"
+#include "atn/ColliManager_unk.h"
 #include "game/Em101LittleZesya.h"
 #include "game/Em101ElderZesya.h"
 #include "math/VecAssign_unk.h"
@@ -28,8 +29,6 @@ extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" GameTask* lbl_8087F430;
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
@@ -297,7 +296,7 @@ inline void Em101LittleZesya::WarpNear_unk(CharaTask* target, atn::Vector3* dest
         *dest = target->mPos + e.GetNormalize() * 40.0f;
         atn::ColliResult_unk result;
         atn::Vector3 to = atn::Vector3(0.0f, -500.0f, 0.0f) + *dest;
-        if (fn_8004ED34(lbl_8087EE98, &result, dest, &to, 0x80000000, &mColli, 0) != 0) {
+        if (lbl_8087EE98->fn_8004ED34(&result, dest, &to, 0x80000000, &mColli, 0) != 0) {
             *dest = result.m10;
         }
     }
@@ -526,7 +525,7 @@ void Em101LittleZesya::fn_8025E100() {
                 *dest = target->mPos + e.GetNormalize() * 40.0f;
                 atn::ColliResult_unk result;
                 atn::Vector3 to = atn::Vector3(0.0f, -500.0f, 0.0f) + *dest;
-                if (fn_8004ED34(lbl_8087EE98, &result, dest, &to, 0x80000000, &mColli, 0) != 0) {
+                if (lbl_8087EE98->fn_8004ED34(&result, dest, &to, 0x80000000, &mColli, 0) != 0) {
                     *dest = result.m10;
                 }
             }

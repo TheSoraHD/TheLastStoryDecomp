@@ -1,6 +1,7 @@
 // Climbing onto a ledge (ControlMountle, ControlMountleQuadruped), onto a guarding character
 // (ControlGuardMountle) or a wall (ControlWallMountle), and the jump towards a ledge (ControlJump).
 #include "game/GameConfig_unk.h"
+#include "atn/ColliManager_unk.h"
 #include "atn/RenderSetting_unk.h"
 #include "chr/ControlMountle.h"
 #include "game/GameVoice.h"
@@ -28,13 +29,9 @@ inline float Gravity_unk(GameConfig_unk* settings) {
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
 // inferred: collision world (accessor 0x801404F8, as in gmk/Cannonball.cpp)
-inline void* fn_801404F8() {
+inline ColliManager_unk* fn_801404F8() {
     return lbl_8087EE98;
 }
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7);
-extern "C" int fn_8004D388(void* world, atn::ColliResult_unk* result, CharaTask::Sphere_unk* sphere, atn::Vector3* move,
-                           unsigned int mask, void* ignore, int arg, float radius); // inferred: sweep test
 
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 
@@ -140,7 +137,7 @@ int ControlMountle::vf0C() {
         atn::Vector3 to = mChara->mPos;
         from.y = to.y += 10.0f;
         to += m08 * reach;
-        if (fn_8004ED34(lbl_8087EE98, &res, &from, &to, mChara->fn_80179D44() | 0x80000000, 0, 0)) {
+        if (lbl_8087EE98->fn_8004ED34(&res, &from, &to, mChara->fn_80179D44() | 0x80000000, 0, 0)) {
             pos = res.m04 - m08 * reach;
             Chara_unk* c = mChara;
             pos.y = c->mPos.y;
@@ -244,7 +241,7 @@ int ControlGuardMountle::vf0C() {
             atn::Vector3 to = mChara->mPos;
             from.y = to.y += 10.0f;
             to += m08 * reach;
-            if (fn_8004ED34(fn_801404F8(), &res, &from, &to, mChara->fn_80179D44() | 0x80000000, 0, 0)) {
+            if ((fn_801404F8())->fn_8004ED34(&res, &from, &to, mChara->fn_80179D44() | 0x80000000, 0, 0)) {
                 Chara_unk* c = mChara;
                 pos = res.m04 - m08 * reach;
                 pos.y = c->mPos.y;
@@ -261,7 +258,7 @@ int ControlGuardMountle::vf0C() {
         atn::Vector3 old = mChara->mPos;
         CharaTask::Sphere_unk sphere = mChara->fn_80176548(mChara->mPos);
         unsigned int mask = mChara->fn_80179D44();
-        int hit = fn_8004D388(lbl_8087EE98, &res, &sphere, &move, mask, mChara->GetColli_unk(), 0, sphere.mRadius);
+        int hit = lbl_8087EE98->fn_8004D388(&res, &sphere.mCenter, &move, mask, mChara->GetColli_unk(), 0, sphere.mRadius);
         Chara_unk* c = mChara;
         atn::Vector3 pos;
         __VecCopy(&pos.x, &res.m10.x);
@@ -321,7 +318,7 @@ ControlWallMountle::ControlWallMountle(Chara_unk* chara, const atn::Vector3& nor
     atn::Vector3 to = pos + normal;
     from.y = to.y;
     atn::Vector3 dir = -normal;
-    if (fn_8004ED34(fn_801404F8(), &res, &from, &to, mChara->fn_80179D44() | 0x80000000, 0, 0)) {
+    if ((fn_801404F8())->fn_8004ED34(&res, &from, &to, mChara->fn_80179D44() | 0x80000000, 0, 0)) {
         __VecCopy(&dir.x, &res.m28.x);
     }
     dir.y = 0.0f;
@@ -340,7 +337,7 @@ ControlWallMountle::ControlWallMountle(Chara_unk* chara, const atn::Vector3& nor
     from = m2C;
     to = m2C;
     from.y += 35.0f;
-    if (fn_8004ED34(fn_801404F8(), &res, &from, &to, mChara->fn_80179D44() | 0x80000000, 0, 0)) {
+    if ((fn_801404F8())->fn_8004ED34(&res, &from, &to, mChara->fn_80179D44() | 0x80000000, 0, 0)) {
         m2C = res.m04;
     } else {
         m2C = m20;
@@ -432,7 +429,7 @@ bool ControlJump::fn_801C2198(atn::Vector3& out, const atn::Vector3& dir) {
     to = from + dir * reach;
     from.y -= 3.0f;
     to.y -= 3.0f;
-    if (fn_8004ED34(fn_801404F8(), &res, &from, &to, mChara->fn_80179D44() | 0x80000000, 0, 0)) {
+    if ((fn_801404F8())->fn_8004ED34(&res, &from, &to, mChara->fn_80179D44() | 0x80000000, 0, 0)) {
         if ((res.m3C & 0x400) == 0x400 || lbl_8087F0A8->mPlayer.mWallMountleTest != 0) {
             atn::VecAssign_unk(to, res.m04 - res.m28 * 5.0f);
             float dist = (to - from).Length_unk();
@@ -454,7 +451,7 @@ bool ControlJump::fn_801C2198(atn::Vector3& out, const atn::Vector3& dir) {
     to = from + dir * reach;
     from.y += 3.0f;
     to.y += 3.0f;
-    if (fn_8004ED34(fn_801404F8(), &res, &from, &to, mChara->fn_80179D44() | 0x80000000, 0, 0)) {
+    if ((fn_801404F8())->fn_8004ED34(&res, &from, &to, mChara->fn_80179D44() | 0x80000000, 0, 0)) {
         if ((res.m3C & 0x400) == 0x400 || lbl_8087F0A8->mPlayer.mWallMountleTest != 0) {
             float dist = (res.m04 - from).Length_unk();
             out.y = LerpJ_unk(sUpHeight0, sUpHeight1, MIN(1.0f, MAX(0.0f, (dist - 20.0f) / 40.0f)));

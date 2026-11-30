@@ -1,4 +1,5 @@
 #include "atn/EffectManager.h"
+#include "atn/ColliManager_unk.h"
 #include "atn/EfpHandle_unk.h"
 #include "game/GameConfig_unk.h"
 #include "gmk/MotionObject.h"
@@ -32,8 +33,6 @@ extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 extern "C" atn::Matrix3x4 lbl_807C7060;
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
 
 inline void PlayEfp_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
     atn::Vector3 pos;
@@ -202,7 +201,7 @@ void MotionObject::vf10() {
                 from.y += 10.0f;
                 to.y -= 10.0f;
                 atn::ColliResult_unk result;
-                if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, 0x80000000, 0, 0) != 0 &&
+                if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0) != 0 &&
                     result.m38 == colli->mObject) {
                     chara->mPos = result.m04;
                     chara->fn_80144710();

@@ -2,6 +2,7 @@
 // its subclasses ControlChargeAttack, ControlHighJumpAttack, ControlQuarkSeirenAttack;
 // ControlZanTackle).
 #include "atn/RenderSetting_unk.h"
+#include "atn/ColliManager_unk.h"
 #include "MP/Manager2.h"
 #include "game/GameConfig_unk.h"
 #include "chr/ControlCharge.h"
@@ -39,8 +40,6 @@ extern "C" int fn_800A55D4(void* pad, int port, int button); // inferred: button
 #include "game/TacView.h"
 extern "C" TacView* lbl_8087F9F8; // inferred: the tactical view
 extern "C" GameTask* lbl_8087F430;
-extern "C" int fn_8004D388(void* colli, atn::ColliResult_unk* result, const atn::Vector3* pos, const atn::Vector3* move,
-                           unsigned int mask, void* ignore, int arg7, float); // inferred: sweep test (last: radius)
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" void PSMTXRotAxisRad(Mtx m, const atn::Vector3* axis, float rad);
@@ -56,8 +55,6 @@ extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3& from, const atn::Vector3& to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
 
 // inferred: facing direction of the rotation `rot` (name invented, as in chr/ControlCdnStone.cpp)
 inline atn::Vector3 FrontDir_unk(const atn::Vector3& rot) {
@@ -158,7 +155,7 @@ ControlCharge::ControlCharge(Chara_unk* chara, int a, const atn::Vector3* target
     atn::Vector3 to(m14);
     from.y += 5.0f;
     to.y -= 60.0f;
-    if (fn_8004ED34(lbl_8087EE98, &res, from, to, 0x80000000, 0, 0) != 0) {
+    if (lbl_8087EE98->fn_8004ED34(&res, from, to, 0x80000000, 0, 0) != 0) {
         m14 = res.m04;
     }
     if (a != 0) {
@@ -388,7 +385,7 @@ void ControlChargeAttackBase::fn_801A4E08(Chara_unk* chara, const atn::Vector3& 
     int count = 0;
     while (loop) {
         loop = false;
-        if (fn_8004ED34(lbl_8087EE98, &res, a, b, mask, 0, 0) != 0) {
+        if (lbl_8087EE98->fn_8004ED34(&res, a, b, mask, 0, 0) != 0) {
             if (((GameScene*)lbl_8087F430->m10D8)->fn_803CC1A4(&res.m04, 6.0f, 0.25881904f, &dir) != 0) {
                 a = res.m04 + dir * 0.1f;
                 loop = PSVECSquareMag(&(a - b)) > 1.0f;
@@ -423,7 +420,7 @@ void ControlChargeAttackBase::fn_801A4E08(Chara_unk* chara, const atn::Vector3& 
         b = target + off;
         a.y += 10.0f;
         b.y += 10.0f;
-        if (fn_8004ED34(lbl_8087EE98, &res, a, b, mask, 0, 0) != 0) {
+        if (lbl_8087EE98->fn_8004ED34(&res, a, b, mask, 0, 0) != 0) {
             hit = true;
             atn::Vector3 d = res.m04 - a;
             float len = PSVECMag(&d);
@@ -437,7 +434,7 @@ void ControlChargeAttackBase::fn_801A4E08(Chara_unk* chara, const atn::Vector3& 
     }
     a = target;
     a.y += chara->m620;
-    if (fn_8004D388(lbl_8087EE98, &res, &a, &lbl_807C7030, mask, 0, 0, chara->m620) != 0) {
+    if (lbl_8087EE98->fn_8004D388(&res, &a, &lbl_807C7030, mask, 0, 0, chara->m620) != 0) {
         target.x = res.m10.x;
         target.z = res.m10.z;
         target.y = MAX(target.y, res.m10.y - chara->m620);
@@ -461,7 +458,7 @@ void ControlChargeAttackBase::fn_801A4E08(Chara_unk* chara, const atn::Vector3& 
         b = target + off;
         a.y += 10.0f;
         b.y -= range;
-        if (fn_8004ED34(lbl_8087EE98, &res, a, b, mask, 0, 0) != 0) {
+        if (lbl_8087EE98->fn_8004ED34(&res, a, b, mask, 0, 0) != 0) {
             if (low < res.m04.y) {
                 low = res.m04.y;
             }
@@ -475,7 +472,7 @@ void ControlChargeAttackBase::fn_801A4E08(Chara_unk* chara, const atn::Vector3& 
             b = target;
             a.y += 3.0f;
             b.y += 3.0f;
-            if (fn_8004ED34(lbl_8087EE98, &res, a, b, mask, 0, 0) != 0 &&
+            if (lbl_8087EE98->fn_8004ED34(&res, a, b, mask, 0, 0) != 0 &&
                 PSVECDotProduct(&res.m28, &atn::Vector3(0.0f, 1.0f, 0.0f)) > 0.9659258f) {
                 target.y = y;
             }
@@ -501,7 +498,7 @@ void ControlChargeAttackBase::fn_801A4E08(Chara_unk* chara, const atn::Vector3& 
         atn::Vector3 bottom(target);
         top.y += 3.0f;
         bottom.y -= 100.0f;
-        if (fn_8004ED34(lbl_8087EE98, &floor, top, bottom, chara->fn_80179D44() | 0x80000000, 0, 0) != 0) {
+        if (lbl_8087EE98->fn_8004ED34(&floor, top, bottom, chara->fn_80179D44() | 0x80000000, 0, 0) != 0) {
             target.y = floor.m04.y;
         }
     }
@@ -580,7 +577,7 @@ ControlHighJumpAttack::ControlHighJumpAttack(Chara_unk* chara, const atn::Vector
             atn::Vector3 to(from);
             to.y -= 30.0f;
             atn::ColliResult_unk res;
-            if (fn_8004ED34(lbl_8087EE98, &res, from, to, mChara->fn_80179D44() | 0x80000000, 0, 0) != 0) {
+            if (lbl_8087EE98->fn_8004ED34(&res, from, to, mChara->fn_80179D44() | 0x80000000, 0, 0) != 0) {
                 m08 = res.m04;
             }
             if (LengthXZSq_unk(m08 - m14) < 0.00001f) {
@@ -689,7 +686,7 @@ ControlQuarkSeirenAttack::ControlQuarkSeirenAttack(Chara_unk* chara, const atn::
             atn::Vector3 to(from);
             to.y -= 30.0f;
             atn::ColliResult_unk res;
-            if (fn_8004ED34(lbl_8087EE98, &res, from, to, mChara->fn_80179D44() | 0x80000000, 0, 0) != 0) {
+            if (lbl_8087EE98->fn_8004ED34(&res, from, to, mChara->fn_80179D44() | 0x80000000, 0, 0) != 0) {
                 m08 = res.m04;
             }
             if (LengthXZSq_unk(m08 - m14) < 0.00001f) {

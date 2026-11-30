@@ -1,4 +1,5 @@
 #include "db/CharaIdTable_unk.h"
+#include "atn/ColliManager_unk.h"
 #include "atn/RenderSetting_unk.h"
 #include "atn/XsfCurveSet_unk.h"
 #include "game/Em309Ghoul.h"
@@ -1049,8 +1050,6 @@ extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2
 extern "C" atn::Vector3 lbl_807C7030;
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
 extern "C" double tan(double x);
 extern "C" double atan(double x);
 #include "atn/Xsca_unk.h"
@@ -1176,7 +1175,7 @@ void Em309Ghoul::vfEC() {
     PSMTXMultVec(m.m, &eye, &eye);
     PSMTXMultVec(m.m, &target, &target);
     atn::ColliResult_unk res;
-    if (fn_8004ED34(lbl_8087EE98, &res, &target, &eye, 0x80000008, 0, 0) != 0) {
+    if (lbl_8087EE98->fn_8004ED34(&res, &target, &eye, 0x80000008, 0, 0) != 0) {
         eye.Assign_unk(res.m04);
     } else {
         float f = mMotion.mTracks[0].m08;
@@ -1447,8 +1446,6 @@ void Em309Ghoul::fn_80302B84() {
     }
 }
 
-extern "C" int fn_8004D388(void* world, atn::ColliResult_unk* result, CharaTask::Sphere_unk* sphere,
-                           atn::Vector3* move, unsigned int mask, void* ignore, int arg, float); // inferred: sweep test (last: radius)
 extern "C" void PSMTXRotAxisRad(Mtx m, const atn::Vector3* axis, float rad);
 // inferred: camera shake of the field (lbl_8087F430 + 0x96C, as in game/Em301LShade.cpp)
 struct GhoulShake_unk {
@@ -1579,13 +1576,13 @@ void Em309Ghoul::fn_80302F94() {
         sphere.mCenter = mPos;
         sphere.mCenter.y += 16.0f * (1.0f - scale);
         sphere.mRadius = m16E0;
-        if (fn_8004D388(lbl_8087EE98, &res, &sphere, &m15D8, 0x80000000, &mColli, 0, sphere.mRadius) != 0 && (res.m3C & 0x20) == 0x20) {
+        if (lbl_8087EE98->fn_8004D388(&res, &sphere.mCenter, &m15D8, 0x80000000, &mColli, 0, sphere.mRadius) != 0 && (res.m3C & 0x20) == 0x20) {
             fn_800C344C("SE_EM309_016", &res.m10, 0, -1, 1.0f);
             atn::Vector3 dir;
             atn::Vector3 n = m15D8;
             n.Normalize_unk();
             atn::ColliResult_unk wall;
-            if (fn_8004ED34(lbl_8087EE98, &wall, &sphere.mCenter, &(sphere.mCenter + n * 50.0f), 0x80000000, 0, 0) !=
+            if (lbl_8087EE98->fn_8004ED34(&wall, &sphere.mCenter, &(sphere.mCenter + n * 50.0f), 0x80000000, 0, 0) !=
                 0) {
                 dir = m15D8;
                 dir.y = 0.0f;

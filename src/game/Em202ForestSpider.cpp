@@ -1,4 +1,5 @@
 #include "db/CharaIdTable_unk.h"
+#include "atn/ColliManager_unk.h"
 #include "macros.h"
 #include "game/PlayerTask.h"
 #include "game/Em202ForestSpider.h"
@@ -51,8 +52,6 @@ extern "C" int fn_80051B70(const atn::ColliCapsuleShape_unk* a, const atn::Colli
 extern "C" atn::Vector3 lbl_807C7030;
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
 extern "C" int fn_800C3118(const char* group); // inferred: nonzero when the sound group is loaded
 extern "C" atn::SoundRef fn_800C344C(const char* name, const atn::Vector3& pos, int arg2, int arg3, float volume);
 extern "C" double sqrt(double x);
@@ -1201,7 +1200,7 @@ void Em202ForestSpider::fn_80277BC0() {
         to += origin;
         to.y = mPos.y;
         atn::ColliResult_unk result;
-        if (fn_8004ED34(lbl_8087EE98, &result, &origin, &to, 0x80000000, 0, 0) != 0) {
+        if (lbl_8087EE98->fn_8004ED34(&result, &origin, &to, 0x80000000, 0, 0) != 0) {
             if (!played && fn_800C3118(sSeGroup_unk) != 0) {
                 fn_800C344C(sSe_unk, result.m10, 0, -1, 1.0f);
                 played = 1;
@@ -1310,7 +1309,7 @@ int Em202ForestSpider::fn_8027851C(CharaTask* chara) {
     atn::Vector3 from = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("head"))->GetTrans_unk();
     atn::Vector3 to = ((atn::Matrix3x4*)chara->GetModel_unk()->GetNodeMtx_unk("waist"))->GetTrans_unk();
     atn::ColliResult_unk result;
-    if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, 0x80000000, &mColli, 0) != 0) {
+    if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000000, &mColli, 0) != 0) {
         return 0;
     }
     return 1;
@@ -1454,8 +1453,7 @@ extern "C" void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int arg);
 extern "C" void fn_8026607C(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, int arg);
 extern "C" void fn_800F80B8(atn::Matrix3x4* mtx, const atn::Vector3* rot);
 extern "C" void fn_800F8290(atn::Matrix3x4* mtx, float x, float y, float z);
-void* fn_801404F8(); // inferred: collision world
-extern "C" void fn_8004D124(void* world); // inferred: refreshes the collision world
+ColliManager_unk* fn_801404F8(); // inferred: collision world
 extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // inferred: dot product
 extern "C" int fn_801A03F4(atn::ColliBase* poly);           // inferred: the polygon belongs to a character
 extern "C" CharaTask* fn_801A0400(atn::ColliBase* poly);    // inferred: its character
@@ -1509,13 +1507,13 @@ void Em202ForestSpider::fn_80279280() {
                             GimmickMsg_unk msg;
                             msg.mType = 4;
                             g->vf40(&msg);
-                            fn_8004D124(fn_801404F8());
+                            (fn_801404F8())->fn_8004D124();
                         }
                     }
                 }
             }
             atn::ColliResult_unk result;
-            if (fn_8004ED34(fn_801404F8(), &result, &from, &to, m1900, &mColli, 0) != 0) {
+            if ((fn_801404F8())->fn_8004ED34(&result, &from, &to, m1900, &mColli, 0) != 0) {
                 if (result.m38 != 0 && fn_801A03F4(result.m38)) {
                     if (fn_801A0400(result.m38) == t->m88) {
                         t->m28.fn_801479E4(result.m10);

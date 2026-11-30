@@ -1,4 +1,5 @@
 #include "game/GameTask.h"
+#include "atn/ColliManager_unk.h"
 #include "game/Em305VampireMp.h"
 #include "game/GameUI.h"
 #include "atn/Material_unk.h"
@@ -47,8 +48,6 @@ class BattleTask;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 
 #include "atn/ColorF_unk.h"
@@ -471,7 +470,7 @@ void Em305VampireMp::vf11C() {
             from.y += 3.0f;
             to.y += 3.0f;
             atn::ColliResult_unk result;
-            if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, 0x80000000, &mColli, 0) == 0) {
+            if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000000, &mColli, 0) == 0) {
                 atn::Vector3 dir = to - from;
                 dir.Normalize_unk();
                 mRot.y = dir.ToRotation_unk().y;

@@ -1,4 +1,5 @@
 #include "db/CharaIdTable_unk.h"
+#include "atn/ColliManager_unk.h"
 #include "game/Em204Mulue.h"
 #include "atn/Material_unk.h"
 #include "atn/Csv.h"
@@ -55,7 +56,6 @@ extern "C" void fn_800CB6E4(atn::SoundRef* sound, const atn::Vector3* pos); // i
 extern "C" void fn_800CB688(atn::SoundRef* sound, int arg, float pitch); // inferred: sets the pitch
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
-extern "C" void fn_8004D124(void* world); // inferred: rebuilds the active shapes
 extern "C" void fn_805A5078(atn::Vector3* pos, atn::Vector3* dir, int id, float radius, float angle);
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
@@ -84,8 +84,6 @@ extern "C" void fn_8003EA3C(DamageResult_unk* result, HitInfo_unk* data, CharaTa
                             unsigned int flags, const void* param, int arg, int arg2); // inferred: computes the damage
 struct HitParam_unk;
 extern "C" HitParam_unk lbl_807C6B90;
-extern "C" int fn_8004ED34(void* world, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7, CharaTask* arg8); // inferred: ray test
 // inferred: hint of the HUD (GameUI::m764) built as a temporary (as in game/Em209SmallGolem.cpp)
 // inferred: the stores of the temporary of vf10 follow the original only with m08-m14 set first
 struct MulueUIHint_unk : public GameUIElem1C_unk {
@@ -429,7 +427,7 @@ void Em204Mulue::vf10() {
         case 9:
             if (fn_80158BB4()) {
                 SetPartsFlag_unk();
-                fn_8004D124(lbl_8087EE98);
+                lbl_8087EE98->fn_8004D124();
                 Rest_unk();
             }
             if (mMotion.mTracks[0].m08 >= 23.0f && mMotion.mTracks[0].m08 <= 27.0f) {
@@ -719,10 +717,10 @@ void Em204Mulue::fn_802A711C() {
         return;
     }
     ClearPartsFlag_unk();
-    fn_8004D124(lbl_8087EE98);
+    lbl_8087EE98->fn_8004D124();
     fn_8013CB68(rot, 1, dist, m568 * scale);
     SetPartsFlag_unk();
-    fn_8004D124(lbl_8087EE98);
+    lbl_8087EE98->fn_8004D124();
 }
 
 void Em204Mulue::fn_802A74A4() {
@@ -875,10 +873,10 @@ void Em204Mulue::fn_802A820C() {
         } else {
             mFlag4 = 1;
             ClearPartsFlag_unk();
-            fn_8004D124(lbl_8087EE98);
+            lbl_8087EE98->fn_8004D124();
             fn_801426A4(&d, dist, m568 * speed);
             SetPartsFlag_unk();
-            fn_8004D124(lbl_8087EE98);
+            lbl_8087EE98->fn_8004D124();
         }
         atn::Vector3 pos = GetNodePos_unk(mMotion.GetNodeMtx_unk("head"));
         lbl_8087F048->fn_800FAB80(this, m1664, 1000, &pos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
@@ -906,10 +904,10 @@ void Em204Mulue::fn_802A8718() {
         } else {
             mFlag4 = 1;
             ClearPartsFlag_unk();
-            fn_8004D124(lbl_8087EE98);
+            lbl_8087EE98->fn_8004D124();
             fn_801426A4(&d, dist, m568 * speed);
             SetPartsFlag_unk();
-            fn_8004D124(lbl_8087EE98);
+            lbl_8087EE98->fn_8004D124();
         }
         atn::Vector3 pos = GetNodePos_unk(mMotion.GetNodeMtx_unk("hips"));
         lbl_8087F048->fn_800FAB80(this, m1668, 1000, &pos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
@@ -1016,7 +1014,7 @@ void Em204Mulue::fn_802A94C8() {
         atn::Vector3 to(m1644->mPos);
         to.y += 3.0f;
         atn::ColliResult_unk result;
-        if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, 0x80000000, 0, 0, m1644) != 0 &&
+        if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0) != 0 &&
             (result.m38->mFlags & 4) == 4) {
             result.m10 += result.m28;
             m1644->mPos = result.m10;
@@ -1332,7 +1330,7 @@ void Em204Mulue::fn_802AB280() {
     SetState_unk(9);
     PlayMotion_unk(0x156, 0, 0.75f);
     ClearPartsFlag_unk();
-    fn_8004D124(lbl_8087EE98);
+    lbl_8087EE98->fn_8004D124();
 }
 
 void Em204Mulue::fn_802AB354() {

@@ -1,6 +1,7 @@
 // game/BattleTask.cpp (0x800F13BC-0x8010D98C): battle manager (BattleTask, HomingBullet). Only the
 // effect start/stop functions are reconstructed so far.
 #include "db/CharaIdTable_unk.h"
+#include "atn/ColliManager_unk.h"
 #include "game/BattleTask.h"
 #include "MP/Manager2.h"
 #include "game/BattleTarget_unk.h"
@@ -6179,8 +6180,6 @@ atn::Vector3 BattleTask::fn_80109950(CharaTask* chara) {
 
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision manager
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
 
 // inferred: the character is in one of the busy controls (6: 4..11, 29, 30); inlined, name invented
 inline bool IsControlIn_unk(CharaTask* chara, int control, int lo, int hi) {
@@ -6286,7 +6285,7 @@ enum SplashKind_unk {
 // its scale. called by other files
 void BattleTask::fn_8010A308(const atn::Vector3* from, const atn::Vector3* to, float size) {
     atn::ColliResult_unk result;
-    if (fn_8004ED34(lbl_8087EE98, &result, from, to, 0x80000000, 0, 0) != 0 && result.m34 != 0 &&
+    if (lbl_8087EE98->fn_8004ED34(&result, from, to, 0x80000000, 0, 0) != 0 && result.m34 != 0 &&
         *(unsigned int*)result.m34 == 0x1B) {
         SplashKind_unk kind;
         if (size < 6.0f) {

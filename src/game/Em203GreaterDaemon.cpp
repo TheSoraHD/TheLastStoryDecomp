@@ -1,4 +1,5 @@
 #include "db/CharaIdTable_unk.h"
+#include "atn/ColliManager_unk.h"
 #include "atn/EffectManager.h"
 #include "atn/RenderSetting_unk.h"
 #include "game/Em203GreaterDaemon.h"
@@ -171,11 +172,9 @@ extern "C" inline atn::Matrix3x4 fn_800109E0(const atn::Vector3& rot) {
 }
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-inline void* fn_801404F8() {
+inline ColliManager_unk* fn_801404F8() {
     return lbl_8087EE98;
 }
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
 // inferred: effect/bullet manager (weak copy 0x8013A194 of another file)
 inline BattleTask* fn_8013A194() {
     return lbl_8087F048;
@@ -1202,7 +1201,7 @@ void Em203GreaterDaemon::fn_8028CB38() {
                 from = pos;
                 to = from + dir * 1000.0f;
                 atn::ColliResult_unk result;
-                if (fn_8004ED34(fn_801404F8(), &result, &from, &to, 0x80000000, 0, 0) != 0) {
+                if ((fn_801404F8())->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0) != 0) {
                     atn::Vector3 hit(result.m04);
                     fn_8013A194()->fn_800FAB80(this, m14D0, m1550, &hit, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
                 }

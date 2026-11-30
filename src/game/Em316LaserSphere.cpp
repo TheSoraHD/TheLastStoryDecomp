@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "atn/ColliManager_unk.h"
 #include "atn/RenderSetting_unk.h"
 #include "game/Em316LaserSphere.h"
 #include "atn/Csv.h"
@@ -797,9 +798,7 @@ void Em316LaserSphere::fn_80318F9C() {
 }
 
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98; extern "C" int fn_8004D388(void* world, atn::ColliResult_unk* result,
-                                                          CharaTask::Sphere_unk* sphere, atn::Vector3* move,
-                           unsigned int mask, void* ignore, int arg7, float radius);
+extern "C" ColliManager_unk* lbl_8087EE98;
 
 void Em316LaserSphere::vfEC() {
     if (m14C0 >= 30) {
@@ -813,7 +812,7 @@ void Em316LaserSphere::vfEC() {
         Sphere_unk sphere = fn_80176548(mPos);
         unsigned int mask = 0x80000000;
         mask |= 0x80;
-        int hit = fn_8004D388(lbl_8087EE98, &result, &sphere, &m1540, mask, &mColli, 0, sphere.mRadius);
+        int hit = lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &m1540, mask, &mColli, 0, sphere.mRadius);
         m1540.y += m154C;
         if (hit != 0) {
             m1540 *= -0.3f;
@@ -910,11 +909,9 @@ extern "C" void fn_8023A680(atn::EffectManager* mgr, void* res, int a, int b, vo
 inline BattleTask* fn_8013A194() {
     return lbl_8087F048;
 }
-inline void* fn_801404F8() {
+inline ColliManager_unk* fn_801404F8() {
     return lbl_8087EE98;
 }
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
 extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 // inferred: translation matrix by value, rotation and scale (weak copies of another file, as in
@@ -969,7 +966,7 @@ void Em316LaserSphere::fn_8031958C() {
         atn::ColliResult_unk result;
         atn::Vector3 from(mPos);
         atn::Vector3 to = from + m155C * 1000.0f;
-        if (fn_8004ED34(fn_801404F8(), &result, &from, &to, 0x80000004, 0, 0) != 0) {
+        if ((fn_801404F8())->fn_8004ED34(&result, &from, &to, 0x80000004, 0, 0) != 0) {
             target = result.m04;
         } else {
             target = to;

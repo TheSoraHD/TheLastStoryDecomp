@@ -1420,7 +1420,7 @@ void Actor::fn_800125C8(int on) {
     }
 }
 
-void* Actor::fn_8001260C() {
+atn::ColliCapsule* Actor::fn_8001260C() {
     if (m20 == 7 || m20 == 1) {
         return &GetChara_unk()->mColli;
     }

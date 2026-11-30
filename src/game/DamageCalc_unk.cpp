@@ -1,4 +1,5 @@
 #include "game/DamageCalc_unk.h"
+#include "atn/ColliManager_unk.h"
 #include "atn/Memory.h"
 #include "game/CharaStatus.h"
 #include "game/CharaTask.h"
@@ -38,8 +39,6 @@ extern "C" GameConfig_unk* lbl_8087F0A8;
 // inferred: collision world (lbl_8087EE98)
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" int fn_8004ED34(void* world, void* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* a, int b);
 
 #include "atn/net/Manager.h"
 extern "C" atn::net::Manager* lbl_8087F628;
@@ -839,8 +838,8 @@ int fn_800413EC(int kind, CharaTask* chara, CharaTask* target) {
         atn::Vector3 from = target->mPos;
         from.y += 10.0f;
         atn::Vector3 to = from + dir * (8.0f + target->m5B0);
-        void* world = lbl_8087EE98;
-        if (fn_8004ED34(world, 0, &from, &to, target->fn_80179D44() | 0x80000000, 0, 0)) {
+        ColliManager_unk* world = lbl_8087EE98;
+        if (world->fn_8004ED34(0, &from, &to, target->fn_80179D44() | 0x80000000, 0, 0)) {
             blocked = chara->fn_80156120(target);
             chance += (target->mFlag22 == 1 || lbl_8087F610 != 0) ? 0.05f : 0.3f;
         }

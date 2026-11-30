@@ -1,4 +1,5 @@
 #include "game/Em315Coffin.h"
+#include "atn/ColliManager_unk.h"
 #include "game/BattleTask.h"
 #include "atn/Csv.h"
 #include "atn/Material_unk.h"
@@ -52,9 +53,7 @@ extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 extern "C" void fn_80276AE4(atn::EffectManager* mgr, atn::EfpFile* efp, void* model, const atn::Vector3* pos,
                             const atn::Vector3* rot, int a, int b, int c, float scale);
-void* fn_801404F8();
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
+ColliManager_unk* fn_801404F8();
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
 
@@ -548,7 +547,7 @@ void Em315Coffin::vf108() {
                 from.y += 1.0f;
                 atn::Vector3 to = from;
                 to.y -= 20.0f;
-                if (fn_8004ED34(fn_801404F8(), &result, &from, &to, 0x80000000, 0, 0)) {
+                if ((fn_801404F8())->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0)) {
                     m15F8.y = result.m04.y;
                 }
                 if (m15F8.y - mPos.y >= 35.0f) {

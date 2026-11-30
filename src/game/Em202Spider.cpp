@@ -1,4 +1,5 @@
 #include "game/PlayerManager.h"
+#include "atn/ColliManager_unk.h"
 #include "game/PlayerTask.h"
 #include "game/GameTask.h"
 #include "game/Em202Spider.h"
@@ -601,8 +602,6 @@ void Em202Spider::vf7C(int arg) {
 // inferred: result of a ray test (0x50 bytes, as in game/Em208Queen.cpp)
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
 // inferred: nonzero when the sound group is loaded (game/Se_unk.cpp declares it with an int; same C symbol)
 extern "C" int fn_800C3118(const char* group);
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
@@ -745,7 +744,7 @@ void Em202Spider::fn_8027F69C() {
         to += mPos;
         to.y = mPos.y;
         atn::ColliResult_unk result;
-        if (fn_8004ED34(lbl_8087EE98, &result, &origin, &to, 0x80000000, 0, 0) != 0) {
+        if (lbl_8087EE98->fn_8004ED34(&result, &origin, &to, 0x80000000, 0, 0) != 0) {
             if (!played && fn_800C3118(sSeGroup_unk) != 0) {
                 fn_800C344C(sSe_unk[2], &result.m10, 0, -1, 1.0f);
                 played = 1;
@@ -1127,13 +1126,13 @@ void Em202Spider::fn_80281F88() {
     atn::Vector3 wall;
     to = atn::Vector3(1000.0f * -FrontDir_unk(this).x, 0.0f, 0.0f);
     to += mPos;
-    int hitLeft = fn_8004ED34(lbl_8087EE98, &left, &mPos, &to, 0x80000000, 0, 0);
+    int hitLeft = lbl_8087EE98->fn_8004ED34(&left, &mPos, &to, 0x80000000, 0, 0);
     if (hitLeft != 0 && (left.m38->mFlags & 4) != 4) {
         hitLeft = 0;
     }
     to = atn::Vector3(0.0f, 0.0f, 1000.0f * -FrontDir_unk(this).z);
     to += mPos;
-    int hitRight = fn_8004ED34(lbl_8087EE98, &right, &mPos, &to, 0x80000000, 0, 0);
+    int hitRight = lbl_8087EE98->fn_8004ED34(&right, &mPos, &to, 0x80000000, 0, 0);
     if (hitRight != 0 && (right.m38->mFlags & 4) != 4) {
         hitRight = 0;
     }

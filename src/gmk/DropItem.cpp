@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "atn/ColliManager_unk.h"
 #include "MP/Manager2.h"
 #include "atn/EffectManager.h"
 #include "macros.h"
@@ -54,8 +55,6 @@ struct DropCapsule_unk {
     float mRadius;
 };
 extern "C" int fn_80051BC4(const DropSegment_unk* seg, const DropCapsule_unk* capsule);
-extern "C" int fn_8004ECC0(void* world, atn::Vector3* hit, const atn::Vector3& from, const atn::Vector3& to,
-                           unsigned int flags, void* arg5, int arg6);
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
 extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
@@ -592,8 +591,7 @@ int DropItem::vf40(GimmickMsg_unk* msg) {
         }
         if (m180 != 0) {
             atn::Vector3 hit;
-            if (fn_8004ECC0(lbl_8087EE98, &hit, m6C + atn::Vector3(0.0f, 10.0f, 0.0f),
-                            m6C + atn::Vector3(0.0f, -200.0f, 0.0f), 0x80000000, 0, 0) != 0) {
+            if (lbl_8087EE98->fn_8004ECC0(&hit, m6C + atn::Vector3(0.0f, 10.0f, 0.0f), m6C + atn::Vector3(0.0f, -200.0f, 0.0f), 0x80000000, 0, 0) != 0) {
                 m6C = hit;
                 m6C.y += 0.5f;
             }

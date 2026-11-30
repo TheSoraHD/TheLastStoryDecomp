@@ -2,6 +2,7 @@
 // and then the frame loop, which times each part of the frame into HeapInfo_unk and calls the
 // per-frame callbacks registered in lbl_8087EE94 (bound members of ResetShutdown/ErrorManager).
 #include "Event/Manager.h"
+#include "atn/ColliManager_unk.h"
 #include "atn/GraphicsDevice.h"
 #include "atn/AudioDevice.h"
 #include "atn/Array_unk.h"
@@ -79,8 +80,6 @@ extern "C" void fn_801F0D80(atn::Task* root);
 extern "C" void fn_800A2C48(atn::Task* root);
 extern "C" void fn_80207F80();
 extern "C" void fn_800A5554(void* pad);
-extern "C" void fn_8004D124(void* obj);
-extern "C" void fn_8004D258(void* obj, int a, int b, int c, int d, int e);
 
 // inferred: inline setters of the callbacks run around the frame (weak copies here)
 inline void atn::RenderManager::fn_80479EA0(boost::function<void(void*)> func, int arg) {
@@ -148,14 +147,14 @@ int main() {
         lbl_8087F534->mTimer1.Start_unk();
         if (HomeButtonMenu::sInstance->m84 != 1) {
             lbl_8087F530->fn_800D2494();
-            fn_8004D124(lbl_8087EE98);
+            lbl_8087EE98->fn_8004D124();
         }
         lbl_8087F534->mTimer1.Stop_unk();
         lbl_8087F530->fn_800D2D7C();
         lbl_8087F530->fn_800D2AD8();
         HomeButtonMenu::sInstance->fn_8044073C();
         if (lbl_8087F0A8->mDrawCollision != 0) {
-            fn_8004D258(lbl_8087EE98, 1, 0, lbl_8087F0A8->mDrawColliAttrColor, -1, lbl_8087F0A8->mDrawBirdViewColli);
+            lbl_8087EE98->fn_8004D258(1, 0, lbl_8087F0A8->mDrawColliAttrColor, -1, lbl_8087F0A8->mDrawBirdViewColli);
         }
         lbl_8087EEB8->fn_80069E50(lbl_8087F0A8->mDrawErrorMessage);
         atn::RenderManager::instance_->fn_800BFAC4();
