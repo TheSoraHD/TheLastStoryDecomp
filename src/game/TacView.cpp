@@ -273,8 +273,8 @@ void TacView::vf10() {
         }
         if (mAim.mMode == 1) {
             m15A8 = 1;
-            if ((CharaTask*)m15AC != m48.m04) {
-                m15AC = (int)m48.m04;
+            if (m15AC != m48.m04) {
+                m15AC = m48.m04;
                 m159C = camera->m8A4;
             }
             ChangeMode_unk(4);

@@ -4007,7 +4007,7 @@ void GameCamera::fn_80390A88() {
                 if (lbl_8087F9F8 != 0 && lbl_8087F9F8->m15AC != 0) {
                     sub = true;
                 }
-                if (sub && !((CharaTask*)lbl_8087F9F8->m15AC)->IsPlayer()) {
+                if (sub && !lbl_8087F9F8->m15AC->IsPlayer()) {
                     aimed = true;
                 }
                 int floor = aimed ? lbl_8087F9F8->mAim.mPos.y : m8BC.y;
