@@ -91,6 +91,7 @@ Objetivos (se tachan al arreglarse):
 | 0e6c136 | FileList: vista minima de `atn::Loader` -> `atn/LoadManager.h`; su `fn_8006B404` pasa a devolver `char*` como la definicion | 0 |
 | d95ce50 | D2A_Data: redeclaracion de `atn::D2A_Message` (relleno 0x12C-0x14C) -> `atn/D2A_Message.h` | 0 |
 | c4591a0 | `atn::MotionBuffer` (pose de nodo): cuatro definiciones locales (CharaFaceControl, QuadrupedTask, Em403WarLion, Em401_01_WhiteLeoPard) -> `atn/MotionBuffer.h` | 0 |
+| b2b9c13 | `Color4f_unk` (color de cuatro floats sin constructor de copia): 85 definiciones locales (con constructor por defecto, con el de cuatro floats o con los dos) -> una en `math/Color4f_unk.h` con los dos; quedan Em309Ghoul (con `ToU32`) y CopyRobotTask (agregado sin constructores). ~2300 etiquetas re-emparejadas | 0 |
 
 ## Fuera y por que
 
