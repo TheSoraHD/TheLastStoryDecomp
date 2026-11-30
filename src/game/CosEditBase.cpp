@@ -1,4 +1,5 @@
 #include "game/ChaseManager.h"
+#include "atn/LoadManager.h"
 #include "atn/GraphicsDevice.h"
 #include "game/NewCampTask.h"
 #include "math/VecAssign_unk.h"
@@ -40,8 +41,6 @@ namespace atn {
 class Loader;
 }
 extern "C" atn::Loader* lbl_8087F518;                     // inferred: loading screen
-extern "C" void fn_8046ECDC(void* obj, int arg);
-extern "C" void fn_8046EED8(void* obj);
 extern "C" atn::SoundRef fn_80117228(int id);      // inferred: plays a system sound effect
 class BattleTask;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
@@ -167,7 +166,7 @@ inline void SetCharaRot_unk(CosEditBase* self) {
 void CosEditBase::vf10() {
     vf20();
     if (mLoadCount) {
-        fn_8046ECDC(lbl_8087F518, 0);
+        lbl_8087F518->fn_8046ECDC(0);
         mA88 = 3;
         int loading = 0;
         for (unsigned int i = 0; i < mLoadCount; i++) {
@@ -205,7 +204,7 @@ void CosEditBase::vf10() {
                 mA98 = 2;
                 mA9C = 15.0f;
             }
-            fn_8046EED8(lbl_8087F518);
+            lbl_8087F518->fn_8046EED8();
             if (mA8C >= 0) {
                 fn_80117228(mA8C);
                 mA8C = -1;

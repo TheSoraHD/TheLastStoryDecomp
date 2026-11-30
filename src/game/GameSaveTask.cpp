@@ -1,4 +1,5 @@
 #include "game/GameSaveTask.h"
+#include "atn/LoadManager.h"
 #include "atn/Memory.h"
 #include "atn/DrawHelper.h"
 
@@ -13,7 +14,6 @@ namespace atn {
 class Loader;
 }
 extern "C" atn::Loader* lbl_8087F518;
-extern "C" void fn_8046ECDC(void* obj, int arg);
 
 
 GameSaveTask* GameSaveTask::fn_803B7944(atn::Task* parent, GameSaveBackground* background) {
@@ -26,7 +26,7 @@ GameSaveTask* GameSaveTask::fn_803B7944(atn::Task* parent, GameSaveBackground* b
 GameSaveTask::~GameSaveTask() {}
 
 int GameSaveTask::vf0C() {
-    fn_8046ECDC(lbl_8087F518, 0);
+    lbl_8087F518->fn_8046ECDC(0);
     if (mD70 != 0 && mD70->m154 != 0) {
         return 0;
     }

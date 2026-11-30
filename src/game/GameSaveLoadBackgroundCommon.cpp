@@ -1,4 +1,5 @@
 #include "sdk/nand.h"
+#include "atn/LoadManager.h"
 #include "atn/NandManager.h"
 #include "game/GameConfig_unk.h"
 #include "game/GameSaveLoadBackgroundCommon.h"
@@ -26,7 +27,6 @@ namespace atn {
 class Loader;
 }
 extern "C" atn::Loader* lbl_8087F518;
-extern "C" void fn_8046ECDC(void* obj, int arg);
 // inferred: text (the float after the color is evaluated after it, see game/GameSaveTask.cpp)
 
 // inferred: 8-byte zero object at the start of .rodata, passed as name and file to new[]

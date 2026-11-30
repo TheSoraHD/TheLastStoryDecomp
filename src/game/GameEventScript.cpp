@@ -2500,7 +2500,7 @@ void GameEventScript::fn_8039D274(ScriptResult_unk& result, const ScriptCmd_unk*
                 GameBgm::sInstance->fn_8037D3E8(0, 4, 30);
             }
         } else {
-            fn_8046ECDC(lbl_8087F518, 0);
+            lbl_8087F518->fn_8046ECDC(0);
         }
     }
     result.mNext = NextCmd_unk(cmd);

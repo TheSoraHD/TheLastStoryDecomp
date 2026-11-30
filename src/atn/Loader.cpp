@@ -266,7 +266,7 @@ void Loader::fn_8046DBF8(char* out, const char* path) {
     }
 }
 
-extern "C" void* fn_8046DC5C(Loader* loader, const char* path, unsigned long* size, int align) {
+void* Loader::fn_8046DC5C(const char* path, unsigned long* size, int align) {
     LH_Binary bin;
     bin.fn_80473FCC(path);
     *size = bin.fn_8047059C();
@@ -276,7 +276,7 @@ extern "C" void* fn_8046DC5C(Loader* loader, const char* path, unsigned long* si
     return data;
 }
 
-extern "C" void fn_8046DD20(Loader* loader, void* data) {
+void Loader::fn_8046DD20(void* data) {
     if (data != 0) {
         atn::MemoryManager::Instance()->Free(data);
     }
@@ -647,33 +647,33 @@ static inline void SetDotPos_unk(Loader* loader) {
 
 // NONMATCHING: 99.92% - register of the layout of the "dotpos" call (r28, the one of `text`, in the
 // original)
-extern "C" void fn_8046ECDC(Loader* loader, int show) {
-    SetPaneValue_unk(loader->m3EE0->mLayout, "batteryMsg", 0.0f);
-    SetDotPos_unk(loader);
+void Loader::fn_8046ECDC(int show) {
+    SetPaneValue_unk(this->m3EE0->mLayout, "batteryMsg", 0.0f);
+    SetDotPos_unk(this);
     if (show) {
-        if (loader->m3EEC == 0) {
-            loader->m3EF0 = 0;
+        if (this->m3EEC == 0) {
+            this->m3EF0 = 0;
             if (lbl_8087EF70 != 0 && fn_800A5B38(lbl_8087EF70) <= 1) {
-                SetPaneValue_unk(loader->m3EE0->mLayout, "batteryMsg", 1.0f);
-                loader->m3EF0 = 1;
+                SetPaneValue_unk(this->m3EE0->mLayout, "batteryMsg", 1.0f);
+                this->m3EF0 = 1;
             }
-            loader->m3EEC = 1;
-            loader->m3EE8 = 60;
+            this->m3EEC = 1;
+            this->m3EE8 = 60;
         } else {
-            SetPaneValue_unk(loader->m3EE0->mLayout, "batteryMsg", loader->m3EF0 != 0 ? 1.0f : 0.0f);
+            SetPaneValue_unk(this->m3EE0->mLayout, "batteryMsg", this->m3EF0 != 0 ? 1.0f : 0.0f);
         }
     }
-    if (loader->m3EF4 != 0) {
-        loader->m3EE4 = 10;
+    if (this->m3EF4 != 0) {
+        this->m3EE4 = 10;
     }
 }
 
-extern "C" void fn_8046EED8(Loader* loader) {
-    loader->m3EE4 = 0;
-    loader->m3EE0->mFlags |= 4;
-    loader->m3EE0->m100 = 0.0f;
-    loader->m3EEC = 0;
-    loader->m3EF0 = 0;
+void Loader::fn_8046EED8() {
+    this->m3EE4 = 0;
+    this->m3EE0->mFlags |= 4;
+    this->m3EE0->m100 = 0.0f;
+    this->m3EEC = 0;
+    this->m3EF0 = 0;
 }
 
 // The original calls it with bl from fn_8046F2C4; MWCC would inline some of those calls.
@@ -691,39 +691,39 @@ extern "C" __declspec(noinline) PfsArchive_unk* fn_8046EF08(Loader* loader, cons
 
 // The index name of each archive comes first in the string pool. insert(end(), x) instead of
 // push_back: here the list end gets a higher register than the new node (see std/list.h)
-extern "C" void fn_8046F014(Loader* loader) {
+void Loader::fn_8046F014() {
     const char* index = "pack/filesystem.pkh";
     const char* name = "pack/filesystem.pk";
-    loader->mMounted.insert(loader->mMounted.end(), new ((MemoryTag)2, "", "", 0) PfsArchive_unk(name, index, 0));
+    this->mMounted.insert(this->mMounted.end(), new ((MemoryTag)2, "", "", 0) PfsArchive_unk(name, index, 0));
     const char* name2;
     const char* index2 = "pack/eventpacks.pkh";
     name2 = "pack/eventpacks.pk";
-    loader->mMounted.insert(loader->mMounted.end(), new ((MemoryTag)2, "", "", 0) PfsArchive_unk(name2, index2, 0));
+    this->mMounted.insert(this->mMounted.end(), new ((MemoryTag)2, "", "", 0) PfsArchive_unk(name2, index2, 0));
     const char* name3;
     const char* index3 = "pack/levels.pkh";
     name3 = "pack/levels.pk";
-    loader->mMounted.insert(loader->mMounted.end(), new ((MemoryTag)2, "", "", 0) PfsArchive_unk(name3, index3, 0));
+    this->mMounted.insert(this->mMounted.end(), new ((MemoryTag)2, "", "", 0) PfsArchive_unk(name3, index3, 0));
 }
 
-extern "C" void fn_8046F2C4(Loader* loader) {
-    fn_8046EF08(loader, "preload/boot.pk", "preload/boot.pkh", 1);
-    fn_8046EF08(loader, "preload/camp.pk", "preload/camp.pkh", 1);
-    fn_8046EF08(loader, "preload/change_dg.pk", "preload/change_dg.pkh", 1);
-    fn_8046EF08(loader, "preload/change_dg_cache.pk", "preload/change_dg_cache.pkh", 1);
-    fn_8046EF08(loader, "preload/game_start_dg.pk", "preload/game_start_dg.pkh", 1);
-    fn_8046EF08(loader, "preload/na000_00.pk", "preload/na000_00.pkh", 1);
-    fn_8046EF08(loader, "preload/na000_00_town.pk", "preload/na000_00_town.pkh", 1);
-    fn_8046EF08(loader, "preload/saveload.pk", "preload/saveload.pkh", 1);
-    fn_8046EF08(loader, "preload/shop.pk", "preload/shop.pkh", 1);
-    fn_8046EF08(loader, "preload/title00.pk", "preload/title00.pkh", 1);
-    fn_8046EF08(loader, "preload/title01.pk", "preload/title01.pkh", 1);
-    fn_8046EF08(loader, "preload/title02.pk", "preload/title02.pkh", 1);
-    fn_8046EF08(loader, "preload/title03.pk", "preload/title03.pkh", 1);
-    fn_8046EF08(loader, "preload/title04.pk", "preload/title04.pkh", 1);
-    fn_8046EF08(loader, "preload/title05.pk", "preload/title05.pkh", 1);
-    fn_8046EF08(loader, "preload/title06.pk", "preload/title06.pkh", 1);
-    fn_8046EF08(loader, "preload/title07.pk", "preload/title07.pkh", 1);
-    fn_8046EF08(loader, "preload/title08.pk", "preload/title08.pkh", 1);
+void Loader::fn_8046F2C4() {
+    fn_8046EF08(this, "preload/boot.pk", "preload/boot.pkh", 1);
+    fn_8046EF08(this, "preload/camp.pk", "preload/camp.pkh", 1);
+    fn_8046EF08(this, "preload/change_dg.pk", "preload/change_dg.pkh", 1);
+    fn_8046EF08(this, "preload/change_dg_cache.pk", "preload/change_dg_cache.pkh", 1);
+    fn_8046EF08(this, "preload/game_start_dg.pk", "preload/game_start_dg.pkh", 1);
+    fn_8046EF08(this, "preload/na000_00.pk", "preload/na000_00.pkh", 1);
+    fn_8046EF08(this, "preload/na000_00_town.pk", "preload/na000_00_town.pkh", 1);
+    fn_8046EF08(this, "preload/saveload.pk", "preload/saveload.pkh", 1);
+    fn_8046EF08(this, "preload/shop.pk", "preload/shop.pkh", 1);
+    fn_8046EF08(this, "preload/title00.pk", "preload/title00.pkh", 1);
+    fn_8046EF08(this, "preload/title01.pk", "preload/title01.pkh", 1);
+    fn_8046EF08(this, "preload/title02.pk", "preload/title02.pkh", 1);
+    fn_8046EF08(this, "preload/title03.pk", "preload/title03.pkh", 1);
+    fn_8046EF08(this, "preload/title04.pk", "preload/title04.pkh", 1);
+    fn_8046EF08(this, "preload/title05.pk", "preload/title05.pkh", 1);
+    fn_8046EF08(this, "preload/title06.pk", "preload/title06.pkh", 1);
+    fn_8046EF08(this, "preload/title07.pk", "preload/title07.pkh", 1);
+    fn_8046EF08(this, "preload/title08.pk", "preload/title08.pkh", 1);
 }
 
 } // namespace atn

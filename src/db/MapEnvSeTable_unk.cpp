@@ -1,4 +1,5 @@
 #include "atn/Array_unk.h"
+#include "atn/LoadManager.h"
 #include "atn/AudioDevice.h"
 #include "atn/Csv.h"
 #include "atn/Memory.h"
@@ -15,8 +16,6 @@ namespace atn {
 class Loader;
 }
 extern "C" atn::Loader* lbl_8087F518;
-extern "C" void* fn_8046DC5C(atn::Loader* mgr, const char* path, unsigned long* size, int align);
-extern "C" void fn_8046DD20(atn::Loader* mgr, void* data);
 
 // inferred: one environment sound of a map: key and sound id (8 bytes); inline constructor emitted
 // out of line (fn_80214E04) for __construct_new_array
@@ -84,7 +83,7 @@ extern "C" void fn_802144A8() {
     atn::AudioDevice* engine;
     atn::Csv csv;
     unsigned long size;
-    void* data = fn_8046DC5C(lbl_8087F518, sFileName, &size, 0x20);
+    void* data = lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
     int count = 0;
     csv.SetData((const char*)data, size);
     while (csv.fn_8005BBF8() != 0) {
@@ -116,9 +115,9 @@ extern "C" void fn_802144A8() {
         }
         count++;
     }
-    fn_8046DD20(lbl_8087F518, data);
+    lbl_8087F518->fn_8046DD20(data);
 
-    void* loadingData = fn_8046DC5C(lbl_8087F518, sLoadingFileName, &size, 0x20);
+    void* loadingData = lbl_8087F518->fn_8046DC5C(sLoadingFileName, &size, 0x20);
     int loadingCount = 0;
     csv.SetData((const char*)loadingData, size);
     while (csv.fn_8005BBF8() != 0) {
@@ -152,7 +151,7 @@ extern "C" void fn_802144A8() {
         }
         loadingCount += sizeof(LoadingEnvSe_unk);
     }
-    fn_8046DD20(lbl_8087F518, loadingData);
+    lbl_8087F518->fn_8046DD20(loadingData);
 }
 
 // inferred: defined after the loader, so that they are emitted after the constructors

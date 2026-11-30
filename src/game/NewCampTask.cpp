@@ -1,4 +1,5 @@
 #include "game/NewCampTask.h"
+#include "atn/LoadManager.h"
 #include "db/MemberList_unk.h"
 #include "atn/XsfCurveSet_unk.h"
 #include "game/GameTask.h"
@@ -133,7 +134,6 @@ namespace atn {
 class Loader;
 }
 atn::Loader* ResMgr_unk(); // inferred: loader of the game (lbl_8087F518)
-extern "C" void fn_8046ECDC(atn::Loader* loader, int show); // inferred: shows the loading screen
 // inferred: debug menu (atn/MindowsCommon.h; arguments in the order of game/NewCampPartsBase.cpp)
 extern "C" void fn_80087994(void* group, const char* name, int* value, void* func, void* arg); // AddBool
 extern "C" void fn_80087E9C(void* group, const char* name, void* value, float min, float max, float step, void* func,
@@ -156,7 +156,7 @@ extern "C" atn::RenderConfig* fn_802F0990();
 // (auto-inline candidate) the function is over the inlining budget (R3) as in the original and calls the reset,
 // the gamma accessor, ResHandle::Load and the vector accessors out of line (it was 33% before)
 int NewCampTask::vf0C() {
-    fn_8046ECDC(ResMgr_unk(), 0);
+    (ResMgr_unk())->fn_8046ECDC(0);
     if (m60 == 0) {
         m60 = 1;
     } else if (m60 == 1) {

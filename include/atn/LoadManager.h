@@ -124,6 +124,12 @@ struct LoaderD2A_unk : public Task {
 class Loader : public Task {
 public:
     Loader(Task* parent);
+    void* fn_8046DC5C(const char*, unsigned long*, int);
+    void fn_8046DD20(void*);
+    void fn_8046ECDC(int);
+    void fn_8046EED8();
+    void fn_8046F014();
+    void fn_8046F2C4();
     virtual ~Loader();
     virtual int vf0C();
     virtual void vf10(); // inferred: advances the pending loads
@@ -232,11 +238,5 @@ T* Loader::Get_unk(const char* path, int cached) {
 extern "C" atn::Loader* lbl_8087F518;
 extern "C" atn::Loader* fn_8046D7D8(atn::Task* parent); // inferred: creates the loader
 // inferred: loads a whole file into a new buffer (align is not used)
-extern "C" void* fn_8046DC5C(atn::Loader* loader, const char* path, unsigned long* size, int align);
-extern "C" void fn_8046DD20(atn::Loader* loader, void* data); // inferred: frees a buffer of fn_8046DC5C
-extern "C" void fn_8046ECDC(atn::Loader* loader, int show); // inferred: shows the loading screen
-extern "C" void fn_8046EED8(atn::Loader* loader);           // inferred: hides the loading screen
-extern "C" void fn_8046F014(atn::Loader* loader);           // inferred: mounts the main archives
-extern "C" void fn_8046F2C4(atn::Loader* loader);           // inferred: opens the preload archives
 
 #endif

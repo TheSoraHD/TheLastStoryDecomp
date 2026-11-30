@@ -1,4 +1,5 @@
 #include "atn/Csv.h"
+#include "atn/LoadManager.h"
 #include "atn/Model_unk.h"
 #include "atn/CompositeIntensityTintMulti.h"
 #include "atn/Memory.h"
@@ -21,8 +22,6 @@ namespace atn {
 class Loader;
 }
 extern "C" atn::Loader* lbl_8087F518;
-extern "C" void* fn_8046DC5C(atn::Loader* mgr, const char* path, unsigned long* size, int align);
-extern "C" void fn_8046DD20(atn::Loader* mgr, void* data);
 
 // inferred: index of an equipment letter (db/EquipParam_unk.cpp)
 extern "C" int fn_8020F064(const char* letter);
@@ -339,10 +338,10 @@ extern "C" void fn_8020D688() {
         sLevels = new ((MemoryTag)1, "", "", 0) OptionLevelTable_unk;
     }
     unsigned long size;
-    void* data = fn_8046DC5C(lbl_8087F518, "database/cosedit/option/option_parts.csv", &size, 0x20);
+    void* data = lbl_8087F518->fn_8046DC5C("database/cosedit/option/option_parts.csv", &size, 0x20);
     int textSize;
     void* text =
-        fn_8046DC5C(lbl_8087F518, "database/cosedit/option/option_parts_name_xx.u16", (unsigned long*)&textSize, 0x20);
+        lbl_8087F518->fn_8046DC5C("database/cosedit/option/option_parts_name_xx.u16", (unsigned long*)&textSize, 0x20);
     atn::Csv csv((const char*)data, size);
     atn::CsvU csvu((const wchar_t*)text, textSize / 2);
     while (csv.fn_8005BBF8() != 0) {
@@ -373,8 +372,8 @@ extern "C" void fn_8020D688() {
         }
         list->mCount++;
     }
-    fn_8046DD20(lbl_8087F518, data);
-    fn_8046DD20(lbl_8087F518, text);
+    lbl_8087F518->fn_8046DD20(data);
+    lbl_8087F518->fn_8046DD20(text);
 }
 
 extern "C" OptionLevelList_unk* fn_8020DB18(int letter, int slot) {
@@ -395,7 +394,7 @@ extern "C" void fn_8020DB58() {
         char path[0x100];
         sprintf(path, "database/cosedit/option/pc_set_%c_level.csv", sLetters[i]);
         unsigned long size;
-        void* data = fn_8046DC5C(lbl_8087F518, path, &size, 0x20);
+        void* data = lbl_8087F518->fn_8046DC5C(path, &size, 0x20);
         atn::Csv csv((const char*)data, size);
         while (csv.fn_8005BBF8() != 0) {
             const char* field = csv.fn_8005B9CC();
@@ -430,7 +429,7 @@ extern "C" void fn_8020DB58() {
                 row = 0;
             }
         }
-        fn_8046DD20(lbl_8087F518, data);
+        lbl_8087F518->fn_8046DD20(data);
     }
 }
 

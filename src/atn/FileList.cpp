@@ -17,8 +17,6 @@ extern "C" char* strncpy(char* dst, const char* src, unsigned long n);
 #include "atn/LoadManager.h"
 // inferred: resource manager (lbl_8087F518, atn::Loader): releases a buffer of fn_8046DC5C
 extern "C" atn::Loader* lbl_8087F518;
-extern "C" void fn_8046DD20(atn::Loader* mgr, void* data);
-extern "C" void* fn_8046DC5C(atn::Loader* mgr, const char* path, unsigned long* size, int align);
 extern "C" char* strcpy(char* dst, const char* src);
 
 extern "C" int DVDOpen(const char* path, DVDFileInfo* info); // DVDOpen
@@ -326,7 +324,7 @@ extern "C" void fn_8006BA74(int lang) {
 // new block rounded up to 32 bytes)
 extern "C" void* fn_8006BA8C(const char* path, unsigned long* size, int own) {
     if (lbl_8087F518 != 0 && own == 0) {
-        return fn_8046DC5C(lbl_8087F518, path, size, 0x20);
+        return lbl_8087F518->fn_8046DC5C(path, size, 0x20);
     }
     DVDFileInfo info;
     void* data = 0;
@@ -342,7 +340,7 @@ extern "C" void* fn_8006BA8C(const char* path, unsigned long* size, int own) {
 // releases a loaded file (through the loader unless `own` is set); name from the RSO
 void atn::FileFreeBuffer(char* data, bool own) {
     if (lbl_8087F518 != 0 && own == 0) {
-        fn_8046DD20(lbl_8087F518, data);
+        lbl_8087F518->fn_8046DD20(data);
     } else if (data != 0) {
         atn::MemoryManager::Instance()->Free(data);
     }

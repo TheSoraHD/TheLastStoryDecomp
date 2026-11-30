@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "atn/LoadManager.h"
 #include "atn/Csv.h"
 #include "atn/Memory.h"
 #include "gmk/SeTable.h"
@@ -18,8 +19,6 @@ namespace atn {
 class Loader;
 }
 extern "C" atn::Loader* lbl_8087F518;
-extern "C" void* fn_8046DC5C(atn::Loader* mgr, const char* path, unsigned long* size, int align);
-extern "C" void fn_8046DD20(atn::Loader* mgr, void* data);
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
 
@@ -38,7 +37,7 @@ static int sCount;
 extern "C" void fn_8021ED08() {
     if (sEntries == 0) {
         unsigned long size;
-        void* data = fn_8046DC5C(lbl_8087F518, lbl_8087F0A8->m194 != 0 ? sDemoFileName : sFileName, &size, 0x20);
+        void* data = lbl_8087F518->fn_8046DC5C(lbl_8087F0A8->m194 != 0 ? sDemoFileName : sFileName, &size, 0x20);
         atn::CsvU csv((const wchar_t*)data, (int)size / 2);
         while (csv.fn_8005BBF8() != 0) {
             if (*csv.fn_8005B9CC() != L';') {
@@ -67,7 +66,7 @@ extern "C" void fn_8021ED08() {
             entry->mAC = text.c_str();
             i++;
         }
-        fn_8046DD20(lbl_8087F518, data);
+        lbl_8087F518->fn_8046DD20(data);
     }
 }
 

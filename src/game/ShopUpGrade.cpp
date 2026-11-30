@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "atn/LoadManager.h"
 #include "db/MemberList_unk.h"
 #include "game/ShopUpGrade.h"
 #include "game/GameTask.h"
@@ -34,8 +35,6 @@ namespace atn {
 class Loader;
 }
 extern "C" atn::Loader* lbl_8087F518; // inferred: loader
-extern "C" void fn_8046ECDC(void* loader, int show); // inferred: shows the loading screen
-extern "C" void fn_8046EED8(void* loader);           // inferred: hides the loading screen
 extern "C" PlayerManager* lbl_8087F8A0; // inferred: the party
 extern "C" int fn_80219544(int member); // inferred: character id of a party member
 class BattleTask;
@@ -724,7 +723,7 @@ void ShopUpGrade::fn_8058CA44() {
 
 void ShopUpGrade::fn_8058CF60() {
     if (mReloadNum != 0) {
-        fn_8046ECDC(lbl_8087F518, 0);
+        lbl_8087F518->fn_8046ECDC(0);
         int loading = 0;
         for (unsigned int i = 0; i < mReloadNum; i++) {
             if (mReload[i].mKind == 0) {
@@ -759,7 +758,7 @@ void ShopUpGrade::fn_8058CF60() {
                 }
             }
             mReloadNum = 0;
-            fn_8046EED8(lbl_8087F518);
+            lbl_8087F518->fn_8046EED8();
         }
     } else if (m26080 < 0) {
         vf1C(7);

@@ -2,6 +2,7 @@
 // atn::net::PacketPack methods themselves are in atn/PPDATAU.cpp. One translation unit: a single
 // string pool and a single .sdata2 pool for the whole range (see docs/auto-20261102.md).
 #include "db/CharaIdTable_unk.h"
+#include "atn/LoadManager.h"
 #include "MP/MpReward_unk.h"
 #include "atn/Task.h"
 #include "atn/AudioDevice.h"
@@ -528,14 +529,13 @@ namespace atn {
 class Loader;
 }
 extern "C" atn::Loader* lbl_8087F518;
-inline void* ResMgr_unk() {
+inline atn::Loader* ResMgr_unk() {
     return lbl_8087F518;
 }
 extern "C" void* lbl_8087EF70;
 inline void* GetPad_unk() {
     return lbl_8087EF70;
 }
-extern "C" void fn_8046ECDC(void* obj, int arg);
 extern "C" int fn_800A555C(void* pad, int port, int button);
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 extern "C" inline atn::EffectManager* fn_800F7FA0() {
@@ -1658,7 +1658,7 @@ void MP::Manager2::vf10() {
         fn_804D169C(&mgr->mStateVar, 4);
         break;
     case 4:
-        fn_8046ECDC(ResMgr_unk(), 0);
+        (ResMgr_unk())->fn_8046ECDC(0);
         if (fn_804D24A8(fn_804D16E4(fn_804D1694())) == 1) {
             fn_804D169C(&mgr->mStateVar, 5);
             fn_804D603C(mgr, 0);
@@ -1711,7 +1711,7 @@ void MP::Manager2::vf10() {
                 GameBgm::GetInstance_unk()->fn_8037D4C0(0x548, 0, 1, 0, 0.7f);
             }
         }
-        fn_8046ECDC(ResMgr_unk(), 0);
+        (ResMgr_unk())->fn_8046ECDC(0);
         break;
     }
     case 7:
@@ -1998,7 +1998,7 @@ void MP::Manager2::vf10() {
             fn_804D636C(fn_804D6374(fn_804D5FC0()), fn_804D637C(fn_804D6374(fn_804D5FC0())) + 1);
         }
         if (fn_804DA2D0(mgr, 0) == 1) {
-            fn_8046ECDC(ResMgr_unk(), 0);
+            (ResMgr_unk())->fn_8046ECDC(0);
         }
         fn_804E9360(mgr);
         if (mgr->m5AC != 0) {
@@ -2031,7 +2031,7 @@ void MP::Manager2::vf10() {
         break;
     }
     case 19: {
-        fn_8046ECDC(ResMgr_unk(), 0);
+        (ResMgr_unk())->fn_8046ECDC(0);
         fn_804E9360(mgr);
         if (fn_804DF404(mgr) == 0) {
             PPPlayer_unk* own = fn_804EB870(mgr);
@@ -2093,7 +2093,7 @@ void MP::Manager2::vf10() {
         break;
     }
     case 26: {
-        fn_8046ECDC(ResMgr_unk(), 0);
+        (ResMgr_unk())->fn_8046ECDC(0);
         fn_804D16CC()->fn_804AF520(15);
         fn_804E9360(mgr);
         fn_804E6518(mgr);
@@ -2115,7 +2115,7 @@ void MP::Manager2::vf10() {
         break;
     }
     case 27: {
-        fn_8046ECDC(ResMgr_unk(), 0);
+        (ResMgr_unk())->fn_8046ECDC(0);
         fn_804E9360(mgr);
         if (fn_804D6390(mgr) == 1) {
             fn_804FB470(mgr, 0x9E, 9);

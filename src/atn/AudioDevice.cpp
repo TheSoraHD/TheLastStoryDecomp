@@ -4,6 +4,7 @@
 // read from "rsid.csv". Only the members used here are declared; the NW4R classes are not
 // reconstructed (their functions keep the fn_ names).
 #include "std/tree.h"
+#include "atn/LoadManager.h"
 #include "atn/Memory.h"
 #include "atn/Array_unk.h"
 #include "atn/MemoryManager.h"
@@ -784,8 +785,6 @@ namespace atn {
 class Loader;
 }
 extern "C" atn::Loader* lbl_8087F518;
-extern "C" void* fn_8046DC5C(atn::Loader* mgr, const char* path, unsigned long* size, int align);
-extern "C" void fn_8046DD20(atn::Loader* mgr, void* data);
 
 // inferred: reads the sound id table (rsid.csv: label, id, bit, flag, bank)
 void AudioDevice::fn_8004A3FC(const char* path) {
@@ -793,7 +792,7 @@ void AudioDevice::fn_8004A3FC(const char* path) {
         return;
     }
     unsigned long size = 0;
-    void* data = fn_8046DC5C(lbl_8087F518, path, &size, 0x20);
+    void* data = lbl_8087F518->fn_8046DC5C(path, &size, 0x20);
     atn::Csv csv;
     ((atn::CsvBase<char, ',', '\r', '"'>&)csv).SetData((const char*)data, size);
     do {
@@ -809,7 +808,7 @@ void AudioDevice::fn_8004A3FC(const char* path) {
         entry.mId = id;
         entry.mBank = bank;
     } while (csv.fn_8005BBF8() != 0);
-    fn_8046DD20(lbl_8087F518, data);
+    lbl_8087F518->fn_8046DD20(data);
     m8E0 = 1;
 }
 

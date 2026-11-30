@@ -1,4 +1,5 @@
 #include "atn/Array_unk.h"
+#include "atn/LoadManager.h"
 #include "atn/Csv.h"
 #include "atn/Memory.h"
 
@@ -13,8 +14,6 @@ namespace atn {
 class Loader;
 }
 extern "C" atn::Loader* lbl_8087F518;
-extern "C" void* fn_8046DC5C(atn::Loader* mgr, const char* path, unsigned long* size, int align);
-extern "C" void fn_8046DD20(atn::Loader* mgr, void* data);
 
 // inferred: splits a map id into its kind and two numbers (db/MapIdTable_unk.cpp)
 extern "C" bool fn_80216AFC(const char* id, int* type, int* map, int* point);
@@ -95,7 +94,7 @@ extern "C" void fn_802150F0() {
     atn::Csv csv;
     unsigned long size;
     if (sJumpRows == 0) {
-        void* data = fn_8046DC5C(lbl_8087F518, sJumpFileName, &size, 0x20);
+        void* data = lbl_8087F518->fn_8046DC5C(sJumpFileName, &size, 0x20);
         csv.SetData((const char*)data, size);
         for (int i = 0; i < 3; i++) {
             csv.fn_8005BBF8();
@@ -159,10 +158,10 @@ extern "C" void fn_802150F0() {
             }
             i++;
         }
-        fn_8046DD20(lbl_8087F518, data);
+        lbl_8087F518->fn_8046DD20(data);
     }
     if (sDispRows == 0) {
-        void* data = fn_8046DC5C(lbl_8087F518, sDispFileName, &size, 0x20);
+        void* data = lbl_8087F518->fn_8046DC5C(sDispFileName, &size, 0x20);
         csv.SetData((const char*)data, size);
         for (int i = 0; i < 3; i++) {
             csv.fn_8005BBF8();
@@ -208,11 +207,11 @@ extern "C" void fn_802150F0() {
             }
             i++;
         }
-        fn_8046DD20(lbl_8087F518, data);
+        lbl_8087F518->fn_8046DD20(data);
     }
     if (sNames == 0) {
         atn::CsvU csvu;
-        void* data = fn_8046DC5C(lbl_8087F518, sNameFileName, &size, 0x20);
+        void* data = lbl_8087F518->fn_8046DC5C(sNameFileName, &size, 0x20);
         csvu.SetData((const wchar_t*)data, (int)size / 2);
         while (csvu.fn_8005BBF8() != 0) {
             const wchar_t* field = csvu.fn_8005B9CC();
@@ -236,7 +235,7 @@ extern "C" void fn_802150F0() {
             name->m84 = fn_800DC1DC(csvu.fn_8005B9CC());
             i++;
         }
-        fn_8046DD20(lbl_8087F518, data);
+        lbl_8087F518->fn_8046DD20(data);
     }
 }
 

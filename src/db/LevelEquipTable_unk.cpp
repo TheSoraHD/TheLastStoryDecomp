@@ -1,4 +1,5 @@
 #include "atn/Csv.h"
+#include "atn/LoadManager.h"
 #include "atn/Memory.h"
 
 extern "C" unsigned long strlen(const char* s);
@@ -9,8 +10,6 @@ namespace atn {
 class Loader;
 }
 extern "C" atn::Loader* lbl_8087F518;
-extern "C" void* fn_8046DC5C(atn::Loader* mgr, const char* path, unsigned long* size, int align);
-extern "C" void fn_8046DD20(atn::Loader* mgr, void* data);
 
 // inferred: one row of /boot/level_equip_table.csv (0x24 bytes, no constructor). The ids are
 // written with a two letter prefix that is skipped.
@@ -35,7 +34,7 @@ extern "C" void fn_8021414C() {
     atn::Csv csv;
     if (sEntries == 0) {
         unsigned long size;
-        void* data = fn_8046DC5C(lbl_8087F518, sFileName, &size, 0x20);
+        void* data = lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
         csv.SetData((const char*)data, size);
         while (csv.fn_8005BBF8() != 0) {
             if (*csv.fn_8005B9CC() == '\0') {
@@ -77,7 +76,7 @@ extern "C" void fn_8021414C() {
             }
             i++;
         }
-        fn_8046DD20(lbl_8087F518, data);
+        lbl_8087F518->fn_8046DD20(data);
     }
 }
 

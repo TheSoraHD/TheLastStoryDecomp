@@ -70,7 +70,7 @@ void GameSaveBackground::fn_803B8E60(void* data, int arg1, int arg2) {
         mHeader.fn_803CE448();
         int arg = out;
         if (arg2 != 0 && lbl_8087F518->m3EF4 != 0 && lbl_8087F518 != 0) {
-            fn_8046EED8(lbl_8087F518);
+            lbl_8087F518->fn_8046EED8();
         }
         m158 = data;
         m14C = sizeof(GameSaveFile_unk); // 0x13560
@@ -83,7 +83,7 @@ void GameSaveBackground::fn_803B8E60(void* data, int arg1, int arg2) {
 void GameSaveBackground::fn_803B8F50(const char* name, void* data, int size, int arg, int flag) {
     int work;
     if (flag && lbl_8087F518->m3EF4 != 0 && lbl_8087F518 != 0) {
-        fn_8046EED8(lbl_8087F518);
+        lbl_8087F518->fn_8046EED8();
     }
     m158 = data;
     m14C = size;

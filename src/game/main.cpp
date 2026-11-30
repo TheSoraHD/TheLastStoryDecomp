@@ -224,9 +224,9 @@ void fn_8047A4C8() {
     OSReport("1\n");
     lbl_8087F518->m3ED8 = lbl_8087F0A8->mTitle.m34;
     OSReport("2\n");
-    fn_8046F014(lbl_8087F518);
+    lbl_8087F518->fn_8046F014();
     OSReport("3\n");
-    fn_8046F2C4(lbl_8087F518);
+    lbl_8087F518->fn_8046F2C4();
     lbl_8087F420->m1C = 0;
     OSReport("4\n");
     ResRef_unk boot;

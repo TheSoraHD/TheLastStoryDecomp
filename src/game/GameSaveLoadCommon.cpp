@@ -1,4 +1,5 @@
 #include "sdk/nand.h"
+#include "atn/LoadManager.h"
 #include "atn/NandManager.h"
 // game/GameSaveLoadCommon.cpp: the slot list of the save/load menus (GameSaveLoadCommon) and the
 // file name helpers of GameSaveLoadBackgroundCommon. A file of its own: fn_803B8160 of
@@ -31,7 +32,6 @@ namespace atn {
 class Loader;
 }
 extern "C" atn::Loader* lbl_8087F518;
-extern "C" void fn_8046ECDC(void* obj, int arg);
 // inferred: text (the float after the color is evaluated after it, see game/GameSaveTask.cpp)
 
 const char* const lbl_80885C78 = "savedata.dat"; // inferred: name of the save file
@@ -250,7 +250,7 @@ int GameSaveLoadCommon::fn_803B87A8() {
         return 0;
     }
     if (mC88 < mC8C) {
-        fn_8046ECDC(lbl_8087F518, 0);
+        lbl_8087F518->fn_8046ECDC(0);
     }
     return 1;
 }

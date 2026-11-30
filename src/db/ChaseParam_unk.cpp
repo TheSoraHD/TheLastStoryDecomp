@@ -1,4 +1,5 @@
 #include "atn/Csv.h"
+#include "atn/LoadManager.h"
 #include "atn/FileList.h"
 #include "game/GameConfig_unk.h"
 
@@ -11,7 +12,6 @@ namespace atn {
 class Loader;
 }
 extern "C" atn::Loader* lbl_8087F518;
-extern "C" void* fn_8046DC5C(atn::Loader* mgr, const char* path, unsigned long* size, int align);
 
 // inferred: chase parameters of the global object lbl_8087F0A8 (only the members set here;
 // names from the CSV keys)
@@ -31,7 +31,7 @@ static inline GameConfig_unk* Config_unk() { return lbl_8087F0A8; }
 extern "C" void fn_8020A90C() {
     const char* path = "/boot/chase_param.csv";
     unsigned long size = 0;
-    void* data = fn_8046DC5C(lbl_8087F518, path, &size, 0x20);
+    void* data = lbl_8087F518->fn_8046DC5C(path, &size, 0x20);
     int len = size;
     atn::Csv csv((const char*)data, len);
     while (csv.fn_8005BBF8() != 0) {

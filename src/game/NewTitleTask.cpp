@@ -229,7 +229,7 @@ NewTitleTask::~NewTitleTask() {
 // render state of the map
 // NONMATCHING: 61.4% - the assignment of the scene (inline Scene::operator=, weak copies of its members) and register allocation of the camera keys
 int NewTitleTask::vf0C() {
-    fn_8046ECDC(lbl_8087F518, 0);
+    lbl_8087F518->fn_8046ECDC(0);
     if (mStep == 0) {
         if (mLoadBg->m154 == 0) {
             mStep++;

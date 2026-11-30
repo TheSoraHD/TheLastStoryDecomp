@@ -1,4 +1,5 @@
 #include "atn/Csv.h"
+#include "atn/LoadManager.h"
 #include "atn/Memory.h"
 
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
@@ -9,8 +10,6 @@ namespace atn {
 class Loader;
 }
 extern "C" atn::Loader* lbl_8087F518;
-extern "C" void* fn_8046DC5C(atn::Loader* mgr, const char* path, unsigned long* size, int align);
-extern "C" void fn_8046DD20(atn::Loader* mgr, void* data);
 
 // inferred: one priority of a player: kind 1-5 = ATK/DEF/MATK/MDEF/AGI, 6 = a number in mValue
 struct PlayerPriorityItem_unk {
@@ -71,7 +70,7 @@ extern "C" void fn_802189EC() {
     memset(sProtectors, 0, sizeof(PlayerPriority_unk) * 7);
 
     unsigned long size;
-    void* data = fn_8046DC5C(lbl_8087F518, sWeaponFileName, &size, 0x20);
+    void* data = lbl_8087F518->fn_8046DC5C(sWeaponFileName, &size, 0x20);
     csv.SetData((const char*)data, size);
     int i = 0;
     while (csv.fn_8005BBF8() != 0) {
@@ -79,9 +78,9 @@ extern "C" void fn_802189EC() {
         fn_802188B4(&csv, &sWeapons[i]);
         i++;
     }
-    fn_8046DD20(lbl_8087F518, data);
+    lbl_8087F518->fn_8046DD20(data);
 
-    data = fn_8046DC5C(lbl_8087F518, sProtectorFileName, &size, 0x20);
+    data = lbl_8087F518->fn_8046DC5C(sProtectorFileName, &size, 0x20);
     csv.SetData((const char*)data, size);
     i = 0;
     while (csv.fn_8005BBF8() != 0) {
@@ -89,7 +88,7 @@ extern "C" void fn_802189EC() {
         fn_802188B4(&csv, &sProtectors[i]);
         i++;
     }
-    fn_8046DD20(lbl_8087F518, data);
+    lbl_8087F518->fn_8046DD20(data);
 }
 
 extern "C" PlayerPriority_unk* fn_80218BB4(int index) {

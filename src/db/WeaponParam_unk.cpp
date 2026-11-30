@@ -1,4 +1,5 @@
 #include "atn/Csv.h"
+#include "atn/LoadManager.h"
 #include "game/Inventory.h"
 #include "atn/FileList.h"
 #include "atn/Memory.h"
@@ -21,8 +22,6 @@ namespace atn {
 class Loader;
 }
 extern "C" atn::Loader* lbl_8087F518;
-extern "C" void* fn_8046DC5C(atn::Loader* mgr, const char* path, unsigned long* size, int align);
-extern "C" void fn_8046DD20(atn::Loader* mgr, void* data);
 // inferred: loads a whole file / releases it
 extern "C" void* fn_8006BA8C(const char* path, unsigned long* size, int arg);
 
@@ -71,7 +70,7 @@ static inline void ParseId_unk(const char* id, int* kind, int* number) {
 // inferred: loads /boot/weapon_param.csv (and then the texts)
 extern "C" void fn_80204E54() {
     unsigned long size = 0;
-    void* data = fn_8046DC5C(lbl_8087F518, sFileName, &size, 0x20);
+    void* data = lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
     atn::Csv csv((const char*)data, size);
     int count = 0;
     while (csv.fn_8005BBF8() != 0) {
@@ -191,7 +190,7 @@ extern "C" void fn_80204E54() {
     for (; i < sCount; i++) {
         sEntries[i].mId = -1;
     }
-    fn_8046DD20(lbl_8087F518, data);
+    lbl_8087F518->fn_8046DD20(data);
     fn_8020689C();
 }
 
@@ -363,7 +362,7 @@ extern "C" void fn_80206F44() {
         return;
     }
     unsigned long size = 0;
-    void* data = fn_8046DC5C(lbl_8087F518, sEffectFileName, &size, 0x20);
+    void* data = lbl_8087F518->fn_8046DC5C(sEffectFileName, &size, 0x20);
     atn::Csv csv((const char*)data, size);
     int count = 0;
     while (csv.fn_8005BBF8() != 0) {
@@ -402,7 +401,7 @@ extern "C" void fn_80206F44() {
         sEffects[i] = effect;
         i++;
     }
-    fn_8046DD20(lbl_8087F518, data);
+    lbl_8087F518->fn_8046DD20(data);
 }
 
 // inferred: defined after its loader (its weak copy follows the one of the constructor)

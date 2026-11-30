@@ -1,4 +1,5 @@
 #include "atn/Csv.h"
+#include "atn/LoadManager.h"
 #include "atn/Memory.h"
 #include "atn/Array_unk.h"
 #include "db/WeaponParam_unk.h"
@@ -15,8 +16,6 @@ namespace atn {
 class Loader;
 }
 extern "C" atn::Loader* lbl_8087F518;
-extern "C" void* fn_8046DC5C(atn::Loader* mgr, const char* path, unsigned long* size, int align);
-extern "C" void fn_8046DD20(atn::Loader* mgr, void* data);
 
 extern "C" void fn_80216AFC(const char* id, int* a, int* b, int* c); // inferred: splits an id
 
@@ -88,7 +87,7 @@ extern "C" bool fn_80212F68(const char* id, int* kind, int* sub, int* num) {
 extern "C" void fn_802130BC() {
     atn::Csv csv;
     unsigned long size;
-    void* data = fn_8046DC5C(lbl_8087F518, sFileName, &size, 0x20);
+    void* data = lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
     int count = 0;
     csv.SetData((const char*)data, size);
     while (csv.fn_8005BBF8() != 0) {
@@ -127,7 +126,7 @@ extern "C" void fn_802130BC() {
         }
         i++;
     }
-    fn_8046DD20(lbl_8087F518, data);
+    lbl_8087F518->fn_8046DD20(data);
 }
 
 // inferred: rare row of a kind (only 2) and sub kind; sub kind 9 also matches a number

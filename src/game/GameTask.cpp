@@ -618,7 +618,7 @@ int GameTask::vf0C() {
         lbl_8087F438 = 1;
         lbl_8087F534->mTimer4.Start_unk();
     }
-    fn_8046ECDC(lbl_8087F518, 1);
+    lbl_8087F518->fn_8046ECDC(1);
     if (m10DC == 0) {
         if (fn_800D3FA4() && !Inventory::instance_->fn_8044386C() && GameSaveBanner::sInstance == 0) {
         m10DC++;
@@ -1388,7 +1388,7 @@ void GameTask::vf10() {
                         m550C.mState = 6;
                     }
                 }
-                fn_8046ECDC(lbl_8087F518, 1);
+                lbl_8087F518->fn_8046ECDC(1);
             }
             break;
         case 6:
@@ -1401,17 +1401,17 @@ void GameTask::vf10() {
                 lbl_8087F490->fn_803D0B20();
             }
             m550C.mState = 7;
-            fn_8046ECDC(lbl_8087F518, 1);
+            lbl_8087F518->fn_8046ECDC(1);
             break;
         case 7:
-            fn_8046ECDC(lbl_8087F518, 1);
+            lbl_8087F518->fn_8046ECDC(1);
             if (!lbl_8087F048->fn_800F3490() && !lbl_8087F490->fn_803D1574() && lbl_8087F8A8->fn_800D3FA4()) {
                 m5690.fn_80470528();
                 m550C.mState = 8;
             }
             break;
         case 8: {
-            fn_8046ECDC(lbl_8087F518, 1);
+            lbl_8087F518->fn_8046ECDC(1);
             if (m550C.m30 != 0) {
                 int cleared = IsDungeonCleared_unk(mOption.mType, mOption.mMap, mOption.mSub);
                 m5694 = cleared;
@@ -2207,7 +2207,7 @@ void GameTask::vf14() {
         }
         break;
     case 12:
-        fn_8046ECDC(lbl_8087F518, 1);
+        lbl_8087F518->fn_8046ECDC(1);
         m5620->MeltTask();
         if (m56E4 == 0) {
             GameScene* scene = m10D8;
@@ -3367,7 +3367,7 @@ int GameTask::fn_8036FD4C() {
     if (fade->mFrame < fade->mDelay + fade->mDuration) {
         busy = 1;
     } else if (busy) {
-        fn_8046ECDC(lbl_8087F518, 1);
+        lbl_8087F518->fn_8046ECDC(1);
     }
     return busy;
 }

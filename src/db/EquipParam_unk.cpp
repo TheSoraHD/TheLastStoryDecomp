@@ -1,4 +1,5 @@
 #include "atn/Csv.h"
+#include "atn/LoadManager.h"
 #include "atn/FileList.h"
 #include "atn/Memory.h"
 #include "db/EquipParam_unk.h"
@@ -18,8 +19,6 @@ namespace atn {
 class Loader;
 }
 extern "C" atn::Loader* lbl_8087F518;
-extern "C" void* fn_8046DC5C(atn::Loader* mgr, const char* path, unsigned long* size, int align);
-extern "C" void fn_8046DD20(atn::Loader* mgr, void* data);
 // inferred: loads a whole file / releases it
 extern "C" void* fn_8006BA8C(const char* path, unsigned long* size, int arg);
 
@@ -42,7 +41,7 @@ typedef boost::tokenizer<boost::char_separator<char> > Tokenizer_unk;
 // inferred: loads /boot/equip_param.csv (and then the texts)
 extern "C" void fn_8020DF88() {
     unsigned long size = 0;
-    void* data = fn_8046DC5C(lbl_8087F518, sFileName, &size, 0x20);
+    void* data = lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
     atn::Csv csv((const char*)data, size);
     int count = 0;
     while (csv.fn_8005BBF8() != 0) {
@@ -164,7 +163,7 @@ extern "C" void fn_8020DF88() {
     for (; i < sCount; i++) {
         sEntries[i].mId = -1;
     }
-    fn_8046DD20(lbl_8087F518, data);
+    lbl_8087F518->fn_8046DD20(data);
     fn_8020EB0C();
 }
 

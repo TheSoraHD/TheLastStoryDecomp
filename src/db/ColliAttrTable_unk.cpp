@@ -1,4 +1,5 @@
 #include "atn/Csv.h"
+#include "atn/LoadManager.h"
 #include "atn/Memory.h"
 
 extern "C" int strcmp(const char* a, const char* b);
@@ -10,8 +11,6 @@ namespace atn {
 class Loader;
 }
 extern "C" atn::Loader* lbl_8087F518;
-extern "C" void* fn_8046DC5C(atn::Loader* mgr, const char* path, unsigned long* size, int align);
-extern "C" void fn_8046DD20(atn::Loader* mgr, void* data);
 
 #include "db/ColliAttrTable_unk.h"
 
@@ -37,7 +36,7 @@ extern "C" void fn_8020AFF4() {
             }
             memset(entry->mSe[0], 0, 0x20);
         }
-        data = fn_8046DC5C(lbl_8087F518, sFileName, &size, 0x20);
+        data = lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
         csv.SetData((const char*)data, size);
         while (csv.fn_8005BBF8() != 0) {
             int id = fn_800DC12C(csv.fn_8005B9CC());
@@ -51,7 +50,7 @@ extern "C" void fn_8020AFF4() {
             strncpy(entry->mSe[1], csv.fn_8005B9CC(), 0x20);
             strncpy(entry->mSe[2], csv.fn_8005B9CC(), 0x20);
         }
-        fn_8046DD20(lbl_8087F518, data);
+        lbl_8087F518->fn_8046DD20(data);
     }
 }
 

@@ -1,4 +1,5 @@
 #include "atn/Csv.h"
+#include "atn/LoadManager.h"
 #include "atn/Memory.h"
 
 extern "C" int strcmp(const char* a, const char* b);
@@ -14,8 +15,6 @@ namespace atn {
 class Loader;
 }
 extern "C" atn::Loader* lbl_8087F518;
-extern "C" void* fn_8046DC5C(atn::Loader* mgr, const char* path, unsigned long* size, int align);
-extern "C" void fn_8046DD20(atn::Loader* mgr, void* data);
 
 #include "db/SkillGrowth_unk.h"
 
@@ -35,7 +34,7 @@ extern "C" void fn_8021AAB8() {
     atn::CsvU wcsv;
     if (sEntries == 0) {
         unsigned long size;
-        void* data = fn_8046DC5C(lbl_8087F518, sFileName, &size, 0x20);
+        void* data = lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
         csv.SetData((const char*)data, size);
         while (csv.fn_8005BBF8() != 0) {
             const char* field = csv.fn_8005B9CC();
@@ -63,9 +62,9 @@ extern "C" void fn_8021AAB8() {
             entry->mSkill = atoi(csv.fn_8005B9CC());
             i++;
         }
-        fn_8046DD20(lbl_8087F518, data);
+        lbl_8087F518->fn_8046DD20(data);
 
-        data = fn_8046DC5C(lbl_8087F518, sTextFileName, &size, 0x20);
+        data = lbl_8087F518->fn_8046DC5C(sTextFileName, &size, 0x20);
         int total = 0;
         wcsv.SetData((const wchar_t*)data, (int)size / 2);
         while (wcsv.fn_8005BBF8() != 0) {
@@ -97,7 +96,7 @@ extern "C" void fn_8021AAB8() {
             pos += wcslen(text) + 1;
             ofs += sizeof(SkillGrowth_unk);
         }
-        fn_8046DD20(lbl_8087F518, data);
+        lbl_8087F518->fn_8046DD20(data);
     }
 }
 

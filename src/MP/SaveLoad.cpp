@@ -1,4 +1,5 @@
 #include "MP/SaveLoad.h"
+#include "atn/LoadManager.h"
 #include "atn/Memory.h"
 #include "game/GameLoadBackground.h"
 #include "game/GameSaveBackground.h"
@@ -9,7 +10,6 @@ namespace atn {
 class Loader;
 }
 extern "C" atn::Loader* lbl_8087F518;
-extern "C" void fn_8046ECDC(void* obj, int arg);
 extern "C" GameSaveData_unk* lbl_8087F460; // inferred: pending save data
 extern "C" int lbl_8087DD60;               // inferred: its slot
 extern "C" int lbl_8087DD64;
@@ -80,7 +80,7 @@ void SaveLoad::vf10() {
             }
             mQueue.Pop_unk();
         }
-        fn_8046ECDC(lbl_8087F518, 0);
+        lbl_8087F518->fn_8046ECDC(0);
         break;
     case 2:
         if (mSave->m154 == 0) {

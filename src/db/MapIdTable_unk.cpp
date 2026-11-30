@@ -1,4 +1,5 @@
 #include "atn/Csv.h"
+#include "atn/LoadManager.h"
 #include "atn/Memory.h"
 #include "db/MapIdTable_unk.h"
 
@@ -31,8 +32,6 @@ namespace atn {
 class Loader;
 }
 extern "C" atn::Loader* lbl_8087F518;
-extern "C" void* fn_8046DC5C(atn::Loader* mgr, const char* path, unsigned long* size, int align);
-extern "C" void fn_8046DD20(atn::Loader* mgr, void* data);
 
 
 static const char sFileNameStr[] = "/boot/map_id_table_xx.u16";
@@ -111,7 +110,7 @@ extern "C" void fn_80216CD0() {
     void* data;
     unsigned long size = 0;
     int textSize = 0;
-    data = fn_8046DC5C(lbl_8087F518, sFileName, &size, 0x20);
+    data = lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
     atn::CsvU wcsv((const wchar_t*)data, (int)size / 2);
     char id[0x40];
     while (wcsv.fn_8005BBF8() != 0) {
@@ -176,9 +175,9 @@ extern "C" void fn_80216CD0() {
         entry->mBC = 0;
         i++;
     }
-    fn_8046DD20(lbl_8087F518, data);
+    lbl_8087F518->fn_8046DD20(data);
 
-    data = fn_8046DC5C(lbl_8087F518, sSubIdFileName, &size, 0x20);
+    data = lbl_8087F518->fn_8046DC5C(sSubIdFileName, &size, 0x20);
     atn::Csv subCsv((const char*)data, size);
     char name[0x20];
     while (subCsv.fn_8005BBF8() != 0) {
@@ -196,9 +195,9 @@ extern "C" void fn_80216CD0() {
         entry->mC0 = fn_800DC12C(subCsv.fn_8005B9CC());
         entry->mC8 = fn_800DC12C(subCsv.fn_8005B9CC());
     }
-    fn_8046DD20(lbl_8087F518, data);
+    lbl_8087F518->fn_8046DD20(data);
 
-    data = fn_8046DC5C(lbl_8087F518, sMotionFileName, &size, 0x20);
+    data = lbl_8087F518->fn_8046DC5C(sMotionFileName, &size, 0x20);
     atn::Csv motionCsv((const char*)data, size);
     while (motionCsv.fn_8005BBF8() != 0) {
         const char* field = motionCsv.fn_8005B9CC();
@@ -220,14 +219,14 @@ extern "C" void fn_80216CD0() {
             }
         }
     }
-    fn_8046DD20(lbl_8087F518, data);
+    lbl_8087F518->fn_8046DD20(data);
     fn_802174F4();
 }
 
 // inferred: loads /boot/map_chara_list.csv (the members of each map, -1 terminated)
 extern "C" void fn_802174F4() {
     unsigned long size = 0;
-    void* data = fn_8046DC5C(lbl_8087F518, sCharaFileName, &size, 0x20);
+    void* data = lbl_8087F518->fn_8046DC5C(sCharaFileName, &size, 0x20);
     atn::Csv csv((const char*)data, size);
     int total = 0;
     while (csv.fn_8005BBF8() != 0) {
@@ -254,7 +253,7 @@ extern "C" void fn_802174F4() {
         entry->mMembers[n++] = -1;
         pos += n;
     }
-    fn_8046DD20(lbl_8087F518, data);
+    lbl_8087F518->fn_8046DD20(data);
 }
 
 // inferred: map by kind and numbers (kind 4 is searched as 3)

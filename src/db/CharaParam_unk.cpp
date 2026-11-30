@@ -1,4 +1,5 @@
 #include "db/CharaIdTable_unk.h"
+#include "atn/LoadManager.h"
 #include "game/CharaStatus.h"
 #include "atn/Csv.h"
 #include "atn/Memory.h"
@@ -17,8 +18,6 @@ namespace atn {
 class Loader;
 }
 extern "C" atn::Loader* lbl_8087F518;
-extern "C" void* fn_8046DC5C(atn::Loader* mgr, const char* path, unsigned long* size, int align);
-extern "C" void fn_8046DD20(atn::Loader* mgr, void* data);
 
 // inferred: current field of the CSV reader (weak copy of an inline accessor of atn::CsvBase in
 // another file; its name is unknown)
@@ -62,7 +61,7 @@ extern "C" void fn_80209960() {
     unsigned long size = 0;
     atn::Csv csv;
     if (sEntries == 0) {
-        void* data = fn_8046DC5C(ResMgr_unk(), sFileName, &size, 0x20);
+        void* data = (ResMgr_unk())->fn_8046DC5C(sFileName, &size, 0x20);
         csv.SetData((const char*)data, size);
         while (csv.fn_8005BBF8() != 0) {
             if (strlen(csv.fn_8005B9CC()) != 0) {
@@ -170,7 +169,7 @@ extern "C" void fn_80209960() {
             sEntries[i].mC4 = atoi(csv.fn_8005B9CC());
             i++;
         }
-        fn_8046DD20(ResMgr_unk(), data);
+        (ResMgr_unk())->fn_8046DD20(data);
     }
 }
 
