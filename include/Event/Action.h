@@ -14,7 +14,8 @@ typedef Sequence EventManager_unk; // inferred: the event manager of the actions
 
 // inferred: action of a channel (0x40 bytes, vtable 0x80793AB0, defined in Event/Node)
 // inferred: parameter of an action (8 bytes)
-struct ActionParam_unk {    inline int fn_802245B8();
+struct ActionParam_unk {
+    inline int fn_802245B8();
     inline float fn_80224600();
     inline int fn_80224608();
     inline int fn_80224610();
@@ -48,7 +49,8 @@ struct ActionKey_unk {
 };
 
 class Action : public Node {
-public:    inline int fn_802239F8();
+public:
+    inline int fn_802239F8();
     inline int fn_80223A00();
     inline int fn_80223A08();
     inline int fn_80223EB8();

@@ -10,7 +10,8 @@
 #include "std/new.h"
 
 // inferred: segment of a game curve built from two keys (defined in atn/Bezier_unk.cpp)
-struct CurveSegment_unk {    void fn_80507790(float, const float*, const float*, unsigned char);
+struct CurveSegment_unk {
+    void fn_80507790(float, const float*, const float*, unsigned char);
     float fn_805077F0();
 
     float mX[4];

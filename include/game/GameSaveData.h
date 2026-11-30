@@ -218,7 +218,8 @@ struct GameSaveSettings_unk {
     unsigned char m8C[0xFC - 0x8C];
 };
 
-struct GameSaveData_unk {    void fn_803BE550();
+struct GameSaveData_unk {
+    void fn_803BE550();
     void fn_803BE850();
     int fn_803BE854();
 

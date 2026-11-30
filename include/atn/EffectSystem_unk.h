@@ -256,7 +256,8 @@ struct EffectFade_unk {
 };
 
 // inferred: element of the system with a constructor (0x1B8 bytes; fields named by offset)
-struct EffectSlot_unk {    void fn_80231508();
+struct EffectSlot_unk {
+    void fn_80231508();
     void fn_80233D74(EffectParam_unk*);
 
     EffectSlot_unk(); // 0x8022BE1C

@@ -7,7 +7,8 @@ namespace atn {
 
 // inferred: axis aligned box (min, max); the box utilities are in atn/Geometry_unk.cpp and the
 // box tests of the collision shapes in atn/ColliTest_unk.cpp
-struct AABB_unk {    void fn_8006FEBC(const atn::AABB_unk*);
+struct AABB_unk {
+    void fn_8006FEBC(const atn::AABB_unk*);
     void fn_800704DC(const atn::AABB_unk*);
 
     AABB_unk() {}

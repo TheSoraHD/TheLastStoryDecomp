@@ -132,7 +132,8 @@ struct NewCampPartsMotionFile_unk {
 // destructor (0x8050FA7C). The inline virtuals have weak copies in game/CosEditBase.cpp
 // (0x801CFC28-0x801CFC44).
 class NewCampPartsBase : public atn::Task {
-public:    inline void* fn_8052C680();
+public:
+    inline void* fn_8052C680();
     inline atn::Vector3 fn_8052DEA4();
     inline atn::Vector3 fn_8052DEB8();
 

@@ -10,7 +10,8 @@ class Cut;
 
 // inferred: section of a cut (0x24 bytes, vtable 0x80794008, created by Event::Cut)
 class Section : public Node {
-public:    inline int fn_80223ED0();
+public:
+    inline int fn_80223ED0();
     inline int fn_80224618();
     inline int fn_802249E4();
 

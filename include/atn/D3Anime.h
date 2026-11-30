@@ -11,7 +11,8 @@ namespace atn {
 
 // inferred: d2anime layout drawn as a 3D billboard (names of the members invented)
 class D3Anime : public Task {
-public:    void fn_801E7D78(void*, int);
+public:
+    void fn_801E7D78(void*, int);
     void fn_801E7EA8(void*, int);
 
     D3Anime(Task* parent, const char* name, int load); // 0x80201EFC

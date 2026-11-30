@@ -42,7 +42,8 @@ struct OptionHide_unk {
 };
 
 // inferred: option parts of a costume (0x10E0 bytes, member of the equipment at 0x80564340)
-struct OptionParts_unk {    void fn_8020C5D4(const char*, int);
+struct OptionParts_unk {
+    void fn_8020C5D4(const char*, int);
     int fn_8020D608(unsigned int);
     void fn_8020DE0C(const char*);
 
