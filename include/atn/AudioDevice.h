@@ -18,6 +18,7 @@
 #include "std/string_members.h"
 #include "atn/SoundCore.h"
 #include "nw4r/snd/DvdSoundArchive.h"
+#include "nw4r/snd/Sound3DEngine.h"
 
 extern "C" unsigned int fn_800DC6B4(const char*); // inferred: hash of a name
 struct ReverbPreset_unk; // inferred: reverb preset of the map (src/atn/AudioDevice.cpp)
@@ -485,12 +486,38 @@ public:
 
 namespace atn {
 
-class Sound3dEngine {
+class AudioDevice;
+
+// inferred: user parameter of Sound3DParam (soundUserParam): an attenuation shape
+struct SoundShape_unk {
+    int mType;      // 0x00
+    Vector3 mCenter; // 0x04
+    float mRadius;  // 0x10
+};
+
+// inferred: 3D sound engine of the device (AudioDevice::m900; atn/Sound3dEngine.cpp)
+class Sound3dEngine : public nw4r::snd::Sound3DEngine {
 public:
+    typedef void (Sound3dEngine::*ShapeFunc)(const SoundShape_unk* shape, const Vector3& pos, float* volume);
+
     Sound3dEngine();
     virtual ~Sound3dEngine();
-    float fn_800CB1F4(class AudioDevice* engine, const struct SoundCore* core);
-    unsigned char m04[0x1C - 0x04];
+
+protected:
+    virtual void UpdateAmbientParam(const nw4r::snd::Sound3DManager* manager, const nw4r::snd::Sound3DParam* param,
+                                    unsigned long id, unsigned long updateFlag,
+                                    nw4r::snd::SoundAmbientParam* ambientParam);
+
+public:
+    void fn_800CB09C(const SoundShape_unk* shape, const Vector3& pos, float* volume);
+    void fn_800CB0A0(const SoundShape_unk* shape, const Vector3& pos, float* volume);
+    void fn_800CB14C(const SoundShape_unk* shape, const Vector3& pos, float* volume);
+    float fn_800CB1F4(AudioDevice* engine, const SoundCore* core);
+
+    static const ShapeFunc sShapeFuncs[3];
+
+    const nw4r::snd::Sound3DManager* mManager;   // 0x14
+    const nw4r::snd::Sound3DListener* mListener; // 0x18
 };
 
 // inferred: data path of the device (fn_80046EE0; names invented)
@@ -501,9 +528,6 @@ struct AudioPath_unk {
 };
 
 
-struct LinkList_unk : public nw4r::ut::detail::LinkListImpl {
-    ~LinkList_unk() {}
-};
 } // namespace atn
 
 namespace nw4r {
@@ -527,11 +551,15 @@ public:
         return &p->mLinkNode;
     }
     void Insert(ut::detail::LinkListImpl::Iterator it, Sound3DListener* p) { mList.Insert(it, GetNodeFromPointer(p)); }
-    void PushBack(Sound3DListener* p) { Insert(mList.GetEndIter(), p); }
+    void PushBack(Sound3DListener* p) { Insert(mList.ut::detail::LinkListImpl::GetEndIter(), p); }
     void Erase(Sound3DListener* p) { mList.Erase(GetNodeFromPointer(p)); }
 
+    typedef ut::LinkList<Sound3DListener, 0x64> ListenerList;
+    const ListenerList& GetListenerList() const { return mList; }
+    int GetMaxPriorityReduction() const { return mMaxPriorityReduction; }
+
     unsigned char m00[0x0C];
-    atn::LinkList_unk mList; // 0x0C: the listeners
+    ut::LinkList<Sound3DListener, 0x64> mList; // 0x0C: the listeners
     unsigned char m18[0x1C - 0x18];
     int mMaxPriorityReduction; // 0x1C
     unsigned char m20[0x2C - 0x20];

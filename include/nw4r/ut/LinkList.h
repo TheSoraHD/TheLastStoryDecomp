@@ -83,6 +83,8 @@ public:
         detail::LinkListImpl::ConstIterator it_;
     };
 
+    ~LinkList() {}
+
     static const T* GetPointerFromNode(const LinkListNode* p) {
         if (p == 0) {
             db::Panic("LinkList.h", 0x242, "NW4R:Pointer must not be NULL (p)");

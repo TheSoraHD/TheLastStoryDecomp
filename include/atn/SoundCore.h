@@ -9,9 +9,10 @@
 
 // Minimal declarations of the NW4R classes used here (the game build does not include the NW4R
 // headers).
+#include "nw4r/math/VEC3.h"
+
 namespace nw4r {
 namespace math {
-struct VEC3;
 struct MTX34;
 } // namespace math
 } // namespace nw4r
@@ -124,7 +125,9 @@ public:
     void SetMaxVolumeDistance(float distance);
     void SetUnitDistance(float distance);
 
-    unsigned char m00[0x64];
+    unsigned char m00[0x30];
+    atn::Vector3 mPosition;     // 0x30 (atn/Sound3dEngine.cpp)
+    unsigned char m3C[0x28];
     ut::LinkListNode mLinkNode; // 0x64
 };
 
@@ -146,7 +149,8 @@ public:
     unsigned char m00[0x60];
     void* mUserParam_unk;   // 0x60
     atn::Vector3 mPosition; // 0x64
-    unsigned char m70[0x80 - 0x70];
+    atn::Vector3 mVelocity; // 0x70 (atn/Sound3dEngine.cpp)
+    unsigned char m7C[0x80 - 0x7C];
     int mStartOffset_unk;   // 0x80
 };
 

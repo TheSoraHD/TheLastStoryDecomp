@@ -1,196 +1,7 @@
-#include "math/Vec.h"
-
-// Minimal declarations of the NW4R classes used here (the game build does not include the NW4R
-// headers).
-#include "nw4r/ut/LinkList.h"
-
-namespace nw4r {
-
-namespace math {
-struct _VEC3 {
-    float x, y, z;
-};
-struct VEC3 : public _VEC3 {
-    VEC3() {}
-};
-} // namespace math
-
-namespace snd {
-
-// inferred: 0x6C bytes; only the members used here
-class Sound3DListener {
-public:
-    unsigned char m00[0x30];
-    atn::Vector3 mPosition;   // 0x30
-    unsigned char m3C[0x28];
-    ut::LinkListNode mLinkNode; // 0x64
-};
-
-class Sound3DManager {
-public:
-    typedef ut::LinkList<Sound3DListener, 0x64> ListenerList;
-
-    const ListenerList& GetListenerList() const { return mListenerList; }
-    int GetMaxPriorityReduction() const { return mMaxPriorityReduction; }
-
-    unsigned char m00[0x0C];
-    ListenerList mListenerList; // 0x0C
-    int m18;
-    int mMaxPriorityReduction; // 0x1C
-};
-
-// inferred: 0x28 bytes (constructor 0x80716000)
-class Sound3DParam {
-public:
-    Sound3DParam();
-
-    math::VEC3 position;          // 0x00
-    math::VEC3 velocity;          // 0x0C
-    unsigned long ctrlFlag;       // 0x18
-    unsigned char decayCurve;     // 0x1C
-    unsigned char decayRatio;     // 0x1D
-    unsigned char dopplerFactor;  // 0x1E
-    unsigned long soundUserParam; // 0x20
-    void* userParam;              // 0x24
-};
-
-struct SoundAmbientParam {
-    float volume;            // 0x00
-    float pitch;             // 0x04
-    float pan;               // 0x08
-    float span;              // 0x0C
-    unsigned long fxSend;    // 0x10
-    float lpf;               // 0x14
-    float biquadFilterValue; // 0x18
-    int biquadFilterType;    // 0x1C
-    int priority;            // 0x20
-};
-
-class SoundArchive {
-public:
-    struct Sound3DParam {
-        unsigned long flags;
-        unsigned char decayCurve;
-        unsigned char decayRatio;
-        unsigned char dopplerFactor;
-    };
-    bool detail_ReadSound3DParam(unsigned long id, Sound3DParam* param) const;
-};
-
-class Sound3DCalculator {
-public:
-    struct PanParam {
-        float speakerAngleStereo;
-        float frontSpeakerAngleDpl2;
-        float rearSpeakerAngleDpl2;
-        float initPan;
-    };
-    static void CalcVolumeAndPriority(const Sound3DManager& manager, const Sound3DListener& listener,
-                                      const Sound3DParam& param, float* volume, int* priority);
-    static void CalcPan(const Sound3DManager& manager, const Sound3DListener& listener,
-                        const Sound3DParam& param, const PanParam& panParam, float* pan, float* span);
-    static void CalcPitch(const Sound3DManager& manager, const Sound3DListener& listener,
-                                      const Sound3DParam& param, float* pitch);
-};
-
-namespace detail {
-// The weak copy of its destructor emitted here is unreferenced and stripped by the linker.
-class Sound3DEngineInterface {
-public:
-    virtual ~Sound3DEngineInterface() {}
-    virtual void UpdateAmbientParam(const Sound3DManager* manager, const Sound3DParam* param, unsigned long id,
-                                    int voiceCount, SoundAmbientParam* ambientParam) = 0;
-    virtual int GetAmbientPriority(const Sound3DManager* manager, const Sound3DParam* param,
-                                   unsigned long id) = 0;
-    virtual int GetRequiredVoiceOutCount(const Sound3DManager* manager, const Sound3DParam* param,
-                                         unsigned long id) = 0;
-};
-} // namespace detail
-
-class Sound3DEngine : public detail::Sound3DEngineInterface {
-public:
-    enum {
-        UPDATE_VOLUME = 1 << 0,
-        UPDATE_PAN = 1 << 1,
-        UPDATE_SURROUND_PAN = 1 << 2,
-        UPDATE_PRIORITY = 1 << 3,
-        UPDATE_PITCH = 1 << 4
-    };
-
-    Sound3DEngine();
-    virtual ~Sound3DEngine() {}
-    virtual void UpdateAmbientParam(const Sound3DManager* manager, const Sound3DParam* param, unsigned long id,
-                                    int voiceCount, SoundAmbientParam* ambientParam);
-    virtual int GetAmbientPriority(const Sound3DManager* manager, const Sound3DParam* param, unsigned long id);
-    virtual int GetRequiredVoiceOutCount(const Sound3DManager* manager, const Sound3DParam* param,
-                                         unsigned long id);
-
-protected:
-    virtual void UpdateAmbientParam(const Sound3DManager* manager, const Sound3DParam* param, unsigned long id,
-                                    unsigned long updateFlag, SoundAmbientParam* ambientParam);
-
-    Sound3DCalculator::PanParam mPanParam; // 0x04
-};
-
-} // namespace snd
-} // namespace nw4r
-
+// atn::Sound3dEngine (atn/AudioDevice.h): the 3D sound engine of the device on nw4r::snd::Sound3DEngine
+#include "atn/AudioDevice.h"
 
 namespace atn {
-
-// Only the members used here (the full classes are not reconstructed yet).
-// inferred: AudioDevice is the sound engine of the game (lbl_8087EE90); it holds this engine at 0x900
-class AudioDevice {
-public:
-    unsigned char m00[0x08];
-    nw4r::snd::SoundArchive mArchive; // 0x08
-    unsigned char m09[0x364 - 0x09];
-    nw4r::snd::Sound3DManager m364;   // 0x364
-};
-
-// inferred: position and velocity of its Sound3dActor (0x08), sound id and flags
-class SoundCore {
-public:
-    unsigned char m00[0x70];
-    nw4r::math::VEC3 mPosition; // 0x70
-    nw4r::math::VEC3 mVelocity; // 0x7C
-    unsigned char m88[0x98 - 0x88];
-    unsigned long mSoundId; // 0x98
-    unsigned long mFlags;   // 0x9C
-
-    float fn_800CA844() const; // inferred: total volume (defined in Sound3dListener.cpp)
-};
-
-// inferred: user parameter of Sound3DParam (soundUserParam): an attenuation shape
-struct SoundShape_unk {
-    int mType;      // 0x00
-    Vector3 mCenter; // 0x04
-    float mRadius;  // 0x10
-};
-
-class Sound3dEngine : public nw4r::snd::Sound3DEngine {
-public:
-    typedef void (Sound3dEngine::*ShapeFunc)(const SoundShape_unk* shape, const Vector3& pos, float* volume);
-
-    Sound3dEngine();
-    virtual ~Sound3dEngine();
-
-protected:
-    virtual void UpdateAmbientParam(const nw4r::snd::Sound3DManager* manager, const nw4r::snd::Sound3DParam* param,
-                                    unsigned long id, unsigned long updateFlag,
-                                    nw4r::snd::SoundAmbientParam* ambientParam);
-
-public:
-    void fn_800CB09C(const SoundShape_unk* shape, const Vector3& pos, float* volume);
-    void fn_800CB0A0(const SoundShape_unk* shape, const Vector3& pos, float* volume);
-    void fn_800CB14C(const SoundShape_unk* shape, const Vector3& pos, float* volume);
-    float fn_800CB1F4(AudioDevice* engine, const SoundCore* core);
-
-    static const ShapeFunc sShapeFuncs[3];
-
-    const nw4r::snd::Sound3DManager* mManager;   // 0x14
-    const nw4r::snd::Sound3DListener* mListener; // 0x18
-};
 
 const Sound3dEngine::ShapeFunc Sound3dEngine::sShapeFuncs[3] = {
     &Sound3dEngine::fn_800CB09C,
@@ -288,14 +99,14 @@ float Sound3dEngine::fn_800CB1F4(AudioDevice* engine, const SoundCore* core) {
         return 0.0f;
     }
     float volume = 1.0f;
-    if ((core->mFlags & 2) == 2) {
+    if ((core->m9C & 2) == 2) {
         nw4r::snd::Sound3DManager& manager = engine->m364;
         const nw4r::snd::Sound3DListener* listener = &*manager.GetListenerList().GetBeginIter();
         nw4r::snd::SoundArchive::Sound3DParam archiveParam;
-        if (engine->mArchive.detail_ReadSound3DParam(core->mSoundId - 1, &archiveParam)) {
+        if (engine->mArchive.detail_ReadSound3DParam(core->m98 - 1, &archiveParam)) {
             nw4r::snd::Sound3DParam param;
-            param.position = core->mPosition;
-            param.velocity = core->mVelocity;
+            param.position = core->m08.mActor.mPosition;
+            param.velocity = core->m08.mActor.mVelocity;
             param.ctrlFlag = archiveParam.flags;
             param.decayCurve = archiveParam.decayCurve;
             param.decayRatio = archiveParam.decayRatio;

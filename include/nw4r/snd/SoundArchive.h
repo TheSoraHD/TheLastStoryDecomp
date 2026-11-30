@@ -36,7 +36,13 @@ public:
     struct SeqSoundInfo;
     struct StrmSoundInfo;
     struct WaveSoundInfo;
-    struct Sound3DParam;
+    // inferred: as NW4R (read by atn/Sound3dEngine.cpp)
+    struct Sound3DParam {
+        unsigned long flags;
+        unsigned char decayCurve;
+        unsigned char decayRatio;
+        unsigned char dopplerFactor;
+    };
     struct BankInfo;
     struct PlayerInfo;
     struct SoundArchivePlayerInfo;
