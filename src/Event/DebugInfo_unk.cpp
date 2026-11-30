@@ -257,7 +257,6 @@ void fn_80223A10(DebugInfo_unk* info);
 void fn_80224184(DebugInfo_unk* info);
 void fn_80224638(DebugInfo_unk* info);
 
-int fn_802238D0(DebugInfo_unk* info, Action* action, Action* other, int arg); // inferred: the action is shown
 
 // inferred: columns of the three tables (6, 6 and 10 columns)
 // inferred: the names are built by the __sinit of the unit
@@ -664,7 +663,7 @@ void fn_8022354C(DebugInfo_unk* info) {
 
 // inferred: the action is active at the current frame and is shown on the page (mode 0: not listed
 // yet in the table of page 3; mode 1: a motion action)
-int fn_802238D0(DebugInfo_unk* info, Action* action, Action* other, int mode) {
+int DebugInfo_unk::fn_802238D0(Action* action, Action* other, int mode) {
     Sequence* seq = fn_8000DB1C()->fn_80112F54();
     if (seq == 0) {
         return 0;
@@ -680,8 +679,8 @@ int fn_802238D0(DebugInfo_unk* info, Action* action, Action* other, int mode) {
         switch (mode) {
         case 0: {
             bool found;
-            for (int i = 0; i < (int)info->m14.mColumns.size(); i++) {
-                if (other == (Action*)info->m14.mColumns[i].m00) {
+            for (int i = 0; i < (int)this->m14.mColumns.size(); i++) {
+                if (other == (Action*)this->m14.mColumns[i].m00) {
                     found = true;
                     goto done;
                 }
@@ -740,7 +739,7 @@ void fn_80223A10(DebugInfo_unk* info) {
             Channel* channel = section->GetChannel_unk(j);
             for (int k = 0; k < fn_80223EC8(channel); k++) {
                 Action* action = channel->GetAction_unk(k);
-                if (fn_802238D0(info, action, action, 0) == 0 || seq->fn_80223EB0() != 10) {
+                if (info->fn_802238D0(action, action, 0) == 0 || seq->fn_80223EB0() != 10) {
                     continue;
                 }
                 column.mTexts.clear();
@@ -797,7 +796,7 @@ extern "C" void* fn_805381AC(void* self);
 
 // inferred: adds (or replaces) the row of a motion; the key is the action, moved by `upper` for the
 // upper body motion; the color marks a changed speed or start frame
-void fn_80223F50(DebugInfo_unk* info, Action* action, int motion, int start, int loop, float speed, int upper) {
+void DebugInfo_unk::fn_80223F50(Action* action, int motion, int start, int loop, float speed, int upper) {
     const char* key = (const char*)action + upper;
     unsigned int color = 0xFFFFFFFF;
     if (speed != 1.0f) {
@@ -818,10 +817,10 @@ void fn_80223F50(DebugInfo_unk* info, Action* action, int motion, int start, int
     column.mTexts.push_back(std::string(loop ? "O" : "X"));
     column.m00 = key;
     column.m10 = color;
-    if (info->m2C.fn_80221CBC(key)) {
-        info->m2C.fn_802214F8(column);
+    if (this->m2C.fn_80221CBC(key)) {
+        this->m2C.fn_802214F8(column);
     } else {
-        info->m2C.fn_8022051C(column);
+        this->m2C.fn_8022051C(column);
     }
 }
 
@@ -879,7 +878,7 @@ void fn_80224184(DebugInfo_unk* info) {
             Channel* channel = section->GetChannel_unk(j);
             for (int k = 0; k < fn_80223EC8(channel); k++) {
                 Action* action = channel->GetAction_unk(k);
-                if (fn_802238D0(info, action, 0, 1) == 0) {
+                if (info->fn_802238D0(action, 0, 1) == 0) {
                     continue;
                 }
                 switch (action->fn_80223A08()) {
@@ -887,13 +886,12 @@ void fn_80224184(DebugInfo_unk* info) {
                     int motion = (action->fn_802245C0("motion"))->fn_802245B8();
                     float speed = (action->fn_802245C0("speed"))->fn_80224600();
                     int start = (action->fn_802245C0("start"))->fn_80224608();
-                    fn_80223F50(info, action, motion, start, (action->fn_802245C0("loop"))->fn_80224610(), speed, 0);
+                    info->fn_80223F50(action, motion, start, (action->fn_802245C0("loop"))->fn_80224610(), speed, 0);
                     if ((action->fn_802245C0("part_mot"))->fn_80224610() != 0) {
                         int upMotion = (action->fn_802245C0("up_mot"))->fn_802245B8();
                         float upSpeed = (action->fn_802245C0("up_speed"))->fn_80224600();
                         int upStart = (action->fn_802245C0("up_start"))->fn_80224608();
-                        fn_80223F50(info, action, upMotion, upStart, (action->fn_802245C0("up_loop"))->fn_80224610(),
-                                    upSpeed, 1);
+                        info->fn_80223F50(action, upMotion, upStart, (action->fn_802245C0("up_loop"))->fn_80224610(), upSpeed, 1);
                     }
                     break;
                 }
@@ -906,14 +904,14 @@ void fn_80224184(DebugInfo_unk* info) {
                     Actor* actor = fn_802249EC(seq->fn_80224620(), id);
                     atn::Model* model = actor != 0 ? actor->fn_80012A1C() : 0;
                     int motion = (action->fn_802245C0("sync_mot"))->fn_802245B8();
-                    fn_80223F50(info, action, motion, 0, 1, model != 0 ? model->GetMotionSpeed(0) : 0.0f, 0);
+                    info->fn_80223F50(action, motion, 0, 1, model != 0 ? model->GetMotionSpeed(0) : 0.0f, 0);
                     break;
                 }
                 case 0x20: {
                     int motion = (action->fn_802245C0("motion"))->fn_802245B8();
                     float speed = (action->fn_802245C0("speed"))->fn_80224600();
                     int start = (action->fn_802245C0("start"))->fn_80224608();
-                    fn_80223F50(info, action, motion, start, (action->fn_802245C0("loop"))->fn_80224610(), speed, 0);
+                    info->fn_80223F50(action, motion, start, (action->fn_802245C0("loop"))->fn_80224610(), speed, 0);
                     break;
                 }
                 }

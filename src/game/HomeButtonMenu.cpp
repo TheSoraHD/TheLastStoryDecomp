@@ -17,7 +17,6 @@ extern "C" Pad_unk* lbl_8087EF70;                               // inferred: pad
 extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
 #include "atn/WPad_unk.h"
 extern "C" WPad_unk* lbl_8087F018;
-extern "C" void fn_800DF0F0(WPad_unk* obj, int arg);
 extern "C" void KPADEnableDPD(int chan); // inferred: per controller channel (stops the rumble?)
 #include "game/ResetShutdown.h"
 #include "atn/GraphicsDevice.h"
@@ -58,7 +57,7 @@ void HomeButtonMenu::fn_8044073C() {
                     lbl_8087EFE8->fn_800CF7DC(1, 1, 9);
                     lbl_8087EE90->fn_8004A2CC(1, 1, 8);
                     HBMRsoInit(m44);
-                    fn_800DF0F0(lbl_8087F018, 1);
+                    lbl_8087F018->fn_800DF0F0(1);
                     lbl_8087F018->m40E0[0] = 0;
                     for (int i = 0; i < 4; i++) {
                         KPADEnableDPD(i);
@@ -91,7 +90,7 @@ void HomeButtonMenu::fn_8044073C() {
             default:
                 lbl_8087EFE8->fn_800CF7DC(0, 1, 9);
                 lbl_8087EE90->fn_8004A2CC(0, 1, 0);
-                fn_800DF0F0(lbl_8087F018, 0);
+                lbl_8087F018->fn_800DF0F0(0);
                 lbl_8087F018->m40E0[0] = 1;
                 m84 = 0;
                 break;

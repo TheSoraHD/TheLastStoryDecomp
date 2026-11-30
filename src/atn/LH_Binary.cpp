@@ -246,9 +246,9 @@ void LH_Binary::vf0C(const char* path) {
 // and the offset read from the track in r6 (here the other way round). Tried a track pointer or
 // reference local, a keys local, the counter declared once for both loops.
 // inferred: chunk 'anmn'
-void fn_804707D4(Loader_unk* loader, const BinChunk_unk* header, BinAnmNode_unk* data) {
+void Loader_unk::fn_804707D4(const BinChunk_unk* header, BinAnmNode_unk* data) {
     int i;
-    data->m10 = __Fix_unk(loader, data->m10);
+    data->m10 = __Fix_unk(this, data->m10);
     unsigned int flags = data->mFlags;
     data->mTracks = data->m20;
     int count = 0;
@@ -258,23 +258,23 @@ void fn_804707D4(Loader_unk* loader, const BinChunk_unk* header, BinAnmNode_unk*
         }
     }
     for (i = 0; i < count; i++) {
-        data->mTracks[i].mKeys = __Fix_unk(loader, data->mTracks[i].mKeys);
+        data->mTracks[i].mKeys = __Fix_unk(this, data->mTracks[i].mKeys);
     }
 }
 
 // inferred: chunk 'scen'
-void fn_804708AC(Loader_unk* loader, const BinChunk_unk* header, BinScene_unk* data) {
-    data->m14 = __Fix_unk(loader, data->m14);
+void Loader_unk::fn_804708AC(const BinChunk_unk* header, BinScene_unk* data) {
+    data->m14 = __Fix_unk(this, data->m14);
     for (int i = 0; i < data->m10; i++) {
-        data->m14[i] = __Fix_unk(loader, data->m14[i]);
+        data->m14[i] = __Fix_unk(this, data->m14[i]);
     }
-    data->m1C = __Fix_unk(loader, data->m1C);
+    data->m1C = __Fix_unk(this, data->m1C);
     for (int i = 0; i < data->m18; i++) {
-        data->m1C[i] = __Fix_unk(loader, data->m1C[i]);
+        data->m1C[i] = __Fix_unk(this, data->m1C[i]);
     }
-    data->m24 = __Fix_unk(loader, data->m24);
+    data->m24 = __Fix_unk(this, data->m24);
     for (int i = 0; i < data->m20; i++) {
-        data->m24[i] = __Fix_unk(loader, data->m24[i]);
+        data->m24[i] = __Fix_unk(this, data->m24[i]);
     }
 }
 
@@ -291,17 +291,17 @@ static inline void __FixLocEntry_unk(const Loader_unk* loader, BinLocEntry_unk* 
 // and the item value r6 (here r6/r8/r7). Tried the entry as a local, the helper written out in both
 // loops, a template helper, the counters declared at the top.
 // inferred: chunks 'locs'/'loct'
-void fn_80470A54(Loader_unk* loader, const BinChunk_unk* header, BinLocs_unk* data) {
+void Loader_unk::fn_80470A54(const BinChunk_unk* header, BinLocs_unk* data) {
     bool isLocs = header->mTag == 'locs';
     data->mEntries = data->m1C;
-    data->m10 = __FixRaw_unk(loader, data->m10);
+    data->m10 = __FixRaw_unk(this, data->m10);
     if (isLocs) {
         for (int i = 0; i < data->mNumEntries; i++) {
-            __FixLocEntry_unk(loader, &((BinLocEntry_unk*)data->mEntries)[i]);
+            __FixLocEntry_unk(this, &((BinLocEntry_unk*)data->mEntries)[i]);
         }
     } else {
         for (int i = 0; i < data->mNumEntries; i++) {
-            __FixLocEntry_unk(loader, data->GetEntry_unk(i));
+            __FixLocEntry_unk(this, data->GetEntry_unk(i));
         }
     }
 }
@@ -309,7 +309,7 @@ void fn_80470A54(Loader_unk* loader, const BinChunk_unk* header, BinLocs_unk* da
 // The ((void)0) lines below stand for release asserts: without them these short functions are
 // autoinlined into fn_804716B8, which the original calls out of line (counts found by testing).
 // inferred: chunk 'occt'
-void fn_80470C20(Loader_unk* loader, const BinChunk_unk* header, BinOcct_unk* data) {
+void Loader_unk::fn_80470C20(const BinChunk_unk* header, BinOcct_unk* data) {
     ((void)0);
     ((void)0);
     ((void)0);
@@ -322,40 +322,40 @@ void fn_80470C20(Loader_unk* loader, const BinChunk_unk* header, BinOcct_unk* da
     ((void)0);
     ((void)0);
     ((void)0);
-    data->m14 = __Fix_unk(loader, data->m14);
-    data->m1C = __Fix_unk(loader, data->m1C);
-    data->m28 = __Fix_unk(loader, data->m28);
+    data->m14 = __Fix_unk(this, data->m14);
+    data->m1C = __Fix_unk(this, data->m1C);
+    data->m28 = __Fix_unk(this, data->m28);
 }
 
 // inferred: chunk 'modl'
-void fn_80470CC0(Loader_unk* loader, const BinChunk_unk* header, BinModel_unk* data) {
-    data->m2C = __Fix_unk(loader, data->m2C);
+void Loader_unk::fn_80470CC0(const BinChunk_unk* header, BinModel_unk* data) {
+    data->m2C = __Fix_unk(this, data->m2C);
     for (int i = 0; i < data->m28; i++) {
-        data->m2C[i] = __Fix_unk(loader, data->m2C[i]);
+        data->m2C[i] = __Fix_unk(this, data->m2C[i]);
     }
-    data->m34 = __Fix_unk(loader, data->m34);
+    data->m34 = __Fix_unk(this, data->m34);
     if (data->m34 != 0) {
         for (int i = 0; i < data->m30; i++) {
-            data->m34[i] = __Fix_unk(loader, data->m34[i]);
+            data->m34[i] = __Fix_unk(this, data->m34[i]);
         }
     }
     for (int i = 0; i < data->m30; i++) {
-        data->m50[i] = __FixRaw_unk(loader, data->m50[i]);
+        data->m50[i] = __FixRaw_unk(this, data->m50[i]);
     }
-    data->m38 = __Fix_unk(loader, data->m38);
-    data->m40 = __Fix_unk(loader, data->m40);
+    data->m38 = __Fix_unk(this, data->m38);
+    data->m40 = __Fix_unk(this, data->m40);
     for (int i = 0; i < data->m3C; i++) {
-        data->m40[i] = __Fix_unk(loader, data->m40[i]);
+        data->m40[i] = __Fix_unk(this, data->m40[i]);
     }
-    data->m48 = __Fix_unk(loader, data->m48);
-    data->m4C = __Fix_unk(loader, data->m4C);
+    data->m48 = __Fix_unk(this, data->m48);
+    data->m4C = __Fix_unk(this, data->m4C);
     for (int i = 0; i < data->m44; i++) {
-        data->m48[i] = __Fix_unk(loader, data->m48[i]);
+        data->m48[i] = __Fix_unk(this, data->m48[i]);
     }
 }
 
 // inferred: chunk 'mtrx'
-void fn_80470FA4(Loader_unk* loader, const BinChunk_unk* header, BinMtrx_unk* data) {
+void Loader_unk::fn_80470FA4(const BinChunk_unk* header, BinMtrx_unk* data) {
     ((void)0);
     ((void)0);
     ((void)0);
@@ -368,33 +368,33 @@ void fn_80470FA4(Loader_unk* loader, const BinChunk_unk* header, BinMtrx_unk* da
     ((void)0);
     ((void)0);
     ((void)0);
-    data->m18 = __Fix_unk(loader, data->m18);
-    data->m20 = __Fix_unk(loader, data->m20);
-    data->m28 = __Fix_unk(loader, data->m28);
-    data->m30 = __Fix_unk(loader, data->m30);
+    data->m18 = __Fix_unk(this, data->m18);
+    data->m20 = __Fix_unk(this, data->m20);
+    data->m28 = __Fix_unk(this, data->m28);
+    data->m30 = __Fix_unk(this, data->m30);
 }
 
 // inferred: chunk 'mesh'
-void fn_80471078(Loader_unk* loader, const BinChunk_unk* header, BinMesh_unk* data) {
+void Loader_unk::fn_80471078(const BinChunk_unk* header, BinMesh_unk* data) {
     ((void)0);
     ((void)0);
     ((void)0);
     ((void)0);
     ((void)0);
     ((void)0);
-    data->m10 = __Fix_unk(loader, data->m10);
-    data->m18 = __Fix_unk(loader, data->m18);
-    data->m50 = __Fix_unk(loader, data->m50);
+    data->m10 = __Fix_unk(this, data->m10);
+    data->m18 = __Fix_unk(this, data->m18);
+    data->m50 = __Fix_unk(this, data->m50);
     for (int i = 0; i < data->m4C; i++) {
-        data->m50[i] = __Fix_unk(loader, data->m50[i]);
+        data->m50[i] = __Fix_unk(this, data->m50[i]);
     }
     if (data->mVersion >= 2) {
-        data->m54 = __Fix_unk(loader, data->m54);
+        data->m54 = __Fix_unk(this, data->m54);
     }
 }
 
 // inferred: chunk 'data'
-void fn_804711B0(Loader_unk* loader, const BinChunk_unk* header, BinData_unk* data) {
+void Loader_unk::fn_804711B0(const BinChunk_unk* header, BinData_unk* data) {
     ((void)0);
     ((void)0);
     ((void)0);
@@ -405,33 +405,32 @@ void fn_804711B0(Loader_unk* loader, const BinChunk_unk* header, BinData_unk* da
     ((void)0);
     BinDataEntry_unk* entries = data->mEntries;
     for (int i = 0; i < data->mNumEntries; i++) {
-        entries[i].m04 = __Fix_unk(loader, entries[i].m04);
-        entries[i].m10 = __Fix_unk(loader, entries[i].m10);
+        entries[i].m04 = __Fix_unk(this, entries[i].m04);
+        entries[i].m10 = __Fix_unk(this, entries[i].m10);
     }
 }
 
 // inferred: chunk 'matr'
-void fn_8047123C(Loader_unk* loader, const BinChunk_unk* header, BinMaterial_unk* data) {
-    data->m10 = __Fix_unk(loader, data->m10);
-    data->mE8 = __Fix_unk(loader, data->mE8);
+void Loader_unk::fn_8047123C(const BinChunk_unk* header, BinMaterial_unk* data) {
+    data->m10 = __Fix_unk(this, data->m10);
+    data->mE8 = __Fix_unk(this, data->mE8);
     for (int i = 0; i < data->mE4; i++) {
-        data->mE8[i] = __Fix_unk(loader, data->mE8[i]);
+        data->mE8[i] = __Fix_unk(this, data->mE8[i]);
     }
-    data->mF0 = __Fix_unk(loader, data->mF0);
+    data->mF0 = __Fix_unk(this, data->mF0);
     for (int i = 0; i < data->mEC; i++) {
-        data->mF0[i] = __Fix_unk(loader, data->mF0[i]);
+        data->mF0[i] = __Fix_unk(this, data->mF0[i]);
     }
-    data->mF8 = __Fix_unk(loader, data->mF8);
+    data->mF8 = __Fix_unk(this, data->mF8);
     for (int i = 0; i < data->mF4; i++) {
-        data->mF8[i] = __Fix_unk(loader, data->mF8[i]);
+        data->mF8[i] = __Fix_unk(this, data->mF8[i]);
     }
-    data->mA4C = __Fix_unk(loader, data->mA4C);
+    data->mA4C = __Fix_unk(this, data->mA4C);
     for (int i = 0; i < data->mA48; i++) {
-        data->mA4C[i] = __Fix_unk(loader, data->mA4C[i]);
+        data->mA4C[i] = __Fix_unk(this, data->mA4C[i]);
     }
 }
 
-void* fn_804716B8(Loader_unk* loader, const BinChunk_unk* header, void* data);
 
 // inferred: fixes an array of offsets and its items
 template <class T>
@@ -457,7 +456,7 @@ void Loader_unk::fn_804714B0(void* data, void* size, LoaderCallback_unk callback
         if ((unsigned int)p & 0xF) {
             p += (0x10 - (unsigned int)p) & 0xF;
         }
-        char* next = (char*)fn_804716B8(this, (BinChunk_unk*)p, p);
+        char* next = (char*)fn_804716B8((BinChunk_unk*)p, p);
         if (callback) {
             callback(user, (const atn::ChunkHeader*)p, p);
         }
@@ -470,104 +469,104 @@ void Loader_unk::fn_804714B0(void* data, void* size, LoaderCallback_unk callback
 // into r7 (here r7 and r5). Tried indexing from the chunk or from a tracks local, a reference, an
 // element local, a pointer walk, a down counter, groups of three.
 // inferred: fixes the offsets of one chunk and returns the next one
-void* fn_804716B8(Loader_unk* loader, const BinChunk_unk* header, void* data) {
+void* Loader_unk::fn_804716B8(const BinChunk_unk* header, void* data) {
     BinGeneric_unk* d = (BinGeneric_unk*)data;
     switch (header->mTag) {
     case 'modl':
-        fn_80470CC0(loader, header, (BinModel_unk*)data);
+        fn_80470CC0(header, (BinModel_unk*)data);
         break;
     case 'strm':
-        d->m10 = __Fix_unk(loader, d->m10);
-        d->m14 = __Fix_unk(loader, d->m14);
-        d->m1C = __Fix_unk(loader, d->m1C);
+        d->m10 = __Fix_unk(this, d->m10);
+        d->m14 = __Fix_unk(this, d->m14);
+        d->m1C = __Fix_unk(this, d->m1C);
         break;
     case 'sdsc':
-        d->m1C = __Fix_unk(loader, d->m1C);
+        d->m1C = __Fix_unk(this, d->m1C);
         break;
     case 'mtrx':
-        fn_80470FA4(loader, header, (BinMtrx_unk*)data);
+        fn_80470FA4(header, (BinMtrx_unk*)data);
         break;
     case 'mesh':
-        fn_80471078(loader, header, (BinMesh_unk*)data);
+        fn_80471078(header, (BinMesh_unk*)data);
         break;
     case 'subm':
-        d->m38 = __Fix_unk(loader, d->m38);
+        d->m38 = __Fix_unk(this, d->m38);
         break;
     case 'prim':
-        d->m18 = __Fix_unk(loader, d->m18);
+        d->m18 = __Fix_unk(this, d->m18);
         break;
     case 'node':
-        d->m10 = __Fix_unk(loader, d->m10);
-        d->m74 = __Fix_unk(loader, d->m74);
-        d->m78 = __Fix_unk(loader, d->m78);
+        d->m10 = __Fix_unk(this, d->m10);
+        d->m74 = __Fix_unk(this, d->m74);
+        d->m78 = __Fix_unk(this, d->m78);
         break;
     case 'data':
-        fn_804711B0(loader, header, (BinData_unk*)data);
+        fn_804711B0(header, (BinData_unk*)data);
         break;
     case 'matr':
-        fn_8047123C(loader, header, (BinMaterial_unk*)data);
+        fn_8047123C(header, (BinMaterial_unk*)data);
         break;
     case 'tmap':
-        d->m14 = __Fix_unk(loader, d->m14);
+        d->m14 = __Fix_unk(this, d->m14);
         break;
     case 'dlst':
-        d->m14 = __Fix_unk(loader, d->m14);
+        d->m14 = __Fix_unk(this, d->m14);
         break;
     case 'anim': {
-        __FixArray_unk(loader, (BinArray2_unk*)data);
+        __FixArray_unk(this, (BinArray2_unk*)data);
         break;
     }
     case 'anmn':
-        fn_804707D4(loader, header, (BinAnmNode_unk*)data);
+        fn_804707D4(header, (BinAnmNode_unk*)data);
         break;
     case 'camr': {
         BinCamera_unk* c = (BinCamera_unk*)data;
-        c->m10 = __Fix_unk(loader, c->m10);
+        c->m10 = __Fix_unk(this, c->m10);
         BinTrack_unk* t = c->mTracks;
         for (int i = 0; i < 15; i++, t++) {
-            t->mKeys = __Fix_unk(loader, t->mKeys);
+            t->mKeys = __Fix_unk(this, t->mKeys);
         }
         break;
     }
     case 'lita':
     {
         BinLightAnim_unk* l = (BinLightAnim_unk*)data;
-        l->m10 = __Fix_unk(loader, l->m10);
+        l->m10 = __Fix_unk(this, l->m10);
         for (int i = 0; i < 4; i++) {
-            l->mTracks[i].mKeys = __Fix_unk(loader, l->mTracks[i].mKeys);
+            l->mTracks[i].mKeys = __Fix_unk(this, l->mTracks[i].mKeys);
         }
         break;
     }
     case 'lite': {
         BinLight_unk* l = (BinLight_unk*)data;
-        l->m10 = __Fix_unk(loader, l->m10);
+        l->m10 = __Fix_unk(this, l->m10);
         BinTrack_unk* tracks = l->mTracks;
         for (int i = 0; i < 17; i++) {
-            tracks[i].mKeys = __Fix_unk(loader, tracks[i].mKeys);
+            tracks[i].mKeys = __Fix_unk(this, tracks[i].mKeys);
         }
         break;
     }
     case 'scen':
-        fn_804708AC(loader, header, (BinScene_unk*)data);
+        fn_804708AC(header, (BinScene_unk*)data);
         break;
     case 'text':
-        d->m20 = __Fix_unk(loader, d->m20);
-        d->m24 = __Fix_unk(loader, d->m24);
+        d->m20 = __Fix_unk(this, d->m20);
+        d->m24 = __Fix_unk(this, d->m24);
         break;
     case 'locs':
     case 'loct':
-        fn_80470A54(loader, header, (BinLocs_unk*)data);
+        fn_80470A54(header, (BinLocs_unk*)data);
         break;
     case 'omdl': {
-        __FixArray_unk(loader, (BinArray_unk*)data);
+        __FixArray_unk(this, (BinArray_unk*)data);
         break;
     }
     case 'occl':
-        d->m10 = __Fix_unk(loader, d->m10);
-        d->m20 = __Fix_unk(loader, d->m20);
+        d->m10 = __Fix_unk(this, d->m10);
+        d->m20 = __Fix_unk(this, d->m20);
         break;
     case 'occt':
-        fn_80470C20(loader, header, (BinOcct_unk*)data);
+        fn_80470C20(header, (BinOcct_unk*)data);
         break;
     }
     return (char*)data + header->mSize;

@@ -11,7 +11,6 @@ extern "C" unsigned long wcslen(const wchar_t* s);
 typedef atn::Vector2_unk Pos2_unk;
 
 extern "C" WPad_unk* lbl_8087F018;
-extern "C" Pos2_unk fn_800DF154(WPad_unk* wpad, int port); // inferred: pointer position
 
 struct Pad_unk;
 extern "C" Pad_unk* lbl_8087EF70;
@@ -32,7 +31,7 @@ int fn_800C6128(wchar_t key) {
 Pos2_unk fn_800C6190() {
     WPad_unk* wpad = lbl_8087F018;
     if (wpad != 0 && wpad->mPointerEnabled != 0) {
-        return fn_800DF154(wpad, 0);
+        return wpad->fn_800DF154(0);
     }
     return Pos2_unk(-1.0f, -1.0f);
 }

@@ -18,16 +18,6 @@ struct Pad_unk {};
 
 extern "C" WPad_unk* lbl_8087F018;
 extern "C" void fn_800DDA70();                                        // inferred: creates the manager
-extern "C" void fn_800DDD18(WPad_unk* wpad);                          // inferred: per-frame update
-extern "C" int fn_800DEEDC(WPad_unk* wpad, int port, int button);     // inferred: triggered
-extern "C" int fn_800DEF04(WPad_unk* wpad, int port, int button);
-extern "C" int fn_800DEF2C(WPad_unk* wpad, int port, int button);     // inferred: repeated
-extern "C" int fn_800DEF54(WPad_unk* wpad, int port, int button);     // inferred: held
-extern "C" float fn_800DEF7C(WPad_unk* wpad, int port, int button);   // inferred: analog value
-extern "C" float fn_800DEF94(WPad_unk* wpad, int port, int axis);     // inferred: stick axis
-extern "C" int fn_800DEFAC(WPad_unk* wpad, int port, int axis, float threshold);
-extern "C" void fn_800DF16C(WPad_unk* wpad, int sensitivity);
-extern "C" int fn_800DF1D0(WPad_unk* wpad);
 
 // inferred: port, button and axis translation tables
 static const int sPortMap[4] = {0, 1, 2, 3};
@@ -49,32 +39,32 @@ void fn_800A5508() {
 }
 
 void fn_800A5554(Pad_unk* pad) {
-    fn_800DDD18(lbl_8087F018);
+    lbl_8087F018->fn_800DDD18();
 }
 
 int fn_800A555C(Pad_unk* pad, int port, int button) {
-    return fn_800DEEDC(lbl_8087F018, sPortMap[port], sButtonMap[button]);
+    return lbl_8087F018->fn_800DEEDC(sPortMap[port], sButtonMap[button]);
 }
 
 int fn_800A5584(Pad_unk* pad, int port, int button) {
-    return fn_800DEF04(lbl_8087F018, sPortMap[port], sButtonMap[button]);
+    return lbl_8087F018->fn_800DEF04(sPortMap[port], sButtonMap[button]);
 }
 
 int fn_800A55AC(Pad_unk* pad, int port, int button) {
-    return fn_800DEF2C(lbl_8087F018, sPortMap[port], sButtonMap[button]);
+    return lbl_8087F018->fn_800DEF2C(sPortMap[port], sButtonMap[button]);
 }
 
 int fn_800A55D4(Pad_unk* pad, int port, int button) {
-    return fn_800DEF54(lbl_8087F018, sPortMap[port], sButtonMap[button]);
+    return lbl_8087F018->fn_800DEF54(sPortMap[port], sButtonMap[button]);
 }
 
 bool fn_800A55FC(Pad_unk* pad, int port, int button) {
-    return fn_800DEF54(lbl_8087F018, sPortMap[port], sButtonMap[button]) == 0;
+    return lbl_8087F018->fn_800DEF54(sPortMap[port], sButtonMap[button]) == 0;
 }
 
 float fn_800A5648(Pad_unk* pad, int port, int button) {
     float v = 0.0f;
-    v += fn_800DEF7C(lbl_8087F018, sPortMap[port], sButtonMap[button]);
+    v += lbl_8087F018->fn_800DEF7C(sPortMap[port], sButtonMap[button]);
     return v;
 }
 
@@ -85,9 +75,9 @@ float fn_800A56A8(Pad_unk* pad, int port, unsigned int axis, int flag) {
     case 1: {
         int p = sPortMap[port];
         if (FlagBit0_unk(lbl_8087F018, p) == 1) {
-            v += fn_800DEF94(lbl_8087F018, p, sAxisMap2[axis]);
-        } else if (flag == 0 || fn_800DEF54(lbl_8087F018, p, 0xD) == 0) {
-            v += fn_800DEF94(lbl_8087F018, p, sAxisMap[axis]);
+            v += lbl_8087F018->fn_800DEF94(p, sAxisMap2[axis]);
+        } else if (flag == 0 || lbl_8087F018->fn_800DEF54(p, 0xD) == 0) {
+            v += lbl_8087F018->fn_800DEF94(p, sAxisMap[axis]);
         }
         break;
     }
@@ -95,19 +85,19 @@ float fn_800A56A8(Pad_unk* pad, int port, unsigned int axis, int flag) {
     case 3: {
         int p = sPortMap[port];
         if (FlagBit0_unk(lbl_8087F018, p) == 1) {
-            v += fn_800DEF94(lbl_8087F018, p, sAxisMap2[axis]);
-        } else if (flag != 0 && fn_800DEF54(lbl_8087F018, p, 0xD) != 0) {
-            v += fn_800DEF94(lbl_8087F018, p, sAxisMap[axis]);
+            v += lbl_8087F018->fn_800DEF94(p, sAxisMap2[axis]);
+        } else if (flag != 0 && lbl_8087F018->fn_800DEF54(p, 0xD) != 0) {
+            v += lbl_8087F018->fn_800DEF94(p, sAxisMap[axis]);
         }
         break;
     }
     case 4:
     case 5:
     case 6:
-        v += fn_800DEF94(lbl_8087F018, sPortMap[port], sAxisMap[axis]);
+        v += lbl_8087F018->fn_800DEF94(sPortMap[port], sAxisMap[axis]);
         break;
     default:
-        v += fn_800DEF94(lbl_8087F018, sPortMap[port], sAxisMap[axis]);
+        v += lbl_8087F018->fn_800DEF94(sPortMap[port], sAxisMap[axis]);
         break;
     }
     return v;
@@ -115,7 +105,7 @@ float fn_800A56A8(Pad_unk* pad, int port, unsigned int axis, int flag) {
 
 int fn_800A5870(Pad_unk* pad, int port, int axis, float threshold) {
     bool ret = false;
-    if (fn_800DEFAC(lbl_8087F018, sPortMap[port], sAxisMap[axis], threshold) != 0) {
+    if (lbl_8087F018->fn_800DEFAC(sPortMap[port], sAxisMap[axis], threshold) != 0) {
         ret = true;
     }
     return ret;
@@ -139,16 +129,16 @@ bool fn_800A5920(Pad_unk* pad, int port, int all) {
             return true;
         }
     }
-    if (fn_800DEEDC(lbl_8087F018, sPortMap[port], 0x12) != 0) {
+    if (lbl_8087F018->fn_800DEEDC(sPortMap[port], 0x12) != 0) {
         return true;
     }
-    return fn_800DEEDC(lbl_8087F018, sPortMap[port], 0x13) != 0;
+    return lbl_8087F018->fn_800DEEDC(sPortMap[port], 0x13) != 0;
 }
 
 bool fn_800A59F0(Pad_unk* pad, int port) {
     for (int i = 0; i < 4; i++) {
         float v = 0.0f;
-        v += fn_800DEF94(lbl_8087F018, sPortMap[port], sAxisMap[i]);
+        v += lbl_8087F018->fn_800DEF94(sPortMap[port], sAxisMap[i]);
         if (v > 0.1f) {
             return true;
         }
@@ -158,7 +148,7 @@ bool fn_800A59F0(Pad_unk* pad, int port) {
 
 bool fn_800A5AA4(Pad_unk* pad, int port) {
     for (int i = 0; i < 4; i++) {
-        if (fn_800DEFAC(lbl_8087F018, sPortMap[port], sAxisMap[i], 1.0f) != 0) {
+        if (lbl_8087F018->fn_800DEFAC(sPortMap[port], sAxisMap[i], 1.0f) != 0) {
             return true;
         }
     }
@@ -167,12 +157,12 @@ bool fn_800A5AA4(Pad_unk* pad, int port) {
 
 // inferred: a tail call that passes the caller's second argument (GameTask: 5, 10) in r4 unchanged
 void fn_800A5B30(Pad_unk* pad, int sensitivity) {
-    fn_800DF16C(lbl_8087F018, sensitivity);
+    lbl_8087F018->fn_800DF16C(sensitivity);
 }
 
 // inferred: battery level of the remote (a tail call; Loader tests it)
 int fn_800A5B38(Pad_unk* pad) {
-    return fn_800DF1D0(lbl_8087F018);
+    return lbl_8087F018->fn_800DF1D0();
 }
 
 }

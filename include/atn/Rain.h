@@ -72,6 +72,7 @@ struct RainDrops_unk {
 // inferred from __vt__Q23atn4Rain (0x80778EF8): rain renderer, member of MapPartsRain at 0x54 (0x60 bytes)
 class Rain : public IRender {
 public:
+    void fn_800B1C44(RenderManager*);
     Rain();
     virtual ~Rain();
     virtual void vf10(RenderManager* camera);

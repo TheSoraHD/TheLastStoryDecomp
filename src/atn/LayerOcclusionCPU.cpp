@@ -332,7 +332,6 @@ void LayerOcclusionCPU::fn_800B4694(OccModel_unk* model, OccMeshList_unk* list) 
     }
 }
 
-void fn_800B5528(LayerOcclusionCPU* layer, const float* verts, int count);
 
 } // namespace atn
 
@@ -455,7 +454,7 @@ void atn::LayerOcclusionCPU::fn_800B47AC(const unsigned short* indices, int coun
                 lbl_807C74A0[s2] = polys[0][2];
             }
         }
-        atn::fn_800B5528(this, &polys[0][0].x, n);
+        fn_800B5528(&polys[0][0].x, n);
     }
 }
 
@@ -463,7 +462,7 @@ namespace atn {
 
 // inferred: walks the edge (x0, y0)-(x1, y1) and stores its x on each row (left or right end of the span),
 // from row y0 + skip
-void fn_800B543C(LayerOcclusionCPU* layer, int x0, int y0, int x1, int y1, int left, int skip) {
+void LayerOcclusionCPU::fn_800B543C(int x0, int y0, int x1, int y1, int left, int skip) {
     int dx = x1 - x0;
     int dy = y1 - y0;
     if (dy == 0) {
@@ -476,9 +475,9 @@ void fn_800B543C(LayerOcclusionCPU* layer, int x0, int y0, int x1, int y1, int l
         if ((unsigned int)y <= 31) {
             int x = x0 + (int)(slope * (float)(y - y0));
             if (left) {
-                layer->m28[y].mLeft = x;
+                this->m28[y].mLeft = x;
             } else {
-                layer->m28[y].mRight = x;
+                this->m28[y].mRight = x;
             }
         }
     }
@@ -508,7 +507,7 @@ inline int ClampRow_unk(int v, const int& lo, const int& hi) {
 // inferred: draws the convex polygon `verts` (x, y, depth; screen coordinates of the 32x32 buffer) into the
 // occlusion buffer with its farthest depth: finds the top edge, walks the left and right edges down to the
 // bottom vertex (fn_800B543C) and fills the spans
-void fn_800B5528(LayerOcclusionCPU* layer, const float* verts, int count) {
+void LayerOcclusionCPU::fn_800B5528(const float* verts, int count) {
     struct Point_unk {
         int x;
         int y;
@@ -582,7 +581,7 @@ void fn_800B5528(LayerOcclusionCPU* layer, const float* verts, int count) {
     int skip = !flat;
     do {
         int next = (count + left + dir) % count;
-        fn_800B543C(layer, pts[left].x, pts[left].y, pts[next].x, pts[next].y, 1, skip);
+        fn_800B543C(pts[left].x, pts[left].y, pts[next].x, pts[next].y, 1, skip);
         skip = 0;
         left = next;
     } while (left != bottom);
@@ -590,15 +589,15 @@ void fn_800B5528(LayerOcclusionCPU* layer, const float* verts, int count) {
     int back = -dir;
     do {
         int next = (count + right + back) % count;
-        fn_800B543C(layer, pts[right].x - 1, pts[right].y, pts[next].x - 1, pts[next].y, 0, skip);
+        fn_800B543C(pts[right].x - 1, pts[right].y, pts[next].x - 1, pts[next].y, 0, skip);
         skip = 0;
         right = next;
     } while (right != bottom);
-    float* buffer = layer->mBuffers[0];
+    float* buffer = this->mBuffers[0];
     int y0 = minY + 1 - flat;
     for (int y = y0; y < y0 + rows; y++) {
         if ((unsigned int)y <= 31) {
-            LayerOcclusionCPU::Span_unk* span = &layer->m28[y];
+            LayerOcclusionCPU::Span_unk* span = &this->m28[y];
             float* p = &buffer[y * 32 + span->mLeft];
             for (int x = span->mLeft; x <= span->mRight && x < 32; x++, p++) {
                 if (x >= 0 && *p > depth) {
@@ -643,7 +642,6 @@ int lbl_8087D8C4 = 31;
 extern "C" void PSMTXMultVecArray(const Mtx m, const atn::Vector3* src, atn::Vector3* dst, unsigned long count);
 extern "C" double floor(double x);
 extern "C" double ceil(double x);
-int fn_800B64DC(LayerOcclusionCPU* layer, int x0, int y0, int x1, int y1, float depth, int level);
 
 // inferred: clamps v to [lo, hi]
 inline float ClampF_unk(float v, const float& lo, const float& hi) {
@@ -722,7 +720,7 @@ int atn::LayerOcclusionCPU::fn_800B5994(const atn::AABB_unk* box) {
         }
         return 0;
     }
-    if (atn::fn_800B64DC(this, x0, y0, x1, y1, screen.mMin.z, 4) != 0) {
+    if (fn_800B64DC(x0, y0, x1, y1, screen.mMin.z, 4) != 0) {
         if (lbl_8087EFA8->m1DC != 0) {
             lbl_8087EEB0->fn_800610A4(0xFFFF0000, screen.mMin.x, screen.mMin.y, 0.0f, w, h);
         }
@@ -772,7 +770,7 @@ float fn_800B65B4(LayerOcclusionCPU* layer, int x0, int y0, int x1, int y1, floa
 
 // inferred: part of the box (world coordinates) that is hidden: projects it, takes the cells of the 32x32
 // buffer it covers and tests them at its nearest depth
-float fn_800B6218(LayerOcclusionCPU* layer, const AABB_unk* box) {
+float LayerOcclusionCPU::fn_800B6218(const AABB_unk* box) {
     AABB_unk screen;
     screen.fn_8006FEBC(box);
     float width = lbl_8087EEE0->mWidth;
@@ -787,18 +785,18 @@ float fn_800B6218(LayerOcclusionCPU* layer, const AABB_unk* box) {
     int y0 = ClampRow_unk((int)(float)floor(screen.mMin.y * scaleY), lbl_8087D8E0, lbl_8087D8E4);
     int x1 = ClampRow_unk((int)(float)ceil(screen.mMax.x * scaleX), lbl_8087D8E8, lbl_8087D8EC);
     int y1 = ClampRow_unk((int)(float)ceil(screen.mMax.y * scaleY), lbl_8087D8F0, lbl_8087D8F4);
-    return fn_800B65B4(layer, x0, y0, x1, y1, screen.mMin.z);
+    return fn_800B65B4(this, x0, y0, x1, y1, screen.mMin.z);
 }
 
 // NONMATCHING: 99.6% - f0/f2 of the bias and the buffer value swapped
 // inferred: the rectangle (x0, y0)-(x1, y1) of the buffer, at `depth`, is hidden at the level `level` of
 // the buffer pyramid (each visible cell is tested again one level lower)
-int fn_800B64DC(LayerOcclusionCPU* layer, int x0, int y0, int x1, int y1, float depth, int level) {
+int LayerOcclusionCPU::fn_800B64DC(int x0, int y0, int x1, int y1, float depth, int level) {
     int sx0 = x0 >> level;
     int sy0 = y0 >> level;
     int sx1 = x1 >> level;
     int sy1 = y1 >> level;
-    float* data = layer->mBuffers[level];
+    float* data = this->mBuffers[level];
     int width = 32 >> level;
     float bias = lbl_8087EFA8->m1D8;
     for (int y = sy0; y <= sy1; y++) {
@@ -807,7 +805,7 @@ int fn_800B64DC(LayerOcclusionCPU* layer, int x0, int y0, int x1, int y1, float 
                 return 0;
             }
             if (level > 0) {
-                return fn_800B64DC(layer, x0, y0, x1, y1, depth, level - 1);
+                return fn_800B64DC(x0, y0, x1, y1, depth, level - 1);
             }
         }
     }
