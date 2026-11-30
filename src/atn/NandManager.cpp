@@ -602,9 +602,9 @@ void NandManager::vf10() {
     }
 }
 
-extern "C" int fn_800A4228(NandManager* nand, int* err) {
-    int state = nand->mState;
-    *err = nand->mLastError;
+int NandManager::fn_800A4228(int* err) {
+    int state = this->mState;
+    *err = this->mLastError;
     return state != 0;
 }
 
@@ -647,9 +647,9 @@ void NandManager::fn_800A4244() {
     }
 }
 
-extern "C" int fn_800A4460(NandManager* nand) {
+int NandManager::fn_800A4460() {
     int busy = 0;
-    if (nand->mState != 0 || !nand->mIcon->IsFlag_unk(4)) {
+    if (this->mState != 0 || !this->mIcon->IsFlag_unk(4)) {
         busy = 1;
     }
     return busy;
@@ -714,11 +714,11 @@ static inline int HomePath_unk(NandManager* nand, char* buf, const char* path, i
     return 1;
 }
 
-extern "C" int fn_800A45D0(NandManager* nand, const char* path, int* err, int file, int home) {
+int NandManager::fn_800A45D0(const char* path, int* err, int file, int home) {
     *err = 0;
     char buf[0x100];
     if (home) {
-        if (!HomePath_unk(nand, buf, path, err)) {
+        if (!HomePath_unk(this, buf, path, err)) {
             return 0;
         }
     } else {
@@ -735,177 +735,177 @@ extern "C" int fn_800A45D0(NandManager* nand, const char* path, int* err, int fi
     if (r == -12) {
         return 0;
     }
-    *err = nand->fn_800A4494(r);
+    *err = this->fn_800A4494(r);
     return 0;
 }
 
-extern "C" int fn_800A472C(NandManager* nand, unsigned long* length, int* err) {
+int NandManager::fn_800A472C(unsigned long* length, int* err) {
     *err = 0;
-    int r = NANDGetLength(&nand->mFile, length);
+    int r = NANDGetLength(&this->mFile, length);
     if (r != 0) {
-        *err = nand->fn_800A4494(r);
+        *err = this->fn_800A4494(r);
         return 0;
     }
     return 1;
 }
 
-extern "C" int fn_800A4794(NandManager* nand, const char* path, int size, int* err) {
-    nand->mLastError = 0;
-    nand->mOp = 0;
-    nand->SetPath_unk(path);
-    nand->mData = 0;
-    nand->mSize = size;
-    nand->mOffset = 0;
-    nand->mError = 0;
-    nand->mState = 2;
-    NANDSetUserData(&nand->mBlock, nand);
-    nand->mCheck = 0;
-    int e = nand->fn_800A4494(NANDCheckAsync(size / 0x4000 + 1, 1, &nand->mCheck, CheckDone_unk, &nand->mBlock));
+int NandManager::fn_800A4794(const char* path, int size, int* err) {
+    this->mLastError = 0;
+    this->mOp = 0;
+    this->SetPath_unk(path);
+    this->mData = 0;
+    this->mSize = size;
+    this->mOffset = 0;
+    this->mError = 0;
+    this->mState = 2;
+    NANDSetUserData(&this->mBlock, this);
+    this->mCheck = 0;
+    int e = this->fn_800A4494(NANDCheckAsync(size / 0x4000 + 1, 1, &this->mCheck, CheckDone_unk, &this->mBlock));
     *err = e;
     if (e != 0) {
-        nand->SetError_unk(e);
-        nand->mState = 0;
+        this->SetError_unk(e);
+        this->mState = 0;
         return 0;
     }
-    nand->fn_800A4244();
+    this->fn_800A4244();
     return 1;
 }
 
-extern "C" int fn_800A48B8(NandManager* nand, const char* path, void* data, int size, int offset) {
-    nand->mLastError = 0;
-    if (nand->Exists_unk(path)) {
-        nand->mOp = 2;
+int NandManager::fn_800A48B8(const char* path, void* data, int size, int offset, int*) {
+    this->mLastError = 0;
+    if (this->Exists_unk(path)) {
+        this->mOp = 2;
     } else {
-        nand->mOp = 3;
+        this->mOp = 3;
     }
-    nand->SetPath_unk(path);
-    nand->mData = data;
-    nand->mSize = size;
-    nand->mOffset = offset;
-    nand->mError = 0;
-    nand->mWait = 5;
-    nand->mState = 1;
-    nand->fn_800A4244();
+    this->SetPath_unk(path);
+    this->mData = data;
+    this->mSize = size;
+    this->mOffset = offset;
+    this->mError = 0;
+    this->mWait = 5;
+    this->mState = 1;
+    this->fn_800A4244();
     return 1;
 }
 
-extern "C" int fn_800A49C4(NandManager* nand, const char* path, void* data, int size, int offset, int* err) {
-    nand->mLastError = 0;
-    nand->mOp = 4;
-    nand->SetPath_unk(path);
-    nand->mData = data;
-    nand->mSize = size;
-    nand->mOffset = offset;
-    nand->mError = 0;
-    nand->mState = 6;
-    NANDSetUserData(&nand->mBlock, nand);
-    int e = nand->fn_800A4494(
-        NANDSimpleSafeOpenAsync(nand->mPath, &nand->mFile, 1, nand->mBuffer, 0x8000, SafeOpenDone_unk, &nand->mBlock));
+int NandManager::fn_800A49C4(const char* path, void* data, int size, int offset, int* err) {
+    this->mLastError = 0;
+    this->mOp = 4;
+    this->SetPath_unk(path);
+    this->mData = data;
+    this->mSize = size;
+    this->mOffset = offset;
+    this->mError = 0;
+    this->mState = 6;
+    NANDSetUserData(&this->mBlock, this);
+    int e = this->fn_800A4494(
+        NANDSimpleSafeOpenAsync(this->mPath, &this->mFile, 1, this->mBuffer, 0x8000, SafeOpenDone_unk, &this->mBlock));
     *err = e;
     if (e != 0) {
-        nand->SetError_unk(e);
-        nand->mState = 0;
+        this->SetError_unk(e);
+        this->mState = 0;
         return 0;
     }
     return 1;
 }
 
-extern "C" int fn_800A4AD4(NandManager* nand, int size, int inodes, int* err) {
-    nand->mLastError = 0;
-    nand->mOp = 10;
-    nand->SetPath_unk("");
-    nand->mData = 0;
-    nand->mSize = size;
-    nand->mOffset = 0;
-    nand->mError = 0;
-    nand->mState = 2;
-    NANDSetUserData(&nand->mBlock, nand);
-    nand->mCheck = 0;
-    int e = nand->fn_800A4494(NANDCheckAsync(size / 0x4000 + 1, inodes, &nand->mCheck, CheckDone_unk, &nand->mBlock));
+int NandManager::fn_800A4AD4(int size, int inodes, int* err) {
+    this->mLastError = 0;
+    this->mOp = 10;
+    this->SetPath_unk("");
+    this->mData = 0;
+    this->mSize = size;
+    this->mOffset = 0;
+    this->mError = 0;
+    this->mState = 2;
+    NANDSetUserData(&this->mBlock, this);
+    this->mCheck = 0;
+    int e = this->fn_800A4494(NANDCheckAsync(size / 0x4000 + 1, inodes, &this->mCheck, CheckDone_unk, &this->mBlock));
     *err = e;
     if (e != 0) {
-        nand->SetError_unk(e);
-        nand->mState = 0;
+        this->SetError_unk(e);
+        this->mState = 0;
         return 0;
     }
     return 1;
 }
 
-extern "C" int fn_800A4BE4(NandManager* nand, const char* path, int* err) {
-    nand->mLastError = 0;
-    nand->mOp = 5;
-    nand->SetPath_unk(path);
-    nand->mData = 0;
-    nand->mSize = 0;
-    nand->mOffset = 0;
-    nand->mError = 0;
-    nand->mState = 6;
-    NANDSetUserData(&nand->mBlock, nand);
-    int e = nand->fn_800A4494(NANDSimpleSafeOpenAsync(path, &nand->mFile, 1, nand->mBuffer, 0x8000, SafeOpenDone_unk, &nand->mBlock));
+int NandManager::fn_800A4BE4(const char* path, int* err) {
+    this->mLastError = 0;
+    this->mOp = 5;
+    this->SetPath_unk(path);
+    this->mData = 0;
+    this->mSize = 0;
+    this->mOffset = 0;
+    this->mError = 0;
+    this->mState = 6;
+    NANDSetUserData(&this->mBlock, this);
+    int e = this->fn_800A4494(NANDSimpleSafeOpenAsync(path, &this->mFile, 1, this->mBuffer, 0x8000, SafeOpenDone_unk, &this->mBlock));
     *err = e;
     if (e != 0) {
-        nand->SetError_unk(e);
-        nand->mState = 0;
+        this->SetError_unk(e);
+        this->mState = 0;
         return 0;
     }
     return 1;
 }
 
-extern "C" int fn_800A4D00(NandManager* nand, void* data, int size, int offset, int* err) {
-    nand->mLastError = 0;
-    nand->mOp = 6;
-    nand->SetPath_unk("");
-    nand->mData = data;
-    nand->mSize = size;
-    nand->mOffset = offset;
-    nand->mError = 0;
-    nand->mState = 0xA;
-    NANDSetUserData(&nand->mBlock, nand);
-    int e = nand->fn_800A4494(NANDSeekAsync(&nand->mFile, offset, 0, SeekDone_unk, &nand->mBlock));
+int NandManager::fn_800A4D00(void* data, int size, int offset, int* err) {
+    this->mLastError = 0;
+    this->mOp = 6;
+    this->SetPath_unk("");
+    this->mData = data;
+    this->mSize = size;
+    this->mOffset = offset;
+    this->mError = 0;
+    this->mState = 0xA;
+    NANDSetUserData(&this->mBlock, this);
+    int e = this->fn_800A4494(NANDSeekAsync(&this->mFile, offset, 0, SeekDone_unk, &this->mBlock));
     *err = e;
     if (e != 0) {
-        nand->SetError_unk(e);
-        nand->mState = 0;
+        this->SetError_unk(e);
+        this->mState = 0;
         return 0;
     }
     return 1;
 }
 
-extern "C" int fn_800A4E08(NandManager* nand, int* err) {
-    nand->mLastError = 0;
-    nand->mOp = 7;
-    nand->SetPath_unk("");
-    nand->mData = 0;
-    nand->mSize = 0;
-    nand->mOffset = 0;
-    nand->mError = 0;
-    nand->mState = 0x10;
-    NANDSetUserData(&nand->mBlock, nand);
-    int e = nand->fn_800A4494(NANDSimpleSafeCloseAsync(&nand->mFile, ReadCloseDone_unk, &nand->mBlock));
+int NandManager::fn_800A4E08(int* err) {
+    this->mLastError = 0;
+    this->mOp = 7;
+    this->SetPath_unk("");
+    this->mData = 0;
+    this->mSize = 0;
+    this->mOffset = 0;
+    this->mError = 0;
+    this->mState = 0x10;
+    NANDSetUserData(&this->mBlock, this);
+    int e = this->fn_800A4494(NANDSimpleSafeCloseAsync(&this->mFile, ReadCloseDone_unk, &this->mBlock));
     *err = e;
     if (e != 0) {
-        nand->SetError_unk(e);
-        nand->mState = 0;
+        this->SetError_unk(e);
+        this->mState = 0;
         return 0;
     }
     return 1;
 }
 
-extern "C" int fn_800A4F0C(NandManager* nand, const char* path, int* err) {
-    nand->mLastError = 0;
-    nand->mOp = 9;
-    nand->SetPath_unk(path);
-    nand->mData = 0;
-    nand->mSize = 0;
-    nand->mOffset = 0;
-    nand->mError = 0;
-    nand->mState = 0x16;
-    NANDSetUserData(&nand->mBlock, nand);
-    int e = nand->fn_800A4494(NANDDeleteAsync(nand->mPath, DeleteDone_unk, &nand->mBlock));
+int NandManager::fn_800A4F0C(const char* path, int* err) {
+    this->mLastError = 0;
+    this->mOp = 9;
+    this->SetPath_unk(path);
+    this->mData = 0;
+    this->mSize = 0;
+    this->mOffset = 0;
+    this->mError = 0;
+    this->mState = 0x16;
+    NANDSetUserData(&this->mBlock, this);
+    int e = this->fn_800A4494(NANDDeleteAsync(this->mPath, DeleteDone_unk, &this->mBlock));
     *err = e;
     if (e != 0) {
-        nand->SetError_unk(e);
-        nand->mState = 0;
+        this->SetError_unk(e);
+        this->mState = 0;
         return 0;
     }
     return 1;

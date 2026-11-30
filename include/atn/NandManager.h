@@ -15,6 +15,18 @@ class D2A_Task;
 class NandManager : public Task {
 public:
     NandManager(Task* parent);
+    int fn_800A4228(int*);
+    int fn_800A4460();
+    int fn_800A45D0(const char*, int*, int, int);
+    int fn_800A472C(unsigned long*, int*);
+    int fn_800A4794(const char*, int, int*);
+    int fn_800A48B8(const char*, void*, int, int, int*); // inferred: the callers pass an error word (unused here)
+    int fn_800A49C4(const char*, void*, int, int, int*);
+    int fn_800A4AD4(int, int, int*);
+    int fn_800A4BE4(const char*, int*);
+    int fn_800A4D00(void*, int, int, int*);
+    int fn_800A4E08(int*);
+    int fn_800A4F0C(const char*, int*);
     virtual int vf0C();
     virtual void vf10();
 

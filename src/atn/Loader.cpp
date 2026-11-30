@@ -2,6 +2,7 @@
 // extension), creation of the loader, update of the pending loads, cache purge, loading screen and
 // the archives opened at boot. Other methods: atn/LoadManager_unk.cpp and atn/FileSystem_unk.cpp.
 #include "atn/GraphicsDevice.h"
+#include "atn/NandManager.h"
 #include "atn/LoadManager.h"
 #include "atn/MemoryManager.h"
 #include "atn/LH_Binary.h"
@@ -49,7 +50,6 @@ namespace atn {
 class NandManager;
 }
 extern "C" atn::NandManager* lbl_8087EF68;
-extern "C" int fn_800A4460(void* obj);
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 
 extern "C" atn::Loader* lbl_8087F518 = 0;
@@ -391,7 +391,7 @@ void Loader::vf14() {
                 m3EE0->m104 = 3.0f;
             }
             m3EE4--;
-            if (m3EE0->IsFlag_unk(4) && (lbl_8087EF68 == 0 || fn_800A4460(lbl_8087EF68) == 0)) {
+            if (m3EE0->IsFlag_unk(4) && (lbl_8087EF68 == 0 || lbl_8087EF68->fn_800A4460() == 0)) {
                 m3EE0->mFlags &= ~4;
                 m3EE0->m108 = 0x13;
                 if (lbl_8087EEE0 != 0) {

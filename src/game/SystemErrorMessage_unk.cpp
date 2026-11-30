@@ -56,7 +56,6 @@ extern "C" atn::net::Manager* lbl_8087F628;
 extern "C" atn::VideoTHP* lbl_8087F010;
 extern "C" GameTask* lbl_8087F430;
 extern "C" atn::NandManager* lbl_8087EF68; // inferred: save manager
-extern "C" int fn_800A4228(atn::NandManager* nand, int* err); // inferred: nonzero while saving
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 // GX and OS
 typedef float SysMtx[3][4];
@@ -352,7 +351,7 @@ ErrorManager::ErrorManager()
 inline int IsSaving_unk(atn::NandManager* save) {
     int work;
     int saving = 1;
-    if (fn_800A4228(save, &work) == 0 && save->mIdle <= 0) {
+    if (save->fn_800A4228(&work) == 0 && save->mIdle <= 0) {
         saving = 0;
     }
     return saving;

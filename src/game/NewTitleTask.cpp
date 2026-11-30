@@ -2,6 +2,7 @@
 // map, "Push A" opens the menu (new game, load, multiplayer) and the camera moves between the keys of the
 // title_param csv.
 #include "game/NewTitleTask.h"
+#include "atn/NandManager.h"
 #include "atn/AudioDevice.h"
 #include "atn/Memory.h"
 #include "atn/D2A_Task.h"
@@ -83,13 +84,6 @@ extern "C" int fn_803B8AC4(const char* path); // inferred: the save file exists
 
 // inferred: commands of the NAND manager (atn/NandManager.cpp; lbl_8087EF68 is declared in
 // game/GameSaveLoadBackgroundCommon.h)
-extern "C" int fn_800A45D0(atn::NandManager* nand, const char* path, int* err, int file, int home); // inferred: exists
-extern "C" int fn_800A472C(atn::NandManager* nand, unsigned long* length, int* err);   // inferred: file length
-extern "C" int fn_800A4794(atn::NandManager* nand, const char* path, int size, int* err); // inferred: creates
-extern "C" int fn_800A4AD4(atn::NandManager* nand, int size, int inodes, int* err);     // inferred: space check
-extern "C" int fn_800A4BE4(atn::NandManager* nand, const char* path, int* err);         // inferred: opens
-extern "C" int fn_800A4E08(atn::NandManager* nand, int* err);                           // inferred: closes
-extern "C" int fn_800A4F0C(atn::NandManager* nand, const char* path, int* err);         // inferred: deletes
 extern "C" void fn_803B854C(char* name, int* size); // inferred: name and size of the save file
 extern "C" void fn_803B84DC(char* name);            // inferred: name of the save directory
 extern "C" int fn_800CB538(atn::SoundRef* sound);   // inferred: the sound is playing
@@ -739,7 +733,7 @@ void NewTitleTask::vf10() {
                 int size;
                 fn_803B854C(name, &size);
                 int err;
-                fn_800A4BE4(lbl_8087EF68, name, &err);
+                lbl_8087EF68->fn_800A4BE4(name, &err);
                 if (err != 0) {
                     fn_80533BDC(6);
                     if (lbl_8087F420 != 0) {
@@ -761,16 +755,16 @@ void NewTitleTask::vf10() {
         mLogoCl->mSpeed = 0.0f;
         mLogoCl->mFrame = 0.0f;
         int err;
-        if (fn_800A4228(lbl_8087EF68, &err) == 0) {
+        if (lbl_8087EF68->fn_800A4228(&err) == 0) {
             if (err == 0) {
                 unsigned long length;
-                if (fn_800A472C(lbl_8087EF68, &length, &err) == 0) {
+                if (lbl_8087EF68->fn_800A472C(&length, &err) == 0) {
                     fn_80533BDC(6);
                     if (lbl_8087F420 != 0) {
                         lbl_8087F420->fn_80364E7C(12);
                     }
                 } else {
-                    fn_800A4E08(lbl_8087EF68, &err);
+                    lbl_8087EF68->fn_800A4E08(&err);
                     char name[0x100];
                     int size;
                     fn_803B854C(name, &size);
@@ -809,7 +803,7 @@ void NewTitleTask::vf10() {
                 int size;
                 fn_803B854C(name, &size);
                 int err;
-                fn_800A4F0C(lbl_8087EF68, name, &err);
+                lbl_8087EF68->fn_800A4F0C(name, &err);
                 fn_80533BDC(7);
                 PlaySe_unk(0);
             } else {
@@ -829,11 +823,11 @@ void NewTitleTask::vf10() {
         mLogoCl->mSpeed = 0.0f;
         mLogoCl->mFrame = 0.0f;
         int err;
-        if (fn_800A4228(lbl_8087EF68, &err) == 0) {
+        if (lbl_8087EF68->fn_800A4228(&err) == 0) {
             if (err == 0) {
                 char dir[0x100];
                 fn_803B84DC(dir);
-                fn_800A4F0C(lbl_8087EF68, dir, &err);
+                lbl_8087EF68->fn_800A4F0C(dir, &err);
                 fn_80533BDC(8);
             } else {
                 mNoSave = 1;
@@ -847,7 +841,7 @@ void NewTitleTask::vf10() {
         mLogoCl->mSpeed = 0.0f;
         mLogoCl->mFrame = 0.0f;
         int err;
-        if (fn_800A4228(lbl_8087EF68, &err) == 0) {
+        if (lbl_8087EF68->fn_800A4228(&err) == 0) {
             memset(mHeader, 0, sizeof(mHeader));
             if (lbl_8087F0A8 != 0) {
                 lbl_8087F0A8->m1140 = 0;
@@ -972,7 +966,7 @@ void NewTitleTask::vf10() {
                 int found = 1;
                 if (lbl_8087EF68 != 0) {
                     int err;
-                    found = fn_800A45D0(lbl_8087EF68, name, &err, 1, 0);
+                    found = lbl_8087EF68->fn_800A45D0(name, &err, 1, 0);
                 }
                 if (mNoSave != 0 && found == 0) {
                     fn_80533BDC(16);
@@ -1038,14 +1032,14 @@ void NewTitleTask::vf10() {
             if (lbl_8087EF68 != 0) {
                 lbl_8087EF68->mLastError = 0;
                 int err;
-                fn_800A4AD4(lbl_8087EF68, size, 2, &err);
+                lbl_8087EF68->fn_800A4AD4(size, 2, &err);
             }
             fn_80533BDC(18);
         }
         break;
     case 18: {
         int err;
-        if (lbl_8087EF68 != 0 && fn_800A4228(lbl_8087EF68, &err) != 0) {
+        if (lbl_8087EF68 != 0 && lbl_8087EF68->fn_800A4228(&err) != 0) {
             break;
         }
         if (lbl_8087EF68 != 0) {
@@ -1062,7 +1056,7 @@ void NewTitleTask::vf10() {
     }
     case 19: {
         int err;
-        if (lbl_8087EF68 != 0 && fn_800A4228(lbl_8087EF68, &err) != 0) {
+        if (lbl_8087EF68 != 0 && lbl_8087EF68->fn_800A4228(&err) != 0) {
             break;
         }
         if (lbl_8087EF68 != 0) {
@@ -1070,8 +1064,8 @@ void NewTitleTask::vf10() {
                 char name[0x100];
                 int size;
                 fn_803B854C(name, &size);
-                if (fn_800A45D0(lbl_8087EF68, name, &err, 1, 0) == 0) {
-                    fn_800A4794(lbl_8087EF68, name, size, &err);
+                if (lbl_8087EF68->fn_800A45D0(name, &err, 1, 0) == 0) {
+                    lbl_8087EF68->fn_800A4794(name, size, &err);
                 }
                 fn_80533BDC(20);
                 if (lbl_8087F9A0 != 0) {
@@ -1090,7 +1084,7 @@ void NewTitleTask::vf10() {
     }
     case 20: {
         int err;
-        if (lbl_8087EF68 != 0 && fn_800A4228(lbl_8087EF68, &err) != 0) {
+        if (lbl_8087EF68 != 0 && lbl_8087EF68->fn_800A4228(&err) != 0) {
             break;
         }
         if (lbl_8087EF68 != 0) {
@@ -1134,7 +1128,7 @@ void NewTitleTask::vf10() {
         break;
     case 22: {
         int err;
-        if (lbl_8087EF68 != 0 && fn_800A4228(lbl_8087EF68, &err) != 0) {
+        if (lbl_8087EF68 != 0 && lbl_8087EF68->fn_800A4228(&err) != 0) {
             break;
         }
         if (GameSaveBanner::sInstance != 0) {

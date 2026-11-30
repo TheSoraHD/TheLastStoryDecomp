@@ -1,4 +1,5 @@
 #include "sdk/nand.h"
+#include "atn/NandManager.h"
 #include "game/GameConfig_unk.h"
 #include "game/GameSaveLoadBackgroundCommon.h"
 #include "atn/Memory.h"
@@ -21,9 +22,6 @@ extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" int lbl_8087DCC8; // inferred: some slot after the first one is used
 extern "C" int lbl_8087DCCC; // inferred: the first slot is used
 extern "C" int lbl_8087F434;
-extern "C" void fn_800A4BE4(atn::NandManager* mgr, const char* name, void* work); // inferred: open
-extern "C" void fn_800A4D00(atn::NandManager* mgr, void* buf, int size, int offset, void* work); // inferred: read
-extern "C" void fn_800A4E08(atn::NandManager* mgr, void* work); // inferred: close
 namespace atn {
 class Loader;
 }
@@ -58,7 +56,7 @@ void GameSaveLoadBackgroundCommon::fn_803B8160(int slot) {
     if (lbl_8087EF68 != 0) {
         m154 = 1;
         AllocBuffer_unk();
-        fn_800A48B8(lbl_8087EF68, name, m150, sizeof(GameSaveFile_unk), offset, &work);
+        lbl_8087EF68->fn_800A48B8(name, m150, sizeof(GameSaveFile_unk), offset, &work);
     }
 }
 

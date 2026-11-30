@@ -1,6 +1,7 @@
 // game/GameTask.cpp (0x8036555C-0x80376B68): the field task (GameTask). The functions that use the string
 // pool are written in order up to 0x80370AE4 (fn_80370A78); the rest are accessors and dungeon helpers.
 #include "db/CharaIdTable_unk.h"
+#include "atn/NandManager.h"
 #include "game/GameTask.h"
 #include "atn/AudioDevice.h"
 #include "chr/ControlWallUp.h"
@@ -2755,7 +2756,7 @@ int GameTask::fn_8036E170() {
         return 0;
     }
     int state;
-    if (lbl_8087EF68 != 0 && fn_800A4228(lbl_8087EF68, &state)) {
+    if (lbl_8087EF68 != 0 && lbl_8087EF68->fn_800A4228(&state)) {
         return 0;
     }
     return 1;
