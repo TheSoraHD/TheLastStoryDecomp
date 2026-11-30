@@ -26,21 +26,20 @@ extern "C" void fn_80087858(void* group, const char* name, float* value, float m
 extern "C" void fn_8008771C(void* group, const char* name, float* value, float min, float max, float step, void* func,
                             void* arg);
 
-// inferred: model of the bone (node matrices at m3C)
-struct PBoneModel_unk {
-    unsigned char m000[0x3C];
-    atn::Matrix3x4* mNodeMtx; // 0x3C
-    unsigned char m040[0x16C - 0x40];
-    ModelData_unk* m16C;
-    unsigned char m170[0x220 - 0x170];
-    void* m220;
-
-    atn::Matrix3x4* GetNodeMtx_unk(int index) { return index < 0 ? 0 : &mNodeMtx[index]; }
-    // inferred: accessors (the original loads the pose arguments right to left; names invented)
-    ModelData_unk* GetData_unk() { return m16C; }
-    atn::Matrix3x4* GetMtx_unk() { return mNodeMtx; }
-    const atn::MotionBuffer* GetMotion_unk() { return (const atn::MotionBuffer*)m220; }
-};
+// inferred: what the bones read of their atn::Model (accessors: the original loads the pose arguments right to
+// left; names invented)
+inline atn::Matrix3x4* NodeMtxOf_unk(atn::Model* model, int index) {
+    return index < 0 ? 0 : &model->mMtx.mNodes.mData[index];
+}
+inline ModelData_unk* DataOf_unk(atn::Model* model) {
+    return (ModelData_unk*)model->mLods[0].m08;
+}
+inline atn::Matrix3x4* MtxOf_unk(atn::Model* model) {
+    return model->mMtx.mNodes.mData;
+}
+inline const atn::MotionBuffer* MotionOf_unk(atn::Model* model) {
+    return (const atn::MotionBuffer*)model->m21C.mData;
+}
 
 // inferred: rotation (x, y, z) that turns the z axis to dir
 void fn_800A73A4(atn::Vector3* rot, atn::Vector3* dir);
@@ -143,9 +142,9 @@ PBoneBasic::~PBoneBasic() {}
 
 void PBoneBasic::vf0C() {
     Vector3 root;
-    atn::VecAssign_unk(root, m64->GetNodeMtx_unk(m38)->GetTrans_unk());
+    atn::VecAssign_unk(root, NodeMtxOf_unk(m64, m38)->GetTrans_unk());
     Vector3 tip;
-    atn::VecAssign_unk(tip, m64->GetNodeMtx_unk(m3C)->GetTrans_unk());
+    atn::VecAssign_unk(tip, NodeMtxOf_unk(m64, m3C)->GetTrans_unk());
     m5C = (tip - root).Length_unk();
     m14 = (tip - root).GetNormalize();
     vf14();
@@ -157,8 +156,8 @@ void PBoneBasic::vf10() {
     if (m04 == 0) {
         return;
     }
-    Matrix3x4* root = m64->GetNodeMtx_unk(m38);
-    Matrix3x4* tip = m64->GetNodeMtx_unk(m3C);
+    Matrix3x4* root = NodeMtxOf_unk(m64, m38);
+    Matrix3x4* tip = NodeMtxOf_unk(m64, m3C);
     if (root == 0 || tip == 0) {
         return;
     }
@@ -206,17 +205,17 @@ void PBoneBasic::vf10() {
     PSMTXConcat(root->m, local.m, world.m);
     *root = world;
     SetTrans_unk(root, rootPos);
-    SetTrans_unk(m64->GetNodeMtx_unk(m3C), rootPos + m14);
-    ModelJoint_unk* joint = m64->m16C->m48[m3C];
-    ModelPose_unk pose(m64->GetData_unk(), m64->GetMtx_unk(), 0, atn::ModelNodeCallback_unk(), 0, 0);
-    fn_8009ADA4(&pose, m3C, m64->GetMotion_unk(), m64->GetNodeMtx_unk(joint->m1C), 0);
+    SetTrans_unk(NodeMtxOf_unk(m64, m3C), rootPos + m14);
+    ModelJoint_unk* joint = ((ModelData_unk*)m64->mLods[0].m08)->m48[m3C];
+    ModelPose_unk pose(DataOf_unk(m64), MtxOf_unk(m64), 0, atn::ModelNodeCallback_unk(), 0, 0);
+    fn_8009ADA4(&pose, m3C, MotionOf_unk(m64), NodeMtxOf_unk(m64, joint->m1C), 0);
     m08 = rootPos;
     m2C = lbl_807C7030;
 }
 
 void PBoneBasic::vf34() {
-    Matrix3x4* root = m64->GetNodeMtx_unk(m38);
-    Matrix3x4* tip = m64->GetNodeMtx_unk(m3C);
+    Matrix3x4* root = NodeMtxOf_unk(m64, m38);
+    Matrix3x4* tip = NodeMtxOf_unk(m64, m3C);
     Vector3 rootPos = root->GetTrans_unk();
     m2C = m08 - rootPos;
     m20 += m2C * 0.5f;
@@ -240,19 +239,19 @@ void PBoneBasic::vf34() {
 
 void PBoneBasic::vf14() {
     Vector3 root;
-    atn::VecAssign_unk(root, m64->GetNodeMtx_unk(m38)->GetTrans_unk());
+    atn::VecAssign_unk(root, NodeMtxOf_unk(m64, m38)->GetTrans_unk());
     Vector3 tip;
-    atn::VecAssign_unk(tip, m64->GetNodeMtx_unk(m3C)->GetTrans_unk());
+    atn::VecAssign_unk(tip, NodeMtxOf_unk(m64, m3C)->GetTrans_unk());
     m08 = root;
     m14 = (tip - root).GetNormalize();
     m20 = lbl_807C7030;
 }
 
-int PBoneBasic::vf1C(PBoneModel_unk* model, CsvBase<char, 9, 13, 34>* csv) {
+int PBoneBasic::vf1C(Model* model, CsvBase<char, 9, 13, 34>* csv) {
     m64 = model;
     mName = csv->fn_8005B9CC();
-    m38 = ((atn::Model*)m64)->GetNodeNoByName(mName.data(), 0);
-    m3C = ((atn::Model*)m64)->GetNodeNoByName(csv->fn_8005B9CC(), 0);
+    m38 = m64->GetNodeNoByName(mName.data(), 0);
+    m3C = m64->GetNodeNoByName(csv->fn_8005B9CC(), 0);
     m40 = fn_800DC12C(csv->fn_8005B9CC());
     m48 = 0.017453292f * fn_800DC288(csv->fn_8005B9CC());
     m54 = 0.017453292f * fn_800DC288(csv->fn_8005B9CC());
@@ -269,8 +268,8 @@ void PBoneBasic::vf18() {
     if (m68 == 0) {
         return;
     }
-    Matrix3x4* root = m64->GetNodeMtx_unk(m38);
-    Matrix3x4* tip = m64->GetNodeMtx_unk(m3C);
+    Matrix3x4* root = NodeMtxOf_unk(m64, m38);
+    Matrix3x4* tip = NodeMtxOf_unk(m64, m3C);
     Matrix3x4 rot(*root);
     rot.m[0][3] = 0.0f;
     rot.m[1][3] = 0.0f;
@@ -306,8 +305,8 @@ PBoneOutForce::PBoneOutForce() {}
 PBoneOutForce::~PBoneOutForce() {}
 
 void PBoneOutForce::vf34() {
-    Matrix3x4* root = m64->GetNodeMtx_unk(m38);
-    Matrix3x4* tip = m64->GetNodeMtx_unk(m3C);
+    Matrix3x4* root = NodeMtxOf_unk(m64, m38);
+    Matrix3x4* tip = NodeMtxOf_unk(m64, m3C);
     Vector3 rootPos = root->GetTrans_unk();
     m20 += m2C * 0.033f;
     float gravity = 0.0333f * (9.8f * (0.1f * m60));

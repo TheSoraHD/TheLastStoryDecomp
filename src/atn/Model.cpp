@@ -2510,11 +2510,11 @@ void Model::fn_800973C0(CsvTab* csv) {
         int type = fn_800DC12C(csv->fn_8005B9CC());
         if (type == 0) {
             PBoneInterface* bone = new ((MemoryTag)6, "", "", 0) PBoneBasic;
-            bone->vf1C((PBoneModel_unk*)this, csv);
+            bone->vf1C(this, csv);
             PushBone_unk(this, bone);
         } else if (type == 1) {
             PBoneInterface* bone = new ((MemoryTag)6, "", "", 0) PBoneOutForce;
-            bone->vf1C((PBoneModel_unk*)this, csv);
+            bone->vf1C(this, csv);
             PushBone_unk(this, bone);
         }
     }
