@@ -678,8 +678,8 @@ void gmk::WindyItem::fn_8043A08C(WindySlot_unk* slot) {
 // unknown)
 // NONMATCHING: 86.1% - stack layout of the ray temporaries (the original copies the eye into the
 // start of the segment inside the loop, probably through an inline helper).
-extern "C" int fn_8043A530(gmk::WindyItem* item) {
-    if (item->mActive <= 0 || item->mGust <= 0) {
+int gmk::WindyItem::fn_8043A530() {
+    if (this->mActive <= 0 || this->mGust <= 0) {
         return 0;
     }
     CharaTask* player = lbl_8087F8A0 != 0 ? (CharaTask*)lbl_8087F8A0->mHead : 0;
@@ -689,12 +689,12 @@ extern "C" int fn_8043A530(gmk::WindyItem* item) {
     atn::Vector3 eye = player->fn_801781B0();
     int count = 0;
     for (int i = 0; i < 8; i++) {
-        gmk::WindySlot_unk& slot = item->mSlots[i];
+        gmk::WindySlot_unk& slot = this->mSlots[i];
         if ((slot.mState == 1 && slot.mPath.m58 < 90) || slot.mState == 2) {
             atn::Vector3 pos(slot.mMtx.m[0][3], slot.mMtx.m[1][3], slot.mMtx.m[2][3]);
             atn::Vector3 from = eye;
             atn::Vector3 to = pos;
-            float r = item->mEF4;
+            float r = this->mEF4;
             float len = (to - from).Length_unk();
             if (!(atn::Abs_unk(len) < 1.1920929e-7f)) {
                 to -= from;

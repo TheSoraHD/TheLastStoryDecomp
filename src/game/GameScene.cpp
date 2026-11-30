@@ -1,4 +1,6 @@
 #include "db/MapIdTable_unk.h"
+#include "gmk/WindyItem.h"
+#include "gmk/RandomItem.h"
 #include "atn/ColliManager_unk.h"
 #include "atn/Camera_unk.h"
 #include "math/VecAssign_unk.h"
@@ -50,8 +52,6 @@ extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
 extern "C" double sin(double x);
 extern "C" double cos(double x);
 struct GameTask;
-extern "C" int fn_80435CBC(GimmickCommon* item); // inferred: gmk::RandomItem (game/RandomItem.cpp)
-extern "C" int fn_8043A530(GimmickCommon* item); // inferred: gmk::WindyItem (gmk/WindyItem.cpp)
 extern "C" int fn_80051CD8(const atn::ColliSphereShape_unk* sphere, const atn::ColliBoxShape_unk* box); // inferred: sphere in box
 extern "C" int fn_80219544(int member); // inferred: character id of a party member
 extern "C" unsigned int fn_800E0AA8(const IntVector_unk* v); // inferred: size (weak copy)
@@ -2643,11 +2643,11 @@ int GameScene::fn_803CC77C() const {
     if (GimmickManager::instance_ != 0) {
         GimmickCommon* g = GimmickManager::instance_->fn_803EEE10(61000, 1);
         if (g != 0) {
-            n += fn_80435CBC(g);
+            n += static_cast<gmk::RandomItem*>(g)->fn_80435CBC();
         }
         g = GimmickManager::instance_->fn_803EEE10(64000, 1);
         if (g != 0) {
-            n += fn_8043A530(g);
+            n += static_cast<gmk::WindyItem*>(g)->fn_8043A530();
         }
     }
     if (lbl_8087F430 != 0 && lbl_8087F430->fn_80370174(0xA1E) > 0) {

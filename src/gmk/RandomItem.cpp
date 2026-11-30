@@ -27,7 +27,6 @@ extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 extern "C" int rand();
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group);
-extern "C" int fn_80435908(gmk::RandomItem* item); // inferred: places the item at a random point
 struct RandomTable_unk;
 extern "C" RandomTable_unk* fn_8021D720(int level, int id); // inferred: random table of a level and id
 extern "C" bool fn_8021D770(RandomTable_unk* table, int* item, char* name, int index); // inferred: random item
@@ -510,7 +509,7 @@ void RandomItem::fn_80435684(int state) {
         if (lbl_8087F3C0 != 0) {
             lbl_8087F3C0->fn_80239DAC(this, 0, 0);
         }
-        if (fn_80435908(this) != 0) {
+        if (fn_80435908() != 0) {
             m168 = 1;
             m14C = m144->m824;
             if (lbl_8087F3C0 != 0) {
@@ -549,14 +548,14 @@ void RandomItem::fn_80435684(int state) {
 // ray test are laid out differently).
 // inferred: places the item at a random route point of the current entry that is between half the
 // range and the range from the player and can be seen from it (nonzero when one was found)
-extern "C" int fn_80435908(gmk::RandomItem* item) {
-    item->m154.x = 0.0f;
-    item->m154.y = 0.0f;
-    item->m154.z = 0.0f;
-    if (item->m144 == 0 || lbl_8087F8A0 == 0 || lbl_8087F430 == 0) {
+int gmk::RandomItem::fn_80435908() {
+    this->m154.x = 0.0f;
+    this->m154.y = 0.0f;
+    this->m154.z = 0.0f;
+    if (this->m144 == 0 || lbl_8087F8A0 == 0 || lbl_8087F430 == 0) {
         return 0;
     }
-    RandomTable_unk* table = fn_8021D720(lbl_8087F430->m10D0, item->m144->m04);
+    RandomTable_unk* table = fn_8021D720(lbl_8087F430->m10D0, this->m144->m04);
     if (table == 0) {
         return 0;
     }
@@ -569,11 +568,11 @@ extern "C" int fn_80435908(gmk::RandomItem* item) {
     }
     CharaTask* player = (CharaTask*)lbl_8087F8A0->mHead;
     atn::FixedArray_unk<gs::MovePoint*, 0x200> points;
-    for (unsigned int i = 0; i < item->m144->mPoints.mSize; i++) {
-        gs::MovePoint* point = item->m144->mPoints[i];
+    for (unsigned int i = 0; i < this->m144->mPoints.mSize; i++) {
+        gs::MovePoint* point = this->m144->mPoints[i];
         atn::Vector3 d = point->mPos - player->mPos;
         float distSq = PSVECSquareMag(&d);
-        float range = item->m144->m818;
+        float range = this->m144->m818;
         if (!((0.5f * range) * (0.5f * range) < distSq) || !(distSq < range * range)) {
             continue;
         }
@@ -595,7 +594,7 @@ extern "C" int fn_80435908(gmk::RandomItem* item) {
         }
     }
     if (points.mSize != 0) {
-        item->m154 = points[rand() % points.mSize]->mPos;
+        this->m154 = points[rand() % points.mSize]->mPos;
         return 1;
     }
     return 0;
@@ -603,8 +602,8 @@ extern "C" int fn_80435908(gmk::RandomItem* item) {
 
 // inferred: the item is waiting to be taken (called by GameScene with the gimmick found by
 // GimmickManager::fn_803EEE10; name unknown)
-extern "C" int fn_80435CBC(gmk::RandomItem* item) {
-    if (item->m11C == 2 && item->m168 != 0) {
+int gmk::RandomItem::fn_80435CBC() {
+    if (this->m11C == 2 && this->m168 != 0) {
         return 1;
     }
     return 0;

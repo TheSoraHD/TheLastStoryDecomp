@@ -51,6 +51,8 @@ struct RandomItemDrop_unk {
 // "EFP_ITEM", "EFP_GET". The name is in the DOL (__vt__Q23gmk10RandomItem).
 class RandomItem : public GimmickCommon {
 public:
+    int fn_80435908();
+    int fn_80435CBC();
     RandomItem(atn::Task* parent, int id, int arg);
     static GimmickCommon* fn_80432CF0(atn::Task* parent, int id, int arg); // inferred: factory
     virtual ~RandomItem();
