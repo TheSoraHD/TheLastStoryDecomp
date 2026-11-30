@@ -87,6 +87,7 @@ extern "C" GameSaveChara_unk* fn_803BA0CC(GameSaveFlags_unk* flags, int type, in
 
 #include "game/GameConfig_unk.h"
 #include "atn/SoundManager.h"
+#include "atn/Segment_unk.h"
 extern "C" GameConfig_unk* lbl_8087F0A8;
 
 
@@ -2140,11 +2141,6 @@ void GameScene::fn_803CAED0(GameSceneRoute_unk* out, gs::HideLink_unk* link) {
     out->mToIndex = link->mTo + 1;
 }
 
-// inferred: segment passed to fn_80050A1C
-struct Segment_unk {
-    atn::Vector3 mStart;
-    atn::Vector3 mEnd;
-};
 // inferred: squared distance from a point to a segment; the closest point goes to `out`
 extern "C" float fn_80050A1C(const atn::Vector3* point, const Segment_unk* seg, atn::Vector3* out);
 

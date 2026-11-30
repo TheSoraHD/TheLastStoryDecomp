@@ -1,6 +1,7 @@
 // atn/Frustum_unk.cpp: view frustum of the engine camera (planes, bounds) and the visibility tests of
 // spheres, boxes and segments (file name invented).
 #include "atn/Camera_unk.h"
+#include "atn/Segment_unk.h"
 
 extern "C" unsigned int PSMTXInverse(const Mtx src, Mtx inv);
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
@@ -229,11 +230,6 @@ inline bool Frustum_unk_SegOverlaps(const Frustum_unk* f, const Vector3* seg) {
     return true;
 }
 
-// inferred: segment (name invented)
-struct Segment_unk {
-    Vector3 a;
-    Vector3 b;
-};
 
 // inferred: part of the segment a-b inside the plane (the normals point outwards) (name invented)
 inline bool ClipPlane_unk(const Plane_unk& p, const Vector3& a, const Vector3& b, Vector3* out) {
@@ -278,13 +274,13 @@ extern "C" int fn_80050420(const Frustum_unk* fr, const Vector3* seg, Vector3* o
     int ret = 0;
     for (int i = 0; i < 6; i++) {
         Segment_unk s;
-        if (ClipPlane_unk(fr->mPlanes[i], seg[0], seg[1], &s.a)) {
+        if (ClipPlane_unk(fr->mPlanes[i], seg[0], seg[1], &s.mStart)) {
             ret = 1;
-            if (LengthSq_unk(out[0] - seg[0]) < LengthSq_unk(s.a - seg[0])) {
-                out[0] = s.a;
+            if (LengthSq_unk(out[0] - seg[0]) < LengthSq_unk(s.mStart - seg[0])) {
+                out[0] = s.mStart;
             }
-            if (LengthSq_unk(out[1] - seg[1]) < LengthSq_unk(s.b - seg[1])) {
-                out[1] = s.b;
+            if (LengthSq_unk(out[1] - seg[1]) < LengthSq_unk(s.mEnd - seg[1])) {
+                out[1] = s.mEnd;
             }
         }
     }
