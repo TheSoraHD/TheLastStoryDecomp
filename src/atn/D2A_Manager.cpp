@@ -94,10 +94,7 @@ struct D2A_MsgPiece_unk {
     int mIcon; // 0x0C
 };
 
-// inferred: rectangle of an icon (x, y, w, h, z)
-struct D2A_IconRect_unk {
-    float x, y, w, h, z;
-};
+#include "atn/D2A_IconRect_unk.h"
 
 namespace std {
 // inferred: the pieces are copied one by one when push_back reallocates and the buffer destroys

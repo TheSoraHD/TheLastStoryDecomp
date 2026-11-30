@@ -29,15 +29,7 @@ extern "C" void fn_8046C1C8();
 extern "C" void fn_8046C2D4(atn::Loader* mgr, atn::PfsArchive_unk* archive, atn::LoadCore* core,
                             const char* path, int index);
 
-// inferred: d2anime helpers (see game/MenuCommonTask.cpp)
-struct D2APoint_unk {
-    D2APoint_unk() {}
-    float x;
-    float y;
-    float mScaleX;
-    float mScaleY;
-    float m10;
-};
+#include "atn/D2APoint_unk.h"
 extern "C" atn::LoaderD2A_unk* fn_801F3FF8(atn::Task* parent, const char* path, int loop);
 extern "C" D2APoint_unk fn_801F4E8C(atn::Task* layout, unsigned int hash);
 extern "C" void* fn_801FEC74(void* layout, const char* name);

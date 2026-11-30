@@ -59,15 +59,7 @@ extern "C" void fn_8044441C(Inventory* inv, int id, int num); // inferred: remov
 extern "C" void fn_8044D490(Inventory* inv, int index); // inferred: removes the item at `index`
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
-// inferred: 2D point of a d2anime pane (names invented, as in game/MenuCommonTask.cpp)
-struct D2APoint_unk {
-    D2APoint_unk() {}
-    float x;
-    float y;
-    float mScaleX;
-    float mScaleY;
-    float m10;
-};
+#include "atn/D2APoint_unk.h"
 extern "C" D2APoint_unk fn_801F4E8C(atn::Task* layout, unsigned int hash);
 
 #include "atn/RenderSetting_unk.h"
