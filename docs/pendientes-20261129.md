@@ -99,6 +99,7 @@ Objetivos (se tachan al arreglarse):
 | ab998f2 | `atn::D2A_Outline_unk`: 3 definiciones (D2A_Frame, D2A_Texture, D2A_Window) -> `atn/D2A_Outline_unk.h` | 0 |
 | a1c3dd4 | CharaTask y AutomaticDoor: definicion local de `ModelCamera_unk` -> `atn/ModelCamera_unk.h` (ya la usaba Event/DialogHead) | 0 |
 | 29aa748 | `HitParam_unk` (parametros de fn_8003EA3C): 4 definiciones (CharaTask con constructor, Em201ZanGurgFinal, Em302KrakenMp, EnemyQuarkFirst con `int m00[6]`) -> `game/HitParam_unk.h` (la de CharaTask) | 0 |
+| 21cda5e | Las dos `Color4f_unk` que quedaban: Em309Ghoul (`ToU32` pasa a la inline libre `ColorU32_unk`) y CopyRobotTask (era un agregado: mismo codigo con los constructores); CopyRobotTask fn_801CCE18 99,64 -> 100 por las etiquetas | 0 |
 
 ## Fuera y por que
 
