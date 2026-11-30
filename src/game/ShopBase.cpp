@@ -702,7 +702,7 @@ void ShopBase::fn_805811DC(int id) {
     StatusParam_unk* bonus = 0;
     if (armor != 0) {
         params = armor;
-        if (fn_8020EF4C(armor)) {
+        if (armor->fn_8020EF4C()) {
             bonus = fn_8020ED84(1, armor->mId);
         }
         isWeapon = 0;

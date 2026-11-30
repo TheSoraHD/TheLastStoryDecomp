@@ -10,6 +10,9 @@ extern "C" void* memset(void* dst, int c, unsigned long n);
 
 // inferred: one row of /boot/equip_param.csv (0x10C bytes)
 struct EquipParamEntry_unk : public StatusParam_unk {
+    bool fn_8020EF4C();
+    int fn_8020EF80();
+    bool fn_8020F0AC(int);
     void fn_80212C34(const EquipParamEntry_unk*, int);
     EquipParamEntry_unk()
         : mKind(5), mId(0), mBC(0), mE0(0) {
@@ -38,7 +41,6 @@ extern "C" EquipParamEntry_unk* fn_8020ED84(int kind, int id); // inferred: entr
 extern "C" int fn_8020EE58();                                  // inferred: number of entries
 extern "C" EquipParamEntry_unk* fn_8020EE60(int index);         // inferred: entry by index
 extern "C" int fn_8020EF04(int code);                          // inferred: whether an item code is equipment
-extern "C" bool fn_8020EF4C(EquipParamEntry_unk* entry);
 extern "C" EquipParamEntry_unk* fn_8020EFEC(int code);          // inferred: entry of an item code
 
 #endif

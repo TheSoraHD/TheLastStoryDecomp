@@ -1,5 +1,7 @@
 #ifndef GAME_COSEDITBASE_H
 #define GAME_COSEDITBASE_H
+struct WeaponParamEntry_unk;
+struct EquipParamEntry_unk;
 
 #include "game/NewCampPartsBase.h"
 #include "atn/Camera_unk.h"
@@ -58,7 +60,7 @@ struct CosEditItem_unk {
         mOwner = -1;
         mEnabled = 0;
     }
-    void* mItem;  // 0x00: inferred: protector or equipment entry
+    EquipParamEntry_unk* mItem; // 0x00: inferred: protector or equipment entry
     int mId;      // 0x04: inferred: item id (equipments: the slot)
     int mIndex;   // 0x08: inferred: inventory index (equipments: the item id)
     int mOwner;   // 0x0C: inferred: member that has it equipped (-1: none)
@@ -70,7 +72,7 @@ struct CosEditItem_unk {
 // (its weak copies of std::sort are other ones, 0x801E26B4-0x801E2D68; the swap copies through the stack),
 // given to fn_801CF3C0 (id at 0x04, inventory index at 0x08, negative if none); names invented
 struct CosEditWeaponItem_unk {
-    void* mItem;  // 0x00: inferred: weapon entry
+    WeaponParamEntry_unk* mItem; // 0x00: inferred: weapon entry
     int mId;      // 0x04: inferred: item id
     int mIndex;   // 0x08: inferred: inventory index
     int mOwner;   // 0x0C: inferred: member that has it equipped (-1: none)
@@ -116,8 +118,8 @@ public:
         mLoadCount++;
     }
     int fn_801CF3C0(int member, CharaTask* chara, CosEditWeaponItem_unk* item, int slot, int add, int remove);
-    void* fn_801CFA5C(int member, int slot);
-    void* fn_801CFAA8(int member, int slot);
+    WeaponParamEntry_unk* fn_801CFA5C(int member, int slot);
+    EquipParamEntry_unk* fn_801CFAA8(int member, int slot);
 
     CostumeEditChara* mChara[3];  // 0xD4: inferred: selected, next and previous members
     float mE0;                    // inferred: target rotation

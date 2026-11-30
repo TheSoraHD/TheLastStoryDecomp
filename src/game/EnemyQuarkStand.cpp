@@ -1,4 +1,6 @@
 #include "game/GameConfig_unk.h"
+#include "db/WeaponParam_unk.h"
+#include "db/EquipParam_unk.h"
 #include "atn/ColliManager_unk.h"
 #include "atn/ColliBase.h"
 #include "atn/EffectManager.h"
@@ -102,10 +104,6 @@ extern "C" double tan(double x);
 extern "C" double atan(double x);
 #include "atn/Xsca_unk.h"
 // inferred: item manager (Inventory::instance_, as in gmk/RandomMerchant.cpp) and the equipment slots of a player
-extern "C" void* fn_80206B14(int arg, int item); // inferred: weapon data
-extern "C" int fn_80206BE4(void* item); // inferred: item id
-extern "C" void* fn_8020ED84(int slot, int item); // inferred: armor data
-extern "C" int fn_8020EF80(void* item); // inferred: item id
 // inferred: weak copy of an accessor of game/EnemyQuarkSecond (bit 31 of the word at 8 of a model
 // part); name kept
 
@@ -2157,15 +2155,15 @@ void EnemyQuarkStand::fn_80351AB8(CharaTask* chara, int kind) {
     Inventory::EquipSlot_unk* slots = Inventory::instance_->GetEquip_unk(2)->mProtectors;
     Inventory::EquipSlot_unk* weapon = slots;
     for (int i = 0; i < 2; i++, weapon++) {
-        void* data = fn_80206B14(0, weapon[4].mId);
+        WeaponParamEntry_unk* data = fn_80206B14(0, weapon[4].mId);
         if (data != 0) {
-            Inventory::instance_->AddItem(fn_80206BE4(data), 1, 1, 0, 0, 1, 0);
+            Inventory::instance_->AddItem(data->fn_80206BE4(), 1, 1, 0, 0, 1, 0);
         }
     }
     for (int i = 0; i < 2; i++, slots++) {
-        void* data = fn_8020ED84(i, slots->mId);
+        EquipParamEntry_unk* data = fn_8020ED84(i, slots->mId);
         if (data != 0) {
-            Inventory::instance_->AddItem(fn_8020EF80(data), 1, 1, 0, 0, 1, 0);
+            Inventory::instance_->AddItem(data->fn_8020EF80(), 1, 1, 0, 0, 1, 0);
         }
     }
 }

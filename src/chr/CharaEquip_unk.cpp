@@ -67,7 +67,7 @@ CharaEquip_unk::CharaEquip_unk(int slot, int id, int color, ::CharaTask* chara, 
         name = sBaseModels[m000];
         m424 = 0;
     }
-    if (fn_8020EF4C((EquipParamEntry_unk*)m414)) {
+    if (((EquipParamEntry_unk*)m414)->fn_8020EF4C()) {
         if (slot != 0) {
             m010 = 1;
         } else {
@@ -395,11 +395,11 @@ void CharaEquip_unk::fn_80565568() {
             model->fn_80093D98((prefix + m430->mBaseHides[i].mName.c_str()).c_str(), show);
         }
         if (fn_80219558(m40C->m50) == 0) {
-            model->fn_8009373C("op_hane", !fn_8020EF4C((EquipParamEntry_unk*)m414));
+            model->fn_8009373C("op_hane", !((EquipParamEntry_unk*)m414)->fn_8020EF4C());
         }
         if (fn_80219558(m40C->m50) == 1) {
-            model->fn_8009373C("op_necklace01", !fn_8020EF4C((EquipParamEntry_unk*)m414));
-            model->fn_8009373C("op_necklace02", !fn_8020EF4C((EquipParamEntry_unk*)m414));
+            model->fn_8009373C("op_necklace01", !((EquipParamEntry_unk*)m414)->fn_8020EF4C());
+            model->fn_8009373C("op_necklace02", !((EquipParamEntry_unk*)m414)->fn_8020EF4C());
         }
     }
 }

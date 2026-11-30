@@ -1,4 +1,5 @@
 #include "db/CharaIdTable_unk.h"
+#include "db/EquipParam_unk.h"
 #include "db/BulletParam_unk.h"
 #include "atn/LH_MotionSet.h"
 #include "gmk/Ocean.h"
@@ -6109,7 +6110,6 @@ void CharaTask::fn_8014EF48() {
 }
 
 extern "C" int fn_804EB750(MP::Manager2* arena, CharaTask* chara, int index); // inferred: part id in the arena
-extern "C" int fn_80206BE4(void* item); // inferred: item id of a weapon
 struct ItemParamEntry_unk;
 extern "C" ItemParamEntry_unk* fn_80211480(int id); // inferred: item data (db/ItemParam_unk.h)
 // inferred: creates a part (returns 0 on failure)
@@ -6122,7 +6122,7 @@ void CharaTask::fn_8014F2B4(int a, int b, int index) {
             int id = fn_804EB750(lbl_8087F610, this, index);
             if (id >= 0) {
                 if (id >= 1000 && fn_80206B14(0, id) == 0) {
-                    (fn_80211480(fn_80206BE4(fn_80206B14(0, id % 1000))))->fn_80211940(id / 1000);
+                    (fn_80211480((fn_80206B14(0, id % 1000))->fn_80206BE4()))->fn_80211940(id / 1000);
                 }
                 b = id;
             }
@@ -6321,7 +6321,6 @@ void CharaTask::fn_8014FD30() {
 extern "C" PPEquip_unk* fn_804EB650(MP::Manager2* arena, CharaTask* chara, int slot); // inferred: equipment of an arena character
 struct EquipParamEntry_unk; // db/EquipParam_unk.h
 extern "C" EquipParamEntry_unk* fn_8020ED84(int kind, int id);
-extern "C" int fn_8020EF80(void* item); // inferred: item id of an equipment
 
 // inferred: deletes the object and clears the pointer (name invented)
 inline void SafeDelete_unk(chr::CharaEquip_unk*& p) {
@@ -6344,7 +6343,7 @@ void CharaTask::fn_8014FF9C(int slot, int id, int arg) {
                 PPEquip_unk* equip = fn_804EB650(lbl_8087F610, this, slot);
                 id = equip->m00;
                 if (id >= 1000 && fn_8020ED84(slot, id) == 0) {
-                    (fn_80211480(fn_8020EF80(fn_8020ED84(slot, id % 1000))))->fn_80211940(id / 1000);
+                    (fn_80211480((fn_8020ED84(slot, id % 1000))->fn_8020EF80()))->fn_80211940(id / 1000);
                 }
                 index = 0;
                 if (equip->m04.mOn) {

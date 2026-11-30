@@ -449,7 +449,7 @@ void EquipParamEntry_unk::fn_80212C34(const EquipParamEntry_unk* base, int level
     *this = *orig;
     int bonus = level * 30;
     this->mId = orig->mId + level * 1000;
-    if (fn_8020EF4C(orig)) {
+    if (orig->fn_8020EF4C()) {
         bonus += level * 30;
     }
     float sum = orig->m08 + orig->m0C;

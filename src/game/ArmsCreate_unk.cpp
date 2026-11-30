@@ -4,8 +4,8 @@
 #include "game/Gun.h"
 #include "game/Sword.h"
 #include "atn/Memory.h"
+#include "db/WeaponParam_unk.h"
 
-extern "C" void* fn_80206B14(int arg, int item); // inferred: equipment data
 
 // inferred: creates the weapon of `kind` (0 sword, 1 and 2 guns); null when the equipment data of the
 // first kinds is missing

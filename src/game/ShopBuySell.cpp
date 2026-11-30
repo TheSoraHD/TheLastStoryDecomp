@@ -47,7 +47,6 @@ inline ShopLayout_unk* CreateLayout_unk(atn::Task* parent, const char* path) {
     return D2A_TaskInstance32_unk::Create(parent, path);
 }
 
-extern "C" int fn_80206D18(WeaponParamEntry_unk* weapon, int member, int hand); // inferred: can be equipped
 extern "C" int fn_80219544(int member); // inferred: character id
 extern "C" GameTask* lbl_8087F430;
 extern "C" void fn_804A39EC(ShopD2A_unk* anime, int arg1, int repeat, float frame, float speed);
@@ -540,7 +539,7 @@ void ShopBuySell::fn_805866F4(int id, int member, int slot) {
     memset(diff, 0, sizeof(diff));
     if (fn_80206B9C(id)) {
         WeaponParamEntry_unk* weapon = fn_80206C50(id);
-        if (weapon != 0 && fn_80206D18(weapon, member, weapon->mKind == 1)) {
+        if (weapon != 0 && weapon->fn_80206D18(member, weapon->mKind == 1)) {
             SetPaneFloat_unk(&anime->mData.m10, "cantEquip", 0.0f);
             now = fn_80206B14(weapon->mKind, equip->mWeapons[weapon->mKind == 1].mId);
             next = weapon;
@@ -569,7 +568,7 @@ void ShopBuySell::fn_805866F4(int id, int member, int slot) {
             show = 1;
             int cur = equip->mProtectors[part].mId;
             now = fn_8020ED84(part, cur);
-            if (fn_8020EF4C((EquipParamEntry_unk*)now) && cur >= 1000) {
+            if (((EquipParamEntry_unk*)now)->fn_8020EF4C() && cur >= 1000) {
                 EquipParamEntry_unk* a = fn_8020ED84(0, cur);
                 EquipParamEntry_unk* b = fn_8020ED84(0, cur % 1000);
                 if (a != 0 && b != 0) {

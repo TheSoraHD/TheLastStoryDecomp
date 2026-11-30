@@ -24,8 +24,6 @@ extern "C" const char* fn_8020BD78(int index); // inferred: name of an effect pa
 extern "C" const char* fn_8020BDAC(int index); // inferred: name of an inverted palette
 
 extern "C" int fn_8021150C(int code); // inferred: index of an item code in the bag
-extern "C" int fn_80206BE4(WeaponParamEntry_unk* weapon); // inferred: item code of a weapon
-extern "C" int fn_8020EF80(EquipParamEntry_unk* equip);   // inferred: item code of a protector
 
 
 extern "C" GameTask* lbl_8087F430;
@@ -469,7 +467,7 @@ int Inventory::fn_80444564(int code) {
                 if (c == 0 && w == 1) {
                     weapon = fn_80206B14(1, equip->mWeapons[w].mId);
                 }
-                if (weapon && code == fn_80206BE4(weapon)) {
+                if (weapon && code == weapon->fn_80206BE4()) {
                     count++;
                 }
             }
@@ -480,7 +478,7 @@ int Inventory::fn_80444564(int code) {
             equip = &Inventory::Order()->mEquip[c];
             for (int p = 0; p < 2; p++) {
                 EquipParamEntry_unk* protector = fn_8020ED84(p, equip->mProtectors[p].mId);
-                if (protector && code == fn_8020EF80(protector)) {
+                if (protector && code == protector->fn_8020EF80()) {
                     count++;
                 }
             }
@@ -920,9 +918,9 @@ int Inventory::fn_80445F44(ItemCandidates_unk* list, int code, int count, int ar
             if (fn_80448B80(weapon->mF4.c_str(), weapon->m104.c_str()) == 0) {
                 continue;
             }
-            if (IsRareHere_unk(fn_80206BE4(weapon)) &&
+            if (IsRareHere_unk(weapon->fn_80206BE4()) &&
                 !(weapon->mKind == 0 && weapon->mId >= 617 && weapon->mId <= 620)) {
-                int have = fn_80444564(fn_80206BE4(weapon));
+                int have = fn_80444564(weapon->fn_80206BE4());
                 int max = 2;
                 if (weapon->mKind == 0 && weapon->mId >= 434 && weapon->mId <= 461) {
                     max = 1;
@@ -932,7 +930,7 @@ int Inventory::fn_80445F44(ItemCandidates_unk* list, int code, int count, int ar
                     continue;
                 }
             }
-            int c = fn_80206BE4(weapon);
+            int c = weapon->fn_80206BE4();
             if (list->size() < 0x180) {
                 list->push_back(ItemCandidate_unk(c, 1, 10, weapon));
             }
@@ -984,7 +982,7 @@ int Inventory::fn_80445F44(ItemCandidates_unk* list, int code, int count, int ar
                 ok = false;
             }
             if (ok && fn_80448B80(equip->mC0.c_str(), equip->mD0.c_str()) != 0) {
-                int c = fn_8020EF80(equip);
+                int c = equip->fn_8020EF80();
                 if (list->size() < 0x180) {
                     list->push_back(ItemCandidate_unk(c, 1, 10, equip));
                 }

@@ -40,8 +40,6 @@ extern "C" int lbl_8087DD64;                   // inferred: format of the loaded
 extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" PlayerManager* lbl_8087F8A0;
 extern "C" int fn_8021150C(int code);                     // inferred: index of an item code in the bag
-extern "C" int fn_80206BE4(WeaponParamEntry_unk* weapon);  // inferred: item code of a weapon
-extern "C" int fn_8020EF80(EquipParamEntry_unk* equip);    // inferred: item code of a protector
 
 // inferred: inline members of include/game/GameSaveData.h (defined here so that the units that include
 // the header keep their label numbering)
@@ -878,11 +876,11 @@ void GameSaveInventory_unk::fn_803BC2D4() {
         for (int j = 0; j < 4; j++) {
             int id = mEquips[i].mProtectors[j].mId;
             if (id >= 1000 && fn_8020ED84(j, id) == 0) {
-                (fn_80211480(fn_8020EF80(fn_8020ED84(j, id % 1000))))->fn_80211940(mEquips[i].mProtectors[j].mId / 1000);
+                (fn_80211480((fn_8020ED84(j, id % 1000))->fn_8020EF80()))->fn_80211940(mEquips[i].mProtectors[j].mId / 1000);
             }
             id = weapons[j].mId;
             if (id >= 1000 && fn_80206B14(0, id) == 0) {
-                (fn_80211480(fn_80206BE4(fn_80206B14(0, id % 1000))))->fn_80211940(weapons[j].mId / 1000);
+                (fn_80211480((fn_80206B14(0, id % 1000))->fn_80206BE4()))->fn_80211940(weapons[j].mId / 1000);
             }
         }
     }
@@ -974,7 +972,7 @@ int GameSaveInventory_unk::fn_803BD49C(int code) const {
                 if (c == 0 && w == 1) {
                     weapon = fn_80206B14(1, equips[c].mWeapons[w].mId);
                 }
-                if (weapon && code == fn_80206BE4(weapon) % 1000000) {
+                if (weapon && code == weapon->fn_80206BE4() % 1000000) {
                     count++;
                 }
             }
@@ -985,7 +983,7 @@ int GameSaveInventory_unk::fn_803BD49C(int code) const {
         for (int c = 0; c < 7; c++) {
             for (int p = 0; p < 2; p++) {
                 EquipParamEntry_unk* equip = fn_8020ED84(p, equips[c].mProtectors[p].mId);
-                if (equip && code == fn_8020EF80(equip)) {
+                if (equip && code == equip->fn_8020EF80()) {
                     count++;
                 }
             }

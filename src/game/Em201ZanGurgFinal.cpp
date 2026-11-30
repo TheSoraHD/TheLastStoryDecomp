@@ -62,7 +62,6 @@ extern "C" HitParam_unk lbl_807C6B90; // inferred: default parameters
 extern "C" void fn_8003EA3C(DamageResult_unk* result, HitInfo_unk* data, CharaTask* attacker, CharaTask* owner,
                             unsigned int flags, const HitParam_unk* param, int arg, int arg2);
 // inferred: item manager (Inventory::instance_)
-extern "C" int fn_80206BE4(void* item); // inferred: item id
 extern "C" int fn_80219558(int id); // inferred: party member kind of a character id
 
 // inferred: small inline helpers whose weak copies are emitted in this file (other files call them by these
@@ -1013,7 +1012,7 @@ void Em201ZanGurgFinal::vf40(HitMsg_unk* msg) {
                 PlayerTask* player = fn_8000D9E8()->GetHead_unk();
                 if (player != 0 && *fn_80266FB4(player->fn_80266FA4(), 0) == m1628 &&
                     m1624 != 0) {
-                    Inventory::Order()->AddItem(fn_80206BE4(fn_80266FAC(m1624)), 1, 1, 0, 0, 1, 0);
+                    Inventory::Order()->AddItem(((WeaponParamEntry_unk*)fn_80266FAC(m1624))->fn_80206BE4(), 1, 1, 0, 0, 1, 0);
                 }
             }
             m163C = 1;

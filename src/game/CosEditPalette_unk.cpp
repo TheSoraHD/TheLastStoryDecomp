@@ -35,7 +35,6 @@ extern "C" void fn_804A4494(int* cursor, int* top, int count, int page, int a, i
 class GameTask;
 extern "C" GameTask* lbl_8087F430; // inferred: field
 extern "C" int fn_80219558(int id); // inferred: party member of a character id
-extern "C" int fn_8020EF80(EquipParamEntry_unk* entry); // inferred: item id of an equipment entry
 
 // Layout of the palettes: atn::D2A_TaskInstanceBase<32, 8> (atn/D2A_TaskInstanceC.h). The
 // rectangle is passed by reference (the same local twice without a copy) and the UV by value.
@@ -104,7 +103,7 @@ void CosEditProtector::fn_801D54C0() {
         case 5:
         case 6:
         case 7:
-            if (fn_8020EF4C(fn_8020ED84(0, equip->mProtectors[0].mId))) {
+            if ((fn_8020ED84(0, equip->mProtectors[0].mId))->fn_8020EF4C()) {
                 MenuCommonTask::sInstance->ShowWarning_unk(0x105);
                 fn_80117228(0xB);
                 return;
@@ -116,7 +115,7 @@ void CosEditProtector::fn_801D54C0() {
             vf34(9);
             break;
         case 9:
-            if (fn_8020EF4C(fn_8020ED84(0, equip->mProtectors[0].mId))) {
+            if ((fn_8020ED84(0, equip->mProtectors[0].mId))->fn_8020EF4C()) {
                 MenuCommonTask::sInstance->ShowWarning_unk(0x105);
                 fn_80117228(0xB);
                 return;
@@ -132,7 +131,7 @@ void CosEditProtector::fn_801D54C0() {
             }
             break;
         case 10:
-            if (fn_8020EF4C(fn_8020ED84(0, equip->mProtectors[0].mId))) {
+            if ((fn_8020ED84(0, equip->mProtectors[0].mId))->fn_8020EF4C()) {
                 MenuCommonTask::sInstance->ShowWarning_unk(0x105);
                 fn_80117228(0xB);
                 return;
@@ -146,7 +145,7 @@ void CosEditProtector::fn_801D54C0() {
             vf34(10);
             break;
         case 11:
-            if (fn_8020EF4C(fn_8020ED84(0, equip->mProtectors[0].mId))) {
+            if ((fn_8020ED84(0, equip->mProtectors[0].mId))->fn_8020EF4C()) {
                 MenuCommonTask::sInstance->ShowWarning_unk(0x105);
                 fn_80117228(0xB);
                 return;
@@ -154,7 +153,7 @@ void CosEditProtector::fn_801D54C0() {
             vf34(6);
             break;
         case 12:
-            if (fn_8020EF4C(fn_8020ED84(0, equip->mProtectors[0].mId))) {
+            if ((fn_8020ED84(0, equip->mProtectors[0].mId))->fn_8020EF4C()) {
                 MenuCommonTask::sInstance->ShowWarning_unk(0x105);
                 fn_80117228(0xB);
                 return;
@@ -229,7 +228,7 @@ void CosEditProtector::fn_801D5AB0() {
         void* pad = lbl_8087EF70;
         if (fn_800A555C(pad, 0, 4)) {
             CostumeEditChara* sel = fn_801CF334();
-            if (fn_8020EF4C(fn_8020ED84(0, Inventory::instance_->mEquip[sel->mFace].mProtectors[0].mId))) {
+            if ((fn_8020ED84(0, Inventory::instance_->mEquip[sel->mFace].mProtectors[0].mId))->fn_8020EF4C()) {
                 MenuCommonTask::sInstance->ShowWarning_unk(0x105);
                 fn_80117228(0xB);
             } else if (m1BB0 == 1) {
@@ -305,7 +304,7 @@ void CosEditProtector::fn_801D5F04() {
         void* pad = lbl_8087EF70;
         if (fn_800A555C(pad, 0, 4)) {
             CostumeEditChara* sel = fn_801CF334();
-            if (fn_8020EF4C(fn_8020ED84(0, Inventory::instance_->mEquip[sel->mFace].mProtectors[0].mId))) {
+            if ((fn_8020ED84(0, Inventory::instance_->mEquip[sel->mFace].mProtectors[0].mId))->fn_8020EF4C()) {
                 MenuCommonTask::sInstance->ShowWarning_unk(0x105);
                 fn_80117228(0xB);
             } else {
@@ -625,7 +624,7 @@ void CosEditProtector::fn_801D6C1C(int cursor) {
             } else if (slot == 3) {
                 slot = 1;
             }
-            int icon = (Inventory::instance_)->fn_80444B64(fn_8020EF80((EquipParamEntry_unk*)fn_801CFAA8(member, slot)));
+            int icon = (Inventory::instance_)->fn_80444B64(((EquipParamEntry_unk*)fn_801CFAA8(member, slot))->fn_8020EF80());
             CosEditUV_unk uv;
             uv = (Inventory::instance_)->fn_80444C50(icon);
             SetUV_unk("iconUv01", item, uv);

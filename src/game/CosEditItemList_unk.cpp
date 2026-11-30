@@ -38,8 +38,6 @@ extern "C" GameTask* lbl_8087F430;                            // inferred: field
 // inferred: not used by this file (only its __sinit is left; as game/CosEditPalette_unk.cpp)
 static atn::Vector3 sHidePos(0.0f, -600.0f, 0.0f);
 
-extern "C" int fn_80206BE4(void* item);                  // inferred: item id of a protector
-extern "C" int fn_8020EF80(void* entry);                 // inferred: item id of an equipment entry
 
 // inferred: state 0, the top page: four slots (two protectors, two equipments) and the costume
 // page; A opens the list of the slot, B closes the menu
@@ -49,9 +47,9 @@ void CosEditProtector::fn_801D80BC() {
     case 0:
     case 1: {
         int slot = m1B98 != 0;
-        void* item = fn_801CFA5C(fn_801CF334()->mFace, slot);
+        WeaponParamEntry_unk* item = fn_801CFA5C(fn_801CF334()->mFace, slot);
         mSelect->fn_801E7D78(item, 1);
-        ItemParamEntry_unk* data = fn_80211480(fn_80206BE4(item));
+        ItemParamEntry_unk* data = fn_80211480(item->fn_80206BE4());
         if (data != 0) {
             MenuCommonTask::sInstance->fn_804A3C24(data->mText, 0);
         }
@@ -65,9 +63,9 @@ void CosEditProtector::fn_801D80BC() {
         } else {
             slot = 1;
         }
-        void* entry = fn_801CFAA8(fn_801CF334()->mFace, slot);
+        EquipParamEntry_unk* entry = fn_801CFAA8(fn_801CF334()->mFace, slot);
         mSelect->fn_801E7EA8(entry, 1);
-        ItemParamEntry_unk* data = fn_80211480(fn_8020EF80(entry));
+        ItemParamEntry_unk* data = fn_80211480(entry->fn_8020EF80());
         if (data != 0) {
             MenuCommonTask::sInstance->fn_804A3C24(data->mText, 0);
         }
@@ -96,7 +94,7 @@ void CosEditProtector::fn_801D80BC() {
                 slot = 0;
             }
             int member = fn_801CF334()->mFace;
-            void* item = fn_801CFA5C(member, slot);
+            WeaponParamEntry_unk* item = fn_801CFA5C(member, slot);
             fn_801E07A4(member, slot);
             if (mB4C.size() != 0) {
                 if (item == 0) {
@@ -125,7 +123,7 @@ void CosEditProtector::fn_801D80BC() {
         default: {
             CostumeEditChara* sel = fn_801CF334();
             Inventory::Equip_unk* equip = &Inventory::instance_->mEquip[sel->mFace];
-            if (m1B98 == 3 && fn_8020EF4C(fn_8020ED84(0, equip->mProtectors[0].mId))) {
+            if (m1B98 == 3 && (fn_8020ED84(0, equip->mProtectors[0].mId))->fn_8020EF4C()) {
                 fn_80117228(0xB);
                 break;
             }
@@ -167,7 +165,7 @@ void CosEditProtector::fn_801D8560() {
         CosEditItem_unk* e = &mB34[m1E4][m80];
         if (e != 0) {
             mSelect->fn_801E7EA8(e->mItem, 1);
-            ItemParamEntry_unk* data = fn_80211480(fn_8020EF80(e->mItem));
+            ItemParamEntry_unk* data = fn_80211480(e->mItem->fn_8020EF80());
             if (data != 0) {
                 MenuCommonTask::sInstance->fn_804A3C24(data->mText, 0);
             }
@@ -187,21 +185,21 @@ void CosEditProtector::fn_801D8560() {
                 return;
             }
             Inventory::Equip_unk* equip = &Inventory::instance_->mEquip[member];
-            if (m1E4 == 1 && fn_8020EF4C(fn_8020ED84(0, equip->mProtectors[0].mId))) {
+            if (m1E4 == 1 && (fn_8020ED84(0, equip->mProtectors[0].mId))->fn_8020EF4C()) {
                 MenuCommonTask::sInstance->fn_804A4294(lbl_8087F1E4->Get_unk(0x375));
                 fn_80117228(0xB);
                 return;
             }
             int ok;
             if (e->mOwner >= 0) {
-                void* cur = fn_801CFAA8(member, m1E4);
+                EquipParamEntry_unk* cur = fn_801CFAA8(member, m1E4);
                 if (e->mEnabled == 0) {
                     fn_80117228(0xB);
                     CharaIdEntry_unk* info = fn_8020924C(e->mOwner);
                     const wchar_t* format = lbl_8087F1E4->Get_unk(0x225);
                     wchar_t text[0x100];
                     fn_800DD3FC(text, format, info->mName,
-                                fn_80211480(fn_8020EF80(cur))->mName);
+                                fn_80211480(cur->fn_8020EF80())->mName);
                     MenuCommonTask::sInstance->fn_804A4300(text);
                     return;
                 }
@@ -215,7 +213,7 @@ void CosEditProtector::fn_801D8560() {
                 back.mIndex = own->mProtectors[m1E4].mId;
                 back.mOwner = -1;
                 back.mEnabled = 1;
-                if (fn_8020EF4C((EquipParamEntry_unk*)cur)) {
+                if (((EquipParamEntry_unk*)cur)->fn_8020EF4C()) {
                     fn_801DC42C(other, otherChara, &back, 0, 0);
                     ok = fn_801DC42C(member, chara, e, 0, 0);
                 } else {
@@ -307,9 +305,9 @@ void CosEditProtector::fn_801D8560() {
 void CosEditProtector::fn_801D8CC4() {
     if (mB4C.size() != 0 && m80 < (int)mB4C.size()) {
         CosEditWeaponItem_unk* e = &mB4C[m80];
-        void* item = fn_80206C50(e->mId);
+        WeaponParamEntry_unk* item = fn_80206C50(e->mId);
         mSelect->fn_801E7D78(item, e->mIndex < 0);
-        ItemParamEntry_unk* data = fn_80211480(fn_80206BE4(item));
+        ItemParamEntry_unk* data = fn_80211480(item->fn_80206BE4());
         if (data != 0) {
             MenuCommonTask::sInstance->fn_804A3C24(data->mText, 0);
         }
@@ -327,7 +325,7 @@ void CosEditProtector::fn_801D8CC4() {
             CosEditWeaponItem_unk* e = &mB4C[m80];
             int ok;
             if (e->mOwner >= 0) {
-                void* cur = fn_801CFA5C(member, m1E4);
+                WeaponParamEntry_unk* cur = fn_801CFA5C(member, m1E4);
                 if (e->mEnabled == 0) {
                     fn_80117228(0xB);
                     if (fn_801D5420(fn_80219558(e->mOwner), e->m14) == 0) {
@@ -338,7 +336,7 @@ void CosEditProtector::fn_801D8CC4() {
                     const wchar_t* format = lbl_8087F1E4->Get_unk(0x225);
                     wchar_t text[0x100];
                     fn_800DD3FC(text, format, info->mName,
-                                (fn_80211480(fn_80206BE4(cur)))->mName);
+                                (fn_80211480(cur->fn_80206BE4()))->mName);
                     MenuCommonTask::sInstance->fn_804A4300(text);
                     return;
                 }
@@ -346,7 +344,7 @@ void CosEditProtector::fn_801D8CC4() {
                 CharaTask* otherChara = (CharaTask*)((NewCampTask*)m48)->fn_80530384(other).m04;
                 CosEditWeaponItem_unk back;
                 back.mItem = cur;
-                back.mId = fn_80206BE4(cur);
+                back.mId = cur->fn_80206BE4();
                 back.mIndex = -1;
                 back.mOwner = -1;
                 back.mEnabled = 1;
@@ -438,13 +436,12 @@ void CosEditProtector::fn_801D9388() {
     }
     fn_801DC42C(member, chara, fn_801DCE88(member, 0, 1), 1, 1);
     Inventory::Equip_unk* equip = &Inventory::instance_->mEquip[member];
-    if (!fn_8020EF4C(fn_8020ED84(0, equip->mProtectors[0].mId))) {
+    if (!(fn_8020ED84(0, equip->mProtectors[0].mId))->fn_8020EF4C()) {
         fn_801DC42C(member, chara, fn_801DCE88(member, 1, 1), 1, 1);
     }
     vf34(0);
 }
 
-extern "C" bool fn_8020F0AC(EquipParamEntry_unk* entry, int member); // inferred: whether the member can wear it
 extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
 
 typedef MslIter_unk<CosEditItem_unk> CosEditItemIter_unk;
@@ -518,10 +515,10 @@ struct CosEditEquipLess_unk {
             }
             return false;
         }
-        ItemParamEntry_unk* na = fn_80211480(fn_8020EF80(a.mItem));
+        ItemParamEntry_unk* na = fn_80211480(a.mItem->fn_8020EF80());
         COSEDIT_ASSERT_UNK(na != 0);
         COSEDIT_ASSERT_UNK(na->mName != 0);
-        ItemParamEntry_unk* nb = fn_80211480(fn_8020EF80(b.mItem));
+        ItemParamEntry_unk* nb = fn_80211480(b.mItem->fn_8020EF80());
         COSEDIT_ASSERT_UNK(nb != 0);
         COSEDIT_ASSERT_UNK(nb->mName != 0);
         wchar_t sa[64];
@@ -571,8 +568,8 @@ struct CosEditArmourLess_unk {
         float vb = ((EquipParamEntry_unk*)b.mItem)->m08;
         float va = ((EquipParamEntry_unk*)a.mItem)->m08;
         if ((float)__fabs(va - vb) < 1.1920929e-7f) {
-            ItemParamEntry_unk* na = fn_80211480(fn_8020EF80(a.mItem));
-            ItemParamEntry_unk* nb = fn_80211480(fn_8020EF80(b.mItem));
+            ItemParamEntry_unk* na = fn_80211480(a.mItem->fn_8020EF80());
+            ItemParamEntry_unk* nb = fn_80211480(b.mItem->fn_8020EF80());
             return wcscmp(na->mName, nb->mName) < 0;
         }
         return va > vb;
@@ -592,8 +589,8 @@ struct CosEditRobeLess_unk {
         float vb = ((EquipParamEntry_unk*)b.mItem)->m0C;
         float va = ((EquipParamEntry_unk*)a.mItem)->m0C;
         if ((float)__fabs(va - vb) < 1.1920929e-7f) {
-            ItemParamEntry_unk* na = fn_80211480(fn_8020EF80(a.mItem));
-            ItemParamEntry_unk* nb = fn_80211480(fn_8020EF80(b.mItem));
+            ItemParamEntry_unk* na = fn_80211480(a.mItem->fn_8020EF80());
+            ItemParamEntry_unk* nb = fn_80211480(b.mItem->fn_8020EF80());
             return wcscmp(na->mName, nb->mName) < 0;
         }
         return va > vb;
@@ -629,7 +626,7 @@ void CosEditProtector::fn_801D94D0() {
                     continue;
                 }
                 if (fn_801D5420(pair->mId, slot)) {
-                    int id = fn_80206BE4(fn_801CFA5C(pair->mId, slot));
+                    int id = (fn_801CFA5C(pair->mId, slot))->fn_80206BE4();
                     if (id > 0) {
                         Inventory::Order()->AddItem(id, 1, 1, 0, 0, 0, 0);
                         equip->mWeapons[slot].mId = -1;
@@ -637,7 +634,7 @@ void CosEditProtector::fn_801D94D0() {
                 }
             }
             for (int slot = 0; slot < 2; slot++) {
-                int id = fn_8020EF80(fn_801CFAA8(pair->mId, slot));
+                int id = (fn_801CFAA8(pair->mId, slot))->fn_8020EF80();
                 if (id > 0) {
                     Inventory::Order()->AddItem(id, 1, 1, 0, 0, 0, 0);
                     equip->mProtectors[slot].mId = -1;
@@ -704,7 +701,7 @@ void CosEditProtector::fn_801D94D0() {
             }
             std::vector<CosEditItem_unk>* list = 0;
             if (entry->mKind == 0) {
-                if (fn_8020EF4C(entry)) {
+                if (entry->fn_8020EF4C()) {
                     if (entry->mA8 == 8) {
                         list = &m1C9C;
                     } else {
@@ -835,7 +832,7 @@ void CosEditProtector::fn_801D94D0() {
         fn_801DCF60(member, chara, 1, 0);
     }
     fn_801DC42C(member, chara, fn_801DCE88(member, 0, 0), 0, 1);
-    if (!fn_8020EF4C(fn_8020ED84(0, Inventory::Order()->mEquip[member].mProtectors[0].mId))) {
+    if (!(fn_8020ED84(0, Inventory::Order()->mEquip[member].mProtectors[0].mId))->fn_8020EF4C()) {
         fn_801DC42C(member, chara, fn_801DCE88(member, 1, 0), 0, 1);
     }
     m1C54.push_back(pair);
@@ -862,11 +859,11 @@ int CosEditProtector::fn_801DC42C(int member, CharaTask* chara, CosEditItem_unk*
             return 0;
         }
         int wasFull = 0;
-        if (slot == 0 && fn_8020EF4C(fn_8020ED84(0, equip->mProtectors[0].mId))) {
+        if (slot == 0 && (fn_8020ED84(0, equip->mProtectors[0].mId))->fn_8020EF4C()) {
             wasFull = 1;
         }
         int isFull = 0;
-        if (slot == 0 && fn_8020EF4C(fn_8020ED84(0, e->mIndex))) {
+        if (slot == 0 && (fn_8020ED84(0, e->mIndex))->fn_8020EF4C()) {
             isFull = 1;
         }
         fn_801DC8C8(member, slot, e->mIndex);
@@ -880,10 +877,10 @@ int CosEditProtector::fn_801DC42C(int member, CharaTask* chara, CosEditItem_unk*
             fn_801DC8C8(member, 3, e->mIndex);
         }
         if (a) {
-            Inventory::instance_->AddItem(fn_8020EF80(fn_801CFAA8(member, slot)), 1, 1, 0, 0, 0, 0);
+            Inventory::instance_->AddItem((fn_801CFAA8(member, slot))->fn_8020EF80(), 1, 1, 0, 0, 0, 0);
         }
         if (!wasFull && isFull) {
-            Inventory::instance_->AddItem(fn_8020EF80(fn_801CFAA8(member, 1)), 1, 1, 0, 0, 0, 0);
+            Inventory::instance_->AddItem((fn_801CFAA8(member, 1))->fn_8020EF80(), 1, 1, 0, 0, 0, 0);
         }
         int base = member * 4;
         Inventory::instance_->fn_8044D0DC(slot, e->mIndex, slot + base, member);
@@ -897,7 +894,7 @@ int CosEditProtector::fn_801DC42C(int member, CharaTask* chara, CosEditItem_unk*
             Inventory::instance_->fn_8044D0DC(3, e->mIndex, base + 3, member);
         }
         if (b) {
-            (Inventory::instance_)->fn_8044441C(fn_8020EF80(fn_8020ED84(slot, e->mIndex)), 1);
+            (Inventory::instance_)->fn_8044441C((fn_8020ED84(slot, e->mIndex))->fn_8020EF80(), 1);
         }
         CharaStatus* status = Inventory::instance_->GetPlayerStatusInfo(member);
         fn_801CEA98(member, chara, slot, e->mIndex, -1, 0, isFull ? 0 : status->fn_801347C8(slot), 0xE);
@@ -1132,7 +1129,7 @@ extern "C" void* fn_80218BC4(int member); // inferred: protector priorities of a
 // (a: from the protector it wears)
 CosEditWeaponItem_unk* CosEditProtector::fn_801DCDAC(int member, int slot, int a) {
     void* priorities = fn_80218BC4(member);
-    void* best = fn_801CFA5C(member, slot);
+    WeaponParamEntry_unk* best = fn_801CFA5C(member, slot);
     CosEditWeaponItem_unk* result = 0;
     if (a == 0) {
         best = 0;
@@ -1142,7 +1139,7 @@ CosEditWeaponItem_unk* CosEditProtector::fn_801DCDAC(int member, int slot, int a
     for (unsigned int i = 0; i < count; i++) {
         CosEditWeaponItem_unk* e = &mB4C[i];
         if (e->mOwner < 0) {
-            void* prot = fn_80206C50(e->mId);
+            WeaponParamEntry_unk* prot = fn_80206C50(e->mId);
             if (fn_801DCBA8(priorities, best, prot) == prot) {
                 best = prot;
                 result = e;
@@ -1160,7 +1157,7 @@ extern "C" void* fn_80218BB4(int member); // inferred: equipment priorities of a
 CosEditItem_unk* CosEditProtector::fn_801DCE88(int member, int slot, int a) {
     void* priorities = fn_80218BB4(member);
     CosEditItem_unk* result = 0;
-    void* best = fn_801CFAA8(member, slot);
+    EquipParamEntry_unk* best = fn_801CFAA8(member, slot);
     if (a == 0) {
         best = 0;
     }
@@ -1169,7 +1166,7 @@ CosEditItem_unk* CosEditProtector::fn_801DCE88(int member, int slot, int a) {
     for (unsigned int i = 0; i < count; i++) {
         CosEditItem_unk* e = &list[i];
         if (e->mOwner < 0 && e->mEnabled != 0) {
-            void* item = e->mItem;
+            EquipParamEntry_unk* item = e->mItem;
             if (fn_801DC9A4(priorities, best, item) == item) {
                 best = item;
                 result = e;
@@ -1179,7 +1176,6 @@ CosEditItem_unk* CosEditProtector::fn_801DCE88(int member, int slot, int a) {
     return result;
 }
 
-extern "C" bool fn_80206D18(void* weapon, int member, int hand); // inferred: the member can equip the weapon
 
 // inferred: takes the weapon of the hand `slot` off the member; when the hand stays empty, takes one
 // that another member of the party can give
@@ -1197,16 +1193,16 @@ void CosEditProtector::fn_801DCF60(int member, CharaTask* chara, int slot, int a
                 if (j == 1 && other->mId != 3) {
                     continue;
                 }
-                void* weapon = fn_801CFA5C(other->mId, j);
-                if (fn_80206D18(weapon, member, slot)) {
+                WeaponParamEntry_unk* weapon = fn_801CFA5C(other->mId, j);
+                if (weapon->fn_80206D18(member, slot)) {
                     CosEditWeaponItem_unk* give = fn_801DCDAC(other->mId, j, 0);
                     if (give == 0) {
                         give = fn_801DD12C(other, j);
                     }
-                    if (give != 0 && fn_80206D18(weapon, member, slot)) {
+                    if (give != 0 && weapon->fn_80206D18(member, slot)) {
                         CosEditWeaponItem_unk back;
                         back.mItem = weapon;
-                        back.mId = fn_80206BE4(weapon);
+                        back.mId = weapon->fn_80206BE4();
                         back.mIndex = -1;
                         back.mOwner = -1;
                         back.mEnabled = 1;
@@ -1233,12 +1229,12 @@ CosEditWeaponItem_unk* CosEditProtector::fn_801DD12C(NewCampPair_unk* member, in
             if (j == 1 && other->mId != 3) {
                 continue;
             }
-            void* weapon = fn_801CFA5C(other->mId, j);
-            if (fn_80206D18(weapon, member->mId, slot)) {
+            WeaponParamEntry_unk* weapon = fn_801CFA5C(other->mId, j);
+            if (weapon->fn_80206D18(member->mId, slot)) {
                 CosEditWeaponItem_unk* give = fn_801DCDAC(other->mId, j, 0);
                 if (give != 0) {
                     mB64.mItem = weapon;
-                    mB64.mId = fn_80206BE4(weapon);
+                    mB64.mId = weapon->fn_80206BE4();
                     mB64.mIndex = -1;
                     mB64.mOwner = -1;
                     mB64.mEnabled = 1;
@@ -1266,7 +1262,7 @@ void CosEditProtector::fn_801DD26C(int member) {
     Inventory::Equip_unk* equip = Inventory::Order()->GetEquip_unk(member);
     if (Inventory::Order() != 0) {
         for (int slot = 0; slot < 2; slot++) {
-            void* cur = fn_801CFAA8(member, slot);
+            EquipParamEntry_unk* cur = fn_801CFAA8(member, slot);
             for (int j = 0; j < (int)((NewCampTask*)m48)->GetPairCount_unk(); j++) {
                 NewCampPair_unk* pair = &((NewCampTask*)m48)->GetPair_unk(j);
                 Inventory::Equip_unk* other = Inventory::Order()->GetEquip_unk(pair->mId);
@@ -1278,7 +1274,7 @@ void CosEditProtector::fn_801DD26C(int member) {
                 item.mOwner = chara;
                 item.mItem = entry;
                 item.mEnabled = 0;
-                if (fn_8020F0AC(entry, member) && fn_8020F0AC((EquipParamEntry_unk*)cur, pair->mId)) {
+                if (entry->fn_8020F0AC(member) && ((EquipParamEntry_unk*)cur)->fn_8020F0AC(pair->mId)) {
                     item.mEnabled = 1;
                 }
                 worn[slot].push_back(item);
@@ -1295,10 +1291,10 @@ void CosEditProtector::fn_801DD26C(int member) {
                 if (entry == 0 || entry->mKind != slot) {
                     continue;
                 }
-                if (entry->mKind == 1 && fn_8020EF4C(entry)) {
+                if (entry->mKind == 1 && entry->fn_8020EF4C()) {
                     continue;
                 }
-                if (!fn_8020F0AC(entry, member)) {
+                if (!entry->fn_8020F0AC(member)) {
                     continue;
                 }
                 bool found = false;
@@ -1329,7 +1325,7 @@ void CosEditProtector::fn_801DD26C(int member) {
                 }
             }
         }
-        if (fn_8020EF4C(fn_8020ED84(0, equip->mProtectors[0].mId))) {
+        if ((fn_8020ED84(0, equip->mProtectors[0].mId))->fn_8020EF4C()) {
             bool found = false;
             for (unsigned int j = 0; j < mB34[1].size(); j++) {
                 if (mB34[1][j].mOwner < 0) {
@@ -1339,7 +1335,7 @@ void CosEditProtector::fn_801DD26C(int member) {
             }
             if (!found) {
                 for (unsigned int j = 0; j < mB34[0].size(); j++) {
-                    if (mB34[0][j].mOwner < 0 && !fn_8020EF4C(fn_8020ED84(0, mB34[0][j].mIndex))) {
+                    if (mB34[0][j].mOwner < 0 && !(fn_8020ED84(0, mB34[0][j].mIndex))->fn_8020EF4C()) {
                         mB34[0][j].mEnabled = 0;
                     }
                 }
@@ -1399,10 +1395,10 @@ struct CosEditArmorLess_unk {
             }
             return false;
         }
-        ItemParamEntry_unk* na = fn_80211480(fn_80206BE4(a.mItem));
+        ItemParamEntry_unk* na = fn_80211480(a.mItem->fn_80206BE4());
         COSEDIT_ASSERT_UNK(na != 0);
         COSEDIT_ASSERT_UNK(na->mName != 0);
-        ItemParamEntry_unk* nb = fn_80211480(fn_80206BE4(b.mItem));
+        ItemParamEntry_unk* nb = fn_80211480(b.mItem->fn_80206BE4());
         COSEDIT_ASSERT_UNK(nb != 0);
         COSEDIT_ASSERT_UNK(nb->mName != 0);
         wchar_t sa[64];
@@ -1455,8 +1451,8 @@ struct CosEditWeaponArmourLess_unk {
         float vb = ((CosEditWeaponStat_unk*)b.mItem)->mAttack;
         float va = ((CosEditWeaponStat_unk*)a.mItem)->mAttack;
         if ((float)__fabs(va - vb) < 1.1920929e-7f) {
-            ItemParamEntry_unk* na = fn_80211480(fn_80206BE4(a.mItem));
-            ItemParamEntry_unk* nb = fn_80211480(fn_80206BE4(b.mItem));
+            ItemParamEntry_unk* na = fn_80211480(a.mItem->fn_80206BE4());
+            ItemParamEntry_unk* nb = fn_80211480(b.mItem->fn_80206BE4());
             return wcscmp(na->mName, nb->mName) < 0;
         }
         return va > vb;
@@ -1479,8 +1475,8 @@ struct CosEditWeaponRobeLess_unk {
         float vb = ((CosEditWeaponStat_unk*)b.mItem)->mMagic;
         float va = ((CosEditWeaponStat_unk*)a.mItem)->mMagic;
         if ((float)__fabs(va - vb) < 1.1920929e-7f) {
-            ItemParamEntry_unk* na = fn_80211480(fn_80206BE4(a.mItem));
-            ItemParamEntry_unk* nb = fn_80211480(fn_80206BE4(b.mItem));
+            ItemParamEntry_unk* na = fn_80211480(a.mItem->fn_80206BE4());
+            ItemParamEntry_unk* nb = fn_80211480(b.mItem->fn_80206BE4());
             return wcscmp(na->mName, nb->mName) < 0;
         }
         return va > vb;
@@ -1495,21 +1491,21 @@ struct CosEditWeaponRobeLess_unk {
 void CosEditProtector::fn_801E07A4(int member, int slot) {
     mB4C.clear();
     mB58.clear();
-    void* cur = fn_801CFA5C(member, slot);
+    WeaponParamEntry_unk* cur = fn_801CFA5C(member, slot);
     CosEditWeaponItem_unk item;
     for (int j = 0; j < (int)((NewCampTask*)m48)->GetPairCount_unk(); j++) {
         NewCampPair_unk* pair = &((NewCampTask*)m48)->GetPair_unk(j);
         Inventory::Order()->GetEquip_unk(pair->mId);
         for (int k = 0; k < 4; k++) {
-            void* weapon = fn_801CFA5C(pair->mId, k);
-            int id = fn_80206BE4(weapon);
+            WeaponParamEntry_unk* weapon = fn_801CFA5C(pair->mId, k);
+            int id = weapon->fn_80206BE4();
             item.mItem = weapon;
             item.mId = id;
             item.mIndex = -1;
             item.m14 = k;
             item.mOwner = fn_80219544(pair->mId);
             item.mEnabled = 0;
-            if (fn_80206D18(weapon, member, slot) && fn_80206D18(cur, pair->mId, k)) {
+            if (weapon->fn_80206D18(member, slot) && cur->fn_80206D18(pair->mId, k)) {
                 item.mEnabled = 1;
                 item.m14 = k;
             }
@@ -1525,7 +1521,7 @@ void CosEditProtector::fn_801E07A4(int member, int slot) {
             continue;
         }
         WeaponParamEntry_unk* weapon = fn_80206C50(param->mId);
-        if (weapon == 0 || !fn_80206D18(weapon, member, slot)) {
+        if (weapon == 0 || !weapon->fn_80206D18(member, slot)) {
             continue;
         }
         bool found = false;
@@ -1603,7 +1599,7 @@ void CosEditProtector::fn_801E6714() {
             if (kind == 1 || kind == 3) {
                 sub = 1;
             }
-            int id = fn_8020EF80(e->mItem);
+            int id = e->mItem->fn_8020EF80();
             ItemParamEntry_unk* data = fn_80211480(id);
             CosEditListUV_unk face(1.0f, 1.0f, 1.0f, 1.0f);
             CosEditListUV_unk uv = (Inventory::instance_)->fn_80444C50((Inventory::instance_)->fn_80444B64(id));
@@ -1803,8 +1799,8 @@ void CosEditProtector::fn_801E714C(int member, atn::D2A_Task* task) {
     }
     Inventory::Equip_unk* equip = &Inventory::instance_->mEquip[member];
     CosEditListUV_unk uv(0.0f, 0.0f, 0.0f, 0.0f);
-    void* item = fn_801CFA5C(member, 0);
-    ItemParamEntry_unk* data = fn_80211480(fn_80206BE4(item));
+    WeaponParamEntry_unk* item = fn_801CFA5C(member, 0);
+    ItemParamEntry_unk* data = fn_80211480(item->fn_80206BE4());
     if (item != 0 && data != 0) {
         int icon = (Inventory::instance_)->fn_80444BE8(data);
         SetListText_unk(task, "main", data->mName);
@@ -1816,7 +1812,7 @@ void CosEditProtector::fn_801E714C(int member, atn::D2A_Task* task) {
         SetTaskUV_unk(task, "mainIconUv", uv);
     }
     item = fn_801CFA5C(member, 1);
-    data = fn_80211480(fn_80206BE4(item));
+    data = fn_80211480(item->fn_80206BE4());
     if (item != 0 && data != 0) {
         int icon = (Inventory::instance_)->fn_80444BE8(data);
         SetListText_unk(task, "sub", data->mName);
@@ -1828,7 +1824,7 @@ void CosEditProtector::fn_801E714C(int member, atn::D2A_Task* task) {
         SetTaskUV_unk(task, "subIconUv", uv);
     }
     EquipParamEntry_unk* entry = fn_8020ED84(0, equip->mProtectors[0].mId);
-    int id = fn_8020EF80(entry);
+    int id = entry->fn_8020EF80();
     data = fn_80211480(id);
     if (entry != 0 && data != 0) {
         SetListText_unk(task, "protector01", data->mName);
@@ -1840,10 +1836,10 @@ void CosEditProtector::fn_801E714C(int member, atn::D2A_Task* task) {
         SetTaskUV_unk(task, "upIconUv", uv);
     }
     entry = fn_8020ED84(1, equip->mProtectors[1].mId);
-    if (fn_8020EF4C(entry)) {
+    if (entry->fn_8020EF4C()) {
         entry = fn_8020ED84(0, equip->mProtectors[0].mId);
     }
-    id = fn_8020EF80(entry);
+    id = entry->fn_8020EF80();
     data = fn_80211480(id);
     if (entry != 0 && data != 0) {
         SetListText_unk(task, "protector02", data->mName);
@@ -1918,11 +1914,11 @@ void CosEditProtector::fn_801E75F8(int member, CharaStatus* status, atn::D3Anime
             int kindB = 0;
             int itemB = 0;
             if (m1E4 == 0) {
-                if (fn_8020EF4C((EquipParamEntry_unk*)sel->mItem)) {
+                if (((EquipParamEntry_unk*)sel->mItem)->fn_8020EF4C()) {
                     itemB = sel->mIndex;
                     kindB = 2;
                     indexB = 1;
-                } else if (fn_8020EF4C(fn_8020ED84(m1E4, equip->mProtectors[m1E4].mId))) {
+                } else if ((fn_8020ED84(m1E4, equip->mProtectors[m1E4].mId))->fn_8020EF4C()) {
                     CosEditItem_unk* other = fn_801DCE88(member, 1, 0);
                     if (other != 0) {
                         itemB = other->mIndex;

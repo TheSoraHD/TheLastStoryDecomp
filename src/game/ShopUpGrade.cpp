@@ -30,8 +30,6 @@ extern "C" atn::SoundRef fn_80117228(int id); // inferred: plays a system sound 
 extern "C" void fn_804A39EC(ShopD2A_unk* anime, int arg1, int repeat, float frame, float speed);
 extern "C" void fn_804A3A68(ShopLayout_unk* layout, int arg1, int repeat, float frame, float speed);
 extern "C" GameTask* lbl_8087F430; // inferred: field
-extern "C" int fn_80206BE4(WeaponParamEntry_unk* weapon); // inferred: item code of a weapon
-extern "C" int fn_8020EF80(EquipParamEntry_unk* equip); // inferred: item code of a protector
 struct Pad_unk;
 extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
 extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
@@ -495,7 +493,7 @@ void ShopUpGrade::vf20(int result) {
                         }
                         Inventory::instance_->fn_8044D060(pair->mKind, id, index, chara);
                     }
-                    if (param->mKind == 0 && fn_8020EF4C(param)) {
+                    if (param->mKind == 0 && param->fn_8020EF4C()) {
                         EquipParamEntry_unk* a = fn_8020ED84(1, param->mId);
                         EquipParamEntry_unk* b = fn_8020ED84(3, param->mId);
                         {
@@ -1335,7 +1333,7 @@ void ShopUpGrade::fn_8058DB10() {
                     param = fn_80206B14(1, equip->mWeapons[j].mId);
                 }
                 if (param != 0 && param->mF0 == kind) {
-                    fn_805969D4(fn_80206BE4(param), members[i], j, 1);
+                    fn_805969D4(param->fn_80206BE4(), members[i], j, 1);
                 }
             }
         }
@@ -1357,7 +1355,7 @@ void ShopUpGrade::fn_8058DB10() {
             for (int j = 0; j < 2; j++) {
                 EquipParamEntry_unk* param = fn_8020ED84(j, equip->mProtectors[j].mId);
                 if (param != 0 && IsTarget_unk(param)) {
-                    fn_805969D4(fn_8020EF80(param), members[i], j, 1);
+                    fn_805969D4(param->fn_8020EF80(), members[i], j, 1);
                 }
             }
         }
@@ -1580,7 +1578,7 @@ void ShopUpGrade::fn_80597554(ShopUpGradeEntry_unk* entry) {
         if (entry->mCanUpgrade != 0) {
             equip = fn_8020EFEC(next->mId);
             weapon = fn_80206C50(next->mId);
-            if (equip != 0 && fn_8020EF4C(equip)) {
+            if (equip != 0 && equip->fn_8020EF4C()) {
                 equip2 = fn_8020ED84(1, equip->mId);
             }
         }
@@ -1603,7 +1601,7 @@ void ShopUpGrade::fn_80597554(ShopUpGradeEntry_unk* entry) {
         }
         mItem.mId += 1000000;
         mItem.mName = fn_80211770(mItem.mId, -1);
-        if (equip != 0 && fn_8020EF4C(equip)) {
+        if (equip != 0 && equip->fn_8020EF4C()) {
             equip2 = fn_8020ED84(1, equip->mId);
         }
         stone = 1;
@@ -1679,7 +1677,7 @@ void ShopUpGrade::fn_80597554(ShopUpGradeEntry_unk* entry) {
         EquipParamEntry_unk* param = fn_8020EFEC(item->mId);
         base = (ShopParamHead_unk*)param;
         upgraded = (ShopParamHead_unk*)equip;
-        if (fn_8020EF4C(param)) {
+        if (param->fn_8020EF4C()) {
             base2 = (ShopParamHead_unk*)fn_8020ED84(1, param->mId);
             upgraded2 = (ShopParamHead_unk*)equip2;
         }

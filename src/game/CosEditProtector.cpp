@@ -1,4 +1,5 @@
 #include "game/CosEditProtector.h"
+#include "db/WeaponParam_unk.h"
 #include "atn/D2A_Data.h"
 #include "atn/LH_Motion.h"
 #include "game/GameTask.h"
@@ -32,8 +33,6 @@ extern "C" GameTask* lbl_8087F430; // inferred: field
 extern "C" int fn_80117214(int index); // inferred: palette slot of a colour index
 extern "C" int fn_8020BE40(int id);    // inferred: cell of a palette colour
 extern "C" int fn_8020BF20(int mark);  // inferred: cell of a colour mark
-extern "C" int fn_80206BE4(void* item);                   // inferred: item id
-extern "C" int fn_8020EF80(EquipParamEntry_unk* entry);    // inferred: item id of an equipment entry
 inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
     layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
@@ -1479,9 +1478,9 @@ void CosEditProtector::fn_801D4E74(int member, atn::D2A_Task* task, int mode) {
         CosEditUV_unk uv;
         std::basic_string<wchar_t> name;
         if ((unsigned int)mode <= 1) {
-            void* item = fn_801CFA5C(member, mode);
+            WeaponParamEntry_unk* item = fn_801CFA5C(member, mode);
             if (item != 0) {
-                ItemParamEntry_unk* data = fn_80211480(fn_80206BE4(item));
+                ItemParamEntry_unk* data = fn_80211480(item->fn_80206BE4());
                 uv = (Inventory::instance_)->fn_80444C50((Inventory::instance_)->fn_80444BE8(data));
                 if (data != 0) {
                     name = data->mName;
@@ -1494,10 +1493,10 @@ void CosEditProtector::fn_801D4E74(int member, atn::D2A_Task* task, int mode) {
         } else if ((unsigned int)(mode - 2) <= 1) {
             int slot = mode - 2;
             EquipParamEntry_unk* entry = (EquipParamEntry_unk*)fn_801CFAA8(member, slot);
-            if (slot == 1 && fn_8020EF4C((EquipParamEntry_unk*)fn_801CFAA8(member, 0))) {
+            if (slot == 1 && ((EquipParamEntry_unk*)fn_801CFAA8(member, 0))->fn_8020EF4C()) {
                 entry = (EquipParamEntry_unk*)fn_801CFAA8(member, 0);
             }
-            int id = fn_8020EF80(entry);
+            int id = entry->fn_8020EF80();
             ItemParamEntry_unk* data = fn_80211480(id);
             uv = (Inventory::instance_)->fn_80444C50((Inventory::instance_)->fn_80444B64(id));
             if (data != 0) {
@@ -1507,7 +1506,7 @@ void CosEditProtector::fn_801D4E74(int member, atn::D2A_Task* task, int mode) {
             UVAssign_unk(uv, CosEditUV_unk(0.0f, 0.0f, 0.0f, 0.0f));
             name = L"\x2015\x2015\x2015\x2015";
         } else {
-            int id = fn_8020EF80((EquipParamEntry_unk*)fn_801CFAA8(member, 2));
+            int id = ((EquipParamEntry_unk*)fn_801CFAA8(member, 2))->fn_8020EF80();
             ItemParamEntry_unk* data = fn_80211480(id);
             uv = (Inventory::instance_)->fn_80444C50((Inventory::instance_)->fn_80444B64(id));
             if (data != 0) {
