@@ -196,8 +196,6 @@ extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred:
 extern "C" int lbl_8087F438; // inferred: the loading time is being measured
 extern "C" HeapInfo_unk* lbl_8087F534;
 extern "C" atn::Font_unk* lbl_8087EEC8;
-extern "C" void fn_8006D0C8(atn::Font_unk* font, int town);
-extern "C" int fn_8006D3F8(atn::Font_unk* font);
 extern "C" EnvSeManager* lbl_8087F418;
 extern "C" int lbl_8087DD64;
 extern "C" int fn_80219544(int member); // inferred: character id of a party member
@@ -689,7 +687,7 @@ int GameTask::vf0C() {
         if (fn_8036562C(mOption.mType, mOption.mMap, mOption.mSub, m10D0)) {
             NpcManager::sInstance->fn_80547980();
         }
-        fn_8006D0C8(lbl_8087EEC8, mOption.mType == 1);
+        lbl_8087EEC8->fn_8006D0C8(mOption.mType == 1);
         if (lbl_8087F418 != 0) {
             lbl_8087F418->fn_8036097C(mOption.mType, mOption.mMap, mOption.mSub, mOption.m10, mOption.m1C);
         }
@@ -731,7 +729,7 @@ int GameTask::vf0C() {
     if (lbl_8087F490->fn_803D1574()) {
         ready = 0;
     }
-    if (fn_8006D3F8(lbl_8087EEC8)) {
+    if (lbl_8087EEC8->fn_8006D3F8()) {
         ready = 0;
     }
     if (ready) {
@@ -1262,7 +1260,7 @@ void GameTask::vf10() {
             lbl_8087F8A0->mHead->fn_800EBA5C();
             fn_80218268(m550C.mType, m550C.mId, m550C.mSub);
             if (m550C.mType != m550C.mPrevType) {
-                fn_8006D0C8(lbl_8087EEC8, m550C.mType == 1);
+                lbl_8087EEC8->fn_8006D0C8(m550C.mType == 1);
             }
             lbl_8087F3C0->fn_8023A5A8(1);
             lbl_8087F3C0->fn_800D246C(1);
@@ -3363,7 +3361,7 @@ int GameTask::fn_8036FD4C() {
     if (!BattleResult::sInstance->fn_800D3FA4()) {
         busy = 1;
     }
-    if (fn_8006D3F8(lbl_8087EEC8)) {
+    if (lbl_8087EEC8->fn_8006D3F8()) {
         busy = 1;
     }
     atn::FadeCapture* fade = m5624;

@@ -51,7 +51,7 @@ def rewrite_calls(s, name, selfname=None):
         if not args:
             continue
         first, rest = args[0], args[1:]
-        if first in ('this', selfname):
+        if first == 'this':
             new = name + '(' + ', '.join(rest) + ')'
         elif first.startswith('&') and re.match(r'^&[\w.\->\[\]() ]+$', first) and '(' not in first[1:2]:
             new = first[1:].strip() + '.' + name + '(' + ', '.join(rest) + ')'

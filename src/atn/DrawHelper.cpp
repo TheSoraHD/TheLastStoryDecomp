@@ -31,7 +31,6 @@ extern "C" double sin(double x);
 extern "C" double cos(double x);
 extern "C" void PSMTXRotAxisRad(Mtx m, const atn::Vector3* axis, float rad);
 extern "C" void fn_8006C7FC();
-extern "C" int fn_8006CABC(void* font, const std::string& dir);
 extern "C" void fn_800D594C(atn::Texture_unk* texture, const char* path); // inferred: loads a texture and waits
 extern "C" void fn_8006C858(atn::DrawHelper* self); // inferred: releases the queued commands
 extern "C" unsigned long strlen(const char* s);
@@ -86,9 +85,6 @@ extern "C" void fn_80076BE4(void* device, const void* format);
 extern "C" float fn_8006F17C(atn::Font_unk* font, wchar_t c, int bold, float size, int style);
 // inferred: draws a text with the font manager (atn/Font_unk.cpp, not matched there yet: the second
 // argument is the view in this call)
-extern "C" void fn_8006D7B0(atn::Font_unk* font, atn::RenderManager* view, float x, float y, float w, float h,
-                            const wchar_t* text, unsigned int color, unsigned int flags, int style, float spacing,
-                            unsigned int color2, float ox, float oy);
 
 atn::DrawHelper* lbl_8087EEB0;
 
@@ -305,7 +301,7 @@ void DrawHelper::fn_8005DED8(int bufSize, const std::basic_string<char, std::cha
         m04.mData = new ((MemoryTag)6, (const char*)&lbl_8087D72C, (const char*)&lbl_8087D728, 0) unsigned char[bufSize];
     }
     fn_8006C7FC();
-    fn_8006CABC(lbl_8087EEC8, fontName);
+    lbl_8087EEC8->fn_8006CABC(fontName);
     fn_800D594C(&m10, "/common/sys_white.texture");
     fn_800D594C(&m40, "/common/sys_gray.texture");
     fn_800D594C(&m70, "/common/sys_fade.texture");
@@ -2201,7 +2197,7 @@ void DrawHelper::ComDrawFont::vf10(RenderManager* view) {
     } else if (m60 == 3) {
         m0C |= 0x10;
     }
-    fn_8006D7B0(lbl_8087EEC8, view, m14, m18, m1C, m20, mText, mColor, m0C, m08, m28, m6C, m64.x, m64.y);
+    lbl_8087EEC8->fn_8006D7B0(view, m14, m18, m1C, m20, mText, mColor, m0C, m08, m28, m6C, m64.x, m64.y);
     ((Matrix3x4*)lbl_8087EEC8->m33268)->SetIdentity();
     GXSetTevSwapMode(0, 0, 0);
     if (m2D != 0) {
@@ -2307,7 +2303,7 @@ void DrawHelper::ComDrawFontSideFade::vf10(RenderManager* view) {
     }
     for (int i = 0; i < count; i++) {
         DrawFadeChar_unk* e = &buf->mChars[i];
-        fn_8006D7B0(lbl_8087EEC8, view, e->mX, m18, m1C, m20, e->mStr, (mColor & 0xFFFFFF) | e->mAlpha, m0C, m08,
+        lbl_8087EEC8->fn_8006D7B0(view, e->mX, m18, m1C, m20, e->mStr, (mColor & 0xFFFFFF) | e->mAlpha, m0C, m08,
                     m28, (m6C & 0xFFFFFF) | e->mAlpha, m64.x, m64.y);
     }
     ((Matrix3x4*)lbl_8087EEC8->m33268)->SetIdentity();
