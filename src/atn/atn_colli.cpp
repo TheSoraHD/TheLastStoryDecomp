@@ -2,6 +2,7 @@
 // ColliSphere, ColliCapsule, ColliBox, ColliObject and ColliTree). The file name is inferred from
 // the engine files atn_<name>.cpp, which are linked in alphabetical order.
 #include "atn/ColliBase.h"
+#include "atn/LH_ColliObject.h"
 #include "atn/ColliManager_unk.h"
 #include "atn/ColliData_unk.h"
 #include "atn/Camera_unk.h"
@@ -59,7 +60,6 @@ extern "C" int fn_8005AD74(atn::ColliResult_unk* r, int max, const atn::ColliCap
 extern "C" int fn_8005B05C(atn::ColliResult_unk* r, int max, const void* b, void* tree, unsigned int mask, int arg);
 
 // inferred: bounding sphere of a loaded collision object (LH_ColliObject)
-extern "C" atn::ColliSphereShape_unk* fn_80472C90(atn::LH_ColliObject* loader);
 
 
 // inferred: write gather pipe of the GX FIFO (as in atn/LensFlare.cpp)
@@ -464,7 +464,7 @@ inline Vector3 __GetColumn_unk(const Matrix3x4& m, int i) {
 
 // inferred: scale filled member by member, y first (store order of the original)
 void ColliObject::fn_800588FC() {
-    ColliSphereShape_unk* bound = fn_80472C90(&mLoader);
+    ColliSphereShape_unk* bound = mLoader.fn_80472C90();
     if (bound != 0) {
         mBound.mCenter = bound->mCenter;
         mBound.mRadius = bound->mRadius;

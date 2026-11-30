@@ -1,6 +1,7 @@
 // inferred: pfs archives of the load manager (index + data file, sorted entries by path hash) and
 // the cache of loaded resources. Names invented.
 #include "atn/LoadManager.h"
+#include "atn/FileList.h"
 #include "atn/LH_Binary.h"
 #include "atn/PfsArchive_unk.h"
 #include <string.h>
@@ -12,18 +13,6 @@ extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" int DVDConvertPathToEntrynum(const char* name);                  // inferred: opens the archive file
 extern "C" std::string fn_8006AC08(const std::string& path);     // inferred: extension of a path
 
-// inferred: output of the directory listing (atn::FileList, 16-byte entries: kind first)
-struct FileListEntry_unk {
-    int mKind; // 1 = directory, 2 = file
-    unsigned char m04[0xC];
-};
-struct FileListOut_unk {
-    FileListEntry_unk& At_unk(int i) { return mEntries[i]; }
-    int m00;
-    int mCount;
-    FileListEntry_unk* mEntries;
-};
-extern "C" void fn_8006BD78(FileListOut_unk* list, const char* format, ...); // inferred: adds an entry
 
 // inferred: directory of the archive file table (0x18 bytes)
 struct PfsDir_unk {
@@ -81,7 +70,7 @@ int Loader::fn_8046F4D4(const char* path) {
 }
 
 // inferred: the loop runs over const_iterators (registers of the list end and the iterator)
-int Loader::fn_8046F544(void* out, const char* dir, const char* ext, int flags) {
+int Loader::fn_8046F544(FileList* out, const char* dir, const char* ext, int flags) {
     int count = 0;
     const std::list<PfsArchive_unk*>& mounted = mMounted;
     std::list<PfsArchive_unk*>::const_iterator it = mounted.begin();
@@ -257,8 +246,8 @@ void* PfsArchive_unk::fn_8046FD2C(int index) {
 
 // NONMATCHING: 92.3% - register allocation (the original keeps the string pool base and copies of
 // the table pointers in saved registers) and the pool starts with an unused "pfs" here missing.
-int PfsArchive_unk::fn_8046FD7C(void* out, const char* dir, const char* ext, int flags) {
-    FileListOut_unk* list = (FileListOut_unk*)out;
+int PfsArchive_unk::fn_8046FD7C(atn::FileList* out, const char* dir, const char* ext, int flags) {
+    atn::FileList* list = out;
     int count = 0;
     if (m18 != 0 && m1C.fn_80470580() != 0) {
         if (*dir == '/') {
@@ -296,9 +285,9 @@ int PfsArchive_unk::fn_8046FD7C(void* out, const char* dir, const char* ext, int
         if (cur != 0 && *p == 0) {
             for (int i = cur->mFirstDir; i < cur->mFirstDir + cur->mDirCount; i++) {
                 const char* name = strings + dirNames[i];
-                fn_8006BD78(list, name);
+                list->fn_8006BD78(name);
                 count++;
-                list->At_unk(list->mCount - 1).mKind = 1;
+                list->mEntries[list->m04 - 1].m00 = 1;
                 if (flags & 1) {
                     char sub[0x100];
                     sprintf(sub, "%s/%s", dir, name);
@@ -309,9 +298,9 @@ int PfsArchive_unk::fn_8046FD7C(void* out, const char* dir, const char* ext, int
                 const char* name = strings + fileNames[i];
                 bool match = ext == 0 || strcmp(ext, "*") == 0 || fn_8006AC08(std::string(name)) == ext;
                 if (match) {
-                    fn_8006BD78(list, name);
+                    list->fn_8006BD78(name);
                     count++;
-                    list->At_unk(list->mCount - 1).mKind = 2;
+                    list->mEntries[list->m04 - 1].m00 = 2;
                 }
             }
         }

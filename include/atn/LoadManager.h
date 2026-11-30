@@ -15,6 +15,8 @@ extern "C" unsigned int fn_800DC6B4(const char* s);       // inferred: string ha
 
 namespace atn {
 
+class FileList;
+
 template <class It, class Pred>
 inline It __find_if_unk(It first, It last, const Pred& pred) {
     while (first != last && !pred(*first)) {
@@ -145,7 +147,7 @@ public:
     int fn_8046ECC8();            // inferred: the loading screen is not running
     PfsArchive_unk* fn_8046F460(const char* path); // inferred: archive by name
     int fn_8046F4D4(const char* path);             // inferred: some mounted archive has `path`
-    int fn_8046F544(void* out, const char* dir, const char* ext, int flags);
+    int fn_8046F544(FileList* out, const char* dir, const char* ext, int flags);
     void fn_8046F5CC(LoadCore* core); // inferred: adds a resource to the sorted cache
     LoadCore* fn_8046F834(void* list, unsigned int hash); // inferred: lookup in another container
     void fn_8046F8B8(unsigned int* hashes, unsigned int count); // inferred: references cached resources

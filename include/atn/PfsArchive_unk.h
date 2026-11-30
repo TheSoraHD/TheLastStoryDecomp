@@ -9,6 +9,8 @@
 
 namespace atn {
 
+class FileList;
+
 // inferred: entry of an archive index (16 bytes): path hash and offset in the data file
 struct PfsEntry_unk {
     unsigned int mHash;
@@ -36,7 +38,7 @@ public:
     int fn_8046FBB0(const char* path) const;
     PfsEntry_unk* fn_8046FD1C(int index) const;
     void* fn_8046FD2C(int index);
-    int fn_8046FD7C(void* out, const char* dir, const char* ext, int flags);
+    int fn_8046FD7C(atn::FileList* out, const char* dir, const char* ext, int flags);
     void fn_80470198();
     void fn_804701F8();
     int fn_80470264();
