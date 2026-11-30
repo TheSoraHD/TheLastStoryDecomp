@@ -305,6 +305,7 @@ public:
     int fn_8050A634(int open);
     void fn_8050AB58(int error, int arg);
     inline int Send_unk(const void* data, unsigned int size, unsigned char aid, int reliable); // 0x8050B7EC
+    int fn_8050B7EC(const void* data, unsigned int size, unsigned char aid, int reliable); // inferred: sends a packet
     const char* fn_8050B968(int state); // inferred: name of a state
     int fn_8050BAC4();                  // inferred: updates the player flags
     int fn_8050BDC4();                  // inferred: sends the own player information

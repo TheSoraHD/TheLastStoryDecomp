@@ -1037,9 +1037,9 @@ static int fn_8050B77C(int arg0, int arg1) {
     return result;
 }
 
-// 0x8050B7EC: inferred: sends a packet (extern "C" because atn/PPDATAU.cpp calls it with that name)
-extern "C" int fn_8050B7EC(Manager* mgr, const void* data, unsigned int size, unsigned char aid, int reliable) {
-    return mgr->Send_unk(data, size, aid, reliable);
+// 0x8050B7EC: inferred: sends a packet (the out-of-line copy called by atn/PPDATAU.cpp)
+int Manager::fn_8050B7EC(const void* data, unsigned int size, unsigned char aid, int reliable) {
+    return Send_unk(data, size, aid, reliable);
 }
 
 int Manager::Send_unk(const void* data, unsigned int size, unsigned char aid, int reliable) {

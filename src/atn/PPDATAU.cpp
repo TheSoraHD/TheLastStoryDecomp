@@ -11,8 +11,6 @@ extern "C" void* memset(void* dst, int c, unsigned long n);
 #include "atn/net/Manager.h"
 extern "C" atn::net::Manager* lbl_8087F628;
 extern "C" int fn_8050BA68(unsigned char** aids); // inferred: list of connected aids
-extern "C" void fn_8050B7EC(atn::net::Manager* net, const void* data, unsigned int size, unsigned char aid,
-                            int reliable); // inferred: sends a packet
 
 // inferred: getter of the packer (out of line, see MP/CryptMP.cpp)
 atn::net::PacketPack* fn_804AE3BC();
@@ -130,7 +128,7 @@ int PacketPack::fn_8050DC58(int reliable, int id) {
                 } else {
                     buf = data->mData;
                 }
-                fn_8050B7EC(lbl_8087F628, buf, size, (*it).mId, reliable);
+                lbl_8087F628->fn_8050B7EC(buf, size, (*it).mId, reliable);
                 fn_8050E62C(data->mData[data->m04] == (unsigned char)vf0C(), "assert in sendmessage\n");
                 sent[sentCount] = index;
                 result = 1;
