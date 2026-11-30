@@ -98,6 +98,7 @@ Objetivos (se tachan al arreglarse):
 | 081ab7e | Mas definiciones repetidas -> cabecera: `CrabDamage_unk` (Em308ParmCrab/InvertCrab), `Color4_unk` (Em201ZanGurg, CharaTask), `ReverbPreset_unk` (ReverbPresetParam_unk, AudioDevice), `MemoryMode_unk` (DrawHelper, RenderSystem_unk, SmallAllocator_8), `VoiceEntry_unk` (declaracion de ControlCharge/AttractHateCharge/Chant; la clase entera sigue en ptr_string_base_char_0 y GameVoice). SmallAllocator_8 ya tenia un fuera de orden (`MemoryManager` ctor) | 0 |
 | ab998f2 | `atn::D2A_Outline_unk`: 3 definiciones (D2A_Frame, D2A_Texture, D2A_Window) -> `atn/D2A_Outline_unk.h` | 0 |
 | a1c3dd4 | CharaTask y AutomaticDoor: definicion local de `ModelCamera_unk` -> `atn/ModelCamera_unk.h` (ya la usaba Event/DialogHead) | 0 |
+| 29aa748 | `HitParam_unk` (parametros de fn_8003EA3C): 4 definiciones (CharaTask con constructor, Em201ZanGurgFinal, Em302KrakenMp, EnemyQuarkFirst con `int m00[6]`) -> `game/HitParam_unk.h` (la de CharaTask) | 0 |
 
 ## Fuera y por que
 
