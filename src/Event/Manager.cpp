@@ -2,6 +2,7 @@
 // packed together in .rodata). SequenceRoot is declared first: vtables are emitted in reverse
 // declaration order.
 #include "db/MapIdTable_unk.h"
+#include "atn/TextAnimation.h"
 #include "atn/AudioDevice.h"
 #include "game/BattleTask.h"
 #include "game/GameTask.h"
@@ -94,7 +95,6 @@ namespace atn {
 class TextAnimation; // inferred: the text animation (atn/TextAnimation.h)
 }
 extern "C" atn::TextAnimation* lbl_8087F008;                     // inferred: text renderer (Event/Dialog.cpp)
-extern "C" void fn_800DAA3C(atn::TextAnimation* mgr, int arg);
 extern "C" PlayerManager* lbl_8087F8A0; // inferred: the party
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: plays a sound
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
@@ -1618,7 +1618,7 @@ void Manager::fn_80483714(int a, int b) {
         mC4 = 0;
     }
     atn::RenderManager::instance_->fn_800C16B4()->SetLight_unk(m1AB0.m11C);
-    fn_800DAA3C(lbl_8087F008, 0);
+    lbl_8087F008->fn_800DAA3C(0);
     if (b == 0) {
         fn_80483E94(a);
         m1AB0.m00 = 0;

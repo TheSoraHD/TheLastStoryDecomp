@@ -43,6 +43,11 @@ public:
     virtual int vf0C();
     virtual void vf10();
     virtual void vf14();
+    void fn_800D9560();
+    void fn_800D9960(TextAnimEntry_unk*, int, int);
+    void fn_800DAA3C(int);
+    void fn_800DBC1C();
+    int fn_800DBCC8();
 
     std::vector<TextAnimEntry_unk> m48;        // 0x48: texts
     std::vector<int> m54;                      // 0x54: last visible character of each text

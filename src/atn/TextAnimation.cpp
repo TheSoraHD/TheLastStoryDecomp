@@ -24,7 +24,6 @@ inline float floorf(float x) {
 using namespace atn;
 
 
-extern "C" void fn_800D9960(TextAnimation* self, TextAnimEntry_unk* entry, int count, int index);
 
 static void fn_800D98C8(TextAnimVec_unk* out, float t);
 static void fn_800D98F4(TextAnimVec_unk* out, float t);
@@ -58,26 +57,26 @@ static inline void ClearAll_unk(TextAnimation* self) {
 
 // NONMATCHING: 73% - borrador: orden de los bucles y del vector local sin uso (0x8(r1)) por pulir.
 // inferred: advances the texts one frame
-extern "C" void fn_800D9560(TextAnimation* self) {
+void TextAnimation::fn_800D9560() {
     float step = lbl_8087EFA8->m3A4;
-    for (int i = 0; i < (int)self->m48.size(); i++) {
-        TextAnimEntry_unk& entry = self->m48[i];
+    for (int i = 0; i < (int)this->m48.size(); i++) {
+        TextAnimEntry_unk& entry = this->m48[i];
         int len = entry.mText.size();
         if (len <= 0) {
             break;
         }
-        for (int j = 0; j < self->m54[i] + 1; j++) {
-            float& t = self->m60[i][j];
-            if (t < self->m78[i]) {
+        for (int j = 0; j < this->m54[i] + 1; j++) {
+            float& t = this->m60[i][j];
+            if (t < this->m78[i]) {
                 t = t + step;
             } else {
-                t = self->m78[i];
+                t = this->m78[i];
             }
         }
-        if (self->m60[i][self->m54[i]] >= self->m6C[i]) {
-            self->m54[i] = self->m54[i] + 1;
-            if (self->m54[i] >= len) {
-                self->m54[i] = len - 1;
+        if (this->m60[i][this->m54[i]] >= this->m6C[i]) {
+            this->m54[i] = this->m54[i] + 1;
+            if (this->m54[i] >= len) {
+                this->m54[i] = len - 1;
             }
         }
         if (entry.m44 < entry.m04) {
@@ -85,24 +84,24 @@ extern "C" void fn_800D9560(TextAnimation* self) {
         } else {
             entry.m44 = entry.m04;
         }
-        if (self->m84[i] > 0) {
-            self->m84[i]--;
-            if (self->m84[i] <= 0) {
-                self->m48[i].m44 = 0.0f;
-                self->m54[i] = 0;
+        if (this->m84[i] > 0) {
+            this->m84[i]--;
+            if (this->m84[i] <= 0) {
+                this->m48[i].m44 = 0.0f;
+                this->m54[i] = 0;
                 std::vector<float> unused_unk;
-                for (int k = 0; k < (int)self->m60[i].size(); k++) {
-                    self->m60[i][k] = 0.0f;
+                for (int k = 0; k < (int)this->m60[i].size(); k++) {
+                    this->m60[i][k] = 0.0f;
                 }
-                self->m84[i] = 0;
+                this->m84[i] = 0;
             }
         }
     }
-    if (self->mA4 == 0) {
-        ClearAll_unk(self);
+    if (this->mA4 == 0) {
+        ClearAll_unk(this);
     }
-    if (self->mA4 >= 0) {
-        self->mA4--;
+    if (this->mA4 >= 0) {
+        this->mA4--;
     }
 }
 
@@ -207,7 +206,7 @@ static inline unsigned int TextAnimColor_unk(const float* c) {
 // inferred: draws the text `entry` with `count` visible characters: each character gets the offset and the
 // alpha of the effect m90[mAlign] at its time, an outline (m24 & 1) or a shadow (m24 & 2), and is drawn four
 // times when bold (m24 & 4); the lines are separated by "\n" (also written as the two characters "\\n")
-extern "C" void fn_800D9960(TextAnimation* self, TextAnimEntry_unk* entry, int count, int index) {
+void TextAnimation::fn_800D9960(TextAnimEntry_unk* entry, int count, int index) {
     float shadow;
     float bold = 0.0f;
     if (entry->m24 & 4) {
@@ -222,24 +221,24 @@ extern "C" void fn_800D9960(TextAnimation* self, TextAnimEntry_unk* entry, int c
         TextAnimArray_unk<float> alphas;
         offsets.Resize_unk(count);
         alphas.Resize_unk(count);
-        if (entry->mAlign < 4 && self->m90[entry->mAlign] != 0) {
+        if (entry->mAlign < 4 && this->m90[entry->mAlign] != 0) {
             for (int i = 0; i < count; i++) {
-                float t = self->m60[index][i];
+                float t = this->m60[index][i];
                 float f;
                 if (t <= 0.0f) {
                     f = 0.0f;
                 } else {
-                    f = t / self->m78[index];
+                    f = t / this->m78[index];
                     if (!(f <= 1.0f)) {
                         f = 1.0f;
                     }
                 }
                 TextAnimVec_unk v;
-                self->m90[entry->mAlign](&v, f);
+                this->m90[entry->mAlign](&v, f);
                 offsets.mData[i] = v;
                 alphas.mData[i] = v.z;
-                if (self->mA4 >= 0) {
-                    alphas.mData[i] *= (float)self->mA4 / (float)self->mA0;
+                if (this->mA4 >= 0) {
+                    alphas.mData[i] *= (float)this->mA4 / (float)this->mA0;
                 }
             }
         }
@@ -332,7 +331,7 @@ extern "C" void fn_800D9960(TextAnimation* self, TextAnimEntry_unk* entry, int c
 void TextAnimation::vf14() {
     for (int i = 0; i < (int)m48.size(); i++) {
         if (m84[i] == 0) {
-            fn_800D9960(this, &m48[i], m54[i] + 1, i);
+            fn_800D9960(&m48[i], m54[i] + 1, i);
         }
     }
 }
@@ -340,13 +339,13 @@ void TextAnimation::vf14() {
 // NONMATCHING: 48.96% - el vaciado de los vectores: el original vacia m48 y m60 (con destructores) y luego
 // pone a cero los tamanos de m54, m6C, m78 y m84; aqui clear() sale de otra forma.
 // inferred: removes every text now (arg 0) or after `arg` frames
-extern "C" void fn_800DAA3C(TextAnimation* self, int arg) {
+void TextAnimation::fn_800DAA3C(int arg) {
     if (arg == 0) {
-        ClearAll_unk(self);
-        self->mA4 = -1;
+        ClearAll_unk(this);
+        this->mA4 = -1;
     } else {
-        self->mA4 = arg;
-        self->mA0 = arg;
+        this->mA4 = arg;
+        this->mA0 = arg;
     }
 }
 
@@ -385,24 +384,24 @@ extern "C" void fn_800DAB68(TextAnimation* self, TextAnimEntry_unk* text) {
 
 // NONMATCHING: 98.14% - registros (constante cero) y orden de operandos de lfsx.
 // inferred: shows every character of the texts at once
-extern "C" void fn_800DBC1C(TextAnimation* self) {
-    for (int i = 0; i < (int)self->m48.size(); i++) {
-        self->m54[i] = self->m48[i].mText.size() - 1;
-        self->m84[i] = 0;
-        for (int j = 0; j < self->m54[i] + 1; j++) {
-            self->m60[i][j] = self->m78[i];
+void TextAnimation::fn_800DBC1C() {
+    for (int i = 0; i < (int)this->m48.size(); i++) {
+        this->m54[i] = this->m48[i].mText.size() - 1;
+        this->m84[i] = 0;
+        for (int j = 0; j < this->m54[i] + 1; j++) {
+            this->m60[i][j] = this->m78[i];
         }
     }
 }
 
 // NONMATCHING: 87.33% - el original usa un bucle con ctr (bdnz) y otro orden de cargas.
 // inferred: nonzero when the last character of every text has finished its fade
-extern "C" int fn_800DBCC8(TextAnimation* self) {
-    if (self->m48.size() == 0) {
+int TextAnimation::fn_800DBCC8() {
+    if (this->m48.size() == 0) {
         return 0;
     }
-    for (int i = 0; i < (int)self->m48.size(); i++) {
-        if (self->m60[i][self->m48[i].mText.size() - 1] != self->m78[i]) {
+    for (int i = 0; i < (int)this->m48.size(); i++) {
+        if (this->m60[i][this->m48[i].mText.size() - 1] != this->m78[i]) {
             return 0;
         }
     }

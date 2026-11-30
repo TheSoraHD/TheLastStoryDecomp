@@ -1,4 +1,5 @@
 #include "atn/EffectManager.h"
+#include "atn/TextAnimation.h"
 #include "atn/AudioDevice.h"
 #include "Event/Section.h"
 #include "Event/Behavior.h"
@@ -195,7 +196,6 @@ namespace atn {
 class TextAnimation; // inferred: the text animation (atn/TextAnimation.h)
 }
 extern "C" atn::TextAnimation* lbl_8087F008;
-extern "C" void fn_800DBC1C(atn::TextAnimation* mgr); // inferred: shows all the texts at once
 extern "C" wchar_t* fn_800DC3C8(wchar_t* s, const wchar_t* delim, wchar_t** context); // inferred: wcstok
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 extern "C" unsigned long wcslen(const wchar_t* s);
@@ -1695,7 +1695,7 @@ int ActionDialogText::vf0C(Action* arg, int phase) {
                     n++;
                 }
                 if (lbl_8087F540->m2390 != 0) {
-                    fn_800DBC1C(lbl_8087F008);
+                    lbl_8087F008->fn_800DBC1C();
                 }
             }
         }
