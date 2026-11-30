@@ -352,8 +352,6 @@ extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text
 extern "C" int fn_8011728C(int category, ItemParamEntry_unk* item); // inferred: the item is in the category
 extern "C" int fn_801173A8(ItemParamEntry_unk* item);               // inferred: category of the item
 extern "C" int fn_8021150C(int id);                                   // inferred: order of the item in its table
-extern "C" int fn_8044D560(Inventory* party);                         // inferred: number of items to identify
-extern "C" int fn_8044D500(Inventory* party, int index);              // inferred: item to identify
 extern "C" int fn_800DD3FC(wchar_t* dst, const wchar_t* fmt, ...);   // inferred: swprintf
 extern "C" wchar_t* wcschr(const wchar_t* s, wchar_t c);
 extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
@@ -480,11 +478,11 @@ void NewCampPartsItem::fn_80517B3C() {
         }
     }
     if (mE0 == 6 || mE0 == 1) {
-        int num = fn_8044D560(party);
+        int num = party->fn_8044D560();
         int top = last + num;
         for (int i = 0; i < num; i++) {
             NewCampItemEntry_unk entry;
-            entry.mId = fn_8044D500(party, i);
+            entry.mId = party->fn_8044D500(i);
             entry.m04 = top - i;
             entry.m06 = 1;
             entry.m08 = 0;
@@ -530,10 +528,6 @@ static inline void ShowHelp_unk(NewCampItemEntry_unk* entry) {
 
 // inferred: icon and weapon data (as in game/ShopIdentify.cpp)
 typedef atn::Vector4_unk NewCampItemUV_unk; // inferred: texture rectangle
-extern "C" int fn_804444E8(Inventory* party, int id); // inferred: number of items
-extern "C" int fn_80444BE8(Inventory* party, ItemParamEntry_unk* item);
-extern "C" int fn_80444C48(Inventory* party);
-extern "C" NewCampItemUV_unk fn_80444C50(Inventory* party, int icon);
 
 void NewCampPartsItem::fn_8051B164() {
     for (int i = 0; i < 10; i++) {
@@ -552,18 +546,18 @@ void NewCampPartsItem::fn_8051B164() {
                     if (fn_8021175C(item)) {
                         task->SetText_unk("num", L"--");
                     } else {
-                        task->SetNumber_unk("num", fn_804444E8(Inventory::instance_, item->mId), 0);
+                        task->SetNumber_unk("num", (Inventory::instance_)->fn_804444E8(item->mId), 0);
                     }
                     task->SetText_unk("item", item->mName);
-                    icon = fn_80444BE8(Inventory::instance_, item);
-                    NewCampItemUV_unk uv = fn_80444C50(Inventory::instance_, icon);
+                    icon = (Inventory::instance_)->fn_80444BE8(item);
+                    NewCampItemUV_unk uv = (Inventory::instance_)->fn_80444C50(icon);
                 } else {
                     WeaponParamEntry_unk* weapon = fn_80206C50(item->mId);
                     task->SetText_unk("num", L"1");
                     task->SetText_unk("item", lbl_8087F1E4->GetPair_unk(weapon->mType + 0xEB));
-                    icon = fn_80444C48(Inventory::instance_);
+                    icon = (Inventory::instance_)->fn_80444C48();
                 }
-                NewCampItemUV_unk uv = fn_80444C50(Inventory::instance_, icon);
+                NewCampItemUV_unk uv = (Inventory::instance_)->fn_80444C50(icon);
                 task->SetValues2_unk("iconUv", uv);
                 shown = 1;
             }

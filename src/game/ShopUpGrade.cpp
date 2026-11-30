@@ -24,13 +24,9 @@ extern "C" atn::SoundRef fn_80117228(int id); // inferred: plays a system sound 
 extern "C" void fn_804A39EC(ShopD2A_unk* anime, int arg1, int repeat, float frame, float speed);
 extern "C" void fn_804A3A68(ShopLayout_unk* layout, int arg1, int repeat, float frame, float speed);
 extern "C" GameTask* lbl_8087F430; // inferred: field
-extern "C" int fn_804444E8(Inventory* party, int id); // inferred: number of items
 extern "C" void fn_80212714(ItemParamEntry_unk* item); // inferred: frees an upgraded item
 extern "C" int fn_80206BE4(WeaponParamEntry_unk* weapon); // inferred: item code of a weapon
 extern "C" int fn_8020EF80(EquipParamEntry_unk* equip); // inferred: item code of a protector
-extern "C" int fn_8044453C(Inventory* inv, int index);  // inferred: number of items of an entry of the item table
-extern "C" int fn_8044D560(Inventory* party);           // inferred: number of items to identify
-extern "C" int fn_8044D500(Inventory* party, int index); // inferred: item to identify
 struct Pad_unk;
 extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
 extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
@@ -41,16 +37,11 @@ extern "C" atn::Loader* lbl_8087F518; // inferred: loader
 extern "C" void fn_8046ECDC(void* loader, int show); // inferred: shows the loading screen
 extern "C" void fn_8046EED8(void* loader);           // inferred: hides the loading screen
 extern "C" PlayerManager* lbl_8087F8A0; // inferred: the party
-extern "C" void* fn_8044D034(Inventory* party, int index); // inferred: equipment data
-extern "C" void fn_8044D104(Inventory* party, int slot, int item, int upgrade, int chara); // inferred: sets a weapon
 extern "C" int fn_80219544(int member); // inferred: character id of a party member
 class BattleTask;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" bool fn_802124B4(ItemParamEntry_unk* item, int level); // inferred: the item can be upgraded
 extern "C" int fn_80211940(ItemParamEntry_unk* item, int level);   // inferred: makes the upgraded item
-extern "C" int fn_80444564(Inventory* party, int id); // inferred: number of equipment items
-extern "C" void fn_8044441C(Inventory* party, int id, int num); // inferred: removes items
-extern "C" void fn_8044D6AC(Inventory* party, int money);       // inferred: pays money
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 extern "C" void fn_801FEE08(void* layout, unsigned int hash, const wchar_t* text); // inferred: sets a text
 extern "C" void fn_801FECE0(void* layout, unsigned int hash, float value);
@@ -74,9 +65,6 @@ inline void SetPaneValue_unk(void* layout, const char* name, int index, float va
 extern "C" void fn_804A4CE4(atn::Task* task, int face, int a, int b); // inferred: sets the face of a member
 // inferred: texture rectangle (as MenuUV_unk in game/MenuCommonTask.cpp)
 typedef atn::Vector4_unk ShopUV_unk; // inferred: texture rectangle
-extern "C" int fn_80444BE8(Inventory* party, ItemParamEntry_unk* item); // inferred: icon of an item
-extern "C" int fn_80444C48(Inventory* party);                          // inferred: icon of an unknown item
-extern "C" ShopUV_unk fn_80444C50(Inventory* party, int icon);
 // inferred: the first parameters of a weapon or protector row (same prefix in both tables)
 struct ShopParamHead_unk {
     float m00;
@@ -427,7 +415,7 @@ void ShopUpGrade::vf1C(int state) {
         m25B40 = 0;
         m25B24 = 1;
         if (mEntries5C[mDC].m48 != 0) {
-            m25B28 = fn_804444E8(Inventory::instance_, mEntries5C[mDC].m00);
+            m25B28 = (Inventory::instance_)->fn_804444E8(mEntries5C[mDC].m00);
         } else {
             m25B28 = 1;
         }
@@ -485,7 +473,7 @@ void ShopUpGrade::vf20(int result) {
                         int index = param->mKind + member * 4;
                         PlayerTask* player = lbl_8087F8A0->fn_8054A33C(member);
                         if (player != 0) {
-                            unsigned int* data = (unsigned int*)fn_8044D034(Inventory::instance_, index);
+                            unsigned int* data = (unsigned int*)(Inventory::instance_)->fn_8044D034(index);
                             int options = Inventory::instance_->mPlayers[member].fn_801347C8(param->mKind);
                             chr::CharaEquip_unk* equip = new ((MemoryTag)6, "", "", 0)
                                 chr::CharaEquip_unk(param->mKind, id, index, player, data, 0, options, 1, 1);
@@ -503,7 +491,7 @@ void ShopUpGrade::vf20(int result) {
                         int index = pair->mKind + member * 4;
                         PlayerTask* player = lbl_8087F8A0->fn_8054A33C(member);
                         if (player != 0) {
-                            unsigned int* data = (unsigned int*)fn_8044D034(Inventory::instance_, index);
+                            unsigned int* data = (unsigned int*)(Inventory::instance_)->fn_8044D034(index);
                             int options = Inventory::instance_->mPlayers[member].fn_801347C8(pair->mKind);
                             chr::CharaEquip_unk* equip = new ((MemoryTag)6, "", "", 0)
                                 chr::CharaEquip_unk(pair->mKind, id, index, player, data, 0, options, 1, 1);
@@ -524,7 +512,7 @@ void ShopUpGrade::vf20(int result) {
                             int index = a->mKind + member * 4;
                             PlayerTask* player = lbl_8087F8A0->fn_8054A33C(member);
                             if (player != 0) {
-                                unsigned int* data = (unsigned int*)fn_8044D034(Inventory::instance_, index);
+                                unsigned int* data = (unsigned int*)(Inventory::instance_)->fn_8044D034(index);
                                 int options = Inventory::instance_->mPlayers[member].fn_801347C8(a->mKind);
                                 chr::CharaEquip_unk* equip = new ((MemoryTag)6, "", "", 0)
                                     chr::CharaEquip_unk(a->mKind, id, index, player, data, 0, options, 1, 1);
@@ -542,7 +530,7 @@ void ShopUpGrade::vf20(int result) {
                         int index = b->mKind + member * 4;
                         PlayerTask* player = lbl_8087F8A0->fn_8054A33C(member);
                         if (player != 0) {
-                            unsigned int* data = (unsigned int*)fn_8044D034(Inventory::instance_, index);
+                            unsigned int* data = (unsigned int*)(Inventory::instance_)->fn_8044D034(index);
                             int options = Inventory::instance_->mPlayers[member].fn_801347C8(b->mKind);
                             chr::CharaEquip_unk* equip = new ((MemoryTag)6, "", "", 0)
                                 chr::CharaEquip_unk(b->mKind, id, index, player, data, 0, options, 1, 1);
@@ -562,7 +550,7 @@ void ShopUpGrade::vf20(int result) {
                     int slot = entry->mSlot;
                     int chara = fn_80219544(member);
                     PlayerTask* player = lbl_8087F8A0->fn_8054A33C(member);
-                    fn_8044D104(Inventory::instance_, slot, weapon->mId, -1, chara);
+                    (Inventory::instance_)->fn_8044D104(slot, weapon->mId, -1, chara);
                     if (player != 0) {
                         int part = player->m674;
                         player->fn_8014EEC4(1);
@@ -889,24 +877,24 @@ int ShopUpGrade::fn_8058D7F8(ShopUpGradeEntry_unk* entry) {
         return 1;
     }
     if (next == 0 && lbl_8087F430 != 0 && lbl_8087F430->fn_80370174(0x11B) > 0) {
-        if (fn_804444E8(Inventory::instance_, 0x143) < 1) {
+        if ((Inventory::instance_)->fn_804444E8(0x143) < 1) {
             return 14;
         }
         if (!fn_802124B4(item, 1)) {
             return 2;
         }
-        if (fn_80444564(Inventory::instance_, item->mId + 1000000) >= 10) {
+        if ((Inventory::instance_)->fn_80444564(item->mId + 1000000) >= 10) {
             return 2;
         }
     } else {
         for (int i = 0; i < 3; i++) {
             ItemParamEntry_unk* need = fn_80211480(item->m11C[i]);
             if (need != 0 && item->m11C[i] != 0 &&
-                fn_804444E8(Inventory::instance_, need->mId) < (signed char)item->m12C[i]) {
+                (Inventory::instance_)->fn_804444E8(need->mId) < (signed char)item->m12C[i]) {
                 return 14;
             }
         }
-        if (fn_80444564(Inventory::instance_, next->mId) >= 10) {
+        if ((Inventory::instance_)->fn_80444564(next->mId) >= 10) {
             return 2;
         }
     }
@@ -921,8 +909,8 @@ int ShopUpGrade::fn_8058D994(ShopUpGradeEntry_unk* entry, int give) {
         code = item->m134;
         ItemParamEntry_unk* next = fn_80211480(code);
         if (next == 0) {
-            fn_8044441C(Inventory::instance_, 0x143, 1);
-            fn_8044D6AC(Inventory::instance_, entry->mPrice);
+            (Inventory::instance_)->fn_8044441C(0x143, 1);
+            (Inventory::instance_)->fn_8044D6AC(entry->mPrice);
             if (give) {
                 fn_8058AABC();
                 int upgraded = fn_80211940(item, 1);
@@ -935,10 +923,10 @@ int ShopUpGrade::fn_8058D994(ShopUpGradeEntry_unk* entry, int give) {
             for (int i = 0; i < 3; i++) {
                 ItemParamEntry_unk* need = fn_80211480(item->m11C[i]);
                 if (need != 0 && item->m11C[i] != 0) {
-                    fn_8044441C(Inventory::instance_, need->mId, (signed char)item->m12C[i]);
+                    (Inventory::instance_)->fn_8044441C(need->mId, (signed char)item->m12C[i]);
                 }
             }
-            fn_8044D6AC(Inventory::instance_, entry->mPrice);
+            (Inventory::instance_)->fn_8044D6AC(entry->mPrice);
             if (give) {
                 Inventory::instance_->AddItem(next->mId, 1, 1, 0, 0, 1, 1);
             } else {
@@ -946,7 +934,7 @@ int ShopUpGrade::fn_8058D994(ShopUpGradeEntry_unk* entry, int give) {
             }
         }
         if (give) {
-            fn_8044441C(Inventory::instance_, item->mId, 1);
+            (Inventory::instance_)->fn_8044441C(item->mId, 1);
         }
     }
     return code;
@@ -1363,7 +1351,7 @@ void ShopUpGrade::fn_8058DB10() {
             ItemParamEntry_unk* item = fn_802114E0(i);
             if (item != 0) {
                 int code = item->mId;
-                if (fn_80206B9C(code) && fn_8044453C(party, i) > 0) {
+                if (fn_80206B9C(code) && party->fn_8044453C(i) > 0) {
                     WeaponParamEntry_unk* param = fn_80206C50(code);
                     if (param != 0 && param->mF0 == kind) {
                         fn_805969D4(code, -1, -1, 1);
@@ -1385,7 +1373,7 @@ void ShopUpGrade::fn_8058DB10() {
             ItemParamEntry_unk* item = fn_802114E0(i);
             if (item != 0) {
                 int code = item->mId;
-                if (fn_8020EF04(code) && IsTarget_unk(fn_8020EFEC(code)) && fn_8044453C(party, i) > 0) {
+                if (fn_8020EF04(code) && IsTarget_unk(fn_8020EFEC(code)) && party->fn_8044453C(i) > 0) {
                     fn_805969D4(code, -1, -1, 1);
                 }
             }
@@ -1405,9 +1393,9 @@ void ShopUpGrade::fn_8058DB10() {
         }
     }
     if (mTab == 0) {
-        int num = fn_8044D560(party);
+        int num = party->fn_8044D560();
         for (int i = 0; i < num; i++) {
-            fn_805969D4(fn_8044D500(party, i), -1, -1, 0);
+            fn_805969D4(party->fn_8044D500(i), -1, -1, 0);
         }
     }
     fn_8058AABC();
@@ -1539,7 +1527,7 @@ void ShopUpGrade::fn_80597268(int show) {
         if (index < (int)mItems.size()) {
             ShopUpGradeEntry_unk* entry = &mItems[index];
             ItemParamEntry_unk* item = fn_80211480(entry->mCode);
-            int num = fn_804444E8(party, item->mId);
+            int num = party->fn_804444E8(item->mId);
             if (show) {
                 if (entry->mMember < 0) {
                     mList[i]->SetValue0_unk("faceOn", 0.0f);
@@ -1629,13 +1617,13 @@ void ShopUpGrade::fn_80597554(ShopUpGradeEntry_unk* entry) {
         stone = 1;
     }
     if (entry->mCanUpgrade != 0) {
-        int have = fn_804444E8(party, next->mId) < 0 ? 0 : fn_804444E8(party, next->mId);
+        int have = party->fn_804444E8(next->mId) < 0 ? 0 : party->fn_804444E8(next->mId);
         fn_80598530(mColor, next, -1, have, -1, 1);
         mColor->SetColor_unk("itemCol", 255.0f, 255.0f, 255.0f);
         if (stone) {
             ItemParamEntry_unk* need = fn_80211480(0x143);
             if (need != 0) {
-                int num = fn_804444E8(party, need->mId);
+                int num = party->fn_804444E8(need->mId);
                 fn_80598530(mColors[0], need, -1, 1, num, 1);
                 if (num >= 1) {
                     mColors[0]->SetColor_unk("itemCol", 255.0f, 255.0f, 255.0f);
@@ -1647,7 +1635,7 @@ void ShopUpGrade::fn_80597554(ShopUpGradeEntry_unk* entry) {
             for (int i = 0; i < 3; i++) {
                 ItemParamEntry_unk* need = fn_80211480(item->m11C[i]);
                 if (need != 0 && item->m11C[i] != 0) {
-                    int num = fn_804444E8(party, need->mId);
+                    int num = party->fn_804444E8(need->mId);
                     fn_80598530(mColors[i], need, -1, (signed char)item->m12C[i], num, 1);
                     if ((signed char)item->m12C[i] <= num) {
                         mColors[i]->SetColor_unk("itemCol", 255.0f, 255.0f, 255.0f);
@@ -1809,7 +1797,7 @@ void ShopUpGrade::fn_80598530(ShopLayout_unk* layout, ItemParamEntry_unk* item, 
             layout->SetText_unk("needNum", L"-");
             layout->SetValue0_unk("showNum2", 0.0f);
             layout->SetText_unk("num", L"");
-            icon = fn_80444C48(Inventory::instance_);
+            icon = (Inventory::instance_)->fn_80444C48();
         } else {
             layout->SetText_unk("itemName", item->mName);
             if (need < 0) {
@@ -1824,7 +1812,7 @@ void ShopUpGrade::fn_80598530(ShopLayout_unk* layout, ItemParamEntry_unk* item, 
                 layout->SetValue0_unk("showNum2", 1.0f);
                 layout->SetNumber_unk("num", num, 0);
             }
-            icon = fn_80444BE8(Inventory::instance_, item);
+            icon = (Inventory::instance_)->fn_80444BE8(item);
         }
     }
     if (price < 0) {
@@ -1834,7 +1822,7 @@ void ShopUpGrade::fn_80598530(ShopLayout_unk* layout, ItemParamEntry_unk* item, 
         layout->SetValue0_unk("showPrice", 1.0f);
         layout->SetNumber_unk("price", price, 0);
     }
-    ShopUV_unk uv = fn_80444C50(Inventory::instance_, icon);
+    ShopUV_unk uv = (Inventory::instance_)->fn_80444C50(icon);
     layout->SetValues2_unk("iconUv", uv);
 }
 

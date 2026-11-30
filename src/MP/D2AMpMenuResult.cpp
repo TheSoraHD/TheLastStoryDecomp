@@ -28,8 +28,6 @@ extern "C" const wchar_t* fn_804FA88C(MP::Manager2* s, int value); // inferred: 
 
 typedef atn::Vector4_unk MpUV_unk; // inferred: texture rectangle
 extern "C" ItemParamEntry_unk* fn_80211480(int id);
-extern "C" int fn_80444BE8(void* mgr, ItemParamEntry_unk* item);
-extern "C" MpUV_unk fn_80444C50(void* mgr, int icon);
 
 extern "C" GameTask* lbl_8087F430;
 
@@ -709,14 +707,14 @@ void D2AMpMenuResult::fn_804C822C() {
                 mA0[i]->SetText_unk("string0029(1)", (int)"");
                 if (fn_804EB480(lbl_8087F610, player) == 0 && item > 0) {
                     ItemParamEntry_unk* data = fn_80211480(item);
-                    int icon = fn_80444BE8(Inventory::instance_, data);
+                    int icon = (Inventory::instance_)->fn_80444BE8(data);
                     if (data != 0) {
                         fn_800DD3FC(text, L"%s\0", data->mName);
                         SetPaneText_unk(&mA0[i]->mData.m10, "string0029(1)", text);
                         if (player->mFlags.m30 == 1) {
                             SetPaneText_unk(&mC4->mData.m10, "string0013(1)", text);
-                            mC4->SetParam2_unk("uv0021(1)(1)(1)", fn_80444C50(Inventory::instance_, icon));
-                            mC4->SetParam2_unk("uv0001(1)(1)", fn_80444C50(Inventory::instance_, icon));
+                            mC4->SetParam2_unk("uv0021(1)(1)(1)", (Inventory::instance_)->fn_80444C50(icon));
+                            mC4->SetParam2_unk("uv0001(1)(1)", (Inventory::instance_)->fn_80444C50(icon));
                         }
                     }
                 }

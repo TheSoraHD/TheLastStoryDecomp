@@ -53,10 +53,6 @@ extern "C" WeaponParamEntry_unk* fn_80206C50(int item); // inferred: item data
 extern "C" WeaponParamEntry_unk* fn_80206B14(int second, int item); // inferred: weapon data
 extern "C" int fn_80206BE4(WeaponParamEntry_unk* item);            // inferred: item id
 extern "C" void* fn_8020ED84(int slot, int item);  // inferred: armor data
-extern "C" void* fn_8044D034(Inventory* inv, int index); // inferred: equipment data
-extern "C" void fn_8044D184(Inventory* inv, int slot, int item, int a, int member);
-extern "C" void fn_8044441C(Inventory* inv, int id, int num); // inferred: removes items
-extern "C" void fn_8044D490(Inventory* inv, int index); // inferred: removes the item at `index`
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 #include "atn/D2APoint_unk.h"
@@ -619,7 +615,7 @@ unsigned int* CosEditBase::fn_801CE87C(int slot) {
         return 0;
     }
     int member = fn_80219558(fn_801CF334()->mChara->m50);
-    return (unsigned int*)fn_8044D034(Inventory::instance_, slot + member * 4);
+    return (unsigned int*)(Inventory::instance_)->fn_8044D034(slot + member * 4);
 }
 
 void CosEditBase::fn_801CEA50(int member, CharaTask* chara, int slot, int a, int b, int c) {
@@ -652,7 +648,7 @@ void CosEditBase::fn_801CEA98(int member, CharaTask* chara, int slot, int item, 
     }
     if (chara) {
         chara->mStatus.fn_80134774(slot, c);
-        void* data = fn_8044D034(Inventory::instance_, index);
+        void* data = (Inventory::instance_)->fn_8044D034(index);
         chr::CharaEquip_unk* equip = NewCharaEquip_unk(slot, item, index, chara, data, c);
         CosEditLoad_unk load;
         load.mType = 0;
@@ -691,7 +687,7 @@ void CosEditBase::fn_801CEA98(int member, CharaTask* chara, int slot, int item, 
             continue;
         }
         if (p->IsFlag_unk(2) && p != chara && strstr(p->GetModel_unk()->fn_8008B130(), prefix.c_str())) {
-            void* data = fn_8044D034(Inventory::instance_, index);
+            void* data = (Inventory::instance_)->fn_8044D034(index);
             chr::CharaEquip_unk* equip = NewCharaEquip_unk(slot, item, index, p, data, c);
             CosEditLoad_unk load;
             load.mType = 0;
@@ -705,7 +701,7 @@ void CosEditBase::fn_801CEA98(int member, CharaTask* chara, int slot, int item, 
             continue;
         }
         if (p->IsFlag_unk(2) && p != chara && strstr(p->GetModel_unk()->fn_8008B130(), prefix.c_str())) {
-            void* data = fn_8044D034(Inventory::instance_, index);
+            void* data = (Inventory::instance_)->fn_8044D034(index);
             chr::CharaEquip_unk* equip = NewCharaEquip_unk(slot, item, index, p, data, c);
             CosEditLoad_unk load;
             load.mType = 0;
@@ -716,7 +712,7 @@ void CosEditBase::fn_801CEA98(int member, CharaTask* chara, int slot, int item, 
     }
     for (EnemyTask* p = EnemyManager::sInstance->mHead; p; p = p->mNext) {
         if (p->IsFlag_unk(2) && p != chara && strstr(p->GetModel_unk()->fn_8008B130(), prefix.c_str())) {
-            void* data = fn_8044D034(Inventory::instance_, index);
+            void* data = (Inventory::instance_)->fn_8044D034(index);
             chr::CharaEquip_unk* equip = NewCharaEquip_unk(slot, item, index, p, data, c);
             CosEditLoad_unk load;
             load.mType = 0;
@@ -769,7 +765,7 @@ int CosEditBase::fn_801CF3C0(int member, CharaTask* chara, CosEditWeaponItem_unk
             Inventory::instance_->AddItem(id, 1, 1, 0, 0, 0, 0);
         }
     }
-    fn_8044D184(Inventory::instance_, slot, data->mId, -1, member);
+    (Inventory::instance_)->fn_8044D184(slot, data->mId, -1, member);
     if (chara) {
         if (chara->mType == 0 || chara->mType == 3) {
             int part = PartOf_unk(chara);
@@ -791,9 +787,9 @@ int CosEditBase::fn_801CF3C0(int member, CharaTask* chara, CosEditWeaponItem_unk
     }
     if (remove) {
         if (item->mIndex < 0) {
-            fn_8044441C(Inventory::instance_, item->mId, 1);
+            (Inventory::instance_)->fn_8044441C(item->mId, 1);
         } else {
-            fn_8044D490(Inventory::instance_, item->mIndex);
+            (Inventory::instance_)->fn_8044D490(item->mIndex);
         }
     }
     mA8C = 0xE;

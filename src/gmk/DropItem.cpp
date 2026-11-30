@@ -70,7 +70,6 @@ extern "C" GameConfig_unk* lbl_8087F0A8;
 #include "db/EquipParam_unk.h"
 extern "C" atn::net::Manager* lbl_8087F628;
 // inferred: items
-extern "C" void fn_80445130(void* mgr, int* id, int* count, int arg);
 extern "C" int fn_80444EFC(CharaTask* chara);
 extern "C" int fn_8021E4E4(int* itemId, int* num, int id, unsigned int flags);
 extern "C" int fn_80450B84(int table, int arg1, int arg2);
@@ -556,7 +555,7 @@ int DropItem::vf40(GimmickMsg_unk* msg) {
         }
         int item = mItem;
         if (Inventory::instance_ != 0) {
-            fn_80445130(Inventory::instance_, &mItem, &mCount, 0);
+            (Inventory::instance_)->fn_80445130(&mItem, &mCount, 0);
         }
         mData = fn_80211480(mItem);
         if (mData != 0) {

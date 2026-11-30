@@ -141,13 +141,7 @@ public:
 } // namespace gmk
 
 // inferred: an item that a treasure table can give (0xC bytes, filled by fn_80445F44; names invented)
-struct ItemSlotDraw_unk {
-    ItemSlotDraw_unk() : mId(0), m04(1), m06(10), m08(0) {}
-    int mId;
-    short m04;
-    short m06; // inferred: weight of the item in the draw
-    int m08;
-};
+typedef ItemCandidate_unk ItemSlotDraw_unk; // game/Inventory.h (the candidates of Inventory::fn_80445F44)
 typedef atn::FixedArray_unk<ItemSlotDraw_unk, 384> ItemSlotList_unk;
 // inferred: items of the treasure table `mTable` for the item kind `mKind` (0x120C bytes)
 struct ItemSlotRecord_unk {
@@ -976,7 +970,6 @@ rejected:
 #include "db/TreasureBoxTable_unk.h"
 extern "C" int fn_8040B394(int item);              // inferred: kind of an item (gmk/DropItem.cpp)
 // inferred: items of a treasure entry (nonzero when there are some)
-extern "C" int fn_80445F44(Inventory* inv, ItemSlotList_unk* out, int id, int num, int arg);
 
 
 // inferred: the treasure table `table` gives more than one item (for the kind of `item` when it is
@@ -1028,11 +1021,11 @@ extern "C" int fn_80450B84(int table, int item, int arg) {
                     TreasureItem_unk* entry = &entries->mItems[j];
                     if (entry->mRate > 0.0f && entry->mId > 0) {
                         ItemSlotList_unk items;
-                        if (fn_80445F44(Inventory::instance_, &items, entry->mId, entry->mNum, arg)) {
+                        if ((Inventory::instance_)->fn_80445F44(&items, entry->mId, entry->mNum, arg)) {
                             for (unsigned int k = 0; k < items.size(); k++) {
                                 if (rec->mList.size() < 384) {
                                     rec->mList.push_back(items.mData[k]);
-                                    (rec->mList.end() - 1)->m06 =
+                                    (rec->mList.end() - 1)->mWeight =
                                         MAX(entry->mRate / (float)items.size(), 1.0f);
                                 }
                             }
@@ -1041,7 +1034,7 @@ extern "C" int fn_80450B84(int table, int item, int arg) {
                 }
                 if (item > 0) {
                     for (ItemSlotDraw_unk* p = rec->mList.begin(); p != rec->mList.end();) {
-                        if (kind != fn_8040B394(p->mId)) {
+                        if (kind != fn_8040B394(p->mCode)) {
                             rec->mList.erase(p);
                         } else {
                             p++;
@@ -1063,7 +1056,7 @@ extern "C" int fn_80450B84(int table, int item, int arg) {
                 TreasureItem_unk* entry = &box->mItems[j];
                 if (entry->mRate > 0.0f && entry->mId > 0) {
                     ItemSlotList_unk items;
-                    if (fn_80445F44(Inventory::instance_, &items, entry->mId, entry->mNum, arg)) {
+                    if ((Inventory::instance_)->fn_80445F44(&items, entry->mId, entry->mNum, arg)) {
                         for (unsigned int k = 0; k < items.size(); k++) {
                             list.push_back(items.mData[k]);
                         }
@@ -1145,11 +1138,11 @@ extern "C" int fn_804515A8(gmk::ItemSlotAnime* anime, wchar_t* text) {
                         TreasureItem_unk* entry = &entries->mItems[j];
                         if (entry->mRate > 0.0f && entry->mId > 0) {
                             ItemSlotList_unk items;
-                            if (fn_80445F44(Inventory::instance_, &items, entry->mId, entry->mNum, arg)) {
+                            if ((Inventory::instance_)->fn_80445F44(&items, entry->mId, entry->mNum, arg)) {
                                 for (unsigned int k = 0; k < items.size(); k++) {
                                     if (rec->mList.size() < 384) {
                                         rec->mList.push_back(items.mData[k]);
-                                        (rec->mList.end() - 1)->m06 =
+                                        (rec->mList.end() - 1)->mWeight =
                                             MAX(entry->mRate / (float)items.size(), 1.0f);
                                     }
                                 }
@@ -1158,7 +1151,7 @@ extern "C" int fn_804515A8(gmk::ItemSlotAnime* anime, wchar_t* text) {
                     }
                     if (item > 0) {
                         for (ItemSlotDraw_unk* p = rec->mList.begin(); p != rec->mList.end();) {
-                            if (kind != fn_8040B394(p->mId)) {
+                            if (kind != fn_8040B394(p->mCode)) {
                                 rec->mList.erase(p);
                             } else {
                                 p++;
@@ -1180,10 +1173,10 @@ extern "C" int fn_804515A8(gmk::ItemSlotAnime* anime, wchar_t* text) {
                     TreasureItem_unk* entry = &box->mItems[j];
                     if (entry->mRate > 0.0f && entry->mId > 0) {
                         ItemSlotList_unk items;
-                        if (fn_80445F44(Inventory::instance_, &items, entry->mId, entry->mNum, 0)) {
+                        if ((Inventory::instance_)->fn_80445F44(&items, entry->mId, entry->mNum, 0)) {
                             for (unsigned int k = 0; k < items.size(); k++) {
                                 list.push_back(items.mData[k]);
-                                (list.end() - 1)->m06 = MAX(entry->mRate / (float)items.size(), 1.0f);
+                                (list.end() - 1)->mWeight = MAX(entry->mRate / (float)items.size(), 1.0f);
                             }
                         }
                     }
@@ -1192,15 +1185,15 @@ extern "C" int fn_804515A8(gmk::ItemSlotAnime* anime, wchar_t* text) {
             if (list.size() != 0) {
                 int total = 0;
                 for (unsigned int k = 0; k < list.size(); k++) {
-                    total += list.mData[k].m06;
+                    total += list.mData[k].mWeight;
                 }
                 int r = rand() % total;
                 for (ItemSlotDraw_unk* p = list.begin(); p != list.end(); p++) {
-                    if (r < p->m06) {
-                        fn_80444CF8(text, p->mId, p->m04, anime->mFlag30);
+                    if (r < p->mWeight) {
+                        fn_80444CF8(text, p->mCode, p->mCount, anime->mFlag30);
                         break;
                     }
-                    r -= p->m06;
+                    r -= p->mWeight;
                 }
             } else {
                 int saved = anime->m28;

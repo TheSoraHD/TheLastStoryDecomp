@@ -205,7 +205,6 @@ extern "C" chr::CharaData_unk* fn_8020A81C(const char* name); // inferred: chara
 extern "C" int fn_80214394(int level, int magic); // inferred: weapon of the level
 extern "C" int fn_8021446C(int level, int magic); // inferred: second weapon of the level
 extern "C" int fn_802143EC(int level, int magic, int seed); // inferred: protector of the level
-extern "C" void fn_8044D184(Inventory* inventory, int slot, int item, int upgrade, int index);
 extern "C" void fn_80218268(int type, int map, int sub);
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int atoi(const char* s);
@@ -648,12 +647,12 @@ int GameTask::vf0C() {
                         magic = 1;
                     }
                     int weapon = fn_80214394(level + data->mParam.m78 - 4, magic);
-                    fn_8044D184(Inventory::instance_, 0, weapon, 0, i);
+                    (Inventory::instance_)->fn_8044D184(0, weapon, 0, i);
                     if (kind == 2) {
-                        fn_8044D184(Inventory::instance_, 1, weapon, 0, i);
+                        (Inventory::instance_)->fn_8044D184(1, weapon, 0, i);
                     }
                     if (kind == 1) {
-                        fn_8044D184(Inventory::instance_, 1, fn_8021446C(level + data->mParam.m78 - 4, magic), 0, i);
+                        (Inventory::instance_)->fn_8044D184(1, fn_8021446C(level + data->mParam.m78 - 4, magic), 0, i);
                     }
                     int protector = fn_802143EC(level + data->mParam.m78 - 4, magic, mOption.mMap + i);
                     for (int j = 0; j < 4; j++) {

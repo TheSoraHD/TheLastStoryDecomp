@@ -32,8 +32,6 @@ extern "C" GameTask* lbl_8087F430;
 #include "db/ArrowSet_unk.h"
 extern "C" HitInfo_unk* fn_80219EB4(); // inferred: skill/bullet table (db/SkillParam_unk)
 extern "C" int fn_80219EBC();
-extern "C" int fn_804444E8(Inventory* inventory, int id);
-extern "C" void fn_8044441C(Inventory* inventory, int id, int count);
 extern "C" int fn_80211734(CrossbowItem_unk* item); // inferred: infinite arrows
 // inferred: id of the last entry (0x19C, the bolt item of CharaSub_unk; .sdata of this unit)
 extern "C" int lbl_8087DAA0 = 0x19C;
@@ -148,7 +146,7 @@ void CrossbowMenuTask::vf10() {
     for (unsigned int i = 1; i < m4C.mSize; i++) {
         CrossbowItem_unk* item = fn_80211480(m4C.mData[i]);
         if (item != 0) {
-            if (fn_80211734(item) != 0 || fn_804444E8(Inventory::instance_, m4C.mData[i]) > 0) {
+            if (fn_80211734(item) != 0 || (Inventory::instance_)->fn_804444E8(m4C.mData[i]) > 0) {
                 count++;
             }
         }
@@ -226,7 +224,7 @@ void CrossbowMenuTask::fn_801E9B84(int index, int slot) {
     sprintf(color, "iconColor%02d", slot);
     CrossbowItem_unk* item = fn_80211480(m4C.mData[index]);
     if (item != 0) {
-        int count = fn_804444E8(Inventory::instance_, m4C.mData[index]);
+        int count = (Inventory::instance_)->fn_804444E8(m4C.mData[index]);
         CrossbowIcon_unk info = fn_801EA11C(item);
         float visible;
         if (info.mIndex < 0) {
@@ -308,7 +306,7 @@ void CrossbowMenuTask::fn_801E9ECC(int dir, int anim) {
             }
             CrossbowItem_unk* item = fn_80211480(m4C.mData[m150]);
             if (item != 0) {
-                if (fn_80211734(item) != 0 || fn_804444E8(Inventory::instance_, item->mId) > 0) {
+                if (fn_80211734(item) != 0 || (Inventory::instance_)->fn_804444E8(item->mId) > 0) {
                     return;
                 }
             }
@@ -320,7 +318,7 @@ void CrossbowMenuTask::fn_801E9ECC(int dir, int anim) {
 int CrossbowMenuTask::fn_801EA01C() const {
     int ret = -1;
     int id = m4C.mData[m150];
-    if (id != 0 && fn_804444E8(Inventory::instance_, id) > 0) {
+    if (id != 0 && (Inventory::instance_)->fn_804444E8(id) > 0) {
         ret = fn_80211480(id)->mC4;
         if (id == 0x71) {
             ret += rand() % 3;
@@ -334,7 +332,7 @@ void CrossbowMenuTask::fn_801EA0B4() {
     if (id != 0) {
         CrossbowItem_unk* item = fn_80211480(id);
         if (item != 0 && fn_80211734(item) == 0) {
-            fn_8044441C(Inventory::instance_, id, 1);
+            (Inventory::instance_)->fn_8044441C(id, 1);
         }
     }
 }

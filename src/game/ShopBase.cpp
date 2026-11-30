@@ -40,9 +40,6 @@ extern "C" void fn_804A3A68(ShopLayout_unk* layout, int arg1, int repeat, float 
 struct GameTask;
 extern "C" GameTask* lbl_8087F430;           // inferred: field
 extern "C" void fn_804A4494(int* cursor, int* top, int count, int page, int a, int b); // inferred: moves a list cursor
-extern "C" int fn_804444E8(Inventory* inv, int id);           // inferred: number of items
-extern "C" void fn_8044441C(Inventory* inv, int id, int num); // inferred: removes items
-extern "C" void fn_8044D490(Inventory* inv, int index, int num); // inferred: removes the item at `index`
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 extern "C" ShopPoint_unk fn_801F4E8C(atn::Task* layout, unsigned int hash);
 inline ShopPoint_unk GetPanePos_unk(atn::Task* layout, const char* name) {
@@ -77,12 +74,9 @@ extern "C" int fn_8021C6A4(wchar_t* out, const ArmsCond_unk* skill); // inferred
 extern "C" const wchar_t* fn_80116FC0(int a, int id); // inferred: message text
 extern "C" unsigned long strlen(const char* s);
 extern "C" WeaponParamEntry_unk* fn_80206C50(int id);
-extern "C" void fn_8044D6AC(Inventory* party, int money); // inferred: pays money
 extern "C" int fn_80211648(ItemParamEntry_unk* item); // inferred: nonzero if the item can be sold
 extern "C" int fn_8021150C(int code);           // inferred: index of an item code in the bag
 extern "C" int fn_8011728C(int kind, ItemParamEntry_unk* item); // inferred: the shop of kind `kind` deals the item
-extern "C" int fn_8044D560(Inventory* party);           // inferred: number of items to identify
-extern "C" int fn_8044D500(Inventory* party, int index); // inferred: item to identify
 extern "C" int fn_801173A8(ItemParamEntry_unk* item); // inferred: sort group of an item
 extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
 extern "C" unsigned long wcslen(const wchar_t* s);
@@ -178,10 +172,6 @@ class Font_unk;
 }
 extern "C" atn::Font_unk* lbl_8087EEC8;                // inferred: font
 extern "C" void fn_8006F2F0(void* font, wchar_t* dst, const char* src, int n); // inferred: to wide characters
-extern "C" int fn_80444564(Inventory* party, int id); // inferred: number of equipment items
-extern "C" int fn_80444BE8(Inventory* party, ItemParamEntry_unk* item);
-extern "C" int fn_80444C48(Inventory* party);
-extern "C" ShopUV_unk fn_80444C50(Inventory* party, int icon);
 // inferred: debug menu items (atn/MindowsCommon.h: AddBool, AddInt)
 extern "C" void fn_80087994(void* folder, const char* name, int* value, void* func, void* arg);
 extern "C" void fn_800874C8(void* folder, const char* name, int* value, int min, int max, int step, void* func,
@@ -375,7 +365,7 @@ void ShopBase::fn_8057FF38() {
             Inventory* inv = Inventory::Order();
             ShopEntry5C_unk* entry = &mEntries5C[mDC];
             int error;
-            if (entry->m48 != 0 && fn_804444E8(inv, entry->m00) <= 0) {
+            if (entry->m48 != 0 && inv->fn_804444E8(entry->m00) <= 0) {
                 error = 10;
             } else {
                 error = entry->m50 != 0 ? 0 : 3;
@@ -406,9 +396,9 @@ void ShopBase::fn_805800FC() {
             vf1C(3);
         } else {
             if (entry->m48 != 0) {
-                fn_8044441C(Inventory::instance_, entry->m00, m25B24);
+                (Inventory::instance_)->fn_8044441C(entry->m00, m25B24);
             } else {
-                fn_8044D490(Inventory::instance_, entry->m4C, m25B24);
+                (Inventory::instance_)->fn_8044D490(entry->m4C);
             }
             Inventory::instance_->AddMoney(price);
             fn_80581FD8();
@@ -533,7 +523,7 @@ void ShopBase::fn_805807A4() {
     if (mDC < num) {
         ShopEntry5C_unk* entry = &mEntries5C[mDC];
         if (entry->m48 != 0) {
-            ((atn::D2A_Task*)mD4)->SetNumber_unk("itemNum", fn_804444E8(inv, entry->m00), 0);
+            ((atn::D2A_Task*)mD4)->SetNumber_unk("itemNum", inv->fn_804444E8(entry->m00), 0);
         } else {
             ((atn::D2A_Task*)mD4)->SetNumber_unk("itemNum", 1, 0);
         }
@@ -552,8 +542,8 @@ void ShopBase::fn_805807A4() {
             int icon;
             if (entry->m48 != 0) {
                 mAC[i]->SetText_unk("itemName", item->mName);
-                mAC[i]->SetNumber_unk("num", fn_804444E8(inv, entry->m00), 0);
-                icon = fn_80444BE8(Inventory::instance_, item);
+                mAC[i]->SetNumber_unk("num", inv->fn_804444E8(entry->m00), 0);
+                icon = (Inventory::instance_)->fn_80444BE8(item);
             } else {
                 WeaponParamEntry_unk* weapon = fn_80206C50(entry->m00);
                 if (weapon != 0) {
@@ -562,7 +552,7 @@ void ShopBase::fn_805807A4() {
                     mAC[i]->SetText_unk("itemName", L"WEAPON");
                 }
                 mAC[i]->SetText_unk("num", L"1");
-                icon = fn_80444C48(Inventory::instance_);
+                icon = (Inventory::instance_)->fn_80444C48();
             }
             if (entry->m50 != 0) {
                 mAC[i]->SetColor_unk("itemCol", 255.0f, 255.0f, 255.0f);
@@ -574,7 +564,7 @@ void ShopBase::fn_805807A4() {
                 mAC[i]->SetValue0_unk("showPrice", 0.0f);
             }
             mAC[i]->SetNumber_unk("price", entry->m04, 0);
-            ShopUV_unk uv = fn_80444C50(Inventory::instance_, icon);
+            ShopUV_unk uv = (Inventory::instance_)->fn_80444C50(icon);
             mAC[i]->SetValues2_unk("iconUv", uv);
             mAC[i]->MeltTask();
         }
@@ -655,7 +645,7 @@ static const struct ShopParamRows_unk {
 void ShopBase::fn_80581008(int id) {
     if (MarketTask::sInstance->fn_804A24C4(id)) {
         m90->MeltTask();
-        int num = fn_804444E8(Inventory::instance_, id);
+        int num = (Inventory::instance_)->fn_804444E8(id);
         int average = MarketTask::sInstance->fn_804A2724(id);
         int price = MarketTask::sInstance->fn_804A251C(id);
         if (mKind == 4) {
@@ -959,10 +949,10 @@ void ShopBase::fn_80581FD8() {
             }
         }
     }
-    int num = fn_8044D560(Inventory::instance_);
+    int num = (Inventory::instance_)->fn_8044D560();
     for (int i = 0; i < num; i++) {
         ItemParamEntry_unk* item;
-        int id = fn_8044D500(Inventory::instance_, i);
+        int id = (Inventory::instance_)->fn_8044D500(i);
         item = fn_80211480(id);
         if (item != 0 && fn_8011728C(m25B00, item)) {
             entry.m00 = id;
@@ -1016,10 +1006,10 @@ int ShopBase::fn_8058482C(ShopEntry64_unk* entry) {
         return 1;
     }
     if (fn_80206B9C(entry->m00) || fn_8020EF04(entry->m00)) {
-        if (fn_80444564(Inventory::instance_, entry->m00) >= 10) {
+        if ((Inventory::instance_)->fn_80444564(entry->m00) >= 10) {
             return 2;
         }
-    } else if (fn_804444E8(Inventory::instance_, entry->m00) >= 99) {
+    } else if ((Inventory::instance_)->fn_804444E8(entry->m00) >= 99) {
         return 2;
     }
     if (entry->m60 == 0) {
@@ -1039,7 +1029,7 @@ int ShopBase::fn_805848E0(ShopEntry64_unk* entry) {
     if (equip) {
         max = 10;
     }
-    int num = max - (equip ? fn_80444564(inv, entry->m00) : fn_804444E8(inv, entry->m00));
+    int num = max - (equip ? inv->fn_80444564(entry->m00) : inv->fn_804444E8(entry->m00));
     if (entry->m58 > 1) {
         if (num % entry->m58 != 0) {
             num /= entry->m58;
@@ -1069,7 +1059,7 @@ void ShopBase::fn_805849E8(ShopEntry64_unk* entry, int num) {
         bought.m04 = bonus;
         m25B30.push_back(bought);
     }
-    fn_8044D6AC(Inventory::instance_, price);
+    (Inventory::instance_)->fn_8044D6AC(price);
     if (MarketTask::sInstance->fn_804A24C4(entry->m00)) {
         MarketTask::sInstance->fn_804A2800(entry->m00, num);
     }
@@ -1078,9 +1068,9 @@ void ShopBase::fn_805849E8(ShopEntry64_unk* entry, int num) {
 void ShopBase::fn_80584D78(ShopEntry5C_unk* entry, int num) {
     int price = entry->m04 * num;
     if (entry->m48 != 0) {
-        fn_8044441C(Inventory::instance_, entry->m00, num);
+        (Inventory::instance_)->fn_8044441C(entry->m00, num);
     } else {
-        fn_8044D490(Inventory::instance_, entry->m4C, num);
+        (Inventory::instance_)->fn_8044D490(entry->m4C);
     }
     Inventory::instance_->AddMoney(price);
 }

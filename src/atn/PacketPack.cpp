@@ -3147,8 +3147,6 @@ extern "C" void fn_804DA4A0(PPManager2_unk* mgr, int random) {
 
 #include "game/GameUI.h"
 #include "game/Inventory.h"
-extern "C" int fn_80444020(Inventory* inventory, int table, int message, int index, CharaTask* chara, int arg,
-                           int* outCode, int* outCount, int* outAdded); // inferred: gives an item of a table
 extern "C" void fn_804DF4B8(PPManager2_unk* mgr);
 extern "C" int fn_804E4B44(PPManager2_unk* mgr, PPPlayer_unk* target);
 extern "C" int fn_804DB408(const PPManager2_unk* mgr);
@@ -3201,25 +3199,25 @@ extern "C" void fn_804DA690(PPManager2_unk* mgr) {
     bool last = fn_804DB408(mgr) >= 0 && fn_804DB408(mgr) < 60;
     if (!last) {
         if (0 <= rank && rank < 2) {
-            fn_80444020(Inventory::instance_, 0x1E79, 0, -1, 0, 1, &code, &count, 0);
+            (Inventory::instance_)->fn_80444020(0x1E79, 0, -1, 0, 1, &code, &count, 0);
         }
         if (2 <= rank && rank < 4) {
-            fn_80444020(Inventory::instance_, 0x1E7A, 0, -1, 0, 1, &code, &count, 0);
+            (Inventory::instance_)->fn_80444020(0x1E7A, 0, -1, 0, 1, &code, &count, 0);
         } else if (rank == 4) {
-            fn_80444020(Inventory::instance_, 0x1E7B, 0, -1, 0, 1, &code, &count, 0);
+            (Inventory::instance_)->fn_80444020(0x1E7B, 0, -1, 0, 1, &code, &count, 0);
         } else if (rank >= 5) {
-            fn_80444020(Inventory::instance_, 0x1E7C, 0, -1, 0, 1, &code, &count, 0);
+            (Inventory::instance_)->fn_80444020(0x1E7C, 0, -1, 0, 1, &code, &count, 0);
         }
     } else {
         if (0 <= rank && rank < 2) {
-            fn_80444020(Inventory::instance_, 0x1E7D, 0, -1, 0, 1, &code, &count, 0);
+            (Inventory::instance_)->fn_80444020(0x1E7D, 0, -1, 0, 1, &code, &count, 0);
         }
         if (2 <= rank && rank < 4) {
-            fn_80444020(Inventory::instance_, 0x1E7E, 0, -1, 0, 1, &code, &count, 0);
+            (Inventory::instance_)->fn_80444020(0x1E7E, 0, -1, 0, 1, &code, &count, 0);
         } else if (rank == 4) {
-            fn_80444020(Inventory::instance_, 0x1E7F, 0, -1, 0, 1, &code, &count, 0);
+            (Inventory::instance_)->fn_80444020(0x1E7F, 0, -1, 0, 1, &code, &count, 0);
         } else if (rank >= 5) {
-            fn_80444020(Inventory::instance_, 0x1E80, 0, -1, 0, 1, &code, &count, 0);
+            (Inventory::instance_)->fn_80444020(0x1E80, 0, -1, 0, 1, &code, &count, 0);
         }
     }
     if (code > 0 && count > 0) {
@@ -3236,8 +3234,8 @@ extern "C" void fn_804DA690(PPManager2_unk* mgr) {
     }
     int ownScore = PPTeamScore_unk(mgr, PPOwnTeam_unk(mgr));
     if (PPTeamScore_unk(mgr, PPOtherTeam_unk(mgr)) - ownScore >= 40) {
-        fn_80444020(Inventory::instance_, 0x1C23, 0, -1, 0, 0, 0, 0, 0);
-        fn_80444020(Inventory::instance_, 0x1C26, 0, -1, 0, 0, 0, 0, 0);
+        (Inventory::instance_)->fn_80444020(0x1C23, 0, -1, 0, 0, 0, 0, 0);
+        (Inventory::instance_)->fn_80444020(0x1C26, 0, -1, 0, 0, 0, 0, 0);
     }
 }
 

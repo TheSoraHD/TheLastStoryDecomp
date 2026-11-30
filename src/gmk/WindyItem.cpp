@@ -24,7 +24,6 @@ extern "C" GameTask* lbl_8087F430; // inferred: field task
 extern "C" int rand();
 extern "C" float PSVECMag(const atn::Vector3* v);
 extern "C" void PSVECNormalize(const atn::Vector3* src, atn::Vector3* dst);
-extern "C" void fn_80445130(void* mgr, int* id, int* count, int arg);
 extern "C" int fn_8021E4E4(int* itemId, int* num, int id, unsigned int flags);
 extern "C" int fn_80450B60(int item);
 struct ItemParamEntry_unk; // db/ItemParam_unk.h
@@ -352,7 +351,7 @@ void WindyItem::vf10() {
                         inv->mDB24 = 0;
                         inv->mDB28 = 0;
                     }
-                    fn_80445130(Inventory::instance_, &id, &count, 0);
+                    (Inventory::instance_)->fn_80445130(&id, &count, 0);
                     Inventory* inv = Inventory::instance_;
                     inv->mDB14 = 0;
                     inv->mDB18 = -1;

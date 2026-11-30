@@ -36,11 +36,6 @@ class GameTask;
 extern "C" GameTask* lbl_8087F430; // inferred: field
 extern "C" int fn_80219558(int id); // inferred: party member of a character id
 extern "C" int fn_8020EF80(EquipParamEntry_unk* entry); // inferred: item id of an equipment entry
-extern "C" int fn_80444A50(Inventory* inv, int kind);   // inferred: item of a kind
-extern "C" int fn_804444E8(Inventory* inv, int id);     // inferred: number of items
-extern "C" int fn_80444828(Inventory* inv, int palette); // inferred: item of a palette colour
-extern "C" int fn_8044493C(Inventory* inv, int part);    // inferred: item of a part
-extern "C" int fn_80444B64(Inventory* inv, int id);      // inferred: icon of an item
 
 // Layout of the palettes: atn::D2A_TaskInstanceBase<32, 8> (atn/D2A_TaskInstanceC.h). The
 // rectangle is passed by reference (the same local twice without a copy) and the UV by value.
@@ -48,7 +43,6 @@ typedef atn::D2A_TaskInstanceBase<32, 8> CosEditLayout_unk;
 
 // inferred: texture rectangle (u0, v0, u1, v1), passed by value (as MenuUV_unk in game/MenuCommonTask.cpp)
 typedef atn::Vector4_unk CosEditUV_unk; // inferred: texture rectangle
-extern "C" CosEditUV_unk fn_80444C50(Inventory* inv, int icon); // inferred: texture rectangle of an icon
 
 // inferred: setters taking the rectangle by value (as SetUV_unk in game/MenuCommonTask.cpp); the name
 // comes first (the copy and the task are evaluated before it)
@@ -80,7 +74,7 @@ static atn::Vector3 sHidePos(0.0f, -600.0f, 0.0f);
 // inferred: number of dye items of a kind
 inline int GetDyeCount_unk(int kind) {
     Inventory* inv = Inventory::instance_;
-    return fn_804444E8(inv, fn_80444A50(inv, kind));
+    return inv->fn_804444E8(inv->fn_80444A50(kind));
 }
 
 // inferred: shows the equipment of the four slots with a colour, a palette id or a costume set
@@ -631,9 +625,9 @@ void CosEditProtector::fn_801D6C1C(int cursor) {
             } else if (slot == 3) {
                 slot = 1;
             }
-            int icon = fn_80444B64(Inventory::instance_, fn_8020EF80((EquipParamEntry_unk*)fn_801CFAA8(member, slot)));
+            int icon = (Inventory::instance_)->fn_80444B64(fn_8020EF80((EquipParamEntry_unk*)fn_801CFAA8(member, slot)));
             CosEditUV_unk uv;
-            uv = fn_80444C50(Inventory::instance_, icon);
+            uv = (Inventory::instance_)->fn_80444C50(icon);
             SetUV_unk("iconUv01", item, uv);
         } else {
             item->mFrame = 0.0f;
@@ -685,8 +679,8 @@ void CosEditProtector::fn_801D70EC(atn::D3Anime* base) {
                 cell.mFrame->GetTask()->SetValues1_unk("base_pos", pos);
                 if (palette) {
                     cell.mIcon->GetTask()->SetColor_unk("paletteColor", 255.0f * (0.25f * palette->mColor.r), 255.0f * (0.25f * palette->mColor.g), 255.0f * (0.25f * palette->mColor.b));
-                    int item = fn_80444828(Inventory::instance_, cell.mId);
-                    if (fn_804444E8(Inventory::instance_, item) > 0 || item == 0) {
+                    int item = (Inventory::instance_)->fn_80444828(cell.mId);
+                    if ((Inventory::instance_)->fn_804444E8(item) > 0 || item == 0) {
                         cell.mEnabled = 1;
                     }
                 } else {
@@ -718,7 +712,7 @@ void CosEditProtector::fn_801D7354(atn::D3Anime* base) {
                 cell.mIcon->GetTask()->SetValues1_unk("base_pos", pos);
                 cell.mFrame->GetTask()->SetValues1_unk("base_pos", pos);
                 if (part) {
-                    if (fn_804444E8(Inventory::instance_, fn_8044493C(Inventory::instance_, cell.mId)) > 0 ||
+                    if ((Inventory::instance_)->fn_804444E8((Inventory::instance_)->fn_8044493C(cell.mId)) > 0 ||
                         cell.mId == 0x1F) {
                         cell.mEnabled = 1;
                     }

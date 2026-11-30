@@ -446,7 +446,6 @@ void CosEditProtector::fn_801D9388() {
 }
 
 extern "C" bool fn_8020F0AC(EquipParamEntry_unk* entry, int member); // inferred: whether the member can wear it
-extern "C" int fn_804444E8(Inventory* inv, int id);                   // inferred: number of items
 extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
 
 typedef MslIter_unk<CosEditItem_unk> CosEditItemIter_unk;
@@ -700,7 +699,7 @@ void CosEditProtector::fn_801D94D0() {
             if (entry == 0) {
                 continue;
             }
-            int num = fn_804444E8(Inventory::Order(), param->mId);
+            int num = (Inventory::Order())->fn_804444E8(param->mId);
             if (num <= 0) {
                 continue;
             }
@@ -846,7 +845,6 @@ void CosEditProtector::fn_801D94D0() {
 
 extern "C" int fn_80219544(int member); // inferred: character id of a party member
 
-extern "C" void fn_8044441C(Inventory* inv, int id, int num); // inferred: removes items
 
 // inferred: equips the equipment entry on the member (a: puts the old one back in the inventory, b:
 // takes the new one out); a full-body piece also fills the second slot, and taking one off puts the
@@ -900,7 +898,7 @@ int CosEditProtector::fn_801DC42C(int member, CharaTask* chara, CosEditItem_unk*
             Inventory::instance_->fn_8044D0DC(3, e->mIndex, base + 3, member);
         }
         if (b) {
-            fn_8044441C(Inventory::instance_, fn_8020EF80(fn_8020ED84(slot, e->mIndex)), 1);
+            (Inventory::instance_)->fn_8044441C(fn_8020EF80(fn_8020ED84(slot, e->mIndex)), 1);
         }
         CharaStatus* status = Inventory::instance_->GetPlayerStatusInfo(member);
         fn_801CEA98(member, chara, slot, e->mIndex, -1, 0, isFull ? 0 : status->fn_801347C8(slot), 0xE);
@@ -922,7 +920,6 @@ int CosEditProtector::fn_801DC42C(int member, CharaTask* chara, CosEditItem_unk*
     return 0;
 }
 
-extern "C" int* fn_8044D034(Inventory* inv, int index); // inferred: equipment record
 
 // inferred: forgets the record of the equipment of the slot when the new item `id` is of another
 // kind (or the slot was empty)
@@ -932,12 +929,12 @@ void CosEditProtector::fn_801DC8C8(int member, int slot, int id) {
     EquipParamEntry_unk* next = fn_8020ED84(slot, id);
     int index = slot + member * 4;
     if (cur == 0) {
-        int* record = fn_8044D034(Inventory::instance_, index);
+        int* record = (int*)(Inventory::instance_)->fn_8044D034(index);
         if (record != 0) {
             *record = -1;
         }
     } else if (cur != 0 && next != 0 && cur->mA8 != next->mA8) { // inferred: EquipParamEntry_unk::mA8, the kind
-        int* record = fn_8044D034(Inventory::instance_, index);
+        int* record = (int*)(Inventory::instance_)->fn_8044D034(index);
         if (record != 0) {
             *record = -1;
         }
@@ -1320,7 +1317,7 @@ void CosEditProtector::fn_801DD26C(int member) {
                         mB34[slot].push_back(worn[slot][j]);
                     }
                 }
-                int count = fn_804444E8(Inventory::Order(), param->mId);
+                int count = (Inventory::Order())->fn_804444E8(param->mId);
                 for (int j = 0; j < count; j++) {
                     CosEditItem_unk item;
                     item.mId = slot;
@@ -1373,7 +1370,6 @@ extern "C" unsigned long wcslen(const wchar_t* s);
 
 // inferred: order of the equipment list (std::sort predicate): items worn first (by member), then
 // by name without the "+n" suffix, the shorter name first; names invented
-extern "C" int fn_8044453C(Inventory* inv, int index); // inferred: number of items of an entry of the item table
 // inferred: weapon data (only the attack values are read)
 struct CosEditWeaponStat_unk {
     float mAttack; // 0x00
@@ -1548,7 +1544,7 @@ void CosEditProtector::fn_801E07A4(int member, int slot) {
                 mB4C.push_back(mB58[j]);
             }
         }
-        int count = fn_8044453C(Inventory::Order(), k);
+        int count = (Inventory::Order())->fn_8044453C(k);
         for (int j = 0; j < count; j++) {
             item.mItem = weapon;
             item.mId = param->mId;
@@ -1577,8 +1573,6 @@ void CosEditProtector::fn_801E07A4(int member, int slot) {
 typedef atn::D2A_TaskInstanceBase<32, 8> CosEditListLayout_unk;
 // inferred: texture rectangle (u0, v0, u1, v1), passed by value (as in game/CosEditPalette_unk.cpp)
 typedef atn::Vector4_unk CosEditListUV_unk; // inferred: texture rectangle
-extern "C" int fn_80444B64(Inventory* inv, int id);                    // inferred: icon of an item
-extern "C" CosEditListUV_unk fn_80444C50(Inventory* inv, int icon);    // inferred: texture rectangle of an icon
 // inferred: sets a rectangle of the layout (the name comes first, as SetUV_unk of CosEditPalette_unk)
 inline void SetListUV_unk(const char* name, CosEditListLayout_unk* inst, const CosEditListUV_unk& uv) {
     inst->SetValues2_unk(name, uv);
@@ -1613,7 +1607,7 @@ void CosEditProtector::fn_801E6714() {
             int id = fn_8020EF80(e->mItem);
             ItemParamEntry_unk* data = fn_80211480(id);
             CosEditListUV_unk face(1.0f, 1.0f, 1.0f, 1.0f);
-            CosEditListUV_unk uv = fn_80444C50(Inventory::instance_, fn_80444B64(Inventory::instance_, id));
+            CosEditListUV_unk uv = (Inventory::instance_)->fn_80444C50((Inventory::instance_)->fn_80444B64(id));
             if (data != 0) {
                 task->SetText_unk("item01", data->mName);
             } else if (e->mItem != 0) {
@@ -1648,8 +1642,6 @@ void CosEditProtector::fn_801E6714() {
     }
 }
 
-extern "C" int fn_80444BE8(Inventory* inv, ItemParamEntry_unk* item); // inferred: icon of an item
-extern "C" int fn_80444C48(Inventory* inv);                            // inferred: icon of the empty slot
 
 // inferred: draws the page of the protector list (as fn_801E6714)
 // NONMATCHING: 92.6% - registers and scheduling
@@ -1676,13 +1668,13 @@ void CosEditProtector::fn_801E6B10() {
             if (data != 0 && prot != 0) {
                 int icon;
                 if (e->mIndex < 0) {
-                    icon = fn_80444BE8(Inventory::instance_, data);
+                    icon = (Inventory::instance_)->fn_80444BE8(data);
                     task->SetText_unk("item01", data->mName);
                 } else {
-                    icon = fn_80444C48(Inventory::instance_);
+                    icon = (Inventory::instance_)->fn_80444C48();
                     task->SetText_unk("item01", lbl_8087F1E4->GetPair_unk(prot->mKind + 0xEB));
                 }
-                CosEditListUV_unk uv = fn_80444C50(Inventory::instance_, icon);
+                CosEditListUV_unk uv = (Inventory::instance_)->fn_80444C50(icon);
                 SetListUV_unk("iconUv01", task, uv);
                 CosEditListUV_unk face(1.0f, 1.0f, 1.0f, 1.0f);
                 if (e->mOwner >= 0) {
@@ -1818,9 +1810,9 @@ void CosEditProtector::fn_801E714C(int member, atn::D2A_Task* task) {
     void* item = fn_801CFA5C(member, 0);
     ItemParamEntry_unk* data = fn_80211480(fn_80206BE4(item));
     if (item != 0 && data != 0) {
-        int icon = fn_80444BE8(Inventory::instance_, data);
+        int icon = (Inventory::instance_)->fn_80444BE8(data);
         SetListText_unk(task, "main", data->mName);
-        uv = fn_80444C50(Inventory::instance_, icon);
+        uv = (Inventory::instance_)->fn_80444C50(icon);
         SetTaskUV_unk(task, "mainIconUv", uv);
     } else {
         SetListText_unk(task, "main", L"\x2015\x2015\x2015\x2015");
@@ -1830,9 +1822,9 @@ void CosEditProtector::fn_801E714C(int member, atn::D2A_Task* task) {
     item = fn_801CFA5C(member, 1);
     data = fn_80211480(fn_80206BE4(item));
     if (item != 0 && data != 0) {
-        int icon = fn_80444BE8(Inventory::instance_, data);
+        int icon = (Inventory::instance_)->fn_80444BE8(data);
         SetListText_unk(task, "sub", data->mName);
-        uv = fn_80444C50(Inventory::instance_, icon);
+        uv = (Inventory::instance_)->fn_80444C50(icon);
         SetTaskUV_unk(task, "subIconUv", uv);
     } else {
         SetListText_unk(task, "sub", L"\x2015\x2015\x2015\x2015");
@@ -1844,7 +1836,7 @@ void CosEditProtector::fn_801E714C(int member, atn::D2A_Task* task) {
     data = fn_80211480(id);
     if (entry != 0 && data != 0) {
         SetListText_unk(task, "protector01", data->mName);
-        uv = fn_80444C50(Inventory::instance_, fn_80444B64(Inventory::instance_, id));
+        uv = (Inventory::instance_)->fn_80444C50((Inventory::instance_)->fn_80444B64(id));
         SetTaskUV_unk(task, "upIconUv", uv);
     } else {
         SetListText_unk(task, "protector01", L"\x2015\x2015\x2015\x2015");
@@ -1859,7 +1851,7 @@ void CosEditProtector::fn_801E714C(int member, atn::D2A_Task* task) {
     data = fn_80211480(id);
     if (entry != 0 && data != 0) {
         SetListText_unk(task, "protector02", data->mName);
-        uv = fn_80444C50(Inventory::instance_, fn_80444B64(Inventory::instance_, id));
+        uv = (Inventory::instance_)->fn_80444C50((Inventory::instance_)->fn_80444B64(id));
         SetTaskUV_unk(task, "lowIconUv", uv);
     } else {
         SetListText_unk(task, "protector02", L"\x2015\x2015\x2015\x2015");

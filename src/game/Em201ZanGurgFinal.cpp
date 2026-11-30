@@ -70,7 +70,6 @@ extern "C" void fn_8003EA3C(DamageResult_unk* result, HitInfo_unk* data, CharaTa
                             unsigned int flags, const HitParam_unk* param, int arg, int arg2);
 // inferred: item manager (Inventory::instance_)
 extern "C" int fn_80206BE4(void* item); // inferred: item id
-extern "C" void fn_8044D104(void* mgr, int kind, int id, int arg, int chara);
 extern "C" int fn_80219558(int id); // inferred: party member kind of a character id
 
 // inferred: small inline helpers whose weak copies are emitted in this file (other files call them by these
@@ -2392,7 +2391,7 @@ struct ZanUIHint_unk : public GameUIElem1C_unk {
 // inferred: the leader takes the shield (names invented)
 inline void TakeShield_unk(Em201ZanGurgFinal* z, CharaTask* leader) {
     WeaponParamEntry_unk* data = (WeaponParamEntry_unk*)z->m1624->m274;
-    fn_8044D104(Inventory::instance_, data->mKind, data->mId, 0, leader->m50);
+    (Inventory::instance_)->fn_8044D104(data->mKind, data->mId, 0, leader->m50);
     chr::CharaPart_unk* old = leader->mParts.mData[1];
     fn_80044E0C(old, 1);
     leader->mParts.mData[1] = z->m1624;

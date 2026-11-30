@@ -3113,8 +3113,6 @@ void BattleTask::fn_800FDE60(CharaTask* attacker, CharaTask* chara, const atn::V
 
 
 extern "C" double cos(double x);
-extern "C" int fn_80444020(Inventory* party, int item, int a, int b, int c, int d, int* outA, int* outB,
-                           int* outC); // inferred: adds an item (as in game/BattleResult.cpp)
 extern "C" int fn_8021E48C(int item, int arg); // inferred: count of the item given at once
 extern "C" int rand();
 
@@ -3239,7 +3237,7 @@ int BattleTask::fn_800FDF14(BattleCalcParam_unk* p) {
                         int count = 0;
                         int rest = 0;
                         Inventory::instance_->mDB10 = 0;
-                        if (fn_80444020(Inventory::instance_, item, 0, num, 0, 0, &got, &count, &rest)) {
+                        if ((Inventory::instance_)->fn_80444020(item, 0, num, 0, 0, &got, &count, &rest)) {
                             ItemParamEntry_unk* data = fn_80211480(got > 0 ? got : -1);
                             if (got > 0 && count > 0 && data != 0) {
                                 entry->m92E = 1;
@@ -7044,8 +7042,6 @@ int BattleTask::fn_8010CD3C(int kind, CharaTask* chara, CharaTask* other) {
     return 0;
 }
 
-extern "C" int fn_80444020(Inventory* party, int item, int a, int b, int c, int d, int* outA, int* outB,
-                           int* outC); // inferred: adds an item (as in game/BattleResult.cpp)
 extern "C" int fn_8021E48C(int item, int arg); // inferred: count of the item given at once
 
 // inferred: effect `kind` of a special hit of `chara` on `target`: 4 steals the item of `target` once (message, sound
@@ -7069,7 +7065,7 @@ void BattleTask::fn_8010CF28(int kind, CharaTask* chara, CharaTask* target) {
         }
         int got = 0;
         int count = 0;
-        if (!fn_80444020(Inventory::instance_, item, 0, fn_8021E48C(item, 1), 0, 0, &got, &count, 0)) {
+        if (!(Inventory::instance_)->fn_80444020(item, 0, fn_8021E48C(item, 1), 0, 0, &got, &count, 0)) {
             break;
         }
         if (got <= 0 || count <= 0) {

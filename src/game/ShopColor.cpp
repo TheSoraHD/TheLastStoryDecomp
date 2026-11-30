@@ -40,10 +40,6 @@ inline void SetPaneFloat_unk(void* layout, const char* name, float value) {
 
 extern "C" ItemParamEntry_unk* fn_80211480(int id);
 // inferred: party data (Inventory::instance_)
-extern "C" int fn_804444E8(void* party, int id); // inferred: number of items
-extern "C" void fn_8044441C(void* party, int id, int num); // inferred: removes items
-extern "C" int fn_80444BE8(void* party, ItemParamEntry_unk* item);
-extern "C" ShopUV_unk fn_80444C50(void* party, int icon);
 extern "C" void fn_804A55FC(MenuCommonTask* menu, atn::Task* id, const char* name, const ShopPoint_unk* rect,
                             int end);
 extern "C" void fn_804A39EC(ShopD2A_unk* anime, int arg1, int repeat, float frame, float speed);
@@ -220,7 +216,7 @@ void ShopColor::vf38(const char* data, int size) {
                     entry.mMat[i] = fn_800DC12C(csv.fn_8005B9CC());
                     entry.mNum[i] = fn_800DC12C(csv.fn_8005B9CC());
                 }
-                if (fn_804444E8(Inventory::instance_, entry.mId) > 0) {
+                if ((Inventory::instance_)->fn_804444E8(entry.mId) > 0) {
                     entry.mOwned = 1;
                 } else {
                     entry.mOwned = 0;
@@ -230,7 +226,7 @@ void ShopColor::vf38(const char* data, int size) {
                     entry.mShow = 1;
                 }
                 for (int i = 0; i < 3; i++) {
-                    if (fn_804444E8(Inventory::instance_, entry.mMat[i]) > 0) {
+                    if ((Inventory::instance_)->fn_804444E8(entry.mMat[i]) > 0) {
                         entry.mShow = 1;
                         break;
                     }
@@ -333,14 +329,14 @@ int ShopColor::fn_80588004(ShopColorEntry_unk* entry) {
     }
     for (int i = 0; i < 3; i++) {
         ItemParamEntry_unk* item = fn_80211480(entry->mMat[i]);
-        if (item != 0 && entry->mNum[i] > fn_804444E8(Inventory::instance_, item->mId)) {
+        if (item != 0 && entry->mNum[i] > (Inventory::instance_)->fn_804444E8(item->mId)) {
             return 14;
         }
     }
     Inventory::instance_->AddItem(entry->mId, 1, 0, 0, 0, 1, 1);
     for (int i = 0; i < 3; i++) {
         if (entry->mMat[i] != 0) {
-            fn_8044441C(Inventory::instance_, entry->mMat[i], entry->mNum[i]);
+            (Inventory::instance_)->fn_8044441C(entry->mMat[i], entry->mNum[i]);
         }
     }
     return 0;
@@ -349,7 +345,7 @@ int ShopColor::fn_80588004(ShopColorEntry_unk* entry) {
 // NONMATCHING: 97.90% - register allocation only (the party, the pool and the address of uv are colored
 // in another order)
 void ShopColor::fn_805880F0() {
-    void* party = Inventory::instance_;
+    Inventory* party = Inventory::instance_;
     mListBase->MeltTask();
     SetPaneFloat_unk(&mListBase->mData.m10, "ofsOn", 1.0f);
     fn_80584750(mListBase, mScroll.mTop, mColors.size(), 10);
@@ -365,12 +361,12 @@ void ShopColor::fn_805880F0() {
             ItemParamEntry_unk* item = fn_80211480(mColors[index].mId);
             if (item != 0) {
                 mList[i]->SetText_unk("itemName", item->mName);
-                int num = fn_804444E8(party, item->mId);
+                int num = party->fn_804444E8(item->mId);
                 mList[i]->SetValue0_unk("showPrice", 0.0f);
                 mList[i]->SetValue0_unk("showNum2", 0.0f);
                 mList[i]->SetNumber_unk("needNum", num, 0);
                 mList[i]->SetValue0_unk("faceOn", 0.0f);
-                ShopUV_unk uv = fn_80444C50(Inventory::instance_, fn_80444BE8(Inventory::instance_, item));
+                ShopUV_unk uv = (Inventory::instance_)->fn_80444C50((Inventory::instance_)->fn_80444BE8(item));
                 mList[i]->SetValues2_unk("iconUv", uv);
                 if (num == 0) {
                     mList[i]->SetValue0_unk("colorOn", 0.0f);
@@ -392,7 +388,7 @@ void ShopColor::fn_805880F0() {
 }
 
 void ShopColor::fn_805883D8(ShopColorEntry_unk* entry) {
-    void* party = Inventory::instance_;
+    Inventory* party = Inventory::instance_;
     ItemParamEntry_unk* item = fn_80211480(entry->mId);
     if (item != 0) {
         MenuCommonTask::sInstance->fn_804A3C24(item->mText, 0);
@@ -409,10 +405,10 @@ void ShopColor::fn_805883D8(ShopColorEntry_unk* entry) {
             if (mat != 0) {
                 mNeed[i]->SetValue0_unk("showNum2", 1.0f);
                 mNeed[i]->SetNumber_unk("needNum", entry->mNum[i], 0);
-                mNeed[i]->SetNumber_unk("num", fn_804444E8(party, mat->mId), 0);
+                mNeed[i]->SetNumber_unk("num", party->fn_804444E8(mat->mId), 0);
                 mNeed[i]->SetValue0_unk("faceOn", 0.0f);
                 mNeed[i]->SetText_unk("itemName", mat->mName);
-                if (entry->mNum[i] <= fn_804444E8(party, mat->mId)) {
+                if (entry->mNum[i] <= party->fn_804444E8(mat->mId)) {
                     mNeed[i]->SetValue0_unk("colorOn", 0.0f);
                     mNeed[i]->SetColor_unk("itemCol", 255.0f, 255.0f, 255.0f);
                     mNeed[i]->SetValue0_unk("subColorR", 180.0f);

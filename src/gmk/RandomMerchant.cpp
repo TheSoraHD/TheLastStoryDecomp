@@ -37,7 +37,6 @@ extern "C" void itow(int value, wchar_t* buf, int radix);
 extern "C" void fn_800DD8A8(wchar_t* buf, const wchar_t* format, int count, ...); // inferred: formats a message
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 // inferred: item manager and shop (classes unknown)
-extern "C" void fn_8044D6AC(void* mgr, int price);
 class BattleTask;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" GameUI* lbl_8087F490;
@@ -414,7 +413,7 @@ int RandomMerchant::vf40(GimmickMsg_unk* msg) {
         break;
     case 2:
         if (m54 == 1 && mState == 3) {
-            fn_8044D6AC(Inventory::instance_, mPrice);
+            (Inventory::instance_)->fn_8044D6AC(mPrice);
             Inventory::instance_->AddItem(mItemId, mItemNum, 0, 0, 0, 1, 1);
             if (lbl_8087F048 != 0) {
                 lbl_8087F048->fn_801092C8(1, 0, mItemId, mItemNum);

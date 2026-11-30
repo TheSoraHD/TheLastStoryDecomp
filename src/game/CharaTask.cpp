@@ -6122,7 +6122,6 @@ extern "C" int fn_80206BE4(void* item); // inferred: item id of a weapon
 struct ItemParamEntry_unk;
 extern "C" ItemParamEntry_unk* fn_80211480(int id); // inferred: item data (db/ItemParam_unk.h)
 extern "C" int fn_80211940(ItemParamEntry_unk* item, int level); // inferred: makes the upgraded item
-extern "C" int fn_8044D3A0(Inventory* party, int index, int id); // inferred: part id of a party member
 // inferred: creates a part (returns 0 on failure)
 extern "C" chr::CharaPart_unk* fn_800457A4(int kind, int id, int arg, CharaTask* chara, int arg2);
 
@@ -6139,7 +6138,7 @@ void CharaTask::fn_8014F2B4(int a, int b, int index) {
             }
         }
     } else if (Inventory::instance_ != 0 && index >= 0) {
-        int id = fn_8044D3A0(Inventory::instance_, index, m50);
+        int id = (Inventory::instance_)->fn_8044D3A0(index, m50);
         if (id >= 0) {
             b = id;
         }
@@ -6333,8 +6332,6 @@ extern "C" PPEquip_unk* fn_804EB650(MP::Manager2* arena, CharaTask* chara, int s
 struct EquipParamEntry_unk; // db/EquipParam_unk.h
 extern "C" EquipParamEntry_unk* fn_8020ED84(int kind, int id);
 extern "C" int fn_8020EF80(void* item); // inferred: item id of an equipment
-extern "C" int fn_8044D1A4(Inventory* party, int slot, int id); // inferred: equipment index of a party member
-extern "C" void* fn_8044D034(Inventory* party, int index);      // inferred: equipment data
 
 // inferred: deletes the object and clears the pointer (name invented)
 inline void SafeDelete_unk(chr::CharaEquip_unk*& p) {
@@ -6366,9 +6363,9 @@ void CharaTask::fn_8014FF9C(int slot, int id, int arg) {
                 }
             }
         } else if (Inventory::instance_ != 0) {
-            index = fn_8044D1A4(Inventory::instance_, slot, m50);
+            index = (Inventory::instance_)->fn_8044D1A4(slot, m50);
             if (index >= 0) {
-                data = fn_8044D034(Inventory::instance_, index);
+                data = (Inventory::instance_)->fn_8044D034(index);
             }
         }
     }

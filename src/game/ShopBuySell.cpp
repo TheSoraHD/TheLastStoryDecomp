@@ -51,11 +51,6 @@ inline ShopLayout_unk* CreateLayout_unk(atn::Task* parent, const char* path) {
 
 extern "C" int fn_80206D18(WeaponParamEntry_unk* weapon, int member, int hand); // inferred: can be equipped
 extern "C" int fn_80219544(int member); // inferred: character id
-extern "C" int fn_80444564(Inventory* party, int id);
-extern "C" int fn_804444E8(Inventory* party, int id); // inferred: number of items
-extern "C" int fn_80444BE8(Inventory* party, ItemParamEntry_unk* item);
-extern "C" int fn_80444C48(Inventory* party);
-extern "C" ShopUV_unk fn_80444C50(Inventory* party, int icon);
 extern "C" GameTask* lbl_8087F430;
 extern "C" void fn_804A39EC(ShopD2A_unk* anime, int arg1, int repeat, float frame, float speed);
 
@@ -330,7 +325,7 @@ void ShopBuySell::vf1C(int state) {
         m25B40 = 0;
         m25B24 = 1;
         if (mEntries5C[mDC].m48 != 0) {
-            m25B28 = fn_804444E8(Inventory::instance_, mEntries5C[mDC].m00);
+            m25B28 = (Inventory::instance_)->fn_804444E8(mEntries5C[mDC].m00);
         } else {
             m25B28 = 1;
         }
@@ -448,7 +443,7 @@ void ShopBuySell::fn_8058621C() {
     mD4->mFlags &= ~4;
     ((atn::D2A_Task*)mD4)->SetNumber_unk("myMoney", Inventory::instance_->mMoney, 0);
     if (mCursor < mF8) {
-        ((atn::D2A_Task*)mD4)->SetNumber_unk("itemNum", fn_80444564(party, mEntries64[mCursor].m00), 0);
+        ((atn::D2A_Task*)mD4)->SetNumber_unk("itemNum", party->fn_80444564(mEntries64[mCursor].m00), 0);
     }
     int count = mF8;
     fn_80584750(mA8, mScroll.mTop, count, 10);
@@ -469,8 +464,8 @@ void ShopBuySell::fn_8058621C() {
                     text += entry->m08; // inferred: append (pos = size, n1 = 0)
                 }
                 mAC[i]->SetText_unk("itemName", text.data());
-                mAC[i]->SetNumber_unk("num", fn_80444564(party, entry->m00), 0);
-                icon = fn_80444BE8(Inventory::instance_, item);
+                mAC[i]->SetNumber_unk("num", party->fn_80444564(entry->m00), 0);
+                icon = (Inventory::instance_)->fn_80444BE8(item);
             } else {
                 WeaponParamEntry_unk* weapon = fn_80206C50(entry->m00);
                 if (weapon != 0) {
@@ -479,7 +474,7 @@ void ShopBuySell::fn_8058621C() {
                     mAC[i]->SetText_unk("itemName", L"WEAPON");
                 }
                 mAC[i]->SetText_unk("num", L"--");
-                icon = fn_80444C48(Inventory::instance_);
+                icon = (Inventory::instance_)->fn_80444C48();
             }
             if (entry->m60 != 0) {
                 mAC[i]->SetColor_unk("itemCol", 255.0f, 255.0f, 255.0f);
@@ -489,7 +484,7 @@ void ShopBuySell::fn_8058621C() {
             mAC[i]->SetValue0_unk("nonePrice", 0.0f);
             mAC[i]->SetValue0_unk("showPrice", 1.0f);
             mAC[i]->SetNumber_unk("price", entry->m04, 0);
-            ShopUV_unk uv = fn_80444C50(Inventory::instance_, icon);
+            ShopUV_unk uv = (Inventory::instance_)->fn_80444C50(icon);
             mAC[i]->SetValues2_unk("iconUv", uv);
             mAC[i]->mFlags &= ~4;
         }

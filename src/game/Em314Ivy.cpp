@@ -28,7 +28,6 @@ extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet/skill data by id
 // inferred: color as four floats (name invented)
 typedef EffectColor_unk IvyColor_unk;
-extern "C" void fn_8044D6AC(void* mgr, int money); // inferred: adds money (gmk/RandomMerchant.cpp)
 extern "C" GameTask* lbl_8087F430;
 // inferred: path of a route point (8 bytes; as in gmk/MeetingSpot.cpp)
 #include "game/U16Table_unk.h"
@@ -555,7 +554,7 @@ void Em314Ivy::vf108() {
                     lbl_8087F498->fn_803EA77C(m14E4, 0x2A, 0, 1.0f, 10.0f);
                 }
                 if (m14E4 != 0 && m14E4->mType == 0 && m15AC != 0 && Inventory::instance_ != 0) {
-                    fn_8044D6AC(Inventory::instance_, 10);
+                    (Inventory::instance_)->fn_8044D6AC(10);
                     IvyEffect_unk()->fn_80107168(0x232D, 0, 0, 0, &m14E4->fn_801781B0(),
                                                             &chr::lbl_807C7030, &IvyColor_unk(1.0f, 1.0f, 1.0f, 1.0f),
                                                             1.0f);
@@ -685,7 +684,7 @@ void Em314Ivy::fn_803132D0() {
         atn::Vector3 dir;
         if (m14E4->mType == 0 && m15AC != 0 && lbl_8087F048 != 0 && Inventory::instance_ != 0) {
             int money = Inventory::instance_->mMoney / 3;
-            fn_8044D6AC(Inventory::instance_, money);
+            (Inventory::instance_)->fn_8044D6AC(money);
             for (int i = 0; i < 5; i++) {
                 effect = lbl_8087F048;
                 effect->fn_80107168(0x232D, 0, 0, 0, &m14E4->fn_801781B0(), &chr::lbl_807C7030,
