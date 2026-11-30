@@ -94,6 +94,8 @@ Objetivos (se tachan al arreglarse):
 | b2b9c13 | `Color4f_unk` (color de cuatro floats sin constructor de copia): 85 definiciones locales (con constructor por defecto, con el de cuatro floats o con los dos) -> una en `math/Color4f_unk.h` con los dos; quedan Em309Ghoul (con `ToU32`) y CopyRobotTask (agregado sin constructores). ~2300 etiquetas re-emparejadas | 0 |
 | 48c7524 | `GimmickUvOwner_unk` (12 declaraciones locales y la vista de `game/GimmickCommon.h`) era `atn::Texture`: `fn_800D59B8` (carga pendiente) pasa a `atn::Texture::fn_800D59B8`, los casts a `atn::Texture*`, `GimmickCommon::fn_803EDB0C(atn::Texture*, ...)`; 2 renombrados | 0 |
 | 92fe188 | `Segment_unk`: 5 definiciones locales (CharaTask, EnemyFieldMagician, ControlInteractionBase, ControlPushedDown, Geometry_unk) -> `atn/Segment_unk.h`; quedan GameScene (agregado) y Frustum_unk (`a`/`b`) | 0 |
+| 30ac6a7 | Definiciones locales repetidas -> cabecera: `D2A_IconRect_unk` (D2A_Manager, D2A_Message), `D2APoint_unk` (MenuCommonTask, CosEditBase, Loader), `MpPoint_unk` (D2AMpMenuSetRule, D2AMpMenuResult) | 0 |
+| 081ab7e | Mas definiciones repetidas -> cabecera: `CrabDamage_unk` (Em308ParmCrab/InvertCrab), `Color4_unk` (Em201ZanGurg, CharaTask), `ReverbPreset_unk` (ReverbPresetParam_unk, AudioDevice), `MemoryMode_unk` (DrawHelper, RenderSystem_unk, SmallAllocator_8), `VoiceEntry_unk` (declaracion de ControlCharge/AttractHateCharge/Chant; la clase entera sigue en ptr_string_base_char_0 y GameVoice). SmallAllocator_8 ya tenia un fuera de orden (`MemoryManager` ctor) | 0 |
 
 ## Fuera y por que
 
