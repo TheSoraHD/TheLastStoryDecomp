@@ -105,7 +105,7 @@ void Text::fn_80505FC4(const wchar_t* data, unsigned long size) {
 
 // NONMATCHING: 98.1% - string pool offsets (the pool of the original has no "" first but one
 // after "RAID", used by fn_80506D94) and register allocation
-extern "C" void fn_805061C8(MpRewardTable_unk* table, const char* data, int size) {
+void MpRewardTable_unk::fn_805061C8(const char* data, int size) {
     atn::Csv csv(data, size);
     while (csv.fn_8005BBF8()) {
         const char* f = csv.fn_8005B9CC();
@@ -128,10 +128,10 @@ extern "C" void fn_805061C8(MpRewardTable_unk* table, const char* data, int size
                 }
                 for (;;) {
                     int v = atoi(csv.fn_8005B9CC());
-                    if (v <= 0 || table->mPvp[k].size() >= 16) {
+                    if (v <= 0 || this->mPvp[k].size() >= 16) {
                         break;
                     }
-                    table->mPvp[k].push_back(v);
+                    this->mPvp[k].push_back(v);
                 }
                 k++;
             }
@@ -147,10 +147,10 @@ extern "C" void fn_805061C8(MpRewardTable_unk* table, const char* data, int size
                 }
                 for (;;) {
                     int v = atoi(csv.fn_8005B9CC());
-                    if (v <= 0 || table->mRaid[k].size() >= 16) {
+                    if (v <= 0 || this->mRaid[k].size() >= 16) {
                         break;
                     }
-                    table->mRaid[k].push_back(v);
+                    this->mRaid[k].push_back(v);
                 }
                 k++;
             }
@@ -173,15 +173,15 @@ extern "C" void fn_805061C8(MpRewardTable_unk* table, const char* data, int size
                 }
                 k++;
             }
-            table->mRows.push_back(row);
+            this->mRows.push_back(row);
         }
     }
 }
 
 // inferred: row of the reward table by id
-extern "C" MpRewardRow_unk* fn_8050652C(MpRewardTable_unk* table, int id) {
-    MpRewardRow_unk* row = table->mRows.mData;
-    for (unsigned int i = 0; i < table->mRows.mSize; i++, row++) {
+MpRewardRow_unk* MpRewardTable_unk::fn_8050652C(int id) {
+    MpRewardRow_unk* row = this->mRows.mData;
+    for (unsigned int i = 0; i < this->mRows.mSize; i++, row++) {
         if (row->mId == id) {
             return row;
         }
@@ -218,11 +218,11 @@ inline int CountItem_unk(GameSaveData_unk* save, int code, int n) {
 // inferred: picks the reward of a match: the first item of the rank rows (shuffled) that the player does
 // not have yet, else a random one of the last row (PVP, mode 0/1); in the raids (mode 2+) a random item of
 // the last row the player does not have, once every item of the step rows is owned
-extern "C" int fn_8050655C(MpRewardTable_unk* table, unsigned int mode, int raid, int pvp) {
+int MpRewardTable_unk::fn_8050655C(unsigned int mode, int raid, int pvp) {
     GameSaveData_unk* save = lbl_8087F610->mSaveLoad->m48;
     if (mode <= 1) {
         unsigned int i = 0;
-        MpRewardRow_unk* row = fn_8050652C(table, table->mPvp[pvp][0]);
+        MpRewardRow_unk* row = fn_8050652C(this->mPvp[pvp][0]);
         while (row != 0) {
             atn::FixedArray_unk<int, 16> out;
             fn_80506C10(&out, (MpRewardPair_unk*)row);
@@ -231,13 +231,13 @@ extern "C" int fn_8050655C(MpRewardTable_unk* table, unsigned int mode, int raid
                     return out.mData[j];
                 }
             }
-            if (++i >= table->mPvp[pvp].size()) {
+            if (++i >= this->mPvp[pvp].size()) {
                 break;
             }
-            row = fn_8050652C(table, table->mPvp[pvp][i]);
+            row = fn_8050652C(this->mPvp[pvp][i]);
         }
-        atn::FixedArray_unk<int, 16>& list = table->mPvp[pvp];
-        MpRewardRow_unk* last = fn_8050652C(table, list[list.size() - 1]);
+        atn::FixedArray_unk<int, 16>& list = this->mPvp[pvp];
+        MpRewardRow_unk* last = fn_8050652C(list[list.size() - 1]);
         int n = 0;
         for (int k = 0; k < 32; k++) {
             if (last->mIds.m[k] > 0) {
@@ -249,7 +249,7 @@ extern "C" int fn_8050655C(MpRewardTable_unk* table, unsigned int mode, int raid
         }
     } else if (pvp == 0) {
         unsigned int i = 0;
-        MpRewardRow_unk* row = fn_8050652C(table, table->mRaid[raid][0]);
+        MpRewardRow_unk* row = fn_8050652C(this->mRaid[raid][0]);
         while (row != 0) {
             atn::FixedArray_unk<int, 16> out;
             fn_80506C10(&out, (MpRewardPair_unk*)row);
@@ -258,14 +258,14 @@ extern "C" int fn_8050655C(MpRewardTable_unk* table, unsigned int mode, int raid
                     return out.mData[j];
                 }
             }
-            if (++i >= table->mRaid[raid].size() - 1) {
+            if (++i >= this->mRaid[raid].size() - 1) {
                 break;
             }
-            row = fn_8050652C(table, table->mRaid[raid][i]);
+            row = fn_8050652C(this->mRaid[raid][i]);
         }
-        atn::FixedArray_unk<int, 16>& list = table->mRaid[raid];
+        atn::FixedArray_unk<int, 16>& list = this->mRaid[raid];
         atn::FixedArray_unk<int, 64> items;
-        MpRewardRow_unk* last = fn_8050652C(table, list[list.size() - 1]);
+        MpRewardRow_unk* last = fn_8050652C(list[list.size() - 1]);
         for (int k = 0; k < 32; k++) {
             int v = last->mIds.m[k];
             if (v > 0) {
@@ -276,7 +276,7 @@ extern "C" int fn_8050655C(MpRewardTable_unk* table, unsigned int mode, int raid
         }
         int all = 1;
         for (int t = 0; t < 5; t++) {
-            MpRewardRow_unk* r = fn_8050652C(table, table->mRaid[t][0]);
+            MpRewardRow_unk* r = fn_8050652C(this->mRaid[t][0]);
             int missing = 0;
             for (int k = 0; k < 32; k++) {
                 int v = r->mIds.m[k];
@@ -290,7 +290,7 @@ extern "C" int fn_8050655C(MpRewardTable_unk* table, unsigned int mode, int raid
             }
         }
         if (all) {
-            MpRewardRow_unk* r = fn_8050652C(table, table->mRaid[5][0]);
+            MpRewardRow_unk* r = fn_8050652C(this->mRaid[5][0]);
             for (int k = 0; k < 32; k++) {
                 int v = r->mIds.m[k];
                 if (v > 0 && CountItem_unk(save, v, 4) <= 0) {

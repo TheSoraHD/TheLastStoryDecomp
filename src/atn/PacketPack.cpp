@@ -2,6 +2,7 @@
 // atn::net::PacketPack methods themselves are in atn/PPDATAU.cpp. One translation unit: a single
 // string pool and a single .sdata2 pool for the whole range (see docs/auto-20261102.md).
 #include "db/CharaIdTable_unk.h"
+#include "MP/MpReward_unk.h"
 #include "atn/Task.h"
 #include "atn/AudioDevice.h"
 #include "math/VecAssign_unk.h"
@@ -1678,7 +1679,7 @@ void MP::Manager2::vf10() {
         }
         if (ready != 0) {
             int size = mgr->m2B60.fn_8047059C();
-            fn_805061C8(&mgr->m69C, (const char*)mgr->m2B60.fn_80470580(), size);
+            mgr->m69C.fn_805061C8((const char*)mgr->m2B60.fn_80470580(), size);
             size = mgr->m2B68.fn_8047059C();
             fn_80506D94(&mgr->m2A50, mgr->m2B68.fn_80470580(), size);
             size = mgr->m2B50.fn_8047059C();
@@ -4621,7 +4622,7 @@ extern "C" void fn_804E448C(PPManager2_unk* mgr) {
     if (saveLoad != 0) {
         saveLoad->fn_80502870(1, list, 0x9F0);
     }
-    mgr->m2B80.m6AF4 = fn_8050655C(&mgr->m69C, mgr->mMode, mgr->m560, rank);
+    mgr->m2B80.m6AF4 = mgr->m69C.fn_8050655C(mgr->mMode, mgr->m560, rank);
     mgr->m2B80.m6AF8 = 1;
     if ((fn_80206B9C(mgr->m2B80.m6AF4) || fn_8020EF04(mgr->m2B80.m6AF4)) && mgr->mSaveLoad->m48 != 0 &&
         mgr->mSaveLoad->m48->mInventory.fn_803BD49C(mgr->m2B80.m6AF4) >= 10) {
@@ -5343,7 +5344,7 @@ extern "C" void fn_804E679C(PPManager2_unk* mgr) {
     }
     for (int i = 0; i < 3; i++) {
         mgr->m58C.m[i] = 0;
-        MpRewardRow_unk* table = fn_8050652C(&mgr->m69C, i);
+        MpRewardRow_unk* table = mgr->m69C.fn_8050652C(i);
         if (table != 0) {
             int total = 0;
             for (int j = 0; j < 32; j++) {
