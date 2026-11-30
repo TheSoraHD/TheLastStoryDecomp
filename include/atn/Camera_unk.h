@@ -9,6 +9,12 @@
 // Names invented.
 struct Frustum_unk {
     atn::Matrix3x4 mView;  // 0x00
+    void fn_8004F50C(const Mtx, float, float, float, float);
+    void fn_8004F5B8(const Mtx, int, float, float, float, float, float, float, float);
+    int fn_8004FF58(const atn::Sphere*) const;
+    int fn_800500FC(const atn::Vector3*) const;
+    int fn_800502A8(const atn::Vector3*) const;
+    int fn_80050420(const atn::Vector3*, atn::Vector3*) const;
     int mOrtho;            // 0x30
     float mNear;           // 0x34: -near (view space z)
     float mFar;            // 0x38: -far
@@ -23,14 +29,7 @@ struct Frustum_unk {
 };
 
 // inferred: perspective frustum (fovy in radians)
-extern "C" void fn_8004F50C(Frustum_unk* fr, const Mtx view, float fovy, float aspect, float n, float f);
 // inferred: frustum from the projection bounds (ortho = 1 for an orthographic camera; scale = far / near)
-extern "C" void fn_8004F5B8(Frustum_unk* fr, const Mtx view, int ortho, float t, float b, float l, float r, float n,
-                            float f, float scale);
-extern "C" int fn_8004FF58(const Frustum_unk* fr, const atn::Sphere* sphere); // inferred: sphere test
-extern "C" int fn_800500FC(const Frustum_unk* fr, const atn::Vector3* box); // inferred: box: 0 out, 1 partly, 2 in
-extern "C" int fn_800502A8(const Frustum_unk* fr, const atn::Vector3* box); // inferred: box: 0 out, 1 in
-extern "C" int fn_80050420(const Frustum_unk* fr, const atn::Vector3* seg, atn::Vector3* out); // inferred: clips a segment
 
 namespace atn {
 

@@ -1,4 +1,5 @@
 #include "atn/RenderSetting_unk.h"
+#include "atn/Camera_unk.h"
 #include "atn/Model_unk.h"
 #include "atn/Memory.h"
 #include "atn/Sphere.h"
@@ -112,7 +113,7 @@ void ModelInstance::fn_8009E6EC(int arg) {
     int flags = mFlags;
     DataOf_unk(this)->mModel.mFlags |= flags;
     mVisible = 1;
-    if (fn_8004FF58(&atn::RenderManager::instance_->mCamera.mFrustum, sphere) == 0) {
+    if ((&atn::RenderManager::instance_->mCamera.mFrustum)->fn_8004FF58(sphere) == 0) {
         mVisible = 0;
     }
     mShadowVisible = 0;
@@ -126,7 +127,7 @@ void ModelInstance::fn_8009E6EC(int arg) {
         PSMTXMultVec(lens->mReflect.m, &center, &center);
         shadow.mCenter = center;
         shadow.mRadius = sphere->mRadius;
-        if (fn_8004FF58(&atn::RenderManager::instance_->mCamera.mFrustum, (Sphere*)&shadow) != 0) {
+        if ((&atn::RenderManager::instance_->mCamera.mFrustum)->fn_8004FF58((Sphere*)&shadow) != 0) {
             mShadowVisible = 1;
         }
     }

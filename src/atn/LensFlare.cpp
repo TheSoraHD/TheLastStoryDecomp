@@ -1,4 +1,5 @@
 #include "atn/GraphicsDevice.h"
+#include "atn/Camera_unk.h"
 #include "atn/RenderSetting_unk.h"
 #include "atn/LensFlare.h"
 #include "atn/GXDecl.h"
@@ -158,7 +159,7 @@ void LensFlare::vf10(RenderManager* arg) {
     atn::Sphere sphere;
     sphere.mCenter = mPos;
     sphere.mRadius = m14;
-    if (fn_8004FF58(&camera->mCamera.mFrustum, &sphere)) {
+    if (camera->mCamera.mFrustum.fn_8004FF58(&sphere)) {
         float r = sphere.mRadius;
         atn::AABB_unk box;
         box.mMin = sphere.mCenter - Vector3(r, r, r);

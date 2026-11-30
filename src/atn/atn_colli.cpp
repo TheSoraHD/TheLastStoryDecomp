@@ -567,7 +567,7 @@ int ColliTree::fn_80059240(int a, int b, int c) {
 
 // NONMATCHING: 99.78% - orden de los incrementos de tris e i al final del bucle
 int ColliTree::fn_80059264(int a, int b, int n, ColliTreeNode_unk* node, int c, int colored, int e) {
-    if (fn_800502A8(&atn::RenderManager::instance_->mCamera.mFrustum, (const Vector3*)node->mBox) == 0) {
+    if ((&atn::RenderManager::instance_->mCamera.mFrustum)->fn_800502A8((const Vector3*)node->mBox) == 0) {
         return n;
     }
     ColliTreeTriangle_unk** tris = node->mTriangles;

@@ -1686,7 +1686,7 @@ void BattleTask::fn_800F72F4(BattleCharaTask* chara, int arg) {
         seg.mStart = from;
         seg.mEnd = to;
         float len;
-        if (fn_80050420(fn_800F80A0(fn_8008B964()->fn_800F7258()), &seg.mStart, &clipped.mStart)) {
+        if ((fn_800F80A0(fn_8008B964()->fn_800F7258()))->fn_80050420(&seg.mStart, &clipped.mStart)) {
             len = ((clipped.mEnd - clipped.mStart).Length_unk() - 4.0f) / 50.0f;
         } else {
             len = 0.001f;
@@ -1729,7 +1729,7 @@ void BattleTask::fn_800F72F4(BattleCharaTask* chara, int arg) {
         Segment_unk clipped;
         seg.mStart = from;
         seg.mEnd = to;
-        if (fn_80050420(fn_800F80A0(fn_8008B964()->fn_800F7258()), &seg.mStart, &clipped.mStart)) {
+        if ((fn_800F80A0(fn_8008B964()->fn_800F7258()))->fn_80050420(&seg.mStart, &clipped.mStart)) {
             scale = ((clipped.mEnd - clipped.mStart).Length_unk() - 4.0f) / 50.0f;
         } else {
             scale = 0.001f;

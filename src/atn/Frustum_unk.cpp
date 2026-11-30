@@ -60,18 +60,17 @@ extern "C" void fn_8004F45C(Vector3* bounds, const Vector3* pts, int n) {
     }
 }
 
-extern "C" void fn_8004F50C(Frustum_unk* fr, const Mtx view, float fovy, float aspect, float n, float f) {
+void Frustum_unk::fn_8004F50C(const Mtx view, float fovy, float aspect, float n, float f) {
     float t = TanF_unk(0.5f * fovy);
     t *= n;
     float r = t * aspect;
-    fn_8004F5B8(fr, view, 0, t, -t, -r, r, n, f, f / n);
+    fn_8004F5B8(view, 0, t, -t, -r, r, n, f, f / n);
 }
 
-extern "C" void fn_8004F5B8(Frustum_unk* fr, const Mtx view, int ortho, float t, float b, float l, float r, float n,
-                            float f, float scale) {
+void Frustum_unk::fn_8004F5B8(const Mtx view, int ortho, float t, float b, float l, float r, float n, float f, float scale) {
     Matrix3x4 inv(view);
     PSMTXInverse(inv.m, inv.m);
-    __MtxCopy(fr->mView.m, view);
+    __MtxCopy(this->mView.m, view);
     Vector3 eye(0.0f, 0.0f, 0.0f);
     Vector3 pts[8] = {
         Vector3(l, t, -n),
@@ -83,71 +82,71 @@ extern "C" void fn_8004F5B8(Frustum_unk* fr, const Mtx view, int ortho, float t,
         Vector3(scale * r, scale * b, -f),
         Vector3(scale * l, scale * b, -f),
     };
-    fr->mNear = -n;
-    fr->mFar = -f;
-    fr->mOrtho = ortho;
+    this->mNear = -n;
+    this->mFar = -f;
+    this->mOrtho = ortho;
     if (ortho) {
-        fr->mSides[0].mNormal = Vector3(1.0f, 0.0f, 0.0f);
-        fr->mSides[0].mDist = -l;
-        fr->mSides[1].mNormal = Vector3(-1.0f, 0.0f, 0.0f);
-        fr->mSides[1].mDist = r;
-        fr->mSides[2].mNormal = Vector3(0.0f, -1.0f, 0.0f);
-        fr->mSides[2].mDist = t;
-        fr->mSides[3].mNormal = Vector3(0.0f, 1.0f, 0.0f);
-        fr->mSides[3].mDist = -b;
+        this->mSides[0].mNormal = Vector3(1.0f, 0.0f, 0.0f);
+        this->mSides[0].mDist = -l;
+        this->mSides[1].mNormal = Vector3(-1.0f, 0.0f, 0.0f);
+        this->mSides[1].mDist = r;
+        this->mSides[2].mNormal = Vector3(0.0f, -1.0f, 0.0f);
+        this->mSides[2].mDist = t;
+        this->mSides[3].mNormal = Vector3(0.0f, 1.0f, 0.0f);
+        this->mSides[3].mDist = -b;
     } else {
-        SetPlane_unk(fr->mSides[0], eye, pts[0], pts[3]);
-        SetPlane_unk(fr->mSides[1], eye, pts[2], pts[1]);
-        SetPlane_unk(fr->mSides[2], eye, pts[1], pts[0]);
-        SetPlane_unk(fr->mSides[3], eye, pts[3], pts[2]);
+        SetPlane_unk(this->mSides[0], eye, pts[0], pts[3]);
+        SetPlane_unk(this->mSides[1], eye, pts[2], pts[1]);
+        SetPlane_unk(this->mSides[2], eye, pts[1], pts[0]);
+        SetPlane_unk(this->mSides[3], eye, pts[3], pts[2]);
     }
     Vector3* p = pts;
     for (int i = 0; i < 8; i++, p++) {
         PSMTXMultVec(inv.m, p, p);
     }
     PSMTXMultVec(inv.m, &eye, &eye);
-    fn_8004F45C(&fr->mBounds.mMin, pts, 8);
-    SetPlane_unk(fr->mPlanes[0], eye, pts[0], pts[3]);
-    SetPlane_unk(fr->mPlanes[1], eye, pts[2], pts[1]);
-    SetPlane_unk(fr->mPlanes[2], pts[0], pts[2], pts[1]);
-    SetPlane_unk(fr->mPlanes[3], pts[4], pts[6], pts[7]);
-    SetPlane_unk(fr->mPlanes[4], eye, pts[1], pts[0]);
-    SetPlane_unk(fr->mPlanes[5], eye, pts[3], pts[2]);
+    fn_8004F45C(&this->mBounds.mMin, pts, 8);
+    SetPlane_unk(this->mPlanes[0], eye, pts[0], pts[3]);
+    SetPlane_unk(this->mPlanes[1], eye, pts[2], pts[1]);
+    SetPlane_unk(this->mPlanes[2], pts[0], pts[2], pts[1]);
+    SetPlane_unk(this->mPlanes[3], pts[4], pts[6], pts[7]);
+    SetPlane_unk(this->mPlanes[4], eye, pts[1], pts[0]);
+    SetPlane_unk(this->mPlanes[5], eye, pts[3], pts[2]);
 }
 
-extern "C" int fn_8004FF58(const Frustum_unk* fr, const Sphere* sphere) {
+int Frustum_unk::fn_8004FF58(const Sphere* sphere) const {
     Vector3 c(sphere->mCenter);
-    PSMTXMultVec(fr->mView.m, &c, &c);
-    if (c.z - sphere->mRadius > fr->mNear) {
+    PSMTXMultVec(this->mView.m, &c, &c);
+    if (c.z - sphere->mRadius > this->mNear) {
         return 0;
     }
-    if (c.z + sphere->mRadius < fr->mFar) {
+    if (c.z + sphere->mRadius < this->mFar) {
         return 0;
     }
-    if (fr->mOrtho) {
-        if (sphere->mRadius + (c.x + fr->mSides[0].mDist) < 0.0f) {
+    if (this->mOrtho) {
+        if (sphere->mRadius + (c.x + this->mSides[0].mDist) < 0.0f) {
             return 0;
         }
-        if (sphere->mRadius + (-c.x + fr->mSides[1].mDist) < 0.0f) {
+        if (sphere->mRadius + (-c.x + this->mSides[1].mDist) < 0.0f) {
             return 0;
         }
-        if (sphere->mRadius + (c.y + fr->mSides[2].mDist) < 0.0f) {
+        if (sphere->mRadius + (c.y + this->mSides[2].mDist) < 0.0f) {
             return 0;
         }
-        if (sphere->mRadius + (-c.y + fr->mSides[3].mDist) < 0.0f) {
+        if (sphere->mRadius + (-c.y + this->mSides[3].mDist) < 0.0f) {
             return 0;
         }
     } else {
-        if (c.x * fr->mSides[0].mNormal.x + c.z * fr->mSides[0].mNormal.z > sphere->mRadius) {
+        if (c.x * this->mSides[0].mNormal.x + c.z * this->mSides[0].mNormal.z > sphere->mRadius) {
             return 0;
         }
-        if (c.x * fr->mSides[1].mNormal.x + c.z * fr->mSides[1].mNormal.z > sphere->mRadius) {
+        if (c.x * this->mSides[1].mNormal.x + c.z * this->mSides[1].mNormal.z > sphere->mRadius) {
             return 0;
         }
-        if (c.y * fr->mSides[2].mNormal.y + c.z * fr->mSides[2].mNormal.z > sphere->mRadius) {
+        if (c.y * this->mSides[2].mNormal.y + c.z * this->mSides[2].mNormal.z > sphere->mRadius) {
             return 0;
         }
-        if (c.y * fr->mSides[3].mNormal.y + c.z * fr->mSides[3].mNormal.z > sphere->mRadius) {
+        if (c.y * this->mSides[3].mNormal.y + c.z * this->mSides[3].mNormal.z > sphere->mRadius) {
             return 0;
         }
     }
@@ -163,9 +162,9 @@ inline bool Frustum_unk_Overlaps(const Frustum_unk* f, const Vector3* box) {
     return true;
 }
 
-extern "C" int fn_800500FC(const Frustum_unk* fr, const Vector3* box) {
+int Frustum_unk::fn_800500FC(const Vector3* box) const {
     int ret = 2;
-    if (!Frustum_unk_Overlaps(fr, box)) {
+    if (!Frustum_unk_Overlaps(this, box)) {
         return 0;
     }
     for (int i = 0; i < 6; i++) {
@@ -173,7 +172,7 @@ extern "C" int fn_800500FC(const Frustum_unk* fr, const Vector3* box) {
         int out = 0;
         for (int j = 0; j < 8 && (in == 0 || out == 0); j++) {
             Vector3 v((j & 1) ? box[0].x : box[1].x, (j & 2) ? box[0].y : box[1].y, (j & 4) ? box[0].z : box[1].z);
-            bool outside = fr->mPlanes[i].mDist + PSVECDotProduct(&fr->mPlanes[i].mNormal, &v) > 0.0f;
+            bool outside = this->mPlanes[i].mDist + PSVECDotProduct(&this->mPlanes[i].mNormal, &v) > 0.0f;
             if (outside) {
                 out++;
             }
@@ -191,16 +190,16 @@ extern "C" int fn_800500FC(const Frustum_unk* fr, const Vector3* box) {
     return ret;
 }
 
-extern "C" int fn_800502A8(const Frustum_unk* fr, const Vector3* box) {
-    if (!Frustum_unk_Overlaps(fr, box)) {
+int Frustum_unk::fn_800502A8(const Vector3* box) const {
+    if (!Frustum_unk_Overlaps(this, box)) {
         return 0;
     }
     for (int i = 0; i < 6; i++) {
         Vector3 v;
-        v.x = fr->mPlanes[i].mNormal.x >= 0.0f ? box[0].x : box[1].x;
-        v.y = fr->mPlanes[i].mNormal.y >= 0.0f ? box[0].y : box[1].y;
-        v.z = fr->mPlanes[i].mNormal.z >= 0.0f ? box[0].z : box[1].z;
-        if (fr->mPlanes[i].mDist + PSVECDotProduct(&fr->mPlanes[i].mNormal, &v) > 0.0f) {
+        v.x = this->mPlanes[i].mNormal.x >= 0.0f ? box[0].x : box[1].x;
+        v.y = this->mPlanes[i].mNormal.y >= 0.0f ? box[0].y : box[1].y;
+        v.z = this->mPlanes[i].mNormal.z >= 0.0f ? box[0].z : box[1].z;
+        if (this->mPlanes[i].mDist + PSVECDotProduct(&this->mPlanes[i].mNormal, &v) > 0.0f) {
             return 0;
         }
     }
@@ -265,16 +264,16 @@ inline bool ClipPlane_unk(const Plane_unk& p, const Vector3& a, const Vector3& b
     return res;
 }
 
-extern "C" int fn_80050420(const Frustum_unk* fr, const Vector3* seg, Vector3* out) {
+int Frustum_unk::fn_80050420(const Vector3* seg, Vector3* out) const {
     out[0] = seg[0];
     out[1] = seg[1];
-    if (!Frustum_unk_SegOverlaps(fr, seg)) {
+    if (!Frustum_unk_SegOverlaps(this, seg)) {
         return 0;
     }
     int ret = 0;
     for (int i = 0; i < 6; i++) {
         Segment_unk s;
-        if (ClipPlane_unk(fr->mPlanes[i], seg[0], seg[1], &s.mStart)) {
+        if (ClipPlane_unk(this->mPlanes[i], seg[0], seg[1], &s.mStart)) {
             ret = 1;
             if (LengthSq_unk(out[0] - seg[0]) < LengthSq_unk(s.mStart - seg[0])) {
                 out[0] = s.mStart;

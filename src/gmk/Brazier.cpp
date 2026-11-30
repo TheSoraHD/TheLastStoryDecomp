@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "atn/Camera_unk.h"
 #include "MP/Manager2.h"
 #include "gmk/Brazier.h"
 #include "game/BattleTask.h"
@@ -441,12 +442,12 @@ int Brazier::fn_80407E8C() {
     float r = 10.0f;
     sphere.mCenter = pos;
     sphere.mRadius = r;
-    if (fn_8004FF58(view, &sphere) != 0) {
+    if (view->fn_8004FF58(&sphere) != 0) {
         return 0;
     }
     sphere.mCenter = home;
     sphere.mRadius = r;
-    if (fn_8004FF58(view, &sphere) != 0) {
+    if (view->fn_8004FF58(&sphere) != 0) {
         return 0;
     }
     if (lbl_8087F8A0 != 0) {

@@ -1,4 +1,5 @@
 #include "atn/GraphicsDevice.h"
+#include "atn/Camera_unk.h"
 #include "atn/GXDecl.h"
 #include "atn/MemoryManager.h"
 #include "atn/Memory.h"
@@ -315,7 +316,7 @@ extern "C" void fn_800B4390(const Plane_unk* plane, const atn::Vector3* in, int 
 
 void LayerOcclusionCPU::fn_800B448C(const OccTree_unk* tree, void* frustum, int index) {
     OccNode_unk* node = &tree->mNodes[index];
-    int result = fn_800500FC((const Frustum_unk*)frustum, (const atn::Vector3*)node);
+    int result = ((const Frustum_unk*)frustum)->fn_800500FC((const atn::Vector3*)node);
     if (result == 2) {
         fn_800B47AC(this, &tree->mIndices[node->m20 * 3], node->m22 * 3, tree->m24 == -1 ? 4 : 1, tree->m24,
                     tree->m28, 0, 0);

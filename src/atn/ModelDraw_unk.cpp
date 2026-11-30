@@ -3,6 +3,7 @@
 // draws its parts with fn_8009D58C, which either queues a draw command in the camera (sorted
 // later) or draws it at once with fn_8009DE60. All names are invented.
 #include "atn/RenderSetting_unk.h"
+#include "atn/Camera_unk.h"
 #include "atn/GraphicsDevice.h"
 #include "atn/GXDecl.h"
 #include "atn/LH_Model.h"
@@ -1146,7 +1147,7 @@ void fn_8009E448(DrawEntry_unk* entry, DrawNode_unk* root) {
     int visible = 1;
     if ((((entry->m04 & 8) == 8 && lbl_8087EFA8->m104.mEnabled != 0) || lbl_8087EFA8->m13C != 0) &&
         lbl_8087EFA8->m150 != 0) {
-        if (fn_8004FF58(&atn::RenderManager::instance_->mShadowCamera.mFrustum, &entry->m30) == 0) {
+        if ((&atn::RenderManager::instance_->mShadowCamera.mFrustum)->fn_8004FF58(&entry->m30) == 0) {
             visible = 0;
         }
     }

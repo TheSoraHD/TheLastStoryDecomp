@@ -1,6 +1,7 @@
 // atn::Model / atn::ModelBase (0x800899DC-0x8009A5CC). Written in the order of the .dol; the
 // functions not written yet are missing from this file (the unit is not linked).
 #include "atn/MotionSlot_unk.h"
+#include "atn/Camera_unk.h"
 #include "atn/GraphicsDevice.h"
 #include "atn/Model_unk.h"
 #include "atn/Material_unk.h"
@@ -961,11 +962,11 @@ static inline int IsVisible_unk(const AABBTree::Handle& handle) {
 void ModelBase::fn_8008D78C(RenderManager* view) {
     Sphere sphere = GetModel_unk()->fn_80094F98();
     mFlag6_unk = IsVisible_unk(m200);
-    if (mFlag6_unk && !fn_8004FF58(&view->mCamera.mFrustum, &sphere)) {
+    if (mFlag6_unk && !view->mCamera.mFrustum.fn_8004FF58(&sphere)) {
         mFlag6_unk = 0;
         if (mFlag5_unk && mFlag4_unk) {
             Sphere shadow = ShadowSphere_unk(this);
-            if (fn_8004FF58(&view->mCamera.mFrustum, &shadow)) {
+            if (view->mCamera.mFrustum.fn_8004FF58(&shadow)) {
                 mFlag6_unk = 1;
             }
         }
@@ -1003,7 +1004,7 @@ void ModelBase::fn_8008D78C(RenderManager* view) {
             Vector3 center = sphere.mCenter;
             PSMTXMultVec(scene->mReflect.m, &center, &center);
             Sphere mirrored(center, sphere.mRadius);
-            if (fn_8004FF58(&view->mCamera.mFrustum, &mirrored)) {
+            if (view->mCamera.mFrustum.fn_8004FF58(&mirrored)) {
                 mFlag6_unk = 1;
             }
         }
@@ -1191,7 +1192,7 @@ extern "C" void fn_8008EEDC(atn::ModelBase* model, const atn::ModelBase::NodeRes
             sphere.mRadius = PSVECMag(&d) * 0.5f;
             sphere.mRadius *= model->mAC;
             PSMTXMultVec(model->mMtx.mNodes.mData[node->m18].m, &sphere.mCenter, &sphere.mCenter);
-            if (fn_8004FF58(frustum, &sphere)) {
+            if (frustum->fn_8004FF58(&sphere)) {
                 AABB_unk box(node->m58, node->m64);
                 AABB_unk scaled = box.fn_80070B60(model->mAC);
                 AABB_unk world = fn_8008F5F8(scaled, model->mMtx.mNodes.mData[node->m18]);
@@ -1260,7 +1261,7 @@ int ModelBase::vf14(const Matrix3x4* view, const Vector3* pos, const Frustum_unk
     } else {
         sphere = GetModel_unk()->fn_80094F98();
     }
-    if (!fn_8004FF58(frustum, &sphere)) {
+    if (!frustum->fn_8004FF58(&sphere)) {
         return 0;
     }
     if ((*pos - sphere.mCenter).Length_unk() > lbl_8087EFA8->m104.mCullDist) {

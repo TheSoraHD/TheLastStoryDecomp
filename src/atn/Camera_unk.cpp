@@ -254,10 +254,10 @@ void Camera_unk::fn_8004B378() {
 
     switch (mProjType) {
     case 0:
-        fn_8004F50C(&mFrustum, mView.m, mFovy, mAspect, mNear, mFar);
+        mFrustum.fn_8004F50C(mView.m, mFovy, mAspect, mNear, mFar);
         break;
     case 1:
-        fn_8004F5B8(&mFrustum, mView.m, 1, mTop, mBottom, mLeft, mRight, mNear, mFar, 1.0f);
+        mFrustum.fn_8004F5B8(mView.m, 1, mTop, mBottom, mLeft, mRight, mNear, mFar, 1.0f);
         break;
     }
 }

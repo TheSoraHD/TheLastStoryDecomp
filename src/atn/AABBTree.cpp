@@ -1,4 +1,5 @@
 #include "atn/AABBTree.h"
+#include "atn/Camera_unk.h"
 #include "atn/AABB_unk.h"
 #include "atn/Memory.h"
 #include "atn/RenderManager.h"
@@ -37,7 +38,7 @@ AABBTree::Node::~Node() {
 
 void AABBTree::Node::fn_80045C88(void* frustum, int* visible) {
     ((void)0); // inferred: keeps the recursive inlining to one level, as in the original
-    int vis = fn_800502A8((const Frustum_unk*)frustum, &mBounds.mMin);
+    int vis = ((const Frustum_unk*)frustum)->fn_800502A8(&mBounds.mMin);
     visible[mIndex] = vis;
     if (vis != 0) {
         vis = atn::RenderManager::instance_->fn_800C0A50(&mBounds);

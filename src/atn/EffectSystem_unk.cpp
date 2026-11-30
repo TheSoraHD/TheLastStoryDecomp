@@ -548,7 +548,7 @@ void EffectSystem_unk::fn_8022D478(int layer) {
             world = sphere;
             PSMTXMultVec(scene->mReflect.m, &sphere.mCenter, &sphere.mCenter);
         }
-        if (fn_8004FF58(&camera.mFrustum, &sphere) == 0) {
+        if (camera.mFrustum.fn_8004FF58(&sphere) == 0) {
             continue;
         }
         if (atn::RenderManager::instance_->m2F8 == 4) {

@@ -1,4 +1,5 @@
 #include "db/MapIdTable_unk.h"
+#include "atn/Camera_unk.h"
 #include "math/VecAssign_unk.h"
 #include "game/BattleTask.h"
 #include "game/GameTask.h"
@@ -872,7 +873,7 @@ inline int IsSphereInView_unk(const Frustum_unk* fr, const atn::Vector3& center,
     static atn::Sphere sphere;
     sphere.mCenter = center;
     sphere.mRadius = radius;
-    return fn_8004FF58(fr, &sphere);
+    return fr->fn_8004FF58(&sphere);
 }
 
 // inferred: the box between two points is in the view (static box of the debug drawing of vf14; name
@@ -881,7 +882,7 @@ inline int IsBoxInView_unk(const Frustum_unk* fr, const atn::Vector3& a, const a
     static Frustum_unk::Bounds_unk box;
     box.mMin = a;
     box.mMax = b;
-    return fn_800502A8(fr, &box.mMin);
+    return fr->fn_800502A8(&box.mMin);
 }
 
 

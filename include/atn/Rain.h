@@ -2,11 +2,11 @@
 #define ATN_RAIN_H
 
 #include "math/Vec.h"
+#include "atn/Camera_unk.h"
 #include "atn/Memory.h"
 #include "atn/IRender.h"
 
 struct Frustum_unk;
-extern "C" int fn_800502A8(const Frustum_unk*, const atn::Vector3*); // inferred: box test (atn/Camera_unk.h)
 
 namespace atn {
 
@@ -76,7 +76,7 @@ public:
     virtual ~Rain();
     virtual void vf10(RenderManager* camera);
     virtual int vf14(const Matrix3x4* view, const Vector3* eye, const Frustum_unk* frustum, AABB_unk* box) {
-        return fn_800502A8(frustum, &mArea.mMin);
+        return frustum->fn_800502A8(&mArea.mMin);
     }
     virtual void vf18(RenderManager* view) {}
 
