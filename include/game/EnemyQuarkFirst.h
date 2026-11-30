@@ -7,13 +7,6 @@
 
 class PlayerTask;
 
-// inferred: same layout as SpecialFlag_unk of game/SpecialEnemyBase.cpp (global flag, index) with the
-// constructor of the ctor stores (-1, 0); name invented
-struct QuarkFlag_unk {
-    QuarkFlag_unk() : mGlobal(-1), mIndex(0) {}
-    int mGlobal;
-    int mIndex;
-};
 
 // inferred from __vt__15EnemyQuarkFirst: first fight of Quark. Data file
 // "/database/chara/special/db_enemy_quark_first.csv" (keys read by fn_80334FDC); the factory allocates
@@ -62,11 +55,11 @@ public:
     atn::EfpFile m1528; // inferred: "ef_bs007a.efp"
     atn::EfpFile m1534; // inferred: "ef_bu047a.efp"
     EnemyTask* m1540; // inferred: "SecondScriptId"
-    QuarkFlag_unk m1544; // inferred: "FullGuardActNotifyFlag"
-    QuarkFlag_unk m154C; // inferred: "FullGuardHitNotifyFlag"
-    QuarkFlag_unk m1554; // inferred: "FullGuardBreakNotifyFlag"
-    QuarkFlag_unk m155C; // inferred: "PowerHitActNotifyFlag"
-    QuarkFlag_unk m1564; // inferred: "PowerHitHitNotifyFlag"
+    SpecialFlag_unk m1544; // inferred: "FullGuardActNotifyFlag"
+    SpecialFlag_unk m154C; // inferred: "FullGuardHitNotifyFlag"
+    SpecialFlag_unk m1554; // inferred: "FullGuardBreakNotifyFlag"
+    SpecialFlag_unk m155C; // inferred: "PowerHitActNotifyFlag"
+    SpecialFlag_unk m1564; // inferred: "PowerHitHitNotifyFlag"
     ResHandle m156C; // inferred: debug menu group
     int m1570; // inferred: "DebugDisp"
     int m1574; // inferred: "DebugLog"

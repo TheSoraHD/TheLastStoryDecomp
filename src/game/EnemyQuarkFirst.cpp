@@ -179,15 +179,15 @@ void EnemyQuarkFirst::fn_80334FDC(const char* text, int length) {
         } else if (strcmp(key, "ChaseCancelFrame") == 0) {
             m1508 = fn_800DC12C(csv.fn_8005B9CC());
         } else if (strcmp(key, "FullGuardActNotifyFlag") == 0) {
-            fn_805A4980((SpecialFlag_unk*)&m1544, &csv);
+            fn_805A4980(&m1544, &csv);
         } else if (strcmp(key, "FullGuardHitNotifyFlag") == 0) {
-            fn_805A4980((SpecialFlag_unk*)&m154C, &csv);
+            fn_805A4980(&m154C, &csv);
         } else if (strcmp(key, "FullGuardBreakNotifyFlag") == 0) {
-            fn_805A4980((SpecialFlag_unk*)&m1554, &csv);
+            fn_805A4980(&m1554, &csv);
         } else if (strcmp(key, "PowerHitActNotifyFlag") == 0) {
-            fn_805A4980((SpecialFlag_unk*)&m155C, &csv);
+            fn_805A4980(&m155C, &csv);
         } else if (strcmp(key, "PowerHitHitNotifyFlag") == 0) {
-            fn_805A4980((SpecialFlag_unk*)&m1564, &csv);
+            fn_805A4980(&m1564, &csv);
         }
     } while (csv.fn_8005BBF8());
 }
@@ -268,8 +268,8 @@ int EnemyQuarkFirst::vf10C(HitMsg_unk* msg) {
             m14D8 = 2;
             m14E0 = 300.0f;
             lbl_8087F9E8->fn_8059C2A8(this, m1524);
-            if (fn_805A49E4((SpecialFlag_unk*)&m1554) == 0) {
-                fn_805A4A1C((SpecialFlag_unk*)&m1554, 1);
+            if (fn_805A49E4(&m1554) == 0) {
+                fn_805A4A1C(&m1554, 1);
             }
             done = 1;
         } else {
@@ -278,8 +278,8 @@ int EnemyQuarkFirst::vf10C(HitMsg_unk* msg) {
                 done = 1;
                 msg->m10 *= 0.01f;
             }
-            if (fn_805A49E4((SpecialFlag_unk*)&m154C) == 0) {
-                fn_805A4A1C((SpecialFlag_unk*)&m154C, 1);
+            if (fn_805A49E4(&m154C) == 0) {
+                fn_805A4A1C(&m154C, 1);
             }
         }
     }
@@ -465,14 +465,14 @@ void EnemyQuarkFirst::vf100(int state) {
         QuarkDamage_unk result;
         fn_8003EA3C(&result, (&m1520)[m14D8], this, this, 0, &lbl_807C6B90, 0, 0);
         if (m14D8 == 0) {
-            if (fn_805A49E4((SpecialFlag_unk*)&m155C) == 0) {
-                fn_805A4A1C((SpecialFlag_unk*)&m155C, 1);
+            if (fn_805A49E4(&m155C) == 0) {
+                fn_805A4A1C(&m155C, 1);
             }
         } else if (m14D8 == 1) {
             mStatus.fn_8013322C(0x80000);
             fn_80168F3C();
-            if (fn_805A49E4((SpecialFlag_unk*)&m1544) == 0) {
-                fn_805A4A1C((SpecialFlag_unk*)&m1544, 1);
+            if (fn_805A49E4(&m1544) == 0) {
+                fn_805A4A1C(&m1544, 1);
             }
         }
         mFlag5 = 0;
@@ -947,8 +947,8 @@ void EnemyQuarkFirst::vf108() {
                 }
             }
             if (lbl_8087F048->fn_800F8C6C(0, 0, this, m638, m590, 0.0f, 30, -1) > 0 && m14D8 == 0 &&
-                fn_805A49E4((SpecialFlag_unk*)&m1564) == 0) {
-                fn_805A4A1C((SpecialFlag_unk*)&m1564, 1);
+                fn_805A49E4(&m1564) == 0) {
+                fn_805A4A1C(&m1564, 1);
             }
         }
         fn_8013A258();

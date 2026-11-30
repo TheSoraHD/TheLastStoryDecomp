@@ -12,12 +12,6 @@ struct GhoulStr_unk {
     char mStr[0x80];
 };
 
-// inferred: same layout as SpecialFlag_unk (global flag, index), with a constructor; name invented
-struct GhoulFlag_unk {
-    GhoulFlag_unk() : mGlobal(-1), mIndex(0) {}
-    int mGlobal;
-    int mIndex;
-};
 
 // inferred: pair cleared by the constructor (7 of them at 0x1580); names invented
 struct GhoulPair_unk {
@@ -80,9 +74,9 @@ public:
     atn::Vector3 m1540;        // inferred: backwards direction (state 12)
     atn::Vector3 m154C;        // inferred: rotation of the thrust (vfB4); x is the spin of state 12
     // inferred: SpecialFlag_unk (global flag, index), defined in SpecialEnemyBase.cpp
-    GhoulFlag_unk m1558;       // inferred: "HeadAttackStartFlag"
-    GhoulFlag_unk m1560;       // inferred: "HeadAttackNotifyFlag"
-    GhoulFlag_unk m1568;       // inferred: "SummonNotifyFlag"
+    SpecialFlag_unk m1558;       // inferred: "HeadAttackStartFlag"
+    SpecialFlag_unk m1560;       // inferred: "HeadAttackNotifyFlag"
+    SpecialFlag_unk m1568;       // inferred: "SummonNotifyFlag"
     int m1570;
     // inferred: "SummonEnemy" (id) and "SummonWarpPoint" per enemy
     FixedArray_unk<GhoulPair_unk, 8> m1574;

@@ -231,13 +231,6 @@ struct BigMulueSphere_unk {
     atn::Vector3 m14;
 };
 
-// inferred: notify flag of the data file (global flag, index; same layout as SpecialFlag_unk of
-// game/SpecialEnemyBase.cpp); names invented
-struct BigMulueFlag_unk {
-    BigMulueFlag_unk() : mGlobal(-1), mIndex(0) {}
-    int mGlobal;
-    int mIndex;
-};
 
 // inferred from __vt__13Em204BigMulue (0x80785F0C): the big mulue, driven by the SpecialEnemyBase state
 // machine. Data file "/database/chara/special/" + db_name (default "db_em204_01_00.csv"). The factory
@@ -317,8 +310,8 @@ public:
     atn::EfpFile m1A60; // inferred: "/effect/ef_sk008d.efp"
     atn::EffFile m1A6C;      // inferred: "/effect/ef_sk002b.eff" (stings)
     atn::EfpFile m1A78; // inferred: "/effect/ef_uc011.efp"
-    BigMulueFlag_unk m1A84;   // inferred: "StaggerNotifyFlag"
-    BigMulueFlag_unk m1A8C;   // inferred: "TumbleNotifyFlag"
+    SpecialFlag_unk m1A84;   // inferred: "StaggerNotifyFlag"
+    SpecialFlag_unk m1A8C;   // inferred: "TumbleNotifyFlag"
     float m1A94;      // inferred: "BodyPressOffset"
     ResHandle m1A98;  // inferred: debug menu group
     void* m1A9C;      // inferred: debug menu group (copy)

@@ -271,8 +271,8 @@ inline void Em301LShade::StartAbsorb_unk(int kind) {
     fn_80232B7C(m15F0, 0);
     PlayEffectD_unk(&m15F0[m15E4], (atn::Model*)&mMotion);
     m15EC = 300;
-    if (m1680.mGlobal >= 0 && fn_805A49E4((SpecialFlag_unk*)&m1680) == 0) {
-        fn_805A4A1C((SpecialFlag_unk*)&m1680, 1);
+    if (m1680.mGlobal >= 0 && fn_805A49E4(&m1680) == 0) {
+        fn_805A4A1C(&m1680, 1);
     }
 }
 
@@ -319,7 +319,7 @@ Em301LShade::Em301LShade(atn::Task* parent, EnemyInfo_unk* info)
     m1644.clear();
 }
 
-// The original is over the inline budget (asserts of ShadeFlag_unk::IsSet_unk) and calls every inline
+// The original is over the inline budget (asserts of SpecialFlag_unk::IsSet_unk) and calls every inline
 // candidate out of line (Csv ctor, FindPlace_unk, the three push_back, GetNodeMtx_unk, IsSet_unk).
 int Em301LShade::vf0C() {
     if (fn_8013655C() == 0 && m1514.IsLoading() == 0 && m1520.IsLoading() == 0 &&
@@ -374,19 +374,19 @@ int Em301LShade::vf0C() {
             } else if (strcmp(key, "damaged_count_max") == 0) {
                 m14F0 = fn_800DC12C(csv.fn_8005B9CC());
             } else if (strcmp(key, "head_objectlock_notify_flag") == 0) {
-                fn_805A4980((SpecialFlag_unk*)&m1658.mFlag, &csv);
+                fn_805A4980(&m1658.mFlag, &csv);
             } else if (strcmp(key, "disappear_notify_flag") == 0) {
-                fn_805A4980((SpecialFlag_unk*)&m1678, &csv);
+                fn_805A4980(&m1678, &csv);
             } else if (strcmp(key, "hit_magic_notify_flag") == 0) {
-                fn_805A4980((SpecialFlag_unk*)&m1680, &csv);
+                fn_805A4980(&m1680, &csv);
             } else if (strcmp(key, "attack_miss_notify_flag") == 0) {
-                fn_805A4980((SpecialFlag_unk*)&m1688, &csv);
+                fn_805A4980(&m1688, &csv);
             } else if (strcmp(key, "friend_shade_notify_flag") == 0) {
-                fn_805A4980((SpecialFlag_unk*)&m1690, &csv);
+                fn_805A4980(&m1690, &csv);
             } else if (strcmp(key, "absorb_notify_flag") == 0) {
-                fn_805A4980((SpecialFlag_unk*)&m1698, &csv);
+                fn_805A4980(&m1698, &csv);
             } else if (strcmp(key, "reinforce_notify_flag") == 0) {
-                fn_805A4980((SpecialFlag_unk*)&m16A0, &csv);
+                fn_805A4980(&m16A0, &csv);
             } else if (strcmp(key, "big_shade") == 0) {
                 m14D4 = fn_800DC12C(csv.fn_8005B9CC());
             } else if (strcmp(key, "dead_type") == 0) {
@@ -648,8 +648,8 @@ void Em301LShade::vf10() {
             slots->m128[i] = 1.0f;
         }
     }
-    if (fn_805A4A54((SpecialAim_unk*)&m1658)) {
-        fn_805A4A1C((SpecialFlag_unk*)&m1658.mFlag, 1);
+    if (fn_805A4A54(&m1658)) {
+        fn_805A4A1C(&m1658.mFlag, 1);
         m1658.mEnabled = 0;
     }
     m150C--;
@@ -715,8 +715,8 @@ void Em301LShade::vf3C(HitMsg_unk* msg, int) {
         msg->m90 = 1;
         msg->m84 = 2;
         msg->m8C = 0;
-        if (m1688.mGlobal >= 0 && fn_805A49E4((SpecialFlag_unk*)&m1688) == 0) {
-            fn_805A4A1C((SpecialFlag_unk*)&m1688, 1);
+        if (m1688.mGlobal >= 0 && fn_805A49E4(&m1688) == 0) {
+            fn_805A4A1C(&m1688, 1);
         }
         return;
     }
@@ -1097,7 +1097,7 @@ void Em301LShade::fn_802D4238() {
         m14D8 = -1;
         SetState_unk(0);
         if (m1678.mGlobal >= 0) {
-            fn_805A4A1C((SpecialFlag_unk*)&m1678, 1);
+            fn_805A4A1C(&m1678, 1);
         }
     }
 }
@@ -1207,7 +1207,7 @@ void Em301LShade::fn_802D4628() {
         }
         SetState_unk(0);
         if (m1698.mGlobal >= 0) {
-            fn_805A4A1C((SpecialFlag_unk*)&m1698, 1);
+            fn_805A4A1C(&m1698, 1);
         }
         if (m1538 != 0) {
             lbl_8087F430->fn_80370AE4(0x32, 2);
@@ -1266,7 +1266,7 @@ void Em301LShade::fn_802D5020() {
         if (m152C == 0) {
             fn_802D67F8((int)(3.0f * (1.0f - mStatus.m04 / (float)mStatus.mParamB.m84)));
             if (m1510 == 3 && m16A0.mGlobal >= 0) {
-                fn_805A4A1C((SpecialFlag_unk*)&m16A0, 1);
+                fn_805A4A1C(&m16A0, 1);
             }
         }
         fn_802D5D18(m1510);
@@ -1441,7 +1441,7 @@ void Em301LShade::fn_802D5D18(int kind) {
     }
     }
     if (done && m1690.mGlobal >= 0) {
-        fn_805A4A1C((SpecialFlag_unk*)&m1690, 1);
+        fn_805A4A1C(&m1690, 1);
     }
 }
 
