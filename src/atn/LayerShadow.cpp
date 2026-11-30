@@ -26,9 +26,6 @@ extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
-extern "C" void fn_80071E04(atn::GraphicsDevice_unk* rs);
-extern "C" void fn_80076760(atn::GraphicsDevice_unk* rs, int arg1, int arg2);
-extern "C" void fn_80075DEC(atn::GraphicsDevice_unk* rs);
 extern "C" unsigned char lbl_8087EFB0; // inferred: z pre-pass active
 
 // inferred: debug drawing
@@ -321,12 +318,12 @@ void LayerShadow::vf1C() {
     GXInitTexObjLOD(&mDepthTex, 0, 0, 0.0f, 0.0f, 0.0f, 0, 0, 0);
     atn::RenderManager::instance_->mCamera = mLightCamera;
     atn::GraphicsDevice_unk* rs = lbl_8087EEE0;
-    fn_80071E04(rs);
-    fn_80076760(rs, 6, 2);
-    fn_80071D74(rs, mLightCamera.mProj.m);
-    fn_80076760(rs, 8, 1);
-    fn_80076760(rs, 9, 2);
-    fn_80076760(rs, 10, 1);
+    rs->fn_80071E04();
+    rs->fn_80076760(6, 2);
+    rs->fn_80071D74(mLightCamera.mProj.m);
+    rs->fn_80076760(8, 1);
+    rs->fn_80076760(9, 2);
+    rs->fn_80076760(10, 1);
     GXSetViewport(0.0f, 0.0f, lbl_8087EFA8->m158, lbl_8087EFA8->m15C, 0.0f, 1.0f);
     ShadowColorF_unk clear(lbl_8087EEE0->mClearColor);
     ShadowColorF_unk black(0.0f, 0.0f, 0.0f, 1.0f);
@@ -354,7 +351,7 @@ void LayerShadow::vf20() {
     GXInitTexObj(&mTex, mImage, w / 2, h / 2, 4, 0, 0, 0);
     GXPixModeSync();
     lbl_8087EFB0 = 0;
-    fn_80075DEC(lbl_8087EEE0);
+    lbl_8087EEE0->fn_80075DEC();
     GXSetColorUpdate(1);
     atn::RenderManager::instance_->mCamera = mCamera;
     if (lbl_8087EFA8->m12C != 0) {

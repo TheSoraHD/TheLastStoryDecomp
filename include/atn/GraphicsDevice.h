@@ -4,6 +4,7 @@
 #include "math/Vec.h"
 #include "atn/Camera_unk.h"
 #include "atn/GXStateBits_unk.h"
+#include "atn/Vec2_unk.h"
 
 // SDK structures used by the graphics device (the SDK headers are not on the game include path;
 // same layout and tags as revolution/gx and revolution/vi).
@@ -96,6 +97,31 @@ struct GraphicsDevice_unk {
     // inferred: weak copies in game/GameUI.cpp (0x803D71BC, 0x803D71CC); names invented
     int GetWidth_unk() const { return mWidth; }
     int GetHeight_unk() const { return mHeight; }
+    int fn_800713D4(int, int);
+    void fn_8007192C();
+    void fn_80071AFC();
+    void fn_80071D60(int);
+    void fn_80071D68(const float[4][4]);
+    void fn_80071D74(const float[4][4]);
+    void fn_80071D80(atn::Texture_unk*);
+    void fn_80071E04();
+    void fn_80072914(int);
+    void fn_80074EC8(const atn::ShaderDesc_unk*, int, CharaLightData_unk*, CharaLightData_unk*, atn::ShadowMap_unk*);
+    void fn_80075DEC();
+    void fn_80075F58(int, int, int, int);
+    void fn_800760BC(unsigned int, unsigned int, unsigned int, unsigned int);
+    void fn_800760D0();
+    void fn_80076174(int);
+    void fn_800761A8();
+    void fn_800763C0(unsigned int, atn::Texture_unk*);
+    void fn_800763FC(const void*, unsigned int);
+    void fn_8007642C(int, Light_unk*);
+    void fn_80076760(unsigned int, unsigned int);
+    void fn_80076A28(const atn::GXStateBits_unk*);
+    void fn_80076BE4(const VtxFormat_unk*);
+    int fn_80076C44(const VtxFormat_unk&);
+    void fn_80076F88(unsigned int);
+    float fn_80076FF8() const;
     // inferred: vertex format shared by the models that use it (fn_80076C44, fn_80076F88)
     struct VtxFormatRef_unk {
         VtxFormatRef_unk() : mFormat(0), mRefs(0) {}
@@ -113,8 +139,7 @@ struct GraphicsDevice_unk {
     unsigned int mClearZ;                 // 0x4C
     GXFifoObj* mFifo;                     // 0x50
     void* mFifoBuffer;                    // 0x54
-    float mOffsetX;                       // 0x58: inferred: added to the viewport and scissor
-    float mOffsetY;                       // 0x5C
+    Vec2_unk mOffset;                     // 0x58: inferred: added to the viewport and scissor (saved by LayerPostFx)
     int mViewX;                           // 0x60: viewport/scissor rectangle (fn_800760D0)
     int mViewY;                           // 0x64
     int mViewW;                           // 0x68

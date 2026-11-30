@@ -1,6 +1,7 @@
 // atn::Model / atn::ModelBase (0x800899DC-0x8009A5CC). Written in the order of the .dol; the
 // functions not written yet are missing from this file (the unit is not linked).
 #include "atn/MotionSlot_unk.h"
+#include "atn/GraphicsDevice.h"
 #include "atn/Model_unk.h"
 #include "atn/Material_unk.h"
 #include "atn/LH_Motion.h"
@@ -1058,7 +1059,6 @@ namespace atn {
 struct GraphicsDevice_unk;
 }
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device (include/atn/GraphicsDevice.h)
-extern "C" void fn_80076760(atn::GraphicsDevice_unk* device, int state, int value); // inferred: render state
 extern "C" unsigned short* fn_804761CC(atn::LH_Model* model); // inferred: nodes to draw (atn/LH_Model.cpp)
 extern "C" int fn_804761E8(atn::LH_Model* model);             // inferred: number of nodes to draw
 
@@ -1154,9 +1154,9 @@ void ModelBase::fn_8008E818(RenderManager* view) {
         entry.m00 = 4;
     } else if (pass == 0) {
         if ((mFlags & 0x80) == 0x80) {
-            fn_80076760(lbl_8087EEE0, 6, 2);
+            lbl_8087EEE0->fn_80076760(6, 2);
         } else {
-            fn_80076760(lbl_8087EEE0, 6, 1);
+            lbl_8087EEE0->fn_80076760(6, 1);
         }
     }
     fn_8009B93C(&entry);

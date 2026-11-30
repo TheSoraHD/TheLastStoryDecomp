@@ -46,7 +46,6 @@ extern "C" int fn_800C310C(const char* name); // inferred: nonzero while the mes
 extern "C" void fn_800D2338(atn::Task* task); // inferred: removes the task
 extern "C" int fn_803CE44C(const Unk_803CE3B8* h); // inferred: the header is out of range
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device
-extern "C" float fn_80076FF8(atn::GraphicsDevice_unk* device); // inferred: screen aspect ratio
 extern "C" void* fn_801FEB9C(void* layout, const char* name); // inferred: track of a pane value
 extern "C" void fn_801FECE0(void* layout, unsigned int hash, float value); // inferred: sets a value of a pane
 extern "C" void fn_801F4728(atn::D2A_Task* task, const char* name, const float* v); // inferred: SetParam0
@@ -387,7 +386,7 @@ int NewTitleTask::vf0C() {
             mCamera.mTarget = mKey1.mTgt;
             mCamera.mUp = atn::Vector3(0.0f, 1.0f, 0.0f);
             mCamera.mFovy = mKey1.mAngle;
-            mCamera.mAspect = fn_80076FF8(lbl_8087EEE0);
+            mCamera.mAspect = lbl_8087EEE0->fn_80076FF8();
             void* menu = mDebugMenu.Load("NewTitle");
             fn_80087994(menu, "FreeCamera", &mFreeCamera, 0, 0);
             fn_80087E9C(menu, "CameraPos", &mCameraPos.x, -1e16f, 1e16f, 1.0f, 0, 0);

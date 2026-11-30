@@ -19,8 +19,6 @@ extern "C" unsigned int GXGetTexBufferSize(unsigned short width, unsigned short 
 extern "C" void* fn_800848B4(unsigned long size, int align, int heap, const char* name, const char* file, int line);
 
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
-extern "C" void fn_80075F58(atn::GraphicsDevice_unk* rs, int x, int y, int w, int h); // inferred: set viewport
-extern "C" void fn_80075DEC(atn::GraphicsDevice_unk* rs);
 extern "C" void fn_800C0D4C(void* data, int arg1, int w, int h); // inferred: flushes a texture
 
 extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings (atn/RenderSetting_unk.h)
@@ -241,7 +239,7 @@ void LayerOcclusionCPU::vf1C() {
     for (int i = 0; i < 32 * 32; i++) {
         buf[i] = 1.0f;
     }
-    fn_80075F58(lbl_8087EEE0, 0, 0, 32, 32);
+    lbl_8087EEE0->fn_80075F58(0, 0, 32, 32);
     m2C = 0;
 }
 
@@ -251,7 +249,7 @@ void LayerOcclusionCPU::vf20() {
         int size = 32 >> i;
         fn_800B3978(mBuffers[i + 1], mBuffers[i], size, size);
     }
-    fn_80075DEC(lbl_8087EEE0);
+    lbl_8087EEE0->fn_80075DEC();
     if (lbl_8087EFA8->m1DC != 0) {
         if (!sTexReady) {
             unsigned int size = GXGetTexBufferSize(32, 32, 1, 0, 0);

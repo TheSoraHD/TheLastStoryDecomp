@@ -1,4 +1,5 @@
 #include "game/FinishCamera_unk.h"
+#include "atn/GraphicsDevice.h"
 #include "atn/XsfCurveSet_unk.h"
 #include "game/GameCamera.h"
 #include "game/CharaTask.h"
@@ -29,7 +30,6 @@ namespace atn {
 struct GraphicsDevice_unk;
 }
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
-extern "C" float fn_80076FF8(atn::GraphicsDevice_unk* device); // inferred: screen aspect ratio
 
 // inferred: debug menu entries
 typedef void (*FinishMenuCallback_unk)(void* arg);
@@ -129,7 +129,7 @@ FinishCamera_unk::FinishCamera_unk()
       m3A8(0), m3AC(0.0f), m3B0(0.0f), m3B4(0) {
     m2F8 = 0;
     m3A4 = 0;
-    mCamera.mAspect = fn_80076FF8(lbl_8087EEE0);
+    mCamera.mAspect = lbl_8087EEE0->fn_80076FF8();
     mAngleOfView = 0.87266463f;
     mLength = 25.0f;
     mTargetRatio = 0.5f;

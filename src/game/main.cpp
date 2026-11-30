@@ -2,6 +2,7 @@
 // and then the frame loop, which times each part of the frame into HeapInfo_unk and calls the
 // per-frame callbacks registered in lbl_8087EE94 (bound members of ResetShutdown/ErrorManager).
 #include "Event/Manager.h"
+#include "atn/GraphicsDevice.h"
 #include "atn/AudioDevice.h"
 #include "atn/Array_unk.h"
 #include "atn/MemoryManager.h"
@@ -66,7 +67,6 @@ struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
 extern "C" void fn_8006BA54(unsigned char lang);
 extern "C" void fn_80071220();
-extern "C" void fn_800713D4(void* obj, int w, int h);
 extern "C" void fn_80089620(void* owner);
 extern "C" void fn_800B95C4();
 extern "C" void fn_800696C8();
@@ -84,7 +84,6 @@ extern "C" void fn_8004D124(void* obj);
 extern "C" void fn_800D2D7C(atn::Task* root);
 extern "C" void fn_800D2AD8(atn::Task* root);
 extern "C" void fn_8004D258(void* obj, int a, int b, int c, int d, int e);
-extern "C" void fn_80071D60(void* obj, int arg);
 
 // inferred: inline setters of the callbacks run around the frame (weak copies here)
 inline void atn::RenderManager::fn_80479EA0(boost::function<void(void*)> func, int arg) {
@@ -170,7 +169,7 @@ int main() {
         lbl_8087F534->mTimer3.Stop_unk();
         lbl_8087F534->mTimer0.Stop_unk();
         lbl_8087F534->fn_805A6BD8();
-        fn_80071D60(lbl_8087EEE0, lbl_8087F0A8->m030 == 30);
+        lbl_8087EEE0->fn_80071D60(lbl_8087F0A8->m030 == 30);
         lbl_8087F9A0->fn_80570CF8();
         CallAll_unk(lbl_8087EE94);
         if (frame == 2) {
@@ -201,7 +200,7 @@ void fn_8047A4C8() {
     }
     fn_8006BA54(lang);
     fn_80071220();
-    fn_800713D4(lbl_8087EEE0, 640, 448);
+    lbl_8087EEE0->fn_800713D4(640, 448);
     OSReport("0\n");
     lbl_8087F530 = new ((MemoryTag)1, "", "", 0) atn::Task(0);
     // inferred: the owner of the debug menu is the task just created (r3 still holds it in the original)

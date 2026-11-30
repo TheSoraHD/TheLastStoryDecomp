@@ -65,7 +65,6 @@ static std::vector<NewCampElem_unk> sElems_unk; // inferred: cleared by the cons
 static NewCampPair_unk sNullPair; // inferred: returned by fn_80530384 for a missing id
 
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
-extern "C" float fn_80076FF8(atn::GraphicsDevice_unk* device); // inferred: screen aspect ratio
 inline atn::GraphicsDevice_unk* GetGraphics_unk() {
     return lbl_8087EEE0;
 }
@@ -94,8 +93,8 @@ NewCampTask::NewCampTask(atn::Task* parent)
     m134C.fn_80470364("/preload/camp.pk", 0, 0, 1);
     sElems_unk.clear();
     m1344.vf0C("database/camp/camp_font_conf.csv");
-    fn_8052ACC8(&mCamera, fn_80076FF8(GetGraphics_unk()));
-    if (fn_80076FF8(GetGraphics_unk()) < 1.5f) {
+    fn_8052ACC8(&mCamera, (GetGraphics_unk())->fn_80076FF8());
+    if ((GetGraphics_unk())->fn_80076FF8() < 1.5f) {
         m136C = 1;
         fn_8052ACC8(&mCamera, 1.3333334f);
     }

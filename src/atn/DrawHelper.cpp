@@ -36,7 +36,6 @@ extern "C" void fn_8006C858(atn::DrawHelper* self); // inferred: releases the qu
 extern "C" unsigned long strlen(const char* s);
 extern "C" unsigned long wcslen(const wchar_t* s);
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
-extern "C" void fn_80076760(void* device, int arg1, int arg2); // inferred: sets the render state
 extern "C" void GXLoadPosMtxImm(const Mtx m, unsigned int id);
 extern "C" void GXSetCurrentMtx(unsigned int id);
 extern "C" void GXClearVtxDesc();
@@ -76,11 +75,7 @@ extern "C" void GXSetAlphaCompare(int comp0, unsigned char ref0, int op, int com
 extern "C" void GXBegin(int type, int fmt, unsigned short count);
 extern "C" void GXSetTevAlphaIn(int stage, int a, int b, int c, int d);
 extern "C" void GXSetTevAlphaOp(int stage, int op, int bias, int scale, unsigned char clamp, int outReg);
-extern "C" void fn_800761A8(void* device); // inferred: flushes the render state
-extern "C" void fn_80072914(void* device, int add); // inferred: additive color state of the render device
 // inferred: material and vertex format of the render device (atn/GraphicsDevice.cpp)
-extern "C" void fn_80074EC8(void* device, const void* desc, int flags, void* light, void* light2, void* shadow);
-extern "C" void fn_80076BE4(void* device, const void* format);
 // inferred: advance of a character (atn/Font_unk.cpp)
 extern "C" float fn_8006F17C(atn::Font_unk* font, wchar_t c, int bold, float size, int style);
 // inferred: draws a text with the font manager (atn/Font_unk.cpp, not matched there yet: the second
@@ -1657,9 +1652,9 @@ inline unsigned int DrawRGBA_unk(unsigned int c) {
 
 // inferred: depth test on (render states 8 and 9) and depth write (state 0xA); name invented
 inline void DrawSetZMode_unk(atn::GraphicsDevice_unk* device, int write) {
-    fn_80076760(device, 8, 1);
-    fn_80076760(device, 9, 2);
-    fn_80076760(device, 0xA, write);
+    device->fn_80076760(8, 1);
+    device->fn_80076760(9, 2);
+    device->fn_80076760(0xA, write);
 }
 
 void DrawHelper::ComDrawLine::vf10(RenderManager* view) {
@@ -1680,21 +1675,21 @@ void DrawHelper::ComDrawLine::vf10(RenderManager* view) {
         GXSetCurrentMtx(0);
         GXSetVtxAttrFmt(0, 9, 0, 4, 0);
         GXSetVtxAttrFmt(0, 0xB, 1, 5, 0);
-        fn_800761A8(lbl_8087EEE0);
+        lbl_8087EEE0->fn_800761A8();
         GXBegin(mPrim, 0, mCount);
         for (int i = 0; i < mCount; i++) {
             GXPosition2f32(mVertex[i].mPos.x, mVertex[i].mPos.y);
             GXColor1u32(DrawRGBA_unk(mVertex[i].mColor));
         }
     } else {
-        fn_80076760(lbl_8087EEE0, 6, 0);
+        lbl_8087EEE0->fn_80076760(6, 0);
         DrawSetZMode_unk(lbl_8087EEE0, m18);
         GXSetAlphaCompare(7, 0, 0, 7, 0);
         GXLoadPosMtxImm(view->mCamera.mView.m, 0);
         GXSetCurrentMtx(0);
         GXSetVtxAttrFmt(0, 9, 1, 4, 0);
         GXSetVtxAttrFmt(0, 0xB, 1, 5, 0);
-        fn_800761A8(lbl_8087EEE0);
+        lbl_8087EEE0->fn_800761A8();
         GXBegin(mPrim, 0, mCount);
         for (int i = 0; i < mCount; i++) {
             GXPosition3f32(mVertex[i].mPos.x, mVertex[i].mPos.y, mVertex[i].mPos.z);
@@ -1717,12 +1712,12 @@ void DrawHelper::ComDrawTexture::vf10(RenderManager* view) {
         GXLoadPosMtxImm(m.m, 0);
         GXSetCurrentMtx(0);
     } else {
-        fn_80076760(lbl_8087EEE0, 6, 0);
+        lbl_8087EEE0->fn_80076760(6, 0);
         DrawSetZMode_unk(lbl_8087EEE0, m11);
         GXLoadPosMtxImm(view->mCamera.mView.m, 0);
         GXSetCurrentMtx(0);
     }
-    fn_800763FC(lbl_8087EEE0, mTex, 0);
+    lbl_8087EEE0->fn_800763FC(mTex, 0);
     GXSetBlendMode(m10 != 0, 4, 5, 0);
     GXClearVtxDesc();
     GXSetVtxDesc(9, 1);
@@ -1737,7 +1732,7 @@ void DrawHelper::ComDrawTexture::vf10(RenderManager* view) {
         GXSetVtxAttrFmt(0, 0xB, 1, 5, 0);
         GXSetVtxAttrFmt(0, 0xD, 1, 4, 0);
     }
-    fn_800761A8(lbl_8087EEE0);
+    lbl_8087EEE0->fn_800761A8();
     GXBegin(0x80, 0, 4);
     for (int i = 0; i < 4; i++) {
         if (m04 == 1) {
@@ -1751,7 +1746,7 @@ void DrawHelper::ComDrawTexture::vf10(RenderManager* view) {
 }
 
 void DrawHelper::ComDrawTextureAdd::vf10(RenderManager* view) {
-    fn_800761A8(lbl_8087EEE0);
+    lbl_8087EEE0->fn_800761A8();
     GXSetNumChans(1);
     GXSetNumTexGens(1);
     GXSetNumTevStages(1);
@@ -1765,12 +1760,12 @@ void DrawHelper::ComDrawTextureAdd::vf10(RenderManager* view) {
         GXLoadPosMtxImm(m.m, 0);
         GXSetCurrentMtx(0);
     } else {
-        fn_80076760(lbl_8087EEE0, 6, 0);
+        lbl_8087EEE0->fn_80076760(6, 0);
         DrawSetZMode_unk(lbl_8087EEE0, m11);
         GXLoadPosMtxImm(view->mCamera.mView.m, 0);
         GXSetCurrentMtx(0);
     }
-    fn_800763FC(lbl_8087EEE0, (GXTexObj*)mTex, 0);
+    lbl_8087EEE0->fn_800763FC((GXTexObj*)mTex, 0);
     switch (m14) {
     case 0:
         GXSetBlendMode(m10 != 0, 4, 5, 0);
@@ -1815,7 +1810,7 @@ void DrawHelper::ComDrawTextureAdd::vf10(RenderManager* view) {
 }
 
 void DrawHelper::ComDrawTextureMask::vf10(RenderManager* view) {
-    fn_800761A8(lbl_8087EEE0);
+    lbl_8087EEE0->fn_800761A8();
     GXSetNumChans(1);
     GXSetNumTexGens(2);
     GXSetNumTevStages(2);
@@ -1840,13 +1835,13 @@ void DrawHelper::ComDrawTextureMask::vf10(RenderManager* view) {
         GXLoadPosMtxImm(m.m, 0);
         GXSetCurrentMtx(0);
     } else {
-        fn_80076760(lbl_8087EEE0, 6, 0);
+        lbl_8087EEE0->fn_80076760(6, 0);
         DrawSetZMode_unk(lbl_8087EEE0, m14);
         GXLoadPosMtxImm(view->mCamera.mView.m, 0);
         GXSetCurrentMtx(0);
     }
-    fn_800763FC(lbl_8087EEE0, mTex0 != 0 ? &mTex0->mObj : &lbl_8087EEB0->m10.mObj, 0);
-    fn_800763FC(lbl_8087EEE0, mTex1 != 0 ? &mTex1->mObj : &lbl_8087EEB0->m10.mObj, 1);
+    lbl_8087EEE0->fn_800763FC(mTex0 != 0 ? &mTex0->mObj : &lbl_8087EEB0->m10.mObj, 0);
+    lbl_8087EEE0->fn_800763FC(mTex1 != 0 ? &mTex1->mObj : &lbl_8087EEB0->m10.mObj, 1);
     switch (m18) {
     case 0:
         GXSetBlendMode(1, 4, 5, 0);
@@ -1880,7 +1875,7 @@ void DrawHelper::ComDrawTextureMask::vf10(RenderManager* view) {
         GXSetVtxAttrFmt(0, 0xD, 1, 4, 0);
         GXSetVtxAttrFmt(0, 0xE, 1, 4, 0);
     }
-    fn_800761A8(lbl_8087EEE0);
+    lbl_8087EEE0->fn_800761A8();
     GXBegin(0x80, 0, 4);
     for (int i = 0; i < 4; i++) {
         if (m04 == 1) {
@@ -1948,7 +1943,7 @@ void DrawHelper::ComDrawTextureMono::vf10(RenderManager* view) {
     GXSetNumChans(1);
     GXSetNumTexGens(1);
     GXSetNumTevStages(4);
-    fn_800763FC(lbl_8087EEE0, mTex, 0);
+    lbl_8087EEE0->fn_800763FC(mTex, 0);
     GXSetBlendMode(1, 4, 5, 0);
     GXSetTevKColor(0, DrawToGXColor_unk(k[0]));
     GXSetTevKColor(1, DrawToGXColor_unk(k[1]));
@@ -1996,7 +1991,7 @@ void DrawHelper::ComDrawTextureMono::vf10(RenderManager* view) {
         GXLoadPosMtxImm(m.m, 0);
         GXSetCurrentMtx(0);
     } else {
-        fn_80076760(lbl_8087EEE0, 6, 0);
+        lbl_8087EEE0->fn_80076760(6, 0);
         DrawSetZMode_unk(lbl_8087EEE0, m11);
         GXLoadPosMtxImm(view->mCamera.mView.m, 0);
         GXSetCurrentMtx(0);
@@ -2014,7 +2009,7 @@ void DrawHelper::ComDrawTextureMono::vf10(RenderManager* view) {
         GXSetVtxAttrFmt(0, 0xB, 1, 5, 0);
         GXSetVtxAttrFmt(0, 0xD, 1, 4, 0);
     }
-    fn_800761A8(lbl_8087EEE0);
+    lbl_8087EEE0->fn_800761A8();
     GXBegin(0x80, 0, 4);
     for (int i = 0; i < 4; i++) {
         if (m04 == 1) {
@@ -2039,7 +2034,7 @@ void DrawHelper::ComDrawTextureMono::vf10(RenderManager* view) {
 // NONMATCHING: 98.28% - as in ComDrawTextureMono::vf10 (the loop); before: order of the stores of the
 // matrix and stack slot of lum
 void DrawHelper::ComDrawTextureMaskMono::vf10(RenderManager* view) {
-    fn_800761A8(lbl_8087EEE0);
+    lbl_8087EEE0->fn_800761A8();
     DrawColorF_unk mat[4];
     DrawMonoMatrix_unk(mat, 1.0f);
     DrawColorF_unk k[4];
@@ -2098,13 +2093,13 @@ void DrawHelper::ComDrawTextureMaskMono::vf10(RenderManager* view) {
         GXLoadPosMtxImm(m.m, 0);
         GXSetCurrentMtx(0);
     } else {
-        fn_80076760(lbl_8087EEE0, 6, 0);
+        lbl_8087EEE0->fn_80076760(6, 0);
         DrawSetZMode_unk(lbl_8087EEE0, m14);
         GXLoadPosMtxImm(view->mCamera.mView.m, 0);
         GXSetCurrentMtx(0);
     }
-    fn_800763FC(lbl_8087EEE0, mTex0 != 0 ? &mTex0->mObj : &lbl_8087EEB0->m10.mObj, 0);
-    fn_800763FC(lbl_8087EEE0, mTex1 != 0 ? &mTex1->mObj : &lbl_8087EEB0->m10.mObj, 1);
+    lbl_8087EEE0->fn_800763FC(mTex0 != 0 ? &mTex0->mObj : &lbl_8087EEB0->m10.mObj, 0);
+    lbl_8087EEE0->fn_800763FC(mTex1 != 0 ? &mTex1->mObj : &lbl_8087EEB0->m10.mObj, 1);
     GXSetBlendMode(1, 4, 5, 0);
     GXClearVtxDesc();
     GXSetVtxDesc(9, 1);
@@ -2122,7 +2117,7 @@ void DrawHelper::ComDrawTextureMaskMono::vf10(RenderManager* view) {
         GXSetVtxAttrFmt(0, 0xD, 1, 4, 0);
         GXSetVtxAttrFmt(0, 0xE, 1, 4, 0);
     }
-    fn_800761A8(lbl_8087EEE0);
+    lbl_8087EEE0->fn_800761A8();
     GXBegin(0x80, 0, 4);
     for (int i = 0; i < 4; i++) {
         if (m04 == 1) {
@@ -2164,16 +2159,16 @@ void DrawHelper::ComDrawFont::vf10(RenderManager* view) {
         GXLoadPosMtxImm(m.m, 0);
         GXSetCurrentMtx(0);
     } else {
-        fn_80076760(lbl_8087EEE0, 6, 0);
+        lbl_8087EEE0->fn_80076760(6, 0);
         DrawSetZMode_unk(lbl_8087EEE0, m2C);
         GXLoadPosMtxImm(view->mCamera.mView.m, 0);
         GXSetCurrentMtx(0);
     }
     if (m2D != 0) {
-        fn_80072914(device, 1);
+        device->fn_80072914(1);
         GXSetBlendMode(1, 4, 1, 0);
     } else {
-        fn_80072914(device, 0);
+        device->fn_80072914(0);
         GXSetBlendMode(1, 4, 5, 0);
     }
     GXClearVtxDesc();
@@ -2201,7 +2196,7 @@ void DrawHelper::ComDrawFont::vf10(RenderManager* view) {
     ((Matrix3x4*)lbl_8087EEC8->m33268)->SetIdentity();
     GXSetTevSwapMode(0, 0, 0);
     if (m2D != 0) {
-        fn_80072914(device, 0);
+        device->fn_80072914(0);
         GXSetBlendMode(1, 4, 5, 0);
     }
 }
@@ -2268,16 +2263,16 @@ void DrawHelper::ComDrawFontSideFade::vf10(RenderManager* view) {
         GXLoadPosMtxImm(m.m, 0);
         GXSetCurrentMtx(0);
     } else {
-        fn_80076760(lbl_8087EEE0, 6, 0);
+        lbl_8087EEE0->fn_80076760(6, 0);
         DrawSetZMode_unk(lbl_8087EEE0, m2C);
         GXLoadPosMtxImm(view->mCamera.mView.m, 0);
         GXSetCurrentMtx(0);
     }
     if (m2D != 0) {
-        fn_80072914(device, 1);
+        device->fn_80072914(1);
         GXSetBlendMode(1, 4, 1, 0);
     } else {
-        fn_80072914(device, 0);
+        device->fn_80072914(0);
         GXSetBlendMode(1, 4, 5, 0);
     }
     GXClearVtxDesc();
@@ -2309,7 +2304,7 @@ void DrawHelper::ComDrawFontSideFade::vf10(RenderManager* view) {
     ((Matrix3x4*)lbl_8087EEC8->m33268)->SetIdentity();
     GXSetTevSwapMode(0, 0, 0);
     if (m2D != 0) {
-        fn_80072914(device, 0);
+        device->fn_80072914(0);
         GXSetBlendMode(1, 4, 5, 0);
     }
 }
@@ -2325,7 +2320,7 @@ inline GXColor DrawGXColor_unk(unsigned char r, unsigned char g, unsigned char b
 }
 
 void DrawHelper::ComDrawColliObject::vf10(RenderManager* view) {
-    fn_80076760(lbl_8087EEE0, 6, 2);
+    lbl_8087EEE0->fn_80076760(6, 2);
     GXSetNumChans(1);
     GXSetNumTexGens(0);
     GXSetNumTevStages(1);
@@ -2343,7 +2338,7 @@ void DrawHelper::ComDrawColliObject::vf10(RenderManager* view) {
 }
 
 void DrawHelper::ComDrawColliTree::vf10(RenderManager* view) {
-    fn_80076760(lbl_8087EEE0, 6, 2);
+    lbl_8087EEE0->fn_80076760(6, 2);
     GXSetNumChans(1);
     GXSetNumTexGens(0);
     GXSetNumTevStages(1);
@@ -2364,11 +2359,11 @@ void DrawHelper::ComDrawColliTree::vf10(RenderManager* view) {
 
 void DrawHelper::ComDrawD3TextureMask::vf10(RenderManager* view) {
     atn::GraphicsDevice_unk* device = lbl_8087EEE0;
-    fn_80072914(device, 0);
-    fn_80076760(device, 6, 0);
-    fn_80076760(device, 8, m20);
-    fn_80076760(device, 9, 2);
-    fn_80076760(device, 0xA, 0);
+    device->fn_80072914(0);
+    device->fn_80076760(6, 0);
+    device->fn_80076760(8, m20);
+    device->fn_80076760(9, 2);
+    device->fn_80076760(0xA, 0);
     GXLoadPosMtxImm(view->mCamera.mView.m, 0);
     GXSetCurrentMtx(0);
     GXSetNumChans(1);
@@ -2392,8 +2387,8 @@ void DrawHelper::ComDrawD3TextureMask::vf10(RenderManager* view) {
         GXSetTevAlphaOp(1, 0, 0, 0, 1, 0);
         GXSetChanCtrl(4, 0, 1, 1, 1, 0, 2);
         GXSetTexCoordGen2(0, 1, 4, 0x3C, 0, 0x7D);
-        fn_800763FC(lbl_8087EEE0, (GXTexObj*)m18, 0);
-        fn_800763FC(lbl_8087EEE0, (GXTexObj*)m1C, 1);
+        lbl_8087EEE0->fn_800763FC((GXTexObj*)m18, 0);
+        lbl_8087EEE0->fn_800763FC((GXTexObj*)m1C, 1);
     } else {
         GXSetNumTevStages(1);
         GXSetTevSwapMode(0, 0, 1);
@@ -2404,10 +2399,10 @@ void DrawHelper::ComDrawD3TextureMask::vf10(RenderManager* view) {
         GXSetTevAlphaOp(0, 0, 0, 0, 1, 0);
         GXSetChanCtrl(4, 0, 1, 1, 1, 0, 2);
         GXSetTexCoordGen2(0, 1, 4, 0x3C, 0, 0x7D);
-        fn_800763FC(lbl_8087EEE0, (GXTexObj*)m1C, 0);
+        lbl_8087EEE0->fn_800763FC((GXTexObj*)m1C, 0);
     }
-    fn_80074EC8(lbl_8087EEE0, 0, 0, 0, 0, 0);
-    fn_80076BE4(lbl_8087EEE0, 0);
+    lbl_8087EEE0->fn_80074EC8(0, 0, 0, 0, 0);
+    lbl_8087EEE0->fn_80076BE4(0);
     GXClearVtxDesc();
     GXSetVtxDesc(9, 1);
     GXSetVtxDesc(0xB, 1);
@@ -2415,7 +2410,7 @@ void DrawHelper::ComDrawD3TextureMask::vf10(RenderManager* view) {
     GXSetVtxAttrFmt(0, 9, 1, 4, 0);
     GXSetVtxAttrFmt(0, 0xB, 1, 5, 0);
     GXSetVtxAttrFmt(0, 0xD, 1, 4, 0);
-    fn_800761A8(lbl_8087EEE0);
+    lbl_8087EEE0->fn_800761A8();
     GXBegin(m0C, 0, mCount);
     for (int i = 0; i < mCount; i++) {
         GXPosition3f32(mVertex[i].mPos.x, mVertex[i].mPos.y, mVertex[i].mPos.z);
@@ -2427,7 +2422,7 @@ void DrawHelper::ComDrawD3TextureMask::vf10(RenderManager* view) {
 }
 
 void DrawHelper::ComDrawWindow::vf10(RenderManager* view) {
-    fn_800761A8(lbl_8087EEE0);
+    lbl_8087EEE0->fn_800761A8();
     GXSetNumChans(1);
     GXSetNumTexGens(2);
     GXSetNumTevStages(2);
@@ -2452,7 +2447,7 @@ void DrawHelper::ComDrawWindow::vf10(RenderManager* view) {
         GXLoadPosMtxImm(m.m, 0);
         GXSetCurrentMtx(0);
     } else {
-        fn_80076760(lbl_8087EEE0, 6, 0);
+        lbl_8087EEE0->fn_80076760(6, 0);
         DrawSetZMode_unk(lbl_8087EEE0, m30);
         GXLoadPosMtxImm(view->mCamera.mView.m, 0);
         GXSetCurrentMtx(0);
@@ -2491,13 +2486,13 @@ void DrawHelper::ComDrawWindow::vf10(RenderManager* view) {
         GXSetVtxAttrFmt(0, 0xE, 1, 4, 0);
     }
     for (unsigned int i = 0; i < 8; i++) {
-        fn_800763FC(lbl_8087EEE0, &lbl_8087EEB0->m10.mObj, 0);
+        lbl_8087EEE0->fn_800763FC(&lbl_8087EEB0->m10.mObj, 0);
         if (i < 4) {
-            fn_800763FC(lbl_8087EEE0, mTex0 != 0 ? &mTex0->mObj : &lbl_8087EEB0->m10.mObj, 1);
+            lbl_8087EEE0->fn_800763FC(mTex0 != 0 ? &mTex0->mObj : &lbl_8087EEB0->m10.mObj, 1);
         } else {
-            fn_800763FC(lbl_8087EEE0, mTex1 != 0 ? &mTex1->mObj : &lbl_8087EEB0->m10.mObj, 1);
+            lbl_8087EEE0->fn_800763FC(mTex1 != 0 ? &mTex1->mObj : &lbl_8087EEB0->m10.mObj, 1);
         }
-        fn_800761A8(lbl_8087EEE0);
+        lbl_8087EEE0->fn_800761A8();
         GXBegin(0x80, 0, 4);
         for (int k = 0; k < 4; k++) {
             if (m04 == 1) {

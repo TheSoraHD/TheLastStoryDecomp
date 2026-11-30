@@ -1,5 +1,6 @@
 // atn/PostFxBloom.cpp: efecto de post-proceso de resplandor (bloom).
 #include "atn/PostFx.h"
+#include "atn/GraphicsDevice.h"
 #include "atn/PostFxBloom.h"
 #include "math/Vec.h"
 #include "atn/DrawHelper.h"
@@ -33,7 +34,7 @@ extern "C" void fn_800A981C(GXTexObj* src, void* dst, int width, int height, int
                             int forward, float dx, float dy) {
     float defWeights[5] = {1.0f, 1.0f, 1.0f, 1.0f, 1.0f};
     GXInvalidateTexAll();
-    fn_80075F58(lbl_8087EEE0, 0, 0, width, height);
+    lbl_8087EEE0->fn_80075F58(0, 0, width, height);
     if (weights == 0) {
         weights = defWeights;
     }
@@ -85,7 +86,7 @@ extern "C" void fn_800A981C(GXTexObj* src, void* dst, int width, int height, int
         GXLoadTexMtxImm(m3.m, 0x27, 1);
         GXLoadTexMtxImm(m4.m, 0x2A, 1);
     }
-    fn_800763FC(lbl_8087EEE0, src, 0);
+    lbl_8087EEE0->fn_800763FC(src, 0);
     GXSetTevSwapModeTable(0, 0, 1, 2, 3);
     for (int i = 0; i < 5; i++) {
         if (i > 0) {
@@ -152,11 +153,11 @@ void PostFxBloom::vf10(RenderManager* view) {
     GXSetNumChans(0);
     GXSetNumTevStages(1);
     GXSetBlendMode(0, 1, 0, 3);
-    fn_800763FC(lbl_8087EEE0, &half, 0);
+    lbl_8087EEE0->fn_800763FC(&half, 0);
     GXSetTexCoordGen2(0, 1, 4, 0x3C, 0, 0x7D);
     GXSetTevOp(0, 3);
     GXSetTevOrder(0, 0, 0, 0xFF);
-    fn_80075F58(lbl_8087EEE0, 0, 0, w2, h2);
+    lbl_8087EEE0->fn_80075F58(0, 0, w2, h2);
     atn::RenderManager::instance_->fn_800BFB70();
     GXSetTexCopySrc(0, 0, w2, h2);
     GXSetTexCopyDst(w, h, 6, 1);
@@ -167,11 +168,11 @@ void PostFxBloom::vf10(RenderManager* view) {
     GXSetNumChans(0);
     GXSetNumTevStages(1);
     GXSetBlendMode(0, 1, 0, 3);
-    fn_800763FC(lbl_8087EEE0, &m04, 0);
+    lbl_8087EEE0->fn_800763FC(&m04, 0);
     GXSetTexCoordGen2(0, 1, 4, 0x3C, 0, 0x7D);
     GXSetTevOp(0, 3);
     GXSetTevOrder(0, 0, 0, 0xFF);
-    fn_80075F58(lbl_8087EEE0, 0, 0, w, h);
+    lbl_8087EEE0->fn_80075F58(0, 0, w, h);
     atn::RenderManager::instance_->fn_800BFB70();
     for (int i = 0; i < 3; i++) {
         GXSetTevColorIn(0, 0xF, 8, 0xE, 0xF);
@@ -202,20 +203,20 @@ void PostFxBloom::vf10(RenderManager* view) {
     GXSetNumTexGens(1);
     GXSetNumChans(1);
     GXSetNumTevStages(1);
-    fn_800763FC(lbl_8087EEE0, &save, 0);
+    lbl_8087EEE0->fn_800763FC(&save, 0);
     GXSetTexCoordGen2(0, 1, 4, 0x3C, 0, 0x7D);
     GXSetTevOp(0, 0);
     GXSetTevOrder(0, 0, 0, 4);
     GXSetChanCtrl(4, 0, 1, 1, 1, 0, 2);
     GXSetTevDirect(0);
-    fn_80075F58(lbl_8087EEE0, 0, 0, w2, h2);
+    lbl_8087EEE0->fn_80075F58(0, 0, w2, h2);
     atn::RenderManager::instance_->fn_800BFB70();
-    fn_80075DEC(lbl_8087EEE0);
+    lbl_8087EEE0->fn_80075DEC();
     // inferred: adds the bloom to the frame buffer
     GXSetBlendMode(1, 1, 1, 3);
     float intensity = lbl_8087EFA8->m054.mStrengthScale;
     atn::Color color(intensity, intensity, intensity, 1.0f);
-    fn_800763FC(lbl_8087EEE0, &m04, 0);
+    lbl_8087EEE0->fn_800763FC(&m04, 0);
     for (int i = 1; i <= lbl_8087EFA8->m054.mStrength; i++) {
         atn::RenderManager::instance_->fn_800BFC18(color, 0.0f, 0.0f);
     }

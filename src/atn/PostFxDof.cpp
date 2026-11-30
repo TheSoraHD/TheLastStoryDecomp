@@ -1,5 +1,6 @@
 // atn/PostFxDof.cpp: depth of field post effect (blurred copy of the frame mixed by a depth lookup table).
 #include "atn/RenderSetting_unk.h"
+#include "atn/GraphicsDevice.h"
 #include "atn/PostFx.h"
 #include "atn/PostFxDof.h"
 #include "atn/MemoryManager.h"
@@ -64,10 +65,10 @@ void PostFxDof::vf10(RenderManager* view) {
     GXSetTexCoordGen2(1, 1, 4, 0x3C, 0, 0x7D);
     GXSetTexCoordGen2(2, 1, 4, 0x3C, 0, 0x7D);
     GXSetTexCoordGen2(3, 1, 4, 0x3C, 0, 0x7D);
-    fn_800763FC(lbl_8087EEE0, &atn::RenderManager::instance_->m74C.mObj, 0);
-    fn_800763FC(lbl_8087EEE0, &atn::RenderManager::instance_->m77C, 1);
-    fn_800763FC(lbl_8087EEE0, &m08, 2);
-    fn_800763FC(lbl_8087EEE0, &m48, 3);
+    lbl_8087EEE0->fn_800763FC(&atn::RenderManager::instance_->m74C.mObj, 0);
+    lbl_8087EEE0->fn_800763FC(&atn::RenderManager::instance_->m77C, 1);
+    lbl_8087EEE0->fn_800763FC(&m08, 2);
+    lbl_8087EEE0->fn_800763FC(&m48, 3);
     // inferred: stage 0 reads the depth, the indirect stage turns it into lookup table coordinates
     GXSetTevOp(0, 3);
     GXSetTevOrder(0, 0, 0, 0xFF);
@@ -105,7 +106,7 @@ void PostFxDof::vf10(RenderManager* view) {
         GXSetTevKColorSel(2, 0xD);
         GXSetTevColorIn(2, 0, 0xE, 2, 0xF);
     }
-    fn_80075DEC(lbl_8087EEE0);
+    lbl_8087EEE0->fn_80075DEC();
     atn::RenderManager::instance_->fn_800BFB70();
     if (lbl_8087EFA8->mDof.mDebug != 0) {
         lbl_8087EEB0->fn_8005DF90(-1, &atn::RenderManager::instance_->m77C, 0, 16.0f, 16.0f, 0.0f, fullW / 3.0f, fullH / 3.0f);

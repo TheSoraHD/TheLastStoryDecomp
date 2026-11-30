@@ -1,6 +1,7 @@
 // atn/PostFxGamma.cpp: gamma (tone) post effect: averages the luminance of the last frames on a 1x1
 // texture and maps the frame through a gamma ramp chosen by that luminance.
 #include "atn/PostFx.h"
+#include "atn/GraphicsDevice.h"
 #include "atn/PostFxGamma.h"
 #include "atn/Texture_unk.h"
 #include "math/Vec.h"
@@ -157,7 +158,7 @@ void PostFxGamma::fn_800AD648() {
     GammaColor_unk color(0.125f, 0.125f, 0.125f, 0.125f);
     GXSetTevKColor(0, ToGXColor_unk(color));
     for (int i = 0; i < 8; i++) {
-        fn_800763FC(lbl_8087EEE0, &mFrames[(i + mFrame) % 8].mObj, i);
+        lbl_8087EEE0->fn_800763FC(&mFrames[(i + mFrame) % 8].mObj, i);
         if (i > 0) {
             GXSetTevColorIn(i, 0xF, 0xE, 8, 0);
         } else {
@@ -168,7 +169,7 @@ void PostFxGamma::fn_800AD648() {
         GXSetTevOrder(i, 0, i, 0xFF);
         GXSetTevDirect(i);
     }
-    fn_80075F58(lbl_8087EEE0, 0, 0, 1, 1);
+    lbl_8087EEE0->fn_80075F58(0, 0, 1, 1);
     atn::RenderManager::instance_->fn_800BFB70();
     GXPixModeSync();
     GXSetTexCopySrc(0, 0, 1, 1);
@@ -208,8 +209,8 @@ void PostFxGamma::vf10(RenderManager* view) {
         GXSetTevOrder(0, 0, 0, 0xFF);
         GXSetTexCoordGen2(0, 1, 4, 0x3C, 0, 0x7D);
         GXSetTevDirect(0);
-        fn_800763FC(lbl_8087EEE0, &atn::RenderManager::instance_->m74C.mObj, 0);
-        fn_80075F58(lbl_8087EEE0, 0, 0, w * 2, h * 2);
+        lbl_8087EEE0->fn_800763FC(&atn::RenderManager::instance_->m74C.mObj, 0);
+        lbl_8087EEE0->fn_80075F58(0, 0, w * 2, h * 2);
         atn::RenderManager::instance_->fn_800BFB70();
         GXPixModeSync();
     }
@@ -242,7 +243,7 @@ void PostFxGamma::vf10(RenderManager* view) {
         GXSetTevOrder(0, 0, 0, 0xFF);
         GXSetTexCoordGen2(0, 1, 4, 0x3C, 0, 0x7D);
         GXSetTevDirect(0);
-        fn_80075F58(lbl_8087EEE0, 0, 0, cw * 2, sh * 2);
+        lbl_8087EEE0->fn_80075F58(0, 0, cw * 2, sh * 2);
         atn::RenderManager::instance_->fn_800BFB70();
         GXPixModeSync();
         GXSetTexCopySrc(0, 0, cw * 2, sh * 2);
@@ -257,7 +258,7 @@ void PostFxGamma::vf10(RenderManager* view) {
         GXCopyTex(*image, 1);
         GXInitTexObj(obj, *image, cw, sh, 1, 0, 0, 0);
         GXInitTexObjLOD(obj, 1, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
-        fn_800763FC(lbl_8087EEE0, obj, 0);
+        lbl_8087EEE0->fn_800763FC(obj, 0);
         sw = GAMMA_MAX(1, cw >> 2);
         sh = GAMMA_MAX(1, sh >> 2);
     }
@@ -269,8 +270,8 @@ void PostFxGamma::vf10(RenderManager* view) {
     GXSetNumChans(0);
     GXSetNumTevStages(1);
     GXSetBlendMode(0, 1, 0, 3);
-    fn_800763FC(lbl_8087EEE0, &mRamp.mObj, 0);
-    fn_800763FC(lbl_8087EEE0, &mAverage.mObj, 1);
+    lbl_8087EEE0->fn_800763FC(&mRamp.mObj, 0);
+    lbl_8087EEE0->fn_800763FC(&mAverage.mObj, 1);
     GXSetTexCoordGen2(0, 1, 4, 0x1E, 0, 0x7D);
     GXSetTexCoordGen2(1, 1, 4, 0x3C, 0, 0x7D);
     GXSetTevOp(0, 3);
@@ -293,7 +294,7 @@ void PostFxGamma::vf10(RenderManager* view) {
     int exp = 0;
     fn_800ACFC8(ind, &exp);
     GXSetIndTexMtx(1, ind, exp);
-    fn_80075F58(lbl_8087EEE0, 0, 0, 0x40, 1);
+    lbl_8087EEE0->fn_80075F58(0, 0, 0x40, 1);
     atn::RenderManager::instance_->fn_800BFB70();
     GXPixModeSync();
     GXSetTexCopySrc(0, 0, 0x40, 1);
@@ -306,9 +307,9 @@ void PostFxGamma::vf10(RenderManager* view) {
     GXSetNumChans(0);
     GXSetNumTevStages(2);
     GXSetBlendMode(0, 1, 0, 3);
-    fn_800763FC(lbl_8087EEE0, &atn::RenderManager::instance_->m74C.mObj, 0);
-    fn_800763FC(lbl_8087EEE0, &mLut.mObj, 1);
-    fn_800763FC(lbl_8087EEE0, mTex, 2);
+    lbl_8087EEE0->fn_800763FC(&atn::RenderManager::instance_->m74C.mObj, 0);
+    lbl_8087EEE0->fn_800763FC(&mLut.mObj, 1);
+    lbl_8087EEE0->fn_800763FC(mTex, 2);
     GXSetTexCoordGen2(0, 1, 4, 0x3C, 0, 0x7D);
     GXSetTexCoordGen2(1, 1, 4, 0x1E, 0, 0x7D);
     GXSetTexCoordGen2(2, 1, 4, 0x3C, 0, 0x7D);
@@ -337,7 +338,7 @@ void PostFxGamma::vf10(RenderManager* view) {
     int exp2 = 0;
     fn_800ACFC8(ind2, &exp2);
     GXSetIndTexMtx(1, ind2, exp2);
-    fn_80075DEC(lbl_8087EEE0);
+    lbl_8087EEE0->fn_80075DEC();
     GXSetBlendMode(0, 4, 1, 3);
     atn::RenderManager::instance_->fn_800BFB70();
 

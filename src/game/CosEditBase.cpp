@@ -1,4 +1,5 @@
 #include "game/ChaseManager.h"
+#include "atn/GraphicsDevice.h"
 #include "game/NewCampTask.h"
 #include "math/VecAssign_unk.h"
 #include "game/CosEditBase.h"
@@ -31,7 +32,6 @@ extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 struct Pad_unk;
 extern "C" Pad_unk* lbl_8087EF70;                     // inferred: pad
 extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
-extern "C" float fn_80076FF8(void* render);        // inferred: screen aspect ratio
 namespace atn {
 struct GraphicsDevice_unk;
 }
@@ -95,7 +95,7 @@ ResHandleRaw_unk::~ResHandleRaw_unk() {
 CosEditBase::CosEditBase(atn::Task* parent)
     : NewCampPartsBase(parent), mChara(), mE0(0.0f), mE4(0.0f), mE8(0), mEC(0), mF0(0), mF4(0), mF8(0.0f), mFC(0), m100(0),
       m104(0), m1E0(0), m1E4(0), m1E8(0), m1EC(0), m1F0(0), m1F4(0), m220(0, 0) {
-    m414 = fn_80076FF8(lbl_8087EEE0);
+    m414 = lbl_8087EEE0->fn_80076FF8();
     m418 = 0.6981317f;
     m41C = 1;
     m424 = 0.23f;

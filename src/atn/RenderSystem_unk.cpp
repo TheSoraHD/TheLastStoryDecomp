@@ -56,10 +56,7 @@ extern "C" void GXProject(float x, float y, float z, const float matrix[3][4], c
 extern "C" void fn_800D5F68(Mtx out, int mode, int a, int b, int c);
 extern "C" void fn_8009DE60(void* batch, float bias);
 extern "C" void fn_800BECF0(DrawSortKey_unk* keys, unsigned int count);
-extern "C" void fn_80071AFC(void* state);
 extern "C" void fn_8007A4CC__13LightList_unkFv(void* lights);
-extern "C" void fn_80075DEC(void* state);
-extern "C" void fn_8007192C(void* state);
 extern "C" void LCEnable();
 extern "C" void LCDisable();
 extern "C" void fn_800B95C4();
@@ -130,9 +127,6 @@ extern "C" void PSMTXIdentity(float matrix[3][4]);
 extern "C" void GXLoadPosMtxImm(const float matrix[3][4], unsigned int id);
 extern "C" void GXSetCurrentMtx(unsigned int id);
 extern "C" void GXBegin(int type, int format, unsigned short count);
-extern "C" void fn_80076760(atn::GraphicsDevice_unk* device, unsigned int field, unsigned int value);
-extern "C" void fn_800761A8(atn::GraphicsDevice_unk* device);
-extern "C" void fn_80076A28(atn::GraphicsDevice_unk* device, const atn::GXStateBits_unk* state);
 extern "C" unsigned int __cvt_fp2unsigned(float value);
 
 
@@ -513,14 +507,14 @@ void atn::RenderManager::fn_800BDBC8() {
     unsigned int blue = ColorChannel_unk(lbl_8087EFA8->m03C.b);
     unsigned int alpha = ColorChannel_unk(lbl_8087EFA8->m03C.a);
     device->mClearColor = (alpha << 24) | (red << 16) | (green << 8) | blue;
-    fn_8007192C(device);
+    device->fn_8007192C();
 
     fn_800BDB40(0);
     if (m8B0.mFunc != 0) {
         m8B0.mFunc((void*)m8B0.mArg);
     }
     m0FC = Vector2_unk(0.0f, 0.0f);
-    fn_80075DEC(lbl_8087EEE0);
+    lbl_8087EEE0->fn_80075DEC();
     if (lbl_8087EFA8->m004 != 0) {
         fn_8007A4CC__13LightList_unkFv(lbl_8087EEF8);
     }
@@ -594,7 +588,7 @@ void atn::RenderManager::fn_800BDBC8() {
         }
         for (unsigned int i = 0; i < mResolveCount; ++i) {
             if (pass == mResolve[i].mFormat) {
-                fn_80071D80(device, mResolve[i].mTex);
+                device->fn_80071D80(mResolve[i].mTex);
             }
         }
     }
@@ -612,7 +606,7 @@ void atn::RenderManager::fn_800BDBC8() {
     if (m8E0.mFunc != 0) {
         m8E0.mFunc((void*)m8E0.mArg);
     }
-    fn_80071AFC(device);
+    device->fn_80071AFC();
     if (m8F8.mFunc != 0) {
         m8F8.mFunc((void*)m8F8.mArg);
     }
@@ -883,10 +877,10 @@ void atn::RenderManager::fn_800BFCB4(atn::Color color0, atn::Color color1, atn::
                                       float y) {
     atn::GraphicsDevice_unk* device = lbl_8087EEE0;
     atn::GXStateBits_unk state = device->mState;
-    fn_80076760(device, 8, 1);
-    fn_80076760(device, 9, 7);
-    fn_80076760(device, 10, 0);
-    fn_800761A8(lbl_8087EEE0);
+    device->fn_80076760(8, 1);
+    device->fn_80076760(9, 7);
+    device->fn_80076760(10, 0);
+    lbl_8087EEE0->fn_800761A8();
     GXClearVtxDesc();
     GXSetVtxDesc(9, 1);
     GXSetVtxDesc(11, 1);
@@ -919,7 +913,7 @@ void atn::RenderManager::fn_800BFCB4(atn::Color color0, atn::Color color1, atn::
     GXPosition3f32(x, (int)height + y, z);
     GXColor4u8(c2.r, c2.g, c2.b, c2.a);
     GXTexCoord2f32(0.0f, 1.0f);
-    fn_80076A28(lbl_8087EEE0, &state);
+    lbl_8087EEE0->fn_80076A28(&state);
 }
 
 void atn::RenderManager::fn_800C0508(int clear) {

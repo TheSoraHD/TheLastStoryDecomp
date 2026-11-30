@@ -7,9 +7,6 @@
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 extern "C" unsigned char lbl_8087EFB0; // inferred: z pre-pass active
 
-extern "C" void fn_80071E04(atn::GraphicsDevice_unk* rs);
-extern "C" void fn_80076760(atn::GraphicsDevice_unk* rs, int arg1, int arg2);
-extern "C" void fn_800761A8(atn::GraphicsDevice_unk* rs);
 extern "C" void C_MTXOrtho(float m[4][4], float t, float b, float l, float r, float n, float f);
 extern "C" void GXSetColorUpdate(unsigned char enable);
 extern "C" void GXSetTexCopySrc(unsigned short left, unsigned short top, unsigned short wd, unsigned short ht);
@@ -42,13 +39,13 @@ void Layer3D::vf18() {
 
 void Layer3D::vf1C() {
     atn::GraphicsDevice_unk* rs = lbl_8087EEE0;
-    fn_80071E04(rs);
-    fn_80071D68(rs, atn::RenderManager::instance_->mCamera.mProj.m);
-    fn_80076760(rs, 6, 0);
-    fn_80076760(rs, 8, 1);
-    fn_80076760(rs, 9, 2);
-    fn_80076760(rs, 10, 1);
-    fn_800761A8(rs);
+    rs->fn_80071E04();
+    rs->fn_80071D68(atn::RenderManager::instance_->mCamera.mProj.m);
+    rs->fn_80076760(6, 0);
+    rs->fn_80076760(8, 1);
+    rs->fn_80076760(9, 2);
+    rs->fn_80076760(10, 1);
+    rs->fn_800761A8();
     atn::RenderManager::instance_->m954 = m14 & 1;
     m18 = 0;
 }
@@ -66,7 +63,7 @@ void Layer2D::vf14(void* arg) {
 
 void Layer2D::vf1C() {
     atn::GraphicsDevice_unk* rs = lbl_8087EEE0;
-    fn_80071E04(rs);
+    rs->fn_80071E04();
     // inferred: the projection is built in an inner block and copied out (stack order of the
     // original: the copy above the ortho matrix)
     Matrix44_unk proj;
@@ -80,14 +77,14 @@ void Layer2D::vf1C() {
         C_MTXOrtho(ortho.m, 0.0f, fh, 0.0f, fw, 0.0f, zfar);
         __Mtx44Copy(proj.m, ortho.m);
     }
-    fn_80071D74(rs, proj.m);
+    rs->fn_80071D74(proj.m);
 
-    fn_80076760(rs, 6, 0);
-    fn_80076760(rs, 8, 0);
-    fn_80076760(rs, 9, 7);
-    fn_80076760(rs, 10, 0);
-    fn_80076760(rs, 4, 4);
-    fn_80076760(rs, 5, 5);
+    rs->fn_80076760(6, 0);
+    rs->fn_80076760(8, 0);
+    rs->fn_80076760(9, 7);
+    rs->fn_80076760(10, 0);
+    rs->fn_80076760(4, 4);
+    rs->fn_80076760(5, 5);
 }
 
 void Layer2D::vf20() {}
@@ -107,11 +104,11 @@ void LayerZPrePass::vf1C() {
     Layer3D::vf1C();
     lbl_8087EFB0 = 1;
     atn::GraphicsDevice_unk* rs = lbl_8087EEE0;
-    fn_80076760(rs, 11, 0);
-    fn_80076760(rs, 8, 1);
-    fn_80076760(rs, 9, 2);
-    fn_80076760(rs, 10, 1);
-    fn_800761A8(rs);
+    rs->fn_80076760(11, 0);
+    rs->fn_80076760(8, 1);
+    rs->fn_80076760(9, 2);
+    rs->fn_80076760(10, 1);
+    rs->fn_800761A8();
 }
 
 void LayerZPrePass::vf20() {

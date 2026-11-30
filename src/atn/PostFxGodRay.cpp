@@ -1,6 +1,7 @@
 // atn/PostFxGodRay.cpp: light shaft post effect (radial blur of the bright parts of the frame from the
 // screen position of the light).
 #include "atn/PostFx.h"
+#include "atn/GraphicsDevice.h"
 #include "atn/PostFxGodRay.h"
 #include "atn/Texture_unk.h"
 #include "atn/LoadHandle.h"
@@ -133,8 +134,8 @@ extern "C" void fn_800AE568(GXTexObj* src, void* dst, int w, int h, int fmt, flo
     sm.m[2][3] = 0.0f;
     GXLoadTexMtxImm(id.m, 0x1E, 1);
     GXLoadTexMtxImm(sm.m, 0x21, 1);
-    fn_800763FC(lbl_8087EEE0, src, 0);
-    fn_800763FC(lbl_8087EEE0, &sRadial.mObj, 1);
+    lbl_8087EEE0->fn_800763FC(src, 0);
+    lbl_8087EEE0->fn_800763FC(&sRadial.mObj, 1);
     GXSetTevSwapModeTable(0, 0, 1, 2, 3);
     static const GXColor kColor = {0x3F, 0x3F, 0x3F, 0x3F};
     GXSetTevKColor(0, kColor);
@@ -160,7 +161,7 @@ extern "C" void fn_800AE568(GXTexObj* src, void* dst, int w, int h, int fmt, flo
     GXSetTevColorOp(3, 0, 0, 0, 0, 0);
     GXSetTevOrder(3, 0, 0, 0xFF);
     GXSetBlendMode(0, 4, 1, 3);
-    fn_80075F58(lbl_8087EEE0, 0, 0, w, h);
+    lbl_8087EEE0->fn_80075F58(0, 0, w, h);
     atn::RenderManager::instance_->fn_800BFB70();
     GXSetTexCopySrc(0, 0, w, h);
     GXSetTexCopyDst(w, h, fmt, 0);
@@ -334,7 +335,7 @@ void PostFxGodRay::vf10(RenderManager* view) {
         GXSetNumTexGens(3);
         GXSetNumChans(1);
         GXSetNumIndStages(1);
-        fn_800763FC(lbl_8087EEE0, &atn::RenderManager::instance_->m74C.mObj, 2);
+        lbl_8087EEE0->fn_800763FC(&atn::RenderManager::instance_->m74C.mObj, 2);
         GXSetTexCoordGen2(2, 1, 4, 0x3C, 0, 0x7D);
     } else {
         GXSetNumTevStages(1);
@@ -343,8 +344,8 @@ void PostFxGodRay::vf10(RenderManager* view) {
         GXSetNumIndStages(1);
     }
     GXSetChanCtrl(4, 0, 1, 1, 0, 0, 2);
-    fn_800763FC(lbl_8087EEE0, &mRamp.mObj, 0);
-    fn_800763FC(lbl_8087EEE0, &atn::RenderManager::instance_->m77C, 1);
+    lbl_8087EEE0->fn_800763FC(&mRamp.mObj, 0);
+    lbl_8087EEE0->fn_800763FC(&atn::RenderManager::instance_->m77C, 1);
     GXSetTexCoordGen2(0, 1, 4, 0x3C, 0, 0x7D);
     GXSetTexCoordGen2(1, 1, 4, 0x3C, 0, 0x7D);
     GXSetIndTexOrder(0, 1, 1);
@@ -370,9 +371,9 @@ void PostFxGodRay::vf10(RenderManager* view) {
     }
     GXSetBlendMode(0, 4, 1, 3);
     if (p->m08 > 0) {
-        fn_80075F58(lbl_8087EEE0, 0, 0, w * 2, h * 2);
+        lbl_8087EEE0->fn_80075F58(0, 0, w * 2, h * 2);
     } else {
-        fn_80075F58(lbl_8087EEE0, 0, 0, w, h);
+        lbl_8087EEE0->fn_80075F58(0, 0, w, h);
     }
     atn::RenderManager::instance_->fn_800BFB70();
     if (p->m08 > 0) {
@@ -384,7 +385,7 @@ void PostFxGodRay::vf10(RenderManager* view) {
     }
     GXCopyTex(image0, 1);
     GXPixModeSync();
-    fn_80075DEC(lbl_8087EEE0);
+    lbl_8087EEE0->fn_80075DEC();
     fn_800A981C(&m08, image1, w, h, copyFmt, 0, 0, 1.0f, 0.0f);
     fn_800A981C(&tmp, image0, w, h, copyFmt, 0, 0, 0.0f, 1.0f);
     if (p->mMode == 0 || p->mMode == 2) {
@@ -439,10 +440,10 @@ void PostFxGodRay::vf10(RenderManager* view) {
     GXSetTevDirect(1);
     GXSetTexCoordGen2(0, 1, 4, 0x3C, 0, 0x7D);
     GXSetTexCoordGen2(1, 1, 4, 0x3C, 0, 0x7D);
-    fn_800763FC(lbl_8087EEE0, &atn::RenderManager::instance_->m74C.mObj, 0);
-    fn_800763FC(lbl_8087EEE0, &m08, 1);
+    lbl_8087EEE0->fn_800763FC(&atn::RenderManager::instance_->m74C.mObj, 0);
+    lbl_8087EEE0->fn_800763FC(&m08, 1);
     GXSetBlendMode(0, 4, 1, 3);
-    fn_80075F58(lbl_8087EEE0, 0, 0, fullW, fullH);
+    lbl_8087EEE0->fn_80075F58(0, 0, fullW, fullH);
     atn::RenderManager::instance_->fn_800BFB70();
     if (lbl_8087EFA8->m264.mDebug != 0) {
         lbl_8087EEB0->fn_8005DF90(-1, &atn::RenderManager::instance_->m77C, 0, 16.0f, 16.0f, 0.0f, (float)fullW / 3.0f, (float)fullH / 3.0f);

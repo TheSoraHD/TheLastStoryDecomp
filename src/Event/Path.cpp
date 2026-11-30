@@ -3,6 +3,7 @@
 // towards them over the time curve of the event manager, can be turned and zoomed with the pad,
 // shaken, and driven by a camera animation (Xsca).
 #include "atn/RenderSetting_unk.h"
+#include "atn/GraphicsDevice.h"
 #include "atn/XsfCurveSet_unk.h"
 #include "Event/Path.h"
 #include "Event/MotionData.h"
@@ -30,7 +31,6 @@ namespace atn {
 struct GraphicsDevice_unk;
 }
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
-extern "C" float fn_80076FF8(atn::GraphicsDevice_unk* screen); // inferred: aspect ratio
 
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 
@@ -151,7 +151,7 @@ void EventCamera_unk::fn_80112784() {
 
 void EventCamera_unk::fn_80112840() {
     if (lbl_8087EEE0) {
-        mAspect = fn_80076FF8(lbl_8087EEE0);
+        mAspect = lbl_8087EEE0->fn_80076FF8();
     }
     if (lbl_8087EFA8) {
         mNear = lbl_8087EFA8->m1C0;

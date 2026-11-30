@@ -1,4 +1,5 @@
 #include "atn/Font_unk.h"
+#include "atn/GraphicsDevice.h"
 #include "atn/LoadManager.h"
 #include "atn/Memory.h"
 #include "game/GimmickCommon.h"
@@ -263,14 +264,13 @@ namespace atn {
 struct GraphicsDevice_unk;
 }
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device
-extern "C" void fn_800763C0(void* device, int map, Texture_unk* tex); // inferred: loads a texture
 extern "C" void GXBegin(int type, int fmt, unsigned short n);
 extern "C" double floor(double x);
 
 // inferred: draws the pending quads (written out at every use in the original: no calls)
 #define FONT_FLUSH(tex)                                                                                       \
     if ((flags & 4) == 4) {                                                                                   \
-        fn_800763C0(lbl_8087EEE0, 0, tex);                                                                    \
+        lbl_8087EEE0->fn_800763C0(0, tex);                                                                    \
         GXBegin(0x80, 0, count * 4);                                                                          \
         FontVertex_unk* fv = this->mVertices[0];                                                              \
         for (int fi = 0; fi < count; fi++) {                                                                  \
@@ -285,7 +285,7 @@ extern "C" double floor(double x);
             fv += 4;                                                                                          \
         }                                                                                                     \
     } else {                                                                                                  \
-        fn_800763C0(lbl_8087EEE0, 0, tex);                                                                    \
+        lbl_8087EEE0->fn_800763C0(0, tex);                                                                    \
         GXBegin(0x80, 0, count * 4);                                                                          \
         FontVertex_unk* fv = this->mVertices[0];                                                              \
         for (int fi = 0; fi < count; fi++) {                                                                  \

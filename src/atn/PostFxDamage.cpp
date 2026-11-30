@@ -1,6 +1,7 @@
 // atn/PostFxDamage.cpp: damage post effect (rotating blur of a reduced copy of the frame, drawn through
 // the "slime_edge" texture with a tint).
 #include "atn/PostFx.h"
+#include "atn/GraphicsDevice.h"
 #include "atn/PostFxDamage.h"
 #include "atn/Texture_unk.h"
 #include "math/Vec.h"
@@ -51,7 +52,7 @@ extern "C" void fn_800AB774(GXTexObj* src, void* dst, int width, int height, int
                             float angle, float length) {
     float defWeights[5] = {1.0f, 1.0f, 1.0f, 1.0f, 1.0f};
     GXInvalidateTexAll();
-    fn_80075F58(lbl_8087EEE0, 0, 0, width, height);
+    lbl_8087EEE0->fn_80075F58(0, 0, width, height);
     if (weights == 0) {
         weights = defWeights;
     }
@@ -97,7 +98,7 @@ extern "C" void fn_800AB774(GXTexObj* src, void* dst, int width, int height, int
     GXLoadTexMtxImm(m2.m, 0x24, 1);
     GXLoadTexMtxImm(m3.m, 0x27, 1);
     GXLoadTexMtxImm(m4.m, 0x2A, 1);
-    fn_800763FC(lbl_8087EEE0, src, 0);
+    lbl_8087EEE0->fn_800763FC(src, 0);
     GXSetTevSwapModeTable(0, 0, 1, 2, 3);
     for (int i = 0; i < 5; i++) {
         if (i > 0) {
@@ -179,11 +180,11 @@ void PostFxDamage::vf10(RenderManager* view) {
     GXSetNumChans(0);
     GXSetNumTevStages(1);
     GXSetBlendMode(0, 1, 0, 3);
-    fn_800763FC(lbl_8087EEE0, &half, 0);
+    lbl_8087EEE0->fn_800763FC(&half, 0);
     GXSetTexCoordGen2(0, 1, 4, 0x3C, 0, 0x7D);
     GXSetTevOp(0, 3);
     GXSetTevOrder(0, 0, 0, 0xFF);
-    fn_80075F58(lbl_8087EEE0, 0, 0, w2, h2);
+    lbl_8087EEE0->fn_80075F58(0, 0, w2, h2);
     atn::RenderManager::instance_->fn_800BFB70();
     GXSetTexCopySrc(0, 0, (unsigned short)w * 2, (unsigned short)h * 2);
     GXSetTexCopyDst(w, h, 6, 1);
@@ -195,13 +196,13 @@ void PostFxDamage::vf10(RenderManager* view) {
     GXSetNumTexGens(1);
     GXSetNumChans(1);
     GXSetNumTevStages(1);
-    fn_800763FC(lbl_8087EEE0, &save, 0);
+    lbl_8087EEE0->fn_800763FC(&save, 0);
     GXSetTexCoordGen2(0, 1, 4, 0x3C, 0, 0x7D);
     GXSetTevOp(0, 0);
     GXSetTevOrder(0, 0, 0, 4);
     GXSetChanCtrl(4, 0, 1, 1, 1, 0, 2);
     GXSetTevDirect(0);
-    fn_80075F58(lbl_8087EEE0, 0, 0, w2, h2);
+    lbl_8087EEE0->fn_80075F58(0, 0, w2, h2);
     atn::RenderManager::instance_->fn_800BFB70();
     // inferred: draws the blurred frame through the edge texture with the tint
     GXSetNumTexGens(2);
@@ -210,8 +211,8 @@ void PostFxDamage::vf10(RenderManager* view) {
     GXSetNumIndStages(0);
     GXSetChanCtrl(4, 0, 1, 1, 0, 0, 2);
     GXSetChanCtrl(5, 0, 1, 1, 0, 0, 2);
-    fn_800763FC(lbl_8087EEE0, &sEdge.mObj, 0);
-    fn_800763FC(lbl_8087EEE0, &sBlur, 1);
+    lbl_8087EEE0->fn_800763FC(&sEdge.mObj, 0);
+    lbl_8087EEE0->fn_800763FC(&sBlur, 1);
     GXSetTexCoordGen2(0, 1, 4, 0x1E, 0, 0x7D);
     GXSetTexCoordGen2(1, 1, 4, 0x3C, 0, 0x7D);
     float scale = 1.0f + lbl_8087EFA8->m374.mZoom;
@@ -246,7 +247,7 @@ void PostFxDamage::vf10(RenderManager* view) {
     GXSetTevOrder(1, 0, 0, 0xFF);
     GXSetTevDirect(1);
     GXSetBlendMode(1, 4, 5, 3);
-    fn_80075DEC(lbl_8087EEE0);
+    lbl_8087EEE0->fn_80075DEC();
     atn::RenderManager::instance_->fn_800BFB70();
     GXSetBlendMode(0, 4, 1, 3);
     if (lbl_8087EFA8->m374.mDebug != 0) {

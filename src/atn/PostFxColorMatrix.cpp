@@ -1,6 +1,7 @@
 // atn/PostFxColorMatrix.cpp: efecto de post-proceso de matriz de color (transicion suave entre matrices
 // de color y desaturacion).
 #include "atn/RenderSetting_unk.h"
+#include "atn/GraphicsDevice.h"
 #include "atn/PostFx.h"
 #include "atn/PostFxColorMatrix.h"
 #include "math/Vec.h"
@@ -126,7 +127,7 @@ void PostFxColorMatrix::vf10(RenderManager* view) {
     GXSetNumChans(0);
     GXSetNumTevStages(4);
     GXSetNumIndStages(0);
-    fn_800763FC(lbl_8087EEE0, &atn::RenderManager::instance_->m74C.mObj, 0);
+    lbl_8087EEE0->fn_800763FC(&atn::RenderManager::instance_->m74C.mObj, 0);
     GXSetTexCoordGen2(0, 1, 4, 0x3C, 0, 0x7D);
     // inferred: columns of the matrix (rgb rows transposed, alpha 0)
     ColorF_unk cols[4] = {

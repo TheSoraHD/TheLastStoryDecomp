@@ -32,8 +32,6 @@ extern "C" void HBMDraw();
 extern "C" int WPADProbe(int chan, unsigned long* type);
 
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
-extern "C" void fn_80071E04(atn::GraphicsDevice_unk* device);
-extern "C" void fn_80076760(atn::GraphicsDevice_unk* device, int arg1, int arg2);
 
 #include "atn/WPad_unk.h"
 extern "C" WPad_unk* lbl_8087F018; // inferred: input manager
@@ -265,19 +263,19 @@ void HBMRsoDraw() {
         float scale = 1.0f;
         C_MTXOrtho(proj.m, 228.0f * scale, 228.0f * -scale, 416.0f * -scale, 416.0f * scale, 0.0f, 500.0f);
     }
-    fn_80071D74(rs, proj.m);
+    rs->fn_80071D74(proj.m);
     HBMDraw();
-    fn_80071E04(rs);
+    rs->fn_80071E04();
     {
         atn::Matrix44_unk ortho;
         C_MTXOrtho(ortho.m, 0.0f, (float)rs->mHeight, 0.0f, (float)rs->mWidth, 0.0f, -100.0f);
         __Mtx44Copy(proj.m, ortho.m);
     }
-    fn_80071D74(rs, proj.m);
-    fn_80076760(rs, 6, 0);
-    fn_80076760(rs, 8, 0);
-    fn_80076760(rs, 9, 7);
-    fn_80076760(rs, 10, 0);
-    fn_80076760(rs, 4, 4);
-    fn_80076760(rs, 5, 5);
+    rs->fn_80071D74(proj.m);
+    rs->fn_80076760(6, 0);
+    rs->fn_80076760(8, 0);
+    rs->fn_80076760(9, 7);
+    rs->fn_80076760(10, 0);
+    rs->fn_80076760(4, 4);
+    rs->fn_80076760(5, 5);
 }

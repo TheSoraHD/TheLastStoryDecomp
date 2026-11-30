@@ -27,9 +27,6 @@ void DCFlushRange(void* addr, unsigned int size);
 }
 
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
-extern "C" void fn_80071E04(atn::GraphicsDevice_unk* rs);
-extern "C" void fn_80075F58(atn::GraphicsDevice_unk* rs, int x, int y, int w, int h); // inferred: set viewport
-extern "C" void fn_80075DEC(atn::GraphicsDevice_unk* rs);
 extern "C" void fn_800C0FBC(void* image, int format, int width, int height); // inferred: untiles an image
 extern "C" void fn_8006945C(const unsigned char* src, int width, int height, unsigned char* dst); // inferred: DXT1
 extern "C" void* memset(void* dst, int c, unsigned long n);
@@ -157,7 +154,7 @@ inline int GetMipCount_unk(Texture_unk* tex) {
 // shifts some saved registers; tried other views of the texture (also relative to the LH_Texture
 // member, which splits the loads but adds an addi), accessor inlines, field types and statement orders
 void TextureComposite::vf10(RenderManager* camera) {
-    fn_80071E04(lbl_8087EEE0);
+    lbl_8087EEE0->fn_80071E04();
     int format;
     Texture_unk* tex = m0C;
     unsigned char* image = (unsigned char*)tex->mImage;
@@ -195,9 +192,9 @@ void TextureComposite::vf10(RenderManager* camera) {
             GXInvalidateTexAll();
             GXPixModeSync();
             if (i == 0) {
-                fn_80075F58(lbl_8087EEE0, 0, 0, w, h);
+                lbl_8087EEE0->fn_80075F58(0, 0, w, h);
             } else {
-                fn_80075F58(lbl_8087EEE0, 0, 0, w * 2, h * 2);
+                lbl_8087EEE0->fn_80075F58(0, 0, w * 2, h * 2);
             }
             mCommands[j]->vf0C();
         }
@@ -254,7 +251,7 @@ void TextureComposite::vf10(RenderManager* camera) {
     }
     memset(camera->m79C, 0, bufferSize);
     DCFlushRange(camera->m79C, bufferSize);
-    fn_80075DEC(lbl_8087EEE0);
+    lbl_8087EEE0->fn_80075DEC();
     for (unsigned int j = 0; j < mCommands.size(); j++) {
         delete mCommands[j];
     }
@@ -267,11 +264,11 @@ void TextureCompositeMaskIntensitySingle::vf0C() {
     GXSetNumChans(0);
     GXSetNumTevStages(5);
     GXSetNumIndStages(0);
-    fn_800763FC(lbl_8087EEE0, m08, 0);
+    lbl_8087EEE0->fn_800763FC(m08, 0);
     GXSetTexCoordGen2(0, 1, 4, 0x3C, 0, 0x7D);
-    fn_800763FC(lbl_8087EEE0, m04, 1);
+    lbl_8087EEE0->fn_800763FC(m04, 1);
     GXSetTexCoordGen2(1, 1, 4, 0x3C, 0, 0x7D);
-    fn_800763FC(lbl_8087EEE0, m0C, 2);
+    lbl_8087EEE0->fn_800763FC(m0C, 2);
     GXSetTexCoordGen2(2, 1, 4, 0x3C, 0, 0x7D);
     GXSetTevKColor(0, (m10 * 0.25f).ToGX());
     GXSetTevKColor(1, m20.ToGX());
@@ -341,7 +338,7 @@ void TextureCompositeCopy::vf0C() {
     GXSetTevSwapModeTable(1, 0, 1, 2, 3);
     GXSetTevSwapModeTable(2, 0, 1, 2, 3);
     GXSetTevSwapModeTable(3, 0, 1, 2, 3);
-    fn_800763FC(lbl_8087EEE0, m04, 0);
+    lbl_8087EEE0->fn_800763FC(m04, 0);
     GXSetTexCoordGen2(0, 1, 4, 0x3C, 0, 0x7D);
     GXSetTevKColor(0, m08.ToGX());
     GXSetTevKColorSel(0, 0xC);
@@ -363,7 +360,7 @@ void TextureCompositeCopyAlpha::vf0C() {
     GXSetNumTevStages(1);
     GXSetNumIndStages(0);
     GXSetTevSwapModeTable(0, 3, 3, 3, 3);
-    fn_800763FC(lbl_8087EEE0, m04, 0);
+    lbl_8087EEE0->fn_800763FC(m04, 0);
     GXSetTexCoordGen2(0, 1, 4, 0x3C, 0, 0x7D);
     GXSetTevKColor(0, m08.ToGX());
     GXSetTevKColorSel(0, 0xC);
