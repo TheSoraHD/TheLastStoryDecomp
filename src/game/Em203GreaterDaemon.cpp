@@ -120,7 +120,7 @@ extern "C" SkillEffectManager* lbl_8087F9E8;
 extern "C" SkillEffect* fn_8059B66C(void* mgr, HitInfo_unk* skill, CharaTask* user, CharaTask* target,
                                     const atn::Vector3* pos, const atn::Vector3* rot,
                                     boost::function<void(SkillEffect*)> callback, float rate);
-extern "C" unsigned short fn_803CD958(U16Table_unk* path, int point); // inferred: link between two points
+#include "game/U16Table_unk.h"
 extern "C" float fn_800F8524(const float* a, const float* b, float t); // inferred: lerp of two floats
 // inferred: length in the xz plane (weak copy 0x801C3910, as in chr/ControlMoveCursor.cpp)
 extern "C" inline float fn_801C3910(const atn::Vector3& v) {
@@ -868,14 +868,14 @@ void Em203GreaterDaemon::fn_8028AFD8(int moving) {
         int b = ((GameScene*)t2)->fn_803C1560(&m1530->mPos, fn_80179D44(), 0, 2, 1, -1.0f);
         cur = m1504;
         prev = m1508;
-        p2 = fn_803CD958(&lbl_8087F430->m10D8->mA0.mData[cur - 1], b - 1);
+        p2 = lbl_8087F430->m10D8->mA0.mData[cur - 1].fn_803CD958(b - 1);
         if (p2 == 0) {
-            p2 = fn_803CD958(&lbl_8087F430->m10D8->mA0.mData[cur - 1], a - 1);
+            p2 = lbl_8087F430->m10D8->mA0.mData[cur - 1].fn_803CD958(a - 1);
         }
         m150C = p2;
-        p3 = fn_803CD958(&lbl_8087F430->m10D8->mA0.mData[p2 - 1], b - 1);
+        p3 = lbl_8087F430->m10D8->mA0.mData[p2 - 1].fn_803CD958(b - 1);
         if (p3 == 0) {
-            p3 = fn_803CD958(&lbl_8087F430->m10D8->mA0.mData[cur - 1], a - 1);
+            p3 = lbl_8087F430->m10D8->mA0.mData[cur - 1].fn_803CD958(a - 1);
         }
     } else if (m58C == 8) {
         GameScene* t3 = lbl_8087F430->m10D8;
@@ -884,12 +884,12 @@ void Em203GreaterDaemon::fn_8028AFD8(int moving) {
         int b = ((GameScene*)t4)->fn_803C1560(&m1530->mPos, fn_80179D44(), 0, 1, 1, -1.0f);
         cur = m1504;
         prev = m1508;
-        p2 = fn_803CD958(&lbl_8087F430->m10D8->mA0.mData[cur - 1], b - 1);
+        p2 = lbl_8087F430->m10D8->mA0.mData[cur - 1].fn_803CD958(b - 1);
         if (p2 == 0) {
             p2 = a;
         }
         m150C = p2;
-        p3 = fn_803CD958(&lbl_8087F430->m10D8->mA0.mData[p2 - 1], b - 1);
+        p3 = lbl_8087F430->m10D8->mA0.mData[p2 - 1].fn_803CD958(b - 1);
         if (p3 == 0) {
             p3 = a;
         }

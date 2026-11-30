@@ -15,7 +15,7 @@ extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared len
 inline float LengthSq_unk(const atn::Vector3& v) {
     return PSVECSquareMag(&v);
 }
-extern "C" unsigned short fn_803CD958(U16Table_unk* path, int point); // inferred: next point towards `point`
+#include "game/U16Table_unk.h"
 
 extern "C" GameTask* lbl_8087F430;
 // inferred: the route manager of the town walkers is the AI manager (lbl_8087EE68, game/AiTarget.h)
@@ -99,8 +99,7 @@ void CrowdSimulation::vf10() {
                                                     mDesc->mGroups[walker->mGroup].mRoute, 0, 1, walker->mDir.y,
                                                     360.0f, 100.0f, 10000.0f);
                         if (walker->mDest != 0 && walker->mPoint != walker->mDest) {
-                            walker->mNext = ((GameScene*)table)->fn_803C11A4(fn_803CD958(&table->mA0.mData[walker->mPoint - 1],
-                                                   walker->mDest - 1));
+                            walker->mNext = ((GameScene*)table)->fn_803C11A4(table->mA0.mData[walker->mPoint - 1].fn_803CD958(walker->mDest - 1));
                             walker->mDir = (walker->mNext - walker->mPos).GetNormalize();
                         }
                     } else {
@@ -108,8 +107,7 @@ void CrowdSimulation::vf10() {
                         float radius = next->m14;
                         float limit = radius * next->m14;
                         if (LengthSq_unk(walker->mNext - walker->mPos) < limit) {
-                            walker->mPoint = fn_803CD958(
-                                &table->mA0.mData[walker->mPoint - 1], walker->mDest - 1);
+                            walker->mPoint = table->mA0.mData[walker->mPoint - 1].fn_803CD958(walker->mDest - 1);
                             walker->mNext = ((GameScene*)table)->fn_803C11A4(walker->mPoint);
                             walker->mDir = (walker->mNext - walker->mPos).GetNormalize();
                         } else {

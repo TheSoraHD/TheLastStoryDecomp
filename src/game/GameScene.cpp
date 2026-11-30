@@ -55,8 +55,6 @@ extern "C" int fn_8043A530(GimmickCommon* item); // inferred: gmk::WindyItem (gm
 extern "C" int fn_80051CD8(const atn::ColliSphereShape_unk* sphere, const atn::ColliBoxShape_unk* box); // inferred: sphere in box
 extern "C" int fn_80219544(int member); // inferred: character id of a party member
 extern "C" unsigned int fn_800E0AA8(const IntVector_unk* v); // inferred: size (weak copy)
-extern "C" void fn_803CCF64(U16Table_unk* table, const unsigned short* values, unsigned int count);
-extern "C" void fn_803CD598(U16Table_unk* table, atn::Csv* csv, unsigned int count);
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" int strcmp(const char* a, const char* b);
@@ -1603,7 +1601,7 @@ void GameScene::fn_803C3894(const char* text, int length, int file) {
                 atn::MemoryManager::Instance()->SetMode_unk(1, 0x20);
                 mA0.Resize_unk(m74, 3, "ScenePointConnect");
                 for (unsigned int j = 0; j < mA0.size(); j++) {
-                    fn_803CCF64(&mA0[j], table[j], mA0.size());
+                    mA0[j].fn_803CCF64(table[j], mA0.size());
                 }
                 atn::MemoryManager::Instance()->ResetMode_unk();
             } else if (s == "MovePointConnectionPack" && file <= 0) {
@@ -1617,7 +1615,7 @@ void GameScene::fn_803C3894(const char* text, int length, int file) {
                     if (s[0] == ';') {
                         continue;
                     }
-                    fn_803CD598(&mA0[j], &csv, m74);
+                    mA0[j].fn_803CD598(&csv, m74);
                     j++;
                 }
             } else if (s == "HideVsHideConnection" && file <= 0) {

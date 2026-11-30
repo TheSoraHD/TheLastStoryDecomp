@@ -209,7 +209,7 @@ extern "C" inline atn::Vector3 fn_8028AC70(const atn::Vector3& p0, const atn::Ve
             p3 * (t3 - t2)) * 0.5f;
 }
 extern "C" float fn_800F8524(const float* a, const float* b, float t); // inferred: lerp of two floats
-extern "C" unsigned short fn_803CD958(U16Table_unk* path, int point); // inferred: next point towards `point`
+#include "game/U16Table_unk.h"
 // inferred: fn_8010A308 moves a hit capsule (as in game/EnemySeaLizerd.cpp)
 class BattleTask;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
@@ -549,11 +549,11 @@ void Em310Gargoyle::fn_8030B92C() {
     end = ((GameScene*)lbl_8087F430->m10D8)->fn_803C17FC(mData.m18);
     cur = m1588;
     prev = m158C;
-    next = fn_803CD958(&lbl_8087F430->m10D8->mA0.mData[cur - 1], end - 1);
+    next = lbl_8087F430->m10D8->mA0.mData[cur - 1].fn_803CD958(end - 1);
     if (next == 0) {
         next = start;
     }
-    int next2 = fn_803CD958(&lbl_8087F430->m10D8->mA0.mData[next - 1], end - 1);
+    int next2 = lbl_8087F430->m10D8->mA0.mData[next - 1].fn_803CD958(end - 1);
     if (next2 == 0) {
         next2 = start;
     }

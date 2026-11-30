@@ -11,11 +11,6 @@ namespace atn {
 
 
 
-// inferred: reference to a cache entry
-struct CompositeCacheHandle_unk {
-    CompositeCacheEntry_unk* mEntry;
-};
-
 CompositeKey_unk::CompositeKey_unk(const char* base, const CompositeLayerDesc_unk* layers, int count) {
     mHash = fn_800DC6B4(base);
     mCount = count;

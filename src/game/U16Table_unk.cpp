@@ -6,11 +6,7 @@
 
 extern "C" int atoi(const char* s);
 
-// inferred: one run of the table: `mValue` repeated `mCount` times
-struct U16Run_unk {
-    unsigned short mCount;
-    unsigned short mValue;
-};
+#include "game/U16Table_unk.h"
 
 // inferred: the same pair with a constructor, collected in a std::vector while building
 struct U16RunPair_unk {
@@ -68,27 +64,20 @@ struct __vec_grow_sel_unk<U16RunPair_unk> {
 
 } // namespace std
 
-// inferred: run-length encoded array of u16 (8 bytes)
-struct U16Table_unk {
-    unsigned short mCount; // inferred: number of values
-    unsigned short mRuns;  // inferred: number of runs
-    U16Run_unk* mData;
-};
 
-extern "C" void fn_803CCF68(U16Table_unk* table, const unsigned short* values, unsigned int count);
 
 // inferred: builds the table from `count` values
-extern "C" void fn_803CCF64(U16Table_unk* table, const unsigned short* values, unsigned int count) {
-    fn_803CCF68(table, values, count);
+void U16Table_unk::fn_803CCF64(const unsigned short* values, unsigned int count) {
+    fn_803CCF68(values, count);
 }
 
 // NONMATCHING: 89.6% - inlined std::vector::push_back: the original loads the size before the capacity
 // (open problem of include/std/vector.h) and the saved registers of the loop variables differ
-extern "C" void fn_803CCF68(U16Table_unk* table, const unsigned short* values, unsigned int count) {
+void U16Table_unk::fn_803CCF68(const unsigned short* values, unsigned int count) {
     if (count == 0) {
         return;
     }
-    table->mCount = count;
+    this->mCount = count;
     std::vector<U16RunPair_unk> runs;
     unsigned short run;
     unsigned short value;
@@ -105,21 +94,21 @@ extern "C" void fn_803CCF68(U16Table_unk* table, const unsigned short* values, u
         }
     }
     runs.push_back(U16RunPair_unk(run, value));
-    table->mRuns = runs.size();
-    table->mData = new ((MemoryTag)3, "", "", 0) U16Run_unk[table->mRuns];
-    for (unsigned short i = 0; i < table->mRuns; i++) {
-        table->mData[i].mCount = runs[i].mCount;
-        table->mData[i].mValue = runs[i].mValue;
+    this->mRuns = runs.size();
+    this->mData = new ((MemoryTag)3, "", "", 0) U16Run_unk[this->mRuns];
+    for (unsigned short i = 0; i < this->mRuns; i++) {
+        this->mData[i].mCount = runs[i].mCount;
+        this->mData[i].mValue = runs[i].mValue;
     }
 }
 
 // NONMATCHING: 88.5% - same push_back problem as fn_803CCF68
 // inferred: builds the table from "value,count" pairs of a CSV
-extern "C" void fn_803CD598(U16Table_unk* table, atn::Csv* csv, unsigned int count) {
+void U16Table_unk::fn_803CD598(atn::Csv* csv, unsigned int count) {
     if (count == 0) {
         return;
     }
-    table->mCount = count;
+    this->mCount = count;
     std::vector<U16RunPair_unk> runs;
     for (;;) {
         const char* field = csv->fn_8005B9CC();
@@ -130,28 +119,28 @@ extern "C" void fn_803CD598(U16Table_unk* table, atn::Csv* csv, unsigned int cou
         unsigned short run = atoi(csv->fn_8005B9CC());
         runs.push_back(U16RunPair_unk(run, value));
     }
-    table->mRuns = runs.size();
-    table->mData = new ((MemoryTag)3, "", "", 0) U16Run_unk[table->mRuns];
-    for (unsigned short i = 0; i < table->mRuns; i++) {
-        table->mData[i].mCount = runs[i].mCount;
-        table->mData[i].mValue = runs[i].mValue;
+    this->mRuns = runs.size();
+    this->mData = new ((MemoryTag)3, "", "", 0) U16Run_unk[this->mRuns];
+    for (unsigned short i = 0; i < this->mRuns; i++) {
+        this->mData[i].mCount = runs[i].mCount;
+        this->mData[i].mValue = runs[i].mValue;
     }
 }
 
-extern "C" void fn_803CD918(U16Table_unk* table) {
-    ::operator delete[](table->mData);
-    table->mData = 0;
-    table->mCount = 0;
-    table->mRuns = 0;
+void U16Table_unk::fn_803CD918() {
+    ::operator delete[](this->mData);
+    this->mData = 0;
+    this->mCount = 0;
+    this->mRuns = 0;
 }
 
 // inferred: value at `index`
-extern "C" unsigned short fn_803CD958(const U16Table_unk* table, unsigned int index) {
+unsigned short U16Table_unk::fn_803CD958(unsigned int index) const {
     unsigned short end = 0;
-    for (unsigned short i = 0; i < table->mRuns; i++) {
-        end += table->mData[i].mCount;
+    for (unsigned short i = 0; i < this->mRuns; i++) {
+        end += this->mData[i].mCount;
         if (index < end) {
-            return table->mData[i].mValue;
+            return this->mData[i].mValue;
         }
     }
     return 0;

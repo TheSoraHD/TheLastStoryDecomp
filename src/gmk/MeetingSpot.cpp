@@ -9,13 +9,13 @@
 #include "game/GameSceneFind_unk.h"
 
 extern "C" GameTask* lbl_8087F430;
-extern "C" unsigned short fn_803CD958(U16Table_unk* path, int point); // inferred: link between two points
+#include "game/U16Table_unk.h"
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 // inferred: link between two route points (name invented)
 static inline int GetLink_unk(int a, int b) {
-    return fn_803CD958(&lbl_8087F430->m10D8->mA0.mData[a - 1], b - 1);
+    return lbl_8087F430->m10D8->mA0.mData[a - 1].fn_803CD958(b - 1);
 }
 
 static inline float SqLength_unk(const atn::Vector3& v) {

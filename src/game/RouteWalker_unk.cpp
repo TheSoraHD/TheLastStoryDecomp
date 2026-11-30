@@ -97,7 +97,7 @@ int RouteWalker_unk::fn_80125474() {
 class AIManager;
 extern "C" AIManager* lbl_8087EE68;
 extern "C" int fn_80019E88(AIManager* finder, atn::Vector3* pos, int* point, int link, void* arg);
-extern "C" unsigned short fn_803CD958(U16Table_unk* path, int point); // inferred: next point towards `point`
+#include "game/U16Table_unk.h"
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 #include "atn/ColliManager_unk.h"
 extern "C" int fn_8004ECC0(ColliManager_unk* world, void* arg1, const atn::Vector3* from, const atn::Vector3* to,
@@ -270,7 +270,7 @@ void RouteWalker_unk::fn_80126214() {
                 break;
             }
             mDestPoint = mPointA;
-            mPointA = fn_803CD958(&table->mA0.mData[mDestPoint - 1], mPointB - 1);
+            mPointA = table->mA0.mData[mDestPoint - 1].fn_803CD958(mPointB - 1);
             if (mPointA > 0) {
                 m4C = GetPointPosAt_unk(this, mPointA);
             } else {
@@ -528,7 +528,7 @@ void RouteWalker_unk::fn_80128508(int start, const atn::Vector3* dest, int arg) 
             m48 = arg;
             mPointB = start;
             mDestPoint = end;
-            mPointA = fn_803CD958(&table->mA0.mData[end - 1], start - 1);
+            mPointA = table->mA0.mData[end - 1].fn_803CD958(start - 1);
             gs::MovePoint* point = &table->m98.mData[mDestPoint - 1];
             if (mPointA > 0) {
                 if (LengthSq_unk(point->mPos - *dest) >= point->m14 * point->m14) {

@@ -46,12 +46,12 @@ inline gs::InteractionPoint* GameScene::FindLinkB_unk(gs::InteractionPoint* spot
     }
     return 0;
 }
-extern "C" unsigned short fn_803CD958(U16Table_unk* path, int point); // inferred: link between two points
+#include "game/U16Table_unk.h"
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 
 // inferred: link between two route points (name invented; as in gmk/MeetingSpot.cpp)
 static inline int GetLink_unk(GameScene* table, int a, int b) {
-    return fn_803CD958(&table->mA0.mData[a - 1], b - 1);
+    return table->mA0.mData[a - 1].fn_803CD958(b - 1);
 }
 // inferred: squared length (name invented; as in gmk/MeetingSpot.cpp)
 static inline float SqLength_unk(const atn::Vector3& v) {

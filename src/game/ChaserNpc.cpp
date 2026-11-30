@@ -24,7 +24,7 @@ extern "C" int fn_800DC12C(const char* s); // inferred: string to int
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" GameTask* lbl_8087F430;
-extern "C" unsigned short fn_803CD958(U16Table_unk* path, int point);
+#include "game/U16Table_unk.h"
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
 extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
@@ -337,7 +337,7 @@ void ChaserNpc::fn_80181A64() {
         int dest = ((GameScene*)table)->fn_803C1560(&place->mPos, fn_80179D44(), 0, 0, 1, -1.0f);
         bool ok = true;
         count++;
-        int next = fn_803CD958(&table->mA0.mData[point - 1], dest - 1);
+        int next = table->mA0.mData[point - 1].fn_803CD958(dest - 1);
         atn::Vector3 dir = (table->m98.mData[next - 1].mPos - mPos).GetNormalize();
         float angle = acos(PSVECDotProduct(&dir, &away));
         while (next != 0 && next != dest) {
@@ -345,7 +345,7 @@ void ChaserNpc::fn_80181A64() {
                 ok = false;
                 break;
             }
-            next = fn_803CD958(&table->mA0.mData[next - 1], dest - 1);
+            next = table->mA0.mData[next - 1].fn_803CD958(dest - 1);
         }
         if (ok) {
             if (best == -1 || bestAngle < angle) {
