@@ -1,6 +1,7 @@
 // game/BattleTask.cpp (0x800F13BC-0x8010D98C): battle manager (BattleTask, HomingBullet). Only the
 // effect start/stop functions are reconstructed so far.
 #include "db/CharaIdTable_unk.h"
+#include "db/BulletParam_unk.h"
 #include "game/BattleCalc_unk.h"
 #include "atn/ColliManager_unk.h"
 #include "game/BattleTask.h"
@@ -1767,7 +1768,6 @@ int BattleTask::fn_800F8548() {
 
 extern "C" const char* fn_800EFF04(int id);       // inferred: firing sound of row `id`
 extern "C" atn::EffFile* fn_800EFD04(int id);     // inferred: bullet effect of row `id`
-extern "C" bool fn_8021A888(HitInfo_unk* data);   // inferred: db/ParseUtil_unk (takes the record as BulletParam_unk)
 
 // inferred: fires the `data->m48` bullets of `data` from `pos` along `dir` (homing bullets with `homing`), spread
 // randomly by the aim instability of `owner` (m12CC, raised by 0.33 up to 1 after the shot); plays the firing sound
@@ -1782,7 +1782,7 @@ int BattleTask::fn_800F8574(CharaTask* owner, HitInfo_unk* data, const atn::Vect
     const char* sound = fn_800EFF04(data->mB0);
     if (sound != 0) {
         float volume = 1.0f;
-        if (owner->mType == 0 && fn_8021A888(data)) {
+        if (owner->mType == 0 && data->fn_8021A888()) {
             volume = 1.75f;
         }
         fn_800C344C(sound, pos, 0, -1, volume);
@@ -2259,7 +2259,6 @@ int BattleTask::fn_800F8C6C(HitResult_unk* out, int outCount, CharaTask* chara, 
 }
 
 
-extern "C" bool fn_8021A7A0(HitInfo_unk* data); // inferred: db/ParseUtil_unk (takes the record as BulletParam_unk)
 // inferred: damage of the bullet `data` to the sphere `index` of `chara`
 extern "C" void* memset(void* dst, int c, unsigned long n);
 
@@ -2320,7 +2319,7 @@ int BattleTask::fn_800FAB80(CharaTask* attacker, HitInfo_unk* data, int id, cons
         }
     }
     float scale = 1.0f;
-    if (fn_8021A7A0(data) && attacker != 0) {
+    if (data->fn_8021A7A0() && attacker != 0) {
         scale = attacker->fn_8017AC24();
     }
     if (HitsGimmicks_unk(data->mId)) {
@@ -2466,8 +2465,6 @@ void BattleTask::fn_800FB1BC(CharaTask* chara, HitInfo_unk* data, const atn::Vec
     }
 }
 
-extern "C" bool fn_8021AA48(HitInfo_unk* data); // inferred: db/ParseUtil_unk (takes BulletParam_unk)
-extern "C" bool fn_8021A9CC(HitInfo_unk* data); // inferred: db/ParseUtil_unk (takes BulletParam_unk)
 
 // inferred: blast of `attacker` with `data` at `pos`: hits every player and enemy in range data->m44 that the
 // hit reaches (fn_800FD658, or CharaTask::fn_80178668 for the kinds of fn_8021A9CC), with the effects when
@@ -2481,7 +2478,7 @@ int BattleTask::fn_800FB4B0(CharaTask* attacker, HitInfo_unk* data, int id, cons
     bool hit = false;
     float range = data->m44;
     for (PlayerTask* chara = lbl_8087F8A0->mHead; chara != 0; chara = chara->mNext) {
-        if (chara->fn_801533C8(id, data) && !fn_8021AA48(data)) {
+        if (chara->fn_801533C8(id, data) && !data->fn_8021AA48()) {
             continue;
         }
         if (data->m64 == 4 && attacker->fn_8016F3D0(chara, 1)) {
@@ -2497,7 +2494,7 @@ int BattleTask::fn_800FB4B0(CharaTask* attacker, HitInfo_unk* data, int id, cons
         if (!(PSVECSquareMag(&d) < range * range)) {
             continue;
         }
-        if (fn_8021A9CC(data)) {
+        if (data->fn_8021A9CC()) {
             if (chara->fn_80178668(data, 0, data->m5C, attacker, 0)) {
                 hit = true;
             }
@@ -2510,7 +2507,7 @@ int BattleTask::fn_800FB4B0(CharaTask* attacker, HitInfo_unk* data, int id, cons
         }
     }
     for (EnemyTask* chara = EnemyManager::sInstance->mHead; chara != 0; chara = chara->mNext) {
-        if (chara->fn_801533C8(id, data) && !fn_8021AA48(data)) {
+        if (chara->fn_801533C8(id, data) && !data->fn_8021AA48()) {
             continue;
         }
         if (data->m64 == 4 && attacker->fn_8016F3D0(chara, 1)) {
@@ -2526,7 +2523,7 @@ int BattleTask::fn_800FB4B0(CharaTask* attacker, HitInfo_unk* data, int id, cons
         if (!(PSVECSquareMag(&d) < range * range)) {
             continue;
         }
-        if (fn_8021A9CC(data)) {
+        if (data->fn_8021A9CC()) {
             if (chara->fn_80178668(data, 0, data->m5C, attacker, 0)) {
                 hit = true;
             }
@@ -2669,7 +2666,6 @@ int BattleTask::fn_800FBA9C(CharaTask* attacker, CharaTask* chara, HitInfo_unk* 
     return found;
 }
 
-extern "C" bool fn_8021A7A0(HitInfo_unk* data); // inferred: db/ParseUtil_unk (takes the record as BulletParam_unk)
 extern "C" int fn_800551BC(atn::ColliResult_unk* r, const atn::ColliCapsuleShape_unk* capsule,
                            const atn::ColliSphereShape_unk* sphere); // inferred: capsule against sphere
 
@@ -2707,7 +2703,7 @@ int BattleTask::fn_800FBE70(CharaTask* attacker, CharaTask* chara, HitInfo_unk* 
     float best = 1e16f;
     float scale = 1.0f;
     int found = -1;
-    if (fn_8021A7A0(data) && attacker != 0) {
+    if (data->fn_8021A7A0() && attacker != 0) {
         scale = attacker->fn_8017AC24();
     }
     for (unsigned int i = 0; i < chara->m624.mSize; i++) {
@@ -2785,7 +2781,6 @@ int BattleTask::fn_800FC1D0(CharaTask* attacker, CharaTask* chara, HitInfo_unk* 
     return found;
 }
 
-extern "C" bool fn_8021A8D0(HitInfo_unk* data); // inferred: db/ParseUtil_unk (takes BulletParam_unk)
 
 // inferred: center of the hit sphere `index` of `chara` (the middle height of its collision capsule for the first
 // sphere when mFlagB29 is set); name invented
@@ -3048,7 +3043,7 @@ int BattleTask::fn_800FDB20(CharaTask* attacker, CharaTask* chara, int arg, HitI
     if (chara->fn_801533C8(id, data)) {
         return 0;
     }
-    if ((chara->mStatus.m14 & 1u) == 1 && !fn_8021A8D0(data) && data != 0 && (data->mAC & 0x10000000) != 0x10000000) {
+    if ((chara->mStatus.m14 & 1u) == 1 && !data->fn_8021A8D0() && data != 0 && (data->mAC & 0x10000000) != 0x10000000) {
         if (attacker != 0 && attacker->m60->m24 == 0x14) {
             lbl_8087F430->fn_803750E4(0x13C);
         }

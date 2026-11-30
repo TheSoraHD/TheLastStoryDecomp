@@ -19,62 +19,61 @@ float DegToRad_unk(float deg);
 
 typedef boost::tokenizer<boost::char_separator<char> > Tokenizer_unk;
 
-extern "C" void fn_80219F84(BulletParam_unk* param, atn::Csv* csv, int version, char* buf, wchar_t* texts, int* a,
-                            int* b) {
-    param->mId = atoi(csv->fn_8005B9CC());
+void BulletParam_unk::fn_80219F84(atn::Csv* csv, int version, char* buf, wchar_t* texts, int* a, int* b) {
+    this->mId = atoi(csv->fn_8005B9CC());
     // inferred: columns that are not used
     csv->fn_8005B9CC();
     csv->fn_8005B9CC();
     csv->fn_8005B9CC();
-    param->mKind = atoi(csv->fn_8005B9CC());
-    param->m10 = atoi(csv->fn_8005B9CC());
-    param->m03 = atoi(csv->fn_8005B9CC());
-    param->m02 = atoi(csv->fn_8005B9CC());
-    param->m14 = atoi(csv->fn_8005B9CC());
-    param->m18 = atoi(csv->fn_8005B9CC());
-    param->m1C = atoi(csv->fn_8005B9CC());
-    param->m20 = atoi(csv->fn_8005B9CC());
-    param->m28 = fn_800DC288(csv->fn_8005B9CC());
-    param->m2C = fn_800DC288(csv->fn_8005B9CC());
-    param->m30 = fn_800DC288(csv->fn_8005B9CC());
-    param->m34 = fn_800DC288(csv->fn_8005B9CC());
-    param->m38 = fn_800DC288(csv->fn_8005B9CC());
-    param->m3C = atoi(csv->fn_8005B9CC());
-    param->m40 = fn_800DC288(csv->fn_8005B9CC());
-    param->m44 = fn_800DC288(csv->fn_8005B9CC());
-    param->m48 = atoi(csv->fn_8005B9CC());
-    param->m4C = fn_800DC288(csv->fn_8005B9CC());
-    param->m50 = atn::DegToRad_unk(fn_800DC288(csv->fn_8005B9CC()));
-    param->m54 = fn_800DC288(csv->fn_8005B9CC());
-    param->m58 = fn_800DC288(csv->fn_8005B9CC());
-    param->m5C = atoi(csv->fn_8005B9CC());
-    param->m64 = atoi(csv->fn_8005B9CC());
-    param->m68 = atoi(csv->fn_8005B9CC());
-    param->m6C = atoi(csv->fn_8005B9CC());
+    this->mKind = atoi(csv->fn_8005B9CC());
+    this->m10 = atoi(csv->fn_8005B9CC());
+    this->m03 = atoi(csv->fn_8005B9CC());
+    this->m02 = atoi(csv->fn_8005B9CC());
+    this->m14 = atoi(csv->fn_8005B9CC());
+    this->m18 = atoi(csv->fn_8005B9CC());
+    this->m1C = atoi(csv->fn_8005B9CC());
+    this->m20 = atoi(csv->fn_8005B9CC());
+    this->m28 = fn_800DC288(csv->fn_8005B9CC());
+    this->m2C = fn_800DC288(csv->fn_8005B9CC());
+    this->m30 = fn_800DC288(csv->fn_8005B9CC());
+    this->m34 = fn_800DC288(csv->fn_8005B9CC());
+    this->m38 = fn_800DC288(csv->fn_8005B9CC());
+    this->m3C = atoi(csv->fn_8005B9CC());
+    this->m40 = fn_800DC288(csv->fn_8005B9CC());
+    this->m44 = fn_800DC288(csv->fn_8005B9CC());
+    this->m48 = atoi(csv->fn_8005B9CC());
+    this->m4C = fn_800DC288(csv->fn_8005B9CC());
+    this->m50 = atn::DegToRad_unk(fn_800DC288(csv->fn_8005B9CC()));
+    this->m54 = fn_800DC288(csv->fn_8005B9CC());
+    this->m58 = fn_800DC288(csv->fn_8005B9CC());
+    this->m5C = atoi(csv->fn_8005B9CC());
+    this->m64 = atoi(csv->fn_8005B9CC());
+    this->m68 = atoi(csv->fn_8005B9CC());
+    this->m6C = atoi(csv->fn_8005B9CC());
 
     std::string str;
     str = csv->fn_8005B9CC();
     Tokenizer_unk tok(str, boost::char_separator<char>(":"));
     int n = 0;
-    memset(param->m74, 0, sizeof(param->m74));
+    memset(this->m74, 0, sizeof(this->m74));
     for (Tokenizer_unk::iterator it = tok.begin(); it != tok.end() && n < 7; it++) {
-        param->m74[n] = fn_800DC288(it->c_str());
+        this->m74[n] = fn_800DC288(it->c_str());
         n++;
     }
 
     str = csv->fn_8005B9CC();
-    param->m90.mFlags = atoi(str.c_str());
+    this->m90.mFlags = atoi(str.c_str());
     const char* second = strchr(str.c_str(), ':');
     if (second != 0) {
-        param->m94 = atoi(second + 1);
+        this->m94 = atoi(second + 1);
     }
 
-    memset(param->m98, 0, sizeof(param->m98));
+    memset(this->m98, 0, sizeof(this->m98));
     str = csv->fn_8005B9CC();
     tok.assign(str, boost::char_separator<char>(":"));
     n = 0;
     for (Tokenizer_unk::iterator it = tok.begin(); it != tok.end() && n < 4; it++) {
-        param->m98[n] = atoi(it->c_str());
+        this->m98[n] = atoi(it->c_str());
         n++;
     }
 
@@ -84,14 +83,14 @@ extern "C" void fn_80219F84(BulletParam_unk* param, atn::Csv* csv, int version, 
     for (Tokenizer_unk::iterator it = tok.begin(); it != tok.end(); it++) {
     }
 
-    param->mA8 = atoi(csv->fn_8005B9CC());
+    this->mA8 = atoi(csv->fn_8005B9CC());
     // inferred: columns that are not used
     csv->fn_8005B9CC();
     csv->fn_8005B9CC();
     csv->fn_8005B9CC();
-    param->mAC = atoi(csv->fn_8005B9CC());
-    param->mB0 = atoi(csv->fn_8005B9CC());
-    param->m24 = atoi(csv->fn_8005B9CC());
+    this->mAC = atoi(csv->fn_8005B9CC());
+    this->mB0 = atoi(csv->fn_8005B9CC());
+    this->m24 = atoi(csv->fn_8005B9CC());
 }
 
 BulletParam_unk::BulletParam_unk() {
@@ -138,92 +137,83 @@ BulletParam_unk::BulletParam_unk() {
     mText = 0;
 }
 
-extern "C" void fn_8021A5F8(BulletParam_unk* param, atn::CsvU* csv, int version, char* buf, wchar_t* texts, int* a,
-                            int* b) {
-    *b = fn_802089C4(&param->mName, csv->fn_8005B9CC(), texts, *b);
-    *b = fn_802089C4(&param->mText, csv->fn_8005B9CC(), texts, *b);
+void BulletParam_unk::fn_8021A5F8(atn::CsvU* csv, int version, char* buf, wchar_t* texts, int* a, int* b) {
+    *b = fn_802089C4(&this->mName, csv->fn_8005B9CC(), texts, *b);
+    *b = fn_802089C4(&this->mText, csv->fn_8005B9CC(), texts, *b);
 }
 
-extern "C" bool fn_8021A77C(BulletParam_unk* param);
-extern "C" bool fn_8021A888(BulletParam_unk* param);
-extern "C" bool fn_8021A8D0(BulletParam_unk* param);
-extern "C" bool fn_8021A918(BulletParam_unk* param);
-extern "C" bool fn_8021A960(BulletParam_unk* param);
-extern "C" bool fn_8021A984(BulletParam_unk* param);
-extern "C" bool fn_8021A9A8(BulletParam_unk* param);
-extern "C" bool fn_8021A9CC(BulletParam_unk* param);
 
 // NONMATCHING: 98.06% - one instruction: the original copies the 0 of the first inlined bool from the
 // result register (mr r4, r6) where here it is loaded again (li r4, 0); same in fn_8021A7A0
 // (98.97%), fn_8021A9CC (98.06%) and fn_8021AA48 (97.86%). Tried if/else chains, a ternary, a local
 // for the first test and other forms of the inlined predicates.
-extern "C" int fn_8021A684(BulletParam_unk* param) {
+int BulletParam_unk::fn_8021A684() {
     bool result = false;
-    if (fn_8021A77C(param) || (fn_8021A888(param) && !fn_8021A9CC(param))) {
+    if (fn_8021A77C() || (fn_8021A888() && !fn_8021A9CC())) {
         result = true;
     }
     return result;
 }
 
-extern "C" bool fn_8021A77C(BulletParam_unk* param) {
-    return param != 0 && param->mKind == 0;
+bool BulletParam_unk::fn_8021A77C() {
+    return this != 0 && this->mKind == 0;
 }
 
-extern "C" bool fn_8021A7A0(BulletParam_unk* param) {
+bool BulletParam_unk::fn_8021A7A0() {
     bool result = false;
-    if (fn_8021A888(param) || fn_8021A8D0(param) || fn_8021A918(param)) {
+    if (fn_8021A888() || fn_8021A8D0() || fn_8021A918()) {
         result = true;
     }
     return result;
 }
 
-extern "C" bool fn_8021A888(BulletParam_unk* param) {
+bool BulletParam_unk::fn_8021A888() {
     bool result = false;
-    if ((param != 0 && param->mKind == 1) || fn_8021A960(param)) {
+    if ((this != 0 && this->mKind == 1) || fn_8021A960()) {
         result = true;
     }
     return result;
 }
 
-extern "C" bool fn_8021A8D0(BulletParam_unk* param) {
+bool BulletParam_unk::fn_8021A8D0() {
     bool result = false;
-    if ((param != 0 && param->mKind == 2) || fn_8021A984(param)) {
+    if ((this != 0 && this->mKind == 2) || fn_8021A984()) {
         result = true;
     }
     return result;
 }
 
-extern "C" bool fn_8021A918(BulletParam_unk* param) {
+bool BulletParam_unk::fn_8021A918() {
     bool result = false;
-    if ((param != 0 && param->mKind == 3) || fn_8021A9A8(param)) {
+    if ((this != 0 && this->mKind == 3) || fn_8021A9A8()) {
         result = true;
     }
     return result;
 }
 
-extern "C" bool fn_8021A960(BulletParam_unk* param) {
-    return param != 0 && param->mKind == 4;
+bool BulletParam_unk::fn_8021A960() {
+    return this != 0 && this->mKind == 4;
 }
 
-extern "C" bool fn_8021A984(BulletParam_unk* param) {
-    return param != 0 && param->mKind == 5;
+bool BulletParam_unk::fn_8021A984() {
+    return this != 0 && this->mKind == 5;
 }
 
-extern "C" bool fn_8021A9A8(BulletParam_unk* param) {
-    return param != 0 && param->mKind == 6;
+bool BulletParam_unk::fn_8021A9A8() {
+    return this != 0 && this->mKind == 6;
 }
 
-extern "C" bool fn_8021A9CC(BulletParam_unk* param) {
+bool BulletParam_unk::fn_8021A9CC() {
     bool result = false;
-    if (fn_8021A960(param) || fn_8021A984(param) || fn_8021A9A8(param)) {
+    if (fn_8021A960() || fn_8021A984() || fn_8021A9A8()) {
         result = true;
     }
     return result;
 }
 
-extern "C" bool fn_8021AA48(BulletParam_unk* param) {
+bool BulletParam_unk::fn_8021AA48() {
     bool result = false;
-    if (fn_8021A8D0(param) && param != 0 && (param->mAC & 0x20) == 0x20) {
+    if (fn_8021A8D0() && this != 0 && (this->mAC & 0x20) == 0x20) {
         result = true;
     }
     return result;

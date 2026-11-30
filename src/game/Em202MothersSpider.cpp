@@ -1,4 +1,5 @@
 #include "game/Em202MothersSpider.h"
+#include "db/BulletParam_unk.h"
 #include "atn/EffectManager.h"
 #include "atn/Csv.h"
 #include "game/CharaStatus.h"
@@ -38,7 +39,6 @@ extern "C" int fn_80051B70(const atn::ColliCapsuleShape_unk* a, const atn::Colli
 extern "C" atn::Vector3 lbl_807C7030;
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int arg); // inferred: stops the sound
-extern "C" int fn_8021A888(HitInfo_unk* hit);
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0 (as in game/Em202Spider.cpp)
 namespace atn {
 class EffectManager;
@@ -360,7 +360,7 @@ static inline float FrontDot_unk(const atn::Vector3& rot, const atn::Vector3& po
 }
 
 void Em202MothersSpider::vf3C(HitMsg_unk* msg, int) {
-    if (fn_8021A888(msg->mData) != 0 && msg->mAttacker->mType == 3 && fn_80277B84(msg->mAttacker) == 0 &&
+    if (msg->mData->fn_8021A888() != 0 && msg->mAttacker->mType == 3 && fn_80277B84(msg->mAttacker) == 0 &&
         msg->mData->m74[4] > 0.0f) {
         msg->m68 = 0;
         msg->m88 = msg->mData->mC4;
@@ -446,7 +446,7 @@ void Em202MothersSpider::vf40(HitMsg_unk* msg) {
 }
 
 int Em202MothersSpider::vf4C(void* attacker, HitInfo_unk* hit, int arg, const atn::Vector3* dir) {
-    if (fn_8021A888(hit) != 0 && ((CharaTask*)attacker)->mType == 3 && fn_80277B84((CharaTask*)attacker) == 0 &&
+    if (hit->fn_8021A888() != 0 && ((CharaTask*)attacker)->mType == 3 && fn_80277B84((CharaTask*)attacker) == 0 &&
         hit->m74[4] > 0.0f) {
         return 3;
     }

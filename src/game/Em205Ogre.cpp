@@ -1,4 +1,5 @@
 #include "atn/RenderSetting_unk.h"
+#include "db/BulletParam_unk.h"
 #include "atn/EffectManager.h"
 #include "game/Em205Ogre.h"
 #include "math/VecAssign_unk.h"
@@ -20,7 +21,6 @@ extern "C" int strcmp(const char* a, const char* b);
 extern "C" int atoi(const char* s);
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: length
-extern "C" int fn_8021A984(HitInfo_unk* hit);
 extern "C" SkillEffectManager* lbl_8087F9E8;
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" int rand();
@@ -606,7 +606,7 @@ void Em205Ogre::fn_802B9C5C() {
     if (lbl_8087F9E8 != 0) {
         for (unsigned int i = 0; i < 32; i++) {
             SkillEffect* bullet = lbl_8087F9E8->GetBullet_unk(i);
-            if (bullet != 0 && bullet->IsActive_unk() && fn_8021A984(bullet->m04) &&
+            if (bullet != 0 && bullet->IsActive_unk() && bullet->m04->fn_8021A984() &&
                 bullet->fn_80599C90(this)) {
                 atn::Vector3 d = bullet->m10 - mPos;
                 float dist = PSVECMag(&d) - 0.75f * (bullet->m5C * bullet->m28);

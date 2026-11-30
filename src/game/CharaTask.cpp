@@ -1,4 +1,5 @@
 #include "db/CharaIdTable_unk.h"
+#include "db/BulletParam_unk.h"
 #include "atn/LH_MotionSet.h"
 #include "gmk/Ocean.h"
 #include "db/ItemParam_unk.h"
@@ -6816,10 +6817,9 @@ int fn_80151270(CharaTask* chara) {
     return 1;
 }
 
-extern "C" bool fn_8021AA48(HitInfo_unk* data); // inferred: db/ParseUtil_unk (kind 6)
 
 void CharaTask::vf3C(HitMsg_unk* hit, int) {
-    if (!IsFlag_unk(1) || fn_8021AA48(hit->mData) != 0) {
+    if (!IsFlag_unk(1) || hit->mData->fn_8021AA48() != 0) {
         fn_80151448(hit);
         vf40(hit);
     }
@@ -7248,9 +7248,6 @@ void CharaTask::vf48() {
     fn_80168E60();
 }
 
-extern "C" int fn_8021A8D0(HitInfo_unk* hit);
-extern "C" int fn_8021A918(HitInfo_unk* hit);
-extern "C" int fn_8021A888(HitInfo_unk* hit);
 
 // inferred: nonzero if the hit `id` is ignored (name invented)
 bool CharaTask::fn_801533C8(int id, HitInfo_unk* hit) {
@@ -7300,12 +7297,12 @@ bool CharaTask::fn_801533C8(int id, HitInfo_unk* hit) {
             }
             break;
         case 132:
-            if (hit == 0 || (!fn_8021A8D0(hit) && !fn_8021A918(hit))) {
+            if (hit == 0 || (!hit->fn_8021A8D0() && !hit->fn_8021A918())) {
                 return true;
             }
             break;
         case 30:
-            if (hit == 0 || (!fn_8021A8D0(hit) && !fn_8021A918(hit) && !fn_8021A888(hit))) {
+            if (hit == 0 || (!hit->fn_8021A8D0() && !hit->fn_8021A918() && !hit->fn_8021A888())) {
                 if (!mStatus.mParamB.fn_801404E0(0x100)) {
                     return true;
                 }
@@ -7580,10 +7577,10 @@ int CharaTask::fn_8015487C() {
     case 2:
         result = 2;
         if (mStatus.m2CC.mSize != 0) {
-            if (mStatus.m2CC[0].m[0] > 0 && fn_8021A8D0((HitInfo_unk*)fn_80219E6C(mStatus.m2CC[0].m[0]))) {
+            if (mStatus.m2CC[0].m[0] > 0 && ((HitInfo_unk*)fn_80219E6C(mStatus.m2CC[0].m[0]))->fn_8021A8D0()) {
                 result = 5;
             } else if (mStatus.m2CC.mSize >= 2 && mStatus.m2CC[1].m[0] > 0 &&
-                       fn_8021A8D0((HitInfo_unk*)fn_80219E6C(mStatus.m2CC[1].m[0]))) {
+                       ((HitInfo_unk*)fn_80219E6C(mStatus.m2CC[1].m[0]))->fn_8021A8D0()) {
                 result = 5;
             }
         }
@@ -8345,7 +8342,7 @@ void CharaTask::fn_8015F568(const atn::Vector3& dest, CharaTask* target, HitInfo
     m638 = hit;
     mFBC = hit->mC0;
     if (fn_8013A158() && mFlag22 != 1 && mFlagB10 && hit != 0) {
-        if (fn_8021A8D0(hit) != 0 || fn_8021A918(hit) != 0) {
+        if (hit->fn_8021A8D0() != 0 || hit->fn_8021A918() != 0) {
             mFBC = 30.0f;
         }
     }
@@ -8391,7 +8388,7 @@ void CharaTask::fn_80160170(HitInfo_unk* hit, CharaTask* target) {
         m638 = hit;
         mFBC = hit->mC0;
         mF78 = hit->m58;
-        if (fn_8021A888(hit) != 0) {
+        if (hit->fn_8021A888() != 0) {
             mF7C = 0;
         } else {
             mF7C = target;
@@ -10938,9 +10935,6 @@ void CharaTask::fn_80178A6C() {
     fn_800CB5C8(&m1414, 0, 0);
 }
 
-extern "C" int fn_8021A960(HitInfo_unk* hit);
-extern "C" int fn_8021A984(HitInfo_unk* hit);
-extern "C" int fn_8021A9A8(HitInfo_unk* hit);
 extern "C" void fn_800CB5B4(atn::SoundRef* sound, float, int frames); // inferred: fades the volume (atn/SoundManager.cpp)
 
 // NONMATCHING: ~86% (100/717 lines) - register allocation of the summary loop (it/timer/end), of the
@@ -11079,11 +11073,11 @@ void CharaTask::fn_80178BFC() {
         bool enemy = false;
         bool friendly = false;
         for (CharaHit_unk* it = m12D0.begin(); it != m12D0.end(); it++) {
-            if (fn_8021A960(it->mHit) && it->mHit->m98[2] < 0 && it->m10 != 0 &&
+            if (it->mHit->fn_8021A960() && it->mHit->m98[2] < 0 && it->m10 != 0 &&
                 !IsSameSideHit_unk(it->m10, this)) {
                 enemy = true;
             }
-            if (fn_8021A984(it->mHit) && it->m10 != 0 && IsSameSideHit_unk(it->m10, this)) {
+            if (it->mHit->fn_8021A984() && it->m10 != 0 && IsSameSideHit_unk(it->m10, this)) {
                 friendly = true;
             }
         }
@@ -11109,7 +11103,7 @@ void CharaTask::fn_80178BFC() {
 // timed effects, 0x800 special)
 unsigned int CharaTask::fn_80179730(HitInfo_unk* hit, int flag) {
     unsigned int flags = 0;
-    if (fn_8021A8D0(hit)) {
+    if (hit->fn_8021A8D0()) {
         for (int i = 0; i < 4; i++) {
             if (hit->GetRates_unk()[i] != 0) {
                 flags |= 1;
@@ -11117,10 +11111,10 @@ unsigned int CharaTask::fn_80179730(HitInfo_unk* hit, int flag) {
             }
         }
     }
-    if (fn_8021A918(hit)) {
+    if (hit->fn_8021A918()) {
         if ((hit->mAC & 0x2000) == 0x2000) {
             flags |= 0x10;
-        } else if (fn_8021A9A8(hit)) {
+        } else if (hit->fn_8021A9A8()) {
             for (int i = 0; i < 4; i++) {
                 if (hit->GetRates_unk()[i] != 0) {
                     flags |= 4;
@@ -11145,7 +11139,7 @@ unsigned int CharaTask::fn_80179730(HitInfo_unk* hit, int flag) {
         if ((hit->mAC & 0x40000000) == 0x40000000) {
             flags |= 0x1000;
         }
-    } else if (fn_8021A960(hit)) {
+    } else if (hit->fn_8021A960()) {
         flags |= 2;
     }
     if (hit->m98[0] != 0) {
@@ -11497,7 +11491,7 @@ int CharaTask::fn_8017A9A8() {
                     result = 1;
                 }
                 HitInfo_unk* skill = mStatus.m2CC[0].m[0] > 0 ? fn_80219E6C(mStatus.m2CC[0].m[0]) : 0;
-                if (skill != 0 && fn_8021A960(skill) && (skill->mAC & 0x20) == 0x20) {
+                if (skill != 0 && skill->fn_8021A960() && (skill->mAC & 0x20) == 0x20) {
                     result = 0;
                 }
             }

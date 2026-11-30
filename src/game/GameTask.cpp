@@ -1,6 +1,7 @@
 // game/GameTask.cpp (0x8036555C-0x80376B68): the field task (GameTask). The functions that use the string
 // pool are written in order up to 0x80370AE4 (fn_80370A78); the rest are accessors and dungeon helpers.
 #include "db/CharaIdTable_unk.h"
+#include "db/BulletParam_unk.h"
 #include "atn/Task.h"
 #include "atn/NandManager.h"
 #include "game/GameTask.h"
@@ -4561,7 +4562,6 @@ void GameTask::fn_803737C0() {
 extern "C" void fn_800CB5B4(atn::SoundRef* sound, float volume, int frames); // inferred: fades the sound
 extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int detach);  // inferred: stops the sound
 extern "C" const char* fn_800EFE3C(int id); // inferred: sound name of a voice
-extern "C" int fn_8021A984(HitInfo_unk* hit);
 // inferred: update of the replay rewind (field state 0 with m5598 frames to rewind)
 // NONMATCHING: 99.5% - registers of the colour matrix block (left count and render settings swapped; tried
 // m55A0-- first, --m55A0, the copy constructor); the store through SetColorMatrix is the original one
@@ -4634,7 +4634,7 @@ void GameTask::fn_80373AE8() {
                 m563C = 14;
                 m55AC = 0;
                 fn_800CB5C8(&m55A8, 30, 0);
-                if (m55B4 != 0 && fn_8021A984(m55B4)) {
+                if (m55B4 != 0 && m55B4->fn_8021A984()) {
                     mCamera.m8D4 = 1;
                 }
             }

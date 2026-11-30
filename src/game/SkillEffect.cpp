@@ -1,4 +1,5 @@
 #include "game/SkillEffectManager.h"
+#include "db/BulletParam_unk.h"
 #include "atn/ColliManager_unk.h"
 #include "game/CharaTask.h"
 #include "game/MapManager.h"
@@ -17,8 +18,6 @@ extern "C" atn::EfpFile* fn_800EFC64(int id);     // inferred: efp of a skill (g
 extern "C" atn::Vector3 lbl_807C7030;             // inferred: zero vector
 extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int arg); // inferred: stops the sound
 extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: skill data by id
-extern "C" int fn_8021A960(HitInfo_unk* hit);
-extern "C" int fn_8021A984(HitInfo_unk* hit);
 extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 extern "C" const char* fn_800EFE3C(int id); // inferred: start sound of a skill effect
 extern "C" const char* fn_800EFEA0(int id); // inferred: loop sound of a skill effect
@@ -78,7 +77,7 @@ void SkillEffect::fn_805989A4(HitInfo_unk* skill, CharaTask* user, CharaTask* ta
     m2C.RotateZYX_unk(m1C);
     m2C.fn_801479E4(m10);
     m80 = *(BulletParam_unk*)skill;
-    if (fn_8021A960(m04) || fn_8021A984(m04)) {
+    if (m04->fn_8021A960() || m04->fn_8021A984()) {
         m80.m5C = ((BulletParam_unk*)m04)->m5C;
         for (int i = 0; i < 4; i++) {
             int v = m80.m98[i];

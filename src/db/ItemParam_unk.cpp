@@ -1,4 +1,5 @@
 #include "atn/Csv.h"
+#include "db/BulletParam_unk.h"
 #include "atn/FileList.h"
 #include "atn/MemoryManager.h"
 #include "atn/Memory.h"
@@ -102,7 +103,7 @@ extern "C" void fn_80210ACC() {
     while (csv.fn_8005BBF8() != 0) {
         ItemParamEntry_unk* entry = &sEntries[i];
         entry->m00 = 1;
-        fn_80219F84(entry, &csv, version, sBuf, sTexts, &a, &b);
+        entry->fn_80219F84(&csv, version, sBuf, sTexts, &a, &b);
         entry->m03 = 100;
         entry->mBC = atoi(csv.fn_8005B9CC());
         csv.fn_8005B9CC();
@@ -195,7 +196,7 @@ extern "C" void fn_80211244() {
             if (*field == 0 || *field == L'#') {
                 continue;
             }
-            fn_8021A5F8(&sEntries[i], &csv, 0, sBuf, sTexts, &a, &b);
+            sEntries[i].fn_8021A5F8(&csv, 0, sBuf, sTexts, &a, &b);
             i++;
         }
         atn::FileFreeBuffer((char*)data, false);

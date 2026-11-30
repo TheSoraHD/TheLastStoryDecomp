@@ -3,10 +3,25 @@
 
 #include "db/SkillBase.h"
 
+#include "atn/Csv.h"
+
 // inferred: bullet/skill parameters (0xBC bytes) read from a CSV row by db/ParseUtil_unk.cpp; the rows of
 // /boot/skill_param.csv (HitInfo_unk, db/SkillParam_unk.h) and of the item table (ItemParamEntry_unk,
 // db/ItemParam_unk.h) extend it. Names invented.
 struct BulletParam_unk {
+    void fn_80219F84(atn::Csv*, int, char*, wchar_t*, int*, int*);
+    void fn_8021A5F8(atn::CsvU*, int, char*, wchar_t*, int*, int*);
+    int fn_8021A684();
+    bool fn_8021A77C();
+    bool fn_8021A7A0();
+    bool fn_8021A888();
+    bool fn_8021A8D0();
+    bool fn_8021A918();
+    bool fn_8021A960();
+    bool fn_8021A984();
+    bool fn_8021A9A8();
+    bool fn_8021A9CC();
+    bool fn_8021AA48();
     BulletParam_unk(); // 0x8021A4E0
 
     unsigned char m00;

@@ -1,4 +1,5 @@
 #include "db/CharaIdTable_unk.h"
+#include "db/BulletParam_unk.h"
 #include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
 #include "game/Em301LShade.h"
@@ -66,7 +67,6 @@ extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 
-extern "C" int fn_8021A888(HitInfo_unk* hit);
 extern "C" SkillEffectManager* lbl_8087F9E8;
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet/skill data by id
@@ -1049,7 +1049,7 @@ int Em301LShade::fn_802D404C() {
             c->mC58.mC4 = 0;
             c->mC58.mC8 = 0;
             lbl_8087F048->fn_80103600(c);
-            if (fn_8021A888(c->m638)) {
+            if (c->m638->fn_8021A888()) {
                 c->fn_80160170(c->m638, c->mC58.mC4);
             }
         }

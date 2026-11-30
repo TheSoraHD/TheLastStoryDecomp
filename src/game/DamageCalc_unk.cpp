@@ -1,4 +1,5 @@
 #include "game/DamageCalc_unk.h"
+#include "db/BulletParam_unk.h"
 #include "atn/ColliManager_unk.h"
 #include "atn/Memory.h"
 #include "game/CharaStatus.h"
@@ -18,8 +19,6 @@ extern "C" int rand();
 extern "C" void PSVECNormalize(const atn::Vector3* src, atn::Vector3* dst);
 
 extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet data by id
-extern "C" int fn_8021A684(HitInfo_unk* data); // inferred: the bullet is an attack (kind test)
-extern "C" int fn_8021A9CC(HitInfo_unk* data); // inferred: kind test
 extern "C" void* fn_800EFC64(int id);         // inferred: effect of a skill (game/BattleEfp_unk.cpp)
 
 // inferred: skill effect manager (as in gmk/HealPoint.cpp)
@@ -116,7 +115,7 @@ int fn_8003EA3C(DamageResult_unk* result, HitInfo_unk* data, CharaTask* attacker
         if (attacker != 0 && result->mDamage < 0) {
             ClearBuffs_unk(attacker, result, flags);
         }
-        if (attacker != 0 && target != 0 && fn_8021A684(data)) {
+        if (attacker != 0 && target != 0 && data->fn_8021A684()) {
             CharaStatus* from = &attacker->mStatus;
             CharaStatus* to = &target->mStatus;
             if (from->fn_80133EE8(0x1A)) {
@@ -794,7 +793,7 @@ int fn_80040B44(DamageResult_unk* result, HitInfo_unk* data, CharaStatus* attack
         if ((status & 0x80000) == 0x80000 && (immune & 0x80000) == 0) {
             result->mFlag30 = 1;
         }
-    } else if (fn_8021A9CC(data)) {
+    } else if (data->fn_8021A9CC()) {
         result->mDamage = 0;
         result->mType = 1;
     }

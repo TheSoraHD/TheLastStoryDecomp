@@ -1,4 +1,5 @@
 #include "db/CharaIdTable_unk.h"
+#include "db/BulletParam_unk.h"
 #include "game/ChaseManager.h"
 #include "db/ItemParam_unk.h"
 #include "atn/EffectManager.h"
@@ -62,8 +63,6 @@ extern "C" const char* const lbl_80750618[14];
 extern "C" GameTask* lbl_8087F430;
 extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes the task
 extern "C" void fn_800D58A4(atn::Texture_unk* tex); // inferred: releases a render texture
-extern "C" int fn_8021A984(HitInfo_unk* hit); // inferred: the hit heals
-extern "C" int fn_8021A9CC(HitInfo_unk* hit); // inferred: kind test
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 extern "C" SkillEffectManager* lbl_8087F9E8;
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
@@ -4239,7 +4238,7 @@ void GameUI::fn_803DE648() {
         if (bullet->fn_8059A264()) {
             hit = bullet->GetOwnHit_unk();
         }
-        if (bullet->IsActive_unk() && hit != 0 && fn_8021A9CC(hit) && bullet->m5C * bullet->m28 >= limit &&
+        if (bullet->IsActive_unk() && hit != 0 && hit->fn_8021A9CC() && bullet->m5C * bullet->m28 >= limit &&
             (signed char)hit->m02 != 4 && (signed char)hit->m02 != 0) {
             m10D4[count++] = bullet;
         }
@@ -4353,11 +4352,11 @@ void GameUI::fn_803DEE24(SkillEffect* bullet, GameUIColor_unk* add, GameUIColor_
     if (bullet != 0 && bullet->m08 != 0) {
         HitInfo_unk* hit = bullet->GetHit_unk();
         if (bullet->m08->mType == 2) {
-            if (fn_8021A984(hit)) {
+            if (hit->fn_8021A984()) {
                 *mul = m26C8;
                 *add = m26B8;
             }
-        } else if (fn_8021A984(hit)) {
+        } else if (hit->fn_8021A984()) {
             *mul = m26D8;
             *add = GameUIColor_unk(1.0f, 1.0f, 1.0f, 1.0f);
         } else if (hit->m74[0] > 0.0f) {
@@ -4383,7 +4382,7 @@ void GameUI::fn_803DEE24(SkillEffect* bullet, GameUIColor_unk* add, GameUIColor_
 GameUIColor_unk GameUI::fn_803DF138(SkillEffect* bullet) {
     if (bullet != 0 && bullet->m08 != 0 && bullet->m08->mType != 2) {
         HitInfo_unk* hit = bullet->GetHit_unk();
-        if (fn_8021A984(hit)) {
+        if (hit->fn_8021A984()) {
             return GameUIColor_unk(220, 220, 200, 255);
         }
         if (hit->m74[0] > 0.0f) {
@@ -4433,7 +4432,7 @@ const wchar_t* GameUI::fn_803DF2DC(SkillEffect* bullet) {
         case 0x4EF9:
             return lbl_8087F1E4->Get_unk(0x25B);
         default:
-            if (fn_8021A984(hit)) {
+            if (hit->fn_8021A984()) {
                 return lbl_8087F1E4->Get_unk(0x251);
             }
             break;
@@ -5071,7 +5070,6 @@ void GameUI::fn_803E2110(int index, CharaTask* chara) {
     }
 }
 
-extern "C" int fn_8021A888(HitInfo_unk* hit); // inferred: the magic is an attack magic (as CharaTask.cpp)
 
 // inferred: magic point gauge over a character: the chant of its current magic (kind 0/1 by the magic for
 // the party, 2/3 for kind-2 characters), the magic chosen in the tactics view, or the time of the states
@@ -5108,7 +5106,7 @@ void GameUI::fn_803E2410(CharaTask* chara) {
         if (0.0f < screen.z && screen.z < 1.0f) {
             int frames = chara->fn_8016DAB0();
             if (chara->mType == 2) {
-                if (fn_8021A888(hit)) {
+                if (hit->fn_8021A888()) {
                     fn_803E2A30(2, frames, screen, 1, speed);
                 } else {
                     fn_803E2A30(3, frames, screen, 1, 0);
@@ -5125,7 +5123,7 @@ void GameUI::fn_803E2410(CharaTask* chara) {
                 if (((unsigned int)chara->mStatus.m14 & 0x2000) == 0x2000) {
                     count <<= 1;
                 }
-                if (fn_8021A888(hit)) {
+                if (hit->fn_8021A888()) {
                     fn_803E2A30(0, frames, screen, count, 0);
                 } else {
                     fn_803E2A30(1, frames, screen, count, 0);
@@ -5153,7 +5151,7 @@ void GameUI::fn_803E2410(CharaTask* chara) {
             HitInfo_unk* hit = lbl_8087F9F8->fn_805ADD3C(chara);
             if (hit != 0) {
                 int frames = chara->fn_8016DAB0();
-                if (fn_8021A888(hit)) {
+                if (hit->fn_8021A888()) {
                     fn_803E2A30(0, frames, screen, count, 0);
                 } else {
                     fn_803E2A30(1, frames, screen, count, 0);

@@ -1,4 +1,5 @@
 #include "Event/Manager.h"
+#include "db/BulletParam_unk.h"
 #include "atn/LH_MotionSet.h"
 #include "atn/ColliManager_unk.h"
 #include "db/HateParam_unk.h"
@@ -2948,7 +2949,6 @@ __declspec(noinline) int BattleCharaTask::fn_800EE640(CharaTask* chara) {
     return IsSameGroup_unk(chara, this);
 }
 
-extern "C" int fn_8021A984(HitInfo_unk* skill); // inferred: the skill heals
 
 // NONMATCHING: 98.9% - registers and stack slots
 // inferred: sends the character to the healing magic `effect` (or to the nearest one, or to a player who can
@@ -2965,7 +2965,7 @@ int BattleCharaTask::fn_800EE794(SkillEffect* effect) {
             SkillEffect* bullet = ((SkillEffectManager*)lbl_8087F9E8)->GetBullet_unk(i);
             if (fn_800EE640(bullet->m08)) {
                 HitInfo_unk* hit = bullet->m04;
-                if (hit != 0 && fn_8021A984(hit) && (hit->mAC & 0x1000000) != 0x1000000) {
+                if (hit != 0 && hit->fn_8021A984() && (hit->mAC & 0x1000000) != 0x1000000) {
                     atn::Vector3 d = bullet->m10 - mPos;
                     float dist = PSVECSquareMag(&d);
                     if (dist < best) {
@@ -2979,7 +2979,7 @@ int BattleCharaTask::fn_800EE794(SkillEffect* effect) {
             SkillEffect* bullet = ((SkillEffectManager*)lbl_8087F9E8)->GetBullet_unk(i);
             if (fn_800EE640(bullet->m08)) {
                 HitInfo_unk* hit = bullet->m04;
-                if (hit != 0 && fn_8021A984(hit) && (hit->mAC & 0x400000) == 0x400000 &&
+                if (hit != 0 && hit->fn_8021A984() && (hit->mAC & 0x400000) == 0x400000 &&
                     (hit->mAC & 0x1000000) != 0x1000000) {
                     effect = bullet;
                     break;
@@ -2997,7 +2997,7 @@ int BattleCharaTask::fn_800EE794(SkillEffect* effect) {
             for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
                 if (fn_800EE640(p)) {
                     HitInfo_unk* hit = p->mStatus.m2CC[0].m[0] > 0 ? fn_80219E6C(p->mStatus.m2CC[0].m[0]) : 0;
-                    if (hit != 0 && fn_8021A984(hit)) {
+                    if (hit != 0 && hit->fn_8021A984()) {
                         atn::Vector3 d = mPos - p->mPos;
                         float dist = PSVECSquareMag(&d);
                         if (dist < best) {

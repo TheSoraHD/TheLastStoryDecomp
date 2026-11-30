@@ -1,6 +1,7 @@
 // game/TacView.cpp (0x805A6D20-0x805AE26C): tactical view of the battle (TacView). Only some members
 // are reconstructed so far.
 #include "db/CharaIdTable_unk.h"
+#include "db/BulletParam_unk.h"
 #include "game/TacView.h"
 #include "atn/D2A_Task.h"
 #include "atn/D2A_TaskApi_unk.h"
@@ -152,7 +153,6 @@ extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button
 extern "C" int fn_800A55FC(void* pad, int port, int button); // inferred: button released
 extern "C" void fn_804A5E40(MenuCommonTask* menu, int type, const float* ofs, int id); // inferred: menu event
 extern "C" int fn_80219558(int id); // inferred: party member of a character id
-extern "C" int fn_8021A77C(HitInfo_unk* hit); // inferred: kind test of a skill
 // inferred: not written yet; they take the view as first argument (symbols without a C++ name)
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 
@@ -436,7 +436,7 @@ void TacView::vf10() {
             }
             case 2:
             case 3:
-                if (skill == 0 || fn_8021A77C(skill) != 0) {
+                if (skill == 0 || skill->fn_8021A77C() != 0) {
                     atn::Vector3 a(0.0f, -ofs, 0.0f);
                     fn_804A5E40(MenuCommonTask::sInstance, 12, &a.x, 0);
                 } else {
@@ -505,7 +505,7 @@ void TacView::vf10() {
                     break;
                 case 2:
                 case 3:
-                    if (skill == 0 || fn_8021A77C(skill) != 0) {
+                    if (skill == 0 || skill->fn_8021A77C() != 0) {
                         state.m00 = 10;
                     } else {
                         state.m00 = 1;
@@ -610,7 +610,6 @@ void TacView::vf10() {
 
 void TacView::vf14() {}
 
-extern "C" int fn_8021A888(HitInfo_unk* hit); // inferred: the skill is an attack magic
 extern "C" atn::Vector3 lbl_807C7030;          // inferred: zero vector
 // inferred: starts the aiming of the view (names invented). mB keeps the 0 of the constructor (the original
 // stores it with the constructor stores); only the areas of 0x179A-0x179C set it afterwards
@@ -645,7 +644,7 @@ void TacView::fn_805A96D4(CharaTask* chara, int dir) {
     if (skill != 0) {
         if (skill->m64 == 0) {
             m54.mChara = chara;
-        } else if (fn_8021A77C(skill) != 0 || fn_8021A888(skill) != 0) {
+        } else if (skill->fn_8021A77C() != 0 || skill->fn_8021A888() != 0) {
             m54.mChara = chara->mC58.mC4;
         } else {
             m54.mChara = chara;
@@ -788,7 +787,7 @@ void TacView::fn_805A96D4(CharaTask* chara, int dir) {
         }
     } else if (skill->mId == 0x4FBB || skill->mId == 0x1789) {
         TacViewSetAim_unk(this, 1, chara->mPos, skill->m58, 1);
-    } else if ((fn_8021A888(skill) != 0 || skill->mId == 0x1788 || skill->mId == 0x1791) && chara->mType != 2) {
+    } else if ((skill->fn_8021A888() != 0 || skill->mId == 0x1788 || skill->mId == 0x1791) && chara->mType != 2) {
         int count = 0;
         for (EnemyTask* e = EnemyManager::sInstance != 0 ? EnemyManager::sInstance->mHead : 0; e != 0;
              e = e->mNext) {

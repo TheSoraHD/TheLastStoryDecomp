@@ -1,6 +1,7 @@
 // inferred file name: from the RTTI of Bullet (vtable 0x80779F10). The boot sequence task before it is
 // game/BootTask.cpp.
 #include "game/GameConfig_unk.h"
+#include "db/BulletParam_unk.h"
 #include "atn/ColliManager_unk.h"
 #include "atn/RenderSetting_unk.h"
 #include "game/Bullet.h"
@@ -48,7 +49,6 @@ struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision manager
 
 extern "C" SkillEffectManager* lbl_8087F9E8;
-extern "C" int fn_8021A8D0(HitInfo_unk* data); // inferred: the bullet goes through shields
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" int fn_8005361C(atn::ColliResult_unk* result, const atn::ColliCapsuleShape_unk* seg,
                            const atn::ColliSphereShape_unk* sphere); // inferred: segment against sphere
@@ -441,7 +441,7 @@ void Bullet::vf14(const Mtx m) {
 // flag 0x400000) of another side is reflected (or bounced back with vf20), otherwise it tests the
 // collision and hits with fn_80110858
 void Bullet::fn_801100A0() {
-    if (lbl_8087F9E8 != 0 && fn_8021A8D0(m68) == 0) {
+    if (lbl_8087F9E8 != 0 && m68->fn_8021A8D0() == 0) {
         SkillEffect* shield = lbl_8087F9E8->fn_8059C5DC(0, 0, 0x400000); // inferred: shield effect
         if (shield != 0 && shield->m08 != 0 && m88 != 0 && shield->m08->fn_8016F3D0(m88, 1) == 0) {
             atn::ColliCapsuleShape_unk seg;
@@ -540,7 +540,6 @@ void Bullet::vf20(CharaTask* chara, const atn::Vector3* pos, atn::Vector3* dir) 
 // kind of the hit effect
 extern "C" int fn_800FDB20(BattleTask* mgr, CharaTask* attacker, CharaTask* chara, int hit, HitInfo_unk* data, int id,
                            const atn::Vector3* pos, const atn::Vector3* dir, int effect, float rate);
-extern "C" int fn_8021A960(HitInfo_unk* data); // inferred: the data starts a skill effect
 extern "C" SkillEffect* fn_8059B66C(void* mgr, HitInfo_unk* skill, CharaTask* user, CharaTask* target,
                                     const atn::Vector3* pos, const atn::Vector3* rot,
                                     boost::function<void(SkillEffect*)> callback, float rate);
@@ -732,7 +731,7 @@ void Bullet::fn_80110858(atn::ColliResult_unk* res) {
             }
         }
         HitInfo_unk* skill = fn_80219E6C(m68->m6C);
-        if (skill != 0 && fn_8021A960(skill) && (m04 & 0x80) != 0x80) {
+        if (skill != 0 && skill->fn_8021A960() && (m04 & 0x80) != 0x80) {
             fn_8059B66C(lbl_8087F9E8, skill, m88, m9C, &pos, &rot, boost::function<void(SkillEffect*)>(), 1.0f);
         }
         lbl_8087F430->fn_80373164(m88, &res->m04, stuck);

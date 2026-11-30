@@ -2,6 +2,7 @@
 // atn::net::PacketPack methods themselves are in atn/PPDATAU.cpp. One translation unit: a single
 // string pool and a single .sdata2 pool for the whole range (see docs/auto-20261102.md).
 #include "db/CharaIdTable_unk.h"
+#include "db/BulletParam_unk.h"
 #include "atn/Font_unk.h"
 #include "atn/ColliBase.h"
 #include "atn/LoadManager.h"
@@ -6514,7 +6515,6 @@ struct PPMsgGimmick_unk {
 
 #include "game/BattleCalc_unk.h"
 #include "game/HitInfo_unk.h"
-extern "C" int fn_8021A684(HitInfo_unk* data); // inferred: db/ParseUtil_unk (kind tests of the hit data)
 static inline int PPTeamSize_unk(PPManager2_unk* mgr, CharaTask* chara);
 // inferred: data of messages 10 and 11 (a hit of a character on another one, computed here; sent as 0x1022 and 0x1021 by fn_804EB934); names invented
 struct PPMsgAttack_unk {
@@ -6697,7 +6697,7 @@ extern "C" void fn_804EB934(int id, CharaTask* chara, void* arg) {
                 }
             }
         }
-        if (lbl_8087F048 != 0 && fn_8021A684(fn_80219E6C(ev->mId))) {
+        if (lbl_8087F048 != 0 && (fn_80219E6C(ev->mId))->fn_8021A684()) {
             lbl_8087F048->fn_80102EAC(ev->mTarget, ev->mAttacker, 90, -1);
             lbl_8087F048->fn_801031D0(ev->mAttacker, ev->mTarget, 0);
         }
@@ -7886,8 +7886,6 @@ void PPPlayer_unk::fn_804EFE98() {
     }
 }
 
-extern "C" int fn_8021A77C(HitInfo_unk* data);
-extern "C" bool fn_8021A8D0(HitInfo_unk* data);
 extern "C" __declspec(noinline) int fn_804F1060();
 #include "game/HitUtil_unk.h"
 // inferred: -v component by component (as HitNeg_unk of BattleTask; name invented)
@@ -7917,7 +7915,7 @@ void PPPlayer_unk::fn_804EFF74(unsigned int type) {
     if (target == 0) {
         return;
     }
-    if (lbl_8087F048 != 0 && fn_8021A684(fn_80219E6C(data->mHitId))) {
+    if (lbl_8087F048 != 0 && (fn_80219E6C(data->mHitId))->fn_8021A684()) {
         fn_8013A194()->fn_80102EAC(target, attacker, 90, -1);
         fn_8013A194()->fn_801031D0(attacker, target, 0);
     }
@@ -7966,7 +7964,7 @@ void PPPlayer_unk::fn_804EFF74(unsigned int type) {
                 if (target->mStatus.IsState_unk(0x20) && hit->mId != 0x2711) {
                     apply = 0;
                 }
-                if ((target->mStatus.m14 & 1u) == 1 && !fn_8021A8D0(hit) && (hit->mId == 0x142 || hit->mId == 0x131)) {
+                if ((target->mStatus.m14 & 1u) == 1 && !hit->fn_8021A8D0() && (hit->mId == 0x142 || hit->mId == 0x131)) {
                     apply = 0;
                 }
                 if (apply) {
@@ -7984,7 +7982,7 @@ void PPPlayer_unk::fn_804EFF74(unsigned int type) {
                         fn_8013A194()->fn_80108C10(&heal, pos, target, target, 0, 0);
                     }
                 }
-                if (attacker != 0 && fn_8021A77C(hit)) {
+                if (attacker != 0 && hit->fn_8021A77C()) {
                     BattleCalcParam_unk calc;
                     atn::Vector3 dir = attacker->mPos - HitCenter_unk(target);
                     if (!((float)__fabs(PSVECSquareMag(&dir)) < 1.1920929e-7f)) {
