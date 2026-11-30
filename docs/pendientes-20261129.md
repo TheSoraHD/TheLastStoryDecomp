@@ -75,6 +75,9 @@ Objetivos (se tachan al arreglarse):
 | d747856 | TownTpcLoader: `Chara_unk` -> `CharaTask::m58` | 0 |
 | 4a0a412 | CosEditItemList_unk: `CosEditEquip_unk` -> `EquipParamEntry_unk` (`mKind` 0x78, `mName` 0x80; la fila de arma tiene `m7C` en medio, asi que no es un prefijo comun) | 0 |
 | cc34ea2 | CosEditItemList_unk: condiciones de elemento de las filas (`mC4`/`mE4`) como `ArmsCond_unk*` y no `CosEditStat_unk*` (la tabla de prioridades sigue con su tipo) | 0 |
+| 1c8a71e | GameSoundControl: `SoundPosTable_unk` (vista de `this`) -> miembro `atn::FixedArray_unk<SoundPos_unk, 4> m64` en la cabecera (antes `int m64` + relleno) | 0 |
+| 93e9d45 | GameCamera_unk: `TacViewTargetPos_unk` -> `SkillEffect::m10` (`TacView::m48.mTarget`), `TacViewTask_unk` -> `CharaTask::IsPlayer()` (`TacView::m15AC` es el personaje elegido, `m48.m04`; sigue como `int` en TacView.h) | 0 |
+| 802e63d | `TacView::m15AC` de `int` a `CharaTask*` (sin casts en TacView y GameCamera_unk); AiTarget fn_80016C10 99,17 -> 99,22 por etiquetas | 0 |
 
 ## Fuera y por que
 
