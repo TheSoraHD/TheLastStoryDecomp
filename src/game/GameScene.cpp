@@ -885,7 +885,6 @@ inline int IsBoxInView_unk(const Frustum_unk* fr, const atn::Vector3& a, const a
     return fn_800502A8(fr, &box.mMin);
 }
 
-extern "C" unsigned short fn_803CD958(U16Table_unk* table, int point); // inferred: next point of the route
 
 // inferred: debug drawing of the points, links and boxes of the scene
 void GameScene::vf14() {
@@ -973,7 +972,7 @@ void GameScene::vf14() {
                     if (debug.mAIArea != 0 && areaA > 0 && areaB > 0 && areaA == areaB) {
                         color = colors[areaA % 3];
                     }
-                    if (fn_803CD958(&mA0[i], j) != j + 1) {
+                    if (mA0[i].fn_803CD958(j) != j + 1) {
                         continue;
                     }
                     if (!IsBoxInView_unk(fr, m98[i].mPos, m98[j].mPos)) {

@@ -1138,7 +1138,7 @@ extern "C" double cos(double x);
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" void PSVECCrossProduct(const atn::Vector3* a, const atn::Vector3* b, atn::Vector3* axb);
 extern "C" int fn_80019E88(AIManager* ai, atn::Vector3* out, int* kind, int point, gs::HideLink_unk* link);
-extern "C" unsigned short fn_803CD958(U16Table_unk* links, int point); // inferred: the two points are linked
+#include "game/U16Table_unk.h"
 
 // NONMATCHING: 92.7% - scheduling of the loads of mB4 and of the last float argument
 // inferred: the original module calls it with a C name (AI/AiCommon_unk), so it stays extern "C"
@@ -1196,7 +1196,7 @@ int AIManager::fn_80018D5C(const atn::Vector3* pos, int group, int arg3, int arg
             if (p.m2C == 0 || start == i || start == 0) {
                 continue;
             }
-            if ((int)fn_803CD958(&scene->mA0.mData[start - 1], i - 1) <= 0) {
+            if ((int)scene->mA0.mData[start - 1].fn_803CD958(i - 1) <= 0) {
                 continue;
             }
             if (p.m1C < arg4) {
@@ -1285,7 +1285,7 @@ extern "C" int fn_80019254(AIManager* ai, int point, const atn::Vector3* pos, in
             if (p.m2C == 0 || point == i || point == 0) {
                 continue;
             }
-            if ((int)fn_803CD958(&scene->mA0.mData[point - 1], i - 1) <= 0) {
+            if ((int)scene->mA0.mData[point - 1].fn_803CD958(i - 1) <= 0) {
                 continue;
             }
             if (p.m1C < arg4) {
