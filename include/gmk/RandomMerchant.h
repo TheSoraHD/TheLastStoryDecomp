@@ -8,6 +8,7 @@
 #include "game/GimmickCommon.h"
 #include "gmk/SeTable.h"
 #include "std/string.h"
+#include "gmk/MerchantString_unk.h"
 
 extern "C" unsigned long strlen(const char* s);
 extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
@@ -15,20 +16,6 @@ extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 class RandomMerchantChara;
 
 namespace gmk {
-
-// inferred: fixed string of 0x80 chars with an empty destructor (its weak copy 0x80069758 is the
-// destructor passed to __construct_array); names invented
-struct MerchantString_unk {
-    MerchantString_unk() { mStr[0] = 0; }
-    ~MerchantString_unk() {}
-    MerchantString_unk& operator=(const char* str) {
-        if (str != mStr) {
-            memcpy(mStr, str, strlen(str) + 1);
-        }
-        return *this;
-    }
-    char mStr[0x80];
-};
 
 // inferred: one merchant of the "CHARA_SET" lines (0x29C bytes); names invented
 struct MerchantEntry_unk {

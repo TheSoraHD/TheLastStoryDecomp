@@ -233,61 +233,7 @@ extern "C" bool fn_800696B4() {
 }
 
 // ---------------------------------------------------------------------------------------------
-namespace gmk {
-// inferred: fixed string of 0x80 chars (see include/gmk/RandomMerchant.h; the weak destructor
-// 0x80069758 of this file is the one the linker kept)
-struct MerchantString_unk {
-    MerchantString_unk() { mStr[0] = 0; }
-    ~MerchantString_unk() {}
-    MerchantString_unk& operator=(const char* str) {
-        if (str != mStr) {
-            memcpy(mStr, str, strlen(str) + 1);
-        }
-        return *this;
-    }
-    // inferred: assignment that truncates to 126 characters
-    void Set_unk(const char* str) {
-        if (strlen(str) >= 0x7F) {
-            strncpy(mStr, str, 0x7E);
-            mStr[0x7E] = 0;
-        } else if (str != mStr) {
-            memcpy(mStr, str, strlen(str) + 1);
-        }
-    }
-    char mStr[0x80];
-};
-} // namespace gmk
-
-// inferred: one line of the message list (0x88 bytes)
-struct DebugMessage_unk {
-    DebugMessage_unk();
-    ~DebugMessage_unk();
-    gmk::MerchantString_unk mText;
-    int mTimer;          // 0x80: frames left
-    unsigned int mColor; // 0x84
-};
-
-// inferred: on-screen debug messages (singleton lbl_8087EEB8)
-struct DebugMessages_unk {
-    DebugMessages_unk() : mCount(0) {}
-    void Add_unk(const char* text, unsigned int color) {
-        if (mCount < 64) {
-            DebugMessage_unk msg;
-            msg.mTimer = 300;
-            msg.mColor = color;
-            msg.mText.Set_unk(text);
-            new (&mMessages[mCount]) DebugMessage_unk(msg);
-            mCount++;
-        }
-    }
-    void fn_800697D8(const char* text); // inferred: red message
-    void fn_800698DC(const char* path); // inferred: "LoadError: " + path (after "dvdroot")
-    void fn_80069D48(const char* text); // inferred: yellow message
-    void fn_80069E50(int draw);         // inferred: draws and ages the messages
-
-    unsigned int mCount;
-    DebugMessage_unk mMessages[64];
-};
+#include "atn/DebugMessages_unk.h"
 
 extern "C" {
 DebugMessages_unk* lbl_8087EEB8;
