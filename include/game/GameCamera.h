@@ -105,6 +105,17 @@ struct GameCameraTarget_unk {
 // Size inferred from the next member of GameTask (FinishCamera_unk at 0xD18). Member names invented.
 class GameCamera {
 public:
+    // inferred: weak copy 0x8026610C
+    void fn_8026610C(const atn::Vector3& pos, float f, int keep) {
+        mTarget.m01 = mTarget.m00;
+        mTarget.m00 = 1;
+        mTarget.mPos = pos;
+        mTarget.m24 = f;
+        mTarget.m04 = keep != 0 ? mTarget.m08 : 0;
+    }
+    int* fn_8032ECA0() { return &m46C.mMode; } // inferred: weak copy 0x8032ECA0
+    void fn_8026616C(CharaTask* value) { m834 = value; } // inferred: weak copy 0x8026616C
+    atn::Vector3* fn_80266164() { return (atn::Vector3*)&mTarget.m00; } // inferred: weak copy 0x80266164
     GameCamera(); // 0x8037D8B8
     ~GameCamera(); // 0x8037DC68
     void fn_8039328C(); // inferred: end of the frame of the camera (called by GameTask::vf14)

@@ -128,8 +128,8 @@ static void fn_80338D14(QuarkTable_unk* table, atn::Csv* csv) {
 // inferred: inline accessors (weak copies 0x803396EC, 0x803396FC, 0x80339718, called out of line by
 // vf0C, which is over the inline budget; game/EnemyQuarkStand.cpp calls the same copies). Names keep
 // the addresses: 0x80339718 is the CharaStatusPair_unk(int) constructor of CharaStatus.h (no null test).
-extern "C" inline void fn_803396FC(CharaStatus* status, int index, const CharaStatusPair_unk& pair) {
-    status->m2CC[index] = pair;
+inline void CharaStatus::fn_803396FC(int index, const CharaStatusPair_unk& pair) {
+    m2CC[index] = pair;
 }
 
 int EnemyQuarkSecond::vf0C() {
@@ -227,7 +227,7 @@ int EnemyQuarkSecond::vf0C() {
         m16C0 = m16C4;
         m14C4 = fn_8000D9E8()->fn_8054A33C(4);
         if (m14D8 != 0) {
-            fn_803396FC(&mStatus, 3, CharaStatusPair_unk(m14D8->mId));
+            mStatus.fn_803396FC(3, CharaStatusPair_unk(m14D8->mId));
         }
         return 1;
     }
@@ -325,9 +325,6 @@ extern "C" inline void fn_80339F14(EquipItemData* item, int flag) {
 extern "C" inline EquipItemData** fn_80339F24(FixedArray_unk<EquipItemData*, 4>* items, int i) {
     return &items->mData[i];
 }
-extern "C" inline void fn_80339F5C(atn::Model* model, int track, float weight) {
-    model->mTracks[track].m10 = weight;
-}
 extern "C" inline void fn_80339F74(BattleCharaTask* chara, int value) {
     chara->m1454 = value;
 }
@@ -400,7 +397,7 @@ void EnemyQuarkSecond::vf10() {
         if (m58C == 13) {
             fn_8016E970(3);
             fn_8034441C(0x3E, 1, 1.0f);
-            fn_80339F5C(&mMotion, 0, 1.0f);
+            mMotion.fn_80339F5C(0, 1.0f);
             m14B4 = 1;
             m14B8 = 0;
         } else {

@@ -203,17 +203,11 @@ extern "C" inline GameTask* fn_80121F00() {
 extern "C" inline GameCamera* fn_80122550(GameTask* field) {
     return &field->mCamera;
 }
-extern "C" inline void fn_8026616C(GameCamera* input, CharaTask* value) {
-    input->m834 = value;
-}
 extern "C" inline void fn_80266174(GameCamera* input, int value) {
     input->mTarget.m00 = 0;
     if (value != 0) {
         input->mTarget.m04 = 0;
     }
-}
-extern "C" inline int* fn_8032ECA0(GameCamera* input) {
-    return &input->m46C.mMode;
 }
 extern "C" inline void fn_8032EC94(int* p) {
     *p = 0;
@@ -278,8 +272,8 @@ void EnemyJill::vf10() {
         if (m58C != 9) {
             GameCamera* input = fn_80122550(fn_80121F00());
             if (m14CC != 0) {
-                fn_8026616C(input, 0);
-                fn_8032EC94(fn_8032ECA0(input));
+                input->fn_8026616C(0);
+                fn_8032EC94(input->fn_8032ECA0());
                 fn_80266174(input, 0);
                 m14CC = 0;
             }

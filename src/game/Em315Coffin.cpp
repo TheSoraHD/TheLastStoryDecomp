@@ -1,3 +1,4 @@
+#include "atn/RenderSetting_unk.h"
 #include "game/Em315Coffin.h"
 #include "atn/ColliManager_unk.h"
 #include "game/BattleTask.h"
@@ -36,8 +37,7 @@ BattleTask* fn_8013A194();
 extern "C" float fn_80011220(float x); // inferred: fabs (weak copy of another helper)
 extern "C" int fn_80267B20(CharaTask* chara); // inferred: returns m55C
 extern "C" int fn_80267B28(CharaTask* chara); // inferred: returns m560
-extern "C" void* fn_802F0990(); // inferred: returns lbl_8087EFA8
-extern "C" float fn_802F0988(void* p); // inferred: returns +0x3A4
+extern "C" atn::RenderConfig* fn_802F0990(); // inferred: returns lbl_8087EFA8
 extern "C" atn::EffectManager* fn_800F7FA0(); // inferred: returns lbl_8087F3C0
 extern "C" void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int arg); // inferred: fn_80232B7C(owner, arg)
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
@@ -448,9 +448,6 @@ extern "C" inline atn::ColliCapsuleShape_unk* fn_80315644(atn::ColliCapsule* col
     return (atn::ColliCapsuleShape_unk*)&colli->m3C;
 }
 // inferred: sets the owner of the next effects (weak copy; name keeps the address)
-extern "C" inline void fn_8031564C(atn::EffectManager* mgr, int on) {
-    mgr->mSystem.m78 = on;
-}
 
 void Em315Coffin::vf108() {
     float speed = 0.0f;
@@ -551,7 +548,7 @@ void Em315Coffin::vf108() {
                 m1604 = d.ToRotation_unk();
                 m1604.x -= 1.5707964f;
                 float rate2 = GetStatus_unk()->fn_8012DB04();
-                float k = fn_802F0988(fn_802F0990());
+                float k = (fn_802F0990())->fn_802F0988();
                 float step = k * rate2;
                 mPos.y += step;
                 mRot.y = m1604.y;
@@ -649,10 +646,10 @@ void Em315Coffin::vf108() {
         case 2: {
             float frame = mMotion.GetMotionFrame(0);
             if (frame >= mMotion.fn_80097D7C(0)) {
-                fn_8031564C(fn_800F7FA0(), 1);
+                (fn_800F7FA0())->fn_8031564C(1);
                 fn_800F7FA8(fn_800F7FA0(), 0, 0);
                 fn_80276AE4(fn_800F7FA0(), &m1620, 0, &mPos, &mRot, -1, -1, 1, 3.0f);
-                fn_8031564C(fn_800F7FA0(), 0);
+                (fn_800F7FA0())->fn_8031564C(0);
                 fn_800C344C("SE_BTCOM_023", &mPos, 0, -1, 1.0f);
                 mFlag31 = 1;
             }

@@ -219,9 +219,6 @@ extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: skill data by id
 BattleTask* fn_8013A194();
 struct HomingParam_unk;
 // inferred: model matrix (weak copy 0x80266154, as in gmk/Cannonball.cpp)
-extern "C" inline atn::Matrix3x4* fn_80266154(atn::Model* model) {
-    return (atn::Matrix3x4*)model->mMtx.m;
-}
 // inferred: enemy list accessors (weak copies of other files, as in gmk/Cannonball.cpp)
 extern "C" inline EnemyManager* fn_801A03E0() {
     return EnemyManager::sInstance;
@@ -647,7 +644,7 @@ void Em310Gargoyle::fn_8030C490() {
         HitInfo_unk* skill = fn_80219E6C(0x137);
         MtxPtr node = mMotion.GetNodeMtx_unk(m14D4 % 2 == 0 ? "seatpoint_LF" : "seatpoint_RF");
         if (node == 0) {
-            node = fn_80266154(&mMotion)->m;
+            node = mMotion.fn_80266154()->m;
         }
         atn::Matrix3x4 m(node);
         atn::Vector3 pos = m.GetTrans_unk();

@@ -233,12 +233,7 @@ int LastCocoonQuadruped::vf0C() {
 
 extern "C" GameTask* fn_80121F00();
 // inferred: player input of the field (as in game/Em201ZanGurgFinal.cpp; weak copies with C names)
-struct QuadInput_unk;
-extern "C" QuadInput_unk* fn_80122550(GameTask* field);
-extern "C" void fn_8026616C(QuadInput_unk* input, CharaTask* chara);
-extern "C" void fn_8026610C(QuadInput_unk* input, const atn::Vector3& pos, float f, int keep);
-extern "C" atn::Vector3* fn_80266164(QuadInput_unk* input);
-extern "C" atn::Matrix3x4* fn_80266154(atn::Model* model);
+extern "C" GameCamera* fn_80122550(GameTask* field);
 extern "C" float fn_80011220(float x); // inferred: fabs
 
 // NONMATCHING: 0% - the original is over the inlining budget (docs/inlining.md R3: Vector3 copies, operators,
@@ -335,7 +330,7 @@ void LastCocoonQuadruped::vf10() {
                 mLook.fn_80129978(m14B8->GetModel_unk(), "neck", lbl_807C7030, 0.3f);
             }
             MapTask* map = fn_80121F00()->GetCurrentMap();
-            QuadInput_unk* input = fn_80122550(fn_80121F00());
+            GameCamera* input = fn_80122550(fn_80121F00());
             if (m58C == 15 || m58C == 16) {
                 if (map->GetCamera_unk() != 2) {
                     map->fn_804A04AC(2, 30, -1, 0);
@@ -350,12 +345,12 @@ void LastCocoonQuadruped::vf10() {
                 } else {
                     atn::Vector3 spine = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("spine1"))->GetTrans_unk();
                     if (m18EC == 0) {
-                        fn_8026616C(input, this);
-                        fn_8026610C(input, spine, 0.0f, 0);
+                        input->fn_8026616C(this);
+                        input->fn_8026610C(spine, 0.0f, 0);
                         m18EC = 1;
                     } else {
-                        fn_8026616C(input, this);
-                        fn_80266164(input)[1] = spine;
+                        input->fn_8026616C(this);
+                        input->fn_80266164()[1] = spine;
                     }
                     if (map->GetCamera_unk() != 2) {
                         map->fn_804A04AC(2, 150, -1, 0);
@@ -389,7 +384,7 @@ void LastCocoonQuadruped::vf10() {
     fn_8014C540();
     fn_80145334();
     atn::Vector3 offset(0.0f, 0.0f, 0.0f);
-    m1578 = *fn_80266154(&mMotion);
+    m1578 = *mMotion.fn_80266154();
     offset += m1578.GetTrans_unk();
     m1578.fn_8010F668();
     atn::Matrix3x4 turn = atn::Matrix3x4::fn_8013A13C(3.1415927f);
@@ -856,9 +851,6 @@ void LastCocoonQuadruped::fn_80462CCC(atn::Matrix3x4* mtx, const atn::NodeChunk&
 class GimmickManager;
 class GimmickCommon;
 extern "C" GimmickManager* fn_80279790();                // inferred: GimmickManager::instance_
-extern "C" GimmickCommon* fn_80279788(GimmickManager* m); // inferred: head of its list
-extern "C" atn::Vector3* fn_802797A0(GimmickCommon* g);   // inferred: position of the gimmick
-extern "C" GimmickCommon* fn_802797D4(GimmickCommon* g);  // inferred: next gimmick of the list
 extern "C" int fn_804635A4(GimmickCommon* g);
 extern "C" CharaTask* fn_804635AC(GimmickCommon* g);
 extern "C" float fn_802A7964(float rad); // inferred: radians to degrees
@@ -888,9 +880,9 @@ void LastCocoonQuadruped::fn_80463174() {
             atn::Vector3 pos;
             CharaTask* chara = 0;
             if (m1558 >= 0) {
-                for (GimmickCommon* g = fn_80279788(fn_80279790()); g != 0; g = fn_802797D4(g)) {
+                for (GimmickCommon* g = (fn_80279790())->fn_80279788(); g != 0; g = g->fn_802797D4()) {
                     if (fn_804635A4(g) == 0x455 && g->vf5C() != 0) {
-                        pos = *fn_802797A0(g);
+                        pos = *g->fn_802797A0();
                         chara = fn_804635AC(g);
                         atn::Vector3 d = pos - mPos;
                         float len = d.Length_unk();

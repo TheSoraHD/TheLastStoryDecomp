@@ -270,7 +270,6 @@ inline atn::Vector3* CharaTask::GetScale_unk() {
 }
 void Scale_unk(atn::Matrix3x4& mtx, const atn::Vector3& s); // inferred: scales the matrix (game/GameTask.cpp)
 extern "C" void fn_80316E38(atn::Model* model, const atn::Matrix3x4* m); // inferred: sets the model matrix
-extern "C" void fn_8037F688(Camera_unk* camera, float fovy);
 extern "C" float fn_800F8524(const float* a, const float* b, float t); // inferred: lerp of two floats
 extern "C" void C_QUATSlerp(const atn::Quaternion_unk* p, const atn::Quaternion_unk* q, atn::Quaternion_unk* r,
                             float t);
@@ -327,7 +326,7 @@ void TutorialTask::vf10() {
             float f = fn_800F8524(&fovy, &page->mFovy, rate);
             mCamera2.SetPosition(pos);
             mCamera2.SetTarget_unk(target);
-            fn_8037F688(&mCamera2, f);
+            mCamera2.fn_8037F688(f);
             mCamera2.fn_8004B378();
             fn_8008B964()->SetCamera_unk(mCamera2);
             atn::Matrix3x4 trans = fn_800F80A8(&base);

@@ -68,6 +68,9 @@ namespace atn {
 // inferred: plays the effects (efp resources) of the game
 class EffectManager : public Task, public IRender {
 public:
+    void fn_8031564C(int on) { mSystem.m78 = on; } // inferred: weak copy 0x8031564C
+    void fn_800F84D0(int layer) { mSystem.mLayer = layer; } // inferred: weak copy 0x800F84D0
+    void fn_800F7F98(int replaying) { mSystem.mReplaying = replaying; } // inferred: weak copy 0x800F7F98
     void* fn_8023A680(atn::EffFile*, int, int, const void*, const atn::Vector3*, const atn::Vector3*, const EffectColor_unk*, int, int, int, float);
     int fn_8023A8B4(atn::EfpFile*, void*, void*, const atn::Vector3&, const atn::Vector3&, const EffectColor_unk&, int, int, int, float);
     int fn_80239D58(const void*, int);

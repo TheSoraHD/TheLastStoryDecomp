@@ -70,13 +70,9 @@ inline atn::GraphicsDevice_unk* GetGraphics_unk() {
     return lbl_8087EEE0;
 }
 // inferred: setters (weak copies; C names: the method names are unknown)
-extern "C" inline void fn_8052ACC8(atn::Camera* camera, float aspect) {
-    camera->mAspect = aspect;
-}
 extern "C" inline void fn_8052ACD0(MapTask* map, int type) {
     map->mType = type;
 }
-extern "C" inline void fn_8037F688(atn::Camera* camera, float fovy);
 
 extern "C" atn::Task* fn_8052A888(atn::Task* parent) {
     if (parent != 0) {
@@ -94,15 +90,15 @@ NewCampTask::NewCampTask(atn::Task* parent)
     m134C.fn_80470364("/preload/camp.pk", 0, 0, 1);
     sElems_unk.clear();
     m1344.vf0C("database/camp/camp_font_conf.csv");
-    fn_8052ACC8(&mCamera, (GetGraphics_unk())->fn_80076FF8());
+    mCamera.fn_8052ACC8((GetGraphics_unk())->fn_80076FF8());
     if ((GetGraphics_unk())->fn_80076FF8() < 1.5f) {
         m136C = 1;
-        fn_8052ACC8(&mCamera, 1.3333334f);
+        mCamera.fn_8052ACC8(1.3333334f);
     }
     atn::Vector3 offset(m136C != 0 ? m1370 : atn::Vector3(0.0f, 0.0f, 0.0f));
     mCamera.SetPosition(m11FC + offset);
     mCamera.SetTarget_unk(m1208 + offset);
-    fn_8037F688(&mCamera, m1214);
+    mCamera.fn_8037F688(m1214);
     m460 = MapTask::SetTask(this, "database/map/ui_campmenu.map");
     fn_8052ACD0(m460, 6);
     m460->fn_800D246C(1);
@@ -145,9 +141,6 @@ extern "C" void fn_80087858(void* group, const char* name, float* value, float m
 extern "C" void fn_800874C8(void* group, const char* name, int* value, int min, int max, int step, void* func,
                             void* arg); // AddInt
 // inferred: gamma settings of the render settings (weak copy)
-extern "C" inline GammaParams_unk* fn_8052B7F0(atn::RenderConfig* settings) {
-    return &settings->m3DC;
-}
 extern "C" atn::RenderConfig* fn_802F0990();
 
 // inferred: loading of the camp: waits for its files, prepares the parts and the post effects and adds the debug
@@ -181,7 +174,7 @@ int NewCampTask::vf0C() {
             mHint->vf1C((NewCampScene_unk*)m460);
             mHint->fn_800D246C(0);
             fn_8052DEEC(0);
-            fn_8052B7F0(fn_802F0990())->mEnable = 0;
+            (fn_802F0990())->fn_8052B7F0()->mEnable = 0;
             m468.fn_8052E1A0();
             fn_802F0990()->ResetPostFx_unk();
             fn_805303D0();
@@ -341,9 +334,6 @@ inline SetConfig* GetSetConfig_unk() {
 extern "C" inline int fn_80244CA0(atn::Task* task) {
     return (task->mFlags >> 1) & 1;
 }
-extern "C" inline void fn_8037F688(atn::Camera* camera, float fovy) {
-    camera->mFovy = fovy;
-}
 inline void atn::RenderConfig::SetDamage_unk(DamageEffectParam_unk p) {
     m374 = p;
 }
@@ -358,15 +348,6 @@ extern "C" inline NpcTask* fn_8052C65C(NpcTask* npc) {
     return npc->mNext;
 }
 // inferred: copies the base status of a character (the vtable too)
-extern "C" inline void fn_8052C664(CharaStatus* dst, CharaStatus* src) {
-    memcpy(dst, src, sizeof(CharaStatusBase));
-}
-extern "C" inline void fn_8052C66C(CharaStatus* status, CharaTask* chara) {
-    status->mChara = chara;
-}
-extern "C" inline void fn_8052C674(CharaStatus* status) {
-    status->mRefs.mSize = 0;
-}
 extern "C" inline NpcTask* fn_8052C990(NpcManager* mgr) {
     return mgr->mHead;
 }
@@ -453,9 +434,9 @@ void NewCampTask::fn_8052C108(NewCampOpen_unk* open) {
                     }
                 }
             } else {
-                fn_8052C664(Inventory::Order()->GetPlayerStatusInfo(pair.mId), chara->GetStatus_unk());
-                fn_8052C66C(Inventory::Order()->GetPlayerStatusInfo(pair.mId), 0);
-                fn_8052C674(Inventory::Order()->GetPlayerStatusInfo(pair.mId));
+                (Inventory::Order()->GetPlayerStatusInfo(pair.mId))->fn_8052C664(chara->GetStatus_unk());
+                (Inventory::Order()->GetPlayerStatusInfo(pair.mId))->fn_8052C66C(0);
+                (Inventory::Order()->GetPlayerStatusInfo(pair.mId))->fn_8052C674();
             }
             if (chara != 0 && (!fn_80244CA0(chara) || chara->IsFrozen_unk())) {
                 chara = 0;
@@ -488,7 +469,7 @@ void NewCampTask::fn_8052C108(NewCampOpen_unk* open) {
     m1208 = fn_8052C6A4(curves, 0.0f);
     mCamera.SetPosition(m11FC + ofs);
     mCamera.SetTarget_unk(m1208 + ofs);
-    fn_8037F688(&mCamera, m1214);
+    mCamera.fn_8037F688(m1214);
     mCamera.fn_8004B378();
     fn_8008B964()->SetCamera_unk(mCamera);
     m260 = mCamera;
@@ -528,12 +509,6 @@ extern "C" int fn_800CB58C(atn::SoundRef* sound);                     // inferre
 extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int detach); // inferred: stops the sound
 
 // inferred: motion blur of the render settings (+0x240)
-extern "C" inline MotionBlurParam_unk* fn_8052D3C8(atn::RenderConfig* settings) {
-    return &settings->m240;
-}
-extern "C" inline void fn_8052D3D0(atn::RenderConfig* settings, const MotionBlurParam_unk& blur) {
-    settings->m240 = blur;
-}
 // inferred: closes the camp: restores the scene, the camera and the post effects saved when the camp opened
 // (mB1C), closes the parts and turns off the effects of the camp
 // NONMATCHING: 98.8% - the copies of the Override_unk members of the scene (GodRay, HazeParam_unk and
@@ -555,9 +530,9 @@ void NewCampTask::fn_8052CA6C() {
     mHint->vf28();
     m1310.mEnabled = 0;
     fn_802F0990()->SetDamage_unk(m1310);
-    MotionBlurParam_unk blur(*fn_8052D3C8(fn_802F0990()));
+    MotionBlurParam_unk blur(*(fn_802F0990())->fn_8052D3C8());
     blur.mEnabled = 0;
-    fn_8052D3D0(fn_802F0990(), blur);
+    (fn_802F0990())->fn_8052D3D0(blur);
     atn::RenderManager::instance_->m554 = 0;
     lbl_8087EF8C->fn_800A97C4();
     if (fn_800CB58C(&m1340)) {
@@ -600,9 +575,9 @@ void NewCampTask::fn_8052D468() {
     camera.SetTarget_unk(target);
     camera.fn_8004B378();
     (fn_8008B964())->fn_8052C6CC(&camera);
-    MotionBlurParam_unk blur(*fn_8052D3C8(fn_802F0990()));
+    MotionBlurParam_unk blur(*(fn_802F0990())->fn_8052D3C8());
     blur.mEnabled = 0;
-    fn_8052D3D0(fn_802F0990(), blur);
+    (fn_802F0990())->fn_8052D3D0(blur);
     atn::Vector3 ofs(m136C != 0 ? m1370 : atn::Vector3(0.0f, 0.0f, 0.0f));
     GetPad_unk();
     if (m121C != 0) {
@@ -649,16 +624,16 @@ void NewCampTask::fn_8052D468() {
                 }
             }
             if (moving) {
-                MotionBlurParam_unk blur2(*fn_8052D3C8(fn_802F0990()));
+                MotionBlurParam_unk blur2(*(fn_802F0990())->fn_8052D3C8());
                 blur2.mEnabled = 0;
-                fn_8052D3D0(fn_802F0990(), blur2);
+                (fn_802F0990())->fn_8052D3D0(blur2);
             }
         }
     }
     if (fn_800CB58C(&m1340) != 0 && fn_8052DED4(this)) {
         fn_800CB5C8(&m1340, 20, 0);
     }
-    fn_8037F688(&mCamera, m1214);
+    mCamera.fn_8037F688(m1214);
     mCamera.fn_8004B378();
     fn_8008B964()->SetCamera_unk(mCamera);
 }
@@ -742,7 +717,7 @@ void NewCampView_unk::fn_8052E1A0() {
     mBloom = fn_802F0990()->m054;
     mDof = fn_802F0990()->mDof;
     mColorMatrix = fn_802F0990()->m324;
-    mGamma = *fn_8052B7F0(fn_802F0990());
+    mGamma = *(fn_802F0990())->fn_8052B7F0();
 }
 
 // inferred: sets the scene, the camera and the post effects of the view
@@ -755,7 +730,7 @@ void NewCampView_unk::fn_8052FA44() {
     fn_802F0990()->m054 = mBloom;
     fn_802F0990()->m104 = mShadow;
     fn_802F0990()->m324 = mColorMatrix;
-    *fn_8052B7F0(fn_802F0990()) = mGamma;
+    *(fn_802F0990())->fn_8052B7F0() = mGamma;
 }
 
 // inferred: field of view of the camp camera (name invented; read through an inline, found with the Val_unk probe)

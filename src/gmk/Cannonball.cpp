@@ -108,9 +108,6 @@ extern "C" inline float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b
     return PSVECDotProduct(&a, &b);
 }
 // inferred: model matrix helpers
-extern "C" inline atn::Matrix3x4* fn_80266154(atn::Model* model) {
-    return (atn::Matrix3x4*)model->mMtx.m;
-}
 extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 extern "C" inline void fn_800F80A8(MtxPtr mtx, const atn::Vector3* pos) {
     PSMTXTrans(mtx, pos->x, pos->y, pos->z);
@@ -377,7 +374,7 @@ void Cannonball::vf10() {
         atn::Matrix3x4 mtx(GetNode_unk(mHolder->fn_800F84C8(), "rightwepoint"));
         mtx.fn_80144ED4(-1.5707964f);
         fn_80316E38(&mModel, mtx.m);
-        m6C = fn_80266154(&mModel)->GetTrans_unk();
+        m6C = mModel.fn_80266154()->GetTrans_unk();
     } else {
         if (m54 == 3) {
             mFallSpeed += fn_802F0998(fn_800F52F8());

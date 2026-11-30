@@ -97,24 +97,8 @@ extern "C" inline void fn_802660FC(CharaParam_unk* param, unsigned int flags) {
     param->m9C |= flags;
 }
 // inferred: camera target of the field (GameCamera members, as game/EnemyJill.cpp); names invented
-extern "C" inline void fn_8026610C(GameCamera* input, const atn::Vector3& pos, float f, int keep) {
-    input->mTarget.m01 = input->mTarget.m00;
-    input->mTarget.m00 = 1;
-    input->mTarget.mPos = pos;
-    input->mTarget.m24 = f;
-    input->mTarget.m04 = keep != 0 ? input->mTarget.m08 : 0;
-}
-extern "C" inline atn::Matrix3x4* fn_80266154(atn::Model* model) {
-    return (atn::Matrix3x4*)model->mMtx.m;
-}
 extern "C" inline atn::Model* fn_8026615C(chr::CharaPart_unk* part) {
     return (atn::Model*)&part->mModel;
-}
-extern "C" inline atn::Vector3* fn_80266164(GameCamera* input) {
-    return (atn::Vector3*)&input->mTarget.m00;
-}
-extern "C" inline void fn_8026616C(GameCamera* input, CharaTask* value) {
-    input->m834 = value;
 }
 // inferred: asserts of the debug build, empty in release: they only count for the inline budget (with them
 // vf10 goes over it and calls every helper out of line, as the original; about 1200 are needed)
@@ -429,7 +413,6 @@ extern "C" GameCamera* fn_80122550(GameTask* field);
 extern "C" PlayerManager* fn_8000D9E8();
 extern "C" atn::EffectManager* fn_800F7FA0(); // inferred: returns lbl_8087F3C0
 extern "C" void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int arg);
-extern "C" void fn_800F84D0(atn::EffectManager* mgr, int layer); // inferred: mB8 = layer
 extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // inferred: dot product
 // inferred: weak copies kept in this file (accessors of CharaTask and of the shield)
 extern "C" inline void* fn_80266FAC(chr::CharaPart_unk* part) {
@@ -658,9 +641,9 @@ void Em201ZanGurgFinal::vf10() {
         if (--m14EC == 0) {
             (fn_800F7FA0())->fn_80239DAC(&m15AC, 0, 1);
             fn_800F7FA8(fn_800F7FA0(), &m15A0, 0);
-            fn_800F84D0(fn_800F7FA0(), 2);
+            (fn_800F7FA0())->fn_800F84D0(2);
             fn_8026607C(fn_800F7FA0(), &m15A0, &mMotion, 1);
-            fn_800F84D0(fn_800F7FA0(), 0);
+            (fn_800F7FA0())->fn_800F84D0(0);
         }
     }
     if (m14F0 > 0 && --m14F0 == 0) {
@@ -797,15 +780,15 @@ void Em201ZanGurgFinal::vf10() {
     fn_8000D9E8()->GetHead_unk();
     if (m163C == 0 && m1630 != 0 && m1644 != 0 && m1660 == 1 && m1668 < 0.7f) {
         if (m1640 == 0) {
-            atn::Vector3 pos = fn_80266154(fn_8026615C(m1624))->GetTrans_unk();
-            fn_8026610C(input, pos, 0.0f, 0);
+            atn::Vector3 pos = (fn_8026615C(m1624))->fn_80266154()->GetTrans_unk();
+            input->fn_8026610C(pos, 0.0f, 0);
             m1640 = 1;
         } else {
-            atn::Vector3 pos = fn_80266154(fn_8026615C(m1624))->GetTrans_unk();
-            *(atn::Vector3*)((char*)fn_80266164(input) + 0xC) = pos;
+            atn::Vector3 pos = (fn_8026615C(m1624))->fn_80266154()->GetTrans_unk();
+            *(atn::Vector3*)((char*)input->fn_80266164() + 0xC) = pos;
         }
     } else if (m1640 != 0) {
-        fn_8026616C(input, 0);
+        input->fn_8026616C(0);
         fn_80266174(input, 0);
         m1640 = 0;
     }
@@ -1053,9 +1036,6 @@ extern "C" inline int fn_80267B28(CharaTask* chara) {
     return chara->m560;
 }
 // inferred: the status has one of the flags 0x80000 or 0x1000000 (name invented)
-extern "C" inline int fn_80267B30(CharaStatus* status) {
-    return status->IsState_unk(0x80000) || status->IsState_unk(0x1000000);
-}
 
 // inferred: a party member that can be targeted (names invented)
 inline bool IsTarget_unk(CharaTask* c) {
@@ -1199,7 +1179,7 @@ void Em201ZanGurgFinal::fn_802676BC() {
             case 2:
                 if (m1630 == 0) {
                     fn_8026B008();
-                } else if (fn_80267B30(m14B8->GetStatus_unk()) == 0 && m1688 >= 5) {
+                } else if ((m14B8->GetStatus_unk())->fn_80267B30() == 0 && m1688 >= 5) {
                     fn_8026B9F0();
                 } else {
                     fn_8026D058();
@@ -1241,7 +1221,7 @@ void Em201ZanGurgFinal::fn_802676BC() {
     default:
         if (m1630 == 0 && m14C0 == 1) {
             fn_8026CDB4();
-        } else if (fn_80267B30(m14B8->GetStatus_unk()) == 0 && m1688 >= 5) {
+        } else if ((m14B8->GetStatus_unk())->fn_80267B30() == 0 && m1688 >= 5) {
             fn_8026C3E0(0, 12);
         } else {
             fn_8026B118();

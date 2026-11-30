@@ -45,9 +45,6 @@ extern "C" inline void fn_802F0964(BattleTask* mgr, CharaTask* owner, HitInfo_un
                                    float f) {
     mgr->fn_800F8C6C(0, 0, owner, bullet, id, f, time, c);
 }
-extern "C" inline float fn_802F0988(atn::RenderConfig* params) {
-    return params->m3A4;
-}
 extern "C" inline atn::RenderConfig* fn_802F0990() {
     return lbl_8087EFA8;
 }
@@ -746,7 +743,7 @@ void Em306GurgBeast::vf108() {
         }
         if (frame <= 57.0f) {
             float k = 2.0175438f;
-            float scale = fn_802F0988(fn_802F0990());
+            float scale = (fn_802F0990())->fn_802F0988();
             atn::Vector3 move = m14D8 * k;
             move *= scale;
             atn::ColliResult_unk result;

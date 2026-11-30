@@ -284,9 +284,6 @@ int Em316LaserSphere::vf0C() {
 
 // inferred: matrix of a model (weak copy 0x80266154, first emitted by game/Em201ZanGurgFinal; as in
 // gmk/Cannonball.cpp)
-extern "C" inline atn::Matrix3x4* fn_80266154(atn::Model* model) {
-    return (atn::Matrix3x4*)model->mMtx.m;
-}
 // inferred: largest of three values (as in game/Gun.cpp)
 inline float LaserMax3_unk(const atn::Vector3& v) {
     float yz = v.y > v.z ? v.y : v.z;
@@ -354,9 +351,9 @@ void Em316LaserSphere::vf10() {
     for (int i = 2; i >= 0; i--) {
         atn::Matrix3x4* m;
         if (i == 0) {
-            m = fn_80266154(&mMotion);
+            m = mMotion.fn_80266154();
         } else {
-            m = fn_80266154(m1648[i - 1].GetModel_unk());
+            m = (m1648[i - 1].GetModel_unk())->fn_80266154();
         }
         fn_80316E38(models[i].GetModel_unk(), m);
         models[i].GetModel_unk()->CalcMatrixStack(0, atn::ModelNodeCallback_unk(0));

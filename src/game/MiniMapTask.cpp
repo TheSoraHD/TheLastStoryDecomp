@@ -511,34 +511,11 @@ void MiniMapTask::vf18(atn::RenderManager* view) {
 
 // ---- fn_804ABF84: draw of the minimap (over the inlining budget: the accessors are weak copies) ----
 // inferred: accessors (inline: weak copies, some of other files)
-extern "C" inline void fn_804A9E4C(atn::Camera* camera, int projType) {
-    camera->mProjType = projType;
-}
-extern "C" inline void fn_804A9E74(atn::Camera* camera, float x, float y, float z) {
-    camera->mUp.x = x;
-    camera->mUp.y = y;
-    camera->mUp.z = z;
-}
 extern "C" inline int fn_804A9E84(atn::GraphicsDevice_unk* device) {
     return device->mWidth;
 }
 extern "C" inline int fn_804A9E8C(atn::GraphicsDevice_unk* device) {
     return device->mHeight;
-}
-extern "C" inline void fn_804A9E94(atn::Camera* camera, float top) {
-    camera->mTop = top;
-}
-extern "C" inline void fn_804A9E9C(atn::Camera* camera, float bottom) {
-    camera->mBottom = bottom;
-}
-extern "C" inline void fn_804A9EA4(atn::Camera* camera, float left) {
-    camera->mLeft = left;
-}
-extern "C" inline void fn_804A9EAC(atn::Camera* camera, float right) {
-    camera->mRight = right;
-}
-extern "C" inline atn::Matrix44_unk* fn_804ABEE4(atn::Camera* camera) {
-    return &camera->mProj;
 }
 extern "C" inline atn::IRenderLayer* fn_804ABEEC(atn::RenderManager* view, int i) {
     return view->mLayers[i];
@@ -548,9 +525,6 @@ extern "C" inline int fn_804ABEF8(atn::IRenderLayer* layer) {
 }
 extern "C" inline void fn_804ABF00(atn::IRenderLayer* layer, int flags) {
     layer->m0C = flags;
-}
-extern "C" inline MaterialSet_unk* fn_804AC3C8(atn::Model* model) {
-    return &model->m104;
 }
 extern "C" inline unsigned int fn_804AC3D0(Material_unk* material) {
     return material->m00;
@@ -615,7 +589,7 @@ void MiniMapTask::vf10(atn::RenderManager* view) {
     }
     atn::Camera saved(*view->fn_800F7258());
     view->SetCamera_unk(m640);
-    (GetGraphics_unk())->fn_80071D74(fn_804ABEE4(&m640)->m);
+    (GetGraphics_unk())->fn_80071D74(m640.fn_804ABEE4()->m);
     int width = fn_804A9E84(GetGraphics_unk());
     int height = fn_804A9E8C(GetGraphics_unk());
     atn::IRenderLayer* layer = fn_804ABEEC(fn_8008B964(), 0x10);
@@ -671,7 +645,7 @@ void MiniMapTask::vf10(atn::RenderManager* view) {
     (GetGraphics_unk())->fn_80071E04();
     fn_804ABF00(layer, flags);
     view->SetCamera_unk(saved);
-    (GetGraphics_unk())->fn_80071D68(fn_804ABEE4(&saved)->m);
+    (GetGraphics_unk())->fn_80071D68(saved.fn_804ABEE4()->m);
 }
 
 // inferred: camera setters (declared in atn/Camera_unk.h; weak copies 0x804A9E54/0x804A9E64)
@@ -693,25 +667,25 @@ void MiniMapTask::fn_804ABF84(atn::RenderManager* view) {
     atn::Camera camera(m640);
     float h = m5FC * (float)GetGraphics_unk()->GetHeight_unk() / 52.0f;
     float aspect = (GetGraphics_unk())->fn_80076FF8();
-    fn_804A9E94(&camera, 0.5f * h);
-    fn_804A9E9C(&camera, 0.5f * -h);
-    fn_804A9EA4(&camera, 0.5f * -h * aspect);
-    fn_804A9EAC(&camera, 0.5f * h * aspect);
-    fn_804A9E4C(&camera, 1);
+    camera.fn_804A9E94(0.5f * h);
+    camera.fn_804A9E9C(0.5f * -h);
+    camera.fn_804A9EA4(0.5f * -h * aspect);
+    camera.fn_804A9EAC(0.5f * h * aspect);
+    camera.fn_804A9E4C(1);
     camera.SetPosition(50.0f, 100.0f, -70.0f);
     camera.SetTarget(50.0f, 0.0f, -70.0f);
-    fn_804A9E74(&camera, 0.0f, 0.0f, -1.0f);
+    camera.fn_804A9E74(0.0f, 0.0f, -1.0f);
     camera.fn_8004B378();
     view->SetCamera_unk(camera);
-    (GetGraphics_unk())->fn_80071D74(fn_804ABEE4(&camera)->m);
+    (GetGraphics_unk())->fn_80071D74(camera.fn_804ABEE4()->m);
     fn_804A9E84(GetGraphics_unk());
     fn_804A9E8C(GetGraphics_unk());
     atn::IRenderLayer* layer = fn_804ABEEC(fn_8008B964(), 0x10);
     int flags = fn_804ABEF8(layer);
     fn_804ABF00(layer, flags & ~1);
     fn_804A893C((unsigned int*)&m208, 0x10);
-    for (unsigned int i = 0; i < fn_804AC3C8(&m208)->mMaterials.size(); i++) {
-        Material_unk* material = fn_804AC3C8(&m208)->mMaterials[i];
+    for (unsigned int i = 0; i < m208.fn_804AC3C8()->mMaterials.size(); i++) {
+        Material_unk* material = m208.fn_804AC3C8()->mMaterials[i];
         GXColor base = fn_8000DD98(material);
         ColorF_unk color(base);
         color.a *= 0.6f;
@@ -726,15 +700,15 @@ void MiniMapTask::fn_804ABF84(atn::RenderManager* view) {
     m208.vf10(view);
     (GetGraphics_unk())->fn_80076760(0xB, 3);
     m208.vf10(view);
-    for (unsigned int i = 0; i < fn_804AC3C8(&m208)->mMaterials.size(); i++) {
-        m208.fn_80093E30(fn_804AC3D0(fn_804AC3C8(&m208)->mMaterials[i]), 0);
+    for (unsigned int i = 0; i < m208.fn_804AC3C8()->mMaterials.size(); i++) {
+        m208.fn_80093E30(fn_804AC3D0(m208.fn_804AC3C8()->mMaterials[i]), 0);
     }
     m208.fn_80093D98("m_house_alpha", 1);
     m208.fn_80093D98("m_line_alpha", 1);
     m208.fn_80093D98("m_road_alpha", 1);
     m208.vf10(view);
-    for (unsigned int i = 0; i < fn_804AC3C8(&m208)->mMaterials.size(); i++) {
-        Material_unk* material = fn_804AC3C8(&m208)->mMaterials[i];
+    for (unsigned int i = 0; i < m208.fn_804AC3C8()->mMaterials.size(); i++) {
+        Material_unk* material = m208.fn_804AC3C8()->mMaterials[i];
         GXColor base = fn_8000DD98(material);
         ColorF_unk color(base);
         color.a = 1.0f;
@@ -747,7 +721,7 @@ void MiniMapTask::fn_804ABF84(atn::RenderManager* view) {
     (GetGraphics_unk())->fn_800760D0();
     fn_804ABF00(layer, flags);
     view->SetCamera_unk(saved);
-    (GetGraphics_unk())->fn_80071D68(fn_804ABEE4(&saved)->m);
+    (GetGraphics_unk())->fn_80071D68(saved.fn_804ABEE4()->m);
 }
 
 // inferred: forwarded to the minimap model

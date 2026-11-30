@@ -1383,7 +1383,6 @@ inline void atn::D2A_Task::SetLayoutText_unk(const char* name, const wchar_t* te
 // inferred: the render settings (lbl_8087EFA8): the HUD sets the damage effect (scene colour) while the player is
 // in danger (atn::RenderConfig::SetDamage_unk, weak copies in game/GameTask.cpp)
 extern "C" atn::RenderConfig* fn_802F0990();                // inferred: returns lbl_8087EFA8
-extern "C" float fn_802F0988(atn::RenderConfig* settings);  // inferred: frame time (+0x3A4)
 
 // inferred: weak getters of the field and its camera that this unit emits (0x803D6E24, 0x803D6EEC, 0x803D6F70,
 // 0x803D7044, 0x803D7058)
@@ -1670,16 +1669,16 @@ void GameUI::fn_803D2A6C() {
                 }
                 float step = fn_800F8524(&lbl_8087DEE8, &lbl_8087DEEC, 0.5f * (rate * rate + rate)) - m4C;
                 if (step > 0.0f) {
-                    step = step < 0.05f * fn_802F0988(fn_802F0990()) ? step : 0.05f * fn_802F0988(fn_802F0990());
+                    step = step < 0.05f * (fn_802F0990())->fn_802F0988() ? step : 0.05f * (fn_802F0990())->fn_802F0988();
                     m4C += step;
                 } else if (step < 0.0f) {
-                    step = step > -0.04f * fn_802F0988(fn_802F0990()) ? step : -0.04f * fn_802F0988(fn_802F0990());
+                    step = step > -0.04f * (fn_802F0990())->fn_802F0988() ? step : -0.04f * (fn_802F0990())->fn_802F0988();
                     m4C += step;
                 }
                 m4C = 1.0f < (-1.0f > m4C ? -1.0f : m4C) ? 1.0f : (-1.0f > m4C ? -1.0f : m4C);
                 DamageEffectParam_unk fog = *fn_802F0990()->GetDamage_unk();
                 fog.mEnabled = !(m4C < -0.8f);
-                m48 += fn_802F0988(fn_802F0990());
+                m48 += (fn_802F0990())->fn_802F0988();
                 if (m48 >= 60.0f) {
                     m48 -= 60.0f;
                 }

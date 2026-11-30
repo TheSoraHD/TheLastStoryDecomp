@@ -601,12 +601,8 @@ extern "C" inline chr::CharaPart_unk** fn_80266FB4(FixedArray_unk<chr::CharaPart
     return &parts->mData[i];
 }
 #include "db/EquipParam_unk.h"
-extern "C" void fn_803396FC(CharaStatus* status, int index, const void* pair);
 extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);
 extern "C" int fn_80244CA0(void* game);
-extern "C" inline void fn_8037F688(atn::Camera* camera, float fovy) {
-    camera->mFovy = fovy;
-}
 extern "C" bool fn_800CB58C(atn::SoundRef* sound);
 extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int detach);
 extern "C" void fn_80506D94(void* obj, void* data, int size);
@@ -1305,7 +1301,7 @@ MP::Manager2::Manager2(atn::Task* parent)
     }
     m9774.SetPosition(atn::Vector3(0.0f, -99500.0f, 0.0f));
     m9774.SetTarget_unk(atn::Vector3(0.0f, -99500.0f, 10.0f));
-    fn_8037F688(&m9774, 1.0471976f);
+    m9774.fn_8037F688(1.0471976f);
     atn::EffectManager::fn_80239798(this, 0x240, 0x480, 8, 0x180);
     lbl_8087F3C0->fn_80239DAC(this, 0, 0);
     m9968.LoadRequest("be010_008.efp");
@@ -2209,7 +2205,7 @@ void MP::Manager2::vf10() {
                     }
                 }
                 for (int j = 0; j < 4; j++) {
-                    fn_803396FC(player->mRef.mChara->GetStatus_unk(), j, (char*)fn_804D63D8(player->mRef.mChara) + j * 8 + 0xE8);
+                    (player->mRef.mChara->GetStatus_unk())->fn_803396FC(j, *(const CharaStatusPair_unk*)((char*)fn_804D63D8(player->mRef.mChara) + j * 8 + 0xE8));
                 }
                 player->mRef.mChara->GetStatus_unk()->fn_8012B3E8();
                 player->mRef.mChara->GetStatus_unk()->fn_8012B988();
@@ -2581,7 +2577,7 @@ void MP::Manager2::vf10() {
             }
             mgr->m9774.SetPosition(atn::Vector3(0.0f, -99500.0f, 0.0f));
             mgr->m9774.SetTarget_unk(atn::Vector3(0.0f, -99500.0f, 10.0f));
-            fn_8037F688(&mgr->m9774, atn::DegToRad_unk(60.0f));
+            mgr->m9774.fn_8037F688(atn::DegToRad_unk(60.0f));
             if (GameBgm::GetInstance_unk() != 0) {
                 GameBgm::GetInstance_unk()->fn_8037D4C0(0x548, 15, 1, 0, 0.7f);
             }
@@ -9960,7 +9956,7 @@ extern "C" void fn_804FB674(PPManager2_unk* mgr) {
     fn_804D0164();
     mgr->m9774.SetPosition(atn::Vector3(0.0f, -99500.0f, 0.0f));
     mgr->m9774.SetTarget_unk(atn::Vector3(0.0f, -99500.0f, 10.0f));
-    fn_8037F688(&mgr->m9774, atn::DegToRad_unk(60.0f));
+    mgr->m9774.fn_8037F688(atn::DegToRad_unk(60.0f));
     if (lbl_8087F3C0 == 0) {
         atn::EffectManager::fn_80239798(mgr, 0x240, 0x480, 8, 0x180);
     }

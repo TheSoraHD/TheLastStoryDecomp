@@ -115,7 +115,6 @@ extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" PlayerManager* fn_8000D9E8();
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager                  // inferred: player manager
 // inferred: more weak copies of small inline helpers called out of line by vf10 (names kept)
-extern "C" void fn_80339F5C(atn::Model* model, int track, float speed); // inferred: speed of a track
 extern "C" void fn_80339F74(CharaTask* chara, int value);        // inferred: m1454 = value
 extern "C" float fn_8029F3AC(CharaStatus* status);               // inferred: hit point ratio
 extern "C" void fn_80265804(CharaStatus* status, float value);   // inferred: m128 = value
@@ -124,7 +123,6 @@ extern "C" CharaTask* fn_802A4094(CharaTask* chara);             // inferred: ne
 extern "C" int fn_80267B28(CharaTask* chara);                    // inferred: returns m560
 class EnemyQuarkStand;
 // inferred: stores a pair in CharaStatus::m2CC (weak copy in game/EnemyQuarkSecond.cpp)
-extern "C" void fn_803396FC(CharaStatus* status, int index, const CharaStatusPair_unk& pair);
 extern "C" HitInfo_unk* fn_80219E6C(int id);
 
 // inferred: inline constructors of the helper members (weak copies 0x8034585C-0x803458E0)
@@ -307,7 +305,7 @@ int EnemyQuarkStand::vf0C() {
             } while (csv.fn_8005BBF8());
         }
         if (m153C != 0) {
-            fn_803396FC(&mStatus, 3, CharaStatusPair_unk(m153C->mId));
+            mStatus.fn_803396FC(3, CharaStatusPair_unk(m153C->mId));
         }
         return 1;
     }
@@ -353,7 +351,7 @@ void EnemyQuarkStand::vf10() {
         if (m58C == 15) {
             fn_8016E970(3);
             fn_803524AC(0x3E, 1, 1.0f);
-            fn_80339F5C(&mMotion, 0, 1.0f);
+            mMotion.fn_80339F5C(0, 1.0f);
             m14B4 = 1;
             m14B8 = 0;
         } else {

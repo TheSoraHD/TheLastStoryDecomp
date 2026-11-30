@@ -99,6 +99,10 @@ namespace atn {
 // SetClearColor__Q23atn12RenderConfigFRCQ23atn5Color and __as__Q33atn12RenderConfig6GodRay); lbl_8087EFA8
 class RenderConfig {
 public:
+    void fn_8052D3D0(const MotionBlurParam_unk& blur) { m240 = blur; } // inferred: weak copy 0x8052D3D0
+    MotionBlurParam_unk* fn_8052D3C8() { return &m240; } // inferred: weak copy 0x8052D3C8
+    GammaParams_unk* fn_8052B7F0() { return &m3DC; } // inferred: weak copy 0x8052B7F0
+    float fn_802F0988() { return m3A4; } // inferred: weak copy 0x802F0988
     RenderConfig();
     // inferred: weak copies of game/GameTask.cpp (0x80366D40-0x80366E08, 0x80373100); names invented except
     // SetColorMatrix (RSO)

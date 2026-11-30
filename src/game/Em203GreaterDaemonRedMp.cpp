@@ -95,9 +95,6 @@ extern "C" bool fn_800E0AB0(const IntVector_unk* v);
 extern "C" unsigned int fn_800E0AA8(const IntVector_unk* v);
 extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // inferred: dot product
 // inferred: bit 2 of the status flags (weak copy 0x8029597C); name invented
-extern "C" inline int fn_8029597C(CharaStatus* status) {
-    return (status->m0C >> 2) & 1;
-}
 
 // inferred: length in the xz plane (weak copy 0x801C3910, as in chr/ControlMoveCursor.cpp)
 extern "C" inline float fn_801C3910(const atn::Vector3& v) {

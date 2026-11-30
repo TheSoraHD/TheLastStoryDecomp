@@ -1401,20 +1401,8 @@ void Em202ForestSpider::fn_802790A0(int index) {
 
 // inferred: accessors of the gimmick list (weak copies 0x80279788-0x802797D4, emitted after fn_80279280 that calls
 // them out of line; the GimmickMsg_unk constructor is the one at 0x802797A8)
-extern "C" inline GimmickCommon* fn_80279788(GimmickManager* manager) {
-    return manager->mHead;
-}
 extern "C" inline GimmickManager* fn_80279790() {
     return GimmickManager::instance_;
-}
-extern "C" inline int fn_80279798(GimmickCommon* gimmick) {
-    return gimmick->m50;
-}
-extern "C" inline atn::Vector3* fn_802797A0(GimmickCommon* gimmick) {
-    return &gimmick->m6C;
-}
-extern "C" inline GimmickCommon* fn_802797D4(GimmickCommon* gimmick) {
-    return gimmick->m5C;
 }
 // inferred: asserts of the debug build, empty in release: with them fn_80279280 goes over the inline budget as the
 // original (docs/inlining.md R3)
@@ -1484,13 +1472,13 @@ void Em202ForestSpider::fn_80279280() {
             }
             atn::Vector3 from = t->m28.GetTrans_unk();
             atn::Vector3 to = from + t->m10;
-            for (GimmickCommon* g = fn_80279788(fn_80279790()); g != 0; g = fn_802797D4(g)) {
-                if (fn_80279798(g) == 1) {
+            for (GimmickCommon* g = (fn_80279790())->fn_80279788(); g != 0; g = g->fn_802797D4()) {
+                if (g->fn_80279798() == 1) {
                     atn::Vector3 a(from);
                     a.y = 0.0f;
                     atn::Vector3 b(to);
                     b.y = 0.0f;
-                    atn::Vector3 c(*fn_802797A0(g));
+                    atn::Vector3 c(*g->fn_802797A0());
                     c.y = 0.0f;
                     atn::Vector3 ab = b - a;
                     float lsq = ab.LengthSq_unk();

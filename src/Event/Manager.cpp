@@ -109,8 +109,7 @@ extern "C" atn::Vector3 fn_80383728(Camera_unk* camera); // inferred: position l
 extern "C" atn::Vec2_unk fn_800F84D8(const atn::Vec2_unk& a, const atn::Vec2_unk& b, float t);
 extern "C" float fn_800A56A8(void* pad, int port, int axis, int arg); // inferred: stick axis
 extern "C" float fn_802A7964(float rad);
-extern "C" void* fn_802F0990();         // inferred: returns lbl_8087EFA8
-extern "C" float fn_802F0988(void* rs); // inferred: frame time (+0x3A4)
+extern "C" atn::RenderConfig* fn_802F0990();         // inferred: returns lbl_8087EFA8
 struct Pad_unk;
 extern "C" Pad_unk* lbl_8087EF70;          // inferred: pad
 // inferred: weak copies, as in Event/Path.cpp and game/GameUI.cpp
@@ -2052,7 +2051,7 @@ void Manager::vf10() {
         }
     }
     if (m1F6C > 0.0f) {
-        m1F6C -= fn_802F0988(fn_802F0990());
+        m1F6C -= (fn_802F0990())->fn_802F0988();
         if (m1F6C <= 0.0f) {
             m1F6C = 0.0f;
         }

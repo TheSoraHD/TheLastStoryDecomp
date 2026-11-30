@@ -788,9 +788,6 @@ extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 extern "C" inline void* fn_800F7F90() {
     return lbl_8087F610;
 }
-extern "C" inline void fn_800F7F98(atn::EffectManager* mgr, int replaying) {
-    mgr->mSystem.mReplaying = replaying;
-}
 extern "C" inline atn::EffectManager* fn_800F7FA0() {
     return lbl_8087F3C0;
 }
@@ -820,9 +817,6 @@ inline atn::Color::Color(unsigned int rgba) {
 }
 extern "C" inline HateConfig_unk* fn_800F8098(GameConfig_unk* config) {
     return (HateConfig_unk*)&config->mTargetedNumDefault;
-}
-extern "C" inline const Frustum_unk* fn_800F80A0(atn::Camera* camera) {
-    return &camera->mFrustum;
 }
 // inferred: translation matrix by value
 extern "C" inline atn::Matrix3x4 fn_800F80A8(const atn::Vector3* pos) {
@@ -856,9 +850,6 @@ extern "C" inline void fn_800F831C(atn::DrawTexVertex_unk* v, const atn::Vector3
     v->mPos = *pos;
     v->mColor = color;
     v->mUV = *uv;
-}
-extern "C" inline void fn_800F84D0(atn::EffectManager* mgr, int layer) {
-    mgr->mSystem.mLayer = layer;
 }
 // inferred: operators of atn::Vec2_unk (inlined; names as the Vector3 ones)
 inline atn::Vec2_unk operator-(const atn::Vec2_unk& a, const atn::Vec2_unk& b) {
@@ -1597,21 +1588,21 @@ void BattleTask::fn_800F72F4(BattleCharaTask* chara, int arg) {
         changed = 1;
     }
     if (changed) {
-        fn_800F7F98(fn_800F7FA0(), 1);
+        (fn_800F7FA0())->fn_800F7F98(1);
         (fn_800F7FA0())->fn_80239DAC(marker, 0, 0);
-        fn_800F7F98(fn_800F7FA0(), 0);
+        (fn_800F7FA0())->fn_800F7F98(0);
         marker->m70 = 12;
         marker->mFlags &= ~0x10;
     } else if (chara->vfE4()) {
         if ((marker->mFlags & 0x10) != 0x10) {
-            fn_800F7F98(fn_800F7FA0(), 1);
+            (fn_800F7FA0())->fn_800F7F98(1);
             fn_800F7FA8(fn_800F7FA0(), marker, 0);
             (fn_800F7FA0())->fn_8023A680(&mAppearLine.mBase, -1, 5, marker, 0, 0, 0, 0, -1, 1, 1.0f);
             (fn_800F7FA0())->fn_8023A680(&mAppearLine.mHead, -1, 5, &marker->mMtx2, 0, 0, 0, 0, -1, 1, 2.0f);
             if (static_cast<BattleCharaTask*>(chara)->GetM146C_unk() == 0x12 || static_cast<BattleCharaTask*>(chara)->GetM146C_unk() == 0x11) {
                 (fn_800F7FA0())->fn_8023A680(&mAppearLine.mBase, -1, 5, marker, 0, 0, 0, 0, -1, 1, 1.0f);
             }
-            fn_800F7F98(fn_800F7FA0(), 0);
+            (fn_800F7FA0())->fn_800F7F98(0);
         }
         marker->mFlags |= 0x10;
     } else {
@@ -1673,7 +1664,7 @@ void BattleTask::fn_800F72F4(BattleCharaTask* chara, int arg) {
         seg.mStart = from;
         seg.mEnd = to;
         float len;
-        if ((fn_800F80A0(fn_8008B964()->fn_800F7258()))->fn_80050420(&seg.mStart, &clipped.mStart)) {
+        if (((fn_8008B964()->fn_800F7258())->fn_800F80A0())->fn_80050420(&seg.mStart, &clipped.mStart)) {
             len = ((clipped.mEnd - clipped.mStart).Length_unk() - 4.0f) / 50.0f;
         } else {
             len = 0.001f;
@@ -1716,7 +1707,7 @@ void BattleTask::fn_800F72F4(BattleCharaTask* chara, int arg) {
         Segment_unk clipped;
         seg.mStart = from;
         seg.mEnd = to;
-        if ((fn_800F80A0(fn_8008B964()->fn_800F7258()))->fn_80050420(&seg.mStart, &clipped.mStart)) {
+        if (((fn_8008B964()->fn_800F7258())->fn_800F80A0())->fn_80050420(&seg.mStart, &clipped.mStart)) {
             scale = ((clipped.mEnd - clipped.mStart).Length_unk() - 4.0f) / 50.0f;
         } else {
             scale = 0.001f;
@@ -1735,13 +1726,13 @@ void BattleTask::fn_800F72F4(BattleCharaTask* chara, int arg) {
     }
     if ((fn_800F7FA0())->fn_80239D58(marker, 0) == 0) {
         atn::EffFile* res = (mode == 1 || mode == 3) ? &mOwnLine.mBase : &mEnemyLine.mBase;
-        fn_800F7F98(fn_800F7FA0(), 1);
-        fn_800F84D0(fn_800F7FA0(), 5);
+        (fn_800F7FA0())->fn_800F7F98(1);
+        (fn_800F7FA0())->fn_800F84D0(5);
         fn_800F7FA8(fn_800F7FA0(), marker, 0);
         (fn_800F7FA0())->fn_8023A680(&res[0], -1, 5, marker, 0, 0, (const EffectColor_unk*)&color, 0, -1, 1, 1.0f);
         (fn_800F7FA0())->fn_8023A680(&res[1], -1, 5, &marker->mMtx2, 0, 0, (const EffectColor_unk*)&color, 0, -1, 1, 1.0f);
-        fn_800F84D0(fn_800F7FA0(), 0);
-        fn_800F7F98(fn_800F7FA0(), 0);
+        (fn_800F7FA0())->fn_800F84D0(0);
+        (fn_800F7FA0())->fn_800F7F98(0);
     }
 }
 

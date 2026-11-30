@@ -175,7 +175,6 @@ extern "C" void fn_802657FC(CharaTask* chara, int state);
 // inferred: next character of a manager list (weak copy 0x802A4094)
 extern "C" CharaTask* fn_802A4094(CharaTask* chara);
 // inferred: model matrix (weak copy 0x80266154)
-extern "C" atn::Matrix3x4* fn_80266154(atn::Model* model);
 extern "C" float fn_80011220(float x); // inferred: fabs (weak copy of another helper)
 BattleTask* fn_8013A194();
 
@@ -352,7 +351,7 @@ void Em403WarLion::vf10() {
     }
     m159C = TransMtx_unk(0.0f, 0.0f, 10.0f);
     m159C.fn_80149624(3.1415927f);
-    m159C.fn_801495E8(*fn_80266154(&mMotion));
+    m159C.fn_801495E8(*mMotion.fn_80266154());
 }
 
 void Em403WarLion::vf14() {

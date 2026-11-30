@@ -662,12 +662,6 @@ extern "C" inline void fn_8032EC94(int* p) {
     *p = 0;
 }
 // inferred: camera accessors (weak copies; C names: the method names are unknown)
-extern "C" inline void fn_8037F688(atn::Camera* camera, float fovy) {
-    camera->mFovy = fovy;
-}
-extern "C" inline float fn_80385B40(atn::Camera* camera) {
-    return camera->mDist;
-}
 
 // inferred: sweep test of a sphere (here the camera eye) against the collision world
 extern "C" inline TownTask* fn_803830A0() {
@@ -1320,7 +1314,7 @@ void GameCamera::fn_80382A1C(const CharaTask* chara) {
     }
     mCamera.SetPosition(pos);
     mCamera.SetTarget_unk(target);
-    fn_8037F688(&mCamera, fov);
+    mCamera.fn_8037F688(fov);
     mCamera.SetUpVector(up);
     mCamera.fn_8004B378();
     fn_80392964(1, 1, 1, 1);
@@ -2114,7 +2108,7 @@ void GameCamera::fn_80387910(const CharaTask* chara) {
     }
     dist = (target - pos).Length_unk();
     if (dist > 0.1f) {
-        dist = fn_800F8524(fn_80385B40(&mCamera), dist, 0.4f);
+        dist = fn_800F8524(mCamera.fn_80385B40(), dist, 0.4f);
         float pitch = fn_80383728(&mCamera).ToRotation_unk().x;
         atn::Vector3 r = (target - pos).ToRotation_unk();
         r.x = fn_800F8524(pitch, r.x, 0.4f);
@@ -2124,7 +2118,7 @@ void GameCamera::fn_80387910(const CharaTask* chara) {
     }
     mCamera.SetPosition(pos);
     mCamera.SetTarget_unk(target);
-    fn_8037F688(&mCamera, fovy);
+    mCamera.fn_8037F688(fovy);
     mCamera.fn_8004B378();
     fn_80392964(0, 1, 0, 0);
 }

@@ -213,6 +213,9 @@ struct ModelBase : public IRender {
 
 // atn::Model (vtable __vt__Q23atn5Model; the file keeps its old name)
 struct Model : public ModelBase {
+    MaterialSet_unk* fn_804AC3C8() { return &m104; } // inferred: weak copy 0x804AC3C8
+    void fn_80339F5C(int track, float weight) { mTracks[track].m10 = weight; } // inferred: weak copy 0x80339F5C
+    atn::Matrix3x4* fn_80266154() { return (atn::Matrix3x4*)mMtx.m; } // inferred: weak copy 0x80266154
     // inferred: default arguments: arrays of models construct them with (8, 32) through a helper
     // (0x80412E94 in gmk::MotionObject)
     Model(int flags = 8, int arg = 32); // 0x80096E94
