@@ -30,7 +30,7 @@ for u in sys.argv[1:]:
         if '$' in h: bykey.setdefault(key(h),[]).append(h)
     miss={}
     for nm,j in names.items():
-        if nm in have or not inside(lines[j],rs): continue
+        if nm in have or not (inside(lines[j],rs) or u.split('/')[-1]+'_cpp' in nm): continue
         miss.setdefault(key(nm),[]).append((nm,j))
     used=set(names)
     num=lambda x: [int(v) for v in re.findall(r'\$(\d+)',x)]
