@@ -48,7 +48,6 @@ namespace atn { struct ModelBase; }
 extern "C" void fn_8008BD10(atn::ModelBase* model); // inferred: creates the materials (a ModelBase member in the original)
 extern "C" ShaderManager_unk* lbl_8087EFE0; // inferred: shader manager
 extern "C" int fn_80476204(atn::LH_Model* model); // inferred: the model keeps the material flags
-extern "C" atn::AABB_unk fn_80070B60(const atn::AABB_unk* box, float scale); // inferred: scales a box
 
 // inferred: empty asserts of the release build (they keep fn_80091684 and fn_80095300 over the inline
 // budget, as in the original); name invented
@@ -1194,7 +1193,7 @@ extern "C" void fn_8008EEDC(atn::ModelBase* model, const atn::ModelBase::NodeRes
             PSMTXMultVec(model->mMtx.mNodes.mData[node->m18].m, &sphere.mCenter, &sphere.mCenter);
             if (fn_8004FF58(frustum, &sphere)) {
                 AABB_unk box(node->m58, node->m64);
-                AABB_unk scaled = fn_80070B60(&box, model->mAC);
+                AABB_unk scaled = box.fn_80070B60(model->mAC);
                 AABB_unk world = fn_8008F5F8(scaled, model->mMtx.mNodes.mData[node->m18]);
                 AABB_unk merged = out->Merge_unk(world);
                 out->mMin = merged.mMin;
@@ -2350,11 +2349,11 @@ AABB_unk Model::fn_80095300() {
         if (mB4 >= 0) {
             n = mB0;
             Matrix3x4 m0 = MulMtx_unk(inv[n], mtx->mNodes[n]);
-            AABB_unk a = fn_80070B60(&box, mAC);
+            AABB_unk a = box.fn_80070B60(mAC);
             a = fn_8008F5F8(a, m0);
             n = mB4;
             Matrix3x4 m1 = MulMtx_unk(inv[n], mtx->mNodes[n]);
-            AABB_unk b = fn_80070B60(&box, mAC);
+            AABB_unk b = box.fn_80070B60(mAC);
             b = fn_8008F5F8(b, m1);
             box = a.Merge_unk(b);
             return box;
@@ -2362,7 +2361,7 @@ AABB_unk Model::fn_80095300() {
         n = mB0;
         world = MulMtx_unk(inv[n], mtx->mNodes[n]);
     }
-    box = fn_80070B60(&box, mAC);
+    box = box.fn_80070B60(mAC);
     box = fn_8008F5F8(box, world);
     return box;
 }

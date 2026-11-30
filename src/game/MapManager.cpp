@@ -1,4 +1,5 @@
 #include "game/MapManager.h"
+#include "atn/AABB_unk.h"
 #include "game/GameTask.h"
 #include "game/MapPartsArea.h"
 #include "game/MapTask.h"
@@ -13,7 +14,6 @@ inline atn::Scene* ToScene_unk(MapArea* area) {
     return area != 0 ? &area->mScene : 0;
 }
 
-extern "C" int fn_800709F4(void* bound, const atn::Sphere* sphere); // inferred: intersection test
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 namespace MP {
 struct Manager2; // MP/Manager2.h
@@ -165,7 +165,7 @@ MapArea* MapManager::FindArea(atn::Sphere sphere) {
             if (lbl_8087F610 != 0 && map->mType == 0) {
                 continue;
             }
-            if (fn_800709F4(&map->mBox, &sphere) == 0) {
+            if (map->mBox.fn_800709F4(&sphere.mCenter) == 0) {
                 continue;
             }
             MapPartsArea* area = map->GetArea_unk();

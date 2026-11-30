@@ -33,7 +33,6 @@ struct InstSphere2_unk {
 
 extern "C" int fn_8009FFCC(MapModelCache_unk* data); // inferred: nonzero while loading
 extern "C" void PSMTXMultVecArray(const Mtx m, const atn::Vector3* src, atn::Vector3* dst, unsigned int count); // PSMTXMultVecArray
-extern "C" atn::AABB_unk fn_80070B60(const atn::AABB_unk* box, float scale); // inferred: scales a box
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 
 
@@ -296,7 +295,7 @@ void ModelInstance::fn_8009EE30(const Matrix3x4& mtx) {
         if (corners[i].z > out.mMax.z) out.mMax.z = corners[i].z;
     }
     mBox = out;
-    mBox = fn_80070B60(&mBox, mData->mModel.mAC);
+    mBox = mBox.fn_80070B60(mData->mModel.mAC);
 }
 
 // inferred: node matrices of the model (read through an inline, Val_unk probe; name invented)

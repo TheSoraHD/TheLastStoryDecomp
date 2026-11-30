@@ -1,4 +1,5 @@
 #include "game/MapPartsBase.h"
+#include "atn/AABB_unk.h"
 #include "game/MapArea.h"
 #include "game/MapManager.h"
 #include "game/MapPartsArea.h"
@@ -504,7 +505,6 @@ void MapPartsArea::vf10() {
     }
 }
 
-extern "C" void fn_8006FE08(const atn::AABB_unk* box, unsigned int color); // inferred: draws a box (debug)
 
 // inferred: draws the boxes and cylinders of the areas and the lights of their scenes (debug)
 // NONMATCHING: 95.65% - registers (the area in r31) and the order of the ors of Color::ToU32
@@ -515,7 +515,7 @@ void MapPartsArea::vf14() {
             unsigned int j = 0;
             if (area->mSegments.size() != 0) {
                 for (; j < area->mSegments.size(); j++) {
-                    fn_8006FE08(&area->mSegments[j], area->mScene.mAmbient.ToU32());
+                    area->mSegments[j].fn_8006FE08(area->mScene.mAmbient.ToU32());
                 }
             }
             for (unsigned int k = 0; k < area->mParams.size(); k++) {
@@ -541,7 +541,6 @@ atn::AABB_unk MapPartsArea::vf24(atn::AABBTree* tree) {
     return box;
 }
 
-extern "C" int fn_800709F4(const atn::AABB_unk* box, const atn::Sphere* sphere);              // inferred: box hit by the sphere
 extern "C" int fn_80070D04(const MapPartsAreaParam_unk* cylinder, const atn::Sphere* sphere); // inferred: cylinder hit by the sphere
 
 // inferred: area whose boxes or cylinders are hit by the sphere
@@ -549,7 +548,7 @@ extern "C" int fn_80070D04(const MapPartsAreaParam_unk* cylinder, const atn::Sph
 MapArea* MapPartsArea::fn_804962B0(const atn::Sphere* sphere) {
     for (MapArea** it = mAreas.begin(); it != mAreas.end(); it++) {
         for (unsigned int i = 0; i < (*it)->mSegments.size(); i++) {
-            if (fn_800709F4(&(*it)->mSegments[i], sphere) != 0) {
+            if ((*it)->mSegments[i].fn_800709F4(&sphere->mCenter) != 0) {
                 return *it;
             }
         }

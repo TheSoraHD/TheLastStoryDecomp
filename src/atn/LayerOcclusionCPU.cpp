@@ -664,7 +664,6 @@ int lbl_8087D8C4 = 31;
 
 extern "C" void fn_8006FEBC(AABB_unk* screen, const AABB_unk* box); // inferred: projects a box
 extern "C" void fn_800704DC(AABB_unk* screen, const AABB_unk* box); // inferred: projects a view space box
-extern "C" void fn_8006FE08(const AABB_unk* box, unsigned int color);  // inferred: debug box
 extern "C" void PSMTXMultVecArray(const Mtx m, const atn::Vector3* src, atn::Vector3* dst, unsigned long count);
 extern "C" double floor(double x);
 extern "C" double ceil(double x);
@@ -714,7 +713,7 @@ extern "C" int fn_800B5994(atn::LayerOcclusionCPU* layer, const atn::AABB_unk* b
     atn::RenderManager* rm = atn::RenderManager::instance_;
     if (view.mMin.z < -rm->mCamera.mFar || view.mMax.z > -rm->mCamera.mNear) {
         if (lbl_8087EFA8->m1DC != 0) {
-            fn_8006FE08(box, 0xFFFFFFFF);
+            box->fn_8006FE08(0xFFFFFFFF);
         }
         return 0;
     }
@@ -743,7 +742,7 @@ extern "C" int fn_800B5994(atn::LayerOcclusionCPU* layer, const atn::AABB_unk* b
     int y1 = atn::ClampRow_unk((int)(float)ceil(screen.mMax.y * scaleY), lbl_8087D8C0, lbl_8087D8C4);
     if (x1 - x0 >= 31 || y1 - y0 >= 31) {
         if (lbl_8087EFA8->m1E4 != 0) {
-            fn_8006FE08(box, 0xFF0000FF);
+            box->fn_8006FE08(0xFF0000FF);
         }
         return 0;
     }
@@ -752,7 +751,7 @@ extern "C" int fn_800B5994(atn::LayerOcclusionCPU* layer, const atn::AABB_unk* b
             lbl_8087EEB0->fn_800610A4(0xFFFF0000, screen.mMin.x, screen.mMin.y, 0.0f, w, h);
         }
         if (lbl_8087EFA8->m1E4 != 0) {
-            fn_8006FE08(box, 0xFF00FFFF);
+            box->fn_8006FE08(0xFF00FFFF);
         }
         return 1;
     }
@@ -760,7 +759,7 @@ extern "C" int fn_800B5994(atn::LayerOcclusionCPU* layer, const atn::AABB_unk* b
         lbl_8087EEB0->fn_800610A4(0xFF7F7F7F, screen.mMin.x, screen.mMin.y, 0.0f, w, h);
     }
     if (lbl_8087EFA8->m1E4 != 0) {
-        fn_8006FE08(box, 0xFF00FF00);
+        box->fn_8006FE08(0xFF00FF00);
     }
     return 0;
 }

@@ -1,4 +1,5 @@
 #include "atn/GraphicsDevice.h"
+#include "atn/AABB_unk.h"
 #include "atn/GXDecl.h"
 #include "atn/Camera_unk.h"
 #include "math/Vec.h"
@@ -31,9 +32,6 @@ extern "C" unsigned char lbl_8087EFB0; // inferred: z pre-pass active
 // inferred: debug drawing
 
 // inferred: box helpers of atn/Geometry_unk.cpp
-extern "C" int fn_8006FAB0(const atn::AABB_unk* box, float* t, const atn::Vector3* origin, const atn::Vector3* dir);
-extern "C" float fn_8006FDD8(const atn::AABB_unk* box);
-extern "C" void fn_8006FE08(const atn::AABB_unk* box, unsigned int color);
 
 // inferred: texture matrix of a projection (atn/TextureDraw_unk.cpp)
 extern "C" void fn_800D5E18(float m[3][4], float t, float b, float l, float r, float scaleS, float scaleT,
@@ -179,7 +177,7 @@ AABB_unk LayerShadow::fn_800B6C70(float step, const AABB_unk& box) {
 Camera_unk LayerShadow::fn_800B7090(const AABB_unk& box, const Vector3& dir) {
     Vector3 center = (box.mMax + box.mMin) * 0.5f;
     float t = 0.0f;
-    fn_8006FAB0(&box, &t, &center, &dir);
+    box.fn_8006FAB0(&t, &center, &dir);
     Camera_unk cam(atn::RenderManager::instance_->mCamera);
     cam.mProjType = 1;
     Vector3 eye = center + dir * (2.0f * t);
@@ -234,7 +232,7 @@ void LayerShadow::vf10(void* arg) {
         AABB_unk b(Vector3(1e16f, 1e16f, 1e16f), Vector3(-1e16f, -1e16f, -1e16f));
         if (node->mObj != 0 && node->mObj->vf14(&view, &pos, &frustum, &b)) {
             if (lbl_8087EFA8->m12C != 0) {
-                fn_8006FE08(&b, 0xFF0000FF);
+                b.fn_8006FE08(0xFF0000FF);
             }
             total = total.Merge_unk(b);
         } else {
@@ -245,7 +243,7 @@ void LayerShadow::vf10(void* arg) {
     s = lbl_8087EFA8;
     if (s->m140 != 0) {
         if (s->m138 != 0) {
-            if (fn_8006FDD8(&total) > 1.0f) {
+            if (total.fn_8006FDD8() > 1.0f) {
                 mBox = total;
             } else {
                 mBox = fbox;
@@ -265,7 +263,7 @@ void LayerShadow::vf10(void* arg) {
     mLightCamera = fn_800B7090(mBox, dir);
     atn::RenderManager::instance_->mShadowCamera = mLightCamera;
     if (lbl_8087EFA8->m12C != 0) {
-        fn_8006FE08(&mBox, 0xFFFFFF00);
+        mBox.fn_8006FE08(0xFFFFFF00);
         lbl_8087EEB0->fn_80063764(mLightCamera.mPos, mLightCamera.mTarget, 0.0f, 0xFFFF0000);
         Vector3 to = mLightCamera.mPos + (mLightCamera.mTarget - mLightCamera.mPos) * 0.25f;
         lbl_8087EEB0->fn_800638B0(0.0f, 2.0f, mLightCamera.mPos, to, 0xFFFF0000);
