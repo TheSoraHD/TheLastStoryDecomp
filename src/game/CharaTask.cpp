@@ -10517,21 +10517,7 @@ void CharaTask::fn_80176DFC(int a, int b, int c) {
 // recursive part); Median3_unk is 0x80177EB8. Names invented.
 typedef bool (*FloatLess_unk)(const float& a, const float& b);
 
-template <class T>
-inline void Swap_unk(T& a, T& b) {
-    T tmp = a;
-    a = b;
-    b = tmp;
-}
-
-template <class T>
-struct Ref_unk {
-    typedef T& type;
-};
-template <class T>
-struct Ref_unk<T&> {
-    typedef T& type;
-};
+#include "std/SortUtil_unk.h"
 
 template <class T, class Compare>
 void Median3_unk(T* a, T* b, T* c, Compare& comp) {

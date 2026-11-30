@@ -454,21 +454,7 @@ struct LoadCoreLess_unk {
     bool operator()(atn::LoadCore* a, atn::LoadCore* b) const { return a->m48 < b->m48; }
 };
 
-template <class T>
-inline void Swap_unk(T& a, T& b) {
-    T tmp = a;
-    a = b;
-    b = tmp;
-}
-
-template <class T>
-struct Ref_unk {
-    typedef T& type;
-};
-template <class T>
-struct Ref_unk<T&> {
-    typedef T& type;
-};
+#include "std/SortUtil_unk.h"
 
 // inferred: median of three of the quicksort below (MSL __sort; see game/CharaTask.cpp)
 template <class T, class Compare>
