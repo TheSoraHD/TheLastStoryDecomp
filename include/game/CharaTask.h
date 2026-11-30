@@ -368,6 +368,8 @@ class Cannonball; // gmk/Cannonball.h
 }
 class CharaTask : public atn::Task {
 public:
+    HitInfo_unk* fn_80339F6C() { return m638; } // inferred: weak copy 0x80339F6C
+    atn::Model* fn_800F84C8() { return (atn::Model*)&mMotion; } // inferred: weak copy 0x800F84C8
     CharaC58_unk* fn_800F530C() { return &mC58; } // inferred: weak copy 0x800F530C
     // RTTI (boost::_bi::value<CharaTask::CONTROL_MODE>, chr/ControlCdnStone.cpp): type of the 2
     // bound for fn_8016E970 in ControlCdnBetray::vf10; m564 is an int (the bind of m564 in

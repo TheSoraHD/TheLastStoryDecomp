@@ -338,9 +338,6 @@ extern "C" inline void fn_80339F34(CharaTask* chara, int on) {
 extern "C" inline void fn_80339F5C(atn::Model* model, int track, float weight) {
     model->mTracks[track].m10 = weight;
 }
-extern "C" inline HitInfo_unk* fn_80339F6C(CharaTask* chara) {
-    return chara->m638;
-}
 extern "C" inline void fn_80339F74(BattleCharaTask* chara, int value) {
     chara->m1454 = value;
 }
@@ -462,7 +459,7 @@ void EnemyQuarkSecond::vf10() {
                 fn_8034472C(0x75, 1);
                 m14C8 = 0;
             }
-        } else if (fn_80267B28(m14C4) == 0x1D && fn_80339F6C(m14C4)->mId == 0x179A) {
+        } else if (fn_80267B28(m14C4) == 0x1D && m14C4->fn_80339F6C()->mId == 0x179A) {
             m14C8 = 1;
         }
     }

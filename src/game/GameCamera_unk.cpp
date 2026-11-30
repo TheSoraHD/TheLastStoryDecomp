@@ -3517,14 +3517,8 @@ extern "C" inline int fn_80267B20(CharaTask* chara) {
 extern "C" inline int fn_80267B28(CharaTask* chara) {
     return chara->m560;
 }
-extern "C" inline atn::Model* fn_800F84C8(CharaTask* chara) {
-    return (atn::Model*)&chara->mMotion;
-}
 extern "C" inline chr::ControlBase* fn_80387540(CharaTask* chara) {
     return chara->mControl.get();
-}
-extern "C" inline HitInfo_unk* fn_80339F6C(CharaTask* chara) {
-    return chara->m638;
 }
 extern "C" inline int fn_80382A00(CharaTask* chara) {
     return chara->m58C;
@@ -3564,8 +3558,8 @@ void GameCamera::fn_8038F52C(CharaTask* chara) {
                 fn_80389838(5);
                 break;
             case 14: {
-                float frame = fn_800F84C8(chara)->GetMotionFrame(0);
-                float len = fn_800F84C8(chara)->fn_80097D7C(0);
+                float frame = chara->fn_800F84C8()->GetMotionFrame(0);
+                float len = chara->fn_800F84C8()->fn_80097D7C(0);
                 GameCameraParam_unk p(m51C);
                 p.m00 *= 1.6f;
                 p.m04 *= 1.1f;
@@ -3588,7 +3582,7 @@ void GameCamera::fn_8038F52C(CharaTask* chara) {
                 break;
             case 30:
             case 31:
-                if (fn_80339F6C(chara) && (int)fn_80339F6C(chara)->m02 == 4) {
+                if (chara->fn_80339F6C() && (int)chara->fn_80339F6C()->m02 == 4) {
                     fn_80390374();
                 }
                 break;
@@ -3661,10 +3655,10 @@ void GameCamera::fn_8038F52C(CharaTask* chara) {
                 break;
             }
             case 141: {
-                float frame = fn_800F84C8(chara)->GetMotionFrame(0);
-                float len = fn_800F84C8(chara)->fn_80097D7C(0);
+                float frame = chara->fn_800F84C8()->GetMotionFrame(0);
+                float len = chara->fn_800F84C8()->fn_80097D7C(0);
                 GameCameraParam_unk p(m51C);
-                if (fn_800F84C8(chara)->fn_80139F2C(0) == 0x16E) {
+                if (chara->fn_800F84C8()->fn_80139F2C(0) == 0x16E) {
                     float from = -atn::DegToRad_unk(20.0f);
                     float to = atn::DegToRad_unk(10.0f);
                     if (frame > 33.0f) {
@@ -3673,7 +3667,7 @@ void GameCamera::fn_8038F52C(CharaTask* chara) {
                         p.m08 += fn_800F8524(lbl_8087DD04, from, GAMECAMERA_MIN_UNK(1.0f, (frame - 14.0f) / 3.0f));
                     }
                     p.m04 *= 0.7f;
-                } else if (fn_800F84C8(chara)->fn_80139F2C(0) == 0x170) {
+                } else if (chara->fn_800F84C8()->fn_80139F2C(0) == 0x170) {
                     float from = -atn::DegToRad_unk(10.0f);
                     float to = atn::DegToRad_unk(5.0f);
                     if (frame > 33.0f) {
@@ -3745,12 +3739,12 @@ void GameCamera::fn_8038F52C(CharaTask* chara) {
             }
             case 132: {
                 GameCameraParam_unk p(m51C);
-                if (fn_800F84C8(chara)->GetMotionFrame(0) < 22.0f) {
+                if (chara->fn_800F84C8()->GetMotionFrame(0) < 22.0f) {
                     p.m00 *= 0.6f;
-                } else if (fn_800F84C8(chara)->GetMotionFrame(0) > 41.0f) {
-                    p.m00 *= GAMECAMERA_MAX_UNK(1.0f, 1.2f - 0.03f * (fn_800F84C8(chara)->GetMotionFrame(0) - 41.0f));
+                } else if (chara->fn_800F84C8()->GetMotionFrame(0) > 41.0f) {
+                    p.m00 *= GAMECAMERA_MAX_UNK(1.0f, 1.2f - 0.03f * (chara->fn_800F84C8()->GetMotionFrame(0) - 41.0f));
                 } else {
-                    p.m00 *= GAMECAMERA_MIN_UNK(1.2f, 0.15f * (fn_800F84C8(chara)->GetMotionFrame(0) - 22.0f) + 0.6f);
+                    p.m00 *= GAMECAMERA_MIN_UNK(1.2f, 0.15f * (chara->fn_800F84C8()->GetMotionFrame(0) - 22.0f) + 0.6f);
                 }
                 m46C.fn_8037E89C(3, p, 0.1f);
                 m46C.mParam.m00 = p.m00;
@@ -3762,10 +3756,10 @@ void GameCamera::fn_8038F52C(CharaTask* chara) {
             }
             case 139: {
                 GameCameraParam_unk p(m51C);
-                if (fn_800F84C8(chara)->GetMotionFrame(0) > fn_800F84C8(chara)->fn_80097D7C(0) - 8.0f) {
+                if (chara->fn_800F84C8()->GetMotionFrame(0) > chara->fn_800F84C8()->fn_80097D7C(0) - 8.0f) {
                     p.m00 *= fn_800F8524(lbl_8087DD30, lbl_8087DD34,
-                                         GAMECAMERA_MIN_UNK(1.0f, (fn_800F84C8(chara)->GetMotionFrame(0) -
-                                                                   (fn_800F84C8(chara)->fn_80097D7C(0) - 8.0f)) /
+                                         GAMECAMERA_MIN_UNK(1.0f, (chara->fn_800F84C8()->GetMotionFrame(0) -
+                                                                   (chara->fn_800F84C8()->fn_80097D7C(0) - 8.0f)) /
                                                                       8.0f));
                 } else {
                     p.m00 *= 0.6f;

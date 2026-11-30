@@ -857,9 +857,6 @@ extern "C" inline void fn_800F831C(atn::DrawTexVertex_unk* v, const atn::Vector3
     v->mColor = color;
     v->mUV = *uv;
 }
-extern "C" inline atn::Model* fn_800F84C8(CharaTask* chara) {
-    return (atn::Model*)&chara->mMotion;
-}
 extern "C" inline void fn_800F84D0(atn::EffectManager* mgr, int layer) {
     mgr->mSystem.mLayer = layer;
 }
@@ -1714,7 +1711,7 @@ void BattleTask::fn_800F72F4(BattleCharaTask* chara, int arg) {
             }
         }
         if (fn_800F7F90() != 0 && marker->m70 == 1) {
-            fn_801065F4(target, fn_800F84C8(target), (const ColorF_unk*)&color);
+            fn_801065F4(target, target->fn_800F84C8(), (const ColorF_unk*)&color);
         }
     } else {
         float last = scale;
@@ -6320,14 +6317,14 @@ void BattleTask::fn_8010A4A8(CharaTask* chara) {
     int row = !enemy;
     float scale = MAX(1.0f, chara->mColli.m54 / 5.0f);
     fn_800F7FA8(fn_800F7FA0(), chara, 0x3E9);
-    PlayEfpScaled_unk(&mStunEfp[row][0], fn_800F84C8(chara), scale);
+    PlayEfpScaled_unk(&mStunEfp[row][0], chara->fn_800F84C8(), scale);
     PopupEntry_unk e;
     e.m10 = 5;
     e.m20 = lbl_8087F1E4->Get_unk(0x7D);
     e.m60.x = 0.0f;
     e.m60.y = 3.0f;
     e.m60.z = 0.0f;
-    e.mB0 = fn_800F84C8(chara)->GetNodeMtx_unk("neck");
+    e.mB0 = chara->fn_800F84C8()->GetNodeMtx_unk("neck");
     if (e.mB0 == 0) {
         e.mB0 = chara->mMotion.mMtx.m;
         float h = chara->m5B4;
@@ -6362,7 +6359,7 @@ void BattleTask::fn_8010A868() {
             lbl_8087F3C0->fn_80239DAC(it->mChara, 0x3E9, 0);
             lbl_8087F3C0->fn_80239DAC(it->mChara, 0x3EA, 0);
             fn_800F7FA8(fn_800F7FA0(), 0, 0);
-            PlayEfpScaled_unk(&mStunEfp[row][2], fn_800F84C8(it->mChara), scale);
+            PlayEfpScaled_unk(&mStunEfp[row][2], it->mChara->fn_800F84C8(), scale);
             mStuns.erase(it);
         } else {
             it->mTimer--;
@@ -6370,7 +6367,7 @@ void BattleTask::fn_8010A868() {
                 int row = !enemy;
                 float scale = MAX(1.0f, it->mChara->mColli.m54 / 5.0f);
                 fn_800F7FA8(fn_800F7FA0(), it->mChara, 0x3EA);
-                PlayEfpScaled_unk(&mStunEfp[row][1], fn_800F84C8(it->mChara), scale);
+                PlayEfpScaled_unk(&mStunEfp[row][1], it->mChara->fn_800F84C8(), scale);
                 it->mStarted = 1;
             }
             it++;

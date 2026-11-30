@@ -88,9 +88,6 @@ extern "C" inline CharaTask* fn_801A0408(EnemyManager* mgr) {
 extern "C" inline CharaTask* fn_801A03EC(CharaTask* chara) {
     return static_cast<EnemyTask*>(chara)->mNext;
 }
-extern "C" inline atn::Model* fn_800F84C8(CharaTask* chara) {
-    return (atn::Model*)&chara->mMotion;
-}
 // inferred: the segment and radius of the capsule (m3C, m48, m54) as a capsule shape (weak copy 0x80315644)
 extern "C" inline atn::ColliCapsuleShape_unk* fn_80315644(atn::ColliCapsule* colli) {
     return (atn::ColliCapsuleShape_unk*)&colli->m3C;
@@ -380,7 +377,7 @@ void Cannonball::vf10() {
         }
     }
     if (mHolder != 0) {
-        atn::Matrix3x4 mtx(GetNode_unk(fn_800F84C8(mHolder), "rightwepoint"));
+        atn::Matrix3x4 mtx(GetNode_unk(mHolder->fn_800F84C8(), "rightwepoint"));
         mtx.fn_80144ED4(-1.5707964f);
         fn_80316E38(&mModel, mtx.m);
         m6C = fn_80266154(&mModel)->GetTrans_unk();
