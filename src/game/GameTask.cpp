@@ -131,13 +131,7 @@ public:
 };
 
 
-namespace atn {
-// inferred: cached composed texture (atn/CompositeIntensityTintMulti.cpp)
-struct CompositeCacheEntry_unk {
-    void fn_800D8448(); // inferred: add a reference
-    void fn_800D8458(); // inferred: release
-};
-} // namespace atn
+#include "atn/CompositeCache_unk.h"
 
 
 
