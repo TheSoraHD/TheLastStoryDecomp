@@ -31,7 +31,6 @@ extern "C" GameTask* lbl_8087F430;
 #include "db/ArrowSet_unk.h"
 extern "C" HitInfo_unk* fn_80219EB4(); // inferred: skill/bullet table (db/SkillParam_unk)
 extern "C" int fn_80219EBC();
-extern "C" int fn_80211734(CrossbowItem_unk* item); // inferred: infinite arrows
 // inferred: id of the last entry (0x19C, the bolt item of CharaSub_unk; .sdata of this unit)
 extern "C" int lbl_8087DAA0 = 0x19C;
 // inferred: bullet data (db/SkillParam_unk)
@@ -145,7 +144,7 @@ void CrossbowMenuTask::vf10() {
     for (unsigned int i = 1; i < m4C.mSize; i++) {
         CrossbowItem_unk* item = fn_80211480(m4C.mData[i]);
         if (item != 0) {
-            if (fn_80211734(item) != 0 || (Inventory::instance_)->fn_804444E8(m4C.mData[i]) > 0) {
+            if (item->fn_80211734() != 0 || (Inventory::instance_)->fn_804444E8(m4C.mData[i]) > 0) {
                 count++;
             }
         }
@@ -236,7 +235,7 @@ void CrossbowMenuTask::fn_801E9B84(int index, int slot) {
         ((atn::D2A_Task*)m48)->SetColor_unk(color, 255.0f * info.mColor.r, 255.0f * info.mColor.g, 255.0f * info.mColor.b);
         char text[0x20];
         sprintf(text, "%d", count);
-        if (fn_80211734(item) != 0) {
+        if (item->fn_80211734() != 0) {
             strcpy(text, "--");
         }
         int level = ((GameTask*)lbl_8087F430)->fn_80370174(0xDA);
@@ -305,7 +304,7 @@ void CrossbowMenuTask::fn_801E9ECC(int dir, int anim) {
             }
             CrossbowItem_unk* item = fn_80211480(m4C.mData[m150]);
             if (item != 0) {
-                if (fn_80211734(item) != 0 || (Inventory::instance_)->fn_804444E8(item->mId) > 0) {
+                if (item->fn_80211734() != 0 || (Inventory::instance_)->fn_804444E8(item->mId) > 0) {
                     return;
                 }
             }
@@ -330,7 +329,7 @@ void CrossbowMenuTask::fn_801EA0B4() {
     int id = m4C.mData[m150];
     if (id != 0) {
         CrossbowItem_unk* item = fn_80211480(id);
-        if (item != 0 && fn_80211734(item) == 0) {
+        if (item != 0 && item->fn_80211734() == 0) {
             (Inventory::instance_)->fn_8044441C(id, 1);
         }
     }

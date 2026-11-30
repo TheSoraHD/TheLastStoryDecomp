@@ -70,7 +70,6 @@ extern "C" int fn_8021C6A4(wchar_t* out, const ArmsCond_unk* skill); // inferred
 extern "C" const wchar_t* fn_80116FC0(int a, int id); // inferred: message text
 extern "C" unsigned long strlen(const char* s);
 extern "C" WeaponParamEntry_unk* fn_80206C50(int id);
-extern "C" int fn_80211648(ItemParamEntry_unk* item); // inferred: nonzero if the item can be sold
 extern "C" int fn_8021150C(int code);           // inferred: index of an item code in the bag
 extern "C" int fn_8011728C(int kind, ItemParamEntry_unk* item); // inferred: the shop of kind `kind` deals the item
 extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
@@ -935,7 +934,7 @@ void ShopBase::fn_80581FD8() {
                 entry.m48 = 1;
                 entry.m4C = -1;
                 entry.m04 = fn_80584DD8(fn_80211480(entry.m00), 1, 1.0f, b, c);
-                entry.m50 = fn_80211648(item);
+                entry.m50 = item->fn_80211648();
                 entry.m54 = (int)item;
                 entry.m58 = fn_8021150C(entry.m00);
                 new (&mEntries5C[m32FC]) ShopEntry5C_unk(entry);

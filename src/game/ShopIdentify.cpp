@@ -56,7 +56,6 @@ inline ShopLayout_unk* CreateLayout_unk(atn::Task* parent, const char* path) {
 }
 
 extern "C" ItemParamEntry_unk* fn_80211480(int id);
-extern "C" int fn_80211648(ItemParamEntry_unk* item); // inferred: nonzero if the item can be sold
 extern "C" WeaponParamEntry_unk* fn_80206C50(int id);
 // inferred: wide literals of this file kept in .sdata (L"", L"1", L"WEAPON")
 extern "C" const wchar_t lbl_8087E690[2];
@@ -374,7 +373,7 @@ void ShopIdentify::fn_805895B4() {
         int error;
         if (entry->mDone != 0) {
             ItemParamEntry_unk* item = fn_80211480(entry->mItem);
-            if (item != 0 && fn_80211648(item) == 0) {
+            if (item != 0 && item->fn_80211648() == 0) {
                 error = 3;
             } else if ((Inventory::instance_)->fn_804444E8(entry->mItem) <= 0) {
                 error = 16;
@@ -481,7 +480,7 @@ void ShopIdentify::fn_80589AF4() {
                 mList[i]->SetText_unk("price", lbl_8087E690);
                 mList[i]->SetText_unk("num", lbl_8087E690 + 1);
                 icon = (Inventory::instance_)->fn_80444BE8(item);
-                if (fn_80211648(item) == 0 || (Inventory::instance_)->fn_804444E8(entry->mItem) <= 0) {
+                if (item->fn_80211648() == 0 || (Inventory::instance_)->fn_804444E8(entry->mItem) <= 0) {
                     mList[i]->SetColor_unk("itemCol", 128.0f, 128.0f, 128.0f);
                 }
             } else {
@@ -510,7 +509,7 @@ void ShopIdentify::fn_80589DE0(ShopIdentifyEntry_unk* entry, int help) {
     mContent->mFlags &= ~4;
     ((atn::D2A_Task*)mContent)->SetNumber_unk("myMoney", Inventory::instance_->mMoney, 0);
     ItemParamEntry_unk* item = fn_80211480(entry->mItem);
-    if (entry->mDone == 0 || (item != 0 && fn_80211648(item) == 0)) {
+    if (entry->mDone == 0 || (item != 0 && item->fn_80211648() == 0)) {
         SetPaneFloat_unk(&mContent->mData.m10, "showSell", 0.0f);
     } else {
         SetPaneFloat_unk(&mContent->mData.m10, "showSell", 1.0f);

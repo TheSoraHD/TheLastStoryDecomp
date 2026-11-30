@@ -26,7 +26,6 @@ extern "C" atn::SoundRef fn_80117228(int id);                // inferred: plays 
 extern "C" void fn_804A4494(int* cursor, int* top, int count, int page, int a, int b); // inferred: moves a list cursor
 extern "C" const wchar_t* fn_80116FC0(int a, int id);       // inferred: message text
 extern "C" GameConfig_unk* lbl_8087F0A8;
-extern "C" bool fn_8021175C(ItemParamEntry_unk* item); // inferred: the item has no count (key items)
 // inferred: creates a d2anime task (atn/D2A_Task.h declares it with the D2A_Task type; not included: its
 // D2A_Data.h gives a warning)
 extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop);
@@ -540,7 +539,7 @@ void NewCampPartsItem::fn_8051B164() {
             if (item != 0) {
                 int icon;
                 if (entry->m08 != 0) {
-                    if (fn_8021175C(item)) {
+                    if (item->fn_8021175C()) {
                         task->SetText_unk("num", L"--");
                     } else {
                         task->SetNumber_unk("num", (Inventory::instance_)->fn_804444E8(item->mId), 0);

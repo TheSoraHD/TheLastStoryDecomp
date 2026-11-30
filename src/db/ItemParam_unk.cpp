@@ -245,7 +245,8 @@ ItemParamEntry_unk::ItemParamEntry_unk()
 }
 
 // inferred: whether the item can be sold
-extern "C" bool fn_80211648(const ItemParamEntry_unk* entry) {
+bool ItemParamEntry_unk::fn_80211648() const {
+    const ItemParamEntry_unk* entry = this;
     if (entry->mBC == 0 || entry->mBC == 8) {
         return false;
     }
@@ -266,14 +267,16 @@ extern "C" bool fn_80211648(const ItemParamEntry_unk* entry) {
     return true;
 }
 
-extern "C" int fn_80211734(ItemParamEntry_unk* entry) {
+int ItemParamEntry_unk::fn_80211734() {
+    ItemParamEntry_unk* entry = this;
     if (entry->mBC == 0) {
         return true;
     }
     return entry->mId == 101;
 }
 
-extern "C" bool fn_8021175C(ItemParamEntry_unk* entry) {
+bool ItemParamEntry_unk::fn_8021175C() {
+    ItemParamEntry_unk* entry = this;
     return entry->mId == 101;
 }
 
