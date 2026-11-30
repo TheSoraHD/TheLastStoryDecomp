@@ -1,4 +1,5 @@
 #include "atn/D2A_Data.h"
+#include "atn/D2A_MessageTable_unk.h"
 #include "atn/Memory.h"
 #include "std/vector.h"
 #include "std/string_members.h"
@@ -10,7 +11,6 @@
 
 struct D2A_MessageTable_unk;
 // inferred: text of an id from the table of texts (atn/D2A_MessageTable_unk.cpp)
-extern "C" int fn_801F3E20(D2A_MessageTable_unk* table, std::basic_string<wchar_t>* out, unsigned int id);
 // inferred: functions of the layout and the elements (automatic names)
 extern "C" void fn_801FE090(atn::D2A_Layout_unk* layout, void* header);
 extern "C" void fn_801ED910(atn::D2A_Common* child, atn::D2A_Common* parent);
@@ -393,7 +393,7 @@ extern "C" int fn_801FFA04(const char* file, int size, D2A_Data* d2a, D2A_Messag
                         } else {
                             textId = text->data()[1];
                         }
-                        fn_801F3E20(table, text, textId);
+                        table->fn_801F3E20(text, textId);
                     }
                 }
             }

@@ -1,4 +1,5 @@
 #include "db/ItemParam_unk.h"
+#include "atn/D2A_MessageTable_unk.h"
 // inferred file name (splits-auto): shared menu helpers (texts of the message manager, system sounds,
 // item category table, colors). The real name is unknown.
 #include "std/string.h"
@@ -10,7 +11,6 @@ extern "C" void* memset(void* dst, int c, unsigned long n);
 
 // inferred: text table of the d2anime manager (lbl_8087F138)
 struct MenuMsg_unk;
-extern "C" void fn_801F3E20(void* msg, std::basic_string<wchar_t>* out, int id); // inferred: text by id
 extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text
 #include "atn/TextTable_unk.h"
 extern "C" int fn_800DD3FC(wchar_t* dst, const wchar_t* fmt, ...); // inferred: swprintf
@@ -76,9 +76,9 @@ extern "C" const wchar_t* fn_80116EB8(const MenuTextRef_unk* ref) {
 extern "C" const wchar_t* fn_80116FC0(int kind, int id) {
     lbl_807C78E4 = L"";
     if (kind == 0) {
-        void* msg = &lbl_8087F138->mTexts;
+        D2A_MessageTable_unk* msg = &lbl_8087F138->mTexts;
         if (msg != 0) {
-            fn_801F3E20(msg, &lbl_807C78E4, id);
+            msg->fn_801F3E20(&lbl_807C78E4, id);
         }
         return lbl_807C78E4.c_str();
     }
