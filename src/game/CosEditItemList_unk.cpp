@@ -860,13 +860,6 @@ void CosEditProtector::fn_801D94D0() {
 
 extern "C" int fn_80219544(int member); // inferred: character id of a party member
 
-// inferred: equipment data (only the kind and the name are read)
-struct CosEditEquip_unk {
-    unsigned char m00[0x78];
-    int mKind;            // 0x78: inferred: 1 and 3 use the second slot
-    unsigned char m7C[0x80 - 0x7C];
-    const wchar_t* mName; // 0x80
-};
 extern "C" void fn_8044441C(Inventory* inv, int id, int num); // inferred: removes items
 
 // inferred: equips the equipment entry on the member (a: puts the old one back in the inventory, b:
@@ -878,7 +871,7 @@ int CosEditProtector::fn_801DC42C(int member, CharaTask* chara, CosEditItem_unk*
     if (e != 0 && e->mIndex >= 0) {
         Inventory::Equip_unk* equip = &Inventory::instance_->mEquip[member];
         int slot = 0;
-        int kind = ((CosEditEquip_unk*)e->mItem)->mKind;
+        int kind = ((EquipParamEntry_unk*)e->mItem)->mKind;
         if (kind == 1 || kind == 3) {
             slot = 1;
         }
@@ -1627,7 +1620,7 @@ void CosEditProtector::fn_801E6714() {
         if (index >= 0 && index < (int)mB34[m1E4].size()) {
             CosEditItem_unk* e = &mB34[m1E4][index];
             int sub = 0;
-            int kind = ((CosEditEquip_unk*)e->mItem)->mKind;
+            int kind = ((EquipParamEntry_unk*)e->mItem)->mKind;
             if (kind == 1 || kind == 3) {
                 sub = 1;
             }
@@ -1638,7 +1631,7 @@ void CosEditProtector::fn_801E6714() {
             if (data != 0) {
                 task->SetText_unk("item01", data->mName);
             } else if (e->mItem != 0) {
-                task->SetText_unk("item01", ((CosEditEquip_unk*)e->mItem)->mName);
+                task->SetText_unk("item01", ((EquipParamEntry_unk*)e->mItem)->mName);
             }
             SetListUV_unk("iconUv01", task, uv);
             if (e->mOwner >= 0) {
