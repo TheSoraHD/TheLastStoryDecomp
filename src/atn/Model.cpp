@@ -119,11 +119,6 @@ inline int RenderManager::GetPass_unk() const {
 extern "C" void fn_800D58A4(Texture_unk* tex); // inferred: releases a texture
 } // namespace atn
 
-// inferred: owner of a loading texture (method of atn::Texture_unk named after its first user; see
-// game/LibraryTask.cpp)
-struct GimmickUvOwner_unk {
-    int fn_800D59B8(); // inferred: nonzero while loading
-};
 
 MaterialSet_unk::~MaterialSet_unk() {
     for (unsigned int i = 0; i < mMaterials.size(); i++) {
@@ -145,7 +140,7 @@ void MaterialSet_unk::fn_80089AD4() {
 // inferred: the texture has an image or finished loading
 inline int IsTextureReady_unk(atn::Texture_unk* tex) {
     int ready = 0;
-    if (tex->mImage != 0 || (((GimmickUvOwner_unk*)tex)->fn_800D59B8() == 0 && tex->m20.fn_80473EFC() == 3)) {
+    if (tex->mImage != 0 || (((atn::Texture*)tex)->fn_800D59B8() == 0 && tex->m20.fn_80473EFC() == 3)) {
         ready = 1;
     }
     return ready;
@@ -491,7 +486,7 @@ int ModelBase::fn_8008B140() {
         for (unsigned int i = 0; i < m104.mMaterials.size(); i++) {
             for (int j = 0; j < m104.mMaterials.mData[i]->m4A; j++) {
                 Texture_unk* tex = m104.mMaterials.mData[i]->m0C[j].mTexture;
-                if (tex != 0 && ((GimmickUvOwner_unk*)tex)->fn_800D59B8()) {
+                if (tex != 0 && ((atn::Texture*)tex)->fn_800D59B8()) {
                     loading = 1;
                 }
             }

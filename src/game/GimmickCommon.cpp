@@ -592,14 +592,14 @@ void GimmickCommon::vf70(int state) {
     }
 }
 
-void GimmickCommon::fn_803EDB0C(GimmickUvOwner_unk* owner, GimmickUvTable_unk* table) {
+void GimmickCommon::fn_803EDB0C(atn::Texture* owner, GimmickUvTable_unk* table) {
     mA8 = owner;
     mAC = table;
 }
 
-static inline int __IsReady_unk(GimmickUvOwner_unk* owner) {
+static inline int __IsReady_unk(atn::Texture* owner) {
     int ready = 0;
-    if (owner->m28 != 0 || (owner->fn_800D59B8() == 0 && owner->mLoader.fn_80473EFC() == 3)) {
+    if (owner->mImage != 0 || (owner->fn_800D59B8() == 0 && owner->m20.fn_80473EFC() == 3)) {
         ready = 1;
     }
     return ready;

@@ -26,12 +26,6 @@ union LensWGPipe_unk {
 };
 #define GXWGFifo (*(volatile LensWGPipe_unk*)0xCC008000)
 
-// inferred: loads a texture by name (atn::Texture_unk member, automatic name)
-// inferred: nonzero while a texture is loading. The symbol is named after its first known user
-// (game/GimmickCommon.h); it is an atn::Texture_unk member.
-struct GimmickUvOwner_unk {
-    int fn_800D59B8();
-};
 
 // inferred: debug menu entries
 extern "C" void fn_800874C8(void* group, const char* name, int* value, int arg3, int max, int step, void* func,
@@ -145,7 +139,7 @@ LensFlare::~LensFlare() {}
 int LensFlare::fn_800774D4() {
     int loading = 0;
     for (int i = 0; i < 6; i++) {
-        loading |= ((GimmickUvOwner_unk*)&m20[i])->fn_800D59B8();
+        loading |= ((atn::Texture*)&m20[i])->fn_800D59B8();
     }
     return loading;
 }

@@ -145,15 +145,15 @@ int MapPartsLocatorSet::vf0C() {
         fn_8049B1F0();
         mLoader.fn_80473F88();
     }
-    // inferred: the texture is seen through the declarations of GimmickUvOwner_unk
-    if (((GimmickUvOwner_unk*)&mTexture)->fn_800D59B8()) {
+    // inferred: the texture is seen through the declarations of atn::Texture
+    if (((atn::Texture*)&mTexture)->fn_800D59B8()) {
         return 0;
     }
     if (!mHasMerged && !mLinked) {
         mLinked = 1;
         int ok = 0;
         if (mTexture.mImage != 0 ||
-            (!((GimmickUvOwner_unk*)&mTexture)->fn_800D59B8() && mTexture.m20.fn_80473EFC() == 3)) {
+            (!((atn::Texture*)&mTexture)->fn_800D59B8() && mTexture.m20.fn_80473EFC() == 3)) {
             ok = 1;
         }
         if (ok) {

@@ -40,10 +40,6 @@ extern "C" void fn_8006F420(void* font, char* out, const wchar_t* in, int size);
 // inferred: word wrap of a text
 extern "C" std::basic_string<wchar_t> fn_800DFB40(const wchar_t* text, float width, float size, float f3, int a,
                                                    int b, int c, int d);
-// inferred: the same function is named as a member of GimmickUvOwner_unk elsewhere
-struct GimmickUvOwner_unk {
-    int fn_800D59B8(); // inferred: nonzero while loading
-};
 
 // inferred: event flags of the field
 extern "C" GameTask* lbl_8087F430;
@@ -383,7 +379,7 @@ int BookTask::vf0C() {
         mLoad = 1;
     } else if (mLoad == 1) {
         for (unsigned int i = 0; i < mPages.mSize; i++) {
-            if (((GimmickUvOwner_unk*)&mPages.mData[i].mPicture)->fn_800D59B8()) {
+            if (((atn::Texture*)&mPages.mData[i].mPicture)->fn_800D59B8()) {
                 return 0;
             }
         }

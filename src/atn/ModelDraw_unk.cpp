@@ -296,7 +296,7 @@ static int sMipLoaded_unk = 0; // inferred: the mip test textures are loaded
 // inferred: is the texture loaded (inline of the texture class)
 static inline int TexReady_unk(atn::Texture_unk* t) {
     return t->mImage != 0 ||
-           (((GimmickUvOwner_unk*)t)->fn_800D59B8() == 0 && t->m20.fn_80473EFC() == 3);
+           (((atn::Texture*)t)->fn_800D59B8() == 0 && t->m20.fn_80473EFC() == 3);
 }
 
 // inferred: texture matrix of a UV transform

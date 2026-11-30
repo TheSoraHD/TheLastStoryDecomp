@@ -32,10 +32,6 @@ class Font_unk; // inferred: the font of the texts (atn/Font_unk.h)
 extern "C" atn::Font_unk* lbl_8087EEC8;
 extern "C" float fn_8006F17C(atn::Font_unk* mgr, wchar_t c, int arg, int font, float size); // inferred: char width
 
-// inferred: the texture loader of game/GimmickCommon.h (nonzero while loading)
-struct GimmickUvOwner_unk {
-    int fn_800D59B8();
-};
 
 extern "C" void fn_801F35B4(D2A_MessageTable_unk* table, const char* path, int wait);
 extern "C" int fn_801F362C(D2A_MessageTable_unk* table);
@@ -316,7 +312,7 @@ int D2A_Manager::vf0C() {
     int done = 1;
     for (int i = 0; i < 3; i++) {
         for (int j = 0; j < 2; j++) {
-            if (((GimmickUvOwner_unk*)&mTextures[i][j])->fn_800D59B8() != 0) {
+            if (((atn::Texture*)&mTextures[i][j])->fn_800D59B8() != 0) {
                 done = 0;
             }
         }

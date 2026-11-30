@@ -217,7 +217,7 @@ extern "C" int fn_8007B078(const char* name) {
 
 // inferred: the texture is usable (as in atn/ModelDraw_unk.cpp)
 static inline bool TexReady_unk(atn::Texture_unk* tex) {
-    return tex->mImage != 0 || (((GimmickUvOwner_unk*)tex)->fn_800D59B8() == 0 && tex->m20.fn_80473EFC() == 3);
+    return tex->mImage != 0 || (((atn::Texture*)tex)->fn_800D59B8() == 0 && tex->m20.fn_80473EFC() == 3);
 }
 
 void TexStage_unk::fn_8007B100() {

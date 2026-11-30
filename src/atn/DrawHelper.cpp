@@ -22,10 +22,6 @@ struct MemoryMode_unk {
     ~MemoryMode_unk();
 };
 
-// inferred: the same function is named as a member of GimmickUvOwner_unk elsewhere (texture class)
-struct GimmickUvOwner_unk {
-    int fn_800D59B8(); // inferred: nonzero while loading
-};
 
 
 extern "C" int lbl_8087D72C;
@@ -291,7 +287,7 @@ inline Vector3 DrawTransform_unk(const Matrix3x4& m, const Vector3& v) {
 inline bool DrawTexReady_unk(Texture_unk* tex) {
     bool ready = false;
     if (tex->mImage != 0 ||
-        (((GimmickUvOwner_unk*)tex)->fn_800D59B8() == 0 && ((LoadHandle*)&tex->m20)->fn_80473EFC() == 3)) {
+        (((atn::Texture*)tex)->fn_800D59B8() == 0 && ((LoadHandle*)&tex->m20)->fn_80473EFC() == 3)) {
         ready = true;
     }
     return ready;

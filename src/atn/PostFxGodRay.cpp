@@ -22,10 +22,6 @@ extern "C" void PSMTXTranspose(const Mtx src, Mtx dst);
 extern "C" unsigned int PSMTXInverse(const Mtx src, Mtx inv);
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 
-// inferred: texture class seen as another owner elsewhere (see gmk/AutomaticDoor.cpp)
-struct GimmickUvOwner_unk {
-    int fn_800D59B8(); // inferred: nonzero while loading
-};
 extern "C" void fn_800D594C(atn::Texture_unk* tex, const char* path); // inferred: loads a texture file
 
 
@@ -83,7 +79,7 @@ inline void NormalizeIndMtx_unk(float m[2][3], int& exp) {
 // inferred: the texture is ready (name invented)
 inline bool IsLoaded_unk(Texture_unk& tex) {
     return tex.mImage != 0 ||
-           (((GimmickUvOwner_unk*)&tex)->fn_800D59B8() == 0 && ((LoadHandle*)&tex.m20)->fn_80473EFC() == 3);
+           (((atn::Texture*)&tex)->fn_800D59B8() == 0 && ((LoadHandle*)&tex.m20)->fn_80473EFC() == 3);
 }
 
 // inferred: one radial blur pass of src into dst around (cx, cy)
