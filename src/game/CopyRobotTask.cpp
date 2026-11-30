@@ -1,4 +1,5 @@
 #include "db/CharaIdTable_unk.h"
+#include "atn/LH_MotionSet.h"
 #include "atn/EffectManager.h"
 #include "game/GameConfig_unk.h"
 #include "game/CopyRobotTask.h"
@@ -11,7 +12,6 @@
 
 extern "C" CharaIdEntry_unk* fn_8020924C(int id);
 extern "C" void fn_8006AD24(std::string& path, const std::string& ext); // inferred: adds an extension
-extern "C" void fn_804776F4(atn::LH_MotionSet* set, atn::Model* model);    // inferred: applies the motions
 
 extern "C" int fn_80219544(int member); // inferred: character id of a party member
 
@@ -84,7 +84,7 @@ int CopyRobotTask::vf0C() {
         ready = 0;
     }
     if (ready != 0) {
-        fn_804776F4(&m14D4, &mMotion);
+        m14D4.fn_804776F4(&mMotion);
         return 1;
     }
     return 0;

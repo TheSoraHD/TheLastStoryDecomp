@@ -1,4 +1,5 @@
 #include "atn/D2A_Message.h"
+#include "atn/D2A_Manager.h"
 #include "std/string_members.h"
 #include "std/vector.h"
 #include "atn/DrawHelper.h"
@@ -24,7 +25,6 @@ namespace atn {
 class D2A_Manager;
 }
 extern "C" atn::D2A_Manager* lbl_8087F138;
-extern "C" void fn_801F10E0(atn::D2A_Manager* icons, int icon, D2A_IconRect_unk* rect, float alpha);
 extern "C" float fn_801F1E7C(int icon, float size); // inferred: width of an icon
 
 namespace atn {
@@ -169,7 +169,7 @@ void D2A_Message::vf18() {
                 iconRect.h = rect.h;
                 iconRect.z = rect.z;
                 iconRect.x = x;
-                fn_801F10E0(lbl_8087F138, piece->mIcon, &iconRect, 255.0f * color.a);
+                lbl_8087F138->fn_801F10E0(piece->mIcon, &iconRect, 255.0f * color.a);
                 x += fn_801F1E7C(piece->mIcon, rect.w);
             }
         }

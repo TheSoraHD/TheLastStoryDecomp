@@ -1,4 +1,5 @@
 #include "db/CharaIdTable_unk.h"
+#include "atn/LH_MotionSet.h"
 #include "gmk/Ocean.h"
 #include "db/ItemParam_unk.h"
 #include "atn/LH_Motion.h"
@@ -435,7 +436,6 @@ extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
 extern "C" int fn_802180A8(const char* name); // inferred: motion name to id
 extern "C" int fn_8020EE8C(const char* name); // inferred: equipment slot by name
-extern "C" void fn_804776F4(atn::LH_MotionSet* set, atn::Model* model); // inferred: applies the motions
 // inferred: node callback of a model (the functor manager of the original uses the default allocator of
 // boost::function3, std::allocator<function_base>)
 typedef boost::function<void(atn::Matrix3x4*, const atn::NodeChunk&, const atn::ModelNodeCallbackContext&),
@@ -532,9 +532,9 @@ int CharaTask::fn_8013655C() {
         if (loading) {
             break;
         }
-        fn_804776F4(&m8C, &mMotion);
+        m8C.fn_804776F4(&mMotion);
         if ((m54C & 0x4000) != 0x4000) {
-            fn_804776F4(&m98, &mMotion);
+            m98.fn_804776F4(&mMotion);
         }
         if (mType == 0 || lbl_8087FA20 == 0) {
             CreateCamera_unk(&mMotion);

@@ -118,11 +118,11 @@ void LH_MotionSet::vf0C(const char* path) {
 } // namespace atn
 
 // inferred: as LH_MotionSet::vf0C but always loads a new copy (not shared) and marks it
-extern "C" void fn_80477694(atn::LH_MotionSet* set, const char* path) {
-    set->fn_80473F88();
-    set->mCore = lbl_8087F518->Get_unk<atn::LoadMotionSet>(path, 0);
-    ((atn::LoadMotionSet*)set->mCore)->mCallback = (MotionSetCallback_unk)set->mCallback;
-    ((atn::LoadMotionSet*)set->mCore)->m70 = 1;
+void atn::LH_MotionSet::fn_80477694(const char* path) {
+    this->fn_80473F88();
+    this->mCore = lbl_8087F518->Get_unk<atn::LoadMotionSet>(path, 0);
+    ((atn::LoadMotionSet*)this->mCore)->mCallback = (MotionSetCallback_unk)this->mCallback;
+    ((atn::LoadMotionSet*)this->mCore)->m70 = 1;
 }
 
 // inferred: loop over the entries in an inline (gives the counter/offset registers of the original);
@@ -134,8 +134,8 @@ inline void ApplyMotions_unk(atn::LoadMotionSet* core, atn::Model* model) {
 }
 
 // inferred: gives every motion of the set to `model`
-extern "C" void fn_804776F4(atn::LH_MotionSet* set, atn::Model* model) {
-    atn::LoadMotionSet* core = (atn::LoadMotionSet*)set->mCore;
+void atn::LH_MotionSet::fn_804776F4(atn::Model* model) {
+    atn::LoadMotionSet* core = (atn::LoadMotionSet*)this->mCore;
     if (core != 0) {
         ApplyMotions_unk(core, model);
     }

@@ -299,14 +299,14 @@ void D2A_Manager::vf14() {}
 } // namespace atn
 
 // inferred: window texture `index` (0 or 1) of the frame style `id` (0 to 2)
-extern "C" atn::Texture_unk* fn_801F1098(atn::D2A_Manager* manager, int id, int index) {
+atn::Texture_unk* atn::D2A_Manager::fn_801F1098(int id, int index) {
     if (0 > id || id >= 3) {
         return 0;
     }
     if (0 > index || index >= 2) {
         return 0;
     }
-    return &manager->mTextures[id][index];
+    return &this->mTextures[id][index];
 }
 
 inline void SetIconParamA_unk(void* layout, const char* name, int index, float value) {
@@ -327,27 +327,27 @@ inline void SetIconUV_unk(atn::D2A_Task* task, const char* name, const D2A_IconU
 // the icon definition in the second uv call; tried layout/task inline parameters, local copies
 // and by-value uv parameters
 // inferred: draws the icon `icon` in `rect` with the alpha `alpha`
-extern "C" void fn_801F10E0(atn::D2A_Manager* manager, int icon, const D2A_IconRect_unk* rect, float alpha) {
+void atn::D2A_Manager::fn_801F10E0(int icon, const D2A_IconRect_unk* rect, float alpha) {
     int task = sIconDefs[icon].mTask;
     if (task == 8 && fn_800A58D0(lbl_8087EF70, 0) != 0) {
         task = 9;
     }
-    if (0 <= icon && icon < 0x60 && 0 <= task && task < 10 && manager->mIcons[task] != 0) {
-        SetIconParamA_unk(&manager->mIcons[task]->mData.m10, "BasePos", 0, rect->x);
-        SetIconParamA_unk(&manager->mIcons[task]->mData.m10, "BasePos", 1, rect->y - rect->h * sIconDefs[icon].mOffsetY);
-        SetIconParamA_unk(&manager->mIcons[task]->mData.m10, "BasePos", 2, rect->w * sIconDefs[icon].mScaleY);
-        SetIconParamA_unk(&manager->mIcons[task]->mData.m10, "BasePos", 3, rect->h * sIconDefs[icon].mScaleH);
-        SetIconParamA_unk(&manager->mIcons[task]->mData.m10, "BasePos", 4, rect->z);
-        SetIconParamC_unk(&manager->mIcons[task]->mData.m10, "BaseCol", 0, alpha);
-        SetIconFloat_unk(&manager->mIcons[task]->mData.m10, "BaseRot", sIconDefs[icon].mRot);
+    if (0 <= icon && icon < 0x60 && 0 <= task && task < 10 && this->mIcons[task] != 0) {
+        SetIconParamA_unk(&this->mIcons[task]->mData.m10, "BasePos", 0, rect->x);
+        SetIconParamA_unk(&this->mIcons[task]->mData.m10, "BasePos", 1, rect->y - rect->h * sIconDefs[icon].mOffsetY);
+        SetIconParamA_unk(&this->mIcons[task]->mData.m10, "BasePos", 2, rect->w * sIconDefs[icon].mScaleY);
+        SetIconParamA_unk(&this->mIcons[task]->mData.m10, "BasePos", 3, rect->h * sIconDefs[icon].mScaleH);
+        SetIconParamA_unk(&this->mIcons[task]->mData.m10, "BasePos", 4, rect->z);
+        SetIconParamC_unk(&this->mIcons[task]->mData.m10, "BaseCol", 0, alpha);
+        SetIconFloat_unk(&this->mIcons[task]->mData.m10, "BaseRot", sIconDefs[icon].mRot);
         if (fn_800A58D0(lbl_8087EF70, 0) == 0) {
-            manager->mIcons[task]->SetParam2_unk("iconUv", sIconUVs[sIconDefs[icon].mUv].mUv);
-            manager->mIcons[task]->SetParam2_unk("iconUvMask", sIconUVs[sIconDefs[icon].mUv].mMask);
+            this->mIcons[task]->SetParam2_unk("iconUv", sIconUVs[sIconDefs[icon].mUv].mUv);
+            this->mIcons[task]->SetParam2_unk("iconUvMask", sIconUVs[sIconDefs[icon].mUv].mMask);
         } else {
-            manager->mIcons[task]->SetParam2_unk("iconUv", sIconUVs[sIconDefs[icon].mUvClassic].mUv);
-            manager->mIcons[task]->SetParam2_unk("iconUvMask", sIconUVs[sIconDefs[icon].mUvClassic].mMask);
+            this->mIcons[task]->SetParam2_unk("iconUv", sIconUVs[sIconDefs[icon].mUvClassic].mUv);
+            this->mIcons[task]->SetParam2_unk("iconUvMask", sIconUVs[sIconDefs[icon].mUvClassic].mMask);
         }
-        fn_801F465C(manager->mIcons[task], 0);
+        fn_801F465C(this->mIcons[task], 0);
     }
 }
 

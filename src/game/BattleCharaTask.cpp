@@ -1,4 +1,5 @@
 #include "Event/Manager.h"
+#include "atn/LH_MotionSet.h"
 #include "atn/ColliManager_unk.h"
 #include "db/HateParam_unk.h"
 #include "game/PopupTask.h"
@@ -51,7 +52,6 @@
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" GameTask* lbl_8087F430;
-extern "C" void fn_804776F4(atn::LH_MotionSet* set, atn::Model* model); // inferred: applies the motions
 // inferred: effect manager (lbl_8087F048, as in game/CharaTask.cpp)
 extern "C" BattleTask* lbl_8087F048;
 // inferred: colour as four floats (as in game/CharaTask.cpp)
@@ -115,7 +115,6 @@ extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" int atoi(const char* s);
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" bool* fn_802185F4(); // inferred: motions in use
-extern "C" void fn_80477694(atn::LH_MotionSet* set, const char* path);
 extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes the task
 // inferred: multiplayer session (lbl_8087F610)
 namespace MP {
@@ -2774,7 +2773,7 @@ void BattleCharaTask::fn_800EBD00(int mode, int prev) {
                 mMotion.fn_80097A20(i);
             }
         }
-        fn_80477694(&m8C, "/database/chara/motion/na000_00.mchr");
+        m8C.fn_80477694("/database/chara/motion/na000_00.mchr");
         mAC = 2;
     }
 }
@@ -2787,9 +2786,9 @@ int BattleCharaTask::fn_800EBE84() {
         if (m8C.fn_80473F50()) {
             return 1;
         }
-        fn_804776F4(&m8C, &mMotion);
+        m8C.fn_804776F4(&mMotion);
         if ((m54C & 0x4000) != 0x4000) {
-            fn_804776F4(&m98, &mMotion);
+            m98.fn_804776F4(&mMotion);
         }
         mAC = 3;
     }
