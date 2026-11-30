@@ -302,10 +302,6 @@ extern "C" float fn_8029F3AC(CharaStatus* status);
 extern "C" inline void fn_80265804(CharaStatus* status, float rate) {
     status->m2FC = rate;
 }
-struct MapHolder_unk {
-    unsigned char m00[0x64];
-    MapTask* m64;
-};
 extern "C" void fn_80354110(EnemyTask* enemy); // inferred: EnemyQuarkStand member of another queue
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
