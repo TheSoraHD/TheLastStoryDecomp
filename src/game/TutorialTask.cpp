@@ -163,7 +163,6 @@ inline atn::D2A_DrawRect GetPaneRect_unk(atn::D2A_Task* layout, const char* name
     return layout->fn_801F4E8C(fn_800DC6B4(name));
 }
 
-extern "C" int fn_801231B8(SetConfig* config); // inferred: inline, defined below (weak copy)
 
 // inferred: pos.z read into a local before the Vector2 store (load order of the original)
 void TutorialTask::fn_805BA934() {
@@ -171,7 +170,7 @@ void TutorialTask::fn_805BA934() {
     m5B4 = 0;
     m5C0 = 0;
     if (mPages[mPage].mType == 1) {
-        m5B4 = fn_801231B8(SetConfig::sInstance) == 0;
+        m5B4 = SetConfig::sInstance->fn_801231B8() == 0;
     }
     mState = 1;
     fn_805BC1C0();
@@ -240,15 +239,12 @@ inline MenuCommonTask* GetMenuCommon_unk() { // inferred: weak copy 0x805BB58C
 inline SetConfig* GetSetConfig_unk() {
     return SetConfig::sInstance;
 }
-struct TutorialAttack_unk {
-    int m00;
-    int m04; // inferred: SetConfig::mAttackType
-};
-extern "C" inline TutorialAttack_unk* fn_80122280(SetConfig* config) {
-    return (TutorialAttack_unk*)&config->m24;
+// inferred: inline here (defined out of line in game/PlayerInput_unk.cpp; the first call above is a bl)
+inline SetConfigControl_unk* SetConfig::fn_80122280() {
+    return &mControl;
 }
-extern "C" inline int fn_801231B8(SetConfig* config) {
-    return config->mAttackType == 0;
+inline int SetConfig::fn_801231B8() {
+    return mControl.mAttackType == 0;
 }
 extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 extern "C" void PSMTXConcat(const Mtx a, const Mtx b, Mtx ab);
@@ -379,12 +375,12 @@ void TutorialTask::vf10() {
             if (end) {
                 if (mPages[mPage].mType == 1) {
                     if (fn_800F52F8()->fn_80116BAC()->fn_801231D0(0x25)) {
-                        fn_80122280(GetSetConfig_unk())->m04 = 0;
+                        GetSetConfig_unk()->fn_80122280()->mAttackType = 0;
                     }
                     if (fn_800F52F8()->fn_80116BAC()->fn_801231D0(0x26)) {
-                        fn_80122280(GetSetConfig_unk())->m04 = 1;
+                        GetSetConfig_unk()->fn_80122280()->mAttackType = 1;
                     }
-                    m5B4 = fn_801231B8(GetSetConfig_unk()) == 0;
+                    m5B4 = GetSetConfig_unk()->fn_801231B8() == 0;
                 }
                 int next = 0;
                 if (page->mVideo != 0) {
@@ -692,7 +688,7 @@ int TutorialPopup::vf0C() {
             }
         }
         mLine = 0;
-        if (mLines[mLine].mType == 2 && SetConfig::sInstance->mAttackType != 0) {
+        if (mLines[mLine].mType == 2 && SetConfig::sInstance->mControl.mAttackType != 0) {
             mLine = 1;
         }
         mLines[mLine].mLayout->mFlags &= ~4;

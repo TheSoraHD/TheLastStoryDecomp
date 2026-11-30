@@ -538,7 +538,7 @@ inline bool IsHeld_unk(Sequence* seq) {
 // fade out, 3 end; vf08 while it spans the step); at the end of the cut it goes to the next one
 void Sequence::fn_80550254() {
     mPadCamera_unk = 1;
-    if (SetConfig::sInstance != 0 && SetConfig::sInstance->mEventCameraControl == 0) {
+    if (SetConfig::sInstance != 0 && SetConfig::sInstance->mDialog.mEventCameraControl == 0) {
         mPadCamera_unk = 0;
     }
     if (IsHeld_unk(this)) {

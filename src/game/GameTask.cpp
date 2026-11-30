@@ -435,7 +435,7 @@ GameTask::GameTask(atn::Task* parent, const Option& option)
     mGlobalFlags[0] = 1;
     mGlobalFlags[44] = 1;
     lbl_8087F0A8->mCurrentLevel = 1;
-    SetConfig::sInstance->mShowTutorial = 1;
+    SetConfig::sInstance->mDialog.mShowTutorial = 1;
     if (lbl_8087F0A8->m194 != 0) {
         mGlobalFlags[290] = 1;
     }
@@ -1772,7 +1772,7 @@ void GameTask::vf10() {
         if (lbl_8087F540->m70 != 0 && lbl_8087F540->m70->m194 == 10) {
             m5650++;
         }
-        if ((m5650 > 90 || config->mEventSkipType == 2) && lbl_8087F540->m70 != 0 &&
+        if ((m5650 > 90 || config->mDialog.mEventSkipType == 2) && lbl_8087F540->m70 != 0 &&
             !(lbl_8087F0A8->m194 != 0 && lbl_8087F540->m70->m190 == 0x19D)) {
             int kind = lbl_8087F540->m70->fn_80541210()->mSkip;
             if (kind == 1 || kind == 2) {
@@ -3564,7 +3564,7 @@ void GameTask::fn_80370320(int index, int value, int arg) {
     if ((index >= 0x8C && index <= 0x15E) || (index >= 0x1AE && index <= 0x1E0)) {
         if (old != value && value != 0) {
             TutorialEntry_unk* data = fn_8021F09C(index);
-            if (data != 0 && (SetConfig::sInstance->mShowTutorial != 0 || index == 0x1B3) &&
+            if (data != 0 && (SetConfig::sInstance->mDialog.mShowTutorial != 0 || index == 0x1B3) &&
                 (mGlobalFlags[283] == 0 || (unsigned int)(index - 0x1B8) <= 1)) {
                 if (data->m04 != 0) {
                     fn_80376324(index);

@@ -973,7 +973,7 @@ static inline unsigned int ToByte_unk(float c) {
 // inferred: draws a text of the event (lines separated by "\\n"), outlined or with a shadow
 void Sequence::fn_80541588(const wchar_t* text, float x, float y, int show, int align, unsigned int color,
                            unsigned int flags, float alpha) {
-    if (show == 0 && align == 0 && SetConfig::sInstance->mShowDialog == 0) {
+    if (show == 0 && align == 0 && SetConfig::sInstance->mDialog.mShowDialog == 0) {
         return;
     }
     float width = lbl_8087EEE0->GetWidth_unk();

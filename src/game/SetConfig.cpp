@@ -24,11 +24,11 @@ SetConfig::~SetConfig() {
 }
 
 inline void SetConfig::Init_unk() {
-    m24 = 0;
-    mAttackType = 0;
-    mDiveType = 0;
-    mInTacviewType = 0;
-    mGatheringType = 0;
+    mControl.m00 = 0;
+    mControl.mAttackType = 0;
+    mControl.mDiveType = 0;
+    mControl.mInTacviewType = 0;
+    mControl.mGatheringType = 0;
     memset(m38, 0, sizeof(m38));
     mAttackTurnSpeed = 1.0f;
     mTurnSpeed = 1.0f;
@@ -41,10 +41,10 @@ inline void SetConfig::Init_unk() {
     mDrawEnemyPopup = 1;
     mDrawFriendPopup = 1;
     memset(m68, 0, sizeof(m68));
-    mShowDialog = 1;
-    mShowTutorial = 1;
-    mEventSkipType = 1;
-    mEventCameraControl = 0;
+    mDialog.mShowDialog = 1;
+    mDialog.mShowTutorial = 1;
+    mDialog.mEventSkipType = 1;
+    mDialog.mEventCameraControl = 0;
     memset(m88, 0, sizeof(m88));
     mSound.mSoundType = 1;
     mSound.mBgmVolume = 1.0f;
@@ -96,10 +96,10 @@ void SetConfig::fn_8057E8C4() {
 void SetConfig::fn_8057EAF0() {
     void* root = mMenu.Load("SetConfig");
     void* group = fn_8008937C(root, "Controller");
-    fn_800874C8(group, "AttackType", &mAttackType, 0, 2, 1, 0, 0);
-    fn_800874C8(group, "DiveType", &mDiveType, 0, 2, 1, 0, 0);
-    fn_800874C8(group, "InTacviewType", &mInTacviewType, 0, 2, 1, 0, 0);
-    fn_800874C8(group, "GatheringType", &mGatheringType, 0, 2, 1, 0, 0);
+    fn_800874C8(group, "AttackType", &mControl.mAttackType, 0, 2, 1, 0, 0);
+    fn_800874C8(group, "DiveType", &mControl.mDiveType, 0, 2, 1, 0, 0);
+    fn_800874C8(group, "InTacviewType", &mControl.mInTacviewType, 0, 2, 1, 0, 0);
+    fn_800874C8(group, "GatheringType", &mControl.mGatheringType, 0, 2, 1, 0, 0);
     group = fn_8008937C(root, "Camera");
     fn_8008771C(group, "RollbackSpeed", &mRollbackSpeed, 0.0f, 1.0f, 0.1f, 0, 0);
     fn_8008771C(group, "CameraRotSpeed", &mCameraRotSpeed, 0.0f, 2.0f, 0.1f, 0, 0);
@@ -112,10 +112,10 @@ void SetConfig::fn_8057EAF0() {
     fn_80087994(group, "DrawEnemyPopup", &mDrawEnemyPopup, 0, 0);
     fn_80087994(group, "DrawFriendPopup", &mDrawFriendPopup, 0, 0);
     group = fn_8008937C(root, "EventUI");
-    fn_80087994(group, "ShowDialog", &mShowDialog, 0, 0);
-    fn_80087994(group, "ShowTutorial", &mShowTutorial, 0, 0);
-    fn_800874C8(group, "EventSkipType", &mEventSkipType, 0, 3, 1, 0, 0);
-    fn_80087994(group, "EventCameraControl", &mEventCameraControl, 0, 0);
+    fn_80087994(group, "ShowDialog", &mDialog.mShowDialog, 0, 0);
+    fn_80087994(group, "ShowTutorial", &mDialog.mShowTutorial, 0, 0);
+    fn_800874C8(group, "EventSkipType", &mDialog.mEventSkipType, 0, 3, 1, 0, 0);
+    fn_80087994(group, "EventCameraControl", &mDialog.mEventCameraControl, 0, 0);
     group = fn_8008937C(root, "Sound");
     fn_800874C8(group, "SoundType", &mSound.mSoundType, 0, 3, 1, 0, 0);
     fn_8008771C(group, "BGM Volume", &mSound.mBgmVolume, 0.0f, 1.0f, 0.1f, 0, 0);
@@ -133,11 +133,11 @@ void SetConfig::fn_8057EAF0() {
 
 // inferred: same code as Init_unk; the out-of-line copy reads the BGM volume before the null check
 void SetConfig::fn_8057EF40() {
-    m24 = 0;
-    mAttackType = 0;
-    mDiveType = 0;
-    mInTacviewType = 0;
-    mGatheringType = 0;
+    mControl.m00 = 0;
+    mControl.mAttackType = 0;
+    mControl.mDiveType = 0;
+    mControl.mInTacviewType = 0;
+    mControl.mGatheringType = 0;
     memset(m38, 0, sizeof(m38));
     mAttackTurnSpeed = 1.0f;
     mTurnSpeed = 1.0f;
@@ -150,10 +150,10 @@ void SetConfig::fn_8057EF40() {
     mDrawEnemyPopup = 1;
     mDrawFriendPopup = 1;
     memset(m68, 0, sizeof(m68));
-    mShowDialog = 1;
-    mShowTutorial = 1;
-    mEventSkipType = 1;
-    mEventCameraControl = 0;
+    mDialog.mShowDialog = 1;
+    mDialog.mShowTutorial = 1;
+    mDialog.mEventSkipType = 1;
+    mDialog.mEventCameraControl = 0;
     memset(m88, 0, sizeof(m88));
     mSound.mSoundType = 1;
     mSound.mBgmVolume = 1.0f;

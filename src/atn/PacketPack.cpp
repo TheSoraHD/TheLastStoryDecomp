@@ -1278,7 +1278,7 @@ MP::Manager2::Manager2(atn::Task* parent)
         fn_800874C8(schedule, name, &lbl_80790F78[i], 0, 255, 1, 0, 0);
     }
 
-    SetConfig::sInstance->mShowTutorial = 0;
+    SetConfig::sInstance->mDialog.mShowTutorial = 0;
     m99BC = 0;
     MP::D2AMpMenu::fn_804AE820(this);
     MP::D2AMpMenu::sInstance->fn_800D246C(1);
@@ -1356,7 +1356,7 @@ MP::Manager2::~Manager2() {
     lbl_8087EE90->fn_80049654();
     lbl_8087EE90->fn_8004895C();
     lbl_8087EFE8->fn_800CE368();
-    SetConfig::sInstance->mShowTutorial = 1;
+    SetConfig::sInstance->mDialog.mShowTutorial = 1;
     // inferred: the thread pointer of the wait is reused for the stop (0x804D20B0)
     atn::net::NetThread_unk* thread;
     while ((thread = &lbl_8087F628->mThread)->mRunning == 0) {
@@ -4263,7 +4263,7 @@ extern "C" int fn_804DE884(PPManager2_unk* mgr) {
     mgr->mGame->fn_80370AE4(0xFD, mgr->m598 / 10 % 10);
     mgr->mGame->fn_80370AE4(0xFE, mgr->m598 / 100 % 10);
     mgr->mGame->fn_80370AE4(0xFF, 0);
-    SetConfig::sInstance->mShowTutorial = 0;
+    SetConfig::sInstance->mDialog.mShowTutorial = 0;
     mgr->m60C = 0;
     mgr->m2B80.m00 = 0;
     mgr->m2B80.m04 = 5;
@@ -4954,9 +4954,9 @@ extern "C" void fn_804E4EB0(PPManager2_unk* mgr) {
                         *shown |= 2;
                     }
                     if (lbl_8087F430 != 0) {
-                        SetConfig::sInstance->mShowTutorial = 1;
+                        SetConfig::sInstance->mDialog.mShowTutorial = 1;
                         lbl_8087F430->fn_803750E4(0x1B0);
-                        SetConfig::sInstance->mShowTutorial = 0;
+                        SetConfig::sInstance->mDialog.mShowTutorial = 0;
                     }
                 }
             }
@@ -5028,9 +5028,9 @@ extern "C" void fn_804E4EB0(PPManager2_unk* mgr) {
                             *shown |= 0x20;
                         }
                         if (lbl_8087F430 != 0) {
-                            SetConfig::sInstance->mShowTutorial = 1;
+                            SetConfig::sInstance->mDialog.mShowTutorial = 1;
                             lbl_8087F430->fn_803750E4(0x1BF);
-                            SetConfig::sInstance->mShowTutorial = 0;
+                            SetConfig::sInstance->mDialog.mShowTutorial = 0;
                         }
                     }
                 }
@@ -5221,9 +5221,9 @@ extern "C" void fn_804E5BC4(PPManager2_unk* mgr) {
                     *shown |= 8;
                 }
                 if (lbl_8087F430 != 0) {
-                    SetConfig::sInstance->mShowTutorial = 1;
+                    SetConfig::sInstance->mDialog.mShowTutorial = 1;
                     lbl_8087F430->fn_803750E4(0x1BE);
-                    SetConfig::sInstance->mShowTutorial = 0;
+                    SetConfig::sInstance->mDialog.mShowTutorial = 0;
                 }
             }
             mgr->m9764 = 0;
@@ -5258,11 +5258,11 @@ extern "C" void fn_804E6518(PPManager2_unk* mgr) {
         if (chara != 0 && !chara->mFlag6 && (!chara->mFlag31 || !chara->HasC48_unk())) {
             int message = -1;
             if (fn_800A555C(GetPad_unk(), 0, 0) != 0) {
-                if (SetConfig::sInstance->mInTacviewType == 0) {
+                if (SetConfig::sInstance->mControl.mInTacviewType == 0) {
                     message = 0;
                 }
             } else if (fn_800A555C(GetPad_unk(), 0, 1) != 0) {
-                if (SetConfig::sInstance->mInTacviewType == 1) {
+                if (SetConfig::sInstance->mControl.mInTacviewType == 1) {
                     message = 0;
                 }
             } else if (fn_800A555C(GetPad_unk(), 0, 2) != 0) {
@@ -8091,9 +8091,9 @@ extern "C" void fn_804F1124() {
             *shown |= 2;
         }
         if (lbl_8087F430 != 0) {
-            SetConfig::sInstance->mShowTutorial = 1;
+            SetConfig::sInstance->mDialog.mShowTutorial = 1;
             lbl_8087F430->fn_803750E4(0x1B0);
-            SetConfig::sInstance->mShowTutorial = 0;
+            SetConfig::sInstance->mDialog.mShowTutorial = 0;
         }
     }
 }

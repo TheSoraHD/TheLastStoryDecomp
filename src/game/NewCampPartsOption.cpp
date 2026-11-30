@@ -520,7 +520,7 @@ void NewCampPartsOption::vf14() {
     }
     SetConfig* config = SetConfig::sInstance;
     atn::D2A_Task* page1 = GetD2A_unk(mPages[1].mAnime);
-    if (config->mAttackType == 1) {
+    if (config->mControl.mAttackType == 1) {
         SetPaneFloat_unk(&page1->mData.m10, "aDive", 0.0f);
         for (int i = 0; i < 2; i++) {
             if (GetD2A_unk(mDive[i]) != 0) {
@@ -538,14 +538,14 @@ void NewCampPartsOption::vf14() {
     if (fn_800A58D0(lbl_8087EF70, 0) != 0) {
         SetPaneText_unk(&page1->mData.m10, "dive_desc", fn_80116FC0(0, 0xF42A6));
         SetPaneText_unk(&page1->mData.m10, "dive_desc2", fn_80116FC0(0, 0xF42AA));
-    } else if (config->mInTacviewType == 1) {
+    } else if (config->mControl.mInTacviewType == 1) {
         SetPaneText_unk(&page1->mData.m10, "dive_desc", fn_80116FC0(0, 0xF42A4));
         SetPaneText_unk(&page1->mData.m10, "dive_desc2", fn_80116FC0(0, 0xF42A8));
     } else {
         SetPaneText_unk(&page1->mData.m10, "dive_desc", fn_80116FC0(0, 0xF42A5));
         SetPaneText_unk(&page1->mData.m10, "dive_desc2", fn_80116FC0(0, 0xF42A9));
     }
-    mPages[1].mItems[0].mShow = SetConfig::sInstance->mAttackType != 1;
+    mPages[1].mItems[0].mShow = SetConfig::sInstance->mControl.mAttackType != 1;
     mPages[2].mItems[4].mEnabled = fn_800A58D0(lbl_8087EF70, 0);
     m138->mVisible = 0;
     if (show && GetModelRes_unk(m50[3].mModel) != 0 && m50[3].GetInstance_unk() != 0) {
@@ -879,7 +879,7 @@ void NewCampPartsOption::vf2C() {
         fn_80525F08();
         break;
     case 2:
-        if (SetConfig::sInstance->mAttackType == 1) {
+        if (SetConfig::sInstance->mControl.mAttackType == 1) {
             mE4 = 1;
             fn_80525A08(1, 1);
         } else {
@@ -947,10 +947,10 @@ void NewCampPartsOption::vf2C() {
 
 void NewCampPartsOption::fn_805251CC() {
     SetConfig* config = SetConfig::sInstance;
-    config->mAttackType = mPages[1].mItems[1].mValue;
-    config->mDiveType = mPages[1].mItems[0].mValue;
-    config->mGatheringType = mSwap[0];
-    config->mInTacviewType = mSwap[1];
+    config->mControl.mAttackType = mPages[1].mItems[1].mValue;
+    config->mControl.mDiveType = mPages[1].mItems[0].mValue;
+    config->mControl.mGatheringType = mSwap[0];
+    config->mControl.mInTacviewType = mSwap[1];
     config->mRollbackSpeed = 0.16f * mPages[2].mItems[0].mValue;
     if (mPages[2].mItems[4].mValue != 0) {
         config->m50 |= 1;
@@ -984,10 +984,10 @@ void NewCampPartsOption::fn_805251CC() {
     config->mDrawEnemyHP = mPages[4].mItems[1].mValue;
     config->mDrawEnemyPopup = mPages[4].mItems[2].mValue;
     config->mDrawFriendPopup = mPages[4].mItems[3].mValue;
-    config->mShowDialog = mPages[4].mItems[4].mValue;
-    config->mShowTutorial = mPages[4].mItems[5].mValue;
-    config->mEventSkipType = mPages[4].mItems[6].mValue;
-    config->mEventCameraControl = mPages[4].mItems[7].mValue;
+    config->mDialog.mShowDialog = mPages[4].mItems[4].mValue;
+    config->mDialog.mShowTutorial = mPages[4].mItems[5].mValue;
+    config->mDialog.mEventSkipType = mPages[4].mItems[6].mValue;
+    config->mDialog.mEventCameraControl = mPages[4].mItems[7].mValue;
     config->fn_8057F198(m170);
     config->fn_8057F154(mPages[5].mItems[3].mValue);
     config->mSound.mBgmVolume = 0.1f * mPages[5].mItems[0].mValue;
@@ -998,10 +998,10 @@ void NewCampPartsOption::fn_805251CC() {
 // NONMATCHING: 98.35% - order in which the float constants are loaded into f1-f4
 void NewCampPartsOption::fn_80525498() {
     SetConfig* config = SetConfig::sInstance;
-    mPages[1].mItems[1].mValue = config->mAttackType;
-    mPages[1].mItems[0].mValue = config->mDiveType;
-    mSwap[0] = config->mGatheringType;
-    mSwap[1] = config->mInTacviewType;
+    mPages[1].mItems[1].mValue = config->mControl.mAttackType;
+    mPages[1].mItems[0].mValue = config->mControl.mDiveType;
+    mSwap[0] = config->mControl.mGatheringType;
+    mSwap[1] = config->mControl.mInTacviewType;
     mPages[2].mItems[0].mValue = 6.26f * config->mRollbackSpeed;
     mPages[2].mItems[3].mValue = (config->m50 >> 4) & 1;
     mPages[2].mItems[4].mValue = config->m50 & 1;
@@ -1015,10 +1015,10 @@ void NewCampPartsOption::fn_80525498() {
     mPages[4].mItems[1].mValue = config->mDrawEnemyHP != 0;
     mPages[4].mItems[2].mValue = config->mDrawEnemyPopup != 0;
     mPages[4].mItems[3].mValue = config->mDrawFriendPopup != 0;
-    mPages[4].mItems[4].mValue = config->mShowDialog != 0;
-    mPages[4].mItems[5].mValue = config->mShowTutorial != 0;
-    mPages[4].mItems[6].mValue = config->mEventSkipType;
-    mPages[4].mItems[7].mValue = config->mEventCameraControl != 0;
+    mPages[4].mItems[4].mValue = config->mDialog.mShowDialog != 0;
+    mPages[4].mItems[5].mValue = config->mDialog.mShowTutorial != 0;
+    mPages[4].mItems[6].mValue = config->mDialog.mEventSkipType;
+    mPages[4].mItems[7].mValue = config->mDialog.mEventCameraControl != 0;
     m170 = config->mA4;
     mPages[5].mItems[3].mValue = config->mSound.mSoundType;
     mPages[5].mItems[0].mValue = 10.0f * config->mSound.mBgmVolume;
@@ -1041,7 +1041,7 @@ void NewCampPartsOption::fn_805256C4(int mode, int last) {
         list = 1;
         break;
     case 2:
-        if (SetConfig::sInstance->mAttackType == 1) {
+        if (SetConfig::sInstance->mControl.mAttackType == 1) {
             m84 = 1;
             mE4 = 1;
         } else {

@@ -5355,10 +5355,10 @@ void GameUI::fn_803E3468(atn::D2A_Task* task, atn::D2A_Task* arrows, GameUIElem1
     }
     int stick = fn_800A58D0(lbl_8087EF70, 0);
     SetConfig* config = SetConfig::sInstance;
-    bool tacview = config->mInTacviewType == 0;
-    bool gathering = config->mGatheringType == 0;
+    bool tacview = config->mControl.mInTacviewType == 0;
+    bool gathering = config->mControl.mGatheringType == 0;
     if (stick == 0) {
-        if (config->mAttackType == 0) {
+        if (config->mControl.mAttackType == 0) {
             switch (icon) {
             case 0:
                 glyph = 0;
@@ -5444,7 +5444,7 @@ void GameUI::fn_803E3468(atn::D2A_Task* task, atn::D2A_Task* arrows, GameUIElem1
             }
         }
     } else {
-        if (config->mAttackType == 0) {
+        if (config->mControl.mAttackType == 0) {
             switch (icon) {
             case 0:
                 glyph = 12;

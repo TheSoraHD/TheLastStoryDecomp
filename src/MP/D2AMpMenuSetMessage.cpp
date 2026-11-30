@@ -708,7 +708,7 @@ void D2AMpMenuSetMessage::fn_804CB2F0() {
         }
     }
     m4C->SetNumber_unk("page", D2AMpMenuMessageList::sPage + 1, 0);
-    if (SetConfig::sInstance->mInTacviewType == 0) {
+    if (SetConfig::sInstance->mControl.mInTacviewType == 0) {
         SetPaneText_unk(&m4C->mData.m10, "controllerType", L"$Bu");
     } else {
         SetPaneText_unk(&m4C->mData.m10, "controllerType", L"$Bd");

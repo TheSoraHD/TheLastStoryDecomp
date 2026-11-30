@@ -1020,11 +1020,11 @@ void GameSaveInventory_unk::fn_803BD6C0(int mode) {
 void GameSaveSettings_unk::fn_803BD79C() {
     if (lbl_8087DD64 >= 7) {
         lbl_8087F0A8->mPlayer.mAlwaysBirdview = mAlwaysBirdview & 1;
-        SetConfig::sInstance->m24 = m08;
-        SetConfig::sInstance->mAttackType = mAttackType;
-        SetConfig::sInstance->mDiveType = mDiveType;
-        SetConfig::sInstance->mInTacviewType = mInTacviewType;
-        SetConfig::sInstance->mGatheringType = mGatheringType;
+        SetConfig::sInstance->mControl.m00 = m08;
+        SetConfig::sInstance->mControl.mAttackType = mAttackType;
+        SetConfig::sInstance->mControl.mDiveType = mDiveType;
+        SetConfig::sInstance->mControl.mInTacviewType = mInTacviewType;
+        SetConfig::sInstance->mControl.mGatheringType = mGatheringType;
         memcpy(SetConfig::sInstance->m38, m1C, sizeof(m1C));
         SetConfig::sInstance->mAttackTurnSpeed = mAttackTurnSpeed;
         SetConfig::sInstance->mTurnSpeed = mTurnSpeed;
@@ -1037,10 +1037,10 @@ void GameSaveSettings_unk::fn_803BD79C() {
         SetConfig::sInstance->mDrawEnemyPopup = mDrawEnemyPopup;
         SetConfig::sInstance->mDrawFriendPopup = mDrawFriendPopup;
         memcpy(SetConfig::sInstance->m68, m4C, sizeof(m4C));
-        SetConfig::sInstance->mShowDialog = mShowDialog;
-        SetConfig::sInstance->mShowTutorial = mShowTutorial;
-        SetConfig::sInstance->mEventSkipType = mEventSkipType;
-        SetConfig::sInstance->mEventCameraControl = mEventCameraControl;
+        SetConfig::sInstance->mDialog.mShowDialog = mShowDialog;
+        SetConfig::sInstance->mDialog.mShowTutorial = mShowTutorial;
+        SetConfig::sInstance->mDialog.mEventSkipType = mEventSkipType;
+        SetConfig::sInstance->mDialog.mEventCameraControl = mEventCameraControl;
         memcpy(SetConfig::sInstance->m88, m6C, sizeof(m6C));
         SetConfig::sInstance->fn_8057F1B4(&mSound);
         SetConfig::sInstance->fn_8057F198(m88);
@@ -1090,11 +1090,11 @@ void GameSaveData_unk::fn_803BDEE4() {
     mSettings.mAlwaysBirdview = 0;
     int mode = mFlags.mFlags[0x391];
     mSettings.mAlwaysBirdview = lbl_8087F0A8->mPlayer.mAlwaysBirdview != 0;
-    mSettings.m08 = SetConfig::sInstance->m24;
-    mSettings.mAttackType = SetConfig::sInstance->mAttackType;
-    mSettings.mDiveType = SetConfig::sInstance->mDiveType;
-    mSettings.mInTacviewType = SetConfig::sInstance->mInTacviewType;
-    mSettings.mGatheringType = SetConfig::sInstance->mGatheringType;
+    mSettings.m08 = SetConfig::sInstance->mControl.m00;
+    mSettings.mAttackType = SetConfig::sInstance->mControl.mAttackType;
+    mSettings.mDiveType = SetConfig::sInstance->mControl.mDiveType;
+    mSettings.mInTacviewType = SetConfig::sInstance->mControl.mInTacviewType;
+    mSettings.mGatheringType = SetConfig::sInstance->mControl.mGatheringType;
     memcpy(mSettings.m1C, SetConfig::sInstance->m38, sizeof(mSettings.m1C));
     mSettings.mAttackTurnSpeed = SetConfig::sInstance->mAttackTurnSpeed;
     mSettings.mTurnSpeed = SetConfig::sInstance->mTurnSpeed;
@@ -1107,10 +1107,10 @@ void GameSaveData_unk::fn_803BDEE4() {
     mSettings.mDrawEnemyPopup = SetConfig::sInstance->mDrawEnemyPopup;
     mSettings.mDrawFriendPopup = SetConfig::sInstance->mDrawFriendPopup;
     memcpy(mSettings.m4C, SetConfig::sInstance->m68, sizeof(mSettings.m4C));
-    mSettings.mShowDialog = SetConfig::sInstance->mShowDialog;
-    mSettings.mShowTutorial = SetConfig::sInstance->mShowTutorial;
-    mSettings.mEventSkipType = SetConfig::sInstance->mEventSkipType;
-    mSettings.mEventCameraControl = SetConfig::sInstance->mEventCameraControl;
+    mSettings.mShowDialog = SetConfig::sInstance->mDialog.mShowDialog;
+    mSettings.mShowTutorial = SetConfig::sInstance->mDialog.mShowTutorial;
+    mSettings.mEventSkipType = SetConfig::sInstance->mDialog.mEventSkipType;
+    mSettings.mEventCameraControl = SetConfig::sInstance->mDialog.mEventCameraControl;
     memcpy(mSettings.m6C, SetConfig::sInstance->m88, sizeof(mSettings.m6C));
     mSettings.mSound = SetConfig::sInstance->mSound;
     mSettings.m88 = SetConfig::sInstance->mA4;

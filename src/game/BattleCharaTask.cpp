@@ -529,7 +529,7 @@ static inline atn::Vector3 Neg_unk(const atn::Vector3& v) {
     return atn::Vector3(-v.x, -v.y, -v.z);
 }
 static inline bool IsAttackTypeA_unk() {
-    return SetConfig::sInstance->mAttackType == 0;
+    return SetConfig::sInstance->mControl.mAttackType == 0;
 }
 static inline int AttackButton_unk() {
     bool typeA = IsAttackTypeA_unk();
@@ -1011,7 +1011,7 @@ void BattleCharaTask::fn_800E589C() {
                 if (mMotion.mTracks[0].m08 > 13.0f && !mFlag31) {
                     int count = m1424;
                     m1424 = 0;
-                    if (SetConfig::sInstance->mAttackType == 0 || pressed != 0) {
+                    if (SetConfig::sInstance->mControl.mAttackType == 0 || pressed != 0) {
                         if (fn_800E7214(&target.mChara, 1)) {
                             mFlagC30 = 1;
                             m1444 = target.mPos;
@@ -1045,7 +1045,7 @@ void BattleCharaTask::fn_800E589C() {
                         frame = mMotion.fn_80097D7C(0) - 2.0f;
                     }
                 }
-                if (SetConfig::sInstance->mAttackType != 0 && lbl_8087F610 != 0) {
+                if (SetConfig::sInstance->mControl.mAttackType != 0 && lbl_8087F610 != 0) {
                     if (mMotion.mTracks[0].m00 == 0x162) {
                         frame = 18.0f;
                     } else if (mMotion.mTracks[0].m00 == 0x163) {
@@ -1386,7 +1386,7 @@ void BattleCharaTask::fn_800E62AC(GameTask* field, int a, int b) {
 int BattleCharaTask::fn_800E70EC(int a, int b, int c) {
     if (m1424 == 0 || a != 0) {
         GameConfig_unk* config = lbl_8087F0A8;
-        if (SetConfig::sInstance->mAttackType != 0 && !mFlagB16 && c == 0 && config->mInput.fn_801231D0(4) &&
+        if (SetConfig::sInstance->mControl.mAttackType != 0 && !mFlagB16 && c == 0 && config->mInput.fn_801231D0(4) &&
             !mFlag31) {
             if (a == 0) {
                 BattleTask* mgr = lbl_8087F048;
@@ -1410,7 +1410,7 @@ int BattleCharaTask::fn_800E7214(CharaTask** out, int keep) {
     if (mFlag31 || mFlagB16) {
         return 0;
     }
-    if (SetConfig::sInstance->mAttackType == 0) {
+    if (SetConfig::sInstance->mControl.mAttackType == 0) {
         if (fn_80178078() < 0.4f || m1424 > 0) {
             return 0;
         }
@@ -1428,7 +1428,7 @@ int BattleCharaTask::fn_800E7214(CharaTask** out, int keep) {
     }
     if (ok) {
         if (lbl_8087F048->fn_801004FC((BattleTarget_unk*)out, this, &dir, range, config->mPlayer.m24C)) {
-            if (keep == 0 || (CharaTask*)m1440 != *out || SetConfig::sInstance->mAttackType != 0) {
+            if (keep == 0 || (CharaTask*)m1440 != *out || SetConfig::sInstance->mControl.mAttackType != 0) {
                 m1440 = (int)*out;
                 return 1;
             }
@@ -1958,7 +1958,7 @@ void BattleCharaTask::fn_800E8688(int id, int b, CharaTask* target, const atn::V
     m598 = 0;
     int manual = 0;
     if (config->mPlayer.m318 != 0) {
-        if (mType == 0 && SetConfig::sInstance->mAttackType != 0) {
+        if (mType == 0 && SetConfig::sInstance->mControl.mAttackType != 0) {
             manual = 1;
         }
         if (manual && id == 200) {

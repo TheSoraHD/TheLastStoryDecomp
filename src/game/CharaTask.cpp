@@ -7308,7 +7308,7 @@ bool CharaTask::fn_801533C8(int id, HitInfo_unk* hit) {
             }
             break;
         case 5:
-            if (SetConfig::sInstance->mAttackType == 0) {
+            if (SetConfig::sInstance->mControl.mAttackType == 0) {
                 return mMotion.mTracks[0].m08 < 8.0f;
             }
             break;

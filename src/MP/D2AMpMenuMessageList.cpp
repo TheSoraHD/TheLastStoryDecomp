@@ -67,7 +67,7 @@ D2AMpMenuMessageList::~D2AMpMenuMessageList() {
 
 // inferred: texts of the open state; not inline (its literals are in @stringBase0)
 void D2AMpMenuMessageList::SetTexts_unk() {
-    if (SetConfig::sInstance->mInTacviewType == 0) {
+    if (SetConfig::sInstance->mControl.mInTacviewType == 0) {
         m48->mData.m10.fn_801FEE08(fn_800DC6B4("controllerType"), L"$Bu");
     } else {
         m48->mData.m10.fn_801FEE08(fn_800DC6B4("controllerType"), L"$Bd");
@@ -134,7 +134,7 @@ void D2AMpMenuMessageList::vf1C() {}
 void D2AMpMenuMessageList::vf20() {}
 
 void D2AMpMenuMessageList::fn_804C38C0(int show) {
-    if (SetConfig::sInstance->mInTacviewType == 0) {
+    if (SetConfig::sInstance->mControl.mInTacviewType == 0) {
         SetPaneText_unk(&m48->mData.m10, "controllerType", show != 0 ? L"$Bu" : L"");
     } else {
         SetPaneText_unk(&m48->mData.m10, "controllerType", show != 0 ? L"$Bd" : L"");
