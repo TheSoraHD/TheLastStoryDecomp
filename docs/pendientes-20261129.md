@@ -97,6 +97,7 @@ Objetivos (se tachan al arreglarse):
 | 30ac6a7 | Definiciones locales repetidas -> cabecera: `D2A_IconRect_unk` (D2A_Manager, D2A_Message), `D2APoint_unk` (MenuCommonTask, CosEditBase, Loader), `MpPoint_unk` (D2AMpMenuSetRule, D2AMpMenuResult) | 0 |
 | 081ab7e | Mas definiciones repetidas -> cabecera: `CrabDamage_unk` (Em308ParmCrab/InvertCrab), `Color4_unk` (Em201ZanGurg, CharaTask), `ReverbPreset_unk` (ReverbPresetParam_unk, AudioDevice), `MemoryMode_unk` (DrawHelper, RenderSystem_unk, SmallAllocator_8), `VoiceEntry_unk` (declaracion de ControlCharge/AttractHateCharge/Chant; la clase entera sigue en ptr_string_base_char_0 y GameVoice). SmallAllocator_8 ya tenia un fuera de orden (`MemoryManager` ctor) | 0 |
 | ab998f2 | `atn::D2A_Outline_unk`: 3 definiciones (D2A_Frame, D2A_Texture, D2A_Window) -> `atn/D2A_Outline_unk.h` | 0 |
+| a1c3dd4 | CharaTask y AutomaticDoor: definicion local de `ModelCamera_unk` -> `atn/ModelCamera_unk.h` (ya la usaba Event/DialogHead) | 0 |
 
 ## Fuera y por que
 
