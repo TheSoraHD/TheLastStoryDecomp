@@ -145,6 +145,7 @@ struct ModelBase : public IRender {
     typedef ModelJoint_unk NodeRes_unk;
     typedef ModelMtxBlock_unk ResMtx_unk;
     typedef ModelData_unk Res_unk;
+    void fn_8008EEDC(const atn::ModelBase::NodeRes_unk*, const atn::Matrix3x4*, const Frustum_unk*, atn::AABB_unk*);
     // inferred: world matrix block (weak copies 0x8008D784 and 0x800952F8); name invented
     Mtx_unk* GetMtx_unk() { return &mMtx; }
     // inferred: loaded data of the first level (the main model)

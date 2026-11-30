@@ -13,6 +13,8 @@ struct OccMeshList_unk;
 // created by atn/RenderSystem_unk.cpp)
 class LayerOcclusionCPU : public IRenderLayer {
 public:
+    void fn_800B47AC(const unsigned short*, int, int, int, const void*, int, const Mtx*);
+    int fn_800B5994(const atn::AABB_unk*);
     LayerOcclusionCPU();
     virtual ~LayerOcclusionCPU();
     virtual void vf10(void* arg);

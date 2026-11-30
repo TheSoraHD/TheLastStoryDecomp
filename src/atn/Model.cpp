@@ -1169,10 +1169,9 @@ static inline atn::Vector3 JointBoxMax_unk(const ModelJoint_unk* joint) {
 // expands it here and keeps its weak copy right after this function)
 // NONMATCHING: 87.9% - copies of the box corners (the original copies the box to the scaled one in place) and
 // registers of the inlined fn_8008F5F8
-extern "C" void fn_8008EEDC(atn::ModelBase* model, const atn::ModelBase::NodeRes_unk* node, const atn::Matrix3x4* arg,
-                            const Frustum_unk* frustum, atn::AABB_unk* out) {
+void atn::ModelBase::fn_8008EEDC(const atn::ModelBase::NodeRes_unk* node, const atn::Matrix3x4* arg, const Frustum_unk* frustum, atn::AABB_unk* out) {
     using namespace atn;
-    ModelLod_unk* lod = &model->mLods[model->m50];
+    ModelLod_unk* lod = &this->mLods[this->m50];
     while (node != 0) {
         bool mesh = node->m2C != 0;
         bool visible = node->m70 != 0 && mesh;
@@ -1181,19 +1180,19 @@ extern "C" void fn_8008EEDC(atn::ModelBase* model, const atn::ModelBase::NodeRes
             sphere.mCenter = (JointBoxMin_unk(node) + JointBoxMax_unk(node)) * 0.5f;
             Vector3 d = JointBoxMin_unk(node) - JointBoxMax_unk(node);
             sphere.mRadius = PSVECMag(&d) * 0.5f;
-            sphere.mRadius *= model->mAC;
-            PSMTXMultVec(model->mMtx.mNodes.mData[node->m18].m, &sphere.mCenter, &sphere.mCenter);
+            sphere.mRadius *= this->mAC;
+            PSMTXMultVec(this->mMtx.mNodes.mData[node->m18].m, &sphere.mCenter, &sphere.mCenter);
             if (frustum->fn_8004FF58(&sphere)) {
                 AABB_unk box(node->m58, node->m64);
-                AABB_unk scaled = box.fn_80070B60(model->mAC);
-                AABB_unk world = fn_8008F5F8(scaled, model->mMtx.mNodes.mData[node->m18]);
+                AABB_unk scaled = box.fn_80070B60(this->mAC);
+                AABB_unk world = fn_8008F5F8(scaled, this->mMtx.mNodes.mData[node->m18]);
                 AABB_unk merged = out->Merge_unk(world);
                 out->mMin = merged.mMin;
                 out->mMax = merged.mMax;
             }
         }
         if (node->m20 != -1) {
-            fn_8008EEDC(model, ((ModelBase::Res_unk*)lod->m08)->m48[node->m20], arg, frustum, out);
+            fn_8008EEDC(((ModelBase::Res_unk*)lod->m08)->m48[node->m20], arg, frustum, out);
         }
         node = (node->m24 != -1) ? ((ModelBase::Res_unk*)lod->m08)->m48[node->m24] : 0;
     }
@@ -1265,7 +1264,7 @@ int ModelBase::vf14(const Matrix3x4* view, const Vector3* pos, const Frustum_unk
         } else {
             NodeRes_unk* root = ((Res_unk*)lod->m08)->m48[0];
             SetBox_unk(bounds, Vector3(1e16f, 1e16f, 1e16f), Vector3(-1e16f, -1e16f, -1e16f));
-            fn_8008EEDC(this, root, view, frustum, bounds);
+            fn_8008EEDC(root, view, frustum, bounds);
         }
     }
     return 1;

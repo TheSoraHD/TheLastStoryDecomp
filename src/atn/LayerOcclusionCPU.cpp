@@ -105,8 +105,6 @@ namespace atn {
 extern "C" void fn_800B4390(const Plane_unk* plane, const atn::Vector3* in, int count, atn::Vector3* out,
                             int* outCount);
 // inferred: draws the triangles of an occluder (see the definition)
-extern "C" void fn_800B47AC(atn::LayerOcclusionCPU* layer, const unsigned short* indices, int count, int type,
-                            int frac, const void* vertices, int clip, const Mtx* mtx);
 
 // inferred: std::min
 template <class T>
@@ -300,11 +298,9 @@ void LayerOcclusionCPU::fn_800B448C(const OccTree_unk* tree, void* frustum, int 
     OccNode_unk* node = &tree->mNodes[index];
     int result = ((const Frustum_unk*)frustum)->fn_800500FC((const atn::Vector3*)node);
     if (result == 2) {
-        fn_800B47AC(this, &tree->mIndices[node->m20 * 3], node->m22 * 3, tree->m24 == -1 ? 4 : 1, tree->m24,
-                    tree->m28, 0, 0);
+        fn_800B47AC(&tree->mIndices[node->m20 * 3], node->m22 * 3, tree->m24 == -1 ? 4 : 1, tree->m24, tree->m28, 0, 0);
     } else if (result == 1) {
-        fn_800B47AC(this, &tree->mIndices[node->m24 * 3], node->m26 * 3, tree->m24 == -1 ? 4 : 1, tree->m24,
-                    tree->m28, 1, 0);
+        fn_800B47AC(&tree->mIndices[node->m24 * 3], node->m26 * 3, tree->m24 == -1 ? 4 : 1, tree->m24, tree->m28, 1, 0);
         for (int i = 0; i < 4; i++) {
             if (node->mChild[i] != -1) {
                 fn_800B448C(tree, frustum, node->mChild[i]);
@@ -332,7 +328,7 @@ void LayerOcclusionCPU::fn_800B4694(OccModel_unk* model, OccMeshList_unk* list) 
         if (identity) {
             m = 0;
         }
-        fn_800B47AC(this, mesh->mIndices, mesh->mCount, shape->m14->m1C->m0C, shape->m14->m1C->m14, shape->m1C, 1, m);
+        fn_800B47AC(mesh->mIndices, mesh->mCount, shape->m14->m1C->m0C, shape->m14->m1C->m14, shape->m1C, 1, m);
     }
 }
 
@@ -362,12 +358,11 @@ inline void LoadS16Vtx_unk(atn::Vector3& v, const short* p, int frac) {
 // clipped by the six planes of the frustum (clip != 0) or go through a cache of 16 projected vertices,
 // are projected to the screen and drawn by fn_800B5528. The polygons are built in the locked cache
 // (0xE0000000 and 0xE00000C0), the spans of the rows at 0xE0000180.
-extern "C" void fn_800B47AC(atn::LayerOcclusionCPU* layer, const unsigned short* indices, int count, int type,
-                            int frac, const void* vertices, int clip, const Mtx* mtx) {
+void atn::LayerOcclusionCPU::fn_800B47AC(const unsigned short* indices, int count, int type, int frac, const void* vertices, int clip, const Mtx* mtx) {
     atn::Vector3* polys[2];
     polys[0] = (atn::Vector3*)0xE0000000;
     polys[1] = (atn::Vector3*)0xE00000C0;
-    layer->m28 = (atn::LayerOcclusionCPU::Span_unk*)0xE0000180;
+    this->m28 = (atn::LayerOcclusionCPU::Span_unk*)0xE0000180;
     for (int i = 0; i < 16; i++) {
         lbl_807C7560[i] = 0xFFFF;
     }
@@ -460,7 +455,7 @@ extern "C" void fn_800B47AC(atn::LayerOcclusionCPU* layer, const unsigned short*
                 lbl_807C74A0[s2] = polys[0][2];
             }
         }
-        atn::fn_800B5528(layer, &polys[0][0].x, n);
+        atn::fn_800B5528(this, &polys[0][0].x, n);
     }
 }
 
@@ -686,8 +681,8 @@ inline AABB_unk ViewBox_unk(const Mtx m, const AABB_unk* box) {
 // inferred: the box (world coordinates) is hidden by the occlusion buffer: bounds of its corners in view
 // space, outside the near/far range -> visible; screen rectangle, too small -> hidden, too large ->
 // visible, else tested against the buffer pyramid from its smallest level (fn_800B64DC)
-extern "C" int fn_800B5994(atn::LayerOcclusionCPU* layer, const atn::AABB_unk* box) {
-    if (layer->m2C == 0) {
+int atn::LayerOcclusionCPU::fn_800B5994(const atn::AABB_unk* box) {
+    if (this->m2C == 0) {
         return 0;
     }
     atn::AABB_unk view = ViewBox_unk(atn::RenderManager::instance_->mCamera.mView.m, box);
@@ -727,7 +722,7 @@ extern "C" int fn_800B5994(atn::LayerOcclusionCPU* layer, const atn::AABB_unk* b
         }
         return 0;
     }
-    if (atn::fn_800B64DC(layer, x0, y0, x1, y1, screen.mMin.z, 4) != 0) {
+    if (atn::fn_800B64DC(this, x0, y0, x1, y1, screen.mMin.z, 4) != 0) {
         if (lbl_8087EFA8->m1DC != 0) {
             lbl_8087EEB0->fn_800610A4(0xFFFF0000, screen.mMin.x, screen.mMin.y, 0.0f, w, h);
         }
