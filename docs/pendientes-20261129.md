@@ -107,6 +107,7 @@ Objetivos (se tachan al arreglarse):
 | 553cf6e | EnemyQuarkSecond: `MapHolder_unk` (vista sin usar) fuera | | |
 | f6f3743 | `atn::D2A_Common::mFC` de `D2A_Owner_unk*` a `D2A_Data*` (sin casts en D2A_Common); la vista `D2A_Owner_unk` de D2A_Window -> inline `GetDrawCallback_unk(const D2A_Data*)` con `D2A_Data::mA0` (copia debil renombrada) | | |
 | ee068dc | ReplayBuffer: `EfpEmitter_unk`/`EfpRes_unk` -> `EfpElem_unk` (`mLoader` 0x48) y `EfpData_unk` (`mCount`/`mElems`) de `atn/EfpData_unk.h` | | |
+| c36bc0c | Sin los casts `((atn::Texture*)&x)->fn_800D59B8()` que dejo el paso de `GimmickUvOwner_unk` (28 sitios en 18 unidades; los miembros ya son `atn::Texture`); antes, pairdata re-empareja dos floats de `.sdata2` de ModelDraw_unk/TodomeCountUp (labelcheck mejor) | | |
 
 ## Fuera y por que
 
