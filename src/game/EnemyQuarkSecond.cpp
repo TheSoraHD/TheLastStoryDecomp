@@ -254,14 +254,7 @@ extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int ar
 // a body: its constants are in the pool of that unit, not in this one)
 extern "C" void fn_8026607C(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, int arg);
 extern "C" void fn_8023A108(atn::EffectManager* mgr, atn::EfpFile* efp, int id, int arg);
-namespace atn {
-// inferred: effect manager (atn/EffectManager.cpp); only the member called here is declared (as in
-// game/EnemyQuarkStand.cpp)
-class EffectManager {
-public:
-    void fn_8023A254(unsigned int owner, int group, float rate); // inferred: speed of the effects
-};
-} // namespace atn
+#include "atn/EffectManager.h"
 extern "C" void fn_80276AE4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, const atn::Vector3& pos,
                             const atn::Vector3& rot, int a, int b, int c, float scale);
 #include "math/Color4f_unk.h"

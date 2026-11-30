@@ -7,16 +7,7 @@
 
 extern "C" int fn_802386FC(void* res, int frames); // inferred: (EffectRes_unk.cpp)
 
-namespace atn {
-// inferred: only the two methods used here (see src/atn/EffectManager.cpp)
-class EffectManager {
-public:
-    void fn_8023A2A8(void* owner);
-    void fn_8023A340(EfpFile* res);
-};
-} // namespace atn
-
-extern "C" atn::EffectManager* lbl_8087F3C0; // inferred: EffectManager instance
+#include "atn/EffectManager.h"
 
 #include "std/ios_init.h"
 

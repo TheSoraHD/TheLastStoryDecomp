@@ -439,19 +439,7 @@ TexAnim_unk::TexAnim_unk()
       m20(0.0f), m24(0.0f), mIndScrollU(0.0f), mIndScrollV(0.0f), mWaveU(0.0f, 0.0f, 0.0f),
       mWaveV(0.0f, 0.0f, 0.0f), mWaveTimeU(0.0f), mWaveTimeV(0.0f), mInd(0), mWave(0) {}
 
-// inferred: float colour converted to a GXColor (as in game/GimmickCommon.cpp)
-struct ColorF_unk {
-    ColorF_unk(float r_, float g_, float b_, float a_) : r(r_), g(g_), b(b_), a(a_) {}
-    GXColor ToGX() const {
-        GXColor c;
-        c.r = (unsigned char)(255.0f * r);
-        c.g = (unsigned char)(255.0f * g);
-        c.b = (unsigned char)(255.0f * b);
-        c.a = (unsigned char)(255.0f * a);
-        return c;
-    }
-    float r, g, b, a;
-};
+#include "atn/ColorF_unk.h"
 
 // NONMATCHING: 90.6% - instruction scheduling of the three white ToGX conversions (the original keeps
 // 255 * 1.0 in f0 and converts into f1, and saves r30 as well)

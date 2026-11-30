@@ -12,15 +12,7 @@ extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" void fn_80232B7C(void* owner, int arg);
 
-// inferred: effect manager (atn::EffectManager, global instance at 0x8087F3C0)
-namespace atn {
-class EffectManager {
-public:
-    void fn_8023A1F4(unsigned int owner, int group, const atn::Vector3* vec); // inferred: sets a direction
-    unsigned char m00[0xB8];
-    int mB8;
-};
-} // namespace atn
+#include "atn/EffectManager.h"
 #include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
@@ -235,20 +227,20 @@ int Cannon::vf40(GimmickMsg_unk* msg) {
         fn_800C344C(mSeShoot.c_str(), &m6C, 0, -1, 1.0f);
         break;
     case 6:
-        lbl_8087F3C0->mB8 = 1;
+        lbl_8087F3C0->mSystem.mLayer = 1;
         fn_80239DAC(lbl_8087F3C0, this, 1, 1);
         fn_80232B7C(this, 1);
         PlayEfp_unk(lbl_8087F3C0, &mEfpCrush, &mModelCrush);
-        lbl_8087F3C0->mB8 = 0;
+        lbl_8087F3C0->mSystem.mLayer = 0;
         fn_800C344C(mSeCrush.c_str(), &m6C, 0, -1, 1.0f);
         break;
     case 7:
         if (m54 != 6) {
-            lbl_8087F3C0->mB8 = 1;
+            lbl_8087F3C0->mSystem.mLayer = 1;
             fn_80239DAC(lbl_8087F3C0, this, 1, 1);
             fn_80232B7C(this, 1);
             PlayEfp_unk(lbl_8087F3C0, &mEfpCrush, &mModelCrush);
-            lbl_8087F3C0->mB8 = 0;
+            lbl_8087F3C0->mSystem.mLayer = 0;
         }
         break;
     }
