@@ -1,3 +1,4 @@
+#include "atn/D2A_Outline_unk.h"
 #include "atn/D2A_Texture.h"
 #include "atn/Color.h"
 #include "atn/D2A_Data.h"
@@ -179,12 +180,6 @@ void D2A_Texture::vf0C() {
 
 void D2A_Texture::vf14() {}
 
-// atn::Color4f_unk is atn::Color (atn/Color.h)
-struct D2A_Outline_unk {
-    float x;
-    float y;
-    Color4f_unk mColor;
-};
 
 // inferred: copies the animated UV rectangle and scale, applying the element expressions.
 extern "C" void fn_801F9E70(atn::D2A_Texture* texture, float* rect, float* scale) {

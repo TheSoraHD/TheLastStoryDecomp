@@ -1,3 +1,4 @@
+#include "atn/D2A_Outline_unk.h"
 #include "atn/D2A_Window.h"
 #include "atn/Color.h"
 #include "atn/DrawHelper.h"
@@ -46,12 +47,6 @@ inline unsigned int fn_ColorToU32(const D2A_DrawColor& c) {
     return (a << 24) | (r << 16) | (g << 8) | b;
 }
 
-// inferred: outline parameters filled by D2A_Common::fn_801ED928 (offset and color)
-struct D2A_Outline_unk {
-    float x;           // 0x00
-    float y;           // 0x04
-    Color4f_unk mColor; // 0x08
-};
 
 D2A_Window::D2A_Window(D2A_Data* owner, unsigned short id) : D2A_Common(owner, id), m130(Vector2_unk(1.0f, 1.0f)) {
     mType = 3;
