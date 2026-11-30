@@ -79,10 +79,7 @@ extern "C" void fn_801F0D80(atn::Task* root);
 extern "C" void fn_800A2C48(atn::Task* root);
 extern "C" void fn_80207F80();
 extern "C" void fn_800A5554(void* pad);
-extern "C" void fn_800D2494(atn::Task* root);
 extern "C" void fn_8004D124(void* obj);
-extern "C" void fn_800D2D7C(atn::Task* root);
-extern "C" void fn_800D2AD8(atn::Task* root);
 extern "C" void fn_8004D258(void* obj, int a, int b, int c, int d, int e);
 
 // inferred: inline setters of the callbacks run around the frame (weak copies here)
@@ -150,12 +147,12 @@ int main() {
         atn::RenderManager::instance_->fn_800BDBC8();
         lbl_8087F534->mTimer1.Start_unk();
         if (HomeButtonMenu::sInstance->m84 != 1) {
-            fn_800D2494(lbl_8087F530);
+            lbl_8087F530->fn_800D2494();
             fn_8004D124(lbl_8087EE98);
         }
         lbl_8087F534->mTimer1.Stop_unk();
-        fn_800D2D7C(lbl_8087F530);
-        fn_800D2AD8(lbl_8087F530);
+        lbl_8087F530->fn_800D2D7C();
+        lbl_8087F530->fn_800D2AD8();
         HomeButtonMenu::sInstance->fn_8044073C();
         if (lbl_8087F0A8->mDrawCollision != 0) {
             fn_8004D258(lbl_8087EE98, 1, 0, lbl_8087F0A8->mDrawColliAttrColor, -1, lbl_8087F0A8->mDrawBirdViewColli);

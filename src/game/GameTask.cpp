@@ -1,6 +1,7 @@
 // game/GameTask.cpp (0x8036555C-0x80376B68): the field task (GameTask). The functions that use the string
 // pool are written in order up to 0x80370AE4 (fn_80370A78); the rest are accessors and dungeon helpers.
 #include "db/CharaIdTable_unk.h"
+#include "atn/Task.h"
 #include "atn/NandManager.h"
 #include "game/GameTask.h"
 #include "atn/AudioDevice.h"
@@ -183,7 +184,6 @@ struct Pad_unk;
 extern "C" Pad_unk* lbl_8087EF70;
 extern "C" void fn_804A5E40(MenuCommonTask* menu, int kind, atn::Vector3* pos, int arg);
 extern "C" atn::Vector3 lbl_807C7030;
-extern "C" void fn_800D2494(atn::Task* task); // inferred: runs one update of the task
 extern "C" atn::Task* lbl_8087F440;
 extern "C" atn::RenderConfig* lbl_8087EFA8; // render settings (atn::RenderConfig)
 extern "C" double floor(double x);
@@ -1830,7 +1830,7 @@ void GameTask::vf10() {
                 int flag = mFlags & 1;
                 fn_800D246C(0);
                 for (int i = frames; i > 0; i--) {
-                    fn_800D2494(this);
+                    fn_800D2494();
                     lbl_8087F3C0->fn_8023AE34(0, 0, -1);
                     lbl_8087F3C0->fn_80239C14();
                 }
