@@ -168,7 +168,7 @@ void D2A_TaskInstanceBase<N, M>::Draw() {
         lbl_8087F138->mInstance = this;
     }
     Apply();
-    fn_801F465C(mTask, 1);
+    mTask->fn_801F465C(1);
     if (lbl_8087F138 != 0) {
         lbl_8087F138->mInstance = 0;
     }

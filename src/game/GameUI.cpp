@@ -2474,8 +2474,8 @@ void GameUI::fn_803D2A6C() {
                         m3EC->SetLayoutValue_unk("base_point", 1, screen.y);
                         m3EC->SetNumber_unk("damage", e->m00, 0);
                         m3EC->SetNumber_unk("damageSub", e->m00, 0);
-                        fn_801F4484(m3EC);
-                        fn_801F465C(m3EC, 1);
+                        m3EC->fn_801F4484();
+                        m3EC->fn_801F465C(1);
                     }
                 }
             }
@@ -2861,7 +2861,6 @@ extern "C" GameConfig_unk* lbl_8087F0A8; // inferred: game settings (line colour
 extern "C" PlayerParam_unk* fn_80219160(int member, int level); // db/PlayerParam_unk.cpp
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: starts the effects of owner
 extern "C" bool fn_803E4DD4(CharaTask* chara); // inferred: filter of the enemies with icons
-extern "C" void fn_801F465C(atn::D2A_Task* task, int arg);
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 extern "C" const int lbl_80750658[12]; // inferred: message of each skill icon
 // inferred: the field is in an event (names invented)
@@ -3366,7 +3365,7 @@ void GameUI::fn_803D83A8() {
                 if (m1110->IsEnd_unk()) {
                     m1114->MeltTask();
                     if (m111C == 0) {
-                        fn_801F465C(m1114, 1);
+                        m1114->fn_801F465C(1);
                         m111C = 1;
                     }
                 } else {

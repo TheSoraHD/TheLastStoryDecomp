@@ -146,8 +146,8 @@ void D2A_Task::vf10() {
 
 } // namespace atn
 
-void fn_801F4484(atn::D2A_Task* task) {
-    UpdateFrame_unk(task);
+void atn::D2A_Task::fn_801F4484() {
+    UpdateFrame_unk(this);
 }
 
 namespace atn {
@@ -181,15 +181,15 @@ void D2A_Task::ApplyFrame() {
 
 } // namespace atn
 
-void fn_801F465C(atn::D2A_Task* task, int setCurrent) {
-    if (!task->mLoaded) {
+void atn::D2A_Task::fn_801F465C(int setCurrent) {
+    if (!this->mLoaded) {
         return;
     }
     if (lbl_8087F138 != 0 && setCurrent != 0) {
-        lbl_8087F138->mCurrent = task;
+        lbl_8087F138->mCurrent = this;
     }
-    task->ApplyFrame();
-    task->mData.vf10();
+    this->ApplyFrame();
+    this->mData.vf10();
     if (lbl_8087F138 != 0 && setCurrent != 0) {
         lbl_8087F138->mCurrent = 0;
     }

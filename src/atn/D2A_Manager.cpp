@@ -288,7 +288,7 @@ int D2A_Manager::vf0C() {
 
 void D2A_Manager::vf10() {
     for (int i = 0; i < 10; i++) {
-        fn_801F4484(mIcons[i]);
+        (mIcons[i])->fn_801F4484();
     }
 }
 
@@ -345,7 +345,7 @@ void atn::D2A_Manager::fn_801F10E0(int icon, const D2A_IconRect_unk* rect, float
             this->mIcons[task]->SetParam2_unk("iconUv", sIconUVs[sIconDefs[icon].mUvClassic].mUv);
             this->mIcons[task]->SetParam2_unk("iconUvMask", sIconUVs[sIconDefs[icon].mUvClassic].mMask);
         }
-        fn_801F465C(this->mIcons[task], 0);
+        (this->mIcons[task])->fn_801F465C(0);
     }
 }
 

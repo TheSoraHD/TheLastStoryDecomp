@@ -2,6 +2,7 @@
 // files in .rodata). Class from RTTI "PopupTask" (vtable 0x80794A84: dtor, vf0C, vf10, vf14).
 // Names invented.
 #include "game/PopupTask.h"
+#include "atn/D2A_Task.h"
 #include "atn/D2A_Data.h"
 #include "atn/FixedArray.h"
 #include "atn/Task.h"
@@ -32,7 +33,7 @@ extern "C" void fn_800CB688(atn::SoundRef* sound, int arg, float pitch); // infe
 extern "C" void* __construct_array(void* block, void (*ctor)(), void (*dtor)(), unsigned long size,
                                    unsigned long n);
 extern "C" void __destroy_arr(void* block, void (*dtor)(), unsigned long size, unsigned long n);
-extern "C" atn::Task* fn_801F3FF8(atn::Task* parent, const char* path, int arg); // inferred: d2anime task
+extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int arg); // inferred: d2anime task
 extern "C" void fn_800D2338(atn::Task* task);                                   // inferred: deletes the task
 extern "C" unsigned int fn_800DC6B4(const char* s);                             // inferred: string hash
 // inferred: sets the value `index` of the pane `name` (as in game/MenuCommonTask.cpp)
@@ -49,9 +50,9 @@ extern "C" PopupTask* fn_8054A6E8(atn::Task* parent) {
 }
 
 PopupTask::PopupTask(atn::Task* parent) : atn::Task(parent), m48(0) {
-    m16D0.mTask = (PopupD2A_unk*)fn_801F3FF8(this, "data/d2anime/ui_combo.d2a", 0);
+    m16D0.mTask = fn_801F3FF8(this, "data/d2anime/ui_combo.d2a", 0);
     m16D0.mTask->fn_800D246C(1);
-    m16D0.mTask->mFlagFC = 0;
+    m16D0.mTask->mVisible = 0;
     m16DC.mTask = 0;
     for (int i = 0; i < 3; i++) {
         m16E8[i].mTask = 0;
@@ -75,92 +76,92 @@ PopupTask::~PopupTask() {
 void PopupTask::fn_8054A9A8() {
     if (m48 == 0) {
         m48 = 1;
-        m16DC.mTask = (PopupD2A_unk*)fn_801F3FF8(this, "data/d2anime/ui_critical.d2a", 0);
+        m16DC.mTask = fn_801F3FF8(this, "data/d2anime/ui_critical.d2a", 0);
         m16DC.mTask->fn_800D246C(1);
-        m16DC.mTask->mFlagFC = 0;
-        m16DC.mTask->mFlagFC2 = 0;
-        m16E8[0].mTask = (PopupD2A_unk*)fn_801F3FF8(this, "data/d2anime/ui_weapon_skill.d2a", 0);
+        m16DC.mTask->mVisible = 0;
+        m16DC.mTask->mRepeat = 0;
+        m16E8[0].mTask = fn_801F3FF8(this, "data/d2anime/ui_weapon_skill.d2a", 0);
         m16E8[0].mTask->fn_800D246C(1);
-        m16E8[0].mTask->mFlagFC = 0;
-        m16E8[0].mTask->mFlagFC2 = 0;
-        SetPaneValue_unk(&m16E8[0].mTask->mLayout, "basePoint", 2, 3.0f);
-        m16E8[1].mTask = (PopupD2A_unk*)fn_801F3FF8(this, "data/d2anime/ui_headshot.d2a", 0);
+        m16E8[0].mTask->mVisible = 0;
+        m16E8[0].mTask->mRepeat = 0;
+        SetPaneValue_unk(&m16E8[0].mTask->mData.m10, "basePoint", 2, 3.0f);
+        m16E8[1].mTask = fn_801F3FF8(this, "data/d2anime/ui_headshot.d2a", 0);
         m16E8[1].mTask->fn_800D246C(1);
-        m16E8[1].mTask->mFlagFC = 0;
-        m16E8[2].mTask = (PopupD2A_unk*)fn_801F3FF8(this, "data/d2anime/ui_steal.d2a", 0);
+        m16E8[1].mTask->mVisible = 0;
+        m16E8[2].mTask = fn_801F3FF8(this, "data/d2anime/ui_steal.d2a", 0);
         // inferred: the original clears this flag on the steal anime instead of the headshot one (a slip)
-        m16E8[2].mTask->mFlagFC2 = 0;
+        m16E8[2].mTask->mRepeat = 0;
         m16E8[2].mTask->fn_800D246C(1);
-        m16E8[2].mTask->mFlagFC = 0;
-        m16E8[2].mTask->mFlagFC2 = 0;
-        m170C[0].mTask = (PopupD2A_unk*)fn_801F3FF8(this, "data/d2anime/ui_damage.d2a", 0);
+        m16E8[2].mTask->mVisible = 0;
+        m16E8[2].mTask->mRepeat = 0;
+        m170C[0].mTask = fn_801F3FF8(this, "data/d2anime/ui_damage.d2a", 0);
         m170C[0].mTask->fn_800D246C(1);
-        m170C[0].mTask->mFlagFC = 0;
-        m170C[0].mTask->mFlagFC2 = 0;
-        m170C[1].mTask = (PopupD2A_unk*)fn_801F3FF8(this, "data/d2anime/ui_damage_guard.d2a", 0);
+        m170C[0].mTask->mVisible = 0;
+        m170C[0].mTask->mRepeat = 0;
+        m170C[1].mTask = fn_801F3FF8(this, "data/d2anime/ui_damage_guard.d2a", 0);
         m170C[1].mTask->fn_800D246C(1);
-        m170C[1].mTask->mFlagFC = 0;
-        m170C[1].mTask->mFlagFC2 = 0;
-        m170C[2].mTask = (PopupD2A_unk*)fn_801F3FF8(this, "data/d2anime/ui_damage_fire.d2a", 0);
+        m170C[1].mTask->mVisible = 0;
+        m170C[1].mTask->mRepeat = 0;
+        m170C[2].mTask = fn_801F3FF8(this, "data/d2anime/ui_damage_fire.d2a", 0);
         m170C[2].mTask->fn_800D246C(1);
-        m170C[2].mTask->mFlagFC = 0;
-        m170C[2].mTask->mFlagFC2 = 0;
-        m170C[3].mTask = (PopupD2A_unk*)fn_801F3FF8(this, "data/d2anime/ui_damage_ice.d2a", 0);
+        m170C[2].mTask->mVisible = 0;
+        m170C[2].mTask->mRepeat = 0;
+        m170C[3].mTask = fn_801F3FF8(this, "data/d2anime/ui_damage_ice.d2a", 0);
         m170C[3].mTask->fn_800D246C(1);
-        m170C[3].mTask->mFlagFC = 0;
-        m170C[3].mTask->mFlagFC2 = 0;
-        m170C[4].mTask = (PopupD2A_unk*)fn_801F3FF8(this, "data/d2anime/ui_damage_holy.d2a", 0);
+        m170C[3].mTask->mVisible = 0;
+        m170C[3].mTask->mRepeat = 0;
+        m170C[4].mTask = fn_801F3FF8(this, "data/d2anime/ui_damage_holy.d2a", 0);
         m170C[4].mTask->fn_800D246C(1);
-        m170C[4].mTask->mFlagFC = 0;
-        m170C[4].mTask->mFlagFC2 = 0;
-        m170C[5].mTask = (PopupD2A_unk*)fn_801F3FF8(this, "data/d2anime/ui_damage_forest.d2a", 0);
+        m170C[4].mTask->mVisible = 0;
+        m170C[4].mTask->mRepeat = 0;
+        m170C[5].mTask = fn_801F3FF8(this, "data/d2anime/ui_damage_forest.d2a", 0);
         m170C[5].mTask->fn_800D246C(1);
-        m170C[5].mTask->mFlagFC = 0;
-        m170C[5].mTask->mFlagFC2 = 0;
-        m170C[6].mTask = (PopupD2A_unk*)fn_801F3FF8(this, "data/d2anime/ui_damage_star.d2a", 0);
+        m170C[5].mTask->mVisible = 0;
+        m170C[5].mTask->mRepeat = 0;
+        m170C[6].mTask = fn_801F3FF8(this, "data/d2anime/ui_damage_star.d2a", 0);
         m170C[6].mTask->fn_800D246C(1);
-        m170C[6].mTask->mFlagFC = 0;
-        m170C[6].mTask->mFlagFC2 = 0;
-        m170C[7].mTask = (PopupD2A_unk*)fn_801F3FF8(this, "data/d2anime/ui_damage_dark.d2a", 0);
+        m170C[6].mTask->mVisible = 0;
+        m170C[6].mTask->mRepeat = 0;
+        m170C[7].mTask = fn_801F3FF8(this, "data/d2anime/ui_damage_dark.d2a", 0);
         m170C[7].mTask->fn_800D246C(1);
-        m170C[7].mTask->mFlagFC = 0;
-        m170C[7].mTask->mFlagFC2 = 0;
-        m170C[8].mTask = (PopupD2A_unk*)fn_801F3FF8(this, "data/d2anime/ui_mydamage.d2a", 0);
+        m170C[7].mTask->mVisible = 0;
+        m170C[7].mTask->mRepeat = 0;
+        m170C[8].mTask = fn_801F3FF8(this, "data/d2anime/ui_mydamage.d2a", 0);
         m170C[8].mTask->fn_800D246C(1);
-        m170C[8].mTask->mFlagFC = 0;
-        m170C[8].mTask->mFlagFC2 = 0;
-        m170C[9].mTask = (PopupD2A_unk*)fn_801F3FF8(this, "data/d2anime/ui_mydamage_guard.d2a", 0);
+        m170C[8].mTask->mVisible = 0;
+        m170C[8].mTask->mRepeat = 0;
+        m170C[9].mTask = fn_801F3FF8(this, "data/d2anime/ui_mydamage_guard.d2a", 0);
         m170C[9].mTask->fn_800D246C(1);
-        m170C[9].mTask->mFlagFC = 0;
-        m170C[9].mTask->mFlagFC2 = 0;
-        m170C[10].mTask = (PopupD2A_unk*)fn_801F3FF8(this, "data/d2anime/ui_damage_heal.d2a", 0);
+        m170C[9].mTask->mVisible = 0;
+        m170C[9].mTask->mRepeat = 0;
+        m170C[10].mTask = fn_801F3FF8(this, "data/d2anime/ui_damage_heal.d2a", 0);
         m170C[10].mTask->fn_800D246C(1);
-        m170C[10].mTask->mFlagFC = 0;
-        m170C[10].mTask->mFlagFC2 = 0;
-        m1790[0].mTask = (PopupD2A_unk*)fn_801F3FF8(this, "data/d2anime/ui_exp.d2a", 0);
+        m170C[10].mTask->mVisible = 0;
+        m170C[10].mTask->mRepeat = 0;
+        m1790[0].mTask = fn_801F3FF8(this, "data/d2anime/ui_exp.d2a", 0);
         m1790[0].mTask->fn_800D246C(1);
-        m1790[0].mTask->mFlagFC = 0;
-        m1790[0].mTask->mFlagFC2 = 0;
-        m1790[1].mTask = (PopupD2A_unk*)fn_801F3FF8(this, "data/d2anime/ui_exp_summon.d2a", 0);
+        m1790[0].mTask->mVisible = 0;
+        m1790[0].mTask->mRepeat = 0;
+        m1790[1].mTask = fn_801F3FF8(this, "data/d2anime/ui_exp_summon.d2a", 0);
         m1790[1].mTask->fn_800D246C(1);
-        m1790[1].mTask->mFlagFC = 0;
-        m1790[1].mTask->mFlagFC2 = 0;
-        m1790[2].mTask = (PopupD2A_unk*)fn_801F3FF8(this, "data/d2anime/ui_exp_bonus.d2a", 0);
+        m1790[1].mTask->mVisible = 0;
+        m1790[1].mTask->mRepeat = 0;
+        m1790[2].mTask = fn_801F3FF8(this, "data/d2anime/ui_exp_bonus.d2a", 0);
         m1790[2].mTask->fn_800D246C(1);
-        m1790[2].mTask->mFlagFC = 0;
-        m1790[2].mTask->mFlagFC2 = 0;
-        m17B4.mTask = (PopupD2A_unk*)fn_801F3FF8(this, "data/d2anime/ui_boost.d2a", 0);
+        m1790[2].mTask->mVisible = 0;
+        m1790[2].mTask->mRepeat = 0;
+        m17B4.mTask = fn_801F3FF8(this, "data/d2anime/ui_boost.d2a", 0);
         m17B4.mTask->fn_800D246C(1);
-        m17B4.mTask->mFlagFC = 0;
-        m17B4.mTask->mFlagFC2 = 0;
-        m17C0.mTask = (PopupD2A_unk*)fn_801F3FF8(this, "data/d2anime/ui_point_powered.d2a", 0);
+        m17B4.mTask->mVisible = 0;
+        m17B4.mTask->mRepeat = 0;
+        m17C0.mTask = fn_801F3FF8(this, "data/d2anime/ui_point_powered.d2a", 0);
         m17C0.mTask->fn_800D246C(1);
-        m17C0.mTask->mFlagFC = 0;
-        m17C0.mTask->mFlagFC2 = 0;
-        m17CC.mTask = (PopupD2A_unk*)fn_801F3FF8(this, "data/d2anime/ui_element_hit.d2a", 0);
+        m17C0.mTask->mVisible = 0;
+        m17C0.mTask->mRepeat = 0;
+        m17CC.mTask = fn_801F3FF8(this, "data/d2anime/ui_element_hit.d2a", 0);
         m17CC.mTask->fn_800D246C(1);
-        m17CC.mTask->mFlagFC = 0;
-        m17CC.mTask->mFlagFC2 = 0;
+        m17CC.mTask->mVisible = 0;
+        m17CC.mTask->mRepeat = 0;
     }
 }
 
@@ -282,14 +283,12 @@ static inline float PopupRate_unk(PopupEntry_unk* e) {
 // inferred: places a d2anime of a popup: frame, base point (position, scale, depth); names invented
 static inline void PopupPlace_unk(PopupEntry_unk* e, PopupAnime_unk* PopupEntry_unk::*anime, float x, float y,
                                   float sx, float sy, float z) {
-    SetPaneValue_unk(&(e->*anime)->mTask->mLayout, "basePoint", 0, x);
-    SetPaneValue_unk(&(e->*anime)->mTask->mLayout, "basePoint", 1, y);
-    SetPaneValue_unk(&(e->*anime)->mTask->mLayout, "basePoint", 2, sx);
-    SetPaneValue_unk(&(e->*anime)->mTask->mLayout, "basePoint", 3, sy);
-    SetPaneValue_unk(&(e->*anime)->mTask->mLayout, "basePoint", 4, z);
+    SetPaneValue_unk(&(e->*anime)->mTask->mData.m10, "basePoint", 0, x);
+    SetPaneValue_unk(&(e->*anime)->mTask->mData.m10, "basePoint", 1, y);
+    SetPaneValue_unk(&(e->*anime)->mTask->mData.m10, "basePoint", 2, sx);
+    SetPaneValue_unk(&(e->*anime)->mTask->mData.m10, "basePoint", 3, sy);
+    SetPaneValue_unk(&(e->*anime)->mTask->mData.m10, "basePoint", 4, z);
 }
-extern "C" void fn_801F4484(PopupD2A_unk* task); // inferred: updates the d2anime
-extern "C" void fn_801F465C(PopupD2A_unk* task, int arg); // inferred: draws the d2anime
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
@@ -447,11 +446,11 @@ void PopupTask::vf14() {
         }
         }
         if (e->mA4 != 0) {
-            e->mA4->mTask->mFrame_unk = (float)e->m00;
+            e->mA4->mTask->mFrame = (float)e->m00;
             PopupPlace_unk(e, &PopupEntry_unk::mA4, screen.x, y, mul, mul, z);
-            SetPaneFloat_unk(&e->mA4->mTask->mLayout, "data", (float)(unsigned int)e->m78);
-            fn_801F4484(e->mA4->mTask);
-            fn_801F465C(e->mA4->mTask, 1);
+            SetPaneFloat_unk(&e->mA4->mTask->mData.m10, "data", (float)(unsigned int)e->m78);
+            e->mA4->mTask->fn_801F4484();
+            e->mA4->mTask->fn_801F465C(1);
             y -= 20.0f * mul;
         }
         if (e->m9C != 0) {
@@ -459,22 +458,22 @@ void PopupTask::vf14() {
                 e->m00 = (int)e->m04 - 10;
                 e->m0C = 0;
             }
-            e->m9C->mTask->mFrame_unk = 0.0f > (float)e->m00 - e->m08 ? 0.0f : (float)e->m00 - e->m08;
+            e->m9C->mTask->mFrame = 0.0f > (float)e->m00 - e->m08 ? 0.0f : (float)e->m00 - e->m08;
             PopupPlace_unk(e, &PopupEntry_unk::m9C, screen.x, y, mul, mul, z);
-            SetPaneText_unk(&e->m9C->mTask->mLayout, "damage", e->m20.mStr);
-            SetPaneText_unk(&e->m9C->mTask->mLayout, "damageSub", e->m20.mStr);
-            fn_801F4484(e->m9C->mTask);
-            fn_801F465C(e->m9C->mTask, 1);
+            SetPaneText_unk(&e->m9C->mTask->mData.m10, "damage", e->m20.mStr);
+            SetPaneText_unk(&e->m9C->mTask->mData.m10, "damageSub", e->m20.mStr);
+            e->m9C->mTask->fn_801F4484();
+            e->m9C->mTask->fn_801F465C(1);
             y -= 20.0f * mul;
         }
         if (e->mA0 != 0) {
-            e->mA0->mTask->mFrame_unk = (float)e->m00;
+            e->mA0->mTask->mFrame = (float)e->m00;
             PopupPlace_unk(e, &PopupEntry_unk::mA0, screen.x, y, mul, mul, z);
-            SetPaneText_unk(&e->mA0->mTask->mLayout, "damage", e->m20.mStr);
+            SetPaneText_unk(&e->mA0->mTask->mData.m10, "damage", e->m20.mStr);
             float width = fn_8006EF48(lbl_8087EEC8, 20.0f, e->m20.mStr, 0.0f, 1, 4);
-            SetPaneFloat_unk(&e->mA0->mTask->mLayout, "ofs", width);
-            fn_801F4484(e->mA0->mTask);
-            fn_801F465C(e->mA0->mTask, 1);
+            SetPaneFloat_unk(&e->mA0->mTask->mData.m10, "ofs", width);
+            e->mA0->mTask->fn_801F4484();
+            e->mA0->mTask->fn_801F465C(1);
             y -= 20.0f * mul;
         }
         wchar_t text[32];
@@ -491,122 +490,122 @@ void PopupTask::vf14() {
         }
         if (e->m94 != 0) {
             y -= 3.0f;
-            e->m94->mTask->mFrame_unk = (float)e->m00;
-            SetPaneValue_unk(&e->m94->mTask->mLayout, "basePoint", 0, screen.x);
-            SetPaneValue_unk(&e->m94->mTask->mLayout, "basePoint", 1, y);
+            e->m94->mTask->mFrame = (float)e->m00;
+            SetPaneValue_unk(&e->m94->mTask->mData.m10, "basePoint", 0, screen.x);
+            SetPaneValue_unk(&e->m94->mTask->mData.m10, "basePoint", 1, y);
             if (e->m88 != 0 && ((CharaTask*)e->m88)->mType == 0) {
-                SetPaneValue_unk(&e->m94->mTask->mLayout, "basePoint", 2, 1.9f);
-                SetPaneValue_unk(&e->m94->mTask->mLayout, "basePoint", 3, 1.9f);
+                SetPaneValue_unk(&e->m94->mTask->mData.m10, "basePoint", 2, 1.9f);
+                SetPaneValue_unk(&e->m94->mTask->mData.m10, "basePoint", 3, 1.9f);
             } else {
-                SetPaneValue_unk(&e->m94->mTask->mLayout, "basePoint", 2, 1.0f);
-                SetPaneValue_unk(&e->m94->mTask->mLayout, "basePoint", 3, 1.0f);
+                SetPaneValue_unk(&e->m94->mTask->mData.m10, "basePoint", 2, 1.0f);
+                SetPaneValue_unk(&e->m94->mTask->mData.m10, "basePoint", 3, 1.0f);
             }
             wchar_t combo[4];
             if (e->m84 < 100) {
                 fn_800DD3FC(combo, L"%d\0", e->m84);
-                SetPaneFloat_unk(&e->m94->mTask->mLayout, "showMul", 1.0f);
+                SetPaneFloat_unk(&e->m94->mTask->mData.m10, "showMul", 1.0f);
             } else {
                 fn_800DD3FC(combo, L"MAX\0");
-                SetPaneFloat_unk(&e->m94->mTask->mLayout, "showMul", 0.0f);
+                SetPaneFloat_unk(&e->m94->mTask->mData.m10, "showMul", 0.0f);
             }
-            SetPaneText_unk(&e->m94->mTask->mLayout, "comboNum", combo);
-            SetPaneText_unk(&e->m94->mTask->mLayout, "comboNum2", combo);
+            SetPaneText_unk(&e->m94->mTask->mData.m10, "comboNum", combo);
+            SetPaneText_unk(&e->m94->mTask->mData.m10, "comboNum2", combo);
             if (e->m84 < 10) {
-                SetPaneFloat_unk(&e->m94->mTask->mLayout, "ofsX", 18.0f);
+                SetPaneFloat_unk(&e->m94->mTask->mData.m10, "ofsX", 18.0f);
             } else {
-                SetPaneFloat_unk(&e->m94->mTask->mLayout, "ofsX", 0.0f);
+                SetPaneFloat_unk(&e->m94->mTask->mData.m10, "ofsX", 0.0f);
             }
-            fn_801F4484(e->m94->mTask);
-            fn_801F465C(e->m94->mTask, 1);
+            e->m94->mTask->fn_801F4484();
+            e->m94->mTask->fn_801F465C(1);
             y -= 20.0f;
         }
         if (e->mA8 != 0) {
             y -= 3.0f;
-            e->mA8->mTask->mFrame_unk = (float)e->m00;
+            e->mA8->mTask->mFrame = (float)e->m00;
             PopupPlace_unk(e, &PopupEntry_unk::mA8, screen.x, y, 1.5f * mul, 1.5f * mul, z);
             switch (e->m80) {
             case 0:
-                SetPaneFloat_unk(&e->mA8->mTask->mLayout, "colR", 255.0f);
-                SetPaneFloat_unk(&e->mA8->mTask->mLayout, "colG", 155.0f);
-                SetPaneFloat_unk(&e->mA8->mTask->mLayout, "colB", 55.0f);
+                SetPaneFloat_unk(&e->mA8->mTask->mData.m10, "colR", 255.0f);
+                SetPaneFloat_unk(&e->mA8->mTask->mData.m10, "colG", 155.0f);
+                SetPaneFloat_unk(&e->mA8->mTask->mData.m10, "colB", 55.0f);
                 break;
             case 1:
-                SetPaneFloat_unk(&e->mA8->mTask->mLayout, "colR", 100.0f);
-                SetPaneFloat_unk(&e->mA8->mTask->mLayout, "colG", 150.0f);
-                SetPaneFloat_unk(&e->mA8->mTask->mLayout, "colB", 200.0f);
+                SetPaneFloat_unk(&e->mA8->mTask->mData.m10, "colR", 100.0f);
+                SetPaneFloat_unk(&e->mA8->mTask->mData.m10, "colG", 150.0f);
+                SetPaneFloat_unk(&e->mA8->mTask->mData.m10, "colB", 200.0f);
                 break;
             case 3:
-                SetPaneFloat_unk(&e->mA8->mTask->mLayout, "colR", 50.0f);
-                SetPaneFloat_unk(&e->mA8->mTask->mLayout, "colG", 200.0f);
-                SetPaneFloat_unk(&e->mA8->mTask->mLayout, "colB", 50.0f);
+                SetPaneFloat_unk(&e->mA8->mTask->mData.m10, "colR", 50.0f);
+                SetPaneFloat_unk(&e->mA8->mTask->mData.m10, "colG", 200.0f);
+                SetPaneFloat_unk(&e->mA8->mTask->mData.m10, "colB", 50.0f);
                 break;
             case 4:
-                SetPaneFloat_unk(&e->mA8->mTask->mLayout, "colR", 255.0f);
-                SetPaneFloat_unk(&e->mA8->mTask->mLayout, "colG", 255.0f);
-                SetPaneFloat_unk(&e->mA8->mTask->mLayout, "colB", 200.0f);
+                SetPaneFloat_unk(&e->mA8->mTask->mData.m10, "colR", 255.0f);
+                SetPaneFloat_unk(&e->mA8->mTask->mData.m10, "colG", 255.0f);
+                SetPaneFloat_unk(&e->mA8->mTask->mData.m10, "colB", 200.0f);
                 break;
             case 6:
-                SetPaneFloat_unk(&e->mA8->mTask->mLayout, "colR", 0.0f);
-                SetPaneFloat_unk(&e->mA8->mTask->mLayout, "colG", 100.0f);
-                SetPaneFloat_unk(&e->mA8->mTask->mLayout, "colB", 200.0f);
+                SetPaneFloat_unk(&e->mA8->mTask->mData.m10, "colR", 0.0f);
+                SetPaneFloat_unk(&e->mA8->mTask->mData.m10, "colG", 100.0f);
+                SetPaneFloat_unk(&e->mA8->mTask->mData.m10, "colB", 200.0f);
                 break;
             case 5:
-                SetPaneFloat_unk(&e->mA8->mTask->mLayout, "colR", 150.0f);
-                SetPaneFloat_unk(&e->mA8->mTask->mLayout, "colG", 50.0f);
-                SetPaneFloat_unk(&e->mA8->mTask->mLayout, "colB", 150.0f);
+                SetPaneFloat_unk(&e->mA8->mTask->mData.m10, "colR", 150.0f);
+                SetPaneFloat_unk(&e->mA8->mTask->mData.m10, "colG", 50.0f);
+                SetPaneFloat_unk(&e->mA8->mTask->mData.m10, "colB", 150.0f);
                 break;
             default:
-                SetPaneFloat_unk(&e->mA8->mTask->mLayout, "colR", 255.0f);
-                SetPaneFloat_unk(&e->mA8->mTask->mLayout, "colG", 255.0f);
-                SetPaneFloat_unk(&e->mA8->mTask->mLayout, "colB", 255.0f);
+                SetPaneFloat_unk(&e->mA8->mTask->mData.m10, "colR", 255.0f);
+                SetPaneFloat_unk(&e->mA8->mTask->mData.m10, "colG", 255.0f);
+                SetPaneFloat_unk(&e->mA8->mTask->mData.m10, "colB", 255.0f);
                 break;
             }
-            fn_801F4484(e->mA8->mTask);
-            fn_801F465C(e->mA8->mTask, 1);
+            e->mA8->mTask->fn_801F4484();
+            e->mA8->mTask->fn_801F465C(1);
             y -= 20.0f * mul;
         }
         if (e->m90 != 0) {
             y -= 3.0f;
-            e->m90->mTask->mFrame_unk = (float)e->m00;
+            e->m90->mTask->mFrame = (float)e->m00;
             PopupPlace_unk(e, &PopupEntry_unk::m90, screen.x, y, 1.5f * mul, 1.5f * mul, z);
-            fn_801F4484(e->m90->mTask);
-            fn_801F465C(e->m90->mTask, 1);
+            e->m90->mTask->fn_801F4484();
+            e->m90->mTask->fn_801F465C(1);
             y -= 20.0f * mul;
         }
         if (e->m98 != 0) {
             y -= 3.0f;
-            e->m98->mTask->mFrame_unk = (float)e->m00;
-            SetPaneValue_unk(&e->m98->mTask->mLayout, "basePoint", 0, screen.x);
-            SetPaneValue_unk(&e->m98->mTask->mLayout, "basePoint", 1, y);
-            SetPaneValue_unk(&e->m98->mTask->mLayout, "basePoint", 4, z);
+            e->m98->mTask->mFrame = (float)e->m00;
+            SetPaneValue_unk(&e->m98->mTask->mData.m10, "basePoint", 0, screen.x);
+            SetPaneValue_unk(&e->m98->mTask->mData.m10, "basePoint", 1, y);
+            SetPaneValue_unk(&e->m98->mTask->mData.m10, "basePoint", 4, z);
             float w = fn_8006EF48(lbl_8087EEC8, 16.0f,
-                                  fn_800A4450(e->m98->mTask->mLayout.fn_801FEC74("string0007"), 0, 0).c_str(), 0.0f,
+                                  fn_800A4450(e->m98->mTask->mData.m10.fn_801FEC74("string0007"), 0, 0).c_str(), 0.0f,
                                   1, 1);
             w /= 72.0f;
-            SetPaneValue_unk(&e->m98->mTask->mLayout, "basePoint", 2, 1.5f * w);
-            SetPaneValue_unk(&e->m98->mTask->mLayout, "pos0007", 2, 11.0f / w);
-            SetPaneValue_unk(&e->m98->mTask->mLayout, "pos0001", 2, 96.0f / w);
-            SetPaneValue_unk(&e->m98->mTask->mLayout, "pos0002", 2, 63.0f / w);
-            SetPaneValue_unk(&e->m98->mTask->mLayout, "pos0003", 2, 41.0f / w);
-            SetPaneValue_unk(&e->m98->mTask->mLayout, "pos0004", 2, 84.0f / w);
-            SetPaneValue_unk(&e->m98->mTask->mLayout, "pos0004", 0, -35.0f / w);
-            SetPaneValue_unk(&e->m98->mTask->mLayout, "pos0005", 2, 72.0f / w);
-            SetPaneValue_unk(&e->m98->mTask->mLayout, "pos0006", 2, -21.0f / w);
-            SetPaneValue_unk(&e->m98->mTask->mLayout, "pos0008", 2, -15.0f / w);
-            SetPaneValue_unk(&e->m98->mTask->mLayout, "pos00010", 2, 20.0f / w);
-            SetPaneValue_unk(&e->m98->mTask->mLayout, "pos00011", 2, 40.0f / w);
-            fn_801F4484(e->m98->mTask);
-            fn_801F465C(e->m98->mTask, 1);
+            SetPaneValue_unk(&e->m98->mTask->mData.m10, "basePoint", 2, 1.5f * w);
+            SetPaneValue_unk(&e->m98->mTask->mData.m10, "pos0007", 2, 11.0f / w);
+            SetPaneValue_unk(&e->m98->mTask->mData.m10, "pos0001", 2, 96.0f / w);
+            SetPaneValue_unk(&e->m98->mTask->mData.m10, "pos0002", 2, 63.0f / w);
+            SetPaneValue_unk(&e->m98->mTask->mData.m10, "pos0003", 2, 41.0f / w);
+            SetPaneValue_unk(&e->m98->mTask->mData.m10, "pos0004", 2, 84.0f / w);
+            SetPaneValue_unk(&e->m98->mTask->mData.m10, "pos0004", 0, -35.0f / w);
+            SetPaneValue_unk(&e->m98->mTask->mData.m10, "pos0005", 2, 72.0f / w);
+            SetPaneValue_unk(&e->m98->mTask->mData.m10, "pos0006", 2, -21.0f / w);
+            SetPaneValue_unk(&e->m98->mTask->mData.m10, "pos0008", 2, -15.0f / w);
+            SetPaneValue_unk(&e->m98->mTask->mData.m10, "pos00010", 2, 20.0f / w);
+            SetPaneValue_unk(&e->m98->mTask->mData.m10, "pos00011", 2, 40.0f / w);
+            e->m98->mTask->fn_801F4484();
+            e->m98->mTask->fn_801F465C(1);
             y -= 20.0f;
         }
         if (e->mAC != 0) {
             y -= 3.0f;
-            e->mAC->mTask->mFrame_unk = (float)e->m00;
-            SetPaneValue_unk(&e->mAC->mTask->mLayout, "basePoint", 0, screen.x);
-            SetPaneValue_unk(&e->mAC->mTask->mLayout, "basePoint", 1, y);
-            SetPaneValue_unk(&e->mAC->mTask->mLayout, "basePoint", 4, z);
-            fn_801F4484(e->mAC->mTask);
-            fn_801F465C(e->mAC->mTask, 1);
+            e->mAC->mTask->mFrame = (float)e->m00;
+            SetPaneValue_unk(&e->mAC->mTask->mData.m10, "basePoint", 0, screen.x);
+            SetPaneValue_unk(&e->mAC->mTask->mData.m10, "basePoint", 1, y);
+            SetPaneValue_unk(&e->mAC->mTask->mData.m10, "basePoint", 4, z);
+            e->mAC->mTask->fn_801F4484();
+            e->mAC->mTask->fn_801F465C(1);
             y -= 20.0f;
         }
         if (((unsigned int)e->m14 & 0x400) == 0x400) {
@@ -774,7 +773,7 @@ void PopupTask::fn_8054D794(int kind, const wchar_t* text, const atn::Vector3* p
         case 2:
             e.mA0 = Anime_unk(&m1790[value]);
             if (e.mA0 != 0) {
-                e.m04 = e.mA0->mTask->mLastFrame;
+                e.m04 = e.mA0->mTask->mData.mEndFrame;
             }
             break;
         case 3:
@@ -784,13 +783,13 @@ void PopupTask::fn_8054D794(int kind, const wchar_t* text, const atn::Vector3* p
         case 6:
             e.mA4 = TakeLevelUp_unk();
             if (e.mA4 != 0) {
-                e.m04 = e.mA4->mTask->mLastFrame;
+                e.m04 = e.mA4->mTask->mData.mEndFrame;
             }
             break;
         case 7:
             e.mA4 = Anime_unk(&m17C0);
             if (e.mA4 != 0) {
-                e.m04 = e.mA4->mTask->mLastFrame;
+                e.m04 = e.mA4->mTask->mData.mEndFrame;
             }
             break;
         case 8: {
@@ -805,7 +804,7 @@ void PopupTask::fn_8054D794(int kind, const wchar_t* text, const atn::Vector3* p
             e.m94 = TakeCombo_unk(owner);
             if (e.m94 != 0) {
                 e.m84 = combo;
-                e.m04 = e.m94->mTask->mLastFrame;
+                e.m04 = e.m94->mTask->mData.mEndFrame;
                 atn::SoundRef sound = fn_800C31F4("SE_UICOM_023", 0, -1, 1.3f);
                 float pitch = 1.0f;
                 for (int n = combo - 1; n > 0; n--) {

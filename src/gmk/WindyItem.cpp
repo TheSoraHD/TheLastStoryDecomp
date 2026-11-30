@@ -311,7 +311,7 @@ void WindyItem::vf10() {
                 if (mEE4 >= 5) {
                     e.m84 = 100;
                 }
-                e.m04 = e.m94->mTask->mLastFrame;
+                e.m04 = e.m94->mTask->mData.mEndFrame;
                 e.m60 = Eval_unk(slot->mPath, slot->mPath.mT);
                 e.m84 = mEE4;
                 lbl_8087F8A8->fn_8054E0FC(&e);

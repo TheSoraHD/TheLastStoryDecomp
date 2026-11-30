@@ -412,7 +412,7 @@ void RandomItem::fn_804348C4() {
                     if (m160 >= m164) {
                         e.m84 = 100;
                     }
-                    e.m04 = e.m94->mTask->mLastFrame;
+                    e.m04 = e.m94->mTask->mData.mEndFrame;
                     e.m60 = pos;
                     e.m84 = m160;
                     lbl_8087F8A8->fn_8054E0FC(&e);
