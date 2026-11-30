@@ -62,11 +62,7 @@ extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text
-// inferred: effect manager (class unknown), global instance at 0x8087F3C0
-struct Color4f_unk {
-    Color4f_unk() {}
-    float r, g, b, a;
-};
+#include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,

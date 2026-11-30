@@ -51,10 +51,7 @@ extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the nex
 namespace atn {
 class EffectManager;
 }
-struct Color4f_unk {
-    Color4f_unk() {}
-    float r, g, b, a;
-};
+#include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager

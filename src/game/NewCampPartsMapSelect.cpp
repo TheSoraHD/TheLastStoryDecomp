@@ -50,11 +50,7 @@ extern "C" void fn_80088AF4(void* group, const char* name, float* value, float m
 extern "C" void fn_80087994(void* group, const char* name, int* value, void* func, void* arg);
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-struct Color4f_unk {
-    Color4f_unk() {}
-    Color4f_unk(float r_, float g_, float b_, float a_) : r(r_), g(g_), b(b_), a(a_) {}
-    float r, g, b, a;
-};
+#include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,

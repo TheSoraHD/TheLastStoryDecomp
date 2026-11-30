@@ -18,11 +18,7 @@ extern "C" GameTask* lbl_8087F430;
 namespace atn {
 class EffectManager;
 }
-struct Color4f_unk {
-    Color4f_unk() {}
-    Color4f_unk(float r_, float g_, float b_, float a_) : r(r_), g(g_), b(b_), a(a_) {}
-    float r, g, b, a;
-};
+#include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
 // inferred: weak getter of the effect manager (lwz r3, lbl_8087F3C0; blr)
 extern "C" inline atn::EffectManager* fn_800F7FA0() {

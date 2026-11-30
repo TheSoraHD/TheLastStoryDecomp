@@ -33,11 +33,7 @@ inline atn::Scene* CharaTask::GetLens_unk() {
     return (mMotion.m1DC == 0) ? atn::RenderManager::instance_->mScene : mMotion.m1DC;
 }
 
-struct Color4f_unk {
-    Color4f_unk() {}
-    Color4f_unk(float r_, float g_, float b_, float a_) : r(r_), g(g_), b(b_), a(a_) {}
-    float r, g, b, a;
-};
+#include "math/Color4f_unk.h"
 // inferred: float color built from an ARGB word (as in game/CharaTask.cpp)
 struct ColorF_unk {
     ColorF_unk(unsigned int argb) {
