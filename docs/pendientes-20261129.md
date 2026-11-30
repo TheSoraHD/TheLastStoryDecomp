@@ -106,6 +106,7 @@ Objetivos (se tachan al arreglarse):
 | a82f334 | RandomMerchant `MerchantMsg_unk` -> `GameMessage` (`mText`, `mId`, `mTalker`, `m30`, `m34`); `GameScene::fn_803CC6B4` devuelve `GameMessage*` (como `GameMessageList::fn_803B3B38`) | | |
 | 553cf6e | EnemyQuarkSecond: `MapHolder_unk` (vista sin usar) fuera | | |
 | f6f3743 | `atn::D2A_Common::mFC` de `D2A_Owner_unk*` a `D2A_Data*` (sin casts en D2A_Common); la vista `D2A_Owner_unk` de D2A_Window -> inline `GetDrawCallback_unk(const D2A_Data*)` con `D2A_Data::mA0` (copia debil renombrada) | | |
+| ee068dc | ReplayBuffer: `EfpEmitter_unk`/`EfpRes_unk` -> `EfpElem_unk` (`mLoader` 0x48) y `EfpData_unk` (`mCount`/`mElems`) de `atn/EfpData_unk.h` | | |
 
 ## Fuera y por que
 
