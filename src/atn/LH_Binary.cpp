@@ -442,13 +442,12 @@ inline void __FixArray_unk(const Loader_unk* loader, T* a) {
     }
 }
 
-extern "C" void fn_804714A4(Loader_unk* self) {
-    self->m00 = 0;
+void Loader_unk::fn_804714A4() {
+    this->m00 = 0;
 }
 
-extern "C" void fn_804714B0(Loader_unk* self, void* data, void* size, LoaderCallback_unk callback,
-                            void* user) {
-    self->m00 = (int)data;
+void Loader_unk::fn_804714B0(void* data, void* size, LoaderCallback_unk callback, void* user) {
+    this->m00 = (int)data;
     if (*(unsigned int*)data == 'fixd') {
         return;
     }
@@ -458,7 +457,7 @@ extern "C" void fn_804714B0(Loader_unk* self, void* data, void* size, LoaderCall
         if ((unsigned int)p & 0xF) {
             p += (0x10 - (unsigned int)p) & 0xF;
         }
-        char* next = (char*)fn_804716B8(self, (BinChunk_unk*)p, p);
+        char* next = (char*)fn_804716B8(this, (BinChunk_unk*)p, p);
         if (callback) {
             callback(user, (const atn::ChunkHeader*)p, p);
         }

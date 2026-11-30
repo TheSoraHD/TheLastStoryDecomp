@@ -62,8 +62,8 @@ void LoadModel::vf0C() {
         fn_80473104(3);
         void* data = m54;
         Loader_unk loader;
-        fn_804714A4(&loader);
-        fn_804714B0(&loader, data, m50, LoaderCallback_unk(&ChunkCallback_unk), this);
+        loader.fn_804714A4();
+        loader.fn_804714B0(data, m50, LoaderCallback_unk(&ChunkCallback_unk), this);
         ModelData_unk* model = (ModelData_unk*)m5C;
         if (model != 0) {
             mMatrices.Resize_unk(model->m44, 6);

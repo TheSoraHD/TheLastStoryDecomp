@@ -93,8 +93,8 @@ void MapPartsGimmickLoc::vf28(atn::CsvTab* csv) {
 // on the stack in the order of an inline; as MapPartsLocatorSet::fn_8049B1F0)
 static inline void LoadFile_unk(MapPartsGimmickLoc* self) {
     Loader_unk loader;
-    fn_804714A4(&loader);
-    fn_804714B0(&loader, self->mFile.fn_80470580(), (void*)self->mFile.fn_8047059C(), LoaderCallback_unk(), 0);
+    loader.fn_804714A4();
+    loader.fn_804714B0(self->mFile.fn_80470580(), (void*)self->mFile.fn_8047059C(), LoaderCallback_unk(), 0);
     if (self->mFile.fn_80473EFC() == 3) {
         MapLocatorFile_unk* file = (MapLocatorFile_unk*)self->mFile.fn_80470580();
         if (self->mName == "" && strcmp(file->mTable.mTexture, "") != 0) {

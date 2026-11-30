@@ -31,8 +31,8 @@ void LoadTexture::vf0C() {
     if (mState == 2) {
         fn_80473104(3);
         Loader_unk loader;
-        fn_804714A4(&loader);
-        fn_804714B0(&loader, m54, m50, LoaderCallback_unk(), 0);
+        loader.fn_804714A4();
+        loader.fn_804714B0(m54, m50, LoaderCallback_unk(), 0);
         DCFlushRange(m54, (unsigned long)m50);
     }
 }
