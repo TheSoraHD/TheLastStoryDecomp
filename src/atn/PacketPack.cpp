@@ -316,17 +316,12 @@ extern "C" void fn_804CF640(const PackedChara_unk* in, CharaTask* chara) {
     PPSetTargets_unk(chara, in);
 }
 
-// inferred: object with a flag word at 0x08 (name invented)
-struct PPFlags_unk {
-    unsigned char m00[8];
-    unsigned int m08;
-};
 
-extern "C" void fn_804D0090(PPFlags_unk* obj, int on) {
+extern "C" void fn_804D0090(atn::ColliBase* obj, int on) {
     if (on) {
-        obj->m08 |= 1;
+        obj->mFlags |= 1;
     } else {
-        obj->m08 &= ~1;
+        obj->mFlags &= ~1;
     }
 }
 
@@ -548,15 +543,8 @@ public:
 };
 } // namespace MP
 
-// inferred: entry of the list returned by fn_804D649C (names invented)
-struct PPRoute_unk {
-    unsigned char m00[0x24];
-    int m24;
-    unsigned char m28[0x2C - 0x28];
-    int m2C;
-};
 // inferred: weak copies called by vf10 after fn_804D6688 (names invented)
-extern "C" __declspec(noinline) inline PPRoute_unk* fn_804D80FC(atn::SimpleArray<PPRoute_unk>* routes, int index) {
+extern "C" __declspec(noinline) inline gs::AiArea* fn_804D80FC(atn::SimpleArray<gs::AiArea>* routes, int index) {
     return &routes->mData[index];
 }
 extern "C" __declspec(noinline) inline int fn_804D810C(PPCharaArray_unk* charas) {
@@ -634,14 +622,15 @@ extern "C" inline void* fn_8000D9E8() {
     return lbl_8087F8A0;
 }
 extern "C" int* fn_800F530C(CharaTask* chara);
-extern "C" int fn_80206B14(int kind, int id);
+#include "db/WeaponParam_unk.h"
+#include "chr/CharaEquip_unk.h"
 extern "C" inline FixedArray_unk<chr::CharaPart_unk*, 8>* fn_80266FA4(CharaTask* chara) {
     return &chara->mParts;
 }
 extern "C" inline chr::CharaPart_unk** fn_80266FB4(FixedArray_unk<chr::CharaPart_unk*, 8>* parts, int i) {
     return &parts->mData[i];
 }
-extern "C" int fn_8020ED84(int kind, int id);
+#include "db/EquipParam_unk.h"
 extern "C" void fn_803396FC(CharaStatus* status, int index, const void* pair);
 extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);
 extern "C" int fn_80244CA0(void* game);
@@ -733,7 +722,7 @@ extern "C" bool fn_804DA2D0(PPManager2_unk* mgr, int keep);
 extern "C" int fn_804DBD08(PPManager2_unk* mgr, int mode);
 extern "C" long long fn_804CF194();
 extern "C" void fn_804CF190(atn::Task* task);
-extern "C" void fn_804D0090(PPFlags_unk* obj, int on);
+extern "C" void fn_804D0090(atn::ColliBase* obj, int on);
 extern "C" int fn_804CF634(CharaTask* chara);
 void fn_804D0164();
 extern "C" int fn_804D0140(int arg);
@@ -998,18 +987,14 @@ extern "C" __declspec(noinline) inline int fn_804D635C(atn::net::Manager* net) {
 extern "C" __declspec(noinline) inline int fn_804D6364(MP::D2AMpMenuSetRule* rule) {
     return rule->m5C;
 }
-struct PPLobbyItem_unk {
-    unsigned char m00[0x5C];
-    int m5C;
-};
-extern "C" __declspec(noinline) inline void fn_804D636C(PPLobbyItem_unk* item, int value) {
-    item->m5C = value;
+extern "C" __declspec(noinline) inline void fn_804D636C(atn::FadeColor* item, int value) {
+    item->mWait = value;
 }
-extern "C" __declspec(noinline) inline PPLobbyItem_unk* fn_804D6374(MP::D2AMpMenuLobby* lobby) {
-    return (PPLobbyItem_unk*)lobby->m7C;
+extern "C" __declspec(noinline) inline atn::FadeColor* fn_804D6374(MP::D2AMpMenuLobby* lobby) {
+    return lobby->m7C;
 }
-extern "C" __declspec(noinline) inline int fn_804D637C(PPLobbyItem_unk* item) {
-    return item->m5C;
+extern "C" __declspec(noinline) inline int fn_804D637C(atn::FadeColor* item) {
+    return item->mWait;
 }
 extern "C" __declspec(noinline) inline void fn_804D6384(PPManager2_unk* mgr, int value) {
     mgr->m99B8 = value;
@@ -1027,34 +1012,16 @@ extern "C" __declspec(noinline) inline void fn_804D63A8(CharaTask* chara, int on
 extern "C" __declspec(noinline) inline int fn_804D63D0(PPManager2_unk* mgr) {
     return mgr->mMode;
 }
-// inferred: character data of the player (equipment of the multiplayer mode, names invented)
-struct PPCharaData_unk {
-    unsigned char m000[0xC8];
-    int mC8;
-    unsigned char m0CC[0xD4 - 0xCC];
-    signed char mD4[4];
-    int mD8[4];
-    unsigned char m0E8[0x108 - 0xE8];
-    int m108[5];
-};
-extern "C" __declspec(noinline) inline PPCharaData_unk* fn_804D63D8(CharaTask* chara) {
-    return (PPCharaData_unk*)chara->m5C;
+extern "C" __declspec(noinline) inline chr::CharaData_unk* fn_804D63D8(CharaTask* chara) {
+    return chara->m5C;
 }
-struct PPCharaPart_unk {
-    unsigned char m000[0x274];
-    int m274;
-};
-extern "C" __declspec(noinline) inline void fn_804D63E0(PPCharaPart_unk* part, int value) {
+extern "C" __declspec(noinline) inline void fn_804D63E0(chr::CharaPart_unk* part, WeaponParamEntry_unk* value) {
     part->m274 = value;
 }
-struct PPEquipObj_unk {
-    unsigned char m000[0x414];
-    int m414;
-};
 inline chr::CharaEquip_unk* CharaTask::GetProtector(int i) {
     return m680[i];
 }
-extern "C" __declspec(noinline) inline void fn_804D63F8(PPEquipObj_unk* equip, int value) {
+extern "C" __declspec(noinline) inline void fn_804D63F8(chr::CharaEquip_unk* equip, EquipParamEntry_unk* value) {
     equip->m414 = value;
 }
 extern "C" __declspec(noinline) inline void fn_804D6400(CharaStatus* status, unsigned char value) {
@@ -1081,8 +1048,8 @@ extern "C" __declspec(noinline) inline int fn_804D6420(PPManager2_unk* mgr) {
 extern "C" __declspec(noinline) inline void fn_804D6484(CharaTask* chara, CharaIdEntry_unk* info) {
     chara->m60 = info;
 }
-extern "C" __declspec(noinline) inline atn::SimpleArray<PPRoute_unk>* fn_804D649C(void* route) {
-    return (atn::SimpleArray<PPRoute_unk>*)&((GameScene*)route)->mF4; // inferred: the AI areas (gs::AiArea)
+extern "C" __declspec(noinline) inline atn::SimpleArray<gs::AiArea>* fn_804D649C(GameScene* scene) {
+    return &scene->mF4; // inferred: the AI areas
 }
 extern "C" __declspec(noinline) inline PPCharaEntry_unk* fn_804D64A4(PPCharaArray_unk* charas, int index) {
     return &(*charas)[index];
@@ -1514,9 +1481,9 @@ void MP::Manager2::vf10() {
         PPPlayer_unk* player = fn_804D5F0C(mgr, i);
         if (player != 0 && player->mFlags.mActive == 1 && player->mRef.mChara != 0) {
             if (player->mRef.mChara->GetStatus_unk()->fn_80139F4C() == 1 || fn_804CF634(player->mRef.mChara) != 0) {
-                fn_804D0090((PPFlags_unk*)player->mRef.mChara->GetColli_unk(), 0);
+                fn_804D0090(player->mRef.mChara->GetColli_unk(), 0);
             } else {
-                fn_804D0090((PPFlags_unk*)player->mRef.mChara->GetColli_unk(), 1);
+                fn_804D0090(player->mRef.mChara->GetColli_unk(), 1);
             }
         }
     }
@@ -2113,16 +2080,16 @@ void MP::Manager2::vf10() {
                         if (fn_804D63D0(mgr) != 2 && fn_804D63D8(player->mRef.mChara) != 0) {
                             for (int j = 0; j < 4; j++) {
                                 if (fn_804D63D8(player->mRef.mChara)->mD8[j] > 0) {
-                                    int id = fn_80206B14(fn_804D63D8(player->mRef.mChara)->mD4[j],
+                                    WeaponParamEntry_unk* id = fn_80206B14(fn_804D63D8(player->mRef.mChara)->mD4[j],
                                                          fn_804D63D8(player->mRef.mChara)->mD8[j]);
-                                    fn_804D63E0((PPCharaPart_unk*)*fn_80266FB4(fn_80266FA4(player->mRef.mChara), j), id);
+                                    fn_804D63E0(*fn_80266FB4(fn_80266FA4(player->mRef.mChara), j), id);
                                 }
                             }
                             for (int j = 0; j < 5; j++) {
                                 if (fn_804D63D8(player->mRef.mChara)->m108[j] >= 0 &&
                                     player->mRef.mChara->GetProtector(j) != 0) {
-                                    int id = fn_8020ED84(j, fn_804D63D8(player->mRef.mChara)->m108[j]);
-                                    fn_804D63F8((PPEquipObj_unk*)player->mRef.mChara->GetProtector(j), id);
+                                    EquipParamEntry_unk* id = fn_8020ED84(j, fn_804D63D8(player->mRef.mChara)->m108[j]);
+                                    fn_804D63F8(player->mRef.mChara->GetProtector(j), id);
                                 }
                             }
                         }
@@ -2262,7 +2229,7 @@ void MP::Manager2::vf10() {
                     player->m0C = (char*)info + 0x10;
                     fn_804D6484(player->mRef.mChara, (CharaIdEntry_unk*)player->m004);
                 }
-                PPCharaData_unk* data = fn_804D63D8(player->mRef.mChara);
+                chr::CharaData_unk* data = fn_804D63D8(player->mRef.mChara);
                 if (data != 0 && data->mC8 >= 0) {
                     sprintf(name, "%s\0", player->mRef.mChara->GetInfo_unk()->m14);
                     int len = strlen(name);
@@ -2290,9 +2257,9 @@ void MP::Manager2::vf10() {
             if (player->mB0 == 12 || player->mB0 == 21) {
                 GameScene* field = mgr->mGame->fn_8013C504();
                 if (field != 0) {
-                    atn::SimpleArray<PPRoute_unk>* routes = fn_804D649C(field);
+                    atn::SimpleArray<gs::AiArea>* routes = fn_804D649C(field);
                     for (unsigned int j = 0; j < routes->size(); j++) {
-                        PPRoute_unk* route = fn_804D80FC(routes, j);
+                        gs::AiArea* route = fn_804D80FC(routes, j);
                         if (route->m2C != 0) {
                             unsigned int team = player->mFlags.m22;
                             if ((team == 1 && route->m24 > 50) || (team == 2 && route->m24 < 50)) {
