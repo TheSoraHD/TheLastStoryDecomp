@@ -60,7 +60,7 @@ StrapTask::~StrapTask() {
 int StrapTask::vf0C() {
     int ready = 1;
     for (int i = 0; i < 2; i++) {
-        if (((atn::Texture*)&m54[i])->fn_800D59B8() != 0) {
+        if (m54[i].fn_800D59B8() != 0) {
             ready = 0;
         }
     }

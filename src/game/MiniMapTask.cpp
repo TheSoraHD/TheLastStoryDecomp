@@ -59,7 +59,7 @@ MiniMapTask::~MiniMapTask() {}
 // inferred: the textures are still loading (atn::Texture method at 0x800D59B8, named in symbols.txt as a method of
 // atn::Texture, the view of atn::Texture of game/GimmickCommon.h)
 static inline int IsTextureLoading_unk(atn::Texture_unk& texture) {
-    return ((atn::Texture*)&texture)->fn_800D59B8();
+    return texture.fn_800D59B8();
 }
 
 // inferred: waits for the resource, the nine textures, the task and the model; then starts the frame d2anime

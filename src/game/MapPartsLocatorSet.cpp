@@ -146,14 +146,14 @@ int MapPartsLocatorSet::vf0C() {
         mLoader.fn_80473F88();
     }
     // inferred: the texture is seen through the declarations of atn::Texture
-    if (((atn::Texture*)&mTexture)->fn_800D59B8()) {
+    if (mTexture.fn_800D59B8()) {
         return 0;
     }
     if (!mHasMerged && !mLinked) {
         mLinked = 1;
         int ok = 0;
         if (mTexture.mImage != 0 ||
-            (!((atn::Texture*)&mTexture)->fn_800D59B8() && mTexture.m20.fn_80473EFC() == 3)) {
+            (!mTexture.fn_800D59B8() && mTexture.m20.fn_80473EFC() == 3)) {
             ok = 1;
         }
         if (ok) {

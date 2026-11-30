@@ -214,11 +214,11 @@ void D2A_Texture::vf18() {
     if (!fn_801EDC78()) {
         return;
     }
-    if (((atn::Texture*)&mTexture0)->fn_800D59B8() != 0) {
+    if (mTexture0.fn_800D59B8() != 0) {
         return;
     }
     if ((m10 & 8) == 8) {
-        if (((atn::Texture*)&mTexture1)->fn_800D59B8() != 0) {
+        if (mTexture1.fn_800D59B8() != 0) {
             return;
         }
     }
@@ -308,11 +308,11 @@ void D2A_Texture::vf18() {
 void D2A_Texture::vf10() {}
 
 int D2A_Texture::vf1C() {
-    if (((atn::Texture*)&mTexture0)->fn_800D59B8() != 0) {
+    if (mTexture0.fn_800D59B8() != 0) {
         return 1;
     }
     if ((m10 & 8) == 8) {
-        if (((atn::Texture*)&mTexture1)->fn_800D59B8() != 0) {
+        if (mTexture1.fn_800D59B8() != 0) {
             return 1;
         }
     }

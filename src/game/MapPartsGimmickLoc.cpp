@@ -123,7 +123,7 @@ int MapPartsGimmickLoc::vf0C() {
         m50 = 1;
     }
     case 1:
-        if (((atn::Texture*)&mTexture)->fn_800D59B8() != 0) {
+        if (mTexture.fn_800D59B8() != 0) {
             return 0;
         }
         fn_804985E4();
@@ -443,7 +443,7 @@ void MapPartsGimmickLoc::fn_804985E4() {
                     SetGimmickRot_unk(g, rot);
                     SetGimmickScale_unk(g, loc->mScale);
                     SetGimmickM58_unk(g, m58);
-                    g->fn_803EDB0C((atn::Texture*)&mTexture, (GimmickUvTable_unk*)loc);
+                    g->fn_803EDB0C(&mTexture, (GimmickUvTable_unk*)loc);
                     SetGimmickA4_unk(g, a4);
                 }
             }

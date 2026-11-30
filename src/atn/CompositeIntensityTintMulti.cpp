@@ -142,9 +142,9 @@ CompositeIntensityTintMulti::~CompositeIntensityTintMulti() {
 
 int CompositeIntensityTintMulti::vf0C() {
     if (mDone == 0) {
-        int loading = ((atn::Texture*)&mBase)->fn_800D59B8();
+        int loading = mBase.fn_800D59B8();
         for (int i = 0; i < mCount; i++) {
-            loading |= ((atn::Texture*)&mLayers[i])->fn_800D59B8();
+            loading |= mLayers[i].fn_800D59B8();
         }
         return loading;
     }

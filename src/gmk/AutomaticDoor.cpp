@@ -98,7 +98,7 @@ AutomaticDoor::~AutomaticDoor() {
 static inline int IsTextureReady_unk(atn::Texture_unk& tex) {
     int ready = 0;
     if (tex.mImage != 0 ||
-        (((atn::Texture*)&tex)->fn_800D59B8() == 0 && ((atn::LoadHandle*)&tex.m20)->fn_80473EFC() == 3)) {
+        (tex.fn_800D59B8() == 0 && ((atn::LoadHandle*)&tex.m20)->fn_80473EFC() == 3)) {
         ready = 1;
     }
     return ready;
@@ -358,7 +358,7 @@ int AutomaticDoor::vf1C() {
     if (mColliClose.fn_800580BC() != 0 || mColliOpen.fn_800580BC() != 0) {
         return 1;
     }
-    if (((atn::Texture*)&mTexture)->fn_800D59B8() != 0) {
+    if (mTexture.fn_800D59B8() != 0) {
         return 1;
     }
     for (int i = 0; i < 3; i++) {

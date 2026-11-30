@@ -965,8 +965,8 @@ int GameUI::fn_803D1574() {
     int busy = 0;
     if (mDC8 != 0) {
         // inferred: the textures are seen through atn::Texture, as in the other callers of fn_800D59B8
-        if (((atn::Texture*)&mDD4)->fn_800D59B8() || ((atn::Texture*)&mE04)->fn_800D59B8() ||
-            ((atn::Texture*)&mE34)->fn_800D59B8() || ((atn::Texture*)&mE64)->fn_800D59B8()) {
+        if (mDD4.fn_800D59B8() || mE04.fn_800D59B8() ||
+            mE34.fn_800D59B8() || mE64.fn_800D59B8()) {
             busy = 1;
         }
         for (int i = 0; i < 4; i++) {

@@ -139,7 +139,7 @@ LensFlare::~LensFlare() {}
 int LensFlare::fn_800774D4() {
     int loading = 0;
     for (int i = 0; i < 6; i++) {
-        loading |= ((atn::Texture*)&m20[i])->fn_800D59B8();
+        loading |= m20[i].fn_800D59B8();
     }
     return loading;
 }

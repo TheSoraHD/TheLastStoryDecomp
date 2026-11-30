@@ -379,7 +379,7 @@ int BookTask::vf0C() {
         mLoad = 1;
     } else if (mLoad == 1) {
         for (unsigned int i = 0; i < mPages.mSize; i++) {
-            if (((atn::Texture*)&mPages.mData[i].mPicture)->fn_800D59B8()) {
+            if (mPages.mData[i].mPicture.fn_800D59B8()) {
                 return 0;
             }
         }

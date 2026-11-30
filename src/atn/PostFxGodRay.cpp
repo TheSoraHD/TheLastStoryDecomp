@@ -79,7 +79,7 @@ inline void NormalizeIndMtx_unk(float m[2][3], int& exp) {
 // inferred: the texture is ready (name invented)
 inline bool IsLoaded_unk(Texture_unk& tex) {
     return tex.mImage != 0 ||
-           (((atn::Texture*)&tex)->fn_800D59B8() == 0 && ((LoadHandle*)&tex.m20)->fn_80473EFC() == 3);
+           (tex.fn_800D59B8() == 0 && ((LoadHandle*)&tex.m20)->fn_80473EFC() == 3);
 }
 
 // inferred: one radial blur pass of src into dst around (cx, cy)

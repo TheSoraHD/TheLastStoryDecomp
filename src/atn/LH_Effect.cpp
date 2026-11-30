@@ -15,7 +15,7 @@ extern "C" void fn_8006AD24(std::string& path, const std::string& dir); // infer
 
 
 inline bool EffectTexturePair_unk::IsLoading_unk() {
-    return ((atn::Texture*)&m00)->fn_800D59B8() || ((atn::Texture*)&m30)->fn_800D59B8();
+    return m00.fn_800D59B8() || m30.fn_800D59B8();
 }
 
 // inferred: entry of the effect data, EffectFileEntry_unk of atn/EffectFileEntry_unk.h

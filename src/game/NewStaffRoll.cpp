@@ -135,7 +135,7 @@ NewStaffRoll::~NewStaffRoll() {
 }
 
 int NewStaffRoll::vf0C() {
-    if (mLoader.fn_80473F50() != 0 || ((atn::Texture*)&mLogo)->fn_800D59B8() != 0) {
+    if (mLoader.fn_80473F50() != 0 || mLogo.fn_800D59B8() != 0) {
         return 0;
     }
     fn_80531394();

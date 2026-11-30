@@ -309,7 +309,7 @@ int D2A_Manager::vf0C() {
     int done = 1;
     for (int i = 0; i < 3; i++) {
         for (int j = 0; j < 2; j++) {
-            if (((atn::Texture*)&mTextures[i][j])->fn_800D59B8() != 0) {
+            if (mTextures[i][j].fn_800D59B8() != 0) {
                 done = 0;
             }
         }

@@ -570,7 +570,7 @@ int BattleTask::fn_800F3490() {
         loading = 1;
     }
     // inferred: atn::Texture "is loading" (0x800D59B8, named as atn::Texture like gmk/AutomaticDoor.cpp)
-    if (((atn::Texture*)&mCB7C)->fn_800D59B8()) {
+    if (mCB7C.fn_800D59B8()) {
         loading = 1;
     }
     if (mEfp364EC.IsLoading()) {
@@ -691,7 +691,7 @@ int BattleTask::fn_800F3B4C() {
         loading = 1;
     }
     // inferred: the texture is seen through atn::Texture, as in the other callers of fn_800D59B8
-    if (((atn::Texture*)&mLineTex)->fn_800D59B8()) {
+    if (mLineTex.fn_800D59B8()) {
         loading = 1;
     }
     if (!mCB30->IsFlag_unk(2)) {

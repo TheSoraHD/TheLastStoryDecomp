@@ -67,7 +67,7 @@ void CharaLightData_unk::fn_800C18BC() {
 int CharaLightData_unk::fn_800C1990() {
     int busy = 0;
     for (unsigned int i = 0; i < mTextures.mSize; i++) {
-        busy = busy || ((atn::Texture*)&mTextures.mData[i])->fn_800D59B8();
+        busy = busy || mTextures.mData[i].fn_800D59B8();
     }
     return busy;
 }
@@ -139,12 +139,12 @@ int Scene::fn_800C2108() {
     if (mReady == 0) {
         fn_800C2274();
     }
-    bool loaded = mWhite.mImage != 0 || (((atn::Texture*)&mWhite)->fn_800D59B8() == 0 &&
+    bool loaded = mWhite.mImage != 0 || (mWhite.fn_800D59B8() == 0 &&
                                          ((LoadHandle*)&mWhite.m20)->fn_80473EFC() == 3);
     if (!loaded) {
         mWhite.fn_800D5908("common/sys_white.texture");
     }
-    int busy = ((atn::Texture*)&mWhite)->fn_800D59B8();
+    int busy = mWhite.fn_800D59B8();
     if (mFloorLightOn != 0 && mFloorLight.fn_800C1990()) {
         busy = 1;
     }
