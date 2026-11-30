@@ -982,7 +982,7 @@ void CampSaveLoad::fn_8011B018(int index, SaveSlot_unk* slot) {
             std::string path = "data/texture/";
             path += map->m70;
             path += ".texture";
-            icon->fn_801F4D80("thumbnail", (int)path.c_str());
+            icon->fn_801F4D80("thumbnail", path.c_str());
         }
         m74[i] = icon;
         icon->MeltTask();

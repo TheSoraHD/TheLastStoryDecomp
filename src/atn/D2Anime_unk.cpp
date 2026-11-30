@@ -14,8 +14,6 @@ struct D2A_MessageTable_unk;
 // inferred: text of an id from the table of texts (atn/D2A_MessageTable_unk.cpp)
 // inferred: functions of the layout and the elements (automatic names)
 extern "C" void fn_801FE090(atn::D2A_Layout_unk* layout, void* header);
-extern "C" void fn_801FD5A0(atn::D2A_Common* element, const char* path, int arg);
-extern "C" void fn_801FDA20(atn::D2A_Common* element, const char* path, int arg);
 // inferred: resolves the variables of the expression byte code (atn/ParseTree.cpp)
 extern "C" void fn_800A6E8C(atn::D2A_Buffer_unk<unsigned char>* code, std::vector<float*>* vars);
 
@@ -517,10 +515,10 @@ extern "C" void fn_80201794(D2A_Reader_unk* reader, const char* name, D2A_Common
         e->mScaleCode[3].mCode = data->m80.mData + index;
     }
     D2A_LoadContext_unk* ctx = reader->mCtx;
-    fn_801FD5A0(element, path.c_str(), ctx->mArg);
+    (static_cast<atn::D2A_Texture*>(element))->fn_801FD5A0(path.c_str(), ctx->mArg);
     if ((e->m10 & 8) == 8) {
         D2A_LoadContext_unk* ctx2 = reader->mCtx;
-        fn_801FDA20(element, path2.c_str(), ctx2->mArg);
+        (static_cast<atn::D2A_Texture*>(element))->fn_801FDA20(path2.c_str(), ctx2->mArg);
     }
 }
 

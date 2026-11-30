@@ -182,31 +182,31 @@ void D2A_Texture::vf14() {}
 
 
 // inferred: copies the animated UV rectangle and scale, applying the element expressions.
-extern "C" void fn_801F9E70(atn::D2A_Texture* texture, float* rect, float* scale) {
-    rect[0] = texture->mTexRect.mValues[0];
-    rect[1] = texture->mTexRect.mValues[1];
-    rect[2] = texture->mTexRect.mValues[2];
-    rect[3] = texture->mTexRect.mValues[3];
-    scale[0] = texture->mTexScale.mValues[0];
-    scale[1] = texture->mTexScale.mValues[1];
-    scale[2] = texture->mTexScale.mValues[2];
-    scale[3] = texture->mTexScale.mValues[3];
-    if (texture->mRectCode[0].mCode != 0)
-        rect[0] = fn_800A6BD4(texture->mRectCode[0].mCode, rect[0]);
-    if (texture->mRectCode[1].mCode != 0)
-        rect[1] = fn_800A6BD4(texture->mRectCode[1].mCode, rect[1]);
-    if (texture->mRectCode[2].mCode != 0)
-        rect[2] = fn_800A6BD4(texture->mRectCode[2].mCode, rect[2]);
-    if (texture->mRectCode[3].mCode != 0)
-        rect[3] = fn_800A6BD4(texture->mRectCode[3].mCode, rect[3]);
-    if (texture->mScaleCode[0].mCode != 0)
-        scale[0] = fn_800A6BD4(texture->mScaleCode[0].mCode, scale[0]);
-    if (texture->mScaleCode[1].mCode != 0)
-        scale[1] = fn_800A6BD4(texture->mScaleCode[1].mCode, scale[1]);
-    if (texture->mScaleCode[2].mCode != 0)
-        scale[2] = fn_800A6BD4(texture->mScaleCode[2].mCode, scale[2]);
-    if (texture->mScaleCode[3].mCode != 0)
-        scale[3] = fn_800A6BD4(texture->mScaleCode[3].mCode, scale[3]);
+void atn::D2A_Texture::fn_801F9E70(float* rect, float* scale) {
+    rect[0] = this->mTexRect.mValues[0];
+    rect[1] = this->mTexRect.mValues[1];
+    rect[2] = this->mTexRect.mValues[2];
+    rect[3] = this->mTexRect.mValues[3];
+    scale[0] = this->mTexScale.mValues[0];
+    scale[1] = this->mTexScale.mValues[1];
+    scale[2] = this->mTexScale.mValues[2];
+    scale[3] = this->mTexScale.mValues[3];
+    if (this->mRectCode[0].mCode != 0)
+        rect[0] = fn_800A6BD4(this->mRectCode[0].mCode, rect[0]);
+    if (this->mRectCode[1].mCode != 0)
+        rect[1] = fn_800A6BD4(this->mRectCode[1].mCode, rect[1]);
+    if (this->mRectCode[2].mCode != 0)
+        rect[2] = fn_800A6BD4(this->mRectCode[2].mCode, rect[2]);
+    if (this->mRectCode[3].mCode != 0)
+        rect[3] = fn_800A6BD4(this->mRectCode[3].mCode, rect[3]);
+    if (this->mScaleCode[0].mCode != 0)
+        scale[0] = fn_800A6BD4(this->mScaleCode[0].mCode, scale[0]);
+    if (this->mScaleCode[1].mCode != 0)
+        scale[1] = fn_800A6BD4(this->mScaleCode[1].mCode, scale[1]);
+    if (this->mScaleCode[2].mCode != 0)
+        scale[2] = fn_800A6BD4(this->mScaleCode[2].mCode, scale[2]);
+    if (this->mScaleCode[3].mCode != 0)
+        scale[3] = fn_800A6BD4(this->mScaleCode[3].mCode, scale[3]);
 }
 
 // NONMATCHING: 95.72% - register allocation and call scheduling remain.
@@ -229,7 +229,7 @@ void D2A_Texture::vf18() {
     fn_801ED928(&rect, &color, &extra, &outline);
     float uv[4];
     float scale[4];
-    fn_801F9E70(this, uv, scale);
+    fn_801F9E70(uv, scale);
     Color4f_unk callbackColor(outline.mColor);
     D2A_Data* owner = (D2A_Data*)mFC;
     if (owner->mA4 != 0) {
@@ -344,7 +344,7 @@ extern "C" void fn_801FEF40(atn::D2A_Layout_unk* layout, int frame);
 extern "C" void fn_801FE090(D2A_Layout_unk* layout, unsigned int* counts);
 
 // NONMATCHING: the path normalization and string temporaries still differ from MWCC.
-extern "C" int fn_801FD5A0(atn::D2A_Texture* texture, const char* path, int arg) {
+int atn::D2A_Texture::fn_801FD5A0(const char* path, int arg) {
     char fullPath[0x100];
     strcpy(fullPath, path);
     std::string name = fn_8006B174(std::string(fullPath));
@@ -352,24 +352,24 @@ extern "C" int fn_801FD5A0(atn::D2A_Texture* texture, const char* path, int arg)
     if (base.size() >= 3 && base.substr(base.size() - 3) == "_jp") {
         base.replace(base.size() - 3, 3, "_xx");
     }
-    base += ".texture";
+    base += ".this";
     strcpy(fullPath, base.c_str());
     if (arg == 0) {
         return 1;
     }
-    fn_800D58A4(&texture->mTexture0);
+    fn_800D58A4(&this->mTexture0);
     if (fullPath[0] == 0) {
-        texture->mTexture0.fn_800D5908(lbl_8073E57C + 0x26);
+        this->mTexture0.fn_800D5908(lbl_8073E57C + 0x26);
     } else {
-        texture->mTexture0.fn_800D5908(fullPath);
+        this->mTexture0.fn_800D5908(fullPath);
     }
-    texture->mTexture0.m2D = 1;
-    texture->mTexture0.m2E = 1;
+    this->mTexture0.m2D = 1;
+    this->mTexture0.m2E = 1;
     return 1;
 }
 
 // NONMATCHING: mirrors fn_801FD5A0; this overload rejects an empty source path.
-extern "C" int fn_801FDA20(atn::D2A_Texture* texture, const char* path, int arg) {
+int atn::D2A_Texture::fn_801FDA20(const char* path, int arg) {
     if (*path == 0) {
         return 0;
     }
@@ -380,15 +380,15 @@ extern "C" int fn_801FDA20(atn::D2A_Texture* texture, const char* path, int arg)
     if (base.size() >= 3 && base.substr(base.size() - 3) == "_jp") {
         base.replace(base.size() - 3, 3, "_xx");
     }
-    base += ".texture";
+    base += ".this";
     strcpy(fullPath, base.c_str());
     if (arg == 0) {
         return 1;
     }
-    fn_800D58A4(&texture->mTexture1);
-    texture->mTexture1.fn_800D5908(fullPath);
-    texture->mTexture1.m2D = 1;
-    texture->mTexture1.m2E = 1;
+    fn_800D58A4(&this->mTexture1);
+    this->mTexture1.fn_800D5908(fullPath);
+    this->mTexture1.m2D = 1;
+    this->mTexture1.m2E = 1;
     return 1;
 }
 

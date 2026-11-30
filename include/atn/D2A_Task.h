@@ -27,9 +27,9 @@ public:
     void SetColor255_unk(const char* name, Color rgb); // 0x801F4B4C
     void SetText_unk(const char* name, int textId);           // 0x801F4C14
     void SetNumber_unk(const char* name, int value, int digits); // 0x801F4CB4
-    void fn_801F4D80(const char* name, int arg);
+    void fn_801F4D80(const char* name, const char* path);
     void fn_801F4DDC(const char* name, float arg);
-    void fn_801F4E30(const char* name, int arg);
+    void fn_801F4E30(const char* name, const char* path);
     D2A_DrawColor GetColor_unk(unsigned int id); // 0x801F4F08
     void GetDrawParams_unk(unsigned int id, D2A_DrawRect* rect, D2A_DrawColor* color, D2A_DrawExtra* extra,
                            void* work); // 0x801F4F84

@@ -1,3 +1,4 @@
+#include "atn/D2A_Texture.h"
 #include "atn/D2A_Task.h"
 #include "atn/D2A_MessageTable_unk.h"
 #include "atn/D2A_TaskApi_unk.h"
@@ -20,8 +21,6 @@ extern "C" void fn_801FED24(void* layout, unsigned int id, int index, float valu
 extern "C" void fn_801FED70(void* layout, unsigned int id, int index, float value);
 extern "C" void fn_801FEDBC(void* layout, unsigned int id, int index, float value);
 extern "C" void fn_801FEE08(void* layout, unsigned int id, const wchar_t* text);
-extern "C" void fn_801FD5A0(atn::D2A_Common* element, int arg, int arg2);
-extern "C" void fn_801FDA20(atn::D2A_Common* element, int arg, int arg2);
 extern "C" void fn_801FFA04(void* data, int size, atn::D2A_Data* d2a, void* textures, int arg);
 
 namespace atn {
@@ -268,10 +267,10 @@ void D2A_Task::SetNumber_unk(const char* name, int value, int digits) {
     fn_801FEE08(&mData.m10, fn_800DC6B4(name), text);
 }
 
-void D2A_Task::fn_801F4D80(const char* name, int arg) {
+void D2A_Task::fn_801F4D80(const char* name, const char* path) {
     D2A_Common* element = mData.fn_801EFA78(fn_800DC6B4(name));
     if (element != 0) {
-        fn_801FD5A0(element, arg, 1);
+        (static_cast<D2A_Texture*>(element))->fn_801FD5A0(path, 1);
     }
 }
 
@@ -282,10 +281,10 @@ void D2A_Task::fn_801F4DDC(const char* name, float arg) {
     }
 }
 
-void D2A_Task::fn_801F4E30(const char* name, int arg) {
+void D2A_Task::fn_801F4E30(const char* name, const char* path) {
     D2A_Common* element = mData.fn_801EFA78(fn_800DC6B4(name));
     if (element != 0) {
-        fn_801FDA20(element, arg, 1);
+        (static_cast<D2A_Texture*>(element))->fn_801FDA20(path, 1);
     }
 }
 

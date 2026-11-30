@@ -162,7 +162,7 @@ static inline void SetTexture_unk(atn::D3Anime* anime, const char* pane, const c
     if (strncmp(name, "", 1) != 0) {
         char path[0x80];
         sprintf(path, "data/texture/%s.texture", name);
-        ((atn::D2A_Task*)anime->GetTask())->fn_801F4D80(pane, (int)path);
+        ((atn::D2A_Task*)anime->GetTask())->fn_801F4D80(pane, path);
     }
 }
 
@@ -870,7 +870,7 @@ static inline void ClearTexture_unk(atn::D3Anime* anime, const char* pane, const
     if (strncmp(name, "", 1) != 0) {
         char path[0x80];
         sprintf(path, "data/texture/sys_white.texture");
-        ((atn::D2A_Task*)anime->GetTask())->fn_801F4D80(pane, (int)path);
+        ((atn::D2A_Task*)anime->GetTask())->fn_801F4D80(pane, path);
     }
 }
 

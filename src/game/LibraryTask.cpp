@@ -385,10 +385,10 @@ int BookTask::vf0C() {
         }
         LibraryPage_unk* page = &mPages[0];
         if (page->mLeft == 2) {
-            m54[2]->fn_801F4E30("picture", (int)((atn::LoadHandle*)(&page->mPicture.m20))->fn_80473F18());
+            m54[2]->fn_801F4E30("picture", ((atn::LoadHandle*)(&page->mPicture.m20))->fn_80473F18());
         }
         if (page->mRight == 2) {
-            m60[2]->fn_801F4E30("picture", (int)((atn::LoadHandle*)(&page->mPicture.m20))->fn_80473F18());
+            m60[2]->fn_801F4E30("picture", ((atn::LoadHandle*)(&page->mPicture.m20))->fn_80473F18());
         }
         mLoad = 2;
         return 1;
@@ -495,10 +495,10 @@ void BookTask::fn_8046A9D0() {
             }
             LibraryPage_unk* page = &mPages[mPage];
             if (page->mLeft == 2) {
-                m54[2]->fn_801F4E30("picture", (int)((atn::LoadHandle*)(&page->mPicture.m20))->fn_80473F18());
+                m54[2]->fn_801F4E30("picture", ((atn::LoadHandle*)(&page->mPicture.m20))->fn_80473F18());
             }
             if (page->mRight == 2) {
-                m60[2]->fn_801F4E30("picture", (int)((atn::LoadHandle*)(&page->mPicture.m20))->fn_80473F18());
+                m60[2]->fn_801F4E30("picture", ((atn::LoadHandle*)(&page->mPicture.m20))->fn_80473F18());
             }
         } else if (frame > m50->mData.mEndFrame - 6.0f) {
             mTextFade = 1.0f - (m50->mData.mEndFrame - frame) / 6.0f;
