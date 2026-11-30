@@ -116,7 +116,7 @@ extern "C" inline atn::Matrix3x4* fn_80266154(atn::Model* model) {
     return (atn::Matrix3x4*)model->mMtx.m;
 }
 extern "C" inline atn::Model* fn_8026615C(chr::CharaPart_unk* part) {
-    return (atn::Model*)part->m010;
+    return (atn::Model*)&part->mModel;
 }
 extern "C" inline atn::Vector3* fn_80266164(GameCamera* input) {
     return (atn::Vector3*)&input->mTarget.m00;
@@ -2293,12 +2293,12 @@ inline float ZanMaxScale_unk(const atn::Matrix3x4& mtx) {
 }
 // inferred: puts the shield model on a node matrix (name invented)
 inline void SetShieldMtx_unk(chr::CharaPart_unk* part, const atn::Matrix3x4& m) {
-    atn::Model* model = (atn::Model*)part->m010;
+    atn::Model* model = (atn::Model*)&part->mModel;
     __MtxCopy(model->mMtx.m, m.m);
     model->m54 = ZanMaxScale_unk(m);
 }
 inline atn::Matrix3x4& ShieldMtx_unk(chr::CharaPart_unk* part) {
-    return *(atn::Matrix3x4*)((atn::Model*)part->m010)->mMtx.m;
+    return *(atn::Matrix3x4*)((atn::Model*)&part->mModel)->mMtx.m;
 }
 
 // NONMATCHING: stack layout of the temporaries and the scale helper (f0/f8 of the column loads); logic follows
@@ -2573,7 +2573,7 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
         break;
     }
     }
-    ((atn::Model*)m1624->m010)->CalcMatrixStack(0, atn::ModelNodeCallback_unk());
+    ((atn::Model*)&m1624->mModel)->CalcMatrixStack(0, atn::ModelNodeCallback_unk());
 }
 
 // inferred: local copy helper (one more inline level: dst/src registers of the original in the __VecCopy)

@@ -502,7 +502,7 @@ void Em209SmallGolem::vf98() {
     if (m648 != 0) {
         fn_80232B7C(&m1534, 0);
         lbl_8087F3C0->mSystem.mLayer = 2;
-        EffOrigin_unk(lbl_8087F3C0, &m1534, (atn::Model*)m648->m010);
+        EffOrigin_unk(lbl_8087F3C0, &m1534, (atn::Model*)&m648->mModel);
         lbl_8087F3C0->mSystem.mLayer = 0;
     }
     mFlag18 = 1;

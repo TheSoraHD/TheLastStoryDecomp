@@ -643,14 +643,14 @@ void SkillEffectManager::fn_8059CCAC(CharaTask* chara, int id, atn::EffFile* eff
         pos.y += -9.0f * scale;
     }
     fn_80232B7C(chara, id);
-    fn_8023A680(lbl_8087F3C0, eff, -1, 3, (atn::Model*)chara->m648->m010, &pos, 0, 0, 0, -1, 1, scale);
+    fn_8023A680(lbl_8087F3C0, eff, -1, 3, (atn::Model*)&chara->m648->mModel, &pos, 0, 0, 0, -1, 1, scale);
     if (chara->m64C != 0) {
         float scale2 = GetArms_unk(chara->m64C)->m274->mType == 1 ? 0.5f : 1.0f;
         pos = *offset * scale2;
         if (IsHighArms_unk(chara)) {
             pos.y += -9.0f * scale2;
         }
-        fn_8023A680(lbl_8087F3C0, eff, -1, 3, (atn::Model*)chara->m64C->m010, &pos, 0, 0, 0, -1, 1, scale2);
+        fn_8023A680(lbl_8087F3C0, eff, -1, 3, (atn::Model*)&chara->m64C->mModel, &pos, 0, 0, 0, -1, 1, scale2);
     }
 }
 

@@ -522,7 +522,7 @@ ControlThrustForKraken::ControlThrustForKraken(Chara_unk* chara, int kraken, atn
     chara->m58C = 0;
     mChara->SetControlId_unk(0x4D);
     if (k->m60->m24 == 0x1E) {
-        PlayEfp_unk(lbl_8087F3C0, &k->m15F4, (atn::Model*)mChara->m648->m010);
+        PlayEfp_unk(lbl_8087F3C0, &k->m15F4, (atn::Model*)&mChara->m648->mModel);
     }
     mTarget = target;
     mTarget.y = 70.0f + k->mPos.y;

@@ -1937,7 +1937,7 @@ GameConfigSurround_unk* GameConfig_unk::fn_8013C434() {
     return &mSurround;
 }
 
-int chr::CharaPart_unk::fn_8013C43C() {
+int Arms::fn_8013C43C() {
     return m04;
 }
 
@@ -4304,9 +4304,9 @@ void CharaTask::fn_80147A18(int value) {
     m13F4 = value;
     mMotion.fn_80094E2C(value);
     if (m648 != 0) {
-        ((atn::Model*)m648->m010)->fn_80094E2C(value);
+        ((atn::Model*)&m648->mModel)->fn_80094E2C(value);
         if (m64C != 0) {
-            ((atn::Model*)m64C->m010)->fn_80094E2C(value);
+            ((atn::Model*)&m64C->mModel)->fn_80094E2C(value);
         }
     }
     chr::CharaEquip_unk** p = m680;
@@ -4531,10 +4531,10 @@ void CharaTask::fn_80148B38(float distSq) {
             }
             m648->m224 = mMotion.GetNodeMtx_unk(name);
         }
-        m648->m050 = mMotion.m40;
+        m648->mModel.m40 = mMotion.m40;
         m648->vf10();
         if (m64C != 0) {
-            m64C->m050 = mMotion.m40;
+            m64C->mModel.m40 = mMotion.m40;
             m64C->vf10();
         }
     }
@@ -4992,9 +4992,9 @@ void CharaTask::fn_80149A30() {
             if (visible) {
                 mMotion.mFlags |= 0x400;
                 if (fn_8014FB60()) {
-                    m648->m014 |= 0x400;
+                    m648->mModel.mFlags |= 0x400;
                     if (m64C != 0) {
-                        m64C->m014 |= 0x400;
+                        m64C->mModel.mFlags |= 0x400;
                     }
                 }
                 chr::CharaEquip_unk** p = m680;
@@ -5012,9 +5012,9 @@ void CharaTask::fn_80149A30() {
             } else {
                 mMotion.mFlags &= ~0x400;
                 if (fn_8014FB60()) {
-                    m648->m014 &= ~0x400;
+                    m648->mModel.mFlags &= ~0x400;
                     if (m64C != 0) {
-                        m64C->m014 &= ~0x400;
+                        m64C->mModel.mFlags &= ~0x400;
                     }
                 }
                 chr::CharaEquip_unk** p = m680;
@@ -5063,16 +5063,16 @@ void CharaTask::fn_80149A30() {
                 }
             } else {
                 if (shadow) {
-                    m648->m014 |= 4;
+                    m648->mModel.mFlags |= 4;
                 } else {
-                    m648->m014 &= ~4;
+                    m648->mModel.mFlags &= ~4;
                 }
                 m648->vf14();
                 if (m64C != 0) {
                     if (shadow) {
-                        m64C->m014 |= 4;
+                        m64C->mModel.mFlags |= 4;
                     } else {
-                        m64C->m014 &= ~4;
+                        m64C->mModel.mFlags &= ~4;
                     }
                     m64C->vf14();
                 }
@@ -11234,9 +11234,9 @@ void CharaTask::fn_80179AD0(unsigned int mask, int clear) {
     if (clear) {
         mMotion.mFlags &= ~mask;
         if (m648 != 0) {
-            m648->m014 &= ~mask;
+            m648->mModel.mFlags &= ~mask;
             if (m64C != 0) {
-                m64C->m014 &= ~mask;
+                m64C->mModel.mFlags &= ~mask;
             }
         }
         chr::CharaEquip_unk** equip = m680;
@@ -11251,9 +11251,9 @@ void CharaTask::fn_80179AD0(unsigned int mask, int clear) {
     } else {
         mMotion.mFlags |= mask;
         if (m648 != 0) {
-            m648->m014 |= mask;
+            m648->mModel.mFlags |= mask;
             if (m64C != 0) {
-                m64C->m014 |= mask;
+                m64C->mModel.mFlags |= mask;
             }
         }
         chr::CharaEquip_unk** equip = m680;
@@ -11611,7 +11611,7 @@ extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 void CharaTask::fn_8017AD44(atn::SimpleVector<unsigned int>* list, void* arg) {
     mMotion.fn_80096218(list, arg);
     for (unsigned int i = 0; i < mParts.mSize; i++) {
-        ((atn::Model*)mParts.mData[i]->m010)->fn_80096218(list, arg);
+        ((atn::Model*)&mParts.mData[i]->mModel)->fn_80096218(list, arg);
     }
     chr::CharaEquip_unk** equips = m680;
     for (unsigned int i = 0; i < 8; i++) {
@@ -11832,7 +11832,7 @@ void CharaTask::fn_8017C7F8(unsigned int on) {
         mMotion.fn_80094BD8(mode);
         for (unsigned int i = 0; i < mParts.mSize; i++) {
             if (mParts.mData[i] != 0) {
-                ((atn::Model*)mParts.mData[i]->m010)->fn_80094BD8(mode);
+                ((atn::Model*)&mParts.mData[i]->mModel)->fn_80094BD8(mode);
             }
         }
         chr::CharaEquip_unk** equips = m680;

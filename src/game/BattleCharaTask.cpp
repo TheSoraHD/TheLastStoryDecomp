@@ -2727,7 +2727,7 @@ void BattleCharaTask::fn_800EBA5C() {
     mMotion.CalcMatrixStack(atn::ModelNodeCallback_unk());
     mMotion.fn_80097510();
     for (unsigned int i = 0; i < mParts.mSize; i++) {
-        ((atn::Model*)mParts.mData[i]->m010)->m1DC = 0;
+        ((atn::Model*)&mParts.mData[i]->mModel)->m1DC = 0;
     }
     chr::CharaEquip_unk** equips = m680;
     for (unsigned int i = 0; i < 8; i++, equips++) {

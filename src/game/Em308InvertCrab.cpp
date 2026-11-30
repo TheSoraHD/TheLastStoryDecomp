@@ -1139,7 +1139,7 @@ void Em308InvertCrab::fn_802F66CC() {
     mMotion.mTracks[0].m0C = 1.0f;
     mMotion.fn_80097C08(0, 0x2E, 0, 0, 1, 0.0f, 0.1f);
     CharaTask* player = lbl_8087F8A0->mHead;
-    atn::Model* model = (atn::Model*)player->m648->m010;
+    atn::Model* model = (atn::Model*)&player->m648->mModel;
     MtxPtr node = model->GetNodeMtx_unk("hit_top");
     atn::Vector3 pos(0.0f, 0.0f, 0.0f);
     if (node != 0) {

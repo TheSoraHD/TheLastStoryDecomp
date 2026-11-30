@@ -366,7 +366,7 @@ int MotionCommand_unk::fn_8012133C(atn::MotionCommandData* data, int* found) {
                 int part = GetPart_unk(entry.mNode);
                 const void* target;
                 if (part == 0) {
-                    target = (mChara->m648 != 0) ? mChara->m648->m010 : 0;
+                    target = (mChara->m648 != 0) ? &mChara->m648->mModel : 0;
                 } else {
                     target = &mChara->mMotion;
                 }

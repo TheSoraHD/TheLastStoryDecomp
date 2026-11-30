@@ -43,6 +43,7 @@ struct GmkTarget_unk;
 // inferred: hit/damage description passed to CharaTask::vf3C and vf40 (0x801513D0);
 // 0x10 holds a vector (knockback?) and 0x68/0x90 values that FriendArganan clears.
 #include "game/HitInfo_unk.h"
+#include "game/Arms.h" // chr::CharaPart_unk (the weapons m648/m64C and mParts)
 
 // inferred: argument of CharaTask::fn_80164B00, copied to CharaTask::mFC8-mFD8 (names invented)
 struct CharaShade_unk {
