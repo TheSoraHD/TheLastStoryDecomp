@@ -15,7 +15,8 @@
 #include "atn/EffectApi_unk.h"
 #include "atn/RenderManager.h"
 
-#include "atn/EffectParams_unk.h"
+#include "atn/RenderSetting_unk.h"
+extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings
 #include "std/locale_facets_unk.h"
 #include "atn/EfpData_unk.h"
 #include "atn/EfpHandle_unk.h"
@@ -377,7 +378,7 @@ void EffectManager::fn_8023AE34(unsigned int owner, int group, int arg) {
             it++;
             continue;
         }
-        it->mTime = it->mRate * lbl_8087EFA8->mTimeScale + it->mTime;
+        it->mTime = it->mRate * lbl_8087EFA8->m3A4 + it->mTime;
         while (it->mTime >= 1.0f) {
             EfpData_unk* emitters = it->mRes->mResource;
             for (unsigned int i = 0; i < emitters->mCount; i++) {

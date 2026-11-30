@@ -8,7 +8,8 @@
 #include "atn/RenderManager.h"
 #include "atn/Camera_unk.h"
 #include "atn/Scene.h"
-#include "atn/EffectParams_unk.h"
+#include "atn/RenderSetting_unk.h"
+extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings
 #include "math/VecAssign_unk.h"
 #include "atn/EffectVertex_unk.h"
 #include "atn/EffectTexturePair_unk.h"
@@ -412,7 +413,7 @@ extern "C" void fn_80231754(EffectInst_unk* inst, EffectSlot_unk* slots, float* 
 // inferred: moves the instances forward by whole frames (the last one partial)
 void EffectSystem_unk::fn_8022D078(float rate) {
     float step;
-    float t = rate * lbl_8087EFA8->mTimeScale;
+    float t = rate * lbl_8087EFA8->m3A4;
     sTimeStep = 1.0f;
     sFrameStep = 1;
     while (t > 0.0f) {
