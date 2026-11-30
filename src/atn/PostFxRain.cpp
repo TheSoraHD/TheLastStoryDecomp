@@ -24,11 +24,7 @@ extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 
 
-// inferred: render manager with its clear color (ARGB) at 0x48
-struct RainRenderMgr_unk {
-    unsigned char m00[0x48];
-    unsigned int mClearColor;
-};
+#include "atn/GraphicsDevice.h" // inferred: the clear color (ARGB) of the graphics device
 
 
 extern "C" void fn_800D594C(atn::Texture_unk* tex, const char* path); // inferred: loads a texture and waits
@@ -200,7 +196,7 @@ void PostFxRain::vf10(RenderManager* view) {
     GXPixModeSync();
     GXSetCopyClear(RainGXColor_unk(0x7F, 0x7F, 0x7F, 0x7F), 0xFFFFFF);
     atn::RenderManager::instance_->fn_800C0508(1);
-    GXSetCopyClear(RainARGB_unk(((RainRenderMgr_unk*)lbl_8087EEE0)->mClearColor), 0xFFFFFF);
+    GXSetCopyClear(RainARGB_unk(lbl_8087EEE0->mClearColor), 0xFFFFFF);
     fn_800B0CD4();
     fn_800B0A70();
     GXSetTexCopySrc(0, 0, (unsigned short)w * 2, (unsigned short)h * 2);
