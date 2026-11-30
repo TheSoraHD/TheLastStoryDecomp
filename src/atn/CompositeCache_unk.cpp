@@ -10,53 +10,6 @@ extern "C" unsigned int fn_800DC6B4(const char* str); // inferred: hash of a str
 namespace atn {
 
 
-// inferred: the MSL list destroys its nodes in its destructor (std/list.h has no destructor so that the
-// other users are not changed); two levels as in the MSL __list_imp
-template <class T>
-struct CacheListImp_unk : public std::list<T> {
-    CacheListImp_unk() {
-        CacheListImp_unk* self = this;
-        self->mSize = 0;
-        std::__list_node_base_unk* tail = &self->mTail;
-        tail->mNext = tail;
-        tail->mPrev = tail;
-    }
-    ~CacheListImp_unk() { this->clear(); }
-};
-template <class T>
-struct CacheListMid_unk : public CacheListImp_unk<T> {
-    ~CacheListMid_unk() {}
-};
-template <class T>
-struct CacheList_unk : public CacheListMid_unk<T> {
-    ~CacheList_unk() {}
-};
-
-class CompositeCache_unk {
-public:
-    ~CompositeCache_unk();
-    CompositeCacheEntry_unk* fn_800D8624(const char* base, const CompositeLayerDesc_unk* layers, int count);
-    CompositeCacheEntry_unk* fn_800D8698(const char* base, const CompositeLayerDesc_unk* layers, int count);
-    // inferred: deletes the entries without references
-    void Purge_unk() {
-        std::list<CompositeCacheEntry_unk*>::iterator it = mList.begin();
-        while (mList.end() != it) {
-            CompositeCacheEntry_unk* entry = *it;
-            if (entry->mRefCount == 0) {
-                delete entry;
-                it = mList.erase(it);
-            } else {
-                ++it;
-            }
-        }
-    }
-    static CompositeCache_unk& Get_unk() {
-        static CompositeCache_unk sCache;
-        return sCache;
-    }
-
-    CacheList_unk<CompositeCacheEntry_unk*> mList;
-};
 
 // inferred: reference to a cache entry
 struct CompositeCacheHandle_unk {

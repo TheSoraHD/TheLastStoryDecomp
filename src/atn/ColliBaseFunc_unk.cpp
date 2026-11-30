@@ -309,11 +309,7 @@ extern "C" int fn_8004D314(ColliManager_unk* mgr, Vector3* hit, const Vector3* p
     return 0;
 }
 
-// inferred: line in the xz plane (point and direction; arguments of fn_80050900/fn_80050C38)
-struct ColliLine_unk {
-    Vector3 mPoint;
-    Vector3 mDir;
-};
+#include "atn/ColliLine_unk.h"
 // inferred: closest points of two lines
 struct ColliLinePoints_unk {
     Vector3 mA;
@@ -552,18 +548,18 @@ extern "C" int fn_8004D388(ColliManager_unk* mgr, ColliResult_unk* result, const
                     }
                     if (ok) {
                         ColliLine_unk l1;
-                        l1.mPoint.Set_unk(results[bi].m04.x, 0.0f, results[bi].m04.z);
+                        l1.mPos.Set_unk(results[bi].m04.x, 0.0f, results[bi].m04.z);
                         PSVECCrossProduct(&results[bi].m28, &up, &l1.mDir);
                         ColliLine_unk l2;
-                        l2.mPoint.Set_unk(results[b2].m04.x, 0.0f, results[b2].m04.z);
+                        l2.mPos.Set_unk(results[b2].m04.x, 0.0f, results[b2].m04.z);
                         PSVECCrossProduct(&results[b2].m28, &up, &l2.mDir);
                         Vector3 q(results[bi].m10.x, 0.0f, results[bi].m10.z);
                         if (fn_80050900(&q, &l2, 0, &q) < sphere.mRadius * sphere.mRadius) {
                             ColliLinePoints_unk pts;
                             fn_80050C38(&l1, &l2, &pts);
                             Vector3 mid = (pts.mA + pts.mB) * 0.5f;
-                            Vector3 e1 = l1.mPoint - mid;
-                            Vector3 e2 = l2.mPoint - mid;
+                            Vector3 e1 = l1.mPos - mid;
+                            Vector3 e2 = l2.mPos - mid;
                             Vector3 sum = e1 + e2;
                             if (PSVECSquareMag(&sum) > 0.00001f && Dot_unk(sum, bis) > 0.0f) {
                                 float t = (sphere.mRadius + 0.01f) / half;

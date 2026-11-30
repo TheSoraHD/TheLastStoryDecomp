@@ -24,11 +24,7 @@ using atn::ColliTriangle_unk;
 using atn::Matrix3x4;
 using atn::Vector3;
 
-// inferred: infinite line (a point and a unit direction)
-struct ColliLine_unk {
-    Vector3 mPos;
-    Vector3 mDir;
-};
+#include "atn/ColliLine_unk.h"
 
 #include "atn/Segment_unk.h"
 
