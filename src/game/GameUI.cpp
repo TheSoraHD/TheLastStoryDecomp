@@ -452,7 +452,7 @@ void GameUI::fn_803CFC78() {
     const char* name = "GameUI";
     void* group;
     if (m2664.mRes == 0 && lbl_8087EF10 != 0) {
-        group = m2664.mRes = fn_8008937C(lbl_8087EF10->m10, name);
+        group = m2664.mRes = fn_8008937C(&lbl_8087EF10->mRoot, name);
     } else {
         group = 0;
     }

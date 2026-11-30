@@ -30,12 +30,7 @@ extern "C" void fn_80088AF4(void* group, const char* name, RsColor_unk* value, f
 extern "C" void fn_80088FAC(void* group, const char* name, RsColor_unk* value, float min, float max, float step,
                             void* func, void* arg); // inferred: color (rgb)
 
-// inferred: owner of the debug menu (lbl_8087EF10; menu at 0x10)
-struct RsDebug_unk {
-    unsigned char m00[0x10];
-    unsigned char m10[1];
-};
-extern "C" RsDebug_unk* lbl_8087EF10;
+#include "atn/Mindows_unk.h" // inferred: the debug menu (lbl_8087EF10; its root at 0x10)
 
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 
@@ -78,7 +73,7 @@ atn::RenderConfig::RenderConfig()
     mDof.mHeight = lbl_8087EEE0->mHeight / 2;
     void* root;
     if (m000 == 0 && lbl_8087EF10 != 0) {
-        root = m000 = fn_8008937C(&lbl_8087EF10->m10, "Render");
+        root = m000 = fn_8008937C(&lbl_8087EF10->mRoot, "Render");
     } else {
         root = 0;
     }
