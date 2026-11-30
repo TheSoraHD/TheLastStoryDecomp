@@ -6655,29 +6655,29 @@ int BattleTask::fn_8010B398(BattleCalcParam_unk* param) {
         return 0;
     }
     if (status->fn_80134134(0x30)) {
-        status->mEntries.push_back(*status->fn_80134134(0x30)->mEntry);
+        status->mEntries.TryPushBack_unk(*status->fn_80134134(0x30)->mEntry);
     }
     if (status->fn_80134134(0x3E)) {
-        status->mEntries.push_back(*status->fn_80134134(0x3E)->mEntry);
+        status->mEntries.TryPushBack_unk(*status->fn_80134134(0x3E)->mEntry);
     }
     if (status->fn_80134134(0x3F) && (kind == 0 || IsStatusBullet_unk(hit))) {
-        status->mEntries.push_back(*status->fn_80134134(0x3F)->mEntry);
+        status->mEntries.TryPushBack_unk(*status->fn_80134134(0x3F)->mEntry);
     }
     if (status->fn_80134134(0x42) && hit != 0 && (hit->mAC & 0x2000000) == 0x2000000) {
-        status->mEntries.push_back(*status->fn_80134134(0x42)->mEntry);
+        status->mEntries.TryPushBack_unk(*status->fn_80134134(0x42)->mEntry);
     }
     if (target->fn_80134134(0x40)) {
         CharaStatusRef_unk* ref = target->fn_80134134(0x40);
         int chance = target->fn_801341B8(0x40, -1);
         if (chance > rand() % 100 && hit != 0 && (hit->mAC & 4) != 4) {
-            status->mEntries.push_back(*ref->mEntry);
+            status->mEntries.TryPushBack_unk(*ref->mEntry);
         }
     }
     if (target->fn_80134134(0x23)) {
         for (unsigned int i = 0; i < target->mRefs.mSize; i++) {
             ArmsCond_unk* entry = target->mRefs[i].mEntry;
             if (entry->mId == 0x23 && entry->m10 > rand() % 100 && (entry->mSub != 9 || (hit->mAC & 4) != 4)) {
-                status->mEntries.push_back(*entry);
+                status->mEntries.TryPushBack_unk(*entry);
             }
         }
     }
@@ -6686,7 +6686,7 @@ int BattleTask::fn_8010B398(BattleCalcParam_unk* param) {
         if (arms->fn_80044E98(i, kind, (int)&pos, flags, attacker, chara, hit)) {
             ArmsCond_unk* cond = &arms->m274->mC4[i];
             if (cond->m10 > rand() % 100) {
-                status->mEntries.push_back(*cond);
+                status->mEntries.TryPushBack_unk(*cond);
             }
         }
     }
@@ -6697,7 +6697,7 @@ int BattleTask::fn_8010B398(BattleCalcParam_unk* param) {
             ArmsCond_unk* cond = arrow->mEC; // inferred: status conditions of the arrow
             for (int i = 0; i < 2; i++, cond++) {
                 if (Arms::fn_80044FBC(cond, kind, (int)&pos, flags, attacker, chara, 0) && cond->m10 > rand() % 100) {
-                    status->mEntries.push_back(*cond);
+                    status->mEntries.TryPushBack_unk(*cond);
                 }
             }
         }
@@ -6712,7 +6712,7 @@ int BattleTask::fn_8010B398(BattleCalcParam_unk* param) {
             cond.m0C = 0;
             cond.m10 = 100;
             if (Arms::fn_80044FBC(&cond, kind, (int)&pos, flags, attacker, chara, hit)) {
-                status->mEntries.push_back(cond);
+                status->mEntries.TryPushBack_unk(cond);
             }
         }
     }

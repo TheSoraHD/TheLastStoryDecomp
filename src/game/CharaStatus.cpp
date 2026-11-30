@@ -1565,7 +1565,7 @@ void CharaStatus::fn_80133FBC(const CharaStatusRef_unk& ref, int replace) {
             return;
         }
     }
-    mRefs.push_back(ref);
+    mRefs.TryPushBack_unk(ref);
 }
 
 void CharaStatus::fn_8013407C() {

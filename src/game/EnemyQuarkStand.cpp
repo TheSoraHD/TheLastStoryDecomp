@@ -1615,7 +1615,7 @@ void EnemyQuarkStand::fn_8034D450() {
         w.m0C = QuarkRandDelay_unk();
         w.m10 = 0;
         w.m11 = m1CBC++;
-        m1A28.push_back(w);
+        m1A28.TryPushBack_unk(w);
     }
     for (CharaTask* p = lbl_8087F8A0->mHead; p != 0; p = ((PlayerTask*)p)->mNext) {
         atn::Vector3 base = p->mPos + QuarkFront_unk(p->mRot.y) * 0.1f;
@@ -1624,14 +1624,14 @@ void EnemyQuarkStand::fn_8034D450() {
             w.m0C = QuarkRandDelay_unk();
             w.m10 = 0;
             w.m11 = m1CBC++;
-            m1A28.push_back(w);
+            m1A28.TryPushBack_unk(w);
         }
         for (int j = 0; j < 2; j++) {
             w.m00 = base + atn::Vector3(QuarkRand_unk(-90.0f, 180.0f), 0.0f, QuarkRand_unk(-90.0f, 180.0f));
             w.m0C = QuarkRandDelay_unk();
             w.m10 = 0;
             w.m11 = m1CBC++;
-            m1A28.push_back(w);
+            m1A28.TryPushBack_unk(w);
         }
     }
 }

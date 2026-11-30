@@ -7533,7 +7533,7 @@ extern "C" BattleTask* lbl_8087F048; // inferred: battle manager (as game/Battle
 
 // inferred: keeps a status entry of a message in a character status (name invented)
 static inline void PPAddEntry_unk(CharaStatus* status, const ArmsCond_unk& entry) {
-    status->mEntries.push_back(entry);
+    status->mEntries.TryPushBack_unk(entry);
 }
 // inferred: character of a reference of a message (name invented)
 static inline CharaTask* GetHitAttacker_unk(PPManager2_unk* mgr, const PPMsgCharaRef_unk* data) {
