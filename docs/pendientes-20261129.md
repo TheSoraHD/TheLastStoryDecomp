@@ -105,6 +105,7 @@ Objetivos (se tachan al arreglarse):
 | 15c2db0 | Capsula de `atn::ColliCapsule` (`m3C`, `m48`, `m54`): `CannonCapsule_unk`, `CoffinCapsule_unk` y `GameUICapsule_unk` -> `atn::ColliCapsuleShape_unk` (`mStart`/`mEnd`/`mRadius`) devuelta por `fn_80315644` (queda el cast desde `&m3C`: los tres campos no son aun un miembro de ese tipo) | 0 |
 | a82f334 | RandomMerchant `MerchantMsg_unk` -> `GameMessage` (`mText`, `mId`, `mTalker`, `m30`, `m34`); `GameScene::fn_803CC6B4` devuelve `GameMessage*` (como `GameMessageList::fn_803B3B38`) | 0 |
 | 553cf6e | EnemyQuarkSecond: `MapHolder_unk` (vista sin usar) fuera | 0 |
+| f6f3743 | `atn::D2A_Common::mFC` de `D2A_Owner_unk*` a `D2A_Data*` (sin casts en D2A_Common); la vista `D2A_Owner_unk` de D2A_Window -> inline `GetDrawCallback_unk(const D2A_Data*)` con `D2A_Data::mA0` (copia debil renombrada) | 0 |
 
 ## Fuera y por que
 
