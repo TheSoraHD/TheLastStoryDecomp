@@ -82,6 +82,10 @@ Objetivos (se tachan al arreglarse):
 | 947f604 | Fichero de localizadores de mapa: `BuildingFile_unk` (MapPartsLocatorSet) y `GimmickLocTable_unk`/`GimmickLocFile_unk` (MapPartsGimmickLoc) -> `MapLocatorFile_unk`/`MapLocatorTable_unk`/`MapChunkHeader_unk` en `game/MapInstance_unk.h`; copia debil 0x80498E7C renombrada. `BinLocs_unk` de LH_Binary (el cargador) sigue aparte | 0 |
 | 0e7534d | `DVDFileInfo` definido una sola vez (`sdk/dvd.h`): fuera las vistas de `include/nw4r/ut/FileStream.h` y THPPlayer_unk | 0 |
 | 3a7cd27 | Np131LivingArmor: redeclaracion local de `atn::EffectManager` -> `atn/EffectManager.h` | 0 |
+| ac80508 | NewCampPartsTop: redeclaraciones locales de `EnemyManager`, `NpcManager` (`sInstance` como `atn::Task*`) y `GameBgm` -> sus cabeceras | 0 |
+| 0e74460 | GameEventScript y GameTask: redeclaraciones locales de `MenuSaveTask` -> `game/CampSaveLoad.h` | 0 |
+| ee297d4 | SelectMember: vista de `MenuSaveTask` (con relleno hasta `m13C`/`m4B0`) y redeclaracion de `atn::D2A_Task` -> `game/CampSaveLoad.h` y `atn/D2A_Task.h` | 0 |
+| 90aec59 | game/main: redeclaracion local de `SetConfig` -> `game/SetConfig.h` | 0 |
 
 ## Fuera y por que
 
