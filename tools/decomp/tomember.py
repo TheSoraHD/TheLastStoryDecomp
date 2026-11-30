@@ -140,4 +140,5 @@ def main():
             open(f, 'w').write(s); print('callers:', f)
     print('\n'.join(decls))
 
-main()
+if __name__ == '__main__':
+    main()

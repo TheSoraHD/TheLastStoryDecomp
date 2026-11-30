@@ -595,7 +595,6 @@ extern "C" void* lbl_8087F8A0;
 extern "C" inline void* fn_8000D9E8() {
     return lbl_8087F8A0;
 }
-extern "C" int* fn_800F530C(CharaTask* chara);
 #include "db/WeaponParam_unk.h"
 #include "chr/CharaEquip_unk.h"
 extern "C" inline FixedArray_unk<chr::CharaPart_unk*, 8>* fn_80266FA4(CharaTask* chara) {

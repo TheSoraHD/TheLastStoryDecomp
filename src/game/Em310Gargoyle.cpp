@@ -233,9 +233,6 @@ extern "C" inline CharaTask* fn_801A03EC(CharaTask* chara) {
     return ((EnemyTask*)chara)->mNext;
 }
 // inferred: accessor of the control data (weak copy 0x800F530C)
-extern "C" inline CharaC58_unk* fn_800F530C(CharaTask* chara) {
-    return &chara->mC58;
-}
 // inferred: length in the xz plane (weak copy 0x801C3910, as in game/Em203GreaterDaemon.cpp)
 extern "C" double sqrt(double x);
 extern "C" inline float fn_801C3910(const atn::Vector3& v) {
@@ -677,7 +674,7 @@ void Em310Gargoyle::fn_8030C490() {
             atn::Matrix3x4 m = fn_8030CA38(mRot);
             int count = -3;
             for (CharaTask* chara = fn_801A0408(fn_801A03E0()); chara != 0; chara = fn_801A03EC(chara)) {
-                if (chara->CanAct_unk() && fn_800F530C(chara)->mC0 != 0) {
+                if (chara->CanAct_unk() && chara->fn_800F530C()->mC0 != 0) {
                     count++;
                 }
             }

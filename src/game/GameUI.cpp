@@ -1442,7 +1442,6 @@ extern "C" int fn_80267B20(CharaTask* chara);               // inferred: returns
 extern "C" int fn_80267B28(CharaTask* chara);               // inferred: returns m560
 extern "C" int fn_8038B648(CharaTask* chara);               // inferred: returns +0xC48
 extern "C" int fn_80339F04(CharaTask* chara);               // inferred: !(m54C bit 3)
-extern "C" CharaC58_unk* fn_800F530C(CharaTask* chara);     // inferred: chara + 0xC58
 extern "C" atn::ColliCapsuleShape_unk* fn_80315644(atn::ColliCapsule* colli); // inferred: the capsule of colli (gmk/Cannonball.cpp)
 #include "chr/ControlWallUp.h"
 // inferred: control of the leader (chara + 0xF80; the aim of the bow is chr::ControlWallUp)
@@ -2082,7 +2081,7 @@ void GameUI::fn_803D2A6C() {
                     if (c->GetFlag22_unk()) {
                         bool show = true;
                         if (c->IsFrozen_unk() || c->GetStatus_unk()->fn_80139F4C() || c->GetFlag54C13_unk() ||
-                            fn_800F530C(c)->mC0 == 0) {
+                            c->fn_800F530C()->mC0 == 0) {
                             show = false;
                         }
                         if (!show && static_cast<BattleCharaTask*>(c)->m146C == 5 && fn_80121F00() != 0) {
@@ -2487,7 +2486,7 @@ void GameUI::fn_803D2A6C() {
                 int slot = 0;
                 for (CharaTask* c = fn_801A0408(fn_801A03E0()); c != 0; c = fn_801A03EC(c)) {
                     if (!c->GetStatus_unk()->fn_80139F4C() && c->CanAct_unk() && !c->GetFlag54C13_unk() &&
-                        fn_800F530C(c)->mC0 != 0 && c->GetFlag26_unk() && !c->GetFlag22_unk() &&
+                        c->fn_800F530C()->mC0 != 0 && c->GetFlag26_unk() && !c->GetFlag22_unk() &&
                         (fn_800F7F90() == 0 || !fn_804EB010(fn_800F7F90(), c))) {
                         float d = (base - *c->fn_8013C38C()).LengthSq_unk();
                         d *= static_cast<BattleCharaTask*>(c)->GetM1458_unk();

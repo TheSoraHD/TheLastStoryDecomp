@@ -238,16 +238,13 @@ extern "C" int fn_800143E8(CharaTask* chara);
 #define AI_MAX(a, b) ((a) > (b) ? (a) : (b))
 
 // inferred: accessor of the control data (weak copy 0x800F530C, as in game/BattleTask.cpp)
-extern "C" inline CharaC58_unk* fn_800F530C(CharaTask* chara) {
-    return &chara->mC58;
-}
 
 // inferred: runs the order `order` of the AI script on the current character. The float
 // arguments are converted in locals before the call (the original reads b/a from r5/r4 there).
 
 extern "C" void fn_8001AEDC(unsigned int order, int* a, int* b, int* c, int* d) {
     CharaTask* self = lbl_8087EE60;
-    CharaC58_unk* ai = fn_800F530C(self);
+    CharaC58_unk* ai = self->fn_800F530C();
     switch (order) {
     case 0: {
         CharaStatus* status;

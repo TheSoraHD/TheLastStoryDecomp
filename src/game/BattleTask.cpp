@@ -885,9 +885,6 @@ extern "C" inline GameConfig_unk* fn_800F52F8() {
 extern "C" inline int fn_800F5300(CharaTask* chara) {
     return chara->mFlag28;
 }
-extern "C" inline CharaC58_unk* fn_800F530C(CharaTask* chara) {
-    return &chara->mC58;
-}
 extern "C" inline atn::DrawHelper* fn_800F7250() {
     return lbl_8087EEB0;
 }
@@ -1127,30 +1124,30 @@ void BattleTask::vf10() {
                     float gauge = lbl_8087F048->m38A04;
                     switch (fn_80219558(f->m50)) {
                     case 2:
-                        gaugeOn = fn_800F530C(f)->mE0_12 ? gauge >= 100.0f : gauge >= 50.0f;
+                        gaugeOn = f->fn_800F530C()->mE0_12 ? gauge >= 100.0f : gauge >= 50.0f;
                         break;
                     case 3:
-                        gaugeOn = fn_800F530C(f)->mE0_12 ? gauge >= 50.0f : gauge >= 10.0f;
+                        gaugeOn = f->fn_800F530C()->mE0_12 ? gauge >= 50.0f : gauge >= 10.0f;
                         break;
                     case 6:
                         aiOn = 0;
-                        gaugeOn = fn_800F530C(f)->mE0_12 ? gauge >= 80.0f : gauge >= 50.0f;
+                        gaugeOn = f->fn_800F530C()->mE0_12 ? gauge >= 80.0f : gauge >= 50.0f;
                         break;
                     }
                 }
                 if (off) {
-                    fn_800F530C(f)->mE0_12 = 0;
+                    f->fn_800F530C()->mE0_12 = 0;
                 } else {
-                    fn_800F530C(f)->mE0_12 = !leaderOn && !aiOn && !gaugeOn;
+                    f->fn_800F530C()->mE0_12 = !leaderOn && !aiOn && !gaugeOn;
                 }
                 if (lbl_8087F430->fn_80370174(905) == 1) {
-                    fn_800F530C(f)->mE0_12 = 1;
+                    f->fn_800F530C()->mE0_12 = 1;
                 }
             } else {
-                fn_800F530C(f)->mE0_12 = 0;
+                f->fn_800F530C()->mE0_12 = 0;
             }
         } else {
-            fn_800F530C(f)->mE0_12 = 0;
+            f->fn_800F530C()->mE0_12 = 0;
         }
         f->fn_80154488();
     }
@@ -1579,7 +1576,7 @@ void BattleTask::fn_800F72F4(BattleCharaTask* chara, int arg) {
     if (chara->fn_800EE180() == 0) {
         return;
     }
-    CharaC58_unk* info = fn_800F530C(chara);
+    CharaC58_unk* info = chara->fn_800F530C();
     CharaTask* target = info->mC4;
     if (target == 0 || target->IsPartyMember_unk()) {
         return;

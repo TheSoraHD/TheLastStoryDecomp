@@ -368,6 +368,7 @@ class Cannonball; // gmk/Cannonball.h
 }
 class CharaTask : public atn::Task {
 public:
+    CharaC58_unk* fn_800F530C() { return &mC58; } // inferred: weak copy 0x800F530C
     // RTTI (boost::_bi::value<CharaTask::CONTROL_MODE>, chr/ControlCdnStone.cpp): type of the 2
     // bound for fn_8016E970 in ControlCdnBetray::vf10; m564 is an int (the bind of m564 in
     // ControlBase::vf10 has value<int>, as the 1 of ControlThrownBreakSkelton::vf10). Enumerator names

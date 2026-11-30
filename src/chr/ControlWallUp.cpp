@@ -50,9 +50,6 @@ inline float MotionRatio_unk(chr::Motion_unk* m) {
 }
 
 // inferred: accessor of the control data (weak copy 0x800F530C, as in game/TacView.cpp)
-extern "C" inline CharaC58_unk* fn_800F530C(CharaTask* chara) {
-    return &chara->mC58;
-}
 namespace chr {
 
 ControlWallUp::ControlWallUp(Chara_unk* chara, const atn::Vector3& pos, const atn::Vector3& dir)
@@ -144,7 +141,7 @@ int ControlWallUp::vf0C() {
             lbl_8087F048->m3E304 = EffectColor_unk(1.0f, 1.0f, 1.0f, 1.0f);
         }
     } else {
-        m08 = fn_800F530C(mChara)->fn_8011BF3C(mChara->m648->m04);
+        m08 = mChara->fn_800F530C()->fn_8011BF3C(mChara->m648->m04);
         float frame2 = motion->mTracks[0].m08;
         if (frame2 >= motion->fn_80097D7C(0) - 4.0f) {
             m4C = true;

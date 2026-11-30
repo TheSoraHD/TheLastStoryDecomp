@@ -1211,9 +1211,6 @@ extern "C" inline EnemyTask* fn_801A03EC(EnemyTask* chara) {
     return chara->mNext;
 }
 // inferred: accessor of the control data (weak copy 0x800F530C, as in game/BattleTask.cpp)
-extern "C" inline CharaC58_unk* fn_800F530C(CharaTask* chara) {
-    return &chara->mC58;
-}
 // inferred: weak copy 0x805ABD6C (name invented)
 extern "C" inline int fn_805ABD6C(CharaTask* chara) {
     return chara->mF94;
@@ -1273,8 +1270,8 @@ void TacView::fn_805AB828(int mode) {
             if (chara->GetStatus_unk()->IsState_unk(0x40) && !fn_805ABD6C(chara)) {
                 continue;
             }
-            if (head != 0 && fn_800F530C(head)->mB4 > 0 && fn_800F530C(chara)->mB4 > 0 &&
-                fn_800F530C(head)->mB4 != fn_800F530C(chara)->mB4) {
+            if (head != 0 && head->fn_800F530C()->mB4 > 0 && chara->fn_800F530C()->mB4 > 0 &&
+                head->fn_800F530C()->mB4 != chara->fn_800F530C()->mB4) {
                 continue;
             }
             TacViewSlot_unk slot;
@@ -1284,7 +1281,7 @@ void TacView::fn_805AB828(int mode) {
     } else if (mode == 1) {
         for (EnemyTask* chara = fn_801A03E0() ? fn_801A0408(fn_801A03E0()) : 0; chara != 0;
              chara = fn_801A03EC(chara)) {
-            if (chara->CanAct_unk() && !chara->GetFlag54C13_unk() && fn_800F530C(chara)->mC0 != 0 &&
+            if (chara->CanAct_unk() && !chara->GetFlag54C13_unk() && chara->fn_800F530C()->mC0 != 0 &&
                 static_cast<BattleCharaTask*>(chara)->GetM146C_unk() != 0x29) {
                 TacViewSlot_unk slot;
                 slot.fn_805AB1B0(chara);
