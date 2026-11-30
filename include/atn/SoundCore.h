@@ -8,8 +8,7 @@
 #include "math/Vec.h"
 
 // Minimal declarations of the NW4R classes used here (the game build does not include the NW4R
-// headers). LinkListImpl::Insert/Erase return an iterator in NW4R; the result is unused here and
-// the mangled names do not include it.
+// headers).
 namespace nw4r {
 namespace math {
 struct VEC3;
@@ -17,34 +16,9 @@ struct MTX34;
 } // namespace math
 } // namespace nw4r
 
+#include "nw4r/ut/LinkList.h"
+
 namespace nw4r {
-namespace db {
-void Panic(const char* file, int line, const char* fmt, ...);
-} // namespace db
-
-namespace ut {
-struct LinkListNode {
-    LinkListNode* mNext;
-    LinkListNode* mPrev;
-};
-namespace detail {
-class LinkListImpl {
-public:
-    class Iterator {
-    public:
-        explicit Iterator(LinkListNode* p) : mPointer(p) {}
-        LinkListNode* mPointer;
-    };
-    ~LinkListImpl();
-    Iterator GetEndIter() { return Iterator(&mEndNode); }
-    void Insert(Iterator it, LinkListNode* p);
-    void Erase(LinkListNode* p);
-
-    unsigned int mSize; // u32 of NW4R
-    LinkListNode mEndNode;
-};
-} // namespace detail
-} // namespace ut
 
 namespace snd {
 enum AuxBus { AUX_A, AUX_B, AUX_C };
