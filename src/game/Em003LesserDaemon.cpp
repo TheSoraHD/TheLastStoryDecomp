@@ -53,8 +53,6 @@ class EffectManager;
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 // inferred: starts an effect resource at a position (argument layout of this unit; see game/Em301LShade.cpp)
-extern "C" void fn_8023A680(atn::EffectManager* mgr, void* res, int a, int b, void* mtx, const atn::Vector3* pos,
-                            const atn::Vector3* rot, const float* color, float scale, int e, int f, int g);
 // inferred: arena/UI (lbl_8087F490); fn_803E6850 shows a counter (as in game/Em305VampireMp.cpp)
 extern "C" GameUI* lbl_8087F490;
 extern "C" double fmod(double x, double y);
@@ -745,7 +743,7 @@ void Em003LesserDaemon::vf3C(HitMsg_unk* msg, int) {
                     mLinks.mData[i]->fn_8024FE18(0);
                 }
             }
-            fn_8023A680(lbl_8087F3C0, &m1528, -1, 0, 0, &pos, &rot, 0, 1.0f, 0, -1, 1);
+            lbl_8087F3C0->fn_8023A680(&m1528, -1, 0, 0, &pos, &rot, 0, 0, -1, 1, 1.0f);
             if (m16BC == 0 || msg->mData == 0 || (msg->mData->m90.mFlags & 0x4000U) != 0x4000U) {
                 return;
             }
@@ -762,7 +760,7 @@ void Em003LesserDaemon::vf3C(HitMsg_unk* msg, int) {
                 PlayEffectAt_unk(&m151C, mPos, mRot);
                 break;
             }
-            fn_8023A680(lbl_8087F3C0, &m1534, -1, 0, 0, &pos, &rot, 0, 1.0f, 0, -1, 1);
+            lbl_8087F3C0->fn_8023A680(&m1534, -1, 0, 0, &pos, &rot, 0, 0, -1, 1, 1.0f);
             fn_800C344C("SE_UI001_008", &mPos, 0, -1, 1.0f);
             msg->m10 *= 0.0f;
             msg->m64 = 4;

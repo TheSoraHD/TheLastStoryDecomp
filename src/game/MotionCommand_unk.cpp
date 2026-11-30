@@ -22,9 +22,6 @@ extern "C" unsigned int fn_800DC12C(const char* s); // inferred: string to flags
 extern "C" const char* fn_80218218(int motion);     // inferred: motion name
 
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_8023A680(atn::EffectManager* mgr, atn::EffFile* res, int arg2, int arg3, const void* model,
-                            const atn::Vector3* pos, const atn::Vector3* rot, int arg7, int arg8, int arg9,
-                            int arg10, float scale);
 #include "math/Color4f_unk.h"
 extern "C" void fn_80232B7C(const void* owner, int group);
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
@@ -331,14 +328,12 @@ int MotionCommand_unk::fn_8012133C(atn::MotionCommandData* data, int* found) {
             if (entry.mUseNode != 0) {
                 MtxPtr mtx = model->GetNodeMtx_unk(model->fn_800928B0(entry.mNode, 0));
                 if (mtx != 0) {
-                    fn_8023A680(lbl_8087F3C0, &data->mEffects[entry.mIndex], -1, 5, mtx, &entry.mOffset, 0, 0, 0,
-                                -1, 1, entry.mScale);
+                    lbl_8087F3C0->fn_8023A680(&data->mEffects[entry.mIndex], -1, 5, mtx, &entry.mOffset, 0, 0, 0, -1, 1, entry.mScale);
                 }
             } else {
                 atn::Vector3 pos = mChara->mPos + entry.mOffset;
                 atn::Vector3 rot = mChara->mRot;
-                fn_8023A680(lbl_8087F3C0, &data->mEffects[entry.mIndex], -1, 0, 0, &pos, &rot, 0, 0, -1, 1,
-                            entry.mScale);
+                lbl_8087F3C0->fn_8023A680(&data->mEffects[entry.mIndex], -1, 0, 0, &pos, &rot, 0, 0, -1, 1, entry.mScale);
             }
             ran = 1;
             break;

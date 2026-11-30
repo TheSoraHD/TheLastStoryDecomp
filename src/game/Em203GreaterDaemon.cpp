@@ -191,8 +191,6 @@ extern "C" inline void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int arg
     fn_80232B7C(owner, arg);
 }
 extern "C" void fn_8026607C(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, int arg);
-extern "C" void fn_8023A680(atn::EffectManager* mgr, void* res, int a, int b, void* mtx, const atn::Vector3* pos,
-                            const atn::Vector3* rot, const float* color, float scale, int e, int f, int g);
 #include "math/Color4f_unk.h"
 struct HomingParam_unk;
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
@@ -1175,7 +1173,7 @@ void Em203GreaterDaemon::fn_8028CB38() {
                 m1548 = 0;
                 (fn_800F7FA0())->fn_80239DAC(this, 1000, 1);
                 fn_800F7FA8(fn_800F7FA0(), this, 1000);
-                fn_8023A680(fn_800F7FA0(), &m1568, -1, 5, &m1580, 0, 0, 0, 1.0f, 0, -1, 1);
+                (fn_800F7FA0())->fn_8023A680(&m1568, -1, 5, &m1580, 0, 0, 0, 0, -1, 1, 1.0f);
             }
         } else if (m154C != 0) {
             m154C = 0;
@@ -1988,11 +1986,11 @@ void Em203GreaterDaemon::fn_802915F4(CharaTask* chara, int index, int kind) {
     __MtxCopy(m1674[index].m3C.m, t3);
     fn_80232B7C(m1674, 0);
     if (kind != 0) {
-        fn_8023A680(lbl_8087F3C0, &m1944.m0C, -1, 5, &m1674[index].m0C, 0, 0, 0, 1.0f, 0, -1, 1);
+        lbl_8087F3C0->fn_8023A680(&m1944.m0C, -1, 5, &m1674[index].m0C, 0, 0, 0, 0, -1, 1, 1.0f);
     } else {
-        fn_8023A680(lbl_8087F3C0, &m192C.m0C, -1, 5, &m1674[index].m0C, 0, 0, 0, 1.0f, 0, -1, 1);
+        lbl_8087F3C0->fn_8023A680(&m192C.m0C, -1, 5, &m1674[index].m0C, 0, 0, 0, 0, -1, 1, 1.0f);
     }
-    fn_8023A680(lbl_8087F3C0, &m192C.m00, -1, 5, &m1674[index].m3C, 0, 0, 0, 1.0f, 0, -1, 1);
+    lbl_8087F3C0->fn_8023A680(&m192C.m00, -1, 5, &m1674[index].m3C, 0, 0, 0, 0, -1, 1, 1.0f);
 }
 
 // inferred: draws the hate lines of the current target mode (m1640: 0 none, 1 Arganan, 2 every free
@@ -2066,9 +2064,9 @@ void Em203GreaterDaemon::fn_802921F8() {
             if (m1674[i].m6C == 0) {
                 lbl_8087F3C0->mSystem.mReplaying = 1;
                 fn_80232B7C(&m1674[i], 0);
-                fn_8023A680(lbl_8087F3C0, &m195C.m00, -1, 5, &m1674[i].m3C, 0, 0, 0, 1.0f, arg[0], -1, 1);
-                fn_8023A680(lbl_8087F3C0, &m195C.m0C, -1, 5, &m1674[i].m0C, 0, 0, 0, 2.0f, arg[1], -1, 1);
-                fn_8023A680(lbl_8087F3C0, &m195C.m00, -1, 5, &m1674[i].m3C, 0, 0, 0, 1.0f, arg[2], -1, 1);
+                lbl_8087F3C0->fn_8023A680(&m195C.m00, -1, 5, &m1674[i].m3C, 0, 0, 0, arg[0], -1, 1, 1.0f);
+                lbl_8087F3C0->fn_8023A680(&m195C.m0C, -1, 5, &m1674[i].m0C, 0, 0, 0, arg[1], -1, 1, 2.0f);
+                lbl_8087F3C0->fn_8023A680(&m195C.m00, -1, 5, &m1674[i].m3C, 0, 0, 0, arg[2], -1, 1, 1.0f);
                 lbl_8087F3C0->mSystem.mReplaying = arg[3];
             }
             m1674[i].m6C = 1;

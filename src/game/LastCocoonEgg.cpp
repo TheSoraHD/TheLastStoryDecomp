@@ -718,9 +718,6 @@ void LastCocoonEgg::fn_8045531C() {
 }
 
 // inferred: plays an effect bound to a matrix (kind 5; as in game/EnemyQuarkSecond.cpp)
-extern "C" void fn_8023A680(atn::EffectManager* mgr, atn::EffFile* res, int arg2, int kind, const void* target,
-                            const atn::Vector3* pos, const atn::Vector3* rot, int arg7, int arg8, int arg9,
-                            int arg10, float scale);
 // inferred: party member that can be targeted (as IsBurstTarget_unk of game/EnemyQuarkSecond.cpp)
 inline bool EggIsTarget_unk(CharaTask* c) {
     bool active;
@@ -799,7 +796,7 @@ void LastCocoonEgg::fn_80455638() {
                 seg->m2C.fn_801479E4(seg->m04);
                 seg->m00 = 1;
                 fn_80232B7C(seg, 0);
-                fn_8023A680(lbl_8087F3C0, &m1994, -1, 5, &seg->m2C, 0, 0, 0, 0, -1, 1, 1.0f);
+                lbl_8087F3C0->fn_8023A680(&m1994, -1, 5, &seg->m2C, 0, 0, 0, 0, -1, 1, 1.0f);
                 fn_800C344C("SE_EM206_024", &mPos, 0, -1, 1.0f);
             }
         }

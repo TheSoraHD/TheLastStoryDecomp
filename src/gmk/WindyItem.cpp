@@ -39,9 +39,6 @@ extern "C" ColliManager_unk* lbl_8087EE98;                     // inferred: coll
 
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group);
-extern "C" void fn_8023A680(atn::EffectManager* mgr, atn::EffFile* res, int arg2, int arg3, atn::Model* model,
-                            const atn::Vector3* pos, const atn::Vector3* rot, int arg7, int arg8, int arg9,
-                            int arg10, float scale);
 extern "C" void fn_800CB688(atn::SoundRef* sound, int arg, float pitch); // inferred: sets the pitch
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: 2D sound
 extern "C" void fn_800CB518(atn::SoundRef* sound, int frames); // inferred: fades the sound in
@@ -635,7 +632,7 @@ void gmk::WindyItem::fn_8043A08C(WindySlot_unk* slot) {
             slot->mPath.m58 = 0;
             if (lbl_8087F3C0 != 0) {
                 fn_80232B7C(slot, 0);
-                fn_8023A680(lbl_8087F3C0, &mEff, -1, 5, (atn::Model*)&slot->mMtx, 0, 0, 0, 0, -1, 1, 1.0f);
+                lbl_8087F3C0->fn_8023A680(&mEff, -1, 5, (atn::Model*)&slot->mMtx, 0, 0, 0, 0, -1, 1, 1.0f);
             }
         }
         break;

@@ -899,8 +899,6 @@ extern "C" inline atn::EffectManager* fn_800F7FA0() {
 extern "C" inline void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int arg) {
     fn_80232B7C(owner, arg);
 }
-extern "C" void fn_8023A680(atn::EffectManager* mgr, void* res, int a, int b, void* mtx, const atn::Vector3* pos,
-                            const atn::Vector3* rot, const float* color, float scale, int e, int f, int g);
 // inferred: bullet manager and collision world (weak copies 0x8013A194/0x801404F8 of another file)
 inline BattleTask* fn_8013A194() {
     return lbl_8087F048;
@@ -979,7 +977,7 @@ void Em316LaserSphere::fn_8031958C() {
     m1618 = fn_800F80A8(target);
     if ((fn_800F7FA0())->fn_80239D58(this, 1001) == 0) {
         fn_800F7FA8(fn_800F7FA0(), this, 1001);
-        fn_8023A680(fn_800F7FA0(), &m1584, -1, 5, &m1618, 0, 0, 0, 1.0f, 0, -1, 1);
+        (fn_800F7FA0())->fn_8023A680(&m1584, -1, 5, &m1618, 0, 0, 0, 0, -1, 1, 1.0f);
     }
 }
 
@@ -1037,8 +1035,8 @@ void Em316LaserSphere::fn_80319C90() {
     atn::Vector3 scale(1.0f, 1.0f, len);
     fn_800F8290(m15B8.m, scale.x, scale.y, scale.z);
     fn_80232B7C(this, 0x3E8);
-    fn_8023A680(lbl_8087F3C0, &m159C, -1, 5, &m15B8, 0, 0, 0, 1.0f, 0, -1, 1);
-    fn_8023A680(lbl_8087F3C0, &m15A8, -1, 5, &m15E8, 0, 0, 0, 1.0f, 0, -1, 1);
+    lbl_8087F3C0->fn_8023A680(&m159C, -1, 5, &m15B8, 0, 0, 0, 0, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A680(&m15A8, -1, 5, &m15E8, 0, 0, 0, 0, -1, 1, 1.0f);
 }
 
 extern "C" GameConfig_unk* lbl_8087F0A8;

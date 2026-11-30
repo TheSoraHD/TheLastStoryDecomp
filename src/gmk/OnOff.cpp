@@ -25,9 +25,6 @@ extern "C" atn::Matrix3x4 lbl_807C7060; // inferred: identity matrix
 
 #include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_8023A680(atn::EffectManager* mgr, atn::EffFile* res, int arg2, int arg3, atn::Model* model,
-                            const atn::Vector3* pos, const atn::Vector3* rot, int arg7, int arg8, int arg9,
-                            int arg10, float scale);
 extern "C" void fn_80232B7C(const void* owner, int group);
 extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
@@ -451,7 +448,7 @@ int OnOff::vf40(GimmickMsg_unk* msg) {
     case 3:
         fn_803F8F30(0);
         fn_80232B7C(0, 0);
-        fn_8023A680(lbl_8087F3C0, &mEff, -1, 0, 0, &m6C, &m78, 0, 0, -1, 1, 1.0f);
+        lbl_8087F3C0->fn_8023A680(&mEff, -1, 0, 0, &m6C, &m78, 0, 0, -1, 1, 1.0f);
         break;
     }
     return m54;
@@ -523,7 +520,7 @@ void OnOff::fn_803F8F30(int on) {
             lbl_8087F3C0->mSystem.mLayer = 7;
         }
         atn::EffectManager* mgr = lbl_8087F3C0;
-        fn_8023A680(mgr, &mEff, -1, 5, (atn::Model*)&mMtx, 0, 0, 0, 0, -1, 1, 1.0f);
+        mgr->fn_8023A680(&mEff, -1, 5, (atn::Model*)&mMtx, 0, 0, 0, 0, -1, 1, 1.0f);
         CharaTask* player = lbl_8087F8A0 != 0 ? lbl_8087F8A0->mHead : 0;
         if ((mFlags & 0x10) == 0x10 && player != 0) {
             PlayEfp_unk(lbl_8087F3C0, &mEfp, player->GetModel_unk());

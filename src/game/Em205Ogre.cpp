@@ -33,8 +33,6 @@ class EffectManager;
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 // inferred: plays an effect resource (as in game/ColliAttrManager.cpp; the color is passed as null here)
-extern "C" void fn_8023A680(atn::EffectManager* mgr, atn::EffFile* res, int a, int b, void* mtx, const atn::Vector3* pos,
-                            const atn::Vector3* rot, const void* color, float scale, int e, int f, int g);
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" void fn_800CB6B0(atn::SoundRef* sound, int arg, float distance); // inferred: sets the distance
 extern "C" atn::RenderConfig* lbl_8087EFA8;
@@ -472,7 +470,7 @@ void Em205Ogre::vf108() {
                             pos.y = g->m6C.y;
                             lbl_8087F3C0->fn_80239DAC(this, 0, 1);
                             fn_80232B7C(this, 0);
-                            fn_8023A680(lbl_8087F3C0, m1514.get(), -1, 0, 0, &pos, 0, 0, 1.0f, 0, -1, 1);
+                            lbl_8087F3C0->fn_8023A680(m1514.get(), -1, 0, 0, &pos, 0, 0, 0, -1, 1, 1.0f);
                             PlaySe_unk("SE_DG010_014", g->vf54());
                         }
                     }

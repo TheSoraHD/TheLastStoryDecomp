@@ -65,8 +65,6 @@ class EffectManager;
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
-extern "C" void fn_8023A680(atn::EffectManager* mgr, atn::EffFile* eff, int a, int b, const atn::Matrix3x4* mtx, int c,
-                            int d, int e, int f, int g, int h, float scale); // inferred: effect on a matrix
 extern "C" void fn_80087994(void* group, const char* name, int* value, void* func, void* arg); // debug menu
 // inferred: effect `efp` on the model (shared with gmk/FlamingArrow, Em315Coffin and the Quark enemies)
 extern "C" void fn_80276AE4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, const atn::Vector3& pos,
@@ -749,7 +747,7 @@ void Em202ForestSpider::vf110() {
                 } else {
                     fn_80278634(c, idx, main);
                     fn_80232B7C(&m1538[idx], 0x64);
-                    fn_8023A680(lbl_8087F3C0, &m1538[idx].m98, -1, 5, &m1538[idx].m28, 0, 0, 0, 0, -1, 1, 1.0f);
+                    lbl_8087F3C0->fn_8023A680(&m1538[idx].m98, -1, 5, &m1538[idx].m28, 0, 0, 0, 0, -1, 1, 1.0f);
                 }
                 if (c != m18E8) {
                     next++;
@@ -1350,7 +1348,7 @@ void Em202ForestSpider::fn_80278634(CharaTask* chara, int index, int main) {
     PSMTXConcat(t->m58.m, sm, st.m);
     t->m58 = st;
     fn_80232B7C(t, 0x65);
-    fn_8023A680(lbl_8087F3C0, &t->mB0, -1, 5, &t->m58, 0, 0, 0, 0, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A680(&t->mB0, -1, 5, &t->m58, 0, 0, 0, 0, -1, 1, 1.0f);
 }
 
 void Em202ForestSpider::fn_80279054() {
@@ -1393,7 +1391,7 @@ void Em202ForestSpider::fn_802790A0(int index) {
                 color.a = 1.0f;
                 lbl_8087F3C0->fn_8023A8B4(&t->mE0, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
                 fn_80232B7C(0, 0);
-                fn_8023A680(lbl_8087F3C0, &t->mBC, -1, 5, &t->m58, 0, 0, 0, 0, -1, 1, 1.0f);
+                lbl_8087F3C0->fn_8023A680(&t->mBC, -1, 5, &t->m58, 0, 0, 0, 0, -1, 1, 1.0f);
             }
         }
     }

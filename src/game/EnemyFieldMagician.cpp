@@ -25,9 +25,6 @@ extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" inline atn::EffectManager* fn_800F7FA0() {
     return lbl_8087F3C0;
 }
-extern "C" void fn_8023A680(atn::EffectManager* mgr, atn::EffFile* res, int arg2, int arg3, const void* mtx,
-                            const atn::Vector3* pos, const atn::Vector3* rot, const Color4f_unk* color, int arg8,
-                            int arg9, int arg10, float scale); // inferred: plays an effect
 extern "C" void fn_80232B7C(const void* owner, int group);
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 // inferred: result of a segment test (hit position at +4)
@@ -398,7 +395,7 @@ void EnemyFieldMagician::vf3C(HitMsg_unk* msg, int) {
                 msg->m90 = 0;
                 msg->m84 = 2;
                 fn_80232B7C(0, 0);
-                fn_8023A680(lbl_8087F3C0, &m15FC, -1, 0, 0, &result->m04, &mRot, 0, 0, -1, 1, 1.0f);
+                lbl_8087F3C0->fn_8023A680(&m15FC, -1, 0, 0, &result->m04, &mRot, 0, 0, -1, 1, 1.0f);
                 return;
             }
         } else if (msg->m44 == 2) {

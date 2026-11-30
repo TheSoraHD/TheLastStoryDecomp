@@ -37,9 +37,6 @@ extern "C" inline GameTask* fn_80121F00() {
 #include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: sets the owner of the next effects
-extern "C" void fn_8023A680(atn::EffectManager* mgr, atn::EffFile* res, int arg2, int arg3, void* node,
-                            const atn::Vector3* pos, const atn::Vector3* rot, int arg7, int arg8, int arg9,
-                            int arg10, float scale);
 extern "C" int fn_805A38F0(const char* name, int a, int b); // inferred: the sound is ready
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
@@ -260,13 +257,13 @@ void GimmickCommonB0_unk::fn_803F0764(GimmickCommon* gimmick) {
             if (node != 0) {
                 fn_80232B7C(this, motion);
                 atn::EffectManager* mgr = lbl_8087F3C0;
-                fn_8023A680(mgr, &mEff[cmd->mIndex], -1, 5, node, &cmd->mOffset, 0, 0, 0, -1, 1, cmd->mScale);
+                mgr->fn_8023A680(&mEff[cmd->mIndex], -1, 5, node, &cmd->mOffset, 0, 0, 0, -1, 1, cmd->mScale);
             } else {
                 atn::Vector3 pos = gimmick->m6C + cmd->mOffset;
                 atn::Vector3 rot = gimmick->m78;
                 fn_80232B7C(this, motion);
                 atn::EffectManager* mgr = lbl_8087F3C0;
-                fn_8023A680(mgr, &mEff[cmd->mIndex], -1, 0, 0, &pos, &rot, 0, 0, -1, 1, cmd->mScale);
+                mgr->fn_8023A680(&mEff[cmd->mIndex], -1, 0, 0, &pos, &rot, 0, 0, -1, 1, cmd->mScale);
             }
             cmd->mDone = 1;
             break;

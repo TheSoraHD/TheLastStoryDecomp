@@ -259,42 +259,41 @@ void EffectManager::fn_8023A678(unsigned int max) {
 // NONMATCHING: 99% - the original loads res->mResource before storing the stack arguments; its "ef_mr" is at
 // offset 0xD of the pool of the whole file (outside this split)
 // note: the last integer argument is not used
-extern "C" void* fn_8023A680(EffectManager* mgr, atn::EffFile* res, int a, int b, int c, const atn::Vector3* pos,
-                             const atn::Vector3* rot, const EffectColor_unk* color, int d, int e, int f, float scale) {
+void* EffectManager::fn_8023A680(atn::EffFile* res, int a, int b, const void* target, const atn::Vector3* pos, const atn::Vector3* rot, const EffectColor_unk* color, int d, int e, int f, float scale) {
     if (res->mResource == 0) {
         return 0;
     }
     fn_80232AC4(res);
-    void* effect = mgr->mSystem.fn_8022FAC4(res->mResource, a, b, c, pos, rot, color, d, e, scale);
-    if (mgr->mCheckTrace != 0) {
+    void* effect = this->mSystem.fn_8022FAC4(res->mResource, a, b, target, pos, rot, color, d, e, scale);
+    if (this->mCheckTrace != 0) {
         unsigned int flags = 0;
         if (strstr(res->mLoader.fn_80473F18(), "ef_mr") != 0) {
             flags |= 0x18;
         }
         if (flags != 0) {
-            mgr->mSystem.fn_802348E4(effect, flags);
+            this->mSystem.fn_802348E4(effect, flags);
         }
     }
-    if (mgr->mSystem.mListener != 0 && mgr->mSystem.mReplaying == 0) {
+    if (this->mSystem.mListener != 0 && this->mSystem.mReplaying == 0) {
         EffectEvent_unk event;
         event.mType = 0;
         event.mRes = res;
         event.mOwner = fn_80232B88();
         event.mGroup = fn_80232B90();
-        event.mFlags = mgr->mFlags;
+        event.mFlags = this->mFlags;
         event.m58 = fn_802346B4();
         event.mHandle = (int)effect;
         event.mModel = (void*)a;
         event.m0C = b;
-        event.m10 = c;
+        event.m10 = target;
         event.mPos = (pos != 0) ? *pos : atn::Vector3(0.0f, 0.0f, 0.0f);
         event.mRot = (rot != 0) ? *rot : atn::Vector3(0.0f, 0.0f, 0.0f);
         event.mScale = scale;
         event.mColor = (color != 0) ? *color : EffectColor_unk(1.0f, 1.0f, 1.0f, 1.0f);
         event.m40 = d;
         event.m44 = e;
-        event.mLayer = mgr->mSystem.mLayer;
-        mgr->mSystem.mListener->vf08(&event);
+        event.mLayer = this->mSystem.mLayer;
+        this->mSystem.mListener->vf08(&event);
     }
     return effect;
 }
@@ -484,8 +483,7 @@ void EffectManager::fn_8023AE34(const void* owner, int group, int arg) {
                     mSystem.m70 = it->m4A;
                     fn_80232B7C(it->mOwner, it->mGroup);
                     fn_802346AC(handle);
-                    fn_8023A680(this, &em->mLoader, it->m46, mode, (int)target, &offset, &rot, &color,
-                                em->m40, em->m44, 1, scale);
+                    fn_8023A680(&em->mLoader, it->m46, mode, target, &offset, &rot, &color, em->m40, em->m44, 1, scale);
                     mSystem.fn_80234764(handle, &it->m34);
                     mSystem.fn_802346F0(handle, it->mFlags);
                     fn_80232B7C(0, 0);
@@ -519,8 +517,7 @@ int EffectManager::fn_8023B724(EffectEvent_unk* event) {
     case 0:
         fn_80232B7C(event->mOwner, event->mGroup);
         fn_802346AC(event->m58);
-        result = (int)fn_8023A680(this, (atn::EffFile*)event->mRes, (int)event->mModel, event->m0C, event->m10,
-                                  &event->mPos, &event->mRot, &event->mColor, event->m40, event->m44, 1, event->mScale);
+        result = (int)fn_8023A680((atn::EffFile*)event->mRes, (int)event->mModel, event->m0C, event->m10, &event->mPos, &event->mRot, &event->mColor, event->m40, event->m44, 1, event->mScale);
         fn_8023A02C(event->mOwner, event->mGroup, event->mFlags);
         break;
     case 1:

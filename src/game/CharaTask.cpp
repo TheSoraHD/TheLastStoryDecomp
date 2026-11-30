@@ -5517,8 +5517,6 @@ extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" bool fn_80051A88(const atn::Model::Sphere_unk* sphere, const atn::Vector3* point); // inferred: point in sphere
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the effects (a matrix or an EfpFile)
-extern "C" void fn_8023A680(void* mgr, void* res, int a, int b, atn::Matrix3x4* mtx, int c, int d, const float* color,
-                            float scale, int e, int f, int g);
 
 
 // inferred: next character of the player lists (PlayerTask::mNext)
@@ -5729,15 +5727,15 @@ void CharaTask::fn_8014C540() {
         SetEmoteMtx_unk();
         atn::RenderManager* camera = atn::RenderManager::instance_;
         atn::Scene* info = camera->fn_800C122C(mMotion.fn_80094F98());
-        float color[4];
-        color[0] = info->m02C.r;
-        color[1] = info->m02C.g;
-        color[2] = info->m02C.b;
-        color[3] = info->m02C.a;
-        void* res = ColliAttrManager::sInstance->fn_801840D8(m634, 0);
+        EffectColor_unk color;
+        color.r = info->m02C.r;
+        color.g = info->m02C.g;
+        color.b = info->m02C.b;
+        color.a = info->m02C.a;
+        atn::EffFile* res = ColliAttrManager::sInstance->fn_801840D8(m634, 0);
         if (res != 0) {
             fn_80232B7C(&mF20, 0);
-            fn_8023A680(lbl_8087F3C0, res, -1, 5, &mF20, 0, 0, color, 1.0f, 0, -1, 1);
+            lbl_8087F3C0->fn_8023A680(res, -1, 5, &mF20, 0, 0, &color, 0, -1, 1, 1.0f);
             mFlagB28 = 1;
         }
     }

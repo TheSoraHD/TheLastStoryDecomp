@@ -10,7 +10,7 @@ struct EffectEvent_unk {
     void* mRes;             // 0x04
     void* mModel;           // 0x08
     int m0C;
-    int m10;
+    const void* m10; // inferred: target of the effect (matrix, model or position)
     atn::Vector3 mPos;      // 0x14
     atn::Vector3 mRot;      // 0x20
     float mScale;           // 0x2C

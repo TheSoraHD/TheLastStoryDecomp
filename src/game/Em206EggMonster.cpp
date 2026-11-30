@@ -57,8 +57,6 @@ class EffectManager;
 }
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
-extern "C" void fn_8023A680(atn::EffectManager* mgr, atn::EffFile* eff, int a, int b, const atn::Matrix3x4* mtx, int c,
-                            int d, int e, int f, int g, int h, float scale); // inferred: effect on a matrix
 
 #include "math/Color4f_unk.h"
 
@@ -326,7 +324,7 @@ void Em206EggMonster::vf10() {
                 m14F4.fn_801479E4(hand);
                 fn_80232B7C(this, 0x65);
                 atn::EffectManager* mgr = lbl_8087F3C0;
-                fn_8023A680(mgr, &m156C, -1, 5, mtx, 0, 0, 0, 0, -1, 1, 1.0f);
+                mgr->fn_8023A680(&m156C, -1, 5, mtx, 0, 0, 0, 0, -1, 1, 1.0f);
             }
             break;
         }
@@ -586,7 +584,7 @@ void Em206EggMonster::vf3C(HitMsg_unk* msg, int) {
                 m16BC = 1;
                 fn_80232B7C(this, 200);
                 atn::EffectManager* mgr = lbl_8087F3C0;
-                fn_8023A680(mgr, &m16F4, -1, 5, &m16C4, 0, 0, 0, 0, -1, 1, 1.0f);
+                mgr->fn_8023A680(&m16F4, -1, 5, &m16C4, 0, 0, 0, 0, -1, 1, 1.0f);
             } else {
                 m1590 = 0;
                 m590 = lbl_8087F048->fn_800F8548();
@@ -643,7 +641,7 @@ void Em206EggMonster::vf40(HitMsg_unk* hit) {
             m1594 = 1;
             m16BC = 1;
             fn_80232B7C(this, 200);
-            fn_8023A680(lbl_8087F3C0, &m16F4, -1, 5, &m16C4, 0, 0, 0, 0, -1, 1, 1.0f);
+            lbl_8087F3C0->fn_8023A680(&m16F4, -1, 5, &m16C4, 0, 0, 0, 0, -1, 1, 1.0f);
             m15B8 = 1;
         } else if (m15C8 == 0 && ratio < 0.7f) {
             m15B8 = 1;

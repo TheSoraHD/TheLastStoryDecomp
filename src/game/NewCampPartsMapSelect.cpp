@@ -52,9 +52,6 @@ extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 #include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_8023A680(atn::EffectManager* mgr, atn::EffFile* res, int arg2, int arg3, atn::Model* model,
-                            const atn::Vector3* pos, const atn::Vector3* rot, int arg7, int arg8, int arg9,
-                            int arg10, float scale);
 extern "C" void fn_80232B7C(const void* owner, int group);
 // inferred: plays an effect with the default color and scale (name invented)
 static inline void PlayEfp_unk(atn::EfpFile* efp, const atn::Vector3& pos, const atn::Vector3& rot) {
@@ -1531,7 +1528,7 @@ void NewCampPartsMapSelect::fn_80521A00(int dir) {
                 atn::Vector3 rot = m4828[i];
                 atn::Vector3 pos = GetModel_unk(point->m18->mModel)->mMtx.GetTrans_unk();
                 if (i == 4) {
-                    fn_8023A680(lbl_8087F3C0, &m47F4, -1, 0, 0, &pos, &rot, 0, 0, -1, 1, 2.5f);
+                    lbl_8087F3C0->fn_8023A680(&m47F4, -1, 0, 0, &pos, &rot, 0, 0, -1, 1, 2.5f);
                 } else {
                     PlayEfp_unk(&m47DC, pos, rot);
                     RotAssign_unk(rot, atn::Vector3(0.0f, 3.1415927f, 0.0f));

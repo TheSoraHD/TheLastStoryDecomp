@@ -54,8 +54,6 @@ extern "C" GameTask* lbl_8087F430;
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
 extern "C" int rand();
-extern "C" void fn_8023A680(atn::EffectManager* mgr, void* res, int a, int b, atn::Vector3* pos, int c, int d, const float* color,
-                            float scale, int e, int f, int g);
 extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet/skill data by id
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
@@ -911,7 +909,7 @@ void Em302Kraken::fn_802DAA38() {
             KrakenTarget_unk* t = &m1554[i];
             t->m10 = GetNodePos_unk(m1554[i].mChara->mMotion.GetNodeMtx_unk("hips"));
             m1554[i].m04 = m1554[i].m10;
-            fn_8023A680(lbl_8087F3C0, &m1524, -1, 6, &m1554[i].m04, 0, 0, 0, 1.0f, 0, -1, 1);
+            lbl_8087F3C0->fn_8023A680(&m1524, -1, 6, &m1554[i].m04, 0, 0, 0, 0, -1, 1, 1.0f);
             PlayEffect_unk(&m1530, (atn::Model*)&m1554[i].mChara->mMotion);
         }
         wchar_t text[256];

@@ -56,8 +56,6 @@ typedef atn::Camera Camera_unk;
 #include "Event/MessageLayoutPos_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects (the event manager; the group is the action)
-extern "C" void fn_8023A680(atn::EffectManager* mgr, void* efp, int a, int b, MtxPtr mtx, const atn::Vector3* pos,
-                            const atn::Vector3* rot, int c, int d, int e, int f, float scale); // inferred: plays an efp
 extern "C" unsigned int fn_800DC6B4(const char* str);
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 struct Pad_unk;
@@ -247,12 +245,12 @@ int ActionEffectPlay::vf0C(Action* arg, int phase) {
         fn_800DC6B4("[weapon]");
         lbl_8087F3C0->mSystem.mLayer = 4;
         if (entry->m1C == 2) {
-            void* efp = entry->m18;
+            atn::EffFile* efp = static_cast<atn::EffFile*>(entry->m18);
             fn_80232B7C(manager, (int)arg);
             if (mtx != 0) {
-                fn_8023A680(lbl_8087F3C0, efp, -1, 5, mtx, &pos, &angle, 0, follow != 0, -1, 1, scale);
+                lbl_8087F3C0->fn_8023A680(efp, -1, 5, mtx, &pos, &angle, 0, follow != 0, -1, 1, scale);
             } else {
-                fn_8023A680(lbl_8087F3C0, efp, -1, 0, 0, &world, &angle, 0, 0, -1, 1, scale);
+                lbl_8087F3C0->fn_8023A680(efp, -1, 0, 0, &world, &angle, 0, 0, -1, 1, scale);
             }
         } else {
             atn::EfpFile* data = static_cast<atn::EfpFile*>(entry->m18);

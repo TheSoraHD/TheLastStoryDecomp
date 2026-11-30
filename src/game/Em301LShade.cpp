@@ -44,8 +44,6 @@ extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared len
 namespace atn {
 class EffectManager;
 }
-extern "C" void fn_8023A680(atn::EffectManager* mgr, void* res, int a, int b, atn::Vector3* pos, int c, int d, const float* color,
-                            float scale, int e, int f, int g);
 // inferred: copy of the event camera (as CameraMgr_unk::SetParam_unk of chr/ControlBreakOpen.cpp: the two
 // vectors through a Vector3 pointer); name invented
 inline void SetCamera_unk(GameTask* field, const ShadeCamera_unk& c) {
@@ -1149,7 +1147,7 @@ void Em301LShade::fn_802D4628() {
         for (unsigned int i = 0; i < m15AC.size(); i++) {
             m15AC[i].m10 = GetNodePos_unk(m15AC[i].mChara->mMotion.GetNodeMtx_unk("hips"));
             m15AC[i].m04 = m15AC[i].m10;
-            fn_8023A680(lbl_8087F3C0, &m157C, -1, 6, &m15AC[i].m04, 0, 0, 0, 1.0f, 0, -1, 1);
+            lbl_8087F3C0->fn_8023A680(&m157C, -1, 6, &m15AC[i].m04, 0, 0, 0, 0, -1, 1, 1.0f);
             PlayEffect_unk(&m15A0, (atn::Model*)&m15AC[i].mChara->mMotion);
         }
     }

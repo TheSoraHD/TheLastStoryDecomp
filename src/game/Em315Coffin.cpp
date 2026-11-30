@@ -42,8 +42,6 @@ extern "C" atn::EffectManager* fn_800F7FA0(); // inferred: returns lbl_8087F3C0
 extern "C" void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int arg); // inferred: fn_80232B7C(owner, arg)
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
-extern "C" void fn_8023A680(atn::EffectManager* mgr, atn::EffFile* res, int arg2, int arg3, Mtx* mtx, int arg5,
-                            int arg6, int arg7, int arg8, int arg9, int arg10, float scale);
 extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 extern "C" void fn_80276AE4(atn::EffectManager* mgr, atn::EfpFile* efp, void* model, const atn::Vector3* pos,
@@ -763,7 +761,7 @@ void Em315Coffin::fn_80315964() {
     atn::Vector3 rot = dir.ToRotation_unk();
     CoffinMulRot_unk(&m1588, rot);
     CoffinScaleLen_unk(&m1588, len);
-    fn_8023A680(lbl_8087F3C0, &m1570, -1, 5, &m1588.m, 0, 0, 0, 0, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A680(&m1570, -1, 5, &m1588.m, 0, 0, 0, 0, -1, 1, 1.0f);
 }
 
 void Em315Coffin::fn_80315FE0() {

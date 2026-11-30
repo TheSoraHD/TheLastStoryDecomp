@@ -2781,9 +2781,6 @@ inline float GetLineRadius_unk(CharaTask* c) {
 }
 extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
-extern "C" void fn_8023A680(atn::EffectManager* mgr, atn::EffFile* res, int arg2, int arg3, atn::Model* model,
-                            const atn::Vector3* pos, const atn::Vector3* rot, int arg7, int arg8, int arg9,
-                            int arg10, float scale);
 
 // inferred: hate line `index` from `from` to `to` (between the edges of their collisions): the end slides
 // towards the target over five frames when `slide` (m78), the two effects of m1554/m1584 are placed along
@@ -2843,8 +2840,8 @@ void GameUI::fn_803D7850(CharaTask* from, CharaTask* to, int index, int slide) {
             } else if (from->mStatus.fn_80134270()) {
                 color = 1;
             }
-            fn_8023A680(lbl_8087F3C0, &m1554[color], -1, 5, (atn::Model*)&e->m00, 0, 0, 0, 0, -1, 1, 1.0f);
-            fn_8023A680(lbl_8087F3C0, &m1584[color], -1, 5, (atn::Model*)&e->m30, 0, 0, 0, 0, -1, 1, 1.0f);
+            lbl_8087F3C0->fn_8023A680(&m1554[color], -1, 5, (atn::Model*)&e->m00, 0, 0, 0, 0, -1, 1, 1.0f);
+            lbl_8087F3C0->fn_8023A680(&m1584[color], -1, 5, (atn::Model*)&e->m30, 0, 0, 0, 0, -1, 1, 1.0f);
         }
     }
 }
@@ -3108,8 +3105,8 @@ void GameUI::fn_803D83A8() {
                                 m1174[k].m30 = trans2;
                                 m1174[k].m30.RotateZYX_unk(rot);
                                 if (m1170 == 0) {
-                                    fn_8023A680(lbl_8087F3C0, &m1158, -1, 5, (atn::Model*)&m1174[k].m00, 0, 0, 0, 0, -1, 1, 1.0f);
-                                    fn_8023A680(lbl_8087F3C0, &m1164, -1, 5, (atn::Model*)&m1174[k].m30, 0, 0, 0, 0, -1, 1, 1.0f);
+                                    lbl_8087F3C0->fn_8023A680(&m1158, -1, 5, (atn::Model*)&m1174[k].m00, 0, 0, 0, 0, -1, 1, 1.0f);
+                                    lbl_8087F3C0->fn_8023A680(&m1164, -1, 5, (atn::Model*)&m1174[k].m30, 0, 0, 0, 0, -1, 1, 1.0f);
                                 }
                                 k++;
                             }

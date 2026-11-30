@@ -12,9 +12,6 @@
 // (0x80888178-0x808881C0) repeats 0.0f, which SkillEffectManager.cpp also uses (0x808881FC).
 
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_8023A680(atn::EffectManager* mgr, atn::EffFile* res, int arg2, int arg3, atn::Model* model,
-                            const atn::Vector3* pos, int arg6, const MapColor_unk* color, int arg8, int arg9,
-                            int arg10, float scale);
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: names the next effect of `owner`
 extern "C" atn::EfpFile* fn_800EFC64(int id);     // inferred: efp of a skill (game/BattleEfp_unk.cpp)
 extern "C" atn::Vector3 lbl_807C7030;             // inferred: zero vector
@@ -348,8 +345,7 @@ void SkillEffect::fn_8059A0B4(atn::EffFile* eff) {
         atn::Vector3 offset(0.0f, 5.0f, 0.0f);
         MapColor_unk light = MapManager::instance_->fn_80491DF8(atn::Sphere(m2C.GetTrans_unk(), 2.0f));
         fn_80232B7C(&m2C, 1);
-        fn_8023A680(lbl_8087F3C0, eff, -1, 5, (atn::Model*)&m2C, &offset, 0, &light, 0, -1, 1,
-                    (1.0f + m5C) / 15.0f * m28);
+        lbl_8087F3C0->fn_8023A680(eff, -1, 5, (atn::Model*)&m2C, &offset, 0, &light, 0, -1, 1, (1.0f + m5C) / 15.0f * m28);
     }
     lbl_8087F3C0->mSystem.mLayer = 0;
     lbl_8087F3C0->mSystem.mReplaying = 0;

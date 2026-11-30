@@ -90,8 +90,6 @@ extern "C" atn::EfpFile* fn_800EFDA0(int id);
 extern "C" float fn_800F8524(const float* a, const float* b, float t); // inferred: lerp of two floats
 extern "C" atn::EffectManager* fn_800F7FA0(); // inferred: returns lbl_8087F3C0
 extern "C" void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int arg); // inferred: fn_80232B7C(owner, arg)
-extern "C" void fn_8023A680(atn::EffectManager* mgr, atn::EffFile* res, int arg2, int arg3, void* mtx, int arg5,
-                            int arg6, int arg7, int arg8, int arg9, int arg10, float scale);
 extern "C" void fn_80276AE4(atn::EffectManager* mgr, atn::EfpFile* efp, void* model, const atn::Vector3* pos,
                             const atn::Vector3* rot, int a, int b, int c, float scale);
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
@@ -1003,7 +1001,7 @@ void EnemyQuarkStand::fn_80348FF4() {
             pos.fn_80011410(*(atn::Matrix3x4*)mMotion.GetNodeMtx_unk("head"));
             fn_803489F4(pos);
             fn_800F7FA8(fn_800F7FA0(), this, 0x3E8);
-            fn_8023A680(fn_800F7FA0(), &m1648, -1, 5, &m1660, 0, 0, 0, 0, -1, 1, 1.0f);
+            (fn_800F7FA0())->fn_8023A680(&m1648, -1, 5, &m1660, 0, 0, 0, 0, -1, 1, 1.0f);
             fn_800C31F4("SE_EM211_009_2", 0, -1, 1.0f);
             m1A24 = 0;
             m1A20 = fn_8013A194()->fn_800F8548();
@@ -1514,7 +1512,7 @@ void EnemyQuarkStand::fn_8034C714() {
             QuarkLaserMtx_unk(this) = m;
             QuarkScaleF_unk(QuarkLaserMtx_unk(this), 0.1f);
             fn_80232B7C(this, 0x3EF);
-            fn_8023A680(lbl_8087F3C0, &m17D8, -1, 5, &m1660, 0, 0, 0, 0, -1, 1, 1.0f);
+            lbl_8087F3C0->fn_8023A680(&m17D8, -1, 5, &m1660, 0, 0, 0, 0, -1, 1, 1.0f);
             fn_800C31F4("SE_EM211_028", 0, -1, 1.0f);
         }
     } else if (m14B4 == 1) {

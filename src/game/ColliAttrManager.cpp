@@ -34,22 +34,19 @@ inline atn::Scene* CharaTask::GetLens_unk() {
 }
 
 #include "math/Color4f_unk.h"
-// inferred: float color built from an ARGB word (as in game/CharaTask.cpp)
-struct ColorF_unk {
+// inferred: effect color (Color4f_unk) built from an ARGB word (as in game/CharaTask.cpp)
+struct ColorF_unk : public Color4f_unk {
     ColorF_unk(unsigned int argb) {
         r = (1.0f / 255.0f) * (float)((argb >> 16) & 0xFF);
         g = (1.0f / 255.0f) * (float)((argb >> 8) & 0xFF);
         b = (1.0f / 255.0f) * (float)(argb & 0xFF);
         a = (1.0f / 255.0f) * (float)(argb >> 24);
     }
-    float r, g, b, a;
 };
 namespace atn {
 class EffectManager;
 }
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_8023A680(atn::EffectManager* mgr, atn::EffFile* res, int a, int b, void* mtx, const atn::Vector3* pos,
-                            const atn::Vector3* rot, const ColorF_unk& color, float scale, int e, int f, int g);
 extern "C" void fn_80232B7C(const void* owner, int group);
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" void fn_800CB688(atn::SoundRef* sound, int arg, float pitch); // inferred: sets the pitch
@@ -188,7 +185,7 @@ void ColliAttrManager::fn_8018412C(const char* kind, CharaTask* chara, int useNo
 inline void ColliAttrManager::PlayEffect_unk(atn::EffFile* res, const atn::Vector3* pos, const atn::Vector3* rot,
                                              const ColorF_unk& color) {
     fn_80232B7C(this, 0);
-    fn_8023A680(lbl_8087F3C0, res, -1, 0, 0, pos, rot, color, 1.0f, 0, -1, 1);
+    lbl_8087F3C0->fn_8023A680(res, -1, 0, 0, pos, rot, &color, 0, -1, 1, 1.0f);
 }
 
 void ColliAttrManager::fn_80184188(int index, CharaTask* chara, int useNode, int node, const atn::Vector3* ofs) {

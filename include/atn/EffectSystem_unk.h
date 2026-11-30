@@ -363,7 +363,7 @@ public:
     void fn_802301EC(EffectInst_unk* inst, EffectParam_unk* param, float* mtx); // inferred: emits the particles of an instance
     void fn_8022D478(int layer);           // inferred: draws a layer
     void fn_8022C3F0();                    // inferred: update
-    void* fn_8022FAC4(void* res, int a, int b, int c, const atn::Vector3* pos, const atn::Vector3* rot,
+    void* fn_8022FAC4(void* res, int a, int b, const void* target, const atn::Vector3* pos, const atn::Vector3* rot,
                       const EffectColor_unk* color, int d, int e, float scale);
     void fn_802328EC(EffectInst_unk* inst, int count); // inferred: moves an instance forward count frames
     void fn_80232ACC(void* owner);

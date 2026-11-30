@@ -13,9 +13,6 @@ extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int arg); // infer
 
 #include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_8023A680(atn::EffectManager* mgr, atn::EffFile* res, int arg2, int arg3, atn::Model* model,
-                            const atn::Vector3* pos, const atn::Vector3* rot, int arg7, int arg8, int arg9,
-                            int arg10, float scale);
 extern "C" void fn_80232B7C(const void* owner, int group);
 extern "C" GameConfig_unk* lbl_8087F0A8;
 
@@ -153,9 +150,9 @@ void PlayEffect::fn_803F7198(int index) {
     fn_80232B7C(this, 0);
     if (effect->mRes.mResource != 0) {
         if (mModel != 0) {
-            fn_8023A680(lbl_8087F3C0, &effect->mRes, -1, 4, mModel, 0, 0, 0, 0, -1, 1, 1.0f);
+            lbl_8087F3C0->fn_8023A680(&effect->mRes, -1, 4, mModel, 0, 0, 0, 0, -1, 1, 1.0f);
         } else {
-            fn_8023A680(lbl_8087F3C0, &effect->mRes, -1, 0, 0, &m6C, &m78, 0, 0, -1, 1, 1.0f);
+            lbl_8087F3C0->fn_8023A680(&effect->mRes, -1, 0, 0, &m6C, &m78, 0, 0, -1, 1, 1.0f);
         }
     }
     atn::Model* model = mModel;

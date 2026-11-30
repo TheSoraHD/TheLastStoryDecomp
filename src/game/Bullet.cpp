@@ -40,8 +40,6 @@ extern "C" GameTask* lbl_8087F430;
 
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: sets the owner of the next effects
-extern "C" void fn_8023A680(atn::EffectManager* mgr, atn::EffFile* res, int a, int b, atn::Matrix3x4* mtx, int c, int d,
-                            int e, int f, int g, int h, float scale); // inferred: plays an effect on `mtx`
 
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 
@@ -144,7 +142,7 @@ void Bullet::fn_8010F018(const BulletShot_unk* shot, const atn::Vector3* pos, co
     lbl_8087F3C0->mSystem.mLayer = 3;
     if (shot->m04 != 0) {
         fn_80232B7C(this, 0);
-        fn_8023A680(lbl_8087F3C0, shot->m04, -1, 5, &m2C, 0, 0, 0, 0, -1, 1, 1.0f);
+        lbl_8087F3C0->fn_8023A680(shot->m04, -1, 5, &m2C, 0, 0, 0, 0, -1, 1, 1.0f);
     }
     lbl_8087F3C0->mSystem.mLayer = 0;
     if (count < 0) {
@@ -175,7 +173,7 @@ void Bullet::fn_8010F26C(const BulletShot_unk* shot) {
     lbl_8087F3C0->mSystem.mLayer = 3;
     if (shot->m04 != 0) {
         fn_80232B7C(this, 0);
-        fn_8023A680(lbl_8087F3C0, shot->m04, -1, 5, &m2C, 0, 0, 0, 0, -1, 1, 1.0f);
+        lbl_8087F3C0->fn_8023A680(shot->m04, -1, 5, &m2C, 0, 0, 0, 0, -1, 1, 1.0f);
     }
     lbl_8087F3C0->mSystem.mLayer = 0;
 }

@@ -1067,7 +1067,7 @@ static inline void SetParticleOwner_unk(EffectParticle_unk& p, const void* owner
 // inferred: starts an effect: one instance per emitter enabled (emitter < 0: all of them), at the
 // position and angles given, with its color and scale, moved forward the frame offset; then the
 // particles enabled; returns the serial number of the effect (0: none started)
-void* EffectSystem_unk::fn_8022FAC4(void* res, int emitter, int b, int c, const Vector3* pos, const Vector3* rot,
+void* EffectSystem_unk::fn_8022FAC4(void* res, int emitter, int b, const void* target, const Vector3* pos, const Vector3* rot,
                                     const EffectColor_unk* color, int d, int e, float scale) {
     EffectAnimData_unk* data = (EffectAnimData_unk*)res;
     if (data == 0) {
@@ -1137,7 +1137,7 @@ void* EffectSystem_unk::fn_8022FAC4(void* res, int emitter, int b, int c, const 
         inst->mColor.b = color->b;
         inst->mColor.a = color->a;
         inst->m08 = b;
-        inst->m0C = (float*)c;
+        inst->m0C = (float*)target;
         inst->m10 = d;
         inst->m14 = e;
         EffectPosRotMtx_unk(&inst->mMtx, pos, rot);

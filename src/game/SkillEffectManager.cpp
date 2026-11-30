@@ -43,8 +43,6 @@ class EffectManager;
 }
 extern "C" atn::EffectManager* lbl_8087F3C0; // inferred: effect manager of the efp files
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: names the next effect of `owner`
-extern "C" void fn_8023A680(atn::EffectManager* mgr, atn::EffFile* res, int arg2, int arg3, atn::Model* model,
-                            const atn::Vector3* pos, int arg6, int arg7, int arg8, int arg9, int arg10, float scale);
 extern "C" unsigned long strlen(const char* s);
 // inferred: weapon of a character (CharaTask keeps it as chr::CharaPart_unk)
 inline Arms* GetArms_unk(chr::CharaPart_unk* part) {
@@ -640,14 +638,14 @@ void SkillEffectManager::fn_8059CCAC(CharaTask* chara, int id, atn::EffFile* eff
         pos.y += -9.0f * scale;
     }
     fn_80232B7C(chara, id);
-    fn_8023A680(lbl_8087F3C0, eff, -1, 3, (atn::Model*)&chara->m648->mModel, &pos, 0, 0, 0, -1, 1, scale);
+    lbl_8087F3C0->fn_8023A680(eff, -1, 3, (atn::Model*)&chara->m648->mModel, &pos, 0, 0, 0, -1, 1, scale);
     if (chara->m64C != 0) {
         float scale2 = GetArms_unk(chara->m64C)->m274->mType == 1 ? 0.5f : 1.0f;
         pos = *offset * scale2;
         if (IsHighArms_unk(chara)) {
             pos.y += -9.0f * scale2;
         }
-        fn_8023A680(lbl_8087F3C0, eff, -1, 3, (atn::Model*)&chara->m64C->mModel, &pos, 0, 0, 0, -1, 1, scale2);
+        lbl_8087F3C0->fn_8023A680(eff, -1, 3, (atn::Model*)&chara->m64C->mModel, &pos, 0, 0, 0, -1, 1, scale2);
     }
 }
 

@@ -163,8 +163,6 @@ int ChaseManager::vf0C() {
 }
 
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
-extern "C" void fn_8023A680(atn::EffectManager* mgr, atn::EffFile* res, int a, int b, Mtx* mtx, int c, int d,
-                            const float* color, float scale, int e, int f, int g); // inferred: starts an effect
 extern "C" void PSMTXRotAxisRad(Mtx m, const atn::Vector3* axis, float rad);
 extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 extern "C" void PSMTXMultVec(const Mtx m, const atn::Vector3* src, atn::Vector3* dst);
@@ -282,15 +280,15 @@ void ChaseManager::vf10() {
                     lbl_8087F3C0->fn_80239DAC(this, 0, 0);
                 }
                 fn_80232B7C(0, 0);
-                fn_8023A680(lbl_8087F3C0, &m12C[mEffect], -1, 5, &m174, 0, 0, 0, 1.0f, 0, -1, 1);
+                lbl_8087F3C0->fn_8023A680(&m12C[mEffect], -1, 5, &m174, 0, 0, 0, 0, -1, 1, 1.0f);
                 m1B4 = 0.0f;
             }
         } else if (lbl_8087F3C0->fn_80239D58(this, 0) == 0) {
             fn_80232B7C(this, 0);
             if (mEffect != 0) {
-                fn_8023A680(lbl_8087F3C0, &mFC[mEffect], -1, 5, &m144, 0, 0, 0, 1.0f, 0, -1, 1);
+                lbl_8087F3C0->fn_8023A680(&mFC[mEffect], -1, 5, &m144, 0, 0, 0, 0, -1, 1, 1.0f);
             }
-            fn_8023A680(lbl_8087F3C0, &m114[mEffect], -1, 5, &m174, 0, 0, 0, 1.0f, 0, -1, 1);
+            lbl_8087F3C0->fn_8023A680(&m114[mEffect], -1, 5, &m174, 0, 0, 0, 0, -1, 1, 1.0f);
             m1B4 = 1.0f;
         } else {
             m1B4 += 1.0f;

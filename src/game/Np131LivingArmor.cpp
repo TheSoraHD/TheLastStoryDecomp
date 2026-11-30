@@ -14,9 +14,6 @@ extern "C" int rand();
 extern "C" double cos(double x);
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_8023A680(atn::EffectManager* mgr, atn::EffFile* res, int arg2, int arg3, const void* mtx,
-                            const atn::Vector3* pos, const atn::Vector3* rot, const EffectColor_unk* color,
-                            int arg8, int arg9, int arg10, float scale); // inferred: plays an effect
 extern "C" void fn_80232B7C(const void* owner, int group);
 // inferred: bullets (as in gmk/LandMine.cpp)
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
@@ -164,7 +161,7 @@ void Np131LivingArmor::vf10() {
             color.b = 0.8f;
             color.a = 0.5f;
             fn_80232B7C(&m14B8, 0);
-            fn_8023A680(lbl_8087F3C0, &m14B8, -1, 5, &mMotion.mMtx, 0, 0, &color, 0, -1, 1, 1.0f);
+            lbl_8087F3C0->fn_8023A680(&m14B8, -1, 5, &mMotion.mMtx, 0, 0, &color, 0, -1, 1, 1.0f);
             mPos.y += 4.0f;
             fn_80144710();
             mStatus.fn_8012D8B8();
@@ -249,7 +246,7 @@ void Np131LivingArmor::fn_80546B84() {
         mFlag25 = 0;
         fn_80145334();
         fn_80232B7C(0, 0);
-        fn_8023A680(lbl_8087F3C0, &m14C4, -1, 0, 0, &mPos, &mRot, 0, 0, -1, 1, 1.0f);
+        lbl_8087F3C0->fn_8023A680(&m14C4, -1, 0, 0, &mPos, &mRot, 0, 0, -1, 1, 1.0f);
         m14E4++;
         fn_80145334();
         return;

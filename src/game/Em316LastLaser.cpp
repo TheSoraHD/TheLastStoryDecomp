@@ -564,8 +564,6 @@ extern "C" inline void fn_8026607C(atn::EffectManager* mgr, atn::EfpFile* efp, a
 inline ColliManager_unk* fn_801404F8() {
     return lbl_8087EE98;
 }
-extern "C" void fn_8023A680(atn::EffectManager* mgr, void* res, int a, int b, void* mtx, const atn::Vector3* pos,
-                            const atn::Vector3* rot, const float* color, float scale, int e, int f, int g);
 extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // inferred: dot product
 extern "C" void fn_800CB6E4(atn::SoundRef* sound, const atn::Vector3* pos); // inferred: moves the sound
 extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
@@ -665,7 +663,7 @@ static inline void fn_8031E078(LaserTrace* t, const atn::Vector3& pos) {
     t->m28.push_back(p);
     if (t->m08 != 0) {
         fn_80232B7C(p, 0);
-        fn_8023A680(lbl_8087F3C0, t->m08, -1, 5, p, 0, 0, 0, 1.0f, 0, -1, 1);
+        lbl_8087F3C0->fn_8023A680(t->m08, -1, 5, p, 0, 0, 0, 0, -1, 1, 1.0f);
     }
 }
 
@@ -681,7 +679,7 @@ void LaserTrace::fn_8031E8BC(const atn::Vector3& pos, const atn::Vector3& normal
     }
     if ((fn_800F7FA0())->fn_80239D58(this, 0) == 0) {
         fn_800F7FA8(fn_800F7FA0(), this, 0);
-        fn_8023A680(fn_800F7FA0(), m0C, -1, 6, &m10, 0, 0, 0, 1.0f, 0, -1, 1);
+        (fn_800F7FA0())->fn_8023A680(m0C, -1, 6, &m10, 0, 0, 0, 0, -1, 1, 1.0f);
     }
     atn::Vector3 d = pos - m34->m30;
     float len = d.Length_unk();

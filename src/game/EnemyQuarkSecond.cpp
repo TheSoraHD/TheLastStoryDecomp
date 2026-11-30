@@ -1071,9 +1071,6 @@ inline void QuarkRotZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
 
 // inferred: plays an effect bound to a matrix (kind 5: `target` is a Matrix3x4; as gmk/PlayEffect.cpp, which
 // passes a model)
-extern "C" void fn_8023A680(atn::EffectManager* mgr, atn::EffFile* res, int arg2, int kind, const void* target,
-                            const atn::Vector3* pos, const atn::Vector3* rot, int arg7, int arg8, int arg9,
-                            int arg10, float scale);
 
 // inferred: rotation matrix z, y, x with the angle compared on the right (as RotateZYX_unk of math/Vec.h, without
 // the product; names invented)
@@ -1132,7 +1129,7 @@ void EnemyQuarkSecond::fn_8033C490() {
             m15E0.RotateZYX_unk(m15D4.ToRotation_unk());
             m15E0.fn_801479E4(pos);
             fn_80232B7C(this, 0x3E8);
-            fn_8023A680(lbl_8087F3C0, &m15C8, -1, 5, &m15E0, 0, 0, 0, 0, -1, 1, 1.0f);
+            lbl_8087F3C0->fn_8023A680(&m15C8, -1, 5, &m15E0, 0, 0, 0, 0, -1, 1, 1.0f);
             fn_80144710();
             lbl_8087F048->fn_800F8574(this, m14D0, &pos, &m15D4, 0, 0, 0, 0.0f, 1.0f);
             fn_800C31F4("SE_EM211_009_2", 0, -1, 1.0f);
@@ -1667,7 +1664,7 @@ void EnemyQuarkSecond::fn_8033F7FC() {
             pos.y += 30.0f;
             QuarkTransScale_unk(m15E0, pos, 0.1f);
             fn_80232B7C(this, 0x3EF);
-            fn_8023A680(lbl_8087F3C0, &m1668, -1, 5, &m15E0, 0, 0, 0, 0, -1, 1, 1.0f);
+            lbl_8087F3C0->fn_8023A680(&m1668, -1, 5, &m15E0, 0, 0, 0, 0, -1, 1, 1.0f);
             fn_8016E970(6);
             m560 = 0x1D;
             SetHit_unk(m14DC);
@@ -1691,7 +1688,7 @@ void EnemyQuarkSecond::fn_8033F7FC() {
             pos.y += 30.0f;
             QuarkTransScale_unk(m15E0, pos, 0.1f);
             fn_80232B7C(this, 0x3EF);
-            fn_8023A680(lbl_8087F3C0, &m1668, -1, 5, &m15E0, 0, 0, 0, 0, -1, 1, 1.0f);
+            lbl_8087F3C0->fn_8023A680(&m1668, -1, 5, &m15E0, 0, 0, 0, 0, -1, 1, 1.0f);
         }
     } else if (m14B4 == 3) {
         fn_8016E970(3);
