@@ -2622,7 +2622,7 @@ void GameEventScript::fn_8039DA10(ScriptResult_unk& result, const ScriptCmd_unk*
 void GameEventScript::fn_8039DA38(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
     const ScriptArgs_unk* args = static_cast<const ScriptArgs_unk*>(cmd);
     CharaTask* leader = lbl_8087F8A0->mHead;
-    GameMessage* msg = (GameMessage*)mScene->fn_803CC6B4(args->m08);
+    GameMessage* msg = mScene->fn_803CC6B4(args->m08);
     GameMessageWindow* window = lbl_8087F490->m263C;
     if (msg != 0) {
         if (window->IsShown_unk()) {
@@ -2678,7 +2678,7 @@ void GameEventScript::fn_8039DB2C(ScriptResult_unk& result, const ScriptCmd_unk*
 
 void GameEventScript::fn_8039E280(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
     GameMessageWindow* window = lbl_8087F490->m263C;
-    GameMessage* msg = (GameMessage*)mScene->fn_803CC6B4(static_cast<const ScriptArgs_unk*>(cmd)->m08);
+    GameMessage* msg = mScene->fn_803CC6B4(static_cast<const ScriptArgs_unk*>(cmd)->m08);
     CharaTask* leader = lbl_8087F8A0->mHead;
     if (msg != 0) {
         window->fn_803B58D8(msg);
@@ -4695,7 +4695,7 @@ static inline bool TextFree_unk(GameTextMessageWindow* w, float t) {
 // bit 1: closes the window instead, bit 2: sets the event counter (m08, m0C))
 void GameEventScript::fn_803A5804(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
     const ScriptArgs_unk* args = static_cast<const ScriptArgs_unk*>(cmd);
-    GameMessage* msg = (GameMessage*)mScene->fn_803CC6B4(args->m10);
+    GameMessage* msg = mScene->fn_803CC6B4(args->m10);
     GameTextMessageWindow* window = TextWindow_unk();
     if ((args->m14 & 2) != 2) {
         if (window != 0 && TextFree_unk(window, 5.0f) && msg != 0) {
@@ -4707,7 +4707,7 @@ void GameEventScript::fn_803A5804(ScriptResult_unk& result, const ScriptCmd_unk*
             window->mCount = 0;
             if (args->m1C > args->m10) {
                 for (int i = args->m10 + 1; i <= args->m1C; i++) {
-                    GameMessage* next = (GameMessage*)mScene->fn_803CC6B4(i);
+                    GameMessage* next = mScene->fn_803CC6B4(i);
                     if (next != 0) {
                         window->fn_803B78B4(next);
                     }
@@ -4746,7 +4746,7 @@ void GameEventScript::fn_803A59D4(ScriptResult_unk& result, const ScriptCmd_unk*
 
 // inferred: writes a message of the scene to the battle log
 void GameEventScript::fn_803A5A10(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
-    GameMessage* msg = (GameMessage*)mScene->fn_803CC6B4(static_cast<const ScriptArgs_unk*>(cmd)->m0C);
+    GameMessage* msg = mScene->fn_803CC6B4(static_cast<const ScriptArgs_unk*>(cmd)->m0C);
     if (msg != 0) {
         lbl_8087F048->fn_80109828(msg->mText);
     }

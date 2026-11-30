@@ -552,7 +552,7 @@ void GameMessageWindow::fn_803B5830(GameMessage* msg, int time) {
 
 void GameMessageWindow::fn_803B583C(int id) {
     if (lbl_8087F430 != 0 && lbl_8087F430->m10D8 != 0) {
-        GameMessage* msg = (GameMessage*)((GameScene*)lbl_8087F430->m10D8)->fn_803CC6B4(id);
+        GameMessage* msg = ((GameScene*)lbl_8087F430->m10D8)->fn_803CC6B4(id);
         if (msg != 0) {
             mChoices->Open_unk(msg);
             if (IsShown_unk()) {
