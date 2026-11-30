@@ -322,9 +322,6 @@ extern "C" inline float fn_801C3910(const atn::Vector3& v) {
 extern "C" inline EquipItemData** fn_80339F24(FixedArray_unk<EquipItemData*, 4>* items, int i) {
     return &items->mData[i];
 }
-extern "C" inline void fn_80339F74(BattleCharaTask* chara, int value) {
-    chara->m1454 = value;
-}
 
 // inferred: releases the field camera (inline: expanded in vf40, weak copy 0x80344BB4)
 inline void EnemyQuarkSecond::fn_80344BB4() {
@@ -452,7 +449,7 @@ void EnemyQuarkSecond::vf10() {
     int busy = 0;
     if (mC58.mC0 == 0 || m14B0 == 0) {
         fn_8016E970(3);
-        fn_80339F74(this, 1);
+        fn_80339F74(1);
     } else {
         if (m14B0 != 0) {
             switch (m58C) {
@@ -513,7 +510,7 @@ void EnemyQuarkSecond::vf10() {
         if ((unsigned int)(m58C - 6) <= 4) {
             free = 0;
         }
-        fn_80339F74(this, free);
+        fn_80339F74(free);
         MapTask* map = fn_80121F00()->GetCurrentMap();
         if (mPos.y - fn_8000D9E8()->GetHead_unk()->fn_8013C38C()->y > 20.0f) {
             kind = 3;

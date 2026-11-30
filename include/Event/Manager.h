@@ -172,6 +172,7 @@ struct Curve_unk {
 // Partial: only what Event/Sequence.cpp uses; member and method names are invented.
 class Manager : public atn::Task {
 public:
+    std::string fn_80222A38() const { return m1E7C; } // inferred: weak copy 0x80222A38
     Manager(atn::Task* parent); // 0x8047CF7C
     virtual ~Manager();          // 0x8047DF70
     virtual int vf0C();          // 0x80487184

@@ -90,9 +90,6 @@ LastCocoonEgg::~LastCocoonEgg() {}
 
 extern "C" GameTask* fn_80121F00();
 // inferred: weak copies of other files (as in game/TacView.cpp and game/EnemyQuarkSecond.cpp)
-extern "C" inline void fn_80339F74(BattleCharaTask* chara, int value) {
-    chara->m1454 = value;
-}
 extern "C" inline CharaManager<PlayerTask>* fn_8000D9E8() {
     return lbl_8087F8A0;
 }
@@ -194,7 +191,7 @@ int LastCocoonEgg::vf0C() {
         }
         m1904 = m14EC.GetNodeMtx_unk("catch_point");
         mStatus.m04 = 1.0f;
-        fn_80339F74(this, 0);
+        fn_80339F74(0);
         LastCocoonEggPart_unk part;
         part.m04 = 0.0f;
         part.m08 = 0;

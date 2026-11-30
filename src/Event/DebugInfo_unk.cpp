@@ -325,9 +325,6 @@ void DebugInfo_unk::fn_80221F54(int page) {
 }
 
 // inferred: name of the MA of the event (weak copy 0x80222A38; C name: the method name is unknown)
-extern "C" inline std::string fn_80222A38(const Event::Manager* mgr) {
-    return mgr->m1E7C;
-}
 
 // inferred: delay of the MA (end - start)
 static inline float GetMADelay_unk(Manager* mgr) {
@@ -404,7 +401,7 @@ void fn_80221FA4(DebugInfo_unk* info) {
     int ma = fn_8000DB1C()->m1E78;
     text = "MA          : ";
     if (ma != 0) {
-        text += fn_80222A38(fn_8000DB1C());
+        text += (fn_8000DB1C())->fn_80222A38();
     } else {
         text += "\n";
     }

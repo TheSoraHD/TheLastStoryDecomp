@@ -115,7 +115,6 @@ extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" PlayerManager* fn_8000D9E8();
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager                  // inferred: player manager
 // inferred: more weak copies of small inline helpers called out of line by vf10 (names kept)
-extern "C" void fn_80339F74(CharaTask* chara, int value);        // inferred: m1454 = value
 extern "C" float fn_8029F3AC(CharaStatus* status);               // inferred: hit point ratio
 extern "C" void fn_80265804(CharaStatus* status, float value);   // inferred: m128 = value
 extern "C" CharaTask* fn_802A36B0(CharaManager<PlayerTask>* mgr); // inferred: first player
@@ -393,7 +392,7 @@ void EnemyQuarkStand::vf10() {
             fn_8034DE90();
         } else {
             fn_8016E970(3);
-            fn_80339F74(this, 1);
+            fn_80339F74(1);
         }
     } else {
         if (m14B0 != 0) {
@@ -456,7 +455,7 @@ void EnemyQuarkStand::vf10() {
         if (m58C - 6U <= 7) {
             roam = 0;
         }
-        fn_80339F74(this, roam);
+        fn_80339F74(roam);
         MapTask* group = fn_80121F00()->GetCurrentMap();
         if (mPos.y - fn_8000D9E8()->GetHead_unk()->fn_8013C38C()->y > 20.0f) {
             mode = 3;
