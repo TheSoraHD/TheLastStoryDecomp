@@ -14,18 +14,8 @@
 extern "C" char* strstr(const char* s, const char* sub);
 extern "C" char* strncpy(char* dst, const char* src, unsigned long n);
 
+#include "atn/LoadManager.h"
 // inferred: resource manager (lbl_8087F518, atn::Loader): releases a buffer of fn_8046DC5C
-
-namespace atn {
-
-// inferred: minimal view of atn::Loader (include/atn/LoadManager.h declares these functions with
-// other signatures)
-class Loader {
-public:
-    int fn_8046F4D4(const char* path); // inferred: some mounted archive has `path`
-    int fn_8046F544(void* out, const char* dir, const char* ext, int flags); // inferred: files of the archives
-};
-} // namespace atn
 extern "C" atn::Loader* lbl_8087F518;
 extern "C" void fn_8046DD20(atn::Loader* mgr, void* data);
 extern "C" void* fn_8046DC5C(atn::Loader* mgr, const char* path, unsigned long* size, int align);
