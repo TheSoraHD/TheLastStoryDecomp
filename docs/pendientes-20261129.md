@@ -2,6 +2,13 @@
 
 Inicio: Sun Nov 29 17:57:03 CET 2026. Secuencial, sin agentes. Prompt: `claude/prompt-12h-pendientes.md` (proyecto).
 
+## Resumen (cierre 2026-11-30 ~05:00)
+
+- Funciones al 100 %: 16422 -> **16426 / 18113**; codigo 66,64 -> **66,70 %**; datos 77,02 %; unidades 757; lost 0; fuzzdrop sin bajadas; rep100 6 = 6; labelcheck 15 -> 11 lineas; poolcheck 133 = 133 unidades con avisos; `main.dol: OK` con build limpio.
+- viewscan (structs `_unk` locales con relleno): **175 vistas en 89 unidades (7 nombres repetidos) -> 89 en 40 (1: QuarkLook_unk)**. Ademas, fuera de viewscan: ~120 definiciones locales repetidas de tipos sin relleno pasaron a una cabecera (Color4f_unk 87, GimmickUvOwner_unk 13, MotionBuffer 4, Segment_unk 5, HitParam_unk 4...) y ~15 redeclaraciones locales de clases reales (EnemyManager, NpcManager, GameBgm, MenuSaveTask, SetConfig, MP::Manager2, D2A_Task, D2A_Message, EffectManager, atn::Loader, CompositeCacheEntry_unk, ModelInstance x3).
+- Simbolos: solo renombrados (nombres mangled por los tipos nuevos: HitMsg_unk x119, HitInfo_unk ctor, NandBlock_unk x12, D2ATask_unk x4, GimmickUvOwner_unk x2, copias debiles `GetResult_unk`, `Create_unk`, `fn_80417E88`, `GetLocator_unk`, `GetDrawCallback_unk`, `FixedArray_unk<PPPlayer_unk,8>::operator[]`) y re-emparejado de etiquetas (refmap2/pairdata, ~15000 `@N`).
+- Port: rama `sync-decomp9-20261129` (ver `claude/ports-sync9-notas.md` del proyecto).
+
 ## Inventario (fase 0)
 
 Base: main e7882a21. 16422 / 18113, lost 0. Referencia (mkref): 1077 unidades, labelcheck 15 lineas, rep100 6.
