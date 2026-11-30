@@ -115,7 +115,6 @@ extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" PlayerManager* fn_8000D9E8();
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager                  // inferred: player manager
 // inferred: more weak copies of small inline helpers called out of line by vf10 (names kept)
-extern "C" void fn_80339F34(CharaTask* chara, int on);           // inferred: bit 0x2000 of m54C
 extern "C" void fn_80339F5C(atn::Model* model, int track, float speed); // inferred: speed of a track
 extern "C" void fn_80339F74(CharaTask* chara, int value);        // inferred: m1454 = value
 extern "C" float fn_8029F3AC(CharaStatus* status);               // inferred: hit point ratio
@@ -324,7 +323,7 @@ void EnemyQuarkStand::vf10() {
             float end = mMotion.fn_80097D7C(0);
             if (mMotion.GetMotionFrame(0) >= end) {
                 m1809 = 0;
-                fn_80339F34(this, 0);
+                fn_80339F34(0);
                 fn_8034F41C();
             }
         }

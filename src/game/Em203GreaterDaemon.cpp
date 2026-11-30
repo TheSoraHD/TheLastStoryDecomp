@@ -179,9 +179,6 @@ inline BattleTask* fn_8013A194() {
     return lbl_8087F048;
 }
 // inferred: sets CharaTask::m560 (weak copy 0x801C0730 of another file)
-extern "C" inline void fn_801C0730(CharaTask* chara, int value) {
-    chara->m560 = value;
-}
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 // inferred: weak copies 0x800F7FA0 and 0x800F7FA8 of another file (as in game/EnemyQuarkSecond.cpp)
 extern "C" inline atn::EffectManager* fn_800F7FA0() {

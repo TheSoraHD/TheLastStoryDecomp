@@ -319,21 +319,11 @@ extern "C" inline float fn_801C3910(const atn::Vector3& v) {
 
 // inferred: weak copies of this file (also called by game/EnemyQuarkStand.cpp and others); names keep
 // the addresses
-extern "C" inline int fn_80339F04(CharaTask* chara) {
-    return ((chara->m54C >> 3) & 1) ^ 1;
-}
 extern "C" inline void fn_80339F14(EquipItemData* item, int flag) {
     item->mFlags.mFlag = flag;
 }
 extern "C" inline EquipItemData** fn_80339F24(FixedArray_unk<EquipItemData*, 4>* items, int i) {
     return &items->mData[i];
-}
-extern "C" inline void fn_80339F34(CharaTask* chara, int on) {
-    if (on) {
-        chara->m54C |= 0x2000;
-    } else {
-        chara->m54C &= ~0x2000;
-    }
 }
 extern "C" inline void fn_80339F5C(atn::Model* model, int track, float weight) {
     model->mTracks[track].m10 = weight;
@@ -370,7 +360,7 @@ void EnemyQuarkSecond::vf10() {
             fn_8016E4C4(0);
             m14B4 = 0;
         } else {
-            if (fn_80339F04(this) == 0) {
+            if (fn_80339F04() == 0) {
                 fn_800F7FA8(fn_800F7FA0(), &m1680, 0);
                 fn_8026607C(fn_800F7FA0(), &m1680, &mMotion, 1);
                 (fn_800F7FA0())->fn_8023A108(&m1680, 0, 6);
@@ -387,7 +377,7 @@ void EnemyQuarkSecond::vf10() {
         float end = mMotion.fn_80097D7C(0);
         if (mMotion.GetMotionFrame(0) >= end) {
             m16B4 = 0;
-            fn_80339F34(this, 0);
+            fn_80339F34(0);
             fn_80341EE4();
         }
         fn_80145334();
@@ -2451,7 +2441,7 @@ void EnemyQuarkSecond::vf6C(int kind, CharaTask* other) {
 
 void EnemyQuarkSecond::fn_80344DF4() {
     m16B4 = 1;
-    fn_80339F34(this, 1);
+    fn_80339F34(1);
     fn_8016E4C4(0);
     (*fn_80339F24(&m6A4, 0))->mFlags.mFlag = 0;
     mMotion.m34C = 1;

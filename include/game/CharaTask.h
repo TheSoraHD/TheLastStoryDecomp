@@ -368,6 +368,22 @@ class Cannonball; // gmk/Cannonball.h
 }
 class CharaTask : public atn::Task {
 public:
+    chr::ControlBase* fn_80387540() { return mControl.get(); } // inferred: weak copy 0x80387540
+    int fn_805ABD6C() { return mF94; } // inferred: weak copy 0x805ABD6C
+    int fn_8038B648() { return mC48; } // inferred: weak copy 0x8038B648
+    int fn_80382A00() { return m58C; } // inferred: weak copy 0x80382A00
+    // inferred: weak copy 0x80339F34
+    void fn_80339F34(int on) {
+        if (on) {
+            m54C |= 0x2000;
+        } else {
+            m54C &= ~0x2000;
+        }
+    }
+    int fn_80339F04() { return ((m54C >> 3) & 1) ^ 1; } // inferred: weak copy 0x80339F04
+    FixedArray_unk<chr::CharaPart_unk*, 8>* fn_80266FA4() { return &mParts; } // inferred: weak copy 0x80266FA4
+    void fn_801C0730(int value) { m560 = value; } // inferred: weak copy 0x801C0730
+    int fn_800F5300() { return mFlag28; } // inferred: weak copy 0x800F5300
     HitInfo_unk* fn_80339F6C() { return m638; } // inferred: weak copy 0x80339F6C
     atn::Model* fn_800F84C8() { return (atn::Model*)&mMotion; } // inferred: weak copy 0x800F84C8
     CharaC58_unk* fn_800F530C() { return &mC58; } // inferred: weak copy 0x800F530C

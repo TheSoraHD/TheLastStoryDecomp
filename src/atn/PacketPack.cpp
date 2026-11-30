@@ -597,9 +597,6 @@ extern "C" inline void* fn_8000D9E8() {
 }
 #include "db/WeaponParam_unk.h"
 #include "chr/CharaEquip_unk.h"
-extern "C" inline FixedArray_unk<chr::CharaPart_unk*, 8>* fn_80266FA4(CharaTask* chara) {
-    return &chara->mParts;
-}
 extern "C" inline chr::CharaPart_unk** fn_80266FB4(FixedArray_unk<chr::CharaPart_unk*, 8>* parts, int i) {
     return &parts->mData[i];
 }
@@ -2050,7 +2047,7 @@ void MP::Manager2::vf10() {
                                 if (fn_804D63D8(player->mRef.mChara)->mD8[j] > 0) {
                                     WeaponParamEntry_unk* id = fn_80206B14(fn_804D63D8(player->mRef.mChara)->mD4[j],
                                                          fn_804D63D8(player->mRef.mChara)->mD8[j]);
-                                    fn_804D63E0(*fn_80266FB4(fn_80266FA4(player->mRef.mChara), j), id);
+                                    fn_804D63E0(*fn_80266FB4(player->mRef.mChara->fn_80266FA4(), j), id);
                                 }
                             }
                             for (int j = 0; j < 5; j++) {

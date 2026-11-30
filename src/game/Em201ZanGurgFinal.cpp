@@ -432,9 +432,6 @@ extern "C" void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int arg);
 extern "C" void fn_800F84D0(atn::EffectManager* mgr, int layer); // inferred: mB8 = layer
 extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // inferred: dot product
 // inferred: weak copies kept in this file (accessors of CharaTask and of the shield)
-extern "C" inline FixedArray_unk<chr::CharaPart_unk*, 8>* fn_80266FA4(CharaTask* chara) {
-    return &chara->mParts;
-}
 extern "C" inline void* fn_80266FAC(chr::CharaPart_unk* part) {
     return part->m274;
 }
@@ -1037,7 +1034,7 @@ void Em201ZanGurgFinal::vf40(HitMsg_unk* msg) {
             if (fn_80121F00()->fn_80370A78(0xEA) == 0) {
                 fn_80121F00()->fn_80370AE4(0xEA, 1);
                 PlayerTask* player = fn_8000D9E8()->GetHead_unk();
-                if (player != 0 && *fn_80266FB4(fn_80266FA4(player), 0) == m1628 &&
+                if (player != 0 && *fn_80266FB4(player->fn_80266FA4(), 0) == m1628 &&
                     m1624 != 0) {
                     Inventory::Order()->AddItem(fn_80206BE4(fn_80266FAC(m1624)), 1, 1, 0, 0, 1, 0);
                 }

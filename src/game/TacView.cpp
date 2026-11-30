@@ -1209,9 +1209,6 @@ extern "C" inline EnemyTask* fn_801A03EC(EnemyTask* chara) {
 }
 // inferred: accessor of the control data (weak copy 0x800F530C, as in game/BattleTask.cpp)
 // inferred: weak copy 0x805ABD6C (name invented)
-extern "C" inline int fn_805ABD6C(CharaTask* chara) {
-    return chara->mF94;
-}
 // inferred: adds a party member that is set up (weak copy 0x805AB1D8, name invented)
 extern "C" inline void fn_805AB1D8(atn::SimpleVector<CharaTask*>* list, CharaTask* chara) {
     if (chara != 0 && chara->mType != 0) {
@@ -1264,7 +1261,7 @@ void TacView::fn_805AB828(int mode) {
             if (chara->GetStatus_unk()->IsState_unk(0x100) || chara->GetStatus_unk()->IsState_unk(0x10000)) {
                 continue;
             }
-            if (chara->GetStatus_unk()->IsState_unk(0x40) && !fn_805ABD6C(chara)) {
+            if (chara->GetStatus_unk()->IsState_unk(0x40) && !chara->fn_805ABD6C()) {
                 continue;
             }
             if (head != 0 && head->fn_800F530C()->mB4 > 0 && chara->fn_800F530C()->mB4 > 0 &&

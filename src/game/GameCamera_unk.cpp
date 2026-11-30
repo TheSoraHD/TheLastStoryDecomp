@@ -3508,20 +3508,11 @@ void GameCamera::fn_8038EF94(const GameCameraParam_unk* param, int mode) {
 // are weak copies) ----
 // inferred: accessors of the character and of the singletons (weak copies; C names: the method names are
 // unknown)
-extern "C" inline int fn_8038B648(CharaTask* chara) {
-    return chara->mC48;
-}
 extern "C" inline int fn_80267B20(CharaTask* chara) {
     return chara->m55C;
 }
 extern "C" inline int fn_80267B28(CharaTask* chara) {
     return chara->m560;
-}
-extern "C" inline chr::ControlBase* fn_80387540(CharaTask* chara) {
-    return chara->mControl.get();
-}
-extern "C" inline int fn_80382A00(CharaTask* chara) {
-    return chara->m58C;
 }
 extern "C" inline ChaseManager* fn_803903C4() {
     return lbl_8087F098;
@@ -3543,7 +3534,7 @@ void GameCamera::fn_8038F52C(CharaTask* chara) {
     int set = 0;
     if (m7FC != 6 && m7FC != 19) {
         if (chara->fn_8013C3A8()) {
-            if (fn_8038B648(chara)) {
+            if (chara->fn_8038B648()) {
                 fn_80389838(3);
             } else {
                 fn_80389838(2);
@@ -3574,7 +3565,7 @@ void GameCamera::fn_8038F52C(CharaTask* chara) {
                 break;
             }
             case 29:
-                if (fn_80387540(chara) && fn_80387540(chara)->vf58()) {
+                if (chara->fn_80387540() && chara->fn_80387540()->vf58()) {
                     fn_80389838(4);
                 } else {
                     fn_80389838(5);
@@ -3604,7 +3595,7 @@ void GameCamera::fn_8038F52C(CharaTask* chara) {
                 break;
             case 23:
                 fn_80390374();
-                if (fn_80382A00(chara) != 2 || !chara->fn_8015EB2C()) {
+                if (chara->fn_80382A00() != 2 || !chara->fn_8015EB2C()) {
                     fn_8037EF30(0, 0, -1.0f);
                 }
                 break;

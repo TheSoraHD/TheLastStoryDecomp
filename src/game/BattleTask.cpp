@@ -879,9 +879,6 @@ extern "C" inline float fn_800F8524(const float* a, const float* b, float t) {
 extern "C" inline GameConfig_unk* fn_800F52F8() {
     return lbl_8087F0A8;
 }
-extern "C" inline int fn_800F5300(CharaTask* chara) {
-    return chara->mFlag28;
-}
 extern "C" inline atn::DrawHelper* fn_800F7250() {
     return lbl_8087EEB0;
 }
@@ -1112,7 +1109,7 @@ void BattleTask::vf10() {
                 }
                 PlayerTask* head = lbl_8087F8A0 != 0 ? lbl_8087F8A0->mHead : 0;
                 if (head != 0 && head->CanAct_unk() && f->fn_8016F3D0(head, 1)) {
-                    leaderOn = fn_800F5300(head);
+                    leaderOn = head->fn_800F5300();
                 }
                 if (lbl_8087EE68->m7D8 != 0) {
                     aiOn = lbl_8087EE68->mE0.size() != 0;
@@ -1187,7 +1184,7 @@ void BattleTask::vf10() {
     fn_80109F7C();
 
     if (lbl_8087F430->fn_80375184() && HasBattleEnemy_unk()) {
-        m38A04 = MAX(m38A04 - m38A10 * (fn_800F5300(lbl_8087F8A0->mHead) ? m38A3C : 1.0f), 0.0f);
+        m38A04 = MAX(m38A04 - m38A10 * (lbl_8087F8A0->mHead->fn_800F5300() ? m38A3C : 1.0f), 0.0f);
     }
 
     fn_8010ACCC();
@@ -1585,9 +1582,9 @@ void BattleTask::fn_800F72F4(BattleCharaTask* chara, int arg) {
     marker->mFlags |= 1;
     int changed = 0;
     int mode = 0;
-    if (mHideLines != 0 || (target->IsPlayer() && fn_800F5300(target) != 0) || fn_800F7F90() != 0) {
+    if (mHideLines != 0 || (target->IsPlayer() && target->fn_800F5300() != 0) || fn_800F7F90() != 0) {
         mode = 1;
-    } else if (fn_800F5300(fn_8000D9E8()->GetHead_unk()) != 0) {
+    } else if ((fn_8000D9E8()->GetHead_unk())->fn_800F5300() != 0) {
         mode = 3;
     } else if (arg != 0) {
         mode = 2;
@@ -1701,7 +1698,7 @@ void BattleTask::fn_800F72F4(BattleCharaTask* chara, int arg) {
         fn_800F7250()->fn_80064F00(verts, count + 1, 0xA0, 0, (int)&mLineTex, 0.0f);
         if (marker->m70 == 8) {
             if (info->mC4->IsPlayer()) {
-                if (fn_800F5300(info->mC4)) {
+                if (info->mC4->fn_800F5300()) {
                     fn_800C31F4(lbl_80735DD0[0], 0, -1, 2.0f);
                 } else {
                     fn_800C31F4(lbl_80735DD0[0], 0, -1, 1.0f);

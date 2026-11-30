@@ -5,10 +5,10 @@
 # Removes every definition and declaration of fn in src/include, adds `R fn() { body }` (x-> -> this->,
 # x. -> this->) after --anchor and rewrites the calls (fn(p) -> p->fn(), fn(&x) -> x.fn()).
 # --ret T: the copies differ only in the return type (views); the member returns T.
-# Only for functions whose only parameter is the object; checks that every copy has the same body.
+# The first parameter is the object (x-> and this-> are dropped from the body); checks that every copy has the same body.
 import re, sys, glob, os
 sys.path.insert(0, os.path.dirname(__file__))
-from tomember import rewrite_calls
+from tomember import rewrite_calls, split_args
 
 def find_defs(s, name):
     pat = re.compile(r'^(?:extern "C" )?(?:static )?inline ([^\n(]*?)\b' + name +
@@ -32,20 +32,24 @@ def main():
             for m in find_defs(s, name):
                 ret = force_ret or m.group(1).strip()
                 params = m.group(2).strip()
-                pm = re.match(r'^(?:const )?[\w:]+\s*\*\s*(\w+)$', params)
+                plist = split_args(re.sub(r'\s+', ' ', params))
+                pm = re.match(r'^(?:const )?[\w:<> ]+?\s*\*\s*(\w+)$', plist[0]) if plist else None
                 if not pm:
                     print('params?', f, name, params); return 1
                 x = pm.group(1)
                 body = re.sub(r'\b' + x + r'\b', 'this', m.group(3))
-                bodies.add((ret, body.strip(), params.startswith('const ')))
+                body = re.sub(r'\bthis->', '', body)
+                bodies.add((ret, body.strip(), plist[0].startswith('const '), ', '.join(plist[1:])))
         if len(bodies) != 1:
             print('bodies differ or none', name, bodies); return 1
-        ret, body, const = bodies.pop()
+        ret, body, const, rest = bodies.pop()
         if '\n' in body:
-            members.append('    %s %s()%s {\n    %s\n    }\n' % (ret, name, ' const' if const else '',
-                                                             body.replace('\n', '\n    ')))
+            members.append('    // inferred: weak copy 0x%s\n    %s %s(%s)%s {\n        %s\n    }\n' % (
+                name[3:], ret, name, rest, ' const' if const else '',
+                re.sub(r'\n {4}', '\n        ', body)))
         else:
-            members.append('    %s %s()%s { %s }\n' % (ret, name, ' const' if const else '', body))
+            members.append('    %s %s(%s)%s { %s } // inferred: weak copy 0x%s\n' % (ret, name, rest, ' const' if const else '',
+                                                                              body, name[3:]))
         for f in texts:
             s = texts[f]
             for m in reversed(find_defs(s, name)):
