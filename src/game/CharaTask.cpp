@@ -415,12 +415,7 @@ void CharaTask::fn_80136544(const char* path) {
     m84.vf0C(path);
 }
 
-struct ModelCamera_unk {
-    ModelCamera_unk() : m00(0) {}
-    int m00;
-    void* m04;
-    Camera_unk mCamera; // 0x08
-};
+#include "atn/ModelCamera_unk.h"
 // inferred: inlined in fn_8013655C (its literals are @STRING@ objects in .sdata); name invented
 inline void CreateCamera_unk(atn::Model* model) {
     model->m208.reset(new ((MemoryTag)6, "", "", 0) ModelCamera_unk());

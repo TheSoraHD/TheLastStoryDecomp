@@ -32,13 +32,7 @@ extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int ar
 extern "C" void fn_80232B7C(void* owner, int arg);
 extern "C" GameConfig_unk* lbl_8087F0A8;
 
-// inferred: camera owned by a model (as in game/CharaTask.cpp)
-struct ModelCamera_unk {
-    ModelCamera_unk() : m00(0) {}
-    int m00;
-    void* m04;
-    Camera_unk mCamera; // 0x08
-};
+#include "atn/ModelCamera_unk.h"
 // inferred: inlined (its literals are @STRING@ objects in .sdata, shared with game/CharaTask.cpp)
 inline void CreateCamera_unk(atn::Model* model) {
     model->m208.reset(new ((MemoryTag)6, "", "", 0) ModelCamera_unk());
