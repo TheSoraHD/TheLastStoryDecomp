@@ -408,7 +408,6 @@ extern "C" void fn_8022C9C8(void* work, const atn::Matrix3x4* prev, float* out, 
         *pos = ((atn::Matrix3x4*)out)->GetTrans_unk();
     }
 }
-extern "C" void fn_80231754(EffectInst_unk* inst, EffectSlot_unk* slots, float* mtx);
 
 // inferred: moves the instances forward by whole frames (the last one partial)
 void EffectSystem_unk::fn_8022D078(float rate) {
@@ -442,7 +441,7 @@ void EffectSystem_unk::fn_8022D078(float rate) {
             fn_8022C9C8(&inst->m08, &inst->mMtx, sEffectWorkBuf_unk, &inst->mPos, inst->mParam->m4C);
             move = move - inst->mPos; // inferred: not used afterwards
             fn_802301EC(inst, inst->mParam, sEffectWorkBuf_unk);
-            fn_80231754(inst, inst->mSlots, sEffectWorkBuf_unk);
+            inst->fn_80231754(inst->mSlots, sEffectWorkBuf_unk);
             EffectInst_unk* next = inst->mNext;
             if ((inst->m1A & 0x7F) == 0 && inst->mSlots == 0) {
                 Kill_unk(inst);
@@ -460,19 +459,19 @@ void EffectSystem_unk::fn_8022D078(float rate) {
 }
 
 // inferred: the instance is drawn in this layer and in the current render pass
-extern "C" int fn_8022D328(EffectInst_unk* inst, int layer) {
-    if ((inst->mFlags & 4) == 4 || (inst->mFlags & 0x8000) != 0x8000) {
+int EffectInst_unk::fn_8022D328(int layer) {
+    if ((this->mFlags & 4) == 4 || (this->mFlags & 0x8000) != 0x8000) {
         return 0;
     }
-    if (inst->mLayer != layer) {
+    if (this->mLayer != layer) {
         return 0;
     }
     int pass = atn::RenderManager::instance_->m2F8;
-    unsigned int mode = inst->mParam->m4C;
+    unsigned int mode = this->mParam->m4C;
     unsigned int bits = mode & 0x30000000;
     switch (pass) {
     case 4:
-        if ((inst->mFlags & 8) != 8) {
+        if ((this->mFlags & 8) != 8) {
             return 0;
         }
         mode &= 0xC0000000;
@@ -481,7 +480,7 @@ extern "C" int fn_8022D328(EffectInst_unk* inst, int layer) {
         }
         break;
     case 6:
-        if ((inst->mFlags & 0x10) == 0x10) {
+        if ((this->mFlags & 0x10) == 0x10) {
             return 0;
         }
         if (bits != 0x10000000) {
@@ -489,7 +488,7 @@ extern "C" int fn_8022D328(EffectInst_unk* inst, int layer) {
         }
         break;
     case 0x12:
-        if ((inst->mFlags & 0x10) == 0x10) {
+        if ((this->mFlags & 0x10) == 0x10) {
             return 0;
         }
         if (bits != 0x20000000) {
@@ -497,7 +496,7 @@ extern "C" int fn_8022D328(EffectInst_unk* inst, int layer) {
         }
         break;
     case 0x13:
-        if ((inst->mFlags & 0x10) == 0x10) {
+        if ((this->mFlags & 0x10) == 0x10) {
             return 0;
         }
         if (bits != 0x30000000) {
@@ -505,7 +504,7 @@ extern "C" int fn_8022D328(EffectInst_unk* inst, int layer) {
         }
         break;
     default:
-        if ((inst->mFlags & 0x10) == 0x10) {
+        if ((this->mFlags & 0x10) == 0x10) {
             return 0;
         }
         if (bits != 0) {
@@ -519,8 +518,6 @@ extern "C" int fn_8022D328(EffectInst_unk* inst, int layer) {
 extern "C" unsigned int PSMTXInverse(const Mtx src, Mtx inv);
 
 // inferred: draws the slots of an instance with the camera matrices
-extern "C" void fn_8022DD1C(EffectInst_unk* inst, EffectSlot_unk* slot, atn::Matrix3x4* view, atn::Matrix3x4* invView,
-                            atn::Scene* scene);
 
 // inferred: draws the instances of a layer
 void EffectSystem_unk::fn_8022D478(int layer) {
@@ -534,7 +531,7 @@ void EffectSystem_unk::fn_8022D478(int layer) {
     atn::Sphere sphere;
     atn::Sphere world; // inferred: read before it is set, as in the original
     for (; inst != 0; inst = inst->mNext) {
-        if (inst->mSlots == 0 || fn_8022D328(inst, layer) == 0) {
+        if (inst->mSlots == 0 || inst->fn_8022D328(layer) == 0) {
             continue;
         }
         sphere.mCenter = inst->mPos;
@@ -567,7 +564,7 @@ void EffectSystem_unk::fn_8022D478(int layer) {
         inst->mFlags |= 0x4000;
         for (EffectSlot_unk* slot = inst->mSlots; slot != 0; slot = slot->mNext) {
             if ((slot->m190 & 2) == 2) {
-                fn_8022DD1C(inst, slot, &view, &invView, scene);
+                inst->fn_8022DD1C(slot, &view, &invView, scene);
             }
         }
     }
@@ -789,28 +786,27 @@ static inline Vector3 CatmullRom_unk(const Vector3& a, const Vector3& b, const V
 // matrix of the slot by the mode of param->m4C (bit 0: angles of the slot, 0x200/0x400: facing the
 // camera yaw, else the billboard of the inverse view); then a model (entry type 1), a trail of the
 // fade ring with a Catmull-Rom spline (bit 17) or a quad
-extern "C" void fn_8022DD1C(EffectInst_unk* inst, EffectSlot_unk* slot, atn::Matrix3x4* view, atn::Matrix3x4* invView,
-                            atn::Scene* scene) {
-    EffectParam_unk* param = inst->mParam;
+void EffectInst_unk::fn_8022DD1C(EffectSlot_unk* slot, atn::Matrix3x4* view, atn::Matrix3x4* invView, atn::Scene* scene) {
+    EffectParam_unk* param = this->mParam;
     if ((param->m25C & 2) != 0) {
         Vector3 d = invView->GetTrans_unk() - slot->m80;
         if (PSVECMag(&d) > param->m260 + param->m264) {
             return;
         }
     }
-    if ((inst->mFlags & 0x20) == 0x20) {
+    if ((this->mFlags & 0x20) == 0x20) {
         slot->m10 |= 0x400000;
     } else {
         slot->m10 &= ~0x400000;
     }
-    if ((inst->mFlags & 0x100) == 0x100) {
+    if ((this->mFlags & 0x100) == 0x100) {
         slot->m10 |= 0x800000;
     } else {
         slot->m10 &= ~0x800000;
     }
     EffectFileEntry_unk* entry = slot->m1C;
-    EffectColor_unk color(inst->mColor.r * slot->mBC.r, inst->mColor.g * slot->mBC.g, inst->mColor.b * slot->mBC.b,
-                          inst->mColor.a * slot->mBC.a);
+    EffectColor_unk color(this->mColor.r * slot->mBC.r, this->mColor.g * slot->mBC.g, this->mColor.b * slot->mBC.b,
+                          this->mColor.a * slot->mBC.a);
     EffectUV_unk uv(slot->m28, slot->m2C, slot->m30, slot->m34);
     float pivotU = entry->m110;
     float pivotV = entry->m114;
@@ -1492,9 +1488,9 @@ static inline float EffectMax_unk(float a, float b) {
 // inner part (macro over an inline); the model pointer is loaded first; stack slots of the vectors
 // inferred: grows the bounding radius of an instance (mC8) with a slot: a model (its scale and the
 // shape of the emitter), the fade items, or the emission point
-extern "C" void fn_80230F3C(EffectInst_unk* inst, EffectSlot_unk* slot) {
+void EffectInst_unk::fn_80230F3C(EffectSlot_unk* slot) {
     EffectFileEntry_unk* entry = slot->m1C;
-    EffectParam_unk* param = inst->mParam;
+    EffectParam_unk* param = this->mParam;
     float r;
     if (entry->mType == 1) {
         float size = EFFECT_MAX3_UNK(atn::Abs_unk(slot->mB0), atn::Abs_unk(slot->mB4), atn::Abs_unk(slot->mB8)) *
@@ -1502,10 +1498,10 @@ extern "C" void fn_80230F3C(EffectInst_unk* inst, EffectSlot_unk* slot) {
         EffectInst_unk* model = slot->m08;
         float ext = size * model->mA8;
         ext = size * PSVECMag(&model->mPos) + ext;
-        switch (inst->m08) {
+        switch (this->m08) {
         case 3:
-            if ((inst->m10 & 1) != 1) {
-                float* m = inst->m0C;
+            if ((this->m10 & 1) != 1) {
+                float* m = this->m0C;
                 Vector3 c3(m[4], m[8], m[12]);
                 float a = PSVECMag(&c3);
                 Vector3 c2(m[3], m[7], m[11]);
@@ -1516,8 +1512,8 @@ extern "C" void fn_80230F3C(EffectInst_unk* inst, EffectSlot_unk* slot) {
             }
             break;
         case 5:
-            if ((inst->m10 & 1) != 1) {
-                float* m = inst->m0C;
+            if ((this->m10 & 1) != 1) {
+                float* m = this->m0C;
                 Vector3 c3(m[2], m[6], m[10]);
                 float a = PSVECMag(&c3);
                 Vector3 c2(m[1], m[5], m[9]);
@@ -1528,14 +1524,14 @@ extern "C" void fn_80230F3C(EffectInst_unk* inst, EffectSlot_unk* slot) {
             }
             break;
         }
-        Vector3 d(slot->m80.x - inst->mPos.x, slot->m80.y - inst->mPos.y, slot->m80.z - inst->mPos.z);
+        Vector3 d(slot->m80.x - this->mPos.x, slot->m80.y - this->mPos.y, slot->m80.z - this->mPos.z);
         r = PSVECMag(&d) + atn::Abs_unk(ext);
     } else if (param->m4C & 0x20000) {
         r = 0.0f;
         for (unsigned int i = 0; i < slot->m1AC; i++) {
             EffectFade_unk* fade = &slot->m1A8[(i + slot->m1B0) % slot->m1B4];
             float s = fade->m10 * slot->m1C->m134;
-            Vector3 d(fade->m00 - inst->mPos.x, fade->m04 - inst->mPos.y, fade->m08 - inst->mPos.z);
+            Vector3 d(fade->m00 - this->mPos.x, fade->m04 - this->mPos.y, fade->m08 - this->mPos.z);
             float v = PSVECMag(&d) + atn::Abs_unk(s);
             if (v > r) {
                 r = v;
@@ -1543,13 +1539,13 @@ extern "C" void fn_80230F3C(EffectInst_unk* inst, EffectSlot_unk* slot) {
         }
     } else {
         float s = EFFECT_MAX3_UNK(atn::Abs_unk(slot->mB0), atn::Abs_unk(slot->mB4), atn::Abs_unk(slot->mB8));
-        Vector3 d(slot->m80.x - inst->mPos.x, slot->m80.y - inst->mPos.y, slot->m80.z - inst->mPos.z);
+        Vector3 d(slot->m80.x - this->mPos.x, slot->m80.y - this->mPos.y, slot->m80.z - this->mPos.z);
         float size = s * entry->m134;
         r = PSVECMag(&d) + atn::Abs_unk(size);
     }
     float m = EFFECT_MAX_UNK(0.01f, r);
-    if (m > inst->mC8) {
-        inst->mC8 = m;
+    if (m > this->mC8) {
+        this->mC8 = m;
     }
 }
 
@@ -1595,14 +1591,11 @@ void EffectSlot_unk::fn_80231508() {
     this->m80.z += dir.z;
 }
 
-extern "C" void fn_80230F3C(EffectInst_unk* inst, EffectSlot_unk* slot);
 
-extern "C" int fn_8023193C(EffectInst_unk* inst, EffectParam_unk* param, EffectSlot_unk* slot, Vector3* prev,
-                           float* mtx, int first);
 
 // inferred: moves the slots of an instance and emits their particles
-extern "C" void fn_80231754(EffectInst_unk* inst, EffectSlot_unk* slot, float* mtx) {
-    EffectParam_unk* param = inst->mParam;
+void EffectInst_unk::fn_80231754(EffectSlot_unk* slot, float* mtx) {
+    EffectParam_unk* param = this->mParam;
     for (; slot != 0; slot = slot->mNext) {
         Vector3 prev = slot->m80;
         if (param->m238 < 0 || slot->m18 < param->m238) {
@@ -1622,11 +1615,11 @@ extern "C" void fn_80231754(EffectInst_unk* inst, EffectSlot_unk* slot, float* m
             continue;
         }
         slot->m190 |= 8;
-        if (fn_8023193C(inst, param, slot, &prev, mtx, slot->m18 == 0.0f)) {
+        if (fn_8023193C(param, slot, &prev, mtx, slot->m18 == 0.0f)) {
             slot->m190 |= 4;
         } else {
             slot->m18 += sTimeStep;
-            fn_80230F3C(inst, slot);
+            fn_80230F3C(slot);
         }
     }
 }
@@ -1645,8 +1638,7 @@ static inline bool EffectVecDiffer_unk(const Vector3& a, const Vector3& b) {
 // inferred: moves a slot one step: its texture frame, offset, position (velocity of the slot and of the
 // instance), size, direction, speed (curves or speed and damping; bounce on the ground), scale and color,
 // and the fade item and the direction of the movement; 1 when the slot ends (time out or transparent)
-extern "C" int fn_8023193C(EffectInst_unk* inst, EffectParam_unk* param, EffectSlot_unk* slot, Vector3* prev,
-                           float* mtx, int first) {
+int EffectInst_unk::fn_8023193C(EffectParam_unk* param, EffectSlot_unk* slot, Vector3* prev, float* mtx, int first) {
     if (slot->m14 > 0.0f && slot->m14 <= slot->m18 && param->m50 != 0) {
         return 1;
     }
@@ -1662,7 +1654,7 @@ extern "C" int fn_8023193C(EffectInst_unk* inst, EffectParam_unk* param, EffectS
         return 0;
     }
     float t = slot->m18 / slot->m14;
-    EffectAnimData_unk* data = inst->mData;
+    EffectAnimData_unk* data = this->mData;
     int emitter = param - data->mParams;
     if (data->mLocked == 0 || (data->mLocked[emitter] & 2) != 2) {
         if (EffectAnimFlag_unk(data, emitter, 2)) {
@@ -1690,16 +1682,16 @@ extern "C" int fn_8023193C(EffectInst_unk* inst, EffectParam_unk* param, EffectS
     } else {
         ofs.x = ofs.y = ofs.z = 0.0f;
     }
-    ofs += inst->mVec;
+    ofs += this->mVec;
     slot->m8C += ofs * sTimeStep;
     slot->m80 = slot->m74;
     slot->m80 += slot->m8C;
     slot->fn_80231508();
     if (data->mLocked == 0 || (data->mLocked[emitter] & 0x20) != 0x20) {
         if (EffectAnimFlag_unk(data, emitter, 0x40)) {
-            slot->mCC = (float)fn_8023329C(0x12, emitter, data, 0, t, slot->m12C) * inst->mA8;
+            slot->mCC = (float)fn_8023329C(0x12, emitter, data, 0, t, slot->m12C) * this->mA8;
         } else {
-            slot->mCC += sTimeStep * (param->m1EC * inst->mA8);
+            slot->mCC += sTimeStep * (param->m1EC * this->mA8);
             if (sFrameStep != 0) {
                 slot->mCC *= param->m1F0;
             }
@@ -1732,9 +1724,9 @@ extern "C" int fn_8023193C(EffectInst_unk* inst, EffectParam_unk* param, EffectS
             slot->m98.x = fn_8023329C(7, emitter, data, mul, t, slot->m100.x);
             slot->m98.y = fn_8023329C(8, emitter, data, mul, t, slot->m100.y);
             slot->m98.z = fn_8023329C(9, emitter, data, mul, t, slot->m100.z);
-            slot->m98 *= inst->mA8;
+            slot->m98 *= this->mA8;
         } else {
-            float scale = inst->mA8;
+            float scale = this->mA8;
             slot->m98.x += sTimeStep * (param->m170 * scale);
             slot->m98.y += sTimeStep * (param->m174 * scale);
             slot->m98.z += sTimeStep * (param->m178 * scale);
@@ -1749,12 +1741,12 @@ extern "C" int fn_8023193C(EffectInst_unk* inst, EffectParam_unk* param, EffectS
             slot->m98.z = slot->m158 * slot->m98.x;
         }
         if (param->m240 != 0 && !EffectAnimFlag_unk(data, emitter, 8)) {
-            float radius = param->m248 * inst->mA8;
+            float radius = param->m248 * this->mA8;
             float y = slot->m80.y + sTimeStep * slot->m98.y;
-            float gravity = param->m244 * inst->mA8;
+            float gravity = param->m244 * this->mA8;
             float bottom = y - radius;
             float ground = param->m258;
-            if ((inst->m10 & 2) == 2) {
+            if ((this->m10 & 2) == 2) {
                 atn::Matrix3x4* m = (atn::Matrix3x4*)mtx;
                 Vector3 pos = m->GetTrans_unk();
                 ground += pos.y;
@@ -1813,9 +1805,9 @@ extern "C" int fn_8023193C(EffectInst_unk* inst, EffectParam_unk* param, EffectS
             slot->mB0 = fn_8023329C(0, emitter, data, mul, t, slot->mE4.x);
             slot->mB4 = fn_8023329C(1, emitter, data, mul, t, slot->mE4.y);
             slot->mB8 = fn_8023329C(2, emitter, data, mul, t, slot->mE4.z);
-            (*(Vector3*)&slot->mB0) *= inst->mA8;
+            (*(Vector3*)&slot->mB0) *= this->mA8;
         } else {
-            float scale = inst->mA8;
+            float scale = this->mA8;
             slot->mB0 += sTimeStep * (param->m134 * scale);
             slot->mB4 += sTimeStep * (param->m138 * scale);
             slot->mB8 += sTimeStep * (param->m13C * scale);
@@ -1913,7 +1905,7 @@ void EffectSystem_unk::fn_802328EC(EffectInst_unk* inst, int count) {
         fn_8022C9C8(&inst->m08, &inst->mMtx, sEffectWorkBuf_unk, &inst->mPos, inst->mParam->m4C);
         move = move - inst->mPos; // inferred: not used afterwards
         fn_802301EC(inst, inst->mParam, sEffectWorkBuf_unk);
-        fn_80231754(inst, inst->mSlots, sEffectWorkBuf_unk);
+        inst->fn_80231754(inst->mSlots, sEffectWorkBuf_unk);
         if ((inst->m1A & 0x7F) == 0 && inst->mSlots == 0) {
             Kill_unk(inst);
             return;
