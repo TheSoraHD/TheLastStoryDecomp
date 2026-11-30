@@ -80,6 +80,7 @@ Objetivos (se tachan al arreglarse):
 | 802e63d | `TacView::m15AC` de `int` a `CharaTask*` (sin casts en TacView y GameCamera_unk); AiTarget fn_80016C10 99,17 -> 99,22 por etiquetas | 0 |
 | 91a7d1e | FlamingArrow: `SoundCfg_unk` -> `atn::SoundManager` (`mRandomPitch` 0x34CC); la copia debil 0x80417E88 es `SoundManager::fn_80417E88` (renombrada) y `GetSoundMgr_unk` devuelve `atn::SoundManager*` como en Event/Path | 0 |
 | 947f604 | Fichero de localizadores de mapa: `BuildingFile_unk` (MapPartsLocatorSet) y `GimmickLocTable_unk`/`GimmickLocFile_unk` (MapPartsGimmickLoc) -> `MapLocatorFile_unk`/`MapLocatorTable_unk`/`MapChunkHeader_unk` en `game/MapInstance_unk.h`; copia debil 0x80498E7C renombrada. `BinLocs_unk` de LH_Binary (el cargador) sigue aparte | 0 |
+| 0e7534d | `DVDFileInfo` definido una sola vez (`sdk/dvd.h`): fuera las vistas de `include/nw4r/ut/FileStream.h` y THPPlayer_unk | 0 |
 
 ## Fuera y por que
 
