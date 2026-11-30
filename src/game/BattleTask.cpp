@@ -763,12 +763,7 @@ struct HateConfig_unk {
     int mIgnoreLongHateRand[10];   // 0x54
 };
 
-// inferred: segment clipped by the frustum (empty constructor: weak copy 0x800F8544); names invented
-struct LineSeg_unk {
-    LineSeg_unk() {}
-    atn::Vector3 mStart;
-    atn::Vector3 mEnd;
-};
+#include "atn/Segment_unk.h" // inferred: empty constructor = weak copy 0x800F8544
 
 // inferred: vertex of the texture commands (0x18, as atn/DrawHelper.cpp)
 namespace atn {
@@ -1686,8 +1681,8 @@ void BattleTask::fn_800F72F4(BattleCharaTask* chara, int arg) {
         scale = fn_800F8524(&scale, &marker->m6C, size);
         dir.Normalize_unk();
         rot = dir.ToRotation_unk();
-        LineSeg_unk seg;
-        LineSeg_unk clipped;
+        Segment_unk seg;
+        Segment_unk clipped;
         seg.mStart = from;
         seg.mEnd = to;
         float len;
@@ -1730,8 +1725,8 @@ void BattleTask::fn_800F72F4(BattleCharaTask* chara, int arg) {
         }
     } else {
         float last = scale;
-        LineSeg_unk seg;
-        LineSeg_unk clipped;
+        Segment_unk seg;
+        Segment_unk clipped;
         seg.mStart = from;
         seg.mEnd = to;
         if (fn_80050420(fn_800F80A0(fn_8008B964()->fn_800F7258()), &seg.mStart, &clipped.mStart)) {
