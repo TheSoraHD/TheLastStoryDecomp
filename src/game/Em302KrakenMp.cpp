@@ -83,15 +83,7 @@ extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 inline GimmickCommon* FirstGimmick_unk() {
     return GimmickManager::instance_->mHead;
 }
-// inferred: hit parameters (as in game/CharaTask.cpp); names invented
-struct HitParam_unk {
-    int m00;
-    float m04;
-    float m08;
-    int m0C;
-    float m10;
-    int m14;
-};
+#include "game/HitParam_unk.h"
 extern "C" HitParam_unk lbl_807C6B90; // inferred: default parameters
 // inferred: damage result of fn_8003EA3C (0x20 bytes); names invented
 struct KrakenMpDamage_unk {

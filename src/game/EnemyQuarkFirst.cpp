@@ -340,10 +340,7 @@ class EffectManager;
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
 
-// inferred: hit parameters (lbl_807C6B90, as in game/Em302KrakenMp.cpp); only the default is used
-struct HitParam_unk {
-    int m00[6];
-};
+#include "game/HitParam_unk.h"
 extern "C" HitParam_unk lbl_807C6B90; // inferred: default parameters
 // inferred: damage result of fn_8003EA3C (0x20 bytes, as in game/Em302KrakenMp.cpp); names invented
 struct QuarkDamage_unk {
