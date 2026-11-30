@@ -20,30 +20,7 @@
 
 std::string fn_8006B0C8(const std::string& path); // inferred: directory of a path
 
-// inferred: chunk of locators of the file ('locs': 0x3C bytes per locator, with a shear; 'loct':
-// 0x30 bytes; same layout as BinLocs_unk of atn/LH_Binary.cpp and BuildingFile_unk of
-// game/MapPartsLocatorSet.cpp); names invented
-struct GimmickLocTable_unk {
-    // inferred: weak copy 0x80498E7C
-    MapLocator_unk* GetLocator_unk(int i) {
-        if (mKind == 'locs') {
-            return (MapLocator_unk*)(mLocators + i * 0x3C);
-        }
-        return (MapLocator_unk*)(mLocators + i * 0x30);
-    }
 
-    unsigned int mKind;
-    unsigned char m04[0x10 - 0x04];
-    const char* mTexture; // 0x10: inferred: texture of the part (in "<dir>/textures/")
-    int mCount;           // 0x14
-    char* mLocators;      // 0x18
-};
-
-// inferred: locator file of the gimmicks (only the chunk of locators is read here)
-struct GimmickLocFile_unk {
-    unsigned char m00[0x10];
-    GimmickLocTable_unk mTable; // 0x10
-};
 
 // inferred: constructor of the names (inlined in the constructor of the records, 0x804997E4) and empty
 // destructor (inlined in ~MapPartsGimmickLoc, 0x804970D4; weak copy 0x80041C0C), as in game/AreaEffConfig.cpp
@@ -119,7 +96,7 @@ static inline void LoadFile_unk(MapPartsGimmickLoc* self) {
     fn_804714A4(&loader);
     fn_804714B0(&loader, self->mFile.fn_80470580(), (void*)self->mFile.fn_8047059C(), LoaderCallback_unk(), 0);
     if (self->mFile.fn_80473EFC() == 3) {
-        GimmickLocFile_unk* file = (GimmickLocFile_unk*)self->mFile.fn_80470580();
+        MapLocatorFile_unk* file = (MapLocatorFile_unk*)self->mFile.fn_80470580();
         if (self->mName == "" && strcmp(file->mTable.mTexture, "") != 0) {
             const char* path = self->mFile.fn_80473F18();
             std::string dir(fn_8006B0C8(std::string(path)));
@@ -385,7 +362,7 @@ void MapPartsGimmickLoc::fn_804985E4() {
     if (mFile.fn_80473EFC() != 3) {
         return;
     }
-    GimmickLocTable_unk* table = &((GimmickLocFile_unk*)mFile.fn_80470580())->mTable;
+    MapLocatorTable_unk* table = &((MapLocatorFile_unk*)mFile.fn_80470580())->mTable;
     std::string dir(fn_8006B0C8(std::string(mFile.fn_80473F18())));
     std::vector<MapLocator_unk*> effects;
     std::vector<GimmickLocSwing_unk> swings;
