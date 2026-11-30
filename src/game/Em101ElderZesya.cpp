@@ -1,4 +1,5 @@
 #include "db/CharaIdTable_unk.h"
+#include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
 #include "game/Em101ElderZesya.h"
 #include "game/AiTarget.h"
@@ -109,8 +110,7 @@ namespace atn {
 class EffectManager;
 }
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
@@ -552,7 +552,7 @@ void Em101ElderZesya::vf10() {
                 mMotion.mTracks[0].m20 = 1.0f;
                 mMotion.mTracks[0].m0C = 1.0f;
                 mMotion.fn_80097C08(0, 0x6B, 0, 0, 1, 0.0f, 0.1f);
-                fn_80239DAC(lbl_8087F3C0, this, 0, 1);
+                lbl_8087F3C0->fn_80239DAC(this, 0, 1);
             }
             break;
         }
@@ -918,7 +918,7 @@ void Em101ElderZesya::fn_80258F1C() {
     m638 = m1518;
     float frame = mMotion.mTracks[0].m08;
     if (frame >= mMotion.fn_80097D7C(0)) {
-        fn_80239DAC(lbl_8087F3C0, this, 1000, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 1000, 1);
         mFB8 = 0.0f;
         m58C = 6;
         m14C8 = 0;
@@ -1143,7 +1143,7 @@ void Em101ElderZesya::fn_80259AB4(int index, int state) {
     PSMTXMultVec(m2, &off2, &off2);
     atn::Vector3 pos2 = pos + off2;
     atn::Vector3 rot2(0.0f, 1.5707964f + c->mDesc->mRotY_unk, 0.0f);
-    fn_80239DAC(lbl_8087F3C0, c, 0, 1);
+    lbl_8087F3C0->fn_80239DAC(c, 0, 1);
     fn_80232B7C(c, 0);
     switch (state) {
     case 0:

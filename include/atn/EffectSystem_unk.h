@@ -33,7 +33,7 @@ struct EffectParticle_unk {
     void fn_80238560();
     bool IsActive_unk() const { return m00 != 0; }
     // inferred: started for this owner/group (-2: any group); names invented
-    bool IsMatch_unk(unsigned int owner, int group) const {
+    bool IsMatch_unk(const void* owner, int group) const {
         return m28 == owner && (m2C == group || group == -2);
     }
     void fn_80238588(atn::Vector3* pos, float* alpha, EffectColor_unk* color);
@@ -48,7 +48,7 @@ struct EffectParticle_unk {
     float mFadeSpeed;       // 0x1C
     float mFade;            // 0x20
     int m24;
-    int m28;
+    const void* m28;
     int m2C;
     unsigned int m30;       // 0x30: inferred: handle of the emitter
     unsigned int mFlags;    // 0x34: 2 paused, 4 frozen
@@ -232,7 +232,7 @@ struct EffectInst_unk {
     unsigned char mKill;    // 0x1B: inferred: stop request
     float m1C;
     void* mOwnerPtr;        // 0x20
-    unsigned int mOwner;    // 0x24
+    const void* mOwner;    // 0x24
     int mGroup;             // 0x28
     unsigned int mHandle;   // 0x2C
     void* mEffect;          // 0x30
@@ -370,17 +370,17 @@ public:
                       const EffectColor_unk* color, int d, int e, float scale);
     void fn_802328EC(EffectInst_unk* inst, int count); // inferred: moves an instance forward count frames
     void fn_80232ACC(void* owner);
-    int fn_80232B98(unsigned int owner, int group);
-    int fn_80232BEC(unsigned int owner, int group, int count);
-    int fn_80232D04(unsigned int owner, int group, int flag);
+    int fn_80232B98(const void* owner, int group);
+    int fn_80232BEC(const void* owner, int group, int count);
+    int fn_80232D04(const void* owner, int group, int flag);
     void fn_80232E48();
     void fn_80232ED4(int layer); // inferred: the argument is read (r4)
     void fn_80232F84(int arg);
-    int fn_80232FF4(unsigned int owner, int group, unsigned int flags);
-    int fn_802330A4(unsigned int owner, int group, unsigned int flags);
-    void fn_80233158(unsigned int owner, int group, const EffectColor_unk* color);
-    void fn_802331B0(unsigned int owner, int group, const atn::Vector3* vec);
-    void fn_80233260(unsigned int owner, int group, float rate);
+    int fn_80232FF4(const void* owner, int group, unsigned int flags);
+    int fn_802330A4(const void* owner, int group, unsigned int flags);
+    void fn_80233158(const void* owner, int group, const EffectColor_unk* color);
+    void fn_802331B0(const void* owner, int group, const atn::Vector3* vec);
+    void fn_80233260(const void* owner, int group, float rate);
     int fn_802346BC(int handle);
     void fn_802346F0(int handle, unsigned int flags);
     void fn_80234764(int handle, const atn::Vector3* vec);

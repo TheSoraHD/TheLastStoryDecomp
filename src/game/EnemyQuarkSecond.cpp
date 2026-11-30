@@ -246,15 +246,13 @@ extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" inline atn::EffectManager* fn_800F7FA0() {
     return lbl_8087F3C0;
 }
-extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 extern "C" inline void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int arg) {
     fn_80232B7C(owner, arg);
 }
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
 // inferred: plays `efp` on `model` (weak copy 0x8026607C of game/Em201ZanGurgFinal.cpp; declared without
 // a body: its constants are in the pool of that unit, not in this one)
 extern "C" void fn_8026607C(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, int arg);
-extern "C" void fn_8023A108(atn::EffectManager* mgr, atn::EfpFile* efp, int id, int arg);
 #include "atn/EffectManager.h"
 extern "C" void fn_80276AE4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, const atn::Vector3& pos,
                             const atn::Vector3& rot, int a, int b, int c, float scale);
@@ -381,8 +379,8 @@ void EnemyQuarkSecond::vf10() {
             if (fn_80339F04(this) == 0) {
                 fn_800F7FA8(fn_800F7FA0(), &m1680, 0);
                 fn_8026607C(fn_800F7FA0(), &m1680, &mMotion, 1);
-                fn_8023A108(fn_800F7FA0(), &m1680, 0, 6);
-                ((atn::EffectManager*)fn_800F7FA0())->fn_8023A254((unsigned int)&m1680, 0, 0.5f);
+                (fn_800F7FA0())->fn_8023A108(&m1680, 0, 6);
+                ((atn::EffectManager*)fn_800F7FA0())->fn_8023A254(&m1680, 0, 0.5f);
             }
             mMotion.SetMotionSpeed(0, 0.5f);
             fn_8016E4C4(1);
@@ -434,7 +432,7 @@ void EnemyQuarkSecond::vf10() {
         }
         fn_80121F00()->fn_80370AE4(0x8C, 0);
         if (m14BC == 1) {
-            fn_80239DAC(fn_800F7FA0(), &m1610, 0, 0);
+            (fn_800F7FA0())->fn_80239DAC(&m1610, 0, 0);
             fn_800F7FA8(fn_800F7FA0(), &m1610, 0);
             fn_80276AE4(fn_800F7FA0(), &m1610, &mMotion, atn::Vector3(0.0f, 0.0f, 0.0f),
                         atn::Vector3(0.0f, 0.0f, 0.0f), -1, -1, 1, 4.0f);
@@ -572,13 +570,13 @@ inline void EnemyQuarkSecond::ResetState_unk() {
     m14B8 = 0;
     m14C0 = 0;
     m590 = lbl_8087F048->fn_800F8548();
-    fn_80239DAC(lbl_8087F3C0, this, 0x3E8, 1);
-    fn_80239DAC(lbl_8087F3C0, this, 0x3E9, 0);
-    fn_80239DAC(lbl_8087F3C0, this, 0x3EA, 1);
-    fn_80239DAC(lbl_8087F3C0, this, 0x3ED, 0);
-    fn_80239DAC(lbl_8087F3C0, this, 0x3EF, 0);
-    fn_80239DAC(lbl_8087F3C0, this, 0x3F0, 0);
-    fn_80239DAC(lbl_8087F3C0, this, 0x3F1, 0);
+    lbl_8087F3C0->fn_80239DAC(this, 0x3E8, 1);
+    lbl_8087F3C0->fn_80239DAC(this, 0x3E9, 0);
+    lbl_8087F3C0->fn_80239DAC(this, 0x3EA, 1);
+    lbl_8087F3C0->fn_80239DAC(this, 0x3ED, 0);
+    lbl_8087F3C0->fn_80239DAC(this, 0x3EF, 0);
+    lbl_8087F3C0->fn_80239DAC(this, 0x3F0, 0);
+    lbl_8087F3C0->fn_80239DAC(this, 0x3F1, 0);
 }
 
 // inferred: plays motion `motion` on track 0 (inlined in the state functions; out of line copy
@@ -676,7 +674,7 @@ void EnemyQuarkSecond::vf40(HitMsg_unk* msg) {
             m16C0 = 0;
             msg->m94 = (msg->m94 & ~0x100) | 2;
             m14BC = 0;
-            fn_80239DAC(lbl_8087F3C0, &m1610, 0, 0);
+            lbl_8087F3C0->fn_80239DAC(&m1610, 0, 0);
             fn_80232B7C(0, 0);
             {
                 atn::Vector3 pos;
@@ -1117,7 +1115,7 @@ void EnemyQuarkSecond::fn_8033C490() {
         QuarkRotZYX2_unk(m, mRot * 0.3f);
         if (mMotion.mTracks[0].m08 >= 70.0f) {
             m14B4++;
-            fn_80239DAC(lbl_8087F3C0, this, 0x3E8, 1);
+            lbl_8087F3C0->fn_80239DAC(this, 0x3E8, 1);
             fn_80232B7C(this, 0x3E8);
             Color4f_unk color;
             color.r = 1.0f;
@@ -1149,7 +1147,7 @@ void EnemyQuarkSecond::fn_8033C490() {
             fn_8016E970(3);
             m58C = 0;
             PlayMotion_unk(2, 1, 1.0f);
-            fn_80239DAC(lbl_8087F3C0, this, 0x3E8, 1);
+            lbl_8087F3C0->fn_80239DAC(this, 0x3E8, 1);
         }
     }
 }
@@ -1173,7 +1171,7 @@ void EnemyQuarkSecond::fn_8033D040() {
         if (m14B8 >= m14D8->mC0) {
             m14B4++;
             mMotion.fn_80097C08(0, 0x16D, 0, 0, 1, 0.0f, 0.1f);
-            fn_80239DAC(lbl_8087F3C0, this, 0x3EA, 0);
+            lbl_8087F3C0->fn_80239DAC(this, 0x3EA, 0);
             fn_80232B7C(this, 0x3E9);
             PlayEffectB_unk(&m1638, &mMotion);
         }
@@ -1408,7 +1406,7 @@ inline atn::Vector3 QuarkLerp_unk(const atn::Vector3& a, const atn::Vector3& b, 
 
 // inferred: playing rate of the effects of `efp` (name invented)
 inline void QuarkEffectRate_unk(atn::EfpFile* efp, float rate) {
-    ((atn::EffectManager*)lbl_8087F3C0)->fn_8023A254((unsigned int)efp, 0, rate);
+    ((atn::EffectManager*)lbl_8087F3C0)->fn_8023A254(efp, 0, rate);
 }
 
 // inferred: jump attack (state 10): slows the motion around the landing, moves from the start of the jump to its
@@ -1690,7 +1688,7 @@ void EnemyQuarkSecond::fn_8033F7FC() {
         mFB8 = (float)m14B8;
         if (m14B8 >= m14E4[0]->mC0) {
             m14B4++;
-            fn_80239DAC(lbl_8087F3C0, this, 0x3EA, 1);
+            lbl_8087F3C0->fn_80239DAC(this, 0x3EA, 1);
             mMotion.fn_80097C08(0, 0x14D, 0, 0, 1, 0.0f, 0.1f);
             atn::Vector3 pos = mPos + QuarkFront_unk(mRot, 35.0f);
             pos.y += 30.0f;
@@ -1720,7 +1718,7 @@ void EnemyQuarkSecond::fn_8033F7FC() {
             }
             if (mMotion.mTracks[0].m08 >= 70.0f) {
                 m14B4++;
-                fn_80239DAC(lbl_8087F3C0, this, 0x3EF, 0);
+                lbl_8087F3C0->fn_80239DAC(this, 0x3EF, 0);
             }
         }
         QuarkTransScale_unk(m15E0, pos, scale);
@@ -1728,7 +1726,7 @@ void EnemyQuarkSecond::fn_8033F7FC() {
         float frame = mMotion.mTracks[0].m08;
         if (frame >= mMotion.fn_80097D7C(0) - 1.0f) {
             m14B4++;
-            fn_80239DAC(lbl_8087F3C0, this, 0x3EF, 0);
+            lbl_8087F3C0->fn_80239DAC(this, 0x3EF, 0);
             mMotion.fn_80097C08(0, 0x141, 0, 0, 1, 0.0f, 0.1f);
         }
     } else {
@@ -1820,7 +1818,7 @@ void EnemyQuarkSecond::fn_803405C0() {
     } else if (m14B4 == 1) {
         if (m14B8 > m16D0 || m16D4.mCount >= 32) {
             m14B4++;
-            fn_80239DAC(lbl_8087F3C0, this, 0x3EA, 0);
+            lbl_8087F3C0->fn_80239DAC(this, 0x3EA, 0);
             mMotion.fn_80097C08(0, 0x14D, 0, 0, 1, 0.0f, 0.1f);
             mMotion.mTracks[0].m0C = 1.0f;
         } else {
@@ -2041,7 +2039,7 @@ void EnemyQuarkSecond::fn_803412AC() {
             mgr->fn_800FAB80(lead, fn_80219E6C(0x780), mgr->fn_800F8548(), &mPos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
             fn_80232B7C(&m168C, 0);
             PlayEffectB_unk(&m168C, &mMotion);
-            ((atn::EffectManager*)lbl_8087F3C0)->fn_8023A254((unsigned int)&m168C, 0, 0.5f);
+            ((atn::EffectManager*)lbl_8087F3C0)->fn_8023A254(&m168C, 0, 0.5f);
             fn_800C31F4("SE_DG040_106", 0, -1, 1.0f);
         }
     } else if (m14B4 == 1 || m14B4 == 2) {
@@ -2310,7 +2308,7 @@ void EnemyQuarkSecond::fn_803441AC() {
         }
     }
     if (m1648 >= m1768) {
-        fn_80239DAC(lbl_8087F3C0, this, 0x3E9, 0);
+        lbl_8087F3C0->fn_80239DAC(this, 0x3E9, 0);
         m1644 = 0;
     }
     m1648 += m1764;

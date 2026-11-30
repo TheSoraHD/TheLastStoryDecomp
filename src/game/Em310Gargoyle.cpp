@@ -1,4 +1,5 @@
 #include "game/Em310Gargoyle.h"
+#include "atn/EffectManager.h"
 #include "atn/Color.h"
 #include "game/GameScene.h"
 #include "atn/Keyboard.h"
@@ -30,7 +31,7 @@ extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
                             int arg8, int arg9, float scale);
-extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 
 // inferred: node position (name invented, as in game/Em205Ogre.cpp)
 inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
@@ -214,7 +215,6 @@ extern "C" float fn_800F8524(const float* a, const float* b, float t); // inferr
 class BattleTask;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
 // inferred: wraps an angle to [-180, 180] (0x802A7910 of game/Em204Mulue.cpp; constants not in this pool)
 extern "C" float fn_802A7910(float deg);
 extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: skill data by id
@@ -772,7 +772,7 @@ void Em310Gargoyle::fn_8030CBC0() {
             m14E8 = -1;
             mStatus.fn_8012D8B8();
             lbl_8087F430->fn_80370AE4(mData.m04, 0);
-            fn_80239DAC(lbl_8087F3C0, this, 100, 0);
+            lbl_8087F3C0->fn_80239DAC(this, 100, 0);
             mColli.mFlags &= ~1;
         }
     }

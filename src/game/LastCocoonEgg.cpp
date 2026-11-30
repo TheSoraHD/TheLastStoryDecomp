@@ -21,8 +21,7 @@ extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, void* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
                             int arg8, int arg9, float scale);
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
-extern "C" void fn_80232B7C(void* owner, int arg);
+extern "C" void fn_80232B7C(const void* owner, int group);
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
@@ -558,7 +557,7 @@ void LastCocoonEgg::vf40(HitMsg_unk* msg) {
         m590 = lbl_8087F048->fn_800F8548();
         m58C = 8;
         fn_8016E970(3);
-        fn_80239DAC(lbl_8087F3C0, this, 1000, 0);
+        lbl_8087F3C0->fn_80239DAC(this, 1000, 0);
         fn_80232B7C(0, 0);
         PlayEfp4_unk(lbl_8087F3C0, &m1940, &mMotion);
         m2558 = 3;
@@ -825,7 +824,7 @@ void LastCocoonEgg::fn_80455638() {
             seg->m2C.fn_801479E4(seg->m04);
             atn::Vector3 diff(seg->m04.x - seg->m20.x, seg->m04.y - seg->m20.y, seg->m04.z - seg->m20.z);
             if (PSVECSquareMag(&diff) < 1.0f) {
-                fn_80239DAC(lbl_8087F3C0, seg, 0, 0);
+                lbl_8087F3C0->fn_80239DAC(seg, 0, 0);
                 DamageResult_unk damage;
                 damage.mType = 1;
                 damage.mDamage = (int)-seg->m10;
@@ -977,7 +976,7 @@ void LastCocoonEgg::fn_804562E4() {
         if (m14C0 < 45) {
             m14DC = 1.0f;
         } else {
-            fn_80239DAC(lbl_8087F3C0, this, 0x3E9, 0);
+            lbl_8087F3C0->fn_80239DAC(this, 0x3E9, 0);
             PlayEfp_unk(&m2538, &mMotion);
             fn_800C344C("SE_EM206_023", &mPos, 0, -1, 1.0f);
             m12CC = 1.0f;
@@ -1072,7 +1071,7 @@ void LastCocoonEgg::fn_80456F94() {
     m590 = lbl_8087F048->fn_800F8548();
     m58C = 8;
     fn_8016E970(3);
-    fn_80239DAC(lbl_8087F3C0, this, 1000, 0);
+    lbl_8087F3C0->fn_80239DAC(this, 1000, 0);
     fn_80232B7C(0, 0);
     PlayEfp2_unk(&m1940, &mMotion, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(0.0f, 0.0f, 0.0f));
     m1980 = 1;

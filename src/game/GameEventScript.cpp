@@ -4543,7 +4543,7 @@ void GameEventScript::fn_803A4A7C(ScriptResult_unk& result, const ScriptCmd_unk*
                 CharaTask** members = team->mMembers;
                 for (int i = 0; i < team->mNumMembers; members++, i++) {
                     CharaTask* member = (CharaTask*)*members;
-                    fn_80232B7C((unsigned int)member, 9997);
+                    fn_80232B7C(member, 9997);
                     if (battleEfp != 0) {
                         fn_8023A8B4(lbl_8087F3C0, battleEfp, member->GetModel_unk(), 0, atn::Vector3(0.0f, 0.0f, 0.0f),
                                     atn::Vector3(0.0f, 0.0f, 0.0f), atn::Color(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1,
@@ -4563,7 +4563,7 @@ void GameEventScript::fn_803A4A7C(ScriptResult_unk& result, const ScriptCmd_unk*
             } else {
                 CharaTask** members = team->mMembers;
                 for (int i = 0; i < team->mNumMembers; members++, i++) {
-                    fn_80239DAC(lbl_8087F3C0, (unsigned int)*members, 9997, 1);
+                    lbl_8087F3C0->fn_80239DAC(*members, 9997, 1);
                 }
             }
         }
@@ -4572,11 +4572,11 @@ void GameEventScript::fn_803A4A7C(ScriptResult_unk& result, const ScriptCmd_unk*
         if (chara != 0) {
             atn::EfpFile* efp = fn_800EFBC4(args->m18);
             if (efp != 0) {
-                fn_80232B7C((unsigned int)chara, 999);
+                fn_80232B7C(chara, 999);
                 fn_8023A8B4(lbl_8087F3C0, efp, chara->GetModel_unk(), 0, atn::Vector3(0.0f, 0.0f, 0.0f),
                             atn::Vector3(0.0f, 0.0f, 0.0f), atn::Color(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
             } else {
-                fn_80239DAC(lbl_8087F3C0, (unsigned int)chara, 999, 1);
+                lbl_8087F3C0->fn_80239DAC(chara, 999, 1);
             }
         }
     }

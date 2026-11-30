@@ -10,7 +10,7 @@ extern "C" int rand();
 extern "C" char lbl_8087D710[2]; // inferred: field separators of the tab CSV
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-extern "C" void fn_80232B7C(void* owner, int arg);
+extern "C" void fn_80232B7C(const void* owner, int group);
 
 #include "atn/EffectManager.h"
 #include "math/Color4f_unk.h"
@@ -18,7 +18,6 @@ extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
                             int arg8, int arg9, float scale);
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
 // inferred: debug menu
 // lbl_8087EF10 (debug menu root) is declared in the headers
 extern "C" void* fn_8008937C(void* menu, const char* name);
@@ -78,10 +77,10 @@ void Cannon::vf10() {
     fn_803ED0D4(&mModel, 1);
     fn_803ED0D4(&mModelCrush, 1);
     if (m54 == 0) {
-        fn_80239DAC(lbl_8087F3C0, this, 1, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 1, 1);
         Start();
     } else if (m54 == 2) {
-        fn_80239DAC(lbl_8087F3C0, this, 1, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 1, 1);
         GimmickMsg_unk msg(3);
         if (mId % 1000 != 0) {
             msg.mType = 4;
@@ -220,15 +219,15 @@ int Cannon::vf40(GimmickMsg_unk* msg) {
         } else {
             mModel.fn_80097C08(0, 1, 0, 1, 1, 0.0f, 0.1f);
         }
-        fn_80239DAC(lbl_8087F3C0, this, 1, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 1, 1);
         fn_80232B7C(this, 1);
         PlayEfp_unk(lbl_8087F3C0, &mEfpShoot, &mModel);
-        lbl_8087F3C0->fn_8023A1F4((unsigned int)this, 1, &mWindDirection);
+        lbl_8087F3C0->fn_8023A1F4(this, 1, &mWindDirection);
         fn_800C344C(mSeShoot.c_str(), &m6C, 0, -1, 1.0f);
         break;
     case 6:
         lbl_8087F3C0->mSystem.mLayer = 1;
-        fn_80239DAC(lbl_8087F3C0, this, 1, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 1, 1);
         fn_80232B7C(this, 1);
         PlayEfp_unk(lbl_8087F3C0, &mEfpCrush, &mModelCrush);
         lbl_8087F3C0->mSystem.mLayer = 0;
@@ -237,7 +236,7 @@ int Cannon::vf40(GimmickMsg_unk* msg) {
     case 7:
         if (m54 != 6) {
             lbl_8087F3C0->mSystem.mLayer = 1;
-            fn_80239DAC(lbl_8087F3C0, this, 1, 1);
+            lbl_8087F3C0->fn_80239DAC(this, 1, 1);
             fn_80232B7C(this, 1);
             PlayEfp_unk(lbl_8087F3C0, &mEfpCrush, &mModelCrush);
             lbl_8087F3C0->mSystem.mLayer = 0;

@@ -5516,8 +5516,7 @@ void CharaTask::fn_8014C228() {
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" bool fn_80051A88(const atn::Model::Sphere_unk* sphere, const atn::Vector3* point); // inferred: point in sphere
-extern "C" void fn_80239DAC(void* mgr, void* owner, int a, int b); // inferred: stops the effects of `owner`
-extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the effects (a matrix or an EfpFile)
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the effects (a matrix or an EfpFile)
 extern "C" void fn_8023A680(void* mgr, void* res, int a, int b, atn::Matrix3x4* mtx, int c, int d, const float* color,
                             float scale, int e, int f, int g);
 
@@ -5723,7 +5722,7 @@ void CharaTask::fn_8014C540() {
     if (mFlagB28) {
         SetEmoteMtx_unk();
         if (!emote) {
-            fn_80239DAC(lbl_8087F3C0, &mF20, 0, 0);
+            lbl_8087F3C0->fn_80239DAC(&mF20, 0, 0);
             mFlagB28 = 0;
         }
     } else if (emote) {
@@ -7445,8 +7444,6 @@ int CharaTask::fn_80153FA0() {
 }
 
 int fn_8013539C();
-extern "C" void fn_8023A02C(void* manager, void* owner, int arg2, int arg3);
-extern "C" void fn_8023A098(void* manager, void* owner, int arg2, int arg3);
 
 // inferred: starts moving along the ledge (kind from fn_80153B44)
 int CharaTask::fn_80153FD8(int kind) {
@@ -7487,7 +7484,7 @@ int CharaTask::fn_80153FD8(int kind) {
             mMotion.fn_80097C08(0, mFlag29 ? m484[15] : m484[16], 1, 0, 1, 0.0f, 0.1f);
         }
         fn_800C344C(sSoundNames_unk[4], &mPos, 0, -1, 1.0f);
-        fn_8023A02C(lbl_8087F3C0, this, 4, 0x20);
+        lbl_8087F3C0->fn_8023A02C(this, 4, 0x20);
         return 1;
     }
     return 0;
@@ -7500,7 +7497,7 @@ void CharaTask::fn_80154344() {
     }
     mC48 = 0;
     ResetParts_unk();
-    fn_8023A098(lbl_8087F3C0, this, 4, 0x20);
+    lbl_8087F3C0->fn_8023A098(this, 4, 0x20);
 }
 
 // inferred: turns along the ledge towards the target (sets the route walker direction)
@@ -7735,10 +7732,10 @@ void CharaTask::fn_80155DAC(int arg) {
                 mMotion.mTracks[0].m0C = 1.0f;
             }
         }
-        fn_8023A02C(lbl_8087F3C0, this, 4, 0x20);
+        lbl_8087F3C0->fn_8023A02C(this, 4, 0x20);
     } else {
         ResetParts_unk();
-        fn_8023A098(lbl_8087F3C0, this, 4, 0x20);
+        lbl_8087F3C0->fn_8023A098(this, 4, 0x20);
     }
 }
 
@@ -10412,7 +10409,7 @@ void CharaTask::fn_801765D8() {
         fn_80178208(0);
     }
     ClearEffect_unk();
-    fn_80239DAC(lbl_8087F3C0, &mF20, 0, 0);
+    lbl_8087F3C0->fn_80239DAC(&mF20, 0, 0);
     mFlagB28 = 0;
     vf48();
     fn_80178A6C();
@@ -10487,7 +10484,7 @@ void CharaTask::vf98() {
 // inferred: stops the effect started by vf98
 void CharaTask::vf9C(int arg) {
     if (m121C && mFlag18) {
-        fn_80239DAC(lbl_8087F3C0, m121C.get(), 0, arg);
+        lbl_8087F3C0->fn_80239DAC(m121C.get(), 0, arg);
         mFlag18 = 0;
     }
 }

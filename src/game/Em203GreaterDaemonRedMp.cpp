@@ -1,4 +1,5 @@
 #include "atn/RenderSetting_unk.h"
+#include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
 #include "game/Em203GreaterDaemonRedMp.h"
 #include "game/GameTask.h"
@@ -68,8 +69,7 @@ namespace atn {
 class EffectManager;
 }
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
-extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
@@ -137,7 +137,7 @@ inline void Em203GreaterDaemonRedMp::ToIdle_unk() {
     m58C = 6;
     fn_8016E970(3);
     PlayMotion_unk(2, 1, 0, 1.5f);
-    fn_80239DAC(lbl_8087F3C0, this, -2, 1);
+    lbl_8087F3C0->fn_80239DAC(this, -2, 1);
 }
 
 // inferred: translation of a node matrix (name invented)

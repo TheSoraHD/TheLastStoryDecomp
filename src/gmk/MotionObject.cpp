@@ -25,9 +25,7 @@ extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
                             int arg8, int arg9, float scale);
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
-extern "C" void fn_8023A02C(atn::EffectManager* mgr, void* owner, int arg2, int arg3);
-extern "C" void fn_80232B7C(void* owner, int arg);
+extern "C" void fn_80232B7C(const void* owner, int group);
 extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 extern "C" atn::Matrix3x4 lbl_807C7060;
@@ -138,7 +136,7 @@ void MotionObject::vf10() {
         if (colli->mObject != 0) {
             colli->mObject->mFlags |= 1;
         }
-        fn_80239DAC(lbl_8087F3C0, this, 0, (prevEfp->mFlags & 1) ^ 1);
+        lbl_8087F3C0->fn_80239DAC(this, 0, (prevEfp->mFlags & 1) ^ 1);
         if (efp->mEfp.mResource != 0) {
             if (efp->mEfp.fn_802378C4() <= 0) {
                 lbl_8087F3C0->mSystem.mLayer = 1;
@@ -150,7 +148,7 @@ void MotionObject::vf10() {
                 PlayEfpAt_unk(lbl_8087F3C0, &efp->mEfp, m6C, m78, m90.x);
             }
             if ((efp->mFlags & 2) == 2) {
-                fn_8023A02C(lbl_8087F3C0, this, 0, 8);
+                lbl_8087F3C0->fn_8023A02C(this, 0, 8);
             }
             if (efp->mEfp.fn_802378C4() <= 0) {
                 lbl_8087F3C0->mSystem.mLayer = 0;

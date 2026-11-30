@@ -10,8 +10,7 @@ extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, void* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
                             int arg8, int arg9, float scale);
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
-extern "C" void fn_80232B7C(void* owner, int arg);
+extern "C" void fn_80232B7C(const void* owner, int group);
 
 namespace gmk {
 
@@ -47,7 +46,7 @@ void RainDrops::Start() {
 
 void RainDrops::vf10() {
     if (m54 != mCurrent) {
-        fn_80239DAC(lbl_8087F3C0, this, mCurrent, 1);
+        lbl_8087F3C0->fn_80239DAC(this, mCurrent, 1);
         if (mEfp[m54].mResource != 0) {
             lbl_8087F3C0->mSystem.mLayer = 1;
             fn_80232B7C(this, m54);

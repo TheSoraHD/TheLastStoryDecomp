@@ -1,4 +1,5 @@
 #include "game/Em312DarkServant.h"
+#include "atn/EffectManager.h"
 #include "atn/Csv.h"
 #include "atn/Memory.h"
 #include "game/CharaManager.h"
@@ -24,9 +25,7 @@ extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
                             int arg8, int arg9, float scale);
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
-extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
-extern "C" int fn_80239D58(atn::EffectManager* mgr, void* owner, int id); // inferred: the effect is playing
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 extern "C" int rand();
 extern "C" float fn_80011220(float x); // inferred: fabs (weak copy of another helper)
 // inferred: effect manager methods (as in game/CharaTask.cpp)
@@ -87,7 +86,7 @@ inline void Em312DarkServant::KnockDown_unk() {
     m14E0 = m157C;
     if (m58C != 13) {
         vf100(13);
-        fn_80239DAC(lbl_8087F3C0, this, 1, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 1, 1);
         if ((mStatus.m0C & 0x4000) != 0x4000) {
             mStatus.fn_8013310C(0x4000, 0);
         }
@@ -330,7 +329,7 @@ void Em312DarkServant::vf100(int state) {
             vf44();
         }
         mFlag30 = 0;
-        fn_80239DAC(lbl_8087F3C0, this, 1, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 1, 1);
         break;
     }
     if (prev != 7 && m58C == 7) {
@@ -368,7 +367,7 @@ void Em312DarkServant::vf104() {
             m156C--;
         }
         fn_8030F380();
-        if (m14D8 == 0 && !fn_80239D58(lbl_8087F3C0, this, 0)) {
+        if (m14D8 == 0 && !lbl_8087F3C0->fn_80239D58(this, 0)) {
             fn_80232B7C(this, 0);
             float scale = 0.75f + (rand() % 1001) / 1000.0f;
             ServantEffect_unk(this, atn::Vector3(0.0f, -(0.5f * m5B4 * ((rand() % 1001) / 1000.0f)), 0.0f), scale);
@@ -510,7 +509,7 @@ void Em312DarkServant::fn_8030F380() {
         if (m58C == 11 && mMotion.mTracks[0].m08 < 36.0f) {
             vf100(6);
         }
-        fn_80239DAC(lbl_8087F3C0, this, 1, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 1, 1);
     }
 }
 
@@ -756,7 +755,7 @@ void Em312DarkServant::fn_8030FFF0() {
 }
 
 void Em312DarkServant::fn_80310084() {
-    fn_80239DAC(lbl_8087F3C0, this, 1, 1);
+    lbl_8087F3C0->fn_80239DAC(this, 1, 1);
 }
 
 void Em312DarkServant::vf30(void* menu) {

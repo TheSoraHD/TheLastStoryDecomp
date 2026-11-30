@@ -1,4 +1,5 @@
 #include "game/GameTask.h"
+#include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
 #include "game/Em305VampireMp.h"
 #include "game/GameUI.h"
@@ -42,8 +43,7 @@ extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
                             int arg8, int arg9, float scale);
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
-extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 class BattleTask;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 struct ColliManager_unk;
@@ -444,7 +444,7 @@ void Em305VampireMp::vf114(const SpecialState_unk* state) {
         mgr->fn_80108F38(&pos, 0x80);
     }
     if (state->m00 != 15 && m58C == 15) {
-        fn_80239DAC(lbl_8087F3C0, this, 100, 0);
+        lbl_8087F3C0->fn_80239DAC(this, 100, 0);
     }
     m58C = state->m00;
     m14BC = state->m04;

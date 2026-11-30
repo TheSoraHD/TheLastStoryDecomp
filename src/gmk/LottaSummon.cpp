@@ -25,8 +25,7 @@ extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
                             int arg8, int arg9, float scale);
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
-extern "C" void fn_80232B7C(void* owner, int arg);
+extern "C" void fn_80232B7C(const void* owner, int group);
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 
 extern "C" GameTask* lbl_8087F430;
@@ -103,7 +102,7 @@ GimmickCommon* LottaSummon::fn_8043A850(atn::Task* parent, GimmickDesc_unk* desc
 
 LottaSummon::~LottaSummon() {
     if (lbl_8087F3C0 != 0) {
-        fn_80239DAC(lbl_8087F3C0, this, 0, 0);
+        lbl_8087F3C0->fn_80239DAC(this, 0, 0);
     }
 }
 
@@ -125,7 +124,7 @@ void LottaSummon::vf10() {
     if (mDesc != 0) {
         int enabled = mDesc->m7C;
         if (enabled == 0 && mEnabled != 0 && lbl_8087F3C0 != 0) {
-            fn_80239DAC(lbl_8087F3C0, this, 0, 1);
+            lbl_8087F3C0->fn_80239DAC(this, 0, 1);
         }
         if (enabled != 0 && mEnabled == 0) {
             GimmickMsg_unk msg(m54);
@@ -235,7 +234,7 @@ int LottaSummon::vf40(GimmickMsg_unk* msg) {
     case 1:
     case 2: {
         if (lbl_8087F3C0 != 0) {
-            fn_80239DAC(lbl_8087F3C0, this, 0, 1);
+            lbl_8087F3C0->fn_80239DAC(this, 0, 1);
         }
         atn::EfpFile* efp = &mEfp[msg->mType];
         if (lbl_8087F3C0 != 0) {
@@ -251,7 +250,7 @@ int LottaSummon::vf40(GimmickMsg_unk* msg) {
     }
     case 3: {
         if (lbl_8087F3C0 != 0) {
-            fn_80239DAC(lbl_8087F3C0, this, 0, 1);
+            lbl_8087F3C0->fn_80239DAC(this, 0, 1);
         }
         atn::EfpFile* efp = &mEfp[msg->mType];
         atn::EffectManager* mgr = lbl_8087F3C0;
@@ -278,7 +277,7 @@ int LottaSummon::vf40(GimmickMsg_unk* msg) {
     }
     case 4: {
         if (lbl_8087F3C0 != 0) {
-            fn_80239DAC(lbl_8087F3C0, this, 0, 1);
+            lbl_8087F3C0->fn_80239DAC(this, 0, 1);
         }
         atn::EfpFile* efp = &mEfp[msg->mType];
         atn::EffectManager* mgr = lbl_8087F3C0;

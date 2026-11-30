@@ -36,14 +36,13 @@ extern "C" inline GameTask* fn_80121F00() {
 }
 #include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(void* owner, int id); // inferred: sets the owner of the next effects
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: sets the owner of the next effects
 extern "C" void fn_8023A680(atn::EffectManager* mgr, atn::EffFile* res, int arg2, int arg3, void* node,
                             const atn::Vector3* pos, const atn::Vector3* rot, int arg7, int arg8, int arg9,
                             int arg10, float scale);
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
                             int arg8, int arg9, float scale);
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops the effects
 extern "C" int fn_805A38F0(const char* name, int a, int b); // inferred: the sound is ready
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
@@ -375,14 +374,14 @@ void GimmickCommonB0_unk::fn_803F0764(GimmickCommon* gimmick) {
 void GimmickCommonB0_unk::fn_803F10AC(int arg) {
     if (arg != 0) {
         if ((mEff.mSize != 0 || mEfp.mSize != 0) && lbl_8087F3C0 != 0) {
-            fn_80239DAC(lbl_8087F3C0, this, mMotion, 0);
+            lbl_8087F3C0->fn_80239DAC(this, mMotion, 0);
         }
         for (unsigned int i = 0; i < (unsigned int)mSounds.mSize; i++) {
             fn_800CB5C8(&mSounds[i], 0, 0);
         }
     } else {
         if ((mEff.mSize != 0 || mEfp.mSize != 0) && lbl_8087F3C0 != 0) {
-            fn_80239DAC(lbl_8087F3C0, this, mMotion, 1);
+            lbl_8087F3C0->fn_80239DAC(this, mMotion, 1);
         }
         for (unsigned int i = 0; i < (unsigned int)mSounds.mSize; i++) {
             fn_800CB5C8(&mSounds[i], 15, 0);

@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
 #include "atn/RenderSetting_unk.h"
 #include "game/Em316LastLaser.h"
@@ -29,8 +30,6 @@ namespace atn {
 class EffectManager;
 }
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
-extern "C" int fn_80239D58(atn::EffectManager* mgr, void* owner, int id); // inferred: the effect is playing
 extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int arg); // inferred: stops the sound
 class BattleTask;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
@@ -47,7 +46,7 @@ extern "C" void fn_8008771C(void* group, const char* name, float* value, float m
                             void* arg);
 extern "C" void fn_80087E9C(void* group, const char* name, atn::Vector3* value, float min, float max, float step,
                             void* func, void* arg);
-extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
@@ -93,12 +92,12 @@ inline void LaserTrace::Reset_unk() {
     m04 = 0;
     m34 = 0;
     while (it != m28.end()) {
-        fn_80239DAC(lbl_8087F3C0, *it, 0, 0);
+        lbl_8087F3C0->fn_80239DAC(*it, 0, 0);
         delete *it;
         m28.erase(it);
     }
-    if (fn_80239D58(lbl_8087F3C0, this, 0) != 0) {
-        fn_80239DAC(lbl_8087F3C0, this, 0, 0);
+    if (lbl_8087F3C0->fn_80239D58(this, 0) != 0) {
+        lbl_8087F3C0->fn_80239DAC(this, 0, 0);
     }
     fn_800CB5C8(&m38, 0, 0);
 }
@@ -203,8 +202,8 @@ inline atn::Matrix3x4& MakeRotationZYX_unk(atn::Matrix3x4& m, const atn::Vector3
 // inferred: stops the sound of the trail when it is off and removes the points whose time is over
 inline void LaserTrace::Update_unk() {
     if (m04 == 0) {
-        if (fn_80239D58(lbl_8087F3C0, this, 0) != 0) {
-            fn_80239DAC(lbl_8087F3C0, this, 0, 0);
+        if (lbl_8087F3C0->fn_80239D58(this, 0) != 0) {
+            lbl_8087F3C0->fn_80239DAC(this, 0, 0);
         }
         fn_800CB5C8(&m38, 10, 0);
     }
@@ -212,7 +211,7 @@ inline void LaserTrace::Update_unk() {
     while (it != m28.end()) {
         (*it)->m4C--;
         if ((*it)->m4C <= 0) {
-            fn_80239DAC(lbl_8087F3C0, *it, 0, 0);
+            lbl_8087F3C0->fn_80239DAC(*it, 0, 0);
             delete *it;
             m28.erase(it);
         } else {
@@ -294,9 +293,9 @@ void Em316LastLaser::vf10() {
         if (m1538.m04 != 0) {
             m1538.Reset_unk();
         }
-        fn_80239DAC(lbl_8087F3C0, this, 1000, 0);
-        fn_80239DAC(lbl_8087F3C0, this, 0x65, 0);
-        fn_80239DAC(lbl_8087F3C0, this, 0x66, 0);
+        lbl_8087F3C0->fn_80239DAC(this, 1000, 0);
+        lbl_8087F3C0->fn_80239DAC(this, 0x65, 0);
+        lbl_8087F3C0->fn_80239DAC(this, 0x66, 0);
     } else if (m14B8 != 0) {
         m1530--;
         switch (m58C) {
@@ -311,7 +310,7 @@ void Em316LastLaser::vf10() {
             break;
         case 7:
             if (m14C0 >= 60) {
-                fn_80239DAC(lbl_8087F3C0, this, 0x65, 0);
+                lbl_8087F3C0->fn_80239DAC(this, 0x65, 0);
                 fn_8031D350();
             }
             break;
@@ -321,7 +320,7 @@ void Em316LastLaser::vf10() {
         case 9:
             if (m14C0 > 50) {
                 fn_8031D2BC();
-                fn_80239DAC(lbl_8087F3C0, this, 0x66, 0);
+                lbl_8087F3C0->fn_80239DAC(this, 0x66, 0);
             }
             break;
         default:
@@ -371,7 +370,7 @@ void Em316LastLaser::vf40(HitMsg_unk* hit) {
         atn::Vector3 erot;
         Color4f_unk color;
         SetState_unk(2);
-        fn_80239DAC(lbl_8087F3C0, this, 1000, 0);
+        lbl_8087F3C0->fn_80239DAC(this, 1000, 0);
         atn::Vector3 d(m6B8);
         PSVECNormalize(&d, &d);
         m14F0 = d * 2.0f;
@@ -384,7 +383,7 @@ void Em316LastLaser::vf40(HitMsg_unk* hit) {
         float dt = lbl_8087EFA8->m3A4;
         m14FC = 1.5f * (g * dt);
         fn_800EB7A0();
-        fn_80239DAC(lbl_8087F3C0, this, 0x65, 0);
+        lbl_8087F3C0->fn_80239DAC(this, 0x65, 0);
         fn_80232B7C(this, 0x66);
         erot.x = 0.0f;
         erot.y = 0.0f;
@@ -464,7 +463,7 @@ extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2
 // 0x76E); then back to the wait with a new delay
 void Em316LastLaser::fn_8031CA30() {
     if (m14C0 > 90) {
-        fn_80239DAC(lbl_8087F3C0, this, 0x65, 0);
+        lbl_8087F3C0->fn_80239DAC(this, 0x65, 0);
         SetState_unk(9);
         fn_80232B7C(this, 0x66);
         LastLaserEffect_unk(&m15A4, (atn::Model*)&mMotion);
@@ -507,9 +506,9 @@ void Em316LastLaser::fn_8031D2BC() {
     m590 = lbl_8087F048->fn_800F8548();
     m58C = 0;
     fn_8016E970(3);
-    fn_80239DAC(lbl_8087F3C0, this, 1000, 0);
-    fn_80239DAC(lbl_8087F3C0, this, 0x65, 0);
-    fn_80239DAC(lbl_8087F3C0, this, 0x66, 0);
+    lbl_8087F3C0->fn_80239DAC(this, 1000, 0);
+    lbl_8087F3C0->fn_80239DAC(this, 0x65, 0);
+    lbl_8087F3C0->fn_80239DAC(this, 0x66, 0);
 }
 
 // inferred: weak copies of other files called out of line by the functions over the inline budget below (as in
@@ -678,12 +677,12 @@ static inline void fn_8031E078(LaserTrace* t, const atn::Vector3& pos) {
 // laser turned or the segment is long enough; over the inline budget as the original
 void LaserTrace::fn_8031E8BC(const atn::Vector3& pos, const atn::Vector3& normal) {
     if (m04 == 0) {
-        if (fn_80239D58(fn_800F7FA0(), this, 0) != 0) {
-            fn_80239DAC(fn_800F7FA0(), this, 0, 0);
+        if ((fn_800F7FA0())->fn_80239D58(this, 0) != 0) {
+            (fn_800F7FA0())->fn_80239DAC(this, 0, 0);
         }
         return;
     }
-    if (fn_80239D58(fn_800F7FA0(), this, 0) == 0) {
+    if ((fn_800F7FA0())->fn_80239D58(this, 0) == 0) {
         fn_800F7FA8(fn_800F7FA0(), this, 0);
         fn_8023A680(fn_800F7FA0(), m0C, -1, 6, &m10, 0, 0, 0, 1.0f, 0, -1, 1);
     }

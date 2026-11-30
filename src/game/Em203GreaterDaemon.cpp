@@ -112,7 +112,6 @@ namespace atn {
 class EffectManager;
 }
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 // inferred: skill effect manager (class unknown, as in gmk/HealPoint.cpp)
 class SkillEffect;
@@ -183,7 +182,7 @@ inline BattleTask* fn_8013A194() {
 extern "C" inline void fn_801C0730(CharaTask* chara, int value) {
     chara->m560 = value;
 }
-extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 // inferred: weak copies 0x800F7FA0 and 0x800F7FA8 of another file (as in game/EnemyQuarkSecond.cpp)
 extern "C" inline atn::EffectManager* fn_800F7FA0() {
     return lbl_8087F3C0;
@@ -535,7 +534,7 @@ void Em203GreaterDaemon::vf10() {
                     m58C = 6;
                     fn_8016E970(3);
                     PlayMotion_unk(2, 1, 0, 1.0f);
-                    fn_80239DAC(lbl_8087F3C0, this, -2, 1);
+                    lbl_8087F3C0->fn_80239DAC(this, -2, 1);
                 }
                 break;
             }
@@ -600,14 +599,14 @@ void Em203GreaterDaemon::vf3C(HitMsg_unk* msg, int) {
                 m151C = atn::Vector3(0.0f, -80.0f, 0.0f);
                 m1528 = 0.0f;
                 m1974 = 0;
-                fn_80239DAC(lbl_8087F3C0, this, -2, 1);
+                lbl_8087F3C0->fn_80239DAC(this, -2, 1);
             }
         } else if (down == 0 && (mStatus.m0C & 4) == 4) {
             ResetState_unk();
             m58C = 19;
             fn_8016E970(3);
             PlayMotion_unk(0x37, 0, 0, 1.0f);
-            fn_80239DAC(lbl_8087F3C0, this, -2, 1);
+            lbl_8087F3C0->fn_80239DAC(this, -2, 1);
             mStatus.fn_80133130(4, 600, 0);
             m14C0 = 3;
             if (lbl_8087F430->fn_80370A78(0xE6) == 0) {
@@ -838,7 +837,7 @@ void Em203GreaterDaemon::fn_8028ADF4() {
         m14B0 = lbl_8087F8A0->mHead;
     }
     if (m1640 != prevMode || m14B0 != prev) {
-        fn_80239DAC(lbl_8087F3C0, m1674, 0, 0);
+        lbl_8087F3C0->fn_80239DAC(m1674, 0, 0);
         fn_802914F8();
         fn_8029207C();
     }
@@ -1091,7 +1090,7 @@ void Em203GreaterDaemon::fn_8028BFE0() {
             m58C = 6;
             fn_8016E970(3);
             PlayMotion_unk(2, 1, 0, 1.0f);
-            fn_80239DAC(lbl_8087F3C0, this, -2, 1);
+            lbl_8087F3C0->fn_80239DAC(this, -2, 1);
             mRot.y = (m1978 - mPos).GetNormalize().ToRotation_unk().y;
             GameScene* table = lbl_8087F430->m10D8;
             int index = ((GameScene*)table)->fn_803C1560(&m1530->mPos, fn_80179D44(), 0, 1, 1, -1.0f) - 1;
@@ -1130,7 +1129,7 @@ void Em203GreaterDaemon::fn_8028C834() {
         m58C = 6;
         fn_8016E970(3);
         PlayMotion_unk(2, 1, 0, 1.0f);
-        fn_80239DAC(lbl_8087F3C0, this, -2, 1);
+        lbl_8087F3C0->fn_80239DAC(this, -2, 1);
         }
     }
 }
@@ -1177,14 +1176,14 @@ void Em203GreaterDaemon::fn_8028CB38() {
             if (m154C == 0) {
                 m154C = 1;
                 m1548 = 0;
-                fn_80239DAC(fn_800F7FA0(), this, 1000, 1);
+                (fn_800F7FA0())->fn_80239DAC(this, 1000, 1);
                 fn_800F7FA8(fn_800F7FA0(), this, 1000);
                 fn_8023A680(fn_800F7FA0(), &m1568, -1, 5, &m1580, 0, 0, 0, 1.0f, 0, -1, 1);
             }
         } else if (m154C != 0) {
             m154C = 0;
             m1548 = 0;
-            fn_80239DAC(fn_800F7FA0(), this, 1000, 1);
+            (fn_800F7FA0())->fn_80239DAC(this, 1000, 1);
         }
         if (m154C != 0) {
             float t = (mMotion.GetMotionFrame(0) - 75.0f) / 75.0f;
@@ -1219,12 +1218,12 @@ void Em203GreaterDaemon::fn_8028CFE0() {
     }
     if (mMotion.mTracks[0].m08 > mMotion.fn_80097D7C(0) - 1.0f) {
         FaceCenter_unk();
-        fn_80239DAC(lbl_8087F3C0, this, 0, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 0, 1);
         ResetState_unk();
         m58C = 6;
         fn_8016E970(3);
         PlayMotion_unk(2, 1, 0, 1.0f);
-        fn_80239DAC(lbl_8087F3C0, this, -2, 1);
+        lbl_8087F3C0->fn_80239DAC(this, -2, 1);
         return;
     }
     if (mMotion.mTracks[0].m08 >= 10.0f && mMotion.mTracks[0].m08 < 11.0f) {
@@ -1245,7 +1244,7 @@ void Em203GreaterDaemon::fn_8028CFE0() {
     if (mMotion.mTracks[0].m08 >= 212.0f && mMotion.mTracks[0].m08 < 213.0f) {
         fn_8016E970(6);
         m560 = 30;
-        fn_80239DAC(lbl_8087F3C0, this, 0, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 0, 1);
         fn_80290AB4();
     }
     if (mMotion.mTracks[0].m08 <= 50.0f) {
@@ -1332,7 +1331,7 @@ void Em203GreaterDaemon::fn_8028D5C8() {
         m58C = 6;
         fn_8016E970(3);
         PlayMotion_unk(2, 1, 0, 1.0f);
-        fn_80239DAC(lbl_8087F3C0, this, -2, 1);
+        lbl_8087F3C0->fn_80239DAC(this, -2, 1);
     }
 }
 
@@ -1515,7 +1514,7 @@ void Em203GreaterDaemon::fn_8028EF20() {
         m58C = 6;
         fn_8016E970(3);
         PlayMotion_unk(2, 1, 0, 1.0f);
-        fn_80239DAC(lbl_8087F3C0, this, -2, 1);
+        lbl_8087F3C0->fn_80239DAC(this, -2, 1);
     }
     frame = mMotion.mTracks[0].m08;
     if (frame <= 20.0f) {
@@ -1549,14 +1548,14 @@ void Em203GreaterDaemon::fn_8028F1D0() {
         m58C = 6;
         fn_8016E970(3);
         PlayMotion_unk(2, 1, 0, 1.0f);
-        fn_80239DAC(lbl_8087F3C0, this, -2, 1);
+        lbl_8087F3C0->fn_80239DAC(this, -2, 1);
     }
     if (80.0f <= FrameOf_unk(mMotion) && FrameOf_unk(mMotion) < 150.0f) {
         mMotion.mTracks[0].m0C = 1.0f;
         if (m154C == 0) {
             m154C = 1;
             m1548 = 0;
-            fn_80239DAC(lbl_8087F3C0, this, 1000, 1);
+            lbl_8087F3C0->fn_80239DAC(this, 1000, 1);
             m15B4 = 0.0f;
             m15B0 = lbl_8087F8A0->mHead;
         }
@@ -1588,7 +1587,7 @@ void Em203GreaterDaemon::fn_8028F4AC() {
     m58C = 6;
     fn_8016E970(3);
     PlayMotion_unk(2, 1, 0, 1.0f);
-    fn_80239DAC(lbl_8087F3C0, this, -2, 1);
+    lbl_8087F3C0->fn_80239DAC(this, -2, 1);
 }
 
 // inferred: starts state 7 (takes off for the flight around the arena)

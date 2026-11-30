@@ -1,4 +1,5 @@
 #include "db/CharaIdTable_unk.h"
+#include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
 #include "game/Em301LShade.h"
 #include "macros.h"
@@ -68,9 +69,8 @@ extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
                             int arg8, int arg9, float scale);
-extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
 extern "C" int fn_8021A888(HitInfo_unk* hit);
 extern "C" SkillEffectManager* lbl_8087F9E8;
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
@@ -266,7 +266,7 @@ inline bool ShadeFree_unk(CharaTask* c) {
 inline void Em301LShade::StartAbsorb_unk(int kind) {
     m15E4 = kind;
     vf9C(1);
-    fn_80239DAC(lbl_8087F3C0, m15F0, 0, 1);
+    lbl_8087F3C0->fn_80239DAC(m15F0, 0, 1);
     fn_80232B7C(m15F0, 0);
     PlayEffectD_unk(&m15F0[m15E4], (atn::Model*)&mMotion);
     m15EC = 300;
@@ -520,7 +520,7 @@ void Em301LShade::vf10() {
         m15EC--;
         m15EC = m15EC < m15E8 ? m15EC : m15E8;
         if (m15E8 <= 0) {
-            fn_80239DAC(lbl_8087F3C0, &m15F0[m15E4], 0, 1);
+            lbl_8087F3C0->fn_80239DAC(&m15F0[m15E4], 0, 1);
             vf98();
         }
         if (m15EC <= 0) {
@@ -1083,7 +1083,7 @@ int Em301LShade::fn_802D404C() {
 void Em301LShade::fn_802D4238() {
     if (m14E8 == 30) {
         vf9C(1);
-        fn_80239DAC(lbl_8087F3C0, m15F0, 0, 1);
+        lbl_8087F3C0->fn_80239DAC(m15F0, 0, 1);
         for (int i = 0; i < 32; i++) {
             SkillEffect* bullet = lbl_8087F9E8->GetBullet_unk(i);
             if (bullet->IsActive_unk() && (bullet->m08 == 0 || bullet->m08->mType != 2)) {
@@ -1174,7 +1174,7 @@ void Em301LShade::fn_802D4628() {
         }
     }
     if (m14E8 > 100) {
-        fn_80239DAC(lbl_8087F3C0, this, 12, 0);
+        lbl_8087F3C0->fn_80239DAC(this, 12, 0);
         DamageResult_unk damage;
         damage.mType = 1;
         int total = 0;

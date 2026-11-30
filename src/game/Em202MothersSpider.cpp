@@ -1,4 +1,5 @@
 #include "game/Em202MothersSpider.h"
+#include "atn/EffectManager.h"
 #include "atn/Csv.h"
 #include "game/CharaStatus.h"
 #include "chr/ControlBase.h"
@@ -43,8 +44,7 @@ namespace atn {
 class EffectManager;
 }
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
-extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
@@ -554,7 +554,7 @@ void Em202MothersSpider::vf14C() {
     r.z = 0.0f;
     m18F0 = 0;
     mRot = r;
-    fn_80239DAC(lbl_8087F3C0, &m1538[0], 103, 1);
+    lbl_8087F3C0->fn_80239DAC(&m1538[0], 103, 1);
     atn::Vector3 off = d * 45.0f;
     m18EC->mPos = mPos + off;
     atn::Vector3 r2 = off.ToRotation_unk();
@@ -655,7 +655,7 @@ void Em202MothersSpider::vf184() {
         if (m19A0 >= 5) {
             m14D8++;
             m19A0 = 0;
-            fn_80239DAC(lbl_8087F3C0, this, 100, 1);
+            lbl_8087F3C0->fn_80239DAC(this, 100, 1);
             fn_800CB5C8(&m19C0, 0, 0);
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;

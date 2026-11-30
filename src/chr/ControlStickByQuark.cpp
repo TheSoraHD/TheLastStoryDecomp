@@ -2,6 +2,7 @@
 // 0x8077DE00-0x8077ED00, RTTI names in .data). The classes are declared in .dol order in
 // chr/ControlStickByQuark.h (their implicit destructors are emitted at the end of the file).
 #include "db/CharaIdTable_unk.h"
+#include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
 #include "chr/ControlStickByQuark.h"
 #include "game/PopupTask.h"
@@ -122,7 +123,6 @@ class EffectManager;
 }
 #include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
 extern "C" atn::EfpFile* fn_800EFBC4(int id); // inferred: battle effect of row `id`
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
@@ -2050,7 +2050,7 @@ boost::function<void()> ControlStickZanGurgCliff::vf10() const {
 
 ControlReflectLaser::~ControlReflectLaser() {
     if (lbl_8087F3C0) {
-        fn_80239DAC(lbl_8087F3C0, this, -2, 0);
+        lbl_8087F3C0->fn_80239DAC(this, -2, 0);
     }
 }
 

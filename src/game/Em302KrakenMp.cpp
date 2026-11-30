@@ -1,4 +1,5 @@
 #include "db/CharaIdTable_unk.h"
+#include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
 #include "game/Em302KrakenMp.h"
 #include "game/GameTask.h"
@@ -46,8 +47,7 @@ extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
                             int arg8, int arg9, float scale);
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
-extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 // inferred: multiplayer session (lbl_8087F610, as in game/Em305VampireMp.cpp)
 namespace MP {
 struct Manager2; // MP/Manager2.h
@@ -475,8 +475,8 @@ void Em302KrakenMp::vf14() {
 void Em302KrakenMp::vfFC() {
     Reset_unk();
     fn_800CB5C8(&m1560, 0, 0);
-    fn_80239DAC(lbl_8087F3C0, this, 100, 1);
-    fn_80239DAC(lbl_8087F3C0, this, 101, 1);
+    lbl_8087F3C0->fn_80239DAC(this, 100, 1);
+    lbl_8087F3C0->fn_80239DAC(this, 101, 1);
 }
 
 void Em302KrakenMp::vf100(int state) {
@@ -507,8 +507,8 @@ void Em302KrakenMp::vf100(int state) {
     default:
         Reset_unk();
         fn_800CB5C8(&m1560, 0, 0);
-        fn_80239DAC(lbl_8087F3C0, this, 100, 1);
-        fn_80239DAC(lbl_8087F3C0, this, 101, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 100, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 101, 1);
         break;
     }
 }
@@ -526,8 +526,8 @@ void Em302KrakenMp::vf104() {
                 m151C = 1;
                 Reset_unk();
                 fn_800CB5C8(&m1560, 0, 0);
-                fn_80239DAC(lbl_8087F3C0, this, 100, 1);
-                fn_80239DAC(lbl_8087F3C0, this, 101, 1);
+                lbl_8087F3C0->fn_80239DAC(this, 100, 1);
+                lbl_8087F3C0->fn_80239DAC(this, 101, 1);
             }
         } else if (m58C == 2) {
             vfEC();
@@ -543,8 +543,8 @@ void Em302KrakenMp::vf104() {
             if (frame >= mMotion.fn_80097D7C(0)) {
                 Reset_unk();
                 fn_800CB5C8(&m1560, 0, 0);
-                fn_80239DAC(lbl_8087F3C0, this, 100, 1);
-                fn_80239DAC(lbl_8087F3C0, this, 101, 1);
+                lbl_8087F3C0->fn_80239DAC(this, 100, 1);
+                lbl_8087F3C0->fn_80239DAC(this, 101, 1);
             }
             break;
         }
@@ -554,8 +554,8 @@ void Em302KrakenMp::vf104() {
                 m151C = 1;
                 Reset_unk();
                 fn_800CB5C8(&m1560, 0, 0);
-                fn_80239DAC(lbl_8087F3C0, this, 100, 1);
-                fn_80239DAC(lbl_8087F3C0, this, 101, 1);
+                lbl_8087F3C0->fn_80239DAC(this, 100, 1);
+                lbl_8087F3C0->fn_80239DAC(this, 101, 1);
             }
             break;
         case 8:
@@ -865,8 +865,8 @@ void Em302KrakenMp::fn_802E094C() {
     if (m14E8 > 120) {
         Reset_unk();
         fn_800CB5C8(&m1560, 0, 0);
-        fn_80239DAC(lbl_8087F3C0, this, 100, 1);
-        fn_80239DAC(lbl_8087F3C0, this, 101, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 100, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 101, 1);
     }
     if (m14E8 == 15) {
         m1504 = mC58.mC4->mPos;
@@ -886,7 +886,7 @@ void Em302KrakenMp::fn_802E094C() {
         PlayEffectAt_unk(this, 500, &m152C, m1504, 1.0f);
     }
     if (m14E8 == 30) {
-        fn_80239DAC(lbl_8087F3C0, this, 500, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 500, 1);
     }
     if (m14E8 == 65) {
         atn::Vector3 pos = m1504 + sOffset_unk;
@@ -902,8 +902,8 @@ void Em302KrakenMp::fn_802E0C60() {
     if (frame >= mMotion.fn_80097D7C(0) && m14E8 > 180) {
         Reset_unk();
         fn_800CB5C8(&m1560, 0, 0);
-        fn_80239DAC(lbl_8087F3C0, this, 100, 1);
-        fn_80239DAC(lbl_8087F3C0, this, 101, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 100, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 101, 1);
     }
     if (m14E8 == 20) {
         GameTask* field = lbl_8087F430;
@@ -942,13 +942,13 @@ void Em302KrakenMp::fn_802E0EC8() {
             m153C = 1;
             Reset_unk();
             fn_800CB5C8(&m1560, 0, 0);
-            fn_80239DAC(lbl_8087F3C0, this, 100, 1);
-            fn_80239DAC(lbl_8087F3C0, this, 101, 1);
+            lbl_8087F3C0->fn_80239DAC(this, 100, 1);
+            lbl_8087F3C0->fn_80239DAC(this, 101, 1);
         }
     } else if (m14E8 > 45) {
         fn_800CB5C8(&m1560, 0, 0);
-        fn_80239DAC(lbl_8087F3C0, this, 100, 1);
-        fn_80239DAC(lbl_8087F3C0, this, 101, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 100, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 101, 1);
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         mMotion.mTracks[0].m0C = 1.0f;
@@ -1050,7 +1050,7 @@ void Em302KrakenMp::fn_802E1624() {
     mMotion.fn_80097C08(0, 0x147, 0, 0, 1, 0.0f, 0.1f);
     fn_800C344C("SE_EM302_012", &m614, 0, -1, 1.0f);
     fn_800CB5C8(&m1560, 0, 0);
-    fn_80239DAC(lbl_8087F3C0, this, 100, 1);
+    lbl_8087F3C0->fn_80239DAC(this, 100, 1);
     fn_80232B7C(0, 0);
     PlayEffect_unk(&m1570, (atn::Model*)&mMotion);
     m1554 = 1;
@@ -1084,8 +1084,8 @@ void Em302KrakenMp::fn_802E177C() {
     fn_80232B7C(0, 0);
     PlayEffect_unk(&m15CC, (atn::Model*)&mMotion);
     fn_800CB5C8(&m1560, 0, 0);
-    fn_80239DAC(lbl_8087F3C0, this, 100, 1);
-    fn_80239DAC(lbl_8087F3C0, this, 101, 1);
+    lbl_8087F3C0->fn_80239DAC(this, 100, 1);
+    lbl_8087F3C0->fn_80239DAC(this, 101, 1);
     if (lbl_8087F430 != 0 && lbl_8087F430->fn_80375184() != 0 && mType == 2) {
         lbl_8087F048->fn_801092C8(6, this, 0, 0);
     }

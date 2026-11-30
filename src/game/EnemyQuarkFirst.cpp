@@ -1,4 +1,5 @@
 #include "atn/RenderSetting_unk.h"
+#include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
 #include "math/VecAssign_unk.h"
 #include "game/SkillEffectManager.h"
@@ -329,7 +330,6 @@ namespace atn {
 class EffectManager;
 }
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
 
 #include "game/HitParam_unk.h"
 extern "C" HitParam_unk lbl_807C6B90; // inferred: default parameters
@@ -352,7 +352,7 @@ extern "C" void fn_8003EA3C(QuarkDamage_unk* result, HitInfo_unk* data, CharaTas
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
                             int arg8, int arg9, float scale);
-extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 
 // inferred: turns towards m14E4 by `rate` of the difference (inlined in the states); name invented
 inline void EnemyQuarkFirst::TurnTo_unk(float rate) {
@@ -618,7 +618,7 @@ void EnemyQuarkFirst::vf104() {
     case 8:
         if (mFlag31) {
             if (m58C == 10) {
-                fn_80239DAC(lbl_8087F3C0, this, 0, 1);
+                lbl_8087F3C0->fn_80239DAC(this, 0, 1);
             }
             vf100(6);
             fn_8016E970(2);
@@ -638,7 +638,7 @@ void EnemyQuarkFirst::vf104() {
     case 10:
         if (mFlag31) {
             if (m58C == 10) {
-                fn_80239DAC(lbl_8087F3C0, this, 0, 1);
+                lbl_8087F3C0->fn_80239DAC(this, 0, 1);
             }
             vf100(m1578);
         }
@@ -663,7 +663,6 @@ void EnemyQuarkFirst::vf104() {
     }
 }
 
-extern "C" void fn_8023A108(atn::EffectManager* mgr, atn::EfpFile* efp, int id, int arg); // inferred: effect fade
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: plays a sound
 
 // inferred: the counter attack reaches m14E4 (name invented)
@@ -744,7 +743,7 @@ void EnemyQuarkFirst::vf108() {
                 mFlag31 = 1;
             }
             if (m14C0 == m150C - 20 && m58C == 10) {
-                fn_80239DAC(lbl_8087F3C0, this, 0, 1);
+                lbl_8087F3C0->fn_80239DAC(this, 0, 1);
             }
             break;
         }
@@ -848,7 +847,7 @@ void EnemyQuarkFirst::vf108() {
                     color.b = 1.0f;
                     color.a = 1.0f;
                     fn_8023A8B4(lbl_8087F3C0, &m1534, &mMotion, 0, pos, rot2, color, -1, -1, 1, 1.0f);
-                    fn_8023A108(lbl_8087F3C0, &m1534, 0, 10);
+                    lbl_8087F3C0->fn_8023A108(&m1534, 0, 10);
                     fn_800C31F4("SE_DG040_105", 0, -1, 1.0f);
                     CharaTask* head = lbl_8087F8A0->mHead;
                     BattleTask* mgr = lbl_8087F048;
@@ -867,7 +866,7 @@ void EnemyQuarkFirst::vf108() {
             } else if (m14BC == 1) {
                 if (mMotion.mTracks[0].m08 >= 60.0f) {
                     fn_8016E4C4(0);
-                    fn_80239DAC(lbl_8087F3C0, &m1534, 0, 0);
+                    lbl_8087F3C0->fn_80239DAC(&m1534, 0, 0);
                     ((GameTask*)lbl_8087F430)->fn_80370BD0(60, 5, -100.0f);
                     m14BC++;
                 }

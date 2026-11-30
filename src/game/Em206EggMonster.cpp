@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
 #include "atn/Color4f_unk.h"
 #include "game/GameCamera.h"
@@ -55,14 +56,13 @@ namespace atn {
 class EffectManager;
 }
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 extern "C" void fn_8023A680(atn::EffectManager* mgr, atn::EffFile* eff, int a, int b, const atn::Matrix3x4* mtx, int c,
                             int d, int e, int f, int g, int h, float scale); // inferred: effect on a matrix
 
 #include "math/Color4f_unk.h"
 
 extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: skill data
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
                             int arg8, int arg9, float scale);
@@ -144,7 +144,7 @@ inline void Em206EggMonster::EndAction_unk() {
     m590 = lbl_8087F048->fn_800F8548();
     m58C = 0;
     fn_8016E970(3);
-    fn_80239DAC(lbl_8087F3C0, this, 1000, 0);
+    lbl_8087F3C0->fn_80239DAC(this, 1000, 0);
 }
 
 // inferred: node position (as in game/Em403WarLion.cpp; name invented)
@@ -307,14 +307,14 @@ void Em206EggMonster::vf10() {
                 m590 = lbl_8087F048->fn_800F8548();
                 m58C = 0;
                 fn_8016E970(3);
-                fn_80239DAC(lbl_8087F3C0, this, 1000, 0);
+                lbl_8087F3C0->fn_80239DAC(this, 1000, 0);
             } else if ((frame = mMotion.mTracks[0].m08, 90.0f <= frame) && frame <= 95.0f) {
                 m14C4 = m1528->mColli.m3C;
             } else if (mMotion.mTracks[0].m08 >= 102.1f && mMotion.mTracks[0].m08 <= 103.0f) {
                 m14D0 = 1;
                 atn::Vector3 target = m14C4;
                 CharaTask* t = m1528;
-                fn_80239DAC(lbl_8087F3C0, this, 0x65, 1);
+                lbl_8087F3C0->fn_80239DAC(this, 0x65, 1);
                 m14D4 = 0;
                 m14D8 = 150;
                 atn::Vector3 hand = GetNodePos_unk(mMotion.GetNodeMtx_unk("righthand"));
@@ -344,7 +344,7 @@ void Em206EggMonster::vf10() {
                 m590 = lbl_8087F048->fn_800F8548();
                 m58C = 0;
                 fn_8016E970(3);
-                fn_80239DAC(lbl_8087F3C0, this, 1000, 0);
+                lbl_8087F3C0->fn_80239DAC(this, 1000, 0);
             } else if (mMotion.mTracks[0].m08 >= 55.1f && mMotion.mTracks[0].m08 <= 56.0f) {
                 fn_802C653C();
                 if (lbl_8087F430->fn_80370A78(0xF8) == 0) {
@@ -366,7 +366,7 @@ void Em206EggMonster::vf10() {
                 m590 = lbl_8087F048->fn_800F8548();
                 m58C = 0;
                 fn_8016E970(3);
-                fn_80239DAC(lbl_8087F3C0, this, 1000, 0);
+                lbl_8087F3C0->fn_80239DAC(this, 1000, 0);
             }
             break;
         }
@@ -377,7 +377,7 @@ void Em206EggMonster::vf10() {
                 m590 = lbl_8087F048->fn_800F8548();
                 m58C = 0;
                 fn_8016E970(3);
-                fn_80239DAC(lbl_8087F3C0, this, 1000, 0);
+                lbl_8087F3C0->fn_80239DAC(this, 1000, 0);
             }
             break;
         }
@@ -388,7 +388,7 @@ void Em206EggMonster::vf10() {
                 m590 = lbl_8087F048->fn_800F8548();
                 m58C = 0;
                 fn_8016E970(3);
-                fn_80239DAC(lbl_8087F3C0, this, 1000, 0);
+                lbl_8087F3C0->fn_80239DAC(this, 1000, 0);
             }
             break;
         }
@@ -462,7 +462,7 @@ void Em206EggMonster::vf10() {
     fn_802C6DF4();
     if (fn_802C69BC() != 0 && m1594 != 2) {
         m16BC = 0;
-        fn_80239DAC(lbl_8087F3C0, this, 200, 0);
+        lbl_8087F3C0->fn_80239DAC(this, 200, 0);
         m1594 = 2;
         lbl_8087F430->fn_80370AE4(0xFA, 1);
         m58C = 0;
@@ -1076,7 +1076,7 @@ void Em206EggMonster::fn_802C4B70() {
     mMotion.fn_80097C08(0, 0x2E, 0, 0, 1, 0.0f, 0.025f);
     m15B4 = 1;
     m16BC = 0;
-    fn_80239DAC(lbl_8087F3C0, this, 200, 0);
+    lbl_8087F3C0->fn_80239DAC(this, 200, 0);
     fn_80232B7C(0, 0);
     PlayEffectM_unk(lbl_8087F3C0, &m16A4, &mMotion);
     GameTask* field = lbl_8087F430;
@@ -1361,7 +1361,7 @@ void Em206EggMonster::fn_802C6DF4() {
         field->mCamera.mShake.mWidth = 1.5f;
         field->mCamera.mShake.mHeight = 1.5f;
         m14D0 = 0;
-        fn_80239DAC(lbl_8087F3C0, this, 0x65, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 0x65, 1);
         m14D4 = 0;
         return;
     }

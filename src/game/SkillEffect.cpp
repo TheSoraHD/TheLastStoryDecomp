@@ -12,14 +12,13 @@
 // (0x80888178-0x808881C0) repeats 0.0f, which SkillEffectManager.cpp also uses (0x808881FC).
 
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" int fn_80239D58(atn::EffectManager* mgr, void* owner, int id); // inferred: the effect is playing
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const MapColor_unk& color, int arg7,
                             int arg8, int arg9, float scale);
 extern "C" void fn_8023A680(atn::EffectManager* mgr, atn::EffFile* res, int arg2, int arg3, atn::Model* model,
                             const atn::Vector3* pos, int arg6, const MapColor_unk* color, int arg8, int arg9,
                             int arg10, float scale);
-extern "C" void fn_80232B7C(void* owner, int id); // inferred: names the next effect of `owner`
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: names the next effect of `owner`
 extern "C" atn::EfpFile* fn_800EFC64(int id);     // inferred: efp of a skill (game/BattleEfp_unk.cpp)
 extern "C" atn::Vector3 lbl_807C7030;             // inferred: zero vector
 extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int arg); // inferred: stops the sound
@@ -38,7 +37,6 @@ extern "C" float PSVECSquareMag(const atn::Vector3* v);
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" double cos(double x);
 extern "C" GameTask* lbl_8087F430; // inferred: field task
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
 
 SkillEffect::SkillEffect() : m00(3), m04(0), m08(0), m10(0.0f, 0.0f, 0.0f), m1C(0.0f, 0.0f, 0.0f), m28(1.0f), m60(0),
       m7C(0) {
@@ -144,7 +142,7 @@ void SkillEffect::fn_805991E0() {
     if (mCallback) {
         mCallback(this);
     }
-    fn_80239DAC(lbl_8087F3C0, this, m04->mId, 1);
+    lbl_8087F3C0->fn_80239DAC(this, m04->mId, 1);
     fn_800CB5C8(&m64, 30, 0);
     fn_8059A1FC(0);
     m00 = 3;
@@ -351,7 +349,7 @@ void SkillEffect::fn_8059A0B4(atn::EffFile* eff) {
     }
     lbl_8087F3C0->mSystem.mReplaying = 1;
     lbl_8087F3C0->mSystem.mLayer = 5;
-    if (!fn_80239D58(lbl_8087F3C0, &m2C, 1)) {
+    if (!lbl_8087F3C0->fn_80239D58(&m2C, 1)) {
         atn::Vector3 offset(0.0f, 5.0f, 0.0f);
         MapColor_unk light = MapManager::instance_->fn_80491DF8(atn::Sphere(m2C.GetTrans_unk(), 2.0f));
         fn_80232B7C(&m2C, 1);
@@ -366,7 +364,7 @@ void SkillEffect::fn_8059A0B4(atn::EffFile* eff) {
 void SkillEffect::fn_8059A1FC(int keep) {
     if (m7C) {
         lbl_8087F3C0->mSystem.mReplaying = 1;
-        fn_80239DAC(lbl_8087F3C0, &m2C, 1, !keep);
+        lbl_8087F3C0->fn_80239DAC(&m2C, 1, !keep);
         lbl_8087F3C0->mSystem.mReplaying = 0;
         m7C = 0;
     }

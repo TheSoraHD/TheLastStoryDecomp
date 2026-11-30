@@ -1,4 +1,5 @@
 #include "atn/SoundManager.h"
+#include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
 #include "game/GameTask.h"
 #include "gmk/FlamingArrow.h"
@@ -25,12 +26,10 @@ extern "C" float fn_802F0998(void* settings); ColliManager_unk* fn_801404F8();
 extern "C" int fn_801A03F4(atn::ColliBase* obj); // inferred: the hit object is a character (chr/ControlStickByQuark.cpp)
 extern "C" float fn_801A03E8(const atn::Vector3* a, const atn::Vector3* b); // inferred: dot product
 // inferred: effect manager (class unknown)
-struct ArrowEffectMgr_unk;
-extern "C" ArrowEffectMgr_unk* fn_800F7FA0();
-extern "C" void fn_80239DAC(ArrowEffectMgr_unk* mgr, void* owner, int id, int arg); // inferred: stops an effect
-extern "C" void fn_800F7FA8(ArrowEffectMgr_unk* mgr, void* owner, int id);
-extern "C" void fn_8026607C(ArrowEffectMgr_unk* mgr, atn::EfpFile* efp, void* owner, int arg);
-extern "C" void fn_80276AE4(ArrowEffectMgr_unk* mgr, atn::EfpFile* efp, void* model, const atn::Vector3* pos,
+extern "C" atn::EffectManager* fn_800F7FA0();
+extern "C" void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int id);
+extern "C" void fn_8026607C(atn::EffectManager* mgr, atn::EfpFile* efp, void* owner, int arg);
+extern "C" void fn_80276AE4(atn::EffectManager* mgr, atn::EfpFile* efp, void* model, const atn::Vector3* pos,
                             const atn::Vector3* rot, int arg5, int arg6, int arg7, float scale);
 // inferred: sounds
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
@@ -252,7 +251,7 @@ void FlamingArrow::vf10() {
                         kind = 0;
                     }
                 }
-                fn_80239DAC(fn_800F7FA0(), &mArrows[i].mModel, 0, 1);
+                (fn_800F7FA0())->fn_80239DAC(&mArrows[i].mModel, 0, 1);
                 fn_800F7FA8(fn_800F7FA0(), &mArrows[i].mModel, 1);
                 fn_8026607C(fn_800F7FA0(), &mEfpBurnout[kind], &mArrows[i].mModel, 1);
                 fn_800F7FA8(fn_800F7FA0(), &mArrows[i].mModel, 2);
@@ -275,7 +274,7 @@ void FlamingArrow::vf10() {
             mArrows[i].mModel.CalcMatrixStack(atn::ModelNodeCallback_unk(0));
             float length = mArrows[i].mModel.fn_80097D7C(0);
             if (mArrows[i].mModel.GetMotionFrame(0) >= length) {
-                fn_80239DAC(fn_800F7FA0(), &mArrows[i].mModel, 1, 1);
+                (fn_800F7FA0())->fn_80239DAC(&mArrows[i].mModel, 1, 1);
                 mArrows[i].mState = 3;
             }
         } else if (mArrows[i].mState == 3) {

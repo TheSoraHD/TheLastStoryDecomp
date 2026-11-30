@@ -14,14 +14,13 @@ extern "C" int rand();
 extern "C" double cos(double x);
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
 extern "C" void fn_8023A680(atn::EffectManager* mgr, atn::EffFile* res, int arg2, int arg3, const void* mtx,
                             const atn::Vector3* pos, const atn::Vector3* rot, const EffectColor_unk* color,
                             int arg8, int arg9, int arg10, float scale); // inferred: plays an effect
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const EffectColor_unk& color, int arg7,
                             int arg8, int arg9, float scale);
-extern "C" void fn_80232B7C(void* owner, int arg);
+extern "C" void fn_80232B7C(const void* owner, int group);
 // inferred: bullets (as in gmk/LandMine.cpp)
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 // inferred: field (lbl_8087F430); the event flags are read with fn_80370A78 and written with fn_80370AE4
@@ -135,13 +134,13 @@ void Np131LivingArmor::vf10() {
             EffectColor_unk color;
             color.r = color.g = color.b = LerpF_unk(sFadeColorFrom, sFadeColorTo, m14E8 / 60.0f);
             color.a = LerpF_unk(sFadeAlphaFrom, sFadeAlphaTo, m14E8 / 60.0f);
-            lbl_8087F3C0->fn_8023A184((unsigned int)&m14B8, 0, &color);
+            lbl_8087F3C0->fn_8023A184(&m14B8, 0, &color);
             fn_80145334();
             fn_8014C540();
             if (m14E8 > 60) {
                 atn::Vector3 pos(mPos);
                 pos.y += 8.0f;
-                fn_80239DAC(lbl_8087F3C0, &m14B8, 0, 1);
+                lbl_8087F3C0->fn_80239DAC(&m14B8, 0, 1);
                 BattleTask* mgr = lbl_8087F048;
                 mgr->fn_800FAB80(this, fn_80219E6C(0x7F1), mgr->fn_800F8548(), &mPos, &mRot, 0, 30, -1, -1, 0.0f,
                             1.0f);
@@ -237,7 +236,7 @@ void Np131LivingArmor::fn_80546B84() {
         d.y = 0.0f;
     }
     if (d.Length_unk() < 4.0f) {
-        fn_80239DAC(lbl_8087F3C0, &m14B8, 0, 1);
+        lbl_8087F3C0->fn_80239DAC(&m14B8, 0, 1);
         m14DC->vf70(1);
         mPos = m14DC->m6C;
         mRot = m14DC->m78;

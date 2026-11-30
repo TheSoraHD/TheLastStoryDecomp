@@ -1,4 +1,5 @@
 #include "atn/Task.h"
+#include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
 #include "atn/RenderSetting_unk.h"
 #include "game/Em003LesserDaemon.h"
@@ -43,14 +44,13 @@ extern "C" double cos(double x);
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 
-extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0
 namespace atn {
 class EffectManager;
 }
 #include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 // inferred: starts an effect resource at a position (argument layout of this unit; see game/Em301LShade.cpp)
 extern "C" void fn_8023A680(atn::EffectManager* mgr, void* res, int a, int b, void* mtx, const atn::Vector3* pos,
@@ -530,7 +530,7 @@ void Em003LesserDaemon::vf10() {
             fn_8016E970(3);
         } else {
             if (m1624 != 0) {
-                fn_80239DAC(lbl_8087F3C0, &m1504, 0, 0);
+                lbl_8087F3C0->fn_80239DAC(&m1504, 0, 0);
                 fn_80232B7C(&m1504, 0);
                 PlayEffectAM_unk(lbl_8087F3C0, &m1504, &mMotion);
             }
@@ -735,7 +735,7 @@ void Em003LesserDaemon::vf3C(HitMsg_unk* msg, int) {
         if (m1624 <= 0) {
             m1624 = 0;
             m6D0.PushBack_unk(CharaPair8_unk(msg->m34, msg->m38));
-            fn_80239DAC(lbl_8087F3C0, &m1504, 0, 0);
+            lbl_8087F3C0->fn_80239DAC(&m1504, 0, 0);
             fn_80232B7C(0, 0);
             PlayEffectA_unk(&m1540, &mMotion);
             fn_800C344C("SE_SP007_003", &mPos, 0, -1, 1.0f);
@@ -1458,7 +1458,7 @@ void Em003LesserDaemon::fn_8024FCDC() {
     fn_80178A6C();
     fn_8015495C(0, 1, 1, 1);
     fn_8016DA4C();
-    fn_80239DAC(lbl_8087F3C0, &m1504, 0, 0);
+    lbl_8087F3C0->fn_80239DAC(&m1504, 0, 0);
     fn_800EB7A0();
     for (unsigned int i = 0; i < mLinks.mSize; i++) {
         if (mLinks.mData[i]->m58C != 2) {
@@ -1482,7 +1482,7 @@ void Em003LesserDaemon::fn_8024FE18(int arg) {
     fn_80178A6C();
     fn_8015495C(0, 1, 1, 1);
     fn_8016DA4C();
-    fn_80239DAC(lbl_8087F3C0, &m1504, 0, 0);
+    lbl_8087F3C0->fn_80239DAC(&m1504, 0, 0);
     if (arg != 0) {
         m590 = lbl_8087F048->fn_800F8548();
         atn::Vector3 pos = mPos;

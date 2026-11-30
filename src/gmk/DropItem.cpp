@@ -38,9 +38,7 @@ extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const float* color, int arg7, int arg8,
                             int arg9, float scale);
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
-extern "C" int fn_80239D58(atn::EffectManager* mgr, void* owner, int id); // inferred: the effect is playing
-extern "C" void fn_80232B7C(void* owner, int arg);
+extern "C" void fn_80232B7C(const void* owner, int group);
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager (bullet pool)
 // inferred: segment and capsule of the touch test (names invented)
 struct DropSegment_unk {
@@ -319,14 +317,14 @@ void DropItem::vf10() {
             show = true;
         }
         if (show) {
-            if (fn_80239D58(lbl_8087F3C0, this, 0) == 0) {
+            if (lbl_8087F3C0->fn_80239D58(this, 0) == 0) {
                 lbl_8087F3C0->mSystem.mLayer = 1;
                 fn_80232B7C(this, 0);
                 fn_8023A8B4(lbl_8087F3C0, &mEfp[m168], 0, 0, m6C, lbl_807C7030, mColor, -1, -1, 1, 1.0f);
                 lbl_8087F3C0->mSystem.mLayer = 0;
             }
-        } else if (fn_80239D58(lbl_8087F3C0, this, 0) != 0) {
-            fn_80239DAC(lbl_8087F3C0, this, 0, 0);
+        } else if (lbl_8087F3C0->fn_80239D58(this, 0) != 0) {
+            lbl_8087F3C0->fn_80239DAC(this, 0, 0);
         }
         break;
     }
@@ -339,8 +337,8 @@ void DropItem::vf10() {
         }
         break;
     case 6:
-        if (fn_80239D58(lbl_8087F3C0, this, 0) == 0) {
-            fn_80239DAC(lbl_8087F3C0, this, 0, 0);
+        if (lbl_8087F3C0->fn_80239D58(this, 0) == 0) {
+            lbl_8087F3C0->fn_80239DAC(this, 0, 0);
             if (m2A0 == -1 || lbl_8087F610 == 0) {
                 mFlags |= 4;
             } else {
@@ -615,7 +613,7 @@ int DropItem::vf40(GimmickMsg_unk* msg) {
             mAlpha = 0.0f;
             // inferred: address of a temporary (accepted by MWCC); a named local changes the stack slots
             mSlot.fn_8044E418(&(m6C + m184), 25, 25, mData, mCount, m17C, m154);
-            if (fn_80239D58(lbl_8087F3C0, this, 0) == 0) {
+            if (lbl_8087F3C0->fn_80239D58(this, 0) == 0) {
                 lbl_8087F3C0->mSystem.mLayer = 1;
                 fn_80232B7C(this, 0);
                 atn::EfpFile* efp = &mEfp[m168];
@@ -632,8 +630,8 @@ int DropItem::vf40(GimmickMsg_unk* msg) {
     case 5:
         m54 = msg->mType;
         mAlpha = 0.0f;
-        if (fn_80239D58(lbl_8087F3C0, this, 0) != 0) {
-            fn_80239DAC(lbl_8087F3C0, this, 0, 0);
+        if (lbl_8087F3C0->fn_80239D58(this, 0) != 0) {
+            lbl_8087F3C0->fn_80239DAC(this, 0, 0);
         }
         if (msg->m0C == 1) {
             mSlot.mFlag26 = 0;
@@ -643,8 +641,8 @@ int DropItem::vf40(GimmickMsg_unk* msg) {
         }
         break;
     case 6:
-        if (fn_80239D58(lbl_8087F3C0, this, 0) != 0) {
-            fn_80239DAC(lbl_8087F3C0, this, 0, 0);
+        if (lbl_8087F3C0->fn_80239D58(this, 0) != 0) {
+            lbl_8087F3C0->fn_80239DAC(this, 0, 0);
         }
         mAlpha = 0.0f;
         m54 = msg->mType;
@@ -675,7 +673,7 @@ void DropItem::fn_8040B200() {
     }
     PlayerTask* player = lbl_8087F8A0 != 0 ? lbl_8087F8A0->mHead : 0;
     WeaponParamEntry_unk* weapon = fn_80206C50(mData->mId);
-    fn_80239DAC(lbl_8087F3C0, this, 0, 0);
+    lbl_8087F3C0->fn_80239DAC(this, 0, 0);
     fn_800C31F4(sGetSound, 0, -1, 1.0f);
     fn_80232B7C(this, 1);
     fn_8023A8B4(lbl_8087F3C0, &mEfpGet, 0, 0, m6C, lbl_807C7030, mColor, -1, -1, 1, 1.0f);

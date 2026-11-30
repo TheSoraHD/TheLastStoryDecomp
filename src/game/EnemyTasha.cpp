@@ -37,8 +37,7 @@ extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
                             int arg8, int arg9, float scale);
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
-extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 BattleTask* fn_8013A194();
 // inferred: skill effect manager (lbl_8087F9E8; weak copy 0x80356FFC is its accessor)
@@ -171,13 +170,13 @@ void EnemyTasha::fn_80355DD8(const char* text, int length) {
 inline void EnemyTasha::StopEffect_unk() {
     switch (m58C) {
     case 11:
-        fn_80239DAC(lbl_8087F3C0, this, 1000, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 1000, 1);
         break;
     case 14:
-        fn_80239DAC(lbl_8087F3C0, this, 5, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 5, 1);
         break;
     case 17:
-        fn_80239DAC(lbl_8087F3C0, this, 0, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 0, 1);
         break;
     }
 }
@@ -269,7 +268,7 @@ void EnemyTasha::vf10() {
         m14DC = m55C;
         if (m55C == 6 && m564 == 2) {
             if (m14D8 == 14) {
-                fn_80239DAC(lbl_8087F3C0, this, 5, 1);
+                lbl_8087F3C0->fn_80239DAC(this, 5, 1);
             }
             if (mMotion.mTracks[0].m00 == 70) {
                 m1545 = 1;

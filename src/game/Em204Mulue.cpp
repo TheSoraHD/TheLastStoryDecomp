@@ -46,8 +46,7 @@ extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
                             int arg8, int arg9, float scale);
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
-extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
@@ -183,9 +182,9 @@ inline void Em204Mulue::ClearPartsFlag_unk() {
     m17EC.mFlags &= ~1;
 }
 inline void Em204Mulue::StopEffects_unk() {
-    fn_80239DAC(lbl_8087F3C0, this, 0x65, 0);
-    fn_80239DAC(lbl_8087F3C0, this, 0x66, 0);
-    fn_80239DAC(lbl_8087F3C0, this, 0x67, 0);
+    lbl_8087F3C0->fn_80239DAC(this, 0x65, 0);
+    lbl_8087F3C0->fn_80239DAC(this, 0x66, 0);
+    lbl_8087F3C0->fn_80239DAC(this, 0x67, 0);
 }
 // inferred: back to state 6 (idle)
 inline void Em204Mulue::Rest_unk() {
@@ -490,7 +489,7 @@ void Em204Mulue::vf10() {
         }
         case 17:
             if ((float)m14C0 > 35.0f) {
-                fn_80239DAC(lbl_8087F3C0, this, 0x66, 0);
+                lbl_8087F3C0->fn_80239DAC(this, 0x66, 0);
                 if (m1648 != 1 || (float)m14C0 > 70.0f) {
                     fn_800CB5C8(&m1538, 0, 0);
                     SetState_unk(19);
@@ -664,7 +663,7 @@ void Em204Mulue::vf40(HitMsg_unk* msg) {
         if (m58C == 21) {
             if (msg->mAttacker != 0 && msg->mAttacker->mType == 0) {
                 SetState_unk(22);
-                fn_80239DAC(lbl_8087F3C0, this, 0x67, 0);
+                lbl_8087F3C0->fn_80239DAC(this, 0x67, 0);
                 PlayMotion_unk(0x38, 0, 1.0f);
                 if (m1644 != 0) {
                     m1644->fn_8015AC48(-1);
@@ -1206,7 +1205,7 @@ void Em204Mulue::fn_802AA1B8() {
             }
         }
         if (done) {
-            fn_80239DAC(lbl_8087F3C0, this, 0x66, 0);
+            lbl_8087F3C0->fn_80239DAC(this, 0x66, 0);
             fn_800CB5C8(&m1538, 0, 0);
             SetState_unk(19);
             PlayMotion_unk(0x141, 0, 1.0f);
@@ -1227,7 +1226,7 @@ void Em204Mulue::fn_802AA534() {
     d.Length_unk();
     if (PSVECSquareMag(&d) < 100.0f) {
         if ((float)m14C0 > 35.0f) {
-            fn_80239DAC(lbl_8087F3C0, this, 0x66, 0);
+            lbl_8087F3C0->fn_80239DAC(this, 0x66, 0);
             if (m1648 != 1 || (float)m14C0 > 70.0f) {
                 fn_800CB5C8(&m1538, 0, 0);
                 SetState_unk(19);
@@ -1425,8 +1424,8 @@ void Em204Mulue::fn_802AB794(int arg) {
 
 void Em204Mulue::fn_802AB97C() {
     SetState_unk(21);
-    fn_80239DAC(lbl_8087F3C0, this, 0x65, 0);
-    fn_80239DAC(lbl_8087F3C0, this, 0x66, 0);
+    lbl_8087F3C0->fn_80239DAC(this, 0x65, 0);
+    lbl_8087F3C0->fn_80239DAC(this, 0x66, 0);
     fn_80232B7C(this, 0x67);
     {
         atn::Vector3 pos;
@@ -1459,8 +1458,8 @@ void Em204Mulue::fn_802AB97C() {
         m1644->fn_8015AC48(-1);
         m1644 = 0;
     }
-    fn_80239DAC(lbl_8087F3C0, this, 0x65, 0);
-    fn_80239DAC(lbl_8087F3C0, this, 0x66, 0);
+    lbl_8087F3C0->fn_80239DAC(this, 0x65, 0);
+    lbl_8087F3C0->fn_80239DAC(this, 0x66, 0);
     fn_800CB5C8(&m1538, 0, 0);
     SetPartsFlag_unk();
 }

@@ -478,7 +478,7 @@ void NewTitleTask::fn_80533BDC(int state) {
     switch (state) {
     case 1:
         mKey = &mKey0;
-        fn_80232B7C((unsigned int)this, 0);
+        fn_80232B7C(this, 0);
         {
             atn::Color color;
             atn::Vector3 rot(0.0f, 0.0f, 0.0f);
@@ -677,8 +677,8 @@ void NewTitleTask::vf10() {
             if (atn::RenderManager::instance_->mLayers[4] != 0) {
                 atn::RenderManager::instance_->mLayers[4]->m04 = mView.m4BC;
             }
-            fn_80239DAC(lbl_8087F3C0, (unsigned int)this, 0, 0);
-            fn_80232B7C((unsigned int)this, 1);
+            lbl_8087F3C0->fn_80239DAC(this, 0, 0);
+            fn_80232B7C(this, 1);
             atn::Vector3 pos(0.0f, 0.0f, 0.0f);
             atn::Vector3 rot(0.0f, 0.0f, 0.0f);
             atn::Color color(1.0f, 1.0f, 1.0f, 1.0f);

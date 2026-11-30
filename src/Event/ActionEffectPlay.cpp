@@ -55,12 +55,11 @@ struct Camera;
 typedef atn::Camera Camera_unk;
 #include "Event/MessageLayoutPos_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(Event::EventManager_unk* manager, Event::Action* arg); // inferred: owner of the next effects
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects (the event manager; the group is the action)
 extern "C" void fn_8023A680(atn::EffectManager* mgr, void* efp, int a, int b, MtxPtr mtx, const atn::Vector3* pos,
                             const atn::Vector3* rot, int c, int d, int e, int f, float scale); // inferred: plays an efp
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, void* data, atn::Model* model, void* node, const atn::Vector3* pos,
                             const atn::Vector3* rot, const atn::Color4f_unk* color, int b, int c, int d, float scale);
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, Event::EventManager_unk* manager, void* owner, int stop); // inferred: stops
 extern "C" unsigned int fn_800DC6B4(const char* str);
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 struct Pad_unk;
@@ -251,7 +250,7 @@ int ActionEffectPlay::vf0C(Action* arg, int phase) {
         lbl_8087F3C0->mSystem.mLayer = 4;
         if (entry->m1C == 2) {
             void* efp = entry->m18;
-            fn_80232B7C(manager, arg);
+            fn_80232B7C(manager, (int)arg);
             if (mtx != 0) {
                 fn_8023A680(lbl_8087F3C0, efp, -1, 5, mtx, &pos, &angle, 0, follow != 0, -1, 1, scale);
             } else {
@@ -259,7 +258,7 @@ int ActionEffectPlay::vf0C(Action* arg, int phase) {
             }
         } else {
             void* data = entry->m18;
-            fn_80232B7C(manager, arg);
+            fn_80232B7C(manager, (int)arg);
             atn::Color4f_unk color(1.0f, 1.0f, 1.0f, 1.0f);
             fn_8023A8B4(lbl_8087F3C0, data, model, 0, &pos, &angle, &color, -1, -1, 1, scale);
         }
@@ -285,7 +284,7 @@ int ActionEffectPlay::vf0C(Action* arg, int phase) {
         if ((arg->m14 - arg->m10 > 0 && keyed == 0) || (keyed != 0 && key == 1)) {
             int keep = arg->GetParam_unk(11)->m04.i;
             lbl_8087F3C0->mSystem.mLayer = 4;
-            fn_80239DAC(lbl_8087F3C0, manager, owner, keep == 0);
+            lbl_8087F3C0->fn_80239DAC(manager, (int)owner, keep == 0);
             lbl_8087F3C0->mSystem.mLayer = 0;
         }
         break;

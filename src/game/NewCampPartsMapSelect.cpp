@@ -52,14 +52,13 @@ extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 #include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
                             int arg8, int arg9, float scale);
 extern "C" void fn_8023A680(atn::EffectManager* mgr, atn::EffFile* res, int arg2, int arg3, atn::Model* model,
                             const atn::Vector3* pos, const atn::Vector3* rot, int arg7, int arg8, int arg9,
                             int arg10, float scale);
-extern "C" void fn_80232B7C(void* owner, int arg);
+extern "C" void fn_80232B7C(const void* owner, int group);
 // inferred: plays an effect with the default color and scale (name invented)
 static inline void PlayEfp_unk(atn::EfpFile* efp, const atn::Vector3& pos, const atn::Vector3& rot) {
     fn_8023A8B4(lbl_8087F3C0, efp, 0, 0, pos, rot, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
@@ -842,7 +841,7 @@ void NewCampPartsMapSelect::vf24() {
     mD8 = 1;
     m19B4 = 0;
     fn_80521908(1);
-    fn_80239DAC(lbl_8087F3C0, this, 1, 0);
+    lbl_8087F3C0->fn_80239DAC(this, 1, 0);
     if (m1908 != 0) {
         fn_800D2338(m1908);
         m1908 = 0;
@@ -902,7 +901,7 @@ void NewCampPartsMapSelect::vf28() {
     ((NewCampTask*)m48)->fn_8053032C(lbl_807C7030, lbl_807C7030);
     m19B4 = 0;
     fn_80521908(1);
-    fn_80239DAC(lbl_8087F3C0, this, 1, 0);
+    lbl_8087F3C0->fn_80239DAC(this, 1, 0);
     {
         NewCampPartsEntry_unk* entries = mBattles;
         for (int i = 0; i < 32; i++) {
@@ -1044,7 +1043,7 @@ void NewCampPartsMapSelect::fn_8051FB7C(int state) {
         break;
     case 5:
         fn_80521908(0);
-        fn_80239DAC(lbl_8087F3C0, this, 1, 0);
+        lbl_8087F3C0->fn_80239DAC(this, 1, 0);
         break;
     case 0:
         fn_80521A00(m19A8);
@@ -1523,7 +1522,7 @@ static inline void RotAssign_unk(atn::Vector3& dst, const atn::Vector3& src) {
 }
 
 void NewCampPartsMapSelect::fn_80521A00(int dir) {
-    fn_80239DAC(lbl_8087F3C0, this, 1, 0);
+    lbl_8087F3C0->fn_80239DAC(this, 1, 0);
     int chapter = lbl_8087F430->m10D0;
     for (int i = 0; i < 5; i++) {
         if (sRouteEffects[i].mMin <= chapter && sRouteEffects[i].mMax > chapter && m19A8 == sRouteEffects[i].mArea) {

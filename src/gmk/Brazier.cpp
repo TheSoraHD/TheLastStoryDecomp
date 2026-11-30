@@ -31,8 +31,7 @@ extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
                             int arg8, int arg9, float scale);
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
-extern "C" void fn_80232B7C(void* owner, int arg);
+extern "C" void fn_80232B7C(const void* owner, int group);
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int arg); // inferred: stops the sound
 extern "C" void fn_800CB6E4(atn::SoundRef* sound, const atn::Vector3* pos); // inferred: moves the sound
@@ -157,7 +156,7 @@ void Brazier::vf10() {
         if (mEnabled != mDesc->m7C) {
             if (mEnabled != 0) {
                 mColli.mFlags &= ~1;
-                fn_80239DAC(lbl_8087F3C0, this, 1, 0);
+                lbl_8087F3C0->fn_80239DAC(this, 1, 0);
             } else {
                 Start();
             }
@@ -318,7 +317,7 @@ int Brazier::vf40(GimmickMsg_unk* msg) {
         mColli.SetMtx_unk(*(atn::Matrix3x4*)mModel.mMtx.m);
         mColli.mFlags |= 1;
         lbl_8087F3C0->mSystem.mLayer = 1;
-        fn_80239DAC(lbl_8087F3C0, this, 1, 0);
+        lbl_8087F3C0->fn_80239DAC(this, 1, 0);
         fn_80232B7C(this, 1);
         PlayEfp_unk(lbl_8087F3C0, &mEfp, &mModel);
         lbl_8087F3C0->mSystem.mLayer = 0;
@@ -341,7 +340,7 @@ int Brazier::vf40(GimmickMsg_unk* msg) {
             mModel.fn_80097C08(0, 1, 1, 0, 1, 0.0f, 0.1f);
         }
         mColli.mFlags &= ~1;
-        fn_80239DAC(lbl_8087F3C0, this, 1, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 1, 1);
         fn_80232B7C(this, 1);
         PlayEfp_unk(lbl_8087F3C0, &mEfpRoll, &mModel);
         mSound = fn_800C344C(sSe[0], &m6C, 0, -1, 1.0f);
@@ -349,7 +348,7 @@ int Brazier::vf40(GimmickMsg_unk* msg) {
     case 5: {
         mModelCrush.fn_80097C08(0, 2, 0, 0, 1, 0.0f, 0.1f);
         mModelCrush.mTracks[0].m0C = 1.0f;
-        fn_80239DAC(lbl_8087F3C0, this, 1, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 1, 1);
         fn_80232B7C(this, 1);
         PlayEfp_unk(lbl_8087F3C0, &mEfpCrush, &mModelCrush);
         fn_800CB5C8(&mSound, 0, 0);

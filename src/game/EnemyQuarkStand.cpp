@@ -81,9 +81,8 @@ inline void SetCameraLook_unk(GameCamera& camera, const atn::Vector3& pos, bool 
 extern "C" GameTask* lbl_8087F430;
 extern "C" GameTask* fn_80121F00(); // inferred: field accessor
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: 2D sound
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 BattleTask* fn_8013A194(); // inferred: bullet manager (returns lbl_8087F048)
 extern "C" atn::EffFile* fn_800EFD04(int id); // inferred: effect resources of a bullet
@@ -100,7 +99,6 @@ extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
-extern "C" void fn_8023A108(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: effect fade
 extern "C" GameUI* lbl_8087F490; // inferred: game UI
 extern "C" double tan(double x);
 extern "C" double atan(double x);
@@ -1002,7 +1000,7 @@ void EnemyQuarkStand::fn_80348FF4() {
     if (m14B4 == 0) {
         fn_80352938(0.7f);
         if (mMotion.GetMotionFrame(0) >= 56.0f) {
-            fn_80239DAC(fn_800F7FA0(), this, 0x3E8, 1);
+            (fn_800F7FA0())->fn_80239DAC(this, 0x3E8, 1);
             fn_800F7FA8(fn_800F7FA0(), this, 0x3E8);
             fn_80276AE4(fn_800F7FA0(), &m163C, &mMotion, &lbl_807C7030, &lbl_807C7030, -1, -1, 1, 1.0f);
             m14B4++;
@@ -1045,7 +1043,7 @@ void EnemyQuarkStand::fn_80348FF4() {
                 m181C.PushBack_unk(item);
             }
         } else {
-            fn_80239DAC(fn_800F7FA0(), this, 0x3E8, 1);
+            (fn_800F7FA0())->fn_80239DAC(this, 0x3E8, 1);
             m14B4++;
         }
     } else {
@@ -1076,7 +1074,7 @@ void EnemyQuarkStand::fn_803494AC() {
         if (m14B8 >= m153C->mC0) {
             m14B4++;
             mMotion.fn_80097C08(0, 0x16D, 0, 0, 1, 0.0f, 0.1f);
-            fn_80239DAC(lbl_8087F3C0, this, 0x3EA, 0);
+            lbl_8087F3C0->fn_80239DAC(this, 0x3EA, 0);
             fn_80232B7C(this, 0x3E9);
             QuarkPlayEffect_unk(&m16CC, &mMotion);
         }
@@ -1365,7 +1363,7 @@ void EnemyQuarkStand::fn_8034B8CC() {
             }
         }
         mMotion.mTracks[0].m0C = mMotion.mTracks[0].m08 < 60.0f ? 0.5f : 1.0f;
-        ((atn::EffectManager*)lbl_8087F3C0)->fn_8023A254((unsigned int)&m16A8, 0, mMotion.mTracks[0].m0C);
+        ((atn::EffectManager*)lbl_8087F3C0)->fn_8023A254(&m16A8, 0, mMotion.mTracks[0].m0C);
         if (mMotion.mTracks[0].m08 >= 88.0f) {
             GameTask* f = lbl_8087F430;
             f->mCamera.mShake.mFrame %= 2;
@@ -1552,7 +1550,7 @@ void EnemyQuarkStand::fn_8034C714() {
             }
             if (frame >= 70.0f) {
                 m14B4++;
-                fn_80239DAC(lbl_8087F3C0, this, 0x3EF, 0);
+                lbl_8087F3C0->fn_80239DAC(this, 0x3EF, 0);
             }
         }
         atn::Matrix3x4 m;
@@ -1563,7 +1561,7 @@ void EnemyQuarkStand::fn_8034C714() {
         float end = mMotion.fn_80097D7C(0) - 1.0f;
         if (mMotion.mTracks[0].m08 >= end) {
             m14B4++;
-            fn_80239DAC(lbl_8087F3C0, this, 0x3EF, 0);
+            lbl_8087F3C0->fn_80239DAC(this, 0x3EF, 0);
             mMotion.fn_80097C08(0, 0x141, 0, 0, 1, 0.0f, 0.1f);
         }
     } else {
@@ -1870,10 +1868,10 @@ void EnemyQuarkStand::fn_8034F384() {
     m14C0 = 0;
     m17E8 = 0;
     m590 = lbl_8087F048->fn_800F8548();
-    fn_80239DAC(lbl_8087F3C0, this, 0x3EA, 1);
-    fn_80239DAC(lbl_8087F3C0, this, 0x3E8, 1);
-    fn_80239DAC(lbl_8087F3C0, this, 0x3ED, 1);
-    fn_80239DAC(lbl_8087F3C0, this, 0x3EF, 1);
+    lbl_8087F3C0->fn_80239DAC(this, 0x3EA, 1);
+    lbl_8087F3C0->fn_80239DAC(this, 0x3E8, 1);
+    lbl_8087F3C0->fn_80239DAC(this, 0x3ED, 1);
+    lbl_8087F3C0->fn_80239DAC(this, 0x3EF, 1);
 }
 
 // inferred: state 0 (wait): waits 30 +- 30 frames
@@ -2057,7 +2055,7 @@ void EnemyQuarkStand::fn_80350BF0() {
     }
     fn_80232B7C(&m16A8, 0);
     QuarkPlayEffect_unk(&m16A8, &mMotion);
-    fn_8023A108(lbl_8087F3C0, &m16A8, 0, 5);
+    lbl_8087F3C0->fn_8023A108(&m16A8, 0, 5);
 }
 
 // inferred: starts attack 4 (state 18, motion 0x13F): flies to the route place 3 or 4, the one farther from
@@ -2122,7 +2120,7 @@ void EnemyQuarkStand::fn_80351480(int near) {
     m570 = 0.0f;
     fn_80232B7C(&m16B4, 0);
     QuarkPlayEffect_unk(&m16B4, &mMotion);
-    ((atn::EffectManager*)lbl_8087F3C0)->fn_8023A254((unsigned int)&m16B4, 0, mMotion.mTracks[0].m0C);
+    ((atn::EffectManager*)lbl_8087F3C0)->fn_8023A254(&m16B4, 0, mMotion.mTracks[0].m0C);
 }
 
 // inferred: state 20 (motion 0x144)
@@ -2157,7 +2155,7 @@ void EnemyQuarkStand::fn_80351AB8(CharaTask* chara, int kind) {
         m16F8.y = 0.0f;
         PSVECNormalize(&m16F8, &m16F8);
         m16F8.RotZ_unk();
-        fn_80239DAC(lbl_8087F3C0, this, 0x3EE, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 0x3EE, 1);
     } else {
         atn::Model* model = &mMotion;
         model->m34C = 1;
@@ -2222,7 +2220,7 @@ void EnemyQuarkStand::fn_8035223C() {
         }
     }
     if (m16DC >= m1CCC) {
-        fn_80239DAC(lbl_8087F3C0, this, 0x3E9, 0);
+        lbl_8087F3C0->fn_80239DAC(this, 0x3E9, 0);
         m16D8 = 0;
     }
     m16DC += m1CC8;
@@ -2280,7 +2278,7 @@ void EnemyQuarkStand::fn_803526A8() {
                 fn_8023A8B4(lbl_8087F3C0, &m1CAC, 0, 0, it->m00, lbl_807C7030, color, -1, -1, 1, 1.0f);
             }
             if (it->m0C <= 0.0f) {
-                fn_80239DAC(lbl_8087F3C0, &m1CAC, it->m11, 1);
+                lbl_8087F3C0->fn_80239DAC(&m1CAC, it->m11, 1);
                 BattleTask* mgr = lbl_8087F048;
                 mgr->fn_800FAB80(this, m155C, mgr->fn_800F8548(), &it->m00, &lbl_807C7030, 0, 30, -1, -1, 0.0f,
                             1.0f);
@@ -2517,7 +2515,7 @@ void EnemyQuarkStand::vf98() {
 
 void EnemyQuarkStand::vf9C(int arg) {
     if (mFlag18) {
-        fn_80239DAC(lbl_8087F3C0, m121C.get(), 0, arg);
+        lbl_8087F3C0->fn_80239DAC(m121C.get(), 0, arg);
         mFlag18 = 0;
     }
 }

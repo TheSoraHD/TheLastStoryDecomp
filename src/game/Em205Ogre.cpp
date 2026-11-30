@@ -1,4 +1,5 @@
 #include "atn/RenderSetting_unk.h"
+#include "atn/EffectManager.h"
 #include "game/Em205Ogre.h"
 #include "math/VecAssign_unk.h"
 #include "game/GameTask.h"
@@ -30,8 +31,7 @@ namespace atn {
 class EffectManager;
 }
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
-extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 // inferred: plays an effect resource (as in game/ColliAttrManager.cpp; the color is passed as null here)
 extern "C" void fn_8023A680(atn::EffectManager* mgr, atn::EffFile* res, int a, int b, void* mtx, const atn::Vector3* pos,
                             const atn::Vector3* rot, const void* color, float scale, int e, int f, int g);
@@ -470,7 +470,7 @@ void Em205Ogre::vf108() {
                         if (g != 0) {
                             atn::Vector3 pos = g->vf54();
                             pos.y = g->m6C.y;
-                            fn_80239DAC(lbl_8087F3C0, this, 0, 1);
+                            lbl_8087F3C0->fn_80239DAC(this, 0, 1);
                             fn_80232B7C(this, 0);
                             fn_8023A680(lbl_8087F3C0, m1514.get(), -1, 0, 0, &pos, 0, 0, 1.0f, 0, -1, 1);
                             PlaySe_unk("SE_DG010_014", g->vf54());

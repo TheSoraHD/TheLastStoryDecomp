@@ -18,7 +18,7 @@ struct EffectEvent_unk {
     int m40;
     int m44;
     int mHandle;            // 0x48
-    unsigned int mOwner;    // 0x4C
+    const void* mOwner;    // 0x4C
     int mGroup;             // 0x50
     unsigned int mFlags;    // 0x54
     int m58;

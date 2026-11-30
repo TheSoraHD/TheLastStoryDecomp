@@ -21,9 +21,7 @@ extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
                             int arg8, int arg9, float scale);
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
-extern "C" int fn_80239D58(atn::EffectManager* mgr, void* owner, int id);          // inferred: an effect is playing
-extern "C" void fn_80232B7C(void* owner, int arg);
+extern "C" void fn_80232B7C(const void* owner, int group);
 
 // inferred: the field task (lbl_8087F430)
 extern "C" GameTask* lbl_8087F430;
@@ -93,7 +91,7 @@ GimmickCommon* SavePoint::fn_80435DEC(atn::Task* parent, GimmickDesc_unk* desc) 
 
 SavePoint::~SavePoint() {
     if (lbl_8087F3C0 != 0) {
-        fn_80239DAC(lbl_8087F3C0, this, 0, 0);
+        lbl_8087F3C0->fn_80239DAC(this, 0, 0);
     }
 }
 
@@ -134,8 +132,8 @@ void SavePoint::vf10() {
         }
     }
     if (mEnabled == 0) {
-        if (lbl_8087F3C0 != 0 && fn_80239D58(lbl_8087F3C0, this, 0) != 0) {
-            fn_80239DAC(lbl_8087F3C0, this, 0, 0);
+        if (lbl_8087F3C0 != 0 && lbl_8087F3C0->fn_80239D58(this, 0) != 0) {
+            lbl_8087F3C0->fn_80239DAC(this, 0, 0);
         }
         return;
     }
@@ -250,7 +248,7 @@ int SavePoint::vf40(GimmickMsg_unk* msg) {
     switch (msg->mType) {
     case 0: {
         if (lbl_8087F3C0 != 0) {
-            fn_80239DAC(lbl_8087F3C0, this, 0, 1);
+            lbl_8087F3C0->fn_80239DAC(this, 0, 1);
         }
         atn::EfpFile* efp = &mEfp[msg->mType];
         if (lbl_8087F3C0 != 0) {
@@ -262,10 +260,10 @@ int SavePoint::vf40(GimmickMsg_unk* msg) {
     case 1: {
         if (m54 == 0) {
             if (lbl_8087F3C0 != 0) {
-                fn_80239DAC(lbl_8087F3C0, this, 0, 0);
+                lbl_8087F3C0->fn_80239DAC(this, 0, 0);
             }
         } else if (lbl_8087F3C0 != 0) {
-            fn_80239DAC(lbl_8087F3C0, this, 0, 1);
+            lbl_8087F3C0->fn_80239DAC(this, 0, 1);
         }
         atn::EfpFile* efp = &mEfp[msg->mType];
         if (lbl_8087F3C0 != 0) {
@@ -278,10 +276,10 @@ int SavePoint::vf40(GimmickMsg_unk* msg) {
     case 2: {
         if (m54 == 0) {
             if (lbl_8087F3C0 != 0) {
-                fn_80239DAC(lbl_8087F3C0, this, 0, 0);
+                lbl_8087F3C0->fn_80239DAC(this, 0, 0);
             }
         } else if (lbl_8087F3C0 != 0) {
-            fn_80239DAC(lbl_8087F3C0, this, 0, 1);
+            lbl_8087F3C0->fn_80239DAC(this, 0, 1);
         }
         atn::EfpFile* efp = &mEfp[msg->mType];
         if (lbl_8087F3C0 != 0) {

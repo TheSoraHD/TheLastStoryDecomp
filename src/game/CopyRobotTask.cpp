@@ -22,9 +22,7 @@ extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
                             int arg8, int arg9, float scale);
-extern "C" void fn_8023A02C(atn::EffectManager* mgr, void* owner, int arg2, int arg3);
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
-extern "C" void fn_80232B7C(void* owner, int arg);
+extern "C" void fn_80232B7C(const void* owner, int group);
 
 extern "C" double acos(double x);
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
@@ -236,7 +234,7 @@ void CopyRobotTask::fn_801CCD00(int state) {
     if (state != m14B0) {
         m14B0 = state;
         lbl_8087F3C0->mSystem.mLayer = 2;
-        fn_80239DAC(lbl_8087F3C0, this, 100, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 100, 1);
         if ((unsigned int)(m14B0 - 1) <= 1) {
             fn_80232B7C(this, 100);
             Color4f_unk color;
@@ -254,8 +252,8 @@ void CopyRobotTask::fn_801CCD00(int state) {
             color.a = 1.0f;
             fn_8023A8B4(lbl_8087F3C0, &m14BC, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
             if (m14B0 == 1) {
-                fn_8023A02C(lbl_8087F3C0, this, 100, 0x10);
-                fn_8023A02C(lbl_8087F3C0, this, 100, 8);
+                lbl_8087F3C0->fn_8023A02C(this, 100, 0x10);
+                lbl_8087F3C0->fn_8023A02C(this, 100, 8);
             }
         }
         lbl_8087F3C0->mSystem.mLayer = 0;

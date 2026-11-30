@@ -22,7 +22,7 @@ struct EffFile; // atn/ResLoader_unk.h
 // inferred: current resource, owner, group and handle of the effects being created, and the frame
 // offset (names invented; the other variables of .sdata/.sbss are not used by the code written)
 static atn::EffFile* sCurrentRes;    // 0x8087F360: the effect file being played (fn_8023A680)
-static unsigned int sCurrentOwner;   // 0x8087F364
+static const void* sCurrentOwner;   // 0x8087F364
 static int sFrame;                   // 0x8087F368
 static int sFrameBase;               // 0x8087F36C
 static int sCurrentHandle;           // 0x8087F370
@@ -1058,7 +1058,7 @@ void EffectInst_unk::fn_8022DD1C(EffectSlot_unk* slot, atn::Matrix3x4* view, atn
 }
 
 // inferred: owner and group of a particle (name invented)
-static inline void SetParticleOwner_unk(EffectParticle_unk& p, unsigned int owner, int group) {
+static inline void SetParticleOwner_unk(EffectParticle_unk& p, const void* owner, int group) {
     p.m28 = owner;
     p.m2C = group;
 }
@@ -1941,12 +1941,12 @@ void EffectSystem_unk::fn_80232ACC(void* owner) {
 }
 
 // inferred: sets the current owner/group of the effects being created
-extern "C" void fn_80232B7C(unsigned int owner, int group) {
+extern "C" void fn_80232B7C(const void* owner, int group) {
     sCurrentOwner = owner;
     sCurrentGroup = group;
 }
 
-extern "C" unsigned int fn_80232B88() {
+extern "C" const void* fn_80232B88() {
     return sCurrentOwner;
 }
 
@@ -1955,7 +1955,7 @@ extern "C" int fn_80232B90() {
 }
 
 // inferred: an effect of the owner/group is playing
-int EffectSystem_unk::fn_80232B98(unsigned int owner, int group) {
+int EffectSystem_unk::fn_80232B98(const void* owner, int group) {
     if (group == -1) {
         return 0;
     }
@@ -1968,7 +1968,7 @@ int EffectSystem_unk::fn_80232B98(unsigned int owner, int group) {
 }
 
 // inferred: stops the effects of the owner/group and moves its particles forward
-int EffectSystem_unk::fn_80232BEC(unsigned int owner, int group, int count) {
+int EffectSystem_unk::fn_80232BEC(const void* owner, int group, int count) {
     if (group == -1) {
         return 0;
     }
@@ -1990,7 +1990,7 @@ int EffectSystem_unk::fn_80232BEC(unsigned int owner, int group, int count) {
 
 // inferred: stops the effects of the owner/group (fade: their particles fade out); returns the
 // number of instances and particles stopped
-int EffectSystem_unk::fn_80232D04(unsigned int owner, int group, int fade) {
+int EffectSystem_unk::fn_80232D04(const void* owner, int group, int fade) {
     int count = 0;
     for (EffectInst_unk* inst = mInsts; inst != 0;) {
         EffectInst_unk* next = inst->mNext;
@@ -2061,7 +2061,7 @@ void EffectSystem_unk::fn_80232F84(int tag) {
 }
 
 // inferred: sets flags on the effects of the owner/group
-int EffectSystem_unk::fn_80232FF4(unsigned int owner, int group, unsigned int flags) {
+int EffectSystem_unk::fn_80232FF4(const void* owner, int group, unsigned int flags) {
     if (group == -1) {
         return 0;
     }
@@ -2080,7 +2080,7 @@ int EffectSystem_unk::fn_80232FF4(unsigned int owner, int group, unsigned int fl
 }
 
 // inferred: clears flags on the effects of the owner/group
-int EffectSystem_unk::fn_802330A4(unsigned int owner, int group, unsigned int flags) {
+int EffectSystem_unk::fn_802330A4(const void* owner, int group, unsigned int flags) {
     if (group == -1) {
         return 0;
     }
@@ -2099,7 +2099,7 @@ int EffectSystem_unk::fn_802330A4(unsigned int owner, int group, unsigned int fl
 }
 
 // inferred: sets the color of the effects of the owner/group
-void EffectSystem_unk::fn_80233158(unsigned int owner, int group, const EffectColor_unk* color) {
+void EffectSystem_unk::fn_80233158(const void* owner, int group, const EffectColor_unk* color) {
     for (EffectInst_unk* inst = mInsts; inst != 0; inst = inst->mNext) {
         if (inst->mOwner == owner && (inst->mGroup == group || group == -2)) {
             inst->mColor = *color;
@@ -2108,7 +2108,7 @@ void EffectSystem_unk::fn_80233158(unsigned int owner, int group, const EffectCo
 }
 
 // inferred: sets a vector of the effects of the owner/group and of their particles
-void EffectSystem_unk::fn_802331B0(unsigned int owner, int group, const atn::Vector3* vec) {
+void EffectSystem_unk::fn_802331B0(const void* owner, int group, const atn::Vector3* vec) {
     for (EffectInst_unk* inst = mInsts; inst != 0; inst = inst->mNext) {
         if (inst->mOwner == owner && (inst->mGroup == group || group == -2)) {
             inst->mVec = *vec;
@@ -2122,7 +2122,7 @@ void EffectSystem_unk::fn_802331B0(unsigned int owner, int group, const atn::Vec
 }
 
 // inferred: sets the rate of the effects of the owner/group
-void EffectSystem_unk::fn_80233260(unsigned int owner, int group, float rate) {
+void EffectSystem_unk::fn_80233260(const void* owner, int group, float rate) {
     for (EffectInst_unk* inst = mInsts; inst != 0; inst = inst->mNext) {
         if (inst->mOwner == owner && (inst->mGroup == group || group == -2)) {
             inst->mRate = rate;

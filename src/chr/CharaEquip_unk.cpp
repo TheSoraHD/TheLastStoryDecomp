@@ -579,8 +579,8 @@ void CharaEquip_unk::fn_805660DC() {
                 lbl_8087F3C0->mSystem.mLayer = 2;
             }
             m01C = 1;
-            fn_80239DAC(lbl_8087F3C0, (unsigned int)this, 0, 1);
-            fn_80232B7C((unsigned int)this, 0);
+            lbl_8087F3C0->fn_80239DAC(this, 0, 1);
+            fn_80232B7C(this, 0);
             if (lbl_8087F048 != 0) {
                 PlayEffect_unk(&lbl_8087F048->mEfp3663C[mark], m40C->GetModel_unk());
             }
@@ -596,7 +596,7 @@ void CharaEquip_unk::fn_805660DC() {
 
 void CharaEquip_unk::fn_80566398(int flag) {
     if (m01C != 0 && lbl_8087F3C0 != 0) {
-        fn_80239DAC(lbl_8087F3C0, (unsigned int)this, 0, flag);
+        lbl_8087F3C0->fn_80239DAC(this, 0, flag);
     }
     m01C = 0;
     m434 = 20;

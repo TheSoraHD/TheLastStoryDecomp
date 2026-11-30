@@ -1,4 +1,5 @@
 #include "game/PlayerManager.h"
+#include "atn/EffectManager.h"
 #include "game/PlayerTask.h"
 #include "game/GameTask.h"
 #include "game/Em202_01_BSpider.h"
@@ -18,7 +19,6 @@ namespace atn {
 class EffectManager;
 }
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
 extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int arg); // inferred: stops the sound
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 extern "C" PlayerManager* lbl_8087F8A0;
@@ -30,7 +30,7 @@ extern "C" double cos(double x);
 extern "C" int rand();
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
@@ -111,7 +111,7 @@ inline void ResetState_unk(Em202_01_BSpider* self) {
     self->m58C = 0;
     self->fn_8016E970(3);
     fn_800CB5C8(&self->m153C, 15, 0);
-    fn_80239DAC(lbl_8087F3C0, self, 200, 0);
+    lbl_8087F3C0->fn_80239DAC(self, 200, 0);
 }
 
 // inferred: position of a character by value (name invented); as an inline the copy gets the registers of
@@ -310,7 +310,7 @@ void Em202_01_BSpider::vf40(HitMsg_unk* msg) {
         m14B4 = 0;
         m590 = lbl_8087F048->fn_800F8548();
         fn_800CB5C8(&m153C, 15, 0);
-        fn_80239DAC(lbl_8087F3C0, this, 200, 0);
+        lbl_8087F3C0->fn_80239DAC(this, 200, 0);
     }
     if ((mStatus.m0C & 0x20) == 0x20) {
         fn_80272660();
@@ -429,7 +429,7 @@ void Em202_01_BSpider::fn_80271104() {
         if (m14C4 >= 60) {
             m14D0 = 2;
             m14C4 = 0;
-            fn_80239DAC(lbl_8087F3C0, this, 0, 1);
+            lbl_8087F3C0->fn_80239DAC(this, 0, 1);
             fn_800CB5C8(&m153C, 0, 0);
             fn_800C344C(sSe_unk[1], &mPos, 0, -1, 1.0f);
             mMotion.m34C = 1;
@@ -688,10 +688,10 @@ int Em202_01_BSpider::fn_8027232C(CharaTask* target, int arg) {
 
 void Em202_01_BSpider::fn_80272660() {
     if (m58C == 10 && m14D0 == 1) {
-        fn_80239DAC(lbl_8087F3C0, this, 0, 0);
+        lbl_8087F3C0->fn_80239DAC(this, 0, 0);
     }
     fn_800CB5C8(&m153C, 15, 0);
-    fn_80239DAC(lbl_8087F3C0, this, 200, 0);
+    lbl_8087F3C0->fn_80239DAC(this, 200, 0);
     vf48();
     fn_80178A6C();
     fn_8015495C(0, 1, 1, 1);

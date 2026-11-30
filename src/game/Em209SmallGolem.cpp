@@ -30,8 +30,7 @@ extern "C" void fn_80087994(void* group, const char* name, int* value, void* fun
 extern "C" void fn_80088FAC(void* group, const char* name, float* color, float min, float max, float step, void* func,
                             void* arg);
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int a, int b); // inferred: stops the effects
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
@@ -514,9 +513,9 @@ void Em209SmallGolem::vf9C(int arg) {
         return;
     }
     if (m121C) {
-        fn_80239DAC(lbl_8087F3C0, m121C.get(), 0, arg);
+        lbl_8087F3C0->fn_80239DAC(m121C.get(), 0, arg);
     }
-    fn_80239DAC(lbl_8087F3C0, &m1534, 0, arg);
+    lbl_8087F3C0->fn_80239DAC(&m1534, 0, arg);
     mFlag18 = 0;
 }
 

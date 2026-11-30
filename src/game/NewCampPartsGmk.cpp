@@ -20,12 +20,10 @@ typedef atn::Color Color4f_unk;
 inline void SetSystemM70_unk(atn::EffectManager* mgr, int v) {
     mgr->mSystem.m70 = v;
 }
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
-extern "C" void fn_8023A108(atn::EffectManager* mgr, void* owner, int id, int arg);
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, void* model, void* node, const atn::Vector3& pos,
                             const atn::Vector3& rot, const Color4f_unk& color, int arg7, int arg8, int arg9,
                             float scale);
-extern "C" void fn_80232B7C(void* owner, int arg);
+extern "C" void fn_80232B7C(const void* owner, int group);
 // inferred: plays an effect with the default color and scale (name invented; the color is a
 // temporary of an inlined function, below the others on the stack of 0x80512C90)
 inline void PlayEfp_unk(atn::EfpFile* efp, const atn::Vector3& pos, const atn::Vector3& rot) {
@@ -225,12 +223,12 @@ void NewCampPartsGmk::vf14() {}
 void NewCampPartsGmk::vf24() {}
 
 void NewCampPartsGmk::vf28() {
-    fn_80239DAC(lbl_8087F3C0, this, 1, 0);
+    lbl_8087F3C0->fn_80239DAC(this, 1, 0);
 }
 
 // inferred: plays the effect on gimmick `i` (name unknown)
 void NewCampPartsGmk::fn_80512C90(int i) {
-    fn_80239DAC(lbl_8087F3C0, this, 1, 0);
+    lbl_8087F3C0->fn_80239DAC(this, 1, 0);
     SetSystemM70_unk(lbl_8087F3C0, 1);
     lbl_8087F3C0->mSystem.mLayer = 6;
     fn_80232B7C(this, 1);
@@ -241,7 +239,7 @@ void NewCampPartsGmk::fn_80512C90(int i) {
         rot.fn_80139F60();
         PlayEfp_unk(&mEfp[0], mInfo[i].mMtx.GetTrans_unk(), rot);
     }
-    fn_8023A108(lbl_8087F3C0, this, 1, 0x1E);
+    lbl_8087F3C0->fn_8023A108(this, 1, 0x1E);
     lbl_8087F3C0->mSystem.mLayer = 0;
     lbl_8087F3C0->mSystem.m70 = 0;
 }
@@ -276,7 +274,7 @@ void NewCampPartsGmk::fn_80513020(int color, int i) {
     if ((unsigned int)((NewCampTask*)m48)->m1354 <= 1) {
         fn_80512C90(i);
     } else {
-        fn_80239DAC(lbl_8087F3C0, this, 1, 0);
+        lbl_8087F3C0->fn_80239DAC(this, 1, 0);
     }
 }
 

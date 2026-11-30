@@ -1,4 +1,5 @@
 #include "chr/ControlAttackBase.h"
+#include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
 #include "game/Em101LittleZesyaSecond.h"
 #include "game/GameScene.h"
@@ -56,12 +57,11 @@ namespace atn {
 class EffectManager;
 }
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
                             int arg8, int arg9, float scale);
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 // inferred: weak copy 0x8000D9E8 (as in gmk/Cannonball.cpp)
 extern "C" inline CharaManager<PlayerTask>* fn_8000D9E8() {
@@ -147,7 +147,7 @@ inline void Em101LittleZesyaSecond::ResetAction_unk() {
     m590 = lbl_8087F048->fn_800F8548();
     m14C4 = 0;
     mFlag5 = 0;
-    fn_80239DAC(lbl_8087F3C0, this, 102, 1);
+    lbl_8087F3C0->fn_80239DAC(this, 102, 1);
 }
 
 // inferred: gives the camera back (name invented)
@@ -399,7 +399,7 @@ void Em101LittleZesyaSecond::vf40(HitMsg_unk* hit) {
             m590 = lbl_8087F048->fn_800F8548();
             m14C4 = 0;
             mFlag5 = 0;
-            fn_80239DAC(lbl_8087F3C0, this, 102, 1);
+            lbl_8087F3C0->fn_80239DAC(this, 102, 1);
             break;
         }
     }
@@ -597,7 +597,7 @@ void Em101LittleZesyaSecond::fn_80261A50() {
             m590 = fn_8013A194()->fn_800F8548();
             m14C4 = 0;
             mFlag5 = 0;
-            fn_80239DAC(lbl_8087F3C0, this, 102, 1);
+            lbl_8087F3C0->fn_80239DAC(this, 102, 1);
             m58C = 0;
             fn_8016E970(3);
         }
@@ -667,7 +667,7 @@ void Em101LittleZesyaSecond::fn_802620A8() {
     m590 = lbl_8087F048->fn_800F8548();
     m14C4 = 0;
     mFlag5 = 0;
-    fn_80239DAC(lbl_8087F3C0, this, 102, 1);
+    lbl_8087F3C0->fn_80239DAC(this, 102, 1);
     m58C = 2;
     fn_8016E970(3);
     mMotion.m34C = 1;

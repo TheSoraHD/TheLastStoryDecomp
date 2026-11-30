@@ -80,7 +80,6 @@ extern "C" atn::EfpFile* fn_800EFDA0(int id); // inferred: skill effect of row `
 extern "C" const char* fn_800EFE3C(int id);   // inferred: sound of row `id`
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" int fn_80219558(int id); // inferred: party member kind of a character id
-extern "C" int fn_80239D58(atn::EffectManager* mgr, void* owner, int id); // inferred: the effect is playing
 
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text
@@ -796,7 +795,7 @@ extern "C" inline atn::EffectManager* fn_800F7FA0() {
     return lbl_8087F3C0;
 }
 extern "C" inline void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int group) {
-    fn_80232B7C((unsigned int)owner, group);
+    fn_80232B7C(owner, group);
 }
 // inferred: center of the collision (the player keeps its own copy)
 inline const atn::Vector3* BattleCharaTask::fn_800F7FBC() {
@@ -1611,7 +1610,7 @@ void BattleTask::fn_800F72F4(BattleCharaTask* chara, int arg) {
     }
     if (changed) {
         fn_800F7F98(fn_800F7FA0(), 1);
-        fn_80239DAC(fn_800F7FA0(), (unsigned int)marker, 0, 0);
+        (fn_800F7FA0())->fn_80239DAC(marker, 0, 0);
         fn_800F7F98(fn_800F7FA0(), 0);
         marker->m70 = 12;
         marker->mFlags &= ~0x10;
@@ -1746,7 +1745,7 @@ void BattleTask::fn_800F72F4(BattleCharaTask* chara, int arg) {
         marker->m60 = to;
         marker->m6C = last;
     }
-    if (fn_80239D58(fn_800F7FA0(), marker, 0) == 0) {
+    if ((fn_800F7FA0())->fn_80239D58(marker, 0) == 0) {
         atn::EffFile* res = (mode == 1 || mode == 3) ? &mOwnLine.mBase : &mEnemyLine.mBase;
         fn_800F7F98(fn_800F7FA0(), 1);
         fn_800F84D0(fn_800F7FA0(), 5);
@@ -4050,19 +4049,19 @@ void BattleTask::fn_80101524(const atn::Vector3* pos, const atn::Vector3* rot, u
         return;
     }
     if (added & 1) {
-        fn_80232B7C((unsigned int)this, 0);
+        fn_80232B7C(this, 0);
         fn_8023A680(lbl_8087F3C0, &mEff36594[0], -1, 0, 0, pos, rot, 0, 0, -1, 1, 1.0f);
     }
     if (added & 0x400000) {
-        fn_80232B7C((unsigned int)this, 0);
+        fn_80232B7C(this, 0);
         fn_8023A680(lbl_8087F3C0, &mEff36594[1], -1, 0, 0, pos, rot, 0, 0, -1, 1, 1.0f);
     }
     if (added & 0x40) {
-        fn_80232B7C((unsigned int)this, 0);
+        fn_80232B7C(this, 0);
         fn_8023A680(lbl_8087F3C0, &mEff36594[2], -1, 0, 0, pos, rot, 0, 0, -1, 1, 1.0f);
     }
     if ((added & 0x1800000) && chara != 0) {
-        fn_80232B7C((unsigned int)this, 0);
+        fn_80232B7C(this, 0);
         PlayEfp_unk(lbl_8087F3C0, (added & 0x80000) ? &mEfp365C4 : &mEfp365B8, chara->GetModel_unk());
     }
     added &= 0xFE5FE7DF;
@@ -4105,7 +4104,7 @@ void BattleTask::fn_801018E4(BattleCalcParam_unk* param) {
     atn::Vector3 rot = param->m28.ToRotation_unk();
     if (chara != 0 && (chara->mStatus.m0C & 0x20) == 0x20) {
         int level = attacker != 0 ? attacker->fn_8017A160() : 0;
-        fn_80232B7C((unsigned int)this, 0);
+        fn_80232B7C(this, 0);
         fn_8023A680(lbl_8087F3C0, &mEff36558[level], -1, 0, 0, &param->m1C, &rot, 0, 0, -1, 1,
                     1.0f);
         return;
@@ -4119,14 +4118,14 @@ void BattleTask::fn_801018E4(BattleCalcParam_unk* param) {
         if (effect <= 0) {
             return;
         }
-        fn_80232B7C((unsigned int)this, 0);
+        fn_80232B7C(this, 0);
         fn_8023A680(lbl_8087F3C0, &mHitEff[effect - 1][5], -1, 0, 0, &param->m1C, &rot,
                     0, 0, -1, 1, 1.0f);
         return;
     }
     int strong = (param->m0C >> 7) & 1;
     int level = attacker != 0 ? attacker->fn_8017A160() : 0;
-    fn_80232B7C((unsigned int)this, 0);
+    fn_80232B7C(this, 0);
     fn_8023A680(lbl_8087F3C0, strong ? &mEff36558[level] : &mEff3651C[level], -1, 0,
                 0, &param->m1C, &rot, 0, 0, -1, 1, 1.0f);
 }
@@ -5076,7 +5075,7 @@ void BattleTask::fn_801055A8(int arg) {
         BattleMarker_unk* marker = &mMarkers.mItems[i];
         if ((marker->mFlags & 2) == 2 && (marker->mFlags & 1) != 1) {
             lbl_8087F3C0->mSystem.mReplaying = 1;
-            fn_80239DAC(lbl_8087F3C0, (unsigned int)marker, 0, 0);
+            lbl_8087F3C0->fn_80239DAC(marker, 0, 0);
             lbl_8087F3C0->mSystem.mReplaying = 0;
         }
     }
@@ -5090,30 +5089,30 @@ void BattleTask::fn_801058F8() {
 }
 
 void BattleTask::fn_80105950(void* owner, atn::Model* model) {
-    fn_80232B7C((unsigned int)owner, 0);
+    fn_80232B7C(owner, 0);
     PlayEfp_unk(lbl_8087F3C0, &mEfp363C0, model);
 }
 
 void BattleTask::fn_801059F8(CharaTask* chara) {
-    fn_80239DAC(lbl_8087F3C0, (unsigned int)chara, 0, 1);
+    lbl_8087F3C0->fn_80239DAC(chara, 0, 1);
 }
 
 void BattleTask::fn_80105A08(void* owner, atn::Model* model) {
-    fn_80232B7C((unsigned int)owner, 0);
+    fn_80232B7C(owner, 0);
     PlayEfp_unk(lbl_8087F3C0, &mEfp363CC, model);
 }
 
 void BattleTask::fn_80105AB0(void* owner, atn::Model* model, const EffectColor_unk& color) {
-    fn_80232B7C((unsigned int)owner, 0);
+    fn_80232B7C(owner, 0);
     fn_8023A8B4(lbl_8087F3C0, &mEfp363D8, model, 0, lbl_807C7030, lbl_807C7030, color, -1, -1, 1, 1.0f);
 }
 
 void BattleTask::fn_80105B3C(CharaTask* chara) {
-    fn_80239DAC(lbl_8087F3C0, (unsigned int)chara, 0, 0);
+    lbl_8087F3C0->fn_80239DAC(chara, 0, 0);
 }
 
 void BattleTask::fn_80105B4C(void* owner, atn::Model* model, const EffectColor_unk* color) {
-    fn_80232B7C((unsigned int)owner, 0);
+    fn_80232B7C(owner, 0);
     fn_8023A8B4(lbl_8087F3C0, &mEfp363E4, model, 0, lbl_807C7030, lbl_807C7030, *color, -1, -1, 1, 1.0f);
 }
 
@@ -5125,7 +5124,7 @@ void BattleTask::fn_80105BD8(atn::Model* model) {
 }
 
 void BattleTask::fn_80105C9C(CharaTask* chara, atn::Model* model) {
-    fn_80232B7C((unsigned int)chara, 3);
+    fn_80232B7C(chara, 3);
     if (fn_80219558(chara->m50) == 2) {
         PlayEfp_unk(lbl_8087F3C0, &mEfp38B00, model);
     } else {
@@ -5134,7 +5133,7 @@ void BattleTask::fn_80105C9C(CharaTask* chara, atn::Model* model) {
 }
 
 void BattleTask::fn_80105DCC(CharaTask* chara, atn::Model* model, int level) {
-    fn_80232B7C((unsigned int)chara, 4);
+    fn_80232B7C(chara, 4);
     if (fn_80219558(chara->m50) == 2) {
         PlayEfp_unk(lbl_8087F3C0, &mEfp38B30, model);
     } else {
@@ -5143,11 +5142,11 @@ void BattleTask::fn_80105DCC(CharaTask* chara, atn::Model* model, int level) {
 }
 
 void BattleTask::fn_80105F3C(void* owner) {
-    fn_80239DAC(lbl_8087F3C0, (unsigned int)owner, 4, 1);
+    lbl_8087F3C0->fn_80239DAC(owner, 4, 1);
 }
 
 void BattleTask::fn_80105F4C(CharaTask* chara, atn::Model* model) {
-    fn_80232B7C((unsigned int)chara, 3);
+    fn_80232B7C(chara, 3);
     if (fn_80219558(chara->m50) == 2) {
         PlayEfp_unk(lbl_8087F3C0, &mEfp38B48, model);
     } else {
@@ -5156,11 +5155,11 @@ void BattleTask::fn_80105F4C(CharaTask* chara, atn::Model* model) {
 }
 
 void BattleTask::fn_8010607C(void* owner) {
-    fn_80239DAC(lbl_8087F3C0, (unsigned int)owner, 3, 1);
+    lbl_8087F3C0->fn_80239DAC(owner, 3, 1);
 }
 
 void BattleTask::fn_8010608C(CharaTask* chara, atn::Model* model) {
-    fn_80232B7C((unsigned int)chara, 3);
+    fn_80232B7C(chara, 3);
     if (fn_80219558(chara->m50) == 2) {
         PlayEfp_unk(lbl_8087F3C0, &mEfp38B60, model);
     } else {
@@ -5175,7 +5174,7 @@ extern "C" void fn_800CB518(atn::SoundRef* sound, int frames);            // inf
 // kind 2), the level up sounds (the second one a semitone higher per level) and the "level up" popup over the
 // neck of the model. called by game/CharaStatus
 void BattleTask::fn_801061BC(CharaTask* chara, atn::Model* model, int level) {
-    fn_80232B7C((unsigned int)chara, 30);
+    fn_80232B7C(chara, 30);
     lbl_8087F3C0->mSystem.m78 = 1;
     if (fn_80219558(chara->m50) == 2) {
         fn_8023A8B4(lbl_8087F3C0, &mEfp38B90[0] + level, model, 0, lbl_807C7030, lbl_807C7030,
@@ -5206,26 +5205,26 @@ void BattleTask::fn_801061BC(CharaTask* chara, atn::Model* model, int level) {
 }
 
 void BattleTask::fn_8010652C(void* owner) {
-    fn_80239DAC(lbl_8087F3C0, (unsigned int)owner, 30, 1);
+    lbl_8087F3C0->fn_80239DAC(owner, 30, 1);
 }
 
 void BattleTask::fn_8010653C(void* owner, atn::Model* model) {
-    fn_80232B7C((unsigned int)owner, 6);
+    fn_80232B7C(owner, 6);
     PlayEfp_unk(lbl_8087F3C0, &mEfp38C50, model);
 }
 
 void BattleTask::fn_801065E4(void* owner) {
-    fn_80239DAC(lbl_8087F3C0, (unsigned int)owner, 6, 1);
+    lbl_8087F3C0->fn_80239DAC(owner, 6, 1);
 }
 
 void BattleTask::fn_801065F4(CharaTask* chara, atn::Model* model, const ColorF_unk* color) {
-    fn_80232B7C((unsigned int)chara, 7);
+    fn_80232B7C(chara, 7);
     fn_8023A8B4(lbl_8087F3C0, &mEfp38C5C, model, 0, lbl_807C7030, lbl_807C7030, *(const EffectColor_unk*)color,
                 -1, -1, 1, 1.0f);
 }
 
 void BattleTask::fn_80106680(void* owner, atn::Model* model) {
-    fn_80232B7C((unsigned int)owner, 8);
+    fn_80232B7C(owner, 8);
     PlayEfp_unk(lbl_8087F3C0, &mEfp38C68, model);
 }
 
@@ -5240,7 +5239,6 @@ void BattleTask::fn_801067D0(CharaTask* chara, atn::Model* model) {
 }
 
 extern "C" std::string fn_8006B174(const std::string& path); // inferred: file name of a path (as game/CharaTask.cpp)
-extern "C" void fn_8023A108(atn::EffectManager* mgr, unsigned int owner, int group, int frame); // inferred: effect frame
 
 // inferred: the weapon has a condition of the kinds (inlined; name invented)
 inline bool HasCond_unk(Arms* arms, int kind, int kind2) {
@@ -5281,20 +5279,20 @@ void BattleTask::fn_80106878(CharaTask* chara) {
     if (kind == 7) {
         return;
     }
-    fn_80232B7C((unsigned int)chara, 9);
+    fn_80232B7C(chara, 9);
     PlayEfp_unk(lbl_8087F3C0, &mEfp365E8[kind], model);
     if (chara->GetPart648_unk() != 0 && HasCond_unk((Arms*)chara->m648, 2, 0x22)) {
         EffectColor_unk white(1.0f, 1.0f, 1.0f, 1.0f);
-        fn_801070C8(0x232C, (unsigned int)chara, 9, model, &lbl_807C7030, &lbl_807C7030, &white, 1.0f);
+        fn_801070C8(0x232C, chara, 9, model, &lbl_807C7030, &lbl_807C7030, &white, 1.0f);
         fn_80107208(0x232C, &chara->mPos, 1.0f);
     }
     if (model->mTracks[0].m08 > 0.0f) {
-        fn_8023A108(lbl_8087F3C0, (unsigned int)chara, 9, (int)model->mTracks[0].m08);
+        lbl_8087F3C0->fn_8023A108(chara, 9, (int)model->mTracks[0].m08);
     }
-    lbl_8087F3C0->fn_8023A254((unsigned int)chara, 9, SpeedOf_unk(model));
+    lbl_8087F3C0->fn_8023A254(chara, 9, SpeedOf_unk(model));
 }
 
-void BattleTask::fn_801070C8(int id, unsigned int owner, int group, atn::Model* model, const atn::Vector3* pos,
+void BattleTask::fn_801070C8(int id, const void* owner, int group, atn::Model* model, const atn::Vector3* pos,
                              const atn::Vector3* rot, const EffectColor_unk* color, float scale) {
     atn::EfpFile* efp = fn_800EFBC4(id);
     if (efp != 0) {
@@ -5303,7 +5301,7 @@ void BattleTask::fn_801070C8(int id, unsigned int owner, int group, atn::Model* 
     }
 }
 
-void BattleTask::fn_80107168(int id, unsigned int owner, int group, atn::Model* model, const atn::Vector3* pos,
+void BattleTask::fn_80107168(int id, const void* owner, int group, atn::Model* model, const atn::Vector3* pos,
                              const atn::Vector3* rot, const EffectColor_unk* color, float scale) {
     atn::EfpFile* efp = fn_800EFDA0(id);
     if (efp != 0) {
@@ -5348,12 +5346,12 @@ void BattleTask::fn_8010743C(const atn::Vector3* pos, int changed, float f) {
     m3E300 = 1;
     lbl_8087F3C0->mSystem.mReplaying = 1;
     if (changed != 0) {
-        fn_80239DAC(lbl_8087F3C0, (unsigned int)&m389F4, 0, 0);
+        lbl_8087F3C0->fn_80239DAC(&m389F4, 0, 0);
     }
-    if (changed != 0 || !fn_80239D58(lbl_8087F3C0, &m389F4, 0)) {
+    if (changed != 0 || !lbl_8087F3C0->fn_80239D58(&m389F4, 0)) {
         EffectColor_unk color = m3E304;
         color.a = m3E2FC;
-        fn_80232B7C((unsigned int)&m389F4, 0);
+        fn_80232B7C(&m389F4, 0);
         fn_8023A680(lbl_8087F3C0, &m389F4, -1, 6, (int)pos, 0, 0, &color, 0, -1, 1, f / 15.0f);
     }
     lbl_8087F3C0->mSystem.mReplaying = 0;
@@ -5373,7 +5371,7 @@ void BattleTask::fn_80107584() {
         color.g = m3E304.g;
         color.b = m3E304.b;
         color.a = m3E2FC;
-        lbl_8087F3C0->fn_8023A184((unsigned int)&m389F4, 0, &color);
+        lbl_8087F3C0->fn_8023A184(&m389F4, 0, &color);
         break;
     }
     case 2: {
@@ -5383,9 +5381,9 @@ void BattleTask::fn_80107584() {
         color.g = m3E304.g;
         color.b = m3E304.b;
         color.a = m3E2FC;
-        lbl_8087F3C0->fn_8023A184((unsigned int)&m389F4, 0, &color);
+        lbl_8087F3C0->fn_8023A184(&m389F4, 0, &color);
         if (m3E2FC < 0.001f) {
-            fn_80239DAC(lbl_8087F3C0, (unsigned int)&m389F4, 0, 0);
+            lbl_8087F3C0->fn_80239DAC(&m389F4, 0, 0);
             m3E300 = 0;
         }
         break;
@@ -5395,91 +5393,91 @@ void BattleTask::fn_80107584() {
 }
 
 void BattleTask::fn_801076D0(void* owner, atn::Model* model) {
-    if (fn_80239D58(lbl_8087F3C0, owner, 20) == 0) {
-        fn_80232B7C((unsigned int)owner, 20);
+    if (lbl_8087F3C0->fn_80239D58(owner, 20) == 0) {
+        fn_80232B7C(owner, 20);
         PlayEfp_unk(lbl_8087F3C0, &mEfp38BB4, model);
     }
 }
 
 void BattleTask::fn_80107798(void* owner, int flag) {
-    fn_80239DAC(lbl_8087F3C0, (unsigned int)owner, 20, flag);
+    lbl_8087F3C0->fn_80239DAC(owner, 20, flag);
 }
 
 void BattleTask::fn_801077A8(void* owner, atn::Model* model) {
-    fn_80232B7C((unsigned int)owner, 21);
+    fn_80232B7C(owner, 21);
     PlayEfp_unk(lbl_8087F3C0, &mEfp38BC0, model);
 }
 
 void BattleTask::fn_80107850(void* owner) {
-    fn_80239DAC(lbl_8087F3C0, (unsigned int)owner, 21, 1);
+    lbl_8087F3C0->fn_80239DAC(owner, 21, 1);
 }
 
 void BattleTask::fn_80107860(void* owner, atn::Model* model) {
-    fn_80232B7C((unsigned int)owner, 22);
+    fn_80232B7C(owner, 22);
     PlayEfp_unk(lbl_8087F3C0, &mEfp38BD8, model);
 }
 
 void BattleTask::fn_80107908(void* owner, atn::Model* model) {
-    fn_80232B7C((unsigned int)owner, 23);
+    fn_80232B7C(owner, 23);
     PlayEfp_unk(lbl_8087F3C0, &mEfp38BE4, model);
 }
 
 void BattleTask::fn_801079B0(void* owner) {
-    fn_80239DAC(lbl_8087F3C0, (unsigned int)owner, 23, 1);
+    lbl_8087F3C0->fn_80239DAC(owner, 23, 1);
 }
 
 void BattleTask::fn_801079C0(void* owner, atn::Model* model) {
-    fn_80232B7C((unsigned int)owner, 24);
+    fn_80232B7C(owner, 24);
     PlayEfp_unk(lbl_8087F3C0, &mEfp38BFC, model);
 }
 
 void BattleTask::fn_80107A68(void* owner) {
-    fn_80239DAC(lbl_8087F3C0, (unsigned int)owner, 24, 1);
+    lbl_8087F3C0->fn_80239DAC(owner, 24, 1);
 }
 
 void BattleTask::fn_80107A78(void* owner, atn::Model* model) {
-    fn_80232B7C((unsigned int)owner, 25);
+    fn_80232B7C(owner, 25);
     PlayEfp_unk(lbl_8087F3C0, &mEfp38BCC, model);
 }
 
 void BattleTask::fn_80107B20(void* owner) {
-    fn_80239DAC(lbl_8087F3C0, (unsigned int)owner, 25, 1);
+    lbl_8087F3C0->fn_80239DAC(owner, 25, 1);
 }
 
 void BattleTask::fn_80107B30(void* owner, atn::Model* model) {
-    fn_80232B7C((unsigned int)owner, 26);
+    fn_80232B7C(owner, 26);
     PlayEfp_unk(lbl_8087F3C0, &mEfp38C08, model);
 }
 
 void BattleTask::fn_80107BD8(void* owner) {
-    fn_80239DAC(lbl_8087F3C0, (unsigned int)owner, 26, 1);
+    lbl_8087F3C0->fn_80239DAC(owner, 26, 1);
 }
 
 void BattleTask::fn_80107BE8(void* owner, atn::Model* model) {
     lbl_8087F3C0->mSystem.mLayer = 2;
-    fn_80232B7C((unsigned int)owner, 27);
+    fn_80232B7C(owner, 27);
     PlayEfp_unk(lbl_8087F3C0, &mEfp38C14, model);
     lbl_8087F3C0->mSystem.mLayer = 0;
 }
 
 void BattleTask::fn_80107CA8(void* owner, int flag) {
     lbl_8087F3C0->mSystem.mLayer = 2;
-    fn_80239DAC(lbl_8087F3C0, (unsigned int)owner, 27, flag);
+    lbl_8087F3C0->fn_80239DAC(owner, 27, flag);
     lbl_8087F3C0->mSystem.mLayer = 0;
 }
 
 void BattleTask::fn_80107CEC(void* owner, atn::Model* model, float scale) {
-    fn_80232B7C((unsigned int)owner, 28);
+    fn_80232B7C(owner, 28);
     EffectColor_unk color(1.0f, 1.0f, 1.0f, 1.0f);
     fn_8023A8B4(lbl_8087F3C0, &mEfp38C20, model, 0, lbl_807C7030, lbl_807C7030, color, -1, -1, 1, scale);
 }
 
 void BattleTask::fn_80107D94(void* owner) {
-    fn_80239DAC(lbl_8087F3C0, (unsigned int)owner, 28, 1);
+    lbl_8087F3C0->fn_80239DAC(owner, 28, 1);
 }
 
 void BattleTask::fn_80107DA4(void* owner, atn::Model* model, float scale, const atn::Vector3& pos) {
-    fn_80232B7C((unsigned int)owner, 29);
+    fn_80232B7C(owner, 29);
     EffectColor_unk color;
     color.r = 1.0f;
     color.g = 1.0f;
@@ -5489,35 +5487,35 @@ void BattleTask::fn_80107DA4(void* owner, atn::Model* model, float scale, const 
 }
 
 void BattleTask::fn_80107E58(void* owner) {
-    fn_80239DAC(lbl_8087F3C0, (unsigned int)owner, 29, 1);
+    lbl_8087F3C0->fn_80239DAC(owner, 29, 1);
 }
 
 void BattleTask::fn_80107E68(void* owner, atn::Model* model) {
-    fn_80232B7C((unsigned int)owner, 30);
+    fn_80232B7C(owner, 30);
     PlayEfp_unk(lbl_8087F3C0, &mEfp38BF0, model);
 }
 
 void BattleTask::fn_80107F10(void* owner) {
-    fn_80239DAC(lbl_8087F3C0, (unsigned int)owner, 30, 1);
+    lbl_8087F3C0->fn_80239DAC(owner, 30, 1);
 }
 
 void BattleTask::fn_80107F20(void* owner, atn::Model* model, float scale) {
-    fn_80232B7C((unsigned int)owner, 31);
+    fn_80232B7C(owner, 31);
     EffectColor_unk color(1.0f, 1.0f, 1.0f, 1.0f);
     fn_8023A8B4(lbl_8087F3C0, &mEfp38C38, model, 0, lbl_807C7030, lbl_807C7030, color, -1, -1, 1, scale);
 }
 
 void BattleTask::fn_80107FC8(void* owner) {
-    fn_80239DAC(lbl_8087F3C0, (unsigned int)owner, 31, 1);
+    lbl_8087F3C0->fn_80239DAC(owner, 31, 1);
 }
 
 void BattleTask::fn_80107FD8(void* owner, atn::Model* model) {
-    fn_80232B7C((unsigned int)owner, 32);
+    fn_80232B7C(owner, 32);
     PlayEfp_unk(lbl_8087F3C0, &mEfp38C44, model);
 }
 
 void BattleTask::fn_80108080(void* owner) {
-    fn_80239DAC(lbl_8087F3C0, (unsigned int)owner, 32, 1);
+    lbl_8087F3C0->fn_80239DAC(owner, 32, 1);
 }
 
 // NONMATCHING: 99% - the "" literals of the allocations are in the string pool of the file (not complete yet)
@@ -6382,14 +6380,14 @@ void BattleTask::fn_8010A868() {
         if (it->mTimer <= 0) {
             int row = !enemy;
             float scale = MAX(1.0f, it->mChara->mColli.m54 / 5.0f);
-            fn_80239DAC(lbl_8087F3C0, (unsigned int)it->mChara, 0x3E9, 0);
-            fn_80239DAC(lbl_8087F3C0, (unsigned int)it->mChara, 0x3EA, 0);
+            lbl_8087F3C0->fn_80239DAC(it->mChara, 0x3E9, 0);
+            lbl_8087F3C0->fn_80239DAC(it->mChara, 0x3EA, 0);
             fn_800F7FA8(fn_800F7FA0(), 0, 0);
             PlayEfpScaled_unk(&mStunEfp[row][2], fn_800F84C8(it->mChara), scale);
             mStuns.erase(it);
         } else {
             it->mTimer--;
-            if (it->mStarted == 0 && fn_80239D58(lbl_8087F3C0, it->mChara, 0x3E9) == 0) {
+            if (it->mStarted == 0 && lbl_8087F3C0->fn_80239D58(it->mChara, 0x3E9) == 0) {
                 int row = !enemy;
                 float scale = MAX(1.0f, it->mChara->mColli.m54 / 5.0f);
                 fn_800F7FA8(fn_800F7FA0(), it->mChara, 0x3EA);

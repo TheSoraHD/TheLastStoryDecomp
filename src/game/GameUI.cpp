@@ -120,7 +120,6 @@ inline void SetLayoutValue_unk(atn::D2A_Layout_unk* layout, const char* name, in
     fn_801FED24(layout, fn_800DC6B4(name), index, value);
 }
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int group, int flag); // inferred: stops the effects of owner
 
 // inferred: bit `i` of `mask` is set (name invented)
 inline bool __IsBit_unk(unsigned int mask, int i) {
@@ -2854,7 +2853,7 @@ void GameUI::fn_803D7850(CharaTask* from, CharaTask* to, int index, int slide) {
 void GameUI::fn_803D8344() {
     if (m15B8 != 0) {
         lbl_8087F3C0->mSystem.mLayer = 5;
-        fn_80239DAC(lbl_8087F3C0, m1554, 0, 0);
+        lbl_8087F3C0->fn_80239DAC(m1554, 0, 0);
         lbl_8087F3C0->mSystem.mLayer = 0;
         m15B8 = 0;
     }
@@ -2867,7 +2866,7 @@ inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
 extern "C" GameConfig_unk* lbl_8087F0A8; // inferred: game settings (line colours of the hate display)
 #include "db/SkillGrowth_unk.h" // fn_8021AF50: skill of a status bit
 extern "C" PlayerParam_unk* fn_80219160(int member, int level); // db/PlayerParam_unk.cpp
-extern "C" void fn_80232B7C(void* owner, int arg); // inferred: starts the effects of owner
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: starts the effects of owner
 extern "C" bool fn_803E4DD4(CharaTask* chara); // inferred: filter of the enemies with icons
 extern "C" void fn_801F465C(atn::D2A_Task* task, int arg);
 extern "C" atn::RenderConfig* lbl_8087EFA8;
@@ -3120,7 +3119,7 @@ void GameUI::fn_803D83A8() {
                 }
             } else if (m1170 != 0) {
                 lbl_8087F3C0->mSystem.mLayer = 5;
-                fn_80239DAC(lbl_8087F3C0, &m1158, 0, 0);
+                lbl_8087F3C0->fn_80239DAC(&m1158, 0, 0);
                 lbl_8087F3C0->mSystem.mLayer = 0;
             }
             m1170 = target;

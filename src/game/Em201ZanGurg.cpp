@@ -1,4 +1,5 @@
 #include "game/Em201ZanGurg.h"
+#include "atn/EffectManager.h"
 #include "game/GameVoice.h"
 #include "atn/Csv.h"
 #include "game/CharaManager.h"
@@ -27,8 +28,7 @@ extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
                             int arg8, int arg9, float scale);
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
-extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 extern "C" void fn_80087994(void* group, const char* name, int* value, void* func, void* arg);
 // inferred: field (lbl_8087F430); fn_80370AE4 sets an event flag
 extern "C" GameTask* lbl_8087F430;
@@ -417,7 +417,7 @@ void Em201ZanGurg::fn_8026474C() {
             mMotion.mTracks[0].m08 = frame2;
             mMotion.mTracks[0].m0C = 0.5f;
             m16EC = m14B8->mPos;
-            fn_80239DAC(lbl_8087F3C0, this, 0, 1);
+            lbl_8087F3C0->fn_80239DAC(this, 0, 1);
             if (lbl_8087F498 != 0) {
                 lbl_8087F498->fn_803EA77C(this, 0x19, 0, 1.0f, 10.0f);
             }

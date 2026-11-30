@@ -116,7 +116,7 @@ extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, void* mo
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
                             int arg8, int arg9, float scale);
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-extern "C" void fn_80232B7C(void* owner, int arg);
+extern "C" void fn_80232B7C(const void* owner, int group);
 // inferred: plays an effect on the model with the default color and scale (as in game/LastCocoonEgg.cpp)
 static inline void PlayEfp_unk(atn::EfpFile* efp, void* model) {
     atn::Vector3 pos;
@@ -131,7 +131,6 @@ static inline void PlayEfp_unk(atn::EfpFile* efp, void* model) {
     fn_8023A8B4(lbl_8087F3C0, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98; // inferred: ray test
 
@@ -432,7 +431,7 @@ void LastCocoonQuadruped::vf40(HitMsg_unk* msg) {
             m1574->fn_8015B238();
             m1574 = 0;
         }
-        fn_80239DAC(lbl_8087F3C0, this, 1000, 0);
+        lbl_8087F3C0->fn_80239DAC(this, 1000, 0);
     }
     if (msg->mData->mId == 0x5BA) {
         m18E8 = 1;
@@ -1052,7 +1051,7 @@ void LastCocoonQuadruped::fn_80463C58() {
             mPos = res.m10;
         }
         mRot = m14E0;
-        fn_80239DAC(lbl_8087F3C0, this, 0x65, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 0x65, 1);
     }
 }
 
@@ -1187,7 +1186,7 @@ void LastCocoonQuadruped::fn_80465294() {
             m1574->fn_8015B238();
             m1574 = 0;
         }
-        fn_80239DAC(lbl_8087F3C0, this, 1000, 0);
+        lbl_8087F3C0->fn_80239DAC(this, 1000, 0);
     } else if (m14C0 % 30 == 0) {
         float drain = 50.0f;
         DamageResult_unk damage;
@@ -1517,7 +1516,7 @@ void LastCocoonQuadruped::fn_80467F50() {
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
     mMotion.fn_80097C08(0, 0x14A, 0, 0, 1, 0.0f, 0.1f);
-    fn_80239DAC(lbl_8087F3C0, this, 1000, 0);
+    lbl_8087F3C0->fn_80239DAC(this, 1000, 0);
     fn_800C344C("SE_EM206_001", &mPos, 0, -1, 1.0f);
 }
 

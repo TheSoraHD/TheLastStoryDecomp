@@ -1312,7 +1312,7 @@ MP::Manager2::Manager2(atn::Task* parent)
     m9774.SetTarget_unk(atn::Vector3(0.0f, -99500.0f, 10.0f));
     fn_8037F688(&m9774, 1.0471976f);
     atn::EffectManager::fn_80239798(this, 0x240, 0x480, 8, 0x180);
-    fn_80239DAC(lbl_8087F3C0, (unsigned int)this, 0, 0);
+    lbl_8087F3C0->fn_80239DAC(this, 0, 0);
     m9968.LoadRequest("be010_008.efp");
     for (int i = 0; i < 32; i++) {
         mRequests[i].mUsed = 0;
@@ -1412,7 +1412,7 @@ int MP::Manager2::vf0C() {
     PPManager2_unk* mgr = this;
     mgr->m2B7C->mDelay = 99999;
     if (fn_800C310C(0) == 0 && mgr->m9968.IsLoading() == 0 && mgr->fn_800D3FA4() != 0) {
-        fn_80232B7C((unsigned int)mgr, 0);
+        fn_80232B7C(mgr, 0);
         MP::D2AMpMenu::sInstance->fn_800D246C(0);
         MP::D2AMpMenu* menu = MP::D2AMpMenu::sInstance;
         menu->m299C.m00 = 2;
@@ -2005,7 +2005,7 @@ void MP::Manager2::vf10() {
         if (mgr->m5AC != 0) {
             fn_804D169C(&mgr->mStateVar, 18);
             if (fn_800F7FA0() != 0) {
-                fn_80239DAC((atn::EffectManager*)fn_800F7FA0(), (unsigned int)mgr, 0, 0);
+                ((atn::EffectManager*)fn_800F7FA0())->fn_80239DAC(mgr, 0, 0);
                 fn_800D2338((atn::Task*)fn_800F7FA0());
             }
         } else if (fn_804D6390(mgr) == 1) {
@@ -9979,8 +9979,8 @@ extern "C" void fn_804FB674(PPManager2_unk* mgr) {
     if (lbl_8087F3C0 == 0) {
         atn::EffectManager::fn_80239798(mgr, 0x240, 0x480, 8, 0x180);
     }
-    fn_80239DAC(lbl_8087F3C0, (unsigned int)mgr, 0, 1);
-    fn_80232B7C((unsigned int)mgr, 0);
+    lbl_8087F3C0->fn_80239DAC(mgr, 0, 1);
+    fn_80232B7C(mgr, 0);
     PlayEffect_unk(&mgr->m9968);
     if (GameBgm::GetInstance_unk() != 0) {
         GameBgm::GetInstance_unk()->fn_8037D4C0(0x548, 15, 1, 0, 0.7f);

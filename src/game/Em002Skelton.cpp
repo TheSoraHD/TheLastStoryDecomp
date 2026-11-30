@@ -1,7 +1,7 @@
 #include "game/Em002Skelton.h"
 
 extern "C" int strcmp(const char* a, const char* b);
-extern "C" void fn_80232B7C(void* owner, int arg);
+extern "C" void fn_80232B7C(const void* owner, int group);
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0
 namespace atn {
 class EffectManager;

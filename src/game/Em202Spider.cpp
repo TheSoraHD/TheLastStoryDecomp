@@ -1,4 +1,5 @@
 #include "game/PlayerManager.h"
+#include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
 #include "game/PlayerTask.h"
 #include "game/GameTask.h"
@@ -30,7 +31,6 @@ namespace atn {
 class EffectManager;
 }
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
 extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int arg); // inferred: stops the sound
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 extern "C" PlayerManager* lbl_8087F8A0;
@@ -41,7 +41,7 @@ inline CharaTask* NextChara_unk(CharaTask* chara) {
 extern "C" double cos(double x);
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
@@ -243,7 +243,7 @@ inline void Em202Spider::ResetState_unk() {
     m58C = 0;
     fn_8016E970(3);
     fn_800CB5C8(&m15A8, 15, 0);
-    fn_80239DAC(lbl_8087F3C0, this, 200, 0);
+    lbl_8087F3C0->fn_80239DAC(this, 200, 0);
 }
 
 // NONMATCHING: 99.23% - stack slots (the original keeps the effect locals and the distance of the target loop
@@ -518,7 +518,7 @@ void Em202Spider::vf40(HitMsg_unk* msg) {
         m14D8 = 0;
         m590 = lbl_8087F048->fn_800F8548();
         fn_800CB5C8(&m15A8, 15, 0);
-        fn_80239DAC(lbl_8087F3C0, this, 200, 0);
+        lbl_8087F3C0->fn_80239DAC(this, 200, 0);
     }
     if ((mStatus.m0C & 0x20) == 0x20) {
         fn_802829DC();
@@ -804,7 +804,7 @@ void Em202Spider::fn_8027F8A8() {
         m58C = 0;
         fn_8016E970(3);
         fn_800CB5C8(&m15A8, 15, 0);
-        fn_80239DAC(lbl_8087F3C0, this, 200, 0);
+        lbl_8087F3C0->fn_80239DAC(this, 200, 0);
         break;
     }
     m1528 = 0;
@@ -832,7 +832,7 @@ void Em202Spider::fn_8027FA7C() {
         if (m1520 >= m1534) {
             m1530 = 2;
             m1520 = 0;
-            fn_80239DAC(lbl_8087F3C0, this, 100, 1);
+            lbl_8087F3C0->fn_80239DAC(this, 100, 1);
             fn_800CB5C8(&m15A8, 0, 0);
             fn_800C344C(sSe_unk[1], &mPos, 0, -1, 1.0f);
             mMotion.m34C = 1;
@@ -959,7 +959,7 @@ void Em202Spider::vfEC() {
         if (m1434 > 0) {
             m1434--;
             if (m1434 == 29) {
-                fn_80239DAC(lbl_8087F3C0, this, 1000, 1);
+                lbl_8087F3C0->fn_80239DAC(this, 1000, 1);
                 fn_80232B7C(0, 0);
                 Color4f_unk color;
                 atn::Vector3 rot;
@@ -1230,10 +1230,10 @@ int Em202Spider::fn_802826A0(CharaTask* target, int arg) {
 
 void Em202Spider::fn_802829DC() {
     if (m58C == 5 && m1530 == 1) {
-        fn_80239DAC(lbl_8087F3C0, this, 0, 0);
+        lbl_8087F3C0->fn_80239DAC(this, 0, 0);
     }
     fn_800CB5C8(&m15A8, 15, 0);
-    fn_80239DAC(lbl_8087F3C0, this, 200, 0);
+    lbl_8087F3C0->fn_80239DAC(this, 200, 0);
     vf48();
     fn_80178A6C();
     fn_8015495C(0, 1, 1, 1);

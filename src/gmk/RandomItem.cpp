@@ -33,8 +33,7 @@ extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const RandomItemColor_unk& color,
                             int arg7, int arg8, int arg9, float scale);
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
-extern "C" void fn_80232B7C(void* owner, int arg);
+extern "C" void fn_80232B7C(const void* owner, int group);
 extern "C" int fn_80435908(gmk::RandomItem* item); // inferred: places the item at a random point
 struct RandomTable_unk;
 extern "C" RandomTable_unk* fn_8021D720(int level, int id); // inferred: random table of a level and id
@@ -499,7 +498,7 @@ void RandomItem::fn_80435684(int state) {
         m11C = state;
         m168 = 0;
         if (lbl_8087F3C0 != 0) {
-            fn_80239DAC(lbl_8087F3C0, this, 0, 0);
+            lbl_8087F3C0->fn_80239DAC(this, 0, 0);
         }
         break;
     case 1:
@@ -511,13 +510,13 @@ void RandomItem::fn_80435684(int state) {
         m160 = 0;
         m168 = 0;
         if (lbl_8087F3C0 != 0) {
-            fn_80239DAC(lbl_8087F3C0, this, 0, 0);
+            lbl_8087F3C0->fn_80239DAC(this, 0, 0);
         }
         break;
     case 2:
         m11C = state;
         if (lbl_8087F3C0 != 0) {
-            fn_80239DAC(lbl_8087F3C0, this, 0, 0);
+            lbl_8087F3C0->fn_80239DAC(this, 0, 0);
         }
         if (fn_80435908(this) != 0) {
             m168 = 1;
@@ -536,7 +535,7 @@ void RandomItem::fn_80435684(int state) {
         m150 = m144->m828 - m144->m82C * m160;
         m168 = 1;
         if (lbl_8087F3C0 != 0) {
-            fn_80239DAC(lbl_8087F3C0, this, 0, 0);
+            lbl_8087F3C0->fn_80239DAC(this, 0, 0);
             lbl_8087F3C0->mSystem.mLayer = 1;
             fn_80232B7C(this, 0);
             fn_8023A8B4(lbl_8087F3C0, &mEfpItem, 0, 0, m154, lbl_807C7030,
@@ -548,7 +547,7 @@ void RandomItem::fn_80435684(int state) {
         m11C = state;
         m168 = 0;
         if (lbl_8087F3C0 != 0) {
-            fn_80239DAC(lbl_8087F3C0, this, 0, 0);
+            lbl_8087F3C0->fn_80239DAC(this, 0, 0);
         }
         break;
     }

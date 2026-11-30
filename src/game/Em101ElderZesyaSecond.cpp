@@ -28,8 +28,7 @@ extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
 extern "C" GameTask* lbl_8087F430;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
-extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
@@ -259,7 +258,7 @@ void Em101ElderZesyaSecond::vf10() {
                     m14D4 = 0;
                     m14D8 = 0;
                     m590 = lbl_8087F048->fn_800F8548();
-                    fn_80239DAC(lbl_8087F3C0, this, 1000, 1);
+                    lbl_8087F3C0->fn_80239DAC(this, 1000, 1);
                     m58C = 9;
                     fn_8016E970(3);
                     mMotion.m34C = 1;
@@ -270,7 +269,7 @@ void Em101ElderZesyaSecond::vf10() {
                     m14D4 = 0;
                     m14D8 = 0;
                     m590 = lbl_8087F048->fn_800F8548();
-                    fn_80239DAC(lbl_8087F3C0, this, 1000, 1);
+                    lbl_8087F3C0->fn_80239DAC(this, 1000, 1);
                     m58C = 0;
                     fn_8016E970(3);
                 }
@@ -302,7 +301,7 @@ void Em101ElderZesyaSecond::vf10() {
                 m14D4 = 0;
                 m14D8 = 0;
                 m590 = lbl_8087F048->fn_800F8548();
-                fn_80239DAC(lbl_8087F3C0, this, 1000, 1);
+                lbl_8087F3C0->fn_80239DAC(this, 1000, 1);
                 m58C = 0;
                 fn_8016E970(3);
             }
@@ -325,7 +324,7 @@ void Em101ElderZesyaSecond::vf10() {
                     m14D4 = 0;
                     m14D8 = 0;
                     m590 = lbl_8087F048->fn_800F8548();
-                    fn_80239DAC(lbl_8087F3C0, this, 1000, 1);
+                    lbl_8087F3C0->fn_80239DAC(this, 1000, 1);
                     m58C = 10;
                     fn_8016E970(3);
                     mMotion.m34C = 1;
@@ -437,7 +436,7 @@ void Em101ElderZesyaSecond::vf40(HitMsg_unk* msg) {
             m14D4 = 0;
             m14D8 = 0;
             m590 = lbl_8087F048->fn_800F8548();
-            fn_80239DAC(lbl_8087F3C0, this, 1000, 1);
+            lbl_8087F3C0->fn_80239DAC(this, 1000, 1);
             m1504 = m14B8;
             break;
         }
@@ -510,7 +509,7 @@ void Em101ElderZesyaSecond::fn_8025BD1C() {
             m14D4 = 0;
             m14D8 = 0;
             m590 = lbl_8087F048->fn_800F8548();
-            fn_80239DAC(lbl_8087F3C0, this, 1000, 1);
+            lbl_8087F3C0->fn_80239DAC(this, 1000, 1);
             m58C = 8;
             fn_8016E970(3);
             mMotion.m34C = 1;
@@ -521,7 +520,7 @@ void Em101ElderZesyaSecond::fn_8025BD1C() {
             m14D4 = 0;
             m14D8 = 0;
             m590 = lbl_8087F048->fn_800F8548();
-            fn_80239DAC(lbl_8087F3C0, this, 1000, 1);
+            lbl_8087F3C0->fn_80239DAC(this, 1000, 1);
             m58C = 0;
             fn_8016E970(3);
             if (m14CC != 0) {
@@ -531,7 +530,7 @@ void Em101ElderZesyaSecond::fn_8025BD1C() {
                 fn_801603CC(false, 1.0f);
             }
         }
-        fn_80239DAC(lbl_8087F3C0, this, 0, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 0, 1);
     }
 }
 
@@ -539,12 +538,12 @@ void Em101ElderZesyaSecond::fn_8025BF58() {
     m638 = fn_80219E6C(m14FC[m14E0]);
     float frame = mMotion.mTracks[0].m08;
     if (frame >= mMotion.fn_80097D7C(0)) {
-        fn_80239DAC(lbl_8087F3C0, this, 1000, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 1000, 1);
         mFB8 = 0.0f;
         m14D4 = 0;
         m14D8 = 0;
         m590 = lbl_8087F048->fn_800F8548();
-        fn_80239DAC(lbl_8087F3C0, this, 1000, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 1000, 1);
         m58C = 0;
         fn_8016E970(3);
         fn_80178208(new ((MemoryTag)0, "", "", 0) chr::ControlMagicEnd(this));
@@ -575,7 +574,7 @@ void Em101ElderZesyaSecond::fn_8025C29C(int kind) {
     m14D4 = 0;
     m14D8 = 0;
     m590 = lbl_8087F048->fn_800F8548();
-    fn_80239DAC(lbl_8087F3C0, this, 1000, 1);
+    lbl_8087F3C0->fn_80239DAC(this, 1000, 1);
     m58C = 7;
     fn_8016E970(6);
     m560 = 29;
@@ -599,7 +598,7 @@ void Em101ElderZesyaSecond::fn_8025C460() {
     m14D4 = 0;
     m14D8 = 0;
     m590 = lbl_8087F048->fn_800F8548();
-    fn_80239DAC(lbl_8087F3C0, this, 1000, 1);
+    lbl_8087F3C0->fn_80239DAC(this, 1000, 1);
     m58C = 11;
     fn_8016E970(3);
     mMotion.m34C = 1;
@@ -620,8 +619,8 @@ void Em101ElderZesyaSecond::fn_8025C460() {
 
 void Em101ElderZesyaSecond::fn_8025C624() {
     m1554 = 0;
-    fn_80239DAC(lbl_8087F3C0, this, 1001, 0);
-    fn_80239DAC(lbl_8087F3C0, this, 1002, 0);
+    lbl_8087F3C0->fn_80239DAC(this, 1001, 0);
+    lbl_8087F3C0->fn_80239DAC(this, 1002, 0);
     fn_80232B7C(0, 0);
     PlayEffect_unk(&m1574, &mMotion);
     fn_800C344C(sSounds_unk[1], &mPos, 0, -1, 1.0f);

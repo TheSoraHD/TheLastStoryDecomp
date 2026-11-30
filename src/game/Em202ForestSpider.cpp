@@ -1,4 +1,5 @@
 #include "db/CharaIdTable_unk.h"
+#include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
 #include "macros.h"
 #include "game/PlayerTask.h"
@@ -62,8 +63,7 @@ namespace atn {
 class EffectManager;
 }
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
-extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
@@ -931,7 +931,7 @@ void Em202ForestSpider::vf138() {
     fn_8016E970(3);
     m18F0 = 0;
     m14F8 = 0;
-    fn_80239DAC(lbl_8087F3C0, this, 200, 0);
+    lbl_8087F3C0->fn_80239DAC(this, 200, 0);
 }
 
 void Em202ForestSpider::vf164() {
@@ -956,7 +956,7 @@ void Em202ForestSpider::vf164() {
     fn_80232B7C(0, 0);
     PlayEffect_unk(&m1914, &mMotion);
     vf9C(1);
-    fn_80239DAC(lbl_8087F3C0, this, 200, 0);
+    lbl_8087F3C0->fn_80239DAC(this, 200, 0);
 }
 
 extern "C" void fn_80276AE4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, const atn::Vector3& pos,
@@ -1046,7 +1046,7 @@ void Em202ForestSpider::vf14C() {
     r.z = 0.0f;
     m18F0 = 0;
     mRot = r;
-    fn_80239DAC(lbl_8087F3C0, &m1538[0], 103, 1);
+    lbl_8087F3C0->fn_80239DAC(&m1538[0], 103, 1);
     atn::Vector3 off = d * 45.0f;
     m18EC->mPos = mPos + off;
     atn::Vector3 r2 = off.ToRotation_unk();
@@ -1321,9 +1321,9 @@ void Em202ForestSpider::fn_80278634(CharaTask* chara, int index, int main) {
     SpiderThread_unk* t = &m1538[index];
     t->m00 = 1;
     t->m0C = main;
-    fn_80239DAC(lbl_8087F3C0, t, 100, 1);
-    fn_80239DAC(lbl_8087F3C0, t, 101, 1);
-    fn_80239DAC(lbl_8087F3C0, t, 103, 0);
+    lbl_8087F3C0->fn_80239DAC(t, 100, 1);
+    lbl_8087F3C0->fn_80239DAC(t, 101, 1);
+    lbl_8087F3C0->fn_80239DAC(t, 103, 0);
     t->m04 = 0;
     t->m08 = 30;
     atn::Vector3 head = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("head"))->GetTrans_unk();
@@ -1366,10 +1366,10 @@ void Em202ForestSpider::fn_802790A0(int index) {
     SpiderThread_unk* t = &m1538[index];
     t->m00 = 0;
     t->m0C = 0;
-    fn_80239DAC(lbl_8087F3C0, t, 100, 1);
-    fn_80239DAC(lbl_8087F3C0, t, 101, 1);
-    fn_80239DAC(lbl_8087F3C0, t, 102, 0);
-    fn_80239DAC(lbl_8087F3C0, t, 103, 0);
+    lbl_8087F3C0->fn_80239DAC(t, 100, 1);
+    lbl_8087F3C0->fn_80239DAC(t, 101, 1);
+    lbl_8087F3C0->fn_80239DAC(t, 102, 0);
+    lbl_8087F3C0->fn_80239DAC(t, 103, 0);
     if (t->m04 != 0) {
         if (t->m88 != 0) {
             if (t->m88 == lbl_8087F8A0->mHead && lbl_8087F430->fn_80370A78(0x73) == 0) {
@@ -1517,7 +1517,7 @@ void Em202ForestSpider::fn_80279280() {
                 if (result.m38 != 0 && fn_801A03F4(result.m38)) {
                     if (fn_801A0400(result.m38) == t->m88) {
                         t->m28.fn_801479E4(result.m10);
-                        fn_80239DAC(fn_800F7FA0(), t, 100, 1);
+                        (fn_800F7FA0())->fn_80239DAC(t, 100, 1);
                         t->m04 = 1;
                         t->m88->fn_8015C0C0((int)this, t->m0C);
                         fn_800C344C("SE_EM202_012", t->m28.GetTrans_unk(), 0, -1, 1.0f);

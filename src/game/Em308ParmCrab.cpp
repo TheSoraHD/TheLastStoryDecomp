@@ -1,4 +1,5 @@
 #include "game/PlayerManager.h"
+#include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
 #include "game/GameConfig_unk.h"
 #include "game/GameTask.h"
@@ -33,13 +34,12 @@ namespace atn {
 class EffectManager;
 }
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
 extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int arg); // inferred: stops the sound
 #include "math/Color4f_unk.h"
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
                             int arg8, int arg9, float scale);
-extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "atn/ColorF_unk.h"
 extern "C" ColorF_unk lbl_807C8398; // inferred: color of the downed enemies (bss)
 extern "C" GameConfig_unk* lbl_8087F0A8;
@@ -365,7 +365,7 @@ void Em308ParmCrab::vf14() {
 // inferred: stops the attack sound and effect 200
 inline void Em308ParmCrab::StopAttack_unk() {
     fn_800CB5C8(&m151C, 15, 0);
-    fn_80239DAC(lbl_8087F3C0, this, 200, 0);
+    lbl_8087F3C0->fn_80239DAC(this, 200, 0);
 }
 
 // inferred: cancels the current attack (wait frames from the skill 0x3F7, sound and effect 200 stopped)
@@ -440,7 +440,7 @@ void Em308ParmCrab::vf3C(HitMsg_unk* msg, int) {
         }
     }
     if (msg->m48 == 0 && m58C == 8 && m15CC == 1) {
-        fn_80239DAC(lbl_8087F3C0, this, 0, 0);
+        lbl_8087F3C0->fn_80239DAC(this, 0, 0);
         fn_800CB5C8(&m151C, 0, 0);
     }
     if (m58C == 14) {
@@ -681,7 +681,7 @@ void Em308ParmCrab::fn_802F97B8() {
             m15D8 = 0;
             fn_8016E970(6);
             m560 = 4;
-            fn_80239DAC(lbl_8087F3C0, this, 0, 1);
+            lbl_8087F3C0->fn_80239DAC(this, 0, 1);
             fn_800CB5C8(&m151C, 15, 0);
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
@@ -1034,9 +1034,9 @@ int Em308ParmCrab::fn_802FBE00(CharaTask* target, int next) {
 }
 
 void Em308ParmCrab::fn_802FC188() {
-    fn_80239DAC(lbl_8087F3C0, this, 0, 0);
+    lbl_8087F3C0->fn_80239DAC(this, 0, 0);
     fn_800CB5C8(&m151C, 0, 0);
-    fn_80239DAC(lbl_8087F3C0, this, 200, 0);
+    lbl_8087F3C0->fn_80239DAC(this, 200, 0);
     vf48();
     fn_80178A6C();
     fn_8015495C(0, 1, 1, 1);

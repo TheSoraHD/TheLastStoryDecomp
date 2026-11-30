@@ -31,9 +31,7 @@ extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Mod
 extern "C" void fn_8023A680(atn::EffectManager* mgr, atn::EffFile* res, int arg2, int arg3, atn::Model* model,
                             const atn::Vector3* pos, const atn::Vector3* rot, int arg7, int arg8, int arg9,
                             int arg10, float scale);
-extern "C" void fn_8023A02C(atn::EffectManager* mgr, void* owner, int arg2, int arg3);
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
-extern "C" void fn_80232B7C(void* owner, int arg);
+extern "C" void fn_80232B7C(const void* owner, int group);
 extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
@@ -520,7 +518,7 @@ void OnOff::fn_803F8F30(int on) {
             }
         }
     }
-    fn_80239DAC(lbl_8087F3C0, this, 0, ((mFlags >> 2) & 1) ^ 1);
+    lbl_8087F3C0->fn_80239DAC(this, 0, ((mFlags >> 2) & 1) ^ 1);
     if (mOn != 0 || (mFlags & 0x100) == 0x100) {
         fn_80232B7C(this, 0);
         lbl_8087F3C0->mSystem.mLayer = 1;
@@ -544,7 +542,7 @@ void OnOff::fn_803F8F30(int on) {
             PlayEfpAt_unk(lbl_8087F3C0, &mEfp, pos, rot, m90.x);
         }
         if ((mFlags & 0x40) == 0x40) {
-            fn_8023A02C(lbl_8087F3C0, this, 0, 8);
+            lbl_8087F3C0->fn_8023A02C(this, 0, 8);
         }
         lbl_8087F3C0->mSystem.mLayer = 0;
     }

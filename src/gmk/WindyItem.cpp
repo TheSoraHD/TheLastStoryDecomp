@@ -45,9 +45,7 @@ extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const WindyColor_unk& color, int arg7,
                             int arg8, int arg9, float scale);
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
-extern "C" void fn_80232B7C(void* owner, int arg);
-extern "C" int fn_80239D58(atn::EffectManager* mgr, void* owner, int id); // inferred: the effect is playing
+extern "C" void fn_80232B7C(const void* owner, int group);
 extern "C" void fn_8023A680(atn::EffectManager* mgr, atn::EffFile* res, int arg2, int arg3, atn::Model* model,
                             const atn::Vector3* pos, const atn::Vector3* rot, int arg7, int arg8, int arg9,
                             int arg10, float scale);
@@ -202,8 +200,8 @@ void WindyItem::vf10() {
                 WindySlot_unk& slot = mSlots[i];
                 if (slot.mState != 0) {
                     slot.mState = 0;
-                    if (lbl_8087F3C0 != 0 && fn_80239D58(lbl_8087F3C0, &slot, 0) != 0) {
-                        fn_80239DAC(lbl_8087F3C0, &slot, 0, 0);
+                    if (lbl_8087F3C0 != 0 && lbl_8087F3C0->fn_80239D58(&slot, 0) != 0) {
+                        lbl_8087F3C0->fn_80239DAC(&slot, 0, 0);
                     }
                     mActive--;
                 }
@@ -375,8 +373,8 @@ void WindyItem::vf10() {
                         }
                     }
                     slot->mState = 3;
-                    if (lbl_8087F3C0 != 0 && fn_80239D58(lbl_8087F3C0, slot, 0) != 0) {
-                        fn_80239DAC(lbl_8087F3C0, slot, 0, 0);
+                    if (lbl_8087F3C0 != 0 && lbl_8087F3C0->fn_80239D58(slot, 0) != 0) {
+                        lbl_8087F3C0->fn_80239DAC(slot, 0, 0);
                     }
                 }
             }
@@ -502,7 +500,7 @@ void gmk::WindyItem::fn_804392C0() {
         atn::Vector3 pos = sphere.mCenter;
         pos.y = mArea->mPos.y;
         atn::Vector3 rot(0.0f, 3.1415927f + mArea->mRotY, 0.0f);
-        fn_80239DAC(lbl_8087F3C0, this, 0, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 0, 1);
         fn_80232B7C(this, 0);
         fn_8023A8B4(lbl_8087F3C0, &mEfp, 0, 0, pos, rot, WindyColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1,
                     1.0f);
@@ -678,8 +676,8 @@ void gmk::WindyItem::fn_8043A08C(WindySlot_unk* slot) {
         slot->mAnime.fn_8044F434();
         if (slot->mAnime.fn_8044EEC0() != 0 && slot->mState != 0) {
             slot->mState = 0;
-            if (lbl_8087F3C0 != 0 && fn_80239D58(lbl_8087F3C0, slot, 0) != 0) {
-                fn_80239DAC(lbl_8087F3C0, slot, 0, 0);
+            if (lbl_8087F3C0 != 0 && lbl_8087F3C0->fn_80239D58(slot, 0) != 0) {
+                lbl_8087F3C0->fn_80239DAC(slot, 0, 0);
             }
             mActive--;
         }

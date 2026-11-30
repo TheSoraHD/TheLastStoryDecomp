@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
 #include "gmk/Cannonball.h"
 #include "game/BattleTask.h"
@@ -36,8 +37,7 @@ extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
                             int arg8, int arg9, float scale);
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
-extern "C" void fn_80232B7C(void* owner, int arg);
+extern "C" void fn_80232B7C(const void* owner, int group);
 // inferred: sounds
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int arg); // inferred: stops the sound
@@ -522,7 +522,7 @@ int Cannonball::vf40(GimmickMsg_unk* msg) {
         }
         mTimer = mExplodeTime;
         if (mTimer > 0 && skip == 0) {
-            fn_80239DAC(lbl_8087F3C0, this, 0, 1);
+            lbl_8087F3C0->fn_80239DAC(this, 0, 1);
             fn_80232B7C(this, 0);
             PlayEfp_unk(lbl_8087F3C0, &mEfpFuse, &mModel);
         }
@@ -549,7 +549,7 @@ int Cannonball::vf40(GimmickMsg_unk* msg) {
             m6C = msg->mVec;
         }
         mTimer = 0;
-        fn_80239DAC(lbl_8087F3C0, this, 0, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 0, 1);
         fn_800CB5C8(&mSound, 10, 0);
         mIgnore = 0;
         m78.x = 0.0f;
@@ -597,7 +597,7 @@ int Cannonball::vf40(GimmickMsg_unk* msg) {
     case 8:
         m9C = 0;
         mTimer = mResetTime;
-        fn_80239DAC(lbl_8087F3C0, this, 0, 0);
+        lbl_8087F3C0->fn_80239DAC(this, 0, 0);
         fn_800CB5C8(&mSound, 10, 0);
         break;
     }
@@ -640,7 +640,7 @@ float Cannonball::fn_803FB830() {
 
 void Cannonball::fn_803FB870(const atn::Vector3* pos, CharaTask* owner, int flag) {
     if (mBulletId > 0) {
-        fn_80239DAC(lbl_8087F3C0, this, 0, 0);
+        lbl_8087F3C0->fn_80239DAC(this, 0, 0);
         fn_80232B7C(0, 0);
         atn::Vector3 rot(0.0f, 0.0f, 0.0f);
         PlayEfpAt_unk(lbl_8087F3C0, &mEfp, *pos, rot);

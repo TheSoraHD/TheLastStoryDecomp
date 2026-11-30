@@ -1,4 +1,5 @@
 #include "db/CharaIdTable_unk.h"
+#include "atn/EffectManager.h"
 #include "game/GameTask.h"
 #include "game/GameConfig_unk.h"
 #include "game/EnvSeManager.h"
@@ -20,7 +21,6 @@ namespace atn {
 class EffectManager;
 }
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
 extern "C" GameConfig_unk* lbl_8087F0A8;
 // inferred: m50-m58 of the chase settings read as one vector (camera offset)
 inline atn::Vector3& ChaseCameraOffset_unk(GameConfig_unk* config) {
@@ -57,7 +57,7 @@ ChaseManager* ChaseManager::fn_801823A8(atn::Task* parent) {
 
 inline void ChaseManager::SetEffect_unk(int mode) {
     if (mEffect != 0) {
-        fn_80239DAC(lbl_8087F3C0, this, 0, 0);
+        lbl_8087F3C0->fn_80239DAC(this, 0, 0);
     }
     mEffect = mode;
     switch (mEffect) {
@@ -162,9 +162,7 @@ int ChaseManager::vf0C() {
     return ret;
 }
 
-extern "C" int fn_80239D58(atn::EffectManager* mgr, void* owner, int id); // inferred: the effect is playing
-extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
-extern "C" void fn_8023A098(atn::EffectManager* mgr, void* owner, int arg2, int arg3);
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 extern "C" void fn_8023A680(atn::EffectManager* mgr, atn::EffFile* res, int a, int b, Mtx* mtx, int c, int d,
                             const float* color, float scale, int e, int f, int g); // inferred: starts an effect
 extern "C" void PSMTXRotAxisRad(Mtx m, const atn::Vector3* axis, float rad);
@@ -277,17 +275,17 @@ void ChaseManager::vf10() {
         Mtx t3;
         PSMTXConcat(trans2, t2, t3);
         __MtxCopy(m174, t3);
-        fn_8023A098(lbl_8087F3C0, this, 0, 2);
+        lbl_8087F3C0->fn_8023A098(this, 0, 2);
         if (dist < 15.0f) {
             if (m1B4 > 0.5f) {
-                if (fn_80239D58(lbl_8087F3C0, this, 0) != 0) {
-                    fn_80239DAC(lbl_8087F3C0, this, 0, 0);
+                if (lbl_8087F3C0->fn_80239D58(this, 0) != 0) {
+                    lbl_8087F3C0->fn_80239DAC(this, 0, 0);
                 }
                 fn_80232B7C(0, 0);
                 fn_8023A680(lbl_8087F3C0, &m12C[mEffect], -1, 5, &m174, 0, 0, 0, 1.0f, 0, -1, 1);
                 m1B4 = 0.0f;
             }
-        } else if (fn_80239D58(lbl_8087F3C0, this, 0) == 0) {
+        } else if (lbl_8087F3C0->fn_80239D58(this, 0) == 0) {
             fn_80232B7C(this, 0);
             if (mEffect != 0) {
                 fn_8023A680(lbl_8087F3C0, &mFC[mEffect], -1, 5, &m144, 0, 0, 0, 1.0f, 0, -1, 1);
@@ -297,8 +295,8 @@ void ChaseManager::vf10() {
         } else {
             m1B4 += 1.0f;
         }
-    } else if (fn_80239D58(lbl_8087F3C0, this, 0) != 0) {
-        fn_80239DAC(lbl_8087F3C0, this, 0, 0);
+    } else if (lbl_8087F3C0->fn_80239D58(this, 0) != 0) {
+        lbl_8087F3C0->fn_80239DAC(this, 0, 0);
     }
 }
 

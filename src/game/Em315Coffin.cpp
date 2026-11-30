@@ -24,8 +24,6 @@ extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" inline atn::EffectManager* fn_800F7FA0() {
     return lbl_8087F3C0;
 }
-extern "C" int fn_80239D58(atn::EffectManager* mgr, void* owner, int id); // inferred: the effect is playing
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
 extern "C" void fn_800874C8(void* group, const char* name, int* value, int arg3, int max, int step, void* func,
                             void* arg);
 
@@ -42,7 +40,7 @@ extern "C" void* fn_802F0990(); // inferred: returns lbl_8087EFA8
 extern "C" float fn_802F0988(void* p); // inferred: returns +0x3A4
 extern "C" atn::EffectManager* fn_800F7FA0(); // inferred: returns lbl_8087F3C0
 extern "C" void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int arg); // inferred: fn_80232B7C(owner, arg)
-extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
@@ -624,7 +622,7 @@ void Em315Coffin::vf108() {
                     m15E8.Reset_unk();
                     m15C8.Reset_unk();
                     fn_80315FE0();
-                    fn_80239DAC(fn_800F7FA0(), this, 0, 1);
+                    (fn_800F7FA0())->fn_80239DAC(this, 0, 1);
                 }
             } else if (frame >= mMotion.fn_80097D7C(0)) {
                 mFlag31 = 1;
@@ -751,8 +749,8 @@ inline void CoffinScaleLen_unk(atn::Matrix3x4* m, float len) {
 // inferred: the ray goes from the coffin to its drain target; the effect m1570 is a unit beam scaled by the
 // distance / 20
 void Em315Coffin::fn_80315964() {
-    if (fn_80239D58(lbl_8087F3C0, this, 0)) {
-        fn_80239DAC(lbl_8087F3C0, this, 0, 1);
+    if (lbl_8087F3C0->fn_80239D58(this, 0)) {
+        lbl_8087F3C0->fn_80239DAC(this, 0, 1);
     }
     atn::Vector3 from = mColli.m48;
     atn::Vector3 to = mC58.mC4->mColli.m48;
@@ -772,8 +770,8 @@ void Em315Coffin::fn_80315964() {
 }
 
 void Em315Coffin::fn_80315FE0() {
-    if (fn_80239D58(lbl_8087F3C0, this, 0)) {
-        fn_80239DAC(lbl_8087F3C0, this, 0, 1);
+    if (lbl_8087F3C0->fn_80239D58(this, 0)) {
+        lbl_8087F3C0->fn_80239DAC(this, 0, 1);
     }
 }
 

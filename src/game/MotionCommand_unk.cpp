@@ -29,8 +29,7 @@ extern "C" void fn_8023A680(atn::EffectManager* mgr, atn::EffFile* res, int arg2
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, const void* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
                             int arg8, int arg9, float scale);
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
-extern "C" void fn_80232B7C(void* owner, int arg);
+extern "C" void fn_80232B7C(const void* owner, int group);
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int arg); // inferred: stops the sound
 extern "C" void fn_800CB6B0(atn::SoundRef* sound, int arg, float value);
@@ -216,7 +215,7 @@ void MotionCommand_unk::fn_8012111C() {
     if (motion != m04) {
         if (m24 != 0) {
             if (lbl_8087F3C0 != 0) {
-                fn_80239DAC(lbl_8087F3C0, m24, m04, 1);
+                lbl_8087F3C0->fn_80239DAC(m24, m04, 1);
             }
             m24 = 0;
         }
@@ -482,7 +481,7 @@ int MotionCommand_unk::fn_8012133C(atn::MotionCommandData* data, int* found) {
 void MotionCommand_unk::fn_80121E14(int arg) {
     if (m24 != 0) {
         if (lbl_8087F3C0 != 0) {
-            fn_80239DAC(lbl_8087F3C0, m24, m04, arg == 0);
+            lbl_8087F3C0->fn_80239DAC(m24, m04, arg == 0);
         }
         m24 = 0;
     }

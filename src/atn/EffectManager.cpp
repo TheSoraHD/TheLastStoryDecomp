@@ -80,23 +80,23 @@ void EffectManager::vf10(RenderManager* view) {
 
 using atn::EffectManager;
 
-extern "C" int fn_80239D58(EffectManager* mgr, unsigned int owner, int group) {
-    for (EffectEntry_unk* it = mgr->mEntries.mData; it != mgr->mEntries.mData + mgr->mEntries.mSize; it++) {
+int EffectManager::fn_80239D58(const void* owner, int group) {
+    for (EffectEntry_unk* it = this->mEntries.mData; it != this->mEntries.mData + this->mEntries.mSize; it++) {
         if (it->mOwner == owner && (it->mGroup == group || group == -2)) {
             return 1;
         }
     }
-    return mgr->mSystem.fn_80232B98(owner, group);
+    return this->mSystem.fn_80232B98(owner, group);
 }
 
 // NONMATCHING: 97% - the original reloads the end of the array in the erase (ours reuses the loop test)
-extern "C" void fn_80239DAC(EffectManager* mgr, unsigned int owner, int group, int flag) {
+void EffectManager::fn_80239DAC(const void* owner, int group, int flag) {
     int found = 0;
-    EffectEntry_unk* it = mgr->mEntries.mData;
-    while (it != mgr->mEntries.mData + mgr->mEntries.mSize) {
+    EffectEntry_unk* it = this->mEntries.mData;
+    while (it != this->mEntries.mData + this->mEntries.mSize) {
         if (it->mOwner == owner && (it->mGroup == group || group == -2)) {
             if (flag == 0) {
-                it = mgr->Erase_unk(it);
+                it = this->Erase_unk(it);
             } else {
                 it->mFrame = -1;
                 it++;
@@ -106,12 +106,12 @@ extern "C" void fn_80239DAC(EffectManager* mgr, unsigned int owner, int group, i
             it++;
         }
     }
-    if (mgr->mSystem.mInsts != 0) {
-        int r = mgr->mSystem.fn_80232D04(owner, group, flag);
+    if (this->mSystem.mInsts != 0) {
+        int r = this->mSystem.fn_80232D04(owner, group, flag);
         found = (found != 0 || r > 0) ? 1 : 0;
     }
-    atn::EffectManagerCallback* listener = mgr->mSystem.mListener;
-    if (listener != 0 && mgr->mSystem.mReplaying == 0 && found != 0) {
+    atn::EffectManagerCallback* listener = this->mSystem.mListener;
+    if (listener != 0 && this->mSystem.mReplaying == 0 && found != 0) {
         EffectEvent_unk event;
         event.mType = 1;
         event.mRes = 0;
@@ -121,53 +121,53 @@ extern "C" void fn_80239DAC(EffectManager* mgr, unsigned int owner, int group, i
         event.m5C = flag;
         event.m58 = 0;
         event.mHandle = 0;
-        event.mLayer = mgr->mSystem.mLayer;
+        event.mLayer = this->mSystem.mLayer;
         listener->vf08(&event);
     }
 }
 
 // inferred: int index converted to the unsigned operator[] (the index is incremented before the offset)
-extern "C" void fn_8023A02C(EffectManager* mgr, unsigned int owner, int group, unsigned int flags) {
+void EffectManager::fn_8023A02C(const void* owner, int group, unsigned int flags) {
     EffectEntry_unk* e;
-    for (int i = 0; i < mgr->mEntries.mSize; i++) {
-        e = &mgr->mEntries[(unsigned int)i];
+    for (int i = 0; i < this->mEntries.mSize; i++) {
+        e = &this->mEntries[(unsigned int)i];
         if (e->mOwner == owner && (e->mGroup == group || group == -2)) {
             e->mFlags |= flags;
         }
     }
-    if (mgr->mSystem.mInsts != 0) {
-        mgr->mSystem.fn_80232FF4(owner, group, flags);
+    if (this->mSystem.mInsts != 0) {
+        this->mSystem.fn_80232FF4(owner, group, flags);
     }
 }
 
 // inferred: int index converted to the unsigned operator[] (the index is incremented before the offset)
-extern "C" void fn_8023A098(EffectManager* mgr, unsigned int owner, int group, unsigned int flags) {
+void EffectManager::fn_8023A098(const void* owner, int group, unsigned int flags) {
     EffectEntry_unk* e;
     unsigned int mask = ~flags;
-    for (int i = 0; i < mgr->mEntries.mSize; i++) {
-        e = &mgr->mEntries[(unsigned int)i];
+    for (int i = 0; i < this->mEntries.mSize; i++) {
+        e = &this->mEntries[(unsigned int)i];
         if (e->mOwner == owner && (e->mGroup == group || group == -2)) {
             e->mFlags &= mask;
         }
     }
-    if (mgr->mSystem.mInsts != 0) {
-        mgr->mSystem.fn_802330A4(owner, group, flags);
+    if (this->mSystem.mInsts != 0) {
+        this->mSystem.fn_802330A4(owner, group, flags);
     }
 }
 
-extern "C" void fn_8023A108(EffectManager* mgr, unsigned int owner, int group, int count) {
+void EffectManager::fn_8023A108(const void* owner, int group, int count) {
     for (int i = 0; i < count; i++) {
-        mgr->fn_8023AE34(owner, group, -1);
+        this->fn_8023AE34(owner, group, -1);
     }
-    if (mgr->mSystem.mInsts != 0) {
-        mgr->mSystem.fn_80232BEC(owner, group, count);
+    if (this->mSystem.mInsts != 0) {
+        this->mSystem.fn_80232BEC(owner, group, count);
     }
 }
 
 namespace atn {
 
 // inferred: int index converted to the unsigned operator[] (the index is incremented before the offset)
-void EffectManager::fn_8023A184(unsigned int owner, int group, const EffectColor_unk* color) {
+void EffectManager::fn_8023A184(const void* owner, int group, const EffectColor_unk* color) {
     EffectEntry_unk* e;
     for (int i = 0; i < mEntries.mSize; i++) {
         e = &mEntries[(unsigned int)i];
@@ -181,7 +181,7 @@ void EffectManager::fn_8023A184(unsigned int owner, int group, const EffectColor
     mSystem.fn_80233158(owner, group, color);
 }
 
-void EffectManager::fn_8023A1F4(unsigned int owner, int group, const atn::Vector3* vec) {
+void EffectManager::fn_8023A1F4(const void* owner, int group, const atn::Vector3* vec) {
     EffectEntry_unk* e;
     for (int i = 0; i < mEntries.mSize; i++) {
         e = &mEntries[(unsigned int)i];
@@ -193,7 +193,7 @@ void EffectManager::fn_8023A1F4(unsigned int owner, int group, const atn::Vector
 }
 
 // inferred: int index converted to the unsigned operator[] (the index is incremented before the offset)
-void EffectManager::fn_8023A254(unsigned int owner, int group, float rate) {
+void EffectManager::fn_8023A254(const void* owner, int group, float rate) {
     EffectEntry_unk* e;
     for (int i = 0; i < mEntries.mSize; i++) {
         e = &mEntries[(unsigned int)i];
@@ -352,7 +352,7 @@ namespace atn {
 
 // NONMATCHING: 74% - advances the entries and emits their particles; written from the original, the
 // register allocation and the matrix copies differ
-void EffectManager::fn_8023AE34(unsigned int owner, int group, int arg) {
+void EffectManager::fn_8023AE34(const void* owner, int group, int arg) {
     if (mPaused != 0) {
         return;
     }
@@ -523,7 +523,7 @@ int EffectManager::fn_8023B724(EffectEvent_unk* event) {
         fn_802346AC(event->m58);
         result = (int)fn_8023A680(this, (atn::EffFile*)event->mRes, (int)event->mModel, event->m0C, event->m10,
                                   &event->mPos, &event->mRot, &event->mColor, event->m40, event->m44, 1, event->mScale);
-        fn_8023A02C(this, event->mOwner, event->mGroup, event->mFlags);
+        fn_8023A02C(event->mOwner, event->mGroup, event->mFlags);
         break;
     case 1:
         if (event->mRes != 0) {
@@ -533,7 +533,7 @@ int EffectManager::fn_8023B724(EffectEvent_unk* event) {
         } else if (event->mHandle != 0) {
             StopEffect_unk((void*)event->mHandle, event->m5C);
         } else {
-            fn_80239DAC(this, event->mOwner, event->mGroup, event->m5C);
+            fn_80239DAC(event->mOwner, event->mGroup, event->m5C);
         }
         break;
     }

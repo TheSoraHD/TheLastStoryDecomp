@@ -49,8 +49,7 @@ extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, void* efp, atn::Model* model, void* node, const atn::Vector3& pos,
                             const atn::Vector3& rot, const Color4f_unk& color, int arg7, int arg8, int arg9,
                             float scale);
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
-extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
@@ -663,7 +662,7 @@ void Em201ZanGurgFinal::vf10() {
     if (m14EC > 0) {
         mStatus.m228 = 0.0f;
         if (--m14EC == 0) {
-            fn_80239DAC(fn_800F7FA0(), &m15AC, 0, 1);
+            (fn_800F7FA0())->fn_80239DAC(&m15AC, 0, 1);
             fn_800F7FA8(fn_800F7FA0(), &m15A0, 0);
             fn_800F84D0(fn_800F7FA0(), 2);
             fn_8026607C(fn_800F7FA0(), &m15A0, &mMotion, 1);
@@ -672,7 +671,7 @@ void Em201ZanGurgFinal::vf10() {
     }
     if (m14F0 > 0 && --m14F0 == 0) {
         if (m58C == 6) {
-            fn_80239DAC(fn_800F7FA0(), this, 1000, 0);
+            (fn_800F7FA0())->fn_80239DAC(this, 1000, 0);
         } else {
             m14F0 = 1;
         }
@@ -720,7 +719,7 @@ void Em201ZanGurgFinal::vf10() {
         }
     } else {
         if (m1650 == 0 && m14C0 == 1 && --m1654 < 0) {
-            fn_80239DAC(fn_800F7FA0(), this, 200, 1);
+            (fn_800F7FA0())->fn_80239DAC(this, 200, 1);
             fn_800F7FA8(fn_800F7FA0(), this, 200);
             fn_8026607C(fn_800F7FA0(), &m15C4, &mMotion, 1);
             m1650 = 1;
@@ -842,8 +841,8 @@ inline void Em201ZanGurgFinal::SetState_unk(int state, int control) {
 }
 inline void Em201ZanGurgFinal::ToIdle_unk() {
     SetState_unk(6, 3);
-    fn_80239DAC(lbl_8087F3C0, this, 100, 0);
-    fn_80239DAC(lbl_8087F3C0, this, 101, 1);
+    lbl_8087F3C0->fn_80239DAC(this, 100, 0);
+    lbl_8087F3C0->fn_80239DAC(this, 101, 1);
 }
 
 // inferred: the weapon ids 0x1D5-0x1DA are swords; local helper (with the flag inline the hit data and the flag
@@ -913,8 +912,8 @@ void Em201ZanGurgFinal::vf3C(HitMsg_unk* msg, int) {
             PlayMotion_unk(&mMotion, 0x33, 0, 0.1f);
             fn_8026D0F8(1);
             m1644 = 1;
-            fn_80239DAC(lbl_8087F3C0, this, 100, 0);
-            fn_80239DAC(lbl_8087F3C0, this, 101, 1);
+            lbl_8087F3C0->fn_80239DAC(this, 100, 0);
+            lbl_8087F3C0->fn_80239DAC(this, 101, 1);
         }
         msg->m48 = 1;
         msg->m0C |= 0x8008;
@@ -997,8 +996,8 @@ void Em201ZanGurgFinal::vf40(HitMsg_unk* msg) {
                 fn_802657FC(this, 0);
                 fn_8026AF24();
             }
-            fn_80239DAC(fn_800F7FA0(), this, 100, 0);
-            fn_80239DAC(fn_800F7FA0(), this, 101, 1);
+            (fn_800F7FA0())->fn_80239DAC(this, 100, 0);
+            (fn_800F7FA0())->fn_80239DAC(this, 101, 1);
         } else if (m560 == 20) {
             mRot.y = (-msg->m28).ToRotation_unk().y;
             fn_800F7FA8(fn_800F7FA0(), 0, 0);
@@ -1008,8 +1007,8 @@ void Em201ZanGurgFinal::vf40(HitMsg_unk* msg) {
                 fn_8026AF24();
                 mFlag5 = 1;
                 m164C = 10;
-                fn_80239DAC(fn_800F7FA0(), this, 100, 0);
-                fn_80239DAC(fn_800F7FA0(), this, 101, 1);
+                (fn_800F7FA0())->fn_80239DAC(this, 100, 0);
+                (fn_800F7FA0())->fn_80239DAC(this, 101, 1);
             } else if (msg->mAttacker != 0 && ++m1504 >= 2) {
                 if (msg->m44 == 0) {
                     msg->mAttacker->vf7C(1);
@@ -1314,12 +1313,12 @@ void Em201ZanGurgFinal::vf98() {
 
 void Em201ZanGurgFinal::vf9C(int arg) {
     if (m121C && mFlag18) {
-        fn_80239DAC(lbl_8087F3C0, m121C.get(), 0, arg);
-        fn_80239DAC(lbl_8087F3C0, &m15A0, 0, arg);
-        fn_80239DAC(lbl_8087F3C0, &m15AC, 0, arg);
+        lbl_8087F3C0->fn_80239DAC(m121C.get(), 0, arg);
+        lbl_8087F3C0->fn_80239DAC(&m15A0, 0, arg);
+        lbl_8087F3C0->fn_80239DAC(&m15AC, 0, arg);
         mFlag18 = 0;
     }
-    fn_80239DAC(lbl_8087F3C0, this, 200, 0);
+    lbl_8087F3C0->fn_80239DAC(this, 200, 0);
 }
 
 // inferred: yaw towards a direction on the ground (as the inlined ToRotation_unk; name invented)
@@ -2180,7 +2179,7 @@ void Em201ZanGurgFinal::fn_8026C150() {
 void Em201ZanGurgFinal::fn_8026C2C0() {
     SetState_unk(16, 3);
     PlayMotionB_unk(&mMotion, 0x143, 0.0f);
-    fn_80239DAC(lbl_8087F3C0, &m15A0, 0, 0);
+    lbl_8087F3C0->fn_80239DAC(&m15A0, 0, 0);
     fn_80232B7C(this, 100);
     PlayEffect_unk(&m1570, &mMotion);
 }
@@ -2238,8 +2237,8 @@ void Em201ZanGurgFinal::fn_8026CB50() {
     PlayMotionB_unk(&mMotion, 0x33, 0.0f);
     fn_8026D0F8(1);
     m1644 = 1;
-    fn_80239DAC(lbl_8087F3C0, this, 100, 0);
-    fn_80239DAC(lbl_8087F3C0, this, 101, 1);
+    lbl_8087F3C0->fn_80239DAC(this, 100, 0);
+    lbl_8087F3C0->fn_80239DAC(this, 101, 1);
 }
 
 // inferred: picks up the shield again (state 23)

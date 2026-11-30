@@ -1,4 +1,5 @@
 #include "game/GameUI.h"
+#include "atn/EffectManager.h"
 #include "db/WeaponParam_unk.h"
 #include "atn/EffectSystem_unk.h"
 #include "game/GameTask.h"
@@ -44,8 +45,7 @@ extern "C" atn::EffectManager* lbl_8087F3C0; // inferred: effect manager of the 
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const MapColor_unk& color, int arg7,
                             int arg8, int arg9, float scale);
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
-extern "C" void fn_80232B7C(void* owner, int id); // inferred: names the next effect of `owner`
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: names the next effect of `owner`
 extern "C" void fn_8023A680(atn::EffectManager* mgr, atn::EffFile* res, int arg2, int arg3, atn::Model* model,
                             const atn::Vector3* pos, int arg6, int arg7, int arg8, int arg9, int arg10, float scale);
 extern "C" unsigned long strlen(const char* s);
@@ -519,7 +519,7 @@ void SkillEffectManager::fn_8059C800(CharaTask* chara) {
 }
 
 void SkillEffectManager::fn_8059C8D8(CharaTask* chara) {
-    fn_80239DAC(lbl_8087F3C0, chara, 10, 1);
+    lbl_8087F3C0->fn_80239DAC(chara, 10, 1);
 }
 
 void SkillEffectManager::fn_8059C8E8(CharaTask* chara) {
@@ -528,7 +528,7 @@ void SkillEffectManager::fn_8059C8E8(CharaTask* chara) {
 }
 
 void SkillEffectManager::fn_8059C98C(CharaTask* chara) {
-    fn_80239DAC(lbl_8087F3C0, chara, 11, 1);
+    lbl_8087F3C0->fn_80239DAC(chara, 11, 1);
 }
 
 void SkillEffectManager::fn_8059C99C(CharaTask* chara) {
@@ -552,7 +552,7 @@ void SkillEffectManager::fn_8059C99C(CharaTask* chara) {
 }
 
 void SkillEffectManager::fn_8059CA74(CharaTask* chara) {
-    fn_80239DAC(lbl_8087F3C0, chara, 12, 1);
+    lbl_8087F3C0->fn_80239DAC(chara, 12, 1);
 }
 
 void SkillEffectManager::fn_8059CA84(CharaTask* chara) {
@@ -576,7 +576,7 @@ void SkillEffectManager::fn_8059CA84(CharaTask* chara) {
 }
 
 void SkillEffectManager::fn_8059CB2C(CharaTask* chara) {
-    fn_80239DAC(lbl_8087F3C0, chara, 13, 1);
+    lbl_8087F3C0->fn_80239DAC(chara, 13, 1);
 }
 
 void SkillEffectManager::fn_8059CB3C(CharaTask* chara) {
@@ -600,7 +600,7 @@ void SkillEffectManager::fn_8059CB3C(CharaTask* chara) {
 }
 
 void SkillEffectManager::fn_8059CBE4(CharaTask* chara) {
-    fn_80239DAC(lbl_8087F3C0, chara, 14, 1);
+    lbl_8087F3C0->fn_80239DAC(chara, 14, 1);
 }
 
 void SkillEffectManager::fn_8059CBF4(CharaTask* chara) {
@@ -624,7 +624,7 @@ void SkillEffectManager::fn_8059CBF4(CharaTask* chara) {
 }
 
 void SkillEffectManager::fn_8059CC9C(CharaTask* chara) {
-    fn_80239DAC(lbl_8087F3C0, chara, 15, 1);
+    lbl_8087F3C0->fn_80239DAC(chara, 15, 1);
 }
 
 // NONMATCHING: 96.2% - the original loads m648 before the other arguments of the first fn_8023A680
@@ -659,7 +659,7 @@ void SkillEffectManager::fn_8059CF70(CharaTask* chara) {
 }
 
 void SkillEffectManager::fn_8059CFB0(CharaTask* chara, int keep) {
-    fn_80239DAC(lbl_8087F3C0, chara, 16, !keep);
+    lbl_8087F3C0->fn_80239DAC(chara, 16, !keep);
 }
 
 void SkillEffectManager::fn_8059CFC4(CharaTask* chara) {
@@ -667,7 +667,7 @@ void SkillEffectManager::fn_8059CFC4(CharaTask* chara) {
 }
 
 void SkillEffectManager::fn_8059D004(CharaTask* chara, int keep) {
-    fn_80239DAC(lbl_8087F3C0, chara, 17, !keep);
+    lbl_8087F3C0->fn_80239DAC(chara, 17, !keep);
 }
 
 void SkillEffectManager::fn_8059D018(CharaTask* chara) {
@@ -675,7 +675,7 @@ void SkillEffectManager::fn_8059D018(CharaTask* chara) {
 }
 
 void SkillEffectManager::fn_8059D058(CharaTask* chara, int keep) {
-    fn_80239DAC(lbl_8087F3C0, chara, 18, !keep);
+    lbl_8087F3C0->fn_80239DAC(chara, 18, !keep);
 }
 
 void SkillEffectManager::fn_8059D06C(CharaTask* chara) {
@@ -683,7 +683,7 @@ void SkillEffectManager::fn_8059D06C(CharaTask* chara) {
 }
 
 void SkillEffectManager::fn_8059D0AC(CharaTask* chara, int keep) {
-    fn_80239DAC(lbl_8087F3C0, chara, 19, !keep);
+    lbl_8087F3C0->fn_80239DAC(chara, 19, !keep);
 }
 
 void SkillEffectManager::fn_8059D0C0(CharaTask* chara) {
@@ -707,7 +707,7 @@ void SkillEffectManager::fn_8059D0C0(CharaTask* chara) {
 }
 
 void SkillEffectManager::fn_8059D168(CharaTask* chara) {
-    fn_80239DAC(lbl_8087F3C0, chara, 20, 1);
+    lbl_8087F3C0->fn_80239DAC(chara, 20, 1);
 }
 
 void SkillEffectManager::fn_8059D178() {
@@ -774,7 +774,7 @@ void SkillEffectManager::fn_8059D3B0(CharaTask* chara) {
                 bullet->m08 = chara;
                 float scale = bullet->fn_80599FB4(0);
                 MapColor_unk light = MapManager::instance_->fn_80491DF8(atn::Sphere(bullet->m10, 10.0f));
-                fn_80239DAC(lbl_8087F3C0, bullet, bullet->m04->mId, 1);
+                lbl_8087F3C0->fn_80239DAC(bullet, bullet->m04->mId, 1);
                 fn_80232B7C(0, 0);
                 fn_8023A8B4(lbl_8087F3C0, &m2900, 0, 0, bullet->m10, bullet->m1C, MapColor_unk(1.0f, 1.0f, 1.0f, 1.0f),
                             -1, -1, 1, scale);
@@ -791,7 +791,7 @@ void SkillEffectManager::fn_8059D3B0(CharaTask* chara) {
             bullet->m08 = chara;
             float scale = bullet->fn_80599FB4(0);
             MapColor_unk light = MapManager::instance_->fn_80491DF8(atn::Sphere(bullet->m10, 10.0f));
-            fn_80239DAC(lbl_8087F3C0, bullet, bullet->m04->mId, 1);
+            lbl_8087F3C0->fn_80239DAC(bullet, bullet->m04->mId, 1);
             fn_80232B7C(0, 0);
             fn_8023A8B4(lbl_8087F3C0, &m2900, 0, 0, bullet->m10, bullet->m1C, MapColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1,
                         -1, 1, scale);
