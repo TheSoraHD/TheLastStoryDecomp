@@ -1,3 +1,4 @@
+#include "atn/LH_Model.h"
 #include "atn/GraphicsDevice.h"
 #include "atn/Camera_unk.h"
 #include "atn/GXDecl.h"
@@ -89,11 +90,9 @@ struct OccModel_unk : public RenderObj_unk {
     unsigned char m004[0x3C - 0x4];
     Mtx* mMtx;              // 0x3C
     unsigned char m040[0x164 - 0x40];
-    unsigned char m164[8];  // 0x164: inferred: occluder data
+    atn::LH_Model m164;     // 0x164: inferred: atn::Model::mLods[0].mHandle (its occluder data)
     OccShapes_unk* m16C;
 };
-extern "C" OccMeshList_unk* fn_80476194(void* data);
-extern "C" OccTree_unk* fn_804761B0(void* data);
 
 
 } // namespace atn
@@ -191,8 +190,8 @@ void LayerOcclusionCPU::vf14(void* arg) {
     for (RenderNode_unk* node = (RenderNode_unk*)arg; node != 0; node = node->mNext) {
         if (node->mObj->vf0C() == 0) {
             OccModel_unk* model = static_cast<OccModel_unk*>(node->mObj);
-            OccMeshList_unk* meshes = fn_80476194(model->m164);
-            const OccTree_unk* tree = fn_804761B0(model->m164);
+            OccMeshList_unk* meshes = static_cast<OccMeshList_unk*>(model->m164.fn_80476194());
+            const OccTree_unk* tree = static_cast<const OccTree_unk*>(model->m164.fn_804761B0());
             if (meshes != 0) {
                 fn_800B4694(model, meshes);
             } else if (tree != 0) {

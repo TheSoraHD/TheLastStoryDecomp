@@ -1,6 +1,7 @@
 // atn::Model / atn::ModelBase (0x800899DC-0x8009A5CC). Written in the order of the .dol; the
 // functions not written yet are missing from this file (the unit is not linked).
 #include "atn/MotionSlot_unk.h"
+#include "atn/LH_Model.h"
 #include "atn/Camera_unk.h"
 #include "atn/GraphicsDevice.h"
 #include "atn/Model_unk.h"
@@ -42,13 +43,9 @@ extern "C" int rand();
 extern "C" void PSMTXMultVecArray(const Mtx m, const atn::Vector3* srcBase, atn::Vector3* dstBase, unsigned int count);
 extern "C" void PSMTXInverse(const Mtx src, Mtx inv);
 extern "C" void PSMTXConcatArray(const Mtx a, const Mtx* srcBase, Mtx* dstBase, unsigned int count);
-extern "C" atn::Matrix3x4* fn_80476130(atn::LH_Model* model); // inferred: inverse joint matrices
-extern "C" void* fn_80476194(atn::LH_Model* model); // inferred: the model has no occlusion data
-extern "C" void* fn_804761B0(atn::LH_Model* model); // inferred: the occlusion data is ready
 namespace atn { struct ModelBase; }
 extern "C" void fn_8008BD10(atn::ModelBase* model); // inferred: creates the materials (a ModelBase member in the original)
 extern "C" ShaderManager_unk* lbl_8087EFE0; // inferred: shader manager
-extern "C" int fn_80476204(atn::LH_Model* model); // inferred: the model keeps the material flags
 
 // inferred: empty asserts of the release build (they keep fn_80091684 and fn_80095300 over the inline
 // budget, as in the original); name invented
@@ -400,10 +397,10 @@ int ModelBase::fn_8008B140() {
         fn_8008C950();
         int done = 1;
         int plain = 1;
-        if ((mFlags & 2) != 2 && fn_80476194(&mLods[0].mHandle) == 0) {
+        if ((mFlags & 2) != 2 && mLods[0].mHandle.fn_80476194() == 0) {
             plain = 0;
         }
-        if (!plain && fn_804761B0(&mLods[0].mHandle) == 0) {
+        if (!plain && mLods[0].mHandle.fn_804761B0() == 0) {
             done = 0;
         }
         if (done) {
@@ -582,7 +579,7 @@ extern "C" void fn_8008BD10(atn::ModelBase* model) {
             msg[0xFF] = 0;
             lbl_8087EEB8->fn_800697D8(msg);
         }
-        if (fn_80476204(&model->mLods[0].mHandle) == 0) {
+        if (model->mLods[0].mHandle.fn_80476204() == 0) {
             for (int i = 0; i < (int)model->mFC.fn_8047486C(); i++) {
                 Material_unk* m = LoadedMaterial_unk(model->mFC, i);
                 unsigned char* flags = (unsigned char*)&m->m4E; // inferred: four tristate flags (1 = model default)
@@ -780,7 +777,7 @@ void ModelBase::fn_8008C950() {
         mE4.mData[i] = -1;
         mEC.mData[i] = 1;
     }
-    m90 = fn_80476130(&lod->mHandle);
+    m90 = lod->mHandle.fn_80476130();
     res = (Res_unk*)lod->m08;
     mSphere.mCenter = (res->GetMax_unk() + res->GetMin_unk()) * 0.5f;
     mSphere.mRadius = (res->GetMax_unk() - res->GetMin_unk()).Length_unk() * 0.5f;
@@ -793,10 +790,10 @@ void ModelBase::fn_8008C950() {
 static inline bool IsReady_unk(ModelBase* model) {
     bool ready = true;
     bool noOcclusion = true;
-    if ((model->mFlags & 2) != 2 && fn_80476194(&model->mLods[0].mHandle) == 0) {
+    if ((model->mFlags & 2) != 2 && model->mLods[0].mHandle.fn_80476194() == 0) {
         noOcclusion = false;
     }
-    if (!noOcclusion && fn_804761B0(&model->mLods[0].mHandle) == 0) {
+    if (!noOcclusion && model->mLods[0].mHandle.fn_804761B0() == 0) {
         ready = false;
     }
     return ready;
@@ -834,7 +831,7 @@ static inline bool IsReflected_unk(ModelBase* model) {
 // reloaded for each pass test (the occlusion and reflection conditions are the inline bools IsReady_unk and
 // IsReflected_unk, shared with fn_8008D78C)
 void Model::fn_8008CD60() {
-    if (fn_804761B0(&mLods[0].mHandle)) {
+    if (mLods[0].mHandle.fn_804761B0()) {
         RenderManager::instance_->AddRender(this, 0, m98);
         return;
     }
@@ -1055,8 +1052,6 @@ namespace atn {
 struct GraphicsDevice_unk;
 }
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device (include/atn/GraphicsDevice.h)
-extern "C" unsigned short* fn_804761CC(atn::LH_Model* model); // inferred: nodes to draw (atn/LH_Model.cpp)
-extern "C" int fn_804761E8(atn::LH_Model* model);             // inferred: number of nodes to draw
 
 // inferred: blinking of the materials of m15C in the pass 10 (value in [0, 1] moved by sBlinkStep in the
 // direction sBlinkDir); names invented
@@ -1134,7 +1129,7 @@ void ModelBase::fn_8008E818(RenderManager* view) {
     } else {
         entry.m4C = mF4.mData;
     }
-    SetDrawNodes_unk(entry, (short*)fn_804761CC(&lod->mHandle), fn_804761E8(&lod->mHandle));
+    SetDrawNodes_unk(entry, (short*)lod->mHandle.fn_804761CC(), lod->mHandle.fn_804761E8());
     if (lod == &m1C4) {
         entry.m58 = 1;
     }
@@ -1496,7 +1491,7 @@ void ModelBase::fn_80091684(const Mtx m, const int* remap) {
     bool cached = mtx->mNodes.size() * sizeof(Matrix3x4) <= 0x1800;
     ResMtx_unk* block = ((Res_unk*)lod->m08)->m38;
     Matrix3x4* nodes = mtx->mNodes.GetData_unk();
-    Matrix3x4* inv = fn_80476130(&lod->mHandle);
+    Matrix3x4* inv = lod->mHandle.fn_80476130();
     Matrix3x4* skin = (Matrix3x4*)m58;
     DCZeroRange(skin, block->m10 * sizeof(Matrix3x4));
     if (cached) {
@@ -2342,7 +2337,7 @@ AABB_unk Model::fn_80095300() {
     Mtx_unk* mtx = GetMtx_unk();
     Matrix3x4 world(mtx->m);
     if (mB0 >= 0) {
-        Matrix3x4* inv = fn_80476130(&mLods[0].mHandle);
+        Matrix3x4* inv = mLods[0].mHandle.fn_80476130();
         if (mB4 >= 0) {
             n = mB0;
             Matrix3x4 m0 = MulMtx_unk(inv[n], mtx->mNodes[n]);
