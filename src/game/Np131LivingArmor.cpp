@@ -1,3 +1,4 @@
+#include "atn/EffectManager.h"
 #include "game/PlayerManager.h"
 #include "game/GameConfig_unk.h"
 #include "game/Np131LivingArmor.h"
@@ -12,13 +13,6 @@
 extern "C" int rand();
 extern "C" double cos(double x);
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-namespace atn {
-// inferred: effect manager (atn/EffectManager.cpp); only the member called here is declared
-class EffectManager {
-public:
-    void fn_8023A184(unsigned int owner, int arg, const EffectColor_unk* color); // inferred: sets the color
-};
-} // namespace atn
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
 extern "C" void fn_8023A680(atn::EffectManager* mgr, atn::EffFile* res, int arg2, int arg3, const void* mtx,
