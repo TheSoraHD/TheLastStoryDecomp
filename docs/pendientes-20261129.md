@@ -86,6 +86,7 @@ Objetivos (se tachan al arreglarse):
 | 0e74460 | GameEventScript y GameTask: redeclaraciones locales de `MenuSaveTask` -> `game/CampSaveLoad.h` | 0 |
 | ee297d4 | SelectMember: vista de `MenuSaveTask` (con relleno hasta `m13C`/`m4B0`) y redeclaracion de `atn::D2A_Task` -> `game/CampSaveLoad.h` y `atn/D2A_Task.h` | 0 |
 | 90aec59 | game/main: redeclaracion local de `SetConfig` -> `game/SetConfig.h` | 0 |
+| 173043d | Vista de `MP::Manager2` de SequenceUnitParam1_const_int (relleno hasta 0x9A88) -> `MP/Manager2.h`, con `Create_unk` (copia debil 0x80572ED8) en la clase y `lbl_8087F610` declarado alli; PacketPack lo declaraba `void*` | 0 |
 
 ## Fuera y por que
 
