@@ -34,9 +34,7 @@ extern "C" float fn_80076FF8(atn::GraphicsDevice_unk* screen); // inferred: aspe
 
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 
-struct Xsca_unk {
-    XsfCurveSet_unk* fn_805BDCBC(unsigned int index);
-};
+#include "atn/Xsca_unk.h"
 
 extern "C" int rand();
 extern "C" double sin(double x);

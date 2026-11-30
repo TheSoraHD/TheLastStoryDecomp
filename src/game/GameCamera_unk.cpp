@@ -4082,9 +4082,7 @@ void GameCamera::fn_80390A88() {
 }
 
 
-struct Xsca_unk {
-    XsfCurveSet_unk* fn_805BDCBC(unsigned int index);
-};
+#include "atn/Xsca_unk.h"
 
 // inferred: ambient sway of the camera m1F4 played from the xsca of the map (m8F4, frame m8F8, scale m8FC;
 // off unless bit 0x10 of the SetConfig flags is set): channels 4-6 turn the view and the up vector, channels

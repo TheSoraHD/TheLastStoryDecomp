@@ -50,9 +50,7 @@ extern "C" int fn_8004D388(void* world, atn::ColliResult_unk* result, const atn:
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
 
-struct Xsca_unk {
-    XsfCurveSet_unk* fn_805BDCBC(unsigned int index);
-};
+#include "atn/Xsca_unk.h"
 
 // inferred: values of the slow motion of the finishing blow 0x179A (fovy blends of the modes 2 and 3)
 float lbl_8087DCE0 = 1.0f;

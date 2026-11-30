@@ -104,9 +104,7 @@ extern "C" void fn_8023A108(atn::EffectManager* mgr, void* owner, int id, int ar
 extern "C" GameUI* lbl_8087F490; // inferred: game UI
 extern "C" double tan(double x);
 extern "C" double atan(double x);
-struct Xsca_unk {
-    XsfCurveSet_unk* fn_805BDCBC(unsigned int index);
-};
+#include "atn/Xsca_unk.h"
 // inferred: item manager (Inventory::instance_, as in gmk/RandomMerchant.cpp) and the equipment slots of a player
 extern "C" void* fn_80206B14(int arg, int item); // inferred: weapon data
 extern "C" int fn_80206BE4(void* item); // inferred: item id

@@ -42,9 +42,7 @@ extern "C" atn::SoundRef fn_80117228(int id); // inferred: plays a system sound 
 extern "C" GameTask* lbl_8087F430;
 class TownTask;
 extern "C" TownTask* lbl_8087FA20; // inferred: town task
-struct Xsca_unk {
-    XsfCurveSet_unk* fn_805BDCBC(unsigned int index);
-};
+#include "atn/Xsca_unk.h"
 
 struct Pad_unk;
 extern "C" Pad_unk* lbl_8087EF70; // inferred: pad

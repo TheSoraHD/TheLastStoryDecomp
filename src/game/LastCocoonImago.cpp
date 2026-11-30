@@ -1076,9 +1076,7 @@ extern "C" double tan(double x);
 extern "C" double atan(double x);
 extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-struct Xsca_unk {
-    XsfCurveSet_unk* fn_805BDCBC(unsigned int index);
-};
+#include "atn/Xsca_unk.h"
 // inferred: rotation matrix y * x * z of a vector (as QuarkRotationYXZv_unk of game/EnemyQuarkStand.cpp)
 inline atn::Matrix3x4& ImagoRotationYXZ_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
     m.SetIdentity();
