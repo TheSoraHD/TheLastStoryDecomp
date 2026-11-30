@@ -5,7 +5,7 @@
 #include "atn/static_string.h"
 
 struct RecycleBufferEntry_unk;
-class ItemSlotTask_unk;
+#include "atn/D2A_TaskInstanceC.h"
 
 namespace gmk {
 
@@ -53,9 +53,9 @@ public:
     void fn_80450778();
 
     inline void Release_unk();
-    inline ::ItemSlotTask_unk* OkTask_unk() const;  // inferred: name invented
-    inline ::ItemSlotTask_unk* PopTask_unk() const; // inferred: name invented
-    inline void ClearText_unk(::ItemSlotTask_unk* task, const char* pane); // inferred: name invented // inferred: gives the entry m00 back to the buffer (name invented)
+    inline D2A_TaskInstance32_unk* OkTask_unk() const;  // inferred: name invented
+    inline D2A_TaskInstance32_unk* PopTask_unk() const; // inferred: name invented
+    inline void ClearText_unk(D2A_TaskInstance32_unk* task, const char* pane); // inferred: name invented // inferred: gives the entry m00 back to the buffer (name invented)
 
     RecycleBufferEntry_unk* m00; // inferred: entry of the ItemSlotAnimeBuffer in use
     // inferred: names invented
