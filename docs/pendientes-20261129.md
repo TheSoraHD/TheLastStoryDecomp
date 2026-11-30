@@ -103,6 +103,7 @@ Objetivos (se tachan al arreglarse):
 | d28f6c9 | `WFixedString_unk<N>`: definida en dos cabeceras (`db/OptionParts_unk.h`, `db/TutorialTable_unk.h`) -> `atn/WFixedString_unk.h` | 0 |
 | c55fbd3 | `ArrayPtr_unk<T>`: definida en `MP/SaveLoad.h` (`MP::`, `mPtr`/`reset`) y `game/NewCampPartsBase.h` (`mData`/`Reset_unk`) -> `atn/ArrayPtr_unk.h` con la segunda; ~6000 etiquetas re-emparejadas en ~200 unidades | 0 |
 | 15c2db0 | Capsula de `atn::ColliCapsule` (`m3C`, `m48`, `m54`): `CannonCapsule_unk`, `CoffinCapsule_unk` y `GameUICapsule_unk` -> `atn::ColliCapsuleShape_unk` (`mStart`/`mEnd`/`mRadius`) devuelta por `fn_80315644` (queda el cast desde `&m3C`: los tres campos no son aun un miembro de ese tipo) | 0 |
+| a82f334 | RandomMerchant `MerchantMsg_unk` -> `GameMessage` (`mText`, `mId`, `mTalker`, `m30`, `m34`); `GameScene::fn_803CC6B4` devuelve `GameMessage*` (como `GameMessageList::fn_803B3B38`) | 0 |
 
 ## Fuera y por que
 
