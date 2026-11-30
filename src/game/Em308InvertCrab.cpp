@@ -58,21 +58,7 @@ extern "C" CrabSkill_unk* fn_8059B66C(void* mgr, HitInfo_unk* skill, CharaTask* 
 // game/Em002Skelton.cpp
 struct HitParam_unk;
 extern "C" HitParam_unk lbl_807C6B90;
-struct CrabDamage_unk {
-    CrabDamage_unk() : m00(0), m04(0), m08(0), m0C(0), m10(0), m14(-1) {
-        mFlags31_28 = 0;
-        m18 = -1;
-    }
-    int m00;
-    int m04;
-    int m08;
-    int m0C;
-    int m10;
-    int m14;
-    int m18;
-    unsigned int mFlags31_28 : 4;
-    unsigned int mFlags27_0 : 28;
-};
+#include "game/CrabDamage_unk.h"
 extern "C" void fn_80040B40(CrabDamage_unk* result, HitInfo_unk* data, CharaStatus* status, CharaStatus* owner,
                             unsigned int flags, const HitParam_unk* param); // inferred: applies the skill
 // inferred: the tutorial request is the GameUIElem1C_unk of the HUD (GameUI::m764)

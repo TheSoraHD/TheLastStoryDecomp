@@ -25,10 +25,7 @@ extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device
 #include "atn/Scene.h"
 
 
-struct MemoryMode_unk {
-    MemoryMode_unk(int mode, unsigned long align);
-    ~MemoryMode_unk();
-};
+#include "atn/MemoryMode_unk.h"
 
 extern "C" unsigned int GXGetTexBufferSize(unsigned short width, unsigned short height, unsigned int format,
                                              unsigned char mipmap, unsigned char maxLod);

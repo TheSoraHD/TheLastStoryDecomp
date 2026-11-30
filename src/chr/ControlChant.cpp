@@ -46,10 +46,7 @@ extern "C" void fn_8003EA3C(DamageResult_unk* result, HitInfo_unk* data, CharaTa
                             int flags, const void* options, atn::Vector3* a, atn::Vector3* b);
 extern "C" void fn_8003F030(DamageResult_unk* result, HitInfo_unk* data, CharaTask* attacker, const atn::Vector3* pos,
                             const atn::Vector3* rot, int flags);
-// inferred: one line of the voice table (defined in atn/ptr_string_base_char_0.cpp)
-struct VoiceEntry_unk {
-    const char* fn_8021FD7C(int kind) const;
-};
+#include "game/VoiceEntry_unk.h"
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" int sprintf(char* buf, const char* fmt, ...);

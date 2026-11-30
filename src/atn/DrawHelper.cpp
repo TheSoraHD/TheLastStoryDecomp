@@ -17,10 +17,7 @@
 // atn/DrawHelper: debug and 2D drawing helper (singleton lbl_8087EEB0). Every command is placed in the command buffer of the helper (DrawHelper::m04), with its vertices behind it, and
 // queued in the render system (atn::RenderManager::instance_) with the current blend mode (DrawHelper::mA0).
 
-struct MemoryMode_unk {
-    MemoryMode_unk(int mode, unsigned long align);
-    ~MemoryMode_unk();
-};
+#include "atn/MemoryMode_unk.h"
 
 
 

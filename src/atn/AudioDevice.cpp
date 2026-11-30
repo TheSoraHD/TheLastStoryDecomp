@@ -689,18 +689,7 @@ float AudioDevice::fn_80049E44(const atn::SoundCore* core) {
     return m900.fn_800CB1F4(this, core);
 }
 
-// inferred: one row of /boot/reverb_preset_param.csv (db/ReverbPresetParam_unk.cpp)
-struct ReverbPreset_unk {
-    int mId;
-    int mType;
-    float m08;
-    float m0C;
-    float m10;
-    float m14;
-    float m18;
-    float m1C;
-    float m20;
-};
+#include "db/ReverbPreset_unk.h"
 
 
 #define AUDIO_MAX_UNK(a, b) ((a) > (b) ? (a) : (b))

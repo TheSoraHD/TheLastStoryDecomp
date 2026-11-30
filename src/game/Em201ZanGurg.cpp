@@ -33,14 +33,7 @@ extern "C" void fn_80087994(void* group, const char* name, int* value, void* fun
 // inferred: field (lbl_8087F430); fn_80370AE4 sets an event flag
 extern "C" GameTask* lbl_8087F430;
 
-// inferred: four floats passed to the material edit (as in game/CharaTask.cpp); name invented
-struct Color4_unk {
-    Color4_unk(float r_, float g_, float b_, float a_) : r(r_), g(g_), b(b_), a(a_) {}
-    float r;
-    float g;
-    float b;
-    float a;
-};
+#include "game/Color4_unk.h"
 
 // inferred: node position (name invented, as in game/Em209BigGolem.cpp)
 inline atn::Vector3 GetNodePos_unk(MtxPtr m) {

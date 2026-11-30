@@ -451,14 +451,7 @@ extern "C" void fn_80089EE4(Event::PoseKey_unk* edit, atn::CsvTab* csv);
 extern "C" void fn_80089D70(Event::PoseKey_unk* edit, const char* node, const atn::Vector3& a, const atn::Vector3& b,
                             const atn::Vector3& c, int flags);
 
-// inferred: four floats read from the CSV (MATERIAL_EDIT); name invented
-struct Color4_unk {
-    Color4_unk(float r_, float g_, float b_, float a_) : r(r_), g(g_), b(b_), a(a_) {}
-    float r;
-    float g;
-    float b;
-    float a;
-};
+#include "game/Color4_unk.h"
 
 // inferred: adds a model LOD read from the CSV; not an inline function (its "" is the file pool
 // one), inlined in fn_801371AC and fn_80137B78 by -ipa file; name invented

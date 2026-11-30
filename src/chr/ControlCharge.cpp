@@ -49,10 +49,7 @@ extern "C" double sqrt(double x);
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" unsigned long strlen(const char* s);
 extern "C" int rand();
-// inferred: one line of the voice table (defined in atn/ptr_string_base_char_0.cpp)
-struct VoiceEntry_unk {
-    const char* fn_8021FD7C(int kind) const;
-};
+#include "game/VoiceEntry_unk.h"
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 extern "C" float fn_800A56A8(void* pad, int port, int axis, int arg); // inferred: stick axis
 extern "C" atn::RenderConfig* lbl_8087EFA8;

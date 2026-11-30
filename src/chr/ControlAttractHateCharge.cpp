@@ -19,10 +19,7 @@ extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 // inferred: RGBA colour (names invented)
 typedef EffectColor_unk Color4f_unk;
-// inferred: one line of the voice table (defined in atn/ptr_string_base_char_0.cpp)
-struct VoiceEntry_unk {
-    const char* fn_8021FD7C(int kind) const;
-};
+#include "game/VoiceEntry_unk.h"
 // inferred: party manager (as in game/CharaTask.cpp)
 namespace MP {
 struct Manager2; // MP/Manager2.h
