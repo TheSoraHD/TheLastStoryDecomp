@@ -1,5 +1,6 @@
 #include "atn/D2A_Outline_unk.h"
 #include "atn/D2A_Window.h"
+#include "atn/D2A_Data.h"
 #include "atn/Color.h"
 #include "atn/DrawHelper.h"
 
@@ -30,13 +31,10 @@ inline unsigned int FloatToU8_unk(float f) {
 
 typedef void (*D2A_DrawCallback_unk)(D2A_Window* window, D2A_DrawColor* color, Color4f_unk* outlineColor);
 
-// inferred: owner of the element; only the draw callback is used here
-struct D2A_Owner_unk {
-    D2A_DrawCallback_unk GetDrawCallback() const { return mA0; }
-
-    unsigned char m00[0xA0];
-    D2A_DrawCallback_unk mA0;
-};
+// inferred: draw callback of the owner (D2A_Data::mA0)
+inline D2A_DrawCallback_unk GetDrawCallback_unk(const D2A_Data* data) {
+    return (D2A_DrawCallback_unk)data->mA0;
+}
 
 // inferred: color conversion of the draw color (same body as Color4f_unk::ToU32)
 inline unsigned int fn_ColorToU32(const D2A_DrawColor& c) {
@@ -66,11 +64,11 @@ void D2A_Window::vf18() {
     D2A_Outline_unk outline;
     fn_801ED928(&rect, &color, &extra, &outline);
     Color4f_unk outlineColor(outline.mColor);
-    if (mFC->GetDrawCallback() != 0) {
+    if (GetDrawCallback_unk(mFC) != 0) {
         if (m0E == 0) {
-            mFC->GetDrawCallback()(this, &color, 0);
+            GetDrawCallback_unk(mFC)(this, &color, 0);
         } else {
-            mFC->GetDrawCallback()(this, &color, &outlineColor);
+            GetDrawCallback_unk(mFC)(this, &color, &outlineColor);
         }
     }
     if (color.a <= 0.0f) {

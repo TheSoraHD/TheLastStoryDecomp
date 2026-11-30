@@ -51,7 +51,7 @@ inline void UpdateAnim_unk(D2A_Anim_unk<N>& anim, int frame) {
 }
 
 D2A_Common::D2A_Common(D2A_Data* owner, unsigned short id)
-    : m04(0), mId(id), m0C(0), m0E(0), m10(0), mB0(0.0f), mB4(0.0f), mFC((D2A_Owner_unk*)owner), mParent(0) {
+    : m04(0), mId(id), m0C(0), m0E(0), m10(0), mB0(0.0f), mB4(0.0f), mFC(owner), mParent(0) {
     m14 = 0.0f;
     m18 = 60.0f;
     char name[32];
@@ -99,23 +99,23 @@ D2A_Common::D2A_Common(D2A_Data* owner, unsigned short id)
 
 D2A_Common::~D2A_Common() {
     if (mFC != 0) {
-        fn_801FE91C(&((D2A_Data*)mFC)->m10, &mRect);
-        fn_801FEA1C(&((D2A_Data*)mFC)->m10, &mColor);
-        fn_801FE89C(&((D2A_Data*)mFC)->m10, &mRot);
-        fn_801FEB1C(&((D2A_Data*)mFC)->m10, &mBlend);
-        fn_801FEA1C(&((D2A_Data*)mFC)->m10, &mShadowColor);
-        fn_801FE89C(&((D2A_Data*)mFC)->m10, &mShadowOffset);
+        fn_801FE91C(&mFC->m10, &mRect);
+        fn_801FEA1C(&mFC->m10, &mColor);
+        fn_801FE89C(&mFC->m10, &mRot);
+        fn_801FEB1C(&mFC->m10, &mBlend);
+        fn_801FEA1C(&mFC->m10, &mShadowColor);
+        fn_801FE89C(&mFC->m10, &mShadowOffset);
     }
 }
 
 void D2A_Common::fn_801EC784() {
     if (mFC != 0) {
-        Add_unk(&((D2A_Data*)mFC)->m10, mRect);
-        Add_unk(&((D2A_Data*)mFC)->m10, mColor);
-        Add_unk(&((D2A_Data*)mFC)->m10, mRot);
-        Add_unk(&((D2A_Data*)mFC)->m10, mBlend);
-        Add_unk(&((D2A_Data*)mFC)->m10, mShadowColor);
-        Add_unk(&((D2A_Data*)mFC)->m10, mShadowOffset);
+        Add_unk(&mFC->m10, mRect);
+        Add_unk(&mFC->m10, mColor);
+        Add_unk(&mFC->m10, mRot);
+        Add_unk(&mFC->m10, mBlend);
+        Add_unk(&mFC->m10, mShadowColor);
+        Add_unk(&mFC->m10, mShadowOffset);
     }
 }
 
