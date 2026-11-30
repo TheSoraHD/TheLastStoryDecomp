@@ -43,18 +43,15 @@ inline unsigned int GhoulToU8_unk(float f) {
     return (unsigned int)(f * 255.0f + 0.5f);
 }
 // inferred: RGBA color of the engine (atn::Color4f_unk, see game/Em310Gargoyle.cpp)
-struct Color4f_unk {
-    Color4f_unk() {}
-    Color4f_unk(float r_, float g_, float b_, float a_) : r(r_), g(g_), b(b_), a(a_) {}
-    unsigned int ToU32() const {
-        unsigned int ur = GhoulToU8_unk(r);
-        unsigned int ug = GhoulToU8_unk(g);
-        unsigned int ub = GhoulToU8_unk(b);
-        unsigned int ua = GhoulToU8_unk(a);
-        return (ua << 24) | (ur << 16) | (ug << 8) | ub;
-    }
-    float r, g, b, a;
-};
+#include "math/Color4f_unk.h"
+// inferred: 0xAARRGGBB value of a color (name invented)
+inline unsigned int ColorU32_unk(const Color4f_unk& c) {
+    unsigned int ur = GhoulToU8_unk(c.r);
+    unsigned int ug = GhoulToU8_unk(c.g);
+    unsigned int ub = GhoulToU8_unk(c.b);
+    unsigned int ua = GhoulToU8_unk(c.a);
+    return (ua << 24) | (ur << 16) | (ug << 8) | ub;
+}
 extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
                             const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
                             int arg8, int arg9, float scale);
@@ -1315,8 +1312,8 @@ void Em309Ghoul::fn_80301DDC() {
             PSMTXMultVec(mb.m, &b, &b);
             PSMTXRotRad(rb, 'y', 0.017453292f * (m16A4 / 2.0f));
             PSMTXMultVec(rb, &b, &b);
-            lbl_8087EEB0->fn_80063764(mPos, a + mPos, 100.0f, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f).ToU32());
-            lbl_8087EEB0->fn_80063764(mPos, b + mPos, 100.0f, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f).ToU32());
+            lbl_8087EEB0->fn_80063764(mPos, a + mPos, 100.0f, ColorU32_unk(Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f)));
+            lbl_8087EEB0->fn_80063764(mPos, b + mPos, 100.0f, ColorU32_unk(Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f)));
         }
     }
 }
@@ -1961,8 +1958,8 @@ int Em309Ghoul::fn_80304B40() {
                 atn::Vector3* l = lines[j];
                 l[0].Set_unk(m1638[j][0].x, 30.0f, m1638[j][0].y);
                 l[1].Set_unk(m1638[j][1].x, 30.0f, m1638[j][1].y);
-                lbl_8087EEB0->fn_80063764(l[0], l[1], 5000.0f, Color4f_unk(255.0f, 0.0f, 0.0f, 255.0f).ToU32());
-                lbl_8087EEB0->fn_80063764(leader->mPos, mPos, 1000.0f, Color4f_unk(0.0f, 0.0f, 255.0f, 255.0f).ToU32());
+                lbl_8087EEB0->fn_80063764(l[0], l[1], 5000.0f, ColorU32_unk(Color4f_unk(255.0f, 0.0f, 0.0f, 255.0f)));
+                lbl_8087EEB0->fn_80063764(leader->mPos, mPos, 1000.0f, ColorU32_unk(Color4f_unk(0.0f, 0.0f, 255.0f, 255.0f)));
             }
         }
     }
