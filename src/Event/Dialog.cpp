@@ -65,7 +65,6 @@ struct DialogText_unk {
     float m3C;
     int m40;
 };
-extern "C" void fn_800DAB68(atn::TextAnimation* mgr, DialogText_unk* text);
 extern "C" const wchar_t lbl_8087DBD8[2]; // inferred: one space (another unit's literal)
 
 // inferred: the field task (lbl_8087F430): map of its options and sub mode of its camera
@@ -326,7 +325,7 @@ void Dialog::fn_80228CA0(int slot, const wchar_t* text, int align, int size, int
     param.mSize = fontSize;
     param.m3C = f2;
     param.m40 = offset;
-    fn_800DAB68(lbl_8087F008, &param);
+    lbl_8087F008->fn_800DAB68((atn::TextAnimEntry_unk*)&param); // inferred: DialogText_unk is the entry without m44
     mSlots[slot].mXY.x += fn_8006EF48(lbl_8087EEC8, fontSize, text, 0.0f, 1, 1);
 }
 
