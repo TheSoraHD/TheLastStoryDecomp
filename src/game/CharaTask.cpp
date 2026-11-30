@@ -1,4 +1,5 @@
 #include "db/CharaIdTable_unk.h"
+#include "gmk/Ocean.h"
 #include "db/ItemParam_unk.h"
 #include "atn/LH_Motion.h"
 #include "atn/ColliManager_unk.h"
@@ -3656,8 +3657,7 @@ void CharaTask::fn_80144F4C(int a, void* b, float y0, float y1) {
 
 extern "C" unsigned int PSMTXInverse(const Mtx src, Mtx inv);
 // inferred: sphere cast against the collision (hit in `result`, nonzero on a hit)
-extern "C" int fn_80418318(); // inferred: id of the water (ground follow) used by fn_804188A0
-extern "C" atn::Vector3 fn_804188A0(int id, const Segment_unk* seg);
+extern "C" gmk::Ocean* fn_80418318(); // inferred: the ocean (ground follow) used by gmk::Ocean::fn_804188A0
 extern "C" int fn_802185FC(const char* name);
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 
@@ -3937,9 +3937,9 @@ void CharaTask::fn_80145334() {
             PSMTXInverse(inv.m, inv.m);
             fn_80144710();
             mMotion.fn_8009076C(inv.m);
-            int id = fn_80418318();
+            gmk::Ocean* id = fn_80418318();
             float dy = node[1][3] - mPos.y;
-            atn::Vector3 pos = fn_804188A0(id, &Segment_unk(mPos, ((atn::Matrix3x4*)node)->GetTrans_unk()));
+            atn::Vector3 pos = id->fn_804188A0(&Segment_unk(mPos, ((atn::Matrix3x4*)node)->GetTrans_unk()).mStart);
             pos.y -= dy;
             pos.y = (pos.y + (m13B8[0].y + m13B8[1].y)) / 3.0f;
             mPos = pos;
@@ -11407,7 +11407,7 @@ void CharaTask::fn_8017A504() {
     m54C |= 0x200000;
     if (fn_80418318()) {
         MtxPtr node = mMotion.GetNodeMtx_unk(m520);
-        int world = fn_80418318();
+        gmk::Ocean* world = fn_80418318();
         float x = node[0][3];
         float y = node[1][3];
         float z = node[2][3];
@@ -11417,7 +11417,7 @@ void CharaTask::fn_8017A504() {
         seg.mEnd.x = x;
         seg.mEnd.y = y;
         seg.mEnd.z = z;
-        atn::Vector3 hit = fn_804188A0(world, &seg);
+        atn::Vector3 hit = world->fn_804188A0(&seg.mStart);
         hit.y -= dy;
         m13B8[0].y = hit.y;
         m13B8[1].y = hit.y;

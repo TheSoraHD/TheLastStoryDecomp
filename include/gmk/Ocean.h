@@ -11,6 +11,7 @@ namespace gmk {
 // height (fn_804188A0). The name is in the DOL (__vt__Q23gmk5Ocean, 0x500 bytes).
 class Ocean : public GimmickCommon {
 public:
+    atn::Vector3 fn_804188A0(const atn::Vector3*);
     // inferred: one sine wave (names invented)
     struct Wave_unk {
         Wave_unk() : mAmp(0.0f), mSpeed(1.0f), mPhase(0.0f) {}
