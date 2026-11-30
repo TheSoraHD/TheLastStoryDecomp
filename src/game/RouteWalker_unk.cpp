@@ -1,4 +1,5 @@
 #include "Event/Manager.h"
+#include "game/AiTarget.h"
 #include "game/CharaStatus.h"
 #include "game/GameScene.h"
 #include "atn/Model_unk.h"
@@ -96,7 +97,6 @@ int RouteWalker_unk::fn_80125474() {
 // inferred: route search of the AI manager (lbl_8087EE68) and route registration of the field
 class AIManager;
 extern "C" AIManager* lbl_8087EE68;
-extern "C" int fn_80019E88(AIManager* finder, atn::Vector3* pos, int* point, int link, void* arg);
 #include "game/U16Table_unk.h"
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 #include "atn/ColliManager_unk.h"
@@ -552,7 +552,7 @@ __declspec(noinline) void RouteWalker_unk::fn_801286F0(int link, const atn::Vect
         fn_8012539C();
         atn::Vector3 pos;
         int point;
-        if (fn_80019E88(lbl_8087EE68, &pos, &point, link, 0) != 0) {
+        if (lbl_8087EE68->fn_80019E88(&pos, &point, link, 0) != 0) {
             fn_80128508(((GameScene*)table)->fn_803C1560(&table->GetLink_unk(link)->mPos, mChara->fn_80179D44(), 0, mA0, 1, -1.0f),
                         b, c);
             table->GetLink_unk(link)->m3C = 1;

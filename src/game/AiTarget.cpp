@@ -1137,7 +1137,6 @@ int AIManager::fn_80018BAC(CharaTask* chara) {
 extern "C" double cos(double x);
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" void PSVECCrossProduct(const atn::Vector3* a, const atn::Vector3* b, atn::Vector3* axb);
-extern "C" int fn_80019E88(AIManager* ai, atn::Vector3* out, int* kind, int point, gs::HideLink_unk* link);
 #include "game/U16Table_unk.h"
 
 // NONMATCHING: 92.7% - scheduling of the loads of mB4 and of the last float argument
@@ -1248,8 +1247,7 @@ int AIManager::fn_80018D5C(const atn::Vector3* pos, int group, int arg3, int arg
 // NONMATCHING: 99.66% - register allocation (the forms of fn_80018D5C give 99.2 -> 99.66)
 // inferred: as fn_80018D5C from the move point `point` (the nearest one to `pos` when 0); when no point is
 // in the cone, any linked point closer than `max` (game/CrowdSimulation)
-extern "C" int fn_80019254(AIManager* ai, int point, const atn::Vector3* pos, int group, int arg3, int arg4,
-                           float dir, float range, float min, float max) {
+int AIManager::fn_80019254(int point, const atn::Vector3* pos, int group, int arg3, int arg4, float dir, float range, float min, float max) {
     GameScene* scene = TableOf_unk(lbl_8087F430);
     int result = 0;
     if (scene != 0) {
@@ -1358,8 +1356,7 @@ static inline void SafeNormalize_unk(atn::Vector3* v) {
 // inferred: nearest hide point for `chara` in the cone `dir`/`angle` that hides it from its target (mC58.mC4;
 // the target is ignored when `arg` is set, without a target or in another group); writes the point beside it
 // with fn_80019E88 (AI/AiCommon_unk)
-extern "C" int fn_800197A4(AIManager* ai, atn::Vector3* out, int* kind, CharaTask* chara, const atn::Vector3* dir,
-                           int arg, float angle) {
+int AIManager::fn_800197A4(atn::Vector3* out, int* kind, CharaTask* chara, const atn::Vector3* dir, int arg, float angle) {
     atn::Vector3 self = chara->mPos;
     atn::Vector3 enemy = chara->mPos;
     if (arg == 0) {
@@ -1432,7 +1429,7 @@ extern "C" int fn_800197A4(AIManager* ai, atn::Vector3* out, int* kind, CharaTas
             if (points[k]->m38 == 0) {
                 continue;
             }
-            if (fn_80019E88(ai, 0, 0, points[k]->mIndex, link) == 0) {
+            if (fn_80019E88(0, 0, points[k]->mIndex, link) == 0) {
                 continue;
             }
             if (group > 0 && group != points[k]->m1C) {
@@ -1484,7 +1481,7 @@ extern "C" int fn_800197A4(AIManager* ai, atn::Vector3* out, int* kind, CharaTas
         }
     }
     if (best > 0) {
-        fn_80019E88(ai, out, kind, best, &scene->mB4.mData[bestLink]);
+        fn_80019E88(out, kind, best, &scene->mB4.mData[bestLink]);
     }
     return best;
 }
@@ -1492,7 +1489,7 @@ extern "C" int fn_800197A4(AIManager* ai, atn::Vector3* out, int* kind, CharaTas
 // inferred: point beside the hide point `point` along its link (`link`, else the first link of the
 // point); `kind` gets 3 for the points of kind 1-2, else 1/2 for the start/end of the link (game/
 // RouteWalker_unk). The manager is not used
-extern "C" int fn_80019E88(AIManager* ai, atn::Vector3* out, int* kind, int point, gs::HideLink_unk* link) {
+int AIManager::fn_80019E88(atn::Vector3* out, int* kind, int point, gs::HideLink_unk* link) {
     GameScene* scene = lbl_8087F430 != 0 ? lbl_8087F430->m10D8 : 0;
     if (scene == 0) {
         return 0;

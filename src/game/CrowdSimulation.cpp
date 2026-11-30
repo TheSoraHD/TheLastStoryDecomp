@@ -19,8 +19,6 @@ inline float LengthSq_unk(const atn::Vector3& v) {
 
 extern "C" GameTask* lbl_8087F430;
 // inferred: the route manager of the town walkers is the AI manager (lbl_8087EE68, game/AiTarget.h)
-extern "C" int fn_80019254(void* mgr, int point, const atn::Vector3* pos, int route, int arg4, int arg5, float rot,
-                           float angle, float min, float max);
 
 CrowdSimulation* CrowdSimulation::sInstance;
 
@@ -95,9 +93,7 @@ void CrowdSimulation::vf10() {
                 if (walker->mChara == 0) {
                     int dest = walker->mDest;
                     if (point == dest || point <= 0 || dest <= 0) {
-                        walker->mDest = fn_80019254(lbl_8087EE68, point, &walker->mPos,
-                                                    mDesc->mGroups[walker->mGroup].mRoute, 0, 1, walker->mDir.y,
-                                                    360.0f, 100.0f, 10000.0f);
+                        walker->mDest = lbl_8087EE68->fn_80019254(point, &walker->mPos, mDesc->mGroups[walker->mGroup].mRoute, 0, 1, walker->mDir.y, 360.0f, 100.0f, 10000.0f);
                         if (walker->mDest != 0 && walker->mPoint != walker->mDest) {
                             walker->mNext = ((GameScene*)table)->fn_803C11A4(table->mA0.mData[walker->mPoint - 1].fn_803CD958(walker->mDest - 1));
                             walker->mDir = (walker->mNext - walker->mPos).GetNormalize();

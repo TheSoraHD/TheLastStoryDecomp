@@ -49,10 +49,16 @@ public:
 // destroying the elements, so the fixed array is wrapped in a class (name invented)
 class AiTargetList_unk : public atn::FixedArray_unk<AiTarget, 16> {};
 
+namespace gs {
+struct HideLink_unk; // game/GameScene.h
+}
 // inferred: AI manager (instance lbl_8087EE68, code in game/AiTarget.cpp; __vt__9AIManager 0x80775AE0,
 // size 0x7E0 from the new of fn_800144FC)
 class AIManager : public atn::Task {
 public:
+    int fn_80019254(int, const atn::Vector3*, int, int, int, float, float, float, float);
+    int fn_800197A4(atn::Vector3*, int*, CharaTask*, const atn::Vector3*, int, float);
+    int fn_80019E88(atn::Vector3*, int*, int, gs::HideLink_unk*);
     AIManager(atn::Task* parent);
     virtual ~AIManager();
     virtual int vf0C();
