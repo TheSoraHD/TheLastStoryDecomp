@@ -106,6 +106,8 @@ struct ModelData_unk {
 // inferred: pose of a model, built on the stack to compute the joint matrices (constructor
 // 0x800904E0; 0x58 bytes); its two callbacks are destroyed inline. Names invented.
 struct ModelPose_unk {
+    void fn_8009A5CC(int, const atn::Matrix3x4*, const atn::Matrix3x4*);
+    void fn_8009ADA4(int, const atn::MotionBuffer*, const atn::Matrix3x4*, const atn::Matrix3x4*);
     ModelPose_unk(ModelData_unk* model, atn::Matrix3x4* matrices, const int* remap, atn::ModelNodeCallback_unk callback,
                   const unsigned int* extra, int extraCount);
     void fn_80090584(atn::ModelNodeCallback_unk callback); // inferred: sets the node callback
@@ -134,8 +136,5 @@ struct ModelPose_unk {
 
 // inferred: joint walks of atn/BoneCalc_unk.cpp
 // (the parameter names are kept: removing them renumbers the @N and @enum$N of every unit that includes this)
-extern "C" void fn_8009A5CC(ModelPose_unk* pose, int joint, const atn::Matrix3x4* parent, const atn::Matrix3x4* scale);
-extern "C" void fn_8009ADA4(ModelPose_unk* pose, int joint, const atn::MotionBuffer* motion, const atn::Matrix3x4* parent,
-                            const atn::Matrix3x4* scale);
 
 #endif

@@ -76,16 +76,15 @@ static inline atn::Matrix3x4 MulMtx_unk(const atn::Matrix3x4& a, const atn::Matr
 // inherited from the parent (null: none). Runs the node callback m18 on the nodes of the sorted list m40.
 // NONMATCHING: 99.1% - the empty test of the boost::function callback is materialized in the original
 // (cntlzw/srwi., here cmpwi), and the stack slots of the temporaries differ
-extern "C" void fn_8009A5CC(ModelPose_unk* pose, int joint, const atn::Matrix3x4* parent,
-                            const atn::Matrix3x4* scale) {
+void ModelPose_unk::fn_8009A5CC(int joint, const atn::Matrix3x4* parent, const atn::Matrix3x4* scale) {
     using namespace atn;
     while (joint >= 0) {
-        const ModelJoint_unk* node = pose->m00->m48[joint];
-        int index = (pose->m08 != 0) ? pose->m08[node->m18] : node->m18;
+        const ModelJoint_unk* node = this->m00->m48[joint];
+        int index = (this->m08 != 0) ? this->m08[node->m18] : node->m18;
         Matrix3x4 base = *parent;
         const Event::PoseKey_unk* edit;
-        if (pose->m14 != 0 && pose->m0C[index] != -1) {
-            edit = (const Event::PoseKey_unk*)pose->m10 + pose->m0C[index];
+        if (this->m14 != 0 && this->m0C[index] != -1) {
+            edit = (const Event::PoseKey_unk*)this->m10 + this->m0C[index];
         } else {
             edit = 0;
         }
@@ -128,14 +127,14 @@ extern "C" void fn_8009A5CC(ModelPose_unk* pose, int joint, const atn::Matrix3x4
             s.z = s.z * edit->m20.z;
         }
 
-        if (pose->m18) {
-            for (unsigned int k = pose->m48; k < pose->m44; k++) {
-                if ((unsigned int)index == pose->m40[k]) {
+        if (this->m18) {
+            for (unsigned int k = this->m48; k < this->m44; k++) {
+                if ((unsigned int)index == this->m40[k]) {
                     ModelNodeCallbackContext ctx;
                     ctx.mParent = &base;
                     ctx.mRot = &quat;
-                    pose->m18(&local, *(const NodeChunk*)node, ctx);
-                    pose->m48 = k + 1;
+                    this->m18(&local, *(const NodeChunk*)node, ctx);
+                    this->m48 = k + 1;
                     break;
                 }
             }
@@ -146,13 +145,13 @@ extern "C" void fn_8009A5CC(ModelPose_unk* pose, int joint, const atn::Matrix3x4
         if (1.0f != s.x || 1.0f != s.y || 1.0f != s.z) {
             childScale = ScaleMtx_unk(s);
             inherit = &childScale;
-            pose->m04[index] = MulMtx_unk(local, childScale);
+            this->m04[index] = MulMtx_unk(local, childScale);
         } else {
-            pose->m04[index] = local;
+            this->m04[index] = local;
         }
 
         if (node->m20 >= 0) {
-            fn_8009A5CC(pose, node->m20, &local, inherit);
+            fn_8009A5CC(node->m20, &local, inherit);
         }
         joint = node->m24;
     }
@@ -166,17 +165,16 @@ extern "C" void fn_8009A5CC(ModelPose_unk* pose, int joint, const atn::Matrix3x4
 // node.
 // NONMATCHING: 98.1% - the empty tests of the two boost::function callbacks are materialized in the original
 // (cntlzw/srwi., here cmpwi), and the stack layout and saved registers differ
-extern "C" void fn_8009ADA4(ModelPose_unk* pose, int joint, const atn::MotionBuffer* motion,
-                            const atn::Matrix3x4* parent, const atn::Matrix3x4* scale) {
+void ModelPose_unk::fn_8009ADA4(int joint, const atn::MotionBuffer* motion, const atn::Matrix3x4* parent, const atn::Matrix3x4* scale) {
     using namespace atn;
     while (joint >= 0) {
-        const ModelJoint_unk* node = pose->m00->m48[joint];
-        int index = (pose->m08 != 0) ? pose->m08[node->m18] : node->m18;
+        const ModelJoint_unk* node = this->m00->m48[joint];
+        int index = (this->m08 != 0) ? this->m08[node->m18] : node->m18;
         Matrix3x4 base = *parent;
         const MotionPose_unk* key = (const MotionPose_unk*)motion + index;
         const Event::PoseKey_unk* edit;
-        if (pose->m14 != 0 && pose->m0C[index] != -1) {
-            edit = (const Event::PoseKey_unk*)pose->m10 + pose->m0C[index];
+        if (this->m14 != 0 && this->m0C[index] != -1) {
+            edit = (const Event::PoseKey_unk*)this->m10 + this->m0C[index];
         } else {
             edit = 0;
         }
@@ -238,14 +236,14 @@ extern "C" void fn_8009ADA4(ModelPose_unk* pose, int joint, const atn::MotionBuf
             }
         }
 
-        if (pose->m18) {
-            for (unsigned int k = pose->m48; k < pose->m44; k++) {
-                if ((unsigned int)index == pose->m40[k]) {
+        if (this->m18) {
+            for (unsigned int k = this->m48; k < this->m44; k++) {
+                if ((unsigned int)index == this->m40[k]) {
                     ModelNodeCallbackContext ctx;
                     ctx.mParent = &base;
                     ctx.mRot = &quat;
-                    pose->m18(&local, *(const NodeChunk*)node, ctx);
-                    pose->m48 = k + 1;
+                    this->m18(&local, *(const NodeChunk*)node, ctx);
+                    this->m48 = k + 1;
                     break;
                 }
             }
@@ -256,20 +254,20 @@ extern "C" void fn_8009ADA4(ModelPose_unk* pose, int joint, const atn::MotionBuf
         if (1.0f != s.x || 1.0f != s.y || 1.0f != s.z) {
             childScale = ScaleMtx_unk(s);
             inherit = &childScale;
-            pose->m04[index] = MulMtx_unk(local, childScale);
+            this->m04[index] = MulMtx_unk(local, childScale);
         } else {
-            pose->m04[index] = local;
+            this->m04[index] = local;
         }
 
-        if (pose->m2C) {
+        if (this->m2C) {
             ModelNodeCallbackContext ctx;
             ctx.mParent = &base;
             ctx.mRot = &quat;
-            pose->m2C(&pose->m04[index], *(const NodeChunk*)node, ctx);
+            this->m2C(&this->m04[index], *(const NodeChunk*)node, ctx);
         }
 
         if (node->m20 >= 0) {
-            fn_8009ADA4(pose, node->m20, motion, &local, inherit);
+            fn_8009ADA4(node->m20, motion, &local, inherit);
         }
         joint = node->m24;
     }

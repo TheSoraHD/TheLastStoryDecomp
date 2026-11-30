@@ -1,6 +1,7 @@
 // atn::Model / atn::ModelBase (0x800899DC-0x8009A5CC). Written in the order of the .dol; the
 // functions not written yet are missing from this file (the unit is not linked).
 #include "atn/MotionSlot_unk.h"
+#include "atn/ModelPose_unk.h"
 #include "atn/LH_Model.h"
 #include "atn/Camera_unk.h"
 #include "atn/GraphicsDevice.h"
@@ -3346,13 +3347,13 @@ extern "C" void fn_8009A504(Mtx* out, const Mtx* a, const Mtx* mats, const int* 
 
 __declspec(noinline) void ModelPose_unk::fn_8009A584(const atn::Matrix3x4& root) {
     if (m00->m44 > 0) {
-        fn_8009A5CC(this, 0, &root, 0);
+        fn_8009A5CC(0, &root, 0);
     }
 }
 
 __declspec(noinline) void ModelPose_unk::fn_8009A5A8(const atn::Matrix3x4& root, const atn::MotionBuffer* motion) {
     if (m00->m44 > 0) {
-        fn_8009ADA4(this, 0, motion, &root, 0);
+        fn_8009ADA4(0, motion, &root, 0);
     }
 }
 
