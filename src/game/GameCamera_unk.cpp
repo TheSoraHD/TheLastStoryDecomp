@@ -1,6 +1,7 @@
 // Camera of the field (GameCamera, GameTask + 0x6C). Two stick modes (0x80384188, 0x80385B48) are still missing,
 // so the unit is not linked.
 #include "game/GameCamera.h"
+#include "game/TownTask.h"
 #include "atn/XsfCurveSet_unk.h"
 #include "game/GameScene.h"
 #include "game/CharaManager.h"
@@ -686,7 +687,6 @@ inline void* fn_801404F8() {
 extern "C" inline float fn_8037F640(float x) {
     return cos(x);
 }
-extern "C" atn::Vector3 fn_805B81F0(const TownTask* town, int x, int z); // inferred: centre of a cell (game/TownTask.cpp)
 
 extern "C" double asin(double x);
 extern "C" int fn_800A58D0(void* pad, int port);             // inferred: classic controller connected
@@ -1262,7 +1262,7 @@ void GameCamera::fn_80382A1C(const CharaTask* chara) {
     }
     float pitch = -m6FC.m08;
     if (fn_803830A0()) {
-        atn::Vector3 d = head - fn_805B81F0(fn_803830A0(), 3, 2);
+        atn::Vector3 d = head - (fn_803830A0())->fn_805B81F0(3, 2);
         d.y = 0.0f;
         if (head.y < 30.0f && d.LengthSq_unk() < 122500.0f) {
             pitch *= 0.25f;

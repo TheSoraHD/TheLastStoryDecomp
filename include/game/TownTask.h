@@ -66,8 +66,11 @@ typedef std::vector<void*> TownList_unk;
 
 // inferred from __vt__8TownTask (0x807978C8): the map task of the towns
 class MiniMapTask; // game/MiniMapTask.h
+struct TownBlockList_unk; // game/TownTask.cpp
 class TownTask : public MapTask {
 public:
+    atn::Vector3 fn_805B81F0(int, int) const;
+    TownBlockList_unk fn_805B827C(int, int, int);
     static TownTask* Create_unk(atn::Task* parent, int type, int id, int subId); // inferred: stripped by the linker
     TownTask(atn::Task* parent, int type, int id, int subId); // 0x805B6C5C
     virtual ~TownTask();         // 0x805B6EAC
