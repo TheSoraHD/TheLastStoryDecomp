@@ -39,12 +39,7 @@ union EngineSegment_unk {
 
 // inferred: segment of a game curve: control points x[4] (0x00) and y[4] (0x10), the time to
 // evaluate (0x20) and whether the tangents are weighted (Bezier) or not (Hermite)
-struct CurveSegment_unk {
-    float mX[4];
-    float mY[4];
-    float mTime;          // 0x20
-    unsigned char mBezier; // 0x24
-};
+#include "atn/XsfCurveSet_unk.h"
 
 static float sMachineTolerance;
 static int sToleranceInit;

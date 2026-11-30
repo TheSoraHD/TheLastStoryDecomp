@@ -65,11 +65,7 @@ extern "C" void fn_8021ED08();
 extern "C" void fn_8021F100();
 extern "C" void fn_8021F47C();
 
-// inferred: table of the game texts (defined in atn/ptr_string_base_wchar_t_0.cpp)
-class TextTable_unk {
-public:
-    static void fn_8020C028(); // inferred: creates the singleton
-};
+#include "atn/TextTable_unk.h" // inferred: table of the game texts (atn/ptr_string_base_wchar_t_0.cpp)
 
 
 static const char sFileNameStr[] = "/boot/chapter_list.csv";

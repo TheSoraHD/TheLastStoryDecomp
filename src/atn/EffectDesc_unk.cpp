@@ -72,10 +72,7 @@ extern "C" void fn_80072914(EffectRender_unk* render, int arg);
 extern "C" void fn_800761A8(EffectRender_unk* render);
 
 // inferred: vertex of a strip (position and uv)
-struct EffectVertex_unk {
-    atn::Vector3 mPos;
-    float u, v;
-};
+#include "atn/EffectVertex_unk.h"
 
 // inferred: queued strip (0x70 bytes)
 struct EffectStrip_unk {
