@@ -1,4 +1,5 @@
 #include "atn/D2A_Data.h"
+#include "atn/D2A_Common.h"
 #include "atn/D2A_Texture.h"
 #include "atn/D2A_Frame.h"
 #include "atn/D2A_Line.h"
@@ -9,7 +10,6 @@
 #include "std/string_members.h"
 
 // inferred: functions of other d2anime classes (automatic names)
-extern "C" float fn_801F0544(void* table, int key); // inferred: value at key
 
 namespace atn {
 
@@ -20,7 +20,7 @@ D2A_Name_unk::~D2A_Name_unk() {}
 
 // inferred: evaluates a track at frame 0 (inline helper, name invented)
 inline void UpdateTrack_unk(D2A_Track_unk* track) {
-    track->mValues[0] = fn_801F0544(&track->mTables[0], 0);
+    track->mValues[0] = track->mTables[0].fn_801F0544(0);
 }
 
 // inferred: releases the animation tracks (inline helper, name invented)

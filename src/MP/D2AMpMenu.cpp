@@ -1,6 +1,7 @@
 // MP/D2AMpMenu.cpp (0x804AE820-0x804B4C50): main multiplayer menu (title, match select, rankings) and
 // the rank mark task. Only part of the functions are reconstructed so far.
 #include "MP/D2AMpMenu.h"
+#include "atn/D2A_Common.h"
 #include "atn/D2A_Task.h"
 #include "atn/D2A_Data.h"
 #include "MP/MpLevel_unk.h"
@@ -47,7 +48,6 @@ extern "C" void fn_800D2338(atn::Task* task);                 // inferred: remov
 extern "C" void fn_804E4E74(MP::Manager2* s);
 extern "C" void fn_804A436C(int* cursor, int count, int arg2, int wrap, int sound); // inferred: moves a cursor
 extern "C" GameConfig_unk* lbl_8087F0A8;
-extern "C" float fn_801F0544(void* key, int frame);           // inferred: value of a key
 extern "C" void fn_804EAA5C(MP::Manager2* s, int value);  // inferred: sets the kind of match
 extern "C" int SCCheckPCMessageRestriction();
 extern "C" const wchar_t* fn_804FA88C(MP::Manager2* s, int exp); // inferred: rank name of an experience
@@ -692,7 +692,7 @@ void D2AMpMenu::fn_804B1528() {
                 Play_unk(m58[i], 1, 1.0f);
             }
             float w = fn_8006EF48(lbl_8087EEC8, 16.0f, fn_800A4450(Pane_unk(m64, "string0001(1)(1)"), 0, 0).data(), 0.0f, 1, 1);
-            w += fn_801F0544(((atn::D2A_Track_unk*)Track_unk(m64, "pos0001"))->mTables, 0);
+            w += (((atn::D2A_Track_unk*)Track_unk(m64, "pos0001"))->mTables)->fn_801F0544(0);
             SetPaneValue_unk(&m64->mData.m10, "pos0008(2)", 0, w);
             Play_unk(m64, 0, 1.0f);
             D2AMpMenuRankMark::sInstance->fn_804B4678(0, 1.0f, 0);

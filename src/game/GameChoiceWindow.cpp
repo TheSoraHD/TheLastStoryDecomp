@@ -1,4 +1,5 @@
 #include "db/CharaIdTable_unk.h"
+#include "atn/D2A_Common.h"
 #include "atn/Font_unk.h"
 #include "atn/SoundManager.h"
 #include "game/GameChoiceWindow.h"
@@ -26,7 +27,6 @@ class Font_unk;
 }
 extern "C" atn::Font_unk* lbl_8087EEC8;                                // inferred: font
 extern "C" const wchar_t lbl_8077A0A8[];                      // inferred: separators of the message CSV
-extern "C" float fn_801F0544(void* key, int frame); // inferred: value of a key of a layout track
 extern "C" CharaIdEntry_unk* fn_8020924C(int id);      // inferred: character table entry
 // inferred: word wrap of atn/WordWrap_unk.cpp (called with its automatic name, as in game/LibraryTask)
 extern "C" std::basic_string<wchar_t> fn_800DFB40(const wchar_t* text, float maxWidth, float size, float spacing,
@@ -583,11 +583,11 @@ void GameMessageWindow::fn_803B5974() {
     float size = 20.0f;
     void* track = mLayout->GetTrack_unk("textWidth");
     if (track != 0) {
-        width = fn_801F0544(((atn::D2A_Track_unk*)track)->mTables, 0);
+        width = (((atn::D2A_Track_unk*)track)->mTables)->fn_801F0544(0);
     }
     track = mLayout->GetTrack_unk("fontSize_text");
     if (track != 0) {
-        size = fn_801F0544(((atn::D2A_Track_unk*)track)->mTables, 0);
+        size = (((atn::D2A_Track_unk*)track)->mTables)->fn_801F0544(0);
     }
     std::basic_string<wchar_t> text(mMessage->mText);
     fn_803B3D2C(&text);
@@ -880,11 +880,11 @@ void GameTextMessageWindow::fn_803B710C() {
     float size = 20.0f;
     void* track = mLayout->GetTrack_unk("textWidth");
     if (track != 0) {
-        width = fn_801F0544(((atn::D2A_Track_unk*)track)->mTables, 0);
+        width = (((atn::D2A_Track_unk*)track)->mTables)->fn_801F0544(0);
     }
     track = mLayout->GetTrack_unk("fontSize_text");
     if (track != 0) {
-        size = fn_801F0544(((atn::D2A_Track_unk*)track)->mTables, 0);
+        size = (((atn::D2A_Track_unk*)track)->mTables)->fn_801F0544(0);
     }
     std::basic_string<wchar_t> text(mMessage->mText);
     fn_803B3D2C(&text);

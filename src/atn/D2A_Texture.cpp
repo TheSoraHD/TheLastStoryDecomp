@@ -13,7 +13,6 @@ extern "C" char* strcpy(char* dst, const char* src);
 extern "C" std::string fn_8006B174(const std::string& path);
 extern "C" std::string fn_8006B2D8(const std::string& path);
 extern "C" unsigned int fn_800DC6B4(const char* s);
-extern "C" float fn_801F0544(atn::D2A_ParamTable* table, int key);
 extern "C" const char lbl_8073E57C[];
 extern "C" void fn_800D58A4(atn::Texture_unk* texture);
 extern "C" float fn_800A6BD4(const unsigned char* code, float value);
@@ -128,7 +127,7 @@ namespace atn {
 template <int N>
 static inline void TexUpdateAnim_unk(D2A_Anim_unk<N>& anim, int frame) {
     for (int i = 0; i < N; i++) {
-        anim.mValues[i] = fn_801F0544(&anim.mTables[i], frame);
+        anim.mValues[i] = anim.mTables[i].fn_801F0544(frame);
     }
 }
 
@@ -573,19 +572,19 @@ void atn::D2A_Layout_unk::fn_801FEEFC(unsigned int hash, int value) {
 void atn::D2A_Layout_unk::fn_801FEF40(int frame) {
     for (unsigned int i = 0; i < this->mAnims1.mSize; i++) {
         atn::D2A_Anim_unk<1>* anim = this->mAnims1.mData[i];
-        anim->mValues[0] = fn_801F0544(&anim->mTables[0], frame);
+        anim->mValues[0] = anim->mTables[0].fn_801F0544(frame);
     }
     for (unsigned int i = 0; i < this->mAnims5.mSize; i++) {
         atn::D2A_Anim_unk<5>* anim = this->mAnims5.mData[i];
-        for (int j = 0; j < 5; j++) anim->mValues[j] = fn_801F0544(&anim->mTables[j], frame);
+        for (int j = 0; j < 5; j++) anim->mValues[j] = anim->mTables[j].fn_801F0544(frame);
     }
     for (unsigned int i = 0; i < this->mTextureAnims.mSize; i++) {
         atn::D2A_TexAnim_unk* anim = this->mTextureAnims.mData[i];
-        for (int j = 0; j < 4; j++) anim->mValues[j] = fn_801F0544(&anim->mTables[j], frame);
+        for (int j = 0; j < 4; j++) anim->mValues[j] = anim->mTables[j].fn_801F0544(frame);
     }
     for (unsigned int i = 0; i < this->mAnims4.mSize; i++) {
         atn::D2A_Anim_unk<4>* anim = this->mAnims4.mData[i];
-        for (int j = 0; j < 4; j++) anim->mValues[j] = fn_801F0544(&anim->mTables[j], frame);
+        for (int j = 0; j < 4; j++) anim->mValues[j] = anim->mTables[j].fn_801F0544(frame);
     }
     for (unsigned int i = 0; i < this->mTexts.mSize; i++) {
         atn::D2A_TextParam_unk* text = this->mTexts.mData[i];

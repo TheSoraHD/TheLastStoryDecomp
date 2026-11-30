@@ -1,4 +1,5 @@
 #include "db/CharaIdTable_unk.h"
+#include "atn/D2A_Common.h"
 #include "atn/D2A_Data.h"
 #include "db/BulletParam_unk.h"
 #include "game/ChaseManager.h"
@@ -1378,15 +1379,6 @@ inline void atn::D2A_Task::SetLayoutText_unk(const char* name, const wchar_t* te
 }
 
 // inferred: keys of a layout track (8-byte entries after a header word); weak copy 0x803D7270
-struct GameUITrackKey_unk {
-    void* m00[2]; // inferred: atn::D2A_ParamTable (a pointer and a count, 8-byte aligned: the keys start at 8)
-};
-extern "C" float fn_801F0544(GameUITrackKey_unk* key, int frame); // inferred: value of a key
-struct GameUITrack_unk {
-    float GetValue_unk(int frame, int index) { return fn_801F0544(&mKeys[index], frame); }
-    int m00;
-    GameUITrackKey_unk mKeys[1];
-};
 
 // inferred: the render settings (lbl_8087EFA8): the HUD sets the damage effect (scene colour) while the player is
 // in danger (atn::RenderConfig::SetDamage_unk, weak copies in game/GameTask.cpp)
@@ -1761,7 +1753,7 @@ void GameUI::fn_803D2A6C() {
                         dir.fn_80139F60();
                         float rot = fn_80122550(fn_80121F00())->GetCamera_unk()->GetRot_unk()->y - dir.y;
                         rot = fn_802A7910(fn_802A7964(rot));
-                        float cur = ((GameUITrack_unk*)m870->GetTrack_unk("stickRot"))->GetValue_unk(0, 0);
+                        float cur = ((atn::D2A_Anim_unk<1>*)m870->GetTrack_unk("stickRot"))->GetValue_unk(0, 0);
                         rot = fn_800F8524(&cur, &rot, 0.25f);
                         m870->SetLayoutValue_unk("stickRot", rot);
                     }

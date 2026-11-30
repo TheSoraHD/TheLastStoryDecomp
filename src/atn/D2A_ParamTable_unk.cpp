@@ -85,19 +85,19 @@ void D2A_ParamTable::fn_801F04FC(int key, int arg, float value) {
 } // namespace atn
 
 // inferred: value at `key`, linearly interpolated between the keys around it
-extern "C" float fn_801F0544(atn::D2A_ParamTable* table, int key) {
-    if (table->mCount == 0) {
+float atn::D2A_ParamTable::fn_801F0544(int key) {
+    if (this->mCount == 0) {
         return 0.0f;
     }
-    if (table->mCount <= 1 || key <= table->mEntries[0].mKey) {
-        return table->mEntries[0].mValue;
+    if (this->mCount <= 1 || key <= this->mEntries[0].mKey) {
+        return this->mEntries[0].mValue;
     }
     atn::D2A_ParamTable::Entry* prev = 0;
-    atn::D2A_ParamTable::Entry* next = table->mEntries;
+    atn::D2A_ParamTable::Entry* next = this->mEntries;
     bool found = false;
-    for (int i = 0; i < table->mCount; i++) {
+    for (int i = 0; i < this->mCount; i++) {
         prev = next;
-        next = &table->mEntries[i];
+        next = &this->mEntries[i];
         if (key <= next->mKey) {
             found = true;
             break;

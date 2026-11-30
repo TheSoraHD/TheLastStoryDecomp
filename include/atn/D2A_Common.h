@@ -9,6 +9,7 @@ class D2A_Data;
 
 // inferred: table of {key, value} float parameters; fn_801F04FC sets the value of `key`.
 struct D2A_ParamTable {
+    float fn_801F0544(int);
     struct Entry {
         int mKey;
         float mValue;
@@ -46,6 +47,8 @@ struct D2A_IntParamTable {
 template <int N>
 struct D2A_Anim_unk {
     D2A_Anim_unk() : mName(0) {}
+    // inferred: weak copy in GameUI (0x803D7270)
+    float GetValue_unk(int frame, int index) { return mTables[index].fn_801F0544(frame); }
     unsigned int mName;          // 0x00: hash of "pos%04d", "col%04d"...
     D2A_ParamTable mTables[N];   // 0x04
     float mValues[N];

@@ -2,6 +2,7 @@
 // map, "Push A" opens the menu (new game, load, multiplayer) and the camera moves between the keys of the
 // title_param csv.
 #include "game/NewTitleTask.h"
+#include "atn/D2A_Common.h"
 #include "atn/D2A_Data.h"
 #include "atn/Font_unk.h"
 #include "atn/NandManager.h"
@@ -56,7 +57,6 @@ extern "C" atn::Font_unk* lbl_8087EEC8; // inferred: font
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
 extern "C" char* strtok(char* s, const char* delim);
-extern "C" float fn_801F0544(void* key, int frame); // inferred: value of a key
 // inferred: items of the debug menu (atn/MindowsCommon.h; the folder is a ResHandle here)
 // fn_80087994 (AddBool) is declared in atn/Layer3D.h
 extern "C" void fn_80087E9C(void* folder, const char* name, float* value, float min, float max, float step,
@@ -106,7 +106,7 @@ static const int sItems1[1] = {1};
 
 // inferred: value of a pane track at frame 0 (as D2A_Task::GetTrack_unk of game/GameUI.cpp)
 inline float GetTrackValue_unk(atn::D2A_Task* layout, const char* name) {
-    return fn_801F0544(((atn::D2A_Track_unk*)layout->mData.m10.fn_801FEB9C(name))->mTables, 0);
+    return (((atn::D2A_Track_unk*)layout->mData.m10.fn_801FEB9C(name))->mTables)->fn_801F0544(0);
 }
 
 NewTitleTask* fn_80531ED0(atn::Task* parent, int arg) {

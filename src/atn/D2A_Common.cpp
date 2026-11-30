@@ -1,4 +1,5 @@
 #include "atn/D2A_Data.h"
+#include "atn/D2A_Common.h"
 #include "math/Vec.h"
 
 // Base class of the elements of a d2anime layout: animated position, color, rotation, blend and
@@ -7,7 +8,6 @@
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 // inferred: key tables (atn/D2A_ParamTable_unk.cpp)
-extern "C" float fn_801F0544(atn::D2A_ParamTable* table, int key);
 extern "C" void fn_801F0364(atn::D2A_IntParamTable* table, int key, int value, int arg);
 extern "C" int fn_801F03AC(atn::D2A_IntParamTable* table, int key);
 // inferred: unregister the animated values from the layout (automatic names)
@@ -42,7 +42,7 @@ inline void Add_unk(D2A_Layout_unk* layout, D2A_Anim_unk<1>& anim) {
 template <int N>
 inline void UpdateAnim_unk(D2A_Anim_unk<N>& anim, int frame) {
     for (int i = 0; i < N; i++) {
-        anim.mValues[i] = fn_801F0544(&anim.mTables[i], frame);
+        anim.mValues[i] = anim.mTables[i].fn_801F0544(frame);
     }
 }
 
