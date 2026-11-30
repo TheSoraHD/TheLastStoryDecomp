@@ -2,6 +2,7 @@
 // map, "Push A" opens the menu (new game, load, multiplayer) and the camera moves between the keys of the
 // title_param csv.
 #include "game/NewTitleTask.h"
+#include "atn/D2A_Data.h"
 #include "atn/Font_unk.h"
 #include "atn/NandManager.h"
 #include "atn/AudioDevice.h"
@@ -47,8 +48,6 @@ extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float
 extern "C" int fn_800C310C(const char* name); // inferred: nonzero while the message group loads
 extern "C" void fn_800D2338(atn::Task* task); // inferred: removes the task
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device
-extern "C" void* fn_801FEB9C(void* layout, const char* name); // inferred: track of a pane value
-extern "C" void fn_801FECE0(void* layout, unsigned int hash, float value); // inferred: sets a value of a pane
 extern "C" void fn_801F4728(atn::D2A_Task* task, const char* name, const float* v); // inferred: SetParam0
 extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, float f2, int a, int b); // inferred: width
 namespace atn {
@@ -96,8 +95,8 @@ TitleLang_unk lbl_80793940[2] = {{"Japanese", 0}, {"English", 1}};
 static const char* const sSeNames_unk[4] = {"SE_UICOM_001", "SE_UICOM_002", "SE_UICOM_003", "SE_UICOM_018"};
 
 // inferred: sets a value of a pane of a layout (as SetPaneValue_unk of atn/Loader.cpp)
-inline void SetPaneValue_unk(void* data, const char* name, float value) {
-    fn_801FECE0(data, fn_800DC6B4(name), value);
+inline void SetPaneValue_unk(atn::D2A_Layout_unk* data, const char* name, float value) {
+    data->fn_801FECE0(fn_800DC6B4(name), value);
 }
 
 // inferred: entries of the main menu (0: new game, 1: load, 2: multiplayer): all of them, without the
@@ -108,7 +107,7 @@ static const int sItems1[1] = {1};
 
 // inferred: value of a pane track at frame 0 (as D2A_Task::GetTrack_unk of game/GameUI.cpp)
 inline float GetTrackValue_unk(atn::D2A_Task* layout, const char* name) {
-    return fn_801F0544(((atn::D2A_Track_unk*)fn_801FEB9C(&layout->mData.m10, name))->mTables, 0);
+    return fn_801F0544(((atn::D2A_Track_unk*)layout->mData.m10.fn_801FEB9C(name))->mTables, 0);
 }
 
 NewTitleTask* fn_80531ED0(atn::Task* parent, int arg) {

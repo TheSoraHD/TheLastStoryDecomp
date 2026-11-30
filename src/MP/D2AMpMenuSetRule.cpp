@@ -1,4 +1,5 @@
 #include "MP/D2AMpMenu_unk.h"
+#include "atn/D2A_Data.h"
 #include "MP/Manager2.h"
 #include "MP/D2AMpMenu.h"
 #include "MP/D2AMpMenu_unk.h"
@@ -27,7 +28,7 @@ extern "C" int fn_804FB620(MP::Manager2* s, int mode); // inferred: highest valu
 
 extern "C" void fn_804A53D4(MenuCommonTask* menu, int a, int b, const MP::MpRect_unk* rect, int c);
 
-inline void* FindPane_unk(void* layout, const char* name) { return fn_801FEC74(layout, name); }
+inline atn::D2A_TextParam_unk* FindPane_unk(atn::D2A_Layout_unk* layout, const char* name) { return layout->fn_801FEC74(name); }
 
 // inferred: fn_804CE61C keeps the pad in a register numbered as an inline result
 inline void* GetPad_unk() { return lbl_8087EF70; }
@@ -102,7 +103,7 @@ int D2AMpMenuSetRule::vf0C() {
         SetAll_unk(0);
         fn_804CECEC();
         UpdateListPos_unk();
-        void* pane = FindPane_unk(&m58->mData.m10, "string0007(1)");
+        atn::D2A_TextParam_unk* pane = FindPane_unk(&m58->mData.m10, "string0007(1)");
         if (pane != 0) {
             float w = fn_8006EF48(lbl_8087EEC8, 16.0f, fn_800A4450(pane, 0, 0).data(), 0.0f, 1, 1);
             SetPaneValue_unk(&m58->mData.m10, "pos0017", 0, 590.0f - w);
@@ -334,8 +335,8 @@ void D2AMpMenuSetRule::fn_804CECEC() {
     m78 = lbl_8087F610->mMode;
     const wchar_t* text = lbl_8087F86C->Get_unk(0xDB);
     const char* name = "name(1)";
-    void* layout = &m4C[0]->mData.m10;
-    fn_801FEE08(layout, fn_800DC6B4(name), text);
+    atn::D2A_Layout_unk* layout = &m4C[0]->mData.m10;
+    layout->fn_801FEE08(fn_800DC6B4(name), text);
     m6C[0] = lbl_8087F610->m5A4;
     if (m78 == 2) {
         SetPaneText_unk(&m4C[1]->mData.m10, "name(1)", lbl_8087F86C->Get_unk(0xDC));

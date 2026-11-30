@@ -1,4 +1,5 @@
 #include "atn/D2A_Task.h"
+#include "atn/D2A_Data.h"
 #include "atn/ColliManager_unk.h"
 #include "game/GameConfig_unk.h"
 #include "game/Em208Queen.h"
@@ -46,8 +47,6 @@ extern "C" GameConfig_unk* lbl_8087F0A8;
 // inferred: camera and projection to the screen (as in MP/D2AMpMenuCockpit.cpp)
 // inferred: panes of a d2anime layout (as in include/MP/D2AMpMenu_unk.h)
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-extern "C" void fn_801FED24(void* layout, unsigned int hash, int index, float value);
-extern "C" void fn_801FEE08(void* layout, unsigned int hash, const wchar_t* text);
 extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text
 
 extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop);
@@ -122,11 +121,11 @@ inline int HpLeft_unk(CharaStatus* status) {
 inline atn::D2A_Task* GetSlash_unk(Em208Queen* queen) {
     return queen->m1540;
 }
-inline void SetPaneValue_unk(void* layout, const char* name, int index, float value) {
-    fn_801FED24(layout, fn_800DC6B4(name), index, value);
+inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
+    layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
-inline void SetPaneText_unk(void* layout, const char* name, const wchar_t* text) {
-    fn_801FEE08(layout, fn_800DC6B4(name), text);
+inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
+    layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
 inline void SetSlashText_unk(Em208Queen* queen, const char* name, const wchar_t* text) {
     SetPaneText_unk(&GetSlash_unk(queen)->mData.m10, name, text);

@@ -1,4 +1,5 @@
 #include "game/MiniMapTask.h"
+#include "atn/D2A_Data.h"
 #include "game/CharaTask.h"
 
 #include "atn/Memory.h"
@@ -311,11 +312,10 @@ void MiniMapTask::vf14() {
 }
 
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-extern "C" void fn_801FECE0(void* layout, unsigned int hash, float value); // inferred: sets a value of a pane
 inline void atn::D2A_Task::SetLayoutValue_unk(const char* name, float value) {
     float v = value;
     atn::D2A_Layout_unk* layout = &mData.m10;
-    fn_801FECE0(layout, fn_800DC6B4(name), v);
+    layout->fn_801FECE0(fn_800DC6B4(name), v);
 }
 
 // inferred: position of a point of the map on the screen (x and z of the map, 52 / m5FC pixels per unit)

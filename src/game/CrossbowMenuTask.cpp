@@ -1,4 +1,5 @@
 #include "game/GameUI.h"
+#include "atn/D2A_Data.h"
 #include "game/CrossbowMenuTask.h"
 #include "db/SkillParam_unk.h"
 #include "db/ItemParam_unk.h"
@@ -15,16 +16,14 @@ extern "C" char* strcpy(char* dst, const char* src);
 extern "C" int rand();
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-extern "C" void fn_801FECE0(void* layout, unsigned int hash, float value);
-extern "C" void fn_801FEE08(void* layout, unsigned int hash, const wchar_t* text);
 // inferred: sets the value of the pane `name` (name invented)
-inline void SetPaneValue2_unk(void* layout, const char* name, float value) {
-    fn_801FECE0(layout, fn_800DC6B4(name), value);
+inline void SetPaneValue2_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
+    layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
 
 // inferred: sets the text of the pane `name` (name invented)
-inline void SetPaneText_unk(void* layout, const char* name, const wchar_t* text) {
-    fn_801FEE08(layout, fn_800DC6B4(name), text);
+inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
+    layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
 
 class GameTask;

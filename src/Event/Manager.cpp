@@ -2,6 +2,7 @@
 // packed together in .rodata). SequenceRoot is declared first: vtables are emitted in reverse
 // declaration order.
 #include "db/MapIdTable_unk.h"
+#include "atn/D2A_Data.h"
 #include "atn/TextAnimation.h"
 #include "atn/AudioDevice.h"
 #include "game/BattleTask.h"
@@ -98,7 +99,6 @@ extern "C" atn::TextAnimation* lbl_8087F008;                     // inferred: te
 extern "C" PlayerManager* lbl_8087F8A0; // inferred: the party
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: plays a sound
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-extern "C" void fn_801FED24(void* layout, unsigned int hash, int index, float value);
 extern "C" Event::Manager* fn_8000DB1C();        // inferred: returns lbl_8087F540
 extern "C" void* fn_805381B8(void* action); // inferred: cut of the action (Event/Node.cpp)
 extern "C" void* fn_805381DC(void* action); // inferred: sequence of the action (Event/Node.cpp)
@@ -113,7 +113,6 @@ extern "C" void* fn_802F0990();         // inferred: returns lbl_8087EFA8
 extern "C" float fn_802F0988(void* rs); // inferred: frame time (+0x3A4)
 struct Pad_unk;
 extern "C" Pad_unk* lbl_8087EF70;          // inferred: pad
-extern "C" void fn_801FECE0(void* layout, unsigned int hash, float value);
 // inferred: weak copies, as in Event/Path.cpp and game/GameUI.cpp
 inline void* GetPad_unk() {
     return lbl_8087EF70;
@@ -122,10 +121,10 @@ inline atn::SoundManager* GetSoundMgr_unk() {
     return lbl_8087EFE8;
 }
 inline void atn::D2A_Task::SetLayoutValue_unk(const char* name, float value) {
-    fn_801FECE0(&mData.m10, fn_800DC6B4(name), value);
+    mData.m10.fn_801FECE0(fn_800DC6B4(name), value);
 }
 inline void atn::D2A_Task::SetLayoutValue_unk(const char* name, int index, float value) {
-    fn_801FED24(&mData.m10, fn_800DC6B4(name), index, value);
+    mData.m10.fn_801FED24(fn_800DC6B4(name), index, value);
 }
 extern "C" unsigned int PSMTXInverse(const Mtx src, Mtx inv);
 // inferred: inverse of a matrix (weak copy 0x80487BD0); name invented
@@ -136,11 +135,11 @@ inline atn::Matrix3x4 Inverse_unk(const atn::Matrix3x4& m) {
 }
 // inferred: sets the layout value `name` (as atn::D2A_Task::SetLayoutValue_unk of game/GameUI.cpp, with
 // the layout taken first, as in Event/ActionEffectPlay.cpp)
-inline void SetLayoutValue_unk(void* layout, const char* name, int index, float value) {
-    fn_801FED24(layout, fn_800DC6B4(name), index, value);
+inline void SetLayoutValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
+    layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
-inline void SetLayoutValue_unk(void* layout, const char* name, float value) {
-    fn_801FECE0(layout, fn_800DC6B4(name), value);
+inline void SetLayoutValue_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
+    layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 // inferred: items of the debug menu (atn/MindowsCommon.h)

@@ -1,7 +1,9 @@
 // atn::Loader: path resolution (language suffix, override directory, data/<kind>/ prefix from the
 // extension), creation of the loader, update of the pending loads, cache purge, loading screen and
 // the archives opened at boot. Other methods: atn/LoadManager_unk.cpp and atn/FileSystem_unk.cpp.
+#include "atn/D2A_Task.h"
 #include "atn/GraphicsDevice.h"
+#include "atn/D2A_Data.h"
 #include "atn/NandManager.h"
 #include "atn/LoadManager.h"
 #include "atn/MemoryManager.h"
@@ -12,6 +14,7 @@
 #include <string.h>
 
 extern "C" char* strstr(const char* s, const char* sub);
+extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
 extern "C" char* strncpy(char* dst, const char* src, unsigned long n);
 extern "C" char* strcpy(char* dst, const char* src);
 extern "C" int strcmp(const char* a, const char* b);
@@ -27,11 +30,7 @@ extern "C" std::string fn_8006B174(const std::string& path); // inferred: file n
 extern "C" void fn_8046C1C8();
 
 #include "atn/D2APoint_unk.h"
-extern "C" atn::LoaderD2A_unk* fn_801F3FF8(atn::Task* parent, const char* path, int loop);
 extern "C" D2APoint_unk fn_801F4E8C(atn::Task* layout, unsigned int hash);
-extern "C" void* fn_801FEC74(void* layout, const char* name);
-extern "C" void fn_801FECE0(void* layout, unsigned int hash, float value);
-extern "C" void fn_801FED24(void* layout, unsigned int hash, int index, float value);
 extern "C" std::basic_string<wchar_t> fn_800A4450(void* text, int index, int table);
 namespace atn {
 class Font_unk;
@@ -58,11 +57,11 @@ inline atn::Loader* ResMgr_unk() {
 namespace atn {
 
 // inferred: sets the value of the pane `name` (see game/MenuCommonTask.cpp)
-inline void SetPaneValue_unk(void* layout, const char* name, float value) {
-    fn_801FECE0(layout, fn_800DC6B4(name), value);
+inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
+    layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
-inline void SetPaneValue_unk(void* layout, const char* name, int index, float value) {
-    fn_801FED24(layout, fn_800DC6B4(name), index, value);
+inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
+    layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
 inline D2APoint_unk GetPanePos_unk(Task* layout, const char* name) {
     return fn_801F4E8C(layout, fn_800DC6B4(name));
@@ -377,39 +376,39 @@ void Loader::vf14() {
         if (m3EF4 == 0) {
             m3EE4 = 0;
             m3EE0->mFlags |= 4;
-            m3EE0->m100 = 0.0f;
+            m3EE0->mFrame = 0.0f;
             m3EEC = 0;
             m3EF0 = 0;
         }
         if (m3EE4 > 0) {
-            m3EE0->m104 = 1.0f;
+            m3EE0->mSpeed = 1.0f;
             if (--m3EE8 < 0 && lbl_8087EF70 != 0 && fn_800A55D4(lbl_8087EF70, 0, 4) != 0) {
-                m3EE0->m104 = 3.0f;
+                m3EE0->mSpeed = 3.0f;
             }
             m3EE4--;
             if (m3EE0->IsFlag_unk(4) && (lbl_8087EF68 == 0 || lbl_8087EF68->fn_800A4460() == 0)) {
                 m3EE0->mFlags &= ~4;
-                m3EE0->m108 = 0x13;
+                m3EE0->mBlend = 0x13;
                 if (lbl_8087EEE0 != 0) {
                     if (lbl_8087EEE0->mWide != 0) {
-                        SetPaneValue_unk(m3EE0->mLayout, "ofsX", 0.0f);
-                        SetPaneValue_unk(m3EE0->mLayout, "ofsY", 0.0f);
+                        SetPaneValue_unk(&m3EE0->mData.m10, "ofsX", 0.0f);
+                        SetPaneValue_unk(&m3EE0->mData.m10, "ofsY", 0.0f);
                     } else {
-                        SetPaneValue_unk(m3EE0->mLayout, "ofsX", 5.0f);
-                        SetPaneValue_unk(m3EE0->mLayout, "ofsY", -10.0f);
+                        SetPaneValue_unk(&m3EE0->mData.m10, "ofsX", 5.0f);
+                        SetPaneValue_unk(&m3EE0->mData.m10, "ofsY", -10.0f);
                     }
                 }
             }
         } else if (!m3EE0->IsFlag_unk(4)) {
-            float t = m3EE0->m100;
+            float t = m3EE0->mFrame;
             if (t < 3.0f || 80.0f <= t) {
                 m3EE0->mFlags |= 4;
-                m3EE0->m100 = 0.0f;
+                m3EE0->mFrame = 0.0f;
                 m3EE8 = 60;
                 m3EEC = 0;
                 m3EF0 = 0;
             }
-            SetPaneValue_unk(m3EE0->mLayout, "batteryMsg", 0.0f);
+            SetPaneValue_unk(&m3EE0->mData.m10, "batteryMsg", 0.0f);
         }
     }
     while (m3EDC != 0) {
@@ -633,30 +632,30 @@ static inline float GetTextWidth_unk(const std::basic_string<wchar_t>& text, flo
 
 // inferred: places the dots after the loading message (name invented)
 static inline void SetDotPos_unk(Loader* loader) {
-    void* text = fn_801FEC74(loader->m3EE0->mLayout, "string0011");
+    void* text = loader->m3EE0->mData.m10.fn_801FEC74("string0011");
     if (text != 0) {
         D2APoint_unk pos = GetPanePos_unk(loader->m3EE0, "message_0011");
         float w = GetTextWidth_unk(fn_800A4450(text, 0, 0), pos.mScaleX, lbl_8087EEC8);
-        SetPaneValue_unk(loader->m3EE0->mLayout, "dotpos", 0, 35.0f + w);
+        SetPaneValue_unk(&loader->m3EE0->mData.m10, "dotpos", 0, 35.0f + w);
     }
 }
 
 // NONMATCHING: 99.92% - register of the layout of the "dotpos" call (r28, the one of `text`, in the
 // original)
 void Loader::fn_8046ECDC(int show) {
-    SetPaneValue_unk(this->m3EE0->mLayout, "batteryMsg", 0.0f);
+    SetPaneValue_unk(&this->m3EE0->mData.m10, "batteryMsg", 0.0f);
     SetDotPos_unk(this);
     if (show) {
         if (this->m3EEC == 0) {
             this->m3EF0 = 0;
             if (lbl_8087EF70 != 0 && fn_800A5B38(lbl_8087EF70) <= 1) {
-                SetPaneValue_unk(this->m3EE0->mLayout, "batteryMsg", 1.0f);
+                SetPaneValue_unk(&this->m3EE0->mData.m10, "batteryMsg", 1.0f);
                 this->m3EF0 = 1;
             }
             this->m3EEC = 1;
             this->m3EE8 = 60;
         } else {
-            SetPaneValue_unk(this->m3EE0->mLayout, "batteryMsg", this->m3EF0 != 0 ? 1.0f : 0.0f);
+            SetPaneValue_unk(&this->m3EE0->mData.m10, "batteryMsg", this->m3EF0 != 0 ? 1.0f : 0.0f);
         }
     }
     if (this->m3EF4 != 0) {
@@ -667,7 +666,7 @@ void Loader::fn_8046ECDC(int show) {
 void Loader::fn_8046EED8() {
     this->m3EE4 = 0;
     this->m3EE0->mFlags |= 4;
-    this->m3EE0->m100 = 0.0f;
+    this->m3EE0->mFrame = 0.0f;
     this->m3EEC = 0;
     this->m3EF0 = 0;
 }

@@ -1,4 +1,5 @@
 #include "atn/D2A_TaskInstanceC.h"
+#include "atn/D2A_Data.h"
 #include "atn/D2A_Task.h"
 #include "atn/D2A_TaskApi_unk.h"
 #include "atn/Memory.h"
@@ -17,30 +18,23 @@ extern "C" unsigned long wcslen(const wchar_t* s);
 extern "C" void fn_800D2338(atn::Task* task); // inferred: kills the task
 
 // inferred: functions of the d2anime layout at D2A_Data + 0x10 (automatic names)
-extern "C" void fn_801FECE0(void* layout, unsigned int id, float value);
-extern "C" void fn_801FED24(void* layout, unsigned int id, int index, float value);
-extern "C" void fn_801FED70(void* layout, unsigned int id, int index, float value);
-extern "C" void fn_801FEDBC(void* layout, unsigned int id, int index, float value);
-extern "C" void fn_801FEEFC(void* layout, unsigned int id, int value);
-extern "C" void fn_801FEE08(void* layout, unsigned int id, const wchar_t* text);
-extern "C" void* fn_801FEB9C(void* layout, const char* name); // inferred: track of a pane value
 
 // inferred: setters of the layout of a task (names invented; the extra inline level gives the
 // order of the argument loads of the original)
 inline void SetLayoutValue_unk(atn::D2A_Task* task, unsigned int id, float value) {
-    fn_801FECE0(&task->mData.m10, id, value);
+    task->mData.m10.fn_801FECE0(id, value);
 }
 inline void SetLayoutValue1_unk(atn::D2A_Task* task, unsigned int id, int index, float value) {
-    fn_801FED24(&task->mData.m10, id, index, value);
+    task->mData.m10.fn_801FED24(id, index, value);
 }
 inline void SetLayoutValue2_unk(atn::D2A_Task* task, unsigned int id, int index, float value) {
-    fn_801FED70(&task->mData.m10, id, index, value);
+    task->mData.m10.fn_801FED70(id, index, value);
 }
 inline void SetLayoutValue3_unk(atn::D2A_Task* task, unsigned int id, int index, float value) {
-    fn_801FEDBC(&task->mData.m10, id, index, value);
+    task->mData.m10.fn_801FEDBC(id, index, value);
 }
 inline void SetLayoutInt_unk(atn::D2A_Task* task, unsigned int id, int value) {
-    fn_801FEEFC(&task->mData.m10, id, value);
+    task->mData.m10.fn_801FEEFC(id, value);
 }
 
 
@@ -181,7 +175,7 @@ void D2A_TaskInstanceBase<N, M>::Draw() {
 }
 
 template <int N, int M>
-inline void* D2A_TaskInstanceBase<N, M>::GetLayout_unk() {
+inline D2A_Layout_unk* D2A_TaskInstanceBase<N, M>::GetLayout_unk() {
     return &mTask->mData.m10;
 }
 
@@ -209,14 +203,14 @@ void D2A_TaskInstanceBase<N, M>::Apply() {
         }
     }
     for (unsigned int i = 0; i < mTexts.size(); i++) {
-        fn_801FEE08(GetLayout_unk(), mTexts[i].mHash, mTexts[i].mText.data());
+        (GetLayout_unk())->fn_801FEE08(mTexts[i].mHash, mTexts[i].mText.data());
     }
 }
 
 template <int N, int M>
 void* D2A_TaskInstanceBase<N, M>::GetTrack_unk(const char* name) {
     Apply();
-    return fn_801FEB9C(&mTask->mData.m10, name);
+    return mTask->mData.m10.fn_801FEB9C(name);
 }
 
 // inferred: replaces the value of the same pane parameter or adds it (names invented)

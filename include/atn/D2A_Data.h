@@ -159,8 +159,35 @@ public:
 struct D2A_TextParam_unk;
 struct D2A_TexAnim_unk;
 
+// inferred: header of the layout of a d2anime file: sizes of the six arrays (D2A_Layout_unk::fn_801FE090)
+struct D2A_LayoutHeader_unk {
+    int m00;
+    int m04;
+    int m08;
+    int m0C;
+    int m10;
+    int m14;
+};
+
 class D2A_Layout_unk {
 public:
+    void fn_801FE090(D2A_LayoutHeader_unk*);
+    void fn_801FE89C(atn::D2A_Anim_unk<1>*);
+    void fn_801FE91C(atn::D2A_Anim_unk<5>*);
+    void fn_801FE99C(atn::D2A_TexAnim_unk*);
+    void fn_801FEA1C(atn::D2A_Anim_unk<4>*);
+    void fn_801FEA9C(atn::D2A_TextParam_unk*);
+    void fn_801FEB1C(atn::D2A_IntAnim_unk*);
+    atn::D2A_Anim_unk<1>* fn_801FEB9C(const char*);
+    atn::D2A_Anim_unk<5>* fn_801FEC08(const char*);
+    atn::D2A_TextParam_unk* fn_801FEC74(const char*);
+    void fn_801FECE0(unsigned int, float);
+    void fn_801FED24(unsigned int, int, float);
+    void fn_801FED70(unsigned int, int, float);
+    void fn_801FEDBC(unsigned int, int, float);
+    void fn_801FEE08(unsigned int, const wchar_t*);
+    void fn_801FEEFC(unsigned int, int);
+    void fn_801FEF40(int);
     D2A_Layout_unk();  // 0x801FDE94
     ~D2A_Layout_unk(); // 0x801FDEE4
 
@@ -193,24 +220,15 @@ struct D2A_Name_unk {
     D2A_NameEntry_unk mEntry;
 };
 // inferred: {key, value} pair
-struct D2A_TrackKey_unk {
+// inferred: a track of the layout is an animated value with one table (D2A_Anim_unk<1>, as the values of the
+// elements); its table is a D2A_ParamTable
+struct D2A_TrackKey_unk { // inferred: {key, value} as words (the text keys clear them as integers)
     int mKey;
     int mValue;
 };
-
-// inferred: animated value of the layout (0x10 bytes); the table has an empty inline buffer of keys
-// inferred: table of keys of a track (pointer and count, as D2A_ParamTable); built in an array of one
-// element (the constructor loop of the array runs past the first, peeled, element)
-struct D2A_TrackTable_unk {
-    D2A_TrackTable_unk(); // inferred: defined inline in atn/D2A_Data.cpp
-    D2A_TrackKey_unk* mEntries; // 0x00
-    int mCount;                 // 0x04
-};
-struct D2A_Track_unk {
-    D2A_Track_unk();
-    unsigned int m00;
-    D2A_TrackTable_unk mTables[1]; // 0x04
-    float mValue;                  // 0x0C
+typedef D2A_ParamTable D2A_TrackTable_unk;
+struct D2A_Track_unk : public D2A_Anim_unk<1> {
+    D2A_Track_unk(); // 0x801EFAB8
 };
 
 // inferred: animation data of a d2anime file (0xA8 bytes)

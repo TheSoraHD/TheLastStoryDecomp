@@ -1,6 +1,7 @@
 // game/GameTask.cpp (0x8036555C-0x80376B68): the field task (GameTask). The functions that use the string
 // pool are written in order up to 0x80370AE4 (fn_80370A78); the rest are accessors and dungeon helpers.
 #include "db/CharaIdTable_unk.h"
+#include "atn/D2A_Data.h"
 #include "db/BulletParam_unk.h"
 #include "atn/Task.h"
 #include "atn/NandManager.h"
@@ -191,7 +192,6 @@ extern "C" double floor(double x);
 extern "C" double fmod(double x, double y);
 extern "C" float PSVECMag(const atn::Vector3* v);
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-extern "C" void fn_801FECE0(atn::D2A_Layout_unk* layout, unsigned int hash, float value);
 extern "C" float fn_8006EF48(atn::Font_unk* font, float size, const wchar_t* text, float f2, int a, int b);
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 extern "C" int lbl_8087F438; // inferred: the loading time is being measured
@@ -1988,7 +1988,7 @@ static inline bool IsIconEnd_unk(atn::Task* task) {
 
 inline void atn::D2A_Task::SetLayoutValue_unk(const char* name, float value) {
     atn::D2A_Layout_unk* layout = &mData.m10;
-    fn_801FECE0(layout, fn_800DC6B4(name), value);
+    layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
 
 // inferred: used memory of a heap in MB

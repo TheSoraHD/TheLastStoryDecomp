@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "atn/D2A_Data.h"
 #include "MP/D2AMpMenu_unk.h"
 #include "atn/net/Manager.h"
 #include "game/SetConfig.h"
@@ -66,12 +67,12 @@ D2AMpMenuMessageList::~D2AMpMenuMessageList() {
 // inferred: texts of the open state; not inline (its literals are in @stringBase0)
 void D2AMpMenuMessageList::SetTexts_unk() {
     if (SetConfig::sInstance->mInTacviewType == 0) {
-        fn_801FEE08(&m48->mData.m10, fn_800DC6B4("controllerType"), L"$Bu");
+        m48->mData.m10.fn_801FEE08(fn_800DC6B4("controllerType"), L"$Bu");
     } else {
-        fn_801FEE08(&m48->mData.m10, fn_800DC6B4("controllerType"), L"$Bd");
+        m48->mData.m10.fn_801FEE08(fn_800DC6B4("controllerType"), L"$Bd");
     }
-    fn_801FEE08(&m48->mData.m10, fn_800DC6B4("string0017(1)"), L"$Br");
-    fn_801FEE08(&m48->mData.m10, fn_800DC6B4("string0030(1)"), L"$Bl");
+    m48->mData.m10.fn_801FEE08(fn_800DC6B4("string0017(1)"), L"$Br");
+    m48->mData.m10.fn_801FEE08(fn_800DC6B4("string0030(1)"), L"$Bl");
     SetPaneText_unk(&m48->mData.m10, "string0031(1)", lbl_8087F86C->Get_unk(0x136));
     SetPaneText_unk(&m48->mData.m10, "string0032(1)", lbl_8087F86C->Get_unk(0x137));
     SetPaneText_unk(&m48->mData.m10, "string0033(1)", lbl_8087F86C->Get_unk(0x138));
@@ -142,26 +143,26 @@ void D2AMpMenuMessageList::fn_804C38C0(int show) {
     {
         const wchar_t* text = show != 0 ? lbl_8087F86C->Get_unk(0x136) : L"";
         const char* name = "string0031(1)";
-        void* layout = &m48->mData.m10;
-        fn_801FEE08(layout, fn_800DC6B4(name), text);
+        atn::D2A_Layout_unk* layout = &m48->mData.m10;
+        layout->fn_801FEE08(fn_800DC6B4(name), text);
     }
     {
         const wchar_t* text = show != 0 ? lbl_8087F86C->Get_unk(0x137) : L"";
         const char* name = "string0032(1)";
-        void* layout = &m48->mData.m10;
-        fn_801FEE08(layout, fn_800DC6B4(name), text);
+        atn::D2A_Layout_unk* layout = &m48->mData.m10;
+        layout->fn_801FEE08(fn_800DC6B4(name), text);
     }
     {
         const wchar_t* text = show != 0 ? lbl_8087F86C->Get_unk(0x138) : L"";
         const char* name = "string0033(1)";
-        void* layout = &m48->mData.m10;
-        fn_801FEE08(layout, fn_800DC6B4(name), text);
+        atn::D2A_Layout_unk* layout = &m48->mData.m10;
+        layout->fn_801FEE08(fn_800DC6B4(name), text);
     }
     {
         const wchar_t* text = show != 0 ? lbl_8087F86C->Get_unk(0x138) : L"";
         const char* name = "string0034(1)";
-        void* layout = &m48->mData.m10;
-        fn_801FEE08(layout, fn_800DC6B4(name), text);
+        atn::D2A_Layout_unk* layout = &m48->mData.m10;
+        layout->fn_801FEE08(fn_800DC6B4(name), text);
     }
 }
 

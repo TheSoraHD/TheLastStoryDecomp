@@ -1,4 +1,5 @@
 #include "game/ShopColor.h"
+#include "atn/D2A_Data.h"
 #include "game/Inventory.h"
 #include "atn/Memory.h"
 #include "atn/SoundRef.h"
@@ -17,8 +18,6 @@ extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred:
 extern "C" int fn_800DC12C(const char* s);                          // inferred: string to int
 extern "C" unsigned int fn_800DC6B4(const char* s);                 // inferred: string hash
 extern "C" ShopD2A_unk* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
-extern "C" void fn_801FEE08(void* layout, unsigned int hash, const wchar_t* text); // inferred: sets a text
-extern "C" void fn_801FECE0(void* layout, unsigned int hash, float value);
 extern "C" atn::SoundRef fn_80117228(int id); // inferred: plays a system sound effect
 struct Pad_unk;
 extern "C" Pad_unk* lbl_8087EF70;
@@ -31,11 +30,11 @@ inline ShopPoint_unk GetPanePos_unk(atn::Task* layout, const char* name) {
 // inferred: texture rectangle (as MenuUV_unk in game/MenuCommonTask.cpp)
 typedef atn::Vector4_unk ShopUV_unk; // inferred: texture rectangle
 // inferred: sets a texture rectangle (the rectangle is passed by value)
-inline void SetPaneText_unk(void* layout, const char* name, const wchar_t* text) {
-    fn_801FEE08(layout, fn_800DC6B4(name), text);
+inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
+    layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
-inline void SetPaneFloat_unk(void* layout, const char* name, float value) {
-    fn_801FECE0(layout, fn_800DC6B4(name), value);
+inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
+    layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
 
 extern "C" ItemParamEntry_unk* fn_80211480(int id);

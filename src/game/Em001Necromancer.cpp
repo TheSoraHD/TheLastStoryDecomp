@@ -1,4 +1,5 @@
 #include "atn/D2A_Task.h"
+#include "atn/D2A_Data.h"
 #include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
 #include "db/CharaIdTable_unk.h"
@@ -61,8 +62,6 @@ extern "C" ColliManager_unk* lbl_8087EE98;
 // inferred: camera and projection to the screen (as in game/Em208Queen.cpp)
 // inferred: panes of a d2anime layout (as in include/MP/D2AMpMenu_unk.h)
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-extern "C" void fn_801FED24(void* layout, unsigned int hash, int index, float value);
-extern "C" void fn_801FEE08(void* layout, unsigned int hash, const wchar_t* text);
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text
 extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop);
@@ -208,11 +207,11 @@ inline void PlayMotion_unk(atn::Model* model, int motion, int loop, float speed)
     model->mTracks[0].m0C = 1.0f;
     model->fn_80097C08(0, motion, loop, 0, 1, 0.0f, speed);
 }
-inline void SetPaneValue_unk(void* layout, const char* name, int index, float value) {
-    fn_801FED24(layout, fn_800DC6B4(name), index, value);
+inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
+    layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
-inline void SetPaneText_unk(void* layout, const char* name, const wchar_t* text) {
-    fn_801FEE08(layout, fn_800DC6B4(name), text);
+inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
+    layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
 inline atn::D2A_Task* GetSlash_unk(Em001Necromancer* necro) {
     return necro->m15BC;

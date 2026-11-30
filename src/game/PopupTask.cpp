@@ -2,6 +2,7 @@
 // files in .rodata). Class from RTTI "PopupTask" (vtable 0x80794A84: dtor, vf0C, vf10, vf14).
 // Names invented.
 #include "game/PopupTask.h"
+#include "atn/D2A_Data.h"
 #include "atn/FixedArray.h"
 #include "atn/Task.h"
 #include "atn/Memory.h"
@@ -34,10 +35,9 @@ extern "C" void __destroy_arr(void* block, void (*dtor)(), unsigned long size, u
 extern "C" atn::Task* fn_801F3FF8(atn::Task* parent, const char* path, int arg); // inferred: d2anime task
 extern "C" void fn_800D2338(atn::Task* task);                                   // inferred: deletes the task
 extern "C" unsigned int fn_800DC6B4(const char* s);                             // inferred: string hash
-extern "C" void fn_801FED24(void* layout, unsigned int hash, int index, float value);
 // inferred: sets the value `index` of the pane `name` (as in game/MenuCommonTask.cpp)
-inline void SetPaneValue_unk(void* layout, const char* name, int index, float value) {
-    fn_801FED24(layout, fn_800DC6B4(name), index, value);
+inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
+    layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
 
 
@@ -83,7 +83,7 @@ void PopupTask::fn_8054A9A8() {
         m16E8[0].mTask->fn_800D246C(1);
         m16E8[0].mTask->mFlagFC = 0;
         m16E8[0].mTask->mFlagFC2 = 0;
-        SetPaneValue_unk(m16E8[0].mTask->mLayout, "basePoint", 2, 3.0f);
+        SetPaneValue_unk(&m16E8[0].mTask->mLayout, "basePoint", 2, 3.0f);
         m16E8[1].mTask = (PopupD2A_unk*)fn_801F3FF8(this, "data/d2anime/ui_headshot.d2a", 0);
         m16E8[1].mTask->fn_800D246C(1);
         m16E8[1].mTask->mFlagFC = 0;
@@ -282,14 +282,12 @@ static inline float PopupRate_unk(PopupEntry_unk* e) {
 // inferred: places a d2anime of a popup: frame, base point (position, scale, depth); names invented
 static inline void PopupPlace_unk(PopupEntry_unk* e, PopupAnime_unk* PopupEntry_unk::*anime, float x, float y,
                                   float sx, float sy, float z) {
-    SetPaneValue_unk((e->*anime)->mTask->mLayout, "basePoint", 0, x);
-    SetPaneValue_unk((e->*anime)->mTask->mLayout, "basePoint", 1, y);
-    SetPaneValue_unk((e->*anime)->mTask->mLayout, "basePoint", 2, sx);
-    SetPaneValue_unk((e->*anime)->mTask->mLayout, "basePoint", 3, sy);
-    SetPaneValue_unk((e->*anime)->mTask->mLayout, "basePoint", 4, z);
+    SetPaneValue_unk(&(e->*anime)->mTask->mLayout, "basePoint", 0, x);
+    SetPaneValue_unk(&(e->*anime)->mTask->mLayout, "basePoint", 1, y);
+    SetPaneValue_unk(&(e->*anime)->mTask->mLayout, "basePoint", 2, sx);
+    SetPaneValue_unk(&(e->*anime)->mTask->mLayout, "basePoint", 3, sy);
+    SetPaneValue_unk(&(e->*anime)->mTask->mLayout, "basePoint", 4, z);
 }
-extern "C" void fn_801FECE0(void* layout, unsigned int hash, float value);
-extern "C" void fn_801FEE08(void* layout, unsigned int hash, const wchar_t* text);
 extern "C" void fn_801F4484(PopupD2A_unk* task); // inferred: updates the d2anime
 extern "C" void fn_801F465C(PopupD2A_unk* task, int arg); // inferred: draws the d2anime
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
@@ -300,13 +298,12 @@ class Font_unk;
 }
 extern "C" atn::Font_unk* lbl_8087EEC8;                    // inferred: font
 extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, float f2, int a, int b); // inferred: width
-extern "C" void* fn_801FEC74(void* layout, const char* name); // inferred: finds a pane
 extern "C" std::basic_string<wchar_t> fn_800A4450(void* pane, int a, int b); // inferred: text of a pane
-inline void SetPaneFloat_unk(void* layout, const char* name, float value) {
-    fn_801FECE0(layout, fn_800DC6B4(name), value);
+inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
+    layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
-inline void SetPaneText_unk(void* layout, const char* name, const wchar_t* text) {
-    fn_801FEE08(layout, fn_800DC6B4(name), text);
+inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
+    layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
 
 // inferred: draws the popups: the text of each one (damage, heal, text kinds 3/4/5/8) over its screen
@@ -452,7 +449,7 @@ void PopupTask::vf14() {
         if (e->mA4 != 0) {
             e->mA4->mTask->mFrame_unk = (float)e->m00;
             PopupPlace_unk(e, &PopupEntry_unk::mA4, screen.x, y, mul, mul, z);
-            SetPaneFloat_unk(e->mA4->mTask->mLayout, "data", (float)(unsigned int)e->m78);
+            SetPaneFloat_unk(&e->mA4->mTask->mLayout, "data", (float)(unsigned int)e->m78);
             fn_801F4484(e->mA4->mTask);
             fn_801F465C(e->mA4->mTask, 1);
             y -= 20.0f * mul;
@@ -464,8 +461,8 @@ void PopupTask::vf14() {
             }
             e->m9C->mTask->mFrame_unk = 0.0f > (float)e->m00 - e->m08 ? 0.0f : (float)e->m00 - e->m08;
             PopupPlace_unk(e, &PopupEntry_unk::m9C, screen.x, y, mul, mul, z);
-            SetPaneText_unk(e->m9C->mTask->mLayout, "damage", e->m20.mStr);
-            SetPaneText_unk(e->m9C->mTask->mLayout, "damageSub", e->m20.mStr);
+            SetPaneText_unk(&e->m9C->mTask->mLayout, "damage", e->m20.mStr);
+            SetPaneText_unk(&e->m9C->mTask->mLayout, "damageSub", e->m20.mStr);
             fn_801F4484(e->m9C->mTask);
             fn_801F465C(e->m9C->mTask, 1);
             y -= 20.0f * mul;
@@ -473,9 +470,9 @@ void PopupTask::vf14() {
         if (e->mA0 != 0) {
             e->mA0->mTask->mFrame_unk = (float)e->m00;
             PopupPlace_unk(e, &PopupEntry_unk::mA0, screen.x, y, mul, mul, z);
-            SetPaneText_unk(e->mA0->mTask->mLayout, "damage", e->m20.mStr);
+            SetPaneText_unk(&e->mA0->mTask->mLayout, "damage", e->m20.mStr);
             float width = fn_8006EF48(lbl_8087EEC8, 20.0f, e->m20.mStr, 0.0f, 1, 4);
-            SetPaneFloat_unk(e->mA0->mTask->mLayout, "ofs", width);
+            SetPaneFloat_unk(&e->mA0->mTask->mLayout, "ofs", width);
             fn_801F4484(e->mA0->mTask);
             fn_801F465C(e->mA0->mTask, 1);
             y -= 20.0f * mul;
@@ -495,29 +492,29 @@ void PopupTask::vf14() {
         if (e->m94 != 0) {
             y -= 3.0f;
             e->m94->mTask->mFrame_unk = (float)e->m00;
-            SetPaneValue_unk(e->m94->mTask->mLayout, "basePoint", 0, screen.x);
-            SetPaneValue_unk(e->m94->mTask->mLayout, "basePoint", 1, y);
+            SetPaneValue_unk(&e->m94->mTask->mLayout, "basePoint", 0, screen.x);
+            SetPaneValue_unk(&e->m94->mTask->mLayout, "basePoint", 1, y);
             if (e->m88 != 0 && ((CharaTask*)e->m88)->mType == 0) {
-                SetPaneValue_unk(e->m94->mTask->mLayout, "basePoint", 2, 1.9f);
-                SetPaneValue_unk(e->m94->mTask->mLayout, "basePoint", 3, 1.9f);
+                SetPaneValue_unk(&e->m94->mTask->mLayout, "basePoint", 2, 1.9f);
+                SetPaneValue_unk(&e->m94->mTask->mLayout, "basePoint", 3, 1.9f);
             } else {
-                SetPaneValue_unk(e->m94->mTask->mLayout, "basePoint", 2, 1.0f);
-                SetPaneValue_unk(e->m94->mTask->mLayout, "basePoint", 3, 1.0f);
+                SetPaneValue_unk(&e->m94->mTask->mLayout, "basePoint", 2, 1.0f);
+                SetPaneValue_unk(&e->m94->mTask->mLayout, "basePoint", 3, 1.0f);
             }
             wchar_t combo[4];
             if (e->m84 < 100) {
                 fn_800DD3FC(combo, L"%d\0", e->m84);
-                SetPaneFloat_unk(e->m94->mTask->mLayout, "showMul", 1.0f);
+                SetPaneFloat_unk(&e->m94->mTask->mLayout, "showMul", 1.0f);
             } else {
                 fn_800DD3FC(combo, L"MAX\0");
-                SetPaneFloat_unk(e->m94->mTask->mLayout, "showMul", 0.0f);
+                SetPaneFloat_unk(&e->m94->mTask->mLayout, "showMul", 0.0f);
             }
-            SetPaneText_unk(e->m94->mTask->mLayout, "comboNum", combo);
-            SetPaneText_unk(e->m94->mTask->mLayout, "comboNum2", combo);
+            SetPaneText_unk(&e->m94->mTask->mLayout, "comboNum", combo);
+            SetPaneText_unk(&e->m94->mTask->mLayout, "comboNum2", combo);
             if (e->m84 < 10) {
-                SetPaneFloat_unk(e->m94->mTask->mLayout, "ofsX", 18.0f);
+                SetPaneFloat_unk(&e->m94->mTask->mLayout, "ofsX", 18.0f);
             } else {
-                SetPaneFloat_unk(e->m94->mTask->mLayout, "ofsX", 0.0f);
+                SetPaneFloat_unk(&e->m94->mTask->mLayout, "ofsX", 0.0f);
             }
             fn_801F4484(e->m94->mTask);
             fn_801F465C(e->m94->mTask, 1);
@@ -529,39 +526,39 @@ void PopupTask::vf14() {
             PopupPlace_unk(e, &PopupEntry_unk::mA8, screen.x, y, 1.5f * mul, 1.5f * mul, z);
             switch (e->m80) {
             case 0:
-                SetPaneFloat_unk(e->mA8->mTask->mLayout, "colR", 255.0f);
-                SetPaneFloat_unk(e->mA8->mTask->mLayout, "colG", 155.0f);
-                SetPaneFloat_unk(e->mA8->mTask->mLayout, "colB", 55.0f);
+                SetPaneFloat_unk(&e->mA8->mTask->mLayout, "colR", 255.0f);
+                SetPaneFloat_unk(&e->mA8->mTask->mLayout, "colG", 155.0f);
+                SetPaneFloat_unk(&e->mA8->mTask->mLayout, "colB", 55.0f);
                 break;
             case 1:
-                SetPaneFloat_unk(e->mA8->mTask->mLayout, "colR", 100.0f);
-                SetPaneFloat_unk(e->mA8->mTask->mLayout, "colG", 150.0f);
-                SetPaneFloat_unk(e->mA8->mTask->mLayout, "colB", 200.0f);
+                SetPaneFloat_unk(&e->mA8->mTask->mLayout, "colR", 100.0f);
+                SetPaneFloat_unk(&e->mA8->mTask->mLayout, "colG", 150.0f);
+                SetPaneFloat_unk(&e->mA8->mTask->mLayout, "colB", 200.0f);
                 break;
             case 3:
-                SetPaneFloat_unk(e->mA8->mTask->mLayout, "colR", 50.0f);
-                SetPaneFloat_unk(e->mA8->mTask->mLayout, "colG", 200.0f);
-                SetPaneFloat_unk(e->mA8->mTask->mLayout, "colB", 50.0f);
+                SetPaneFloat_unk(&e->mA8->mTask->mLayout, "colR", 50.0f);
+                SetPaneFloat_unk(&e->mA8->mTask->mLayout, "colG", 200.0f);
+                SetPaneFloat_unk(&e->mA8->mTask->mLayout, "colB", 50.0f);
                 break;
             case 4:
-                SetPaneFloat_unk(e->mA8->mTask->mLayout, "colR", 255.0f);
-                SetPaneFloat_unk(e->mA8->mTask->mLayout, "colG", 255.0f);
-                SetPaneFloat_unk(e->mA8->mTask->mLayout, "colB", 200.0f);
+                SetPaneFloat_unk(&e->mA8->mTask->mLayout, "colR", 255.0f);
+                SetPaneFloat_unk(&e->mA8->mTask->mLayout, "colG", 255.0f);
+                SetPaneFloat_unk(&e->mA8->mTask->mLayout, "colB", 200.0f);
                 break;
             case 6:
-                SetPaneFloat_unk(e->mA8->mTask->mLayout, "colR", 0.0f);
-                SetPaneFloat_unk(e->mA8->mTask->mLayout, "colG", 100.0f);
-                SetPaneFloat_unk(e->mA8->mTask->mLayout, "colB", 200.0f);
+                SetPaneFloat_unk(&e->mA8->mTask->mLayout, "colR", 0.0f);
+                SetPaneFloat_unk(&e->mA8->mTask->mLayout, "colG", 100.0f);
+                SetPaneFloat_unk(&e->mA8->mTask->mLayout, "colB", 200.0f);
                 break;
             case 5:
-                SetPaneFloat_unk(e->mA8->mTask->mLayout, "colR", 150.0f);
-                SetPaneFloat_unk(e->mA8->mTask->mLayout, "colG", 50.0f);
-                SetPaneFloat_unk(e->mA8->mTask->mLayout, "colB", 150.0f);
+                SetPaneFloat_unk(&e->mA8->mTask->mLayout, "colR", 150.0f);
+                SetPaneFloat_unk(&e->mA8->mTask->mLayout, "colG", 50.0f);
+                SetPaneFloat_unk(&e->mA8->mTask->mLayout, "colB", 150.0f);
                 break;
             default:
-                SetPaneFloat_unk(e->mA8->mTask->mLayout, "colR", 255.0f);
-                SetPaneFloat_unk(e->mA8->mTask->mLayout, "colG", 255.0f);
-                SetPaneFloat_unk(e->mA8->mTask->mLayout, "colB", 255.0f);
+                SetPaneFloat_unk(&e->mA8->mTask->mLayout, "colR", 255.0f);
+                SetPaneFloat_unk(&e->mA8->mTask->mLayout, "colG", 255.0f);
+                SetPaneFloat_unk(&e->mA8->mTask->mLayout, "colB", 255.0f);
                 break;
             }
             fn_801F4484(e->mA8->mTask);
@@ -579,25 +576,25 @@ void PopupTask::vf14() {
         if (e->m98 != 0) {
             y -= 3.0f;
             e->m98->mTask->mFrame_unk = (float)e->m00;
-            SetPaneValue_unk(e->m98->mTask->mLayout, "basePoint", 0, screen.x);
-            SetPaneValue_unk(e->m98->mTask->mLayout, "basePoint", 1, y);
-            SetPaneValue_unk(e->m98->mTask->mLayout, "basePoint", 4, z);
+            SetPaneValue_unk(&e->m98->mTask->mLayout, "basePoint", 0, screen.x);
+            SetPaneValue_unk(&e->m98->mTask->mLayout, "basePoint", 1, y);
+            SetPaneValue_unk(&e->m98->mTask->mLayout, "basePoint", 4, z);
             float w = fn_8006EF48(lbl_8087EEC8, 16.0f,
-                                  fn_800A4450(fn_801FEC74(e->m98->mTask->mLayout, "string0007"), 0, 0).c_str(), 0.0f,
+                                  fn_800A4450(e->m98->mTask->mLayout.fn_801FEC74("string0007"), 0, 0).c_str(), 0.0f,
                                   1, 1);
             w /= 72.0f;
-            SetPaneValue_unk(e->m98->mTask->mLayout, "basePoint", 2, 1.5f * w);
-            SetPaneValue_unk(e->m98->mTask->mLayout, "pos0007", 2, 11.0f / w);
-            SetPaneValue_unk(e->m98->mTask->mLayout, "pos0001", 2, 96.0f / w);
-            SetPaneValue_unk(e->m98->mTask->mLayout, "pos0002", 2, 63.0f / w);
-            SetPaneValue_unk(e->m98->mTask->mLayout, "pos0003", 2, 41.0f / w);
-            SetPaneValue_unk(e->m98->mTask->mLayout, "pos0004", 2, 84.0f / w);
-            SetPaneValue_unk(e->m98->mTask->mLayout, "pos0004", 0, -35.0f / w);
-            SetPaneValue_unk(e->m98->mTask->mLayout, "pos0005", 2, 72.0f / w);
-            SetPaneValue_unk(e->m98->mTask->mLayout, "pos0006", 2, -21.0f / w);
-            SetPaneValue_unk(e->m98->mTask->mLayout, "pos0008", 2, -15.0f / w);
-            SetPaneValue_unk(e->m98->mTask->mLayout, "pos00010", 2, 20.0f / w);
-            SetPaneValue_unk(e->m98->mTask->mLayout, "pos00011", 2, 40.0f / w);
+            SetPaneValue_unk(&e->m98->mTask->mLayout, "basePoint", 2, 1.5f * w);
+            SetPaneValue_unk(&e->m98->mTask->mLayout, "pos0007", 2, 11.0f / w);
+            SetPaneValue_unk(&e->m98->mTask->mLayout, "pos0001", 2, 96.0f / w);
+            SetPaneValue_unk(&e->m98->mTask->mLayout, "pos0002", 2, 63.0f / w);
+            SetPaneValue_unk(&e->m98->mTask->mLayout, "pos0003", 2, 41.0f / w);
+            SetPaneValue_unk(&e->m98->mTask->mLayout, "pos0004", 2, 84.0f / w);
+            SetPaneValue_unk(&e->m98->mTask->mLayout, "pos0004", 0, -35.0f / w);
+            SetPaneValue_unk(&e->m98->mTask->mLayout, "pos0005", 2, 72.0f / w);
+            SetPaneValue_unk(&e->m98->mTask->mLayout, "pos0006", 2, -21.0f / w);
+            SetPaneValue_unk(&e->m98->mTask->mLayout, "pos0008", 2, -15.0f / w);
+            SetPaneValue_unk(&e->m98->mTask->mLayout, "pos00010", 2, 20.0f / w);
+            SetPaneValue_unk(&e->m98->mTask->mLayout, "pos00011", 2, 40.0f / w);
             fn_801F4484(e->m98->mTask);
             fn_801F465C(e->m98->mTask, 1);
             y -= 20.0f;
@@ -605,9 +602,9 @@ void PopupTask::vf14() {
         if (e->mAC != 0) {
             y -= 3.0f;
             e->mAC->mTask->mFrame_unk = (float)e->m00;
-            SetPaneValue_unk(e->mAC->mTask->mLayout, "basePoint", 0, screen.x);
-            SetPaneValue_unk(e->mAC->mTask->mLayout, "basePoint", 1, y);
-            SetPaneValue_unk(e->mAC->mTask->mLayout, "basePoint", 4, z);
+            SetPaneValue_unk(&e->mAC->mTask->mLayout, "basePoint", 0, screen.x);
+            SetPaneValue_unk(&e->mAC->mTask->mLayout, "basePoint", 1, y);
+            SetPaneValue_unk(&e->mAC->mTask->mLayout, "basePoint", 4, z);
             fn_801F4484(e->mAC->mTask);
             fn_801F465C(e->mAC->mTask, 1);
             y -= 20.0f;

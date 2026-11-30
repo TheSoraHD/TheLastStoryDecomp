@@ -1,4 +1,5 @@
 #include "MP/D2AMpMenu_unk.h"
+#include "atn/D2A_Data.h"
 #include "MP/Manager2.h"
 #include "atn/net/Manager.h"
 #include "MP/D2ACommonDialog.h"
@@ -23,13 +24,12 @@ extern "C" void fn_804DC450(MP::Manager2* s, int arg);
 extern "C" void fn_804A436C(int* cursor, int count, int arg2, int wrap, int sound);
 extern "C" void fn_804A53D4(MenuCommonTask* menu, int a, void* b, const MP::MpRect_unk* rect, int c);
 extern "C" void fn_804A4738(MP::MpD2A_unk* bar, int top, int count, int visible); // inferred: scroll bar
-extern "C" void fn_801FECE0(void* layout, unsigned int hash, float value);
 extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
 
-inline void* FindPane_unk(void* layout, const char* name) { return fn_801FEC74(layout, name); }
+inline atn::D2A_TextParam_unk* FindPane_unk(atn::D2A_Layout_unk* layout, const char* name) { return layout->fn_801FEC74(name); }
 inline void* GetPad_unk() { return lbl_8087EF70; }
-inline void SetPaneValue3_unk(void* layout, const char* name, float value) {
-    fn_801FECE0(layout, fn_800DC6B4(name), value);
+inline void SetPaneValue3_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
+    layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
 
 namespace MP {
@@ -82,7 +82,7 @@ int D2AMpMenuFriendRoom::vf0C() {
         m78->mFlags |= 4;
         SetPaneValue_unk(&m78->mData.m10, "pos0007", 4, -110.0f);
         SetPaneValue_unk(&m78->mData.m10, "pos0017", 4, -110.0f);
-        void* pane = FindPane_unk(&m78->mData.m10, "string0007(1)");
+        atn::D2A_TextParam_unk* pane = FindPane_unk(&m78->mData.m10, "string0007(1)");
         if (pane != 0) {
             float w = fn_8006EF48(lbl_8087EEC8, 16.0f, fn_800A4450(pane, 0, 0).data(), 0.0f, 1, 1);
             SetPaneValue_unk(&m78->mData.m10, "pos0017", 0, 590.0f - w);
@@ -176,7 +176,7 @@ void D2AMpMenuFriendRoom::UpdateScrollBar_unk() {
     rect.z = pos.z;
     rect.h = 1.0f;
     fn_801F4728(m80, "basePos", &rect);
-    void* layout = &m80->mData.m10;
+    atn::D2A_Layout_unk* layout = &m80->mData.m10;
     SetPaneValue3_unk(layout, "s_hightMax", 197.0f);
 }
 
@@ -303,7 +303,7 @@ void D2AMpMenuFriendRoom::fn_804BA970() {
     rect.z = pos.z;
     rect.h = 1.0f;
     fn_801F4728(m80, "basePos", &rect);
-    void* layout = &m80->mData.m10;
+    atn::D2A_Layout_unk* layout = &m80->mData.m10;
     SetPaneValue3_unk(layout, "s_hightMax", 197.0f);
 }
 

@@ -16,7 +16,6 @@ extern "C" unsigned int fn_800DC6B4(const char* s);
 extern "C" float fn_801F0544(atn::D2A_ParamTable* table, int key);
 extern "C" const char lbl_8073E57C[];
 extern "C" void fn_800D58A4(atn::Texture_unk* texture);
-extern "C" void fn_801FE99C(atn::D2A_Layout_unk* layout, atn::D2A_TexAnim_unk* value);
 extern "C" float fn_800A6BD4(const unsigned char* code, float value);
 extern "C" unsigned int fn_800DC6B4(const char* text);
 extern "C" int fn_801F03AC(void* table, int key);
@@ -160,8 +159,8 @@ D2A_Texture::~D2A_Texture() {
     fn_800D58A4(&mTexture0);
     fn_800D58A4(&mTexture1);
     if (mFC != 0) {
-        fn_801FE99C(&((D2A_Data*)mFC)->m10, &mTexRect);
-        fn_801FE99C(&((D2A_Data*)mFC)->m10, &mTexScale);
+        (&((D2A_Data*)mFC)->m10)->fn_801FE99C(&mTexRect);
+        (&((D2A_Data*)mFC)->m10)->fn_801FE99C(&mTexScale);
     }
 }
 
@@ -325,23 +324,7 @@ struct D2A_PointerArray_unk {
     unsigned int mCapacity;
     void** mData;
 };
-extern "C" void fn_801FE89C(atn::D2A_Layout_unk* layout, atn::D2A_Anim_unk<1>* value);
-extern "C" void fn_801FE91C(atn::D2A_Layout_unk* layout, atn::D2A_Anim_unk<5>* value);
-extern "C" void fn_801FEA1C(atn::D2A_Layout_unk* layout, atn::D2A_Anim_unk<4>* value);
-extern "C" void fn_801FEA9C(atn::D2A_Layout_unk* layout, atn::D2A_TextParam_unk* value);
-extern "C" void fn_801FEB1C(atn::D2A_Layout_unk* layout, atn::D2A_IntAnim_unk* value);
-extern "C" void* fn_801FEB9C(atn::D2A_Layout_unk* layout, const char* name);
-extern "C" void* fn_801FEC08(atn::D2A_Layout_unk* layout, const char* name);
-extern "C" void* fn_801FEC74(atn::D2A_Layout_unk* layout, const char* name);
 static void SetLayoutFloat_unk(D2A_PointerArray_unk* array, unsigned int hash, int index, float value);
-extern "C" void fn_801FECE0(atn::D2A_Layout_unk* layout, unsigned int hash, float value);
-extern "C" void fn_801FED24(atn::D2A_Layout_unk* layout, unsigned int hash, int index, float value);
-extern "C" void fn_801FED70(atn::D2A_Layout_unk* layout, unsigned int hash, int index, float value);
-extern "C" void fn_801FEDBC(atn::D2A_Layout_unk* layout, unsigned int hash, int index, float value);
-extern "C" void fn_801FEEFC(atn::D2A_Layout_unk* layout, unsigned int hash, int value);
-extern "C" void fn_801FEE08(atn::D2A_Layout_unk* layout, unsigned int hash, const wchar_t* value);
-extern "C" void fn_801FEF40(atn::D2A_Layout_unk* layout, int frame);
-extern "C" void fn_801FE090(D2A_Layout_unk* layout, unsigned int* counts);
 
 // NONMATCHING: the path normalization and string temporaries still differ from MWCC.
 int atn::D2A_Texture::fn_801FD5A0(const char* path, int arg) {
@@ -442,36 +425,36 @@ D2A_Layout_unk::~D2A_Layout_unk() {
 }
 
 // inferred: reserves the element arrays of the layout (the six counts of the header, not const)
-extern "C" void fn_801FE090(D2A_Layout_unk* layout, unsigned int* counts) {
-    layout->mAnims1.Reserve(counts[0], 8);
-    layout->mAnims5.Reserve(counts[1], 8);
-    layout->mTextureAnims.Reserve(counts[2], 8);
-    layout->mAnims4.Reserve(counts[3], 8);
-    layout->mTexts.Reserve(counts[4], 8);
-    layout->mIntAnims.Reserve(counts[5], 8);
+void D2A_Layout_unk::fn_801FE090(D2A_LayoutHeader_unk* header) {
+    this->mAnims1.Reserve(header->m00, 8);
+    this->mAnims5.Reserve(header->m04, 8);
+    this->mTextureAnims.Reserve(header->m08, 8);
+    this->mAnims4.Reserve(header->m0C, 8);
+    this->mTexts.Reserve(header->m10, 8);
+    this->mIntAnims.Reserve(header->m14, 8);
 }
 
 // inferred: unregisters an element value from the layout
-extern "C" void fn_801FE89C(atn::D2A_Layout_unk* layout, atn::D2A_Anim_unk<1>* value) { layout->mAnims1.Remove(value); }
+void atn::D2A_Layout_unk::fn_801FE89C(atn::D2A_Anim_unk<1>* value) { this->mAnims1.Remove(value); }
 
 // inferred: unregisters an element value from the layout
-extern "C" void fn_801FE91C(atn::D2A_Layout_unk* layout, atn::D2A_Anim_unk<5>* value) { layout->mAnims5.Remove(value); }
+void atn::D2A_Layout_unk::fn_801FE91C(atn::D2A_Anim_unk<5>* value) { this->mAnims5.Remove(value); }
 
 // inferred: unregisters an element value from the layout
-extern "C" void fn_801FE99C(atn::D2A_Layout_unk* layout, atn::D2A_TexAnim_unk* value) { layout->mTextureAnims.Remove(value); }
+__declspec(noinline) void atn::D2A_Layout_unk::fn_801FE99C(atn::D2A_TexAnim_unk* value) { this->mTextureAnims.Remove(value); }
 
 // inferred: unregisters an element value from the layout
-extern "C" void fn_801FEA1C(atn::D2A_Layout_unk* layout, atn::D2A_Anim_unk<4>* value) { layout->mAnims4.Remove(value); }
+void atn::D2A_Layout_unk::fn_801FEA1C(atn::D2A_Anim_unk<4>* value) { this->mAnims4.Remove(value); }
 
 // inferred: unregisters an element value from the layout
-extern "C" void fn_801FEA9C(atn::D2A_Layout_unk* layout, atn::D2A_TextParam_unk* value) { layout->mTexts.Remove(value); }
+void atn::D2A_Layout_unk::fn_801FEA9C(atn::D2A_TextParam_unk* value) { this->mTexts.Remove(value); }
 
 // inferred: unregisters an element value from the layout
-extern "C" void fn_801FEB1C(atn::D2A_Layout_unk* layout, atn::D2A_IntAnim_unk* value) { layout->mIntAnims.Remove(value); }
+void atn::D2A_Layout_unk::fn_801FEB1C(atn::D2A_IntAnim_unk* value) { this->mIntAnims.Remove(value); }
 
-extern "C" void* fn_801FEB9C(atn::D2A_Layout_unk* layout, const char* name) {
+atn::D2A_Anim_unk<1>* atn::D2A_Layout_unk::fn_801FEB9C(const char* name) {
     unsigned int hash = fn_800DC6B4(name);
-    D2A_PointerArray_unk* array = (D2A_PointerArray_unk*)((char*)layout + 0x00);
+    D2A_PointerArray_unk* array = (D2A_PointerArray_unk*)((char*)this + 0x00);
     void** end;
     void* value;
     void** it;
@@ -480,16 +463,16 @@ extern "C" void* fn_801FEB9C(atn::D2A_Layout_unk* layout, const char* name) {
     while (it != end) {
         value = *it;
         if (hash == *(unsigned int*)value) {
-            return value;
+            return static_cast<atn::D2A_Anim_unk<1>*>(value);
         }
         it++;
     }
     return 0;
 }
 
-extern "C" void* fn_801FEC08(atn::D2A_Layout_unk* layout, const char* name) {
+atn::D2A_Anim_unk<5>* atn::D2A_Layout_unk::fn_801FEC08(const char* name) {
     unsigned int hash = fn_800DC6B4(name);
-    D2A_PointerArray_unk* array = (D2A_PointerArray_unk*)((char*)layout + 0x0C);
+    D2A_PointerArray_unk* array = (D2A_PointerArray_unk*)((char*)this + 0x0C);
     void** end;
     void* value;
     void** it;
@@ -498,16 +481,16 @@ extern "C" void* fn_801FEC08(atn::D2A_Layout_unk* layout, const char* name) {
     while (it != end) {
         value = *it;
         if (hash == *(unsigned int*)value) {
-            return value;
+            return static_cast<atn::D2A_Anim_unk<5>*>(value);
         }
         it++;
     }
     return 0;
 }
 
-extern "C" void* fn_801FEC74(atn::D2A_Layout_unk* layout, const char* name) {
+atn::D2A_TextParam_unk* atn::D2A_Layout_unk::fn_801FEC74(const char* name) {
     unsigned int hash = fn_800DC6B4(name);
-    D2A_PointerArray_unk* array = (D2A_PointerArray_unk*)((char*)layout + 0x30);
+    D2A_PointerArray_unk* array = (D2A_PointerArray_unk*)((char*)this + 0x30);
     void** end;
     void* value;
     void** it;
@@ -516,7 +499,7 @@ extern "C" void* fn_801FEC74(atn::D2A_Layout_unk* layout, const char* name) {
     while (it != end) {
         value = *it;
         if (hash == *(unsigned int*)value) {
-            return value;
+            return static_cast<atn::D2A_TextParam_unk*>(value);
         }
         it++;
     }
@@ -539,24 +522,24 @@ static void SetLayoutFloat_unk(D2A_PointerArray_unk* array, unsigned int hash, i
     }
 }
 
-extern "C" void fn_801FECE0(atn::D2A_Layout_unk* layout, unsigned int hash, float value) {
-    SetLayoutFloat_unk((D2A_PointerArray_unk*)((char*)layout + 0x00), hash, 0, value);
+void atn::D2A_Layout_unk::fn_801FECE0(unsigned int hash, float value) {
+    SetLayoutFloat_unk((D2A_PointerArray_unk*)((char*)this + 0x00), hash, 0, value);
 }
 
-extern "C" void fn_801FED24(atn::D2A_Layout_unk* layout, unsigned int hash, int index, float value) {
-    SetLayoutFloat_unk((D2A_PointerArray_unk*)((char*)layout + 0x0C), hash, index, value);
+void atn::D2A_Layout_unk::fn_801FED24(unsigned int hash, int index, float value) {
+    SetLayoutFloat_unk((D2A_PointerArray_unk*)((char*)this + 0x0C), hash, index, value);
 }
 
-extern "C" void fn_801FED70(atn::D2A_Layout_unk* layout, unsigned int hash, int index, float value) {
-    SetLayoutFloat_unk((D2A_PointerArray_unk*)((char*)layout + 0x18), hash, index, value);
+void atn::D2A_Layout_unk::fn_801FED70(unsigned int hash, int index, float value) {
+    SetLayoutFloat_unk((D2A_PointerArray_unk*)((char*)this + 0x18), hash, index, value);
 }
 
-extern "C" void fn_801FEDBC(atn::D2A_Layout_unk* layout, unsigned int hash, int index, float value) {
-    SetLayoutFloat_unk((D2A_PointerArray_unk*)((char*)layout + 0x24), hash, index, value);
+void atn::D2A_Layout_unk::fn_801FEDBC(unsigned int hash, int index, float value) {
+    SetLayoutFloat_unk((D2A_PointerArray_unk*)((char*)this + 0x24), hash, index, value);
 }
 
-extern "C" void fn_801FEE08(atn::D2A_Layout_unk* layout, unsigned int hash, const wchar_t* value) {
-    D2A_PointerArray_unk* array = (D2A_PointerArray_unk*)((char*)layout + 0x30);
+void atn::D2A_Layout_unk::fn_801FEE08(unsigned int hash, const wchar_t* value) {
+    D2A_PointerArray_unk* array = (D2A_PointerArray_unk*)((char*)this + 0x30);
     atn::D2A_TextParam_unk** end = (atn::D2A_TextParam_unk**)array->mData + array->mSize;
     atn::D2A_TextParam_unk** it = (atn::D2A_TextParam_unk**)array->mData;
     while (it != end) {
@@ -569,8 +552,8 @@ extern "C" void fn_801FEE08(atn::D2A_Layout_unk* layout, unsigned int hash, cons
     }
 }
 
-extern "C" void fn_801FEEFC(atn::D2A_Layout_unk* layout, unsigned int hash, int value) {
-    D2A_PointerArray_unk* array = (D2A_PointerArray_unk*)((char*)layout + 0x3C);
+void atn::D2A_Layout_unk::fn_801FEEFC(unsigned int hash, int value) {
+    D2A_PointerArray_unk* array = (D2A_PointerArray_unk*)((char*)this + 0x3C);
     atn::D2A_IntAnim_unk** end;
     atn::D2A_IntAnim_unk* anim;
     atn::D2A_IntAnim_unk** it;
@@ -587,29 +570,29 @@ extern "C" void fn_801FEEFC(atn::D2A_Layout_unk* layout, unsigned int hash, int 
 }
 
 // NONMATCHING: 95.37% - animated-value loops have different register assignments.
-extern "C" void fn_801FEF40(atn::D2A_Layout_unk* layout, int frame) {
-    for (unsigned int i = 0; i < layout->mAnims1.mSize; i++) {
-        atn::D2A_Anim_unk<1>* anim = layout->mAnims1.mData[i];
+void atn::D2A_Layout_unk::fn_801FEF40(int frame) {
+    for (unsigned int i = 0; i < this->mAnims1.mSize; i++) {
+        atn::D2A_Anim_unk<1>* anim = this->mAnims1.mData[i];
         anim->mValues[0] = fn_801F0544(&anim->mTables[0], frame);
     }
-    for (unsigned int i = 0; i < layout->mAnims5.mSize; i++) {
-        atn::D2A_Anim_unk<5>* anim = layout->mAnims5.mData[i];
+    for (unsigned int i = 0; i < this->mAnims5.mSize; i++) {
+        atn::D2A_Anim_unk<5>* anim = this->mAnims5.mData[i];
         for (int j = 0; j < 5; j++) anim->mValues[j] = fn_801F0544(&anim->mTables[j], frame);
     }
-    for (unsigned int i = 0; i < layout->mTextureAnims.mSize; i++) {
-        atn::D2A_TexAnim_unk* anim = layout->mTextureAnims.mData[i];
+    for (unsigned int i = 0; i < this->mTextureAnims.mSize; i++) {
+        atn::D2A_TexAnim_unk* anim = this->mTextureAnims.mData[i];
         for (int j = 0; j < 4; j++) anim->mValues[j] = fn_801F0544(&anim->mTables[j], frame);
     }
-    for (unsigned int i = 0; i < layout->mAnims4.mSize; i++) {
-        atn::D2A_Anim_unk<4>* anim = layout->mAnims4.mData[i];
+    for (unsigned int i = 0; i < this->mAnims4.mSize; i++) {
+        atn::D2A_Anim_unk<4>* anim = this->mAnims4.mData[i];
         for (int j = 0; j < 4; j++) anim->mValues[j] = fn_801F0544(&anim->mTables[j], frame);
     }
-    for (unsigned int i = 0; i < layout->mTexts.mSize; i++) {
-        atn::D2A_TextParam_unk* text = layout->mTexts.mData[i];
+    for (unsigned int i = 0; i < this->mTexts.mSize; i++) {
+        atn::D2A_TextParam_unk* text = this->mTexts.mData[i];
         text->mValue[0] = fn_801F0758(&text->mTables[0], frame);
     }
-    for (unsigned int i = 0; i < layout->mIntAnims.mSize; i++) {
-        atn::D2A_IntAnim_unk* anim = layout->mIntAnims.mData[i];
+    for (unsigned int i = 0; i < this->mIntAnims.mSize; i++) {
+        atn::D2A_IntAnim_unk* anim = this->mIntAnims.mData[i];
         anim->mValues[0] = fn_801F03AC(&anim->mTables[0], frame);
     }
 }

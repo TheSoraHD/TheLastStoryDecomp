@@ -1,4 +1,5 @@
 #include "db/MapIdTable_unk.h"
+#include "atn/D2A_Data.h"
 #include "db/MemberList_unk.h"
 #include "game/SelectMember.h"
 #include "game/Inventory.h"
@@ -14,8 +15,6 @@
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 extern "C" SelectMemberAnim_unk* fn_801F3FF8(atn::Task* parent, const char* path, int arg); // inferred: d2anime task
-extern "C" void fn_801FEF40(void* layout, int arg);
-extern "C" void fn_801FEE08(void* layout, unsigned int hash, const wchar_t* text); // inferred: sets a text
 // inferred: plays a system sound effect
 extern "C" atn::SoundRef fn_80117228(int id);
 extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes the task
@@ -56,7 +55,7 @@ static inline SelectMemberPoint_unk __GetPos_unk(atn::Task* anim, const char* na
 
 // inferred: sets the text of the pane `name` (name invented)
 static inline void __SetText_unk(SelectMemberAnim_unk* anim, const char* name, const wchar_t* text) {
-    fn_801FEE08(anim->GetLayout_unk(), fn_800DC6B4(name), text);
+    (anim->GetLayout_unk())->fn_801FEE08(fn_800DC6B4(name), text);
 }
 
 SelectMember* SelectMember::fn_8057162C(atn::Task* parent, int type, unsigned char save) {
@@ -87,7 +86,7 @@ int SelectMember::vf0C() {
         mAnims[0]->fn_800D246C(0);
         mAnims[0]->mVisible_unk = 0;
         mAnims[0]->mFlags |= 4;
-        fn_801FEF40(mAnims[0]->m58, 0);
+        mAnims[0]->m58.fn_801FEF40(0);
         for (int i = 0; i < 7; i++) {
             mAnims[1 + i]->fn_800D246C(0);
             mAnims[1 + i]->m4D = 0;

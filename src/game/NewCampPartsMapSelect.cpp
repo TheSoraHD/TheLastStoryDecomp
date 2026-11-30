@@ -1,4 +1,5 @@
 #include "game/NewCampPartsMapSelect.h"
+#include "atn/D2A_Data.h"
 #include "game/GameTask.h"
 #include "game/NewCampTask.h"
 #include "atn/Memory.h"
@@ -27,13 +28,12 @@
 extern "C" GameTask* lbl_8087F430; // inferred: the field
 
 extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes a task
-extern "C" void fn_801FECE0(void* layout, unsigned int hash, float value);
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 inline atn::D2A_Task* GetD2A_unk(atn::D3Anime* anime) {
     return (atn::D2A_Task*)anime->GetTask();
 }
-inline void SetPaneFloat_unk(void* layout, const char* name, float value) {
-    fn_801FECE0(layout, fn_800DC6B4(name), value);
+inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
+    layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
 // inferred: debug menu (atn/MindowsCommon.h; arguments in the order of game/NewCampPartsBase.cpp)
 extern "C" void* fn_8008937C(void* menu, const char* name);
@@ -411,13 +411,11 @@ class Font_unk;
 }
 extern "C" atn::Font_unk* lbl_8087EEC8;                                  // inferred: font used to measure the text
 extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, float f2, int a, int b); // inferred: width
-extern "C" void fn_801FEE08(void* layout, unsigned int hash, const wchar_t* text); // inferred: sets a text
-extern "C" void fn_801FED24(void* layout, unsigned int hash, int index, float value); // inferred: sets a vector item
 #include "db/MapIdTable_unk.h" // fn_8021771C: data of a map (mC8: the revisit level)
 extern "C" void fn_804A5E40(MenuCommonTask* menu, int type, atn::Vector3 ofs, int id);
 static wchar_t sNoName_unk[] = L"???"; // inferred: name of a point without text (lbl_80793590)
-inline void SetPaneItem_unk(void* layout, const char* name, int index, float value) {
-    fn_801FED24(layout, fn_800DC6B4(name), index, value);
+inline void SetPaneItem_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
+    layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
 
 // inferred: frame of the map: blinks the marks, raises the boards of the open points of the area under the cursor,
@@ -506,10 +504,10 @@ void NewCampPartsMapSelect::vf10() {
                         text = fn_802168BC(0x1F8);
                     }
                 }
-                fn_801FEE08(&((atn::D2A_Task*)name)->mData.m10, fn_800DC6B4("mapName01"), text);
+                (&((atn::D2A_Task*)name)->mData.m10)->fn_801FEE08(fn_800DC6B4("mapName01"), text);
                 m1900 = fn_8006EF48(lbl_8087EEC8, 16.0f, text, 0.0f, 1, 1);
             } else {
-                fn_801FEE08(&((atn::D2A_Task*)name)->mData.m10, fn_800DC6B4("mapName01"), sNoName_unk);
+                (&((atn::D2A_Task*)name)->mData.m10)->fn_801FEE08(fn_800DC6B4("mapName01"), sNoName_unk);
                 m1900 = 48.0f;
             }
             SetPaneFloat_unk(&((atn::D2A_Task*)name)->mData.m10, "msgLength", m1900);
@@ -569,7 +567,6 @@ void NewCampPartsMapSelect::vf10() {
 static const MapSelectRouteEffect_unk sBackRanges_unk[6] = {
     {0, 400000, 999999}, {0, 0, 400000}, {0, 0, 999999}, {1, 203000, 999999}, {0, 501000, 999999}, {2, 408000, 999999},
 };
-extern "C" void fn_801FEEFC(void* layout, unsigned int hash, int value); // inferred: sets an item of a pane
 // inferred: offset of the camera of the camp (inline setters of NewCampTask; names invented)
 inline void SetCampPos_unk(NewCampTask* camp, atn::Vector3 pos) {
     camp->m12D4 = pos;
@@ -589,10 +586,10 @@ inline void MoveEntry_unk(NewCampPartsEntry_unk* entry, const atn::Vector3& ofs,
 }
 // inferred: sets a value of a pane of the d2anime of `anime` (names invented)
 inline void SetAnimeInt_unk(atn::D3Anime* anime, const char* name, int value) {
-    fn_801FEEFC(&GetD2A_unk(anime)->mData.m10, fn_800DC6B4(name), value);
+    GetD2A_unk(anime)->mData.m10.fn_801FEEFC(fn_800DC6B4(name), value);
 }
 inline void SetAnimeFloat_unk(atn::D3Anime* anime, const char* name, float value) {
-    fn_801FECE0(&GetD2A_unk(anime)->mData.m10, fn_800DC6B4(name), value);
+    GetD2A_unk(anime)->mData.m10.fn_801FECE0(fn_800DC6B4(name), value);
 }
 
 // inferred: draw of the map: hides the marks, then either the boards of the points while the routes are being

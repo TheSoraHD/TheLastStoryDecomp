@@ -1,4 +1,5 @@
 #include "db/CharaIdTable_unk.h"
+#include "atn/D2A_Data.h"
 #include "db/BulletParam_unk.h"
 #include "game/ChaseManager.h"
 #include "db/ItemParam_unk.h"
@@ -66,8 +67,6 @@ extern "C" void fn_800D58A4(atn::Texture_unk* tex); // inferred: releases a rend
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 extern "C" SkillEffectManager* lbl_8087F9E8;
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-extern "C" void fn_801FECE0(atn::D2A_Layout_unk* layout, unsigned int hash, float value);
-extern "C" void fn_801FEE08(atn::D2A_Layout_unk* layout, unsigned int hash, const wchar_t* text);
 // inferred: message table (lbl_8087F1E4, as in game/MenuCommonTask.cpp)
 extern "C" const wchar_t lbl_808813D0[2];
 #include "atn/TextTable_unk.h"
@@ -110,13 +109,12 @@ extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...);       // inf
 #include "MP/Manager2.h"
 extern "C" MP::Manager2* lbl_8087F610; // inferred: multiplayer session (MP/Manager2.h)
 extern "C" void fn_804DA478(void* session); // inferred: notifies the session
-extern "C" void fn_801FED24(atn::D2A_Layout_unk* layout, unsigned int hash, int index, float value);
 // inferred: sets one component of a layout parameter by name (name invented)
 inline void SetLayoutText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
-    fn_801FEE08(layout, fn_800DC6B4(name), text);
+    layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
 inline void SetLayoutValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
-    fn_801FED24(layout, fn_800DC6B4(name), index, value);
+    layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
 extern "C" atn::EffectManager* lbl_8087F3C0;
 
@@ -1366,18 +1364,17 @@ void GameUI::fn_803D2194() {
 extern "C" unsigned int fn_80372574(const void* array); // inferred: size of a fixed array (count at +0, weak copy of game/GameTask.cpp)
 
 // inferred: layout parameters of a d2anime task by name (declared inline in atn/D2A_Task.h)
-extern "C" void* fn_801FEB9C(atn::D2A_Layout_unk* layout, const char* name); // inferred: track of a value
 inline void* atn::D2A_Task::GetTrack_unk(const char* name) {
-    return fn_801FEB9C(&mData.m10, name);
+    return mData.m10.fn_801FEB9C(name);
 }
 inline void atn::D2A_Task::SetLayoutValue_unk(const char* name, float value) {
-    fn_801FECE0(&mData.m10, fn_800DC6B4(name), value);
+    mData.m10.fn_801FECE0(fn_800DC6B4(name), value);
 }
 inline void atn::D2A_Task::SetLayoutValue_unk(const char* name, int index, float value) {
-    fn_801FED24(&mData.m10, fn_800DC6B4(name), index, value);
+    mData.m10.fn_801FED24(fn_800DC6B4(name), index, value);
 }
 inline void atn::D2A_Task::SetLayoutText_unk(const char* name, const wchar_t* text) {
-    fn_801FEE08(&mData.m10, fn_800DC6B4(name), text);
+    mData.m10.fn_801FEE08(fn_800DC6B4(name), text);
 }
 
 // inferred: keys of a layout track (8-byte entries after a header word); weak copy 0x803D7270
@@ -3952,10 +3949,9 @@ void GameUI::fn_803DCD34(CharaTask* chara, int slot, int other, int fixed) {
     }
 }
 
-extern "C" void fn_801FEEFC(atn::D2A_Layout_unk* layout, unsigned int hash, int value); // inferred: int parameter
 // inferred: int layout parameter of a d2anime task by name (name invented)
 inline void SetLayoutInt_unk(atn::D2A_Task* task, const char* name, int value) {
-    fn_801FEEFC(&task->mData.m10, fn_800DC6B4(name), value);
+    task->mData.m10.fn_801FEEFC(fn_800DC6B4(name), value);
 }
 
 extern "C" void fn_803DD90C(atn::D2A_Task* task, int job);
@@ -6307,7 +6303,7 @@ void GameUI::fn_803E668C() {
     }
     atn::D2A_Task* task = m262C.m00;
     float alpha = (GameUIEndFrame_unk(task) - task->GetFrame_unk()) / 7.0f;
-    fn_801FECE0(&task->mData.m10, fn_800DC6B4("alpha"), 1.0f < alpha ? 1.0f : alpha);
+    task->mData.m10.fn_801FECE0(fn_800DC6B4("alpha"), 1.0f < alpha ? 1.0f : alpha);
 }
 
 void GameUI::fn_803E6850(CharaTask* chara, int count, int max, int arg) {

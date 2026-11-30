@@ -1,4 +1,5 @@
 #include "atn/SoundManager.h"
+#include "atn/D2A_Data.h"
 #include "atn/ColliManager_unk.h"
 #include "game/TutorialTask.h"
 #include <ctype.h>
@@ -29,8 +30,6 @@ extern "C" int atoi(const char* s);
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
 #include "db/TutorialTable_unk.h"
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-extern "C" void fn_801FED24(void* layout, unsigned int hash, int index, float value); // inferred: sets a value
-extern "C" void fn_801FEE08(void* layout, unsigned int hash, const wchar_t* text); // inferred: sets a text
 extern "C" const wchar_t* fn_80116FC0(int a, int id); // inferred: message text
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int a, int b, float volume); // inferred: plays a sound
 namespace atn {
@@ -79,8 +78,8 @@ TutorialTask::TutorialTask(atn::Task* parent, int id, CharaTask* chara)
 }
 
 // inferred: sets the text of a pane of a layout (name invented)
-inline void SetPaneText_unk(void* layout, const char* name, const wchar_t* text) {
-    fn_801FEE08(layout, fn_800DC6B4(name), text);
+inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
+    layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
 
 // NONMATCHING: 99.8% - registers: the text and the layout of the two pane texts are swapped (r26/r27)
@@ -155,8 +154,8 @@ void TutorialTask::fn_805BA354(const Camera_unk* camera) {
 
 
 // inferred: sets a value of a pane of a layout (the layout is evaluated before the hash of the name)
-inline void SetPaneValue_unk(void* layout, const char* name, int index, float value) {
-    fn_801FED24(layout, fn_800DC6B4(name), index, value);
+inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
+    layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
 
 // inferred: rectangle of a pane of a layout (the layout is evaluated before the hash of the name)

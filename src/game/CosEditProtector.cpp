@@ -1,4 +1,5 @@
 #include "game/CosEditProtector.h"
+#include "atn/D2A_Data.h"
 #include "atn/LH_Motion.h"
 #include "game/GameTask.h"
 #include "game/NewCampTask.h"
@@ -33,9 +34,8 @@ extern "C" int fn_8020BE40(int id);    // inferred: cell of a palette colour
 extern "C" int fn_8020BF20(int mark);  // inferred: cell of a colour mark
 extern "C" int fn_80206BE4(void* item);                   // inferred: item id
 extern "C" int fn_8020EF80(EquipParamEntry_unk* entry);    // inferred: item id of an equipment entry
-extern "C" void fn_801FEE08(void* layout, unsigned int hash, const wchar_t* text); // inferred: sets a text
-inline void SetPaneText_unk(void* layout, const char* name, const wchar_t* text) {
-    fn_801FEE08(layout, fn_800DC6B4(name), text);
+inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
+    layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
 // inferred: the wide literals of this file (L"", L"???", four U+2015 bars) go to .sdata (@wstringBase0)
 // inferred: texture rectangle (as ShopUV_unk in game/ShopIdentify.cpp)
@@ -53,13 +53,12 @@ extern "C" Pad_unk* lbl_8087EF70;                                // inferred: pa
 extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
 extern "C" int fn_800A58D0(void* pad, int port);              // inferred: second stick available
 extern "C" atn::SoundRef fn_80117228(int id);                 // inferred: plays a system sound effect
-extern "C" void fn_801FECE0(void* layout, unsigned int hash, float value);
-inline void SetPaneFloat_unk(void* layout, const char* name, float value) {
-    fn_801FECE0(layout, fn_800DC6B4(name), value);
+inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
+    layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
 // inferred: sets a value of the layout of a task (the layout address is taken after the hash)
 inline void SetTaskFloat_unk(void* task, const char* name, float value) {
-    fn_801FECE0(&((atn::D2A_Task*)task)->mData.m10, fn_800DC6B4(name), value);
+    (&((atn::D2A_Task*)task)->mData.m10)->fn_801FECE0(fn_800DC6B4(name), value);
 }
 // inferred: functions of NewCampPartsBase (0x8050F93C-0x80512024) still called by their automatic names
 extern "C" void fn_805113E8(atn::D3Anime* anime, int a, int b, float c, float d);
@@ -556,21 +555,19 @@ inline atn::D2A_DrawRect GetPaneRect_unk(atn::Task* layout, const char* name) {
 }
 
 // inferred: helpers of vf64 (names invented)
-extern "C" void fn_801FED24(void* layout, unsigned int hash, int index, float value); // inferred: sets a vector item
-extern "C" void fn_801FEDBC(void* layout, unsigned int hash, int index, float value); // inferred: sets a colour item
-inline void SetPaneVec_unk(void* layout, const char* name, int index, float value) {
-    fn_801FED24(layout, fn_800DC6B4(name), index, value);
+inline void SetPaneVec_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
+    layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
 // inferred: sets a text of the layout of a task (the layout address is taken after the hash)
 inline void SetTaskText_unk(void* task, const char* name, const wchar_t* text) {
-    fn_801FEE08(&((atn::D2A_Task*)task)->mData.m10, fn_800DC6B4(name), text);
+    (&((atn::D2A_Task*)task)->mData.m10)->fn_801FEE08(fn_800DC6B4(name), text);
 }
 inline void SetTaskColor_unk(void* task, const char* name, int index, float value) {
-    fn_801FEDBC(&((atn::D2A_Task*)task)->mData.m10, fn_800DC6B4(name), index, value);
+    (&((atn::D2A_Task*)task)->mData.m10)->fn_801FEDBC(fn_800DC6B4(name), index, value);
 }
 // inferred: text of the layout of a d2anime task (the layout address is taken after the hash)
 inline void SetText_unk(atn::D2A_Task* task, const char* name, const wchar_t* text) {
-    fn_801FEE08(&((atn::D2A_Task*)task)->mData.m10, fn_800DC6B4(name), text);
+    (&((atn::D2A_Task*)task)->mData.m10)->fn_801FEE08(fn_800DC6B4(name), text);
 }
 extern "C" const wchar_t* fn_80116FC0(int a, int id); // inferred: system text
 extern "C" const wchar_t lbl_808813D0[2];             // inferred: empty text
@@ -1476,8 +1473,8 @@ static inline void UVAssign_unk(CosEditUV_unk& dst, const CosEditUV_unk& src) {
 }
 // inferred: the layout taken before the hash (name invented)
 static inline void SetItemText_unk(atn::D2A_Task* task, const char* name, const wchar_t* text) {
-    void* layout = &((atn::D2A_Task*)task)->mData.m10;
-    fn_801FEE08(layout, fn_800DC6B4(name), text);
+    atn::D2A_Layout_unk* layout = &((atn::D2A_Task*)task)->mData.m10;
+    layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
 void CosEditProtector::fn_801D4E74(int member, atn::D2A_Task* task, int mode) {
     if (task != 0) {

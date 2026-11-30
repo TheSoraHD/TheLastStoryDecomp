@@ -1,4 +1,5 @@
 #include "atn/GraphicsDevice.h"
+#include "atn/D2A_Data.h"
 #include "db/ItemParam_unk.h"
 #include "atn/D2A_Task.h"
 #include "db/CharaIdTable_unk.h"
@@ -31,17 +32,15 @@ extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 #include "atn/D2APoint_unk.h"
 extern "C" D2APoint_unk fn_801F4E8C(atn::Task* layout, unsigned int hash);
-extern "C" void fn_801FED24(void* layout, unsigned int hash, int index, float value);
-extern "C" void fn_801FECE0(void* layout, unsigned int hash, float value);
 // inferred: sets the value `index` of the pane `name` (name invented)
-inline void SetPaneValue_unk(void* layout, const char* name, int index, float value) {
-    fn_801FED24(layout, fn_800DC6B4(name), index, value);
+inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
+    layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
 inline D2APoint_unk GetPanePos_unk(atn::Task* layout, const char* name) {
     return fn_801F4E8C(layout, fn_800DC6B4(name));
 }
-inline void SetPaneValue2_unk(void* layout, const char* name, float value) {
-    fn_801FECE0(layout, fn_800DC6B4(name), value);
+inline void SetPaneValue2_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
+    layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 extern "C" void fn_8008771C(void* group, const char* name, float* value, float min, float max, float step, void* func,
@@ -449,9 +448,8 @@ float MenuCommonTask::fn_804A4280() {
     return m1C8->mFrame / 10.0f;
 }
 
-extern "C" void fn_801FEE08(void* layout, unsigned int hash, const wchar_t* text);
-inline void SetPaneText_unk(void* layout, const char* name, const wchar_t* text) {
-    fn_801FEE08(layout, fn_800DC6B4(name), text);
+inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
+    layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
 
 // inferred: shows a warning in the info window (camp_info.d2a)
@@ -561,8 +559,6 @@ extern "C" void fn_804A4494(int* cursor, int* top, int count, int page, int arg4
     }
 }
 
-extern "C" void fn_801FEDBC(void* layout, unsigned int hash, int index, float value); // inferred: sets a value
-extern "C" void* fn_801FEB9C(void* layout, const char* name); // inferred: track of a pane value
 extern "C" float fn_801F0544(void* table, int key);            // inferred: value at key
 
 extern "C" void fn_804A473C(MenuD2A_unk* anime, int pos, int count, int page);
@@ -573,14 +569,14 @@ extern "C" void fn_804A4738(MenuD2A_unk* anime, int pos, int count, int page) {
 
 // inferred: scroll bar of a d2anime list: hidden when everything fits, else sized to the visible part
 // inferred: track of a pane value of a layout (name invented)
-inline void* GetPaneTrack_unk(void* layout, const char* name) {
-    return fn_801FEB9C(layout, name);
+inline void* GetPaneTrack_unk(atn::D2A_Layout_unk* layout, const char* name) {
+    return layout->fn_801FEB9C(name);
 }
 extern "C" void fn_804A473C(MenuD2A_unk* anime, int pos, int count, int page) {
     if (anime != 0) {
-        fn_801FEDBC(&anime->mData.m10, fn_800DC6B4("col0001"), 0, 0.0f);
+        anime->mData.m10.fn_801FEDBC(fn_800DC6B4("col0001"), 0, 0.0f);
         if (count > page) {
-            fn_801FEDBC(&anime->mData.m10, fn_800DC6B4("col0001"), 0, 255.0f);
+            anime->mData.m10.fn_801FEDBC(fn_800DC6B4("col0001"), 0, 255.0f);
             void* track = GetPaneTrack_unk(&anime->mData.m10, "s_hightMax");
             if (track != 0) {
                 float max = fn_801F0544(((atn::D2A_Track_unk*)track)->mTables, 0);

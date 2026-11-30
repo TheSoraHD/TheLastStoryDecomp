@@ -2,6 +2,7 @@
 // pool). The manager runs one asynchronous NAND command per step: the SDK callbacks below store
 // the result (fn_800A500C) and the update (vf10) starts the next command.
 #include "atn/GraphicsDevice.h"
+#include "atn/D2A_Data.h"
 #include "atn/NandManager.h"
 #include "atn/MemoryManager.h"
 #include "atn/D2A_Message.h"
@@ -66,9 +67,6 @@ extern "C" std::basic_string<char> fn_8006B174(const std::basic_string<char>& pa
 std::basic_string<char> fn_8006B0C8(const std::basic_string<char>& path);
 
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-extern "C" void* fn_801FEC74(void* layout, const char* name); // inferred: finds a pane
-extern "C" void fn_801FECE0(void* layout, unsigned int hash, float value);
-extern "C" void fn_801FED24(void* layout, unsigned int hash, int index, float value);
 extern "C" float fn_8006EF48(void* font, const wchar_t* text, float size, float f2, int a, int b); // inferred: width
 namespace atn {
 class Font_unk;
@@ -606,11 +604,11 @@ int NandManager::fn_800A4228(int* err) {
     return state != 0;
 }
 
-static inline void SetPaneValue_unk(void* layout, const char* name, float value) {
-    fn_801FECE0(layout, fn_800DC6B4(name), value);
+static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
+    layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
-static inline void SetPaneValue_unk(void* layout, const char* name, int index, float value) {
-    fn_801FED24(layout, fn_800DC6B4(name), index, value);
+static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
+    layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
 static inline D2A_DrawRect GetRect_unk(D2A_Task* task, const char* name) {
     return fn_801F4E8C(task, fn_800DC6B4(name));
@@ -636,7 +634,7 @@ void NandManager::fn_800A4244() {
         SetPaneValue_unk(&mIcon->mData.m10, "ofsX", 5.0f);
         SetPaneValue_unk(&mIcon->mData.m10, "ofsY", -10.0f);
     }
-    D2A_TextParam_unk* pane = (D2A_TextParam_unk*)fn_801FEC74(&mIcon->mData.m10, "string0011");
+    D2A_TextParam_unk* pane = (D2A_TextParam_unk*)mIcon->mData.m10.fn_801FEC74("string0011");
     if (pane != 0) {
         D2A_Task* icon = mIcon;
         D2A_DrawRect rect = GetRect_unk(icon, "message_0011");

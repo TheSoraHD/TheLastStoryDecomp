@@ -11,7 +11,6 @@ extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 // inferred: functions of the string tables (automatic names)
 extern "C" void fn_801F0670(atn::D2A_StringTable_unk* table, int key, std::basic_string<wchar_t>& value, int arg);
 extern "C" std::basic_string<wchar_t> fn_801F0758(atn::D2A_StringTable_unk* table, int key);
-extern "C" void fn_801FEA9C(atn::D2A_Layout_unk* layout, atn::D2A_TextParam_unk* text); // inferred: unregisters
 
 #include "atn/D2A_MsgPiece_unk.h"
 
@@ -73,7 +72,7 @@ __declspec(noinline) void D2A_TextParam_unk::fn_801F25E0(int key, const std::bas
 
 D2A_Message::~D2A_Message() {
     if (mFC != 0) {
-        fn_801FEA9C(&((D2A_Data*)mFC)->m10, &mText);
+        (&((D2A_Data*)mFC)->m10)->fn_801FEA9C(&mText);
     }
 }
 

@@ -13,7 +13,6 @@
 struct D2A_MessageTable_unk;
 // inferred: text of an id from the table of texts (atn/D2A_MessageTable_unk.cpp)
 // inferred: functions of the layout and the elements (automatic names)
-extern "C" void fn_801FE090(atn::D2A_Layout_unk* layout, void* header);
 // inferred: resolves the variables of the expression byte code (atn/ParseTree.cpp)
 extern "C" void fn_800A6E8C(atn::D2A_Buffer_unk<unsigned char>* code, std::vector<float*>* vars);
 
@@ -56,16 +55,6 @@ struct D2A_LoadContext_unk {
     int mArg;
 };
 
-// inferred: header of the layout (six words passed to fn_801FE090)
-struct D2A_LayoutHeader_unk {
-    int m00;
-    int m04;
-    int m08;
-    int m0C;
-    int m10;
-    int m14;
-};
-
 // inferred: points a key table to the keys of the file
 template <class T>
 inline void SetTable_unk(D2A_ParamTable* table, T* entries, int count) {
@@ -75,11 +64,6 @@ inline void SetTable_unk(D2A_ParamTable* table, T* entries, int count) {
 template <class T>
 inline void SetTable_unk(D2A_IntParamTable* table, T* entries, int count) {
     table->mEntries = (D2A_IntParamTable::Entry*)entries;
-    table->mCount = count;
-}
-template <class T>
-inline void SetTable_unk(D2A_TrackTable_unk* table, T* entries, int count) {
-    table->mEntries = (D2A_TrackKey_unk*)entries;
     table->mCount = count;
 }
 
@@ -175,7 +159,7 @@ struct D2A_Reader_unk {
         D2A_Data* data = mCtx->mData;
         int count = 0;
         Read(&count);
-        group->m00 = count;
+        group->mName = count;
         int value = 0;
         int index = 0;
         Read(&value);
@@ -264,7 +248,7 @@ extern "C" int fn_801FFA04(const char* file, int size, D2A_Data* d2a, D2A_Messag
     reader.Read(&header.m0C);
     reader.Read(&header.m10);
     reader.Read(&header.m14);
-    fn_801FE090(&d2a->m10, &header);
+    d2a->m10.fn_801FE090(&header);
 
     reader.Read(&varCount);
     reader.ReadBytes(d2a->m80.mData, codeSize);
@@ -306,7 +290,7 @@ extern "C" int fn_801FFA04(const char* file, int size, D2A_Data* d2a, D2A_Messag
     std::vector<float*> vars;
     vars.resize(d2a->mTracks.mCount);
     for (unsigned int i = 0; i < d2a->mTracks.mCount; i++) {
-        vars[i] = &d2a->mTracks.mData[i].mValue;
+        vars[i] = &d2a->mTracks.mData[i].mValues[0];
     }
     fn_800A6E8C(&d2a->m80, &vars);
 

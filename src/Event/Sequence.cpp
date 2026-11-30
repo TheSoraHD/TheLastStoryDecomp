@@ -1,4 +1,5 @@
 #include "Event/EventSpVector_unk.h"
+#include "atn/D2A_Data.h"
 // Event/Sequence.cpp (0x8053D0F4-0x80546000): Event::Sequence, the task that owns the cuts and the data
 // of an event. One TU with the inline virtuals of Event::StringData/DummyData (0x805430E8) and the
 // template instances emitted after them (vector growth, DataList_unk::SetOwner_unk...).
@@ -55,8 +56,6 @@ extern "C" int fn_800C310C(const char* name);    // inferred: nonzero while the 
 extern "C" void fn_800D2338(atn::Task* task);    // inferred: deletes the task
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 // inferred: layout pane by name and value by name hash (atn::D2A_Layout_unk)
-extern "C" void* fn_801FEC74(atn::D2A_Layout_unk* layout, const char* name);
-extern "C" void fn_801FECE0(atn::D2A_Layout_unk* layout, unsigned int hash, float value);
 // inferred: text of a pane (returned by value) and its width with the font lbl_8087EEC8
 extern "C" std::basic_string<wchar_t> fn_800A4450(void* pane, int a, int b);
 namespace atn {
@@ -458,8 +457,8 @@ void Sequence::fn_8053F1B4() {
         if ((unsigned int)(m190 - 0x238D) <= 5) {
             atn::D2A_Task* task = static_cast<atn::D2A_Task*>(mD4.mData[0].m18);
             float width =
-                fn_8006EF48(lbl_8087EEC8, 20.0f, fn_800A4450(fn_801FEC74(&task->mData.m10, "mapName"), 0, 0).c_str(), 0.0f, 1, 1);
-            fn_801FECE0(&task->mData.m10, fn_800DC6B4("strLength"), width);
+                fn_8006EF48(lbl_8087EEC8, 20.0f, fn_800A4450(task->mData.m10.fn_801FEC74("mapName"), 0, 0).c_str(), 0.0f, 1, 1);
+            task->mData.m10.fn_801FECE0(fn_800DC6B4("strLength"), width);
         }
     }
     case 10:

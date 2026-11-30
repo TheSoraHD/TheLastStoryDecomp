@@ -1,6 +1,7 @@
 // MP/D2AMpMenuSetMessage.cpp (0x804C8778-0x804CD97C): message settings of the multiplayer lobby. Only the
 // first functions are reconstructed so far.
 #include "db/CharaIdTable_unk.h"
+#include "atn/D2A_Data.h"
 #include "game/GameConfig_unk.h"
 #include "MP/D2AMpMenu_unk.h"
 #include "atn/net/Manager.h"
@@ -375,8 +376,8 @@ void D2AMpMenuSetMessage::vf10() {
                 fn_804C8D80(6);
                 const wchar_t* text = GetListName_unk(m168);
                 const char* name = "string0029(1)";
-                void* layout = &m6C[1]->mData.m10;
-                fn_801FEE08(layout, fn_800DC6B4(name), text);
+                atn::D2A_Layout_unk* layout = &m6C[1]->mData.m10;
+                layout->fn_801FEE08(fn_800DC6B4(name), text);
             }
         } else if (ret == 2) {
             fn_804C8D80(4);
@@ -907,8 +908,8 @@ void D2AMpMenuSetMessage::fn_804CC7A4() {
             const wchar_t* text = lbl_8087F86C->Get_unk(i + 0x45);
             if (text != 0) {
                 const char* name = "string0029(1)";
-                void* layout = &m74[i]->mData.m10;
-                fn_801FEE08(layout, fn_800DC6B4(name), text);
+                atn::D2A_Layout_unk* layout = &m74[i]->mData.m10;
+                layout->fn_801FEE08(fn_800DC6B4(name), text);
             }
             if (HasMessage_unk(m164, i)) {
                 m110[i] = 1;

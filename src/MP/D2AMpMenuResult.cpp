@@ -1,4 +1,5 @@
 #include "MP/D2AMpMenu_unk.h"
+#include "atn/D2A_Data.h"
 #include "MP/D2AMpMenu.h"
 #include "MP/D2AMpMenuCockpit.h"
 #include "MP/D2AMpMenuResult.h"
@@ -582,8 +583,8 @@ void D2AMpMenuResult::fn_804C7C34(int value, int, int) {
     SetPaneText_unk(&mC8->mData.m10, "check_msg", text);
     const wchar_t* str = lbl_8087F86C->Get_unk(0x12F);
     const char* pane = "string0002(1)";
-    void* layout = &mC8->mData.m10;
-    fn_801FEE08(layout, fn_800DC6B4(pane), str);
+    atn::D2A_Layout_unk* layout = &mC8->mData.m10;
+    layout->fn_801FEE08(fn_800DC6B4(pane), str);
 }
 
 // NONMATCHING: 92.86% - same register/addressing differences as fn_804C76EC

@@ -11,10 +11,6 @@ extern "C" float fn_801F0544(atn::D2A_ParamTable* table, int key);
 extern "C" void fn_801F0364(atn::D2A_IntParamTable* table, int key, int value, int arg);
 extern "C" int fn_801F03AC(atn::D2A_IntParamTable* table, int key);
 // inferred: unregister the animated values from the layout (automatic names)
-extern "C" void fn_801FE89C(atn::D2A_Layout_unk* layout, atn::D2A_Anim_unk<1>* anim);
-extern "C" void fn_801FE91C(atn::D2A_Layout_unk* layout, atn::D2A_Anim_unk<5>* anim);
-extern "C" void fn_801FEA1C(atn::D2A_Layout_unk* layout, atn::D2A_Anim_unk<4>* anim);
-extern "C" void fn_801FEB1C(atn::D2A_Layout_unk* layout, atn::D2A_IntAnim_unk* anim);
 // inferred: evaluates an expression of the element with `x` as argument (atn/ParseTree.cpp)
 extern "C" float fn_800A6BD4(const unsigned char* code, float x);
 
@@ -99,12 +95,12 @@ D2A_Common::D2A_Common(D2A_Data* owner, unsigned short id)
 
 D2A_Common::~D2A_Common() {
     if (mFC != 0) {
-        fn_801FE91C(&mFC->m10, &mRect);
-        fn_801FEA1C(&mFC->m10, &mColor);
-        fn_801FE89C(&mFC->m10, &mRot);
-        fn_801FEB1C(&mFC->m10, &mBlend);
-        fn_801FEA1C(&mFC->m10, &mShadowColor);
-        fn_801FE89C(&mFC->m10, &mShadowOffset);
+        mFC->m10.fn_801FE91C(&mRect);
+        mFC->m10.fn_801FEA1C(&mColor);
+        mFC->m10.fn_801FE89C(&mRot);
+        mFC->m10.fn_801FEB1C(&mBlend);
+        mFC->m10.fn_801FEA1C(&mShadowColor);
+        mFC->m10.fn_801FE89C(&mShadowOffset);
     }
 }
 

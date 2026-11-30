@@ -1,4 +1,5 @@
 #include "game/LibraryTask.h"
+#include "atn/D2A_Data.h"
 #include "atn/Font_unk.h"
 #include "game/GameTask.h"
 #include "atn/Keyboard.h"
@@ -29,9 +30,6 @@ extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button
 extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes the task
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 extern "C" int fn_800DC1DC(const wchar_t* s); // inferred: wide string to int
-extern "C" void fn_801FECE0(void* layout, unsigned int hash, float value);
-extern "C" void fn_801FED24(void* layout, unsigned int hash, int index, float value);
-extern "C" void fn_801FEE08(void* layout, unsigned int hash, const wchar_t* text);
 namespace atn {
 class Font_unk;
 }
@@ -58,14 +56,14 @@ extern "C" void fn_8008771C(void* group, const char* name, float* value, float m
 
 static const char* const sSeTable[] = {"SE_EV1605_001", "SE_EV1605_003", "SE_EV1605_002"};
 
-inline void SetLayoutValue_unk(void* layout, const char* name, float value) {
-    fn_801FECE0(layout, fn_800DC6B4(name), value);
+inline void SetLayoutValue_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
+    layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
-inline void SetLayoutValueAt_unk(void* layout, const char* name, int index, float value) {
-    fn_801FED24(layout, fn_800DC6B4(name), index, value);
+inline void SetLayoutValueAt_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
+    layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
-inline void SetLayoutText_unk(void* layout, const char* name, const wchar_t* text) {
-    fn_801FEE08(layout, fn_800DC6B4(name), text);
+inline void SetLayoutText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
+    layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
 inline bool IsEnd_unk(atn::D2A_Task* task) {
     float last = task->mData.mEndFrame;

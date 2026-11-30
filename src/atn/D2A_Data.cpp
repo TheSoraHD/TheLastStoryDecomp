@@ -10,7 +10,6 @@
 
 // inferred: functions of other d2anime classes (automatic names)
 extern "C" float fn_801F0544(void* table, int key); // inferred: value at key
-extern "C" void fn_801FE89C(atn::D2A_Layout_unk* layout, atn::D2A_Track_unk* track);
 
 namespace atn {
 
@@ -21,13 +20,13 @@ D2A_Name_unk::~D2A_Name_unk() {}
 
 // inferred: evaluates a track at frame 0 (inline helper, name invented)
 inline void UpdateTrack_unk(D2A_Track_unk* track) {
-    track->mValue = fn_801F0544(&track->mTables[0], 0);
+    track->mValues[0] = fn_801F0544(&track->mTables[0], 0);
 }
 
 // inferred: releases the animation tracks (inline helper, name invented)
 inline void ReleaseTracks_unk(D2A_Layout_unk* layout, D2A_Buffer_unk<D2A_Track_unk>* tracks) {
     for (unsigned int i = 0; i < tracks->mCount; i++) {
-        fn_801FE89C(layout, &tracks->mData[i]);
+        layout->fn_801FE89C(&tracks->mData[i]);
     }
 }
 
@@ -145,9 +144,7 @@ D2A_Common* D2A_Data::fn_801EFA78(unsigned int id) {
     return 0;
 }
 
-inline D2A_TrackTable_unk::D2A_TrackTable_unk() : mEntries(0), mCount(0) {}
-
-D2A_Track_unk::D2A_Track_unk() : m00(0) {}
+D2A_Track_unk::D2A_Track_unk() {}
 
 void D2A_Data::fn_801EFB00() {
     float end = 1.0f;

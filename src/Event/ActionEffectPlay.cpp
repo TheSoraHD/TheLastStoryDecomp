@@ -1,4 +1,5 @@
 #include "atn/EffectManager.h"
+#include "atn/D2A_Data.h"
 #include "atn/ColliManager_unk.h"
 #include "atn/TextAnimation.h"
 #include "atn/AudioDevice.h"
@@ -61,7 +62,6 @@ extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 struct Pad_unk;
 extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
 extern "C" int fn_800A58D0(void* pad, int port); // inferred: classic controller connected
-extern "C" void fn_801FECE0(void* layout, unsigned int hash, float value); // inferred: sets a layout value
 extern "C" void fn_800CB5B4(atn::SoundRef* sound, float volume, int frames); // inferred: sets the volume
 // inferred: point light (index, position, radius, color)
 // inferred: spot light (position, direction, two angles, color)
@@ -300,7 +300,7 @@ int ActionEffectPlay::vf0C(Action* arg, int phase) {
 // inferred: sets the layout value called `name` (as atn::D2A_Task::SetLayoutValue_unk of game/GameUI.cpp,
 // with the layout taken first)
 inline void SetLayoutValue_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
-    fn_801FECE0(layout, fn_800DC6B4(name), value);
+    layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
 
 int ActionAnimationPlay::vf08(Action* arg) {

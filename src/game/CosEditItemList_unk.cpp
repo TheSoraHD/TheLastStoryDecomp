@@ -1,4 +1,5 @@
 #include "game/CosEditProtector.h"
+#include "atn/D2A_Data.h"
 #include "game/GameTask.h"
 #include "game/NewCampTask.h"
 #include "game/CostumeEditChara.h"
@@ -1779,18 +1780,15 @@ void CosEditProtector::fn_801E7098(CosEditWeaponItem_unk* item, int list, int* c
 }
 
 
-extern "C" void fn_801FEE08(void* layout, unsigned int hash, const wchar_t* text); // inferred: sets a text
 // inferred: d2anime task seen through its layout (as in game/CosEditProtector.cpp)
-struct CosEditListTask_unk : public atn::Task {
-    unsigned char m48[0x58 - 0x48];
-    unsigned char mLayout[4]; // 0x58
-};
 
 extern "C" const CosEditListUV_unk lbl_807C7040; // inferred: empty texture rectangle
 // inferred: sets a text of the layout (the layout address is taken before the hash)
 inline void SetListText_unk(atn::D2A_Task* task, const char* name, const wchar_t* text) {
-    void* layout = ((CosEditListTask_unk*)task)->mLayout;
-    fn_801FEE08(layout, fn_800DC6B4(name), text);
+    // inferred: the layout of the task as a byte offset (with &task->mData.m10 MWCC computes it again after
+    // the hash instead of keeping it in a saved register: fn_801E714C 99.42 -> 89.70)
+    atn::D2A_Layout_unk* layout = (atn::D2A_Layout_unk*)((char*)task + 0x58);
+    layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
 // inferred: sets a texture rectangle of the task (by value, as SetUV_unk of game/CosEditProtector.cpp)
 inline void SetTaskUV_unk(atn::D2A_Task* task, const char* name, const CosEditListUV_unk& uv) {
@@ -1866,8 +1864,6 @@ extern "C" int fn_8021C6A4(wchar_t* out, const CosEditStat_unk* skill); // infer
 CharaParam_unk fn_80134800(CharaStatus* status, int id, int kindA, int indexA, int itemA, int kindB, int indexB,
                            int itemB);
 extern "C" const char* fn_80117200(int stat); // inferred: prefix of a stat name ("atk_", ...)
-extern "C" void fn_801FECE0(void* layout, unsigned int hash, float value);           // inferred: sets a float
-extern "C" void fn_801FED24(void* layout, unsigned int hash, int index, float value); // inferred: sets a vector item
 // inferred: stat colours of game/MenuCommon_unk.cpp (up, down, same)
 struct CosEditListColor_unk {
     float r, g, b, a;
@@ -1877,10 +1873,10 @@ extern "C" CosEditListColor_unk lbl_807C78A8;
 extern "C" CosEditListColor_unk lbl_807C78B8;
 // inferred: layout parameters of a d2anime task by name (as in game/GameUI.cpp)
 inline void atn::D2A_Task::SetLayoutValue_unk(const char* name, float value) {
-    fn_801FECE0(&mData.m10, fn_800DC6B4(name), value);
+    mData.m10.fn_801FECE0(fn_800DC6B4(name), value);
 }
 inline void atn::D2A_Task::SetLayoutValue_unk(const char* name, int index, float value) {
-    fn_801FED24(&mData.m10, fn_800DC6B4(name), index, value);
+    mData.m10.fn_801FED24(fn_800DC6B4(name), index, value);
 }
 // inferred: differences between the stats with the selected item and the current ones (the agility does not
 // change with the equipment)
@@ -2023,8 +2019,8 @@ void atn::D3Anime::fn_801E7D78(void* item, int known) {
         }
         char name[0x40];
         sprintf(name, "skill_name%02d", i);
-        CosEditListTask_unk* task = (CosEditListTask_unk*)this->GetTask();
-        fn_801FEE08(task->mLayout, fn_800DC6B4(name), names[i]);
+        atn::D2A_Task* task = this->GetTask();
+        task->mData.m10.fn_801FEE08(fn_800DC6B4(name), names[i]);
     }
 }
 
@@ -2047,7 +2043,7 @@ void atn::D3Anime::fn_801E7EA8(void* entry, int known) {
         }
         char name[0x40];
         sprintf(name, "skill_name%02d", i);
-        CosEditListTask_unk* task = (CosEditListTask_unk*)this->GetTask();
-        fn_801FEE08(task->mLayout, fn_800DC6B4(name), names[i]);
+        atn::D2A_Task* task = this->GetTask();
+        task->mData.m10.fn_801FEE08(fn_800DC6B4(name), names[i]);
     }
 }

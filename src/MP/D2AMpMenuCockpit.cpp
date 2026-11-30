@@ -1,4 +1,5 @@
 #include "game/GameUI.h"
+#include "atn/D2A_Data.h"
 #include "MP/Manager2.h"
 #include "atn/GraphicsDevice.h"
 #include "MP/D2AMpMenu_unk.h"
@@ -201,7 +202,7 @@ void D2AMpMenuCockpit::UpdatePointPos_unk() {
         SetPaneValue_unk(&m4C->mData.m10, "pos0038", 0, 210.0f);
         // inferred: the layout of the last pane is a separate local (register order of the copies
         // inlined in vf14)
-        void* layout = &m4C->mData.m10;
+        atn::D2A_Layout_unk* layout = &m4C->mData.m10;
         SetPaneValue_unk(layout, "pos0039", 0, 430.0f);
     }
 }
@@ -305,14 +306,14 @@ void D2AMpMenuCockpit::fn_804B5B10() {
                     {
                         const wchar_t* text =
                             fn_804EB480(lbl_8087F610, player) != 0 ? lbl_8087F86C->Get_unk(0x130) : info->mName;
-                        void* layout = &m70[i]->mData.m10;
-                        fn_801FEE08(layout, fn_800DC6B4("name"), text);
+                        atn::D2A_Layout_unk* layout = &m70[i]->mData.m10;
+                        layout->fn_801FEE08(fn_800DC6B4("name"), text);
                     }
                     {
                         const wchar_t* text =
                             fn_804EB480(lbl_8087F610, player) != 0 ? lbl_8087F86C->Get_unk(0x130) : info->mName;
-                        void* layout = &m70[i]->mData.m10;
-                        fn_801FEE08(layout, fn_800DC6B4("nameSub"), text);
+                        atn::D2A_Layout_unk* layout = &m70[i]->mData.m10;
+                        layout->fn_801FEE08(fn_800DC6B4("nameSub"), text);
                     }
                     if (team == 1) {
                         m70[i]->SetColor_unk("nameColor", 255.0f, 120.0f, 120.0f);
@@ -399,8 +400,8 @@ void D2AMpMenuCockpit::fn_804B67E4(int message) {
     if (0 <= message && message < 7) {
         const wchar_t* text = lbl_8087F86C->Get_unk(sMessages[message]);
         const char* name = "message";
-        void* layout = &m98->mData.m10;
-        fn_801FEE08(layout, fn_800DC6B4(name), text);
+        atn::D2A_Layout_unk* layout = &m98->mData.m10;
+        layout->fn_801FEE08(fn_800DC6B4(name), text);
     }
     if (message == 6) {
         fn_800C31F4("SE_UI001_023", 0, -1, 1.0f);

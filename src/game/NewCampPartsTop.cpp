@@ -1,4 +1,5 @@
 #include "game/NewCampPartsTop.h"
+#include "atn/D2A_Data.h"
 #include "game/GameSaveData.h"
 #include "game/GameTask.h"
 #include "game/CampSaveLoad.h"
@@ -20,9 +21,6 @@
 
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: swprintf
-extern "C" void fn_801FEE08(void* layout, unsigned int hash, const wchar_t* text); // inferred: sets a text
-extern "C" void fn_801FECE0(void* layout, unsigned int hash, float value);
-extern "C" void fn_801FED24(void* layout, unsigned int hash, int index, float value);
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 extern "C" const wchar_t* fn_80116FC0(int a, int id); // inferred: message text
 extern "C" atn::SoundRef fn_80117228(int id);        // inferred: plays a system sound effect
@@ -34,7 +32,6 @@ extern "C" NewCampPartsPoint_unk fn_801F4E8C(atn::Task* layout, unsigned int has
 namespace atn {
 struct D2A_TextParam_unk;
 }
-extern "C" atn::D2A_TextParam_unk* fn_801FEC74(void* layout, const char* name);
 extern "C" std::basic_string<wchar_t> fn_800A4450(atn::D2A_TextParam_unk* text, int index, int table); // inferred
 namespace atn {
 class Font_unk;
@@ -82,16 +79,16 @@ inline NewCampPartsPoint_unk GetPanePos_unk(atn::Task* layout, const char* name)
     return fn_801F4E8C(layout, fn_800DC6B4(name));
 }
 // inferred: set a text/value of the pane `name` (names invented)
-inline void SetPaneText_unk(void* layout, const char* name, const wchar_t* text) {
-    fn_801FEE08(layout, fn_800DC6B4(name), text);
+inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
+    layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
 // inferred: the layout taken before the hash (name invented)
 static inline void SetTaskText_unk(atn::D2A_Task* task, const char* name, const wchar_t* text) {
-    void* layout = &task->mData.m10;
-    fn_801FEE08(layout, fn_800DC6B4(name), text);
+    atn::D2A_Layout_unk* layout = &task->mData.m10;
+    layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
-inline void SetPaneFloat_unk(void* layout, const char* name, float value) {
-    fn_801FECE0(layout, fn_800DC6B4(name), value);
+inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
+    layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
 
 // inferred: starts a fade (name invented)
@@ -221,7 +218,7 @@ void NewCampPartsTop::vf14() {
         unsigned int min = sec / 60;
         unsigned int hour = min / 60;
         fn_800DD3FC(time, L"%d:%02d:%02d", hour, min % 60, sec % 60);
-        fn_801FEE08(&task->mData.m10, fn_800DC6B4("playTime(1)"), time);
+        task->mData.m10.fn_801FEE08(fn_800DC6B4("playTime(1)"), time);
         task->SetNumber_unk("price(1)", Inventory::instance_->mMoney, 0);
     }
     if (lbl_8087F430->fn_803754F0()) {
@@ -464,10 +461,10 @@ void NewCampPartsTop::vf2C() {
         atn::D2A_Task* task = (atn::D2A_Task*)m50[0].mAnime->GetTask();
         float width;
         {
-            std::basic_string<wchar_t> text = fn_800A4450(fn_801FEC74(&task->mData.m10, "string0004(1)(1)"), 0, 0);
+            std::basic_string<wchar_t> text = fn_800A4450(task->mData.m10.fn_801FEC74("string0004(1)(1)"), 0, 0);
             width = fn_8006EF48(lbl_8087EEC8, 16.0f, text.data(), 0.0f, 1, 1);
         }
-        fn_801FED24(&task->mData.m10, fn_800DC6B4("TimePos"), 0, 18.0f + width);
+        task->mData.m10.fn_801FED24(fn_800DC6B4("TimePos"), 0, 18.0f + width);
         void* pad = lbl_8087EF70;
         if (fn_800A555C(pad, 0, 4)) {
             switch (mList[m80]->mId) {

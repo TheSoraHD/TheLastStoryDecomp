@@ -1,6 +1,7 @@
 // MP/D2AMpMenu.cpp (0x804AE820-0x804B4C50): main multiplayer menu (title, match select, rankings) and
 // the rank mark task. Only part of the functions are reconstructed so far.
 #include "MP/D2AMpMenu.h"
+#include "atn/D2A_Data.h"
 #include "MP/MpLevel_unk.h"
 #include "atn/net/Manager.h"
 #include "atn/RenderSetting_unk.h"
@@ -46,7 +47,6 @@ extern "C" void fn_800D2338(atn::Task* task);                 // inferred: remov
 extern "C" void fn_804E4E74(MP::Manager2* s);
 extern "C" void fn_804A436C(int* cursor, int count, int arg2, int wrap, int sound); // inferred: moves a cursor
 extern "C" GameConfig_unk* lbl_8087F0A8;
-extern "C" void* fn_801FEC08(void* layout, const char* name); // inferred: track of a pane value
 extern "C" float fn_801F0544(void* key, int frame);           // inferred: value of a key
 extern "C" void fn_804EAA5C(MP::Manager2* s, int value);  // inferred: sets the kind of match
 extern "C" int SCCheckPCMessageRestriction();
@@ -162,7 +162,7 @@ static inline float TextWidth_unk(const std::basic_string<wchar_t>& text, float 
     return fn_8006EF48(lbl_8087EEC8, size, text.data(), 0.0f, 1, 1);
 }
 static inline void FitCursor_unk(MpD2A_unk* task, const char* str, const char* pos) {
-    float w = TextWidth_unk(fn_800A4450(fn_801FEC74(&task->mData.m10, str), 0, 0), 21.0f);
+    float w = TextWidth_unk(fn_800A4450(task->mData.m10.fn_801FEC74(str), 0, 0), 21.0f);
     SetPaneValue_unk(&task->mData.m10, pos, 2, (7.0f + w) / 100.0f);
 }
 
@@ -178,7 +178,7 @@ int D2AMpMenu::vf0C() {
         fn_804AF520(1);
         SetPaneValue_unk(&m70->mData.m10, "pos0007", 4, -110.0f);
         SetPaneValue_unk(&m70->mData.m10, "pos0017", 4, -110.0f);
-        void* pane = fn_801FEC74(&m70->mData.m10, "string0007(1)");
+        atn::D2A_TextParam_unk* pane = m70->mData.m10.fn_801FEC74("string0007(1)");
         if (pane != 0) {
             fn_8006EF48(lbl_8087EEC8, 16.0f, fn_800A4450(pane, 0, 0).data(), 0.0f, 1, 1);
         }
@@ -664,13 +664,13 @@ void D2AMpMenu::fn_804B12F8() {
 }
 
 // inferred: a pane of the layout of a task
-static inline void* Pane_unk(MpD2A_unk* task, const char* name) {
-    return fn_801FEC74(&task->mData.m10, name);
+static inline atn::D2A_TextParam_unk* Pane_unk(MpD2A_unk* task, const char* name) {
+    return task->mData.m10.fn_801FEC74(name);
 }
 
 // inferred: the value track of a pane of the layout of a task
 static inline void* Track_unk(MpD2A_unk* task, const char* name) {
-    return fn_801FEC08(&task->mData.m10, name);
+    return task->mData.m10.fn_801FEC08(name);
 }
 
 // NONMATCHING: 99.97% - the pad gets r28 (r29 in the original); 99.5 -> 99.97 with the pane and track
@@ -1248,26 +1248,26 @@ __declspec(noinline) void D2AMpMenu::fn_804B3C78(int before, int after, int back
     if (back == 0) {
         {
             const char* name = "conf_before";
-            void* layout = &m88->mData.m10;
-            fn_801FEE08(layout, fn_800DC6B4(name), textBefore);
+            atn::D2A_Layout_unk* layout = &m88->mData.m10;
+            layout->fn_801FEE08(fn_800DC6B4(name), textBefore);
         }
         {
             const char* name = "conf_after(1)";
-            void* layout = &m88->mData.m10;
-            fn_801FEE08(layout, fn_800DC6B4(name), textAfter);
+            atn::D2A_Layout_unk* layout = &m88->mData.m10;
+            layout->fn_801FEE08(fn_800DC6B4(name), textAfter);
         }
         m88->mFrame = 0.0f;
         Play_unk(m88, 0, 1.0f);
     } else {
         {
             const char* name = "conf_before";
-            void* layout = &m88->mData.m10;
-            fn_801FEE08(layout, fn_800DC6B4(name), textAfter);
+            atn::D2A_Layout_unk* layout = &m88->mData.m10;
+            layout->fn_801FEE08(fn_800DC6B4(name), textAfter);
         }
         {
             const char* name = "conf_after(1)";
-            void* layout = &m88->mData.m10;
-            fn_801FEE08(layout, fn_800DC6B4(name), textBefore);
+            atn::D2A_Layout_unk* layout = &m88->mData.m10;
+            layout->fn_801FEE08(fn_800DC6B4(name), textBefore);
         }
         m88->mFrame = 10.0f;
         Play_unk(m88, 0, -1.0f);

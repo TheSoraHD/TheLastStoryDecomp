@@ -3,6 +3,7 @@
 
 #include "atn/FixedArray.h"
 #include "atn/Task.h"
+#include "atn/D2A_Data.h"
 #include "atn/static_string.h"
 #include "math/Vec.h"
 
@@ -41,7 +42,7 @@ static_string<32, wchar_t, std::char_traits<wchar_t> >::operator=(const static_s
 
 struct PopupD2A_unk : public atn::Task {
     unsigned char m48[0x58 - 0x48];
-    unsigned char mLayout[0xA0 - 0x58]; // 0x58: inferred: layout (as MP::Popup's PopupTask_unk)
+    atn::D2A_Layout_unk mLayout;        // 0x58: inferred: layout (as MP::Popup's PopupTask_unk)
     float mLastFrame;                   // 0xA0 (as MP::MpD2A_unk)
     unsigned char mA4[0xFC - 0xA4];
     unsigned int mFlagFC_hi : 1;

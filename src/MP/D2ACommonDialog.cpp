@@ -1,4 +1,5 @@
 #include "MP/D2ACommonDialog.h"
+#include "atn/D2A_Data.h"
 #include "game/MenuCommonTask.h"
 #include "std/vector.h"
 #include "atn/WordWrap_unk.h"
@@ -158,27 +159,27 @@ void D2ACommonDialog::fn_804ACAF8() {
     {
         const wchar_t* text = L"";
         const char* name = "select00_text";
-        void* layout = &m58->mData.m10;
-        fn_801FEE08(layout, fn_800DC6B4(name), text);
+        atn::D2A_Layout_unk* layout = &m58->mData.m10;
+        layout->fn_801FEE08(fn_800DC6B4(name), text);
     }
     {
-        void* layout = &m58->mData.m10;
+        atn::D2A_Layout_unk* layout = &m58->mData.m10;
         SetPaneText_unk(layout, "select01_text", L"");
     }
     {
-        void* layout = &m58->mData.m10;
+        atn::D2A_Layout_unk* layout = &m58->mData.m10;
         SetPaneText_unk(layout, "select02_text", L"");
     }
     {
-        void* layout = &m5C->mData.m10;
+        atn::D2A_Layout_unk* layout = &m5C->mData.m10;
         SetPaneText_unk(layout, "select00_text", L"");
     }
     {
-        void* layout = &m5C->mData.m10;
+        atn::D2A_Layout_unk* layout = &m5C->mData.m10;
         SetPaneText_unk(layout, "select01_text", L"");
     }
     {
-        void* layout = &m5C->mData.m10;
+        atn::D2A_Layout_unk* layout = &m5C->mData.m10;
         SetPaneText_unk(layout, "select02_text", L"");
     }
     m4C = 0;

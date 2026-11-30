@@ -1,4 +1,5 @@
 #include "db/CharaIdTable_unk.h"
+#include "atn/D2A_Data.h"
 #include "game/NewCampPartsStatus.h"
 #include "game/GameTask.h"
 #include "game/NewCampTask.h"
@@ -19,8 +20,6 @@
 
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" int strcmp(const char* a, const char* b);
-extern "C" void fn_801FEE08(void* layout, unsigned int hash, const wchar_t* text); // inferred: sets a text
-extern "C" void fn_801FECE0(void* layout, unsigned int hash, float value);
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 extern "C" const wchar_t* fn_80116FC0(int a, int id); // inferred: message text
 extern "C" atn::SoundRef fn_80117228(int id);        // inferred: plays a system sound effect
@@ -116,21 +115,21 @@ inline NewCampPartsPoint_unk GetPanePos_unk(atn::Task* layout, const char* name)
     return fn_801F4E8C(layout, fn_800DC6B4(name));
 }
 // inferred: set a text/value of the pane `name` (names invented)
-inline void SetPaneText_unk(void* layout, const char* name, const wchar_t* text) {
-    fn_801FEE08(layout, fn_800DC6B4(name), text);
+inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
+    layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
-inline void SetPaneFloat_unk(void* layout, const char* name, float value) {
-    fn_801FECE0(layout, fn_800DC6B4(name), value);
+inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
+    layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
 // inferred: the layout (0x58) taken as a byte offset here and as the member in SetTaskText_unk: with the same
 // expression in both setters MWCC keeps task + 0x58 in a register across the calls (fn_80528310/454/574)
 inline void SetTaskFloat_unk(atn::D2A_Task* task, const char* name, float value) {
     unsigned int hash = fn_800DC6B4(name);
-    fn_801FECE0((char*)task + 0x58, hash, value);
+    (&task->mData.m10)->fn_801FECE0(hash, value);
 }
 inline void SetTaskText_unk(atn::D2A_Task* task, const char* name, const wchar_t* text) {
     unsigned int hash = fn_800DC6B4(name);
-    fn_801FEE08(&((atn::D2A_Task*)task)->mData.m10, hash, text);
+    (&((atn::D2A_Task*)task)->mData.m10)->fn_801FEE08(hash, text);
 }
 
 NewCampPartsStatus* NewCampPartsStatus::fn_805268C8(atn::Task* parent) {

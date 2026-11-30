@@ -1,4 +1,5 @@
 #include "game/NewCampPartsOption.h"
+#include "atn/D2A_Data.h"
 #include "atn/Font_unk.h"
 #include "game/NewCampTask.h"
 #include "atn/Memory.h"
@@ -33,9 +34,6 @@ static_string<32, wchar_t, std::char_traits<wchar_t> >::operator=(const static_s
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" int wcsncmp(const wchar_t* a, const wchar_t* b, unsigned long n);
-extern "C" void fn_801FEE08(void* layout, unsigned int hash, const wchar_t* text); // inferred: sets a text
-extern "C" void fn_801FECE0(void* layout, unsigned int hash, float value);
-extern "C" void fn_801FEDBC(void* layout, unsigned int hash, int index, float value);
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 extern "C" const wchar_t* fn_80116FC0(int a, int id); // inferred: message text
 extern "C" const wchar_t* fn_80116EB8(const NewCampOptionText_unk* ref); // inferred: message text of a reference
@@ -145,11 +143,11 @@ inline NewCampPartsPoint_unk GetPanePos_unk(atn::Task* layout, const char* name)
     return fn_801F4E8C(layout, fn_800DC6B4(name));
 }
 // inferred: set a text/value of the pane `name` (names invented)
-inline void SetPaneText_unk(void* layout, const char* name, const wchar_t* text) {
-    fn_801FEE08(layout, fn_800DC6B4(name), text);
+inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
+    layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
-inline void SetPaneFloat_unk(void* layout, const char* name, float value) {
-    fn_801FECE0(layout, fn_800DC6B4(name), value);
+inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
+    layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
 
 inline void NewCampOptionPage_unk::Load_unk() {
@@ -520,7 +518,7 @@ void NewCampPartsOption::vf14() {
                 float v = mDiveAlpha[i] - 0.1f;
                 mDiveAlpha[i] = v > 0.0f ? v : 0.0f;
             }
-            fn_801FEDBC(&GetD2A_unk(mDive[i])->mData.m10, fn_800DC6B4("base_color"), 0, 255.0f * mDiveAlpha[i]);
+            GetD2A_unk(mDive[i])->mData.m10.fn_801FEDBC(fn_800DC6B4("base_color"), 0, 255.0f * mDiveAlpha[i]);
             SetPaneFloat_unk(&GetD2A_unk(mDive[i])->mData.m10, "onGuard", guard->mValue == 0 ? 0.0f : 1.0f);
         }
     }

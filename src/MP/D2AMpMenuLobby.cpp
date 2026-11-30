@@ -1,6 +1,7 @@
 // MP/D2AMpMenuLobby.cpp (0x804BBBA0-0x804C2FF8): lobby of a multiplayer game. All the functions are written;
 // see the NONMATCHING notes.
 #include "db/CharaIdTable_unk.h"
+#include "atn/D2A_Data.h"
 #include "MP/D2AMpMenuLobby.h"
 #include "MP/D2AMpMenuSetRule.h"
 #include "atn/FadeCommon.h"
@@ -74,11 +75,11 @@ extern "C" void fn_804DD294(MP::Manager2* s, int arg, int* value); // inferred: 
 extern "C" void fn_804FA948(MP::Manager2* s, int value, unsigned int flush); // inferred: requests the character
 
 // inferred: float values of panes given as integers (converted after the hash of the name)
-static inline void SetPaneInt_unk(void* layout, const char* name, int value) {
-    fn_801FECE0(layout, fn_800DC6B4(name), value);
+static inline void SetPaneInt_unk(atn::D2A_Layout_unk* layout, const char* name, int value) {
+    layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
-static inline void SetPaneValue2Int_unk(void* layout, const char* name, int index, int value) {
-    fn_801FEDBC(layout, fn_800DC6B4(name), index, value);
+static inline void SetPaneValue2Int_unk(atn::D2A_Layout_unk* layout, const char* name, int index, int value) {
+    layout->fn_801FEDBC(fn_800DC6B4(name), index, value);
 }
 
 // inferred: shows the rules of the session on the base: time limit and healer marks, the number of the rules,

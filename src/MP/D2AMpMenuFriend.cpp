@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "atn/D2A_Data.h"
 #include "atn/net/Manager.h"
 #include "MP/Manager2.h"
 #include "MP/D2AMpMenu_unk.h"
@@ -19,13 +20,12 @@ extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" void fn_804A436C(int* cursor, int count, int arg2, int wrap, int sound);
 extern "C" void fn_804A53D4(MenuCommonTask* menu, int a, void* b, const MP::MpRect_unk* rect, int c);
 extern "C" void fn_804A4738(MP::MpD2A_unk* bar, int top, int count, int visible); // inferred: scroll bar
-extern "C" void fn_801FECE0(void* layout, unsigned int hash, float value);
 extern "C" void itow(int value, wchar_t* buf, int radix);
 extern "C" void fn_800D2338(atn::Task* task);                    // inferred: removes the task
 
 inline void* GetPad_unk() { return lbl_8087EF70; }
-inline void SetPaneValue3_unk(void* layout, const char* name, float value) {
-    fn_801FECE0(layout, fn_800DC6B4(name), value);
+inline void SetPaneValue3_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
+    layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
 
 namespace MP {
@@ -243,7 +243,7 @@ void D2AMpMenuFriend::UpdateScrollBar_unk() {
     rect.z = pos.z;
     rect.h = 1.0f;
     fn_801F4728(m2B8, "basePos", &rect);
-    void* layout = &m2B8->mData.m10;
+    atn::D2A_Layout_unk* layout = &m2B8->mData.m10;
     SetPaneValue3_unk(layout, "s_hightMax", 197.0f);
 }
 
@@ -366,7 +366,7 @@ void D2AMpMenuFriend::fn_804B79F4() {
     rect.z = pos.z;
     rect.h = 1.0f;
     fn_801F4728(m2B8, "basePos", &rect);
-    void* layout = &m2B8->mData.m10;
+    atn::D2A_Layout_unk* layout = &m2B8->mData.m10;
     SetPaneValue3_unk(layout, "s_hightMax", 197.0f);
 }
 
@@ -663,8 +663,8 @@ void D2AMpMenuFriend::fn_804B9694() {
         Play_unk(m258[i], 1, 0.0f);
         if (lbl_8087F628->mState >= 8) {
             const wchar_t* text = lbl_8087F86C->Get_unk(msg);
-            void* layout = &m258[i]->mData.m10;
-            fn_801FEE08(layout, fn_800DC6B4("string0027(1)"), text);
+            atn::D2A_Layout_unk* layout = &m258[i]->mData.m10;
+            layout->fn_801FEE08(fn_800DC6B4("string0027(1)"), text);
         } else {
             SetPaneText_unk(&m258[i]->mData.m10, "string0027(1)", L"");
         }

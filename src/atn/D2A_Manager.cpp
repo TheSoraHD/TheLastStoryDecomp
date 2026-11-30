@@ -1,4 +1,5 @@
 #include "atn/D2A_Task.h"
+#include "atn/D2A_Data.h"
 #include "atn/D2A_TaskApi_unk.h"
 #include "atn/Texture_unk.h"
 #include "atn/Memory.h"
@@ -18,9 +19,6 @@ extern "C" int wcsncmp(const wchar_t* a, const wchar_t* b, int n); // inferred: 
 extern "C" unsigned int fn_800DC6B4(const char* s);                    // inferred: string hash
 
 // inferred: setters of the layout at D2A_Data + 0x10 (automatic names)
-extern "C" void fn_801FED24(void* layout, unsigned int id, int index, float value);
-extern "C" void fn_801FEDBC(void* layout, unsigned int id, int index, float value);
-extern "C" void fn_801FECE0(void* layout, unsigned int id, float value);
 
 struct Pad_unk;
 extern "C" Pad_unk* lbl_8087EF70;
@@ -309,14 +307,14 @@ atn::Texture_unk* atn::D2A_Manager::fn_801F1098(int id, int index) {
     return &this->mTextures[id][index];
 }
 
-inline void SetIconParamA_unk(void* layout, const char* name, int index, float value) {
-    fn_801FED24(layout, fn_800DC6B4(name), index, value);
+inline void SetIconParamA_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
+    layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
-inline void SetIconParamC_unk(void* layout, const char* name, int index, float value) {
-    fn_801FEDBC(layout, fn_800DC6B4(name), index, value);
+inline void SetIconParamC_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
+    layout->fn_801FEDBC(fn_800DC6B4(name), index, value);
 }
-inline void SetIconFloat_unk(void* layout, const char* name, float value) {
-    fn_801FECE0(layout, fn_800DC6B4(name), value);
+inline void SetIconFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
+    layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
 inline void SetIconUV_unk(atn::D2A_Task* task, const char* name, const D2A_IconUV_unk& uv) {
     task->SetParam2_unk(name, uv);

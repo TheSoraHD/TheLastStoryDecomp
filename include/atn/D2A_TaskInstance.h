@@ -8,6 +8,8 @@
 
 namespace atn {
 
+class D2A_Layout_unk;
+
 class D2A_Task;
 struct Color;
 class D2A_Data;
@@ -115,7 +117,7 @@ public:
     void SetInt_unk(const char* name, int value);
     void SetFloat_unk(const char* name, float value); // inferred: removed by the linker
     D2A_DrawRect GetRect_unk(const char* name);
-    void* GetLayout_unk(); // inferred: layout of the shared task (inline)
+    D2A_Layout_unk* GetLayout_unk(); // inferred: layout of the shared task (inline)
     // inferred: weak copies in game/GameUI.cpp (0x803D2148, 0x803D218C, 0x803D2A60, 0x803D737C,
     // 0x803D7384); names invented
     void SetLoop_unk(int loop) { mLoop = loop != 0; }

@@ -1,4 +1,5 @@
 #include "game/NewCampPartsBase.h"
+#include "atn/D2A_Data.h"
 #include "atn/LH_Motion.h"
 #include "game/NewCampTask.h"
 #include "atn/Memory.h"
@@ -22,7 +23,6 @@ extern "C" atn::SoundRef fn_80117228(int id);        // inferred: plays a system
 struct Pad_unk;
 extern "C" Pad_unk* lbl_8087EF70;                       // inferred: pad
 extern "C" int fn_800A55AC(void* pad, int port, int button); // inferred: button repeated
-extern "C" void fn_801FECE0(void* layout, unsigned int hash, float value); // inferred: sets a layout value
 extern "C" void* fn_8021946C(int chara, int a, int b);
 // debug menu (see game/CosEditBase.cpp)
 extern "C" void* fn_8008937C(void* menu, const char* name);
@@ -618,7 +618,7 @@ void NewCampPartsBase::vf48() {
             atn::D3Anime* anime = entry->mAnime;
             if (anime != 0 && anime->GetTask() != 0) {
                 atn::D2A_Task* task = (atn::D2A_Task*)m50[i].mAnime->GetTask();
-                fn_801FECE0(&task->mData.m10, fn_800DC6B4("frameOn"), 0.0f);
+                task->mData.m10.fn_801FECE0(fn_800DC6B4("frameOn"), 0.0f);
             }
         }
     }
@@ -650,15 +650,15 @@ extern "C" void fn_80511ADC(atn::D2A_Task* task, CharaStatus* status, int chara,
         }
         if (full != 0) {
             task->SetNumber_unk("nowHP", p.m84, 0);
-            fn_801FECE0(&task->mData.m10, fn_800DC6B4("hpRate"), 1.0f);
+            task->mData.m10.fn_801FECE0(fn_800DC6B4("hpRate"), 1.0f);
         } else {
             task->SetNumber_unk("nowHP", (int)status->m04, 0);
-            fn_801FECE0(&task->mData.m10, fn_800DC6B4("hpRate"), status->m04 / __MAX_unk((float)p.m84, 1.0f));
+            task->mData.m10.fn_801FECE0(fn_800DC6B4("hpRate"), status->m04 / __MAX_unk((float)p.m84, 1.0f));
         }
         task->SetNumber_unk("nowLv", p.m78, 0);
-        fn_801FECE0(&task->mData.m10, fn_800DC6B4("expRate"), exp);
-        fn_801FECE0(&task->mData.m10, fn_800DC6B4("tpRate"), __MIN_unk(__MAX_unk(status->m228, 0.0f), 1.0f));
-        fn_801FECE0(&task->mData.m10, fn_800DC6B4("tpOn"), fn_8021946C(chara, status->mParamA.m78, 5) != 0);
+        task->mData.m10.fn_801FECE0(fn_800DC6B4("expRate"), exp);
+        task->mData.m10.fn_801FECE0(fn_800DC6B4("tpRate"), __MIN_unk(__MAX_unk(status->m228, 0.0f), 1.0f));
+        task->mData.m10.fn_801FECE0(fn_800DC6B4("tpOn"), fn_8021946C(chara, status->mParamA.m78, 5) != 0);
     }
 }
 

@@ -3,6 +3,7 @@
 // No vtable or RTTI; class name ErrorManager from the boost::bind type names (game/main.cpp). Instance at lbl_8087F420 (see game/GameSystem_unk.cpp).
 
 #include "atn/net/Manager.h"
+#include "atn/D2A_Data.h"
 #include "atn/Font_unk.h"
 #include "atn/AudioDevice.h"
 #include "atn/GraphicsDevice.h"
@@ -30,9 +31,6 @@ extern "C" atn::Font_unk* lbl_8087EEC8;
 extern "C" void DVDSetAutoFatalMessaging(int enable);
 extern "C" int DVDGetDriveStatus();
 extern "C" atn::Task* lbl_8087F530; // inferred: root task
-extern "C" void fn_801FED24(void* layout, unsigned int id, int index, float value);
-extern "C" void fn_801FECE0(void* layout, unsigned int id, float value);
-extern "C" void fn_801FEE08(void* layout, unsigned int id, const wchar_t* text);
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 struct Pad_unk;
 extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
@@ -297,14 +295,14 @@ static const char* const sMessages[6][31][4] = {
 #include "game/ErrorManager.h"
 
 // inferred: setters of the layout panes (as in atn/D2A_Task.cpp; names invented)
-inline void SetText_unk(void* layout, const char* name, const wchar_t* text) {
-    fn_801FEE08(layout, fn_800DC6B4(name), text);
+inline void SetText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
+    layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
-inline void SetParam_unk(void* layout, const char* name, int index, float value) {
-    fn_801FED24(layout, fn_800DC6B4(name), index, value);
+inline void SetParam_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
+    layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
-inline void SetRate_unk(void* layout, const char* name, float value) {
-    fn_801FECE0(layout, fn_800DC6B4(name), value);
+inline void SetRate_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
+    layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
 
 // inferred: panes of the message lines

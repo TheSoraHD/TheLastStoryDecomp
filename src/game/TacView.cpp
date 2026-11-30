@@ -1,6 +1,7 @@
 // game/TacView.cpp (0x805A6D20-0x805AE26C): tactical view of the battle (TacView). Only some members
 // are reconstructed so far.
 #include "db/CharaIdTable_unk.h"
+#include "atn/D2A_Data.h"
 #include "db/BulletParam_unk.h"
 #include "game/TacView.h"
 #include "atn/D2A_Task.h"
@@ -1534,18 +1535,15 @@ void TacView::fn_805ABE74() {
 
 // ---- fn_805AC758: windows of the character under the cursor ----
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-extern "C" void fn_801FECE0(atn::D2A_Layout_unk* layout, unsigned int hash, float value);
-extern "C" void fn_801FED24(atn::D2A_Layout_unk* layout, unsigned int hash, int index, float value);
-extern "C" void fn_801FEE08(atn::D2A_Layout_unk* layout, unsigned int hash, const wchar_t* text);
 // inferred: layout parameters by name (as the free helpers of game/GameUI.cpp; names invented)
 inline void SetLayoutValue_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
-    fn_801FECE0(layout, fn_800DC6B4(name), value);
+    layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
 inline void SetLayoutValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
-    fn_801FED24(layout, fn_800DC6B4(name), index, value);
+    layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
 inline void SetLayoutText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
-    fn_801FEE08(layout, fn_800DC6B4(name), text);
+    layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
 // inferred: rectangle of a pane of a d2anime task (as MP code reads it)
 extern "C" atn::D2A_DrawRect fn_801F4E8C(atn::D2A_Task* task, unsigned int hash);
