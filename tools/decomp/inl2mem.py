@@ -4,6 +4,7 @@
 #   inl2mem.py --header include/x.h --anchor 'text after which the member goes' fn_A [fn_B ...]
 # Removes every definition and declaration of fn in src/include, adds `R fn() { body }` (x-> -> this->,
 # x. -> this->) after --anchor and rewrites the calls (fn(p) -> p->fn(), fn(&x) -> x.fn()).
+# --ret T: the copies differ only in the return type (views); the member returns T.
 # Only for functions whose only parameter is the object; checks that every copy has the same body.
 import re, sys, glob, os
 sys.path.insert(0, os.path.dirname(__file__))
@@ -18,7 +19,8 @@ def main():
     a = sys.argv[1:]
     hdr = a[a.index('--header') + 1]
     anchor = a[a.index('--anchor') + 1].encode().decode('unicode_escape')
-    names = [x for i, x in enumerate(a) if not x.startswith('--') and a[i - 1] not in ('--header', '--anchor')]
+    force_ret = a[a.index('--ret') + 1] if '--ret' in a else None  # copies that differ only in the return type
+    names = [x for i, x in enumerate(a) if not x.startswith('--') and a[i - 1] not in ('--header', '--anchor', '--ret')]
     files = glob.glob('src/**/*.cpp', recursive=True) + glob.glob('src/**/*.c', recursive=True) + \
         glob.glob('include/**/*.h', recursive=True)
     texts = {f: open(f, encoding='utf-8', errors='surrogateescape').read() for f in files}
@@ -28,7 +30,7 @@ def main():
         ret = None
         for f, s in texts.items():
             for m in find_defs(s, name):
-                ret = m.group(1).strip()
+                ret = force_ret or m.group(1).strip()
                 params = m.group(2).strip()
                 pm = re.match(r'^(?:const )?[\w:]+\s*\*\s*(\w+)$', params)
                 if not pm:

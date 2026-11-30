@@ -1,3 +1,4 @@
+#include "game/EnemyManager.h"
 #include "atn/D2A_Task.h"
 #include "atn/D2A_Data.h"
 #include "atn/EffectManager.h"
@@ -34,7 +35,7 @@ extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
 extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
 extern "C" GameTask* fn_80121F00();
-extern "C" CharaManager<EnemyTask>* fn_801A03E0(); // inferred: enemy manager
+extern "C" EnemyManager* fn_801A03E0(); // inferred: enemy manager
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager

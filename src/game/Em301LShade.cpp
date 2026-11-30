@@ -1,3 +1,4 @@
+#include "game/EnemyManager.h"
 #include "db/CharaIdTable_unk.h"
 #include "db/BulletParam_unk.h"
 #include "atn/EffectManager.h"
@@ -58,7 +59,7 @@ inline void SetCamera_unk(GameTask* field, const ShadeCamera_unk& c) {
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 extern "C" GameTask* lbl_8087F430;
 extern "C" GameTask* fn_80121F00();
-extern "C" CharaManager<EnemyTask>* fn_801A03E0(); // inferred: enemy manager
+extern "C" EnemyManager* fn_801A03E0(); // inferred: enemy manager
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf

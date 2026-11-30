@@ -1,3 +1,4 @@
+#include "game/EnemyManager.h"
 #include "atn/RenderSetting_unk.h"
 #include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
@@ -398,8 +399,7 @@ void Em206CocoonMp::vf100(int state) {
 extern "C" CharaManager<PlayerTask>* fn_8000D9E8();
 extern "C" CharaTask* fn_802A36B0(CharaManager<PlayerTask>* mgr);   // inferred: first player
 extern "C" CharaTask* fn_802A4094(CharaTask* chara);                // inferred: next player
-extern "C" CharaManager<EnemyTask>* fn_801A03E0();                  // inferred: enemy manager
-extern "C" EnemyTask* fn_801A0408(CharaManager<EnemyTask>* mgr);    // inferred: first enemy
+extern "C" EnemyManager* fn_801A03E0();                  // inferred: enemy manager
 extern "C" EnemyTask* fn_801A03EC(EnemyTask* enemy);                // inferred: next enemy
 // inferred: the list of candidates is a std::vector<EnemyTask*>; its constructor is the weak copy 0x802A4170 and
 // its destructor the one named __dt__18NecroPlaceList_unkFv in symbols.txt (names of the relocations differ)
@@ -498,7 +498,7 @@ void Em206CocoonMp::vf104() {
                 }
                 slots->m128[slots->fn_80108378(p)] = 0.2f;
             }
-            for (EnemyTask* e = fn_801A0408(fn_801A03E0()); e != 0; e = fn_801A03EC(e)) {
+            for (EnemyTask* e = (fn_801A03E0())->fn_801A0408(); e != 0; e = fn_801A03EC(e)) {
                 if (!e->fn_8013A158()) {
                     if (e != mC58.mC4) {
                         list.push_back(e);
@@ -518,7 +518,7 @@ void Em206CocoonMp::vf104() {
         for (CharaTask* p = fn_802A36B0(fn_8000D9E8()); p != 0; p = fn_802A4094(p)) {
             slots->m128[slots->fn_80108378(p)] = 1.0f;
         }
-        for (EnemyTask* e = fn_801A0408(fn_801A03E0()); e != 0; e = fn_801A03EC(e)) {
+        for (EnemyTask* e = (fn_801A03E0())->fn_801A0408(); e != 0; e = fn_801A03EC(e)) {
             if (!e->fn_8013A158()) {
                 slots->m128[slots->fn_80108378(e)] = 1.0f;
             }

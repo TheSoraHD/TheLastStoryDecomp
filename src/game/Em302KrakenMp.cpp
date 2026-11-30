@@ -55,7 +55,7 @@ extern "C" GameTask* lbl_8087F430;
 extern "C" GameTask* fn_80121F00();
 
 // inferred: route tables of the field (as in gmk/FlamingArrow.cpp)
-extern "C" CharaManager<EnemyTask>* fn_801A03E0(); // inferred: enemy manager
+extern "C" EnemyManager* fn_801A03E0(); // inferred: enemy manager
 // inferred: size and empty of a vector, out of line (weak copies kept in atn/WordWrap_unk.cpp)
 struct Count4_unk;
 extern "C" int fn_800E0AA8(const Count4_unk* c);

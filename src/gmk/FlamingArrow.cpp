@@ -1,3 +1,4 @@
+#include "game/EnemyManager.h"
 #include "atn/SoundManager.h"
 #include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
@@ -113,7 +114,7 @@ inline CharaTask** ArrowTargets_unk::At_unk(unsigned int i) {
     return &mData[i];
 }
 extern "C" CharaManager<PlayerTask>* fn_8000D9E8(); // inferred: player manager
-extern "C" CharaManager<EnemyTask>* fn_801A03E0();  // inferred: enemy manager
+extern "C" EnemyManager* fn_801A03E0();  // inferred: enemy manager
 extern "C" GameTask* fn_80121F00();
 
 // inferred: sounds of the hit

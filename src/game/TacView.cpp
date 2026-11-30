@@ -1204,9 +1204,6 @@ extern "C" inline CharaTask* fn_802A4094(CharaTask* chara) {
 extern "C" inline EnemyManager* fn_801A03E0() {
     return EnemyManager::sInstance;
 }
-extern "C" inline EnemyTask* fn_801A0408(EnemyManager* mgr) {
-    return mgr->mHead;
-}
 extern "C" inline EnemyTask* fn_801A03EC(EnemyTask* chara) {
     return chara->mNext;
 }
@@ -1279,7 +1276,7 @@ void TacView::fn_805AB828(int mode) {
             mSlots.push_back(slot);
         }
     } else if (mode == 1) {
-        for (EnemyTask* chara = fn_801A03E0() ? fn_801A0408(fn_801A03E0()) : 0; chara != 0;
+        for (EnemyTask* chara = fn_801A03E0() ? (fn_801A03E0())->fn_801A0408() : 0; chara != 0;
              chara = fn_801A03EC(chara)) {
             if (chara->CanAct_unk() && !chara->GetFlag54C13_unk() && chara->fn_800F530C()->mC0 != 0 &&
                 static_cast<BattleCharaTask*>(chara)->GetM146C_unk() != 0x29) {

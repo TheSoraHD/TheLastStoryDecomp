@@ -1,3 +1,4 @@
+#include "game/EnemyManager.h"
 #include "db/CharaIdTable_unk.h"
 #include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
@@ -115,7 +116,7 @@ static int fn_802D73E4(const char* name) {
 }
 
 extern "C" GameTask* fn_80121F00();
-extern "C" CharaManager<EnemyTask>* fn_801A03E0(); // inferred: enemy manager
+extern "C" EnemyManager* fn_801A03E0(); // inferred: enemy manager
 extern "C" void* fn_8020A81C(const char* name); // inferred: character data by name
 // inferred: element `i` of a vector (weak copies 0x802D8550/0x802D8B6C); names invented
 template <class T>

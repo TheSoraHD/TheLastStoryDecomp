@@ -226,9 +226,6 @@ extern "C" inline atn::Matrix3x4* fn_80266154(atn::Model* model) {
 extern "C" inline EnemyManager* fn_801A03E0() {
     return EnemyManager::sInstance;
 }
-extern "C" inline CharaTask* fn_801A0408(EnemyManager* mgr) {
-    return mgr->mHead;
-}
 extern "C" inline CharaTask* fn_801A03EC(CharaTask* chara) {
     return ((EnemyTask*)chara)->mNext;
 }
@@ -673,7 +670,7 @@ void Em310Gargoyle::fn_8030C490() {
             atn::Vector3 rot(mRot.x, mRot.y + 45.0f, mRot.z);
             atn::Matrix3x4 m = fn_8030CA38(mRot);
             int count = -3;
-            for (CharaTask* chara = fn_801A0408(fn_801A03E0()); chara != 0; chara = fn_801A03EC(chara)) {
+            for (CharaTask* chara = (fn_801A03E0())->fn_801A0408(); chara != 0; chara = fn_801A03EC(chara)) {
                 if (chara->CanAct_unk() && chara->fn_800F530C()->mC0 != 0) {
                     count++;
                 }

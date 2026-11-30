@@ -2119,9 +2119,6 @@ extern "C" inline int fn_801A03F4(atn::ColliBase* obj) {
 extern "C" inline CharaTask* fn_801A0400(atn::ColliBase* obj) {
     return (CharaTask*)obj->m0C;
 }
-extern "C" inline EnemyTask* fn_801A0408(EnemyManager* mgr) {
-    return mgr->mHead;
-}
 // inferred: rotation matrix from euler angles (weak copy 0x800109E0 of Event/Puppeteer_CharaTask.cpp)
 extern "C" inline atn::Matrix3x4 fn_800109E0(const atn::Vector3& rot) {
     atn::Matrix3x4 m;
@@ -2193,7 +2190,7 @@ int ControlReflectLaser::vf0C() {
             dir.fn_80011410(fn_800109E0(front));
             float best = 1e16f;
             EnemyTask* target = 0;
-            for (EnemyTask* e = fn_801A0408(fn_801A03E0()); e != 0; e = fn_801A03EC(e)) {
+            for (EnemyTask* e = (fn_801A03E0())->fn_801A0408(); e != 0; e = fn_801A03EC(e)) {
                 if (e->CanAct_unk()) {
                     atn::Vector3 d = *e->fn_8013C38C() - pos;
                     float len = d.Length_unk();

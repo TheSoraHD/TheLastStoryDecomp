@@ -1,3 +1,4 @@
+#include "game/EnemyManager.h"
 #include "atn/RenderSetting_unk.h"
 #include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
@@ -148,7 +149,7 @@ inline atn::Vector3 LerpV_unk(const atn::Vector3& a, const atn::Vector3& b, floa
 }
 
 // inferred: enemy manager (not inlined here)
-extern "C" CharaManager<EnemyTask>* fn_801A03E0();
+extern "C" EnemyManager* fn_801A03E0();
 
 // NONMATCHING: 99.8% - register swap of the second std::string temporary (known, as in Em203GreaterDaemonRed)
 Em203GreaterDaemonRedMp::Em203GreaterDaemonRedMp(atn::Task* parent, EnemyInfo_unk* info)
@@ -1464,7 +1465,6 @@ int Em203GreaterDaemonRedMp::fn_802A3D6C(HitInfo_unk* skill) {
 extern "C" CharaManager<PlayerTask>* fn_8000D9E8();
 extern "C" CharaTask* fn_802A36B0(CharaManager<PlayerTask>* mgr);
 extern "C" int fn_802A4168(CharaManager<EnemyTask>* manager);
-extern "C" EnemyTask* fn_801A0408(CharaManager<EnemyTask>* mgr); // inferred: first enemy
 extern "C" EnemyTask* fn_801A03EC(EnemyTask* enemy);            // inferred: next enemy
 BattleTask* fn_8013A194(); // inferred: bullet manager (lbl_8087F048)
 
@@ -1474,9 +1474,6 @@ extern "C" inline EnemyTask* fn_802A4094(EnemyTask* enemy) {
 }
 
 // inferred: whether the C25 battle-character flag is set.
-extern "C" inline unsigned int fn_802A409C(BattleCharaTask* chara) {
-    return chara->mFlagC25;
-}
 
 // inferred: random value between min and max (used by fn_802A3D80)
 extern "C" inline float fn_802A40A8(float min, float max) {
@@ -1523,8 +1520,8 @@ void Em203GreaterDaemonRedMp::fn_802A3D80(int single) {
                 targets.push_back(p);
             }
         }
-        for (EnemyTask* e = fn_801A0408(fn_801A03E0()); e != 0; e = fn_801A03EC(e)) {
-            if (e->CanAct_unk() && !e->fn_8016F3D0(this, 1) && fn_802A409C(e) != 0) {
+        for (EnemyTask* e = (fn_801A03E0())->fn_801A0408(); e != 0; e = fn_801A03EC(e)) {
+            if (e->CanAct_unk() && !e->fn_8016F3D0(this, 1) && e->fn_802A409C() != 0) {
                 targets.push_back(e);
             }
         }

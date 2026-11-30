@@ -56,7 +56,7 @@ extern "C" inline GameTask* fn_80121F00() {
 inline GameScene* GetGameScene() {
     return fn_80121F00() != 0 ? fn_80121F00()->fn_8013C504() : 0;
 }
-extern "C" CharaManager<EnemyTask>* fn_801A03E0(); // inferred: enemy manager
+extern "C" EnemyManager* fn_801A03E0(); // inferred: enemy manager
 // inferred: player manager accessor (weak copy 0x8000D9E8, as in game/EnemyJill.cpp)
 extern "C" PlayerManager* lbl_8087F8A0;
 extern "C" inline PlayerManager* fn_8000D9E8() {

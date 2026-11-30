@@ -82,9 +82,6 @@ extern "C" inline CharaTask* fn_802A4094(CharaTask* chara) {
 extern "C" inline EnemyManager* fn_801A03E0() {
     return EnemyManager::sInstance;
 }
-extern "C" inline CharaTask* fn_801A0408(EnemyManager* mgr) {
-    return mgr->mHead;
-}
 extern "C" inline CharaTask* fn_801A03EC(CharaTask* chara) {
     return static_cast<EnemyTask*>(chara)->mNext;
 }
@@ -445,7 +442,7 @@ void Cannonball::vf10() {
                         }
                     }
                 }
-                for (CharaTask* chara = fn_801A0408(fn_801A03E0()); chara != 0; chara = fn_801A03EC(chara)) {
+                for (CharaTask* chara = (fn_801A03E0())->fn_801A0408(); chara != 0; chara = fn_801A03EC(chara)) {
                     if (chara->CanAct_unk()) {
                         atn::Vector3 d = *chara->fn_8013C38C() - m6C;
                         float r = fn_80315644(chara->GetColli_unk())->mRadius;
