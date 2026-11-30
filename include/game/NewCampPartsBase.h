@@ -108,7 +108,7 @@ struct NewCampPartsMotion_unk {
     atn::MotionSlot_unk mSlot; // 0x00
     unsigned int mHash;     // 0x0C: inferred: node name hash
     MotionPose_unk mPose;   // 0x10
-    char mWork[0x12];       // 0x3C
+    short mWork[9];         // 0x3C: inferred: last keys of the motion tracks (LH_Motion::fn_800A0548)
     float mFrame;           // 0x50
 };
 

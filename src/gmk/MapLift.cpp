@@ -1,4 +1,5 @@
 #include "gmk/MapLift.h"
+#include "atn/LH_Motion.h"
 #include "game/GameTask.h"
 #include "atn/LoadHandle.h"
 #include "atn/Csv.h"
@@ -20,10 +21,7 @@ extern "C" char lbl_8087D710[2]; // inferred: " " (field separators of the tab C
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" int fn_802180A8(const char* s);   // inferred: motion id from its name
 // inferred: motion length (m08->m10)
-extern "C" float fn_800A08D4(atn::LH_Motion* motion);
 // inferred: pose of the node `node` of the motion at `frame`
-extern "C" int fn_800A04A0(atn::LH_Motion* motion, MotionPose_unk* pose, const char* node, char* work,
-                           float frame);
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 
 
@@ -212,7 +210,7 @@ void MapLift::vf10() {
     if (m54 != mF8) {
         int idx = MotionIndex_unk(m54);
         if (idx >= 0 && 7 > idx && mSpeed[idx] < 0.0f) {
-            mFrame = fn_800A08D4(&mMotion[idx].mMotion);
+            mFrame = mMotion[idx].mMotion.fn_800A08D4();
         } else {
             mFrame = 0.0f;
         }
@@ -226,24 +224,24 @@ void MapLift::vf10() {
     if (idx >= 0 && 7 > idx) {
         mFrame += mSpeed[idx];
         atn::LH_Motion* motion = &mMotion[idx].mMotion;
-        if (fn_800A08D4(motion) <= mFrame) {
+        if (motion->fn_800A08D4() <= mFrame) {
             if (mLoop[idx] != 0) {
-                mFrame -= fn_800A08D4(motion);
+                mFrame -= motion->fn_800A08D4();
             } else {
-                mFrame = fn_800A08D4(motion);
+                mFrame = motion->fn_800A08D4();
                 GimmickMsg_unk msg(m54 + 1);
                 vf40(&msg);
             }
         } else if (mFrame < 0.0f) {
             if (mLoop[idx] != 0) {
-                mFrame += fn_800A08D4(motion);
+                mFrame += motion->fn_800A08D4();
             } else {
                 mFrame = 0.0f;
                 GimmickMsg_unk msg(m54 + 1);
                 vf40(&msg);
             }
         }
-        fn_800A04A0(motion, &mPose, mNode, m26C, mFrame);
+        motion->fn_800A04A0(&mPose, mNode, m26C, mFrame);
         mPos = mPose.mPos;
         fn_8042AB58(&mPos, &mPrevPos);
     }
@@ -352,25 +350,25 @@ void MapLift::fn_8042AE60(int state) {
     switch (state) {
     case 0:
     case 1:
-        fn_800A04A0(&mMotion[0].mMotion, &mPose, mNode, m26C, 0.0f);
+        mMotion[0].mMotion.fn_800A04A0(&mPose, mNode, m26C, 0.0f);
         mPos = mPose.mPos;
         fn_8042AB58(&mPos, &mPrevPos);
         mPrevPos = mPos;
         break;
     case 3:
-        fn_800A04A0(&mMotion[0].mMotion, &mPose, mNode, m26C, fn_800A08D4(&mMotion[0].mMotion));
+        mMotion[0].mMotion.fn_800A04A0(&mPose, mNode, m26C, mMotion[0].mMotion.fn_800A08D4());
         mPos = mPose.mPos;
         fn_8042AB58(&mPos, &mPrevPos);
         mPrevPos = mPos;
         break;
     case 5:
-        fn_800A04A0(&mMotion[1].mMotion, &mPose, mNode, m26C, fn_800A08D4(&mMotion[1].mMotion));
+        mMotion[1].mMotion.fn_800A04A0(&mPose, mNode, m26C, mMotion[1].mMotion.fn_800A08D4());
         mPos = mPose.mPos;
         fn_8042AB58(&mPos, &mPrevPos);
         mPrevPos = mPos;
         break;
     case 9:
-        fn_800A04A0(&mMotion[4].mMotion, &mPose, mNode, m26C, fn_800A08D4(&mMotion[4].mMotion));
+        mMotion[4].mMotion.fn_800A04A0(&mPose, mNode, m26C, mMotion[4].mMotion.fn_800A08D4());
         mPos = mPose.mPos;
         fn_8042AB58(&mPos, &mPrevPos);
         mPrevPos = mPos;

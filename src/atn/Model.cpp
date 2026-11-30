@@ -84,7 +84,6 @@ extern "C" unsigned long LCLoadData(void* dst, void* src, unsigned long size);
 extern "C" void LCQueueWait(unsigned long len);
 extern "C" void fn_80099F74(const SkinWeight2_unk* w, const atn::Matrix3x4* mats, atn::Matrix3x4* out, int n);
 extern "C" void fn_8009A018(const SkinWeight3_unk* w, const atn::Matrix3x4* mats, atn::Matrix3x4* out, int n);
-extern "C" void fn_800A05FC(atn::LH_Motion* motion, MotionPose_unk* pose, int key, atn::NodeWork_unk* work, float frame); // inferred: samples a motion key
 extern "C" void fn_80098948(MotionPose_unk* out, unsigned int n, const MotionPose_unk* a, const MotionPose_unk* b, float t);
 extern "C" void DCZeroRange(void* addr, unsigned long size);
 extern "C" void fn_8009A490(Mtx* out, const Mtx* a, const Mtx* b, int n, const Mtx root);
@@ -96,7 +95,6 @@ extern "C" void fn_800910D4(atn::Matrix3x4** out, const atn::Matrix3x4* mats, co
 
 #include "atn/MotionCmd_unk.h"
 #include "atn/DebugMessages_unk.h"
-extern "C" float fn_800A08D4(atn::LH_Motion* motion); // inferred: length of the motion
 
 namespace atn {
 
@@ -2652,7 +2650,7 @@ void Model::fn_80097CCC(int track, float blend) {
     }
 }
 
-atn::LoadHandle* Model::fn_80097D40(int motion) {
+atn::LH_Motion* Model::fn_80097D40(int motion) {
     if (motion < 0 || motion >= (int)m224.mSize) {
         return 0;
     }
@@ -2665,7 +2663,7 @@ atn::LoadHandle* Model::fn_80097D40(int motion) {
 
 float Model::fn_80097D7C(int track) {
     if (mTracks[track].m04 != 0) {
-        return fn_800A08D4((LH_Motion*)mTracks[track].m04);
+        return ((LH_Motion*)mTracks[track].m04)->fn_800A08D4();
     }
     return 0.0f;
 }
@@ -2738,7 +2736,7 @@ int Model::fn_80097E80(int advance) {
                     int index = (remap != 0) ? remap[joint->m18] : joint->m18;
                     int key = m354.mData[t->m00].mData[index];
                     if (key >= 0) {
-                        fn_800A05FC(motion, &pose[index], key, &m214.mData[index], t->m08);
+                        motion->fn_800A05FC(&pose[index], key, m214.mData[index].m00, t->m08);
                     }
                 }
                 if (m3C0 >= 0) {
@@ -2756,7 +2754,7 @@ int Model::fn_80097E80(int advance) {
                         int index = (remap != 0) ? remap[joint->m18] : joint->m18;
                         int key = m354.mData[t->m00].mData[index];
                         if (key >= 0) {
-                            fn_800A05FC(motion, &out[index], key, &m214.mData[index], t->m08);
+                            motion->fn_800A05FC(&out[index], key, m214.mData[index].m00, t->m08);
                         }
                     }
                 }
@@ -2770,11 +2768,11 @@ int Model::fn_80097E80(int advance) {
             if (advance) {
                 t->m08 += t->m0C * dt;
             }
-            while (t->m18 && t->m08 >= fn_800A08D4(motion) && t->m0C > 0.0f) {
-                t->m08 -= fn_800A08D4(motion);
+            while (t->m18 && t->m08 >= motion->fn_800A08D4() && t->m0C > 0.0f) {
+                t->m08 -= motion->fn_800A08D4();
             }
             while (t->m18 && t->m08 < 0.0f && t->m0C < 0.0f) {
-                t->m08 += fn_800A08D4(motion);
+                t->m08 += motion->fn_800A08D4();
             }
         }
         if (m34C != 1) {
@@ -2829,11 +2827,11 @@ void Model::fn_80098698() {
                 t->m10 = t->m1C;
             }
             t->m08 += t->m0C * dt;
-            if (t->m18 && t->m08 >= fn_800A08D4(motion) && t->m0C > 0.0f) {
-                t->m08 -= fn_800A08D4(motion);
+            if (t->m18 && t->m08 >= motion->fn_800A08D4() && t->m0C > 0.0f) {
+                t->m08 -= motion->fn_800A08D4();
             }
             if (t->m18 && t->m08 < 0.0f && t->m0C < 0.0f) {
-                t->m08 += fn_800A08D4(motion);
+                t->m08 += motion->fn_800A08D4();
             }
         }
     }
@@ -2853,8 +2851,8 @@ void Model::fn_80098698() {
             mTracks[3].m10 = mTracks[3].m1C;
         }
         mTracks[3].m08 += mTracks[3].m0C * dt;
-        if (mTracks[3].m18 && mTracks[3].m08 >= fn_800A08D4(motion)) {
-            mTracks[3].m08 -= fn_800A08D4(motion);
+        if (mTracks[3].m18 && mTracks[3].m08 >= motion->fn_800A08D4()) {
+            mTracks[3].m08 -= motion->fn_800A08D4();
         }
     }
     for (int i = 4; i <= 5; i++) {
@@ -2866,8 +2864,8 @@ void Model::fn_80098698() {
                 t->m10 = t->m1C;
             }
             t->m08 += t->m0C * dt;
-            if (t->m18 && t->m08 >= fn_800A08D4(motion)) {
-                t->m08 -= fn_800A08D4(motion);
+            if (t->m18 && t->m08 >= motion->fn_800A08D4()) {
+                t->m08 -= motion->fn_800A08D4();
             }
         }
     }
@@ -2962,9 +2960,9 @@ void Model::fn_80098C90(int node, int siblings, int replace, Res_unk* res, Track
         int key = m354.mData[track->m00].mData[index];
         if (key >= 0) {
             if (replace) {
-                fn_800A05FC(track->m04, &m21C.mData[index], key, &m214.mData[index], track->m08);
+                track->m04->fn_800A05FC(&m21C.mData[index], key, m214.mData[index].m00, track->m08);
             } else {
-                fn_800A05FC(track->m04, &pose, key, &m214.mData[index], track->m08);
+                track->m04->fn_800A05FC(&pose, key, m214.mData[index].m00, track->m08);
                 fn_80098948(&m21C.mData[index], 1, &m21C.mData[index], &pose, track->m10);
             }
         }
@@ -3027,8 +3025,8 @@ void Model::fn_80098DD8(int advance) {
     if (advance) {
         t->m08 += t->m0C * dt;
     }
-    if (t->m18 && t->m08 >= fn_800A08D4(motion)) {
-        t->m08 -= fn_800A08D4(motion);
+    if (t->m18 && t->m08 >= motion->fn_800A08D4()) {
+        t->m08 -= motion->fn_800A08D4();
     }
 }
 } // namespace atn
@@ -3049,8 +3047,6 @@ extern "C" void fn_80099010(MotionPose_unk* pose, const ModelJoint_unk* joint) {
     }
 }
 
-extern "C" int fn_800A0548(atn::LH_Motion* motion, MotionPose_unk* pose, unsigned int hash, atn::NodeWork_unk* work,
-                           float frame); // inferred: samples a motion on a node by name hash (atn/Motion_unk.cpp)
 
 // inferred: samples the additive tracks 4 and 5 (after the main tracks and the fading track 3): with full weight
 // the motion replaces the node poses, else it is blended in with the track weight m10 (and the previous motion
@@ -3089,18 +3085,18 @@ void Model::fn_800991D0(int advance) {
                 ModelBase::NodeRes_unk* joint = res->m48[j];
                 int index = (remap != 0) ? remap[joint->m18] : joint->m18;
                 if (full) {
-                    fn_800A0548(motion, &m21C.mData[index], joint->m14, &m214.mData[index], t->m08);
+                    motion->fn_800A0548(&m21C.mData[index], joint->m14, m214.mData[index].m00, t->m08);
                     continue;
                 }
                 pose.m00 = 0;
-                if (fn_800A0548(motion, &pose, joint->m14, &m214.mData[index], t->m08) == 0) {
+                if (motion->fn_800A0548(&pose, joint->m14, m214.mData[index].m00, t->m08) == 0) {
                     continue;
                 }
                 fn_80099010(&m21C.mData[index], joint);
                 fn_80099010(&pose, joint);
                 if (t->m24 != 0 && t->m2C > 0.0f) {
                     prev.m00 = 0;
-                    if (fn_800A0548(t->m24, &prev, joint->m14, &m214.mData[index], t->m28) != 0) {
+                    if (t->m24->fn_800A0548(&prev, joint->m14, m214.mData[index].m00, t->m28) != 0) {
                         fn_80099010(&prev, joint);
                         fn_80098948(&m21C.mData[index], 1, &m21C.mData[index], &prev, t->m2C);
                     }
@@ -3110,8 +3106,8 @@ void Model::fn_800991D0(int advance) {
             if (advance) {
                 t->m08 += t->m0C * dt;
             }
-            if (t->m18 && t->m08 >= fn_800A08D4(motion)) {
-                t->m08 -= fn_800A08D4(motion);
+            if (t->m18 && t->m08 >= motion->fn_800A08D4()) {
+                t->m08 -= motion->fn_800A08D4();
             }
         } else if (t->m24 != 0) {
             if (advance) {
@@ -3126,7 +3122,7 @@ void Model::fn_800991D0(int advance) {
                 ModelBase::NodeRes_unk* joint = res->m48[j];
                 int index = (remap != 0) ? remap[joint->m18] : joint->m18;
                 pose.m00 = 0;
-                if (fn_800A0548(t->m24, &pose, joint->m14, &m214.mData[index], t->m28) == 0) {
+                if (t->m24->fn_800A0548(&pose, joint->m14, m214.mData[index].m00, t->m28) == 0) {
                     continue;
                 }
                 fn_80099010(&m21C.mData[index], joint);

@@ -20,11 +20,10 @@ extern "C" void fn_80089EE4(Event::PoseKey_unk* edit, atn::CsvTab* csv);
 extern "C" void fn_80099010(void* pose, atn::Model::NodeRes_unk* node);   // inferred: resets a pose
 extern "C" void fn_80098948(void* dst, int arg, void* a, void* b, float t); // inferred: blends two poses
 // inferred: pose of the node `hash` of a motion at `frame`; zero on success
-extern "C" int fn_800A0548(atn::LoadHandle* motion, void* pose, unsigned int hash, void* work, float frame);
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 // inferred: work buffer of fn_800A0548 (0x12 bytes are cleared before each call)
 extern "C" {
-unsigned char lbl_807C7AF8[0x18];
+short lbl_807C7AF8[0xC];
 }
 
 #include "atn/MotionBuffer.h"
@@ -181,7 +180,7 @@ void CharaFaceControl::fn_8011E200(MotionSet* entry, atn::SimpleVector<Event::Po
     unsigned int hairREnd = fn_800DC6B4("hair_r_end");
     for (unsigned int i = 0; i < entry->mKeys.mSize; i++) {
         MotionPart* key = &entry->mKeys.mData[i];
-        atn::LoadHandle* motion = m00->fn_80097D40(key->m00 + fixed);
+        atn::LH_Motion* motion = m00->fn_80097D40(key->m00 + fixed);
         if (motion == 0) {
             continue;
         }
@@ -229,7 +228,7 @@ void CharaFaceControl::fn_8011E200(MotionSet* entry, atn::SimpleVector<Event::Po
             memset(lbl_807C7AF8, 0, 0x12);
             pose.m00 = 0;
             if (full) {
-                if (fn_800A0548(motion, &poses[index], node->m14, lbl_807C7AF8, entry->m00) == 0 &&
+                if (motion->fn_800A0548(&poses[index], node->m14, lbl_807C7AF8, entry->m00) == 0 &&
                     (node->m14 == neck || node->m14 == head)) {
                     fn_80099010(&poses[index], node);
                     fn_80099010(&pose, node);
@@ -237,7 +236,7 @@ void CharaFaceControl::fn_8011E200(MotionSet* entry, atn::SimpleVector<Event::Po
                 }
             } else {
                 float w2 = (node->m14 == neck || node->m14 == head) ? w * m7C : w;
-                if (fn_800A0548(motion, &pose, node->m14, lbl_807C7AF8, entry->m00) != 0) {
+                if (motion->fn_800A0548(&pose, node->m14, lbl_807C7AF8, entry->m00) != 0) {
                     fn_80099010(&poses[index], node);
                     fn_80099010(&pose, node);
                     fn_80098948(&poses[index], 1, &poses[index], &pose, w2);

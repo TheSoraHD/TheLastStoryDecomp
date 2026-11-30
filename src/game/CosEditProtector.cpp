@@ -1,4 +1,5 @@
 #include "game/CosEditProtector.h"
+#include "atn/LH_Motion.h"
 #include "game/GameTask.h"
 #include "game/NewCampTask.h"
 #include "game/CostumeEditChara.h"
@@ -585,7 +586,6 @@ inline bool HasDye_unk(int kind) {
 #include "db/CharaIdTable_unk.h"
 extern "C" CharaIdEntry_unk* fn_802091E8(int id); // inferred: character entry of a party member
 extern "C" void fn_80511ADC(atn::D2A_Task* task, CharaStatus* status, int chara, int full); // inferred: status board
-extern "C" float fn_800A08D4(atn::LH_Motion* motion);                                     // inferred: motion length
 extern "C" void fn_804A5E40(MenuCommonTask* menu, int a, atn::Vector3* pos, int b);
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 // inferred: the character is not a party member (its status is its own)
@@ -968,7 +968,7 @@ void CosEditProtector::vf64() {
     if (m1F0 != 0) {
         NewCampPartsMotion_unk* motion = &m54[11];
         int done;
-        if (motion->mSlot.mMotion.m08 != 0 && motion->mFrame < fn_800A08D4(&motion->mSlot.mMotion)) {
+        if (motion->mSlot.mMotion.m08 != 0 && motion->mFrame < motion->mSlot.mMotion.fn_800A08D4()) {
             done = 0;
         } else {
             done = 1;

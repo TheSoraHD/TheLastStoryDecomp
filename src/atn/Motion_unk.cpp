@@ -165,28 +165,26 @@ int LH_Motion::fn_800A0448() {
 
 
 // NONMATCHING: 90.45% - order of the track/key increments and scheduling of the stores
-extern "C" void fn_800A0610(atn::LH_Motion* motion, MotionPose_unk* pose, MotionNode_unk* node, short* keys,
-                            float frame);
 
-extern "C" int fn_800A04A0(atn::LH_Motion* motion, MotionPose_unk* pose, const char* name, short* keys, float frame) {
+int atn::LH_Motion::fn_800A04A0(MotionPose_unk* pose, const char* name, short* keys, float frame) {
     unsigned int hash = fn_800DC6B4(name);
-    MotionData_unk* data = (MotionData_unk*)motion->m08;
+    MotionData_unk* data = (MotionData_unk*)this->m08;
     for (int i = 0; i < data->m14; i++) {
         MotionNode_unk* node = data->m18[i];
         if (node->m14 == hash) {
-            fn_800A0610(motion, pose, node, keys, frame);
+            fn_800A0610(pose, node, keys, frame);
             return 1;
         }
     }
     return 0;
 }
 
-extern "C" int fn_800A0548(atn::LH_Motion* motion, MotionPose_unk* pose, unsigned int hash, short* keys, float frame) {
-    MotionData_unk* data = (MotionData_unk*)motion->m08;
+int atn::LH_Motion::fn_800A0548(MotionPose_unk* pose, unsigned int hash, short* keys, float frame) {
+    MotionData_unk* data = (MotionData_unk*)this->m08;
     for (int i = 0; i < data->m14; i++) {
         MotionNode_unk* node = data->m18[i];
         if (node->m14 == hash) {
-            fn_800A0610(motion, pose, node, keys, frame);
+            fn_800A0610(pose, node, keys, frame);
             return 1;
         }
     }
@@ -195,7 +193,7 @@ extern "C" int fn_800A0548(atn::LH_Motion* motion, MotionPose_unk* pose, unsigne
 
 // inferred: the original calls it out of line from fn_800A09D0; the empty release asserts keep it
 // over the autoinline threshold
-extern "C" int fn_800A05AC(const atn::LH_Motion* motion, unsigned int hash, int start) {
+int atn::LH_Motion::fn_800A05AC(unsigned int hash, int start) const {
     ((void)0);
     ((void)0);
     ((void)0);
@@ -206,9 +204,9 @@ extern "C" int fn_800A05AC(const atn::LH_Motion* motion, unsigned int hash, int 
     ((void)0);
     ((void)0);
     ((void)0);
-    if (motion->m08 != 0) {
-        for (int i = start; i < ((MotionData_unk*)motion->m08)->m14; i++) {
-            MotionNode_unk* node = ((MotionData_unk*)motion->m08)->m18[i];
+    if (this->m08 != 0) {
+        for (int i = start; i < ((MotionData_unk*)this->m08)->m14; i++) {
+            MotionNode_unk* node = ((MotionData_unk*)this->m08)->m18[i];
             if (node->m14 == hash) {
                 return i;
             }
@@ -217,8 +215,8 @@ extern "C" int fn_800A05AC(const atn::LH_Motion* motion, unsigned int hash, int 
     return -1;
 }
 
-extern "C" void fn_800A05FC(atn::LH_Motion* motion, MotionPose_unk* pose, int index, short* keys, float frame) {
-    fn_800A0610(motion, pose, ((MotionData_unk*)motion->m08)->m18[index], keys, frame);
+void atn::LH_Motion::fn_800A05FC(MotionPose_unk* pose, int index, short* keys, float frame) {
+    fn_800A0610(pose, ((MotionData_unk*)this->m08)->m18[index], keys, frame);
 }
 
 // inferred: quaternion from euler angles (inline copy of atn::Quaternion_unk::fn_801498F0)
@@ -241,8 +239,7 @@ static inline atn::Quaternion_unk EulerToQuat_unk(const atn::Vector3& rot) {
     return q;
 }
 
-extern "C" void fn_800A0610(atn::LH_Motion* motion, MotionPose_unk* pose, MotionNode_unk* node, short* keys,
-                            float frame) {
+void atn::LH_Motion::fn_800A0610(MotionPose_unk* pose, MotionNode_unk* node, short* keys, float frame) {
     int track = 0;
     int key = 0;
     if (node->m18 & 4) {
@@ -265,8 +262,8 @@ extern "C" void fn_800A0610(atn::LH_Motion* motion, MotionPose_unk* pose, Motion
     pose->m00 |= node->m18;
 }
 
-extern "C" float fn_800A08D4(atn::LH_Motion* motion) {
-    return ((MotionData_unk*)motion->m08)->m10;
+float atn::LH_Motion::fn_800A08D4() {
+    return ((MotionData_unk*)this->m08)->m10;
 }
 
 MotionPose_unk::MotionPose_unk() {
@@ -310,7 +307,7 @@ extern "C" void fn_800A09D0(short* out, atn::Model* model, atn::LH_Motion* motio
     for (int i = 0; i < n; node++, i++) {
         int index = node->m00;
         if (motion->m08 != 0) {
-            int found = fn_800A05AC(motion, node->m04, start);
+            int found = motion->fn_800A05AC(node->m04, start);
             out[index] = found;
             if (found != -1) {
                 start = found;

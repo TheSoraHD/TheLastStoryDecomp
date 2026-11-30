@@ -1,4 +1,5 @@
 #include "db/CharaIdTable_unk.h"
+#include "atn/LH_Motion.h"
 #include "atn/ColliManager_unk.h"
 #include "atn/Font_unk.h"
 #include "db/WeaponParam_unk.h"
@@ -3209,12 +3210,11 @@ void CharaTask::fn_801426A4(void* target, float a, float b) {
     m574 = vel;
 }
 
-extern "C" float fn_800A08D4(atn::LoadHandle* motion); // inferred: length of the motion data returned by fn_80097D40
 
 // inferred: length of a motion of the character, 30 frames when it is missing (name invented)
 inline float GetMotionLength_unk(atn::Model* model, int id) {
-    atn::LoadHandle* motion = model->fn_80097D40(id);
-    float length = motion != 0 ? fn_800A08D4(motion) : 30.0f;
+    atn::LH_Motion* motion = model->fn_80097D40(id);
+    float length = motion != 0 ? motion->fn_800A08D4() : 30.0f;
     if (length == 0.0f) {
         length = 1.0f;
     }

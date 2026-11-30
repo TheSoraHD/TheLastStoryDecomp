@@ -22,10 +22,11 @@ class LoadHandle;
 class LH_Motion;
 class Scene;
 struct MotionCmd_unk; // inferred: motion command entry of a motion slot (16 bytes)
-// inferred: per-node work entry of a model (18 bytes, cleared by its weak ctor 0x800979E8); name invented
+// inferred: per-node work entry of a model (18 bytes, cleared by its weak ctor 0x800979E8): the last key of
+// each of the nine tracks of a motion node (read by LH_Motion::fn_800A0610); name invented
 struct NodeWork_unk {
     NodeWork_unk() { memset(this, 0, sizeof(NodeWork_unk)); }
-    unsigned short m00[9];
+    short m00[9];
 };
 class Matrix3x4;
 struct NodeChunk;
@@ -294,7 +295,7 @@ struct Model : public ModelBase {
     void fn_80097510(); // inferred: resets the physics bones
     void fn_8009757C(); // inferred: wind on the physics bones
     void fn_80097D9C(Model* src); // inferred: copies the node poses of src by node name
-    atn::LoadHandle* fn_80097D40(int motion); // inferred: handle of the motion (12-byte entries of m224), zero if missing
+    atn::LH_Motion* fn_80097D40(int motion); // inferred: handle of the motion (12-byte entries of m224), zero if missing
 
     // inferred: per-node data (0x2C bytes)
     // inferred: node pose of the model (0x2C bytes): a MotionPose_unk (its constructor is called by the weak

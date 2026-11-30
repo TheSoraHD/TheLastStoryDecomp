@@ -1,4 +1,5 @@
 #include "game/NewCampPartsBase.h"
+#include "atn/LH_Motion.h"
 #include "game/NewCampTask.h"
 #include "atn/Memory.h"
 #include "atn/D2A_Task.h"
@@ -21,9 +22,6 @@ extern "C" atn::SoundRef fn_80117228(int id);        // inferred: plays a system
 struct Pad_unk;
 extern "C" Pad_unk* lbl_8087EF70;                       // inferred: pad
 extern "C" int fn_800A55AC(void* pad, int port, int button); // inferred: button repeated
-extern "C" float fn_800A08D4(atn::LH_Motion* motion);       // inferred: motion length
-extern "C" int fn_800A0548(atn::LH_Motion* motion, MotionPose_unk* pose, unsigned int hash, char* work,
-                           float frame); // inferred: pose of the node `hash` at `frame`
 extern "C" void fn_801FECE0(void* layout, unsigned int hash, float value); // inferred: sets a layout value
 extern "C" void* fn_8021946C(int chara, int a, int b);
 // debug menu (see game/CosEditBase.cpp)
@@ -335,13 +333,13 @@ void NewCampPartsBase::vf60(NewCampPartsEntry_unk* entry, NewCampPartsMotion_unk
             return;
         }
         motion->mFrame += step;
-        if (motion->mFrame >= fn_800A08D4(&motion->mSlot.mMotion)) {
-            motion->mFrame = fn_800A08D4(&motion->mSlot.mMotion);
+        if (motion->mFrame >= motion->mSlot.mMotion.fn_800A08D4()) {
+            motion->mFrame = motion->mSlot.mMotion.fn_800A08D4();
         }
         if (motion->mFrame <= 0.0f) {
             motion->mFrame = 0.0f;
         }
-        fn_800A0548(&motion->mSlot.mMotion, &motion->mPose, motion->mHash, motion->mWork, motion->mFrame);
+        motion->mSlot.mMotion.fn_800A0548(&motion->mPose, motion->mHash, motion->mWork, motion->mFrame);
         atn::Matrix3x4 mtx;
         mtx.SetIdentity();
         atn::Matrix3x4 q;

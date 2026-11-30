@@ -51,7 +51,7 @@ public:
     int m1E4[7];
     char mNode[0x40];         // 0x200: "MOTION_NODE"
     MotionPose_unk mPose;     // 0x240
-    char m26C[0x12];
+    short m26C[9]; // inferred: last keys of the motion tracks (LH_Motion::fn_800A04A0)
     atn::SimpleArray<Entry_unk> mEntries; // 0x280
     std::vector<std::string> mLocators;  // 0x288
     atn::Vector3 mPos;        // 0x294

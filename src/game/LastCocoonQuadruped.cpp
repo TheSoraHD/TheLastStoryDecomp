@@ -1,4 +1,5 @@
 #include "db/CharaIdTable_unk.h"
+#include "atn/LH_Motion.h"
 #include "atn/ColliManager_unk.h"
 #include "atn/RenderSetting_unk.h"
 #include "atn/EffectManager.h"
@@ -60,13 +61,12 @@ static const QuadCapsule_unk sQuadCapsules_unk[5] = {
 static float sAngle_unk = atn::DegToRad_unk(50.0f);
 
 extern "C" atn::RenderConfig* lbl_8087EFA8;
-extern "C" float fn_800A08D4(atn::LoadHandle* motion); // inferred: length of the motion data
 extern "C" float PSVECSquareMag(const atn::Vector3* v);
 
 // inferred: as in game/CharaTask.cpp (names invented)
 inline float GetMotionLength_unk(atn::Model* model, int id) {
-    atn::LoadHandle* motion = model->fn_80097D40(id);
-    float length = motion != 0 ? fn_800A08D4(motion) : 30.0f;
+    atn::LH_Motion* motion = model->fn_80097D40(id);
+    float length = motion != 0 ? motion->fn_800A08D4() : 30.0f;
     if (length == 0.0f) {
         length = 1.0f;
     }
