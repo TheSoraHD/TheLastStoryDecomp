@@ -10,15 +10,6 @@
 #include "atn/D2A_TaskInstanceC.h"
 #include "atn/TextTable_unk.h"
 
-// Only the two members called here (the full class is in atn/D2A_Task.h, whose extern "C" declarations
-// clash with the local ones of this file).
-namespace atn {
-class D2A_Task : public Task {
-public:
-    void SetColor_unk(const char* name, float r, float g, float b); // 0x801F4AA0
-    void SetNumber_unk(const char* name, int value, int digits);    // 0x801F4CB4
-};
-} // namespace atn
 
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
@@ -56,17 +47,7 @@ extern "C" int fn_80219544(int name); // inferred: character id of a name id
 CharaParam_unk fn_80134800(CharaStatus* status, int id, int kindA, int indexA, int itemA, int kindB, int indexB,
                            int itemB);
 
-// inferred: save menu (game/CampSaveLoad.cpp)
-class MenuSaveTask {
-public:
-    static MenuSaveTask* fn_8011770C(atn::Task* parent);
-    static MenuSaveTask* sInstance;
-
-    unsigned char m000[0x13C];
-    int m13C; // inferred: state (7: finished)
-    unsigned char m140[0x4B0 - 0x140];
-    int m4B0;
-};
+#include "game/CampSaveLoad.h"
 
 // inferred: position of the pane `name` (name invented)
 static inline SelectMemberPoint_unk __GetPos_unk(atn::Task* anim, const char* name) {
