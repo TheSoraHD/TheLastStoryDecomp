@@ -60,8 +60,6 @@ int NANDCreateDir(const char* path, unsigned char perm, unsigned char attr); // 
 int NANDCreate(const char* path, unsigned char perm, unsigned char attr); // inferred: NANDCreate
 }
 
-extern "C" void* fn_800838B8(atn::MemoryManager* mgr, unsigned long size, int align, int heap, const char* name,
-                             const char* file, int line);
 
 // inferred: file name of a path in the temporary folder, and its final path
 extern "C" std::basic_string<char> fn_8006B174(const std::basic_string<char>& path);
@@ -351,7 +349,7 @@ void NandManager::vf10() {
         if (mError == 0) {
             switch (mOp) {
             case 0:
-                mData = fn_800838B8(atn::MemoryManager::Instance(), (mSize + 0x1F) & ~0x1F, 0x20, 1, "", "", 0);
+                mData = (atn::MemoryManager::Instance())->fn_800838B8((mSize + 0x1F) & ~0x1F, 0x20, (MemoryTag)1, "", "", 0);
                 memset(mData, 0, (mSize + 0x1F) & ~0x1F);
                 mState = 0xE;
                 mError = WriteAsync2_unk(this);

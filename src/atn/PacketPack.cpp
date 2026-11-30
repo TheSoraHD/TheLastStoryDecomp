@@ -449,14 +449,12 @@ extern "C" MP::PacketPackMP* lbl_8087F61C; // inferred: instance of MP::PacketPa
 
 // inferred: getter of the packer (out of line, see MP/CryptMP.cpp)
 atn::net::PacketPack* fn_804AE3BC();
-extern "C" void* fn_800838B8(atn::MemoryManager* mgr, unsigned long size, unsigned long align, int heap,
-                             const char* name, const char* file, int line);
 extern "C" void* lbl_8087F600;
 extern "C" const char lbl_8087E1B0[1];
 extern "C" const char lbl_8087E1AC[1];
 inline void* atn::net::PacketPack::GetWorkBuffer_unk() {
     if (lbl_8087F600 == 0) {
-        lbl_8087F600 = fn_800838B8(atn::MemoryManager::Instance(), 0x1000, 4, 5, lbl_8087E1B0, lbl_8087E1AC, 0);
+        lbl_8087F600 = (atn::MemoryManager::Instance())->fn_800838B8(0x1000, 4, (MemoryTag)5, lbl_8087E1B0, lbl_8087E1AC, 0);
     }
     return lbl_8087F600;
 }
@@ -1136,12 +1134,12 @@ extern "C" const char lbl_8087E1B8[1];
 extern "C" const char lbl_8087E1BC[1];
 extern "C" const char lbl_8087E1C0[1];
 inline atn::net::Crypt::Crypt() : m04(0x1000) {
-    m08 = (char*)fn_800838B8(atn::MemoryManager::Instance(), 0x1000, 0x20, 5, lbl_8087E1C0, lbl_8087E1BC, 0);
-    m0C = (char*)fn_800838B8(atn::MemoryManager::Instance(), 0x1000, 0x20, 5, lbl_8087E1B8, lbl_8087E1B4, 0);
+    m08 = (char*)(atn::MemoryManager::Instance())->fn_800838B8(0x1000, 0x20, (MemoryTag)5, lbl_8087E1C0, lbl_8087E1BC, 0);
+    m0C = (char*)(atn::MemoryManager::Instance())->fn_800838B8(0x1000, 0x20, (MemoryTag)5, lbl_8087E1B8, lbl_8087E1B4, 0);
 }
 inline MP::CryptMP::CryptMP() : m10(0), m14(0), m18(0) {
-    m14 = (char*)fn_800838B8(atn::MemoryManager::Instance(), vf10() * 2 + 1, 4, 5, lbl_8087E1A8, lbl_8087E1A4, 0);
-    m18 = (char*)fn_800838B8(atn::MemoryManager::Instance(), vf10() + 1, 4, 5, lbl_8087E1A0, lbl_8087E19C, 0);
+    m14 = (char*)(atn::MemoryManager::Instance())->fn_800838B8(vf10() * 2 + 1, 4, (MemoryTag)5, lbl_8087E1A8, lbl_8087E1A4, 0);
+    m18 = (char*)(atn::MemoryManager::Instance())->fn_800838B8(vf10() + 1, 4, (MemoryTag)5, lbl_8087E1A0, lbl_8087E19C, 0);
 }
 inline MP::PacketPackMP::PacketPackMP() {
     m14 = new ((MemoryTag)5, lbl_8087E198, lbl_8087E194, 0) MP::CryptMP;

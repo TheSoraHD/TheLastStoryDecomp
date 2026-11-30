@@ -23,8 +23,6 @@ extern "C" std::string fn_8006AC08(const std::string& path); // inferred: extens
 extern "C" std::string fn_8006B174(const std::string& path); // inferred: file name of a path
 
 // inferred: engine memory manager (see atn/DwcAllocator_unk.cpp)
-extern "C" void* fn_800838AC(atn::MemoryManager* mgr, unsigned long size, int heap, const char* file,
-                             const char* func, int line);
 
 extern "C" void fn_8046C1C8();
 
@@ -268,7 +266,7 @@ void* Loader::fn_8046DC5C(const char* path, unsigned long* size, int align) {
     LH_Binary bin;
     bin.fn_80473FCC(path);
     *size = bin.fn_8047059C();
-    void* data = fn_800838AC(atn::MemoryManager::Instance(), *size, 2, "", "", 0);
+    void* data = (atn::MemoryManager::Instance())->fn_800838AC(*size, (MemoryTag)2, "", "", 0);
     memcpy(data, bin.fn_80470580(), bin.fn_8047059C());
     bin.fn_80473F88();
     return data;

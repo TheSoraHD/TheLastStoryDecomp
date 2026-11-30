@@ -31,11 +31,9 @@ struct MemoryLock_unk {
     OSMutex_unk* mMutex;
 };
 
-extern "C" void fn_80082CAC(atn::MemoryManager* mgr);
 extern "C" void* fn_80081E54(void* allocator, unsigned long size);
 extern "C" void fn_800820BC(void* allocator, void* p);
 extern "C" void* fn_80082260(void* allocator, unsigned long size);
-extern "C" void* fn_800832AC(atn::MemoryManager* mgr, unsigned long size, unsigned long align, int heap);
 
 static const atn::SmallPoolConfig_unk sSmall8Config[8] = {
     {4, 0x100}, {8, 0x80}, {0x10, 0x200}, {0x20, 0x400}, {0x30, 0x100}, {0x40, 0x80}, {0x50, 0x40}, {0x60, 0x80},
@@ -46,16 +44,14 @@ static const atn::SmallPoolConfig_unk sSmall6Config[6] = {
 
 atn::MemoryManager::MemoryManager()
     : mMode(0), mAlign(0x20), mSmall8(sSmall8Config), mSmall6(sSmall6Config), mUseMutex(0) {
-    fn_80082CAC(this);
+    fn_80082CAC();
 }
 
 
-extern "C" void* fn_800838B8(atn::MemoryManager* mgr, unsigned long size, unsigned long align, int heap,
-                             const char* name);
 
 // inferred: MEMAllocator callbacks (MEM1, free, MEM2)
 extern "C" void* fn_80081E54(void* allocator, unsigned long size) {
-    return fn_800838B8(atn::MemoryManager::Instance(), size, 0x20, 0, "");
+    return (atn::MemoryManager::Instance())->fn_800838B8(size, 0x20, (MemoryTag)0, "", "", 0);
 }
 
 extern "C" void fn_800820BC(void* allocator, void* p) {
@@ -69,7 +65,7 @@ extern "C" void* fn_80082260(void* allocator, unsigned long size) {
 // inferred: allocation hooks of the C library
 extern "C" void* __sys_alloc(unsigned long size) {
     atn::MemoryManager* mgr = atn::MemoryManager::Instance();
-    return fn_800832AC(mgr, size, mgr->mAlign, 0);
+    return mgr->fn_800832AC(size, mgr->mAlign, 0);
 }
 
 extern "C" void __sys_free(void* p) {
@@ -87,83 +83,83 @@ static MEMAllocatorFunc_unk sMem2Func = {fn_80082260, fn_800820BC};
 // NONMATCHING: 85.6% - register allocation (the original uses r25-r31 and shares r31 between the
 // arena end and the buffer pointer)
 // inferred: lays out the heaps in the arenas and the small allocators
-extern "C" void fn_80082CAC(atn::MemoryManager* mgr) {
+void atn::MemoryManager::fn_80082CAC() {
     unsigned char* hi = (unsigned char*)OSGetMEM1ArenaHi();
     unsigned char* lo = (unsigned char*)OSGetMEM1ArenaLo();
     unsigned long size = hi - lo;
-    mgr->mMatrix.fn_80084EE8(lo, 0x100000, "MatrixBuffers");
-    mgr->mMem1.fn_80084EE8(lo + 0x100000, size - 0x100000, "MEM1");
+    this->mMatrix.fn_80084EE8(lo, 0x100000, "MatrixBuffers");
+    this->mMem1.fn_80084EE8(lo + 0x100000, size - 0x100000, "MEM1");
     hi = (unsigned char*)OSGetMEM2ArenaHi();
     lo = (unsigned char*)OSGetMEM2ArenaLo();
     size = hi - lo;
     if (size > 0x4000000) {
         unsigned long mem2 = size - 0x4100000;
-        mgr->mMem2.fn_80084EE8(lo, mem2, "MEM2");
+        this->mMem2.fn_80084EE8(lo, mem2, "MEM2");
         lo += mem2;
-        mgr->mOverflow.fn_80084EE8(lo + 0x200000, size - mem2 - 0x200000, "Overflow");
-        mgr->mMindows.fn_80084EE8(lo, 0x200000, "Mindows");
+        this->mOverflow.fn_80084EE8(lo + 0x200000, size - mem2 - 0x200000, "Overflow");
+        this->mMindows.fn_80084EE8(lo, 0x200000, "Mindows");
     } else {
-        mgr->mMem2.fn_80084EE8(lo, size, "MEM2");
+        this->mMem2.fn_80084EE8(lo, size, "MEM2");
     }
-    mgr->mSdk[0].mFunc = &sMem1Func;
-    mgr->mSdk[0].mHeap = 0;
-    mgr->mSdk[0].mParam1 = 0;
-    mgr->mSdk[0].mParam2 = 0;
-    mgr->mSdk[1].mFunc = &sMem1Func;
-    mgr->mSdk[1].mHeap = 0;
-    mgr->mSdk[1].mParam1 = 0;
-    mgr->mSdk[1].mParam2 = 0;
-    mgr->mSdk[2].mFunc = &sMem2Func;
-    mgr->mSdk[2].mHeap = 0;
-    mgr->mSdk[2].mParam1 = 0;
-    mgr->mSdk[2].mParam2 = 0;
+    this->mSdk[0].mFunc = &sMem1Func;
+    this->mSdk[0].mHeap = 0;
+    this->mSdk[0].mParam1 = 0;
+    this->mSdk[0].mParam2 = 0;
+    this->mSdk[1].mFunc = &sMem1Func;
+    this->mSdk[1].mHeap = 0;
+    this->mSdk[1].mParam1 = 0;
+    this->mSdk[1].mParam2 = 0;
+    this->mSdk[2].mFunc = &sMem2Func;
+    this->mSdk[2].mHeap = 0;
+    this->mSdk[2].mParam1 = 0;
+    this->mSdk[2].mParam2 = 0;
 
-    mgr->mSmall8.Setup_unk(((IAllocator*)&mgr->mMem1)->vf0C(mgr->mSmall8.GetSize_unk(), 0x20, 0, "SMA1"));
-    mgr->mSmall6.Setup_unk(((IAllocator*)&mgr->mMem2)->vf0C(mgr->mSmall6.GetSize_unk(), 0x20, 0, "SMA2"));
+    this->mSmall8.Setup_unk(((IAllocator*)&this->mMem1)->vf0C(this->mSmall8.GetSize_unk(), 0x20, 0, "SMA1"));
+    this->mSmall6.Setup_unk(((IAllocator*)&this->mMem2)->vf0C(this->mSmall6.GetSize_unk(), 0x20, 0, "SMA2"));
 }
 
 // inferred: allocates size bytes; heap 0xD/0xE/9 select a heap, small blocks go to the pools
-extern "C" void* fn_800832AC(atn::MemoryManager* mgr, unsigned long size, unsigned long align, int heap) {
-    MemoryLock_unk lock(mgr);
+void* atn::MemoryManager::fn_800832AC(unsigned long size, unsigned long align, int heap) {
+    MemoryLock_unk lock(this);
     if (heap == 0xD) {
-        return ((IAllocator*)&mgr->mOverflow)->vf0C(size, align, heap, "");
+        return ((IAllocator*)&this->mOverflow)->vf0C(size, align, heap, "");
     }
     if (heap == 0xE) {
-        void* mindows = ((IAllocator*)&mgr->mMindows)->vf0C(size, align, heap, "");
+        void* mindows = ((IAllocator*)&this->mMindows)->vf0C(size, align, heap, "");
         return mindows;
     }
     void* p;
-    if (mgr->mMode == 0 && size <= 0x60 && mgr->mSmall8.m04 != 0) {
-        p = ((IAllocator*)&mgr->mSmall8)->vf0C(size, align, heap, "");
+    if (this->mMode == 0 && size <= 0x60 && this->mSmall8.m04 != 0) {
+        p = ((IAllocator*)&this->mSmall8)->vf0C(size, align, heap, "");
         if (p != 0) {
             return p;
         }
-        if (size <= 0x40 && mgr->mSmall6.m04 != 0) {
-            p = ((IAllocator*)&mgr->mSmall6)->vf0C(size, align, heap, "");
+        if (size <= 0x40 && this->mSmall6.m04 != 0) {
+            p = ((IAllocator*)&this->mSmall6)->vf0C(size, align, heap, "");
             if (p != 0) {
                 return p;
             }
         }
-    } else if (mgr->mMode == 1 && size <= 0x40 && mgr->mSmall6.m04 != 0) {
-        p = ((IAllocator*)&mgr->mSmall6)->vf0C(size, align, heap, "");
+    } else if (this->mMode == 1 && size <= 0x40 && this->mSmall6.m04 != 0) {
+        p = ((IAllocator*)&this->mSmall6)->vf0C(size, align, heap, "");
         if (p != 0) {
             return p;
         }
     }
     if (heap == 9) {
-        p = ((IAllocator*)&mgr->mMatrix)->vf0C(size, align, heap, "");
-    } else if (mgr->mMode == 0) {
-        p = ((IAllocator*)&mgr->mMem1)->vf0C(size, align, heap, "");
+        p = ((IAllocator*)&this->mMatrix)->vf0C(size, align, heap, "");
+    } else if (this->mMode == 0) {
+        p = ((IAllocator*)&this->mMem1)->vf0C(size, align, heap, "");
         if (p == 0) {
-            p = ((IAllocator*)&mgr->mMem2)->vf0C(size, align, heap, "");
+            p = ((IAllocator*)&this->mMem2)->vf0C(size, align, heap, "");
             if (p == 0) {
-                p = ((IAllocator*)&mgr->mOverflow)->vf0C(size, align, heap, "");
+                p = ((IAllocator*)&this->mOverflow)->vf0C(size, align, heap, "");
             }
         }
     } else {
-        p = ((IAllocator*)&mgr->mMem2)->vf0C(size, align, heap, "");
+        p = ((IAllocator*)&this->mMem2)->vf0C(size, align, heap, "");
         if (p == 0) {
-            p = ((IAllocator*)&mgr->mOverflow)->vf0C(size, align, heap, "");
+            p = ((IAllocator*)&this->mOverflow)->vf0C(size, align, heap, "");
         }
     }
     return p;
@@ -210,25 +206,24 @@ void* SmallAllocator<N>::vf0C(unsigned long size, unsigned long align, int heap,
 } // namespace atn
 
 // inferred: allocation with the default alignment
-extern "C" void* fn_800838AC(atn::MemoryManager* mgr, unsigned long size, int heap) {
-    return fn_800832AC(mgr, size, mgr->mAlign, heap);
+void* atn::MemoryManager::fn_800838AC(unsigned long size, MemoryTag heap, const char* name, const char* file, int line) {
+    return fn_800832AC(size, this->mAlign, heap);
 }
 
 // inferred: allocation from MEM1 (heap 9: matrix buffers), then Overflow or MEM2
-extern "C" void* fn_800838B8(atn::MemoryManager* mgr, unsigned long size, unsigned long align, int heap,
-                             const char* name) {
-    MemoryLock_unk lock(mgr);
+void* atn::MemoryManager::fn_800838B8(unsigned long size, unsigned long align, MemoryTag heap, const char* name, const char* file, int line) {
+    MemoryLock_unk lock(this);
     void* p;
     if (heap == 9) {
-        p = ((IAllocator*)&mgr->mMatrix)->vf0C(size, align, heap, name);
+        p = ((IAllocator*)&this->mMatrix)->vf0C(size, align, heap, name);
     } else {
-        p = ((IAllocator*)&mgr->mMem1)->vf0C(size, align, heap, name);
+        p = ((IAllocator*)&this->mMem1)->vf0C(size, align, heap, name);
     }
     if (p == 0) {
-        if (mgr->mOverflow.fn_80084FA0() != 0) {
-            p = ((IAllocator*)&mgr->mOverflow)->vf0C(size, align, heap, name);
+        if (this->mOverflow.fn_80084FA0() != 0) {
+            p = ((IAllocator*)&this->mOverflow)->vf0C(size, align, heap, name);
         } else {
-            p = ((IAllocator*)&mgr->mMem2)->vf0C(size, align, heap, name);
+            p = ((IAllocator*)&this->mMem2)->vf0C(size, align, heap, name);
         }
     }
     return p;
@@ -317,12 +312,12 @@ MemoryMode_unk::~MemoryMode_unk() {
 
 void* operator new(__msl_size_t size, MemoryTag heap, const char* name, const char* file, int line) {
     atn::MemoryManager* mgr = atn::MemoryManager::Instance();
-    return fn_800832AC(mgr, size, mgr->mAlign, heap);
+    return mgr->fn_800832AC(size, mgr->mAlign, heap);
 }
 
 void* operator new(__msl_size_t size) {
     atn::MemoryManager* mgr = atn::MemoryManager::Instance();
-    return fn_800832AC(mgr, size, mgr->mAlign, 0);
+    return mgr->fn_800832AC(size, mgr->mAlign, 0);
 }
 
 // NONMATCHING: 0% (structure) - the original calls the manager constructor fn_80082970 out of
@@ -335,18 +330,18 @@ void operator delete(void* p) {
 
 void* operator new[](__msl_size_t size, MemoryTag heap, const char* name, const char* file, int line) {
     atn::MemoryManager* mgr = atn::MemoryManager::Instance();
-    return fn_800832AC(mgr, size, mgr->mAlign, heap);
+    return mgr->fn_800832AC(size, mgr->mAlign, heap);
 }
 
 // inferred: array allocation with an explicit alignment
 extern "C" void* fn_800848B4(unsigned long size, unsigned long align, int heap, const char* name, const char* file,
                              int line) {
-    return fn_800832AC(atn::MemoryManager::Instance(), size, align, heap);
+    return (atn::MemoryManager::Instance())->fn_800832AC(size, align, heap);
 }
 
 void* operator new[](__msl_size_t size) {
     atn::MemoryManager* mgr = atn::MemoryManager::Instance();
-    return fn_800832AC(mgr, size, mgr->mAlign, 0);
+    return mgr->fn_800832AC(size, mgr->mAlign, 0);
 }
 
 void operator delete[](void* p) {

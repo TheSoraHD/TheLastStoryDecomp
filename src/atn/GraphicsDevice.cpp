@@ -107,8 +107,6 @@ void OSPanic(const char* file, int line, const char* msg, ...);
 void* memset(void* dst, int value, unsigned long size);
 }
 
-extern "C" void* fn_800838B8(atn::MemoryManager* mgr, unsigned long size, int align, int heap, const char* name,
-                             const char* file, int line); // inferred: allocation of a fixed block
 
 // SDK render modes
 extern "C" GXRenderModeObj GXNtsc480Int;
@@ -360,7 +358,7 @@ int GraphicsDevice_unk::fn_800713D4(int width, int height) {
     this->mWidth = this->mRMode.fbWidth;
     this->mHeight = this->mRMode.efbHeight;
     unsigned long xfbSize = (unsigned short)((unsigned short)(rm->fbWidth + 15) & ~15) * rm->xfbHeight * 2;
-    this->mFifoBuffer = fn_800838B8(atn::MemoryManager::Instance(), 0x80000, 0x20, 1, "", "", 0);
+    this->mFifoBuffer = (atn::MemoryManager::Instance())->fn_800838B8(0x80000, 0x20, (MemoryTag)1, "", "", 0);
     this->mXfb0 = atn::MemoryManager::Instance()->AllocFromMem2(xfbSize, 0x20, (MemoryTag)6, "", "", 0, 0);
     this->mXfb1 = atn::MemoryManager::Instance()->AllocFromMem2(xfbSize, 0x20, (MemoryTag)6, "", "", 0, 0);
     memset(this->mFifoBuffer, 0, 0x80000);
