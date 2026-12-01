@@ -408,8 +408,8 @@ void Em308ParmCrab::vf20() {
 
 // inferred: as Em308InvertCrab::vf3C: knockback only while down or from behind (guard angle m1534); in
 // state 14 (stunned) the knockback is cancelled
-// NONMATCHING: 98.84% - r5/r6 of the down test and of the direction temporaries (as Em308InvertCrab::vf3C)
-// and the load order of m1534 / 0.5f before cos (~12 forms)
+// NONMATCHING: 99.78% - r5/r6 of the inlined down test (as Em308InvertCrab::vf3C); the direction copied
+// with VecAssign_unk, the yaw in a local and m1534 / 2.0f fixed the rest (barrido cierres-20261201)
 void Em308ParmCrab::vf3C(HitMsg_unk* msg, int) {
     if (!IsDown_unk()) {
         if (m58C == 8) {
@@ -418,7 +418,7 @@ void Em308ParmCrab::vf3C(HitMsg_unk* msg, int) {
         if (!(atn::Abs_unk(m1534) < 1.1920929e-7f) && msg->mData->mId != 0xD1) {
             atn::Vector3 dir;
             atn::Vector3 d = msg->m1C - mPos;
-            dir = d;
+            atn::VecAssign_unk(dir, d);
             PSVECNormalize(&dir, &dir);
             if (m1538 != 0) {
                 dir *= -1.0f;
@@ -426,10 +426,11 @@ void Em308ParmCrab::vf3C(HitMsg_unk* msg, int) {
             if (msg->mData->mKind != 1) {
                 atn::Vector3 front(0.0f, 0.0f, 1.0f);
                 Mtx m;
-                PSMTXRotRad(m, 'y', mRot.y);
+                float yaw = mRot.y;
+                PSMTXRotRad(m, 'y', yaw);
                 PSMTXMultVec(m, &front, &front);
                 float dot = PSVECDotProduct(&dir, &front);
-                if (dot > (float)cos(atn::DegToRad_unk(m1534 * 0.5f))) {
+                if (dot > (float)cos(atn::DegToRad_unk(m1534 / 2.0f))) {
                     msg->m48 = 1;
                     msg->m10 = lbl_807C7030;
                 }
