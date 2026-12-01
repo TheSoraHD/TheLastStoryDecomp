@@ -369,7 +369,7 @@ inline void MotionBankCache_unk::Release_unk(MotionKey_unk key) {
 }
 
 struct MotionBankRef_unk {
-    MotionBankRef_unk(short* data, const MotionKey_unk& key) : mKey(key) { mData = data; }
+    MotionBankRef_unk(short* data, MotionKey_unk key) : mData(data), mKey(key) {}
     short* mData;
     MotionKey_unk mKey;
 };
@@ -451,7 +451,6 @@ static inline unsigned int HashBytes_unk(const char* data, int size) {
     return h & 0x7FFFFFFF;
 }
 
-// NONMATCHING: 99.7% - the order of the result stores of one branch (the string pool matches since the split)
 extern "C" MotionBankRef_unk fn_800A130C(MotionBankCache_unk* cache, atn::Model* model, atn::LH_Motion* motion) {
     unsigned int modelHash = model->fn_8008B138();
     unsigned int motionId = motion->fn_804768B4();
