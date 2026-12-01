@@ -4339,10 +4339,10 @@ void BattleTask::fn_801028E4(CharaTask* chara, CharaTask* other, int value) {
 // inferred: hate added by an attack of `target` with damage `damage` (only from 100000 and outside multiplayer):
 // 200, or with `base` >= 0 from 200 at distance 0 down to `base` at HateParam m34, for `chara` or, without it,
 // for every character; the hate does not drop below 0
-// NONMATCHING: 99.4% - registers of this, base and value permuted (r26-r28)
+// inferred: the damage parameter is reused for the hate value (registers of the original)
 void BattleTask::fn_80102A40(CharaTask* chara, CharaTask* target, int damage, int base) {
     if (lbl_8087F610 == 0 && damage >= 100000) {
-        int value = 200;
+        damage = 200;
         HateParamEntry_unk* param = fn_80210220(lbl_8087F0A8->mParamIndex);
         int a = FindChara_unk(chara);
         int b = FindChara_unk(target);
@@ -4356,9 +4356,9 @@ void BattleTask::fn_80102A40(CharaTask* chara, CharaTask* target, int damage, in
                     atn::Vector3 d = entry->mChara->mPos - target->mPos;
                     float dist = PSVECMag(&d);
                     float t = MIN(MAX(dist / param->m34, 0.0f), 1.0f);
-                    value = base + (int)((1.0f - t) * (value - base));
+                    damage = base + (int)((1.0f - t) * (damage - base));
                 }
-                entry->m08[b] += value;
+                entry->m08[b] += damage;
                 if (entry->m08[b] < 0) {
                     entry->m08[b] = 0;
                 }
@@ -4371,9 +4371,9 @@ void BattleTask::fn_80102A40(CharaTask* chara, CharaTask* target, int damage, in
                         atn::Vector3 d = entry->mChara->mPos - target->mPos;
                         float dist = PSVECMag(&d);
                         float t = MIN(MAX(dist / param->m34, 0.0f), 1.0f);
-                        value = base + (int)((1.0f - t) * (value - base));
+                        damage = base + (int)((1.0f - t) * (damage - base));
                     }
-                    entry->m08[b] += value;
+                    entry->m08[b] += damage;
                     if (entry->m08[b] < 0) {
                         entry->m08[b] = 0;
                     }

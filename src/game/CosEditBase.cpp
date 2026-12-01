@@ -623,10 +623,9 @@ void CosEditBase::fn_801CEA50(int member, CharaTask* chara, int slot, int a, int
 }
 
 // inferred: shows item `item` in `slot` on `chara` and on every character using the same model
-// NONMATCHING: 97.5% - register coloring of index/c/d, and the "" of the allocations is the first
-// string of the original pool (@stringBase0 + 0) while ours lands after "base_point"
+// inferred: the parameter `a` (not read) is reused for the inventory index (registers of the original)
 void CosEditBase::fn_801CEA98(int member, CharaTask* chara, int slot, int item, int a, int b, int c, int d) {
-    int index = slot + member * 4;
+    a = slot + member * 4;
     if (b) {
         if (m210 < 0 && m214 >= 0) {
             Inventory::Equip_unk& shown = Inventory::instance_->mEquipShown[member];
@@ -646,8 +645,8 @@ void CosEditBase::fn_801CEA98(int member, CharaTask* chara, int slot, int item, 
     }
     if (chara) {
         chara->mStatus.fn_80134774(slot, c);
-        void* data = (Inventory::instance_)->fn_8044D034(index);
-        chr::CharaEquip_unk* equip = NewCharaEquip_unk(slot, item, index, chara, data, c);
+        void* data = (Inventory::instance_)->fn_8044D034(a);
+        chr::CharaEquip_unk* equip = NewCharaEquip_unk(slot, item, a, chara, data, c);
         CosEditLoad_unk load;
         load.mType = 0;
         load.mEquip = equip;
@@ -685,8 +684,8 @@ void CosEditBase::fn_801CEA98(int member, CharaTask* chara, int slot, int item, 
             continue;
         }
         if (p->IsFlag_unk(2) && p != chara && strstr(p->GetModel_unk()->fn_8008B130(), prefix.c_str())) {
-            void* data = (Inventory::instance_)->fn_8044D034(index);
-            chr::CharaEquip_unk* equip = NewCharaEquip_unk(slot, item, index, p, data, c);
+            void* data = (Inventory::instance_)->fn_8044D034(a);
+            chr::CharaEquip_unk* equip = NewCharaEquip_unk(slot, item, a, p, data, c);
             CosEditLoad_unk load;
             load.mType = 0;
             load.mEquip = equip;
@@ -699,8 +698,8 @@ void CosEditBase::fn_801CEA98(int member, CharaTask* chara, int slot, int item, 
             continue;
         }
         if (p->IsFlag_unk(2) && p != chara && strstr(p->GetModel_unk()->fn_8008B130(), prefix.c_str())) {
-            void* data = (Inventory::instance_)->fn_8044D034(index);
-            chr::CharaEquip_unk* equip = NewCharaEquip_unk(slot, item, index, p, data, c);
+            void* data = (Inventory::instance_)->fn_8044D034(a);
+            chr::CharaEquip_unk* equip = NewCharaEquip_unk(slot, item, a, p, data, c);
             CosEditLoad_unk load;
             load.mType = 0;
             load.mEquip = equip;
@@ -710,8 +709,8 @@ void CosEditBase::fn_801CEA98(int member, CharaTask* chara, int slot, int item, 
     }
     for (EnemyTask* p = EnemyManager::sInstance->mHead; p; p = p->mNext) {
         if (p->IsFlag_unk(2) && p != chara && strstr(p->GetModel_unk()->fn_8008B130(), prefix.c_str())) {
-            void* data = (Inventory::instance_)->fn_8044D034(index);
-            chr::CharaEquip_unk* equip = NewCharaEquip_unk(slot, item, index, p, data, c);
+            void* data = (Inventory::instance_)->fn_8044D034(a);
+            chr::CharaEquip_unk* equip = NewCharaEquip_unk(slot, item, a, p, data, c);
             CosEditLoad_unk load;
             load.mType = 0;
             load.mEquip = equip;
