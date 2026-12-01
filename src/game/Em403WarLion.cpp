@@ -1363,7 +1363,11 @@ struct CollHit_unk {
     atn::Vector3 m0C;
 };
 
-// NONMATCHING: 99.22% - orden de carga de m590/lbl_8087F048 en la llamada a fn_800F8C6C y de dos stfs del rayo
+// inferred: hit of the run (an inline: m590 is read before the battle task)
+static inline void WarLionHit_unk(int id, HitInfo_unk* info, CharaTask* chara) {
+    lbl_8087F048->fn_800F8C6C(0, 0, chara, info, id, 0.0f, 30, -1);
+}
+
 // inferred: turns towards m1518, then jumps to m1500 (state 15)
 void Em403WarLion::fn_8032943C() {
     if (m14C4 == 0) {
@@ -1387,11 +1391,11 @@ void Em403WarLion::fn_8032943C() {
         } else {
             mPos += m150C;
             fn_80144710();
-            lbl_8087F048->fn_800F8C6C(0, 0, this, fn_80219E6C(0x674), m590, 0.0f, 30, -1);
+            WarLionHit_unk(m590, fn_80219E6C(0x674), this);
             CollHit_unk hit;
             atn::Vector3 from(mPos);
-            atn::Vector3 to(mPos);
             from.y += 15.0f;
+            atn::Vector3 to(mPos);
             to.y -= 15.0f;
             if (lbl_8087EE98->fn_8004ECC0(&hit.mPos, &from, &to, 0x80000000, 0, 0) != 0) {
                 mPos.y = hit.mPos.y;
