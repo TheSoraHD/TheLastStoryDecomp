@@ -3389,6 +3389,11 @@ static inline bool IsTacBusy_unk(TacView* t) {
 // drawn with the colours of the effect under it, the order prompt window follows the state of the view;
 // `show` 0 hides the overlook windows, `keep` 0 also updates them (fn_803DBD44)
 // NONMATCHING: written from the asm
+// inferred: end frame of an animation (an inline: read before the frame)
+static inline float D2AEndOf_unk(const atn::D2A_Task* task) {
+    return task->mData.mEndFrame;
+}
+
 void GameUI::fn_803DAB4C(int show, int keep) {
     if (mDC8 != 0) {
         if (m10F4->IsFlag_unk(4)) {
@@ -3446,8 +3451,9 @@ void GameUI::fn_803DAB4C(int show, int keep) {
                         for (unsigned int i = 0; i < 32; i++) {
                             SkillEffect* e = lbl_8087F9E8->GetBullet_unk(i);
                             if (e->m08 != 0) {
-                                atn::Sphere s(e->m10, e->m5C * e->m28);
-                                float limit = 6.0f + s.mRadius;
+                                float radius = e->m5C * e->m28;
+                                atn::Sphere s(e->m10, radius);
+                                float limit = 6.0f + radius;
                                 float dist = (s.mCenter - pos).LengthSq_unk();
                                 if (e->m5C * e->m28 > 15.0f && dist < limit * limit && dist < bestDist &&
                                     (e->m04->mAC & 0x100000) != 0x100000) {
@@ -3460,7 +3466,10 @@ void GameUI::fn_803DAB4C(int show, int keep) {
                     atn::Vector2_unk uv0(0.0f, 0.0f);
                     atn::Vector2_unk uv1(1.0f, 1.0f);
                     if (best != 0) {
-                        HitInfo_unk* hit = best->GetHit_unk();
+                        HitInfo_unk* hit = best->m04;
+                        if (best->fn_8059A264()) {
+                            hit = best->GetOwnHit_unk();
+                        }
                         if (hit == 0 || (hit->mAC & 0x40) == 0x40) {
                             colored = false;
                         }
@@ -3530,7 +3539,7 @@ void GameUI::fn_803DAB4C(int show, int keep) {
                 break;
             case 3:
                 m2544->MeltTask();
-                if (m2544->mFrame >= m2544->mData.mEndFrame) {
+                if (m2544->GetFrame_unk() >= D2AEndOf_unk(m2544)) {
                     m2540 = 0;
                 }
                 break;
