@@ -90,10 +90,19 @@ int EffectManager::fn_80239D58(const void* owner, int group) {
 }
 
 // NONMATCHING: 97% - the original reloads the end of the array in the erase (ours reuses the loop test)
+// inferred: data and size of the entries, read through inlines (the end is reloaded every iteration;
+// names invented)
+static inline EffectEntry_unk* DataOf_unk(EffectEntry_unk* const& data) {
+    return data;
+}
+static inline unsigned int SizeOf_unk(const unsigned int& size) {
+    return size;
+}
+
 void EffectManager::fn_80239DAC(const void* owner, int group, int flag) {
     int found = 0;
     EffectEntry_unk* it = this->mEntries.mData;
-    while (it != this->mEntries.mData + this->mEntries.mSize) {
+    while (it != DataOf_unk(this->mEntries.mData) + SizeOf_unk(this->mEntries.mSize)) {
         if (it->mOwner == owner && (it->mGroup == group || group == -2)) {
             if (flag == 0) {
                 it = this->Erase_unk(it);
