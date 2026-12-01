@@ -879,13 +879,19 @@ void D2AMpMenuSetMessage::fn_804CBCD0() {
     }
 }
 
-// NONMATCHING: 99% - r28/r29 swapped (hoisted "col0030" and the text/layout)
+// inferred: as SetPaneValue2_unk on the layout of a D2A task (the layout is taken inside: register order
+// of the original in fn_804CC618)
+inline void SetTaskValue2_unk(MpD2A_unk* task, const char* name, int index, float value) {
+    atn::D2A_Layout_unk* layout = &task->mData.m10;
+    layout->fn_801FEDBC(fn_800DC6B4(name), index, value);
+}
+
 void D2AMpMenuSetMessage::fn_804CC618() {
     MpRect_unk unused1;
     MpMsgPoint_unk unused2[4];
     for (int i = 0; i < 24; i++) {
         m74[i]->SetText_unk("string0029(1)", (int)"");
-        SetPaneValue2_unk(&m74[i]->mData.m10, "col0030", 0, 255.0f);
+        SetTaskValue2_unk(m74[i], "col0030", 0, 255.0f);
         if (i <= 21) {
             const wchar_t* text = GetCharaName_unk(i);
             if (text != 0) {
