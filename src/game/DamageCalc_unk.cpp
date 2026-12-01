@@ -800,7 +800,11 @@ int fn_80040B44(DamageResult_unk* result, HitInfo_unk* data, CharaStatus* attack
     return result->mType;
 }
 
-// NONMATCHING: 99.5% - float registers of the probe end point (from + dir * length)
+// inferred: radius of a character, read through an inline (name invented; as game/RouteWalker_unk.cpp)
+static inline float RadiusOf_unk(const CharaTask* c) {
+    return c->m5B0;
+}
+
 int fn_800413EC(int kind, CharaTask* chara, CharaTask* target) {
     int result = 0;
     unsigned int size = chara->m5C->m11C;
@@ -833,7 +837,7 @@ int fn_800413EC(int kind, CharaTask* chara, CharaTask* target) {
         PSVECNormalize(&dir, &dir);
         atn::Vector3 from = target->mPos;
         from.y += 10.0f;
-        atn::Vector3 to = from + dir * (8.0f + target->m5B0);
+        atn::Vector3 to = from + dir * (8.0f + RadiusOf_unk(target));
         ColliManager_unk* world = lbl_8087EE98;
         if (world->fn_8004ED34(0, &from, &to, target->fn_80179D44() | 0x80000000, 0, 0)) {
             blocked = chara->fn_80156120(target);
