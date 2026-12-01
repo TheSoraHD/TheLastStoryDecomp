@@ -32,7 +32,7 @@ extern "C" double sin(double x);
 extern "C" double cos(double x);
 extern "C" void PSMTXRotAxisRad(Mtx m, const atn::Vector3* axis, float rad);
 extern "C" void fn_8006C7FC();
-extern "C" void fn_8006C858(atn::DrawHelper* self); // inferred: releases the queued commands
+extern "C" void fn_8006C858(); // inferred: destroys the font manager (atn/Font_unk.cpp)
 extern "C" unsigned long strlen(const char* s);
 extern "C" unsigned long wcslen(const wchar_t* s);
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
@@ -95,7 +95,7 @@ void DrawHelper::fn_8005DD60() {
 }
 
 DrawHelper::~DrawHelper() {
-    fn_8006C858(this);
+    fn_8006C858();
 }
 
 
