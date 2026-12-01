@@ -491,8 +491,8 @@ extern "C" __declspec(noinline) inline int fn_804D5F40(PPPlayerArray_unk* player
 extern "C" __declspec(noinline) inline PPPlayer_unk* fn_804D5F48(PPPlayerArray_unk* players, int index) {
     return &(*players)[index];
 }
-extern "C" __declspec(noinline) inline int fn_804D6348(atn::net::Manager* net) {
-    return net->mC215;
+__declspec(noinline) inline int atn::net::Manager::fn_804D6348() {
+    return this->mC215;
 }
 
 // --- MP::Manager2::vf10 (fn_804D25D0) and the weak copies of its inline accessors -----------------
@@ -700,8 +700,8 @@ extern "C" __declspec(noinline) inline MP::D2AMpMenuCockpit* fn_804D16D4() {
 extern "C" __declspec(noinline) inline MP::D2ACommonDialog* fn_804D16DC() {
     return MP::D2ACommonDialog::sInstance;
 }
-extern "C" __declspec(noinline) inline atn::net::NetThread_unk* fn_804D16E4(atn::net::Manager* net) {
-    return &net->mThread;
+__declspec(noinline) inline atn::net::NetThread_unk* atn::net::Manager::fn_804D16E4() {
+    return &this->mThread;
 }
 extern "C" __declspec(noinline) inline ErrorManager* fn_804D16F0() {
     return lbl_8087F420;
@@ -722,11 +722,11 @@ extern "C" __declspec(noinline) inline void fn_804D5F58(CharaTask* chara, int on
 extern "C" __declspec(noinline) inline void fn_804D5F68(PPManager2_unk* mgr) {
     mgr->m99B8--;
 }
-extern "C" __declspec(noinline) inline int fn_804D5F7C(atn::net::Manager* net) {
-    return net->mState >= 8;
+__declspec(noinline) inline int atn::net::Manager::fn_804D5F7C() {
+    return this->mState >= 8;
 }
-extern "C" __declspec(noinline) inline int fn_804D5F98(atn::net::Manager* net) {
-    return net->mState;
+__declspec(noinline) inline int atn::net::Manager::fn_804D5F98() {
+    return this->mState;
 }
 extern "C" __declspec(noinline) inline int fn_804D5FA0(atn::net::NetRanking_unk* ranking) {
     return ranking->mState;
@@ -752,11 +752,11 @@ extern "C" __declspec(noinline) inline MP::D2AMpMenuResult* fn_804D5FD0() {
 extern "C" __declspec(noinline) inline MP::D2AMpMenuSetRule* fn_804D5FD8() {
     return MP::D2AMpMenuSetRule::sInstance;
 }
-extern "C" __declspec(noinline) inline int fn_804D5FE0(atn::net::Manager* net) {
-    return net->mBECC;
+__declspec(noinline) inline int atn::net::Manager::fn_804D5FE0() {
+    return this->mBECC;
 }
-extern "C" __declspec(noinline) inline void fn_804D5FEC(atn::net::Manager* net) {
-    net->mErrors.clear();
+__declspec(noinline) inline void atn::net::Manager::fn_804D5FEC() {
+    this->mErrors.clear();
 }
 extern "C" __declspec(noinline) inline bool fn_804D5FFC(MP::D2ACommonDialog* dialog) {
     return dialog->m4C == 0;
@@ -767,8 +767,8 @@ extern "C" __declspec(noinline) inline void fn_804D600C(PPManager2_unk* mgr, int
 extern "C" __declspec(noinline) inline void fn_804D6014(MP::D2AMpMenu* menu) {
     menu->mD8 = 1;
 }
-extern "C" __declspec(noinline) inline MpFriendList_unk* fn_804D6024(atn::net::Manager* net) {
-    return &net->mFriendList;
+__declspec(noinline) inline MpFriendList_unk* atn::net::Manager::fn_804D6024() {
+    return &this->mFriendList;
 }
 extern "C" __declspec(noinline) inline void* fn_804D6020(MpFriendList_unk* list) {
     return list;
@@ -820,50 +820,50 @@ extern "C" __declspec(noinline) inline int fn_804D6144(MP::D2AMpMenu* menu) {
 extern "C" __declspec(noinline) inline bool fn_804D614C(MP::D2AMpMenu* menu) {
     return menu->mBC == 20;
 }
-extern "C" __declspec(noinline) inline void fn_804D6160(atn::net::Manager* net, int value) {
-    net->m0C = value;
+__declspec(noinline) inline void atn::net::Manager::fn_804D6160(int value) {
+    this->m0C = value;
 }
-extern "C" __declspec(noinline) inline bool fn_804D6168(atn::net::Manager* net) {
+__declspec(noinline) inline bool atn::net::Manager::fn_804D6168() {
     bool result = false;
-    if (net->mFlags.mB6 == 1 && net->mFlags.mB7 == 1) {
+    if (this->mFlags.mB6 == 1 && this->mFlags.mB7 == 1) {
         result = true;
     }
     return result;
 }
-extern "C" __declspec(noinline) inline unsigned int fn_804D6190(atn::net::Manager* net) {
-    return net->m90;
+__declspec(noinline) inline unsigned int atn::net::Manager::fn_804D6190() {
+    return this->m90;
 }
-extern "C" __declspec(noinline) inline unsigned char fn_804D6198(atn::net::Manager* net) {
-    if (net->mC215 == 0) {
-        return net->mFlags.mB12 ? 0 : DWC_GetMyAID();
+__declspec(noinline) inline unsigned char atn::net::Manager::fn_804D6198() {
+    if (this->mC215 == 0) {
+        return this->mFlags.mB12 ? 0 : DWC_GetMyAID();
     } else {
-        return net->mFlags.mB12 ? 0 : fn_806A8E40();
+        return this->mFlags.mB12 ? 0 : fn_806A8E40();
     }
 }
-extern "C" __declspec(noinline) inline int fn_804D6200(atn::net::Manager* net) {
-    return net->m264;
+__declspec(noinline) inline int atn::net::Manager::fn_804D6200() {
+    return this->m264;
 }
 extern "C" __declspec(noinline) inline void fn_804D6208(PPManager2_unk* mgr, int value) {
     mgr->m5B0 = value;
 }
-extern "C" __declspec(noinline) inline int fn_804D6210(atn::net::Manager* net) {
-    return net->m25C;
+__declspec(noinline) inline int atn::net::Manager::fn_804D6210() {
+    return this->m25C;
 }
 extern "C" __declspec(noinline) inline int fn_804D6218(atn::net::NetThread_unk* thread) {
     return thread->mCmd;
 }
-extern "C" __declspec(noinline) inline int fn_804D6220(atn::net::Manager* net) {
-    return net->mC0;
+__declspec(noinline) inline int atn::net::Manager::fn_804D6220() {
+    return this->mC0;
 }
-extern "C" __declspec(noinline) inline unsigned char fn_804D6228(atn::net::Manager* net) {
-    if (net->mC215 == 0) {
-        return net->mFlags.mB12 ? 0 : (unsigned char)fn_806B1250();
+__declspec(noinline) inline unsigned char atn::net::Manager::fn_804D6228() {
+    if (this->mC215 == 0) {
+        return this->mFlags.mB12 ? 0 : (unsigned char)fn_806B1250();
     } else {
         return 0;
     }
 }
-extern "C" __declspec(noinline) inline int fn_804D6278(const atn::net::Manager* net, unsigned char aid) {
-    return aid == net->GetServerAid_unk();
+__declspec(noinline) inline int atn::net::Manager::fn_804D6278(unsigned char aid) const {
+    return aid == this->GetServerAid_unk();
 }
 extern "C" __declspec(noinline) inline bool fn_804D62E4(MP::D2AMpMenuLobby* lobby) {
     return lobby->mD88 == 8;
@@ -873,17 +873,17 @@ extern "C" __declspec(noinline) inline void fn_804D62F8(MP::D2AMpMenuLobby* lobb
 }
 extern "C" int DWC_GetNumConnectionHost();
 extern "C" int fn_806A8E70();
-extern "C" __declspec(noinline) inline int fn_804D6300(atn::net::Manager* net) {
-    if (net->mC215 == 0) {
-        return net->mFlags.mB12 ? 1 : DWC_GetNumConnectionHost();
+__declspec(noinline) inline int atn::net::Manager::fn_804D6300() {
+    if (this->mC215 == 0) {
+        return this->mFlags.mB12 ? 1 : DWC_GetNumConnectionHost();
     } else {
-        return net->mFlags.mB12 ? 1 : fn_806A8E70();
+        return this->mFlags.mB12 ? 1 : fn_806A8E70();
     }
 }
 extern "C" __declspec(noinline) inline int fn_804D6354(MP::D2AMpMenuLobby* lobby) {
     return lobby->mD88;
 }
-extern "C" __declspec(noinline) inline int fn_804D635C(atn::net::Manager* net) {
+__declspec(noinline) inline int atn::net::Manager::fn_804D635C() {
     return 0;
 }
 extern "C" __declspec(noinline) inline int fn_804D6364(MP::D2AMpMenuSetRule* rule) {
@@ -1393,7 +1393,7 @@ void MP::Manager2::vf10() {
     mgr->fn_804F5FCC();
     fn_804D1694()->fn_805092FC();
     fn_804D6680()->fn_8050C2F4();
-    if (fn_804D5F7C(fn_804D1694()) == 1) {
+    if ((fn_804D1694())->fn_804D5F7C() == 1) {
         if (mgr->m9978 == 0 && fn_804DC684(fn_800F7F90()) == 1) {
             mgr->m9978 = 1;
         }
@@ -1403,7 +1403,7 @@ void MP::Manager2::vf10() {
     } else {
         mgr->m9978 = 0;
     }
-    if (fn_804D5F98(fn_804D1694()) == 3 || fn_804D5FA0(fn_804D6680()) == 2) {
+    if ((fn_804D1694())->fn_804D5F98() == 3 || fn_804D5FA0(fn_804D6680()) == 2) {
         if (mgr->mStateVar.fn_804D5FA8() != -1 && mgr->mStateVar.fn_804D5FA8() != 43 &&
             mgr->mStateVar.fn_804D5FA8() != -2 && mgr->mStateVar.fn_804D5FA8() != -3) {
             mgr->fn_804FB470(-2, 22);
@@ -1457,18 +1457,18 @@ void MP::Manager2::vf10() {
                 fn_804CF190(fn_804D5FD8());
             }
         }
-        if (fn_804D16E4(fn_804D1694()) != 0) {
-            fn_804D16E4(fn_804D1694())->fn_8050CF90();
-            while (fn_804D24A8(fn_804D16E4(fn_804D1694())) == 0) {
+        if ((fn_804D1694())->fn_804D16E4() != 0) {
+            (fn_804D1694())->fn_804D16E4()->fn_8050CF90();
+            while (fn_804D24A8((fn_804D1694())->fn_804D16E4()) == 0) {
                 OSSleepTicks((long long)100 * (*(unsigned int*)0x800000F8 / 4 / 1000));
             }
         }
         mgr->mStateVar.fn_804D169C(-1);
         int mode = 1;
-        if (fn_804D5FE0(fn_804D1694()) == 3) {
+        if ((fn_804D1694())->fn_804D5FE0() == 3) {
             mode = 3;
         }
-        fn_804D5FEC(fn_804D1694());
+        (fn_804D1694())->fn_804D5FEC();
         fn_804D1694()->fn_80509F08();
         mgr->fn_804DBD08(mode);
         if (reset == 0 && (mgr->m9758 != 22 || mgr->m9750 == 0xA1 || mgr->m9750 == 0xA2)) {
@@ -1505,7 +1505,7 @@ void MP::Manager2::vf10() {
         mgr->fn_804FB674();
         break;
     case -2:
-        if (fn_804D24A8(fn_804D16E4(fn_804D1694())) == 1) {
+        if (fn_804D24A8((fn_804D1694())->fn_804D16E4()) == 1) {
             mgr->mStateVar.fn_804D169C(7);
             mgr->m9758 = -1;
             if (mgr->m9750 == 0x8B) {
@@ -1520,12 +1520,12 @@ void MP::Manager2::vf10() {
     case 0:
         mgr->mSaveLoad = MP::SaveLoad::fn_805020FC(mgr);
         mgr->mSaveLoad->fn_80502708();
-        fn_804F7EC8(fn_804D6020(fn_804D6024(fn_804D1694())), 0x9F0);
+        fn_804F7EC8(fn_804D6020((fn_804D1694())->fn_804D6024()), 0x9F0);
         fn_804D602C(mgr, 1);
         break;
     case 1:
         if (fn_804F7F18() == 0) {
-            if ((fn_804D6024(fn_804D1694()))->fn_8050EB2C() != 0) {
+            if (((fn_804D1694())->fn_804D6024())->fn_8050EB2C() != 0) {
                 if (fn_804D16F0() != 0) {
                     fn_804D16F0()->fn_80364E7C(12);
                 }
@@ -1587,16 +1587,16 @@ void MP::Manager2::vf10() {
         mgr->m99C0.mFuncs[5] = (void*)fn_804F7EF0;
         mgr->m99C0.mFuncs[6] = (void*)fn_804F7F18;
         mgr->m99C0.mFuncs[7] = (void*)fn_804F7F34;
-        fn_804D16E4(fn_804D1694())->Request(1, &mgr->m99C0);
+        (fn_804D1694())->fn_804D16E4()->Request(1, &mgr->m99C0);
         mgr->mStateVar.fn_804D169C(4);
         break;
     case 4:
         (ResMgr_unk())->fn_8046ECDC(0);
-        if (fn_804D24A8(fn_804D16E4(fn_804D1694())) == 1) {
+        if (fn_804D24A8((fn_804D1694())->fn_804D16E4()) == 1) {
             mgr->mStateVar.fn_804D169C(5);
             fn_804D603C(mgr, 0);
             fn_804D600C(mgr, 0);
-            MpFriendList_unk* list = fn_804D6024(fn_804D1694());
+            MpFriendList_unk* list = (fn_804D1694())->fn_804D6024();
             fn_804D6050(list, ((int*)fn_804D6048(list))[2]);
             fn_804D6058(mgr);
         }
@@ -1622,7 +1622,7 @@ void MP::Manager2::vf10() {
             mgr->m2B68.fn_80473F88();
             mgr->m2B50.fn_80473F88();
             mgr->mStateVar.fn_804D169C(7);
-            if (wcslen(fn_804D60E4(fn_804D6024(fn_804D1694()))) != 0) {
+            if (wcslen(fn_804D60E4((fn_804D1694())->fn_804D6024())) != 0) {
                 fn_804D16CC()->fn_804AF520(2);
             } else {
                 fn_804D16CC()->fn_804AF520(5);
@@ -1637,8 +1637,8 @@ void MP::Manager2::vf10() {
                 ((GameSaveData_unk*)fn_804D6108(mgr->mSaveLoad))->fn_803BE590();
             }
             if (mgr->m99C0.m00 != 0) {
-                (fn_804D6024(fn_804D1694()))->fn_8050EAE8();
-                fn_804F7EF0(fn_804D6020(fn_804D6024(fn_804D1694())), 0x9F0);
+                ((fn_804D1694())->fn_804D6024())->fn_8050EAE8();
+                fn_804F7EF0(fn_804D6020((fn_804D1694())->fn_804D6024()), 0x9F0);
             }
             if (GameBgm::GetInstance_unk() != 0) {
                 GameBgm::GetInstance_unk()->fn_8037D4C0(0x548, 0, 1, 0, 0.7f);
@@ -1661,21 +1661,21 @@ void MP::Manager2::vf10() {
         mgr->m976C = 0;
         break;
     case 9:
-        if (fn_804D5F7C(fn_804D1694()) && mgr->m2B58.fn_80473F50() == 0 && mgr->m2B60.fn_80473F50() == 0) {
+        if ((fn_804D1694())->fn_804D5F7C() && mgr->m2B58.fn_80473F50() == 0 && mgr->m2B60.fn_80473F50() == 0) {
             mgr->mStateVar.fn_804D169C(10);
             mgr->m53C = 0;
-            fn_804D6160(fn_804D1694(), 0);
+            (fn_804D1694())->fn_804D6160(0);
             fn_804D16CC()->fn_804AF520(9);
         }
         break;
     case 10:
         mgr->m53C = 0;
-        fn_804D6160(fn_804D1694(), 1);
+        (fn_804D1694())->fn_804D6160(1);
         fn_804D1694()->fn_8050A634(0);
         break;
     case 11: {
         mgr->m53C = 0;
-        fn_804D6160(fn_804D1694(), 1);
+        (fn_804D1694())->fn_804D6160(1);
         fn_804D1694()->fn_8050A634(0);
         for (int i = 0; i < 3;) {
             mgr->m9A74[i++] = 0;
@@ -1690,21 +1690,21 @@ void MP::Manager2::vf10() {
             mgr->m9A34[i] = -1;
         }
         bool joined = false;
-        if (fn_804D6168(fn_804D1694())) {
+        if ((fn_804D1694())->fn_804D6168()) {
             joined = 1;
-        } else if (fn_804D6190(fn_804D1694()) == 1 && fn_804D6198(fn_804D1694()) == 0) {
+        } else if ((fn_804D1694())->fn_804D6190() == 1 && (fn_804D1694())->fn_804D6198() == 0) {
             joined = 1;
-            fn_804D16E4(fn_804D1694())->fn_8050CF90();
+            (fn_804D1694())->fn_804D16E4()->fn_8050CF90();
         }
         int friendRoom = 0;
         if (joined == 1) {
             joined = 0;
-            mgr->mPlayers.resize(fn_804D6200(fn_804D1694()));
+            mgr->mPlayers.resize((fn_804D1694())->fn_804D6200());
             mgr->fn_804DF310();
             mgr->fn_804FB668();
             fn_804D6208(mgr, 0);
             joined = 1;
-            unsigned char aid = fn_804D6198(fn_804D1694());
+            unsigned char aid = (fn_804D1694())->fn_804D6198();
             if (aid >= (unsigned int)fn_804D5F40(&mgr->mPlayers)) {
                 mgr->fn_804FB470(0x9E, 9);
             } else {
@@ -1715,9 +1715,9 @@ void MP::Manager2::vf10() {
                 mgr->mStateVar.fn_804D169C(12);
                 fn_800F7F90()->m9979 = 0xFF;
                 mgr->m544 = 0;
-                if (fn_804D6210(fn_804D1694()) == 1) {
+                if ((fn_804D1694())->fn_804D6210() == 1) {
                     mgr->fn_804DC358();
-                    if (fn_804D6190(fn_804D1694()) == 1) {
+                    if ((fn_804D1694())->fn_804D6190() == 1) {
                         fn_804D1694()->fn_8050BDC4();
                     }
                     fn_804D16CC()->fn_804AF520(13);
@@ -1727,12 +1727,12 @@ void MP::Manager2::vf10() {
                 mgr->mFrame = 0;
             }
         } else if (--mgr->m99EC <= 0) {
-            if ((fn_804D6218(fn_804D16E4(fn_804D1694())) == 8 || fn_804D24A8(fn_804D16E4(fn_804D1694())) == 1) &&
-                fn_800A555C(GetPad_unk(), 0, 5) != 0 && fn_804D6220(fn_804D1694()) == 0) {
-                if (fn_804D6210(fn_804D1694()) == 1) {
+            if ((fn_804D6218((fn_804D1694())->fn_804D16E4()) == 8 || fn_804D24A8((fn_804D1694())->fn_804D16E4()) == 1) &&
+                fn_800A555C(GetPad_unk(), 0, 5) != 0 && (fn_804D1694())->fn_804D6220() == 0) {
+                if ((fn_804D1694())->fn_804D6210() == 1) {
                     (fn_800F7F90())->fn_804DC450(0);
                 }
-                fn_804D16E4(fn_804D1694())->fn_8050CF90();
+                (fn_804D1694())->fn_804D16E4()->fn_8050CF90();
                 if ((fn_800F7F90())->fn_804EAA50() == 1) {
                     friendRoom = 1;
                 } else {
@@ -1745,7 +1745,7 @@ void MP::Manager2::vf10() {
                 joined = 1;
             }
         }
-        if (joined != 0 && fn_804D6210(fn_804D1694()) == 1) {
+        if (joined != 0 && (fn_804D1694())->fn_804D6210() == 1) {
             if (friendRoom != 0) {
                 fn_804D5FB8()->fn_804BA350(1);
             } else {
@@ -1760,19 +1760,19 @@ void MP::Manager2::vf10() {
             if (mgr->m548 != mgr->mMode) {
                 mgr->fn_804DC358();
             }
-            if (fn_804D6210(fn_804D1694()) == 1) {
-                unsigned char server = fn_804D6228(fn_804D1694());
-                if (fn_800F7F90()->m9979 != 0xFF && fn_804D6190(fn_804D1694()) == 0) {
-                    if (server != mgr->m9979 || fn_804D6278(fn_804D1694(), own->mAid) == 1) {
+            if ((fn_804D1694())->fn_804D6210() == 1) {
+                unsigned char server = (fn_804D1694())->fn_804D6228();
+                if (fn_800F7F90()->m9979 != 0xFF && (fn_804D1694())->fn_804D6190() == 0) {
+                    if (server != mgr->m9979 || (fn_804D1694())->fn_804D6278(own->mAid) == 1) {
                         mgr->fn_804FB470(0xA0, 9);
                         break;
                     }
                 }
                 mgr->m9979 = server;
             }
-            if (mgr->mFrame % mgr->m5D0 == 1 || fn_804D5F98(fn_804D1694()) == 13) {
+            if (mgr->mFrame % mgr->m5D0 == 1 || (fn_804D1694())->fn_804D5F98() == 13) {
                 if (own != 0) {
-                    if (fn_804D6278(fn_804D1694(), own->mAid) == 1) {
+                    if ((fn_804D1694())->fn_804D6278(own->mAid) == 1) {
                         mgr->fn_804D824C(own, 2);
                     } else {
                         mgr->fn_804FAA7C(0, own);
@@ -1780,13 +1780,13 @@ void MP::Manager2::vf10() {
                 }
                 for (unsigned int i = 0; i < fn_804D5F40(&mgr->mPlayers); i++) {
                     PPPlayer_unk* player = fn_804D5F48(&mgr->mPlayers, i);
-                    if (player->mFlags.mActive && fn_804D6278(fn_804D1694(), player->mAid)) {
+                    if (player->mFlags.mActive && (fn_804D1694())->fn_804D6278(player->mAid)) {
                         mgr->m59C = player->mAid;
                         break;
                     }
                 }
             }
-            if (fn_804D5F98(fn_804D1694()) == 13) {
+            if ((fn_804D1694())->fn_804D5F98() == 13) {
                 if (fn_804D5FC0() != 0) {
                     if (fn_804D62E4(fn_804D5FC0())) {
                         mgr->mStateVar.fn_804D169C(14);
@@ -1796,11 +1796,11 @@ void MP::Manager2::vf10() {
                     }
                     fn_804D62F8(fn_804D5FC0(), 1);
                 }
-            } else if (fn_804D6278(fn_804D1694(), own->mAid) == 1) {
-                int hosts = fn_804D6300(fn_804D1694());
+            } else if ((fn_804D1694())->fn_804D6278(own->mAid) == 1) {
+                int hosts = (fn_804D1694())->fn_804D6300();
                 if (hosts != mgr->m504) {
                     if (hosts <= 1) {
-                        if (fn_804D6348(fn_804D1694()) == 0 && fn_804D5FC0() != 0 && fn_804D6354(fn_804D5FC0()) >= 7) {
+                        if ((fn_804D1694())->fn_804D6348() == 0 && fn_804D5FC0() != 0 && fn_804D6354(fn_804D5FC0()) >= 7) {
                             mgr->fn_804FB470(0x9E, 9);
                         }
                         mgr->m508 = -1;
@@ -1809,7 +1809,7 @@ void MP::Manager2::vf10() {
                         mgr->m50A = 0;
                         mgr->fn_804FC0D4(0);
                     }
-                    if (fn_804D6190(fn_804D1694()) == 1) {
+                    if ((fn_804D1694())->fn_804D6190() == 1) {
                         mgr->fn_804DC450(1);
                     }
                     mgr->m504 = hosts;
@@ -1818,28 +1818,28 @@ void MP::Manager2::vf10() {
             if (fn_804D5FC0() != 0 && mgr->m508 != -1) {
                 fn_804D5FC0()->fn_804C2268(mgr->m508 / 30);
             }
-            if (fn_804D635C(fn_804D1694()) == 0 && ((fn_804D5FC0() != 0 && fn_804D5FC0()->fn_804C2F9C() != 0) ||
+            if ((fn_804D1694())->fn_804D635C() == 0 && ((fn_804D5FC0() != 0 && fn_804D5FC0()->fn_804C2F9C() != 0) ||
                                                     (unsigned short)mgr->m508 <= 899)) {
                 mgr->m53C = 1;
             } else {
                 mgr->m53C = 0;
             }
-            if (fn_804D6278(fn_804D1694(), own->mAid) == 1 && fn_804D6210(fn_804D1694()) == 1) {
+            if ((fn_804D1694())->fn_804D6278(own->mAid) == 1 && (fn_804D1694())->fn_804D6210() == 1) {
                 int lobby = fn_804D5FC0() != 0 ? fn_804D6354(fn_804D5FC0()) : 0;
-                if (lobby != 8 && lobby != 9 && fn_804D6190(fn_804D1694()) == 1) {
+                if (lobby != 8 && lobby != 9 && (fn_804D1694())->fn_804D6190() == 1) {
                     mgr->fn_804DC374(mgr->m53C == 1 ? 5 : 1);
                 }
             }
             if (mgr->m53C != 0) {
-                fn_804D6160(fn_804D1694(), mgr->m53C);
+                (fn_804D1694())->fn_804D6160(mgr->m53C);
                 fn_804D1694()->fn_8050A634(mgr->m53C);
             } else {
-                fn_804D6160(fn_804D1694(), 1);
+                (fn_804D1694())->fn_804D6160(1);
                 fn_804D1694()->fn_8050A634(0);
             }
             if (mgr->m508 > 0) {
                 lbl_8087F614 = 1;
-                if ((fn_800F7F90())->fn_804EB1AC() == 1 && fn_804D635C(fn_804D1694()) == 0) {
+                if ((fn_800F7F90())->fn_804EB1AC() == 1 && (fn_804D1694())->fn_804D635C() == 0) {
                     if (mgr->m50A > 0) {
                         mgr->m50A--;
                     } else {
@@ -1916,8 +1916,8 @@ void MP::Manager2::vf10() {
         mgr->fn_804DA2D0(1);
         mgr->fn_804E9360();
         if (mgr->m9A74[2] == 1) {
-            unsigned char aid = fn_804D6198(fn_804D1694());
-            if (fn_804D6278(fn_804D1694(), aid)) {
+            unsigned char aid = (fn_804D1694())->fn_804D6198();
+            if ((fn_804D1694())->fn_804D6278(aid)) {
                 fn_804D6384(mgr, 300);
                 mgr->fn_804E679C();
             }
@@ -2036,11 +2036,11 @@ void MP::Manager2::vf10() {
         }
         if (mgr->fn_804EB5D8()) {
             PPPlayer_unk* own = mgr->fn_804EB870();
-            if (fn_804D6278(fn_804D1694(), own->mAid) == 0) {
+            if ((fn_804D1694())->fn_804D6278(own->mAid) == 0) {
                 fn_804D1694();
-                fn_804AE3BC()->fn_8050E094(fn_804D6228(fn_804D1694()), 0x1044, 0, 1);
+                fn_804AE3BC()->fn_8050E094((fn_804D1694())->fn_804D6228(), 0x1044, 0, 1);
                 fn_804D1694();
-                fn_804AE3BC()->fn_8050DDDC(fn_804D6228(fn_804D1694()), 1);
+                fn_804AE3BC()->fn_8050DDDC((fn_804D1694())->fn_804D6228(), 1);
             }
             fn_804D6384(mgr, 900);
             mgr->mStateVar.fn_804D169C(27);
@@ -2055,7 +2055,7 @@ void MP::Manager2::vf10() {
             break;
         }
         PPPlayer_unk* own = mgr->fn_804EB870();
-        if (fn_804D6278(fn_804D1694(), own->mAid) == 1) {
+        if ((fn_804D1694())->fn_804D6278(own->mAid) == 1) {
             int ready = 0;
             int count = 0;
             for (unsigned int i = 0; i < fn_804D5F40(&mgr->mPlayers); i++) {
@@ -2103,9 +2103,9 @@ void MP::Manager2::vf10() {
         mgr->m534 = 0;
         mgr->mStateVar.fn_804D169C(30);
         mgr->m544 = mgr->mMode;
-        (fn_804D6024(fn_804D1694()))->fn_8050F8C4(1);
-        (fn_804D6024(fn_804D1694()))->fn_8050EAE8();
-        fn_804F7EF0(fn_804D6020(fn_804D6024(fn_804D1694())), 0x9F0);
+        ((fn_804D1694())->fn_804D6024())->fn_8050F8C4(1);
+        ((fn_804D1694())->fn_804D6024())->fn_8050EAE8();
+        fn_804F7EF0(fn_804D6020((fn_804D1694())->fn_804D6024()), 0x9F0);
         fn_804D00B8(0xFB, 2);
         mgr->fn_804E9C64();
         PPPlayer_unk* own = mgr->fn_804EB870();
@@ -2209,12 +2209,12 @@ void MP::Manager2::vf10() {
         mgr->m5AC = 0;
         mgr->m9A77 = 0;
         mgr->fn_804E9360();
-        if (fn_804D6278(fn_804D1694(), own->mAid) != 1) {
+        if ((fn_804D1694())->fn_804D6278(own->mAid) != 1) {
             PPNetMsg_unk<unsigned char> msg(0x1046);
             unsigned char* data = msg.GetData_unk();
             data[0] = fn_804D64B4(own);
             fn_804D1694();
-            fn_804AE3BC()->fn_8050E094(fn_804D6228(fn_804D1694()), 0x1046, data, 1);
+            fn_804AE3BC()->fn_8050E094((fn_804D1694())->fn_804D6228(), 0x1046, data, 1);
             (fn_800F7F90())->fn_804F5A98(own->mAid, 150, data[0]);
             mgr->m9A78 = fn_804CF194();
             mgr->m9A80 = data[0];
@@ -2224,7 +2224,7 @@ void MP::Manager2::vf10() {
     case 30: {
         mgr->fn_804E9360();
         PPPlayer_unk* own = mgr->fn_804EB870();
-        if (mgr->m9A77 == 0 && own != 0 && fn_804D6278(fn_804D1694(), own->mAid) != 1) {
+        if (mgr->m9A77 == 0 && own != 0 && (fn_804D1694())->fn_804D6278(own->mAid) != 1) {
             int result = (fn_800F7F90())->fn_804F5E38(mgr->m9A80);
             if ((unsigned int)(result + 2) <= 1) {
                 (fn_800F7F90())->fn_804F5C9C(mgr->m9A80);
@@ -2274,11 +2274,11 @@ void MP::Manager2::vf10() {
                     }
                 }
                 if (count == ready) {
-                    if (fn_804D6278(fn_804D1694(), own->mAid) != 1) {
+                    if ((fn_804D1694())->fn_804D6278(own->mAid) != 1) {
                         fn_804D1694();
-                        fn_804AE3BC()->fn_8050E094(fn_804D6228(fn_804D1694()), 0x1042, 0, 1);
+                        fn_804AE3BC()->fn_8050E094((fn_804D1694())->fn_804D6228(), 0x1042, 0, 1);
                         fn_804D1694();
-                        fn_804AE3BC()->fn_8050DDDC(fn_804D6228(fn_804D1694()), 1);
+                        fn_804AE3BC()->fn_8050DDDC((fn_804D1694())->fn_804D6228(), 1);
                     }
                     fn_804D600C(mgr, 2);
                     fn_804D6384(mgr, 300);
@@ -2288,7 +2288,7 @@ void MP::Manager2::vf10() {
         case 2:
             if (fn_804D6390(mgr) == 1) {
                 fn_804D600C(mgr, 3);
-            } else if (fn_804D6278(fn_804D1694(), own->mAid) == 1) {
+            } else if ((fn_804D1694())->fn_804D6278(own->mAid) == 1) {
                 int ready = 0;
                 int count = 0;
                 for (unsigned int i = 0; i < fn_804D5F40(&mgr->mPlayers); i++) {
@@ -2321,7 +2321,7 @@ void MP::Manager2::vf10() {
             }
             break;
         case 3:
-            (fn_804D6024(fn_804D1694()))->fn_8050F8C4(0);
+            ((fn_804D1694())->fn_804D6024())->fn_8050F8C4(0);
             mgr->m997C = 0;
             mgr->m9980 = 0;
             if ((unsigned int)mgr->mMode <= 1) {
@@ -2349,8 +2349,8 @@ void MP::Manager2::vf10() {
                     if (mgr->m997C == 1) {
                         mgr->fn_804E448C();
                     } else {
-                        (fn_804D6024(fn_804D1694()))->fn_8050EAE8();
-                        fn_804F7EF0(fn_804D6020(fn_804D6024(fn_804D1694())), 0x9F0);
+                        ((fn_804D1694())->fn_804D6024())->fn_8050EAE8();
+                        fn_804F7EF0(fn_804D6020((fn_804D1694())->fn_804D6024()), 0x9F0);
                     }
                     if (GameBgm::GetInstance_unk() != 0) {
                         if (mgr->m2B80.m04 == 0 || mgr->m2B80.m04 == 3) {
@@ -2500,7 +2500,7 @@ void MP::Manager2::vf10() {
                         (fn_804D5F48(&mgr->mPlayers, i))->fn_804D1F6C();
                     }
                     fn_804D5F48(&mgr->mPlayers, i)->mFlags.m10 = 2;
-                    if (fn_804D63D0(mgr) == 1 && fn_804D6210(fn_804D1694()) == 0) {
+                    if (fn_804D63D0(mgr) == 1 && (fn_804D1694())->fn_804D6210() == 0) {
                         fn_804D5F48(&mgr->mPlayers, i)->mFlags.m22 = 0;
                     }
                 }
@@ -2540,7 +2540,7 @@ void MP::Manager2::vf10() {
         break;
     case 35:
         if (fn_804D6680()->fn_8050C840(3) == 1) {
-            MpFriendList_unk* list = fn_804D6024(fn_804D1694());
+            MpFriendList_unk* list = (fn_804D1694())->fn_804D6024();
             void* data = fn_804D6048(list);
             wchar_t* name = fn_804D60E4(list);
             fn_804D6680()->fn_8050CCD0(0, ((int*)data)[2], name, 0x20);
@@ -5512,7 +5512,7 @@ void PPManager2_unk::fn_804E7AC0() {
             continue;
         }
         PPPlayer_unk* player = this->fn_804D5F0C(i);
-        if (!player->mFlags.mActive || (player->mAid & 0xF) != fn_804D6198(fn_804D1694())) {
+        if (!player->mFlags.mActive || (player->mAid & 0xF) != (fn_804D1694())->fn_804D6198()) {
             continue;
         }
         CharaTask* chara = player->mRef.mChara;
@@ -7035,7 +7035,7 @@ extern "C" int fn_804EE040(unsigned int aid, void* data, unsigned int size) {
         if ((unsigned char)type == 0) {
             break;
         }
-        if (fn_804D6348(fn_804D1694()) == 0 && (unsigned char)type != 8 && (unsigned char)type != 0x40 &&
+        if ((fn_804D1694())->fn_804D6348() == 0 && (unsigned char)type != 8 && (unsigned char)type != 0x40 &&
             (unsigned char)type != 10 && (unsigned char)type != 0x1E) {
             fn_804D1694();
             if ((unsigned int)fn_804AE3BC()->fn_8050E598(aid, header) == 1) {

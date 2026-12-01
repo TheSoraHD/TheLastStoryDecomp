@@ -276,6 +276,24 @@ struct NetSendBuffer_unk {
 
 class Manager {
 public:
+    int fn_804D6348();
+    atn::net::NetThread_unk* fn_804D16E4();
+    int fn_804D5F7C();
+    int fn_804D5F98();
+    int fn_804D5FE0();
+    void fn_804D5FEC();
+    MpFriendList_unk* fn_804D6024();
+    void fn_804D6160(int);
+    bool fn_804D6168();
+    unsigned int fn_804D6190();
+    unsigned char fn_804D6198();
+    int fn_804D6200();
+    int fn_804D6210();
+    int fn_804D6220();
+    unsigned char fn_804D6228();
+    int fn_804D6278(unsigned char) const;
+    int fn_804D6300();
+    int fn_804D635C();
     Manager();
     virtual ~Manager();
     virtual int vf0C(); // inferred: shuts the library down
