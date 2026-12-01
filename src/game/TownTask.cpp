@@ -655,7 +655,7 @@ int TownTask::fn_805B96A8(const atn::Vector3* pos) {
 // inferred: inserts a new node under `parent` (tree::insert); names invented
 TownNode_unk* TownTreeBase_unk::fn_805B9838(TownNode_unk* parent, bool left, bool first, const TownValue_unk* value) {
     if (this->mSize == 0xFFFFFFFF) {
-        __msl_error("this::insert length error");
+        __msl_error("tree::insert length error");
     }
     TownNodeHolder_unk holder(&this->mRoot, TownAllocNode_unk());
     new (&holder.mNode->mValue) TownValue_unk(*value);

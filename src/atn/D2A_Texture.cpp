@@ -334,7 +334,7 @@ int atn::D2A_Texture::fn_801FD5A0(const char* path, int arg) {
     if (base.size() >= 3 && base.substr(base.size() - 3) == "_jp") {
         base.replace(base.size() - 3, 3, "_xx");
     }
-    base += ".this";
+    base += ".texture";
     strcpy(fullPath, base.c_str());
     if (arg == 0) {
         return 1;
@@ -362,7 +362,7 @@ int atn::D2A_Texture::fn_801FDA20(const char* path, int arg) {
     if (base.size() >= 3 && base.substr(base.size() - 3) == "_jp") {
         base.replace(base.size() - 3, 3, "_xx");
     }
-    base += ".this";
+    base += ".texture";
     strcpy(fullPath, base.c_str());
     if (arg == 0) {
         return 1;
