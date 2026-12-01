@@ -516,9 +516,12 @@ inline void MapTask::RemovePart_unk(MapPartsBase* part) {
     }
 }
 
-// NONMATCHING: 99.84% - the part key and the replaced part swap r15/r16 in the default branch (~12 variants)
 // inferred: reads the map csv: render settings of the map (unless mF4) and the parts; with `replace`, a part
 // replaces the one of the same type and file, and CMD_DELETE removes one
+// inferred: appends an area to the list (the area is evaluated before the list, as in the original)
+static inline void PushArea_unk(MapPartsArea* area, atn::FixedArray_unk<MapPartsArea*, 8>& areas) {
+    areas.push_back(area);
+}
 void MapTask::CreateParts(atn::CsvTab& csv, int replace) {
     int noSettings = mF4;
     do {
@@ -672,7 +675,7 @@ void MapTask::CreateParts(atn::CsvTab& csv, int replace) {
                     if (mAreas.mSize != 0 && mNextArea == 0) {
                         mNextArea = MapPartsArea::fn_80491F94(this, 6, ((MapPartsArea*)part)->mFile.fn_80473F18());
                     }
-                    mAreas.push_back((MapPartsArea*)part);
+                    PushArea_unk((MapPartsArea*)part, mAreas);
                 }
                 mFlags &= ~2;
             }
