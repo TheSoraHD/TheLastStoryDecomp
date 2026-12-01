@@ -14,6 +14,8 @@ Each mutation is one natural rewrite (no asm, no volatile, no dead code):
   inlc - a call of a short inline of the same file written in place (accesores-20261126)
   inle - a call of a one-line `return E;` inline of the same file replaced by (E) (accesores-20261126)
   lentmp - `Vector3 d = E; PSVECMag(&d)` -> `(E).Length_unk()` (bloqueos-20261122)
+  callrev2 - a free call through a template inline that takes the arguments in reverse order (cierres-20261201b)
+  callrev - a member call through a template inline whose object parameter comes last (cierres-20261201b)
   valb   - the base pointer of one `p->mX` through `Val_unk(p)` (bloqueos-20261122)
   val    - one or two member reads of a line through `Val_unk(...)` (bloqueos-20261122)
 --diff F writes the unified diff of the best variant; --list prints the mutations without compiling.
@@ -271,6 +273,8 @@ def mutations(lines, a, b):
     out += mutations_scope(lines, a, b)
     out += mutations_callref(lines, a, b)
     out += mutations_callref2(lines, a, b)
+    out += mutations_callrev(lines, a, b)
+    out += mutations_callrev2(lines, a, b)
     return out
 
 
@@ -512,7 +516,82 @@ def mutations_callref(lines, a, b):
     return out
 
 
+CALLREVEXPR = re.compile(r"(\b\w+|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))((?:->|\.)(?:\w+(?:\.|->))*)(\w+)\(([^()]*(?:\([^()]*\)[^()]*)*)\)")
+
+
+def mutations_callrev(lines, a, b):
+    """callrev - a member call `p->chain.m(args)` (in an expression or as a statement) made through a template
+    inline whose object parameter comes last: the arguments are evaluated right to left, so the object is
+    computed before the arguments (cierres-20261201b: NewCampPartsBase fn_8050FE44 97,18 -> 100 with
+    NodeMtxOf_unk("reference", model))."""
+    out = []
+    sig = a - 1
+    while sig > 0 and (lines[sig].startswith((" ", "\t")) or not lines[sig].strip() or lines[sig].strip() == "{"):
+        sig -= 1
+    for i in range(a, b):
+        l = lines[i]
+        for m in CALLREVEXPR.finditer(l):
+            base, chain, meth, argt = m.groups()
+            if base in ("if", "while", "for", "switch", "return", "sizeof") or not chain or not argt.strip():
+                continue
+            ret = _ret_type(meth) or ("void" if WRAPCALL.match(l) and l.strip().startswith(base) else None)
+            if not ret:
+                continue
+            args = _split_args(argt)
+            if len(args) > 6:
+                continue
+            obj = base
+            if chain.startswith("."):
+                obj = "&" + base
+                chain = "->" + chain[1:]
+            for ref in (0, 1):
+                tn = "CallRev%d_unk" % (i * 2 + ref)
+                tps = ["class T%d" % k for k in range(len(args))] + ["class P"]
+                pd = [("const T%d& a%d" if ref else "T%d a%d") % (k, k) for k in range(len(args))] + ["P* p"]
+                body = ("" if ret == "void" else "return ") + "p%s%s(%s);" % (chain, meth, ", ".join("a%d" % k for k in range(len(args))))
+                wrap = "template <%s> static inline %s %s(%s) { %s }" % (", ".join(tps), ret, tn, ", ".join(pd), body)
+                call = "%s(%s)" % (tn, ", ".join(args + [obj]))
+                nl = l[:m.start()] + call + l[m.end():]
+                new = lines[:sig] + [wrap] + lines[sig:i] + [nl] + lines[i + 1:]
+                out.append(("callrev %d.%d %s" % (i + 1, ref, meth), new))
+    return out
+
+
 CALLFREE = re.compile(r"(?<![\w.>:])(\w+)\(([^()]*(?:\([^()]*\)[^()]*)*)\)")
+
+
+def mutations_callrev2(lines, a, b):
+    """callrev2 - a call without an object `f(a0, .., an)` (also as a statement) made through a template inline
+    that takes the arguments in reverse order, so they are evaluated left to right (cierres-20261201b)."""
+    out = []
+    sig = a - 1
+    while sig > 0 and (lines[sig].startswith((" ", "\t")) or not lines[sig].strip() or lines[sig].strip() == "{"):
+        sig -= 1
+    skip = {"if", "while", "for", "switch", "return", "sizeof", "static_cast", "reinterpret_cast", "const_cast"}
+    for i in range(a, b):
+        l = lines[i]
+        for m in CALLFREE.finditer(l):
+            name, argt = m.groups()
+            if name in skip or name[0].isupper() and "_unk" not in name or not argt.strip():
+                continue
+            args = _split_args(argt)
+            if len(args) < 2 or len(args) > 6:
+                continue
+            stmt = l.strip().startswith(name + "(") and l.rstrip().endswith(");")
+            ret = "void" if stmt else _ret_type(name)
+            if not ret:
+                continue
+            n = len(args)
+            tn = "CallRevF%d_unk" % i
+            tps = ["class T%d" % k for k in range(n)]
+            pd = ["T%d a%d" % (k, k) for k in reversed(range(n))]
+            body = ("" if ret == "void" else "return ") + "%s(%s);" % (name, ", ".join("a%d" % k for k in range(n)))
+            wrap = "template <%s> static inline %s %s(%s) { %s }" % (", ".join(tps), ret, tn, ", ".join(pd), body)
+            call = "%s(%s)" % (tn, ", ".join(reversed(args)))
+            nl = l[:m.start()] + call + l[m.end():]
+            new = lines[:sig] + [wrap] + lines[sig:i] + [nl] + lines[i + 1:]
+            out.append(("callrev2 %d %s" % (i + 1, name), new))
+    return out
 
 
 def mutations_callref2(lines, a, b):
