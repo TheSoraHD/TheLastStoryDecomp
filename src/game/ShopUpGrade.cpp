@@ -763,7 +763,13 @@ void ShopUpGrade::fn_8058CF60() {
     }
 }
 
-// NONMATCHING: 99.88% - registers of the first inlined SetPaneText_unk (text and layout swapped)
+// inferred: sets the text of a pane of a D2A anime (layout taken inside); the first sort name of
+// fn_8058D16C goes through it (register order of the original)
+inline void SetAnimeText_unk(atn::D2A_Task* task, const char* name, const wchar_t* text) {
+    atn::D2A_Layout_unk* layout = &task->mData.m10;
+    layout->fn_801FEE08(fn_800DC6B4(name), text);
+}
+
 void ShopUpGrade::fn_8058D16C() {
     fn_80597268(1);
     if (mCursors[mTab] < (int)mItems.size()) {
@@ -784,7 +790,7 @@ void ShopUpGrade::fn_8058D16C() {
     pos.w = 1.0f;
     mSort->fn_801F4728("basePos", &pos);
     if (mTab == 1) {
-        SetPaneText_unk(&mSort->mData.m10, "sortMainName", fn_80116FC0(0, 0x192));
+        SetAnimeText_unk(mSort, "sortMainName", fn_80116FC0(0, 0x192));
         SetPaneText_unk(&mSort->mData.m10, "sortSubName", fn_80116FC0(0, 0x196));
     } else {
         SetPaneText_unk(&mSort->mData.m10, "sortMainName", fn_80116FC0(0, 0x191));
