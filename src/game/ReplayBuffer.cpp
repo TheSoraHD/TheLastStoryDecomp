@@ -1246,12 +1246,15 @@ inline void RemoveEffects_unk(atn::FixedArray_unk<ReplayEffectEntry_unk*, 512>& 
     }
 }
 
-// inferred: removes the effect events of every emitter of `efp`
-// NONMATCHING: 91.4% - volatile registers: the resource, the emitter offset and the erase pointer rotate
-// (r10/r11/r12) and the original loads the resource before saving r31 (tried the declaration orders, an
-// early return, the whole loop in an inline, the helper with a pointer or the owner)
-void ReplayBuffer::fn_80570A74(atn::EfpFile* efp) {
-    if (EfpData_unk* res = efp->mResource) {
+// inferred: resource of an effect file, read through an inline (name invented)
+static inline EfpData_unk* ResourceOf_unk(const atn::EfpFile* efp) {
+    return efp->mResource;
+}
+
+// inferred: removes the effect events of every emitter of `efp` (const file: the resource is loaded before
+// the prologue saves r31)
+void ReplayBuffer::fn_80570A74(const atn::EfpFile* efp) {
+    if (EfpData_unk* res = ResourceOf_unk(efp)) {
         for (unsigned int i = 0; i < res->mCount; i++) {
             RemoveEffects_unk(mEffects, &res->mElems[i]);
         }
