@@ -190,7 +190,7 @@ void GameSoundControl::fn_803CDF84() {
 // ---------------------------------------------------------------------------------------------
 // inferred: helpers placed after GameSoundControl in the link order (names invented)
 
-extern "C" void fn_803CE070() {}
+void GameSoundControl::fn_803CE070() {}
 
 
 // inferred: saved position of the stream `id` (-1 when missing)

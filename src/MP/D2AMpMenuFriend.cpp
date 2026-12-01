@@ -12,7 +12,6 @@
 #include "MP/D2AMpMenuFriend.h"
 
 extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
-extern "C" int fn_804DCA4C(MP::Manager2* s, int id, int arg);
 
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
@@ -695,8 +694,8 @@ int D2AMpMenuFriend::fn_804B988C(int id) {
     if (list->fn_8050F8A0(id) != 0) {
         return 0x11B;
     }
-    if (state == 4 || fn_804DCA4C(lbl_8087F610, id, 1) != 0 || fn_804DCA4C(lbl_8087F610, id, 0) != 0 ||
-        fn_804DCA4C(lbl_8087F610, id, 2) != 0) {
+    if (state == 4 || lbl_8087F610->fn_804DCA4C(id, 1) != 0 || lbl_8087F610->fn_804DCA4C(id, 0) != 0 ||
+        lbl_8087F610->fn_804DCA4C(id, 2) != 0) {
         return 0x11C;
     }
     return 0x121;

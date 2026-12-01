@@ -2816,7 +2816,6 @@ void GameTask::fn_8036E494() {
     lbl_8087F3C0->mSystem.mReplaying = 1;
 }
 
-extern "C" void fn_803CE070(GameSoundControl* control);
 
 // inferred: leaves the field for the camp (called by game/NewCampTask)
 void GameTask::fn_8036E624() {
@@ -2834,7 +2833,7 @@ void GameTask::fn_8036E624() {
     EnvSeManager* envSe = lbl_8087F418;
     envSe->m70 = envSe->m6C;
     envSe->m6C = 1;
-    fn_803CE070(GameSoundControl::sInstance);
+    GameSoundControl::sInstance->fn_803CE070();
     lbl_8087F3C0->mSystem.mReplaying = 0;
 }
 

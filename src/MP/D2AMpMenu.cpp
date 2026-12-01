@@ -31,7 +31,6 @@ extern "C" int strcmp(const char* a, const char* b);
 
 // inferred: setters of the session rules (the last argument: 1 = default)
 extern "C" void fn_804A4738(MP::MpD2A_unk* bar, int top, int count, int visible); // inferred: scroll bar
-extern "C" int fn_804DCA4C(MP::Manager2* s, int id, int arg); // inferred: state of a friend
 extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
 // inferred: changes the state of the session (as atn/PacketPack.cpp)
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device (screen size)
@@ -1148,8 +1147,8 @@ void D2AMpMenu::fn_804B3494() {
     if (lbl_8087F628->mState >= 8) {
         int id = lbl_8087F628->mFriendList.fn_8050F5A8(0);
         while (id != -1) {
-            if (fn_804DCA4C(lbl_8087F610, id, 1) != 0 || fn_804DCA4C(lbl_8087F610, id, 0) != 0 ||
-                fn_804DCA4C(lbl_8087F610, id, 2) != 0) {
+            if (lbl_8087F610->fn_804DCA4C(id, 1) != 0 || lbl_8087F610->fn_804DCA4C(id, 0) != 0 ||
+                lbl_8087F610->fn_804DCA4C(id, 2) != 0) {
                 m58[0]->mFlags &= ~4;
                 MpRect_unk rect = GetPaneRect_unk(m50, "friend_online");
                 (m58[0])->fn_801F4728("pos0009(1)", &rect);
@@ -1194,12 +1193,12 @@ void D2AMpMenu::fn_804B39F8() {
         if (lbl_8087F628->mState >= 8) {
             int id = lbl_8087F628->mFriendList.fn_8050F5A8(0);
             while (id != -1) {
-                if (fn_804DCA4C(lbl_8087F610, id, 2) != 0) {
+                if (lbl_8087F610->fn_804DCA4C(id, 2) != 0) {
                     m58[0]->mFlags &= ~4;
                     MpRect_unk rect = GetPaneRect_unk(m68, "friend_online1");
                     (m58[0])->fn_801F4728("pos0009(1)", &rect);
                 }
-                if (fn_804DCA4C(lbl_8087F610, id, 0) != 0) {
+                if (lbl_8087F610->fn_804DCA4C(id, 0) != 0) {
                     m58[1]->mFlags &= ~4;
                     MpRect_unk rect = GetPaneRect_unk(m68, "friend_online2");
                     (m58[1])->fn_801F4728("pos0009(1)", &rect);

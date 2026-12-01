@@ -67,7 +67,7 @@ extern "C" void* fn_8050D67C(int arg, unsigned long size) {
 }
 
 // inferred: free callback of the same library
-extern "C" void fn_8050D728(int arg, void* p) {
+extern "C" void fn_8050D728(int arg, void* p, long) {
     if (p != 0) {
         if (lbl_8087F878->Contains_unk(p)) {
             lbl_8087F628->fn_80509A88();

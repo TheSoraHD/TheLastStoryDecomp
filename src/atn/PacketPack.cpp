@@ -3536,8 +3536,8 @@ void PPManager2_unk::fn_804DC858() {
     }
 }
 
-extern "C" int fn_804DCA4C() {
-    return 0;
+int PPManager2_unk::fn_804DCA4C(int, int) {
+    return 0; // inferred: state of a friend; the arguments are not used
 }
 
 extern "C" int fn_8050BA68(unsigned char** aids); // inferred: network ids of the hosts (count)

@@ -94,6 +94,6 @@ extern "C" int fn_802143EC(int index, int k, int j) {
     return sEntries[LE_MIN(LE_MAX(index, 0), sCount - 1)].mValues[k][j % 3];
 }
 
-extern "C" int fn_8021446C(int index) {
+extern "C" int fn_8021446C(int index, int) { // inferred: the second argument (magic) is not used
     return sEntries[LE_MIN(LE_MAX(index, 0), sCount - 1)].m20;
 }
