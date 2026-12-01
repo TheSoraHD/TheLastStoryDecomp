@@ -617,14 +617,12 @@ extern "C" const char* const lbl_80887598;
 extern "C" const char* const lbl_8088759C;
 extern "C" const char* const lbl_808875A0;
 extern "C" bool fn_804DC684(PPManager2_unk* mgr);
-extern "C" int fn_804DB3B4(const PPManager2_unk* mgr);
 // inferred: copy of the character information of a player (0x30 bytes at PPPlayer_unk + 4); names invented
 extern "C" __declspec(noinline) inline PPCharaInfo_unk* fn_804D8078(PPCharaInfo_unk* dst, const PPCharaInfo_unk* src) {
     *dst = *src;
     return dst;
 }
 extern "C" void fn_804D00B8(int index, int value);
-extern "C" int fn_804FB968(const PPManager2_unk* mgr, CharaTask* chara);
 extern "C" int fn_804FAB40(PPManager2_unk* mgr, int value, PPPlayer_unk* player, int* seq, unsigned int flush);
 extern "C" long long fn_804CF194();
 extern "C" void fn_804CF190(atn::Task* task);
@@ -2242,14 +2240,14 @@ void MP::Manager2::vf10() {
         switch (mgr->GetM50C_unk()) {
         case 0:
             if (mgr->mGame != 0) {
-                mgr->mGame->fn_80370AE4(0xFF, fn_804DB3B4(mgr) * 30);
+                mgr->mGame->fn_80370AE4(0xFF, mgr->fn_804DB3B4() * 30);
             }
             if (fn_804D63D0(mgr) != 2 && fn_804D64C8(mgr) && GameBgm::GetInstance_unk() != 0 && mgr->m9768 == 0) {
                 GameBgm::GetInstance_unk()->fn_8037D4C0(0x8B8, 15, 1, 0, 1.0f);
                 mgr->fn_804DA48C(6);
                 mgr->m9768 = 1;
             }
-            if (((PlayerManager*)fn_8000D9E8()) != 0 && fn_804FB968(mgr, ((PlayerManager*)fn_8000D9E8())->GetHead_unk()) != 0) {
+            if (((PlayerManager*)fn_8000D9E8()) != 0 && mgr->fn_804FB968(((PlayerManager*)fn_8000D9E8())->GetHead_unk()) != 0) {
                 mgr->m99F0[3] = 1;
             }
             break;
@@ -3077,7 +3075,6 @@ void PPManager2_unk::fn_804DA4A0(int random) {
 
 #include "game/GameUI.h"
 #include "game/Inventory.h"
-extern "C" int fn_804DB408(const PPManager2_unk* mgr);
 
 // inferred: team of the own player (3 without slot); names invented
 static inline unsigned int PPOwnTeam_unk(PPManager2_unk* mgr) {
@@ -3124,7 +3121,7 @@ void PPManager2_unk::fn_804DA690() {
     int rank = fn_804E4B44(fn_804DD158(lbl_8087F628->GetMyAid_unk()));
     int code = 0;
     int count = 0;
-    bool last = fn_804DB408(this) >= 0 && fn_804DB408(this) < 60;
+    bool last = fn_804DB408() >= 0 && fn_804DB408() < 60;
     if (!last) {
         if (0 <= rank && rank < 2) {
             (Inventory::instance_)->fn_80444020(0x1E79, 0, -1, 0, 1, &code, &count, 0);
@@ -3197,14 +3194,14 @@ void PPManager2_unk::fn_804DB1C4(CharaTask* chara, int points) {
 }
 
 // inferred: seconds since the start of the game
-extern "C" int fn_804DB3B4(const PPManager2_unk* mgr) {
-    return (OSGetTime() - mgr->mStartTime) / (*(unsigned int*)0x800000F8 / 4);
+int PPManager2_unk::fn_804DB3B4() const {
+    return (OSGetTime() - this->mStartTime) / (*(unsigned int*)0x800000F8 / 4);
 }
 
 // inferred: seconds left of the time limit (-1 without one)
-extern "C" int fn_804DB408(const PPManager2_unk* mgr) {
-    if (mgr->m564 >= 0) {
-        return mgr->m564 - fn_804DB3B4(mgr);
+int PPManager2_unk::fn_804DB408() const {
+    if (this->m564 >= 0) {
+        return this->m564 - fn_804DB3B4();
     }
     return -1;
 }
@@ -4008,7 +4005,6 @@ extern "C" __declspec(noinline) inline void fn_804EE038(PPManager2_unk* mgr, sho
 }
 
 
-extern "C" int fn_804E4C5C(const PPManager2_unk* mgr);
 
 // inferred: the server asks the other players for their state (message 0x1047)
 void PPManager2_unk::fn_804DDD50() {
@@ -4418,7 +4414,6 @@ int PPManager2_unk::fn_804DF404() {
 struct PPScoreLess_unk {
     bool operator()(const PPPlayer_unk& a, const PPPlayer_unk& b) const { return a.mD58 > b.mD58; }
 };
-extern "C" int fn_804E4C5C(const PPManager2_unk* mgr);
 // NONMATCHING: 92.7% - registers of the inlined copy constructor of PPPlayer_unk (the equipment loops) and the
 // two score loops index base + offset in the original (here a moving pointer; an indexed inline accessor does not
 // change it)
@@ -4441,7 +4436,7 @@ void PPManager2_unk::fn_804DF4B8() {
             PPRanked_unk(this, i).mD58 = PPRanked_unk(this, i).mDCScore;
         }
         if (this->mMode == 1) {
-            int team = fn_804E4C5C(this);
+            int team = fn_804E4C5C();
             for (unsigned int i = 0; i < this->m2B80.m08.size(); i++) {
                 if (PPRanked_unk(this, i).mFlags.m22 == team) {
                     PPRanked_unk(this, i).mD58 += 1000;
@@ -4460,7 +4455,6 @@ void PPManager2_unk::fn_804DF4B8() {
 // registers of the loop invariant addresses
 template void MslSort_unk<PPPlayer_unk*, PPScoreLess_unk>(PPPlayer_unk*, PPPlayer_unk*, PPScoreLess_unk);
 
-extern "C" int fn_804E4C5C(const PPManager2_unk* mgr);
 extern "C" int fn_804E4A60(PPManager2_unk* mgr, PPPlayer_unk* player);
 extern "C" bool fn_80206B9C(int code);                                 // inferred: whether an item code is a weapon
 extern "C" int fn_8020EF04(int code);                                 // inferred: whether an item code is equipment
@@ -4501,8 +4495,8 @@ void PPManager2_unk::fn_804E448C() {
             result = 2;
         }
     } else if (this->mMode == 1) {
-        if (fn_804E4C5C(this) != 3) {
-            if (own->mFlags.m22 == fn_804E4C5C(this)) {
+        if (fn_804E4C5C() != 3) {
+            if (own->mFlags.m22 == fn_804E4C5C()) {
                 result = 0;
             } else {
                 result = 1;
@@ -4633,7 +4627,7 @@ extern "C" __declspec(noinline) int fn_804E4A60(PPManager2_unk* mgr, PPPlayer_un
 int PPManager2_unk::fn_804E4B44(PPPlayer_unk* target) {
     int result = 0;
     if (this->mMode != 2) {
-        if (this->mMode != 1 || fn_804E4C5C(this) != 3) {
+        if (this->mMode != 1 || fn_804E4C5C() != 3) {
             int rank = 0;
             int run = 0;
             for (int i = 0; i < (int)this->m2B80.m08.size(); i++) {
@@ -4673,14 +4667,14 @@ static inline int PPTeamScore_unk(const PPManager2_unk* mgr, int team) {
 }
 
 // inferred: winning team of the game (3 = none or draw)
-extern "C" int fn_804E4C5C(const PPManager2_unk* mgr) {
-    switch (mgr->mMode) {
+int PPManager2_unk::fn_804E4C5C() const {
+    switch (this->mMode) {
     case 0:
         break;
     case 1: {
         int scores[3];
         for (int i = 0; i < 3; i++) {
-            scores[i] = PPTeamScore_unk(mgr, i);
+            scores[i] = PPTeamScore_unk(this, i);
         }
         int best = 3;
         int max = -1;
@@ -4696,7 +4690,7 @@ extern "C" int fn_804E4C5C(const PPManager2_unk* mgr) {
         return best;
     }
     default:
-        return (mgr->m2B80.m00 == 3) + 1;
+        return (this->m2B80.m00 == 3) + 1;
     }
     return 3;
 }
@@ -4863,7 +4857,7 @@ void PPManager2_unk::fn_804E4EB0() {
             this->fn_804DB1C4(player->mRef.mChara, points);
             if (this->mMode == 2 && this->m564 < 0 && player == this->fn_804DD158(lbl_8087F628->GetMyAid_unk()) &&
                 player->mRef.mChara != 0 && player->mRef.mChara->mStatus.m224 <= 0) {
-                int limit = fn_804DB3B4(this) + 120;
+                int limit = fn_804DB3B4() + 120;
                 NetMsgI_unk<int> limitMsg(0x1002);
                 limitMsg.mData = limit;
                 fn_804AE3BC()->fn_8050E094(-1, 0x1002, &limitMsg.mData, 1);
@@ -9898,11 +9892,11 @@ static inline int PPIsTooFast_unk(float speed) {
 // inferred: check of the status of the own character before an online game (values above the limits of the
 // mode, bonuses, flags of the equipment and of the state); nonzero when something is out of range. In mode 2
 // the global flag 0x25 of the game disables the check
-extern "C" int fn_804FB968(const PPManager2_unk* mgr, CharaTask* chara) {
-    int mode = mgr->mMode;
+int PPManager2_unk::fn_804FB968(CharaTask* chara) const {
+    int mode = this->mMode;
     bool bad;
     if (mode == 2) {
-        if (mgr->mGame->fn_80370174(0x25) == 1) {
+        if (this->mGame->fn_80370174(0x25) == 1) {
             return 0;
         }
         bad = PPIsOver_unk(chara->mStatus.mParamA.m84, 10000);

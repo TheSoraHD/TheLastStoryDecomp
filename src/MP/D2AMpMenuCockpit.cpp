@@ -43,7 +43,6 @@ struct MpChara_unk {
     atn::Model mModel; // 0xB0: inferred: model (its node matrices at 0xEC)
 };
 extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
-extern "C" int fn_804DB408(MP::Manager2* s); // inferred: remaining time in seconds
 
 // inferred: information of the player `i` of the network manager (lbl_8087F628; name invented)
 inline atn::net::NetPlayerInfo_unk* GetInfo_unk(atn::net::Manager* mgr, int i) {
@@ -343,7 +342,7 @@ void D2AMpMenuCockpit::fn_804B6204(int time) {
     SetPaneText_unk(&m4C->mData.m10, "string0041(1)", text);
     MP::Manager2* session = lbl_8087F610;
     int warning = 0;
-    if (fn_804DB408(session) >= 0 && fn_804DB408(session) < 60) {
+    if (session->fn_804DB408() >= 0 && session->fn_804DB408() < 60) {
         warning = 1;
     }
     if (warning != 0) {
