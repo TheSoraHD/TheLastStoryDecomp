@@ -22,7 +22,7 @@ extern "C" atn::Loader* lbl_8087F518;
 // inferred: current field of the CSV reader (weak copy of an inline accessor of atn::CsvBase in
 // another file; its name is unknown)
 
-extern "C" CharaIdEntry_unk* fn_802091E8(void* member);
+extern "C" CharaIdEntry_unk* fn_802091E8(int member);
 
 // inferred: accessor of the resource manager (weak copy fn_8020A3E4)
 inline atn::Loader* ResMgr_unk() {
@@ -187,7 +187,7 @@ extern "C" chr::CharaData_unk* fn_8020A81C(const char* name) {
 }
 
 // inferred: parameters of a party member
-extern "C" chr::CharaData_unk* fn_8020A888(void* member) {
+extern "C" chr::CharaData_unk* fn_8020A888(int member) {
     CharaIdEntry_unk* entry = fn_802091E8(member);
     if (entry != 0) {
         return fn_8020A81C(entry->m14);

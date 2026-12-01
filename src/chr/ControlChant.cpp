@@ -62,7 +62,7 @@ struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
 extern "C" int fn_80219558(int id);
 extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet/skill data by id
-extern "C" int fn_80219344(CharaTask* chara, int arg);
+extern "C" HitInfo_unk* fn_80219344(CharaTask* chara, int slot);
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 extern "C" float PSVECMag(const atn::Vector3* v);
 extern "C" void PSVECNormalize(const atn::Vector3* src, atn::Vector3* dst);
