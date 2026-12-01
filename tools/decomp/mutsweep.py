@@ -276,6 +276,7 @@ def mutations(lines, a, b):
     out += mutations_callrev(lines, a, b)
     out += mutations_callrev2(lines, a, b)
     out += mutations_preuse(lines, a, b)
+    out += mutations_lreuse(lines, a, b)
     return out
 
 
@@ -602,6 +603,32 @@ def mutations_preuse(lines, a, b):
             for k in range(i + 1, b):
                 new[k] = re.sub(r"\b%s\b" % x, p, new[k])
             out.append(("preuse %d %s" % (i + 1, p), new))
+    return out
+
+
+def mutations_lreuse(lines, a, b):
+    """lreuse - a local `T x = e;` becomes `y = e;` with an earlier local y of the same type that is not used
+    from that line on (same idea as preuse with a local; scope errors just fail to build)."""
+    out = []
+    decls = []
+    for i in range(a, b):
+        dm = decl.match(lines[i]) or declnoinit.match(lines[i])
+        if not dm:
+            continue
+        ind, ty, x = dm.group(1), re.sub(r"\s+", " ", dm.group(2).strip()), dm.group(3)
+        if decl.match(lines[i]):
+            e = decl.match(lines[i]).group(4)
+            for (j, jind, jty, y) in decls:
+                if jty != ty or len(jind) > len(ind) or y == x:
+                    continue
+                if any(re.search(r"\b%s\b" % y, l) for l in lines[i + 1:b]):
+                    continue
+                new = list(lines)
+                new[i] = "%s%s = %s;" % (ind, y, e)
+                for k in range(i + 1, b):
+                    new[k] = re.sub(r"\b%s\b" % x, y, new[k])
+                out.append(("lreuse %d %s" % (i + 1, y), new))
+        decls.append((i, ind, ty, x))
     return out
 
 
