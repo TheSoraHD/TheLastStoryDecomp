@@ -1,3 +1,4 @@
+#include "atn/WordWrap_unk.h"
 #include "game/LibraryTask.h"
 #include "game/MenuCommonTask.h"
 #include "atn/D2A_Task.h"
@@ -35,9 +36,6 @@ class Font_unk;
 }
 extern "C" atn::Font_unk* lbl_8087EEC8; // inferred: font
 extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, float f2, int a, int b); // inferred: width
-// inferred: word wrap of a text
-extern "C" std::basic_string<wchar_t> fn_800DFB40(const wchar_t* text, float width, float size, float f3, int a,
-                                                   int b, int c, int d);
 
 // inferred: event flags of the field
 extern "C" GameTask* lbl_8087F430;

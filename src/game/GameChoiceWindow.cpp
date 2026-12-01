@@ -28,9 +28,6 @@ class Font_unk;
 extern "C" atn::Font_unk* lbl_8087EEC8;                                // inferred: font
 extern "C" const wchar_t lbl_8077A0A8[];                      // inferred: separators of the message CSV
 extern "C" CharaIdEntry_unk* fn_8020924C(int id);      // inferred: character table entry
-// inferred: word wrap of atn/WordWrap_unk.cpp (called with its automatic name, as in game/LibraryTask)
-extern "C" std::basic_string<wchar_t> fn_800DFB40(const wchar_t* text, float maxWidth, float size, float spacing,
-                                                  int a, int b, MeasureChar_unk measure, int mode);
 
 // inferred: layouts of the message windows (names invented)
 static const char* const sMessageLayout_unk = "/data/d2anime/ui_talk.d2a";
