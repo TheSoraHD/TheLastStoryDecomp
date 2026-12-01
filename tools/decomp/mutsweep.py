@@ -265,6 +265,29 @@ def mutations(lines, a, b):
     out += mutations_inl(lines, a, b)
     out += mutations_inle(lines, a, b)
     out += mutations_hoist(lines, a, b)
+    out += mutations_dperm(lines, a, b)
+    return out
+
+
+def mutations_dperm(lines, a, b):
+    """dperm - every order of a run of 3 to 5 consecutive declarations at the same indentation (cierres-20261201:
+    game/AiTarget fn_80019254 closed by declaring the second array and its count before the first pair)."""
+    import itertools
+    out = []
+    i = a
+    while i < b:
+        j = i
+        while j < b and (decl.match(lines[j]) or declnoinit.match(lines[j])) and \
+                len(lines[j]) - len(lines[j].lstrip()) == len(lines[i]) - len(lines[i].lstrip()):
+            j += 1
+        n = j - i
+        if 3 <= n <= 5:
+            run = lines[i:j]
+            for k, perm in enumerate(itertools.permutations(run)):
+                if list(perm) == run:
+                    continue
+                out.append(("dperm %d.%d" % (i + 1, k), lines[:i] + list(perm) + lines[j:]))
+        i = max(j, i + 1)
     return out
 
 
