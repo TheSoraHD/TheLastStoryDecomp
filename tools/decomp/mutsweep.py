@@ -270,6 +270,7 @@ def mutations(lines, a, b):
     out += mutations_refinl(lines, a, b)
     out += mutations_scope(lines, a, b)
     out += mutations_callref(lines, a, b)
+    out += mutations_callref2(lines, a, b)
     return out
 
 
@@ -508,6 +509,53 @@ def mutations_callref(lines, a, b):
                 nl = l[:m.start()] + call + l[m.end():]
                 new = lines[:sig] + [wrap] + lines[sig:i] + [nl] + lines[i + 1:]
                 out.append(("callref %d.%d %s" % (i + 1, ref, meth), new))
+    return out
+
+
+CALLFREE = re.compile(r"(?<![\w.>:])(\w+)\(([^()]*(?:\([^()]*\)[^()]*)*)\)")
+
+
+def mutations_callref2(lines, a, b):
+    """callref2 - a value-returning call without an object (`f(args)` or a member of this) inside an expression
+    made through a template inline: free form `W(args)` and member form `W(this, args)`."""
+    out = []
+    sig = a - 1
+    while sig > 0 and (lines[sig].startswith((" ", "\t")) or not lines[sig].strip() or lines[sig].strip() == "{"):
+        sig -= 1
+    skip = {"if", "while", "for", "switch", "return", "sizeof", "static_cast", "reinterpret_cast", "const_cast"}
+    for i in range(a, b):
+        l = lines[i]
+        if WRAPCALL.match(l):
+            continue
+        for m in CALLFREE.finditer(l):
+            name, argt = m.groups()
+            if name in skip or name[0].isupper() and "_unk" not in name:
+                continue
+            ret = _ret_type(name)
+            if not ret:
+                continue
+            args = _split_args(argt) if argt.strip() else []
+            if len(args) > 6:
+                continue
+            for form in ("f", "m"):
+                for ref in (0, 1):
+                    tn = "CallRefF%d_unk" % (i * 4 + ref * 2 + (form == "m"))
+                    tps = ["class T%d" % k for k in range(len(args))]
+                    pd = [("const T%d& a%d" if ref else "T%d a%d") % (k, k) for k in range(len(args))]
+                    inner = ", ".join("a%d" % k for k in range(len(args)))
+                    if form == "m":
+                        tps = ["class P"] + tps
+                        pd = ["P* p"] + pd
+                        body = "return p->%s(%s);" % (name, inner)
+                        call = "%s(%s)" % (tn, ", ".join(["this"] + args))
+                    else:
+                        body = "return %s(%s);" % (name, inner)
+                        call = "%s(%s)" % (tn, ", ".join(args))
+                    tl = "template <%s> " % ", ".join(tps) if tps else ""
+                    wrap = "%sstatic inline %s %s(%s) { %s }" % (tl, ret, tn, ", ".join(pd), body)
+                    nl = l[:m.start()] + call + l[m.end():]
+                    new = lines[:sig] + [wrap] + lines[sig:i] + [nl] + lines[i + 1:]
+                    out.append(("callref2 %d.%s%d %s" % (i + 1, form, ref, name), new))
     return out
 
 
