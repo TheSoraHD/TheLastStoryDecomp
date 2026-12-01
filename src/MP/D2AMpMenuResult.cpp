@@ -23,7 +23,6 @@ extern "C" int fn_804E4D70(MP::Manager2* s, PPPlayer_unk* player);
 extern "C" int fn_804E4B44(MP::Manager2* s, PPPlayer_unk* player); // inferred: rank
 extern "C" int fn_804E4C34(MP::Manager2* s);
 extern "C" int fn_804DD280(MP::Manager2* s, int arg);
-extern "C" void fn_804DA3F4(MP::Manager2* s);
 extern "C" const wchar_t* fn_804FA88C(MP::Manager2* s, int value); // inferred: rank name
 
 #include "db/CharaIdTable_unk.h"
@@ -189,7 +188,7 @@ void D2AMpMenuResult::fn_804C5E9C(int state) {
             SetTaskText_unk(mC0, "string0003(1)", text);
             if (lbl_8087F610->m2B80.m6AF4 > 0) {
                 fn_800C31F4("SE_UI001_011", 0, -1, 1.0f);
-                fn_804DA3F4(lbl_8087F610);
+                lbl_8087F610->fn_804DA3F4();
             } else {
                 fn_800C31F4("SE_UI001_010", 0, -1, 1.0f);
             }

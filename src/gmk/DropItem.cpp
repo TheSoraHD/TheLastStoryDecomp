@@ -56,7 +56,6 @@ extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Mana
 extern "C" int fn_804F5E38(MP::Manager2* arena, unsigned char id);
 extern "C" PPRequestData_unk* fn_804F5B08(MP::Manager2* arena, unsigned char id); // inferred: reply to a request
 extern "C" void fn_804F5C9C(MP::Manager2* arena, unsigned char id);
-extern "C" void fn_804DB1C4(MP::Manager2* arena, PlayerTask* player, int count);
 extern "C" GameConfig_unk* lbl_8087F0A8;
 #include "atn/net/Manager.h"
 #include "db/ItemParam_unk.h"
@@ -681,16 +680,16 @@ void DropItem::fn_8040B200() {
     if (lbl_8087F610 != 0) {
         switch (mData->mId) {
         case 0x44D:
-            fn_804DB1C4(lbl_8087F610, player, 1);
+            lbl_8087F610->fn_804DB1C4(player, 1);
             break;
         case 0x44E:
-            fn_804DB1C4(lbl_8087F610, player, 3);
+            lbl_8087F610->fn_804DB1C4(player, 3);
             break;
         case 0x44F:
-            fn_804DB1C4(lbl_8087F610, player, 5);
+            lbl_8087F610->fn_804DB1C4(player, 5);
             break;
         case 0x450:
-            fn_804DB1C4(lbl_8087F610, player, 10);
+            lbl_8087F610->fn_804DB1C4(player, 10);
             break;
         }
     }

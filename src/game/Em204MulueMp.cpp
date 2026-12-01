@@ -48,7 +48,6 @@ extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared len
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 extern "C" GameTask* lbl_8087F430;
 extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
-extern "C" void fn_804DA48C(MP::Manager2* session, int arg);
 // inferred: shot of a sting (BulletShot_unk with defaults; name invented)
 struct MulueMpShot_unk : public BulletShot_unk {
     MulueMpShot_unk() {
@@ -175,7 +174,7 @@ inline void Em204MulueMp::Die_unk() {
 // inferred: changes the mode (the session is told about it)
 inline void Em204MulueMp::SetMode_unk(int mode) {
     if (m1518 != mode && lbl_8087F610 != 0) {
-        fn_804DA48C(lbl_8087F610, 3);
+        lbl_8087F610->fn_804DA48C(3);
     }
 }
 // inferred: spin tackle toward the tackle points (states 13 and 14)
@@ -1268,7 +1267,7 @@ void Em204MulueMp::vf114(const SpecialState_unk* state) {
     m151C = s->m0A;
     m1608 = s->m0C;
     if (mode != s->m08 && lbl_8087F610 != 0) {
-        fn_804DA48C(lbl_8087F610, 3);
+        lbl_8087F610->fn_804DA48C(3);
     }
 }
 

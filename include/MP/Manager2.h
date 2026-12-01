@@ -501,6 +501,26 @@ extern "C" MP::Manager2* lbl_8087F610; // inferred: the instance (null in single
 namespace MP {
 // inferred: MP::Manager2 (vtable 0x807916E0: dtor, vf0C, vf10, vf14 and atn::Task::vf18)
 struct Manager2 : public atn::Task {
+    inline PPPlayer_unk* fn_804D5F0C(int);
+    void fn_804D824C(PPPlayer_unk*, int);
+    void fn_804D8610();
+    void fn_804D87B0();
+    void fn_804D8910();
+    void fn_804D90E0();
+    void fn_804D97F0();
+    void fn_804D996C();
+    int fn_804D9BF4(int, int, int);
+    int fn_804D9C14(PPPlayer_unk*, int);
+    bool fn_804DA2D0(int);
+    void fn_804DA34C();
+    void fn_804DA398();
+    void fn_804DA3F4();
+    void fn_804DA478();
+    void fn_804DA48C(int);
+    void fn_804DA4A0(int);
+    void fn_804DA690();
+    void fn_804DB1C4(CharaTask*, int);
+    int fn_804DB474();
     Manager2(atn::Task* parent);
     // inferred: creates the instance once (weak copy 0x80572ED8 of atn/SequenceUnitParam1_const_int; its ""
     // literals are @STRING@ pools in .sdata)

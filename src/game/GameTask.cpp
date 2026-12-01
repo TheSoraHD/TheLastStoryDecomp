@@ -4090,7 +4090,6 @@ void GameTask::fn_803727DC() {
 #define GT_ASSERT_UNK(x) ((void)0)
 
 // inferred: multiplayer session (lbl_8087F610; layout from MP/D2AMpMenuResult.cpp); names invented
-extern "C" void fn_804DA3F4(MP::Manager2* s); // inferred: ends the session battle
 extern "C" SkillEffectManager* lbl_8087F9E8;
 // inferred: global accessors (weak copies of other files, called out of line by fn_803729B4)
 extern "C" inline atn::EffectManager* fn_800F7FA0() {
@@ -4383,7 +4382,7 @@ void GameTask::fn_803729B4(CharaTask* chara) {
     DamageEffectParam_unk damage(*fn_802F0990()->GetDamage_unk());
     damage.mEnabled = 0;
     fn_802F0990()->SetDamage_unk(damage);
-    fn_804DA3F4(fn_800F7F90());
+    (fn_800F7F90())->fn_804DA3F4();
 }
 
 // inferred: the original emits this copy (and its "vector length error") right after fn_803729B4

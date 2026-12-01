@@ -16,7 +16,6 @@ extern "C" int fn_804DC114(MP::Manager2* s, int room); // inferred: state of a r
 extern "C" int fn_804DC7C0(MP::Manager2* s, int room); // inferred: number of members
 extern "C" int fn_804DC80C(MP::Manager2* s, int room); // inferred: capacity
 extern "C" void fn_804DC858(MP::Manager2* s);           // inferred: requests the room list
-extern "C" void fn_804DB474(MP::Manager2* s);
 extern "C" void fn_804DC450(MP::Manager2* s, int arg);
 
 
@@ -286,7 +285,7 @@ void D2AMpMenuFriendRoom::fn_804BA970() {
         }
         if (ok == 1) {
             D2AMpMenu::sInstance->fn_804B4150(D2AMpMenu::sInstance->mC4);
-            fn_804DB474(lbl_8087F610);
+            lbl_8087F610->fn_804DB474();
             fn_804BA350(8);
         }
     } else if (decide == 2) {

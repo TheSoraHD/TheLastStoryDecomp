@@ -1,4 +1,5 @@
 #include "game/EnemyManager.h"
+#include "MP/Manager2.h"
 #include "atn/RenderSetting_unk.h"
 #include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
@@ -49,7 +50,6 @@ namespace MP {
 struct Manager2; // MP/Manager2.h
 }
 extern "C" MP::Manager2* lbl_8087F610;
-extern "C" void fn_804DA48C(MP::Manager2* session, int arg);
 
 // inferred: damage spheres of the body (table lbl_80746964; names invented)
 struct CocoonSphereDef_unk {
@@ -779,7 +779,7 @@ void Em206CocoonMp::fn_802BD480() {
                 CocoonDamage_unk result;
                 fn_8003EA3C(&result, fn_80219E6C(0x5C2), this, this, 0, &lbl_807C6B90, 0, 0);
                 if (lbl_8087F610 != 0) {
-                    fn_804DA48C(lbl_8087F610, 5);
+                    lbl_8087F610->fn_804DA48C(5);
                 }
                 if (GameBgm::sInstance != 0) {
                     GameBgm::sInstance->fn_8037D4C0(0x8B8, 15, 1, 0, 1.0f);
@@ -797,7 +797,7 @@ void Em206CocoonMp::fn_802BD480() {
             mMotion.mTracks[0].m0C = -2.0f;
             mMotion.mTracks[0].m08 = mMotion.fn_80097D7C(0);
             if (lbl_8087F610 != 0) {
-                fn_804DA48C(lbl_8087F610, 2);
+                lbl_8087F610->fn_804DA48C(2);
             }
             return;
         }
@@ -1327,7 +1327,7 @@ void Em206CocoonMp::fn_802C0458() {
             mMotion.fn_80097C08(0, 0x165, 0, 0, 1, 0.0f, 0.025f);
             mMotion.mTracks[0].m0C = 1.0f;
             if (lbl_8087F610 != 0) {
-                fn_804DA48C(lbl_8087F610, 2);
+                lbl_8087F610->fn_804DA48C(2);
             }
         }
     }
@@ -1371,10 +1371,10 @@ void Em206CocoonMp::vf114(const SpecialState_unk* state) {
     }
     if (lbl_8087F610 != 0) {
         if ((next == 12 && m58C != 12) || (next == 17 && m58C != 17)) {
-            fn_804DA48C(lbl_8087F610, 2);
+            lbl_8087F610->fn_804DA48C(2);
         }
         if (s->m0D != 0 && m1908 == 0) {
-            fn_804DA48C(lbl_8087F610, 5);
+            lbl_8087F610->fn_804DA48C(5);
             CocoonDamage_unk damage;
             fn_8003EA3C(&damage, fn_80219E6C(0x5C2), this, this, 0, &lbl_807C6B90, 0, 0);
             if (GameBgm::sInstance != 0) {

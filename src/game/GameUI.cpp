@@ -109,7 +109,6 @@ extern "C" void fn_80444CF8(wchar_t* text, int item, int count, int rare); // in
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...);       // inferred: wide sprintf
 #include "MP/Manager2.h"
 extern "C" MP::Manager2* lbl_8087F610; // inferred: multiplayer session (MP/Manager2.h)
-extern "C" void fn_804DA478(void* session); // inferred: notifies the session
 // inferred: sets one component of a layout parameter by name (name invented)
 inline void SetLayoutText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
     layout->fn_801FEE08(fn_800DC6B4(name), text);
@@ -6048,7 +6047,7 @@ void GameUI::fn_803E598C(int index, int value, int skill) {
         }
     }
     if (lbl_8087F610 != 0) {
-        fn_804DA478(lbl_8087F610);
+        lbl_8087F610->fn_804DA478();
     }
 }
 

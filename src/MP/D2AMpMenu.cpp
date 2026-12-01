@@ -1,6 +1,7 @@
 // MP/D2AMpMenu.cpp (0x804AE820-0x804B4C50): main multiplayer menu (title, match select, rankings) and
 // the rank mark task. Only part of the functions are reconstructed so far.
 #include "MP/D2AMpMenu.h"
+#include "MP/Manager2.h"
 #include "atn/D2A_Common.h"
 #include "atn/D2A_Task.h"
 #include "atn/D2A_Data.h"
@@ -51,7 +52,6 @@ extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" void fn_804EAA5C(MP::Manager2* s, int value);  // inferred: sets the kind of match
 extern "C" int SCCheckPCMessageRestriction();
 extern "C" const wchar_t* fn_804FA88C(MP::Manager2* s, int exp); // inferred: rank name of an experience
-extern "C" void fn_804DB474(MP::Manager2* s);
 extern "C" void fn_804DC450(MP::Manager2* s, int state);
 extern "C" int fn_804EA520(MP::Manager2* s); // inferred: nonzero when the session is idle (atn/PacketPack.cpp)
 
@@ -365,7 +365,7 @@ void D2AMpMenu::fn_804AF520(int state) {
         SetPaneText_unk(&mB8->mData.m10, "string0003(1)", lbl_8087F86C->Get_unk(0xFB));
         Play_unk(m74, 0, 1.0f);
         fn_804B4150(mC4);
-        fn_804DB474(lbl_8087F610);
+        lbl_8087F610->fn_804DB474();
         m150 = 0;
         break;
     case 11:

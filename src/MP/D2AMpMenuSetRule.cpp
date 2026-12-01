@@ -9,15 +9,14 @@
 #include "MP/D2ACommonDialog.h"
 #include "game/MenuCommonTask.h"
 
-extern "C" int fn_804EB870(MP::Manager2* s);
-extern "C" unsigned int fn_804D9C14(MP::Manager2* s, int a, int b);
-extern "C" void fn_804D824C(MP::Manager2* s, int a, int b);
+struct PPPlayer_unk;
+extern "C" PPPlayer_unk* fn_804EB870(MP::Manager2* s);
 // inferred: the rules of the local player (names invented)
 inline unsigned int fn_804D9C14_unk(MP::Manager2* s) {
-    return fn_804D9C14(s, fn_804EB870(s), 0);
+    return s->fn_804D9C14(fn_804EB870(s), 0);
 }
 inline void fn_804D824C_unk(MP::Manager2* s) {
-    fn_804D824C(s, fn_804EB870(s), 0);
+    s->fn_804D824C(fn_804EB870(s), 0);
 }
 
 extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)

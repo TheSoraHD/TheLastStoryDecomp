@@ -21,7 +21,6 @@
 #include "math/VecAssign_unk.h"
 
 extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
-extern "C" void fn_804DA690(MP::Manager2* arena); // inferred: the player got up
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 extern "C" GameTask* lbl_8087F430;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
@@ -489,7 +488,7 @@ int ControlGetUp::vf0C() {
     if (frame >= mChara->mMotion.fn_80097D7C(0)) {
         done = 1;
         if (mChara->mType == 0 && lbl_8087F610 && lbl_8087F610->mMode != 2) {
-            fn_804DA690(lbl_8087F610);
+            lbl_8087F610->fn_804DA690();
         }
     }
     mChara->fn_8013CB68(mChara->mRot, 0, 0.0f, mChara->m568);

@@ -1,4 +1,5 @@
 #include "game/GameTask.h"
+#include "MP/Manager2.h"
 #include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
 #include "game/Em305VampireMp.h"
@@ -32,8 +33,6 @@ namespace MP {
 struct Manager2; // MP/Manager2.h
 }
 extern "C" MP::Manager2* lbl_8087F610;
-extern "C" void fn_804DA48C(MP::Manager2* session, int arg);
-extern "C" void fn_804DA4A0(MP::Manager2* session, int arg);
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0
 namespace atn {
 class EffectManager;
@@ -423,14 +422,14 @@ void Em305VampireMp::vf114(const SpecialState_unk* state) {
         fn_80232B7C(0, 0);
         PlayEffect_unk(&m1588, &mMotion);
         if (lbl_8087F610 != 0) {
-            fn_804DA48C(lbl_8087F610, 4);
-            fn_804DA4A0(lbl_8087F610, 0);
+            lbl_8087F610->fn_804DA48C(4);
+            lbl_8087F610->fn_804DA4A0(0);
         }
     }
     if (state->m00 == 14 && m58C != 14) {
         if (lbl_8087F610 != 0) {
-            fn_804DA48C(lbl_8087F610, 5);
-            fn_804DA4A0(lbl_8087F610, 1);
+            lbl_8087F610->fn_804DA48C(5);
+            lbl_8087F610->fn_804DA4A0(1);
         }
     }
     if (state->m00 == 15 && m58C != 15) {

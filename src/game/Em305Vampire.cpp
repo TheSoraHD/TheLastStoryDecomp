@@ -1,4 +1,5 @@
 #include "game/Em305Vampire.h"
+#include "MP/Manager2.h"
 #include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
 #include "atn/Csv.h"
@@ -72,8 +73,6 @@ namespace MP {
 struct Manager2; // MP/Manager2.h
 }
 extern "C" MP::Manager2* lbl_8087F610;
-extern "C" void fn_804DA48C(MP::Manager2* session, int arg);
-extern "C" void fn_804DA4A0(MP::Manager2* session, int arg);
 
 // NONMATCHING: 93.81% - saved registers (this/info/zero are r29/r30/r28 in the original and
 // r28/r29/r31 here) and the schedule of the flag stores before the strings (as Em305VampireMp ctor; 6 forms)
@@ -411,8 +410,8 @@ inline void Em305Vampire::StartWeaken_unk() {
     fn_80232B7C(0, 0);
     PlayEffect_unk(&m1588, &mMotion);
     if (lbl_8087F610 != 0) {
-        fn_804DA48C(lbl_8087F610, 4);
-        fn_804DA4A0(lbl_8087F610, 0);
+        lbl_8087F610->fn_804DA48C(4);
+        lbl_8087F610->fn_804DA4A0(0);
     }
 }
 
@@ -507,8 +506,8 @@ inline void Em305Vampire::StartFlee_unk() {
     mMotion.fn_80097C08(0, 0x66, 0, 0, 1, 0.0f, 0.1f);
     vf98();
     if (lbl_8087F610 != 0) {
-        fn_804DA48C(lbl_8087F610, 5);
-        fn_804DA4A0(lbl_8087F610, 1);
+        lbl_8087F610->fn_804DA48C(5);
+        lbl_8087F610->fn_804DA4A0(1);
     }
 }
 
@@ -858,8 +857,8 @@ void Em305Vampire::fn_802EBF40() {
     fn_80232B7C(0, 0);
     PlayEffect_unk(&m1588, &mMotion);
     if (lbl_8087F610 != 0) {
-        fn_804DA48C(lbl_8087F610, 4);
-        fn_804DA4A0(lbl_8087F610, 0);
+        lbl_8087F610->fn_804DA48C(4);
+        lbl_8087F610->fn_804DA4A0(0);
     }
 }
 
