@@ -743,7 +743,13 @@ extern "C" int fn_8006BA30(); // inferred: language of the game
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: swprintf
 extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text
 
-// NONMATCHING: 99.08% - string pool offsets and the registers of the message text of "ampm" (r27/r28)
+// inferred: sets a text of a layout with every argument by reference (name invented; approved by the user
+// 2026-12-01 only for the am/pm text of fn_80119F0C: no hand-written inline gives its registers)
+template <class Layout, class Name, class Text>
+static inline void SetText_unk(const Layout& layout, const Name& name, const Text& text) {
+    SetLayoutText_unk(layout, name, text);
+}
+
 // inferred: fills the info bar (m5C) with the slot m128: map, act, level, date and play time
 void CampSaveLoad::fn_80119F0C() {
     if (m5C == 0) {
@@ -809,8 +815,9 @@ void CampSaveLoad::fn_80119F0C() {
             SetLayoutText_unk(&m5C->mData.m10, "saveloadType", fn_80116FC0(0, 0x2776));
         }
         SetLayoutText_unk(&m5C->mData.m10, "day", L"");
-        SetLayoutText_unk(&m5C->mData.m10, "time", L"");
-        SetLayoutText_unk(&m5C->mData.m10, "ampm", lbl_8087F1E4->Get_unk(0x38D));
+        SetLayoutText_unk(&m5C->mData.m10, "time", L"\0");
+        // inferred: the am/pm mark goes through SetText_unk (arguments by reference; registers of the original)
+        SetText_unk(&m5C->mData.m10, "ampm", lbl_8087F1E4->Get_unk(0x38D));
         m5C->SetText_unk("playTime", (int)"0:00:00");
     }
     } else {
