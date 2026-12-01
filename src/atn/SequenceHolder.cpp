@@ -19,9 +19,13 @@ int SequenceControl::fn_800C37FC(const char* name) {
     return 0;
 }
 
-// NONMATCHING: 99.44% - the new storage and the moved count of the inlined reserve swap r29/r30
+// inferred: reserves room for `n` units (the count is evaluated before the vector, as in the original)
+static inline void ReserveUnits_unk(unsigned int n, std::vector<SequenceHolder::SequenceUnitBase*>& units) {
+    units.reserve(n);
+}
+
 SequenceHolder::SequenceHolder() : mCount(0) {
-    mUnits.reserve(0x80);
+    ReserveUnits_unk(0x80, mUnits);
 }
 
 // inferred: not static and before its caller, so that its literal comes first in the pool; auto-inlined
