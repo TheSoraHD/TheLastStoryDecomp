@@ -121,7 +121,6 @@ static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& 
 
 // inferred: constructors of the parts of the camera (inline; defined here, their only user)
 inline GameCameraTimer_unk::GameCameraTimer_unk() : mActive(0) {}
-inline GameCameraParam_unk::GameCameraParam_unk() : m34(0.0f) {}
 inline GameCameraModeParam_unk::GameCameraModeParam_unk() : mMode(0) {}
 inline CameraShake_unk::CameraShake_unk() : mFrame(0), mLength(0), mWidth(0.0f), mHeight(0.0f) {}
 

@@ -38,7 +38,7 @@ struct GameCameraTimer_unk {
 // inferred: parameters of a camera mode (0x3C bytes, at 0x4C0 and 0x684; copy 0x8037E964, blend 0x8037F830);
 // names invented
 struct GameCameraParam_unk {
-    GameCameraParam_unk(); // inferred: clears m34 (inline, defined in game/GameCamera_unk.cpp)
+    GameCameraParam_unk() : m34(0.0f) {} // inferred: clears m34
     // inferred: weak copy 0x8037E964
     GameCameraParam_unk(const GameCameraParam_unk& o)
         : m00(o.m00), m04(o.m04), m08(o.m08), m0C(o.m0C), m10(o.m10), m14(o.m14), m18(o.m18), m1C(o.m1C),
