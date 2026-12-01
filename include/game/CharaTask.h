@@ -1089,7 +1089,7 @@ public:
     CharaIdEntry_unk* m60;      // inferred: character table entry (fn_8020924C(m50))
     CharaRes_unk* m64; // inferred: current entry of m68 (fn_80154C08)
     CharaRes_unk* m68[5]; // inferred: m68[0] is set from fn_80204E04 and then cleared with the array
-    int m7C;
+    struct VoiceEntry_unk* m7C; // inferred: voice entry of the voice name (fn_8021FC00)
     int mId;    // 0x80: inferred: unique id given by the character manager
     atn::LH_Binary m84;
     atn::LH_MotionSet m8C;
