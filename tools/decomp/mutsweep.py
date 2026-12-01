@@ -267,6 +267,42 @@ def mutations(lines, a, b):
     out += mutations_hoist(lines, a, b)
     out += mutations_dperm(lines, a, b)
     out += mutations_wrapc(lines, a, b)
+    out += mutations_refinl(lines, a, b)
+    return out
+
+
+def mutations_refinl(lines, a, b):
+    """refinl - a void inline free function of the file called by the function gets a second level: the original
+    renamed and a wrapper with `const&` (and with by-value) parameters that calls it (cierres-20261201: GraphicsDevice
+    LoadTexObj_unk; changes every caller in the file)."""
+    out = []
+    used = " ".join(lines[a:b])
+    for i, l in enumerate(lines):
+        if i in range(a, b):
+            continue
+        m = re.match(r"^((?:static\s+)?inline\s+void\s+)(\w+)\s*\(([^)]*)\)\s*\{\s*$", l)
+        if not m or not re.search(r"\b%s\s*\(" % m.group(2), used):
+            continue
+        en = next((k for k in range(i + 1, min(i + 40, len(lines))) if lines[k].startswith("}")), None)
+        if en is None:
+            continue
+        name = m.group(2)
+        params = [x.strip() for x in m.group(3).split(",") if x.strip() and x.strip() != "void"]
+        pn = []
+        for q in params:
+            mm = re.search(r"(\w+)\s*$", q)
+            pn.append(mm.group(1) if mm else None)
+        if None in pn or not params:
+            continue
+        renamed = m.group(1) + name + "_r_unk(" + m.group(3) + ") {"
+        for ref in (1, 0):
+            if ref:
+                np = [q if "&" in q else re.sub(r"(\w+)\s*$", r"const& \1", q) for q in params]
+            else:
+                np = params
+            wrap = "%s%s(%s) {" % (m.group(1), name, ", ".join(np))
+            new = lines[:i] + [renamed] + lines[i + 1:en + 1] + [wrap, "    %s_r_unk(%s);" % (name, ", ".join(pn)), "}"] + lines[en + 1:]
+            out.append(("refinl %s.%d" % (name, ref), new))
     return out
 
 
