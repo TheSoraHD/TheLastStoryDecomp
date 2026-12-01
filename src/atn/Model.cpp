@@ -3260,51 +3260,54 @@ L_8009A020:
 }
 
 // inferred: skin matrices of the two-joint weights, streamed through the locked cache
-// NONMATCHING: 98% - the original keeps the queue count in r27 and the block pointer in r28
+// inferred: the block pointer is declared before the loop (registers of the queue count and the block)
 extern "C" void fn_8009A0F8(atn::Matrix3x4* out, const atn::Matrix3x4* mats, const SkinWeight2_unk* w, int n) {
     if (n == 0) {
         return;
     }
     LCStream_unk<SkinWeight2_unk> stream(w, n);
-    int first = (n >= 32) ? 32 : n;
+    int first;
+    first = (n >= 32) ? 32 : n;
     if (first != 0) {
         stream.Load_unk(first);
     }
+    SkinWeight2_unk* cur;
     unsigned long pending = 0;
     do {
         int count = (n > 32) ? 32 : n;
-        SkinWeight2_unk* cur = stream.mBuf[stream.mIndex] + stream.mOffset[stream.mIndex];
+        cur = stream.mBuf[stream.mIndex] + stream.mOffset[stream.mIndex];
         stream.mIndex = (stream.mIndex + 1) % 2;
-        int next = (stream.mCount >= 32) ? 32 : stream.mCount;
         unsigned long loads;
+        int next = (stream.mCount >= 32) ? 32 : stream.mCount;
         if (next != 0) {
             loads = stream.Load_unk(next);
         } else {
             loads = 0;
         }
         LCQueueWait(pending + loads);
-        fn_80099F74(cur, mats, out, count);
         pending = 0;
+        fn_80099F74(cur, mats, out, count);
         out += count;
         n -= count;
     } while (n > 0);
 }
 
 // inferred: same with three joints; the output pointer is advanced
-// NONMATCHING: 98% - same registers as fn_8009A0F8
 extern "C" void fn_8009A2C0(atn::Matrix3x4** out, const atn::Matrix3x4* mats, const SkinWeight3_unk* w, int n) {
     if (n == 0) {
         return;
     }
+    int first;
     LCStream_unk<SkinWeight3_unk> stream(w, n);
-    int first = (n >= 32) ? 32 : n;
+    first = (n >= 32) ? 32 : n;
     if (first != 0) {
         stream.Load_unk(first);
     }
+    SkinWeight3_unk* cur;
     unsigned long pending = 0;
     do {
         int count = (n > 32) ? 32 : n;
-        SkinWeight3_unk* cur = stream.mBuf[stream.mIndex] + stream.mOffset[stream.mIndex];
+        cur = stream.mBuf[stream.mIndex] + stream.mOffset[stream.mIndex];
         stream.mIndex = (stream.mIndex + 1) % 2;
         int next = (stream.mCount >= 32) ? 32 : stream.mCount;
         unsigned long loads;
@@ -3314,8 +3317,8 @@ extern "C" void fn_8009A2C0(atn::Matrix3x4** out, const atn::Matrix3x4* mats, co
             loads = 0;
         }
         LCQueueWait(pending + loads);
-        fn_8009A018(cur, mats, *out, count);
         pending = 0;
+        fn_8009A018(cur, mats, *out, count);
         *out += count;
         n -= count;
     } while (n > 0);
