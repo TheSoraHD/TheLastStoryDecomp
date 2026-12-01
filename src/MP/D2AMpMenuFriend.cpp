@@ -12,7 +12,6 @@
 #include "MP/D2AMpMenuFriend.h"
 
 extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
-extern "C" void fn_804DC858(MP::Manager2* s); // inferred: requests the list
 extern "C" int fn_804DCA4C(MP::Manager2* s, int id, int arg);
 
 
@@ -256,7 +255,7 @@ void D2AMpMenuFriend::fn_804B79F4() {
     if (m31C > 0) {
         m31C--;
     } else {
-        fn_804DC858(lbl_8087F610);
+        lbl_8087F610->fn_804DC858();
         fn_804B9014();
         m31C = 150;
     }

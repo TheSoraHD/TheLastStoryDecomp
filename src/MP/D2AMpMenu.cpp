@@ -52,7 +52,6 @@ extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" void fn_804EAA5C(MP::Manager2* s, int value);  // inferred: sets the kind of match
 extern "C" int SCCheckPCMessageRestriction();
 extern "C" const wchar_t* fn_804FA88C(MP::Manager2* s, int exp); // inferred: rank name of an experience
-extern "C" void fn_804DC450(MP::Manager2* s, int state);
 extern "C" int fn_804EA520(MP::Manager2* s); // inferred: nonzero when the session is idle (atn/PacketPack.cpp)
 
 namespace MP {
@@ -370,7 +369,7 @@ void D2AMpMenu::fn_804AF520(int state) {
         break;
     case 11:
         D2AMpMenuFriendRoom::sInstance->fn_804BA350(1);
-        fn_804DC450(lbl_8087F610, 4);
+        lbl_8087F610->fn_804DC450(4);
         break;
     case 13:
         if (lbl_8087F610 != 0) {

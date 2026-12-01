@@ -22,7 +22,6 @@ extern "C" int fn_804EB400(MP::Manager2* s, CharaTask* chara);
 extern "C" int fn_804E4D70(MP::Manager2* s, PPPlayer_unk* player);
 extern "C" int fn_804E4B44(MP::Manager2* s, PPPlayer_unk* player); // inferred: rank
 extern "C" int fn_804E4C34(MP::Manager2* s);
-extern "C" int fn_804DD280(MP::Manager2* s, int arg);
 extern "C" const wchar_t* fn_804FA88C(MP::Manager2* s, int value); // inferred: rank name
 
 #include "db/CharaIdTable_unk.h"
@@ -508,8 +507,8 @@ void D2AMpMenuResult::fn_804C76EC() {
         if (local->mAid != player->mAid || local->mFlags.m22 != player->mFlags.m22 || player->mFlags.mActive != 1) {
             continue;
         }
-        int id1 = fn_804DD280(lbl_8087F610, 1);
-        int id2 = fn_804DD280(lbl_8087F610, 2);
+        int id1 = lbl_8087F610->fn_804DD280(1);
+        int id2 = lbl_8087F610->fn_804DD280(2);
         if (id1 == player->mB0 || id2 == player->mB0) {
             continue;
         }

@@ -501,6 +501,36 @@ extern "C" MP::Manager2* lbl_8087F610; // inferred: the instance (null in single
 namespace MP {
 // inferred: MP::Manager2 (vtable 0x807916E0: dtor, vf0C, vf10, vf14 and atn::Task::vf18)
 struct Manager2 : public atn::Task {
+    int fn_804DBD08(int);
+    int fn_804DBE24(char*, char**);
+    int fn_804DBEC8(int, char*, char**, int*);
+    int fn_804DC114(int);
+    void fn_804DC358();
+    int fn_804DC374(int);
+    int fn_804DC450(int);
+    int fn_804DC7C0(int);
+    int fn_804DC80C(int);
+    void fn_804DC858();
+    void fn_804DCA54();
+    PPPlayer_unk* fn_804DD158(unsigned int);
+    int fn_804DD1A8(int);
+    int fn_804DD280(int);
+    void fn_804DD294(int, int*);
+    void fn_804DD33C(int, int*);
+    CharaTask* fn_804DD3F0();
+    int fn_804DD574(unsigned int, int);
+    unsigned int fn_804DD9CC(PPPlayer_unk*, unsigned int);
+    void fn_804DDA04();
+    void fn_804DDD50();
+    int fn_804DDE34(int); // inferred: the argument is not used (D2AMpMenuLobby passes the menu mode)
+    int fn_804DDFFC();
+    int fn_804DE2F8(int);
+    bool fn_804DE560(int*, bool*);
+    int fn_804DE884();
+    void fn_804DF11C(unsigned int);
+    void fn_804DF310();
+    int fn_804DF404();
+    void fn_804DF4B8();
     inline PPPlayer_unk* fn_804D5F0C(int);
     void fn_804D824C(PPPlayer_unk*, int);
     void fn_804D8610();

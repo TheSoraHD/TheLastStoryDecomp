@@ -27,11 +27,9 @@ extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Mana
 extern "C" PPPlayer_unk* fn_804EB870(MP::Manager2* s); // inferred: local player
 extern "C" int DWC_GetNumConnectionHost();
 extern "C" int fn_806A8E70();
-extern "C" void fn_804DDA04(MP::Manager2* s); // inferred: sends the game mode
 extern "C" int fn_804E4A20(); // inferred: play time of the player
 extern "C" int fn_804EB26C(MP::Manager2* s, int* count); // inferred: nonzero when everybody answered
 extern "C" int fn_804FC010(MP::Manager2* s);              // inferred: nonzero while a request is pending
-extern "C" int fn_804DE560(MP::Manager2* s, void* arg, unsigned char* ok); // inferred: ready state of the room
 extern "C" int sprintf(char* s, const char* format, ...);
 // inferred: cursor
 extern "C" const wchar_t* fn_804FA7C8(MP::Manager2* s, int mode, int map); // inferred: name of a map
@@ -41,7 +39,6 @@ struct MpLobbyAids_unk {
 };
 extern "C" int fn_804EB1AC(MP::Manager2* s); // inferred: nonzero for the host
 // inferred: sets the face (host)
-extern "C" void fn_804DD9CC(MP::Manager2* s, PPPlayer_unk* player, int face);
 // inferred: requests the face
 extern "C" unsigned int fn_804FAB40(MP::Manager2* s, int face, PPPlayer_unk* player, int* id, int arg);
 extern "C" int fn_804F5E38(MP::Manager2* s, unsigned char id);  // inferred: state of a request
@@ -55,23 +52,15 @@ extern "C" int fn_804EA5DC(MP::Manager2* s, int mode); // inferred: number of ma
 extern "C" void fn_804EA534(MP::Manager2* s, int map, int host); // inferred: sets the map
 extern "C" int rand();
 extern "C" void* memset(void* dst, int c, unsigned long n);
-extern "C" void fn_804DDD50(MP::Manager2* s);              // inferred: sends the rules (server)
-extern "C" void fn_804DE2F8(MP::Manager2* s, int mode);   // inferred: sends the map lottery
-extern "C" void fn_804DC450(MP::Manager2* s, int state);
-extern "C" void fn_804DDFFC(MP::Manager2* s); // inferred: resumes the matching
 extern "C" int DWCi_IsMatchingSuspended();
 extern "C" CharaIdEntry_unk* fn_8020924C(int id); // inferred: character table entry
 extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
 extern "C" const wchar_t* fn_804FA88C(MP::Manager2* s, int value); // inferred: rank name
 extern "C" int fn_804EB2D8(MP::Manager2* s);
 extern "C" int fn_804EAFD0(MP::Manager2* s);              // inferred: number of players ready
-extern "C" int fn_804DDE34(MP::Manager2* s, int mode);    // inferred: sends the start of the game
 // inferred: debug command              // inferred: nonzero once the game starts
 extern "C" void fn_804E8A80(MP::Manager2* s, int id);    
-extern "C" int fn_804DBD08(MP::Manager2* s, int mode);
 extern "C" void fn_804FB470(MP::Manager2* s, int code, int arg); // inferred: error of the session
-extern "C" void fn_804DD33C(MP::Manager2* s, int arg, int* value); // inferred: next character
-extern "C" void fn_804DD294(MP::Manager2* s, int arg, int* value); // inferred: previous character
 extern "C" void fn_804FA948(MP::Manager2* s, int value, unsigned int flush); // inferred: requests the character
 
 // inferred: float values of panes given as integers (converted after the hash of the name)
@@ -354,7 +343,7 @@ void D2AMpMenuLobby::fn_804BC628(int state) {
     case 5:
         D2AMpMenuSetRule::sInstance->fn_804CDE1C(1);
         if (IsServer_unk() == 1) {
-            fn_804DDD50(lbl_8087F610);
+            lbl_8087F610->fn_804DDD50();
         }
         break;
     case 6:
@@ -446,13 +435,13 @@ void D2AMpMenuLobby::fn_804BC628(int state) {
             Play_unk(mPlayers[i].mTasks[5], 0, -1.0f);
         }
         if (mDA4 != 0) {
-            fn_804DE2F8(lbl_8087F610, D2AMpMenu::sInstance->mC4);
+            lbl_8087F610->fn_804DE2F8(D2AMpMenu::sInstance->mC4);
             mDB4 = lbl_8087F610->FindMember_unk(lbl_8087F628->GetServerAid_unk())->mFlags.m02;
         }
         break;
     case 9:
         if (mDA4 == 0) {
-            fn_804DBD08(lbl_8087F610, 0);
+            lbl_8087F610->fn_804DBD08(0);
         } else {
             mDB4 = lbl_8087F610->FindMember_unk(lbl_8087F628->GetServerAid_unk())->mFlags.m02;
         }
@@ -546,7 +535,7 @@ void D2AMpMenuLobby::vf10() {
                 fn_804BC628(8);
                 mD90 = 9;
                 fn_804BC628(8);
-                fn_804DC450(lbl_8087F610, 0);
+                lbl_8087F610->fn_804DC450(0);
             } else if (D2ACommonDialog::sInstance->fn_804AC7EC() != 0) {
                 fn_804BC628(mD8C);
             } else if (lbl_8087F610->m508 < 90 && GetHostCount_unk() != 1) {
@@ -580,7 +569,7 @@ void D2AMpMenuLobby::vf10() {
     case 10: {
         int suspended = DWCi_IsMatchingSuspended();
         if (--mDB8 < 0 && (suspended == 1 || lbl_8087F628->mFlags.mB12)) {
-            fn_804DDFFC(lbl_8087F610);
+            lbl_8087F610->fn_804DDFFC();
             fn_804BC628(7);
         }
         break;
@@ -653,7 +642,7 @@ void D2AMpMenuLobby::fn_804BE4A4() {
             session->mMode = 1;
             D2AMpMenu::sInstance->mC4 = 1;
             if (lbl_8087F628->m25C == 1) {
-                fn_804DDA04(lbl_8087F610);
+                lbl_8087F610->fn_804DDA04();
             }
         } else if (session->mMode == 1) {
             session->mMode = 0;
@@ -685,7 +674,7 @@ static inline bool IsLoading_unk() {
 // inferred: a player is still loading: leaves the session when not ready yet, otherwise waits (state 10)
 static inline void WaitLoading_unk(MP::D2AMpMenuLobby* lobby) {
     if (fn_804EB870(lbl_8087F610) == 0 || (fn_804EB870(lbl_8087F610)->mFlags.m28 == 0 && lobby->mE7C < 30)) {
-        fn_804DBD08(lbl_8087F610, 0);
+        lbl_8087F610->fn_804DBD08(0);
         fn_804FB470(lbl_8087F610, 0xA1, 9);
         return;
     }
@@ -769,10 +758,10 @@ void D2AMpMenuLobby::fn_804BE610() {
     int* chara = &mE6C;
     int old = *chara;
     if (fn_800A55AC(pad, 0, 0x1A) != 0 || fn_800A55AC(pad, 0, 0) != 0) {
-        fn_804DD33C(lbl_8087F610, 0, chara);
+        lbl_8087F610->fn_804DD33C(0, chara);
         mDBC[0] = 0;
     } else if (fn_800A55AC(pad, 0, 0x19) != 0 || fn_800A55AC(pad, 0, 1) != 0) {
-        fn_804DD294(lbl_8087F610, 0, chara);
+        lbl_8087F610->fn_804DD294(0, chara);
         mDBC[1] = 0;
     } else if (fn_800A55AC(pad, 0, 0x18) != 0 || fn_800A55AC(pad, 0, 3) != 0) {
         int time = lbl_8087F610->m508;
@@ -818,7 +807,7 @@ static inline void ShowTimeWarning_unk(MP::D2AMpMenuLobby* lobby) {
 
 // inferred: the host starts the game
 static inline bool StartGame_unk() {
-    if (fn_804DDE34(lbl_8087F610, MP::D2AMpMenu::sInstance->mC4) == 0) {
+    if (lbl_8087F610->fn_804DDE34(MP::D2AMpMenu::sInstance->mC4) == 0) {
         return false;
     }
     lbl_8087F610->m999C = 1;
@@ -941,8 +930,8 @@ void D2AMpMenuLobby::fn_804BF550() {
                 }
             }
         } else {
-            unsigned char ok = 1;
-            if (fn_804DE560(lbl_8087F610, 0, &ok) == 0 && ok == 0 && GetHostCount_unk() > 1 &&
+            bool ok = true;
+            if (lbl_8087F610->fn_804DE560(0, &ok) == 0 && ok == 0 && GetHostCount_unk() > 1 &&
                 lbl_8087F610->mMode != 2) {
                 SetPaneValue2_unk(&m64->mData.m10, "col0003", 0, 255.0f);
             } else if (lbl_8087F610->mMode != 2 &&
@@ -1117,7 +1106,7 @@ void D2AMpMenuLobby::fn_804C0548() {
             }
             player = fn_804EB870(lbl_8087F610);
             if (fn_804EB1AC(lbl_8087F610) == 1) {
-                fn_804DD9CC(lbl_8087F610, player, face);
+                lbl_8087F610->fn_804DD9CC(player, face);
             } else {
                 int id;
                 if (fn_804FAB40(lbl_8087F610, face, player, &id, 1) == 1) {
