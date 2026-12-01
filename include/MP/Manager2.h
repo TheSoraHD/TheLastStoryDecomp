@@ -423,6 +423,9 @@ struct PPResult_unk {
 
 // inferred: state variable of MP::Manager2 (value and last value set); names invented
 struct PPStateVar_unk {
+    PPStateVar_unk* fn_804D169C(int);
+    int fn_804D5F04();
+    int fn_804D5FA8();
     void fn_804FB220(int);
     PPStateVar_unk() : mValue(0), mLast(0) {}
     int mValue;

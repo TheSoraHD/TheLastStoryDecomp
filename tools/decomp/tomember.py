@@ -89,10 +89,12 @@ def main():
     d = open(opts['--def']).read()
     decls = []
     for n in funcs:
-        m = re.search(r'^(?:extern "C" )?((?!return\b)[A-Za-z_][^\n(;=]*?)\b' + n + r'\(\s*(const )?([\w:]+)\* ' + selfn + r'\b\s*,?', d, re.M)
+        m = re.search(r'^(?:extern "C" )?((?:__declspec\(noinline\) )?(?!return\b)[A-Za-z_][^\n(;=]*?)\b' + n + r'\(\s*(const )?([\w:]+)\* ' + selfn + r'\b\s*,?', d, re.M)
         if not m:
             sys.exit('no definition for ' + n)
         ret, const, cls = m.group(1).strip(), m.group(2), m.group(3)
+        # `__declspec(noinline) inline` weak copies: the definition keeps it, the declaration in the class does not
+        dret = re.sub(r'^__declspec\(noinline\) (inline )?', '', ret)
         # the definition is the occurrence followed by '{'
         defs = [x for x in re.finditer(r'^(?:extern "C" )?' + re.escape(ret) + r' ' + n + r'\(', d, re.M)]
         dm = None
@@ -111,7 +113,7 @@ def main():
         body = re.sub(r'\b' + selfn + r'->', 'this->', body)
         body = re.sub(r'\b' + selfn + r'\b', 'this', body)
         d = d[:x.start()] + newsig + ' ' + body + d[bend + 1:]
-        decls.append('    ' + ret + ' ' + n + '(' + ', '.join(strip_name(y) for y in args) + ')' + (' const' if const else '') + ';')
+        decls.append('    ' + dret + ' ' + n + '(' + ', '.join(strip_name(y) for y in args) + ')' + (' const' if const else '') + ';')
         # drop forward declarations in the file
         d = re.sub(r'^(?:extern "C" )?(?!return\b)[A-Za-z_][^\n;{=]*\b' + n + r'\([^;{]*\);[^\n]*\n', '', d, flags=re.M)
     for n in funcs:

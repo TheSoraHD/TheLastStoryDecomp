@@ -687,9 +687,9 @@ struct PPMsgChars_unk {
 extern "C" __declspec(noinline) inline atn::net::Manager* fn_804D1694() {
     return lbl_8087F628;
 }
-extern "C" __declspec(noinline) inline PPStateVar_unk* fn_804D169C(PPStateVar_unk* state, int value) {
-    state->fn_804FB220(value);
-    return state;
+__declspec(noinline) inline PPStateVar_unk* PPStateVar_unk::fn_804D169C(int value) {
+    this->fn_804FB220(value);
+    return this;
 }
 extern "C" __declspec(noinline) inline MP::D2AMpMenu* fn_804D16CC() {
     return MP::D2AMpMenu::sInstance;
@@ -710,8 +710,8 @@ extern "C" __declspec(noinline) inline ErrorManager* fn_804D16F0() {
 extern "C" __declspec(noinline) inline int fn_804D24A8(atn::net::NetThread_unk* thread) {
     return thread->mRunning;
 }
-extern "C" __declspec(noinline) inline int fn_804D5F04(PPStateVar_unk* state) {
-    return state->mValue;
+__declspec(noinline) inline int PPStateVar_unk::fn_804D5F04() {
+    return this->mValue;
 }
 extern "C" __declspec(noinline) inline int fn_804D5F38(PPManager2_unk* mgr) {
     return (int)mgr->mPlayers.size();
@@ -731,8 +731,8 @@ extern "C" __declspec(noinline) inline int fn_804D5F98(atn::net::Manager* net) {
 extern "C" __declspec(noinline) inline int fn_804D5FA0(atn::net::NetRanking_unk* ranking) {
     return ranking->mState;
 }
-extern "C" __declspec(noinline) inline int fn_804D5FA8(PPStateVar_unk* state) {
-    return state->mValue;
+__declspec(noinline) inline int PPStateVar_unk::fn_804D5FA8() {
+    return this->mValue;
 }
 extern "C" __declspec(noinline) inline MP::D2AMpMenuFriend* fn_804D5FB0() {
     return MP::D2AMpMenuFriend::sInstance;
@@ -1364,7 +1364,7 @@ int MP::Manager2::vf0C() {
 // field offsets, constants, calls and branches; escribir-20261116 qG3)
 void MP::Manager2::vf10() {
     PPManager2_unk* mgr = this;
-    if (fn_804D5F04(&mgr->mStateVar) == 30 && mgr->GetM50C_unk() == 0) {
+    if (mgr->mStateVar.fn_804D5F04() == 30 && mgr->GetM50C_unk() == 0) {
         for (int i = 0; i < fn_804D5F38(mgr); i++) {
             PPPlayer_unk* player = mgr->fn_804D5F0C(i);
             if (player != 0 && player->mFlags.mActive == 1 && player->mRef.mChara != 0) {
@@ -1404,20 +1404,20 @@ void MP::Manager2::vf10() {
         mgr->m9978 = 0;
     }
     if (fn_804D5F98(fn_804D1694()) == 3 || fn_804D5FA0(fn_804D6680()) == 2) {
-        if (fn_804D5FA8(&mgr->mStateVar) != -1 && fn_804D5FA8(&mgr->mStateVar) != 43 &&
-            fn_804D5FA8(&mgr->mStateVar) != -2 && fn_804D5FA8(&mgr->mStateVar) != -3) {
+        if (mgr->mStateVar.fn_804D5FA8() != -1 && mgr->mStateVar.fn_804D5FA8() != 43 &&
+            mgr->mStateVar.fn_804D5FA8() != -2 && mgr->mStateVar.fn_804D5FA8() != -3) {
             mgr->fn_804FB470(-2, 22);
         }
     }
     mgr->m4F8 = 0;
-    if (fn_804D5F04(&mgr->mStateVar) == 12 && mgr->mSaveLoad != 0) {
+    if (mgr->mStateVar.fn_804D5F04() == 12 && mgr->mSaveLoad != 0) {
         mgr->mSaveLoad->fn_80502848();
     }
     if (mgr->mGame == 0) {
         fn_804D0164();
     }
 
-    switch (fn_804D5F04(&mgr->mStateVar)) {
+    switch (mgr->mStateVar.fn_804D5F04()) {
     case 43: {
         if (mgr->m9750 != 0x8B) {
             mgr->fn_804DC450(0);
@@ -1463,7 +1463,7 @@ void MP::Manager2::vf10() {
                 OSSleepTicks((long long)100 * (*(unsigned int*)0x800000F8 / 4 / 1000));
             }
         }
-        fn_804D169C(&mgr->mStateVar, -1);
+        mgr->mStateVar.fn_804D169C(-1);
         int mode = 1;
         if (fn_804D5FE0(fn_804D1694()) == 3) {
             mode = 3;
@@ -1490,23 +1490,23 @@ void MP::Manager2::vf10() {
             mgr->fn_804DBD08(2);
             mgr->fn_804DF11C(1);
             if (mgr->m9758 == 22) {
-                fn_804D169C(&mgr->mStateVar, -2);
+                mgr->mStateVar.fn_804D169C(-2);
             } else {
-                fn_804D169C(&mgr->mStateVar, -3);
+                mgr->mStateVar.fn_804D169C(-3);
             }
             fn_804D600C(mgr, 0);
         }
         break;
     }
     case -3:
-        fn_804D169C(&mgr->mStateVar, 10);
+        mgr->mStateVar.fn_804D169C(10);
         fn_804D16CC()->fn_804AF520(mgr->m9758);
         mgr->m9758 = -1;
         mgr->fn_804FB674();
         break;
     case -2:
         if (fn_804D24A8(fn_804D16E4(fn_804D1694())) == 1) {
-            fn_804D169C(&mgr->mStateVar, 7);
+            mgr->mStateVar.fn_804D169C(7);
             mgr->m9758 = -1;
             if (mgr->m9750 == 0x8B) {
                 fn_804D16CC()->fn_804AF520(5);
@@ -1588,12 +1588,12 @@ void MP::Manager2::vf10() {
         mgr->m99C0.mFuncs[6] = (void*)fn_804F7F18;
         mgr->m99C0.mFuncs[7] = (void*)fn_804F7F34;
         fn_804D16E4(fn_804D1694())->Request(1, &mgr->m99C0);
-        fn_804D169C(&mgr->mStateVar, 4);
+        mgr->mStateVar.fn_804D169C(4);
         break;
     case 4:
         (ResMgr_unk())->fn_8046ECDC(0);
         if (fn_804D24A8(fn_804D16E4(fn_804D1694())) == 1) {
-            fn_804D169C(&mgr->mStateVar, 5);
+            mgr->mStateVar.fn_804D169C(5);
             fn_804D603C(mgr, 0);
             fn_804D600C(mgr, 0);
             MpFriendList_unk* list = fn_804D6024(fn_804D1694());
@@ -1621,7 +1621,7 @@ void MP::Manager2::vf10() {
             mgr->m2B60.fn_80473F88();
             mgr->m2B68.fn_80473F88();
             mgr->m2B50.fn_80473F88();
-            fn_804D169C(&mgr->mStateVar, 7);
+            mgr->mStateVar.fn_804D169C(7);
             if (wcslen(fn_804D60E4(fn_804D6024(fn_804D1694()))) != 0) {
                 fn_804D16CC()->fn_804AF520(2);
             } else {
@@ -1657,12 +1657,12 @@ void MP::Manager2::vf10() {
         break;
     case 8:
         fn_804D1694()->fn_80509A98();
-        fn_804D169C(&mgr->mStateVar, 9);
+        mgr->mStateVar.fn_804D169C(9);
         mgr->m976C = 0;
         break;
     case 9:
         if (fn_804D5F7C(fn_804D1694()) && mgr->m2B58.fn_80473F50() == 0 && mgr->m2B60.fn_80473F50() == 0) {
-            fn_804D169C(&mgr->mStateVar, 10);
+            mgr->mStateVar.fn_804D169C(10);
             mgr->m53C = 0;
             fn_804D6160(fn_804D1694(), 0);
             fn_804D16CC()->fn_804AF520(9);
@@ -1712,7 +1712,7 @@ void MP::Manager2::vf10() {
                 fn_804D5F48(&mgr->mPlayers, aid)->mFlags.mActive = 1;
                 fn_804D5F48(&mgr->mPlayers, aid)->mFlags.m30 = 1;
                 fn_804D5F48(&mgr->mPlayers, aid)->mD53 = 0;
-                fn_804D169C(&mgr->mStateVar, 12);
+                mgr->mStateVar.fn_804D169C(12);
                 fn_800F7F90()->m9979 = 0xFF;
                 mgr->m544 = 0;
                 if (fn_804D6210(fn_804D1694()) == 1) {
@@ -1741,7 +1741,7 @@ void MP::Manager2::vf10() {
                 fn_804D6014(fn_804D16CC());
                 fn_800C31F4("SE_UICOM_002", 0, -1, 1.0f);
                 mgr->fn_804DBD08(0);
-                fn_804D169C(&mgr->mStateVar, 10);
+                mgr->mStateVar.fn_804D169C(10);
                 joined = 1;
             }
         }
@@ -1789,7 +1789,7 @@ void MP::Manager2::vf10() {
             if (fn_804D5F98(fn_804D1694()) == 13) {
                 if (fn_804D5FC0() != 0) {
                     if (fn_804D62E4(fn_804D5FC0())) {
-                        fn_804D169C(&mgr->mStateVar, 14);
+                        mgr->mStateVar.fn_804D169C(14);
                         mgr->m99A0 = 120;
                         mgr->fn_804DC450(3);
                         break;
@@ -1878,7 +1878,7 @@ void MP::Manager2::vf10() {
         mgr->fn_804DA2D0(1);
         mgr->fn_804E9360();
         mgr->fn_804D8610();
-        fn_804D169C(&mgr->mStateVar, 15);
+        mgr->mStateVar.fn_804D169C(15);
         if (GameBgm::GetInstance_unk() != 0) {
             GameBgm::GetInstance_unk()->fn_8037D4C0(0x1B5B, 10, 1, 0, 1.0f);
         }
@@ -1891,7 +1891,7 @@ void MP::Manager2::vf10() {
         mgr->fn_804E9360();
         if (mgr->m9A74[0] == 1) {
             mgr->fn_804D8910();
-            fn_804D169C(&mgr->mStateVar, 16);
+            mgr->mStateVar.fn_804D169C(16);
         } else {
             mgr->fn_804D87B0();
         }
@@ -1904,7 +1904,7 @@ void MP::Manager2::vf10() {
         mgr->fn_804E9360();
         if (mgr->m9A74[1] == 1) {
             mgr->fn_804D97F0();
-            fn_804D169C(&mgr->mStateVar, 17);
+            mgr->mStateVar.fn_804D169C(17);
         } else {
             mgr->fn_804D90E0();
         }
@@ -1921,7 +1921,7 @@ void MP::Manager2::vf10() {
                 fn_804D6384(mgr, 300);
                 mgr->fn_804E679C();
             }
-            fn_804D169C(&mgr->mStateVar, 13);
+            mgr->mStateVar.fn_804D169C(13);
         } else {
             mgr->fn_804D996C();
         }
@@ -1935,7 +1935,7 @@ void MP::Manager2::vf10() {
         }
         mgr->fn_804E9360();
         if (mgr->m5AC != 0) {
-            fn_804D169C(&mgr->mStateVar, 18);
+            mgr->mStateVar.fn_804D169C(18);
             if (fn_800F7FA0() != 0) {
                 ((atn::EffectManager*)fn_800F7FA0())->fn_80239DAC(mgr, 0, 0);
                 fn_800D2338((atn::Task*)fn_800F7FA0());
@@ -1952,8 +1952,8 @@ void MP::Manager2::vf10() {
                 mgr->fn_804FB470(0x9F, 22);
                 break;
             }
-            if (fn_804D5FA8(&mgr->mStateVar) != 43) {
-                fn_804D169C(&mgr->mStateVar, 19);
+            if (mgr->mStateVar.fn_804D5FA8() != 43) {
+                mgr->mStateVar.fn_804D169C(19);
                 fn_804D16CC()->fn_804AF520(21);
                 fn_804D6384(mgr, 1800);
             }
@@ -2014,7 +2014,7 @@ void MP::Manager2::vf10() {
             if (fn_804D6408() != 0) {
                 fn_804D6408()->fn_800D246C(0);
             }
-            fn_804D169C(&mgr->mStateVar, 26);
+            mgr->mStateVar.fn_804D169C(26);
             PPMsgHeader_unk msg(0x1010);
             fn_804D1694();
             fn_804AE3BC()->fn_8050E094(-1, 0x1010, 0, 1);
@@ -2043,7 +2043,7 @@ void MP::Manager2::vf10() {
                 fn_804AE3BC()->fn_8050DDDC(fn_804D6228(fn_804D1694()), 1);
             }
             fn_804D6384(mgr, 900);
-            fn_804D169C(&mgr->mStateVar, 27);
+            mgr->mStateVar.fn_804D169C(27);
         }
         break;
     }
@@ -2068,7 +2068,7 @@ void MP::Manager2::vf10() {
                 }
             }
             if (count == ready) {
-                fn_804D169C(&mgr->mStateVar, 29);
+                mgr->mStateVar.fn_804D169C(29);
                 fn_804D16CC()->fn_804AF520(16);
                 fn_804D16D4()->fn_800D246C(0);
                 fn_804D16D4()->fn_804B50C0(1);
@@ -2084,7 +2084,7 @@ void MP::Manager2::vf10() {
     case 29:
         mgr->fn_804E9360();
         if (mgr->m558 >= 50) {
-            fn_804D169C(&mgr->mStateVar, 28);
+            mgr->mStateVar.fn_804D169C(28);
             mgr->m558 = 0;
             mgr->fn_804DA34C();
         } else {
@@ -2101,7 +2101,7 @@ void MP::Manager2::vf10() {
         }
         mgr->mStartTime = fn_804CF194();
         mgr->m534 = 0;
-        fn_804D169C(&mgr->mStateVar, 30);
+        mgr->mStateVar.fn_804D169C(30);
         mgr->m544 = mgr->mMode;
         (fn_804D6024(fn_804D1694()))->fn_8050F8C4(1);
         (fn_804D6024(fn_804D1694()))->fn_8050EAE8();
@@ -2423,7 +2423,7 @@ void MP::Manager2::vf10() {
                 if (state == 9) {
                     fn_804D5FD0()->fn_804C5E9C(10);
                 } else if (state == 12) {
-                    fn_804D169C(&mgr->mStateVar, 31);
+                    mgr->mStateVar.fn_804D169C(31);
                     mgr->m99E8 = 1;
                     fn_804D600C(mgr, 0);
                     if (fn_804D5FD0() != 0) {
@@ -2438,7 +2438,7 @@ void MP::Manager2::vf10() {
         break;
     }
     case 31:
-        fn_804D169C(&mgr->mStateVar, 33);
+        mgr->mStateVar.fn_804D169C(33);
         fn_804D16D4()->fn_804B50C0(4);
         fn_804D16D4()->fn_804B691C();
         ((atn::Task*)fn_804D16D4())->fn_800D246C(1);
@@ -2461,7 +2461,7 @@ void MP::Manager2::vf10() {
         if (mgr->m99E8 == 0) {
             mgr->fn_804DBD08(0);
         }
-        fn_804D169C(&mgr->mStateVar, 34);
+        mgr->mStateVar.fn_804D169C(34);
         break;
     case 34:
         if (fn_800F7FA0() == 0 && mgr->m9968.IsLoading() == 0) {
@@ -2533,7 +2533,7 @@ void MP::Manager2::vf10() {
                     fn_804D65D4(fn_804D16CC(), 4);
                 }
             } else {
-                fn_804D169C(&mgr->mStateVar, next);
+                mgr->mStateVar.fn_804D169C(next);
             }
         }
         mgr->fn_804E9360();
@@ -2547,40 +2547,40 @@ void MP::Manager2::vf10() {
         } else {
             fn_804D65DC(fn_804D6680(), 5);
         }
-        fn_804D169C(&mgr->mStateVar, 36);
+        mgr->mStateVar.fn_804D169C(36);
         break;
     case 36:
         if (fn_804D5FA0(fn_804D6680()) == 5) {
-            fn_804D169C(&mgr->mStateVar, 37);
+            mgr->mStateVar.fn_804D169C(37);
         }
         break;
     case 37:
-        fn_804D169C(&mgr->mStateVar, 39);
+        mgr->mStateVar.fn_804D169C(39);
         if (fn_804D16CC() != 0) {
             if (fn_804D6644(fn_804D16CC()) == 0) {
-                fn_804D169C(&mgr->mStateVar, 39);
+                mgr->mStateVar.fn_804D169C(39);
             } else if (fn_804D6644(fn_804D16CC()) == 2) {
-                fn_804D169C(&mgr->mStateVar, 40);
+                mgr->mStateVar.fn_804D169C(40);
             } else {
-                fn_804D169C(&mgr->mStateVar, 38);
+                mgr->mStateVar.fn_804D169C(38);
             }
         }
         break;
     case 38:
     case 39:
     case 40:
-        if (fn_804D5F04(&mgr->mStateVar) == 38) {
+        if (mgr->mStateVar.fn_804D5F04() == 38) {
             fn_804D6680()->fn_8050C898(mgr->m974C, 30, 0, fn_804F60E0);
-        } else if (fn_804D5F04(&mgr->mStateVar) == 40) {
+        } else if (mgr->mStateVar.fn_804D5F04() == 40) {
             fn_804D6680()->fn_8050CB24(mgr->m974C, 65, 0, fn_804F60E0);
         } else {
             fn_804D6680()->fn_8050C9D4(mgr->m974C, 30, 0, fn_804F60E0);
         }
-        fn_804D169C(&mgr->mStateVar, 41);
+        mgr->mStateVar.fn_804D169C(41);
         break;
     case 41:
         if (fn_804D5FA0(fn_804D6680()) == 8) {
-            fn_804D169C(&mgr->mStateVar, 42);
+            mgr->mStateVar.fn_804D169C(42);
             fn_804D16CC()->fn_804AF520(18);
         }
         break;
@@ -2594,12 +2594,12 @@ void MP::Manager2::vf10() {
         fn_800CB5C8(&mgr->m2B70, 0, 0);
     }
     if (mgr->mFrame % 300 == 0 && GameBgm::GetInstance_unk() != 0 && fn_804D6664(GameBgm::GetInstance_unk()) == 0) {
-        int state = fn_804D5FA8(&mgr->mStateVar);
-        if ((state >= 7 && fn_804D5FA8(&mgr->mStateVar) <= 11) ||
-            (fn_804D5FA8(&mgr->mStateVar) == 12 && fn_804D5FC0() != 0 && fn_804D6354(fn_804D5FC0()) < 7) ||
-            (fn_804D5FA8(&mgr->mStateVar) >= 35 && fn_804D5FA8(&mgr->mStateVar) <= 42)) {
+        int state = mgr->mStateVar.fn_804D5FA8();
+        if ((state >= 7 && mgr->mStateVar.fn_804D5FA8() <= 11) ||
+            (mgr->mStateVar.fn_804D5FA8() == 12 && fn_804D5FC0() != 0 && fn_804D6354(fn_804D5FC0()) < 7) ||
+            (mgr->mStateVar.fn_804D5FA8() >= 35 && mgr->mStateVar.fn_804D5FA8() <= 42)) {
             GameBgm::GetInstance_unk()->fn_8037D4C0(0x548, 30, 1, 0, 0.7f);
-        } else if (fn_804D5FA8(&mgr->mStateVar) == 30 && fn_804D63D0(mgr) != 2) {
+        } else if (mgr->mStateVar.fn_804D5FA8() == 30 && fn_804D63D0(mgr) != 2) {
             if (mgr->GetM50C_unk() == 0) {
                 if (mgr->m9768 == 0) {
                     GameBgm::GetInstance_unk()->fn_8037D4C0(0x66, 30, 1, 0, 0.7f);
