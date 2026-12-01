@@ -850,8 +850,6 @@ void LastCocoonQuadruped::fn_80462CCC(atn::Matrix3x4* mtx, const atn::NodeChunk&
 class GimmickManager;
 class GimmickCommon;
 extern "C" GimmickManager* fn_80279790();                // inferred: GimmickManager::instance_
-extern "C" int fn_804635A4(GimmickCommon* g);
-extern "C" CharaTask* fn_804635AC(GimmickCommon* g);
 extern "C" float fn_802A7964(float rad); // inferred: radians to degrees
 extern "C" float fn_802A7910(float deg); // inferred: wraps an angle in degrees
 ColliManager_unk* fn_801404F8();                     // inferred: collision world
@@ -880,9 +878,9 @@ void LastCocoonQuadruped::fn_80463174() {
             CharaTask* chara = 0;
             if (m1558 >= 0) {
                 for (GimmickCommon* g = (fn_80279790())->fn_80279788(); g != 0; g = g->fn_802797D4()) {
-                    if (fn_804635A4(g) == 0x455 && g->vf5C() != 0) {
+                    if (g->fn_804635A4() == 0x455 && g->vf5C() != 0) {
                         pos = *g->fn_802797A0();
-                        chara = fn_804635AC(g);
+                        chara = g->fn_804635AC();
                         atn::Vector3 d = pos - mPos;
                         float len = d.Length_unk();
                         float angle = fn_80011220(
@@ -943,12 +941,12 @@ void LastCocoonQuadruped::fn_80463174() {
 }
 
 // inferred: id and owner of a gimmick (weak copies; C names)
-extern "C" int fn_804635A4(GimmickCommon* g) {
-    return g->mId;
+int GimmickCommon::fn_804635A4() {
+    return mId;
 }
 
-extern "C" CharaTask* fn_804635AC(GimmickCommon* g) {
-    return (CharaTask*)g->m4C;
+CharaTask* GimmickCommon::fn_804635AC() {
+    return (CharaTask*)m4C;
 }
 
 void LastCocoonQuadruped::fn_804635B4() {

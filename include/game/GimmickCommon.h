@@ -158,6 +158,8 @@ struct GimmickHitMsg_unk {
 // atn::TaskBase, atn::Task). Virtual methods are named by vtable offset.
 class GimmickCommon : public atn::Task {
 public:
+    int fn_804635A4();        // inferred: id (out of line in game/LastCocoonQuadruped.cpp)
+    CharaTask* fn_804635AC(); // inferred: m4C as a character (game/LastCocoonQuadruped.cpp)
     GimmickCommon* fn_802797D4() { return m5C; } // inferred: weak copy 0x802797D4
     atn::Vector3* fn_802797A0() { return &m6C; } // inferred: weak copy 0x802797A0
     int fn_80279798() { return m50; } // inferred: weak copy 0x80279798
