@@ -277,6 +277,7 @@ def mutations(lines, a, b):
     out += mutations_callrev2(lines, a, b)
     out += mutations_preuse(lines, a, b)
     out += mutations_lreuse(lines, a, b)
+    out += mutations_ltype(lines, a, b)
     return out
 
 
@@ -629,6 +630,22 @@ def mutations_lreuse(lines, a, b):
                     new[k] = re.sub(r"\b%s\b" % x, y, new[k])
                 out.append(("lreuse %d %s" % (i + 1, y), new))
         decls.append((i, ind, ty, x))
+    return out
+
+
+def mutations_ltype(lines, a, b):
+    """ltype - the type of a local integer declaration: int <-> unsigned int, bool <-> int."""
+    out = []
+    swaps = {"int": ["unsigned int"], "unsigned int": ["int"], "bool": ["int"], "u32": ["s32"], "s32": ["u32"]}
+    for i in range(a, b):
+        dm = decl.match(lines[i]) or declnoinit.match(lines[i])
+        if not dm:
+            continue
+        ty = re.sub(r"\s+", " ", dm.group(2).strip())
+        for nt in swaps.get(ty, []):
+            new = list(lines)
+            new[i] = lines[i].replace(dm.group(2), nt, 1)
+            out.append(("ltype %d %s" % (i + 1, nt), new))
     return out
 
 
