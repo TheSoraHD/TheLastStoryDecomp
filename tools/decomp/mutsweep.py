@@ -266,6 +266,74 @@ def mutations(lines, a, b):
     out += mutations_inle(lines, a, b)
     out += mutations_hoist(lines, a, b)
     out += mutations_dperm(lines, a, b)
+    out += mutations_wrapc(lines, a, b)
+    return out
+
+
+def _split_args(t):
+    args, depth, cur = [], 0, ""
+    for ch in t:
+        if ch in "([{<" and not (ch == "<" and depth == 0 and False):
+            depth += ch in "([{"
+        if ch in ")]}":
+            depth -= 1
+        if ch == "," and depth == 0:
+            args.append(cur.strip()); cur = ""
+        else:
+            cur += ch
+    if cur.strip():
+        args.append(cur.strip())
+    return args
+
+
+WRAPCALL = re.compile(r"^(\s+)((?:[\w:]+|\([^()]*\))(?:->|\.))?(\w+)\((.*)\);\s*$")
+
+
+def mutations_wrapc(lines, a, b):
+    """wrapc - a call statement `obj->f(args);` / `f(args);` with two or more arguments made through a template
+    inline wrapper defined before the function: the arguments of an inline are evaluated from the last one
+    (cierres-20261201: Em403WarLion fn_8032943C closed with WarLionHit_unk). By value (`T a`) and by `const T&`."""
+    out = []
+    sig = a - 1
+    while sig > 0 and (lines[sig].startswith((" ", "\t")) or not lines[sig].strip() or lines[sig].strip() == "{"):
+        sig -= 1
+    for i in range(a, b):
+        m = WRAPCALL.match(lines[i])
+        if not m:
+            continue
+        ind, obj, name, argt = m.groups()
+        if name in ("if", "while", "for", "switch", "return", "sizeof"):
+            continue
+        args = _split_args(argt)
+        if len(args) < 2 or len(args) > 8:
+            continue
+        objexpr = None
+        if obj:
+            objexpr = obj[:-2] if obj.endswith("->") else "&" + obj[:-1]
+        allargs = ([objexpr] if objexpr else ["this"]) + args
+        n = len(allargs)
+        for ref in (0, 1):
+            tn = "WrapC%d_unk" % (i * 2 + ref)
+            tparams = ", ".join("class T%d" % k for k in range(n))
+            pdecl = ", ".join(("const T%d& p%d" if ref and k > 0 else "T%d p%d") % (k, k) for k in range(n))
+            inner = ", ".join("p%d" % k for k in range(1, n))
+            body = "p0->%s(%s);" % (name, inner)
+            if not obj:
+                # a member of this or a free function: try the member form through `this`
+                body = "p0->%s(%s);" % (name, inner)
+            wrap = "template <%s> static inline void %s(%s) { %s }" % (tparams, tn, pdecl, body)
+            call = "%s%s(%s);" % (ind, tn, ", ".join(allargs))
+            new = lines[:sig] + [wrap] + lines[sig:i] + [call] + lines[i + 1:]
+            out.append(("wrapc %d.%d" % (i + 1, ref), new))
+            if not obj:
+                m2 = len(args)
+                tparams = ", ".join("class T%d" % k for k in range(m2))
+                pdecl = ", ".join(("const T%d& p%d" if ref else "T%d p%d") % (k, k) for k in range(m2))
+                wrap = "template <%s> static inline void %sF(%s) { %s(%s); }" % (
+                    tparams, tn, pdecl, name, ", ".join("p%d" % k for k in range(m2)))
+                call = "%s%sF(%s);" % (ind, tn, ", ".join(args))
+                new = lines[:sig] + [wrap] + lines[sig:i] + [call] + lines[i + 1:]
+                out.append(("wrapc %d.%dF" % (i + 1, ref), new))
     return out
 
 
