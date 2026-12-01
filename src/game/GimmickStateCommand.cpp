@@ -402,7 +402,7 @@ void GimmickCommonB0_unk::fn_803F11F8(void* menu) {
 }
 
 // inferred: creates the state command task of a gimmick
-extern "C" GimmickStateCommand* fn_803F1310(GimmickCommon* gimmick) {
+GimmickStateCommand* GimmickStateCommand::fn_803F1310(GimmickCommon* gimmick) {
     if (gimmick != 0) {
         return new ((MemoryTag)0xC, "", "", 0) GimmickStateCommand(gimmick);
     }

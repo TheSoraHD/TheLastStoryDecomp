@@ -67,6 +67,7 @@ struct GimmickCommonB0_unk {
 // sounds of the gimmick sound table (gmk::SeTable) when the state of the gimmick changes
 class GimmickStateCommand : public atn::Task {
 public:
+    static GimmickStateCommand* fn_803F1310(GimmickCommon* gimmick); // inferred: creates the task of a gimmick (0 for none)
     // inferred: one sound being played (names invented)
     struct Entry_unk {
         Entry_unk() : mTable(0), mFrame(0), mDone(0) {}
@@ -90,7 +91,6 @@ public:
     struct EntryList_unk : public atn::FixedArray_unk<Entry_unk, 16> {};
     EntryList_unk mEntries; // 0x5C
 };
-extern "C" GimmickStateCommand* fn_803F1310(GimmickCommon* gimmick);
 
 // inferred: description of a placed gimmick (passed to the second factory, 0x803EC374)
 struct GimmickDesc_unk {
