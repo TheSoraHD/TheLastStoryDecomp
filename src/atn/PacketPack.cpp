@@ -459,7 +459,6 @@ inline void* atn::net::PacketPack::GetWorkBuffer_unk() {
     return lbl_8087F600;
 }
 // lbl_8087F628 (atn::net::Manager instance): see atn/net/Manager.h
-extern "C" void fn_804FB220(PPStateVar_unk* state, int value);
 // inferred: the network manager and the packer exist and the data of the message is ready
 #define PP_NO_DATA_UNK (lbl_8087F628 == 0 || fn_804AE3BC() == 0 || fn_804AE3BC()->GetWorkBuffer_unk() == 0)
 
@@ -689,7 +688,7 @@ extern "C" __declspec(noinline) inline atn::net::Manager* fn_804D1694() {
     return lbl_8087F628;
 }
 extern "C" __declspec(noinline) inline PPStateVar_unk* fn_804D169C(PPStateVar_unk* state, int value) {
-    fn_804FB220(state, value);
+    state->fn_804FB220(value);
     return state;
 }
 extern "C" __declspec(noinline) inline MP::D2AMpMenu* fn_804D16CC() {
@@ -775,7 +774,7 @@ extern "C" __declspec(noinline) inline void* fn_804D6020(MpFriendList_unk* list)
     return list;
 }
 extern "C" __declspec(noinline) inline void fn_804D602C(PPManager2_unk* mgr, int value) {
-    fn_804FB220(&mgr->mStateVar, value);
+    mgr->mStateVar.fn_804FB220(value);
 }
 extern "C" __declspec(noinline) inline int fn_804D6034(ErrorManager* error) {
     return error->mSelect;
@@ -1129,7 +1128,7 @@ MP::Manager2::Manager2(atn::Task* parent)
     if (lbl_8087F5A4 == 0) {
         lbl_8087F5A4 = new ((MemoryTag)1, lbl_8087E180, lbl_8087E17C, 0) atn::net::NetRanking_unk;
     }
-    fn_804FB220(&mStateVar, 0);
+    mStateVar.fn_804FB220(0);
     m5C4 = 450;
     m50C = 0;
     m9974 = 0;
@@ -3231,7 +3230,7 @@ int PPManager2_unk::fn_804DB474() {
     SetKeyInt_unk(2, list->fn_8050F8B0(2), this->m550, 1);
     SetKeyInt_unk(3, list->fn_8050F8B0(3), list->m1E8, 1);
     int result = lbl_8087F628->fn_80509B20(0);
-    fn_804FB220(&this->mStateVar, 11);
+    this->mStateVar.fn_804FB220(11);
     return result;
 }
 
@@ -3256,7 +3255,7 @@ int PPManager2_unk::fn_804DBD08(int mode) {
         memset(this->m9984, 0, 8);
         memset(this->m998C, 0, 8);
         if (this->mStateVar.mValue > 10) {
-            fn_804FB220(&this->mStateVar, 10);
+            this->mStateVar.fn_804FB220(10);
         }
     }
     if (mode == 3) {
@@ -4715,14 +4714,14 @@ int PPManager2_unk::fn_804E4DD4(unsigned int kind, unsigned int mode) {
         return 0;
     }
     lbl_8087F5A4->fn_8050C1D8(&lbl_8087F628->mFriendList);
-    fn_804FB220(&this->mStateVar, mode == 1 ? 35 : 37);
+    this->mStateVar.fn_804FB220(mode == 1 ? 35 : 37);
     return 1;
 }
 
 // inferred: leaves the ranking and returns to the state 10
 void PPManager2_unk::fn_804E4E74() {
     lbl_8087F5A4->fn_8050C7F0();
-    fn_804FB220(&this->mStateVar, 10);
+    this->mStateVar.fn_804FB220(10);
 }
 
 // inferred: float packed in 16 bits (sign, 5-bit exponent, 10-bit mantissa); names invented
@@ -8847,7 +8846,7 @@ extern "C" void fn_804F4F40(unsigned int aid) {
 
 // inferred: starts the game (state 29) and the cockpit
 extern "C" void fn_804F4F64() {
-    fn_804FB220(&((PPManager2_unk*)lbl_8087F610)->mStateVar, 29);
+    (&((PPManager2_unk*)lbl_8087F610)->mStateVar)->fn_804FB220(29);
     MP::D2AMpMenu::sInstance->fn_804AF520(16);
     MP::D2AMpMenuCockpit::sInstance->fn_800D246C(0);
     MP::D2AMpMenuCockpit::sInstance->fn_804B50C0(1);
@@ -9764,8 +9763,8 @@ const wchar_t* PPManager2_unk::fn_804FAF48(int* code, int type) {
 // inferred: flag m976C once the network manager reached state 8
 // inferred: sets the state of MP::Manager2; entering 12 (end of the match) resets the match values and
 // clears the flag m01 of the server's slot
-extern "C" void fn_804FB220(PPStateVar_unk* state, int value) {
-    if (value == 12 && state->mLast != 12) {
+void PPStateVar_unk::fn_804FB220(int value) {
+    if (value == 12 && this->mLast != 12) {
         ((PPManager2_unk*)lbl_8087F610)->m504 = -1;
         ((PPManager2_unk*)lbl_8087F610)->m508 = 0xE2D;
         ((PPManager2_unk*)lbl_8087F610)->m50A = 0;
@@ -9786,12 +9785,12 @@ extern "C" void fn_804FB220(PPStateVar_unk* state, int value) {
         lbl_8087F628->fn_8050A5EC();
     }
     if (value == 11) {
-        ((PPManager2_unk*)lbl_8087F610)->m99EC = state->mLast != 11 ? 60 : 0;
+        ((PPManager2_unk*)lbl_8087F610)->m99EC = this->mLast != 11 ? 60 : 0;
     }
-    if (state->mLast != value) {
-        state->mLast = value;
+    if (this->mLast != value) {
+        this->mLast = value;
     }
-    state->mValue = value;
+    this->mValue = value;
 }
 
 // inferred: ends the game with an error code (state 43)
@@ -9806,7 +9805,7 @@ void PPManager2_unk::fn_804FB470(int code, int arg) {
     if ((unsigned int)(this->m9750 - 0xA1) <= 1) {
         arg = 9;
     }
-    fn_804FB220(&this->mStateVar, 43);
+    this->mStateVar.fn_804FB220(43);
     this->m9754 = code;
     this->m9758 = arg;
 }

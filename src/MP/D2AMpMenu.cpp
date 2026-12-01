@@ -34,7 +34,6 @@ extern "C" void fn_804A4738(MP::MpD2A_unk* bar, int top, int count, int visible)
 extern "C" int fn_804DCA4C(MP::Manager2* s, int id, int arg); // inferred: state of a friend
 extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
 // inferred: changes the state of the session (as atn/PacketPack.cpp)
-extern "C" void fn_804FB220(int* state, int value);
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device (screen size)
 extern "C" void fn_800D2338(atn::Task* task);                 // inferred: removes the task
 extern "C" void fn_804A436C(int* cursor, int count, int arg2, int wrap, int sound); // inferred: moves a cursor
@@ -210,7 +209,7 @@ void D2AMpMenu::fn_804AF520(int state) {
         if (mC0 == 8) {
             lbl_8087F628->fn_80509AF8();
             lbl_8087F610->m9750 = -1;
-            fn_804FB220(&lbl_8087F610->mStateVar.mValue, -2);
+            lbl_8087F610->mStateVar.fn_804FB220(-2);
             D2ACommonDialog::sInstance->fn_804AC83C(0, 1.0f, 0);
             D2ACommonDialog::sInstance->fn_804ACD10();
             D2ACommonDialog::sInstance->fn_804AD000(lbl_8087F86C->Get_unk(0xE6), 0);
@@ -279,7 +278,7 @@ void D2AMpMenu::fn_804AF520(int state) {
         Play_unk(mB8, 1, 1.0f);
         SetPaneText_unk(&mB8->mData.m10, "cmd01", lbl_8087F86C->Get_unk(0xFA));
         SetPaneText_unk(&mB8->mData.m10, "string0003(1)", lbl_8087F86C->Get_unk(0xFA));
-        fn_804FB220(&lbl_8087F610->mStateVar.mValue, 8);
+        lbl_8087F610->mStateVar.fn_804FB220(8);
         break;
     }
     case 8:
@@ -763,7 +762,7 @@ void D2AMpMenu::fn_804B1C88() {
         mE0 = 0;
         if (mDC == 0) {
             fn_804AF520(0x12);
-            fn_804FB220(&lbl_8087F610->mStateVar.mValue, 0x2A);
+            lbl_8087F610->mStateVar.fn_804FB220(0x2A);
         }
         MpRect_unk rect = GetPaneRect_unk(m80, "sb_null_0003(1)");
         rect.h = 1.0f;
