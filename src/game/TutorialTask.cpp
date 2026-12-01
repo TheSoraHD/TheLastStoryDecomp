@@ -77,12 +77,17 @@ TutorialTask::TutorialTask(atn::Task* parent, int id, CharaTask* chara)
     }
 }
 
+// inferred: sets the text of a pane of a D2A task (layout taken inside; text by const reference:
+// register order of the original)
+inline void SetTaskText_unk(atn::D2A_Task* task, const char* name, const wchar_t* const& text) {
+    atn::D2A_Layout_unk* layout = &task->mData.m10;
+    layout->fn_801FEE08(fn_800DC6B4(name), text);
+}
 // inferred: sets the text of a pane of a layout (name invented)
 inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
     layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
 
-// NONMATCHING: 99.8% - registers: the text and the layout of the two pane texts are swapped (r26/r27)
 int TutorialTask::vf0C() {
     if (mLoading != 0) {
         if (!mFile.fn_80473F50()) {
@@ -106,8 +111,8 @@ int TutorialTask::vf0C() {
                     page->mLayout->fn_800D246C(0);
                     page->mLayout->SetText_unk("comment", (int)mData->mAC.mStr);
                     if (page->mVideo != 0) {
-                        SetPaneText_unk(&page->mLayout->mData.m10, "string0009(1)(1)", fn_80116FC0(0, page->mMsg0));
-                        SetPaneText_unk(&page->mLayout->mData.m10, "string0009(1)", fn_80116FC0(0, page->mMsg1));
+                        SetTaskText_unk(page->mLayout, "string0009(1)(1)", fn_80116FC0(0, page->mMsg0));
+                        SetTaskText_unk(page->mLayout, "string0009(1)", fn_80116FC0(0, page->mMsg1));
                     }
                     if (page->mVideoLayout != 0) {
                         page->mVideoLayout->mFlags |= 4;
