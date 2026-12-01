@@ -3117,7 +3117,11 @@ void GameTask::fn_8036EE0C() {
     }
 }
 
-// NONMATCHING: 99.8% - the registers of the inlined IsDungeonCleared_unk (the original reuses those of the dead arguments)
+// inferred: whether the dungeon of the current map is cleared (name invented)
+static inline int IsCurrentCleared_unk(GameTask* task) {
+    return task->IsDungeonCleared_unk(task->mOption.mType, task->mOption.mMap, task->mOption.mSub);
+}
+
 // inferred: changes the map (save: data to restore; else the party is saved in m5628); a: kept in m550C.m24,
 // reason: copy format of the capture fade; arg9 unused
 void GameTask::fn_8036F268(int type, int id, int subId, int entry, int a, GameSaveData_unk* save, int reason, int arg9) {
@@ -3230,7 +3234,7 @@ void GameTask::fn_8036F268(int type, int id, int subId, int entry, int a, GameSa
     this->m56F4.mCount = 0;
     this->m571C.mCount = 0;
     if (oldType != this->mOption.mType || oldMap != this->mOption.mMap) {
-        int cleared = this->IsDungeonCleared_unk(this->mOption.mType, this->mOption.mMap, this->mOption.mSub);
+        int cleared = IsCurrentCleared_unk(this);
         this->m5694 = cleared;
         this->m5698 = cleared;
     } else {
