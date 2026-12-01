@@ -268,6 +268,7 @@ def mutations(lines, a, b):
     out += mutations_dperm(lines, a, b)
     out += mutations_wrapc(lines, a, b)
     out += mutations_refinl(lines, a, b)
+    out += mutations_scope(lines, a, b)
     return out
 
 
@@ -370,6 +371,73 @@ def mutations_wrapc(lines, a, b):
                 call = "%s%sF(%s);" % (ind, tn, ", ".join(args))
                 new = lines[:sig] + [wrap] + lines[sig:i] + [call] + lines[i + 1:]
                 out.append(("wrapc %d.%dF" % (i + 1, ref), new))
+    return out
+
+
+SCALARS = {"int", "unsigned", "float", "double", "bool", "char", "short", "long", "u8", "u16", "u32", "s8", "s16",
+           "s32", "f32", "f64", "wchar_t", "void"}
+ctordecl = re.compile(r"^(\s+)((?:const\s+)?[\w:<>]+)\s+(\w+)(?:\(.*\)|\s*=\s*.+)?;\s*$")
+
+
+def mutations_scope(lines, a, b):
+    """scope - wrap a local from its declaration to its last use in the block in braces (stack slots are
+    shared/ordered by scope); argcopy - pass a struct local by value through explicit copies made in reverse
+    order (cierres-20261201: atn/PostFxBloom fn_800A981C, copies of the two GXColor for GXSetTevKColor)."""
+    out = []
+    types = {}
+    for i in range(a, b):
+        m = ctordecl.match(lines[i])
+        if not m:
+            continue
+        ind, typ, name = m.group(1), m.group(2), m.group(3)
+        if "*" in typ or "&" in typ or typ.split()[-1] in SCALARS or name in ("return", "delete", "goto"):
+            continue
+        types[name] = typ
+        # end of the enclosing block: first line with smaller indentation
+        end = b
+        for j in range(i + 1, b):
+            lj = lines[j]
+            if lj.strip() and len(lj) - len(lj.lstrip()) < len(ind):
+                end = j
+                break
+        last = -1
+        for j in range(i + 1, end):
+            if re.search(r"\b%s\b" % re.escape(name), lines[j]):
+                last = j
+        if last < 0:
+            continue
+        # the region must close at the same indentation (no half blocks)
+        k = last
+        while k + 1 < end and lines[k + 1].strip() and len(lines[k + 1]) - len(lines[k + 1].lstrip()) > len(ind):
+            k += 1
+        if k + 1 < end and lines[k + 1].strip().startswith("}") and len(lines[k + 1]) - len(lines[k + 1].lstrip()) == len(ind):
+            k += 1
+        depth = sum(l.count("{") - l.count("}") for l in lines[i:k + 1])
+        if depth != 0 or k + 1 >= end:
+            continue
+        new = lines[:i] + [ind + "{"] + ["    " + l for l in lines[i:k + 1]] + [ind + "}"] + lines[k + 1:]
+        out.append(("scope %d" % (i + 1), new))
+    for i in range(a, b):
+        l = lines[i]
+        if not l.rstrip().endswith(";") or re.match(r"\s*(return|if|for|while)\b", l):
+            continue
+        m = re.search(r"(\w+)\((.*)\);\s*$", l)
+        if not m:
+            continue
+        args = [x.strip() for x in _split_args(m.group(2))] if m.group(2).strip() else []
+        cand = [x for x in args if x in types]
+        if not cand:
+            continue
+        ind = l[:len(l) - len(l.lstrip())]
+        for order in [[x] for x in cand] + ([cand[::-1]] if len(cand) > 1 else []):
+            body = l
+            decls = []
+            for n, x in enumerate(order):
+                c = "c%d_unk" % n
+                decls.append("%s    %s %s = %s;" % (ind, types[x], c, x))
+                body = re.sub(r"(?<=[(,\s])%s(?=\s*[,)])" % re.escape(x), c, body, count=1)
+            new = lines[:i] + [ind + "{"] + decls + ["    " + body, ind + "}"] + lines[i + 1:]
+            out.append(("argcopy %d %s" % (i + 1, ",".join(order)), new))
     return out
 
 
