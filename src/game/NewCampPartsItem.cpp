@@ -366,7 +366,7 @@ static void CopyBaseName_unk(wchar_t* dst, const wchar_t* name) {
 // inferred: order of the list by category: category, kind, then (weapons and armour) the items to identify
 // last, the weapon order and the name without the "+n" suffix (the shorter name first); the other kinds by
 // their order in the item table. Names invented
-// NONMATCHING: 99.85% (out-of-line copy 0x80519948) - r29/r30 of the two names of the last compare
+// inferred: na/nb reused with the names swapped in the last compare (as ShopBase ShopEntryLess_unk)
 struct NewCampCategoryLess_unk {
     bool operator()(const NewCampItemEntry_unk& a, const NewCampItemEntry_unk& b) const {
         ItemParamEntry_unk* da = (ItemParamEntry_unk*)a.m10;
@@ -415,12 +415,12 @@ struct NewCampCategoryLess_unk {
         CopyBaseName_unk(sb, nb);
         if (wcscmp(sa, sb) == 0) {
             if (a.m08 == 0 && b.m08 == 0) {
-                const wchar_t* mb = db->mName;
-                const wchar_t* ma = da->mName;
-                if (wcscmp(ma, mb) == 0) {
+                na = db->mName;
+                nb = da->mName;
+                if (wcscmp(nb, na) == 0) {
                     return a.m04 < b.m04;
                 }
-                return wcscmp(ma, mb) < 0;
+                return wcscmp(nb, na) < 0;
             }
             int la = wcslen(na);
             int lb = wcslen(nb);

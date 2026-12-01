@@ -2283,12 +2283,15 @@ inline int FramesTo_unk(Sequence* seq, Cut* end) {
     return frames;
 }
 
-// NONMATCHING: 98.6% - registers of the frame count and the cut, order of the sum of m1F58
+// inferred: the multi audio action of a sequence, read through an inline with the sequence by reference (name
+// invented; gives the registers of the original)
+static inline Action* MultiAudioOf_unk(Sequence* const& seq) { return fn_8047BFF4(seq); }
+
 // inferred: starts the music `name` (null: the one of the multi audio action of the sequence, and its
 // stream if it starts within three frames)
 void Manager::fn_8048871C(Sequence* seq, const char* name, int fade, int start) {
     if (name == 0) {
-        Action* action = fn_8047BFF4(seq);
+        Action* action = MultiAudioOf_unk(seq);
         if (action == 0) {
             return;
         }

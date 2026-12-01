@@ -6163,8 +6163,11 @@ inline bool IsWakeKind_unk(int kind) {
     return kind < 1;
 }
 
-// NONMATCHING: 89% - the kind test is a binary search in the original (values below 1 pass too, so it is not a
-// plain switch on 0); registers of the record and of the list pointer differ
+// inferred: current resource entry of a character, read through an inline (register order of the original)
+static inline CharaRes_unk* ResOf_unk(const CharaTask* chara) {
+    return chara->m64;
+}
+
 // inferred: wakes up (mC58.mC0 > 0, fn_80171DB0) the waiting enemies that are near the player, are hurt, or have
 // near them an ally of their side that is busy or hurt
 void BattleTask::fn_80109F7C() {
@@ -6178,7 +6181,7 @@ void BattleTask::fn_80109F7C() {
     CharaRes_unk* res;
     for (int i = 0; i < mCharaCount; i++) {
         CharaTask* chara = mCharas[i].mChara;
-        res = chara->m64;
+        res = ResOf_unk(chara);
         if (!chara->CanAct_unk() || chara->mType != 2 || chara->mC58.mC0 > 0 || res == 0 ||
             chara->mC58.m11C.fn_8011D1FC() != 0) {
             continue;

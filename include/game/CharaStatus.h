@@ -423,7 +423,7 @@ public:
     void ClearFlags_unk(unsigned int flags);
     void fn_8012D8B8();
     void fn_8012DD70();
-    float fn_8012DB04();
+    float fn_8012DB04() const;
     void fn_8012F188(float amount);
     CharaStatusRef_unk* FindRef_unk(int id, unsigned int key);
 

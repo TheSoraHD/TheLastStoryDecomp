@@ -264,6 +264,349 @@ def mutations(lines, a, b):
     out += mutations2(lines, a, b)
     out += mutations_inl(lines, a, b)
     out += mutations_inle(lines, a, b)
+    out += mutations_hoist(lines, a, b)
+    out += mutations_dperm(lines, a, b)
+    out += mutations_wrapc(lines, a, b)
+    out += mutations_refinl(lines, a, b)
+    out += mutations_scope(lines, a, b)
+    out += mutations_callref(lines, a, b)
+    out += mutations_callref2(lines, a, b)
+    return out
+
+
+def mutations_refinl(lines, a, b):
+    """refinl - a void inline free function of the file called by the function gets a second level: the original
+    renamed and a wrapper with `const&` (and with by-value) parameters that calls it (cierres-20261201: GraphicsDevice
+    LoadTexObj_unk; changes every caller in the file)."""
+    out = []
+    used = " ".join(lines[a:b])
+    for i, l in enumerate(lines):
+        if i in range(a, b):
+            continue
+        m = re.match(r"^((?:static\s+)?inline\s+void\s+)(\w+)\s*\(([^)]*)\)\s*\{\s*$", l)
+        if not m or not re.search(r"\b%s\s*\(" % m.group(2), used):
+            continue
+        en = next((k for k in range(i + 1, min(i + 40, len(lines))) if lines[k].startswith("}")), None)
+        if en is None:
+            continue
+        name = m.group(2)
+        params = [x.strip() for x in m.group(3).split(",") if x.strip() and x.strip() != "void"]
+        pn = []
+        for q in params:
+            mm = re.search(r"(\w+)\s*$", q)
+            pn.append(mm.group(1) if mm else None)
+        if None in pn or not params:
+            continue
+        renamed = m.group(1) + name + "_r_unk(" + m.group(3) + ") {"
+        for ref in (1, 0):
+            if ref:
+                np = [q if "&" in q else re.sub(r"(\w+)\s*$", r"const& \1", q) for q in params]
+            else:
+                np = params
+            wrap = "%s%s(%s) {" % (m.group(1), name, ", ".join(np))
+            new = lines[:i] + [renamed] + lines[i + 1:en + 1] + [wrap, "    %s_r_unk(%s);" % (name, ", ".join(pn)), "}"] + lines[en + 1:]
+            out.append(("refinl %s.%d" % (name, ref), new))
+    return out
+
+
+def _split_args(t):
+    args, depth, cur = [], 0, ""
+    for ch in t:
+        if ch in "([{<" and not (ch == "<" and depth == 0 and False):
+            depth += ch in "([{"
+        if ch in ")]}":
+            depth -= 1
+        if ch == "," and depth == 0:
+            args.append(cur.strip()); cur = ""
+        else:
+            cur += ch
+    if cur.strip():
+        args.append(cur.strip())
+    return args
+
+
+WRAPCALL = re.compile(r"^(\s+)((?:[\w:]+|\([^()]*\))(?:->|\.))?(\w+)\((.*)\);\s*$")
+
+
+def mutations_wrapc(lines, a, b):
+    """wrapc - a call statement `obj->f(args);` / `f(args);` with two or more arguments made through a template
+    inline wrapper defined before the function: the arguments of an inline are evaluated from the last one
+    (cierres-20261201: Em403WarLion fn_8032943C closed with WarLionHit_unk). By value (`T a`) and by `const T&`."""
+    out = []
+    sig = a - 1
+    while sig > 0 and (lines[sig].startswith((" ", "\t")) or not lines[sig].strip() or lines[sig].strip() == "{"):
+        sig -= 1
+    for i in range(a, b):
+        m = WRAPCALL.match(lines[i])
+        if not m:
+            continue
+        ind, obj, name, argt = m.groups()
+        if name in ("if", "while", "for", "switch", "return", "sizeof"):
+            continue
+        args = _split_args(argt)
+        if len(args) < 2 or len(args) > 8:
+            continue
+        objexpr = None
+        if obj:
+            objexpr = obj[:-2] if obj.endswith("->") else "&" + obj[:-1]
+        allargs = ([objexpr] if objexpr else ["this"]) + args
+        n = len(allargs)
+        for ref in (0, 1):
+            tn = "WrapC%d_unk" % (i * 2 + ref)
+            tparams = ", ".join("class T%d" % k for k in range(n))
+            pdecl = ", ".join(("const T%d& p%d" if ref and k > 0 else "T%d p%d") % (k, k) for k in range(n))
+            inner = ", ".join("p%d" % k for k in range(1, n))
+            body = "p0->%s(%s);" % (name, inner)
+            if not obj:
+                # a member of this or a free function: try the member form through `this`
+                body = "p0->%s(%s);" % (name, inner)
+            wrap = "template <%s> static inline void %s(%s) { %s }" % (tparams, tn, pdecl, body)
+            call = "%s%s(%s);" % (ind, tn, ", ".join(allargs))
+            new = lines[:sig] + [wrap] + lines[sig:i] + [call] + lines[i + 1:]
+            out.append(("wrapc %d.%d" % (i + 1, ref), new))
+            if not obj:
+                m2 = len(args)
+                tparams = ", ".join("class T%d" % k for k in range(m2))
+                pdecl = ", ".join(("const T%d& p%d" if ref else "T%d p%d") % (k, k) for k in range(m2))
+                wrap = "template <%s> static inline void %sF(%s) { %s(%s); }" % (
+                    tparams, tn, pdecl, name, ", ".join("p%d" % k for k in range(m2)))
+                call = "%s%sF(%s);" % (ind, tn, ", ".join(args))
+                new = lines[:sig] + [wrap] + lines[sig:i] + [call] + lines[i + 1:]
+                out.append(("wrapc %d.%dF" % (i + 1, ref), new))
+    return out
+
+
+SCALARS = {"int", "unsigned", "float", "double", "bool", "char", "short", "long", "u8", "u16", "u32", "s8", "s16",
+           "s32", "f32", "f64", "wchar_t", "void"}
+ctordecl = re.compile(r"^(\s+)((?:const\s+)?[\w:<>]+)\s+(\w+)(?:\(.*\)|\s*=\s*.+)?;\s*$")
+
+
+def mutations_scope(lines, a, b):
+    """scope - wrap a local from its declaration to its last use in the block in braces (stack slots are
+    shared/ordered by scope); argcopy - pass a struct local by value through explicit copies made in reverse
+    order (cierres-20261201: atn/PostFxBloom fn_800A981C, copies of the two GXColor for GXSetTevKColor)."""
+    out = []
+    types = {}
+    for i in range(a, b):
+        m = ctordecl.match(lines[i])
+        if not m:
+            continue
+        ind, typ, name = m.group(1), m.group(2), m.group(3)
+        if "*" in typ or "&" in typ or typ.split()[-1] in SCALARS or name in ("return", "delete", "goto"):
+            continue
+        types[name] = typ
+        # end of the enclosing block: first line with smaller indentation
+        end = b
+        for j in range(i + 1, b):
+            lj = lines[j]
+            if lj.strip() and len(lj) - len(lj.lstrip()) < len(ind):
+                end = j
+                break
+        last = -1
+        for j in range(i + 1, end):
+            if re.search(r"\b%s\b" % re.escape(name), lines[j]):
+                last = j
+        if last < 0:
+            continue
+        # the region must close at the same indentation (no half blocks)
+        k = last
+        while k + 1 < end and lines[k + 1].strip() and len(lines[k + 1]) - len(lines[k + 1].lstrip()) > len(ind):
+            k += 1
+        if k + 1 < end and lines[k + 1].strip().startswith("}") and len(lines[k + 1]) - len(lines[k + 1].lstrip()) == len(ind):
+            k += 1
+        depth = sum(l.count("{") - l.count("}") for l in lines[i:k + 1])
+        if depth != 0 or k + 1 >= end:
+            continue
+        new = lines[:i] + [ind + "{"] + ["    " + l for l in lines[i:k + 1]] + [ind + "}"] + lines[k + 1:]
+        out.append(("scope %d" % (i + 1), new))
+    for i in range(a, b):
+        l = lines[i]
+        if not l.rstrip().endswith(";") or re.match(r"\s*(return|if|for|while)\b", l):
+            continue
+        m = re.search(r"(\w+)\((.*)\);\s*$", l)
+        if not m:
+            continue
+        args = [x.strip() for x in _split_args(m.group(2))] if m.group(2).strip() else []
+        cand = [x for x in args if x in types]
+        if not cand:
+            continue
+        ind = l[:len(l) - len(l.lstrip())]
+        for order in [[x] for x in cand] + ([cand[::-1]] if len(cand) > 1 else []):
+            body = l
+            decls = []
+            for n, x in enumerate(order):
+                c = "c%d_unk" % n
+                decls.append("%s    %s %s = %s;" % (ind, types[x], c, x))
+                body = re.sub(r"(?<=[(,\s])%s(?=\s*[,)])" % re.escape(x), c, body, count=1)
+            new = lines[:i] + [ind + "{"] + decls + ["    " + body, ind + "}"] + lines[i + 1:]
+            out.append(("argcopy %d %s" % (i + 1, ",".join(order)), new))
+    return out
+
+
+_RETCACHE = {}
+
+
+_HDRTEXT = []
+
+
+def _ret_type(name):
+    """return type of a function/method `name` from its declaration in include/ or the unit (None if unknown)"""
+    if name in _RETCACHE:
+        return _RETCACHE[name]
+    if not _HDRTEXT:
+        for root, _, files in os.walk("include"):
+            for f in files:
+                if f.endswith((".h", ".hpp")):
+                    _HDRTEXT.append(open(os.path.join(root, f), encoding="latin-1").read())
+        _HDRTEXT.append(orig)
+    r = None
+    pat = re.compile(r"^[ \t]*(?:(?:static|inline|virtual|extern \"C\")\s+)*([A-Za-z_][\w:<>]*(?:\s*[*&]+)?)\s*\b%s\(" % name, re.M)
+    for t in _HDRTEXT:
+        m = pat.search(t)
+        if m and m.group(1).strip() not in ("return", "else", "new", "delete", "void"):
+            r = m.group(1).strip()
+            break
+    _RETCACHE[name] = r
+    return r
+
+
+CALLEXPR = re.compile(r"\b(\w+)((?:->|\.)(?:\w+(?:\.|->))*)(\w+)\(([^()]*(?:\([^()]*\)[^()]*)*)\)")
+
+
+def mutations_callref(lines, a, b):
+    """callref - a value-returning member call `p->chain.m(args)` inside an expression made through a template
+    inline taking the object pointer and the arguments by `const&` (cierres-20261201: ShopIdentify fn_80589DE0
+    99.74 -> 99.95 with TextOf_unk(mContent, "...") for mContent->mData.m10.fn_801FEC74("..."))."""
+    out = []
+    sig = a - 1
+    while sig > 0 and (lines[sig].startswith((" ", "\t")) or not lines[sig].strip() or lines[sig].strip() == "{"):
+        sig -= 1
+    for i in range(a, b):
+        l = lines[i]
+        if WRAPCALL.match(l):
+            continue  # statement calls: wrapc
+        for m in CALLEXPR.finditer(l):
+            base, chain, meth, argt = m.groups()
+            if base in ("if", "while", "for", "switch", "return", "sizeof") or not chain:
+                continue
+            ret = _ret_type(meth)
+            if not ret:
+                continue
+            args = _split_args(argt) if argt.strip() else []
+            if len(args) > 6:
+                continue
+            obj = base
+            if chain.startswith("."):
+                obj = "&" + base
+                chain = "->" + chain[1:]
+            for ref in (1, 0):
+                tn = "CallRef%d_unk" % (i * 2 + ref)
+                tps = ["class P"] + ["class T%d" % k for k in range(len(args))]
+                pd = ["P* const& p" if ref else "P* p"] + [("const T%d& a%d" if ref else "T%d a%d") % (k, k) for k in range(len(args))]
+                body = "return p%s%s(%s);" % (chain, meth, ", ".join("a%d" % k for k in range(len(args))))
+                wrap = "template <%s> static inline %s %s(%s) { %s }" % (", ".join(tps), ret, tn, ", ".join(pd), body)
+                call = "%s(%s)" % (tn, ", ".join([obj] + args))
+                nl = l[:m.start()] + call + l[m.end():]
+                new = lines[:sig] + [wrap] + lines[sig:i] + [nl] + lines[i + 1:]
+                out.append(("callref %d.%d %s" % (i + 1, ref, meth), new))
+    return out
+
+
+CALLFREE = re.compile(r"(?<![\w.>:])(\w+)\(([^()]*(?:\([^()]*\)[^()]*)*)\)")
+
+
+def mutations_callref2(lines, a, b):
+    """callref2 - a value-returning call without an object (`f(args)` or a member of this) inside an expression
+    made through a template inline: free form `W(args)` and member form `W(this, args)`."""
+    out = []
+    sig = a - 1
+    while sig > 0 and (lines[sig].startswith((" ", "\t")) or not lines[sig].strip() or lines[sig].strip() == "{"):
+        sig -= 1
+    skip = {"if", "while", "for", "switch", "return", "sizeof", "static_cast", "reinterpret_cast", "const_cast"}
+    for i in range(a, b):
+        l = lines[i]
+        if WRAPCALL.match(l):
+            continue
+        for m in CALLFREE.finditer(l):
+            name, argt = m.groups()
+            if name in skip or name[0].isupper() and "_unk" not in name:
+                continue
+            ret = _ret_type(name)
+            if not ret:
+                continue
+            args = _split_args(argt) if argt.strip() else []
+            if len(args) > 6:
+                continue
+            for form in ("f", "m"):
+                for ref in (0, 1):
+                    tn = "CallRefF%d_unk" % (i * 4 + ref * 2 + (form == "m"))
+                    tps = ["class T%d" % k for k in range(len(args))]
+                    pd = [("const T%d& a%d" if ref else "T%d a%d") % (k, k) for k in range(len(args))]
+                    inner = ", ".join("a%d" % k for k in range(len(args)))
+                    if form == "m":
+                        tps = ["class P"] + tps
+                        pd = ["P* p"] + pd
+                        body = "return p->%s(%s);" % (name, inner)
+                        call = "%s(%s)" % (tn, ", ".join(["this"] + args))
+                    else:
+                        body = "return %s(%s);" % (name, inner)
+                        call = "%s(%s)" % (tn, ", ".join(args))
+                    tl = "template <%s> " % ", ".join(tps) if tps else ""
+                    wrap = "%sstatic inline %s %s(%s) { %s }" % (tl, ret, tn, ", ".join(pd), body)
+                    nl = l[:m.start()] + call + l[m.end():]
+                    new = lines[:sig] + [wrap] + lines[sig:i] + [nl] + lines[i + 1:]
+                    out.append(("callref2 %d.%s%d %s" % (i + 1, form, ref, name), new))
+    return out
+
+
+def mutations_dperm(lines, a, b):
+    """dperm - every order of a run of 3 to 5 consecutive declarations at the same indentation (cierres-20261201:
+    game/AiTarget fn_80019254 closed by declaring the second array and its count before the first pair)."""
+    import itertools
+    out = []
+    i = a
+    while i < b:
+        j = i
+        while j < b and (decl.match(lines[j]) or declnoinit.match(lines[j])) and \
+                len(lines[j]) - len(lines[j].lstrip()) == len(lines[i]) - len(lines[i].lstrip()):
+            j += 1
+        n = j - i
+        if 3 <= n <= 5:
+            run = lines[i:j]
+            for k, perm in enumerate(itertools.permutations(run)):
+                if list(perm) == run:
+                    continue
+                out.append(("dperm %d.%d" % (i + 1, k), lines[:i] + list(perm) + lines[j:]))
+        i = max(j, i + 1)
+    return out
+
+
+def mutations_hoist(lines, a, b):
+    """hoist - `T x = e;` inside a loop/block: `T x;` before the enclosing loop (or at the top of the block) and
+    `x = e;` in place (cierres-20261201: the declaration point changes the register numbering, atn/Model
+    fn_8009A0F8); dsplit - `T x = e;` -> `T x;` + `x = e;` in place."""
+    out = []
+    for i in range(a, b):
+        m = decl.match(lines[i])
+        if not m:
+            continue
+        ind, typ, name, expr = m.groups()
+        if "&" in typ or "const" in typ:
+            continue
+        new = lines[:i] + ["%s%s %s;" % (ind, typ, name), "%s%s = %s;" % (ind, name, expr)] + lines[i + 1:]
+        out.append(("dsplit %d" % (i + 1), new))
+        # enclosing loop: previous line with smaller indentation that starts a for/while/do block
+        for j in range(i - 1, a - 1, -1):
+            lj = lines[j]
+            if not lj.strip():
+                continue
+            indj = len(lj) - len(lj.lstrip())
+            if indj < len(ind):
+                if re.match(r"\s*(for|while|do)\b", lj):
+                    new = lines[:j] + [" " * indj + "%s %s;" % (typ, name)] + lines[j:i] + \
+                        ["%s%s = %s;" % (ind, name, expr)] + lines[i + 1:]
+                    out.append(("hoist %d" % (i + 1), new))
+                break
     return out
 
 # ---- kinds added in barrido-20261121 (retouches that closed functions in grandes-20261120) ----

@@ -108,7 +108,9 @@ inline int SnapUp_unk(int x, float step) {
     if (x < 0) {
         return x + -x % (int)step;
     }
-    return x + (x % (int)step != 0 ? (int)step - x % (int)step : 0);
+    // inferred: the remainder is tested in a local and computed again for the padding
+    int r = x % (int)step;
+    return x + (r != 0 ? (int)step - x % (int)step : 0);
 }
 
 // inferred: box of the 8 corners of `box` transformed by `m` (as in game/MapPartsLocatorSet.cpp)
@@ -147,7 +149,6 @@ namespace atn {
 LayerShadow::LayerShadow() : Layer3D("Shadow") {}
 
 // inferred: box snapped outwards to a grid of `step` units
-// NONMATCHING: 99.88% - the last two (int)step conversions get new stack slots instead of reusing 0x38/0x30
 AABB_unk LayerShadow::fn_800B6C70(float step, const AABB_unk& box) {
     int minX = (int)Ceil_unk(box.mMin.x);
     int minY = (int)Ceil_unk(box.mMin.y);

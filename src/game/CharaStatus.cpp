@@ -534,9 +534,9 @@ void CharaStatus::fn_8012D8B8() {
     m14 = 0;
 }
 
-// NONMATCHING: 94.9% - the original loads m0C before the int-to-float constant and reloads the
-// count of the other character's refs before the sum loop (ours reuses it after the find).
-float CharaStatus::fn_8012DB04() {
+// NONMATCHING: 98.8% - the original reloads the count of the other character's refs before the sum loop
+// (ours reuses it after the find). The method is const: m0C is loaded before the int-to-float constant.
+float CharaStatus::fn_8012DB04() const {
     int n = m430;
     if ((m0C & 0x8) == 0x8) {
         n += 3;

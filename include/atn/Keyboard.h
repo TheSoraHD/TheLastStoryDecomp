@@ -30,7 +30,7 @@ public:
     }
 
     // inferred: weak copy at 0x802A4968
-    int Press(Port port, unsigned short key) const {
+    int Press(Port port, unsigned short key) {
         int result = 0;
         if (mD90 != 0 && CheckKeyState(mKeyState[port], key) != 0) {
             result = 1;

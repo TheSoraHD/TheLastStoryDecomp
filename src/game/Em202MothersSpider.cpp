@@ -472,7 +472,14 @@ void Em202MothersSpider::vfF8() {
     mC58.mC4 = m14D4;
 }
 
-// NONMATCHING: 95.8% - stack slots of the rotation temporaries
+// inferred: target and "StopDist" read through inlines (as Em202ForestSpider::vfFC; names invented)
+static inline CharaTask* TargetOf_unk(const Em202MothersSpider* spider) {
+    return spider->m14D4;
+}
+static inline float StopDistOf_unk(const Em202MothersSpider* spider) {
+    return spider->m1510;
+}
+
 void Em202MothersSpider::vfFC() {
     float mag = 0.0f;
     float speed = 1.0f;
@@ -482,30 +489,26 @@ void Em202MothersSpider::vfFC() {
         atn::Vector3 dir = mRoute.m58;
         mag = PSVECMag(&dir);
         if (mag > 0.0001f) {
-            atn::Vector3 n = dir;
-            PSVECNormalize(&n, &n);
-            atn::Vector3 r0 = n.ToRotationZ_unk();
-            r0.z = 0.0f;
-            rot = r0;
+            rot = dir.GetNormalize().ToRotation_unk();
         }
-        atn::Vector3 d;
-        d = m14D4->mPos - mPos;
-        d.y = 0.0f;
-        float dist = PSVECMag(&d);
-        PSVECNormalize(&d, &d);
-        d.fn_80139F60();
-        mRot.y = d.y;
+        dir = TargetOf_unk(this)->mPos - mPos;
+        dir.y = 0.0f;
+        float dist = PSVECMag(&dir);
+        PSVECNormalize(&dir, &dir);
+        dir.fn_80139F60();
+        float yaw = dir.y;
+        mRot.y = yaw;
         if (m14F8 != 0) {
             speed *= 2.5f;
-        } else if (dist < m1510) {
+        } else if (dist < StopDistOf_unk(this)) {
             speed = 0.0f;
         }
         fn_801426A4(&rot, mag, m568 * speed);
-    }
-    if (m55C == 6) {
+    } else if (m55C == 6) {
         fn_8013A258();
+    } else {
+        fn_8013CB68(rot, 0, mag, m568 * speed);
     }
-    fn_8013CB68(rot, 0, mag, m568 * speed);
 }
 
 void Em202MothersSpider::vf100() {

@@ -195,8 +195,8 @@ void atn::D2A_Task::fn_801F465C(int setCurrent) {
     }
 }
 
-// NONMATCHING: 96.67% - v[0] is loaded at the top instead of right before the first hash call
-void atn::D2A_Task::fn_801F4728(const char* name, const atn::D2A_DrawRect* rect) {
+// inferred: the rectangle is not const (with a const pointer MWCC loads rect->x above the prologue)
+void atn::D2A_Task::fn_801F4728(const char* name, atn::D2A_DrawRect* rect) {
     atn::SetParamA_unk(this, name, 0, rect->x);
     atn::SetParamA_unk(this, name, 1, rect->y);
     atn::SetParamA_unk(this, name, 2, rect->w);
@@ -206,14 +206,12 @@ void atn::D2A_Task::fn_801F4728(const char* name, const atn::D2A_DrawRect* rect)
 
 namespace atn {
 
-// NONMATCHING: 95.45% - same early load of v[0] as fn_801F4728
 void D2A_Task::SetParam1_unk(const char* name, float* v) {
     SetParamA_unk(this, name, 0, v[0]);
     SetParamA_unk(this, name, 1, v[1]);
     SetParamA_unk(this, name, 4, v[4]);
 }
 
-// NONMATCHING: 96.15% - same early load of v[0] as fn_801F4728
 void D2A_Task::SetParam2_unk(const char* name, Vector4_unk v) {
     SetParamB_unk(this, name, 0, v.x);
     SetParamB_unk(this, name, 1, v.y);
@@ -234,7 +232,6 @@ void D2A_Task::SetColor_unk(const char* name, float r, float g, float b) {
     mData.m10.fn_801FEDBC(fn_800DC6B4(name), 3, b);
 }
 
-// NONMATCHING: 92% - same early load/multiply of rgb[0] as fn_801F4728
 void D2A_Task::SetColor255_unk(const char* name, Color rgb) {
     SetParamC_unk(this, name, 1, 255.0f * rgb.r);
     SetParamC_unk(this, name, 2, 255.0f * rgb.g);

@@ -534,8 +534,14 @@ void Em202ForestSpider::vfF8() {
     mC58.mC4 = m14D4;
 }
 
-// NONMATCHING: 99.12% - float registers (speed/mag/dist: f30/f31/f29 in the original), the 0.0f of the last branch loaded at the start and the stack
-// slots of the normalized route direction and its rotation
+// inferred: target and "StopDist" read through inlines (registers of the original; names invented)
+static inline CharaTask* TargetOf_unk(const Em202ForestSpider* spider) {
+    return spider->m14D4;
+}
+static inline float StopDistOf_unk(const Em202ForestSpider* spider) {
+    return spider->m1510;
+}
+
 void Em202ForestSpider::vfFC() {
     float mag = 0.0f;
     float speed = 1.5f;
@@ -547,15 +553,16 @@ void Em202ForestSpider::vfFC() {
         if (mag > 0.0001f) {
             rot = dir.GetNormalize().ToRotation_unk();
         }
-        dir = m14D4->mPos - mPos;
+        dir = TargetOf_unk(this)->mPos - mPos;
         dir.y = 0.0f;
         float dist = PSVECMag(&dir);
         PSVECNormalize(&dir, &dir);
         dir.fn_80139F60();
-        mRot.y = dir.y;
+        float yaw = dir.y;
+        mRot.y = yaw;
         if (m14F8 != 0) {
             speed *= 2.5f;
-        } else if (dist < m1510) {
+        } else if (dist < StopDistOf_unk(this)) {
             speed = 0.0f;
         }
         fn_801426A4(&rot, mag, m568 * speed);

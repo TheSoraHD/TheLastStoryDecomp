@@ -20,14 +20,6 @@ static inline atn::Matrix3x4 MakeTrans_unk(const atn::Vector3& v) {
     return m;
 }
 
-// inferred: the two konstant colors of the blur (name invented; patch datos-20261119 qH)
-static inline void SetKColors_unk(GXColor k0, GXColor k1) {
-    GXSetTevKColor(0, k0);
-    GXSetTevKColor(1, k1);
-}
-
-// NONMATCHING: 99.99% - the stack copies of the two colors for GXSetTevKColor are swapped (0x8/0xC);
-// 96.87 -> 99.99 setting them in SetKColors_unk
 // inferred: directional blur pass: draws `src` five times with offsets of (dx, dy) and copies the
 // result to `dst`
 extern "C" void fn_800A981C(GXTexObj* src, void* dst, int width, int height, int format, const float* weights,
@@ -48,7 +40,13 @@ extern "C" void fn_800A981C(GXTexObj* src, void* dst, int width, int height, int
                   (unsigned char)(255.0f * weights[2] * inv), (unsigned char)(255.0f * weights[3] * inv)};
     GXColor k1 = {0, 0, 0, 0};
     k1.r = (unsigned char)(255.0f * weights[4] * inv);
-    SetKColors_unk(k0, k1);
+    {
+        // inferred: by-value copies of the colors for GXSetTevKColor (k1 first: its copy goes below k0's)
+        GXColor c1 = k1;
+        GXColor c0 = k0;
+        GXSetTevKColor(0, c0);
+        GXSetTevKColor(1, c1);
+    }
     GXSetNumTevStages(5);
     GXSetNumChans(1);
     GXSetNumIndStages(0);

@@ -2096,7 +2096,7 @@ void CharaTask::vf34(const atn::Vector3& rot, int arg, float a, float b) {
         } else {
             b *= 0.675f;
             if (mFC0 != 0) {
-                fn_80140588((void*)&rot, a, b);
+                fn_80140588(&rot, a, b);
             } else {
                 fn_801426A4((void*)&rot, a, b);
             }
@@ -2662,19 +2662,17 @@ inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
     return r;
 }
 
-// NONMATCHING: ~83% (181/1083 lines) - same instructions except: the ptmf temporaries of the inlined
-// fn_80178208 chain (known issue), the stack slots of the ToRotation temporaries, the m6B8 damping
-// (original reloads m6B8.x and subtracts z first), source/destination registers of the vector copies
-// (r3/r4 swapped), IsLanded_unk registers, dt load registers; tried operator forms for the damping,
-// named/unnamed copies, accessor/if forms for mFlag3, local orders for dt.
+// NONMATCHING: 99.06% - the target is a const pointer (97.8 -> 99.1: target->y is loaded before the
+// prologue saves); left: the operand order of dt, the m6B8 damping (original reloads m6B8.x and subtracts
+// z first) and source/destination registers of the vector copies (r3/r4 swapped).
 // inferred: movement while sliding/pushed (called by vf34 when mFC0 is set); `target` holds the
 // wanted rotation
-void CharaTask::fn_80140588(void* target, float a, float b) {
-    float dt = lbl_8087EFA8->m3A4 * mMotion.m350;
+void CharaTask::fn_80140588(const atn::Vector3* target, float a, float b) {
+    float dt = mMotion.m350 * lbl_8087EFA8->m3A4;
     atn::Vector3 pos(mPos);
     atn::Vector3 rot(mRot);
     atn::Vector3 vel;
-    float diff = atn::WrapAngle_unk(((atn::Vector3*)target)->y - rot.y);
+    float diff = atn::WrapAngle_unk(target->y - rot.y);
     m570 *= 0.85f;
     if (m570 < 0.001f) {
         m570 = 0.0f;
@@ -2689,9 +2687,9 @@ void CharaTask::fn_80140588(void* target, float a, float b) {
     } else {
         a = 0.0f;
     }
-    vel.x = a * (float)sin(((atn::Vector3*)target)->y);
+    vel.x = a * (float)sin(target->y);
     vel.y = 0.0f;
-    vel.z = a * (float)cos(((atn::Vector3*)target)->y);
+    vel.z = a * (float)cos(target->y);
     vel *= dt;
     m570 += 0.26f * a - 0.125f * m570;
     vf24();

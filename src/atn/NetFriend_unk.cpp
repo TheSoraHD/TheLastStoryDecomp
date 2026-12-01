@@ -147,19 +147,19 @@ extern "C" std::basic_string<wchar_t> fn_8050F470(unsigned long long key);
 static unsigned int lbl_8087F880;
 
 // inferred: first valid friend slot from the iterator lbl_8087F880 (-1: none); names invented
-static inline int __NextFriend_unk(DWCFriendData_unk* friends) {
+static inline int __NextFriend_unk(MpFriendList_unk* list) {
     for (unsigned int i = lbl_8087F880; i < 32; i++) {
         lbl_8087F880++;
-        if (DWC_IsValidFriendData(&friends[i])) {
+        if (DWC_IsValidFriendData(&list->mFriends[i])) {
             return i;
         }
     }
     return -1;
 }
 
-static inline int __FirstFriend_unk(DWCFriendData_unk* friends) {
+static inline int __FirstFriend_unk(MpFriendList_unk* list) {
     lbl_8087F880 = 0;
-    return __NextFriend_unk(friends);
+    return __NextFriend_unk(list);
 }
 
 // inferred: first free friend slot (-1: none)
@@ -182,8 +182,11 @@ static inline bool __HasFriend_unk(DWCFriendData_unk* friends, const DWCFriendDa
     return false;
 }
 
-// NONMATCHING: 99.21% - one address computed into r3 instead of r27 and the base register of the two
-// format arguments (r4/r5)
+// inferred: name of a friend slot (name invented)
+static inline void SetFriendName_unk(MpFriendList_unk* list, int slot, const wchar_t* name) {
+    fn_800DD3FC(list->mFriendNames[slot], L"%s\0", name);
+}
+
 // inferred: adds a friend by friend key; mA04 gets the result (0 added, 1 own key, 2 already in the
 // list, 3 invalid key, 4 list full, 5 cannot change the list)
 int MpFriendList_unk::fn_8050EBC8(unsigned long long key, int save) {
@@ -202,7 +205,7 @@ int MpFriendList_unk::fn_8050EBC8(unsigned long long key, int save) {
         return 0;
     }
     DWCFriendData_unk* friends = this->mFriends;
-    for (int id = __FirstFriend_unk(friends); id != -1; id = __NextFriend_unk(friends)) {
+    for (int id = __FirstFriend_unk(this); id != -1; id = __NextFriend_unk(this)) {
         unsigned long long other = fn_806D0030(&this->mFriends[id]);
         if (other == 0) {
             memcpy(&other, this->mFriendKeys[id], 8);
@@ -226,7 +229,7 @@ int MpFriendList_unk::fn_8050EBC8(unsigned long long key, int save) {
         return 0;
     }
     this->mFriends[slot] = token;
-    fn_800DD3FC(this->mFriendNames[slot], L"%s\0", L"");
+    SetFriendName_unk(this, slot, L"");
     memcpy(this->mFriendKeys[slot], &key, 8);
     if (save) {
         if (DWC_CheckDirtyFlag(this)) {

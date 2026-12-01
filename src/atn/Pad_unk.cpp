@@ -111,16 +111,15 @@ int fn_800A5870(Pad_unk* pad, int port, int axis, float threshold) {
     return ret;
 }
 
-// NONMATCHING: register allocation only (the original keeps the manager in r3 and the table in r5)
-// (arranque2: also tried locals in both orders, direct member/bitfield access, free inlines with the
-// port translation inside, unsigned/bool signatures: all 97.0)
+// inferred: the port is translated in place (the parameter reused: manager in r3, table in r5)
 unsigned int fn_800A58D0(Pad_unk* pad, int port) {
-    return FlagBit0_unk(lbl_8087F018, sPortMap[port]);
+    port = sPortMap[port];
+    return FlagBit0_unk(lbl_8087F018, port);
 }
 
-// NONMATCHING: same as fn_800A58D0
 unsigned int fn_800A58F8(Pad_unk* pad, int port) {
-    return FlagBit1_unk(lbl_8087F018, sPortMap[port]);
+    port = sPortMap[port];
+    return FlagBit1_unk(lbl_8087F018, port);
 }
 
 bool fn_800A5920(Pad_unk* pad, int port, int all) {

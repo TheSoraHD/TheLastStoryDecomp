@@ -1244,7 +1244,7 @@ int AIManager::fn_80018D5C(const atn::Vector3* pos, int group, int arg3, int arg
     return result;
 }
 
-// NONMATCHING: 99.66% - register allocation (the forms of fn_80018D5C give 99.2 -> 99.66)
+// inferred: the cone list (found) and its count declared before the near list (stack and registers)
 // inferred: as fn_80018D5C from the move point `point` (the nearest one to `pos` when 0); when no point is
 // in the cone, any linked point closer than `max` (game/CrowdSimulation)
 int AIManager::fn_80019254(int point, const atn::Vector3* pos, int group, int arg3, int arg4, float dir, float range, float min, float max) {
@@ -1274,10 +1274,10 @@ int AIManager::fn_80019254(int point, const atn::Vector3* pos, int group, int ar
         if (sum <= 0) {
             arg4 = -1;
         }
-        int nears[256];
         int found[256];
-        int nearCount = 0;
+        int nears[256];
         int count = 0;
+        int nearCount = 0;
         for (int i = 1; i <= scene->m74; i++) {
             gs::MovePoint& p = scene->m98[i - 1];
             if (p.m2C == 0 || point == i || point == 0) {

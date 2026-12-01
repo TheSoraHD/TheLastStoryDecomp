@@ -161,7 +161,7 @@ extern "C" int fn_80444CF8(wchar_t* buf, int id, int count, int arg); // inferre
 // inferred: converts the tags of a message text (LogMessageTask calls it): "$X[n]" becomes the value
 // `n` (X = V), the name of the item `n` (I) or the text of the first item of the table `n` (T); "[Ln]"
 // and "[Gn]" read `n` from the counters of the field
-// NONMATCHING: 99.5% - the original sets up text + 2 (the short data) before saving `text` (mr r20, r3)
+// inferred: the tag kind read with operator[] (text + 2 is set up before `text` is saved, as in the original)
 extern "C" int fn_803B3D2C(std::basic_string<wchar_t>* text) {
     unsigned long pos = 0;
     for (;;) {
@@ -178,7 +178,7 @@ extern "C" int fn_803B3D2C(std::basic_string<wchar_t>* text) {
             continue;
         }
         int value;
-        wchar_t kind = text->data()[open + 1];
+        wchar_t kind = (*text)[open + 1];
         if (kind == L'L') {
             value = fn_800DC1DC(std::basic_string<wchar_t>(*text, open + 2, close).c_str());
             if (lbl_8087F430 != 0) {
