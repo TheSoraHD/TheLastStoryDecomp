@@ -1,4 +1,5 @@
 #include "atn/GraphicsDevice.h"
+#include "atn/Texture_unk.h"
 #include "atn/DrawHelper.h"
 #include "atn/DrawCommand_unk.h"
 #include "atn/Font_unk.h"
@@ -31,7 +32,6 @@ extern "C" double sin(double x);
 extern "C" double cos(double x);
 extern "C" void PSMTXRotAxisRad(Mtx m, const atn::Vector3* axis, float rad);
 extern "C" void fn_8006C7FC();
-extern "C" void fn_800D594C(atn::Texture_unk* texture, const char* path); // inferred: loads a texture and waits
 extern "C" void fn_8006C858(atn::DrawHelper* self); // inferred: releases the queued commands
 extern "C" unsigned long strlen(const char* s);
 extern "C" unsigned long wcslen(const wchar_t* s);
@@ -296,9 +296,9 @@ void DrawHelper::fn_8005DED8(int bufSize, const std::basic_string<char, std::cha
     }
     fn_8006C7FC();
     lbl_8087EEC8->fn_8006CABC(fontName);
-    fn_800D594C(&m10, "/common/sys_white.texture");
-    fn_800D594C(&m40, "/common/sys_gray.texture");
-    fn_800D594C(&m70, "/common/sys_fade.texture");
+    m10.fn_800D594C("/common/sys_white.texture");
+    m40.fn_800D594C("/common/sys_gray.texture");
+    m70.fn_800D594C("/common/sys_fade.texture");
 }
 
 void DrawHelper::fn_8005DF90(unsigned int color, GXTexObj* obj, int arg, float x, float y, float z, float w, float h) {

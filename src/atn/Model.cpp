@@ -1,6 +1,7 @@
 // atn::Model / atn::ModelBase (0x800899DC-0x8009A5CC). Written in the order of the .dol; the
 // functions not written yet are missing from this file (the unit is not linked).
 #include "atn/MotionSlot_unk.h"
+#include "atn/Texture_unk.h"
 #include "atn/ModelPose_unk.h"
 #include "atn/LH_Model.h"
 #include "atn/Camera_unk.h"
@@ -112,7 +113,6 @@ inline int RenderManager::GetPass_unk() const {
     return m2F8;
 }
 
-extern "C" void fn_800D58A4(Texture_unk* tex); // inferred: releases a texture
 } // namespace atn
 
 
@@ -127,7 +127,7 @@ void MaterialSet_unk::fn_80089AD4() {
     for (unsigned int i = 0; i < mMaterials.mSize; i++) {
         for (int j = 0; j < mMaterials.mData[i]->m4A; j++) {
             if (mMaterials.mData[i]->m0C[j].mTexture != 0) {
-                atn::fn_800D58A4(mMaterials.mData[i]->m0C[j].mTexture);
+                mMaterials.mData[i]->m0C[j].mTexture->fn_800D58A4();
             }
         }
     }

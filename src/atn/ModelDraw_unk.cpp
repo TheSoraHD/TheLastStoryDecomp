@@ -257,7 +257,6 @@ extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 extern "C" unsigned char lbl_8087EFB0; // inferred: shadow pass
 extern "C" ShaderManager_unk* lbl_8087EFE0;
 extern "C" float lbl_8087D81C;
-extern "C" void fn_800D594C(atn::Texture_unk* tex, const char* path); // inferred: loads a texture
 
 
 #include "atn/DrawEntry_unk.h"
@@ -806,11 +805,11 @@ void fn_8009D1A4(Material_unk* mat) {
     static atn::Texture_unk sMip1024;
     if (sMipLoaded_unk == 0) {
         sMipLoaded_unk = 1;
-        fn_800D594C(&sMip64, "common/mip64.texture");
-        fn_800D594C(&sMip128, "common/mip128.texture");
-        fn_800D594C(&sMip256, "common/mip256.texture");
-        fn_800D594C(&sMip512, "common/mip512.texture");
-        fn_800D594C(&sMip1024, "common/mip1024.texture");
+        sMip64.fn_800D594C("common/mip64.texture");
+        sMip128.fn_800D594C("common/mip128.texture");
+        sMip256.fn_800D594C("common/mip256.texture");
+        sMip512.fn_800D594C("common/mip512.texture");
+        sMip1024.fn_800D594C("common/mip1024.texture");
     }
     TexStage_unk* stage;
     atn::Texture_unk* t;

@@ -369,7 +369,6 @@ inline BattleMarker_unk* BattleMarkers_unk::fn_800F8538(int i) {
 extern "C" const char* fn_8020BD78(int index); // inferred: name of an effect palette
 extern "C" int sprintf(char* s, const char* format, ...);
 
-extern "C" void fn_800D58A4(atn::Texture* tex); // inferred: releases the texture (as game/GameUI.cpp)
 
 // inferred: load requests of the battle effects, once (m3E394); fn_800F3170 releases them. Called by
 // GameTask.
@@ -480,7 +479,7 @@ void BattleTask::fn_800F3170() {
     mEfp363CC.Destroy();
     mEfp363D8.Destroy();
     mEfp363E4.Destroy();
-    fn_800D58A4(&mCB7C);
+    mCB7C.fn_800D58A4();
     mEfp364EC.Destroy();
     mEfp38AF4.Destroy();
     mEfp38B00.Destroy();

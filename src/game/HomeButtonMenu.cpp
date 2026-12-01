@@ -22,7 +22,6 @@ extern "C" void KPADEnableDPD(int chan); // inferred: per controller channel (st
 #include "atn/GraphicsDevice.h"
 
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
-extern "C" void fn_800D594C(atn::Texture_unk* tex, const char* path); // inferred: loads a texture
 
 HomeButtonMenu* HomeButtonMenu::sInstance;
 
@@ -34,7 +33,7 @@ void HomeButtonMenu::fn_804405F8(void* arg) {
 
 HomeButtonMenu::HomeButtonMenu(void* arg) : m84(0), m88(1), m8C(0), m90(1), m94(arg), mD0(0) {
     HBMRsoCreate(m04, m98, m9C);
-    fn_800D594C(&mA0, "/hbm/ban_home_button.texture");
+    mA0.fn_800D594C("/hbm/ban_home_button.texture");
 }
 
 HomeButtonMenu::~HomeButtonMenu() {

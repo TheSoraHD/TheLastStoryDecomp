@@ -1375,7 +1375,6 @@ extern "C" void fn_800748D8(TevStats_unk* stats, int flags) {
     GXSetTevAlphaOp(stage, 0, 0, 0, 1, 0);
 }
 
-extern "C" void fn_800D594C(atn::Texture_unk* tex, const char* path); // inferred: loads a texture
 
 // inferred: shadow projected from the camera of the shadow map (two TEV stages)
 // NONMATCHING: 99.53% - argument registers of GXSetTexCoordGen2 and (load order of fn_800D5E18 fixed with getters)
@@ -1395,7 +1394,7 @@ extern "C" void fn_80074B24(TevStats_unk* stats, atn::ShadowMap_unk* shadow, int
     if (tex == 0) {
         static atn::Texture_unk sDefault;
         if (!IsTextureReady_unk(&sDefault)) {
-            fn_800D594C(&sDefault, "sys_petrify.texture");
+            sDefault.fn_800D594C("sys_petrify.texture");
             sDefault.m2D = 1;
             sDefault.m2E = 0;
         }

@@ -1,4 +1,5 @@
 #include "atn/Font_unk.h"
+#include "atn/Texture_unk.h"
 #include "atn/GraphicsDevice.h"
 #include "atn/LoadManager.h"
 #include "atn/Memory.h"
@@ -15,8 +16,6 @@ extern "C" int sprintf(char* buf, const char* format, ...);
 extern "C" int fn_8006BA30();                                        // inferred: nonzero outside Japan
 extern "C" int fn_8006AA20(const char* path);                        // inferred: the file exists
 extern "C" void fn_8006AD24(std::string& path, const std::string& ext); // inferred: adds an extension
-extern "C" void fn_800D58A4(atn::Texture_unk* tex);                  // inferred: releases a texture
-extern "C" void fn_800D594C(atn::Texture_unk* tex, const char* path); // inferred: loads a texture and waits
 
 using namespace atn;
 
@@ -101,7 +100,7 @@ int Font_unk::fn_8006CABC(const std::string& dir) {
                     path += name;
                 }
                 if (fn_8006AA20(path.c_str())) {
-                    fn_800D594C(&this->mTextures[font][style][size], path.c_str());
+                    this->mTextures[font][style][size].fn_800D594C(path.c_str());
                     if (lbl_8087F518 != 0 && lbl_8087F518->fn_8046D184() == 0) {
                         path = dir + "/" + name;
                     }
@@ -132,7 +131,7 @@ void Font_unk::fn_8006D0C8(int town) {
     for (int style = 0; style < 2; style++) {
         for (int size = 1; size < 4; size++) {
             char name[64];
-            fn_800D58A4(&this->mTextures[1][style][size]);
+            this->mTextures[1][style][size].fn_800D58A4();
             if (this->mInfos[1][style][size].mGlyphs != 0) {
                 delete[] this->mInfos[1][style][size].mGlyphs;
             }

@@ -1,4 +1,5 @@
 #include "atn/D2A_Outline_unk.h"
+#include "atn/Texture_unk.h"
 #include "atn/D2A_Common.h"
 #include "atn/D2A_Texture.h"
 #include "atn/Color.h"
@@ -14,7 +15,6 @@ extern "C" std::string fn_8006B174(const std::string& path);
 extern "C" std::string fn_8006B2D8(const std::string& path);
 extern "C" unsigned int fn_800DC6B4(const char* s);
 extern "C" const char lbl_8073E57C[];
-extern "C" void fn_800D58A4(atn::Texture_unk* texture);
 extern "C" float fn_800A6BD4(const unsigned char* code, float value);
 extern "C" unsigned int fn_800DC6B4(const char* text);
 extern "C" int fn_801F03AC(void* table, int key);
@@ -155,8 +155,8 @@ D2A_Texture::D2A_Texture(D2A_Data* owner, unsigned short id) : D2A_Common(owner,
 }
 
 D2A_Texture::~D2A_Texture() {
-    fn_800D58A4(&mTexture0);
-    fn_800D58A4(&mTexture1);
+    mTexture0.fn_800D58A4();
+    mTexture1.fn_800D58A4();
     if (mFC != 0) {
         (&((D2A_Data*)mFC)->m10)->fn_801FE99C(&mTexRect);
         (&((D2A_Data*)mFC)->m10)->fn_801FE99C(&mTexScale);
@@ -339,7 +339,7 @@ int atn::D2A_Texture::fn_801FD5A0(const char* path, int arg) {
     if (arg == 0) {
         return 1;
     }
-    fn_800D58A4(&this->mTexture0);
+    this->mTexture0.fn_800D58A4();
     if (fullPath[0] == 0) {
         this->mTexture0.fn_800D5908(lbl_8073E57C + 0x26);
     } else {
@@ -367,7 +367,7 @@ int atn::D2A_Texture::fn_801FDA20(const char* path, int arg) {
     if (arg == 0) {
         return 1;
     }
-    fn_800D58A4(&this->mTexture1);
+    this->mTexture1.fn_800D58A4();
     this->mTexture1.fn_800D5908(fullPath);
     this->mTexture1.m2D = 1;
     this->mTexture1.m2E = 1;

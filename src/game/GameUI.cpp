@@ -1,4 +1,5 @@
 #include "db/CharaIdTable_unk.h"
+#include "atn/Texture_unk.h"
 #include "atn/D2A_Common.h"
 #include "atn/D2A_Data.h"
 #include "db/BulletParam_unk.h"
@@ -64,7 +65,6 @@ extern "C" const char* const lbl_80750618[14];
 
 extern "C" GameTask* lbl_8087F430;
 extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes the task
-extern "C" void fn_800D58A4(atn::Texture_unk* tex); // inferred: releases a render texture
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 extern "C" SkillEffectManager* lbl_8087F9E8;
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
@@ -819,10 +819,10 @@ void GameUI::fn_803D0B20() {
 void GameUI::fn_803D11B4() {
     if (mDC8 != 0) {
         mDC8 = 0;
-        fn_800D58A4(&mDD4);
-        fn_800D58A4(&mE04);
-        fn_800D58A4(&mE34);
-        fn_800D58A4(&mE64);
+        mDD4.fn_800D58A4();
+        mE04.fn_800D58A4();
+        mE34.fn_800D58A4();
+        mE64.fn_800D58A4();
         for (int i = 0; i < 16; i++) {
             for (int j = 0; j < 5; j++) {
                 fn_800D2338(m5BC[i][j]);
