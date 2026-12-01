@@ -959,7 +959,7 @@ inline atn::Matrix3x4 MtxMul_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& 
 }
 
 // inferred: GXLoadTexObj unless the object is already loaded in the map (same as fn_800763FC)
-inline void LoadTexObj_unk(GraphicsDevice_unk* device, const void* obj, int map) {
+inline void BindTexObj_unk(GraphicsDevice_unk* device, const void* obj, int map) {
     if (device->mTexObjs[map] == obj) {
         return;
     }
@@ -967,6 +967,15 @@ inline void LoadTexObj_unk(GraphicsDevice_unk* device, const void* obj, int map)
     if (obj != 0) {
         GXLoadTexObj(obj, map);
     }
+}
+// inferred: a counter of the texture coordinates and the shadow debug flag read through accessors that return a
+// reference (registers of fn_800742C8; names invented)
+static inline const int& Coords4_unk(const TevStats_unk* stats) { return stats->mCoords4; }
+static inline const int& ShadowDebug_unk(const atn::RenderConfig* rc) { return rc->m12C; }
+// inferred: the loads of the shadow textures go through a second inline level with reference parameters (the
+// device + map address is added in the order of the original); names invented
+inline void LoadTexObj_unk(GraphicsDevice_unk* const& device, const void* const& obj, const int& map) {
+    BindTexObj_unk(device, obj, map);
 }
 
 inline float Dot_unk(const atn::Vector3& a, const atn::Vector3& b) {
@@ -1131,7 +1140,7 @@ inline GXColor ToGXColor_unk(const RsColor_unk& c) {
 
 // inferred: rim light: two environment textures of the render system indexed by the normal, modulated
 // by the shadow color (a third and fourth stage blend it with the material)
-// NONMATCHING: 99.88% - argument registers of GXSetTevSwapModeTable and of the inlined texture loads
+// NONMATCHING: 99.96% - argument registers of GXSetTevSwapModeTable (the texture loads match through LoadTexObj_unk)
 extern "C" void fn_80073A6C(TevStats_unk* stats, int flags) {
     int swap0 = AllocBit4_unk(&stats->mSwapTables);
     int swap1 = AllocBit4_unk(&stats->mSwapTables);
@@ -1252,7 +1261,8 @@ struct ZeroMatrix3x4_unk : public atn::Matrix3x4 {
 
 // inferred: light map of the shadow camera (texture coordinate of type 4) lit by the normal in
 // light space (texture coordinate of types 1-3); the third stage applies it to the material
-// NONMATCHING: 99.33% - registers of the texture coordinate of types 1-3, reload of lbl_8087EFA8 and (load order of fn_800D5E18 fixed with getters)
+// inferred: the coordinate counter and the shadow debug flag through Coords4_unk/ShadowDebug_unk (the original
+// reloads lbl_8087EFA8 for the flag); load order of fn_800D5E18 fixed with getters
 extern "C" void fn_800742C8(TevStats_unk* stats, int flags) {
     int stage0 = stats->mTevStages++;
     int stage1 = stats->mTevStages++;
@@ -1269,7 +1279,7 @@ extern "C" void fn_800742C8(TevStats_unk* stats, int flags) {
     if (stats->mDual) {
         coord1 = stats->mCoords13++ + 4;
     } else {
-        coord1 = stats->mCoords4 + (stats->mCoords0 + stats->mCoords13++);
+        coord1 = Coords4_unk(stats) + (stats->mCoords0 + stats->mCoords13++);
     }
     int postMtx0 = map0 * 3 + 0x40;
     int postMtx1 = postMtx0 + 3;
@@ -1281,7 +1291,7 @@ extern "C" void fn_800742C8(TevStats_unk* stats, int flags) {
         mode = atn::RenderManager::instance_->mScene->mShadow.mMode;
         color = ToGXColor_unk(atn::RenderManager::instance_->mScene->mShadow.mColor);
     }
-    if (lbl_8087EFA8->m12C != 0) {
+    if (ShadowDebug_unk(lbl_8087EFA8) != 0) {
         GXColor red = {0xFF, 0x00, 0x00, 0xFF};
         color = red;
     }
@@ -1339,7 +1349,7 @@ extern "C" void fn_800742C8(TevStats_unk* stats, int flags) {
 
 // inferred: light map projected from the shadow camera on the model (simple light map, atn::RenderConfig
 // m18C set); the material color is multiplied (or added, mode 1) with it
-// NONMATCHING: 99.57% - argument registers of GXSetTexCoordGen2 and of the inlined texture load; (load order of fn_800D5E18 fixed with getters)
+// NONMATCHING: 99.86% - argument registers of GXSetTexCoordGen2; (load order of fn_800D5E18 fixed with getters)
 extern "C" void fn_800748D8(TevStats_unk* stats, int flags) {
     int stage = stats->mTevStages++;
     int map = stats->mTexMtxs++;
