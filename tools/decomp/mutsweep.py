@@ -544,13 +544,21 @@ def mutations_callrev(lines, a, b):
             if chain.startswith("."):
                 obj = "&" + base
                 chain = "->" + chain[1:]
-            for ref in (0, 1):
-                tn = "CallRev%d_unk" % (i * 2 + ref)
-                tps = ["class T%d" % k for k in range(len(args))] + ["class P"]
-                pd = [("const T%d& a%d" if ref else "T%d a%d") % (k, k) for k in range(len(args))] + ["P* p"]
-                body = ("" if ret == "void" else "return ") + "p%s%s(%s);" % (chain, meth, ", ".join("a%d" % k for k in range(len(args))))
+            for ref in (0, 1, 2, 3):
+                # 0/1: object last (args by value / const&); 2: args reversed, object last; 3: object first,
+                # args reversed
+                tn = "CallRev%d_unk" % (i * 4 + ref)
+                n = len(args)
+                order = list(range(n)) if ref < 2 else list(reversed(range(n)))
+                if ref >= 2 and n < 2:
+                    continue
+                tps = ["class T%d" % k for k in range(n)] + ["class P"]
+                pp = [("const T%d& a%d" if ref == 1 else "T%d a%d") % (k, k) for k in order]
+                pd = (["P* p"] + pp) if ref == 3 else (pp + ["P* p"])
+                body = ("" if ret == "void" else "return ") + "p%s%s(%s);" % (chain, meth, ", ".join("a%d" % k for k in range(n)))
                 wrap = "template <%s> static inline %s %s(%s) { %s }" % (", ".join(tps), ret, tn, ", ".join(pd), body)
-                call = "%s(%s)" % (tn, ", ".join(args + [obj]))
+                ca = [args[k] for k in order]
+                call = "%s(%s)" % (tn, ", ".join(([obj] + ca) if ref == 3 else (ca + [obj])))
                 nl = l[:m.start()] + call + l[m.end():]
                 new = lines[:sig] + [wrap] + lines[sig:i] + [nl] + lines[i + 1:]
                 out.append(("callrev %d.%d %s" % (i + 1, ref, meth), new))
