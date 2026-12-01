@@ -134,8 +134,8 @@ namespace MP {
 struct Manager2;
 }
 extern "C" MP::Manager2* lbl_8087F610; // inferred: MP::Manager2 instance
+#include "MP/Manager2.h"
 typedef MP::Manager2 PPManager2_unk;
-extern "C" unsigned int fn_804EAEE0(PPManager2_unk* mgr, CharaTask* chara);
 
 // inferred: packs the state of a character (mFB8/mFBC through the const getters of CharaTask: one shared fctiwz slot)
 extern "C" void fn_804CF468(PackedChara_unk* out, CharaTask* task) {
@@ -154,7 +154,7 @@ extern "C" void fn_804CF468(PackedChara_unk* out, CharaTask* task) {
     out->m12_2 = chara->mFlagsB_unk >> 1;
     out->m12_0 = (chara->mFlagsA_unk >> 31) && chara->mC48 != 0;
     out->m12_1 = 0;
-    unsigned short id = fn_804EAEE0((PPManager2_unk*)lbl_8087F610, chara->mC58.mC4) >> 16;
+    unsigned short id = ((PPManager2_unk*)lbl_8087F610)->fn_804EAEE0(chara->mC58.mC4) >> 16;
     out->m10 = *(PPId_unk*)&id;
     out->m13_7 = chara->mStatus.m0C >> 19;
     out->m13_6 = chara->mStatus.m0C >> 2;
@@ -446,7 +446,6 @@ extern "C" MP::PacketPackMP* lbl_8087F61C; // inferred: instance of MP::PacketPa
 #include "MP/MpLevel_unk.h"
 #include "game/ResHandle.h"
 
-#include "MP/Manager2.h"
 
 // inferred: getter of the packer (out of line, see MP/CryptMP.cpp)
 atn::net::PacketPack* fn_804AE3BC();
@@ -628,14 +627,9 @@ extern "C" PPPlayer_unk* fn_804EB870(PPManager2_unk* mgr);
 extern "C" void fn_804FAA7C(PPManager2_unk* mgr, unsigned int flush, PPPlayer_unk* player);
 extern "C" void fn_804FC0D4(PPManager2_unk* mgr, int value);
 extern "C" int fn_804EB1AC(PPManager2_unk* mgr);
-extern "C" void fn_804E9360(PPManager2_unk* mgr);
 extern "C" void fn_804FB550(PPManager2_unk* mgr);
-extern "C" void fn_804E679C(PPManager2_unk* mgr);
-extern "C" void fn_804E6518(PPManager2_unk* mgr);
-extern "C" void fn_804EAA84(PPManager2_unk* mgr, CharaTask* chara, int a, int b);
 extern "C" int fn_804EB3CC(PPManager2_unk* mgr, int index);
 extern "C" bool fn_804EB5D8(PPManager2_unk* mgr);
-extern "C" void fn_804E9C64(PPManager2_unk* mgr);
 // inferred: copy of the character information of a player (0x30 bytes at PPPlayer_unk + 4); names invented
 extern "C" __declspec(noinline) inline PPCharaInfo_unk* fn_804D8078(PPCharaInfo_unk* dst, const PPCharaInfo_unk* src) {
     *dst = *src;
@@ -648,15 +642,8 @@ extern "C" int fn_804F5E38(PPManager2_unk* queue, unsigned int id);
 extern "C" int fn_804F5C9C(PPManager2_unk* queue, unsigned int id);
 extern "C" PPRequestData_unk* fn_804F5B08(PPManager2_unk* queue, unsigned int id);
 extern "C" int fn_804FB968(const PPManager2_unk* mgr, CharaTask* chara);
-extern "C" void fn_804EA8B8(PPManager2_unk* mgr, int arg);
-extern "C" void fn_804E448C(PPManager2_unk* mgr);
-extern "C" void fn_804E49A4(PPManager2_unk* mgr);
-extern "C" void fn_804E5BC4(PPManager2_unk* mgr);
 extern "C" void fn_804FA948(PPManager2_unk* mgr, int value, unsigned int flush);
 extern "C" int fn_804FAB40(PPManager2_unk* mgr, int value, PPPlayer_unk* player, int* seq, unsigned int flush);
-extern "C" void fn_804EA608(PPManager2_unk* mgr, int a, int b);
-extern "C" int fn_804EAFD0(PPManager2_unk* mgr);
-extern "C" int fn_804EAA50(PPManager2_unk* mgr);
 extern "C" long long fn_804CF194();
 extern "C" void fn_804CF190(atn::Task* task);
 extern "C" int fn_804CF634(CharaTask* chara);
@@ -1767,7 +1754,7 @@ void MP::Manager2::vf10() {
                     (fn_800F7F90())->fn_804DC450(0);
                 }
                 fn_804D16E4(fn_804D1694())->fn_8050CF90();
-                if (fn_804EAA50(fn_800F7F90()) == 1) {
+                if ((fn_800F7F90())->fn_804EAA50() == 1) {
                     friendRoom = 1;
                 } else {
                     fn_804D16CC()->fn_804AF520(10);
@@ -1901,7 +1888,7 @@ void MP::Manager2::vf10() {
         }
         mgr->m99E8 = 0;
         mgr->m548 = mgr->mMode;
-        fn_804E9360(mgr);
+        mgr->fn_804E9360();
         fn_804FB550(mgr);
         break;
     }
@@ -1910,7 +1897,7 @@ void MP::Manager2::vf10() {
             fn_804D636C(fn_804D6374(fn_804D5FC0()), fn_804D637C(fn_804D6374(fn_804D5FC0())) + 1);
         }
         mgr->fn_804DA2D0(1);
-        fn_804E9360(mgr);
+        mgr->fn_804E9360();
         mgr->fn_804D8610();
         fn_804D169C(&mgr->mStateVar, 15);
         if (GameBgm::GetInstance_unk() != 0) {
@@ -1922,7 +1909,7 @@ void MP::Manager2::vf10() {
             fn_804D636C(fn_804D6374(fn_804D5FC0()), fn_804D637C(fn_804D6374(fn_804D5FC0())) + 1);
         }
         mgr->fn_804DA2D0(1);
-        fn_804E9360(mgr);
+        mgr->fn_804E9360();
         if (mgr->m9A74[0] == 1) {
             mgr->fn_804D8910();
             fn_804D169C(&mgr->mStateVar, 16);
@@ -1935,7 +1922,7 @@ void MP::Manager2::vf10() {
             fn_804D636C(fn_804D6374(fn_804D5FC0()), fn_804D637C(fn_804D6374(fn_804D5FC0())) + 1);
         }
         mgr->fn_804DA2D0(1);
-        fn_804E9360(mgr);
+        mgr->fn_804E9360();
         if (mgr->m9A74[1] == 1) {
             mgr->fn_804D97F0();
             fn_804D169C(&mgr->mStateVar, 17);
@@ -1948,12 +1935,12 @@ void MP::Manager2::vf10() {
             fn_804D636C(fn_804D6374(fn_804D5FC0()), fn_804D637C(fn_804D6374(fn_804D5FC0())) + 1);
         }
         mgr->fn_804DA2D0(1);
-        fn_804E9360(mgr);
+        mgr->fn_804E9360();
         if (mgr->m9A74[2] == 1) {
             unsigned char aid = fn_804D6198(fn_804D1694());
             if (fn_804D6278(fn_804D1694(), aid)) {
                 fn_804D6384(mgr, 300);
-                fn_804E679C(mgr);
+                mgr->fn_804E679C();
             }
             fn_804D169C(&mgr->mStateVar, 13);
         } else {
@@ -1967,7 +1954,7 @@ void MP::Manager2::vf10() {
         if (mgr->fn_804DA2D0(0) == 1) {
             (ResMgr_unk())->fn_8046ECDC(0);
         }
-        fn_804E9360(mgr);
+        mgr->fn_804E9360();
         if (mgr->m5AC != 0) {
             fn_804D169C(&mgr->mStateVar, 18);
             if (fn_800F7FA0() != 0) {
@@ -1979,7 +1966,7 @@ void MP::Manager2::vf10() {
         }
         break;
     case 18: {
-        fn_804E9360(mgr);
+        mgr->fn_804E9360();
         PPPlayer_unk* own = fn_804EB870(mgr);
         if (mgr->fn_804DA2D0(0) == 1 && fn_800F7FA0() == 0) {
             if (mgr->fn_804DE884() == 0) {
@@ -1999,7 +1986,7 @@ void MP::Manager2::vf10() {
     }
     case 19: {
         (ResMgr_unk())->fn_8046ECDC(0);
-        fn_804E9360(mgr);
+        mgr->fn_804E9360();
         if (mgr->fn_804DF404() == 0) {
             PPPlayer_unk* own = fn_804EB870(mgr);
             if (own != 0) {
@@ -2011,7 +1998,7 @@ void MP::Manager2::vf10() {
             for (unsigned int i = 0; i < fn_804D5F40(&mgr->mPlayers); i++) {
                 PPPlayer_unk* player = fn_804D5F48(&mgr->mPlayers, i);
                 if (player->mFlags.mActive == 1) {
-                    fn_804EAA84(mgr, player->mRef.mChara, 1, 0);
+                    mgr->fn_804EAA84(player->mRef.mChara, 1, 0);
                     if (player->mEquip0.m04.mOn) {
                         if (fn_804D63D0(mgr) != 2 && fn_804D63D8(player->mRef.mChara) != 0) {
                             for (int j = 0; j < 4; j++) {
@@ -2062,8 +2049,8 @@ void MP::Manager2::vf10() {
     case 26: {
         (ResMgr_unk())->fn_8046ECDC(0);
         fn_804D16CC()->fn_804AF520(15);
-        fn_804E9360(mgr);
-        fn_804E6518(mgr);
+        mgr->fn_804E9360();
+        mgr->fn_804E6518();
         if (fn_804D6390(mgr) == 1) {
             fn_804FB470(mgr, 0x9E, 9);
             break;
@@ -2083,7 +2070,7 @@ void MP::Manager2::vf10() {
     }
     case 27: {
         (ResMgr_unk())->fn_8046ECDC(0);
-        fn_804E9360(mgr);
+        mgr->fn_804E9360();
         if (fn_804D6390(mgr) == 1) {
             fn_804FB470(mgr, 0x9E, 9);
             break;
@@ -2116,7 +2103,7 @@ void MP::Manager2::vf10() {
         break;
     }
     case 29:
-        fn_804E9360(mgr);
+        mgr->fn_804E9360();
         if (mgr->m558 >= 50) {
             fn_804D169C(&mgr->mStateVar, 28);
             mgr->m558 = 0;
@@ -2126,7 +2113,7 @@ void MP::Manager2::vf10() {
         }
         break;
     case 28: {
-        fn_804E9360(mgr);
+        mgr->fn_804E9360();
         for (int i = 0; i < 8; i++) {
             mgr->m99F4[i] = 0;
         }
@@ -2141,7 +2128,7 @@ void MP::Manager2::vf10() {
         (fn_804D6024(fn_804D1694()))->fn_8050EAE8();
         fn_804F7EF0(fn_804D6020(fn_804D6024(fn_804D1694())), 0x9F0);
         fn_804D00B8(0xFB, 2);
-        fn_804E9C64(mgr);
+        mgr->fn_804E9C64();
         PPPlayer_unk* own = fn_804EB870(mgr);
         char name[0x100];
         for (int i = 0; i < fn_804D5F40(&mgr->mPlayers); i++) {
@@ -2242,7 +2229,7 @@ void MP::Manager2::vf10() {
         mgr->m604 = 0;
         mgr->m5AC = 0;
         mgr->m9A77 = 0;
-        fn_804E9360(mgr);
+        mgr->fn_804E9360();
         if (fn_804D6278(fn_804D1694(), own->mAid) != 1) {
             PPNetMsg_unk<unsigned char> msg(0x1046);
             unsigned char* data = msg.GetData_unk();
@@ -2256,7 +2243,7 @@ void MP::Manager2::vf10() {
         break;
     }
     case 30: {
-        fn_804E9360(mgr);
+        mgr->fn_804E9360();
         PPPlayer_unk* own = fn_804EB870(mgr);
         if (mgr->m9A77 == 0 && own != 0 && fn_804D6278(fn_804D1694(), own->mAid) != 1) {
             int result = fn_804F5E38(fn_800F7F90(), mgr->m9A80);
@@ -2289,7 +2276,7 @@ void MP::Manager2::vf10() {
                 fn_8036635C()->FreezeTask();
             }
             if (!own->mFlags.m26) {
-                fn_804EA8B8(mgr, 0);
+                mgr->fn_804EA8B8(0);
                 fn_804D00B8(0xFB, 3);
                 mgr->m99A0 = 900;
                 fn_804D6384(mgr, 300);
@@ -2381,7 +2368,7 @@ void MP::Manager2::vf10() {
                 if (mgr->m9980 == 0) {
                     mgr->m9980 = 1;
                     if (mgr->m997C == 1) {
-                        fn_804E448C(mgr);
+                        mgr->fn_804E448C();
                     } else {
                         (fn_804D6024(fn_804D1694()))->fn_8050EAE8();
                         fn_804F7EF0(fn_804D6020(fn_804D6024(fn_804D1694())), 0x9F0);
@@ -2436,7 +2423,7 @@ void MP::Manager2::vf10() {
                         fn_804D5FD0()->fn_804C7C34(room->m6B00, -1, 0);
                     } else {
                         fn_804D600C(mgr, 7);
-                        fn_804E49A4(mgr);
+                        mgr->fn_804E49A4();
                         fn_804D5FD0()->fn_804C5E9C(9);
                     }
                 }
@@ -2447,7 +2434,7 @@ void MP::Manager2::vf10() {
         case 6:
             if (fn_804D65C8(fn_804D5FD0()) == 1) {
                 fn_804D600C(mgr, 7);
-                fn_804E49A4(mgr);
+                mgr->fn_804E49A4();
                 fn_804D5FD0()->fn_804C5E9C(9);
             }
             break;
@@ -2467,7 +2454,7 @@ void MP::Manager2::vf10() {
             }
             break;
         }
-        fn_804E5BC4(mgr);
+        mgr->fn_804E5BC4();
         fn_804FB550(mgr);
         break;
     }
@@ -2489,7 +2476,7 @@ void MP::Manager2::vf10() {
             mgr->fn_804DF11C(0);
         }
         if (mgr->mMode == 2) {
-            fn_804EA608(mgr, -1, 0);
+            mgr->fn_804EA608(-1, 0);
         }
         fn_804D0164();
         if (mgr->m99E8 == 0) {
@@ -2556,7 +2543,7 @@ void MP::Manager2::vf10() {
             if (GameBgm::GetInstance_unk() != 0) {
                 GameBgm::GetInstance_unk()->fn_8037D4C0(0x548, 15, 1, 0, 0.7f);
             }
-            if ((mgr->m99F0[0] == 0 || mgr->m99F0[1] == 0 || mgr->m99F0[2] == 0) && fn_804EAFD0(mgr) > 1) {
+            if ((mgr->m99F0[0] == 0 || mgr->m99F0[1] == 0 || mgr->m99F0[2] == 0) && mgr->fn_804EAFD0() > 1) {
                 fn_804FB470(mgr, 0x9D, 22);
                 if (fn_804D16CC() != 0) {
                     fn_804D65D4(fn_804D16CC(), 4);
@@ -2570,7 +2557,7 @@ void MP::Manager2::vf10() {
                 fn_804D169C(&mgr->mStateVar, next);
             }
         }
-        fn_804E9360(mgr);
+        mgr->fn_804E9360();
         break;
     case 35:
         if (fn_804D6680()->fn_8050C840(3) == 1) {
@@ -3109,7 +3096,6 @@ void PPManager2_unk::fn_804DA4A0(int random) {
 
 #include "game/GameUI.h"
 #include "game/Inventory.h"
-extern "C" int fn_804E4B44(PPManager2_unk* mgr, PPPlayer_unk* target);
 extern "C" int fn_804DB408(const PPManager2_unk* mgr);
 
 // inferred: team of the own player (3 without slot); names invented
@@ -3154,7 +3140,7 @@ void PPManager2_unk::fn_804DA690() {
         return;
     }
     fn_804DF4B8();
-    int rank = fn_804E4B44(this, fn_804DD158(lbl_8087F628->GetMyAid_unk()));
+    int rank = fn_804E4B44(fn_804DD158(lbl_8087F628->GetMyAid_unk()));
     int code = 0;
     int count = 0;
     bool last = fn_804DB408(this) >= 0 && fn_804DB408(this) < 60;
@@ -4040,11 +4026,8 @@ extern "C" __declspec(noinline) inline void fn_804EE038(PPManager2_unk* mgr, sho
     mgr->m50A = value;
 }
 
-extern "C" int fn_804E4B44(PPManager2_unk* mgr, PPPlayer_unk* player);
 
-extern "C" int fn_804E4C34(PPManager2_unk* mgr);
 extern "C" int fn_804E4C5C(const PPManager2_unk* mgr);
-extern "C" int fn_804E4B44(PPManager2_unk* mgr, PPPlayer_unk* target);
 
 // inferred: the server asks the other players for their state (message 0x1047)
 void PPManager2_unk::fn_804DDD50() {
@@ -4059,7 +4042,7 @@ void PPManager2_unk::fn_804DDD50() {
 // fn_804DE560 fails
 int PPManager2_unk::fn_804DDE34(int) {
     if (IsServer_unk() == 1) {
-        fn_804E9360(this);
+        fn_804E9360();
         PPPlayer_unk* own = fn_804DD158(lbl_8087F628->GetMyAid_unk());
         if (fn_804DE560(0, 0) == 0) {
             return 0;
@@ -4077,7 +4060,7 @@ int PPManager2_unk::fn_804DDE34(int) {
 // whose slot has no m00B0, fn_804DCA54 and the state of its own slot (mode 2) to everybody
 int PPManager2_unk::fn_804DDFFC() {
     if (IsServer_unk() == 1) {
-        fn_804E9360(this);
+        fn_804E9360();
         PPPlayer_unk* own = fn_804DD158(lbl_8087F628->GetMyAid_unk());
         for (unsigned int i = 0; i < this->mPlayers.size(); i++) {
             PPPlayer_unk* player = &this->mPlayers[i];
@@ -4496,7 +4479,6 @@ void PPManager2_unk::fn_804DF4B8() {
 // registers of the loop invariant addresses
 template void MslSort_unk<PPPlayer_unk*, PPScoreLess_unk>(PPPlayer_unk*, PPPlayer_unk*, PPScoreLess_unk);
 
-extern "C" int fn_804E4C34(PPManager2_unk* mgr);
 extern "C" int fn_804E4C5C(const PPManager2_unk* mgr);
 extern "C" int fn_804E4A60(PPManager2_unk* mgr, PPPlayer_unk* player);
 extern "C" bool fn_80206B9C(int code);                                 // inferred: whether an item code is a weapon
@@ -4520,26 +4502,26 @@ static inline PPPlayer_unk* PPOwnPlayer_unk(PPManager2_unk* mgr) {
 }
 // inferred: end of the game: ranking, result state, experience and item won (saved), copy of the network
 // players and message 0x1012 to everybody
-extern "C" void fn_804E448C(PPManager2_unk* mgr) {
+void PPManager2_unk::fn_804E448C() {
     MpFriendList_unk* list;
-    mgr->fn_804DF4B8();
-    PPPlayer_unk* own = PPOwnPlayer_unk(mgr);
-    int rank = fn_804E4B44(mgr, own);
-    if (rank == fn_804E4C34(mgr) && mgr->mMode != 2) {
+    this->fn_804DF4B8();
+    PPPlayer_unk* own = PPOwnPlayer_unk(this);
+    int rank = fn_804E4B44(own);
+    if (rank == fn_804E4C34() && this->mMode != 2) {
         rank = 5;
     }
     int result;
-    if (mgr->mMode == 0) {
+    if (this->mMode == 0) {
         if (rank == 0) {
             result = 0;
-        } else if (fn_804E4C34(mgr) != 0) {
+        } else if (fn_804E4C34() != 0) {
             result = 1;
         } else {
             result = 2;
         }
-    } else if (mgr->mMode == 1) {
-        if (fn_804E4C5C(mgr) != 3) {
-            if (own->mFlags.m22 == fn_804E4C5C(mgr)) {
+    } else if (this->mMode == 1) {
+        if (fn_804E4C5C(this) != 3) {
+            if (own->mFlags.m22 == fn_804E4C5C(this)) {
                 result = 0;
             } else {
                 result = 1;
@@ -4551,27 +4533,27 @@ extern "C" void fn_804E448C(PPManager2_unk* mgr) {
         result = rank == 0 ? 3 : 4;
     }
     list = PPFriendList_unk();
-    mgr->m2B80.m04 = result;
-    mgr->m2B80.m6AEC = rank;
-    mgr->m2B80.m6AF0 = fn_804E4A60(mgr, own);
-    mgr->m2B80.m6AFC = mgr->m610.fn_805076F8(mgr->mMode, mgr->m55C, mgr->m2B80.m6AF0);
+    this->m2B80.m04 = result;
+    this->m2B80.m6AEC = rank;
+    this->m2B80.m6AF0 = fn_804E4A60(this, own);
+    this->m2B80.m6AFC = this->m610.fn_805076F8(this->mMode, this->m55C, this->m2B80.m6AF0);
     int exp0 = PPExp_unk(list);
-    mgr->m2B80.m6B00 = exp0 + mgr->m2B80.m6AFC;
-    mgr->m2B80.m6B08 = mgr->m610.fn_80507654(PPExp_unk(list), mgr->m2B80.m6B00);
-    if (mgr->m2B80.m6B08 != 0) {
-        MpLevel_unk* level = mgr->m610.fn_805075C4(mgr->m2B80.m6B00);
-        mgr->m2B80.m6B0C = level->m0C;
-        mgr->m2B80.m6B10 = level->m10;
+    this->m2B80.m6B00 = exp0 + this->m2B80.m6AFC;
+    this->m2B80.m6B08 = this->m610.fn_80507654(PPExp_unk(list), this->m2B80.m6B00);
+    if (this->m2B80.m6B08 != 0) {
+        MpLevel_unk* level = this->m610.fn_805075C4(this->m2B80.m6B00);
+        this->m2B80.m6B0C = level->m0C;
+        this->m2B80.m6B10 = level->m10;
     }
-    mgr->m2B80.m6B04 = (int)mgr->m610.fn_805075C4(mgr->m2B80.m6B00);
-    int max = mgr->m610.fn_80507764(mgr->m2B80.m6B00);
-    if (mgr->m2B80.m6B00 > max) {
-        int over = mgr->m2B80.m6B00 - max;
-        mgr->m2B80.m6B00 = max;
-        mgr->m2B80.m6AFC = mgr->m2B80.m6AFC - over;
+    this->m2B80.m6B04 = (int)this->m610.fn_805075C4(this->m2B80.m6B00);
+    int max = this->m610.fn_80507764(this->m2B80.m6B00);
+    if (this->m2B80.m6B00 > max) {
+        int over = this->m2B80.m6B00 - max;
+        this->m2B80.m6B00 = max;
+        this->m2B80.m6AFC = this->m2B80.m6AFC - over;
     }
     int exp1 = PPExp_unk(list);
-    int exp = exp1 + mgr->m2B80.m6AFC;
+    int exp = exp1 + this->m2B80.m6AFC;
     PPExp_unk(list) = exp;
     list->mA00 = exp;
     lbl_8087F628->mFriendList.fn_8050EAE8();
@@ -4579,39 +4561,39 @@ extern "C" void fn_804E448C(PPManager2_unk* mgr) {
     if (saveLoad != 0) {
         saveLoad->fn_80502870(1, list, 0x9F0);
     }
-    mgr->m2B80.m6AF4 = mgr->m69C.fn_8050655C(mgr->mMode, mgr->m560, rank);
-    mgr->m2B80.m6AF8 = 1;
-    if ((fn_80206B9C(mgr->m2B80.m6AF4) || fn_8020EF04(mgr->m2B80.m6AF4)) && mgr->mSaveLoad->m48 != 0 &&
-        mgr->mSaveLoad->m48->mInventory.fn_803BD49C(mgr->m2B80.m6AF4) >= 10) {
-        switch (mgr->m2B80.m6AF4) {
+    this->m2B80.m6AF4 = this->m69C.fn_8050655C(this->mMode, this->m560, rank);
+    this->m2B80.m6AF8 = 1;
+    if ((fn_80206B9C(this->m2B80.m6AF4) || fn_8020EF04(this->m2B80.m6AF4)) && this->mSaveLoad->m48 != 0 &&
+        this->mSaveLoad->m48->mInventory.fn_803BD49C(this->m2B80.m6AF4) >= 10) {
+        switch (this->m2B80.m6AF4) {
         case 0x1890D:
-            mgr->m2B80.m6AF4 = 0x2B3;
+            this->m2B80.m6AF4 = 0x2B3;
             break;
         case 0x1890C:
-            mgr->m2B80.m6AF4 = 0x28A;
+            this->m2B80.m6AF4 = 0x28A;
             break;
         case 0x1890B:
-            mgr->m2B80.m6AF4 = 0x28B;
+            this->m2B80.m6AF4 = 0x28B;
             break;
         case 0x1890A:
-            mgr->m2B80.m6AF4 = 0x296;
+            this->m2B80.m6AF4 = 0x296;
             break;
         case 0x18909:
-            mgr->m2B80.m6AF4 = 0x295;
+            this->m2B80.m6AF4 = 0x295;
             break;
         default:
-            mgr->m2B80.m6AF4 = 0x295;
+            this->m2B80.m6AF4 = 0x295;
             break;
         }
     }
-    mgr->m354 = 8;
-    for (unsigned int i = 0; i < mgr->m354; i++) {
-        PPNetPlayer_unk(mgr, i) = lbl_8087F628->mPlayers[i];
+    this->m354 = 8;
+    for (unsigned int i = 0; i < this->m354; i++) {
+        PPNetPlayer_unk(this, i) = lbl_8087F628->mPlayers[i];
     }
     NetMsgI_unk<PPMsgResult_unk> msg(0x1012);
     PPMsgResult_unk* data = &msg.mData;
     data->mAid = own->mAid;
-    data->mItem = mgr->m2B80.m6AF4;
+    data->mItem = this->m2B80.m6AF4;
     fn_804AE3BC()->fn_8050E094(-1, 0x1012, data, 1);
     fn_804AE3BC()->fn_8050DDDC(-1, 1);
 }
@@ -4619,16 +4601,16 @@ extern "C" void fn_804E448C(PPManager2_unk* mgr) {
 struct ItemParamEntry_unk; // db/ItemParam_unk.h
 extern "C" ItemParamEntry_unk* fn_80211480(int code); // inferred: entry of an item code
 // inferred: adds the items won in the game to the save data and saves
-extern "C" void fn_804E49A4(PPManager2_unk* mgr) {
-    if (mgr->m2B80.m6AF4 > 0 && fn_80211480(mgr->m2B80.m6AF4) != 0 && mgr->mSaveLoad->m48 != 0 &&
-        mgr->mSaveLoad->m48->mInventory.fn_803BD2B0(mgr->m2B80.m6AF4, mgr->m2B80.m6AF8) != 0) {
-        mgr->mSaveLoad->fn_8050272C();
+void PPManager2_unk::fn_804E49A4() {
+    if (this->m2B80.m6AF4 > 0 && fn_80211480(this->m2B80.m6AF4) != 0 && this->mSaveLoad->m48 != 0 &&
+        this->mSaveLoad->m48->mInventory.fn_803BD2B0(this->m2B80.m6AF4, this->m2B80.m6AF8) != 0) {
+        this->mSaveLoad->fn_8050272C();
     }
 }
 
 // inferred: a value of the save data, 0x19640 when there is no save data
-extern "C" int fn_804E4A20(PPManager2_unk* mgr) {
-    MP::SaveLoad* save = mgr->mSaveLoad;
+int PPManager2_unk::fn_804E4A20() {
+    MP::SaveLoad* save = this->mSaveLoad;
     bool ok = false;
     if (save != 0 && save->m48 != 0) {
         ok = true;
@@ -4645,7 +4627,7 @@ extern "C" __declspec(noinline) int fn_804E4A60(PPManager2_unk* mgr, PPPlayer_un
     if (mgr->mMode == 0) {
         if (mgr->m2B80.m04 == 0) {
             result = 0;
-        } else if (mgr->m2B80.m04 == 1 && mgr->m2B80.m6AEC == 5 && fn_804E4C34(mgr) != 0) {
+        } else if (mgr->m2B80.m04 == 1 && mgr->m2B80.m6AEC == 5 && mgr->fn_804E4C34() != 0) {
             result = 2;
         } else {
             result = 1;
@@ -4667,33 +4649,33 @@ extern "C" __declspec(noinline) int fn_804E4A60(PPManager2_unk* mgr, PPPlayer_un
 // NONMATCHING: 89.78% - the original computes the address of the previous slot with mulli (here it is strength
 // reduced into the loop pointer)
 // inferred: rank of `target` in the ranking m2B8C (game mode 2: m2B80 != 3)
-extern "C" int fn_804E4B44(PPManager2_unk* mgr, PPPlayer_unk* target) {
+int PPManager2_unk::fn_804E4B44(PPPlayer_unk* target) {
     int result = 0;
-    if (mgr->mMode != 2) {
-        if (mgr->mMode != 1 || fn_804E4C5C(mgr) != 3) {
+    if (this->mMode != 2) {
+        if (this->mMode != 1 || fn_804E4C5C(this) != 3) {
             int rank = 0;
             int run = 0;
-            for (int i = 0; i < (int)mgr->m2B80.m08.size(); i++) {
-                if (i > 0 && mgr->m2B80.m08[i].mD58 != mgr->m2B80.m08[i - 1].mD58) {
+            for (int i = 0; i < (int)this->m2B80.m08.size(); i++) {
+                if (i > 0 && this->m2B80.m08[i].mD58 != this->m2B80.m08[i - 1].mD58) {
                     rank += run;
                     run = 0;
                 }
-                if (mgr->m2B80.m08[i].mRef.mChara == target->mRef.mChara) {
+                if (this->m2B80.m08[i].mRef.mChara == target->mRef.mChara) {
                     result = rank;
                 }
                 run++;
             }
         }
     } else {
-        result = mgr->m2B80.m00 != 3;
+        result = this->m2B80.m00 != 3;
     }
     return result;
 }
 
 // inferred: fn_804E4B44 on the last slot of m2B8C (-1 when there is none)
-extern "C" int fn_804E4C34(PPManager2_unk* mgr) {
-    if (mgr->m2B80.m08.size() != 0) {
-        return fn_804E4B44(mgr, &mgr->m2B80.m08[mgr->m2B80.m08.size() - 1]);
+int PPManager2_unk::fn_804E4C34() {
+    if (this->m2B80.m08.size() != 0) {
+        return fn_804E4B44(&this->m2B80.m08[this->m2B80.m08.size() - 1]);
     }
     return -1;
 }
@@ -4741,15 +4723,15 @@ extern "C" int fn_804E4C5C(const PPManager2_unk* mgr) {
 extern "C" int fn_804E4A60(PPManager2_unk* mgr, PPPlayer_unk* player);
 
 // inferred: value of a player (m2B80.m6AFC for the players marked m30)
-extern "C" int fn_804E4D70(PPManager2_unk* mgr, PPPlayer_unk* player) {
+int PPManager2_unk::fn_804E4D70(PPPlayer_unk* player) {
     if (player != 0 && player->mFlags.m30) {
-        return mgr->m2B80.m6AFC;
+        return this->m2B80.m6AFC;
     }
-    return mgr->m610.fn_805076F8(mgr->mMode, mgr->m55C, fn_804E4A60(mgr, player));
+    return this->m610.fn_805076F8(this->mMode, this->m55C, fn_804E4A60(this, player));
 }
 
 // inferred: enters the ranking (state 35, or 37 when mode is not 1); not in local play
-extern "C" int fn_804E4DD4(PPManager2_unk* mgr, unsigned int kind, unsigned int mode) {
+int PPManager2_unk::fn_804E4DD4(unsigned int kind, unsigned int mode) {
     atn::net::Manager* net = lbl_8087F628;
     if (net->mC215 == 1 && net->mC218 == 1) {
         return 0;
@@ -4758,14 +4740,14 @@ extern "C" int fn_804E4DD4(PPManager2_unk* mgr, unsigned int kind, unsigned int 
         return 0;
     }
     lbl_8087F5A4->fn_8050C1D8(&lbl_8087F628->mFriendList);
-    fn_804FB220(&mgr->mStateVar, mode == 1 ? 35 : 37);
+    fn_804FB220(&this->mStateVar, mode == 1 ? 35 : 37);
     return 1;
 }
 
 // inferred: leaves the ranking and returns to the state 10
-extern "C" void fn_804E4E74(PPManager2_unk* mgr) {
+void PPManager2_unk::fn_804E4E74() {
     lbl_8087F5A4->fn_8050C7F0();
-    fn_804FB220(&mgr->mStateVar, 10);
+    fn_804FB220(&this->mStateVar, 10);
 }
 
 // inferred: float packed in 16 bits (sign, 5-bit exponent, 10-bit mantissa); names invented
@@ -4841,11 +4823,6 @@ extern "C" int fn_804E650C(CharaTask* chara);
 extern "C" int fn_804CF424(atn::Model* model);
 extern "C" void fn_804CF374(PackedMotion_unk* out, atn::Model* model, int index);
 
-extern "C" void fn_804E7AC0(PPManager2_unk* mgr);
-extern "C" void fn_804E7628(PPManager2_unk* mgr);
-extern "C" void fn_804E6DD0(PPManager2_unk* mgr);
-extern "C" int fn_804E82C4(PPManager2_unk* mgr, int message);
-extern "C" void fn_804E4EB0(PPManager2_unk* mgr);
 extern const char* lbl_80791018[36];
 #include "game/DamageCalc_unk.h"
 static inline int IsSameTeam_unk(PPPlayer_unk* player, PPPlayer_unk* leader);
@@ -4867,14 +4844,14 @@ struct PPMsgDown_unk {
 // for 150 frames, effect 0x4FC1, message 0x103A, the revival hit 0x2711 and a warp point, message 0x103B) or,
 // with m5A8 and no hit points left, a human player stays down for good (the game is lost: flags, items and a
 // tutorial)
-extern "C" void fn_804E4EB0(PPManager2_unk* mgr) {
-    for (int i = 0; i < (int)mgr->mPlayers.size(); i++) {
-        PPPlayer_unk* player = PPSlot_unk(mgr, i);
+void PPManager2_unk::fn_804E4EB0() {
+    for (int i = 0; i < (int)this->mPlayers.size(); i++) {
+        PPPlayer_unk* player = PPSlot_unk(this, i);
         if (!player->mFlags.mActive) {
             continue;
         }
-        if (player != mgr->fn_804DD158(lbl_8087F628->GetMyAid_unk()) &&
-            IsSameTeam_unk(&mgr->mPlayers[i], GetMyPlayer_unk()) != 1) {
+        if (player != this->fn_804DD158(lbl_8087F628->GetMyAid_unk()) &&
+            IsSameTeam_unk(&this->mPlayers[i], GetMyPlayer_unk()) != 1) {
             continue;
         }
         CharaTask* chara = player->mRef.mChara;
@@ -4884,7 +4861,7 @@ extern "C" void fn_804E4EB0(PPManager2_unk* mgr) {
         int near = 0;
         PPManager2_unk* global = fn_800F7F90();
         if (player->mD38[4] == (global->mMode == 2 ? global->m5C4 : global->m5C4 / 3)) {
-            if (mgr->mMode != 2 && chara != 0 && !(unsigned char)mgr->m5A8) {
+            if (this->mMode != 2 && chara != 0 && !(unsigned char)this->m5A8) {
                 chara->mStatus.m224 = chara->mStatus.mParamB.m98;
             }
             NetMsgI_unk<PPMsgDown_unk> msg(0x103B);
@@ -4902,14 +4879,14 @@ extern "C" void fn_804E4EB0(PPManager2_unk* mgr) {
             if (last) {
                 points = -10;
             }
-            mgr->fn_804DB1C4(player->mRef.mChara, points);
-            if (mgr->mMode == 2 && mgr->m564 < 0 && player == mgr->fn_804DD158(lbl_8087F628->GetMyAid_unk()) &&
+            this->fn_804DB1C4(player->mRef.mChara, points);
+            if (this->mMode == 2 && this->m564 < 0 && player == this->fn_804DD158(lbl_8087F628->GetMyAid_unk()) &&
                 player->mRef.mChara != 0 && player->mRef.mChara->mStatus.m224 <= 0) {
-                int limit = fn_804DB3B4(mgr) + 120;
+                int limit = fn_804DB3B4(this) + 120;
                 NetMsgI_unk<int> limitMsg(0x1002);
                 limitMsg.mData = limit;
                 fn_804AE3BC()->fn_8050E094(-1, 0x1002, &limitMsg.mData, 1);
-                mgr->m564 = limit;
+                this->m564 = limit;
                 if (GameBgm::GetInstance_unk() != 0) {
                     GameBgm::GetInstance_unk()->fn_8037D4C0(0x53D, 15, 1, 0, 0.7f);
                 }
@@ -4928,9 +4905,9 @@ extern "C" void fn_804E4EB0(PPManager2_unk* mgr) {
                     }
                 }
             }
-        } else if (mgr->mMode == 2) {
-            for (int j = 0; j < (int)mgr->mPlayers.size(); j++) {
-                PPPlayer_unk* other = PPSlot_unk(mgr, j);
+        } else if (this->mMode == 2) {
+            for (int j = 0; j < (int)this->mPlayers.size(); j++) {
+                PPPlayer_unk* other = PPSlot_unk(this, j);
                 if (!other->mFlags.mActive || other == player || other->mRef.mChara == 0) {
                     continue;
                 }
@@ -4943,7 +4920,7 @@ extern "C" void fn_804E4EB0(PPManager2_unk* mgr) {
             }
         }
         if (--player->mD38[4] <= 0) {
-            if (!(unsigned char)mgr->m5A8 || player->mRef.mChara->mStatus.m224 > 0) {
+            if (!(unsigned char)this->m5A8 || player->mRef.mChara->mStatus.m224 > 0) {
                 player->mD50 = 150;
                 if (player != 0 && player->mRef.mChara != 0) {
                     player->mD4C |= 0xC00;
@@ -4963,7 +4940,7 @@ extern "C" void fn_804E4EB0(PPManager2_unk* mgr) {
                 DamageResult_unk result;
                 fn_8003EA3C(&result, hit, player->mRef.mChara, player->mRef.mChara, 0, &lbl_807C6B90, 0, 0);
                 player->mRef.mChara->fn_8015EFAC(10);
-                fn_804EAA84(mgr, player->mRef.mChara, 0, near);
+                fn_804EAA84(player->mRef.mChara, 0, near);
                 NetMsgI_unk<PPMsgDown_unk> backMsg(0x103B);
                 backMsg.mData.mAid = player->mAid;
                 backMsg.mData.mDown = 0;
@@ -4979,10 +4956,10 @@ extern "C" void fn_804E4EB0(PPManager2_unk* mgr) {
                 player->mRef.mChara->fn_8014EEC4(0);
                 player->mRef.mChara->mC58.mC0 = 0;
                 player->mRef.mChara->m54C |= 0x2000;
-                mgr->mGame->fn_803748E0(1);
-                mgr->mGame->fn_80370320(0x1F, 1, 0);
-                mgr->mGame->fn_80370320(0x25, 1, 0);
-                mgr->mGame->fn_80370320(0x64, 7, 0);
+                this->mGame->fn_803748E0(1);
+                this->mGame->fn_80370320(0x1F, 1, 0);
+                this->mGame->fn_80370320(0x25, 1, 0);
+                this->mGame->fn_80370320(0x64, 7, 0);
                 player->mRef.mChara->fn_8017C7F8(1);
                 Inventory::instance_->AddItem(0x72, 99, 0, 0, 0, 1, 1);
                 Inventory::instance_->AddItem(0x70, 99, 0, 0, 0, 1, 1);
@@ -5004,9 +4981,9 @@ extern "C" void fn_804E4EB0(PPManager2_unk* mgr) {
                 }
             }
         }
-        if (!(unsigned char)mgr->m5A8 || player->mRef.mChara->mStatus.m224 > 0) {
+        if (!(unsigned char)this->m5A8 || player->mRef.mChara->mStatus.m224 > 0) {
             // inferred: the slot of the own player is searched and not used
-            mgr->fn_804DD158(lbl_8087F628->GetMyAid_unk());
+            this->fn_804DD158(lbl_8087F628->GetMyAid_unk());
         }
     }
 }
@@ -5017,9 +4994,9 @@ extern "C" void fn_804E4EB0(PPManager2_unk* mgr) {
 // tells it), the end of the game (score m568, time limit m564, one side or one player left, game mode 2: no
 // player alive or the bosses defeated: m2B80 = 1 or 3, m50C), the cockpit (time and team scores), fn_804E4EB0,
 // fn_804E6518, a random voice, fn_804DF4B8 and the tutorial message of game mode 2 (m9764)
-extern "C" void fn_804E5BC4(PPManager2_unk* mgr) {
-    for (int i = 0; i < (int)mgr->mPlayers.size(); i++) {
-        PPPlayer_unk* player = PPSlot_unk(mgr, i);
+void PPManager2_unk::fn_804E5BC4() {
+    for (int i = 0; i < (int)this->mPlayers.size(); i++) {
+        PPPlayer_unk* player = PPSlot_unk(this, i);
         if (player == 0 || player->mD50 <= 0) {
             continue;
         }
@@ -5043,33 +5020,33 @@ extern "C" void fn_804E5BC4(PPManager2_unk* mgr) {
         }
         player->mD50 = -1;
     }
-    PPPlayer_unk* own = mgr->fn_804DD158(lbl_8087F628->GetMyAid_unk());
+    PPPlayer_unk* own = this->fn_804DD158(lbl_8087F628->GetMyAid_unk());
     if (own == 0) {
         return;
     }
-    if (mgr->mStateVar.mValue == 30 && mgr->m50C == 0 && mgr->m568 != -1) {
-        for (int i = 0; i < (int)mgr->mPlayers.size(); i++) {
-            PPPlayer_unk* player = PPSlot_unk(mgr, i);
-            if (player->mFlags.mActive == 1 && player->mDCScore >= mgr->m568) {
-                mgr->m2B80.m00 = 1;
-                mgr->m50C = 1;
+    if (this->mStateVar.mValue == 30 && this->m50C == 0 && this->m568 != -1) {
+        for (int i = 0; i < (int)this->mPlayers.size(); i++) {
+            PPPlayer_unk* player = PPSlot_unk(this, i);
+            if (player->mFlags.mActive == 1 && player->mDCScore >= this->m568) {
+                this->m2B80.m00 = 1;
+                this->m50C = 1;
             }
         }
     }
     int remain = -1;
-    if (mgr->mStateVar.mValue == 30 && mgr->m50C == 0) {
-        if (mgr->m564 != -1) {
-            remain = GetRemain_unk(mgr);
+    if (this->mStateVar.mValue == 30 && this->m50C == 0) {
+        if (this->m564 != -1) {
+            remain = GetRemain_unk(this);
             if (remain <= 0) {
                 remain = 0;
                 if (!own->mFlags.m26) {
-                    mgr->m2B80.m00 = 1;
-                    mgr->m50C = 1;
-                    mgr->m534 = 1;
+                    this->m2B80.m00 = 1;
+                    this->m50C = 1;
+                    this->m534 = 1;
                 }
             }
         }
-        if (mgr->mMode == 1) {
+        if (this->mMode == 1) {
             int counts[3];
             memset(counts, 0, sizeof(counts));
             PPManager2_unk* mgr2 = (PPManager2_unk*)lbl_8087F610;
@@ -5081,10 +5058,10 @@ extern "C" void fn_804E5BC4(PPManager2_unk* mgr) {
                 }
             }
             if (counts[2] == 0 || counts[1] == 0) {
-                mgr->m2B80.m00 = 1;
-                mgr->m50C = 1;
+                this->m2B80.m00 = 1;
+                this->m50C = 1;
             }
-        } else if (mgr->mMode == 0) {
+        } else if (this->mMode == 0) {
             int n = 0;
             PPManager2_unk* mgr2 = (PPManager2_unk*)lbl_8087F610;
             for (int i = 0; i < (int)((PPManager2_unk*)lbl_8087F610)->mPlayers.size(); i++) {
@@ -5095,14 +5072,14 @@ extern "C" void fn_804E5BC4(PPManager2_unk* mgr) {
                 }
             }
             if (n <= 1) {
-                mgr->m2B80.m00 = 1;
-                mgr->m50C = 1;
+                this->m2B80.m00 = 1;
+                this->m50C = 1;
             }
-        } else if (mgr->mMode == 2) {
+        } else if (this->mMode == 2) {
             int dead = 1;
             int bosses = 1;
-            for (int i = 0; i < (int)mgr->mPlayers.size(); i++) {
-                PPPlayer_unk* player = &mgr->mPlayers[i];
+            for (int i = 0; i < (int)this->mPlayers.size(); i++) {
+                PPPlayer_unk* player = &this->mPlayers[i];
                 if (!player->mFlags.mActive || IsTeamPlayer_unk(player)) {
                     continue;
                 }
@@ -5117,8 +5094,8 @@ extern "C" void fn_804E5BC4(PPManager2_unk* mgr) {
                 }
             }
             if ((lbl_8087F430 != 0 ? lbl_8087F430->fn_80370A78(0xFB) : 0) == 2) {
-                for (int i = 0; i < (int)mgr->mCharas.size(); i++) {
-                    CharaTask* chara = mgr->mCharas[i].mRef.mChara;
+                for (int i = 0; i < (int)this->mCharas.size(); i++) {
+                    CharaTask* chara = this->mCharas[i].mRef.mChara;
                     if (chara == 0 || (chara->mFlags & 4) == 4) {
                         continue;
                     }
@@ -5134,21 +5111,21 @@ extern "C" void fn_804E5BC4(PPManager2_unk* mgr) {
                 }
             }
             if (dead) {
-                mgr->m2B80.m00 = 1;
-                mgr->m50C = 1;
+                this->m2B80.m00 = 1;
+                this->m50C = 1;
             } else if (bosses) {
-                mgr->m2B80.m00 = 3;
-                mgr->m50C = 1;
+                this->m2B80.m00 = 3;
+                this->m50C = 1;
             }
         }
     }
-    if (mgr->m518 != 0) {
+    if (this->m518 != 0) {
         MP::D2AMpMenuCockpit::sInstance->fn_804B6204(remain);
-        if (mgr->mMode != 2 && mgr->m50C == 0 && mgr->mStateVar.mValue != 31) {
+        if (this->mMode != 2 && this->m50C == 0 && this->mStateVar.mValue != 31) {
             int score2 = 0;
             int score1 = 0;
-            for (int i = 0; i < (int)mgr->mPlayers.size(); i++) {
-                PPPlayer_unk* player = PPSlot_unk(mgr, i);
+            for (int i = 0; i < (int)this->mPlayers.size(); i++) {
+                PPPlayer_unk* player = PPSlot_unk(this, i);
                 if (player->mFlags.mActive == 1) {
                     if (player->mFlags.m22 == 2) {
                         score2 += player->mDCScore;
@@ -5161,19 +5138,19 @@ extern "C" void fn_804E5BC4(PPManager2_unk* mgr) {
             MP::D2AMpMenuCockpit::sInstance->fn_804B671C(score1, 1);
         }
     }
-    fn_804E4EB0(mgr);
-    fn_804E6518(mgr);
-    if (mgr->mMode != 2 && mgr->m50C == 0 && lbl_8087F498 != 0 && lbl_8087F498->fn_803EBA54() != 0 &&
-        !fn_800CB58C(&mgr->m2B74) && rand() % 90 == 0) {
+    fn_804E4EB0();
+    fn_804E6518();
+    if (this->mMode != 2 && this->m50C == 0 && lbl_8087F498 != 0 && lbl_8087F498->fn_803EBA54() != 0 &&
+        !fn_800CB58C(&this->m2B74) && rand() % 90 == 0) {
         GameVoice* voice = lbl_8087F498;
-        mgr->m2B74 = voice->fn_803E9608(lbl_80791018[(unsigned int)rand() % 36], 0, 1, 1.0f);
+        this->m2B74 = voice->fn_803E9608(lbl_80791018[(unsigned int)rand() % 36], 0, 1, 1.0f);
     }
-    if (mgr->mStateVar.mValue == 30 && mgr->m50C == 0) {
-        mgr->fn_804DF4B8();
+    if (this->mStateVar.mValue == 30 && this->m50C == 0) {
+        this->fn_804DF4B8();
     }
-    if (mgr->mMode == 2 && mgr->m50C == 0 && mgr->m9764 != 0) {
-        for (int i = 0; i < (int)mgr->mPlayers.size(); i++) {
-            PPPlayer_unk* player = &mgr->mPlayers[i];
+    if (this->mMode == 2 && this->m50C == 0 && this->m9764 != 0) {
+        for (int i = 0; i < (int)this->mPlayers.size(); i++) {
+            PPPlayer_unk* player = &this->mPlayers[i];
             if (!player->mFlags.mActive || player->mFlags.m30 == 1 || IsTeamPlayer_unk(player)) {
                 continue;
             }
@@ -5194,7 +5171,7 @@ extern "C" void fn_804E5BC4(PPManager2_unk* mgr) {
                     SetConfig::sInstance->mDialog.mShowTutorial = 0;
                 }
             }
-            mgr->m9764 = 0;
+            this->m9764 = 0;
             break;
         }
     }
@@ -5207,19 +5184,19 @@ extern "C" int fn_804E650C(CharaTask* chara) {
 
 // inferred: per frame of the own player: flag m12 (local flag 0xFB is 3), the messages of the frame (table of 30
 // frames: 2 character states, 4 and 8 other updates) and the quick messages of the pad in the message list
-extern "C" void fn_804E6518(PPManager2_unk* mgr) {
-    PPPlayer_unk* own = mgr->fn_804DD158(lbl_8087F628->GetMyAid_unk());
+void PPManager2_unk::fn_804E6518() {
+    PPPlayer_unk* own = this->fn_804DD158(lbl_8087F628->GetMyAid_unk());
     int flag = lbl_8087F430 != 0 ? lbl_8087F430->fn_80370A78(0xFB) : 0;
     own->mFlags.m12 = flag == 3;
-    int frame = lbl_80790F78[(unsigned int)mgr->mFrame % 30];
+    int frame = lbl_80790F78[(unsigned int)this->mFrame % 30];
     if ((frame & 2) == 2) {
-        fn_804E7AC0(mgr);
+        fn_804E7AC0();
     }
     if ((frame & 4) == 4) {
-        fn_804E7628(mgr);
+        fn_804E7628();
     }
     if ((frame & 8) == 8) {
-        fn_804E6DD0(mgr);
+        fn_804E6DD0();
     }
     if (MP::D2AMpMenuMessageList::sInstance != 0 && MP::D2AMpMenuMessageList::sInstance->m94 == 4) {
         CharaTask* chara = own->mRef.mChara;
@@ -5240,7 +5217,7 @@ extern "C" void fn_804E6518(PPManager2_unk* mgr) {
             }
             if ((unsigned int)message <= 4) {
                 // inferred: quick message ids saved with the friend list
-                fn_804E82C4(mgr, (lbl_8087F628->mFriendList.mSave.mB8)[message]);
+                fn_804E82C4((lbl_8087F628->mFriendList.mSave.mB8)[message]);
             }
         }
     }
@@ -5255,7 +5232,6 @@ struct PPGameSettings_unk {
     unsigned char m2C[0xC];
     int m38;
 };
-extern "C" int fn_804EA5DC(PPManager2_unk* mgr, int kind);
 // inferred: last value of a list of indices (0 when empty), removed; name invented
 static inline int PPPopIndex_unk(atn::FixedArray_unk<int, 10>& list) {
     if (list.size() != 0) {
@@ -5267,18 +5243,18 @@ static inline int PPPopIndex_unk(atn::FixedArray_unk<int, 10>& list) {
 }
 // inferred: on the server: the settings of the game (stage at random when out of range, two shuffled lists of
 // warp points by team, a weighted choice of three values and a random seed) sent with message 0x1004
-extern "C" void fn_804E679C(PPManager2_unk* mgr) {
-    mgr->m5AC = 1;
-    if (mgr->m55C >= fn_804EA5DC(mgr, mgr->mMode)) {
-        mgr->m560 = rand() % fn_804EA5DC(mgr, mgr->mMode);
+void PPManager2_unk::fn_804E679C() {
+    this->m5AC = 1;
+    if (this->m55C >= fn_804EA5DC(this->mMode)) {
+        this->m560 = rand() % fn_804EA5DC(this->mMode);
     } else {
-        mgr->m560 = mgr->m55C;
+        this->m560 = this->m55C;
     }
     atn::FixedArray_unk<int, 10> pool;
     atn::FixedArray_unk<int, 10> team2;
     atn::FixedArray_unk<int, 10> team1;
     unsigned int num = 5;
-    if (mgr->mMode != 1) {
+    if (this->mMode != 1) {
         num = 6;
     }
     for (unsigned int i = 0; i < num; i++) {
@@ -5298,8 +5274,8 @@ extern "C" void fn_804E679C(PPManager2_unk* mgr) {
         pool.erase(pool.begin() + r);
     }
     for (int i = 0; i < 3; i++) {
-        mgr->m58C.m[i] = 0;
-        MpRewardRow_unk* table = mgr->m69C.fn_8050652C(i);
+        this->m58C.m[i] = 0;
+        MpRewardRow_unk* table = this->m69C.fn_8050652C(i);
         if (table != 0) {
             int total = 0;
             for (int j = 0; j < 32; j++) {
@@ -5315,7 +5291,7 @@ extern "C" void fn_804E679C(PPManager2_unk* mgr) {
                         break;
                     }
                     if (r < table->mWeights.m[j]) {
-                        mgr->m58C.m[i] = j;
+                        this->m58C.m[i] = j;
                         break;
                     }
                     r -= table->mWeights.m[j];
@@ -5323,33 +5299,33 @@ extern "C" void fn_804E679C(PPManager2_unk* mgr) {
             }
         }
     }
-    mgr->m598 = rand();
+    this->m598 = rand();
     int n = 0;
-    for (unsigned int i = 0; i < (int)mgr->mPlayers.size(); i++) {
-        PPPlayer_unk* player = &mgr->mPlayers[i];
+    for (unsigned int i = 0; i < (int)this->mPlayers.size(); i++) {
+        PPPlayer_unk* player = &this->mPlayers[i];
         if (player->mFlags.mActive == 1) {
             if (player->mFlags.m22 == 2) {
-                mgr->m56C.m[i] = PPPopIndex_unk(team2);
+                this->m56C.m[i] = PPPopIndex_unk(team2);
             } else {
-                mgr->m56C.m[i] = PPPopIndex_unk(team1);
+                this->m56C.m[i] = PPPopIndex_unk(team1);
             }
-        } else if (mgr->m9984[n] != 0) {
-            if (mgr->fn_804DD1A8(mgr->m9984[n]) == 0 || mgr->fn_804DD1A8(mgr->m9984[n]) == 2) {
-                mgr->m56C.m[i] = PPPopIndex_unk(team2);
+        } else if (this->m9984[n] != 0) {
+            if (this->fn_804DD1A8(this->m9984[n]) == 0 || this->fn_804DD1A8(this->m9984[n]) == 2) {
+                this->m56C.m[i] = PPPopIndex_unk(team2);
             } else {
-                mgr->m56C.m[i] = PPPopIndex_unk(team1);
+                this->m56C.m[i] = PPPopIndex_unk(team1);
             }
             n++;
         }
     }
     NetMsgI_unk<PPGameSettings_unk> msg(0x1004);
     PPGameSettings_unk* data = &msg.mData;
-    data->m00 = mgr->m560;
-    data->m04 = mgr->m564;
-    data->m08 = mgr->m568;
-    memcpy(data->m0C, mgr->m56C.m, sizeof(data->m0C));
-    memcpy(data->m2C, mgr->m58C.m, sizeof(data->m2C));
-    data->m38 = mgr->m598;
+    data->m00 = this->m560;
+    data->m04 = this->m564;
+    data->m08 = this->m568;
+    memcpy(data->m0C, this->m56C.m, sizeof(data->m0C));
+    memcpy(data->m2C, this->m58C.m, sizeof(data->m2C));
+    data->m38 = this->m598;
     fn_804AE3BC()->fn_8050E094(-1, 0x1004, data, 1);
 }
 
@@ -5371,8 +5347,8 @@ struct PPPlayerInfo_unk {
 // fn_804E448C)
 // inferred: sends the state of the own player (message 0x1015), of the team players of this machine and of the
 // characters of the list (message 0x101C)
-extern "C" void fn_804E6DD0(PPManager2_unk* mgr) {
-    PPPlayer_unk* own = mgr->fn_804DD158(lbl_8087F628->GetMyAid_unk());
+void PPManager2_unk::fn_804E6DD0() {
+    PPPlayer_unk* own = this->fn_804DD158(lbl_8087F628->GetMyAid_unk());
     CharaTask* head = ((PlayerManager*)fn_8000D9E8())->GetHead_unk();
     {
         NetMsgI_unk<PPPlayerInfo_unk, 10> msg(0x1015);
@@ -5387,11 +5363,11 @@ extern "C" void fn_804E6DD0(PPManager2_unk* mgr) {
         data->m12 = own->mFlags.m12;
         fn_804AE3BC()->fn_8050E094(-1, 0x1015, data, 0);
     }
-    for (int i = 0; i < (int)mgr->mPlayers.size(); i++) {
-        if (!IsTeamPlayer_unk(&mgr->mPlayers[i])) {
+    for (int i = 0; i < (int)this->mPlayers.size(); i++) {
+        if (!IsTeamPlayer_unk(&this->mPlayers[i])) {
             continue;
         }
-        PPPlayer_unk* player = mgr->fn_804D5F0C(i);
+        PPPlayer_unk* player = this->fn_804D5F0C(i);
         if (!player->mFlags.mActive || (player->mAid & 0xF) != lbl_8087F628->GetMyAid_unk()) {
             continue;
         }
@@ -5410,8 +5386,8 @@ extern "C" void fn_804E6DD0(PPManager2_unk* mgr) {
         data->mIsEntry = 0;
         fn_804AE3BC()->fn_8050E094(-1, 0x101C, data, 0);
     }
-    for (int i = 0; i < (int)mgr->mCharas.size(); i++) {
-        PPCharaEntry_unk entry = mgr->mCharas[i];
+    for (int i = 0; i < (int)this->mCharas.size(); i++) {
+        PPCharaEntry_unk entry = this->mCharas[i];
         if (!entry.mActive) {
             continue;
         }
@@ -5455,8 +5431,8 @@ struct PPMsgSpecialFull_unk {
 
 // inferred: sends the full state of the own character (0x1014), of the characters of the team players of this
 // machine (0x101A) and of the character list (0x101A, or 0x101B with the state of the special enemies)
-extern "C" void fn_804E7628(PPManager2_unk* mgr) {
-    fn_804EB870(mgr);
+void PPManager2_unk::fn_804E7628() {
+    fn_804EB870(this);
     CharaTask* own = ((PlayerManager*)fn_8000D9E8())->GetHead_unk();
     {
         NetMsgI_unk<PPMsgCharaFull_unk> msg(0x1014);
@@ -5465,11 +5441,11 @@ extern "C" void fn_804E7628(PPManager2_unk* mgr) {
         fn_804CF468(&data->mChara, own);
         fn_804AE3BC()->fn_8050E094(-1, 0x1014, data, 0);
     }
-    for (int i = 0; i < (int)mgr->mPlayers.size(); i++) {
-        if (!IsTeamPlayer_unk(&mgr->mPlayers[i])) {
+    for (int i = 0; i < (int)this->mPlayers.size(); i++) {
+        if (!IsTeamPlayer_unk(&this->mPlayers[i])) {
             continue;
         }
-        PPPlayer_unk* player = mgr->fn_804D5F0C(i);
+        PPPlayer_unk* player = this->fn_804D5F0C(i);
         if (!player->mFlags.mActive || (player->mAid & 0xF) != lbl_8087F628->GetMyAid_unk()) {
             continue;
         }
@@ -5484,8 +5460,8 @@ extern "C" void fn_804E7628(PPManager2_unk* mgr) {
         data->mChara.m12_1 = 0;
         fn_804AE3BC()->fn_8050E094(-1, 0x101A, data, 0);
     }
-    for (int i = 0; i < (int)mgr->mCharas.size(); i++) {
-        PPCharaEntry_unk* entry = &mgr->mCharas[i];
+    for (int i = 0; i < (int)this->mCharas.size(); i++) {
+        PPCharaEntry_unk* entry = &this->mCharas[i];
         if (!entry->mActive) {
             continue;
         }
@@ -5534,8 +5510,8 @@ extern "C" void fn_804E7628(PPManager2_unk* mgr) {
 // NONMATCHING: 0% - equivalent (checked against the whole original); the original calls every accessor
 // (GetModel_unk, Vector3 operators, WrapAngle_unk, the weak copies 0x804E8090-0x804E82BC) with bl, here they
 // are inlined (rule R3 of docs/inlining.md)
-extern "C" void fn_804E7AC0(PPManager2_unk* mgr) {
-    fn_804EB870(mgr);
+void PPManager2_unk::fn_804E7AC0() {
+    fn_804EB870(this);
     CharaTask* own = ((PlayerManager*)fn_8000D9E8())->GetHead_unk();
     int slot = fn_804CF424(own->GetModel_unk());
     if (own->GetModel_unk()->fn_80139F2C(slot) >= 0) {
@@ -5557,11 +5533,11 @@ extern "C" void fn_804E7AC0(PPManager2_unk* mgr) {
         fn_804D1694();
         fn_804AE3BC()->fn_8050E094(-1, 0x1017, data, 0);
     }
-    for (int i = 0; i < fn_804D5F40(&mgr->mPlayers); i++) {
-        if (fn_804EB3CC(mgr, i) == 0) {
+    for (int i = 0; i < fn_804D5F40(&this->mPlayers); i++) {
+        if (fn_804EB3CC(this, i) == 0) {
             continue;
         }
-        PPPlayer_unk* player = mgr->fn_804D5F0C(i);
+        PPPlayer_unk* player = this->fn_804D5F0C(i);
         if (!player->mFlags.mActive || (player->mAid & 0xF) != fn_804D6198(fn_804D1694())) {
             continue;
         }
@@ -5593,9 +5569,9 @@ extern "C" void fn_804E7AC0(PPManager2_unk* mgr) {
         fn_804D1694();
         fn_804AE3BC()->fn_8050E094(-1, 0x101E, data, 0);
     }
-    for (int i = 0; i < fn_804D810C(&mgr->mCharas); i++) {
+    for (int i = 0; i < fn_804D810C(&this->mCharas); i++) {
         PPCharaEntry_unk entry;
-        fn_804E7434(&entry, fn_804D64A4(&mgr->mCharas, i));
+        fn_804E7434(&entry, fn_804D64A4(&this->mCharas, i));
         CharaTask* chara = entry.mRef.mChara;
         if (!entry.mActive || chara == 0) {
             continue;
@@ -5647,14 +5623,14 @@ struct PPMsgVoice_unk {
 // the own character with the same id (m04) in the category of its stage (table); plays its voice and, with a
 // slot of its own, sends the voice (message 0x1030), shows it (fn_804F50DC) and sends it (message 0x103E).
 // 0 when nothing was said
-extern "C" int fn_804E82C4(PPManager2_unk* mgr, int slot) {
+int PPManager2_unk::fn_804E82C4(int slot) {
     if (slot < 0 || 10 <= slot) {
         return 0;
     }
     if (lbl_8087EE90 == 0 || lbl_8087F498 == 0) {
         return 0;
     }
-    if (fn_800CB58C(&mgr->m2B70)) {
+    if (fn_800CB58C(&this->m2B70)) {
         return 0;
     }
     if (lbl_8087F498->fn_803EBA54() == 0) {
@@ -5664,15 +5640,15 @@ extern "C" int fn_804E82C4(PPManager2_unk* mgr, int slot) {
         &lbl_8087F628->mFriendList.mSave.mMessages[MP::D2AMpMenuMessageList::sPage * 10 + slot];
     int category = ref->mCategory;
     int index = ref->mIndex;
-    MpMessage_unk* msg = mgr->Messages_unk().fn_804C54FC(category, index);
+    MpMessage_unk* msg = this->Messages_unk().fn_804C54FC(category, index);
     if (category == 20) {
         int table[26] = {0, 2, 3, 4, 6, 5, 1, 8, 7, 9, 14, 17, 17, 17, 16, 16, 16, 11, 11, 12, 18, 18, 0, 13, 19, 0};
-        PPPlayer_unk* own = mgr->fn_804DD158(lbl_8087F628->GetMyAid_unk());
+        PPPlayer_unk* own = this->fn_804DD158(lbl_8087F628->GetMyAid_unk());
         if (own != 0) {
             MpMessage_unk* found = 0;
             category = table[own->mB0];
-            for (unsigned int i = 0; i < mgr->Messages_unk().GetCount_unk(category); i++) {
-                MpMessage_unk* other = mgr->Messages_unk().fn_804C54FC(category, i);
+            for (unsigned int i = 0; i < this->Messages_unk().GetCount_unk(category); i++) {
+                MpMessage_unk* other = this->Messages_unk().fn_804C54FC(category, i);
                 if (other != 0 && (unsigned char)other->m04 == (unsigned char)msg->m04) {
                     found = other;
                     index = i;
@@ -5685,8 +5661,8 @@ extern "C" int fn_804E82C4(PPManager2_unk* mgr, int slot) {
     if (msg == 0) {
         return 0;
     }
-    mgr->m2B70 = lbl_8087F498->fn_803E9B7C(msg->mVoice, 0, 1, 1.0f);
-    if (mgr->fn_804DD158(lbl_8087F628->GetMyAid_unk()) == 0) {
+    this->m2B70 = lbl_8087F498->fn_803E9B7C(msg->mVoice, 0, 1, 1.0f);
+    if (this->fn_804DD158(lbl_8087F628->GetMyAid_unk()) == 0) {
         return 1;
     }
     {
@@ -5696,7 +5672,7 @@ extern "C" int fn_804E82C4(PPManager2_unk* mgr, int slot) {
         data->m04 = 0;
         fn_804AE3BC()->fn_8050E094(-1, 0x1030, data, 0);
     }
-    fn_804F50DC(mgr, mgr->fn_804DD158(lbl_8087F628->GetMyAid_unk()), category, index);
+    fn_804F50DC(this, this->fn_804DD158(lbl_8087F628->GetMyAid_unk()), category, index);
     NetMsgI_unk<PPMsgHalves_unk> m(0x103E);
     PPMsgHalves_unk* data = &m.mData;
     data->m00 = category;
@@ -5706,10 +5682,10 @@ extern "C" int fn_804E82C4(PPManager2_unk* mgr, int slot) {
 }
 
 // inferred: applies `value` to the own slot (fn_804F50DC with 0xFFFF) and sends it to the others (message 0x103E)
-extern "C" int fn_804E8A80(PPManager2_unk* mgr, int value) {
+int PPManager2_unk::fn_804E8A80(int value) {
     unsigned int aid = lbl_8087F628->GetMyAid_unk();
-    PPPlayer_unk* own = mgr->fn_804DD158(aid);
-    if (fn_804F50DC(mgr, own, 0xFFFF, value) == 0) {
+    PPPlayer_unk* own = this->fn_804DD158(aid);
+    if (fn_804F50DC(this, own, 0xFFFF, value) == 0) {
         return 0;
     }
     NetMsgI_unk<PPMsgHalves_unk> msg(0x103E);
@@ -5754,35 +5730,35 @@ extern "C" PPCharaEntry_unk* fn_804EB814(PPManager2_unk* mgr, CharaTask* chara);
 // is marked m30 or is in the team of the own player), 23 (player by an enemy of the list in use: aid and index)
 // or 24 (enemy by player: index and aid, same condition as 22); shown by fn_804F50DC and sent to everybody
 // (message 0x103E). 1 when a message was sent
-extern "C" int fn_804E8BF4(PPManager2_unk* mgr, CharaTask* killer, CharaTask* victim) {
+int PPManager2_unk::fn_804E8BF4(CharaTask* killer, CharaTask* victim) {
     int category = 0;
     unsigned short value = 0;
-    if (FindByChara_unk(mgr, killer) != 0) {
-        PPPlayer_unk* a = FindByChara_unk(mgr, killer);
-        if (FindByChara_unk(mgr, victim) != 0) {
-            PPPlayer_unk* b = FindByChara_unk(mgr, victim);
+    if (FindByChara_unk(this, killer) != 0) {
+        PPPlayer_unk* a = FindByChara_unk(this, killer);
+        if (FindByChara_unk(this, victim) != 0) {
+            PPPlayer_unk* b = FindByChara_unk(this, victim);
             if (b->mFlags.m30 == 1 || PPIsOwnTeam_unk(b) != 0) {
                 category = 22;
                 value = (a->mAid << 8) | b->mAid;
             }
-        } else if (fn_804EB814(mgr, victim) != 0 && fn_804EB814(mgr, victim)->mActive == 1) {
-            value = (a->mAid << 8) | FindCharaIndex_unk(mgr, victim);
+        } else if (fn_804EB814(this, victim) != 0 && fn_804EB814(this, victim)->mActive == 1) {
+            value = (a->mAid << 8) | FindCharaIndex_unk(this, victim);
             category = 23;
         }
-    } else if (fn_804EB814(mgr, killer) != 0) {
-        FindCharaIndex_unk(mgr, killer);
-        if (FindByChara_unk(mgr, victim) != 0) {
-            PPPlayer_unk* b = FindByChara_unk(mgr, victim);
+    } else if (fn_804EB814(this, killer) != 0) {
+        FindCharaIndex_unk(this, killer);
+        if (FindByChara_unk(this, victim) != 0) {
+            PPPlayer_unk* b = FindByChara_unk(this, victim);
             if (b->mFlags.m30 == 1 || PPIsOwnTeam_unk(b) != 0) {
-                value = (FindCharaIndex_unk(mgr, killer) << 8) | b->mAid;
+                value = (FindCharaIndex_unk(this, killer) << 8) | b->mAid;
                 category = 24;
             }
         } else {
-            FindCharaIndex_unk(mgr, victim);
+            FindCharaIndex_unk(this, victim);
         }
     }
     if (category != 0) {
-        fn_804F50DC(mgr, GetMyPlayer_unk(), category, value);
+        fn_804F50DC(this, GetMyPlayer_unk(), category, value);
         NetMsgI_unk<PPMsgHalves_unk> msg(0x103E);
         PPMsgHalves_unk* data = &msg.mData;
         data->m00 = category;
@@ -5796,7 +5772,6 @@ extern "C" int fn_804E8BF4(PPManager2_unk* mgr, CharaTask* killer, CharaTask* vi
 #include "game/GimmickManager.h"
 #include "gmk/Item.h"
 #include "gmk/Cannonball.h"
-extern "C" void fn_804E9C64(PPManager2_unk* mgr);
 // inferred: sends `msg` to a gimmick with the character listeners enabled
 inline void PPSendGimmick_unk(GimmickCommon* gimmick, GimmickMsg_unk* msg) {
     int enabled = fn_8014F8F4()->mEnabled;
@@ -5810,10 +5785,10 @@ inline void PPSendGimmick_unk(GimmickCommon* gimmick, GimmickMsg_unk* msg) {
 // its character is disabled and, on the server, the cannonballs it carried fall (message 3) and the items it held
 // go back (messages 6 and 1). In the game (state 30) a new server drops what the old one held. In the lobby of game
 // mode 1 the teams are cleared when a player left; in the game fn_804E9C64 follows
-extern "C" void fn_804E9360(PPManager2_unk* mgr) {
+void PPManager2_unk::fn_804E9360() {
     bool left = false;
-    for (int i = 0; i < (int)mgr->mPlayers.size(); i++) {
-        PPPlayer_unk* player = &mgr->mPlayers.begin()[i];
+    for (int i = 0; i < (int)this->mPlayers.size(); i++) {
+        PPPlayer_unk* player = &this->mPlayers.begin()[i];
         unsigned char aid = IsTeamPlayer_unk(player) == 1 ? player->mAid & 0xF : player->mAid;
         atn::net::NetPlayerInfo_unk* info = lbl_8087F628->vf14(aid);
         if (info == 0 || !info->mFlags.mConnected) {
@@ -5840,7 +5815,7 @@ extern "C" void fn_804E9360(PPManager2_unk* mgr) {
                 if ((chara->mFlags & 4) != 4) {
                     chara->fn_801765D8();
                 }
-                if (fn_804EB1AC(mgr) != 0) {
+                if (fn_804EB1AC(this) != 0) {
                     for (GimmickCommon* gimmick = GimmickManager::instance_->mHead; gimmick != 0;
                          gimmick = gimmick->m5C) {
                         if (gimmick->m50 == 7) {
@@ -5876,9 +5851,9 @@ extern "C" void fn_804E9360(PPManager2_unk* mgr) {
             player->mFlags.mActive = 1;
         }
     }
-    if (mgr->mStateVar.mValue == 30 && mgr->m50C == 0) {
+    if (this->mStateVar.mValue == 30 && this->m50C == 0) {
         unsigned char server = lbl_8087F628->GetServerAid_unk();
-        if (server != mgr->m997A[0]) {
+        if (server != this->m997A[0]) {
             for (GimmickCommon* gimmick = GimmickManager::instance_->mHead; gimmick != 0; gimmick = gimmick->m5C) {
                 if (gimmick->m50 == 7) {
                     gmk::Cannonball* cannon = (gmk::Cannonball*)gimmick;
@@ -5908,19 +5883,19 @@ extern "C" void fn_804E9360(PPManager2_unk* mgr) {
                 }
             }
         }
-        mgr->m997A[0] = server;
+        this->m997A[0] = server;
     }
     if (left) {
-        if (mgr->mStateVar.mValue == 12 && mgr->mMode == 1 && lbl_8087F628->m25C == 0 &&
+        if (this->mStateVar.mValue == 12 && this->mMode == 1 && lbl_8087F628->m25C == 0 &&
             MP::D2AMpMenuLobby::sInstance != 0 && MP::D2AMpMenuLobby::sInstance->mD88 < 7) {
-            for (int i = 0; i < (int)mgr->mPlayers.size(); i++) {
-                if (mgr->mPlayers.begin()[i].mFlags.mActive) {
-                    mgr->mPlayers.begin()[i].mFlags.m22 = 0;
+            for (int i = 0; i < (int)this->mPlayers.size(); i++) {
+                if (this->mPlayers.begin()[i].mFlags.mActive) {
+                    this->mPlayers.begin()[i].mFlags.m22 = 0;
                 }
             }
         }
-        if (mgr->mStateVar.mValue == 30 && mgr->m50C == 0) {
-            fn_804E9C64(mgr);
+        if (this->mStateVar.mValue == 30 && this->m50C == 0) {
+            fn_804E9C64();
         }
     }
 }
@@ -5950,13 +5925,13 @@ static inline int GetHostIndex_unk(unsigned char aid) {
 // enemies 0xAAE60-0xAAE79 are left out); the enemies are shared out among the hosts in turn: the ones of this
 // machine are taken over (control state 2, reset, special enemies started), the others wait for the network
 // (flag 2 set, m1454 = 3)
-extern "C" void fn_804E9C64(PPManager2_unk* mgr) {
+void PPManager2_unk::fn_804E9C64() {
     int myIndex = GetHostIndex_unk(lbl_8087F628->GetMyAid_unk());
     int hosts = GetNumHosts_unk(lbl_8087F628);
-    mgr->mCharas.clear();
+    this->mCharas.clear();
     int count = 0;
     for (EnemyTask* enemy = EnemyManager::sInstance->mHead; enemy != 0; enemy = enemy->mNext) {
-        if (FindByChara_unk(mgr, enemy) != 0) {
+        if (FindByChara_unk(this, enemy) != 0) {
             continue;
         }
         if (0xAAE60 <= enemy->m50 && enemy->m50 < 0xAAE7A) {
@@ -5968,7 +5943,7 @@ extern "C" void fn_804E9C64(PPManager2_unk* mgr) {
         memset(&entry.m04[12], 0, 0xB0 - 0x34); // inferred: the words 0x34-0xAF are cleared, 0x04-0x33 are not
         entry.mRef.mChara = enemy;
         entry.mActive = mine != 0;
-        mgr->mCharas.push_back(entry);
+        this->mCharas.push_back(entry);
         if (enemy->mStatus.IsState_unk(0x20) && enemy->GetFlag22_unk() == 1) {
             continue;
         }
@@ -6013,23 +5988,23 @@ extern "C" void fn_804E9C64(PPManager2_unk* mgr) {
     }
 }
 
-extern "C" bool fn_804EA520(PPManager2_unk* mgr) {
-    return mgr->mStateVar.mValue == 30;
+bool PPManager2_unk::fn_804EA520() {
+    return this->mStateVar.mValue == 30;
 }
 
 // inferred: setters of the game settings, sent to the other players when `send` is set (messages
 // 0x1001, 0x1002, 0x1033, 0x1003 and 0x103C)
-extern "C" void fn_804EA534(PPManager2_unk* mgr, int value, int send) {
+void PPManager2_unk::fn_804EA534(int value, int send) {
     if (send) {
         NetMsgI_unk<int> msg(0x1001);
         msg.mData = value;
         fn_804AE3BC()->fn_8050E094(-1, 0x1001, &msg.mData, 0);
     }
-    mgr->m55C = value;
+    this->m55C = value;
 }
 
 // inferred: number of the message for a kind of player (names invented)
-extern "C" int fn_804EA5DC(PPManager2_unk* mgr, int kind) {
+int PPManager2_unk::fn_804EA5DC(int kind) {
     switch (kind) {
     case 0:
     case 1:
@@ -6041,54 +6016,54 @@ extern "C" int fn_804EA5DC(PPManager2_unk* mgr, int kind) {
     }
 }
 
-extern "C" void fn_804EA608(PPManager2_unk* mgr, int value, int send) {
+void PPManager2_unk::fn_804EA608(int value, int send) {
     if (send) {
         NetMsgI_unk<int> msg(0x1002);
         msg.mData = value;
         fn_804AE3BC()->fn_8050E094(-1, 0x1002, &msg.mData, 1);
     }
-    mgr->m564 = value;
+    this->m564 = value;
 }
 
-extern "C" void fn_804EA6B0(PPManager2_unk* mgr, signed char value, int send) {
+void PPManager2_unk::fn_804EA6B0(signed char value, int send) {
     if (send) {
         NetMsgI_unk<signed char> msg(0x1033);
         msg.mData = value;
         fn_804AE3BC()->fn_8050E094(-1, 0x1033, &msg.mData, 0);
     }
-    mgr->m5A0 = value;
+    this->m5A0 = value;
 }
 
-extern "C" void fn_804EA75C(PPManager2_unk* mgr, int value, int send) {
-    if (send && mgr->m568 != value) {
+void PPManager2_unk::fn_804EA75C(int value, int send) {
+    if (send && this->m568 != value) {
         NetMsgI_unk<int> msg(0x1003);
         msg.mData = value;
         fn_804AE3BC()->fn_8050E094(-1, 0x1003, &msg.mData, 0);
     }
-    mgr->m568 = value;
+    this->m568 = value;
 }
 
-extern "C" void fn_804EA810(PPManager2_unk* mgr, int value, int send) {
+void PPManager2_unk::fn_804EA810(int value, int send) {
     if (send) {
         NetMsgI_unk<unsigned char> msg(0x103C);
         msg.mData = value;
         fn_804AE3BC()->fn_8050E094(-1, 0x103C, &msg.mData, 0);
     }
-    mgr->m5A8 = value;
+    this->m5A8 = value;
 }
 
 // inferred: message 0x1013 (as message 0x18, fn_804F1F34): marks the own player and the players of its team (m26)
-extern "C" void fn_804EA8B8(PPManager2_unk* mgr, int arg) {
+void PPManager2_unk::fn_804EA8B8(int arg) {
     PPPlayer_unk* player;
     fn_804AE3BC()->fn_8050E094(-1, 0x1013, 0, 1);
     fn_804AE3BC()->fn_8050DDDC(-1, 1);
-    player = mgr->fn_804DD158(lbl_8087F628->GetMyAid_unk());
+    player = this->fn_804DD158(lbl_8087F628->GetMyAid_unk());
     player->mFlags.m26 = 1;
     if (player->mRef.mChara != 0) {
         player->mRef.mChara->fn_800D246C(arg);
     }
-    for (int i = 0; i < (int)mgr->mPlayers.size(); i++) {
-        PPPlayer_unk* other = &mgr->mPlayers[i];
+    for (int i = 0; i < (int)this->mPlayers.size(); i++) {
+        PPPlayer_unk* other = &this->mPlayers[i];
         if (IsTeamPlayer_unk(other) && (unsigned int)(other->mAid & 0xF) == player->mAid) {
             other->mFlags.m26 = 1;
             if (other->mRef.mChara != 0) {
@@ -6098,15 +6073,15 @@ extern "C" void fn_804EA8B8(PPManager2_unk* mgr, int arg) {
     }
 }
 
-extern "C" int fn_804EAA50(PPManager2_unk* mgr) {
+int PPManager2_unk::fn_804EAA50() {
     return lbl_8087F628->m25C;
 }
 
-extern "C" void fn_804EAA5C(PPManager2_unk* mgr, int value) {
+void PPManager2_unk::fn_804EAA5C(int value) {
     lbl_8087F628->m25C = value;
 }
 
-extern "C" void fn_804EAA68(PPManager2_unk* mgr, int value) {
+void PPManager2_unk::fn_804EAA68(int value) {
     atn::net::Manager* net = lbl_8087F628;
     net->m264 = value >= 8 ? 8 : value;
 }
@@ -6124,11 +6099,11 @@ static inline float RandWarpOffset_unk() {
 // inferred: places the character of a player on a warp point of its team: the kept one of its slot (m56C,
 // `keep`), else (in game mode 0, or 1 without `b`) the next one after the last chosen (m608) far enough from the
 // other players (50), else a random one, with a random offset; the main player keeps the choice in m608
-extern "C" void fn_804EAA84(PPManager2_unk* mgr, CharaTask* chara, int keep, int b) {
+void PPManager2_unk::fn_804EAA84(CharaTask* chara, int keep, int b) {
     PPPlayer_unk* player = 0;
     int index = -1;
-    for (unsigned int i = 0; i < (int)mgr->mPlayers.size(); i++) {
-        PPPlayer_unk* slot = &mgr->mPlayers[i];
+    for (unsigned int i = 0; i < (int)this->mPlayers.size(); i++) {
+        PPPlayer_unk* slot = &this->mPlayers[i];
         if (slot->mFlags.mActive == 1 && slot->mRef.mChara == chara) {
             player = slot;
             index = i;
@@ -6141,18 +6116,18 @@ extern "C" void fn_804EAA84(PPManager2_unk* mgr, CharaTask* chara, int keep, int
     atn::Vector3 pos(chara->mPos);
     atn::Vector3 rot(0.0f, chara->mRot.y, 0.0f);
     atn::FixedArray_unk<gs::WarpPoint*, 32> list;
-    if (fn_804FC7E0(mgr, &list, player->mFlags.m22) != 0) {
+    if (fn_804FC7E0(this, &list, player->mFlags.m22) != 0) {
         int sel = -1;
         if (keep != 0) {
-            sel = mgr->m56C.m[index];
-        } else if (mgr->mMode != 2 && (mgr->mMode == 0 || b == 0)) {
+            sel = this->m56C.m[index];
+        } else if (this->mMode != 2 && (this->mMode == 0 || b == 0)) {
             unsigned int num;
-            if (mgr->m608 >= 0 && (num = list.size()) > 2) {
-                sel = (mgr->m608 + rand() % (num - 2) + 1) % num;
+            if (this->m608 >= 0 && (num = list.size()) > 2) {
+                sel = (this->m608 + rand() % (num - 2) + 1) % num;
                 gs::WarpPoint* point = list[sel];
                 int ok = 1;
-                for (int i = 0; i < (int)mgr->mPlayers.size(); i++) {
-                    PPPlayer_unk* other = &mgr->mPlayers[i];
+                for (int i = 0; i < (int)this->mPlayers.size(); i++) {
+                    PPPlayer_unk* other = &this->mPlayers[i];
                     if (other->mFlags.mActive && other->mRef.mChara != 0 &&
                         !other->mRef.mChara->fn_8016F3D0(player->mRef.mChara, 1)) {
                         atn::Vector3 d = point->mPos - other->mRef.mChara->mPos;
@@ -6178,7 +6153,7 @@ extern "C" void fn_804EAA84(PPManager2_unk* mgr, CharaTask* chara, int keep, int
             }
             atn::VecAssign_unk(rot, atn::Vector3(0.0f, point->m14, 0.0f));
             if (player->mFlags.m30 == 1) {
-                mgr->m608 = sel;
+                this->m608 = sel;
             }
         }
     }
@@ -6196,7 +6171,7 @@ union PPCharaId_unk {
     } m;
     unsigned short mRaw;
 };
-extern "C" unsigned int fn_804EAEE0(PPManager2_unk* mgr, CharaTask* chara) {
+unsigned int PPManager2_unk::fn_804EAEE0(CharaTask* chara) {
     PPCharaId_unk id;
     id.m.mKind = 0;
     id.m.mIndex = 0;
@@ -6204,14 +6179,14 @@ extern "C" unsigned int fn_804EAEE0(PPManager2_unk* mgr, CharaTask* chara) {
         id.m.mKind = 1;
         return id.mRaw << 16;
     }
-    PPPlayer_unk* player = fn_804EB7C4(mgr, chara);
+    PPPlayer_unk* player = fn_804EB7C4(this, chara);
     if (player != 0) {
         id.m.mKind = 2;
         id.m.mIndex = player->mAid;
         return id.mRaw << 16;
     }
-    for (int i = 0; i < (int)mgr->mCharas.size(); i++) {
-        if (mgr->mCharas[i].mRef.mChara == chara) {
+    for (int i = 0; i < (int)this->mCharas.size(); i++) {
+        if (this->mCharas[i].mRef.mChara == chara) {
             id.m.mKind = 3;
             id.m.mIndex = i;
             return id.mRaw << 16;
@@ -6221,10 +6196,10 @@ extern "C" unsigned int fn_804EAEE0(PPManager2_unk* mgr, CharaTask* chara) {
 }
 
 // inferred: number of the player slots in use
-extern "C" int fn_804EAFD0(PPManager2_unk* mgr) {
+int PPManager2_unk::fn_804EAFD0() {
     int n = 0;
-    for (int i = 0; i < (int)mgr->mPlayers.size(); i++) {
-        PPPlayer_unk* player = &mgr->mPlayers[i];
+    for (int i = 0; i < (int)this->mPlayers.size(); i++) {
+        PPPlayer_unk* player = &this->mPlayers[i];
         if (player->mFlags.mActive) {
             n++;
         }
@@ -6233,14 +6208,14 @@ extern "C" int fn_804EAFD0(PPManager2_unk* mgr) {
 }
 
 // inferred: `chara` is the own character (game mode 0) or in the team of the own player
-extern "C" int fn_804EB010(PPManager2_unk* mgr, CharaTask* chara) {
-    PPPlayer_unk* own = PPFindSlot_unk(mgr, lbl_8087F628->GetMyAid_unk());
+int PPManager2_unk::fn_804EB010(CharaTask* chara) {
+    PPPlayer_unk* own = PPFindSlot_unk(this, lbl_8087F628->GetMyAid_unk());
     if (own == 0) {
         return 0;
     }
-    PPPlayer_unk* other = FindByChara_unk(mgr, chara);
-    FindCharaIndex_unk(mgr, chara);
-    if (mgr->mMode == 0) {
+    PPPlayer_unk* other = FindByChara_unk(this, chara);
+    FindCharaIndex_unk(this, chara);
+    if (this->mMode == 0) {
         return own->mRef.mChara == chara;
     }
     if (other != 0) {
@@ -6572,7 +6547,7 @@ extern "C" void fn_804EB934(int id, CharaTask* chara, void* arg) {
             PPManager2_unk* global = fn_800F7F90();
             player->mD38[4] = global->mMode == 2 ? global->m5C4 : global->m5C4 / 3;
             if (player == GetMyPlayer_unk()) {
-                fn_804E82C4(fn_800F7F90(), (lbl_8087F628->mFriendList.mSave.mB8)[4]);
+                (fn_800F7F90())->fn_804E82C4((lbl_8087F628->mFriendList.mSave.mB8)[4]);
             }
         }
         if (fn_800F7F90()->mMode == 2) {
@@ -6634,8 +6609,7 @@ extern "C" void fn_804EB934(int id, CharaTask* chara, void* arg) {
                     player->mE0++;
                 }
                 if (player == own) {
-                    fn_804E82C4(fn_800F7F90(),
-                                (lbl_8087F628->mFriendList.mSave.mB8)[3]);
+                    (fn_800F7F90())->fn_804E82C4((lbl_8087F628->mFriendList.mSave.mB8)[3]);
                 }
                 break;
             }
@@ -6651,7 +6625,7 @@ extern "C" void fn_804EB934(int id, CharaTask* chara, void* arg) {
                 }
                 if ((player->mRef.mChara == ev->mAttacker || player->mRef.mChara == ev->mTarget) &&
                     ev->mAttacker != 0 && !ev->mAttacker->fn_8016F3D0(ev->mTarget, 1)) {
-                    fn_804E8BF4(fn_800F7F90(), ev->mAttacker, ev->mTarget);
+                    (fn_800F7F90())->fn_804E8BF4(ev->mAttacker, ev->mTarget);
                     break;
                 }
             }
@@ -6678,17 +6652,17 @@ extern "C" void fn_804EB934(int id, CharaTask* chara, void* arg) {
                 msg.mData.mEntries[i] = ev->mAttacker->GetStatus_unk()->mEntries[i];
             }
         }
-        unsigned short attacker = fn_804EAEE0(fn_800F7F90(), ev->mAttacker) >> 16;
+        unsigned short attacker = (fn_800F7F90())->fn_804EAEE0(ev->mAttacker) >> 16;
         msg.mData.mAttacker = *(PPMsgCharaRef_unk*)&attacker;
-        unsigned short target = fn_804EAEE0(fn_800F7F90(), ev->mTarget) >> 16;
+        unsigned short target = (fn_800F7F90())->fn_804EAEE0(ev->mTarget) >> 16;
         msg.mData.mTarget = *(PPMsgCharaRef_unk*)&target;
         fn_804AE3BC()->fn_8050E094(-1, id, &msg.mData, 1);
         break;
     }
     case 8: {
         BattleCalcParam_unk* calc = (BattleCalcParam_unk*)arg;
-        unsigned short attacker = fn_804EAEE0(mgr, calc->m00) >> 16;
-        unsigned short target = fn_804EAEE0(fn_800F7F90(), calc->m04) >> 16;
+        unsigned short attacker = mgr->fn_804EAEE0(calc->m00) >> 16;
+        unsigned short target = (fn_800F7F90())->fn_804EAEE0(calc->m04) >> 16;
         NetMsgI_unk<PPMsgCalc_unk, 15> msg(0x1023);
         PPMsgCalc_unk* data = &msg.mData;
         data->mHitId = calc->m08->mId;
@@ -6734,7 +6708,7 @@ extern "C" void fn_804EB934(int id, CharaTask* chara, void* arg) {
         if (ev->m24 == 0) {
             NetMsgI_unk<PPMsgShot_unk, 0x26> msg(0x1024);
             PPMsgShot_unk* data = &msg.mData;
-            unsigned short shooter = fn_804EAEE0(fn_800F7F90(), ev->mChara) >> 16;
+            unsigned short shooter = (fn_800F7F90())->fn_804EAEE0(ev->mChara) >> 16;
             data->mShooter = *(PPMsgCharaRef_unk*)&shooter;
             data->mHitId = ev->m04;
             data->m04 = ev->m08;
@@ -6744,13 +6718,13 @@ extern "C" void fn_804EB934(int id, CharaTask* chara, void* arg) {
         } else {
             NetMsgI_unk<PPMsgShotTarget_unk, 0x44> msg(0x1025);
             PPMsgShotTarget_unk* data = &msg.mData;
-            unsigned short shooter = fn_804EAEE0(fn_800F7F90(), ev->mChara) >> 16;
+            unsigned short shooter = (fn_800F7F90())->fn_804EAEE0(ev->mChara) >> 16;
             data->mShooter = *(PPMsgCharaRef_unk*)&shooter;
             data->mHitId = ev->m04;
             data->m04 = ev->m08;
             data->m10 = ev->m14;
             data->mFlags = ev->m20;
-            unsigned short target = fn_804EAEE0(fn_800F7F90(), ev->m24->mChara) >> 16;
+            unsigned short target = (fn_800F7F90())->fn_804EAEE0(ev->m24->mChara) >> 16;
             data->mTarget = *(PPMsgCharaRef_unk*)&target;
             data->m28[0] = ev->m24->m04[0];
             data->m28[1] = ev->m24->m04[1];
@@ -6767,7 +6741,7 @@ extern "C" void fn_804EB934(int id, CharaTask* chara, void* arg) {
         PPEventDamage_unk* ev = (PPEventDamage_unk*)arg;
         NetMsgI_unk<PPMsgDamage_unk, 0x26> msg(0x102E);
         PPMsgDamage_unk* data = &msg.mData;
-        unsigned short target = fn_804EAEE0(fn_800F7F90(), chara) >> 16;
+        unsigned short target = (fn_800F7F90())->fn_804EAEE0(chara) >> 16;
         data->mTarget = *(PPMsgCharaRef_unk*)&target;
         data->mHitId = ev->mHitId;
         data->m00 = ev->m04;
@@ -6792,7 +6766,7 @@ extern "C" void fn_804EB934(int id, CharaTask* chara, void* arg) {
         }
         NetMsgI_unk<PPMsgHit_unk, 0x1F> msg(msgId);
         PPMsgHit_unk* data = &msg.mData;
-        unsigned short attacker = fn_804EAEE0(fn_800F7F90(), chara) >> 16;
+        unsigned short attacker = (fn_800F7F90())->fn_804EAEE0(chara) >> 16;
         data->mAttacker = *(PPMsgCharaRef_unk*)&attacker;
         data->mHitId = ev->mHitId;
         data->m04 = ev->m04;
@@ -6812,7 +6786,7 @@ extern "C" void fn_804EB934(int id, CharaTask* chara, void* arg) {
         data->m04 = ev->m04;
         data->m08 = ev->m08;
         data->mVec = ev->mVec;
-        unsigned short sender = fn_804EAEE0(fn_800F7F90(), (CharaTask*)ev->m10) >> 16;
+        unsigned short sender = (fn_800F7F90())->fn_804EAEE0((CharaTask*)ev->m10) >> 16;
         *(PPMsgCharaRef_unk*)&data->mSender = *(PPMsgCharaRef_unk*)&sender;
         if (gimmick->m50 == 0x12 && ev->mType == 5) {
             if (IsServer_unk() == 1) {
@@ -8009,7 +7983,7 @@ void PPPlayer_unk::fn_804EFF74(unsigned int type) {
     if ((victim != 0 && (victim->mFlags.m30 == 1 || IsSameTeam_unk(victim, GetMyPlayer_unk()))) ||
         (entry != 0 && entry->mActive == 1)) {
         if (result.mFlag31) {
-            fn_804E8BF4((PPManager2_unk*)lbl_8087F610, attacker, target);
+            ((PPManager2_unk*)lbl_8087F610)->fn_804E8BF4(attacker, target);
             if (FindByChara_unk((PPManager2_unk*)lbl_8087F610, attacker) != 0 &&
                 FindByChara_unk((PPManager2_unk*)lbl_8087F610, target) != 0) {
                 NetMsgI_unk<PPId_unk> msg(0x1011);
@@ -8663,7 +8637,6 @@ extern "C" void fn_804F3AF0() {
     ((PPManager2_unk*)lbl_8087F610)->m5A8 = data[0];
 }
 
-extern "C" void fn_804EAA84(PPManager2_unk* mgr, CharaTask* chara, int a, int b);
 
 // NONMATCHING: 99.27% - saved registers of the counter, the offset and the manager of GetMyPlayer_unk
 // (r29/r28/r30 in the original), registers of the team test
@@ -8677,7 +8650,7 @@ extern "C" void fn_804F3BAC() {
         PPPlayer_unk* player = mgr->fn_804D5F0C(i);
         if (player->mFlags.mActive && player->mRef.mChara != 0) {
             if (player->mFlags.m30 == 1 || IsSameTeam_unk(player, GetMyPlayer_unk())) {
-                fn_804EAA84((PPManager2_unk*)lbl_8087F610, player->mRef.mChara, 1, 0);
+                ((PPManager2_unk*)lbl_8087F610)->fn_804EAA84(player->mRef.mChara, 1, 0);
             }
         }
     }
@@ -8771,7 +8744,7 @@ extern "C" void fn_804F3EEC() {
         winner->mE0++;
     }
     if (winner == GetMyPlayer_unk()) {
-        fn_804E82C4(fn_800F7F90(), (lbl_8087F628->mFriendList.mSave.mB8)[3]);
+        (fn_800F7F90())->fn_804E82C4((lbl_8087F628->mFriendList.mSave.mB8)[3]);
     }
 }
 

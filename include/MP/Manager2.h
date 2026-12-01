@@ -501,6 +501,41 @@ extern "C" MP::Manager2* lbl_8087F610; // inferred: the instance (null in single
 namespace MP {
 // inferred: MP::Manager2 (vtable 0x807916E0: dtor, vf0C, vf10, vf14 and atn::Task::vf18)
 struct Manager2 : public atn::Task {
+    void fn_804E448C();
+    void fn_804E49A4();
+    int fn_804E4A20();
+    int fn_804E4B44(PPPlayer_unk*);
+    int fn_804E4C34();
+    int fn_804E4D70(PPPlayer_unk*);
+    int fn_804E4DD4(unsigned int, unsigned int);
+    void fn_804E4E74();
+    void fn_804E4EB0();
+    void fn_804E5BC4();
+    void fn_804E6518();
+    void fn_804E679C();
+    void fn_804E6DD0();
+    void fn_804E7628();
+    void fn_804E7AC0();
+    int fn_804E82C4(int);
+    int fn_804E8A80(int);
+    int fn_804E8BF4(CharaTask*, CharaTask*);
+    void fn_804E9360();
+    void fn_804E9C64();
+    bool fn_804EA520();
+    void fn_804EA534(int, int);
+    int fn_804EA5DC(int);
+    void fn_804EA608(int, int);
+    void fn_804EA6B0(signed char, int);
+    void fn_804EA75C(int, int);
+    void fn_804EA810(int, int);
+    void fn_804EA8B8(int);
+    int fn_804EAA50();
+    void fn_804EAA5C(int);
+    void fn_804EAA68(int);
+    void fn_804EAA84(CharaTask*, int, int);
+    unsigned int fn_804EAEE0(CharaTask*);
+    int fn_804EAFD0();
+    int fn_804EB010(CharaTask*);
     int fn_804DBD08(int);
     int fn_804DBE24(char*, char**);
     int fn_804DBEC8(int, char*, char**, int*);

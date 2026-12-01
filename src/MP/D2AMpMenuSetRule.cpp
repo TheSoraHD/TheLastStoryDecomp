@@ -21,7 +21,6 @@ inline void fn_804D824C_unk(MP::Manager2* s) {
 
 extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
 extern "C" int fn_804EB1AC(MP::Manager2* s);
-extern "C" void fn_804EA608(MP::Manager2* s, int time, int b);
 extern "C" int fn_804FB620(MP::Manager2* s, int mode); // inferred: highest value of the first rule
 
 
@@ -379,7 +378,7 @@ void D2AMpMenuSetRule::fn_804CF078(int arg) {
         time = -1;
     }
     if (time != lbl_8087F610->m564) {
-        fn_804EA608(lbl_8087F610, time, 0);
+        lbl_8087F610->fn_804EA608(time, 0);
     }
     int lives = m6C[0];
     MP::Manager2* session = lbl_8087F610;

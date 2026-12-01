@@ -1404,7 +1404,6 @@ extern "C" GameTask* fn_80121F00();                               // inferred: r
 
 extern "C" PPPlayer_unk* fn_804EB870(MP::Manager2* s); // inferred: local player
 extern "C" MP::Manager2* fn_800F7F90();                                 // inferred: returns lbl_8087F610
-extern "C" int fn_804EB010(MP::Manager2* session, CharaTask* chara);   // inferred
 extern "C" void* fn_804EB7C4(MP::Manager2* session, CharaTask* chara);   // inferred
 
 // inferred: weak copy 0x803D6F60
@@ -2479,7 +2478,7 @@ void GameUI::fn_803D2A6C() {
                 for (CharaTask* c = (fn_801A03E0())->fn_801A0408(); c != 0; c = fn_801A03EC(c)) {
                     if (!c->GetStatus_unk()->fn_80139F4C() && c->CanAct_unk() && !c->GetFlag54C13_unk() &&
                         c->fn_800F530C()->mC0 != 0 && c->GetFlag26_unk() && !c->GetFlag22_unk() &&
-                        (fn_800F7F90() == 0 || !fn_804EB010(fn_800F7F90(), c))) {
+                        (fn_800F7F90() == 0 || !(fn_800F7F90())->fn_804EB010(c))) {
                         float d = (base - *c->fn_8013C38C()).LengthSq_unk();
                         d *= static_cast<BattleCharaTask*>(c)->GetM1458_unk();
                         if (fn_803E6C88((unsigned int)c)) {
@@ -2509,7 +2508,7 @@ void GameUI::fn_803D2A6C() {
                 }
                 for (CharaTask* c = fn_802A36B0(fn_8000D9E8()); c != 0; c = fn_802A4094(c)) {
                     if (!c->GetStatus_unk()->fn_80139F4C() && c->CanAct_unk() && c->fn_80339F04() && c->GetFlag26_unk() &&
-                        (fn_800F7F90() == 0 || !fn_804EB010(fn_800F7F90(), c))) {
+                        (fn_800F7F90() == 0 || !(fn_800F7F90())->fn_804EB010(c))) {
                         float d = (base - *c->fn_8013C38C()).LengthSq_unk();
                         d *= static_cast<BattleCharaTask*>(c)->GetM1458_unk();
                         bool show = false;
@@ -2619,7 +2618,7 @@ void GameUI::fn_803D2A6C() {
                 }
                 if (fn_800F7F90() != 0) {
                     for (CharaTask* c = (fn_801A03E0())->fn_801A0408(); c != 0; c = fn_801A03EC(c)) {
-                        if (fn_804EB7C4(fn_800F7F90(), c) && fn_804EB010(fn_800F7F90(), c) && !c->GetFlag54C13_unk() &&
+                        if (fn_804EB7C4(fn_800F7F90(), c) && (fn_800F7F90())->fn_804EB010(c) && !c->GetFlag54C13_unk() &&
                             c->fn_80139EFC() && !c->IsFrozen_unk()) {
                             hips = ((atn::Matrix3x4*)c->GetModel_unk()->GetNodeMtx_unk("hips"))->GetTrans_unk();
                             hips.y += 2.0f;
