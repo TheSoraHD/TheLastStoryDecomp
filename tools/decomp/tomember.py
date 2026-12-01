@@ -29,6 +29,11 @@ def strip_name(a):
         return (m.group(1) + (m.group(3) or '')).strip()
     return a
 
+def sub_code(pat, rep, s):
+    # re.sub outside string and character literals (a `self` named texture must not touch ".texture")
+    parts = re.split(r'("(?:[^"\\\n]|\\.)*"|\'(?:[^\'\\\n]|\\.)*\')', s)
+    return ''.join(p if i % 2 else re.sub(pat, rep, p) for i, p in enumerate(parts))
+
 def call_end(s, i):
     # i: index just after '(' ; returns index of matching ')'
     depth = 1
@@ -110,8 +115,8 @@ def main():
         bstart = d.index('{', e)
         bend = call_end(d.replace('{', '(').replace('}', ')'), bstart + 1)
         body = d[bstart:bend + 1]
-        body = re.sub(r'\b' + selfn + r'->', 'this->', body)
-        body = re.sub(r'\b' + selfn + r'\b', 'this', body)
+        body = sub_code(r'\b' + selfn + r'->', 'this->', body)
+        body = sub_code(r'\b' + selfn + r'\b', 'this', body)
         d = d[:x.start()] + newsig + ' ' + body + d[bend + 1:]
         decls.append('    ' + dret + ' ' + n + '(' + ', '.join(strip_name(y) for y in args) + ')' + (' const' if const else '') + ';')
         # drop forward declarations in the file

@@ -8,7 +8,7 @@
 # The first parameter is the object (x-> and this-> are dropped from the body); checks that every copy has the same body.
 import re, sys, glob, os
 sys.path.insert(0, os.path.dirname(__file__))
-from tomember import rewrite_calls, split_args
+from tomember import rewrite_calls, split_args, sub_code
 
 def find_defs(s, name):
     pat = re.compile(r'^(?:extern "C" )?(?:static )?inline ([^\n(]*?)\b' + name +
@@ -39,14 +39,14 @@ def main():
                 if not pm:
                     print('params?', f, name, params); return 1
                 x = pm.group(1)
-                body = re.sub(r'\b' + x + r'\b', 'this', m.group(3))
-                body = re.sub(r'\bthis->', '', body)
+                body = sub_code(r'\b' + x + r'\b', 'this', m.group(3))
+                body = sub_code(r'\bthis->', '', body)
                 # the other parameters keep the names of the first copy (copies differ in the names)
                 rest = plist[1:]
                 for i, r in enumerate(rest):
                     nm = re.search(r'(\w+)$', r).group(1)
                     if i < len(names_of.setdefault(name, [])):
-                        body = re.sub(r'\b' + nm + r'\b', names_of[name][i], body)
+                        body = sub_code(r'\b' + nm + r'\b', names_of[name][i], body)
                         rest[i] = r[:len(r) - len(nm)] + names_of[name][i]
                     else:
                         names_of[name].append(nm)
