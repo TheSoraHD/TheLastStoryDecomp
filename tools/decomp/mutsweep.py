@@ -275,6 +275,7 @@ def mutations(lines, a, b):
     out += mutations_callref2(lines, a, b)
     out += mutations_callrev(lines, a, b)
     out += mutations_callrev2(lines, a, b)
+    out += mutations_preuse(lines, a, b)
     return out
 
 
@@ -534,6 +535,8 @@ def mutations_callrev(lines, a, b):
             base, chain, meth, argt = m.groups()
             if base in ("if", "while", "for", "switch", "return", "sizeof") or not chain or not argt.strip():
                 continue
+            if os.environ.get("CALLREV_METHODS") and meth not in os.environ["CALLREV_METHODS"].split(","):
+                continue
             ret = _ret_type(meth) or ("void" if WRAPCALL.match(l) and l.strip().startswith(base) else None)
             if not ret:
                 continue
@@ -566,6 +569,40 @@ def mutations_callrev(lines, a, b):
 
 
 CALLFREE = re.compile(r"(?<![\w.>:])(\w+)\(([^()]*(?:\([^()]*\)[^()]*)*)\)")
+
+
+def mutations_preuse(lines, a, b):
+    """preuse - a local `T x = e;` becomes `p = e;` with a parameter p of the same type that is not used
+    from that line on, and x renamed to p below (cierres-20261201: Pad_unk fn_800A58D0 `port = map[port]`)."""
+    out = []
+    sig = a - 1
+    while sig > 0 and (lines[sig].startswith((" ", "\t")) or not lines[sig].strip() or lines[sig].strip() == "{"):
+        sig -= 1
+    head = " ".join(lines[sig:a])
+    m = re.search(r"\(([^()]*)\)\s*(?:const\s*)?\{?\s*$", head)
+    if not m:
+        return out
+    params = []
+    for p in _split_args(m.group(1)) if m.group(1).strip() else []:
+        pm = re.match(r"^(.*?[\w*&\s])(\w+)$", p.strip())
+        if pm and "&" not in pm.group(1) and "[" not in p:
+            params.append((re.sub(r"\s+", " ", pm.group(1).strip()), pm.group(2)))
+    for i in range(a, b):
+        dm = decl.match(lines[i])
+        if not dm:
+            continue
+        ind, ty, x, e = dm.group(1), re.sub(r"\s+", " ", dm.group(2).strip()), dm.group(3), dm.group(4)
+        for pty, p in params:
+            if pty != ty:
+                continue
+            if any(re.search(r"\b%s\b" % p, l) for l in lines[i + 1:b]):
+                continue
+            new = list(lines)
+            new[i] = "%s%s = %s;" % (ind, p, e)
+            for k in range(i + 1, b):
+                new[k] = re.sub(r"\b%s\b" % x, p, new[k])
+            out.append(("preuse %d %s" % (i + 1, p), new))
+    return out
 
 
 def mutations_callrev2(lines, a, b):
