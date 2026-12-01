@@ -269,6 +269,7 @@ def mutations(lines, a, b):
     out += mutations_wrapc(lines, a, b)
     out += mutations_refinl(lines, a, b)
     out += mutations_scope(lines, a, b)
+    out += mutations_callref(lines, a, b)
     return out
 
 
@@ -438,6 +439,75 @@ def mutations_scope(lines, a, b):
                 body = re.sub(r"(?<=[(,\s])%s(?=\s*[,)])" % re.escape(x), c, body, count=1)
             new = lines[:i] + [ind + "{"] + decls + ["    " + body, ind + "}"] + lines[i + 1:]
             out.append(("argcopy %d %s" % (i + 1, ",".join(order)), new))
+    return out
+
+
+_RETCACHE = {}
+
+
+_HDRTEXT = []
+
+
+def _ret_type(name):
+    """return type of a function/method `name` from its declaration in include/ or the unit (None if unknown)"""
+    if name in _RETCACHE:
+        return _RETCACHE[name]
+    if not _HDRTEXT:
+        for root, _, files in os.walk("include"):
+            for f in files:
+                if f.endswith((".h", ".hpp")):
+                    _HDRTEXT.append(open(os.path.join(root, f), encoding="latin-1").read())
+        _HDRTEXT.append(orig)
+    r = None
+    pat = re.compile(r"^[ \t]*(?:(?:static|inline|virtual|extern \"C\")\s+)*([A-Za-z_][\w:<>]*(?:\s*[*&]+)?)\s*\b%s\(" % name, re.M)
+    for t in _HDRTEXT:
+        m = pat.search(t)
+        if m and m.group(1).strip() not in ("return", "else", "new", "delete", "void"):
+            r = m.group(1).strip()
+            break
+    _RETCACHE[name] = r
+    return r
+
+
+CALLEXPR = re.compile(r"\b(\w+)((?:->|\.)(?:\w+(?:\.|->))*)(\w+)\(([^()]*(?:\([^()]*\)[^()]*)*)\)")
+
+
+def mutations_callref(lines, a, b):
+    """callref - a value-returning member call `p->chain.m(args)` inside an expression made through a template
+    inline taking the object pointer and the arguments by `const&` (cierres-20261201: ShopIdentify fn_80589DE0
+    99.74 -> 99.95 with TextOf_unk(mContent, "...") for mContent->mData.m10.fn_801FEC74("..."))."""
+    out = []
+    sig = a - 1
+    while sig > 0 and (lines[sig].startswith((" ", "\t")) or not lines[sig].strip() or lines[sig].strip() == "{"):
+        sig -= 1
+    for i in range(a, b):
+        l = lines[i]
+        if WRAPCALL.match(l):
+            continue  # statement calls: wrapc
+        for m in CALLEXPR.finditer(l):
+            base, chain, meth, argt = m.groups()
+            if base in ("if", "while", "for", "switch", "return", "sizeof") or not chain:
+                continue
+            ret = _ret_type(meth)
+            if not ret:
+                continue
+            args = _split_args(argt) if argt.strip() else []
+            if len(args) > 6:
+                continue
+            obj = base
+            if chain.startswith("."):
+                obj = "&" + base
+                chain = "->" + chain[1:]
+            for ref in (1, 0):
+                tn = "CallRef%d_unk" % (i * 2 + ref)
+                tps = ["class P"] + ["class T%d" % k for k in range(len(args))]
+                pd = ["P* const& p" if ref else "P* p"] + [("const T%d& a%d" if ref else "T%d a%d") % (k, k) for k in range(len(args))]
+                body = "return p%s%s(%s);" % (chain, meth, ", ".join("a%d" % k for k in range(len(args))))
+                wrap = "template <%s> static inline %s %s(%s) { %s }" % (", ".join(tps), ret, tn, ", ".join(pd), body)
+                call = "%s(%s)" % (tn, ", ".join([obj] + args))
+                nl = l[:m.start()] + call + l[m.end():]
+                new = lines[:sig] + [wrap] + lines[sig:i] + [nl] + lines[i + 1:]
+                out.append(("callref %d.%d %s" % (i + 1, ref, meth), new))
     return out
 
 
