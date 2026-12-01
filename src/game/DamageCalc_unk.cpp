@@ -44,9 +44,6 @@ extern "C" atn::net::Manager* lbl_8087F628;
 
 #include "MP/Manager2.h"
 extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
-extern "C" PPPlayer_unk* fn_804EB7C4(MP::Manager2* session, CharaTask* chara);
-extern "C" PPCharaEntry_unk* fn_804EB814(MP::Manager2* session, CharaTask* chara);
-extern "C" int fn_804EB4AC(MP::Manager2* session, PPPlayer_unk* player);
 
 #include "game/HitEvent_unk.h"
 
@@ -419,7 +416,7 @@ int fn_8003F538(HitInfo_unk* data, CharaStatus* attacker, CharaStatus* target, u
         if (lbl_8087F610->m50C != 0) {
             result = 0;
         } else if (target->mChara != 0) {
-            PPPlayer_unk* player = fn_804EB7C4(lbl_8087F610, target->mChara);
+            PPPlayer_unk* player = lbl_8087F610->fn_804EB7C4(target->mChara);
             if (player != 0 && ((player->mD4C & 0x400) || (player->mD4C & 0x800))) {
                 result = 0;
             }
@@ -733,26 +730,26 @@ int fn_80040B44(DamageResult_unk* result, HitInfo_unk* data, CharaStatus* attack
                 CharaTask* chara = target->mChara;
                 if (chara != 0) {
                     CharaTask* other = attacker->mChara;
-                    fn_804EB7C4(lbl_8087F610, other);
-                    PPPlayer_unk* player = fn_804EB7C4(lbl_8087F610, chara);
+                    lbl_8087F610->fn_804EB7C4(other);
+                    PPPlayer_unk* player = lbl_8087F610->fn_804EB7C4(chara);
                     int mode = lbl_8087F610->mMode;
                     if (mode == 1 || !mode) {
                         if (player != 0 && player->mFlags.mActive == 1 &&
-                            (player->mFlags.m30 == 1 || fn_804EB4AC(lbl_8087F610, player) != 0)) {
+                            (player->mFlags.m30 == 1 || lbl_8087F610->fn_804EB4AC(player) != 0)) {
                             local = true;
                         }
                     } else {
-                        fn_804EB814(lbl_8087F610, other);
-                        PPCharaEntry_unk* team = fn_804EB814(lbl_8087F610, chara);
+                        lbl_8087F610->fn_804EB814(other);
+                        PPCharaEntry_unk* team = lbl_8087F610->fn_804EB814(chara);
                         if (other != 0) {
                             if ((player != 0 && player->mFlags.mActive == 1 &&
-                                 (player->mFlags.m30 == 1 || fn_804EB4AC(lbl_8087F610, player) != 0)) ||
+                                 (player->mFlags.m30 == 1 || lbl_8087F610->fn_804EB4AC(player) != 0)) ||
                                 (team != 0 && team->mActive == 1)) {
                                 local = true;
                             }
                         } else {
                             if ((player != 0 && player->mFlags.mActive == 1 &&
-                                 (player->mFlags.m30 == 1 || fn_804EB4AC(lbl_8087F610, player) != 0)) ||
+                                 (player->mFlags.m30 == 1 || lbl_8087F610->fn_804EB4AC(player) != 0)) ||
                                 (team != 0 && team->mActive == 1)) {
                                 local = true;
                             }

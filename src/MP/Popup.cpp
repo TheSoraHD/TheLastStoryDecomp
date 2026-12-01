@@ -69,7 +69,6 @@ int Popup::vf0C() {
 }
 
 extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
-extern "C" PPPlayer_unk* fn_804EB870(MP::Manager2* s); // inferred: local player
 extern "C" atn::Task* lbl_8087F430;                          // inferred: field task
 extern "C" float PSVECSquareMag(const atn::Vector3* v);       // inferred: squared length
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
@@ -110,17 +109,17 @@ void Popup::vf10() {
     if (session == 0 || !session->IsStarting_unk()) {
         return;
     }
-    if (fn_804EB870(session) == 0) {
+    if (session->fn_804EB870() == 0) {
         return;
     }
-    if (fn_804EB870(lbl_8087F610)->mRef.mChara == 0) {
+    if (lbl_8087F610->fn_804EB870()->mRef.mChara == 0) {
         return;
     }
     if (lbl_8087F430 == 0 || !lbl_8087F430->IsFlag_unk(2)) {
         return;
     }
     {
-    CharaTask* chara = fn_804EB870(lbl_8087F610)->mRef.mChara;
+    CharaTask* chara = lbl_8087F610->fn_804EB870()->mRef.mChara;
     for (GimmickCommon* g = GimmickManager::instance_ != 0 ? GimmickManager::instance_->mHead : 0; g != 0; g = g->m5C) {
         if (g->m50 != 0x12 || g->vf60() == 0) {
             continue;

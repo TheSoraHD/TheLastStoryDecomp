@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "MP/Manager2.h"
 #include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
 #include "gmk/Cannonball.h"
@@ -53,14 +54,13 @@ namespace MP {
 struct Manager2; // MP/Manager2.h
 }
 extern "C" MP::Manager2* lbl_8087F610;
-extern "C" int fn_804EB1AC(MP::Manager2* arena); // inferred: nonzero while the battle runs
 extern "C" inline MP::Manager2* fn_800F7F90() {
     return lbl_8087F610;
 }
 // inferred: name invented (weak copy 0x803FAEB4)
 inline int IsArenaBattle_unk() {
     int ret = 0;
-    if (fn_800F7F90() != 0 && fn_804EB1AC(fn_800F7F90()) != 0) {
+    if (fn_800F7F90() != 0 && (fn_800F7F90())->fn_804EB1AC() != 0) {
         ret = 1;
     }
     return ret;
@@ -324,7 +324,7 @@ void Cannonball::vf10() {
     }
     if (m54 == 8 && m9C == 0 && mDrop == 0) {
         mTimer--;
-        if (fn_800F7F90() != 0 && fn_804EB1AC(fn_800F7F90()) == 0) {
+        if (fn_800F7F90() != 0 && (fn_800F7F90())->fn_804EB1AC() == 0) {
             mTimer = mTimer > 2 ? mTimer : 2;
         }
         if (mTimer <= 0) {
@@ -474,7 +474,7 @@ int Cannonball::vf40(GimmickMsg_unk* msg) {
     if (msg->m0C == 1 && msg->mType == 5 && msg->mType == m54) {
         return 0;
     }
-    if (fn_800F7F90() != 0 && fn_804EB1AC(fn_800F7F90()) == 0 && msg->mType == 1) {
+    if (fn_800F7F90() != 0 && (fn_800F7F90())->fn_804EB1AC() == 0 && msg->mType == 1) {
         m9C = 1;
     }
     m54 = msg->mType;

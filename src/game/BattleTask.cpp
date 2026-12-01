@@ -5711,8 +5711,6 @@ void BattleTask::fn_80108A5C(CharaTask* chara, const atn::Vector3* dir) {
 }
 
 // inferred: the early return as !(a) || !(b) gives the bne over a blr of the original
-extern "C" void* fn_804EB7C4(MP::Manager2* arena, CharaTask* chara); // inferred: player of a multiplayer session
-extern "C" void* fn_804EB814(MP::Manager2* arena, CharaTask* chara); // inferred: team of a multiplayer session
 extern "C" int swprintf(wchar_t* s, unsigned int n, const wchar_t* format, ...);
 
 // inferred: the kind of damage has a popup (inlined); name invented
@@ -5750,10 +5748,10 @@ void BattleTask::fn_80108C10(DamageResult_unk* damage, const atn::Vector3& pos, 
                     }
                 }
             } else {
-                if (fn_804EB7C4(lbl_8087F610, chara) != 0 && SetConfig::sInstance->mDrawFriendPopup == 0) {
+                if (lbl_8087F610->fn_804EB7C4(chara) != 0 && SetConfig::sInstance->mDrawFriendPopup == 0) {
                     return;
                 }
-                if (fn_804EB814(lbl_8087F610, chara) != 0 && SetConfig::sInstance->mDrawEnemyPopup == 0) {
+                if (lbl_8087F610->fn_804EB814(chara) != 0 && SetConfig::sInstance->mDrawEnemyPopup == 0) {
                     return;
                 }
             }

@@ -1402,9 +1402,7 @@ inline int GameCamera::GetMode_unk() const {
 }
 extern "C" GameTask* fn_80121F00();                               // inferred: returns lbl_8087F430
 
-extern "C" PPPlayer_unk* fn_804EB870(MP::Manager2* s); // inferred: local player
 extern "C" MP::Manager2* fn_800F7F90();                                 // inferred: returns lbl_8087F610
-extern "C" void* fn_804EB7C4(MP::Manager2* session, CharaTask* chara);   // inferred
 
 // inferred: weak copy 0x803D6F60
 inline GameConfigUI_unk* GameConfig_unk::GetFlags_unk() {
@@ -2618,7 +2616,7 @@ void GameUI::fn_803D2A6C() {
                 }
                 if (fn_800F7F90() != 0) {
                     for (CharaTask* c = (fn_801A03E0())->fn_801A0408(); c != 0; c = fn_801A03EC(c)) {
-                        if (fn_804EB7C4(fn_800F7F90(), c) && (fn_800F7F90())->fn_804EB010(c) && !c->GetFlag54C13_unk() &&
+                        if ((fn_800F7F90())->fn_804EB7C4(c) && (fn_800F7F90())->fn_804EB010(c) && !c->GetFlag54C13_unk() &&
                             c->fn_80139EFC() && !c->IsFrozen_unk()) {
                             hips = ((atn::Matrix3x4*)c->GetModel_unk()->GetNodeMtx_unk("hips"))->GetTrans_unk();
                             hips.y += 2.0f;
@@ -4643,7 +4641,7 @@ void GameUI::fn_803DF648(int arg) {
         for (int i = 0; i < (int)lbl_8087F610->mPlayers.size(); i++) {
             MP::Manager2* session = SessionRef_unk();
             PPPlayer_unk* p = session->GetPlayer_unk(i);
-            if (p != fn_804EB870(session) && p->mRef.mChara != 0 && p->mFlags.mActive == 1 && lbl_8087F8A0 != 0 &&
+            if (p != session->fn_804EB870() && p->mRef.mChara != 0 && p->mFlags.mActive == 1 && lbl_8087F8A0 != 0 &&
                 lbl_8087F8A0->mHead != 0 && lbl_8087F8A0->mHead->fn_8016F3D0(p->mRef.mChara, 1)) {
                 list.PushBack_unk(p->mRef.mChara);
             }

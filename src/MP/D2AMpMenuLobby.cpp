@@ -24,19 +24,14 @@ extern "C" unsigned int fn_800DC6B4(const char* s);
 static const unsigned int sCustomData = fn_800DC6B4("CustomData");
 
 extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
-extern "C" PPPlayer_unk* fn_804EB870(MP::Manager2* s); // inferred: local player
 extern "C" int DWC_GetNumConnectionHost();
 extern "C" int fn_806A8E70();
-extern "C" int fn_804EB26C(MP::Manager2* s, int* count); // inferred: nonzero when everybody answered
-extern "C" int fn_804FC010(MP::Manager2* s);              // inferred: nonzero while a request is pending
 extern "C" int sprintf(char* s, const char* format, ...);
 // inferred: cursor
-extern "C" const wchar_t* fn_804FA7C8(MP::Manager2* s, int mode, int map); // inferred: name of a map
 // inferred: list of the connected aids
 struct MpLobbyAids_unk {
     unsigned char* mAids;
 };
-extern "C" int fn_804EB1AC(MP::Manager2* s); // inferred: nonzero for the host
 // inferred: sets the face (host)
 // inferred: requests the face
 extern "C" unsigned int fn_804FAB40(MP::Manager2* s, int face, PPPlayer_unk* player, int* id, int arg);
@@ -52,11 +47,7 @@ extern "C" void* memset(void* dst, int c, unsigned long n);
 extern "C" int DWCi_IsMatchingSuspended();
 extern "C" CharaIdEntry_unk* fn_8020924C(int id); // inferred: character table entry
 extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
-extern "C" const wchar_t* fn_804FA88C(MP::Manager2* s, int value); // inferred: rank name
-extern "C" int fn_804EB2D8(MP::Manager2* s);
 // inferred: debug command              // inferred: nonzero once the game starts
-extern "C" void fn_804FB470(MP::Manager2* s, int code, int arg); // inferred: error of the session
-extern "C" void fn_804FA948(MP::Manager2* s, int value, unsigned int flush); // inferred: requests the character
 
 // inferred: float values of panes given as integers (converted after the hash of the name)
 static inline void SetPaneInt_unk(atn::D2A_Layout_unk* layout, const char* name, int value) {
@@ -161,7 +152,7 @@ D2AMpMenuLobby::D2AMpMenuLobby(atn::Task* parent, int a, int b)
         mE6C = 0;
         mE70 = 0;
     } else {
-        PPPlayer_unk* player = fn_804EB870(lbl_8087F610);
+        PPPlayer_unk* player = lbl_8087F610->fn_804EB870();
         if (player != 0) {
             mE6C = player->mB0;
             mE70 = player->mB0;
@@ -258,7 +249,7 @@ void D2AMpMenuLobby::fn_804BC628(int state) {
     if (state < 0) {
         return;
     }
-    PPPlayer_unk* player = fn_804EB870(lbl_8087F610);
+    PPPlayer_unk* player = lbl_8087F610->fn_804EB870();
     int mode = D2AMpMenu::sInstance->mC4;
     int entry = mDB4;
     mDB4 = 0;
@@ -551,7 +542,7 @@ void D2AMpMenuLobby::vf10() {
         fn_804BE610();
         break;
     case 5:
-        if (fn_804EB1AC(lbl_8087F610) != 0 && D2AMpMenuSetRule::sInstance != 0 &&
+        if (lbl_8087F610->fn_804EB1AC() != 0 && D2AMpMenuSetRule::sInstance != 0 &&
             D2AMpMenuSetRule::sInstance->m5C == 5) {
             mF90 = 0;
             ShowRules_unk(this);
@@ -654,7 +645,7 @@ void D2AMpMenuLobby::fn_804BE4A4() {
 
 // inferred: true while a connected player is still loading (guests only)
 static inline bool IsLoading_unk() {
-    if (fn_804EB1AC(lbl_8087F610) != 0) {
+    if (lbl_8087F610->fn_804EB1AC() != 0) {
         return false;
     }
     for (int i = 0; i < GetHostCount_unk(); i++) {
@@ -668,9 +659,9 @@ static inline bool IsLoading_unk() {
 
 // inferred: a player is still loading: leaves the session when not ready yet, otherwise waits (state 10)
 static inline void WaitLoading_unk(MP::D2AMpMenuLobby* lobby) {
-    if (fn_804EB870(lbl_8087F610) == 0 || (fn_804EB870(lbl_8087F610)->mFlags.m28 == 0 && lobby->mE7C < 30)) {
+    if (lbl_8087F610->fn_804EB870() == 0 || (lbl_8087F610->fn_804EB870()->mFlags.m28 == 0 && lobby->mE7C < 30)) {
         lbl_8087F610->fn_804DBD08(0);
-        fn_804FB470(lbl_8087F610, 0xA1, 9);
+        lbl_8087F610->fn_804FB470(0xA1, 9);
         return;
     }
     fn_80117228(6);
@@ -685,10 +676,10 @@ static inline void WaitLoading_unk(MP::D2AMpMenuLobby* lobby) {
 // changes the character (left/right) or the voted map (up/down)
 void D2AMpMenuLobby::fn_804BE610() {
     void* pad = lbl_8087EF70;
-    PPPlayer_unk* player = fn_804EB870(lbl_8087F610);
-    if (fn_804EB1AC(lbl_8087F610) == 0) {
+    PPPlayer_unk* player = lbl_8087F610->fn_804EB870();
+    if (lbl_8087F610->fn_804EB1AC() == 0) {
         short time = lbl_8087F610->m508;
-        if (time > mE78 && time <= 900 && fn_804EB2D8(lbl_8087F610) == 0 &&
+        if (time > mE78 && time <= 900 && lbl_8087F610->fn_804EB2D8() == 0 &&
             (D2ACommonDialog::sInstance->m4C == 0 || D2ACommonDialog::sInstance->fn_804AC734() != 0)) {
             D2ACommonDialog::sInstance->fn_804AC83C(0, 1.0f, 1);
             D2ACommonDialog::sInstance->fn_804ACD10();
@@ -698,7 +689,7 @@ void D2AMpMenuLobby::fn_804BE610() {
         }
         mE78 = lbl_8087F610->m508;
     }
-    if (fn_804EB1AC(lbl_8087F610) == 0) {
+    if (lbl_8087F610->fn_804EB1AC() == 0) {
         fn_804C0094();
     } else {
         short time = lbl_8087F610->m508;
@@ -765,7 +756,7 @@ void D2AMpMenuLobby::fn_804BE610() {
             if (mE5C > lbl_8087F610->fn_804EA5DC(lbl_8087F610->mMode)) {
                 mE5C = 0;
             }
-            fn_804EB870(lbl_8087F610)->mFlags.m06 = mE5C;
+            lbl_8087F610->fn_804EB870()->mFlags.m06 = mE5C;
             mDBC[3] = 0;
             fn_80117228(3);
         }
@@ -775,17 +766,17 @@ void D2AMpMenuLobby::fn_804BE610() {
             if (--mE5C < 0) {
                 mE5C = lbl_8087F610->fn_804EA5DC(lbl_8087F610->mMode);
             }
-            fn_804EB870(lbl_8087F610)->mFlags.m06 = mE5C;
+            lbl_8087F610->fn_804EB870()->mFlags.m06 = mE5C;
             mDBC[2] = 0;
             fn_80117228(3);
         }
     }
     if (old != *chara) {
-        if (fn_804EB1AC(lbl_8087F610) == 1) {
+        if (lbl_8087F610->fn_804EB1AC() == 1) {
             player->mB0 = *chara;
         } else {
             mE68 = *chara;
-            fn_804FA948(lbl_8087F610, *chara, 1);
+            lbl_8087F610->fn_804FA948(*chara, 1);
         }
         fn_80117228(3);
     }
@@ -821,14 +812,14 @@ static inline MP::Manager2*& SessionRef_unk() {
 // search (as vf0C)
 void D2AMpMenuLobby::fn_804BEDB8() {
     void* pad = lbl_8087EF70;
-    if (fn_804EB1AC(lbl_8087F610) == 0) {
+    if (lbl_8087F610->fn_804EB1AC() == 0) {
         fn_804C0094();
     }
     fn_804C18A8();
     fn_804BFB54();
     fn_804BF550();
     fn_804BF9AC();
-    fn_804EB26C(lbl_8087F610, 0);
+    lbl_8087F610->fn_804EB26C(0);
     if (D2ACommonDialog::sInstance->m4C != 0 && D2ACommonDialog::sInstance->fn_804AC734() != 0) {
         D2ACommonDialog::sInstance->fn_804ACAF8();
         D2ACommonDialog::sInstance->fn_804ACDBC();
@@ -846,23 +837,23 @@ void D2AMpMenuLobby::fn_804BEDB8() {
     if (lbl_8087F610->m508 == 0) {
         decide = 1;
     }
-    if (fn_804FC010(SessionRef_unk()) != 0 && decide == 1) {
+    if ((SessionRef_unk())->fn_804FC010() != 0 && decide == 1) {
         decide = 0;
     }
-    if (fn_804EB1AC(lbl_8087F610) == 0) {
+    if (lbl_8087F610->fn_804EB1AC() == 0) {
         short time = lbl_8087F610->m508;
-        if (time > mE78 && time <= 900 && fn_804EB2D8(lbl_8087F610) == 0 &&
+        if (time > mE78 && time <= 900 && lbl_8087F610->fn_804EB2D8() == 0 &&
             (D2ACommonDialog::sInstance->m4C == 0 || D2ACommonDialog::sInstance->fn_804AC734() != 0)) {
             ShowTimeWarning_unk(this);
         }
         mE78 = lbl_8087F610->m508;
     }
     if (decide == 1) {
-        if (fn_804EB1AC(lbl_8087F610) != 0) {
+        if (lbl_8087F610->fn_804EB1AC() != 0) {
             bool start = false;
             if (GetHostCount_unk() > 1 || lbl_8087F628->mC215 != 0) {
                 if (lbl_8087F610->m508 == 0) {
-                    if (fn_804EB2D8(lbl_8087F610) == 0) {
+                    if (lbl_8087F610->fn_804EB2D8() == 0) {
                         lbl_8087F610->m508 = 900;
                         if (D2ACommonDialog::sInstance->m4C == 0 || D2ACommonDialog::sInstance->fn_804AC734() != 0) {
                             ShowTimeWarning_unk(this);
@@ -872,7 +863,7 @@ void D2AMpMenuLobby::fn_804BEDB8() {
                     } else {
                         lbl_8087F610->m508 = 900;
                     }
-                } else if (fn_804EB2D8(lbl_8087F610) == 1 && fn_804EB26C(lbl_8087F610, 0) == 1) {
+                } else if (lbl_8087F610->fn_804EB2D8() == 1 && lbl_8087F610->fn_804EB26C(0) == 1) {
                     int count = GetHostCount_unk();
                     if (count == lbl_8087F610->fn_804EAFD0() && StartGame_unk() == true) {
                         start = true;
@@ -898,7 +889,7 @@ void D2AMpMenuLobby::fn_804BEDB8() {
         WaitLoading_unk(this);
         return;
     }
-    if (D2AMpMenu::sInstance->mC4 == 1 && fn_804EB26C(lbl_8087F610, 0) != 0 && fn_804EB2D8(lbl_8087F610) == 0 &&
+    if (D2AMpMenu::sInstance->mC4 == 1 && lbl_8087F610->fn_804EB26C(0) != 0 && lbl_8087F610->fn_804EB2D8() == 0 &&
         (D2ACommonDialog::sInstance->m4C == 0 || D2ACommonDialog::sInstance->fn_804AC734() != 0)) {
         ShowTimeWarning_unk(this);
     }
@@ -907,14 +898,14 @@ void D2AMpMenuLobby::fn_804BEDB8() {
 // inferred: colors of the buttons of the face select: "start" (col0003) lit for the host when the players can
 // start, col0004 always lit, the index of the local player, and col0005 while the face can be changed
 void D2AMpMenuLobby::fn_804BF550() {
-    if (fn_804EB1AC(lbl_8087F610) != 0) {
+    if (lbl_8087F610->fn_804EB1AC() != 0) {
         if (mD88 == 6) {
-            if (fn_804FC010(lbl_8087F610)) {
+            if (lbl_8087F610->fn_804FC010()) {
                 SetPaneValue2_unk(&m64->mData.m10, "col0003", 0, 0.0f);
                 mDB0 = 5;
             } else {
                 int count;
-                if (fn_804EB26C(lbl_8087F610, &count) && mDB0 <= 0 && count > 1 &&
+                if (lbl_8087F610->fn_804EB26C(&count) && mDB0 <= 0 && count > 1 &&
                     (GetHostCount_unk() > 1 || lbl_8087F628->mC215 != 0)) {
                     SetPaneValue2_unk(&m64->mData.m10, "col0003", 0, 255.0f);
                 } else {
@@ -1032,7 +1023,7 @@ void D2AMpMenuLobby::fn_804BFB54() {
 // the on/off rule and the minutes of the time limit)
 // NONMATCHING: 98.8% - registers of the message id (r4/r5) and of the layout/mode temporaries (r26/r27)
 void D2AMpMenuLobby::fn_804C0094() {
-    if (fn_804EB1AC(lbl_8087F610) == 1) {
+    if (lbl_8087F610->fn_804EB1AC() == 1) {
         return;
     }
     int mode = lbl_8087F610->mMode;
@@ -1092,15 +1083,15 @@ void D2AMpMenuLobby::fn_804C0430() {
 
 void D2AMpMenuLobby::fn_804C0548() {
     void* pad = lbl_8087EF70;
-    PPPlayer_unk* player = fn_804EB870(lbl_8087F610);
+    PPPlayer_unk* player = lbl_8087F610->fn_804EB870();
     int face = player->mFlags.m22;
     if (mE64 == -1) {
         if (lbl_8087F628->m25C == 1 && fn_800A55AC(pad, 0, 6) != 0) {
             if (--face < 0) {
                 face += 3;
             }
-            player = fn_804EB870(lbl_8087F610);
-            if (fn_804EB1AC(lbl_8087F610) == 1) {
+            player = lbl_8087F610->fn_804EB870();
+            if (lbl_8087F610->fn_804EB1AC() == 1) {
                 lbl_8087F610->fn_804DD9CC(player, face);
             } else {
                 int id;
@@ -1269,16 +1260,16 @@ void D2AMpMenuLobby::fn_804C0EA4() {
 // inferred: help text of state 6 (waiting for the other players): the host may start once everybody answered,
 // the others see the name of the host; then the list and the players
 void D2AMpMenuLobby::fn_804C0F88() {
-    bool host = fn_804EB1AC(lbl_8087F610) != 0;
+    bool host = lbl_8087F610->fn_804EB1AC() != 0;
     if (D2ACommonDialog::sInstance->m4C == 0) {
         bool ready = false;
         if (lbl_8087F628->mC215 != 0) {
-            if (fn_804EB26C(lbl_8087F610, 0) == 1) {
+            if (lbl_8087F610->fn_804EB26C(0) == 1) {
                 ready = true;
             }
         } else {
             int count = 0;
-            if (fn_804EB26C(lbl_8087F610, &count) != 0 && GetHostCount_unk() > 1 && count == GetHostCount_unk()) {
+            if (lbl_8087F610->fn_804EB26C(&count) != 0 && GetHostCount_unk() > 1 && count == GetHostCount_unk()) {
                 ready = true;
             }
         }
@@ -1291,7 +1282,7 @@ void D2AMpMenuLobby::fn_804C0F88() {
                         MenuCommonTask::sInstance->fn_804A5D34(0, lbl_8087F86C->Get_unk(0xCB), L"", L"");
                         m64->mFlags &= ~4;
                     }
-                } else if (fn_804FC010(lbl_8087F610) != 0) {
+                } else if (lbl_8087F610->fn_804FC010() != 0) {
                     MenuCommonTask::sInstance->fn_804A5D34(0, lbl_8087F86C->Get_unk(0xD2), L"", L"");
                 } else {
                     wchar_t text[256] = {0};
@@ -1363,7 +1354,7 @@ void D2AMpMenuLobby::fn_804C1370() {
             }
             helper = lbl_8087EEB0;
             helper->fn_80061824(rect.x, rect.y, -10.0f, 17.0f, 17.0f, 0.0f, 0.0f, 0.0f,
-                                      fn_804FA7C8(lbl_8087F610, lbl_8087F610->mMode, mDD4[i]), color, 1, 1, 0, 0,
+                                      lbl_8087F610->fn_804FA7C8(lbl_8087F610->mMode, mDD4[i]), color, 1, 1, 0, 0,
                                       0xFF000000);
             count++;
         }
@@ -1493,8 +1484,8 @@ void D2AMpMenuLobby::fn_804C18A8() {
                 fn_800DD3FC(text, ci != 0 ? ci->mName : L"");
             }
             SetPaneText_unk(&mPlayers[i].mTasks[0]->mData.m10, "string0007(1)(1)", text);
-            SetPaneText_unk(&mPlayers[i].mTasks[0]->mData.m10, "string0001(1)(1)", fn_804FA88C(lbl_8087F610, info->m30));
-            SetPaneText_unk(&mPlayers[i].mTasks[0]->mData.m10, "string0001(1)", fn_804FA7C8(lbl_8087F610, lbl_8087F610->mMode, map));
+            SetPaneText_unk(&mPlayers[i].mTasks[0]->mData.m10, "string0001(1)(1)", lbl_8087F610->fn_804FA88C(info->m30));
+            SetPaneText_unk(&mPlayers[i].mTasks[0]->mData.m10, "string0001(1)", lbl_8087F610->fn_804FA7C8(lbl_8087F610->mMode, map));
             int pattern = ci != 0 ? ci->mIcon : 0;
             SetPaneInt_unk(&mPlayers[i].mTasks[1]->mData.m10, "patternIndex", pattern);
             SetPaneValue2Int_unk(&mPlayers[i].mTasks[1]->mData.m10, "col0006", 0, (unsigned char)(pattern == 0 ? 0xFF : 0));
@@ -1582,8 +1573,8 @@ void D2AMpMenuLobby::fn_804C23E4() {
         for (int i = 0; i < 16; i++) {
             if (mE14[i] != 0) {
                 MP::Manager2* s = lbl_8087F610;
-                s->fn_804EA534(mDD4[i], fn_804EB1AC(s));
-                fn_804EB870(lbl_8087F610)->mFlags.m02 = mDD4[i];
+                s->fn_804EA534(mDD4[i], s->fn_804EB1AC());
+                lbl_8087F610->fn_804EB870()->mFlags.m02 = mDD4[i];
                 fn_804C2994(mDD4[i]);
                 return;
             }
@@ -1592,7 +1583,7 @@ void D2AMpMenuLobby::fn_804C23E4() {
     }
     mE54 = 60;
     int sel = 0;
-    if (fn_804EB1AC(lbl_8087F610) != 0) {
+    if (lbl_8087F610->fn_804EB1AC() != 0) {
         int r = rand() % count;
         for (int i = 0; i < 16; i++) {
             if (mE14[i] != 0) {
@@ -1603,7 +1594,7 @@ void D2AMpMenuLobby::fn_804C23E4() {
                 r--;
             }
         }
-        fn_804EB870(lbl_8087F610)->mFlags.m02 = sel;
+        lbl_8087F610->fn_804EB870()->mFlags.m02 = sel;
     } else {
         PPPlayer_unk* member = lbl_8087F610->FindMember_unk(lbl_8087F628->GetServerAid_unk());
         if (member != 0) {
@@ -1611,7 +1602,7 @@ void D2AMpMenuLobby::fn_804C23E4() {
         }
     }
     MP::Manager2* s = lbl_8087F610;
-    s->fn_804EA534(mDD4[sel], fn_804EB1AC(s));
+    s->fn_804EA534(mDD4[sel], s->fn_804EB1AC());
     fn_804C2994(mDD4[sel]);
 }
 
@@ -1659,7 +1650,7 @@ void D2AMpMenuLobby::fn_804C2994(int id) {
 }
 
 int D2AMpMenuLobby::fn_804C2C14() {
-    if (fn_804EB1AC(lbl_8087F610) != 0) {
+    if (lbl_8087F610->fn_804EB1AC() != 0) {
         return 0;
     }
     for (int i = 0; i < GetHostCount_unk(); i++) {

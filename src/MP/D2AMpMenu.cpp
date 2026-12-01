@@ -36,12 +36,10 @@ extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
 // inferred: changes the state of the session (as atn/PacketPack.cpp)
 extern "C" void fn_804FB220(int* state, int value);
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device (screen size)
-extern "C" const wchar_t* fn_804FA8E8(MP::Manager2* s, int value); // inferred: text of a score
 extern "C" void fn_800D2338(atn::Task* task);                 // inferred: removes the task
 extern "C" void fn_804A436C(int* cursor, int count, int arg2, int wrap, int sound); // inferred: moves a cursor
 extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" int SCCheckPCMessageRestriction();
-extern "C" const wchar_t* fn_804FA88C(MP::Manager2* s, int exp); // inferred: rank name of an experience
 
 namespace MP {
 
@@ -327,7 +325,7 @@ void D2AMpMenu::fn_804AF520(int state) {
         SetPaneText_unk(&m64->mData.m10, "string0027(2)(1)", data->mFriendList.mName);
         fn_800DD3FC(text, L"%d", exp);
         SetPaneText_unk(&m64->mData.m10, "string0008(1)(1)", text);
-        SetPaneText_unk(&m64->mData.m10, "string0007(1)(1)", fn_804FA88C(lbl_8087F610, exp));
+        SetPaneText_unk(&m64->mData.m10, "string0007(1)(1)", lbl_8087F610->fn_804FA88C(exp));
         D2AMpMenuRankMark::sInstance->fn_804B47E0(-1, 0);
         if (D2AMpMenuLobby::sInstance != 0) {
             fn_800D2338(D2AMpMenuLobby::sInstance);
@@ -1272,7 +1270,7 @@ void D2AMpMenu::fn_804B3EFC(int list, int first, int count) {
             RANKING_DATA* data = mLists[list]->Get(i);
             m8C[row]->SetNumber_unk("string0006(1)", data->m00, 0);
             SetPaneText_unk(&m8C[row]->mData.m10, "string0028(1)", data->mName);
-            SetTaskText_unk(m8C[row], "string0029(1)", fn_804FA8E8(lbl_8087F610, data->m04));
+            SetTaskText_unk(m8C[row], "string0029(1)", lbl_8087F610->fn_804FA8E8(data->m04));
             m8C[row]->SetNumber_unk("string0027(1)", data->m04, 0);
             Play_unk(m8C[row], 0, 1.0f);
             if (data->m4C == lbl_8087F628->mE38) {

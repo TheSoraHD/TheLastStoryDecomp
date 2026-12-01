@@ -6109,7 +6109,6 @@ void CharaTask::fn_8014EF48() {
     AttachWeapons_unk(this);
 }
 
-extern "C" int fn_804EB750(MP::Manager2* arena, CharaTask* chara, int index); // inferred: part id in the arena
 struct ItemParamEntry_unk;
 extern "C" ItemParamEntry_unk* fn_80211480(int id); // inferred: item data (db/ItemParam_unk.h)
 // inferred: creates a part (returns 0 on failure)
@@ -6119,7 +6118,7 @@ void CharaTask::fn_8014F2B4(int a, int b, int index) {
     if (lbl_8087F610 != 0) {
         int kind = fn_80219558(m50);
         if (kind >= 0 && 7 > kind && mParts.mSize < 2 && a == 0) {
-            int id = fn_804EB750(lbl_8087F610, this, index);
+            int id = lbl_8087F610->fn_804EB750(this, index);
             if (id >= 0) {
                 if (id >= 1000 && fn_80206B14(0, id) == 0) {
                     (fn_80211480((fn_80206B14(0, id % 1000))->fn_80206BE4()))->fn_80211940(id / 1000);
@@ -6318,7 +6317,6 @@ void CharaTask::fn_8014FD30() {
     }
 }
 
-extern "C" PPEquip_unk* fn_804EB650(MP::Manager2* arena, CharaTask* chara, int slot); // inferred: equipment of an arena character
 struct EquipParamEntry_unk; // db/EquipParam_unk.h
 extern "C" EquipParamEntry_unk* fn_8020ED84(int kind, int id);
 
@@ -6339,8 +6337,8 @@ void CharaTask::fn_8014FF9C(int slot, int id, int arg) {
     if (slot < 4) {
         if (lbl_8087F610 != 0) {
             int kind = fn_80219558(m50);
-            if (kind >= 0 && 7 > kind && fn_804EB650(lbl_8087F610, this, slot) != 0) {
-                PPEquip_unk* equip = fn_804EB650(lbl_8087F610, this, slot);
+            if (kind >= 0 && 7 > kind && lbl_8087F610->fn_804EB650(this, slot) != 0) {
+                PPEquip_unk* equip = lbl_8087F610->fn_804EB650(this, slot);
                 id = equip->m00;
                 if (id >= 1000 && fn_8020ED84(slot, id) == 0) {
                     (fn_80211480((fn_8020ED84(slot, id % 1000))->fn_8020EF80()))->fn_80211940(id / 1000);
@@ -6375,7 +6373,6 @@ void CharaTask::fn_80150178(int slot, chr::CharaEquip_unk* equip) {
     }
 }
 
-extern "C" void* fn_804EB814(MP::Manager2* arena, CharaTask* chara);
 
 // inferred: name invented
 inline int CharaTask::ControlVf30_unk() {
@@ -6409,7 +6406,7 @@ void CharaTask::vf5C(CharaTask* other) {
                 if ((other != 0 && other->mType == 0) || (mFDC != 0 && mFDC->mType == 0)) {
                     combo = true;
                 }
-            } else if (fn_804EB814(lbl_8087F610, other) == 0 && fn_804EB814(lbl_8087F610, mFDC) == 0 && other != 0 &&
+            } else if (lbl_8087F610->fn_804EB814(other) == 0 && lbl_8087F610->fn_804EB814(mFDC) == 0 && other != 0 &&
                        other->mF14 > 0 && mFDC != 0 && mFDC->mF14 > 0 && other->mF14 == mFDC->mF14) {
                 combo = true;
             }

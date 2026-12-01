@@ -43,8 +43,6 @@ struct MpChara_unk {
     atn::Model mModel; // 0xB0: inferred: model (its node matrices at 0xEC)
 };
 extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
-extern "C" PPPlayer_unk* fn_804EB870(MP::Manager2* s); // inferred: local player
-extern "C" int fn_804EB480(MP::Manager2* s, PPPlayer_unk* player);
 extern "C" int fn_804DB408(MP::Manager2* s); // inferred: remaining time in seconds
 
 // inferred: information of the player `i` of the network manager (lbl_8087F628; name invented)
@@ -243,10 +241,10 @@ void D2AMpMenuCockpit::vf14() {
 static inline MP::Manager2*& SessionRef_unk() { return *(MP::Manager2**)&lbl_8087F610; }
 
 void D2AMpMenuCockpit::fn_804B5B10() {
-    if (fn_804EB870(lbl_8087F610) == 0) {
+    if (lbl_8087F610->fn_804EB870() == 0) {
         return;
     }
-    PPPlayer_unk* self = fn_804EB870(lbl_8087F610);
+    PPPlayer_unk* self = lbl_8087F610->fn_804EB870();
     MP::Manager2* session = lbl_8087F610;
     int mode = session->mMode;
     int team = self->mFlags.m22;
@@ -305,13 +303,13 @@ void D2AMpMenuCockpit::fn_804B5B10() {
                     // inferred: text, then layout, then hash (register order of the original)
                     {
                         const wchar_t* text =
-                            fn_804EB480(lbl_8087F610, player) != 0 ? lbl_8087F86C->Get_unk(0x130) : info->mName;
+                            lbl_8087F610->fn_804EB480(player) != 0 ? lbl_8087F86C->Get_unk(0x130) : info->mName;
                         atn::D2A_Layout_unk* layout = &m70[i]->mData.m10;
                         layout->fn_801FEE08(fn_800DC6B4("name"), text);
                     }
                     {
                         const wchar_t* text =
-                            fn_804EB480(lbl_8087F610, player) != 0 ? lbl_8087F86C->Get_unk(0x130) : info->mName;
+                            lbl_8087F610->fn_804EB480(player) != 0 ? lbl_8087F86C->Get_unk(0x130) : info->mName;
                         atn::D2A_Layout_unk* layout = &m70[i]->mData.m10;
                         layout->fn_801FEE08(fn_800DC6B4("nameSub"), text);
                     }

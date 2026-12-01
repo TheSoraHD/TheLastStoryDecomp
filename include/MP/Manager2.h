@@ -17,6 +17,9 @@ class GameTask;
 #include "atn/net/Manager.h"
 #include "MP/MpLevel_unk.h"
 #include "MP/MpReward_unk.h"
+namespace gs {
+struct WarpPoint; // game/GameScene.h
+}
 #include "MP/PPRequestData_unk.h"
 #include "MP/MpMessage_unk.h"
 #include "std/list.h"
@@ -501,6 +504,36 @@ extern "C" MP::Manager2* lbl_8087F610; // inferred: the instance (null in single
 namespace MP {
 // inferred: MP::Manager2 (vtable 0x807916E0: dtor, vf0C, vf10, vf14 and atn::Task::vf18)
 struct Manager2 : public atn::Task {
+    int fn_804EB1AC();
+    int fn_804EB26C(int*);
+    int fn_804EB2D8();
+    int fn_804EB3CC(int);
+    int fn_804EB400(CharaTask*);
+    int fn_804EB480(PPPlayer_unk*);
+    int fn_804EB4AC(PPPlayer_unk*);
+    bool fn_804EB5D8();
+    PPEquip_unk* fn_804EB650(CharaTask*, int);
+    int fn_804EB750(CharaTask*, int);
+    PPPlayer_unk* fn_804EB7C4(CharaTask*);
+    PPCharaEntry_unk* fn_804EB814(CharaTask*);
+    PPPlayer_unk* fn_804EB870();
+    int fn_804F50DC(PPPlayer_unk*, unsigned short, unsigned short);
+    void fn_804F8464();
+    const wchar_t* fn_804FA7C8(int, int);
+    const wchar_t* fn_804FA88C(int);
+    const wchar_t* fn_804FA8E8(int);
+    void fn_804FA948(int, unsigned int);
+    void fn_804FAA7C(unsigned int, PPPlayer_unk*);
+    void fn_804FAD48(int);
+    const wchar_t* fn_804FAF48(int*, int);
+    void fn_804FB470(int, int);
+    void fn_804FB530();
+    void fn_804FB550();
+    void fn_804FB668();
+    void fn_804FB674();
+    unsigned int fn_804FC010();
+    void fn_804FC0D4(int);
+    int fn_804FC7E0(atn::FixedArray_unk<gs::WarpPoint*, 32>*, int);
     void fn_804E448C();
     void fn_804E49A4();
     int fn_804E4A20();

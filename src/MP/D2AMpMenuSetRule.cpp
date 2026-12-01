@@ -10,17 +10,15 @@
 #include "game/MenuCommonTask.h"
 
 struct PPPlayer_unk;
-extern "C" PPPlayer_unk* fn_804EB870(MP::Manager2* s);
 // inferred: the rules of the local player (names invented)
 inline unsigned int fn_804D9C14_unk(MP::Manager2* s) {
-    return s->fn_804D9C14(fn_804EB870(s), 0);
+    return s->fn_804D9C14(s->fn_804EB870(), 0);
 }
 inline void fn_804D824C_unk(MP::Manager2* s) {
-    s->fn_804D824C(fn_804EB870(s), 0);
+    s->fn_804D824C(s->fn_804EB870(), 0);
 }
 
 extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
-extern "C" int fn_804EB1AC(MP::Manager2* s);
 extern "C" int fn_804FB620(MP::Manager2* s, int mode); // inferred: highest value of the first rule
 
 
@@ -241,14 +239,14 @@ int D2AMpMenuSetRule::fn_804CE2EC(int count) {
 void D2AMpMenuSetRule::fn_804CE61C() {
     void* pad = GetPad_unk();
     if (m5C == 6) {
-        if (fn_804EB1AC(lbl_8087F610) == 0 ||
+        if (lbl_8087F610->fn_804EB1AC() == 0 ||
             fn_804D9C14_unk(lbl_8087F610) == 1) {
             fn_804CDE1C(4);
         }
     } else {
         int count = m68 == 1 ? 2 : m68 == 2 ? 4 : GetMaxLives_unk() + 1;
         if (fn_804CE2EC(count) == 2) {
-            if (fn_804EB1AC(lbl_8087F610) == 1) {
+            if (lbl_8087F610->fn_804EB1AC() == 1) {
                 fn_804D824C_unk(lbl_8087F610);
             }
             fn_804CDE1C(6);

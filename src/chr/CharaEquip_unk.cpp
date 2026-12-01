@@ -34,7 +34,6 @@ extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" MP::Manager2* lbl_8087F610; // inferred: arena session
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" PPEquip_unk* fn_804EB650(MP::Manager2* arena, ::CharaTask* chara, int slot);
 // inferred: db/OptionParts_unk.cpp
 struct OptionColorOut_unk;
 extern "C" void fn_8020C4C8(int* palettes, OptionParts_unk* parts, OptionColorOut_unk* out);
@@ -287,7 +286,7 @@ void CharaEquip_unk::fn_80564340() {
             (m430.get())->fn_8020DE0C(name.c_str());
             if (Inventory::instance_ != 0) {
                 if (lbl_8087F610 != 0) {
-                    PPEquip_unk* equip = fn_804EB650(lbl_8087F610, m40C, m000);
+                    PPEquip_unk* equip = lbl_8087F610->fn_804EB650(m40C, m000);
                     *m424 = equip->m08;
                     fn_8020C4C8(equip->mIds, m430.get(), (OptionColorOut_unk*)m424);
                 } else {

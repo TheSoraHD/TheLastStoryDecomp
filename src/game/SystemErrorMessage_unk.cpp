@@ -3,6 +3,7 @@
 // No vtable or RTTI; class name ErrorManager from the boost::bind type names (game/main.cpp). Instance at lbl_8087F420 (see game/GameSystem_unk.cpp).
 
 #include "atn/net/Manager.h"
+#include "MP/Manager2.h"
 #include "atn/D2A_Data.h"
 #include "atn/Font_unk.h"
 #include "atn/AudioDevice.h"
@@ -45,7 +46,6 @@ namespace MP {
 struct Manager2; // MP/Manager2.h
 }
 extern "C" MP::Manager2* lbl_8087F610;
-extern "C" void fn_804FB530(MP::Manager2* arena);
 extern "C" atn::net::Manager* lbl_8087F628;
 // inferred: sound, bgm, movie and field pauses
 #include "atn/VideoTHP.h"
@@ -513,7 +513,7 @@ void ErrorManager::fn_80363DBC() {
             fn_80364BE8();
         }
         if ((unsigned int)(mError - 1) <= 3 && lbl_8087F610 != 0) {
-            fn_804FB530(lbl_8087F610);
+            lbl_8087F610->fn_804FB530();
         }
     }
     if (m38 != 0 && !mWindow->IsFlag_unk(4) && mWindow->mFrame <= 0.0f) {

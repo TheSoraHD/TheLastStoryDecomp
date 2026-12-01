@@ -1,4 +1,5 @@
 #include "db/ItemParam_unk.h"
+#include "MP/Manager2.h"
 #include "Event/Manager.h"
 #include "db/BulletParam_unk.h"
 #include "atn/LH_MotionSet.h"
@@ -123,7 +124,6 @@ namespace MP {
 struct Manager2; // MP/Manager2.h
 }
 extern "C" MP::Manager2* lbl_8087F610;
-extern "C" int fn_804EB1AC(MP::Manager2* session);
 extern "C" int fn_8021446C(int index, int arg); // inferred: entry of the level equipment table
 
 // inferred: sound effects of the battle (names invented; 0 lock-on, 2 death, 4 crossbow selection)
@@ -2851,7 +2851,7 @@ int BattleCharaTask::fn_800EE180() {
 }
 
 void BattleCharaTask::fn_800EE360() {
-    if (lbl_8087F610 != 0 && fn_804EB1AC(lbl_8087F610) == 0) {
+    if (lbl_8087F610 != 0 && lbl_8087F610->fn_804EB1AC() == 0) {
         return;
     }
     if (mFlag22 != 1 && lbl_8087F430 != 0 && lbl_8087F430->fn_80370174(0x399) > 0) {

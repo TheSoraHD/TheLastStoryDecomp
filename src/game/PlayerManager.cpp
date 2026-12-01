@@ -8,7 +8,6 @@
 extern "C" PlayerManager* lbl_8087F8A0; // inferred: the singleton
 
 extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager; fn_804EB870 gives the local player
-extern "C" PPPlayer_unk* fn_804EB870(void* session);
 
 // inferred: weak getter 0x8013C504 of game/CharaTask.cpp, inlined here
 inline GameScene* GameTask::fn_8013C504() {
@@ -61,7 +60,7 @@ void PlayerManager::fn_80549F14(int mode) {
     PlayerTask* player;
     if (mode >= 3 && mode <= 4) {
         id = 700000;
-        PPPlayer_unk* mp = fn_804EB870(lbl_8087F610);
+        PPPlayer_unk* mp = lbl_8087F610->fn_804EB870();
         if (mp != 0) {
             id += mp->mB0;
         }
