@@ -20,7 +20,6 @@ namespace atn {
 struct Model;
 }
 extern "C" char* strstr(const char* s, const char* sub);
-extern "C" const char* fn_80473F18(void* name); // inferred: resource name
 
 // inferred: current owner/group of the effects being created (statics of the effect system)
 extern "C" const void* fn_80232B88();
