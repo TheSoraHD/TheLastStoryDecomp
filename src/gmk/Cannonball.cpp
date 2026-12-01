@@ -91,6 +91,9 @@ extern "C" inline GameConfig_unk* fn_800F52F8() {
     return lbl_8087F0A8;
 }
 // inferred: gravity per frame
+inline float GameConfig_unk::fn_802F0998() const {
+    return -98.1f / (float)(m030 * m030);
+}
 // inferred: collision world and its tests
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;

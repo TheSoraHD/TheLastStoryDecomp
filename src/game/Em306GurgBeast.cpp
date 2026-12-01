@@ -48,6 +48,9 @@ extern "C" inline void fn_802F0964(BattleTask* mgr, CharaTask* owner, HitInfo_un
 extern "C" inline atn::RenderConfig* fn_802F0990() {
     return lbl_8087EFA8;
 }
+inline float GameConfig_unk::fn_802F0998() const {
+    return -98.1f / (float)(m030 * m030);
+}
 
 struct Pad_unk;
 extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
