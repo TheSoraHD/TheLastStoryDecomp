@@ -1,4 +1,6 @@
 #include "game/GameConfig_unk.h"
+#include "atn/EffectManager.h"
+#include "atn/ColliManager_unk.h"
 #include "atn/Color4f_unk.h"
 #include "game/GameCamera.h"
 #include "atn/RenderManager.h"
@@ -54,17 +56,11 @@ namespace atn {
 class EffectManager;
 }
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
-extern "C" void fn_8023A680(atn::EffectManager* mgr, atn::EffFile* eff, int a, int b, const atn::Matrix3x4* mtx, int c,
-                            int d, int e, int f, int g, int h, float scale); // inferred: effect on a matrix
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 
 #include "math/Color4f_unk.h"
 
 extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: skill data
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
 extern "C" double acos(double x);
 extern "C" double fmod(double x, double y);
 extern "C" double sqrt(double x);
@@ -72,9 +68,6 @@ extern "C" double sin(double x);
 extern "C" int rand();
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
-extern "C" int fn_8004ECC0(void* world, atn::Vector3* hit, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* a, int b, CharaTask* ignore); extern "C" void fn_8004D388(void* mgr, atn::ColliResult_unk* result, CharaTask::Sphere_unk* sphere, atn::Vector3* move,
-                            unsigned int mask, void* ignore, int arg, float radius); // inferred: sweep test
 // inferred: angle wrap to [-180, 180] (name invented)
 inline float WrapDeg_unk(float deg) {
     float d = fmod(deg, 360.0);
@@ -111,7 +104,7 @@ static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: same with the manager passed in (name invented)
@@ -129,7 +122,7 @@ static inline void PlayEffectM_unk(atn::EffectManager* mgr, atn::EfpFile* efp, a
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(mgr, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: front direction of the character (name invented)
@@ -146,7 +139,7 @@ inline void Em206EggMonster::EndAction_unk() {
     m590 = lbl_8087F048->fn_800F8548();
     m58C = 0;
     fn_8016E970(3);
-    fn_80239DAC(lbl_8087F3C0, this, 1000, 0);
+    lbl_8087F3C0->fn_80239DAC(this, 1000, 0);
 }
 
 // inferred: node position (as in game/Em403WarLion.cpp; name invented)
@@ -309,14 +302,14 @@ void Em206EggMonster::vf10() {
                 m590 = lbl_8087F048->fn_800F8548();
                 m58C = 0;
                 fn_8016E970(3);
-                fn_80239DAC(lbl_8087F3C0, this, 1000, 0);
+                lbl_8087F3C0->fn_80239DAC(this, 1000, 0);
             } else if ((frame = mMotion.mTracks[0].m08, 90.0f <= frame) && frame <= 95.0f) {
                 m14C4 = m1528->mColli.m3C;
             } else if (mMotion.mTracks[0].m08 >= 102.1f && mMotion.mTracks[0].m08 <= 103.0f) {
                 m14D0 = 1;
                 atn::Vector3 target = m14C4;
                 CharaTask* t = m1528;
-                fn_80239DAC(lbl_8087F3C0, this, 0x65, 1);
+                lbl_8087F3C0->fn_80239DAC(this, 0x65, 1);
                 m14D4 = 0;
                 m14D8 = 150;
                 atn::Vector3 hand = GetNodePos_unk(mMotion.GetNodeMtx_unk("righthand"));
@@ -331,7 +324,7 @@ void Em206EggMonster::vf10() {
                 m14F4.fn_801479E4(hand);
                 fn_80232B7C(this, 0x65);
                 atn::EffectManager* mgr = lbl_8087F3C0;
-                fn_8023A680(mgr, &m156C, -1, 5, mtx, 0, 0, 0, 0, -1, 1, 1.0f);
+                mgr->fn_8023A680(&m156C, -1, 5, mtx, 0, 0, 0, 0, -1, 1, 1.0f);
             }
             break;
         }
@@ -346,7 +339,7 @@ void Em206EggMonster::vf10() {
                 m590 = lbl_8087F048->fn_800F8548();
                 m58C = 0;
                 fn_8016E970(3);
-                fn_80239DAC(lbl_8087F3C0, this, 1000, 0);
+                lbl_8087F3C0->fn_80239DAC(this, 1000, 0);
             } else if (mMotion.mTracks[0].m08 >= 55.1f && mMotion.mTracks[0].m08 <= 56.0f) {
                 fn_802C653C();
                 if (lbl_8087F430->fn_80370A78(0xF8) == 0) {
@@ -368,7 +361,7 @@ void Em206EggMonster::vf10() {
                 m590 = lbl_8087F048->fn_800F8548();
                 m58C = 0;
                 fn_8016E970(3);
-                fn_80239DAC(lbl_8087F3C0, this, 1000, 0);
+                lbl_8087F3C0->fn_80239DAC(this, 1000, 0);
             }
             break;
         }
@@ -379,7 +372,7 @@ void Em206EggMonster::vf10() {
                 m590 = lbl_8087F048->fn_800F8548();
                 m58C = 0;
                 fn_8016E970(3);
-                fn_80239DAC(lbl_8087F3C0, this, 1000, 0);
+                lbl_8087F3C0->fn_80239DAC(this, 1000, 0);
             }
             break;
         }
@@ -390,7 +383,7 @@ void Em206EggMonster::vf10() {
                 m590 = lbl_8087F048->fn_800F8548();
                 m58C = 0;
                 fn_8016E970(3);
-                fn_80239DAC(lbl_8087F3C0, this, 1000, 0);
+                lbl_8087F3C0->fn_80239DAC(this, 1000, 0);
             }
             break;
         }
@@ -464,7 +457,7 @@ void Em206EggMonster::vf10() {
     fn_802C6DF4();
     if (fn_802C69BC() != 0 && m1594 != 2) {
         m16BC = 0;
-        fn_80239DAC(lbl_8087F3C0, this, 200, 0);
+        lbl_8087F3C0->fn_80239DAC(this, 200, 0);
         m1594 = 2;
         lbl_8087F430->fn_80370AE4(0xFA, 1);
         m58C = 0;
@@ -591,7 +584,7 @@ void Em206EggMonster::vf3C(HitMsg_unk* msg, int) {
                 m16BC = 1;
                 fn_80232B7C(this, 200);
                 atn::EffectManager* mgr = lbl_8087F3C0;
-                fn_8023A680(mgr, &m16F4, -1, 5, &m16C4, 0, 0, 0, 0, -1, 1, 1.0f);
+                mgr->fn_8023A680(&m16F4, -1, 5, &m16C4, 0, 0, 0, 0, -1, 1, 1.0f);
             } else {
                 m1590 = 0;
                 m590 = lbl_8087F048->fn_800F8548();
@@ -648,7 +641,7 @@ void Em206EggMonster::vf40(HitMsg_unk* hit) {
             m1594 = 1;
             m16BC = 1;
             fn_80232B7C(this, 200);
-            fn_8023A680(lbl_8087F3C0, &m16F4, -1, 5, &m16C4, 0, 0, 0, 0, -1, 1, 1.0f);
+            lbl_8087F3C0->fn_8023A680(&m16F4, -1, 5, &m16C4, 0, 0, 0, 0, -1, 1, 1.0f);
             m15B8 = 1;
         } else if (m15C8 == 0 && ratio < 0.7f) {
             m15B8 = 1;
@@ -844,7 +837,7 @@ int Em206EggMonster::fn_802C38E4() {
             atn::Vector3 to = m1584->mPos;
             from.y += 20.0f;
             to.y += 20.0f;
-            int clear = fn_8004ECC0(lbl_8087EE98, 0, &from, &to, 0x80000000, 0, 0, m1584) == 0;
+            int clear = lbl_8087EE98->fn_8004ECC0(0, &from, &to, 0x80000000, 0, 0) == 0;
             switch (m1594) {
             case 0:
                 if (dist < 60.0f && m15B4 != 0) {
@@ -987,7 +980,7 @@ void Em206EggMonster::fn_802C4480() {
         PSMTXMultVec(m.m, &move, &move);
         atn::ColliResult_unk result;
         CharaTask::Sphere_unk sphere = fn_80176548(mPos);
-        fn_8004D388(lbl_8087EE98, &result, &sphere, &move, 0x80000000, &mColli, 0, sphere.mRadius);
+        lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &move, 0x80000000, &mColli, 0, sphere.mRadius);
         const atn::Vector3& hit = result.m10;
         atn::Vector3 pos = hit;
         pos -= m5A4;
@@ -1078,7 +1071,7 @@ void Em206EggMonster::fn_802C4B70() {
     mMotion.fn_80097C08(0, 0x2E, 0, 0, 1, 0.0f, 0.025f);
     m15B4 = 1;
     m16BC = 0;
-    fn_80239DAC(lbl_8087F3C0, this, 200, 0);
+    lbl_8087F3C0->fn_80239DAC(this, 200, 0);
     fn_80232B7C(0, 0);
     PlayEffectM_unk(lbl_8087F3C0, &m16A4, &mMotion);
     GameTask* field = lbl_8087F430;
@@ -1334,8 +1327,6 @@ __declspec(noinline) int Em206EggMonster::fn_802C69BC() {
     return 0;
 }
 
-extern "C" int fn_8004ED34(void* world, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg); // inferred: ray test
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 
 // NONMATCHING: 98.4% - stack slots of the local vectors and matrices
@@ -1365,7 +1356,7 @@ void Em206EggMonster::fn_802C6DF4() {
         field->mCamera.mShake.mWidth = 1.5f;
         field->mCamera.mShake.mHeight = 1.5f;
         m14D0 = 0;
-        fn_80239DAC(lbl_8087F3C0, this, 0x65, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 0x65, 1);
         m14D4 = 0;
         return;
     }
@@ -1398,7 +1389,7 @@ void Em206EggMonster::fn_802C6DF4() {
     atn::Vector3 from = m14F4.GetTrans_unk();
     atn::Vector3 to = from + m14DC;
     atn::ColliResult_unk result;
-    if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, 6, &mColli, 0) != 0) {
+    if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 6, &mColli, 0) != 0) {
         CharaTask* chara = 0;
         if (result.m38 != 0 && (result.m38->mFlags & 2) == 2) {
             chara = (CharaTask*)result.m38->m0C;

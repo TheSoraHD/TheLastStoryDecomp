@@ -1,4 +1,6 @@
 #include "chr/ControlAttackBase.h"
+#include "atn/EffectManager.h"
+#include "atn/ColliManager_unk.h"
 #include "game/Em101LittleZesyaSecond.h"
 #include "game/GameScene.h"
 #include "game/CharaManager.h"
@@ -55,12 +57,8 @@ namespace atn {
 class EffectManager;
 }
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 // inferred: weak copy 0x8000D9E8 (as in gmk/Cannonball.cpp)
 extern "C" inline CharaManager<PlayerTask>* fn_8000D9E8() {
@@ -70,8 +68,6 @@ extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" int rand();
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
 
 // NONMATCHING: 99.81% - r26/r27 of the second std::string and r25/r26 of the strlen of the parameters
 // (same as Em101LittleZesya / Em101ElderZesya / Em201ZanGurg)
@@ -148,7 +144,7 @@ inline void Em101LittleZesyaSecond::ResetAction_unk() {
     m590 = lbl_8087F048->fn_800F8548();
     m14C4 = 0;
     mFlag5 = 0;
-    fn_80239DAC(lbl_8087F3C0, this, 102, 1);
+    lbl_8087F3C0->fn_80239DAC(this, 102, 1);
 }
 
 // inferred: gives the camera back (name invented)
@@ -169,7 +165,7 @@ inline void PlayEffectAt_unk(atn::EfpFile* efp, const atn::Vector3& pos, const a
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, 0, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, 0, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: state 1, casts m638 while the control allows it (as Em101LittleZesya::fn_8025DE7C; name invented)
@@ -400,7 +396,7 @@ void Em101LittleZesyaSecond::vf40(HitMsg_unk* hit) {
             m590 = lbl_8087F048->fn_800F8548();
             m14C4 = 0;
             mFlag5 = 0;
-            fn_80239DAC(lbl_8087F3C0, this, 102, 1);
+            lbl_8087F3C0->fn_80239DAC(this, 102, 1);
             break;
         }
     }
@@ -426,7 +422,7 @@ inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: the two status tests written on the mask (with CharaStatus::IsState_unk the bool and the mask
@@ -598,7 +594,7 @@ void Em101LittleZesyaSecond::fn_80261A50() {
             m590 = fn_8013A194()->fn_800F8548();
             m14C4 = 0;
             mFlag5 = 0;
-            fn_80239DAC(lbl_8087F3C0, this, 102, 1);
+            lbl_8087F3C0->fn_80239DAC(this, 102, 1);
             m58C = 0;
             fn_8016E970(3);
         }
@@ -668,7 +664,7 @@ void Em101LittleZesyaSecond::fn_802620A8() {
     m590 = lbl_8087F048->fn_800F8548();
     m14C4 = 0;
     mFlag5 = 0;
-    fn_80239DAC(lbl_8087F3C0, this, 102, 1);
+    lbl_8087F3C0->fn_80239DAC(this, 102, 1);
     m58C = 2;
     fn_8016E970(3);
     mMotion.m34C = 1;
@@ -702,7 +698,7 @@ void Em101LittleZesyaSecond::fn_802621D4(atn::Vector3* pos, float* rot) {
     }
     atn::ColliResult_unk result;
     atn::Vector3 to = atn::Vector3(0.0f, -200.0f, 0.0f) + *pos;
-    if (fn_8004ED34(lbl_8087EE98, &result, pos, &to, 0x80000000, &mColli, 0) != 0) {
+    if (lbl_8087EE98->fn_8004ED34(&result, pos, &to, 0x80000000, &mColli, 0) != 0) {
         *pos = result.m10;
     }
     int point = ((GameScene*)lbl_8087F430->m10D8)->fn_803C1560(pos, 0, 0, 0, 1, -1.0f);

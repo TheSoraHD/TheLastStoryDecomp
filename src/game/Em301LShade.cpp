@@ -1,4 +1,8 @@
+#include "game/EnemyManager.h"
 #include "db/CharaIdTable_unk.h"
+#include "db/BulletParam_unk.h"
+#include "atn/EffectManager.h"
+#include "atn/ColliManager_unk.h"
 #include "game/Em301LShade.h"
 #include "macros.h"
 #include "game/GameCamera.h"
@@ -42,8 +46,6 @@ extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared len
 namespace atn {
 class EffectManager;
 }
-extern "C" void fn_8023A680(atn::EffectManager* mgr, void* res, int a, int b, atn::Vector3* pos, int c, int d, const float* color,
-                            float scale, int e, int f, int g);
 // inferred: copy of the event camera (as CameraMgr_unk::SetParam_unk of chr/ControlBreakOpen.cpp: the two
 // vectors through a Vector3 pointer); name invented
 inline void SetCamera_unk(GameTask* field, const ShadeCamera_unk& c) {
@@ -57,28 +59,21 @@ inline void SetCamera_unk(GameTask* field, const ShadeCamera_unk& c) {
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 extern "C" GameTask* lbl_8087F430;
 extern "C" GameTask* fn_80121F00();
-extern "C" CharaManager<EnemyTask>* fn_801A03E0(); // inferred: enemy manager
+extern "C" EnemyManager* fn_801A03E0(); // inferred: enemy manager
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text
 #include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
-extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
-extern "C" int fn_8021A888(HitInfo_unk* hit);
 extern "C" SkillEffectManager* lbl_8087F9E8;
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet/skill data by id
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
 
 // inferred: plays an effect on the model (same as in game/Em305Vampire.cpp; names invented)
 inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
@@ -95,7 +90,7 @@ inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: same, with the locals declared in the other order (as in game/Em003LesserDaemon.cpp)
@@ -113,7 +108,7 @@ inline void PlayEffectB_unk(atn::EfpFile* efp, atn::Model* model) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: same as PlayEffect_unk with the manager read last (as in game/Em302KrakenMp.cpp); name invented
@@ -132,7 +127,7 @@ inline void PlayEffect2_unk(atn::EfpFile* efp, atn::Model* model) {
     color.b = 1.0f;
     color.a = 1.0f;
     atn::EffectManager* mgr = lbl_8087F3C0;
-    fn_8023A8B4(mgr, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: node position (name invented, as in game/Em209BigGolem.cpp)
@@ -212,7 +207,7 @@ inline void PlayEffectD_unk(atn::EfpFile* efp, atn::Model* model) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(mgr, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: same as PlayEffect_unk with the locals in the order color, rot, pos and the manager read last
@@ -232,7 +227,7 @@ inline void PlayEffectC_unk(atn::EfpFile* efp, atn::Model* model) {
     color.b = 1.0f;
     color.a = 1.0f;
     atn::EffectManager* mgr = lbl_8087F3C0;
-    fn_8023A8B4(mgr, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 
@@ -267,7 +262,7 @@ inline bool ShadeFree_unk(CharaTask* c) {
 inline void Em301LShade::StartAbsorb_unk(int kind) {
     m15E4 = kind;
     vf9C(1);
-    fn_80239DAC(lbl_8087F3C0, m15F0, 0, 1);
+    lbl_8087F3C0->fn_80239DAC(m15F0, 0, 1);
     fn_80232B7C(m15F0, 0);
     PlayEffectD_unk(&m15F0[m15E4], (atn::Model*)&mMotion);
     m15EC = 300;
@@ -521,7 +516,7 @@ void Em301LShade::vf10() {
         m15EC--;
         m15EC = m15EC < m15E8 ? m15EC : m15E8;
         if (m15E8 <= 0) {
-            fn_80239DAC(lbl_8087F3C0, &m15F0[m15E4], 0, 1);
+            lbl_8087F3C0->fn_80239DAC(&m15F0[m15E4], 0, 1);
             vf98();
         }
         if (m15EC <= 0) {
@@ -1055,7 +1050,7 @@ int Em301LShade::fn_802D404C() {
             c->mC58.mC4 = 0;
             c->mC58.mC8 = 0;
             lbl_8087F048->fn_80103600(c);
-            if (fn_8021A888(c->m638)) {
+            if (c->m638->fn_8021A888()) {
                 c->fn_80160170(c->m638, c->mC58.mC4);
             }
         }
@@ -1084,7 +1079,7 @@ int Em301LShade::fn_802D404C() {
 void Em301LShade::fn_802D4238() {
     if (m14E8 == 30) {
         vf9C(1);
-        fn_80239DAC(lbl_8087F3C0, m15F0, 0, 1);
+        lbl_8087F3C0->fn_80239DAC(m15F0, 0, 1);
         for (int i = 0; i < 32; i++) {
             SkillEffect* bullet = lbl_8087F9E8->GetBullet_unk(i);
             if (bullet->IsActive_unk() && (bullet->m08 == 0 || bullet->m08->mType != 2)) {
@@ -1116,7 +1111,7 @@ void Em301LShade::fn_802D4378() {
         atn::Vector3 to = m153C;
         to.y -= 100.0f;
         atn::ColliResult_unk result;
-        if (fn_8004ED34(lbl_8087EE98, &result, &m153C, &to, 0x80000000, 0, 0)) {
+        if (lbl_8087EE98->fn_8004ED34(&result, &m153C, &to, 0x80000000, 0, 0)) {
             m153C = result.m10;
         }
         CharaTask* target = m1620;
@@ -1131,7 +1126,7 @@ void Em301LShade::fn_802D4378() {
         color.g = 1.0f;
         color.b = 1.0f;
         color.a = 1.0f;
-        fn_8023A8B4(lbl_8087F3C0, &m1554, 0, 0, m153C, lbl_807C7030, color, -1, -1, 1, 1.0f);
+        lbl_8087F3C0->fn_8023A8B4(&m1554, 0, 0, m153C, lbl_807C7030, color, -1, -1, 1, 1.0f);
     }
     if (m14E8 == 65) {
         lbl_8087F048->fn_800FAB80(this, skill, m590, &m153C, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
@@ -1153,7 +1148,7 @@ void Em301LShade::fn_802D4628() {
         for (unsigned int i = 0; i < m15AC.size(); i++) {
             m15AC[i].m10 = GetNodePos_unk(m15AC[i].mChara->mMotion.GetNodeMtx_unk("hips"));
             m15AC[i].m04 = m15AC[i].m10;
-            fn_8023A680(lbl_8087F3C0, &m157C, -1, 6, &m15AC[i].m04, 0, 0, 0, 1.0f, 0, -1, 1);
+            lbl_8087F3C0->fn_8023A680(&m157C, -1, 6, &m15AC[i].m04, 0, 0, 0, 0, -1, 1, 1.0f);
             PlayEffect_unk(&m15A0, (atn::Model*)&m15AC[i].mChara->mMotion);
         }
     }
@@ -1175,7 +1170,7 @@ void Em301LShade::fn_802D4628() {
         }
     }
     if (m14E8 > 100) {
-        fn_80239DAC(lbl_8087F3C0, this, 12, 0);
+        lbl_8087F3C0->fn_80239DAC(this, 12, 0);
         DamageResult_unk damage;
         damage.mType = 1;
         int total = 0;
@@ -1253,7 +1248,7 @@ void Em301LShade::fn_802D5020() {
         color.g = 1.0f;
         color.b = 1.0f;
         color.a = 1.0f;
-        fn_8023A8B4(lbl_8087F3C0, &m1514, (atn::Model*)&mMotion, 0, pos, lbl_807C7030, color, -1, -1, 1, 1.0f);
+        lbl_8087F3C0->fn_8023A8B4(&m1514, (atn::Model*)&mMotion, 0, pos, lbl_807C7030, color, -1, -1, 1, 1.0f);
         ShowMessage_unk(0x11D);
     }
     if (m14E8 == 80) {
@@ -1341,7 +1336,7 @@ inline void PlayEffectAt_unk(atn::EfpFile* efp, atn::Model* model, const atn::Ve
     color.b = 1.0f;
     color.a = 1.0f;
     atn::EffectManager* mgr = lbl_8087F3C0;
-    fn_8023A8B4(mgr, efp, model, 0, pos, lbl_807C7030, color, -1, -1, 1, scale);
+    mgr->fn_8023A8B4(efp, model, 0, pos, lbl_807C7030, color, -1, -1, 1, scale);
 }
 
 // inferred: starts state 2 (dead): the death effect (big shade or not), the event camera on the head,

@@ -8,8 +8,14 @@
 // inferred: one row of /boot/item_param.csv (0x138 bytes); the last 0x100 rows are free slots for the
 // upgraded weapons and equipment
 struct ItemParamEntry_unk : public BulletParam_unk {
+    int fn_80211940(int);
+    bool fn_802124B4(int);
+    void fn_80212714();
     int fn_801173A8();
     ItemParamEntry_unk();
+    bool fn_80211648() const; // inferred: whether the item can be sold
+    int fn_80211734();        // inferred: infinite item (no count or key item 101)
+    bool fn_8021175C();       // inferred: the item has no count (key items)
 
     short mBC;
     short mBE;

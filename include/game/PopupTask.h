@@ -3,6 +3,8 @@
 
 #include "atn/FixedArray.h"
 #include "atn/Task.h"
+#include "atn/D2A_Data.h"
+#include "atn/D2A_Task.h"
 #include "atn/static_string.h"
 #include "math/Vec.h"
 
@@ -39,23 +41,11 @@ static_string<32, wchar_t, std::char_traits<wchar_t> >::operator=(const static_s
 }
 } // namespace atn
 
-struct PopupD2A_unk : public atn::Task {
-    unsigned char m48[0x58 - 0x48];
-    unsigned char mLayout[0xA0 - 0x58]; // 0x58: inferred: layout (as MP::Popup's PopupTask_unk)
-    float mLastFrame;                   // 0xA0 (as MP::MpD2A_unk)
-    unsigned char mA4[0xFC - 0xA4];
-    unsigned int mFlagFC_hi : 1;
-    unsigned int mFlagFC : 1;
-    unsigned int mFlagFC_29 : 1;
-    unsigned int mFlagFC2 : 1;
-    unsigned int mFlagFC_lo : 28;
-    float mFrame_unk; // 0x100: inferred: frame (PopupTask::vf14)
-};
 
 // inferred: a d2anime of the popups and its state (0xC bytes; PopupEntry_unk::m9C points to one)
 struct PopupAnime_unk {
     int m00;
-    PopupD2A_unk* mTask;
+    atn::D2A_Task* mTask;
     int m08;
 };
 

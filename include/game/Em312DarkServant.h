@@ -40,6 +40,9 @@ public:
     virtual int vf10C(HitMsg_unk* msg);
 
     void fn_8030DEB0(const char* text, int length); // inferred: reads the data file
+    int fn_8030E490();  // inferred: nonzero once the servant is down
+    void fn_8030E4AC(); // inferred: knocks the servant down
+    void fn_8030E530(); // inferred: revives the servant
     void fn_8030E5C8(); // inferred: clears the flags of the servant tree
     void fn_8030F380(); // inferred: shield of the servant (on while the player has mFlag28 or during the all attack)
     int fn_8030FEAC(float radius); // inferred: characters (other side) within `radius`
@@ -66,8 +69,5 @@ public:
     atn::EfpFile m158C;  // inferred: "/effect/ef_bs027a.efp"
 };
 
-extern "C" int fn_8030E490(EnemyTask* servant);  // inferred: nonzero once the servant is down
-extern "C" void fn_8030E4AC(EnemyTask* servant); // inferred: knocks the servant down
-extern "C" void fn_8030E530(EnemyTask* servant); // inferred: revives the servant
 
 #endif

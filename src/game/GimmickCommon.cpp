@@ -394,7 +394,7 @@ int GimmickCommon::fn_803EC91C() {
                 case 48:
                 case 51:
                 case 63:
-                    mE4 = fn_803F1310(this);
+                    mE4 = GimmickStateCommand::fn_803F1310(this);
                     break;
                 }
                 if (mE4 != 0) {

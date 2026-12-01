@@ -1,4 +1,6 @@
 #include "MP/D2AMpMenu_unk.h"
+#include "atn/D2A_Task.h"
+#include "atn/D2A_Data.h"
 #include "MP/Manager2.h"
 #include "atn/net/Manager.h"
 #include "MP/D2ACommonDialog.h"
@@ -10,26 +12,18 @@
 #include "MP/D2AMpMenuMessageList.h"
 
 extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
-extern "C" int fn_804DC114(MP::Manager2* s, int room); // inferred: state of a room (< 0: none)
-extern "C" int fn_804DC7C0(MP::Manager2* s, int room); // inferred: number of members
-extern "C" int fn_804DC80C(MP::Manager2* s, int room); // inferred: capacity
-extern "C" void fn_804DC858(MP::Manager2* s);           // inferred: requests the room list
-extern "C" void fn_804DB474(MP::Manager2* s);
-extern "C" void fn_804DC450(MP::Manager2* s, int arg);
 
 
 
 
 extern "C" void fn_804A436C(int* cursor, int count, int arg2, int wrap, int sound);
-extern "C" void fn_804A53D4(MenuCommonTask* menu, int a, void* b, const MP::MpRect_unk* rect, int c);
 extern "C" void fn_804A4738(MP::MpD2A_unk* bar, int top, int count, int visible); // inferred: scroll bar
-extern "C" void fn_801FECE0(void* layout, unsigned int hash, float value);
 extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
 
-inline void* FindPane_unk(void* layout, const char* name) { return fn_801FEC74(layout, name); }
+inline atn::D2A_TextParam_unk* FindPane_unk(atn::D2A_Layout_unk* layout, const char* name) { return layout->fn_801FEC74(name); }
 inline void* GetPad_unk() { return lbl_8087EF70; }
-inline void SetPaneValue3_unk(void* layout, const char* name, float value) {
-    fn_801FECE0(layout, fn_800DC6B4(name), value);
+inline void SetPaneValue3_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
+    layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
 
 namespace MP {
@@ -82,7 +76,7 @@ int D2AMpMenuFriendRoom::vf0C() {
         m78->mFlags |= 4;
         SetPaneValue_unk(&m78->mData.m10, "pos0007", 4, -110.0f);
         SetPaneValue_unk(&m78->mData.m10, "pos0017", 4, -110.0f);
-        void* pane = FindPane_unk(&m78->mData.m10, "string0007(1)");
+        atn::D2A_TextParam_unk* pane = FindPane_unk(&m78->mData.m10, "string0007(1)");
         if (pane != 0) {
             float w = fn_8006EF48(lbl_8087EEC8, 16.0f, fn_800A4450(pane, 0, 0).data(), 0.0f, 1, 1);
             SetPaneValue_unk(&m78->mData.m10, "pos0017", 0, 590.0f - w);
@@ -175,8 +169,8 @@ void D2AMpMenuFriendRoom::UpdateScrollBar_unk() {
     rect.w = pos.w;
     rect.z = pos.z;
     rect.h = 1.0f;
-    fn_801F4728(m80, "basePos", &rect);
-    void* layout = &m80->mData.m10;
+    m80->fn_801F4728("basePos", &rect);
+    atn::D2A_Layout_unk* layout = &m80->mData.m10;
     SetPaneValue3_unk(layout, "s_hightMax", 197.0f);
 }
 
@@ -184,7 +178,7 @@ void D2AMpMenuFriendRoom::fn_804BA970() {
     if (m108 > 0) {
         m108--;
     } else {
-        fn_804DC858(lbl_8087F610);
+        lbl_8087F610->fn_804DC858();
         fn_804BB2CC(1);
         m108 = 150;
     }
@@ -273,8 +267,8 @@ void D2AMpMenuFriendRoom::fn_804BA970() {
             }
         } else if ((unsigned int)mAC <= mFC.size()) {
             const wchar_t* text = fn_800A4450(FindPane_unk(&m50[mAC - 1]->mData.m10, "string0027(1)"), 0, 0).data();
-            int members = fn_804DC7C0(lbl_8087F610, mFC[m94 + mAC - 1]);
-            int capacity = fn_804DC80C(lbl_8087F610, mFC[m94 + mAC - 1]);
+            int members = lbl_8087F610->fn_804DC7C0(mFC[m94 + mAC - 1]);
+            int capacity = lbl_8087F610->fn_804DC80C(mFC[m94 + mAC - 1]);
             if (wcscmp(text, L"") != 0 && members < capacity) {
                 lbl_8087F628->m90 = 0;
                 ok = 1;
@@ -286,13 +280,13 @@ void D2AMpMenuFriendRoom::fn_804BA970() {
         }
         if (ok == 1) {
             D2AMpMenu::sInstance->fn_804B4150(D2AMpMenu::sInstance->mC4);
-            fn_804DB474(lbl_8087F610);
+            lbl_8087F610->fn_804DB474();
             fn_804BA350(8);
         }
     } else if (decide == 2) {
         mA0 = 1;
         fn_804BA350(4);
-        fn_804DC450(lbl_8087F610, 0);
+        lbl_8087F610->fn_804DC450(0);
     }
     // inferred: same as UpdateScrollBar_unk written out (with a reference to the rect, the stack slots of the original)
     MpRect_unk rect;
@@ -302,8 +296,8 @@ void D2AMpMenuFriendRoom::fn_804BA970() {
     rect.w = pos.w;
     rect.z = pos.z;
     rect.h = 1.0f;
-    fn_801F4728(m80, "basePos", &rect);
-    void* layout = &m80->mData.m10;
+    m80->fn_801F4728("basePos", &rect);
+    atn::D2A_Layout_unk* layout = &m80->mData.m10;
     SetPaneValue3_unk(layout, "s_hightMax", 197.0f);
 }
 
@@ -343,7 +337,7 @@ void D2AMpMenuFriendRoom::fn_804BB10C() {
             char name[0x40];
             sprintf(name, "cursor_%04d", mAC + 1);
             MpRect_unk rect = GetPaneRect_unk(m4C, name);
-            fn_804A53D4(MenuCommonTask::sInstance, 0, 0, &rect, 0);
+            (MenuCommonTask::sInstance)->fn_804A53D4(0, 0, &rect, 0);
         }
         m48->mFlags &= ~4;
         m4C->mFlags &= ~4;
@@ -364,14 +358,14 @@ void D2AMpMenuFriendRoom::fn_804BB2CC(int refresh) {
         MpFriendList_unk* list = &lbl_8087F628->mFriendList;
         int room = list->fn_8050F5A8(0);
         while (room != -1) {
-            if (list->fn_8050F868(room) != 0 && fn_804DC114(lbl_8087F610, room) != -1) {
+            if (list->fn_8050F868(room) != 0 && lbl_8087F610->fn_804DC114(room) != -1) {
                 mFC.push_back(room);
             }
             room = list->fn_8050F664(0);
         }
         mB4 = 0;
         for (unsigned int i = 0; i < mFC.size(); i++) {
-            if (fn_804DC114(lbl_8087F610, mFC[i]) >= 0) {
+            if (lbl_8087F610->fn_804DC114(mFC[i]) >= 0) {
                 mB4++;
             }
         }
@@ -396,16 +390,16 @@ void D2AMpMenuFriendRoom::fn_804BB2CC(int refresh) {
         unsigned int index = i + m94;
         sprintf(name, "null_00%02d(1)", nulls[i]);
         rect = GetPaneRect_unk(m4C, name);
-        fn_801F4728(m50[i], "pos0030(1)(1)", &rect);
+        (m50[i])->fn_801F4728("pos0030(1)(1)", &rect);
         if (index < mFC.size()) {
-            int state = fn_804DC114(lbl_8087F610, mFC[index]);
+            int state = lbl_8087F610->fn_804DC114(mFC[index]);
             float frame = 10.0f;
             if (state >= 0) {
                 list->fn_8050F764(mFC[index]);
                 SetPaneText_unk(&m50[i]->mData.m10, "string0028(1)", list->fn_8050F724(mFC[index]));
                 int msg;
                 if (state == 1) {
-                    if (fn_804DC7C0(lbl_8087F610, mFC[index]) >= fn_804DC80C(lbl_8087F610, mFC[index])) {
+                    if (lbl_8087F610->fn_804DC7C0(mFC[index]) >= lbl_8087F610->fn_804DC80C(mFC[index])) {
                         msg = 0x123;
                     } else {
                         frame = 12.0f;
@@ -423,11 +417,11 @@ void D2AMpMenuFriendRoom::fn_804BB2CC(int refresh) {
             m50[i]->mFrame = frame;
             if (state == 1) {
                 wchar_t text[16];
-                fn_800DD3FC(text, L"%d", fn_804DC7C0(lbl_8087F610, mFC[index]));
+                fn_800DD3FC(text, L"%d", lbl_8087F610->fn_804DC7C0(mFC[index]));
                 SetPaneText_unk(&m50[i]->mData.m10, "string0027(1)", text);
                 fn_800DD3FC(text, L"/");
                 SetPaneText_unk(&m50[i]->mData.m10, "string0010(1)", text);
-                fn_800DD3FC(text, L"%d", fn_804DC80C(lbl_8087F610, mFC[index]));
+                fn_800DD3FC(text, L"%d", lbl_8087F610->fn_804DC80C(mFC[index]));
                 SetPaneText_unk(&m50[i]->mData.m10, "string0011(1)", text);
             } else {
                 SetPaneText_unk(&m50[i]->mData.m10, "string0027(1)", L"");

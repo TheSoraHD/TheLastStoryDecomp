@@ -15,6 +15,9 @@ extern "C" unsigned int fn_800DC6B4(const char* s);       // inferred: string ha
 
 namespace atn {
 
+class FileList;
+class D2A_Task;
+
 template <class It, class Pred>
 inline It __find_if_unk(It first, It last, const Pred& pred) {
     while (first != last && !pred(*first)) {
@@ -108,21 +111,12 @@ struct LoadCache_unk {
     LoadCore* mItems[(0x3ECC - 0x4C) / 4];
 };
 
-// inferred: d2anime task of the loading screen (data/d2anime/ui_loading.d2a); only what the
-// loader uses
-struct LoaderD2A_unk : public Task {
-    unsigned char m48[0x58 - 0x48];
-    unsigned char mLayout[0x100 - 0x58]; // 0x58: inferred: layout of the panes
-    float m100;
-    float m104; // inferred: animation speed
-    int m108;
-};
-
 // atn::Loader (RTTI name and vtable 0x8078FB70): manager of the resources being loaded (global
 // at 0x8087F518, created by fn_8046D7D8). Its methods are spread over atn/LoadManager_unk.cpp,
 // atn/Loader.cpp and atn/FileSystem_unk.cpp.
 class Loader : public Task {
 public:
+    void fn_8046C2D4(PfsArchive_unk*, LoadCore*, const char*, int);
     Loader(Task* parent);
     void* fn_8046DC5C(const char*, unsigned long*, int);
     void fn_8046DD20(void*);
@@ -144,7 +138,7 @@ public:
     int fn_8046ECC8();            // inferred: the loading screen is not running
     PfsArchive_unk* fn_8046F460(const char* path); // inferred: archive by name
     int fn_8046F4D4(const char* path);             // inferred: some mounted archive has `path`
-    int fn_8046F544(void* out, const char* dir, const char* ext, int flags);
+    int fn_8046F544(FileList* out, const char* dir, const char* ext, int flags);
     void fn_8046F5CC(LoadCore* core); // inferred: adds a resource to the sorted cache
     LoadCore* fn_8046F834(void* list, unsigned int hash); // inferred: lookup in another container
     void fn_8046F8B8(unsigned int* hashes, unsigned int count); // inferred: references cached resources
@@ -178,7 +172,7 @@ public:
     std::__list_owned_unk<LoadCore*> mList; // 0x3ECC
     int m3ED8; // inferred: nonzero when the files on disc take priority over the archives
     int m3EDC; // inferred: set when a resource loses its last reference (0x804730E4)
-    LoaderD2A_unk* m3EE0; // inferred: loading screen
+    D2A_Task* m3EE0; // inferred: loading screen (data/d2anime/ui_loading.d2a)
     int m3EE4;
     int m3EE8;
     int m3EEC;

@@ -1,4 +1,6 @@
 #include "game/Em202MothersSpider.h"
+#include "db/BulletParam_unk.h"
+#include "atn/EffectManager.h"
 #include "atn/Csv.h"
 #include "game/CharaStatus.h"
 #include "chr/ControlBase.h"
@@ -37,18 +39,13 @@ extern "C" int fn_80051B70(const atn::ColliCapsuleShape_unk* a, const atn::Colli
 extern "C" atn::Vector3 lbl_807C7030;
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int arg); // inferred: stops the sound
-extern "C" int fn_8021A888(HitInfo_unk* hit);
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0 (as in game/Em202Spider.cpp)
 namespace atn {
 class EffectManager;
 }
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
-extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
 
 // inferred: effect `efp` on a model with no offset (name invented, as in game/Em202ForestSpider.cpp)
 static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
@@ -65,7 +62,7 @@ static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: front direction of the character (name invented)
@@ -363,7 +360,7 @@ static inline float FrontDot_unk(const atn::Vector3& rot, const atn::Vector3& po
 }
 
 void Em202MothersSpider::vf3C(HitMsg_unk* msg, int) {
-    if (fn_8021A888(msg->mData) != 0 && msg->mAttacker->mType == 3 && fn_80277B84(msg->mAttacker) == 0 &&
+    if (msg->mData->fn_8021A888() != 0 && msg->mAttacker->mType == 3 && fn_80277B84(msg->mAttacker) == 0 &&
         msg->mData->m74[4] > 0.0f) {
         msg->m68 = 0;
         msg->m88 = msg->mData->mC4;
@@ -449,7 +446,7 @@ void Em202MothersSpider::vf40(HitMsg_unk* msg) {
 }
 
 int Em202MothersSpider::vf4C(void* attacker, HitInfo_unk* hit, int arg, const atn::Vector3* dir) {
-    if (fn_8021A888(hit) != 0 && ((CharaTask*)attacker)->mType == 3 && fn_80277B84((CharaTask*)attacker) == 0 &&
+    if (hit->fn_8021A888() != 0 && ((CharaTask*)attacker)->mType == 3 && fn_80277B84((CharaTask*)attacker) == 0 &&
         hit->m74[4] > 0.0f) {
         return 3;
     }
@@ -554,7 +551,7 @@ void Em202MothersSpider::vf14C() {
     r.z = 0.0f;
     m18F0 = 0;
     mRot = r;
-    fn_80239DAC(lbl_8087F3C0, &m1538[0], 103, 1);
+    lbl_8087F3C0->fn_80239DAC(&m1538[0], 103, 1);
     atn::Vector3 off = d * 45.0f;
     m18EC->mPos = mPos + off;
     atn::Vector3 r2 = off.ToRotation_unk();
@@ -655,7 +652,7 @@ void Em202MothersSpider::vf184() {
         if (m19A0 >= 5) {
             m14D8++;
             m19A0 = 0;
-            fn_80239DAC(lbl_8087F3C0, this, 100, 1);
+            lbl_8087F3C0->fn_80239DAC(this, 100, 1);
             fn_800CB5C8(&m19C0, 0, 0);
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;

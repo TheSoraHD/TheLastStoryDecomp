@@ -1,4 +1,5 @@
 #include "game/GameUI.h"
+#include "atn/D2A_Data.h"
 #include "game/CrossbowMenuTask.h"
 #include "db/SkillParam_unk.h"
 #include "db/ItemParam_unk.h"
@@ -15,16 +16,14 @@ extern "C" char* strcpy(char* dst, const char* src);
 extern "C" int rand();
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-extern "C" void fn_801FECE0(void* layout, unsigned int hash, float value);
-extern "C" void fn_801FEE08(void* layout, unsigned int hash, const wchar_t* text);
 // inferred: sets the value of the pane `name` (name invented)
-inline void SetPaneValue2_unk(void* layout, const char* name, float value) {
-    fn_801FECE0(layout, fn_800DC6B4(name), value);
+inline void SetPaneValue2_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
+    layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
 
 // inferred: sets the text of the pane `name` (name invented)
-inline void SetPaneText_unk(void* layout, const char* name, const wchar_t* text) {
-    fn_801FEE08(layout, fn_800DC6B4(name), text);
+inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
+    layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
 
 class GameTask;
@@ -32,7 +31,6 @@ extern "C" GameTask* lbl_8087F430;
 #include "db/ArrowSet_unk.h"
 extern "C" HitInfo_unk* fn_80219EB4(); // inferred: skill/bullet table (db/SkillParam_unk)
 extern "C" int fn_80219EBC();
-extern "C" int fn_80211734(CrossbowItem_unk* item); // inferred: infinite arrows
 // inferred: id of the last entry (0x19C, the bolt item of CharaSub_unk; .sdata of this unit)
 extern "C" int lbl_8087DAA0 = 0x19C;
 // inferred: bullet data (db/SkillParam_unk)
@@ -146,7 +144,7 @@ void CrossbowMenuTask::vf10() {
     for (unsigned int i = 1; i < m4C.mSize; i++) {
         CrossbowItem_unk* item = fn_80211480(m4C.mData[i]);
         if (item != 0) {
-            if (fn_80211734(item) != 0 || (Inventory::instance_)->fn_804444E8(m4C.mData[i]) > 0) {
+            if (item->fn_80211734() != 0 || (Inventory::instance_)->fn_804444E8(m4C.mData[i]) > 0) {
                 count++;
             }
         }
@@ -237,7 +235,7 @@ void CrossbowMenuTask::fn_801E9B84(int index, int slot) {
         ((atn::D2A_Task*)m48)->SetColor_unk(color, 255.0f * info.mColor.r, 255.0f * info.mColor.g, 255.0f * info.mColor.b);
         char text[0x20];
         sprintf(text, "%d", count);
-        if (fn_80211734(item) != 0) {
+        if (item->fn_80211734() != 0) {
             strcpy(text, "--");
         }
         int level = ((GameTask*)lbl_8087F430)->fn_80370174(0xDA);
@@ -306,7 +304,7 @@ void CrossbowMenuTask::fn_801E9ECC(int dir, int anim) {
             }
             CrossbowItem_unk* item = fn_80211480(m4C.mData[m150]);
             if (item != 0) {
-                if (fn_80211734(item) != 0 || (Inventory::instance_)->fn_804444E8(item->mId) > 0) {
+                if (item->fn_80211734() != 0 || (Inventory::instance_)->fn_804444E8(item->mId) > 0) {
                     return;
                 }
             }
@@ -331,7 +329,7 @@ void CrossbowMenuTask::fn_801EA0B4() {
     int id = m4C.mData[m150];
     if (id != 0) {
         CrossbowItem_unk* item = fn_80211480(id);
-        if (item != 0 && fn_80211734(item) == 0) {
+        if (item != 0 && item->fn_80211734() == 0) {
             (Inventory::instance_)->fn_8044441C(id, 1);
         }
     }

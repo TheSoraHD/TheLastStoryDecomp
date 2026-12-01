@@ -92,6 +92,7 @@ struct GameSavePacketEquip_unk {
 // inferred: status of the seven party members (0xFC4 bytes; its constructor 0x803BAA90 is called by
 // game/GameTask)
 struct GameSaveParty_unk {
+    CharaStatusBase* fn_804D6110(int);
     GameSaveParty_unk(); // 0x803BAA90
     void fn_803BAAE0(); // inferred: collects the status of the party (players or inventory)
     void fn_803BAD6C(); // inferred: copies the saved status to the players
@@ -220,6 +221,7 @@ struct GameSaveSettings_unk {
 };
 
 struct GameSaveData_unk {
+    GameSaveParty_unk* fn_804D613C();
     void fn_803BE550();
     void fn_803BE850();
     int fn_803BE854();

@@ -6,15 +6,11 @@
 
 extern "C" void* memset(void* dst, int c, unsigned long n);
 
-extern "C" void* fn_800838B8(atn::MemoryManager* mgr, unsigned long size, unsigned long align, int heap,
-                             const char* file, const char* func, int line);
 
 // inferred: global network state (class unknown, see gmk/Item.cpp)
 #include "atn/net/Manager.h"
 extern "C" atn::net::Manager* lbl_8087F628;
 extern "C" int fn_8050BA68(unsigned char** aids); // inferred: list of connected aids
-extern "C" void fn_8050B7EC(atn::net::Manager* net, const void* data, unsigned int size, unsigned char aid,
-                            int reliable); // inferred: sends a packet
 
 // inferred: getter of the packer (out of line, see MP/CryptMP.cpp)
 atn::net::PacketPack* fn_804AE3BC();
@@ -26,7 +22,7 @@ extern "C" const char lbl_8087E1B0[1];
 extern "C" const char lbl_8087E1AC[1];
 inline void* __GetWorkBuffer_unk() {
     if (lbl_8087F600 == 0) {
-        lbl_8087F600 = fn_800838B8(atn::MemoryManager::Instance(), 0x1000, 4, 5, lbl_8087E1B0, lbl_8087E1AC, 0);
+        lbl_8087F600 = (atn::MemoryManager::Instance())->fn_800838B8(0x1000, 4, (MemoryTag)5, lbl_8087E1B0, lbl_8087E1AC, 0);
     }
     return lbl_8087F600;
 }
@@ -37,10 +33,10 @@ inline void __TraceMessage_unk(int id, unsigned int size) {}
 // inferred: sequence number arrays of a new peer (two inline helpers: each call has its own
 // literal objects in .sdata)
 inline unsigned short* __AllocSeqSend_unk(unsigned int size) {
-    return (unsigned short*)fn_800838B8(atn::MemoryManager::Instance(), size, 1, 5, "", "", 0);
+    return (unsigned short*)(atn::MemoryManager::Instance())->fn_800838B8(size, 1, (MemoryTag)5, "", "", 0);
 }
 inline unsigned short* __AllocSeqRecv_unk(unsigned int size) {
-    return (unsigned short*)fn_800838B8(atn::MemoryManager::Instance(), size, 1, 5, "", "", 0);
+    return (unsigned short*)(atn::MemoryManager::Instance())->fn_800838B8(size, 1, (MemoryTag)5, "", "", 0);
 }
 
 // inferred: number of frames a queue waits before being sent (unreliable / reliable)
@@ -132,7 +128,7 @@ int PacketPack::fn_8050DC58(int reliable, int id) {
                 } else {
                     buf = data->mData;
                 }
-                fn_8050B7EC(lbl_8087F628, buf, size, (*it).mId, reliable);
+                lbl_8087F628->fn_8050B7EC(buf, size, (*it).mId, reliable);
                 fn_8050E62C(data->mData[data->m04] == (unsigned char)vf0C(), "assert in sendmessage\n");
                 sent[sentCount] = index;
                 result = 1;

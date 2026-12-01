@@ -1,4 +1,5 @@
 #include "atn/GXDecl.h"
+#include "atn/ColliManager_unk.h"
 #include "atn/GraphicsDevice.h"
 #include "atn/Memory.h"
 #include "math/Vec.h"
@@ -54,8 +55,6 @@ struct GraphicsDevice_unk;
 }
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 // inferred: ray test against the map (start, end, hit), returns nonzero on hit
-extern "C" int fn_8004ECC0(void* map, atn::Vector3* hit, const atn::Vector3* start, const atn::Vector3* end,
-                           unsigned int mask, void* arg5, int arg6);
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
 extern "C" void* fn_8008937C(void* parent, const char* name);
@@ -117,17 +116,16 @@ void Rain::fn_800B1C1C() {
     atn::RenderManager::instance_->AddRender(this, 8, -1.0f);
 }
 
-void fn_800B1C44(Rain* rain, RenderManager* camera);
 
 void Rain::vf10(RenderManager* camera) {
     if (camera->m2F8 == 8) {
-        fn_800B1C44(this, camera);
+        fn_800B1C44(camera);
         return;
     }
 }
 
-void fn_800B1C44(Rain* rain, RenderManager* camera) {
-    if (rain->mCount <= 0) {
+void Rain::fn_800B1C44(RenderManager* camera) {
+    if (this->mCount <= 0) {
         return;
     }
     atn::GraphicsDevice_unk* rs = lbl_8087EEE0;
@@ -141,7 +139,7 @@ void fn_800B1C44(Rain* rain, RenderManager* camera) {
     GXSetVtxDesc(9, 1);
     GXSetNumChans(1);
     GXSetChanCtrl(4, 0, 0, 0, 1, 0, 2);
-    GXSetChanMatColor(4, ToGXColor_unk(rain->mColor));
+    GXSetChanMatColor(4, ToGXColor_unk(this->mColor));
     GXSetChanAmbColor(4, ToGXColor_unk(RainColor_unk(1.0f, 1.0f, 1.0f, 1.0f)));
     GXSetCurrentMtx(0);
     Matrix3x4 view(camera->mCamera.mView);
@@ -153,7 +151,7 @@ void fn_800B1C44(Rain* rain, RenderManager* camera) {
     GXSetNumTexGens(0);
     GXSetNumTevStages(1);
     GXSetNumIndStages(0);
-    GXSetTevKColor(0, ToGXColor_unk(rain->mColor));
+    GXSetTevKColor(0, ToGXColor_unk(this->mColor));
     GXSetTevKColorSel(0, 0xC);
     GXSetTevKAlphaSel(0, 0x1C);
     GXSetTevColorIn(0, 0xF, 0xF, 0xF, 0xA);
@@ -162,7 +160,7 @@ void fn_800B1C44(Rain* rain, RenderManager* camera) {
     GXSetTevAlphaIn(0, 7, 7, 7, 5);
     GXSetTevAlphaOp(0, 0, 0, 0, 1, 0);
     GXSetTevOrder(0, 0xFF, 0xFF, 4);
-    float size = 6.0f * rain->mSize;
+    float size = 6.0f * this->mSize;
     float max = (255.0f <= size) ? 255.0f : size;
     float clamped = (0.0f >= max) ? 0.0f : max;
     int width = (int)clamped;
@@ -171,17 +169,17 @@ void fn_800B1C44(Rain* rain, RenderManager* camera) {
     GXEnableTexOffsets(0, 0, 1);
     GXSetBlendMode(1, 4, 5, 3);
     if (sRainLines == 0) {
-        GXBegin(0xB8, 0, rain->mCount);
-        for (unsigned int i = 0; i < rain->mCount; i++) {
-            GXPosition3f32_unk(rain->mDrops[i].mPos.x, rain->mDrops[i].mPos.y,
-                               rain->mDrops[i].mPos.z);
+        GXBegin(0xB8, 0, this->mCount);
+        for (unsigned int i = 0; i < this->mCount; i++) {
+            GXPosition3f32_unk(this->mDrops[i].mPos.x, this->mDrops[i].mPos.y,
+                               this->mDrops[i].mPos.z);
         }
     } else {
-        GXBegin(0xA8, 0, rain->mCount * 2);
-        for (unsigned int i = 0; i < rain->mCount; i++) {
-            RainDrop_unk* drop = &rain->mDrops[i];
+        GXBegin(0xA8, 0, this->mCount * 2);
+        for (unsigned int i = 0; i < this->mCount; i++) {
+            RainDrop_unk* drop = &this->mDrops[i];
             Vector3 pos(drop->mPos);
-            Vector3 end = pos + rain->mDirection * rain->mLength;
+            Vector3 end = pos + this->mDirection * this->mLength;
             GXPosition3f32_unk(pos.x, pos.y, pos.z);
             GXPosition3f32_unk(end.x, end.y, end.z);
         }
@@ -219,7 +217,7 @@ void Rain::fn_800B257C(RainDrop_unk* drop, int randomY) {
     Vector3 up = mDirection * 250.0f;
     Vector3 top(x, y, z);
     Vector3 hit;
-    if (fn_8004ECC0(lbl_8087EE98, &hit, &(top - up), &(pos + down), 0x80000000, 0, 0) == 0) {
+    if (lbl_8087EE98->fn_8004ECC0(&hit, &(top - up), &(pos + down), 0x80000000, 0, 0) == 0) {
 
         drop->mFloor = mArea.mMin.y;
     } else {

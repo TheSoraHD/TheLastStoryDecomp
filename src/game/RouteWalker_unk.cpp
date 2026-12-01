@@ -100,8 +100,6 @@ extern "C" AIManager* lbl_8087EE68;
 #include "game/U16Table_unk.h"
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 #include "atn/ColliManager_unk.h"
-extern "C" int fn_8004ECC0(ColliManager_unk* world, void* arg1, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* arg5, int arg6); // inferred: line check
 
 // inferred: name invented
 inline float LengthSq_unk(const atn::Vector3& v) {
@@ -536,7 +534,7 @@ void RouteWalker_unk::fn_80128508(int start, const atn::Vector3* dest, int arg) 
                     atn::Vector3 up(0.0f, 10.0f, 0.0f);
                     atn::Vector3 from = *dest + up;
                     atn::Vector3 to = next->mPos + up;
-                    if (fn_8004ECC0(lbl_8087EE98, 0, &from, &to, 0x80000000, 0, 0) != 0) {
+                    if (lbl_8087EE98->fn_8004ECC0(0, &from, &to, 0x80000000, 0, 0) != 0) {
                         mPointA = mDestPoint;
                     }
                 }
@@ -652,7 +650,7 @@ static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& 
 
 // inferred: line check against the field (name invented)
 static inline int LineHit_unk(const atn::Vector3& from, const atn::Vector3& to) {
-    return fn_8004ECC0(lbl_8087EE98, 0, &from, &to, 0x80000000, 0, 0);
+    return lbl_8087EE98->fn_8004ECC0(0, &from, &to, 0x80000000, 0, 0);
 }
 
 // inferred: game settings (lbl_8087F0A8)

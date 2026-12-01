@@ -9,11 +9,7 @@ extern "C" int rand();
 
 #include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, int id, void* node, const atn::Vector3& pos,
-                            const atn::Vector3& rot, const Color4f_unk& color, int arg7, int arg8, int arg9,
-                            float scale);
-extern "C" int fn_80239D58(atn::EffectManager* mgr, void* owner, int arg);
-extern "C" void fn_80232B7C(void* owner, int arg);
+extern "C" void fn_80232B7C(const void* owner, int group);
 
 MapPartsEfp* MapPartsEfp::fn_804965EC(atn::Task* parent, int type, atn::CsvTab* csv) {
     if (parent != 0) {
@@ -51,7 +47,7 @@ void MapPartsEfp::vf10() {
             Color4f_unk color;
             atn::Vector3 rot;
             atn::Vector3 pos;
-            int id = m5C;
+            void* id = m5C;
             rot.x = 0.0f;
             rot.y = 0.0f;
             rot.z = 0.0f;
@@ -62,7 +58,7 @@ void MapPartsEfp::vf10() {
             color.g = 1.0f;
             color.b = 1.0f;
             color.a = 1.0f;
-            fn_8023A8B4(lbl_8087F3C0, &mEfp, id, 0, pos, rot, color, -1, -1, 1, 1.0f);
+            lbl_8087F3C0->fn_8023A8B4(&mEfp, id, 0, pos, rot, color, -1, -1, 1, 1.0f);
             lbl_8087F3C0->mSystem.mLayer = 0;
             mDone = 1;
         }
@@ -73,7 +69,7 @@ void MapPartsEfp::vf10() {
             Color4f_unk color;
             atn::Vector3 rot;
             atn::Vector3 pos;
-            int id = m5C;
+            void* id = m5C;
             rot.x = 0.0f;
             rot.y = 0.0f;
             rot.z = 0.0f;
@@ -84,16 +80,16 @@ void MapPartsEfp::vf10() {
             color.g = 1.0f;
             color.b = 1.0f;
             color.a = 1.0f;
-            fn_8023A8B4(lbl_8087F3C0, &mEfp, id, 0, pos, rot, color, -1, -1, 1, 1.0f);
+            lbl_8087F3C0->fn_8023A8B4(&mEfp, id, 0, pos, rot, color, -1, -1, 1, 1.0f);
         }
         break;
     case 2:
-        if (fn_80239D58(lbl_8087F3C0, this, 0) == 0) {
+        if (lbl_8087F3C0->fn_80239D58(this, 0) == 0) {
             fn_80232B7C(this, 0);
             Color4f_unk color;
             atn::Vector3 rot;
             atn::Vector3 pos;
-            int id = m5C;
+            void* id = m5C;
             rot.x = 0.0f;
             rot.y = 0.0f;
             rot.z = 0.0f;
@@ -104,7 +100,7 @@ void MapPartsEfp::vf10() {
             color.g = 1.0f;
             color.b = 1.0f;
             color.a = 1.0f;
-            fn_8023A8B4(lbl_8087F3C0, &mEfp, id, 0, pos, rot, color, -1, -1, 1, 1.0f);
+            lbl_8087F3C0->fn_8023A8B4(&mEfp, id, 0, pos, rot, color, -1, -1, 1, 1.0f);
         }
         break;
     }

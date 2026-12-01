@@ -63,6 +63,7 @@ struct CommandDef_unk {
 // inferred: base of the event tree nodes (vtable 0x80793AD8)
 class Node {
 public:
+    const char* fn_80222A24() { return mName.c_str(); } // inferred: weak copy 0x80222A24
     Node() {}
     virtual ~Node(); // 0x80537780
 

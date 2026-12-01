@@ -92,7 +92,7 @@ extern "C" const wchar_t* fn_80116FC0(int kind, int id) {
 }
 
 // inferred: formats the text `id` with one argument
-extern "C" const wchar_t* fn_801170C8(int kind, int id, int arg) {
+extern "C" const wchar_t* fn_801170C8(int kind, int id, const wchar_t* arg) {
     memset(lbl_807C78F0, 0, sizeof(lbl_807C78F0));
     fn_800DD3FC(lbl_807C78F0, fn_80116FC0(kind, id), arg);
     return lbl_807C78F0;

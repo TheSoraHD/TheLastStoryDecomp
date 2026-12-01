@@ -1,4 +1,6 @@
 #include "MP/D2AMpMenu_unk.h"
+#include "atn/D2A_Task.h"
+#include "atn/D2A_Data.h"
 #include "MP/Manager2.h"
 #include "MP/D2AMpMenu.h"
 #include "MP/D2AMpMenu_unk.h"
@@ -7,27 +9,22 @@
 #include "MP/D2ACommonDialog.h"
 #include "game/MenuCommonTask.h"
 
-extern "C" int fn_804EB870(MP::Manager2* s);
-extern "C" unsigned int fn_804D9C14(MP::Manager2* s, int a, int b);
-extern "C" void fn_804D824C(MP::Manager2* s, int a, int b);
+struct PPPlayer_unk;
 // inferred: the rules of the local player (names invented)
 inline unsigned int fn_804D9C14_unk(MP::Manager2* s) {
-    return fn_804D9C14(s, fn_804EB870(s), 0);
+    return s->fn_804D9C14(s->fn_804EB870(), 0);
 }
 inline void fn_804D824C_unk(MP::Manager2* s) {
-    fn_804D824C(s, fn_804EB870(s), 0);
+    s->fn_804D824C(s->fn_804EB870(), 0);
 }
 
 extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
-extern "C" int fn_804EB1AC(MP::Manager2* s);
-extern "C" void fn_804EA608(MP::Manager2* s, int time, int b);
 extern "C" int fn_804FB620(MP::Manager2* s, int mode); // inferred: highest value of the first rule
 
 
 
-extern "C" void fn_804A53D4(MenuCommonTask* menu, int a, int b, const MP::MpRect_unk* rect, int c);
 
-inline void* FindPane_unk(void* layout, const char* name) { return fn_801FEC74(layout, name); }
+inline atn::D2A_TextParam_unk* FindPane_unk(atn::D2A_Layout_unk* layout, const char* name) { return layout->fn_801FEC74(name); }
 
 // inferred: fn_804CE61C keeps the pad in a register numbered as an inline result
 inline void* GetPad_unk() { return lbl_8087EF70; }
@@ -90,7 +87,7 @@ void D2AMpMenuSetRule::UpdateListPos_unk() {
         rect.w = pos.w;
         rect.h = pos.h;
         rect.z = -5.0f;
-        fn_801F4728(m4C[i], "base_pos(1)", &rect);
+        (m4C[i])->fn_801F4728("base_pos(1)", &rect);
     }
 }
 
@@ -102,7 +99,7 @@ int D2AMpMenuSetRule::vf0C() {
         SetAll_unk(0);
         fn_804CECEC();
         UpdateListPos_unk();
-        void* pane = FindPane_unk(&m58->mData.m10, "string0007(1)");
+        atn::D2A_TextParam_unk* pane = FindPane_unk(&m58->mData.m10, "string0007(1)");
         if (pane != 0) {
             float w = fn_8006EF48(lbl_8087EEC8, 16.0f, fn_800A4450(pane, 0, 0).data(), 0.0f, 1, 1);
             SetPaneValue_unk(&m58->mData.m10, "pos0017", 0, 590.0f - w);
@@ -242,14 +239,14 @@ int D2AMpMenuSetRule::fn_804CE2EC(int count) {
 void D2AMpMenuSetRule::fn_804CE61C() {
     void* pad = GetPad_unk();
     if (m5C == 6) {
-        if (fn_804EB1AC(lbl_8087F610) == 0 ||
+        if (lbl_8087F610->fn_804EB1AC() == 0 ||
             fn_804D9C14_unk(lbl_8087F610) == 1) {
             fn_804CDE1C(4);
         }
     } else {
         int count = m68 == 1 ? 2 : m68 == 2 ? 4 : GetMaxLives_unk() + 1;
         if (fn_804CE2EC(count) == 2) {
-            if (fn_804EB1AC(lbl_8087F610) == 1) {
+            if (lbl_8087F610->fn_804EB1AC() == 1) {
                 fn_804D824C_unk(lbl_8087F610);
             }
             fn_804CDE1C(6);
@@ -306,7 +303,7 @@ void D2AMpMenuSetRule::vf14() {
             rect.w = pos.w;
             rect.h = pos.h;
             rect.z = -10.0f;
-            fn_804A53D4(MenuCommonTask::sInstance, 0, 0, &rect, 0);
+            (MenuCommonTask::sInstance)->fn_804A53D4(0, 0, &rect, 0);
         }
         if (m78 == 2) {
             MenuCommonTask::sInstance->fn_804A3C24(lbl_8087F86C->Get_unk(m68 + 0xD6), 0);
@@ -334,8 +331,8 @@ void D2AMpMenuSetRule::fn_804CECEC() {
     m78 = lbl_8087F610->mMode;
     const wchar_t* text = lbl_8087F86C->Get_unk(0xDB);
     const char* name = "name(1)";
-    void* layout = &m4C[0]->mData.m10;
-    fn_801FEE08(layout, fn_800DC6B4(name), text);
+    atn::D2A_Layout_unk* layout = &m4C[0]->mData.m10;
+    layout->fn_801FEE08(fn_800DC6B4(name), text);
     m6C[0] = lbl_8087F610->m5A4;
     if (m78 == 2) {
         SetPaneText_unk(&m4C[1]->mData.m10, "name(1)", lbl_8087F86C->Get_unk(0xDC));
@@ -379,7 +376,7 @@ void D2AMpMenuSetRule::fn_804CF078(int arg) {
         time = -1;
     }
     if (time != lbl_8087F610->m564) {
-        fn_804EA608(lbl_8087F610, time, 0);
+        lbl_8087F610->fn_804EA608(time, 0);
     }
     int lives = m6C[0];
     MP::Manager2* session = lbl_8087F610;

@@ -1,6 +1,8 @@
 // Chant of a magic (ControlChant), casting it (ControlMagic) and the end of the cast
 // (ControlMagicEnd).
 #include "atn/RenderSetting_unk.h"
+#include "db/BulletParam_unk.h"
+#include "atn/ColliManager_unk.h"
 #include "game/GameConfig_unk.h"
 #include "chr/ControlChant.h"
 #include "game/AiTarget.h"
@@ -58,17 +60,9 @@ extern "C" GameTask* lbl_8087F430;
 extern "C" PlayerManager* lbl_8087F8A0;
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
-extern "C" int fn_8004ECC0(void* world, atn::Vector3* hit, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg); // inferred: ray test
 extern "C" int fn_80219558(int id);
 extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet/skill data by id
-extern "C" int fn_80219344(CharaTask* chara, int arg);
-extern "C" int fn_8021A888(HitInfo_unk* hit);
-extern "C" int fn_8021A8D0(HitInfo_unk* hit);
-extern "C" int fn_8021A918(HitInfo_unk* hit);
-extern "C" int fn_8021A984(HitInfo_unk* hit);
+extern "C" HitInfo_unk* fn_80219344(CharaTask* chara, int slot);
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 extern "C" float PSVECMag(const atn::Vector3* v);
 extern "C" void PSVECNormalize(const atn::Vector3* src, atn::Vector3* dst);
@@ -201,7 +195,7 @@ ControlChant::ControlChant(Chara_unk* chara, CharaTask* target, const atn::Vecto
     atn::Vector3 to(mChara->mPos);
     from.y += 5.0f;
     to.y -= 60.0f;
-    if (fn_8004ED34(lbl_8087EE98, &res, &from, &to, 0x80000000, 0, 0)) {
+    if (lbl_8087EE98->fn_8004ED34(&res, &from, &to, 0x80000000, 0, 0)) {
         m14 = res.m04;
     }
     lbl_8087F490->fn_803E2110(0, mChara);
@@ -311,18 +305,18 @@ int ControlChant::vf0C() {
                     PSVECNormalize(&dir, &dir);
                     float radius = hit ? hit->m58 : 1.0f;
                     to -= dir * radius * 0.8f;
-                    if (dist > radius && fn_8004ECC0(lbl_8087EE98, 0, &from, &to, 0x80000002, 0, 0)) {
+                    if (dist > radius && lbl_8087EE98->fn_8004ECC0(0, &from, &to, 0x80000002, 0, 0)) {
                         atn::Vector3 side = Cross_unk(dir, atn::Vector3(0.0f, 1.0f, 0.0f));
                         to = m08 - side * radius * 0.8f;
                         dir = to - from;
                         PSVECNormalize(&dir, &dir);
                         to -= dir;
-                        if (fn_8004ECC0(lbl_8087EE98, 0, &from, &to, 0x80000002, 0, 0)) {
+                        if (lbl_8087EE98->fn_8004ECC0(0, &from, &to, 0x80000002, 0, 0)) {
                             to = m08 + side * radius * 0.8f;
                             dir = to - from;
                             PSVECNormalize(&dir, &dir);
                             to -= dir;
-                            if (fn_8004ECC0(lbl_8087EE98, 0, &from, &to, 0x80000002, 0, 0)) {
+                            if (lbl_8087EE98->fn_8004ECC0(0, &from, &to, 0x80000002, 0, 0)) {
                                 ok = 0;
                             } else {
                                 m08 = to + dir;
@@ -678,7 +672,7 @@ int ControlMagic::vf0C() {
                     lbl_8087F048->fn_80107208(hit->mB0, &mChara->mPos, 1.0f);
                 }
             }
-            if ((mChara->mType == 0 || mChara->mType == 3) && fn_8021A984(hit) &&
+            if ((mChara->mType == 0 || mChara->mType == 3) && hit->fn_8021A984() &&
                 lbl_8087F430->fn_80370174(0x442) >= 7) {
                 lbl_8087F430->fn_803750E4(0x9C);
             }
@@ -689,17 +683,17 @@ int ControlMagic::vf0C() {
             case 1:
             case 9:
             case 10:
-                if (fn_8021A888(hit)) {
+                if (hit->fn_8021A888()) {
                     lbl_8087F430->fn_803750E4(0xE0);
                 }
                 break;
             case 6:
-                if (fn_8021A888(hit)) {
+                if (hit->fn_8021A888()) {
                     lbl_8087F430->fn_803750E4(0xF5);
                 }
                 break;
             case 4:
-                if (fn_8021A888(hit) && lbl_8087F430 && lbl_8087F430->m10D0 >= 0x31CE0) {
+                if (hit->fn_8021A888() && lbl_8087F430 && lbl_8087F430->m10D0 >= 0x31CE0) {
                     lbl_8087F430->fn_803750E4(0x1C2);
                 }
                 break;
@@ -712,10 +706,10 @@ int ControlMagic::vf0C() {
                 lbl_8087F048->fn_801092C8(0xD, mChara, hit->mId, 0);
             }
         }
-        if (lbl_8087F498 && (fn_8021A8D0(hit) || fn_8021A918(hit)) && mChara->mType == 2) {
+        if (lbl_8087F498 && (hit->fn_8021A8D0() || hit->fn_8021A918()) && mChara->mType == 2) {
             lbl_8087F498->fn_803EA77C(0, 0x1E, 0x1E, 1.0f, 10.0f);
         }
-        if ((fn_8021A8D0(hit) || fn_8021A918(hit)) && lbl_8087F048) {
+        if ((hit->fn_8021A8D0() || hit->fn_8021A918()) && lbl_8087F048) {
             CharaTask* chara = mChara;
             chara->mStatus.fn_8012F034(lbl_8087F048->fn_8010CCD8(chara));
         }

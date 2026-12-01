@@ -1,4 +1,6 @@
 #include "game/DamageCalc_unk.h"
+#include "db/BulletParam_unk.h"
+#include "atn/ColliManager_unk.h"
 #include "atn/Memory.h"
 #include "game/CharaStatus.h"
 #include "game/CharaTask.h"
@@ -17,8 +19,6 @@ extern "C" int rand();
 extern "C" void PSVECNormalize(const atn::Vector3* src, atn::Vector3* dst);
 
 extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet data by id
-extern "C" int fn_8021A684(HitInfo_unk* data); // inferred: the bullet is an attack (kind test)
-extern "C" int fn_8021A9CC(HitInfo_unk* data); // inferred: kind test
 extern "C" void* fn_800EFC64(int id);         // inferred: effect of a skill (game/BattleEfp_unk.cpp)
 
 // inferred: skill effect manager (as in gmk/HealPoint.cpp)
@@ -38,17 +38,12 @@ extern "C" GameConfig_unk* lbl_8087F0A8;
 // inferred: collision world (lbl_8087EE98)
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" int fn_8004ED34(void* world, void* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* a, int b);
 
 #include "atn/net/Manager.h"
 extern "C" atn::net::Manager* lbl_8087F628;
 
 #include "MP/Manager2.h"
 extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
-extern "C" PPPlayer_unk* fn_804EB7C4(MP::Manager2* session, CharaTask* chara);
-extern "C" PPCharaEntry_unk* fn_804EB814(MP::Manager2* session, CharaTask* chara);
-extern "C" int fn_804EB4AC(MP::Manager2* session, PPPlayer_unk* player);
 
 #include "game/HitEvent_unk.h"
 
@@ -117,7 +112,7 @@ int fn_8003EA3C(DamageResult_unk* result, HitInfo_unk* data, CharaTask* attacker
         if (attacker != 0 && result->mDamage < 0) {
             ClearBuffs_unk(attacker, result, flags);
         }
-        if (attacker != 0 && target != 0 && fn_8021A684(data)) {
+        if (attacker != 0 && target != 0 && data->fn_8021A684()) {
             CharaStatus* from = &attacker->mStatus;
             CharaStatus* to = &target->mStatus;
             if (from->fn_80133EE8(0x1A)) {
@@ -421,7 +416,7 @@ int fn_8003F538(HitInfo_unk* data, CharaStatus* attacker, CharaStatus* target, u
         if (lbl_8087F610->m50C != 0) {
             result = 0;
         } else if (target->mChara != 0) {
-            PPPlayer_unk* player = fn_804EB7C4(lbl_8087F610, target->mChara);
+            PPPlayer_unk* player = lbl_8087F610->fn_804EB7C4(target->mChara);
             if (player != 0 && ((player->mD4C & 0x400) || (player->mD4C & 0x800))) {
                 result = 0;
             }
@@ -735,26 +730,26 @@ int fn_80040B44(DamageResult_unk* result, HitInfo_unk* data, CharaStatus* attack
                 CharaTask* chara = target->mChara;
                 if (chara != 0) {
                     CharaTask* other = attacker->mChara;
-                    fn_804EB7C4(lbl_8087F610, other);
-                    PPPlayer_unk* player = fn_804EB7C4(lbl_8087F610, chara);
+                    lbl_8087F610->fn_804EB7C4(other);
+                    PPPlayer_unk* player = lbl_8087F610->fn_804EB7C4(chara);
                     int mode = lbl_8087F610->mMode;
                     if (mode == 1 || !mode) {
                         if (player != 0 && player->mFlags.mActive == 1 &&
-                            (player->mFlags.m30 == 1 || fn_804EB4AC(lbl_8087F610, player) != 0)) {
+                            (player->mFlags.m30 == 1 || lbl_8087F610->fn_804EB4AC(player) != 0)) {
                             local = true;
                         }
                     } else {
-                        fn_804EB814(lbl_8087F610, other);
-                        PPCharaEntry_unk* team = fn_804EB814(lbl_8087F610, chara);
+                        lbl_8087F610->fn_804EB814(other);
+                        PPCharaEntry_unk* team = lbl_8087F610->fn_804EB814(chara);
                         if (other != 0) {
                             if ((player != 0 && player->mFlags.mActive == 1 &&
-                                 (player->mFlags.m30 == 1 || fn_804EB4AC(lbl_8087F610, player) != 0)) ||
+                                 (player->mFlags.m30 == 1 || lbl_8087F610->fn_804EB4AC(player) != 0)) ||
                                 (team != 0 && team->mActive == 1)) {
                                 local = true;
                             }
                         } else {
                             if ((player != 0 && player->mFlags.mActive == 1 &&
-                                 (player->mFlags.m30 == 1 || fn_804EB4AC(lbl_8087F610, player) != 0)) ||
+                                 (player->mFlags.m30 == 1 || lbl_8087F610->fn_804EB4AC(player) != 0)) ||
                                 (team != 0 && team->mActive == 1)) {
                                 local = true;
                             }
@@ -795,7 +790,7 @@ int fn_80040B44(DamageResult_unk* result, HitInfo_unk* data, CharaStatus* attack
         if ((status & 0x80000) == 0x80000 && (immune & 0x80000) == 0) {
             result->mFlag30 = 1;
         }
-    } else if (fn_8021A9CC(data)) {
+    } else if (data->fn_8021A9CC()) {
         result->mDamage = 0;
         result->mType = 1;
     }
@@ -839,8 +834,8 @@ int fn_800413EC(int kind, CharaTask* chara, CharaTask* target) {
         atn::Vector3 from = target->mPos;
         from.y += 10.0f;
         atn::Vector3 to = from + dir * (8.0f + target->m5B0);
-        void* world = lbl_8087EE98;
-        if (fn_8004ED34(world, 0, &from, &to, target->fn_80179D44() | 0x80000000, 0, 0)) {
+        ColliManager_unk* world = lbl_8087EE98;
+        if (world->fn_8004ED34(0, &from, &to, target->fn_80179D44() | 0x80000000, 0, 0)) {
             blocked = chara->fn_80156120(target);
             chance += (target->mFlag22 == 1 || lbl_8087F610 != 0) ? 0.05f : 0.3f;
         }

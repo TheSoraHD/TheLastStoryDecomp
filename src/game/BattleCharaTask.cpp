@@ -1,4 +1,9 @@
+#include "db/ItemParam_unk.h"
+#include "MP/Manager2.h"
 #include "Event/Manager.h"
+#include "db/BulletParam_unk.h"
+#include "atn/LH_MotionSet.h"
+#include "atn/ColliManager_unk.h"
 #include "db/HateParam_unk.h"
 #include "game/PopupTask.h"
 #include "atn/EffectSystem_unk.h"
@@ -50,7 +55,6 @@
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" GameTask* lbl_8087F430;
-extern "C" void fn_804776F4(atn::LH_MotionSet* set, atn::Model* model); // inferred: applies the motions
 // inferred: effect manager (lbl_8087F048, as in game/CharaTask.cpp)
 extern "C" BattleTask* lbl_8087F048;
 // inferred: colour as four floats (as in game/CharaTask.cpp)
@@ -114,14 +118,12 @@ extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" int atoi(const char* s);
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" bool* fn_802185F4(); // inferred: motions in use
-extern "C" void fn_80477694(atn::LH_MotionSet* set, const char* path);
 extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes the task
 // inferred: multiplayer session (lbl_8087F610)
 namespace MP {
 struct Manager2; // MP/Manager2.h
 }
 extern "C" MP::Manager2* lbl_8087F610;
-extern "C" int fn_804EB1AC(MP::Manager2* session);
 extern "C" int fn_8021446C(int index, int arg); // inferred: entry of the level equipment table
 
 // inferred: sound effects of the battle (names invented; 0 lock-on, 2 death, 4 crossbow selection)
@@ -220,8 +222,6 @@ int BattleCharaTask::vf0C() {
     return ok;
 }
 
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
 atn::Vector3 fn_8017C9AC(CharaTask* chara); // inferred: position of the character's eyes
@@ -450,7 +450,7 @@ void BattleCharaTask::fn_800E3F5C() {
             mask = 0x10;
         }
         int found = 0;
-        if (fn_8004ED34(lbl_8087EE98, &result, &start, &to, mask, &mColli, 0) != 0 && result.m38 != 0 &&
+        if (lbl_8087EE98->fn_8004ED34(&result, &start, &to, mask, &mColli, 0) != 0 && result.m38 != 0 &&
             (result.m38->mFlags & 2) == 2) {
             CharaTask* chara = (CharaTask*)result.m38->m0C;
             enemy = 0;
@@ -494,8 +494,6 @@ extern "C" float fn_800A56A8(void* pad, int port, int axis, int arg); // inferre
 struct Pad_unk;
 extern "C" Pad_unk* lbl_8087EF70; // inferred: pad of the stick
 // inferred: target in front of the character for the cover actions (game/BattleTask.cpp, BattleAim_unk)
-extern "C" int fn_80211734(HitInfo_unk* item);                 // inferred: infinite item
-extern "C" HitInfo_unk* fn_80211480(int code);                 // inferred: entry of an item code (db/ItemParam_unk.h)
 
 // inferred: button of the cover attack (2 with the attack type A); name invented
 // inferred: drops the lock-on target when it can no longer be targeted (name invented)
@@ -531,7 +529,7 @@ static inline atn::Vector3 Neg_unk(const atn::Vector3& v) {
     return atn::Vector3(-v.x, -v.y, -v.z);
 }
 static inline bool IsAttackTypeA_unk() {
-    return SetConfig::sInstance->mAttackType == 0;
+    return SetConfig::sInstance->mControl.mAttackType == 0;
 }
 static inline int AttackButton_unk() {
     bool typeA = IsAttackTypeA_unk();
@@ -774,7 +772,7 @@ void BattleCharaTask::fn_800E4278(GameTask* task) {
                     if (m14A4 <= 0 && (action.m00 == -1 || lbl_8087F0A8->mPlayer.mTouchHelp != 0) && m139C == 0) {
                         EnemyTask* enemy = task->fn_8036DDD4();
                         if (enemy != 0) {
-                            FixedArray_unk<HitInfo_unk*, 4> items;
+                            FixedArray_unk<ItemParamEntry_unk*, 4> items;
                             if (enemy->mStatus.IsState_unk(0x20) && enemy->mStatus.m224 > 0) {
                                 if (task->fn_803761BC() && fn_80219558(m50) == 0 && mFlag28) {
                                     action.m00 = 9;
@@ -782,7 +780,7 @@ void BattleCharaTask::fn_800E4278(GameTask* task) {
                             } else if (enemy->mStatus.IsState_unk(0x40)) {
                                 int num = (Inventory::instance_)->fn_804444E8(400);
                                 if (num > 0) {
-                                    HitInfo_unk* item = fn_80211480(400);
+                                    ItemParamEntry_unk* item = fn_80211480(400);
                                     items.PushBack_unk(item);
                                     if (!shown) {
                                         action.m08 = num;
@@ -816,11 +814,11 @@ void BattleCharaTask::fn_800E4278(GameTask* task) {
                                 } else if (items.mSize != 0) {
                                     unsigned int count = items.mSize;
                                     for (unsigned int i = 0; i < count; i++) {
-                                        if (!fn_80211734(items.mData[i])) {
+                                        if (!items.mData[i]->fn_80211734()) {
                                             (Inventory::instance_)->fn_8044441C(items.mData[i]->mId, 1);
                                         }
                                         DamageResult_unk result;
-                                        fn_8003F1E4(&result, items.mData[i], this, enemy, 0);
+                                        fn_8003F1E4(&result, (HitInfo_unk*)items.mData[i], this, enemy, 0);
                                         if (items.mData[i]->mId != 400) {
                                             lbl_8087F048->fn_80108C10(&result, enemy->mPos + atn::Vector3(0.0f, 15.0f, 0.0f),
                                                         this, 0, 1, 0);
@@ -1013,7 +1011,7 @@ void BattleCharaTask::fn_800E589C() {
                 if (mMotion.mTracks[0].m08 > 13.0f && !mFlag31) {
                     int count = m1424;
                     m1424 = 0;
-                    if (SetConfig::sInstance->mAttackType == 0 || pressed != 0) {
+                    if (SetConfig::sInstance->mControl.mAttackType == 0 || pressed != 0) {
                         if (fn_800E7214(&target.mChara, 1)) {
                             mFlagC30 = 1;
                             m1444 = target.mPos;
@@ -1047,7 +1045,7 @@ void BattleCharaTask::fn_800E589C() {
                         frame = mMotion.fn_80097D7C(0) - 2.0f;
                     }
                 }
-                if (SetConfig::sInstance->mAttackType != 0 && lbl_8087F610 != 0) {
+                if (SetConfig::sInstance->mControl.mAttackType != 0 && lbl_8087F610 != 0) {
                     if (mMotion.mTracks[0].m00 == 0x162) {
                         frame = 18.0f;
                     } else if (mMotion.mTracks[0].m00 == 0x163) {
@@ -1388,7 +1386,7 @@ void BattleCharaTask::fn_800E62AC(GameTask* field, int a, int b) {
 int BattleCharaTask::fn_800E70EC(int a, int b, int c) {
     if (m1424 == 0 || a != 0) {
         GameConfig_unk* config = lbl_8087F0A8;
-        if (SetConfig::sInstance->mAttackType != 0 && !mFlagB16 && c == 0 && config->mInput.fn_801231D0(4) &&
+        if (SetConfig::sInstance->mControl.mAttackType != 0 && !mFlagB16 && c == 0 && config->mInput.fn_801231D0(4) &&
             !mFlag31) {
             if (a == 0) {
                 BattleTask* mgr = lbl_8087F048;
@@ -1412,7 +1410,7 @@ int BattleCharaTask::fn_800E7214(CharaTask** out, int keep) {
     if (mFlag31 || mFlagB16) {
         return 0;
     }
-    if (SetConfig::sInstance->mAttackType == 0) {
+    if (SetConfig::sInstance->mControl.mAttackType == 0) {
         if (fn_80178078() < 0.4f || m1424 > 0) {
             return 0;
         }
@@ -1430,7 +1428,7 @@ int BattleCharaTask::fn_800E7214(CharaTask** out, int keep) {
     }
     if (ok) {
         if (lbl_8087F048->fn_801004FC((BattleTarget_unk*)out, this, &dir, range, config->mPlayer.m24C)) {
-            if (keep == 0 || (CharaTask*)m1440 != *out || SetConfig::sInstance->mAttackType != 0) {
+            if (keep == 0 || (CharaTask*)m1440 != *out || SetConfig::sInstance->mControl.mAttackType != 0) {
                 m1440 = (int)*out;
                 return 1;
             }
@@ -1960,7 +1958,7 @@ void BattleCharaTask::fn_800E8688(int id, int b, CharaTask* target, const atn::V
     m598 = 0;
     int manual = 0;
     if (config->mPlayer.m318 != 0) {
-        if (mType == 0 && SetConfig::sInstance->mAttackType != 0) {
+        if (mType == 0 && SetConfig::sInstance->mControl.mAttackType != 0) {
             manual = 1;
         }
         if (manual && id == 200) {
@@ -2104,7 +2102,7 @@ void BattleCharaTask::fn_800E932C(atn::Vector3* pos, atn::Vector3* dir, int from
             if (m648 != 0 && m648->m04 != 0) {
                 atn::ColliResult_unk result;
                 atn::Vector3 to = *pos + *dir * 800.0f;
-                if (fn_8004ED34(lbl_8087EE98, &result, pos, &to, 4, &mColli, 0)) {
+                if (lbl_8087EE98->fn_8004ED34(&result, pos, &to, 4, &mColli, 0)) {
                     if (fromShot) {
                         *dir = result.m04 - shot;
                     } else {
@@ -2130,7 +2128,7 @@ void BattleCharaTask::fn_800E932C(atn::Vector3* pos, atn::Vector3* dir, int from
         if (m648 != 0) {
             atn::ColliResult_unk result;
             atn::Vector3 to = *pos + *dir * 800.0f;
-            if (fn_8004ED34(lbl_8087EE98, &result, pos, &to, 4, &mColli, 0)) {
+            if (lbl_8087EE98->fn_8004ED34(&result, pos, &to, 4, &mColli, 0)) {
                 if (fromShot) {
                     *dir = result.m04 - shot;
                 } else if (mFlagB19) {
@@ -2775,7 +2773,7 @@ void BattleCharaTask::fn_800EBD00(int mode, int prev) {
                 mMotion.fn_80097A20(i);
             }
         }
-        fn_80477694(&m8C, "/database/chara/motion/na000_00.mchr");
+        m8C.fn_80477694("/database/chara/motion/na000_00.mchr");
         mAC = 2;
     }
 }
@@ -2788,9 +2786,9 @@ int BattleCharaTask::fn_800EBE84() {
         if (m8C.fn_80473F50()) {
             return 1;
         }
-        fn_804776F4(&m8C, &mMotion);
+        m8C.fn_804776F4(&mMotion);
         if ((m54C & 0x4000) != 0x4000) {
-            fn_804776F4(&m98, &mMotion);
+            m98.fn_804776F4(&mMotion);
         }
         mAC = 3;
     }
@@ -2853,7 +2851,7 @@ int BattleCharaTask::fn_800EE180() {
 }
 
 void BattleCharaTask::fn_800EE360() {
-    if (lbl_8087F610 != 0 && fn_804EB1AC(lbl_8087F610) == 0) {
+    if (lbl_8087F610 != 0 && lbl_8087F610->fn_804EB1AC() == 0) {
         return;
     }
     if (mFlag22 != 1 && lbl_8087F430 != 0 && lbl_8087F430->fn_80370174(0x399) > 0) {
@@ -2950,9 +2948,6 @@ __declspec(noinline) int BattleCharaTask::fn_800EE640(CharaTask* chara) {
     return IsSameGroup_unk(chara, this);
 }
 
-extern "C" int fn_8021A984(HitInfo_unk* skill); // inferred: the skill heals
-extern "C" int fn_8004D388(void* world, atn::ColliResult_unk* result, const atn::Vector3* center, const atn::Vector3* move,
-                           unsigned int mask, void* ignore, int arg, float radius); // inferred: sweep test
 
 // NONMATCHING: 98.9% - registers and stack slots
 // inferred: sends the character to the healing magic `effect` (or to the nearest one, or to a player who can
@@ -2969,7 +2964,7 @@ int BattleCharaTask::fn_800EE794(SkillEffect* effect) {
             SkillEffect* bullet = ((SkillEffectManager*)lbl_8087F9E8)->GetBullet_unk(i);
             if (fn_800EE640(bullet->m08)) {
                 HitInfo_unk* hit = bullet->m04;
-                if (hit != 0 && fn_8021A984(hit) && (hit->mAC & 0x1000000) != 0x1000000) {
+                if (hit != 0 && hit->fn_8021A984() && (hit->mAC & 0x1000000) != 0x1000000) {
                     atn::Vector3 d = bullet->m10 - mPos;
                     float dist = PSVECSquareMag(&d);
                     if (dist < best) {
@@ -2983,7 +2978,7 @@ int BattleCharaTask::fn_800EE794(SkillEffect* effect) {
             SkillEffect* bullet = ((SkillEffectManager*)lbl_8087F9E8)->GetBullet_unk(i);
             if (fn_800EE640(bullet->m08)) {
                 HitInfo_unk* hit = bullet->m04;
-                if (hit != 0 && fn_8021A984(hit) && (hit->mAC & 0x400000) == 0x400000 &&
+                if (hit != 0 && hit->fn_8021A984() && (hit->mAC & 0x400000) == 0x400000 &&
                     (hit->mAC & 0x1000000) != 0x1000000) {
                     effect = bullet;
                     break;
@@ -3001,7 +2996,7 @@ int BattleCharaTask::fn_800EE794(SkillEffect* effect) {
             for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
                 if (fn_800EE640(p)) {
                     HitInfo_unk* hit = p->mStatus.m2CC[0].m[0] > 0 ? fn_80219E6C(p->mStatus.m2CC[0].m[0]) : 0;
-                    if (hit != 0 && fn_8021A984(hit)) {
+                    if (hit != 0 && hit->fn_8021A984()) {
                         atn::Vector3 d = mPos - p->mPos;
                         float dist = PSVECSquareMag(&d);
                         if (dist < best) {
@@ -3054,9 +3049,9 @@ int BattleCharaTask::fn_800EE794(SkillEffect* effect) {
         atn::Vector3 from = state.m0C;
         atn::Vector3 to = from + atn::Vector3(0.0f, -400.0f, 0.0f);
         from.y += 10.0f;
-        void* world = lbl_8087EE98;
+        ColliManager_unk* world = lbl_8087EE98;
         atn::ColliResult_unk result;
-        if (fn_8004ED34(world, &result, &from, &to, fn_80179D44() | 0x80000000, 0, 0)) {
+        if (world->fn_8004ED34(&result, &from, &to, fn_80179D44() | 0x80000000, 0, 0)) {
             state.m0C = result.m04;
         }
         from = target;
@@ -3064,7 +3059,7 @@ int BattleCharaTask::fn_800EE794(SkillEffect* effect) {
         from.y += 10.0f;
         to.y += 10.0f;
         world = lbl_8087EE98;
-        if (fn_8004ED34(world, &result, &from, &to, fn_80179D44() | 0x80000000, 0, 0)) {
+        if (world->fn_8004ED34(&result, &from, &to, fn_80179D44() | 0x80000000, 0, 0)) {
             state.m0C = result.m04;
         }
         from = state.m0C;
@@ -3072,14 +3067,14 @@ int BattleCharaTask::fn_800EE794(SkillEffect* effect) {
         from.y += 10.0f;
         to.y -= 10.0f;
         world = lbl_8087EE98;
-        if (fn_8004ED34(world, &result, &from, &to, fn_80179D44() | 0x80000000, 0, 0)) {
+        if (world->fn_8004ED34(&result, &from, &to, fn_80179D44() | 0x80000000, 0, 0)) {
             state.m0C = result.m04;
         }
         from = state.m0C;
         from.y += 5.0f;
         atn::Vector3 move(0.0f, 0.0f, 0.0f);
         world = lbl_8087EE98;
-        if (fn_8004D388(world, &result, &from, &move, fn_80179D44() | 0x80000000, 0, 0, 5.0f)) {
+        if (world->fn_8004D388(&result, &from, &move, fn_80179D44() | 0x80000000, 0, 0, 5.0f)) {
             state.m0C = result.m10;
             state.m0C.y -= 5.0f;
         }

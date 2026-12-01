@@ -12,6 +12,9 @@ namespace atn {
 // the older name used in this project.
 class Texture {
 public:
+    void fn_800D58A4();
+    void fn_800D594C(const char*);
+    int fn_800D5A3C();
     Texture();  // 0x800D5738
     ~Texture(); // 0x800D5808
     void fn_800D5908(const char* path); // inferred: loads a texture file (m20.vf0C)

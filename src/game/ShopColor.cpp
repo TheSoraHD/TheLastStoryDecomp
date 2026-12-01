@@ -1,4 +1,6 @@
 #include "game/ShopColor.h"
+#include "atn/D2A_Task.h"
+#include "atn/D2A_Data.h"
 #include "game/Inventory.h"
 #include "atn/Memory.h"
 #include "atn/SoundRef.h"
@@ -17,31 +19,26 @@ extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred:
 extern "C" int fn_800DC12C(const char* s);                          // inferred: string to int
 extern "C" unsigned int fn_800DC6B4(const char* s);                 // inferred: string hash
 extern "C" ShopD2A_unk* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
-extern "C" void fn_801FEE08(void* layout, unsigned int hash, const wchar_t* text); // inferred: sets a text
-extern "C" void fn_801FECE0(void* layout, unsigned int hash, float value);
 extern "C" atn::SoundRef fn_80117228(int id); // inferred: plays a system sound effect
 struct Pad_unk;
 extern "C" Pad_unk* lbl_8087EF70;
 extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
 
-extern "C" ShopPoint_unk fn_801F4E8C(atn::Task* layout, unsigned int hash);
-inline ShopPoint_unk GetPanePos_unk(atn::Task* layout, const char* name) {
-    return fn_801F4E8C(layout, fn_800DC6B4(name));
+inline ShopPoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* name) {
+    return layout->fn_801F4E8C(fn_800DC6B4(name));
 }
 // inferred: texture rectangle (as MenuUV_unk in game/MenuCommonTask.cpp)
 typedef atn::Vector4_unk ShopUV_unk; // inferred: texture rectangle
 // inferred: sets a texture rectangle (the rectangle is passed by value)
-inline void SetPaneText_unk(void* layout, const char* name, const wchar_t* text) {
-    fn_801FEE08(layout, fn_800DC6B4(name), text);
+inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
+    layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
-inline void SetPaneFloat_unk(void* layout, const char* name, float value) {
-    fn_801FECE0(layout, fn_800DC6B4(name), value);
+inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
+    layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
 
 extern "C" ItemParamEntry_unk* fn_80211480(int id);
 // inferred: party data (Inventory::instance_)
-extern "C" void fn_804A55FC(MenuCommonTask* menu, atn::Task* id, const char* name, const ShopPoint_unk* rect,
-                            int end);
 extern "C" void fn_804A39EC(ShopD2A_unk* anime, int arg1, int repeat, float frame, float speed);
 extern "C" void fn_804A3A68(ShopLayout_unk* layout, int arg1, int repeat, float frame, float speed);
 
@@ -172,7 +169,7 @@ void ShopColor::vf14() {
             char name[0x40];
             sprintf(name, "list_cursor%d", mCursor - mScrollTop + 1);
             ShopPoint_unk pos = GetPanePos_unk(mListBase, name);
-            fn_804A55FC(MenuCommonTask::sInstance, mList[mCursor - mScrollTop], 0, &pos, 0);
+            (MenuCommonTask::sInstance)->fn_804A55FC(mList[mCursor - mScrollTop], 0, &pos, 0);
         }
         break;
     case 8:

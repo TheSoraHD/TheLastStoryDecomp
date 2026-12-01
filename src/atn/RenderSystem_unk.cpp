@@ -131,9 +131,7 @@ struct RenderSystemPassTables_unk {
 };
 extern "C" void fn_800BC798();
 
-extern "C" int fn_800B5994(void* value, const void* bounds);
 namespace atn {
-float fn_800B6218(LayerOcclusionCPU* layer, const AABB_unk* box); // inferred: hidden part of a box (atn/LayerOcclusionCPU.cpp)
 }
 
 // inferred: clamp with the bounds passed by reference (each bound is read twice; name invented)
@@ -1023,9 +1021,9 @@ atn::Matrix3x4 atn::RenderManager::fn_800C0900(int mode, int a, int b, int c) {
 }
 
 int atn::RenderManager::fn_800C0A50(const atn::AABB_unk* bounds) {
-    void* pass = *(void**)this;
+    atn::LayerOcclusionCPU* pass = static_cast<atn::LayerOcclusionCPU*>(mLayers[0]);
     if (pass != 0) {
-        return !fn_800B5994(pass, bounds);
+        return !pass->fn_800B5994(bounds);
     }
     return 1;
 }
@@ -1321,7 +1319,7 @@ void atn::RenderManager::AddResolveTexture(atn::Texture_unk* tex, int format) {
 float atn::RenderManager::fn_800C169C(const atn::AABB_unk* bounds) {
     void* pass = *(void**)this;
     if (pass != 0) {
-        return atn::fn_800B6218((atn::LayerOcclusionCPU*)pass, bounds);
+        return ((atn::LayerOcclusionCPU*)pass)->fn_800B6218(bounds);
     }
     return 0.0f;
 }

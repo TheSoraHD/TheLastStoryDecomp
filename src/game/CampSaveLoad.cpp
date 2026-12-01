@@ -1,4 +1,6 @@
 #include "game/CampSaveLoad.h"
+#include "atn/D2A_Task.h"
+#include "atn/D2A_Data.h"
 #include "game/GameSaveData.h"
 #include "atn/D2A_TaskApi_unk.h"
 #include "game/GameTask.h"
@@ -52,10 +54,9 @@ extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 // inferred: 2D point of a d2anime pane (names invented)
 // inferred: position of the pane `hash` of `layout`
-extern "C" void fn_801FED24(void* layout, unsigned int hash, int index, float value);
 // inferred: sets the value `index` of the pane `name` (name invented)
-inline void SetPaneValue_unk(void* layout, const char* name, int index, float value) {
-    fn_801FED24(layout, fn_800DC6B4(name), index, value);
+inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
+    layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
 extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
 extern "C" int fn_800DC1DC(const wchar_t* s); // inferred: wide string to int
@@ -169,10 +170,9 @@ extern "C" int strcmp(const char* a, const char* b);
 // inferred: plays a d2anime (as in game/MenuCommonTask.cpp)
 extern "C" void fn_804A3AF0(atn::Task* anime, int arg1, int repeat, float frame, float speed);
 extern "C" void fn_804A3B60(atn::Task* layout, int arg1, int repeat, float frame, float speed);
-extern "C" void fn_801FECE0(void* layout, unsigned int hash, float value); // inferred: sets a value of a pane
 // inferred: sets the value of the pane `name` of the layout of `anime` (name invented)
 inline void SetPane_unk(atn::D2A_Task* anime, const char* name, float value) {
-    fn_801FECE0(&anime->mData.m10, fn_800DC6B4(name), value);
+    anime->mData.m10.fn_801FECE0(fn_800DC6B4(name), value);
 }
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device (screen size)
 
@@ -252,19 +252,18 @@ int CampSaveLoad::vf0C() {
     return 0;
 }
 
-extern "C" void fn_801FEE08(void* layout, unsigned int hash, const wchar_t* text);
 // inferred: sets the text of the pane `name` of the layout of `anime` (name invented)
 inline void SetPaneText_unk(atn::D2A_Task* anime, const char* name, const wchar_t* text) {
-    fn_801FEE08(&anime->mData.m10, fn_800DC6B4(name), text);
+    anime->mData.m10.fn_801FEE08(fn_800DC6B4(name), text);
 }
 extern "C" void fn_800D2338(atn::Task* task); // inferred: removes the task
 
 // inferred: sets a text or a value of the pane `name` of a layout (names invented)
-inline void SetLayoutText_unk(void* layout, const char* name, const wchar_t* text) {
-    fn_801FEE08(layout, fn_800DC6B4(name), text);
+inline void SetLayoutText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
+    layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
-inline void SetLayoutValue_unk(void* layout, const char* name, int index, float value) {
-    fn_801FED24(layout, fn_800DC6B4(name), index, value);
+inline void SetLayoutValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
+    layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
 
 
@@ -361,12 +360,10 @@ extern "C" int fn_800A55D4(void* pad, int port, int button); // inferred: button
 inline int IsHeld_unk(int button) {
     return lbl_8087EF70 != 0 ? fn_800A55D4(lbl_8087EF70, 0, button) : 0;
 }
-extern "C" void fn_801FEDBC(void* layout, unsigned int hash, int index, float value);
 // inferred: name invented (as SetLayoutValue_unk)
-inline void SetLayoutValue2_unk(void* layout, const char* name, int index, float value) {
-    fn_801FEDBC(layout, fn_800DC6B4(name), index, value);
+inline void SetLayoutValue2_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
+    layout->fn_801FEDBC(fn_800DC6B4(name), index, value);
 }
-extern "C" void* fn_801FEC74(void* layout, const char* name); // inferred: finds a pane
 // inferred: text of a pane (returned by value)
 extern "C" std::basic_string<wchar_t> fn_800A4450(void* pane, int a, int b);
 namespace atn {
@@ -428,7 +425,7 @@ void CampSaveLoad::vf14() {
         atn::D2A_Task* bar = m5C;
         bar->GetDrawParams_unk(fn_800DC6B4("StoryLog"), &rect, &color, &extra, &work);
         float scale = 0.05f;
-        float width = fn_8006EF48(lbl_8087EEC8, rect.w, fn_800A4450(fn_801FEC74(&m5C->mData.m10, "logText"), 0, 0).data(),
+        float width = fn_8006EF48(lbl_8087EEC8, rect.w, fn_800A4450(m5C->mData.m10.fn_801FEC74("logText"), 0, 0).data(),
                                   0.0f, 1, 1);
         SetLayoutValue2_unk(&m5C->mData.m10, "logColor", 0, 0.0f);
         unsigned int color2 = work.mColor.ToU32();
@@ -742,7 +739,6 @@ void CampSaveLoad::fn_8011999C() {
 
 MP::SaveElemB_unk::~SaveElemB_unk() {}
 
-extern "C" void fn_801FED24(void* layout, unsigned int hash, int index, float value);
 extern "C" int fn_8006BA30(); // inferred: language of the game
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: swprintf
 extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text
@@ -761,7 +757,7 @@ void CampSaveLoad::fn_80119F0C() {
         if (map != 0) {
             SetLayoutText_unk(&m5C->mData.m10, "mapName", map->mName);
             m5C->SetNumber_unk("act", save->m74 / 100000, 0);
-            void* pane = fn_801FEC74(&m5C->mData.m10, "string0017_01(1)");
+            void* pane = m5C->mData.m10.fn_801FEC74("string0017_01(1)");
             if (pane != 0) {
                 float w = fn_8006EF48(lbl_8087EEC8, 16.0f, fn_800A4450(pane, 0, 0).data(), 0.0f, 1, 4);
                 SetLayoutValue_unk(&m5C->mData.m10, "pos0007", 0, -100.0f + w);
@@ -823,8 +819,8 @@ void CampSaveLoad::fn_80119F0C() {
 }
 
 // inferred: sets a float value of the pane `name` of a layout (name invented)
-inline void SetLayoutFloat_unk(void* layout, const char* name, float value) {
-    fn_801FECE0(layout, fn_800DC6B4(name), value);
+inline void SetLayoutFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
+    layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
 
 // NONMATCHING: 99.18% - registers of L"" and the layout in the first two texts, the stack slots of the two button
@@ -871,7 +867,7 @@ void CampSaveLoad::fn_8011A4D0() {
             m6C->MeltTask();
             char name[0x40];
             sprintf(name, "cursor_point%d", m148 + 1);
-            atn::D2A_DrawRect rect = fn_801F4E8C(window, fn_800DC6B4(name));
+            atn::D2A_DrawRect rect = window->fn_801F4E8C(fn_800DC6B4(name));
             SetLayoutValue_unk(&m6C->mData.m10, "cursor_pos", 0, rect.x);
             SetLayoutValue_unk(&m6C->mData.m10, "cursor_pos", 1, rect.y);
             SetLayoutValue_unk(&m6C->mData.m10, "cursor_pos", 4, rect.z);
@@ -931,10 +927,10 @@ void CampSaveLoad::fn_8011AD38() {
     for (int i = 0; i < 8; i++) {
         char name[0x40];
         sprintf(name, "save_data%02d", i);
-        atn::D2A_DrawRect pos = fn_801F4E8C(layout, fn_800DC6B4(name));
+        atn::D2A_DrawRect pos = layout->fn_801F4E8C(fn_800DC6B4(name));
         pos.w = 1.0f;
         pos.h = 1.0f;
-        fn_801F4728(m74[i], "basePoint", &pos.x);
+        (m74[i])->fn_801F4728("basePoint", &pos);
         mF4[i]->SetValues1_unk("basePoint", *(atn::D2A_DrawRect*)&pos);
         atn::D2A_Task* frame = m74[i];
         float cur = frame->mFrame;
@@ -982,7 +978,7 @@ void CampSaveLoad::fn_8011B018(int index, SaveSlot_unk* slot) {
             std::string path = "data/texture/";
             path += map->m70;
             path += ".texture";
-            icon->fn_801F4D80("thumbnail", (int)path.c_str());
+            icon->fn_801F4D80("thumbnail", path.c_str());
         }
         m74[i] = icon;
         icon->MeltTask();

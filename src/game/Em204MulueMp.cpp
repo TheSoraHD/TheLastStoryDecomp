@@ -1,4 +1,5 @@
 #include "game/GameTask.h"
+#include "atn/ColliManager_unk.h"
 #include "MP/Manager2.h"
 #include "game/Em204Mulue.h"
 #include "game/BattleTask.h"
@@ -34,11 +35,7 @@ extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 // set around the spin effect, as in game/Em209SmallGolem.cpp)
 extern "C" atn::EffectManager* lbl_8087F3C0;
 #include "math/Color4f_unk.h"
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
-extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" int fn_800CB58C(atn::SoundRef* sound); // inferred: nonzero while playing
@@ -46,13 +43,11 @@ extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int arg); // infer
 extern "C" void fn_800CB6E4(atn::SoundRef* sound, const atn::Vector3* pos); // inferred: moves the sound
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
-extern "C" void fn_8004D124(void* world); // inferred: rebuilds the active shapes
 extern "C" void fn_805A5078(atn::Vector3* pos, atn::Vector3* dir, int id, float radius, float angle);
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 extern "C" GameTask* lbl_8087F430;
 extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
-extern "C" void fn_804DA48C(MP::Manager2* session, int arg);
 // inferred: shot of a sting (BulletShot_unk with defaults; name invented)
 struct MulueMpShot_unk : public BulletShot_unk {
     MulueMpShot_unk() {
@@ -114,7 +109,7 @@ inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: the motion of track 0 reached its end (frame read before the length; name invented)
@@ -152,9 +147,9 @@ inline void Em204MulueMp::ClearPartsFlag_unk() {
     m17F8.mFlags &= ~1;
 }
 inline void Em204MulueMp::StopEffects_unk() {
-    fn_80239DAC(lbl_8087F3C0, this, 0x65, 0);
-    fn_80239DAC(lbl_8087F3C0, this, 0x66, 0);
-    fn_80239DAC(lbl_8087F3C0, this, 0x67, 0);
+    lbl_8087F3C0->fn_80239DAC(this, 0x65, 0);
+    lbl_8087F3C0->fn_80239DAC(this, 0x66, 0);
+    lbl_8087F3C0->fn_80239DAC(this, 0x67, 0);
 }
 // inferred: back to state 6 (idle)
 inline void Em204MulueMp::Rest_unk() {
@@ -179,7 +174,7 @@ inline void Em204MulueMp::Die_unk() {
 // inferred: changes the mode (the session is told about it)
 inline void Em204MulueMp::SetMode_unk(int mode) {
     if (m1518 != mode && lbl_8087F610 != 0) {
-        fn_804DA48C(lbl_8087F610, 3);
+        lbl_8087F610->fn_804DA48C(3);
     }
 }
 // inferred: spin tackle toward the tackle points (states 13 and 14)
@@ -476,7 +471,7 @@ static inline void Approach_unk(Em204MulueMp* self) {
     d.Length_unk();
     if (PSVECSquareMag(&d) < 100.0f) {
         if ((float)self->m14E0 > 35.0f) {
-            fn_80239DAC(lbl_8087F3C0, self, 0x66, 0);
+            lbl_8087F3C0->fn_80239DAC(self, 0x66, 0);
             self->SetState_unk(15);
             self->PlayMotion_unk(0x141, 0, 1.0f);
             return;
@@ -524,7 +519,7 @@ void Em204MulueMp::vf104() {
         case 7:
             if (fn_80158BB4()) {
                 m151C = 1;
-                fn_8004D124(lbl_8087EE98);
+                lbl_8087EE98->fn_8004D124();
                 Rest_unk();
             }
             if (mMotion.mTracks[0].m08 >= 23.0f && mMotion.mTracks[0].m08 <= 27.0f) {
@@ -593,7 +588,7 @@ void Em204MulueMp::vf104() {
                         color.g = 1.0f;
                         color.b = 1.0f;
                         color.a = 1.0f;
-                        fn_8023A8B4(lbl_8087F3C0, &m1530, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
+                        lbl_8087F3C0->fn_8023A8B4(&m1530, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
                     }
                     lbl_8087F3C0->mSystem.m78 = 0;
                     lbl_8087F3C0->mSystem.m7C = 0;
@@ -607,7 +602,7 @@ void Em204MulueMp::vf104() {
         }
         case 11:
             if ((float)m14E0 > 35.0f) {
-                fn_80239DAC(lbl_8087F3C0, this, 0x66, 0);
+                lbl_8087F3C0->fn_80239DAC(this, 0x66, 0);
                 SetState_unk(15);
                 PlayMotion_unk(0x141, 0, 1.0f);
             } else if ((float)m14E0 <= 35.0f) {
@@ -681,11 +676,11 @@ void Em204MulueMp::fn_802B43C8() {
         return;
     }
     ClearPartsFlag_unk();
-    fn_8004D124(lbl_8087EE98);
+    lbl_8087EE98->fn_8004D124();
     mFlag30 = 1;
     fn_8013CB68(rot, 1, dist, m568 * scale);
     SetPartsFlag_unk();
-    fn_8004D124(lbl_8087EE98);
+    lbl_8087EE98->fn_8004D124();
 }
 
 void Em204MulueMp::fn_802B475C() {
@@ -900,7 +895,7 @@ void Em204MulueMp::fn_802B596C() {
                 m14DC = 1;
             }
         } else if ((float)m14E0 > 35.0f) {
-            fn_80239DAC(lbl_8087F3C0, this, 0x66, 0);
+            lbl_8087F3C0->fn_80239DAC(this, 0x66, 0);
             SetState_unk(15);
             PlayMotion_unk(0x141, 0, 1.0f);
         } else if (m14E0 > 10) {
@@ -979,7 +974,7 @@ void Em204MulueMp::fn_802B5DA4() {
             }
         }
         if (done) {
-            fn_80239DAC(lbl_8087F3C0, this, 0x66, 0);
+            lbl_8087F3C0->fn_80239DAC(this, 0x66, 0);
             SetState_unk(15);
             PlayMotion_unk(0x141, 0, 1.0f);
         }
@@ -1052,7 +1047,7 @@ void Em204MulueMp::fn_802B6104() {
             }
         } else if (m14DC == 3) {
             if ((float)m14E0 > 35.0f) {
-                fn_80239DAC(lbl_8087F3C0, this, 0x66, 0);
+                lbl_8087F3C0->fn_80239DAC(this, 0x66, 0);
                 SetState_unk(15);
                 PlayMotion_unk(0x141, 0, 1.0f);
             } else if (m14E0 > 10) {
@@ -1119,7 +1114,7 @@ void Em204MulueMp::vfEC() {
 void Em204MulueMp::fn_802B6928() {
     SetState_unk(7);
     PlayMotion_unk(0x156, 0, 0.75f);
-    fn_8004D124(lbl_8087EE98);
+    lbl_8087EE98->fn_8004D124();
 }
 
 void Em204MulueMp::fn_802B69C0() {
@@ -1158,7 +1153,7 @@ void Em204MulueMp::fn_802B6AF8(int arg) {
         color.b = 1.0f;
         color.a = 1.0f;
         atn::EffectManager* mgr = lbl_8087F3C0;
-        fn_8023A8B4(mgr, &m1530, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
+        mgr->fn_8023A8B4(&m1530, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
     }
     lbl_8087F3C0->mSystem.m78 = 0;
     lbl_8087F3C0->mSystem.m7C = 0;
@@ -1272,7 +1267,7 @@ void Em204MulueMp::vf114(const SpecialState_unk* state) {
     m151C = s->m0A;
     m1608 = s->m0C;
     if (mode != s->m08 && lbl_8087F610 != 0) {
-        fn_804DA48C(lbl_8087F610, 3);
+        lbl_8087F610->fn_804DA48C(3);
     }
 }
 

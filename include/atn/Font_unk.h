@@ -76,6 +76,7 @@ class Font_unk {
 public:
     Font_unk(); // 0x8006C8F8
     int fn_8006F2F0(wchar_t*, const char*, unsigned int);
+    int fn_8006F548(std::basic_string<wchar_t>& dst, const char* src); // inferred: SJIS to std::wstring
     int fn_8006F420(char*, const wchar_t*, unsigned int);
     int fn_8006F5E8(std::string&, const wchar_t*);
     int fn_8006CABC(const std::string&);

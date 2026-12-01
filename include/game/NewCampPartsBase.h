@@ -1,6 +1,7 @@
 #ifndef GAME_NEWCAMPPARTSBASE_H
 #define GAME_NEWCAMPPARTSBASE_H
 
+#include "atn/D2A_Common.h"
 #include "atn/Task.h"
 #include "atn/Memory.h"
 #include "std/string.h"
@@ -108,19 +109,13 @@ struct NewCampPartsMotion_unk {
     atn::MotionSlot_unk mSlot; // 0x00
     unsigned int mHash;     // 0x0C: inferred: node name hash
     MotionPose_unk mPose;   // 0x10
-    char mWork[0x12];       // 0x3C
+    short mWork[9];         // 0x3C: inferred: last keys of the motion tracks (LH_Motion::fn_800A0548)
     float mFrame;           // 0x50
 };
 
 // inferred: 2D point of a d2anime pane (0x14 bytes; fn_801F4E8C)
-struct NewCampPartsPoint_unk {
-    NewCampPartsPoint_unk() {}
-    float x;
-    float y;
-    float m08;
-    float m0C;
-    float m10;
-};
+// inferred: the draw rectangle of a pane (atn::D2A_DrawRect)
+typedef atn::D2A_DrawRect NewCampPartsPoint_unk;
 
 // inferred: motion table given to fn_8050FC04 (node name and motion path); names invented
 struct NewCampPartsMotionFile_unk {

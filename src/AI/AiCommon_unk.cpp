@@ -1,6 +1,7 @@
 // inferred file name (splits-auto): AI helpers of the scripts of AI/AI_archer_attack01.cpp. They
 // work on the current character (lbl_8087EE60) and on lists of 16 characters.
 #include "game/GameConfig_unk.h"
+#include "db/BulletParam_unk.h"
 #include "db/WeaponParam_unk.h"
 #include "game/CharaTask.h"
 #include "game/TeamAIManager.h"
@@ -237,16 +238,13 @@ extern "C" int fn_800143E8(CharaTask* chara);
 #define AI_MAX(a, b) ((a) > (b) ? (a) : (b))
 
 // inferred: accessor of the control data (weak copy 0x800F530C, as in game/BattleTask.cpp)
-extern "C" inline CharaC58_unk* fn_800F530C(CharaTask* chara) {
-    return &chara->mC58;
-}
 
 // inferred: runs the order `order` of the AI script on the current character. The float
 // arguments are converted in locals before the call (the original reads b/a from r5/r4 there).
 
 extern "C" void fn_8001AEDC(unsigned int order, int* a, int* b, int* c, int* d) {
     CharaTask* self = lbl_8087EE60;
-    CharaC58_unk* ai = fn_800F530C(self);
+    CharaC58_unk* ai = self->fn_800F530C();
     switch (order) {
     case 0: {
         CharaStatus* status;
@@ -581,7 +579,6 @@ extern "C" int fn_8001BEE0(CharaTask* chara) {
     return rate;
 }
 
-extern "C" int fn_8021A984(HitInfo_unk* hit);
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;
 
 // inferred: stub that ignores its two characters (callers in AI_archer_attack01 pass them)
@@ -604,7 +601,7 @@ extern "C" int fn_8001BF64(CharaTask* chara) {
     SkillEffect* bullet = 0;
     for (unsigned int i = 0; i < 32; i++) {
         bullet = lbl_8087F9E8->GetBullet_unk(i);
-        if (bullet != 0 && bullet->IsActive_unk() && fn_8021A984(bullet->m04) &&
+        if (bullet != 0 && bullet->IsActive_unk() && bullet->m04->fn_8021A984() &&
             bullet->fn_80599C90(chara)) {
             count++;
         }

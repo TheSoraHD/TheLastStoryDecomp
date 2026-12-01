@@ -1,4 +1,8 @@
+#include "game/EnemyManager.h"
 #include "atn/D2A_Task.h"
+#include "atn/D2A_Data.h"
+#include "atn/EffectManager.h"
+#include "atn/ColliManager_unk.h"
 #include "db/CharaIdTable_unk.h"
 #include "atn/RenderSetting_unk.h"
 #include "game/GameTask.h"
@@ -31,7 +35,7 @@ extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
 extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
 extern "C" GameTask* fn_80121F00();
-extern "C" CharaManager<EnemyTask>* fn_801A03E0(); // inferred: enemy manager
+extern "C" EnemyManager* fn_801A03E0(); // inferred: enemy manager
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
@@ -52,21 +56,13 @@ class EffectManager;
 }
 #include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
-extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
 // inferred: camera and projection to the screen (as in game/Em208Queen.cpp)
 // inferred: panes of a d2anime layout (as in include/MP/D2AMpMenu_unk.h)
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-extern "C" void fn_801FED24(void* layout, unsigned int hash, int index, float value);
-extern "C" void fn_801FEE08(void* layout, unsigned int hash, const wchar_t* text);
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text
 extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop);
@@ -75,9 +71,6 @@ extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int l
 // inferred: small task flag helpers (weak copies 0x80244CA0, 0x80244CBC first used by vf0C). The empty
 // asserts (debug build only) count against the inline budget of vf0C (docs/auto-20261101d.md).
 #define NECRO_ASSERT_UNK(x) ((void)0)
-extern "C" inline int fn_80244CA0(atn::Task* task) {
-    return (task->mFlags >> 1) & 1;
-}
 extern "C" inline void fn_80244CBC(atn::D2A_Task* task, int repeat) {
     NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0);
     NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0); NECRO_ASSERT_UNK(task != 0);
@@ -179,7 +172,7 @@ inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: same with the manager read last (name invented)
@@ -198,7 +191,7 @@ inline void PlayEffect2_unk(atn::EfpFile* efp, atn::Model* model) {
     color.b = 1.0f;
     color.a = 1.0f;
     atn::EffectManager* mgr = lbl_8087F3C0;
-    fn_8023A8B4(mgr, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: flag accessor (as in gmk/ReinforcePoint.cpp; name invented)
@@ -212,11 +205,11 @@ inline void PlayMotion_unk(atn::Model* model, int motion, int loop, float speed)
     model->mTracks[0].m0C = 1.0f;
     model->fn_80097C08(0, motion, loop, 0, 1, 0.0f, speed);
 }
-inline void SetPaneValue_unk(void* layout, const char* name, int index, float value) {
-    fn_801FED24(layout, fn_800DC6B4(name), index, value);
+inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
+    layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
-inline void SetPaneText_unk(void* layout, const char* name, const wchar_t* text) {
-    fn_801FEE08(layout, fn_800DC6B4(name), text);
+inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
+    layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
 inline atn::D2A_Task* GetSlash_unk(Em001Necromancer* necro) {
     return necro->m15BC;
@@ -351,8 +344,8 @@ int Em001Necromancer::vf0C() {
             m159C.LoadRequest(effect.c_str());
         }
     } else if (m15A8 == 1) {
-        if (fn_8013655C() == 0 && (m1438 == 0 || fn_80244CA0(m1438) != 0) && m1578.IsLoading() == 0 &&
-            m1590.IsLoading() == 0 && m159C.IsLoading() == 0 && fn_80244CA0(m15BC) != 0) {
+        if (fn_8013655C() == 0 && (m1438 == 0 || m1438->fn_80244CA0() != 0) && m1578.IsLoading() == 0 &&
+            m1590.IsLoading() == 0 && m159C.IsLoading() == 0 && m15BC->fn_80244CA0() != 0) {
             m15BC->fn_800D246C(0);
             m15BC->FreezeTask();
             fn_80244CBC(m15BC, 0);
@@ -731,7 +724,7 @@ void Em001Necromancer::fn_80246594() {
         if (m152C == 1) {
             m1550 = 900;
         }
-        fn_80239DAC(lbl_8087F3C0, this, 0, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 0, 1);
     }
 }
 
@@ -823,7 +816,7 @@ void Em001Necromancer::fn_80246E48() {
     atn::ColliResult_unk result;
     mPos = m155C;
     atn::Vector3 to = atn::Vector3(0.0f, -100.0f, 0.0f) + m155C;
-    if (fn_8004ED34(lbl_8087EE98, &result, &m155C, &to, 0x80000000, &mColli, 0) != 0) {
+    if (lbl_8087EE98->fn_8004ED34(&result, &m155C, &to, 0x80000000, &mColli, 0) != 0) {
         mPos = result.m10;
     }
     mRot.y = m1568;
@@ -893,7 +886,7 @@ void Em001Necromancer::fn_80247258() {
             to = pos;
             to.y -= 10.0f;
 
-            if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, 0x80000000, 0, 0) != 0) {
+            if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0) != 0) {
                 pos = result.m04;
             }
             enemy->mFlag15 = 0;

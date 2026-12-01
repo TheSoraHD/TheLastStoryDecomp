@@ -1,4 +1,5 @@
 #include "game/GameTask.h"
+#include "atn/ColliManager_unk.h"
 #include "game/CharaTask.h"
 #include "game/BattleCharaTask.h"
 #include "game/AiTarget.h"
@@ -12,8 +13,6 @@ extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 // inferred: collision world and its ray test (as in gmk/Cannonball.cpp)
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" int fn_8004ECC0(void* world, atn::Vector3* hit, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg);
 extern "C" GameTask* lbl_8087F430;
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
@@ -179,7 +178,7 @@ void CharaC58_unk::fn_8011C4AC(CharaTask* chara) {
         if (mC4 != 0) {
             atn::Vector3 from = chara->mColli.m48;
             atn::Vector3 to = mC4->mColli.m48;
-            if (fn_8004ECC0(lbl_8087EE98, 0, &from, &to, 0x80000000, 0, 0) != 0) {
+            if (lbl_8087EE98->fn_8004ECC0(0, &from, &to, 0x80000000, 0, 0) != 0) {
                 mStep = 0;
                 m0C.fn_80128930(mC4, &chara->mPos, 0);
                 m0C.fn_801255C8();

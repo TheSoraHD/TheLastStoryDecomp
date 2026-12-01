@@ -10,6 +10,8 @@ struct WarpPoint;
 class GameTask;
 class BattleCharaTask : public CharaTask {
 public:
+    void fn_80339F74(int value) { m1454 = value; } // inferred: weak copy 0x80339F74
+    unsigned int fn_802A409C() { return mFlagC25; } // inferred: weak copy 0x802A409C
     inline const atn::Vector3* fn_800F7FBC();
     inline float fn_800F7FF8();
 

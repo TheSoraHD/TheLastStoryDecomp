@@ -37,6 +37,8 @@ struct RenderEntry_unk {
 // the constructor 0x800BC874 (atn/RenderSystem_unk.cpp); it is passed to the IRender draw virtuals.
 class RenderManager {
 public:
+    atn::Texture_unk* fn_804ABF44();
+    atn::IRenderLayer* fn_804ABEEC(int i) { return mLayers[i]; } // inferred: weak copy 0x804ABEEC
     inline void fn_8052C6C0();
     inline void fn_8052C6CC(const atn::Camera*);
 

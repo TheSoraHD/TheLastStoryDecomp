@@ -1,4 +1,6 @@
 #include "db/CharaIdTable_unk.h"
+#include "atn/D2A_Task.h"
+#include "atn/D2A_Data.h"
 #include "db/MemberList_unk.h"
 #include "game/GameTask.h"
 #include "game/ShopBuySell.h"
@@ -18,8 +20,6 @@
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 extern "C" ShopD2A_unk* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
-extern "C" void fn_801FEE08(void* layout, unsigned int hash, const wchar_t* text); // inferred: sets a text
-extern "C" void fn_801FECE0(void* layout, unsigned int hash, float value);
 extern "C" atn::SoundRef fn_80117228(int id); // inferred: plays a system sound effect
 extern "C" const wchar_t* fn_80116FC0(int a, int id); // inferred: message text
 struct Pad_unk;
@@ -28,10 +28,8 @@ extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button
 extern "C" int abs(int x);
 
 
-extern "C" ShopPoint_unk fn_801F4E8C(atn::Task* layout, unsigned int hash);
-extern "C" void fn_801F4728(atn::Task* task, const char* name, const ShopPoint_unk* pos); // inferred: SetParam0
-inline ShopPoint_unk GetPanePos_unk(atn::Task* layout, const char* name) {
-    return fn_801F4E8C(layout, fn_800DC6B4(name));
+inline ShopPoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* name) {
+    return layout->fn_801F4E8C(fn_800DC6B4(name));
 }
 // inferred: texture rectangle (as MenuUV_unk in game/MenuCommonTask.cpp)
 typedef atn::Vector4_unk ShopUV_unk; // inferred: texture rectangle
@@ -39,17 +37,16 @@ typedef atn::Vector4_unk ShopUV_unk; // inferred: texture rectangle
 inline void SetUV_unk(atn::D2A_Task* anime, const char* name, const ShopUV_unk& uv) {
     anime->SetParam2_unk(name, uv);
 }
-inline void SetPaneText_unk(void* layout, const char* name, const wchar_t* text) {
-    fn_801FEE08(layout, fn_800DC6B4(name), text);
+inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
+    layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
-inline void SetPaneFloat_unk(void* layout, const char* name, float value) {
-    fn_801FECE0(layout, fn_800DC6B4(name), value);
+inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
+    layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
 inline ShopLayout_unk* CreateLayout_unk(atn::Task* parent, const char* path) {
     return D2A_TaskInstance32_unk::Create(parent, path);
 }
 
-extern "C" int fn_80206D18(WeaponParamEntry_unk* weapon, int member, int hand); // inferred: can be equipped
 extern "C" int fn_80219544(int member); // inferred: character id
 extern "C" GameTask* lbl_8087F430;
 extern "C" void fn_804A39EC(ShopD2A_unk* anime, int arg1, int repeat, float frame, float speed);
@@ -521,7 +518,7 @@ void ShopBuySell::fn_805866F4(int id, int member, int slot) {
     char name[0x40];
     sprintf(name, "list_point%d", slot + 1);
     pos = GetPanePos_unk(base, name);
-    fn_801F4728(anime, "basePos", &pos);
+    anime->fn_801F4728("basePos", &pos);
     SetPaneText_unk(&anime->mData.m10, "name", chara->mShortName);
     if (chara->mIcon > 0) {
         int index = chara->mIcon - 1;
@@ -542,7 +539,7 @@ void ShopBuySell::fn_805866F4(int id, int member, int slot) {
     memset(diff, 0, sizeof(diff));
     if (fn_80206B9C(id)) {
         WeaponParamEntry_unk* weapon = fn_80206C50(id);
-        if (weapon != 0 && fn_80206D18(weapon, member, weapon->mKind == 1)) {
+        if (weapon != 0 && weapon->fn_80206D18(member, weapon->mKind == 1)) {
             SetPaneFloat_unk(&anime->mData.m10, "cantEquip", 0.0f);
             now = fn_80206B14(weapon->mKind, equip->mWeapons[weapon->mKind == 1].mId);
             next = weapon;
@@ -555,7 +552,7 @@ void ShopBuySell::fn_805866F4(int id, int member, int slot) {
             diff[1] = (int)((WeaponParamEntry_unk*)next)->m04 - (int)((WeaponParamEntry_unk*)now)->m04;
             diff[2] = 0;
         }
-        void* layout = &base->mData.m10;
+        atn::D2A_Layout_unk* layout = &base->mData.m10;
         for (int i = 0; i < 3; i++) {
             sprintf(name, "param%02d", i);
             SetPaneText_unk(layout, name, fn_80116FC0(0, sParamMsg[sWeaponParams[i]]));
@@ -571,7 +568,7 @@ void ShopBuySell::fn_805866F4(int id, int member, int slot) {
             show = 1;
             int cur = equip->mProtectors[part].mId;
             now = fn_8020ED84(part, cur);
-            if (fn_8020EF4C((EquipParamEntry_unk*)now) && cur >= 1000) {
+            if (((EquipParamEntry_unk*)now)->fn_8020EF4C() && cur >= 1000) {
                 EquipParamEntry_unk* a = fn_8020ED84(0, cur);
                 EquipParamEntry_unk* b = fn_8020ED84(0, cur % 1000);
                 if (a != 0 && b != 0) {
@@ -592,7 +589,7 @@ void ShopBuySell::fn_805866F4(int id, int member, int slot) {
             diff[1] = (int)((EquipParamEntry_unk*)next)->m0C - (int)(((EquipParamEntry_unk*)now)->m0C + dy);
             diff[2] = 0;
         }
-        void* layout = &base->mData.m10;
+        atn::D2A_Layout_unk* layout = &base->mData.m10;
         for (int i = 0; i < 3; i++) {
             sprintf(name, "param%02d", i);
             SetPaneText_unk(layout, name, fn_80116FC0(0, sParamMsg[sArmorParams[i]]));

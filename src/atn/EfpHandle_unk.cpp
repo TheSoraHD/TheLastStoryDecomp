@@ -107,17 +107,17 @@ void atn::EffFile::Destroy() {
 }
 
 // inferred: (atn::EffFile) length of the effect played for `frames` frames, 0 without resource
-extern "C" int fn_80237784(atn::EffFile* loader, int frames) {
-    if (loader->mResource != 0) {
-        return fn_802386FC(loader->mResource, frames);
+int atn::EffFile::fn_80237784(int frames) {
+    if (this->mResource != 0) {
+        return fn_802386FC(this->mResource, frames);
     }
     return 0;
 }
 
 // inferred: (atn::EffFile) field 0x38 of the effect resource
-extern "C" int fn_8023779C(atn::EffFile* loader) {
-    if (loader->mResource != 0) {
-        return ((int*)loader->mResource)[0x38 / 4];
+int atn::EffFile::fn_8023779C() {
+    if (this->mResource != 0) {
+        return ((int*)this->mResource)[0x38 / 4];
     }
     return 0;
 }

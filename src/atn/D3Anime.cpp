@@ -1,4 +1,5 @@
 #include "atn/GraphicsDevice.h"
+#include "atn/D2A_Task.h"
 #include "atn/Camera_unk.h"
 #include "atn/D3Anime.h"
 #include "atn/Memory.h"
@@ -13,8 +14,6 @@ extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 
 // inferred: d2anime task functions (automatic names)
 extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int arg);
-extern "C" void fn_801F4484(atn::D2A_Task* task);
-extern "C" void fn_801F465C(atn::D2A_Task* task, int arg);
 
 
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
@@ -100,7 +99,7 @@ void D3Anime::vf14() {
     PSMTXConcat(mtx.m, scale, m);
     __MtxCopy(mtx.m, m);
     if (mTask != 0) {
-        fn_801F4484(mTask);
+        mTask->fn_801F4484();
     }
     if (mVisible) {
         // inferred: the radius is a folded constant (sqrt(180000.0)), so it was written with literals
@@ -186,7 +185,7 @@ void D3Anime::Draw() {
     GetDrawHelper_unk()->mA0 = 0xD;
     GetDrawHelper_unk()->mA4 = m;
     if (mTask != 0) {
-        fn_801F465C(mTask, 1);
+        mTask->fn_801F465C(1);
     }
     GetDrawHelper_unk()->mA0 = mode;
     GetDrawHelper_unk()->mA4 = savedModel;

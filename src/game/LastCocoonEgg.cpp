@@ -18,11 +18,7 @@
 
 #include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, void* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
-extern "C" void fn_80232B7C(void* owner, int arg);
+extern "C" void fn_80232B7C(const void* owner, int group);
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
@@ -94,9 +90,6 @@ LastCocoonEgg::~LastCocoonEgg() {}
 
 extern "C" GameTask* fn_80121F00();
 // inferred: weak copies of other files (as in game/TacView.cpp and game/EnemyQuarkSecond.cpp)
-extern "C" inline void fn_80339F74(BattleCharaTask* chara, int value) {
-    chara->m1454 = value;
-}
 extern "C" inline CharaManager<PlayerTask>* fn_8000D9E8() {
     return lbl_8087F8A0;
 }
@@ -198,7 +191,7 @@ int LastCocoonEgg::vf0C() {
         }
         m1904 = m14EC.GetNodeMtx_unk("catch_point");
         mStatus.m04 = 1.0f;
-        fn_80339F74(this, 0);
+        fn_80339F74(0);
         LastCocoonEggPart_unk part;
         part.m04 = 0.0f;
         part.m08 = 0;
@@ -495,7 +488,7 @@ static inline void PlayEfp2_unk(atn::EfpFile* efp, void* model, const atn::Vecto
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 static inline void PlayEfp_unk(atn::EfpFile* efp, void* model) {
     atn::Vector3 pos;
@@ -507,7 +500,7 @@ static inline void PlayEfp_unk(atn::EfpFile* efp, void* model) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 // inferred: same, other layout of the locals (names invented)
 static inline void PlayEfp3_unk(atn::EfpFile* efp, void* model) {
@@ -520,7 +513,7 @@ static inline void PlayEfp3_unk(atn::EfpFile* efp, void* model) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 static inline void PlayEfp4_unk(atn::EffectManager* mgr, atn::EfpFile* efp, void* model) {
     atn::Vector3 pos;
@@ -532,7 +525,7 @@ static inline void PlayEfp4_unk(atn::EffectManager* mgr, atn::EfpFile* efp, void
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(mgr, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 // inferred: the hit is guarded (no damage, reaction 1)
 static inline void Guard_unk(HitMsg_unk* msg) {
@@ -558,7 +551,7 @@ void LastCocoonEgg::vf40(HitMsg_unk* msg) {
         m590 = lbl_8087F048->fn_800F8548();
         m58C = 8;
         fn_8016E970(3);
-        fn_80239DAC(lbl_8087F3C0, this, 1000, 0);
+        lbl_8087F3C0->fn_80239DAC(this, 1000, 0);
         fn_80232B7C(0, 0);
         PlayEfp4_unk(lbl_8087F3C0, &m1940, &mMotion);
         m2558 = 3;
@@ -722,9 +715,6 @@ void LastCocoonEgg::fn_8045531C() {
 }
 
 // inferred: plays an effect bound to a matrix (kind 5; as in game/EnemyQuarkSecond.cpp)
-extern "C" void fn_8023A680(atn::EffectManager* mgr, atn::EffFile* res, int arg2, int kind, const void* target,
-                            const atn::Vector3* pos, const atn::Vector3* rot, int arg7, int arg8, int arg9,
-                            int arg10, float scale);
 // inferred: party member that can be targeted (as IsBurstTarget_unk of game/EnemyQuarkSecond.cpp)
 inline bool EggIsTarget_unk(CharaTask* c) {
     bool active;
@@ -803,7 +793,7 @@ void LastCocoonEgg::fn_80455638() {
                 seg->m2C.fn_801479E4(seg->m04);
                 seg->m00 = 1;
                 fn_80232B7C(seg, 0);
-                fn_8023A680(lbl_8087F3C0, &m1994, -1, 5, &seg->m2C, 0, 0, 0, 0, -1, 1, 1.0f);
+                lbl_8087F3C0->fn_8023A680(&m1994, -1, 5, &seg->m2C, 0, 0, 0, 0, -1, 1, 1.0f);
                 fn_800C344C("SE_EM206_024", &mPos, 0, -1, 1.0f);
             }
         }
@@ -825,7 +815,7 @@ void LastCocoonEgg::fn_80455638() {
             seg->m2C.fn_801479E4(seg->m04);
             atn::Vector3 diff(seg->m04.x - seg->m20.x, seg->m04.y - seg->m20.y, seg->m04.z - seg->m20.z);
             if (PSVECSquareMag(&diff) < 1.0f) {
-                fn_80239DAC(lbl_8087F3C0, seg, 0, 0);
+                lbl_8087F3C0->fn_80239DAC(seg, 0, 0);
                 DamageResult_unk damage;
                 damage.mType = 1;
                 damage.mDamage = (int)-seg->m10;
@@ -907,8 +897,7 @@ void LastCocoonEgg::fn_80456194() {
             m1974 = m14B8->mRot;
             m1974.z = 0.0f;
             m1974.x = 0.0f;
-            fn_8023A8B4(lbl_8087F3C0, &m195C, 0, 0, m1968, m1974, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1,
-                        1.0f);
+            lbl_8087F3C0->fn_8023A8B4(&m195C, 0, 0, m1968, m1974, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
         }
     } else if (m14C0 > 15) {
         BattleTask* mgr = lbl_8087F048;
@@ -977,7 +966,7 @@ void LastCocoonEgg::fn_804562E4() {
         if (m14C0 < 45) {
             m14DC = 1.0f;
         } else {
-            fn_80239DAC(lbl_8087F3C0, this, 0x3E9, 0);
+            lbl_8087F3C0->fn_80239DAC(this, 0x3E9, 0);
             PlayEfp_unk(&m2538, &mMotion);
             fn_800C344C("SE_EM206_023", &mPos, 0, -1, 1.0f);
             m12CC = 1.0f;
@@ -1072,7 +1061,7 @@ void LastCocoonEgg::fn_80456F94() {
     m590 = lbl_8087F048->fn_800F8548();
     m58C = 8;
     fn_8016E970(3);
-    fn_80239DAC(lbl_8087F3C0, this, 1000, 0);
+    lbl_8087F3C0->fn_80239DAC(this, 1000, 0);
     fn_80232B7C(0, 0);
     PlayEfp2_unk(&m1940, &mMotion, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(0.0f, 0.0f, 0.0f));
     m1980 = 1;

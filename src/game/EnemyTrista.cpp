@@ -1,4 +1,5 @@
 #include "atn/RenderSetting_unk.h"
+#include "atn/ColliManager_unk.h"
 #include "atn/EffectManager.h"
 #include "game/EnemyTrista.h"
 #include "atn/Csv.h"
@@ -24,16 +25,10 @@ extern "C" void fn_8008771C(void* group, const char* name, float* value, float m
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 #include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
-extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 extern "C" int fn_80041A28(int arg, CharaTask* chara, CharaTask* target);
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
 // inferred: starts a camera mode with its parameters (GameCamera::m46C; formerly the view FieldCamera_unk at GameTask
 // + 0x4D8)
 inline void SetCameraMode_unk(GameCameraModeParam_unk& camera, int mode, const GameCameraParam_unk& param) {
@@ -81,7 +76,7 @@ inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 namespace {
@@ -400,14 +395,14 @@ void EnemyTrista::fn_8035C8CC() {
             atn::Vector3 from = mPos;
             from.y += 5.0f;
             atn::Vector3 to = from + side * 10.0f;
-            void* world = lbl_8087EE98;
-            if (fn_8004ED34(world, 0, &from, &to, fn_80179D44() | 0x80000000, 0, 0) == 0) {
+            ColliManager_unk* world = lbl_8087EE98;
+            if (world->fn_8004ED34(0, &from, &to, fn_80179D44() | 0x80000000, 0, 0) == 0) {
                 fn_80155790(side);
             } else {
                 side = Side_unk(this, -1.0f);
                 to = from + side * 10.0f;
-                void* world2 = lbl_8087EE98;
-                if (fn_8004ED34(world2, 0, &from, &to, fn_80179D44() | 0x80000000, 0, 0) == 0) {
+                ColliManager_unk* world2 = lbl_8087EE98;
+                if (world2->fn_8004ED34(0, &from, &to, fn_80179D44() | 0x80000000, 0, 0) == 0) {
                     fn_80155790(side);
                 }
             }
@@ -432,8 +427,8 @@ void EnemyTrista::fn_8035C8CC() {
                             atn::Vector3 to = mC58.mC4->mPos;
                             from.y += 9.5f;
                             to.y += 9.5f;
-                            void* world = lbl_8087EE98;
-                            if (fn_8004ED34(world, 0, &from, &to, fn_80179D44() | 0x80000000, 0, 0) == 0) {
+                            ColliManager_unk* world = lbl_8087EE98;
+                            if (world->fn_8004ED34(0, &from, &to, fn_80179D44() | 0x80000000, 0, 0) == 0) {
                                 jump = true;
                             }
                         }
@@ -588,8 +583,8 @@ int EnemyTrista::fn_8035D4E0(HitMsg_unk* msg) {
     from.y += 4.0f;
     to.y += 4.0f;
     atn::ColliResult_unk result;
-    void* world = lbl_8087EE98;
-    if (fn_8004ED34(world, &result, &from, &to, fn_80179D44() | 0x80000000, 0, 0) == 0) {
+    ColliManager_unk* world = lbl_8087EE98;
+    if (world->fn_8004ED34(&result, &from, &to, fn_80179D44() | 0x80000000, 0, 0) == 0) {
         m14C4 = to;
         m14C4.y -= 4.0f;
         return 1;
@@ -739,7 +734,7 @@ void EnemyTrista::fn_8035DC58(int on, float time) {
             fn_800C344C("SE_PC006_001", &mPos, 0, -1, 1.0f);
         }
     } else if (prev != 0) {
-        fn_80239DAC(lbl_8087F3C0, this, 5, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 5, 1);
         fn_80232B7C(0, 0);
         PlayEffect_unk(&m1510, &mMotion);
         fn_800C344C("SE_PC006_003", &mPos, 0, -1, 1.0f);

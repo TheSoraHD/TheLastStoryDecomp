@@ -1,4 +1,6 @@
 #include "game/GameConfig_unk.h"
+#include "atn/EffectManager.h"
+#include "atn/ColliManager_unk.h"
 #include "atn/RenderSetting_unk.h"
 #include "game/Em316LaserSphere.h"
 #include "atn/Csv.h"
@@ -33,8 +35,7 @@ namespace atn {
 class EffectManager;
 }
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
-extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 class BattleTask;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
@@ -51,9 +52,6 @@ extern "C" int fn_800DC12C(const char* s); // inferred: string to int
 // character and its control (weak copies 0x80318F90, 0x80319998)
 extern "C" inline chr::ControlBase* fn_80318F90(CharaTask* chara) {
     return chara->mControl.get();
-}
-extern "C" inline void fn_80319998(chr::ControlReflectLaser* control) {
-    control->mDone = 1;
 }
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
@@ -96,9 +94,6 @@ inline int IsZero3_unk(const atn::Vector3& v) {
 }
 
 #include "math/Color4f_unk.h"
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 
 // inferred: plays `efp` on `model` with default placement (as CoffinEffect_unk of game/Em315Coffin.cpp)
@@ -116,7 +111,7 @@ inline void LaserEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 inline void Em316LaserSphere::SetAppear_unk(const atn::Vector3& pos, const atn::Vector3& offset) {
@@ -286,9 +281,6 @@ int Em316LaserSphere::vf0C() {
 
 // inferred: matrix of a model (weak copy 0x80266154, first emitted by game/Em201ZanGurgFinal; as in
 // gmk/Cannonball.cpp)
-extern "C" inline atn::Matrix3x4* fn_80266154(atn::Model* model) {
-    return (atn::Matrix3x4*)model->mMtx.m;
-}
 // inferred: largest of three values (as in game/Gun.cpp)
 inline float LaserMax3_unk(const atn::Vector3& v) {
     float yz = v.y > v.z ? v.y : v.z;
@@ -309,9 +301,6 @@ extern "C" inline void fn_80316E38(atn::Model* model, const atn::Matrix3x4* mtx)
     model->m54 = LaserMax3_unk(s);
 }
 // inferred: color of a material (weak copy 0x8000DD98 in Event/Puppeteer_CharaTask)
-extern "C" inline GXColor fn_8000DD98(Material_unk* material) {
-    return material->mColor;
-}
 // inferred: color as four floats (as in game/Em315Coffin.cpp; constructor from GXColor: weak copy 0x8000DD14
 // in Event/Puppeteer_CharaTask)
 struct ColorF_unk {
@@ -333,12 +322,6 @@ extern "C" inline void fn_8000DD14(ColorF_unk* c, const GXColor* g) {
     c->a = g->a / 255.0f;
 }
 // inferred: sets the color of a material (weak copy 0x80316F9C)
-extern "C" inline void fn_80316F9C(Material_unk* material, const GXColor* c) {
-    material->mColor.r = c->r;
-    material->mColor.g = c->g;
-    material->mColor.b = c->b;
-    material->mColor.a = c->a;
-}
 inline float LaserMaxF_unk(float a, float b) {
     return a > b ? a : b;
 }
@@ -356,9 +339,9 @@ void Em316LaserSphere::vf10() {
     for (int i = 2; i >= 0; i--) {
         atn::Matrix3x4* m;
         if (i == 0) {
-            m = fn_80266154(&mMotion);
+            m = mMotion.fn_80266154();
         } else {
-            m = fn_80266154(m1648[i - 1].GetModel_unk());
+            m = (m1648[i - 1].GetModel_unk())->fn_80266154();
         }
         fn_80316E38(models[i].GetModel_unk(), m);
         models[i].GetModel_unk()->CalcMatrixStack(0, atn::ModelNodeCallback_unk(0));
@@ -409,29 +392,29 @@ void Em316LaserSphere::vf10() {
         }
         if (fn_80316F74(&mStatus) || mStatus.IsState_unk(0x800000) || mStatus.IsState_unk(0x1000000)) {
             Material_unk* material = mMotion.fn_80092954("em316_light");
-            GXColor g = fn_8000DD98(material);
+            GXColor g = material->fn_8000DD98();
             ColorF_unk c;
             fn_8000DD14(&c, &g);
             c.r = LaserMaxF_unk(0.2f, c.r - 0.1f);
             c.g = LaserMaxF_unk(0.2f, c.g - 0.1f);
             c.b = LaserMaxF_unk(0.2f, c.b - 0.1f);
             GXColor out = c.ToGX();
-            fn_80316F9C(material, &out);
+            material->fn_80316F9C(&out);
         } else {
             Material_unk* material = mMotion.fn_80092954("em316_light");
-            GXColor g = fn_8000DD98(material);
+            GXColor g = material->fn_8000DD98();
             ColorF_unk c;
             fn_8000DD14(&c, &g);
             c.r = LaserMinF_unk(0.6f, 0.1f + c.r);
             c.g = LaserMinF_unk(0.6f, 0.1f + c.g);
             c.b = LaserMinF_unk(0.6f, 0.1f + c.b);
             GXColor out = c.ToGX();
-            fn_80316F9C(material, &out);
+            material->fn_80316F9C(&out);
         }
         for (int i = 2; i >= 0; i--) {
             Material_unk* dst = models[i].GetModel_unk()->fn_80092954("em316_light");
-            GXColor col = fn_8000DD98(mMotion.fn_80092954("em316_light"));
-            fn_80316F9C(dst, &col);
+            GXColor col = (mMotion.fn_80092954("em316_light"))->fn_8000DD98();
+            dst->fn_80316F9C(&col);
         }
     }
     fn_80318720();
@@ -506,7 +489,7 @@ void Em316LaserSphere::vf80(const atn::Vector3& pos, const atn::Vector3& offset)
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, &m1550, &mMotion, 0, epos, erot, color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(&m1550, &mMotion, 0, epos, erot, color, -1, -1, 1, 1.0f);
     fn_800C31F4(sSounds_unk[0], 0, -1, 1.0f);
 }
 
@@ -797,13 +780,11 @@ void Em316LaserSphere::fn_80318F9C() {
 }
 
 struct ColliManager_unk;
-extern "C" ColliManager_unk* lbl_8087EE98; extern "C" int fn_8004D388(void* world, atn::ColliResult_unk* result,
-                                                          CharaTask::Sphere_unk* sphere, atn::Vector3* move,
-                           unsigned int mask, void* ignore, int arg7, float radius);
+extern "C" ColliManager_unk* lbl_8087EE98;
 
 void Em316LaserSphere::vfEC() {
     if (m14C0 >= 30) {
-        fn_80239DAC(lbl_8087F3C0, this, 1001, 0);
+        lbl_8087F3C0->fn_80239DAC(this, 1001, 0);
         mFlag25 = 1;
         mColli.mFlags &= ~1;
         mFlag15 = 1;
@@ -813,7 +794,7 @@ void Em316LaserSphere::vfEC() {
         Sphere_unk sphere = fn_80176548(mPos);
         unsigned int mask = 0x80000000;
         mask |= 0x80;
-        int hit = fn_8004D388(lbl_8087EE98, &result, &sphere, &m1540, mask, &mColli, 0, sphere.mRadius);
+        int hit = lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &m1540, mask, &mColli, 0, sphere.mRadius);
         m1540.y += m154C;
         if (hit != 0) {
             m1540 *= -0.3f;
@@ -862,7 +843,7 @@ void Em316LaserSphere::fn_80319384() {
     if (IsMoveDone_unk()) {
         if (m58C == 12) {
             SetState_unk(11);
-            fn_80239DAC(lbl_8087F3C0, this, 1000, 1);
+            lbl_8087F3C0->fn_80239DAC(this, 1000, 1);
         } else {
             fn_80319C10();
         }
@@ -903,18 +884,13 @@ extern "C" inline atn::EffectManager* fn_800F7FA0() {
 extern "C" inline void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int arg) {
     fn_80232B7C(owner, arg);
 }
-extern "C" int fn_80239D58(atn::EffectManager* mgr, void* owner, int id); // inferred: the effect is playing
-extern "C" void fn_8023A680(atn::EffectManager* mgr, void* res, int a, int b, void* mtx, const atn::Vector3* pos,
-                            const atn::Vector3* rot, const float* color, float scale, int e, int f, int g);
 // inferred: bullet manager and collision world (weak copies 0x8013A194/0x801404F8 of another file)
 inline BattleTask* fn_8013A194() {
     return lbl_8087F048;
 }
-inline void* fn_801404F8() {
+inline ColliManager_unk* fn_801404F8() {
     return lbl_8087EE98;
 }
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
 extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 // inferred: translation matrix by value, rotation and scale (weak copies of another file, as in
@@ -941,11 +917,11 @@ void Em316LaserSphere::fn_8031958C() {
     if (m14C0 > 90) {
         fn_80319C10();
         if (fn_80267B20(m15B4) == 6 && fn_80267B28(m15B4) == 0x8C) {
-            fn_80319998(static_cast<chr::ControlReflectLaser*>(fn_80318F90(m15B4)));
+            (static_cast<chr::ControlReflectLaser*>(fn_80318F90(m15B4)))->fn_80319998();
             m15B4 = 0;
         }
-        fn_80239DAC(fn_800F7FA0(), this, 1000, 1);
-        fn_80239DAC(fn_800F7FA0(), this, 1001, 1);
+        (fn_800F7FA0())->fn_80239DAC(this, 1000, 1);
+        (fn_800F7FA0())->fn_80239DAC(this, 1001, 1);
         return;
     }
     atn::Vector3 target;
@@ -969,7 +945,7 @@ void Em316LaserSphere::fn_8031958C() {
         atn::ColliResult_unk result;
         atn::Vector3 from(mPos);
         atn::Vector3 to = from + m155C * 1000.0f;
-        if (fn_8004ED34(fn_801404F8(), &result, &from, &to, 0x80000004, 0, 0) != 0) {
+        if ((fn_801404F8())->fn_8004ED34(&result, &from, &to, 0x80000004, 0, 0) != 0) {
             target = result.m04;
         } else {
             target = to;
@@ -984,9 +960,9 @@ void Em316LaserSphere::fn_8031958C() {
     m15E8 = m15B8;
     fn_800F8290(m15B8.m, 1.0f, 1.0f, len);
     m1618 = fn_800F80A8(target);
-    if (fn_80239D58(fn_800F7FA0(), this, 1001) == 0) {
+    if ((fn_800F7FA0())->fn_80239D58(this, 1001) == 0) {
         fn_800F7FA8(fn_800F7FA0(), this, 1001);
-        fn_8023A680(fn_800F7FA0(), &m1584, -1, 5, &m1618, 0, 0, 0, 1.0f, 0, -1, 1);
+        (fn_800F7FA0())->fn_8023A680(&m1584, -1, 5, &m1618, 0, 0, 0, 0, -1, 1, 1.0f);
     }
 }
 
@@ -1012,8 +988,8 @@ void Em316LaserSphere::fn_803199A4() {
 
 void Em316LaserSphere::fn_80319C10() {
     SetState_unk(0);
-    fn_80239DAC(lbl_8087F3C0, this, 1000, 1);
-    fn_80239DAC(lbl_8087F3C0, this, 1001, 1);
+    lbl_8087F3C0->fn_80239DAC(this, 1000, 1);
+    lbl_8087F3C0->fn_80239DAC(this, 1001, 1);
 }
 
 // inferred: fires the laser at the target (state 9): the beam goes from the edge of the sphere to "spine1" of the
@@ -1025,7 +1001,7 @@ void Em316LaserSphere::fn_80319C90() {
     if (fn_80316F74(&mStatus) || mStatus.IsState_unk(0x800000)) {
         m1574 *= 2;
     }
-    fn_80239DAC(lbl_8087F3C0, this, 0x3E8, 1);
+    lbl_8087F3C0->fn_80239DAC(this, 0x3E8, 1);
     SetState_unk(9);
     m1568 = mPos;
     atn::Vector3 spine = fn_80318648(m14B8);
@@ -1044,8 +1020,8 @@ void Em316LaserSphere::fn_80319C90() {
     atn::Vector3 scale(1.0f, 1.0f, len);
     fn_800F8290(m15B8.m, scale.x, scale.y, scale.z);
     fn_80232B7C(this, 0x3E8);
-    fn_8023A680(lbl_8087F3C0, &m159C, -1, 5, &m15B8, 0, 0, 0, 1.0f, 0, -1, 1);
-    fn_8023A680(lbl_8087F3C0, &m15A8, -1, 5, &m15E8, 0, 0, 0, 1.0f, 0, -1, 1);
+    lbl_8087F3C0->fn_8023A680(&m159C, -1, 5, &m15B8, 0, 0, 0, 0, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A680(&m15A8, -1, 5, &m15E8, 0, 0, 0, 0, -1, 1, 1.0f);
 }
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
@@ -1053,8 +1029,8 @@ extern "C" GameConfig_unk* lbl_8087F0A8;
 void Em316LaserSphere::fn_8031A484() {
     int zero = 0;
     SetState_unk(2);
-    fn_80239DAC(lbl_8087F3C0, this, 1000, 1);
-    fn_80239DAC(lbl_8087F3C0, this, 1001, 1);
+    lbl_8087F3C0->fn_80239DAC(this, 1000, 1);
+    lbl_8087F3C0->fn_80239DAC(this, 1001, 1);
     fn_800C344C(sSounds_unk[3], &mPos, 0, -1, 1.0f);
     if (m6B8.x == 0.0f && m6B8.y == 0.0f && m6B8.z == 0.0f) {
         zero = 1;
@@ -1072,7 +1048,7 @@ void Em316LaserSphere::fn_8031A484() {
     m154C = 1.5f * (g * dt);
     CharaTask* caught = m15B4;
     if (caught != 0 && caught->m55C == 6 && caught->m560 == 0x8C) {
-        fn_80319998(static_cast<chr::ControlReflectLaser*>(fn_80318F90(caught)));
+        (static_cast<chr::ControlReflectLaser*>(fn_80318F90(caught)))->fn_80319998();
         m15B4 = 0;
     }
     fn_800EB7A0();
@@ -1085,8 +1061,8 @@ void Em316LaserSphere::fn_8031A484() {
 // budget and calls everything. A wrapper inline gives 67% but then fn_80318A30 inlines fn_8031A670 (100 -> 0)
 void Em316LaserSphere::fn_8031A670(CharaTask* chara) {
     SetState_unk(10);
-    fn_80239DAC(lbl_8087F3C0, this, 0x3E8, 1);
-    fn_80239DAC(lbl_8087F3C0, this, 0x3E9, 1);
+    lbl_8087F3C0->fn_80239DAC(this, 0x3E8, 1);
+    lbl_8087F3C0->fn_80239DAC(this, 0x3E9, 1);
     m1524 = chara;
     m1534 = 0.0f;
     atn::Vector3 line = mPos - fn_80318648(m14B8);

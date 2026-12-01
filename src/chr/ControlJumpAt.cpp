@@ -1,4 +1,5 @@
 #include "chr/ControlJumpAt.h"
+#include "atn/ColliManager_unk.h"
 #include "game/CharaTask.h"
 #include "atn/Memory.h"
 #include <boost/bind.hpp>
@@ -12,9 +13,6 @@ extern "C" int rand();
 
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" void fn_8004D388(void* mgr, atn::ColliResult_unk* result, chr::Chara_unk::Sphere_unk* sphere,
-                            atn::Vector3* move, unsigned int mask, void* ignore, int arg,
-                            float radius); // inferred: sweep test
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
 
@@ -229,7 +227,7 @@ int ControlGrappleThrown::vf0C() {
         PSMTXMultVec(m.m, &move, &move);
         atn::ColliResult_unk result;
         Chara_unk::Sphere_unk sphere = mChara->fn_80176548(mChara->mPos);
-        fn_8004D388(lbl_8087EE98, &result, &sphere, &move, 0x80000000, mChara->GetColli_unk(), 0, sphere.mRadius);
+        lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &move, 0x80000000, mChara->GetColli_unk(), 0, sphere.mRadius);
         atn::Vector3 pos = HitPos_unk(result);
         Chara_unk* c = mChara;
         pos -= c->m5A4;

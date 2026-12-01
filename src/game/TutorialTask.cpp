@@ -1,4 +1,6 @@
 #include "atn/SoundManager.h"
+#include "atn/D2A_Data.h"
+#include "atn/ColliManager_unk.h"
 #include "game/TutorialTask.h"
 #include <ctype.h>
 #include "game/GameTask.h"
@@ -28,8 +30,6 @@ extern "C" int atoi(const char* s);
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
 #include "db/TutorialTable_unk.h"
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-extern "C" void fn_801FED24(void* layout, unsigned int hash, int index, float value); // inferred: sets a value
-extern "C" void fn_801FEE08(void* layout, unsigned int hash, const wchar_t* text); // inferred: sets a text
 extern "C" const wchar_t* fn_80116FC0(int a, int id); // inferred: message text
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int a, int b, float volume); // inferred: plays a sound
 namespace atn {
@@ -78,8 +78,8 @@ TutorialTask::TutorialTask(atn::Task* parent, int id, CharaTask* chara)
 }
 
 // inferred: sets the text of a pane of a layout (name invented)
-inline void SetPaneText_unk(void* layout, const char* name, const wchar_t* text) {
-    fn_801FEE08(layout, fn_800DC6B4(name), text);
+inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
+    layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
 
 // NONMATCHING: 99.8% - registers: the text and the layout of the two pane texts are swapped (r26/r27)
@@ -154,16 +154,15 @@ void TutorialTask::fn_805BA354(const Camera_unk* camera) {
 
 
 // inferred: sets a value of a pane of a layout (the layout is evaluated before the hash of the name)
-inline void SetPaneValue_unk(void* layout, const char* name, int index, float value) {
-    fn_801FED24(layout, fn_800DC6B4(name), index, value);
+inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
+    layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
 
 // inferred: rectangle of a pane of a layout (the layout is evaluated before the hash of the name)
 inline atn::D2A_DrawRect GetPaneRect_unk(atn::D2A_Task* layout, const char* name) {
-    return fn_801F4E8C(layout, fn_800DC6B4(name));
+    return layout->fn_801F4E8C(fn_800DC6B4(name));
 }
 
-extern "C" int fn_801231B8(SetConfig* config); // inferred: inline, defined below (weak copy)
 
 // inferred: pos.z read into a local before the Vector2 store (load order of the original)
 void TutorialTask::fn_805BA934() {
@@ -171,7 +170,7 @@ void TutorialTask::fn_805BA934() {
     m5B4 = 0;
     m5C0 = 0;
     if (mPages[mPage].mType == 1) {
-        m5B4 = fn_801231B8(SetConfig::sInstance) == 0;
+        m5B4 = SetConfig::sInstance->fn_801231B8() == 0;
     }
     mState = 1;
     fn_805BC1C0();
@@ -236,20 +235,16 @@ inline void SetVideoState4_unk(atn::VideoTHP* video) {
 inline MenuCommonTask* GetMenuCommon_unk() { // inferred: weak copy 0x805BB58C
     return MenuCommonTask::sInstance;
 }
-extern "C" void fn_804A5E40(MenuCommonTask* menu, int kind, atn::Vector3 pos, int arg); // inferred: shows a help mark
 // inferred: accessors of other files called by vf10 (their weak copies are elsewhere)
 inline SetConfig* GetSetConfig_unk() {
     return SetConfig::sInstance;
 }
-struct TutorialAttack_unk {
-    int m00;
-    int m04; // inferred: SetConfig::mAttackType
-};
-extern "C" inline TutorialAttack_unk* fn_80122280(SetConfig* config) {
-    return (TutorialAttack_unk*)&config->m24;
+// inferred: inline here (defined out of line in game/PlayerInput_unk.cpp; the first call above is a bl)
+inline SetConfigControl_unk* SetConfig::fn_80122280() {
+    return &mControl;
 }
-extern "C" inline int fn_801231B8(SetConfig* config) {
-    return config->mAttackType == 0;
+inline int SetConfig::fn_801231B8() {
+    return mControl.mAttackType == 0;
 }
 extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 extern "C" void PSMTXConcat(const Mtx a, const Mtx b, Mtx ab);
@@ -271,7 +266,6 @@ inline atn::Vector3* CharaTask::GetScale_unk() {
 }
 void Scale_unk(atn::Matrix3x4& mtx, const atn::Vector3& s); // inferred: scales the matrix (game/GameTask.cpp)
 extern "C" void fn_80316E38(atn::Model* model, const atn::Matrix3x4* m); // inferred: sets the model matrix
-extern "C" void fn_8037F688(Camera_unk* camera, float fovy);
 extern "C" float fn_800F8524(const float* a, const float* b, float t); // inferred: lerp of two floats
 extern "C" void C_QUATSlerp(const atn::Quaternion_unk* p, const atn::Quaternion_unk* q, atn::Quaternion_unk* r,
                             float t);
@@ -328,7 +322,7 @@ void TutorialTask::vf10() {
             float f = fn_800F8524(&fovy, &page->mFovy, rate);
             mCamera2.SetPosition(pos);
             mCamera2.SetTarget_unk(target);
-            fn_8037F688(&mCamera2, f);
+            mCamera2.fn_8037F688(f);
             mCamera2.fn_8004B378();
             fn_8008B964()->SetCamera_unk(mCamera2);
             atn::Matrix3x4 trans = fn_800F80A8(&base);
@@ -381,12 +375,12 @@ void TutorialTask::vf10() {
             if (end) {
                 if (mPages[mPage].mType == 1) {
                     if (fn_800F52F8()->fn_80116BAC()->fn_801231D0(0x25)) {
-                        fn_80122280(GetSetConfig_unk())->m04 = 0;
+                        GetSetConfig_unk()->fn_80122280()->mAttackType = 0;
                     }
                     if (fn_800F52F8()->fn_80116BAC()->fn_801231D0(0x26)) {
-                        fn_80122280(GetSetConfig_unk())->m04 = 1;
+                        GetSetConfig_unk()->fn_80122280()->mAttackType = 1;
                     }
-                    m5B4 = fn_801231B8(GetSetConfig_unk()) == 0;
+                    m5B4 = GetSetConfig_unk()->fn_801231B8() == 0;
                 }
                 int next = 0;
                 if (page->mVideo != 0) {
@@ -420,9 +414,9 @@ void TutorialTask::vf10() {
                 }
                 if (m5BC != 0 && GetMenuCommon_unk() != 0) {
                     if (page->mVideo != 0) {
-                        fn_804A5E40(GetMenuCommon_unk(), 7, atn::Vector3(lbl_807C7030), 0);
+                        (GetMenuCommon_unk())->fn_804A5E40(7, atn::Vector3(lbl_807C7030), 0);
                     } else {
-                        fn_804A5E40(GetMenuCommon_unk(), 6, atn::Vector3(lbl_807C7030), 0);
+                        (GetMenuCommon_unk())->fn_804A5E40(6, atn::Vector3(lbl_807C7030), 0);
                     }
                 }
                 if (next) {
@@ -463,7 +457,7 @@ void TutorialTask::vf10() {
 void TutorialTask::vf14() {
     if (mState == 1 && mPage < 4 && mPages[mPage].mVideo != 0) {
         atn::D2A_Task* layout = mPages[mPage].mLayout;
-        atn::D2A_DrawRect pos = fn_801F4E8C(layout, fn_800DC6B4("tt_mv"));
+        atn::D2A_DrawRect pos = layout->fn_801F4E8C(fn_800DC6B4("tt_mv"));
         if (mPages[mPage].mLayout->mFrame >= pos.w) {
             mPages[mPage].mVideo->vf28();
         }
@@ -582,8 +576,6 @@ void TutorialTask::fn_805BBD7C() {
     }
 }
 
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test (game/BattleCharaTask.cpp)
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision of the map
 
@@ -613,7 +605,7 @@ __declspec(noinline) void TutorialTask::fn_805BC1C0() {
             PSMTXRotRad(m, 'y', angle);
             PSMTXMultVec(m, &front, &front);
             atn::Vector3 end = start + front * 20.0f;
-            if (fn_8004ED34(lbl_8087EE98, 0, &start, &end, 0x80000008, 0, 0) == 0) {
+            if (lbl_8087EE98->fn_8004ED34(0, &start, &end, 0x80000008, 0, 0) == 0) {
                 break;
             }
             if (i >= 0) {
@@ -696,7 +688,7 @@ int TutorialPopup::vf0C() {
             }
         }
         mLine = 0;
-        if (mLines[mLine].mType == 2 && SetConfig::sInstance->mAttackType != 0) {
+        if (mLines[mLine].mType == 2 && SetConfig::sInstance->mControl.mAttackType != 0) {
             mLine = 1;
         }
         mLines[mLine].mLayout->mFlags &= ~4;

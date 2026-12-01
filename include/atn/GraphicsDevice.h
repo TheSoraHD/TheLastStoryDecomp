@@ -58,6 +58,7 @@ struct VtxDescArray_unk {
     GXVtxDescList mList[27];
 };
 struct VtxFormat_unk {
+    int fn_80071088(const VtxFormat_unk*) const;
     VtxFormat_unk(const VtxDescArray_unk& desc, const VtxAttrFmtArray_unk& fmt); // 0x80070E14
     VtxFormat_unk(const VtxFormat_unk& other) {
         for (int i = 0; i < 27; i++) {
@@ -94,6 +95,9 @@ struct ShadowMap_unk {
 // (game/main.cpp, game/HomeButton_unk.cpp, atn/Layer3D.cpp). One type for every file: do not add
 // another partial view of this object.
 struct GraphicsDevice_unk {
+    void fn_804ABF28(int);
+    int fn_804A9E8C() { return mHeight; } // inferred: weak copy 0x804A9E8C
+    int fn_804A9E84() { return mWidth; } // inferred: weak copy 0x804A9E84
     // inferred: weak copies in game/GameUI.cpp (0x803D71BC, 0x803D71CC); names invented
     int GetWidth_unk() const { return mWidth; }
     int GetHeight_unk() const { return mHeight; }
@@ -167,7 +171,6 @@ struct GraphicsDevice_unk {
 
 // The class name is not known (no RTTI), so the functions keep their C names (callers in other units
 // declare them so).
-extern "C" int fn_80071088(const atn::VtxFormat_unk* a, const atn::VtxFormat_unk* b);
 extern "C" void fn_80071220();
 
 #endif

@@ -1,4 +1,5 @@
 #include "game/GameTask.h"
+#include "atn/EffectManager.h"
 #include "game/Em303KrakenFootMp.h"
 #include "math/VecAssign_unk.h"
 #include "atn/Csv.h"
@@ -25,10 +26,7 @@ class EffectManager;
 }
 #include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
-extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 // inferred: node position (name invented, as in game/Em209BigGolem.cpp)
 inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
@@ -533,7 +531,7 @@ void Em303KrakenFootMp::fn_802E8084(int kind) {
         color.g = 1.0f;
         color.b = 1.0f;
         color.a = 1.0f;
-        fn_8023A8B4(lbl_8087F3C0, &m1510, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
+        lbl_8087F3C0->fn_8023A8B4(&m1510, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
         break;
     }
     case 2:

@@ -1,6 +1,8 @@
 // MP/D2AMpMenuSetMessage.cpp (0x804C8778-0x804CD97C): message settings of the multiplayer lobby. Only the
 // first functions are reconstructed so far.
 #include "db/CharaIdTable_unk.h"
+#include "atn/D2A_Task.h"
+#include "atn/D2A_Data.h"
 #include "game/GameConfig_unk.h"
 #include "MP/D2AMpMenu_unk.h"
 #include "atn/net/Manager.h"
@@ -21,7 +23,6 @@ extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" void fn_804A4738(MP::MpD2A_unk* bar, int top, int count, int visible); // inferred: scroll bar
 extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
 // inferred: cursor
-extern "C" void fn_804A53D4(MenuCommonTask* menu, int a, void* b, const MP::MpRect_unk* rect, int c);
 
 
 namespace MP {
@@ -375,8 +376,8 @@ void D2AMpMenuSetMessage::vf10() {
                 fn_804C8D80(6);
                 const wchar_t* text = GetListName_unk(m168);
                 const char* name = "string0029(1)";
-                void* layout = &m6C[1]->mData.m10;
-                fn_801FEE08(layout, fn_800DC6B4(name), text);
+                atn::D2A_Layout_unk* layout = &m6C[1]->mData.m10;
+                layout->fn_801FEE08(fn_800DC6B4(name), text);
             }
         } else if (ret == 2) {
             fn_804C8D80(4);
@@ -587,20 +588,20 @@ void D2AMpMenuSetMessage::fn_804CAAE8() {
     for (int i = 0; i < 3; i++) {
         sprintf(name, "online_message_select1_%02d", i + 1);
         rect = GetPaneRect_unk(m50, name);
-        fn_801F4728(m58[i], "pos0114(1)", &rect);
+        (m58[i])->fn_801F4728("pos0114(1)", &rect);
     }
     for (int i = 0; i < 24; i++) {
         int page = (int)(i / 8.0f);
         sprintf(name, "message_list%02d", i % 8 + 1);
         rect = GetPaneRect_unk(m58[page], name);
-        fn_801F4728(m74[i], "pos0030(1)(1)(1)", &rect);
+        (m74[i])->fn_801F4728("pos0030(1)(1)(1)", &rect);
     }
     for (int i = 0; i < 2; i++) {
         sprintf(name, "online_message_select2_%02d", i + 1);
         rect = GetPaneRect_unk(m50, name);
-        fn_801F4728(m64[i], "pos0114(1)", &rect);
+        (m64[i])->fn_801F4728("pos0114(1)", &rect);
         rect = GetPaneRect_unk(m64[i], "message_list01");
-        fn_801F4728(m6C[i], "pos0030(1)(1)(1)", &rect);
+        (m6C[i])->fn_801F4728("pos0030(1)(1)(1)", &rect);
     }
 }
 
@@ -610,15 +611,15 @@ void D2AMpMenuSetMessage::fn_804CAD90() {
     for (int i = 0; i < 2; i++) {
         sprintf(name, "online_message_select2_%02d", i + 1);
         rect = GetPaneRect_unk(m50, name);
-        fn_801F4728(m64[i], "pos0114(1)", &rect);
+        (m64[i])->fn_801F4728("pos0114(1)", &rect);
         rect = GetPaneRect_unk(m64[i], "message_list01");
-        fn_801F4728(m6C[i], "pos0030(1)(1)(1)", &rect);
+        (m6C[i])->fn_801F4728("pos0030(1)(1)(1)", &rect);
     }
     rect = GetPaneRect_unk(m50, "online_message_select1_01");
-    fn_801F4728(m54, "pos0114(1)", &rect);
+    m54->fn_801F4728("pos0114(1)", &rect);
     rect = GetPaneRect_unk(m54, "sb_null_0003(1)");
     rect.h = 1.0f;
-    fn_801F4728(mD4, "basePos", &rect);
+    mD4->fn_801F4728("basePos", &rect);
     SetPaneFloat_unk(&mD4->mData.m10, "s_hightMax", 192.0f);
 }
 
@@ -685,7 +686,7 @@ void D2AMpMenuSetMessage::fn_804CB0B8() {
             rect.h = 0.24f;
             rect.z = -10.0f;
         }
-        fn_804A53D4(MenuCommonTask::sInstance, 0, 0, &rect, 0);
+        (MenuCommonTask::sInstance)->fn_804A53D4(0, 0, &rect, 0);
     }
 }
 
@@ -707,7 +708,7 @@ void D2AMpMenuSetMessage::fn_804CB2F0() {
         }
     }
     m4C->SetNumber_unk("page", D2AMpMenuMessageList::sPage + 1, 0);
-    if (SetConfig::sInstance->mInTacviewType == 0) {
+    if (SetConfig::sInstance->mControl.mInTacviewType == 0) {
         SetPaneText_unk(&m4C->mData.m10, "controllerType", L"$Bu");
     } else {
         SetPaneText_unk(&m4C->mData.m10, "controllerType", L"$Bd");
@@ -907,8 +908,8 @@ void D2AMpMenuSetMessage::fn_804CC7A4() {
             const wchar_t* text = lbl_8087F86C->Get_unk(i + 0x45);
             if (text != 0) {
                 const char* name = "string0029(1)";
-                void* layout = &m74[i]->mData.m10;
-                fn_801FEE08(layout, fn_800DC6B4(name), text);
+                atn::D2A_Layout_unk* layout = &m74[i]->mData.m10;
+                layout->fn_801FEE08(fn_800DC6B4(name), text);
             }
             if (HasMessage_unk(m164, i)) {
                 m110[i] = 1;

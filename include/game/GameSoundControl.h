@@ -15,6 +15,7 @@ struct SoundPos_unk {
 // volume of the sound groups (created by GameTask)
 class GameSoundControl : public atn::Task {
 public:
+    void fn_803CE070(); // inferred: empty (GameTask calls it when it leaves the field)
     GameSoundControl(atn::Task* parent)
         : atn::Task(parent), m4C(0), m50(0), m54(0), m58(0), m5C(0.5f), m60(15) {}
     virtual ~GameSoundControl();

@@ -1,4 +1,6 @@
 #include "game/NewCampPartsBase.h"
+#include "atn/D2A_Data.h"
+#include "atn/LH_Motion.h"
 #include "game/NewCampTask.h"
 #include "atn/Memory.h"
 #include "atn/D2A_Task.h"
@@ -21,10 +23,6 @@ extern "C" atn::SoundRef fn_80117228(int id);        // inferred: plays a system
 struct Pad_unk;
 extern "C" Pad_unk* lbl_8087EF70;                       // inferred: pad
 extern "C" int fn_800A55AC(void* pad, int port, int button); // inferred: button repeated
-extern "C" float fn_800A08D4(atn::LH_Motion* motion);       // inferred: motion length
-extern "C" int fn_800A0548(atn::LH_Motion* motion, MotionPose_unk* pose, unsigned int hash, char* work,
-                           float frame); // inferred: pose of the node `hash` at `frame`
-extern "C" void fn_801FECE0(void* layout, unsigned int hash, float value); // inferred: sets a layout value
 extern "C" void* fn_8021946C(int chara, int a, int b);
 // debug menu (see game/CosEditBase.cpp)
 extern "C" void* fn_8008937C(void* menu, const char* name);
@@ -335,13 +333,13 @@ void NewCampPartsBase::vf60(NewCampPartsEntry_unk* entry, NewCampPartsMotion_unk
             return;
         }
         motion->mFrame += step;
-        if (motion->mFrame >= fn_800A08D4(&motion->mSlot.mMotion)) {
-            motion->mFrame = fn_800A08D4(&motion->mSlot.mMotion);
+        if (motion->mFrame >= motion->mSlot.mMotion.fn_800A08D4()) {
+            motion->mFrame = motion->mSlot.mMotion.fn_800A08D4();
         }
         if (motion->mFrame <= 0.0f) {
             motion->mFrame = 0.0f;
         }
-        fn_800A0548(&motion->mSlot.mMotion, &motion->mPose, motion->mHash, motion->mWork, motion->mFrame);
+        motion->mSlot.mMotion.fn_800A0548(&motion->mPose, motion->mHash, motion->mWork, motion->mFrame);
         atn::Matrix3x4 mtx;
         mtx.SetIdentity();
         atn::Matrix3x4 q;
@@ -620,7 +618,7 @@ void NewCampPartsBase::vf48() {
             atn::D3Anime* anime = entry->mAnime;
             if (anime != 0 && anime->GetTask() != 0) {
                 atn::D2A_Task* task = (atn::D2A_Task*)m50[i].mAnime->GetTask();
-                fn_801FECE0(&task->mData.m10, fn_800DC6B4("frameOn"), 0.0f);
+                task->mData.m10.fn_801FECE0(fn_800DC6B4("frameOn"), 0.0f);
             }
         }
     }
@@ -631,7 +629,7 @@ void NewCampPartsBase::fn_805118B4(atn::Task* task, const char* name, NewCampPar
                                    const NewCampPartsPoint_unk& pos, int b) {
     atn::Matrix3x4 mtx(((atn::Model*)GetModelRes_unk(entry->mModel))->GetNodeMtx_unk("reference"));
     PSMTXConcat(GetModel_unk(entry->mModel)->mMtx.m, mtx.m, mtx.m);
-    MenuCommonTask::sInstance->fn_804A4EEC(task, name, mtx, b, pos.x, pos.y, pos.m08, pos.m0C, pos.m10);
+    MenuCommonTask::sInstance->fn_804A4EEC(task, name, mtx, b, pos.x, pos.y, pos.w, pos.h, pos.z);
 }
 
 // NONMATCHING: 65.9% - see fn_805118B4
@@ -639,7 +637,7 @@ void NewCampPartsBase::fn_805119C8(atn::Task* task, const char* name, NewCampPar
                                    const NewCampPartsPoint_unk& pos, int b) {
     atn::Matrix3x4 mtx(((atn::Model*)GetModelRes_unk(entry->mModel))->GetNodeMtx_unk("reference"));
     PSMTXConcat(GetModel_unk(entry->mModel)->mMtx.m, mtx.m, mtx.m);
-    MenuCommonTask::sInstance->fn_804A5160(task, name, mtx, b, pos.x, pos.y, pos.m08, pos.m0C, pos.m10);
+    MenuCommonTask::sInstance->fn_804A5160(task, name, mtx, b, pos.x, pos.y, pos.w, pos.h, pos.z);
 }
 
 // NONMATCHING: 88.3% - string pool and the order of the clamps
@@ -652,15 +650,15 @@ extern "C" void fn_80511ADC(atn::D2A_Task* task, CharaStatus* status, int chara,
         }
         if (full != 0) {
             task->SetNumber_unk("nowHP", p.m84, 0);
-            fn_801FECE0(&task->mData.m10, fn_800DC6B4("hpRate"), 1.0f);
+            task->mData.m10.fn_801FECE0(fn_800DC6B4("hpRate"), 1.0f);
         } else {
             task->SetNumber_unk("nowHP", (int)status->m04, 0);
-            fn_801FECE0(&task->mData.m10, fn_800DC6B4("hpRate"), status->m04 / __MAX_unk((float)p.m84, 1.0f));
+            task->mData.m10.fn_801FECE0(fn_800DC6B4("hpRate"), status->m04 / __MAX_unk((float)p.m84, 1.0f));
         }
         task->SetNumber_unk("nowLv", p.m78, 0);
-        fn_801FECE0(&task->mData.m10, fn_800DC6B4("expRate"), exp);
-        fn_801FECE0(&task->mData.m10, fn_800DC6B4("tpRate"), __MIN_unk(__MAX_unk(status->m228, 0.0f), 1.0f));
-        fn_801FECE0(&task->mData.m10, fn_800DC6B4("tpOn"), fn_8021946C(chara, status->mParamA.m78, 5) != 0);
+        task->mData.m10.fn_801FECE0(fn_800DC6B4("expRate"), exp);
+        task->mData.m10.fn_801FECE0(fn_800DC6B4("tpRate"), __MIN_unk(__MAX_unk(status->m228, 0.0f), 1.0f));
+        task->mData.m10.fn_801FECE0(fn_800DC6B4("tpOn"), fn_8021946C(chara, status->mParamA.m78, 5) != 0);
     }
 }
 

@@ -37,6 +37,8 @@ public:
 
 class FadeColor : public FadeCommon {
 public:
+    int fn_804D637C();
+    void fn_804D636C(int);
     FadeColor(Task* parent, int duration, unsigned int color0, unsigned int color1)
         : FadeCommon(parent, duration, color0, color1), m78(0) {}
     static FadeColor* Create(Task* parent, int duration, unsigned int color0, unsigned int color1); // 0x8006A250

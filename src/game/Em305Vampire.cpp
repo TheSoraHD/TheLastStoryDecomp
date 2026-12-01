@@ -1,4 +1,7 @@
 #include "game/Em305Vampire.h"
+#include "MP/Manager2.h"
+#include "atn/EffectManager.h"
+#include "atn/ColliManager_unk.h"
 #include "atn/Csv.h"
 #include "math/Vec.h"
 #include "game/CharaStatus.h"
@@ -27,17 +30,10 @@ namespace atn {
 class EffectManager;
 }
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
 #include "math/Color4f_unk.h"
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
-extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
- extern "C" void* lbl_8087EE98;
-extern "C" int fn_8004D388(void* world, atn::ColliResult_unk* result, const atn::Vector3* center,
-                           const atn::Vector3* move,
-                           unsigned int mask, void* ignore, int arg, float radius); // inferred: sweep test
+
 // inferred: debug menu entries (as in game/CharaTask.cpp and game/NewCampPartsHint.cpp)
 extern "C" void fn_80087994(void* group, const char* name, int* value, void* func, void* arg);
 extern "C" void fn_800874C8(void* group, const char* name, int* value, int arg3, int max, int step, void* func,
@@ -62,7 +58,7 @@ inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int arg); // inferred: stops the sound
@@ -77,8 +73,6 @@ namespace MP {
 struct Manager2; // MP/Manager2.h
 }
 extern "C" MP::Manager2* lbl_8087F610;
-extern "C" void fn_804DA48C(MP::Manager2* session, int arg);
-extern "C" void fn_804DA4A0(MP::Manager2* session, int arg);
 
 // NONMATCHING: 93.81% - saved registers (this/info/zero are r29/r30/r28 in the original and
 // r28/r29/r31 here) and the schedule of the flag stores before the strings (as Em305VampireMp ctor; 6 forms)
@@ -252,7 +246,7 @@ inline void Em305Vampire::Rolling_unk() {
 
 inline void Em305Vampire::Stun_unk() {
     if (m14FC >= m15B8) {
-        fn_80239DAC(lbl_8087F3C0, this, 100, 0);
+        lbl_8087F3C0->fn_80239DAC(this, 100, 0);
         fn_802EBABC();
     }
 }
@@ -410,14 +404,14 @@ inline void Em305Vampire::StartWeaken_unk() {
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 0.2f;
     mMotion.fn_80097C08(0, 0x14D, 0, 0, 1, 0.0f, 0.1f);
-    fn_80239DAC(lbl_8087F3C0, this, 100, 1);
-    fn_80239DAC(lbl_8087F3C0, this, 101, 1);
+    lbl_8087F3C0->fn_80239DAC(this, 100, 1);
+    lbl_8087F3C0->fn_80239DAC(this, 101, 1);
     vf9C(0);
     fn_80232B7C(0, 0);
     PlayEffect_unk(&m1588, &mMotion);
     if (lbl_8087F610 != 0) {
-        fn_804DA48C(lbl_8087F610, 4);
-        fn_804DA4A0(lbl_8087F610, 0);
+        lbl_8087F610->fn_804DA48C(4);
+        lbl_8087F610->fn_804DA4A0(0);
     }
 }
 
@@ -512,8 +506,8 @@ inline void Em305Vampire::StartFlee_unk() {
     mMotion.fn_80097C08(0, 0x66, 0, 0, 1, 0.0f, 0.1f);
     vf98();
     if (lbl_8087F610 != 0) {
-        fn_804DA48C(lbl_8087F610, 5);
-        fn_804DA4A0(lbl_8087F610, 1);
+        lbl_8087F610->fn_804DA48C(5);
+        lbl_8087F610->fn_804DA4A0(1);
     }
 }
 
@@ -673,7 +667,7 @@ void Em305Vampire::fn_802EAF68() {
     } else if (m14F8 == 1) {
         int hit = 0;
         atn::ColliResult_unk result;
-        if (fn_8004D388(lbl_8087EE98, &result, &m614, &m1518, 0x80000000, &mColli, 0, m620) != 0) {
+        if (lbl_8087EE98->fn_8004D388(&result, &m614, &m1518, 0x80000000, &mColli, 0, m620) != 0) {
             hit = 1;
         }
         fn_80144710();
@@ -687,7 +681,7 @@ void Em305Vampire::fn_802EAF68() {
             mMotion.fn_80097C08(0, 0x141, 0, 0, 1, 0.0f, 0.1f);
             m14F8 = 2;
             m14FC = 0;
-            fn_80239DAC(lbl_8087F3C0, this, 101, 1);
+            lbl_8087F3C0->fn_80239DAC(this, 101, 1);
         } else {
             mPos += m1518;
         }
@@ -857,14 +851,14 @@ void Em305Vampire::fn_802EBF40() {
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 0.2f;
     mMotion.fn_80097C08(0, 0x14D, 0, 0, 1, 0.0f, 0.1f);
-    fn_80239DAC(lbl_8087F3C0, this, 100, 1);
-    fn_80239DAC(lbl_8087F3C0, this, 101, 1);
+    lbl_8087F3C0->fn_80239DAC(this, 100, 1);
+    lbl_8087F3C0->fn_80239DAC(this, 101, 1);
     vf9C(0);
     fn_80232B7C(0, 0);
     PlayEffect_unk(&m1588, &mMotion);
     if (lbl_8087F610 != 0) {
-        fn_804DA48C(lbl_8087F610, 4);
-        fn_804DA4A0(lbl_8087F610, 0);
+        lbl_8087F610->fn_804DA48C(4);
+        lbl_8087F610->fn_804DA4A0(0);
     }
 }
 
@@ -902,8 +896,8 @@ void Em305Vampire::fn_802EC280() {
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
     mMotion.fn_80097C08(0, 0x2E, 0, 0, 1, 0.0f, 0.1f);
-    fn_80239DAC(lbl_8087F3C0, this, 100, 1);
-    fn_80239DAC(lbl_8087F3C0, this, 101, 1);
+    lbl_8087F3C0->fn_80239DAC(this, 100, 1);
+    lbl_8087F3C0->fn_80239DAC(this, 101, 1);
     fn_800CB5C8(&m15A0, 5, 0);
     fn_800CB5C8(&m15A4, 5, 0);
     fn_800EB7A0();

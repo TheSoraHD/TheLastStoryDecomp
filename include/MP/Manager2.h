@@ -17,6 +17,9 @@ class GameTask;
 #include "atn/net/Manager.h"
 #include "MP/MpLevel_unk.h"
 #include "MP/MpReward_unk.h"
+namespace gs {
+struct WarpPoint; // game/GameScene.h
+}
 #include "MP/PPRequestData_unk.h"
 #include "MP/MpMessage_unk.h"
 #include "std/list.h"
@@ -166,6 +169,7 @@ struct PPCharaRefNull_unk : MpCharaRef_unk {
 struct PPPlayer_unk;
 // inferred: player slot of MP::Manager2 (0xD5C bytes, array at +0x5E4); names invented
 struct PPPlayer_unk {
+    unsigned char fn_804D64B4();
     // inferred: weak copy 0x804D16F8 (construction of the array m2B8C in the constructor of MP::Manager2)
     PPPlayer_unk() {
         for (int i = 0; i < 4; i++) {
@@ -361,9 +365,11 @@ inline PPPlayer_unk* PPFindTeam_unk(PPPlayerArray_unk* players, unsigned int aid
 // inferred: entry of the character list of MP::Manager2 (0xB4 bytes, array at +0x5F0); names invented
 // inferred: character information copied from the character (0x30 bytes, fn_804D8078)
 struct PPCharaInfo_unk {
+    PPCharaInfo_unk* fn_804D8078(const PPCharaInfo_unk*);
     int m[12];
 };
 struct PPCharaEntry_unk {
+    void fn_804E7434(const PPCharaEntry_unk*);
     PPCharaEntry_unk() {} // inferred: declared (the copy of an entry goes member by member, fn_804E6DD0)
     MpCharaRef_unk mRef;
     int m04[14];                  // inferred: layout from the copies fn_804E7434 and fn_804E6DD0 (words, floats,
@@ -420,6 +426,10 @@ struct PPResult_unk {
 
 // inferred: state variable of MP::Manager2 (value and last value set); names invented
 struct PPStateVar_unk {
+    PPStateVar_unk* fn_804D169C(int);
+    int fn_804D5F04();
+    int fn_804D5FA8();
+    void fn_804FB220(int);
     PPStateVar_unk() : mValue(0), mLast(0) {}
     int mValue;
     int mLast;
@@ -501,6 +511,132 @@ extern "C" MP::Manager2* lbl_8087F610; // inferred: the instance (null in single
 namespace MP {
 // inferred: MP::Manager2 (vtable 0x807916E0: dtor, vf0C, vf10, vf14 and atn::Task::vf18)
 struct Manager2 : public atn::Task {
+    int fn_804DCA4C(int id, int arg);
+    int fn_804DB3B4() const;
+    int fn_804DB408() const;
+    int fn_804E4C5C() const;
+    int fn_804FB968(CharaTask*) const;
+    void fn_804F5A94();
+    bool fn_804F5A98(unsigned char, int, unsigned char);
+    void fn_804F5FCC();
+    int fn_804F5E38(unsigned int);
+    int fn_804F5C9C(unsigned int);
+    PPRequestData_unk* fn_804F5B08(unsigned int);
+    int fn_804EB1AC();
+    int fn_804EB26C(int*);
+    int fn_804EB2D8();
+    int fn_804EB3CC(int);
+    int fn_804EB400(CharaTask*);
+    int fn_804EB480(PPPlayer_unk*);
+    int fn_804EB4AC(PPPlayer_unk*);
+    bool fn_804EB5D8();
+    PPEquip_unk* fn_804EB650(CharaTask*, int);
+    int fn_804EB750(CharaTask*, int);
+    PPPlayer_unk* fn_804EB7C4(CharaTask*);
+    PPCharaEntry_unk* fn_804EB814(CharaTask*);
+    PPPlayer_unk* fn_804EB870();
+    int fn_804F50DC(PPPlayer_unk*, unsigned short, unsigned short);
+    void fn_804F8464();
+    const wchar_t* fn_804FA7C8(int, int);
+    const wchar_t* fn_804FA88C(int);
+    const wchar_t* fn_804FA8E8(int);
+    void fn_804FA948(int, unsigned int);
+    void fn_804FAA7C(unsigned int, PPPlayer_unk*);
+    void fn_804FAD48(int);
+    const wchar_t* fn_804FAF48(int*, int);
+    void fn_804FB470(int, int);
+    void fn_804FB530();
+    void fn_804FB550();
+    void fn_804FB668();
+    void fn_804FB674();
+    unsigned int fn_804FC010();
+    void fn_804FC0D4(int);
+    int fn_804FC7E0(atn::FixedArray_unk<gs::WarpPoint*, 32>*, int);
+    void fn_804E448C();
+    void fn_804E49A4();
+    int fn_804E4A20();
+    int fn_804E4B44(PPPlayer_unk*);
+    int fn_804E4C34();
+    int fn_804E4D70(PPPlayer_unk*);
+    int fn_804E4DD4(unsigned int, unsigned int);
+    void fn_804E4E74();
+    void fn_804E4EB0();
+    void fn_804E5BC4();
+    void fn_804E6518();
+    void fn_804E679C();
+    void fn_804E6DD0();
+    void fn_804E7628();
+    void fn_804E7AC0();
+    int fn_804E82C4(int);
+    int fn_804E8A80(int);
+    int fn_804E8BF4(CharaTask*, CharaTask*);
+    void fn_804E9360();
+    void fn_804E9C64();
+    bool fn_804EA520();
+    void fn_804EA534(int, int);
+    int fn_804EA5DC(int);
+    void fn_804EA608(int, int);
+    void fn_804EA6B0(signed char, int);
+    void fn_804EA75C(int, int);
+    void fn_804EA810(int, int);
+    void fn_804EA8B8(int);
+    int fn_804EAA50();
+    void fn_804EAA5C(int);
+    void fn_804EAA68(int);
+    void fn_804EAA84(CharaTask*, int, int);
+    unsigned int fn_804EAEE0(CharaTask*);
+    int fn_804EAFD0();
+    int fn_804EB010(CharaTask*);
+    int fn_804DBD08(int);
+    int fn_804DBE24(char*, char**);
+    int fn_804DBEC8(int, char*, char**, int*);
+    int fn_804DC114(int);
+    void fn_804DC358();
+    int fn_804DC374(int);
+    int fn_804DC450(int);
+    int fn_804DC7C0(int);
+    int fn_804DC80C(int);
+    void fn_804DC858();
+    void fn_804DCA54();
+    PPPlayer_unk* fn_804DD158(unsigned int);
+    int fn_804DD1A8(int);
+    int fn_804DD280(int);
+    void fn_804DD294(int, int*);
+    void fn_804DD33C(int, int*);
+    CharaTask* fn_804DD3F0();
+    int fn_804DD574(unsigned int, int);
+    unsigned int fn_804DD9CC(PPPlayer_unk*, unsigned int);
+    void fn_804DDA04();
+    void fn_804DDD50();
+    int fn_804DDE34(int); // inferred: the argument is not used (D2AMpMenuLobby passes the menu mode)
+    int fn_804DDFFC();
+    int fn_804DE2F8(int);
+    bool fn_804DE560(int*, bool*);
+    int fn_804DE884();
+    void fn_804DF11C(unsigned int);
+    void fn_804DF310();
+    int fn_804DF404();
+    void fn_804DF4B8();
+    inline PPPlayer_unk* fn_804D5F0C(int);
+    void fn_804D824C(PPPlayer_unk*, int);
+    void fn_804D8610();
+    void fn_804D87B0();
+    void fn_804D8910();
+    void fn_804D90E0();
+    void fn_804D97F0();
+    void fn_804D996C();
+    int fn_804D9BF4(int, int, int);
+    int fn_804D9C14(PPPlayer_unk*, int);
+    bool fn_804DA2D0(int);
+    void fn_804DA34C();
+    void fn_804DA398();
+    void fn_804DA3F4();
+    void fn_804DA478();
+    void fn_804DA48C(int);
+    void fn_804DA4A0(int);
+    void fn_804DA690();
+    void fn_804DB1C4(CharaTask*, int);
+    int fn_804DB474();
     Manager2(atn::Task* parent);
     // inferred: creates the instance once (weak copy 0x80572ED8 of atn/SequenceUnitParam1_const_int; its ""
     // literals are @STRING@ pools in .sdata)

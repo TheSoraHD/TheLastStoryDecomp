@@ -103,6 +103,10 @@ struct DWCFriendData_unk {
 
 // inferred: friend list of the Wi-Fi Connection (defined in atn/NetFriend_unk.cpp, 0xA08 bytes)
 struct MpFriendList_unk {
+    wchar_t* fn_804D60E4();
+    void fn_804D6050(int);
+    void* fn_804D6048();
+    void* fn_804D6020();
     MpFriendList_unk();
     int fn_8050E994();
     int fn_8050EAE4();
@@ -243,6 +247,8 @@ struct NetErrorQueue_unk {
 // inferred: worker thread of the manager (0xBED0): commands sent with Request
 class NetThread_unk {
 public:
+    int fn_804D6218();
+    int fn_804D24A8();
     NetThread_unk() : mRunning(1), m330(0) { memset(&mThread, 0, sizeof(mThread)); }
     ~NetThread_unk() {
         if (mStack != 0) {
@@ -276,6 +282,24 @@ struct NetSendBuffer_unk {
 
 class Manager {
 public:
+    int fn_804D6348();
+    atn::net::NetThread_unk* fn_804D16E4();
+    int fn_804D5F7C();
+    int fn_804D5F98();
+    int fn_804D5FE0();
+    void fn_804D5FEC();
+    MpFriendList_unk* fn_804D6024();
+    void fn_804D6160(int);
+    bool fn_804D6168();
+    unsigned int fn_804D6190();
+    unsigned char fn_804D6198();
+    int fn_804D6200();
+    int fn_804D6210();
+    int fn_804D6220();
+    unsigned char fn_804D6228();
+    int fn_804D6278(unsigned char) const;
+    int fn_804D6300();
+    int fn_804D635C();
     Manager();
     virtual ~Manager();
     virtual int vf0C(); // inferred: shuts the library down
@@ -305,6 +329,7 @@ public:
     int fn_8050A634(int open);
     void fn_8050AB58(int error, int arg);
     inline int Send_unk(const void* data, unsigned int size, unsigned char aid, int reliable); // 0x8050B7EC
+    int fn_8050B7EC(const void* data, unsigned int size, unsigned char aid, int reliable); // inferred: sends a packet
     const char* fn_8050B968(int state); // inferred: name of a state
     int fn_8050BAC4();                  // inferred: updates the player flags
     int fn_8050BDC4();                  // inferred: sends the own player information

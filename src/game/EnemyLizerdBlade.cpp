@@ -1,4 +1,5 @@
 #include "atn/RenderSetting_unk.h"
+#include "atn/ColliManager_unk.h"
 #include "game/EnemyLizerdBlade.h"
 #include "atn/Csv.h"
 #include "std/string.h"
@@ -15,8 +16,6 @@ class BattleTask;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 // inferred: frame time (name invented)
@@ -122,7 +121,7 @@ void EnemyLizerdBlade::fn_80333C40() {
     from.y += 8.0f;
     to.y += 8.0f;
     atn::ColliResult_unk result;
-    if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, fn_80179D44() | 0x80000000, 0, 0) != 0) {
+    if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, fn_80179D44() | 0x80000000, 0, 0) != 0) {
         m14C8 -= 30;
     } else {
         m58C = 7;
@@ -210,7 +209,7 @@ void EnemyLizerdBlade::fn_803342EC() {
         return;
     }
     atn::ColliResult_unk result;
-    if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, fn_80179D44() | 0x80000000, 0, 0) != 0) {
+    if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, fn_80179D44() | 0x80000000, 0, 0) != 0) {
         m14BC -= 30;
     } else {
         m58C = 6;
@@ -259,7 +258,7 @@ void EnemyLizerdBlade::fn_80334460() {
             to.y -= 5.0f;
             unsigned int mask = fn_80179D44() | 0x80000000;
             atn::ColliResult_unk result;
-            if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, mask, 0, 0) != 0) {
+            if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, mask, 0, 0) != 0) {
                 m14E8.y = result.m04.y;
             }
         } else {

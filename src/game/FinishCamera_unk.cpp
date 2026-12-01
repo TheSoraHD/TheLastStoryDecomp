@@ -1,4 +1,5 @@
 #include "game/FinishCamera_unk.h"
+#include "atn/ColliManager_unk.h"
 #include "atn/GraphicsDevice.h"
 #include "atn/XsfCurveSet_unk.h"
 #include "game/GameCamera.h"
@@ -41,12 +42,6 @@ extern "C" void fn_80087858(void* group, const char* name, float* value, float m
 // inferred: collision world (lbl_8087EE98)
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" int fn_8004ECC0(void* world, atn::Vector3* hit, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* a, int b); // inferred: segment test, hit position
-extern "C" int fn_8004ED34(void* world, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* a, int b);
-extern "C" int fn_8004D388(void* world, atn::ColliResult_unk* result, const atn::Vector3* center,
-                           const atn::Vector3* move, unsigned int mask, void* a, int b, float radius); // inferred: sphere test
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
 
@@ -70,7 +65,6 @@ struct Pad_unk;
 extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
 extern "C" float fn_800A56A8(void* pad, int port, int axis, int arg); // inferred: stick axis
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-extern "C" void fn_804A5E40(MenuCommonTask* menu, int type, atn::Vector3 ofs, int id); // inferred: info window
 extern "C" void PSVECCrossProduct(const atn::Vector3* a, const atn::Vector3* b, atn::Vector3* r);
 extern "C" void PSMTXConcat(const Mtx a, const Mtx b, Mtx ab);
 extern "C" double sin(double x);
@@ -185,7 +179,7 @@ void FinishCamera_unk::fn_803786FC(int frames) {
         PSMTXRotRad(rot, 'y', (3.7699115f + mRot.y) - 1.2566371f * ((float)(rand() % 1001) / 1000.0f));
         PSMTXMultVec(rot, &eye, &eye);
         eye += target;
-        if (fn_8004ECC0(lbl_8087EE98, &hit, &target, &eye, 0x80000000, 0, 0) != 0) {
+        if (lbl_8087EE98->fn_8004ECC0(&hit, &target, &eye, 0x80000000, 0, 0) != 0) {
             atn::VecAssign_unk(eye, hit);
         }
         break;
@@ -200,7 +194,7 @@ void FinishCamera_unk::fn_803786FC(int frames) {
         PSMTXRotRad(rot, 'y', 6.2831855f * ((float)(rand() % 1001) / 1000.0f));
         PSMTXMultVec(rot, &eye, &eye);
         eye += target;
-        if (fn_8004ECC0(lbl_8087EE98, &hit, &target, &eye, 0x80000000, 0, 0) != 0) {
+        if (lbl_8087EE98->fn_8004ECC0(&hit, &target, &eye, 0x80000000, 0, 0) != 0) {
             atn::VecAssign_unk(eye, hit);
         }
         break;
@@ -286,7 +280,7 @@ void FinishCamera_unk::fn_80378D34(atn::Vector3* eye, const atn::Vector3* target
     atn::ColliResult_unk hit;
     atn::Vector3 from = *target;
     atn::Vector3 to = *eye;
-    if (fn_8004ED34(lbl_8087EE98, &hit, &from, &to, 0x80000008, 0, 0) != 0) {
+    if (lbl_8087EE98->fn_8004ED34(&hit, &from, &to, 0x80000008, 0, 0) != 0) {
         *eye = hit.m04 + hit.m28;
     }
     float step = PSVECMag(&(*target - *eye)) / 4.0f;
@@ -299,7 +293,7 @@ void FinishCamera_unk::fn_80378D34(atn::Vector3* eye, const atn::Vector3* target
         atn::VecAssign_unk(move, (*eye - cur).GetNormalize() * step);
         atn::VecAssign_unk(center, cur + move);
         atn::VecAssign_unk(zero, atn::Vector3(0.0f, 0.0f, 0.0f));
-        if (fn_8004D388(lbl_8087EE98, &hit, &center, &atn::Vector3(0.0f, 0.0f, 0.0f), 0x80000008, 0, 0, 3.0f) != 0) {
+        if (lbl_8087EE98->fn_8004D388(&hit, &center, &atn::Vector3(0.0f, 0.0f, 0.0f), 0x80000008, 0, 0, 3.0f) != 0) {
             hits++;
             cur.x = hit.m10.x;
             cur.y = (center.y + hit.m10.y) / 2.0f;
@@ -329,7 +323,7 @@ __declspec(noinline) float FinishCamera_unk::fn_80379104(XsfCurveSet_unk* curve,
         to += CurveVec_unk(rot, curve, time, 1, 2, 3);
         atn::Vector3 a = from;
         atn::Vector3 b = to;
-        if (fn_8004ED34(lbl_8087EE98, &hit, &a, &b, 0x80000008, 0, 0) == 0) {
+        if (lbl_8087EE98->fn_8004ED34(&hit, &a, &b, 0x80000008, 0, 0) == 0) {
             break;
         }
     }
@@ -750,7 +744,7 @@ void FinishCamera_unk::fn_803792F0() {
                         } else {
                             m358 = frames - 6;
                             lbl_8087F490->m112C = 1;
-                            fn_804A5E40(MenuCommonTask::sInstance, 14, lbl_807C7030, 0);
+                            (MenuCommonTask::sInstance)->fn_804A5E40(14, atn::Vector3(lbl_807C7030), 0);
                         }
                     }
                 } else if (m358 < frames - 5) {

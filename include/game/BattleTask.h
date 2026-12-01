@@ -251,9 +251,9 @@ public:
     void fn_801055A8(int arg);
     void fn_8013A19C(int); // inferred: sets m3E39C (defined in game/CharaTask.cpp)
     // inferred: plays the battle effect `id` (fn_800EFBC4) / skill effect (fn_800EFDA0) after stopping the group
-    void fn_801070C8(int id, unsigned int owner, int group, atn::Model* model, const atn::Vector3* pos,
+    void fn_801070C8(int id, const void* owner, int group, atn::Model* model, const atn::Vector3* pos,
                      const atn::Vector3* rot, const EffectColor_unk* color, float scale);
-    void fn_80107168(int id, unsigned int owner, int group, atn::Model* model, const atn::Vector3* pos,
+    void fn_80107168(int id, const void* owner, int group, atn::Model* model, const atn::Vector3* pos,
                      const atn::Vector3* rot, const EffectColor_unk* color, float scale);
     // inferred: chant effect (CharaTask::fn_80145334): shown at pos (restarted when `changed`)
     void fn_8010743C(const atn::Vector3* pos, int changed, float f);

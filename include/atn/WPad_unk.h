@@ -37,7 +37,20 @@ struct KPADStatus_unk {
     unsigned char m7C[0xF0 - 0x7C];
 };
 
-struct WPad_unk {
+struct WPad_unk {    void fn_800DDD18();
+    void fn_800DEB04(int, int, int, int);
+    int fn_800DEEDC(int, int);
+    int fn_800DEF04(int, int);
+    int fn_800DEF2C(int, int);
+    int fn_800DEF54(int, int);
+    float fn_800DEF7C(int, int);
+    float fn_800DEF94(int, int);
+    int fn_800DEFAC(int, int, float);
+    void fn_800DF0F0(int);
+    atn::Vector2_unk fn_800DF154(int);
+    void fn_800DF16C(int);
+    int fn_800DF1D0();
+
     WPad_unk();
     // inferred: first Wii Remote (game/SystemErrorMessage_unk.cpp); names invented
     int GetExt_unk() { return mStatus[0][0].mDevType; }

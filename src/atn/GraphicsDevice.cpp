@@ -107,8 +107,6 @@ void OSPanic(const char* file, int line, const char* msg, ...);
 void* memset(void* dst, int value, unsigned long size);
 }
 
-extern "C" void* fn_800838B8(atn::MemoryManager* mgr, unsigned long size, int align, int heap, const char* name,
-                             const char* file, int line); // inferred: allocation of a fixed block
 
 // SDK render modes
 extern "C" GXRenderModeObj GXNtsc480Int;
@@ -249,16 +247,16 @@ VtxFormat_unk::VtxFormat_unk(const VtxDescArray_unk& desc, const VtxAttrFmtArray
 } // namespace atn
 
 // inferred: same vertex format (attribute formats, then descriptors)
-extern "C" int fn_80071088(const VtxFormat_unk* a, const VtxFormat_unk* b) {
+int VtxFormat_unk::fn_80071088(const VtxFormat_unk* b) const {
     for (int i = 0; i < 27; i++) {
         const GXVtxAttrFmtList* y = &b->mAttrFmt.mList[i];
-        const GXVtxAttrFmtList* x = &a->mAttrFmt.mList[i];
+        const GXVtxAttrFmtList* x = &this->mAttrFmt.mList[i];
         if (x->attr != y->attr || x->cnt != y->cnt || x->type != y->type || x->frac != y->frac) {
             return 0;
         }
     }
     for (int i = 0; i < 27; i++) {
-        if (a->mDesc.mList[i].attr != b->mDesc.mList[i].attr || a->mDesc.mList[i].type != b->mDesc.mList[i].type) {
+        if (this->mDesc.mList[i].attr != b->mDesc.mList[i].attr || this->mDesc.mList[i].type != b->mDesc.mList[i].type) {
             return 0;
         }
     }
@@ -360,7 +358,7 @@ int GraphicsDevice_unk::fn_800713D4(int width, int height) {
     this->mWidth = this->mRMode.fbWidth;
     this->mHeight = this->mRMode.efbHeight;
     unsigned long xfbSize = (unsigned short)((unsigned short)(rm->fbWidth + 15) & ~15) * rm->xfbHeight * 2;
-    this->mFifoBuffer = fn_800838B8(atn::MemoryManager::Instance(), 0x80000, 0x20, 1, "", "", 0);
+    this->mFifoBuffer = (atn::MemoryManager::Instance())->fn_800838B8(0x80000, 0x20, (MemoryTag)1, "", "", 0);
     this->mXfb0 = atn::MemoryManager::Instance()->AllocFromMem2(xfbSize, 0x20, (MemoryTag)6, "", "", 0, 0);
     this->mXfb1 = atn::MemoryManager::Instance()->AllocFromMem2(xfbSize, 0x20, (MemoryTag)6, "", "", 0, 0);
     memset(this->mFifoBuffer, 0, 0x80000);
@@ -1377,7 +1375,6 @@ extern "C" void fn_800748D8(TevStats_unk* stats, int flags) {
     GXSetTevAlphaOp(stage, 0, 0, 0, 1, 0);
 }
 
-extern "C" void fn_800D594C(atn::Texture_unk* tex, const char* path); // inferred: loads a texture
 
 // inferred: shadow projected from the camera of the shadow map (two TEV stages)
 // NONMATCHING: 99.53% - argument registers of GXSetTexCoordGen2 and (load order of fn_800D5E18 fixed with getters)
@@ -1397,7 +1394,7 @@ extern "C" void fn_80074B24(TevStats_unk* stats, atn::ShadowMap_unk* shadow, int
     if (tex == 0) {
         static atn::Texture_unk sDefault;
         if (!IsTextureReady_unk(&sDefault)) {
-            fn_800D594C(&sDefault, "sys_petrify.texture");
+            sDefault.fn_800D594C("sys_petrify.texture");
             sDefault.m2D = 1;
             sDefault.m2E = 0;
         }
@@ -1949,7 +1946,7 @@ int GraphicsDevice_unk::fn_80076C44(const VtxFormat_unk& format) {
         if (freeSlot == 256 && this->mVtxFormats[i].mFormat == 0) {
             freeSlot = i;
         }
-        if (this->mVtxFormats[i].mFormat != 0 && fn_80071088(&format, this->mVtxFormats[i].mFormat)) {
+        if (this->mVtxFormats[i].mFormat != 0 && format.fn_80071088(this->mVtxFormats[i].mFormat)) {
             this->mVtxFormats[i].mRefs++;
             return i;
         }

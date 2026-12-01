@@ -1,4 +1,5 @@
 #include "atn/EfpData_unk.h"
+#include "atn/ResLoader_unk.h"
 #include "atn/Memory.h"
 #include "std/string_members.h"
 #include "std/ios_init.h"
@@ -12,7 +13,6 @@ extern "C" int sprintf(char* buf, const char* format, ...);
 extern "C" int fn_800DC12C(const char* s);          // inferred: string to int (atn/Util_unk.cpp)
 extern "C" float fn_800DC288(const char* s);        // inferred: string to float (atn/Util_unk.cpp)
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: CRC-32 of a string (atn/Util_unk.cpp)
-extern "C" int fn_80237784(atn::EffFile* loader, int frames); // inferred: (atn/EfpHandle_unk.cpp)
 
 #include "atn/TextParser_unk.h"
 
@@ -153,7 +153,7 @@ void EfpData_unk::fn_802440F0() {
         EfpElem_unk* elem = fn_802438C4(i);
         if (elem->m00 != 0) {
             int frames = elem->mEnd - elem->mStart;
-            int length = fn_80237784(&elem->mLoader, frames < 0 ? 0 : frames);
+            int length = elem->mLoader.fn_80237784(frames < 0 ? 0 : frames);
             if (length == 0) {
                 mLength = 0;
                 break;

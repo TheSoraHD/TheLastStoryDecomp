@@ -1,4 +1,5 @@
 #include "std/msl_size.h"
+#include "db/BulletParam_unk.h"
 #include "game/CharaTask.h"
 #include "game/CharaManager.h"
 #include "game/PlayerTask.h"
@@ -46,7 +47,6 @@ extern unsigned char lbl_8087D6F1;
 void __register_global_object(void* object, void (*destructor)(void*, int), void* dso);
 int fn_80018078(void* routes, CharaTask* chara);
 int fn_80018BAC(void* routes, CharaTask* chara);
-int fn_8021A984(HitInfo_unk* hit);
 int fn_8001AEDC(int mode, int* a, int* b, int* c, int* d);
 void fn_8001A464(CharaTask** list);
 void fn_8001A65C(CharaTask** list);

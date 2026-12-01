@@ -1,6 +1,8 @@
 // inferred file name: from the RTTI of Bullet (vtable 0x80779F10). The boot sequence task before it is
 // game/BootTask.cpp.
 #include "game/GameConfig_unk.h"
+#include "db/BulletParam_unk.h"
+#include "atn/ColliManager_unk.h"
 #include "atn/RenderSetting_unk.h"
 #include "game/Bullet.h"
 #include "game/GameTask.h"
@@ -38,23 +40,15 @@ Bullet::~Bullet() {}
 extern "C" GameTask* lbl_8087F430;
 
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(void* owner, int arg); // inferred: sets the owner of the next effects
-extern "C" void fn_8023A680(atn::EffectManager* mgr, atn::EffFile* res, int a, int b, atn::Matrix3x4* mtx, int c, int d,
-                            int e, int f, int g, int h, float scale); // inferred: plays an effect on `mtx`
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int group, int arg); // inferred: stops effects
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: sets the owner of the next effects
 
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision manager
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg);
-extern "C" int fn_8004D388(void* colli, atn::ColliResult_unk* result, const atn::Vector3* center, const atn::Vector3* move,
-                           unsigned int mask, void* ignore, int arg, HitInfo_unk* data, float radius); // inferred: sphere sweep
 
 extern "C" SkillEffectManager* lbl_8087F9E8;
-extern "C" int fn_8021A8D0(HitInfo_unk* data); // inferred: the bullet goes through shields
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" int fn_8005361C(atn::ColliResult_unk* result, const atn::ColliCapsuleShape_unk* seg,
                            const atn::ColliSphereShape_unk* sphere); // inferred: segment against sphere
@@ -148,7 +142,7 @@ void Bullet::fn_8010F018(const BulletShot_unk* shot, const atn::Vector3* pos, co
     lbl_8087F3C0->mSystem.mLayer = 3;
     if (shot->m04 != 0) {
         fn_80232B7C(this, 0);
-        fn_8023A680(lbl_8087F3C0, shot->m04, -1, 5, &m2C, 0, 0, 0, 0, -1, 1, 1.0f);
+        lbl_8087F3C0->fn_8023A680(shot->m04, -1, 5, &m2C, 0, 0, 0, 0, -1, 1, 1.0f);
     }
     lbl_8087F3C0->mSystem.mLayer = 0;
     if (count < 0) {
@@ -179,7 +173,7 @@ void Bullet::fn_8010F26C(const BulletShot_unk* shot) {
     lbl_8087F3C0->mSystem.mLayer = 3;
     if (shot->m04 != 0) {
         fn_80232B7C(this, 0);
-        fn_8023A680(lbl_8087F3C0, shot->m04, -1, 5, &m2C, 0, 0, 0, 0, -1, 1, 1.0f);
+        lbl_8087F3C0->fn_8023A680(shot->m04, -1, 5, &m2C, 0, 0, 0, 0, -1, 1, 1.0f);
     }
     lbl_8087F3C0->mSystem.mLayer = 0;
 }
@@ -199,10 +193,10 @@ void Bullet::vf0C(int record, int b) {
 void Bullet::fn_8010F41C() {
     lbl_8087F3C0->mSystem.mLayer = 3;
     int keep = (m04 >> 6) & 1;
-    fn_80239DAC(lbl_8087F3C0, this, 0, keep);
-    fn_80239DAC(lbl_8087F3C0, this, 10, keep);
-    fn_80239DAC(lbl_8087F3C0, this, 1, 1);
-    fn_80239DAC(lbl_8087F3C0, this, 11, 1);
+    lbl_8087F3C0->fn_80239DAC(this, 0, keep);
+    lbl_8087F3C0->fn_80239DAC(this, 10, keep);
+    lbl_8087F3C0->fn_80239DAC(this, 1, 1);
+    lbl_8087F3C0->fn_80239DAC(this, 11, 1);
     lbl_8087F3C0->mSystem.mLayer = 0;
 }
 
@@ -447,7 +441,7 @@ void Bullet::vf14(const Mtx m) {
 // flag 0x400000) of another side is reflected (or bounced back with vf20), otherwise it tests the
 // collision and hits with fn_80110858
 void Bullet::fn_801100A0() {
-    if (lbl_8087F9E8 != 0 && fn_8021A8D0(m68) == 0) {
+    if (lbl_8087F9E8 != 0 && m68->fn_8021A8D0() == 0) {
         SkillEffect* shield = lbl_8087F9E8->fn_8059C5DC(0, 0, 0x400000); // inferred: shield effect
         if (shield != 0 && shield->m08 != 0 && m88 != 0 && shield->m08->fn_8016F3D0(m88, 1) == 0) {
             atn::ColliCapsuleShape_unk seg;
@@ -505,16 +499,16 @@ void Bullet::fn_801100A0() {
         mask |= 0x40000000;
     }
     atn::ColliResult_unk res;
-    void* ignore = &m88->mColli;
+    atn::ColliBase* ignore = &m88->mColli;
     if ((m68->mAC & 0x8000) == 0x8000 && m78 > m80) {
         ignore = 0;
     }
     int hit;
     if (HasFlag_unk(0x10)) {
         atn::Vector3 move = m08 - m14;
-        hit = fn_8004D388(lbl_8087EE98, &res, &m14, &move, mask, ignore, 0, m68, m68->m58);
+        hit = lbl_8087EE98->fn_8004D388(&res, &m14, &move, mask, ignore, 0, m68->m58);
     } else {
-        hit = fn_8004ED34(lbl_8087EE98, &res, &m14, &m08, mask, ignore, 0);
+        hit = lbl_8087EE98->fn_8004ED34(&res, &m14, &m08, mask, ignore, 0);
     }
     if (hit != 0 && HasFlag_unk(0x800) && (res.m3C & 1) != 1 && (res.m3C & 2) != 2) {
         hit = 0;
@@ -542,14 +536,10 @@ void Bullet::vf20(CharaTask* chara, const atn::Vector3* pos, atn::Vector3* dir) 
     lbl_8087F048->fn_800F8574(chara, m68, pos, dir, 0, 0, 0, 0.0f, 1.0f);
 }
 
-extern "C" void fn_8023A108(atn::EffectManager* mgr, void* owner, int group, int flags); // inferred: effect flags on
-extern "C" void fn_8023A02C(atn::EffectManager* mgr, void* owner, int group, int flags); // inferred: effect flags off
-extern "C" void fn_8023A098(atn::EffectManager* mgr, void* owner, int group, int flags);
 // inferred: damage of a bullet hit (mgr, attacker, chara, hit, data, id, pos, dir, effect, rate); returns the
 // kind of the hit effect
 extern "C" int fn_800FDB20(BattleTask* mgr, CharaTask* attacker, CharaTask* chara, int hit, HitInfo_unk* data, int id,
                            const atn::Vector3* pos, const atn::Vector3* dir, int effect, float rate);
-extern "C" int fn_8021A960(HitInfo_unk* data); // inferred: the data starts a skill effect
 extern "C" SkillEffect* fn_8059B66C(void* mgr, HitInfo_unk* skill, CharaTask* user, CharaTask* target,
                                     const atn::Vector3* pos, const atn::Vector3* rot,
                                     boost::function<void(SkillEffect*)> callback, float rate);
@@ -641,10 +631,10 @@ void Bullet::fn_80110858(atn::ColliResult_unk* res) {
                 m78 = m68->m44 - 15.0f * (30.0f * m80);
                 fn_8010F4BC();
                 lbl_8087F3C0->mSystem.mLayer = 3;
-                fn_8023A108(lbl_8087F3C0, this, 0, 1);
-                fn_8023A108(lbl_8087F3C0, this, 10, 1);
-                fn_8023A02C(lbl_8087F3C0, this, 0, 2);
-                fn_8023A02C(lbl_8087F3C0, this, 10, 2);
+                lbl_8087F3C0->fn_8023A108(this, 0, 1);
+                lbl_8087F3C0->fn_8023A108(this, 10, 1);
+                lbl_8087F3C0->fn_8023A02C(this, 0, 2);
+                lbl_8087F3C0->fn_8023A02C(this, 10, 2);
                 lbl_8087F3C0->mSystem.mLayer = 0;
                 return;
             }
@@ -682,8 +672,8 @@ void Bullet::fn_80110858(atn::ColliResult_unk* res) {
         m78 = m68->m44 - 30.0f * m80;
         kind = -1;
         lbl_8087F3C0->mSystem.mLayer = 3;
-        fn_8023A098(lbl_8087F3C0, this, 0, 2);
-        fn_8023A098(lbl_8087F3C0, this, 10, 2);
+        lbl_8087F3C0->fn_8023A098(this, 0, 2);
+        lbl_8087F3C0->fn_8023A098(this, 10, 2);
         lbl_8087F3C0->mSystem.mLayer = 0;
     }
     if (m64 != 0 && (m04 & 0x80) != 0x80) {
@@ -741,7 +731,7 @@ void Bullet::fn_80110858(atn::ColliResult_unk* res) {
             }
         }
         HitInfo_unk* skill = fn_80219E6C(m68->m6C);
-        if (skill != 0 && fn_8021A960(skill) && (m04 & 0x80) != 0x80) {
+        if (skill != 0 && skill->fn_8021A960() && (m04 & 0x80) != 0x80) {
             fn_8059B66C(lbl_8087F9E8, skill, m88, m9C, &pos, &rot, boost::function<void(SkillEffect*)>(), 1.0f);
         }
         lbl_8087F430->fn_80373164(m88, &res->m04, stuck);
@@ -830,7 +820,7 @@ void Bullet::fn_801120B0() {
         mask |= 0x40000000;
     }
     atn::ColliResult_unk res;
-    if (fn_8004ED34(lbl_8087EE98, &res, &m14, &m08, mask, 0, 0) != 0) {
+    if (lbl_8087EE98->fn_8004ED34(&res, &m14, &m08, mask, 0, 0) != 0) {
         lbl_8087F048->fn_800FB4B0(m88, m68, m7C, &m08, 0, 0x1E, -1, 1);
         vf0C(1, 0);
     }
@@ -842,7 +832,7 @@ void Bullet::fn_80112174() {
         mask |= 0x40000000;
     }
     atn::ColliResult_unk res;
-    if (fn_8004ED34(lbl_8087EE98, &res, &m14, &m08, mask, 0, 0) != 0) {
+    if (lbl_8087EE98->fn_8004ED34(&res, &m14, &m08, mask, 0, 0) != 0) {
         ((SkillEffect*)m8C)->fn_80599FFC(&res.m10); // inferred: m8C is a skill effect
         vf0C(1, 0);
     }

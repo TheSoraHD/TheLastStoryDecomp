@@ -1,4 +1,5 @@
 #include "atn/RenderSetting_unk.h"
+#include "atn/ColliManager_unk.h"
 #include "game/GameTask.h"
 #include "chr/ControlCliffhang.h"
 #include "math/VecAssign_unk.h"
@@ -25,8 +26,6 @@ extern "C" int fn_800A55D4(void* pad, int player, int button);
 // inferred: collision (lbl_8087EE98); fn_8004ECC0 casts a ray
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" int fn_8004ECC0(void* colli, void* arg, const atn::Vector3* from, const atn::Vector3* to, unsigned int mask,
-                           void* arg5, int arg6);
 
 
 // inferred: linear interpolation with the product first (name invented)
@@ -298,7 +297,7 @@ int ControlCliffhang::fn_801AB9E4(int route) {
         if (!((float)__fabs(PSVECSquareMag(&side)) < 1.1920929e-7f)) {
             PSVECNormalize(&side, &side);
         }
-        if (fn_8004ECC0(lbl_8087EE98, 0, &a->mPos, &(a->mPos + side * 5.0f), 0x80000000, 0, 0) != 0) {
+        if (lbl_8087EE98->fn_8004ECC0(0, &a->mPos, &(a->mPos + side * 5.0f), 0x80000000, 0, 0) != 0) {
             atn::VecAssign_unk(normal, side);
         } else {
             atn::VecAssign_unk(normal, atn::Vector3(-side.x, -side.y, -side.z));

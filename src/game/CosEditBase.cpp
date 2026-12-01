@@ -1,4 +1,5 @@
 #include "game/ChaseManager.h"
+#include "atn/D2A_Task.h"
 #include "atn/LoadManager.h"
 #include "atn/GraphicsDevice.h"
 #include "game/NewCampTask.h"
@@ -50,12 +51,10 @@ extern "C" void fn_80087E9C(void* group, const char* name, atn::Vector3* value, 
 extern "C" int fn_80219558(int id); // inferred: party member of a character id (negative for others)
 extern "C" WeaponParamEntry_unk* fn_80206C50(int item); // inferred: item data
 extern "C" WeaponParamEntry_unk* fn_80206B14(int second, int item); // inferred: weapon data
-extern "C" int fn_80206BE4(WeaponParamEntry_unk* item);            // inferred: item id
-extern "C" void* fn_8020ED84(int slot, int item);  // inferred: armor data
+extern "C" EquipParamEntry_unk* fn_8020ED84(int kind, int id);
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 #include "atn/D2APoint_unk.h"
-extern "C" D2APoint_unk fn_801F4E8C(atn::Task* layout, unsigned int hash);
 
 #include "atn/RenderSetting_unk.h"
 extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings (the motion blur at 0x240)
@@ -355,9 +354,9 @@ void CosEditBase::fn_801CDA00(CosEditList_unk* list) {
             char name[0x40];
             pos.x = 0.0f;
             pos.y = 0.0f;
-            pos.mScaleX = 0.0f;
-            pos.mScaleY = 0.0f;
-            pos.m10 = 0.0f;
+            pos.w = 0.0f;
+            pos.h = 0.0f;
+            pos.z = 0.0f;
             atn::D3AnimeInstance* scroll = list->mScrollBar;
             base->mVisible = 1;
             fn_80511258(entry, base, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
@@ -366,8 +365,8 @@ void CosEditBase::fn_801CDA00(CosEditList_unk* list) {
                 fn_805112A8(entry, scroll, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
                 if (scroll->GetTask()) {
                     sprintf(name, "scroll_point");
-                    atn::Task* task = base->GetTask();
-                    pos = fn_801F4E8C(task, fn_800DC6B4(name));
+                    atn::D2A_Task* task = base->GetTask();
+                    pos = task->fn_801F4E8C(fn_800DC6B4(name));
                     scroll->GetTask()->SetValues1_unk("basePos", *(atn::D2A_DrawRect*)&pos);
                 }
             }
@@ -380,8 +379,8 @@ void CosEditBase::fn_801CDA00(CosEditList_unk* list) {
                 fn_805112A8(entry, item, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
                 if (item->GetTask()) {
                     sprintf(name, "camp_list%d", i + 1);
-                    atn::Task* task = base->GetTask();
-                    pos = fn_801F4E8C(task, fn_800DC6B4(name));
+                    atn::D2A_Task* task = base->GetTask();
+                    pos = task->fn_801F4E8C(fn_800DC6B4(name));
                     item->GetTask()->SetValues1_unk("base_point", *(atn::D2A_DrawRect*)&pos);
                 }
             }
@@ -759,7 +758,7 @@ int CosEditBase::fn_801CF3C0(int member, CharaTask* chara, CosEditWeaponItem_unk
         return 0;
     }
     if (add && cur) {
-        int id = fn_80206BE4(cur);
+        int id = cur->fn_80206BE4();
         if (id > 0) {
             Inventory::instance_->AddItem(id, 1, 1, 0, 0, 0, 0);
         }
@@ -849,7 +848,7 @@ int CosEditBase::fn_801CF3C0(int member, CharaTask* chara, CosEditWeaponItem_unk
     return 1;
 }
 
-void* CosEditBase::fn_801CFA5C(int member, int slot) {
+WeaponParamEntry_unk* CosEditBase::fn_801CFA5C(int member, int slot) {
     Inventory::Equip_unk* equip = &Inventory::instance_->mEquip[member];
     if (member == 0 && slot == 1) {
         return fn_80206B14(1, equip->mWeapons[slot].mId);
@@ -857,7 +856,7 @@ void* CosEditBase::fn_801CFA5C(int member, int slot) {
     return fn_80206B14(0, equip->mWeapons[slot].mId);
 }
 
-void* CosEditBase::fn_801CFAA8(int member, int slot) {
+EquipParamEntry_unk* CosEditBase::fn_801CFAA8(int member, int slot) {
     return fn_8020ED84(slot, Inventory::instance_->mEquip[member].mProtectors[slot].mId);
 }
 

@@ -322,6 +322,8 @@ class MapTask;
 // (0x9B8 bytes)
 class GameScene : public atn::Task {
 public:
+    atn::SimpleArray<gs::AiArea>* fn_804D649C();
+    gs::MovePoint* fn_8030C190(int index) { return &m98.mData[index - 1]; } // inferred: weak copy 0x8030C190
     static GameScene* fn_803BEBAC(atn::Task* parent, int area, int map, int sub); // inferred: creates the scene
     GameScene(atn::Task* parent, int area, int map, int sub); // 0x803BEC40
     virtual ~GameScene();     // 0x803BF9D4

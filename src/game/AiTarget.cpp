@@ -4,6 +4,7 @@
 // copies of std::runtime_error, boost::bad_function_call and the std::tr1::shared_ptr deleter
 // (include/std/stdexcept.h; formerly the split std/runtime_error.cpp).
 #include "db/CharaIdTable_unk.h"
+#include "db/BulletParam_unk.h"
 #include "atn/RenderSetting_unk.h"
 #include <boost/function.hpp>
 #include <typeinfo>
@@ -42,7 +43,6 @@ extern "C" void fn_80087994(void* menu, const char* name, int* flag, void* func,
 extern "C" void fn_800874C8(void* menu, const char* name, int* value, int min, int max, int step, void* func,
                             void* arg); // AddInt
 extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet data by id
-extern "C" int fn_8021A984(HitInfo_unk* hit); // inferred: the skill is offensive (as in AI/AiCommon_unk.cpp)
 extern "C" void fn_8001C1B4(); // inferred: AI/AI_archer_attack01.cpp (empty)
 extern "C" void fn_8001C1B8();
 extern "C" void fn_8001C1BC();
@@ -997,7 +997,7 @@ int AIManager::fn_80018240(CharaTask* chara, atn::Vector3* pos, float* radius) {
     SkillEffect* found = 0;
     for (unsigned int i = 0; i < 32; i++) {
         SkillEffect* e = lbl_8087F9E8->GetBullet_unk(i);
-        if (e != 0 && e->IsActive_unk() && e->fn_80599C90(chara) && fn_8021A984(e->m04)) {
+        if (e != 0 && e->IsActive_unk() && e->fn_80599C90(chara) && e->m04->fn_8021A984()) {
             atn::Vector3 d = chara->mPos - e->m10;
             float dist = d.LengthSq_unk();
             if (dist < best) {
@@ -1127,7 +1127,7 @@ void AIManager::fn_80018834() {
 int AIManager::fn_80018BAC(CharaTask* chara) {
     for (unsigned int i = 0; i < 32; i++) {
         SkillEffect* e = lbl_8087F9E8->GetBullet_unk(i);
-        if (e != 0 && e->IsActive_unk() && fn_8021A984(e->m04) && e->fn_80599D60(chara, 1)) {
+        if (e != 0 && e->IsActive_unk() && e->m04->fn_8021A984() && e->fn_80599D60(chara, 1)) {
             return 0;
         }
     }

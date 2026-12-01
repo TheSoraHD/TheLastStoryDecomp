@@ -8,6 +8,7 @@ namespace atn {
 
 class FileList {
 public:
+    int fn_8006BD78(const char*, ...);
     // inferred: list entry (0x10 bytes)
     struct Entry {
         int m00;

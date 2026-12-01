@@ -1,4 +1,7 @@
 #include "game/CosEditProtector.h"
+#include "db/WeaponParam_unk.h"
+#include "atn/D2A_Data.h"
+#include "atn/LH_Motion.h"
 #include "game/GameTask.h"
 #include "game/NewCampTask.h"
 #include "game/CostumeEditChara.h"
@@ -30,11 +33,8 @@ extern "C" GameTask* lbl_8087F430; // inferred: field
 extern "C" int fn_80117214(int index); // inferred: palette slot of a colour index
 extern "C" int fn_8020BE40(int id);    // inferred: cell of a palette colour
 extern "C" int fn_8020BF20(int mark);  // inferred: cell of a colour mark
-extern "C" int fn_80206BE4(void* item);                   // inferred: item id
-extern "C" int fn_8020EF80(EquipParamEntry_unk* entry);    // inferred: item id of an equipment entry
-extern "C" void fn_801FEE08(void* layout, unsigned int hash, const wchar_t* text); // inferred: sets a text
-inline void SetPaneText_unk(void* layout, const char* name, const wchar_t* text) {
-    fn_801FEE08(layout, fn_800DC6B4(name), text);
+inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
+    layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
 // inferred: the wide literals of this file (L"", L"???", four U+2015 bars) go to .sdata (@wstringBase0)
 // inferred: texture rectangle (as ShopUV_unk in game/ShopIdentify.cpp)
@@ -52,13 +52,12 @@ extern "C" Pad_unk* lbl_8087EF70;                                // inferred: pa
 extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
 extern "C" int fn_800A58D0(void* pad, int port);              // inferred: second stick available
 extern "C" atn::SoundRef fn_80117228(int id);                 // inferred: plays a system sound effect
-extern "C" void fn_801FECE0(void* layout, unsigned int hash, float value);
-inline void SetPaneFloat_unk(void* layout, const char* name, float value) {
-    fn_801FECE0(layout, fn_800DC6B4(name), value);
+inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
+    layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
 // inferred: sets a value of the layout of a task (the layout address is taken after the hash)
 inline void SetTaskFloat_unk(void* task, const char* name, float value) {
-    fn_801FECE0(&((atn::D2A_Task*)task)->mData.m10, fn_800DC6B4(name), value);
+    (&((atn::D2A_Task*)task)->mData.m10)->fn_801FECE0(fn_800DC6B4(name), value);
 }
 // inferred: functions of NewCampPartsBase (0x8050F93C-0x80512024) still called by their automatic names
 extern "C" void fn_805113E8(atn::D3Anime* anime, int a, int b, float c, float d);
@@ -547,29 +546,26 @@ void CosEditProtector::vf48() {
 }
 
 extern "C" void fn_804A4930(atn::Task* task, int top, int count, int page); // inferred: scroll bar
-extern "C" void fn_804A53D4(MenuCommonTask* menu, int a, int b, const atn::D2A_DrawRect* rect, int c);
 
 // inferred: rectangle of the pane `name` of a layout (name invented)
 inline atn::D2A_DrawRect GetPaneRect_unk(atn::Task* layout, const char* name) {
-    return fn_801F4E8C((atn::D2A_Task*)layout, fn_800DC6B4(name));
+    return ((atn::D2A_Task*)layout)->fn_801F4E8C(fn_800DC6B4(name));
 }
 
 // inferred: helpers of vf64 (names invented)
-extern "C" void fn_801FED24(void* layout, unsigned int hash, int index, float value); // inferred: sets a vector item
-extern "C" void fn_801FEDBC(void* layout, unsigned int hash, int index, float value); // inferred: sets a colour item
-inline void SetPaneVec_unk(void* layout, const char* name, int index, float value) {
-    fn_801FED24(layout, fn_800DC6B4(name), index, value);
+inline void SetPaneVec_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
+    layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
 // inferred: sets a text of the layout of a task (the layout address is taken after the hash)
 inline void SetTaskText_unk(void* task, const char* name, const wchar_t* text) {
-    fn_801FEE08(&((atn::D2A_Task*)task)->mData.m10, fn_800DC6B4(name), text);
+    (&((atn::D2A_Task*)task)->mData.m10)->fn_801FEE08(fn_800DC6B4(name), text);
 }
 inline void SetTaskColor_unk(void* task, const char* name, int index, float value) {
-    fn_801FEDBC(&((atn::D2A_Task*)task)->mData.m10, fn_800DC6B4(name), index, value);
+    (&((atn::D2A_Task*)task)->mData.m10)->fn_801FEDBC(fn_800DC6B4(name), index, value);
 }
 // inferred: text of the layout of a d2anime task (the layout address is taken after the hash)
 inline void SetText_unk(atn::D2A_Task* task, const char* name, const wchar_t* text) {
-    fn_801FEE08(&((atn::D2A_Task*)task)->mData.m10, fn_800DC6B4(name), text);
+    (&((atn::D2A_Task*)task)->mData.m10)->fn_801FEE08(fn_800DC6B4(name), text);
 }
 extern "C" const wchar_t* fn_80116FC0(int a, int id); // inferred: system text
 extern "C" const wchar_t lbl_808813D0[2];             // inferred: empty text
@@ -585,8 +581,6 @@ inline bool HasDye_unk(int kind) {
 #include "db/CharaIdTable_unk.h"
 extern "C" CharaIdEntry_unk* fn_802091E8(int id); // inferred: character entry of a party member
 extern "C" void fn_80511ADC(atn::D2A_Task* task, CharaStatus* status, int chara, int full); // inferred: status board
-extern "C" float fn_800A08D4(atn::LH_Motion* motion);                                     // inferred: motion length
-extern "C" void fn_804A5E40(MenuCommonTask* menu, int a, atn::Vector3* pos, int b);
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 // inferred: the character is not a party member (its status is its own)
 inline int IsGuest_unk(CharaTask* chara) {
@@ -875,7 +869,7 @@ void CosEditProtector::vf64() {
         if (task != 0) {
             atn::D2A_DrawRect pos;
             pos = GetPaneRect_unk(task, "null_status");
-            fn_801F4728((atn::D2A_Task*)mCampStatus->GetTask(), "basePos", &pos.x);
+            ((atn::D2A_Task*)mCampStatus->GetTask())->fn_801F4728("basePos", &pos);
         }
         if (mLoadCount == 0 && mA88 <= 0 && fn_801CE4CC() == 0) {
             int full = !IsGuest_unk(chara);
@@ -943,7 +937,7 @@ void CosEditProtector::vf64() {
         char name[0x20];
         sprintf(name, "sort_null");
         atn::D2A_DrawRect rect = GetPaneRect_unk(mLists[1].mBase->GetTask(), name);
-        fn_801F4728((atn::D2A_Task*)mSortBase->GetTask(), "basePos", &rect.x);
+        ((atn::D2A_Task*)mSortBase->GetTask())->fn_801F4728("basePos", &rect);
         SetTaskFloat_unk(mSortBase->GetTask(), "titleType", 4.0f);
         SetText_unk(mSortBase->GetTask(), "string0001(1)(1)", lbl_8087F1E4->Get_unk(0x345));
         SetText_unk(mSortBase->GetTask(), "sortMainName", lbl_8087F1E4->Get_unk(0x347));
@@ -968,7 +962,7 @@ void CosEditProtector::vf64() {
     if (m1F0 != 0) {
         NewCampPartsMotion_unk* motion = &m54[11];
         int done;
-        if (motion->mSlot.mMotion.m08 != 0 && motion->mFrame < fn_800A08D4(&motion->mSlot.mMotion)) {
+        if (motion->mSlot.mMotion.m08 != 0 && motion->mFrame < motion->mSlot.mMotion.fn_800A08D4()) {
             done = 0;
         } else {
             done = 1;
@@ -1035,7 +1029,7 @@ void CosEditProtector::vf64() {
             pos.w = 1.0f;
             pos.h = 1.0f;
             pos.z = 0.0f;
-            fn_801F4728((atn::D2A_Task*)mSort, "basePos", &pos.x);
+            ((atn::D2A_Task*)mSort)->fn_801F4728("basePos", &pos);
             if (m7C == 3) {
                 if (mB4C.size() != 0 && m80 < (int)mB4C.size()) {
                     if (MenuCommonTask::sInstance->fn_804A4264() >= -5.0f) {
@@ -1106,7 +1100,7 @@ void CosEditProtector::vf64() {
     if (fn_8050FD20() != 0 && ((NewCampTask*)m48)->m458 >= 25.0f && fn_801CF334() != 0 &&
         fn_801CF334()->mChara != 0) {
         atn::Vector3 v(0.0f, -(60.0f * MenuCommonTask::sInstance->fn_804A4280()), 0.0f);
-        fn_804A5E40(MenuCommonTask::sInstance, 0x10, &v, 0);
+        (MenuCommonTask::sInstance)->fn_804A5E40(0x10, v, 0);
     }
 }
 
@@ -1209,12 +1203,12 @@ void CosEditProtector::fn_801D3DF4() {
     case 11:
         sprintf(name, "list_cursor%d", m1BBC + 1);
         pos = GetPaneRect_unk(mBestTask, name);
-        fn_804A53D4(MenuCommonTask::sInstance, 0, 0, &pos, 0);
+        (MenuCommonTask::sInstance)->fn_804A53D4(0, 0, &pos, 0);
         break;
     case 14:
         sprintf(name, "list_cursor%d", m1BC0 + 1);
         pos = GetPaneRect_unk(mNaked, name);
-        fn_804A53D4(MenuCommonTask::sInstance, 0, 0, &pos, 0);
+        (MenuCommonTask::sInstance)->fn_804A53D4(0, 0, &pos, 0);
         break;
     }
     if (kind == 2 && entry != 0 && palette != 0 && mB8C >= 0) {
@@ -1222,7 +1216,7 @@ void CosEditProtector::fn_801D3DF4() {
         fn_80511258(entry, mIconCursor, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
         if (palette != 0 && palette->GetTask() != 0) {
             atn::D2A_DrawRect base = GetPaneRect_unk(palette->GetTask(), name);
-            fn_801F4728((atn::D2A_Task*)mIconCursor->GetTask(), "base_pos", &base.x);
+            ((atn::D2A_Task*)mIconCursor->GetTask())->fn_801F4728("base_pos", &base);
         }
     }
 }
@@ -1476,17 +1470,17 @@ static inline void UVAssign_unk(CosEditUV_unk& dst, const CosEditUV_unk& src) {
 }
 // inferred: the layout taken before the hash (name invented)
 static inline void SetItemText_unk(atn::D2A_Task* task, const char* name, const wchar_t* text) {
-    void* layout = &((atn::D2A_Task*)task)->mData.m10;
-    fn_801FEE08(layout, fn_800DC6B4(name), text);
+    atn::D2A_Layout_unk* layout = &((atn::D2A_Task*)task)->mData.m10;
+    layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
 void CosEditProtector::fn_801D4E74(int member, atn::D2A_Task* task, int mode) {
     if (task != 0) {
         CosEditUV_unk uv;
         std::basic_string<wchar_t> name;
         if ((unsigned int)mode <= 1) {
-            void* item = fn_801CFA5C(member, mode);
+            WeaponParamEntry_unk* item = fn_801CFA5C(member, mode);
             if (item != 0) {
-                ItemParamEntry_unk* data = fn_80211480(fn_80206BE4(item));
+                ItemParamEntry_unk* data = fn_80211480(item->fn_80206BE4());
                 uv = (Inventory::instance_)->fn_80444C50((Inventory::instance_)->fn_80444BE8(data));
                 if (data != 0) {
                     name = data->mName;
@@ -1499,10 +1493,10 @@ void CosEditProtector::fn_801D4E74(int member, atn::D2A_Task* task, int mode) {
         } else if ((unsigned int)(mode - 2) <= 1) {
             int slot = mode - 2;
             EquipParamEntry_unk* entry = (EquipParamEntry_unk*)fn_801CFAA8(member, slot);
-            if (slot == 1 && fn_8020EF4C((EquipParamEntry_unk*)fn_801CFAA8(member, 0))) {
+            if (slot == 1 && ((EquipParamEntry_unk*)fn_801CFAA8(member, 0))->fn_8020EF4C()) {
                 entry = (EquipParamEntry_unk*)fn_801CFAA8(member, 0);
             }
-            int id = fn_8020EF80(entry);
+            int id = entry->fn_8020EF80();
             ItemParamEntry_unk* data = fn_80211480(id);
             uv = (Inventory::instance_)->fn_80444C50((Inventory::instance_)->fn_80444B64(id));
             if (data != 0) {
@@ -1512,7 +1506,7 @@ void CosEditProtector::fn_801D4E74(int member, atn::D2A_Task* task, int mode) {
             UVAssign_unk(uv, CosEditUV_unk(0.0f, 0.0f, 0.0f, 0.0f));
             name = L"\x2015\x2015\x2015\x2015";
         } else {
-            int id = fn_8020EF80((EquipParamEntry_unk*)fn_801CFAA8(member, 2));
+            int id = ((EquipParamEntry_unk*)fn_801CFAA8(member, 2))->fn_8020EF80();
             ItemParamEntry_unk* data = fn_80211480(id);
             uv = (Inventory::instance_)->fn_80444C50((Inventory::instance_)->fn_80444B64(id));
             if (data != 0) {

@@ -5,6 +5,7 @@
 // Everything here is inferred from the uses in those files; names are invented.
 
 #include "atn/Task.h"
+#include "atn/D2A_Data.h"
 #include "MP/Text.h"
 #include "atn/D2A_Task.h"
 #include "atn/Color.h"
@@ -20,24 +21,15 @@ namespace MP {
 typedef atn::D2A_Task MpD2A_unk;
 
 // inferred: rectangle of a d2anime pane (as atn::D2A_DrawRect)
-struct MpRect_unk {
-    MpRect_unk() : x(0.0f), y(0.0f), w(0.0f), h(0.0f), z(0.0f) {}
-    float x, y, w, h, z;
-};
+// inferred: the draw rectangle of a pane (atn::D2A_DrawRect: x, y, w, h, z, cleared by its constructor)
+typedef atn::D2A_DrawRect MpRect_unk;
 
 extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text
 
 } // namespace MP
 
 extern "C" MP::MpD2A_unk* fn_801F3FF8(atn::Task* parent, const char* path, int loop);
-extern "C" MP::MpRect_unk fn_801F4E8C(MP::MpD2A_unk* task, unsigned int hash);
-extern "C" void fn_801F4728(MP::MpD2A_unk* task, const char* name, const MP::MpRect_unk* rect);
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-extern "C" void* fn_801FEC74(void* layout, const char* name); // inferred: finds a pane
-extern "C" void fn_801FED24(void* layout, unsigned int hash, int index, float value);
-extern "C" void fn_801FEDBC(void* layout, unsigned int hash, int index, float value);
-extern "C" void fn_801FEE08(void* layout, unsigned int hash, const wchar_t* text);
-extern "C" void fn_801FECE0(void* layout, unsigned int hash, float value); // inferred: sets a value of a pane
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 extern "C" atn::SoundRef fn_80117228(int id); // inferred: plays a system sound
@@ -47,33 +39,33 @@ extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button
 extern "C" int fn_800A55AC(void* pad, int port, int button); // inferred: button repeated
 extern "C" void fn_804A436C(int* cursor, int count, int arg2, int wrap, int sound); // inferred: moves a cursor
 // inferred: text of a pane (returned by value) and its width with the font lbl_8087EEC8
-extern "C" std::basic_string<wchar_t> fn_800A4450(void* pane, int a, int b);
+extern "C" std::basic_string<wchar_t> fn_800A4450(atn::D2A_TextParam_unk* text, int index, int table);
 #include "atn/Font_unk.h"
 extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, float f2, int a, int b);
 
 namespace MP {
 
 inline MpRect_unk GetPaneRect_unk(MpD2A_unk* task, const char* name) {
-    return fn_801F4E8C(task, fn_800DC6B4(name));
+    return task->fn_801F4E8C(fn_800DC6B4(name));
 }
-inline void SetPaneValue_unk(void* layout, const char* name, int index, float value) {
-    fn_801FED24(layout, fn_800DC6B4(name), index, value);
+inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
+    layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
-inline void SetPaneValue2_unk(void* layout, const char* name, int index, float value) {
-    fn_801FEDBC(layout, fn_800DC6B4(name), index, value);
+inline void SetPaneValue2_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
+    layout->fn_801FEDBC(fn_800DC6B4(name), index, value);
 }
-inline void SetPaneText_unk(void* layout, const char* name, const wchar_t* text) {
-    fn_801FEE08(layout, fn_800DC6B4(name), text);
+inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
+    layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
 // inferred: sets the text of a pane of a task (the layout is taken inside; this form gives the
 // register order of some calls of the original, see D2AMpMenuResult::fn_804C6888)
 inline void SetTaskText_unk(MpD2A_unk* task, const char* name, const wchar_t* text) {
-    void* layout = &task->mData.m10;
-    fn_801FEE08(layout, fn_800DC6B4(name), text);
+    atn::D2A_Layout_unk* layout = &task->mData.m10;
+    layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
 // inferred: sets a float of a pane (alpha in MP/Popup.cpp, height of the scroll bar)
-inline void SetPaneFloat_unk(void* layout, const char* name, float value) {
-    fn_801FECE0(layout, fn_800DC6B4(name), value);
+inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
+    layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
 // inferred: moves the cursor and reads the decide/cancel keys (0: none, 1: decide, 2: cancel); as a function
 // the two sound temporaries get the stack slots of the original

@@ -1,4 +1,6 @@
 #include "game/Em204Mulue.h"
+#include "atn/EffectManager.h"
+#include "atn/ColliManager_unk.h"
 #include "math/VecAssign_unk.h"
 #include "game/BattleTask.h"
 #include "game/GameTask.h"
@@ -37,18 +39,14 @@ class EffectManager;
 }
 extern "C" atn::EffectManager* lbl_8087F3C0;
 #include "math/Color4f_unk.h"
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
-extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
-extern "C" void fn_8004D124(void* world); // inferred: rebuilds the active shapes
 // inferred: collision world (as in gmk/Cannonball.cpp; weak copy of another file)
-inline void* fn_801404F8() {
+inline ColliManager_unk* fn_801404F8() {
     return lbl_8087EE98;
 }
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
@@ -59,10 +57,6 @@ extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button
 extern "C" GameUI* lbl_8087F490;
 extern "C" bool fn_80051A88(const CharaTask::Sphere_unk* sphere, const atn::Vector3* point); // inferred: point in sphere
 extern "C" GameTask* lbl_8087F430;
-extern "C" int fn_8004ED34(void* world, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
-extern "C" int fn_8004D314(void* world, atn::Vector3* hit, const atn::Vector3* pos, const atn::Vector3* move,
-                           unsigned int mask, void* ignore, int arg, float radius); // inferred: sphere sweep
 
 // inferred: node position (weak copies of atn::Model::GetNodeMtx_unk and Matrix3x4::GetTrans_unk)
 inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
@@ -88,7 +82,7 @@ inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: identity rotated by z, y and x (as QueenRotZYX_unk of game/Em208Queen.cpp; name invented)
@@ -897,11 +891,11 @@ void Em204BigMulue::vf108() {
         return;
     }
     fn_802B1B08(0);
-    fn_8004D124(fn_801404F8());
+    (fn_801404F8())->fn_8004D124();
     fn_8013CB68(rot, 1, dist, m568 * speed);
     if (m1A44 != 0) {
         fn_802B1B08(1);
-        fn_8004D124(fn_801404F8());
+        (fn_801404F8())->fn_8004D124();
     }
 }
 
@@ -945,7 +939,7 @@ int Em204BigMulue::fn_802B0430(int state, float* over) {
     dir += mPos;
     from.y += 15.0f;
     dir.y += 15.0f;
-    if (fn_8004ED34(fn_801404F8(), &res, &from, &dir, fn_80179D44() | 0x80000000, 0, 0) != 0) {
+    if ((fn_801404F8())->fn_8004ED34(&res, &from, &dir, fn_80179D44() | 0x80000000, 0, 0) != 0) {
         dist = BigMulueDistSq_unk(res.m10, mPos);
         if (dist < (float)near) {
             result = -1;
@@ -1023,7 +1017,7 @@ int Em204BigMulue::fn_802B0D90(atn::Vector3* out) {
         PSMTXRotRad(m, 'y', a);
         PSMTXMultVec(m, &dir, &dir);
         atn::Vector3 hit;
-        if (fn_8004D314(lbl_8087EE98, &hit, &from, &dir, 0x80000000, 0, 0, s.mRadius) == 0) {
+        if (lbl_8087EE98->fn_8004D314(&hit, &from, &dir, 0x80000000, 0, 0, s.mRadius) == 0) {
             break;
         }
         hits[i] = hit;

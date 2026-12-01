@@ -11,8 +11,6 @@ extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 extern "C" char* strcpy(char* dst, const char* src);
 extern "C" char* strcat(char* dst, const char* src);
 extern "C" int sprintf(char* s, const char* format, ...);
-extern "C" void* fn_800838B8(atn::MemoryManager* mgr, unsigned long size, unsigned long align, int heap,
-                             const char* file, const char* func, int line);
 
 // OS
 extern "C" void OSInitMutex(NetOSMutex_unk* mutex);
@@ -1039,9 +1037,9 @@ static int fn_8050B77C(int arg0, int arg1) {
     return result;
 }
 
-// 0x8050B7EC: inferred: sends a packet (extern "C" because atn/PPDATAU.cpp calls it with that name)
-extern "C" int fn_8050B7EC(Manager* mgr, const void* data, unsigned int size, unsigned char aid, int reliable) {
-    return mgr->Send_unk(data, size, aid, reliable);
+// 0x8050B7EC: inferred: sends a packet (the out-of-line copy called by atn/PPDATAU.cpp)
+int Manager::fn_8050B7EC(const void* data, unsigned int size, unsigned char aid, int reliable) {
+    return Send_unk(data, size, aid, reliable);
 }
 
 int Manager::Send_unk(const void* data, unsigned int size, unsigned char aid, int reliable) {
@@ -1478,7 +1476,7 @@ int NetRanking_unk::fn_8050CDA8() {
 
 // 0x8050CDD0
 int NetThread_unk::fn_8050CDD0(void* (*func)(void*), int priority) {
-    mStack = fn_800838B8(atn::MemoryManager::Instance(), 0xFFFF, 4, 5, "", "", 0);
+    mStack = (atn::MemoryManager::Instance())->fn_800838B8(0xFFFF, 4, (MemoryTag)5, "", "", 0);
     if (mStack == 0) {
         return 0;
     }

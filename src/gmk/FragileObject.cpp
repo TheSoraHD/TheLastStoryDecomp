@@ -27,11 +27,7 @@ extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared len
 
 #include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
-extern "C" void fn_80232B7C(void* owner, int arg);
+extern "C" void fn_80232B7C(const void* owner, int group);
 extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 namespace MP {
@@ -86,7 +82,7 @@ inline void PlayEfp_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* 
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(mgr, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: listeners (see gmk/Item.cpp)
@@ -530,7 +526,7 @@ int FragileObject::vf40(GimmickMsg_unk* msg) {
         } else {
             mSphere.mFlags &= ~1;
         }
-        fn_80239DAC(lbl_8087F3C0, this, 0, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 0, 1);
         if (mEfpWait.mResource != 0) {
             fn_80232B7C(this, 0);
             PlayEfp_unk(lbl_8087F3C0, &mEfpWait, &mModelBefore);
@@ -548,7 +544,7 @@ int FragileObject::vf40(GimmickMsg_unk* msg) {
             fn_803ED0D4(vf38(), 1);
         }
         mModelBefore.fn_80097C08(0, 1, 1, 0, 1, 0.0f, 0.1f);
-        fn_80239DAC(lbl_8087F3C0, this, 0, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 0, 1);
         if (mEfpBefore.mResource != 0) {
             fn_80232B7C(this, 0);
             PlayEfp_unk(lbl_8087F3C0, &mEfpBefore, &mModelBefore);
@@ -563,7 +559,7 @@ int FragileObject::vf40(GimmickMsg_unk* msg) {
             fn_803ED0D4(vf38(), 1);
         }
         mModelAfter.fn_80097C08(0, 0, (mCrushFlags >> 2) & 1, 1, 1, 1.0f, 0.1f);
-        fn_80239DAC(lbl_8087F3C0, this, 0, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 0, 1);
         if (mEfp.mResource != 0) {
             fn_80232B7C(this, 0);
             PlayEfp_unk(lbl_8087F3C0, &mEfp, &mModelAfter);
@@ -588,7 +584,7 @@ int FragileObject::vf40(GimmickMsg_unk* msg) {
         if (vf38() != 0) {
             fn_803ED0D4(vf38(), 1);
         }
-        fn_80239DAC(lbl_8087F3C0, this, 0, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 0, 1);
         break;
     case 1000:
         mBlendAfter.mUp = 1;

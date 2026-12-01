@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "atn/ColliManager_unk.h"
 #include "atn/RenderSetting_unk.h"
 #include "atn/EffectManager.h"
 #include "game/SkillEffectManager.h"
@@ -45,11 +46,7 @@ extern "C" GameTask* fn_80121F00();
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 #include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, void* efp, atn::Model* model, void* node, const atn::Vector3& pos,
-                            const atn::Vector3& rot, const Color4f_unk& color, int arg7, int arg8, int arg9,
-                            float scale);
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
-extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
@@ -60,16 +57,11 @@ extern "C" atn::RenderConfig* lbl_8087EFA8;
 extern "C" GameConfig_unk* lbl_8087F0A8;
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
-extern "C" void fn_8004D388(void* mgr, atn::ColliResult_unk* result, CharaTask::Sphere_unk* sphere, atn::Vector3* move,
-                            unsigned int mask, void* ignore, int arg, float radius); // inferred: sweep test
 #include "game/HitParam_unk.h"
 extern "C" HitParam_unk lbl_807C6B90; // inferred: default parameters
 extern "C" void fn_8003EA3C(DamageResult_unk* result, HitInfo_unk* data, CharaTask* attacker, CharaTask* owner,
                             unsigned int flags, const HitParam_unk* param, int arg, int arg2);
 // inferred: item manager (Inventory::instance_)
-extern "C" int fn_80206BE4(void* item); // inferred: item id
 extern "C" int fn_80219558(int id); // inferred: party member kind of a character id
 
 // inferred: small inline helpers whose weak copies are emitted in this file (other files call them by these
@@ -77,11 +69,8 @@ extern "C" int fn_80219558(int id); // inferred: party member kind of a characte
 extern "C" inline void fn_802657FC(CharaTask* chara, int state) {
     chara->m58C = state;
 }
-extern "C" inline void fn_80265804(CharaStatus* status, float value) {
-    status->m2FC = value;
-}
 // inferred: plays an effect on the model (name invented)
-extern "C" inline void fn_8026607C(atn::EffectManager* mgr, void* efp, atn::Model* model, int arg) {
+extern "C" inline void fn_8026607C(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, int arg) {
     atn::Vector3 pos;
     atn::Vector3 rot;
     Color4f_unk color;
@@ -95,33 +84,14 @@ extern "C" inline void fn_8026607C(atn::EffectManager* mgr, void* efp, atn::Mode
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(mgr, efp, model, 0, pos, rot, color, -1, -1, arg, 1.0f);
-}
-extern "C" inline void fn_802660EC(CharaParam_unk* param, unsigned int flags) {
-    param->m9C &= ~flags;
+    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, arg, 1.0f);
 }
 extern "C" inline void fn_802660FC(CharaParam_unk* param, unsigned int flags) {
     param->m9C |= flags;
 }
 // inferred: camera target of the field (GameCamera members, as game/EnemyJill.cpp); names invented
-extern "C" inline void fn_8026610C(GameCamera* input, const atn::Vector3& pos, float f, int keep) {
-    input->mTarget.m01 = input->mTarget.m00;
-    input->mTarget.m00 = 1;
-    input->mTarget.mPos = pos;
-    input->mTarget.m24 = f;
-    input->mTarget.m04 = keep != 0 ? input->mTarget.m08 : 0;
-}
-extern "C" inline atn::Matrix3x4* fn_80266154(atn::Model* model) {
-    return (atn::Matrix3x4*)model->mMtx.m;
-}
 extern "C" inline atn::Model* fn_8026615C(chr::CharaPart_unk* part) {
     return (atn::Model*)&part->mModel;
-}
-extern "C" inline atn::Vector3* fn_80266164(GameCamera* input) {
-    return (atn::Vector3*)&input->mTarget.m00;
-}
-extern "C" inline void fn_8026616C(GameCamera* input, CharaTask* value) {
-    input->m834 = value;
 }
 // inferred: asserts of the debug build, empty in release: they only count for the inline budget (with them
 // vf10 goes over it and calls every helper out of line, as the original; about 1200 are needed)
@@ -432,16 +402,11 @@ extern "C" inline void fn_80266174(GameCamera* input, int value) {
         input->mTarget.m04 = 0;
     }
 }
-extern "C" GameCamera* fn_80122550(GameTask* field);
 extern "C" PlayerManager* fn_8000D9E8();
 extern "C" atn::EffectManager* fn_800F7FA0(); // inferred: returns lbl_8087F3C0
 extern "C" void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int arg);
-extern "C" void fn_800F84D0(atn::EffectManager* mgr, int layer); // inferred: mB8 = layer
 extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // inferred: dot product
 // inferred: weak copies kept in this file (accessors of CharaTask and of the shield)
-extern "C" inline FixedArray_unk<chr::CharaPart_unk*, 8>* fn_80266FA4(CharaTask* chara) {
-    return &chara->mParts;
-}
 extern "C" inline void* fn_80266FAC(chr::CharaPart_unk* part) {
     return part->m274;
 }
@@ -470,7 +435,7 @@ inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 inline void PlayMotion_unk(atn::Model* model, int motion, int loop, float speed) {
     model->m34C = 1;
@@ -601,7 +566,7 @@ int Em201ZanGurgFinal::vf0C() {
         m58C = 0;
         fn_8016E970(2);
         fn_8026580C();
-        fn_80265804(&mStatus, 1.0f);
+        mStatus.fn_80265804(1.0f);
         if (m1438 != 0) {
             m1438->fn_800D246C(0);
             m1438->mFlags |= 4;
@@ -666,16 +631,16 @@ void Em201ZanGurgFinal::vf10() {
     if (m14EC > 0) {
         mStatus.m228 = 0.0f;
         if (--m14EC == 0) {
-            fn_80239DAC(fn_800F7FA0(), &m15AC, 0, 1);
+            (fn_800F7FA0())->fn_80239DAC(&m15AC, 0, 1);
             fn_800F7FA8(fn_800F7FA0(), &m15A0, 0);
-            fn_800F84D0(fn_800F7FA0(), 2);
+            (fn_800F7FA0())->fn_800F84D0(2);
             fn_8026607C(fn_800F7FA0(), &m15A0, &mMotion, 1);
-            fn_800F84D0(fn_800F7FA0(), 0);
+            (fn_800F7FA0())->fn_800F84D0(0);
         }
     }
     if (m14F0 > 0 && --m14F0 == 0) {
         if (m58C == 6) {
-            fn_80239DAC(fn_800F7FA0(), this, 1000, 0);
+            (fn_800F7FA0())->fn_80239DAC(this, 1000, 0);
         } else {
             m14F0 = 1;
         }
@@ -693,9 +658,9 @@ void Em201ZanGurgFinal::vf10() {
             fn_80121F00()->fn_80370AE4(0xE9, 3);
         }
         if (m1634 != 0) {
-            fn_80265804(&mStatus, 1.0f);
+            mStatus.fn_80265804(1.0f);
         } else {
-            fn_80265804(&mStatus, 0.0f);
+            mStatus.fn_80265804(0.0f);
         }
     }
     fn_80121F00()->fn_80370320(0x396, 0, 0);
@@ -709,7 +674,7 @@ void Em201ZanGurgFinal::vf10() {
         fn_8014C0B4(25, 0x1C0);
         fn_8014C0B4(26, 0x1C1);
     }
-    fn_802660EC(&mStatus.mParamB, 4);
+    mStatus.mParamB.fn_802660EC(4);
     if (mC58.mC0 == 0 || m14B8 == 0) {
         if (m14B8 == 0) {
             if (m58C == 6) {
@@ -723,7 +688,7 @@ void Em201ZanGurgFinal::vf10() {
         }
     } else {
         if (m1650 == 0 && m14C0 == 1 && --m1654 < 0) {
-            fn_80239DAC(fn_800F7FA0(), this, 200, 1);
+            (fn_800F7FA0())->fn_80239DAC(this, 200, 1);
             fn_800F7FA8(fn_800F7FA0(), this, 200);
             fn_8026607C(fn_800F7FA0(), &m15C4, &mMotion, 1);
             m1650 = 1;
@@ -803,19 +768,19 @@ void Em201ZanGurgFinal::vf10() {
     }
     fn_8014C540();
     fn_80145334();
-    GameCamera* input = fn_80122550(fn_80121F00());
+    GameCamera* input = fn_80121F00()->fn_80122550();
     fn_8000D9E8()->GetHead_unk();
     if (m163C == 0 && m1630 != 0 && m1644 != 0 && m1660 == 1 && m1668 < 0.7f) {
         if (m1640 == 0) {
-            atn::Vector3 pos = fn_80266154(fn_8026615C(m1624))->GetTrans_unk();
-            fn_8026610C(input, pos, 0.0f, 0);
+            atn::Vector3 pos = (fn_8026615C(m1624))->fn_80266154()->GetTrans_unk();
+            input->fn_8026610C(pos, 0.0f, 0);
             m1640 = 1;
         } else {
-            atn::Vector3 pos = fn_80266154(fn_8026615C(m1624))->GetTrans_unk();
-            *(atn::Vector3*)((char*)fn_80266164(input) + 0xC) = pos;
+            atn::Vector3 pos = (fn_8026615C(m1624))->fn_80266154()->GetTrans_unk();
+            *(atn::Vector3*)((char*)input->fn_80266164() + 0xC) = pos;
         }
     } else if (m1640 != 0) {
-        fn_8026616C(input, 0);
+        input->fn_8026616C(0);
         fn_80266174(input, 0);
         m1640 = 0;
     }
@@ -845,8 +810,8 @@ inline void Em201ZanGurgFinal::SetState_unk(int state, int control) {
 }
 inline void Em201ZanGurgFinal::ToIdle_unk() {
     SetState_unk(6, 3);
-    fn_80239DAC(lbl_8087F3C0, this, 100, 0);
-    fn_80239DAC(lbl_8087F3C0, this, 101, 1);
+    lbl_8087F3C0->fn_80239DAC(this, 100, 0);
+    lbl_8087F3C0->fn_80239DAC(this, 101, 1);
 }
 
 // inferred: the weapon ids 0x1D5-0x1DA are swords; local helper (with the flag inline the hit data and the flag
@@ -916,8 +881,8 @@ void Em201ZanGurgFinal::vf3C(HitMsg_unk* msg, int) {
             PlayMotion_unk(&mMotion, 0x33, 0, 0.1f);
             fn_8026D0F8(1);
             m1644 = 1;
-            fn_80239DAC(lbl_8087F3C0, this, 100, 0);
-            fn_80239DAC(lbl_8087F3C0, this, 101, 1);
+            lbl_8087F3C0->fn_80239DAC(this, 100, 0);
+            lbl_8087F3C0->fn_80239DAC(this, 101, 1);
         }
         msg->m48 = 1;
         msg->m0C |= 0x8008;
@@ -1000,8 +965,8 @@ void Em201ZanGurgFinal::vf40(HitMsg_unk* msg) {
                 fn_802657FC(this, 0);
                 fn_8026AF24();
             }
-            fn_80239DAC(fn_800F7FA0(), this, 100, 0);
-            fn_80239DAC(fn_800F7FA0(), this, 101, 1);
+            (fn_800F7FA0())->fn_80239DAC(this, 100, 0);
+            (fn_800F7FA0())->fn_80239DAC(this, 101, 1);
         } else if (m560 == 20) {
             mRot.y = (-msg->m28).ToRotation_unk().y;
             fn_800F7FA8(fn_800F7FA0(), 0, 0);
@@ -1011,8 +976,8 @@ void Em201ZanGurgFinal::vf40(HitMsg_unk* msg) {
                 fn_8026AF24();
                 mFlag5 = 1;
                 m164C = 10;
-                fn_80239DAC(fn_800F7FA0(), this, 100, 0);
-                fn_80239DAC(fn_800F7FA0(), this, 101, 1);
+                (fn_800F7FA0())->fn_80239DAC(this, 100, 0);
+                (fn_800F7FA0())->fn_80239DAC(this, 101, 1);
             } else if (msg->mAttacker != 0 && ++m1504 >= 2) {
                 if (msg->m44 == 0) {
                     msg->mAttacker->vf7C(1);
@@ -1044,9 +1009,9 @@ void Em201ZanGurgFinal::vf40(HitMsg_unk* msg) {
             if (fn_80121F00()->fn_80370A78(0xEA) == 0) {
                 fn_80121F00()->fn_80370AE4(0xEA, 1);
                 PlayerTask* player = fn_8000D9E8()->GetHead_unk();
-                if (player != 0 && *fn_80266FB4(fn_80266FA4(player), 0) == m1628 &&
+                if (player != 0 && *fn_80266FB4(player->fn_80266FA4(), 0) == m1628 &&
                     m1624 != 0) {
-                    Inventory::Order()->AddItem(fn_80206BE4(fn_80266FAC(m1624)), 1, 1, 0, 0, 1, 0);
+                    Inventory::Order()->AddItem(((WeaponParamEntry_unk*)fn_80266FAC(m1624))->fn_80206BE4(), 1, 1, 0, 0, 1, 0);
                 }
             }
             m163C = 1;
@@ -1063,9 +1028,6 @@ extern "C" inline int fn_80267B28(CharaTask* chara) {
     return chara->m560;
 }
 // inferred: the status has one of the flags 0x80000 or 0x1000000 (name invented)
-extern "C" inline int fn_80267B30(CharaStatus* status) {
-    return status->IsState_unk(0x80000) || status->IsState_unk(0x1000000);
-}
 
 // inferred: a party member that can be targeted (names invented)
 inline bool IsTarget_unk(CharaTask* c) {
@@ -1209,7 +1171,7 @@ void Em201ZanGurgFinal::fn_802676BC() {
             case 2:
                 if (m1630 == 0) {
                     fn_8026B008();
-                } else if (fn_80267B30(m14B8->GetStatus_unk()) == 0 && m1688 >= 5) {
+                } else if ((m14B8->GetStatus_unk())->fn_80267B30() == 0 && m1688 >= 5) {
                     fn_8026B9F0();
                 } else {
                     fn_8026D058();
@@ -1251,7 +1213,7 @@ void Em201ZanGurgFinal::fn_802676BC() {
     default:
         if (m1630 == 0 && m14C0 == 1) {
             fn_8026CDB4();
-        } else if (fn_80267B30(m14B8->GetStatus_unk()) == 0 && m1688 >= 5) {
+        } else if ((m14B8->GetStatus_unk())->fn_80267B30() == 0 && m1688 >= 5) {
             fn_8026C3E0(0, 12);
         } else {
             fn_8026B118();
@@ -1317,12 +1279,12 @@ void Em201ZanGurgFinal::vf98() {
 
 void Em201ZanGurgFinal::vf9C(int arg) {
     if (m121C && mFlag18) {
-        fn_80239DAC(lbl_8087F3C0, m121C.get(), 0, arg);
-        fn_80239DAC(lbl_8087F3C0, &m15A0, 0, arg);
-        fn_80239DAC(lbl_8087F3C0, &m15AC, 0, arg);
+        lbl_8087F3C0->fn_80239DAC(m121C.get(), 0, arg);
+        lbl_8087F3C0->fn_80239DAC(&m15A0, 0, arg);
+        lbl_8087F3C0->fn_80239DAC(&m15AC, 0, arg);
         mFlag18 = 0;
     }
-    fn_80239DAC(lbl_8087F3C0, this, 200, 0);
+    lbl_8087F3C0->fn_80239DAC(this, 200, 0);
 }
 
 // inferred: yaw towards a direction on the ground (as the inlined ToRotation_unk; name invented)
@@ -1536,7 +1498,7 @@ void Em201ZanGurgFinal::fn_80268CB4() {
     PSMTXMultVec(m.m, &move, &move);
     atn::ColliResult_unk result;
     CharaTask::Sphere_unk sphere = fn_80176548(mPos);
-    fn_8004D388(lbl_8087EE98, &result, &sphere, &move, 0x80000000, &mColli, 0, sphere.mRadius);
+    lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &move, 0x80000000, &mColli, 0, sphere.mRadius);
     SetPos_unk(this, result, sphere);
 }
 
@@ -1785,7 +1747,7 @@ void Em201ZanGurgFinal::fn_8026A010() {
     move.y += -98.1f / (float)(fps * fps);
     atn::ColliResult_unk result;
     CharaTask::Sphere_unk sphere = fn_80176548(mPos);
-    fn_8004D388(lbl_8087EE98, &result, &sphere, &move, 0x80000000, &mColli, 0, sphere.mRadius);
+    lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &move, 0x80000000, &mColli, 0, sphere.mRadius);
     SetPos_unk(this, result, sphere);
 }
 
@@ -2070,8 +2032,7 @@ void Em201ZanGurgFinal::fn_8026AC8C() {
         m14C4 = 2;
         atn::Vector3 pos = mPos + FrontR_unk(mRot) * 20.0f;
         fn_80232B7C(0, 0);
-        fn_8023A8B4(lbl_8087F3C0, &m160C, 0, 0, pos, lbl_807C7030, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1,
-                    3.0f);
+        lbl_8087F3C0->fn_8023A8B4(&m160C, 0, 0, pos, lbl_807C7030, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 3.0f);
         HitInfo_unk* data = fn_80219E6C(0x619);
         BattleTask* mgr = lbl_8087F048;
         mgr->fn_800FAB80(this, data, mgr->fn_800F8548(), &pos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
@@ -2183,7 +2144,7 @@ void Em201ZanGurgFinal::fn_8026C150() {
 void Em201ZanGurgFinal::fn_8026C2C0() {
     SetState_unk(16, 3);
     PlayMotionB_unk(&mMotion, 0x143, 0.0f);
-    fn_80239DAC(lbl_8087F3C0, &m15A0, 0, 0);
+    lbl_8087F3C0->fn_80239DAC(&m15A0, 0, 0);
     fn_80232B7C(this, 100);
     PlayEffect_unk(&m1570, &mMotion);
 }
@@ -2241,8 +2202,8 @@ void Em201ZanGurgFinal::fn_8026CB50() {
     PlayMotionB_unk(&mMotion, 0x33, 0.0f);
     fn_8026D0F8(1);
     m1644 = 1;
-    fn_80239DAC(lbl_8087F3C0, this, 100, 0);
-    fn_80239DAC(lbl_8087F3C0, this, 101, 1);
+    lbl_8087F3C0->fn_80239DAC(this, 100, 0);
+    lbl_8087F3C0->fn_80239DAC(this, 101, 1);
 }
 
 // inferred: picks up the shield again (state 23)
@@ -2325,7 +2286,7 @@ void Em201ZanGurgFinal::fn_8026D0F8(int mode) {
         atn::Vector3 to = from;
         to.y -= 30.0f;
         atn::ColliResult_unk result;
-        if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, 0x80000000, 0, 0)) {
+        if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0)) {
             m1678 = result.m04;
         }
         m1678.y = mPos.y + 3.0f;
@@ -2359,7 +2320,7 @@ void Em201ZanGurgFinal::fn_8026D0F8(int mode) {
         PSVECNormalize(&n, &n);
         to += n * 40.0f;
         m1678 = to;
-        if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, 0x80000000, 0, 0)) {
+        if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0)) {
             m1678 = result.m04 - n * 5.0f;
         }
         m1678.y = mPos.y + 11.0f;
@@ -2442,7 +2403,7 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
                 HitInfo_unk* data = fn_80219E6C(0x61A);
                 fn_80232B7C(this, 1000);
                 Color4f_unk color(1.0f, 1.0f, 1.0f, 1.0f);
-                fn_8023A8B4(lbl_8087F3C0, &m157C, 0, 0, m1678, mRot, color, -1, -1, 1, 1.0f);
+                lbl_8087F3C0->fn_8023A8B4(&m157C, 0, 0, m1678, mRot, color, -1, -1, 1, 1.0f);
                 lbl_8087F048->fn_800FAB80(this, data, id, &m1678, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
                 fn_800C344C("SE_SP016_002", &to, 0, -1, 1.0f);
             }
@@ -2464,7 +2425,7 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
         SetShieldMtx_unk(m1624, m);
         if (hit) {
             atn::ColliResult_unk result;
-            if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, 2, &mColli, 0) && result.m38 != 0 &&
+            if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 2, &mColli, 0) && result.m38 != 0 &&
                 (result.m38->mFlags & 2) == 2) {
                 atn::Vector3 at = result.m04;
                 CharaTask* chara = (CharaTask*)result.m38->m0C;
@@ -2627,7 +2588,7 @@ void Em201ZanGurgFinal::fn_8026F38C(int point, atn::Vector3* pos, float* rot) {
     }
     atn::ColliResult_unk result;
     atn::Vector3 to = atn::Vector3(0.0f, -100.0f, 0.0f) + *pos;
-    if (fn_8004ED34(lbl_8087EE98, &result, pos, &to, 0x80000000, &mColli, 0)) {
+    if (lbl_8087EE98->fn_8004ED34(&result, pos, &to, 0x80000000, &mColli, 0)) {
         *pos = result.m10;
     }
     *rot = (TargetPos_unk(m14B8) - *pos).ToRotationZ_unk().y;
@@ -2643,14 +2604,14 @@ void Em201ZanGurgFinal::fn_8026F9BC(const char* node) {
     atn::Vector3 pos = mPos + v;
     atn::ColliResult_unk result;
     atn::Vector3 to = atn::Vector3(0.0f, -100.0f, 0.0f) + pos;
-    if (fn_8004ED34(lbl_8087EE98, &result, &pos, &to, 0x80000000, &mColli, 0)) {
+    if (lbl_8087EE98->fn_8004ED34(&result, &pos, &to, 0x80000000, &mColli, 0)) {
         atn::Vector3* hit = &result.m10;
         pos = *hit;
     }
     int id = lbl_8087F048->fn_800F8548();
     HitInfo_unk* data = fn_80219E6C(0x616);
     fn_80232B7C(this, 1000);
-    fn_8023A8B4(lbl_8087F3C0, &m157C, 0, 0, pos, mRot, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(&m157C, 0, 0, pos, mRot, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
     lbl_8087F048->fn_800FAB80(this, data, id, &pos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
     fn_800C344C("SE_SP016_002", &pos, 0, -1, 1.0f);
     m14F0 = 10;

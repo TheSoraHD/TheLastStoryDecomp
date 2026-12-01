@@ -47,6 +47,7 @@ struct MiniMapArea_unk {
 // inferred: map minimap renderer, with a secondary atn::IRender base at +0x48
 class MiniMapTask : public atn::Task, public atn::IRender {
 public:
+    int fn_804A9E44();
     MiniMapTask(atn::Task* parent, const char* path);
     virtual ~MiniMapTask();
 

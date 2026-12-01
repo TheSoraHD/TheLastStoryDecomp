@@ -1,4 +1,6 @@
 #include "game/GameConfig_unk.h"
+#include "atn/D2A_Task.h"
+#include "atn/D2A_Data.h"
 #include "game/ShopIdentify.h"
 #include "game/Inventory.h"
 #include "atn/Memory.h"
@@ -14,9 +16,6 @@
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 extern "C" ShopD2A_unk* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
-extern "C" void fn_801FEE08(void* layout, unsigned int hash, const wchar_t* text); // inferred: sets a text
-extern "C" void fn_801FECE0(void* layout, unsigned int hash, float value);
-extern "C" void fn_801FED24(void* layout, unsigned int hash, int index, float value);
 extern "C" atn::SoundRef fn_80117228(int id); // inferred: plays a system sound effect
 extern "C" const wchar_t* fn_80116FC0(int a, int id); // inferred: message text
 extern "C" const wchar_t* fn_801170C8(int a, int id, const wchar_t* arg); // inferred: formatted message text
@@ -27,7 +26,6 @@ extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button
 namespace atn {
 struct D2A_TextParam_unk;
 } // namespace atn
-extern "C" atn::D2A_TextParam_unk* fn_801FEC74(void* layout, const char* name);
 extern "C" std::basic_string<wchar_t> fn_800A4450(atn::D2A_TextParam_unk* text, int index, int table); // inferred
 namespace atn {
 class Font_unk;
@@ -35,9 +33,8 @@ class Font_unk;
 extern "C" atn::Font_unk* lbl_8087EEC8; // inferred: font
 extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, float f2, int a, int b); // inferred: width
 
-extern "C" ShopPoint_unk fn_801F4E8C(atn::Task* layout, unsigned int hash);
-inline ShopPoint_unk GetPanePos_unk(atn::Task* layout, const char* name) {
-    return fn_801F4E8C(layout, fn_800DC6B4(name));
+inline ShopPoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* name) {
+    return layout->fn_801F4E8C(fn_800DC6B4(name));
 }
 // inferred: texture rectangle (as MenuUV_unk in game/MenuCommonTask.cpp)
 typedef atn::Vector4_unk ShopUV_unk; // inferred: texture rectangle
@@ -45,27 +42,24 @@ typedef atn::Vector4_unk ShopUV_unk; // inferred: texture rectangle
 inline void SetUV_unk(atn::D2A_Task* anime, const char* name, const ShopUV_unk& uv) {
     anime->SetParam2_unk(name, uv);
 }
-inline void SetPaneText_unk(void* layout, const char* name, const wchar_t* text) {
-    fn_801FEE08(layout, fn_800DC6B4(name), text);
+inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
+    layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
-inline void SetPaneFloat_unk(void* layout, const char* name, float value) {
-    fn_801FECE0(layout, fn_800DC6B4(name), value);
+inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
+    layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
-inline void SetPaneValue_unk(void* layout, const char* name, int index, float value) {
-    fn_801FED24(layout, fn_800DC6B4(name), index, value);
+inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
+    layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
 inline ShopLayout_unk* CreateLayout_unk(atn::Task* parent, const char* path) {
     return D2A_TaskInstance32_unk::Create(parent, path);
 }
 
 extern "C" ItemParamEntry_unk* fn_80211480(int id);
-extern "C" int fn_80211648(ItemParamEntry_unk* item); // inferred: nonzero if the item can be sold
 extern "C" WeaponParamEntry_unk* fn_80206C50(int id);
 // inferred: wide literals of this file kept in .sdata (L"", L"1", L"WEAPON")
 extern "C" const wchar_t lbl_8087E690[2];
 extern "C" GameConfig_unk* lbl_8087F0A8;
-extern "C" void fn_804A55FC(MenuCommonTask* menu, atn::Task* id, const char* name, const ShopPoint_unk* rect,
-                            int end);
 extern "C" void fn_804A39EC(ShopD2A_unk* anime, int arg1, int repeat, float frame, float speed);
 extern "C" void fn_804A3A68(ShopLayout_unk* layout, int arg1, int repeat, float frame, float speed);
 ShopIdentify* ShopIdentify::sInstance;
@@ -190,7 +184,7 @@ void ShopIdentify::vf14() {
         char name[0x40];
         sprintf(name, "list_cursor%d", mCursor - mScrollTop + 1);
         ShopPoint_unk pos = GetPanePos_unk(mListBase, name);
-        fn_804A55FC(MenuCommonTask::sInstance, mList[mCursor - mScrollTop], 0, &pos, 0);
+        (MenuCommonTask::sInstance)->fn_804A55FC(mList[mCursor - mScrollTop], 0, &pos, 0);
         break;
     }
     case 8:
@@ -379,7 +373,7 @@ void ShopIdentify::fn_805895B4() {
         int error;
         if (entry->mDone != 0) {
             ItemParamEntry_unk* item = fn_80211480(entry->mItem);
-            if (item != 0 && fn_80211648(item) == 0) {
+            if (item != 0 && item->fn_80211648() == 0) {
                 error = 3;
             } else if ((Inventory::instance_)->fn_804444E8(entry->mItem) <= 0) {
                 error = 16;
@@ -460,7 +454,7 @@ void ShopIdentify::fn_80589958() {
         char name[0x40];
         sprintf(name, "list_cursor%d", mCursor - mScrollTop + 1);
         ShopPoint_unk pos = GetPanePos_unk(mListBase, name);
-        fn_804A55FC(MenuCommonTask::sInstance, mList[mCursor - mScrollTop], 0, &pos, 1);
+        (MenuCommonTask::sInstance)->fn_804A55FC(mList[mCursor - mScrollTop], 0, &pos, 1);
     }
 }
 
@@ -486,7 +480,7 @@ void ShopIdentify::fn_80589AF4() {
                 mList[i]->SetText_unk("price", lbl_8087E690);
                 mList[i]->SetText_unk("num", lbl_8087E690 + 1);
                 icon = (Inventory::instance_)->fn_80444BE8(item);
-                if (fn_80211648(item) == 0 || (Inventory::instance_)->fn_804444E8(entry->mItem) <= 0) {
+                if (item->fn_80211648() == 0 || (Inventory::instance_)->fn_804444E8(entry->mItem) <= 0) {
                     mList[i]->SetColor_unk("itemCol", 128.0f, 128.0f, 128.0f);
                 }
             } else {
@@ -515,7 +509,7 @@ void ShopIdentify::fn_80589DE0(ShopIdentifyEntry_unk* entry, int help) {
     mContent->mFlags &= ~4;
     ((atn::D2A_Task*)mContent)->SetNumber_unk("myMoney", Inventory::instance_->mMoney, 0);
     ItemParamEntry_unk* item = fn_80211480(entry->mItem);
-    if (entry->mDone == 0 || (item != 0 && fn_80211648(item) == 0)) {
+    if (entry->mDone == 0 || (item != 0 && item->fn_80211648() == 0)) {
         SetPaneFloat_unk(&mContent->mData.m10, "showSell", 0.0f);
     } else {
         SetPaneFloat_unk(&mContent->mData.m10, "showSell", 1.0f);
@@ -523,12 +517,12 @@ void ShopIdentify::fn_80589DE0(ShopIdentifyEntry_unk* entry, int help) {
     }
     float width;
     {
-        std::basic_string<wchar_t> text = fn_800A4450(fn_801FEC74(&mContent->mData.m10, "string0012(1)"), 0, 0);
+        std::basic_string<wchar_t> text = fn_800A4450(mContent->mData.m10.fn_801FEC74("string0012(1)"), 0, 0);
         width = fn_8006EF48(lbl_8087EEC8, 14.0f, text.data(), 0.0f, 1, 1);
     }
     SetPaneValue_unk(&mContent->mData.m10, "pos0011", 0, 175.0f - width - 16.0f);
     {
-        std::basic_string<wchar_t> text = fn_800A4450(fn_801FEC74(&mContent->mData.m10, "string0010(1)"), 0, 0);
+        std::basic_string<wchar_t> text = fn_800A4450(mContent->mData.m10.fn_801FEC74("string0010(1)"), 0, 0);
         width = fn_8006EF48(lbl_8087EEC8, 14.0f, text.data(), 0.0f, 1, 1);
     }
     SetPaneValue_unk(&mContent->mData.m10, "pos0009", 0, 175.0f - width - 16.0f);
@@ -564,7 +558,7 @@ void ShopIdentify::fn_8058A0F0(ShopIdentifyEntry_unk* entry) {
     ((atn::D2A_Task*)mResult)->SetParam2_unk("iconUv01", uv);
     float width;
     {
-        std::basic_string<wchar_t> text = fn_800A4450(fn_801FEC74(&mResult->mData.m10, "string0012(1)(1)"), 0, 0);
+        std::basic_string<wchar_t> text = fn_800A4450(mResult->mData.m10.fn_801FEC74("string0012(1)(1)"), 0, 0);
         width = fn_8006EF48(lbl_8087EEC8, 14.0f, text.data(), 0.0f, 1, 1);
     }
     SetPaneValue_unk(&mResult->mData.m10, "pos0011", 0, 155.0f - width - 16.0f);

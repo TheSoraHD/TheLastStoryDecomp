@@ -1,4 +1,6 @@
 #include "atn/Task.h"
+#include "atn/EffectManager.h"
+#include "atn/ColliManager_unk.h"
 #include "atn/RenderSetting_unk.h"
 #include "game/Em003LesserDaemon.h"
 #include "game/GameUI.h"
@@ -38,26 +40,19 @@ extern "C" ColliManager_unk* lbl_8087EE98;
 extern "C" void PSMTXRotAxisRad(Mtx m, const atn::Vector3* axis, float rad);
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" int rand();
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
-extern "C" int fn_8004D388(void* world, atn::ColliResult_unk* result, const atn::Vector3* center, const atn::Vector3* move,
-                           unsigned int mask, void* ignore, int arg, float radius); // inferred: sweep test
 extern "C" double cos(double x);
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 
-extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0
 namespace atn {
 class EffectManager;
 }
 #include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 // inferred: starts an effect resource at a position (argument layout of this unit; see game/Em301LShade.cpp)
-extern "C" void fn_8023A680(atn::EffectManager* mgr, void* res, int a, int b, void* mtx, const atn::Vector3* pos,
-                            const atn::Vector3* rot, const float* color, float scale, int e, int f, int g);
 // inferred: arena/UI (lbl_8087F490); fn_803E6850 shows a counter (as in game/Em305VampireMp.cpp)
 extern "C" GameUI* lbl_8087F490;
 extern "C" double fmod(double x, double y);
@@ -72,9 +67,6 @@ struct ColorF_unk {
     ColorF_unk(GXColor c) : r(c.r / 255.0f), g(c.g / 255.0f), b(c.b / 255.0f), a(c.a / 255.0f) {}
     float r, g, b, a;
 };
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
 
 // inferred: the zero members are in the initializer list (declaration order: the stores of m16E8 by
 // its ResHandle constructor fall between m16E4 and m16EC, and the li of the per-phase defaults are scheduled
@@ -247,7 +239,7 @@ inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: same with the locals in the order of game/Em305Vampire.cpp (name invented)
@@ -265,7 +257,7 @@ inline void PlayEffectA_unk(atn::EfpFile* efp, atn::Model* model) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: same as PlayEffect_unk with the manager read first (name invented)
@@ -283,7 +275,7 @@ inline void PlayEffectM_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Mod
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(mgr, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: same as PlayEffectA_unk with the manager read first (name invented)
@@ -301,7 +293,7 @@ inline void PlayEffectAM_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Mo
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(mgr, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: plays an effect at a position (name invented)
@@ -311,7 +303,7 @@ inline void PlayEffectAt_unk(atn::EfpFile* efp, const atn::Vector3& pos, const a
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, 0, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, 0, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: starts the warp motion (name invented)
@@ -533,7 +525,7 @@ void Em003LesserDaemon::vf10() {
             fn_8016E970(3);
         } else {
             if (m1624 != 0) {
-                fn_80239DAC(lbl_8087F3C0, &m1504, 0, 0);
+                lbl_8087F3C0->fn_80239DAC(&m1504, 0, 0);
                 fn_80232B7C(&m1504, 0);
                 PlayEffectAM_unk(lbl_8087F3C0, &m1504, &mMotion);
             }
@@ -738,7 +730,7 @@ void Em003LesserDaemon::vf3C(HitMsg_unk* msg, int) {
         if (m1624 <= 0) {
             m1624 = 0;
             m6D0.PushBack_unk(CharaPair8_unk(msg->m34, msg->m38));
-            fn_80239DAC(lbl_8087F3C0, &m1504, 0, 0);
+            lbl_8087F3C0->fn_80239DAC(&m1504, 0, 0);
             fn_80232B7C(0, 0);
             PlayEffectA_unk(&m1540, &mMotion);
             fn_800C344C("SE_SP007_003", &mPos, 0, -1, 1.0f);
@@ -751,7 +743,7 @@ void Em003LesserDaemon::vf3C(HitMsg_unk* msg, int) {
                     mLinks.mData[i]->fn_8024FE18(0);
                 }
             }
-            fn_8023A680(lbl_8087F3C0, &m1528, -1, 0, 0, &pos, &rot, 0, 1.0f, 0, -1, 1);
+            lbl_8087F3C0->fn_8023A680(&m1528, -1, 0, 0, &pos, &rot, 0, 0, -1, 1, 1.0f);
             if (m16BC == 0 || msg->mData == 0 || (msg->mData->m90.mFlags & 0x4000U) != 0x4000U) {
                 return;
             }
@@ -768,7 +760,7 @@ void Em003LesserDaemon::vf3C(HitMsg_unk* msg, int) {
                 PlayEffectAt_unk(&m151C, mPos, mRot);
                 break;
             }
-            fn_8023A680(lbl_8087F3C0, &m1534, -1, 0, 0, &pos, &rot, 0, 1.0f, 0, -1, 1);
+            lbl_8087F3C0->fn_8023A680(&m1534, -1, 0, 0, &pos, &rot, 0, 0, -1, 1, 1.0f);
             fn_800C344C("SE_UI001_008", &mPos, 0, -1, 1.0f);
             msg->m10 *= 0.0f;
             msg->m64 = 4;
@@ -1117,7 +1109,7 @@ void Em003LesserDaemon::vfEC() {
                 color.g = 1.0f;
                 color.b = 1.0f;
                 color.a = 1.0f;
-                fn_8023A8B4(lbl_8087F3C0, &m14EC, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
+                lbl_8087F3C0->fn_8023A8B4(&m14EC, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
             }
         } else {
             mFlag15 = 1;
@@ -1168,7 +1160,7 @@ void Em003LesserDaemon::fn_8024E7E4() {
         d.z *= MIN(dist, 5.0f);
         atn::ColliResult_unk result;
         Sphere_unk sphere = fn_80176548(mPos);
-        fn_8004D388(lbl_8087EE98, &result, &sphere.mCenter, &d, 0x80000000, &mColli, 0, sphere.mRadius);
+        lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &d, 0x80000000, &mColli, 0, sphere.mRadius);
         atn::Vector3 pos;
         __VecCopy(&pos.x, &result.m10.x);
         pos -= m5A4;
@@ -1411,19 +1403,19 @@ int Em003LesserDaemon::fn_8024F9B8() {
     atn::Vector3 off = d * 8.0f;
     to -= off;
     atn::ColliResult_unk result;
-    void* colli = lbl_8087EE98;
-    if (fn_8004ED34(colli, &result, &from, &to, fn_80179D44() | 0x80000000, 0, 0) == 0) {
+    ColliManager_unk* colli = lbl_8087EE98;
+    if (colli->fn_8004ED34(&result, &from, &to, fn_80179D44() | 0x80000000, 0, 0) == 0) {
         from = to;
         from.y += 5.0f;
         to.y -= 20.0f;
-        void* colli2 = lbl_8087EE98;
-        if (fn_8004ED34(colli2, &result, &from, &to, fn_80179D44() | 0x80000000, 0, 0) != 0) {
+        ColliManager_unk* colli2 = lbl_8087EE98;
+        if (colli2->fn_8004ED34(&result, &from, &to, fn_80179D44() | 0x80000000, 0, 0) != 0) {
             if ((float)__fabs(result.m04.y - mPos.y) < 5.0f) {
                 from = result.m04;
                 from.y += 0.5f + m620;
                 atn::Vector3 move(0.0f, 0.0f, 0.0f);
-                void* world = lbl_8087EE98;
-                int hit = fn_8004D388(world, &result, &from, &move, fn_80179D44() | 0x80000000, 0, 0, m620);
+                ColliManager_unk* world = lbl_8087EE98;
+                int hit = world->fn_8004D388(&result, &from, &move, fn_80179D44() | 0x80000000, 0, 0, m620);
                 pos = result.m10;
                 pos.y -= 0.5f + m620;
                 if (hit == 0) {
@@ -1434,8 +1426,8 @@ int Em003LesserDaemon::fn_8024F9B8() {
                 to = pos;
                 from.y += 10.0f;
                 to.y += 10.0f;
-                void* colli3 = lbl_8087EE98;
-                if (fn_8004ED34(colli3, &result, &from, &to, fn_80179D44() | 0x80000000, 0, 0) == 0) {
+                ColliManager_unk* colli3 = lbl_8087EE98;
+                if (colli3->fn_8004ED34(&result, &from, &to, fn_80179D44() | 0x80000000, 0, 0) == 0) {
                     mWarpDest = pos;
                     return 1;
                 }
@@ -1461,7 +1453,7 @@ void Em003LesserDaemon::fn_8024FCDC() {
     fn_80178A6C();
     fn_8015495C(0, 1, 1, 1);
     fn_8016DA4C();
-    fn_80239DAC(lbl_8087F3C0, &m1504, 0, 0);
+    lbl_8087F3C0->fn_80239DAC(&m1504, 0, 0);
     fn_800EB7A0();
     for (unsigned int i = 0; i < mLinks.mSize; i++) {
         if (mLinks.mData[i]->m58C != 2) {
@@ -1485,7 +1477,7 @@ void Em003LesserDaemon::fn_8024FE18(int arg) {
     fn_80178A6C();
     fn_8015495C(0, 1, 1, 1);
     fn_8016DA4C();
-    fn_80239DAC(lbl_8087F3C0, &m1504, 0, 0);
+    lbl_8087F3C0->fn_80239DAC(&m1504, 0, 0);
     if (arg != 0) {
         m590 = lbl_8087F048->fn_800F8548();
         atn::Vector3 pos = mPos;
@@ -1506,7 +1498,7 @@ void Em003LesserDaemon::fn_8024FE18(int arg) {
         color.g = 1.0f;
         color.b = 1.0f;
         color.a = 1.0f;
-        fn_8023A8B4(lbl_8087F3C0, &m14EC, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
+        lbl_8087F3C0->fn_8023A8B4(&m14EC, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
     }
     m14DC = 0;
     m14E4 = 0;

@@ -2,6 +2,8 @@
 // (__vt__12GameOverTask). File boundaries in docs/splits-auto-C.md (group 2).
 
 #include "atn/Camera_unk.h"
+#include "atn/D2A_Data.h"
+#include "atn/EffectManager.h"
 #include "game/GameSaveData.h"
 #include "atn/D2A_Task.h"
 #include "game/GameTask.h"
@@ -22,9 +24,6 @@ extern "C" unsigned long strlen(const char* s);
 extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-extern "C" void fn_801FEE08(void* layout, unsigned int hash, const wchar_t* text);
-extern "C" void fn_801FECE0(void* layout, unsigned int hash, float value);
-extern "C" void fn_801FED24(void* layout, unsigned int hash, int index, float value);
 extern "C" const wchar_t* fn_80116FC0(int a, int id); // inferred: message text
 extern "C" atn::SoundRef fn_80117228(int id);        // inferred: plays a system sound effect
 extern "C" void fn_800D2338(atn::Task* task);        // inferred: deletes the task
@@ -38,15 +37,8 @@ extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, float 
 typedef MenuD2A_unk GameOverD2A_unk;
 extern "C" GameOverD2A_unk* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
 // inferred: 2D point of a d2anime pane (0x14 bytes)
-struct GameOverPoint_unk {
-    GameOverPoint_unk() {}
-    float x;
-    float y;
-    float m08;
-    float m0C;
-    float m10;
-};
-extern "C" GameOverPoint_unk fn_801F4E8C(atn::Task* layout, unsigned int hash);
+// inferred: the draw rectangle of a pane (atn::D2A_DrawRect)
+typedef atn::D2A_DrawRect GameOverPoint_unk;
 extern "C" void fn_804A39EC(GameOverD2A_unk* anime, int arg1, int repeat, float frame, float speed);
 
 extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text
@@ -72,10 +64,7 @@ extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" inline atn::EffectManager* fn_800F7FA0() {
     return lbl_8087F3C0;
 }
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, void* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const float* color, int arg7, int arg8,
-                            int arg9, float scale);
-extern "C" void fn_80232B7C(void* owner, int arg);
+extern "C" void fn_80232B7C(const void* owner, int group);
 extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings
 // inferred: weak copy 0x802F0990 of another file (as in game/NewCampTask.cpp)
 extern "C" inline atn::RenderConfig* fn_802F0990() {
@@ -186,18 +175,18 @@ GameOverTask::~GameOverTask() {
 inline void PlayEfp_unk(atn::EffectManager* mgr, atn::EfpFile* efp) {
     atn::Vector3 pos;
     atn::Vector3 rot;
-    float color[4];
+    EffectColor_unk color;
     rot.x = 0.0f;
     rot.y = 0.0f;
     rot.z = 0.0f;
     pos.x = 0.0f;
     pos.y = 0.0f;
     pos.z = 0.0f;
-    color[0] = 1.0f;
-    color[1] = 1.0f;
-    color[2] = 1.0f;
-    color[3] = 1.0f;
-    fn_8023A8B4(mgr, efp, 0, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    color.r = 1.0f;
+    color.g = 1.0f;
+    color.b = 1.0f;
+    color.a = 1.0f;
+    mgr->fn_8023A8B4(efp, 0, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // NONMATCHING: 96.23% - scheduling of the dead stores of the bloom and colour matrix temporaries
@@ -278,17 +267,17 @@ void GameOverTask::fn_80377298() {
 }
 
 // inferred: setters of the layout panes (names invented)
-inline void SetParam_unk(void* layout, const char* name, int index, float value) {
-    fn_801FED24(layout, fn_800DC6B4(name), index, value);
+inline void SetParam_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
+    layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
-inline void SetRate_unk(void* layout, const char* name, float value) {
-    fn_801FECE0(layout, fn_800DC6B4(name), value);
+inline void SetRate_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
+    layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
-inline void SetText_unk(void* layout, const char* name, const wchar_t* text) {
-    fn_801FEE08(layout, fn_800DC6B4(name), text);
+inline void SetText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
+    layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
-inline GameOverPoint_unk GetPoint_unk(atn::Task* task, const char* name) {
-    return fn_801F4E8C(task, fn_800DC6B4(name));
+inline GameOverPoint_unk GetPoint_unk(atn::D2A_Task* task, const char* name) {
+    return task->fn_801F4E8C(fn_800DC6B4(name));
 }
 
 // inferred: the names of the panes are formatted in one 0x40-byte buffer; the options are read before the
@@ -499,9 +488,9 @@ void GameOverTask::vf10() {
     GameOverPoint_unk point = GetPoint_unk(mMenu, name);
     SetParam_unk(&mCursor->mData.m10, "cursor_pos", 0, point.x);
     SetParam_unk(&mCursor->mData.m10, "cursor_pos", 1, point.y);
-    SetParam_unk(&mCursor->mData.m10, "cursor_pos", 4, point.m10);
-    SetRate_unk(&mCursor->mData.m10, "wRate", point.m08);
-    SetRate_unk(&mCursor->mData.m10, "hRate", point.m0C);
+    SetParam_unk(&mCursor->mData.m10, "cursor_pos", 4, point.z);
+    SetRate_unk(&mCursor->mData.m10, "wRate", point.w);
+    SetRate_unk(&mCursor->mData.m10, "hRate", point.h);
     if (MenuCommonTask::sInstance != 0) {
         sprintf(name, "select_text%02d", pos);
         MenuCommonTask::sInstance->fn_804A5B9C((int)mMenu, name);

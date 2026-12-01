@@ -5,6 +5,8 @@
 
 namespace Event {
 
+class Action;
+
 // inferred: column of the debug display: texts of the rows (0x14 bytes; destructor inlined in the
 // destructor of Event::Manager). Names invented.
 struct DebugInfoColumn_unk {
@@ -23,6 +25,7 @@ struct DebugInfoColumnDef_unk {
 
 // inferred: table of the debug display (0x18 bytes). Names invented.
 struct DebugInfoTable_unk {
+    void fn_8022492C() { mColumns.clear(); } // inferred: weak copy 0x8022492C
     DebugInfoTable_unk() : m00(0), m04(0), m14(0) {}
     void fn_80220168(const DebugInfoColumnDef_unk* defs, int count, int rows); // inferred: sets the columns
     int fn_8022051C(const DebugInfoColumn_unk& column); // inferred: adds a row at the top (0: wrong width)
@@ -39,6 +42,8 @@ struct DebugInfoTable_unk {
 // inferred: debug display of the event (0x78 bytes, Event/DebugInfo_unk.cpp; constructor 0x80221E08).
 // Names invented.
 struct DebugInfo_unk {
+    int fn_802238D0(Action*, Action*, int);
+    void fn_80223F50(Action*, int, int, int, float, int);
     DebugInfo_unk();
     void fn_80221F54(int page); // inferred: draws the page `page` of the debug information (Manager::vf14)
     int mPage;                  // 0x00: inferred: page shown last

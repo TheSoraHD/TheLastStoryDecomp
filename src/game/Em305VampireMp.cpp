@@ -1,4 +1,7 @@
 #include "game/GameTask.h"
+#include "MP/Manager2.h"
+#include "atn/EffectManager.h"
+#include "atn/ColliManager_unk.h"
 #include "game/Em305VampireMp.h"
 #include "game/GameUI.h"
 #include "atn/Material_unk.h"
@@ -30,25 +33,17 @@ namespace MP {
 struct Manager2; // MP/Manager2.h
 }
 extern "C" MP::Manager2* lbl_8087F610;
-extern "C" void fn_804DA48C(MP::Manager2* session, int arg);
-extern "C" void fn_804DA4A0(MP::Manager2* session, int arg);
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0
 namespace atn {
 class EffectManager;
 }
 #include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
-extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 class BattleTask;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 
 #include "atn/ColorF_unk.h"
@@ -78,7 +73,7 @@ inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // NONMATCHING: 96.7% - load order of the flag words and the vector sizes, and the registers of the
@@ -427,14 +422,14 @@ void Em305VampireMp::vf114(const SpecialState_unk* state) {
         fn_80232B7C(0, 0);
         PlayEffect_unk(&m1588, &mMotion);
         if (lbl_8087F610 != 0) {
-            fn_804DA48C(lbl_8087F610, 4);
-            fn_804DA4A0(lbl_8087F610, 0);
+            lbl_8087F610->fn_804DA48C(4);
+            lbl_8087F610->fn_804DA4A0(0);
         }
     }
     if (state->m00 == 14 && m58C != 14) {
         if (lbl_8087F610 != 0) {
-            fn_804DA48C(lbl_8087F610, 5);
-            fn_804DA4A0(lbl_8087F610, 1);
+            lbl_8087F610->fn_804DA48C(5);
+            lbl_8087F610->fn_804DA4A0(1);
         }
     }
     if (state->m00 == 15 && m58C != 15) {
@@ -445,7 +440,7 @@ void Em305VampireMp::vf114(const SpecialState_unk* state) {
         mgr->fn_80108F38(&pos, 0x80);
     }
     if (state->m00 != 15 && m58C == 15) {
-        fn_80239DAC(lbl_8087F3C0, this, 100, 0);
+        lbl_8087F3C0->fn_80239DAC(this, 100, 0);
     }
     m58C = state->m00;
     m14BC = state->m04;
@@ -471,7 +466,7 @@ void Em305VampireMp::vf11C() {
             from.y += 3.0f;
             to.y += 3.0f;
             atn::ColliResult_unk result;
-            if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, 0x80000000, &mColli, 0) == 0) {
+            if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000000, &mColli, 0) == 0) {
                 atn::Vector3 dir = to - from;
                 dir.Normalize_unk();
                 mRot.y = dir.ToRotation_unk().y;

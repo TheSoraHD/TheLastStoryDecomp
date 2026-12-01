@@ -36,14 +36,7 @@ extern "C" inline GameTask* fn_80121F00() {
 }
 #include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(void* owner, int id); // inferred: sets the owner of the next effects
-extern "C" void fn_8023A680(atn::EffectManager* mgr, atn::EffFile* res, int arg2, int arg3, void* node,
-                            const atn::Vector3* pos, const atn::Vector3* rot, int arg7, int arg8, int arg9,
-                            int arg10, float scale);
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops the effects
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: sets the owner of the next effects
 extern "C" int fn_805A38F0(const char* name, int a, int b); // inferred: the sound is ready
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
@@ -264,13 +257,13 @@ void GimmickCommonB0_unk::fn_803F0764(GimmickCommon* gimmick) {
             if (node != 0) {
                 fn_80232B7C(this, motion);
                 atn::EffectManager* mgr = lbl_8087F3C0;
-                fn_8023A680(mgr, &mEff[cmd->mIndex], -1, 5, node, &cmd->mOffset, 0, 0, 0, -1, 1, cmd->mScale);
+                mgr->fn_8023A680(&mEff[cmd->mIndex], -1, 5, node, &cmd->mOffset, 0, 0, 0, -1, 1, cmd->mScale);
             } else {
                 atn::Vector3 pos = gimmick->m6C + cmd->mOffset;
                 atn::Vector3 rot = gimmick->m78;
                 fn_80232B7C(this, motion);
                 atn::EffectManager* mgr = lbl_8087F3C0;
-                fn_8023A680(mgr, &mEff[cmd->mIndex], -1, 0, 0, &pos, &rot, 0, 0, -1, 1, cmd->mScale);
+                mgr->fn_8023A680(&mEff[cmd->mIndex], -1, 0, 0, &pos, &rot, 0, 0, -1, 1, cmd->mScale);
             }
             cmd->mDone = 1;
             break;
@@ -283,8 +276,7 @@ void GimmickCommonB0_unk::fn_803F0764(GimmickCommon* gimmick) {
                     lbl_8087F3C0->mSystem.mLayer = 1;
                 }
                 fn_80232B7C(this, motion);
-                fn_8023A8B4(lbl_8087F3C0, &mEfp[cmd->mIndex], model, 0, cmd->mOffset, rot,
-                            Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, cmd->mScale);
+                lbl_8087F3C0->fn_8023A8B4(&mEfp[cmd->mIndex], model, 0, cmd->mOffset, rot, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, cmd->mScale);
                 if (cmd->mType == 2) {
                     lbl_8087F3C0->mSystem.mLayer = 0;
                 }
@@ -375,14 +367,14 @@ void GimmickCommonB0_unk::fn_803F0764(GimmickCommon* gimmick) {
 void GimmickCommonB0_unk::fn_803F10AC(int arg) {
     if (arg != 0) {
         if ((mEff.mSize != 0 || mEfp.mSize != 0) && lbl_8087F3C0 != 0) {
-            fn_80239DAC(lbl_8087F3C0, this, mMotion, 0);
+            lbl_8087F3C0->fn_80239DAC(this, mMotion, 0);
         }
         for (unsigned int i = 0; i < (unsigned int)mSounds.mSize; i++) {
             fn_800CB5C8(&mSounds[i], 0, 0);
         }
     } else {
         if ((mEff.mSize != 0 || mEfp.mSize != 0) && lbl_8087F3C0 != 0) {
-            fn_80239DAC(lbl_8087F3C0, this, mMotion, 1);
+            lbl_8087F3C0->fn_80239DAC(this, mMotion, 1);
         }
         for (unsigned int i = 0; i < (unsigned int)mSounds.mSize; i++) {
             fn_800CB5C8(&mSounds[i], 15, 0);
@@ -410,7 +402,7 @@ void GimmickCommonB0_unk::fn_803F11F8(void* menu) {
 }
 
 // inferred: creates the state command task of a gimmick
-extern "C" GimmickStateCommand* fn_803F1310(GimmickCommon* gimmick) {
+GimmickStateCommand* GimmickStateCommand::fn_803F1310(GimmickCommon* gimmick) {
     if (gimmick != 0) {
         return new ((MemoryTag)0xC, "", "", 0) GimmickStateCommand(gimmick);
     }

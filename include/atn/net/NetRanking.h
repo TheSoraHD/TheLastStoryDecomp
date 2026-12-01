@@ -23,6 +23,8 @@ struct NetRankData_unk {
 // inferred: ranking client of the game (lbl_8087F5A4); names invented
 class NetRanking_unk {
 public:
+    void fn_804D65DC(int);
+    int fn_804D5FA0();
     // inferred: inlined in MP::Manager2::Manager2 (atn/PacketPack.cpp)
     NetRanking_unk() : mState(0), mCallback(0) {
         mTimes[0] = -1;

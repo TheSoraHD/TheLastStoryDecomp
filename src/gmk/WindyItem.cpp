@@ -1,4 +1,5 @@
 #include "gmk/WindyItem.h"
+#include "atn/ColliManager_unk.h"
 #include "atn/Csv.h"
 #include "atn/Memory.h"
 #include "game/CharaManager.h"
@@ -35,23 +36,9 @@ extern "C" bool fn_8021D9D4(WindTable_unk* table, int* item, char* name, int ind
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;                     // inferred: collision world
-extern "C" int fn_8004ECC0(void* world, atn::Vector3* hit, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg); // inferred: ray test
 
-struct WindyColor_unk {
-    WindyColor_unk(float r_, float g_, float b_, float a_) : r(r_), g(g_), b(b_), a(a_) {}
-    float r, g, b, a;
-};
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const WindyColor_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
-extern "C" void fn_80232B7C(void* owner, int arg);
-extern "C" int fn_80239D58(atn::EffectManager* mgr, void* owner, int id); // inferred: the effect is playing
-extern "C" void fn_8023A680(atn::EffectManager* mgr, atn::EffFile* res, int arg2, int arg3, atn::Model* model,
-                            const atn::Vector3* pos, const atn::Vector3* rot, int arg7, int arg8, int arg9,
-                            int arg10, float scale);
+extern "C" void fn_80232B7C(const void* owner, int group);
 extern "C" void fn_800CB688(atn::SoundRef* sound, int arg, float pitch); // inferred: sets the pitch
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: 2D sound
 extern "C" void fn_800CB518(atn::SoundRef* sound, int frames); // inferred: fades the sound in
@@ -188,7 +175,7 @@ inline int CanSee_unk(const atn::Vector3& eye, const WindySphere_unk& sphere) {
         PSVECNormalize(&line[1], &line[1]);
         line[1] = line[1] * (len - radius) + line[0];
     }
-    return fn_8004ECC0(lbl_8087EE98, 0, &line[0], &line[1], 0x80000010, 0, 0) == 0;
+    return lbl_8087EE98->fn_8004ECC0(0, &line[0], &line[1], 0x80000010, 0, 0) == 0;
 }
 
 // inferred: update: finds the area of the player, runs the gusts and the blown items; looked at through
@@ -203,8 +190,8 @@ void WindyItem::vf10() {
                 WindySlot_unk& slot = mSlots[i];
                 if (slot.mState != 0) {
                     slot.mState = 0;
-                    if (lbl_8087F3C0 != 0 && fn_80239D58(lbl_8087F3C0, &slot, 0) != 0) {
-                        fn_80239DAC(lbl_8087F3C0, &slot, 0, 0);
+                    if (lbl_8087F3C0 != 0 && lbl_8087F3C0->fn_80239D58(&slot, 0) != 0) {
+                        lbl_8087F3C0->fn_80239DAC(&slot, 0, 0);
                     }
                     mActive--;
                 }
@@ -324,7 +311,7 @@ void WindyItem::vf10() {
                 if (mEE4 >= 5) {
                     e.m84 = 100;
                 }
-                e.m04 = e.m94->mTask->mLastFrame;
+                e.m04 = e.m94->mTask->mData.mEndFrame;
                 e.m60 = Eval_unk(slot->mPath, slot->mPath.mT);
                 e.m84 = mEE4;
                 lbl_8087F8A8->fn_8054E0FC(&e);
@@ -376,8 +363,8 @@ void WindyItem::vf10() {
                         }
                     }
                     slot->mState = 3;
-                    if (lbl_8087F3C0 != 0 && fn_80239D58(lbl_8087F3C0, slot, 0) != 0) {
-                        fn_80239DAC(lbl_8087F3C0, slot, 0, 0);
+                    if (lbl_8087F3C0 != 0 && lbl_8087F3C0->fn_80239D58(slot, 0) != 0) {
+                        lbl_8087F3C0->fn_80239DAC(slot, 0, 0);
                     }
                 }
             }
@@ -503,10 +490,9 @@ void gmk::WindyItem::fn_804392C0() {
         atn::Vector3 pos = sphere.mCenter;
         pos.y = mArea->mPos.y;
         atn::Vector3 rot(0.0f, 3.1415927f + mArea->mRotY, 0.0f);
-        fn_80239DAC(lbl_8087F3C0, this, 0, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 0, 1);
         fn_80232B7C(this, 0);
-        fn_8023A8B4(lbl_8087F3C0, &mEfp, 0, 0, pos, rot, WindyColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1,
-                    1.0f);
+        lbl_8087F3C0->fn_8023A8B4(&mEfp, 0, 0, pos, rot, EffectColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
     }
     for (int i = 1; i <= 16; i++) {
         gmk::Leaf* g = GimmickManager::instance_ != 0 ? static_cast<gmk::Leaf*>(GimmickManager::instance_->fn_803EEE10(11001, i)) : 0; // inferred: 11001 = leaves
@@ -646,7 +632,7 @@ void gmk::WindyItem::fn_8043A08C(WindySlot_unk* slot) {
             slot->mPath.m58 = 0;
             if (lbl_8087F3C0 != 0) {
                 fn_80232B7C(slot, 0);
-                fn_8023A680(lbl_8087F3C0, &mEff, -1, 5, (atn::Model*)&slot->mMtx, 0, 0, 0, 0, -1, 1, 1.0f);
+                lbl_8087F3C0->fn_8023A680(&mEff, -1, 5, (atn::Model*)&slot->mMtx, 0, 0, 0, 0, -1, 1, 1.0f);
             }
         }
         break;
@@ -679,8 +665,8 @@ void gmk::WindyItem::fn_8043A08C(WindySlot_unk* slot) {
         slot->mAnime.fn_8044F434();
         if (slot->mAnime.fn_8044EEC0() != 0 && slot->mState != 0) {
             slot->mState = 0;
-            if (lbl_8087F3C0 != 0 && fn_80239D58(lbl_8087F3C0, slot, 0) != 0) {
-                fn_80239DAC(lbl_8087F3C0, slot, 0, 0);
+            if (lbl_8087F3C0 != 0 && lbl_8087F3C0->fn_80239D58(slot, 0) != 0) {
+                lbl_8087F3C0->fn_80239DAC(slot, 0, 0);
             }
             mActive--;
         }
@@ -692,8 +678,8 @@ void gmk::WindyItem::fn_8043A08C(WindySlot_unk* slot) {
 // unknown)
 // NONMATCHING: 86.1% - stack layout of the ray temporaries (the original copies the eye into the
 // start of the segment inside the loop, probably through an inline helper).
-extern "C" int fn_8043A530(gmk::WindyItem* item) {
-    if (item->mActive <= 0 || item->mGust <= 0) {
+int gmk::WindyItem::fn_8043A530() {
+    if (this->mActive <= 0 || this->mGust <= 0) {
         return 0;
     }
     CharaTask* player = lbl_8087F8A0 != 0 ? (CharaTask*)lbl_8087F8A0->mHead : 0;
@@ -703,12 +689,12 @@ extern "C" int fn_8043A530(gmk::WindyItem* item) {
     atn::Vector3 eye = player->fn_801781B0();
     int count = 0;
     for (int i = 0; i < 8; i++) {
-        gmk::WindySlot_unk& slot = item->mSlots[i];
+        gmk::WindySlot_unk& slot = this->mSlots[i];
         if ((slot.mState == 1 && slot.mPath.m58 < 90) || slot.mState == 2) {
             atn::Vector3 pos(slot.mMtx.m[0][3], slot.mMtx.m[1][3], slot.mMtx.m[2][3]);
             atn::Vector3 from = eye;
             atn::Vector3 to = pos;
-            float r = item->mEF4;
+            float r = this->mEF4;
             float len = (to - from).Length_unk();
             if (!(atn::Abs_unk(len) < 1.1920929e-7f)) {
                 to -= from;
@@ -718,7 +704,7 @@ extern "C" int fn_8043A530(gmk::WindyItem* item) {
                 to.y = to.y * k + from.y;
                 to.z = to.z * k + from.z;
             }
-            if (fn_8004ECC0(lbl_8087EE98, 0, &from, &to, 0x80000010, 0, 0) == 0) {
+            if (lbl_8087EE98->fn_8004ECC0(0, &from, &to, 0x80000010, 0, 0) == 0) {
                 count++;
             }
         }

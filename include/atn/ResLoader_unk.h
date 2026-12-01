@@ -10,6 +10,8 @@ namespace atn {
 // IsLoading, Destroy as for EfpFile). Effect resource with its loader (0xC bytes): resource at 0x00,
 // loader at 0x04. The file name keeps the old invented class name.
 struct EffFile {
+    int fn_80237784(int);
+    int fn_8023779C();
     EffFile();                          // 0x80237518
     ~EffFile();                         // 0x802375C4
     void LoadRequest(const char* path); // 0x80237654

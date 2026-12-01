@@ -38,7 +38,7 @@ struct GameCameraTimer_unk {
 // inferred: parameters of a camera mode (0x3C bytes, at 0x4C0 and 0x684; copy 0x8037E964, blend 0x8037F830);
 // names invented
 struct GameCameraParam_unk {
-    GameCameraParam_unk(); // inferred: clears m34 (inline, defined in game/GameCamera_unk.cpp)
+    GameCameraParam_unk() : m34(0.0f) {} // inferred: clears m34
     // inferred: weak copy 0x8037E964
     GameCameraParam_unk(const GameCameraParam_unk& o)
         : m00(o.m00), m04(o.m04), m08(o.m08), m0C(o.m0C), m10(o.m10), m14(o.m14), m18(o.m18), m1C(o.m1C),
@@ -105,6 +105,18 @@ struct GameCameraTarget_unk {
 // Size inferred from the next member of GameTask (FinishCamera_unk at 0xD18). Member names invented.
 class GameCamera {
 public:
+    GameCameraParam_unk* fn_80122558() { return &m51C; } // inferred: weak copy 0x80122558 (field cursor)
+    // inferred: weak copy 0x8026610C
+    void fn_8026610C(const atn::Vector3& pos, float f, int keep) {
+        mTarget.m01 = mTarget.m00;
+        mTarget.m00 = 1;
+        mTarget.mPos = pos;
+        mTarget.m24 = f;
+        mTarget.m04 = keep != 0 ? mTarget.m08 : 0;
+    }
+    int* fn_8032ECA0() { return &m46C.mMode; } // inferred: weak copy 0x8032ECA0
+    void fn_8026616C(CharaTask* value) { m834 = value; } // inferred: weak copy 0x8026616C
+    atn::Vector3* fn_80266164() { return (atn::Vector3*)&mTarget.m00; } // inferred: weak copy 0x80266164
     GameCamera(); // 0x8037D8B8
     ~GameCamera(); // 0x8037DC68
     void fn_8039328C(); // inferred: end of the frame of the camera (called by GameTask::vf14)

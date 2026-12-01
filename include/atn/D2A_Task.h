@@ -12,6 +12,10 @@ struct Vector4_unk; // inferred: uv rectangle passed by value to SetParam2_unk (
 // inferred: task that loads and plays a d2anime file (names of the members invented)
 class D2A_Task : public Task {
 public:
+    void fn_801F4728(const char*, const atn::D2A_DrawRect*);
+    atn::D2A_DrawRect fn_801F4E8C(unsigned int);
+    void fn_801F4484();
+    void fn_801F465C(int);
     D2A_Task(Task* parent, const char* path, int loop);               // 0x801F407C
     virtual ~D2A_Task();
     virtual int vf0C();  // inferred: loading
@@ -27,9 +31,9 @@ public:
     void SetColor255_unk(const char* name, Color rgb); // 0x801F4B4C
     void SetText_unk(const char* name, int textId);           // 0x801F4C14
     void SetNumber_unk(const char* name, int value, int digits); // 0x801F4CB4
-    void fn_801F4D80(const char* name, int arg);
+    void fn_801F4D80(const char* name, const char* path);
     void fn_801F4DDC(const char* name, float arg);
-    void fn_801F4E30(const char* name, int arg);
+    void fn_801F4E30(const char* name, const char* path);
     D2A_DrawColor GetColor_unk(unsigned int id); // 0x801F4F08
     void GetDrawParams_unk(unsigned int id, D2A_DrawRect* rect, D2A_DrawColor* color, D2A_DrawExtra* extra,
                            void* work); // 0x801F4F84

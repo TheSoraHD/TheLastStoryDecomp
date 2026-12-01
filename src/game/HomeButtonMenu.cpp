@@ -17,13 +17,11 @@ extern "C" Pad_unk* lbl_8087EF70;                               // inferred: pad
 extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
 #include "atn/WPad_unk.h"
 extern "C" WPad_unk* lbl_8087F018;
-extern "C" void fn_800DF0F0(WPad_unk* obj, int arg);
 extern "C" void KPADEnableDPD(int chan); // inferred: per controller channel (stops the rumble?)
 #include "game/ResetShutdown.h"
 #include "atn/GraphicsDevice.h"
 
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
-extern "C" void fn_800D594C(atn::Texture_unk* tex, const char* path); // inferred: loads a texture
 
 HomeButtonMenu* HomeButtonMenu::sInstance;
 
@@ -35,7 +33,7 @@ void HomeButtonMenu::fn_804405F8(void* arg) {
 
 HomeButtonMenu::HomeButtonMenu(void* arg) : m84(0), m88(1), m8C(0), m90(1), m94(arg), mD0(0) {
     HBMRsoCreate(m04, m98, m9C);
-    fn_800D594C(&mA0, "/hbm/ban_home_button.texture");
+    mA0.fn_800D594C("/hbm/ban_home_button.texture");
 }
 
 HomeButtonMenu::~HomeButtonMenu() {
@@ -58,7 +56,7 @@ void HomeButtonMenu::fn_8044073C() {
                     lbl_8087EFE8->fn_800CF7DC(1, 1, 9);
                     lbl_8087EE90->fn_8004A2CC(1, 1, 8);
                     HBMRsoInit(m44);
-                    fn_800DF0F0(lbl_8087F018, 1);
+                    lbl_8087F018->fn_800DF0F0(1);
                     lbl_8087F018->m40E0[0] = 0;
                     for (int i = 0; i < 4; i++) {
                         KPADEnableDPD(i);
@@ -91,7 +89,7 @@ void HomeButtonMenu::fn_8044073C() {
             default:
                 lbl_8087EFE8->fn_800CF7DC(0, 1, 9);
                 lbl_8087EE90->fn_8004A2CC(0, 1, 0);
-                fn_800DF0F0(lbl_8087F018, 0);
+                lbl_8087F018->fn_800DF0F0(0);
                 lbl_8087F018->m40E0[0] = 1;
                 m84 = 0;
                 break;

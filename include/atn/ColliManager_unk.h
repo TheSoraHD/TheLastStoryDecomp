@@ -38,8 +38,38 @@ struct ColliPtrArray_unk {
     atn::ColliBase* mData[0x800];
 };
 
+// inferred: grid cell range of a query (same form as ColliBase::m10-m18)
+struct ColliCell_unk {
+    ColliCell_unk() : x(-1), z(-1), size(-1) {}
+    int x;
+    int z;
+    int size;
+};
+
+struct Segment_unk;
+
 // inferred: the collision manager (0x9038 bytes, lbl_8087EE98)
 struct ColliManager_unk {
+    int fn_8004CB70(atn::ColliBase*);
+    void fn_8004CBB0(atn::ColliBase*);
+    int fn_8004CCA0(atn::ColliResult_unk*, int, const atn::ColliSphereShape_unk*, unsigned int, const atn::ColliBase*, int);
+    int fn_8004CD5C(atn::ColliResult_unk*, int, const atn::ColliSphereShape_unk*, unsigned int, const atn::ColliBase*, int, const ColliCell_unk*);
+    int fn_8004CF3C(atn::ColliResult_unk*, int, const Segment_unk*, unsigned int, const atn::ColliBase*, int, const ColliCell_unk*);
+    void fn_8004D124();
+    void fn_8004D258(int, int, int, int, int);
+    int fn_8004D314(atn::Vector3*, const atn::Vector3*, const atn::Vector3*, unsigned int, const atn::ColliBase*, int, float);
+    int fn_8004D388(atn::ColliResult_unk*, const atn::Vector3*, const atn::Vector3*, unsigned int, const atn::ColliBase*, int, float);
+    int fn_8004ECC0(atn::Vector3*, const atn::Vector3*, const atn::Vector3*, unsigned int, const atn::ColliBase*, int);
+    int fn_8004ED34(atn::ColliResult_unk*, const atn::Vector3*, const atn::Vector3*, unsigned int, const atn::ColliBase*, int);
+    // inferred: the same queries with the points by reference (ControlCharge, ControlMoveCursor, DropItem)
+    int fn_8004ECC0(atn::Vector3* hit, const atn::Vector3& from, const atn::Vector3& to, unsigned int mask,
+                    const atn::ColliBase* ignore, int attr) {
+        return fn_8004ECC0(hit, &from, &to, mask, ignore, attr);
+    }
+    int fn_8004ED34(atn::ColliResult_unk* result, const atn::Vector3& from, const atn::Vector3& to, unsigned int mask,
+                    const atn::ColliBase* ignore, int attr) {
+        return fn_8004ED34(result, &from, &to, mask, ignore, attr);
+    }
     ColliManager_unk() {
         mBounds.m00 = 0;
         m902C = -1.0f;

@@ -119,7 +119,6 @@ struct SkillEffect;
 
 // TODO: unused now (callers use atn::Model::fn_80094E2C); removing it renumbers the @N of every user of
 // this header, so it goes with the next batch of header changes
-extern "C" void fn_80094E2C(void* model, int value); // inferred: sets a value on every node
 extern "C" void fn_80044E0C(void* object, int arg);
 extern "C" int fn_80219558(int id);
 struct HitInfo_unk;
@@ -368,6 +367,35 @@ class Cannonball; // gmk/Cannonball.h
 }
 class CharaTask : public atn::Task {
 public:
+    atn::Vector3* fn_804E81C4();
+    float fn_804E80C0();
+    int fn_804E80B8();
+    float fn_804E80A8(int);
+    int fn_804E80A0();
+    atn::Vector3* fn_804E8090(int);
+    void fn_804D6484(CharaIdEntry_unk*);
+    chr::CharaData_unk* fn_804D63D8();
+    void fn_804D63A8(int);
+    void fn_804D5F58(int);
+    chr::ControlBase* fn_80387540() { return mControl.get(); } // inferred: weak copy 0x80387540
+    int fn_805ABD6C() { return mF94; } // inferred: weak copy 0x805ABD6C
+    int fn_8038B648() { return mC48; } // inferred: weak copy 0x8038B648
+    int fn_80382A00() { return m58C; } // inferred: weak copy 0x80382A00
+    // inferred: weak copy 0x80339F34
+    void fn_80339F34(int on) {
+        if (on) {
+            m54C |= 0x2000;
+        } else {
+            m54C &= ~0x2000;
+        }
+    }
+    int fn_80339F04() { return ((m54C >> 3) & 1) ^ 1; } // inferred: weak copy 0x80339F04
+    FixedArray_unk<chr::CharaPart_unk*, 8>* fn_80266FA4() { return &mParts; } // inferred: weak copy 0x80266FA4
+    void fn_801C0730(int value) { m560 = value; } // inferred: weak copy 0x801C0730
+    int fn_800F5300() { return mFlag28; } // inferred: weak copy 0x800F5300
+    HitInfo_unk* fn_80339F6C() { return m638; } // inferred: weak copy 0x80339F6C
+    atn::Model* fn_800F84C8() { return (atn::Model*)&mMotion; } // inferred: weak copy 0x800F84C8
+    CharaC58_unk* fn_800F530C() { return &mC58; } // inferred: weak copy 0x800F530C
     // RTTI (boost::_bi::value<CharaTask::CONTROL_MODE>, chr/ControlCdnStone.cpp): type of the 2
     // bound for fn_8016E970 in ControlCdnBetray::vf10; m564 is an int (the bind of m564 in
     // ControlBase::vf10 has value<int>, as the 1 of ControlThrownBreakSkelton::vf10). Enumerator names
@@ -1060,7 +1088,7 @@ public:
     CharaIdEntry_unk* m60;      // inferred: character table entry (fn_8020924C(m50))
     CharaRes_unk* m64; // inferred: current entry of m68 (fn_80154C08)
     CharaRes_unk* m68[5]; // inferred: m68[0] is set from fn_80204E04 and then cleared with the array
-    int m7C;
+    struct VoiceEntry_unk* m7C; // inferred: voice entry of the voice name (fn_8021FC00)
     int mId;    // 0x80: inferred: unique id given by the character manager
     atn::LH_Binary m84;
     atn::LH_MotionSet m8C;

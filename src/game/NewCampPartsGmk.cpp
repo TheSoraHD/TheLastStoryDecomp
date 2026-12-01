@@ -14,22 +14,16 @@
 extern "C" char* strstr(const char* s, const char* sub);
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 
-typedef atn::Color Color4f_unk;
 
 // inferred: name invented (an inline: the value is set after the manager is loaded, 0x80512CF4)
 inline void SetSystemM70_unk(atn::EffectManager* mgr, int v) {
     mgr->mSystem.m70 = v;
 }
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
-extern "C" void fn_8023A108(atn::EffectManager* mgr, void* owner, int id, int arg);
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, void* model, void* node, const atn::Vector3& pos,
-                            const atn::Vector3& rot, const Color4f_unk& color, int arg7, int arg8, int arg9,
-                            float scale);
-extern "C" void fn_80232B7C(void* owner, int arg);
+extern "C" void fn_80232B7C(const void* owner, int group);
 // inferred: plays an effect with the default color and scale (name invented; the color is a
 // temporary of an inlined function, below the others on the stack of 0x80512C90)
 inline void PlayEfp_unk(atn::EfpFile* efp, const atn::Vector3& pos, const atn::Vector3& rot) {
-    fn_8023A8B4(lbl_8087F3C0, efp, 0, 0, pos, rot, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, 0, 0, pos, rot, EffectColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
 }
 extern "C" void PSMTX44MultVec(const float m[4][4], const atn::Vector3* src, atn::Vector3* dst);
 
@@ -148,25 +142,25 @@ struct ScenePair_unk {
 
 
 // inferred: clear colors of the camp
-static Color4f_unk sColors[8] = {
-    Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f),
-    Color4f_unk(0.05f, 0.05f, 0.05f, 1.0f),
-    Color4f_unk(1.0f, 0.67058825f, 0.38039216f, 1.0f),
-    Color4f_unk(0.0f, 0.0f, 0.1254902f, 1.0f),
-    Color4f_unk(0.85882354f, 0.8392157f, 0.36078432f, 1.0f),
-    Color4f_unk(0.2901961f, 0.13725491f, 0.37254903f, 1.0f),
-    Color4f_unk(0.81960785f, 0.6f, 0.6666667f, 1.0f),
-    Color4f_unk(0.7019608f, 0.81960785f, 0.6745098f, 1.0f),
+static atn::Color sColors[8] = {
+    atn::Color(1.0f, 1.0f, 1.0f, 1.0f),
+    atn::Color(0.05f, 0.05f, 0.05f, 1.0f),
+    atn::Color(1.0f, 0.67058825f, 0.38039216f, 1.0f),
+    atn::Color(0.0f, 0.0f, 0.1254902f, 1.0f),
+    atn::Color(0.85882354f, 0.8392157f, 0.36078432f, 1.0f),
+    atn::Color(0.2901961f, 0.13725491f, 0.37254903f, 1.0f),
+    atn::Color(0.81960785f, 0.6f, 0.6666667f, 1.0f),
+    atn::Color(0.7019608f, 0.81960785f, 0.6745098f, 1.0f),
 };
-static Color4f_unk sColors2[8] = {
-    Color4f_unk(0.0f, 0.0f, 0.3137f, 1.0f),
-    Color4f_unk(0.05f, 0.05f, 0.05f, 1.0f),
-    Color4f_unk(1.0f, 0.67058825f, 0.38039216f, 1.0f),
-    Color4f_unk(0.0f, 0.0f, 0.1254902f, 1.0f),
-    Color4f_unk(0.85882354f, 0.8392157f, 0.36078432f, 1.0f),
-    Color4f_unk(0.2901961f, 0.13725491f, 0.37254903f, 1.0f),
-    Color4f_unk(0.81960785f, 0.6f, 0.6666667f, 1.0f),
-    Color4f_unk(0.7019608f, 0.81960785f, 0.6745098f, 1.0f),
+static atn::Color sColors2[8] = {
+    atn::Color(0.0f, 0.0f, 0.3137f, 1.0f),
+    atn::Color(0.05f, 0.05f, 0.05f, 1.0f),
+    atn::Color(1.0f, 0.67058825f, 0.38039216f, 1.0f),
+    atn::Color(0.0f, 0.0f, 0.1254902f, 1.0f),
+    atn::Color(0.85882354f, 0.8392157f, 0.36078432f, 1.0f),
+    atn::Color(0.2901961f, 0.13725491f, 0.37254903f, 1.0f),
+    atn::Color(0.81960785f, 0.6f, 0.6666667f, 1.0f),
+    atn::Color(0.7019608f, 0.81960785f, 0.6745098f, 1.0f),
 };
 
 
@@ -225,12 +219,12 @@ void NewCampPartsGmk::vf14() {}
 void NewCampPartsGmk::vf24() {}
 
 void NewCampPartsGmk::vf28() {
-    fn_80239DAC(lbl_8087F3C0, this, 1, 0);
+    lbl_8087F3C0->fn_80239DAC(this, 1, 0);
 }
 
 // inferred: plays the effect on gimmick `i` (name unknown)
 void NewCampPartsGmk::fn_80512C90(int i) {
-    fn_80239DAC(lbl_8087F3C0, this, 1, 0);
+    lbl_8087F3C0->fn_80239DAC(this, 1, 0);
     SetSystemM70_unk(lbl_8087F3C0, 1);
     lbl_8087F3C0->mSystem.mLayer = 6;
     fn_80232B7C(this, 1);
@@ -241,7 +235,7 @@ void NewCampPartsGmk::fn_80512C90(int i) {
         rot.fn_80139F60();
         PlayEfp_unk(&mEfp[0], mInfo[i].mMtx.GetTrans_unk(), rot);
     }
-    fn_8023A108(lbl_8087F3C0, this, 1, 0x1E);
+    lbl_8087F3C0->fn_8023A108(this, 1, 0x1E);
     lbl_8087F3C0->mSystem.mLayer = 0;
     lbl_8087F3C0->mSystem.m70 = 0;
 }
@@ -276,7 +270,7 @@ void NewCampPartsGmk::fn_80513020(int color, int i) {
     if ((unsigned int)((NewCampTask*)m48)->m1354 <= 1) {
         fn_80512C90(i);
     } else {
-        fn_80239DAC(lbl_8087F3C0, this, 1, 0);
+        lbl_8087F3C0->fn_80239DAC(this, 1, 0);
     }
 }
 

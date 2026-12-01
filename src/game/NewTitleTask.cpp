@@ -2,6 +2,8 @@
 // map, "Push A" opens the menu (new game, load, multiplayer) and the camera moves between the keys of the
 // title_param csv.
 #include "game/NewTitleTask.h"
+#include "atn/D2A_Common.h"
+#include "atn/D2A_Data.h"
 #include "atn/Font_unk.h"
 #include "atn/NandManager.h"
 #include "atn/AudioDevice.h"
@@ -46,11 +48,7 @@ extern "C" int fn_800A55D4(void* pad, int port, int button); // inferred: button
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: plays a SE
 extern "C" int fn_800C310C(const char* name); // inferred: nonzero while the message group loads
 extern "C" void fn_800D2338(atn::Task* task); // inferred: removes the task
-extern "C" int fn_803CE44C(const Unk_803CE3B8* h); // inferred: the header is out of range
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device
-extern "C" void* fn_801FEB9C(void* layout, const char* name); // inferred: track of a pane value
-extern "C" void fn_801FECE0(void* layout, unsigned int hash, float value); // inferred: sets a value of a pane
-extern "C" void fn_801F4728(atn::D2A_Task* task, const char* name, const float* v); // inferred: SetParam0
 extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, float f2, int a, int b); // inferred: width
 namespace atn {
 class Font_unk;
@@ -59,7 +57,6 @@ extern "C" atn::Font_unk* lbl_8087EEC8; // inferred: font
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
 extern "C" char* strtok(char* s, const char* delim);
-extern "C" float fn_801F0544(void* key, int frame); // inferred: value of a key
 // inferred: items of the debug menu (atn/MindowsCommon.h; the folder is a ResHandle here)
 // fn_80087994 (AddBool) is declared in atn/Layer3D.h
 extern "C" void fn_80087E9C(void* folder, const char* name, float* value, float min, float max, float step,
@@ -70,9 +67,6 @@ extern "C" void fn_800874C8(void* folder, const char* name, int* value, int min,
                             void* arg); // AddInt
 extern "C" void fn_8008771C(void* folder, const char* name, float* value, float min, float max, float step,
                             void* func, void* arg); // AddFloat
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const atn::Color& color, int arg7,
-                            int arg8, int arg9, float scale); // inferred: plays an efp effect
 
 extern "C" WPad_unk* lbl_8087F018;
 extern "C" int fn_803B8AC4(const char* path); // inferred: the save file exists
@@ -100,8 +94,8 @@ TitleLang_unk lbl_80793940[2] = {{"Japanese", 0}, {"English", 1}};
 static const char* const sSeNames_unk[4] = {"SE_UICOM_001", "SE_UICOM_002", "SE_UICOM_003", "SE_UICOM_018"};
 
 // inferred: sets a value of a pane of a layout (as SetPaneValue_unk of atn/Loader.cpp)
-inline void SetPaneValue_unk(void* data, const char* name, float value) {
-    fn_801FECE0(data, fn_800DC6B4(name), value);
+inline void SetPaneValue_unk(atn::D2A_Layout_unk* data, const char* name, float value) {
+    data->fn_801FECE0(fn_800DC6B4(name), value);
 }
 
 // inferred: entries of the main menu (0: new game, 1: load, 2: multiplayer): all of them, without the
@@ -112,7 +106,7 @@ static const int sItems1[1] = {1};
 
 // inferred: value of a pane track at frame 0 (as D2A_Task::GetTrack_unk of game/GameUI.cpp)
 inline float GetTrackValue_unk(atn::D2A_Task* layout, const char* name) {
-    return fn_801F0544(((atn::D2A_Track_unk*)fn_801FEB9C(&layout->mData.m10, name))->mTables, 0);
+    return (((atn::D2A_Track_unk*)layout->mData.m10.fn_801FEB9C(name))->mTables)->fn_801F0544(0);
 }
 
 NewTitleTask* fn_80531ED0(atn::Task* parent, int arg) {
@@ -237,12 +231,12 @@ int NewTitleTask::vf0C() {
             mLoadTask->mD64 = 0;
             Unk_803CE3B8* header = (Unk_803CE3B8*)mHeader;
             header->fn_803CE448();
-            if (fn_803CE44C(header) == 0 && lbl_8087F0A8 != 0) {
+            if (header->fn_803CE44C() == 0 && lbl_8087F0A8 != 0) {
                 lbl_8087F0A8->m1140 = header->m0A & 1;
                 lbl_8087F0A8->m113C = header->m08;
             }
             if (mIndex == -1) {
-                int progress = fn_803CE44C(header) == 0 ? header->m00 : 0;
+                int progress = header->fn_803CE44C() == 0 ? header->m00 : 0;
                 if (progress < 401000) {
                     if (progress < 201000) {
                         if (progress < 106000) {
@@ -478,13 +472,16 @@ void NewTitleTask::fn_80533BDC(int state) {
     switch (state) {
     case 1:
         mKey = &mKey0;
-        fn_80232B7C((unsigned int)this, 0);
+        fn_80232B7C(this, 0);
         {
-            atn::Color color;
+            EffectColor_unk color;
             atn::Vector3 rot(0.0f, 0.0f, 0.0f);
             atn::Vector3 pos(0.0f, 0.0f, 0.0f);
-            color.Set_unk(1.0f, 1.0f, 1.0f, 1.0f);
-            fn_8023A8B4(lbl_8087F3C0, &mEfp0, 0, 0, pos, rot, color, -1, -1, 1, 1.0f);
+            color.r = 1.0f;
+            color.g = 1.0f;
+            color.b = 1.0f;
+            color.a = 1.0f;
+            lbl_8087F3C0->fn_8023A8B4(&mEfp0, 0, 0, pos, rot, color, -1, -1, 1, 1.0f);
         }
         mFrame = 0;
         mLogo->mFrame = 0.0f;
@@ -677,12 +674,12 @@ void NewTitleTask::vf10() {
             if (atn::RenderManager::instance_->mLayers[4] != 0) {
                 atn::RenderManager::instance_->mLayers[4]->m04 = mView.m4BC;
             }
-            fn_80239DAC(lbl_8087F3C0, (unsigned int)this, 0, 0);
-            fn_80232B7C((unsigned int)this, 1);
+            lbl_8087F3C0->fn_80239DAC(this, 0, 0);
+            fn_80232B7C(this, 1);
             atn::Vector3 pos(0.0f, 0.0f, 0.0f);
             atn::Vector3 rot(0.0f, 0.0f, 0.0f);
-            atn::Color color(1.0f, 1.0f, 1.0f, 1.0f);
-            fn_8023A8B4(lbl_8087F3C0, &mEfp1, 0, 0, pos, rot, color, -1, -1, 1, 1.0f);
+            EffectColor_unk color(1.0f, 1.0f, 1.0f, 1.0f);
+            lbl_8087F3C0->fn_8023A8B4(&mEfp1, 0, 0, pos, rot, color, -1, -1, 1, 1.0f);
         } else {
             mLogoCl->MeltTask();
             mLogoCl->mSpeed = 0.0f;
@@ -723,7 +720,7 @@ void NewTitleTask::vf10() {
         mLogoCl->mSpeed = 0.0f;
         mLogoCl->mFrame = 0.0f;
         if (Trig_unk(4) != 0) {
-            if (mNoSave == 0 && fn_803CE44C((Unk_803CE3B8*)mHeader) != 0) {
+            if (mNoSave == 0 && ((Unk_803CE3B8*)mHeader)->fn_803CE44C() != 0) {
                 fn_80533BDC(6);
                 if (lbl_8087F420 != 0) {
                     lbl_8087F420->fn_80364E7C(12);
@@ -1354,7 +1351,7 @@ void NewTitleTask::vf14() {
     int work[6]; // inferred: as in D2A_Task::GetColor_unk
     atn::D2A_Task* menu = mMenu;
     menu->GetDrawParams_unk(fn_800DC6B4(name), &rect, &color, &extra, work);
-    fn_801F4728(mCursor, "base_pos", &rect.x);
+    mCursor->fn_801F4728("base_pos", &rect);
     unsigned int r = ToU8_unk(color.r);
     unsigned int g = ToU8_unk(color.g);
     unsigned int b = ToU8_unk(color.b);

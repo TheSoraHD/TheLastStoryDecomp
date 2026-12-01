@@ -1,4 +1,6 @@
 #include "db/CharaIdTable_unk.h"
+#include "atn/EffectManager.h"
+#include "atn/ColliManager_unk.h"
 #include "game/Em101LittleZesya.h"
 #include "game/Em101ElderZesya.h"
 #include "math/VecAssign_unk.h"
@@ -28,8 +30,6 @@ extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" GameTask* lbl_8087F430;
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
@@ -54,10 +54,7 @@ class EffectManager;
 }
 extern "C" atn::EffectManager* lbl_8087F3C0;
 #include "math/Color4f_unk.h"
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
-extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 
 // inferred: plays an effect on the model (locals in the order of game/Em003LesserDaemon.cpp)
 inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
@@ -74,7 +71,7 @@ inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 // inferred: same with the locals in the order of game/Em305Vampire.cpp (name invented)
 inline void PlayEffectA_unk(atn::EfpFile* efp, atn::Model* model) {
@@ -91,9 +88,8 @@ inline void PlayEffectA_unk(atn::EfpFile* efp, atn::Model* model) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
 
 // NONMATCHING: 99.74% - r26/r27 of the second std::string (address and literal swapped) and r25/r26 of the
 // strlen of the parameters: same as Em101ElderZesya and Em201ZanGurg (3 variants: literal in a local,
@@ -223,8 +219,8 @@ inline void Em101LittleZesya::Idle_unk() {
     m14F4 = 0;
     m58C = 0;
     fn_8016E970(3);
-    fn_80239DAC(lbl_8087F3C0, this, 500, 1);
-    fn_80239DAC(lbl_8087F3C0, this, 102, 1);
+    lbl_8087F3C0->fn_80239DAC(this, 500, 1);
+    lbl_8087F3C0->fn_80239DAC(this, 102, 1);
 }
 
 void Em101LittleZesya::fn_8025D704() {
@@ -242,8 +238,8 @@ inline void ResetState_unk(Em101LittleZesya* z) {
     z->m14F4 = 0;
     z->m58C = 0;
     z->fn_8016E970(3);
-    fn_80239DAC(lbl_8087F3C0, z, 500, 1);
-    fn_80239DAC(lbl_8087F3C0, z, 102, 1);
+    lbl_8087F3C0->fn_80239DAC(z, 500, 1);
+    lbl_8087F3C0->fn_80239DAC(z, 102, 1);
 }
 
 // inferred: translation of a node matrix (name invented)
@@ -297,7 +293,7 @@ inline void Em101LittleZesya::WarpNear_unk(CharaTask* target, atn::Vector3* dest
         *dest = target->mPos + e.GetNormalize() * 40.0f;
         atn::ColliResult_unk result;
         atn::Vector3 to = atn::Vector3(0.0f, -500.0f, 0.0f) + *dest;
-        if (fn_8004ED34(lbl_8087EE98, &result, dest, &to, 0x80000000, &mColli, 0) != 0) {
+        if (lbl_8087EE98->fn_8004ED34(&result, dest, &to, 0x80000000, &mColli, 0) != 0) {
             *dest = result.m10;
         }
     }
@@ -462,8 +458,8 @@ void Em101LittleZesya::fn_8025DE7C() {
         m14F4 = 0;
         m58C = 0;
         fn_8016E970(3);
-        fn_80239DAC(lbl_8087F3C0, this, 500, 1);
-        fn_80239DAC(lbl_8087F3C0, this, 102, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 500, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 102, 1);
     } else {
         fn_80139560();
         if (lbl_8087F048 != 0 && fn_80158CA4() != 0) {
@@ -526,7 +522,7 @@ void Em101LittleZesya::fn_8025E100() {
                 *dest = target->mPos + e.GetNormalize() * 40.0f;
                 atn::ColliResult_unk result;
                 atn::Vector3 to = atn::Vector3(0.0f, -500.0f, 0.0f) + *dest;
-                if (fn_8004ED34(lbl_8087EE98, &result, dest, &to, 0x80000000, &mColli, 0) != 0) {
+                if (lbl_8087EE98->fn_8004ED34(&result, dest, &to, 0x80000000, &mColli, 0) != 0) {
                     *dest = result.m10;
                 }
             }

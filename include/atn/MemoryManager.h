@@ -28,6 +28,10 @@ namespace atn {
 
 class MemoryManager {
 public:
+    void fn_80082CAC();
+    void* fn_800832AC(unsigned long, unsigned long, int);
+    void* fn_800838AC(unsigned long, MemoryTag, const char*, const char*, int);
+
     MemoryManager();
     static MemoryManager* Instance(); // 0x800827E0
     void Free(void* p);               // 0x80083AD4

@@ -1,4 +1,5 @@
 #include "game/GameScene.h"
+#include "atn/ColliManager_unk.h"
 #include "game/BattleCharaTask.h"
 #include "game/PickTask.h"
 #include "game/BattleTask.h"
@@ -11,9 +12,6 @@
 #include "game/GameTask.h"
 
 // inferred: accessor of the control data (weak copy 0x800F530C, as in game/Em310Gargoyle.cpp)
-extern "C" inline CharaC58_unk* fn_800F530C(CharaTask* chara) {
-    return &chara->mC58;
-}
 
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 // inferred: character of the entry `i` of mCharas (inline; name invented)
@@ -26,8 +24,6 @@ extern "C" GameTask* lbl_8087F430;
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;     // inferred: player manager
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" int fn_8004ECC0(void* world, atn::Vector3* hit, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int flags, void* colli, int arg);
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" void PSMTXMultVec(const Mtx m, const atn::Vector3* src, atn::Vector3* dst);
@@ -121,7 +117,7 @@ void PickTask::vf10() {
     int numSeers = 0;
     for (int i = 0; i < n; i++) {
         CharaTask* a = GetBattleChara_unk(lbl_8087F048->mCharas, i);
-        if (a != 0 && a->mType == 2 && a->CanAct_unk() && (a->m54C & 0x2000) != 0x2000 && fn_800F530C(a)->mC0 > 0 &&
+        if (a != 0 && a->mType == 2 && a->CanAct_unk() && (a->m54C & 0x2000) != 0x2000 && a->fn_800F530C()->mC0 > 0 &&
             a->mC58.m11C.fn_8011D1FC()) {
             float warn = a->mC58.m11C.m18;
             float sight = a->mC58.m11C.m1C;
@@ -151,7 +147,7 @@ void PickTask::vf10() {
                     PSMTXMultVec(rotA, &dirA, &dirA);
                     if (PSVECDotProduct(&d, &dirA) >= 0.5f &&
                         (!b->mFlag31 || FacingDot_unk(b, &d) > 0.0f) &&
-                        fn_8004ECC0(lbl_8087EE98, 0, &a->mColli.m48, &b->mColli.m48, 0x80000000, 0, 0) == 0) {
+                        lbl_8087EE98->fn_8004ECC0(0, &a->mColli.m48, &b->mColli.m48, 0x80000000, 0, 0) == 0) {
                         m4C[i][j] |= 1;
                     }
                 }

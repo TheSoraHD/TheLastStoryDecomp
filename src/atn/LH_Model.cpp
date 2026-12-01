@@ -62,8 +62,8 @@ void LoadModel::vf0C() {
         fn_80473104(3);
         void* data = m54;
         Loader_unk loader;
-        fn_804714A4(&loader);
-        fn_804714B0(&loader, data, m50, LoaderCallback_unk(&ChunkCallback_unk), this);
+        loader.fn_804714A4();
+        loader.fn_804714B0(data, m50, LoaderCallback_unk(&ChunkCallback_unk), this);
         ModelData_unk* model = (ModelData_unk*)m5C;
         if (model != 0) {
             mMatrices.Resize_unk(model->m44, 6);
@@ -313,62 +313,62 @@ void LH_Model::vf0C(const char* path) {
 
 // Accessors of the loaded model, called as free functions (atn/ModelDraw_unk, atn/LayerOcclusionCPU...).
 // inferred: inverse joint matrices
-extern "C" atn::Matrix3x4* fn_80476130(atn::LH_Model* model) {
-    if (model->mCore != 0) {
-        return ((atn::LoadModel*)model->mCore)->mMatrices.mData;
+atn::Matrix3x4* atn::LH_Model::fn_80476130() {
+    if (this->mCore != 0) {
+        return ((atn::LoadModel*)this->mCore)->mMatrices.mData;
     }
     return 0;
 }
 
 // inferred: vertex arrays of mesh `mesh` (0x144 bytes each)
-extern "C" void* fn_8047614C(atn::LH_Model* model, int mesh) {
-    if (model->mCore != 0) {
-        return (char*)((atn::LoadModel*)model->mCore)->m84.mData + mesh * 0x144;
+void* atn::LH_Model::fn_8047614C(int mesh) {
+    if (this->mCore != 0) {
+        return (char*)((atn::LoadModel*)this->mCore)->m84.mData + mesh * 0x144;
     }
     return 0;
 }
 
 // inferred: vertex description of mesh `mesh` (index into a table of the texture manager)
-extern "C" void* fn_80476170(atn::LH_Model* model, int mesh) {
-    int index = ((atn::LoadModel*)model->mCore)->mTextures.mData[mesh];
+void* atn::LH_Model::fn_80476170(int mesh) {
+    int index = ((atn::LoadModel*)this->mCore)->mTextures.mData[mesh];
     return lbl_8087EEE0->mVtxFormats[index].mFormat;
 }
 
 // inferred: 'omdl' chunk (occlusion meshes)
-extern "C" void* fn_80476194(atn::LH_Model* model) {
-    if (model->mCore != 0) {
-        return ((atn::LoadModel*)model->mCore)->m60;
+void* atn::LH_Model::fn_80476194() {
+    if (this->mCore != 0) {
+        return ((atn::LoadModel*)this->mCore)->m60;
     }
     return 0;
 }
 
 // inferred: 'occt' chunk (occlusion tree)
-extern "C" void* fn_804761B0(atn::LH_Model* model) {
-    if (model->mCore != 0) {
-        return ((atn::LoadModel*)model->mCore)->m64;
+void* atn::LH_Model::fn_804761B0() {
+    if (this->mCore != 0) {
+        return ((atn::LoadModel*)this->mCore)->m64;
     }
     return 0;
 }
 
 // inferred: joints with a parent (m70 > 0)
-extern "C" unsigned short* fn_804761CC(atn::LH_Model* model) {
-    if (model->mCore != 0) {
-        return ((atn::LoadModel*)model->mCore)->mJoints.mData;
+unsigned short* atn::LH_Model::fn_804761CC() {
+    if (this->mCore != 0) {
+        return ((atn::LoadModel*)this->mCore)->mJoints.mData;
     }
     return 0;
 }
 
 // inferred: number of those joints
-extern "C" int fn_804761E8(atn::LH_Model* model) {
-    if (model->mCore != 0) {
-        return ((atn::LoadModel*)model->mCore)->mJoints.mSize;
+int atn::LH_Model::fn_804761E8() {
+    if (this->mCore != 0) {
+        return ((atn::LoadModel*)this->mCore)->mJoints.mSize;
     }
     return 0;
 }
 
-extern "C" int fn_80476204(atn::LH_Model* model) {
-    if (model->mCore != 0) {
-        return ((atn::LoadModel*)model->mCore)->m78;
+int atn::LH_Model::fn_80476204() {
+    if (this->mCore != 0) {
+        return ((atn::LoadModel*)this->mCore)->m78;
     }
     return 0;
 }

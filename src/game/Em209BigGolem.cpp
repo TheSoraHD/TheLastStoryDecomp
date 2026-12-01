@@ -1,4 +1,5 @@
 #include "game/Em209BigGolem.h"
+#include "atn/EffectManager.h"
 #include "game/Em209SmallGolem.h"
 #include "math/Vec.h"
 #include "math/VecAssign_unk.h"
@@ -11,9 +12,6 @@ class EffectManager;
 }
 #include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
 
 // inferred: node position (name invented)
 inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
@@ -93,7 +91,7 @@ void Em209BigGolem::vfEC() {
                     color.g = 1.0f;
                     color.b = 1.0f;
                     color.a = 1.0f;
-                    fn_8023A8B4(lbl_8087F3C0, &m1528, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
+                    lbl_8087F3C0->fn_8023A8B4(&m1528, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
                     vf9C(1);
                 }
                 m1434--;

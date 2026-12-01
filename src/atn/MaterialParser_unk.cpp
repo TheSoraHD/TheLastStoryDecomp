@@ -3,6 +3,7 @@
 // or built from a shader (fn_800C4A90 of atn/Shader_unk.cpp); its texture stages are sorted by
 // the id of their texture. Types in include/atn/Material_unk.h; all names are invented.
 #include "atn/Material_unk.h"
+#include "atn/Texture_unk.h"
 #include "atn/Array_unk.h"
 #include "atn/RenderSetting_unk.h"
 #include "atn/Shader_unk.h"
@@ -46,7 +47,6 @@ extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
 extern "C" std::string fn_8006AC08(const std::string& path); // inferred: extension of a path (atn/FileList)
 
 // inferred: loads the texture of `path` (atn/Texture_unk; the second one keeps the image)
-extern "C" void fn_800D594C(atn::Texture_unk* texture, const char* path);
 
 // inferred: keys of a material block
 static const char* const sMaterialKeys[] = {
@@ -403,7 +403,7 @@ void TexStage_unk::fn_8007C018(const char* path, int keep) {
     mOwnsTexture = 1;
     mTexture = new ((MemoryTag)6, "", "", 0) atn::Texture_unk;
     if (keep != 0) {
-        fn_800D594C(mTexture, path);
+        mTexture->fn_800D594C(path);
     } else {
         mTexture->fn_800D5908(path);
     }

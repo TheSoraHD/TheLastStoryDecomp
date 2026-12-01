@@ -93,8 +93,8 @@ void MapPartsGimmickLoc::vf28(atn::CsvTab* csv) {
 // on the stack in the order of an inline; as MapPartsLocatorSet::fn_8049B1F0)
 static inline void LoadFile_unk(MapPartsGimmickLoc* self) {
     Loader_unk loader;
-    fn_804714A4(&loader);
-    fn_804714B0(&loader, self->mFile.fn_80470580(), (void*)self->mFile.fn_8047059C(), LoaderCallback_unk(), 0);
+    loader.fn_804714A4();
+    loader.fn_804714B0(self->mFile.fn_80470580(), (void*)self->mFile.fn_8047059C(), LoaderCallback_unk(), 0);
     if (self->mFile.fn_80473EFC() == 3) {
         MapLocatorFile_unk* file = (MapLocatorFile_unk*)self->mFile.fn_80470580();
         if (self->mName == "" && strcmp(file->mTable.mTexture, "") != 0) {
@@ -201,7 +201,6 @@ static inline float RandRange_unk(float min, float max) {
     return (max - min) * (rand() % 1001 / 1000.0f) + min;
 }
 
-extern "C" void fn_8023A108(atn::EffectManager* mgr, unsigned int owner, int group, int count);
 
 // NONMATCHING: 99.64% - order of the hoisted stack addresses of mode 2 (the matrix of the last
 // UpdateRecordMatrix_unk is set up first) and of the record address of the count test
@@ -222,24 +221,22 @@ void MapPartsGimmickLoc::vf10() {
             if (mRecords[i].mName == "be002_014") {
                 effects->mSystem.m78 = 1;
             }
-            fn_80232B7C((unsigned int)&mRecords[i], 0);
+            fn_80232B7C(&mRecords[i], 0);
             MapPartsGimmickLocRecord_unk* rec = &mRecords[i];
             float min;
             float max = rec->m94;
             min = -max;
-            fn_8023A680(effects, &mRecords[i].mEff, -1, 5, (int)&mRecords[i].mMtx, 0, 0,
-                        (const EffectColor_unk*)&rec->mColor, 0, -1, 1,
-                        mRecords[i].m44 + RandRange_unk(min, max));
+            effects->fn_8023A680(&mRecords[i].mEff, -1, 5, &mRecords[i].mMtx, 0, 0, (const EffectColor_unk*)&rec->mColor, 0, -1, 1, mRecords[i].m44 + RandRange_unk(min, max));
             if ((mRecords[i].m9C & 1) == 1) {
-                fn_8023A02C(effects, (unsigned int)&mRecords[i], 0, 8);
+                effects->fn_8023A02C(&mRecords[i], 0, 8);
             }
-            fn_8023A02C(effects, (unsigned int)&mRecords[i], 0, 0x40);
+            effects->fn_8023A02C(&mRecords[i], 0, 0x40);
             int count = mRecords[i].m8C;
             if (count > 0 || mRecords[i].m90 > 0) {
                 if (mRecords[i].m90 > 0) {
                     count += rand() % (mRecords[i].m90 * 2) - mRecords[i].m90;
                 }
-                fn_8023A108(effects, (unsigned int)&mRecords[i], 0, count);
+                effects->fn_8023A108(&mRecords[i], 0, count);
             }
             effects->mSystem.mLayer = 0;
             if (mRecords[i].mName == "be002_014") {
@@ -253,19 +250,17 @@ void MapPartsGimmickLoc::vf10() {
                 if (mRecords[i].m98 <= 0) {
                     UpdateRecordMatrix_unk(mRecords[i]);
                     effects->mSystem.mLayer = 1;
-                    fn_80232B7C((unsigned int)&mRecords[i], 0);
+                    fn_80232B7C(&mRecords[i], 0);
                     MapPartsGimmickLocRecord_unk* rec = &mRecords[i];
                     float min;
                     float max = rec->m94;
                     min = -max;
-                    fn_8023A680(effects, &mRecords[i].mEff, -1, 5, (int)&mRecords[i].mMtx, 0, 0,
-                                (const EffectColor_unk*)&rec->mColor, 0, -1, 1,
-                                mRecords[i].m44 + RandRange_unk(min, max));
+                    effects->fn_8023A680(&mRecords[i].mEff, -1, 5, &mRecords[i].mMtx, 0, 0, (const EffectColor_unk*)&rec->mColor, 0, -1, 1, mRecords[i].m44 + RandRange_unk(min, max));
                     effects->mSystem.mLayer = 0;
                     if ((mRecords[i].m9C & 1) == 1) {
-                        fn_8023A02C(effects, (unsigned int)&mRecords[i], 0, 8);
+                        effects->fn_8023A02C(&mRecords[i], 0, 8);
                     }
-                    fn_8023A02C(effects, (unsigned int)&mRecords[i], 0, 0x40);
+                    effects->fn_8023A02C(&mRecords[i], 0, 0x40);
                     mRecords[i].m98 = mRecords[i].m8C;
                     if (mRecords[i].m90 > 0) {
                         mRecords[i].m98 += rand() % (mRecords[i].m90 * 2) - mRecords[i].m90;
@@ -522,7 +517,7 @@ void MapPartsGimmickLoc::SetAreaEffConfig() {
             const atn::D2A_DrawColor* color = area->mEffConfig->fn_80043014(0, mRecords.mData[i].mName.mStr);
             mRecords.mData[i].mColor = *color;
             if (m54 == 2) {
-                lbl_8087F3C0->fn_8023A184((unsigned int)&mRecords.mData[i], 0, (const EffectColor_unk*)&mRecords.mData[i].mColor);
+                lbl_8087F3C0->fn_8023A184(&mRecords.mData[i], 0, (const EffectColor_unk*)&mRecords.mData[i].mColor);
             }
         }
     }
@@ -557,7 +552,7 @@ void MapPartsGimmickLoc::fn_80499C48() {
     m54 = 0;
     atn::EffectManager* effects = lbl_8087F3C0;
     for (unsigned int i = 0; i < mRecords.size(); i++) {
-        fn_80239DAC(effects, (unsigned int)&mRecords.mData[i], 0, 0);
+        effects->fn_80239DAC(&mRecords.mData[i], 0, 0);
     }
 }
 
@@ -606,7 +601,7 @@ void MapPartsGimmickLoc::vf2C(unsigned int hash, int draw) {
             unsigned int i = 0;
             atn::EffectManager* effects = lbl_8087F3C0;
             for (; i < mRecords.size(); i++) {
-                fn_80239DAC(effects, (unsigned int)&mRecords.mData[i], 0, 0);
+                effects->fn_80239DAC(&mRecords.mData[i], 0, 0);
             }
             fn_800D4558();
         }

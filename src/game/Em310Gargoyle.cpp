@@ -1,4 +1,5 @@
 #include "game/Em310Gargoyle.h"
+#include "atn/EffectManager.h"
 #include "atn/Color.h"
 #include "game/GameScene.h"
 #include "atn/Keyboard.h"
@@ -27,10 +28,7 @@ class EffectManager;
 }
 #include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
-extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 
 // inferred: node position (name invented, as in game/Em205Ogre.cpp)
 inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
@@ -106,9 +104,6 @@ int Em310Gargoyle::vf0C() {
 }
 
 // inferred: route point by 1-based index (first emitted here as fn_8030C190)
-extern "C" inline gs::MovePoint* fn_8030C190(GameScene* table, int index) {
-    return &table->m98.mData[index - 1];
-}
 
 // inferred: unit vector rotated around y (name invented, as Front_unk in game/Em203GreaterDaemon.cpp)
 inline atn::Vector3 GargoyleFront_unk(const float& angle) {
@@ -214,7 +209,6 @@ extern "C" float fn_800F8524(const float* a, const float* b, float t); // inferr
 class BattleTask;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
 // inferred: wraps an angle to [-180, 180] (0x802A7910 of game/Em204Mulue.cpp; constants not in this pool)
 extern "C" float fn_802A7910(float deg);
 extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: skill data by id
@@ -222,23 +216,14 @@ extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: skill data by id
 BattleTask* fn_8013A194();
 struct HomingParam_unk;
 // inferred: model matrix (weak copy 0x80266154, as in gmk/Cannonball.cpp)
-extern "C" inline atn::Matrix3x4* fn_80266154(atn::Model* model) {
-    return (atn::Matrix3x4*)model->mMtx.m;
-}
 // inferred: enemy list accessors (weak copies of other files, as in gmk/Cannonball.cpp)
 extern "C" inline EnemyManager* fn_801A03E0() {
     return EnemyManager::sInstance;
-}
-extern "C" inline CharaTask* fn_801A0408(EnemyManager* mgr) {
-    return mgr->mHead;
 }
 extern "C" inline CharaTask* fn_801A03EC(CharaTask* chara) {
     return ((EnemyTask*)chara)->mNext;
 }
 // inferred: accessor of the control data (weak copy 0x800F530C)
-extern "C" inline CharaC58_unk* fn_800F530C(CharaTask* chara) {
-    return &chara->mC58;
-}
 // inferred: length in the xz plane (weak copy 0x801C3910, as in game/Em203GreaterDaemon.cpp)
 extern "C" double sqrt(double x);
 extern "C" inline float fn_801C3910(const atn::Vector3& v) {
@@ -491,7 +476,7 @@ void Em310Gargoyle::vf40(HitMsg_unk* msg) {
                 color.g = 1.0f;
                 color.b = 1.0f;
                 color.a = 1.0f;
-                fn_8023A8B4(lbl_8087F3C0, &m15D4, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
+                lbl_8087F3C0->fn_8023A8B4(&m15D4, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
             }
         }
     } else if ((float)msg->m68 > 0.05f * (float)mStatus.mParamB.m84) {
@@ -558,10 +543,10 @@ void Em310Gargoyle::fn_8030B92C() {
         next2 = start;
     }
     atn::Vector3 points[4];
-    points[0].Assign_unk(fn_8030C190(lbl_8087F430->m10D8, prev)->mPos);
-    points[1].Assign_unk(fn_8030C190(lbl_8087F430->m10D8, cur)->mPos);
-    points[2].Assign_unk(fn_8030C190(lbl_8087F430->m10D8, next)->mPos);
-    points[3].Assign_unk(fn_8030C190(lbl_8087F430->m10D8, next2)->mPos);
+    points[0].Assign_unk(lbl_8087F430->m10D8->fn_8030C190(prev)->mPos);
+    points[1].Assign_unk(lbl_8087F430->m10D8->fn_8030C190(cur)->mPos);
+    points[2].Assign_unk(lbl_8087F430->m10D8->fn_8030C190(next)->mPos);
+    points[3].Assign_unk(lbl_8087F430->m10D8->fn_8030C190(next2)->mPos);
     m1590 += m14C4 / (points[2] - points[1]).Length_unk();
     fn_8030B74C(points, m1590);
     if (m1590 >= 1.0f) {
@@ -656,7 +641,7 @@ void Em310Gargoyle::fn_8030C490() {
         HitInfo_unk* skill = fn_80219E6C(0x137);
         MtxPtr node = mMotion.GetNodeMtx_unk(m14D4 % 2 == 0 ? "seatpoint_LF" : "seatpoint_RF");
         if (node == 0) {
-            node = fn_80266154(&mMotion)->m;
+            node = mMotion.fn_80266154()->m;
         }
         atn::Matrix3x4 m(node);
         atn::Vector3 pos = m.GetTrans_unk();
@@ -679,8 +664,8 @@ void Em310Gargoyle::fn_8030C490() {
             atn::Vector3 rot(mRot.x, mRot.y + 45.0f, mRot.z);
             atn::Matrix3x4 m = fn_8030CA38(mRot);
             int count = -3;
-            for (CharaTask* chara = fn_801A0408(fn_801A03E0()); chara != 0; chara = fn_801A03EC(chara)) {
-                if (chara->CanAct_unk() && fn_800F530C(chara)->mC0 != 0) {
+            for (CharaTask* chara = (fn_801A03E0())->fn_801A0408(); chara != 0; chara = fn_801A03EC(chara)) {
+                if (chara->CanAct_unk() && chara->fn_800F530C()->mC0 != 0) {
                     count++;
                 }
             }
@@ -716,7 +701,7 @@ void Em310Gargoyle::fn_8030C490() {
             m14B8 = 0;
         }
     }
-    atn::Vector3 end(fn_8030C190(table, ((GameScene*)fn_80121F00()->fn_8013C504())->fn_803C17FC(mData.m18))->mPos);
+    atn::Vector3 end(table->fn_8030C190(((GameScene*)fn_80121F00()->fn_8013C504())->fn_803C17FC(mData.m18))->mPos);
     atn::Vector3 endDiff = end - mPos;
     if (fn_801C3910(endDiff) < 20.0f) {
         fn_8030CF84(0);
@@ -772,7 +757,7 @@ void Em310Gargoyle::fn_8030CBC0() {
             m14E8 = -1;
             mStatus.fn_8012D8B8();
             lbl_8087F430->fn_80370AE4(mData.m04, 0);
-            fn_80239DAC(lbl_8087F3C0, this, 100, 0);
+            lbl_8087F3C0->fn_80239DAC(this, 100, 0);
             mColli.mFlags &= ~1;
         }
     }
@@ -788,7 +773,7 @@ void Em310Gargoyle::fn_8030CF84(int warp) {
         m158C = ((GameScene*)lbl_8087F430->m10D8)->fn_803C17FC(mData.m18);
         m1588 = start;
         m1590 = 0.0f;
-        mPos = fn_8030C190(lbl_8087F430->m10D8, start)->mPos;
+        mPos = lbl_8087F430->m10D8->fn_8030C190(start)->mPos;
         m15D0 = 0.0f;
         mMotion.m34C = 1;
         mMotion.mTracks[0].m0C = 1.0f;
@@ -816,7 +801,7 @@ void Em310Gargoyle::fn_8030D0D8() {
     m58C = 8;
     fn_8016E970(3);
     GameScene* table = lbl_8087F430->m10D8;
-    m1594 = fn_8030C190(table, m158C)->mPos;
+    m1594 = table->fn_8030C190(m158C)->mPos;
     m15A0 = mPos;
     m15AC = mPos + GargoyleFront_unk(mRot.y) * 150.0f;
     m15AC.y += 20.0f;

@@ -1,4 +1,8 @@
+#include "game/GameConfig_unk.h"
+#include "game/EnemyManager.h"
 #include "atn/SoundManager.h"
+#include "atn/EffectManager.h"
+#include "atn/ColliManager_unk.h"
 #include "game/GameTask.h"
 #include "gmk/FlamingArrow.h"
 #include "atn/Csv.h"
@@ -19,19 +23,15 @@ extern "C" char lbl_8087D710[2]; // inferred: field separators of the tab CSV
 extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: skill data
 
 // inferred: frame time (class unknown)
-extern "C" void* fn_800F52F8();
-extern "C" float fn_802F0998(void* settings); void* fn_801404F8();
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
+extern "C" GameConfig_unk* fn_800F52F8();
+ColliManager_unk* fn_801404F8();
 extern "C" int fn_801A03F4(atn::ColliBase* obj); // inferred: the hit object is a character (chr/ControlStickByQuark.cpp)
 extern "C" float fn_801A03E8(const atn::Vector3* a, const atn::Vector3* b); // inferred: dot product
 // inferred: effect manager (class unknown)
-struct ArrowEffectMgr_unk;
-extern "C" ArrowEffectMgr_unk* fn_800F7FA0();
-extern "C" void fn_80239DAC(ArrowEffectMgr_unk* mgr, void* owner, int id, int arg); // inferred: stops an effect
-extern "C" void fn_800F7FA8(ArrowEffectMgr_unk* mgr, void* owner, int id);
-extern "C" void fn_8026607C(ArrowEffectMgr_unk* mgr, atn::EfpFile* efp, void* owner, int arg);
-extern "C" void fn_80276AE4(ArrowEffectMgr_unk* mgr, atn::EfpFile* efp, void* model, const atn::Vector3* pos,
+extern "C" atn::EffectManager* fn_800F7FA0();
+extern "C" void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int id);
+extern "C" void fn_8026607C(atn::EffectManager* mgr, atn::EfpFile* efp, void* owner, int arg);
+extern "C" void fn_80276AE4(atn::EffectManager* mgr, atn::EfpFile* efp, void* model, const atn::Vector3* pos,
                             const atn::Vector3* rot, int arg5, int arg6, int arg7, float scale);
 // inferred: sounds
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
@@ -115,7 +115,7 @@ inline CharaTask** ArrowTargets_unk::At_unk(unsigned int i) {
     return &mData[i];
 }
 extern "C" CharaManager<PlayerTask>* fn_8000D9E8(); // inferred: player manager
-extern "C" CharaManager<EnemyTask>* fn_801A03E0();  // inferred: enemy manager
+extern "C" EnemyManager* fn_801A03E0();  // inferred: enemy manager
 extern "C" GameTask* fn_80121F00();
 
 // inferred: sounds of the hit
@@ -232,11 +232,11 @@ void FlamingArrow::vf10() {
     }
     for (unsigned int i = 0; i < 8; i++) {
         if (mArrows[i].mState == 1) {
-            mArrows[i].mVel.y += fn_802F0998(fn_800F52F8());
+            mArrows[i].mVel.y += (fn_800F52F8())->fn_802F0998();
             atn::Vector3 from(mArrows[i].mPos);
             atn::Vector3 to = mArrows[i].mPos + mArrows[i].mVel;
             atn::ColliResult_unk result;
-            if (fn_8004ED34(fn_801404F8(), &result, &from, &to, 0x80000004, 0, 0) != 0) {
+            if ((fn_801404F8())->fn_8004ED34(&result, &from, &to, 0x80000004, 0, 0) != 0) {
                 mArrows[i].mPos = result.m04;
                 mArrows[i].mState = 2;
                 mArrows[i].mModel.fn_80097C08(0, 0, 0, 1, 1, 1.0f, 0.1f);
@@ -253,7 +253,7 @@ void FlamingArrow::vf10() {
                         kind = 0;
                     }
                 }
-                fn_80239DAC(fn_800F7FA0(), &mArrows[i].mModel, 0, 1);
+                (fn_800F7FA0())->fn_80239DAC(&mArrows[i].mModel, 0, 1);
                 fn_800F7FA8(fn_800F7FA0(), &mArrows[i].mModel, 1);
                 fn_8026607C(fn_800F7FA0(), &mEfpBurnout[kind], &mArrows[i].mModel, 1);
                 fn_800F7FA8(fn_800F7FA0(), &mArrows[i].mModel, 2);
@@ -276,7 +276,7 @@ void FlamingArrow::vf10() {
             mArrows[i].mModel.CalcMatrixStack(atn::ModelNodeCallback_unk(0));
             float length = mArrows[i].mModel.fn_80097D7C(0);
             if (mArrows[i].mModel.GetMotionFrame(0) >= length) {
-                fn_80239DAC(fn_800F7FA0(), &mArrows[i].mModel, 1, 1);
+                (fn_800F7FA0())->fn_80239DAC(&mArrows[i].mModel, 1, 1);
                 mArrows[i].mState = 3;
             }
         } else if (mArrows[i].mState == 3) {
@@ -327,7 +327,7 @@ void FlamingArrow::vf10() {
         dir.y = 0.0f;
         float time = dir.Length_unk() / speed;
         float height = mDesc->mPos.y - target.y;
-        float vy = time * (-0.5f * fn_802F0998(fn_800F52F8())) - height / time;
+        float vy = time * (-0.5f * (fn_800F52F8())->fn_802F0998()) - height / time;
         dir.Normalize_unk();
         dir *= speed;
         dir.y = vy;

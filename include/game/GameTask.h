@@ -61,6 +61,8 @@ struct GameTaskTable_unk {
 struct HitInfo_unk; // game/HitInfo_unk.h
 class GameTask : public atn::Task {
 public:
+    GameCamera* fn_80122550() { return &mCamera; } // inferred: weak copy 0x80122550
+    int fn_8052C64C() { return m10D0; } // inferred: weak copy 0x8052C64C
     // inferred: start options of the game task (0x24 bytes; names invented)
     struct Option {
         Option(int type, int map, int sub, int pos, int m10_, int m14_, void (*callback)(void*)) {

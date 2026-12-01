@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "atn/ColliManager_unk.h"
 #include "game/EnemySeaLizerd.h"
 #include "atn/Csv.h"
 #include "std/string.h"
@@ -15,8 +16,6 @@ class BattleTask;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
 extern "C" GameConfig_unk* lbl_8087F0A8;
 
 EnemySeaLizerd::EnemySeaLizerd(atn::Task* parent, EnemyInfo_unk* info)
@@ -137,7 +136,7 @@ void EnemySeaLizerd::fn_80354DA4() {
     atn::Vector3 target(mC58.mC4->mPos);
     target.y += 11.0f;
     atn::ColliResult_unk result;
-    if (fn_8004ED34(lbl_8087EE98, &result, &head, &target, 0x80000006, 0, 0) != 0) {
+    if (lbl_8087EE98->fn_8004ED34(&result, &head, &target, 0x80000006, 0, 0) != 0) {
         m14B8 -= 30;
     } else {
         m58C = 7;
@@ -228,12 +227,12 @@ void EnemySeaLizerd::fn_80355390() {
     m14E4 = mPos;
     m14D8 = GetFrontPos_unk(mC58.mC4);
     from = m14D8;
-    void* colli = lbl_8087EE98;
+    ColliManager_unk* colli = lbl_8087EE98;
     from.y += 5.0f;
     to = m14D8;
     to.y -= 20.0f;
     atn::ColliResult_unk result;
-    if (fn_8004ED34(colli, &result, &from, &to, fn_80179D44() | 0x80000000, 0, 0) != 0) {
+    if (colli->fn_8004ED34(&result, &from, &to, fn_80179D44() | 0x80000000, 0, 0) != 0) {
         m14D8 = result.m04;
     }
     dir.z = m14D8.z - mPos.z;

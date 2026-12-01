@@ -18,6 +18,7 @@ namespace atn {
 // note: private base (the RTTI base list flags it with 0x80000000)
 class PostFxManager : Task {
 public:
+    void fn_804ABF14();
     PostFxManager(Task* parent);
     virtual ~PostFxManager();
     virtual int vf0C();

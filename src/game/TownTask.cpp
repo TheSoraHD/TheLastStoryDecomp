@@ -207,20 +207,16 @@ inline TownPair_unk TownMakePair_unk(const int& key, const TownBlockList_unk& li
     return TownPair_unk(key, list);
 }
 
-extern "C" TownNode_unk* fn_805B80B0(TownTree_unk* tree, const int* key, TownNode_unk** found, bool* left,
-                                     bool* first);
-extern "C" TownNode_unk* fn_805B9838(TownTree_unk* tree, TownNode_unk* parent, bool left, bool first,
-                                     const TownValue_unk* value);
 
 // inferred: map::operator[] of the block trees (names invented)
 inline TownPair_unk& TownTreeAt_unk(TownTree_unk* tree, const int& key, TownNode_unk*& found) {
     bool left;
     bool first;
-    TownNode_unk* parent = fn_805B80B0(tree, &key, &found, &left, &first);
+    TownNode_unk* parent = tree->fn_805B80B0(&key, &found, &left, &first);
     TownPair_unk* pair;
     if (found == 0 || (pair = (TownPair_unk*)&found->mValue, pair->mKey < key)) {
         TownNode_unk* node =
-            fn_805B9838(tree, parent, left, first, (const TownValue_unk*)&TownPair_unk(key, TownBlockList_unk()));
+            tree->fn_805B9838(parent, left, first, (const TownValue_unk*)&TownPair_unk(key, TownBlockList_unk()));
         pair = (TownPair_unk*)&node->mValue;
     }
     return *pair;
@@ -287,11 +283,10 @@ inline T TownClamp_unk(const T& x, const T& lo, const T& hi) {
 
 // inferred: finds where `key` goes in the tree: returns the parent node (or the end node) and sets the last
 // node not greater than the key, the side and whether it is the leftmost position (names invented)
-extern "C" TownNode_unk* fn_805B80B0(TownTree_unk* tree, const int* key, TownNode_unk** found, bool* left,
-                                     bool* first) {
+TownNode_unk* TownTreeBase_unk::fn_805B80B0(const int* key, TownNode_unk** found, bool* left, bool* first) {
     *found = 0;
-    TownNode_unk* parent = (TownNode_unk*)&tree->mRoot;
-    TownNode_unk* node = tree->mRoot;
+    TownNode_unk* parent = (TownNode_unk*)&this->mRoot;
+    TownNode_unk* node = this->mRoot;
     *left = true;
     *first = true;
     while (node != 0) {
@@ -658,12 +653,11 @@ int TownTask::fn_805B96A8(const atn::Vector3* pos) {
 
 // NONMATCHING: 97% - the node gets r26 in the original (created after the parameters)
 // inferred: inserts a new node under `parent` (tree::insert); names invented
-extern "C" TownNode_unk* fn_805B9838(TownTree_unk* tree, TownNode_unk* parent, bool left, bool first,
-                                     const TownValue_unk* value) {
-    if (tree->mSize == 0xFFFFFFFF) {
+TownNode_unk* TownTreeBase_unk::fn_805B9838(TownNode_unk* parent, bool left, bool first, const TownValue_unk* value) {
+    if (this->mSize == 0xFFFFFFFF) {
         __msl_error("tree::insert length error");
     }
-    TownNodeHolder_unk holder(&tree->mRoot, TownAllocNode_unk());
+    TownNodeHolder_unk holder(&this->mRoot, TownAllocNode_unk());
     new (&holder.mNode->mValue) TownValue_unk(*value);
     TownNode_unk* node = holder.Release_unk();
     node->mRight = 0;
@@ -674,10 +668,10 @@ extern "C" TownNode_unk* fn_805B9838(TownTree_unk* tree, TownNode_unk* parent, b
     } else {
         parent->mRight = node;
     }
-    tree->mSize++;
-    std::__red_black_tree_void::balance_insert((std::__tree_node_base_void*)node, (std::__tree_node_base_void*)tree->mRoot);
+    this->mSize++;
+    std::__red_black_tree_void::balance_insert((std::__tree_node_base_void*)node, (std::__tree_node_base_void*)this->mRoot);
     if (first) {
-        tree->mBegin = node;
+        this->mBegin = node;
     }
     return node;
 }
@@ -691,14 +685,14 @@ inline void TownFreeNode_unk(TownNode_unk* node) {
 #define TOWNTREE_ASSERT(x) ((void)(x))
 
 // inferred: frees a subtree (inlined into itself; same code as AudioMap_unk::Destroy of atn/AudioDevice)
-extern "C" void fn_805B99A8(TownTree_unk* tree, TownNode_unk* node) {
+void TownTreeBase_unk::fn_805B99A8(TownNode_unk* node) {
     if (node->mLeft != 0) {
         TOWNTREE_ASSERT(node->mLeft->mParent == node);
-        fn_805B99A8(tree, node->mLeft);
+        fn_805B99A8(node->mLeft);
     }
     if (node->mRight != 0) {
         TOWNTREE_ASSERT(node->mRight->mParent == node);
-        fn_805B99A8(tree, node->mRight);
+        fn_805B99A8(node->mRight);
     }
     delete node;
 }

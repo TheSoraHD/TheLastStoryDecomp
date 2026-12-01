@@ -1,4 +1,6 @@
 #include "game/PlayerManager.h"
+#include "atn/EffectManager.h"
+#include "atn/ColliManager_unk.h"
 #include "game/EnemyJill.h"
 #include "game/GameVoice.h"
 #include "atn/Keyboard.h"
@@ -170,11 +172,7 @@ class EffectManager;
 }
 #include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
-extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 
 // inferred: plays an effect on the model (name invented, as in game/Em002Skelton.cpp)
 inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
@@ -191,7 +189,7 @@ inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 
@@ -202,20 +200,11 @@ extern "C" inline GameTask* fn_80121F00() {
 }
 // inferred: input state of the field (0x80122550) with a byte flag at 0x910 and a value at 0x834 (weak
 // copies 0x8026616C/0x80266174 of game/Em201ZanGurgFinal.cpp); names invented
-extern "C" inline GameCamera* fn_80122550(GameTask* field) {
-    return &field->mCamera;
-}
-extern "C" inline void fn_8026616C(GameCamera* input, CharaTask* value) {
-    input->m834 = value;
-}
 extern "C" inline void fn_80266174(GameCamera* input, int value) {
     input->mTarget.m00 = 0;
     if (value != 0) {
         input->mTarget.m04 = 0;
     }
-}
-extern "C" inline int* fn_8032ECA0(GameCamera* input) {
-    return &input->m46C.mMode;
 }
 extern "C" inline void fn_8032EC94(int* p) {
     *p = 0;
@@ -278,10 +267,10 @@ void EnemyJill::vf10() {
             }
         }
         if (m58C != 9) {
-            GameCamera* input = fn_80122550(fn_80121F00());
+            GameCamera* input = fn_80121F00()->fn_80122550();
             if (m14CC != 0) {
-                fn_8026616C(input, 0);
-                fn_8032EC94(fn_8032ECA0(input));
+                input->fn_8026616C(0);
+                fn_8032EC94(input->fn_8032ECA0());
                 fn_80266174(input, 0);
                 m14CC = 0;
             }
@@ -430,8 +419,6 @@ int EnemyJill::fn_8032F0EC() {
 // inferred: collision world and its ray test (as in game/EnemyTrista.cpp)
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: length
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 
@@ -439,7 +426,7 @@ int EnemyJill::fn_8032F204() {
     if (mC58.mC4 == 0) {
         return 0;
     }
-    void* world;
+    ColliManager_unk* world;
     int result = 0;
     atn::Vector3 d = mC58.mC4->mPos - mPos;
     if (PSVECMag(&d) > 45.0f) {
@@ -448,7 +435,7 @@ int EnemyJill::fn_8032F204() {
         atn::Vector3 to(mC58.mC4->mPos);
         from.y += 10.0f;
         to.y += 10.0f;
-        if (fn_8004ED34(world, 0, &from, &to, fn_80179D44() | 0x80000000, 0, 0) == 0) {
+        if (world->fn_8004ED34(0, &from, &to, fn_80179D44() | 0x80000000, 0, 0) == 0) {
             result = 1;
         }
     }
@@ -460,7 +447,7 @@ int EnemyJill::fn_8032F314() {
     if (mC58.mC4 == 0) {
         return 0;
     }
-    void* world;
+    ColliManager_unk* world;
     unsigned int i;
     int result = 0;
     atn::ColliResult_unk hit;
@@ -483,7 +470,7 @@ int EnemyJill::fn_8032F314() {
             atn::Vector3 dest = mPos + dir * 50.0f;
             from.y += 10.0f;
             dest.y += 10.0f;
-            if (fn_8004ED34(world, &hit, &from, &dest, fn_80179D44() | 0x80000000, 0, 0) == 0) {
+            if (world->fn_8004ED34(&hit, &from, &dest, fn_80179D44() | 0x80000000, 0, 0) == 0) {
                 atn::VecAssign_unk(m14C0, dest);
                 m14C0.y -= 10.0f;
                 result = 1;
@@ -1005,7 +992,7 @@ void EnemyJill::fn_80331898() {
             params->m324 = cur;
         }
     } else {
-        fn_80239DAC(lbl_8087F3C0, this, 1000, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 1000, 1);
         ResetState_unk();
         m58C = 6;
     }
@@ -1061,11 +1048,11 @@ void EnemyJill::fn_803323A0() {
         }
         SetState_unk(17);
         fn_80161570(0x144, 0, 0, -1.0f, -1.0f);
-        fn_80239DAC(lbl_8087F3C0, this, 1000, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 1000, 1);
     } else {
         SetState_unk(17);
         fn_80161570(0x144, 0, 0, -1.0f, -1.0f);
-        fn_80239DAC(lbl_8087F3C0, this, 1000, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 1000, 1);
     }
 }
 

@@ -6,6 +6,7 @@
 
 class NpcManager : public CharaManager<NpcTask> {
 public:
+    NpcTask* fn_8052C990() { return mHead; } // inferred: weak copy 0x8052C990
     NpcManager(atn::Task* parent) : CharaManager<NpcTask>(parent), m58(0) {
         mNpcs[0] = 0;
         mNpcs[1] = 0;

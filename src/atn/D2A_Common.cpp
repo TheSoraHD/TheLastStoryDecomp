@@ -1,4 +1,5 @@
 #include "atn/D2A_Data.h"
+#include "atn/D2A_Common.h"
 #include "math/Vec.h"
 
 // Base class of the elements of a d2anime layout: animated position, color, rotation, blend and
@@ -7,14 +8,9 @@
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 // inferred: key tables (atn/D2A_ParamTable_unk.cpp)
-extern "C" float fn_801F0544(atn::D2A_ParamTable* table, int key);
 extern "C" void fn_801F0364(atn::D2A_IntParamTable* table, int key, int value, int arg);
 extern "C" int fn_801F03AC(atn::D2A_IntParamTable* table, int key);
 // inferred: unregister the animated values from the layout (automatic names)
-extern "C" void fn_801FE89C(atn::D2A_Layout_unk* layout, atn::D2A_Anim_unk<1>* anim);
-extern "C" void fn_801FE91C(atn::D2A_Layout_unk* layout, atn::D2A_Anim_unk<5>* anim);
-extern "C" void fn_801FEA1C(atn::D2A_Layout_unk* layout, atn::D2A_Anim_unk<4>* anim);
-extern "C" void fn_801FEB1C(atn::D2A_Layout_unk* layout, atn::D2A_IntAnim_unk* anim);
 // inferred: evaluates an expression of the element with `x` as argument (atn/ParseTree.cpp)
 extern "C" float fn_800A6BD4(const unsigned char* code, float x);
 
@@ -46,7 +42,7 @@ inline void Add_unk(D2A_Layout_unk* layout, D2A_Anim_unk<1>& anim) {
 template <int N>
 inline void UpdateAnim_unk(D2A_Anim_unk<N>& anim, int frame) {
     for (int i = 0; i < N; i++) {
-        anim.mValues[i] = fn_801F0544(&anim.mTables[i], frame);
+        anim.mValues[i] = anim.mTables[i].fn_801F0544(frame);
     }
 }
 
@@ -99,12 +95,12 @@ D2A_Common::D2A_Common(D2A_Data* owner, unsigned short id)
 
 D2A_Common::~D2A_Common() {
     if (mFC != 0) {
-        fn_801FE91C(&mFC->m10, &mRect);
-        fn_801FEA1C(&mFC->m10, &mColor);
-        fn_801FE89C(&mFC->m10, &mRot);
-        fn_801FEB1C(&mFC->m10, &mBlend);
-        fn_801FEA1C(&mFC->m10, &mShadowColor);
-        fn_801FE89C(&mFC->m10, &mShadowOffset);
+        mFC->m10.fn_801FE91C(&mRect);
+        mFC->m10.fn_801FEA1C(&mColor);
+        mFC->m10.fn_801FE89C(&mRot);
+        mFC->m10.fn_801FEB1C(&mBlend);
+        mFC->m10.fn_801FEA1C(&mShadowColor);
+        mFC->m10.fn_801FE89C(&mShadowOffset);
     }
 }
 
@@ -124,10 +120,10 @@ void D2A_Common::vf14() {}
 } // namespace atn
 
 // inferred: sets the parent element (name kept: called by the loader as extern "C")
-extern "C" void fn_801ED910(atn::D2A_Common* child, atn::D2A_Common* parent) {
-    child->mParent = parent;
+void atn::D2A_Common::fn_801ED910(atn::D2A_Common* parent) {
+    this->mParent = parent;
     if (parent != 0) {
-        child->m0C = parent->mId;
+        this->m0C = parent->mId;
     }
 }
 
@@ -234,7 +230,7 @@ int D2A_Common::fn_801EDC78() {
 
 } // namespace atn
 
-extern "C" void fn_801EDCB8(atn::D2A_Common* element) {}
+void atn::D2A_Common::fn_801EDCB8() {}
 
 namespace atn {
 

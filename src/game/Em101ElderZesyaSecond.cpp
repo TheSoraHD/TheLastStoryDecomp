@@ -1,4 +1,5 @@
 #include "db/CharaIdTable_unk.h"
+#include "atn/ColliManager_unk.h"
 #include "atn/EffectManager.h"
 #include "game/SkillEffectManager.h"
 #include "game/Em101ElderZesyaSecond.h"
@@ -27,18 +28,12 @@ extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
 extern "C" GameTask* lbl_8087F430;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
-extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
 extern "C" int rand();
 extern "C" float PSVECSquareMag(const atn::Vector3* v);
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
 extern "C" int atoi(const char* s);
 extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
@@ -69,7 +64,7 @@ inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // NONMATCHING: 99.74% - r26/r27 of the second std::string, r25/r26 of the strlen of the parameters and of
@@ -174,12 +169,12 @@ inline void PlayEffectM_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Mod
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(mgr, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: plays a colored effect on the model (name invented)
 inline void PlayColorEffect_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, const Color4f_unk& color) {
-    fn_8023A8B4(mgr, efp, model, 0, lbl_807C7030, lbl_807C7030, color, -1, -1, 1, 1.0f);
+    mgr->fn_8023A8B4(efp, model, 0, lbl_807C7030, lbl_807C7030, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: translation of a node matrix (name invented)
@@ -260,7 +255,7 @@ void Em101ElderZesyaSecond::vf10() {
                     m14D4 = 0;
                     m14D8 = 0;
                     m590 = lbl_8087F048->fn_800F8548();
-                    fn_80239DAC(lbl_8087F3C0, this, 1000, 1);
+                    lbl_8087F3C0->fn_80239DAC(this, 1000, 1);
                     m58C = 9;
                     fn_8016E970(3);
                     mMotion.m34C = 1;
@@ -271,7 +266,7 @@ void Em101ElderZesyaSecond::vf10() {
                     m14D4 = 0;
                     m14D8 = 0;
                     m590 = lbl_8087F048->fn_800F8548();
-                    fn_80239DAC(lbl_8087F3C0, this, 1000, 1);
+                    lbl_8087F3C0->fn_80239DAC(this, 1000, 1);
                     m58C = 0;
                     fn_8016E970(3);
                 }
@@ -303,7 +298,7 @@ void Em101ElderZesyaSecond::vf10() {
                 m14D4 = 0;
                 m14D8 = 0;
                 m590 = lbl_8087F048->fn_800F8548();
-                fn_80239DAC(lbl_8087F3C0, this, 1000, 1);
+                lbl_8087F3C0->fn_80239DAC(this, 1000, 1);
                 m58C = 0;
                 fn_8016E970(3);
             }
@@ -326,7 +321,7 @@ void Em101ElderZesyaSecond::vf10() {
                     m14D4 = 0;
                     m14D8 = 0;
                     m590 = lbl_8087F048->fn_800F8548();
-                    fn_80239DAC(lbl_8087F3C0, this, 1000, 1);
+                    lbl_8087F3C0->fn_80239DAC(this, 1000, 1);
                     m58C = 10;
                     fn_8016E970(3);
                     mMotion.m34C = 1;
@@ -438,7 +433,7 @@ void Em101ElderZesyaSecond::vf40(HitMsg_unk* msg) {
             m14D4 = 0;
             m14D8 = 0;
             m590 = lbl_8087F048->fn_800F8548();
-            fn_80239DAC(lbl_8087F3C0, this, 1000, 1);
+            lbl_8087F3C0->fn_80239DAC(this, 1000, 1);
             m1504 = m14B8;
             break;
         }
@@ -511,7 +506,7 @@ void Em101ElderZesyaSecond::fn_8025BD1C() {
             m14D4 = 0;
             m14D8 = 0;
             m590 = lbl_8087F048->fn_800F8548();
-            fn_80239DAC(lbl_8087F3C0, this, 1000, 1);
+            lbl_8087F3C0->fn_80239DAC(this, 1000, 1);
             m58C = 8;
             fn_8016E970(3);
             mMotion.m34C = 1;
@@ -522,7 +517,7 @@ void Em101ElderZesyaSecond::fn_8025BD1C() {
             m14D4 = 0;
             m14D8 = 0;
             m590 = lbl_8087F048->fn_800F8548();
-            fn_80239DAC(lbl_8087F3C0, this, 1000, 1);
+            lbl_8087F3C0->fn_80239DAC(this, 1000, 1);
             m58C = 0;
             fn_8016E970(3);
             if (m14CC != 0) {
@@ -532,7 +527,7 @@ void Em101ElderZesyaSecond::fn_8025BD1C() {
                 fn_801603CC(false, 1.0f);
             }
         }
-        fn_80239DAC(lbl_8087F3C0, this, 0, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 0, 1);
     }
 }
 
@@ -540,12 +535,12 @@ void Em101ElderZesyaSecond::fn_8025BF58() {
     m638 = fn_80219E6C(m14FC[m14E0]);
     float frame = mMotion.mTracks[0].m08;
     if (frame >= mMotion.fn_80097D7C(0)) {
-        fn_80239DAC(lbl_8087F3C0, this, 1000, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 1000, 1);
         mFB8 = 0.0f;
         m14D4 = 0;
         m14D8 = 0;
         m590 = lbl_8087F048->fn_800F8548();
-        fn_80239DAC(lbl_8087F3C0, this, 1000, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 1000, 1);
         m58C = 0;
         fn_8016E970(3);
         fn_80178208(new ((MemoryTag)0, "", "", 0) chr::ControlMagicEnd(this));
@@ -556,12 +551,12 @@ void Em101ElderZesyaSecond::fn_8025BF58() {
         atn::Vector3 from = m14E4 + atn::Vector3(0.0f, 1.0f, 0.0f);
         atn::Vector3 to = m14E4 + atn::Vector3(0.0f, -100.0f, 0.0f);
         atn::ColliResult_unk result;
-        if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, 0x80000000, 0, 0) != 0) {
+        if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0) != 0) {
             m14E4 = result.m10;
         }
         m14E4 += atn::Vector3(0.0f, 0.0f, 1.0f);
         fn_80232B7C(this, 1000);
-        fn_8023A8B4(lbl_8087F3C0, &m153C, 0, 0, m14E4, mRot, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
+        lbl_8087F3C0->fn_8023A8B4(&m153C, 0, 0, m14E4, mRot, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
         fn_800C31F4("SE_SP016_001_2", 0, -1, 1.0f);
     } else if ((float)__fabs(mMotion.mTracks[0].m08 - 62.0f) < 1.1920929e-7f) {
         wchar_t text[256];
@@ -576,7 +571,7 @@ void Em101ElderZesyaSecond::fn_8025C29C(int kind) {
     m14D4 = 0;
     m14D8 = 0;
     m590 = lbl_8087F048->fn_800F8548();
-    fn_80239DAC(lbl_8087F3C0, this, 1000, 1);
+    lbl_8087F3C0->fn_80239DAC(this, 1000, 1);
     m58C = 7;
     fn_8016E970(6);
     m560 = 29;
@@ -600,7 +595,7 @@ void Em101ElderZesyaSecond::fn_8025C460() {
     m14D4 = 0;
     m14D8 = 0;
     m590 = lbl_8087F048->fn_800F8548();
-    fn_80239DAC(lbl_8087F3C0, this, 1000, 1);
+    lbl_8087F3C0->fn_80239DAC(this, 1000, 1);
     m58C = 11;
     fn_8016E970(3);
     mMotion.m34C = 1;
@@ -611,7 +606,7 @@ void Em101ElderZesyaSecond::fn_8025C460() {
     atn::ColliResult_unk result;
     mPos = m1508;
     atn::Vector3 to = atn::Vector3(0.0f, -100.0f, 0.0f) + m1508;
-    if (fn_8004ED34(lbl_8087EE98, &result, &m1508, &to, 0x80000000, &mColli, 0) != 0) {
+    if (lbl_8087EE98->fn_8004ED34(&result, &m1508, &to, 0x80000000, &mColli, 0) != 0) {
         mPos = result.m10;
     }
     mRot.y = m1514;
@@ -621,8 +616,8 @@ void Em101ElderZesyaSecond::fn_8025C460() {
 
 void Em101ElderZesyaSecond::fn_8025C624() {
     m1554 = 0;
-    fn_80239DAC(lbl_8087F3C0, this, 1001, 0);
-    fn_80239DAC(lbl_8087F3C0, this, 1002, 0);
+    lbl_8087F3C0->fn_80239DAC(this, 1001, 0);
+    lbl_8087F3C0->fn_80239DAC(this, 1002, 0);
     fn_80232B7C(0, 0);
     PlayEffect_unk(&m1574, &mMotion);
     fn_800C344C(sSounds_unk[1], &mPos, 0, -1, 1.0f);

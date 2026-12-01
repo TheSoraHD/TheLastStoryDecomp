@@ -257,8 +257,13 @@ struct PlayerConfig_unk {
     int m330;
 };
 
+struct HateConfig_unk; // inferred: view of the hate parameters (game/BattleTask.cpp)
 class GameConfig_unk {
 public:
+    // inferred: gravity per frame (weak copy 0x802F0998; inline in gmk/Cannonball.cpp and game/Em306GurgBeast.cpp,
+    // FlamingArrow calls it out of line)
+    float fn_802F0998() const;
+    HateConfig_unk* fn_800F8098() { return (HateConfig_unk*)&mTargetedNumDefault; } // inferred: weak copy 0x800F8098
     PlayerConfig_unk* fn_801231B0();
     static void fn_80185AD4(); // inferred: creates the instance
     GameConfig_unk();

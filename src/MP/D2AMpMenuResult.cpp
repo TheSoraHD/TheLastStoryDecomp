@@ -1,4 +1,6 @@
 #include "MP/D2AMpMenu_unk.h"
+#include "atn/D2A_Task.h"
+#include "atn/D2A_Data.h"
 #include "MP/D2AMpMenu.h"
 #include "MP/D2AMpMenuCockpit.h"
 #include "MP/D2AMpMenuResult.h"
@@ -14,15 +16,6 @@
 
 
 extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
-extern "C" PPPlayer_unk* fn_804EB870(MP::Manager2* s); // inferred: local player
-extern "C" int fn_804EB480(MP::Manager2* s, PPPlayer_unk* player);
-extern "C" int fn_804EB400(MP::Manager2* s, CharaTask* chara);
-extern "C" int fn_804E4D70(MP::Manager2* s, PPPlayer_unk* player);
-extern "C" int fn_804E4B44(MP::Manager2* s, PPPlayer_unk* player); // inferred: rank
-extern "C" int fn_804E4C34(MP::Manager2* s);
-extern "C" int fn_804DD280(MP::Manager2* s, int arg);
-extern "C" void fn_804DA3F4(MP::Manager2* s);
-extern "C" const wchar_t* fn_804FA88C(MP::Manager2* s, int value); // inferred: rank name
 
 #include "db/CharaIdTable_unk.h"
 
@@ -129,7 +122,7 @@ void D2AMpMenuResult::fn_804C5E1C() {
 // (tried the text as local/argument and the SetText2-5 helper forms)
 void D2AMpMenuResult::fn_804C5E9C(int state) {
     if (mE4 != state && state >= 0) {
-        fn_804EB870(lbl_8087F610);
+        lbl_8087F610->fn_804EB870();
         mEC = 0;
         mE8 = mE4;
         mE4 = state;
@@ -146,9 +139,9 @@ void D2AMpMenuResult::fn_804C5E9C(int state) {
         case 2:
             mF0 = lbl_8087F610->m2B80.m04;
             Play_unk(m6C[mF0], 0, 1.0f);
-            if ((mF0 == 0 || mF0 == 1 || mF0 == 3) && lbl_8087F430 != 0 && fn_804EB870(lbl_8087F610) != 0 &&
-                fn_804EB870(lbl_8087F610)->mRef.mChara != 0) {
-                CharaTask* chara = fn_804EB870(lbl_8087F610)->mRef.mChara;
+            if ((mF0 == 0 || mF0 == 1 || mF0 == 3) && lbl_8087F430 != 0 && lbl_8087F610->fn_804EB870() != 0 &&
+                lbl_8087F610->fn_804EB870()->mRef.mChara != 0) {
+                CharaTask* chara = lbl_8087F610->fn_804EB870()->mRef.mChara;
                 chara->m54C |= 0x10;
                 chara->fn_800D246C(1);
                 lbl_8087F430->fn_803729B4(chara);
@@ -187,7 +180,7 @@ void D2AMpMenuResult::fn_804C5E9C(int state) {
             SetTaskText_unk(mC0, "string0003(1)", text);
             if (lbl_8087F610->m2B80.m6AF4 > 0) {
                 fn_800C31F4("SE_UI001_011", 0, -1, 1.0f);
-                fn_804DA3F4(lbl_8087F610);
+                lbl_8087F610->fn_804DA3F4();
             } else {
                 fn_800C31F4("SE_UI001_010", 0, -1, 1.0f);
             }
@@ -279,7 +272,7 @@ void D2AMpMenuResult::fn_804C6888(int) {
 // states 5-7 (tried the index declared first, a task local, the direct call)
 void D2AMpMenuResult::vf10() {
     if (m19C != 0 && lbl_8087F430 != 0 && lbl_8087F430->m54E4 != 10) {
-        CharaTask* chara = fn_804EB870(lbl_8087F610)->mRef.mChara;
+        CharaTask* chara = lbl_8087F610->fn_804EB870()->mRef.mChara;
         chara->m54C &= ~0x10;
         chara->fn_800D246C(0);
         m19C = 0;
@@ -317,7 +310,7 @@ void D2AMpMenuResult::vf10() {
         for (int i = 0; i < 8; i++) {
             sprintf(name, "ranking_list%02d", i + 1);
             rect = GetPaneRect_unk(m50, name);
-            fn_801F4728(m80[i], "pos0030(1)(1)(1)", &rect);
+            (m80[i])->fn_801F4728("pos0030(1)(1)(1)", &rect);
         }
         break;
     }
@@ -328,7 +321,7 @@ void D2AMpMenuResult::vf10() {
         for (int i = 0; i < 8; i++) {
             sprintf(name, "ranking_list%02d", i + 1);
             rect = GetPaneRect_unk(m50, name);
-            fn_801F4728(m80[i], "pos0030(1)(1)(1)", &rect);
+            (m80[i])->fn_801F4728("pos0030(1)(1)(1)", &rect);
         }
         break;
     }
@@ -339,10 +332,10 @@ void D2AMpMenuResult::vf10() {
         for (int i = 0; i < 8; i++) {
             sprintf(name, "ranking_list%02d", i + 1);
             rect = GetPaneRect_unk(m54, name);
-            fn_801F4728(mA0[i], "pos0030(1)(1)(1)", &rect);
+            (mA0[i])->fn_801F4728("pos0030(1)(1)(1)", &rect);
         }
         rect = GetPaneRect_unk(m54, "item_null");
-        fn_801F4728(mC4, "pos0026(1)", &rect);
+        mC4->fn_801F4728("pos0026(1)", &rect);
         break;
     }
     case 8:
@@ -399,7 +392,7 @@ void D2AMpMenuResult::vf14() {
             Show_unk(m80[i]);
         }
         SetPaneText_unk(&m50->mData.m10, "string0028(1)", L"");
-        PPPlayer_unk* player = fn_804EB870(lbl_8087F610);
+        PPPlayer_unk* player = lbl_8087F610->fn_804EB870();
         const wchar_t* result;
         if (mF0 == 0) {
             result = lbl_8087F86C->Get_unk(0x132);
@@ -479,7 +472,7 @@ void D2AMpMenuResult::fn_804C7408() {
     } else {
         rect = GetPaneRect_unk(m48, "profile_null01");
     }
-    fn_801F4728(m5C[0], "pos0001(1)(1)(1)", &rect);
+    (m5C[0])->fn_801F4728("pos0001(1)(1)(1)", &rect);
     rect = GetPaneRect_unk(m5C[0], "rank_null");
     rect.z = -1.0f;
     D2AMpMenuRankMark::sInstance->fn_804B49C0(rect, 0);
@@ -499,7 +492,7 @@ void D2AMpMenuResult::fn_804C76EC() {
     wchar_t text[0x100] = {0};
     MpRect_unk unused1;
     MpPoint_unk unused2[4];
-    PPPlayer_unk* local = fn_804EB870(lbl_8087F610);
+    PPPlayer_unk* local = lbl_8087F610->fn_804EB870();
     PPResult_unk* result = &lbl_8087F610->m2B80;
     unsigned int n = 0;
     for (int i = 0; i < (int)result->m08.mSize; i++) {
@@ -507,14 +500,14 @@ void D2AMpMenuResult::fn_804C76EC() {
         if (local->mAid != player->mAid || local->mFlags.m22 != player->mFlags.m22 || player->mFlags.mActive != 1) {
             continue;
         }
-        int id1 = fn_804DD280(lbl_8087F610, 1);
-        int id2 = fn_804DD280(lbl_8087F610, 2);
+        int id1 = lbl_8087F610->fn_804DD280(1);
+        int id2 = lbl_8087F610->fn_804DD280(2);
         if (id1 == player->mB0 || id2 == player->mB0) {
             continue;
         }
         atn::net::NetPlayerInfo_unk* slot = &lbl_8087F610->m358[player->mAid];
         CharaIdEntry_unk* chara = fn_8020924C(player->mB0 + 700000);
-        int gain = fn_804E4D70(lbl_8087F610, player);
+        int gain = lbl_8087F610->fn_804E4D70(player);
         int exp;
         if (player->mFlags.m30) {
             exp = result->m6B00;
@@ -527,20 +520,20 @@ void D2AMpMenuResult::fn_804C76EC() {
             exp = max;
             gain -= over;
         }
-        if (fn_804EB400(lbl_8087F610, player->mRef.mChara) != 0) {
+        if (lbl_8087F610->fn_804EB400(player->mRef.mChara) != 0) {
             exp = 0;
             gain = 0;
         }
         mF8[n] = 1;
         const wchar_t* str;
-        if (fn_804EB480(lbl_8087F610, player) == 0) {
+        if (lbl_8087F610->fn_804EB480(player) == 0) {
             str = slot->mName;
         } else {
             str = lbl_8087F86C->Get_unk(0x130);
         }
         SetPaneText_unk(&m5C[n]->mData.m10, "string0027(2)", str);
-        if (fn_804EB480(lbl_8087F610, player) == 0) {
-            str = fn_804FA88C(lbl_8087F610, exp - gain);
+        if (lbl_8087F610->fn_804EB480(player) == 0) {
+            str = lbl_8087F610->fn_804FA88C(exp - gain);
         } else {
             str = L"";
         }
@@ -553,7 +546,7 @@ void D2AMpMenuResult::fn_804C76EC() {
         m5C[n]->SetNumber_unk("string0017(1)", player->mE0, 0);
         m5C[n]->SetNumber_unk("string0018(1)", player->mE4, 0);
         fn_800DD3FC(text, L"%d\0", exp);
-        SetPaneText_unk(&m5C[n]->mData.m10, "string0020(1)", fn_804EB480(lbl_8087F610, player) != 0 ? L"" : text);
+        SetPaneText_unk(&m5C[n]->mData.m10, "string0020(1)", lbl_8087F610->fn_804EB480(player) != 0 ? L"" : text);
         int prev = exp - gain;
         D2AMpMenuRankMark::sInstance->fn_804B47E0(prev, n);
         mCC[n] = prev;
@@ -578,12 +571,12 @@ void D2AMpMenuResult::fn_804C7C34(int value, int, int) {
     TextTable_unk* table = lbl_8087F1E4;
     MP::Manager2* session = lbl_8087F610;
     const wchar_t* format = table->Get_unk(0x37B);
-    fn_800DD3FC(text, format, fn_804FA88C(session, value));
+    fn_800DD3FC(text, format, session->fn_804FA88C(value));
     SetPaneText_unk(&mC8->mData.m10, "check_msg", text);
     const wchar_t* str = lbl_8087F86C->Get_unk(0x12F);
     const char* pane = "string0002(1)";
-    void* layout = &mC8->mData.m10;
-    fn_801FEE08(layout, fn_800DC6B4(pane), str);
+    atn::D2A_Layout_unk* layout = &mC8->mData.m10;
+    layout->fn_801FEE08(fn_800DC6B4(pane), str);
 }
 
 // NONMATCHING: 92.86% - same register/addressing differences as fn_804C76EC
@@ -599,7 +592,7 @@ void D2AMpMenuResult::fn_804C7D7C() {
         PPPlayer_unk* player = &result->m08.mData[i];
         if (player->mFlags.mActive == 1) {
             atn::net::NetPlayerInfo_unk* slot = &lbl_8087F610->m358[player->mAid];
-            int gain = fn_804E4D70(lbl_8087F610, player);
+            int gain = lbl_8087F610->fn_804E4D70(player);
             int exp;
             if (player->mFlags.m30) {
                 exp = result->m6B00;
@@ -612,26 +605,26 @@ void D2AMpMenuResult::fn_804C7D7C() {
                 exp = max;
                 gain -= over;
             }
-            if (fn_804EB400(lbl_8087F610, player->mRef.mChara) != 0) {
+            if (lbl_8087F610->fn_804EB400(player->mRef.mChara) != 0) {
                 exp = 0;
                 gain = 0;
             }
             if (player != 0) {
-                int rank = fn_804E4B44(lbl_8087F610, player);
-                if (lbl_8087F610->mMode == 2 || fn_804E4C34(lbl_8087F610) == 0) {
+                int rank = lbl_8087F610->fn_804E4B44(player);
+                if (lbl_8087F610->mMode == 2 || lbl_8087F610->fn_804E4C34() == 0) {
                     SetPaneText_unk(&m80[i]->mData.m10, "string0006(1)", L"");
                 } else {
                     m80[i]->SetNumber_unk("string0006(1)", rank + 1, 0);
                 }
                 const wchar_t* str;
-                if (fn_804EB480(lbl_8087F610, player) == 0) {
+                if (lbl_8087F610->fn_804EB480(player) == 0) {
                     str = slot->mName;
                 } else {
                     str = lbl_8087F86C->Get_unk(0x130);
                 }
                 SetPaneText_unk(&m80[i]->mData.m10, "string0028(1)(1)", str);
-                if (fn_804EB480(lbl_8087F610, player) == 0) {
-                    str = fn_804FA88C(lbl_8087F610, exp - gain);
+                if (lbl_8087F610->fn_804EB480(player) == 0) {
+                    str = lbl_8087F610->fn_804FA88C(exp - gain);
                 } else {
                     str = L"";
                 }
@@ -651,7 +644,7 @@ void D2AMpMenuResult::fn_804C7D7C() {
                 }
                 sprintf(name, "ranking_list%02d", i + 1);
                 rect = GetPaneRect_unk(m50, name);
-                fn_801F4728(m80[i], "pos0030(1)(1)(1)", &rect);
+                (m80[i])->fn_801F4728("pos0030(1)(1)(1)", &rect);
             }
         } else {
             SetPaneText_unk(&m80[i]->mData.m10, "string0006(1)", L"");
@@ -680,7 +673,7 @@ void D2AMpMenuResult::fn_804C822C() {
         Stop_unk(mA0[i]);
     }
     rect = GetPaneRect_unk(m54, "item_null");
-    fn_801F4728(mC4, "pos0026(1)", &rect);
+    mC4->fn_801F4728("pos0026(1)", &rect);
     const wchar_t* str = lbl_8087F86C->Get_unk(0x135);
     SetPaneText_unk(&mC4->mData.m10, "string0013(1)", str);
     for (int i = 0; i < (int)result->m08.mSize; i++) {
@@ -692,20 +685,20 @@ void D2AMpMenuResult::fn_804C822C() {
                 if (player->mFlags.m30 == 1) {
                     item = result->m6AF4;
                 }
-                int rank = fn_804E4B44(lbl_8087F610, player);
-                if (lbl_8087F610->mMode == 2 || fn_804E4C34(lbl_8087F610) == 0) {
+                int rank = lbl_8087F610->fn_804E4B44(player);
+                if (lbl_8087F610->mMode == 2 || lbl_8087F610->fn_804E4C34() == 0) {
                     SetPaneText_unk(&mA0[i]->mData.m10, "string0006(1)", L"");
                 } else {
                     mA0[i]->SetNumber_unk("string0006(1)", rank + 1, 0);
                 }
-                if (fn_804EB480(lbl_8087F610, player) == 0) {
+                if (lbl_8087F610->fn_804EB480(player) == 0) {
                     str = slot->mName;
                 } else {
                     str = lbl_8087F86C->Get_unk(0x130);
                 }
                 SetPaneText_unk(&mA0[i]->mData.m10, "string0028(1)(1)", str);
                 mA0[i]->SetText_unk("string0029(1)", (int)"");
-                if (fn_804EB480(lbl_8087F610, player) == 0 && item > 0) {
+                if (lbl_8087F610->fn_804EB480(player) == 0 && item > 0) {
                     ItemParamEntry_unk* data = fn_80211480(item);
                     int icon = (Inventory::instance_)->fn_80444BE8(data);
                     if (data != 0) {
@@ -726,7 +719,7 @@ void D2AMpMenuResult::fn_804C822C() {
                 }
                 sprintf(name, "ranking_list%02d", i + 1);
                 rect = GetPaneRect_unk(m54, name);
-                fn_801F4728(mA0[i], "pos0030(1)(1)(1)", &rect);
+                (mA0[i])->fn_801F4728("pos0030(1)(1)(1)", &rect);
             }
         } else {
             SetPaneText_unk(&mA0[i]->mData.m10, "string0006(1)", L"");

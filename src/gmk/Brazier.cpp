@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "atn/ColliManager_unk.h"
 #include "atn/Camera_unk.h"
 #include "MP/Manager2.h"
 #include "gmk/Brazier.h"
@@ -27,21 +28,13 @@ extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 
 #include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
-extern "C" void fn_80232B7C(void* owner, int arg);
+extern "C" void fn_80232B7C(const void* owner, int group);
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int arg); // inferred: stops the sound
 extern "C" void fn_800CB6E4(atn::SoundRef* sound, const atn::Vector3* pos); // inferred: moves the sound
 // inferred: collision world (lbl_8087EE98)
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" int fn_8004D314(void* world, void* arg, const atn::Vector3* pos, const atn::Vector3* dir, unsigned int mask,
-                           void* arg5, int arg6, float radius); // inferred: sphere test
-extern "C" int fn_8004D388(void* world, atn::ColliResult_unk* result, CharaTask::Sphere_unk* sphere, atn::Vector3* move,
-                           unsigned int mask, void* ignore, int arg, float); // inferred: sweep test (last: radius)
 extern "C" GameConfig_unk* lbl_8087F0A8;
 // inferred: the field task (lbl_8087F430); the frustum of its camera tests the spawn points
 extern "C" GameTask* lbl_8087F430;
@@ -92,7 +85,7 @@ inline void PlayEfp_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* 
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(mgr, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 // inferred: the position is too near the character (name invented)
 inline bool IsNear_unk(const atn::Vector3& pos, const CharaTask* chara, float r) {
@@ -142,10 +135,10 @@ inline int Brazier::IsBlocked_unk() {
     dir.y = 0.0f;
     atn::Vector3 pos = m6C + dir * mRadius;
     pos.y += mRadius;
-    if (fn_8004D314(lbl_8087EE98, 0, &pos, &lbl_807C7030, 0x80000000, 0, 0, 0.5f * mRadius) != 0) {
+    if (lbl_8087EE98->fn_8004D314(0, &pos, &lbl_807C7030, 0x80000000, 0, 0, 0.5f * mRadius) != 0) {
         return 1;
     }
-    if (fn_8004D314(lbl_8087EE98, 0, &m6C, &lbl_807C7030, 0x40000000, 0, 0, 2.5f * mRadius) != 0) {
+    if (lbl_8087EE98->fn_8004D314(0, &m6C, &lbl_807C7030, 0x40000000, 0, 0, 2.5f * mRadius) != 0) {
         return 1;
     }
     return 0;
@@ -160,7 +153,7 @@ void Brazier::vf10() {
         if (mEnabled != mDesc->m7C) {
             if (mEnabled != 0) {
                 mColli.mFlags &= ~1;
-                fn_80239DAC(lbl_8087F3C0, this, 1, 0);
+                lbl_8087F3C0->fn_80239DAC(this, 1, 0);
             } else {
                 Start();
             }
@@ -321,7 +314,7 @@ int Brazier::vf40(GimmickMsg_unk* msg) {
         mColli.SetMtx_unk(*(atn::Matrix3x4*)mModel.mMtx.m);
         mColli.mFlags |= 1;
         lbl_8087F3C0->mSystem.mLayer = 1;
-        fn_80239DAC(lbl_8087F3C0, this, 1, 0);
+        lbl_8087F3C0->fn_80239DAC(this, 1, 0);
         fn_80232B7C(this, 1);
         PlayEfp_unk(lbl_8087F3C0, &mEfp, &mModel);
         lbl_8087F3C0->mSystem.mLayer = 0;
@@ -344,7 +337,7 @@ int Brazier::vf40(GimmickMsg_unk* msg) {
             mModel.fn_80097C08(0, 1, 1, 0, 1, 0.0f, 0.1f);
         }
         mColli.mFlags &= ~1;
-        fn_80239DAC(lbl_8087F3C0, this, 1, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 1, 1);
         fn_80232B7C(this, 1);
         PlayEfp_unk(lbl_8087F3C0, &mEfpRoll, &mModel);
         mSound = fn_800C344C(sSe[0], &m6C, 0, -1, 1.0f);
@@ -352,7 +345,7 @@ int Brazier::vf40(GimmickMsg_unk* msg) {
     case 5: {
         mModelCrush.fn_80097C08(0, 2, 0, 0, 1, 0.0f, 0.1f);
         mModelCrush.mTracks[0].m0C = 1.0f;
-        fn_80239DAC(lbl_8087F3C0, this, 1, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 1, 1);
         fn_80232B7C(this, 1);
         PlayEfp_unk(lbl_8087F3C0, &mEfpCrush, &mModelCrush);
         fn_800CB5C8(&mSound, 0, 0);
@@ -409,7 +402,7 @@ void Brazier::fn_80407D24() {
     sphere.mCenter = m6C;
     sphere.mCenter.y += mRadius;
     sphere.mRadius = mRadius;
-    if (fn_8004D388(lbl_8087EE98, &res, &sphere, &mDir, 0, 0, 0, sphere.mRadius) != 0) {
+    if (lbl_8087EE98->fn_8004D388(&res, &sphere.mCenter, &mDir, 0, 0, 0, sphere.mRadius) != 0) {
         mDir.y = 0.0f;
     } else {
         mDir.y += -98.1f / (float)(lbl_8087F0A8->m030 * lbl_8087F0A8->m030);

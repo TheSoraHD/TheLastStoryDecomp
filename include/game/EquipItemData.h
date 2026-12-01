@@ -11,6 +11,7 @@
 // (__vt__13EquipItemData, 0x80789E98).
 class EquipItemData {
 public:
+    void fn_80339F14(int flag) { mFlags.mFlag = flag; } // inferred: weak copy 0x80339F14
     EquipItemData(atn::CsvTab* csv); // 0x80363284
     int fn_8036354C();                // inferred: loads the data, nonzero until done
     void fn_803635E8();               // inferred: reads the "chr" file (model and motions)

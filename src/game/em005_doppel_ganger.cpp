@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "atn/ColliManager_unk.h"
 #include "game/Em005DoppelGanger.h"
 #include "game/GameTask.h"
 #include "game/CharaManager.h"
@@ -31,12 +32,8 @@ extern "C" int rand();
 extern "C" GameTask* lbl_8087F430;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
-extern "C" void fn_8023A02C(atn::EffectManager* mgr, void* owner, int arg2, int arg3);
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 
 // inferred: plays an effect on the model (locals in the order of game/Em305Vampire.cpp)
@@ -54,7 +51,7 @@ inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: same as PlayEffect_unk with the locals in the order of game/Em003LesserDaemon.cpp
@@ -72,7 +69,7 @@ inline void PlayEffectB_unk(atn::EfpFile* efp, atn::Model* model) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 inline void PlayEffectM_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
@@ -89,7 +86,7 @@ inline void PlayEffectM_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Mod
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(mgr, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 #include "chr/ControlAttackBase.h" // inferred: the running controls (guard counter 10, attack setup 12)
@@ -109,17 +106,12 @@ inline void ClearDoppel_unk(Em005DoppelGanger* self) {
 }
 
 // inferred: field events and the doppelganger helpers called by vf10 (classes unknown)
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
 extern "C" SkillEffectManager* lbl_8087F9E8;
 extern "C" atn::EfpFile* fn_800EFC64(int id); // inferred: effect of a skill (game/BattleEfp_unk.cpp)
 extern "C" GameConfig_unk* lbl_8087F0A8;
 
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
-extern "C" int fn_8004D388(void* world, atn::ColliResult_unk* result, const atn::Vector3* center, const atn::Vector3* move,
-                           unsigned int mask, void* ignore, int arg, float radius); // inferred: sweep test
 
 // NONMATCHING: 99.6% - r26/r27 of the second std::string and r25/r26 of the strlen of the parameters (same
 // as Em101ElderZesya / Em201ZanGurg)
@@ -364,13 +356,13 @@ void Em005DoppelGanger::vf10() {
         }
         if (m1540 == 0) {
             m1544 = 0;
-            fn_80239DAC(lbl_8087F3C0, &m1530, 0, 1);
+            lbl_8087F3C0->fn_80239DAC(&m1530, 0, 1);
         }
     }
     if (m154C != 0 && wasTrapped == 0) {
         lbl_8087F9E8->fn_8059C8E8(m14FC); // inferred: traps the character
-        fn_8023A02C(lbl_8087F3C0, m14FC, 11, 16);
-        fn_8023A02C(lbl_8087F3C0, m14FC, 11, 8);
+        lbl_8087F3C0->fn_8023A02C(m14FC, 11, 16);
+        lbl_8087F3C0->fn_8023A02C(m14FC, 11, 8);
     } else if (m154C == 0 && wasTrapped != 0) {
         lbl_8087F9E8->fn_8059C98C(m14FC); // inferred: frees the character
     }
@@ -395,7 +387,7 @@ void Em005DoppelGanger::vf10() {
                 if (b->m10.z > sOffsetB_unk.z) {
                     atn::EfpFile* efp = fn_800EFC64(b->m04->mB0);
                     if (efp != 0) {
-                        fn_80239DAC(lbl_8087F3C0, &m1530, 0, 1);
+                        lbl_8087F3C0->fn_80239DAC(&m1530, 0, 1);
                         m1540 = 180;
                         m153C = 0.8f * (b->m5C * b->m28);
                         m1530 = b->m10;
@@ -416,10 +408,9 @@ void Em005DoppelGanger::vf10() {
                         }
                         fn_80232B7C(&m1530, 0);
                         float scale = m153C / 15.0f;
-                        fn_8023A8B4(lbl_8087F3C0, efp, 0, 0, m1530, chr::lbl_807C7030,
-                                    Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, scale);
-                        fn_8023A02C(lbl_8087F3C0, &m1530, 0, 16);
-                        fn_8023A02C(lbl_8087F3C0, &m1530, 0, 8);
+                        lbl_8087F3C0->fn_8023A8B4(efp, 0, 0, m1530, chr::lbl_807C7030, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, scale);
+                        lbl_8087F3C0->fn_8023A02C(&m1530, 0, 16);
+                        lbl_8087F3C0->fn_8023A02C(&m1530, 0, 8);
                         if (lbl_8087F430->fn_80370A78(0xE6) == 0) {
                             lbl_8087F430->fn_80370AE4(0xE6, 1);
                         }
@@ -429,7 +420,7 @@ void Em005DoppelGanger::vf10() {
             }
         }
     } else if (m14BC == 1) {
-        fn_80239DAC(lbl_8087F3C0, &m1530, 0, 0);
+        lbl_8087F3C0->fn_80239DAC(&m1530, 0, 0);
         lbl_8087F430->fn_80370320(0x389, 0, 0);
         CopyRobotTask* robot = m14FC;
         m1540 = 0;
@@ -820,8 +811,8 @@ void Em005DoppelGanger::fn_80252E6C() {
             if (m14FC != 0) {
                 fn_80232B7C(this, 100);
                 PlayEffectB_unk(&m14E0, &m14FC->mMotion);
-                fn_8023A02C(lbl_8087F3C0, this, 100, 16);
-                fn_8023A02C(lbl_8087F3C0, this, 100, 8);
+                lbl_8087F3C0->fn_8023A02C(this, 100, 16);
+                lbl_8087F3C0->fn_8023A02C(this, 100, 8);
             }
             return;
         }
@@ -1040,23 +1031,22 @@ int ControlCall::vf0C() {
                 from.y += 10.0f;
                 to.y += 10.0f;
                 atn::ColliResult_unk res;
-                void* colli = lbl_8087EE98;
-                if (fn_8004ED34(colli, &res, &from, &to, e->fn_80179D44() | 0x80000000, 0, 0) != 0) {
+                ColliManager_unk* colli = lbl_8087EE98;
+                if (colli->fn_8004ED34(&res, &from, &to, e->fn_80179D44() | 0x80000000, 0, 0) != 0) {
                     st.m0C = res.m04;
                 }
                 from = st.m0C;
                 to = st.m0C;
                 from.y += 10.0f;
                 to.y -= 10.0f;
-                void* colli2 = lbl_8087EE98;
-                if (fn_8004ED34(colli2, &res, &from, &to, e->fn_80179D44() | 0x80000000, 0, 0) != 0) {
+                ColliManager_unk* colli2 = lbl_8087EE98;
+                if (colli2->fn_8004ED34(&res, &from, &to, e->fn_80179D44() | 0x80000000, 0, 0) != 0) {
                     st.m0C = res.m04;
                 }
                 from = st.m0C;
                 from.y += 5.0f;
-                void* world = lbl_8087EE98;
-                if (fn_8004D388(world, &res, &from, &atn::Vector3(0.0f, 0.0f, 0.0f), e->fn_80179D44() | 0x80000000, 0,
-                                0, 5.0f) != 0) {
+                ColliManager_unk* world = lbl_8087EE98;
+                if (world->fn_8004D388(&res, &from, &atn::Vector3(0.0f, 0.0f, 0.0f), e->fn_80179D44() | 0x80000000, 0, 0, 5.0f) != 0) {
                     st.m0C = res.m10;
                     st.m0C.y -= 5.0f;
                 }

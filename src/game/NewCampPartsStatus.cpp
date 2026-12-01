@@ -1,4 +1,5 @@
 #include "db/CharaIdTable_unk.h"
+#include "atn/D2A_Data.h"
 #include "game/NewCampPartsStatus.h"
 #include "game/GameTask.h"
 #include "game/NewCampTask.h"
@@ -19,8 +20,6 @@
 
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" int strcmp(const char* a, const char* b);
-extern "C" void fn_801FEE08(void* layout, unsigned int hash, const wchar_t* text); // inferred: sets a text
-extern "C" void fn_801FECE0(void* layout, unsigned int hash, float value);
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 extern "C" const wchar_t* fn_80116FC0(int a, int id); // inferred: message text
 extern "C" atn::SoundRef fn_80117228(int id);        // inferred: plays a system sound effect
@@ -42,9 +41,8 @@ inline atn::D2A_Task* GetD2A_unk(atn::D3Anime* anime) {
     return (atn::D2A_Task*)anime->GetTask();
 }
 // inferred: functions on the d2anime task of a page (names unknown)
-extern "C" void fn_803DD160(atn::D2A_Task* task, int arg);
+extern "C" void fn_803DD160(atn::D2A_Task* task, chr::CharaData_unk* data);
 
-extern "C" NewCampPartsPoint_unk fn_801F4E8C(atn::Task* layout, unsigned int hash);
 
 
 // inferred: functions of NewCampPartsBase (0x8050F93C-0x80512024) still called by their automatic names
@@ -62,7 +60,7 @@ extern "C" GameTask* lbl_8087F430;
 // inferred: characters (fn_8000D9E8 returns the manager lbl_8087F8A0)
 extern "C" void* fn_8000D9E8();
 extern "C" int fn_80219544(int chara);
-extern "C" int fn_8020A81C(const char* name);
+extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);
 CharaParam_unk fn_80134800(CharaStatus* status, int id, int kindA, int indexA, int itemA, int kindB, int indexB,
                            int itemB);
 // inferred: message reference (weak copy of the getter 0x805282B8)
@@ -80,7 +78,6 @@ struct NewCampStatusSkillInfo_unk {
 };
 extern "C" NewCampStatusSkillInfo_unk* fn_8021AF50(int id);
 
-extern "C" void fn_804A5E40(MenuCommonTask* menu, int type, atn::Vector3 ofs, int id);
 extern "C" void fn_804A4AEC(atn::D2A_Task* task, CharaIdEntry_unk* item, int cols, int rows);
 
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
@@ -112,25 +109,25 @@ inline atn::Vector3 LerpFrom_unk(const atn::Vector3& a, const atn::Vector3& b, f
     return (b - a) * t + a;
 }
 
-inline NewCampPartsPoint_unk GetPanePos_unk(atn::Task* layout, const char* name) {
-    return fn_801F4E8C(layout, fn_800DC6B4(name));
+inline NewCampPartsPoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* name) {
+    return layout->fn_801F4E8C(fn_800DC6B4(name));
 }
 // inferred: set a text/value of the pane `name` (names invented)
-inline void SetPaneText_unk(void* layout, const char* name, const wchar_t* text) {
-    fn_801FEE08(layout, fn_800DC6B4(name), text);
+inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
+    layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
-inline void SetPaneFloat_unk(void* layout, const char* name, float value) {
-    fn_801FECE0(layout, fn_800DC6B4(name), value);
+inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
+    layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
 // inferred: the layout (0x58) taken as a byte offset here and as the member in SetTaskText_unk: with the same
 // expression in both setters MWCC keeps task + 0x58 in a register across the calls (fn_80528310/454/574)
 inline void SetTaskFloat_unk(atn::D2A_Task* task, const char* name, float value) {
     unsigned int hash = fn_800DC6B4(name);
-    fn_801FECE0((char*)task + 0x58, hash, value);
+    (&task->mData.m10)->fn_801FECE0(hash, value);
 }
 inline void SetTaskText_unk(atn::D2A_Task* task, const char* name, const wchar_t* text) {
     unsigned int hash = fn_800DC6B4(name);
-    fn_801FEE08(&((atn::D2A_Task*)task)->mData.m10, hash, text);
+    (&((atn::D2A_Task*)task)->mData.m10)->fn_801FEE08(hash, text);
 }
 
 NewCampPartsStatus* NewCampPartsStatus::fn_805268C8(atn::Task* parent) {
@@ -367,7 +364,7 @@ void NewCampPartsStatus::vf2C() {
         fn_805289A8();
         if (fn_8050FD20() && ((NewCampTask*)m48)->m11F8 != 1 && mPage >= 0 &&
             (unsigned int)mPage < (unsigned int)mSets.mSize && mSets[mPage].mSkills.mSize != 0) {
-            fn_804A5E40(MenuCommonTask::sInstance, 0xF, lbl_807C7030, 0);
+            (MenuCommonTask::sInstance)->fn_804A5E40(0xF, atn::Vector3(lbl_807C7030), 0);
         }
         break;
     case 1:
@@ -699,7 +696,7 @@ void NewCampPartsStatus::fn_80528A90() {
     mSkill = m80;
     TutorialEntry_unk* help = fn_8021F09C(mSets[mPage].mSkills.mData[mSkill].mHelp);
     if (help != 0) {
-        fn_804A5E40(MenuCommonTask::sInstance, 8, lbl_807C7030, 0);
+        (MenuCommonTask::sInstance)->fn_804A5E40(8, atn::Vector3(lbl_807C7030), 0);
     }
     if (fn_800A555C(pad, 0, 4)) {
         if (help != 0) {
@@ -743,9 +740,9 @@ void NewCampPartsStatus::fn_80528BF0() {
         NewCampPartsPoint_unk pos;
         pos.x = 0.0f;
         pos.y = 0.0f;
-        pos.m08 = 0.0f;
-        pos.m0C = 0.0f;
-        pos.m10 = 0.0f;
+        pos.w = 0.0f;
+        pos.h = 0.0f;
+        pos.z = 0.0f;
         if (mPages[i].mBase->GetTask() != 0) {
             pos = GetPanePos_unk(mPages[i].mBase->GetTask(), "status_point");
         }

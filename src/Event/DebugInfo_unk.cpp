@@ -36,9 +36,6 @@ extern "C" inline void fn_80221CAC(atn::DrawHelper* helper, float x, float y, fl
 inline int Event::Cut::fn_80221E00() {
     return this->mIndex;
 }
-extern "C" inline const char* fn_80222A24(Event::Node* node) {
-    return node->mName.c_str();
-}
 inline int Event::Action::fn_802239F8() {
     return this->m10;
 }
@@ -56,9 +53,6 @@ inline int Event::Action::fn_80223EB8() {
 }
 inline int Event::Action::fn_80223EC0() {
     return this->m1C;
-}
-extern "C" inline int fn_80223EC8(Event::Channel* channel) {
-    return channel->mActions.size();
 }
 inline int Event::Section::fn_80223ED0() {
     return this->mChannels.size();
@@ -257,7 +251,6 @@ void fn_80223A10(DebugInfo_unk* info);
 void fn_80224184(DebugInfo_unk* info);
 void fn_80224638(DebugInfo_unk* info);
 
-int fn_802238D0(DebugInfo_unk* info, Action* action, Action* other, int arg); // inferred: the action is shown
 
 // inferred: columns of the three tables (6, 6 and 10 columns)
 // inferred: the names are built by the __sinit of the unit
@@ -332,9 +325,6 @@ void DebugInfo_unk::fn_80221F54(int page) {
 }
 
 // inferred: name of the MA of the event (weak copy 0x80222A38; C name: the method name is unknown)
-extern "C" inline std::string fn_80222A38(const Event::Manager* mgr) {
-    return mgr->m1E7C;
-}
 
 // inferred: delay of the MA (end - start)
 static inline float GetMADelay_unk(Manager* mgr) {
@@ -411,7 +401,7 @@ void fn_80221FA4(DebugInfo_unk* info) {
     int ma = fn_8000DB1C()->m1E78;
     text = "MA          : ";
     if (ma != 0) {
-        text += fn_80222A38(fn_8000DB1C());
+        text += (fn_8000DB1C())->fn_80222A38();
     } else {
         text += "\n";
     }
@@ -645,14 +635,14 @@ void fn_8022354C(DebugInfo_unk* info) {
         if (i < 9) {
             const char* mark = cut->mIndex == seq->m94 ? "StartCut" : "";
             const char* skip = cut->fn_8053C124(cut->mSkip);
-            const char* name = fn_80222A24(cut);
+            const char* name = cut->fn_80222A24();
             int len = cut->m2C;
             int id = cut->mIndex;
             sprintf(buf, "[%02d]: id=%d, name=%s,  next=%d, len=%d, skip=%s, %s", i, id, name, GetNext_unk(cut), len, skip, mark);
         } else {
             const char* mark = cut->mIndex == seq->m94 ? "StartCut" : "";
             const char* skip = cut->fn_8053C124(cut->mSkip);
-            const char* name = fn_80222A24(cut);
+            const char* name = cut->fn_80222A24();
             int len = cut->m2C;
             int id = cut->mIndex;
             sprintf(buf, "[%02d]: id=%d, name=%s, next=%d, len=%d, skip=%s, %s", i, id, name, GetNext_unk(cut), len, skip, mark);
@@ -664,7 +654,7 @@ void fn_8022354C(DebugInfo_unk* info) {
 
 // inferred: the action is active at the current frame and is shown on the page (mode 0: not listed
 // yet in the table of page 3; mode 1: a motion action)
-int fn_802238D0(DebugInfo_unk* info, Action* action, Action* other, int mode) {
+int DebugInfo_unk::fn_802238D0(Action* action, Action* other, int mode) {
     Sequence* seq = fn_8000DB1C()->fn_80112F54();
     if (seq == 0) {
         return 0;
@@ -680,8 +670,8 @@ int fn_802238D0(DebugInfo_unk* info, Action* action, Action* other, int mode) {
         switch (mode) {
         case 0: {
             bool found;
-            for (int i = 0; i < (int)info->m14.mColumns.size(); i++) {
-                if (other == (Action*)info->m14.mColumns[i].m00) {
+            for (int i = 0; i < (int)this->m14.mColumns.size(); i++) {
+                if (other == (Action*)this->m14.mColumns[i].m00) {
                     found = true;
                     goto done;
                 }
@@ -723,7 +713,7 @@ void fn_80223A10(DebugInfo_unk* info) {
     if (info->m10 != index) {
         info->m10 = index;
         char buf[0x100];
-        sprintf(buf, "Next Cut [%s]\n", fn_80222A24(cut));
+        sprintf(buf, "Next Cut [%s]\n", cut->fn_80222A24());
         text = buf;
         column.mTexts.push_back(text);
         text = "";
@@ -738,9 +728,9 @@ void fn_80223A10(DebugInfo_unk* info) {
         Section* section = cut->GetSection_unk(i);
         for (int j = 0; j < section->fn_80223ED0(); j++) {
             Channel* channel = section->GetChannel_unk(j);
-            for (int k = 0; k < fn_80223EC8(channel); k++) {
+            for (int k = 0; k < channel->fn_80223EC8(); k++) {
                 Action* action = channel->GetAction_unk(k);
-                if (fn_802238D0(info, action, action, 0) == 0 || seq->fn_80223EB0() != 10) {
+                if (info->fn_802238D0(action, action, 0) == 0 || seq->fn_80223EB0() != 10) {
                     continue;
                 }
                 column.mTexts.clear();
@@ -753,9 +743,9 @@ void fn_80223A10(DebugInfo_unk* info) {
                 column.mTexts.push_back(std::string(buf));
                 sprintf(buf, "%d", action->fn_80223EC0());
                 column.mTexts.push_back(std::string(buf));
-                sprintf(buf, "%s.%s", fn_80222A24(section), fn_80222A24(channel));
+                sprintf(buf, "%s.%s", section->fn_80222A24(), channel->fn_80222A24());
                 column.mTexts.push_back(std::string(buf));
-                sprintf(buf, "%s", fn_80222A24(action));
+                sprintf(buf, "%s", action->fn_80222A24());
                 column.mTexts.push_back(std::string(buf));
                 column.m00 = action;
                 info->m14.fn_8022051C(column);
@@ -767,9 +757,6 @@ void fn_80223A10(DebugInfo_unk* info) {
 
 
 // inferred: accessors of the event tree (weak copies; C names: their class names are unknown)
-extern "C" inline void fn_8022492C(DebugInfoTable_unk* table) {
-    table->mColumns.clear();
-}
 inline int Section::fn_802249E4() {
     return this->m0C;
 }
@@ -797,7 +784,7 @@ extern "C" void* fn_805381AC(void* self);
 
 // inferred: adds (or replaces) the row of a motion; the key is the action, moved by `upper` for the
 // upper body motion; the color marks a changed speed or start frame
-void fn_80223F50(DebugInfo_unk* info, Action* action, int motion, int start, int loop, float speed, int upper) {
+void DebugInfo_unk::fn_80223F50(Action* action, int motion, int start, int loop, float speed, int upper) {
     const char* key = (const char*)action + upper;
     unsigned int color = 0xFFFFFFFF;
     if (speed != 1.0f) {
@@ -811,17 +798,17 @@ void fn_80223F50(DebugInfo_unk* info, Action* action, int motion, int start, int
     }
     DebugInfoColumn_unk column;
     column.mTexts.push_back(fn_800DC980("%d", action->fn_802239F8()));
-    column.mTexts.push_back(std::string(fn_80222A24((Node*)fn_805381AC(action))));
+    column.mTexts.push_back(std::string(((Node*)fn_805381AC(action))->fn_80222A24()));
     column.mTexts.push_back(std::string(fn_80218218(motion)));
     column.mTexts.push_back(fn_800DC980("%.2f", speed));
     column.mTexts.push_back(fn_800DC980("%d", start));
     column.mTexts.push_back(std::string(loop ? "O" : "X"));
     column.m00 = key;
     column.m10 = color;
-    if (info->m2C.fn_80221CBC(key)) {
-        info->m2C.fn_802214F8(column);
+    if (this->m2C.fn_80221CBC(key)) {
+        this->m2C.fn_802214F8(column);
     } else {
-        info->m2C.fn_8022051C(column);
+        this->m2C.fn_8022051C(column);
     }
 }
 
@@ -865,7 +852,7 @@ void fn_80224184(DebugInfo_unk* info) {
     if (info->m10 != index) {
         info->m10 = index;
         DebugInfoColumn_unk column;
-        column.mTexts.push_back(fn_800DC980("Next Cut [%s]\n", fn_80222A24(cut)));
+        column.mTexts.push_back(fn_800DC980("Next Cut [%s]\n", cut->fn_80222A24()));
         for (int i = 0; i < 5; i++) {
             column.mTexts.push_back(std::string(""));
         }
@@ -877,9 +864,9 @@ void fn_80224184(DebugInfo_unk* info) {
         Section* section = cut->GetSection_unk(i);
         for (int j = 0; j < section->fn_80223ED0(); j++) {
             Channel* channel = section->GetChannel_unk(j);
-            for (int k = 0; k < fn_80223EC8(channel); k++) {
+            for (int k = 0; k < channel->fn_80223EC8(); k++) {
                 Action* action = channel->GetAction_unk(k);
-                if (fn_802238D0(info, action, 0, 1) == 0) {
+                if (info->fn_802238D0(action, 0, 1) == 0) {
                     continue;
                 }
                 switch (action->fn_80223A08()) {
@@ -887,13 +874,12 @@ void fn_80224184(DebugInfo_unk* info) {
                     int motion = (action->fn_802245C0("motion"))->fn_802245B8();
                     float speed = (action->fn_802245C0("speed"))->fn_80224600();
                     int start = (action->fn_802245C0("start"))->fn_80224608();
-                    fn_80223F50(info, action, motion, start, (action->fn_802245C0("loop"))->fn_80224610(), speed, 0);
+                    info->fn_80223F50(action, motion, start, (action->fn_802245C0("loop"))->fn_80224610(), speed, 0);
                     if ((action->fn_802245C0("part_mot"))->fn_80224610() != 0) {
                         int upMotion = (action->fn_802245C0("up_mot"))->fn_802245B8();
                         float upSpeed = (action->fn_802245C0("up_speed"))->fn_80224600();
                         int upStart = (action->fn_802245C0("up_start"))->fn_80224608();
-                        fn_80223F50(info, action, upMotion, upStart, (action->fn_802245C0("up_loop"))->fn_80224610(),
-                                    upSpeed, 1);
+                        info->fn_80223F50(action, upMotion, upStart, (action->fn_802245C0("up_loop"))->fn_80224610(), upSpeed, 1);
                     }
                     break;
                 }
@@ -906,14 +892,14 @@ void fn_80224184(DebugInfo_unk* info) {
                     Actor* actor = fn_802249EC(seq->fn_80224620(), id);
                     atn::Model* model = actor != 0 ? actor->fn_80012A1C() : 0;
                     int motion = (action->fn_802245C0("sync_mot"))->fn_802245B8();
-                    fn_80223F50(info, action, motion, 0, 1, model != 0 ? model->GetMotionSpeed(0) : 0.0f, 0);
+                    info->fn_80223F50(action, motion, 0, 1, model != 0 ? model->GetMotionSpeed(0) : 0.0f, 0);
                     break;
                 }
                 case 0x20: {
                     int motion = (action->fn_802245C0("motion"))->fn_802245B8();
                     float speed = (action->fn_802245C0("speed"))->fn_80224600();
                     int start = (action->fn_802245C0("start"))->fn_80224608();
-                    fn_80223F50(info, action, motion, start, (action->fn_802245C0("loop"))->fn_80224610(), speed, 0);
+                    info->fn_80223F50(action, motion, start, (action->fn_802245C0("loop"))->fn_80224610(), speed, 0);
                     break;
                 }
                 }
@@ -939,7 +925,7 @@ void fn_80224638(DebugInfo_unk* info) {
     if (cut == 0) {
         return;
     }
-    fn_8022492C(&info->m44);
+    info->m44.fn_8022492C();
     for (int i = 0; i < cut->fn_80223ED8(); i++) {
         Section* section = cut->GetSection_unk(i);
         if (section->fn_802249E4() != 3) {
@@ -955,7 +941,7 @@ void fn_80224638(DebugInfo_unk* info) {
             continue;
         }
         DebugInfoColumn_unk column;
-        column.mTexts.push_back(std::string(fn_80222A24(section)));
+        column.mTexts.push_back(std::string(section->fn_80222A24()));
         for (int k = 0; k < 3; k++) {
             int motion = model->fn_80139F2C(sTracks_unk[k]);
             float speed = model->GetMotionSpeed(sTracks_unk[k]);

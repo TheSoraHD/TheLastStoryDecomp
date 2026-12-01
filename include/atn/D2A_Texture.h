@@ -15,6 +15,9 @@ struct D2A_TexAnim_unk : D2A_Anim_unk<4> {};
 // inferred: texture animation element; member offsets follow its constructor at 0x801F94F4.
 class D2A_Texture : public D2A_Common {
 public:
+    void fn_801F9E70(float*, float*);
+    int fn_801FD5A0(const char*, int);
+    int fn_801FDA20(const char*, int);
     D2A_Texture(D2A_Data* owner, unsigned short id);
     virtual ~D2A_Texture();
     virtual void vf0C();

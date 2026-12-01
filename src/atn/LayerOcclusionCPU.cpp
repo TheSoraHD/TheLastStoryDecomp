@@ -1,3 +1,4 @@
+#include "atn/LH_Model.h"
 #include "atn/GraphicsDevice.h"
 #include "atn/Camera_unk.h"
 #include "atn/GXDecl.h"
@@ -89,11 +90,9 @@ struct OccModel_unk : public RenderObj_unk {
     unsigned char m004[0x3C - 0x4];
     Mtx* mMtx;              // 0x3C
     unsigned char m040[0x164 - 0x40];
-    unsigned char m164[8];  // 0x164: inferred: occluder data
+    atn::LH_Model m164;     // 0x164: inferred: atn::Model::mLods[0].mHandle (its occluder data)
     OccShapes_unk* m16C;
 };
-extern "C" OccMeshList_unk* fn_80476194(void* data);
-extern "C" OccTree_unk* fn_804761B0(void* data);
 
 
 } // namespace atn
@@ -106,8 +105,6 @@ namespace atn {
 extern "C" void fn_800B4390(const Plane_unk* plane, const atn::Vector3* in, int count, atn::Vector3* out,
                             int* outCount);
 // inferred: draws the triangles of an occluder (see the definition)
-extern "C" void fn_800B47AC(atn::LayerOcclusionCPU* layer, const unsigned short* indices, int count, int type,
-                            int frac, const void* vertices, int clip, const Mtx* mtx);
 
 // inferred: std::min
 template <class T>
@@ -191,8 +188,8 @@ void LayerOcclusionCPU::vf14(void* arg) {
     for (RenderNode_unk* node = (RenderNode_unk*)arg; node != 0; node = node->mNext) {
         if (node->mObj->vf0C() == 0) {
             OccModel_unk* model = static_cast<OccModel_unk*>(node->mObj);
-            OccMeshList_unk* meshes = fn_80476194(model->m164);
-            const OccTree_unk* tree = fn_804761B0(model->m164);
+            OccMeshList_unk* meshes = static_cast<OccMeshList_unk*>(model->m164.fn_80476194());
+            const OccTree_unk* tree = static_cast<const OccTree_unk*>(model->m164.fn_804761B0());
             if (meshes != 0) {
                 fn_800B4694(model, meshes);
             } else if (tree != 0) {
@@ -301,11 +298,9 @@ void LayerOcclusionCPU::fn_800B448C(const OccTree_unk* tree, void* frustum, int 
     OccNode_unk* node = &tree->mNodes[index];
     int result = ((const Frustum_unk*)frustum)->fn_800500FC((const atn::Vector3*)node);
     if (result == 2) {
-        fn_800B47AC(this, &tree->mIndices[node->m20 * 3], node->m22 * 3, tree->m24 == -1 ? 4 : 1, tree->m24,
-                    tree->m28, 0, 0);
+        fn_800B47AC(&tree->mIndices[node->m20 * 3], node->m22 * 3, tree->m24 == -1 ? 4 : 1, tree->m24, tree->m28, 0, 0);
     } else if (result == 1) {
-        fn_800B47AC(this, &tree->mIndices[node->m24 * 3], node->m26 * 3, tree->m24 == -1 ? 4 : 1, tree->m24,
-                    tree->m28, 1, 0);
+        fn_800B47AC(&tree->mIndices[node->m24 * 3], node->m26 * 3, tree->m24 == -1 ? 4 : 1, tree->m24, tree->m28, 1, 0);
         for (int i = 0; i < 4; i++) {
             if (node->mChild[i] != -1) {
                 fn_800B448C(tree, frustum, node->mChild[i]);
@@ -333,11 +328,10 @@ void LayerOcclusionCPU::fn_800B4694(OccModel_unk* model, OccMeshList_unk* list) 
         if (identity) {
             m = 0;
         }
-        fn_800B47AC(this, mesh->mIndices, mesh->mCount, shape->m14->m1C->m0C, shape->m14->m1C->m14, shape->m1C, 1, m);
+        fn_800B47AC(mesh->mIndices, mesh->mCount, shape->m14->m1C->m0C, shape->m14->m1C->m14, shape->m1C, 1, m);
     }
 }
 
-void fn_800B5528(LayerOcclusionCPU* layer, const float* verts, int count);
 
 } // namespace atn
 
@@ -363,12 +357,11 @@ inline void LoadS16Vtx_unk(atn::Vector3& v, const short* p, int frac) {
 // clipped by the six planes of the frustum (clip != 0) or go through a cache of 16 projected vertices,
 // are projected to the screen and drawn by fn_800B5528. The polygons are built in the locked cache
 // (0xE0000000 and 0xE00000C0), the spans of the rows at 0xE0000180.
-extern "C" void fn_800B47AC(atn::LayerOcclusionCPU* layer, const unsigned short* indices, int count, int type,
-                            int frac, const void* vertices, int clip, const Mtx* mtx) {
+void atn::LayerOcclusionCPU::fn_800B47AC(const unsigned short* indices, int count, int type, int frac, const void* vertices, int clip, const Mtx* mtx) {
     atn::Vector3* polys[2];
     polys[0] = (atn::Vector3*)0xE0000000;
     polys[1] = (atn::Vector3*)0xE00000C0;
-    layer->m28 = (atn::LayerOcclusionCPU::Span_unk*)0xE0000180;
+    this->m28 = (atn::LayerOcclusionCPU::Span_unk*)0xE0000180;
     for (int i = 0; i < 16; i++) {
         lbl_807C7560[i] = 0xFFFF;
     }
@@ -461,7 +454,7 @@ extern "C" void fn_800B47AC(atn::LayerOcclusionCPU* layer, const unsigned short*
                 lbl_807C74A0[s2] = polys[0][2];
             }
         }
-        atn::fn_800B5528(layer, &polys[0][0].x, n);
+        fn_800B5528(&polys[0][0].x, n);
     }
 }
 
@@ -469,7 +462,7 @@ namespace atn {
 
 // inferred: walks the edge (x0, y0)-(x1, y1) and stores its x on each row (left or right end of the span),
 // from row y0 + skip
-void fn_800B543C(LayerOcclusionCPU* layer, int x0, int y0, int x1, int y1, int left, int skip) {
+void LayerOcclusionCPU::fn_800B543C(int x0, int y0, int x1, int y1, int left, int skip) {
     int dx = x1 - x0;
     int dy = y1 - y0;
     if (dy == 0) {
@@ -482,9 +475,9 @@ void fn_800B543C(LayerOcclusionCPU* layer, int x0, int y0, int x1, int y1, int l
         if ((unsigned int)y <= 31) {
             int x = x0 + (int)(slope * (float)(y - y0));
             if (left) {
-                layer->m28[y].mLeft = x;
+                this->m28[y].mLeft = x;
             } else {
-                layer->m28[y].mRight = x;
+                this->m28[y].mRight = x;
             }
         }
     }
@@ -514,7 +507,7 @@ inline int ClampRow_unk(int v, const int& lo, const int& hi) {
 // inferred: draws the convex polygon `verts` (x, y, depth; screen coordinates of the 32x32 buffer) into the
 // occlusion buffer with its farthest depth: finds the top edge, walks the left and right edges down to the
 // bottom vertex (fn_800B543C) and fills the spans
-void fn_800B5528(LayerOcclusionCPU* layer, const float* verts, int count) {
+void LayerOcclusionCPU::fn_800B5528(const float* verts, int count) {
     struct Point_unk {
         int x;
         int y;
@@ -588,7 +581,7 @@ void fn_800B5528(LayerOcclusionCPU* layer, const float* verts, int count) {
     int skip = !flat;
     do {
         int next = (count + left + dir) % count;
-        fn_800B543C(layer, pts[left].x, pts[left].y, pts[next].x, pts[next].y, 1, skip);
+        fn_800B543C(pts[left].x, pts[left].y, pts[next].x, pts[next].y, 1, skip);
         skip = 0;
         left = next;
     } while (left != bottom);
@@ -596,15 +589,15 @@ void fn_800B5528(LayerOcclusionCPU* layer, const float* verts, int count) {
     int back = -dir;
     do {
         int next = (count + right + back) % count;
-        fn_800B543C(layer, pts[right].x - 1, pts[right].y, pts[next].x - 1, pts[next].y, 0, skip);
+        fn_800B543C(pts[right].x - 1, pts[right].y, pts[next].x - 1, pts[next].y, 0, skip);
         skip = 0;
         right = next;
     } while (right != bottom);
-    float* buffer = layer->mBuffers[0];
+    float* buffer = this->mBuffers[0];
     int y0 = minY + 1 - flat;
     for (int y = y0; y < y0 + rows; y++) {
         if ((unsigned int)y <= 31) {
-            LayerOcclusionCPU::Span_unk* span = &layer->m28[y];
+            LayerOcclusionCPU::Span_unk* span = &this->m28[y];
             float* p = &buffer[y * 32 + span->mLeft];
             for (int x = span->mLeft; x <= span->mRight && x < 32; x++, p++) {
                 if (x >= 0 && *p > depth) {
@@ -649,7 +642,6 @@ int lbl_8087D8C4 = 31;
 extern "C" void PSMTXMultVecArray(const Mtx m, const atn::Vector3* src, atn::Vector3* dst, unsigned long count);
 extern "C" double floor(double x);
 extern "C" double ceil(double x);
-int fn_800B64DC(LayerOcclusionCPU* layer, int x0, int y0, int x1, int y1, float depth, int level);
 
 // inferred: clamps v to [lo, hi]
 inline float ClampF_unk(float v, const float& lo, const float& hi) {
@@ -687,8 +679,8 @@ inline AABB_unk ViewBox_unk(const Mtx m, const AABB_unk* box) {
 // inferred: the box (world coordinates) is hidden by the occlusion buffer: bounds of its corners in view
 // space, outside the near/far range -> visible; screen rectangle, too small -> hidden, too large ->
 // visible, else tested against the buffer pyramid from its smallest level (fn_800B64DC)
-extern "C" int fn_800B5994(atn::LayerOcclusionCPU* layer, const atn::AABB_unk* box) {
-    if (layer->m2C == 0) {
+int atn::LayerOcclusionCPU::fn_800B5994(const atn::AABB_unk* box) {
+    if (this->m2C == 0) {
         return 0;
     }
     atn::AABB_unk view = ViewBox_unk(atn::RenderManager::instance_->mCamera.mView.m, box);
@@ -728,7 +720,7 @@ extern "C" int fn_800B5994(atn::LayerOcclusionCPU* layer, const atn::AABB_unk* b
         }
         return 0;
     }
-    if (atn::fn_800B64DC(layer, x0, y0, x1, y1, screen.mMin.z, 4) != 0) {
+    if (fn_800B64DC(x0, y0, x1, y1, screen.mMin.z, 4) != 0) {
         if (lbl_8087EFA8->m1DC != 0) {
             lbl_8087EEB0->fn_800610A4(0xFFFF0000, screen.mMin.x, screen.mMin.y, 0.0f, w, h);
         }
@@ -778,7 +770,7 @@ float fn_800B65B4(LayerOcclusionCPU* layer, int x0, int y0, int x1, int y1, floa
 
 // inferred: part of the box (world coordinates) that is hidden: projects it, takes the cells of the 32x32
 // buffer it covers and tests them at its nearest depth
-float fn_800B6218(LayerOcclusionCPU* layer, const AABB_unk* box) {
+float LayerOcclusionCPU::fn_800B6218(const AABB_unk* box) {
     AABB_unk screen;
     screen.fn_8006FEBC(box);
     float width = lbl_8087EEE0->mWidth;
@@ -793,18 +785,18 @@ float fn_800B6218(LayerOcclusionCPU* layer, const AABB_unk* box) {
     int y0 = ClampRow_unk((int)(float)floor(screen.mMin.y * scaleY), lbl_8087D8E0, lbl_8087D8E4);
     int x1 = ClampRow_unk((int)(float)ceil(screen.mMax.x * scaleX), lbl_8087D8E8, lbl_8087D8EC);
     int y1 = ClampRow_unk((int)(float)ceil(screen.mMax.y * scaleY), lbl_8087D8F0, lbl_8087D8F4);
-    return fn_800B65B4(layer, x0, y0, x1, y1, screen.mMin.z);
+    return fn_800B65B4(this, x0, y0, x1, y1, screen.mMin.z);
 }
 
 // NONMATCHING: 99.6% - f0/f2 of the bias and the buffer value swapped
 // inferred: the rectangle (x0, y0)-(x1, y1) of the buffer, at `depth`, is hidden at the level `level` of
 // the buffer pyramid (each visible cell is tested again one level lower)
-int fn_800B64DC(LayerOcclusionCPU* layer, int x0, int y0, int x1, int y1, float depth, int level) {
+int LayerOcclusionCPU::fn_800B64DC(int x0, int y0, int x1, int y1, float depth, int level) {
     int sx0 = x0 >> level;
     int sy0 = y0 >> level;
     int sx1 = x1 >> level;
     int sy1 = y1 >> level;
-    float* data = layer->mBuffers[level];
+    float* data = this->mBuffers[level];
     int width = 32 >> level;
     float bias = lbl_8087EFA8->m1D8;
     for (int y = sy0; y <= sy1; y++) {
@@ -813,7 +805,7 @@ int fn_800B64DC(LayerOcclusionCPU* layer, int x0, int y0, int x1, int y1, float 
                 return 0;
             }
             if (level > 0) {
-                return fn_800B64DC(layer, x0, y0, x1, y1, depth, level - 1);
+                return fn_800B64DC(x0, y0, x1, y1, depth, level - 1);
             }
         }
     }

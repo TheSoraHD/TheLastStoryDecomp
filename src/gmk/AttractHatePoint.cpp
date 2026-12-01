@@ -21,12 +21,7 @@ extern "C" void fn_8008771C(void* group, const char* name, float* value, float m
 
 #include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
-extern "C" int fn_80239D58(atn::EffectManager* mgr, void* owner, int id); // inferred: the effect is playing
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
-extern "C" void fn_80232B7C(void* owner, int arg);
+extern "C" void fn_80232B7C(const void* owner, int group);
 extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 extern "C" GameTask* lbl_8087F430;
@@ -144,25 +139,24 @@ int AttractHatePoint::vf40(GimmickMsg_unk* msg) {
     switch (type) {
     case 1:
         m54 = type;
-        if (fn_80239D58(lbl_8087F3C0, this, 2) != 0) {
-            fn_80239DAC(lbl_8087F3C0, this, 2, 1);
+        if (lbl_8087F3C0->fn_80239D58(this, 2) != 0) {
+            lbl_8087F3C0->fn_80239DAC(this, 2, 1);
         }
-        if (fn_80239D58(lbl_8087F3C0, this, 4) != 0) {
-            fn_80239DAC(lbl_8087F3C0, this, 4, 1);
+        if (lbl_8087F3C0->fn_80239D58(this, 4) != 0) {
+            lbl_8087F3C0->fn_80239DAC(this, 4, 1);
         }
         fn_800CB5C8(&mSound, 15, 0);
         break;
     case 2:
         m54 = type;
-        if (fn_80239D58(lbl_8087F3C0, this, 2) == 0) {
+        if (lbl_8087F3C0->fn_80239D58(this, 2) == 0) {
             lbl_8087F3C0->mSystem.mLayer = 1;
             fn_80232B7C(this, 2);
-            fn_8023A8B4(lbl_8087F3C0, &mEfpOn, 0, 0, m6C, m78, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1,
-                        1.0f);
+            lbl_8087F3C0->fn_8023A8B4(&mEfpOn, 0, 0, m6C, m78, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
             lbl_8087F3C0->mSystem.mLayer = 0;
         }
-        if (fn_80239D58(lbl_8087F3C0, this, 4) != 0) {
-            fn_80239DAC(lbl_8087F3C0, this, 4, 1);
+        if (lbl_8087F3C0->fn_80239D58(this, 4) != 0) {
+            lbl_8087F3C0->fn_80239DAC(this, 4, 1);
         }
         if (lbl_8087EFE8 != 0) {
             lbl_8087EFE8->m34C8 = 0;
@@ -181,20 +175,18 @@ int AttractHatePoint::vf40(GimmickMsg_unk* msg) {
             m54 = msg->mType;
             fn_800C344C(sSounds[1], &m6C, 0, -1, 1.0f);
             fn_80232B7C(0, 0);
-            fn_8023A8B4(lbl_8087F3C0, &mEfpAttract, 0, 0, m6C, m78, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1,
-                        1.0f);
+            lbl_8087F3C0->fn_8023A8B4(&mEfpAttract, 0, 0, m6C, m78, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
         }
         break;
     case 4:
         m54 = type;
-        if (fn_80239D58(lbl_8087F3C0, this, 2) != 0) {
-            fn_80239DAC(lbl_8087F3C0, this, 2, 1);
+        if (lbl_8087F3C0->fn_80239D58(this, 2) != 0) {
+            lbl_8087F3C0->fn_80239DAC(this, 2, 1);
         }
-        if (fn_80239D58(lbl_8087F3C0, this, 4) == 0) {
+        if (lbl_8087F3C0->fn_80239D58(this, 4) == 0) {
             lbl_8087F3C0->mSystem.mLayer = 1;
             fn_80232B7C(this, 4);
-            fn_8023A8B4(lbl_8087F3C0, &mEfpWait, 0, 0, m6C, m78, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1,
-                        1.0f);
+            lbl_8087F3C0->fn_8023A8B4(&mEfpWait, 0, 0, m6C, m78, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
             lbl_8087F3C0->mSystem.mLayer = 0;
         }
         fn_800CB5C8(&mSound, 15, 0);

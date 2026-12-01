@@ -1,3 +1,6 @@
+#include "atn/Font_unk.h"
+#include "atn/D2A_Texture.h"
+#include "atn/D2A_Data.h"
 #include "atn/D2A_Task.h"
 #include "atn/D2A_MessageTable_unk.h"
 #include "atn/D2A_TaskApi_unk.h"
@@ -15,28 +18,20 @@ extern "C" void fn_8006AD24(std::string& path, const std::string& ext); // infer
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...);   // inferred: wide sprintf
 
 // inferred: functions of the d2anime layout at D2A_Data + 0x10 (automatic names)
-extern "C" void fn_801FEF40(void* layout, int frame);
-extern "C" void fn_801FED24(void* layout, unsigned int id, int index, float value);
-extern "C" void fn_801FED70(void* layout, unsigned int id, int index, float value);
-extern "C" void fn_801FEDBC(void* layout, unsigned int id, int index, float value);
-extern "C" void fn_801FEE08(void* layout, unsigned int id, const wchar_t* text);
-extern "C" void fn_801FD5A0(atn::D2A_Common* element, int arg, int arg2);
-extern "C" void fn_801FDA20(atn::D2A_Common* element, int arg, int arg2);
 extern "C" void fn_801FFA04(void* data, int size, atn::D2A_Data* d2a, void* textures, int arg);
 
 namespace atn {
 class Font_unk; // inferred: the font of the texts (atn/Font_unk.h)
 }
 extern "C" atn::Font_unk* lbl_8087EEC8;
-extern "C" void fn_8006F548(atn::Font_unk* mgr, std::basic_string<wchar_t>& out, int id); // inferred: text by id
 
 inline void GetText_unk(std::basic_string<wchar_t>& out, int id) {
-    fn_8006F548(lbl_8087EEC8, out, id);
+    lbl_8087EEC8->fn_8006F548(out, (const char*)id); // inferred: the id is the SJIS text
 }
 
 
 
-atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop) {
+extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop) {
     if (parent != 0) {
         return new ((MemoryTag)8, "", "", 0) atn::D2A_Task(parent, path, loop);
     }
@@ -47,13 +42,13 @@ namespace atn {
 
 // inferred: per-element parameter setters of the layout (names invented)
 inline void SetParamA_unk(D2A_Task* task, const char* name, int index, float value) {
-    fn_801FED24(&task->mData.m10, fn_800DC6B4(name), index, value);
+    task->mData.m10.fn_801FED24(fn_800DC6B4(name), index, value);
 }
 inline void SetParamB_unk(D2A_Task* task, const char* name, int index, float value) {
-    fn_801FED70(&task->mData.m10, fn_800DC6B4(name), index, value);
+    task->mData.m10.fn_801FED70(fn_800DC6B4(name), index, value);
 }
 inline void SetParamC_unk(D2A_Task* task, const char* name, int index, float value) {
-    fn_801FEDBC(&task->mData.m10, fn_800DC6B4(name), index, value);
+    task->mData.m10.fn_801FEDBC(fn_800DC6B4(name), index, value);
 }
 
 // NONMATCHING: 99.59% - the path is kept in r26 instead of r28 (one more saved register); tried
@@ -151,8 +146,8 @@ void D2A_Task::vf10() {
 
 } // namespace atn
 
-void fn_801F4484(atn::D2A_Task* task) {
-    UpdateFrame_unk(task);
+void atn::D2A_Task::fn_801F4484() {
+    UpdateFrame_unk(this);
 }
 
 namespace atn {
@@ -179,34 +174,34 @@ void D2A_Task::vf14() {
 void D2A_Task::ApplyFrame() {
     if (mLoaded) {
         mData.mFrame = mFrame;
-        fn_801FEF40(&mData.m10, mFrame);
+        mData.m10.fn_801FEF40(mFrame);
         mData.vf0C();
     }
 }
 
 } // namespace atn
 
-void fn_801F465C(atn::D2A_Task* task, int setCurrent) {
-    if (!task->mLoaded) {
+void atn::D2A_Task::fn_801F465C(int setCurrent) {
+    if (!this->mLoaded) {
         return;
     }
     if (lbl_8087F138 != 0 && setCurrent != 0) {
-        lbl_8087F138->mCurrent = task;
+        lbl_8087F138->mCurrent = this;
     }
-    task->ApplyFrame();
-    task->mData.vf10();
+    this->ApplyFrame();
+    this->mData.vf10();
     if (lbl_8087F138 != 0 && setCurrent != 0) {
         lbl_8087F138->mCurrent = 0;
     }
 }
 
 // NONMATCHING: 96.67% - v[0] is loaded at the top instead of right before the first hash call
-void fn_801F4728(atn::D2A_Task* task, const char* name, const float* v) {
-    atn::SetParamA_unk(task, name, 0, v[0]);
-    atn::SetParamA_unk(task, name, 1, v[1]);
-    atn::SetParamA_unk(task, name, 2, v[2]);
-    atn::SetParamA_unk(task, name, 3, v[3]);
-    atn::SetParamA_unk(task, name, 4, v[4]);
+void atn::D2A_Task::fn_801F4728(const char* name, const atn::D2A_DrawRect* rect) {
+    atn::SetParamA_unk(this, name, 0, rect->x);
+    atn::SetParamA_unk(this, name, 1, rect->y);
+    atn::SetParamA_unk(this, name, 2, rect->w);
+    atn::SetParamA_unk(this, name, 3, rect->h);
+    atn::SetParamA_unk(this, name, 4, rect->z);
 }
 
 namespace atn {
@@ -227,16 +222,16 @@ void D2A_Task::SetParam2_unk(const char* name, Vector4_unk v) {
 }
 
 void D2A_Task::SetColor_unk(const char* name, unsigned int color) {
-    fn_801FEDBC(&mData.m10, fn_800DC6B4(name), 0, color >> 24);
-    fn_801FEDBC(&mData.m10, fn_800DC6B4(name), 1, (color >> 16) & 0xFF);
-    fn_801FEDBC(&mData.m10, fn_800DC6B4(name), 2, (color >> 8) & 0xFF);
-    fn_801FEDBC(&mData.m10, fn_800DC6B4(name), 3, color & 0xFF);
+    mData.m10.fn_801FEDBC(fn_800DC6B4(name), 0, color >> 24);
+    mData.m10.fn_801FEDBC(fn_800DC6B4(name), 1, (color >> 16) & 0xFF);
+    mData.m10.fn_801FEDBC(fn_800DC6B4(name), 2, (color >> 8) & 0xFF);
+    mData.m10.fn_801FEDBC(fn_800DC6B4(name), 3, color & 0xFF);
 }
 
 void D2A_Task::SetColor_unk(const char* name, float r, float g, float b) {
-    fn_801FEDBC(&mData.m10, fn_800DC6B4(name), 1, r);
-    fn_801FEDBC(&mData.m10, fn_800DC6B4(name), 2, g);
-    fn_801FEDBC(&mData.m10, fn_800DC6B4(name), 3, b);
+    mData.m10.fn_801FEDBC(fn_800DC6B4(name), 1, r);
+    mData.m10.fn_801FEDBC(fn_800DC6B4(name), 2, g);
+    mData.m10.fn_801FEDBC(fn_800DC6B4(name), 3, b);
 }
 
 // NONMATCHING: 92% - same early load/multiply of rgb[0] as fn_801F4728
@@ -250,7 +245,7 @@ void D2A_Task::SetColor255_unk(const char* name, Color rgb) {
 void D2A_Task::SetText_unk(const char* name, int textId) {
     std::basic_string<wchar_t> text;
     GetText_unk(text, textId);
-    fn_801FEE08(&mData.m10, fn_800DC6B4(name), text.data());
+    mData.m10.fn_801FEE08(fn_800DC6B4(name), text.data());
 }
 
 void D2A_Task::SetNumber_unk(const char* name, int value, int digits) {
@@ -265,13 +260,13 @@ void D2A_Task::SetNumber_unk(const char* name, int value, int digits) {
         fn_800DD3FC(format, L"%%d\0");
     }
     fn_800DD3FC(text, format, value);
-    fn_801FEE08(&mData.m10, fn_800DC6B4(name), text);
+    mData.m10.fn_801FEE08(fn_800DC6B4(name), text);
 }
 
-void D2A_Task::fn_801F4D80(const char* name, int arg) {
+void D2A_Task::fn_801F4D80(const char* name, const char* path) {
     D2A_Common* element = mData.fn_801EFA78(fn_800DC6B4(name));
     if (element != 0) {
-        fn_801FD5A0(element, arg, 1);
+        (static_cast<D2A_Texture*>(element))->fn_801FD5A0(path, 1);
     }
 }
 
@@ -282,18 +277,18 @@ void D2A_Task::fn_801F4DDC(const char* name, float arg) {
     }
 }
 
-void D2A_Task::fn_801F4E30(const char* name, int arg) {
+void D2A_Task::fn_801F4E30(const char* name, const char* path) {
     D2A_Common* element = mData.fn_801EFA78(fn_800DC6B4(name));
     if (element != 0) {
-        fn_801FDA20(element, arg, 1);
+        (static_cast<D2A_Texture*>(element))->fn_801FDA20(path, 1);
     }
 }
 
 } // namespace atn
 
-atn::D2A_DrawRect fn_801F4E8C(atn::D2A_Task* task, unsigned int id) {
+atn::D2A_DrawRect atn::D2A_Task::fn_801F4E8C(unsigned int id) {
     atn::D2A_DrawRect rect;
-    atn::D2A_Common* element = task->mData.fn_801EFA78(id);
+    atn::D2A_Common* element = this->mData.fn_801EFA78(id);
     if (element != 0) {
         atn::D2A_DrawColor color;
         atn::D2A_DrawExtra extra;
@@ -329,7 +324,7 @@ void D2A_Task::GetDrawParams_unk(unsigned int id, D2A_DrawRect* rect, D2A_DrawCo
 void D2A_Task::SetFloat_unk(const char* name, float value) {
     wchar_t text[0x100];
     fn_800DD3FC(text, L"%f\0", value);
-    fn_801FEE08(&mData.m10, fn_800DC6B4(name), text);
+    mData.m10.fn_801FEE08(fn_800DC6B4(name), text);
 }
 
 } // namespace atn

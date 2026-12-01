@@ -364,7 +364,7 @@ FileList::~FileList() {
 // inferred: adds a formatted name to the list; returns the number of names added (C name: atn/FileSystem_unk
 // calls it by this name)
 // NONMATCHING: 99.4% - registers and iterator-tag stack slots of the realloc path of the inlined push_back
-extern "C" int fn_8006BD78(FileList* list, const char* format, ...) {
+int FileList::fn_8006BD78(const char* format, ...) {
     char buf[0x100];
     va_list args;
     va_start(args, format);
@@ -372,8 +372,8 @@ extern "C" int fn_8006BD78(FileList* list, const char* format, ...) {
     va_end(args);
     FileList::Entry entry;
     entry.mName = buf;
-    list->mEntries.push_back(entry);
-    return ++list->m04;
+    this->mEntries.push_back(entry);
+    return ++this->m04;
 }
 
 // inferred: index of the first entry whose name contains `name` (case insensitive when `nocase`)
@@ -460,9 +460,9 @@ int FileList::fn_8006C3F0(const char* dir, const char* ext, int flags) {
                 }
                 if (ent.mIsDir != 0) {
                     if (full != 0) {
-                        fn_8006BD78(this, "%s/%s", dir, name);
+                        fn_8006BD78("%s/%s", dir, name);
                     } else {
-                        fn_8006BD78(this, name);
+                        fn_8006BD78(name);
                     }
                     count++;
                     mEntries[m04 - 1].m00 = 1;
@@ -483,9 +483,9 @@ int FileList::fn_8006C3F0(const char* dir, const char* ext, int flags) {
                     }
                 }
                 if (full != 0) {
-                    fn_8006BD78(this, "%s/%s", dir, name);
+                    fn_8006BD78("%s/%s", dir, name);
                 } else {
-                    fn_8006BD78(this, name);
+                    fn_8006BD78(name);
                 }
                 count++;
                 mEntries[m04 - 1].m00 = 2;

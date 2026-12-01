@@ -1,4 +1,6 @@
 #include "db/MapIdTable_unk.h"
+#include "atn/D2A_Task.h"
+#include "atn/D2A_Data.h"
 #include "db/MemberList_unk.h"
 #include "game/SelectMember.h"
 #include "game/Inventory.h"
@@ -14,8 +16,6 @@
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 extern "C" SelectMemberAnim_unk* fn_801F3FF8(atn::Task* parent, const char* path, int arg); // inferred: d2anime task
-extern "C" void fn_801FEF40(void* layout, int arg);
-extern "C" void fn_801FEE08(void* layout, unsigned int hash, const wchar_t* text); // inferred: sets a text
 // inferred: plays a system sound effect
 extern "C" atn::SoundRef fn_80117228(int id);
 extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes the task
@@ -25,16 +25,8 @@ extern "C" Pad_unk* lbl_8087EF70;
 extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
 extern "C" void fn_804A436C(int* cursor, int count, int wrap, int step, int arg); // inferred: moves a cursor
 // inferred: 2D point of a d2anime pane (0x14 bytes here); names invented
-struct SelectMemberPoint_unk {
-    SelectMemberPoint_unk() {}
-    float x;
-    float y;
-    float m08;
-    float m0C;
-    float m10;
-};
-extern "C" SelectMemberPoint_unk fn_801F4E8C(atn::Task* layout, unsigned int hash);
-extern "C" void fn_804A53D4(void* cursor, int a, void* b, const SelectMemberPoint_unk* pos, int c);
+// inferred: the draw rectangle of a pane (atn::D2A_DrawRect)
+typedef atn::D2A_DrawRect SelectMemberPoint_unk;
 extern "C" const wchar_t* fn_80116FC0(int a, int id); // inferred: message text
 extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text
 extern "C" GameTask* lbl_8087F430;
@@ -51,12 +43,12 @@ CharaParam_unk fn_80134800(CharaStatus* status, int id, int kindA, int indexA, i
 
 // inferred: position of the pane `name` (name invented)
 static inline SelectMemberPoint_unk __GetPos_unk(atn::Task* anim, const char* name) {
-    return fn_801F4E8C(anim, fn_800DC6B4(name));
+    return static_cast<atn::D2A_Task*>(anim)->fn_801F4E8C(fn_800DC6B4(name));
 }
 
 // inferred: sets the text of the pane `name` (name invented)
 static inline void __SetText_unk(SelectMemberAnim_unk* anim, const char* name, const wchar_t* text) {
-    fn_801FEE08(anim->GetLayout_unk(), fn_800DC6B4(name), text);
+    (anim->GetLayout_unk())->fn_801FEE08(fn_800DC6B4(name), text);
 }
 
 SelectMember* SelectMember::fn_8057162C(atn::Task* parent, int type, unsigned char save) {
@@ -87,7 +79,7 @@ int SelectMember::vf0C() {
         mAnims[0]->fn_800D246C(0);
         mAnims[0]->mVisible_unk = 0;
         mAnims[0]->mFlags |= 4;
-        fn_801FEF40(mAnims[0]->m58, 0);
+        mAnims[0]->m58.fn_801FEF40(0);
         for (int i = 0; i < 7; i++) {
             mAnims[1 + i]->fn_800D246C(0);
             mAnims[1 + i]->m4D = 0;
@@ -144,7 +136,7 @@ void SelectMember::vf14() {
             sprintf(name, "cursur_point%d", mCursor);
         }
         SelectMemberPoint_unk pos = __GetPos_unk(mAnims[0], name);
-        fn_804A53D4(MenuCommonTask::sInstance, 0, 0, &pos, 0);
+        (MenuCommonTask::sInstance)->fn_804A53D4(0, 0, &pos, 0);
         break;
     }
     case 3: {
@@ -153,7 +145,7 @@ void SelectMember::vf14() {
         char name[64];
         sprintf(name, "cursor_point%d", mCursor2 + 1);
         SelectMemberPoint_unk pos = __GetPos_unk(mAnims[8], name);
-        fn_804A53D4(MenuCommonTask::sInstance, 0, 0, &pos, 0);
+        (MenuCommonTask::sInstance)->fn_804A53D4(0, 0, &pos, 0);
         break;
     }
     case 4: {
@@ -162,7 +154,7 @@ void SelectMember::vf14() {
         char name[64];
         sprintf(name, "cursor_point%d", mCursor2 + 1);
         SelectMemberPoint_unk pos = __GetPos_unk(mAnims[8], name);
-        fn_804A53D4(MenuCommonTask::sInstance, 0, 0, &pos, 0);
+        (MenuCommonTask::sInstance)->fn_804A53D4(0, 0, &pos, 0);
         break;
     }
     }
@@ -349,9 +341,9 @@ void SelectMember::fn_80572450() {
     SelectMemberPoint_unk pos;
     pos.x = 0.0f;
     pos.y = 0.0f;
-    pos.m08 = 0.0f;
-    pos.m0C = 0.0f;
-    pos.m10 = 0.0f;
+    pos.w = 0.0f;
+    pos.h = 0.0f;
+    pos.z = 0.0f;
     for (int i = 0; i < 7; i++) {
         if (i >= (int)mMembers.mSize) {
             continue;

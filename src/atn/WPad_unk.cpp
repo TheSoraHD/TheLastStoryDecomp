@@ -108,7 +108,6 @@ WPad_unk::WPad_unk() {
     }
 }
 
-extern "C" void fn_800DEB04(WPad_unk* wpad, int port, int axis, int negative, int positive);
 
 #define WPAD_MIN(a, b) ((a) < (b) ? (a) : (b))
 #define WPAD_MAX(a, b) ((a) > (b) ? (a) : (b))
@@ -131,46 +130,46 @@ static inline void ReadAll_unk(WPad_unk* w) {
     }
 }
 
-extern "C" void fn_800DDD18(WPad_unk* wpad) {
+void WPad_unk::fn_800DDD18() {
     bool connected[4];
-    connected[0] = wpad->mConnected[0];
-    connected[1] = wpad->mConnected[1];
-    connected[2] = wpad->mConnected[2];
-    connected[3] = wpad->mConnected[3];
-    memset(wpad->mTrig, 0, sizeof(wpad->mTrig));
-    memset(wpad->mRelease, 0, sizeof(wpad->mRelease));
-    memset(wpad->mRepeat, 0, sizeof(wpad->mRepeat));
-    memcpy(wpad->mPrevAnalog, wpad->mAnalog, sizeof(wpad->mAnalog));
-    ReadAll_unk(wpad);
+    connected[0] = this->mConnected[0];
+    connected[1] = this->mConnected[1];
+    connected[2] = this->mConnected[2];
+    connected[3] = this->mConnected[3];
+    memset(this->mTrig, 0, sizeof(this->mTrig));
+    memset(this->mRelease, 0, sizeof(this->mRelease));
+    memset(this->mRepeat, 0, sizeof(this->mRepeat));
+    memcpy(this->mPrevAnalog, this->mAnalog, sizeof(this->mAnalog));
+    ReadAll_unk(this);
     for (int port = 0; port < 4; port++) {
-        wpad->mFlags[port] &= ~1;
-        if (!connected[port] && wpad->mStatus[port]->mErr == 0) {
+        this->mFlags[port] &= ~1;
+        if (!connected[port] && this->mStatus[port]->mErr == 0) {
             if (port == 0) {
                 for (int i = 0; i < 25; i++) {
-                    wpad->Release_unk(port, i);
+                    this->Release_unk(port, i);
                 }
                 for (int i = 0; i < 11; i++) {
-                    wpad->mAnalog[port][i] = 0.0f;
+                    this->mAnalog[port][i] = 0.0f;
                 }
                 for (int i = 0; i < 20; i++) {
-                    wpad->mAnalogButton[port][i] = 0.0f;
+                    this->mAnalogButton[port][i] = 0.0f;
                 }
             }
             continue;
         }
-        KPADStatus_unk* status = wpad->mStatus[port];
+        KPADStatus_unk* status = this->mStatus[port];
         if (status->mDevType == 2) {
-            wpad->mFlags[port] |= 1;
-            wpad->mAnalog[port][0] = status->mEx.mCl.mLStick[0];
-            wpad->mAnalog[port][1] = status->mEx.mCl.mLStick[1];
-            wpad->mAnalog[port][2] = status->mEx.mCl.mRStick[0];
-            wpad->mAnalog[port][3] = status->mEx.mCl.mRStick[1];
-            wpad->mAnalog[port][4] = 0.0f;
-            wpad->mAnalog[port][5] = 0.0f;
-            wpad->mAnalog[port][6] = 0.0f;
-            wpad->mAnalog[port][7] = 0.0f;
-            wpad->mAnalog[port][8] = 0.0f;
-            wpad->mAnalog[port][9] = 0.0f;
+            this->mFlags[port] |= 1;
+            this->mAnalog[port][0] = status->mEx.mCl.mLStick[0];
+            this->mAnalog[port][1] = status->mEx.mCl.mLStick[1];
+            this->mAnalog[port][2] = status->mEx.mCl.mRStick[0];
+            this->mAnalog[port][3] = status->mEx.mCl.mRStick[1];
+            this->mAnalog[port][4] = 0.0f;
+            this->mAnalog[port][5] = 0.0f;
+            this->mAnalog[port][6] = 0.0f;
+            this->mAnalog[port][7] = 0.0f;
+            this->mAnalog[port][8] = 0.0f;
+            this->mAnalog[port][9] = 0.0f;
             for (int i = 0; i < 20; i++) {
                 unsigned int mask;
                 switch (i) {
@@ -227,91 +226,91 @@ extern "C" void fn_800DDD18(WPad_unk* wpad) {
                 }
                 if (i == 15) {
                     if ((status->mEx.mCl.mHold & mask) == mask || (status->mHold & (1 << i)) == (1 << i)) {
-                        wpad->Press_unk(port, i);
+                        this->Press_unk(port, i);
                     } else {
-                        wpad->Release_unk(port, i);
+                        this->Release_unk(port, i);
                     }
                 } else if ((status->mEx.mCl.mHold & mask) == mask) {
-                    wpad->Press_unk(port, i);
+                    this->Press_unk(port, i);
                 } else {
-                    wpad->Release_unk(port, i);
+                    this->Release_unk(port, i);
                 }
             }
-            wpad->mAnalogButton[port][16] = (wpad->mHold[port] & 0x10000) == 0x10000 ? 1.0f : 0.0f;
-            wpad->mAnalogButton[port][17] = (wpad->mHold[port] & 0x20000) == 0x20000 ? 1.0f : 0.0f;
-            wpad->mAnalogButton[port][18] = (wpad->mHold[port] & 0x40000) == 0x40000 ? 1.0f : 0.0f;
-            wpad->mAnalogButton[port][19] = (wpad->mHold[port] & 0x80000) == 0x80000 ? 1.0f : 0.0f;
-            if (wpad->mAnalogButton[port][16] > 0.5f) {
-                wpad->Press_unk(port, 16);
-                wpad->Press_unk(port, 14);
+            this->mAnalogButton[port][16] = (this->mHold[port] & 0x10000) == 0x10000 ? 1.0f : 0.0f;
+            this->mAnalogButton[port][17] = (this->mHold[port] & 0x20000) == 0x20000 ? 1.0f : 0.0f;
+            this->mAnalogButton[port][18] = (this->mHold[port] & 0x40000) == 0x40000 ? 1.0f : 0.0f;
+            this->mAnalogButton[port][19] = (this->mHold[port] & 0x80000) == 0x80000 ? 1.0f : 0.0f;
+            if (this->mAnalogButton[port][16] > 0.5f) {
+                this->Press_unk(port, 16);
+                this->Press_unk(port, 14);
             } else {
-                wpad->Release_unk(port, 16);
-                wpad->Release_unk(port, 14);
+                this->Release_unk(port, 16);
+                this->Release_unk(port, 14);
             }
-            if (wpad->mAnalogButton[port][17] > 0.5f) {
-                wpad->Press_unk(port, 17);
+            if (this->mAnalogButton[port][17] > 0.5f) {
+                this->Press_unk(port, 17);
             } else {
-                wpad->Release_unk(port, 17);
+                this->Release_unk(port, 17);
             }
         } else {
-            wpad->mFlags[port] &= ~2;
+            this->mFlags[port] &= ~2;
             if (status->mDevType == 1) {
-                wpad->mAnalog[port][0] = status->mEx.mFs.mStick[0];
-                wpad->mAnalog[port][1] = status->mEx.mFs.mStick[1];
-                wpad->mAnalog[port][7] = status->mEx.mFs.mAcc[0];
-                wpad->mAnalog[port][8] = status->mEx.mFs.mAcc[1];
-                wpad->mAnalog[port][9] = status->mEx.mFs.mAcc[2];
+                this->mAnalog[port][0] = status->mEx.mFs.mStick[0];
+                this->mAnalog[port][1] = status->mEx.mFs.mStick[1];
+                this->mAnalog[port][7] = status->mEx.mFs.mAcc[0];
+                this->mAnalog[port][8] = status->mEx.mFs.mAcc[1];
+                this->mAnalog[port][9] = status->mEx.mFs.mAcc[2];
             } else {
-                wpad->mAnalog[port][0] = 0.0f;
-                wpad->mAnalog[port][1] = 0.0f;
-                wpad->mAnalog[port][7] = 0.0f;
-                wpad->mAnalog[port][8] = 0.0f;
-                wpad->mAnalog[port][9] = 0.0f;
+                this->mAnalog[port][0] = 0.0f;
+                this->mAnalog[port][1] = 0.0f;
+                this->mAnalog[port][7] = 0.0f;
+                this->mAnalog[port][8] = 0.0f;
+                this->mAnalog[port][9] = 0.0f;
             }
-            wpad->mAnalog[port][2] = 0.0f;
-            wpad->mAnalog[port][3] = 0.0f;
-            wpad->mAnalog[port][4] = status->mAcc[0];
-            wpad->mAnalog[port][5] = status->mAcc[1];
-            wpad->mAnalog[port][6] = status->mAcc[2];
-            if (status->mDevType == 1 || wpad->m40E0[port] == 0) {
+            this->mAnalog[port][2] = 0.0f;
+            this->mAnalog[port][3] = 0.0f;
+            this->mAnalog[port][4] = status->mAcc[0];
+            this->mAnalog[port][5] = status->mAcc[1];
+            this->mAnalog[port][6] = status->mAcc[2];
+            if (status->mDevType == 1 || this->m40E0[port] == 0) {
                 for (int i = 0; i < 20; i++) {
                     unsigned int bit = 1 << i;
                     if (i >= 16) {
-                        wpad->Release_unk(port, i);
+                        this->Release_unk(port, i);
                     } else if ((status->mHold & bit) == bit) {
-                        wpad->Press_unk(port, i);
+                        this->Press_unk(port, i);
                     } else {
-                        wpad->Release_unk(port, i);
+                        this->Release_unk(port, i);
                     }
                 }
             } else if ((status->mHold & 0x8000) == 0x8000) {
-                wpad->Press_unk(port, 15);
+                this->Press_unk(port, 15);
             } else {
-                wpad->Release_unk(port, 15);
+                this->Release_unk(port, 15);
             }
-            wpad->mAnalogButton[port][9] = (wpad->mHold[port] & 0x200) == 0x200 ? 1.0f : 0.0f;
-            wpad->mAnalogButton[port][8] = (wpad->mHold[port] & 0x100) == 0x100 ? 1.0f : 0.0f;
+            this->mAnalogButton[port][9] = (this->mHold[port] & 0x200) == 0x200 ? 1.0f : 0.0f;
+            this->mAnalogButton[port][8] = (this->mHold[port] & 0x100) == 0x100 ? 1.0f : 0.0f;
         }
-        DeadZone_unk(wpad->mAnalog[port][0]);
-        DeadZone_unk(wpad->mAnalog[port][1]);
-        DeadZone_unk(wpad->mAnalog[port][2]);
-        DeadZone_unk(wpad->mAnalog[port][3]);
-        fn_800DEB04(wpad, port, 0, 20, 21);
-        fn_800DEB04(wpad, port, 1, 22, 23);
+        DeadZone_unk(this->mAnalog[port][0]);
+        DeadZone_unk(this->mAnalog[port][1]);
+        DeadZone_unk(this->mAnalog[port][2]);
+        DeadZone_unk(this->mAnalog[port][3]);
+        fn_800DEB04(port, 0, 20, 21);
+        fn_800DEB04(port, 1, 22, 23);
         if (status[port].mDpdValid >= 2) {
             float width = lbl_8087EEE0->mWidth;
             float height = lbl_8087EEE0->mHeight;
-            wpad->mPointer[port].x = WPAD_MAX(0.0f, WPAD_MIN(width, width * (1.1f * status->mPos[0] + 1.0f) * 0.5f));
-            wpad->mPointer[port].y = WPAD_MAX(0.0f, WPAD_MIN(height, height * (1.1f * status->mPos[1] + 1.0f) * 0.5f));
+            this->mPointer[port].x = WPAD_MAX(0.0f, WPAD_MIN(width, width * (1.1f * status->mPos[0] + 1.0f) * 0.5f));
+            this->mPointer[port].y = WPAD_MAX(0.0f, WPAD_MIN(height, height * (1.1f * status->mPos[1] + 1.0f) * 0.5f));
         } else {
-            wpad->mPointer[port].x = -999.0f;
+            this->mPointer[port].x = -999.0f;
         }
-        if (wpad->mRumble[port] > 0 && --wpad->mRumble[port] <= 0) {
+        if (this->mRumble[port] > 0 && --this->mRumble[port] <= 0) {
             WPADControlMotor(port, 0);
         }
     }
     for (int i = 0; i < 4; i++) {
-        if (wpad->m40D0[i] == 0 && wpad->mConnected[i] != 0) {
+        if (this->m40D0[i] == 0 && this->mConnected[i] != 0) {
             WPADDisconnect(i);
         }
     }
@@ -320,58 +319,58 @@ extern "C" void fn_800DDD18(WPad_unk* wpad) {
 extern "C" {
 
 // inferred: turns a stick axis into two direction buttons
-void fn_800DEB04(WPad_unk* wpad, int port, int axis, int negative, int positive) {
-    float v = wpad->mAnalog[port][axis];
+void WPad_unk::fn_800DEB04(int port, int axis, int negative, int positive) {
+    float v = this->mAnalog[port][axis];
     if (v < -0.5f) {
-        if ((wpad->mHold[port] & negative) == negative || v < -0.8f) {
-            wpad->Press_unk(port, negative);
-            wpad->Release_unk(port, positive);
+        if ((this->mHold[port] & negative) == negative || v < -0.8f) {
+            this->Press_unk(port, negative);
+            this->Release_unk(port, positive);
         } else {
-            wpad->Release_unk(port, negative);
-            wpad->Release_unk(port, positive);
+            this->Release_unk(port, negative);
+            this->Release_unk(port, positive);
         }
     } else if (v > 0.5f) {
-        if ((wpad->mHold[port] & positive) == positive || v > 0.8f) {
-            wpad->Release_unk(port, negative);
-            wpad->Press_unk(port, positive);
+        if ((this->mHold[port] & positive) == positive || v > 0.8f) {
+            this->Release_unk(port, negative);
+            this->Press_unk(port, positive);
         } else {
-            wpad->Release_unk(port, negative);
-            wpad->Release_unk(port, positive);
+            this->Release_unk(port, negative);
+            this->Release_unk(port, positive);
         }
     } else {
-        wpad->Release_unk(port, negative);
-        wpad->Release_unk(port, positive);
+        this->Release_unk(port, negative);
+        this->Release_unk(port, positive);
     }
 }
 
 // inferred: button triggered
-int fn_800DEEDC(WPad_unk* wpad, int port, int button) {
-    return (wpad->mTrig[port] & (1 << button)) == (1 << button);
+int WPad_unk::fn_800DEEDC(int port, int button) {
+    return (this->mTrig[port] & (1 << button)) == (1 << button);
 }
 
 // inferred: button released
-int fn_800DEF04(WPad_unk* wpad, int port, int button) {
-    return (wpad->mRelease[port] & (1 << button)) == (1 << button);
+int WPad_unk::fn_800DEF04(int port, int button) {
+    return (this->mRelease[port] & (1 << button)) == (1 << button);
 }
 
 // inferred: button repeated
-int fn_800DEF2C(WPad_unk* wpad, int port, int button) {
-    return (wpad->mRepeat[port] & (1 << button)) == (1 << button);
+int WPad_unk::fn_800DEF2C(int port, int button) {
+    return (this->mRepeat[port] & (1 << button)) == (1 << button);
 }
 
 // inferred: button held
-int fn_800DEF54(WPad_unk* wpad, int port, int button) {
-    return (wpad->mHold[port] & (1 << button)) == (1 << button);
+int WPad_unk::fn_800DEF54(int port, int button) {
+    return (this->mHold[port] & (1 << button)) == (1 << button);
 }
 
 // inferred: analog value of a button
-float fn_800DEF7C(WPad_unk* wpad, int port, int button) {
-    return wpad->mAnalogButton[port][button];
+float WPad_unk::fn_800DEF7C(int port, int button) {
+    return this->mAnalogButton[port][button];
 }
 
 // inferred: stick axis
-float fn_800DEF94(WPad_unk* wpad, int port, int axis) {
-    return wpad->mAnalog[port][axis];
+float WPad_unk::fn_800DEF94(int port, int axis) {
+    return this->mAnalog[port][axis];
 }
 
 // inferred: 2D vector kept in memory (name invented)
@@ -384,17 +383,17 @@ struct StickVec_unk {
 };
 
 // inferred: stick flicked past `threshold` (axes 0-3; 0-1 left stick, 2-3 right stick)
-int fn_800DEFAC(WPad_unk* wpad, int port, int axis, float threshold) {
+int WPad_unk::fn_800DEFAC(int port, int axis, float threshold) {
     if (0 <= axis && axis <= 3) {
         float scale = 3.0f;
         StickVec_unk cur;
         StickVec_unk prev;
         if ((unsigned int)axis <= 1) {
-            cur.Set(scale * wpad->mAnalog[port][0], scale * wpad->mAnalog[port][1]);
-            prev.Set(scale * wpad->mPrevAnalog[port][0], scale * wpad->mPrevAnalog[port][1]);
+            cur.Set(scale * this->mAnalog[port][0], scale * this->mAnalog[port][1]);
+            prev.Set(scale * this->mPrevAnalog[port][0], scale * this->mPrevAnalog[port][1]);
         } else {
-            cur.Set(scale * wpad->mAnalog[port][2], scale * wpad->mAnalog[port][3]);
-            prev.Set(scale * wpad->mPrevAnalog[port][2], scale * wpad->mPrevAnalog[port][3]);
+            cur.Set(scale * this->mAnalog[port][2], scale * this->mAnalog[port][3]);
+            prev.Set(scale * this->mPrevAnalog[port][2], scale * this->mPrevAnalog[port][3]);
         }
         StickVec_unk d;
         d.y = cur.y - prev.y;
@@ -403,8 +402,8 @@ int fn_800DEFAC(WPad_unk* wpad, int port, int axis, float threshold) {
             return 1;
         }
     } else {
-        float v = wpad->mAnalog[port][axis];
-        if ((float)__fabs((double)v) > threshold && v * wpad->mPrevAnalog[port][axis] < 0.0f) {
+        float v = this->mAnalog[port][axis];
+        if ((float)__fabs((double)v) > threshold && v * this->mPrevAnalog[port][axis] < 0.0f) {
             return 1;
         }
     }
@@ -412,8 +411,8 @@ int fn_800DEFAC(WPad_unk* wpad, int port, int axis, float threshold) {
 }
 
 // inferred: enables the pointer
-void fn_800DF0F0(WPad_unk* wpad, int enable) {
-    wpad->mPointerEnabled = enable;
+void WPad_unk::fn_800DF0F0(int enable) {
+    this->mPointerEnabled = enable;
     if (enable != 0) {
         for (int i = 0; i < 4; i++) {
             KPADEnableDPD(i);
@@ -426,24 +425,24 @@ void fn_800DF0F0(WPad_unk* wpad, int enable) {
 }
 
 // inferred: pointer position on the screen
-atn::Vector2_unk fn_800DF154(WPad_unk* wpad, int port) {
-    return wpad->mPointer[port];
+atn::Vector2_unk WPad_unk::fn_800DF154(int port) {
+    return this->mPointer[port];
 }
 
 // inferred: sets the pointer sensitivity
-void fn_800DF16C(WPad_unk* wpad, int sensitivity) {
-    if (wpad->mSensitivity != sensitivity) {
-        wpad->mSensitivity = sensitivity;
+void WPad_unk::fn_800DF16C(int sensitivity) {
+    if (this->mSensitivity != sensitivity) {
+        this->mSensitivity = sensitivity;
         for (int i = 0; i < 4; i++) {
             WPADResetAutoSleepTimeCount(i);
         }
-        WPADSetAutoSleepTime(wpad->mSensitivity);
+        WPADSetAutoSleepTime(this->mSensitivity);
     }
 }
 
 // inferred: battery level of the first remote (4 when it is not connected)
-int fn_800DF1D0(WPad_unk* wpad) {
-    if (wpad->mConnected[0] == 0 && wpad->mStatus[0][0].mErr == 0) {
+int WPad_unk::fn_800DF1D0() {
+    if (this->mConnected[0] == 0 && this->mStatus[0][0].mErr == 0) {
         return 4;
     }
     unsigned char info[0x18];

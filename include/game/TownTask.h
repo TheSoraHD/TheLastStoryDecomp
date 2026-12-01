@@ -33,15 +33,17 @@ struct TownNode_unk {
     TownValue_unk mValue;  // 0x0C
 };
 struct TownTree_unk;
-extern "C" void fn_805B99A8(TownTree_unk* tree, TownNode_unk* node); // inferred: frees a subtree
 // inferred: tree header (size, root, ?, leftmost; the end node is &mRoot); nodes are freed by fn_805B99A8.
 // The destructor is inlined through five levels (five null checks of the address in ~TownTask); the class
 // names are invented.
 struct TownTreeBase_unk {
+    TownNode_unk* fn_805B80B0(const int*, TownNode_unk**, bool*, bool*);
+    TownNode_unk* fn_805B9838(TownNode_unk*, bool, bool, const TownValue_unk*);
+    void fn_805B99A8(TownNode_unk*);
     TownTreeBase_unk() : mSize(0), mRoot(0), mBegin((TownNode_unk*)&mRoot) {}
     ~TownTreeBase_unk() {
         if (mRoot != 0) {
-            fn_805B99A8((TownTree_unk*)this, mRoot);
+            fn_805B99A8(mRoot);
         }
     }
     unsigned int mSize;

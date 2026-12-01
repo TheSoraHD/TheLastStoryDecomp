@@ -1,6 +1,8 @@
 // game/GameTask.cpp (0x8036555C-0x80376B68): the field task (GameTask). The functions that use the string
 // pool are written in order up to 0x80370AE4 (fn_80370A78); the rest are accessors and dungeon helpers.
 #include "db/CharaIdTable_unk.h"
+#include "atn/D2A_Data.h"
+#include "db/BulletParam_unk.h"
 #include "atn/Task.h"
 #include "atn/NandManager.h"
 #include "game/GameTask.h"
@@ -182,7 +184,6 @@ extern "C" void fn_800EFA18(int type, int map);
 extern "C" int fn_800A555C(void* obj, int a, int b);
 struct Pad_unk;
 extern "C" Pad_unk* lbl_8087EF70;
-extern "C" void fn_804A5E40(MenuCommonTask* menu, int kind, atn::Vector3* pos, int arg);
 extern "C" atn::Vector3 lbl_807C7030;
 extern "C" atn::Task* lbl_8087F440;
 extern "C" atn::RenderConfig* lbl_8087EFA8; // render settings (atn::RenderConfig)
@@ -190,7 +191,6 @@ extern "C" double floor(double x);
 extern "C" double fmod(double x, double y);
 extern "C" float PSVECMag(const atn::Vector3* v);
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-extern "C" void fn_801FECE0(atn::D2A_Layout_unk* layout, unsigned int hash, float value);
 extern "C" float fn_8006EF48(atn::Font_unk* font, float size, const wchar_t* text, float f2, int a, int b);
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 extern "C" int lbl_8087F438; // inferred: the loading time is being measured
@@ -435,7 +435,7 @@ GameTask::GameTask(atn::Task* parent, const Option& option)
     mGlobalFlags[0] = 1;
     mGlobalFlags[44] = 1;
     lbl_8087F0A8->mCurrentLevel = 1;
-    SetConfig::sInstance->mShowTutorial = 1;
+    SetConfig::sInstance->mDialog.mShowTutorial = 1;
     if (lbl_8087F0A8->m194 != 0) {
         mGlobalFlags[290] = 1;
     }
@@ -1772,14 +1772,14 @@ void GameTask::vf10() {
         if (lbl_8087F540->m70 != 0 && lbl_8087F540->m70->m194 == 10) {
             m5650++;
         }
-        if ((m5650 > 90 || config->mEventSkipType == 2) && lbl_8087F540->m70 != 0 &&
+        if ((m5650 > 90 || config->mDialog.mEventSkipType == 2) && lbl_8087F540->m70 != 0 &&
             !(lbl_8087F0A8->m194 != 0 && lbl_8087F540->m70->m190 == 0x19D)) {
             int kind = lbl_8087F540->m70->fn_80541210()->mSkip;
             if (kind == 1 || kind == 2) {
                 if (m5654 > 0) {
                     m5654--;
                     atn::Vector3 pos = lbl_807C7030;
-                    fn_804A5E40(MenuCommonTask::sInstance, 7, &pos, 0);
+                    (MenuCommonTask::sInstance)->fn_804A5E40(7, pos, 0);
                     if (lbl_8087F0A8->mInput.fn_801231D0(0x28)) {
                         lbl_8087F540->fn_8047F994(0, 0);
                     }
@@ -1987,7 +1987,7 @@ static inline bool IsIconEnd_unk(atn::Task* task) {
 
 inline void atn::D2A_Task::SetLayoutValue_unk(const char* name, float value) {
     atn::D2A_Layout_unk* layout = &mData.m10;
-    fn_801FECE0(layout, fn_800DC6B4(name), value);
+    layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
 
 // inferred: used memory of a heap in MB
@@ -2816,7 +2816,6 @@ void GameTask::fn_8036E494() {
     lbl_8087F3C0->mSystem.mReplaying = 1;
 }
 
-extern "C" void fn_803CE070(GameSoundControl* control);
 
 // inferred: leaves the field for the camp (called by game/NewCampTask)
 void GameTask::fn_8036E624() {
@@ -2834,7 +2833,7 @@ void GameTask::fn_8036E624() {
     EnvSeManager* envSe = lbl_8087F418;
     envSe->m70 = envSe->m6C;
     envSe->m6C = 1;
-    fn_803CE070(GameSoundControl::sInstance);
+    GameSoundControl::sInstance->fn_803CE070();
     lbl_8087F3C0->mSystem.mReplaying = 0;
 }
 
@@ -3564,7 +3563,7 @@ void GameTask::fn_80370320(int index, int value, int arg) {
     if ((index >= 0x8C && index <= 0x15E) || (index >= 0x1AE && index <= 0x1E0)) {
         if (old != value && value != 0) {
             TutorialEntry_unk* data = fn_8021F09C(index);
-            if (data != 0 && (SetConfig::sInstance->mShowTutorial != 0 || index == 0x1B3) &&
+            if (data != 0 && (SetConfig::sInstance->mDialog.mShowTutorial != 0 || index == 0x1B3) &&
                 (mGlobalFlags[283] == 0 || (unsigned int)(index - 0x1B8) <= 1)) {
                 if (data->m04 != 0) {
                     fn_80376324(index);
@@ -3898,8 +3897,6 @@ void GameTask::fn_8037177C() {
 }
 
 // inferred: helpers defined further down (inline)
-extern "C" int fn_8004ED34(void* colli, void* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg);
 inline void RotateYXZ_unk(atn::Matrix3x4& mtx, const atn::Vector3& rot);
 inline void Scale_unk(atn::Matrix3x4& mtx, const atn::Vector3& s);
 extern "C" inline atn::Matrix3x4 fn_800F80A8(const atn::Vector3* pos);
@@ -3963,7 +3960,7 @@ void GameTask::fn_80371790() {
                 m.SetRotationY_unk(rot.y);
                 PSMTXMultVec(m.m, &dir, &dir);
                 atn::Vector3 to = from + dir * 20.0f;
-                if (fn_8004ED34(lbl_8087EE98, 0, &from, &to, 0x80000008, 0, 0) == 0) {
+                if (lbl_8087EE98->fn_8004ED34(0, &from, &to, 0x80000008, 0, 0) == 0) {
                     break;
                 }
                 rot.y = atn::WrapAngle_unk(1.5707964f + rot.y);
@@ -4092,7 +4089,6 @@ void GameTask::fn_803727DC() {
 #define GT_ASSERT_UNK(x) ((void)0)
 
 // inferred: multiplayer session (lbl_8087F610; layout from MP/D2AMpMenuResult.cpp); names invented
-extern "C" void fn_804DA3F4(MP::Manager2* s); // inferred: ends the session battle
 extern "C" SkillEffectManager* lbl_8087F9E8;
 // inferred: global accessors (weak copies of other files, called out of line by fn_803729B4)
 extern "C" inline atn::EffectManager* fn_800F7FA0() {
@@ -4134,8 +4130,6 @@ struct AimControl_unk {
 extern "C" inline AimControl_unk* fn_80318F90(CharaTask* chara) {
     return (AimControl_unk*)chara->mControl.get();
 }
-extern "C" int fn_8004ED34(void* colli, void* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg);
 // inferred: rotation matrix z, y, x (weak copy, as in game/Em203GreaterDaemon.cpp)
 extern "C" inline atn::Matrix3x4 fn_800109E0(const atn::Vector3& rot) {
     atn::Matrix3x4 m;
@@ -4191,7 +4185,7 @@ extern "C" inline void fn_80316E38(atn::Model* model, const atn::Matrix3x4* mtx)
 inline BattleTask* fn_8013A194() {
     return lbl_8087F048;
 }
-inline void* fn_801404F8() {
+inline ColliManager_unk* fn_801404F8() {
     return lbl_8087EE98;
 }
 extern "C" inline MP::Manager2* fn_800F7F90() {
@@ -4307,7 +4301,7 @@ void GameTask::fn_803729B4(CharaTask* chara) {
             atn::Matrix3x4 m = atn::Matrix3x4::fn_8013A13C(rot.y);
             dir.fn_80011410(m);
             atn::Vector3 to = from + dir * 20.0f;
-            if (fn_8004ED34(fn_801404F8(), 0, &from, &to, 0x80000008, 0, 0) == 0) {
+            if ((fn_801404F8())->fn_8004ED34(0, &from, &to, 0x80000008, 0, 0) == 0) {
                 break;
             }
             rot.y = atn::WrapAngle_unk(1.5707964f + rot.y);
@@ -4387,7 +4381,7 @@ void GameTask::fn_803729B4(CharaTask* chara) {
     DamageEffectParam_unk damage(*fn_802F0990()->GetDamage_unk());
     damage.mEnabled = 0;
     fn_802F0990()->SetDamage_unk(damage);
-    fn_804DA3F4(fn_800F7F90());
+    (fn_800F7F90())->fn_804DA3F4();
 }
 
 // inferred: the original emits this copy (and its "vector length error") right after fn_803729B4
@@ -4565,7 +4559,6 @@ void GameTask::fn_803737C0() {
 extern "C" void fn_800CB5B4(atn::SoundRef* sound, float volume, int frames); // inferred: fades the sound
 extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int detach);  // inferred: stops the sound
 extern "C" const char* fn_800EFE3C(int id); // inferred: sound name of a voice
-extern "C" int fn_8021A984(HitInfo_unk* hit);
 // inferred: update of the replay rewind (field state 0 with m5598 frames to rewind)
 // NONMATCHING: 99.5% - registers of the colour matrix block (left count and render settings swapped; tried
 // m55A0-- first, --m55A0, the copy constructor); the store through SetColorMatrix is the original one
@@ -4638,7 +4631,7 @@ void GameTask::fn_80373AE8() {
                 m563C = 14;
                 m55AC = 0;
                 fn_800CB5C8(&m55A8, 30, 0);
-                if (m55B4 != 0 && fn_8021A984(m55B4)) {
+                if (m55B4 != 0 && m55B4->fn_8021A984()) {
                     mCamera.m8D4 = 1;
                 }
             }

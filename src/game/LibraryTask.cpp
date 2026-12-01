@@ -1,4 +1,8 @@
+#include "atn/WordWrap_unk.h"
 #include "game/LibraryTask.h"
+#include "game/MenuCommonTask.h"
+#include "atn/D2A_Task.h"
+#include "atn/D2A_Data.h"
 #include "atn/Font_unk.h"
 #include "game/GameTask.h"
 #include "atn/Keyboard.h"
@@ -17,8 +21,6 @@ extern "C" void fn_804A39EC(atn::D2A_Task* anime, int arg1, int repeat, float fr
 extern "C" void fn_804A3A68(MenuLayout_unk* layout, int arg1, int repeat, float frame, float speed);
 extern "C" void fn_804A4494(int* cursor, int* top, int count, int page, int arg4, int sound);
 extern "C" void fn_804A4930(MenuLayout_unk* layout, int pos, int count, int page);
-extern "C" void fn_804A55FC(MenuCommonTask* menu, MenuLayout_unk* layout, int arg2, const atn::D2A_DrawRect* rect,
-                            int arg4);
 extern "C" void fn_800C3094(const char* group); // inferred: loads a sound group
 extern "C" void fn_800C3124(const char* group); // inferred: releases a sound group
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: plays a sound
@@ -29,17 +31,11 @@ extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button
 extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes the task
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 extern "C" int fn_800DC1DC(const wchar_t* s); // inferred: wide string to int
-extern "C" void fn_801FECE0(void* layout, unsigned int hash, float value);
-extern "C" void fn_801FED24(void* layout, unsigned int hash, int index, float value);
-extern "C" void fn_801FEE08(void* layout, unsigned int hash, const wchar_t* text);
 namespace atn {
 class Font_unk;
 }
 extern "C" atn::Font_unk* lbl_8087EEC8; // inferred: font
 extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, float f2, int a, int b); // inferred: width
-// inferred: word wrap of a text
-extern "C" std::basic_string<wchar_t> fn_800DFB40(const wchar_t* text, float width, float size, float f3, int a,
-                                                   int b, int c, int d);
 
 // inferred: event flags of the field
 extern "C" GameTask* lbl_8087F430;
@@ -58,21 +54,21 @@ extern "C" void fn_8008771C(void* group, const char* name, float* value, float m
 
 static const char* const sSeTable[] = {"SE_EV1605_001", "SE_EV1605_003", "SE_EV1605_002"};
 
-inline void SetLayoutValue_unk(void* layout, const char* name, float value) {
-    fn_801FECE0(layout, fn_800DC6B4(name), value);
+inline void SetLayoutValue_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
+    layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
-inline void SetLayoutValueAt_unk(void* layout, const char* name, int index, float value) {
-    fn_801FED24(layout, fn_800DC6B4(name), index, value);
+inline void SetLayoutValueAt_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
+    layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
-inline void SetLayoutText_unk(void* layout, const char* name, const wchar_t* text) {
-    fn_801FEE08(layout, fn_800DC6B4(name), text);
+inline void SetLayoutText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
+    layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
 inline bool IsEnd_unk(atn::D2A_Task* task) {
     float last = task->mData.mEndFrame;
     return task->mFrame >= last;
 }
 inline atn::D2A_DrawRect GetPanePos_unk(atn::D2A_Task* task, const char* name) {
-    return fn_801F4E8C(task, fn_800DC6B4(name));
+    return task->fn_801F4E8C(fn_800DC6B4(name));
 }
 
 LibraryTask* LibraryTask::sInstance;
@@ -251,7 +247,7 @@ void LibraryTask::fn_80469AB8() {
             char name[0x40];
             sprintf(name, "list_cursor%d", cursor - mTop + 1);
             atn::D2A_DrawRect rect = GetPanePos_unk(m54, name);
-            fn_804A55FC(MenuCommonTask::sInstance, m58[mCursor - mTop], 0, &rect, 0);
+            (MenuCommonTask::sInstance)->fn_804A55FC(m58[mCursor - mTop], 0, &rect, 0);
         }
         atn::D2A_DrawRect pos = GetPanePos_unk(m54, "sb_null");
         m80->SetValues1_unk("basePos", *(atn::D2A_DrawRect*)&pos);
@@ -385,10 +381,10 @@ int BookTask::vf0C() {
         }
         LibraryPage_unk* page = &mPages[0];
         if (page->mLeft == 2) {
-            m54[2]->fn_801F4E30("picture", (int)((atn::LoadHandle*)(&page->mPicture.m20))->fn_80473F18());
+            m54[2]->fn_801F4E30("picture", ((atn::LoadHandle*)(&page->mPicture.m20))->fn_80473F18());
         }
         if (page->mRight == 2) {
-            m60[2]->fn_801F4E30("picture", (int)((atn::LoadHandle*)(&page->mPicture.m20))->fn_80473F18());
+            m60[2]->fn_801F4E30("picture", ((atn::LoadHandle*)(&page->mPicture.m20))->fn_80473F18());
         }
         mLoad = 2;
         return 1;
@@ -495,10 +491,10 @@ void BookTask::fn_8046A9D0() {
             }
             LibraryPage_unk* page = &mPages[mPage];
             if (page->mLeft == 2) {
-                m54[2]->fn_801F4E30("picture", (int)((atn::LoadHandle*)(&page->mPicture.m20))->fn_80473F18());
+                m54[2]->fn_801F4E30("picture", ((atn::LoadHandle*)(&page->mPicture.m20))->fn_80473F18());
             }
             if (page->mRight == 2) {
-                m60[2]->fn_801F4E30("picture", (int)((atn::LoadHandle*)(&page->mPicture.m20))->fn_80473F18());
+                m60[2]->fn_801F4E30("picture", ((atn::LoadHandle*)(&page->mPicture.m20))->fn_80473F18());
             }
         } else if (frame > m50->mData.mEndFrame - 6.0f) {
             mTextFade = 1.0f - (m50->mData.mEndFrame - frame) / 6.0f;
@@ -546,9 +542,9 @@ void BookTask::fn_8046AE7C() {
     right = GetPanePos_unk(m50, "page_r");
     for (int i = 0; i < 3; i++) {
         SetLayoutValue_unk(&m54[i]->mData.m10, "fade", mTextFade);
-        fn_801F4728(m54[i], "basePos", (const float*)&left);
+        (m54[i])->fn_801F4728("basePos", &left);
         SetLayoutValue_unk(&m60[i]->mData.m10, "fade", mTextFade);
-        fn_801F4728(m60[i], "basePos", (const float*)&right);
+        (m60[i])->fn_801F4728("basePos", &right);
     }
     LibraryPage_unk* page = &mPages[mPage];
     m54[page->mLeft]->mFlags &= ~4;

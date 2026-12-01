@@ -1,4 +1,6 @@
 #include "atn/RenderSetting_unk.h"
+#include "atn/EffectManager.h"
+#include "atn/ColliManager_unk.h"
 #include "math/VecAssign_unk.h"
 #include "game/SkillEffectManager.h"
 #include "game/GameVoice.h"
@@ -26,24 +28,6 @@ extern "C" void* memset(void* dst, int c, unsigned long n);
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-// inferred: parameters of a camera mode of the field (0x3C bytes; names invented)
-struct QuarkCamParam_unk {
-    float mDist;  // 0x00
-    float m04;
-    float mPitch; // 0x08
-    float m0C;
-    float m10;
-    float m14;
-    float m18;
-    float m1C;
-    float m20;
-    float m24;
-    float m28;
-    float m2C;
-    float m30;
-    float m34;
-    int m38;
-};
 // inferred: point the camera looks at (lbl_8087F430 + 0x97C, as KrakenLook_unk in game/Em302Kraken.cpp)
 // inferred: the camera looks at `pos` (GameCamera::mTarget at GameTask + 0x97C; name invented)
 inline void SetLook_unk(GameCameraTarget_unk& t, const atn::Vector3& pos, bool flag) {
@@ -53,38 +37,22 @@ inline void SetLook_unk(GameCameraTarget_unk& t, const atn::Vector3& pos, bool f
     t.m24 = 0.0f;
     t.m04 = flag ? 1 : 0;
 }
-// inferred: field (lbl_8087F430): camera mode and follow state (names invented)
-struct Field_unk {
-    // inferred: changes the camera mode (name invented)
-    void SetCamera_unk(int mode, const QuarkCamParam_unk& param) {
-        if (m4D8 != mode) {
-            m4D8 = mode;
-            m4E4 = param;
-            m4E0 = 0.05f;
-            m4DC = 1.0f;
-        }
+// inferred: changes the camera mode of the field (name invented; GameCamera::m46C)
+inline void SetCamera_unk(GameCameraModeParam_unk& m, int mode, const GameCameraParam_unk& param) {
+    if (m.mMode != mode) {
+        m.mMode = mode;
+        m.mParam = param;
+        m.mStep = 0.05f;
+        m.mWeight = 1.0f;
     }
-    unsigned char m000[0x4D8];
-    int m4D8; // inferred: camera mode
-    float m4DC;
-    float m4E0;
-    QuarkCamParam_unk m4E4;
-    unsigned char m520[0x588 - 0x520];
-    QuarkCamParam_unk m588; // inferred: default parameters
-    unsigned char m5C4[0x8A0 - 0x5C4];
-    CharaTask* m8A0; // inferred: character the camera follows (as in game/Em302Kraken.cpp)
-    unsigned char m8A4[0x97C - 0x8A4];
-    GameCameraTarget_unk m97C;
-};
-extern "C" Field_unk* lbl_8087F430;
+}
+extern "C" GameTask* lbl_8087F430;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 // inferred: skill effect manager (lbl_8087F9E8); fn_8059C2A8 shows the skill of a character
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 // inferred: collision world and its ray test (see game/ChaserNpc.cpp)
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7);
 // inferred: debug menu entries (as in game/Em315Coffin.cpp)
 extern "C" void fn_80087994(void* group, const char* name, int* value, void* func, void* arg);
 extern "C" void fn_800874C8(void* group, const char* name, int* value, int min, int max, int step, void* func,
@@ -238,10 +206,10 @@ void EnemyQuarkFirst::vf10() {
         mLook.fn_80129A48(0.3f);
     }
     if (m157C != 0 && m58C != 8 && m58C != 2) {
-        Field_unk* field = lbl_8087F430;
-        field->m8A0 = 0;
-        field->m4D8 = 0;
-        field->m97C.m00 = 0;
+        GameTask* field = lbl_8087F430;
+        field->mCamera.m834 = 0;
+        field->mCamera.m46C.mMode = 0;
+        field->mCamera.mTarget.m00 = 0;
         m157C = 0;
     }
     fn_8014C540();
@@ -330,7 +298,6 @@ namespace atn {
 class EffectManager;
 }
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
 
 #include "game/HitParam_unk.h"
 extern "C" HitParam_unk lbl_807C6B90; // inferred: default parameters
@@ -350,10 +317,7 @@ struct QuarkDamage_unk {
 extern "C" void fn_8003EA3C(QuarkDamage_unk* result, HitInfo_unk* data, CharaTask* attacker, CharaTask* owner,
                             unsigned int flags, const HitParam_unk* param, int arg, int arg2);
 #include "math/Color4f_unk.h"
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
-extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 
 // inferred: turns towards m14E4 by `rate` of the difference (inlined in the states); name invented
 inline void EnemyQuarkFirst::TurnTo_unk(float rate) {
@@ -492,7 +456,7 @@ void EnemyQuarkFirst::vf100(int state) {
             color.g = 1.0f;
             color.b = 1.0f;
             color.a = 1.0f;
-            fn_8023A8B4(lbl_8087F3C0, &m1528, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
+            lbl_8087F3C0->fn_8023A8B4(&m1528, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
         }
         break;
     case 11:
@@ -528,7 +492,7 @@ void EnemyQuarkFirst::vf100(int state) {
 // 12 units, tested with a ray; name invented
 inline int EnemyQuarkFirst::FindJumpPlace_unk() {
     atn::Vector3 target = mC58.mC4->mPos;
-    void* world; // inferred: read before the mask call in the original
+    ColliManager_unk* world; // inferred: read before the mask call in the original
     for (int i = 0; i < 8; i++) {
         atn::Vector3 d(0.0f, 0.0f, 12.0f);
         Mtx m;
@@ -540,7 +504,7 @@ inline int EnemyQuarkFirst::FindJumpPlace_unk() {
         atn::Vector3 to = m14EC;
         to.y += 3.0f;
         world = lbl_8087EE98;
-        if (fn_8004ED34(world, 0, &from, &to, fn_80179D44() | 0x80000000, 0, 0) == 0) {
+        if (world->fn_8004ED34(0, &from, &to, fn_80179D44() | 0x80000000, 0, 0) == 0) {
             return 1;
         }
     }
@@ -619,7 +583,7 @@ void EnemyQuarkFirst::vf104() {
     case 8:
         if (mFlag31) {
             if (m58C == 10) {
-                fn_80239DAC(lbl_8087F3C0, this, 0, 1);
+                lbl_8087F3C0->fn_80239DAC(this, 0, 1);
             }
             vf100(6);
             fn_8016E970(2);
@@ -639,7 +603,7 @@ void EnemyQuarkFirst::vf104() {
     case 10:
         if (mFlag31) {
             if (m58C == 10) {
-                fn_80239DAC(lbl_8087F3C0, this, 0, 1);
+                lbl_8087F3C0->fn_80239DAC(this, 0, 1);
             }
             vf100(m1578);
         }
@@ -653,7 +617,7 @@ void EnemyQuarkFirst::vf104() {
         break;
     case 2:
         if (mFlag31) {
-            ((GameTask*)lbl_8087F430)->fn_80370AE4(0xCF, 1);
+            lbl_8087F430->fn_80370AE4(0xCF, 1);
             fn_801765D8();
         }
         vf108();
@@ -664,7 +628,6 @@ void EnemyQuarkFirst::vf104() {
     }
 }
 
-extern "C" void fn_8023A108(atn::EffectManager* mgr, atn::EfpFile* efp, int id, int arg); // inferred: effect fade
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: plays a sound
 
 // inferred: the counter attack reaches m14E4 (name invented)
@@ -745,7 +708,7 @@ void EnemyQuarkFirst::vf108() {
                 mFlag31 = 1;
             }
             if (m14C0 == m150C - 20 && m58C == 10) {
-                fn_80239DAC(lbl_8087F3C0, this, 0, 1);
+                lbl_8087F3C0->fn_80239DAC(this, 0, 1);
             }
             break;
         }
@@ -829,7 +792,7 @@ void EnemyQuarkFirst::vf108() {
                         if (TurnToCheck_unk(1.0f)) {
                         }
                     }
-                    ((GameTask*)lbl_8087F430)->fn_80370AE4(0xCE, 1);
+                    lbl_8087F430->fn_80370AE4(0xCE, 1);
                     EnemyQuarkSecond* second = (EnemyQuarkSecond*)m1540;
                     second->fn_80344DF4();
                     m1540->mPos = mPos;
@@ -848,8 +811,8 @@ void EnemyQuarkFirst::vf108() {
                     color.g = 1.0f;
                     color.b = 1.0f;
                     color.a = 1.0f;
-                    fn_8023A8B4(lbl_8087F3C0, &m1534, &mMotion, 0, pos, rot2, color, -1, -1, 1, 1.0f);
-                    fn_8023A108(lbl_8087F3C0, &m1534, 0, 10);
+                    lbl_8087F3C0->fn_8023A8B4(&m1534, &mMotion, 0, pos, rot2, color, -1, -1, 1, 1.0f);
+                    lbl_8087F3C0->fn_8023A108(&m1534, 0, 10);
                     fn_800C31F4("SE_DG040_105", 0, -1, 1.0f);
                     CharaTask* head = lbl_8087F8A0->mHead;
                     BattleTask* mgr = lbl_8087F048;
@@ -859,25 +822,25 @@ void EnemyQuarkFirst::vf108() {
                 }
                 break;
             }
-            Field_unk* field = lbl_8087F430;
+            GameTask* field = lbl_8087F430;
             if (m14BC == 0) {
                 if (mMotion.mTracks[0].m08 >= 50.0f) {
-                    ((GameTask*)field)->fn_80370B78(-1, 20, 0, -100.0f);
+                    field->fn_80370B78(-1, 20, 0, -100.0f);
                     m14BC++;
                 }
             } else if (m14BC == 1) {
                 if (mMotion.mTracks[0].m08 >= 60.0f) {
                     fn_8016E4C4(0);
-                    fn_80239DAC(lbl_8087F3C0, &m1534, 0, 0);
-                    ((GameTask*)lbl_8087F430)->fn_80370BD0(60, 5, -100.0f);
+                    lbl_8087F3C0->fn_80239DAC(&m1534, 0, 0);
+                    lbl_8087F430->fn_80370BD0(60, 5, -100.0f);
                     m14BC++;
                 }
             } else if (((EnemyQuarkSecond*)m1540)->m16B4 == 0) {
                 mFlag31 = 1;
                 if (m157C != 0) {
-                    field->m8A0 = 0;
-                    field->m4D8 = 0;
-                    field->m97C.m00 = 0;
+                    field->mCamera.m834 = 0;
+                    field->mCamera.m46C.mMode = 0;
+                    field->mCamera.mTarget.m00 = 0;
                     m157C = 0;
                 }
             }
@@ -885,29 +848,29 @@ void EnemyQuarkFirst::vf108() {
                 atn::Vector3 look = mPos;
                 look.y += 15.0f;
                 if (m157C == 0) {
-                    QuarkCamParam_unk param;
-                    param.mDist = 15.0f;
+                    GameCameraParam_unk param;
+                    param.m00 = 15.0f;
                     param.m04 = 0.7853982f;
-                    param.mPitch = 0.0f;
-                    param.m0C = field->m588.m0C;
+                    param.m08 = 0.0f;
+                    param.m0C = field->mCamera.m51C.m0C;
                     param.m10 = 8.0f;
-                    param.m14 = field->m588.m14;
-                    param.m18 = field->m588.m18;
-                    param.m1C = field->m588.m1C;
-                    param.m20 = field->m588.m20;
-                    param.m24 = field->m588.m24;
-                    param.m28 = field->m588.m28;
-                    param.m2C = field->m588.m2C;
-                    param.m30 = field->m588.m30;
-                    param.m34 = field->m588.m34;
-                    param.m38 = field->m588.m38;
-                    field->m8A0 = this;
-                    field->SetCamera_unk(4, param);
-                    SetLook_unk(field->m97C, look, false);
+                    param.m14 = field->mCamera.m51C.m14;
+                    param.m18 = field->mCamera.m51C.m18;
+                    param.m1C = field->mCamera.m51C.m1C;
+                    param.m20 = field->mCamera.m51C.m20;
+                    param.m24 = field->mCamera.m51C.m24;
+                    param.m28 = field->mCamera.m51C.m28;
+                    param.m2C = field->mCamera.m51C.m2C;
+                    param.m30 = field->mCamera.m51C.m30;
+                    param.m34 = field->mCamera.m51C.m34;
+                    param.m38 = field->mCamera.m51C.m38;
+                    field->mCamera.m834 = this;
+                    SetCamera_unk(field->mCamera.m46C, 4, param);
+                    SetLook_unk(field->mCamera.mTarget, look, false);
                     m157C = 1;
                 } else {
-                    field->m8A0 = this;
-                    field->m97C.mPos = look;
+                    field->mCamera.m834 = this;
+                    field->mCamera.mTarget.mPos = look;
                 }
             }
             return;
@@ -947,38 +910,38 @@ void EnemyQuarkFirst::vf108() {
         return;
     }
     case 8: {
-        Field_unk* field = lbl_8087F430;
+        GameTask* field = lbl_8087F430;
         if (m55C == 6) {
             if (m560 != 13) {
                 if (m560 == 14) {
                     atn::Vector3 pos = mPos;
                     pos.y += 15.0f;
                     if (m157C == 0) {
-                        QuarkCamParam_unk param;
-                    param.mDist = 15.0f;
+                        GameCameraParam_unk param;
+                    param.m00 = 15.0f;
                     param.m04 = 0.7853982f;
-                    param.mPitch = -0.43633232f;
-                    param.m0C = field->m588.m0C;
+                    param.m08 = -0.43633232f;
+                    param.m0C = field->mCamera.m51C.m0C;
                     param.m10 = 8.0f;
-                    param.m14 = field->m588.m14;
-                    param.m18 = field->m588.m18;
-                    param.m1C = field->m588.m1C;
-                    param.m20 = field->m588.m20;
-                    param.m24 = field->m588.m24;
-                    param.m28 = field->m588.m28;
-                    param.m2C = field->m588.m2C;
-                    param.m30 = field->m588.m30;
-                    param.m34 = field->m588.m34;
-                    param.m38 = field->m588.m38;
-                    field->m8A0 = this;
-                    field->SetCamera_unk(4, param);
+                    param.m14 = field->mCamera.m51C.m14;
+                    param.m18 = field->mCamera.m51C.m18;
+                    param.m1C = field->mCamera.m51C.m1C;
+                    param.m20 = field->mCamera.m51C.m20;
+                    param.m24 = field->mCamera.m51C.m24;
+                    param.m28 = field->mCamera.m51C.m28;
+                    param.m2C = field->mCamera.m51C.m2C;
+                    param.m30 = field->mCamera.m51C.m30;
+                    param.m34 = field->mCamera.m51C.m34;
+                    param.m38 = field->mCamera.m51C.m38;
+                    field->mCamera.m834 = this;
+                    SetCamera_unk(field->mCamera.m46C, 4, param);
                     atn::Vector3 look = mPos;
                     look.y += 25.0f;
-                    SetLook_unk(field->m97C, look, false);
+                    SetLook_unk(field->mCamera.mTarget, look, false);
                     m157C = 1;
                     } else {
-                        field->m8A0 = this;
-                        field->m97C.mPos = pos;
+                        field->mCamera.m834 = this;
+                        field->mCamera.mTarget.mPos = pos;
                     }
                 } else {
                     mFlag31 = 1;
@@ -1011,7 +974,7 @@ int EnemyQuarkFirst::fn_803383E4() {
         from.y += 5.0f;
         atn::Vector3 to = from;
         to += dir * (dist - 12.0f);
-        if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, 0x80000000, 0, 0) == 0) {
+        if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0) == 0) {
             m14F8 = mPos;
             m14EC = to;
             m14EC.y = mPos.y;

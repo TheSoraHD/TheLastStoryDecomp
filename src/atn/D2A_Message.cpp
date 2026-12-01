@@ -1,4 +1,5 @@
 #include "atn/D2A_Message.h"
+#include "atn/D2A_Manager.h"
 #include "std/string_members.h"
 #include "std/vector.h"
 #include "atn/DrawHelper.h"
@@ -10,7 +11,6 @@ extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 // inferred: functions of the string tables (automatic names)
 extern "C" void fn_801F0670(atn::D2A_StringTable_unk* table, int key, std::basic_string<wchar_t>& value, int arg);
 extern "C" std::basic_string<wchar_t> fn_801F0758(atn::D2A_StringTable_unk* table, int key);
-extern "C" void fn_801FEA9C(atn::D2A_Layout_unk* layout, atn::D2A_TextParam_unk* text); // inferred: unregisters
 
 #include "atn/D2A_MsgPiece_unk.h"
 
@@ -24,7 +24,6 @@ namespace atn {
 class D2A_Manager;
 }
 extern "C" atn::D2A_Manager* lbl_8087F138;
-extern "C" void fn_801F10E0(atn::D2A_Manager* icons, int icon, D2A_IconRect_unk* rect, float alpha);
 extern "C" float fn_801F1E7C(int icon, float size); // inferred: width of an icon
 
 namespace atn {
@@ -73,7 +72,7 @@ __declspec(noinline) void D2A_TextParam_unk::fn_801F25E0(int key, const std::bas
 
 D2A_Message::~D2A_Message() {
     if (mFC != 0) {
-        fn_801FEA9C(&((D2A_Data*)mFC)->m10, &mText);
+        (&((D2A_Data*)mFC)->m10)->fn_801FEA9C(&mText);
     }
 }
 
@@ -169,7 +168,7 @@ void D2A_Message::vf18() {
                 iconRect.h = rect.h;
                 iconRect.z = rect.z;
                 iconRect.x = x;
-                fn_801F10E0(lbl_8087F138, piece->mIcon, &iconRect, 255.0f * color.a);
+                lbl_8087F138->fn_801F10E0(piece->mIcon, &iconRect, 255.0f * color.a);
                 x += fn_801F1E7C(piece->mIcon, rect.w);
             }
         }

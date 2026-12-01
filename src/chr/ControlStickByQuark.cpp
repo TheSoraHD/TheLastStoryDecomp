@@ -2,6 +2,8 @@
 // 0x8077DE00-0x8077ED00, RTTI names in .data). The classes are declared in .dol order in
 // chr/ControlStickByQuark.h (their implicit destructors are emitted at the end of the file).
 #include "db/CharaIdTable_unk.h"
+#include "atn/EffectManager.h"
+#include "atn/ColliManager_unk.h"
 #include "chr/ControlStickByQuark.h"
 #include "game/PopupTask.h"
 #include "game/GameVoice.h"
@@ -53,10 +55,6 @@ struct Pad_unk;
 extern "C" Pad_unk* lbl_8087EF70;
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7);
-extern "C" int fn_8004D388(void* world, atn::ColliResult_unk* result, CharaTask::Sphere_unk* sphere, atn::Vector3* move,
-                           unsigned int mask, void* ignore, int arg, float radius); // inferred: sweep test
 // inferred: the damage computation (game/DamageCalc_unk.h, with the record above)
 struct DamageParam_unk;
 extern "C" DamageParam_unk lbl_807C6B90;
@@ -125,11 +123,7 @@ class EffectManager;
 }
 #include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
 extern "C" atn::EfpFile* fn_800EFBC4(int id); // inferred: battle effect of row `id`
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
 
 // inferred: plays an effect on a model (name invented)
 static inline void PlayEfp_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
@@ -146,7 +140,7 @@ static inline void PlayEfp_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(mgr, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: special sword attack held by chr::ControlStickSwordSp (class unknown)
@@ -745,21 +739,21 @@ int ControlThrustForGhoul::vf0C() {
             from.y += 10.0f;
             atn::Vector3 to = from + back;
             atn::ColliResult_unk result;
-            if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, 0x80000000, 0, 0)) {
+            if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0)) {
                 back = Front_unk(mChara) * -25.0f;
                 atn::Matrix3x4 rl;
                 PSMTXRotRad(rl.m, 'y', 0.9424779f);
                 PSMTXMultVec(rl.m, &back, &back);
                 mTarget = Owner_unk(this)->mPos + back;
                 to = from + back;
-                if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, 0x80000000, 0, 0)) {
+                if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0)) {
                     back = Front_unk(mChara) * -25.0f;
                     atn::Matrix3x4 rr;
                     PSMTXRotRad(rr.m, 'y', -0.9424779f);
                     PSMTXMultVec(rr.m, &back, &back);
                     mTarget = Owner_unk(this)->mPos + back;
                     to = from + back;
-                    if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, 0x80000000, 0, 0)) {
+                    if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0)) {
                         back = Front_unk(mChara) * -20.0f;
                         mTarget = Owner_unk(this)->mPos + back;
                     }
@@ -769,7 +763,7 @@ int ControlThrustForGhoul::vf0C() {
             from.y += 10.0f;
             to = mTarget;
             to.y -= 10.0f;
-            if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, 0x80000000, 0, 0)) {
+            if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0)) {
                 mTarget = result.m04;
             }
             mStart = mChara->mPos;
@@ -913,7 +907,7 @@ int ControlStickSwordSp::vf0C() {
                 color.g = 1.0f;
                 color.b = 1.0f;
                 color.a = 1.0f;
-                fn_8023A8B4(lbl_8087F3C0, efp, (atn::Model*)m, 0, pos, rot, color, -1, -1, 1, 1.0f);
+                lbl_8087F3C0->fn_8023A8B4(efp, (atn::Model*)m, 0, pos, rot, color, -1, -1, 1, 1.0f);
             }
             mAttack->vf0C(0, 1);
             mState = 1;
@@ -1176,7 +1170,7 @@ int ControlMatHoldDamage::vf0C() {
         PSMTXMultVec(rot.m, &move, &move);
         atn::ColliResult_unk result;
         CharaTask::Sphere_unk sphere = mChara->fn_80176548(mChara->mPos);
-        fn_8004D388(lbl_8087EE98, &result, &sphere, &move, 0x80000000, mChara->GetColli_unk(), 0, sphere.mRadius);
+        lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &move, 0x80000000, mChara->GetColli_unk(), 0, sphere.mRadius);
         atn::Vector3 pos = result.m10;
         CharaTask* o = mChara;
         pos -= o->m5A4;
@@ -1478,7 +1472,7 @@ int ControlThrownSkelton::vf0C() {
     atn::ColliCapsule* colli = &mChara->mColli;
     atn::Vector3 from = mChara->mPos + mDir * 5.0f;
     atn::Vector3 to = mChara->mPos + mDir * 30.0f;
-    if (fn_8004ED34(world, &result, &from, &to, mChara->fn_80179D44(), colli, 0)) {
+    if (world->fn_8004ED34(&result, &from, &to, mChara->fn_80179D44(), colli, 0)) {
         CharaTask* c = mChara;
         c->mPos = result.m04;
         mDir.y = 0.0f;
@@ -2053,7 +2047,7 @@ boost::function<void()> ControlStickZanGurgCliff::vf10() const {
 
 ControlReflectLaser::~ControlReflectLaser() {
     if (lbl_8087F3C0) {
-        fn_80239DAC(lbl_8087F3C0, this, -2, 0);
+        lbl_8087F3C0->fn_80239DAC(this, -2, 0);
     }
 }
 
@@ -2122,12 +2116,6 @@ extern "C" inline int fn_801A03F4(atn::ColliBase* obj) {
     return (obj->mFlags >> 1) & 1;
 }
 // inferred: the character owning the shape
-extern "C" inline CharaTask* fn_801A0400(atn::ColliBase* obj) {
-    return (CharaTask*)obj->m0C;
-}
-extern "C" inline EnemyTask* fn_801A0408(EnemyManager* mgr) {
-    return mgr->mHead;
-}
 // inferred: rotation matrix from euler angles (weak copy 0x800109E0 of Event/Puppeteer_CharaTask.cpp)
 extern "C" inline atn::Matrix3x4 fn_800109E0(const atn::Vector3& rot) {
     atn::Matrix3x4 m;
@@ -2169,7 +2157,7 @@ extern "C" inline GameConfig_unk* fn_800F52F8() {
 inline BattleTask* fn_8013A194() {
     return lbl_8087F048;
 }
-inline void* fn_801404F8() {
+inline ColliManager_unk* fn_801404F8() {
     return lbl_8087EE98;
 }
 namespace chr {
@@ -2199,7 +2187,7 @@ int ControlReflectLaser::vf0C() {
             dir.fn_80011410(fn_800109E0(front));
             float best = 1e16f;
             EnemyTask* target = 0;
-            for (EnemyTask* e = fn_801A0408(fn_801A03E0()); e != 0; e = fn_801A03EC(e)) {
+            for (EnemyTask* e = (fn_801A03E0())->fn_801A0408(); e != 0; e = fn_801A03EC(e)) {
                 if (e->CanAct_unk()) {
                     atn::Vector3 d = *e->fn_8013C38C() - pos;
                     float len = d.Length_unk();
@@ -2229,10 +2217,10 @@ int ControlReflectLaser::vf0C() {
         atn::ColliResult_unk result;
         atn::Vector3 from(pos);
         atn::Vector3 to = pos + mDir * 1000.0f;
-        if (fn_8004ED34(fn_801404F8(), &result, &from, &to, 6, mChara->GetColli_unk(), 0)) {
+        if ((fn_801404F8())->fn_8004ED34(&result, &from, &to, 6, mChara->GetColli_unk(), 0)) {
             atn::ColliBase* obj = result.m38;
             if (obj != 0 && fn_801A03F4(obj)) {
-                CharaTask* hit = fn_801A0400(result.m38);
+                CharaTask* hit = result.m38->fn_801A0400();
                 if (hit != 0 && hit->fn_8013A158() && hit->CanAct_unk()) {
                     fn_8013A194()->fn_800FAB80(mChara, fn_80219E6C(0x76F), fn_8013A194()->fn_800F8548(), &result.m04,
                                 &lbl_807C7030, 0, 0x1E, -1, -1, 0.0f, 1.0f);

@@ -1,4 +1,5 @@
 #include "atn/GraphicsDevice.h"
+#include "atn/Texture_unk.h"
 #include "atn/FadeCommon.h"
 #include "atn/RenderManager.h"
 #include "atn/Memory.h"
@@ -6,7 +7,6 @@
 
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes the task
-extern "C" void fn_800D5A3C(atn::Texture_unk* tex);
 
 namespace atn {
 
@@ -96,7 +96,7 @@ FadeCapture::FadeCapture(Task* parent, int duration, unsigned int color0, unsign
     if (ownBuffer != 0) {
         mTex.fn_800D5B58(lbl_8087EEE0->mWidth, lbl_8087EEE0->mHeight, 6, 0, "ResolveTexture");
     } else {
-        fn_800D5A3C(&mTex);
+        mTex.fn_800D5A3C();
     }
 }
 

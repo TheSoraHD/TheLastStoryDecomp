@@ -1,4 +1,6 @@
 #include "db/CharaIdTable_unk.h"
+#include "atn/EffectManager.h"
+#include "atn/ColliManager_unk.h"
 #include "game/Em203GreaterDaemonRed.h"
 #include "game/GameTask.h"
 #include "game/GameScene.h"
@@ -63,28 +65,19 @@ namespace atn {
 class EffectManager;
 }
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
-extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: plays a sound
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" SkillEffectManager* lbl_8087F9E8;
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
 // inferred: weak copies of other files, called out of line
 extern "C" bool fn_800E0AB0(const IntVector_unk* v);
 extern "C" unsigned int fn_800E0AA8(const IntVector_unk* v);
 extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // inferred: dot product
 // inferred: bit 2 of the status flags (weak copy 0x8029597C); name invented
-extern "C" inline int fn_8029597C(CharaStatus* status) {
-    return (status->m0C >> 2) & 1;
-}
 
 // inferred: length in the xz plane (weak copy 0x801C3910, as in chr/ControlMoveCursor.cpp)
 extern "C" inline float fn_801C3910(const atn::Vector3& v) {
@@ -278,8 +271,8 @@ inline void Em203GreaterDaemonRed::ResetState_unk() {
     m590 = lbl_8087F048->fn_800F8548();
     m152C = 0.0f;
     m15B8 = 0;
-    fn_80239DAC(lbl_8087F3C0, this, 2000, 1);
-    fn_80239DAC(lbl_8087F3C0, this, 1000, 1);
+    lbl_8087F3C0->fn_80239DAC(this, 2000, 1);
+    lbl_8087F3C0->fn_80239DAC(this, 1000, 1);
 }
 
 // inferred: plays a motion on track 0
@@ -618,7 +611,7 @@ void Em203GreaterDaemonRed::vf3C(HitMsg_unk* msg, int) {
         mMotion.mTracks[0].m0C = 0.5f;
         mMotion.fn_80097C08(0, 0x37, 0, 0, 1, 0.0f, 0.1f);
         m1530 = atn::Vector3(0.0f, -80.0f, 0.0f);
-        fn_80239DAC(lbl_8087F3C0, this, -2, 1);
+        lbl_8087F3C0->fn_80239DAC(this, -2, 1);
     } else if (down == 0 && (mStatus.m0C & 4) == 4) {
         ResetState_unk();
         m58C = 19;
@@ -828,7 +821,7 @@ void Em203GreaterDaemonRed::fn_80296B8C(int wait) {
         dir.Normalize_unk();
     }
     int stun = 0;
-    if (!fn_800E0AB0(&m1504[1]) && m1504[1][m151C] == 4 && fn_8029597C(&mStatus) == 0) {
+    if (!fn_800E0AB0(&m1504[1]) && m1504[1][m151C] == 4 && mStatus.fn_8029597C() == 0) {
         stun = 1;
     }
     int next = 0;
@@ -972,7 +965,7 @@ void Em203GreaterDaemonRed::fn_80297474() {
             m14B4 = 2;
             PlayMotion_unk(2, 1, 0, 1.5f);
             m14B8 = 0;
-            fn_80239DAC(lbl_8087F3C0, this, 1002, 1);
+            lbl_8087F3C0->fn_80239DAC(this, 1002, 1);
             m14B4 = 2;
         } else if (mMotion.mTracks[0].m08 >= 10.0f && mMotion.mTracks[0].m08 < 11.0f) {
             if (lbl_8087F430->fn_80370A78(0x97) == 0) {
@@ -986,13 +979,13 @@ void Em203GreaterDaemonRed::fn_80297474() {
             color.g = 1.0f;
             color.b = 1.0f;
             color.a = 1.0f;
-            fn_8023A8B4(lbl_8087F3C0, &m15BC, &mMotion, 0, pos, lbl_807C7030, color, -1, -1, 1, 2.0f);
+            lbl_8087F3C0->fn_8023A8B4(&m15BC, &mMotion, 0, pos, lbl_807C7030, color, -1, -1, 1, 2.0f);
         } else if (mMotion.mTracks[0].m08 >= 47.0f && mMotion.mTracks[0].m08 < 48.0f) {
             wchar_t text[256];
             memset(text, 0, sizeof(text));
             fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0xD9), m60->mName);
             lbl_8087F048->fn_80109828(text);
-            fn_80239DAC(lbl_8087F3C0, this, 1002, 1);
+            lbl_8087F3C0->fn_80239DAC(this, 1002, 1);
             fn_80232B7C(this, 1002);
             atn::Vector3 pos(0.0f, 0.0f, 0.0f);
             atn::Vector3 rot(0.0f, 0.0f, 0.0f);
@@ -1001,7 +994,7 @@ void Em203GreaterDaemonRed::fn_80297474() {
             color.g = 1.0f;
             color.b = 1.0f;
             color.a = 1.0f;
-            fn_8023A8B4(lbl_8087F3C0, &m15C8, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
+            lbl_8087F3C0->fn_8023A8B4(&m15C8, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
             fn_8029BE7C();
             for (unsigned int i = 0; i < 32; i++) {
                 SkillEffect* skill = i < 32 ? &lbl_8087F9E8->mBullets[i] : 0;
@@ -1015,7 +1008,7 @@ void Em203GreaterDaemonRed::fn_80297474() {
                     c.g = 1.0f;
                     c.b = 1.0f;
                     c.a = 1.0f;
-                    fn_8023A8B4(lbl_8087F3C0, &m162C, 0, 0, skill->m10, skill->m1C, c, -1, -1, 1, 1.0f);
+                    lbl_8087F3C0->fn_8023A8B4(&m162C, 0, 0, skill->m10, skill->m1C, c, -1, -1, 1, 1.0f);
                 }
             }
         }
@@ -1078,7 +1071,7 @@ void Em203GreaterDaemonRed::fn_8029795C() {
                 color.g = 1.0f;
                 color.b = 1.0f;
                 color.a = 1.0f;
-                fn_8023A8B4(lbl_8087F3C0, &m15E4, 0, 0, m15D4[m15D4.mSize - 1].mPos, mRot, color, -1, -1, 1, 1.0f);
+                lbl_8087F3C0->fn_8023A8B4(&m15E4, 0, 0, m15D4[m15D4.mSize - 1].mPos, mRot, color, -1, -1, 1, 1.0f);
                 fn_800C31F4("SE_SP016_001", 0, -1, 1.0f);
             }
             m15D4.push_back(thunder);
@@ -1105,7 +1098,7 @@ void Em203GreaterDaemonRed::fn_8029795C() {
     }
     for (unsigned int i = 0; i < m15D4.mSize; i++) {
         if (m15E0 == m169C + m15D4[i].mFrame) {
-            fn_80239DAC(lbl_8087F3C0, this, i + 1000, 1);
+            lbl_8087F3C0->fn_80239DAC(this, i + 1000, 1);
             BattleTask* effect = lbl_8087F048;
             int id = effect->fn_800F8548();
             effect->fn_800FAB80(this, m14FC[m14C8], id, &m15D4[i].mPos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
@@ -1114,14 +1107,14 @@ void Em203GreaterDaemonRed::fn_8029795C() {
                 fn_800C31F4("SE_EM203_004", 0, -1, 1.0f);
             }
         } else if (m15E0 == m169C + m15D4[i].mFrame + 30) {
-            fn_80239DAC(lbl_8087F3C0, this, i + 2000, 1);
+            lbl_8087F3C0->fn_80239DAC(this, i + 2000, 1);
         }
     }
     int max = m1690 * m1694;
     if ((int)m15D4.mSize >= max && m15E0 >= m169C + m15D4[max - 1].mFrame + 30) {
         for (unsigned int i = 0; i < m15D4.mSize; i++) {
-            fn_80239DAC(lbl_8087F3C0, this, i + 2000, 1);
-            fn_80239DAC(lbl_8087F3C0, this, i + 1000, 0);
+            lbl_8087F3C0->fn_80239DAC(this, i + 2000, 1);
+            lbl_8087F3C0->fn_80239DAC(this, i + 1000, 0);
         }
         m15D4.mSize -= m15D4.mSize;
         if (m14C4 == 6) {
@@ -1599,7 +1592,7 @@ void Em203GreaterDaemonRed::fn_8029B59C() {
     atn::Vector3 to = mPos;
     from.y += 5.0f;
     to.y -= 10000.0f;
-    if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, 0x20000000, 0, 0) != 0) {
+    if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x20000000, 0, 0) != 0) {
         m1648 = result.m10;
     }
 }

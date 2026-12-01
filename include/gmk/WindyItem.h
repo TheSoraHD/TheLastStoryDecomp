@@ -69,6 +69,7 @@ struct WindySlot_unk {
 // name is in the DOL (__vt__Q23gmk9WindyItem, 0xF28 bytes).
 class WindyItem : public GimmickCommon {
 public:
+    int fn_8043A530();
     WindyItem(atn::Task* parent, int id, int arg);
     static GimmickCommon* fn_80436E34(atn::Task* parent, int id, int arg); // inferred: factory
     virtual ~WindyItem();

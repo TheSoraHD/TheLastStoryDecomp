@@ -1,4 +1,6 @@
 #include "atn/RenderSetting_unk.h"
+#include "db/BulletParam_unk.h"
+#include "atn/EffectManager.h"
 #include "game/Em205Ogre.h"
 #include "math/VecAssign_unk.h"
 #include "game/GameTask.h"
@@ -19,7 +21,6 @@ extern "C" int strcmp(const char* a, const char* b);
 extern "C" int atoi(const char* s);
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: length
-extern "C" int fn_8021A984(HitInfo_unk* hit);
 extern "C" SkillEffectManager* lbl_8087F9E8;
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" int rand();
@@ -30,11 +31,8 @@ namespace atn {
 class EffectManager;
 }
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
-extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 // inferred: plays an effect resource (as in game/ColliAttrManager.cpp; the color is passed as null here)
-extern "C" void fn_8023A680(atn::EffectManager* mgr, atn::EffFile* res, int a, int b, void* mtx, const atn::Vector3* pos,
-                            const atn::Vector3* rot, const void* color, float scale, int e, int f, int g);
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" void fn_800CB6B0(atn::SoundRef* sound, int arg, float distance); // inferred: sets the distance
 extern "C" atn::RenderConfig* lbl_8087EFA8;
@@ -470,9 +468,9 @@ void Em205Ogre::vf108() {
                         if (g != 0) {
                             atn::Vector3 pos = g->vf54();
                             pos.y = g->m6C.y;
-                            fn_80239DAC(lbl_8087F3C0, this, 0, 1);
+                            lbl_8087F3C0->fn_80239DAC(this, 0, 1);
                             fn_80232B7C(this, 0);
-                            fn_8023A680(lbl_8087F3C0, m1514.get(), -1, 0, 0, &pos, 0, 0, 1.0f, 0, -1, 1);
+                            lbl_8087F3C0->fn_8023A680(m1514.get(), -1, 0, 0, &pos, 0, 0, 0, -1, 1, 1.0f);
                             PlaySe_unk("SE_DG010_014", g->vf54());
                         }
                     }
@@ -608,7 +606,7 @@ void Em205Ogre::fn_802B9C5C() {
     if (lbl_8087F9E8 != 0) {
         for (unsigned int i = 0; i < 32; i++) {
             SkillEffect* bullet = lbl_8087F9E8->GetBullet_unk(i);
-            if (bullet != 0 && bullet->IsActive_unk() && fn_8021A984(bullet->m04) &&
+            if (bullet != 0 && bullet->IsActive_unk() && bullet->m04->fn_8021A984() &&
                 bullet->fn_80599C90(this)) {
                 atn::Vector3 d = bullet->m10 - mPos;
                 float dist = PSVECMag(&d) - 0.75f * (bullet->m5C * bullet->m28);

@@ -27,7 +27,6 @@ extern "C" atn::RenderConfig* lbl_8087EFA8;
 #include "atn/GraphicsDevice.h" // inferred: the clear color (ARGB) of the graphics device
 
 
-extern "C" void fn_800D594C(atn::Texture_unk* tex, const char* path); // inferred: loads a texture and waits
 
 
 
@@ -46,8 +45,8 @@ PostFxRain::PostFxRain()
     }
     mB8.m2D = 1;
     mB8.m2E = 1;
-    fn_800D594C(&mB8, "heat_waves01.texture");
-    fn_800D594C(&m88, "drop_warp.texture");
+    mB8.fn_800D594C("heat_waves01.texture");
+    m88.fn_800D594C("drop_warp.texture");
     m20 = m0C = m10 = 0.0f;
 }
 

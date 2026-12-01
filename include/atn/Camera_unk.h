@@ -36,6 +36,22 @@ namespace atn {
 // engine camera atn::Camera (0x1F4 bytes; name from SetPosition__Q23atn6Camera of the RSO; the
 // other member names are invented). Camera_unk is kept as a typedef for the existing code.
 struct Camera {
+    void fn_8052ACC8(float aspect) { mAspect = aspect; } // inferred: weak copy 0x8052ACC8
+    atn::Matrix44_unk* fn_804ABEE4() { return &mProj; } // inferred: weak copy 0x804ABEE4
+    void fn_804A9EAC(float right) { mRight = right; } // inferred: weak copy 0x804A9EAC
+    void fn_804A9EA4(float left) { mLeft = left; } // inferred: weak copy 0x804A9EA4
+    void fn_804A9E9C(float bottom) { mBottom = bottom; } // inferred: weak copy 0x804A9E9C
+    void fn_804A9E94(float top) { mTop = top; } // inferred: weak copy 0x804A9E94
+    // inferred: weak copy 0x804A9E74
+    void fn_804A9E74(float x, float y, float z) {
+        mUp.x = x;
+        mUp.y = y;
+        mUp.z = z;
+    }
+    void fn_804A9E4C(int projType) { mProjType = projType; } // inferred: weak copy 0x804A9E4C
+    float fn_80385B40() { return mDist; } // inferred: weak copy 0x80385B40
+    void fn_8037F688(float fovy) { mFovy = fovy; } // inferred: weak copy 0x8037F688
+    const Frustum_unk* fn_800F80A0() { return &mFrustum; } // inferred: weak copy 0x800F80A0
     Camera(int type = 0, int projType = 0);
     ~Camera();
     void fn_8004B378(); // inferred: updates the view, projection and frustum

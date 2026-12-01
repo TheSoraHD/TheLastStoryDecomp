@@ -7,6 +7,7 @@
 
 #include "std/new.h"
 #include "atn/FixedArray.h"
+extern "C" void* memcpy(void* dst, const void* src, unsigned long n); // fn_8052C664
 
 class CharaTask;
 struct HitInfo_unk;
@@ -133,6 +134,7 @@ public:
 
 // inferred: block of parameters, twice in CharaStatusBase (0x28 and 0xE8); names invented
 struct CharaParam_unk {
+    void fn_802660EC(unsigned int flags) { m9C &= ~flags; } // inferred: weak copy 0x802660EC
     bool fn_801404E0(unsigned int flag); // inferred: accessor called out of line from CharaTask
     CharaParam_unk() : m00(0.0f), m04(0.0f), m08(0.0f), m0C(0.0f), m10(1.0f), m14(1.0f), m18(0.0f), m1C(0.0f),
                        m20(0), m24(0), m28(0.0f), m2C(0.0f), m30(0), m34(0) {
@@ -351,6 +353,16 @@ struct CharaHit_unk {
 // Embedded in CharaTask at 0x7D4 (callers pass CharaTask + 2004).
 class CharaStatus : public CharaStatusBase {
 public:
+    void fn_804D6400(unsigned char);
+    void fn_80265804(float value) { m2FC = value; } // inferred: weak copy 0x80265804
+    void fn_8052C674() { mRefs.mSize = 0; } // inferred: weak copy 0x8052C674
+    void fn_8052C66C(CharaTask* chara) { mChara = chara; } // inferred: weak copy 0x8052C66C
+    void fn_8052C664(CharaStatus* src) { memcpy(this, src, sizeof(CharaStatusBase)); } // inferred: weak copy 0x8052C664
+    // inferred: weak copy 0x803396FC, inline in game/EnemyQuarkSecond.cpp (defined there: with the body in the
+    // class the operator= of CharaStatusPair_unk moves in db/CharaParam_unk)
+    void fn_803396FC(int index, const CharaStatusPair_unk& pair);
+    int fn_8029597C() { return (m0C >> 2) & 1; } // inferred: weak copy 0x8029597C
+    int fn_80267B30() { return IsState_unk(0x80000) || IsState_unk(0x1000000); } // inferred: weak copy 0x80267B30
     CharaStatus(); // 0x8012B0B0
     virtual ~CharaStatus(); // 0x8012B3A8
 

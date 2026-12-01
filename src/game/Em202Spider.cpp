@@ -1,4 +1,6 @@
 #include "game/PlayerManager.h"
+#include "atn/EffectManager.h"
+#include "atn/ColliManager_unk.h"
 #include "game/PlayerTask.h"
 #include "game/GameTask.h"
 #include "game/Em202Spider.h"
@@ -29,7 +31,6 @@ namespace atn {
 class EffectManager;
 }
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
 extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int arg); // inferred: stops the sound
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 extern "C" PlayerManager* lbl_8087F8A0;
@@ -40,11 +41,8 @@ inline CharaTask* NextChara_unk(CharaTask* chara) {
 extern "C" double cos(double x);
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
 // inferred: sends `id` to the gimmicks in a cone (game/SpecialEnemyBase.cpp)
 extern "C" void fn_805A5078(atn::Vector3* pos, atn::Vector3* dir, int id, float radius, float angle);
 
@@ -226,7 +224,7 @@ inline void PlayModelEffect_unk(Em202Spider* self, int id, atn::EfpFile* efp) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, &self->mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, &self->mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: attack hit of the skill (name invented)
@@ -242,7 +240,7 @@ inline void Em202Spider::ResetState_unk() {
     m58C = 0;
     fn_8016E970(3);
     fn_800CB5C8(&m15A8, 15, 0);
-    fn_80239DAC(lbl_8087F3C0, this, 200, 0);
+    lbl_8087F3C0->fn_80239DAC(this, 200, 0);
 }
 
 // NONMATCHING: 99.23% - stack slots (the original keeps the effect locals and the distance of the target loop
@@ -295,7 +293,7 @@ void Em202Spider::vf10() {
             color.b = 1.0f;
             color.a = 1.0f;
             atn::EffectManager* mgr = lbl_8087F3C0;
-            fn_8023A8B4(mgr, &m1550, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
+            mgr->fn_8023A8B4(&m1550, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
         }
         if (m55C == 2) {
             fn_8016E970(3);
@@ -517,7 +515,7 @@ void Em202Spider::vf40(HitMsg_unk* msg) {
         m14D8 = 0;
         m590 = lbl_8087F048->fn_800F8548();
         fn_800CB5C8(&m15A8, 15, 0);
-        fn_80239DAC(lbl_8087F3C0, this, 200, 0);
+        lbl_8087F3C0->fn_80239DAC(this, 200, 0);
     }
     if ((mStatus.m0C & 0x20) == 0x20) {
         fn_802829DC();
@@ -546,7 +544,7 @@ void Em202Spider::vf40(HitMsg_unk* msg) {
         color.g = 1.0f;
         color.b = 1.0f;
         color.a = 1.0f;
-        fn_8023A8B4(lbl_8087F3C0, &m158C, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
+        lbl_8087F3C0->fn_8023A8B4(&m158C, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
         BattleTask* mgr = lbl_8087F048;
         atn::Vector3 p = fn_801781B0();
         mgr->fn_80108F38(&p, 0x80);
@@ -601,8 +599,6 @@ void Em202Spider::vf7C(int arg) {
 // inferred: result of a ray test (0x50 bytes, as in game/Em208Queen.cpp)
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
 // inferred: nonzero when the sound group is loaded (game/Se_unk.cpp declares it with an int; same C symbol)
 extern "C" int fn_800C3118(const char* group);
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
@@ -745,7 +741,7 @@ void Em202Spider::fn_8027F69C() {
         to += mPos;
         to.y = mPos.y;
         atn::ColliResult_unk result;
-        if (fn_8004ED34(lbl_8087EE98, &result, &origin, &to, 0x80000000, 0, 0) != 0) {
+        if (lbl_8087EE98->fn_8004ED34(&result, &origin, &to, 0x80000000, 0, 0) != 0) {
             if (!played && fn_800C3118(sSeGroup_unk) != 0) {
                 fn_800C344C(sSe_unk[2], &result.m10, 0, -1, 1.0f);
                 played = 1;
@@ -756,7 +752,7 @@ void Em202Spider::fn_8027F69C() {
             color.g = 1.0f;
             color.b = 1.0f;
             color.a = 1.0f;
-            fn_8023A8B4(lbl_8087F3C0, &m1580, 0, 0, result.m10, lbl_807C7030, color, -1, -1, 1, 1.0f);
+            lbl_8087F3C0->fn_8023A8B4(&m1580, 0, 0, result.m10, lbl_807C7030, color, -1, -1, 1, 1.0f);
         }
     }
 }
@@ -805,7 +801,7 @@ void Em202Spider::fn_8027F8A8() {
         m58C = 0;
         fn_8016E970(3);
         fn_800CB5C8(&m15A8, 15, 0);
-        fn_80239DAC(lbl_8087F3C0, this, 200, 0);
+        lbl_8087F3C0->fn_80239DAC(this, 200, 0);
         break;
     }
     m1528 = 0;
@@ -833,7 +829,7 @@ void Em202Spider::fn_8027FA7C() {
         if (m1520 >= m1534) {
             m1530 = 2;
             m1520 = 0;
-            fn_80239DAC(lbl_8087F3C0, this, 100, 1);
+            lbl_8087F3C0->fn_80239DAC(this, 100, 1);
             fn_800CB5C8(&m15A8, 0, 0);
             fn_800C344C(sSe_unk[1], &mPos, 0, -1, 1.0f);
             mMotion.m34C = 1;
@@ -960,7 +956,7 @@ void Em202Spider::vfEC() {
         if (m1434 > 0) {
             m1434--;
             if (m1434 == 29) {
-                fn_80239DAC(lbl_8087F3C0, this, 1000, 1);
+                lbl_8087F3C0->fn_80239DAC(this, 1000, 1);
                 fn_80232B7C(0, 0);
                 Color4f_unk color;
                 atn::Vector3 rot;
@@ -975,7 +971,7 @@ void Em202Spider::vfEC() {
                 color.g = 1.0f;
                 color.b = 1.0f;
                 color.a = 1.0f;
-                fn_8023A8B4(lbl_8087F3C0, &m1568, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
+                lbl_8087F3C0->fn_8023A8B4(&m1568, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
                 vf9C(1);
             }
         } else {
@@ -1127,13 +1123,13 @@ void Em202Spider::fn_80281F88() {
     atn::Vector3 wall;
     to = atn::Vector3(1000.0f * -FrontDir_unk(this).x, 0.0f, 0.0f);
     to += mPos;
-    int hitLeft = fn_8004ED34(lbl_8087EE98, &left, &mPos, &to, 0x80000000, 0, 0);
+    int hitLeft = lbl_8087EE98->fn_8004ED34(&left, &mPos, &to, 0x80000000, 0, 0);
     if (hitLeft != 0 && (left.m38->mFlags & 4) != 4) {
         hitLeft = 0;
     }
     to = atn::Vector3(0.0f, 0.0f, 1000.0f * -FrontDir_unk(this).z);
     to += mPos;
-    int hitRight = fn_8004ED34(lbl_8087EE98, &right, &mPos, &to, 0x80000000, 0, 0);
+    int hitRight = lbl_8087EE98->fn_8004ED34(&right, &mPos, &to, 0x80000000, 0, 0);
     if (hitRight != 0 && (right.m38->mFlags & 4) != 4) {
         hitRight = 0;
     }
@@ -1231,10 +1227,10 @@ int Em202Spider::fn_802826A0(CharaTask* target, int arg) {
 
 void Em202Spider::fn_802829DC() {
     if (m58C == 5 && m1530 == 1) {
-        fn_80239DAC(lbl_8087F3C0, this, 0, 0);
+        lbl_8087F3C0->fn_80239DAC(this, 0, 0);
     }
     fn_800CB5C8(&m15A8, 15, 0);
-    fn_80239DAC(lbl_8087F3C0, this, 200, 0);
+    lbl_8087F3C0->fn_80239DAC(this, 200, 0);
     vf48();
     fn_80178A6C();
     fn_8015495C(0, 1, 1, 1);

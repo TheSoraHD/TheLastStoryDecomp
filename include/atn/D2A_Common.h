@@ -9,6 +9,7 @@ class D2A_Data;
 
 // inferred: table of {key, value} float parameters; fn_801F04FC sets the value of `key`.
 struct D2A_ParamTable {
+    float fn_801F0544(int);
     struct Entry {
         int mKey;
         float mValue;
@@ -46,6 +47,8 @@ struct D2A_IntParamTable {
 template <int N>
 struct D2A_Anim_unk {
     D2A_Anim_unk() : mName(0) {}
+    // inferred: weak copy in GameUI (0x803D7270)
+    float GetValue_unk(int frame, int index) { return mTables[index].fn_801F0544(frame); }
     unsigned int mName;          // 0x00: hash of "pos%04d", "col%04d"...
     D2A_ParamTable mTables[N];   // 0x04
     float mValues[N];
@@ -68,6 +71,8 @@ struct D2A_Expr_unk {
 // inferred from __vt__Q23atn10D2A_Common; field layout only as far as derived classes use it.
 class D2A_Common {
 public:
+    void fn_801EDCB8();
+    void fn_801ED910(atn::D2A_Common*);
     D2A_Common(D2A_Data* owner, unsigned short id); // 0x801EC158
     virtual ~D2A_Common(); // 0x801EC6C0
     virtual void vf0C();

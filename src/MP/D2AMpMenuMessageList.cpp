@@ -1,4 +1,6 @@
 #include "game/GameConfig_unk.h"
+#include "atn/D2A_Task.h"
+#include "atn/D2A_Data.h"
 #include "MP/D2AMpMenu_unk.h"
 #include "atn/net/Manager.h"
 #include "game/SetConfig.h"
@@ -11,7 +13,6 @@
 #include "MP/D2AMpMenuLobby.h"
 
 extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
-extern "C" int fn_804E82C4(MP::Manager2* s, int message); // inferred: sends a message
 
 extern "C" int DWC_GetNumConnectionHost();
 extern "C" void fn_800D2338(atn::Task* task); // inferred: removes the task
@@ -65,13 +66,13 @@ D2AMpMenuMessageList::~D2AMpMenuMessageList() {
 
 // inferred: texts of the open state; not inline (its literals are in @stringBase0)
 void D2AMpMenuMessageList::SetTexts_unk() {
-    if (SetConfig::sInstance->mInTacviewType == 0) {
-        fn_801FEE08(&m48->mData.m10, fn_800DC6B4("controllerType"), L"$Bu");
+    if (SetConfig::sInstance->mControl.mInTacviewType == 0) {
+        m48->mData.m10.fn_801FEE08(fn_800DC6B4("controllerType"), L"$Bu");
     } else {
-        fn_801FEE08(&m48->mData.m10, fn_800DC6B4("controllerType"), L"$Bd");
+        m48->mData.m10.fn_801FEE08(fn_800DC6B4("controllerType"), L"$Bd");
     }
-    fn_801FEE08(&m48->mData.m10, fn_800DC6B4("string0017(1)"), L"$Br");
-    fn_801FEE08(&m48->mData.m10, fn_800DC6B4("string0030(1)"), L"$Bl");
+    m48->mData.m10.fn_801FEE08(fn_800DC6B4("string0017(1)"), L"$Br");
+    m48->mData.m10.fn_801FEE08(fn_800DC6B4("string0030(1)"), L"$Bl");
     SetPaneText_unk(&m48->mData.m10, "string0031(1)", lbl_8087F86C->Get_unk(0x136));
     SetPaneText_unk(&m48->mData.m10, "string0032(1)", lbl_8087F86C->Get_unk(0x137));
     SetPaneText_unk(&m48->mData.m10, "string0033(1)", lbl_8087F86C->Get_unk(0x138));
@@ -132,7 +133,7 @@ void D2AMpMenuMessageList::vf1C() {}
 void D2AMpMenuMessageList::vf20() {}
 
 void D2AMpMenuMessageList::fn_804C38C0(int show) {
-    if (SetConfig::sInstance->mInTacviewType == 0) {
+    if (SetConfig::sInstance->mControl.mInTacviewType == 0) {
         SetPaneText_unk(&m48->mData.m10, "controllerType", show != 0 ? L"$Bu" : L"");
     } else {
         SetPaneText_unk(&m48->mData.m10, "controllerType", show != 0 ? L"$Bd" : L"");
@@ -142,26 +143,26 @@ void D2AMpMenuMessageList::fn_804C38C0(int show) {
     {
         const wchar_t* text = show != 0 ? lbl_8087F86C->Get_unk(0x136) : L"";
         const char* name = "string0031(1)";
-        void* layout = &m48->mData.m10;
-        fn_801FEE08(layout, fn_800DC6B4(name), text);
+        atn::D2A_Layout_unk* layout = &m48->mData.m10;
+        layout->fn_801FEE08(fn_800DC6B4(name), text);
     }
     {
         const wchar_t* text = show != 0 ? lbl_8087F86C->Get_unk(0x137) : L"";
         const char* name = "string0032(1)";
-        void* layout = &m48->mData.m10;
-        fn_801FEE08(layout, fn_800DC6B4(name), text);
+        atn::D2A_Layout_unk* layout = &m48->mData.m10;
+        layout->fn_801FEE08(fn_800DC6B4(name), text);
     }
     {
         const wchar_t* text = show != 0 ? lbl_8087F86C->Get_unk(0x138) : L"";
         const char* name = "string0033(1)";
-        void* layout = &m48->mData.m10;
-        fn_801FEE08(layout, fn_800DC6B4(name), text);
+        atn::D2A_Layout_unk* layout = &m48->mData.m10;
+        layout->fn_801FEE08(fn_800DC6B4(name), text);
     }
     {
         const wchar_t* text = show != 0 ? lbl_8087F86C->Get_unk(0x138) : L"";
         const char* name = "string0034(1)";
-        void* layout = &m48->mData.m10;
-        fn_801FEE08(layout, fn_800DC6B4(name), text);
+        atn::D2A_Layout_unk* layout = &m48->mData.m10;
+        layout->fn_801FEE08(fn_800DC6B4(name), text);
     }
 }
 
@@ -258,7 +259,7 @@ void D2AMpMenuMessageList::fn_804C4530() {
     }
     if (input == 1 || input == 2) {
         if (input == 1) {
-            if (fn_804E82C4(lbl_8087F610, mAC) != 0) {
+            if (lbl_8087F610->fn_804E82C4(mAC) != 0) {
                 fn_804C35F0(3);
             }
         } else {
@@ -302,7 +303,7 @@ void D2AMpMenuMessageList::fn_804C50C0() {
     cursor.w = 2.56f;
     cursor.h = 0.24f;
     cursor.z = -19.0f;
-    fn_801F4728(m4C, "cursor_pos", &cursor);
+    m4C->fn_801F4728("cursor_pos", &cursor);
     m4C->mFlags &= ~4;
     float scroll;
     if ((mB0 += 1.0f) < 50.0f) {

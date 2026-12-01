@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "atn/ColliManager_unk.h"
 #include "atn/RenderSetting_unk.h"
 #include "chr/ControlWallUp.h"
 #include "game/GameTask.h"
@@ -31,8 +32,6 @@ extern "C" GameConfig_unk* lbl_8087F0A8;
 
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7);
 
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 
@@ -51,9 +50,6 @@ inline float MotionRatio_unk(chr::Motion_unk* m) {
 }
 
 // inferred: accessor of the control data (weak copy 0x800F530C, as in game/TacView.cpp)
-extern "C" inline CharaC58_unk* fn_800F530C(CharaTask* chara) {
-    return &chara->mC58;
-}
 namespace chr {
 
 ControlWallUp::ControlWallUp(Chara_unk* chara, const atn::Vector3& pos, const atn::Vector3& dir)
@@ -139,13 +135,13 @@ int ControlWallUp::vf0C() {
         atn::Vector3 to = m08;
         to.y += 10.0f;
         atn::ColliResult_unk result;
-        if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, 0x80000020, 0, 0)) {
+        if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000020, 0, 0)) {
             lbl_8087F048->m3E304 = EffectColor_unk(0.6f, 0.6f, 0.6f, 1.0f);
         } else {
             lbl_8087F048->m3E304 = EffectColor_unk(1.0f, 1.0f, 1.0f, 1.0f);
         }
     } else {
-        m08 = fn_800F530C(mChara)->fn_8011BF3C(mChara->m648->m04);
+        m08 = mChara->fn_800F530C()->fn_8011BF3C(mChara->m648->m04);
         float frame2 = motion->mTracks[0].m08;
         if (frame2 >= motion->fn_80097D7C(0) - 4.0f) {
             m4C = true;
@@ -169,7 +165,7 @@ int ControlWallUp::vf0C() {
             atn::Vector3 bottom = m08;
             top.y += 3.0f;
             bottom.y -= 100.0f;
-            if (fn_8004ED34(lbl_8087EE98, &result, &top, &bottom, mChara->fn_80179D44() | 0x80000000, 0, 0)) {
+            if (lbl_8087EE98->fn_8004ED34(&result, &top, &bottom, mChara->fn_80179D44() | 0x80000000, 0, 0)) {
                 m08.y = result.m04.y;
             }
         }

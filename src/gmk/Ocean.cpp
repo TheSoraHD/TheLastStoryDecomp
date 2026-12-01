@@ -150,9 +150,9 @@ void Ocean::fn_804186D8() {
 inline float Bilinear_unk(const float* c, float u, float w) {
     return c[0] * ((1.0f - u) * (1.0f - w)) + c[1] * (u * (1.0f - w)) + c[2] * ((1.0f - u) * w) + c[3] * (u * w);
 }
-extern "C" atn::Vector3 fn_804188A0(gmk::Ocean* ocean, const atn::Vector3* pos) {
+atn::Vector3 gmk::Ocean::fn_804188A0(const atn::Vector3* pos) {
     atn::Vector3 origin(-1000.0f, 0.0f, -1000.0f);
-    atn::Matrix3x4 inv(*(atn::Matrix3x4*)ocean->mModel.mMtx.m);
+    atn::Matrix3x4 inv(*(atn::Matrix3x4*)this->mModel.mMtx.m);
     PSMTXInverse(inv.m, inv.m);
     atn::Vector3 local(*pos);
     PSMTXMultVec(inv.m, &local, &local);
@@ -175,11 +175,11 @@ extern "C" atn::Vector3 fn_804188A0(gmk::Ocean* ocean, const atn::Vector3* pos) 
     t = 0.0f >= t ? 0.0f : t;
     float y[2];
     int nodes[2];
-    nodes[0] = ocean->mModel.GetNodeNoByName("joint1", 0);
-    nodes[1] = ocean->mModel.GetNodeNoByName("joint2", 0);
+    nodes[0] = this->mModel.GetNodeNoByName("joint1", 0);
+    nodes[1] = this->mModel.GetNodeNoByName("joint2", 0);
     for (int i = 0; i < 2; i++) {
         if (nodes[i] > -1) {
-            y[i] = ((atn::Matrix3x4*)ocean->mModel.mMtx.mNodes.mData[nodes[i]].m)->GetTrans_unk().y;
+            y[i] = ((atn::Matrix3x4*)this->mModel.mMtx.mNodes.mData[nodes[i]].m)->GetTrans_unk().y;
         }
     }
     float h = y[0] * t + y[1] * (1.0f - t);

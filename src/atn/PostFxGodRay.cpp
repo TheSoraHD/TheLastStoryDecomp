@@ -23,7 +23,6 @@ extern "C" void PSMTXTranspose(const Mtx src, Mtx dst);
 extern "C" unsigned int PSMTXInverse(const Mtx src, Mtx inv);
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 
-extern "C" void fn_800D594C(atn::Texture_unk* tex, const char* path); // inferred: loads a texture file
 
 
 extern "C" atn::RenderConfig* lbl_8087EFA8;
@@ -89,7 +88,7 @@ extern "C" void fn_800AE568(GXTexObj* src, void* dst, int w, int h, int fmt, flo
                             float scale) {
     static Texture_unk sRadial;
     if (!IsLoaded_unk(sRadial)) {
-        fn_800D594C(&sRadial, "common/radial.texture");
+        sRadial.fn_800D594C("common/radial.texture");
     }
     GXInvalidateTexAll();
     float iw = 1.0f / w;

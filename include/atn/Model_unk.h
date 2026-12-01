@@ -22,10 +22,11 @@ class LoadHandle;
 class LH_Motion;
 class Scene;
 struct MotionCmd_unk; // inferred: motion command entry of a motion slot (16 bytes)
-// inferred: per-node work entry of a model (18 bytes, cleared by its weak ctor 0x800979E8); name invented
+// inferred: per-node work entry of a model (18 bytes, cleared by its weak ctor 0x800979E8): the last key of
+// each of the nine tracks of a motion node (read by LH_Motion::fn_800A0610); name invented
 struct NodeWork_unk {
     NodeWork_unk() { memset(this, 0, sizeof(NodeWork_unk)); }
-    unsigned short m00[9];
+    short m00[9];
 };
 class Matrix3x4;
 struct NodeChunk;
@@ -144,6 +145,7 @@ struct ModelBase : public IRender {
     typedef ModelJoint_unk NodeRes_unk;
     typedef ModelMtxBlock_unk ResMtx_unk;
     typedef ModelData_unk Res_unk;
+    void fn_8008EEDC(const atn::ModelBase::NodeRes_unk*, const atn::Matrix3x4*, const Frustum_unk*, atn::AABB_unk*);
     // inferred: world matrix block (weak copies 0x8008D784 and 0x800952F8); name invented
     Mtx_unk* GetMtx_unk() { return &mMtx; }
     // inferred: loaded data of the first level (the main model)
@@ -211,6 +213,9 @@ struct ModelBase : public IRender {
 
 // atn::Model (vtable __vt__Q23atn5Model; the file keeps its old name)
 struct Model : public ModelBase {
+    MaterialSet_unk* fn_804AC3C8() { return &m104; } // inferred: weak copy 0x804AC3C8
+    void fn_80339F5C(int track, float weight) { mTracks[track].m10 = weight; } // inferred: weak copy 0x80339F5C
+    atn::Matrix3x4* fn_80266154() { return (atn::Matrix3x4*)mMtx.m; } // inferred: weak copy 0x80266154
     // inferred: default arguments: arrays of models construct them with (8, 32) through a helper
     // (0x80412E94 in gmk::MotionObject)
     Model(int flags = 8, int arg = 32); // 0x80096E94
@@ -294,7 +299,7 @@ struct Model : public ModelBase {
     void fn_80097510(); // inferred: resets the physics bones
     void fn_8009757C(); // inferred: wind on the physics bones
     void fn_80097D9C(Model* src); // inferred: copies the node poses of src by node name
-    atn::LoadHandle* fn_80097D40(int motion); // inferred: handle of the motion (12-byte entries of m224), zero if missing
+    atn::LH_Motion* fn_80097D40(int motion); // inferred: handle of the motion (12-byte entries of m224), zero if missing
 
     // inferred: per-node data (0x2C bytes)
     // inferred: node pose of the model (0x2C bytes): a MotionPose_unk (its constructor is called by the weak

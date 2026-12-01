@@ -1,4 +1,5 @@
 #include "atn/RenderSetting_unk.h"
+#include "atn/EffectManager.h"
 #include "game/EnemyFieldMagician.h"
 #include "atn/Csv.h"
 #include "atn/SoundManager.h"
@@ -24,14 +25,7 @@ extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" inline atn::EffectManager* fn_800F7FA0() {
     return lbl_8087F3C0;
 }
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
-extern "C" void fn_8023A680(atn::EffectManager* mgr, atn::EffFile* res, int arg2, int arg3, const void* mtx,
-                            const atn::Vector3* pos, const atn::Vector3* rot, const Color4f_unk* color, int arg8,
-                            int arg9, int arg10, float scale); // inferred: plays an effect
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
-extern "C" void fn_80232B7C(void* owner, int arg);
+extern "C" void fn_80232B7C(const void* owner, int group);
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 // inferred: result of a segment test (hit position at +4)
 #include "atn/ColliManager_unk.h"
@@ -96,7 +90,7 @@ inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 inline void EnemyFieldMagician::PlayFieldEffect_unk(int index) {
@@ -104,8 +98,7 @@ inline void EnemyFieldMagician::PlayFieldEffect_unk(int index) {
     pos += GetFront_unk(mRot) * 10.0f;
     pos.y += 15.0f;
     fn_80232B7C(&m15C0[0], 0);
-    fn_8023A8B4(fn_800F7FA0(), &m15C0[index], 0, 0, pos, mRot, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1,
-                1.0f);
+    (fn_800F7FA0())->fn_8023A8B4(&m15C0[index], 0, 0, pos, mRot, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
 }
 
 EnemyFieldMagician::EnemyFieldMagician(atn::Task* parent, EnemyInfo_unk* info)
@@ -207,7 +200,7 @@ void EnemyFieldMagician::vf10() {
             m58C = 0;
         }
         if (m1608 != 0) {
-            fn_80239DAC(lbl_8087F3C0, &m15C0[0], 0, 0);
+            lbl_8087F3C0->fn_80239DAC(&m15C0[0], 0, 0);
             if (lbl_8087EFE8 != 0) {
                 lbl_8087EFE8->fn_800CFD18(this, 15);
             }
@@ -266,7 +259,7 @@ void EnemyFieldMagician::vf10() {
                 color.g = 1.0f;
                 color.b = 1.0f;
                 color.a = 1.0f;
-                fn_8023A8B4(lbl_8087F3C0, &m15F0, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
+                lbl_8087F3C0->fn_8023A8B4(&m15F0, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
                 m1618 = 0;
             } else {
                 m58C = 6;
@@ -300,7 +293,7 @@ void EnemyFieldMagician::fn_8032CF10() {
     if (m1608 != 0 && m160C > 0 && --m160C == 0) {
         m14B0[0].mFlags |= 1;
         m14B0[1].mFlags &= ~1;
-        fn_80239DAC(lbl_8087F3C0, &m15C0[0], 0, 1);
+        lbl_8087F3C0->fn_80239DAC(&m15C0[0], 0, 1);
         PlayFieldEffect_unk(3);
         fn_800C344C(sFieldSounds[0], &mPos, 0, -1, 1.0f);
         if (lbl_8087EFE8 != 0) {
@@ -402,7 +395,7 @@ void EnemyFieldMagician::vf3C(HitMsg_unk* msg, int) {
                 msg->m90 = 0;
                 msg->m84 = 2;
                 fn_80232B7C(0, 0);
-                fn_8023A680(lbl_8087F3C0, &m15FC, -1, 0, 0, &result->m04, &mRot, 0, 0, -1, 1, 1.0f);
+                lbl_8087F3C0->fn_8023A680(&m15FC, -1, 0, 0, &result->m04, &mRot, 0, 0, -1, 1, 1.0f);
                 return;
             }
         } else if (msg->m44 == 2) {
@@ -418,7 +411,7 @@ void EnemyFieldMagician::vf3C(HitMsg_unk* msg, int) {
                     m14B0[1].mFlags |= 1;
                     m160C = m1628;
                     msg->m90 = 0;
-                    fn_80239DAC(lbl_8087F3C0, &m15C0[0], 0, 1);
+                    lbl_8087F3C0->fn_80239DAC(&m15C0[0], 0, 1);
                     PlayFieldEffect_unk(1);
                     if (lbl_8087EFE8 != 0) {
                         lbl_8087EFE8->m34D8 = this;
@@ -462,7 +455,7 @@ void EnemyFieldMagician::vf40(HitMsg_unk* hit) {
             m58C = 0;
         }
         if (m1608 != 0) {
-            fn_80239DAC(lbl_8087F3C0, &m15C0[0], 0, 0);
+            lbl_8087F3C0->fn_80239DAC(&m15C0[0], 0, 0);
             PlayFieldEffect_unk(2);
             fn_800C344C(sFieldSounds[2], &mPos, 0, -1, 1.0f);
             if (lbl_8087EFE8 != 0) {

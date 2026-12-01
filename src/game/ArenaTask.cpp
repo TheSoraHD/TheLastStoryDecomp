@@ -1,4 +1,5 @@
 #include "game/GameTask.h"
+#include "atn/D2A_Data.h"
 #include "game/ArenaTask.h"
 #include "game/GameScene.h"
 #include "game/GameUI.h"
@@ -12,7 +13,6 @@
 
 extern "C" int rand();
 extern "C" ArenaAnim_unk* fn_801F3FF8(atn::Task* parent, const char* path, int arg); // inferred: d2anime task
-extern "C" void fn_801FECE0(void* layout, unsigned int hash, float value); // inferred: sets a layout value
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 extern "C" int swprintf(wchar_t* s, unsigned long n, const wchar_t* format, ...);
@@ -159,7 +159,7 @@ void ArenaTask::vf14() {
         }
         if (anim != 0) {
             anim->mFlags &= ~4;
-            fn_801FECE0(anim->m58, fn_800DC6B4("resultIndex"), index);
+            anim->m58.fn_801FECE0(fn_800DC6B4("resultIndex"), index);
             if (mFirstResult != 0) {
                 anim->m100 = 0.0f;
                 mFirstResult = 0;

@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "atn/ColliManager_unk.h"
 #include "game/EnemyQuarkSecond.h"
 #include "game/EnemyQuarkStand.h"
 #include "math/VecAssign_unk.h"
@@ -55,7 +56,7 @@ extern "C" inline GameTask* fn_80121F00() {
 inline GameScene* GetGameScene() {
     return fn_80121F00() != 0 ? fn_80121F00()->fn_8013C504() : 0;
 }
-extern "C" CharaManager<EnemyTask>* fn_801A03E0(); // inferred: enemy manager
+extern "C" EnemyManager* fn_801A03E0(); // inferred: enemy manager
 // inferred: player manager accessor (weak copy 0x8000D9E8, as in game/EnemyJill.cpp)
 extern "C" PlayerManager* lbl_8087F8A0;
 extern "C" inline PlayerManager* fn_8000D9E8() {
@@ -127,8 +128,8 @@ static void fn_80338D14(QuarkTable_unk* table, atn::Csv* csv) {
 // inferred: inline accessors (weak copies 0x803396EC, 0x803396FC, 0x80339718, called out of line by
 // vf0C, which is over the inline budget; game/EnemyQuarkStand.cpp calls the same copies). Names keep
 // the addresses: 0x80339718 is the CharaStatusPair_unk(int) constructor of CharaStatus.h (no null test).
-extern "C" inline void fn_803396FC(CharaStatus* status, int index, const CharaStatusPair_unk& pair) {
-    status->m2CC[index] = pair;
+inline void CharaStatus::fn_803396FC(int index, const CharaStatusPair_unk& pair) {
+    m2CC[index] = pair;
 }
 
 int EnemyQuarkSecond::vf0C() {
@@ -226,7 +227,7 @@ int EnemyQuarkSecond::vf0C() {
         m16C0 = m16C4;
         m14C4 = fn_8000D9E8()->fn_8054A33C(4);
         if (m14D8 != 0) {
-            fn_803396FC(&mStatus, 3, CharaStatusPair_unk(m14D8->mId));
+            mStatus.fn_803396FC(3, CharaStatusPair_unk(m14D8->mId));
         }
         return 1;
     }
@@ -245,22 +246,17 @@ extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" inline atn::EffectManager* fn_800F7FA0() {
     return lbl_8087F3C0;
 }
-extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 extern "C" inline void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int arg) {
     fn_80232B7C(owner, arg);
 }
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
 // inferred: plays `efp` on `model` (weak copy 0x8026607C of game/Em201ZanGurgFinal.cpp; declared without
 // a body: its constants are in the pool of that unit, not in this one)
 extern "C" void fn_8026607C(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, int arg);
-extern "C" void fn_8023A108(atn::EffectManager* mgr, atn::EfpFile* efp, int id, int arg);
 #include "atn/EffectManager.h"
 extern "C" void fn_80276AE4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, const atn::Vector3& pos,
                             const atn::Vector3& rot, int a, int b, int c, float scale);
 #include "math/Color4f_unk.h"
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg, int arg2, float volume); // inferred: plays a sound
@@ -280,9 +276,6 @@ extern "C" inline int fn_80267B28(CharaTask* chara) {
     return chara->m560;
 }
 // inferred: input state of the field (as in game/EnemyJill.cpp); the rumble block at 0x900
-extern "C" inline GameCamera* fn_80122550(GameTask* field) {
-    return &field->mCamera;
-}
 // inferred: starts a rumble (weak copy 0x8028CFB8 of game/Em203GreaterDaemon.cpp: toggles bit 0)
 extern "C" inline void fn_8028CFB8(GameCamera* input, int frames, float a, float b) {
     input->mShake.mLength = frames;
@@ -293,13 +286,8 @@ extern "C" inline void fn_8028CFB8(GameCamera* input, int frames, float a, float
 // inferred: hit points ratio (weak copy 0x8029F3AC of game/Em203GreaterDaemonRedMp.cpp; declared without
 // a body: its constants are in the pool of that unit)
 extern "C" float fn_8029F3AC(CharaStatus* status);
-extern "C" inline void fn_80265804(CharaStatus* status, float rate) {
-    status->m2FC = rate;
-}
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" int fn_8004ED34(void* colli, void* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
 // inferred: size of a vector (weak copy 0x800E0AA8 of atn/WordWrap_unk.cpp) and element i (weak copy
 // 0x8028B74C of game/Em203GreaterDaemon.cpp)
 // inferred: asserts of the debug build, empty in release: with them fn_8033A7A0 goes over the inline budget and
@@ -325,30 +313,8 @@ extern "C" inline float fn_801C3910(const atn::Vector3& v) {
 
 // inferred: weak copies of this file (also called by game/EnemyQuarkStand.cpp and others); names keep
 // the addresses
-extern "C" inline int fn_80339F04(CharaTask* chara) {
-    return ((chara->m54C >> 3) & 1) ^ 1;
-}
-extern "C" inline void fn_80339F14(EquipItemData* item, int flag) {
-    item->mFlags.mFlag = flag;
-}
 extern "C" inline EquipItemData** fn_80339F24(FixedArray_unk<EquipItemData*, 4>* items, int i) {
     return &items->mData[i];
-}
-extern "C" inline void fn_80339F34(CharaTask* chara, int on) {
-    if (on) {
-        chara->m54C |= 0x2000;
-    } else {
-        chara->m54C &= ~0x2000;
-    }
-}
-extern "C" inline void fn_80339F5C(atn::Model* model, int track, float weight) {
-    model->mTracks[track].m10 = weight;
-}
-extern "C" inline HitInfo_unk* fn_80339F6C(CharaTask* chara) {
-    return chara->m638;
-}
-extern "C" inline void fn_80339F74(BattleCharaTask* chara, int value) {
-    chara->m1454 = value;
 }
 
 // inferred: releases the field camera (inline: expanded in vf40, weak copy 0x80344BB4)
@@ -379,24 +345,24 @@ void EnemyQuarkSecond::vf10() {
             fn_8016E4C4(0);
             m14B4 = 0;
         } else {
-            if (fn_80339F04(this) == 0) {
+            if (fn_80339F04() == 0) {
                 fn_800F7FA8(fn_800F7FA0(), &m1680, 0);
                 fn_8026607C(fn_800F7FA0(), &m1680, &mMotion, 1);
-                fn_8023A108(fn_800F7FA0(), &m1680, 0, 6);
-                ((atn::EffectManager*)fn_800F7FA0())->fn_8023A254((unsigned int)&m1680, 0, 0.5f);
+                (fn_800F7FA0())->fn_8023A108(&m1680, 0, 6);
+                ((atn::EffectManager*)fn_800F7FA0())->fn_8023A254(&m1680, 0, 0.5f);
             }
             mMotion.SetMotionSpeed(0, 0.5f);
             fn_8016E4C4(1);
             if (mMotion.GetMotionFrame(0) >= 54.0f && m14B4 == 0) {
-                fn_8028CFB8(fn_80122550(fn_80121F00()), 0x14, 0.0f, 10.0f);
-                fn_80339F14(*fn_80339F24(&m6A4, 0), 1);
+                fn_8028CFB8(fn_80121F00()->fn_80122550(), 0x14, 0.0f, 10.0f);
+                (*fn_80339F24(&m6A4, 0))->fn_80339F14(1);
                 m14B4++;
             }
         }
         float end = mMotion.fn_80097D7C(0);
         if (mMotion.GetMotionFrame(0) >= end) {
             m16B4 = 0;
-            fn_80339F34(this, 0);
+            fn_80339F34(0);
             fn_80341EE4();
         }
         fn_80145334();
@@ -419,7 +385,7 @@ void EnemyQuarkSecond::vf10() {
         if (m58C == 13) {
             fn_8016E970(3);
             fn_8034441C(0x3E, 1, 1.0f);
-            fn_80339F5C(&mMotion, 0, 1.0f);
+            mMotion.fn_80339F5C(0, 1.0f);
             m14B4 = 1;
             m14B8 = 0;
         } else {
@@ -435,7 +401,7 @@ void EnemyQuarkSecond::vf10() {
         }
         fn_80121F00()->fn_80370AE4(0x8C, 0);
         if (m14BC == 1) {
-            fn_80239DAC(fn_800F7FA0(), &m1610, 0, 0);
+            (fn_800F7FA0())->fn_80239DAC(&m1610, 0, 0);
             fn_800F7FA8(fn_800F7FA0(), &m1610, 0);
             fn_80276AE4(fn_800F7FA0(), &m1610, &mMotion, atn::Vector3(0.0f, 0.0f, 0.0f),
                         atn::Vector3(0.0f, 0.0f, 0.0f), -1, -1, 1, 4.0f);
@@ -453,11 +419,11 @@ void EnemyQuarkSecond::vf10() {
         m1558 = 0;
     }
     if (m1558 > 1) {
-        fn_80265804(&mStatus, 1.2f);
+        mStatus.fn_80265804(1.2f);
     } else if (m1558 > 0) {
-        fn_80265804(&mStatus, 0.7f);
+        mStatus.fn_80265804(0.7f);
     } else {
-        fn_80265804(&mStatus, 0.0f);
+        mStatus.fn_80265804(0.0f);
     }
     if (m14BC == 1 && m14C4->GetStatus_unk()->m228 >= 1.0f) {
         if (m14C8 != 0) {
@@ -468,7 +434,7 @@ void EnemyQuarkSecond::vf10() {
                 fn_8034472C(0x75, 1);
                 m14C8 = 0;
             }
-        } else if (fn_80267B28(m14C4) == 0x1D && fn_80339F6C(m14C4)->mId == 0x179A) {
+        } else if (fn_80267B28(m14C4) == 0x1D && m14C4->fn_80339F6C()->mId == 0x179A) {
             m14C8 = 1;
         }
     }
@@ -477,7 +443,7 @@ void EnemyQuarkSecond::vf10() {
     int busy = 0;
     if (mC58.mC0 == 0 || m14B0 == 0) {
         fn_8016E970(3);
-        fn_80339F74(this, 1);
+        fn_80339F74(1);
     } else {
         if (m14B0 != 0) {
             switch (m58C) {
@@ -538,7 +504,7 @@ void EnemyQuarkSecond::vf10() {
         if ((unsigned int)(m58C - 6) <= 4) {
             free = 0;
         }
-        fn_80339F74(this, free);
+        fn_80339F74(free);
         MapTask* map = fn_80121F00()->GetCurrentMap();
         if (mPos.y - fn_8000D9E8()->GetHead_unk()->fn_8013C38C()->y > 20.0f) {
             kind = 3;
@@ -573,13 +539,13 @@ inline void EnemyQuarkSecond::ResetState_unk() {
     m14B8 = 0;
     m14C0 = 0;
     m590 = lbl_8087F048->fn_800F8548();
-    fn_80239DAC(lbl_8087F3C0, this, 0x3E8, 1);
-    fn_80239DAC(lbl_8087F3C0, this, 0x3E9, 0);
-    fn_80239DAC(lbl_8087F3C0, this, 0x3EA, 1);
-    fn_80239DAC(lbl_8087F3C0, this, 0x3ED, 0);
-    fn_80239DAC(lbl_8087F3C0, this, 0x3EF, 0);
-    fn_80239DAC(lbl_8087F3C0, this, 0x3F0, 0);
-    fn_80239DAC(lbl_8087F3C0, this, 0x3F1, 0);
+    lbl_8087F3C0->fn_80239DAC(this, 0x3E8, 1);
+    lbl_8087F3C0->fn_80239DAC(this, 0x3E9, 0);
+    lbl_8087F3C0->fn_80239DAC(this, 0x3EA, 1);
+    lbl_8087F3C0->fn_80239DAC(this, 0x3ED, 0);
+    lbl_8087F3C0->fn_80239DAC(this, 0x3EF, 0);
+    lbl_8087F3C0->fn_80239DAC(this, 0x3F0, 0);
+    lbl_8087F3C0->fn_80239DAC(this, 0x3F1, 0);
 }
 
 // inferred: plays motion `motion` on track 0 (inlined in the state functions; out of line copy
@@ -677,7 +643,7 @@ void EnemyQuarkSecond::vf40(HitMsg_unk* msg) {
             m16C0 = 0;
             msg->m94 = (msg->m94 & ~0x100) | 2;
             m14BC = 0;
-            fn_80239DAC(lbl_8087F3C0, &m1610, 0, 0);
+            lbl_8087F3C0->fn_80239DAC(&m1610, 0, 0);
             fn_80232B7C(0, 0);
             {
                 atn::Vector3 pos;
@@ -693,7 +659,7 @@ void EnemyQuarkSecond::vf40(HitMsg_unk* msg) {
                 color.g = 1.0f;
                 color.b = 1.0f;
                 color.a = 1.0f;
-                fn_8023A8B4(lbl_8087F3C0, &m161C, &mMotion, 0, pos, rot, color, -1, -1, 1, 4.0f);
+                lbl_8087F3C0->fn_8023A8B4(&m161C, &mMotion, 0, pos, rot, color, -1, -1, 1, 4.0f);
             }
             fn_800C344C("SE_SP007_003", &mPos, 0, -1, 1.0f);
             if (lbl_8087F498 != 0) {
@@ -1010,7 +976,7 @@ inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model, float scale) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, model, 0, pos, rot, color, -1, -1, 1, scale);
+    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, scale);
 }
 
 // inferred: starts a jump to `target` (inlined in the jump attacks); name invented
@@ -1056,7 +1022,7 @@ inline void PlayEffectB_unk(atn::EfpFile* efp, atn::Model* model) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: heights of the jump of state 13 (start and end of the rise and of the fall; .sdata of the unit, names
@@ -1077,9 +1043,6 @@ inline void QuarkRotZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
 
 // inferred: plays an effect bound to a matrix (kind 5: `target` is a Matrix3x4; as gmk/PlayEffect.cpp, which
 // passes a model)
-extern "C" void fn_8023A680(atn::EffectManager* mgr, atn::EffFile* res, int arg2, int kind, const void* target,
-                            const atn::Vector3* pos, const atn::Vector3* rot, int arg7, int arg8, int arg9,
-                            int arg10, float scale);
 
 // inferred: rotation matrix z, y, x with the angle compared on the right (as RotateZYX_unk of math/Vec.h, without
 // the product; names invented)
@@ -1118,14 +1081,14 @@ void EnemyQuarkSecond::fn_8033C490() {
         QuarkRotZYX2_unk(m, mRot * 0.3f);
         if (mMotion.mTracks[0].m08 >= 70.0f) {
             m14B4++;
-            fn_80239DAC(lbl_8087F3C0, this, 0x3E8, 1);
+            lbl_8087F3C0->fn_80239DAC(this, 0x3E8, 1);
             fn_80232B7C(this, 0x3E8);
             Color4f_unk color;
             color.r = 1.0f;
             color.g = 1.0f;
             color.b = 1.0f;
             color.a = 1.0f;
-            fn_8023A8B4(lbl_8087F3C0, &m15BC, &mMotion, 0, lbl_807C7030, lbl_807C7030, color, -1, -1, 1, 1.0f);
+            lbl_8087F3C0->fn_8023A8B4(&m15BC, &mMotion, 0, lbl_807C7030, lbl_807C7030, color, -1, -1, 1, 1.0f);
         }
     } else if (m14B4 == 1) {
         if (mMotion.mTracks[0].m08 >= 75.0f) {
@@ -1138,7 +1101,7 @@ void EnemyQuarkSecond::fn_8033C490() {
             m15E0.RotateZYX_unk(m15D4.ToRotation_unk());
             m15E0.fn_801479E4(pos);
             fn_80232B7C(this, 0x3E8);
-            fn_8023A680(lbl_8087F3C0, &m15C8, -1, 5, &m15E0, 0, 0, 0, 0, -1, 1, 1.0f);
+            lbl_8087F3C0->fn_8023A680(&m15C8, -1, 5, &m15E0, 0, 0, 0, 0, -1, 1, 1.0f);
             fn_80144710();
             lbl_8087F048->fn_800F8574(this, m14D0, &pos, &m15D4, 0, 0, 0, 0.0f, 1.0f);
             fn_800C31F4("SE_EM211_009_2", 0, -1, 1.0f);
@@ -1150,7 +1113,7 @@ void EnemyQuarkSecond::fn_8033C490() {
             fn_8016E970(3);
             m58C = 0;
             PlayMotion_unk(2, 1, 1.0f);
-            fn_80239DAC(lbl_8087F3C0, this, 0x3E8, 1);
+            lbl_8087F3C0->fn_80239DAC(this, 0x3E8, 1);
         }
     }
 }
@@ -1174,7 +1137,7 @@ void EnemyQuarkSecond::fn_8033D040() {
         if (m14B8 >= m14D8->mC0) {
             m14B4++;
             mMotion.fn_80097C08(0, 0x16D, 0, 0, 1, 0.0f, 0.1f);
-            fn_80239DAC(lbl_8087F3C0, this, 0x3EA, 0);
+            lbl_8087F3C0->fn_80239DAC(this, 0x3EA, 0);
             fn_80232B7C(this, 0x3E9);
             PlayEffectB_unk(&m1638, &mMotion);
         }
@@ -1191,7 +1154,7 @@ void EnemyQuarkSecond::fn_8033D040() {
         GameTask* field = lbl_8087F430;
         if (mMotion.mTracks[0].m08 >= 49.0f) {
             m14B4++;
-            GameCamera* input = fn_80122550(field);
+            GameCamera* input = field->fn_80122550();
             input->mShake.mFrame = input->mShake.mFrame % 2;
             input->mShake.mLength = 10;
             input->mShake.mWidth = 7.0f;
@@ -1409,7 +1372,7 @@ inline atn::Vector3 QuarkLerp_unk(const atn::Vector3& a, const atn::Vector3& b, 
 
 // inferred: playing rate of the effects of `efp` (name invented)
 inline void QuarkEffectRate_unk(atn::EfpFile* efp, float rate) {
-    ((atn::EffectManager*)lbl_8087F3C0)->fn_8023A254((unsigned int)efp, 0, rate);
+    ((atn::EffectManager*)lbl_8087F3C0)->fn_8023A254(efp, 0, rate);
 }
 
 // inferred: jump attack (state 10): slows the motion around the landing, moves from the start of the jump to its
@@ -1673,7 +1636,7 @@ void EnemyQuarkSecond::fn_8033F7FC() {
             pos.y += 30.0f;
             QuarkTransScale_unk(m15E0, pos, 0.1f);
             fn_80232B7C(this, 0x3EF);
-            fn_8023A680(lbl_8087F3C0, &m1668, -1, 5, &m15E0, 0, 0, 0, 0, -1, 1, 1.0f);
+            lbl_8087F3C0->fn_8023A680(&m1668, -1, 5, &m15E0, 0, 0, 0, 0, -1, 1, 1.0f);
             fn_8016E970(6);
             m560 = 0x1D;
             SetHit_unk(m14DC);
@@ -1691,13 +1654,13 @@ void EnemyQuarkSecond::fn_8033F7FC() {
         mFB8 = (float)m14B8;
         if (m14B8 >= m14E4[0]->mC0) {
             m14B4++;
-            fn_80239DAC(lbl_8087F3C0, this, 0x3EA, 1);
+            lbl_8087F3C0->fn_80239DAC(this, 0x3EA, 1);
             mMotion.fn_80097C08(0, 0x14D, 0, 0, 1, 0.0f, 0.1f);
             atn::Vector3 pos = mPos + QuarkFront_unk(mRot, 35.0f);
             pos.y += 30.0f;
             QuarkTransScale_unk(m15E0, pos, 0.1f);
             fn_80232B7C(this, 0x3EF);
-            fn_8023A680(lbl_8087F3C0, &m1668, -1, 5, &m15E0, 0, 0, 0, 0, -1, 1, 1.0f);
+            lbl_8087F3C0->fn_8023A680(&m1668, -1, 5, &m15E0, 0, 0, 0, 0, -1, 1, 1.0f);
         }
     } else if (m14B4 == 3) {
         fn_8016E970(3);
@@ -1721,7 +1684,7 @@ void EnemyQuarkSecond::fn_8033F7FC() {
             }
             if (mMotion.mTracks[0].m08 >= 70.0f) {
                 m14B4++;
-                fn_80239DAC(lbl_8087F3C0, this, 0x3EF, 0);
+                lbl_8087F3C0->fn_80239DAC(this, 0x3EF, 0);
             }
         }
         QuarkTransScale_unk(m15E0, pos, scale);
@@ -1729,7 +1692,7 @@ void EnemyQuarkSecond::fn_8033F7FC() {
         float frame = mMotion.mTracks[0].m08;
         if (frame >= mMotion.fn_80097D7C(0) - 1.0f) {
             m14B4++;
-            fn_80239DAC(lbl_8087F3C0, this, 0x3EF, 0);
+            lbl_8087F3C0->fn_80239DAC(this, 0x3EF, 0);
             mMotion.fn_80097C08(0, 0x141, 0, 0, 1, 0.0f, 0.1f);
         }
     } else {
@@ -1821,7 +1784,7 @@ void EnemyQuarkSecond::fn_803405C0() {
     } else if (m14B4 == 1) {
         if (m14B8 > m16D0 || m16D4.mCount >= 32) {
             m14B4++;
-            fn_80239DAC(lbl_8087F3C0, this, 0x3EA, 0);
+            lbl_8087F3C0->fn_80239DAC(this, 0x3EA, 0);
             mMotion.fn_80097C08(0, 0x14D, 0, 0, 1, 0.0f, 0.1f);
             mMotion.mTracks[0].m0C = 1.0f;
         } else {
@@ -2042,7 +2005,7 @@ void EnemyQuarkSecond::fn_803412AC() {
             mgr->fn_800FAB80(lead, fn_80219E6C(0x780), mgr->fn_800F8548(), &mPos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
             fn_80232B7C(&m168C, 0);
             PlayEffectB_unk(&m168C, &mMotion);
-            ((atn::EffectManager*)lbl_8087F3C0)->fn_8023A254((unsigned int)&m168C, 0, 0.5f);
+            ((atn::EffectManager*)lbl_8087F3C0)->fn_8023A254(&m168C, 0, 0.5f);
             fn_800C31F4("SE_DG040_106", 0, -1, 1.0f);
         }
     } else if (m14B4 == 1 || m14B4 == 2) {
@@ -2125,7 +2088,7 @@ inline void QuarkPlayEffectAt_unk(atn::EfpFile* efp, atn::Model* model) {
     color.b = 1.0f;
     color.a = 1.0f;
     atn::EffectManager* mgr = lbl_8087F3C0;
-    fn_8023A8B4(mgr, efp, model, 0, lbl_807C7030, lbl_807C7030, color, -1, -1, 1, 1.0f);
+    mgr->fn_8023A8B4(efp, model, 0, lbl_807C7030, lbl_807C7030, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: starts attack 5 (state 6, motion 0x147): laser from the "spine" of the target toward the "head" (as
@@ -2210,7 +2173,7 @@ inline void PlayEffectA_unk(atn::EfpFile* efp, atn::Model* model, float scale) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, model, 0, pos, rot, color, -1, -1, 1, scale);
+    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, scale);
 }
 
 void EnemyQuarkSecond::fn_80342FB4() {
@@ -2311,7 +2274,7 @@ void EnemyQuarkSecond::fn_803441AC() {
         }
     }
     if (m1648 >= m1768) {
-        fn_80239DAC(lbl_8087F3C0, this, 0x3E9, 0);
+        lbl_8087F3C0->fn_80239DAC(this, 0x3E9, 0);
         m1644 = 0;
     }
     m1648 += m1764;
@@ -2455,7 +2418,7 @@ void EnemyQuarkSecond::vf6C(int kind, CharaTask* other) {
             color.g = 1.0f;
             color.b = 1.0f;
             color.a = 1.0f;
-            fn_8023A8B4(lbl_8087F3C0, &m1674, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
+            lbl_8087F3C0->fn_8023A8B4(&m1674, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
         }
         static_cast<EnemyQuarkStand*>(m1758)->fn_80354110();
     }
@@ -2463,7 +2426,7 @@ void EnemyQuarkSecond::vf6C(int kind, CharaTask* other) {
 
 void EnemyQuarkSecond::fn_80344DF4() {
     m16B4 = 1;
-    fn_80339F34(this, 1);
+    fn_80339F34(1);
     fn_8016E4C4(0);
     (*fn_80339F24(&m6A4, 0))->mFlags.mFlag = 0;
     mMotion.m34C = 1;
@@ -2490,8 +2453,9 @@ atn::Vector3 EnemyQuarkSecond::vfD8(CharaTask* target) {
         atn::Vector3 to = from;
         to.y += 5.0f;
         atn::Vector3 at = to - d * (5.0f + 25.0f);
+        // inferred: the original does not construct the result (no stores of the ColliResult_unk ctor)
         unsigned char hit[0x50];
-        if (fn_8004ED34(lbl_8087EE98, hit, &to, &at, 0x80000000, 0, 0) == 0) {
+        if (lbl_8087EE98->fn_8004ED34((atn::ColliResult_unk*)hit, &to, &at, 0x80000000, 0, 0) == 0) {
             result = from - d * 25.0f;
             break;
         }

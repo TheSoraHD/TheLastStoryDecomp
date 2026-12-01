@@ -34,14 +34,10 @@ extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" MP::Manager2* lbl_8087F610; // inferred: arena session
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" PPEquip_unk* fn_804EB650(MP::Manager2* arena, ::CharaTask* chara, int slot);
 // inferred: db/OptionParts_unk.cpp
 struct OptionColorOut_unk;
 extern "C" void fn_8020C4C8(int* palettes, OptionParts_unk* parts, OptionColorOut_unk* out);
 extern "C" void fn_8020CC64(atn::Model* model, OptionParts_unk* parts, OptionColorOut_unk* out);
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale); // inferred: plays an effect
 extern "C" std::string fn_8006B174(const std::string& path); // inferred: file name of a path
 extern "C" std::string fn_8006B2D8(const std::string& path); // inferred: name without extension
 
@@ -70,7 +66,7 @@ CharaEquip_unk::CharaEquip_unk(int slot, int id, int color, ::CharaTask* chara, 
         name = sBaseModels[m000];
         m424 = 0;
     }
-    if (fn_8020EF4C((EquipParamEntry_unk*)m414)) {
+    if (((EquipParamEntry_unk*)m414)->fn_8020EF4C()) {
         if (slot != 0) {
             m010 = 1;
         } else {
@@ -290,7 +286,7 @@ void CharaEquip_unk::fn_80564340() {
             (m430.get())->fn_8020DE0C(name.c_str());
             if (Inventory::instance_ != 0) {
                 if (lbl_8087F610 != 0) {
-                    PPEquip_unk* equip = fn_804EB650(lbl_8087F610, m40C, m000);
+                    PPEquip_unk* equip = lbl_8087F610->fn_804EB650(m40C, m000);
                     *m424 = equip->m08;
                     fn_8020C4C8(equip->mIds, m430.get(), (OptionColorOut_unk*)m424);
                 } else {
@@ -398,11 +394,11 @@ void CharaEquip_unk::fn_80565568() {
             model->fn_80093D98((prefix + m430->mBaseHides[i].mName.c_str()).c_str(), show);
         }
         if (fn_80219558(m40C->m50) == 0) {
-            model->fn_8009373C("op_hane", !fn_8020EF4C((EquipParamEntry_unk*)m414));
+            model->fn_8009373C("op_hane", !((EquipParamEntry_unk*)m414)->fn_8020EF4C());
         }
         if (fn_80219558(m40C->m50) == 1) {
-            model->fn_8009373C("op_necklace01", !fn_8020EF4C((EquipParamEntry_unk*)m414));
-            model->fn_8009373C("op_necklace02", !fn_8020EF4C((EquipParamEntry_unk*)m414));
+            model->fn_8009373C("op_necklace01", !((EquipParamEntry_unk*)m414)->fn_8020EF4C());
+            model->fn_8009373C("op_necklace02", !((EquipParamEntry_unk*)m414)->fn_8020EF4C());
         }
     }
 }
@@ -534,12 +530,12 @@ void CharaEquip_unk::fn_80566010() {
 
 // inferred: plays an effect on a model (name invented)
 inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
-    Color4f_unk color;
+    EffectColor_unk color;
     color.r = 1.0f;
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, model, 0, lbl_807C7030, lbl_807C7030, color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, lbl_807C7030, lbl_807C7030, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: plays the effect of the colour mark of the character (party slot 0 only)
@@ -579,8 +575,8 @@ void CharaEquip_unk::fn_805660DC() {
                 lbl_8087F3C0->mSystem.mLayer = 2;
             }
             m01C = 1;
-            fn_80239DAC(lbl_8087F3C0, (unsigned int)this, 0, 1);
-            fn_80232B7C((unsigned int)this, 0);
+            lbl_8087F3C0->fn_80239DAC(this, 0, 1);
+            fn_80232B7C(this, 0);
             if (lbl_8087F048 != 0) {
                 PlayEffect_unk(&lbl_8087F048->mEfp3663C[mark], m40C->GetModel_unk());
             }
@@ -596,7 +592,7 @@ void CharaEquip_unk::fn_805660DC() {
 
 void CharaEquip_unk::fn_80566398(int flag) {
     if (m01C != 0 && lbl_8087F3C0 != 0) {
-        fn_80239DAC(lbl_8087F3C0, (unsigned int)this, 0, flag);
+        lbl_8087F3C0->fn_80239DAC(this, 0, flag);
     }
     m01C = 0;
     m434 = 20;

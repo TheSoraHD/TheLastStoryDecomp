@@ -2,6 +2,7 @@
 #define GAME_SELECTMEMBER_H
 
 #include "atn/Task.h"
+#include "atn/D2A_Data.h"
 #include "game/CharaStatus.h"
 
 // inferred: d2anime task of the member selection (fn_801F3FF8/D2A_TaskInstanceBase<32, 8>::Create); names invented
@@ -11,8 +12,9 @@ public:
     unsigned char m4D;
     unsigned char m4E[0x54 - 0x4E];
     float m54;
-    unsigned char m58[0xFC - 0x58]; // 0x58: inferred: layout
-    void* GetLayout_unk() { return m58; } // inferred: name invented
+    atn::D2A_Layout_unk m58;        // 0x58: inferred: layout
+    unsigned char mA0[0xFC - 0xA0];
+    atn::D2A_Layout_unk* GetLayout_unk() { return &m58; } // inferred: name invented
     // 0xFC: inferred: flags
     unsigned int mFC_31_29 : 3;
     unsigned int mVisible_unk : 1; // inferred: bit 28

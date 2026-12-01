@@ -15,7 +15,7 @@ extern "C" int sprintf(char* dst, const char* fmt, ...);
 extern "C" int fn_800DC12C(const char* s);    // inferred: string to int
 extern "C" int fn_800DC1DC(const wchar_t* s); // inferred: wide string to int
 extern "C" int fn_805A52F4(const char* s);    // inferred: value of a name (hash or id)
-extern "C" int fn_80219544(void* member);     // inferred: character id of a party member
+extern "C" int fn_80219544(int member);       // inferred: character id of a party member
 extern "C" int fn_8006BA30();                 // inferred: language check (the short name is the long one)
 
 // inferred: the font (lbl_8087EEC8) converts UTF-16 text to the game encoding
@@ -280,7 +280,7 @@ extern "C" int fn_80209184(const wchar_t* id) {
 
 // inferred: entry of a party member
 
-extern "C" CharaIdEntry_unk* fn_802091E8(void* member) {
+extern "C" CharaIdEntry_unk* fn_802091E8(int member) {
     return fn_8020924C(fn_80219544(member));
 }
 

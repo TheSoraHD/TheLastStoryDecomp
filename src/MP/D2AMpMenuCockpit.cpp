@@ -1,4 +1,5 @@
 #include "game/GameUI.h"
+#include "atn/D2A_Data.h"
 #include "MP/Manager2.h"
 #include "atn/GraphicsDevice.h"
 #include "MP/D2AMpMenu_unk.h"
@@ -42,9 +43,6 @@ struct MpChara_unk {
     atn::Model mModel; // 0xB0: inferred: model (its node matrices at 0xEC)
 };
 extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
-extern "C" PPPlayer_unk* fn_804EB870(MP::Manager2* s); // inferred: local player
-extern "C" int fn_804EB480(MP::Manager2* s, PPPlayer_unk* player);
-extern "C" int fn_804DB408(MP::Manager2* s); // inferred: remaining time in seconds
 
 // inferred: information of the player `i` of the network manager (lbl_8087F628; name invented)
 inline atn::net::NetPlayerInfo_unk* GetInfo_unk(atn::net::Manager* mgr, int i) {
@@ -201,7 +199,7 @@ void D2AMpMenuCockpit::UpdatePointPos_unk() {
         SetPaneValue_unk(&m4C->mData.m10, "pos0038", 0, 210.0f);
         // inferred: the layout of the last pane is a separate local (register order of the copies
         // inlined in vf14)
-        void* layout = &m4C->mData.m10;
+        atn::D2A_Layout_unk* layout = &m4C->mData.m10;
         SetPaneValue_unk(layout, "pos0039", 0, 430.0f);
     }
 }
@@ -242,10 +240,10 @@ void D2AMpMenuCockpit::vf14() {
 static inline MP::Manager2*& SessionRef_unk() { return *(MP::Manager2**)&lbl_8087F610; }
 
 void D2AMpMenuCockpit::fn_804B5B10() {
-    if (fn_804EB870(lbl_8087F610) == 0) {
+    if (lbl_8087F610->fn_804EB870() == 0) {
         return;
     }
-    PPPlayer_unk* self = fn_804EB870(lbl_8087F610);
+    PPPlayer_unk* self = lbl_8087F610->fn_804EB870();
     MP::Manager2* session = lbl_8087F610;
     int mode = session->mMode;
     int team = self->mFlags.m22;
@@ -304,15 +302,15 @@ void D2AMpMenuCockpit::fn_804B5B10() {
                     // inferred: text, then layout, then hash (register order of the original)
                     {
                         const wchar_t* text =
-                            fn_804EB480(lbl_8087F610, player) != 0 ? lbl_8087F86C->Get_unk(0x130) : info->mName;
-                        void* layout = &m70[i]->mData.m10;
-                        fn_801FEE08(layout, fn_800DC6B4("name"), text);
+                            lbl_8087F610->fn_804EB480(player) != 0 ? lbl_8087F86C->Get_unk(0x130) : info->mName;
+                        atn::D2A_Layout_unk* layout = &m70[i]->mData.m10;
+                        layout->fn_801FEE08(fn_800DC6B4("name"), text);
                     }
                     {
                         const wchar_t* text =
-                            fn_804EB480(lbl_8087F610, player) != 0 ? lbl_8087F86C->Get_unk(0x130) : info->mName;
-                        void* layout = &m70[i]->mData.m10;
-                        fn_801FEE08(layout, fn_800DC6B4("nameSub"), text);
+                            lbl_8087F610->fn_804EB480(player) != 0 ? lbl_8087F86C->Get_unk(0x130) : info->mName;
+                        atn::D2A_Layout_unk* layout = &m70[i]->mData.m10;
+                        layout->fn_801FEE08(fn_800DC6B4("nameSub"), text);
                     }
                     if (team == 1) {
                         m70[i]->SetColor_unk("nameColor", 255.0f, 120.0f, 120.0f);
@@ -344,7 +342,7 @@ void D2AMpMenuCockpit::fn_804B6204(int time) {
     SetPaneText_unk(&m4C->mData.m10, "string0041(1)", text);
     MP::Manager2* session = lbl_8087F610;
     int warning = 0;
-    if (fn_804DB408(session) >= 0 && fn_804DB408(session) < 60) {
+    if (session->fn_804DB408() >= 0 && session->fn_804DB408() < 60) {
         warning = 1;
     }
     if (warning != 0) {
@@ -399,8 +397,8 @@ void D2AMpMenuCockpit::fn_804B67E4(int message) {
     if (0 <= message && message < 7) {
         const wchar_t* text = lbl_8087F86C->Get_unk(sMessages[message]);
         const char* name = "message";
-        void* layout = &m98->mData.m10;
-        fn_801FEE08(layout, fn_800DC6B4(name), text);
+        atn::D2A_Layout_unk* layout = &m98->mData.m10;
+        layout->fn_801FEE08(fn_800DC6B4(name), text);
     }
     if (message == 6) {
         fn_800C31F4("SE_UI001_023", 0, -1, 1.0f);

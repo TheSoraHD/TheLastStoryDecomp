@@ -63,7 +63,7 @@ void GXCallDisplayList(const void* list, unsigned int size);
 // inferred: PSMTXInverse + transpose (normal matrix of a position matrix)
 extern "C" void PSMTXInvXpose(const Mtx src, Mtx dst);
 // inferred: texture matrix from scale, rotation (sin, cos) and translation
-extern "C" void fn_800D5C84(Mtx m, float sx, float sy, float s, float c, float tx, float ty);
+extern "C" void fn_800D5C84(float m[3][4], float sx, float sy, float c, float s, float tx, float ty);
 
 
 // inferred: texture of a shader (12 bytes, ShaderTexEntry_unk of atn/Shader_unk.h)
@@ -257,10 +257,7 @@ extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 extern "C" unsigned char lbl_8087EFB0; // inferred: shadow pass
 extern "C" ShaderManager_unk* lbl_8087EFE0;
 extern "C" float lbl_8087D81C;
-extern "C" void fn_800D594C(atn::Texture_unk* tex, const char* path); // inferred: loads a texture
 
-extern "C" void* fn_8047614C(atn::LH_Model* model, int mesh); // inferred: vertex arrays
-extern "C" void* fn_80476170(atn::LH_Model* model, int mesh); // inferred: vertex description
 
 #include "atn/DrawEntry_unk.h"
 
@@ -808,11 +805,11 @@ void fn_8009D1A4(Material_unk* mat) {
     static atn::Texture_unk sMip1024;
     if (sMipLoaded_unk == 0) {
         sMipLoaded_unk = 1;
-        fn_800D594C(&sMip64, "common/mip64.texture");
-        fn_800D594C(&sMip128, "common/mip128.texture");
-        fn_800D594C(&sMip256, "common/mip256.texture");
-        fn_800D594C(&sMip512, "common/mip512.texture");
-        fn_800D594C(&sMip1024, "common/mip1024.texture");
+        sMip64.fn_800D594C("common/mip64.texture");
+        sMip128.fn_800D594C("common/mip128.texture");
+        sMip256.fn_800D594C("common/mip256.texture");
+        sMip512.fn_800D594C("common/mip512.texture");
+        sMip1024.fn_800D594C("common/mip1024.texture");
     }
     TexStage_unk* stage;
     atn::Texture_unk* t;
@@ -951,7 +948,7 @@ void fn_8009D58C(DrawEntry_unk* entry, DrawNode_unk* node, DrawPart_unk* part, i
     if (mesh->m04 >= 2) {
         arrays = mesh->m54;
     } else {
-        arrays = (DrawArray_unk*)fn_8047614C(entry->m08, part->m04);
+        arrays = (DrawArray_unk*)entry->m08->fn_8047614C(part->m04);
     }
     int sort;
     if (lbl_8087EFB0 == 0) {
@@ -959,7 +956,7 @@ void fn_8009D58C(DrawEntry_unk* entry, DrawNode_unk* node, DrawPart_unk* part, i
     } else {
         sort = 0;
     }
-    DrawCmd_unk cmd(flags, mat, mesh, entry->m84, entry->m14, fn_80476170(entry->m08, part->m04), arrays,
+    DrawCmd_unk cmd(flags, mat, mesh, entry->m84, entry->m14, entry->m08->fn_80476170(part->m04), arrays,
                     *entry->m1C, (void*)entry->m98, &lbl_8087D81C, entry->m88);
     fn_800BC438(&cmd);
     cmd.m38 = entry->m0C->m50[part->m00];

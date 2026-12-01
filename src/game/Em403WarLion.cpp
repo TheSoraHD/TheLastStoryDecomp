@@ -1,4 +1,7 @@
 #include "atn/MotionBuffer.h"
+#include "atn/LH_Motion.h"
+#include "atn/EffectManager.h"
+#include "atn/ColliManager_unk.h"
 #include "game/PlayerManager.h"
 #include "atn/RenderSetting_unk.h"
 #include "game/GameConfig_unk.h"
@@ -49,16 +52,13 @@ extern "C" inline GameTask* fn_80121F00() {
     return lbl_8087F430;
 }
 extern "C" atn::RenderConfig* lbl_8087EFA8;
-extern "C" int fn_8004D388(void* world, atn::ColliResult_unk* result, CharaTask::Sphere_unk* sphere, atn::Vector3* move,
-                           unsigned int mask, void* ignore, int arg, float radius); // inferred: sweep test
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" double sin(double x);
 extern "C" double cos(double x);
-extern "C" float fn_800A08D4(atn::LoadHandle* motion); // inferred: length of the motion data
 // inferred: length of a motion, 30 frames when it is missing (as in game/CharaTask.cpp); name invented
 inline float GetMotionLength_unk(atn::Model* model, int id) {
-    atn::LoadHandle* motion = model->fn_80097D40(id);
-    float length = motion != 0 ? fn_800A08D4(motion) : 30.0f;
+    atn::LH_Motion* motion = model->fn_80097D40(id);
+    float length = motion != 0 ? motion->fn_800A08D4() : 30.0f;
     if (length == 0.0f) {
         length = 1.0f;
     }
@@ -79,19 +79,11 @@ class EffectManager;
 }
 #include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
-extern "C" void fn_80232B7C(void* owner, int arg);
+extern "C" void fn_80232B7C(const void* owner, int group);
 // inferred: collision world and its ray tests (as in gmk/Cannonball.cpp)
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-void* fn_801404F8();
-extern "C" int fn_8004ECC0(void* world, atn::Vector3* hit, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg); // inferred: ray test
-extern "C" int fn_8004ED34(void* world, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg); // inferred: ray test
+ColliManager_unk* fn_801404F8();
 
 // inferred: plays an effect on the model (name invented, as in game/Em002Skelton.cpp)
 inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
@@ -108,7 +100,7 @@ inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: starts the state `state` (inlined in every state change; name invented)
@@ -183,7 +175,6 @@ extern "C" void fn_802657FC(CharaTask* chara, int state);
 // inferred: next character of a manager list (weak copy 0x802A4094)
 extern "C" CharaTask* fn_802A4094(CharaTask* chara);
 // inferred: model matrix (weak copy 0x80266154)
-extern "C" atn::Matrix3x4* fn_80266154(atn::Model* model);
 extern "C" float fn_80011220(float x); // inferred: fabs (weak copy of another helper)
 BattleTask* fn_8013A194();
 
@@ -360,7 +351,7 @@ void Em403WarLion::vf10() {
     }
     m159C = TransMtx_unk(0.0f, 0.0f, 10.0f);
     m159C.fn_80149624(3.1415927f);
-    m159C.fn_801495E8(*fn_80266154(&mMotion));
+    m159C.fn_801495E8(*mMotion.fn_80266154());
 }
 
 void Em403WarLion::vf14() {
@@ -627,7 +618,7 @@ void Em403WarLion::fn_80324A38(const atn::Vector3& target, int arg, float speed,
     } else if (mType == 2) {
         mask |= 0x80;
     }
-    int hit = fn_8004D388(lbl_8087EE98, &result, &sphere, &move, mask, &mColli, 0, sphere.mRadius);
+    int hit = lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &move, mask, &mColli, 0, sphere.mRadius);
     const atn::Vector3& hitPos = result.m10;
     pos = hitPos;
     pos -= m5A4;
@@ -945,7 +936,7 @@ void Em403WarLion::fn_803267E8() {
                     atn::Vector3 from(mPos);
                     from.y += 10.0f;
                     atn::Vector3 to = from + d.GetNormalize() * 500.0f;
-                    if (fn_8004ED34(fn_801404F8(), &result, &from, &to, 0x80000000, 0, 0) != 0) {
+                    if ((fn_801404F8())->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0) != 0) {
                         result.m04 -= d.GetNormalize() * m620;
                         if ((result.m04 - from).Length_unk() > 80.0f) {
                             m1500 = result.m04;
@@ -965,7 +956,7 @@ void Em403WarLion::fn_803267E8() {
                     atn::Vector3 from(mPos);
                     from.y += 10.0f;
                     atn::Vector3 to = from + d.GetNormalize() * 500.0f;
-                    if (fn_8004ED34(fn_801404F8(), &result, &from, &to, 0x80000000, 0, 0) != 0) {
+                    if ((fn_801404F8())->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0) != 0) {
                         result.m04 -= d.GetNormalize() * m620;
                         if ((result.m04 - from).Length_unk() > 60.0f) {
                             m1500 = result.m04;
@@ -1016,7 +1007,7 @@ void Em403WarLion::fn_803267E8() {
                 from.y += 10.0f;
                 atn::Vector3 to(target);
                 to.y += 10.0f;
-                if (fn_8004ECC0(fn_801404F8(), 0, &from, &to, 0x80000000, &mColli, 0) == 0) {
+                if ((fn_801404F8())->fn_8004ECC0(0, &from, &to, 0x80000000, &mColli, 0) == 0) {
                     m14CC = 4;
                     fn_80327A64();
                 }
@@ -1202,7 +1193,7 @@ void Em403WarLion::fn_80328270() {
             }
             mPos = pos;
             atn::Vector3 to = atn::Vector3(0.0f, -100.0f, 0.0f) + pos;
-            if (fn_8004ED34(lbl_8087EE98, &result, &pos, &to, 0x80000000, &mColli, 0) != 0) {
+            if (lbl_8087EE98->fn_8004ED34(&result, &pos, &to, 0x80000000, &mColli, 0) != 0) {
                 mPos = result.m10;
             }
         }
@@ -1245,7 +1236,7 @@ void Em403WarLion::fn_8032853C() {
             }
             mPos = pos;
             atn::Vector3 to = atn::Vector3(0.0f, -100.0f, 0.0f) + pos;
-            if (fn_8004ED34(lbl_8087EE98, &result, &pos, &to, 0x80000000, &mColli, 0) != 0) {
+            if (lbl_8087EE98->fn_8004ED34(&result, &pos, &to, 0x80000000, &mColli, 0) != 0) {
                 mPos = result.m10;
             }
         }
@@ -1316,11 +1307,11 @@ void Em403WarLion::fn_803289EC() {
         mPos = m14DC;
         atn::Vector3 down(0.0f, -100.0f, 0.0f);
         atn::Vector3 to = down + m14DC;
-        if (fn_8004ED34(lbl_8087EE98, &result, &m14DC, &to, 0x80000000, &mColli, 0) != 0) {
+        if (lbl_8087EE98->fn_8004ED34(&result, &m14DC, &to, 0x80000000, &mColli, 0) != 0) {
             mPos = result.m10;
         }
         mRot = m14E8;
-        fn_80239DAC(lbl_8087F3C0, this, 0x65, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 0x65, 1);
     }
 }
 
@@ -1402,7 +1393,7 @@ void Em403WarLion::fn_8032943C() {
             atn::Vector3 to(mPos);
             from.y += 15.0f;
             to.y -= 15.0f;
-            if (fn_8004ECC0(lbl_8087EE98, &hit.mPos, &from, &to, 0x80000000, 0, 0) != 0) {
+            if (lbl_8087EE98->fn_8004ECC0(&hit.mPos, &from, &to, 0x80000000, 0, 0) != 0) {
                 mPos.y = hit.mPos.y;
             }
         }
@@ -1579,7 +1570,7 @@ int Em403WarLion::fn_80329ED8(int* count, atn::Vector3* pos, float* angle) {
             from.y += 20.0f;
             atn::Vector3 to = from + dir * 1000.0f;
             atn::ColliResult_unk result;
-            if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, 0, &c->mColli, 0) == 0) {
+            if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0, &c->mColli, 0) == 0) {
                 continue;
             }
             atn::ColliBase* obj = result.m38; // inferred: the shape hit; flags bit 1 = a character, m0C its owner
@@ -1635,7 +1626,7 @@ void Em403WarLion::fn_8032A3D4(atn::Vector3* pos, float* angle, const atn::Vecto
         atn::Vector3 v;
         atn::VecAssign_unk(v, dir);
         PSMTXMultVec(m, &v, &v);
-        fn_8004D388(lbl_8087EE98, &result, (CharaTask::Sphere_unk*)&from, &v, 0x80000000, &mColli, 0, m620);
+        lbl_8087EE98->fn_8004D388(&result, &from, &v, 0x80000000, &mColli, 0, m620);
         v = result.m10;
         atn::Vector3 d = v - from;
         float sq = PSVECSquareMag(&d);

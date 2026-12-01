@@ -15,6 +15,7 @@ namespace chr {
 // inferred: equipment object (CharaTask::m680[]; chr/CharaEquip_unk.cpp, 0x805634D0-0x80566420).
 // m414 points to its row of /boot/equip_param.csv (db/EquipParam_unk.h). Names invented.
 struct CharaEquip_unk {
+    void fn_804D63F8(EquipParamEntry_unk*);
     // inferred: CharaTask::fn_801371AC passes the slot and the character
     CharaEquip_unk(int slot, int id, int color, ::CharaTask* chara, unsigned int* options, ::CharaTask* other,
                    int noOptions, int arg7, int arg8); // 0x805634D0

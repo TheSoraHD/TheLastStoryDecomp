@@ -1,4 +1,6 @@
 #include "db/MapIdTable_unk.h"
+#include "atn/EffectManager.h"
+#include "atn/ColliManager_unk.h"
 #include "game/ColliAttrManager.h"
 #include "atn/SoundManager.h"
 #include "atn/Memory.h"
@@ -17,8 +19,6 @@ extern "C" int rand();
 
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
 
 namespace atn {
 struct Camera;
@@ -34,26 +34,20 @@ inline atn::Scene* CharaTask::GetLens_unk() {
 }
 
 #include "math/Color4f_unk.h"
-// inferred: float color built from an ARGB word (as in game/CharaTask.cpp)
-struct ColorF_unk {
+// inferred: effect color (Color4f_unk) built from an ARGB word (as in game/CharaTask.cpp)
+struct ColorF_unk : public Color4f_unk {
     ColorF_unk(unsigned int argb) {
         r = (1.0f / 255.0f) * (float)((argb >> 16) & 0xFF);
         g = (1.0f / 255.0f) * (float)((argb >> 8) & 0xFF);
         b = (1.0f / 255.0f) * (float)(argb & 0xFF);
         a = (1.0f / 255.0f) * (float)(argb >> 24);
     }
-    float r, g, b, a;
 };
 namespace atn {
 class EffectManager;
 }
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
-extern "C" void fn_8023A680(atn::EffectManager* mgr, atn::EffFile* res, int a, int b, void* mtx, const atn::Vector3* pos,
-                            const atn::Vector3* rot, const ColorF_unk& color, float scale, int e, int f, int g);
-extern "C" void fn_80232B7C(void* owner, int arg);
+extern "C" void fn_80232B7C(const void* owner, int group);
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" void fn_800CB688(atn::SoundRef* sound, int arg, float pitch); // inferred: sets the pitch
 
@@ -191,7 +185,7 @@ void ColliAttrManager::fn_8018412C(const char* kind, CharaTask* chara, int useNo
 inline void ColliAttrManager::PlayEffect_unk(atn::EffFile* res, const atn::Vector3* pos, const atn::Vector3* rot,
                                              const ColorF_unk& color) {
     fn_80232B7C(this, 0);
-    fn_8023A680(lbl_8087F3C0, res, -1, 0, 0, pos, rot, color, 1.0f, 0, -1, 1);
+    lbl_8087F3C0->fn_8023A680(res, -1, 0, 0, pos, rot, &color, 0, -1, 1, 1.0f);
 }
 
 void ColliAttrManager::fn_80184188(int index, CharaTask* chara, int useNode, int node, const atn::Vector3* ofs) {
@@ -276,7 +270,7 @@ void ColliAttrManager::fn_801847C0(CharaTask* chara) {
         color.g = 1.0f;
         color.b = 1.0f;
         color.a = 1.0f;
-        fn_8023A8B4(lbl_8087F3C0, &mEfp, &chara->mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
+        lbl_8087F3C0->fn_8023A8B4(&mEfp, &chara->mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
     }
 }
 
@@ -296,8 +290,8 @@ int ColliAttrManager::fn_80184864(atn::ColliResult_unk* result, CharaTask* chara
         result->m10.y = 0.0f;
         return mForceAttr;
     }
-    void* colli = lbl_8087EE98;
-    if (fn_8004ED34(colli, result, &from, &to, chara->fn_80179D44(), &chara->mColli, 0)) {
+    ColliManager_unk* colli = lbl_8087EE98;
+    if (colli->fn_8004ED34(result, &from, &to, chara->fn_80179D44(), &chara->mColli, 0)) {
         if (result->m34 != 0) {
             return *(int*)result->m34;
         }

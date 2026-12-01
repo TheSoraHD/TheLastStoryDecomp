@@ -1,4 +1,5 @@
 #include "MP/Popup.h"
+#include "atn/D2A_Data.h"
 #include "MP/Manager2.h"
 #include "atn/RenderManager.h"
 #include "atn/Memory.h"
@@ -68,29 +69,25 @@ int Popup::vf0C() {
 }
 
 extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
-extern "C" PPPlayer_unk* fn_804EB870(MP::Manager2* s); // inferred: local player
 extern "C" atn::Task* lbl_8087F430;                          // inferred: field task
 extern "C" float PSVECSquareMag(const atn::Vector3* v);       // inferred: squared length
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" const wchar_t* fn_80116FC0(int a, int id);       // inferred: system text
 extern "C" int fn_8021C6A4(wchar_t* out, const void* param); // inferred: text of the item type
-extern "C" void fn_801FECE0(void* layout, unsigned int hash, float value);
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-extern "C" void fn_801FED24(void* layout, unsigned int hash, int index, float value);
-extern "C" void fn_801FEE08(void* layout, unsigned int hash, const wchar_t* text);
 
 
 
-inline void SetPaneValue_unk(void* layout, const char* name, int index, float value) {
-    fn_801FED24(layout, fn_800DC6B4(name), index, value);
+inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
+    layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
-inline void SetPaneText_unk(void* layout, const char* name, const wchar_t* text) {
-    fn_801FEE08(layout, fn_800DC6B4(name), text);
+inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
+    layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
 
 
-inline void SetPaneAlpha_unk(void* layout, const char* name, float value) {
-    fn_801FECE0(layout, fn_800DC6B4(name), value);
+inline void SetPaneAlpha_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
+    layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
 
 // inferred: stores the item, its distance and how much it is in front of the player
@@ -112,17 +109,17 @@ void Popup::vf10() {
     if (session == 0 || !session->IsStarting_unk()) {
         return;
     }
-    if (fn_804EB870(session) == 0) {
+    if (session->fn_804EB870() == 0) {
         return;
     }
-    if (fn_804EB870(lbl_8087F610)->mRef.mChara == 0) {
+    if (lbl_8087F610->fn_804EB870()->mRef.mChara == 0) {
         return;
     }
     if (lbl_8087F430 == 0 || !lbl_8087F430->IsFlag_unk(2)) {
         return;
     }
     {
-    CharaTask* chara = fn_804EB870(lbl_8087F610)->mRef.mChara;
+    CharaTask* chara = lbl_8087F610->fn_804EB870()->mRef.mChara;
     for (GimmickCommon* g = GimmickManager::instance_ != 0 ? GimmickManager::instance_->mHead : 0; g != 0; g = g->m5C) {
         if (g->m50 != 0x12 || g->vf60() == 0) {
             continue;

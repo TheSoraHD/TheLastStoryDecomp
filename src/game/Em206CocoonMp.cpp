@@ -1,4 +1,8 @@
+#include "game/EnemyManager.h"
+#include "MP/Manager2.h"
 #include "atn/RenderSetting_unk.h"
+#include "atn/EffectManager.h"
+#include "atn/ColliManager_unk.h"
 #include "macros.h"
 #include "game/Em206CocoonMp.h"
 #include "math/VecAssign_unk.h"
@@ -29,11 +33,8 @@ namespace atn {
 class EffectManager;
 }
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
 extern "C" GameTask* lbl_8087F430;
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 extern "C" void PSVECNormalize(const atn::Vector3* src, atn::Vector3* dst);
@@ -49,7 +50,6 @@ namespace MP {
 struct Manager2; // MP/Manager2.h
 }
 extern "C" MP::Manager2* lbl_8087F610;
-extern "C" void fn_804DA48C(MP::Manager2* session, int arg);
 
 // inferred: damage spheres of the body (table lbl_80746964; names invented)
 struct CocoonSphereDef_unk {
@@ -137,7 +137,7 @@ static inline void PlayEffectM_unk(atn::EffectManager* mgr, atn::EfpFile* efp, a
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(mgr, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: linear interpolation with the offset added last (name invented)
@@ -399,8 +399,7 @@ void Em206CocoonMp::vf100(int state) {
 extern "C" CharaManager<PlayerTask>* fn_8000D9E8();
 extern "C" CharaTask* fn_802A36B0(CharaManager<PlayerTask>* mgr);   // inferred: first player
 extern "C" CharaTask* fn_802A4094(CharaTask* chara);                // inferred: next player
-extern "C" CharaManager<EnemyTask>* fn_801A03E0();                  // inferred: enemy manager
-extern "C" EnemyTask* fn_801A0408(CharaManager<EnemyTask>* mgr);    // inferred: first enemy
+extern "C" EnemyManager* fn_801A03E0();                  // inferred: enemy manager
 extern "C" EnemyTask* fn_801A03EC(EnemyTask* enemy);                // inferred: next enemy
 // inferred: the list of candidates is a std::vector<EnemyTask*>; its constructor is the weak copy 0x802A4170 and
 // its destructor the one named __dt__18NecroPlaceList_unkFv in symbols.txt (names of the relocations differ)
@@ -499,7 +498,7 @@ void Em206CocoonMp::vf104() {
                 }
                 slots->m128[slots->fn_80108378(p)] = 0.2f;
             }
-            for (EnemyTask* e = fn_801A0408(fn_801A03E0()); e != 0; e = fn_801A03EC(e)) {
+            for (EnemyTask* e = (fn_801A03E0())->fn_801A0408(); e != 0; e = fn_801A03EC(e)) {
                 if (!e->fn_8013A158()) {
                     if (e != mC58.mC4) {
                         list.push_back(e);
@@ -519,7 +518,7 @@ void Em206CocoonMp::vf104() {
         for (CharaTask* p = fn_802A36B0(fn_8000D9E8()); p != 0; p = fn_802A4094(p)) {
             slots->m128[slots->fn_80108378(p)] = 1.0f;
         }
-        for (EnemyTask* e = fn_801A0408(fn_801A03E0()); e != 0; e = fn_801A03EC(e)) {
+        for (EnemyTask* e = (fn_801A03E0())->fn_801A0408(); e != 0; e = fn_801A03EC(e)) {
             if (!e->fn_8013A158()) {
                 slots->m128[slots->fn_80108378(e)] = 1.0f;
             }
@@ -579,8 +578,6 @@ void Em206CocoonMp::vf54() {
     }
 }
 
-extern "C" int fn_8004D388(void* world, atn::ColliResult_unk* result, CharaTask::Sphere_unk* sphere, atn::Vector3* move,
-                           unsigned int mask, void* ignore, int arg, float radius); // inferred: sweep test
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
 extern "C" GameConfig_unk* lbl_8087F0A8; // inferred: game settings
@@ -637,7 +634,7 @@ void Em206CocoonMp::fn_802BC4EC(const atn::Vector3& target, float move, float sp
     Sphere_unk sphere;
     sphere.mCenter = m614;
     sphere.mRadius = m620;
-    fn_8004D388(lbl_8087EE98, &result, &sphere, &vel, fn_80179D44() | 0x80000000, &mColli, 0, sphere.mRadius);
+    lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &vel, fn_80179D44() | 0x80000000, &mColli, 0, sphere.mRadius);
     pos = result.m10;
     pos -= m5A4;
     pos.y -= sphere.mRadius;
@@ -782,7 +779,7 @@ void Em206CocoonMp::fn_802BD480() {
                 CocoonDamage_unk result;
                 fn_8003EA3C(&result, fn_80219E6C(0x5C2), this, this, 0, &lbl_807C6B90, 0, 0);
                 if (lbl_8087F610 != 0) {
-                    fn_804DA48C(lbl_8087F610, 5);
+                    lbl_8087F610->fn_804DA48C(5);
                 }
                 if (GameBgm::sInstance != 0) {
                     GameBgm::sInstance->fn_8037D4C0(0x8B8, 15, 1, 0, 1.0f);
@@ -800,7 +797,7 @@ void Em206CocoonMp::fn_802BD480() {
             mMotion.mTracks[0].m0C = -2.0f;
             mMotion.mTracks[0].m08 = mMotion.fn_80097D7C(0);
             if (lbl_8087F610 != 0) {
-                fn_804DA48C(lbl_8087F610, 2);
+                lbl_8087F610->fn_804DA48C(2);
             }
             return;
         }
@@ -1142,7 +1139,7 @@ void Em206CocoonMp::fn_802BEE44() {
     }
     atn::ColliResult_unk result;
     Sphere_unk sphere = fn_80176548(pos);
-    fn_8004D388(lbl_8087EE98, &result, &sphere, &vel, fn_80179D44() | 0x80000000, &mColli, 0, sphere.mRadius);
+    lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &vel, fn_80179D44() | 0x80000000, &mColli, 0, sphere.mRadius);
     pos = result.m10;
     pos -= m5A4;
     pos.y -= sphere.mRadius;
@@ -1252,7 +1249,7 @@ void Em206CocoonMp::fn_802BF5C0() {
     }
     atn::ColliResult_unk result;
     Sphere_unk sphere = fn_80176548(pos);
-    fn_8004D388(lbl_8087EE98, &result, &sphere, &vel, fn_80179D44() | 0x80000000, &mColli, 0, sphere.mRadius);
+    lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &vel, fn_80179D44() | 0x80000000, &mColli, 0, sphere.mRadius);
     pos = result.m10;
     pos -= m5A4;
     pos.y -= sphere.mRadius;
@@ -1330,7 +1327,7 @@ void Em206CocoonMp::fn_802C0458() {
             mMotion.fn_80097C08(0, 0x165, 0, 0, 1, 0.0f, 0.025f);
             mMotion.mTracks[0].m0C = 1.0f;
             if (lbl_8087F610 != 0) {
-                fn_804DA48C(lbl_8087F610, 2);
+                lbl_8087F610->fn_804DA48C(2);
             }
         }
     }
@@ -1374,10 +1371,10 @@ void Em206CocoonMp::vf114(const SpecialState_unk* state) {
     }
     if (lbl_8087F610 != 0) {
         if ((next == 12 && m58C != 12) || (next == 17 && m58C != 17)) {
-            fn_804DA48C(lbl_8087F610, 2);
+            lbl_8087F610->fn_804DA48C(2);
         }
         if (s->m0D != 0 && m1908 == 0) {
-            fn_804DA48C(lbl_8087F610, 5);
+            lbl_8087F610->fn_804DA48C(5);
             CocoonDamage_unk damage;
             fn_8003EA3C(&damage, fn_80219E6C(0x5C2), this, this, 0, &lbl_807C6B90, 0, 0);
             if (GameBgm::sInstance != 0) {

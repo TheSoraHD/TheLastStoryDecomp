@@ -1,6 +1,7 @@
 #ifndef GAME_MENUCOMMONTASK_H
 #define GAME_MENUCOMMONTASK_H
 
+#include "atn/D2A_Common.h"
 #include "atn/Task.h"
 #include "math/Vec.h"
 #include "game/ResHandle.h"
@@ -52,6 +53,9 @@ struct MenuCursor_unk : public atn::Task {
 // inferred from __vt__14MenuCommonTask (0x807907DC): shared parts of the camp menus (info windows, cursors)
 class MenuCommonTask : public atn::Task {
 public:
+    void fn_804A53D4(const void*, const char*, const atn::D2A_DrawRect*, int);
+    void fn_804A55FC(const void*, const char*, const atn::D2A_DrawRect*, int);
+    void fn_804A5E40(int, const atn::Vector3&, int);
     static MenuCommonTask* fn_804A29C4(atn::Task* parent); // inferred: creates the instance
     MenuCommonTask(atn::Task* parent); // 0x804A2A34
     virtual ~MenuCommonTask();         // 0x804A2C98

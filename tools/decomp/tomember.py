@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# tomember.py: turns extern "C" functions with a `self` pointer into members of their class.
+# tomember.py: turns extern "C" (or plain C++) functions with a `self` pointer into members of their class.
 #   tomember.py --def src/x.cpp --header include/x.h --anchor 'text after which the declarations go'
 #               --include 'atn/x.h' [--self self] fn_A fn_B ...
 # Rewrites the definitions (extern "C" R fn(C* self, args) -> R C::fn(args)), the calls in every
@@ -28,6 +28,11 @@ def strip_name(a):
     if m and m.group(1).strip() and m.group(2) not in ('int', 'float', 'char', 'long', 'short', 'unsigned', 'double', 'bool'):
         return (m.group(1) + (m.group(3) or '')).strip()
     return a
+
+def sub_code(pat, rep, s):
+    # re.sub outside string and character literals (a `self` named texture must not touch ".texture")
+    parts = re.split(r'("(?:[^"\\\n]|\\.)*"|\'(?:[^\'\\\n]|\\.)*\')', s)
+    return ''.join(p if i % 2 else re.sub(pat, rep, p) for i, p in enumerate(parts))
 
 def call_end(s, i):
     # i: index just after '(' ; returns index of matching ')'
@@ -89,12 +94,14 @@ def main():
     d = open(opts['--def']).read()
     decls = []
     for n in funcs:
-        m = re.search(r'^extern "C" ([^\n(]*?)\b' + n + r'\(\s*(const )?([\w:]+)\* ' + selfn + r'\b\s*,?', d, re.M)
+        m = re.search(r'^(?:extern "C" )?((?:__declspec\(noinline\) )?(?!return\b)[A-Za-z_][^\n(;=]*?)\b' + n + r'\(\s*(const )?([\w:]+)\* ' + selfn + r'\b\s*,?', d, re.M)
         if not m:
             sys.exit('no definition for ' + n)
         ret, const, cls = m.group(1).strip(), m.group(2), m.group(3)
+        # `__declspec(noinline) inline` weak copies: the definition keeps it, the declaration in the class does not
+        dret = re.sub(r'^__declspec\(noinline\) (inline )?', '', ret)
         # the definition is the occurrence followed by '{'
-        defs = [x for x in re.finditer(r'^extern "C" ' + re.escape(ret) + r' ' + n + r'\(', d, re.M)]
+        defs = [x for x in re.finditer(r'^(?:extern "C" )?' + re.escape(ret) + r' ' + n + r'\(', d, re.M)]
         dm = None
         for x in defs:
             e = call_end(d, x.end())
@@ -108,18 +115,18 @@ def main():
         bstart = d.index('{', e)
         bend = call_end(d.replace('{', '(').replace('}', ')'), bstart + 1)
         body = d[bstart:bend + 1]
-        body = re.sub(r'\b' + selfn + r'->', 'this->', body)
-        body = re.sub(r'\b' + selfn + r'\b', 'this', body)
+        body = sub_code(r'\b' + selfn + r'->', 'this->', body)
+        body = sub_code(r'\b' + selfn + r'\b', 'this', body)
         d = d[:x.start()] + newsig + ' ' + body + d[bend + 1:]
-        decls.append('    ' + ret + ' ' + n + '(' + ', '.join(strip_name(y) for y in args) + ')' + (' const' if const else '') + ';')
+        decls.append('    ' + dret + ' ' + n + '(' + ', '.join(strip_name(y) for y in args) + ')' + (' const' if const else '') + ';')
         # drop forward declarations in the file
-        d = re.sub(r'^extern "C" [^\n;{]*\b' + n + r'\([^;{]*\);[^\n]*\n', '', d, flags=re.M)
+        d = re.sub(r'^(?:extern "C" )?(?!return\b)[A-Za-z_][^\n;{=]*\b' + n + r'\([^;{]*\);[^\n]*\n', '', d, flags=re.M)
     for n in funcs:
         d = rewrite_calls(d, n, selfn)
     open(opts['--def'], 'w').write(d)
     h = open(opts['--header']).read()
     for n in funcs:
-        h = re.sub(r'^extern "C" [^\n;{]*\b' + n + r'\([^;{]*\);[^\n]*\n', '', h, flags=re.M)
+        h = re.sub(r'^(?:extern "C" )?(?!return\b)[A-Za-z_][^\n;{=]*\b' + n + r'\([^;{]*\);[^\n]*\n', '', h, flags=re.M)
         h = rewrite_calls(h, n)
     assert opts['--anchor'] in h, 'anchor'
     h = h.replace(opts['--anchor'], opts['--anchor'] + '\n'.join(decls) + '\n', 1)
@@ -132,7 +139,7 @@ def main():
             continue
         o = s
         for n in funcs:
-            s = re.sub(r'^extern "C" [^\n;{]*\b' + n + r'\([^;{]*\);[^\n]*\n', '', s, flags=re.M)
+            s = re.sub(r'^(?:extern "C" )?(?!return\b)[A-Za-z_][^\n;{=]*\b' + n + r'\([^;{]*\);[^\n]*\n', '', s, flags=re.M)
             s = rewrite_calls(s, n)
         if s != o:
             if '--include' in opts and ('"' + opts['--include'] + '"') not in s:
@@ -140,4 +147,5 @@ def main():
             open(f, 'w').write(s); print('callers:', f)
     print('\n'.join(decls))
 
-main()
+if __name__ == '__main__':
+    main()

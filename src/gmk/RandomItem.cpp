@@ -1,4 +1,5 @@
 #include "gmk/RandomItem.h"
+#include "atn/ColliManager_unk.h"
 #include "game/CharaManager.h"
 #include "game/CharaTask.h"
 #include "atn/Csv.h"
@@ -24,25 +25,14 @@ extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 extern "C" GameTask* lbl_8087F430;
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 extern "C" int rand();
-struct RandomItemColor_unk {
-    RandomItemColor_unk(float r_, float g_, float b_, float a_) : r(r_), g(g_), b(b_), a(a_) {}
-    float r, g, b, a;
-};
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const RandomItemColor_unk& color,
-                            int arg7, int arg8, int arg9, float scale);
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
-extern "C" void fn_80232B7C(void* owner, int arg);
-extern "C" int fn_80435908(gmk::RandomItem* item); // inferred: places the item at a random point
+extern "C" void fn_80232B7C(const void* owner, int group);
 struct RandomTable_unk;
 extern "C" RandomTable_unk* fn_8021D720(int level, int id); // inferred: random table of a level and id
 extern "C" bool fn_8021D770(RandomTable_unk* table, int* item, char* name, int index); // inferred: random item
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
-extern "C" int fn_8004ECC0(void* world, atn::Vector3* hit, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg); // inferred: ray test
 // inferred: sphere and oriented box of the collision tests
 struct RandomItemSphere_unk {
     atn::Vector3 mCenter;
@@ -99,7 +89,7 @@ inline int CanSee_unk(const atn::Vector3& eye, const RandomItemSphere_unk& spher
         PSVECNormalize(&line[1], &line[1]);
         line[1] = line[1] * (len - radius) + line[0];
     }
-    return fn_8004ECC0(lbl_8087EE98, 0, &line[0], &line[1], 0x80000010, 0, 0) == 0;
+    return lbl_8087EE98->fn_8004ECC0(0, &line[0], &line[1], 0x80000010, 0, 0) == 0;
 }
 
 inline void CopyMtx_unk(const Mtx src, Mtx dst) {
@@ -414,8 +404,7 @@ void RandomItem::fn_804348C4() {
                 m168 = 0;
                 m160++;
                 fn_80232B7C(this, 1);
-                fn_8023A8B4(lbl_8087F3C0, &mEfpGet, 0, 0, m154, lbl_807C7030,
-                            RandomItemColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
+                lbl_8087F3C0->fn_8023A8B4(&mEfpGet, 0, 0, m154, lbl_807C7030, EffectColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
                 if (lbl_8087F8A8 != 0) {
                     PopupEntry_unk e;
                     e.m10 = 9;
@@ -423,7 +412,7 @@ void RandomItem::fn_804348C4() {
                     if (m160 >= m164) {
                         e.m84 = 100;
                     }
-                    e.m04 = e.m94->mTask->mLastFrame;
+                    e.m04 = e.m94->mTask->mData.mEndFrame;
                     e.m60 = pos;
                     e.m84 = m160;
                     lbl_8087F8A8->fn_8054E0FC(&e);
@@ -500,7 +489,7 @@ void RandomItem::fn_80435684(int state) {
         m11C = state;
         m168 = 0;
         if (lbl_8087F3C0 != 0) {
-            fn_80239DAC(lbl_8087F3C0, this, 0, 0);
+            lbl_8087F3C0->fn_80239DAC(this, 0, 0);
         }
         break;
     case 1:
@@ -512,22 +501,21 @@ void RandomItem::fn_80435684(int state) {
         m160 = 0;
         m168 = 0;
         if (lbl_8087F3C0 != 0) {
-            fn_80239DAC(lbl_8087F3C0, this, 0, 0);
+            lbl_8087F3C0->fn_80239DAC(this, 0, 0);
         }
         break;
     case 2:
         m11C = state;
         if (lbl_8087F3C0 != 0) {
-            fn_80239DAC(lbl_8087F3C0, this, 0, 0);
+            lbl_8087F3C0->fn_80239DAC(this, 0, 0);
         }
-        if (fn_80435908(this) != 0) {
+        if (fn_80435908() != 0) {
             m168 = 1;
             m14C = m144->m824;
             if (lbl_8087F3C0 != 0) {
                 lbl_8087F3C0->mSystem.mLayer = 1;
                 fn_80232B7C(this, 0);
-                fn_8023A8B4(lbl_8087F3C0, &mEfp, 0, 0, m154, lbl_807C7030,
-                            RandomItemColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
+                lbl_8087F3C0->fn_8023A8B4(&mEfp, 0, 0, m154, lbl_807C7030, EffectColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
                 lbl_8087F3C0->mSystem.mLayer = 0;
             }
         }
@@ -537,11 +525,10 @@ void RandomItem::fn_80435684(int state) {
         m150 = m144->m828 - m144->m82C * m160;
         m168 = 1;
         if (lbl_8087F3C0 != 0) {
-            fn_80239DAC(lbl_8087F3C0, this, 0, 0);
+            lbl_8087F3C0->fn_80239DAC(this, 0, 0);
             lbl_8087F3C0->mSystem.mLayer = 1;
             fn_80232B7C(this, 0);
-            fn_8023A8B4(lbl_8087F3C0, &mEfpItem, 0, 0, m154, lbl_807C7030,
-                        RandomItemColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
+            lbl_8087F3C0->fn_8023A8B4(&mEfpItem, 0, 0, m154, lbl_807C7030, EffectColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
             lbl_8087F3C0->mSystem.mLayer = 0;
         }
         break;
@@ -549,7 +536,7 @@ void RandomItem::fn_80435684(int state) {
         m11C = state;
         m168 = 0;
         if (lbl_8087F3C0 != 0) {
-            fn_80239DAC(lbl_8087F3C0, this, 0, 0);
+            lbl_8087F3C0->fn_80239DAC(this, 0, 0);
         }
         break;
     }
@@ -561,14 +548,14 @@ void RandomItem::fn_80435684(int state) {
 // ray test are laid out differently).
 // inferred: places the item at a random route point of the current entry that is between half the
 // range and the range from the player and can be seen from it (nonzero when one was found)
-extern "C" int fn_80435908(gmk::RandomItem* item) {
-    item->m154.x = 0.0f;
-    item->m154.y = 0.0f;
-    item->m154.z = 0.0f;
-    if (item->m144 == 0 || lbl_8087F8A0 == 0 || lbl_8087F430 == 0) {
+int gmk::RandomItem::fn_80435908() {
+    this->m154.x = 0.0f;
+    this->m154.y = 0.0f;
+    this->m154.z = 0.0f;
+    if (this->m144 == 0 || lbl_8087F8A0 == 0 || lbl_8087F430 == 0) {
         return 0;
     }
-    RandomTable_unk* table = fn_8021D720(lbl_8087F430->m10D0, item->m144->m04);
+    RandomTable_unk* table = fn_8021D720(lbl_8087F430->m10D0, this->m144->m04);
     if (table == 0) {
         return 0;
     }
@@ -581,11 +568,11 @@ extern "C" int fn_80435908(gmk::RandomItem* item) {
     }
     CharaTask* player = (CharaTask*)lbl_8087F8A0->mHead;
     atn::FixedArray_unk<gs::MovePoint*, 0x200> points;
-    for (unsigned int i = 0; i < item->m144->mPoints.mSize; i++) {
-        gs::MovePoint* point = item->m144->mPoints[i];
+    for (unsigned int i = 0; i < this->m144->mPoints.mSize; i++) {
+        gs::MovePoint* point = this->m144->mPoints[i];
         atn::Vector3 d = point->mPos - player->mPos;
         float distSq = PSVECSquareMag(&d);
-        float range = item->m144->m818;
+        float range = this->m144->m818;
         if (!((0.5f * range) * (0.5f * range) < distSq) || !(distSq < range * range)) {
             continue;
         }
@@ -602,12 +589,12 @@ extern "C" int fn_80435908(gmk::RandomItem* item) {
             to.y = to.y * k + start.y;
             to.z = to.z * k + start.z;
         }
-        if (fn_8004ECC0(lbl_8087EE98, 0, &start, &to, 0x80000010, 0, 0) == 0) {
+        if (lbl_8087EE98->fn_8004ECC0(0, &start, &to, 0x80000010, 0, 0) == 0) {
             points.push_back(point);
         }
     }
     if (points.mSize != 0) {
-        item->m154 = points[rand() % points.mSize]->mPos;
+        this->m154 = points[rand() % points.mSize]->mPos;
         return 1;
     }
     return 0;
@@ -615,8 +602,8 @@ extern "C" int fn_80435908(gmk::RandomItem* item) {
 
 // inferred: the item is waiting to be taken (called by GameScene with the gimmick found by
 // GimmickManager::fn_803EEE10; name unknown)
-extern "C" int fn_80435CBC(gmk::RandomItem* item) {
-    if (item->m11C == 2 && item->m168 != 0) {
+int gmk::RandomItem::fn_80435CBC() {
+    if (this->m11C == 2 && this->m168 != 0) {
         return 1;
     }
     return 0;

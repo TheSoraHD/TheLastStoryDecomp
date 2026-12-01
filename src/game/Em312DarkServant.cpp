@@ -1,4 +1,5 @@
 #include "game/Em312DarkServant.h"
+#include "atn/EffectManager.h"
 #include "atn/Csv.h"
 #include "atn/Memory.h"
 #include "game/CharaManager.h"
@@ -21,12 +22,7 @@ class EffectManager;
 }
 #include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
-extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
-extern "C" int fn_80239D58(atn::EffectManager* mgr, void* owner, int id); // inferred: the effect is playing
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 extern "C" int rand();
 extern "C" float fn_80011220(float x); // inferred: fabs (weak copy of another helper)
 // inferred: effect manager methods (as in game/CharaTask.cpp)
@@ -87,7 +83,7 @@ inline void Em312DarkServant::KnockDown_unk() {
     m14E0 = m157C;
     if (m58C != 13) {
         vf100(13);
-        fn_80239DAC(lbl_8087F3C0, this, 1, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 1, 1);
         if ((mStatus.m0C & 0x4000) != 0x4000) {
             mStatus.fn_8013310C(0x4000, 0);
         }
@@ -226,16 +222,16 @@ inline bool HasFlag54C_unk(CharaTask* c, unsigned int flag) {
     return (c->m54C & flag) == flag;
 }
 
-extern "C" int fn_8030E490(EnemyTask* servant) {
-    return ((Em312DarkServant*)servant)->IsDown_unk();
+int Em312DarkServant::fn_8030E490() {
+    return IsDown_unk();
 }
 
-extern "C" void fn_8030E4AC(EnemyTask* servant) {
-    ((Em312DarkServant*)servant)->KnockDown_unk();
+void Em312DarkServant::fn_8030E4AC() {
+    KnockDown_unk();
 }
 
-extern "C" void fn_8030E530(EnemyTask* servant) {
-    Em312DarkServant* s = (Em312DarkServant*)servant;
+void Em312DarkServant::fn_8030E530() {
+    Em312DarkServant* s = this;
     s->m14E0 = 0;
     if ((s->mStatus.m0C & 0x4000) == 0x4000) {
         s->mStatus.fn_8012F440(0x4000, 0, 1, 0, 0, 0, 1);
@@ -330,7 +326,7 @@ void Em312DarkServant::vf100(int state) {
             vf44();
         }
         mFlag30 = 0;
-        fn_80239DAC(lbl_8087F3C0, this, 1, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 1, 1);
         break;
     }
     if (prev != 7 && m58C == 7) {
@@ -353,7 +349,7 @@ inline void ServantEffect_unk(Em312DarkServant* s, const atn::Vector3& pos, floa
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, &s->m1580, &s->mMotion, 0, pos, lbl_807C7030, color, -1, -1, 1, scale);
+    lbl_8087F3C0->fn_8023A8B4(&s->m1580, &s->mMotion, 0, pos, lbl_807C7030, color, -1, -1, 1, scale);
 }
 
 void Em312DarkServant::vf104() {
@@ -368,7 +364,7 @@ void Em312DarkServant::vf104() {
             m156C--;
         }
         fn_8030F380();
-        if (m14D8 == 0 && !fn_80239D58(lbl_8087F3C0, this, 0)) {
+        if (m14D8 == 0 && !lbl_8087F3C0->fn_80239D58(this, 0)) {
             fn_80232B7C(this, 0);
             float scale = 0.75f + (rand() % 1001) / 1000.0f;
             ServantEffect_unk(this, atn::Vector3(0.0f, -(0.5f * m5B4 * ((rand() % 1001) / 1000.0f)), 0.0f), scale);
@@ -501,7 +497,7 @@ void Em312DarkServant::fn_8030F380() {
         color.g = 1.0f;
         color.b = 1.0f;
         color.a = 1.0f;
-        fn_8023A8B4(lbl_8087F3C0, &m1580, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
+        lbl_8087F3C0->fn_8023A8B4(&m1580, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
         fn_800C344C("SE_DG020_008", &mPos, 0, -1, 1.0f);
     } else if (on == 0 && m14D8 != 0) {
         m14D8 = 0;
@@ -510,7 +506,7 @@ void Em312DarkServant::fn_8030F380() {
         if (m58C == 11 && mMotion.mTracks[0].m08 < 36.0f) {
             vf100(6);
         }
-        fn_80239DAC(lbl_8087F3C0, this, 1, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 1, 1);
     }
 }
 
@@ -694,7 +690,7 @@ void Em312DarkServant::vf108() {
                     mMotion.fn_80097C08(0, 0x1E2, 1, 0, 1, 0.0f, 0.1f);
                 }
             } else if (m14BC == 1) {
-                if (!fn_8030E490(this)) {
+                if (!fn_8030E490()) {
                     m14BC++;
                     mMotion.fn_80097C08(0, 0x1E3, 0, 1, 1, 0.0f, 0.1f);
                 }
@@ -752,11 +748,11 @@ void Em312DarkServant::fn_8030FFF0() {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, &m158C, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(&m158C, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 void Em312DarkServant::fn_80310084() {
-    fn_80239DAC(lbl_8087F3C0, this, 1, 1);
+    lbl_8087F3C0->fn_80239DAC(this, 1, 1);
 }
 
 void Em312DarkServant::vf30(void* menu) {

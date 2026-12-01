@@ -67,6 +67,7 @@ struct GimmickCommonB0_unk {
 // sounds of the gimmick sound table (gmk::SeTable) when the state of the gimmick changes
 class GimmickStateCommand : public atn::Task {
 public:
+    static GimmickStateCommand* fn_803F1310(GimmickCommon* gimmick); // inferred: creates the task of a gimmick (0 for none)
     // inferred: one sound being played (names invented)
     struct Entry_unk {
         Entry_unk() : mTable(0), mFrame(0), mDone(0) {}
@@ -90,7 +91,6 @@ public:
     struct EntryList_unk : public atn::FixedArray_unk<Entry_unk, 16> {};
     EntryList_unk mEntries; // 0x5C
 };
-extern "C" GimmickStateCommand* fn_803F1310(GimmickCommon* gimmick);
 
 // inferred: description of a placed gimmick (passed to the second factory, 0x803EC374)
 struct GimmickDesc_unk {
@@ -158,6 +158,11 @@ struct GimmickHitMsg_unk {
 // atn::TaskBase, atn::Task). Virtual methods are named by vtable offset.
 class GimmickCommon : public atn::Task {
 public:
+    int fn_804635A4();        // inferred: id (out of line in game/LastCocoonQuadruped.cpp)
+    CharaTask* fn_804635AC(); // inferred: m4C as a character (game/LastCocoonQuadruped.cpp)
+    GimmickCommon* fn_802797D4() { return m5C; } // inferred: weak copy 0x802797D4
+    atn::Vector3* fn_802797A0() { return &m6C; } // inferred: weak copy 0x802797A0
+    int fn_80279798() { return m50; } // inferred: weak copy 0x80279798
     GimmickCommon(atn::Task* parent, int id, int arg); // 0x803EC568
     virtual ~GimmickCommon();                          // 0x803EC69C
     virtual int vf0C() { return 1; }

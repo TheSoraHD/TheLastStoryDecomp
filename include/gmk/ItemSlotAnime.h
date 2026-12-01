@@ -32,6 +32,7 @@ struct ItemSlotItem_unk {
 // members used by the gimmicks are known; 0xF4 bytes.
 class ItemSlotAnime {
 public:
+    int fn_804515A8(wchar_t*);
     ItemSlotAnime();  // 0x8044D710
     ~ItemSlotAnime(); // 0x8044D884
     void fn_8044D9BC(void* owner);

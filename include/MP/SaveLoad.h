@@ -64,6 +64,7 @@ struct SaveWork_unk {
 // inferred: queue of save/load requests served by GameLoadBackground/GameSaveBackground
 class SaveLoad : public atn::Task {
 public:
+    GameSaveData_unk* fn_804D6108();
     struct Request_unk {
         Request_unk() {
             mType[0] = 3;

@@ -17,7 +17,7 @@ public:
     static MapPartsEfp* fn_804965EC(atn::Task* parent, int type, atn::CsvTab* csv);
 
     atn::EfpFile mEfp; // 0x50
-    int m5C;
+    void* m5C; // inferred: target of the effects (always 0)
     int mMode;  // 0x60: 0 = ONCE, 1 = RANDOM, 2 = LOOP
     int mRate;  // 0x64: RANDOM: 1/mRate chance per frame
     int mDone;  // 0x68: ONCE: already played

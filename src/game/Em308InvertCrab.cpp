@@ -1,4 +1,6 @@
 #include "game/PlayerManager.h"
+#include "atn/EffectManager.h"
+#include "atn/ColliManager_unk.h"
 #include "game/GameConfig_unk.h"
 #include "game/GameTask.h"
 #include "game/SkillEffectManager.h"
@@ -35,17 +37,10 @@ namespace atn {
 class EffectManager;
 }
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
 extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int arg); // inferred: stops the sound
 #include "math/Color4f_unk.h"
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
-extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-extern "C" void fn_8023A680(atn::EffectManager* mgr, atn::EffFile* res, int arg2, int arg3, atn::Model* model,
-                            const atn::Vector3* pos, const atn::Vector3* rot, int arg7, int arg8, int arg9,
-                            int arg10, float scale); // inferred: plays an effect (as in gmk/PlayEffect.cpp)
 extern "C" PlayerManager* lbl_8087F8A0;
 extern "C" GameConfig_unk* lbl_8087F0A8;
 // inferred: skill effect manager (lbl_8087F9E8, as in gmk/HealPoint.cpp); fn_8059C6DC tests whether the
@@ -68,13 +63,9 @@ extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
 extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: 2D sound
 extern "C" double sqrt(double x);
-extern "C" int fn_8004D314(void* world, void* arg, const atn::Vector3* pos, const atn::Vector3* dir, unsigned int mask,
-                           void* ignore, int arg7, float radius); // inferred: sphere/ray test (as in gmk/Brazier.cpp)
 // inferred: debug drawing (lbl_8087EEB0, as in gmk/Brazier.cpp)
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
 
 // NONMATCHING: 99.81% - r26/r27 of the second std::string constructor (known blocker of the string
 // constructors, as in Em101LittleZesya/Em305Vampire)
@@ -205,7 +196,7 @@ inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: gravity per frame (as fn_802F0998 of gmk/Cannonball.cpp)
@@ -441,7 +432,7 @@ int Em308InvertCrab::fn_802F2C50() {
     to = mPos;
     to.y -= 100.0f;
     atn::ColliResult_unk result;
-    if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, 0x20000000, 0, 0) != 0 && result.m34 != 0) {
+    if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x20000000, 0, 0) != 0 && result.m34 != 0) {
         unsigned int attr = *(int*)result.m34;
         if (attr == 0x14 || attr == 0x15 || attr - 0x1A <= 3) {
             ret = 1;
@@ -486,7 +477,7 @@ void Em308InvertCrab::vf3C(HitMsg_unk* msg, int) {
         }
     }
     if (msg->m48 == 0 && m58C == 8 && m1590 == 1) {
-        fn_80239DAC(lbl_8087F3C0, this, 0, 0);
+        lbl_8087F3C0->fn_80239DAC(this, 0, 0);
         fn_800CB5C8(&m1514, 0, 0);
     }
     fn_80151448(msg);
@@ -616,7 +607,7 @@ void Em308InvertCrab::fn_802F389C() {
         }
     } else {
         atn::Vector3 down(0.0f, -3.0f, 0.0f);
-        if (fn_8004D314(lbl_8087EE98, 0, &mPos, &down, 0x80000000, 0, 0, 3.0f) != 0) {
+        if (lbl_8087EE98->fn_8004D314(0, &mPos, &down, 0x80000000, 0, 0, 3.0f) != 0) {
             float reach = 30.0f;
             if (m1528 != 0) {
                 reach = m1528->m40;
@@ -701,7 +692,7 @@ void Em308InvertCrab::fn_802F3BE8() {
             m15A4 = 0;
             fn_8016E970(6);
             m560 = 4;
-            fn_80239DAC(lbl_8087F3C0, this, 0, 1);
+            lbl_8087F3C0->fn_80239DAC(this, 0, 1);
             fn_800CB5C8(&m1514, 15, 0);
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
@@ -1123,7 +1114,7 @@ int Em308InvertCrab::fn_802F62A0(CharaTask* target, int next) {
 
 // inferred: death: effect ef_sp008_01 at the node "hit_top" of the player (6 above), or 5 below the crab
 void Em308InvertCrab::fn_802F66CC() {
-    fn_80239DAC(lbl_8087F3C0, this, 0, 0);
+    lbl_8087F3C0->fn_80239DAC(this, 0, 0);
     fn_800CB5C8(&m1514, 0, 0);
     m1590 = 0;
     m15A0 = m14EC != 0 ? m14EC->m68 : 90;
@@ -1151,7 +1142,7 @@ void Em308InvertCrab::fn_802F66CC() {
     }
     fn_80232B7C(this, 0);
     atn::EffectManager* mgr = lbl_8087F3C0;
-    fn_8023A680(mgr, &m15B8, -1, 0, 0, &pos, &player->mRot, 0, 0, -1, 1, 1.0f);
+    mgr->fn_8023A680(&m15B8, -1, 0, 0, &pos, &player->mRot, 0, 0, -1, 1, 1.0f);
     m6B8 = lbl_807C7030;
 }
 

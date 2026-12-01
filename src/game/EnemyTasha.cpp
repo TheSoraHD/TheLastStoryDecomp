@@ -1,4 +1,5 @@
 #include "atn/RenderSetting_unk.h"
+#include "atn/ColliManager_unk.h"
 #include "atn/EffectManager.h"
 #include "game/SkillEffectManager.h"
 #include "game/EnemyTasha.h"
@@ -33,19 +34,13 @@ extern "C" int fn_8003F538(HitInfo_unk* hit, CharaStatus* attacker, CharaStatus*
 
 #include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
-extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 BattleTask* fn_8013A194();
 // inferred: skill effect manager (lbl_8087F9E8; weak copy 0x80356FFC is its accessor)
 
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
 
 EnemyTasha::EnemyTasha(atn::Task* parent, EnemyInfo_unk* info)
     : SpecialEnemyBase(parent, info), m14D4(0), m14DC(0), m14E0(3), m14E4(1), m14E8(300.0f), m14F0(0.0f),
@@ -172,13 +167,13 @@ void EnemyTasha::fn_80355DD8(const char* text, int length) {
 inline void EnemyTasha::StopEffect_unk() {
     switch (m58C) {
     case 11:
-        fn_80239DAC(lbl_8087F3C0, this, 1000, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 1000, 1);
         break;
     case 14:
-        fn_80239DAC(lbl_8087F3C0, this, 5, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 5, 1);
         break;
     case 17:
-        fn_80239DAC(lbl_8087F3C0, this, 0, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 0, 1);
         break;
     }
 }
@@ -270,7 +265,7 @@ void EnemyTasha::vf10() {
         m14DC = m55C;
         if (m55C == 6 && m564 == 2) {
             if (m14D8 == 14) {
-                fn_80239DAC(lbl_8087F3C0, this, 5, 1);
+                lbl_8087F3C0->fn_80239DAC(this, 5, 1);
             }
             if (mMotion.mTracks[0].m00 == 70) {
                 m1545 = 1;
@@ -525,8 +520,8 @@ void EnemyTasha::fn_803576F8(float radius) {
         PSMTXRotRad(m, 'y', angle);
         PSMTXMultVec(m, &front, &front);
         __VecCopy(&m1534.x, &(center + atn::Vector3(front.x * radius, front.y * radius, front.z * radius)).x);
-        void* colli = lbl_8087EE98;
-        if (fn_8004ED34(colli, 0, &center, &m1534, fn_80179D44() | 0x80000000, 0, 0) == 0) {
+        ColliManager_unk* colli = lbl_8087EE98;
+        if (colli->fn_8004ED34(0, &center, &m1534, fn_80179D44() | 0x80000000, 0, 0) == 0) {
             return;
         }
     }
@@ -579,9 +574,9 @@ extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 // inferred: nonzero when a wall stands between Tasha and the target
 inline int TashaHitWall_unk(EnemyTasha* e) {
-    void* colli = lbl_8087EE98;
+    ColliManager_unk* colli = lbl_8087EE98;
     const atn::Vector3* to = &e->mC58.mC4->mPos;
-    return fn_8004ED34(colli, 0, &e->mPos, to, e->fn_80179D44() | 0x80000000, 0, 0);
+    return colli->fn_8004ED34(0, &e->mPos, to, e->fn_80179D44() | 0x80000000, 0, 0);
 }
 
 // inferred: identity rotated by z, y and x (as ChaserRotZYX_unk of game/ChaserNpc.cpp)
@@ -625,7 +620,7 @@ inline void TashaPlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 
@@ -990,7 +985,7 @@ void EnemyTasha::vf108() {
                 color.g = 1.0f;
                 color.b = 1.0f;
                 color.a = 1.0f;
-                fn_8023A8B4(lbl_8087F3C0, &m164C, 0, 0, pos, mRot, color, -1, -1, 1, 1.5f);
+                lbl_8087F3C0->fn_8023A8B4(&m164C, 0, 0, pos, mRot, color, -1, -1, 1, 1.5f);
                 break;
             }
             case 14:
@@ -1202,7 +1197,7 @@ int EnemyTasha::fn_8035A9F4() {
         from.y += 5.0f;
         atn::Vector3 to = from;
         to += dir * (dist - 12.0f);
-        if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, 0x80000000, 0, 0) == 0) {
+        if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0) == 0) {
             m150C = mPos;
             m1500 = to;
             m1500.y = mPos.y;
@@ -1259,7 +1254,7 @@ void EnemyTasha::fn_8035ACF0(int state) {
         color.g = 1.0f;
         color.b = 1.0f;
         color.a = 1.0f;
-        fn_8023A8B4(lbl_8087F3C0, &m164C, 0, 0, pos, mRot, color, -1, -1, 1, 1.5f);
+        lbl_8087F3C0->fn_8023A8B4(&m164C, 0, 0, pos, mRot, color, -1, -1, 1, 1.5f);
         break;
     }
     case 14:

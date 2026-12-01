@@ -40,8 +40,6 @@ extern "C" int lbl_8087DD64;                   // inferred: format of the loaded
 extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" PlayerManager* lbl_8087F8A0;
 extern "C" int fn_8021150C(int code);                     // inferred: index of an item code in the bag
-extern "C" int fn_80206BE4(WeaponParamEntry_unk* weapon);  // inferred: item code of a weapon
-extern "C" int fn_8020EF80(EquipParamEntry_unk* equip);    // inferred: item code of a protector
 
 // inferred: inline members of include/game/GameSaveData.h (defined here so that the units that include
 // the header keep their label numbering)
@@ -791,7 +789,6 @@ void GameSaveInventory_unk::fn_803BB584() {
 }
 
 extern "C" void fn_80212790();                                     // inferred: clears the found items
-extern "C" int fn_80211940(ItemParamEntry_unk* item, int count);   // inferred: adds an item, returns its code
 
 // NONMATCHING: 87.31% - register allocation and addressing of the copies (the bag loops keep pointers
 // in other registers)
@@ -842,7 +839,7 @@ void GameSaveInventory_unk::fn_803BC2D4() {
                 item->m08 = mItems[i].mAge;
                 item->m0C = mItems[i].m05;
             } else if (mItems[i].mCode >= 1000000) {
-                int code = fn_80211940(fn_80211480(mItems[i].mCode % 1000000), mItems[i].mCode / 1000000);
+                int code = (fn_80211480(mItems[i].mCode % 1000000))->fn_80211940(mItems[i].mCode / 1000000);
                 if (code > 0) {
                     Inventory::Item_unk* slot = inv->fn_80444804(fn_8021150C(code));
                     if (slot != 0) {
@@ -879,11 +876,11 @@ void GameSaveInventory_unk::fn_803BC2D4() {
         for (int j = 0; j < 4; j++) {
             int id = mEquips[i].mProtectors[j].mId;
             if (id >= 1000 && fn_8020ED84(j, id) == 0) {
-                fn_80211940(fn_80211480(fn_8020EF80(fn_8020ED84(j, id % 1000))), mEquips[i].mProtectors[j].mId / 1000);
+                (fn_80211480((fn_8020ED84(j, id % 1000))->fn_8020EF80()))->fn_80211940(mEquips[i].mProtectors[j].mId / 1000);
             }
             id = weapons[j].mId;
             if (id >= 1000 && fn_80206B14(0, id) == 0) {
-                fn_80211940(fn_80211480(fn_80206BE4(fn_80206B14(0, id % 1000))), weapons[j].mId / 1000);
+                (fn_80211480((fn_80206B14(0, id % 1000))->fn_80206BE4()))->fn_80211940(weapons[j].mId / 1000);
             }
         }
     }
@@ -975,7 +972,7 @@ int GameSaveInventory_unk::fn_803BD49C(int code) const {
                 if (c == 0 && w == 1) {
                     weapon = fn_80206B14(1, equips[c].mWeapons[w].mId);
                 }
-                if (weapon && code == fn_80206BE4(weapon) % 1000000) {
+                if (weapon && code == weapon->fn_80206BE4() % 1000000) {
                     count++;
                 }
             }
@@ -986,7 +983,7 @@ int GameSaveInventory_unk::fn_803BD49C(int code) const {
         for (int c = 0; c < 7; c++) {
             for (int p = 0; p < 2; p++) {
                 EquipParamEntry_unk* equip = fn_8020ED84(p, equips[c].mProtectors[p].mId);
-                if (equip && code == fn_8020EF80(equip)) {
+                if (equip && code == equip->fn_8020EF80()) {
                     count++;
                 }
             }
@@ -1023,11 +1020,11 @@ void GameSaveInventory_unk::fn_803BD6C0(int mode) {
 void GameSaveSettings_unk::fn_803BD79C() {
     if (lbl_8087DD64 >= 7) {
         lbl_8087F0A8->mPlayer.mAlwaysBirdview = mAlwaysBirdview & 1;
-        SetConfig::sInstance->m24 = m08;
-        SetConfig::sInstance->mAttackType = mAttackType;
-        SetConfig::sInstance->mDiveType = mDiveType;
-        SetConfig::sInstance->mInTacviewType = mInTacviewType;
-        SetConfig::sInstance->mGatheringType = mGatheringType;
+        SetConfig::sInstance->mControl.m00 = m08;
+        SetConfig::sInstance->mControl.mAttackType = mAttackType;
+        SetConfig::sInstance->mControl.mDiveType = mDiveType;
+        SetConfig::sInstance->mControl.mInTacviewType = mInTacviewType;
+        SetConfig::sInstance->mControl.mGatheringType = mGatheringType;
         memcpy(SetConfig::sInstance->m38, m1C, sizeof(m1C));
         SetConfig::sInstance->mAttackTurnSpeed = mAttackTurnSpeed;
         SetConfig::sInstance->mTurnSpeed = mTurnSpeed;
@@ -1040,10 +1037,10 @@ void GameSaveSettings_unk::fn_803BD79C() {
         SetConfig::sInstance->mDrawEnemyPopup = mDrawEnemyPopup;
         SetConfig::sInstance->mDrawFriendPopup = mDrawFriendPopup;
         memcpy(SetConfig::sInstance->m68, m4C, sizeof(m4C));
-        SetConfig::sInstance->mShowDialog = mShowDialog;
-        SetConfig::sInstance->mShowTutorial = mShowTutorial;
-        SetConfig::sInstance->mEventSkipType = mEventSkipType;
-        SetConfig::sInstance->mEventCameraControl = mEventCameraControl;
+        SetConfig::sInstance->mDialog.mShowDialog = mShowDialog;
+        SetConfig::sInstance->mDialog.mShowTutorial = mShowTutorial;
+        SetConfig::sInstance->mDialog.mEventSkipType = mEventSkipType;
+        SetConfig::sInstance->mDialog.mEventCameraControl = mEventCameraControl;
         memcpy(SetConfig::sInstance->m88, m6C, sizeof(m6C));
         SetConfig::sInstance->fn_8057F1B4(&mSound);
         SetConfig::sInstance->fn_8057F198(m88);
@@ -1093,11 +1090,11 @@ void GameSaveData_unk::fn_803BDEE4() {
     mSettings.mAlwaysBirdview = 0;
     int mode = mFlags.mFlags[0x391];
     mSettings.mAlwaysBirdview = lbl_8087F0A8->mPlayer.mAlwaysBirdview != 0;
-    mSettings.m08 = SetConfig::sInstance->m24;
-    mSettings.mAttackType = SetConfig::sInstance->mAttackType;
-    mSettings.mDiveType = SetConfig::sInstance->mDiveType;
-    mSettings.mInTacviewType = SetConfig::sInstance->mInTacviewType;
-    mSettings.mGatheringType = SetConfig::sInstance->mGatheringType;
+    mSettings.m08 = SetConfig::sInstance->mControl.m00;
+    mSettings.mAttackType = SetConfig::sInstance->mControl.mAttackType;
+    mSettings.mDiveType = SetConfig::sInstance->mControl.mDiveType;
+    mSettings.mInTacviewType = SetConfig::sInstance->mControl.mInTacviewType;
+    mSettings.mGatheringType = SetConfig::sInstance->mControl.mGatheringType;
     memcpy(mSettings.m1C, SetConfig::sInstance->m38, sizeof(mSettings.m1C));
     mSettings.mAttackTurnSpeed = SetConfig::sInstance->mAttackTurnSpeed;
     mSettings.mTurnSpeed = SetConfig::sInstance->mTurnSpeed;
@@ -1110,10 +1107,10 @@ void GameSaveData_unk::fn_803BDEE4() {
     mSettings.mDrawEnemyPopup = SetConfig::sInstance->mDrawEnemyPopup;
     mSettings.mDrawFriendPopup = SetConfig::sInstance->mDrawFriendPopup;
     memcpy(mSettings.m4C, SetConfig::sInstance->m68, sizeof(mSettings.m4C));
-    mSettings.mShowDialog = SetConfig::sInstance->mShowDialog;
-    mSettings.mShowTutorial = SetConfig::sInstance->mShowTutorial;
-    mSettings.mEventSkipType = SetConfig::sInstance->mEventSkipType;
-    mSettings.mEventCameraControl = SetConfig::sInstance->mEventCameraControl;
+    mSettings.mShowDialog = SetConfig::sInstance->mDialog.mShowDialog;
+    mSettings.mShowTutorial = SetConfig::sInstance->mDialog.mShowTutorial;
+    mSettings.mEventSkipType = SetConfig::sInstance->mDialog.mEventSkipType;
+    mSettings.mEventCameraControl = SetConfig::sInstance->mDialog.mEventCameraControl;
     memcpy(mSettings.m6C, SetConfig::sInstance->m88, sizeof(mSettings.m6C));
     mSettings.mSound = SetConfig::sInstance->mSound;
     mSettings.m88 = SetConfig::sInstance->mA4;

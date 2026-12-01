@@ -252,22 +252,22 @@ extern "C" int fn_8020EF04(int code) {
     return code / 100000 % 10 == 2;
 }
 
-extern "C" bool fn_8020EF4C(EquipParamEntry_unk* entry) {
-    if (entry == 0) {
+bool EquipParamEntry_unk::fn_8020EF4C() {
+    if (this == 0) {
         return false;
     }
-    return (unsigned int)(entry->mA8 - 8) <= 2;
+    return (unsigned int)(this->mA8 - 8) <= 2;
 }
 
 // inferred: item code of an entry
-extern "C" int fn_8020EF80(EquipParamEntry_unk* entry) {
-    if (entry == 0) {
+int EquipParamEntry_unk::fn_8020EF80() {
+    if (this == 0) {
         return 0;
     }
     int code = 200000;
-    code += entry->mKind * 1000;
-    code += entry->mId % 1000;
-    code += entry->mId / 1000 * 1000000;
+    code += this->mKind * 1000;
+    code += this->mId % 1000;
+    code += this->mId / 1000 * 1000000;
     return code;
 }
 
@@ -287,8 +287,8 @@ extern "C" int fn_8020F064(const char* letter) {
 }
 
 // inferred: whether the entry can be equipped in a slot
-extern "C" bool fn_8020F0AC(EquipParamEntry_unk* entry, int slot) {
-    if (entry == 0) {
+bool EquipParamEntry_unk::fn_8020F0AC(int slot) {
+    if (this == 0) {
         return false;
     }
     bool result = false;
@@ -297,14 +297,14 @@ extern "C" bool fn_8020F0AC(EquipParamEntry_unk* entry, int slot) {
     case 2:
     case 6:
     case 4:
-        if (entry->mA8 != 9 && entry->mA8 != 10) {
+        if (this->mA8 != 9 && this->mA8 != 10) {
             result = true;
         }
         break;
     case 3:
     case 1:
     case 5:
-        if (entry->mA8 != 8) {
+        if (this->mA8 != 8) {
             result = true;
         }
         break;

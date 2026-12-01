@@ -30,8 +30,8 @@ public:
     void fn_8031E8BC(const atn::Vector3& pos, const atn::Vector3& normal); // inferred: extends the trail
 
     int m04;
-    void* m08; // inferred: effect of the start of the laser (Em316LastLaser::m1574)
-    void* m0C; // inferred: effect of the end of the laser (Em316LastLaser::m1580)
+    atn::EffFile* m08; // inferred: effect of the start of the laser (Em316LastLaser::m1574)
+    atn::EffFile* m0C; // inferred: effect of the end of the laser (Em316LastLaser::m1580)
     atn::Vector3 m10; // inferred: end of the laser
     atn::Vector3 m1C; // inferred: normal of the surface hit by the laser
     LaserList_unk m28;

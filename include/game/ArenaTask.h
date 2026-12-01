@@ -1,6 +1,7 @@
 #ifndef GAME_ARENATASK_H
 #define GAME_ARENATASK_H
 
+#include "atn/D2A_Data.h"
 #include "atn/Task.h"
 #include "game/CharaStatus.h"
 namespace gs {
@@ -14,7 +15,8 @@ class CharaTask;
 class ArenaAnim_unk : public atn::Task {
 public:
     unsigned char m48[0x58 - 0x48];
-    unsigned char m58[0xFC - 0x58]; // 0x58: inferred: layout
+    atn::D2A_Layout_unk m58;        // 0x58: inferred: layout
+    unsigned char mA0[0xFC - 0xA0];
     // inferred: flags as atn::D2A_Task::mLoop... (bitfields: the same bits on the Wii and on PC)
     unsigned int mLoop : 1; // 0xFC
     unsigned int mVisible : 1;

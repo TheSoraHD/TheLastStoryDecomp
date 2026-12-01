@@ -1,4 +1,5 @@
 #include "MP/D2ACommonDialog.h"
+#include "atn/D2A_Data.h"
 #include "game/MenuCommonTask.h"
 #include "std/vector.h"
 #include "atn/WordWrap_unk.h"
@@ -46,7 +47,6 @@ struct __vec_split_unk<basic_string<wchar_t> > : public __vec_storage_unk<basic_
 // inferred: splits a text in lines (see game/MenuCommonTask.cpp)
 // inferred: moves a list cursor (game/MenuCommonTask.cpp)
 extern "C" void fn_804A436C(int* cursor, int count, int arg2, int wrap, int sound);
-extern "C" void fn_804A53D4(MenuCommonTask* menu, int a, void* b, const MP::MpRect_unk* rect, int c);
 
 namespace MP {
 
@@ -158,27 +158,27 @@ void D2ACommonDialog::fn_804ACAF8() {
     {
         const wchar_t* text = L"";
         const char* name = "select00_text";
-        void* layout = &m58->mData.m10;
-        fn_801FEE08(layout, fn_800DC6B4(name), text);
+        atn::D2A_Layout_unk* layout = &m58->mData.m10;
+        layout->fn_801FEE08(fn_800DC6B4(name), text);
     }
     {
-        void* layout = &m58->mData.m10;
+        atn::D2A_Layout_unk* layout = &m58->mData.m10;
         SetPaneText_unk(layout, "select01_text", L"");
     }
     {
-        void* layout = &m58->mData.m10;
+        atn::D2A_Layout_unk* layout = &m58->mData.m10;
         SetPaneText_unk(layout, "select02_text", L"");
     }
     {
-        void* layout = &m5C->mData.m10;
+        atn::D2A_Layout_unk* layout = &m5C->mData.m10;
         SetPaneText_unk(layout, "select00_text", L"");
     }
     {
-        void* layout = &m5C->mData.m10;
+        atn::D2A_Layout_unk* layout = &m5C->mData.m10;
         SetPaneText_unk(layout, "select01_text", L"");
     }
     {
-        void* layout = &m5C->mData.m10;
+        atn::D2A_Layout_unk* layout = &m5C->mData.m10;
         SetPaneText_unk(layout, "select02_text", L"");
     }
     m4C = 0;
@@ -357,7 +357,7 @@ void D2ACommonDialog::vf14() {
             sprintf(name, "cursor_point%d", m48);
             rect = GetPaneRect_unk(m64, name);
         }
-        fn_804A53D4(MenuCommonTask::sInstance, 0, 0, &rect, 0);
+        (MenuCommonTask::sInstance)->fn_804A53D4(0, 0, &rect, 0);
     }
 }
 

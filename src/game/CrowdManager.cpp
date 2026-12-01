@@ -1,4 +1,5 @@
 #include "game/GameTask.h"
+#include "atn/ColliManager_unk.h"
 #include "atn/Font_unk.h"
 #include "game/CrowdManager.h"
 #include "game/AiTarget.h"
@@ -27,8 +28,6 @@ extern "C" GameTask* lbl_8087F430;
 extern "C" int rand();
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
-extern "C" int fn_8004ECC0(void* world, atn::Vector3* hit, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int flags, void* colli, int arg);
 
 // inferred: min/max macros (the second operand of the max is evaluated twice in the target)
 #define CROWD_MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -203,7 +202,7 @@ void CrowdManager::fn_801EB078() {
 // inferred: one more destructor level than std::vector (three null checks of the address); name invented
 typedef std::vector<CrowdWalker_unk*> CrowdWalkerList_unk;
 
-inline void* GetWorld_unk() {
+inline ColliManager_unk* GetWorld_unk() {
     return lbl_8087EE98;
 }
 
@@ -251,11 +250,11 @@ void CrowdManager::fn_801EB188() {
         atn::Vector3 from = pos;
         from.y += 18.0f;
         atn::Vector3 hit;
-        if (fn_8004ECC0(GetWorld_unk(), &hit, &from, &to, npc->fn_80179D44() | 0x80000000, 0, 0) != 0) {
+        if ((GetWorld_unk())->fn_8004ECC0(&hit, &from, &to, npc->fn_80179D44() | 0x80000000, 0, 0) != 0) {
             pos.y = hit.y;
         } else {
             from.y += 18.0f;
-            if (fn_8004ECC0(GetWorld_unk(), &hit, &from, &to, npc->fn_80179D44() | 0x80000000, 0, 0) != 0) {
+            if ((GetWorld_unk())->fn_8004ECC0(&hit, &from, &to, npc->fn_80179D44() | 0x80000000, 0, 0) != 0) {
                 pos.y = hit.y;
             }
         }

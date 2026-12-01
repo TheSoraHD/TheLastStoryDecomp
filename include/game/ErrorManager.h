@@ -12,6 +12,7 @@ class FadeColor;
 // name ErrorManager (boost::function type names in .rodata, see game/main.cpp); member names invented.
 class ErrorManager {
 public:
+    int fn_804D6034();
     ErrorManager();
     void fn_80363DBC();      // inferred: per-frame update
     void fn_803646C4();      // inferred: draws the message without the layouts

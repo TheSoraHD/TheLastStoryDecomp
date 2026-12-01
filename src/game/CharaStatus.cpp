@@ -1,4 +1,5 @@
 #include "atn/RenderSetting_unk.h"
+#include "db/BulletParam_unk.h"
 #include "MP/Manager2.h"
 #include "db/ChapterList_unk.h"
 #include "game/CharaStatus.h"
@@ -33,7 +34,6 @@ inline float GetCurve_unk(db::GrowthParse& curve, float x) {
 }
 extern "C" db::GrowthEntry_unk* fn_8020FCE8(int id);
 extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
-extern "C" int fn_8021A8D0(HitInfo_unk* hit);
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" float fn_80040588(void* obj, CharaStatus* status, int arg);
 
@@ -603,7 +603,7 @@ void CharaStatus::fn_8012DF7C(int damage, unsigned int flags, HitInfo_unk* hit) 
         noBit21 = (hit->mAC & 0x200000) != 0x200000;
         power = hit->m94;
     }
-    if ((m0C & 0x1000) != 0x1000 || (hit != 0 && fn_8021A8D0(hit) != 0)) {
+    if ((m0C & 0x1000) != 0x1000 || (hit != 0 && hit->fn_8021A8D0() != 0)) {
         if (kind2 == 0 && (flags & 0x20) == 0x20 && bit8 != 0) {
             m04 = 0.0f;
         } else {
@@ -669,7 +669,7 @@ void CharaStatus::fn_8012E244(HitInfo_unk* hit) {
     mParamB.m90 += (float)hit->m98[3] / 100.0f;
     ApplyRates_unk(hit);
     int flag = 0;
-    if (fn_8021A8D0(hit)) {
+    if (hit->fn_8021A8D0()) {
         flag = 1;
     }
     fn_8012F440(hit->m90.mFlags, hit->m94, flag, 0, (hit->mAC >> 8) & 1, (hit->mAC >> 9) & 1, ((hit->mAC & 0x200000) != 0x200000));
@@ -679,14 +679,13 @@ int CharaStatus::fn_8012E534() {
     return (m0C >> 12) & 1;
 }
 
-extern "C" int fn_80219344(chr::Chara_unk* chara, int arg);
+extern "C" HitInfo_unk* fn_80219344(CharaTask* chara, int slot);
 
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 inline float atn::RenderConfig::GetFrameSpeed_unk() const {
     return m3A4;
 }
 extern "C" atn::Task* lbl_8087F9E8;
-extern "C" int fn_8021A960(HitInfo_unk* hit);
 
 // inferred: status update run every frame (regeneration, status timers, refs timers)
 // NONMATCHING: 97.6% - the original reloads m0C for the second flag test of the first condition,
@@ -699,7 +698,7 @@ void CharaStatus::fn_8012E540() {
             FixedArray_unk<CharaHit_unk, 8>& hits = mChara->m12D0;
             CharaTask* effect = 0;
             for (CharaHit_unk* it = hits.begin(); it != hits.end(); it++) {
-                if (fn_8021A960(it->mHit) && it->mHit->m98[2] < 0.0f && (it->mHit->mAC & 0x20) == 0x20) {
+                if (it->mHit->fn_8021A960() && it->mHit->m98[2] < 0.0f && (it->mHit->mAC & 0x20) == 0x20) {
                     effect = it->m10;
                     break;
                 }

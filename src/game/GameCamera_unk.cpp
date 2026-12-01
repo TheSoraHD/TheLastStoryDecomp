@@ -1,6 +1,7 @@
 // Camera of the field (GameCamera, GameTask + 0x6C). Two stick modes (0x80384188, 0x80385B48) are still missing,
 // so the unit is not linked.
 #include "game/GameCamera.h"
+#include "atn/ColliManager_unk.h"
 #include "game/TownTask.h"
 #include "atn/XsfCurveSet_unk.h"
 #include "game/GameScene.h"
@@ -37,8 +38,6 @@ extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" GameTask* lbl_8087F430; // inferred: the field
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;     // inferred: collision manager
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
 
 // inferred: limits of the side offset of the ledge camera without blend (fn_8038378C; 0.0f)
 extern "C" float lbl_8087DCF0;
@@ -122,7 +121,6 @@ static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& 
 
 // inferred: constructors of the parts of the camera (inline; defined here, their only user)
 inline GameCameraTimer_unk::GameCameraTimer_unk() : mActive(0) {}
-inline GameCameraParam_unk::GameCameraParam_unk() : m34(0.0f) {}
 inline GameCameraModeParam_unk::GameCameraModeParam_unk() : mMode(0) {}
 inline CameraShake_unk::CameraShake_unk() : mFrame(0), mLength(0), mWidth(0.0f), mHeight(0.0f) {}
 
@@ -516,7 +514,7 @@ void GameCamera::fn_8037EF48(CharaTask* chara, int place, int reset, float speed
         pos *= m51C.m00;
         pos += target;
         atn::ColliResult_unk result;
-        if (fn_8004ED34(lbl_8087EE98, &result, &target, &pos, 0x80000008, 0, 0)) {
+        if (lbl_8087EE98->fn_8004ED34(&result, &target, &pos, 0x80000008, 0, 0)) {
             const atn::Vector3& hit = result.m10;
             pos = hit;
         }
@@ -663,16 +661,8 @@ extern "C" inline void fn_8032EC94(int* p) {
     *p = 0;
 }
 // inferred: camera accessors (weak copies; C names: the method names are unknown)
-extern "C" inline void fn_8037F688(atn::Camera* camera, float fovy) {
-    camera->mFovy = fovy;
-}
-extern "C" inline float fn_80385B40(atn::Camera* camera) {
-    return camera->mDist;
-}
 
 // inferred: sweep test of a sphere (here the camera eye) against the collision world
-extern "C" int fn_8004D388(void* world, atn::ColliResult_unk* result, atn::Vector3* pos, atn::Vector3* move,
-                           unsigned int mask, void* ignore, int arg, float radius);
 extern "C" inline TownTask* fn_803830A0() {
     return lbl_8087FA20;
 }
@@ -681,7 +671,7 @@ inline void atn::Camera::SetUpVector(const atn::Vector3& v) {
     mUp = v;
 }
 // inferred: collision world (weak copy; as in gmk/Cannonball.cpp)
-inline void* fn_801404F8() {
+inline ColliManager_unk* fn_801404F8() {
     return lbl_8087EE98;
 }
 extern "C" inline float fn_8037F640(float x) {
@@ -1086,8 +1076,8 @@ void GameCamera::fn_8037F9AC(const CharaTask* chara) {
     atn::ColliResult_unk result;
     atn::ColliResult_unk result2;
     if (m9F4 >= 1 && !chara->mFlag5) {
-        if (fn_8004ED34(lbl_8087EE98, &result, &target, &eye, 0x80000008, 0, 0) && m8F0 == 0 &&
-            !fn_8004ED34(lbl_8087EE98, &result2, &pos, &result.m10, 0x80000008, 0, 0)) {
+        if (lbl_8087EE98->fn_8004ED34(&result, &target, &eye, 0x80000008, 0, 0) && m8F0 == 0 &&
+            !lbl_8087EE98->fn_8004ED34(&result2, &pos, &result.m10, 0x80000008, 0, 0)) {
             eye = result.m10;
             atn::Vector3 d = target - eye;
             if (d.LengthSq_unk() > 0.01f) {
@@ -1097,7 +1087,7 @@ void GameCamera::fn_8037F9AC(const CharaTask* chara) {
             offset.Length_unk();
             offset.Normalize_unk();
         }
-    } else if (fn_8004ED34(lbl_8087EE98, &result, &target, &eye, 0x80000008, 0, 0) && m8F0 == 0) {
+    } else if (lbl_8087EE98->fn_8004ED34(&result, &target, &eye, 0x80000008, 0, 0) && m8F0 == 0) {
         eye = result.m10;
         atn::Vector3 d = target - eye;
         if (d.LengthSq_unk() > 0.01f) {
@@ -1145,7 +1135,7 @@ void GameCamera::fn_8037F9AC(const CharaTask* chara) {
             }
             atn::Vector3 move;
             move = v.GetNormalize() * step;
-            if (fn_8004D388(lbl_8087EE98, &result, &p, &move, 0x80000008, 0, 0, 3.5f)) {
+            if (lbl_8087EE98->fn_8004D388(&result, &p, &move, 0x80000008, 0, 0, 3.5f)) {
                 hits++;
                 p.x = result.m10.x;
                 p.y = (p.y + result.m10.y) * 0.5f;
@@ -1203,7 +1193,7 @@ void GameCamera::fn_8037F9AC(const CharaTask* chara) {
         r = Negate_unk(offset).ToRotation_unk();
         rot.y = r.y;
         rot.z = 0.0f;
-    } else if (fn_8004ED34(lbl_8087EE98, &result, &target, &pos, 0x80000008, 0, 0) && m8F0 == 0) {
+    } else if (lbl_8087EE98->fn_8004ED34(&result, &target, &pos, 0x80000008, 0, 0) && m8F0 == 0) {
         atn::Vector3 d = target - result.m10;
         if (d.LengthSq_unk() > 0.0001f) {
             pos = result.m10;
@@ -1213,7 +1203,7 @@ void GameCamera::fn_8037F9AC(const CharaTask* chara) {
                 pos = (pos - cur) * m9EC + cur;
             }
         }
-        if (fn_8004D388(lbl_8087EE98, &result, &pos, &lbl_807C7030, 0x80000008, 0, 0, 3.0f)) {
+        if (lbl_8087EE98->fn_8004D388(&result, &pos, &lbl_807C7030, 0x80000008, 0, 0, 3.0f)) {
             pos = result.m10;
         }
     } else if (m880 > 0) {
@@ -1292,7 +1282,7 @@ void GameCamera::fn_80382A1C(const CharaTask* chara) {
     dir = atn::Vector3(0.0f, 0.0f, m6FC.m00);
     dir.fn_80011410(fn_800109E0(rot));
     pos = dir + target;
-    if (fn_8004ED34(fn_801404F8(), &result, &target, &pos, 0x80000008, 0, 0)) {
+    if ((fn_801404F8())->fn_8004ED34(&result, &target, &pos, 0x80000008, 0, 0)) {
         atn::Vector3 hit = target - result.m10;
         if (hit.LengthSq_unk() > 0.0001f) {
             pos = result.m10;
@@ -1308,7 +1298,7 @@ void GameCamera::fn_80382A1C(const CharaTask* chara) {
             pos = atn::Lerp_unk<atn::Vector3>(*mCamera.GetPosition_unk(), pos, 1.0f - (float)m880 / 10.0f);
         }
     }
-    if (fn_8004D388(fn_801404F8(), &result, &pos, &lbl_807C7030, 0x80000008, 0, 0, 3.0f)) {
+    if ((fn_801404F8())->fn_8004D388(&result, &pos, &lbl_807C7030, 0x80000008, 0, 0, 3.0f)) {
         pos = result.m10;
     }
     float dist = (target - pos).Length_unk();
@@ -1323,7 +1313,7 @@ void GameCamera::fn_80382A1C(const CharaTask* chara) {
     }
     mCamera.SetPosition(pos);
     mCamera.SetTarget_unk(target);
-    fn_8037F688(&mCamera, fov);
+    mCamera.fn_8037F688(fov);
     mCamera.SetUpVector(up);
     mCamera.fn_8004B378();
     fn_80392964(1, 1, 1, 1);
@@ -1658,7 +1648,7 @@ void GameCamera::fn_80384188(const CharaTask* chara) {
         PSMTXMultVec(m, &beside, &beside);
     }
     atn::Vector3 to = from + beside;
-    if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, 0x80000008, 0, 0)) {
+    if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000008, 0, 0)) {
         float len = 0.01f > PSVECMag(&(result.m04 - from)) - 3.0f ? 0.01f : PSVECMag(&(result.m04 - from)) - 3.0f;
         float z = (m5D0.m14 + mC1C) * (float)__fabs(len / m874.x);
         offset.x = m874.x > 0.0f ? len : -len;
@@ -1681,22 +1671,22 @@ void GameCamera::fn_80384188(const CharaTask* chara) {
         fn_80050900(&hips, line, &near);
         from = near;
         to = pos;
-        if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, 0x80000008, 0, 0)) {
+        if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000008, 0, 0)) {
             pos = result.m04 + result.m28;
             target = dir * m5D0.m00 + pos;
         }
-        if (fn_8004D388(lbl_8087EE98, &result, &pos, &lbl_807C7030, 0x80000008, 0, 0, 2.0f)) {
+        if (lbl_8087EE98->fn_8004D388(&result, &pos, &lbl_807C7030, 0x80000008, 0, 0, 2.0f)) {
             pos = result.m10;
             target = dir * m5D0.m00 + pos;
         }
     }
     from = pos + dir * -(m5D0.m14 + mC1C);
     to = pos;
-    if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, 0x80000008, 0, 0)) {
+    if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000008, 0, 0)) {
         pos = result.m04 + result.m28;
         target = dir * m5D0.m00 + pos;
     }
-    if (fn_8004D388(lbl_8087EE98, &result, &pos, &lbl_807C7030, 0x80000008, 0, 0, 3.0f)) {
+    if (lbl_8087EE98->fn_8004D388(&result, &pos, &lbl_807C7030, 0x80000008, 0, 0, 3.0f)) {
         pos = result.m10;
         target = dir * m5D0.m00 + pos;
     }
@@ -1720,7 +1710,7 @@ void GameCamera::fn_80384188(const CharaTask* chara) {
             float len = PSVECMag(&d);
             if (len > 0.0001f) {
                 PSVECNormalize(&d, &d);
-                if (!fn_8004ED34(lbl_8087EE98, 0, &eye, &pos, 0x80000008, 0, 0)) {
+                if (!lbl_8087EE98->fn_8004ED34(0, &eye, &pos, 0x80000008, 0, 0)) {
                     float k = PSVECDotProduct(&dir, &d);
                     pos += dir * len * k;
                     target = dir * m5D0.m00 + pos;
@@ -1898,7 +1888,7 @@ void GameCamera::fn_80385B48(const CharaTask* chara) {
         PSMTXMultVec(m, &beside, &beside);
     }
     atn::Vector3 to = from + beside;
-    if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, 0x80000008, 0, 0)) {
+    if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000008, 0, 0)) {
         float len = 0.01f > PSVECMag(&(result.m04 - from)) - 3.0f ? 0.01f : PSVECMag(&(result.m04 - from)) - 3.0f;
         float z = (m874.z + mC1C) * (float)__fabs(len / ox);
         offset.x = ox > 0.0f ? len : -len;
@@ -1921,11 +1911,11 @@ void GameCamera::fn_80385B48(const CharaTask* chara) {
         fn_80050900(&hips, line, &near);
         from = near;
         to = pos;
-        if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, 0x80000008, 0, 0)) {
+        if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000008, 0, 0)) {
             pos = result.m04 + result.m28;
             target = dir * m60C.m00 + pos;
         }
-        if (fn_8004D388(lbl_8087EE98, &result, &pos, &lbl_807C7030, 0x80000008, 0, 0, 2.0f)) {
+        if (lbl_8087EE98->fn_8004D388(&result, &pos, &lbl_807C7030, 0x80000008, 0, 0, 2.0f)) {
             pos = result.m10;
             target = dir * m60C.m00 + pos;
         }
@@ -1933,16 +1923,16 @@ void GameCamera::fn_80385B48(const CharaTask* chara) {
     from = pos;
     atn::Vector3 back;
     back = to = pos + dir * -(m874.z + mC1C);
-    if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, 0x80000008, 0, 0)) {
+    if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000008, 0, 0)) {
         back = result.m04 + result.m28;
     }
     from = back;
     to = pos;
-    if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, 0x80000008, 0, 0)) {
+    if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000008, 0, 0)) {
         pos = result.m04 + result.m28;
         target = dir * m60C.m00 + pos;
     }
-    if (fn_8004D388(lbl_8087EE98, &result, &pos, &lbl_807C7030, 0x80000008, 0, 0, 3.0f)) {
+    if (lbl_8087EE98->fn_8004D388(&result, &pos, &lbl_807C7030, 0x80000008, 0, 0, 3.0f)) {
         pos = result.m10;
         target = dir * m60C.m00 + pos;
     }
@@ -1967,7 +1957,7 @@ void GameCamera::fn_80385B48(const CharaTask* chara) {
                 PSVECNormalize(&d, &d);
                 from = pos;
                 to = from + dir * (3.0f + len) * PSVECDotProduct(&dir, &d);
-                if (chara->m674 >= 0 || !fn_8004ED34(lbl_8087EE98, &result, &from, &to, 0x80000008, 0, 0)) {
+                if (chara->m674 >= 0 || !lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000008, 0, 0)) {
                     pos += dir * len * PSVECDotProduct(&dir, &d);
                     target = dir * m60C.m00 + pos;
                 }
@@ -2117,7 +2107,7 @@ void GameCamera::fn_80387910(const CharaTask* chara) {
     }
     dist = (target - pos).Length_unk();
     if (dist > 0.1f) {
-        dist = fn_800F8524(fn_80385B40(&mCamera), dist, 0.4f);
+        dist = fn_800F8524(mCamera.fn_80385B40(), dist, 0.4f);
         float pitch = fn_80383728(&mCamera).ToRotation_unk().x;
         atn::Vector3 r = (target - pos).ToRotation_unk();
         r.x = fn_800F8524(pitch, r.x, 0.4f);
@@ -2127,7 +2117,7 @@ void GameCamera::fn_80387910(const CharaTask* chara) {
     }
     mCamera.SetPosition(pos);
     mCamera.SetTarget_unk(target);
-    fn_8037F688(&mCamera, fovy);
+    mCamera.fn_8037F688(fovy);
     mCamera.fn_8004B378();
     fn_80392964(0, 1, 0, 0);
 }
@@ -2216,14 +2206,13 @@ void GameCamera::fn_80387DE4(const CharaTask* chara) {
         atn::Vector3 to = chara->mPos;
         from.y += 5.0f;
         to.y -= 5.0f;
-        if (fn_8004ED34(lbl_8087EE98, &floor, &from, &to, 0x08000000, 0, 0)) {
+        if (lbl_8087EE98->fn_8004ED34(&floor, &from, &to, 0x08000000, 0, 0)) {
             if (floor.m34 != 0) {
                 floorId = *(int*)floor.m34;
             }
         } else {
             atn::Vector3 zero(0.0f, 0.0f, 0.0f);
-            if (fn_8004D388(lbl_8087EE98, &floor, const_cast<atn::Vector3*>(&chara->mPos), &zero, 0x08000000, 0, 0,
-                            20.0f)) {
+            if (lbl_8087EE98->fn_8004D388(&floor, const_cast<atn::Vector3*>(&chara->mPos), &zero, 0x08000000, 0, 0, 20.0f)) {
                 if (floor.m34 != 0) {
                     floorId = *(int*)floor.m34;
                 }
@@ -2235,7 +2224,7 @@ void GameCamera::fn_80387DE4(const CharaTask* chara) {
             move.Set_unk(0.0f, 0.0f, 0.0f);
         }
         move.y = 0.5f * -radius;
-        if (fn_8004D388(lbl_8087EE98, &result, &top, &move, 0x08000000, 0, floorId, radius)) {
+        if (lbl_8087EE98->fn_8004D388(&result, &top, &move, 0x08000000, 0, floorId, radius)) {
             atn::Vector3 d = result.m10 - top;
             if ((result.m3C & 1) != 1) {
                 d.y = 0.0f;
@@ -2249,7 +2238,7 @@ void GameCamera::fn_80387DE4(const CharaTask* chara) {
         atn::Vector3 down = m8A4;
         up.y += 10.0f + radius;
         down.y -= 5.0f;
-        if (fn_8004ED34(lbl_8087EE98, &result, &up, &down, 0x08000000, 0, (int)floorId)) {
+        if (lbl_8087EE98->fn_8004ED34(&result, &up, &down, 0x08000000, 0, (int)floorId)) {
             m8A4.y = result.m10.y;
         }
         m8B0 = m8A4;
@@ -2351,7 +2340,7 @@ void GameCamera::fn_80388C44(const CharaTask* chara) {
     PSMTXMultVec(m3, &front, &front);
     atn::Vector3 pos = target + front * m774.m00;
     atn::ColliResult_unk result;
-    if (fn_8004ED34(lbl_8087EE98, &result, &target, &pos, 0x80000008, 0, 0)) {
+    if (lbl_8087EE98->fn_8004ED34(&result, &target, &pos, 0x80000008, 0, 0)) {
         const atn::Vector3& hit = result.m10;
         pos = hit;
         pos += Negate_unk(front) * 0.1f;
@@ -2794,7 +2783,7 @@ void GameCamera::fn_8038B650(const CharaTask* chara) {
             atn::Vector3 to = from + dir * 800.0f;
             atn::ColliResult_unk result;
             atn::Vector3 point = m1F4.mTarget;
-            if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, 4, (void*)&chara->mColli, 0)) {
+            if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 4, &chara->mColli, 0)) {
                 point = result.m04;
             } else {
                 point = from + dir * 800.0f;
@@ -3292,12 +3281,12 @@ void GameCamera::fn_8038E23C(const CharaTask* chara, GameCameraParam_unk* param,
         from.y -= param->m18;
     }
     atn::ColliResult_unk result;
-    if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, 0x80000008, 0, 0)) {
+    if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000008, 0, 0)) {
         m89C++;
         atn::Vector3 p = result.m10;
         p += result.m28;
         atn::Vector3 move(0.0f, 0.0f, 0.0f);
-        fn_8004D388(lbl_8087EE98, &result, &p, &move, 0x80000008, 0, 0, 1.0f);
+        lbl_8087EE98->fn_8004D388(&result, &p, &move, 0x80000008, 0, 0, 1.0f);
         p = result.m10;
         if (m89C >= 8) {
             *pos = p;
@@ -3341,7 +3330,7 @@ void GameCamera::fn_8038E540(const CharaTask* chara, GameCameraParam_unk* param,
         atn::Vector3 from = *charaPos;
         atn::Vector3 to = *charaPos;
         to.y = 2.0f + pos->y;
-        if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, 0x08000000, 0, 0)) {
+        if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x08000000, 0, 0)) {
             atn::Vector3 p = *pos;
             p.y = result.m10.y - 2.0f;
             *pos = p;
@@ -3367,7 +3356,7 @@ void GameCamera::fn_8038E540(const CharaTask* chara, GameCameraParam_unk* param,
     if (!ceiling2) {
         mask = 0x80000008;
     }
-    if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, mask, 0, 0)) {
+    if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, mask, 0, 0)) {
         atn::Vector3 hit = result.m10 - dir * radius;
         hit.y = pos->y;
         atn::Vector3 d = hit - *pos;
@@ -3412,7 +3401,7 @@ void GameCamera::fn_8038E9B0(const CharaTask* chara, GameCameraParam_unk* param,
         atn::Vector3 dir = to - from;
         PSVECNormalize(&dir, &dir);
         to += dir * radius;
-        if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, 0x80000008, 0, 0)) {
+        if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000008, 0, 0)) {
             atn::Vector3 hit = result.m10 - dir * radius;
             hit.y = pos->y;
             atn::Vector3 d = hit - *pos;
@@ -3433,7 +3422,7 @@ void GameCamera::fn_8038E9B0(const CharaTask* chara, GameCameraParam_unk* param,
         PSVECNormalize(&dir, &dir);
         to += dir * radius;
         for (int i = 0; i < 2; i++) {
-            if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, 0x08000000, 0, 0)) {
+            if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x08000000, 0, 0)) {
                 atn::Vector3 hit = result.m10 - dir * radius;
                 hit.y = pos->y;
                 atn::Vector3 d = hit - *pos;
@@ -3446,12 +3435,12 @@ void GameCamera::fn_8038E9B0(const CharaTask* chara, GameCameraParam_unk* param,
         }
         from = *pos;
         to = *target;
-        if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, 0x08000000, 0, 0)) {
+        if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x08000000, 0, 0)) {
             seen = result.m10;
         }
         from = seen;
         to = *pos;
-        if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, 0x08000000, 0, 0)) {
+        if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x08000000, 0, 0)) {
             m89C++;
             atn::Vector3 p = result.m10;
             if (m89C < 8) {
@@ -3512,32 +3501,14 @@ void GameCamera::fn_8038EF94(const GameCameraParam_unk* param, int mode) {
 // are weak copies) ----
 // inferred: accessors of the character and of the singletons (weak copies; C names: the method names are
 // unknown)
-extern "C" inline int fn_8038B648(CharaTask* chara) {
-    return chara->mC48;
-}
 extern "C" inline int fn_80267B20(CharaTask* chara) {
     return chara->m55C;
 }
 extern "C" inline int fn_80267B28(CharaTask* chara) {
     return chara->m560;
 }
-extern "C" inline atn::Model* fn_800F84C8(CharaTask* chara) {
-    return (atn::Model*)&chara->mMotion;
-}
-extern "C" inline chr::ControlBase* fn_80387540(CharaTask* chara) {
-    return chara->mControl.get();
-}
-extern "C" inline HitInfo_unk* fn_80339F6C(CharaTask* chara) {
-    return chara->m638;
-}
-extern "C" inline int fn_80382A00(CharaTask* chara) {
-    return chara->m58C;
-}
 extern "C" inline ChaseManager* fn_803903C4() {
     return lbl_8087F098;
-}
-extern "C" inline int fn_803903CC(ChaseManager* mgr) {
-    return mgr->mState != 0;
 }
 // inferred: settings (lbl_8087F0A8) and field (lbl_8087F430) accessors of other files
 extern "C" GameConfig_unk* fn_800F52F8(); // inferred: returns lbl_8087F0A8
@@ -3553,7 +3524,7 @@ void GameCamera::fn_8038F52C(CharaTask* chara) {
     int set = 0;
     if (m7FC != 6 && m7FC != 19) {
         if (chara->fn_8013C3A8()) {
-            if (fn_8038B648(chara)) {
+            if (chara->fn_8038B648()) {
                 fn_80389838(3);
             } else {
                 fn_80389838(2);
@@ -3568,8 +3539,8 @@ void GameCamera::fn_8038F52C(CharaTask* chara) {
                 fn_80389838(5);
                 break;
             case 14: {
-                float frame = fn_800F84C8(chara)->GetMotionFrame(0);
-                float len = fn_800F84C8(chara)->fn_80097D7C(0);
+                float frame = chara->fn_800F84C8()->GetMotionFrame(0);
+                float len = chara->fn_800F84C8()->fn_80097D7C(0);
                 GameCameraParam_unk p(m51C);
                 p.m00 *= 1.6f;
                 p.m04 *= 1.1f;
@@ -3584,7 +3555,7 @@ void GameCamera::fn_8038F52C(CharaTask* chara) {
                 break;
             }
             case 29:
-                if (fn_80387540(chara) && fn_80387540(chara)->vf58()) {
+                if (chara->fn_80387540() && chara->fn_80387540()->vf58()) {
                     fn_80389838(4);
                 } else {
                     fn_80389838(5);
@@ -3592,7 +3563,7 @@ void GameCamera::fn_8038F52C(CharaTask* chara) {
                 break;
             case 30:
             case 31:
-                if (fn_80339F6C(chara) && (int)fn_80339F6C(chara)->m02 == 4) {
+                if (chara->fn_80339F6C() && (int)chara->fn_80339F6C()->m02 == 4) {
                     fn_80390374();
                 }
                 break;
@@ -3614,7 +3585,7 @@ void GameCamera::fn_8038F52C(CharaTask* chara) {
                 break;
             case 23:
                 fn_80390374();
-                if (fn_80382A00(chara) != 2 || !chara->fn_8015EB2C()) {
+                if (chara->fn_80382A00() != 2 || !chara->fn_8015EB2C()) {
                     fn_8037EF30(0, 0, -1.0f);
                 }
                 break;
@@ -3665,10 +3636,10 @@ void GameCamera::fn_8038F52C(CharaTask* chara) {
                 break;
             }
             case 141: {
-                float frame = fn_800F84C8(chara)->GetMotionFrame(0);
-                float len = fn_800F84C8(chara)->fn_80097D7C(0);
+                float frame = chara->fn_800F84C8()->GetMotionFrame(0);
+                float len = chara->fn_800F84C8()->fn_80097D7C(0);
                 GameCameraParam_unk p(m51C);
-                if (fn_800F84C8(chara)->fn_80139F2C(0) == 0x16E) {
+                if (chara->fn_800F84C8()->fn_80139F2C(0) == 0x16E) {
                     float from = -atn::DegToRad_unk(20.0f);
                     float to = atn::DegToRad_unk(10.0f);
                     if (frame > 33.0f) {
@@ -3677,7 +3648,7 @@ void GameCamera::fn_8038F52C(CharaTask* chara) {
                         p.m08 += fn_800F8524(lbl_8087DD04, from, GAMECAMERA_MIN_UNK(1.0f, (frame - 14.0f) / 3.0f));
                     }
                     p.m04 *= 0.7f;
-                } else if (fn_800F84C8(chara)->fn_80139F2C(0) == 0x170) {
+                } else if (chara->fn_800F84C8()->fn_80139F2C(0) == 0x170) {
                     float from = -atn::DegToRad_unk(10.0f);
                     float to = atn::DegToRad_unk(5.0f);
                     if (frame > 33.0f) {
@@ -3749,12 +3720,12 @@ void GameCamera::fn_8038F52C(CharaTask* chara) {
             }
             case 132: {
                 GameCameraParam_unk p(m51C);
-                if (fn_800F84C8(chara)->GetMotionFrame(0) < 22.0f) {
+                if (chara->fn_800F84C8()->GetMotionFrame(0) < 22.0f) {
                     p.m00 *= 0.6f;
-                } else if (fn_800F84C8(chara)->GetMotionFrame(0) > 41.0f) {
-                    p.m00 *= GAMECAMERA_MAX_UNK(1.0f, 1.2f - 0.03f * (fn_800F84C8(chara)->GetMotionFrame(0) - 41.0f));
+                } else if (chara->fn_800F84C8()->GetMotionFrame(0) > 41.0f) {
+                    p.m00 *= GAMECAMERA_MAX_UNK(1.0f, 1.2f - 0.03f * (chara->fn_800F84C8()->GetMotionFrame(0) - 41.0f));
                 } else {
-                    p.m00 *= GAMECAMERA_MIN_UNK(1.2f, 0.15f * (fn_800F84C8(chara)->GetMotionFrame(0) - 22.0f) + 0.6f);
+                    p.m00 *= GAMECAMERA_MIN_UNK(1.2f, 0.15f * (chara->fn_800F84C8()->GetMotionFrame(0) - 22.0f) + 0.6f);
                 }
                 m46C.fn_8037E89C(3, p, 0.1f);
                 m46C.mParam.m00 = p.m00;
@@ -3766,10 +3737,10 @@ void GameCamera::fn_8038F52C(CharaTask* chara) {
             }
             case 139: {
                 GameCameraParam_unk p(m51C);
-                if (fn_800F84C8(chara)->GetMotionFrame(0) > fn_800F84C8(chara)->fn_80097D7C(0) - 8.0f) {
+                if (chara->fn_800F84C8()->GetMotionFrame(0) > chara->fn_800F84C8()->fn_80097D7C(0) - 8.0f) {
                     p.m00 *= fn_800F8524(lbl_8087DD30, lbl_8087DD34,
-                                         GAMECAMERA_MIN_UNK(1.0f, (fn_800F84C8(chara)->GetMotionFrame(0) -
-                                                                   (fn_800F84C8(chara)->fn_80097D7C(0) - 8.0f)) /
+                                         GAMECAMERA_MIN_UNK(1.0f, (chara->fn_800F84C8()->GetMotionFrame(0) -
+                                                                   (chara->fn_800F84C8()->fn_80097D7C(0) - 8.0f)) /
                                                                       8.0f));
                 } else {
                     p.m00 *= 0.6f;
@@ -3790,7 +3761,7 @@ void GameCamera::fn_8038F52C(CharaTask* chara) {
             }
         } else if (fn_803830A0() && fn_800F52F8()->fn_80116BAC()->fn_801240B4(0x24)) {
             fn_80389838(9);
-        } else if (fn_803903C4() && fn_803903CC(fn_803903C4())) {
+        } else if (fn_803903C4() && (fn_803903C4())->fn_803903CC()) {
             fn_80389838(8);
         } else if (fn_80121F00() && fn_80121F00()->fn_8013C504()) {
             gs::CameraBox* box = fn_80121F00()->fn_8013C504()->fn_803C2048(chara);
@@ -3859,8 +3830,8 @@ void GameCamera::fn_803903E0(const atn::Vector3* target, float angle, int arg) {
                 atn::ColliResult_unk result;
                 atn::Vector3 a = *start;
                 atn::Vector3 b = *start + dir;
-                if (fn_8004ED34(lbl_8087EE98, &result, &a, &b, mask, 0, 0)) {
-                    int hit = fn_8004ED34(lbl_8087EE98, &back, &b, &a, mask, 0, 0);
+                if (lbl_8087EE98->fn_8004ED34(&result, &a, &b, mask, 0, 0)) {
+                    int hit = lbl_8087EE98->fn_8004ED34(&back, &b, &a, mask, 0, 0);
                     atn::Vector3 e = back.m04 - a;
                     float backDist = PSVECMag(&e);
                     atn::Vector3 f = result.m04 - a;
@@ -4011,14 +3982,14 @@ void GameCamera::fn_80390A88() {
                 }
                 int floor = aimed ? lbl_8087F9F8->mAim.mPos.y : m8BC.y;
                 do {
-                    if (fn_8004D388(lbl_8087EE98, &result, &pos, &move, mask, 0, -1, radius)) {
+                    if (lbl_8087EE98->fn_8004D388(&result, &pos, &move, mask, 0, -1, radius)) {
                         atn::Vector3 d = result.m10 - pos;
                         if (result.m10.y - (float)floor > 20.0f) {
                             atn::Vector3 from = result.m10;
                             atn::Vector3 to = result.m10;
                             to.y -= 2.0f * radius;
                             tries++;
-                            if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, mask, 0, -1) &&
+                            if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, mask, 0, -1) &&
                                 result.m28.x * result.m28.x + result.m28.z * result.m28.z > 0.001f &&
                                 move.x * move.x + move.z * move.z > 0.001f) {
                                 atn::Vector3 n(-result.m28.x, 0.0f, -result.m28.z);
@@ -4048,7 +4019,7 @@ void GameCamera::fn_80390A88() {
                     pos.y = m8C8 + radius;
                 } while (tries < 3);
             } else {
-                fn_8004D388(lbl_8087EE98, &result, &pos, &move, mask, 0, 0, radius);
+                lbl_8087EE98->fn_8004D388(&result, &pos, &move, mask, 0, 0, radius);
                 atn::Vector3 d = result.m10 - pos;
                 d.y = 0.0f;
                 m8A4 += d;

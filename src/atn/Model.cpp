@@ -1,6 +1,9 @@
 // atn::Model / atn::ModelBase (0x800899DC-0x8009A5CC). Written in the order of the .dol; the
 // functions not written yet are missing from this file (the unit is not linked).
 #include "atn/MotionSlot_unk.h"
+#include "atn/Texture_unk.h"
+#include "atn/ModelPose_unk.h"
+#include "atn/LH_Model.h"
 #include "atn/Camera_unk.h"
 #include "atn/GraphicsDevice.h"
 #include "atn/Model_unk.h"
@@ -42,13 +45,9 @@ extern "C" int rand();
 extern "C" void PSMTXMultVecArray(const Mtx m, const atn::Vector3* srcBase, atn::Vector3* dstBase, unsigned int count);
 extern "C" void PSMTXInverse(const Mtx src, Mtx inv);
 extern "C" void PSMTXConcatArray(const Mtx a, const Mtx* srcBase, Mtx* dstBase, unsigned int count);
-extern "C" atn::Matrix3x4* fn_80476130(atn::LH_Model* model); // inferred: inverse joint matrices
-extern "C" void* fn_80476194(atn::LH_Model* model); // inferred: the model has no occlusion data
-extern "C" void* fn_804761B0(atn::LH_Model* model); // inferred: the occlusion data is ready
 namespace atn { struct ModelBase; }
 extern "C" void fn_8008BD10(atn::ModelBase* model); // inferred: creates the materials (a ModelBase member in the original)
 extern "C" ShaderManager_unk* lbl_8087EFE0; // inferred: shader manager
-extern "C" int fn_80476204(atn::LH_Model* model); // inferred: the model keeps the material flags
 
 // inferred: empty asserts of the release build (they keep fn_80091684 and fn_80095300 over the inline
 // budget, as in the original); name invented
@@ -84,7 +83,6 @@ extern "C" unsigned long LCLoadData(void* dst, void* src, unsigned long size);
 extern "C" void LCQueueWait(unsigned long len);
 extern "C" void fn_80099F74(const SkinWeight2_unk* w, const atn::Matrix3x4* mats, atn::Matrix3x4* out, int n);
 extern "C" void fn_8009A018(const SkinWeight3_unk* w, const atn::Matrix3x4* mats, atn::Matrix3x4* out, int n);
-extern "C" void fn_800A05FC(atn::LH_Motion* motion, MotionPose_unk* pose, int key, atn::NodeWork_unk* work, float frame); // inferred: samples a motion key
 extern "C" void fn_80098948(MotionPose_unk* out, unsigned int n, const MotionPose_unk* a, const MotionPose_unk* b, float t);
 extern "C" void DCZeroRange(void* addr, unsigned long size);
 extern "C" void fn_8009A490(Mtx* out, const Mtx* a, const Mtx* b, int n, const Mtx root);
@@ -96,7 +94,6 @@ extern "C" void fn_800910D4(atn::Matrix3x4** out, const atn::Matrix3x4* mats, co
 
 #include "atn/MotionCmd_unk.h"
 #include "atn/DebugMessages_unk.h"
-extern "C" float fn_800A08D4(atn::LH_Motion* motion); // inferred: length of the motion
 
 namespace atn {
 
@@ -116,7 +113,6 @@ inline int RenderManager::GetPass_unk() const {
     return m2F8;
 }
 
-extern "C" void fn_800D58A4(Texture_unk* tex); // inferred: releases a texture
 } // namespace atn
 
 
@@ -131,7 +127,7 @@ void MaterialSet_unk::fn_80089AD4() {
     for (unsigned int i = 0; i < mMaterials.mSize; i++) {
         for (int j = 0; j < mMaterials.mData[i]->m4A; j++) {
             if (mMaterials.mData[i]->m0C[j].mTexture != 0) {
-                atn::fn_800D58A4(mMaterials.mData[i]->m0C[j].mTexture);
+                mMaterials.mData[i]->m0C[j].mTexture->fn_800D58A4();
             }
         }
     }
@@ -402,10 +398,10 @@ int ModelBase::fn_8008B140() {
         fn_8008C950();
         int done = 1;
         int plain = 1;
-        if ((mFlags & 2) != 2 && fn_80476194(&mLods[0].mHandle) == 0) {
+        if ((mFlags & 2) != 2 && mLods[0].mHandle.fn_80476194() == 0) {
             plain = 0;
         }
-        if (!plain && fn_804761B0(&mLods[0].mHandle) == 0) {
+        if (!plain && mLods[0].mHandle.fn_804761B0() == 0) {
             done = 0;
         }
         if (done) {
@@ -584,7 +580,7 @@ extern "C" void fn_8008BD10(atn::ModelBase* model) {
             msg[0xFF] = 0;
             lbl_8087EEB8->fn_800697D8(msg);
         }
-        if (fn_80476204(&model->mLods[0].mHandle) == 0) {
+        if (model->mLods[0].mHandle.fn_80476204() == 0) {
             for (int i = 0; i < (int)model->mFC.fn_8047486C(); i++) {
                 Material_unk* m = LoadedMaterial_unk(model->mFC, i);
                 unsigned char* flags = (unsigned char*)&m->m4E; // inferred: four tristate flags (1 = model default)
@@ -782,7 +778,7 @@ void ModelBase::fn_8008C950() {
         mE4.mData[i] = -1;
         mEC.mData[i] = 1;
     }
-    m90 = fn_80476130(&lod->mHandle);
+    m90 = lod->mHandle.fn_80476130();
     res = (Res_unk*)lod->m08;
     mSphere.mCenter = (res->GetMax_unk() + res->GetMin_unk()) * 0.5f;
     mSphere.mRadius = (res->GetMax_unk() - res->GetMin_unk()).Length_unk() * 0.5f;
@@ -795,10 +791,10 @@ void ModelBase::fn_8008C950() {
 static inline bool IsReady_unk(ModelBase* model) {
     bool ready = true;
     bool noOcclusion = true;
-    if ((model->mFlags & 2) != 2 && fn_80476194(&model->mLods[0].mHandle) == 0) {
+    if ((model->mFlags & 2) != 2 && model->mLods[0].mHandle.fn_80476194() == 0) {
         noOcclusion = false;
     }
-    if (!noOcclusion && fn_804761B0(&model->mLods[0].mHandle) == 0) {
+    if (!noOcclusion && model->mLods[0].mHandle.fn_804761B0() == 0) {
         ready = false;
     }
     return ready;
@@ -836,7 +832,7 @@ static inline bool IsReflected_unk(ModelBase* model) {
 // reloaded for each pass test (the occlusion and reflection conditions are the inline bools IsReady_unk and
 // IsReflected_unk, shared with fn_8008D78C)
 void Model::fn_8008CD60() {
-    if (fn_804761B0(&mLods[0].mHandle)) {
+    if (mLods[0].mHandle.fn_804761B0()) {
         RenderManager::instance_->AddRender(this, 0, m98);
         return;
     }
@@ -1057,8 +1053,6 @@ namespace atn {
 struct GraphicsDevice_unk;
 }
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device (include/atn/GraphicsDevice.h)
-extern "C" unsigned short* fn_804761CC(atn::LH_Model* model); // inferred: nodes to draw (atn/LH_Model.cpp)
-extern "C" int fn_804761E8(atn::LH_Model* model);             // inferred: number of nodes to draw
 
 // inferred: blinking of the materials of m15C in the pass 10 (value in [0, 1] moved by sBlinkStep in the
 // direction sBlinkDir); names invented
@@ -1136,7 +1130,7 @@ void ModelBase::fn_8008E818(RenderManager* view) {
     } else {
         entry.m4C = mF4.mData;
     }
-    SetDrawNodes_unk(entry, (short*)fn_804761CC(&lod->mHandle), fn_804761E8(&lod->mHandle));
+    SetDrawNodes_unk(entry, (short*)lod->mHandle.fn_804761CC(), lod->mHandle.fn_804761E8());
     if (lod == &m1C4) {
         entry.m58 = 1;
     }
@@ -1176,10 +1170,9 @@ static inline atn::Vector3 JointBoxMax_unk(const ModelJoint_unk* joint) {
 // expands it here and keeps its weak copy right after this function)
 // NONMATCHING: 87.9% - copies of the box corners (the original copies the box to the scaled one in place) and
 // registers of the inlined fn_8008F5F8
-extern "C" void fn_8008EEDC(atn::ModelBase* model, const atn::ModelBase::NodeRes_unk* node, const atn::Matrix3x4* arg,
-                            const Frustum_unk* frustum, atn::AABB_unk* out) {
+void atn::ModelBase::fn_8008EEDC(const atn::ModelBase::NodeRes_unk* node, const atn::Matrix3x4* arg, const Frustum_unk* frustum, atn::AABB_unk* out) {
     using namespace atn;
-    ModelLod_unk* lod = &model->mLods[model->m50];
+    ModelLod_unk* lod = &this->mLods[this->m50];
     while (node != 0) {
         bool mesh = node->m2C != 0;
         bool visible = node->m70 != 0 && mesh;
@@ -1188,19 +1181,19 @@ extern "C" void fn_8008EEDC(atn::ModelBase* model, const atn::ModelBase::NodeRes
             sphere.mCenter = (JointBoxMin_unk(node) + JointBoxMax_unk(node)) * 0.5f;
             Vector3 d = JointBoxMin_unk(node) - JointBoxMax_unk(node);
             sphere.mRadius = PSVECMag(&d) * 0.5f;
-            sphere.mRadius *= model->mAC;
-            PSMTXMultVec(model->mMtx.mNodes.mData[node->m18].m, &sphere.mCenter, &sphere.mCenter);
+            sphere.mRadius *= this->mAC;
+            PSMTXMultVec(this->mMtx.mNodes.mData[node->m18].m, &sphere.mCenter, &sphere.mCenter);
             if (frustum->fn_8004FF58(&sphere)) {
                 AABB_unk box(node->m58, node->m64);
-                AABB_unk scaled = box.fn_80070B60(model->mAC);
-                AABB_unk world = fn_8008F5F8(scaled, model->mMtx.mNodes.mData[node->m18]);
+                AABB_unk scaled = box.fn_80070B60(this->mAC);
+                AABB_unk world = fn_8008F5F8(scaled, this->mMtx.mNodes.mData[node->m18]);
                 AABB_unk merged = out->Merge_unk(world);
                 out->mMin = merged.mMin;
                 out->mMax = merged.mMax;
             }
         }
         if (node->m20 != -1) {
-            fn_8008EEDC(model, ((ModelBase::Res_unk*)lod->m08)->m48[node->m20], arg, frustum, out);
+            fn_8008EEDC(((ModelBase::Res_unk*)lod->m08)->m48[node->m20], arg, frustum, out);
         }
         node = (node->m24 != -1) ? ((ModelBase::Res_unk*)lod->m08)->m48[node->m24] : 0;
     }
@@ -1272,7 +1265,7 @@ int ModelBase::vf14(const Matrix3x4* view, const Vector3* pos, const Frustum_unk
         } else {
             NodeRes_unk* root = ((Res_unk*)lod->m08)->m48[0];
             SetBox_unk(bounds, Vector3(1e16f, 1e16f, 1e16f), Vector3(-1e16f, -1e16f, -1e16f));
-            fn_8008EEDC(this, root, view, frustum, bounds);
+            fn_8008EEDC(root, view, frustum, bounds);
         }
     }
     return 1;
@@ -1498,7 +1491,7 @@ void ModelBase::fn_80091684(const Mtx m, const int* remap) {
     bool cached = mtx->mNodes.size() * sizeof(Matrix3x4) <= 0x1800;
     ResMtx_unk* block = ((Res_unk*)lod->m08)->m38;
     Matrix3x4* nodes = mtx->mNodes.GetData_unk();
-    Matrix3x4* inv = fn_80476130(&lod->mHandle);
+    Matrix3x4* inv = lod->mHandle.fn_80476130();
     Matrix3x4* skin = (Matrix3x4*)m58;
     DCZeroRange(skin, block->m10 * sizeof(Matrix3x4));
     if (cached) {
@@ -2344,7 +2337,7 @@ AABB_unk Model::fn_80095300() {
     Mtx_unk* mtx = GetMtx_unk();
     Matrix3x4 world(mtx->m);
     if (mB0 >= 0) {
-        Matrix3x4* inv = fn_80476130(&mLods[0].mHandle);
+        Matrix3x4* inv = mLods[0].mHandle.fn_80476130();
         if (mB4 >= 0) {
             n = mB0;
             Matrix3x4 m0 = MulMtx_unk(inv[n], mtx->mNodes[n]);
@@ -2652,7 +2645,7 @@ void Model::fn_80097CCC(int track, float blend) {
     }
 }
 
-atn::LoadHandle* Model::fn_80097D40(int motion) {
+atn::LH_Motion* Model::fn_80097D40(int motion) {
     if (motion < 0 || motion >= (int)m224.mSize) {
         return 0;
     }
@@ -2665,7 +2658,7 @@ atn::LoadHandle* Model::fn_80097D40(int motion) {
 
 float Model::fn_80097D7C(int track) {
     if (mTracks[track].m04 != 0) {
-        return fn_800A08D4((LH_Motion*)mTracks[track].m04);
+        return ((LH_Motion*)mTracks[track].m04)->fn_800A08D4();
     }
     return 0.0f;
 }
@@ -2738,7 +2731,7 @@ int Model::fn_80097E80(int advance) {
                     int index = (remap != 0) ? remap[joint->m18] : joint->m18;
                     int key = m354.mData[t->m00].mData[index];
                     if (key >= 0) {
-                        fn_800A05FC(motion, &pose[index], key, &m214.mData[index], t->m08);
+                        motion->fn_800A05FC(&pose[index], key, m214.mData[index].m00, t->m08);
                     }
                 }
                 if (m3C0 >= 0) {
@@ -2756,7 +2749,7 @@ int Model::fn_80097E80(int advance) {
                         int index = (remap != 0) ? remap[joint->m18] : joint->m18;
                         int key = m354.mData[t->m00].mData[index];
                         if (key >= 0) {
-                            fn_800A05FC(motion, &out[index], key, &m214.mData[index], t->m08);
+                            motion->fn_800A05FC(&out[index], key, m214.mData[index].m00, t->m08);
                         }
                     }
                 }
@@ -2770,11 +2763,11 @@ int Model::fn_80097E80(int advance) {
             if (advance) {
                 t->m08 += t->m0C * dt;
             }
-            while (t->m18 && t->m08 >= fn_800A08D4(motion) && t->m0C > 0.0f) {
-                t->m08 -= fn_800A08D4(motion);
+            while (t->m18 && t->m08 >= motion->fn_800A08D4() && t->m0C > 0.0f) {
+                t->m08 -= motion->fn_800A08D4();
             }
             while (t->m18 && t->m08 < 0.0f && t->m0C < 0.0f) {
-                t->m08 += fn_800A08D4(motion);
+                t->m08 += motion->fn_800A08D4();
             }
         }
         if (m34C != 1) {
@@ -2829,11 +2822,11 @@ void Model::fn_80098698() {
                 t->m10 = t->m1C;
             }
             t->m08 += t->m0C * dt;
-            if (t->m18 && t->m08 >= fn_800A08D4(motion) && t->m0C > 0.0f) {
-                t->m08 -= fn_800A08D4(motion);
+            if (t->m18 && t->m08 >= motion->fn_800A08D4() && t->m0C > 0.0f) {
+                t->m08 -= motion->fn_800A08D4();
             }
             if (t->m18 && t->m08 < 0.0f && t->m0C < 0.0f) {
-                t->m08 += fn_800A08D4(motion);
+                t->m08 += motion->fn_800A08D4();
             }
         }
     }
@@ -2853,8 +2846,8 @@ void Model::fn_80098698() {
             mTracks[3].m10 = mTracks[3].m1C;
         }
         mTracks[3].m08 += mTracks[3].m0C * dt;
-        if (mTracks[3].m18 && mTracks[3].m08 >= fn_800A08D4(motion)) {
-            mTracks[3].m08 -= fn_800A08D4(motion);
+        if (mTracks[3].m18 && mTracks[3].m08 >= motion->fn_800A08D4()) {
+            mTracks[3].m08 -= motion->fn_800A08D4();
         }
     }
     for (int i = 4; i <= 5; i++) {
@@ -2866,8 +2859,8 @@ void Model::fn_80098698() {
                 t->m10 = t->m1C;
             }
             t->m08 += t->m0C * dt;
-            if (t->m18 && t->m08 >= fn_800A08D4(motion)) {
-                t->m08 -= fn_800A08D4(motion);
+            if (t->m18 && t->m08 >= motion->fn_800A08D4()) {
+                t->m08 -= motion->fn_800A08D4();
             }
         }
     }
@@ -2962,9 +2955,9 @@ void Model::fn_80098C90(int node, int siblings, int replace, Res_unk* res, Track
         int key = m354.mData[track->m00].mData[index];
         if (key >= 0) {
             if (replace) {
-                fn_800A05FC(track->m04, &m21C.mData[index], key, &m214.mData[index], track->m08);
+                track->m04->fn_800A05FC(&m21C.mData[index], key, m214.mData[index].m00, track->m08);
             } else {
-                fn_800A05FC(track->m04, &pose, key, &m214.mData[index], track->m08);
+                track->m04->fn_800A05FC(&pose, key, m214.mData[index].m00, track->m08);
                 fn_80098948(&m21C.mData[index], 1, &m21C.mData[index], &pose, track->m10);
             }
         }
@@ -3027,8 +3020,8 @@ void Model::fn_80098DD8(int advance) {
     if (advance) {
         t->m08 += t->m0C * dt;
     }
-    if (t->m18 && t->m08 >= fn_800A08D4(motion)) {
-        t->m08 -= fn_800A08D4(motion);
+    if (t->m18 && t->m08 >= motion->fn_800A08D4()) {
+        t->m08 -= motion->fn_800A08D4();
     }
 }
 } // namespace atn
@@ -3049,8 +3042,6 @@ extern "C" void fn_80099010(MotionPose_unk* pose, const ModelJoint_unk* joint) {
     }
 }
 
-extern "C" int fn_800A0548(atn::LH_Motion* motion, MotionPose_unk* pose, unsigned int hash, atn::NodeWork_unk* work,
-                           float frame); // inferred: samples a motion on a node by name hash (atn/Motion_unk.cpp)
 
 // inferred: samples the additive tracks 4 and 5 (after the main tracks and the fading track 3): with full weight
 // the motion replaces the node poses, else it is blended in with the track weight m10 (and the previous motion
@@ -3089,18 +3080,18 @@ void Model::fn_800991D0(int advance) {
                 ModelBase::NodeRes_unk* joint = res->m48[j];
                 int index = (remap != 0) ? remap[joint->m18] : joint->m18;
                 if (full) {
-                    fn_800A0548(motion, &m21C.mData[index], joint->m14, &m214.mData[index], t->m08);
+                    motion->fn_800A0548(&m21C.mData[index], joint->m14, m214.mData[index].m00, t->m08);
                     continue;
                 }
                 pose.m00 = 0;
-                if (fn_800A0548(motion, &pose, joint->m14, &m214.mData[index], t->m08) == 0) {
+                if (motion->fn_800A0548(&pose, joint->m14, m214.mData[index].m00, t->m08) == 0) {
                     continue;
                 }
                 fn_80099010(&m21C.mData[index], joint);
                 fn_80099010(&pose, joint);
                 if (t->m24 != 0 && t->m2C > 0.0f) {
                     prev.m00 = 0;
-                    if (fn_800A0548(t->m24, &prev, joint->m14, &m214.mData[index], t->m28) != 0) {
+                    if (t->m24->fn_800A0548(&prev, joint->m14, m214.mData[index].m00, t->m28) != 0) {
                         fn_80099010(&prev, joint);
                         fn_80098948(&m21C.mData[index], 1, &m21C.mData[index], &prev, t->m2C);
                     }
@@ -3110,8 +3101,8 @@ void Model::fn_800991D0(int advance) {
             if (advance) {
                 t->m08 += t->m0C * dt;
             }
-            if (t->m18 && t->m08 >= fn_800A08D4(motion)) {
-                t->m08 -= fn_800A08D4(motion);
+            if (t->m18 && t->m08 >= motion->fn_800A08D4()) {
+                t->m08 -= motion->fn_800A08D4();
             }
         } else if (t->m24 != 0) {
             if (advance) {
@@ -3126,7 +3117,7 @@ void Model::fn_800991D0(int advance) {
                 ModelBase::NodeRes_unk* joint = res->m48[j];
                 int index = (remap != 0) ? remap[joint->m18] : joint->m18;
                 pose.m00 = 0;
-                if (fn_800A0548(t->m24, &pose, joint->m14, &m214.mData[index], t->m28) == 0) {
+                if (t->m24->fn_800A0548(&pose, joint->m14, m214.mData[index].m00, t->m28) == 0) {
                     continue;
                 }
                 fn_80099010(&m21C.mData[index], joint);
@@ -3356,13 +3347,13 @@ extern "C" void fn_8009A504(Mtx* out, const Mtx* a, const Mtx* mats, const int* 
 
 __declspec(noinline) void ModelPose_unk::fn_8009A584(const atn::Matrix3x4& root) {
     if (m00->m44 > 0) {
-        fn_8009A5CC(this, 0, &root, 0);
+        fn_8009A5CC(0, &root, 0);
     }
 }
 
 __declspec(noinline) void ModelPose_unk::fn_8009A5A8(const atn::Matrix3x4& root, const atn::MotionBuffer* motion) {
     if (m00->m44 > 0) {
-        fn_8009ADA4(this, 0, motion, &root, 0);
+        fn_8009ADA4(0, motion, &root, 0);
     }
 }
 

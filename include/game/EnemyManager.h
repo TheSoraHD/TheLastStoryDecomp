@@ -6,6 +6,7 @@
 
 class EnemyManager : public CharaManager<EnemyTask> {
 public:
+    EnemyTask* fn_801A0408() { return mHead; } // inferred: weak copy 0x801A0408
     EnemyManager(atn::Task* parent) : CharaManager<EnemyTask>(parent), m58(0) {}
     virtual ~EnemyManager();
     virtual int vf0C();

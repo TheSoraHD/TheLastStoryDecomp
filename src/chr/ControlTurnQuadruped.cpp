@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "atn/ColliManager_unk.h"
 #include "atn/RenderSetting_unk.h"
 #include "chr/ControlTurnQuadruped.h"
 #include "atn/ColliBase.h"
@@ -8,8 +9,6 @@ extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" void fn_8004D388(void* mgr, atn::ColliResult_unk* result, chr::Chara_unk::Sphere_unk* sphere, atn::Vector3* move,
-                            unsigned int mask, void* ignore, int arg, float radius); // inferred: sweep test
 
 namespace chr {
 
@@ -86,7 +85,7 @@ int ControlTurnQuadruped::vf0C() {
     move *= scale;
     atn::ColliResult_unk result;
     Chara_unk::Sphere_unk sphere = mChara->fn_80176548(mChara->mPos);
-    fn_8004D388(lbl_8087EE98, &result, &sphere, &move, 0x80000080, mChara->GetColli_unk(), 0, sphere.mRadius);
+    lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &move, 0x80000080, mChara->GetColli_unk(), 0, sphere.mRadius);
     Chara_unk* chara = mChara;
     result.m10 -= chara->m5A4;
     result.m10.y -= sphere.mRadius;

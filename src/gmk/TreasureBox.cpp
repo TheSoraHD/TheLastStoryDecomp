@@ -15,11 +15,7 @@ extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2
 
 #include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
-extern "C" void fn_80232B7C(void* owner, int arg);
+extern "C" void fn_80232B7C(const void* owner, int group);
 class GameTask;
 extern "C" GameTask* lbl_8087F430; // inferred: field object
 // inferred: item tables (names invented)
@@ -47,7 +43,7 @@ inline void PlayEfp_unk(atn::EfpFile* efp, atn::Model* model) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(lbl_8087F3C0, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 namespace gmk {
@@ -204,7 +200,7 @@ int TreasureBox::vf40(GimmickMsg_unk* msg) {
         Start();
         break;
     case 1: {
-        fn_80239DAC(lbl_8087F3C0, this, 0, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 0, 1);
         lbl_8087F3C0->mSystem.mLayer = 1;
         fn_80232B7C(this, 0);
         PlayEfp_unk(&mEfp, &mModel);
@@ -221,7 +217,7 @@ int TreasureBox::vf40(GimmickMsg_unk* msg) {
         break;
     }
     case 3: {
-        fn_80239DAC(lbl_8087F3C0, this, 0, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 0, 1);
         mModel.fn_80097C08(0, 0, 0, 1, 1, 1.0f, 0.1f);
         mModel.mTracks[0].m0C = 1.0f;
         fn_800C344C(sOpenSound, &m6C, 0, -1, 1.0f);
@@ -261,7 +257,7 @@ int TreasureBox::vf40(GimmickMsg_unk* msg) {
         break;
     }
     case 4:
-        fn_80239DAC(lbl_8087F3C0, this, 0, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 0, 1);
         mModel.fn_80097C08(0, 0, 0, 1, 1, 1.0f, 0.1f);
         mModel.mTracks[0].m08 = mModel.fn_80097D7C(0);
         mModel.mTracks[0].m0C = 1.0f;
@@ -270,7 +266,7 @@ int TreasureBox::vf40(GimmickMsg_unk* msg) {
         }
         break;
     case 5:
-        fn_80239DAC(lbl_8087F3C0, this, 0, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 0, 1);
         if (mModel.fn_80097D40(1) != 0) {
             mModel.fn_80097C08(0, 1, 0, 1, 1, 1.0f, 0.1f);
             mModel.mTracks[0].m0C = 1.0f;
@@ -281,7 +277,7 @@ int TreasureBox::vf40(GimmickMsg_unk* msg) {
         }
         break;
     default:
-        fn_80239DAC(lbl_8087F3C0, this, 0, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 0, 1);
         break;
     }
     return m54 = msg->mType;

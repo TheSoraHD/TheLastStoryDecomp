@@ -1,4 +1,5 @@
 #include "macros.h"
+#include "db/WeaponParam_unk.h"
 #include "db/ItemParam_unk.h"
 #include "gmk/ItemSlotAnime.h"
 #include "atn/Task.h"
@@ -818,7 +819,6 @@ void ItemSlotAnime::fn_8044F96C() {
 } // namespace gmk
 
 extern "C" void fn_80444CF8(wchar_t* text, int item, int count, int rare); // inferred: item name
-extern "C" int fn_804515A8(gmk::ItemSlotAnime* anime, wchar_t* text);      // inferred: text of the current step
 
 namespace gmk {
 
@@ -844,7 +844,7 @@ void ItemSlotAnime::fn_80450590() {
                 for (int i = 2; i > 0; i--) {
                     mTexts[i] = mTexts[i - 1];
                 }
-                fn_804515A8(this, text);
+                fn_804515A8(text);
                 mTexts[0] = text;
             } else {
                 wchar_t line[64];
@@ -866,7 +866,6 @@ class BattleTask;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;
 extern "C" HitInfo_unk* fn_80219E6C(int id);                                     // inferred: skill data
-extern "C" int fn_80206B9C(int code);                                            // inferred: weapon code
 extern "C" void fn_8003EA3C(DamageResult_unk* result, HitInfo_unk* data, CharaTask* attacker, CharaTask* owner,
                             unsigned int flags, const void* param, int arg, int arg2); // inferred: computes the damage
 extern "C" unsigned char lbl_807C6B90[]; // inferred: default parameters of fn_8003EA3C
@@ -1072,34 +1071,31 @@ extern "C" int fn_80450B84(int table, int item, int arg) {
 }
 
 extern "C" int fn_80206B68();                 // inferred: number of weapons
-extern "C" void* fn_80206B70(int index);      // inferred: weapon by index
-extern "C" int fn_80206BE4(void* weapon);     // inferred: item id of a weapon
 #include "db/EquipParam_unk.h"
-extern "C" int fn_8020EF80(EquipParamEntry_unk* entry); // inferred: item id of an equipment
 extern "C" int rand();
 
 // inferred: writes in `text` the name of the item drawn for the current step: from the treasure
 // table m28 (weighted by the rates, through the cache), else a random weapon, equipment or item of
 // the same kind as m20; 0 when there is no item
 // NONMATCHING: 97.4% - register allocation (same code as fn_80450B84 for the list of the table)
-extern "C" int fn_804515A8(gmk::ItemSlotAnime* anime, wchar_t* text) {
-    if (anime->m20 == 0 || text == 0) {
+int gmk::ItemSlotAnime::fn_804515A8(wchar_t* text) {
+    if (this->m20 == 0 || text == 0) {
         return 0;
     }
-    if (anime->m28 > 0) {
-        TreasureBox_unk* box = fn_8021E444(anime->m28);
+    if (this->m28 > 0) {
+        TreasureBox_unk* box = fn_8021E444(this->m28);
         if (box != 0) {
             ItemSlotList_unk list;
             gmk::ItemSlotTextCache* cache = lbl_8087F4FC;
             if (cache != 0) {
-                bool arg = !anime->mFlag24;
+                bool arg = !this->mFlag24;
                 int item;
-                if (anime->mFlag24) {
-                    item = anime->m20->mId;
+                if (this->mFlag24) {
+                    item = this->m20->mId;
                 } else {
                     item = 0;
                 }
-                int table = anime->m28;
+                int table = this->m28;
                 if (lbl_8087F430 != 0 && lbl_8087F430->GetCurrentMap() != 0) {
                     MapTask* map = lbl_8087F430->GetCurrentMap();
                     if (cache->mMapType != map->mType || cache->mMapId != map->mId ||
@@ -1190,40 +1186,40 @@ extern "C" int fn_804515A8(gmk::ItemSlotAnime* anime, wchar_t* text) {
                 int r = rand() % total;
                 for (ItemSlotDraw_unk* p = list.begin(); p != list.end(); p++) {
                     if (r < p->mWeight) {
-                        fn_80444CF8(text, p->mCode, p->mCount, anime->mFlag30);
+                        fn_80444CF8(text, p->mCode, p->mCount, this->mFlag30);
                         break;
                     }
                     r -= p->mWeight;
                 }
             } else {
-                int saved = anime->m28;
-                anime->m28 = 0;
-                fn_804515A8(anime, text);
-                anime->m28 = saved;
+                int saved = this->m28;
+                this->m28 = 0;
+                fn_804515A8(text);
+                this->m28 = saved;
             }
         }
-    } else if (fn_80206B9C(anime->m20->mId)) {
-        void* weapon = fn_80206B70(rand() % fn_80206B68());
-        if (!anime->mFlag30) {
+    } else if (fn_80206B9C(this->m20->mId)) {
+        WeaponParamEntry_unk* weapon = fn_80206B70(rand() % fn_80206B68());
+        if (!this->mFlag30) {
             rand();
         }
-        fn_80444CF8(text, fn_80206BE4(weapon), 1, anime->mFlag30);
-    } else if (fn_8020EF04(anime->m20->mId)) {
+        fn_80444CF8(text, weapon->fn_80206BE4(), 1, this->mFlag30);
+    } else if (fn_8020EF04(this->m20->mId)) {
         EquipParamEntry_unk* entry = fn_8020EE60(rand() % fn_8020EE58());
         if (entry->mKind == 2) {
             entry = fn_8020ED84(0, entry->mId);
         } else if (entry->mKind == 3) {
             entry = fn_8020ED84(1, entry->mId);
         }
-        fn_80444CF8(text, fn_8020EF80(entry), 1, 1);
-    } else if (anime->m20->mId == 10004) {
-        int count = MAX(anime->m24 * (rand() % 5 - 2), 1);
-        fn_80444CF8(text, anime->m20->mId, rand() % count, 1);
-    } else if (anime->m20->mId == 10009) {
-        fn_80444CF8(text, anime->m20->mId, anime->m24, 1);
+        fn_80444CF8(text, entry->fn_8020EF80(), 1, 1);
+    } else if (this->m20->mId == 10004) {
+        int count = MAX(this->m24 * (rand() % 5 - 2), 1);
+        fn_80444CF8(text, this->m20->mId, rand() % count, 1);
+    } else if (this->m20->mId == 10009) {
+        fn_80444CF8(text, this->m20->mId, this->m24, 1);
     } else {
         ItemParamEntry_unk* data = fn_802114E0(rand() % fn_802114D8());
-        fn_80444CF8(text, data->mId, rand() % (anime->m24 * 5), 1);
+        fn_80444CF8(text, data->mId, rand() % (this->m24 * 5), 1);
     }
     return 1;
 }

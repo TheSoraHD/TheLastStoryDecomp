@@ -73,7 +73,7 @@ extern "C" void fn_80046228() {
 }
 
 // inferred: error callback of the sound archive
-extern "C" void fn_80046398(int error) {
+extern "C" void fn_80046398(long error, DVDFileInfo*) {
     lbl_8087EE80 = 1;
     lbl_8087EE84 = error;
 }

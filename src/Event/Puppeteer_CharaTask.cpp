@@ -370,7 +370,7 @@ void Actor::fn_8000DB24(Sequence* seq, int kind, int id) {
     if (res != 0) {
         for (int i = 0; i < res->m30; i++) {
             unsigned int hash = fn_800DC6B4(res->m50[i]);
-            ColorF_unk color(fn_8000DD98(((Puppeteer<CharaTask>*)m1C)->GetTarget_unk()->GetModel_unk()->fn_800929C0(hash)));
+            ColorF_unk color((((Puppeteer<CharaTask>*)m1C)->GetTarget_unk()->GetModel_unk()->fn_800929C0(hash))->fn_8000DD98());
             m158.push_back(color);
             m170.push_back(color);
             int shown = ((Puppeteer<CharaTask>*)m1C)->GetTarget_unk()->GetModel_unk()->fn_80093E90(hash);
@@ -401,7 +401,7 @@ void Actor::fn_8000E474(Sequence* seq, int kind, int id) {
     if (res != 0) {
         for (int i = 0; i < res->m30; i++) {
             unsigned int hash = fn_800DC6B4(res->m50[i]);
-            ColorF_unk color(fn_8000DD98(((Puppeteer<CharaTask>*)m1C)->GetTarget_unk()->GetModel_unk()->fn_800929C0(hash)));
+            ColorF_unk color((((Puppeteer<CharaTask>*)m1C)->GetTarget_unk()->GetModel_unk()->fn_800929C0(hash))->fn_8000DD98());
             m158.push_back(color);
             m170.push_back(color);
             int shown = ((Puppeteer<CharaTask>*)m1C)->GetTarget_unk()->GetModel_unk()->fn_80093E90(hash);
@@ -472,7 +472,7 @@ void Actor::vf08() {
             for (int i = 0; i < res->m30; i++) {
                 unsigned int hash = fn_800DC6B4(res->m50[i]);
                 ColorF_unk color(
-                    fn_8000DD98(((Puppeteer<CharaTask>*)m1C)->GetTarget_unk()->GetModel_unk()->fn_800929C0(hash)));
+                    (((Puppeteer<CharaTask>*)m1C)->GetTarget_unk()->GetModel_unk()->fn_800929C0(hash))->fn_8000DD98());
                 m158.push_back(color);
                 m170.push_back(color);
                 int shown = ((Puppeteer<CharaTask>*)m1C)->GetTarget_unk()->GetModel_unk()->fn_80093E90(hash);
@@ -1420,7 +1420,7 @@ void Actor::fn_800125C8(int on) {
     }
 }
 
-void* Actor::fn_8001260C() {
+atn::ColliCapsule* Actor::fn_8001260C() {
     if (m20 == 7 || m20 == 1) {
         return &GetChara_unk()->mColli;
     }

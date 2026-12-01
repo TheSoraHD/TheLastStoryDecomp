@@ -1,4 +1,5 @@
 #include "chr/ControlMoveCursor.h"
+#include "atn/ColliManager_unk.h"
 #include "atn/RenderManager.h"
 #include "atn/Camera_unk.h"
 #include "atn/ColliBase.h"
@@ -43,8 +44,6 @@ extern "C" GameTask* lbl_8087F430;
 
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3& from, const atn::Vector3& to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
 atn::Vector3 fn_8017C9AC(CharaTask* chara); // inferred: position of the character's eyes
 
 namespace chr {
@@ -152,7 +151,7 @@ __declspec(noinline) void ControlMoveCursor::fn_801C3944(const CursorTarget_unk*
     atn::Vector3 dir = GetDir_unk(field->mCamera.m1F4);
     atn::Vector3 from = fn_8017C9AC(mChara);
     atn::ColliResult_unk res;
-    if (fn_8004ED34(lbl_8087EE98, &res, from, from + dir * dist, 4, mChara->GetColli_unk(), 0) != 0) {
+    if (lbl_8087EE98->fn_8004ED34(&res, from, from + dir * dist, 4, mChara->GetColli_unk(), 0) != 0) {
         m08 = res.m04;
     } else {
         m08 = from + dir * dist;
@@ -164,11 +163,11 @@ __declspec(noinline) void ControlMoveCursor::fn_801C3944(const CursorTarget_unk*
 
 int ControlMoveCursor::fn_801C3D1C() const {
     atn::Vector3 from(mChara->mPos);
-    void* colli = lbl_8087EE98;
+    ColliManager_unk* colli = lbl_8087EE98;
     atn::Vector3 to(mChara->mPos);
     from.y += 5.0f;
     to.y += 23.0f;
-    return fn_8004ED34(colli, 0, from, to, mChara->fn_80179D44() | 0x80000000, 0, 0) == 0;
+    return colli->fn_8004ED34(0, from, to, mChara->fn_80179D44() | 0x80000000, 0, 0) == 0;
 }
 
 } // namespace chr

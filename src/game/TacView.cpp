@@ -1,6 +1,8 @@
 // game/TacView.cpp (0x805A6D20-0x805AE26C): tactical view of the battle (TacView). Only some members
 // are reconstructed so far.
 #include "db/CharaIdTable_unk.h"
+#include "atn/D2A_Data.h"
+#include "db/BulletParam_unk.h"
 #include "game/TacView.h"
 #include "atn/D2A_Task.h"
 #include "atn/D2A_TaskApi_unk.h"
@@ -150,9 +152,7 @@ extern "C" Pad_unk* lbl_8087EF70; // inferred: pad input
 extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button pressed
 extern "C" int fn_800A55FC(void* pad, int port, int button); // inferred: button released
-extern "C" void fn_804A5E40(MenuCommonTask* menu, int type, const float* ofs, int id); // inferred: menu event
 extern "C" int fn_80219558(int id); // inferred: party member of a character id
-extern "C" int fn_8021A77C(HitInfo_unk* hit); // inferred: kind test of a skill
 // inferred: not written yet; they take the view as first argument (symbols without a C++ name)
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 
@@ -376,9 +376,9 @@ void TacView::vf10() {
             }
             float ofs = TacViewMenuOffset_unk();
             atn::Vector3 a(0.0f, -ofs, 0.0f);
-            fn_804A5E40(MenuCommonTask::sInstance, 10, &a.x, 0);
+            (MenuCommonTask::sInstance)->fn_804A5E40(10, a, 0);
             atn::Vector3 b(0.0f, -ofs, 0.0f);
-            fn_804A5E40(MenuCommonTask::sInstance, 11, &b.x, 0);
+            (MenuCommonTask::sInstance)->fn_804A5E40(11, b, 0);
         }
     } else if (mA78 == 1) {
         camera->fn_80390A88();
@@ -425,29 +425,29 @@ void TacView::vf10() {
         float ofs = TacViewMenuOffset_unk();
         if (m48.m04 == 0) {
             atn::Vector3 a(0.0f, -ofs, 0.0f);
-            fn_804A5E40(MenuCommonTask::sInstance, 9, &a.x, 0);
+            (MenuCommonTask::sInstance)->fn_804A5E40(9, a, 0);
         } else {
             HitInfo_unk* skill = m54.m4C >= 0 ? (HitInfo_unk*)m54.m54[m54.m4C] : 0;
             switch (fn_80219558(m48.m04->m50)) {
             case 0: {
                 atn::Vector3 a(0.0f, -ofs, 0.0f);
-                fn_804A5E40(MenuCommonTask::sInstance, 9, &a.x, 0);
+                (MenuCommonTask::sInstance)->fn_804A5E40(9, a, 0);
                 break;
             }
             case 2:
             case 3:
-                if (skill == 0 || fn_8021A77C(skill) != 0) {
+                if (skill == 0 || skill->fn_8021A77C() != 0) {
                     atn::Vector3 a(0.0f, -ofs, 0.0f);
-                    fn_804A5E40(MenuCommonTask::sInstance, 12, &a.x, 0);
+                    (MenuCommonTask::sInstance)->fn_804A5E40(12, a, 0);
                 } else {
                     atn::Vector3 a(0.0f, -ofs, 0.0f);
-                    fn_804A5E40(MenuCommonTask::sInstance, 13, &a.x, 0);
+                    (MenuCommonTask::sInstance)->fn_804A5E40(13, a, 0);
                 }
                 break;
             case 4:
             case 6: {
                 atn::Vector3 a(0.0f, -ofs, 0.0f);
-                fn_804A5E40(MenuCommonTask::sInstance, 12, &a.x, 0);
+                (MenuCommonTask::sInstance)->fn_804A5E40(12, a, 0);
                 break;
             }
             }
@@ -505,7 +505,7 @@ void TacView::vf10() {
                     break;
                 case 2:
                 case 3:
-                    if (skill == 0 || fn_8021A77C(skill) != 0) {
+                    if (skill == 0 || skill->fn_8021A77C() != 0) {
                         state.m00 = 10;
                     } else {
                         state.m00 = 1;
@@ -610,7 +610,6 @@ void TacView::vf10() {
 
 void TacView::vf14() {}
 
-extern "C" int fn_8021A888(HitInfo_unk* hit); // inferred: the skill is an attack magic
 extern "C" atn::Vector3 lbl_807C7030;          // inferred: zero vector
 // inferred: starts the aiming of the view (names invented). mB keeps the 0 of the constructor (the original
 // stores it with the constructor stores); only the areas of 0x179A-0x179C set it afterwards
@@ -645,7 +644,7 @@ void TacView::fn_805A96D4(CharaTask* chara, int dir) {
     if (skill != 0) {
         if (skill->m64 == 0) {
             m54.mChara = chara;
-        } else if (fn_8021A77C(skill) != 0 || fn_8021A888(skill) != 0) {
+        } else if (skill->fn_8021A77C() != 0 || skill->fn_8021A888() != 0) {
             m54.mChara = chara->mC58.mC4;
         } else {
             m54.mChara = chara;
@@ -788,7 +787,7 @@ void TacView::fn_805A96D4(CharaTask* chara, int dir) {
         }
     } else if (skill->mId == 0x4FBB || skill->mId == 0x1789) {
         TacViewSetAim_unk(this, 1, chara->mPos, skill->m58, 1);
-    } else if ((fn_8021A888(skill) != 0 || skill->mId == 0x1788 || skill->mId == 0x1791) && chara->mType != 2) {
+    } else if ((skill->fn_8021A888() != 0 || skill->mId == 0x1788 || skill->mId == 0x1791) && chara->mType != 2) {
         int count = 0;
         for (EnemyTask* e = EnemyManager::sInstance != 0 ? EnemyManager::sInstance->mHead : 0; e != 0;
              e = e->mNext) {
@@ -1205,20 +1204,11 @@ extern "C" inline CharaTask* fn_802A4094(CharaTask* chara) {
 extern "C" inline EnemyManager* fn_801A03E0() {
     return EnemyManager::sInstance;
 }
-extern "C" inline EnemyTask* fn_801A0408(EnemyManager* mgr) {
-    return mgr->mHead;
-}
 extern "C" inline EnemyTask* fn_801A03EC(EnemyTask* chara) {
     return chara->mNext;
 }
 // inferred: accessor of the control data (weak copy 0x800F530C, as in game/BattleTask.cpp)
-extern "C" inline CharaC58_unk* fn_800F530C(CharaTask* chara) {
-    return &chara->mC58;
-}
 // inferred: weak copy 0x805ABD6C (name invented)
-extern "C" inline int fn_805ABD6C(CharaTask* chara) {
-    return chara->mF94;
-}
 // inferred: adds a party member that is set up (weak copy 0x805AB1D8, name invented)
 extern "C" inline void fn_805AB1D8(atn::SimpleVector<CharaTask*>* list, CharaTask* chara) {
     if (chara != 0 && chara->mType != 0) {
@@ -1271,11 +1261,11 @@ void TacView::fn_805AB828(int mode) {
             if (chara->GetStatus_unk()->IsState_unk(0x100) || chara->GetStatus_unk()->IsState_unk(0x10000)) {
                 continue;
             }
-            if (chara->GetStatus_unk()->IsState_unk(0x40) && !fn_805ABD6C(chara)) {
+            if (chara->GetStatus_unk()->IsState_unk(0x40) && !chara->fn_805ABD6C()) {
                 continue;
             }
-            if (head != 0 && fn_800F530C(head)->mB4 > 0 && fn_800F530C(chara)->mB4 > 0 &&
-                fn_800F530C(head)->mB4 != fn_800F530C(chara)->mB4) {
+            if (head != 0 && head->fn_800F530C()->mB4 > 0 && chara->fn_800F530C()->mB4 > 0 &&
+                head->fn_800F530C()->mB4 != chara->fn_800F530C()->mB4) {
                 continue;
             }
             TacViewSlot_unk slot;
@@ -1283,9 +1273,9 @@ void TacView::fn_805AB828(int mode) {
             mSlots.push_back(slot);
         }
     } else if (mode == 1) {
-        for (EnemyTask* chara = fn_801A03E0() ? fn_801A0408(fn_801A03E0()) : 0; chara != 0;
+        for (EnemyTask* chara = fn_801A03E0() ? (fn_801A03E0())->fn_801A0408() : 0; chara != 0;
              chara = fn_801A03EC(chara)) {
-            if (chara->CanAct_unk() && !chara->GetFlag54C13_unk() && fn_800F530C(chara)->mC0 != 0 &&
+            if (chara->CanAct_unk() && !chara->GetFlag54C13_unk() && chara->fn_800F530C()->mC0 != 0 &&
                 static_cast<BattleCharaTask*>(chara)->GetM146C_unk() != 0x29) {
                 TacViewSlot_unk slot;
                 slot.fn_805AB1B0(chara);
@@ -1535,23 +1525,19 @@ void TacView::fn_805ABE74() {
 
 // ---- fn_805AC758: windows of the character under the cursor ----
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-extern "C" void fn_801FECE0(atn::D2A_Layout_unk* layout, unsigned int hash, float value);
-extern "C" void fn_801FED24(atn::D2A_Layout_unk* layout, unsigned int hash, int index, float value);
-extern "C" void fn_801FEE08(atn::D2A_Layout_unk* layout, unsigned int hash, const wchar_t* text);
 // inferred: layout parameters by name (as the free helpers of game/GameUI.cpp; names invented)
 inline void SetLayoutValue_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
-    fn_801FECE0(layout, fn_800DC6B4(name), value);
+    layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
 inline void SetLayoutValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
-    fn_801FED24(layout, fn_800DC6B4(name), index, value);
+    layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
 inline void SetLayoutText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
-    fn_801FEE08(layout, fn_800DC6B4(name), text);
+    layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
 // inferred: rectangle of a pane of a d2anime task (as MP code reads it)
-extern "C" atn::D2A_DrawRect fn_801F4E8C(atn::D2A_Task* task, unsigned int hash);
 inline atn::D2A_DrawRect GetPaneRect_unk(atn::D2A_Task* task, const char* name) {
-    return fn_801F4E8C(task, fn_800DC6B4(name));
+    return task->fn_801F4E8C(fn_800DC6B4(name));
 }
 extern "C" void fn_804A4AEC(atn::D2A_Task* task, CharaIdEntry_unk* info, int cols, int rows); // inferred: name pane size
 extern "C" void fn_803DDD54(atn::D2A_TaskInstanceBase<32, 8>* inst, int job); // inferred: job icon (game/GameUI.cpp)

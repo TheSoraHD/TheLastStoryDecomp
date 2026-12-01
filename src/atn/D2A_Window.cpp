@@ -1,4 +1,5 @@
 #include "atn/D2A_Outline_unk.h"
+#include "atn/D2A_Manager.h"
 #include "atn/D2A_Window.h"
 #include "atn/D2A_Data.h"
 #include "atn/Color.h"
@@ -9,7 +10,6 @@ namespace atn {
 class D2A_Manager;
 }
 extern "C" atn::D2A_Manager* lbl_8087F138;
-extern "C" void* fn_801F1098(void* textures, int id, int index);
 
 namespace atn {
 
@@ -110,8 +110,8 @@ void D2A_Window::vf18() {
 
 void D2A_Window::fn_801FF8F0(int id, unsigned int color, float x, float y, float z, float w, float h,
                                     int arg) {
-    void* tex0 = fn_801F1098(lbl_8087F138, id, 0);
-    void* tex1 = fn_801F1098(lbl_8087F138, id, 1);
+    void* tex0 = lbl_8087F138->fn_801F1098(id, 0);
+    void* tex1 = lbl_8087F138->fn_801F1098(id, 1);
     atn::DrawHelper* renderer = lbl_8087EEB0;
     if (tex0 != 0 && tex1 != 0) {
         renderer->fn_80061E2C(x, y, z, w, h, color, tex0, tex1, arg, m138.x, m138.y, m130.x, m130.y);

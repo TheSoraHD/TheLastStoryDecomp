@@ -31,7 +31,6 @@ struct DamageColor_unk {
 };
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 
-extern "C" void fn_800D594C(atn::Texture_unk* tex, const char* path); // inferred: loads a texture and waits
 // inferred: 2D texture matrix (atn/TextureDraw_unk.cpp)
 extern "C" void fn_800D5C84(float m[3][4], float sx, float sy, float c, float s, float tx, float ty);
 
@@ -144,7 +143,7 @@ void PostFxDamage::vf10(RenderManager* view) {
     static int sLoaded;
     static Texture_unk sEdge;
     if (sLoaded == 0) {
-        fn_800D594C(&sEdge, "slime_edge.texture");
+        sEdge.fn_800D594C("slime_edge.texture");
         sLoaded = 1;
     }
     int fullW = lbl_8087EEE0->mWidth;

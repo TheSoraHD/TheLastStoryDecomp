@@ -352,7 +352,8 @@ void TextAnimation::fn_800DAA3C(int arg) {
 // NONMATCHING: 99.4% - operandos del mullw; el original llama al destructor de vector<float> por la copia
 // 0x8000D844, que symbols.txt llama Event::PathLengths_unk::~PathLengths_unk (Event/Puppeteer_CharaTask)
 // inferred: adds a text
-extern "C" void fn_800DAB68(TextAnimation* self, TextAnimEntry_unk* text) {
+void TextAnimation::fn_800DAB68(TextAnimEntry_unk* text) {
+    TextAnimation* self = this;
     int restart = 0;
     if (text->m40 != 0) {
         for (int i = 0; i < (int)self->m48.size(); i++) {

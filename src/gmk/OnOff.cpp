@@ -25,15 +25,7 @@ extern "C" atn::Matrix3x4 lbl_807C7060; // inferred: identity matrix
 
 #include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
-extern "C" void fn_8023A680(atn::EffectManager* mgr, atn::EffFile* res, int arg2, int arg3, atn::Model* model,
-                            const atn::Vector3* pos, const atn::Vector3* rot, int arg7, int arg8, int arg9,
-                            int arg10, float scale);
-extern "C" void fn_8023A02C(atn::EffectManager* mgr, void* owner, int arg2, int arg3);
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
-extern "C" void fn_80232B7C(void* owner, int arg);
+extern "C" void fn_80232B7C(const void* owner, int group);
 extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
@@ -115,7 +107,7 @@ inline void PlayEfp_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* 
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(mgr, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: plays an effect at a position (name invented)
@@ -126,7 +118,7 @@ inline void PlayEfpAt_unk(atn::EffectManager* mgr, atn::EfpFile* efp, const atn:
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(mgr, efp, 0, 0, pos, rot, color, -1, -1, 1, scale);
+    mgr->fn_8023A8B4(efp, 0, 0, pos, rot, color, -1, -1, 1, scale);
 }
 
 namespace gmk {
@@ -456,7 +448,7 @@ int OnOff::vf40(GimmickMsg_unk* msg) {
     case 3:
         fn_803F8F30(0);
         fn_80232B7C(0, 0);
-        fn_8023A680(lbl_8087F3C0, &mEff, -1, 0, 0, &m6C, &m78, 0, 0, -1, 1, 1.0f);
+        lbl_8087F3C0->fn_8023A680(&mEff, -1, 0, 0, &m6C, &m78, 0, 0, -1, 1, 1.0f);
         break;
     }
     return m54;
@@ -520,7 +512,7 @@ void OnOff::fn_803F8F30(int on) {
             }
         }
     }
-    fn_80239DAC(lbl_8087F3C0, this, 0, ((mFlags >> 2) & 1) ^ 1);
+    lbl_8087F3C0->fn_80239DAC(this, 0, ((mFlags >> 2) & 1) ^ 1);
     if (mOn != 0 || (mFlags & 0x100) == 0x100) {
         fn_80232B7C(this, 0);
         lbl_8087F3C0->mSystem.mLayer = 1;
@@ -528,7 +520,7 @@ void OnOff::fn_803F8F30(int on) {
             lbl_8087F3C0->mSystem.mLayer = 7;
         }
         atn::EffectManager* mgr = lbl_8087F3C0;
-        fn_8023A680(mgr, &mEff, -1, 5, (atn::Model*)&mMtx, 0, 0, 0, 0, -1, 1, 1.0f);
+        mgr->fn_8023A680(&mEff, -1, 5, (atn::Model*)&mMtx, 0, 0, 0, 0, -1, 1, 1.0f);
         CharaTask* player = lbl_8087F8A0 != 0 ? lbl_8087F8A0->mHead : 0;
         if ((mFlags & 0x10) == 0x10 && player != 0) {
             PlayEfp_unk(lbl_8087F3C0, &mEfp, player->GetModel_unk());
@@ -544,7 +536,7 @@ void OnOff::fn_803F8F30(int on) {
             PlayEfpAt_unk(lbl_8087F3C0, &mEfp, pos, rot, m90.x);
         }
         if ((mFlags & 0x40) == 0x40) {
-            fn_8023A02C(lbl_8087F3C0, this, 0, 8);
+            lbl_8087F3C0->fn_8023A02C(this, 0, 8);
         }
         lbl_8087F3C0->mSystem.mLayer = 0;
     }

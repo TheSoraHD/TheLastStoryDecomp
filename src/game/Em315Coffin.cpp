@@ -1,4 +1,6 @@
+#include "atn/RenderSetting_unk.h"
 #include "game/Em315Coffin.h"
+#include "atn/ColliManager_unk.h"
 #include "game/BattleTask.h"
 #include "atn/Csv.h"
 #include "atn/Material_unk.h"
@@ -23,8 +25,6 @@ extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" inline atn::EffectManager* fn_800F7FA0() {
     return lbl_8087F3C0;
 }
-extern "C" int fn_80239D58(atn::EffectManager* mgr, void* owner, int id); // inferred: the effect is playing
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
 extern "C" void fn_800874C8(void* group, const char* name, int* value, int arg3, int max, int step, void* func,
                             void* arg);
 
@@ -37,24 +37,16 @@ BattleTask* fn_8013A194();
 extern "C" float fn_80011220(float x); // inferred: fabs (weak copy of another helper)
 extern "C" int fn_80267B20(CharaTask* chara); // inferred: returns m55C
 extern "C" int fn_80267B28(CharaTask* chara); // inferred: returns m560
-extern "C" void* fn_802F0990(); // inferred: returns lbl_8087EFA8
-extern "C" float fn_802F0988(void* p); // inferred: returns +0x3A4
+extern "C" atn::RenderConfig* fn_802F0990(); // inferred: returns lbl_8087EFA8
 extern "C" atn::EffectManager* fn_800F7FA0(); // inferred: returns lbl_8087F3C0
 extern "C" void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int arg); // inferred: fn_80232B7C(owner, arg)
-extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
-extern "C" void fn_8023A680(atn::EffectManager* mgr, atn::EffFile* res, int arg2, int arg3, Mtx* mtx, int arg5,
-                            int arg6, int arg7, int arg8, int arg9, int arg10, float scale);
 extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 extern "C" void fn_80276AE4(atn::EffectManager* mgr, atn::EfpFile* efp, void* model, const atn::Vector3* pos,
                             const atn::Vector3* rot, int a, int b, int c, float scale);
-void* fn_801404F8();
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
+ColliManager_unk* fn_801404F8();
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
 
@@ -452,13 +444,7 @@ inline atn::Matrix3x4& CoffinRotZYX_unk(atn::Matrix3x4& m, const atn::Vector3& r
 }
 
 // inferred: the segment and radius of the capsule as a capsule shape (weak copy 0x80315644, as in gmk/Cannonball.cpp)
-extern "C" inline atn::ColliCapsuleShape_unk* fn_80315644(atn::ColliCapsule* colli) {
-    return (atn::ColliCapsuleShape_unk*)&colli->m3C;
-}
 // inferred: sets the owner of the next effects (weak copy; name keeps the address)
-extern "C" inline void fn_8031564C(atn::EffectManager* mgr, int on) {
-    mgr->mSystem.m78 = on;
-}
 
 void Em315Coffin::vf108() {
     float speed = 0.0f;
@@ -548,7 +534,7 @@ void Em315Coffin::vf108() {
                 from.y += 1.0f;
                 atn::Vector3 to = from;
                 to.y -= 20.0f;
-                if (fn_8004ED34(fn_801404F8(), &result, &from, &to, 0x80000000, 0, 0)) {
+                if ((fn_801404F8())->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0)) {
                     m15F8.y = result.m04.y;
                 }
                 if (m15F8.y - mPos.y >= 35.0f) {
@@ -559,7 +545,7 @@ void Em315Coffin::vf108() {
                 m1604 = d.ToRotation_unk();
                 m1604.x -= 1.5707964f;
                 float rate2 = GetStatus_unk()->fn_8012DB04();
-                float k = fn_802F0988(fn_802F0990());
+                float k = (fn_802F0990())->fn_802F0988();
                 float step = k * rate2;
                 mPos.y += step;
                 mRot.y = m1604.y;
@@ -576,7 +562,7 @@ void Em315Coffin::vf108() {
                 }
                 if (frame >= 39.0f) {
                     HitInfo_unk* bullet;
-                    atn::ColliCapsuleShape_unk* capsule = fn_80315644(&mColli);
+                    atn::ColliCapsuleShape_unk* capsule = mColli.fn_80315644();
                     bullet = fn_80219E6C(m15D8.mId);
                     fn_8013A194()->fn_800FAB80(this, bullet, m14C8, &capsule->mStart, &lbl_807C7030, 0,
                                 30, -1, -1, 0.0f, 1.0f);
@@ -625,7 +611,7 @@ void Em315Coffin::vf108() {
                     m15E8.Reset_unk();
                     m15C8.Reset_unk();
                     fn_80315FE0();
-                    fn_80239DAC(fn_800F7FA0(), this, 0, 1);
+                    (fn_800F7FA0())->fn_80239DAC(this, 0, 1);
                 }
             } else if (frame >= mMotion.fn_80097D7C(0)) {
                 mFlag31 = 1;
@@ -657,10 +643,10 @@ void Em315Coffin::vf108() {
         case 2: {
             float frame = mMotion.GetMotionFrame(0);
             if (frame >= mMotion.fn_80097D7C(0)) {
-                fn_8031564C(fn_800F7FA0(), 1);
+                (fn_800F7FA0())->fn_8031564C(1);
                 fn_800F7FA8(fn_800F7FA0(), 0, 0);
                 fn_80276AE4(fn_800F7FA0(), &m1620, 0, &mPos, &mRot, -1, -1, 1, 3.0f);
-                fn_8031564C(fn_800F7FA0(), 0);
+                (fn_800F7FA0())->fn_8031564C(0);
                 fn_800C344C("SE_BTCOM_023", &mPos, 0, -1, 1.0f);
                 mFlag31 = 1;
             }
@@ -722,7 +708,7 @@ inline void CoffinEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     color.g = 1.0f;
     color.b = 1.0f;
     color.a = 1.0f;
-    fn_8023A8B4(fn_800F7FA0(), efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    (fn_800F7FA0())->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
 // inferred: matrix helpers of the ray (names invented)
@@ -752,8 +738,8 @@ inline void CoffinScaleLen_unk(atn::Matrix3x4* m, float len) {
 // inferred: the ray goes from the coffin to its drain target; the effect m1570 is a unit beam scaled by the
 // distance / 20
 void Em315Coffin::fn_80315964() {
-    if (fn_80239D58(lbl_8087F3C0, this, 0)) {
-        fn_80239DAC(lbl_8087F3C0, this, 0, 1);
+    if (lbl_8087F3C0->fn_80239D58(this, 0)) {
+        lbl_8087F3C0->fn_80239DAC(this, 0, 1);
     }
     atn::Vector3 from = mColli.m48;
     atn::Vector3 to = mC58.mC4->mColli.m48;
@@ -769,12 +755,12 @@ void Em315Coffin::fn_80315964() {
     atn::Vector3 rot = dir.ToRotation_unk();
     CoffinMulRot_unk(&m1588, rot);
     CoffinScaleLen_unk(&m1588, len);
-    fn_8023A680(lbl_8087F3C0, &m1570, -1, 5, &m1588.m, 0, 0, 0, 0, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A680(&m1570, -1, 5, &m1588.m, 0, 0, 0, 0, -1, 1, 1.0f);
 }
 
 void Em315Coffin::fn_80315FE0() {
-    if (fn_80239D58(lbl_8087F3C0, this, 0)) {
-        fn_80239DAC(lbl_8087F3C0, this, 0, 1);
+    if (lbl_8087F3C0->fn_80239D58(this, 0)) {
+        lbl_8087F3C0->fn_80239DAC(this, 0, 1);
     }
 }
 

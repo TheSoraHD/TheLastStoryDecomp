@@ -3,6 +3,7 @@
 // constructors of ControlLadder/ControlAlleyWay/ControlCrawling and the update functions (vf0C, vf14)
 // are still asm.
 #include "chr/ControlLadder.h"
+#include "atn/ColliManager_unk.h"
 #include "game/GameVoice.h"
 #include "game/CharaTask.h"
 #include "macros.h"
@@ -12,8 +13,6 @@
 
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7);
 
 struct Pad_unk;
 extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
@@ -185,7 +184,7 @@ int ControlLadder::vf0C() {
             atn::Vector3 to = pos + Front_unk(mChara) * 8.0f;
             from.y -= 5.0f;
             to.y -= 5.0f;
-            if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, 0x80000000, 0, 0)) {
+            if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0)) {
                 pos.x = result.m04.x;
                 pos.z = result.m04.z;
                 atn::Vector3 n(-result.m28.x, -result.m28.y, -result.m28.z);
@@ -388,12 +387,12 @@ ControlClimbDeck::ControlClimbDeck(Chara_unk* chara, const atn::Vector3& rot) : 
     to += front * 15.0f;
     atn::ColliResult_unk result;
     m18 = mChara->mPos + front * 10.0f;
-    if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, 0x80000000, 0, 0)) {
+    if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0)) {
         from = mChara->mPos;
         from.y = result.m04.y - 2.0f;
         to = from;
         to += front * 15.0f;
-        if (fn_8004ED34(lbl_8087EE98, &result, &from, &to, 0x80000000, 0, 0)) {
+        if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0)) {
             m18 = result.m04;
             m18.y += 2.0f;
             m18 += front * 4.0f;

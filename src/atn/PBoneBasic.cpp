@@ -1,4 +1,5 @@
 #include "atn/Csv.h"
+#include "atn/ModelPose_unk.h"
 #include "atn/PBone.h"
 #include "atn/Model_unk.h"
 #include "math/Vec.h"
@@ -208,7 +209,7 @@ void PBoneBasic::vf10() {
     SetTrans_unk(NodeMtxOf_unk(m64, m3C), rootPos + m14);
     ModelJoint_unk* joint = ((ModelData_unk*)m64->mLods[0].m08)->m48[m3C];
     ModelPose_unk pose(DataOf_unk(m64), MtxOf_unk(m64), 0, atn::ModelNodeCallback_unk(), 0, 0);
-    fn_8009ADA4(&pose, m3C, MotionOf_unk(m64), NodeMtxOf_unk(m64, joint->m1C), 0);
+    pose.fn_8009ADA4(m3C, MotionOf_unk(m64), NodeMtxOf_unk(m64, joint->m1C), 0);
     m08 = rootPos;
     m2C = lbl_807C7030;
 }

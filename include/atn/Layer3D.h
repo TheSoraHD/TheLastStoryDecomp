@@ -25,6 +25,8 @@ struct RenderNode_unk {
 // inlined constructors (see LayerPost3D::LayerPost3D at 0x800B66A4).
 class IRenderLayer {
 public:
+    void fn_804ABF00(int flags) { m0C = flags; } // inferred: weak copy 0x804ABF00
+    int fn_804ABEF8() { return m0C; } // inferred: weak copy 0x804ABEF8
     IRenderLayer(const char* name, int arg0C = -1, int arg10 = -1) : m04(1), mName(name), m0C(arg0C), m10(arg10) {}
     virtual ~IRenderLayer() {}
     virtual void vf0C(void* menu) { fn_80087994(menu, mName, &m04, 0, 0); } // 0x800B320C (weak)

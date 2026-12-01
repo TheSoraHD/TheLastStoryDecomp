@@ -244,8 +244,8 @@ void MapPartsLocatorSet::fn_8049B1F0() {
         return;
     }
     Loader_unk loader;
-    fn_804714A4(&loader);
-    fn_804714B0(&loader, mLoader.fn_80470580(), (void*)mLoader.fn_8047059C(), LoaderCallback_unk(), 0);
+    loader.fn_804714A4();
+    loader.fn_804714B0(mLoader.fn_80470580(), (void*)mLoader.fn_8047059C(), LoaderCallback_unk(), 0);
     MapLocatorTable_unk* file = &((MapLocatorFile_unk*)mLoader.fn_80470580())->mTable;
     std::string dir = fn_8006B0C8(std::string(mLoader.fn_80473F18()));
     if (mTexName.Equals_unk("") && strcmp(file->mTexture, "") != 0) {

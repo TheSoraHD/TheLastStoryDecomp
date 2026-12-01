@@ -1,4 +1,5 @@
 #include "atn/RenderSetting_unk.h"
+#include "atn/ColliManager_unk.h"
 #include "math/VecAssign_unk.h"
 #include "chr/ControlDropDown.h"
 #include "game/GameVoice.h"
@@ -23,8 +24,6 @@ extern "C" GameTask* lbl_8087F430;
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
 
 // inferred: random float in [0, 1] (name invented)
 inline float Rand01_unk() {
@@ -130,8 +129,8 @@ int ControlDropDown::vf0C() {
                 atn::Vector3 bottom;
                 top = bottom = mChara->mPos;
                 bottom.y -= 500.0f;
-                void* colli = lbl_8087EE98;
-                if (fn_8004ED34(colli, 0, &top, &bottom, mChara->fn_80179D44() | 0x80000000, 0, 0) == 0) {
+                ColliManager_unk* colli = lbl_8087EE98;
+                if (colli->fn_8004ED34(0, &top, &bottom, mChara->fn_80179D44() | 0x80000000, 0, 0) == 0) {
                     lost = 1;
                     for (int i = 0; i < 4; i++) {
                         Mtx m;
@@ -140,7 +139,7 @@ int ControlDropDown::vf0C() {
                         bottom = top = p;
                         bottom.y -= 500.0f;
                         colli = lbl_8087EE98;
-                        if (fn_8004ED34(colli, 0, &top, &bottom, mChara->fn_80179D44() | 0x80000000, 0, 0)) {
+                        if (colli->fn_8004ED34(0, &top, &bottom, mChara->fn_80179D44() | 0x80000000, 0, 0)) {
                             lost = 0;
                             break;
                         }
@@ -171,26 +170,22 @@ int ControlDropDown::vf0C() {
                         atn::ColliResult_unk result;
                         for (int i = 0; i < 4; i++) {
                             float t = 30.0f * (i + 1);
-                            if (fn_8004ED34(lbl_8087EE98, &result, &(mStart + up * t),
-                                            &(mStart + fwd * t - up * t * 2.0f), 0x80000000, 0, 0) &&
+                            if (lbl_8087EE98->fn_8004ED34(&result, &(mStart + up * t), &(mStart + fwd * t - up * t * 2.0f), 0x80000000, 0, 0) &&
                                 PSVECDotProduct(&result.m28, &up) >= 0.8660254f) {
                                 mChara->mPos = result.m10;
                                 break;
                             }
-                            if (fn_8004ED34(lbl_8087EE98, &result, &(mStart + up * t),
-                                            &(mStart - fwd * t - up * t * 2.0f), 0x80000000, 0, 0) &&
+                            if (lbl_8087EE98->fn_8004ED34(&result, &(mStart + up * t), &(mStart - fwd * t - up * t * 2.0f), 0x80000000, 0, 0) &&
                                 PSVECDotProduct(&result.m28, &up) >= 0.8660254f) {
                                 mChara->mPos = result.m10;
                                 break;
                             }
-                            if (fn_8004ED34(lbl_8087EE98, &result, &(mStart + up * t),
-                                            &(mStart + side * t - up * t * 2.0f), 0x80000000, 0, 0) &&
+                            if (lbl_8087EE98->fn_8004ED34(&result, &(mStart + up * t), &(mStart + side * t - up * t * 2.0f), 0x80000000, 0, 0) &&
                                 PSVECDotProduct(&result.m28, &up) >= 0.8660254f) {
                                 mChara->mPos = result.m10;
                                 break;
                             }
-                            if (fn_8004ED34(lbl_8087EE98, &result, &(mStart + up * t),
-                                            &(mStart - side * t - up * t * 2.0f), 0x80000000, 0, 0) &&
+                            if (lbl_8087EE98->fn_8004ED34(&result, &(mStart + up * t), &(mStart - side * t - up * t * 2.0f), 0x80000000, 0, 0) &&
                                 PSVECDotProduct(&result.m28, &up) >= 0.8660254f) {
                                 mChara->mPos = result.m10;
                                 break;

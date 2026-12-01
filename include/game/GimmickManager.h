@@ -16,6 +16,7 @@ class CharaTask;
 // (GimmickManager::instance_); gimmicks register themselves in its list
 class GimmickManager : public atn::Task {
 public:
+    GimmickCommon* fn_80279788() { return mHead; } // inferred: weak copy 0x80279788
     GimmickManager(atn::Task* parent); // 0x803EE024
     virtual ~GimmickManager();         // 0x803EE124
     virtual int vf0C();                // 0x803EE1F0

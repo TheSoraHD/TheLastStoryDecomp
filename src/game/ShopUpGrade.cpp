@@ -1,4 +1,7 @@
 #include "game/GameConfig_unk.h"
+#include "atn/D2A_Task.h"
+#include "atn/D2A_Data.h"
+#include "db/ItemParam_unk.h"
 #include "db/EquipParam_unk.h"
 #include "db/WeaponParam_unk.h"
 #include "atn/LoadManager.h"
@@ -27,9 +30,6 @@ extern "C" atn::SoundRef fn_80117228(int id); // inferred: plays a system sound 
 extern "C" void fn_804A39EC(ShopD2A_unk* anime, int arg1, int repeat, float frame, float speed);
 extern "C" void fn_804A3A68(ShopLayout_unk* layout, int arg1, int repeat, float frame, float speed);
 extern "C" GameTask* lbl_8087F430; // inferred: field
-extern "C" void fn_80212714(ItemParamEntry_unk* item); // inferred: frees an upgraded item
-extern "C" int fn_80206BE4(WeaponParamEntry_unk* weapon); // inferred: item code of a weapon
-extern "C" int fn_8020EF80(EquipParamEntry_unk* equip); // inferred: item code of a protector
 struct Pad_unk;
 extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
 extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
@@ -41,27 +41,18 @@ extern "C" PlayerManager* lbl_8087F8A0; // inferred: the party
 extern "C" int fn_80219544(int member); // inferred: character id of a party member
 class BattleTask;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" bool fn_802124B4(ItemParamEntry_unk* item, int level); // inferred: the item can be upgraded
-extern "C" int fn_80211940(ItemParamEntry_unk* item, int level);   // inferred: makes the upgraded item
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-extern "C" void fn_801FEE08(void* layout, unsigned int hash, const wchar_t* text); // inferred: sets a text
-extern "C" void fn_801FECE0(void* layout, unsigned int hash, float value);
-extern "C" void fn_801FED24(void* layout, unsigned int hash, int index, float value);
-extern "C" ShopPoint_unk fn_801F4E8C(atn::Task* layout, unsigned int hash);
-extern "C" void fn_801F4728(atn::Task* task, const char* name, const ShopPoint_unk* pos); // inferred: SetParam0
-extern "C" void fn_804A55FC(MenuCommonTask* menu, atn::Task* id, const char* name, const ShopPoint_unk* rect,
-                            int end);
-inline ShopPoint_unk GetPanePos_unk(atn::Task* layout, const char* name) {
-    return fn_801F4E8C(layout, fn_800DC6B4(name));
+inline ShopPoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* name) {
+    return layout->fn_801F4E8C(fn_800DC6B4(name));
 }
-inline void SetPaneText_unk(void* layout, const char* name, const wchar_t* text) {
-    fn_801FEE08(layout, fn_800DC6B4(name), text);
+inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
+    layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
-inline void SetPaneFloat_unk(void* layout, const char* name, float value) {
-    fn_801FECE0(layout, fn_800DC6B4(name), value);
+inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
+    layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
-inline void SetPaneValue_unk(void* layout, const char* name, int index, float value) {
-    fn_801FED24(layout, fn_800DC6B4(name), index, value);
+inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
+    layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
 extern "C" void fn_804A4CE4(atn::Task* task, int face, int a, int b); // inferred: sets the face of a member
 // inferred: texture rectangle (as MenuUV_unk in game/MenuCommonTask.cpp)
@@ -141,7 +132,7 @@ void ShopUpGrade::fn_8058AABC() {
                 }
             }
             if (!worn) {
-                fn_80212714(fn_80211480(item->mCode));
+                (fn_80211480(item->mCode))->fn_80212714();
                 item->mCode = -1;
             }
         }
@@ -455,7 +446,7 @@ void ShopUpGrade::vf20(int result) {
             } else {
                 if (code == 0) {
                     fn_8058AABC();
-                    code = fn_80211940(item, 1);
+                    code = item->fn_80211940(1);
                 }
                 if (fn_8020EF04(code)) {
                     EquipParamEntry_unk* param = fn_8020EFEC(code);
@@ -502,7 +493,7 @@ void ShopUpGrade::vf20(int result) {
                         }
                         Inventory::instance_->fn_8044D060(pair->mKind, id, index, chara);
                     }
-                    if (param->mKind == 0 && fn_8020EF4C(param)) {
+                    if (param->mKind == 0 && param->fn_8020EF4C()) {
                         EquipParamEntry_unk* a = fn_8020ED84(1, param->mId);
                         EquipParamEntry_unk* b = fn_8020ED84(3, param->mId);
                         {
@@ -783,7 +774,7 @@ void ShopUpGrade::fn_8058D16C() {
         int line = mCursors[mTab] - mTops[mTab];
         sprintf(name, "list_cursor%d", line + 1);
         ShopPoint_unk pos = GetPanePos_unk(mListBase, name);
-        fn_804A55FC(MenuCommonTask::sInstance, mList[line], 0, &pos, 0);
+        (MenuCommonTask::sInstance)->fn_804A55FC(mList[line], 0, &pos, 0);
     }
     mSort->mFlags &= ~4;
     ShopPoint_unk pos;
@@ -791,7 +782,7 @@ void ShopUpGrade::fn_8058D16C() {
     pos.y = 360.0f;
     pos.h = 1.0f;
     pos.w = 1.0f;
-    fn_801F4728(mSort, "basePos", &pos);
+    mSort->fn_801F4728("basePos", &pos);
     if (mTab == 1) {
         SetPaneText_unk(&mSort->mData.m10, "sortMainName", fn_80116FC0(0, 0x192));
         SetPaneText_unk(&mSort->mData.m10, "sortSubName", fn_80116FC0(0, 0x196));
@@ -879,7 +870,7 @@ int ShopUpGrade::fn_8058D7F8(ShopUpGradeEntry_unk* entry) {
         if ((Inventory::instance_)->fn_804444E8(0x143) < 1) {
             return 14;
         }
-        if (!fn_802124B4(item, 1)) {
+        if (!item->fn_802124B4(1)) {
             return 2;
         }
         if ((Inventory::instance_)->fn_80444564(item->mId + 1000000) >= 10) {
@@ -912,7 +903,7 @@ int ShopUpGrade::fn_8058D994(ShopUpGradeEntry_unk* entry, int give) {
             (Inventory::instance_)->fn_8044D6AC(entry->mPrice);
             if (give) {
                 fn_8058AABC();
-                int upgraded = fn_80211940(item, 1);
+                int upgraded = item->fn_80211940(1);
                 if (upgraded >= 0) {
                     Inventory::instance_->AddItem(upgraded, 1, 1, 0, 0, 1, 1);
                     code = upgraded;
@@ -1342,7 +1333,7 @@ void ShopUpGrade::fn_8058DB10() {
                     param = fn_80206B14(1, equip->mWeapons[j].mId);
                 }
                 if (param != 0 && param->mF0 == kind) {
-                    fn_805969D4(fn_80206BE4(param), members[i], j, 1);
+                    fn_805969D4(param->fn_80206BE4(), members[i], j, 1);
                 }
             }
         }
@@ -1364,7 +1355,7 @@ void ShopUpGrade::fn_8058DB10() {
             for (int j = 0; j < 2; j++) {
                 EquipParamEntry_unk* param = fn_8020ED84(j, equip->mProtectors[j].mId);
                 if (param != 0 && IsTarget_unk(param)) {
-                    fn_805969D4(fn_8020EF80(param), members[i], j, 1);
+                    fn_805969D4(param->fn_8020EF80(), members[i], j, 1);
                 }
             }
         }
@@ -1587,7 +1578,7 @@ void ShopUpGrade::fn_80597554(ShopUpGradeEntry_unk* entry) {
         if (entry->mCanUpgrade != 0) {
             equip = fn_8020EFEC(next->mId);
             weapon = fn_80206C50(next->mId);
-            if (equip != 0 && fn_8020EF4C(equip)) {
+            if (equip != 0 && equip->fn_8020EF4C()) {
                 equip2 = fn_8020ED84(1, equip->mId);
             }
         }
@@ -1610,7 +1601,7 @@ void ShopUpGrade::fn_80597554(ShopUpGradeEntry_unk* entry) {
         }
         mItem.mId += 1000000;
         mItem.mName = fn_80211770(mItem.mId, -1);
-        if (equip != 0 && fn_8020EF4C(equip)) {
+        if (equip != 0 && equip->fn_8020EF4C()) {
             equip2 = fn_8020ED84(1, equip->mId);
         }
         stone = 1;
@@ -1686,7 +1677,7 @@ void ShopUpGrade::fn_80597554(ShopUpGradeEntry_unk* entry) {
         EquipParamEntry_unk* param = fn_8020EFEC(item->mId);
         base = (ShopParamHead_unk*)param;
         upgraded = (ShopParamHead_unk*)equip;
-        if (fn_8020EF4C(param)) {
+        if (param->fn_8020EF4C()) {
             base2 = (ShopParamHead_unk*)fn_8020ED84(1, param->mId);
             upgraded2 = (ShopParamHead_unk*)equip2;
         }

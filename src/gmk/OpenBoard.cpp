@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "atn/EffectManager.h"
 #include "gmk/OpenBoard.h"
 #include "atn/Csv.h"
 #include "atn/Memory.h"
@@ -25,11 +26,7 @@ class EffectManager;
 }
 #include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" int fn_80239D58(atn::EffectManager* mgr, void* owner, int id); // inferred: the effect is playing
-extern "C" void fn_80232B7C(void* owner, int arg);
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
+extern "C" void fn_80232B7C(const void* owner, int group);
 // inferred: plays an effect on a model (names invented)
 // inferred: plays an effect on a model (the vectors and the color are locals; names invented)
 inline void PlayEfp3_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
@@ -38,7 +35,7 @@ inline void PlayEfp3_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model*
     rot.Set_unk(0.0f, 0.0f, 0.0f);
     pos.Set_unk(0.0f, 0.0f, 0.0f);
     Color4f_unk color(1.0f, 1.0f, 1.0f, 1.0f);
-    fn_8023A8B4(mgr, efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 inline float BoardAbs_unk(float x) {
     return x < 0.0f ? -x : x;
@@ -150,7 +147,7 @@ void OpenBoard::vf10() {
     float frame = (1.0f - dist / mOpenDistance) * mModel.fn_80097D7C(0);
     float cur = mModel.mTracks[0].m08;
     if ((float)__fabs(frame - cur) > 0.01f && lbl_8087F3C0 != 0 &&
-        fn_80239D58(lbl_8087F3C0, this, 0) == 0 && mEfp.mResource != 0) {
+        lbl_8087F3C0->fn_80239D58(this, 0) == 0 && mEfp.mResource != 0) {
         fn_80232B7C(this, 0);
         PlayEfp3_unk(lbl_8087F3C0, &mEfp, &mModel);
     }

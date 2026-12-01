@@ -53,7 +53,7 @@ static const AttackLevel_unk sAttackLevel[6] = {
 // inferred: automatic attack setting of the player (name invented)
 static inline bool IsAutoAttack_unk(CharaTask* chara) {
     bool on = false;
-    if (chara->mType == 0 && SetConfig::sInstance->mAttackType != 0) {
+    if (chara->mType == 0 && SetConfig::sInstance->mControl.mAttackType != 0) {
         on = true;
     }
     if (chara->m50 == 0xAAE76 || chara->m50 == 0xAAE77) {
@@ -68,7 +68,7 @@ static inline bool IsAutoAttack_unk(CharaTask* chara) {
 
 // inferred: manual attack setting (name invented)
 static inline bool IsManualAttack_unk() {
-    return SetConfig::sInstance->mAttackType == 0;
+    return SetConfig::sInstance->mControl.mAttackType == 0;
 }
 
 // inferred: automatic attack unless the character holds a second weapon (name invented)
@@ -243,7 +243,7 @@ float ControlAttackBase::vf60() {
     if (((unsigned int)mChara->mStatus.m14 & 0x2000) == 0x2000) {
         rate *= lbl_8087F048->fn_8010CA34();
     }
-    if (SetConfig::sInstance->mAttackType != 0 && lbl_8087F610 != 0) {
+    if (SetConfig::sInstance->mControl.mAttackType != 0 && lbl_8087F610 != 0) {
         rate *= 0.85f;
     }
     return rate;
@@ -344,7 +344,7 @@ int ControlAttack::vf0C() {
         fn_800C344C(sSwingSe[rand() % 3], &chara->mPos, 0, -1, 1.0f);
     }
     float speed = 0.0f;
-    if (mChara->mType == 0 && SetConfig::sInstance->mAttackType != 0 &&
+    if (mChara->mType == 0 && SetConfig::sInstance->mControl.mAttackType != 0 &&
         (motion->mTracks[0].m00 == 0x162 || mChara->mMotion.mTracks[0].m00 == 0x163)) {
         if (motion->mTracks[0].m08 > 4.0f && motion->mTracks[0].m08 <= 16.0f) {
             speed = 1.0f;
@@ -478,7 +478,7 @@ int ControlAttackNext::vf0C() {
         fn_800C344C(sSwingSe[rand() % 3], &chara->mPos, 0, -1, 1.0f);
     }
     float speed = 0.0f;
-    if (mChara->mType == 0 && SetConfig::sInstance->mAttackType != 0 &&
+    if (mChara->mType == 0 && SetConfig::sInstance->mControl.mAttackType != 0 &&
         (motion->mTracks[0].m00 == 0x162 || mChara->mMotion.mTracks[0].m00 == 0x163)) {
         if (motion->mTracks[0].m08 > 4.0f && motion->mTracks[0].m08 <= 16.0f) {
             speed = 1.0f;

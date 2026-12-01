@@ -3,6 +3,8 @@
 // No vtable or RTTI; class name ErrorManager from the boost::bind type names (game/main.cpp). Instance at lbl_8087F420 (see game/GameSystem_unk.cpp).
 
 #include "atn/net/Manager.h"
+#include "MP/Manager2.h"
+#include "atn/D2A_Data.h"
 #include "atn/Font_unk.h"
 #include "atn/AudioDevice.h"
 #include "atn/GraphicsDevice.h"
@@ -30,9 +32,6 @@ extern "C" atn::Font_unk* lbl_8087EEC8;
 extern "C" void DVDSetAutoFatalMessaging(int enable);
 extern "C" int DVDGetDriveStatus();
 extern "C" atn::Task* lbl_8087F530; // inferred: root task
-extern "C" void fn_801FED24(void* layout, unsigned int id, int index, float value);
-extern "C" void fn_801FECE0(void* layout, unsigned int id, float value);
-extern "C" void fn_801FEE08(void* layout, unsigned int id, const wchar_t* text);
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 struct Pad_unk;
 extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
@@ -47,7 +46,6 @@ namespace MP {
 struct Manager2; // MP/Manager2.h
 }
 extern "C" MP::Manager2* lbl_8087F610;
-extern "C" void fn_804FB530(MP::Manager2* arena);
 extern "C" atn::net::Manager* lbl_8087F628;
 // inferred: sound, bgm, movie and field pauses
 #include "atn/VideoTHP.h"
@@ -297,14 +295,14 @@ static const char* const sMessages[6][31][4] = {
 #include "game/ErrorManager.h"
 
 // inferred: setters of the layout panes (as in atn/D2A_Task.cpp; names invented)
-inline void SetText_unk(void* layout, const char* name, const wchar_t* text) {
-    fn_801FEE08(layout, fn_800DC6B4(name), text);
+inline void SetText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
+    layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
-inline void SetParam_unk(void* layout, const char* name, int index, float value) {
-    fn_801FED24(layout, fn_800DC6B4(name), index, value);
+inline void SetParam_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
+    layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
-inline void SetRate_unk(void* layout, const char* name, float value) {
-    fn_801FECE0(layout, fn_800DC6B4(name), value);
+inline void SetRate_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
+    layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
 
 // inferred: panes of the message lines
@@ -515,7 +513,7 @@ void ErrorManager::fn_80363DBC() {
             fn_80364BE8();
         }
         if ((unsigned int)(mError - 1) <= 3 && lbl_8087F610 != 0) {
-            fn_804FB530(lbl_8087F610);
+            lbl_8087F610->fn_804FB530();
         }
     }
     if (m38 != 0 && !mWindow->IsFlag_unk(4) && mWindow->mFrame <= 0.0f) {
@@ -746,9 +744,9 @@ void ErrorManager::fn_8036503C() {
     }
     atn::D2A_DrawRect rect;
     if (mSelect == 0) {
-        rect = fn_801F4E8C(choice, fn_800DC6B4("cursor_point0"));
+        rect = choice->fn_801F4E8C(fn_800DC6B4("cursor_point0"));
     } else {
-        rect = fn_801F4E8C(choice, fn_800DC6B4("cursor_point1"));
+        rect = choice->fn_801F4E8C(fn_800DC6B4("cursor_point1"));
     }
     SetParam_unk(&mCursor->mData.m10, "cursor_pos", 0, rect.x);
     SetParam_unk(&mCursor->mData.m10, "cursor_pos", 1, rect.y);

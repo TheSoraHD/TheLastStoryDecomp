@@ -2,6 +2,7 @@
 // boost::bad_lexical_cast and the weak copies of std::bad_cast and the MSL string streams).
 // The former GameEventScript_cont/_cont2 and std/bad_cast/_what splits are merged here.
 #include "db/CharaIdTable_unk.h"
+#include "atn/ColliManager_unk.h"
 #include "atn/SoundManager.h"
 #include "atn/Memory.h"
 #include "atn/DrawHelper.h"
@@ -1171,8 +1172,6 @@ static inline int FlagValue_unk(int kind, int flag) {
 
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision manager
-extern "C" int fn_8004ED34(void* world, atn::ColliResult_unk* result, const atn::Vector3* from,
-                           const atn::Vector3* to, unsigned int mask, void* ignore, int arg); // inferred: ray test
 
 // inferred: the character can start a talk event (idle or walking without being busy, or the states 60-61
 // of the control 6; names invented)
@@ -1337,7 +1336,7 @@ static inline PlayerTask* LeaderSphere_unk(atn::Sphere& sphere) {
     if (leader->m55C == 6 && leader->m560 == 11) {
         atn::ColliResult_unk result;
         atn::Vector3 to = sphere.mCenter + atn::Vector3(0.0f, -100.0f, 0.0f);
-        if (fn_8004ED34(lbl_8087EE98, &result, &sphere.mCenter, &to, 0x80000000, 0, 0)) {
+        if (lbl_8087EE98->fn_8004ED34(&result, &sphere.mCenter, &to, 0x80000000, 0, 0)) {
             sphere.mCenter = result.m10 + atn::Vector3(0.0f, sphere.mRadius, 0.0f);
         }
     }
@@ -4482,9 +4481,6 @@ void GameEventScript::fn_803A49F4(ScriptResult_unk& result, const ScriptCmd_unk*
 extern "C" atn::EfpFile* fn_800EFBC4(int id); // inferred: battle effect of row `id` (game/BattleTask.cpp)
 extern "C" atn::EfpFile* fn_800EFC64(int id); // inferred: effect of a skill
 extern "C" atn::EfpFile* fn_800EFDA0(int id); // inferred: skill effect of row `id`
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const atn::Color& color, int arg7,
-                            int arg8, int arg9, float scale); // inferred: plays an effect
 
 // inferred: the member can be hit by a script skill (name invented)
 static inline bool IsTargetable_unk(CharaTask* chara) {
@@ -4544,27 +4540,22 @@ void GameEventScript::fn_803A4A7C(ScriptResult_unk& result, const ScriptCmd_unk*
                 CharaTask** members = team->mMembers;
                 for (int i = 0; i < team->mNumMembers; members++, i++) {
                     CharaTask* member = (CharaTask*)*members;
-                    fn_80232B7C((unsigned int)member, 9997);
+                    fn_80232B7C(member, 9997);
                     if (battleEfp != 0) {
-                        fn_8023A8B4(lbl_8087F3C0, battleEfp, member->GetModel_unk(), 0, atn::Vector3(0.0f, 0.0f, 0.0f),
-                                    atn::Vector3(0.0f, 0.0f, 0.0f), atn::Color(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1,
-                                    1.0f);
+                        lbl_8087F3C0->fn_8023A8B4(battleEfp, member->GetModel_unk(), 0, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(0.0f, 0.0f, 0.0f), EffectColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
                     }
                     if (skillEfp != 0) {
-                        fn_8023A8B4(lbl_8087F3C0, skillEfp, member->GetModel_unk(), 0, atn::Vector3(0.0f, 0.0f, 0.0f),
-                                    atn::Vector3(0.0f, 0.0f, 0.0f), atn::Color(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1,
-                                    1.0f);
+                        lbl_8087F3C0->fn_8023A8B4(skillEfp, member->GetModel_unk(), 0, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(0.0f, 0.0f, 0.0f), EffectColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
                     }
                     if (charaEfp != 0) {
                         float scale = member->vf90();
-                        fn_8023A8B4(lbl_8087F3C0, charaEfp, 0, 0, member->mPos, member->mRot,
-                                    atn::Color(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, scale);
+                        lbl_8087F3C0->fn_8023A8B4(charaEfp, 0, 0, member->mPos, member->mRot, EffectColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, scale);
                     }
                 }
             } else {
                 CharaTask** members = team->mMembers;
                 for (int i = 0; i < team->mNumMembers; members++, i++) {
-                    fn_80239DAC(lbl_8087F3C0, (unsigned int)*members, 9997, 1);
+                    lbl_8087F3C0->fn_80239DAC(*members, 9997, 1);
                 }
             }
         }
@@ -4573,11 +4564,10 @@ void GameEventScript::fn_803A4A7C(ScriptResult_unk& result, const ScriptCmd_unk*
         if (chara != 0) {
             atn::EfpFile* efp = fn_800EFBC4(args->m18);
             if (efp != 0) {
-                fn_80232B7C((unsigned int)chara, 999);
-                fn_8023A8B4(lbl_8087F3C0, efp, chara->GetModel_unk(), 0, atn::Vector3(0.0f, 0.0f, 0.0f),
-                            atn::Vector3(0.0f, 0.0f, 0.0f), atn::Color(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
+                fn_80232B7C(chara, 999);
+                lbl_8087F3C0->fn_8023A8B4(efp, chara->GetModel_unk(), 0, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(0.0f, 0.0f, 0.0f), EffectColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
             } else {
-                fn_80239DAC(lbl_8087F3C0, (unsigned int)chara, 999, 1);
+                lbl_8087F3C0->fn_80239DAC(chara, 999, 1);
             }
         }
     }
@@ -5634,7 +5624,7 @@ void GameEventScript::fn_803A8470(ScriptResult_unk& result, const ScriptCmd_unk*
                 if (((unsigned int)args->m20 & 1) == 1) {
                     atn::Vector3 base = gimmick->m6C + up;
                     atn::Vector3 ahead = gimmick->m6C + front * 12.0f + up;
-                    if (fn_8004ED34(lbl_8087EE98, &hit, &ahead, &base, 0x80000000, 0, 0)) {
+                    if (lbl_8087EE98->fn_8004ED34(&hit, &ahead, &base, 0x80000000, 0, 0)) {
                         pos = hit.m10 + front * dist;
                     }
                     pos.y = chara->mPos.y;
@@ -5645,7 +5635,7 @@ void GameEventScript::fn_803A8470(ScriptResult_unk& result, const ScriptCmd_unk*
                 atn::Vector3 height(0.0f, 12.0f, 0.0f);
                 atn::Vector3 top = pos + height;
                 atn::Vector3 bottom = pos - height * 2.0f;
-                if (fn_8004ED34(lbl_8087EE98, &hit, &top, &bottom, 0x80000000, 0, 0)) {
+                if (lbl_8087EE98->fn_8004ED34(&hit, &top, &bottom, 0x80000000, 0, 0)) {
                     pos = hit.m10;
                 }
                 float rot = gimmick->m78.y;
@@ -6198,7 +6188,7 @@ void GameEventScript::fn_803A9DBC(ScriptResult_unk& result, const ScriptCmd_unk*
                 atn::Vector3 base = gimmick->m6C + up;
                 atn::Vector3 ahead = gimmick->m6C + front * 20.0f + up;
                 // inferred: the ray goes from the point ahead back to the gimmick
-                if (fn_8004ED34(lbl_8087EE98, &hit, &ahead, &base, 0x80000000, 0, 0)) {
+                if (lbl_8087EE98->fn_8004ED34(&hit, &ahead, &base, 0x80000000, 0, 0)) {
                     pos = hit.m10 + front * offset;
                 }
                 pos.y = chara->mPos.y;
@@ -6569,8 +6559,6 @@ void GameEventScript::fn_803AB96C(int scope, unsigned int index, int old, int va
 
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision manager
-extern "C" int fn_8004ECC0(void* world, atn::Vector3* hit, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg); // inferred: ray test
 
 // inferred: nothing blocks the line from `from` to `to` (stopped `radius` before it; only farther than
 // 1.5 times the radius); used by Em206EggMonster and SpecialEnemyBase
@@ -6585,7 +6573,7 @@ extern "C" int fn_803ABE54(const atn::Vector3* from, const atn::Vector3* to, flo
         line[1] *= dist - radius;
         line[1] += line[0];
     }
-    if (dist > 1.5f * radius && fn_8004ECC0(lbl_8087EE98, 0, &line[0], &line[1], 0x80000010, 0, 0) == 0) {
+    if (dist > 1.5f * radius && lbl_8087EE98->fn_8004ECC0(0, &line[0], &line[1], 0x80000010, 0, 0) == 0) {
         return 1;
     }
     return 0;
@@ -6620,7 +6608,7 @@ __declspec(noinline) inline int GameEventScript::CountCharas_unk(atn::SimpleArra
                     atn::Vector3 target = chara->mColli.m48;
                     atn::Vector3 d = target - pos;
                     if (PSVECSquareMag(&d) < range * range) {
-                        if (fn_8004ECC0(lbl_8087EE98, 0, &pos, &target, 0x80000010, 0, 0) != 0 &&
+                        if (lbl_8087EE98->fn_8004ECC0(0, &pos, &target, 0x80000010, 0, 0) != 0 &&
                             (lbl_8087F430 == 0 || lbl_8087F430->fn_80370174(206) == 0)) {
                             continue;
                         }
@@ -6661,7 +6649,7 @@ __declspec(noinline) inline int GameEventScript::CountSpheres_unk(atn::SimpleArr
                     }
                     atn::Vector3 to = sphere.mPos - d * sphere.m14 * 1.2f;
                     atn::Vector3 from = pos + d * margin;
-                    if (fn_8004ECC0(lbl_8087EE98, 0, &from, &to, 0x80000010, 0, 0) != 0 &&
+                    if (lbl_8087EE98->fn_8004ECC0(0, &from, &to, 0x80000010, 0, 0) != 0 &&
                         (lbl_8087F430 == 0 || lbl_8087F430->fn_80370174(206) == 0)) {
                         continue;
                     }

@@ -1,4 +1,6 @@
 #include "atn/EffectManager.h"
+#include "atn/D2A_Data.h"
+#include "atn/ColliManager_unk.h"
 #include "atn/TextAnimation.h"
 #include "atn/AudioDevice.h"
 #include "Event/Section.h"
@@ -54,18 +56,12 @@ struct Camera;
 typedef atn::Camera Camera_unk;
 #include "Event/MessageLayoutPos_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80232B7C(Event::EventManager_unk* manager, Event::Action* arg); // inferred: owner of the next effects
-extern "C" void fn_8023A680(atn::EffectManager* mgr, void* efp, int a, int b, MtxPtr mtx, const atn::Vector3* pos,
-                            const atn::Vector3* rot, int c, int d, int e, int f, float scale); // inferred: plays an efp
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, void* data, atn::Model* model, void* node, const atn::Vector3* pos,
-                            const atn::Vector3* rot, const atn::Color4f_unk* color, int b, int c, int d, float scale);
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, Event::EventManager_unk* manager, void* owner, int stop); // inferred: stops
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects (the event manager; the group is the action)
 extern "C" unsigned int fn_800DC6B4(const char* str);
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 struct Pad_unk;
 extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
 extern "C" int fn_800A58D0(void* pad, int port); // inferred: classic controller connected
-extern "C" void fn_801FECE0(void* layout, unsigned int hash, float value); // inferred: sets a layout value
 extern "C" void fn_800CB5B4(atn::SoundRef* sound, float volume, int frames); // inferred: sets the volume
 // inferred: point light (index, position, radius, color)
 // inferred: spot light (position, direction, two angles, color)
@@ -74,8 +70,6 @@ extern "C" void fn_800CB5B4(atn::SoundRef* sound, float volume, int frames); // 
 extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;                                // inferred: collision world
-extern "C" int fn_8004ECC0(void* world, atn::Vector3* hit, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg); // inferred: ray test
 
 // inferred: preset color matrices of ActionColorMatrix (identity, mono, sepia, negative, brightness and
 // contrast)
@@ -251,18 +245,18 @@ int ActionEffectPlay::vf0C(Action* arg, int phase) {
         fn_800DC6B4("[weapon]");
         lbl_8087F3C0->mSystem.mLayer = 4;
         if (entry->m1C == 2) {
-            void* efp = entry->m18;
-            fn_80232B7C(manager, arg);
+            atn::EffFile* efp = static_cast<atn::EffFile*>(entry->m18);
+            fn_80232B7C(manager, (int)arg);
             if (mtx != 0) {
-                fn_8023A680(lbl_8087F3C0, efp, -1, 5, mtx, &pos, &angle, 0, follow != 0, -1, 1, scale);
+                lbl_8087F3C0->fn_8023A680(efp, -1, 5, mtx, &pos, &angle, 0, follow != 0, -1, 1, scale);
             } else {
-                fn_8023A680(lbl_8087F3C0, efp, -1, 0, 0, &world, &angle, 0, 0, -1, 1, scale);
+                lbl_8087F3C0->fn_8023A680(efp, -1, 0, 0, &world, &angle, 0, 0, -1, 1, scale);
             }
         } else {
-            void* data = entry->m18;
-            fn_80232B7C(manager, arg);
-            atn::Color4f_unk color(1.0f, 1.0f, 1.0f, 1.0f);
-            fn_8023A8B4(lbl_8087F3C0, data, model, 0, &pos, &angle, &color, -1, -1, 1, scale);
+            atn::EfpFile* data = static_cast<atn::EfpFile*>(entry->m18);
+            fn_80232B7C(manager, (int)arg);
+            EffectColor_unk color(1.0f, 1.0f, 1.0f, 1.0f);
+            lbl_8087F3C0->fn_8023A8B4(data, model, 0, pos, angle, color, -1, -1, 1, scale);
         }
         lbl_8087F3C0->mSystem.mLayer = 0;
         break;
@@ -286,7 +280,7 @@ int ActionEffectPlay::vf0C(Action* arg, int phase) {
         if ((arg->m14 - arg->m10 > 0 && keyed == 0) || (keyed != 0 && key == 1)) {
             int keep = arg->GetParam_unk(11)->m04.i;
             lbl_8087F3C0->mSystem.mLayer = 4;
-            fn_80239DAC(lbl_8087F3C0, manager, owner, keep == 0);
+            lbl_8087F3C0->fn_80239DAC(manager, (int)owner, keep == 0);
             lbl_8087F3C0->mSystem.mLayer = 0;
         }
         break;
@@ -306,7 +300,7 @@ int ActionEffectPlay::vf0C(Action* arg, int phase) {
 // inferred: sets the layout value called `name` (as atn::D2A_Task::SetLayoutValue_unk of game/GameUI.cpp,
 // with the layout taken first)
 inline void SetLayoutValue_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
-    fn_801FECE0(layout, fn_800DC6B4(name), value);
+    layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
 
 int ActionAnimationPlay::vf08(Action* arg) {
@@ -1401,12 +1395,12 @@ int ActionCameraChange::vf08(Action* arg) {
                     break;
                 }
                 EventCamera_unk* cam = &lbl_8087F540->mCameras[camera - 1];
-                void* ignore = 0;
+                atn::ColliCapsule* ignore = 0;
                 if (cam->m240.mActor != 0) {
                     ignore = cam->m240.mActor->fn_8001260C();
                 }
-                int a = fn_8004ECC0(lbl_8087EE98, &hit, &cam->mPos, &cam->mTarget, 0, ignore, 0);
-                int b = fn_8004ECC0(lbl_8087EE98, &hit, &cam->mTarget, &cam->mPos, 0, ignore, 0);
+                int a = lbl_8087EE98->fn_8004ECC0(&hit, &cam->mPos, &cam->mTarget, 0, ignore, 0);
+                int b = lbl_8087EE98->fn_8004ECC0(&hit, &cam->mTarget, &cam->mPos, 0, ignore, 0);
                 if (a == 0 && b == 0) {
                     selected = camera - 1;
                     break;

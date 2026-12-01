@@ -1,4 +1,6 @@
 #include "game/NewCampPartsItem.h"
+#include "atn/D2A_Task.h"
+#include "atn/D2A_Data.h"
 #include "game/NewCampTask.h"
 #include "atn/Memory.h"
 #include "atn/D3Anime.h"
@@ -24,17 +26,12 @@ extern "C" atn::SoundRef fn_80117228(int id);                // inferred: plays 
 extern "C" void fn_804A4494(int* cursor, int* top, int count, int page, int a, int b); // inferred: moves a list cursor
 extern "C" const wchar_t* fn_80116FC0(int a, int id);       // inferred: message text
 extern "C" GameConfig_unk* lbl_8087F0A8;
-extern "C" bool fn_8021175C(ItemParamEntry_unk* item); // inferred: the item has no count (key items)
 // inferred: creates a d2anime task (atn/D2A_Task.h declares it with the D2A_Task type; not included: its
 // D2A_Data.h gives a warning)
-extern "C" NewCampItemD2A_unk* fn_801F3FF8(atn::Task* parent, const char* path, int loop);
+extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop);
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" void fn_804A4930(atn::Task* task, int top, int count, int page); // inferred: scroll bar
-extern "C" NewCampPartsPoint_unk fn_801F4E8C(atn::Task* layout, unsigned int hash);
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-extern "C" void fn_801FEE08(void* layout, unsigned int hash, const wchar_t* text); // inferred: sets a text
-extern "C" void fn_801FECE0(void* layout, unsigned int hash, float value);
-extern "C" void fn_801F4728(atn::Task* task, const char* name, const NewCampPartsPoint_unk* rect); // inferred: sets a rect
 // inferred: functions of NewCampPartsBase (0x8050F93C-0x80512024) still called by their automatic names
 extern "C" void fn_805113E8(atn::D3Anime* anime, int a, int b, float c, float d);
 extern "C" void fn_805114D4(atn::D3AnimeInstance* anime, int a, int b, float c, float d);
@@ -60,22 +57,22 @@ static const char* const sBoard = "item_board";
 static atn::Vector3 sOffset(0.0f, 340.0f, 0.0f);
 
 
-inline NewCampItemD2A_unk* GetD2A_unk(atn::D3Anime* anime) {
-    return (NewCampItemD2A_unk*)anime->GetTask();
+inline atn::D2A_Task* GetD2A_unk(atn::D3Anime* anime) {
+    return anime->GetTask();
 }
-inline NewCampPartsPoint_unk GetPanePos_unk(atn::Task* layout, const char* name) {
-    return fn_801F4E8C(layout, fn_800DC6B4(name));
+inline NewCampPartsPoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* name) {
+    return layout->fn_801F4E8C(fn_800DC6B4(name));
 }
-inline void SetPaneText_unk(void* layout, const char* name, const wchar_t* text) {
-    fn_801FEE08(layout, fn_800DC6B4(name), text);
+inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
+    layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
 // inferred: sets the text of a pane of a task (the layout is taken inside)
-inline void SetTaskText_unk(NewCampItemD2A_unk* task, const char* name, const wchar_t* text) {
-    void* layout = task->mLayout;
-    fn_801FEE08(layout, fn_800DC6B4(name), text);
+inline void SetTaskText_unk(atn::D2A_Task* task, const char* name, const wchar_t* text) {
+    atn::D2A_Layout_unk* layout = &task->mData.m10;
+    layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
-inline void SetPaneFloat_unk(void* layout, const char* name, float value) {
-    fn_801FECE0(layout, fn_800DC6B4(name), value);
+inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
+    layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
 
 NewCampPartsItem* NewCampPartsItem::fn_805169F8(atn::Task* parent) {
@@ -163,9 +160,9 @@ void NewCampPartsItem::vf14() {
     NewCampPartsPoint_unk pos;
     pos.x = 0.0f;
     pos.y = 0.0f;
-    pos.m08 = 0.0f;
-    pos.m0C = 0.0f;
-    pos.m10 = 0.0f;
+    pos.w = 0.0f;
+    pos.h = 0.0f;
+    pos.z = 0.0f;
     NewCampPartsEntry_unk* cat = &m50[mE0 + 5];
     for (int i = 0; i < 7; i++) {
         int index = i + 5;
@@ -217,17 +214,17 @@ void NewCampPartsItem::vf14() {
             mSort->MeltTask();
             pos.x = 515.0f;
             pos.y = 360.0f;
-            pos.m0C = 1.0f;
-            pos.m08 = 1.0f;
-            fn_801F4728(mSort, "basePos", &pos);
+            pos.h = 1.0f;
+            pos.w = 1.0f;
+            mSort->fn_801F4728("basePos", &pos);
             SetTaskText_unk(mSort, "sortMainName", fn_80116FC0(0, 0x196));
             SetTaskText_unk(mSort, "sortSubName", fn_80116FC0(0, 0x197));
             if (mEC == 0) {
-                SetPaneFloat_unk(mSort->mLayout, "sortID", 1.0f);
-                SetPaneFloat_unk(mSort->mLayout, "sortSub", 0.0f);
+                SetPaneFloat_unk(&mSort->mData.m10, "sortID", 1.0f);
+                SetPaneFloat_unk(&mSort->mData.m10, "sortSub", 0.0f);
             } else if (mEC == 1) {
-                SetPaneFloat_unk(mSort->mLayout, "sortID", 0.0f);
-                SetPaneFloat_unk(mSort->mLayout, "sortSub", 1.0f);
+                SetPaneFloat_unk(&mSort->mData.m10, "sortID", 0.0f);
+                SetPaneFloat_unk(&mSort->mData.m10, "sortSub", 1.0f);
             }
         }
     }
@@ -276,14 +273,14 @@ void NewCampPartsItem::vf20() {
         NewCampPartsEntry_unk* entries = m50.mData;
         if (entries[index].mAnime->GetTask() != 0) {
             const wchar_t* text = fn_8011745C(i);
-            SetPaneText_unk(GetD2A_unk(entries[index].mAnime)->mLayout, "name", text);
+            SetPaneText_unk(&GetD2A_unk(entries[index].mAnime)->mData.m10, "name", text);
             GetD2A_unk(entries[index].mAnime)->mSpeed = 0.0f;
             GetD2A_unk(entries[index].mAnime)->mFrame = 10.0f;
         }
     }
     if (mNoItem->GetTask() != 0) {
         const wchar_t* text = fn_80116FC0(0, 0x2741);
-        SetPaneText_unk(GetD2A_unk(mNoItem)->mLayout, "message", text);
+        SetPaneText_unk(&GetD2A_unk(mNoItem)->mData.m10, "message", text);
     }
     fn_80517B3C();
     fn_8051B164();
@@ -542,7 +539,7 @@ void NewCampPartsItem::fn_8051B164() {
             if (item != 0) {
                 int icon;
                 if (entry->m08 != 0) {
-                    if (fn_8021175C(item)) {
+                    if (item->fn_8021175C()) {
                         task->SetText_unk("num", L"--");
                     } else {
                         task->SetNumber_unk("num", (Inventory::instance_)->fn_804444E8(item->mId), 0);
@@ -649,7 +646,7 @@ void NewCampPartsItem::fn_8051B544() {
 // inferred: sets a value of the layout of a task (the layout address is taken after the hash; as in
 // game/CosEditProtector.cpp)
 inline void SetTaskFloat_unk(void* task, const char* name, float value) {
-    fn_801FECE0(((NewCampItemD2A_unk*)task)->mLayout, fn_800DC6B4(name), value);
+    static_cast<atn::D2A_Task*>(task)->mData.m10.fn_801FECE0(fn_800DC6B4(name), value);
 }
 
 // NONMATCHING: 99% - only the offset of "frameOn" in @stringBase0 (strings of fn_80517B3C before it)

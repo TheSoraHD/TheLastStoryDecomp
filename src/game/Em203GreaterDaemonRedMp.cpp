@@ -1,4 +1,7 @@
+#include "game/EnemyManager.h"
 #include "atn/RenderSetting_unk.h"
+#include "atn/EffectManager.h"
+#include "atn/ColliManager_unk.h"
 #include "game/Em203GreaterDaemonRedMp.h"
 #include "game/GameTask.h"
 #include "game/GameScene.h"
@@ -67,12 +70,8 @@ namespace atn {
 class EffectManager;
 }
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
-extern "C" void fn_80232B7C(void* owner, int arg); // inferred: owner of the next effects
+extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
 // inferred: frame time and the motion blur parameters (lbl_8087EFA8, as in atn/PostFxMotionBlur.cpp)
 struct RedBlur_unk {
     int m00;
@@ -91,16 +90,11 @@ extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2
 extern "C" SkillEffectManager* lbl_8087F9E8;
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
 // inferred: weak copies of other files, called out of line
 extern "C" bool fn_800E0AB0(const IntVector_unk* v);
 extern "C" unsigned int fn_800E0AA8(const IntVector_unk* v);
 extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // inferred: dot product
 // inferred: bit 2 of the status flags (weak copy 0x8029597C); name invented
-extern "C" inline int fn_8029597C(CharaStatus* status) {
-    return (status->m0C >> 2) & 1;
-}
 
 // inferred: length in the xz plane (weak copy 0x801C3910, as in chr/ControlMoveCursor.cpp)
 extern "C" inline float fn_801C3910(const atn::Vector3& v) {
@@ -138,7 +132,7 @@ inline void Em203GreaterDaemonRedMp::ToIdle_unk() {
     m58C = 6;
     fn_8016E970(3);
     PlayMotion_unk(2, 1, 0, 1.5f);
-    fn_80239DAC(lbl_8087F3C0, this, -2, 1);
+    lbl_8087F3C0->fn_80239DAC(this, -2, 1);
 }
 
 // inferred: translation of a node matrix (name invented)
@@ -152,7 +146,7 @@ inline atn::Vector3 LerpV_unk(const atn::Vector3& a, const atn::Vector3& b, floa
 }
 
 // inferred: enemy manager (not inlined here)
-extern "C" CharaManager<EnemyTask>* fn_801A03E0();
+extern "C" EnemyManager* fn_801A03E0();
 
 // NONMATCHING: 99.8% - register swap of the second std::string temporary (known, as in Em203GreaterDaemonRed)
 Em203GreaterDaemonRedMp::Em203GreaterDaemonRedMp(atn::Task* parent, EnemyInfo_unk* info)
@@ -1194,7 +1188,7 @@ void Em203GreaterDaemonRedMp::fn_802A2070() {
                 color.g = 1.0f;
                 color.b = 1.0f;
                 color.a = 1.0f;
-                fn_8023A8B4(lbl_8087F3C0, &m1668, 0, 0, mPos, mRot, color, -1, -1, 1, 2.5f);
+                lbl_8087F3C0->fn_8023A8B4(&m1668, 0, 0, mPos, mRot, color, -1, -1, 1, 2.5f);
             } else {
                 m14D8 = 1;
                 PlayMotion_unk(0x1E2, 1, 0, 1.0f);
@@ -1468,7 +1462,6 @@ int Em203GreaterDaemonRedMp::fn_802A3D6C(HitInfo_unk* skill) {
 extern "C" CharaManager<PlayerTask>* fn_8000D9E8();
 extern "C" CharaTask* fn_802A36B0(CharaManager<PlayerTask>* mgr);
 extern "C" int fn_802A4168(CharaManager<EnemyTask>* manager);
-extern "C" EnemyTask* fn_801A0408(CharaManager<EnemyTask>* mgr); // inferred: first enemy
 extern "C" EnemyTask* fn_801A03EC(EnemyTask* enemy);            // inferred: next enemy
 BattleTask* fn_8013A194(); // inferred: bullet manager (lbl_8087F048)
 
@@ -1478,9 +1471,6 @@ extern "C" inline EnemyTask* fn_802A4094(EnemyTask* enemy) {
 }
 
 // inferred: whether the C25 battle-character flag is set.
-extern "C" inline unsigned int fn_802A409C(BattleCharaTask* chara) {
-    return chara->mFlagC25;
-}
 
 // inferred: random value between min and max (used by fn_802A3D80)
 extern "C" inline float fn_802A40A8(float min, float max) {
@@ -1527,8 +1517,8 @@ void Em203GreaterDaemonRedMp::fn_802A3D80(int single) {
                 targets.push_back(p);
             }
         }
-        for (EnemyTask* e = fn_801A0408(fn_801A03E0()); e != 0; e = fn_801A03EC(e)) {
-            if (e->CanAct_unk() && !e->fn_8016F3D0(this, 1) && fn_802A409C(e) != 0) {
+        for (EnemyTask* e = (fn_801A03E0())->fn_801A0408(); e != 0; e = fn_801A03EC(e)) {
+            if (e->CanAct_unk() && !e->fn_8016F3D0(this, 1) && e->fn_802A409C() != 0) {
                 targets.push_back(e);
             }
         }

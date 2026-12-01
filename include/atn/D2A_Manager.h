@@ -5,6 +5,8 @@
 #include "atn/Texture_unk.h"
 #include "atn/D2A_MessageTable_unk.h"
 
+struct D2A_IconRect_unk;
+
 namespace atn {
 
 class D2A_Task;
@@ -13,6 +15,8 @@ class ID2A_TaskInstance;
 // inferred from __vt__Q23atn11D2A_Manager (0x80782B10); allocated with 0x1B0 bytes; singleton lbl_8087F138
 class D2A_Manager : public Task {
 public:
+    atn::Texture_unk* fn_801F1098(int, int);
+    void fn_801F10E0(int, const D2A_IconRect_unk*, float);
     D2A_Manager(Task* parent);
     virtual ~D2A_Manager();
     virtual int vf0C();

@@ -1,4 +1,5 @@
 #include "game/NewCampPartsMapSelect.h"
+#include "atn/D2A_Data.h"
 #include "game/GameTask.h"
 #include "game/NewCampTask.h"
 #include "atn/Memory.h"
@@ -27,13 +28,12 @@
 extern "C" GameTask* lbl_8087F430; // inferred: the field
 
 extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes a task
-extern "C" void fn_801FECE0(void* layout, unsigned int hash, float value);
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 inline atn::D2A_Task* GetD2A_unk(atn::D3Anime* anime) {
     return (atn::D2A_Task*)anime->GetTask();
 }
-inline void SetPaneFloat_unk(void* layout, const char* name, float value) {
-    fn_801FECE0(layout, fn_800DC6B4(name), value);
+inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
+    layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
 // inferred: debug menu (atn/MindowsCommon.h; arguments in the order of game/NewCampPartsBase.cpp)
 extern "C" void* fn_8008937C(void* menu, const char* name);
@@ -52,17 +52,10 @@ extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 #include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
-extern "C" void fn_8023A680(atn::EffectManager* mgr, atn::EffFile* res, int arg2, int arg3, atn::Model* model,
-                            const atn::Vector3* pos, const atn::Vector3* rot, int arg7, int arg8, int arg9,
-                            int arg10, float scale);
-extern "C" void fn_80232B7C(void* owner, int arg);
+extern "C" void fn_80232B7C(const void* owner, int group);
 // inferred: plays an effect with the default color and scale (name invented)
 static inline void PlayEfp_unk(atn::EfpFile* efp, const atn::Vector3& pos, const atn::Vector3& rot) {
-    fn_8023A8B4(lbl_8087F3C0, efp, 0, 0, pos, rot, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, 0, 0, pos, rot, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
 }
 // inferred: takes a free mark of `entries` for the entry of `point` (names invented)
 inline void UseMark_unk(NewCampPartsEntry_unk* entries, NewCampPartsEntry_unk*& mark, MapSelectPoint_unk* point) {
@@ -169,7 +162,7 @@ static inline void SetTexture_unk(atn::D3Anime* anime, const char* pane, const c
     if (strncmp(name, "", 1) != 0) {
         char path[0x80];
         sprintf(path, "data/texture/%s.texture", name);
-        ((atn::D2A_Task*)anime->GetTask())->fn_801F4D80(pane, (int)path);
+        ((atn::D2A_Task*)anime->GetTask())->fn_801F4D80(pane, path);
     }
 }
 
@@ -418,13 +411,10 @@ class Font_unk;
 }
 extern "C" atn::Font_unk* lbl_8087EEC8;                                  // inferred: font used to measure the text
 extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, float f2, int a, int b); // inferred: width
-extern "C" void fn_801FEE08(void* layout, unsigned int hash, const wchar_t* text); // inferred: sets a text
-extern "C" void fn_801FED24(void* layout, unsigned int hash, int index, float value); // inferred: sets a vector item
 #include "db/MapIdTable_unk.h" // fn_8021771C: data of a map (mC8: the revisit level)
-extern "C" void fn_804A5E40(MenuCommonTask* menu, int type, atn::Vector3 ofs, int id);
 static wchar_t sNoName_unk[] = L"???"; // inferred: name of a point without text (lbl_80793590)
-inline void SetPaneItem_unk(void* layout, const char* name, int index, float value) {
-    fn_801FED24(layout, fn_800DC6B4(name), index, value);
+inline void SetPaneItem_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
+    layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
 
 // inferred: frame of the map: blinks the marks, raises the boards of the open points of the area under the cursor,
@@ -513,10 +503,10 @@ void NewCampPartsMapSelect::vf10() {
                         text = fn_802168BC(0x1F8);
                     }
                 }
-                fn_801FEE08(&((atn::D2A_Task*)name)->mData.m10, fn_800DC6B4("mapName01"), text);
+                (&((atn::D2A_Task*)name)->mData.m10)->fn_801FEE08(fn_800DC6B4("mapName01"), text);
                 m1900 = fn_8006EF48(lbl_8087EEC8, 16.0f, text, 0.0f, 1, 1);
             } else {
-                fn_801FEE08(&((atn::D2A_Task*)name)->mData.m10, fn_800DC6B4("mapName01"), sNoName_unk);
+                (&((atn::D2A_Task*)name)->mData.m10)->fn_801FEE08(fn_800DC6B4("mapName01"), sNoName_unk);
                 m1900 = 48.0f;
             }
             SetPaneFloat_unk(&((atn::D2A_Task*)name)->mData.m10, "msgLength", m1900);
@@ -555,9 +545,9 @@ void NewCampPartsMapSelect::vf10() {
     m18FC = MIN(1.0f, MAX(0.0f, m18FC));
     if (m1998 == 0) {
         if (mDC == 1) {
-            fn_804A5E40(MenuCommonTask::sInstance, 2, lbl_807C7030, 0);
+            (MenuCommonTask::sInstance)->fn_804A5E40(2, atn::Vector3(lbl_807C7030), 0);
         } else {
-            fn_804A5E40(MenuCommonTask::sInstance, 1, lbl_807C7030, 0);
+            (MenuCommonTask::sInstance)->fn_804A5E40(1, atn::Vector3(lbl_807C7030), 0);
         }
         ((atn::D2A_Task*)mUiCursor)->mSpeed = 1.0f;
         if (((atn::D2A_Task*)mUiCursor)->mFrame >= 5.0f) {
@@ -576,7 +566,6 @@ void NewCampPartsMapSelect::vf10() {
 static const MapSelectRouteEffect_unk sBackRanges_unk[6] = {
     {0, 400000, 999999}, {0, 0, 400000}, {0, 0, 999999}, {1, 203000, 999999}, {0, 501000, 999999}, {2, 408000, 999999},
 };
-extern "C" void fn_801FEEFC(void* layout, unsigned int hash, int value); // inferred: sets an item of a pane
 // inferred: offset of the camera of the camp (inline setters of NewCampTask; names invented)
 inline void SetCampPos_unk(NewCampTask* camp, atn::Vector3 pos) {
     camp->m12D4 = pos;
@@ -596,10 +585,10 @@ inline void MoveEntry_unk(NewCampPartsEntry_unk* entry, const atn::Vector3& ofs,
 }
 // inferred: sets a value of a pane of the d2anime of `anime` (names invented)
 inline void SetAnimeInt_unk(atn::D3Anime* anime, const char* name, int value) {
-    fn_801FEEFC(&GetD2A_unk(anime)->mData.m10, fn_800DC6B4(name), value);
+    GetD2A_unk(anime)->mData.m10.fn_801FEEFC(fn_800DC6B4(name), value);
 }
 inline void SetAnimeFloat_unk(atn::D3Anime* anime, const char* name, float value) {
-    fn_801FECE0(&GetD2A_unk(anime)->mData.m10, fn_800DC6B4(name), value);
+    GetD2A_unk(anime)->mData.m10.fn_801FECE0(fn_800DC6B4(name), value);
 }
 
 // inferred: draw of the map: hides the marks, then either the boards of the points while the routes are being
@@ -708,7 +697,7 @@ void NewCampPartsMapSelect::vf14() {
                 if (point->m18->mAnime != 0 && point->m18->mAnime->GetTask() != 0) {
                     mBattleBoard->MeltTask();
                     atn::D2A_Task* task = (atn::D2A_Task*)point->m18->mAnime->GetTask();
-                    atn::D2A_DrawRect p = fn_801F4E8C(task, fn_800DC6B4("new_point"));
+                    atn::D2A_DrawRect p = task->fn_801F4E8C(fn_800DC6B4("new_point"));
                     atn::Vector3 pos(p.x, p.y, 0.0f);
                     PSMTXMultVec(point->m18->mAnime->mMtx.m, &pos, &pos);
                     pos = atn::RenderManager::instance_->GetScreenPosition(pos);
@@ -842,7 +831,7 @@ void NewCampPartsMapSelect::vf24() {
     mD8 = 1;
     m19B4 = 0;
     fn_80521908(1);
-    fn_80239DAC(lbl_8087F3C0, this, 1, 0);
+    lbl_8087F3C0->fn_80239DAC(this, 1, 0);
     if (m1908 != 0) {
         fn_800D2338(m1908);
         m1908 = 0;
@@ -877,7 +866,7 @@ static inline void ClearTexture_unk(atn::D3Anime* anime, const char* pane, const
     if (strncmp(name, "", 1) != 0) {
         char path[0x80];
         sprintf(path, "data/texture/sys_white.texture");
-        ((atn::D2A_Task*)anime->GetTask())->fn_801F4D80(pane, (int)path);
+        ((atn::D2A_Task*)anime->GetTask())->fn_801F4D80(pane, path);
     }
 }
 
@@ -902,7 +891,7 @@ void NewCampPartsMapSelect::vf28() {
     ((NewCampTask*)m48)->fn_8053032C(lbl_807C7030, lbl_807C7030);
     m19B4 = 0;
     fn_80521908(1);
-    fn_80239DAC(lbl_8087F3C0, this, 1, 0);
+    lbl_8087F3C0->fn_80239DAC(this, 1, 0);
     {
         NewCampPartsEntry_unk* entries = mBattles;
         for (int i = 0; i < 32; i++) {
@@ -1044,7 +1033,7 @@ void NewCampPartsMapSelect::fn_8051FB7C(int state) {
         break;
     case 5:
         fn_80521908(0);
-        fn_80239DAC(lbl_8087F3C0, this, 1, 0);
+        lbl_8087F3C0->fn_80239DAC(this, 1, 0);
         break;
     case 0:
         fn_80521A00(m19A8);
@@ -1523,7 +1512,7 @@ static inline void RotAssign_unk(atn::Vector3& dst, const atn::Vector3& src) {
 }
 
 void NewCampPartsMapSelect::fn_80521A00(int dir) {
-    fn_80239DAC(lbl_8087F3C0, this, 1, 0);
+    lbl_8087F3C0->fn_80239DAC(this, 1, 0);
     int chapter = lbl_8087F430->m10D0;
     for (int i = 0; i < 5; i++) {
         if (sRouteEffects[i].mMin <= chapter && sRouteEffects[i].mMax > chapter && m19A8 == sRouteEffects[i].mArea) {
@@ -1535,7 +1524,7 @@ void NewCampPartsMapSelect::fn_80521A00(int dir) {
                 atn::Vector3 rot = m4828[i];
                 atn::Vector3 pos = GetModel_unk(point->m18->mModel)->mMtx.GetTrans_unk();
                 if (i == 4) {
-                    fn_8023A680(lbl_8087F3C0, &m47F4, -1, 0, 0, &pos, &rot, 0, 0, -1, 1, 2.5f);
+                    lbl_8087F3C0->fn_8023A680(&m47F4, -1, 0, 0, &pos, &rot, 0, 0, -1, 1, 2.5f);
                 } else {
                     PlayEfp_unk(&m47DC, pos, rot);
                     RotAssign_unk(rot, atn::Vector3(0.0f, 3.1415927f, 0.0f));

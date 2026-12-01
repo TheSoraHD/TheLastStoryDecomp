@@ -13,15 +13,7 @@ extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int arg); // infer
 
 #include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_8023A8B4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, void* node,
-                            const atn::Vector3& pos, const atn::Vector3& rot, const Color4f_unk& color, int arg7,
-                            int arg8, int arg9, float scale);
-extern "C" void fn_8023A680(atn::EffectManager* mgr, atn::EffFile* res, int arg2, int arg3, atn::Model* model,
-                            const atn::Vector3* pos, const atn::Vector3* rot, int arg7, int arg8, int arg9,
-                            int arg10, float scale);
-extern "C" void fn_8023A02C(atn::EffectManager* mgr, void* owner, int arg2, int arg3);
-extern "C" void fn_80239DAC(atn::EffectManager* mgr, void* owner, int id, int arg); // inferred: stops an effect
-extern "C" void fn_80232B7C(void* owner, int arg);
+extern "C" void fn_80232B7C(const void* owner, int group);
 extern "C" GameConfig_unk* lbl_8087F0A8;
 
 // inferred: copies a string unless it is the destination itself (name invented)
@@ -53,7 +45,7 @@ int PlayEffect::vf0C() {
 
 void PlayEffect::vf10() {
     if (m54 == 0) {
-        fn_80239DAC(lbl_8087F3C0, this, 0, 1);
+        lbl_8087F3C0->fn_80239DAC(this, 0, 1);
         fn_800CB5C8(&mSound, 10, 0);
         mOn = 0;
         Start();
@@ -149,7 +141,7 @@ int PlayEffect::vf40(GimmickMsg_unk* msg) {
 }
 
 void PlayEffect::fn_803F7198(int index) {
-    fn_80239DAC(lbl_8087F3C0, this, 0, 1);
+    lbl_8087F3C0->fn_80239DAC(this, 0, 1);
     fn_800CB5C8(&mSound, 10, 0);
     Effect_unk* effect = &mEffects[index];
     if (index == 0) {
@@ -158,9 +150,9 @@ void PlayEffect::fn_803F7198(int index) {
     fn_80232B7C(this, 0);
     if (effect->mRes.mResource != 0) {
         if (mModel != 0) {
-            fn_8023A680(lbl_8087F3C0, &effect->mRes, -1, 4, mModel, 0, 0, 0, 0, -1, 1, 1.0f);
+            lbl_8087F3C0->fn_8023A680(&effect->mRes, -1, 4, mModel, 0, 0, 0, 0, -1, 1, 1.0f);
         } else {
-            fn_8023A680(lbl_8087F3C0, &effect->mRes, -1, 0, 0, &m6C, &m78, 0, 0, -1, 1, 1.0f);
+            lbl_8087F3C0->fn_8023A680(&effect->mRes, -1, 0, 0, &m6C, &m78, 0, 0, -1, 1, 1.0f);
         }
     }
     atn::Model* model = mModel;
@@ -178,13 +170,12 @@ void PlayEffect::fn_803F7198(int index) {
         color.g = 1.0f;
         color.b = 1.0f;
         color.a = 1.0f;
-        fn_8023A8B4(lbl_8087F3C0, &effect->mEfp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+        lbl_8087F3C0->fn_8023A8B4(&effect->mEfp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
     } else {
-        fn_8023A8B4(lbl_8087F3C0, &effect->mEfp, 0, 0, m6C, m78, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1,
-                    1.0f);
+        lbl_8087F3C0->fn_8023A8B4(&effect->mEfp, 0, 0, m6C, m78, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
     }
     if ((mFlags & 1) == 1) {
-        fn_8023A02C(lbl_8087F3C0, this, 0, 8);
+        lbl_8087F3C0->fn_8023A02C(this, 0, 8);
     }
     if (index == 0) {
         lbl_8087F3C0->mSystem.mLayer = 0;

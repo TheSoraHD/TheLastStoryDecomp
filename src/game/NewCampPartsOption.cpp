@@ -1,4 +1,6 @@
 #include "game/NewCampPartsOption.h"
+#include "atn/D2A_Task.h"
+#include "atn/D2A_Data.h"
 #include "atn/Font_unk.h"
 #include "game/NewCampTask.h"
 #include "atn/Memory.h"
@@ -33,9 +35,6 @@ static_string<32, wchar_t, std::char_traits<wchar_t> >::operator=(const static_s
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" int wcsncmp(const wchar_t* a, const wchar_t* b, unsigned long n);
-extern "C" void fn_801FEE08(void* layout, unsigned int hash, const wchar_t* text); // inferred: sets a text
-extern "C" void fn_801FECE0(void* layout, unsigned int hash, float value);
-extern "C" void fn_801FEDBC(void* layout, unsigned int hash, int index, float value);
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 extern "C" const wchar_t* fn_80116FC0(int a, int id); // inferred: message text
 extern "C" const wchar_t* fn_80116EB8(const NewCampOptionText_unk* ref); // inferred: message text of a reference
@@ -63,8 +62,6 @@ inline atn::D2A_Task* GetD2A_unk(atn::D3Anime* anime) {
 inline NewCampOptionInst_unk* GetInst_unk(atn::D3AnimeInstance* anime) {
     return anime->GetTask();
 }
-extern "C" NewCampPartsPoint_unk fn_801F4E8C(atn::Task* layout, unsigned int hash);
-extern "C" void fn_801F4728(atn::Task* task, const char* name, const NewCampPartsPoint_unk* pos);
 // inferred: rectangle of a pane of an instance (D2A_TaskInstanceBase<32, 8>::GetRect_unk)
 extern "C" NewCampPartsPoint_unk fn_801F7068(atn::Task* task, const char* name);
 
@@ -75,9 +72,6 @@ extern "C" void fn_805115D0(atn::Task* anime, int a, int b, float c, float d);
 
 extern "C" GameTask* lbl_8087F430;
 
-extern "C" void fn_804A53D4(MenuCommonTask* menu, atn::Task* task, const char* name, const NewCampPartsPoint_unk* rect,
-                            int end);
-extern "C" void fn_804A5E40(MenuCommonTask* menu, int type, atn::Vector3 ofs, int id);
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 
 static const NewCampPartsFile_unk sFiles[7] = {
@@ -141,15 +135,15 @@ static const NewCampOptionDef_unk sPage3[3] = {
 static const NewCampOptionDef_unk* const sPages[6] = {sPage0, sPage1, sPage2, sPage3, sPage4, sPage5};
 static const NewCampOptionText_unk sSwapHelp[2] = {{0, 0xF4240}, {0, 0xF4257}};
 
-inline NewCampPartsPoint_unk GetPanePos_unk(atn::Task* layout, const char* name) {
-    return fn_801F4E8C(layout, fn_800DC6B4(name));
+inline NewCampPartsPoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* name) {
+    return layout->fn_801F4E8C(fn_800DC6B4(name));
 }
 // inferred: set a text/value of the pane `name` (names invented)
-inline void SetPaneText_unk(void* layout, const char* name, const wchar_t* text) {
-    fn_801FEE08(layout, fn_800DC6B4(name), text);
+inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
+    layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
-inline void SetPaneFloat_unk(void* layout, const char* name, float value) {
-    fn_801FECE0(layout, fn_800DC6B4(name), value);
+inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
+    layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
 
 inline void NewCampOptionPage_unk::Load_unk() {
@@ -511,7 +505,7 @@ void NewCampPartsOption::vf14() {
         if (GetD2A_unk(mDive[i]) != 0) {
             if (layout != 0) {
                 NewCampPartsPoint_unk pos = GetPanePos_unk(layout, "controller_point");
-                fn_801F4728(GetD2A_unk(mDive[i]), "base_pos", &pos);
+                (GetD2A_unk(mDive[i]))->fn_801F4728("base_pos", &pos);
             }
             if (classic == i) {
                 float v = 0.1f + mDiveAlpha[i];
@@ -520,13 +514,13 @@ void NewCampPartsOption::vf14() {
                 float v = mDiveAlpha[i] - 0.1f;
                 mDiveAlpha[i] = v > 0.0f ? v : 0.0f;
             }
-            fn_801FEDBC(&GetD2A_unk(mDive[i])->mData.m10, fn_800DC6B4("base_color"), 0, 255.0f * mDiveAlpha[i]);
+            GetD2A_unk(mDive[i])->mData.m10.fn_801FEDBC(fn_800DC6B4("base_color"), 0, 255.0f * mDiveAlpha[i]);
             SetPaneFloat_unk(&GetD2A_unk(mDive[i])->mData.m10, "onGuard", guard->mValue == 0 ? 0.0f : 1.0f);
         }
     }
     SetConfig* config = SetConfig::sInstance;
     atn::D2A_Task* page1 = GetD2A_unk(mPages[1].mAnime);
-    if (config->mAttackType == 1) {
+    if (config->mControl.mAttackType == 1) {
         SetPaneFloat_unk(&page1->mData.m10, "aDive", 0.0f);
         for (int i = 0; i < 2; i++) {
             if (GetD2A_unk(mDive[i]) != 0) {
@@ -544,23 +538,23 @@ void NewCampPartsOption::vf14() {
     if (fn_800A58D0(lbl_8087EF70, 0) != 0) {
         SetPaneText_unk(&page1->mData.m10, "dive_desc", fn_80116FC0(0, 0xF42A6));
         SetPaneText_unk(&page1->mData.m10, "dive_desc2", fn_80116FC0(0, 0xF42AA));
-    } else if (config->mInTacviewType == 1) {
+    } else if (config->mControl.mInTacviewType == 1) {
         SetPaneText_unk(&page1->mData.m10, "dive_desc", fn_80116FC0(0, 0xF42A4));
         SetPaneText_unk(&page1->mData.m10, "dive_desc2", fn_80116FC0(0, 0xF42A8));
     } else {
         SetPaneText_unk(&page1->mData.m10, "dive_desc", fn_80116FC0(0, 0xF42A5));
         SetPaneText_unk(&page1->mData.m10, "dive_desc2", fn_80116FC0(0, 0xF42A9));
     }
-    mPages[1].mItems[0].mShow = SetConfig::sInstance->mAttackType != 1;
+    mPages[1].mItems[0].mShow = SetConfig::sInstance->mControl.mAttackType != 1;
     mPages[2].mItems[4].mEnabled = fn_800A58D0(lbl_8087EF70, 0);
     m138->mVisible = 0;
     if (show && GetModelRes_unk(m50[3].mModel) != 0 && m50[3].GetInstance_unk() != 0) {
         NewCampPartsPoint_unk pos;
         pos.x = 0.0f;
         pos.y = 0.0f;
-        pos.m08 = 0.0f;
-        pos.m0C = 0.0f;
-        pos.m10 = 0.0f;
+        pos.w = 0.0f;
+        pos.h = 0.0f;
+        pos.z = 0.0f;
         char name[0x40];
         sprintf(name, "cursor_point");
         pos = GetPanePos_unk(GetD2A_unk(mPages[mE8].mAnime), name);
@@ -574,24 +568,24 @@ void NewCampPartsOption::vf14() {
                 NewCampPartsPoint_unk p = GetPanePos_unk(m178, name);
                 pos.x = 151.0f + p.x;
                 pos.y = p.y - 6.0f;
-                pos.m08 = 2.1f;
-                pos.m0C = 0.2f;
-                pos.m10 = 0.0f;
-                fn_804A53D4(MenuCommonTask::sInstance, m178, 0, &pos, 0);
+                pos.w = 2.1f;
+                pos.h = 0.2f;
+                pos.z = 0.0f;
+                (MenuCommonTask::sInstance)->fn_804A53D4(m178, 0, &pos, 0);
             }
             break;
         case 1:
             if (m154 == 0) {
                 m138->mVisible = 1;
                 sprintf(name, "arrow_select%02d", mE4 + 1);
-                atn::Task* task;
+                atn::D2A_Task* task;
                 if (fn_800A58D0(lbl_8087EF70, 0) != 0) {
                     task = GetD2A_unk(mController[1]);
                 } else {
                     task = GetD2A_unk(mController[0]);
                 }
                 NewCampPartsPoint_unk p = GetPanePos_unk(task, name);
-                fn_801F4728(GetD2A_unk(m138), "basePoint", &p);
+                (GetD2A_unk(m138))->fn_801F4728("basePoint", &p);
             }
             break;
         default: {
@@ -626,9 +620,9 @@ void NewCampPartsOption::vf14() {
             case 11:
                 pos.x = 154.0f + p.x;
                 pos.y = p.y - 6.0f;
-                pos.m08 = 2.1f;
-                pos.m0C = 0.2f;
-                pos.m10 = 0.0f;
+                pos.w = 2.1f;
+                pos.h = 0.2f;
+                pos.z = 0.0f;
                 if (item->mEnabled == 0 || item->mShow == 0) {
                     fn_805119C8(GetInst_unk(item->mAnime), "dummy", &m50[3], pos, 0);
                 } else {
@@ -664,11 +658,11 @@ void NewCampPartsOption::vf14() {
         NewCampPartsPoint_unk pos;
         pos.x = 0.0f;
         pos.y = 0.0f;
-        pos.m08 = 0.0f;
-        pos.m0C = 0.0f;
-        pos.m10 = 0.0f;
+        pos.w = 0.0f;
+        pos.h = 0.0f;
+        pos.z = 0.0f;
         pos = GetPanePos_unk(m174, "null_0053(1)");
-        fn_801F4728(m178, "base_pos", &pos);
+        m178->fn_801F4728("base_pos", &pos);
         m178->mFrame = 0.0f;
         SetPaneFloat_unk(&m178->mData.m10, "point", m170 + 5);
         if (mD8 == 7) {
@@ -681,10 +675,10 @@ void NewCampPartsOption::vf14() {
     if (show) {
         switch (mD8) {
         case 0:
-            fn_804A5E40(MenuCommonTask::sInstance, 4, lbl_807C7030, 0);
-            fn_804A5E40(MenuCommonTask::sInstance, 3, lbl_807C7030, 0);
+            (MenuCommonTask::sInstance)->fn_804A5E40(4, atn::Vector3(lbl_807C7030), 0);
+            (MenuCommonTask::sInstance)->fn_804A5E40(3, atn::Vector3(lbl_807C7030), 0);
         default:
-            fn_804A5E40(MenuCommonTask::sInstance, 5, lbl_807C7030, 0);
+            (MenuCommonTask::sInstance)->fn_804A5E40(5, atn::Vector3(lbl_807C7030), 0);
             break;
         case 7:
         case 8:
@@ -885,7 +879,7 @@ void NewCampPartsOption::vf2C() {
         fn_80525F08();
         break;
     case 2:
-        if (SetConfig::sInstance->mAttackType == 1) {
+        if (SetConfig::sInstance->mControl.mAttackType == 1) {
             mE4 = 1;
             fn_80525A08(1, 1);
         } else {
@@ -953,10 +947,10 @@ void NewCampPartsOption::vf2C() {
 
 void NewCampPartsOption::fn_805251CC() {
     SetConfig* config = SetConfig::sInstance;
-    config->mAttackType = mPages[1].mItems[1].mValue;
-    config->mDiveType = mPages[1].mItems[0].mValue;
-    config->mGatheringType = mSwap[0];
-    config->mInTacviewType = mSwap[1];
+    config->mControl.mAttackType = mPages[1].mItems[1].mValue;
+    config->mControl.mDiveType = mPages[1].mItems[0].mValue;
+    config->mControl.mGatheringType = mSwap[0];
+    config->mControl.mInTacviewType = mSwap[1];
     config->mRollbackSpeed = 0.16f * mPages[2].mItems[0].mValue;
     if (mPages[2].mItems[4].mValue != 0) {
         config->m50 |= 1;
@@ -990,10 +984,10 @@ void NewCampPartsOption::fn_805251CC() {
     config->mDrawEnemyHP = mPages[4].mItems[1].mValue;
     config->mDrawEnemyPopup = mPages[4].mItems[2].mValue;
     config->mDrawFriendPopup = mPages[4].mItems[3].mValue;
-    config->mShowDialog = mPages[4].mItems[4].mValue;
-    config->mShowTutorial = mPages[4].mItems[5].mValue;
-    config->mEventSkipType = mPages[4].mItems[6].mValue;
-    config->mEventCameraControl = mPages[4].mItems[7].mValue;
+    config->mDialog.mShowDialog = mPages[4].mItems[4].mValue;
+    config->mDialog.mShowTutorial = mPages[4].mItems[5].mValue;
+    config->mDialog.mEventSkipType = mPages[4].mItems[6].mValue;
+    config->mDialog.mEventCameraControl = mPages[4].mItems[7].mValue;
     config->fn_8057F198(m170);
     config->fn_8057F154(mPages[5].mItems[3].mValue);
     config->mSound.mBgmVolume = 0.1f * mPages[5].mItems[0].mValue;
@@ -1004,10 +998,10 @@ void NewCampPartsOption::fn_805251CC() {
 // NONMATCHING: 98.35% - order in which the float constants are loaded into f1-f4
 void NewCampPartsOption::fn_80525498() {
     SetConfig* config = SetConfig::sInstance;
-    mPages[1].mItems[1].mValue = config->mAttackType;
-    mPages[1].mItems[0].mValue = config->mDiveType;
-    mSwap[0] = config->mGatheringType;
-    mSwap[1] = config->mInTacviewType;
+    mPages[1].mItems[1].mValue = config->mControl.mAttackType;
+    mPages[1].mItems[0].mValue = config->mControl.mDiveType;
+    mSwap[0] = config->mControl.mGatheringType;
+    mSwap[1] = config->mControl.mInTacviewType;
     mPages[2].mItems[0].mValue = 6.26f * config->mRollbackSpeed;
     mPages[2].mItems[3].mValue = (config->m50 >> 4) & 1;
     mPages[2].mItems[4].mValue = config->m50 & 1;
@@ -1021,10 +1015,10 @@ void NewCampPartsOption::fn_80525498() {
     mPages[4].mItems[1].mValue = config->mDrawEnemyHP != 0;
     mPages[4].mItems[2].mValue = config->mDrawEnemyPopup != 0;
     mPages[4].mItems[3].mValue = config->mDrawFriendPopup != 0;
-    mPages[4].mItems[4].mValue = config->mShowDialog != 0;
-    mPages[4].mItems[5].mValue = config->mShowTutorial != 0;
-    mPages[4].mItems[6].mValue = config->mEventSkipType;
-    mPages[4].mItems[7].mValue = config->mEventCameraControl != 0;
+    mPages[4].mItems[4].mValue = config->mDialog.mShowDialog != 0;
+    mPages[4].mItems[5].mValue = config->mDialog.mShowTutorial != 0;
+    mPages[4].mItems[6].mValue = config->mDialog.mEventSkipType;
+    mPages[4].mItems[7].mValue = config->mDialog.mEventCameraControl != 0;
     m170 = config->mA4;
     mPages[5].mItems[3].mValue = config->mSound.mSoundType;
     mPages[5].mItems[0].mValue = 10.0f * config->mSound.mBgmVolume;
@@ -1047,7 +1041,7 @@ void NewCampPartsOption::fn_805256C4(int mode, int last) {
         list = 1;
         break;
     case 2:
-        if (SetConfig::sInstance->mAttackType == 1) {
+        if (SetConfig::sInstance->mControl.mAttackType == 1) {
             m84 = 1;
             mE4 = 1;
         } else {

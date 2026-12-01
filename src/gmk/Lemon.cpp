@@ -19,11 +19,7 @@ extern "C" char lbl_807C88A0[0x40];     // inferred: name buffer
 extern "C" MapModelCache_unk* fn_8009F788(const char* name); // inferred: finds or loads a building model
 extern "C" GameConfig_unk* lbl_8087F0A8;
 #include "atn/ColliManager_unk.h"
-extern "C" int fn_8004ED34(void* colli, atn::ColliResult_unk* result, const atn::Vector3* from, const atn::Vector3* to,
-                           unsigned int mask, void* ignore, int arg7); // inferred: ray test
 // inferred: sphere test, returns the number of results
-extern "C" int fn_8004CCA0(void* colli, atn::ColliResult_unk* results, int max, const void* sphere, unsigned int mask,
-                           void* ignore, int arg7);
 // inferred: rotation matrix z * y * x (same as GimmickCommon.cpp)
 inline void __MakeRotation_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
     m.SetIdentity();
@@ -55,10 +51,6 @@ inline void __SetTrans_unk(atn::Matrix3x4& m, float x, float y, float z) {
     m.m[2][3] = z;
 }
 // inferred: sphere passed to the collision test
-struct LemonSphere_unk {
-    atn::Vector3 mPos;
-    float mRadius;
-};
 // inferred: segment from the base to the top of the object (unused)
 struct LemonSegment_unk {
     LemonSegment_unk() {}
@@ -208,11 +200,11 @@ void Lemon::fn_80415F6C() {
     mVel.y += -98.1f / (float)(lbl_8087F0A8->m030 * lbl_8087F0A8->m030);
     LemonSegment_unk seg(m6C, m6C + atn::Vector3(0.0f, mRadius, 0.0f));
     atn::ColliResult_unk res;
-    LemonSphere_unk sphere;
-    sphere.mPos = m6C;
-    sphere.mPos.y += mRadius;
+    atn::ColliSphereShape_unk sphere;
+    sphere.mCenter = m6C;
+    sphere.mCenter.y += mRadius;
     sphere.mRadius = mRadius;
-    if (fn_80416268(&res, &sphere.mPos, &mVel, mRadius) != 0) {
+    if (fn_80416268(&res, &sphere.mCenter, &mVel, mRadius) != 0) {
         atn::Vector3 newPos = res.m10 - atn::Vector3(0.0f, mRadius, 0.0f);
         atn::Vector3 d = newPos - (m6C + mVel);
         if (PSVECSquareMag(&d) > 0.0f) {
@@ -237,20 +229,20 @@ int Lemon::fn_80416268(atn::ColliResult_unk* out, const atn::Vector3* pos, const
     void* obj = 0;
     unsigned int flags = 0;
     atn::Vector3 v = *vel;
-    LemonSphere_unk sphere;
-    sphere.mPos = *pos;
+    atn::ColliSphereShape_unk sphere;
+    sphere.mCenter = *pos;
     sphere.mRadius = radius;
     if (PSVECSquareMag(&v) > 0.25f * (radius * radius)) {
         atn::ColliResult_unk res;
         atn::Vector3 to = *pos + v;
-        if (fn_8004ED34(lbl_8087EE98, &res, pos, &to, 0xE, 0, 0) != 0) {
+        if (lbl_8087EE98->fn_8004ED34(&res, pos, &to, 0xE, 0, 0) != 0) {
             v = (res.m04 - *pos) + res.m1C * radius * 0.5f;
         }
     }
     do {
-        atn::Vector3 prev = sphere.mPos;
-        sphere.mPos += v;
-        int n = fn_8004CCA0(lbl_8087EE98, results, 0x100, &sphere, 0xE, 0, 0);
+        atn::Vector3 prev = sphere.mCenter;
+        sphere.mCenter += v;
+        int n = lbl_8087EE98->fn_8004CCA0(results, 0x100, &sphere, 0xE, 0, 0);
         if (n == 0) {
             break;
         }
@@ -272,14 +264,14 @@ int Lemon::fn_80416268(atn::ColliResult_unk* out, const atn::Vector3* pos, const
         atn::ColliResult_unk* e = &results[best];
         hit = 1;
         count++;
-        v = sphere.mPos - e->m10;
-        sphere.mPos = e->m10 + e->m1C * 0.001f;
+        v = sphere.mCenter - e->m10;
+        sphere.mCenter = e->m10 + e->m1C * 0.001f;
         float dot = PSVECDotProduct(&v, &e->m1C);
         v -= e->m1C * dot;
     } while (count <= 1);
     if (out != 0) {
-        out->m10 = sphere.mPos;
-        out->m04 = sphere.mPos;
+        out->m10 = sphere.mCenter;
+        out->m04 = sphere.mCenter;
         out->m34 = obj;
         out->m3C = flags;
     }
