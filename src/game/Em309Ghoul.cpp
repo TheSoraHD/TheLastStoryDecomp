@@ -1702,9 +1702,6 @@ void Em309Ghoul::fn_80302F94() {
 }
 
 // inferred: the camera of the field and its shake (weak copies 0x80122550 and 0x8028CFB8)
-extern "C" inline GameCamera* fn_80122550(GameTask* field) {
-    return &field->mCamera;
-}
 // inferred: shakes the camera (as in game/Em203GreaterDaemon.cpp)
 extern "C" inline void fn_8028CFB8(GameCamera* input, int frames, float a, float b) {
     input->mShake.mLength = frames;
@@ -1790,7 +1787,7 @@ void Em309Ghoul::fn_803041C8() {
             }
             mPos.y = 16.0f;
             m14F0 = 1;
-            fn_8028CFB8(fn_80122550(fn_80121F00()), 1, 0.5f, 0.5f);
+            fn_8028CFB8(fn_80121F00()->fn_80122550(), 1, 0.5f, 0.5f);
         }
     } else if (m14F0 == 1) {
         int turned = 0;
@@ -1839,7 +1836,7 @@ void Em309Ghoul::fn_803041C8() {
             m15D8.Set_unk(0.0f, 0.0f, m16C4);
             m15D8.fn_80011410(fn_800109E0(rot));
             m15D8.y = 0.0f;
-            fn_8028CFB8(fn_80122550(fn_80121F00()), 1, 0.5f, 0.5f);
+            fn_8028CFB8(fn_80121F00()->fn_80122550(), 1, 0.5f, 0.5f);
         }
         atn::Vector3 pos = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("hips"))->GetTrans_unk();
         fn_8013A194()->fn_800FAB80(this, fn_80219E6C(0x64D), 1000, &pos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);

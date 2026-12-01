@@ -105,6 +105,7 @@ struct GameCameraTarget_unk {
 // Size inferred from the next member of GameTask (FinishCamera_unk at 0xD18). Member names invented.
 class GameCamera {
 public:
+    GameCameraParam_unk* fn_80122558() { return &m51C; } // inferred: weak copy 0x80122558 (field cursor)
     // inferred: weak copy 0x8026610C
     void fn_8026610C(const atn::Vector3& pos, float f, int keep) {
         mTarget.m01 = mTarget.m00;

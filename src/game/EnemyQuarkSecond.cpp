@@ -276,9 +276,6 @@ extern "C" inline int fn_80267B28(CharaTask* chara) {
     return chara->m560;
 }
 // inferred: input state of the field (as in game/EnemyJill.cpp); the rumble block at 0x900
-extern "C" inline GameCamera* fn_80122550(GameTask* field) {
-    return &field->mCamera;
-}
 // inferred: starts a rumble (weak copy 0x8028CFB8 of game/Em203GreaterDaemon.cpp: toggles bit 0)
 extern "C" inline void fn_8028CFB8(GameCamera* input, int frames, float a, float b) {
     input->mShake.mLength = frames;
@@ -357,7 +354,7 @@ void EnemyQuarkSecond::vf10() {
             mMotion.SetMotionSpeed(0, 0.5f);
             fn_8016E4C4(1);
             if (mMotion.GetMotionFrame(0) >= 54.0f && m14B4 == 0) {
-                fn_8028CFB8(fn_80122550(fn_80121F00()), 0x14, 0.0f, 10.0f);
+                fn_8028CFB8(fn_80121F00()->fn_80122550(), 0x14, 0.0f, 10.0f);
                 (*fn_80339F24(&m6A4, 0))->fn_80339F14(1);
                 m14B4++;
             }
@@ -1157,7 +1154,7 @@ void EnemyQuarkSecond::fn_8033D040() {
         GameTask* field = lbl_8087F430;
         if (mMotion.mTracks[0].m08 >= 49.0f) {
             m14B4++;
-            GameCamera* input = fn_80122550(field);
+            GameCamera* input = field->fn_80122550();
             input->mShake.mFrame = input->mShake.mFrame % 2;
             input->mShake.mLength = 10;
             input->mShake.mWidth = 7.0f;

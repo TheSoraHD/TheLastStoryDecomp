@@ -51,9 +51,6 @@ inline void SetCameraLookPos_unk(GameCamera& camera, const atn::Vector3& pos) {
     camera.mTarget.mPos = pos;
 }
 // inferred: input of the field (weak copy 0x80122550 of another file)
-extern "C" inline GameCamera* fn_80122550(GameTask* field) {
-    return &field->mCamera;
-}
 // inferred: starts a rumble (weak copy 0x8028CFB8, also called by Em309Ghoul and EnemyQuarkSecond)
 // inferred: the empty asserts (release build) only count for the inline budget: with them fn_8028CB38 goes over
 // it and calls every inline out of line, as the original (about 130-150 are needed; the original had
@@ -1197,7 +1194,7 @@ void Em203GreaterDaemon::fn_8028CB38() {
                     fn_8013A194()->fn_800FAB80(this, m14D0, m1550, &hit, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
                 }
             }
-            fn_8028CFB8(fn_80122550(fn_80121F00()), 1, 0.1f, 0.1f);
+            fn_8028CFB8(fn_80121F00()->fn_80122550(), 1, 0.1f, 0.1f);
         }
     }
 }

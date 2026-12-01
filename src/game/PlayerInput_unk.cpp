@@ -107,22 +107,6 @@ Input_unk::Input_unk() : m00(0), m04(0), m08(0), m0C(0.0f), m10(0), m4C(0) {
     memset(m14, 0, sizeof(m14));
 }
 
-// inferred: part of the field input (weak copies)
-struct FieldInput_unk;
-struct FieldCursor_unk {
-    float m00;
-    float m04;
-    float m08;
-    float m0C;
-};
-extern "C" inline FieldInput_unk* fn_80122550(GameTask* field) {
-    // inferred: GameTask::mCamera at its PC offset; with the Wii offset (0x6C) the cursor below was read from the
-    // middle of the task: a zero m00 gave a NaN direction and the leader could not move (run motions of NaN)
-    return (FieldInput_unk*)&field->mCamera;
-}
-extern "C" inline FieldCursor_unk* fn_80122558(FieldInput_unk* input) {
-    return (FieldCursor_unk*)&((GameCamera*)input)->m51C;
-}
 extern "C" inline float fn_80122560(float x) {
     double d = __fabs(x);
     return d;
@@ -157,10 +141,10 @@ void Input_unk::fn_80122330(int reset) {
     }
     float yaw = 0.0f;
     if (fn_80121F00()) {
-        FieldInput_unk* input = fn_80122550(fn_80121F00());
-        yaw = fn_80122558(input)->m0C / 5.0f;
+        GameCamera* input = fn_80121F00()->fn_80122550();
+        yaw = input->fn_80122558()->m0C / 5.0f;
         yaw *= 0.12566371f;
-        yaw *= 40.0f / fn_80122558(input)->m00;
+        yaw *= 40.0f / input->fn_80122558()->m00;
     }
     if (fn_801248DC(0) < 0.4f) {
         m0C = yaw + fn_8008B964()->fn_800F7258()->GetRot_unk()->y;

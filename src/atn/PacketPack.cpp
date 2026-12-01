@@ -588,9 +588,6 @@ extern "C" void fn_8026607C(void* mgr, void* efp, void* owner, int arg);
 extern "C" void fn_800F7FA8(void* mgr, void* owner, int id);
 extern "C" atn::RenderConfig* fn_802F0990();
 extern "C" atn::Task* fn_8036635C();
-extern "C" inline void* fn_80122550(void* field) {
-    return &((GameTask*)field)->mCamera; // inferred: GameTask::mCamera (as game/PlayerInput_unk.cpp)
-}
 extern "C" void* lbl_8087F8A0;
 extern "C" inline void* fn_8000D9E8() {
     return lbl_8087F8A0;
@@ -2058,7 +2055,7 @@ void MP::Manager2::vf10() {
                 }
             }
             if (mgr->mGame != 0) {
-                ((GameCamera*)fn_80122550(mgr->mGame))->fn_8037EF30(1, 1, -1.0f);
+                mgr->mGame->fn_80122550()->fn_8037EF30(1, 1, -1.0f);
             }
             if (GameBgm::GetInstance_unk() != 0) {
                 if (mgr->mMode != 2) {

@@ -200,9 +200,6 @@ extern "C" inline GameTask* fn_80121F00() {
 }
 // inferred: input state of the field (0x80122550) with a byte flag at 0x910 and a value at 0x834 (weak
 // copies 0x8026616C/0x80266174 of game/Em201ZanGurgFinal.cpp); names invented
-extern "C" inline GameCamera* fn_80122550(GameTask* field) {
-    return &field->mCamera;
-}
 extern "C" inline void fn_80266174(GameCamera* input, int value) {
     input->mTarget.m00 = 0;
     if (value != 0) {
@@ -270,7 +267,7 @@ void EnemyJill::vf10() {
             }
         }
         if (m58C != 9) {
-            GameCamera* input = fn_80122550(fn_80121F00());
+            GameCamera* input = fn_80121F00()->fn_80122550();
             if (m14CC != 0) {
                 input->fn_8026616C(0);
                 fn_8032EC94(input->fn_8032ECA0());

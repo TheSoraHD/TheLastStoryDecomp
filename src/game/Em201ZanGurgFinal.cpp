@@ -402,7 +402,6 @@ extern "C" inline void fn_80266174(GameCamera* input, int value) {
         input->mTarget.m04 = 0;
     }
 }
-extern "C" GameCamera* fn_80122550(GameTask* field);
 extern "C" PlayerManager* fn_8000D9E8();
 extern "C" atn::EffectManager* fn_800F7FA0(); // inferred: returns lbl_8087F3C0
 extern "C" void fn_800F7FA8(atn::EffectManager* mgr, void* owner, int arg);
@@ -769,7 +768,7 @@ void Em201ZanGurgFinal::vf10() {
     }
     fn_8014C540();
     fn_80145334();
-    GameCamera* input = fn_80122550(fn_80121F00());
+    GameCamera* input = fn_80121F00()->fn_80122550();
     fn_8000D9E8()->GetHead_unk();
     if (m163C == 0 && m1630 != 0 && m1644 != 0 && m1660 == 1 && m1668 < 0.7f) {
         if (m1640 == 0) {

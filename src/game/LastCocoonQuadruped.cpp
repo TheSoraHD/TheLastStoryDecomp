@@ -233,7 +233,6 @@ int LastCocoonQuadruped::vf0C() {
 
 extern "C" GameTask* fn_80121F00();
 // inferred: player input of the field (as in game/Em201ZanGurgFinal.cpp; weak copies with C names)
-extern "C" GameCamera* fn_80122550(GameTask* field);
 extern "C" float fn_80011220(float x); // inferred: fabs
 
 // NONMATCHING: 0% - the original is over the inlining budget (docs/inlining.md R3: Vector3 copies, operators,
@@ -330,7 +329,7 @@ void LastCocoonQuadruped::vf10() {
                 mLook.fn_80129978(m14B8->GetModel_unk(), "neck", lbl_807C7030, 0.3f);
             }
             MapTask* map = fn_80121F00()->GetCurrentMap();
-            GameCamera* input = fn_80122550(fn_80121F00());
+            GameCamera* input = fn_80121F00()->fn_80122550();
             if (m58C == 15 || m58C == 16) {
                 if (map->GetCamera_unk() != 2) {
                     map->fn_804A04AC(2, 30, -1, 0);

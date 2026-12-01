@@ -1402,7 +1402,6 @@ inline int GameCamera::GetMode_unk() const {
     return m7FC;
 }
 extern "C" GameTask* fn_80121F00();                               // inferred: returns lbl_8087F430
-extern "C" GameCamera* fn_80122550(GameTask* field);   // inferred: &field->mCamera
 
 extern "C" PPPlayer_unk* fn_804EB870(MP::Manager2* s); // inferred: local player
 extern "C" MP::Manager2* fn_800F7F90();                                 // inferred: returns lbl_8087F610
@@ -1639,7 +1638,7 @@ void GameUI::fn_803D2A6C() {
             eventShown = true;
         }
         CharaTask* leader = fn_8000DCF4(fn_8000D9E8());
-        GameCamera* input = fn_80122550(fn_80121F00());
+        GameCamera* input = fn_80121F00()->fn_80122550();
         if (resultShown) {
             fn_803E4100();
             for (unsigned int i = 0; i < m8D0.size(); i++) {
@@ -1744,7 +1743,7 @@ void GameUI::fn_803D2A6C() {
                         atn::Vector3 dir = *m85C[nearestIndex]->fn_8013C38C() - *from;
                         dir.Normalize_unk();
                         dir.fn_80139F60();
-                        float rot = fn_80122550(fn_80121F00())->GetCamera_unk()->GetRot_unk()->y - dir.y;
+                        float rot = fn_80121F00()->fn_80122550()->GetCamera_unk()->GetRot_unk()->y - dir.y;
                         rot = fn_802A7910(fn_802A7964(rot));
                         float cur = ((atn::D2A_Anim_unk<1>*)m870->GetTrack_unk("stickRot"))->GetValue_unk(0, 0);
                         rot = fn_800F8524(&cur, &rot, 0.25f);
@@ -2215,7 +2214,7 @@ void GameUI::fn_803D2A6C() {
                         atn::D3AnimeInstance* loop = 0;
                         GameUIMarker_unk* mk = &mC38[i];
                         float frame = 0.0f;
-                        atn::Vector3 dir = *fn_80122550(fn_80121F00())->GetCamera_unk()->GetPosition_unk() - mk->mPos;
+                        atn::Vector3 dir = *fn_80121F00()->fn_80122550()->GetCamera_unk()->GetPosition_unk() - mk->mPos;
                         float dist = dir.Length_unk();
                         dir.Normalize_unk();
                         if (dist < 7.0f) {
