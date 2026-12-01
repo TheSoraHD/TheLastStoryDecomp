@@ -262,6 +262,7 @@ extern "C" const char* const lbl_8074EF78[];
 extern "C" int lbl_8087D990; // inferred: last save slot (-1: none)
 
 #include "game/CampSaveLoad.h"
+#include "atn/Copy_unk.h"
 extern "C" PlayerManager* lbl_8087F8A0; // inferred: UI sound names (SE_UICOM_001...)
 
 inline CharaTask* GameEventScript::GetChara_unk(int kind, int id) const {
@@ -4127,8 +4128,8 @@ static inline gs::InteractionPoint* PrevInteraction_unk(GameScene* scene, gs::In
     return 0;
 }
 
-// NONMATCHING: 97.2% - case 5 reads m14 through the incoming cmd register, case 13 schedules the
-// vector arithmetic with other float registers
+// NONMATCHING: 99.97% - case 5 reads m14 through the incoming cmd register (r5; ours r30); case 13
+// through atn::Copy_unk (97.23 -> 99.97)
 // inferred: cliff hanging of the leader (m08: 5 grabs/leaves, 10 moves between the two points of a
 // connection, 13 climbs along the link of the point); m10 bit 0 leaves, bit 5 takes the reverse link
 void GameEventScript::fn_803A372C(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
@@ -4156,7 +4157,9 @@ void GameEventScript::fn_803A372C(ScriptResult_unk& result, const ScriptCmd_unk*
                     gs::InteractionConnection* c = (gs::InteractionConnection*)mScene->fn_803C18DC(13, point->mId);
                     if (c != 0) {
                         gs::InteractionPoint& other = mScene->mC4[c->m04];
-                        leader->fn_80163B88(leader->mPos, leader->mPos + (other.mPos - point->mPos));
+                        // inferred: the start is read through a copy of the leader pointer (registers of
+                        // the original; named accessors stay at 97.2 %)
+                        leader->fn_80163B88(atn::Copy_unk(leader)->mPos, leader->mPos + (other.mPos - point->mPos));
                     }
                 }
                 break;

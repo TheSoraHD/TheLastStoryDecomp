@@ -78,6 +78,7 @@ namespace atn {
 class EffectManager;
 }
 #include "math/Color4f_unk.h"
+#include "atn/Copy_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group);
 // inferred: collision world and its ray tests (as in gmk/Cannonball.cpp)
@@ -1540,8 +1541,6 @@ inline CharaTask* NextChara_unk(CharaTask* chara) {
     return static_cast<PlayerTask*>(chara)->mNext;
 }
 
-// NONMATCHING: 99.25% - the state test: the original compares m560 with 4 and 5 (no range check) through
-// a copy of the pointer from an inline (`Val_unk(c)->m560 == 4` gives 100 %, not kept: identity helper)
 // inferred: looks for a player that attacks the war lion (magic, arrows or the gun) and gives the
 // place where to avoid it; counts the calls in `count` (true after 5)
 int Em403WarLion::fn_80329ED8(int* count, atn::Vector3* pos, float* angle) {
@@ -1556,7 +1555,8 @@ int Em403WarLion::fn_80329ED8(int* count, atn::Vector3* pos, float* angle) {
         if (!c->IsActive_unk() || c->vf78() == 0) {
             continue;
         }
-        if (c->m560 == 4 || c->m560 == 5) {
+        // inferred: the state is read through a copy of the pointer (registers of the original)
+        if (atn::Copy_unk(c)->m560 == 4 || c->m560 == 5) {
             if (lbl_8087F048->fn_800FBA9C(c, this, c->m638, -1, 0.0f) < 0) {
                 continue;
             }
