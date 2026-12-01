@@ -192,7 +192,12 @@ void NewCampPartsBase::fn_8050FD38(NewCampScene_unk* scene, NewCampPartsEntry_un
     }
 }
 
-// NONMATCHING: 97.1% - only the string pool ("reference" at +3 in the original)
+// inferred: matrix of the node `name` of a model; the model is evaluated before the name (arguments
+// right to left), as in the original
+static inline MtxPtr NodeMtxOf_unk(const char* name, atn::Model* model) {
+    return model->GetNodeMtx_unk(name);
+}
+
 void NewCampPartsBase::fn_8050FE44(NewCampNode_unk* node, NewCampPartsEntry_unk* entry,
                                    const NewCampPartsFile_unk* file) {
     for (int i = 0; i < node->mModelNum; i++) {
@@ -201,8 +206,8 @@ void NewCampPartsBase::fn_8050FE44(NewCampNode_unk* node, NewCampPartsEntry_unk*
         if (hash == fn_800DC6B4(file->mModel)) {
             entry->mModel = model;
             if (GetModelData_unk(entry->mModel) != 0 &&
-                ((atn::Model*)GetModelData_unk(entry->mModel))->GetNodeMtx_unk("reference") != 0) {
-                atn::Matrix3x4 mtx(((atn::Model*)GetModelData_unk(entry->mModel))->GetNodeMtx_unk("reference"));
+                NodeMtxOf_unk("reference", (atn::Model*)GetModelData_unk(entry->mModel)) != 0) {
+                atn::Matrix3x4 mtx(NodeMtxOf_unk("reference", (atn::Model*)GetModelData_unk(entry->mModel)));
                 PSMTXConcat(entry->mModel->mMtx.m, mtx.m, mtx.m);
                 if (entry->m04 == 1) {
                     atn::D3AnimeInstance* anime = (atn::D3AnimeInstance*)entry->mAnime;
