@@ -148,7 +148,7 @@ extern "C" unsigned int fn_800DC6B4(const char* s) {
 }
 
 // inferred: CRC-32 of a string computed bit by bit (same result as fn_800DC6B4)
-extern "C" unsigned int fn_800DC880(const char* s) {
+extern "C" unsigned int fn_800DC880(const char* s, int) { // inferred: the second argument (Event/Node.h) is not used
     int len = strlen(s);
     unsigned int crc = 0xFFFFFFFF;
     for (int i = 0; i < len; i++) {
