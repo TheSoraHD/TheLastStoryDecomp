@@ -504,6 +504,12 @@ extern "C" MP::Manager2* lbl_8087F610; // inferred: the instance (null in single
 namespace MP {
 // inferred: MP::Manager2 (vtable 0x807916E0: dtor, vf0C, vf10, vf14 and atn::Task::vf18)
 struct Manager2 : public atn::Task {
+    void fn_804F5A94();
+    bool fn_804F5A98(unsigned char, int, unsigned char);
+    void fn_804F5FCC();
+    int fn_804F5E38(unsigned int);
+    int fn_804F5C9C(unsigned int);
+    PPRequestData_unk* fn_804F5B08(unsigned int);
     int fn_804EB1AC();
     int fn_804EB26C(int*);
     int fn_804EB2D8();

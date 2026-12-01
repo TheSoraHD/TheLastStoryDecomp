@@ -616,7 +616,6 @@ extern "C" const char* const lbl_80887594;
 extern "C" const char* const lbl_80887598;
 extern "C" const char* const lbl_8088759C;
 extern "C" const char* const lbl_808875A0;
-extern "C" void fn_804F5A94(PPManager2_unk* mgr);
 extern "C" bool fn_804DC684(PPManager2_unk* mgr);
 extern "C" int fn_804DB3B4(const PPManager2_unk* mgr);
 // inferred: copy of the character information of a player (0x30 bytes at PPPlayer_unk + 4); names invented
@@ -625,11 +624,6 @@ extern "C" __declspec(noinline) inline PPCharaInfo_unk* fn_804D8078(PPCharaInfo_
     return dst;
 }
 extern "C" void fn_804D00B8(int index, int value);
-extern "C" bool fn_804F5A98(PPManager2_unk* queue, unsigned char a, int b, unsigned char c);
-extern "C" void fn_804F5FCC(PPManager2_unk* queue);
-extern "C" int fn_804F5E38(PPManager2_unk* queue, unsigned int id);
-extern "C" int fn_804F5C9C(PPManager2_unk* queue, unsigned int id);
-extern "C" PPRequestData_unk* fn_804F5B08(PPManager2_unk* queue, unsigned int id);
 extern "C" int fn_804FB968(const PPManager2_unk* mgr, CharaTask* chara);
 extern "C" int fn_804FAB40(PPManager2_unk* mgr, int value, PPPlayer_unk* player, int* seq, unsigned int flush);
 extern "C" long long fn_804CF194();
@@ -1399,7 +1393,7 @@ void MP::Manager2::vf10() {
         }
     }
     fn_804D5F68(mgr);
-    fn_804F5FCC(mgr);
+    mgr->fn_804F5FCC();
     fn_804D1694()->fn_805092FC();
     fn_804D6680()->fn_8050C2F4();
     if (fn_804D5F7C(fn_804D1694()) == 1) {
@@ -1408,7 +1402,7 @@ void MP::Manager2::vf10() {
         }
         fn_804D1694();
         fn_804AE3BC()->fn_8050DE5C();
-        fn_804F5A94(mgr);
+        mgr->fn_804F5A94();
     } else {
         mgr->m9978 = 0;
     }
@@ -2224,7 +2218,7 @@ void MP::Manager2::vf10() {
             data[0] = fn_804D64B4(own);
             fn_804D1694();
             fn_804AE3BC()->fn_8050E094(fn_804D6228(fn_804D1694()), 0x1046, data, 1);
-            fn_804F5A98(fn_800F7F90(), own->mAid, 150, data[0]);
+            (fn_800F7F90())->fn_804F5A98(own->mAid, 150, data[0]);
             mgr->m9A78 = fn_804CF194();
             mgr->m9A80 = data[0];
         }
@@ -2234,14 +2228,14 @@ void MP::Manager2::vf10() {
         mgr->fn_804E9360();
         PPPlayer_unk* own = mgr->fn_804EB870();
         if (mgr->m9A77 == 0 && own != 0 && fn_804D6278(fn_804D1694(), own->mAid) != 1) {
-            int result = fn_804F5E38(fn_800F7F90(), mgr->m9A80);
+            int result = (fn_800F7F90())->fn_804F5E38(mgr->m9A80);
             if ((unsigned int)(result + 2) <= 1) {
-                fn_804F5C9C(fn_800F7F90(), mgr->m9A80);
+                (fn_800F7F90())->fn_804F5C9C(mgr->m9A80);
             } else if (result == 1) {
                 long long now = fn_804CF194();
                 long long half = (now - mgr->m9A78) / 2;
-                mgr->mStartTime = now - (*(const long long*)fn_804F5B08(mgr, mgr->m9A80) + half); // inferred: the reply holds the OSGetTime of the host
-                fn_804F5C9C(fn_800F7F90(), mgr->m9A80);
+                mgr->mStartTime = now - (*(const long long*)mgr->fn_804F5B08(mgr->m9A80) + half); // inferred: the reply holds the OSGetTime of the host
+                (fn_800F7F90())->fn_804F5C9C(mgr->m9A80);
                 mgr->m9A77 = 1;
             }
         }
@@ -2862,16 +2856,16 @@ void PPManager2_unk::fn_804D90E0() {
         count++;
         int* seq = &this->m99F4[player->mAid];
         if (*seq >= 0) {
-            int state = fn_804F5E38((PPManager2_unk*)lbl_8087F610, (unsigned char)*seq);
+            int state = ((PPManager2_unk*)lbl_8087F610)->fn_804F5E38((unsigned char)*seq);
             if (state == -2) {
                 *seq = -3;
                 fn_804FB470(158, 9);
             } else if (state == -1) {
-                fn_804F5C9C((PPManager2_unk*)lbl_8087F610, (unsigned char)*seq);
+                ((PPManager2_unk*)lbl_8087F610)->fn_804F5C9C((unsigned char)*seq);
                 *seq = -3;
                 fn_804FB470(158, 9);
             } else if (state == 1) {
-                fn_804F5C9C((PPManager2_unk*)lbl_8087F610, (unsigned char)*seq);
+                ((PPManager2_unk*)lbl_8087F610)->fn_804F5C9C((unsigned char)*seq);
                 *seq = -2;
             }
         }
@@ -2955,12 +2949,12 @@ int PPManager2_unk::fn_804D9C14(PPPlayer_unk* own, int arg) {
         if (*seq < 0) {
             continue;
         }
-        int state = fn_804F5E38((PPManager2_unk*)lbl_8087F610, (unsigned char)*seq);
+        int state = ((PPManager2_unk*)lbl_8087F610)->fn_804F5E38((unsigned char)*seq);
         if (state == -2) {
             *seq = -3;
             fn_804FB470(158, 9);
         } else if (state == -1) {
-            fn_804F5C9C((PPManager2_unk*)lbl_8087F610, (unsigned char)*seq);
+            ((PPManager2_unk*)lbl_8087F610)->fn_804F5C9C((unsigned char)*seq);
             *seq = -3;
             fn_804FB470(158, 9);
         } else {
@@ -2971,7 +2965,7 @@ int PPManager2_unk::fn_804D9C14(PPPlayer_unk* own, int arg) {
                 done = true;
             }
             if (done == true) {
-                fn_804F5C9C((PPManager2_unk*)lbl_8087F610, (unsigned char)*seq);
+                ((PPManager2_unk*)lbl_8087F610)->fn_804F5C9C((unsigned char)*seq);
                 *seq = -2;
             }
         }
@@ -9000,11 +8994,11 @@ static inline PPRequest_unk* FindFreeRequest_unk(PPManager2_unk* queue) {
     return 0;
 }
 
-extern "C" void fn_804F5A94(PPManager2_unk* mgr) {}
+void PPManager2_unk::fn_804F5A94() {}
 
 // inferred: adds a request (0 when the queue is full)
-extern "C" bool fn_804F5A98(PPManager2_unk* queue, unsigned char a, int b, unsigned char c) {
-    PPRequest_unk* req = FindFreeRequest_unk(queue);
+bool PPManager2_unk::fn_804F5A98(unsigned char a, int b, unsigned char c) {
+    PPRequest_unk* req = FindFreeRequest_unk(this);
     if (req == 0) {
         return false;
     }
@@ -9018,16 +9012,16 @@ extern "C" bool fn_804F5A98(PPManager2_unk* queue, unsigned char a, int b, unsig
 
 // inferred: ages the requests: after the timer a new request waits 150 more frames, an old one is freed
 
-extern "C" PPRequestData_unk* fn_804F5B08(PPManager2_unk* queue, unsigned int id) {
-    PPRequest_unk* req = FindRequest_unk(queue, id);
+PPRequestData_unk* PPManager2_unk::fn_804F5B08(unsigned int id) {
+    PPRequest_unk* req = FindRequest_unk(this, id);
     if (req == 0) {
         return 0;
     }
     return &req->m0C;
 }
 
-extern "C" int fn_804F5C9C(PPManager2_unk* queue, unsigned int id) {
-    PPRequest_unk* req = FindRequest_unk(queue, id);
+int PPManager2_unk::fn_804F5C9C(unsigned int id) {
+    PPRequest_unk* req = FindRequest_unk(this, id);
     if (req == 0) {
         return 0;
     }
@@ -9035,23 +9029,23 @@ extern "C" int fn_804F5C9C(PPManager2_unk* queue, unsigned int id) {
     return 1;
 }
 
-extern "C" int fn_804F5E38(PPManager2_unk* queue, unsigned int id) {
-    PPRequest_unk* req = FindRequest_unk(queue, id);
+int PPManager2_unk::fn_804F5E38(unsigned int id) {
+    PPRequest_unk* req = FindRequest_unk(this, id);
     if (req == 0) {
         return -2;
     }
     return req->m04;
 }
 
-extern "C" void fn_804F5FCC(PPManager2_unk* queue) {
+void PPManager2_unk::fn_804F5FCC() {
     for (int i = 0; i < 32; i++) {
-        if (queue->mRequests[i].mUsed != 0) {
-            if (--queue->mRequests[i].m08 < 0) {
-                if (queue->mRequests[i].m04 == 0) {
-                    queue->mRequests[i].m04 = -1;
-                    queue->mRequests[i].m08 = 150;
+        if (this->mRequests[i].mUsed != 0) {
+            if (--this->mRequests[i].m08 < 0) {
+                if (this->mRequests[i].m04 == 0) {
+                    this->mRequests[i].m04 = -1;
+                    this->mRequests[i].m08 = 150;
                 } else {
-                    queue->mRequests[i].mUsed = 0;
+                    this->mRequests[i].mUsed = 0;
                 }
             }
         }

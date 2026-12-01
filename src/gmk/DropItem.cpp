@@ -53,9 +53,6 @@ extern "C" int fn_80051BC4(const DropSegment_unk* seg, const DropCapsule_unk* ca
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
 extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
-extern "C" int fn_804F5E38(MP::Manager2* arena, unsigned char id);
-extern "C" PPRequestData_unk* fn_804F5B08(MP::Manager2* arena, unsigned char id); // inferred: reply to a request
-extern "C" void fn_804F5C9C(MP::Manager2* arena, unsigned char id);
 extern "C" GameConfig_unk* lbl_8087F0A8;
 #include "atn/net/Manager.h"
 #include "db/ItemParam_unk.h"
@@ -352,11 +349,11 @@ void DropItem::vf10() {
                 fn_8040B200();
             }
         } else if (m2A0 != -1) {
-            int state = fn_804F5E38(lbl_8087F610, m2A0);
+            int state = lbl_8087F610->fn_804F5E38((unsigned char)m2A0);
             if (state == 0) {
                 done = 0;
             } else if (state == 1) {
-                PPRequestData_unk* slot = fn_804F5B08(lbl_8087F610, m2A0);
+                PPRequestData_unk* slot = lbl_8087F610->fn_804F5B08((unsigned char)m2A0);
                 if (slot != 0 && slot->m00 == mId && slot->m04 == m4C) {
                     if (mData != 0) {
                         mSlot.fn_8044F14C();
@@ -367,7 +364,7 @@ void DropItem::vf10() {
         }
         if (done == 1) {
             m54 = 8;
-            fn_804F5C9C(lbl_8087F610, m2A0);
+            lbl_8087F610->fn_804F5C9C((unsigned char)m2A0);
         }
         break;
     }

@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "MP/Manager2.h"
 #include "chr/ControlCannonLift.h"
 #include "game/GameTask.h"
 #include "game/CharaTask.h"
@@ -19,9 +20,6 @@ namespace MP {
 struct Manager2; // MP/Manager2.h
 }
 extern "C" MP::Manager2* lbl_8087F610;
-extern "C" int fn_804F5E38(MP::Manager2* arena, unsigned char id);
-extern "C" PPRequestData_unk* fn_804F5B08(MP::Manager2* arena, unsigned char id); // inferred: reply to a request
-extern "C" void fn_804F5C9C(MP::Manager2* arena, unsigned char id);
 
 #include "atn/net/Manager.h"
 extern "C" atn::net::Manager* lbl_8087F628;
@@ -143,11 +141,11 @@ int ControlCannonLift::vf0C() {
                         fail = true;
                     }
                 } else if (id != -1) {
-                    int state = fn_804F5E38(lbl_8087F610, id);
+                    int state = lbl_8087F610->fn_804F5E38((unsigned char)id);
                     if (state == 0) {
                         release = false;
                     } else if (state == 1) {
-                        PPRequestData_unk* slot = fn_804F5B08(lbl_8087F610, mCannon->m524);
+                        PPRequestData_unk* slot = lbl_8087F610->fn_804F5B08((unsigned char)mCannon->m524);
                         if (slot != 0 && slot->m00 == mCannon->mId && slot->m04 == mCannon->m4C) {
                             ok = true;
                         } else {
@@ -158,7 +156,7 @@ int ControlCannonLift::vf0C() {
                     }
                 }
                 if (release == true) {
-                    fn_804F5C9C(lbl_8087F610, mCannon->m524);
+                    lbl_8087F610->fn_804F5C9C((unsigned char)mCannon->m524);
                     m0E = false;
                 }
             }
@@ -213,7 +211,7 @@ boost::function<void()> ControlCannonLift::vf10() const {
 void ControlCannonLift::vf1C() {
     if (lbl_8087F610 != 0 && mChara->m1208 == 0) {
         if (m0E == true) {
-            fn_804F5C9C(lbl_8087F610, mCannon->m524);
+            lbl_8087F610->fn_804F5C9C((unsigned char)mCannon->m524);
             m0E = false;
         }
         GimmickMsg_unk ev;
