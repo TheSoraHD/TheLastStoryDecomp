@@ -516,8 +516,8 @@ void MiniMapTask::vf18(atn::RenderManager* view) {
 // ---- vf10: draw of the minimap into a 256x256 texture and of that texture with the mask (over the
 // inlining budget in the original: the accessors are weak copies) ----
 // inferred: the minimap is drawn directly (no texture)
-extern "C" __declspec(noinline) inline int fn_804A9E44(MiniMapTask* task) {
-    return task->m160C;
+__declspec(noinline) inline int MiniMapTask::fn_804A9E44() {
+    return this->m160C;
 }
 // inferred: flag 4 of the model (the model has transparent parts)
 // inferred: empty release assert
@@ -533,14 +533,14 @@ extern "C" inline unsigned int fn_804ABF08(atn::Model* model) {
     return (*(unsigned int*)((char*)model + 4) >> 4) & 1;
 }
 #include "atn/PostFxManager.h"
-extern "C" __declspec(noinline) inline void fn_804ABF14(atn::PostFxManager* fx) {
-    fx->mAlloc.mUsed = 0;
+__declspec(noinline) inline void atn::PostFxManager::fn_804ABF14() {
+    this->mAlloc.mUsed = 0;
 }
 extern "C" __declspec(noinline) inline atn::PostFxManager* fn_804ABF20() {
     return lbl_8087EF8C;
 }
-extern "C" __declspec(noinline) inline void fn_804ABF28(atn::GraphicsDevice_unk* device, int value) {
-    device->fn_80076760(3, value);
+__declspec(noinline) inline void atn::GraphicsDevice_unk::fn_804ABF28(int value) {
+    this->fn_80076760(3, value);
 }
 // inferred: GXSetTexCoordGen (the SDK inline)
 extern "C" __declspec(noinline) inline void fn_804ABF34(int dst, int func, int src, unsigned int mtx) {
@@ -549,8 +549,8 @@ extern "C" __declspec(noinline) inline void fn_804ABF34(int dst, int func, int s
 extern "C" __declspec(noinline) inline GXTexObj* fn_804ABF40(atn::Texture_unk* texture) {
     return (GXTexObj*)texture;
 }
-extern "C" __declspec(noinline) inline atn::Texture_unk* fn_804ABF44(atn::RenderManager* view) {
-    return &view->m74C;
+__declspec(noinline) inline atn::Texture_unk* atn::RenderManager::fn_804ABF44() {
+    return &this->m74C;
 }
 
 // inferred: draws the minimap into a temporary 256x256 texture (the transparent parts in a second pass) and
@@ -559,7 +559,7 @@ extern "C" __declspec(noinline) inline atn::Texture_unk* fn_804ABF44(atn::Render
 // texture right behind it at 0xA0), while atn::DrawHelper allocates it with 0x20 (m1C, never used): with m1C
 // removed this is 100% but the allocations of fn_8005E838/fn_8005F36C go down (see docs/ceros-20261115-qK.md)
 void MiniMapTask::vf10(atn::RenderManager* view) {
-    if (fn_804A9E44(this) != 0) {
+    if (fn_804A9E44() != 0) {
         fn_804ABF84(view);
         return;
     }
@@ -580,7 +580,7 @@ void MiniMapTask::vf10(atn::RenderManager* view) {
     }
     (GetGraphics_unk())->fn_80075DEC();
     (GetGraphics_unk())->fn_800760D0();
-    fn_804ABF14(fn_804ABF20());
+    (fn_804ABF20())->fn_804ABF14();
     void* image = fn_804ABF20()->fn_800A96AC(0x100, 0x100, 4);
     GXTexObj tex;
     GXInitTexObj(&tex, image, 0x100, 0x100, 4, 0, 0, 0);
@@ -590,7 +590,7 @@ void MiniMapTask::vf10(atn::RenderManager* view) {
     GXCopyTex(image, 0);
     GXPixModeSync();
     (GetGraphics_unk())->fn_80071E04();
-    fn_804ABF28(GetGraphics_unk(), 0);
+    (GetGraphics_unk())->fn_804ABF28(0);
     GXSetNumTexGens(1);
     GXSetNumChans(0);
     GXSetNumTevStages(1);
@@ -598,7 +598,7 @@ void MiniMapTask::vf10(atn::RenderManager* view) {
     fn_804ABF34(0, 1, 4, 0x3C);
     GXSetTevOp(0, 3);
     GXSetTevOrder(0, 0, 0, 0xFF);
-    (GetGraphics_unk())->fn_800763FC(fn_804ABF40(fn_804ABF44(view)), 0);
+    (GetGraphics_unk())->fn_800763FC(fn_804ABF40(view->fn_804ABF44()), 0);
     view->fn_800BFB70();
     atn::DrawMaskVertex_unk verts[4];
     float zero = 0.0f;
@@ -608,7 +608,7 @@ void MiniMapTask::vf10(atn::RenderManager* view) {
     verts[2].Set_unk(atn::Vector3(m5DC + m5E4, m5E0 + m5E8, 0.0f), 0xFFFFFFFF,
                      atn::Vector4_unk(one, one, 1.0f, 1.0f));
     verts[3].Set_unk(atn::Vector3(m5DC, m5E0 + m5E8, 0.0f), 0xFFFFFFFF, atn::Vector4_unk(zero, one, 0.0f, 1.0f));
-    fn_804ABF28(GetGraphics_unk(), 1);
+    (GetGraphics_unk())->fn_804ABF28(1);
     atn::DrawHelper::ComDrawTextureMask cmd;
     cmd.m04 = 1;
     cmd.mVertex = verts;
@@ -617,7 +617,7 @@ void MiniMapTask::vf10(atn::RenderManager* view) {
     cmd.m14 = 0;
     cmd.m18 = 0;
     cmd.vf10(view);
-    fn_804ABF14(fn_804ABF20());
+    (fn_804ABF20())->fn_804ABF14();
     (GetGraphics_unk())->fn_80071E04();
     layer->fn_804ABF00(flags);
     view->SetCamera_unk(saved);

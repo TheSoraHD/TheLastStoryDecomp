@@ -169,6 +169,7 @@ struct PPCharaRefNull_unk : MpCharaRef_unk {
 struct PPPlayer_unk;
 // inferred: player slot of MP::Manager2 (0xD5C bytes, array at +0x5E4); names invented
 struct PPPlayer_unk {
+    unsigned char fn_804D64B4();
     // inferred: weak copy 0x804D16F8 (construction of the array m2B8C in the constructor of MP::Manager2)
     PPPlayer_unk() {
         for (int i = 0; i < 4; i++) {
@@ -364,9 +365,11 @@ inline PPPlayer_unk* PPFindTeam_unk(PPPlayerArray_unk* players, unsigned int aid
 // inferred: entry of the character list of MP::Manager2 (0xB4 bytes, array at +0x5F0); names invented
 // inferred: character information copied from the character (0x30 bytes, fn_804D8078)
 struct PPCharaInfo_unk {
+    PPCharaInfo_unk* fn_804D8078(const PPCharaInfo_unk*);
     int m[12];
 };
 struct PPCharaEntry_unk {
+    void fn_804E7434(const PPCharaEntry_unk*);
     PPCharaEntry_unk() {} // inferred: declared (the copy of an entry goes member by member, fn_804E6DD0)
     MpCharaRef_unk mRef;
     int m04[14];                  // inferred: layout from the copies fn_804E7434 and fn_804E6DD0 (words, floats,

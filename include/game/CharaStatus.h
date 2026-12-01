@@ -353,6 +353,7 @@ struct CharaHit_unk {
 // Embedded in CharaTask at 0x7D4 (callers pass CharaTask + 2004).
 class CharaStatus : public CharaStatusBase {
 public:
+    void fn_804D6400(unsigned char);
     void fn_80265804(float value) { m2FC = value; } // inferred: weak copy 0x80265804
     void fn_8052C674() { mRefs.mSize = 0; } // inferred: weak copy 0x8052C674
     void fn_8052C66C(CharaTask* chara) { mChara = chara; } // inferred: weak copy 0x8052C66C

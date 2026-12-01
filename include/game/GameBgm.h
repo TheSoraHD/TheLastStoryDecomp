@@ -20,6 +20,7 @@ struct GameBgmReq_unk {
 // BGM with two atn::Bgm players for the cross-fades
 class GameBgm : public atn::Task {
 public:
+    int fn_804D6664();
     GameBgm(atn::Task* parent); // 0x8037C934
     virtual ~GameBgm();         // 0x8037CA24
     virtual int vf0C();         // 0x8037CAF0

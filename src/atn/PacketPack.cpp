@@ -617,9 +617,9 @@ extern "C" const char* const lbl_8088759C;
 extern "C" const char* const lbl_808875A0;
 extern "C" bool fn_804DC684(PPManager2_unk* mgr);
 // inferred: copy of the character information of a player (0x30 bytes at PPPlayer_unk + 4); names invented
-extern "C" __declspec(noinline) inline PPCharaInfo_unk* fn_804D8078(PPCharaInfo_unk* dst, const PPCharaInfo_unk* src) {
-    *dst = *src;
-    return dst;
+__declspec(noinline) inline PPCharaInfo_unk* PPCharaInfo_unk::fn_804D8078(const PPCharaInfo_unk* src) {
+    *this = *src;
+    return this;
 }
 extern "C" void fn_804D00B8(int index, int value);
 extern "C" int fn_804FAB40(PPManager2_unk* mgr, int value, PPPlayer_unk* player, int* seq, unsigned int flush);
@@ -707,8 +707,8 @@ extern "C" __declspec(noinline) inline ErrorManager* fn_804D16F0() {
     return lbl_8087F420;
 }
 
-extern "C" __declspec(noinline) inline int fn_804D24A8(atn::net::NetThread_unk* thread) {
-    return thread->mRunning;
+__declspec(noinline) inline int atn::net::NetThread_unk::fn_804D24A8() {
+    return this->mRunning;
 }
 __declspec(noinline) inline int PPStateVar_unk::fn_804D5F04() {
     return this->mValue;
@@ -716,8 +716,8 @@ __declspec(noinline) inline int PPStateVar_unk::fn_804D5F04() {
 extern "C" __declspec(noinline) inline int fn_804D5F38(PPManager2_unk* mgr) {
     return (int)mgr->mPlayers.size();
 }
-extern "C" __declspec(noinline) inline void fn_804D5F58(CharaTask* chara, int on) {
-    chara->mFlag15 = on;
+__declspec(noinline) inline void CharaTask::fn_804D5F58(int on) {
+    this->mFlag15 = on;
 }
 extern "C" __declspec(noinline) inline void fn_804D5F68(PPManager2_unk* mgr) {
     mgr->m99B8--;
@@ -728,8 +728,8 @@ __declspec(noinline) inline int atn::net::Manager::fn_804D5F7C() {
 __declspec(noinline) inline int atn::net::Manager::fn_804D5F98() {
     return this->mState;
 }
-extern "C" __declspec(noinline) inline int fn_804D5FA0(atn::net::NetRanking_unk* ranking) {
-    return ranking->mState;
+__declspec(noinline) inline int atn::net::NetRanking_unk::fn_804D5FA0() {
+    return this->mState;
 }
 __declspec(noinline) inline int PPStateVar_unk::fn_804D5FA8() {
     return this->mValue;
@@ -770,29 +770,29 @@ extern "C" __declspec(noinline) inline void fn_804D6014(MP::D2AMpMenu* menu) {
 __declspec(noinline) inline MpFriendList_unk* atn::net::Manager::fn_804D6024() {
     return &this->mFriendList;
 }
-extern "C" __declspec(noinline) inline void* fn_804D6020(MpFriendList_unk* list) {
-    return list;
+__declspec(noinline) inline void* MpFriendList_unk::fn_804D6020() {
+    return this;
 }
 extern "C" __declspec(noinline) inline void fn_804D602C(PPManager2_unk* mgr, int value) {
     mgr->mStateVar.fn_804FB220(value);
 }
-extern "C" __declspec(noinline) inline int fn_804D6034(ErrorManager* error) {
-    return error->mSelect;
+__declspec(noinline) inline int ErrorManager::fn_804D6034() {
+    return this->mSelect;
 }
 extern "C" __declspec(noinline) inline void fn_804D603C(PPManager2_unk* mgr, bool value) {
     mgr->m99BC = value;
 }
-extern "C" __declspec(noinline) inline void* fn_804D6048(MpFriendList_unk* list) {
-    return &list->mSave;
+__declspec(noinline) inline void* MpFriendList_unk::fn_804D6048() {
+    return &this->mSave;
 }
-extern "C" __declspec(noinline) inline void fn_804D6050(MpFriendList_unk* list, int value) {
-    list->mA00 = value;
+__declspec(noinline) inline void MpFriendList_unk::fn_804D6050(int value) {
+    this->mA00 = value;
 }
 extern "C" __declspec(noinline) inline void fn_804D6058(PPManager2_unk* mgr) {
     mgr->m99A4.Clear_unk();
 }
-extern "C" __declspec(noinline) inline wchar_t* fn_804D60E4(MpFriendList_unk* list) {
-    return list->mName;
+__declspec(noinline) inline wchar_t* MpFriendList_unk::fn_804D60E4() {
+    return this->mName;
 }
 extern "C" __declspec(noinline) inline void fn_804D60EC(MP::D2AMpMenu* menu, int value) {
     menu->m299C.m00 = 1;
@@ -800,17 +800,17 @@ extern "C" __declspec(noinline) inline void fn_804D60EC(MP::D2AMpMenu* menu, int
     menu->m299C.m04 = 0;
     menu->m299C.m0C = 0;
 }
-extern "C" __declspec(noinline) inline GameSaveData_unk* fn_804D6108(MP::SaveLoad* save) {
-    return save->m48;
+__declspec(noinline) inline GameSaveData_unk* MP::SaveLoad::fn_804D6108() {
+    return this->m48;
 }
 // inferred: the saved party of the save data (GameSaveParty_unk of game/GameSaveData.h)
-extern "C" __declspec(noinline) inline GameSaveParty_unk* fn_804D613C(GameSaveData_unk* data) {
-    return &data->mParty;
+__declspec(noinline) inline GameSaveParty_unk* GameSaveData_unk::fn_804D613C() {
+    return &this->mParty;
 }
-extern "C" __declspec(noinline) inline CharaStatusBase* fn_804D6110(GameSaveParty_unk* slots, int index) {
+__declspec(noinline) inline CharaStatusBase* GameSaveParty_unk::fn_804D6110(int index) {
     unsigned int bit = 1 << index;
-    if ((slots->mMask & bit) == bit) {
-        return &slots->mStatus[index];
+    if ((this->mMask & bit) == bit) {
+        return &this->mStatus[index];
     }
     return 0;
 }
@@ -849,8 +849,8 @@ extern "C" __declspec(noinline) inline void fn_804D6208(PPManager2_unk* mgr, int
 __declspec(noinline) inline int atn::net::Manager::fn_804D6210() {
     return this->m25C;
 }
-extern "C" __declspec(noinline) inline int fn_804D6218(atn::net::NetThread_unk* thread) {
-    return thread->mCmd;
+__declspec(noinline) inline int atn::net::NetThread_unk::fn_804D6218() {
+    return this->mCmd;
 }
 __declspec(noinline) inline int atn::net::Manager::fn_804D6220() {
     return this->mC0;
@@ -889,14 +889,14 @@ __declspec(noinline) inline int atn::net::Manager::fn_804D635C() {
 extern "C" __declspec(noinline) inline int fn_804D6364(MP::D2AMpMenuSetRule* rule) {
     return rule->m5C;
 }
-extern "C" __declspec(noinline) inline void fn_804D636C(atn::FadeColor* item, int value) {
-    item->mWait = value;
+__declspec(noinline) inline void atn::FadeColor::fn_804D636C(int value) {
+    this->mWait = value;
 }
 extern "C" __declspec(noinline) inline atn::FadeColor* fn_804D6374(MP::D2AMpMenuLobby* lobby) {
     return lobby->m7C;
 }
-extern "C" __declspec(noinline) inline int fn_804D637C(atn::FadeColor* item) {
-    return item->mWait;
+__declspec(noinline) inline int atn::FadeColor::fn_804D637C() {
+    return this->mWait;
 }
 extern "C" __declspec(noinline) inline void fn_804D6384(PPManager2_unk* mgr, int value) {
     mgr->m99B8 = value;
@@ -904,18 +904,18 @@ extern "C" __declspec(noinline) inline void fn_804D6384(PPManager2_unk* mgr, int
 extern "C" __declspec(noinline) inline bool fn_804D6390(PPManager2_unk* mgr) {
     return mgr->m99B8 <= 0;
 }
-extern "C" __declspec(noinline) inline void fn_804D63A8(CharaTask* chara, int on) {
+__declspec(noinline) inline void CharaTask::fn_804D63A8(int on) {
     if (on) {
-        chara->m54C |= 0x10;
+        this->m54C |= 0x10;
     } else {
-        chara->m54C &= ~0x10;
+        this->m54C &= ~0x10;
     }
 }
 extern "C" __declspec(noinline) inline int fn_804D63D0(PPManager2_unk* mgr) {
     return mgr->mMode;
 }
-extern "C" __declspec(noinline) inline chr::CharaData_unk* fn_804D63D8(CharaTask* chara) {
-    return chara->m5C;
+__declspec(noinline) inline chr::CharaData_unk* CharaTask::fn_804D63D8() {
+    return this->m5C;
 }
 extern "C" __declspec(noinline) inline void fn_804D63E0(chr::CharaPart_unk* part, WeaponParamEntry_unk* value) {
     part->m274 = value;
@@ -923,11 +923,11 @@ extern "C" __declspec(noinline) inline void fn_804D63E0(chr::CharaPart_unk* part
 inline chr::CharaEquip_unk* CharaTask::GetProtector(int i) {
     return m680[i];
 }
-extern "C" __declspec(noinline) inline void fn_804D63F8(chr::CharaEquip_unk* equip, EquipParamEntry_unk* value) {
-    equip->m414 = value;
+__declspec(noinline) inline void chr::CharaEquip_unk::fn_804D63F8(EquipParamEntry_unk* value) {
+    this->m414 = value;
 }
-extern "C" __declspec(noinline) inline void fn_804D6400(CharaStatus* status, unsigned char value) {
-    ((unsigned char*)status)[0x231] = value;
+__declspec(noinline) inline void CharaStatus::fn_804D6400(unsigned char value) {
+    ((unsigned char*)this)[0x231] = value;
 }
 extern "C" __declspec(noinline) inline MP::Popup* fn_804D6408() {
     return MP::Popup::sInstance;
@@ -947,17 +947,17 @@ extern "C" __declspec(noinline) inline int fn_804D6420(PPManager2_unk* mgr) {
     }
     return 5;
 }
-extern "C" __declspec(noinline) inline void fn_804D6484(CharaTask* chara, CharaIdEntry_unk* info) {
-    chara->m60 = info;
+__declspec(noinline) inline void CharaTask::fn_804D6484(CharaIdEntry_unk* info) {
+    this->m60 = info;
 }
-extern "C" __declspec(noinline) inline atn::SimpleArray<gs::AiArea>* fn_804D649C(GameScene* scene) {
-    return &scene->mF4; // inferred: the AI areas
+__declspec(noinline) inline atn::SimpleArray<gs::AiArea>* GameScene::fn_804D649C() {
+    return &this->mF4; // inferred: the AI areas
 }
 extern "C" __declspec(noinline) inline PPCharaEntry_unk* fn_804D64A4(PPCharaArray_unk* charas, int index) {
     return &(*charas)[index];
 }
-extern "C" __declspec(noinline) inline unsigned char fn_804D64B4(PPPlayer_unk* player) {
-    return player->m0D52++;
+__declspec(noinline) inline unsigned char PPPlayer_unk::fn_804D64B4() {
+    return this->m0D52++;
 }
 inline int GetRemain_unk(const PPManager2_unk* mgr) {
     if (mgr->m564 >= 0) {
@@ -972,8 +972,8 @@ extern "C" __declspec(noinline) inline bool fn_804D64C8(const PPManager2_unk* mg
     }
     return on;
 }
-extern "C" __declspec(noinline) inline int fn_804D659C(MpCharaRef_unk* ref) {
-    return (int)ref->mChara;
+__declspec(noinline) inline int MpCharaRef_unk::fn_804D659C() {
+    return (int)this->mChara;
 }
 extern "C" __declspec(noinline) inline void fn_804D65A4(MP::D2AMpMenuResult* result, unsigned char value) {
     result->m104 = value;
@@ -990,14 +990,14 @@ extern "C" __declspec(noinline) inline unsigned int fn_804D65C8(MP::D2AMpMenuRes
 extern "C" __declspec(noinline) inline void fn_804D65D4(MP::D2AMpMenu* menu, int value) {
     menu->mE8 = value;
 }
-extern "C" __declspec(noinline) inline void fn_804D65DC(atn::net::NetRanking_unk* ranking, int state) {
+__declspec(noinline) inline void atn::net::NetRanking_unk::fn_804D65DC(int state) {
     if (state == 2) {
-        ranking->fn_8050CDA8();
+        this->fn_8050CDA8();
     }
-    if (state == 2 && ranking->mIndex != -1) {
-        ranking->mTimes[ranking->mIndex] = -1;
+    if (state == 2 && this->mIndex != -1) {
+        this->mTimes[this->mIndex] = -1;
     }
-    ranking->mState = state;
+    this->mState = state;
 }
 extern "C" __declspec(noinline) inline int fn_804D6644(MP::D2AMpMenu* menu) {
     return menu->mC8;
@@ -1005,8 +1005,8 @@ extern "C" __declspec(noinline) inline int fn_804D6644(MP::D2AMpMenu* menu) {
 extern "C" __declspec(noinline) inline bool fn_804D664C(PPManager2_unk* mgr) {
     return mgr->m99EC > 0;
 }
-extern "C" __declspec(noinline) inline int fn_804D6664(GameBgm* bgm) {
-    return bgm->m84 != 0 ? bgm->mNext.mId : bgm->mReq.mId;
+__declspec(noinline) inline int GameBgm::fn_804D6664() {
+    return this->m84 != 0 ? this->mNext.mId : this->mReq.mId;
 }
 extern "C" __declspec(noinline) inline atn::net::NetRanking_unk* fn_804D6680() {
     return lbl_8087F5A4;
@@ -1373,7 +1373,7 @@ void MP::Manager2::vf10() {
                 }
                 if (player->mRef.mChara->IsFrozen_unk() == 1) {
                     player->mRef.mChara->fn_80176ACC();
-                    fn_804D5F58(player->mRef.mChara, 0);
+                    player->mRef.mChara->fn_804D5F58(0);
                     player->mRef.mChara->fn_800D246C(0);
                 }
             }
@@ -1403,7 +1403,7 @@ void MP::Manager2::vf10() {
     } else {
         mgr->m9978 = 0;
     }
-    if ((fn_804D1694())->fn_804D5F98() == 3 || fn_804D5FA0(fn_804D6680()) == 2) {
+    if ((fn_804D1694())->fn_804D5F98() == 3 || (fn_804D6680())->fn_804D5FA0() == 2) {
         if (mgr->mStateVar.fn_804D5FA8() != -1 && mgr->mStateVar.fn_804D5FA8() != 43 &&
             mgr->mStateVar.fn_804D5FA8() != -2 && mgr->mStateVar.fn_804D5FA8() != -3) {
             mgr->fn_804FB470(-2, 22);
@@ -1459,7 +1459,7 @@ void MP::Manager2::vf10() {
         }
         if ((fn_804D1694())->fn_804D16E4() != 0) {
             (fn_804D1694())->fn_804D16E4()->fn_8050CF90();
-            while (fn_804D24A8((fn_804D1694())->fn_804D16E4()) == 0) {
+            while (((fn_804D1694())->fn_804D16E4())->fn_804D24A8() == 0) {
                 OSSleepTicks((long long)100 * (*(unsigned int*)0x800000F8 / 4 / 1000));
             }
         }
@@ -1505,7 +1505,7 @@ void MP::Manager2::vf10() {
         mgr->fn_804FB674();
         break;
     case -2:
-        if (fn_804D24A8((fn_804D1694())->fn_804D16E4()) == 1) {
+        if (((fn_804D1694())->fn_804D16E4())->fn_804D24A8() == 1) {
             mgr->mStateVar.fn_804D169C(7);
             mgr->m9758 = -1;
             if (mgr->m9750 == 0x8B) {
@@ -1520,7 +1520,7 @@ void MP::Manager2::vf10() {
     case 0:
         mgr->mSaveLoad = MP::SaveLoad::fn_805020FC(mgr);
         mgr->mSaveLoad->fn_80502708();
-        fn_804F7EC8(fn_804D6020((fn_804D1694())->fn_804D6024()), 0x9F0);
+        fn_804F7EC8(((fn_804D1694())->fn_804D6024())->fn_804D6020(), 0x9F0);
         fn_804D602C(mgr, 1);
         break;
     case 1:
@@ -1540,7 +1540,7 @@ void MP::Manager2::vf10() {
             fn_804D16F0()->fn_8036503C();
         }
         if (fn_800A555C(GetPad_unk(), 0, 4) != 0) {
-            if (fn_804D6034(fn_804D16F0()) == 0) {
+            if ((fn_804D16F0())->fn_804D6034() == 0) {
                 if (fn_804D16F0() != 0) {
                     fn_804D16F0()->fn_80365320();
                 }
@@ -1592,12 +1592,12 @@ void MP::Manager2::vf10() {
         break;
     case 4:
         (ResMgr_unk())->fn_8046ECDC(0);
-        if (fn_804D24A8((fn_804D1694())->fn_804D16E4()) == 1) {
+        if (((fn_804D1694())->fn_804D16E4())->fn_804D24A8() == 1) {
             mgr->mStateVar.fn_804D169C(5);
             fn_804D603C(mgr, 0);
             fn_804D600C(mgr, 0);
             MpFriendList_unk* list = (fn_804D1694())->fn_804D6024();
-            fn_804D6050(list, ((int*)fn_804D6048(list))[2]);
+            list->fn_804D6050(((int*)list->fn_804D6048())[2]);
             fn_804D6058(mgr);
         }
         break;
@@ -1622,7 +1622,7 @@ void MP::Manager2::vf10() {
             mgr->m2B68.fn_80473F88();
             mgr->m2B50.fn_80473F88();
             mgr->mStateVar.fn_804D169C(7);
-            if (wcslen(fn_804D60E4((fn_804D1694())->fn_804D6024())) != 0) {
+            if (wcslen(((fn_804D1694())->fn_804D6024())->fn_804D60E4()) != 0) {
                 fn_804D16CC()->fn_804AF520(2);
             } else {
                 fn_804D16CC()->fn_804AF520(5);
@@ -1630,15 +1630,15 @@ void MP::Manager2::vf10() {
             fn_804D60EC(fn_804D16CC(), 15);
             mgr->m9770->fn_800D246C(0);
             fn_8026607C(fn_800F7FA0(), &mgr->m9968, 0, 1);
-            if (fn_804D6108(mgr->mSaveLoad) != 0) {
-                if (fn_804D6110(fn_804D613C(fn_804D6108(mgr->mSaveLoad)), 0) != 0) {
-                    mgr->m550 = fn_804D6110(fn_804D613C(fn_804D6108(mgr->mSaveLoad)), 0)->mParamA.m78;
+            if (mgr->mSaveLoad->fn_804D6108() != 0) {
+                if (((mgr->mSaveLoad->fn_804D6108())->fn_804D613C())->fn_804D6110(0) != 0) {
+                    mgr->m550 = ((mgr->mSaveLoad->fn_804D6108())->fn_804D613C())->fn_804D6110(0)->mParamA.m78;
                 }
-                ((GameSaveData_unk*)fn_804D6108(mgr->mSaveLoad))->fn_803BE590();
+                ((GameSaveData_unk*)mgr->mSaveLoad->fn_804D6108())->fn_803BE590();
             }
             if (mgr->m99C0.m00 != 0) {
                 ((fn_804D1694())->fn_804D6024())->fn_8050EAE8();
-                fn_804F7EF0(fn_804D6020((fn_804D1694())->fn_804D6024()), 0x9F0);
+                fn_804F7EF0(((fn_804D1694())->fn_804D6024())->fn_804D6020(), 0x9F0);
             }
             if (GameBgm::GetInstance_unk() != 0) {
                 GameBgm::GetInstance_unk()->fn_8037D4C0(0x548, 0, 1, 0, 0.7f);
@@ -1727,7 +1727,7 @@ void MP::Manager2::vf10() {
                 mgr->mFrame = 0;
             }
         } else if (--mgr->m99EC <= 0) {
-            if ((fn_804D6218((fn_804D1694())->fn_804D16E4()) == 8 || fn_804D24A8((fn_804D1694())->fn_804D16E4()) == 1) &&
+            if ((((fn_804D1694())->fn_804D16E4())->fn_804D6218() == 8 || ((fn_804D1694())->fn_804D16E4())->fn_804D24A8() == 1) &&
                 fn_800A555C(GetPad_unk(), 0, 5) != 0 && (fn_804D1694())->fn_804D6220() == 0) {
                 if ((fn_804D1694())->fn_804D6210() == 1) {
                     (fn_800F7F90())->fn_804DC450(0);
@@ -1873,7 +1873,7 @@ void MP::Manager2::vf10() {
     }
     case 14:
         if (fn_804D5FC0() != 0) {
-            fn_804D636C(fn_804D6374(fn_804D5FC0()), fn_804D637C(fn_804D6374(fn_804D5FC0())) + 1);
+            (fn_804D6374(fn_804D5FC0()))->fn_804D636C((fn_804D6374(fn_804D5FC0()))->fn_804D637C() + 1);
         }
         mgr->fn_804DA2D0(1);
         mgr->fn_804E9360();
@@ -1885,7 +1885,7 @@ void MP::Manager2::vf10() {
         break;
     case 15:
         if (fn_804D5FC0() != 0) {
-            fn_804D636C(fn_804D6374(fn_804D5FC0()), fn_804D637C(fn_804D6374(fn_804D5FC0())) + 1);
+            (fn_804D6374(fn_804D5FC0()))->fn_804D636C((fn_804D6374(fn_804D5FC0()))->fn_804D637C() + 1);
         }
         mgr->fn_804DA2D0(1);
         mgr->fn_804E9360();
@@ -1898,7 +1898,7 @@ void MP::Manager2::vf10() {
         break;
     case 16:
         if (fn_804D5FC0() != 0) {
-            fn_804D636C(fn_804D6374(fn_804D5FC0()), fn_804D637C(fn_804D6374(fn_804D5FC0())) + 1);
+            (fn_804D6374(fn_804D5FC0()))->fn_804D636C((fn_804D6374(fn_804D5FC0()))->fn_804D637C() + 1);
         }
         mgr->fn_804DA2D0(1);
         mgr->fn_804E9360();
@@ -1911,7 +1911,7 @@ void MP::Manager2::vf10() {
         break;
     case 17:
         if (fn_804D5FC0() != 0) {
-            fn_804D636C(fn_804D6374(fn_804D5FC0()), fn_804D637C(fn_804D6374(fn_804D5FC0())) + 1);
+            (fn_804D6374(fn_804D5FC0()))->fn_804D636C((fn_804D6374(fn_804D5FC0()))->fn_804D637C() + 1);
         }
         mgr->fn_804DA2D0(1);
         mgr->fn_804E9360();
@@ -1928,7 +1928,7 @@ void MP::Manager2::vf10() {
         break;
     case 13:
         if (fn_804D5FC0() != 0) {
-            fn_804D636C(fn_804D6374(fn_804D5FC0()), fn_804D637C(fn_804D6374(fn_804D5FC0())) + 1);
+            (fn_804D6374(fn_804D5FC0()))->fn_804D636C((fn_804D6374(fn_804D5FC0()))->fn_804D637C() + 1);
         }
         if (mgr->fn_804DA2D0(0) == 1) {
             (ResMgr_unk())->fn_8046ECDC(0);
@@ -1970,7 +1970,7 @@ void MP::Manager2::vf10() {
             PPPlayer_unk* own = mgr->fn_804EB870();
             if (own != 0) {
                 own->mRef.mChara = ((PlayerManager*)fn_8000D9E8())->GetHead_unk();
-                fn_804D63A8(own->mRef.mChara, 1);
+                own->mRef.mChara->fn_804D63A8(1);
                 own->mFlags.m27 = 1;
             }
             mgr->m608 = -1;
@@ -1979,23 +1979,23 @@ void MP::Manager2::vf10() {
                 if (player->mFlags.mActive == 1) {
                     mgr->fn_804EAA84(player->mRef.mChara, 1, 0);
                     if (player->mEquip0.m04.mOn) {
-                        if (fn_804D63D0(mgr) != 2 && fn_804D63D8(player->mRef.mChara) != 0) {
+                        if (fn_804D63D0(mgr) != 2 && player->mRef.mChara->fn_804D63D8() != 0) {
                             for (int j = 0; j < 4; j++) {
-                                if (fn_804D63D8(player->mRef.mChara)->mD8[j] > 0) {
-                                    WeaponParamEntry_unk* id = fn_80206B14(fn_804D63D8(player->mRef.mChara)->mD4[j],
-                                                         fn_804D63D8(player->mRef.mChara)->mD8[j]);
+                                if (player->mRef.mChara->fn_804D63D8()->mD8[j] > 0) {
+                                    WeaponParamEntry_unk* id = fn_80206B14(player->mRef.mChara->fn_804D63D8()->mD4[j],
+                                                         player->mRef.mChara->fn_804D63D8()->mD8[j]);
                                     fn_804D63E0(*fn_80266FB4(player->mRef.mChara->fn_80266FA4(), j), id);
                                 }
                             }
                             for (int j = 0; j < 5; j++) {
-                                if (fn_804D63D8(player->mRef.mChara)->m108[j] >= 0 &&
+                                if (player->mRef.mChara->fn_804D63D8()->m108[j] >= 0 &&
                                     player->mRef.mChara->GetProtector(j) != 0) {
-                                    EquipParamEntry_unk* id = fn_8020ED84(j, fn_804D63D8(player->mRef.mChara)->m108[j]);
-                                    fn_804D63F8(player->mRef.mChara->GetProtector(j), id);
+                                    EquipParamEntry_unk* id = fn_8020ED84(j, player->mRef.mChara->fn_804D63D8()->m108[j]);
+                                    (player->mRef.mChara->GetProtector(j))->fn_804D63F8(id);
                                 }
                             }
                         }
-                        fn_804D6400(player->mRef.mChara->GetStatus_unk(), player->mEquip0.m04.mLevel);
+                        (player->mRef.mChara->GetStatus_unk())->fn_804D6400(player->mEquip0.m04.mLevel);
                     }
                 }
             }
@@ -2105,7 +2105,7 @@ void MP::Manager2::vf10() {
         mgr->m544 = mgr->mMode;
         ((fn_804D1694())->fn_804D6024())->fn_8050F8C4(1);
         ((fn_804D1694())->fn_804D6024())->fn_8050EAE8();
-        fn_804F7EF0(fn_804D6020((fn_804D1694())->fn_804D6024()), 0x9F0);
+        fn_804F7EF0(((fn_804D1694())->fn_804D6024())->fn_804D6020(), 0x9F0);
         fn_804D00B8(0xFB, 2);
         mgr->fn_804E9C64();
         PPPlayer_unk* own = mgr->fn_804EB870();
@@ -2126,12 +2126,12 @@ void MP::Manager2::vf10() {
                 }
                 CharaIdEntry_unk* info = (CharaIdEntry_unk*)fn_804D1694()->vf14(player->mAid);
                 if (info != 0 && mgr->fn_804EB3CC(i) == 0) {
-                    fn_804D8078((PPCharaInfo_unk*)player->m004, (PPCharaInfo_unk*)player->mRef.mChara->GetInfo_unk());
+                    ((PPCharaInfo_unk*)player->m004)->fn_804D8078((PPCharaInfo_unk*)player->mRef.mChara->GetInfo_unk());
                     player->m08 = (char*)info + 0x10;
                     player->m0C = (char*)info + 0x10;
-                    fn_804D6484(player->mRef.mChara, (CharaIdEntry_unk*)player->m004);
+                    player->mRef.mChara->fn_804D6484((CharaIdEntry_unk*)player->m004);
                 }
-                chr::CharaData_unk* data = fn_804D63D8(player->mRef.mChara);
+                chr::CharaData_unk* data = player->mRef.mChara->fn_804D63D8();
                 if (data != 0 && data->mC8 >= 0) {
                     sprintf(name, "%s\0", player->mRef.mChara->GetInfo_unk()->m14);
                     int len = strlen(name);
@@ -2146,7 +2146,7 @@ void MP::Manager2::vf10() {
                     }
                 }
                 for (int j = 0; j < 4; j++) {
-                    (player->mRef.mChara->GetStatus_unk())->fn_803396FC(j, *(const CharaStatusPair_unk*)((char*)fn_804D63D8(player->mRef.mChara) + j * 8 + 0xE8));
+                    (player->mRef.mChara->GetStatus_unk())->fn_803396FC(j, *(const CharaStatusPair_unk*)((char*)player->mRef.mChara->fn_804D63D8() + j * 8 + 0xE8));
                 }
                 player->mRef.mChara->GetStatus_unk()->fn_8012B3E8();
                 player->mRef.mChara->GetStatus_unk()->fn_8012B988();
@@ -2159,7 +2159,7 @@ void MP::Manager2::vf10() {
             if (player->mB0 == 12 || player->mB0 == 21) {
                 GameScene* field = mgr->mGame->fn_8013C504();
                 if (field != 0) {
-                    atn::SimpleArray<gs::AiArea>* routes = fn_804D649C(field);
+                    atn::SimpleArray<gs::AiArea>* routes = field->fn_804D649C();
                     for (unsigned int j = 0; j < routes->size(); j++) {
                         gs::AiArea* route = fn_804D80FC(routes, j);
                         if (route->m2C != 0) {
@@ -2184,7 +2184,7 @@ void MP::Manager2::vf10() {
             fn_8050E618(3);
         }
         if (own != 0 && own->mRef.mChara != 0) {
-            fn_804D63A8(own->mRef.mChara, 0);
+            own->mRef.mChara->fn_804D63A8(0);
         }
         int level = 56;
         for (int i = 0; i < fn_804D810C(&mgr->mCharas); i++) {
@@ -2192,7 +2192,7 @@ void MP::Manager2::vf10() {
             if (entry->mRef.mChara == 0) {
                 continue;
             }
-            if (fn_804D63D8(entry->mRef.mChara)->mC8 >= 0) {
+            if (entry->mRef.mChara->fn_804D63D8()->mC8 >= 0) {
                 entry->mRef.mChara->GetStatus_unk()->m1A8.m08 = level;
             }
             entry->mRef.mChara->GetStatus_unk()->fn_8012B3E8();
@@ -2212,7 +2212,7 @@ void MP::Manager2::vf10() {
         if ((fn_804D1694())->fn_804D6278(own->mAid) != 1) {
             PPNetMsg_unk<unsigned char> msg(0x1046);
             unsigned char* data = msg.GetData_unk();
-            data[0] = fn_804D64B4(own);
+            data[0] = own->fn_804D64B4();
             fn_804D1694();
             fn_804AE3BC()->fn_8050E094((fn_804D1694())->fn_804D6228(), 0x1046, data, 1);
             (fn_800F7F90())->fn_804F5A98(own->mAid, 150, data[0]);
@@ -2306,7 +2306,7 @@ void MP::Manager2::vf10() {
                     for (int i = 0; i < 8; i++) {
                         PPPlayer_unk* player = mgr->fn_804D5F0C(i);
                         if (player != 0 && player->mFlags.mActive == 1) {
-                            data->mIds[i] = fn_804D659C(&player->mDC);
+                            data->mIds[i] = player->mDC.fn_804D659C();
                         } else {
                             data->mIds[i] = 0;
                         }
@@ -2350,7 +2350,7 @@ void MP::Manager2::vf10() {
                         mgr->fn_804E448C();
                     } else {
                         ((fn_804D1694())->fn_804D6024())->fn_8050EAE8();
-                        fn_804F7EF0(fn_804D6020((fn_804D1694())->fn_804D6024()), 0x9F0);
+                        fn_804F7EF0(((fn_804D1694())->fn_804D6024())->fn_804D6020(), 0x9F0);
                     }
                     if (GameBgm::GetInstance_unk() != 0) {
                         if (mgr->m2B80.m04 == 0 || mgr->m2B80.m04 == 3) {
@@ -2541,16 +2541,16 @@ void MP::Manager2::vf10() {
     case 35:
         if (fn_804D6680()->fn_8050C840(3) == 1) {
             MpFriendList_unk* list = (fn_804D1694())->fn_804D6024();
-            void* data = fn_804D6048(list);
-            wchar_t* name = fn_804D60E4(list);
+            void* data = list->fn_804D6048();
+            wchar_t* name = list->fn_804D60E4();
             fn_804D6680()->fn_8050CCD0(0, ((int*)data)[2], name, 0x20);
         } else {
-            fn_804D65DC(fn_804D6680(), 5);
+            (fn_804D6680())->fn_804D65DC(5);
         }
         mgr->mStateVar.fn_804D169C(36);
         break;
     case 36:
-        if (fn_804D5FA0(fn_804D6680()) == 5) {
+        if ((fn_804D6680())->fn_804D5FA0() == 5) {
             mgr->mStateVar.fn_804D169C(37);
         }
         break;
@@ -2579,7 +2579,7 @@ void MP::Manager2::vf10() {
         mgr->mStateVar.fn_804D169C(41);
         break;
     case 41:
-        if (fn_804D5FA0(fn_804D6680()) == 8) {
+        if ((fn_804D6680())->fn_804D5FA0() == 8) {
             mgr->mStateVar.fn_804D169C(42);
             fn_804D16CC()->fn_804AF520(18);
         }
@@ -2593,7 +2593,7 @@ void MP::Manager2::vf10() {
     if (fn_800CB58C(&mgr->m2B70) == 0) {
         fn_800CB5C8(&mgr->m2B70, 0, 0);
     }
-    if (mgr->mFrame % 300 == 0 && GameBgm::GetInstance_unk() != 0 && fn_804D6664(GameBgm::GetInstance_unk()) == 0) {
+    if (mgr->mFrame % 300 == 0 && GameBgm::GetInstance_unk() != 0 && (GameBgm::GetInstance_unk())->fn_804D6664() == 0) {
         int state = mgr->mStateVar.fn_804D5FA8();
         if ((state >= 7 && mgr->mStateVar.fn_804D5FA8() <= 11) ||
             (mgr->mStateVar.fn_804D5FA8() == 12 && fn_804D5FC0() != 0 && fn_804D6354(fn_804D5FC0()) < 7) ||
@@ -4766,32 +4766,32 @@ struct PPCharaState2_unk {
     PackedMotion_unk mMotion;
 };
 
-extern "C" __declspec(noinline) inline atn::Vector3* fn_804E8090(CharaTask* chara, int i) {
-    return &chara->m13B8[i];
+__declspec(noinline) inline atn::Vector3* CharaTask::fn_804E8090(int i) {
+    return &this->m13B8[i];
 }
-extern "C" __declspec(noinline) inline int fn_804E80A0(CharaTask* chara) {
-    return chara->mC4C;
+__declspec(noinline) inline int CharaTask::fn_804E80A0() {
+    return this->mC4C;
 }
-extern "C" __declspec(noinline) inline float fn_804E80A8(CharaTask* chara, int i) {
-    return chara->m13D0[i];
+__declspec(noinline) inline float CharaTask::fn_804E80A8(int i) {
+    return this->m13D0[i];
 }
-extern "C" __declspec(noinline) inline int fn_804E80B8(CharaTask* chara) {
-    return chara->m524;
+__declspec(noinline) inline int CharaTask::fn_804E80B8() {
+    return this->m524;
 }
-extern "C" __declspec(noinline) inline float fn_804E80C0(CharaTask* chara) {
-    return chara->m588;
+__declspec(noinline) inline float CharaTask::fn_804E80C0() {
+    return this->m588;
 }
 extern "C" __declspec(noinline) inline void fn_804E80C8(PPHalfVec_unk* dst, const atn::Vector3* v) {
     dst->x = PackHalf_unk(v->x);
     dst->y = PackHalf_unk(v->y);
     dst->z = PackHalf_unk(v->z);
 }
-extern "C" __declspec(noinline) inline atn::Vector3* fn_804E81C4(CharaTask* chara) {
-    return &chara->mFA4;
+__declspec(noinline) inline atn::Vector3* CharaTask::fn_804E81C4() {
+    return &this->mFA4;
 }
 // inferred: copy of an entry of the character list (weak copy, as fn_804D8078)
-extern "C" __declspec(noinline) inline void fn_804E7434(PPCharaEntry_unk* dst, const PPCharaEntry_unk* src) {
-    *dst = *src;
+__declspec(noinline) inline void PPCharaEntry_unk::fn_804E7434(const PPCharaEntry_unk* src) {
+    *this = *src;
 }
 extern "C" int fn_804E650C(CharaTask* chara);
 extern "C" int fn_804CF424(atn::Model* model);
@@ -5492,17 +5492,17 @@ void PPManager2_unk::fn_804E7AC0() {
         PPNetMsg_unk<PPCharaState_unk, 0x35> msg(0x1017);
         PPCharaState_unk* data = msg.GetData_unk();
         data->mPos = *own->fn_8013C38C();
-        data->mMove = *fn_804E8090(own, 0) - *fn_804E8090(own, 1);
-        if (own->fn_8013C3A8() != 0 && fn_804E80A0(own) < 3) {
+        data->mMove = *own->fn_804E8090(0) - *own->fn_804E8090(1);
+        if (own->fn_8013C3A8() != 0 && own->fn_804E80A0() < 3) {
             data->mMove *= 0.1f;
         }
         data->mRotY = own->GetRot_unk()->y;
-        data->mTurn = atn::WrapAngle_unk(fn_804E80A8(own, 0) - fn_804E80A8(own, 1));
-        int node = fn_804E80B8(own);
+        data->mTurn = atn::WrapAngle_unk(own->fn_804E80A8(0) - own->fn_804E80A8(1));
+        int node = own->fn_804E80B8();
         atn::Vector3 pos((&own->GetModel_unk()->fn_80147A00()[node])->mPos);
-        pos.z -= fn_804E80C0(own);
+        pos.z -= own->fn_804E80C0();
         fn_804E80C8(&data->mNode, &pos);
-        fn_804E80C8(&data->mFA4, fn_804E81C4(own));
+        fn_804E80C8(&data->mFA4, own->fn_804E81C4());
         fn_804CF374(&data->mMotion, own->GetModel_unk(), slot);
         fn_804D1694();
         fn_804AE3BC()->fn_8050E094(-1, 0x1017, data, 0);
@@ -5526,17 +5526,17 @@ void PPManager2_unk::fn_804E7AC0() {
         PPNetMsg_unk<PPCharaState2_unk, 0x3A> msg(0x101E);
         PPCharaState2_unk* data = msg.GetData_unk();
         data->mPos = *chara->fn_8013C38C();
-        data->mMove = *fn_804E8090(chara, 0) - *fn_804E8090(chara, 1);
-        if (chara->fn_8013C3A8() != 0 && fn_804E80A0(chara) < 3) {
+        data->mMove = *chara->fn_804E8090(0) - *chara->fn_804E8090(1);
+        if (chara->fn_8013C3A8() != 0 && chara->fn_804E80A0() < 3) {
             data->mMove *= 0.1f;
         }
         data->mRotY = chara->GetRot_unk()->y;
-        data->mTurn = atn::WrapAngle_unk(fn_804E80A8(chara, 0) - fn_804E80A8(chara, 1));
-        int node = fn_804E80B8(chara);
+        data->mTurn = atn::WrapAngle_unk(chara->fn_804E80A8(0) - chara->fn_804E80A8(1));
+        int node = chara->fn_804E80B8();
         atn::Vector3 pos((&chara->GetModel_unk()->fn_80147A00()[node])->mPos);
-        pos.z -= fn_804E80C0(chara);
+        pos.z -= chara->fn_804E80C0();
         fn_804E80C8(&data->mNode, &pos);
-        fn_804E80C8(&data->mFA4, fn_804E81C4(chara));
+        fn_804E80C8(&data->mFA4, chara->fn_804E81C4());
         fn_804CF374(&data->mMotion, chara->GetModel_unk(), slot);
         data->mIndex = player->mAid;
         data->mIsChara = 0;
@@ -5545,7 +5545,7 @@ void PPManager2_unk::fn_804E7AC0() {
     }
     for (int i = 0; i < fn_804D810C(&this->mCharas); i++) {
         PPCharaEntry_unk entry;
-        fn_804E7434(&entry, fn_804D64A4(&this->mCharas, i));
+        entry.fn_804E7434(fn_804D64A4(&this->mCharas, i));
         CharaTask* chara = entry.mRef.mChara;
         if (!entry.mActive || chara == 0) {
             continue;
@@ -5560,17 +5560,17 @@ void PPManager2_unk::fn_804E7AC0() {
         PPNetMsg_unk<PPCharaState2_unk, 0x3A> msg(0x101E);
         PPCharaState2_unk* data = msg.GetData_unk();
         data->mPos = *chara->fn_8013C38C();
-        data->mMove = *fn_804E8090(chara, 0) - *fn_804E8090(chara, 1);
-        if (chara->fn_8013C3A8() != 0 && fn_804E80A0(chara) < 3) {
+        data->mMove = *chara->fn_804E8090(0) - *chara->fn_804E8090(1);
+        if (chara->fn_8013C3A8() != 0 && chara->fn_804E80A0() < 3) {
             data->mMove *= 0.1f;
         }
         data->mRotY = chara->GetRot_unk()->y;
-        data->mTurn = atn::WrapAngle_unk(fn_804E80A8(chara, 0) - fn_804E80A8(chara, 1));
-        int node = fn_804E80B8(chara);
+        data->mTurn = atn::WrapAngle_unk(chara->fn_804E80A8(0) - chara->fn_804E80A8(1));
+        int node = chara->fn_804E80B8();
         atn::Vector3 pos((&chara->GetModel_unk()->fn_80147A00()[node])->mPos);
-        pos.z -= fn_804E80C0(chara);
+        pos.z -= chara->fn_804E80C0();
         fn_804E80C8(&data->mNode, &pos);
-        fn_804E80C8(&data->mFA4, fn_804E81C4(chara));
+        fn_804E80C8(&data->mFA4, chara->fn_804E81C4());
         fn_804CF374(&data->mMotion, chara->GetModel_unk(), slot);
         data->mIndex = i;
         data->mIsChara = 1;

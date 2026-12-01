@@ -368,6 +368,16 @@ class Cannonball; // gmk/Cannonball.h
 }
 class CharaTask : public atn::Task {
 public:
+    atn::Vector3* fn_804E81C4();
+    float fn_804E80C0();
+    int fn_804E80B8();
+    float fn_804E80A8(int);
+    int fn_804E80A0();
+    atn::Vector3* fn_804E8090(int);
+    void fn_804D6484(CharaIdEntry_unk*);
+    chr::CharaData_unk* fn_804D63D8();
+    void fn_804D63A8(int);
+    void fn_804D5F58(int);
     chr::ControlBase* fn_80387540() { return mControl.get(); } // inferred: weak copy 0x80387540
     int fn_805ABD6C() { return mF94; } // inferred: weak copy 0x805ABD6C
     int fn_8038B648() { return mC48; } // inferred: weak copy 0x8038B648
