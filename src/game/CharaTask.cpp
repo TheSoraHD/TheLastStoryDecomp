@@ -2027,6 +2027,7 @@ inline bool CharaTask::HasRideParts_unk() {
 // NONMATCHING: 95.6% - the flag word of the mFlag31 test stays in r3 (the original reloads it for
 // fn_80139EB0), and from/to of the ray test get r30/r31 the other way round; tried accessors, local
 // orders, an inline ray-test helper.
+template <class P> static inline int CallRefF8241_unk(P* p) { return p->fn_80179D44(); }
 void CharaTask::vf34(const atn::Vector3& rot, int arg, float a, float b) {
     atn::Vector3 oldPos(mPos);
     atn::Vector3 oldRot(mRot);
@@ -2058,7 +2059,7 @@ void CharaTask::vf34(const atn::Vector3& rot, int arg, float a, float b) {
             from.y += 5.0f;
             to.y -= 5.0f;
             ColliManager_unk* colli = lbl_8087EE98;
-            if (colli->fn_8004ED34(&result, &from, &to, fn_80179D44() | 0x80000000, 0, 0) != 0) {
+            if (colli->fn_8004ED34(&result, &from, &to, CallRefF8241_unk(this) | 0x80000000, 0, 0) != 0) {
                 mFlag3 = IsLanded_unk(result);
                 if (mFlag3) {
                     mFlag31 = 0;
