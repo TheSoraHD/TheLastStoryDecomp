@@ -63,7 +63,7 @@ void GXCallDisplayList(const void* list, unsigned int size);
 // inferred: PSMTXInverse + transpose (normal matrix of a position matrix)
 extern "C" void PSMTXInvXpose(const Mtx src, Mtx dst);
 // inferred: texture matrix from scale, rotation (sin, cos) and translation
-extern "C" void fn_800D5C84(Mtx m, float sx, float sy, float s, float c, float tx, float ty);
+extern "C" void fn_800D5C84(float m[3][4], float sx, float sy, float c, float s, float tx, float ty);
 
 
 // inferred: texture of a shader (12 bytes, ShaderTexEntry_unk of atn/Shader_unk.h)

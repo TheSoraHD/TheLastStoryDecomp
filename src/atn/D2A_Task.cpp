@@ -1,3 +1,4 @@
+#include "atn/Font_unk.h"
 #include "atn/D2A_Texture.h"
 #include "atn/D2A_Data.h"
 #include "atn/D2A_Task.h"
@@ -23,10 +24,9 @@ namespace atn {
 class Font_unk; // inferred: the font of the texts (atn/Font_unk.h)
 }
 extern "C" atn::Font_unk* lbl_8087EEC8;
-extern "C" void fn_8006F548(atn::Font_unk* mgr, std::basic_string<wchar_t>& out, int id); // inferred: text by id
 
 inline void GetText_unk(std::basic_string<wchar_t>& out, int id) {
-    fn_8006F548(lbl_8087EEC8, out, id);
+    lbl_8087EEC8->fn_8006F548(out, (const char*)id); // inferred: the id is the SJIS text
 }
 
 

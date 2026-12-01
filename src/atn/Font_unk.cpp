@@ -556,9 +556,9 @@ int Font_unk::fn_8006F420(char* dst, const wchar_t* src, unsigned int size) {
 }
 
 // inferred: SJIS to std::wstring
-extern "C" int fn_8006F548(Font_unk* self, std::basic_string<wchar_t>& dst, const char* src) {
+int Font_unk::fn_8006F548(std::basic_string<wchar_t>& dst, const char* src) {
     wchar_t buf[256];
-    int n = self->fn_8006F2F0(buf, src, 256);
+    int n = fn_8006F2F0(buf, src, 256);
     dst = buf;
     return n;
 }
