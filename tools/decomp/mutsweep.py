@@ -264,6 +264,36 @@ def mutations(lines, a, b):
     out += mutations2(lines, a, b)
     out += mutations_inl(lines, a, b)
     out += mutations_inle(lines, a, b)
+    out += mutations_hoist(lines, a, b)
+    return out
+
+
+def mutations_hoist(lines, a, b):
+    """hoist - `T x = e;` inside a loop/block: `T x;` before the enclosing loop (or at the top of the block) and
+    `x = e;` in place (cierres-20261201: the declaration point changes the register numbering, atn/Model
+    fn_8009A0F8); dsplit - `T x = e;` -> `T x;` + `x = e;` in place."""
+    out = []
+    for i in range(a, b):
+        m = decl.match(lines[i])
+        if not m:
+            continue
+        ind, typ, name, expr = m.groups()
+        if "&" in typ or "const" in typ:
+            continue
+        new = lines[:i] + ["%s%s %s;" % (ind, typ, name), "%s%s = %s;" % (ind, name, expr)] + lines[i + 1:]
+        out.append(("dsplit %d" % (i + 1), new))
+        # enclosing loop: previous line with smaller indentation that starts a for/while/do block
+        for j in range(i - 1, a - 1, -1):
+            lj = lines[j]
+            if not lj.strip():
+                continue
+            indj = len(lj) - len(lj.lstrip())
+            if indj < len(ind):
+                if re.match(r"\s*(for|while|do)\b", lj):
+                    new = lines[:j] + [" " * indj + "%s %s;" % (typ, name)] + lines[j:i] + \
+                        ["%s%s = %s;" % (ind, name, expr)] + lines[i + 1:]
+                    out.append(("hoist %d" % (i + 1), new))
+                break
     return out
 
 # ---- kinds added in barrido-20261121 (retouches that closed functions in grandes-20261120) ----
