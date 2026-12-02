@@ -171,16 +171,17 @@ XsfChunk_unk* XsfIter_unk::fn_805BED50() {
     return 0;
 }
 
-// inferred: number of child chunks
-// NONMATCHING: 87.3% - the original keeps `first == 0` as a value and a running pointer; tried a
-// running pointer instead of the offset (73%).
+// inferred: number of child chunks (the original tests `first` once, before the loop, and walks with a
+// running pointer)
 int XsfIter_unk::fn_805BEE04() {
+    XsfChunk_unk* p;
     XsfChunk_unk* first = mChunk;
+    char* cur = (char*)first;
     unsigned int type = GetType(first) + 1;
     int count = 0;
-    int offset = 0;
+    bool valid = first != 0;
     for (;;) {
-        XsfChunk_unk* p = (XsfChunk_unk*)((char*)first + offset + GetSize(first));
+        p = (XsfChunk_unk*)(cur + (valid ? first->mSize : 0));
         if (!IsValid(p)) {
             return count;
         }
@@ -190,7 +191,7 @@ int XsfIter_unk::fn_805BEE04() {
         if (type == GetType(p)) {
             count++;
         }
-        offset += GetSize(p);
+        cur += GetSize(p);
     }
 }
 
