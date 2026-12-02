@@ -54,3 +54,37 @@ index 0cf1fb2..8f35cf4 100644
      float scale = 1.0f;
      wchar_t text[0x40];
      if (mSlot.fn_8044E610() != 0) {
+diff --git a/src/chr/ControlAttackBase.cpp b/src/chr/ControlAttackBase.cpp
+index 4f2fd21..818669b 100644
+--- a/src/chr/ControlAttackBase.cpp
++++ b/src/chr/ControlAttackBase.cpp
+@@ -343,13 +343,16 @@ int ControlAttack::vf0C() {
+     if (chara->m674 < 0) {
+         return 1;
+     }
+-    Motion_unk* motion = &chara->mMotion;
+-    if (chara->mMotion.mTracks[0].m08 < 6.0f && 6.0f <= chara->mMotion.mTracks[0].m08 + chara->mMotion.mTracks[0].m0C) {
+-        fn_800C344C(sSwingSe[rand() % 3], &chara->mPos, 0, -1, 1.0f);
++    Motion_unk* motion;
++    atn::Vector3* pos = &chara->mPos;
++    float swing = 6.0f;
++    if (chara->mMotion.mTracks[0].m08 < swing && swing <= chara->mMotion.mTracks[0].m08 + chara->mMotion.mTracks[0].m0C) {
++        fn_800C344C(sSwingSe[rand() % 3], pos, 0, -1, 1.0f);
+     }
++    motion = &chara->mMotion;
+     float speed = 0.0f;
+     if (mChara->mType == 0 && SetConfig::sInstance->mControl.mAttackType != 0 &&
+-        (motion->mTracks[0].m00 == 0x162 || mChara->mMotion.mTracks[0].m00 == 0x163)) {
++        !(motion->mTracks[0].m00 != 0x162 && motion->mTracks[0].m00 != 0x163)) {
+         if (motion->mTracks[0].m08 > 4.0f && motion->mTracks[0].m08 <= 16.0f) {
+             speed = 1.0f;
+         } else {
+@@ -360,7 +363,7 @@ int ControlAttack::vf0C() {
+         }
+     }
+     if (mChara->mType == 0 && mChara->m50 == 0xAAE76 &&
+-        (motion->mTracks[0].m00 == 0x157 || motion->mTracks[0].m00 == 0x156)) {
++        !(motion->mTracks[0].m00 != 0x156 && motion->mTracks[0].m00 != 0x157)) {
+         if (motion->mTracks[0].m08 < 72.0f) {
+             if (motion->mTracks[0].m08 > 50.0f) {
+                 speed = 1.0f;
