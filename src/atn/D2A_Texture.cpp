@@ -11,10 +11,10 @@
 
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" char* strcpy(char* dst, const char* src);
+extern "C" char* strrchr(const char* s, int c);
 extern "C" std::string fn_8006B174(const std::string& path);
 extern "C" std::string fn_8006B2D8(const std::string& path);
 extern "C" unsigned int fn_800DC6B4(const char* s);
-extern "C" const char lbl_8073E57C[];
 extern "C" float fn_800A6BD4(const unsigned char* code, float value);
 extern "C" unsigned int fn_800DC6B4(const char* text);
 extern "C" int fn_801F03AC(void* table, int key);
@@ -137,7 +137,7 @@ D2A_Texture::D2A_Texture(D2A_Data* owner, unsigned short id) : D2A_Common(owner,
     mType = 0;
 
     char name[0x20];
-    sprintf(name, lbl_8073E57C, id);
+    sprintf(name, "uv%04d\0", id);
     mTexRect.mName = fn_800DC6B4(name);
     mTexRect.mTables[0].fn_801F04FC(0, 1, 0.0f);
     mTexRect.mTables[1].fn_801F04FC(0, 1, 0.0f);
@@ -145,7 +145,7 @@ D2A_Texture::D2A_Texture(D2A_Data* owner, unsigned short id) : D2A_Common(owner,
     mTexRect.mTables[3].fn_801F04FC(0, 1, 1.0f);
     TexUpdateAnim_unk(mTexRect, 0);
 
-    sprintf(name, lbl_8073E57C + 8, id);
+    sprintf(name, "mask_uv%04d\0", id);
     mTexScale.mName = fn_800DC6B4(name);
     mTexScale.mTables[0].fn_801F04FC(0, 1, 0.0f);
     mTexScale.mTables[1].fn_801F04FC(0, 1, 0.0f);
@@ -325,50 +325,75 @@ struct D2A_PointerArray_unk {
 };
 static void SetLayoutFloat_unk(D2A_PointerArray_unk* array, unsigned int hash, int index, float value);
 
-// NONMATCHING: the path normalization and string temporaries still differ from MWCC.
 int atn::D2A_Texture::fn_801FD5A0(const char* path, int arg) {
     char fullPath[0x100];
+    char dirPath[0x100];
+    char fileName[0x40];
     strcpy(fullPath, path);
-    std::string name = fn_8006B174(std::string(fullPath));
-    std::string base = fn_8006B2D8(name);
-    if (base.size() >= 3 && base.substr(base.size() - 3) == "_jp") {
-        base.replace(base.size() - 3, 3, "_xx");
+    char* sep = strrchr(fullPath, '\\');
+    if (sep == 0) {
+        sep = strrchr(fullPath, '/');
     }
-    base += ".texture";
-    strcpy(fullPath, base.c_str());
+    if (sep != 0) {
+        strcpy(fileName, sep + 1);
+        sep[1] = 0;
+        strcpy(dirPath, fullPath);
+        std::string name(fileName);
+        name = fn_8006B174(name);
+        name = fn_8006B2D8(name);
+        int size = name.size();
+        if (size >= 3 && std::string(name, size - 3, size) == "_jp") {
+            name.replace(size - 3, size - 1, "_xx");
+        }
+        name += ".texture";
+        strcpy(fileName, name.c_str());
+    }
     if (arg == 0) {
         return 1;
     }
     this->mTexture0.fn_800D58A4();
-    if (fullPath[0] == 0) {
-        this->mTexture0.fn_800D5908(lbl_8073E57C + 0x26);
+    if (fileName[0] == 0) {
+        this->mTexture0.fn_800D5908("/common/sys_white.texture");
     } else {
-        this->mTexture0.fn_800D5908(fullPath);
+        this->mTexture0.fn_800D5908(fileName);
     }
     this->mTexture0.m2D = 1;
     this->mTexture0.m2E = 1;
     return 1;
 }
 
-// NONMATCHING: mirrors fn_801FD5A0; this overload rejects an empty source path.
+// Same as fn_801FD5A0 for the second texture; rejects an empty source path.
 int atn::D2A_Texture::fn_801FDA20(const char* path, int arg) {
     if (*path == 0) {
         return 0;
     }
     char fullPath[0x100];
+    char dirPath[0x100];
+    char fileName[0x40];
     strcpy(fullPath, path);
-    std::string name = fn_8006B174(std::string(fullPath));
-    std::string base = fn_8006B2D8(name);
-    if (base.size() >= 3 && base.substr(base.size() - 3) == "_jp") {
-        base.replace(base.size() - 3, 3, "_xx");
+    char* sep = strrchr(fullPath, '\\');
+    if (sep == 0) {
+        sep = strrchr(fullPath, '/');
     }
-    base += ".texture";
-    strcpy(fullPath, base.c_str());
+    if (sep != 0) {
+        strcpy(fileName, sep + 1);
+        sep[1] = 0;
+        strcpy(dirPath, fullPath);
+        std::string name(fileName);
+        name = fn_8006B174(name);
+        name = fn_8006B2D8(name);
+        int size = name.size();
+        if (size >= 3 && std::string(name, size - 3, size) == "_jp") {
+            name.replace(size - 3, size - 1, "_xx");
+        }
+        name += ".texture";
+        strcpy(fileName, name.c_str());
+    }
     if (arg == 0) {
         return 1;
     }
     this->mTexture1.fn_800D58A4();
-    this->mTexture1.fn_800D5908(fullPath);
+    this->mTexture1.fn_800D5908(fileName);
     this->mTexture1.m2D = 1;
     this->mTexture1.m2E = 1;
     return 1;
