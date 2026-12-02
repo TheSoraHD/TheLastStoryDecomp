@@ -1277,8 +1277,8 @@ __declspec(noinline) int Em202ForestSpider::fn_8027819C() {
     return alive <= 1;
 }
 
-// NONMATCHING: 72.14% - the original sets the vector to zero (lbl_807C7030) before the head position and
-// scales each component (100% with both), but then vf170 calls it out of line (inline budget): kept as is
+// NONMATCHING: 91.4% - the original first sets the vector to zero (lbl_807C7030), a store that the head
+// position overwrites (with it this function and vf170 are at 100%: docs/bajas-20261202-qK2.patch)
 void Em202ForestSpider::fn_80278218(atn::Vector3& center) {
     int n = 1;
     center = lbl_8087F8A0->mHead->mPos;
@@ -1288,9 +1288,11 @@ void Em202ForestSpider::fn_80278218(atn::Vector3& center) {
             center += c->mPos;
         }
     }
-    center *= 1.0f / (float)n;
+    float scale = 1.0f / (float)n;
+    center *= scale;
 }
 
+// NONMATCHING: 94.0% - the zero store of the inlined fn_80278218
 gs::WarpPoint* Em202ForestSpider::vf170() {
     atn::Vector3 center;
     fn_80278218(center);

@@ -1,0 +1,10 @@
+--- a/src/game/Em202ForestSpider.cpp
++++ b/src/game/Em202ForestSpider.cpp
+@@ -1280,6 +1280,7 @@
+ // NONMATCHING: 91.4% - the original first sets the vector to zero (lbl_807C7030), a store that the head
+ // position overwrites (with it this function and vf170 are at 100%: docs/bajas-20261202-qK2.patch)
+ void Em202ForestSpider::fn_80278218(atn::Vector3& center) {
++    center = lbl_807C7030;
+     int n = 1;
+     center = lbl_8087F8A0->mHead->mPos;
+     for (CharaTask* c = FriendManager::sInstance->fn_8036554C(); c != 0; c = NextChara_unk(c)) {
