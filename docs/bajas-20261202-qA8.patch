@@ -1,0 +1,298 @@
+diff --git a/include/std/locale_facets_unk.h b/include/std/locale_facets_unk.h
+index e384212..6e924ba 100644
+--- a/include/std/locale_facets_unk.h
++++ b/include/std/locale_facets_unk.h
+@@ -53,7 +53,11 @@ class ostreambuf_iterator {
+ public:
+     ostreambuf_iterator(basic_ostream<C, T>& s) : sbuf_(s.rdbuf()) {}
+     ostreambuf_iterator& operator=(C c) {
++        bool failed = false;
+         if (sbuf_ != 0 && sbuf_->sputc(c) == -1) {
++            failed = true;
++        }
++        if (failed) {
+             sbuf_ = 0;
+         }
+         return *this;
+@@ -386,11 +390,82 @@ inline O __put_padded_unk(O out, ios_base& str, C fill, const C* pre, int npre,
+     return out;
+ }
+ 
++// inferred: the same padded output of a prefix and a body held in local arrays (inlined by the integer
++// do_put functions; name invented)
++template <class C, class O, int N, int M>
++inline O __put_padded_buf_unk(O out, ios_base& str, C fill, const C (&pre)[N], int npre, const C (&body)[M], int n) {
++    int pad = 0;
++    if (str.mWidth > npre + n) {
++        pad = str.mWidth - (npre + n);
++    }
++    unsigned short adjust = str.flags() & __adjustfield_unk;
++    if (adjust != __left_unk && adjust != __internal_unk) {
++        for (int i = 0; i < pad; i++) {
++            *out++ = fill;
++        }
++    }
++    const C* p = pre;
++    for (int i = 0; i < npre; i++) {
++        *out++ = *p++;
++    }
++    if (adjust == __internal_unk) {
++        for (int i = 0; i < pad; i++) {
++            *out++ = fill;
++        }
++    }
++    const C* q = body;
++    for (int i = 0; i < n; i++) {
++        *out++ = *q++;
++    }
++    if (adjust == __left_unk) {
++        for (int i = 0; i < pad; i++) {
++            *out++ = fill;
++        }
++    }
++    str.mWidth = 0;
++    return out;
++}
++
++// inferred: the same with the body in a string (do_put(long double); name invented)
++template <class C, class O, int N>
++inline O __put_padded_pre_unk(O out, ios_base& str, C fill, const C (&pre)[N], int npre, const C* body, int n) {
++    int pad = 0;
++    if (str.mWidth > npre + n) {
++        pad = str.mWidth - (npre + n);
++    }
++    unsigned short adjust = str.flags() & __adjustfield_unk;
++    if (adjust != __left_unk && adjust != __internal_unk) {
++        for (int i = 0; i < pad; i++) {
++            *out++ = fill;
++        }
++    }
++    const C* p = pre;
++    for (int i = 0; i < npre; i++) {
++        *out++ = *p++;
++    }
++    if (adjust == __internal_unk) {
++        for (int i = 0; i < pad; i++) {
++            *out++ = fill;
++        }
++    }
++    const C* q = body;
++    for (int i = 0; i < n; i++) {
++        *out++ = *q++;
++    }
++    if (adjust == __left_unk) {
++        for (int i = 0; i < pad; i++) {
++            *out++ = fill;
++        }
++    }
++    str.mWidth = 0;
++    return out;
++}
++
+ // inferred: octal output with a leading 0 (zero or showbase) (inlined by the integer do_put; name invented)
+ template <class C, class O, class U>
+ inline O __put_oct_unk(O out, ios_base& str, C fill, U v) {
+     const ctype<C>& ct = use_facet<ctype<C> >(str.getloc());
+-    C buf[0x40];
++    C buf[0x38];
+     C* p = buf;
+     int n = 0;
+     if (v == 0 || (str.flags() & __showbase_unk) != 0) {
+@@ -400,16 +475,16 @@ inline O __put_oct_unk(O out, ios_base& str, C fill, U v) {
+     if (v != 0) {
+         n += __put_digits_unk(str, v, p, ct, false);
+     }
+-    return __put_padded_unk(out, str, fill, buf, 0, buf, n);
++    return __put_padded_buf_unk(out, str, fill, buf, 0, buf, n);
+ }
+ 
+ // inferred: hexadecimal output with 0x or 0X (showbase, uppercase) (inlined by the integer do_put; name
+ // invented)
+ template <class C, class O, class U>
+ inline O __put_hex_unk(O out, ios_base& str, C fill, U v) {
++    int npre = 0;
+     const ctype<C>& ct = use_facet<ctype<C> >(str.getloc());
+     C pre[2];
+-    int npre = 0;
+     if ((str.flags() & __showbase_unk) != 0) {
+         pre[0] = ct.widen('0');
+         if ((str.flags() & __uppercase_unk) != 0) {
+@@ -421,80 +496,119 @@ inline O __put_hex_unk(O out, ios_base& str, C fill, U v) {
+     }
+     C buf[0x20];
+     int n = __put_digits_unk(str, v, buf, ct, false);
+-    return __put_padded_unk(out, str, fill, pre, npre, buf, n);
++    return __put_padded_buf_unk(out, str, fill, pre, npre, buf, n);
++}
++
++// inferred: decimal output of an unsigned integer (inlined by the integer do_put; name invented)
++template <class C, class O, class U>
++inline O __put_udec_unk(O out, ios_base& str, C fill, U v) {
++    const ctype<C>& ct = use_facet<ctype<C> >(str.getloc());
++    C buf[0x28];
++    int n = __put_digits_unk(str, v, buf, ct, false);
++    return __put_padded_buf_unk(out, str, fill, buf, 0, buf, n);
++}
++
++// inferred: decimal output of a signed integer with a - sign (or + with showpos) (inlined by the integer
++// do_put; name invented)
++template <class C, class O, class S, class U>
++inline O __put_sdec_unk(O out, ios_base& str, C fill, S v) {
++    const ctype<C>& ct = use_facet<ctype<C> >(str.getloc());
++    C pre[1];
++    int npre = 0;
++    if (v >= 0 && (str.flags() & __showpos_unk) != 0) {
++        pre[0] = ct.widen('+');
++        npre = 1;
++    } else if (v < 0) {
++        npre = 1;
++        pre[0] = ct.widen('-');
++        v = -v;
++    }
++    C buf[0x28];
++    int n = __put_digits_unk(str, (U)v, buf, ct, false);
++    return __put_padded_buf_unk(out, str, fill, pre, npre, buf, n);
+ }
+ 
+ // inferred: output of an unsigned integer in the base of the stream; the digits through __put_digits_unk with
+ // the ctype of the stream (inlined by do_put for unsigned long and unsigned long long; name invented)
+ template <class C, class O, class U>
+-inline O __put_unsigned_unk(O out, ios_base& str, C fill, U v) {
++inline O __put_unsigned_unk(const O& out, ios_base& str, C fill, U v) {
+     switch (str.flags() & __basefield_unk) {
+     case __oct_unk:
+         return __put_oct_unk(out, str, fill, v);
+     case __hex_unk:
+         return __put_hex_unk(out, str, fill, v);
+-    default: {
+-        const ctype<C>& ct = use_facet<ctype<C> >(str.getloc());
+-        C buf[0x40];
+-        int n = __put_digits_unk(str, v, buf, ct, false);
+-        return __put_padded_unk(out, str, fill, buf, 0, buf, n);
+-    }
++    default:
++        return __put_udec_unk(out, str, fill, v);
+     }
+ }
+ 
+ // inferred: output of a signed integer: octal and hexadecimal as unsigned, decimal with a - sign (or + with
+ // showpos) (inlined by do_put for long and long long; name invented)
+ template <class C, class O, class S, class U>
+-inline O __put_signed_unk(O out, ios_base& str, C fill, S v) {
++inline O __put_signed_unk(const O& out, ios_base& str, C fill, S v) {
+     switch (str.flags() & __basefield_unk) {
+     case __oct_unk:
+         return __put_oct_unk(out, str, fill, (U)v);
+     case __hex_unk:
+         return __put_hex_unk(out, str, fill, (U)v);
+-    default: {
+-        const ctype<C>& ct = use_facet<ctype<C> >(str.getloc());
+-        C pre[1];
+-        int npre = 0;
+-        if (v >= 0 && (str.flags() & __showpos_unk) != 0) {
+-            pre[0] = ct.widen('+');
+-            npre = 1;
+-        } else if (v < 0) {
+-            npre = 1;
+-            pre[0] = ct.widen('-');
+-            v = -v;
+-        }
+-        C buf[0x40];
+-        int n = __put_digits_unk(str, (U)v, buf, ct, false);
+-        return __put_padded_unk(out, str, fill, pre, npre, buf, n);
+-    }
++    default:
++        return __put_sdec_unk<C, O, S, U>(out, str, fill, v);
+     }
+ }
+ 
+ // NONMATCHING: 79% - stack slots of the buffers and the facet temporaries, registers of the output loops
+ template <class C, class O>
+ typename num_put<C, O>::iter_type num_put<C, O>::do_put(iter_type out, ios_base& str, char_type fill, long v) const {
+-    return __put_signed_unk<C, O, long, unsigned long>(out, str, fill, v);
++    switch (str.flags() & __basefield_unk) {
++    case __oct_unk:
++        return __put_oct_unk(out, str, fill, (unsigned long)v);
++    case __hex_unk:
++        return __put_hex_unk(out, str, fill, (unsigned long)v);
++    default:
++        return __put_sdec_unk<C, O, long, unsigned long>(out, str, fill, v);
++    }
+ }
+ 
+ // NONMATCHING: 79% - stack slots of the buffers and the facet temporaries, registers of the output loops
+ template <class C, class O>
+ typename num_put<C, O>::iter_type num_put<C, O>::do_put(iter_type out, ios_base& str, char_type fill,
+                                                         long long v) const {
+-    return __put_signed_unk<C, O, long long, unsigned long long>(out, str, fill, v);
++    switch (str.flags() & __basefield_unk) {
++    case __oct_unk:
++        return __put_oct_unk(out, str, fill, (unsigned long long)v);
++    case __hex_unk:
++        return __put_hex_unk(out, str, fill, (unsigned long long)v);
++    default:
++        return __put_sdec_unk<C, O, long long, unsigned long long>(out, str, fill, v);
++    }
+ }
+ 
+ // NONMATCHING: 79% - stack slots of the buffers and the facet temporaries, registers of the output loops
+ template <class C, class O>
+ typename num_put<C, O>::iter_type num_put<C, O>::do_put(iter_type out, ios_base& str, char_type fill,
+                                                         unsigned long v) const {
+-    return __put_unsigned_unk(out, str, fill, v);
++    switch (str.flags() & __basefield_unk) {
++    case __oct_unk:
++        return __put_oct_unk(out, str, fill, (unsigned long)v);
++    case __hex_unk:
++        return __put_hex_unk(out, str, fill, (unsigned long)v);
++    default:
++        return __put_udec_unk(out, str, fill, v);
++    }
+ }
+ 
+ // NONMATCHING: 79% - stack slots of the buffers and the facet temporaries, registers of the output loops
+ template <class C, class O>
+ typename num_put<C, O>::iter_type num_put<C, O>::do_put(iter_type out, ios_base& str, char_type fill,
+                                                         unsigned long long v) const {
+-    return __put_unsigned_unk(out, str, fill, v);
++    switch (str.flags() & __basefield_unk) {
++    case __oct_unk:
++        return __put_oct_unk(out, str, fill, (unsigned long long)v);
++    case __hex_unk:
++        return __put_hex_unk(out, str, fill, (unsigned long long)v);
++    default:
++        return __put_udec_unk(out, str, fill, v);
++    }
+ }
+ 
+ // NONMATCHING: 88% - stack slots of the two name temporaries of the inlined numpunct constructor swapped,
+diff --git a/include/std/streambuf.h b/include/std/streambuf.h
+index 7f204db..853e17e 100644
+--- a/include/std/streambuf.h
++++ b/include/std/streambuf.h
+@@ -25,8 +25,10 @@ public:
+     // inferred: inlined in num_put::do_put (atn/EffectManager 0x8023C0C0)
+     int_type sputc(char_type c) {
+         if (mPptr < mEpptr) {
+-            *mPptr = c;
+-            return (unsigned char)*mPptr++;
++            char_type* p = mPptr;
++            *p = c;
++            mPptr = p + 1;
++            return (unsigned char)*p;
+         }
+         return overflow((unsigned char)c);
+     }
+diff --git a/src/atn/EffectManager.cpp b/src/atn/EffectManager.cpp
+index 81fe925..0821f4f 100644
+--- a/src/atn/EffectManager.cpp
++++ b/src/atn/EffectManager.cpp
+@@ -867,7 +867,7 @@ typename num_put<C, O>::iter_type num_put<C, O>::do_put(iter_type out, ios_base&
+     }
+     basic_string<C> s;
+     __put_float_unk(str, s, v);
+-    return __put_padded_unk(out, str, fill, pre, npre, s.data(), (int)s.size());
++    return __put_padded_pre_unk(out, str, fill, pre, npre, s.data(), (int)s.size());
+ }
+ 
+ } // namespace std
