@@ -2417,28 +2417,32 @@ void EnemyQuarkSecond::fn_80344DF4() {
     mMotion.mTracks[0].m0C = 0.05f;
 }
 
+// inferred: point at `dist` from this enemy toward `target`, turned in steps of 45 degrees until the segment
+// from 5 above is free (direction from the target to this, the hit constructed once before the loop)
+// NONMATCHING: 91.0% - registers of the height/distance sum and of the loop pointers (r27-r30), order of the
+// first result products
 atn::Vector3 EnemyQuarkSecond::vfD8(CharaTask* target) {
-    atn::Vector3 dir = target->mPos - mPos;
-    atn::Vector3 from = target->mPos;
-    atn::Vector3 result;
+    float dist = 25.0f;
+    float height = 5.0f;
+    atn::Vector3 from = mPos;
+    atn::Vector3 dir = mPos - target->mPos;
     if (PSVECSquareMag(&dir) > 0.001f) {
         PSVECNormalize(&dir, &dir);
     } else {
         dir.Set_unk(0.0f, 0.0f, 1.0f);
     }
-    result = from - dir * 25.0f;
+    atn::Vector3 result = from - dir * dist;
+    atn::ColliResult_unk hit;
     for (unsigned int i = 0; i < 8; i++) {
         Mtx m;
-        PSMTXRotRad(m, 'y', 0.25f * (3.1415927f * (float)i));
+        PSMTXRotRad(m, 'y', (float)i * 0.25f * 3.1415927f);
         atn::Vector3 d = dir;
         PSMTXMultVec(m, &d, &d);
         atn::Vector3 to = from;
-        to.y += 5.0f;
-        atn::Vector3 at = to - d * (5.0f + 25.0f);
-        // inferred: the original does not construct the result (no stores of the ColliResult_unk ctor)
-        unsigned char hit[0x50];
-        if (lbl_8087EE98->fn_8004ED34((atn::ColliResult_unk*)hit, &to, &at, 0x80000000, 0, 0) == 0) {
-            result = from - d * 25.0f;
+        to.y += height;
+        atn::Vector3 at = to - d * (height + dist);
+        if (lbl_8087EE98->fn_8004ED34(&hit, &to, &at, 0x80000000, 0, 0) == 0) {
+            result = from - d * dist;
             break;
         }
     }
