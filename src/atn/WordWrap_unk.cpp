@@ -11,6 +11,20 @@
 #include "std/vector.h"
 #include "std/string_members.h"
 #include "atn/WordWrap_unk.h"
+
+// inferred: the vector moves the strings as raw bytes when it grows (memcpy and memset in fn_800E0000),
+// as std/vector.h does for pointer elements (and game/MapPartsGimmickLoc for its pairs)
+template <>
+inline void std::__vec_split_unk<std::basic_string<wchar_t> >::__push_front_unk(std::basic_string<wchar_t>* first,
+                                                                              std::basic_string<wchar_t>* last) {
+    // inferred: a byte difference, as for pointer elements
+    unsigned int n = ((char*)last - (char*)first) / (int)sizeof(std::basic_string<wchar_t>);
+    mStart -= n;
+    memcpy(this->mData + mStart, first, n * sizeof(std::basic_string<wchar_t>));
+    memset(first, 0, n * sizeof(std::basic_string<wchar_t>));
+    this->mSize += n;
+}
+
 #include "std/ostream.h"
 #include "std/sstream.h"
 #include "std/ios_init.h"
@@ -239,8 +253,8 @@ std::basic_string<wchar_t> fn_800DFB40(const wchar_t* text, float maxWidth, floa
 }
 
 // inferred: wraps `text` (fn_800DFB40, breaking at spaces) and splits the result into its lines
-// NONMATCHING: 77.8% - std::vector<std::wstring>::push_back (inlined, with its reallocation) of
-// include/std/vector.h grows the storage differently from the original (stack temporaries, constants)
+// NONMATCHING: 99.4% - stack slots of the iterator tag temporaries of the inlined string copies and
+// registers of the destruction loop
 void fn_800E0000(std::vector<std::basic_string<wchar_t> >* lines, const wchar_t* text, float maxWidth, float size,
                  float spacing, int a, int b, MeasureChar_unk measure) {
     std::basic_string<wchar_t> wrapped = fn_800DFB40(text, maxWidth, size, spacing, a, b, measure, 0);
