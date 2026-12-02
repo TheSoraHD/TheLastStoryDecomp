@@ -392,7 +392,7 @@ typename basic_stringbuf<C, T, A>::int_type basic_stringbuf<C, T, A>::pbackfail(
     return c;
 }
 
-// NONMATCHING: 73.95% - growth of the string (inlined replace)
+// NONMATCHING: 99.9% - in the in-place branch the original reloads the high-water mark in r5 (r4 here)
 template <class C, class T, class A>
 typename basic_stringbuf<C, T, A>::int_type basic_stringbuf<C, T, A>::overflow(int_type c) {
     if ((mMode & ios_base::out) == 0) {
@@ -413,86 +413,80 @@ typename basic_stringbuf<C, T, A>::int_type basic_stringbuf<C, T, A>::overflow(i
         return c;
     }
 
-    unsigned int putOffset = (unsigned int)(this->mPptr - this->mPbase);
-    unsigned int highOffset = (unsigned int)(mHigh - this->mPbase);
-    unsigned int getOffset = (unsigned int)(this->mGptr - this->mEback);
-    unsigned int newPutOffset = putOffset + 1;
+    int putOffset = (int)(this->mPptr - this->mPbase);
+    int getOffset = (int)(this->mGptr - this->mEback);
+    int newPutOffset = putOffset + 1;
+    int highOffset = (int)(mHigh - this->mPbase);
+    if (highOffset < newPutOffset) {
+        highOffset = newPutOffset;
+    }
     C ch = (C)c;
-    mStr.do_replace(mStr.size(), 0, &ch, &ch + 1, random_access_iterator_tag());
-    unsigned int capacity = (unsigned int)mStr.capacity();
+    mStr.replace(mStr.size(), 0, &ch, &ch + 1);
+    unsigned int capacity = (unsigned int)mStr.capacity() - 1;
     unsigned int size = (unsigned int)mStr.size();
-    if (capacity - 1 > size) {
-        mStr.replace(size, 0, capacity - 1 - size, (C)0);
+    if (capacity > size) {
+        mStr.replace(size, 0, capacity - size, (C)0);
     } else {
-        mStr.replace(capacity - 1, size - (capacity - 1), 0, (C)0);
+        mStr.replace(capacity, size - capacity, 0, (C)0);
     }
     C* data = (C*)mStr.data();
-    size = (unsigned int)mStr.size();
     if ((mMode & ios_base::in) != 0) {
         this->mEback = data;
         this->mGptr = data + getOffset;
         this->mEgptr = data + highOffset;
     }
+    C* end = data + mStr.size();
     this->mPbase = data;
+    this->mEpptr = end;
     this->mPptr = data + newPutOffset;
-    this->mEpptr = data + size;
-    mHigh = data + size;
+    mHigh = data + highOffset;
     return c;
 }
 
 // inferred: seekoff/seekpos return an 8-byte streamoff plus a 4-byte conversion state
-// NONMATCHING: 70.84% - branch layout of the mode checks and the 64-bit compare
+// NONMATCHING: 95.9% - the original computes which & out lazily in the first test (in the register of
+// which) and compares (in | out) with the mode through a register; registers differ
 template <class C, class T, class A>
 typename basic_stringbuf<C, T, A>::pos_type basic_stringbuf<C, T, A>::seekoff(off_type off, ios_base::seekdir way,
                                                                            ios_base::openmode which) {
     unsigned int mode = which & (ios_base::in | ios_base::out);
-    if (mode == 0 || (mode == (ios_base::in | ios_base::out) && way == ios_base::cur)) {
+    if (((ios_base::in | ios_base::out) == mode && (unsigned int)way == ios_base::cur) || mode == 0) {
         return pos_type(-1);
     }
-    bool input = (mode & ios_base::out) != 0;
-    bool output = (mode & ios_base::in) != 0;
-    if ((output && (mMode & ios_base::in) == 0) || (input && (mMode & ios_base::out) == 0)) {
+    int input = which & ios_base::in;
+    int output = which & ios_base::out;
+    if ((input && (mMode & ios_base::in) == 0) || (output && (mMode & ios_base::out) == 0)) {
         return pos_type(-1);
     }
     if ((input && this->mGptr == 0) || (output && this->mPptr == 0)) {
         return pos_type(-1);
     }
-    if (this->mPptr != 0 && mHigh < this->mPptr) {
+    if (mHigh < this->mPptr) {
         mHigh = this->mPptr;
     }
     if (this->mEgptr != 0 && this->mEgptr < mHigh) {
         this->mEgptr = mHigh;
     }
-    int extent;
-    int base;
-    if (input) {
-        extent = (int)(mHigh - this->mPbase);
-        if (way == ios_base::beg) {
-            base = 0;
-        } else if (way == ios_base::cur) {
-            base = (int)(this->mPptr - this->mPbase);
-        } else if (way == ios_base::end) {
-            base = extent;
-        } else {
-            return pos_type(-1);
-        }
-    } else {
-        extent = (int)(this->mEgptr - this->mEback);
-        if (way == ios_base::beg) {
-            base = 0;
-        } else if (way == ios_base::cur) {
-            base = (int)(this->mGptr - this->mEback);
-        } else if (way == ios_base::end) {
-            base = extent;
-        } else {
-            return pos_type(-1);
-        }
+    off_type extent = output ? (int)(mHigh - this->mPbase) : (int)(mHigh - this->mEback);
+    off_type base;
+    switch (way) {
+    case ios_base::beg:
+        base = 0;
+        break;
+    case ios_base::cur:
+        base = output ? (int)(this->mPptr - this->mPbase) : (int)(this->mGptr - this->mEback);
+        break;
+    case ios_base::end:
+        base = output ? extent : (off_type)(int)(this->mEgptr - this->mEback);
+        break;
+    default:
+        return pos_type(-1);
     }
-    off_type position = off + base;
+    off_type position = base + off;
     if (position < 0 || position > extent) {
         return pos_type(-1);
     }
-    if ((mMode & ios_base::app) != 0 && input && position != extent) {
+    if ((mMode & ios_base::app) != 0 && output && position != extent) {
         return pos_type(-1);
     }
     if (input) {
@@ -504,33 +498,33 @@ typename basic_stringbuf<C, T, A>::pos_type basic_stringbuf<C, T, A>::seekoff(of
     return pos_type(position);
 }
 
-// NONMATCHING: 89.62% - same as seekoff
+// NONMATCHING: 98.4% - the original computes which & out lazily in the first test (in the register of
+// which); registers differ
 template <class C, class T, class A>
 typename basic_stringbuf<C, T, A>::pos_type basic_stringbuf<C, T, A>::seekpos(pos_type sp, ios_base::openmode which) {
-    unsigned int mode = which & (ios_base::in | ios_base::out);
-    if (mode == 0) {
+    if ((which & (ios_base::in | ios_base::out)) == 0) {
         return pos_type(-1);
     }
-    bool input = (mode & ios_base::out) != 0;
-    bool output = (mode & ios_base::in) != 0;
-    if ((output && (mMode & ios_base::in) == 0) || (input && (mMode & ios_base::out) == 0)) {
+    int input = which & ios_base::in;
+    int output = which & ios_base::out;
+    if ((input && (mMode & ios_base::in) == 0) || (output && (mMode & ios_base::out) == 0)) {
         return pos_type(-1);
     }
     if ((input && this->mGptr == 0) || (output && this->mPptr == 0)) {
         return pos_type(-1);
     }
-    if (this->mPptr != 0 && mHigh < this->mPptr) {
+    if (mHigh < this->mPptr) {
         mHigh = this->mPptr;
     }
     if (this->mEgptr != 0 && this->mEgptr < mHigh) {
         this->mEgptr = mHigh;
     }
-    int extent = input ? (int)(mHigh - this->mPbase) : (int)(this->mEgptr - this->mEback);
     off_type position = sp.mOff;
+    off_type extent = output ? (int)(mHigh - this->mPbase) : (int)(mHigh - this->mEback);
     if (position < 0 || position > extent) {
         return pos_type(-1);
     }
-    if ((mMode & ios_base::app) != 0 && input && position != extent) {
+    if ((mMode & ios_base::app) != 0 && output && position != extent) {
         return pos_type(-1);
     }
     if (input) {
