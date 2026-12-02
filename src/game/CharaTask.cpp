@@ -2862,16 +2862,19 @@ inline atn::Vector3 DirY_unk(float angle) {
     return dir;
 }
 
+// inferred: name invented (the original reloads the flag word here)
+static inline int Flag5Of_unk(const CharaTask* c) {
+    return c->mFlag5;
+}
+
 // inferred: name invented
 inline float LengthXZ_unk(const atn::Vector3& v) {
     return sqrt(v.x * v.x + v.z * v.z);
 }
 
-// NONMATCHING: ~30% by lines (instructions are close, 1029 vs 1036) - mostly stack slots (the
-// ToRotation result is a named local here, a temporary in the original: writing it as a temporary
-// makes the compiler drop all inlining in this function, the -ipa inline budget is at its edge), the
-// motion selection of mFlag5 (original reloads the flag word and selects 0x1B7/0x1B8 with branches),
-// linkA/linkB/end register order; tried DirY_unk inline (kept), flag accessors, ternary/if forms.
+// NONMATCHING: 94.55% - stack slots (named locals 4 bytes higher, temporaries lower) and register
+// order of linkA/linkB/end; the two XZ lengths are written one by an inline and one by hand (both by
+// the inline pass the -ipa inlining budget and every inline here is called out of line, 31%).
 // inferred: movement while hanging from a ledge (mC14 direction, mC20/mC2C ends; called by vf34)
 void CharaTask::fn_80141674(void* target, float a, float b) {
     float dt = lbl_8087EFA8->m3A4 * mMotion.m350;
@@ -2932,15 +2935,19 @@ void CharaTask::fn_80141674(void* target, float a, float b) {
     if (len > 0.0f) {
         if (mFlag30) {
             mMotion.fn_80097C08(0, mFlag29 ? m484[9] : m484[10], 1, 0, 1, 0.0f, 0.1f);
-        } else if (mFlag5) {
-            mMotion.fn_80097C08(0, mFlag29 ? 0x1B7 : 0x1B8, 1, 0, 1, 0.0f, 0.1f);
+        } else if (Flag5Of_unk(this)) {
+            int id = 0x1B8;
+            if (mFlag29) {
+                id = 0x1B7;
+            }
+            mMotion.fn_80097C08(0, id, 1, 0, 1, 0.0f, 0.1f);
         } else {
             mMotion.fn_80097C08(0, mFlag29 ? m484[11] : m484[12], 1, 0, 1, 0.0f, 0.1f);
         }
     } else {
         if (mFlag30) {
             mMotion.fn_80097C08(0, mFlag29 ? m484[5] : m484[6], 1, 0, 1, 0.0f, 0.1f);
-        } else if (mFlag5) {
+        } else if (Flag5Of_unk(this)) {
             mMotion.fn_80097C08(0, 0x1B9, 1, 0, 1, 0.0f, 0.1f);
         } else {
             mMotion.fn_80097C08(0, mFlag29 ? m484[7] : m484[8], 1, 0, 1, 0.0f, 0.1f);
@@ -2948,9 +2955,8 @@ void CharaTask::fn_80141674(void* target, float a, float b) {
     }
     m580 = 0.0f;
     m584 = 0.0f;
-    atn::Vector3 r = side.ToRotation_unk();
+    rot.y = atn::WrapAngle_unk(side.ToRotation_unk().y);
     atn::Vector3 vel(move);
-    rot.y = atn::WrapAngle_unk(r.y);
     if (!mStatus.mParamB.fn_801404E0(1) && !fn_8013C404(0x200000)) {
         m574.y += dt * (-98.1f / (float)(lbl_8087F0A8->m030 * lbl_8087F0A8->m030));
     }
@@ -2999,8 +3005,9 @@ void CharaTask::fn_80141674(void* target, float a, float b) {
     Segment_unk seg(mC20, mC2C);
     atn::Vector3 closest;
     fn_80050A1C(&mPos, &seg, &closest);
-    float total = LengthXZ_unk(mC20 - mC2C);
     mPos = closest;
+    atn::Vector3 d1 = mC20 - mC2C;
+    float total = sqrt(d1.x * d1.x + d1.z * d1.z);
     float t = LengthXZ_unk(mC20 - closest) / total;
     mPos.y = mC20.y + t * (mC2C.y - mC20.y);
     atn::Vector3 from(mPos);
@@ -6150,11 +6157,11 @@ void CharaTask::fn_8014F4FC(int a, int b) {
     }
 }
 
-// NONMATCHING: 78.0% - same as fn_8014F4FC: the original does not keep &mData[index] across the
-// delete (saves this, index, a, b in r28-r31); tried operator[], begin() + index, a local pointer.
+// inferred: the erase indexes with an unsigned value (as the loop of fn_8014F4FC); with the same
+// int index the compiler keeps &mData[index] across the delete
 void CharaTask::fn_8014F5D4(int index, int a, int b) {
-    delete mParts.mData[index];
-    mParts.erase(&mParts.mData[index]);
+    delete mParts[index];
+    mParts.erase(&mParts.mData[(unsigned int)index]);
     fn_8014F2B4(a, b, index);
 }
 
