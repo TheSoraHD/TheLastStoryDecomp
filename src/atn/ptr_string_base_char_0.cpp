@@ -5,6 +5,7 @@
 #include "std/string_members.h"
 #include "std/new.h"
 #include "std/tree.h"
+#include "atn/AudioMap_unk.h"
 
 // The real file reads /boot/voice_table.csv: per character id, 43 voice names and 8 parameters.
 
@@ -57,65 +58,14 @@ extern "C" int lbl_8087F354;             // inferred: number of entries
 extern "C" char* lbl_8087F358;           // inferred: buffer with all the names
 
 
-// inferred: std::map of MSL C++ (layout {size, root, leftmost}; nodes {left, right, parent, key, value});
-// only what this file uses, names invented
+// inferred: the name map of the voice table: the std::map<unsigned int, const char*> of
+// atn/AudioMap_unk.h with the insert of MSL (only this file inserts in a map of this type; the
+// original emits InsertNode and FindInsertPos here). Names invented.
 template <class K, class V>
-class Map_unk {
+class VoiceNameMap_unk : public AudioMapL3_unk<K, V, 0> {
 public:
-    struct Value {
-        K first;
-        V second;
-    };
-    struct Node {
-        Node* mLeft;
-        Node* mRight;
-        Node* mParent;
-        Value mValue;
-    };
-    struct InsertResult {
-        Node* first;
-        bool second;
-    };
-
-    Map_unk() : mSize(0), mRoot(0), mLeftmost(end()) {}
-    ~Map_unk() {
-        if (mRoot != 0) {
-            Destroy(mRoot);
-        }
-    }
-    Node* end() { return (Node*)&mRoot; }
-    Node* find(const K& key) {
-        Node* node = mRoot;
-        Node* result = end();
-        while (node != 0) {
-            if (node->mValue.first < key) {
-                node = node->mRight;
-            } else {
-                result = node;
-                node = node->mLeft;
-            }
-        }
-        if (result == end() || key < result->mValue.first) {
-            result = end();
-        }
-        return result;
-    }
-    InsertResult insert(const Value& value) {
-        InsertResult r;
-        Node* pred;
-        bool left;
-        bool leftmost;
-        Node* parent = FindInsertPos(value.first, pred, left, leftmost);
-        if (pred == 0 || pred->mValue.first < value.first) {
-            r.first = InsertNode(parent, left, leftmost, value);
-            r.second = true;
-        } else {
-            r.first = pred;
-            r.second = false;
-        }
-        return r;
-    }
-    void Destroy(Node* node);
+    typedef typename AudioMap_unk<K, V, 0>::Node Node;
+    typedef typename AudioMap_unk<K, V, 0>::Value Value;
     static Node* __allocate() {
         Node* p = (Node*)::operator new(sizeof(Node));
         if (p == 0) {
@@ -139,12 +89,25 @@ public:
         void* mAlloc;
         Node* mNode;
     };
+    // inferred: std::pair<iterator, bool> of insert (the bool bound to a const reference)
+    struct InsertResult_unk {
+        InsertResult_unk(Node* const& f, const bool& s) : first(f), second(s) {}
+        Node* first;
+        bool second;
+    };
     Node* FindInsertPos(const K& key, Node*& pred, bool& left, bool& leftmost);
     Node* InsertNode(Node* parent, bool left, bool leftmost, const Value& value);
+    InsertResult_unk insert(const Value& value) {
+        Node* pred;
+        bool left;
+        bool leftmost;
+        Node* parent = FindInsertPos(value.first, pred, left, leftmost);
+        if (pred == 0 || pred->mValue.first < value.first) {
+            return InsertResult_unk(InsertNode(parent, left, leftmost, value), true);
+        }
+        return InsertResult_unk(pred, false);
+    }
 
-    unsigned long mSize;
-    Node* mRoot;
-    Node* mLeftmost;
 };
 
 // inferred: parses "xx1_2_3" into 123 (the first two characters are a prefix)
@@ -163,14 +126,15 @@ static int ParseId_unk(const char* name) {
     return atoi(s.c_str());
 }
 
-// NONMATCHING: 72% - the map is a local reconstruction of the MSL std::map (inlined find/insert/destroy)
+// NONMATCHING: 93.8% - the original keeps the pair<iterator, bool> of map::insert on the stack (true/false
+// loaded from .sdata) and name + 2 of the inlined ParseId_unk in a register; registers and stack differ
 extern "C" void fn_8021F47C() {
     atn::Csv csv;
     if (lbl_8087F350 == 0) {
         unsigned long size;
         void* data = lbl_8087F518->fn_8046DC5C(sFileName, &size, 0x20);
-        Map_unk<unsigned int, const char*> names;
         atn::SimpleVector<unsigned int> seen;
+        VoiceNameMap_unk<unsigned int, const char*> names;
         csv.SetData((const char*)data, size);
         int total = 0;
         while (csv.fn_8005BBF8() != 0) {
@@ -222,11 +186,11 @@ extern "C" void fn_8021F47C() {
             for (int i = 0; i < 0x2B; i++) {
                 const char* name = csv.fn_8005B9CC();
                 unsigned int hash = fn_800DC6B4(name);
-                Map_unk<unsigned int, const char*>::Node* it = names.find(hash);
+                VoiceNameMap_unk<unsigned int, const char*>::Node* it = names.find(hash);
                 if (it == names.end()) {
                     sprintf(lbl_8087F358 + pos, "%s\0", name);
                     entry->mNames[i].mPtr = lbl_8087F358 + pos;
-                    Map_unk<unsigned int, const char*>::Value value;
+                    VoiceNameMap_unk<unsigned int, const char*>::Value value;
                     value.first = hash;
                     value.second = lbl_8087F358 + pos;
                     names.insert(value);
@@ -337,23 +301,11 @@ int VoiceEntry_unk::fn_8021FFB0(int i) const {
 }
 
 template <class K, class V>
-void Map_unk<K, V>::Destroy(Node* node) {
-    if (node->mLeft != 0) {
-        Destroy(node->mLeft);
-    }
-    if (node->mRight != 0) {
-        Destroy(node->mRight);
-    }
-    delete node;
-}
-
-// NONMATCHING: 99.99% - same code, but the original pool has one more "" before "tree::insert length error"
-template <class K, class V>
-typename Map_unk<K, V>::Node* Map_unk<K, V>::InsertNode(Node* parent, bool left, bool leftmost, const Value& value) {
-    if (mSize == 0xFFFFFFFF) {
+typename VoiceNameMap_unk<K, V>::Node* VoiceNameMap_unk<K, V>::InsertNode(Node* parent, bool left, bool leftmost, const Value& value) {
+    if (this->mSize == 0xFFFFFFFF) {
         __msl_error("tree::insert length error");
     }
-    NodeHolder_unk holder(&mRoot, __allocate());
+    NodeHolder_unk holder(&this->mRoot, __allocate());
     ::new (&holder.mNode->mValue) Value(value);
     Node* node = holder.release();
     node->mRight = 0;
@@ -364,19 +316,19 @@ typename Map_unk<K, V>::Node* Map_unk<K, V>::InsertNode(Node* parent, bool left,
     } else {
         parent->mRight = node;
     }
-    mSize++;
-    std::__red_black_tree_void::balance_insert((std::__tree_node_base_void*)node, (std::__tree_node_base_void*)mRoot);
+    this->mSize++;
+    std::__red_black_tree_void::balance_insert((std::__tree_node_base_void*)node, (std::__tree_node_base_void*)this->mRoot);
     if (leftmost) {
-        mLeftmost = node;
+        this->mLeftmost = node;
     }
     return node;
 }
 
 template <class K, class V>
-typename Map_unk<K, V>::Node* Map_unk<K, V>::FindInsertPos(const K& key, Node*& pred, bool& left, bool& leftmost) {
+typename VoiceNameMap_unk<K, V>::Node* VoiceNameMap_unk<K, V>::FindInsertPos(const K& key, Node*& pred, bool& left, bool& leftmost) {
     pred = 0;
-    Node* parent = end();
-    Node* node = mRoot;
+    Node* parent = this->end();
+    Node* node = this->mRoot;
     left = true;
     leftmost = true;
     while (node != 0) {
