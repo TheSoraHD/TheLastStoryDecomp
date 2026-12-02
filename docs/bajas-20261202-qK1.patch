@@ -1,0 +1,56 @@
+diff --git a/include/game/Bullet.h b/include/game/Bullet.h
+index 255692d..6286401 100644
+--- a/include/game/Bullet.h
++++ b/include/game/Bullet.h
+@@ -14,6 +14,8 @@ class ReplayBuffer;
+ 
+ // inferred: shot parameters (0x1C bytes, copied into the replay event by HomingBullet::vf28)
+ struct BulletShot_unk {
++    BulletShot_unk() {}
++    BulletShot_unk(const BulletShot_unk& o) : m00(o.m00), m04(o.m04), m08(o.m08), m0C(o.m0C), m10(o.m10), m14(o.m14), m18(o.m18) {}
+     float m00;
+     atn::EffFile* m04; // inferred: effect resources (fn_800EFD04)
+     atn::EfpFile* m08; // inferred: skill effect (fn_800EFDA0)
+diff --git a/src/chr/ControlAttackBase.cpp b/src/chr/ControlAttackBase.cpp
+index 4f2fd21..8a74c57 100644
+--- a/src/chr/ControlAttackBase.cpp
++++ b/src/chr/ControlAttackBase.cpp
+@@ -843,13 +843,10 @@ static inline const char* GetShotSe_unk(BulletShot_unk shot) {
+ 
+ // NONMATCHING: 83.6% - copies of the shot (BulletShot_unk) and stack layout.
+ int ControlHitBackBullet::vf0C() {
+-    int result = 0;
+     Motion_unk* motion = &mChara->mMotion;
++    int result = 0;
+     if (vf24() != 0) {
+-        atn::Vector3 front(0.0f, 0.0f, 1.0f);
+-        atn::Matrix3x4 m;
+-        m.SetRotationY_unk(mChara->mRot.y);
+-        PSMTXMultVec(m.m, &front, &front);
++        atn::Vector3 front = GetFront_unk(mChara->mRot);
+         for (unsigned int i = 0; i < mBullets.mSize; i++) {
+             HomingBullet* bullet = mBullets.mData[i];
+             CharaTask* target = bullet->m88;
+diff --git a/src/gmk/DropItem.cpp b/src/gmk/DropItem.cpp
+index 0cf1fb2..8f35cf4 100644
+--- a/src/gmk/DropItem.cpp
++++ b/src/gmk/DropItem.cpp
+@@ -3,6 +3,7 @@
+ #include "MP/Manager2.h"
+ #include "atn/EffectManager.h"
+ #include "macros.h"
++#include "atn/Color.h"
+ // inferred: file boundaries from the vtable/RTTI of gmk::DropItem, its own 0.0f in .sdata2 (0x808862C0) and
+ // its creator 0x804093B4 (see docs/splits-auto-C.md, group 5)
+ 
+@@ -428,6 +429,10 @@ void DropItem::vf14() {
+                    m6C.z - field->mCamera.mCamera.mPos.z);
+     PSVECMag(&d);
+     atn::Vector3 pos(m6C.x + m184.x, m6C.y + m184.y, m6C.z + m184.z);
++    atn::ColorToU8_unk(mColor.r);
++    atn::ColorToU8_unk(mColor.g);
++    atn::ColorToU8_unk(mColor.b);
++    atn::ColorToU8_unk(mColor.a);
+     float scale = 1.0f;
+     wchar_t text[0x40];
+     if (mSlot.fn_8044E610() != 0) {
