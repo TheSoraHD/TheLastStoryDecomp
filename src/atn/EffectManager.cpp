@@ -532,10 +532,6 @@ template <class T, class Tr, class A>
 inline basic_string<T, Tr, A>& basic_string<T, Tr, A>::__erase_at_unk(const T* p) {
     return erase(p - data(), 1);
 }
-template <class T, class Tr, class A>
-inline basic_string<T, Tr, A>& basic_string<T, Tr, A>::__insert_at_unk(const T* p, T c) {
-    return replace(p - data(), 0, &c, &c + 1);
-}
 
 // inferred: upper case of a range (MSL inline)
 inline const char* ctype<char>::toupper(char* low, const char* high) const {
@@ -583,7 +579,7 @@ inline basic_string<T, Tr, A>& basic_string<T, Tr, A>::operator=(T c) {
     return *this;
 }
 
-// NONMATCHING: 86.5% - registers, stack slots of the iterator tags and of the character of each `s += c`
+// NONMATCHING: 81.5% - written from the original, not tuned (registers, stack slots of the iterator tags)
 // inferred: scientific format of a finite value (0x802411B8): first digit, the decimal point (with showpoint or a
 // precision), precision digits, e or E, the sign and at least two exponent digits; returns the exponent (name
 // invented)
@@ -620,7 +616,7 @@ int __put_float_scientific_unk(ios_base& str, basic_string<C>& s, long double v)
     int result = exp;
     int point = 0;
     if ((str.flags() & __showpoint_unk) != 0 || prec > 0) {
-        s.__insert_at_unk(s.data() + 1, dp);
+        s.replace(1, 0, 1, dp);
         point = 1;
     }
     if (prec + point + 1 > (int)s.size()) {
@@ -646,7 +642,7 @@ int __put_float_scientific_unk(ios_base& str, basic_string<C>& s, long double v)
     return result;
 }
 
-// NONMATCHING: 89.2% - registers, stack slots of the iterator tags and of the character of each `s += c`
+// NONMATCHING: 85.8% - written from the original, not tuned (registers, stack slots of the iterator tags)
 // inferred: fixed format of a finite value (0x80241CB8): the digits rounded to precision places after the
 // decimal point, zeros before them for a small value, the decimal point (with showpoint or a precision) and
 // the thousands separators of the numpunct (name invented)
@@ -716,13 +712,13 @@ void __put_float_fixed_unk(ios_base& str, basic_string<C>& s, long double v) {
         if (prec + 2 - t.size() == 1) {
             s += zero;
         }
-        return;
+    } else {
+        s.replace(s.size(), 0, prec + exp + 1 - s.size(), zero);
+        if ((str.flags() & __showpoint_unk) != 0 || prec > 0) {
+            s.replace(exp + 1, 0, 1, dp);
+        }
+        __put_grouping_float(dp, np.thousands_sep(), np.grouping(), s);
     }
-    s.replace(s.size(), 0, prec + exp + 1 - s.size(), zero);
-    if ((str.flags() & __showpoint_unk) != 0 || prec > 0) {
-        s.replace(exp + 1, 0, 1, dp);
-    }
-    __put_grouping_float(dp, np.thousands_sep(), np.grouping(), s);
 }
 
 // NONMATCHING: 97.4% - the locale is kept in a saved register, the start of the trailing zeros is computed

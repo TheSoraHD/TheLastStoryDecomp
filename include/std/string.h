@@ -86,13 +86,11 @@ public:
             mLong.mSize = 0;
         }
     }
-    // inferred: drops the last character in place, erase of the character at a pointer and insert of one
-    // character before a pointer (iterator erase and insert);
+    // inferred: drops the last character in place and erase of the character at a pointer (an iterator erase);
     // inlined by std::__put_float_general_unk (0x802407CC), defined in atn/EffectManager.cpp (named parameters
     // here would renumber the @N of every file that includes this header); names invented
     void __pop_back_unk();
     basic_string& __erase_at_unk(const T*);
-    basic_string& __insert_at_unk(const T*, T);
     size_type max_size() const { return 0x7FFFFFFE; }
     // inferred: weak copy 0x80042218 (char, game/AreaEffConfig.cpp)
     bool empty() const { return size() == 0; }
