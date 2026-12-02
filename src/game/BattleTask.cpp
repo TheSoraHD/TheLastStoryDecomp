@@ -4996,7 +4996,7 @@ void BattleTask::fn_801055A8(int arg) {
     }
     PlayerTask* head = lbl_8087F8A0->mHead;
     if (m367B0 > 0 && SetConfig::sInstance->mDrawHateLine != 0) {
-        int mode = SetConfig::sInstance->mBattleDrawHateLine;
+        int mode = SetConfig::sInstance->mBattleUI.mBattleDrawHateLine;
         if (mode == 1) {
             if (head->mFlag28) {
                 if ((head->mStatus.m0C & 0x100) == 0x100) {
@@ -5728,10 +5728,10 @@ void BattleTask::fn_80108C10(DamageResult_unk* damage, const atn::Vector3& pos, 
         return;
     }
     if (lbl_8087F610 == 0) {
-        if (chara != 0 && (chara->mType == 0 || chara->mType == 3) && SetConfig::sInstance->mDrawFriendPopup == 0) {
+        if (chara != 0 && (chara->mType == 0 || chara->mType == 3) && SetConfig::sInstance->mBattleUI.mDrawFriendPopup == 0) {
             return;
         }
-        if (chara != 0 && chara->mType == 2 && SetConfig::sInstance->mDrawEnemyPopup == 0) {
+        if (chara != 0 && chara->mType == 2 && SetConfig::sInstance->mBattleUI.mDrawEnemyPopup == 0) {
             return;
         }
     } else {
@@ -5739,26 +5739,26 @@ void BattleTask::fn_80108C10(DamageResult_unk* damage, const atn::Vector3& pos, 
         if (attacker != 0 && !attacker->mFlag2) {
             if (ArenaRef_unk()->mMode != 2) {
                 if (head != 0) {
-                    if (chara != 0 && chara->fn_8016F3D0(head, 1) && SetConfig::sInstance->mDrawFriendPopup == 0) {
+                    if (chara != 0 && chara->fn_8016F3D0(head, 1) && SetConfig::sInstance->mBattleUI.mDrawFriendPopup == 0) {
                         return;
                     }
-                    if (chara != 0 && !chara->fn_8016F3D0(head, 1) && SetConfig::sInstance->mDrawEnemyPopup == 0) {
+                    if (chara != 0 && !chara->fn_8016F3D0(head, 1) && SetConfig::sInstance->mBattleUI.mDrawEnemyPopup == 0) {
                         return;
                     }
                 }
             } else {
-                if (lbl_8087F610->fn_804EB7C4(chara) != 0 && SetConfig::sInstance->mDrawFriendPopup == 0) {
+                if (lbl_8087F610->fn_804EB7C4(chara) != 0 && SetConfig::sInstance->mBattleUI.mDrawFriendPopup == 0) {
                     return;
                 }
-                if (lbl_8087F610->fn_804EB814(chara) != 0 && SetConfig::sInstance->mDrawEnemyPopup == 0) {
+                if (lbl_8087F610->fn_804EB814(chara) != 0 && SetConfig::sInstance->mBattleUI.mDrawEnemyPopup == 0) {
                     return;
                 }
             }
         } else if (head != 0) {
-            if (attacker != 0 && !attacker->fn_8016F3D0(head, 1) && SetConfig::sInstance->mDrawFriendPopup == 0) {
+            if (attacker != 0 && !attacker->fn_8016F3D0(head, 1) && SetConfig::sInstance->mBattleUI.mDrawFriendPopup == 0) {
                 return;
             }
-            if (attacker != 0 && attacker->fn_8016F3D0(head, 1) && SetConfig::sInstance->mDrawEnemyPopup == 0) {
+            if (attacker != 0 && attacker->fn_8016F3D0(head, 1) && SetConfig::sInstance->mBattleUI.mDrawEnemyPopup == 0) {
                 return;
             }
         }

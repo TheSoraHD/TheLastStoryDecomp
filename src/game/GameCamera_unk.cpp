@@ -474,7 +474,7 @@ void GameCamera::fn_8037EF48(CharaTask* chara, int place, int reset, float speed
     m7F4 = 1;
     mCA8 = speed;
     if (mCA8 < 0.0f) {
-        mCA8 = SetConfig::sInstance->mTurnSpeed;
+        mCA8 = SetConfig::sInstance->mCamera.mTurnSpeed;
     }
     m7F8 = chara->mRot.y;
     if (chara->mFlag31 || chara->mMotion.mTracks[0].m00 == 0x55) {
@@ -812,7 +812,7 @@ void GameCamera::fn_8037F9AC(const CharaTask* chara) {
             if (m834 != 0) {
                 speed *= 1.5f;
             }
-            mCA0.y += 1.0f / (SetConfig::sInstance->mRotDelay / 10.0f);
+            mCA0.y += 1.0f / (SetConfig::sInstance->mCamera.mRotDelay / 10.0f);
             if (mCA0.y > 3.1415927f) {
                 mCA0.y = 3.1415927f;
             }
@@ -836,7 +836,7 @@ void GameCamera::fn_8037F9AC(const CharaTask* chara) {
         Mtx m;
         PSMTXRotRad(m, 'y', -r.y);
         PSMTXMultVec(m, &e, &e);
-        mCA0.y += 1.0f / (SetConfig::sInstance->mRotDelay / 10.0f);
+        mCA0.y += 1.0f / (SetConfig::sInstance->mCamera.mRotDelay / 10.0f);
         if (mCA0.y > 3.1415927f) {
             mCA0.y = 3.1415927f;
         }
@@ -860,7 +860,7 @@ void GameCamera::fn_8037F9AC(const CharaTask* chara) {
         Mtx m;
         PSMTXRotRad(m, 'y', -r.y);
         PSMTXMultVec(m, &e, &e);
-        mCA0.y += 1.0f / (SetConfig::sInstance->mRotDelay / 10.0f);
+        mCA0.y += 1.0f / (SetConfig::sInstance->mCamera.mRotDelay / 10.0f);
         if (mCA0.y > 3.1415927f) {
             mCA0.y = 3.1415927f;
         }
@@ -888,7 +888,7 @@ void GameCamera::fn_8037F9AC(const CharaTask* chara) {
             roll *= 0.25f;
         }
         if (SetConfig::sInstance != 0) {
-            roll *= SetConfig::sInstance->mRollbackSpeed;
+            roll *= SetConfig::sInstance->mCamera.mRollbackSpeed;
         }
         float x = fn_800A56A8(lbl_8087EF70, 0, 0, 0);
         if ((float)__fabs(x) <= 0.2f) {
@@ -905,7 +905,7 @@ void GameCamera::fn_8037F9AC(const CharaTask* chara) {
             s.y = y * inv;
         }
         if (!StickTurned_unk(s, mC88)) {
-            mCA0.x += 1.0f / SetConfig::sInstance->mRotDelay;
+            mCA0.x += 1.0f / SetConfig::sInstance->mCamera.mRotDelay;
         } else {
             mCA0.x = 0.0f;
         }
@@ -1015,10 +1015,10 @@ void GameCamera::fn_8037F9AC(const CharaTask* chara) {
     } else if (fn_800A55D4(lbl_8087EF70, 0, 3)) {
         rx += 0.9f;
     }
-    if (((unsigned int)SetConfig::sInstance->m50 & 2) == 2) {
+    if (((unsigned int)SetConfig::sInstance->mCamera.m10 & 2) == 2) {
         rx *= -1.0f;
     }
-    if (((unsigned int)SetConfig::sInstance->m50 & 1) == 1) {
+    if (((unsigned int)SetConfig::sInstance->mCamera.m10 & 1) == 1) {
         ry *= -1.0f;
     }
     float ax = (float)__fabs(rx);
@@ -1572,22 +1572,22 @@ void GameCamera::fn_80384188(const CharaTask* chara) {
     if (fn_800A58D0(lbl_8087EF70, 0)) {
         x += fn_800A56A8(lbl_8087EF70, 0, 2, 0);
     }
-    if (((unsigned int)SetConfig::sInstance->m50 & 8) == 8) {
+    if (((unsigned int)SetConfig::sInstance->mCamera.m10 & 8) == 8) {
         x *= -1.0f;
     }
     if (SetConfig::sInstance != 0) {
-        x *= 0.3f * (SetConfig::sInstance->mCameraRotSpeed - 1.0f) + 1.0f;
+        x *= 0.3f * (SetConfig::sInstance->mCamera.mCameraRotSpeed - 1.0f) + 1.0f;
     }
     x = GAMECAMERA_MIN_UNK(1.0f, GAMECAMERA_MAX_UNK(-1.0f, x));
     float y = fn_800A56A8(lbl_8087EF70, 0, 1, 0);
     if (fn_800A58D0(lbl_8087EF70, 0)) {
         y += fn_800A56A8(lbl_8087EF70, 0, 3, 0);
     }
-    if (((unsigned int)SetConfig::sInstance->m50 & 4) == 4) {
+    if (((unsigned int)SetConfig::sInstance->mCamera.m10 & 4) == 4) {
         y *= -1.0f;
     }
     if (SetConfig::sInstance != 0) {
-        y *= 0.3f * (SetConfig::sInstance->mCameraRotSpeed - 1.0f) + 1.0f;
+        y *= 0.3f * (SetConfig::sInstance->mCamera.mCameraRotSpeed - 1.0f) + 1.0f;
     }
     y = GAMECAMERA_MIN_UNK(1.0f, GAMECAMERA_MAX_UNK(-1.0f, y));
     float rate = x * x + y * y;
@@ -1789,22 +1789,22 @@ void GameCamera::fn_80385B48(const CharaTask* chara) {
     if (fn_800A58D0(lbl_8087EF70, 0)) {
         x += fn_800A56A8(lbl_8087EF70, 0, 2, 0);
     }
-    if (((unsigned int)SetConfig::sInstance->m50 & 8) == 8) {
+    if (((unsigned int)SetConfig::sInstance->mCamera.m10 & 8) == 8) {
         x *= -1.0f;
     }
     if (SetConfig::sInstance != 0) {
-        x *= 0.3f * (SetConfig::sInstance->mCameraRotSpeed - 1.0f) + 1.0f;
+        x *= 0.3f * (SetConfig::sInstance->mCamera.mCameraRotSpeed - 1.0f) + 1.0f;
     }
     x = GAMECAMERA_MIN_UNK(1.0f, GAMECAMERA_MAX_UNK(-1.0f, x));
     float y = fn_800A56A8(lbl_8087EF70, 0, 1, 0);
     if (fn_800A58D0(lbl_8087EF70, 0)) {
         y += fn_800A56A8(lbl_8087EF70, 0, 3, 0);
     }
-    if (((unsigned int)SetConfig::sInstance->m50 & 4) == 4) {
+    if (((unsigned int)SetConfig::sInstance->mCamera.m10 & 4) == 4) {
         y *= -1.0f;
     }
     if (SetConfig::sInstance != 0) {
-        y *= 0.3f * (SetConfig::sInstance->mCameraRotSpeed - 1.0f) + 1.0f;
+        y *= 0.3f * (SetConfig::sInstance->mCamera.mCameraRotSpeed - 1.0f) + 1.0f;
     }
     y = GAMECAMERA_MIN_UNK(1.0f, GAMECAMERA_MAX_UNK(-1.0f, y));
     int casting = 0;
@@ -3602,7 +3602,7 @@ void GameCamera::fn_8038F52C(CharaTask* chara) {
             case 48:
             case 50:
                 fn_80390374();
-                fn_8037EF30(0, 0, GetCameraConfig_unk(GetSetConfig_unk())->m00);
+                fn_8037EF30(0, 0, GetCameraConfig_unk(GetSetConfig_unk())->mAttackTurnSpeed);
                 break;
             case 113:
             case 115:
@@ -4067,7 +4067,7 @@ void GameCamera::fn_803918EC() {
     atn::Vector3 up = m1F4.mUp;
     float dist = m1F4.mDist;
     float scale = m8FC;
-    if (SetConfig::sInstance != 0 && ((unsigned int)SetConfig::sInstance->m50 & 0x10) != 0x10) {
+    if (SetConfig::sInstance != 0 && ((unsigned int)SetConfig::sInstance->mCamera.m10 & 0x10) != 0x10) {
         scale = 0.0f;
     }
     XsfCurveSet_unk* curve = ((Xsca_unk*)m8F4)->fn_805BDCBC(0);

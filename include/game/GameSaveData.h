@@ -193,28 +193,10 @@ struct GameSaveSettings_unk {
 
     unsigned int mMagic;        // 0x00: 0xDEADBEEF
     int mAlwaysBirdview;        // 0x04: inferred: GameConfig_unk::mAlwaysBirdview != 0
-    int m08;                    // SetConfig::m24
-    int mAttackType;            // 0x0C
-    int mDiveType;              // 0x10
-    int mInTacviewType;         // 0x14
-    int mGatheringType;         // 0x18
-    unsigned char m1C[8];       // SetConfig::m38
-    float mAttackTurnSpeed;     // 0x24
-    float mTurnSpeed;           // 0x28
-    float mRollbackSpeed;       // 0x2C
-    float mCameraRotSpeed;      // 0x30
-    int m34;                    // SetConfig::m50
-    float mRotDelay;            // 0x38
-    int mBattleDrawHateLine;    // 0x3C
-    int mDrawEnemyHP;           // 0x40
-    int mDrawEnemyPopup;        // 0x44
-    int mDrawFriendPopup;       // 0x48
-    unsigned char m4C[0x10];    // SetConfig::m68
-    int mShowDialog;            // 0x5C
-    int mShowTutorial;          // 0x60
-    int mEventSkipType;         // 0x64
-    int mEventCameraControl;    // 0x68
-    unsigned char m6C[0xC];     // SetConfig::m88
+    SetConfigControl_unk mControl;   // 0x08: SetConfig::mControl
+    CameraConfig_unk mCamera;     // 0x24: SetConfig::mCamera
+    SetConfigBattleUI_unk mBattleUI; // 0x3C: SetConfig::mBattleUI
+    SetConfigDialog_unk mDialog;     // 0x5C: SetConfig::mDialog
     SoundSettings_unk mSound;   // 0x78
     int m88;                    // SetConfig::mA4
     unsigned char m8C[0xFC - 0x8C];
