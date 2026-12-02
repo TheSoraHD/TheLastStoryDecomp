@@ -1,0 +1,17 @@
+# bajas-20261202 qN2: ~CharaStatusBase fuera de linea (Em203GreaterDaemon::fn_8028D5C8 98,66 -> 99,19 %:
+# el original llama a __dt__15CharaStatusBaseFv al final del bloque). Correcto en funciones (lost 0, sin bajadas),
+# pero renumera los @N de ~260 unidades que incluyen game/CharaStatus.h (labelcheck/rep100 peor) y el
+# @enum$8175ControlAppear_cpp pasa a 8168 (symbols.txt). Para integrarlo: aplicar, pdbatch/relabel de esas unidades.
+--- a/include/game/CharaStatus.h
++++ b/include/game/CharaStatus.h
+@@
+-    virtual ~CharaStatusBase() {} // weak copy 0x8012AFE8
++    virtual ~CharaStatusBase(); // 0x8012AFE8
+--- a/src/game/CharaStatus.cpp
++++ b/src/game/CharaStatus.cpp
+@@
+ CharaStatusBase::CharaStatusBase() {
+     memset(this, 0, sizeof(*this));
+ }
++
++CharaStatusBase::~CharaStatusBase() {}
