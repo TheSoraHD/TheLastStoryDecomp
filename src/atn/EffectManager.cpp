@@ -356,8 +356,22 @@ int EffectManager::fn_8023A8B4(atn::EfpFile* res, void* model, void* node, const
 
 namespace atn {
 
-// NONMATCHING: 74% - advances the entries and emits their particles; written from the original, the
-// register allocation and the matrix copies differ
+// inferred: the rotation matrix of three angles, z then y then x (inlined by fn_8023AE34; name invented)
+static inline void RotationZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
+    m.SetIdentity();
+    if (0.0f != rot.z) {
+        atn::Matrix3x4::RotateAxis_unk(m, 'z', rot.z);
+    }
+    if (0.0f != rot.y) {
+        atn::Matrix3x4::RotateAxis_unk(m, 'y', rot.y);
+    }
+    if (0.0f != rot.x) {
+        atn::Matrix3x4::RotateAxis_unk(m, 'x', rot.x);
+    }
+}
+
+// NONMATCHING: 98.3% - advances the entries and emits their particles; registers (the entry, the element and
+// its index, the target and the mode of the node) and the end pointer of the inlined erase
 void EffectManager::fn_8023AE34(const void* owner, int group, int arg) {
     if (mPaused != 0) {
         return;
@@ -398,7 +412,7 @@ void EffectManager::fn_8023AE34(const void* owner, int group, int arg) {
                 int handle = it->mHandle + i;
                 if (em->mStart == it->mFrame) {
                     void* target = it->mTarget;
-                    int mode = em->mParent;
+                    unsigned int mode = em->mParent;
                     if (target != 0) {
                         if ((it->mFlags & 0x10000) == 0x10000) {
                             if (mode == 3) {
@@ -415,8 +429,7 @@ void EffectManager::fn_8023AE34(const void* owner, int group, int arg) {
                                 }
                             }
                         } else if (mode == 4) {
-                            int index = ((atn::Model*)target)->fn_800928B0(em->mNode, 0);
-                            void* node = (index >= 0) ? *(unsigned char**)((unsigned char*)target + 0x3C) + index * 0x30 : 0;
+                            void* node = ((atn::Model*)target)->GetNodeMtxByHash_unk(em->mNode);
                             if (node != 0) {
                                 target = node;
                                 mode = 5;
@@ -429,64 +442,15 @@ void EffectManager::fn_8023AE34(const void* owner, int group, int arg) {
                     }
                     atn::Vector3 offset = em->mPos;
                     atn::Vector3 rot = em->mRot;
-                    EffectColor_unk color;
-                    color.r = em->mColor1 * it->mColor.r;
-                    color.g = em->mColor2 * it->mColor.g;
-                    color.b = em->mColor3 * it->mColor.b;
-                    color.a = em->mColor0 * it->mColor.a;
                     float scale = em->mScale;
-                    float m[3][4];
-                    float tmp[3][4];
-                    float mtx[3][4];
-                    m[0][0] = 1.0f;
-                    m[0][1] = 0.0f;
-                    m[0][2] = 0.0f;
-                    m[0][3] = 0.0f;
-                    m[1][0] = 0.0f;
-                    m[1][1] = 1.0f;
-                    m[1][2] = 0.0f;
-                    m[1][3] = 0.0f;
-                    m[2][0] = 0.0f;
-                    m[2][1] = 0.0f;
-                    m[2][2] = 1.0f;
-                    m[2][3] = 0.0f;
-                    if (it->mRot.z != 0.0f) {
-                        PSMTXRotRad(tmp, 'z', it->mRot.z);
-                        PSMTXConcat(m, tmp, mtx);
-                        for (int k = 0; k < 3; k++) {
-                            for (int l = 0; l < 4; l++) {
-                                m[k][l] = mtx[k][l];
-                            }
-                        }
-                    }
-                    if (it->mRot.y != 0.0f) {
-                        PSMTXRotRad(tmp, 'y', it->mRot.y);
-                        PSMTXConcat(m, tmp, mtx);
-                        for (int k = 0; k < 3; k++) {
-                            for (int l = 0; l < 4; l++) {
-                                m[k][l] = mtx[k][l];
-                            }
-                        }
-                    }
-                    if (it->mRot.x != 0.0f) {
-                        PSMTXRotRad(tmp, 'x', it->mRot.x);
-                        PSMTXConcat(m, tmp, mtx);
-                        for (int k = 0; k < 3; k++) {
-                            for (int l = 0; l < 4; l++) {
-                                m[k][l] = mtx[k][l];
-                            }
-                        }
-                    }
-                    PSMTXMultVec(m, &offset, &offset);
-                    offset.x *= it->mScale;
-                    offset.y *= it->mScale;
-                    offset.z *= it->mScale;
-                    offset.x += it->mPos.x;
-                    offset.y += it->mPos.y;
-                    offset.z += it->mPos.z;
-                    rot.x += it->mRot.x;
-                    rot.y += it->mRot.y;
-                    rot.z += it->mRot.z;
+                    EffectColor_unk color(em->mColor1 * it->mColor.r, em->mColor2 * it->mColor.g,
+                                          em->mColor3 * it->mColor.b, em->mColor0 * it->mColor.a);
+                    atn::Matrix3x4 m;
+                    RotationZYX_unk(m, it->mRot);
+                    PSMTXMultVec(m.m, &offset, &offset);
+                    offset *= it->mScale;
+                    offset += it->mPos;
+                    rot += it->mRot;
                     scale *= it->mScale;
                     mSystem.mLayer = it->mLayer;
                     mSystem.m70 = it->m4A;
@@ -552,6 +516,27 @@ extern "C" int __fpclassifyd(double);
 
 namespace std {
 
+template <class T, class Tr, class A>
+inline void basic_string<T, Tr, A>::__pop_back_unk() {
+    if (!is_long()) {
+        size_type n = mShortFlags.mSize - 1;
+        mShort.mData[n] = 0;
+        mShortFlags.mSize = n;
+    } else {
+        size_type n = mLong.mSize - 1;
+        mLong.mData[n] = 0;
+        mLong.mSize = n;
+    }
+}
+template <class T, class Tr, class A>
+inline basic_string<T, Tr, A>& basic_string<T, Tr, A>::__erase_at_unk(const T* p) {
+    return erase(p - data(), 1);
+}
+template <class T, class Tr, class A>
+inline basic_string<T, Tr, A>& basic_string<T, Tr, A>::__insert_at_unk(const T* p, T c) {
+    return replace(p - data(), 0, &c, &c + 1);
+}
+
 // inferred: upper case of a range (MSL inline)
 inline const char* ctype<char>::toupper(char* low, const char* high) const {
     return do_toupper(low, high);
@@ -598,7 +583,7 @@ inline basic_string<T, Tr, A>& basic_string<T, Tr, A>::operator=(T c) {
     return *this;
 }
 
-// NONMATCHING: 81.5% - written from the original, not tuned (registers, stack slots of the iterator tags)
+// NONMATCHING: 86.5% - registers, stack slots of the iterator tags and of the character of each `s += c`
 // inferred: scientific format of a finite value (0x802411B8): first digit, the decimal point (with showpoint or a
 // precision), precision digits, e or E, the sign and at least two exponent digits; returns the exponent (name
 // invented)
@@ -635,7 +620,7 @@ int __put_float_scientific_unk(ios_base& str, basic_string<C>& s, long double v)
     int result = exp;
     int point = 0;
     if ((str.flags() & __showpoint_unk) != 0 || prec > 0) {
-        s.replace(1, 0, 1, dp);
+        s.__insert_at_unk(s.data() + 1, dp);
         point = 1;
     }
     if (prec + point + 1 > (int)s.size()) {
@@ -661,7 +646,7 @@ int __put_float_scientific_unk(ios_base& str, basic_string<C>& s, long double v)
     return result;
 }
 
-// NONMATCHING: 85.8% - written from the original, not tuned (registers, stack slots of the iterator tags)
+// NONMATCHING: 89.2% - registers, stack slots of the iterator tags and of the character of each `s += c`
 // inferred: fixed format of a finite value (0x80241CB8): the digits rounded to precision places after the
 // decimal point, zeros before them for a small value, the decimal point (with showpoint or a precision) and
 // the thousands separators of the numpunct (name invented)
@@ -731,16 +716,17 @@ void __put_float_fixed_unk(ios_base& str, basic_string<C>& s, long double v) {
         if (prec + 2 - t.size() == 1) {
             s += zero;
         }
-    } else {
-        s.replace(s.size(), 0, prec + exp + 1 - s.size(), zero);
-        if ((str.flags() & __showpoint_unk) != 0 || prec > 0) {
-            s.replace(exp + 1, 0, 1, dp);
-        }
-        __put_grouping_float(dp, np.thousands_sep(), np.grouping(), s);
+        return;
     }
+    s.replace(s.size(), 0, prec + exp + 1 - s.size(), zero);
+    if ((str.flags() & __showpoint_unk) != 0 || prec > 0) {
+        s.replace(exp + 1, 0, 1, dp);
+    }
+    __put_grouping_float(dp, np.thousands_sep(), np.grouping(), s);
 }
 
-// NONMATCHING: 81.1% - written from the original, not tuned (the last character is dropped in place there)
+// NONMATCHING: 97.4% - the locale is kept in a saved register, the start of the trailing zeros is computed
+// once (the erase count first)
 // inferred: general format (0x802407CC): scientific with precision - 1 digits after the point, turned into the
 // fixed form when the exponent is in [-4, precision); without showpoint the trailing zeros and a trailing
 // decimal point are removed; the format of the stream is saved and restored (name invented)
@@ -766,18 +752,18 @@ void __put_float_general_unk(ios_base& str, basic_string<C>& s, long double v) {
         }
         if (exp < 0) {
             if (s.data()[1] == dp) {
-                s.erase(1, 1);
+                s.__erase_at_unk(s.data() + 1);
             }
             s.replace(0, 0, -exp, zero);
             s.replace(1, 0, 1, dp);
         } else if (exp > 0) {
-            s.erase(1, 1);
+            s.__erase_at_unk(s.data() + 1);
             if (exp < prec - 1 || (str.flags() & __showpoint_unk) != 0) {
                 s.replace(exp + 1, 0, 1, dp);
             }
         }
         if ((str.flags() & __showpoint_unk) == 0 && s.find(dp) != basic_string<C>::npos) {
-            const C* end = s.data() + s.size();
+            const C* end = &*s.end();
             const C* q = end - 1;
             while (*q == zero) {
                 --q;
@@ -786,31 +772,31 @@ void __put_float_general_unk(ios_base& str, basic_string<C>& s, long double v) {
             if (q != end) {
                 s.erase(q - s.data(), end - q);
             }
-            if (s.data()[s.size() - 1] == dp) {
-                s.erase(s.size() - 1);
+            if (s[s.size() - 1] == dp) {
+                s.__pop_back_unk();
             }
         }
         __put_grouping_float(dp, np.thousands_sep(), np.grouping(), s);
-    } else {
-        if ((str.flags() & __showpoint_unk) == 0 && s.data()[1] == dp) {
-            C e;
-            if ((str.flags() & __uppercase_unk) != 0) {
-                e = ct.widen('E');
-            } else {
-                e = ct.widen('e');
-            }
-            const C* p = s.data() + s.find(e);
-            const C* q = p - 1;
-            while (*q == zero) {
-                --q;
-            }
-            ++q;
-            if (q != p) {
-                s.erase(q - s.data(), p - q);
-            }
-            if (s.data()[2] == e) {
-                s.erase(1, 1);
-            }
+        return;
+    }
+    if ((str.flags() & __showpoint_unk) == 0 && s.data()[1] == dp) {
+        C e;
+        if ((str.flags() & __uppercase_unk) != 0) {
+            e = ct.widen('E');
+        } else {
+            e = ct.widen('e');
+        }
+        const C* p = s.data() + s.find(e);
+        const C* q = p - 1;
+        while (*q == zero) {
+            --q;
+        }
+        ++q;
+        if (q != p) {
+            s.erase(q - s.data(), p - q);
+        }
+        if (s.data()[2] == e) {
+            s.erase(1, 1);
         }
     }
 }
