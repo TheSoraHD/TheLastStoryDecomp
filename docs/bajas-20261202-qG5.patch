@@ -1,0 +1,271 @@
+diff --git a/src/game/HColliData_unk.cpp b/src/game/HColliData_unk.cpp
+index ef6910e..4f17b00 100644
+--- a/src/game/HColliData_unk.cpp
++++ b/src/game/HColliData_unk.cpp
+@@ -16,11 +16,58 @@ inline void SwapU32_unk(void* p) {
+     __stwbrx(*(u32_unk*)p, p, 0);
+ }
+ 
+-inline void SwapF32_unk(void* p) {
+-    float f = *(float*)p;
++inline void SwapF32_unk_r_unk(float* p) {
++    float f = *p;
++    __stwbrx(*(u32_unk*)&f, p, 0);
++}
++inline void SwapF32_unk(float* const& p) {
++    SwapF32_unk_r_unk(p);
++}
++
++// inferred: the same swap written with the mask expression (MWCC stores the result with stwbrx)
++inline u32_unk Swap32_unk(const u32_unk& v) {
++    return (v << 24) | ((v >> 8) & 0xFF00) | (v >> 24) | ((v << 8) & 0xFF0000);
++}
++
++inline void SwapWord_unk(u32_unk* p) {
++    u32_unk v = *p;
++    *p = Swap32_unk(v);
++}
++
++inline void SwapFloat_unk(float* p) {
++    float f = *p;
++    *(u32_unk*)p = Swap32_unk(*(u32_unk*)&f);
++}
++
++// inferred: swaps four floats with one temporary
++inline void SwapFloat4_unk(float* q) {
++    float f;
++    float* p;
++    p = &q[0];
++    f = *p;
++    __stwbrx(*(u32_unk*)&f, p, 0);
++    p = &q[1];
++    f = *p;
++    __stwbrx(*(u32_unk*)&f, p, 0);
++    p = &q[2];
++    f = *p;
++    __stwbrx(*(u32_unk*)&f, p, 0);
++    p = &q[3];
++    f = *p;
+     __stwbrx(*(u32_unk*)&f, p, 0);
+ }
+ 
++// inferred: swaps three floats with one temporary
++inline void SwapFloat3_unk(float* q) {
++    float f;
++    f = q[0];
++    *(u32_unk*)&q[0] = Swap32_unk(*(u32_unk*)&f);
++    f = q[1];
++    *(u32_unk*)&q[1] = Swap32_unk(*(u32_unk*)&f);
++    f = q[2];
++    *(u32_unk*)&q[2] = Swap32_unk(*(u32_unk*)&f);
++}
++
+ // inferred: self-relative offset stored in place
+ inline void* Rel_unk(void* field) {
+     return (char*)field + *(int*)field;
+@@ -29,6 +76,40 @@ inline void* Rel_unk(void* field) {
+ // ---------------------------------------------------------------------------------------------
+ // Collision object
+ 
++// inferred: entry of chunk 0x205 (0x44 bytes)
++struct ColliObjectTri_unk {
++    float m00[3];
++    float m0C[3];
++    float m18[3];
++    float m24[3];
++    float m30[3];
++    float m3C;
++    u32_unk m40; // inferred: not swapped
++};
++
++// inferred: chunk 0x206
++struct ColliObjectSphere_unk {
++    u32_unk m00;
++    u32_unk m04;
++    u32_unk m08;
++    float m0C[3];
++    float m18;
++};
++
++// inferred: entry of chunk 0x207 (layout from the byte swap of fn_8043F908)
++struct ColliObjectPart_unk {
++    u32_unk m00;
++    u32_unk m04;
++    u32_unk m08;
++    u32_unk m0C;
++    float m10[3];
++    float m1C[4];
++    float m2C[3];
++    u32_unk m38[6];
++    float m50[3];
++    float m5C[3];
++};
++
+ // inferred: collision object data (chunk 0x208 is the object)
+ struct ColliObjectData_unk {
+     ColliObjectData_unk(void* data);
+@@ -53,61 +134,95 @@ ColliObjectData_unk::ColliObjectData_unk(void* data) : mFile(data, *(const u32_u
+ 
+ ColliObjectData_unk::~ColliObjectData_unk() {}
+ 
++// inferred: swaps one entry of chunk 0x205
++inline void SwapTri_unk(ColliObjectTri_unk* t) {
++    for (int k = 0; k < 3; k++) {
++        SwapFloat_unk(&t->m00[k]);
++        SwapFloat_unk(&t->m0C[k]);
++        SwapFloat_unk(&t->m18[k]);
++        SwapFloat_unk(&t->m24[k]);
++        SwapFloat_unk(&t->m30[k]);
++    }
++    SwapFloat_unk(&t->m3C);
++}
++
++// inferred: swaps the entries of chunk 0x205
++inline void SwapTris_unk(void* data, u32_unk size) {
++    u32_unk n = size / sizeof(ColliObjectTri_unk);
++    ColliObjectTri_unk* t = (ColliObjectTri_unk*)data;
++    for (u32_unk j = 0; j < n; j++) {
++        SwapTri_unk(t);
++        t++;
++    }
++}
++
++// inferred: swaps chunk 0x205
++inline void SwapTriChunk_unk(ChunkFile_unk::Chunk* c) {
++    SwapTris_unk(c->mData, c->mSize);
++}
++
++// inferred: swaps chunk 0x206
++inline void SwapSphere_unk(ColliObjectSphere_unk* o) {
++    SwapWord_unk(&o->m00);
++    SwapWord_unk(&o->m04);
++    SwapFloat_unk(&o->m18);
++    SwapFloat3_unk(o->m0C);
++}
++
++// inferred: swaps chunk 0x208
++inline void SwapWords3_unk(u32_unk* p) {
++    SwapWord_unk(&p[0]);
++    SwapWord_unk(&p[1]);
++    SwapWord_unk(&p[2]);
++}
++
++// inferred: swaps the 0x20-byte entries of chunk 0x209
++inline void SwapNodes_unk(void* data, u32_unk size) {
++    u32_unk n = size >> 5;
++    u32_unk* p = (u32_unk*)data;
++    for (u32_unk j = 0; j < n; j++) {
++        SwapWord_unk(&p[0]);
++        SwapWord_unk(&p[1]);
++        SwapWord_unk(&p[2]);
++        SwapWord_unk(&p[3]);
++        SwapWord_unk(&p[4]);
++        SwapWord_unk(&p[5]);
++        SwapWord_unk(&p[6]);
++        SwapWord_unk(&p[7]);
++        p += 8;
++    }
++}
++
++// inferred: swaps chunk 0x209
++inline void SwapNodeChunk_unk(ChunkFile_unk::Chunk* c) {
++    SwapNodes_unk(c->mData, c->mSize);
++}
++
+ // NONMATCHING: 38.4% - the original unrolls the byte swap loops (Wii/1.3 never unrolls a loop
+ // whose body uses __stwbrx) and inlines the recursion once
+ void ColliObjectData_unk::fn_8043F694() {
+-    ChunkFile_unk::Chunk* c = mFile.m10->mChunks;
++    ChunkFile_unk::Chunk* chunks = mFile.m10->mChunks;
+     u32_unk count = mFile.GetChunkCount();
+-    for (u32_unk i = 0; i < count; i++, c++) {
++    for (u32_unk i = 0; i < count; i++) {
++        ChunkFile_unk::Chunk* c = &chunks[i];
+         switch (c->mType) {
+         case 0x205: {
+-            char* p = (char*)c->mData;
+-            for (u32_unk j = 0; j < c->mSize / 0x44; j++) {
+-                for (int k = 0; k < 3; k++) {
+-                    SwapF32_unk(p + k * 4);
+-                    SwapF32_unk(p + 0x0C + k * 4);
+-                    SwapF32_unk(p + 0x18 + k * 4);
+-                    SwapF32_unk(p + 0x24 + k * 4);
+-                    SwapF32_unk(p + 0x30 + k * 4);
+-                }
+-                SwapF32_unk(p + 0x3C);
+-                p += 0x44;
+-            }
++            SwapTriChunk_unk(c);
+             break;
+         }
+         case 0x206: {
+-            char* p = (char*)c->mData;
+-            SwapU32_unk(p);
+-            SwapU32_unk(p + 4);
+-            SwapF32_unk(p + 0x18);
+-            SwapF32_unk(p + 0x0C);
+-            SwapF32_unk(p + 0x10);
+-            SwapF32_unk(p + 0x14);
++            SwapSphere_unk((ColliObjectSphere_unk*)c->mData);
+             break;
+         }
+         case 0x207:
+             fn_8043F908(c->mData);
+             break;
+         case 0x208: {
+-            char* p = (char*)c->mData;
+-            SwapU32_unk(p);
+-            SwapU32_unk(p + 4);
+-            SwapU32_unk(p + 8);
++            SwapWords3_unk((u32_unk*)c->mData);
+             break;
+         }
+         case 0x209: {
+-            char* p = (char*)c->mData;
+-            for (u32_unk j = 0; j < c->mSize / 0x20; j++) {
+-                SwapU32_unk(p);
+-                SwapU32_unk(p + 0x04);
+-                SwapU32_unk(p + 0x08);
+-                SwapU32_unk(p + 0x0C);
+-                SwapU32_unk(p + 0x10);
+-                SwapU32_unk(p + 0x14);
+-                SwapU32_unk(p + 0x18);
+-                SwapU32_unk(p + 0x1C);
+-                p += 0x20;
+-            }
++            SwapNodeChunk_unk(c);
+             break;
+         }
+         }
+@@ -116,21 +231,18 @@ void ColliObjectData_unk::fn_8043F694() {
+ 
+ // NONMATCHING: 72.7% - the original unrolls the byte swap loops (Wii/1.3 never unrolls a loop
+ // whose body uses __stwbrx) and inlines the recursion once
+-void ColliObjectData_unk::fn_8043F908(void* data) {
+-    char* p = (char*)data;
+-    SwapU32_unk(p);
+-    SwapU32_unk(p + 4);
+-    SwapU32_unk(p + 8);
++__declspec(noinline) void ColliObjectData_unk::fn_8043F908(void* data) {
++    ColliObjectPart_unk* p = (ColliObjectPart_unk*)data;
++    SwapWord_unk(&p->m00);
++    SwapWord_unk(&p->m04);
++    SwapWord_unk(&p->m08);
+     for (int k = 0; k < 3; k++) {
+-        SwapF32_unk(p + 0x10 + k * 4);
+-        SwapF32_unk(p + 0x2C + k * 4);
+-        SwapF32_unk(p + 0x50 + k * 4);
+-        SwapF32_unk(p + 0x5C + k * 4);
++        SwapFloat_unk(&p->m10[k]);
++        SwapFloat_unk(&p->m2C[k]);
++        SwapFloat_unk(&p->m50[k]);
++        SwapFloat_unk(&p->m5C[k]);
+     }
+-    SwapF32_unk(p + 0x1C);
+-    SwapF32_unk(p + 0x20);
+-    SwapF32_unk(p + 0x24);
+-    SwapF32_unk(p + 0x28);
++    SwapFloat4_unk(p->m1C);
+ }
+ 
+ // ---------------------------------------------------------------------------------------------
