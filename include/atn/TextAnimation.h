@@ -30,13 +30,14 @@ struct TextAnimEntry_unk {
     void ResetTime_unk() { m44 = 0.0f; }
 };
 
-// inferred: offset, rotation or scale of a character (12 bytes); the default is (0, 0, 1)
-struct TextAnimVec_unk {
+// inferred: offset, rotation or scale of a character (12 bytes); the default is (0, 0, 1). A Vector3: fn_800D9960
+// copies it with psq
+struct TextAnimVec_unk : public Vector3 {
     TextAnimVec_unk();
-    float x, y, z;
 };
 
-typedef void (*TextAnimFunc_unk)(TextAnimVec_unk* out, float t);
+// inferred: the effects write a plain Vector3 (fn_800D9960 passes a local without constructor)
+typedef void (*TextAnimFunc_unk)(Vector3* out, float t);
 
 class TextAnimation : public Task {
 public:
