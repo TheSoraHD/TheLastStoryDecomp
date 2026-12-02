@@ -2408,12 +2408,15 @@ void GameCamera::fn_803893A0(const CharaTask* chara) {
     fn_80392964(1, 1, 1, 0);
 }
 
-// NONMATCHING: 84.8% - stack slots and registers of the temporaries
+// inferred: matrix of a node of the model of a character, by name (an inline: the original copies the character
+// before taking &mMotion); name invented
+static inline const atn::Matrix3x4* NodeMtxOf_unk(const CharaTask* c, const char* name) {
+    const atn::Model* model = &c->mMotion;
+    return (const atn::Matrix3x4*)model->GetNodeMtx_unk(model->GetNodeNoByName(name, 0));
+}
 // inferred: camera mode looking at the hips of the character from 50 above its position
 void GameCamera::fn_8038952C(const CharaTask* chara) {
-    const atn::Model* model = &chara->mMotion;
-    const atn::Matrix3x4* node = (const atn::Matrix3x4*)model->GetNodeMtx_unk(model->GetNodeNoByName("hips", 0));
-    atn::Vector3 target = node->GetTrans_unk();
+    atn::Vector3 target = NodeMtxOf_unk(chara, "hips")->GetTrans_unk();
     mCamera.SetPosition(const_cast<CharaTask*>(chara)->fn_80178088() + atn::Vector3(0.0f, 50.0f, 0.0f));
     mCamera.SetTarget_unk(target);
     mCamera.fn_8004B378();
@@ -3196,7 +3199,6 @@ void GameCamera::fn_8038D854(const CharaTask* chara) {
     m834 = 0;
 }
 
-// NONMATCHING: 99.4% - registers r4-r7 of the save block (the original keeps the character only in r29)
 // inferred: one frame of the "hips" camera after saving the current camera in m80C-m830; then goes back
 // to the sub mode with m83C = 6
 void GameCamera::fn_8038DBE4(const CharaTask* chara) {
@@ -3207,9 +3209,7 @@ void GameCamera::fn_8038DBE4(const CharaTask* chara) {
         m824 = m818 - m80C;
         m830 = fovy;
     }
-    const atn::Model* model = &chara->mMotion;
-    const atn::Matrix3x4* node = (const atn::Matrix3x4*)model->GetNodeMtx_unk(model->GetNodeNoByName("hips", 0));
-    atn::Vector3 target = node->GetTrans_unk();
+    atn::Vector3 target = NodeMtxOf_unk(chara, "hips")->GetTrans_unk();
     atn::Vector3 pos = const_cast<CharaTask*>(chara)->fn_80178088() + atn::Vector3(0.0f, 50.0f, 0.0f);
     mCamera.SetPosition(pos);
     mCamera.SetTarget_unk(target);
