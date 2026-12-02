@@ -228,11 +228,15 @@ int ControlAttackBase::vf38(int arg) {
     return -1;
 }
 
-// NONMATCHING: 85.5% - the status pointer and the table address are scheduled differently.
-float ControlAttackBase::vf60() {
+// inferred: row of the attack level table (name invented; the original computes the clamped index before the
+// table address, vf60)
+static inline const AttackLevel_unk& AttackLevelOf_unk(int i) { return sAttackLevel[i]; }
+
+// inferred: const (the original loads mChara before the prologue stores)
+float ControlAttackBase::vf60() const {
     Chara_unk* chara = mChara;
     CharaStatus* status = &chara->mStatus;
-    float rate = sAttackLevel[MIN(5, MAX(0, chara->mStatus.mParamB.m94 / 100))].mSpeed;
+    float rate = AttackLevelOf_unk(MIN(5, MAX(0, status->mParamB.m94 / 100))).mSpeed;
     if (status->IsState_unk(0x40)) {
         rate *= MAX(0.3f, 1.0f - chara->GetF94Rate_unk());
     }
