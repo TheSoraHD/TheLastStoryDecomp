@@ -516,6 +516,23 @@ extern "C" int __fpclassifyd(double);
 
 namespace std {
 
+template <class T, class Tr, class A>
+inline void basic_string<T, Tr, A>::__pop_back_unk() {
+    if (!is_long()) {
+        size_type n = mShortFlags.mSize - 1;
+        mShort.mData[n] = 0;
+        mShortFlags.mSize = n;
+    } else {
+        size_type n = mLong.mSize - 1;
+        mLong.mData[n] = 0;
+        mLong.mSize = n;
+    }
+}
+template <class T, class Tr, class A>
+inline basic_string<T, Tr, A>& basic_string<T, Tr, A>::__erase_at_unk(const T* p) {
+    return erase(p - data(), 1);
+}
+
 // inferred: upper case of a range (MSL inline)
 inline const char* ctype<char>::toupper(char* low, const char* high) const {
     return do_toupper(low, high);
@@ -704,7 +721,8 @@ void __put_float_fixed_unk(ios_base& str, basic_string<C>& s, long double v) {
     }
 }
 
-// NONMATCHING: 81.1% - written from the original, not tuned (the last character is dropped in place there)
+// NONMATCHING: 97.4% - the locale is kept in a saved register, the start of the trailing zeros is computed
+// once (the erase count first)
 // inferred: general format (0x802407CC): scientific with precision - 1 digits after the point, turned into the
 // fixed form when the exponent is in [-4, precision); without showpoint the trailing zeros and a trailing
 // decimal point are removed; the format of the stream is saved and restored (name invented)
@@ -730,18 +748,18 @@ void __put_float_general_unk(ios_base& str, basic_string<C>& s, long double v) {
         }
         if (exp < 0) {
             if (s.data()[1] == dp) {
-                s.erase(1, 1);
+                s.__erase_at_unk(s.data() + 1);
             }
             s.replace(0, 0, -exp, zero);
             s.replace(1, 0, 1, dp);
         } else if (exp > 0) {
-            s.erase(1, 1);
+            s.__erase_at_unk(s.data() + 1);
             if (exp < prec - 1 || (str.flags() & __showpoint_unk) != 0) {
                 s.replace(exp + 1, 0, 1, dp);
             }
         }
         if ((str.flags() & __showpoint_unk) == 0 && s.find(dp) != basic_string<C>::npos) {
-            const C* end = s.data() + s.size();
+            const C* end = &*s.end();
             const C* q = end - 1;
             while (*q == zero) {
                 --q;
@@ -750,31 +768,31 @@ void __put_float_general_unk(ios_base& str, basic_string<C>& s, long double v) {
             if (q != end) {
                 s.erase(q - s.data(), end - q);
             }
-            if (s.data()[s.size() - 1] == dp) {
-                s.erase(s.size() - 1);
+            if (s[s.size() - 1] == dp) {
+                s.__pop_back_unk();
             }
         }
         __put_grouping_float(dp, np.thousands_sep(), np.grouping(), s);
-    } else {
-        if ((str.flags() & __showpoint_unk) == 0 && s.data()[1] == dp) {
-            C e;
-            if ((str.flags() & __uppercase_unk) != 0) {
-                e = ct.widen('E');
-            } else {
-                e = ct.widen('e');
-            }
-            const C* p = s.data() + s.find(e);
-            const C* q = p - 1;
-            while (*q == zero) {
-                --q;
-            }
-            ++q;
-            if (q != p) {
-                s.erase(q - s.data(), p - q);
-            }
-            if (s.data()[2] == e) {
-                s.erase(1, 1);
-            }
+        return;
+    }
+    if ((str.flags() & __showpoint_unk) == 0 && s.data()[1] == dp) {
+        C e;
+        if ((str.flags() & __uppercase_unk) != 0) {
+            e = ct.widen('E');
+        } else {
+            e = ct.widen('e');
+        }
+        const C* p = s.data() + s.find(e);
+        const C* q = p - 1;
+        while (*q == zero) {
+            --q;
+        }
+        ++q;
+        if (q != p) {
+            s.erase(q - s.data(), p - q);
+        }
+        if (s.data()[2] == e) {
+            s.erase(1, 1);
         }
     }
 }
