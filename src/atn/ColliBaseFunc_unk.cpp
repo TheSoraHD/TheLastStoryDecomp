@@ -306,7 +306,7 @@ extern "C" double sqrt(double x);
 #define COLLI_MAX_UNK(a, b) ((a) < (b) ? (b) : (a))
 #define COLLI_MIN_UNK(a, b) ((b) < (a) ? (b) : (a))
 
-// NONMATCHING: 91.95% - deslizamiento de una esfera por pasos (esquinas entre dos paredes, empuje
+// NONMATCHING: 91.99% - deslizamiento de una esfera por pasos (esquinas entre dos paredes, empuje
 // de suelo); quedan registros, pila y planificacion (m00 se compara sin signo: cmplwi)
 // inferred: moving sphere query: moves the sphere by `move` in steps, sliding along the hit
 // triangles; returns nonzero when something was hit
@@ -397,7 +397,7 @@ int ColliManager_unk::fn_8004D388(ColliResult_unk* result, const Vector3* pos, c
         maxHits = 8;
     }
     int steps;
-    if ((mask & 0x01000000) != 0x01000000) {
+    if ((mask & 0x01000000) == 0x01000000) {
         steps = COLLI_MIN_UNK(COLLI_MAX_UNK((int)(mv.Length_unk() / (0.2f * radius)), 1), 8);
     } else {
         steps = 1;
