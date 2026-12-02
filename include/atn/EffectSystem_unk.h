@@ -214,7 +214,7 @@ struct EffectSlot_unk;
 struct EffectInst_unk {
     int fn_8022D328(int);
     void fn_8022DD1C(EffectSlot_unk*, atn::Matrix3x4*, atn::Matrix3x4*, atn::Scene*);
-    void fn_80230F3C(EffectSlot_unk*);
+    void fn_80230F3C(const EffectSlot_unk*);
     void fn_80231754(EffectSlot_unk*, float*);
     int fn_8023193C(EffectParam_unk*, EffectSlot_unk*, atn::Vector3*, float*, int);
     EffectInst_unk(); // 0x8022BDB4
