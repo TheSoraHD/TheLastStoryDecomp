@@ -1,5 +1,7 @@
 # Siguiente sesion
 
+**Preparada:** `claude/prompt-12h-bajas.md` (decisiones del usuario del 2026-12-02: funciones por debajo del 90 %, 12 h con hasta 4 agentes; cuenta el 100 % o la logica corregida con +5 puntos; todo menos MSL iostream, auto_03 y NETAES; sync14 del port sin merge). Candidatas y colas: `claude/bajas-candidatas-20261202.md` (264 funciones, 354 KB, 27 colas E1-E2, G1-G8, A1-A9, K1-K2, S1, N1-N4, M1). Lanzar con: "Lee y ejecuta prompt-12h-bajas.md".
+
 **Ultimo lote:** `cierres-20261201b` (2026-12-01 17:16 - 2026-12-02 ~05:15, secuencial sin agentes; segunda sesion de cierres), mergeado en la main de la decomp. Notas: `docs/cierres-20261201b.md` (commits, cifras, "Fuera y por que", hallazgos); candidatas: `claude/cierres-candidatas-20261202.md` (99-100 %) y `claude/cierres2-candidatas-20261202.md` (90-99 %); cambios para el port: `claude/port-cierres-20261202.md`. Port: rama `sync-decomp13-20261202` (sin merge a la main del port, sin probar en ejecucion): `claude/ports-sync13-notas.md`. sync9-sync12 tampoco se han probado en el PC: sync13 las incluye.
 
 Cifras: **16470 / 18113** funciones (+16), codigo 67,39 %, datos 77,04 %, 758 unidades, lost 0, sin bajadas; rep100/labelcheck/poolcheck iguales; avisos 380. Por debajo del 100 %: 1643 (99-100 % 492, 95-99 % 640, 90-95 % 210, 50-90 % 226, <50 % 75).
