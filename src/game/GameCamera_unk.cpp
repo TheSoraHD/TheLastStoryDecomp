@@ -303,8 +303,6 @@ extern "C" float fn_800DC288(const char* s); // inferred: string to float
 // set the parameters of their mode (fn_8038EF94; the default mode also reads the two lock-on lengths of the player,
 // 60 added); "fixRotY" blends into the fixed camera over 30 frames (none on the first map load), otherwise over
 // `frames` frames from the parameters of the hips mode
-// NONMATCHING: 70% - the original copies the player settings of GameConfig_unk (0x244-0x333, a struct there,
-// separate members here) into a local and back for the two lock-on lengths (0xF0 more bytes of stack)
 void GameCamera::fn_8037E12C(void* data, int size, int camera, int frames) {
     GameCameraParam_unk base(m51C);
     atn::Csv csv((const char*)data, size);
@@ -367,8 +365,10 @@ void GameCamera::fn_8037E12C(void* data, int size, int camera, int frames) {
         param.m38 = mode != 6;
         fn_8038EF94(&param, mode);
         if (mode == 0) {
-            lbl_8087F0A8->mPlayer.mLockOnLen = 60.0f + fn_800DC288(csv.fn_8005B9CC());
-            lbl_8087F0A8->mPlayer.mLockOnReleaseLen = 60.0f + fn_800DC288(csv.fn_8005B9CC());
+            PlayerConfig_unk player = lbl_8087F0A8->mPlayer;
+            player.mLockOnLen = 60.0f + fn_800DC288(csv.fn_8005B9CC());
+            player.mLockOnReleaseLen = 60.0f + fn_800DC288(csv.fn_8005B9CC());
+            lbl_8087F0A8->mPlayer = player;
         }
         if (mode == 11) {
             frames = 30;
