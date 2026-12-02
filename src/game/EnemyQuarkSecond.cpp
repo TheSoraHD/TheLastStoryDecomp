@@ -979,22 +979,18 @@ inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model, float scale) {
     lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, scale);
 }
 
-// inferred: starts a jump to `target` (inlined in the jump attacks); name invented
-inline void EnemyQuarkSecond::SetJump_unk(const atn::Vector3& target) {
-    atn::Vector3 t = target;
+// inferred: starts a jump to `t` (inlined in the jump attacks; the target by value, the rotation with
+// ToRotationZ_unk, the direction flattened on the member); name invented
+inline void EnemyQuarkSecond::SetJump_unk(atn::Vector3 t) {
     m1568.mTarget = t;
     m1568.mTarget.y = 0.0f;
-    atn::Vector3 rot = (t - mPos).ToRotation_unk();
-    rot.z = 0.0f;
-    m1568.mRot = rot;
-    atn::Vector3 dir = t - mPos;
-    dir.y = 0.0f;
-    m1568.mDir = dir;
+    m1568.mRot = (t - mPos).ToRotationZ_unk();
+    m1568.mDir = t - mPos;
+    m1568.mDir.y = 0.0f;
     PSVECNormalize(&m1568.mDir, &m1568.mDir);
     m1568.mStart = mPos;
     m570 = 0.0f;
 }
-
 
 // inferred: smaller of two values (an inline with the returns inside: `bge; b` in the original); name invented
 inline float QuarkMin_unk(float a, float b) {
@@ -2107,8 +2103,6 @@ void EnemyQuarkSecond::fn_80342004() {
     fn_800C31F4("SE_EM211_009_1", 0, -1, 1.0f);
 }
 
-// NONMATCHING: ~80% - draft: the original keeps more temporaries of the jump (the target is copied
-// through two Vector3 and the rotation is computed with the frame of ToRotation_unk in other slots)
 void EnemyQuarkSecond::fn_8034228C() {
     ResetState_unk();
     fn_8016E970(3);
@@ -2116,37 +2110,50 @@ void EnemyQuarkSecond::fn_8034228C() {
     m1648 = 0.0f;
     m1644 = 0;
     PlayMotion_unk(0x13F, 0, 1.0f);
-    SetJump_unk(m1598);
+    atn::Vector3 target = m1598;
+    SetJump_unk(target);
+}
+
+// inferred: GameScene::FindPlace_unk on the field table with the array read inside the loop (as
+// FindRoutePlace3_unk of game/Em208Queen.cpp); name invented
+static inline gs::WarpPoint* QuarkFindPlace_unk(int id) {
+    GameScene* table = lbl_8087F430->m10D8;
+    gs::WarpPoint* places;
+    for (unsigned int i = 0; i < table->m78.size(); i++) {
+        places = table->m78.mData;
+        if (id == places[i].mId) {
+            return &places[i];
+        }
+    }
+    return 0;
+}
+// inferred: whichever of the places 3 and 4 of the route table is farther from the leader (inlined in the three
+// jumps to the places; name invented)
+static inline atn::Vector3 FartherPlace_unk() {
+    gs::WarpPoint* p3 = QuarkFindPlace_unk(3);
+    gs::WarpPoint* p4 = QuarkFindPlace_unk(4);
+    atn::Vector3 a = p3->mPos;
+    atn::Vector3 b = p4->mPos;
+    atn::Vector3 leader = fn_8000D9E8()->GetHead_unk()->mPos;
+    float da = fn_801C3910(a - leader);
+    float db = fn_801C3910(b - leader);
+    atn::Vector3* target = da < db ? &b : &a;
+    return *target;
 }
 
 // inferred: action 5: jumps to whichever of the places 3 and 4 of the route table is farther from the leader
 // (state 8)
-// NONMATCHING: ~90% - stack slots of the place copies and of the jump temporaries (the original frame is 0x10
-// larger and keeps one more saved register); tried the places found inside the copies
 void EnemyQuarkSecond::fn_80342674() {
     ResetState_unk();
     fn_8016E970(3);
     m58C = 8;
     m590 = lbl_8087F048->fn_800F8548();
     PlayMotion_unk(0x13F, 0, 1.0f);
-    GameScene* table = lbl_8087F430->m10D8;
-    gs::WarpPoint* p3 = table->FindPlace_unk(3);
-    gs::WarpPoint* p4 = table->FindPlace_unk(4);
-    atn::Vector3 a = p3->mPos;
-    atn::Vector3 b = p4->mPos;
-    atn::Vector3 leader = fn_8000D9E8()->GetHead_unk()->mPos;
-    float da = fn_801C3910(a - leader);
-    float db = fn_801C3910(b - leader);
-    atn::Vector3* target = &b;
-    if (da >= db) {
-        target = &a;
-    }
-    SetJump_unk(*target);
+    atn::Vector3 target = FartherPlace_unk();
+    SetJump_unk(target);
 }
 
 // inferred: action 1: jumps at the target (state 9)
-// NONMATCHING: ~93% - stack slots of the jump temporaries (as fn_8034228C: the original keeps the target and its
-// copy at the top of the frame); tried the target by reference, as a temporary and as a named local
 void EnemyQuarkSecond::fn_80342BC8() {
     ResetState_unk();
     fn_8016E970(3);
@@ -2188,7 +2195,6 @@ void EnemyQuarkSecond::fn_80342FB4() {
 }
 
 // inferred: action 2: jumps at the target with the effect "ef_bs079b.efp" (state 10)
-// NONMATCHING: ~93% - stack slots of the jump temporaries (as fn_80342BC8)
 void EnemyQuarkSecond::fn_8034315C() {
     ResetState_unk();
     fn_8016E970(3);
@@ -2202,49 +2208,25 @@ void EnemyQuarkSecond::fn_8034315C() {
 }
 
 // inferred: action 3: jumps to the farther of the places 3 and 4 (state 15, as fn_80342674)
-// NONMATCHING: ~90% - stack slots, as fn_80342674
 void EnemyQuarkSecond::fn_803435B8() {
     ResetState_unk();
     fn_8016E970(3);
     fn_8016E970(3);
     m58C = 15;
     PlayMotion_unk(0x13F, 0, 1.0f);
-    GameScene* table = lbl_8087F430->m10D8;
-    gs::WarpPoint* p3 = table->FindPlace_unk(3);
-    gs::WarpPoint* p4 = table->FindPlace_unk(4);
-    atn::Vector3 a = p3->mPos;
-    atn::Vector3 b = p4->mPos;
-    atn::Vector3 leader = fn_8000D9E8()->GetHead_unk()->mPos;
-    float da = fn_801C3910(a - leader);
-    float db = fn_801C3910(b - leader);
-    atn::Vector3* target = &b;
-    if (da >= db) {
-        target = &a;
-    }
-    SetJump_unk(*target);
+    atn::Vector3 target = FartherPlace_unk();
+    SetJump_unk(target);
 }
 
 // inferred: action 8: jumps to the farther of the places 3 and 4 (state 16, as fn_80342674)
-// NONMATCHING: ~90% - stack slots, as fn_80342674
 void EnemyQuarkSecond::fn_80343B0C() {
     ResetState_unk();
     fn_8016E970(3);
     m58C = 16;
     m590 = lbl_8087F048->fn_800F8548();
     PlayMotion_unk(0x13F, 0, 1.0f);
-    GameScene* table = lbl_8087F430->m10D8;
-    gs::WarpPoint* p3 = table->FindPlace_unk(3);
-    gs::WarpPoint* p4 = table->FindPlace_unk(4);
-    atn::Vector3 a = p3->mPos;
-    atn::Vector3 b = p4->mPos;
-    atn::Vector3 leader = fn_8000D9E8()->GetHead_unk()->mPos;
-    float da = fn_801C3910(a - leader);
-    float db = fn_801C3910(b - leader);
-    atn::Vector3* target = &b;
-    if (da >= db) {
-        target = &a;
-    }
-    SetJump_unk(*target);
+    atn::Vector3 target = FartherPlace_unk();
+    SetJump_unk(target);
 }
 
 void EnemyQuarkSecond::fn_80344060() {
