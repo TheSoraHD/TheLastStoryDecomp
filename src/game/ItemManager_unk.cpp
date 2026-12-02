@@ -1506,7 +1506,7 @@ void Inventory::fn_8044D490(int index) {
     if (index < 0 || index >= (int)this->mIdentify.size()) {
         return;
     }
-    this->mIdentify.erase(&this->mIdentify[index]);
+    this->mIdentify.erase(&this->mIdentify[(unsigned int)index]);
 }
 
 void Inventory::fn_8044D4F0() {
@@ -1533,7 +1533,6 @@ int Inventory::fn_8044D560() {
     return this->mIdentify.size();
 }
 
-// NONMATCHING: the original recomputes the erased element from `index` (r30) instead of reusing r31
 // inferred: identifies the item `index` of the list: adds it to the bag and removes it from the list
 // (game/ShopIdentify)
 void Inventory::fn_8044D56C(int index) {
@@ -1549,7 +1548,7 @@ void Inventory::fn_8044D56C(int index) {
     if (0 <= slot && slot < 0x600) {
         this->mItems[slot].m0C = 1;
     }
-    this->mIdentify.erase(&this->mIdentify[index]);
+    this->mIdentify.erase(&this->mIdentify[(unsigned int)index]);
 }
 
 void Inventory::AddMoney(int n) {
