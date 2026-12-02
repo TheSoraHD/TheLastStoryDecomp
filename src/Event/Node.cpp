@@ -319,27 +319,33 @@ bool KeyLess_unk(const ActionKey_unk& a, const ActionKey_unk& b) {
     return a.mTime < b.mTime;
 }
 
-// NONMATCHING: 89% - the original reloads the key buffer (m20) for the comparison in the loop but
-// uses the one loaded at the start for the interpolation (tried &mKeys[0] locals, begin(), at())
+// inferred: const accessor of the curve of an action (fn_8053A2E8 reads the keys through it in its loop test:
+// the original reloads the buffer there and keeps the first load for the rest)
+static inline const std::vector<ActionKey_unk>& KeysOf_unk(const Action* action) {
+    return action->mKeys;
+}
+
 float Action::fn_8053A2E8(float t) {
-    if (mKeys.size() == 0) {
+    int last = mKeys.size();
+    if (last == 0) {
         return 1.0f;
     }
     if (t <= mKeys[0].mTime) {
         return mKeys[0].mValue;
     }
-    int last = mKeys.size() - 1;
+    last--;
     if (t >= mKeys[last].mTime) {
         return mKeys[last].mValue;
     }
     for (int i = 0; i < last; i++) {
-        if (t <= mKeys[i + 1].mTime) {
-            ActionKey_unk& a = mKeys[i];
+        if (t <= KeysOf_unk(this)[i + 1].mTime) {
             ActionKey_unk& b = mKeys[i + 1];
+            ActionKey_unk& a = mKeys[i];
             if (a.mTime == b.mTime) {
                 return 0.5f * (a.mValue + b.mValue);
             }
-            return (t - a.mTime) / (b.mTime - a.mTime) * (b.mValue - a.mValue) + a.mValue;
+            float r = (t - a.mTime) / (b.mTime - a.mTime);
+            return r * (b.mValue - a.mValue) + a.mValue;
         }
     }
     return 1.0f;
