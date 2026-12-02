@@ -253,16 +253,16 @@ void TextAnimation::fn_800D9960(TextAnimEntry_unk* entry, int count, int index) 
         int line = 0;
         wchar_t* context;
         wchar_t* tok = fn_800DC3C8(buf, L"\n", &context);
-        float x = entry->mPos[0];
+        float x = entry->mPos.x;
         while (tok != 0) {
             std::basic_string<wchar_t> text(tok);
             float width = fn_8006EF48(lbl_8087EEC8, entry->mSize, text.data(), 0.0f, 1, 1);
             switch (entry->mKind) {
             case 0:
-                x = entry->mPos[0] - 0.5f * width;
+                x = entry->mPos.x - 0.5f * width;
                 break;
             case 2:
-                x = entry->mPos[0] - width;
+                x = entry->mPos.x - width;
                 break;
             }
             float spacing = 0.0f * (count - 1);
@@ -274,9 +274,9 @@ void TextAnimation::fn_800D9960(TextAnimEntry_unk* entry, int count, int index) 
                 float oy = offsets.mData[j].y;
                 int a = 255.0f * alpha;
                 float color[4];
-                color[0] = entry->mColor[0];
-                color[1] = entry->mColor[1];
-                color[2] = entry->mColor[2];
+                color[0] = entry->mColor.r;
+                color[1] = entry->mColor.g;
+                color[2] = entry->mColor.b;
                 color[3] = alpha;
                 std::basic_string<wchar_t> ch(L"");
                 ch = tok[j];
@@ -292,7 +292,7 @@ void TextAnimation::fn_800D9960(TextAnimEntry_unk* entry, int count, int index) 
                     break;
                 }
                 px += fn_8006EF48(lbl_8087EEC8, entry->mSize, done.data(), 0.0f, 1, 1);
-                float py = oy + (entry->mSize * line + entry->mPos[1]);
+                float py = oy + (entry->mSize * line + entry->mPos.y);
                 px = 0.0f * j + px;
                 done += ch;
                 if (entry->m24 & 1) {

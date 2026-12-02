@@ -4,6 +4,8 @@
 #include "atn/Task.h"
 #include "std/string.h"
 #include "std/vector.h"
+#include "math/Vec.h"
+#include "atn/Color.h"
 
 // atn::TextAnimation (RTTI name, atn/TextAnimation.cpp): texts that appear character by character (Event/Dialog
 // uses the instance lbl_8087F008)
@@ -15,11 +17,11 @@ struct TextAnimEntry_unk {
     unsigned int mSlot;                 // 0x00
     float m04;                          // 0x04: time of the fade in
     std::basic_string<wchar_t> mText;   // 0x08
-    float mPos[2];                      // 0x14
+    Vector2_unk mPos;                   // 0x14: inferred: copied with psq (push_back 0x800DAD6C)
     int mAlign;                         // 0x1C: index of the effect function (m90)
     int mKind;                          // 0x20
     int m24;                            // 0x24: flag 4 = other scale
-    float mColor[4];                    // 0x28
+    Color mColor;                       // 0x28: inferred: copied with lfs/stfs (push_back 0x800DAD6C)
     float mSize;                        // 0x38
     float m3C;                          // 0x3C: characters per second
     int m40;                            // 0x40: nonzero: appended to the previous text of the slot
