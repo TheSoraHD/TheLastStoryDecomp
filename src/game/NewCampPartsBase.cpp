@@ -610,44 +610,44 @@ void NewCampPartsBase::vf44() {
     }
 }
 
-// NONMATCHING: 80.7% - string pool and the access to the layout of the d2anime task
+// inferred: sets the value of a pane of the task (the value is computed before the name hash; name invented)
+static inline void SetRate_unk(atn::D2A_Task* task, const char* name, float value) {
+    task->mData.m10.fn_801FECE0(fn_800DC6B4(name), value);
+}
+
+// inferred: turns off the frame of the anime of every entry
 void NewCampPartsBase::vf48() {
+    float frameOn = 0.0f;
     for (int i = 0; i < m4C; i++) {
         NewCampPartsEntry_unk* entry = &m50[i];
         if (entry->m04 == 1) {
             atn::D3AnimeInstance* anime = (atn::D3AnimeInstance*)entry->mAnime;
             if (anime != 0 && anime->GetTask() != 0) {
-                ((atn::D3AnimeInstance*)m50[i].mAnime)->GetTask()->SetValue0_unk("frameOn", 0.0f);
+                ((atn::D3AnimeInstance*)m50[i].mAnime)->GetTask()->SetValue0_unk("frameOn", frameOn);
             }
         } else {
             atn::D3Anime* anime = entry->mAnime;
             if (anime != 0 && anime->GetTask() != 0) {
-                atn::D2A_Task* task = (atn::D2A_Task*)m50[i].mAnime->GetTask();
-                task->mData.m10.fn_801FECE0(fn_800DC6B4("frameOn"), 0.0f);
+                SetRate_unk((atn::D2A_Task*)m50[i].mAnime->GetTask(), "frameOn", frameOn);
             }
         }
     }
 }
 
-// NONMATCHING: 65.9% - string pool and the scheduling around it
+// inferred: places `task` at the "reference" node of the model of `entry` (fn_804A4EEC of the menu)
 void NewCampPartsBase::fn_805118B4(atn::Task* task, const char* name, NewCampPartsEntry_unk* entry,
                                    const NewCampPartsPoint_unk& pos, int b) {
-    atn::Matrix3x4 mtx(((atn::Model*)GetModelRes_unk(entry->mModel))->GetNodeMtx_unk("reference"));
+    atn::Matrix3x4 mtx(NodeMtxOf_unk("reference", (atn::Model*)GetModelRes_unk(entry->mModel)));
     PSMTXConcat(GetModel_unk(entry->mModel)->mMtx.m, mtx.m, mtx.m);
     MenuCommonTask::sInstance->fn_804A4EEC(task, name, mtx, b, pos.x, pos.y, pos.w, pos.h, pos.z);
 }
 
-// NONMATCHING: 65.9% - see fn_805118B4
+// inferred: the same with fn_804A5160 of the menu
 void NewCampPartsBase::fn_805119C8(atn::Task* task, const char* name, NewCampPartsEntry_unk* entry,
                                    const NewCampPartsPoint_unk& pos, int b) {
-    atn::Matrix3x4 mtx(((atn::Model*)GetModelRes_unk(entry->mModel))->GetNodeMtx_unk("reference"));
+    atn::Matrix3x4 mtx(NodeMtxOf_unk("reference", (atn::Model*)GetModelRes_unk(entry->mModel)));
     PSMTXConcat(GetModel_unk(entry->mModel)->mMtx.m, mtx.m, mtx.m);
     MenuCommonTask::sInstance->fn_804A5160(task, name, mtx, b, pos.x, pos.y, pos.w, pos.h, pos.z);
-}
-
-// inferred: sets the value of a pane of the task (the value is computed before the name hash; name invented)
-static inline void SetRate_unk(atn::D2A_Task* task, const char* name, float value) {
-    task->mData.m10.fn_801FECE0(fn_800DC6B4(name), value);
 }
 
 // inferred: shows or hides a pane of the task through its value (name invented)
