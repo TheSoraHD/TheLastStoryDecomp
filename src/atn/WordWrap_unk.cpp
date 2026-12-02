@@ -142,11 +142,18 @@ __declspec(noinline) const wchar_t* fn_800DFADC(const wchar_t* p) {
     }
     return p;
 }
+// inferred: appends one character through the range replace; the two inline levels give the stack slots
+// of the iterator tag temporaries of the original (0x800DFB40)
 
+// inferred: one character through the range replace (one inline level more than operator+=)
+static inline void PushChar0_unk(std::basic_string<wchar_t>& s, wchar_t c) {
+    s.replace(s.size(), 0, &c, &c + 1);
+}
+static inline void PushChar_unk(std::basic_string<wchar_t>& s, wchar_t c) {
+    PushChar0_unk(s, c);
+}
 
-// NONMATCHING: 83.4% (fn_800DFADC out of line, as the original) - word wrap of `text` to `maxWidth` (inserts line feeds). Same blocks; the
-// original loads the iterator tag of each appended character once before the loops and keeps the
-// stack addresses out of registers (wstring += wchar_t of include/std/string.h may differ from MSL).
+// fn_800DFADC out of line, as the original - word wrap of `text` to `maxWidth` (inserts line feeds).
 std::basic_string<wchar_t> fn_800DFB40(const wchar_t* text, float maxWidth, float size, float spacing, int a,
                                        int b, MeasureChar_unk measure, int mode) {
     std::basic_string<wchar_t> result;
@@ -164,7 +171,7 @@ std::basic_string<wchar_t> fn_800DFB40(const wchar_t* text, float maxWidth, floa
         if (c == 0xA) {
             int end = p - text;
             for (int i = line - text; i < end; i++) {
-                result += text[i];
+                PushChar_unk(result, text[i]);
             }
             line = p;
             width = 0.0f;
@@ -174,9 +181,9 @@ std::basic_string<wchar_t> fn_800DFB40(const wchar_t* text, float maxWidth, floa
             int end = p - text;
             for (int i = line - text; i < end; i++) {
                 if (i == end - 1) {
-                    result += (wchar_t)0xA;
+                    PushChar_unk(result, (wchar_t)0xA);
                 } else {
-                    result += text[i];
+                    PushChar_unk(result, text[i]);
                 }
             }
             p++;
@@ -184,16 +191,15 @@ std::basic_string<wchar_t> fn_800DFB40(const wchar_t* text, float maxWidth, floa
             width = 0.0f;
             continue;
         }
-        float w;
         if (measure != 0) {
-            w = measure(c, &p, size);
+            float w = measure(c, &p, size);
             if (w < 0.0f) {
                 w = fn_8006F17C(lbl_8087EEC8, c, a, b, size);
             }
+            width += w;
         } else {
-            w = fn_8006F17C(lbl_8087EEC8, c, a, b, size);
+            width += fn_8006F17C(lbl_8087EEC8, c, a, b, size);
         }
-        width += w;
         width += spacing;
         if (width > maxWidth) {
             if (mode == 0) {
@@ -218,16 +224,16 @@ std::basic_string<wchar_t> fn_800DFB40(const wchar_t* text, float maxWidth, floa
             }
             int end = p - text;
             for (int i = line - text; i < end; i++) {
-                result += text[i];
+                PushChar_unk(result, text[i]);
             }
-            result += (wchar_t)0xA;
+            PushChar_unk(result, (wchar_t)0xA);
             p = fn_800DFADC(p);
             line = p;
             width = 0.0f;
         }
     } while (p != 0);
     if (line != 0) {
-        result.append(line);
+        result += line;
     }
     return result;
 }
