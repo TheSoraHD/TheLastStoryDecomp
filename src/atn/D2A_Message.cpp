@@ -62,7 +62,7 @@ D2A_Message::D2A_Message(D2A_Data* owner, unsigned short id)
     mText.mValue[0] = fn_801F0758(&mText.mTables[0], 0);
 }
 
-// NONMATCHING: 70.76% - the original copies a short string word 1, word 0, word 2 and keeps the
+// NONMATCHING: 67.6% - the original copies a short string word 1, word 0, word 2 and keeps the
 // copy address in r31 (one more saved register); same copy constructor as std/string.h otherwise
 __declspec(noinline) void D2A_TextParam_unk::fn_801F25E0(int key, const std::basic_string<wchar_t>& value, int index, int arg) {
     ((void)0);

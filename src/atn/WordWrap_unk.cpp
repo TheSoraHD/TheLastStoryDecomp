@@ -11,6 +11,20 @@
 #include "std/vector.h"
 #include "std/string_members.h"
 #include "atn/WordWrap_unk.h"
+
+// inferred: the vector moves the strings as raw bytes when it grows (memcpy and memset in fn_800E0000),
+// as std/vector.h does for pointer elements (and game/MapPartsGimmickLoc for its pairs)
+template <>
+inline void std::__vec_split_unk<std::basic_string<wchar_t> >::__push_front_unk(std::basic_string<wchar_t>* first,
+                                                                              std::basic_string<wchar_t>* last) {
+    // inferred: a byte difference, as for pointer elements
+    unsigned int n = ((char*)last - (char*)first) / (int)sizeof(std::basic_string<wchar_t>);
+    mStart -= n;
+    memcpy(this->mData + mStart, first, n * sizeof(std::basic_string<wchar_t>));
+    memset(first, 0, n * sizeof(std::basic_string<wchar_t>));
+    this->mSize += n;
+}
+
 #include "std/ostream.h"
 #include "std/sstream.h"
 #include "std/ios_init.h"
@@ -142,11 +156,18 @@ __declspec(noinline) const wchar_t* fn_800DFADC(const wchar_t* p) {
     }
     return p;
 }
+// inferred: appends one character through the range replace; the two inline levels give the stack slots
+// of the iterator tag temporaries of the original (0x800DFB40)
 
+// inferred: one character through the range replace (one inline level more than operator+=)
+static inline void PushChar0_unk(std::basic_string<wchar_t>& s, wchar_t c) {
+    s.replace(s.size(), 0, &c, &c + 1);
+}
+static inline void PushChar_unk(std::basic_string<wchar_t>& s, wchar_t c) {
+    PushChar0_unk(s, c);
+}
 
-// NONMATCHING: 83.4% (fn_800DFADC out of line, as the original) - word wrap of `text` to `maxWidth` (inserts line feeds). Same blocks; the
-// original loads the iterator tag of each appended character once before the loops and keeps the
-// stack addresses out of registers (wstring += wchar_t of include/std/string.h may differ from MSL).
+// fn_800DFADC out of line, as the original - word wrap of `text` to `maxWidth` (inserts line feeds).
 std::basic_string<wchar_t> fn_800DFB40(const wchar_t* text, float maxWidth, float size, float spacing, int a,
                                        int b, MeasureChar_unk measure, int mode) {
     std::basic_string<wchar_t> result;
@@ -164,7 +185,7 @@ std::basic_string<wchar_t> fn_800DFB40(const wchar_t* text, float maxWidth, floa
         if (c == 0xA) {
             int end = p - text;
             for (int i = line - text; i < end; i++) {
-                result += text[i];
+                PushChar_unk(result, text[i]);
             }
             line = p;
             width = 0.0f;
@@ -174,9 +195,9 @@ std::basic_string<wchar_t> fn_800DFB40(const wchar_t* text, float maxWidth, floa
             int end = p - text;
             for (int i = line - text; i < end; i++) {
                 if (i == end - 1) {
-                    result += (wchar_t)0xA;
+                    PushChar_unk(result, (wchar_t)0xA);
                 } else {
-                    result += text[i];
+                    PushChar_unk(result, text[i]);
                 }
             }
             p++;
@@ -184,16 +205,15 @@ std::basic_string<wchar_t> fn_800DFB40(const wchar_t* text, float maxWidth, floa
             width = 0.0f;
             continue;
         }
-        float w;
         if (measure != 0) {
-            w = measure(c, &p, size);
+            float w = measure(c, &p, size);
             if (w < 0.0f) {
                 w = fn_8006F17C(lbl_8087EEC8, c, a, b, size);
             }
+            width += w;
         } else {
-            w = fn_8006F17C(lbl_8087EEC8, c, a, b, size);
+            width += fn_8006F17C(lbl_8087EEC8, c, a, b, size);
         }
-        width += w;
         width += spacing;
         if (width > maxWidth) {
             if (mode == 0) {
@@ -218,23 +238,23 @@ std::basic_string<wchar_t> fn_800DFB40(const wchar_t* text, float maxWidth, floa
             }
             int end = p - text;
             for (int i = line - text; i < end; i++) {
-                result += text[i];
+                PushChar_unk(result, text[i]);
             }
-            result += (wchar_t)0xA;
+            PushChar_unk(result, (wchar_t)0xA);
             p = fn_800DFADC(p);
             line = p;
             width = 0.0f;
         }
     } while (p != 0);
     if (line != 0) {
-        result.append(line);
+        result += line;
     }
     return result;
 }
 
 // inferred: wraps `text` (fn_800DFB40, breaking at spaces) and splits the result into its lines
-// NONMATCHING: 77.8% - std::vector<std::wstring>::push_back (inlined, with its reallocation) of
-// include/std/vector.h grows the storage differently from the original (stack temporaries, constants)
+// NONMATCHING: 99.4% - stack slots of the iterator tag temporaries of the inlined string copies and
+// registers of the destruction loop
 void fn_800E0000(std::vector<std::basic_string<wchar_t> >* lines, const wchar_t* text, float maxWidth, float size,
                  float spacing, int a, int b, MeasureChar_unk measure) {
     std::basic_string<wchar_t> wrapped = fn_800DFB40(text, maxWidth, size, spacing, a, b, measure, 0);
@@ -386,7 +406,7 @@ typename basic_stringbuf<C, T, A>::int_type basic_stringbuf<C, T, A>::pbackfail(
     return c;
 }
 
-// NONMATCHING: 73.95% - growth of the string (inlined replace)
+// NONMATCHING: 99.9% - in the in-place branch the original reloads the high-water mark in r5 (r4 here)
 template <class C, class T, class A>
 typename basic_stringbuf<C, T, A>::int_type basic_stringbuf<C, T, A>::overflow(int_type c) {
     if ((mMode & ios_base::out) == 0) {
@@ -407,86 +427,80 @@ typename basic_stringbuf<C, T, A>::int_type basic_stringbuf<C, T, A>::overflow(i
         return c;
     }
 
-    unsigned int putOffset = (unsigned int)(this->mPptr - this->mPbase);
-    unsigned int highOffset = (unsigned int)(mHigh - this->mPbase);
-    unsigned int getOffset = (unsigned int)(this->mGptr - this->mEback);
-    unsigned int newPutOffset = putOffset + 1;
+    int putOffset = (int)(this->mPptr - this->mPbase);
+    int getOffset = (int)(this->mGptr - this->mEback);
+    int newPutOffset = putOffset + 1;
+    int highOffset = (int)(mHigh - this->mPbase);
+    if (highOffset < newPutOffset) {
+        highOffset = newPutOffset;
+    }
     C ch = (C)c;
-    mStr.do_replace(mStr.size(), 0, &ch, &ch + 1, random_access_iterator_tag());
-    unsigned int capacity = (unsigned int)mStr.capacity();
+    mStr.replace(mStr.size(), 0, &ch, &ch + 1);
+    unsigned int capacity = (unsigned int)mStr.capacity() - 1;
     unsigned int size = (unsigned int)mStr.size();
-    if (capacity - 1 > size) {
-        mStr.replace(size, 0, capacity - 1 - size, (C)0);
+    if (capacity > size) {
+        mStr.replace(size, 0, capacity - size, (C)0);
     } else {
-        mStr.replace(capacity - 1, size - (capacity - 1), 0, (C)0);
+        mStr.replace(capacity, size - capacity, 0, (C)0);
     }
     C* data = (C*)mStr.data();
-    size = (unsigned int)mStr.size();
     if ((mMode & ios_base::in) != 0) {
         this->mEback = data;
         this->mGptr = data + getOffset;
         this->mEgptr = data + highOffset;
     }
+    C* end = data + mStr.size();
     this->mPbase = data;
+    this->mEpptr = end;
     this->mPptr = data + newPutOffset;
-    this->mEpptr = data + size;
-    mHigh = data + size;
+    mHigh = data + highOffset;
     return c;
 }
 
 // inferred: seekoff/seekpos return an 8-byte streamoff plus a 4-byte conversion state
-// NONMATCHING: 70.84% - branch layout of the mode checks and the 64-bit compare
+// NONMATCHING: 95.9% - the original computes which & out lazily in the first test (in the register of
+// which) and compares (in | out) with the mode through a register; registers differ
 template <class C, class T, class A>
 typename basic_stringbuf<C, T, A>::pos_type basic_stringbuf<C, T, A>::seekoff(off_type off, ios_base::seekdir way,
                                                                            ios_base::openmode which) {
     unsigned int mode = which & (ios_base::in | ios_base::out);
-    if (mode == 0 || (mode == (ios_base::in | ios_base::out) && way == ios_base::cur)) {
+    if (((ios_base::in | ios_base::out) == mode && (unsigned int)way == ios_base::cur) || mode == 0) {
         return pos_type(-1);
     }
-    bool input = (mode & ios_base::out) != 0;
-    bool output = (mode & ios_base::in) != 0;
-    if ((output && (mMode & ios_base::in) == 0) || (input && (mMode & ios_base::out) == 0)) {
+    int input = which & ios_base::in;
+    int output = which & ios_base::out;
+    if ((input && (mMode & ios_base::in) == 0) || (output && (mMode & ios_base::out) == 0)) {
         return pos_type(-1);
     }
     if ((input && this->mGptr == 0) || (output && this->mPptr == 0)) {
         return pos_type(-1);
     }
-    if (this->mPptr != 0 && mHigh < this->mPptr) {
+    if (mHigh < this->mPptr) {
         mHigh = this->mPptr;
     }
     if (this->mEgptr != 0 && this->mEgptr < mHigh) {
         this->mEgptr = mHigh;
     }
-    int extent;
-    int base;
-    if (input) {
-        extent = (int)(mHigh - this->mPbase);
-        if (way == ios_base::beg) {
-            base = 0;
-        } else if (way == ios_base::cur) {
-            base = (int)(this->mPptr - this->mPbase);
-        } else if (way == ios_base::end) {
-            base = extent;
-        } else {
-            return pos_type(-1);
-        }
-    } else {
-        extent = (int)(this->mEgptr - this->mEback);
-        if (way == ios_base::beg) {
-            base = 0;
-        } else if (way == ios_base::cur) {
-            base = (int)(this->mGptr - this->mEback);
-        } else if (way == ios_base::end) {
-            base = extent;
-        } else {
-            return pos_type(-1);
-        }
+    off_type extent = output ? (int)(mHigh - this->mPbase) : (int)(mHigh - this->mEback);
+    off_type base;
+    switch (way) {
+    case ios_base::beg:
+        base = 0;
+        break;
+    case ios_base::cur:
+        base = output ? (int)(this->mPptr - this->mPbase) : (int)(this->mGptr - this->mEback);
+        break;
+    case ios_base::end:
+        base = output ? extent : (off_type)(int)(this->mEgptr - this->mEback);
+        break;
+    default:
+        return pos_type(-1);
     }
-    off_type position = off + base;
+    off_type position = base + off;
     if (position < 0 || position > extent) {
         return pos_type(-1);
     }
-    if ((mMode & ios_base::app) != 0 && input && position != extent) {
+    if ((mMode & ios_base::app) != 0 && output && position != extent) {
         return pos_type(-1);
     }
     if (input) {
@@ -498,33 +512,33 @@ typename basic_stringbuf<C, T, A>::pos_type basic_stringbuf<C, T, A>::seekoff(of
     return pos_type(position);
 }
 
-// NONMATCHING: 89.62% - same as seekoff
+// NONMATCHING: 98.4% - the original computes which & out lazily in the first test (in the register of
+// which); registers differ
 template <class C, class T, class A>
 typename basic_stringbuf<C, T, A>::pos_type basic_stringbuf<C, T, A>::seekpos(pos_type sp, ios_base::openmode which) {
-    unsigned int mode = which & (ios_base::in | ios_base::out);
-    if (mode == 0) {
+    if ((which & (ios_base::in | ios_base::out)) == 0) {
         return pos_type(-1);
     }
-    bool input = (mode & ios_base::out) != 0;
-    bool output = (mode & ios_base::in) != 0;
-    if ((output && (mMode & ios_base::in) == 0) || (input && (mMode & ios_base::out) == 0)) {
+    int input = which & ios_base::in;
+    int output = which & ios_base::out;
+    if ((input && (mMode & ios_base::in) == 0) || (output && (mMode & ios_base::out) == 0)) {
         return pos_type(-1);
     }
     if ((input && this->mGptr == 0) || (output && this->mPptr == 0)) {
         return pos_type(-1);
     }
-    if (this->mPptr != 0 && mHigh < this->mPptr) {
+    if (mHigh < this->mPptr) {
         mHigh = this->mPptr;
     }
     if (this->mEgptr != 0 && this->mEgptr < mHigh) {
         this->mEgptr = mHigh;
     }
-    int extent = input ? (int)(mHigh - this->mPbase) : (int)(this->mEgptr - this->mEback);
     off_type position = sp.mOff;
+    off_type extent = output ? (int)(mHigh - this->mPbase) : (int)(mHigh - this->mEback);
     if (position < 0 || position > extent) {
         return pos_type(-1);
     }
-    if ((mMode & ios_base::app) != 0 && input && position != extent) {
+    if ((mMode & ios_base::app) != 0 && output && position != extent) {
         return pos_type(-1);
     }
     if (input) {
