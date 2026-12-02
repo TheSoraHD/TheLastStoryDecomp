@@ -4,6 +4,7 @@
 #include "std/string.h"
 #include "atn/LH_Binary.h"
 #include "atn/Texture_unk.h"
+#include "math/Vec.h"
 
 namespace atn {
 
@@ -58,10 +59,26 @@ struct FontGlyphRef_unk {
 };
 
 // inferred: vertex of the text drawing fn_8006D7B0 (0x20 bytes, 4 per character)
+// inferred: texture coordinates and corner of a text vertex (copied with two paired singles in
+// fn_8006D7B0, like Quaternion_unk); name invented
+struct FontUV_unk {
+    FontUV_unk() {}
+    FontUV_unk(float u_, float v_, float s_, float t_) : u(u_), v(v_), s(s_), t(t_) {}
+    FontUV_unk(const FontUV_unk& o) {
+        __Vec4Copy(&u, &o.u);
+    }
+    FontUV_unk& operator=(const FontUV_unk& o) {
+        __Vec4Copy(&u, &o.u);
+        return *this;
+    }
+    float u, v; // 0x00
+    float s, t; // 0x08: the corner (0/1, 0/1)
+};
+
 struct FontVertex_unk {
-    float mPos[3];         // 0x00
+    Vector3 mPos;          // 0x00
     unsigned int mColor;   // 0x0C
-    float mUV[4];          // 0x10: u, v and the corner (0/1, 0/1)
+    FontUV_unk mUV;        // 0x10
 };
 
 // inferred: entry of "cp932_unicode.tbl"
