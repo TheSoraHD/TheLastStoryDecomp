@@ -356,8 +356,22 @@ int EffectManager::fn_8023A8B4(atn::EfpFile* res, void* model, void* node, const
 
 namespace atn {
 
-// NONMATCHING: 74% - advances the entries and emits their particles; written from the original, the
-// register allocation and the matrix copies differ
+// inferred: the rotation matrix of three angles, z then y then x (inlined by fn_8023AE34; name invented)
+static inline void RotationZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
+    m.SetIdentity();
+    if (0.0f != rot.z) {
+        atn::Matrix3x4::RotateAxis_unk(m, 'z', rot.z);
+    }
+    if (0.0f != rot.y) {
+        atn::Matrix3x4::RotateAxis_unk(m, 'y', rot.y);
+    }
+    if (0.0f != rot.x) {
+        atn::Matrix3x4::RotateAxis_unk(m, 'x', rot.x);
+    }
+}
+
+// NONMATCHING: 98.3% - advances the entries and emits their particles; registers (the entry, the element and
+// its index, the target and the mode of the node) and the end pointer of the inlined erase
 void EffectManager::fn_8023AE34(const void* owner, int group, int arg) {
     if (mPaused != 0) {
         return;
@@ -398,7 +412,7 @@ void EffectManager::fn_8023AE34(const void* owner, int group, int arg) {
                 int handle = it->mHandle + i;
                 if (em->mStart == it->mFrame) {
                     void* target = it->mTarget;
-                    int mode = em->mParent;
+                    unsigned int mode = em->mParent;
                     if (target != 0) {
                         if ((it->mFlags & 0x10000) == 0x10000) {
                             if (mode == 3) {
@@ -415,8 +429,7 @@ void EffectManager::fn_8023AE34(const void* owner, int group, int arg) {
                                 }
                             }
                         } else if (mode == 4) {
-                            int index = ((atn::Model*)target)->fn_800928B0(em->mNode, 0);
-                            void* node = (index >= 0) ? *(unsigned char**)((unsigned char*)target + 0x3C) + index * 0x30 : 0;
+                            void* node = ((atn::Model*)target)->GetNodeMtxByHash_unk(em->mNode);
                             if (node != 0) {
                                 target = node;
                                 mode = 5;
@@ -429,64 +442,15 @@ void EffectManager::fn_8023AE34(const void* owner, int group, int arg) {
                     }
                     atn::Vector3 offset = em->mPos;
                     atn::Vector3 rot = em->mRot;
-                    EffectColor_unk color;
-                    color.r = em->mColor1 * it->mColor.r;
-                    color.g = em->mColor2 * it->mColor.g;
-                    color.b = em->mColor3 * it->mColor.b;
-                    color.a = em->mColor0 * it->mColor.a;
                     float scale = em->mScale;
-                    float m[3][4];
-                    float tmp[3][4];
-                    float mtx[3][4];
-                    m[0][0] = 1.0f;
-                    m[0][1] = 0.0f;
-                    m[0][2] = 0.0f;
-                    m[0][3] = 0.0f;
-                    m[1][0] = 0.0f;
-                    m[1][1] = 1.0f;
-                    m[1][2] = 0.0f;
-                    m[1][3] = 0.0f;
-                    m[2][0] = 0.0f;
-                    m[2][1] = 0.0f;
-                    m[2][2] = 1.0f;
-                    m[2][3] = 0.0f;
-                    if (it->mRot.z != 0.0f) {
-                        PSMTXRotRad(tmp, 'z', it->mRot.z);
-                        PSMTXConcat(m, tmp, mtx);
-                        for (int k = 0; k < 3; k++) {
-                            for (int l = 0; l < 4; l++) {
-                                m[k][l] = mtx[k][l];
-                            }
-                        }
-                    }
-                    if (it->mRot.y != 0.0f) {
-                        PSMTXRotRad(tmp, 'y', it->mRot.y);
-                        PSMTXConcat(m, tmp, mtx);
-                        for (int k = 0; k < 3; k++) {
-                            for (int l = 0; l < 4; l++) {
-                                m[k][l] = mtx[k][l];
-                            }
-                        }
-                    }
-                    if (it->mRot.x != 0.0f) {
-                        PSMTXRotRad(tmp, 'x', it->mRot.x);
-                        PSMTXConcat(m, tmp, mtx);
-                        for (int k = 0; k < 3; k++) {
-                            for (int l = 0; l < 4; l++) {
-                                m[k][l] = mtx[k][l];
-                            }
-                        }
-                    }
-                    PSMTXMultVec(m, &offset, &offset);
-                    offset.x *= it->mScale;
-                    offset.y *= it->mScale;
-                    offset.z *= it->mScale;
-                    offset.x += it->mPos.x;
-                    offset.y += it->mPos.y;
-                    offset.z += it->mPos.z;
-                    rot.x += it->mRot.x;
-                    rot.y += it->mRot.y;
-                    rot.z += it->mRot.z;
+                    EffectColor_unk color(em->mColor1 * it->mColor.r, em->mColor2 * it->mColor.g,
+                                          em->mColor3 * it->mColor.b, em->mColor0 * it->mColor.a);
+                    atn::Matrix3x4 m;
+                    RotationZYX_unk(m, it->mRot);
+                    PSMTXMultVec(m.m, &offset, &offset);
+                    offset *= it->mScale;
+                    offset += it->mPos;
+                    rot += it->mRot;
                     scale *= it->mScale;
                     mSystem.mLayer = it->mLayer;
                     mSystem.m70 = it->m4A;
