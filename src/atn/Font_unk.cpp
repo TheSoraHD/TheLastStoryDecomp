@@ -249,6 +249,10 @@ int Font_unk::fn_8006D680(unsigned int code, float size, int font, FontGlyphRef_
     return found;
 }
 
+// inferred: extra spacing of a glyph, always 0.0f; the original keeps the multiply by it (hoisted
+// out of the loop in fn_8006EF48), so the 0.0f is not a literal of the expression
+static inline float Kerning_unk() { return 0.0f; }
+
 // inferred: text drawing with GX (0x1798 bytes)
 // NONMATCHING: draft - the original keeps the constants in double stack slots, builds the
 // positions with Vector3 temporaries and has its own register allocation; structure only.
@@ -344,7 +348,6 @@ void Font_unk::fn_8006D7B0(void* view, float x, float y, float size, float heigh
                 }
                 FontInfo_unk& info = this->mInfos[ref.mFont][ref.mStyle][ref.mSize];
                 FontGlyph_unk& g = info.mGlyphs[ref.mGlyph];
-                float base = floor(info.m14 * height + 0.1f);
                 float a = g.m08 / 32767.0f;
                 float b = g.m0C / 32767.0f;
                 float gw = g.m0A / 32767.0f;
@@ -354,6 +357,8 @@ void Font_unk::fn_8006D7B0(void* view, float x, float y, float size, float heigh
                 float a2 = 2.0f * a;
                 float gw2 = 2.0f * gw;
                 float b2 = 2.0f * b;
+                // inferred: after the 2.0f products (.sdata2 has 2.0f before 0.1f)
+                float base = floor(info.m14 * height + 0.1f);
                 float u1 = u0 + uw;
                 float v1 = v0 + info.m0C;
                 curTex = tex;
@@ -373,7 +378,7 @@ void Font_unk::fn_8006D7B0(void* view, float x, float y, float size, float heigh
                         repeat++;
                     }
                 }
-                w -= size * 0.0f;
+                w -= size * Kerning_unk();
                 float top = y + base;
                 float bottom = top + height;
                 float left = off + w + x;
@@ -411,7 +416,7 @@ void Font_unk::fn_8006D7B0(void* view, float x, float y, float size, float heigh
                 } else {
                     w += size;
                 }
-                w -= size * 0.0f;
+                w -= size * Kerning_unk();
                 i += repeat;
             }
             w += spacing;
@@ -423,7 +428,6 @@ void Font_unk::fn_8006D7B0(void* view, float x, float y, float size, float heigh
 }
 
 // inferred: width of a wide string
-// NONMATCHING: 90% - float register allocation and loop shape
 extern "C" float fn_8006EF48(Font_unk* self, float size, const wchar_t* text, float spacing, int proportional, int font) {
     float w = 0.0f;
     unsigned int len = wcslen(text);
@@ -433,17 +437,20 @@ extern "C" float fn_8006EF48(Font_unk* self, float size, const wchar_t* text, fl
             FontGlyphRef_unk ref;
             if (self->fn_8006D680(c, size, font, &ref)) {
                 FontGlyph_unk& g = self->mInfos[ref.mFont][ref.mStyle][ref.mSize].mGlyphs[ref.mGlyph];
-                w += size * (2.0f * (g.m08 / 32767.0f));
-                w += size * (2.0f * (g.m0A / 32767.0f));
-                w += size * (2.0f * (g.m0C / 32767.0f));
+                float a = 2.0f * (g.m08 / 32767.0f);
+                w += size * a;
+                float gw = 2.0f * (g.m0A / 32767.0f);
+                float bb = 2.0f * (g.m0C / 32767.0f);
+                w += size * gw;
+                w += size * bb;
             } else if (c <= 0xFF) {
                 w += 0.5f * size;
             } else {
                 w += size;
             }
-            w -= 2.0f * (size * 0.0f);
-            text++;
+            w -= 2.0f * (size * Kerning_unk());
             w += spacing;
+            text++;
         }
     } else {
         for (unsigned int i = 0; i < len; i++) {
@@ -458,7 +465,6 @@ extern "C" float fn_8006EF48(Font_unk* self, float size, const wchar_t* text, fl
     }
     return w;
 }
-
 // inferred: width of one character
 // NONMATCHING: 99.7% - f3/f6 swapped (int->float constant)
 extern "C" float fn_8006F17C(Font_unk* self, unsigned int c, int proportional, int font, float size) {
