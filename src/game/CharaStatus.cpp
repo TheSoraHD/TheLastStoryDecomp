@@ -74,8 +74,12 @@ inline void CharaStatus::UpdatePartFlag_unk() {
     }
 }
 
+// inferred: clears the data (also in game/ItemManager_unk.cpp, InventoryFinish_unk)
+inline CharaStatusData_unk::CharaStatusData_unk() {
+    memset(this, 0, sizeof(*this));
+}
+
 CharaStatusBase::CharaStatusBase() {
-    memset(&m1A8, 0, sizeof(m1A8));
     memset(this, 0, sizeof(*this));
 }
 

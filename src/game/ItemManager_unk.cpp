@@ -73,8 +73,12 @@ inline Inventory::EquipSet_unk::EquipSet_unk() {
     memset(mWeapons, 0, 0x20);
 }
 
+// inferred: clears the data (as in game/CharaStatus.cpp)
+inline CharaStatusData_unk::CharaStatusData_unk() {
+    memset(this, 0, sizeof(*this));
+}
+
 inline InventoryFinish_unk::InventoryFinish_unk() : mChara(0) {
-    memset(&mData, 0, sizeof(mData));
     m80 = 0;
     m84 = 0;
     m88 = 0;
