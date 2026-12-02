@@ -493,7 +493,8 @@ public:
     // inferred: weak copy 0x8032B6F8 (float elements)
     explicit vector(size_type n);
     void __init_n_unk(size_type n);
-    template <class Iterator> vector(Iterator first, Iterator last);
+    // inferred: declarations without parameter names (each name takes an @N in every unit)
+    template <class Iterator> vector(Iterator, Iterator);
     // inferred: weak copies 0x80513D34 and 0x80513EC4 (game/NewCampPartsGmk.cpp)
     // inferred: the release-mode assertions of the copy only count for the inlining budget (R3): without
     // them the copy constructors of Event::Path (0x8057DC38) and Event::Actor are cheaper than in the
@@ -502,7 +503,17 @@ public:
     vector(const vector& x) {
         MSL_VEC_ASSERT10_UNK;
         MSL_VEC_ASSERT10_UNK;
-        __init_unk(x.mData, x.mData + x.mSize);
+        // inferred: word elements (the POD implementation of MSL) go through one more inline level: with it
+        // the registers of the count and of the new storage come out as in the original (IntVector_unk copy,
+        // 0x805444C0)
+        if (__vec_word_unk<T>::value) {
+            __copy_init_unk(x.mData, x.mData + x.mSize);
+        } else {
+            __init_unk(x.mData, x.mData + x.mSize);
+        }
+    }
+    void __copy_init_unk(const T* first, const T* last) {
+        __init_unk(first, last);
     }
     ~vector() {}
     // inferred: weak copies 0x8052E980 (atn::Light) and 0x8052EEBC (atn::Camera), first used by
@@ -640,15 +651,20 @@ private:
         __swap_out_unk(buf);
     }
     friend size_type __vec_sum_unk(const vector* v, size_type n) { return v->mSize + n; }
-    void __check_grow_unk(size_type n);
-    void __check_append_unk(size_type n);
+    void __check_grow_unk(size_type);
+    void __check_append_unk(size_type);
     void __init_unk(const T* first, const T* last);
     // inferred: copies [first, last) behind the stored elements: scalar elements with memmove (copy of
     // a vector<int> in the copy constructor of Event::Path, 0x8057E244), the others one by one
+    // inferred: count of a range as a long (distance of MSL): its division is not shared with the one of
+    // __init_unk, only the subtraction (IntVector_unk copy, 0x805444C0)
+    static long __dist_unk(const T* first, const T* last) {
+        return last - first;
+    }
     void __construct_at_end_unk(const T*& first, const T* const& last) {
         if (__vec_word_unk<T>::value) {
             memmove(this->mData + this->mSize, first, (last - first) * sizeof(T));
-            this->mSize += last - first;
+            this->mSize += __dist_unk(first, last);
         } else {
             T* p = this->mData + this->mSize;
             for (; first != last; ++first, ++p) {
