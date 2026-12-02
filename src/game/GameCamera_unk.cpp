@@ -4207,16 +4207,16 @@ void GameCamera::fn_80392D2C(const atn::Camera* from, float rate) {
     mC18 = rate;
 }
 
-// NONMATCHING: 83% - stack slots of the (a - b) and (a - b) * t temporaries swapped and the float registers
-// of the three lerps (tried statement orders, Lerp_unk, named differences and a static inline helper)
 // inferred: blends the render camera from the saved one (mA20) while mC14 is positive
 void GameCamera::fn_80392FE8() {
     if (mC14 > 0.0f) {
         float t = mC14;
-        atn::Vector3 pos = (mA20.mPos - m1F4.mPos) * t + m1F4.mPos;
-        atn::Vector3 target = (mA20.mTarget - m1F4.mTarget) * t + m1F4.mTarget;
-        atn::Vector3 up = (mA20.mUp - m1F4.mUp) * t + m1F4.mUp;
-        float fovy = t * (mA20.mFovy - m1F4.mFovy) + m1F4.mFovy;
+        atn::Vector3 pos = LerpV_unk(m1F4.mPos, mA20.mPos, t);
+        atn::Vector3 target = LerpV_unk(m1F4.mTarget, mA20.mTarget, t);
+        atn::Vector3 up = LerpV_unk(m1F4.mUp, mA20.mUp, t);
+        float toFovy = mA20.mFovy;
+        float fromFovy = m1F4.mFovy;
+        float fovy = LerpFovy_unk(fromFovy, toFovy, t);
         up.Normalize_unk();
         m1F4.mPos = pos;
         m1F4.mTarget = target;
