@@ -1,0 +1,76 @@
+diff --git a/src/game/NewCampPartsBase.cpp b/src/game/NewCampPartsBase.cpp
+index 5bd0148..0f61380 100644
+--- a/src/game/NewCampPartsBase.cpp
++++ b/src/game/NewCampPartsBase.cpp
+@@ -36,9 +36,18 @@ CharaParam_unk fn_80134800(CharaStatus* status, int id, int kindA, int indexA, i
+ #define __MAX_unk(a, b) ((a) > (b) ? (a) : (b))
+ #define __MIN_unk(a, b) ((a) < (b) ? (a) : (b))
+ 
++// inferred: the instance of a model, null-checked as NewCampPartsEntry_unk::GetInstance_unk (name invented)
++inline atn::ModelInstance* InstanceOf_unk(NewCampPartsModel_unk* model) {
++    return model == 0 ? 0 : static_cast<atn::ModelInstance*>(model);
++}
++
+ // inferred: componentwise product (name invented)
+ inline atn::Vector3 MulSub_unk(const atn::Vector3& a, const atn::Vector3& c, const atn::Vector3& b) {
+-    return atn::Vector3((a.x - c.x) * b.x, (a.y - c.y) * b.y, (a.z - c.z) * b.z);
++    atn::Vector3 r;
++    r.x = (a.x - c.x) * b.x;
++    r.y = (a.y - c.y) * b.y;
++    r.z = (a.z - c.z) * b.z;
++    return r;
+ }
+ inline atn::Vector3 Mul_unk(const atn::Vector3& a, const atn::Vector3& b) {
+     return atn::Vector3(a.x * b.x, a.y * b.y, a.z * b.z);
+@@ -74,6 +83,9 @@ inline atn::Matrix3x4 ScaleMtx_unk(const atn::Vector3& v) {
+ inline atn::Matrix3x4 InvScaleMtx_unk(const atn::Vector3& s) {
+     return ScaleMtx_unk(Recip_unk(s));
+ }
++inline atn::Matrix3x4 MulScaleMtx_unk(const atn::Vector3& a) {
++    return ScaleMtx_unk(a);
++}
+ inline atn::Matrix3x4 MulMtx_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
+     atn::Matrix3x4 m;
+     PSMTXConcat(a.m, b.m, m.m);
+@@ -259,25 +271,22 @@ void NewCampPartsBase::vf50(NewCampPartsEntry_unk* entry, atn::ModelBase* model,
+     if (entry != 0) {
+         if (entry->GetInstance_unk() != 0) {
+             atn::Matrix3x4 mtx(entry->GetInstance_unk()->mMtx);
+-            atn::Vector3 pos = mtx.GetTrans_unk() + mA4;
+-            pos = MulSub_unk(pos, mC8, mBC) + mC8;
++            atn::Vector3 pos = mtx.GetTrans_unk();
++            pos += mA4;
++            atn::Vector3 ofs = MulSub_unk(pos, mC8, mBC);
++            pos = ofs + mC8;
+             mtx.m[0][3] = 0.0f;
+             mtx.m[1][3] = 0.0f;
+             mtx.m[2][3] = 0.0f;
+-            atn::Vector3 scale = Mul_unk(mB0, mBC);
+-            Mtx s;
+-            PSMTXScale(s, scale.x, scale.y, scale.z);
+-            atn::Matrix3x4 tmp;
+-            PSMTXConcat(mtx.m, s, tmp.m);
+-            mtx = tmp;
++            mtx = MulMtx_unk(mtx, MulScaleMtx_unk(Mul_unk(mB0, mBC)));
+             mtx.m[0][3] = pos.x;
+             mtx.m[1][3] = pos.y;
+             mtx.m[2][3] = pos.z;
+             entry->GetInstance_unk()->fn_8009EE30(mtx);
+         }
+-        if (entry->mModel != 0 && entry->GetInstance_unk() != 0 && model != 0) {
++        if (entry->mModel != 0 && InstanceOf_unk(entry->mModel) != 0 && model != 0) {
+             atn::Matrix3x4* view = &atn::RenderManager::instance_->mCamera.mView;
+-            atn::Vector3 pos = GetModel_unk(entry->mModel)->mMtx.GetTrans_unk();
++            atn::Vector3 pos = InstanceOf_unk(entry->mModel)->mMtx.GetTrans_unk();
+             PSMTXMultVec(entry->mModel->mMtx.m, &pos, &pos);
+             PSMTXMultVec(view->m, &pos, &pos);
+             ((atn::Model*)model)->m98 = -pos.z;
+@@ -285,7 +294,7 @@ void NewCampPartsBase::vf50(NewCampPartsEntry_unk* entry, atn::ModelBase* model,
+                 atn::Matrix3x4 mtx;
+                 mtx.SetIdentity();
+                 if (((atn::Model*)model)->GetNodeMtx_unk(node) != 0) {
+-                    mtx = atn::Matrix3x4(((atn::Model*)model)->GetNodeMtx_unk(node));
++                    mtx = *(atn::Matrix3x4*)((atn::Model*)model)->GetNodeMtx_unk(node);
+                     PSMTXConcat(entry->mModel->mMtx.m, mtx.m, mtx.m);
+                 }
+                 if (entry->m04 == 1) {
