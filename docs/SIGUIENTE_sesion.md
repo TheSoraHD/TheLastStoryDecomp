@@ -1,30 +1,15 @@
-# Siguiente sesion (tras accesores-20261126)
+# Siguiente sesion
 
-> Sesion `accesores-20261126` (secuencial, sin agentes; barridos de fondo en dos worktrees) del 2026-11-26 23:10 al 2026-11-27 ~11:55 (cierre desde las 11:10). Notas: `docs/accesores-20261126.md`. Port: `claude/port-accesores-20261126.md` (proyecto).
+**Ultimo lote:** `cierres-20261201b` (2026-12-01 17:16 - 2026-12-02 ~05:15, secuencial sin agentes; segunda sesion de cierres), mergeado en la main de la decomp. Notas: `docs/cierres-20261201b.md` (commits, cifras, "Fuera y por que", hallazgos); candidatas: `claude/cierres-candidatas-20261202.md` (99-100 %) y `claude/cierres2-candidatas-20261202.md` (90-99 %); cambios para el port: `claude/port-cierres-20261202.md`. Port: rama `sync-decomp13-20261202` (sin merge a la main del port, sin probar en ejecucion): `claude/ports-sync13-notas.md`. sync9-sync12 tampoco se han probado en el PC: sync13 las incluye.
 
-Estado: **16418 / 18113**, lost 0, rep100 6 (antes 10), labelcheck igual, 387 avisos, `main.dol: OK`. Codigo **66,59 %**, datos **77,02 %**, **757** unidades completas (chr/ControlDive enlaza).
+Cifras: **16470 / 18113** funciones (+16), codigo 67,39 %, datos 77,04 %, 758 unidades, lost 0, sin bajadas; rep100/labelcheck/poolcheck iguales; avisos 380. Por debajo del 100 %: 1643 (99-100 % 492, 95-99 % 640, 90-95 % 210, 50-90 % 226, <50 % 75).
 
-## Decisiones pendientes del usuario
+## Que atacar
 
-- Ninguna nueva. `Val_unk` sigue siendo solo una sonda (no queda en el codigo). La copia debil `size()` 0x800E0AA8 sigue sin tocar.
+1. **Port en el PC (sync13)**: todo lo de sync11/sync12 mas lo de esta sesion (solo cambios de cuerpo: inlines estaticas nuevas en los `.cpp`, ninguna firma ni layout cambiado). En Windows, enlazar y regenerar `gen_stubs.py` si sale algun simbolo nuevo.
+2. **Palancas nuevas que aun no se han pasado por todo**: el barrido combinado (`callrev,callrev2,preuse,lreuse,ltype,swap,dperm,hoist,callref,wrapc,val,decl,inl`, 5 rondas con meseta) solo llego a ~165 de las 435 del 99-100 % (lista `lcomb` regenerable con `mklist`); `ltype` solo sobre 95-100 %; `lreuse` solo sobre 95-100 %. Los aciertos de `wrapc` de varias plantillas (DamageCalc) se reescriben como dos niveles de inline concretos.
+3. **Mejoras parciales no subidas** (detalle en "Fuera y por que"): GameUI ctor 99,99 (orden de dos stw tras `m30C.clear()`), ShopIdentify fn_80589DE0 99,95, ShopUpGrade fn_805969D4 99,91 / fn_8058D994 99,79, NewTitleTask fn_80536CA8 99,92, ControlThrustForGhoul vf0C 99,91, MP/D2AMpMenuLobby fn_804C0A40 99,84, MapPartsBase fn_80494354 98,92 (depende de ParseScene, 34 %).
+4. **Familias bloqueadas**: `Loader::Get_unk<T>` (12 copias), Event Cut/Channel/Section push_back (99,99), cuaterniones Em401/Em403/Quadruped fn_80321724, Em403 fn_8032A3D4 / LastCocoonQuadruped fn_80468534 (la forma de DamageCalc no sirve ahi), BulletParam_unk fn_8021A7A0... y DrawHelper fn_800602E8 (copia del 0 entre resultados de inlines).
+5. Restos de la fase 6 y de sigcheck/viewscan: ver "Que atacar" de miembros-20261130.
 
-## Siguiente (decomp)
-
-- Lo que mas rindio: convertir los aciertos de los barridos (`valdrv.py`, todos los kinds de mutsweep, 99,5-100 %) en accesores con nombre que devuelven referencia constante (`PosOf_unk`, `GetFrameSpeed_unk`, `RouteTypeOf_unk`, `RemapOf_unk`, `TableOf_unk`); y los parches viejos de `docs/*.patch` (67 de 156 aplicaban; ~45 integrados con `/home/claude/scratch/apall.py`: el resto ya estaba o choca).
-- Banda sin barrer de todos los kinds: 99-99,5 % (vall2 se corto a medias) y 97-99 %. Los kinds `inle` (inline de una linea por su expresion) e `inlc` (inline corta escrita en el sitio) solo se pasaron en 85-100 % (inlc) y en parte (inle).
-- Forma de declaracion: `atn::Vector3 v = e;` -> `atn::Vector3 v; v = e;` y `v(args)` -> `v; v = Vector3(args)` (mlsweep, >= 97 %): solo fuzzy en esta sesion; falta la banda 90-97 %.
-- `bl` a otro nombre (`tools/decomp/blonly.py <lo> <hi>`): llamadas por `extern "C"` a metodos (regla 10); arreglarlas sube la funcion y a veces la cierra.
-- Casi cerradas (bytes que faltan < 0,5): las callbacks de pose de WhiteLeoPard/WarLion/Quadruped (99,97), Event Channel/Cut/Section (99,99), PostFxBloom fn_800A981C (99,99), SkillEffect fn_80599D60, Em203GreaterDaemonRed fn_80296DB8 (99,97: ver mwcc-blockers), EnvSeLine vf14 (99,93: hueco de 4 bytes), gmk/MotionObject vf24 (r25/r22).
-- Idea para una sesion de cabeceras: `__construct_unk(p, x)` (un nivel mas de inline) en el camino rapido de `push_back` sube `vector<MatColorInfo>` 94,95 -> 99,99 y `vector<ColorF_unk>` 95,6 -> 99,6, pero en todo el juego da +31 / -26 y lost 2 (ControlAppear).
-- Tipos de los ajustes de escena (sesion de cabeceras): el original llama a `__as__Q33atn12RenderConfig6GodRay` (0x8052BBEC), `__as__13HazeParam_unk` y `__as__20ColorMatrixParam_unk` copiando `mSet` en el sitio, y sus copias de construccion son las `SceneRec48_unk`/`SceneRec3C_unk` de NewCampPartsGmk: `GodRayParam_unk` parece ser `atn::RenderConfig::GodRay` y `SceneRec48_unk`/`SceneRec3C_unk` los mismos tipos que `GodRayParam_unk`/`HazeParam_unk`. Afecta a NewCampTask (fn_8052CA6C 98,8, NewCampView_unk 97,7/98,5), NewTitleTask vf0C/vf10 y NewCampPartsGmk. Un `operator=` inline en `atn::Override_unk` no basta (baja).
-- Bloqueos confirmados (no repetir sin idea nueva): mirada de la camara (`this` de GameCamera::m910..m934), TextAnimation `mullw`, DamageCalc r5/r6, Em202 vf14 (f31 y marco), ver `docs/mwcc-blockers.md`.
-- Lista de candidatas: `claude/candidatas-accesores-20261126.md` (proyecto).
-
-## Herramientas nuevas
-
-- `tools/decomp/valdrv.py`: barrido `mutsweep` por bandas de porcentaje y tamano (`min-max`), escribe `DONE` al acabar.
-- `tools/decomp/mlsweep.py <regex> <reemplazo> [--min] [--log]`: como patsweep, con regex de varias lineas y comparacion de toda la unidad; `--log` para retomar.
-- `mutsweep.py`: kinds `inlc` (llamada a una inline corta del mismo fichero escrita en el sitio) e `inle` (inline `return E;` por `(E)`).
-- `tools/decomp/symdups.py` (lo llama `pd.sh`): deshace los nombres no locales duplicados que podia dejar `pairdata --relabel` (rompian el enlace con "multiply-defined").
-- `tools/decomp/fvar.py --after`.
-- `tools/decomp/blonly.py <lo> <hi>`: funciones con un `bl` a otro nombre (llamada `extern "C"` en vez del metodo). `tools/decomp/stackonly.py <lo> <hi>`: funciones cuyas diferencias son solo desplazamientos de pila o etiquetas.
+Herramientas de la sesion: `tools/decomp/mutsweep.py` (tipos nuevos; `CALLREV_METHODS=push_back,...` limita `callrev`). Los scripts de barrido de esta sesion (`laysweep.py`, `gensweep.py`, `sigsweep.py`, `batchsweep.sh`, `comb.sh`) estaban en scratch y no se conservan; su idea esta en las notas.
