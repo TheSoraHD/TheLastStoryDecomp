@@ -61,10 +61,18 @@ inline atn::Matrix3x4 NodeWorld_unk(NewCampPartsEntry_unk* entry, const char* no
     PSMTXConcat(entry->mModel->mMtx.m, mtx.m, mtx.m);
     return mtx;
 }
+// inferred: componentwise reciprocal (name invented)
+inline atn::Vector3 Recip_unk(const atn::Vector3& v) {
+    return atn::Vector3(1.0f / v.x, 1.0f / v.y, 1.0f / v.z);
+}
 inline atn::Matrix3x4 ScaleMtx_unk(const atn::Vector3& v) {
     atn::Matrix3x4 m;
     PSMTXScale(m.m, v.x, v.y, v.z);
     return m;
+}
+// inferred: scale matrix by the reciprocal of `s`, removing the scale of a matrix (name invented)
+inline atn::Matrix3x4 InvScaleMtx_unk(const atn::Vector3& s) {
+    return ScaleMtx_unk(Recip_unk(s));
 }
 inline atn::Matrix3x4 MulMtx_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
     atn::Matrix3x4 m;
@@ -300,16 +308,17 @@ void NewCampPartsBase::vf5C(NewCampPartsEntry_unk* entry) {
     }
 }
 
-// NONMATCHING: 94.8% - frame layout of the temporaries
+// inferred: rotation of the node `node` of the entry model, without its scale, given to the anime
 void NewCampPartsBase::vf58(NewCampPartsEntry_unk* entry, const char* node) {
     if (entry->mModel != 0 && entry->mAnime != 0 && GetModelRes_unk(entry->mModel) != 0 &&
         ((atn::Model*)GetModelRes_unk(entry->mModel))->GetNodeMtx_unk(node) != 0) {
-        atn::Matrix3x4 mtx = NodeWorld_unk(entry, node);
+        atn::Matrix3x4 mtx(((atn::Model*)GetModelRes_unk(entry->mModel))->GetNodeMtx_unk(node));
+        PSMTXConcat(entry->mModel->mMtx.m, mtx.m, mtx.m);
         mtx.m[0][3] = 0.0f;
         mtx.m[1][3] = 0.0f;
         mtx.m[2][3] = 0.0f;
         atn::Vector3 s = GetScale_unk(mtx);
-        mtx = MulMtx_unk(mtx, ScaleMtx_unk(atn::Vector3(1.0f / s.x, 1.0f / s.y, 1.0f / s.z)));
+        mtx = MulMtx_unk(mtx, InvScaleMtx_unk(s));
         if (entry->m04 == 1) {
             ((atn::D3AnimeInstance*)entry->mAnime)->mRot = mtx;
         } else {
