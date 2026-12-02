@@ -181,7 +181,7 @@ inline int CanSee_unk(const atn::Vector3& eye, const WindySphere_unk& sphere) {
 
 // inferred: update: finds the area of the player, runs the gusts and the blown items; looked at through
 // the camera during a gust an item is caught (the player plays motion 100), then it is given with a popup
-// NONMATCHING: 92.9% - the frame is 0x20 bytes bigger (stack temporaries) and registers differ. The source
+// NONMATCHING: 94.7% - stack temporaries and registers differ (frame 0x20 bytes bigger). The source
 // of the inventory is written field by field: with the SetSource_unk inline of gmk/RandomItem the
 // function goes over the inline budget (R3) and calls every inline with bl
 void WindyItem::vf10() {
@@ -259,7 +259,8 @@ void WindyItem::vf10() {
             }
             atn::Vector3 line[2];
             line[0] = camera.mCamera.mPos;
-            line[1] = camera.mCamera.mTarget - line[0];
+            line[1] = camera.mCamera.mTarget;
+            line[1] -= line[0];
             PSVECNormalize(&line[1], &line[1]);
             line[1] *= range;
             line[1] += line[0];
@@ -281,8 +282,9 @@ void WindyItem::vf10() {
             p1 = atn::RenderManager::instance_->GetScreenPosition(p1);
             atn::Vector3 p2 = item.mCenter + hi;
             p2 = atn::RenderManager::instance_->GetScreenPosition(p2);
-            atn::Vector2_unk half(0.5f * (float)__fabs(p1.x - p2.x), 0.5f * (float)__fabs(p1.y - p2.y));
-            atn::Vector2_unk size(half.x + 12.0f, half.y + 12.0f);
+            atn::Vector2_unk size(0.5f * (float)__fabs(p1.x - p2.x), 0.5f * (float)__fabs(p1.y - p2.y));
+            size.x += 12.0f;
+            size.y += 12.0f;
             atn::Vector2_unk center(0.5f * (p1.x + p2.x), 0.5f * (p1.y + p2.y));
             if (mGust <= 0) {
                 continue;
@@ -353,7 +355,8 @@ void WindyItem::vf10() {
                 ItemParamEntry_unk* data = fn_80211480(id);
                 if (data != 0) {
                     int rare = 0;
-                    if (Inventory::instance_->fn_80448F9C(id) > rand() % 100) {
+                    int chance = Inventory::instance_->fn_80448F9C(id);
+                    if (chance > rand() % 100) {
                         rare = 1;
                     }
                     atn::Vector3 pos = Eval_unk(slot->mPath, slot->mPath.mT);
