@@ -868,6 +868,48 @@ void vector<T>::__insert_realloc_unk(size_type n, const T& x) {
 
 template <class T>
 T* vector<T>::__insert_one_unk(T* pos, const T& x, const bool& flag) {
+    // inferred: pointer, int and float elements move with memmove (the __copy/__copy_backward of MSL for POD
+    // ranges written in place: a new function with named parameters here takes @N labels in every unit that
+    // includes this header) and the dead growth check of expand_by comes before the in-place path
+    // (vector<Em316LaserSphere*>, weak copy 0x8031ACC0)
+    // NONMATCHING (0x8031ACC0, 99.66%): registers of the capacity in the dead check and of the copy of the
+    // first part (~25 variants)
+    if (__vec_word_unk<T>::value) {
+        if (this->mSize < this->mCap || __expand_by_unk(1)) {
+            T* last = this->mData + this->mSize;
+            const T* px = &x;
+            if (pos <= px && px < last) {
+                px++;
+            }
+            this->mSize++;
+            {
+                unsigned int n = last - pos;
+                T* result = last + 1;
+                result -= n;
+                memmove(result, pos, n * sizeof(T));
+            }
+            *pos = *px;
+        } else {
+            T* old = this->mData;
+            size_type idx = pos - old;
+            size_type cap = __grow_cap_unk(1);
+            T* p = __vec_alloc_sel_unk<T>::alloc(cap);
+            this->mData = p;
+            this->mCap = cap;
+            p[idx] = x;
+            if (old != 0) {
+                T* dst = this->mData;
+                unsigned int n = (old + idx) - old;
+                memmove(dst, old, n * sizeof(T));
+                T* src = old + idx;
+                memmove(dst + n + 1, src, (unsigned int)((old + this->mSize) - src) * sizeof(T));
+                ::operator delete(old);
+            }
+            this->mSize++;
+            pos = this->mData + idx;
+        }
+        return pos;
+    }
     if (this->mSize < this->mCap) {
         T* last = this->mData + this->mSize;
         const T* px = &x;
