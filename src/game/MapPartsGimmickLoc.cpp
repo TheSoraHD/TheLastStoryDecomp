@@ -292,6 +292,18 @@ struct GimmickLocSwing_unk {
     MapLocator_unk* first;
     int second;
 };
+// inferred: the vector moves the pairs as raw bytes when it grows (memcpy and memset in push_back 0x80499080;
+// std::pair in the original, other POD elements take the loop of std/vector.h)
+template <>
+inline void std::__vec_split_unk<GimmickLocSwing_unk>::__push_front_unk(GimmickLocSwing_unk* first,
+                                                                        GimmickLocSwing_unk* last) {
+    // inferred: a byte difference, as for pointer elements (`last - first` folds to the size)
+    unsigned int n = ((char*)last - (char*)first) / (int)sizeof(GimmickLocSwing_unk);
+    mStart -= n;
+    memcpy(this->mData + mStart, first, n * sizeof(GimmickLocSwing_unk));
+    memset(first, 0, n * sizeof(GimmickLocSwing_unk));
+    this->mSize += n;
+}
 // inferred: std::make_pair (weak copy 0x80498F50)
 inline GimmickLocSwing_unk MakeSwing_unk(MapLocator_unk* loc, int type) {
     GimmickLocSwing_unk swing = {loc, type};
@@ -501,6 +513,7 @@ void MapPartsGimmickLoc::fn_804985E4() {
 
 // inferred: the insertions of the two vectors are emitted here, before the next function (their
 // "vector length error" comes before "<all>" in the pool), as in game/AreaEffConfig.cpp
+// NONMATCHING: 99.77% - first and n of the raw move of the growth in swapped registers (r28/r30)
 template void std::vector<GimmickLocSwing_unk>::push_back(const GimmickLocSwing_unk& x);
 template void std::vector<MapLocator_unk*>::push_back(MapLocator_unk* const& x);
 
