@@ -1289,8 +1289,9 @@ static inline void PlayEffectM_unk(atn::EffectManager* mgr, atn::EfpFile* efp, a
 
 // inferred: state 12 (drains Arganan: every AbsorbTime seconds a damage is applied to him and a
 // homing magic is fired from his head; m162C counts the drains)
-// NONMATCHING: 99.19% - float registers of the DaemonHoming_unk constructor stores (scheduling); the original
-// keeps the model pointer of the two node lookups in one register
+// NONMATCHING: 98.66% - the original calls ~CharaStatusBase out of line at the end of the block (inline and
+// empty in our header: defining it in game/CharaStatus.cpp gives 99.19 but renumbers the @N of ~260 units);
+// float registers of the DaemonHoming_unk constructor stores; the model pointer of the two node lookups
 void Em203GreaterDaemon::fn_8028D5C8() {
     int done = 1;
     if (m162C < m19AC) {
@@ -1301,7 +1302,7 @@ void Em203GreaterDaemon::fn_8028D5C8() {
             damage.mDamage = m19B0;
             damage.mType = 1;
             // the original copies the status member by member, lowers the hit points of the copy, writes it
-            // back with memcpy and destroys the copy (out-of-line ~CharaStatusBase)
+            // back with memcpy and destroys the copy
             CharaStatusBase& current = m1630->mStatus;
             CharaStatusBase status(current);
             status.m04 -= (float)damage.mDamage;

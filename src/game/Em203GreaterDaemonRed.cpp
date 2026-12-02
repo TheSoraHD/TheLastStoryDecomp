@@ -306,13 +306,19 @@ inline void Em203GreaterDaemonRed::AdjustHeight_unk() {
     float target = 70.0f;
     float d = target - mPos.y;
     if (mPos.y > target) {
-        if (atn::Abs_unk(d) < 1.635f) {
+        if (d < 0.0f) {
+            d = -d;
+        }
+        if (d < 1.635f) {
             mPos.y = 70.0f;
         } else {
             mPos.y -= 1.635f;
         }
     } else if (mPos.y < target) {
-        if (atn::Abs_unk(d) < 0.6666667f) {
+        if (d < 0.0f) {
+            d = -d;
+        }
+        if (d < 0.6666667f) {
             mPos.y = 70.0f;
         } else {
             mPos.y += 0.6666667f;
@@ -341,7 +347,8 @@ inline int Em203GreaterDaemonRed::SelectHover_unk() {
     float best = 0.0f;
     int far = -1;
     for (unsigned int i = 0; i < m1564.size(); i++) {
-        atn::Vector3 d = m1564[i]->mPos - m14B0->mPos;
+        atn::Vector3 target = m14B0->mPos; // the original copies the position every iteration
+        atn::Vector3 d = m1564[i]->mPos - target;
         float dist = sqrt(d.x * d.x + d.z * d.z);
         if (dist > best) {
             best = dist;
@@ -386,7 +393,8 @@ inline int Em203GreaterDaemonRed::Chant_unk() {
     return 0;
 }
 
-// NONMATCHING: 89.88% - state switch; register allocation and branch layout of the inlined helpers
+// NONMATCHING: 98.14% - register allocation (r29/r30 of the constants 0/1, the loop of SelectHover_unk) and the
+// stack slot of its copy of the target position
 void Em203GreaterDaemonRed::vf10() {
     if (lbl_8087F430->fn_80370A78(0xE6) == 1) {
         lbl_8087F430->fn_80370AE4(0xE6, 2);
@@ -728,7 +736,7 @@ float Em203GreaterDaemonRed::Stripped1_unk() {
 
 // inferred: chooses the next skill: the first high hover point (state 4/5 of m14C4), FlySkill or
 // GroundSkill
-// NONMATCHING: 92.74% - skill selection; register allocation and inlining of the hover search
+// NONMATCHING: 97.77% - skill selection; register allocation of the hover search
 void Em203GreaterDaemonRed::fn_80296268() {
     if (m14B0 == 0) {
         return;
