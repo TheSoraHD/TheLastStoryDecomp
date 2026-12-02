@@ -944,6 +944,12 @@ void MenuCommonTask::fn_804A5E40(int type, const atn::Vector3& ofs, int id) {
     this->m1CC++;
 }
 
+// inferred: sets the text of a pane of a menu anime (layout taken inside)
+inline void SetMenuText_unk(MenuD2A_unk* task, const char* name, const wchar_t* const& text) {
+    atn::D2A_Layout_unk* layout = &task->mData.m10;
+    layout->fn_801FEE08(fn_800DC6B4(name), text);
+}
+
 // inferred: shows a confirmation message in camp_info2.d2a
 void MenuCommonTask::fn_804A62C8(int type, int noCancel) {
     MenuD2A_unk* anime = m6C;
@@ -952,31 +958,31 @@ void MenuCommonTask::fn_804A62C8(int type, int noCancel) {
     }
     switch (type) {
     case 0:
-        SetPaneText_unk(&m6C->mData.m10, "check_msg", fn_80116FC0(1, 0x104));
+        SetMenuText_unk(m6C, "check_msg", fn_80116FC0(1, 0x104));
         break;
     case 1:
-        SetPaneText_unk(&m6C->mData.m10, "check_msg", fn_80116FC0(1, 0x108));
+        SetMenuText_unk(m6C, "check_msg", fn_80116FC0(1, 0x108));
         break;
     case 2:
-        SetPaneText_unk(&m6C->mData.m10, "check_msg", fn_80116FC0(1, 0x109));
+        SetMenuText_unk(m6C, "check_msg", fn_80116FC0(1, 0x109));
         break;
     case 3:
-        SetPaneText_unk(&m6C->mData.m10, "check_msg", fn_80116FC0(1, 0x10A));
+        SetMenuText_unk(m6C, "check_msg", fn_80116FC0(1, 0x10A));
         break;
     case 4:
-        SetPaneText_unk(&m6C->mData.m10, "check_msg", fn_80116FC0(1, 0x10B));
+        SetMenuText_unk(m6C, "check_msg", fn_80116FC0(1, 0x10B));
         break;
     case 7:
-        SetPaneText_unk(&m6C->mData.m10, "check_msg", fn_80116FC0(1, 0x10C));
+        SetMenuText_unk(m6C, "check_msg", fn_80116FC0(1, 0x10C));
         break;
     case 8:
-        SetPaneText_unk(&m6C->mData.m10, "check_msg", fn_80116FC0(1, 0x10E));
+        SetMenuText_unk(m6C, "check_msg", fn_80116FC0(1, 0x10E));
         break;
     case 9:
-        SetPaneText_unk(&m6C->mData.m10, "check_msg", fn_80116FC0(1, 0x10F));
+        SetMenuText_unk(m6C, "check_msg", fn_80116FC0(1, 0x10F));
         break;
     case 10:
-        SetPaneText_unk(&m6C->mData.m10, "check_msg", fn_80116FC0(1, 0x110));
+        SetMenuText_unk(m6C, "check_msg", fn_80116FC0(1, 0x110));
         break;
     default:
         SetPaneText_unk(&anime->mData.m10, "check_msg", lbl_8087F1E4->Get_unk(0x36D));

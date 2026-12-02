@@ -222,20 +222,26 @@ void D2ACommonDialog::fn_804ACDBC() {
     }
 }
 
-// NONMATCHING: 98.63% - text/layout registers of the calls before the loop (r29/r26 in the original)
+// inferred: sets the text of a pane of a D2A anime (layout taken inside, text by const reference:
+// register order of the original)
+inline void SetAnimeText_unk(atn::D2A_Task* task, const char* name, const wchar_t* const& text) {
+    atn::D2A_Layout_unk* layout = &task->mData.m10;
+    layout->fn_801FEE08(fn_800DC6B4(name), text);
+}
+
 void D2ACommonDialog::fn_804ACE68() {
-    SetPaneText_unk(&m54->mData.m10, "warning_msg", L"");
-    SetPaneText_unk(&m60->mData.m10, "check_msg", L"");
-    SetPaneText_unk(&m64->mData.m10, "select00_text", L"");
+    SetAnimeText_unk(m54, "warning_msg", L"");
+    SetAnimeText_unk(m60, "check_msg", L"");
+    SetAnimeText_unk(m64, "select00_text", L"");
     for (int i = 0; i < 3; i++) {
         char name[0x100] = {0};
         sprintf(name, "select%02d_text", i);
-        SetPaneText_unk(&m58->mData.m10, name, L"");
-        SetPaneText_unk(&m5C->mData.m10, name, L"");
+        SetAnimeText_unk(m58, name, L"");
+        SetAnimeText_unk(m5C, name, L"");
     }
-    SetPaneText_unk(&m5C->mData.m10, "string0007(1)", L"");
-    SetPaneText_unk(&m5C->mData.m10, "string0009(1)", L"");
-    SetPaneText_unk(&m5C->mData.m10, "string0010(1)", L"");
+    SetAnimeText_unk(m5C, "string0007(1)", L"");
+    SetAnimeText_unk(m5C, "string0009(1)", L"");
+    SetAnimeText_unk(m5C, "string0010(1)", L"");
 }
 
 void D2ACommonDialog::fn_804AD000(const wchar_t* text, int line) {

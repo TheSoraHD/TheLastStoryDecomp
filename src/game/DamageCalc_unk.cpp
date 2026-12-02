@@ -82,6 +82,16 @@ inline void ClearBuffs_unk(CharaTask* attacker, DamageResult_unk* result, unsign
     }
 }
 
+// inferred: damage between two statuses (two levels of inline, the outer one with its arguments by const
+// reference: order of the address computations of the original)
+static inline void ApplyDamage_unk(DamageResult_unk* result, HitInfo_unk* data, CharaStatus* attacker,
+                                   CharaStatus* target, unsigned int flags, const DamageParam_unk* param) {
+    fn_80040B44(result, data, attacker, target, flags, param);
+}
+static inline void CalcDamage_unk(DamageResult_unk* const& result, HitInfo_unk* const& data, CharaStatus* const& attacker,
+                                  CharaStatus* const& target, const unsigned int& flags, const DamageParam_unk* const& param) {
+    ApplyDamage_unk(result, data, attacker, target, flags, param);
+}
 // NONMATCHING: 99.9% - the original sets up the target status (r6) before the attacker status (r5)
 // for fn_80040B44
 int fn_8003EA3C(DamageResult_unk* result, HitInfo_unk* data, CharaTask* attacker, CharaTask* target,
@@ -96,7 +106,7 @@ int fn_8003EA3C(DamageResult_unk* result, HitInfo_unk* data, CharaTask* attacker
         }
     }
     if (attacker != 0) {
-        fn_80040B44(result, data, &attacker->mStatus, &target->mStatus, flags, param);
+        CalcDamage_unk(result, data, &attacker->mStatus, &target->mStatus, flags, param);
     } else {
         fn_80040B44(result, data, GetDummyStatus_unk(), &target->mStatus, flags, param);
     }
@@ -165,11 +175,10 @@ int fn_8003F030(DamageResult_unk* result, HitInfo_unk* data, CharaTask* attacker
     return result->mType;
 }
 
-// NONMATCHING: 99.8% - same argument order of fn_80040B44 as fn_8003EA3C
 int fn_8003F1E4(DamageResult_unk* result, HitInfo_unk* data, CharaTask* attacker, CharaTask* target,
                 unsigned int flags) {
     if (attacker != 0) {
-        fn_80040B44(result, data, &attacker->mStatus, &target->mStatus, flags, &lbl_807C6B90);
+        CalcDamage_unk(result, data, &attacker->mStatus, &target->mStatus, flags, &lbl_807C6B90);
     } else {
         fn_80040B44(result, data, GetDummyStatus_unk(), &target->mStatus, flags, &lbl_807C6B90);
     }

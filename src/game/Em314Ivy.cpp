@@ -61,9 +61,15 @@ Em314Ivy::Em314Ivy(atn::Task* parent, EnemyInfo_unk* info)
     m14B4.vf0C(path);
 }
 
+// inferred: appends a hit sphere to a list (the sphere is evaluated before the list: register order of the
+// inlined push_back of the original)
+static inline void PushSphere_unk(const CharaTask::Item14_unk& sphere, atn::SimpleVector<CharaTask::Item14_unk>& list) {
+    list.push_back(sphere);
+}
+
 Em314Ivy::~Em314Ivy() {}
 
-// NONMATCHING: 97.76% - saved registers (this in r25, the new array of the inlined reserve in r24 in the
+// NONMATCHING: 98.67% - saved registers (this in r25, the new array of the inlined reserve in r24 in the
 // original)
 // inferred: once loaded, collects the route points where the ivy can appear and keeps its damage spheres
 // apart while it is hidden
@@ -137,7 +143,7 @@ int Em314Ivy::vf0C() {
     if (m624.mSize != 0) {
         m1510.clear();
         for (unsigned int i = 0; i < m624.mSize; i++) {
-            m1510.push_back(m624.mData[i]);
+            PushSphere_unk(m624.mData[i], m1510);
         }
         m624.clear();
     }
@@ -258,7 +264,6 @@ void Em314Ivy::vfFC() {
     vf100(10);
 }
 
-// NONMATCHING: 98.97% - registers of the inlined CanAct_unk test (as in vf104)
 // inferred: state change: 6 waits hidden, 7 appears, 8 hides (lets the caught character go), 9 waits shown,
 // 10 moves to a random route point, 11 catches, 12 holds, 13 releases
 void Em314Ivy::vf100(int state) {
@@ -302,7 +307,7 @@ void Em314Ivy::vf100(int state) {
         if (m624.mSize != 0) {
             m1510.clear();
             for (unsigned int i = 0; i < m624.mSize; i++) {
-                m1510.push_back(m624.mData[i]);
+                PushSphere_unk(m624.mData[i], m1510);
             }
             m624.clear();
         }
@@ -312,8 +317,7 @@ void Em314Ivy::vf100(int state) {
     case 9: {
         mFlag30 = 1;
         mMotion.fn_80097C08(0, m484[0], 1, 0, 1, 0.0f, 0.1f);
-        float t = (float)(rand() % 1001) / 1000.0f;
-        mMotion.mTracks[0].m08 = mMotion.fn_80097D7C(0) * t;
+        mMotion.mTracks[0].m08 = mMotion.fn_80097D7C(0) * ((float)(rand() % 1001) / 1000.0f);
         mMotion.fn_80097E80(1);
         break;
     }
@@ -352,8 +356,6 @@ void Em314Ivy::vf100(int state) {
     }
 }
 
-// NONMATCHING: 98.90% - registers of the inlined CanAct_unk test (r5/r6, as in vf10) and of the copy loop of
-// the inlined push_back (r29/r30, r6/r7); ~8 variants (target local, inverted test, element pointer)
 void Em314Ivy::vf104() {
     m14C0++;
     if (lbl_8087F430 != 0 && lbl_8087F430->fn_80375184() == 0 && (m58C == 8 || m58C == 10) &&
@@ -385,7 +387,7 @@ void Em314Ivy::vf104() {
             if (m1510.mSize != 0) {
                 m624.clear();
                 for (unsigned int i = 0; i < m1510.mSize; i++) {
-                    m624.push_back(m1510.mData[i]);
+                    PushSphere_unk(m1510.mData[i], m624);
                 }
                 m1510.clear();
             }

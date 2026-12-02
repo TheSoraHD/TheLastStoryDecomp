@@ -1999,8 +1999,8 @@ static inline float BoxYaw_unk(const gs::EventBox& box) {
     return box.m14;
 }
 
-// NONMATCHING: 99.77% - reset/zero in r24/r23 (the original has reset in r23); scale as a temporary and
-// the boxes by reference give the stack slots of the original
+// inferred: the counter n is reused for the gimmick index (registers of the original); scale as a
+// temporary and the boxes by reference give the stack slots of the original
 void GameScene::fn_803CA604() {
     int reset = 0;
     if (lbl_8087F430 != 0) {
@@ -2030,7 +2030,7 @@ void GameScene::fn_803CA604() {
         }
     }
     m188.Resize_unk(n, 3);
-    int k = 0;
+    n = 0;
     for (unsigned int i = 0; i < mE4.size(); i++) {
         gs::EventBox& box = mE4[i];
         if (box.m2C > 0 || box.m30 == 0) {
@@ -2056,7 +2056,7 @@ void GameScene::fn_803CA604() {
         gimmick->m78 = rot;
         gimmick->m90 = atn::Vector3(1.0f, 1.0f, 1.0f);
         gimmick->vf68(0, box.m34);
-        m188.mData[k++] = gimmick;
+        m188.mData[n++] = gimmick;
         atn::Vector3 size(4.5f, 6.0f, 8.0f);
         atn::Vector3 center(0.0f, 0.0f, 1.0f + (size.z - 2.8f));
         Mtx m2;

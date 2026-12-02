@@ -561,7 +561,12 @@ void Manager::AddSequence_unk(Sequence* seq) {
     }
 }
 
-// NONMATCHING: 99.2% - registers of the growth path of push_back (size/capacity loaded into r5/r4)
+// inferred: appends a sequence to the list (the sequence is evaluated before the list: register order of
+// the original growth path)
+static inline void PushSequence_unk(Sequence* seq, SequenceList_unk& list) {
+    list.push_back(seq);
+}
+
 // inferred: loads the sequence `id` ("event2/<name>.event") unless it is already there
 int Manager::fn_8047E5DC(int id) {
     if (FindSequence_unk(id) == 0) {
@@ -572,7 +577,7 @@ int Manager::fn_8047E5DC(int id) {
         char path[0x100];
         sprintf(path, "event2/%s.event", entry->mName.c_str());
         Sequence* seq = Sequence::fn_8053E86C(SequenceRoot::sInstance);
-        m64.push_back(seq);
+        PushSequence_unk(seq, m64);
         seq->m190 = id;
         seq->fn_80576030(path, 0);
     }
