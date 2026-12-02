@@ -171,16 +171,17 @@ inline int CanSee_unk(const atn::Vector3& eye, const WindySphere_unk& sphere) {
     float len = PSVECMag(&d);
     float radius = sphere.mRadius;
     if (!((float)__fabs(len) < 1.1920929e-7f)) {
-        line[1] = line[1] - line[0];
+        line[1] -= line[0];
         PSVECNormalize(&line[1], &line[1]);
-        line[1] = line[1] * (len - radius) + line[0];
+        line[1] *= len - radius;
+        line[1] += line[0];
     }
     return lbl_8087EE98->fn_8004ECC0(0, &line[0], &line[1], 0x80000010, 0, 0) == 0;
 }
 
 // inferred: update: finds the area of the player, runs the gusts and the blown items; looked at through
 // the camera during a gust an item is caught (the player plays motion 100), then it is given with a popup
-// NONMATCHING: 89% - the frame is 0x70 bytes bigger (stack temporaries) and registers differ. The source
+// NONMATCHING: 92.9% - the frame is 0x20 bytes bigger (stack temporaries) and registers differ. The source
 // of the inventory is written field by field: with the SetSource_unk inline of gmk/RandomItem the
 // function goes over the inline budget (R3) and calls every inline with bl
 void WindyItem::vf10() {
@@ -260,7 +261,8 @@ void WindyItem::vf10() {
             line[0] = camera.mCamera.mPos;
             line[1] = camera.mCamera.mTarget - line[0];
             PSVECNormalize(&line[1], &line[1]);
-            line[1] = line[1] * range + line[0];
+            line[1] *= range;
+            line[1] += line[0];
             WindySphere_unk ball;
             ball.mCenter = Eval_unk(slot.mPath, slot.mPath.mT);
             ball.mRadius = mEF4;
@@ -279,7 +281,8 @@ void WindyItem::vf10() {
             p1 = atn::RenderManager::instance_->GetScreenPosition(p1);
             atn::Vector3 p2 = item.mCenter + hi;
             p2 = atn::RenderManager::instance_->GetScreenPosition(p2);
-            atn::Vector2_unk size(0.5f * (float)__fabs(p1.x - p2.x) + 12.0f, 0.5f * (float)__fabs(p1.y - p2.y) + 12.0f);
+            atn::Vector2_unk half(0.5f * (float)__fabs(p1.x - p2.x), 0.5f * (float)__fabs(p1.y - p2.y));
+            atn::Vector2_unk size(half.x + 12.0f, half.y + 12.0f);
             atn::Vector2_unk center(0.5f * (p1.x + p2.x), 0.5f * (p1.y + p2.y));
             if (mGust <= 0) {
                 continue;
@@ -674,10 +677,26 @@ void gmk::WindyItem::fn_8043A08C(WindySlot_unk* slot) {
     }
 }
 
+// inferred: a ray from `eye` to the near side of a sphere hits nothing (name invented)
+inline int SeeFrom_unk(const atn::Vector3& eye, const atn::Vector3& center, float radius) {
+    atn::Vector3 line[2];
+    line[0] = eye;
+    line[1] = center;
+    atn::Vector3 d = line[1] - line[0];
+    float len = PSVECMag(&d);
+    if (!((float)__fabs(len) < 1.1920929e-7f)) {
+        line[1] -= line[0];
+        PSVECNormalize(&line[1], &line[1]);
+        line[1] *= len - radius;
+        line[1] += line[0];
+    }
+    return lbl_8087EE98->fn_8004ECC0(0, &line[0], &line[1], 0x80000010, 0, 0) == 0;
+}
+
 // inferred: number of blown items the player can see during a gust (called by GameScene; name
 // unknown)
-// NONMATCHING: 86.1% - stack layout of the ray temporaries (the original copies the eye into the
-// start of the segment inside the loop, probably through an inline helper).
+// NONMATCHING: 93.6% - the copy of eye.z is scheduled before the loads of the position and two
+// registers of the stack addresses are swapped (the ray through the SeeFrom_unk inline).
 int gmk::WindyItem::fn_8043A530() {
     if (this->mActive <= 0 || this->mGust <= 0) {
         return 0;
@@ -692,19 +711,7 @@ int gmk::WindyItem::fn_8043A530() {
         gmk::WindySlot_unk& slot = this->mSlots[i];
         if ((slot.mState == 1 && slot.mPath.m58 < 90) || slot.mState == 2) {
             atn::Vector3 pos(slot.mMtx.m[0][3], slot.mMtx.m[1][3], slot.mMtx.m[2][3]);
-            atn::Vector3 from = eye;
-            atn::Vector3 to = pos;
-            float r = this->mEF4;
-            float len = (to - from).Length_unk();
-            if (!(atn::Abs_unk(len) < 1.1920929e-7f)) {
-                to -= from;
-                to.Normalize_unk();
-                float k = len - r;
-                to.x = to.x * k + from.x;
-                to.y = to.y * k + from.y;
-                to.z = to.z * k + from.z;
-            }
-            if (lbl_8087EE98->fn_8004ECC0(0, &from, &to, 0x80000010, 0, 0) == 0) {
+            if (SeeFrom_unk(eye, pos, this->mEF4)) {
                 count++;
             }
         }
