@@ -349,6 +349,85 @@ void TextAnimation::fn_800DAA3C(int arg) {
     }
 }
 
+// inferred: MSL moves the inner vectors as raw bytes when the vector of vectors reallocates (memcpy and memset
+// in push_back 0x800DB6E0; same machinery as std/vector_wstring.h)
+// NONMATCHING (push_back 0x800DB6E0): 84.3% - the original keeps the old buffer bounds in registers across
+// the swap and tests the element pointer in the destroy loops
+namespace std {
+template <>
+struct __vec_split_base_unk<vector<float> > {
+    __vec_split_base_unk(void* alloc) {
+        unsigned int* w = (unsigned int*)this;
+        w[0] = 0;
+        w[1] = 0;
+        w[2] = 0;
+        mAlloc = alloc;
+    }
+    ~__vec_split_base_unk() {
+        if (mData != 0) {
+            unsigned int n = mSize;
+            vector<float>* p = mData + n;
+            unsigned int& size = mSize;
+            size -= n;
+            for (; n != 0; n--) {
+                --p;
+                p->~vector();
+            }
+            ::operator delete(mData);
+        }
+    }
+    vector<float>* mData;
+    unsigned int mSize;
+    unsigned int mCap;
+    void* mAlloc;
+};
+
+template <>
+struct __vec_split_unk<vector<float> > : public __vec_split_base_unk<vector<float> > {
+    enum { __clear_src_unk = 1 }; // inferred: see std/vector.h
+    __vec_split_unk(void* alloc) : __vec_split_base_unk<vector<float> >(alloc), mStart(0) {}
+    vector<float>* begin() { return this->mData + mStart; }
+    void push_back(const vector<float>& x) {
+        new (begin() + this->mSize) vector<float>(x);
+        this->mSize++;
+    }
+    void __append_copies_unk(unsigned int n, const vector<float>& x) {
+        for (; n != 0; n--) {
+            push_back(x);
+        }
+    }
+    // inferred: moves [first, last) in front of the stored elements as raw bytes
+    void __push_front_unk(vector<float>* first, vector<float>* last) {
+        // inferred: a byte difference, so that (data + size) - data is not folded 
+        int n = ((char*)last - (char*)first) / (int)sizeof(vector<float>);
+        mStart -= n;
+        memcpy(this->mData + mStart, first, n * sizeof(vector<float>));
+        memset(first, 0, n * sizeof(vector<float>));
+        this->mSize += n;
+    }
+    void clear() {
+        vector<float>* b = begin();
+        vector<float>* p = b + this->mSize;
+        while (p > b) {
+            --p;
+            p->~vector();
+        }
+        this->mSize = 0;
+    }
+    unsigned int mStart;
+};
+
+template <>
+inline void vector<vector<float> >::__swap_out_unk(__vec_split_unk<vector<float> >& buf) {
+    buf.__push_front_unk(this->mData, this->mData + this->mSize);
+    __vec_swap_unk(this->mCap, buf.mCap);
+    __vec_swap_unk(this->mData, buf.mData);
+    __vec_swap_unk(this->mSize, buf.mSize);
+    buf.clear();
+}
+
+} // namespace std
+
 // NONMATCHING: 99.4% - operandos del mullw; el original llama al destructor de vector<float> por la copia
 // 0x8000D844, que symbols.txt llama Event::PathLengths_unk::~PathLengths_unk (Event/Puppeteer_CharaTask)
 // inferred: adds a text
@@ -395,14 +474,14 @@ void TextAnimation::fn_800DBC1C() {
     }
 }
 
-// NONMATCHING: 87.33% - el original usa un bucle con ctr (bdnz) y otro orden de cargas.
 // inferred: nonzero when the last character of every text has finished its fade
 int TextAnimation::fn_800DBCC8() {
     if (this->m48.size() == 0) {
         return 0;
     }
     for (int i = 0; i < (int)this->m48.size(); i++) {
-        if (this->m60[i][this->m48[i].mText.size() - 1] != this->m78[i]) {
+        float time = this->m60[i][this->m48[i].mText.size() - 1];
+        if (time != this->m78[i]) {
             return 0;
         }
     }
