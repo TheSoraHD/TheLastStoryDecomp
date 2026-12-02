@@ -645,33 +645,41 @@ void NewCampPartsBase::fn_805119C8(atn::Task* task, const char* name, NewCampPar
     MenuCommonTask::sInstance->fn_804A5160(task, name, mtx, b, pos.x, pos.y, pos.w, pos.h, pos.z);
 }
 
-// NONMATCHING: 88.3% - string pool and the order of the clamps
+// inferred: sets the value of a pane of the task (the value is computed before the name hash; name invented)
+static inline void SetRate_unk(atn::D2A_Task* task, const char* name, float value) {
+    task->mData.m10.fn_801FECE0(fn_800DC6B4(name), value);
+}
+
+// inferred: shows or hides a pane of the task through its value (name invented)
+static inline void SetOn_unk(atn::D2A_Task* task, const char* name, void* on) {
+    task->mData.m10.fn_801FECE0(fn_800DC6B4(name), on != 0);
+}
+
 extern "C" void fn_80511ADC(atn::D2A_Task* task, CharaStatus* status, int chara, int full) {
     if (task != 0) {
         CharaParam_unk p = fn_80134800(status, chara, 0, 0, 0, 0, 0, 0);
-        float exp = status->m1A8.mExp / __MAX_unk((float)(status->m1A8.mExp + status->fn_8012B028()), 1.0f);
+        float exp = status->m1A8.mExp / __MAX_unk(1.0f, (float)(status->m1A8.mExp + status->fn_8012B028()));
         if (p.m78 >= 99) {
             exp = 0.0f;
         }
         if (full != 0) {
             task->SetNumber_unk("nowHP", p.m84, 0);
-            task->mData.m10.fn_801FECE0(fn_800DC6B4("hpRate"), 1.0f);
+            SetRate_unk(task, "hpRate", 1.0f);
         } else {
             task->SetNumber_unk("nowHP", (int)status->m04, 0);
-            task->mData.m10.fn_801FECE0(fn_800DC6B4("hpRate"), status->m04 / __MAX_unk((float)p.m84, 1.0f));
+            SetRate_unk(task, "hpRate", status->m04 / __MAX_unk(1.0f, (float)p.m84));
         }
         task->SetNumber_unk("nowLv", p.m78, 0);
-        task->mData.m10.fn_801FECE0(fn_800DC6B4("expRate"), exp);
-        task->mData.m10.fn_801FECE0(fn_800DC6B4("tpRate"), __MIN_unk(__MAX_unk(status->m228, 0.0f), 1.0f));
-        task->mData.m10.fn_801FECE0(fn_800DC6B4("tpOn"), fn_8021946C(chara, status->mParamA.m78, 5) != 0);
+        SetRate_unk(task, "expRate", exp);
+        SetRate_unk(task, "tpRate", __MIN_unk(1.0f, __MAX_unk(0.0f, status->m228)));
+        SetOn_unk(task, "tpOn", fn_8021946C(chara, status->mParamA.m78, 5));
     }
 }
 
-// NONMATCHING: 95.7% - string pool
 extern "C" void fn_80511D9C(atn::D2A_TaskInstanceBase<32, 8>* task, CharaStatus* status, int chara, int full) {
     if (task != 0) {
         CharaParam_unk p = fn_80134800(status, chara, 0, 0, 0, 0, 0, 0);
-        float exp = status->m1A8.mExp / __MAX_unk((float)(status->m1A8.mExp + status->fn_8012B028()), 1.0f);
+        float exp = status->m1A8.mExp / __MAX_unk(1.0f, (float)(status->m1A8.mExp + status->fn_8012B028()));
         if (p.m78 >= 99) {
             exp = 0.0f;
         }
@@ -680,11 +688,11 @@ extern "C" void fn_80511D9C(atn::D2A_TaskInstanceBase<32, 8>* task, CharaStatus*
             task->SetValue0_unk("hpRate", 1.0f);
         } else {
             task->SetNumber_unk("nowHP", (int)status->m04, 0);
-            task->SetValue0_unk("hpRate", status->m04 / __MAX_unk((float)p.m84, 1.0f));
+            task->SetValue0_unk("hpRate", status->m04 / __MAX_unk(1.0f, (float)p.m84));
         }
         task->SetNumber_unk("nowLv", p.m78, 0);
         task->SetValue0_unk("expRate", exp);
-        task->SetValue0_unk("tpRate", __MIN_unk(__MAX_unk(status->m228, 0.0f), 1.0f));
+        task->SetValue0_unk("tpRate", __MIN_unk(1.0f, __MAX_unk(0.0f, status->m228)));
         task->SetValue0_unk("tpOn", fn_8021946C(chara, status->mParamA.m78, 5) != 0);
     }
 }
