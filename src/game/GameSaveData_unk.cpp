@@ -1012,13 +1012,15 @@ void GameSaveInventory_unk::fn_803BD6C0(int mode) {
     }
 }
 
-// NONMATCHING: 98.3% - the original reloads lbl_8087F0A8 for the copy back of the player block (local, cast,
-// reference, accessor: no change) and schedules &mSound earlier
+// inferred: the config pointer read through a copy (the original loads lbl_8087F0A8 again for the copy
+// back of the player block); name invented
+static inline GameConfig_unk* ConfigOf_unk(GameConfig_unk* const& config) { return config; }
+
 // inferred: restores the settings (format 7 and later), then the defaults of the settings added by later
 // formats
 void GameSaveSettings_unk::fn_803BD79C() {
     if (lbl_8087DD64 >= 7) {
-        PlayerConfig_unk player = lbl_8087F0A8->mPlayer;
+        PlayerConfig_unk player = ConfigOf_unk(lbl_8087F0A8)->mPlayer;
         player.mAlwaysBirdview = mAlwaysBirdview & 1;
         lbl_8087F0A8->mPlayer = player;
         SetConfig::sInstance->mControl = mControl;
