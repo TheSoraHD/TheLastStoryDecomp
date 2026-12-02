@@ -27,7 +27,7 @@ public:
     virtual int vf30() const;
     virtual int vf34();
     virtual int vf38(int arg);
-    virtual float vf60();
+    virtual float vf60() const;
     // inferred: attack windows of the current motion (inlined in the constructors); name invented
     inline void LoadTable_unk();
 
