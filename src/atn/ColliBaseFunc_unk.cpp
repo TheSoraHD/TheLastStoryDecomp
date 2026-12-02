@@ -266,8 +266,12 @@ inline float Distance_unk(const Vector3& a, const Vector3& b) {
 }
 
 // inferred: flag of the side of a hit on a shape that is not a tree
-inline bool IsSide_unk(const ColliResult_unk* r) {
-    return r->m38 != 0 && (r->m38->mFlags & 2) != 2;
+
+// inferred: a x b by value (name invented)
+inline Vector3 Cross_unk(const Vector3& a, const Vector3& b) {
+    Vector3 r;
+    PSVECCrossProduct(&a, &b, &r);
+    return r;
 }
 
 // inferred: flags of the attribute of a hit
@@ -300,10 +304,10 @@ extern "C" double cos(double x);
 extern "C" double sqrt(double x);
 
 #define COLLI_MAX_UNK(a, b) ((a) < (b) ? (b) : (a))
-#define COLLI_MIN_UNK(a, b) ((a) > (b) ? (b) : (a))
+#define COLLI_MIN_UNK(a, b) ((b) < (a) ? (b) : (a))
 
-// NONMATCHING: 85.80% - borrador: deslizamiento de una esfera por pasos (esquinas entre dos paredes, empuje
-// de suelo); orden de bloques, registros y pila sin ajustar
+// NONMATCHING: 91.95% - deslizamiento de una esfera por pasos (esquinas entre dos paredes, empuje
+// de suelo); quedan registros, pila y planificacion (m00 se compara sin signo: cmplwi)
 // inferred: moving sphere query: moves the sphere by `move` in steps, sliding along the hit
 // triangles; returns nonzero when something was hit
 int ColliManager_unk::fn_8004D388(ColliResult_unk* result, const Vector3* pos, const Vector3* move, unsigned int mask, const ColliBase* ignore, int attr, float radius) {
@@ -338,14 +342,14 @@ int ColliManager_unk::fn_8004D388(ColliResult_unk* result, const Vector3* pos, c
                 if (ray.m34 != 0) {
                     hitAttr = ray.m34;
                 }
-                if (IsSide_unk(&ray)) {
+                if (ray.m38 != 0 && (ray.m38->mFlags & 2) != 2) {
                     flags |= 1;
                 }
             } else if (Dot_unk(ray.m28, up) < -0.70710677f) {
-                if (IsSide_unk(&ray)) {
+                if (ray.m38 != 0 && (ray.m38->mFlags & 2) != 2) {
                     flags |= 0x100;
                 }
-            } else if (IsSide_unk(&ray)) {
+            } else if (ray.m38 != 0 && (ray.m38->mFlags & 2) != 2) {
                 flags |= 0x20;
             }
             if (ray.m38 != 0 && (ray.m38->mFlags & 2) == 2) {
@@ -398,7 +402,8 @@ int ColliManager_unk::fn_8004D388(ColliResult_unk* result, const Vector3* pos, c
     } else {
         steps = 1;
     }
-    Vector3 stepMove = mv * (1.0f / (float)steps);
+    float stepScale = 1.0f / (float)steps;
+    Vector3 stepMove = mv * stepScale;
     double floorLimit = -0.8660254f;
     for (int s = 0; s < steps; s++) {
         mv = stepMove;
@@ -511,26 +516,17 @@ int ColliManager_unk::fn_8004D388(ColliResult_unk* result, const Vector3* pos, c
                 if (PSVECSquareMag(&bis) > 0.00001f) {
                     bis.Normalize_unk();
                     Vector3 hdir(dir.x, 0.0f, dir.z);
-                    bool ok = true;
-                    if (corner == 0) {
-                        if (!(PSVECSquareMag(&hdir) > 0.00001f)) {
-                            ok = false;
-                        } else {
-                            Vector3 hd = hdir.GetNormalize();
-                            Vector3 nb(-bis.x, -bis.y, -bis.z);
-                            if (!(Dot_unk(hd, nb) >= half)) {
-                                ok = false;
-                            }
-                        }
-                    }
-                    if (ok) {
-                        ColliLine_unk l1;
-                        l1.mPos.Set_unk(results[bi].m04.x, 0.0f, results[bi].m04.z);
-                        PSVECCrossProduct(&results[bi].m28, &up, &l1.mDir);
+                    if (corner != 0 || (PSVECSquareMag(&hdir) > 0.00001f &&
+                                        Dot_unk(hdir.GetNormalize(), Vector3(-bis.x, -bis.y, -bis.z)) >= half)) {                        ColliLine_unk l1;
+                        l1.mPos = results[bi].m04;
+                        l1.mPos.y = 0.0f;
+                        l1.mDir = Cross_unk(results[bi].m28, up);
                         ColliLine_unk l2;
-                        l2.mPos.Set_unk(results[b2].m04.x, 0.0f, results[b2].m04.z);
-                        PSVECCrossProduct(&results[b2].m28, &up, &l2.mDir);
-                        Vector3 q(results[bi].m10.x, 0.0f, results[bi].m10.z);
+                        l2.mPos = results[b2].m04;
+                        l2.mPos.y = 0.0f;
+                        l2.mDir = Cross_unk(results[b2].m28, up);
+                        Vector3 q = results[bi].m10;
+                        q.y = 0.0f;
                         if (fn_80050900(&q, &l2, 0, &q) < sphere.mRadius * sphere.mRadius) {
                             ColliLinePoints_unk pts;
                             fn_80050C38(&l1, &l2, &pts);
@@ -574,14 +570,14 @@ int ColliManager_unk::fn_8004D388(ColliResult_unk* result, const Vector3* pos, c
                 if (results[bi].m34 != 0) {
                     hitAttr = results[bi].m34;
                 }
-                if (IsSide_unk(&results[bi])) {
+                if (results[bi].m38 != 0 && (results[bi].m38->mFlags & 2) != 2) {
                     flags |= 1;
                 }
             } else if (hitUp < -0.70710677f) {
-                if (IsSide_unk(&results[bi])) {
+                if (results[bi].m38 != 0 && (results[bi].m38->mFlags & 2) != 2) {
                     flags |= 0x100;
                 }
-            } else if (IsSide_unk(&results[bi])) {
+            } else if (results[bi].m38 != 0 && (results[bi].m38->mFlags & 2) != 2) {
                 flags |= 0x20;
             }
             if (results[bi].m38 != 0 && (results[bi].m38->mFlags & 2) == 2) {
@@ -637,14 +633,14 @@ int ColliManager_unk::fn_8004D388(ColliResult_unk* result, const Vector3* pos, c
                 if (ray.m34 != 0) {
                     hitAttr = ray.m34;
                 }
-                if (IsSide_unk(&ray)) {
+                if (ray.m38 != 0 && (ray.m38->mFlags & 2) != 2) {
                     flags |= 1;
                 }
             } else if (Dot_unk(ray.m28, up) < -0.70710677f) {
-                if (IsSide_unk(&ray)) {
+                if (ray.m38 != 0 && (ray.m38->mFlags & 2) != 2) {
                     flags |= 0x100;
                 }
-            } else if (IsSide_unk(&ray)) {
+            } else if (ray.m38 != 0 && (ray.m38->mFlags & 2) != 2) {
                 flags |= 0x20;
             }
             if (ray.m38 != 0 && (ray.m38->mFlags & 2) == 2) {
