@@ -960,39 +960,39 @@ void NewCampPartsOption::fn_805251CC() {
     config->mControl.mDiveType = mPages[1].mItems[0].mValue;
     config->mControl.mGatheringType = mSwap[0];
     config->mControl.mInTacviewType = mSwap[1];
-    config->mRollbackSpeed = 0.16f * mPages[2].mItems[0].mValue;
+    config->mCamera.mRollbackSpeed = 0.16f * mPages[2].mItems[0].mValue;
     if (mPages[2].mItems[4].mValue != 0) {
-        config->m50 |= 1;
+        config->mCamera.m10 |= 1;
     } else {
-        config->m50 &= ~1;
+        config->mCamera.m10 &= ~1;
     }
     if (mPages[2].mItems[5].mValue != 0) {
-        config->m50 |= 2;
+        config->mCamera.m10 |= 2;
     } else {
-        config->m50 &= ~2;
+        config->mCamera.m10 &= ~2;
     }
     if (mPages[2].mItems[3].mValue != 0) {
-        config->m50 |= 0x10;
+        config->mCamera.m10 |= 0x10;
     } else {
-        config->m50 &= ~0x10;
+        config->mCamera.m10 &= ~0x10;
     }
-    config->mAttackTurnSpeed = 0.15f * mPages[2].mItems[2].mValue + 0.25f;
-    config->mTurnSpeed = 0.15f * mPages[2].mItems[1].mValue + 0.25f;
-    config->mCameraRotSpeed = 0.2f * mPages[3].mItems[0].mValue;
+    config->mCamera.mAttackTurnSpeed = 0.15f * mPages[2].mItems[2].mValue + 0.25f;
+    config->mCamera.mTurnSpeed = 0.15f * mPages[2].mItems[1].mValue + 0.25f;
+    config->mCamera.mCameraRotSpeed = 0.2f * mPages[3].mItems[0].mValue;
     if (mPages[3].mItems[1].mValue != 0) {
-        config->m50 |= 4;
+        config->mCamera.m10 |= 4;
     } else {
-        config->m50 &= ~4;
+        config->mCamera.m10 &= ~4;
     }
     if (mPages[3].mItems[2].mValue != 0) {
-        config->m50 |= 8;
+        config->mCamera.m10 |= 8;
     } else {
-        config->m50 &= ~8;
+        config->mCamera.m10 &= ~8;
     }
-    config->mBattleDrawHateLine = mPages[4].mItems[0].mValue;
-    config->mDrawEnemyHP = mPages[4].mItems[1].mValue;
-    config->mDrawEnemyPopup = mPages[4].mItems[2].mValue;
-    config->mDrawFriendPopup = mPages[4].mItems[3].mValue;
+    config->mBattleUI.mBattleDrawHateLine = mPages[4].mItems[0].mValue;
+    config->mBattleUI.mDrawEnemyHP = mPages[4].mItems[1].mValue;
+    config->mBattleUI.mDrawEnemyPopup = mPages[4].mItems[2].mValue;
+    config->mBattleUI.mDrawFriendPopup = mPages[4].mItems[3].mValue;
     config->mDialog.mShowDialog = mPages[4].mItems[4].mValue;
     config->mDialog.mShowTutorial = mPages[4].mItems[5].mValue;
     config->mDialog.mEventSkipType = mPages[4].mItems[6].mValue;
@@ -1011,19 +1011,19 @@ void NewCampPartsOption::fn_80525498() {
     mPages[1].mItems[0].mValue = config->mControl.mDiveType;
     mSwap[0] = config->mControl.mGatheringType;
     mSwap[1] = config->mControl.mInTacviewType;
-    mPages[2].mItems[0].mValue = 6.26f * config->mRollbackSpeed;
-    mPages[2].mItems[3].mValue = (config->m50 >> 4) & 1;
-    mPages[2].mItems[4].mValue = config->m50 & 1;
-    mPages[2].mItems[5].mValue = (config->m50 >> 1) & 1;
-    mPages[2].mItems[2].mValue = 10.0f * ((config->mAttackTurnSpeed - 0.25f) / 1.5f);
-    mPages[2].mItems[1].mValue = 10.0f * ((config->mTurnSpeed - 0.25f) / 1.5f);
-    mPages[3].mItems[0].mValue = 5.0f * config->mCameraRotSpeed;
-    mPages[3].mItems[1].mValue = (config->m50 >> 2) & 1;
-    mPages[3].mItems[2].mValue = (config->m50 >> 3) & 1;
-    mPages[4].mItems[0].mValue = config->mBattleDrawHateLine;
-    mPages[4].mItems[1].mValue = config->mDrawEnemyHP != 0;
-    mPages[4].mItems[2].mValue = config->mDrawEnemyPopup != 0;
-    mPages[4].mItems[3].mValue = config->mDrawFriendPopup != 0;
+    mPages[2].mItems[0].mValue = 6.26f * config->mCamera.mRollbackSpeed;
+    mPages[2].mItems[3].mValue = (config->mCamera.m10 >> 4) & 1;
+    mPages[2].mItems[4].mValue = config->mCamera.m10 & 1;
+    mPages[2].mItems[5].mValue = (config->mCamera.m10 >> 1) & 1;
+    mPages[2].mItems[2].mValue = 10.0f * ((config->mCamera.mAttackTurnSpeed - 0.25f) / 1.5f);
+    mPages[2].mItems[1].mValue = 10.0f * ((config->mCamera.mTurnSpeed - 0.25f) / 1.5f);
+    mPages[3].mItems[0].mValue = 5.0f * config->mCamera.mCameraRotSpeed;
+    mPages[3].mItems[1].mValue = (config->mCamera.m10 >> 2) & 1;
+    mPages[3].mItems[2].mValue = (config->mCamera.m10 >> 3) & 1;
+    mPages[4].mItems[0].mValue = config->mBattleUI.mBattleDrawHateLine;
+    mPages[4].mItems[1].mValue = config->mBattleUI.mDrawEnemyHP != 0;
+    mPages[4].mItems[2].mValue = config->mBattleUI.mDrawEnemyPopup != 0;
+    mPages[4].mItems[3].mValue = config->mBattleUI.mDrawFriendPopup != 0;
     mPages[4].mItems[4].mValue = config->mDialog.mShowDialog != 0;
     mPages[4].mItems[5].mValue = config->mDialog.mShowTutorial != 0;
     mPages[4].mItems[6].mValue = config->mDialog.mEventSkipType;

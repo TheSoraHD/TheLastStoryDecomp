@@ -692,10 +692,10 @@ void PopupTask::fn_8054D794(int kind, const wchar_t* text, const atn::Vector3* p
     if (mEntries.size() >= 0x20) {
         return;
     }
-    if (owner != 0 && (owner->mType == 0 || owner->mType == 3) && GetSetConfig_unk()->mDrawFriendPopup == 0) {
+    if (owner != 0 && (owner->mType == 0 || owner->mType == 3) && GetSetConfig_unk()->mBattleUI.mDrawFriendPopup == 0) {
         return;
     }
-    if (owner != 0 && owner->mType == 2 && GetSetConfig_unk()->mDrawEnemyPopup == 0) {
+    if (owner != 0 && owner->mType == 2 && GetSetConfig_unk()->mBattleUI.mDrawEnemyPopup == 0) {
         return;
     }
     if (lbl_8087F430 != 0 && lbl_8087F430->m54E4 == 8) {
@@ -838,10 +838,10 @@ void PopupTask::fn_8054E0FC(PopupEntry_unk* entry) {
         return;
     }
     if (entry->m8C != 0 && (((CharaTask*)entry->m8C)->mType == 0 || ((CharaTask*)entry->m8C)->mType == 3) &&
-        GetSetConfig_unk()->mDrawFriendPopup == 0) {
+        GetSetConfig_unk()->mBattleUI.mDrawFriendPopup == 0) {
         return;
     }
-    if (entry->m8C != 0 && ((CharaTask*)entry->m8C)->mType == 2 && GetSetConfig_unk()->mDrawEnemyPopup == 0) {
+    if (entry->m8C != 0 && ((CharaTask*)entry->m8C)->mType == 2 && GetSetConfig_unk()->mBattleUI.mDrawEnemyPopup == 0) {
         return;
     }
     float angle = 0.0f;
