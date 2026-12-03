@@ -1,0 +1,34 @@
+diff --git a/src/game/EnemyQuarkSecond.cpp b/src/game/EnemyQuarkSecond.cpp
+index 9ca35da..946b83e 100644
+--- a/src/game/EnemyQuarkSecond.cpp
++++ b/src/game/EnemyQuarkSecond.cpp
+@@ -848,19 +848,16 @@ void EnemyQuarkSecond::vf54() {
+     if (m624.mSize == 0) {
+         return;
+     }
+-    int i = 0;
+-    m624.mData[i].m04.mRadius = m620;
+-    m624.mData[i].m04.mCenter = m614 + Front_unk(mRot.y, 10.0f);
+-    m624.mData[i].m04.mCenter.y -= 10.0f;
+-    i++;
+-    m624.mData[i].m04.mRadius = 10.0f;
+-    m624.mData[i].m04.mCenter = GetNodePos_unk(mMotion.GetNodeMtx_unk("head"));
+-    i++;
+-    m624.mData[i].m04.mRadius = 18.0f;
+-    m624.mData[i].m04.mCenter = GetNodePos_unk(mMotion.GetNodeMtx_unk("spine"));
+-    i++;
+-    m624.mData[i].m04.mRadius = 18.0f;
+-    m624.mData[i].m04.mCenter = GetNodePos_unk(mMotion.GetNodeMtx_unk("spine1"));
++    unsigned int i = 0;
++    m624[i].m04.mRadius = m620;
++    m624[i].m04.mCenter = m614 + QuarkFrontY_unk(this) * 10.0f;
++    m624[i++].m04.mCenter.y -= 10.0f;
++    m624[i].m04.mRadius = 10.0f;
++    m624[i++].m04.mCenter = GetNodePos_unk(mMotion.GetNodeMtx_unk("head"));
++    m624[i].m04.mRadius = 18.0f;
++    m624[i++].m04.mCenter = GetNodePos_unk(mMotion.GetNodeMtx_unk("spine"));
++    m624[i].m04.mRadius = 18.0f;
++    m624[i].m04.mCenter = GetNodePos_unk(mMotion.GetNodeMtx_unk("spine1"));
+ }
+ 
+ atn::Vector3 EnemyQuarkSecond::vf64(int center) {
