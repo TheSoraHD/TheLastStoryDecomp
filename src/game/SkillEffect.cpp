@@ -31,6 +31,33 @@ extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" double cos(double x);
 extern "C" GameTask* lbl_8087F430; // inferred: field task
 
+// inferred: rotation of the effect matrix, mtx = mtx * rot_z * rot_y * rot_x (as Matrix3x4::RotateZYX_unk of
+// math/Vec.h, in three inline levels: the local matrices of the product go above the temporaries of the
+// three axis rotations, which keep their order, as in the original); names invented
+static inline void RotateAxesZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
+    if (0.0f != rot.z) {
+        atn::Matrix3x4::RotateAxis_unk(m, 'z', rot.z);
+    }
+    if (0.0f != rot.y) {
+        atn::Matrix3x4::RotateAxis_unk(m, 'y', rot.y);
+    }
+    if (0.0f != rot.x) {
+        atn::Matrix3x4::RotateAxis_unk(m, 'x', rot.x);
+    }
+}
+static inline void MulRotateZYX_unk(atn::Matrix3x4& mtx, const atn::Vector3& rot) {
+    atn::Matrix3x4 t;
+    atn::Matrix3x4 m;
+    atn::Matrix3x4* p = &m;
+    p->SetIdentity();
+    RotateAxesZYX_unk(*p, rot);
+    PSMTXConcat(mtx.m, p->m, t.m);
+    mtx = t;
+}
+static inline void RotateEffectMtx_unk(atn::Matrix3x4& mtx, const atn::Vector3& rot) {
+    MulRotateZYX_unk(mtx, rot);
+}
+
 SkillEffect::SkillEffect() : m00(3), m04(0), m08(0), m10(0.0f, 0.0f, 0.0f), m1C(0.0f, 0.0f, 0.0f), m28(1.0f), m60(0),
       m7C(0) {
     m13C = 0;
@@ -38,9 +65,6 @@ SkillEffect::SkillEffect() : m00(3), m04(0), m08(0), m10(0.0f, 0.0f, 0.0f), m1C(
 
 SkillEffect::~SkillEffect() {}
 
-// NONMATCHING: 89% - the original copies the skill data word by word (0x14-0x74 in a loop), so the
-// real struct has no float members there (ours: BulletParam_unk, typed copies); the local matrices of
-// RotateZYX_unk are above the rotation temporaries in the original
 void SkillEffect::fn_805989A4(HitInfo_unk* skill, CharaTask* user, CharaTask* target, const atn::Vector3* pos,
                               const atn::Vector3* rot, boost::function<void(SkillEffect*)> callback, float rate) {
     if (skill == 0) {
@@ -73,8 +97,9 @@ void SkillEffect::fn_805989A4(HitInfo_unk* skill, CharaTask* user, CharaTask* ta
         m10 = *pos;
         m1C = *rot;
     }
-    m2C.SetIdentity();
-    m2C.RotateZYX_unk(m1C);
+    atn::Matrix3x4* mtx = &m2C;
+    mtx->SetIdentity();
+    RotateEffectMtx_unk(*mtx, m1C);
     m2C.fn_801479E4(m10);
     m80 = *(BulletParam_unk*)skill;
     if (m04->fn_8021A960() || m04->fn_8021A984()) {
