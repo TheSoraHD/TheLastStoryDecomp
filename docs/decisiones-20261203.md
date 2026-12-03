@@ -34,3 +34,12 @@ Las 92 unidades del bloque 0x800081C0-0x800DE000 compiladas con MWCC Wii/1.3, 1.
 - Wii/1.5 solo cambia 4 unidades: SinusCurve 11 -> 23/23 (unidad entera), y bajan atn/Task 23 -> 16, AI_archer_attack01 506 -> 504 y SoftKeyboardBase 34 -> 33. 1.6/1.7 bajan ademas AudioDevice, Csv_unk, Model, Util_unk... Las otras 75 unidades dan el mismo codigo con las cuatro versiones.
 - Con Wii/1.3 ninguna opcion de la unidad lo da (.text de SinusCurve: 1.3 53,35 %; con `-inline auto,level=8`, `-inline deferred`, `-ipa function`: igual; `-O4,s` 21,4; `nopeephole` 42,7; con 1.5 100 %).
 - Conclusion: el bloque del motor no se compilo entero con 1.5/1.6/1.7 (atn/Task y otras lo descartan). Si el original uso otro compilador fue solo para este fichero (o un 1.3 de otra build que no tenemos, que se comporte como 1.5 en la recursion de inlines). Pendiente de decision del usuario.
+
+### Todo el juego con Wii/1.5 (pregunta del usuario: adaptar lo que se pierde)
+
+Las 525 unidades de `game_units.json` compiladas con Wii/1.5 frente a 1.3: **pierden 68 funciones al 100 % y ganan 17**.
+- Ganan: atn/SinusCurve +12 (23/23), Em206CocoonMp +2 (el ctor y `ResHandle::ResHandle`, bloqueados por el presupuesto de inline), Event/Manager fn_8048D3A4 y fn_8048DE54 (30,9 -> 100, recursion de `~Curve`).
+- Pierden: MapPartsGimmickLoc 27, TutorialTask 12, Event/Manager 11, atn/Task 7, FlamingArrow 5, AI_archer_attack01 2 y otras 4. Casi todas son copias debiles de inlines pequenas (`operator[]`, `size`, `empty`, accesores, `Get*_unk`/`Set*_unk`) que el original emite fuera de linea y que 1.5 inlinea del todo (pasan a 0 %: el simbolo desaparece), mas las recursiones de atn/Task y AI (`Destroy_unk`).
+- Dentro de una misma unidad (Event/Manager) 1.5 cierra 2 y pierde 11: ninguna de las dos versiones explica el original entero. Lo mas probable es un compilador intermedio (otra build de 1.3, o 1.3 con otro presupuesto de inline) que no tenemos.
+- Adaptar las 68 perdidas a 1.5 querria decir impedir que 1.5 inlinee ~55 inlines que el original emite como copias debiles (no hay forma limpia: `__declspec(noinline)` las saca del enlace debil) y rehacer las recursiones de Task/AI: mucho trabajo y contra la evidencia de esas unidades.
+- Opcion intermedia medida: 1.5 solo en las unidades donde gana sin perder nada (SinusCurve +12, Em206CocoonMp +2). Pendiente de decision del usuario.
