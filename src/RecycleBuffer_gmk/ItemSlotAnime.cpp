@@ -566,13 +566,12 @@ void ItemSlotAnime::fn_8044F2D4() {
     }
 }
 
-// NONMATCHING: 98% - the test of the states 3-5 (here a range check) and registers of the inlined loops
+// NONMATCHING: 98% - registers of the inlined loops
 // inferred: per-frame update: steps of the slot animation (3: spin, 4: stop, 5-6: shown, 7: not taken)
 void ItemSlotAnime::fn_8044F434() {
-    if (lbl_8087F430 != 0 && lbl_8087F430->m54E4 == 8 && (mState == 3 || mState == 4 || mState == 5)) {
-        if (!fn_8044EEC0()) {
-            fn_8044EA34(1);
-        }
+    if (lbl_8087F430 != 0 && lbl_8087F430->m54E4 == 8 &&
+        (mState == 3 || mState == 4 || (mState == 5 && !fn_8044EEC0()))) {
+        fn_8044EA34(1);
     }
     if (lbl_8087F4F8 != 0 ? lbl_8087F4F8->IsFrozen_unk() : false) {
         return;
