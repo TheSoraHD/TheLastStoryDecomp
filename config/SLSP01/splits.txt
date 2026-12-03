@@ -181,6 +181,7 @@ atn/FileList.cpp:
 atn/Font_unk.cpp:
 	.text       start:0x8006C6A0 end:0x8006FAB0
 	.rodata     start:0x80731510 end:0x807316A0
+	.data       start:0x80777BF8 end:0x80777C18
 	.sdata      start:0x8087D730 end:0x8087D738
 	.sbss       start:0x8087EEC8 end:0x8087EED0
 	.sdata2     start:0x80880A38 end:0x80880A58
@@ -908,6 +909,7 @@ chr/ControlDraggingStart.cpp:
 	.text       start:0x801B2888 end:0x801B2EDC
 	.rodata     start:0x8073AC30 end:0x8073AD30
 	.data       start:0x80780678 end:0x80780818
+	.sbss       start:0x8087F0E8 end:0x8087F0F0
 	.sdata2     start:0x80882410 end:0x80882420
 
 chr/ControlDropDown.cpp:
@@ -921,12 +923,14 @@ chr/ControlGmkCoffinOpening.cpp:
 	.rodata     start:0x8073AD70 end:0x8073AEE0
 	.data       start:0x80780910 end:0x80780BA0
 	.sdata      start:0x8087DA08 end:0x8087DA10
+	.sbss       start:0x8087F0F0 end:0x8087F0F8
 	.sdata2     start:0x80882480 end:0x808824C0
 
 chr/ControlJumpAt.cpp:
 	.text       start:0x801B529C end:0x801B73F0
 	.rodata     start:0x8073AEE0 end:0x8073B190
 	.data       start:0x80780BA0 end:0x80780ED0
+	.sbss       start:0x8087F0F8 end:0x8087F100
 	.sdata2     start:0x808824C0 end:0x808824F0
 
 chr/ControlAttractHateCharge.cpp:
@@ -992,6 +996,7 @@ chr/ControlRide.cpp:
 	.rodata     start:0x8073B810 end:0x8073B8F8
 	.data       start:0x80781ED0 end:0x80782000
 	.bss        start:0x807C7C80 end:0x807C7C88
+	.sbss       start:0x8087F110 end:0x8087F118
 	.sdata2     start:0x80882838 end:0x80882848
 
 chr/ControlShoot.cpp:
@@ -1029,6 +1034,8 @@ chr/ControlWallUp.cpp:
 	.text       start:0x801C9F6C end:0x801CC0AC
 	.rodata     start:0x8073B9A8 end:0x8073BC20
 	.data       start:0x807822D0 end:0x807824D8
+	.bss        start:0x807C7C88 end:0x807C7CA0
+	.sbss       start:0x8087F118 end:0x8087F120
 	.sdata2     start:0x80882920 end:0x80882998
 
 game/CopyRobotTask.cpp:
@@ -1148,6 +1155,7 @@ atn/D2A_Message.cpp:
 	.rodata     start:0x8073E300 end:0x8073E380
 	.data       start:0x80782B68 end:0x80782BD0
 	.bss        start:0x807C7F68 end:0x807C7F80
+	.sdata      start:0x8087DAE8 end:0x8087DAF0
 	.sbss       start:0x8087F140 end:0x8087F148
 	.sdata2     start:0x80882C58 end:0x80882C78
 
@@ -1623,6 +1631,7 @@ game/Em101ElderZesya.cpp:
 	.rodata     start:0x80743CF0 end:0x80743F30
 	.data       start:0x80784678 end:0x807847D0
 	.bss        start:0x807C8328 end:0x807C8338
+	.sdata      start:0x8087DC28 end:0x8087DC30
 	.sdata2     start:0x808833E0 end:0x808834A0
 
 game/Em101ElderZesyaSecond.cpp:
@@ -2393,6 +2402,7 @@ gmk/Fireworks.cpp:
 	.text       start:0x8041CD24 end:0x8041DDE4
 	.rodata     start:0x80753168 end:0x807531E0
 	.data       start:0x8078DE50 end:0x8078DEF0
+	.bss        start:0x807C88F0 end:0x807C88F8
 	.sdata      start:0x8087DF90 end:0x8087DF98
 	.sdata2     start:0x80886558 end:0x80886570
 
