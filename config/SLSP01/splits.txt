@@ -450,6 +450,7 @@ atn/LayerShadow.cpp:
 atn/RenderSetting_unk.cpp:
 	.text       start:0x800B95C4 end:0x800BC468
 	.rodata     start:0x80732F00 end:0x807336A8
+	.sbss       start:0x8087EFA8 end:0x8087EFB0
 	.sdata2     start:0x80880FB8 end:0x80881088
 
 atn/RenderSystem_unk.cpp:
@@ -457,7 +458,7 @@ atn/RenderSystem_unk.cpp:
 	.rodata     start:0x807336A8 end:0x807337A8
 	.data       start:0x807791E0 end:0x807792C0
 	.sdata      start:0x8087D8F8 end:0x8087D918
-	.sbss       start:0x8087EFB8 end:0x8087EFC0
+	.sbss       start:0x8087EFB0 end:0x8087EFC0
 	.sdata2     start:0x80881088 end:0x808810D0
 
 atn/Scene.cpp:
@@ -1201,6 +1202,7 @@ atn/D2Anime_unk.cpp:
 	.ctors      start:0x8072D300 end:0x8072D304
 	.rodata     start:0x8073E628 end:0x8073E688
 	.bss        start:0x807C7F80 end:0x807C7F98
+	.sdata      start:0x8087DB08 end:0x8087DB20
 	.sbss       start:0x8087F150 end:0x8087F158
 	.sdata2     start:0x80882CD0 end:0x80882CD8
 
@@ -2031,7 +2033,7 @@ game/GameTask.cpp:
 	.data       start:0x8078A070 end:0x8078A4B8
 	.bss        start:0x807C8458 end:0x807C84F0
 	.sdata      start:0x8087DCD0 end:0x8087DCE0
-	.sbss       start:0x8087F438 end:0x8087F440
+	.sbss       start:0x8087F430 end:0x8087F440
 	.sdata2     start:0x80885708 end:0x808857F8
 
 game/GameOverTask.cpp:
