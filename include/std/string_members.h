@@ -10,7 +10,22 @@
 
 #include "std/string.h"
 
+extern "C" wchar_t* wmemcpy(wchar_t*, const wchar_t*, unsigned long);
+extern "C" wchar_t* wmemmove(wchar_t*, const wchar_t*, unsigned long);
+
 namespace std {
+
+// inferred: Tr::copy and Tr::move of MSL: memcpy/memmove for char, wmemcpy/wmemmove (counts) for wchar_t
+// (do_replace<wstring>, atn/Font_unk)
+inline void __str_copy_unk(char* d, const char* s, unsigned long n) { memcpy(d, s, n); }
+inline void __str_copy_unk(wchar_t* d, const wchar_t* s, unsigned long n) { wmemcpy(d, s, n); }
+inline void __str_move_unk(char* d, const char* s, unsigned long n) { memmove(d, s, n); }
+inline void __str_move_unk(wchar_t* d, const wchar_t* s, unsigned long n) { wmemmove(d, s, n); }
+// inferred: the inserted range of do_replace (a memmove of the range, counted in bytes for wchar_t)
+inline void __str_move_range_unk(char* d, const char* f, const char* l) { memmove(d, f, (l - f) * sizeof(char)); }
+inline void __str_move_range_unk(wchar_t* d, const wchar_t* f, const wchar_t* l) {
+    memmove(d, f, ((const char*)l - (const char*)f) / (int)sizeof(wchar_t) * sizeof(wchar_t));
+}
 
 // 0x80069BF4 (char). NONMATCHING (standalone compile, 40 differing lines of 85): the original
 // spills n to the highest stack slot and copies it before the second __min (as if passed to an
@@ -126,18 +141,18 @@ basic_string<T, Tr, A>& basic_string<T, Tr, A>::do_replace(size_type pos, size_t
     new_sz = n2 + (sz - rlen);
     size_type tail = sz - (pos + rlen);
     if (new_sz >= cap) {
-        cap = (cap + 15) & ~15;
+        cap = (cap + (16 / sizeof(T) - 1)) & ~(16 / sizeof(T) - 1);
         while (cap < new_sz + 1) {
-            cap = (cap * 2 + 15) & ~15;
+            cap = (cap * 2 + (16 / sizeof(T) - 1)) & ~(16 / sizeof(T) - 1);
         }
         T* new_data = __allocate(cap);
         if (pos != 0) {
-            memcpy(new_data, p, pos * sizeof(T));
+            __str_copy_unk(new_data, p, pos);
         }
         T* d = new_data + pos;
-        memmove(d, j1, (j2 - j1) * sizeof(T));
+        __str_move_range_unk(d, j1, j2);
         if (tail != 0) {
-            memcpy(d + n2, p + pos + rlen, tail * sizeof(T));
+            __str_copy_unk(d + n2, p + pos + rlen, tail);
         }
         __assign(new_data[new_sz], T());
         if (was_long) {
@@ -156,9 +171,9 @@ basic_string<T, Tr, A>& basic_string<T, Tr, A>::do_replace(size_type pos, size_t
             j1 = tmp.mFlags.mIsLong ? tmp.mLong.mData : tmp.mShort.mData;
         }
         if (tail != 0) {
-            memmove(p + pos + n2, p + pos + rlen, tail * sizeof(T));
+            __str_move_unk(p + pos + n2, p + pos + rlen, tail);
         }
-        memmove(p + pos, j1, n2 * sizeof(T));
+        __str_move_unk(p + pos, j1, n2);
         __assign(p[new_sz], T());
         if (!was_long) {
             mShortFlags.mSize = new_sz;
