@@ -1,14 +1,17 @@
 # Siguiente sesion
 
+**Preparada:** `claude/prompt-12h-bajas2.md` (decision del usuario del 2026-12-03: terminar las colas de <90 % sin hacer, 12 h secuencial sin agentes). Lanzar con: "Lee y ejecuta prompt-12h-bajas2.md".
+
+**Despues de bajas:** `decisiones-20261203` (aplicada la puesta a cero de Em202ForestSpider: 16511 -> 16513; medicion de compiladores en `docs/decisiones-20261203.md`).
+
 **Ultimo lote:** `bajas-20261202` (2026-12-02 05:09 - 12:05, cortado por el limite semanal de la API; cierre el 2026-12-03 02:09 - ~03:00), hasta 4 agentes, 21 colas, mergeado en la main de la decomp. Notas: `docs/bajas-20261202.md` (tabla de colas, mejoras parciales una por una, bajadas aceptadas, "Fuera y por que", decisiones pendientes) y `docs/bajas-20261202-q*.md` por cola (parches de forma en `docs/bajas-20261202-q*.patch`). Candidatas rehechas: `claude/bajas-candidatas-20261203.md` (proyecto). Para el port: `claude/port-bajas-20261203.md`; rama del port `sync-decomp14-20261203` (7ee229e5; build de 64 bits, ctest 16/16, 0 differ, views 0; sin probar en ejecucion; sin merge a la main del port): `claude/ports-sync14-notas.md`.
 
-Cifras: **16511 / 18113** funciones (+41), codigo 67,85 %, datos 77,04 %, 758 unidades, lost 0; <90 % 243, <50 % 70 (99-100 501, 95-99 646, 90-95 212, 50-90 173); avisos 380, labelcheck 11, rep100 6.
+Cifras (tras decisiones-20261203): **16513 / 18113** funciones, codigo 67,85 %, datos 77,04 %, 758 unidades, lost 0; <90 % 243, <50 % 70 (99-100 501, 95-99 646, 90-95 212, 50-90 173); avisos 380, labelcheck 11, rep100 6.
 
 ## Decisiones pendientes para el usuario
 
-1. Compilador por unidad: atn/SinusCurve entera al 100 % con MWCC Wii/1.5-1.7 (parche `docs/bajas-20261202-qA1-sinus.patch`, toca configure.py).
-2. Regla 2: `center = lbl_807C7030;` en Em202ForestSpider fn_80278218 (+2 al 100 %, `docs/bajas-20261202-qK2.patch`).
-3. Regla 2: cuatro `ColorToU8_unk` descartados en DropItem vf14 (84,6 -> 92,46, `docs/bajas-20261202-qK1.patch`).
+1. Compilador: todo el juego con Wii/1.5 pierde 68 y gana 17 (ninguna version explica el original entero; ver `docs/decisiones-20261203.md`). Opcion intermedia: Wii/1.5 solo en atn/SinusCurve (+12) y game/Em206CocoonMp (+2), que no pierden nada; toca configure.py (parche `docs/bajas-20261202-qA1-sinus.patch`).
+2. DropItem vf14: no se sube (codigo muerto que no cierra); buscar la inline real (el mismo patron en Lemon fn_80416268).
 
 ## Que atacar
 
