@@ -76,8 +76,15 @@ static const NewCampHintCategory_unk sCategories[7] = {
 };
 // inferred: target values of mOpen (0.0f and 1.0f). They are in .sdata, where MWCC does not put a
 // variable initialized to zero (it goes to .sbss), so they stay in the automatic split.
-extern "C" float lbl_8087E480;
-extern "C" float lbl_8087E484;
+// inferred: targets of the opening rate (closed/open; .sdata of this unit, 0x8087E480).
+// explicit_zero_data (rule 2 exception): the zero is in .sdata in the original.
+extern "C" {
+#pragma push
+#pragma explicit_zero_data on
+float lbl_8087E480 = 0.0f;
+#pragma pop
+float lbl_8087E484 = 1.0f;
+}
 
 inline NewCampPartsPoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* name) {
     return layout->fn_801F4E8C(fn_800DC6B4(name));

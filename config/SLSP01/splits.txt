@@ -763,7 +763,7 @@ game/CharaTask.cpp:
 	.rodata     start:0x80737390 end:0x807380A0
 	.data       start:0x8077A720 end:0x8077C948
 	.bss        start:0x807C7B10 end:0x807C7B48
-	.sdata      start:0x8087D9D0 end:0x8087D9E0
+	.sdata      start:0x8087D9D0 end:0x8087D9F8
 	.sbss       start:0x8087F088 end:0x8087F090
 	.sdata2     start:0x80881960 end:0x80881B78
 
@@ -1802,7 +1802,7 @@ game/Em303KrakenFootMp.cpp:
 game/Em305Vampire.cpp:
 	.text       start:0x802E8580 end:0x802EC670
 	.rodata     start:0x80747F58 end:0x80748238
-	.data       start:0x807873E8 end:0x80787548
+	.data       start:0x807873E8 end:0x80787568
 	.sdata2     start:0x808847A8 end:0x80884810
 
 game/Em305VampireMp.cpp:
@@ -2186,7 +2186,7 @@ gmk/FragileObject.cpp:
 	.rodata     start:0x80752138 end:0x807522E0
 	.data       start:0x8078CB98 end:0x8078CC30
 	.bss        start:0x807C8730 end:0x807C8740
-	.sdata      start:0x8087DF38 end:0x8087DF40
+	.sdata      start:0x8087DF38 end:0x8087DF50
 	.sdata2     start:0x80885FB0 end:0x80885FF0
 
 gmk/AutomaticDoor.cpp:
@@ -3100,6 +3100,7 @@ game/NewCampPartsHint.cpp:
 	.text       start:0x80514720 end:0x805169F8
 	.rodata     start:0x8075B580 end:0x8075B988
 	.data       start:0x807933C8 end:0x80793450
+	.sdata      start:0x8087E480 end:0x8087E488
 	.sdata2     start:0x8088783C end:0x808878B0
 
 game/NewCampPartsItem.cpp:
