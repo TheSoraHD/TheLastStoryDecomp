@@ -1094,6 +1094,7 @@ game/CrowdSimulation.cpp:
 	.rodata     start:0x8073CD20 end:0x8073CD58
 	.data       start:0x80782A18 end:0x80782A50
 	.sdata      start:0x8087DAA8 end:0x8087DAB0
+	.sbss       start:0x8087F130 end:0x8087F138
 	.sdata2     start:0x80882BC0 end:0x80882BE0
 
 atn/D2A_Common.cpp:
@@ -2133,6 +2134,7 @@ game/GameSoundControl.cpp:
 	.text       start:0x803CD9A8 end:0x803CE4B0
 	.rodata     start:0x80750530 end:0x80750548
 	.data       start:0x8078BCD8 end:0x8078BE08
+	.sbss       start:0x8087F480 end:0x8087F488
 	.sdata2     start:0x80885D48 end:0x80885D58
 
 game/GameTimer.cpp:
@@ -2654,6 +2656,7 @@ game/LibraryTask.cpp:
 	.rodata     start:0x807552E0 end:0x80755608
 	.data       start:0x8078FAB0 end:0x8078FB50
 	.sdata      start:0x8087E030 end:0x8087E050
+	.sbss       start:0x8087F508 end:0x8087F510
 	.sdata2     start:0x80886E88 end:0x80886EC0
 
 atn/LoadManager_unk.cpp:
