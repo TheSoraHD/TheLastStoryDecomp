@@ -1987,42 +1987,44 @@ void EnemyQuarkStand::fn_8034FB50() {
 }
 
 // inferred: starts attack 1 (state 9, motion 0x15C)
-// NONMATCHING: 98.62% - stack slots of the target copy and of the temporaries of AimAt_unk; ~8 forms
+// inferred: the dash is aimed through StandSetJump_unk with the target copied first (as SetJump_unk of
+// game/EnemyQuarkSecond.cpp)
 void EnemyQuarkStand::fn_80350070() {
     fn_8034F384();
     fn_8016E970(3);
     m58C = 9;
     m590 = lbl_8087F048->fn_800F8548();
     QuarkPlayMotion_unk(&mMotion, 0x15C, 0, 0, 1.0f);
-    AimAt_unk();
+    atn::Vector3 target = m14B0->mPos;
+    StandSetJump_unk(this, target);
     if (lbl_8087F498 != 0 && rand() % 2 == 0) {
         lbl_8087F498->fn_803EA77C(this, 0, 0, 1.0f, 10.0f);
     }
 }
 
 // inferred: starts attack 2 (state 10, motion 0x156)
-// NONMATCHING: same stack slots as fn_80350070
 void EnemyQuarkStand::fn_80350464() {
     fn_8034F384();
     fn_8016E970(3);
     m58C = 10;
     m590 = lbl_8087F048->fn_800F8548();
     QuarkPlayMotion_unk(&mMotion, 0x156, 0, 0, 1.0f);
-    AimAt_unk();
+    atn::Vector3 target = m14B0->mPos;
+    StandSetJump_unk(this, target);
     if (lbl_8087F498 != 0) {
         lbl_8087F498->fn_803EA77C(this, 0, 0, 1.0f, 10.0f);
     }
 }
 
 // inferred: starts attack 3 (state 11, motion 0x142)
-// NONMATCHING: same stack slots as fn_80350070
 void EnemyQuarkStand::fn_8035083C() {
     fn_8034F384();
     fn_8016E970(3);
     m58C = 11;
     m590 = lbl_8087F048->fn_800F8548();
     QuarkPlayMotion_unk(&mMotion, 0x142, 0, 0, 1.0f);
-    AimAt_unk();
+    atn::Vector3 target = m14B0->mPos;
+    StandSetJump_unk(this, target);
 }
 
 // inferred: state 12 (motion 0x14A): Quark grabs the character stuck by the sword; the side of the jump
