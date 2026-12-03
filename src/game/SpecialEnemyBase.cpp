@@ -344,7 +344,7 @@ int SpecialEnemyBase::fn_805A4A54(const SpecialAim_unk* aim) {
                                         aim->mNode[2][3] + aim->mOffset.z),
                            aim->mRadius);
         atn::Sphere sphere = target;
-        float dist = PSVECMag(&(target.mCenter - field->mCamera.mCamera.mPos));
+        float dist = (target.mCenter - field->mCamera.mCamera.mPos).Length_unk();
         atn::Vector3 lo(-sphere.mRadius, -sphere.mRadius, 0.0f);
         atn::Vector3 hi(sphere.mRadius, sphere.mRadius, 0.0f);
         Mtx m;
