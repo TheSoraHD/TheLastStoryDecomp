@@ -611,8 +611,7 @@ public:
 
     // inferred: insertion of one element (weak copy 0x800C507C, 8-byte elements of atn/Shader_unk);
     // the out-of-line helper takes a flag by reference.
-    // NONMATCHING (0x800C507C, 66%): the original lays out the length check of the slow path before
-    // the in-place path, and its copy loops differ.
+    // NONMATCHING (0x800C507C 98.0%, 0x8058A3AC 99.3%): registers of the capacity and of the new storage
     T* insert(T* pos, const T& x) {
         bool flag = false;
         return __insert_one_unk(pos, x, flag);
@@ -866,6 +865,23 @@ void vector<T>::__insert_realloc_unk(size_type n, const T& x) {
     __swap_out_unk(buf);
 }
 
+// inferred: __copy_backward/__copy of MSL for the generic elements of insert (the in-place path and the two
+// copies of the reallocation; the copies of the reallocation are unrolled through them, 0x800C507C)
+template <class T>
+inline T* __vec_copy_backward_unk(T* first, T* last, T* result) {
+    while (last > first) {
+        *--result = *--last;
+    }
+    return result;
+}
+template <class T>
+inline T* __vec_copy_unk(T* first, T* last, T* result) {
+    for (; first < last; ++first, ++result) {
+        *result = *first;
+    }
+    return result;
+}
+
 template <class T>
 T* vector<T>::__insert_one_unk(T* pos, const T& x, const bool& flag) {
     // inferred: pointer, int and float elements move with memmove (the __copy/__copy_backward of MSL for POD
@@ -910,47 +926,32 @@ T* vector<T>::__insert_one_unk(T* pos, const T& x, const bool& flag) {
         }
         return pos;
     }
-    if (this->mSize < this->mCap) {
+    if (this->mSize < this->mCap || __expand_by_unk(1)) {
         T* last = this->mData + this->mSize;
         const T* px = &x;
         if (pos <= px && px < last) {
             px++;
         }
         this->mSize++;
-        T* dst = last + 1;
-        while (last > pos) {
-            *--dst = *--last;
-        }
+        __vec_copy_backward_unk(pos, last, last + 1);
         *pos = *px;
-        return pos;
-    }
-    if (max_size() - this->mCap < 1) {
-        __msl_error("vector length error");
-    }
-    __recommend_unk(1);
-    T* old = this->mData;
-    size_type idx = pos - old;
-    size_type cap = __grow_cap_unk(1);
-    T* p = __vec_alloc_sel_unk<T>::alloc(cap);
-    this->mData = p;
-    this->mCap = cap;
-    p[idx] = x;
-    if (old != 0) {
-        T* src = old;
-        T* end = old + idx;
-        T* dst = this->mData;
-        while (src < end) {
-            *dst++ = *src++;
+    } else {
+        T* old = this->mData;
+        size_type idx = pos - old;
+        size_type cap = __grow_cap_unk(1);
+        T* p = __vec_alloc_sel_unk<T>::alloc(cap);
+        this->mData = p;
+        this->mCap = cap;
+        p[idx] = x;
+        if (old != 0) {
+            T* dst = __vec_copy_unk(old, old + idx, this->mData);
+            __vec_copy_unk(old + idx, old + this->mSize, dst + 1);
+            ::operator delete(old);
         }
-        dst++;
-        end = old + this->mSize;
-        while (src < end) {
-            *dst++ = *src++;
-        }
-        ::operator delete(old);
+        this->mSize++;
+        pos = this->mData + idx;
     }
-    this->mSize++;
-    return this->mData + idx;
+    return pos;
 }
 
 template <class T>
