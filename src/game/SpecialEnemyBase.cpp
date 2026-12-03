@@ -97,9 +97,9 @@ extern "C" int fn_803ABE54(const atn::Vector3* from, const atn::Vector3* to, flo
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 
 // inferred: reference to a flag of the data files ("G" = global flag, else event flag); names invented
+// inferred: half size of the mark (passed to GameUI::fn_803E3050) and its screen center
 struct SpecialRect_unk {
-    float mHeight;
-    float mWidth;
+    atn::Vector2_unk mSize;
     float mX;
     float mY;
 };
@@ -318,8 +318,16 @@ void SpecialEnemyBase::fn_805A4A1C(SpecialFlag_unk* flag, int value) {
     }
 }
 
-// NONMATCHING: 66.3% - approximation of the aim test (camera ray against the target, screen rectangle)
-int SpecialEnemyBase::fn_805A4A54(SpecialAim_unk* aim) {
+// inferred: screen position of `pos` (as in game/Em206EggMonster.cpp; name invented)
+inline atn::Vector3 ToScreen_unk(const atn::Vector3& pos) {
+    atn::Vector3 r = atn::RenderManager::instance_->GetScreenPosition(pos);
+    return r;
+}
+
+// inferred: aim of the crossbow at the enemy (same test as Em206EggMonster::fn_802C5F5C): marks it on the
+// HUD; 1 when the camera ray hits it
+// NONMATCHING: written from the asm
+int SpecialEnemyBase::fn_805A4A54(const SpecialAim_unk* aim) {
     if (aim->mNode == 0 || aim->mRadius <= 0.0f || aim->mEnabled == 0) {
         return 0;
     }
@@ -327,15 +335,18 @@ int SpecialEnemyBase::fn_805A4A54(SpecialAim_unk* aim) {
     int mode = field->mCamera.m7FC;
     if (mode == 3 || mode == 1 || mode == 4) {
         atn::Vector3 eye = field->mCamera.mCamera.mPos;
-        atn::Vector3 ray = field->mCamera.mCamera.mTarget - eye;
-        ray.Normalize_unk();
-        ray = eye + ray * 800.0f;
-        atn::Vector3 center(aim->mNode[0][3] + aim->mOffset.x, aim->mNode[1][3] + aim->mOffset.y,
-                            aim->mNode[2][3] + aim->mOffset.z);
-        float radius = aim->mRadius;
-        float dist = (center - eye).Length_unk();
-        atn::Vector3 lo(-radius, -radius, 0.0f);
-        atn::Vector3 hi(radius, radius, 0.0f);
+        atn::Vector3 ray = field->mCamera.mCamera.mTarget;
+        ray -= eye;
+        PSVECNormalize(&ray, &ray);
+        ray *= 800.0f;
+        ray += eye;
+        atn::Sphere target(atn::Vector3(aim->mNode[0][3] + aim->mOffset.x, aim->mNode[1][3] + aim->mOffset.y,
+                                        aim->mNode[2][3] + aim->mOffset.z),
+                           aim->mRadius);
+        atn::Sphere sphere = target;
+        float dist = PSVECMag(&(target.mCenter - field->mCamera.mCamera.mPos));
+        atn::Vector3 lo(-sphere.mRadius, -sphere.mRadius, 0.0f);
+        atn::Vector3 hi(sphere.mRadius, sphere.mRadius, 0.0f);
         Mtx m;
         __MtxCopy(m, field->mCamera.mCamera.mInvView.m);
         m[0][3] = 0.0f;
@@ -343,25 +354,26 @@ int SpecialEnemyBase::fn_805A4A54(SpecialAim_unk* aim) {
         m[2][3] = 0.0f;
         PSMTXMultVec(m, &lo, &lo);
         PSMTXMultVec(m, &hi, &hi);
-        atn::Vector3 posLo = center + lo;
-        atn::Vector3 screenLo = atn::RenderManager::instance_->GetScreenPosition(posLo);
-        atn::Vector3 posHi = center + hi;
-        atn::Vector3 screenHi = atn::RenderManager::instance_->GetScreenPosition(posHi);
-        SpecialRect_unk rect;
-        rect.mHeight = 0.5f * atn::Abs_unk(screenLo.y - screenHi.y) + 12.0f;
-        rect.mWidth = 0.5f * atn::Abs_unk(screenLo.x - screenHi.x) + 12.0f;
-        rect.mX = 0.5f * (screenLo.x + screenHi.x);
-        rect.mY = 0.5f * (screenLo.y + screenHi.y);
-        if (fn_80051B70(&eye, &center) != 0 && fn_803ABE54(&eye, &center, radius) != 0) {
-            atn::Vector3 a = center + lo;
-            atn::Vector3 b = center + hi;
-            lbl_8087F490->fn_803E6ADC(a, b);
+        atn::Vector3 a = sphere.mCenter + lo;
+        a = ToScreen_unk(a);
+        atn::Vector3 b = sphere.mCenter + hi;
+        b = ToScreen_unk(b);
+        atn::Vector2_unk size;
+        float cx;
+        float cy;
+        cy = 0.5f * (a.y + b.y);
+        cx = 0.5f * (a.x + b.x);
+        size.y = 0.5f * atn::Abs_unk(a.y - b.y);
+        size.x = 0.5f * atn::Abs_unk(a.x - b.x);
+        size.x += 12.0f;
+        size.y += 12.0f;
+        if (fn_80051B70(&eye, &target.mCenter) != 0 && fn_803ABE54(&eye, &target.mCenter, target.mRadius) != 0) {
+            lbl_8087F490->fn_803E6ADC(sphere.mCenter + lo, sphere.mCenter + hi);
             fn_800C31F4(sSound, 0, -1, 1.0f);
             return 1;
         }
-        if (dist < 800.0f && fn_803ABE54(&eye, &center, radius) != 0) {
-            lbl_8087F490->fn_803E3050(center, atn::Vector3(rect.mX, rect.mY, screenLo.z),
-                                      atn::Vector2_unk(rect.mHeight, rect.mWidth), dist);
+        if (dist < 800.0f && fn_803ABE54(&eye, &target.mCenter, target.mRadius) != 0) {
+            lbl_8087F490->fn_803E3050(sphere.mCenter, atn::Vector3(cx, cy, a.z), size, dist);
         }
     }
     return 0;
