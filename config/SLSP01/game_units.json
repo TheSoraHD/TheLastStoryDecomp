@@ -2743,6 +2743,14 @@
   "matching": false
  },
  {
+  "name": "MP/MpRewardTable_unk.cpp",
+  "classes": [
+   "MpRewardTable_unk",
+   "MpLevelTable_unk"
+  ],
+  "matching": false
+ },
+ {
   "name": "game/MapPartsModel.cpp",
   "classes": [
    "MapPartsModel"
