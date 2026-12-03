@@ -1,6 +1,7 @@
 #include "revolution/os.h"
-#include "revolution/ipc.h"
-#include "revolution/sc.h"
+#include "revolution/ipc/ipcclt.h"
+u32 SCCheckStatus(void);
+u32 SCGetCounterBias(void);
 
 extern BOOL __OSInIPL;
 
