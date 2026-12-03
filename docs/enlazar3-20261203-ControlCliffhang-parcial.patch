@@ -1,0 +1,14 @@
+diff --git a/src/chr/ControlCliffhang.cpp b/src/chr/ControlCliffhang.cpp
+index 9cc01ed..5e28370 100644
+--- a/src/chr/ControlCliffhang.cpp
++++ b/src/chr/ControlCliffhang.cpp
+@@ -116,7 +116,8 @@ int ControlCliffhang::vf0C() {
+                 float length = motion->fn_80097D7C(0) - 1.0f;
+                 if (length > 0.0f) {
+                     float dt = lbl_8087EFA8->m3A4;
+-                    float step = motion->mTracks[0].m0C * dt / length;
++                    float frameSpeed = motion->mTracks[0].m0C;
++                    float step = frameSpeed * dt / length;
+                     if (m70 != 0) {
+                         m74 += speed * step;
+                     } else {
