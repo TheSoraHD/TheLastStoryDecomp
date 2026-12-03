@@ -57,7 +57,8 @@ void basic_string<T, Tr, A>::reserve(size_type res_arg) {
     if (res_arg < sz) {
         res_arg = sz;
     }
-    res_arg = (res_arg + 1 <= __min_cap) ? (size_type)__min_cap : (res_arg + 16) & ~15;
+    // inferred: rounded to 16 bytes (8 elements for wchar_t, reserve<wstring> 0x800DBF68)
+    res_arg = (res_arg + 1 <= __min_cap) ? (size_type)__min_cap : (res_arg + 16 / sizeof(T)) & ~(16 / sizeof(T) - 1);
     if (res_arg != cap) {
         T* new_data;
         T* p;
@@ -78,8 +79,12 @@ void basic_string<T, Tr, A>::reserve(size_type res_arg) {
             now_long = true;
             p = was_long ? mLong.mData : mShort.mData;
         }
-        memmove(new_data, p, sz * sizeof(T));
-        new_data[sz] = 0;
+        // inferred: the count is taken back from the range (a pointer difference: divided by sizeof(T) and
+        // multiplied again for wchar_t, reserve<wstring> 0x800DBF68)
+        T* e = p + sz;
+        size_type n = e - p;
+        memmove(new_data, p, n * sizeof(T));
+        new_data[n] = 0;
         if (was_long) {
             ::operator delete(p);
         }
