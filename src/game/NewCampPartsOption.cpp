@@ -62,8 +62,6 @@ inline atn::D2A_Task* GetD2A_unk(atn::D3Anime* anime) {
 inline NewCampOptionInst_unk* GetInst_unk(atn::D3AnimeInstance* anime) {
     return anime->GetTask();
 }
-// inferred: rectangle of a pane of an instance (D2A_TaskInstanceBase<32, 8>::GetRect_unk)
-extern "C" NewCampPartsPoint_unk fn_801F7068(atn::Task* task, const char* name);
 
 // inferred: functions of NewCampPartsBase (0x8050F93C-0x80512024) still called by their automatic names
 extern "C" void fn_805113E8(atn::D3Anime* anime, int a, int b, float c, float d);
@@ -620,7 +618,7 @@ void NewCampPartsOption::vf14() {
             case 8:
             case 9:
                 sprintf(name, "cursor_point");
-                pos = fn_801F7068(GetInst_unk(item->mAnime), name);
+                pos = GetInst_unk(item->mAnime)->GetRect_unk(name);
                 if (item->mEnabled == 0 || item->mShow == 0) {
                     fn_805119C8(GetInst_unk(item->mAnime), "dummy", &m50[3], pos, 0);
                 } else {

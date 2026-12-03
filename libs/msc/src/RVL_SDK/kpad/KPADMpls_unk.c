@@ -166,7 +166,7 @@ void fn_80658DF0(KPADChannel chan)
     }
 }
 
-// inferred: requests a zero-drift reset (inlined)
+// inferred: requests a zero-drift reset (inlined; KMPLSStartCalibration of KMPLS.c: also resets the history)
 static void set_reset_req(KPADChannel chan)
 {
     KPADMplsChan_unk* c = &kp_mpls_work_unk->ch[chan];
@@ -174,6 +174,7 @@ static void set_reset_req(KPADChannel chan)
         return;
     c->resetReq = TRUE;
     c->m0C4 = 0.03f;
+    reset_hist(chan);
 }
 
 BOOL fn_80658F30(void)
@@ -189,55 +190,45 @@ void fn_8065B320(KPADMPDir* out, const Vec* a, const Vec* b);
 void fn_8065B630(KPADMPDir* a, KPADMPDir* b, KPADMPDir* out);
 void fn_8065B7F0(KPADMPDir* a, KPADMPDir* b, KPADMPDir* out, f32 t);
 
-// inferred: same as calc_dpd2pos_scale of KPAD.c
-static inline f32 calc_dpd2pos_scale(const Vec2* center)
-{
-    f32 scale;
-    f32 sx, sy;
-    sx = 1.0f;
-    sy = 0.75f;
-
-    scale = sqrt(sx * sx + sy * sy);
-
-    if (center->x < 0.0f)
-    {
-        sx += center->x;
-    }
-    else
-    {
-        sx -= center->x;
-    }
-
-    if (center->y < 0.0f)
-    {
-        sy += center->y;
-    }
-    else
-    {
-        sy -= center->y;
-    }
-
-    return scale / ((sx < sy) ? sx : sy);
-}
-
 // inferred: dpd2pos scale with the sensor bar height of the channel
-// NONMATCHING: 76% - the original does not fold center.x (0.0f kept in f31 across the sqrt call)
+// inferred: shape of dpd_revise_scale of KMPLS.c (robojumper/sdk_2009-12-11)
 __declspec(noinline) void fn_80658F50(KPADChannel chan)
 {
-    Vec2 center;
+    f32 zero, sensorHeight, c, d, e, f;
 
-    center.x = 0.0f;
+    zero = 0.0f;
+
     if (kp_mpls_work_unk == NULL)
         return;
+
     if (kp_mpls_work_unk->ch[chan].sensorBarAuto)
-    {
-        center.y = WPADGetSensorBarPosition() == WPAD_SENSOR_BAR_TOP ? -0.2f : 0.2f;
-    }
+        if (WPADGetSensorBarPosition() == WPAD_SENSOR_BAR_TOP)
+            sensorHeight = -0.2f;
+        else
+            sensorHeight = 0.2f;
     else
-    {
-        center.y = -kp_mpls_work_unk->ch[chan].sensorHeight;
-    }
-    kp_mpls_work_unk->ch[chan].dpd2posScale = calc_dpd2pos_scale(&center);
+        sensorHeight = -kp_mpls_work_unk->ch[chan].sensorHeight;
+
+    e = 1.0f;
+    f = 0.75f;
+    c = (f32)sqrt(e * e + f * f);
+
+    if (zero < 0.0f)
+        e += zero;
+    else
+        e -= zero;
+
+    if (sensorHeight < 0.0f)
+        f += sensorHeight;
+    else
+        f -= sensorHeight;
+
+    if (e < f)
+        d = e;
+    else
+        d = f;
+
+    kp_mpls_work_unk->ch[chan].dpd2posScale = c / d;
 }
 
 // inferred: pulls the axis `v` towards `base` when it moved away from it since `prev`; returns the correction
@@ -335,7 +326,7 @@ f32 fn_80659220(KPADChannel chan, KPADMPDir* dir, Vec* acc)
 
 // inferred: turns the attitude towards the one given by the pointer (DPD) position and horizon; returns the
 // largest change of an axis
-// NONMATCHING: 96% - 0x10 bytes more of stack (MWCC keeps a temporary for the copies of the Z axis)
+// inferred: shape of revise_dir_dpd of KMPLS.c (robojumper/sdk_2009-12-11)
 f32 fn_806594D0(KPADChannel chan, KPADMPDir* dir, KPADStatus* sp)
 {
     KPADMplsChan_unk* c = &kp_mpls_work_unk->ch[chan];
@@ -346,7 +337,6 @@ f32 fn_806594D0(KPADChannel chan, KPADMPDir* dir, KPADStatus* sp)
     Vec v;
     f32 k = 0.383864f;
     f32 len;
-    f32 lx, ly, lz;
 
     if (kp_mpls_work_unk == NULL)
         return 0.0f;
@@ -366,15 +356,12 @@ f32 fn_806594D0(KPADChannel chan, KPADMPDir* dir, KPADStatus* sp)
         m1.Y.x = -sp->horizon.y;
         m1.Y.y = sp->horizon.x;
         m1.Y.z = 0.0f;
-        m1.Z = fn_unk_identity_dir.Z;
-        v = fn_unk_identity_dir.Z;
-        w = fn_unk_identity_dir.Z;
+        w = v = m1.Z = fn_unk_identity_dir.Z;
         v.x = -k * sp->pos.x;
         fn_8065AF20(&v);
         fn_8065B320(&rot, &w, &v);
         fn_8065B630(&rot, &m1, &m2);
-        v = m2.Z;
-        w = m2.Z;
+        w = v = m2.Z;
         len = sqrt(dir->Z.x * dir->Z.x + dir->Z.z * dir->Z.z);
         v.x *= len;
         v.z *= len;
@@ -386,66 +373,74 @@ f32 fn_806594D0(KPADChannel chan, KPADMPDir* dir, KPADStatus* sp)
         m2.X.x -= dir->X.x;
         m2.X.y -= dir->X.y;
         m2.X.z -= dir->X.z;
-        lx = m2.X.x = m2.X.x * m2.X.x + m2.X.y * m2.X.y + m2.X.z * m2.X.z;
+        m2.X.x = m2.X.x * m2.X.x + m2.X.y * m2.X.y + m2.X.z * m2.X.z;
         m2.Y.x -= dir->Y.x;
         m2.Y.y -= dir->Y.y;
         m2.Y.z -= dir->Y.z;
-        ly = m2.Y.x = m2.Y.x * m2.Y.x + m2.Y.y * m2.Y.y + m2.Y.z * m2.Y.z;
+        m2.Y.x = m2.Y.x * m2.Y.x + m2.Y.y * m2.Y.y + m2.Y.z * m2.Y.z;
         m2.Z.x -= dir->Z.x;
         m2.Z.y -= dir->Z.y;
         m2.Z.z -= dir->Z.z;
-        lz = m2.Z.x = m2.Z.x * m2.Z.x + m2.Z.y * m2.Z.y + m2.Z.z * m2.Z.z;
-        if (lx > ly)
+        m2.Z.x = m2.Z.x * m2.Z.x + m2.Z.y * m2.Z.y + m2.Z.z * m2.Z.z;
+        if (m2.X.x > m2.Y.x)
         {
-            if (lx > lz)
-                return sqrt(lx);
-            return sqrt(lz);
+            if (m2.X.x > m2.Z.x)
+                return sqrt(m2.X.x);
+            return sqrt(m2.Z.x);
         }
-        if (ly > lz)
-            return sqrt(ly);
-        return sqrt(lz);
+        if (m2.Y.x > m2.Z.x)
+            return sqrt(m2.Y.x);
+        return sqrt(m2.Z.x);
     }
     return 0.0f;
 }
 
 // inferred: turns the attitude by the angular speed of this sample (small-angle rotations about X, Y and Z)
-// NONMATCHING: 78% - same formulas; the original computes both X and Y rotations before updating Z and keeps
-// the intermediate X/Y values in registers (statement order not found)
+// inferred: shape of calc_mpls_dir of KMPLS.c (robojumper/sdk_2009-12-11)
 void fn_80659860(KPADMplsChan_unk* c)
 {
-    KPADMPDir d;
-    f32 a;
-    f32 t;
-    f32 r;
+    KPADMPDir d = c->status.dir;
+    f32 a, b;
 
-    d = c->status.dir;
-    a = c->m0A8 * c->status.mpls.x;
-    t = c->degInterval * a;
-    r = (1.0f + 0.0001f * (t * t)) * (c->m0B4 * a);
-    c->status.dir.Y.x += r * d.Z.x;
-    c->status.dir.Y.y += r * d.Z.y;
-    c->status.dir.Y.z += r * d.Z.z;
-    c->status.dir.Z.x -= r * d.Y.x;
-    c->status.dir.Z.y -= r * d.Y.y;
-    c->status.dir.Z.z -= r * d.Y.z;
-    a = c->m0A8 * c->status.mpls.y;
-    t = c->degInterval * a;
-    r = (1.0f + 0.0001f * (t * t)) * (c->m0B4 * a);
-    c->status.dir.Z.x += r * d.X.x;
-    c->status.dir.Z.y += r * d.X.y;
-    c->status.dir.Z.z += r * d.X.z;
-    c->status.dir.X.x -= r * d.Z.x;
-    c->status.dir.X.y -= r * d.Z.y;
-    c->status.dir.X.z -= r * d.Z.z;
-    a = c->m0A8 * c->status.mpls.z;
-    t = c->degInterval * a;
-    r = (1.0f + 0.0001f * (t * t)) * (c->m0B4 * a);
-    c->status.dir.X.x += r * d.Y.x;
-    c->status.dir.X.y += r * d.Y.y;
-    c->status.dir.X.z += r * d.Y.z;
-    c->status.dir.Y.x -= r * d.X.x;
-    c->status.dir.Y.y -= r * d.X.y;
-    c->status.dir.Y.z -= r * d.X.z;
+    b = c->m0A8 * c->status.mpls.x;
+    a = c->degInterval * b;
+    a = 1.0f + a * a * 0.0001f;
+    a *= c->m0B4 * b;
+
+    c->status.dir.Y.x += a * d.Z.x;
+    c->status.dir.Y.y += a * d.Z.y;
+    c->status.dir.Y.z += a * d.Z.z;
+
+    c->status.dir.Z.x -= a * d.Y.x;
+    c->status.dir.Z.y -= a * d.Y.y;
+    c->status.dir.Z.z -= a * d.Y.z;
+
+    b = c->m0A8 * c->status.mpls.y;
+    a = c->degInterval * b;
+    a = 1.0f + a * a * 0.0001f;
+    a *= c->m0B4 * b;
+
+    c->status.dir.Z.x += a * d.X.x;
+    c->status.dir.Z.y += a * d.X.y;
+    c->status.dir.Z.z += a * d.X.z;
+
+    c->status.dir.X.x -= a * d.Z.x;
+    c->status.dir.X.y -= a * d.Z.y;
+    c->status.dir.X.z -= a * d.Z.z;
+
+    b = c->m0A8 * c->status.mpls.z;
+    a = c->degInterval * b;
+    a = 1.0f + a * a * 0.0001f;
+    a *= c->m0B4 * b;
+
+    c->status.dir.X.x += a * d.Y.x;
+    c->status.dir.X.y += a * d.Y.y;
+    c->status.dir.X.z += a * d.Y.z;
+
+    c->status.dir.Y.x -= a * d.X.x;
+    c->status.dir.Y.y -= a * d.X.y;
+    c->status.dir.Y.z -= a * d.X.z;
+
     fn_8065AFB0(&c->status.dir, 2.999f);
 }
 
@@ -557,7 +552,8 @@ s32 fn_80659D00(KPADMplsChan_unk* c, KPADUnifiedWpadStatus* uwp)
 // inferred: integrates the Motion Plus samples of this read (zero-drift detection with a history of the
 // last samples of each axis)
 // NONMATCHING: 96.4% - (1) the original computes the end index of the history loop before the start index
-// (subf before subi); (2) the status passed by value to the callback is copied member by member (Vec, Vec,
+// (subf before subi; the loop of read_mpls of KMPLS.c, robojumper/sdk_2009-12-11, gives 97.4: registers);
+// (2) the status passed by value to the callback is copied member by member (Vec, Vec,
 // KPADMPDir) in the original, as one block here (a member-wise local copy changes the register allocation)
 void fn_80659DF0(KPADChannel chan, s32 idx, s32 count)
 {
@@ -859,7 +855,7 @@ void fn_80659DF0(KPADChannel chan, s32 idx, s32 count)
 }
 
 // inferred: counts per degree of each axis from the WPAD calibration (high and low speed)
-// NONMATCHING: 97% - the original keeps the 0.0f of the checks in f4 for the final m0EC = 0.0f
+// inferred: set_calibration_data of KMPLS.c (robojumper/sdk_2009-12-11)
 void fn_8065A8B0(KPADChannel chan)
 {
     KPADMplsChan_unk* c = &kp_mpls_work_unk->ch[chan];
@@ -888,7 +884,6 @@ void fn_8065A8B0(KPADChannel chan)
     c->countScale[1][2] = k / c->calib[1].rollScale;
     c->ctrlResult = 1;
     set_reset_req(chan);
-    reset_hist(chan);
 }
 
 void fn_8065AA50(KPADChannel chan, KPADUnifiedWpadStatus* uniRingBuf, KPADUnifiedWpadStatus* exRingBuf, u32 exBufLen)
@@ -936,7 +931,8 @@ static f32 revise_dir(KPADChannel chan)
 }
 
 // inferred: Motion Plus update of one read (called from KPADiRead)
-// NONMATCHING: 99.8% - only the order of the parameter copies in the prologue (mr r28, r7 first)
+// NONMATCHING: 99.8% - only the order of the parameter copies in the prologue (mr r28, r7 first; KMPLSRead of
+// KMPLS.c takes the status as a void* copied to a local: same registers, same order)
 void fn_8065AA80(KPADChannel chan, KPADMPStatus* mp, s32 idx, s32 count, KPADStatus* sp, f64 interval)
 {
     KPADMplsChan_unk* c = &kp_mpls_work_unk->ch[chan];
