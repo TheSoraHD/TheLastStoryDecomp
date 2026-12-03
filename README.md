@@ -76,7 +76,9 @@ Este proyecto se apoya en el trabajo de muchas otras decompilaciones y herramien
 - [Boost](https://www.boost.org/) 1.35 (Boost Software License 1.0): subconjunto en `libs/boost`.
 - Bluedroid (Apache 2.0, Broadcom), a través de las decompilaciones anteriores: pila Bluetooth (BTE).
 - [robojumper/sdk_2009-12-11](https://github.com/robojumper/sdk_2009-12-11), decompilación del Revolution SDK de
-  diciembre de 2009 (robojumper y muff1n): cuerpo de `KPADGetMplsZeroDriftMode` en `libs/msc/src/RVL_SDK/kpad/KPAD.c`.
+  diciembre de 2009 (robojumper y muff1n): cuerpo de `KPADGetMplsZeroDriftMode` en `libs/msc/src/RVL_SDK/kpad/KPAD.c`
+  y la forma de las funciones de Motion Plus de `libs/msc/src/RVL_SDK/kpad/KPADMpls_unk.c` (`KMPLS.c`: `dpd_revise_scale`,
+  `calc_mpls_dir`, `revise_dir_dpd`, `set_calibration_data`).
   El repositorio no declara licencia.
 
 ### Consultados como referencia (sin copiar código)
