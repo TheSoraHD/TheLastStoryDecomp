@@ -38,6 +38,7 @@ game/AiTarget.cpp:
 	.rodata     start:0x8072FA00 end:0x8072FF50
 	.data       start:0x80775AE0 end:0x80775BE8
 	.bss        start:0x807C66C0 end:0x807C68C0
+	.sbss       start:0x8087EE68 end:0x8087EE70
 	.sdata2     start:0x808806B8 end:0x80880760
 
 AI/AiCommon_unk.cpp:
@@ -181,6 +182,7 @@ atn/Font_unk.cpp:
 	.text       start:0x8006C6A0 end:0x8006FAB0
 	.rodata     start:0x80731510 end:0x807316A0
 	.sdata      start:0x8087D730 end:0x8087D738
+	.sbss       start:0x8087EEC8 end:0x8087EED0
 	.sdata2     start:0x80880A38 end:0x80880A58
 
 atn/Geometry_unk.cpp:
@@ -559,7 +561,8 @@ atn/TextureComposite.cpp:
 atn/CompositeCache_unk.cpp:
 	.text       start:0x800D81CC end:0x800D87A4
 	.rodata     start:0x80734758 end:0x80734760
-	.bss        start:0x807C77E8 end:0x807C77F4
+	.bss        start:0x807C77E8 end:0x807C7800
+	.sbss       start:0x8087F000 end:0x8087F008
 	.sdata2     start:0x80881218 end:0x80881220
 
 atn/CompositeIntensityTintMulti.cpp:
@@ -574,6 +577,7 @@ atn/TextAnimation.cpp:
 	.rodata     start:0x807347E8 end:0x80734870
 	.data       start:0x80779868 end:0x807798D8
 	.sdata      start:0x8087D940 end:0x8087D960
+	.sbss       start:0x8087F008 end:0x8087F010
 	.sdata2     start:0x80881228 end:0x80881258
 
 atn/Util_unk.cpp:
@@ -799,6 +803,7 @@ game/ColliAttrManager.cpp:
 game/GameConfig_unk.cpp:
 	.text       start:0x80184A64 end:0x80187D04
 	.rodata     start:0x80738230 end:0x80738C18
+	.sbss       start:0x8087F0A8 end:0x8087F0B0
 	.sdata2     start:0x80881CB8 end:0x80881E50
 
 chr/ControlBreakOpen.cpp:
@@ -2158,6 +2163,7 @@ game/GameVoice.cpp:
 	.text       start:0x803E836C end:0x803EBC44
 	.rodata     start:0x80751D08 end:0x80751DB0
 	.data       start:0x8078C690 end:0x8078C6C8
+	.sbss       start:0x8087F498 end:0x8087F4A0
 	.sdata2     start:0x80885F48 end:0x80885F50
 
 game/GimmickCommon.cpp:
@@ -3256,6 +3262,7 @@ game/PopupTask.cpp:
 	.text       start:0x8054A6E8 end:0x8054E574
 	.rodata     start:0x8075E480 end:0x8075E7F8
 	.data       start:0x80794A60 end:0x80794AE0
+	.sbss       start:0x8087F8A8 end:0x8087F8B0
 	.sdata2     start:0x80887D60 end:0x80887E20
 
 Event/ActionActorBehavior.cpp:
