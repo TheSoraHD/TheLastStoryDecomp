@@ -526,14 +526,18 @@ static int ParseCURV_unk(unsigned int tag, int size, const char* data, ParserSta
 }
 
 // inferred: adds a point (x, y) to the current curve and rebuilds its lengths
-// NONMATCHING: 67% - the original inlines Clear_unk and the resize of the points (only the resize
-// of the lengths, fn_8032BE88, is a call); here EffectLists_unk::Set_unk keeps them out of line
+// inferred: the points are copied into a local vector one by one with push_back (not by the copy constructor)
+// NONMATCHING: 96.4% - stack slots of the two growth buffers and the loop of the relocation of push_back
+// (the original walks `first < last` and keeps the two decrements apart: docs/bajas2-20261203-pushfront.patch)
 static int ParseCVPT_unk(unsigned int tag, int size, const char* data, ParserState_unk* state) {
     float rec[2];
     memcpy(rec, data, sizeof(rec));
     EffectLists_unk* curve = sState_unk->m58;
     curve->mPoints.push_back(atn::Vector3(rec[0], rec[1], 0.0f));
-    std::vector<atn::Vector3> points(curve->mPoints);
+    std::vector<atn::Vector3> points;
+    for (int i = 0; i < (int)curve->mPoints.size(); i++) {
+        points.push_back(curve->mPoints[i]);
+    }
     curve->Set_unk(points);
     return sizeof(rec);
 }
