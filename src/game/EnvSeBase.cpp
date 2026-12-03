@@ -204,16 +204,16 @@ EnvSeLine* EnvSeLine::fn_80361414(atn::Task* parent, int id) {
     return new ((MemoryTag)12, "", "", 0) EnvSeLine(parent, id);
 }
 
-// NONMATCHING: 14.7% - the original inlines the std::string and boost::char_separator constructors,
-// the iterator comparison, the token copy and std::vector::push_back (calling only begin, end and
-// operator++ out of line); here the inline budget is exceeded and almost everything is called out
-// of line. Its literals then also come later in the pool (EnvSeArea_unk::fn_80363108 99.85%).
+// NONMATCHING: 98.77% - registers of the strlen of the std::string constructor and one null check
+// less in the inlined ~vector<int> (the original tests three times, std/vector.h gives two). The loop
+// uses the postfix it++ (the original calls boost's free operator++(iterator_facade&, int)); with ++it
+// the function goes over the inline budget and calls everything out of line (14.7%).
 void EnvSeLine::vf1C(atn::Csv* csv) {
     std::string str(csv->fn_8005B9CC());
     std::vector<int> ids;
     typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
     Tokenizer tok(str, boost::char_separator<char>(":"));
-    for (Tokenizer::iterator it = tok.begin(); it != tok.end(); ++it) {
+    for (Tokenizer::iterator it = tok.begin(); it != tok.end(); it++) {
         ids.push_back(atoi(it->c_str()));
     }
     m64.Resize_unk(ids.size(), 0);
@@ -221,10 +221,6 @@ void EnvSeLine::vf1C(atn::Csv* csv) {
         m64.mData[i] = ids[i];
     }
 }
-
-// inferred: the original inlines push_back in vf1C, so its "vector length error" comes right after the
-// ":" of vf1C in the string pool; ours calls it out of line, instantiated here to keep that order
-template void std::vector<int>::push_back(const int& x);
 
 EnvSeLine::~EnvSeLine() {}
 
@@ -372,15 +368,14 @@ int EnvSeBox::vf0C() {
     return fn_800D3FA4();
 }
 
-// NONMATCHING: 77.8% - stack layout of the temporaries and scheduling of the copies of the centre.
 void EnvSeBox::vf10() {
     if (lbl_8087EFE8 == 0) {
         return;
     }
     atn::Vector3 listener = lbl_8087EFE8->mListener.mPos;
-    atn::Vector3 center = mMtx.GetTrans_unk();
-    atn::Vector3 d = listener - center;
-    if (PSVECSquareMag(&d) < (mData->mDistance + mRadius) * (mData->mDistance + mRadius)) {
+    atn::Vector3 d = listener - mMtx.GetTrans_unk();
+    float dist = PSVECSquareMag(&d);
+    if (dist < (mData->mDistance + mRadius) * (mData->mDistance + mRadius)) {
         EnvSeSphere_unk sphere;
         sphere.mCenter = listener;
         sphere.mRadius = 0.0f;
@@ -392,7 +387,7 @@ void EnvSeBox::vf10() {
             }
             d *= mRadius;
             EnvSeSegment_unk seg;
-            seg.mStart = center + d;
+            seg.mStart = mMtx.GetTrans_unk() + d;
             seg.mEnd = mMtx.GetTrans_unk();
             atn::ColliResult_unk hit;
             if (fn_8005454C(&hit, &seg, &mSize)) {

@@ -23,10 +23,12 @@ typedef atn::Color DrawColor_unk;
 
 // inferred: draw command of a mesh (0x4C bytes; 0x1000 of them built by the constructor 0x800BC874)
 struct DrawCmd_unk {
-    inline DrawCmd_unk(); // inferred: inlined in the constructor 0x800BC874 (atn/RenderSystem_unk.cpp)
+    // inferred: its default arguments (added by the definition in atn/RenderSystem_unk.cpp) build the commands
+    // of mCmds in the constructor 0x800BC874
     inline DrawCmd_unk(unsigned int flags, Material_unk* mat, DrawMesh_unk* mesh, atn::Scene* lens, Mtx* mtx,
                        void* vtx, DrawArray_unk* arrays, DrawColor_unk color, void* m34, void* m38,
                        DrawCallback_unk cb);
+    inline void SetSortKey_unk(); // inferred: weak copy 0x800BC438 (atn/RenderSetting_unk)
 
     int m00; // inferred: sort key
     unsigned int m04;
@@ -53,6 +55,7 @@ struct DrawSortKey_unk {
 
 template <class T, int N>
 struct DrawQueue_unk {
+    DrawQueue_unk() : mSize(0) {} // inferred: 0x800BC874 clears the size before building the elements
     inline void push_back(const T& v);
     unsigned int mSize;
     T mData[N];

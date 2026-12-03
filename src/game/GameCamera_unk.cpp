@@ -303,8 +303,6 @@ extern "C" float fn_800DC288(const char* s); // inferred: string to float
 // set the parameters of their mode (fn_8038EF94; the default mode also reads the two lock-on lengths of the player,
 // 60 added); "fixRotY" blends into the fixed camera over 30 frames (none on the first map load), otherwise over
 // `frames` frames from the parameters of the hips mode
-// NONMATCHING: 70% - the original copies the player settings of GameConfig_unk (0x244-0x333, a struct there,
-// separate members here) into a local and back for the two lock-on lengths (0xF0 more bytes of stack)
 void GameCamera::fn_8037E12C(void* data, int size, int camera, int frames) {
     GameCameraParam_unk base(m51C);
     atn::Csv csv((const char*)data, size);
@@ -367,8 +365,10 @@ void GameCamera::fn_8037E12C(void* data, int size, int camera, int frames) {
         param.m38 = mode != 6;
         fn_8038EF94(&param, mode);
         if (mode == 0) {
-            lbl_8087F0A8->mPlayer.mLockOnLen = 60.0f + fn_800DC288(csv.fn_8005B9CC());
-            lbl_8087F0A8->mPlayer.mLockOnReleaseLen = 60.0f + fn_800DC288(csv.fn_8005B9CC());
+            PlayerConfig_unk player = lbl_8087F0A8->mPlayer;
+            player.mLockOnLen = 60.0f + fn_800DC288(csv.fn_8005B9CC());
+            player.mLockOnReleaseLen = 60.0f + fn_800DC288(csv.fn_8005B9CC());
+            lbl_8087F0A8->mPlayer = player;
         }
         if (mode == 11) {
             frames = 30;
@@ -474,7 +474,7 @@ void GameCamera::fn_8037EF48(CharaTask* chara, int place, int reset, float speed
     m7F4 = 1;
     mCA8 = speed;
     if (mCA8 < 0.0f) {
-        mCA8 = SetConfig::sInstance->mTurnSpeed;
+        mCA8 = SetConfig::sInstance->mCamera.mTurnSpeed;
     }
     m7F8 = chara->mRot.y;
     if (chara->mFlag31 || chara->mMotion.mTracks[0].m00 == 0x55) {
@@ -812,7 +812,7 @@ void GameCamera::fn_8037F9AC(const CharaTask* chara) {
             if (m834 != 0) {
                 speed *= 1.5f;
             }
-            mCA0.y += 1.0f / (SetConfig::sInstance->mRotDelay / 10.0f);
+            mCA0.y += 1.0f / (SetConfig::sInstance->mCamera.mRotDelay / 10.0f);
             if (mCA0.y > 3.1415927f) {
                 mCA0.y = 3.1415927f;
             }
@@ -836,7 +836,7 @@ void GameCamera::fn_8037F9AC(const CharaTask* chara) {
         Mtx m;
         PSMTXRotRad(m, 'y', -r.y);
         PSMTXMultVec(m, &e, &e);
-        mCA0.y += 1.0f / (SetConfig::sInstance->mRotDelay / 10.0f);
+        mCA0.y += 1.0f / (SetConfig::sInstance->mCamera.mRotDelay / 10.0f);
         if (mCA0.y > 3.1415927f) {
             mCA0.y = 3.1415927f;
         }
@@ -860,7 +860,7 @@ void GameCamera::fn_8037F9AC(const CharaTask* chara) {
         Mtx m;
         PSMTXRotRad(m, 'y', -r.y);
         PSMTXMultVec(m, &e, &e);
-        mCA0.y += 1.0f / (SetConfig::sInstance->mRotDelay / 10.0f);
+        mCA0.y += 1.0f / (SetConfig::sInstance->mCamera.mRotDelay / 10.0f);
         if (mCA0.y > 3.1415927f) {
             mCA0.y = 3.1415927f;
         }
@@ -888,7 +888,7 @@ void GameCamera::fn_8037F9AC(const CharaTask* chara) {
             roll *= 0.25f;
         }
         if (SetConfig::sInstance != 0) {
-            roll *= SetConfig::sInstance->mRollbackSpeed;
+            roll *= SetConfig::sInstance->mCamera.mRollbackSpeed;
         }
         float x = fn_800A56A8(lbl_8087EF70, 0, 0, 0);
         if ((float)__fabs(x) <= 0.2f) {
@@ -905,7 +905,7 @@ void GameCamera::fn_8037F9AC(const CharaTask* chara) {
             s.y = y * inv;
         }
         if (!StickTurned_unk(s, mC88)) {
-            mCA0.x += 1.0f / SetConfig::sInstance->mRotDelay;
+            mCA0.x += 1.0f / SetConfig::sInstance->mCamera.mRotDelay;
         } else {
             mCA0.x = 0.0f;
         }
@@ -1015,10 +1015,10 @@ void GameCamera::fn_8037F9AC(const CharaTask* chara) {
     } else if (fn_800A55D4(lbl_8087EF70, 0, 3)) {
         rx += 0.9f;
     }
-    if (((unsigned int)SetConfig::sInstance->m50 & 2) == 2) {
+    if (((unsigned int)SetConfig::sInstance->mCamera.m10 & 2) == 2) {
         rx *= -1.0f;
     }
-    if (((unsigned int)SetConfig::sInstance->m50 & 1) == 1) {
+    if (((unsigned int)SetConfig::sInstance->mCamera.m10 & 1) == 1) {
         ry *= -1.0f;
     }
     float ax = (float)__fabs(rx);
@@ -1572,22 +1572,22 @@ void GameCamera::fn_80384188(const CharaTask* chara) {
     if (fn_800A58D0(lbl_8087EF70, 0)) {
         x += fn_800A56A8(lbl_8087EF70, 0, 2, 0);
     }
-    if (((unsigned int)SetConfig::sInstance->m50 & 8) == 8) {
+    if (((unsigned int)SetConfig::sInstance->mCamera.m10 & 8) == 8) {
         x *= -1.0f;
     }
     if (SetConfig::sInstance != 0) {
-        x *= 0.3f * (SetConfig::sInstance->mCameraRotSpeed - 1.0f) + 1.0f;
+        x *= 0.3f * (SetConfig::sInstance->mCamera.mCameraRotSpeed - 1.0f) + 1.0f;
     }
     x = GAMECAMERA_MIN_UNK(1.0f, GAMECAMERA_MAX_UNK(-1.0f, x));
     float y = fn_800A56A8(lbl_8087EF70, 0, 1, 0);
     if (fn_800A58D0(lbl_8087EF70, 0)) {
         y += fn_800A56A8(lbl_8087EF70, 0, 3, 0);
     }
-    if (((unsigned int)SetConfig::sInstance->m50 & 4) == 4) {
+    if (((unsigned int)SetConfig::sInstance->mCamera.m10 & 4) == 4) {
         y *= -1.0f;
     }
     if (SetConfig::sInstance != 0) {
-        y *= 0.3f * (SetConfig::sInstance->mCameraRotSpeed - 1.0f) + 1.0f;
+        y *= 0.3f * (SetConfig::sInstance->mCamera.mCameraRotSpeed - 1.0f) + 1.0f;
     }
     y = GAMECAMERA_MIN_UNK(1.0f, GAMECAMERA_MAX_UNK(-1.0f, y));
     float rate = x * x + y * y;
@@ -1789,22 +1789,22 @@ void GameCamera::fn_80385B48(const CharaTask* chara) {
     if (fn_800A58D0(lbl_8087EF70, 0)) {
         x += fn_800A56A8(lbl_8087EF70, 0, 2, 0);
     }
-    if (((unsigned int)SetConfig::sInstance->m50 & 8) == 8) {
+    if (((unsigned int)SetConfig::sInstance->mCamera.m10 & 8) == 8) {
         x *= -1.0f;
     }
     if (SetConfig::sInstance != 0) {
-        x *= 0.3f * (SetConfig::sInstance->mCameraRotSpeed - 1.0f) + 1.0f;
+        x *= 0.3f * (SetConfig::sInstance->mCamera.mCameraRotSpeed - 1.0f) + 1.0f;
     }
     x = GAMECAMERA_MIN_UNK(1.0f, GAMECAMERA_MAX_UNK(-1.0f, x));
     float y = fn_800A56A8(lbl_8087EF70, 0, 1, 0);
     if (fn_800A58D0(lbl_8087EF70, 0)) {
         y += fn_800A56A8(lbl_8087EF70, 0, 3, 0);
     }
-    if (((unsigned int)SetConfig::sInstance->m50 & 4) == 4) {
+    if (((unsigned int)SetConfig::sInstance->mCamera.m10 & 4) == 4) {
         y *= -1.0f;
     }
     if (SetConfig::sInstance != 0) {
-        y *= 0.3f * (SetConfig::sInstance->mCameraRotSpeed - 1.0f) + 1.0f;
+        y *= 0.3f * (SetConfig::sInstance->mCamera.mCameraRotSpeed - 1.0f) + 1.0f;
     }
     y = GAMECAMERA_MIN_UNK(1.0f, GAMECAMERA_MAX_UNK(-1.0f, y));
     int casting = 0;
@@ -2408,12 +2408,15 @@ void GameCamera::fn_803893A0(const CharaTask* chara) {
     fn_80392964(1, 1, 1, 0);
 }
 
-// NONMATCHING: 84.8% - stack slots and registers of the temporaries
+// inferred: matrix of a node of the model of a character, by name (an inline: the original copies the character
+// before taking &mMotion); name invented
+static inline const atn::Matrix3x4* NodeMtxOf_unk(const CharaTask* c, const char* name) {
+    const atn::Model* model = &c->mMotion;
+    return (const atn::Matrix3x4*)model->GetNodeMtx_unk(model->GetNodeNoByName(name, 0));
+}
 // inferred: camera mode looking at the hips of the character from 50 above its position
 void GameCamera::fn_8038952C(const CharaTask* chara) {
-    const atn::Model* model = &chara->mMotion;
-    const atn::Matrix3x4* node = (const atn::Matrix3x4*)model->GetNodeMtx_unk(model->GetNodeNoByName("hips", 0));
-    atn::Vector3 target = node->GetTrans_unk();
+    atn::Vector3 target = NodeMtxOf_unk(chara, "hips")->GetTrans_unk();
     mCamera.SetPosition(const_cast<CharaTask*>(chara)->fn_80178088() + atn::Vector3(0.0f, 50.0f, 0.0f));
     mCamera.SetTarget_unk(target);
     mCamera.fn_8004B378();
@@ -3135,8 +3138,7 @@ void GameCamera::fn_8038D1C0(const CharaTask* chara) {
 }
 
 // inferred: blends in 10 frames to a camera 40 behind the target (the character) along the line from the point
-// 5 under its head; then back to the sub mode with m83C = 6
-// NONMATCHING: 87.9% - the original adds the offset to the head after the first blend (more float registers)
+// 5 under its head (the direction is taken from the unblended target); then back to the sub mode with m83C = 6
 void GameCamera::fn_8038D4D4(const CharaTask* chara) {
     if (m808 == 0) {
         m80C = mCamera.mPos;
@@ -3144,11 +3146,10 @@ void GameCamera::fn_8038D4D4(const CharaTask* chara) {
         m830 = mCamera.mFovy;
     }
     atn::Vector3 target = chara->mPos;
-    atn::Vector3 head = const_cast<CharaTask*>(chara)->fn_80178088() + atn::Vector3(0.0f, -5.0f, 0.0f);
+    atn::Vector3 d = target - (const_cast<CharaTask*>(chara)->fn_80178088() + atn::Vector3(0.0f, -5.0f, 0.0f));
     target = LerpV_unk(m818, target, (float)m808 / 10.0f);
-    atn::Vector3 dir = (target - head).GetNormalize();
-    atn::Vector3 pos = target + dir * 40.0f;
-    pos = LerpV_unk(m80C, pos, ((float)m808 / 10.0f));
+    atn::Vector3 pos = target + d.GetNormalize() * 40.0f;
+    atn::VecAssign_unk(pos, LerpV_unk(m80C, pos, ((float)m808 / 10.0f)));
     mCamera.SetPosition(pos);
     mCamera.SetTarget_unk(target);
     mCamera.fn_8004B378();
@@ -3198,7 +3199,6 @@ void GameCamera::fn_8038D854(const CharaTask* chara) {
     m834 = 0;
 }
 
-// NONMATCHING: 99.4% - registers r4-r7 of the save block (the original keeps the character only in r29)
 // inferred: one frame of the "hips" camera after saving the current camera in m80C-m830; then goes back
 // to the sub mode with m83C = 6
 void GameCamera::fn_8038DBE4(const CharaTask* chara) {
@@ -3209,9 +3209,7 @@ void GameCamera::fn_8038DBE4(const CharaTask* chara) {
         m824 = m818 - m80C;
         m830 = fovy;
     }
-    const atn::Model* model = &chara->mMotion;
-    const atn::Matrix3x4* node = (const atn::Matrix3x4*)model->GetNodeMtx_unk(model->GetNodeNoByName("hips", 0));
-    atn::Vector3 target = node->GetTrans_unk();
+    atn::Vector3 target = NodeMtxOf_unk(chara, "hips")->GetTrans_unk();
     atn::Vector3 pos = const_cast<CharaTask*>(chara)->fn_80178088() + atn::Vector3(0.0f, 50.0f, 0.0f);
     mCamera.SetPosition(pos);
     mCamera.SetTarget_unk(target);
@@ -3602,7 +3600,7 @@ void GameCamera::fn_8038F52C(CharaTask* chara) {
             case 48:
             case 50:
                 fn_80390374();
-                fn_8037EF30(0, 0, GetCameraConfig_unk(GetSetConfig_unk())->m00);
+                fn_8037EF30(0, 0, GetCameraConfig_unk(GetSetConfig_unk())->mAttackTurnSpeed);
                 break;
             case 113:
             case 115:
@@ -4067,7 +4065,7 @@ void GameCamera::fn_803918EC() {
     atn::Vector3 up = m1F4.mUp;
     float dist = m1F4.mDist;
     float scale = m8FC;
-    if (SetConfig::sInstance != 0 && ((unsigned int)SetConfig::sInstance->m50 & 0x10) != 0x10) {
+    if (SetConfig::sInstance != 0 && ((unsigned int)SetConfig::sInstance->mCamera.m10 & 0x10) != 0x10) {
         scale = 0.0f;
     }
     XsfCurveSet_unk* curve = ((Xsca_unk*)m8F4)->fn_805BDCBC(0);
@@ -4209,16 +4207,16 @@ void GameCamera::fn_80392D2C(const atn::Camera* from, float rate) {
     mC18 = rate;
 }
 
-// NONMATCHING: 83% - stack slots of the (a - b) and (a - b) * t temporaries swapped and the float registers
-// of the three lerps (tried statement orders, Lerp_unk, named differences and a static inline helper)
 // inferred: blends the render camera from the saved one (mA20) while mC14 is positive
 void GameCamera::fn_80392FE8() {
     if (mC14 > 0.0f) {
         float t = mC14;
-        atn::Vector3 pos = (mA20.mPos - m1F4.mPos) * t + m1F4.mPos;
-        atn::Vector3 target = (mA20.mTarget - m1F4.mTarget) * t + m1F4.mTarget;
-        atn::Vector3 up = (mA20.mUp - m1F4.mUp) * t + m1F4.mUp;
-        float fovy = t * (mA20.mFovy - m1F4.mFovy) + m1F4.mFovy;
+        atn::Vector3 pos = LerpV_unk(m1F4.mPos, mA20.mPos, t);
+        atn::Vector3 target = LerpV_unk(m1F4.mTarget, mA20.mTarget, t);
+        atn::Vector3 up = LerpV_unk(m1F4.mUp, mA20.mUp, t);
+        float toFovy = mA20.mFovy;
+        float fromFovy = m1F4.mFovy;
+        float fovy = LerpFovy_unk(fromFovy, toFovy, t);
         up.Normalize_unk();
         m1F4.mPos = pos;
         m1F4.mTarget = target;

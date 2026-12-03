@@ -1915,11 +1915,20 @@ static inline void AimDir_unk(EnemyQuarkStand* self, const atn::Vector3& pos) {
     self->m15DC.mStart = self->mPos;
 }
 
+// inferred: starts a dash to `t` (the target by value, as SetJump_unk of game/EnemyQuarkSecond.cpp); name invented
+static inline void StandSetJump_unk(EnemyQuarkStand* self, atn::Vector3 t) {
+    self->m15DC.mTarget = t;
+    self->m15DC.mTarget.y = 0.0f;
+    self->m15DC.mRot = (t - self->mPos).ToRotationZ_unk();
+    self->m15DC.mDir = t - self->mPos;
+    self->m15DC.mDir.y = 0.0f;
+    PSVECNormalize(&self->m15DC.mDir, &self->m15DC.mDir);
+    self->m15DC.mStart = self->mPos;
+    self->m570 = 0.0f;
+}
+
 // inferred: starts attack 10 (state 7, motion 0x13F): flies to the centre of the arena; frees the character
 // stuck by the sword
-// NONMATCHING: 99.88% - the copy of the target for SetTarget_unk and the named target swap their slots
-// (0x80/0x74 in the original); the rest of the aim through AimDir_unk puts the temporaries of
-// ToRotationZ_unk where the original has them
 void EnemyQuarkStand::fn_8034F788() {
     fn_8034F384();
     fn_8016E970(3);
@@ -1932,35 +1941,49 @@ void EnemyQuarkStand::fn_8034F788() {
     }
     QuarkPlayMotion_unk(&mMotion, 0x13F, 0, 0, 1.0f);
     atn::Vector3 pos = m160C;
-    m15DC.SetTarget_unk(pos);
-    AimDir_unk(this, pos);
-    m570 = 0.0f;
+    StandSetJump_unk(this, pos);
 }
 
+// inferred: length in the xz plane (weak copy 0x801C3910, as in game/EnemyQuarkSecond.cpp)
+extern "C" inline float fn_801C3910(const atn::Vector3& v) {
+    return sqrt(v.x * v.x + v.z * v.z);
+}
+// inferred: GameScene::FindPlace_unk on the field table with the array read inside the loop (as in
+// game/EnemyQuarkSecond.cpp); name invented
+static inline gs::WarpPoint* StandFindPlace_unk(int id) {
+    GameScene* table = lbl_8087F430->m10D8;
+    gs::WarpPoint* places;
+    for (unsigned int i = 0; i < table->m78.size(); i++) {
+        places = table->m78.mData;
+        if (id == places[i].mId) {
+            return &places[i];
+        }
+    }
+    return 0;
+}
+// inferred: whichever of the route places 3 and 4 is farther from the leader (as FartherPlace_unk of
+// game/EnemyQuarkSecond.cpp); name invented
+static inline atn::Vector3 StandFartherPlace_unk() {
+    gs::WarpPoint* place3 = StandFindPlace_unk(3);
+    gs::WarpPoint* place4 = StandFindPlace_unk(4);
+    atn::Vector3 a = place3->mPos;
+    atn::Vector3 b = place4->mPos;
+    atn::Vector3 leader = lbl_8087F8A0->mHead->mPos;
+    float da = fn_801C3910(a - leader);
+    float db = fn_801C3910(b - leader);
+    atn::Vector3* far = da < db ? &b : &a;
+    return *far;
+}
 // inferred: starts attack 6 (state 8, motion 0x14D): flies to the route place 3 or 4, the one farther from
 // the leader
-// NONMATCHING: 96.11% - the original keeps the two places in r5/r4 and the copies higher in the frame
-// (0x74/0x80, ours 0xBC/0xB0) and the usual AimAt_unk slots; ~6 forms (inline, FindPlace_unk, ternary)
 void EnemyQuarkStand::fn_8034FB50() {
     fn_8034F384();
     fn_8016E970(3);
     m58C = 8;
     m590 = lbl_8087F048->fn_800F8548();
     QuarkPlayMotion_unk(&mMotion, 0x14D, 0, 0, 0.7f);
-    GameScene* table = lbl_8087F430->m10D8;
-    gs::WarpPoint* place3 = table->FindPlace_unk(3);
-    gs::WarpPoint* place4 = table->FindPlace_unk(4);
-    atn::Vector3 a = place3->mPos;
-    atn::Vector3 b = place4->mPos;
-    atn::Vector3 leader = lbl_8087F8A0->mHead->mPos;
-    atn::Vector3 da(a.x - leader.x, a.y - leader.y, a.z - leader.z);
-    float la = sqrt(da.x * da.x + da.z * da.z);
-    atn::Vector3 db(b.x - leader.x, b.y - leader.y, b.z - leader.z);
-    atn::Vector3* far = la < (float)sqrt(db.x * db.x + db.z * db.z) ? &b : &a;
-    atn::Vector3 pos = *far;
-    m15DC.SetTarget_unk(pos);
-    AimDir_unk(this, pos);
-    m570 = 0.0f;
+    atn::Vector3 pos = StandFartherPlace_unk();
+    StandSetJump_unk(this, pos);
 }
 
 // inferred: starts attack 1 (state 9, motion 0x15C)
@@ -2043,27 +2066,14 @@ void EnemyQuarkStand::fn_80350BF0() {
 
 // inferred: starts attack 4 (state 18, motion 0x13F): flies to the route place 3 or 4, the one farther from
 // the leader (as fn_8034FB50)
-// NONMATCHING: same stack slots as fn_8034FB50
 void EnemyQuarkStand::fn_80350F64() {
     fn_8034F384();
     fn_8016E970(3);
     fn_8016E970(3);
     m58C = 18;
     QuarkPlayMotion_unk(&mMotion, 0x13F, 0, 0, 1.0f);
-    GameScene* table = lbl_8087F430->m10D8;
-    gs::WarpPoint* place3 = table->FindPlace_unk(3);
-    gs::WarpPoint* place4 = table->FindPlace_unk(4);
-    atn::Vector3 a = place3->mPos;
-    atn::Vector3 b = place4->mPos;
-    atn::Vector3 leader = lbl_8087F8A0->mHead->mPos;
-    atn::Vector3 da(a.x - leader.x, a.y - leader.y, a.z - leader.z);
-    float la = sqrt(da.x * da.x + da.z * da.z);
-    atn::Vector3 db(b.x - leader.x, b.y - leader.y, b.z - leader.z);
-    atn::Vector3* far = la < (float)sqrt(db.x * db.x + db.z * db.z) ? &b : &a;
-    atn::Vector3 pos = *far;
-    m15DC.SetTarget_unk(pos);
-    AimDir_unk(this, pos);
-    m570 = 0.0f;
+    atn::Vector3 pos = StandFartherPlace_unk();
+    StandSetJump_unk(this, pos);
 }
 
 // inferred: starts attack 12 / 7 (state 19, motion 0x143): warps in front of the target (at "ShortRange" - 10

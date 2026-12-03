@@ -26,6 +26,8 @@ extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device
 
 
 #include "atn/MemoryMode_unk.h"
+#include "atn/Material_unk.h"
+#include "atn/SceneAddLight_unk.h"
 
 extern "C" unsigned int GXGetTexBufferSize(unsigned short width, unsigned short height, unsigned int format,
                                              unsigned char mipmap, unsigned char maxLod);
@@ -34,7 +36,7 @@ extern "C" int lbl_8087D8F8;
 extern "C" int lbl_8087D8FC;
 extern "C" float lbl_8087D908;
 extern "C" float lbl_8087D90C;
-extern "C" unsigned char lbl_8087D81C[];
+extern "C" float lbl_8087D81C;
 extern "C" atn::Scene* lbl_8087EFB8; // inferred: default scene
 #include "atn/RenderSetting_unk.h"
 
@@ -224,27 +226,24 @@ extern "C" void fn_800BC798() {
     }
 }
 
-// inferred: inlined in the constructor of the render system (0x1000 commands)
-inline DrawCmd_unk::DrawCmd_unk() {
-    m04 = 0;
-    m08 = 0;
-    m0C = 0;
-    m10 = 0;
-    m14 = 0;
-    m18 = 0;
-    m1C = 0;
-    m20 = 0;
-    m24.r = 1.0f;
-    m24.g = 1.0f;
-    m24.b = 1.0f;
-    m24.a = 1.0f;
-    m34 = 0;
-    m38 = (void*)lbl_8087D81C;
-    m3C.mFunc1 = 0;
-    m3C.mFunc2 = 0;
-    m3C.mArg1 = 0;
-    m3C.mArg2 = 0;
-    m00 = 0;
+// inferred: sort key of a command (weak copy fn_800BC438 at the end of atn/RenderSetting_unk, called by
+// atn/ModelDraw_unk; inlined here): 6 low bits of m04, bits 4-26 of the material and its sort mode on top
+inline void DrawCmd_unk::SetSortKey_unk() {
+    m00 = ((((unsigned int)m08 >> 4) & 0x7FFFFF) << 6) | (m04 & 0x3F);
+    if (m08 != 0) {
+        m00 |= m08->m44 << 28;
+    }
+}
+
+// inferred: the commands of mCmds are built with the default color and callback as temporaries and
+// their sort key (0x800BC874)
+inline DrawCmd_unk::DrawCmd_unk(unsigned int flags = 0, Material_unk* mat = 0, DrawMesh_unk* mesh = 0,
+                                atn::Scene* lens = 0, Mtx* mtx = 0, void* vtx = 0, DrawArray_unk* arrays = 0,
+                                DrawColor_unk color = DrawColor_unk(1.0f, 1.0f, 1.0f, 1.0f), void* m34 = 0,
+                                void* m38 = &lbl_8087D81C, DrawCallback_unk cb = ModelCallback_unk())
+    : m04(flags), m08(mat), m0C(mesh), m10(lens), m14(mtx), m18(vtx), m1C(arrays), m20(0), m24(color), m34(m34),
+      m38(m38), m3C(cb) {
+    SetSortKey_unk();
 }
 
 atn::RenderManager::RenderManager()
@@ -255,13 +254,9 @@ atn::RenderManager::RenderManager()
       m8E0(boost::function<void(void*)>(), 0), m8F8(boost::function<void(void*)>(), 0), mResolveCount(0), m54960(0),
       m54964(0) {
     // inferred: initialize render cameras, callbacks, the default scene, and its render layers.
-    // NONMATCHING: 89.6%, equivalent - the default DrawCmd_unk of mCmds (the original builds its color and
-    // callback as temporaries and tests m08 for the sort key, as fn_800BC438), the light is copied before
-    // the push_back (Scene::AddLight_unk; inlining it here exceeds the inline budget) and registers.
+    // NONMATCHING: 96.3%, equivalent - stack slots of the color/callback temporaries of the DrawCmd_unk
+    // default arguments, the growth path of AddLight_unk and registers.
     unsigned char* self = (unsigned char*)this;
-    mKeys.mSize = 0;
-    mCmds.mSize = 0;
-
     memset(self + 0x50, 0, 0x50);
     memset(self + 0xA0, 0, 0x50);
     memset(self, 0, 0x50);
@@ -269,10 +264,11 @@ atn::RenderManager::RenderManager()
     lbl_8087EFB8 = scene;
     *(void**)(self + 0x2FC) = scene;
     Light_unk light;
-    atn::Vector3 direction = atn::Vector3(-2.0f, -3.0f, 4.0f);
+    atn::Vector3 direction;
+    direction = atn::Vector3(-2.0f, -3.0f, 4.0f);
     direction.Normalize_unk();
     light.fn_800790D0(direction, LightColor_unk(1.0f, 1.0f, 1.0f, 1.0f));
-    mScene->mLights.push_back(light);
+    mScene->AddLight_unk(light);
 
     void* menuGroup = fn_8008937C(lbl_8087EFA8->m04C, "Reflection");
     mScene->fn_800C2E30(menuGroup);

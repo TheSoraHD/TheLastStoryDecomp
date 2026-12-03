@@ -138,9 +138,13 @@ static const NewCampOptionText_unk sSwapHelp[2] = {{0, 0xF4240}, {0, 0xF4257}};
 inline NewCampPartsPoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* name) {
     return layout->fn_801F4E8C(fn_800DC6B4(name));
 }
-// inferred: set a text/value of the pane `name` (names invented)
-inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
+// inferred: set a text/value of the pane `name` (names invented); the text through two levels, the outer one
+// taking its arguments by reference (the arguments are kept in registers as in the original)
+inline void SetPaneTextV_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
     layout->fn_801FEE08(fn_800DC6B4(name), text);
+}
+inline void SetPaneText_unk(atn::D2A_Layout_unk* const& layout, const char* const& name, const wchar_t* const& text) {
+    SetPaneTextV_unk(layout, name, text);
 }
 inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
     layout->fn_801FECE0(fn_800DC6B4(name), value);
@@ -337,7 +341,7 @@ void NewCampPartsOption::fn_80522DD8() {
 // (its string is in the pool before "reference")
 void NewCampPartsOption::SetInfo_unk(atn::D3Anime* anime, int index) {
     for (unsigned int k = 0; k < mInfo.size(); k++) {
-        SetPaneText_unk(&GetD2A_unk(anime)->mData.m10, mInfo[k].mName.mStr, mInfo[k].mText[index].mStr);
+        SetPaneTextV_unk(&GetD2A_unk(anime)->mData.m10, mInfo[k].mName.mStr, mInfo[k].mText[index].mStr);
     }
     SetPaneFloat_unk(&GetD2A_unk(anime)->mData.m10, "commandOn", 1.0f);
 }
@@ -403,7 +407,18 @@ inline int GetBoard_unk(int page) {
     return board;
 }
 
-// NONMATCHING: 87.15% - written from m2c, only the pool order was tuned
+// inferred: world matrix of the "reference" node of the model of `entry` (the matrix fn_805118B4 builds);
+// vf14 computes it before placing the cursor and does not use it (name invented)
+static inline MtxPtr RefNodeMtx_unk(const char* name, atn::Model* model) {
+    return model->GetNodeMtx_unk(name);
+}
+static inline void RefMtx_unk(NewCampPartsBase* parts, int i) {
+    atn::Matrix3x4 mtx(RefNodeMtx_unk("reference", (atn::Model*)GetModelRes_unk(parts->m50[i].mModel)));
+    PSMTXConcat(parts->m50[i].GetInstance_unk()->mMtx.m, mtx.m, mtx.m);
+}
+
+// NONMATCHING: 92.5% - registers and scheduling (written from m2c); the original tests the list modes 0/1/8
+// with a bit mask
 void NewCampPartsOption::vf14() {
     int show = 0;
     if (fn_8050FD20() && static_cast<NewCampTask*>(m48)->m11F8 != 1) {
@@ -555,14 +570,12 @@ void NewCampPartsOption::vf14() {
         pos.w = 0.0f;
         pos.h = 0.0f;
         pos.z = 0.0f;
+        RefMtx_unk(this, 3);
         char name[0x40];
         sprintf(name, "cursor_point");
         pos = GetPanePos_unk(GetD2A_unk(mPages[mE8].mAnime), name);
         fn_805118B4(0, 0, &m50[3], pos, mD8 != 0);
-        switch (mD8) {
-        case 0:
-        case 7:
-        case 8:
+        if (mD8 == 7) {
             if (m178 != 0) {
                 sprintf(name, "null_0053(1)");
                 NewCampPartsPoint_unk p = GetPanePos_unk(m178, name);
@@ -573,8 +586,7 @@ void NewCampPartsOption::vf14() {
                 pos.z = 0.0f;
                 (MenuCommonTask::sInstance)->fn_804A53D4(m178, 0, &pos, 0);
             }
-            break;
-        case 1:
+        } else if (mD8 == 1) {
             if (m154 == 0) {
                 m138->mVisible = 1;
                 sprintf(name, "arrow_select%02d", mE4 + 1);
@@ -587,8 +599,7 @@ void NewCampPartsOption::vf14() {
                 NewCampPartsPoint_unk p = GetPanePos_unk(task, name);
                 (GetD2A_unk(m138))->fn_801F4728("basePoint", &p);
             }
-            break;
-        default: {
+        } else if (mD8 != 0 && mD8 != 8) {
             NewCampOptionItem_unk* item = &mPages[mE8].mItems[mE4];
             sprintf(name, "list_point%02d", mE4);
             NewCampPartsPoint_unk p = GetPanePos_unk(GetD2A_unk(mPages[mE8].mAnime), name);
@@ -630,8 +641,6 @@ void NewCampPartsOption::vf14() {
                 }
                 break;
             }
-            break;
-        }
         }
     }
     atn::D2A_Task* select = m17C;
@@ -951,39 +960,39 @@ void NewCampPartsOption::fn_805251CC() {
     config->mControl.mDiveType = mPages[1].mItems[0].mValue;
     config->mControl.mGatheringType = mSwap[0];
     config->mControl.mInTacviewType = mSwap[1];
-    config->mRollbackSpeed = 0.16f * mPages[2].mItems[0].mValue;
+    config->mCamera.mRollbackSpeed = 0.16f * mPages[2].mItems[0].mValue;
     if (mPages[2].mItems[4].mValue != 0) {
-        config->m50 |= 1;
+        config->mCamera.m10 |= 1;
     } else {
-        config->m50 &= ~1;
+        config->mCamera.m10 &= ~1;
     }
     if (mPages[2].mItems[5].mValue != 0) {
-        config->m50 |= 2;
+        config->mCamera.m10 |= 2;
     } else {
-        config->m50 &= ~2;
+        config->mCamera.m10 &= ~2;
     }
     if (mPages[2].mItems[3].mValue != 0) {
-        config->m50 |= 0x10;
+        config->mCamera.m10 |= 0x10;
     } else {
-        config->m50 &= ~0x10;
+        config->mCamera.m10 &= ~0x10;
     }
-    config->mAttackTurnSpeed = 0.15f * mPages[2].mItems[2].mValue + 0.25f;
-    config->mTurnSpeed = 0.15f * mPages[2].mItems[1].mValue + 0.25f;
-    config->mCameraRotSpeed = 0.2f * mPages[3].mItems[0].mValue;
+    config->mCamera.mAttackTurnSpeed = 0.15f * mPages[2].mItems[2].mValue + 0.25f;
+    config->mCamera.mTurnSpeed = 0.15f * mPages[2].mItems[1].mValue + 0.25f;
+    config->mCamera.mCameraRotSpeed = 0.2f * mPages[3].mItems[0].mValue;
     if (mPages[3].mItems[1].mValue != 0) {
-        config->m50 |= 4;
+        config->mCamera.m10 |= 4;
     } else {
-        config->m50 &= ~4;
+        config->mCamera.m10 &= ~4;
     }
     if (mPages[3].mItems[2].mValue != 0) {
-        config->m50 |= 8;
+        config->mCamera.m10 |= 8;
     } else {
-        config->m50 &= ~8;
+        config->mCamera.m10 &= ~8;
     }
-    config->mBattleDrawHateLine = mPages[4].mItems[0].mValue;
-    config->mDrawEnemyHP = mPages[4].mItems[1].mValue;
-    config->mDrawEnemyPopup = mPages[4].mItems[2].mValue;
-    config->mDrawFriendPopup = mPages[4].mItems[3].mValue;
+    config->mBattleUI.mBattleDrawHateLine = mPages[4].mItems[0].mValue;
+    config->mBattleUI.mDrawEnemyHP = mPages[4].mItems[1].mValue;
+    config->mBattleUI.mDrawEnemyPopup = mPages[4].mItems[2].mValue;
+    config->mBattleUI.mDrawFriendPopup = mPages[4].mItems[3].mValue;
     config->mDialog.mShowDialog = mPages[4].mItems[4].mValue;
     config->mDialog.mShowTutorial = mPages[4].mItems[5].mValue;
     config->mDialog.mEventSkipType = mPages[4].mItems[6].mValue;
@@ -1002,19 +1011,19 @@ void NewCampPartsOption::fn_80525498() {
     mPages[1].mItems[0].mValue = config->mControl.mDiveType;
     mSwap[0] = config->mControl.mGatheringType;
     mSwap[1] = config->mControl.mInTacviewType;
-    mPages[2].mItems[0].mValue = 6.26f * config->mRollbackSpeed;
-    mPages[2].mItems[3].mValue = (config->m50 >> 4) & 1;
-    mPages[2].mItems[4].mValue = config->m50 & 1;
-    mPages[2].mItems[5].mValue = (config->m50 >> 1) & 1;
-    mPages[2].mItems[2].mValue = 10.0f * ((config->mAttackTurnSpeed - 0.25f) / 1.5f);
-    mPages[2].mItems[1].mValue = 10.0f * ((config->mTurnSpeed - 0.25f) / 1.5f);
-    mPages[3].mItems[0].mValue = 5.0f * config->mCameraRotSpeed;
-    mPages[3].mItems[1].mValue = (config->m50 >> 2) & 1;
-    mPages[3].mItems[2].mValue = (config->m50 >> 3) & 1;
-    mPages[4].mItems[0].mValue = config->mBattleDrawHateLine;
-    mPages[4].mItems[1].mValue = config->mDrawEnemyHP != 0;
-    mPages[4].mItems[2].mValue = config->mDrawEnemyPopup != 0;
-    mPages[4].mItems[3].mValue = config->mDrawFriendPopup != 0;
+    mPages[2].mItems[0].mValue = 6.26f * config->mCamera.mRollbackSpeed;
+    mPages[2].mItems[3].mValue = (config->mCamera.m10 >> 4) & 1;
+    mPages[2].mItems[4].mValue = config->mCamera.m10 & 1;
+    mPages[2].mItems[5].mValue = (config->mCamera.m10 >> 1) & 1;
+    mPages[2].mItems[2].mValue = 10.0f * ((config->mCamera.mAttackTurnSpeed - 0.25f) / 1.5f);
+    mPages[2].mItems[1].mValue = 10.0f * ((config->mCamera.mTurnSpeed - 0.25f) / 1.5f);
+    mPages[3].mItems[0].mValue = 5.0f * config->mCamera.mCameraRotSpeed;
+    mPages[3].mItems[1].mValue = (config->mCamera.m10 >> 2) & 1;
+    mPages[3].mItems[2].mValue = (config->mCamera.m10 >> 3) & 1;
+    mPages[4].mItems[0].mValue = config->mBattleUI.mBattleDrawHateLine;
+    mPages[4].mItems[1].mValue = config->mBattleUI.mDrawEnemyHP != 0;
+    mPages[4].mItems[2].mValue = config->mBattleUI.mDrawEnemyPopup != 0;
+    mPages[4].mItems[3].mValue = config->mBattleUI.mDrawFriendPopup != 0;
     mPages[4].mItems[4].mValue = config->mDialog.mShowDialog != 0;
     mPages[4].mItems[5].mValue = config->mDialog.mShowTutorial != 0;
     mPages[4].mItems[6].mValue = config->mDialog.mEventSkipType;

@@ -364,8 +364,6 @@ int ControlAlleyWay::vf0C() {
     return ret;
 }
 
-// NONMATCHING: draft (~82%) - the original computes the offsets (front * 15, * 10, * 4) in another order
-// and keeps them in other registers
 // inferred: climbs onto the deck in front (rotation `rot`): the position is lifted over the edge
 // when the two ray tests hit
 ControlClimbDeck::ControlClimbDeck(Chara_unk* chara, const atn::Vector3& rot) : ControlBase(chara), m08(0) {
@@ -381,7 +379,7 @@ ControlClimbDeck::ControlClimbDeck(Chara_unk* chara, const atn::Vector3& rot) : 
     mtx.SetRotationY_unk(rot.y);
     PSMTXMultVec(mtx.m, &front, &front);
     atn::Vector3 from = mChara->mPos;
-    atn::Vector3 to = mChara->mPos;
+    atn::Vector3 to = from; // inferred: copy of the copy (the original reuses z with a frsp)
     from.y += 40.0f;
     from += front * 15.0f;
     to += front * 15.0f;

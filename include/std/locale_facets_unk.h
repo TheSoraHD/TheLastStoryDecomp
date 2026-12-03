@@ -66,14 +66,16 @@ public:
     basic_streambuf<C, T>* sbuf_;
 };
 
-// inferred: the facet of a locale, created and installed on first use
+// inferred: the facet of a locale, created and installed on first use; the facet is built before the id is read
+// again and the table of the locale is loaded after it (do_put(long) 0x8023C6F4, basic_ios::init 0x80393BEC)
 template <class Facet>
 inline const Facet& use_facet(const locale& loc) {
     size_t i = Facet::id.get();
     const locale::facet* f;
     if (i >= loc.mImp.mPtr->facets_.size() || (f = loc.mImp.mPtr->facets_[i]) == 0) {
+        Facet* nf = new Facet;
         __locale_imp* imp = loc.mImp.mPtr;
-        imp->replace(new Facet, Facet::id.get());
+        imp->replace(nf, Facet::id.get());
         f = loc.mImp.mPtr->facets_[i];
     }
     return *(const Facet*)f;

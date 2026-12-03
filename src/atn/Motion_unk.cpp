@@ -101,7 +101,7 @@ int MapModelCache_unk::fn_8009FFCC() {
     return 0;
 }
 
-// NONMATCHING: 84.11% - evaluation order of the sprintf arguments and register allocation
+// inferred: the csv field is read into a local before each sprintf (the original reads it before c_str())
 void MapModelCache_unk::fn_800A005C() {
     atn::CsvTab csv((const char*)this->mFile.fn_80470580(), this->mFile.fn_8047059C());
     csv.fn_8005BCE8(atn::lbl_8087D710);
@@ -113,7 +113,8 @@ void MapModelCache_unk::fn_800A005C() {
             folder = csv.fn_8005B9CC();
         } else if (strcmp(key, "MODEL") == 0) {
             char path[0x100];
-            sprintf(path, "%s/%s", folder.c_str(), csv.fn_8005B9CC());
+            const char* name = csv.fn_8005B9CC();
+            sprintf(path, "%s/%s", folder.c_str(), name);
             const char* node = csv.fn_8005B9CC();
             if (strcmp(node, "") == 0) {
                 (this->mModel.GetModel_unk())->fn_8008AD4C(path, 0);
@@ -124,9 +125,11 @@ void MapModelCache_unk::fn_800A005C() {
             }
         } else if (strcmp(key, "MODEL_LOD") == 0) {
             char path[0x100];
-            sprintf(path, "%s/%s", folder.c_str(), csv.fn_8005B9CC());
+            const char* name = csv.fn_8005B9CC();
+            sprintf(path, "%s/%s", folder.c_str(), name);
             char nodePath[0x100];
-            sprintf(nodePath, "%s/%s", folder.c_str(), csv.fn_8005B9CC());
+            const char* node = csv.fn_8005B9CC();
+            sprintf(nodePath, "%s/%s", folder.c_str(), node);
             (this->mModel.GetModel_unk())->fn_80092F1C(path, nodePath, scale * fn_800DC288(csv.fn_8005B9CC()));
         }
     } while (csv.fn_8005BBF8() != 0);

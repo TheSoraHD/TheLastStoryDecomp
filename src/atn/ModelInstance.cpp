@@ -7,6 +7,7 @@
 #include "atn/RenderManager.h"
 #include "atn/Scene.h"
 #include "atn/AABB_unk.h"
+#include "atn/AABBTransform_unk.h"
 #include "atn/ModelInstance.h"
 
 extern "C" double fabs(double x);
@@ -247,13 +248,15 @@ void ModelInstance::vf10(RenderManager* view) {
     DrawModel_unk(model, camera);
 }
 
-// NONMATCHING: 49% - the original takes the smallest and largest corners with paired-single selects
-// (inline asm in the original headers) and builds the corners in a different order
+// NONMATCHING: 91.7% - scheduling of the box corners in the inlined fn_8008F5F8 (the original reuses the copied
+// max.z for the first corner and reloads it for the others, as in atn/Model fn_8008EEDC)
+// inferred: the box of the loaded data, transformed by the instance matrix (fn_8008F5F8 inlined) and scaled
 void ModelInstance::fn_8009EE30(const Matrix3x4& mtx) {
-    mMtx = mtx;
-    double sz = PSVECMag(&Vector3(mMtx.m[0][2], mMtx.m[1][2], mMtx.m[2][2]));
-    double sy = PSVECMag(&Vector3(mMtx.m[0][1], mMtx.m[1][1], mMtx.m[2][1]));
-    Vector3 scale(PSVECMag(&Vector3(mMtx.m[0][0], mMtx.m[1][0], mMtx.m[2][0])), sy, sz);
+    Matrix3x4& m = mMtx;
+    m = mtx;
+    double sz = PSVECMag(&Vector3(m.m[0][2], m.m[1][2], m.m[2][2]));
+    double sy = PSVECMag(&Vector3(m.m[0][1], m.m[1][1], m.m[2][1]));
+    Vector3 scale(PSVECMag(&Vector3(m.m[0][0], m.m[1][0], m.m[2][0])), sy, sz);
     float maxYZ = ((float)sy > (float)sz) ? (float)sy : (float)sz;
     float maxScale;
     if (scale.x > maxYZ) {
@@ -267,35 +270,14 @@ void ModelInstance::fn_8009EE30(const Matrix3x4& mtx) {
         return;
     }
     mSphere = mData->mModel.mSphere;
-    PSMTXMultVec(mMtx.m, &mSphere.mCenter, &mSphere.mCenter);
-    mSphere.mRadius *= maxScale * mData->mModel.mAC;
-    atn::AABB_unk* box = (atn::AABB_unk*)mData->mModel.GetRes_unk(); // inferred: box at 0x10 of the loaded data
-    if (box == 0) {
+    PSMTXMultVec(m.m, &mSphere.mCenter, &mSphere.mCenter);
+    mSphere.mRadius *= maxScale * mData->mModel.GetModel_unk()->mAC;
+    if (mData->mModel.GetRes_unk() == 0) {
         return;
     }
-    atn::AABB_unk local = *(atn::AABB_unk*)((unsigned char*)box + 0x10);
-    Vector3 corners[8];
-    corners[0] = Vector3(local.mMin.x, local.mMin.y, local.mMin.z);
-    corners[1] = Vector3(local.mMax.x, local.mMin.y, local.mMin.z);
-    corners[2] = Vector3(local.mMin.x, local.mMax.y, local.mMin.z);
-    corners[3] = Vector3(local.mMax.x, local.mMax.y, local.mMin.z);
-    corners[4] = Vector3(local.mMin.x, local.mMin.y, local.mMax.z);
-    corners[5] = Vector3(local.mMax.x, local.mMin.y, local.mMax.z);
-    corners[6] = Vector3(local.mMin.x, local.mMax.y, local.mMax.z);
-    corners[7] = Vector3(local.mMax.x, local.mMax.y, local.mMax.z);
-    PSMTXMultVecArray(mMtx.m, corners, corners, 8);
-    atn::AABB_unk out;
-    out.mMin = corners[0];
-    out.mMax = corners[0];
-    for (int i = 1; i < 8; i++) {
-        if (corners[i].x < out.mMin.x) out.mMin.x = corners[i].x;
-        if (corners[i].y < out.mMin.y) out.mMin.y = corners[i].y;
-        if (corners[i].z < out.mMin.z) out.mMin.z = corners[i].z;
-        if (corners[i].x > out.mMax.x) out.mMax.x = corners[i].x;
-        if (corners[i].y > out.mMax.y) out.mMax.y = corners[i].y;
-        if (corners[i].z > out.mMax.z) out.mMax.z = corners[i].z;
-    }
-    mBox = out;
+    mBox.mMin = mData->mModel.GetRes_unk()->GetMin_unk();
+    mBox.mMax = mData->mModel.GetRes_unk()->GetMax_unk();
+    mBox = fn_8008F5F8(mBox, m);
     mBox = mBox.fn_80070B60(mData->mModel.mAC);
 }
 

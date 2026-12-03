@@ -1484,64 +1484,67 @@ static inline float EffectMax_unk(float a, float b) {
 }
 #define EFFECT_MAX3_UNK(a, b, c) EFFECT_MAX_UNK(a, EffectMax_unk(b, c))
 
-// NONMATCHING: 85% - the maximum of the three scales is evaluated again by the original only in its
-// inner part (macro over an inline); the model pointer is loaded first; stack slots of the vectors
+// inferred: length of the vector (m[i], m[i + 4], m[i + 8]) of a matrix with rows of four floats (name
+// invented; its vector is a local of the inline)
+static inline float EffectMag_unk(const float* m, int i) {
+    Vector3 v(m[i], m[i + 4], m[i + 8]);
+    return PSVECMag(&v);
+}
+
 // inferred: grows the bounding radius of an instance (mC8) with a slot: a model (its scale and the
 // shape of the emitter), the fade items, or the emission point
-void EffectInst_unk::fn_80230F3C(EffectSlot_unk* slot) {
-    EffectFileEntry_unk* entry = slot->m1C;
+void EffectInst_unk::fn_80230F3C(const EffectSlot_unk* slot) {
+    const EffectFileEntry_unk* entry = slot->m1C;
     EffectParam_unk* param = this->mParam;
     float r;
     if (entry->mType == 1) {
-        float size = EFFECT_MAX3_UNK(atn::Abs_unk(slot->mB0), atn::Abs_unk(slot->mB4), atn::Abs_unk(slot->mB8)) *
-                     entry->m134;
         EffectInst_unk* model = slot->m08;
+        float size = EFFECT_MAX3_UNK(atn::Abs_unk(slot->mB0), atn::Abs_unk(slot->mB4), atn::Abs_unk(slot->mB8));
+        size *= entry->m134;
         float ext = size * model->mA8;
-        ext = size * PSVECMag(&model->mPos) + ext;
+        ext += size * PSVECMag(&model->mPos);
         switch (this->m08) {
         case 3:
             if ((this->m10 & 1) != 1) {
                 float* m = this->m0C;
-                Vector3 c3(m[4], m[8], m[12]);
-                float a = PSVECMag(&c3);
-                Vector3 c2(m[3], m[7], m[11]);
-                float b = PSVECMag(&c2);
-                Vector3 c1(m[2], m[6], m[10]);
-                Vector3 k(PSVECMag(&c1), b, a);
+                float a = EffectMag_unk(m, 4);
+                float b = EffectMag_unk(m, 3);
+                Vector3 k(EffectMag_unk(m, 2), b, a);
                 ext *= EFFECT_MAX_UNK(1.0f, EFFECT_MAX3_UNK(atn::Abs_unk(k.x), atn::Abs_unk(k.y), atn::Abs_unk(k.z)));
             }
             break;
         case 5:
             if ((this->m10 & 1) != 1) {
                 float* m = this->m0C;
-                Vector3 c3(m[2], m[6], m[10]);
-                float a = PSVECMag(&c3);
-                Vector3 c2(m[1], m[5], m[9]);
-                float b = PSVECMag(&c2);
-                Vector3 c1(m[0], m[4], m[8]);
-                Vector3 k(PSVECMag(&c1), b, a);
+                float a = EffectMag_unk(m, 2);
+                float b = EffectMag_unk(m, 1);
+                Vector3 k(EffectMag_unk(m, 0), b, a);
                 ext *= EFFECT_MAX_UNK(1.0f, EFFECT_MAX3_UNK(atn::Abs_unk(k.x), atn::Abs_unk(k.y), atn::Abs_unk(k.z)));
             }
             break;
         }
         Vector3 d(slot->m80.x - this->mPos.x, slot->m80.y - this->mPos.y, slot->m80.z - this->mPos.z);
-        r = PSVECMag(&d) + atn::Abs_unk(ext);
+        r = PSVECMag(&d);
+        r += atn::Abs_unk(ext);
     } else if (param->m4C & 0x20000) {
         r = 0.0f;
         for (unsigned int i = 0; i < slot->m1AC; i++) {
             EffectFade_unk* fade = &slot->m1A8[(i + slot->m1B0) % slot->m1B4];
-            float s = fade->m10 * slot->m1C->m134;
+            float s = fade->m10;
+            s *= slot->m1C->m134;
             Vector3 d(fade->m00 - this->mPos.x, fade->m04 - this->mPos.y, fade->m08 - this->mPos.z);
-            float v = PSVECMag(&d) + atn::Abs_unk(s);
+            float v = PSVECMag(&d);
+            v += atn::Abs_unk(s);
             if (v > r) {
                 r = v;
             }
         }
     } else {
-        float s = EFFECT_MAX3_UNK(atn::Abs_unk(slot->mB0), atn::Abs_unk(slot->mB4), atn::Abs_unk(slot->mB8));
+        float size = EFFECT_MAX3_UNK(atn::Abs_unk(slot->mB0), atn::Abs_unk(slot->mB4), atn::Abs_unk(slot->mB8));
+        size *= entry->m134;
         Vector3 d(slot->m80.x - this->mPos.x, slot->m80.y - this->mPos.y, slot->m80.z - this->mPos.z);
-        float size = s * entry->m134;
-        r = PSVECMag(&d) + atn::Abs_unk(size);
+        r = PSVECMag(&d);
+        r += atn::Abs_unk(size);
     }
     float m = EFFECT_MAX_UNK(0.01f, r);
     if (m > this->mC8) {
@@ -2401,23 +2404,29 @@ extern "C" void fn_80233B40(EffectColor_unk* out, EffectSlot_unk* slot, int emit
     }
 }
 
-// inferred: random value in [-range, range] in steps of range / 500 (0 when the range is 0; name invented)
-static inline float EffectRand_unk(float range) {
+// inferred: random value in [-range, range] in steps of range / 500 (0 when the range is 0; name invented;
+// the range by reference and copied, the 0.0 returned by the else path)
+static inline float EffectRand_unk(const float& r) {
     float v = 0.0f;
+    float range = r;
     if (v != range) {
         float lo = -range;
-        v = (range - lo) * ((float)(rand() % 1001) / 1000.0f) + lo;
+        return (range - lo) * ((float)(rand() % 1001) / 1000.0f) + lo;
     }
     return v;
 }
 
-// NONMATCHING: 86.5% - registers of the range and its negation swapped (f29/f30), the 0.0 of the
-// compare is loaded first; the original keeps a fourth saved float (f28) for the 0.0 base of m12C
+// inferred: EffectRand_unk through one more inline level (name invented; only the first value of
+// fn_80233D74 is read this way: its range and negation take f30/f29 as in the original)
+static inline float EffectRandOf_unk(const float& range) {
+    return EffectRand_unk(range);
+}
+
 // inferred: random start values of a slot: each one is 1 or 0 (flag bit 0 of the parameters) plus a
-// random value in its range
-void EffectSlot_unk::fn_80233D74(EffectParam_unk* param) {
+// random value in its range (the base of m12C is a 0.0 kept in a register, as in the original)
+void EffectSlot_unk::fn_80233D74(const EffectParam_unk* param) {
     float base = (param->m84 & 1) ? 1.0f : 0.0f;
-    this->m100.x = base + EffectRand_unk(param->m188);
+    this->m100.x = base + EffectRandOf_unk(param->m188);
     this->m100.y = base + EffectRand_unk(param->m18C);
     this->m100.z = base + EffectRand_unk(param->m190);
     base = (param->m7C & 1) ? 1.0f : 0.0f;
@@ -2437,7 +2446,8 @@ void EffectSlot_unk::fn_80233D74(EffectParam_unk* param) {
     this->m120.x = base + EffectRand_unk(param->m110);
     this->m120.y = base + EffectRand_unk(param->m114);
     this->m120.z = base + EffectRand_unk(param->m118);
-    this->m12C = 0.0f + EffectRand_unk(param->m1F4);
+    base = 0.0f;
+    this->m12C = base + EffectRand_unk(param->m1F4);
     base = (param->m9C & 1) ? 1.0f : 0.0f;
     this->m130.x = base + EffectRand_unk(param->m228);
     this->m130.y = base + EffectRand_unk(param->m22C);

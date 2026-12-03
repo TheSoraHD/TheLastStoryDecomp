@@ -73,8 +73,12 @@ inline Inventory::EquipSet_unk::EquipSet_unk() {
     memset(mWeapons, 0, 0x20);
 }
 
+// inferred: clears the data (as in game/CharaStatus.cpp)
+inline CharaStatusData_unk::CharaStatusData_unk() {
+    memset(this, 0, sizeof(*this));
+}
+
 inline InventoryFinish_unk::InventoryFinish_unk() : mChara(0) {
-    memset(&mData, 0, sizeof(mData));
     m80 = 0;
     m84 = 0;
     m88 = 0;
@@ -1502,7 +1506,7 @@ void Inventory::fn_8044D490(int index) {
     if (index < 0 || index >= (int)this->mIdentify.size()) {
         return;
     }
-    this->mIdentify.erase(&this->mIdentify[index]);
+    this->mIdentify.erase(&this->mIdentify[(unsigned int)index]);
 }
 
 void Inventory::fn_8044D4F0() {
@@ -1529,7 +1533,6 @@ int Inventory::fn_8044D560() {
     return this->mIdentify.size();
 }
 
-// NONMATCHING: the original recomputes the erased element from `index` (r30) instead of reusing r31
 // inferred: identifies the item `index` of the list: adds it to the bag and removes it from the list
 // (game/ShopIdentify)
 void Inventory::fn_8044D56C(int index) {
@@ -1545,7 +1548,7 @@ void Inventory::fn_8044D56C(int index) {
     if (0 <= slot && slot < 0x600) {
         this->mItems[slot].m0C = 1;
     }
-    this->mIdentify.erase(&this->mIdentify[index]);
+    this->mIdentify.erase(&this->mIdentify[(unsigned int)index]);
 }
 
 void Inventory::AddMoney(int n) {

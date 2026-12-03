@@ -6770,39 +6770,63 @@ int GameEventScript::fn_803AC708(CharaTask* chara) {
     return 0;
 }
 
-// inferred: the set point of `chara` has a picked script whose event is of kind 7 (name invented)
-inline int GameEventScript::HasTalkEvent_unk(atn::SimpleArray<gs::NpcSetPoint>& points,
-                                             atn::SimpleArray<ScriptNpcFlag_unk>& flags, CharaTask* chara) {
-    for (unsigned int i = 0; i < points.size(); i++) {
-        gs::NpcSetPoint& point = points[i];
-        if (point.mId == chara->m58) {
-            int script = flags[i].m00;
-            if (script >= 0 && script < point.m140.mSize) {
-                const ScriptEventConds_unk* e = (const ScriptEventConds_unk*)FindEvent_unk(point.m140[script]);
-                if (e != 0 && e->m0C == 7) {
-                    return 1;
-                }
-            }
-            return 0;
-        }
-    }
-    return 0;
-}
+// inferred: mType and the character are read through a copy before the enemy and npc tests (the original
+// reloads mType after each loop); names invented
+static inline int TypeOf_unk(const int& type) { return type; }
+static inline CharaTask* CharaOf_unk(CharaTask* const& chara) { return chara; }
 
-// NONMATCHING: 85.3% - registers (the original keeps the type in r5 and the party test in r0)
 // inferred: the character has an event of kind 7 at its set point (NPC, enemy or friend)
 int GameEventScript::fn_803AC978(CharaTask* chara) {
     if (chara == 0) {
         return 0;
     }
-    if (chara->IsPartyMember_unk() && HasTalkEvent_unk(mScene->m80, m114, chara)) {
-        return 1;
+    if (chara->IsPartyMember_unk()) {
+        atn::SimpleArray<gs::NpcSetPoint>& points = mScene->m80;
+        for (unsigned int i = 0; i < points.size(); i++) {
+            gs::NpcSetPoint& point = points[i];
+            if (point.mId == chara->m58) {
+                int script = m114[i].m00;
+                if (script >= 0 && script < point.m140.mSize) {
+                    const ScriptEventConds_unk* e = (const ScriptEventConds_unk*)FindEvent_unk(point.m140[script]);
+                    if (e != 0 && e->m0C == 7) {
+                        return 1;
+                    }
+                }
+                break;
+            }
+        }
     }
-    if (chara->mType == 2 && HasTalkEvent_unk(mScene->m88, m11C, chara)) {
-        return 1;
+    if (TypeOf_unk(chara->mType) == 2) {
+        atn::SimpleArray<gs::NpcSetPoint>& points = mScene->m88;
+        for (unsigned int i = 0; i < points.size(); i++) {
+            gs::NpcSetPoint& point = points[i];
+            if (point.mId == chara->m58) {
+                int script = m11C[i].m00;
+                if (script >= 0 && script < point.m140.mSize) {
+                    const ScriptEventConds_unk* e = (const ScriptEventConds_unk*)FindEvent_unk(point.m140[script]);
+                    if (e != 0 && e->m0C == 7) {
+                        return 1;
+                    }
+                }
+                break;
+            }
+        }
     }
-    if (chara->mType == 3 && HasTalkEvent_unk(mScene->m90, m124, chara)) {
-        return 1;
+    if (CharaOf_unk(chara)->mType == 3) {
+        atn::SimpleArray<gs::NpcSetPoint>& points = mScene->m90;
+        for (unsigned int i = 0; i < points.size(); i++) {
+            gs::NpcSetPoint& point = points[i];
+            if (point.mId == chara->m58) {
+                int script = m124[i].m00;
+                if (script >= 0 && script < point.m140.mSize) {
+                    const ScriptEventConds_unk* e = (const ScriptEventConds_unk*)FindEvent_unk(point.m140[script]);
+                    if (e != 0 && e->m0C == 7) {
+                        return 1;
+                    }
+                }
+                break;
+            }
+        }
     }
     return 0;
 }

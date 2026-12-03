@@ -256,6 +256,9 @@ struct CharaStatusTail_unk {
 };
 
 struct CharaStatusData_unk {
+    // inferred: clears it with memset (inline body in game/CharaStatus.cpp and game/ItemManager_unk.cpp); with a
+    // constructor the copies go member by member (copy of CharaStatusBase in Em203GreaterDaemon::fn_8028D5C8)
+    CharaStatusData_unk();
     int m00;
     int mExp;              // 0x1AC: inferred: experience (fn_8012B028)
     float m08;             // 0x1B0: inferred: bonuses added by fn_8012B3E8

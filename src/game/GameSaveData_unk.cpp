@@ -1012,60 +1012,45 @@ void GameSaveInventory_unk::fn_803BD6C0(int mode) {
     }
 }
 
-// NONMATCHING: the original copies the player settings of GameConfig_unk (0x244-0x334) into a local, sets
-// mAlwaysBirdview in it and copies it back member by member (no type for that block yet); the small arrays of
-// SetConfig go through word copies
+// inferred: the config pointer read through a copy (the original loads lbl_8087F0A8 again for the copy
+// back of the player block); name invented
+static inline GameConfig_unk* ConfigOf_unk(GameConfig_unk* const& config) { return config; }
+
 // inferred: restores the settings (format 7 and later), then the defaults of the settings added by later
 // formats
 void GameSaveSettings_unk::fn_803BD79C() {
     if (lbl_8087DD64 >= 7) {
-        lbl_8087F0A8->mPlayer.mAlwaysBirdview = mAlwaysBirdview & 1;
-        SetConfig::sInstance->mControl.m00 = m08;
-        SetConfig::sInstance->mControl.mAttackType = mAttackType;
-        SetConfig::sInstance->mControl.mDiveType = mDiveType;
-        SetConfig::sInstance->mControl.mInTacviewType = mInTacviewType;
-        SetConfig::sInstance->mControl.mGatheringType = mGatheringType;
-        memcpy(SetConfig::sInstance->m38, m1C, sizeof(m1C));
-        SetConfig::sInstance->mAttackTurnSpeed = mAttackTurnSpeed;
-        SetConfig::sInstance->mTurnSpeed = mTurnSpeed;
-        SetConfig::sInstance->mRollbackSpeed = mRollbackSpeed;
-        SetConfig::sInstance->mCameraRotSpeed = mCameraRotSpeed;
-        SetConfig::sInstance->m50 = m34;
-        SetConfig::sInstance->mRotDelay = mRotDelay;
-        SetConfig::sInstance->mBattleDrawHateLine = mBattleDrawHateLine;
-        SetConfig::sInstance->mDrawEnemyHP = mDrawEnemyHP;
-        SetConfig::sInstance->mDrawEnemyPopup = mDrawEnemyPopup;
-        SetConfig::sInstance->mDrawFriendPopup = mDrawFriendPopup;
-        memcpy(SetConfig::sInstance->m68, m4C, sizeof(m4C));
-        SetConfig::sInstance->mDialog.mShowDialog = mShowDialog;
-        SetConfig::sInstance->mDialog.mShowTutorial = mShowTutorial;
-        SetConfig::sInstance->mDialog.mEventSkipType = mEventSkipType;
-        SetConfig::sInstance->mDialog.mEventCameraControl = mEventCameraControl;
-        memcpy(SetConfig::sInstance->m88, m6C, sizeof(m6C));
+        PlayerConfig_unk player = ConfigOf_unk(lbl_8087F0A8)->mPlayer;
+        player.mAlwaysBirdview = mAlwaysBirdview & 1;
+        lbl_8087F0A8->mPlayer = player;
+        SetConfig::sInstance->mControl = mControl;
+        SetConfig::sInstance->mCamera = mCamera;
+        SetConfig::sInstance->mBattleUI = mBattleUI;
+        SetConfig::sInstance->mDialog = mDialog;
         SetConfig::sInstance->fn_8057F1B4(&mSound);
         SetConfig::sInstance->fn_8057F198(m88);
     }
     if (lbl_8087DD64 < 8) {
-        SetConfig::sInstance->mAttackTurnSpeed = 1.0f;
-        SetConfig::sInstance->mTurnSpeed = 1.0f;
-        SetConfig::sInstance->mRollbackSpeed = 0.8f;
-        SetConfig::sInstance->mCameraRotSpeed = 1.0f;
-        SetConfig::sInstance->mRotDelay = 31.0f;
-        SetConfig::sInstance->m50 = 16;
+        CameraConfig_unk* camera = &SetConfig::sInstance->mCamera;
+        camera->mAttackTurnSpeed = 1.0f;
+        camera->mTurnSpeed = 1.0f;
+        camera->mRollbackSpeed = 0.8f;
+        camera->mCameraRotSpeed = 1.0f;
+        camera->mRotDelay = 31.0f;
+        camera->m10 = 16;
     }
     if (lbl_8087DD64 < 14) {
-        SetConfig::sInstance->mTurnSpeed = 1.0f;
-        SetConfig::sInstance->mRotDelay = 1.0f;
+        SetConfig::sInstance->mCamera.mTurnSpeed = 1.0f;
+        SetConfig::sInstance->mCamera.mRotDelay = 1.0f;
     }
     if (lbl_8087DD64 < 15) {
-        SetConfig::sInstance->mAttackTurnSpeed = 1.0f;
+        SetConfig::sInstance->mCamera.mAttackTurnSpeed = 1.0f;
     }
 }
 
 GameSaveData_unk::GameSaveData_unk() : m0000(0) {}
 
-// NONMATCHING: the original copies SetConfig 0x24..0xA8 in seven struct assignments (one load of
-// SetConfig::sInstance each); SetConfig declares single members there (game/SetConfig.h)
+// NONMATCHING: 99.9% - mode in r28 instead of r29 (mutsweep, const, unsigned: no change)
 void GameSaveData_unk::fn_803BDEE4() {
     m0000 = 1;
     if (GameTimer::sInstance) {
@@ -1090,28 +1075,10 @@ void GameSaveData_unk::fn_803BDEE4() {
     mSettings.mAlwaysBirdview = 0;
     int mode = mFlags.mFlags[0x391];
     mSettings.mAlwaysBirdview = lbl_8087F0A8->mPlayer.mAlwaysBirdview != 0;
-    mSettings.m08 = SetConfig::sInstance->mControl.m00;
-    mSettings.mAttackType = SetConfig::sInstance->mControl.mAttackType;
-    mSettings.mDiveType = SetConfig::sInstance->mControl.mDiveType;
-    mSettings.mInTacviewType = SetConfig::sInstance->mControl.mInTacviewType;
-    mSettings.mGatheringType = SetConfig::sInstance->mControl.mGatheringType;
-    memcpy(mSettings.m1C, SetConfig::sInstance->m38, sizeof(mSettings.m1C));
-    mSettings.mAttackTurnSpeed = SetConfig::sInstance->mAttackTurnSpeed;
-    mSettings.mTurnSpeed = SetConfig::sInstance->mTurnSpeed;
-    mSettings.mRollbackSpeed = SetConfig::sInstance->mRollbackSpeed;
-    mSettings.mCameraRotSpeed = SetConfig::sInstance->mCameraRotSpeed;
-    mSettings.m34 = SetConfig::sInstance->m50;
-    mSettings.mRotDelay = SetConfig::sInstance->mRotDelay;
-    mSettings.mBattleDrawHateLine = SetConfig::sInstance->mBattleDrawHateLine;
-    mSettings.mDrawEnemyHP = SetConfig::sInstance->mDrawEnemyHP;
-    mSettings.mDrawEnemyPopup = SetConfig::sInstance->mDrawEnemyPopup;
-    mSettings.mDrawFriendPopup = SetConfig::sInstance->mDrawFriendPopup;
-    memcpy(mSettings.m4C, SetConfig::sInstance->m68, sizeof(mSettings.m4C));
-    mSettings.mShowDialog = SetConfig::sInstance->mDialog.mShowDialog;
-    mSettings.mShowTutorial = SetConfig::sInstance->mDialog.mShowTutorial;
-    mSettings.mEventSkipType = SetConfig::sInstance->mDialog.mEventSkipType;
-    mSettings.mEventCameraControl = SetConfig::sInstance->mDialog.mEventCameraControl;
-    memcpy(mSettings.m6C, SetConfig::sInstance->m88, sizeof(mSettings.m6C));
+    mSettings.mControl = SetConfig::sInstance->mControl;
+    mSettings.mCamera = SetConfig::sInstance->mCamera;
+    mSettings.mBattleUI = SetConfig::sInstance->mBattleUI;
+    mSettings.mDialog = SetConfig::sInstance->mDialog;
     mSettings.mSound = SetConfig::sInstance->mSound;
     mSettings.m88 = SetConfig::sInstance->mA4;
     mFlags.fn_803BA120(mode);
@@ -1138,8 +1105,8 @@ void GameSaveData_unk::fn_803BDEE4() {
     }
     mInventory.fn_803BD6C0(mode);
     if (mode == 2) {
-        mSettings.mEventSkipType = 1;
-        mSettings.mEventCameraControl = 1;
+        mSettings.mDialog.mEventSkipType = 1;
+        mSettings.mDialog.mEventCameraControl = 1;
     }
     mChecksum = fn_800DC500(this, (char*)&mChecksum - (char*)this);
 }

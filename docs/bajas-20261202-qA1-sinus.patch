@@ -1,0 +1,119 @@
+diff -ru a/config/SLSP01/game_units.json b/config/SLSP01/game_units.json
+--- a/config/SLSP01/game_units.json	2026-12-02 06:58:56.559431790 +0100
++++ b/config/SLSP01/game_units.json	2026-12-02 06:58:56.596163107 +0100
+@@ -171,6 +171,7 @@
+  },
+  {
+   "name": "atn/SinusCurve.cpp",
++  "mw_version": "Wii/1.6",
+   "classes": [
+    "atn::Polynomial2Curve",
+    "atn::Polynomial1Curve",
+diff -ru a/configure.py b/configure.py
+--- a/configure.py	2026-12-02 06:58:56.551299128 +0100
++++ b/configure.py	2026-12-02 06:58:56.595922161 +0100
+@@ -385,8 +385,11 @@
+     path = Path("config") / config.version / "game_units.json"
+     if not path.exists():
+         return []
++    # "mw_version" in a unit overrides the compiler of the game library for that unit
++    # (atn/SinusCurve: Wii/1.5+ limits the recursive inlining of ~Curve like the original)
+     return [
+-        Object(Matching if u.get("matching") else NonMatching, u["name"])
++        Object(Matching if u.get("matching") else NonMatching, u["name"],
++               **({"mw_version": u["mw_version"]} if "mw_version" in u else {}))
+         for u in json.loads(path.read_text())
+     ]
+ 
+diff -ru a/include/atn/Curve.h b/include/atn/Curve.h
+--- a/include/atn/Curve.h	2026-12-02 06:59:04.685821794 +0100
++++ b/include/atn/Curve.h	2026-12-02 06:59:04.703652959 +0100
+@@ -9,12 +9,9 @@
+ namespace atn {
+ 
+ // inferred: curve y = f(x) that keeps its integral and its derivative; member names invented
+-// NONMATCHING: the weak copies checked_delete<Curve> (22.5%) and ~Curve (26.8%) and the ten
+-// vf08/vf0C (about 55%) differ only in how deep the mutually recursive inlines ~scoped_ptr ->
+-// checked_delete -> ~Curve are expanded: the original expands checked_delete less (it calls ~Curve)
+-// and ~Curve and the reset in vf08/vf0C more (three levels of ~Curve, then a call to ~Curve).
+-// ~scoped_ptr<Curve> already matches. Tried: explicit inline / out-of-line / late inline ~Curve,
+-// virtual ~Curve, own scoped_ptr variants (reset without swap, delete without checked_delete).
++// The weak copies checked_delete<Curve>, ~Curve and the scoped_ptr resets of vf08/vf0C expand the
++// mutually recursive inlines ~scoped_ptr -> checked_delete -> ~Curve as deep as MWCC Wii/1.5+ does
++// (Wii/1.0-1.3 stop earlier): the unit is built with Wii/1.6 (game_units.json).
+ class Curve {
+ public:
+     Curve() {}
+diff -ru a/src/atn/SinusCurve.cpp b/src/atn/SinusCurve.cpp
+--- a/src/atn/SinusCurve.cpp	2026-12-02 06:58:56.557679706 +0100
++++ b/src/atn/SinusCurve.cpp	2026-12-02 06:58:56.596384092 +0100
+@@ -5,67 +5,57 @@
+ 
+ namespace atn {
+ 
+-// NONMATCHING: 56.7% - see the note on Curve (inline depth of the scoped_ptr reset)
+ Curve* SinusCurve::vf08() {
+     m00.reset(new ((MemoryTag)1, "", "", 0) CosinusCurve(-m0C / m10, m10, m14));
+     return m00.get();
+ }
+ 
+ // inferred: the original passes the frequency as the amplitude
+-// NONMATCHING: 55.7% - see the note on Curve (inline depth of the scoped_ptr reset)
+ Curve* SinusCurve::vf0C() {
+     m04.reset(new ((MemoryTag)1, "", "", 0) CosinusCurve(m10, m10, m14));
+     return m04.get();
+ }
+ 
+-// NONMATCHING: 56.4% - see the note on Curve (inline depth of the scoped_ptr reset)
+ Curve* CosinusCurve::vf08() {
+     m00.reset(new ((MemoryTag)1, "", "", 0) SinusCurve(m0C / m10, m10, m14));
+     return m00.get();
+ }
+ 
+ // inferred: the original passes the frequency as the amplitude
+-// NONMATCHING: 56.1% - see the note on Curve (inline depth of the scoped_ptr reset)
+ Curve* CosinusCurve::vf0C() {
+     m04.reset(new ((MemoryTag)1, "", "", 0) SinusCurve(-m10, m10, m14));
+     return m04.get();
+ }
+ 
+-// NONMATCHING: 55.4% - see the note on Curve (inline depth of the scoped_ptr reset)
+ Curve* ConstantCurve::vf08() {
+     m00.reset(new ((MemoryTag)1, "", "", 0) Polynomial1Curve(m0C, 0.0f));
+     return m00.get();
+ }
+ 
+-// NONMATCHING: 54.7% - see the note on Curve (inline depth of the scoped_ptr reset)
+ Curve* ConstantCurve::vf0C() {
+     m04.reset(new ((MemoryTag)1, "", "", 0) ConstantCurve(0.0f));
+     return m04.get();
+ }
+ 
+-// NONMATCHING: 56.7% - see the note on Curve (inline depth of the scoped_ptr reset)
+ Curve* Polynomial1Curve::vf08() {
+-    m00.reset(new ((MemoryTag)1, "", "", 0) Polynomial2Curve(m0C * 0.5f, m10, 0.0f));
++    m00.reset(new ((MemoryTag)1, "", "", 0) Polynomial2Curve(m0C / 2.0f, m10, 0.0f));
+     return m00.get();
+ }
+ 
+-// NONMATCHING: 54.7% - see the note on Curve (inline depth of the scoped_ptr reset)
+ Curve* Polynomial1Curve::vf0C() {
+     m04.reset(new ((MemoryTag)1, "", "", 0) ConstantCurve(m0C));
+     return m04.get();
+ }
+ 
+ // inferred: the original returns a zero constant here
+-// NONMATCHING: 54.7% - see the note on Curve (inline depth of the scoped_ptr reset)
+ Curve* Polynomial2Curve::vf08() {
+     m00.reset(new ((MemoryTag)1, "", "", 0) ConstantCurve(0.0f));
+     return m00.get();
+ }
+ 
+ // inferred: the original halves the first coefficient instead of doubling it
+-// NONMATCHING: 56.0% - see the note on Curve (inline depth of the scoped_ptr reset)
+ Curve* Polynomial2Curve::vf0C() {
+-    m04.reset(new ((MemoryTag)1, "", "", 0) Polynomial1Curve(m0C * 0.5f, m10));
++    m04.reset(new ((MemoryTag)1, "", "", 0) Polynomial1Curve(m0C / 2.0f, m10));
+     return m04.get();
+ }
+ 

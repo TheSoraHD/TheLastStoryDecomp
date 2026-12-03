@@ -1261,9 +1261,37 @@ void Em203GreaterDaemon::fn_8028CFE0() {
     }
 }
 
+// inferred: rotates `v` around z (name invented)
+static inline void RotateZ_unk(atn::Vector3& v, float angle) {
+    Mtx m;
+    PSMTXRotRad(m, 'z', angle);
+    PSMTXMultVec(m, &v, &v);
+}
+
+// inferred: plays `efp` on `model` with no offset and a white colour (as in game/Em003LesserDaemon.cpp; name
+// invented)
+static inline void PlayEffectM_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
+    atn::Vector3 pos;
+    atn::Vector3 rot;
+    Color4f_unk color;
+    rot.x = 0.0f;
+    rot.y = 0.0f;
+    rot.z = 0.0f;
+    pos.x = 0.0f;
+    pos.y = 0.0f;
+    pos.z = 0.0f;
+    color.r = 1.0f;
+    color.g = 1.0f;
+    color.b = 1.0f;
+    color.a = 1.0f;
+    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+}
+
 // inferred: state 12 (drains Arganan: every AbsorbTime seconds a damage is applied to him and a
 // homing magic is fired from his head; m162C counts the drains)
-// NONMATCHING: 76.81% - grand attack; register allocation and stack layout
+// NONMATCHING: 98.66% - the original calls ~CharaStatusBase out of line at the end of the block (inline and
+// empty in our header: defining it in game/CharaStatus.cpp gives 99.19 but renumbers the @N of ~260 units);
+// float registers of the DaemonHoming_unk constructor stores; the model pointer of the two node lookups
 void Em203GreaterDaemon::fn_8028D5C8() {
     int done = 1;
     if (m162C < m19AC) {
@@ -1273,37 +1301,33 @@ void Em203GreaterDaemon::fn_8028D5C8() {
             DamageResult_unk damage;
             damage.mDamage = m19B0;
             damage.mType = 1;
-            CharaStatusBase status(m1630->mStatus);
+            // the original copies the status member by member, lowers the hit points of the copy, writes it
+            // back with memcpy and destroys the copy
+            CharaStatusBase& current = m1630->mStatus;
+            CharaStatusBase status(current);
             status.m04 -= (float)damage.mDamage;
+            memcpy(&current, &status, sizeof(CharaStatusBase));
             lbl_8087F048->fn_80108C10(&damage, m1630->mPos + atn::Vector3(0.0f, 15.0f, 0.0f), this, m1630, 0, 0);
             atn::Vector3 head = ((atn::Matrix3x4*)m1630->mMotion.GetNodeMtx_unk("spine"))->GetTrans_unk();
             atn::Vector3 spine = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("spine"))->GetTrans_unk();
             atn::Vector3 dir = spine - head;
-            Mtx m;
-            PSMTXRotRad(m, 'z', 0.7853982f);
-            PSMTXMultVec(m, &dir, &dir);
+            RotateZ_unk(dir, 0.7853982f);
             DaemonHoming_unk param;
-            param.mTarget = this;
             param.mAccel = 0.3f;
+            param.mTarget = this;
             param.mMaxSpeed = m199C;
             param.mTime = (float)m14CC->m5C;
             param.mTurn = 0.017453292f * m19A0;
             lbl_8087F048->fn_800F8574(m1630, m14D8, &head, &dir, &param, 4, 0, 0.0f, 1.0f);
             fn_80232B7C(0, 0);
-            atn::Vector3 pos(0.0f, 0.0f, 0.0f);
-            atn::Vector3 rot(0.0f, 0.0f, 0.0f);
-            Color4f_unk color;
-            color.r = 1.0f;
-            color.g = 1.0f;
-            color.b = 1.0f;
-            color.a = 1.0f;
-            lbl_8087F3C0->fn_8023A8B4(&m1634, &m1630->mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
+            PlayEffectM_unk(lbl_8087F3C0, &m1634, &m1630->mMotion);
             m162C++;
         }
     }
     if (mMotion.mTracks[0].m00 == 0x13F) {
         done = 0;
-        if (mMotion.mTracks[0].m08 >= mMotion.fn_80097D7C(0)) {
+        float frame = mMotion.mTracks[0].m08;
+        if (frame >= mMotion.fn_80097D7C(0)) {
             PlayMotion_unk(2, 1, 0, 1.0f);
         }
         if (mMotion.mTracks[0].m08 > 38.0f && mMotion.mTracks[0].m08 <= 39.0f) {
@@ -1314,13 +1338,16 @@ void Em203GreaterDaemon::fn_8028D5C8() {
             field->mCamera.mShake.mHeight = 3.0f;
         }
     }
-    if (done && IsMotionNearEnd_unk(2.0f)) {
-        m162C = 0;
-        ResetState_unk();
-        m58C = 6;
-        fn_8016E970(3);
-        PlayMotion_unk(2, 1, 0, 1.0f);
-        lbl_8087F3C0->fn_80239DAC(this, -2, 1);
+    if (done) {
+        float frame = mMotion.mTracks[0].m08;
+        if (frame >= mMotion.fn_80097D7C(0) - 2.0f) {
+            m162C = 0;
+            ResetState_unk();
+            m58C = 6;
+            fn_8016E970(3);
+            PlayMotion_unk(2, 1, 0, 1.0f);
+            lbl_8087F3C0->fn_80239DAC(this, -2, 1);
+        }
     }
 }
 

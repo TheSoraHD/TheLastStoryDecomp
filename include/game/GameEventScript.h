@@ -290,7 +290,7 @@ public:
     void fn_8039AB10(); // inferred: finds the talk event box of the leader
     void fn_8039AF50(); // inferred: finds the talk event sphere of the leader
     inline int HasTalkEvent_unk(atn::SimpleArray<gs::NpcSetPoint>& points, atn::SimpleArray<ScriptNpcFlag_unk>& flags,
-                                CharaTask* chara); // inferred: helper of fn_803AC978 (name invented)
+                                CharaTask* chara); // inferred: unused (fn_803AC978 writes its loops in place); kept: removing it renumbers the @N of the units that include this header
     void fn_803ACD08();
 
     // inferred: next command after `cmd` (inline; out-of-line copy 0x8039CCB4)

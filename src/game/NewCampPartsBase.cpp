@@ -61,10 +61,18 @@ inline atn::Matrix3x4 NodeWorld_unk(NewCampPartsEntry_unk* entry, const char* no
     PSMTXConcat(entry->mModel->mMtx.m, mtx.m, mtx.m);
     return mtx;
 }
+// inferred: componentwise reciprocal (name invented)
+inline atn::Vector3 Recip_unk(const atn::Vector3& v) {
+    return atn::Vector3(1.0f / v.x, 1.0f / v.y, 1.0f / v.z);
+}
 inline atn::Matrix3x4 ScaleMtx_unk(const atn::Vector3& v) {
     atn::Matrix3x4 m;
     PSMTXScale(m.m, v.x, v.y, v.z);
     return m;
+}
+// inferred: scale matrix by the reciprocal of `s`, removing the scale of a matrix (name invented)
+inline atn::Matrix3x4 InvScaleMtx_unk(const atn::Vector3& s) {
+    return ScaleMtx_unk(Recip_unk(s));
 }
 inline atn::Matrix3x4 MulMtx_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
     atn::Matrix3x4 m;
@@ -300,16 +308,17 @@ void NewCampPartsBase::vf5C(NewCampPartsEntry_unk* entry) {
     }
 }
 
-// NONMATCHING: 94.8% - frame layout of the temporaries
+// inferred: rotation of the node `node` of the entry model, without its scale, given to the anime
 void NewCampPartsBase::vf58(NewCampPartsEntry_unk* entry, const char* node) {
     if (entry->mModel != 0 && entry->mAnime != 0 && GetModelRes_unk(entry->mModel) != 0 &&
         ((atn::Model*)GetModelRes_unk(entry->mModel))->GetNodeMtx_unk(node) != 0) {
-        atn::Matrix3x4 mtx = NodeWorld_unk(entry, node);
+        atn::Matrix3x4 mtx(((atn::Model*)GetModelRes_unk(entry->mModel))->GetNodeMtx_unk(node));
+        PSMTXConcat(entry->mModel->mMtx.m, mtx.m, mtx.m);
         mtx.m[0][3] = 0.0f;
         mtx.m[1][3] = 0.0f;
         mtx.m[2][3] = 0.0f;
         atn::Vector3 s = GetScale_unk(mtx);
-        mtx = MulMtx_unk(mtx, ScaleMtx_unk(atn::Vector3(1.0f / s.x, 1.0f / s.y, 1.0f / s.z)));
+        mtx = MulMtx_unk(mtx, InvScaleMtx_unk(s));
         if (entry->m04 == 1) {
             ((atn::D3AnimeInstance*)entry->mAnime)->mRot = mtx;
         } else {
@@ -610,68 +619,76 @@ void NewCampPartsBase::vf44() {
     }
 }
 
-// NONMATCHING: 80.7% - string pool and the access to the layout of the d2anime task
+// inferred: sets the value of a pane of the task (the value is computed before the name hash; name invented)
+static inline void SetRate_unk(atn::D2A_Task* task, const char* name, float value) {
+    task->mData.m10.fn_801FECE0(fn_800DC6B4(name), value);
+}
+
+// inferred: turns off the frame of the anime of every entry
 void NewCampPartsBase::vf48() {
+    float frameOn = 0.0f;
     for (int i = 0; i < m4C; i++) {
         NewCampPartsEntry_unk* entry = &m50[i];
         if (entry->m04 == 1) {
             atn::D3AnimeInstance* anime = (atn::D3AnimeInstance*)entry->mAnime;
             if (anime != 0 && anime->GetTask() != 0) {
-                ((atn::D3AnimeInstance*)m50[i].mAnime)->GetTask()->SetValue0_unk("frameOn", 0.0f);
+                ((atn::D3AnimeInstance*)m50[i].mAnime)->GetTask()->SetValue0_unk("frameOn", frameOn);
             }
         } else {
             atn::D3Anime* anime = entry->mAnime;
             if (anime != 0 && anime->GetTask() != 0) {
-                atn::D2A_Task* task = (atn::D2A_Task*)m50[i].mAnime->GetTask();
-                task->mData.m10.fn_801FECE0(fn_800DC6B4("frameOn"), 0.0f);
+                SetRate_unk((atn::D2A_Task*)m50[i].mAnime->GetTask(), "frameOn", frameOn);
             }
         }
     }
 }
 
-// NONMATCHING: 65.9% - string pool and the scheduling around it
+// inferred: places `task` at the "reference" node of the model of `entry` (fn_804A4EEC of the menu)
 void NewCampPartsBase::fn_805118B4(atn::Task* task, const char* name, NewCampPartsEntry_unk* entry,
                                    const NewCampPartsPoint_unk& pos, int b) {
-    atn::Matrix3x4 mtx(((atn::Model*)GetModelRes_unk(entry->mModel))->GetNodeMtx_unk("reference"));
+    atn::Matrix3x4 mtx(NodeMtxOf_unk("reference", (atn::Model*)GetModelRes_unk(entry->mModel)));
     PSMTXConcat(GetModel_unk(entry->mModel)->mMtx.m, mtx.m, mtx.m);
     MenuCommonTask::sInstance->fn_804A4EEC(task, name, mtx, b, pos.x, pos.y, pos.w, pos.h, pos.z);
 }
 
-// NONMATCHING: 65.9% - see fn_805118B4
+// inferred: the same with fn_804A5160 of the menu
 void NewCampPartsBase::fn_805119C8(atn::Task* task, const char* name, NewCampPartsEntry_unk* entry,
                                    const NewCampPartsPoint_unk& pos, int b) {
-    atn::Matrix3x4 mtx(((atn::Model*)GetModelRes_unk(entry->mModel))->GetNodeMtx_unk("reference"));
+    atn::Matrix3x4 mtx(NodeMtxOf_unk("reference", (atn::Model*)GetModelRes_unk(entry->mModel)));
     PSMTXConcat(GetModel_unk(entry->mModel)->mMtx.m, mtx.m, mtx.m);
     MenuCommonTask::sInstance->fn_804A5160(task, name, mtx, b, pos.x, pos.y, pos.w, pos.h, pos.z);
 }
 
-// NONMATCHING: 88.3% - string pool and the order of the clamps
+// inferred: shows or hides a pane of the task through its value (name invented)
+static inline void SetOn_unk(atn::D2A_Task* task, const char* name, void* on) {
+    task->mData.m10.fn_801FECE0(fn_800DC6B4(name), on != 0);
+}
+
 extern "C" void fn_80511ADC(atn::D2A_Task* task, CharaStatus* status, int chara, int full) {
     if (task != 0) {
         CharaParam_unk p = fn_80134800(status, chara, 0, 0, 0, 0, 0, 0);
-        float exp = status->m1A8.mExp / __MAX_unk((float)(status->m1A8.mExp + status->fn_8012B028()), 1.0f);
+        float exp = status->m1A8.mExp / __MAX_unk(1.0f, (float)(status->m1A8.mExp + status->fn_8012B028()));
         if (p.m78 >= 99) {
             exp = 0.0f;
         }
         if (full != 0) {
             task->SetNumber_unk("nowHP", p.m84, 0);
-            task->mData.m10.fn_801FECE0(fn_800DC6B4("hpRate"), 1.0f);
+            SetRate_unk(task, "hpRate", 1.0f);
         } else {
             task->SetNumber_unk("nowHP", (int)status->m04, 0);
-            task->mData.m10.fn_801FECE0(fn_800DC6B4("hpRate"), status->m04 / __MAX_unk((float)p.m84, 1.0f));
+            SetRate_unk(task, "hpRate", status->m04 / __MAX_unk(1.0f, (float)p.m84));
         }
         task->SetNumber_unk("nowLv", p.m78, 0);
-        task->mData.m10.fn_801FECE0(fn_800DC6B4("expRate"), exp);
-        task->mData.m10.fn_801FECE0(fn_800DC6B4("tpRate"), __MIN_unk(__MAX_unk(status->m228, 0.0f), 1.0f));
-        task->mData.m10.fn_801FECE0(fn_800DC6B4("tpOn"), fn_8021946C(chara, status->mParamA.m78, 5) != 0);
+        SetRate_unk(task, "expRate", exp);
+        SetRate_unk(task, "tpRate", __MIN_unk(1.0f, __MAX_unk(0.0f, status->m228)));
+        SetOn_unk(task, "tpOn", fn_8021946C(chara, status->mParamA.m78, 5));
     }
 }
 
-// NONMATCHING: 95.7% - string pool
 extern "C" void fn_80511D9C(atn::D2A_TaskInstanceBase<32, 8>* task, CharaStatus* status, int chara, int full) {
     if (task != 0) {
         CharaParam_unk p = fn_80134800(status, chara, 0, 0, 0, 0, 0, 0);
-        float exp = status->m1A8.mExp / __MAX_unk((float)(status->m1A8.mExp + status->fn_8012B028()), 1.0f);
+        float exp = status->m1A8.mExp / __MAX_unk(1.0f, (float)(status->m1A8.mExp + status->fn_8012B028()));
         if (p.m78 >= 99) {
             exp = 0.0f;
         }
@@ -680,11 +697,11 @@ extern "C" void fn_80511D9C(atn::D2A_TaskInstanceBase<32, 8>* task, CharaStatus*
             task->SetValue0_unk("hpRate", 1.0f);
         } else {
             task->SetNumber_unk("nowHP", (int)status->m04, 0);
-            task->SetValue0_unk("hpRate", status->m04 / __MAX_unk((float)p.m84, 1.0f));
+            task->SetValue0_unk("hpRate", status->m04 / __MAX_unk(1.0f, (float)p.m84));
         }
         task->SetNumber_unk("nowLv", p.m78, 0);
         task->SetValue0_unk("expRate", exp);
-        task->SetValue0_unk("tpRate", __MIN_unk(__MAX_unk(status->m228, 0.0f), 1.0f));
+        task->SetValue0_unk("tpRate", __MIN_unk(1.0f, __MAX_unk(0.0f, status->m228)));
         task->SetValue0_unk("tpOn", fn_8021946C(chara, status->mParamA.m78, 5) != 0);
     }
 }

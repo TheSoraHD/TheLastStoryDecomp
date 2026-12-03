@@ -85,9 +85,10 @@ inline int CanSee_unk(const atn::Vector3& eye, const RandomItemSphere_unk& spher
     float len = PSVECMag(&d);
     float radius = sphere.mRadius;
     if (!((float)__fabs(len) < 1.1920929e-7f)) {
-        line[1] = line[1] - line[0];
+        line[1] -= line[0];
         PSVECNormalize(&line[1], &line[1]);
-        line[1] = line[1] * (len - radius) + line[0];
+        line[1] *= len - radius;
+        line[1] += line[0];
     }
     return lbl_8087EE98->fn_8004ECC0(0, &line[0], &line[1], 0x80000010, 0, 0) == 0;
 }
@@ -324,7 +325,7 @@ void RandomItem::fn_8043465C() {
     }
 }
 
-// NONMATCHING: 86% - stack layout of the temporaries of the look test (state 2) and scheduling
+// NONMATCHING: 93.5% - stack layout of the temporaries of the look test (state 2) and scheduling
 // inferred: update of the item by state: 1 waits, 2 is shown (looked at through the camera it is found:
 // the HUD frames it and it goes to 3), 3 is picked up near the player (item, popup and effect), until
 // the count of the entry is reached (4)
@@ -354,9 +355,11 @@ void RandomItem::fn_804348C4() {
         if (IsLookMode_unk(camera.m7FC)) {
             atn::Vector3 line[2];
             line[0] = camera.mCamera.mPos;
-            line[1] = camera.mCamera.mTarget - line[0];
+            line[1] = camera.mCamera.mTarget;
+            line[1] -= line[0];
             PSVECNormalize(&line[1], &line[1]);
-            line[1] = line[1] * 800.0f + line[0];
+            line[1] *= 800.0f;
+            line[1] += line[0];
             RandomItemSphere_unk sphere;
             sphere.mCenter = m154;
             sphere.mRadius = m120;
@@ -375,7 +378,9 @@ void RandomItem::fn_804348C4() {
             p1 = atn::RenderManager::instance_->GetScreenPosition(p1);
             atn::Vector3 p2 = item.mCenter + hi;
             p2 = atn::RenderManager::instance_->GetScreenPosition(p2);
-            atn::Vector2_unk size(0.5f * (float)__fabs(p1.x - p2.x) + 12.0f, 0.5f * (float)__fabs(p1.y - p2.y) + 12.0f);
+            atn::Vector2_unk size(0.5f * (float)__fabs(p1.x - p2.x), 0.5f * (float)__fabs(p1.y - p2.y));
+            size.x += 12.0f;
+            size.y += 12.0f;
             atn::Vector2_unk center(0.5f * (p1.x + p2.x), 0.5f * (p1.y + p2.y));
             int found = 0;
             if (fn_80051B70(line, &sphere) != 0 && CanSee_unk(line[0], sphere)) {

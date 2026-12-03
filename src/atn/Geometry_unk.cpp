@@ -179,19 +179,20 @@ int atn::AABB_unk::fn_80070A70(const atn::AABB_unk* other) const {
     return 0;
 }
 
+// inferred: center of the box through an inline (its temporaries go below the ones of the caller;
+// half size + min, unlike AABB_unk::GetCenter_unk); name invented
+static inline atn::Vector3 CenterOf_unk(const atn::AABB_unk& b) { return (b.mMax - b.mMin) * 0.5f + b.mMin; }
+
 // inferred: the box scaled around its center
-// NONMATCHING: ~58% - the original does not fuse the scale and the add (separate fmuls/fadds)
 atn::AABB_unk atn::AABB_unk::fn_80070B60(float scale) const {
-    atn::Vector3 center = (this->mMax - this->mMin) * 0.5f + this->mMin;
+    atn::Vector3 center = CenterOf_unk(*this);
     atn::AABB_unk r;
     r.mMax = this->mMax - center;
     r.mMin = this->mMin - center;
-    r.mMax.x = r.mMax.x * scale + center.x;
-    r.mMax.y = r.mMax.y * scale + center.y;
-    r.mMax.z = r.mMax.z * scale + center.z;
-    r.mMin.x = r.mMin.x * scale + center.x;
-    r.mMin.y = r.mMin.y * scale + center.y;
-    r.mMin.z = r.mMin.z * scale + center.z;
+    r.mMax *= scale;
+    r.mMin *= scale;
+    r.mMax += center;
+    r.mMin += center;
     return r;
 }
 
