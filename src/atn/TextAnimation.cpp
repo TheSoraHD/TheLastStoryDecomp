@@ -30,6 +30,7 @@ static void fn_800D98F4(Vector3* out, float t);
 static void fn_800D9918(Vector3* out, float t);
 static void fn_800D993C(Vector3* out, float t);
 
+atn::TextAnimation* lbl_8087F008; // inferred: the instance (.sbss of this unit, 0x8087F008)
 TextAnimation::TextAnimation(Task* parent) : Task(parent), mA0(-1), mA4(-1), mA8(5.0f), mAC(0.2f) {
     m90[0] = fn_800D98C8;
     m90[1] = fn_800D98F4;

@@ -38,6 +38,7 @@ game/AiTarget.cpp:
 	.rodata     start:0x8072FA00 end:0x8072FF50
 	.data       start:0x80775AE0 end:0x80775BE8
 	.bss        start:0x807C66C0 end:0x807C68C0
+	.sbss       start:0x8087EE68 end:0x8087EE70
 	.sdata2     start:0x808806B8 end:0x80880760
 
 AI/AiCommon_unk.cpp:
@@ -180,7 +181,9 @@ atn/FileList.cpp:
 atn/Font_unk.cpp:
 	.text       start:0x8006C6A0 end:0x8006FAB0
 	.rodata     start:0x80731510 end:0x807316A0
+	.data       start:0x80777BF8 end:0x80777C18
 	.sdata      start:0x8087D730 end:0x8087D738
+	.sbss       start:0x8087EEC8 end:0x8087EED0
 	.sdata2     start:0x80880A38 end:0x80880A58
 
 atn/Geometry_unk.cpp:
@@ -447,6 +450,7 @@ atn/LayerShadow.cpp:
 atn/RenderSetting_unk.cpp:
 	.text       start:0x800B95C4 end:0x800BC468
 	.rodata     start:0x80732F00 end:0x807336A8
+	.sbss       start:0x8087EFA8 end:0x8087EFB0
 	.sdata2     start:0x80880FB8 end:0x80881088
 
 atn/RenderSystem_unk.cpp:
@@ -454,7 +458,7 @@ atn/RenderSystem_unk.cpp:
 	.rodata     start:0x807336A8 end:0x807337A8
 	.data       start:0x807791E0 end:0x807792C0
 	.sdata      start:0x8087D8F8 end:0x8087D918
-	.sbss       start:0x8087EFB8 end:0x8087EFC0
+	.sbss       start:0x8087EFB0 end:0x8087EFC0
 	.sdata2     start:0x80881088 end:0x808810D0
 
 atn/Scene.cpp:
@@ -505,6 +509,7 @@ atn/Sound3dListener.cpp:
 	.text       start:0x800C7DC4 end:0x800CAD9C
 	.rodata     start:0x8073401C end:0x80734180
 	.data       start:0x807794F8 end:0x807795C0
+	.sdata      start:0x8087D930 end:0x8087D940
 	.sdata2     start:0x80881160 end:0x80881180
 
 atn/Sound3dEngine.cpp:
@@ -518,7 +523,7 @@ atn/SoundManager.cpp:
 	.rodata     start:0x80734208 end:0x80734628
 	.data       start:0x80779678 end:0x807796B0
 	.bss        start:0x807C75B0 end:0x807C75D0
-	.sbss       start:0x8087EFEC end:0x8087EFF0
+	.sbss       start:0x8087EFE8 end:0x8087EFF0
 	.sdata2     start:0x80881188 end:0x808811D8
 
 atn/Task.cpp:
@@ -558,7 +563,8 @@ atn/TextureComposite.cpp:
 atn/CompositeCache_unk.cpp:
 	.text       start:0x800D81CC end:0x800D87A4
 	.rodata     start:0x80734758 end:0x80734760
-	.bss        start:0x807C77E8 end:0x807C77F4
+	.bss        start:0x807C77E8 end:0x807C7800
+	.sbss       start:0x8087F000 end:0x8087F008
 	.sdata2     start:0x80881218 end:0x80881220
 
 atn/CompositeIntensityTintMulti.cpp:
@@ -573,6 +579,7 @@ atn/TextAnimation.cpp:
 	.rodata     start:0x807347E8 end:0x80734870
 	.data       start:0x80779868 end:0x807798D8
 	.sdata      start:0x8087D940 end:0x8087D960
+	.sbss       start:0x8087F008 end:0x8087F010
 	.sdata2     start:0x80881228 end:0x80881258
 
 atn/Util_unk.cpp:
@@ -584,6 +591,7 @@ atn/VideoTHP.cpp:
 	.text       start:0x800DCA70 end:0x800DD1EC
 	.rodata     start:0x80734D00 end:0x80734DC0
 	.data       start:0x807798D8 end:0x80779950
+	.sbss       start:0x8087F010 end:0x8087F018
 	.sdata2     start:0x80881260 end:0x80881290
 
 atn/NumberFormat_unk.cpp:
@@ -762,7 +770,7 @@ game/CharaTask.cpp:
 	.rodata     start:0x80737390 end:0x807380A0
 	.data       start:0x8077A720 end:0x8077C948
 	.bss        start:0x807C7B10 end:0x807C7B48
-	.sdata      start:0x8087D9D0 end:0x8087D9E0
+	.sdata      start:0x8087D9D0 end:0x8087D9F8
 	.sbss       start:0x8087F088 end:0x8087F090
 	.sdata2     start:0x80881960 end:0x80881B78
 
@@ -797,6 +805,7 @@ game/ColliAttrManager.cpp:
 game/GameConfig_unk.cpp:
 	.text       start:0x80184A64 end:0x80187D04
 	.rodata     start:0x80738230 end:0x80738C18
+	.sbss       start:0x8087F0A8 end:0x8087F0B0
 	.sdata2     start:0x80881CB8 end:0x80881E50
 
 chr/ControlBreakOpen.cpp:
@@ -901,6 +910,7 @@ chr/ControlDraggingStart.cpp:
 	.text       start:0x801B2888 end:0x801B2EDC
 	.rodata     start:0x8073AC30 end:0x8073AD30
 	.data       start:0x80780678 end:0x80780818
+	.sbss       start:0x8087F0E8 end:0x8087F0F0
 	.sdata2     start:0x80882410 end:0x80882420
 
 chr/ControlDropDown.cpp:
@@ -914,12 +924,14 @@ chr/ControlGmkCoffinOpening.cpp:
 	.rodata     start:0x8073AD70 end:0x8073AEE0
 	.data       start:0x80780910 end:0x80780BA0
 	.sdata      start:0x8087DA08 end:0x8087DA10
+	.sbss       start:0x8087F0F0 end:0x8087F0F8
 	.sdata2     start:0x80882480 end:0x808824C0
 
 chr/ControlJumpAt.cpp:
 	.text       start:0x801B529C end:0x801B73F0
 	.rodata     start:0x8073AEE0 end:0x8073B190
 	.data       start:0x80780BA0 end:0x80780ED0
+	.sbss       start:0x8087F0F8 end:0x8087F100
 	.sdata2     start:0x808824C0 end:0x808824F0
 
 chr/ControlAttractHateCharge.cpp:
@@ -985,6 +997,7 @@ chr/ControlRide.cpp:
 	.rodata     start:0x8073B810 end:0x8073B8F8
 	.data       start:0x80781ED0 end:0x80782000
 	.bss        start:0x807C7C80 end:0x807C7C88
+	.sbss       start:0x8087F110 end:0x8087F118
 	.sdata2     start:0x80882838 end:0x80882848
 
 chr/ControlShoot.cpp:
@@ -1022,6 +1035,8 @@ chr/ControlWallUp.cpp:
 	.text       start:0x801C9F6C end:0x801CC0AC
 	.rodata     start:0x8073B9A8 end:0x8073BC20
 	.data       start:0x807822D0 end:0x807824D8
+	.bss        start:0x807C7C88 end:0x807C7CA0
+	.sbss       start:0x8087F118 end:0x8087F120
 	.sdata2     start:0x80882920 end:0x80882998
 
 game/CopyRobotTask.cpp:
@@ -1093,6 +1108,7 @@ game/CrowdSimulation.cpp:
 	.rodata     start:0x8073CD20 end:0x8073CD58
 	.data       start:0x80782A18 end:0x80782A50
 	.sdata      start:0x8087DAA8 end:0x8087DAB0
+	.sbss       start:0x8087F130 end:0x8087F138
 	.sdata2     start:0x80882BC0 end:0x80882BE0
 
 atn/D2A_Common.cpp:
@@ -1140,6 +1156,7 @@ atn/D2A_Message.cpp:
 	.rodata     start:0x8073E300 end:0x8073E380
 	.data       start:0x80782B68 end:0x80782BD0
 	.bss        start:0x807C7F68 end:0x807C7F80
+	.sdata      start:0x8087DAE8 end:0x8087DAF0
 	.sbss       start:0x8087F140 end:0x8087F148
 	.sdata2     start:0x80882C58 end:0x80882C78
 
@@ -1185,6 +1202,7 @@ atn/D2Anime_unk.cpp:
 	.ctors      start:0x8072D300 end:0x8072D304
 	.rodata     start:0x8073E628 end:0x8073E688
 	.bss        start:0x807C7F80 end:0x807C7F98
+	.sdata      start:0x8087DB08 end:0x8087DB20
 	.sbss       start:0x8087F150 end:0x8087F158
 	.sdata2     start:0x80882CD0 end:0x80882CD8
 
@@ -1552,7 +1570,7 @@ atn/EffectManager.cpp:
 	.rodata     start:0x8074300C end:0x80743140
 	.data       start:0x80783BB8 end:0x80783CC8
 	.sdata      start:0x8087DC10 end:0x8087DC20
-	.sbss       start:0x8087F3C4 end:0x8087F3D0
+	.sbss       start:0x8087F3C0 end:0x8087F3D0
 	.sdata2     start:0x80883160 end:0x80883170
 
 atn/EffectSequencer_unk.cpp:
@@ -1615,6 +1633,7 @@ game/Em101ElderZesya.cpp:
 	.rodata     start:0x80743CF0 end:0x80743F30
 	.data       start:0x80784678 end:0x807847D0
 	.bss        start:0x807C8328 end:0x807C8338
+	.sdata      start:0x8087DC28 end:0x8087DC30
 	.sdata2     start:0x808833E0 end:0x808834A0
 
 game/Em101ElderZesyaSecond.cpp:
@@ -1800,7 +1819,7 @@ game/Em303KrakenFootMp.cpp:
 game/Em305Vampire.cpp:
 	.text       start:0x802E8580 end:0x802EC670
 	.rodata     start:0x80747F58 end:0x80748238
-	.data       start:0x807873E8 end:0x80787548
+	.data       start:0x807873E8 end:0x80787568
 	.sdata2     start:0x808847A8 end:0x80884810
 
 game/Em305VampireMp.cpp:
@@ -2014,7 +2033,7 @@ game/GameTask.cpp:
 	.data       start:0x8078A070 end:0x8078A4B8
 	.bss        start:0x807C8458 end:0x807C84F0
 	.sdata      start:0x8087DCD0 end:0x8087DCE0
-	.sbss       start:0x8087F438 end:0x8087F440
+	.sbss       start:0x8087F430 end:0x8087F440
 	.sdata2     start:0x80885708 end:0x808857F8
 
 game/GameOverTask.cpp:
@@ -2132,6 +2151,7 @@ game/GameSoundControl.cpp:
 	.text       start:0x803CD9A8 end:0x803CE4B0
 	.rodata     start:0x80750530 end:0x80750548
 	.data       start:0x8078BCD8 end:0x8078BE08
+	.sbss       start:0x8087F480 end:0x8087F488
 	.sdata2     start:0x80885D48 end:0x80885D58
 
 game/GameTimer.cpp:
@@ -2154,6 +2174,7 @@ game/GameVoice.cpp:
 	.text       start:0x803E836C end:0x803EBC44
 	.rodata     start:0x80751D08 end:0x80751DB0
 	.data       start:0x8078C690 end:0x8078C6C8
+	.sbss       start:0x8087F498 end:0x8087F4A0
 	.sdata2     start:0x80885F48 end:0x80885F50
 
 game/GimmickCommon.cpp:
@@ -2183,7 +2204,7 @@ gmk/FragileObject.cpp:
 	.rodata     start:0x80752138 end:0x807522E0
 	.data       start:0x8078CB98 end:0x8078CC30
 	.bss        start:0x807C8730 end:0x807C8740
-	.sdata      start:0x8087DF38 end:0x8087DF40
+	.sdata      start:0x8087DF38 end:0x8087DF50
 	.sdata2     start:0x80885FB0 end:0x80885FF0
 
 gmk/AutomaticDoor.cpp:
@@ -2383,6 +2404,7 @@ gmk/Fireworks.cpp:
 	.text       start:0x8041CD24 end:0x8041DDE4
 	.rodata     start:0x80753168 end:0x807531E0
 	.data       start:0x8078DE50 end:0x8078DEF0
+	.bss        start:0x807C88F0 end:0x807C88F8
 	.sdata      start:0x8087DF90 end:0x8087DF98
 	.sdata2     start:0x80886558 end:0x80886570
 
@@ -2653,6 +2675,7 @@ game/LibraryTask.cpp:
 	.rodata     start:0x807552E0 end:0x80755608
 	.data       start:0x8078FAB0 end:0x8078FB50
 	.sdata      start:0x8087E030 end:0x8087E050
+	.sbss       start:0x8087F508 end:0x8087F510
 	.sdata2     start:0x80886E88 end:0x80886EC0
 
 atn/LoadManager_unk.cpp:
@@ -3096,6 +3119,7 @@ game/NewCampPartsHint.cpp:
 	.text       start:0x80514720 end:0x805169F8
 	.rodata     start:0x8075B580 end:0x8075B988
 	.data       start:0x807933C8 end:0x80793450
+	.sdata      start:0x8087E480 end:0x8087E488
 	.sdata2     start:0x8088783C end:0x808878B0
 
 game/NewCampPartsItem.cpp:
@@ -3238,6 +3262,7 @@ game/PlayerManager.cpp:
 	.text       start:0x80549D8C end:0x8054A3DC
 	.rodata     start:0x8075E458 end:0x8075E478
 	.data       start:0x80794920 end:0x80794968
+	.sbss       start:0x8087F8A0 end:0x8087F8A8
 	.sdata2     start:0x80887D58 end:0x80887D60
 
 game/PlayerTask.cpp:
@@ -3249,6 +3274,7 @@ game/PopupTask.cpp:
 	.text       start:0x8054A6E8 end:0x8054E574
 	.rodata     start:0x8075E480 end:0x8075E7F8
 	.data       start:0x80794A60 end:0x80794AE0
+	.sbss       start:0x8087F8A8 end:0x8087F8B0
 	.sdata2     start:0x80887D60 end:0x80887E20
 
 Event/ActionActorBehavior.cpp:
@@ -3905,7 +3931,7 @@ RVL_SDK/src/revolution/os/OSStateFlags.c:
 
 smg2/src/RVL_SDK/os/OSNet.c:
 	.text       start:0x805F7980 end:0x805F7A40
-	.data       start:0x807A9A38 end:0x807A9AE0
+	.data       start:0x807A9A38 end:0x807A9BA0
 
 RVL_SDK/src/revolution/os/OSNandbootInfo.c:
 	.text       start:0x805F7A40 end:0x805F7C50

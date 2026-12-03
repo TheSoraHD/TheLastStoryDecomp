@@ -185,6 +185,9 @@ extern "C" void fn_800CB7FC(atn::SoundCore& sound) {
 using atn::SoundCategory_unk;
 using atn::SoundManager;
 
+// inferred: .sbss of this unit (0x8087EFE8)
+SoundManager* lbl_8087EFE8;
+
 // inferred: the sound manager (lbl_8087EFE8); weak copy 0x80116E64 (GetSoundMgr_unk__Fv)
 inline SoundManager* GetSoundMgr_unk() {
     return lbl_8087EFE8;

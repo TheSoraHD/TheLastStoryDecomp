@@ -8,6 +8,7 @@ extern "C" int sprintf(char* buf, const char* format, ...);
 
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
+GameConfig_unk* lbl_8087F0A8; // inferred: the instance (.sbss of this unit, 0x8087F0A8)
 extern "C" int lbl_8087EED0; // inferred: profile layer (debug menu "Profile Layer")
 extern "C" void* __construct_array(void* array, void* ctor, void* dtor, unsigned long size, unsigned long count);
 

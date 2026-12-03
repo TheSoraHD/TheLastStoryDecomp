@@ -64,6 +64,7 @@ static inline atn::SoundCore* NewVoice_unk(unsigned int id) {
     return sound;
 }
 
+GameVoice* lbl_8087F498; // inferred: the instance (.sbss of this unit, 0x8087F498)
 GameVoice* GameVoice::fn_803E836C(atn::Task* parent) {
     if (parent != 0 && lbl_8087F498 == 0) {
         lbl_8087F498 = new ((MemoryTag)10, "", "", 0) GameVoice(parent);

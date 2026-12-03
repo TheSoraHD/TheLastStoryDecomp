@@ -35,6 +35,7 @@ extern "C" void fn_80088FAC(void* group, const char* name, RsColor_unk* value, f
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 
 extern "C" atn::RenderConfig* lbl_8087EFA8;
+atn::RenderConfig* lbl_8087EFA8; // inferred: the instance (.sbss of this unit, 0x8087EFA8)
 
 // inferred: creates the render settings
 extern "C" void fn_800B95C4() {

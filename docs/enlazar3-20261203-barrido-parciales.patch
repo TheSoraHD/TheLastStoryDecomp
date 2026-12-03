@@ -1,0 +1,861 @@
+# game/Em314Ivy Em314Ivy::vf0C: 98.67 -> 99.06 (mutsweep, sin comprobar a mano)
+--- a/src/game/Em314Ivy.cpp
++++ b/src/game/Em314Ivy.cpp
+@@ -107,12 +107,12 @@
+             }
+             atn::FixedArray_unk<gs::MovePoint*, 0x20> more;
+             for (unsigned int j = 0; j < mPoints.size(); j++) {
+-                gs::MovePoint* from = mPoints.mData[j];
++                gs::MovePoint* p;
+                 for (int i = 1; i < count; i++) {
+                     if (more.size() >= 0x20) {
+                         break;
+                     }
+-                    gs::MovePoint* p = &table->m98.mData[i - 1];
++                    p = &table->m98.mData[i - 1];
+                     bool found = false;
+                     for (unsigned int k = 0; k < mPoints.size(); k++) {
+                         if (mPoints.mData[k] == p) {
+@@ -120,7 +120,7 @@
+                             break;
+                         }
+                     }
+-                    if (!found && i == table->mA0.mData[from->mIndex - 1].fn_803CD958(i - 1)) {
++                    if (!found && i == table->mA0.mData[mPoints.mData[j]->mIndex - 1].fn_803CD958(i - 1)) {
+                         more.push_back(p);
+                     }
+                 }
+# game/SpecialEnemyBase SpecialEnemyBase::fn_805A4A54: 88.43 -> 89.22 (mutsweep, sin comprobar a mano)
+--- a/src/game/SpecialEnemyBase.cpp
++++ b/src/game/SpecialEnemyBase.cpp
+@@ -65,6 +65,7 @@
+ #include "game/LastCocoonChrysalis.h"
+ #include "game/Np131LivingArmor.h"
+ #include "atn/RenderManager.h"
++template <class T> inline T Val_unk(const T& v) { return v; } // inferred: read through an inline
+ 
+ extern "C" unsigned long strlen(const char* s);
+ extern "C" int strcmp(const char* a, const char* b);
+@@ -344,7 +345,7 @@
+                                         aim->mNode[2][3] + aim->mOffset.z),
+                            aim->mRadius);
+         atn::Sphere sphere = target;
+-        float dist = (target.mCenter - field->mCamera.mCamera.mPos).Length_unk();
++        float dist = (Val_unk(target.mCenter) - field->mCamera.mCamera.mPos).Length_unk();
+         atn::Vector3 lo(-sphere.mRadius, -sphere.mRadius, 0.0f);
+         atn::Vector3 hi(sphere.mRadius, sphere.mRadius, 0.0f);
+         Mtx m;
+# atn/EffectLoader_unk fn_80239030: 94.95 -> 97.13 (mutsweep, sin comprobar a mano)
+--- a/src/atn/EffectLoader_unk.cpp
++++ b/src/atn/EffectLoader_unk.cpp
+@@ -310,9 +310,10 @@
+         unsigned int* src = (unsigned int*)header->mDefCurves;
+         res->mDefCurves = new ((MemoryTag)7, "", "", 0) EffectCurveData_unk[res->mDefCount][13];
+         for (unsigned int i = 0; i < res->mDefCount; i++) {
++            EffectCurveData_unk* curve;
+             for (int c = 0; c < 13; c++) {
+                 unsigned int n = *src;
+-                EffectCurveData_unk* curve = &res->mDefCurves[i][c];
++                curve = &res->mDefCurves[i][c];
+                 curve->mCount = SWAP32_UNK(n);
+                 src++;
+                 curve->mKeys = new ((MemoryTag)7, "", "", 0) EffectKeyData_unk[SWAP32_UNK(n)];
+# gmk/Lemon Lemon::fn_80416268: 85.74 -> 86.27 (mutsweep, sin comprobar a mano)
+--- a/src/gmk/Lemon.cpp
++++ b/src/gmk/Lemon.cpp
+@@ -19,6 +19,7 @@
+ extern "C" MapModelCache_unk* fn_8009F788(const char* name); // inferred: finds or loads a building model
+ extern "C" GameConfig_unk* lbl_8087F0A8;
+ #include "atn/ColliManager_unk.h"
++template <class T> inline T Val_unk(const T& v) { return v; } // inferred: read through an inline
+ // inferred: sphere test, returns the number of results
+ // inferred: rotation matrix z * y * x (same as GimmickCommon.cpp)
+ inline void __MakeRotation_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
+@@ -223,7 +224,8 @@
+ // NONMATCHING: 85.7% - stack layout and register allocation: the original has three dead float
+ // stores (0x98, 0xC, 0x1C) of unknown temporaries and a 16-byte bigger frame
+ int Lemon::fn_80416268(atn::ColliResult_unk* out, const atn::Vector3* pos, const atn::Vector3* vel, float radius) {
+-    int hit = 0;
++    int hit;
++    hit = 0;
+     int count = 0;
+     atn::ColliResult_unk* results = lbl_8087EE98->mResults;
+     void* obj = 0;
+@@ -236,7 +238,7 @@
+         atn::ColliResult_unk res;
+         atn::Vector3 to = *pos + v;
+         if (lbl_8087EE98->fn_8004ED34(&res, pos, &to, 0xE, 0, 0) != 0) {
+-            v = (res.m04 - *pos) + res.m1C * radius * 0.5f;
++            v = (res.m04 - *pos) + Val_unk(res.m1C) * radius * 0.5f;
+         }
+     }
+     do {
+# atn/Rain Rain::fn_800B257C: 89.93 -> 92.66 (mutsweep, sin comprobar a mano)
+--- a/src/atn/Rain.cpp
++++ b/src/atn/Rain.cpp
+@@ -212,9 +212,9 @@
+     float x = RandRange_unk(mArea.mMin.x, mArea.mMax.x);
+     float y = mArea.mMax.y;
+     float z = RandRange_unk(mArea.mMin.z, mArea.mMax.z);
+-    Vector3 down = mDirection * 1000.0f;
+     Vector3 pos(x, y, z);
+     Vector3 up = mDirection * 250.0f;
++    Vector3 down = mDirection * 1000.0f;
+     Vector3 top(x, y, z);
+     Vector3 hit;
+     if (lbl_8087EE98->fn_8004ECC0(&hit, &(top - up), &(pos + down), 0x80000000, 0, 0) == 0) {
+# db/ItemParam_unk fn_80211770: 97.28 -> 97.93 (mutsweep, sin comprobar a mano)
+--- a/src/db/ItemParam_unk.cpp
++++ b/src/db/ItemParam_unk.cpp
+@@ -287,7 +287,7 @@
+     if (entry == 0) {
+         return 0;
+     }
+-    int level = id / 1000000;
++    id = id / 1000000;
+     if (slot < 0) {
+         slot = 0x100;
+     }
+@@ -300,16 +300,18 @@
+     wchar_t* p = wcschr(name, L'+');
+     if (p != 0) {
+         plus = p[1] - L'0';
+-        if (p[2] >= L'0' && p[2] <= L'9') {
+-            plus = plus * 10 + p[2] - L'0';
++        if (p[2] >= L'0') {
++            if (p[2] <= L'9') {
++                plus = plus * 10 + p[2] - L'0';
++            }
+         }
+         *p = 0;
+     }
+     wchar_t buf[0x20];
+     if (plus != 0) {
+-        fn_800DD3FC(buf, L"%s+%d", name, plus + level);
++        fn_800DD3FC(buf, L"%s+%d", name, id + plus);
+     } else {
+-        fn_800DD3FC(buf, L"%s +%d", name, plus + level);
++        fn_800DD3FC(buf, L"%s +%d", name, id + plus);
+     }
+     wcscpy(name, buf);
+     return name;
+# atn/PostFxBloom PostFxBloom::vf10: 90.57 -> 91.04 (mutsweep, sin comprobar a mano)
+--- a/src/atn/PostFxBloom.cpp
++++ b/src/atn/PostFxBloom.cpp
+@@ -6,6 +6,7 @@
+ #include "atn/DrawHelper.h"
+ #include "atn/RenderManager.h"
+ #include "atn/RenderSetting_unk.h"
++template <class T> inline T Val_unk(const T& v) { return v; } // inferred: read through an inline
+ 
+ extern "C" double sin(double x);
+ extern "C" double cos(double x);
+@@ -192,7 +193,7 @@
+     GXCopyTex(image1, 0);
+     GXPixModeSync();
+     // inferred: blur in two directions
+-    fn_800A981C(&m24, image0, w, h, 6, lbl_8087EFA8->m054.mKernel, 0, cos(lbl_8087EFA8->m054.mBlurAngle) * lbl_8087EFA8->m054.mBlurWidth,
++    fn_800A981C(&m24, image0, w, h, 6, lbl_8087EFA8->m054.mKernel, 0, cos(lbl_8087EFA8->m054.mBlurAngle) * Val_unk(lbl_8087EFA8->m054.mBlurWidth),
+                 -sin(lbl_8087EFA8->m054.mBlurAngle) * lbl_8087EFA8->m054.mBlurWidth);
+     fn_800A981C(&m04, image0, w, h, 6, lbl_8087EFA8->m054.mKernel, 0, -sin(lbl_8087EFA8->m054.mBlurAngle) * lbl_8087EFA8->m054.mBlurHeight,
+                 cos(lbl_8087EFA8->m054.mBlurAngle) * lbl_8087EFA8->m054.mBlurHeight);
+# game/StrapTask StrapTask::vf14: 92.87 -> 93.57 (mutsweep, sin comprobar a mano)
+--- a/src/game/StrapTask.cpp
++++ b/src/game/StrapTask.cpp
+@@ -123,7 +123,7 @@
+ inline float Ratio_unk(int a, int b) {
+     return (float)a / (float)b;
+ }
+-inline void DrawScreen_unk(atn::Texture_unk* tex, unsigned int color, float texW, float texH) {
++inline void DrawScreen_unk_r_unk(atn::Texture_unk* tex, unsigned int color, float texW, float texH) {
+     float w = texW;
+     float h = texH;
+     atn::GraphicsDevice_unk* render = lbl_8087EEE0;
+@@ -151,6 +151,9 @@
+     float y = 0.0f;
+     lbl_8087EEB0->fn_8005DFC8(color, tex, 1, x, y, 0.0f, w, h);
+ }
++inline void DrawScreen_unk(atn::Texture_unk* tex, unsigned int color, float texW, float texH) {
++    DrawScreen_unk_r_unk(tex, color, texW, texH);
++}
+ 
+ // NONMATCHING: 92.1% - FPR allocation (alpha in f31 vs f29, constants of the line loop). The original
+ // loads the 20.0f/0.0f arguments once per use (the 0.0f twice in one call: z and f6-f8), ours shares them;
+@@ -171,9 +174,10 @@
+     case 4: {
+         alpha = MIN(alpha, m4C / 15.0f);
+         std::vector<std::basic_string<wchar_t> > lines;
++        float w;
+         fn_800E0000(&lines, TextWord_unk(lbl_8087F1E4, 0x38F), 560.0f, 20.0f, 0.0f, 1, 1, 0);
+         for (unsigned int i = 0; i < lines.size(); i++) {
+-            float w = fn_8006EF48(lbl_8087EEC8, 20.0f, lines[i].c_str(), 0.0f, 1, 1);
++            w = fn_8006EF48(lbl_8087EEC8, 20.0f, lines[i].c_str(), 0.0f, 1, 1);
+             float x = 0.5f * (640.0f - w);
+             float y = 30.0f * i + 50.0f;
+             unsigned int color = ((unsigned int)(255.0f * alpha) << 24) | 0xFFFFFF;
+# atn/LH_MotionSet LoadMotionSet::fn_80476ED4: 95.64 -> 96.54 (mutsweep, sin comprobar a mano)
+--- a/src/atn/LH_MotionSet.cpp
++++ b/src/atn/LH_MotionSet.cpp
+@@ -79,12 +79,15 @@
+ // NONMATCHING: 95.6% - in the inlined std::vector::push_back the size is loaded after the capacity
+ // and reloaded in the slow path (the original keeps it in r16), and the copy loop that moves the old
+ // elements decrements the source pointer inside the copy instead of before the null check.
++template <class T0, class P> static inline void CallRev381_unk(const T0& a0, P* p) { p->push_back(a0); }
++template <class P> static inline int CallRef207_unk(P* const& p) { return p->fn_8005BBF8(); }
+ void LoadMotionSet::fn_80476ED4() {
+     std::vector<MotionSetLine_unk> lines;
+     CsvTab csv((const char*)m54, (int)m50);
+     csv.fn_8005BCE8(lbl_8087D710);
+     do {
+-        const char* field = csv.fn_8005B9CC();
++        const char* field;
++        field = csv.fn_8005B9CC();
+         if (field[0] == ';') {
+             continue;
+         }
+@@ -93,14 +96,14 @@
+             line.mPath = csv.fn_8005B9CC();
+             line.mId = mCallback(csv.fn_8005B9CC());
+             if (line.mId >= 0) {
+-                lines.push_back(line);
++                CallRev381_unk(line, &lines);
+             }
+         } else if (strcmp(field, "PACK") == 0) {
+             if (m70 == 0) {
+                 m6C.fn_80470364(csv.fn_8005B9CC(), 0, 0, 1);
+             }
+         }
+-    } while (csv.fn_8005BBF8() != 0);
++    } while (CallRef207_unk(&csv) != 0);
+     mEntries.Resize_unk(lines.mSize, 6);
+     for (unsigned int i = 0; i < mEntries.mSize; i++) {
+         mEntries.mData[i].mId = lines.begin()[i].mId;
+# game/DamageCalc_unk fn_8003F538: 99.51 -> 99.87 (mutsweep, sin comprobar a mano)
+--- a/src/game/DamageCalc_unk.cpp
++++ b/src/game/DamageCalc_unk.cpp
+@@ -312,8 +312,8 @@
+             magicDefence = 0;
+         }
+         int magicDamage = MAX(0, (int)(magicRate * (magic - magicDefence) + 0.01f));
++        int damage = MAX(0, power - defence) + magicDamage;
+         GameConfig_unk* config = lbl_8087F0A8;
+-        int damage = MAX(0, power - defence) + magicDamage;
+         damage = MAX(damage, (int)(config->mPlayer.mAttackMinDamage * (power + magic)));
+         float rateScale = 0.8f * param->mRate + 0.2f;
+         damage = (int)(damage * rateScale);
+# game/CrowdSimulation CrowdSimulation::CrowdSimulation: 96.82 -> 97.60 (mutsweep, sin comprobar a mano)
+--- a/src/game/CrowdSimulation.cpp
++++ b/src/game/CrowdSimulation.cpp
+@@ -33,14 +33,15 @@
+ // and the boost::function local is destroyed with a null test of its address
+ CrowdSimulation::CrowdSimulation(atn::Task* parent, CrowdDesc_unk* data)
+     : atn::Task(parent), m48(0), mDesc(data) {
+-    int hour = -1;
++    int hour;
++    hour = -1;
+     unsigned int count = 0;
+     if (lbl_8087F430 != 0) {
+         hour = lbl_8087F430->m10D0;
+     }
+     for (unsigned int i = 0; i < mDesc->mNumGroups; i++) {
+         if (hour >= 0) {
+-            CrowdGroup_unk* group = &mDesc->mGroups[i];
++            const CrowdGroup_unk* group = &mDesc->mGroups[i];
+             if (group->mStart >= 0 && group->mEnd > 0 && IsValidHours_unk(i)) {
+                 if (hour < group->mStart || group->mEnd < hour) {
+                     continue;
+@@ -61,14 +62,14 @@
+             }
+         }
+         for (unsigned int j = 0; j < mDesc->mGroups[i].mCount; j++) {
+-            int point = lbl_8087EE68->fn_80016C10(mDesc->mGroups[i].mRoute, boost::function<int(gs::MovePoint*)>());
++            hour = lbl_8087EE68->fn_80016C10(mDesc->mGroups[i].mRoute, boost::function<int(gs::MovePoint*)>());
+             mWalkers[index].mGroup = i;
+-            mWalkers[index].mPoint = point;
+-            mWalkers[index].mDest = point;
++            mWalkers[index].mPoint = hour;
++            mWalkers[index].mDest = hour;
+             mWalkers[index].mChara = 0;
+             atn::Vector3 dir(0.0f, 2.0f * ((rand() % 1001) / 1000.0f) - 1.0f, 0.0f);
+             mWalkers[index].mDir = dir;
+-            mWalkers[index].mPos = ((GameScene*)lbl_8087F430->m10D8)->fn_803C11A4(point);
++            mWalkers[index].mPos = ((GameScene*)lbl_8087F430->m10D8)->fn_803C11A4(hour);
+             mWalkers[index].mNext = atn::Vector3(0.0f, 0.0f, 0.0f);
+             index++;
+         }
+# MP/Text Text::fn_80505FC4: 92.81 -> 97.36 (mutsweep, sin comprobar a mano)
+--- a/src/MP/Text.cpp
++++ b/src/MP/Text.cpp
+@@ -68,9 +68,9 @@
+     } else if (size == 0) {
+         return;
+     }
++    unsigned long total = 0;
+     atn::CsvU csv;
+     csv.SetData(data, size / 2);
+-    unsigned long total = 0;
+     while (csv.fn_8005BBF8()) {
+         const wchar_t* f = csv.fn_8005B9CC();
+         if (f[0] == 0 || f[0] == L';' || f[0] == L'#') {
+@@ -87,11 +87,11 @@
+         if (f[0] == 0 || f[0] == L';' || f[0] == L'#') {
+             continue;
+         }
+-        const wchar_t* s = csv.fn_8005B9CC();
+-        fn_800DD3FC(lbl_8087F868 + pos, L"%s", s);
++        f = csv.fn_8005B9CC();
++        fn_800DD3FC(lbl_8087F868 + pos, L"%f", f);
+         mTexts[i].mPtr = lbl_8087F868 + pos;
++        pos += wcslen(f) + 1;
+         i++;
+-        pos += wcslen(s) + 1;
+         if (i >= 0x139) {
+             break;
+         }
+# atn/D2A_MessageTable_unk D2A_MessageTable_unk::fn_801F36C8: 95.09 -> 96.30 (mutsweep, sin comprobar a mano)
+--- a/src/atn/D2A_MessageTable_unk.cpp
++++ b/src/atn/D2A_MessageTable_unk.cpp
+@@ -105,6 +105,9 @@
+ // The CsvU address is in a saved register as in the original (empty ~CsvBase())
+ // inferred: reads the CSV text (two header lines, then "id,text"; '#', ';' and empty lines are
+ // skipped) into one buffer of texts
++template <class T0, class P> static inline void CallRev509_unk(const T0& a0, P* p) { p->push_back(a0); }
++template <class T0, class T1> static inline void WrapC257_unkF(const T0& p0, const T1& p1) { CallRev509_unk(p0, p1); }
++template <class T0, class T1> static inline void WrapC259_unkF(const T0& p0, const T1& p1) { WrapC257_unkF(p0, p1); }
+ void D2A_MessageTable_unk::fn_801F36C8(const wchar_t* text, int length) {
+     this->mEntries.Clear();
+     if (this->mText != 0) {
+@@ -125,7 +128,7 @@
+         line.mId = fn_800DC1DC(field);
+         line.mText = csv.fn_8005B9CC();
+         total += line.mText.size() + 1;
+-        lines.push_back(line);
++        WrapC259_unkF(line, &lines);
+     } while (csv.fn_8005BBF8());
+     this->mEntries.Alloc(lines.size());
+     this->mText = new ((MemoryTag)8, "", "", 0) wchar_t[total];
+# chr/ControlInteractionBase ControlDiveIntoWater::vf0C: 97.70 -> 98.01 (mutsweep, sin comprobar a mano)
+--- a/src/chr/ControlInteractionBase.cpp
++++ b/src/chr/ControlInteractionBase.cpp
+@@ -8,6 +8,7 @@
+ extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
+ 
+ #include "atn/Segment_unk.h"
++template <class T> inline T Val_unk(const T& v) { return v; } // inferred: read through an inline
+ // inferred: squared distance from a point to a segment; the closest point goes to `out` if given
+ // (0x80050A1C)
+ extern "C" float fn_80050A1C(const atn::Vector3* point, const Segment_unk* seg, atn::Vector3* out);
+@@ -201,16 +202,16 @@
+ // NONMATCHING: 97.7% - registers r3/r5/r9 in the node position copy.
+ int ControlDiveIntoWater::vf0C() {
+     int ret = 0;
+-    float frame = mChara->mMotion.mTracks[0].m08;
++    float frame = Val_unk(mChara)->mMotion.mTracks[0].m08;
+     if (frame >= mChara->mMotion.fn_80097D7C(0)) {
+-        mChara->mPos = ((atn::Matrix3x4*)mChara->mMotion.GetNodeMtx_unk(mChara->m524))->GetTrans_unk();
++        Val_unk(mChara)->mPos = ((atn::Matrix3x4*)mChara->mMotion.GetNodeMtx_unk(mChara->m524))->GetTrans_unk();
+         mChara->mMotion.fn_80097C08(0, 0x5D, 1, 0, 1, 1.0f, 0.1f);
+         ret = 1;
+     }
+     atn::Vector3 pos;
+     GetBodyPos_unk(pos);
+     if (mChara->mMotion.mTracks[0].m08 < 30.0f && lbl_8087F048 != 0) {
+-        lbl_8087F048->fn_8010A308(&m18, &pos, mChara->m5B0);
++        lbl_8087F048->fn_8010A308(&m18, &pos, Val_unk(mChara)->m5B0);
+     }
+     m18 = pos;
+     return ret;
+# game/EnemyQuarkFirst EnemyQuarkFirst::vf108: 94.59 -> 94.94 (mutsweep, sin comprobar a mano)
+--- a/src/game/EnemyQuarkFirst.cpp
++++ b/src/game/EnemyQuarkFirst.cpp
+@@ -751,8 +751,7 @@
+                 } else if (mMotion.mTracks[0].m08 >= 22.0f) {
+                     mPos = m14EC;
+                 } else if (mMotion.mTracks[0].m08 >= 20.0f) {
+-                    float t = (mMotion.mTracks[0].m08 - 20.0f) * 0.5f;
+-                    mPos = (m14EC - m14F8) * t + m14F8;
++                    mPos = (m14EC - m14F8) * ((mMotion.mTracks[0].m08 - 20.0f) * 0.5f) + m14F8;
+                 } else {
+                     mPos = m14F8;
+                     if (m14E4 != 0) {
+# game/Em305VampireMp Em305VampireMp::Em305VampireMp: 96.91 -> 98.54 (mutsweep, sin comprobar a mano)
+--- a/src/game/Em305VampireMp.cpp
++++ b/src/game/Em305VampireMp.cpp
+@@ -47,6 +47,7 @@
+ extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
+ 
+ #include "atn/ColorF_unk.h"
++template <class T> inline T Val_unk(const T& v) { return v; } // inferred: read through an inline
+ 
+ // inferred: names invented
+ inline float HpRatio_unk(CharaStatus* status) {
+@@ -78,18 +79,19 @@
+ 
+ // NONMATCHING: 96.7% - load order of the flag words and the vector sizes, and the registers of the
+ // second std::string constructor (as in game/Em201ZanGurg.cpp)
++template <class T0, class T1> static inline int CallRefF368_unk(T0 a0, T1 a1) { return strcmp(a0, a1); }
+ Em305VampireMp::Em305VampireMp(atn::Task* parent, EnemyInfo_unk* info) : Em305Vampire(parent, info), m162C(0) {
+     mFlag22 = 1;
++    mStatus.mParamB.m9C |= 0x10;
+     mFlag21 = 1;
+-    mStatus.mParamB.m9C |= 0x10;
+     m14DC.clear();
+     m14E8.clear();
+     std::string dir("database/chara/special/");
+     std::string name("db_em305_00_00.csv");
+-    atn::Csv csv(info->m2C, strlen(info->m2C));
++    atn::Csv csv(Val_unk(info)->m2C, strlen(info->m2C));
+     do {
+         const char* s = csv.fn_8005B9CC();
+-        if (s == 0 || strcmp(s, "") == 0) {
++        if (s == 0 || CallRefF368_unk(s, "") == 0) {
+             break;
+         }
+         if (strncmp(s, "db_name=", 8) == 0) {
+# game/EnemyTrista EnemyTrista::fn_8035D294: 91.10 -> 96.57 (mutsweep, sin comprobar a mano)
+--- a/src/game/EnemyTrista.cpp
++++ b/src/game/EnemyTrista.cpp
+@@ -532,12 +532,12 @@
+         if (m560 == 14) {
+             atn::Vector3 pos = mPos;
+             pos.y += 15.0f;
+-            if (m14D8 == 0) {
++            if (!m14D8) {
++                GameCameraParam_unk param = field->mCamera.m51C;
+                 field->mCamera.m834 = this;
+-                GameCameraParam_unk param = field->mCamera.m51C;
++                param.m08 = -0.43633232f;
+                 param.m00 = 15.0f;
+                 param.m04 = 0.7853982f;
+-                param.m08 = -0.43633232f;
+                 param.m10 = 8.0f;
+                 SetCameraMode_unk(field->mCamera.m46C, 4, param);
+                 atn::Vector3 look = mPos;
+# game/CosEditBase CosEditBase::fn_801CDA00: 99.11 -> 99.68 (mutsweep, sin comprobar a mano)
+--- a/src/game/CosEditBase.cpp
++++ b/src/game/CosEditBase.cpp
+@@ -347,8 +347,8 @@
+         }
+     }
+     if (list && list->m3C >= 0 && list->m40 >= 0) {
++        NewCampPartsEntry_unk* entry = &m50[list->m3C];
+         atn::D3Anime* base = list->mBase;
+-        NewCampPartsEntry_unk* entry = &m50[list->m3C];
+         if (base && base->GetTask()) {
+             D2APoint_unk pos;
+             char name[0x40];
+@@ -374,14 +374,14 @@
+                 if (i >= list->mRows) {
+                     break;
+                 }
+-                atn::D3AnimeInstance* item = list->mItems[i];
+-                item->mVisible = 1;
+-                fn_805112A8(entry, item, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
+-                if (item->GetTask()) {
++                scroll = list->mItems[i];
++                scroll->mVisible = 1;
++                fn_805112A8(entry, scroll, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
++                if (scroll->GetTask()) {
+                     sprintf(name, "camp_list%d", i + 1);
+                     atn::D2A_Task* task = base->GetTask();
+                     pos = task->fn_801F4E8C(fn_800DC6B4(name));
+-                    item->GetTask()->SetValues1_unk("base_point", *(atn::D2A_DrawRect*)&pos);
++                    scroll->GetTask()->SetValues1_unk("base_point", *(atn::D2A_DrawRect*)&pos);
+                 }
+             }
+         }
+# game/CosEditBase CosEditBase::fn_801CE148: 97.70 -> 98.13 (mutsweep, sin comprobar a mano)
+--- a/src/game/CosEditBase.cpp
++++ b/src/game/CosEditBase.cpp
+@@ -57,6 +57,7 @@
+ #include "atn/D2APoint_unk.h"
+ 
+ #include "atn/RenderSetting_unk.h"
++template <class T> inline T Val_unk(const T& v) { return v; } // inferred: read through an inline
+ extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings (the motion blur at 0x240)
+ 
+ 
+@@ -496,7 +497,7 @@
+         NewCampPair_unk* next = fn_801CDD9C(1);
+         NewCampPair_unk* prev = fn_801CDD9C(-1);
+         if (prev != member) {
+-            mChara[2] = CostumeEditChara::fn_801E7FF8(this, prev->m04, prev->mId);
++            mChara[2] = CostumeEditChara::fn_801E7FF8(this, Val_unk(prev)->m04, prev->mId);
+             mChara[2]->fn_800D246C(1);
+             mChara[2]->fn_801E917C(sPrevPos);
+             mChara[2]->mVisible = 0;
+@@ -529,7 +530,7 @@
+             mChara[1]->fn_801E9168(sNextPos);
+         }
+         vf6C();
+-    } else if (mChara[2] && member->mId == mChara[2]->mFace) {
++    } else if (mChara[2] && mChara[2]->mFace == member->mId) {
+         if (mChara[1]) {
+             mChara[1]->fn_801E9164();
+             fn_800D2338(mChara[1]);
+# game/ShopBuySell ShopBuySell::fn_805866F4: 97.38 -> 98.01 (mutsweep, sin comprobar a mano)
+--- a/src/game/ShopBuySell.cpp
++++ b/src/game/ShopBuySell.cpp
+@@ -37,8 +37,11 @@
+ inline void SetUV_unk(atn::D2A_Task* anime, const char* name, const ShopUV_unk& uv) {
+     anime->SetParam2_unk(name, uv);
+ }
+-inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
++inline void SetPaneText_unk_r_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
+     layout->fn_801FEE08(fn_800DC6B4(name), text);
++}
++inline void SetPaneText_unk(atn::D2A_Layout_unk* const& layout, const char* const& name, const wchar_t* const& text) {
++    SetPaneText_unk_r_unk(layout, name, text);
+ }
+ inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
+     layout->fn_801FECE0(fn_800DC6B4(name), value);
+# MP/D2AMpMenuFriendRoom D2AMpMenuFriendRoom::fn_804BB2CC: 95.38 -> 95.85 (mutsweep, sin comprobar a mano)
+--- a/src/MP/D2AMpMenuFriendRoom.cpp
++++ b/src/MP/D2AMpMenuFriendRoom.cpp
+@@ -352,6 +352,7 @@
+ }
+ 
+ // NONMATCHING: 94.57% - inlined vector<int>::push_back and the loop registers
++template <class P, class T0> static inline int CallRef802_unk(P* p, T0 a0) { return p->fn_804DC7C0(a0); }
+ void D2AMpMenuFriendRoom::fn_804BB2CC(int refresh) {
+     if (refresh != 0) {
+         mFC.clear();
+@@ -399,7 +400,7 @@
+                 SetPaneText_unk(&m50[i]->mData.m10, "string0028(1)", list->fn_8050F724(mFC[index]));
+                 int msg;
+                 if (state == 1) {
+-                    if (lbl_8087F610->fn_804DC7C0(mFC[index]) >= lbl_8087F610->fn_804DC80C(mFC[index])) {
++                    if (CallRef802_unk(lbl_8087F610, mFC[index]) >= lbl_8087F610->fn_804DC80C(mFC[index])) {
+                         msg = 0x123;
+                     } else {
+                         frame = 12.0f;
+# MP/D2ACommonDialog D2ACommonDialog::fn_804AD1EC: 94.28 -> 96.14 (mutsweep, sin comprobar a mano)
+--- a/src/MP/D2ACommonDialog.cpp
++++ b/src/MP/D2ACommonDialog.cpp
+@@ -275,14 +275,18 @@
+ 
+ // NONMATCHING: 93.06% - the inlined vector<wstring>::push_back differs in registers/scheduling; the
+ // L"" of the original is a second .sdata literal (lbl_8087E0E8 + 2), not the file pool one
++template <class T0, class P> static inline void CallRev1125_unk(const T0& a0, P* p) { p->push_back(a0); }
++template <class T0, class T1> static inline void WrapC565_unkF(const T0& p0, const T1& p1) { CallRev1125_unk(p0, p1); }
++template <class T0, class T1> static inline void WrapC567_unkF(const T0& p0, const T1& p1) { WrapC565_unkF(p0, p1); }
++template <class T0, class T1, class T2> static inline void WrapC574_unk(T0 p0, T1 p1, T2 p2) { p0->fn_804AD000(p1, p2); }
+ void D2ACommonDialog::fn_804AD1EC(const wchar_t* text) {
+     std::vector<std::basic_string<wchar_t> > lines;
+     fn_800E0000(&lines, text, 100000.0f, 16.0f, 0.0f, 1, 1, 0);
+     while (lines.size() < 6) {
+-        lines.push_back(std::basic_string<wchar_t>(L""));
++        WrapC567_unkF(std::basic_string<wchar_t>(L""), &lines);
+     }
+     for (int i = 0; i < 6; i++) {
+-        fn_804AD000(lines[i].data(), i);
++        WrapC574_unk(this, lines[i].data(), i);
+     }
+ }
+ 
+# game/Em002_01BlackSkelton Em002_01BlackSkelton::vf10: 96.10 -> 97.34 (mutsweep, sin comprobar a mano)
+--- a/src/game/Em002_01BlackSkelton.cpp
++++ b/src/game/Em002_01BlackSkelton.cpp
+@@ -87,6 +87,8 @@
+ // NONMATCHING: 96.1% - the erase in the final loop reuses the end pointer computed by the loop test;
+ // the original recomputes it (4 instructions more). Calling erase through a local
+ // `CharaList_unk* l = &m14BC` inside the if gives the recomputation but swaps this/busy (r30/r31).
++template <class P> static inline CharaTask** CallRef339_unk(P* const& p) { return p->end(); }
++template <class T0, class P> static inline void CallRev392_unk(T0 a0, P* p) { p->__shrink_unk(a0); }
+ void Em002_01BlackSkelton::vf10() {
+     fn_8014C540();
+     int busy = 0;
+@@ -95,7 +97,7 @@
+         fn_80144710();
+         m58C = 0;
+         fn_8016E970(0);
+-        m14BC.__shrink_unk(0);
++        CallRev392_unk(0, &m14BC);
+     } else if (mC58.mC0 == 1) {
+         switch (m58C) {
+         case 0:
+@@ -167,7 +169,7 @@
+         m54C |= 0x2000;
+     }
+     CharaTask** it = m14BC.begin();
+-    while (it != m14BC.end()) {
++    while (it != CallRef339_unk(&m14BC)) {
+         if (((*it)->mStatus.m0C & 0x20) != 0x20) {
+             m14BC.erase(it);
+         } else {
+# game/Np131LivingArmor Np131LivingArmor::fn_80546B84: 96.60 -> 98.04 (mutsweep, sin comprobar a mano)
+--- a/src/game/Np131LivingArmor.cpp
++++ b/src/game/Np131LivingArmor.cpp
+@@ -9,6 +9,7 @@
+ #include "atn/DrawHelper.h"
+ #include "atn/RenderManager.h"
+ #include "game/GameTask.h"
++template <class T> inline T Val_unk(const T& v) { return v; } // inferred: read through an inline
+ 
+ extern "C" int rand();
+ extern "C" double cos(double x);
+@@ -212,7 +213,7 @@
+ 
+ // NONMATCHING: 96.4% - as vf10 (push_back), and `this` is kept in r18 in the original
+ void Np131LivingArmor::fn_80546B84() {
+-    if (m14DC != 0 && m14DC->m54 != 2) {
++    if (Val_unk(m14DC) != 0 && m14DC->m54 != 2) {
+         m14DC = PickArmorStand_unk();
+     }
+     if (m14DC == 0) {
+@@ -259,7 +260,7 @@
+     fn_80145334();
+     atn::Vector3 top(mPos);
+     top.y += 0.1f;
+-    mColli.m3C = mPos;
++    mColli.m3C = Val_unk(mPos);
+     mColli.m48 = top;
+     mColli.m54 = 3.0f;
+     m624.mData[0].m04.mCenter = mPos;
+# gmk/MotionObject MotionObject::vf10: 97.79 -> 98.84 (mutsweep, sin comprobar a mano)
+--- a/src/gmk/MotionObject.cpp
++++ b/src/gmk/MotionObject.cpp
+@@ -114,9 +114,9 @@
+         vf40(&msg);
+     }
+     atn::Model* model = vf38();
++    MotionColli_unk* colli = &mColli[m54];
+     MotionPlay_unk* play = &mPlay[m54];
+     MotionEfp_unk* efp = &mEfp[m54];
+-    MotionColli_unk* colli = &mColli[m54];
+     MotionState_unk* state = &mStates[m54];
+     if (m54 != mPrevState) {
+         MotionEfp_unk* prevEfp = &mEfp[mPrevState];
+# game/GameSoundControl GameSoundControl::vf10: 93.00 -> 93.73 (mutsweep, sin comprobar a mano)
+--- a/src/game/GameSoundControl.cpp
++++ b/src/game/GameSoundControl.cpp
+@@ -11,6 +11,7 @@
+ #include "game/MapTask.h"
+ #include "Event/Manager.h"
+ #include "Event/Sequence.h"
++template <class T> inline T Val_unk(const T& v) { return v; } // inferred: read through an inline
+ 
+ // inferred: the fade of the field (GameTask::m5620/m5624, atn::FadeCommon) is near its end (written as a macro: the original evaluates it in the branch
+ // conditions); name invented
+@@ -109,10 +110,10 @@
+     }
+     GameTask* field = lbl_8087F430;
+     int quiet = 0;
+-    if (field != 0) {
++    if (field) {
+         if (field->m54E4 == 8 && lbl_8087F540 != 0 && lbl_8087F540->m70 != 0 &&
+             lbl_8087F540->m70->m194 != 10) {
+-            atn::FadeCommon* s = field->m5620;
++            atn::FadeCommon* s = Val_unk(field->m5620);
+             if (s->mActive != 0 && FADE_ENDING(s)) {
+                 quiet = 1;
+             }
+@@ -125,7 +126,7 @@
+             quiet = 1;
+         }
+         if (lbl_8087F0A8->mInput.fn_80124B60()) {
+-            atn::FadeCommon* s = lbl_8087F430->m5620;
++            atn::FadeCommon* s = Val_unk(lbl_8087F430->m5620);
+             if (s->mActive != 0 && (s->mZ < -1.0f || boss) && FADE_ENDING(s)) {
+                 quiet = 1;
+             }
+# atn/EffectDesc_unk fn_80235BF8: 94.74 -> 96.81 (mutsweep, sin comprobar a mano)
+--- a/src/atn/EffectDesc_unk.cpp
++++ b/src/atn/EffectDesc_unk.cpp
+@@ -658,8 +658,8 @@
+                 atn::RenderManager::instance_->GetScreenPosition(atn::Vector3(v->mPos.x, v->mPos.y, v->mPos.z));
+             atn::Vector2_unk screen(s3.x / width, s3.y / height);
+             GXPosition3f32(v->mPos.x, v->mPos.y, v->mPos.z);
++            atn::Vector2_unk step = (center - screen) * item->mColor[0] * 0.14285715f;
+             GXTexCoord2f32(v->u, v->v);
+-            atn::Vector2_unk step = (center - screen) * item->mColor[0] * 0.14285715f;
+             for (int k = 0; k < 7; k++) {
+                 GXTexCoord2f32(screen.x + step.x * k, screen.y + step.y * k);
+             }
+# atn/ColliBaseFunc_unk ColliManager_unk::fn_8004ED34: 93.26 -> 94.52 (mutsweep, sin comprobar a mano)
+--- a/src/atn/ColliBaseFunc_unk.cpp
++++ b/src/atn/ColliBaseFunc_unk.cpp
+@@ -826,7 +826,8 @@
+                     }
+                     result->m3C |= fl;
+                     float lim = 10000.0f + len2;
+-                    if (!((result->m04.x - from->x) * (result->m04.x - from->x) < lim &&
++                    float ld_1_828 = result->m04.x;
++                    if (!((ld_1_828 - from->x) * (ld_1_828 - from->x) < lim &&
+                           (result->m04.y - from->y) * (result->m04.y - from->y) < lim &&
+                           (result->m04.z - from->z) * (result->m04.z - from->z) < lim)) {
+                         return 0;
+# atn/ColliCalc_unk fn_80059784: 98.54 -> 98.97 (mutsweep, sin comprobar a mano)
+--- a/src/atn/ColliCalc_unk.cpp
++++ b/src/atn/ColliCalc_unk.cpp
+@@ -5,6 +5,7 @@
+ #include "atn/ColliBase.h"
+ #include "atn/ColliData_unk.h"
+ #include "math/Vec.h"
++template <class T> inline T Val_unk(const T& v) { return v; } // inferred: read through an inline
+ 
+ extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
+ extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
+@@ -124,17 +125,18 @@
+ 
+ // NONMATCHING: 98.54% - numeracion de GPR: src/atributo en r24 en el original (aqui r17, con las direcciones
+ // de los temporales de pila una por encima). El puntero al triangulo estatico en un local (r18, como el original)
++template <class T0, class T1, class T2> static inline int CallRefF590_unk(const T0& a0, const T1& a1, const T2& a2) { return fn_80054038(a0, a1, a2); }
+ extern "C" int fn_80059784(ColliResult_unk* results, int max, const ColliCapsuleShape_unk* c,
+                            ColliObjTriList_unk* list, const Matrix3x4* mtx, const ColliSphereShape_unk* bound,
+                            unsigned int mask, int attr, float scale) {
+-    if (list->mTriangles == 0) {
++    if (Val_unk(list->mTriangles) == 0) {
+         return fn_8005361C(results, c, bound) != 0;
+     }
+     if (fn_80051B70(c, bound) == 0) {
+         return 0;
+     }
++    ColliTriangle_unk* src;
+     ColliCalcTriangle_unk* t;
+-    ColliTriangle_unk* src;
+     int n;
+     unsigned int i;
+     ColliAttr_unk* a;
+@@ -145,7 +147,7 @@
+         t = &tri;
+         t->Set_unk(*src, mtx, scale);
+         a = list->mTriangles[i].mAttr;
+-        if ((mask & a->mFlags) == 0 && (attr < 0 || attr == a->mId) && fn_80054038(results, c, (ColliTriangle_unk*)t) != 0) {
++        if ((mask & a->mFlags) == 0 && (attr < 0 || attr == a->mId) && CallRefF590_unk(results, c, (ColliTriangle_unk*)t) != 0) {
+             n++;
+             results->m34 = a;
+             if (n >= max) {
+# atn/Task atn::fn_800D32B8: 97.62 -> 98.08 (mutsweep, sin comprobar a mano)
+--- a/src/atn/Task.cpp
++++ b/src/atn/Task.cpp
+@@ -1,4 +1,5 @@
+ #include "atn/Task.h"
++template <class T> inline T Val_unk(const T& v) { return v; } // inferred: read through an inline
+ 
+ // Task tree of the engine: every task is linked to its parent (first child at 0x18, next sibling at
+ // 0x1C). The root is updated with fn_800D2494, drawn with fn_800D2AD8 and killed tasks are deleted with
+@@ -329,14 +330,15 @@
+ 
+ // NONMATCHING: 97.61% - registros: el original da r31 al primer nivel inlineado de fn_800D3B74 y r30 al hijo.
+ static void fn_800D32B8(Task* task) {
+-    Task* child = task->m18;
++    Task* child;
++    child = task->m18;
+     if (child != 0) {
+         do {
+             if (IsKilled_unk(child)) {
+                 if (--child->m40 > 0) {
+                     continue;
+                 }
+-                if (child->m18 != 0) {
++                if (Val_unk(child->m18) != 0) {
+                     fn_800D3B74(child->m18);
+                 }
+                 Task* next = child->m1C;
+@@ -344,7 +346,7 @@
+                 child = next;
+             } else if (child != 0) {
+                 fn_800D32B8(child);
+-                child = child->m1C;
++                child = Val_unk(child->m1C);
+             }
+         } while (child != 0);
+     }
+# game/U16Table_unk U16Table_unk::fn_803CCF68: 89.72 -> 90.46 (mutsweep, sin comprobar a mano)
+--- a/src/game/U16Table_unk.cpp
++++ b/src/game/U16Table_unk.cpp
+@@ -73,8 +73,9 @@
+ 
+ // NONMATCHING: 89.6% - inlined std::vector::push_back: the original loads the size before the capacity
+ // (open problem of include/std/vector.h) and the saved registers of the loop variables differ
++template <class T0, class P> static inline void CallRev381_unk(const T0& a0, P* p) { p->push_back(a0); }
+ void U16Table_unk::fn_803CCF68(const unsigned short* values, unsigned int count) {
+-    if (count == 0) {
++    if (!count) {
+         return;
+     }
+     this->mCount = count;
+@@ -82,7 +83,7 @@
+     unsigned short run;
+     unsigned short value;
+     for (unsigned int i = 0; i < count; i++, values++) {
+-        if (i == 0) {
++        if (!i) {
+             value = *values;
+             run = 1;
+         } else if (value != *values) {
+@@ -93,12 +94,12 @@
+             run++;
+         }
+     }
+-    runs.push_back(U16RunPair_unk(run, value));
++    CallRev381_unk(U16RunPair_unk(run, value), &runs);
+     this->mRuns = runs.size();
+     this->mData = new ((MemoryTag)3, "", "", 0) U16Run_unk[this->mRuns];
+     for (unsigned short i = 0; i < this->mRuns; i++) {
++        this->mData[i].mValue = runs[i].mValue;
+         this->mData[i].mCount = runs[i].mCount;
+-        this->mData[i].mValue = runs[i].mValue;
+     }
+ }
+ 
+# game/U16Table_unk U16Table_unk::fn_803CD598: 88.55 -> 90.92 (mutsweep, sin comprobar a mano)
+--- a/src/game/U16Table_unk.cpp
++++ b/src/game/U16Table_unk.cpp
+@@ -104,6 +104,9 @@
+ 
+ // NONMATCHING: 88.5% - same push_back problem as fn_803CCF68
+ // inferred: builds the table from "value,count" pairs of a CSV
++template <class T0, class P> static inline void CallRev477_unk(const T0& a0, P* p) { p->push_back(a0); }
++template <class T0, class T1> static inline void WrapC241_unkF(const T0& p0, const T1& p1) { CallRev477_unk(p0, p1); }
++template <class T0, class T1> static inline void WrapC243_unkF(const T0& p0, const T1& p1) { WrapC241_unkF(p0, p1); }
+ void U16Table_unk::fn_803CD598(atn::Csv* csv, unsigned int count) {
+     if (count == 0) {
+         return;
+@@ -117,13 +120,13 @@
+         }
+         unsigned short value = atoi(field);
+         unsigned short run = atoi(csv->fn_8005B9CC());
+-        runs.push_back(U16RunPair_unk(run, value));
++        WrapC243_unkF(U16RunPair_unk(run, value), &runs);
+     }
+     this->mRuns = runs.size();
+     this->mData = new ((MemoryTag)3, "", "", 0) U16Run_unk[this->mRuns];
+     for (unsigned short i = 0; i < this->mRuns; i++) {
++        this->mData[i].mValue = runs[i].mValue;
+         this->mData[i].mCount = runs[i].mCount;
+-        this->mData[i].mValue = runs[i].mValue;
+     }
+ }
+ 
+# game/MapInstance_unk MapInstance_unk::MapInstance_unk: 94.48 -> 95.89 (mutsweep, sin comprobar a mano)
+--- a/src/game/MapInstance_unk.cpp
++++ b/src/game/MapInstance_unk.cpp
+@@ -2,6 +2,7 @@
+ // created with new(0xC)); names invented.
+ #include "game/MapInstance_unk.h"
+ #include "atn/MapModelCache_unk.h"
++template <class T> inline T Val_unk(const T& v) { return v; } // inferred: read through an inline
+ 
+ extern "C" MapModelCache_unk* fn_8009F788(const char* path); // inferred: instance data of a model file
+ extern "C" unsigned int fn_800DC6B4(const char* str);    // inferred: hash of a name
+@@ -48,7 +49,8 @@
+     mFrame = 0;
+     mHidden = 0;
+     atn::Matrix3x4 mtx;
+-    PSMTXScale(mtx.m, loc->mScale.x, loc->mScale.y, loc->mScale.z);
++    float ld_2_50 = loc->mScale.y;
++    PSMTXScale(mtx.m, loc->mScale.x, ld_2_50, loc->mScale.z);
+     atn::Matrix3x4 r;
+     r.SetIdentity();
+     RotateEuler_unk(r, rot);
+@@ -58,7 +60,7 @@
+     PSMTXConcat(t, mtx.m, mtx.m);
+     mInst.fn_8009EE30(mtx);
+     MapLod_unk* lod = loc->mLod;
+-    mInst.m70 = lod->m0C;
++    mInst.m70 = Val_unk(lod->m0C);
+     const char* name = loc->mName;
+     mInst.m74.x = (-1.0f * lod->m04) / mInst.m70;
+     mInst.m74.y = 1.0f - (lod->m08 + mInst.m70) / mInst.m70;

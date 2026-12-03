@@ -38,6 +38,12 @@ extern "C" float lbl_8087D908;
 extern "C" float lbl_8087D90C;
 extern "C" float lbl_8087D81C;
 extern "C" atn::Scene* lbl_8087EFB8; // inferred: default scene
+extern "C" unsigned char lbl_8087EFB0; // inferred: z pre-pass active (set by LayerShadow/Layer3D)
+// inferred: .sbss of this unit (0x8087EFB0-0x8087EFC0): the z pre-pass flag, the render manager and the
+// default scene
+unsigned char lbl_8087EFB0;
+atn::RenderManager* atn::RenderManager::instance_;
+atn::Scene* lbl_8087EFB8;
 #include "atn/RenderSetting_unk.h"
 
 extern "C" atn::RenderConfig* lbl_8087EFA8; // render settings

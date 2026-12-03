@@ -93,6 +93,10 @@
 
 extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes the task
 extern "C" GameTask* lbl_8087F430;
+extern "C" int lbl_8087F434;
+// inferred: the instance and a flag of the save screens (.sbss of this unit, 0x8087F430/0x8087F434)
+GameTask* lbl_8087F430;
+int lbl_8087F434;
 extern "C" PlayerManager* lbl_8087F8A0; // inferred: the party
 
 #include "game/CampSaveLoad.h"
@@ -194,6 +198,7 @@ extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 extern "C" float fn_8006EF48(atn::Font_unk* font, float size, const wchar_t* text, float f2, int a, int b);
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 extern "C" int lbl_8087F438; // inferred: the loading time is being measured
+int lbl_8087F438;
 extern "C" HeapInfo_unk* lbl_8087F534;
 extern "C" atn::Font_unk* lbl_8087EEC8;
 extern "C" EnvSeManager* lbl_8087F418;

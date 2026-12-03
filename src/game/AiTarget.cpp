@@ -114,6 +114,7 @@ static const char* const sModeNames_unk[] = {
 };
 static const char* const sKindNames_unk[] = {"[TPC]", "[Enemy]", "[Friend]", "[Player]", "[NPC]", 0};
 
+AIManager* lbl_8087EE68; // inferred: the instance (.sbss of this unit, 0x8087EE68)
 AIManager* AIManager::fn_800144FC(atn::Task* parent) {
     if (lbl_8087EE68 == 0) {
         lbl_8087EE68 = new ((MemoryTag)3, "", "", 0) AIManager(parent);

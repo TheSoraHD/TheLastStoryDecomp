@@ -6,6 +6,7 @@
 #include "atn/Memory.h"
 
 extern "C" PlayerManager* lbl_8087F8A0; // inferred: the singleton
+PlayerManager* lbl_8087F8A0; // .sbss of this unit (0x8087F8A0)
 
 extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager; fn_804EB870 gives the local player
 
