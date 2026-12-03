@@ -181,9 +181,9 @@ void SongManager::vf10() {
 
 void SongManager::vf14() {}
 
-// NONMATCHING: 97.88% (and fn_805A32C8 68.12%, objdiff aligns badly) - the original loads the 1.0f
-// volume of fn_8037D4C0 before the inlined GetFade_unk branches. Tried 1.0 as a double literal and
-// an inline request helper.
+// NONMATCHING: 97.88% - the original loads the 1.0f volume of fn_8037D4C0 before the inlined
+// GetFade_unk branches. Tried 1.0 as a double literal and an inline request helper; the form of
+// fn_805A32C8 (bgm and volume locals) gives 99.89% with mF4 read through r31 instead of r3.
 void SongManager::fn_805A2FD4(int state) {
     int old = m48;
     m48 = state;
@@ -214,7 +214,9 @@ void SongManager::fn_805A32C8(int song) {
             pos = ((atn::SoundCore*)mBgm->mSound.mPtr)->fn_800CAA88() + 0x85;
             mBgm->fn_8004B1EC(GetFade_unk());
         }
-        GameBgm::sInstance->fn_8037D4C0(m4C * -100 - 1000, GetFade_unk(), 1, 0, 1.0f);
+        GameBgm* bgm = GameBgm::sInstance;
+        float volume = 1.0f;
+        bgm->fn_8037D4C0(m4C * -100 - 1000, GetFade_unk(), 1, 0, volume);
         mBgm = GameBgm::sInstance->mPrev;
         lbl_8087EFE8->m34D0 = 1;
         mBgm->fn_8004AFAC(sSongs[m4C].mName, (int)&mPos.mCur, pos);
