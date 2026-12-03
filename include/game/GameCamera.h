@@ -110,9 +110,10 @@ public:
     void fn_8026610C(const atn::Vector3& pos, float f, int keep) {
         mTarget.m01 = mTarget.m00;
         mTarget.m00 = 1;
-        mTarget.mPos = pos;
+        GameCameraTarget_unk& t = mTarget;
+        t.mPos = pos;
         mTarget.m24 = f;
-        mTarget.m04 = keep != 0 ? mTarget.m08 : 0;
+        t.m04 = keep != 0 ? t.m08 : 0;
     }
     int* fn_8032ECA0() { return &m46C.mMode; } // inferred: weak copy 0x8032ECA0
     void fn_8026616C(CharaTask* value) { m834 = value; } // inferred: weak copy 0x8026616C
@@ -124,7 +125,7 @@ public:
     // inferred: reads the camera csv of the map (data and size of MapTask::m60) for a camera and a sub camera
     void fn_8037E12C(void* data, int size, int camera, int sub);
     void fn_8037E9E0(); // inferred: registers the debug menu of the camera
-    void fn_80389884(int mode); // inferred: sets the camera mode (MapTask::fn_804A04AC: 0, 10 or 11)
+    void fn_80389884(int); // inferred: sets the camera mode (MapTask::fn_804A04AC: 0, 10 or 11)
     // inferred: follows the leader (fn_8037EF48 with the head of the player list)
     void fn_8037EF30(int a, int b, float f);
     void fn_8037EF48(CharaTask* chara, int a, int b, float f);

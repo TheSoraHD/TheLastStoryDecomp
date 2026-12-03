@@ -1238,7 +1238,6 @@ void Em204Mulue::fn_802AA534() {
     fn_800CB6E4(&m1538, &mPos);
 }
 
-// NONMATCHING: 99.26% - r4/r5 of the copies of the camera point (__VecCopy family)
 void Em204Mulue::vfEC() {
     float frame = mMotion.mTracks[0].m08;
     if (frame >= mMotion.fn_80097D7C(0)) {
@@ -1278,7 +1277,7 @@ void Em204Mulue::vfEC() {
                     m15F0 = 1;
                 } else {
                     field->mCamera.m834 = this;
-                    field->mCamera.mTarget.mPos = pos;
+                    atn::VecAssign_unk(field->mCamera.mTarget.mPos, pos);
                 }
             } else if (m15F0 != 0) {
                 field->mCamera.m834 = 0;

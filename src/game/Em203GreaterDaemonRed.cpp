@@ -1237,7 +1237,6 @@ void Em203GreaterDaemonRed::fn_80299134() {
 }
 
 // inferred: state 17 (knocked down: falls, then stays stunned for StunTime seconds)
-// NONMATCHING: 99.16% - r4/r5 order of the camera look stores (known, as Em203GreaterDaemon)
 void Em203GreaterDaemonRed::fn_802992F8() {
     if (m14B4 == 0) {
         GameTask* field = lbl_8087F430;
@@ -1249,7 +1248,7 @@ void Em203GreaterDaemonRed::fn_802992F8() {
                 m1524 = 1;
             } else {
                 field->mCamera.m834 = this;
-                field->mCamera.mTarget.mPos = pos;
+                atn::VecAssign_unk(field->mCamera.mTarget.mPos, pos);
             }
         } else if (m1524 != 0) {
             field->mCamera.m834 = 0;
@@ -1272,7 +1271,6 @@ void Em203GreaterDaemonRed::fn_802992F8() {
 }
 
 // inferred: state 19 (stunned)
-// NONMATCHING: 98.74% - r4/r5 order of the camera look stores (known)
 void Em203GreaterDaemonRed::fn_802995D4() {
     GameTask* field = lbl_8087F430;
     if (mMotion.mTracks[0].m08 < 20.0f) {
@@ -1283,7 +1281,7 @@ void Em203GreaterDaemonRed::fn_802995D4() {
             m1524 = 1;
         } else {
             field->mCamera.m834 = this;
-            field->mCamera.mTarget.mPos = pos;
+            atn::VecAssign_unk(field->mCamera.mTarget.mPos, pos);
         }
     } else if (m1524 != 0) {
         field->mCamera.m834 = 0;

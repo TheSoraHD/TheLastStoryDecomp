@@ -1430,7 +1430,6 @@ void Em203GreaterDaemon::fn_8028E488() {
 }
 
 // inferred: state 18 (knocked down: falls, then stays stunned for StunTime seconds)
-// NONMATCHING: 99.57% - camera look store order r4/r5 (known, as Em101LittleZesyaSecond)
 void Em203GreaterDaemon::fn_8028E800() {
     if (m14B4 == 0) {
         GameTask* field = lbl_8087F430;
@@ -1442,7 +1441,7 @@ void Em203GreaterDaemon::fn_8028E800() {
                 m1540 = 1;
             } else {
                 field->mCamera.m834 = this;
-                field->mCamera.mTarget.mPos = pos;
+                atn::VecAssign_unk(field->mCamera.mTarget.mPos, pos);
             }
         } else if (m1540 != 0) {
             field->mCamera.m834 = 0;
@@ -1467,7 +1466,6 @@ void Em203GreaterDaemon::fn_8028E800() {
 }
 
 // inferred: state 19 (stunned by the cannon: falls and stays down)
-// NONMATCHING: 98.24% - camera look store order r4/r5 (known)
 void Em203GreaterDaemon::fn_8028EDC4() {
     GameTask* field = lbl_8087F430;
     if (mMotion.mTracks[0].m08 < 20.0f) {
@@ -1478,7 +1476,7 @@ void Em203GreaterDaemon::fn_8028EDC4() {
             m1540 = 1;
         } else {
             field->mCamera.m834 = this;
-            field->mCamera.mTarget.mPos = pos;
+            atn::VecAssign_unk(field->mCamera.mTarget.mPos, pos);
         }
     } else if (m1540 != 0) {
         field->mCamera.m834 = 0;
