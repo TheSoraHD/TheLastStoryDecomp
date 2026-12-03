@@ -1507,64 +1507,71 @@ void LastCocoonQuadruped::fn_80467F50() {
 }
 
 
-// NONMATCHING: 97.7% - `m560 == 4 || m560 == 5` becomes a range test (two compares in the original), which
-// shifts the registers r23-r31
-// inferred: looks for a player attacking it; returns the place to move to (fn_80468534) and its angle
+// inferred: first player and next character of the player list (as in game/Em403WarLion.cpp; names invented)
+static inline PlayerTask* QuadFirstOf_unk(CharaManager<PlayerTask>* players) {
+    return players->mHead;
+}
+inline CharaTask* QuadNextChara_unk(CharaTask* chara) {
+    return static_cast<PlayerTask*>(chara)->mNext;
+}
+
+// inferred: same code as Em403WarLion::fn_80329ED8 (the state test written negated keeps the two compares of
+// the original instead of the range test); looks for a player attacking it; returns the place to move to (fn_80468534) and its angle
 int LastCocoonQuadruped::fn_80468038(int* count, atn::Vector3* pos, float* angle) {
     if (++*count > 5) {
         return 1;
     }
-    atn::Vector3 at;
-    at.x = 0.0f;
-    at.y = 0.0f;
-    at.z = 0.0f;
     int found = 0;
     float yaw = 0.0f;
+    atn::Vector3 at(0.0f, 0.0f, 0.0f);
     float dist = 40.0f;
-    for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
-        if (!p->IsActive_unk() || p->vf78() == 0) {
+    for (CharaTask* c = QuadFirstOf_unk(lbl_8087F8A0); c != 0; c = QuadNextChara_unk(c)) {
+        if (!c->IsActive_unk() || c->vf78() == 0) {
             continue;
         }
-        if (p->m560 == 4 || p->m560 == 5) {
-            if (lbl_8087F048->fn_800FBA9C(p, this, p->m638, -1, 0.0f) >= 0) {
-                at = p->mPos;
-                found = 1;
-                dist = 30.0f;
-                yaw = p->mRot.y;
-                break;
+        if (!(c->m560 != 4 && c->m560 != 5)) {
+            if (lbl_8087F048->fn_800FBA9C(c, this, c->m638, -1, 0.0f) < 0) {
+                continue;
             }
-        } else if (p->m560 == 30) {
-            HitInfo_unk* data = p->m638;
-            if (data != 0 && data->mKind == 1) {
-                atn::Vector3 dir;
-                dir = p->fn_80158E1C();
-                PSVECNormalize(&dir, &dir);
-                atn::Vector3 from = p->mPos;
-                from.y += 20.0f;
-                atn::Vector3 to = from + dir * 1000.0f;
-                atn::ColliResult_unk result;
-                if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0, &p->mColli, 0) != 0 &&
-                    (((atn::ColliBase*)result.m38)->mFlags & 2) == 2 &&
-                    ((atn::ColliBase*)result.m38)->m0C == this) {
-                    at = mPos;
-                    yaw = dir.ToRotationZ_unk().y;
-                    found = 1;
-                    dist = 40.0f;
-                    break;
-                }
-            }
-        } else if (p->m560 == 14) {
-            atn::Vector3 dir = p->fn_80158E1C();
-            if (lbl_8087F048->fn_800FBE70(p, this, p->m638, -1, &dir, 1, -1) >= 0) {
-                at = dir;
-                found = 1;
-                yaw = p->mRot.y;
-                break;
-            }
-        } else {
-            at = p->mPos;
+            at = c->mPos;
             found = 1;
-            yaw = p->mRot.y;
+            dist = 30.0f;
+            yaw = c->mRot.y;
+            break;
+        } else if (c->m560 == 30) {
+            if (c->m638 == 0 || c->m638->mKind != 1) {
+                continue;
+            }
+            atn::Vector3 dir = c->fn_80158E1C().GetNormalize();
+            atn::Vector3 from(c->mPos);
+            from.y += 20.0f;
+            atn::Vector3 to = from + dir * 1000.0f;
+            atn::ColliResult_unk result;
+            if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0, &c->mColli, 0) == 0) {
+                continue;
+            }
+            atn::ColliBase* obj = result.m38;
+            if ((obj->mFlags & 2) != 2 || obj->m0C != this) {
+                continue;
+            }
+            at = mPos;
+            yaw = dir.ToRotation_unk().y;
+            found = 1;
+            dist = 40.0f;
+            break;
+        } else if (c->m560 == 14) {
+            atn::Vector3 dir = c->fn_80158E1C();
+            if (lbl_8087F048->fn_800FBE70(c, this, c->m638, -1, &dir, 1, -1) < 0) {
+                continue;
+            }
+            atn::VecAssign_unk(at, dir);
+            found = 1;
+            yaw = c->mRot.y;
+            break;
+        } else {
+            at = c->mPos;
+            found = 1;
+            yaw = c->mRot.y;
             break;
         }
     }
