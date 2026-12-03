@@ -61,7 +61,6 @@ extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
 // inferred: field (lbl_8087F430): camera taken by the boss (m8A0/m4D8/m97C, as in game/EnemyTrista.cpp)
 class GameScene;
-// inferred: point the camera looks at (lbl_8087F430 + 0x97C, as FieldLook_unk of game/EnemyTrista.cpp)
 // inferred: starts a camera mode with its parameters (GameCamera::m46C; formerly the view QuarkFieldCamera_unk
 // at GameTask + 0x4D8)
 inline void SetCameraMode_unk(GameCameraModeParam_unk& camera, int mode, const GameCameraParam_unk& param) {
@@ -71,14 +70,6 @@ inline void SetCameraMode_unk(GameCameraModeParam_unk& camera, int mode, const G
         camera.mStep = 0.05f;
         camera.mWeight = 1.0f;
     }
-}
-// inferred: the camera looks at a point (GameCamera::mTarget; formerly the view QuarkFieldLook_unk at GameTask + 0x97C)
-inline void SetCameraLook_unk(GameCamera& camera, const atn::Vector3& pos, bool flag) {
-    camera.mTarget.m01 = camera.mTarget.m00;
-    camera.mTarget.m00 = 1;
-    camera.mTarget.mPos = pos;
-    camera.mTarget.m24 = 0.0f;
-    camera.mTarget.m04 = flag ? 1 : 0;
 }
 extern "C" GameTask* lbl_8087F430;
 extern "C" GameTask* fn_80121F00(); // inferred: field accessor
@@ -1337,7 +1328,8 @@ void EnemyQuarkStand::fn_8034B8CC() {
                 param.m08 = 0.2617994f;
                 param.m10 = 10.0f;
                 SetCameraMode_unk(field->mCamera.m46C, 4, param);
-                SetCameraLook_unk(field->mCamera, GetTransOf_unk(mMotion.GetNodeMtx_unk("rightarm")), false);
+                atn::Vector3 pos = GetTransOf_unk(mMotion.GetNodeMtx_unk("rightarm"));
+                field->mCamera.fn_8026610C(pos, 0.0f, 0);
                 m180B = 1;
             } else {
                 field->mCamera.m834 = (CharaTask*)this;
@@ -1778,7 +1770,8 @@ void EnemyQuarkStand::fn_8034ECE8() {
             param.m08 = 0.08726646f;
             param.m10 = 8.0f;
             SetCameraMode_unk(field->mCamera.m46C, 4, param);
-            SetCameraLook_unk(field->mCamera, GetTransOf_unk(mMotion.GetNodeMtx_unk("spine1")), false);
+            atn::Vector3 pos = GetTransOf_unk(mMotion.GetNodeMtx_unk("spine1"));
+            field->mCamera.fn_8026610C(pos, 0.0f, 0);
             m180B = 1;
         } else {
             field->mCamera.m834 = (CharaTask*)this;
@@ -1987,42 +1980,44 @@ void EnemyQuarkStand::fn_8034FB50() {
 }
 
 // inferred: starts attack 1 (state 9, motion 0x15C)
-// NONMATCHING: 98.62% - stack slots of the target copy and of the temporaries of AimAt_unk; ~8 forms
+// inferred: the dash is aimed through StandSetJump_unk with the target copied first (as SetJump_unk of
+// game/EnemyQuarkSecond.cpp)
 void EnemyQuarkStand::fn_80350070() {
     fn_8034F384();
     fn_8016E970(3);
     m58C = 9;
     m590 = lbl_8087F048->fn_800F8548();
     QuarkPlayMotion_unk(&mMotion, 0x15C, 0, 0, 1.0f);
-    AimAt_unk();
+    atn::Vector3 target = m14B0->mPos;
+    StandSetJump_unk(this, target);
     if (lbl_8087F498 != 0 && rand() % 2 == 0) {
         lbl_8087F498->fn_803EA77C(this, 0, 0, 1.0f, 10.0f);
     }
 }
 
 // inferred: starts attack 2 (state 10, motion 0x156)
-// NONMATCHING: same stack slots as fn_80350070
 void EnemyQuarkStand::fn_80350464() {
     fn_8034F384();
     fn_8016E970(3);
     m58C = 10;
     m590 = lbl_8087F048->fn_800F8548();
     QuarkPlayMotion_unk(&mMotion, 0x156, 0, 0, 1.0f);
-    AimAt_unk();
+    atn::Vector3 target = m14B0->mPos;
+    StandSetJump_unk(this, target);
     if (lbl_8087F498 != 0) {
         lbl_8087F498->fn_803EA77C(this, 0, 0, 1.0f, 10.0f);
     }
 }
 
 // inferred: starts attack 3 (state 11, motion 0x142)
-// NONMATCHING: same stack slots as fn_80350070
 void EnemyQuarkStand::fn_8035083C() {
     fn_8034F384();
     fn_8016E970(3);
     m58C = 11;
     m590 = lbl_8087F048->fn_800F8548();
     QuarkPlayMotion_unk(&mMotion, 0x142, 0, 0, 1.0f);
-    AimAt_unk();
+    atn::Vector3 target = m14B0->mPos;
+    StandSetJump_unk(this, target);
 }
 
 // inferred: state 12 (motion 0x14A): Quark grabs the character stuck by the sword; the side of the jump

@@ -66,13 +66,16 @@ inline void GameSaveGimmick_unk::Set_unk(GimmickCommon* gimmick) {
     m04 = gimmick->m4C;
 }
 
+// inferred: named accessors of GimmickCommon::mId/m4C (by const reference: the original loads the saved entry first)
+static inline const int& GimmickIdOf_unk(const GimmickCommon* g) { return g->mId; }
+static inline const int& GimmickSubOf_unk(const GimmickCommon* g) { return g->m4C; }
 inline int GameSaveGimmicks_unk::FindGimmick_unk(GimmickCommon* gimmick) {
     int i;
     for (i = 0; i < 0x200; i++) {
         if ((mEntries[i].mFlags & 1) != 1) {
             break;
         }
-        if (mEntries[i].mId == gimmick->mId && mEntries[i].m04 == gimmick->m4C) {
+        if (mEntries[i].mId == GimmickIdOf_unk(gimmick) && mEntries[i].m04 == GimmickSubOf_unk(gimmick)) {
             break;
         }
     }
@@ -1144,7 +1147,6 @@ void GameSaveData_unk::fn_803BE670() {
     }
 }
 
-// NONMATCHING: 91.5% - the original loads the saved id before the gimmick id in the search loop
 void GameSaveData_unk::fn_803BE6B8() {
     mPlayers.fn_803BA620();
     mParty.fn_803BAD6C();

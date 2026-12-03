@@ -128,7 +128,7 @@ public:
     void fn_805A4980(SpecialFlag_unk* flag, atn::Csv* csv); // inferred: reads a flag reference
     int fn_805A49E4(SpecialFlag_unk* flag);                 // inferred: reads the flag (-1 without field)
     void fn_805A4A1C(SpecialFlag_unk* flag, int value);     // inferred: writes the flag
-    int fn_805A4A54(SpecialAim_unk* aim); // inferred: nonzero when the player aims at `aim`
+    int fn_805A4A54(const SpecialAim_unk* aim); // inferred: nonzero when the player aims at `aim`
     void fn_805A4F1C(int motion, int arg2, int arg3, float speed, float blend); // inferred: plays a motion
     void fn_805A5220(void* group); // inferred: debug menu entries
 

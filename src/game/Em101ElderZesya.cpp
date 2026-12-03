@@ -57,19 +57,6 @@ inline atn::Vector3 FlatDiff_unk(const atn::Vector3& a, const atn::Vector3& b) {
     return atn::Vector3(a.x - b.x, 0.0f, a.z - b.z);
 }
 
-// inferred: point the camera looks at (lbl_8087F430 + 0x97C, as in game/EnemyJill.cpp); names invented
-// inferred: the camera looks at a point (GameCamera::mTarget; formerly the view ElderLook_unk at GameTask + 0x97C)
-inline void SetCameraLook_unk(GameCamera& camera, const atn::Vector3& pos, bool flag) {
-    camera.mTarget.m01 = camera.mTarget.m00;
-    camera.mTarget.m00 = 1;
-    camera.mTarget.mPos = pos;
-    camera.mTarget.m24 = 0.0f;
-    if (flag) {
-        camera.mTarget.m04 = 1;
-    } else {
-        camera.mTarget.m04 = 0;
-    }
-}
 // inferred: starts a camera mode with its parameters (GameCamera::m46C; formerly the view ElderCamera_unk at GameTask
 // + 0x4D8)
 inline void SetCameraMode_unk(GameCameraModeParam_unk& camera, int mode, const GameCameraParam_unk& param) {
@@ -615,7 +602,7 @@ void Em101ElderZesya::vf10() {
     if (m1650 != 0) {
         if (m164C == 0) {
             field->mCamera.m834 = this;
-            SetCameraLook_unk(field->mCamera, m1654, false);
+            field->mCamera.fn_8026610C(m1654, 0.0f, 0);
             m164C = 1;
         } else {
             field->mCamera.m834 = this;
@@ -1156,7 +1143,7 @@ void Em101ElderZesya::fn_80259AB4(int index, int state) {
             atn::EffectManager* mgr3 = lbl_8087F3C0;
             PlayBarrierM_unk(mgr3, &m161C, pos2, rot2, c->mKind);
             GameTask* field = lbl_8087F430;
-            SetCameraLook_unk(field->mCamera, pos, false);
+            field->mCamera.fn_8026610C(pos, 0.0f, 0);
         }
         lbl_8087F430->fn_80370AE4(0xCA, 1);
         if (c->mKind == 3) {

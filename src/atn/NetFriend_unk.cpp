@@ -357,22 +357,10 @@ static inline bool __IsRegistered_unk(DWCFriendData_unk* data) {
 }
 
 // inferred: first friend slot (only registered ones when `registered` is 1)
-// NONMATCHING: 94.0% - the slot pointer and the index swap r30/r31 and the found test is laid out
-// as beq+b in the original. Tried: break + test after the loop, index initialised at declaration.
+// inferred: first friend slot: the search of fn_8050F664 (inlined) from slot 0
 int MpFriendList_unk::fn_8050F5A8(unsigned int registered) {
-    unsigned int i;
     lbl_8087F880 = 0;
-    for (i = 0; i < 32; i++) {
-        lbl_8087F880++;
-        if (registered != 1 || __IsRegistered_unk(&this->mFriends[i])) {
-            if (DWC_IsValidFriendData(&this->mFriends[i])) {
-                goto found;
-            }
-        }
-    }
-    i = -1;
-found:
-    return i;
+    return fn_8050F664(registered);
 }
 
 // inferred: next friend slot

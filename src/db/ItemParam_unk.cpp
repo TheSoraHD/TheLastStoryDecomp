@@ -317,9 +317,6 @@ extern "C" const wchar_t* fn_80211770(int id, int slot) {
 
 
 // inferred: creates the upgraded item of a level in a free slot; returns its id (0 if none)
-// NONMATCHING: 90.59% - the original copies the BulletParam_unk part with blocks (0x14-0x74 in a
-// loop, pairs at 0x90 and 0xB4: sub-aggregates not in include/db/ParseUtil_unk.h) and the inlined
-// fn_80212840/fn_80212C34 differ as below
 int ItemParamEntry_unk::fn_80211940(int level) {
     int add = level * 1000000;
     for (int i = 0; i < 0x100; i++) {
@@ -357,7 +354,7 @@ int ItemParamEntry_unk::fn_80211940(int level) {
                 }
             }
             entry->mId = -1;
-            return 0;
+            break;
         }
     }
     return 0;

@@ -4,9 +4,13 @@
 // built by 0x80507790 and evaluated by 0x805077F0. Names invented.
 
 extern "C" double sqrt(double x);
-// inferred: fabs of a float through the double intrinsic (fabs + frsp in the original)
-static inline float ffabs_unk(float x) {
+// inferred: fabs of a float through the double intrinsic, in two levels like fabsf/fabs of MSL (fabs and
+// frsp in different registers in the original: polyZeroes 0x80507BBC)
+static inline double dfabs_unk(double x) {
     return __fabs(x);
+}
+static inline float ffabs_unk(float x) {
+    return dfabs_unk(x);
 }
 #define fabs(x) ffabs_unk(x)
 
@@ -110,7 +114,7 @@ static inline bool equivalent(float a, float b) {
     return myabs(a - b) <= 0.0001f;
 }
 
-// NONMATCHING: 99.0% - register allocation of the interpolation temporaries (q in f1 here, f21 in
+// NONMATCHING: 99.3% - register allocation of the interpolation temporaries (q in f1 here, f21 in
 // the original); the double constants are separate objects here (one 0x20 table in the original).
 // inferred: zeroin (Brent's method) on [a, b] with f(a) = fa, f(b) = fb of opposite signs
 extern "C" float fn_805078A4(Polynomial_unk* poly, float a, float b, float fa, float fb, float tol) {
@@ -180,14 +184,36 @@ done:
     return b;
 }
 
-// NONMATCHING: 84.2% - same structure as the original (devkit polyZeroes); register allocation, the
-// stack slots of the int->float temporaries and the operand order of `tol` differ
+// inferred: the polynomial evaluated from its coefficients and degree (the loop of polyZeroes keeps them in
+// registers; only the root finder goes through the Polynomial_unk)
+static inline float evalPolyCoeffs_unk(const float* c, int i, float x) {
+    float r = c[i];
+    while (--i >= 0) {
+        r = x * r + c[i];
+    }
+    return r;
+}
+
+// inferred: a root of the polynomial in [a, b]: an end when the polynomial is already zero there, otherwise
+// zeroin (inlined in polyZeroes)
+static inline float findRoot_unk(Polynomial_unk* poly, float a, float b) {
+    float fa = evalPoly(poly, a);
+    if (fabs(fa) < sMachineTolerance) {
+        return a;
+    }
+    float fb = evalPoly(poly, b);
+    if (fabs(fb) < sMachineTolerance) {
+        return b;
+    }
+    return fn_805078A4(poly, a, b, fa, fb, 0.0f);
+}
+
 // inferred: polyZeroes of the Maya devkit sample (animEngine.c): real roots of the polynomial
 // `Poly` of degree `deg` in [a, b] (ends included when a_closed/b_closed), sorted; -1 when the
 // polynomial is zero
 extern "C" int fn_80507BBC(float* Poly, int deg, float a, int a_closed, float b, int b_closed, float* roots) {
     int i, left_ok, right_ok, nr, ndr, skip;
-    float e, f, s, pe, ps, tol, p[22], d[22], dr[22];
+    float e, f, s, pe, ps, tol, *p, p_x[22], *d, d_x[22], *dr, dr_x[22];
     Polynomial_unk ply;
 
     e = pe = 0.0f;
@@ -201,6 +227,9 @@ extern "C" int fn_80507BBC(float* Poly, int deg, float a, int a_closed, float b,
         return -1;
     }
 
+    p = p_x;
+    d = d_x;
+    dr = dr_x;
     // normalise the polynomial
     for (i = 0; i < deg + 1; ++i) {
         p[i] = (1.0f / f) * Poly[i];
@@ -248,7 +277,7 @@ extern "C" int fn_80507BBC(float* Poly, int deg, float a, int a_closed, float b,
         }
         if (i == 0) {
             s = a;
-            ps = evalPoly(&ply, s);
+            ps = evalPolyCoeffs_unk(p, deg, s);
             if (fabs(ps) <= tol && a_closed) {
                 roots[nr++] = a;
             }
@@ -256,8 +285,14 @@ extern "C" int fn_80507BBC(float* Poly, int deg, float a, int a_closed, float b,
             s = e;
             ps = pe;
         }
-        e = (i == ndr) ? b : dr[i];
-        pe = evalPoly(&ply, e);
+        // inferred: the last interval is always tested (skip cleared with the end point; li r28, 0)
+        if (i == ndr) {
+            e = b;
+            skip = 0;
+        } else {
+            e = dr[i];
+        }
+        pe = evalPolyCoeffs_unk(p, deg, e);
         if (skip) {
             skip = 0;
         } else {
@@ -267,7 +302,7 @@ extern "C" int fn_80507BBC(float* Poly, int deg, float a, int a_closed, float b,
                     skip = 1;
                 }
             } else if ((ps < 0.0f && pe > 0.0f) || (ps > 0.0f && pe < 0.0f)) {
-                roots[nr++] = fn_805078A4(&ply, s, e, ps, pe, 0.0f);
+                roots[nr++] = findRoot_unk(&ply, s, e);
                 if (nr > 1 && roots[nr - 2] >= roots[nr - 1] - tol) {
                     roots[nr - 2] = (roots[nr - 2] + roots[nr - 1]) * 0.5f;
                     nr--;
@@ -345,9 +380,7 @@ static inline void bezierToPower(float a1, float b1, float c1, float d1, float* 
     *d2 = a1;
 }
 
-// NONMATCHING: 98.2% - the flag test is scheduled before the FPR saves in the original, and the
-// .rodata offsets of 1.0/-1.0 move because polyZeroes (0x80507BBC, not reconstructed) adds the
-// int-to-double constant before them.
+// NONMATCHING: 98.3% - the flag test is scheduled before the FPR saves in the original
 // inferred: engineBezierCreate
 extern "C" int fn_80508458(EngineBezier_unk* bezier, float* x, float* y) {
     if (!sToleranceInit) {

@@ -23,19 +23,6 @@ extern "C" int atoi(const char* s);
 extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
 // inferred: debug menu entry (as in game/Em101ElderZesya.cpp)
 extern "C" void fn_80087994(void* group, const char* name, int* value, void* func, void* arg);
-// inferred: point the camera looks at (lbl_8087F430 + 0x97C, as ElderLook_unk in game/Em101ElderZesya.cpp)
-// inferred: the camera looks at a point (GameCamera::mTarget; formerly the view ZesyaLook_unk at GameTask + 0x97C)
-inline void SetCameraLook_unk(GameCamera& camera, const atn::Vector3& pos, bool flag) {
-    camera.mTarget.m01 = camera.mTarget.m00;
-    camera.mTarget.m00 = 1;
-    camera.mTarget.mPos = pos;
-    camera.mTarget.m24 = 0.0f;
-    if (flag) {
-        camera.mTarget.m04 = 1;
-    } else {
-        camera.mTarget.m04 = 0;
-    }
-}
 // inferred: starts a camera mode with its parameters (GameCamera::m46C; formerly the view ZesyaCamera_unk at GameTask
 // + 0x4D8)
 inline void SetCameraMode_unk(GameCameraModeParam_unk& camera, int mode, const GameCameraParam_unk& param) {
@@ -628,7 +615,7 @@ void Em101LittleZesyaSecond::fn_80261DC0() {
                 SetCameraMode_unk(*cam, 4, param);
                 atn::Vector3 look = mPos;
                 look.y += 25.0f;
-                SetCameraLook_unk(field->mCamera, look, false);
+                field->mCamera.fn_8026610C(look, 0.0f, 0);
                 m154C = 1;
             } else {
                 field->mCamera.m834 = this;

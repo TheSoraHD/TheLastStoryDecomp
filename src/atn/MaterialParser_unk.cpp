@@ -526,17 +526,27 @@ void Median3_unk(T* a, T* b, T* c, Compare& comp) {
     }
 }
 
+// inferred: smallest element of a range (MSL min_element, as MslMinElement_unk of game/MslSort_unk.h)
+template <class T, class Compare>
+inline T* MinElement_unk(T* first, T* last, Compare& comp) {
+    T* result(first);
+    if (first != last) {
+        for (++first; first != last; ++first) {
+            if (comp(*first, *result)) {
+                result = first;
+            }
+        }
+    }
+    return result;
+}
+
 // NONMATCHING: 98.2% - register allocation (0x8007F464)
 template <class T, class Compare>
 void SelectionSort_unk(T* first, T* last, Compare& comp) {
     if (first != last) {
-        for (T* end = last - 1; first != end; first++) {
-            T* min = first;
-            for (T* it = first + 1; it != last; it++) {
-                if (comp(*it, *min)) {
-                    min = it;
-                }
-            }
+        T* end(last);
+        for (--end; first != end; ++first) {
+            T* min(MinElement_unk(first, last, comp));
             if (min != first) {
                 Swap_unk(*min, *first);
             }
@@ -546,7 +556,7 @@ void SelectionSort_unk(T* first, T* last, Compare& comp) {
 
 static int sSortOffset = -4; // inferred: pivot offset of the quicksort, -4 to 4
 
-// NONMATCHING: 95.9% - register allocation of the partition loops (0x8007EA24)
+// inferred: same code as MslSort_unk of game/MslSort_unk.h with pointers
 template <class T, class Compare>
 void Sort_unk(T* first, T* last, Compare& comp) {
     while (true) {
@@ -558,30 +568,30 @@ void Sort_unk(T* first, T* last, Compare& comp) {
             SelectionSort_unk(first, last, comp);
             return;
         }
-        T* a = first + (n / 4 + sSortOffset % 5);
+        T* i(first + (n / 4 + sSortOffset % 5));
         if (++sSortOffset >= 5) {
             sSortOffset = -4;
         }
-        T* b = first + (n * 3 / 4 + sSortOffset % 5);
+        int n3 = n * 3 / 4;
+        T* j(first + (n3 + sSortOffset % 5));
         if (++sSortOffset >= 5) {
             sSortOffset = -4;
         }
-        T* j;
-        T* pivot = last - 1;
-        Median3_unk(a, b, pivot, comp);
-        T* i = first;
+        T* pivot(last - 1);
+        Median3_unk(i, j, pivot, comp);
+        i = first;
         j = pivot;
         while (comp(*i, *pivot)) {
-            i++;
+            ++i;
         }
         while (i != --j && !comp(*j, *pivot)) {
         }
         if (i < j) {
             Swap_unk(*i, *j);
-            i++;
+            ++i;
             while (true) {
                 while (comp(*i, *pivot)) {
-                    i++;
+                    ++i;
                 }
                 while (!comp(*--j, *pivot)) {
                 }
@@ -589,26 +599,25 @@ void Sort_unk(T* first, T* last, Compare& comp) {
                     break;
                 }
                 Swap_unk(*i, *j);
-                i++;
+                ++i;
             }
         }
         if (i == first) {
-            T* back = last - 1;
             Swap_unk(*i, *pivot);
-            i++;
-            if (!comp(*first, *back)) {
+            ++i;
+            j = last;
+            if (!comp(*first, *--j)) {
                 while (i != last && !comp(*first, *i)) {
-                    i++;
+                    ++i;
                 }
-                if (i < back) {
-                    Swap_unk(*i, *back);
+                if (i < j) {
+                    Swap_unk(*i, *j);
                 }
             }
-            j = back;
             if (i < j) {
                 while (true) {
                     while (!comp(*first, *i)) {
-                        i++;
+                        ++i;
                     }
                     while (comp(*first, *--j)) {
                     }
@@ -616,7 +625,7 @@ void Sort_unk(T* first, T* last, Compare& comp) {
                         break;
                     }
                     Swap_unk(*i, *j);
-                    i++;
+                    ++i;
                 }
             }
             first = i;

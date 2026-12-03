@@ -66,11 +66,10 @@ namespace std {
 // inferred: growth of vector<string>::operator= (defined out of the class: its message goes to the file
 // pool; no check of the result here, it is checked after the old storage is freed)
 template <class T>
-unsigned int __vec_grow_assign_unk(vector<T>& v, unsigned int n) {
-    if (n > v.max_size() - v.capacity()) {
+unsigned int __vec_grow_assign_unk(vector<T>& v, const unsigned int& n, unsigned int cap) {
+    if (n > v.max_size() - cap) {
         __msl_error("vector length error");
     }
-    unsigned int cap = v.capacity();
     if (cap < v.max_size() / 3) {
         cap += __vec_max_unk((unsigned int)((cap + 1) * 3 / 5), n);
     } else if (cap < v.max_size() / 3 * 2) {
@@ -90,32 +89,21 @@ inline const T& __vec_min_unk(const T& a, const T& b) {
 // the old elements are assigned first, the rest destroyed or copy-constructed; when the new size is over
 // the capacity, the storage is cleared and freed before the new one is allocated. Defined here, not in
 // std/vector_string.h: a new body in that header renumbers the @N labels of the files that include it.
-// NONMATCHING: 53% (weak copy 0x80220660) - block order (the original lays out the assignment path between
-// the growth and the reallocation)
+// inferred: the assignment path returns early and the reallocation follows the if (the original lays out the
+// assignment path between the growth and the reallocation); the capacity is read once and the growth takes
+// the missing count by reference (kept in a register and in a stack slot)
+// NONMATCHING: 99.3% (weak copy 0x80220660) - registers of the size and of the count in the inlined shrink
 template <>
 inline vector<string>& vector<string>::operator=(const vector<string>& x) {
     if (this != &x) {
         const string* first = x.mData;
         const string* last = x.mData + x.mSize;
         size_type n = last - first;
-        if (n > this->mCap) {
-            size_type cap = __vec_grow_assign_unk(*this, n - this->mCap);
-            this->clear();
-            if (this->mData != 0) {
-                ::operator delete(this->mData);
-                this->mData = 0;
-                this->mCap = 0;
-            }
-            __check_length_unk(cap);
-            this->mData = __vec_alloc_sel_unk<string>::alloc(cap);
-            this->mCap = cap;
-            string* p = this->mData + this->mSize;
-            for (; first != last; ++first, ++p) {
-                new (p) string(*first);
-                ++this->mSize;
-            }
+        size_type cap = this->mCap;
+        if (n > cap) {
+            cap = __vec_grow_assign_unk(*this, n - cap, cap);
         } else {
-            const string* mid = first + __vec_min_unk(this->mSize, n);
+            const string* mid = first + __vec_min_unk(n, this->mSize);
             string* p = this->mData;
             for (; first < mid; ++first, ++p) {
                 *p = *first;
@@ -129,6 +117,21 @@ inline vector<string>& vector<string>::operator=(const vector<string>& x) {
                     ++this->mSize;
                 }
             }
+            return *this;
+        }
+        this->clear();
+        if (this->mData != 0) {
+            ::operator delete(this->mData);
+            this->mData = 0;
+            this->mCap = 0;
+        }
+        __check_length_unk(cap);
+        this->mData = __vec_alloc_sel_unk<string>::alloc(cap);
+        this->mCap = cap;
+        string* p = this->mData + this->mSize;
+        for (; first != last; ++first, ++p) {
+            new (p) string(*first);
+            ++this->mSize;
         }
     }
     return *this;
@@ -211,8 +214,7 @@ int DebugInfoTable_unk::fn_8022051C(const DebugInfoColumn_unk& column) {
 }
 
 // inferred: replaces the row with the key of `column` (0: wrong width or no such row)
-// NONMATCHING: 55% - block order of the inlined vector<string>::operator= (the original lays out the
-// assignment path between the growth and the reallocation; same in the weak copy 0x80220660, 53%)
+// NONMATCHING: 97.0% - registers of the inlined vector<string>::operator= (see the weak copy 0x80220660)
 int DebugInfoTable_unk::fn_802214F8(const DebugInfoColumn_unk& column) {
     if (m04 != column.mTexts.size()) {
         return 0;

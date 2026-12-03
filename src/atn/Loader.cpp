@@ -486,9 +486,8 @@ inline T* MinElement_unk(T* first, T* last, Compare& comp) {
     return result;
 }
 
-// NONMATCHING: 96.45% (both instantiations) - quicksort of the cache (MSL __sort, same
-// reconstruction as game/CharaTask.cpp Sort_unk, also NONMATCHING there): 0x8046E55C (comparison by
-// value) and 0x8046E890 (by reference, recursive part); registers and partition loops differ.
+// inferred: quicksort of the cache (MSL __sort, as MslSort_unk of game/MslSort_unk.h: the back element
+// through j = last; --j): 0x8046E55C (comparison by value) and 0x8046E890 (by reference, recursive part)
 template <class T, class Compare>
 void Sort_unk(T* first, T* last, Compare comp) {
     typedef typename Ref_unk<Compare>::type CompareRef;
@@ -546,18 +545,17 @@ void Sort_unk(T* first, T* last, Compare comp) {
             }
         }
         if (i == first) {
-            T* back = last - 1;
             Swap_unk(*i, *pivot);
             i++;
-            if (!comp(*first, *back)) {
+            j = last;
+            if (!comp(*first, *--j)) {
                 while (i != last && !comp(*first, *i)) {
                     i++;
                 }
-                if (i < back) {
-                    Swap_unk(*i, *back);
+                if (i < j) {
+                    Swap_unk(*i, *j);
                 }
             }
-            j = back;
             if (i < j) {
                 while (true) {
                     while (!comp(*first, *i)) {

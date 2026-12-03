@@ -549,22 +549,24 @@ void ReplayBuffer::fn_8056D43C(ReplayFrame_unk* frame, const Mtx inv) {
     }
 }
 
-// inferred: packs the motion track 0 of a gimmick model
-// NONMATCHING: 78% - the original keeps copies of 255.0f/0.0f in f3-f12 (ToByte_unk written differently)
+// inferred: packs the motion track 0 of a gimmick model: the loop of ReplayChara_unk::fn_8056BAA4 over one
+// track (the constants 255.0f/0.0f are hoisted out of it into f3-f12, as in the original)
 extern "C" __declspec(noinline) void fn_8056D60C(ReplayModel_unk* dst, atn::Model* model) {
-    atn::Model::Track_unk& t = model->mTracks[0];
-    dst->mTrack.mId = t.m00;
-    dst->mTrack.mMotion = t.m04;
-    dst->mTrack.mFrame = ToHalf_unk(t.m08);
-    dst->mTrack.mSpeed = ToHalf_unk(t.m0C);
-    dst->mTrack.mFlag = t.m18;
-    dst->mTrack.m11 = ToByte_unk(t.m10);
-    dst->mTrack.mWeight = ToByte_unk(t.m14);
-    dst->mTrack.m13 = ToByte_unk(t.m1C);
-    dst->mTrack.m14 = ToByte_unk(t.m20);
-    dst->mTrack.mPrev = t.m24;
-    dst->mTrack.mPrevFrame = ToHalf_unk(t.m28);
-    dst->mTrack.m15 = ToByte_unk(t.m2C);
+    for (int i = 0; i < 1; i++) {
+        atn::Model::Track_unk& t = model->mTracks[i];
+        dst->mTrack.mId = t.m00;
+        dst->mTrack.mMotion = t.m04;
+        dst->mTrack.mFrame = ToHalf_unk(t.m08);
+        dst->mTrack.mSpeed = ToHalf_unk(t.m0C);
+        dst->mTrack.mFlag = t.m18;
+        dst->mTrack.m11 = ToByte_unk(t.m10);
+        dst->mTrack.mWeight = ToByte_unk(t.m14);
+        dst->mTrack.m13 = ToByte_unk(t.m1C);
+        dst->mTrack.m14 = ToByte_unk(t.m20);
+        dst->mTrack.mPrev = t.m24;
+        dst->mTrack.mPrevFrame = ToHalf_unk(t.m28);
+        dst->mTrack.m15 = ToByte_unk(t.m2C);
+    }
 }
 
 // NONMATCHING: 92.48% - copy order of the event (colour and vectors); offset of the message in the pool

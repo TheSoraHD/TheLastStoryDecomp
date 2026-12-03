@@ -39,15 +39,6 @@ inline void SetCameraMode_unk(GameCameraModeParam_unk& camera, int mode, const G
         camera.mWeight = 1.0f;
     }
 }
-// inferred: point the camera looks at (lbl_8087F430 + 0x97C); names invented
-// inferred: the camera looks at a point (GameCamera::mTarget; formerly the view FieldLook_unk at GameTask + 0x97C)
-inline void SetCameraLook_unk(GameCamera& camera, const atn::Vector3& pos, bool flag) {
-    camera.mTarget.m01 = camera.mTarget.m00;
-    camera.mTarget.m00 = 1;
-    camera.mTarget.mPos = pos;
-    camera.mTarget.m24 = 0.0f;
-    camera.mTarget.m04 = flag ? 1 : 0;
-}
 extern "C" GameTask* lbl_8087F430;
 
 static const char* const sSounds[] = {"SE_BTCOM_026", "SE_BTCOM_040"};
@@ -551,7 +542,7 @@ void EnemyTrista::fn_8035D294() {
                 SetCameraMode_unk(field->mCamera.m46C, 4, param);
                 atn::Vector3 look = mPos;
                 look.y += 25.0f;
-                SetCameraLook_unk(field->mCamera, look, false);
+                field->mCamera.fn_8026610C(look, 0.0f, 0);
                 m14D8 = 1;
             } else {
                 field->mCamera.m834 = this;
