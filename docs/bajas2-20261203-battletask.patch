@@ -1,0 +1,26 @@
+diff --git a/src/game/BattleTask.cpp b/src/game/BattleTask.cpp
+index 30ce85a..0858277 100644
+--- a/src/game/BattleTask.cpp
++++ b/src/game/BattleTask.cpp
+@@ -1559,7 +1559,10 @@ void BattleTask::fn_800F72F4(BattleCharaTask* chara, int arg) {
+     }
+     CharaC58_unk* info = chara->fn_800F530C();
+     CharaTask* target = info->mC4;
+-    if (target == 0 || target->IsPartyMember_unk()) {
++    if (target == 0) {
++        return;
++    }
++    if (target->IsPartyMember_unk()) {
+         return;
+     }
+     int index = fn_80102890(chara);
+@@ -1675,8 +1678,8 @@ void BattleTask::fn_800F72F4(BattleCharaTask* chara, int arg) {
+         fn_800F831C(&verts[0], &from, color.ToU32(), &atn::Vec2_unk(0.0f, 1.0f));
+         int count = marker->m70 < 6 ? marker->m70 : 6;
+         for (int i = 0; i < count; i++) {
+-            atn::DrawTexVertex_unk* v = &verts[i + 1];
+             float f = (float)(count - i - 1) / 6.0f;
++            atn::DrawTexVertex_unk* v = &verts[i + 1];
+             v->mPos = atn::Lerp_unk<atn::Vector3>(to, marker->m60, f);
+             v->mPos += (v->mPos - from).GetNormalize() * (4.0f * (1.0f - f * f));
+             verts[i + 1].mColor = color.ToU32();
