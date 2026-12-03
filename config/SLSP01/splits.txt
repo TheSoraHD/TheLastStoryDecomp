@@ -585,6 +585,7 @@ atn/VideoTHP.cpp:
 	.text       start:0x800DCA70 end:0x800DD1EC
 	.rodata     start:0x80734D00 end:0x80734DC0
 	.data       start:0x807798D8 end:0x80779950
+	.sbss       start:0x8087F010 end:0x8087F018
 	.sdata2     start:0x80881260 end:0x80881290
 
 atn/NumberFormat_unk.cpp:
@@ -3243,6 +3244,7 @@ game/PlayerManager.cpp:
 	.text       start:0x80549D8C end:0x8054A3DC
 	.rodata     start:0x8075E458 end:0x8075E478
 	.data       start:0x80794920 end:0x80794968
+	.sbss       start:0x8087F8A0 end:0x8087F8A8
 	.sdata2     start:0x80887D58 end:0x80887D60
 
 game/PlayerTask.cpp:

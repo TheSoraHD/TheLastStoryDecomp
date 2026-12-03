@@ -74,6 +74,7 @@ inline void VideoTHP::SetName_unk(const char* name) {
 } // namespace atn
 
 extern "C" atn::VideoTHP* lbl_8087F010;
+atn::VideoTHP* lbl_8087F010; // inferred: the playing video (.sbss of this unit, 0x8087F010)
 
 namespace atn {
 
