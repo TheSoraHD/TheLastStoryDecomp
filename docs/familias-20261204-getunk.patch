@@ -1,0 +1,39 @@
+diff --git a/include/atn/LoadManager.h b/include/atn/LoadManager.h
+index e689a6d..85c81d8 100644
+--- a/include/atn/LoadManager.h
++++ b/include/atn/LoadManager.h
+@@ -150,17 +150,21 @@ public:
+     char* fn_8046D194() { return m3F08; }
+     std::string& fn_8046D1C4() { return m4010; }
+ 
+-    // inferred: lookup of a resource by path hash. The early return gives the bne+b of 0x80472E5C.
+-    LoadCore* Find_unk(unsigned int hash) {
++    // inferred: lookup of a resource by path hash. The early return gives the bne+b of 0x80472E5C;
++    // the result goes out through a reference so that it is written straight into the caller's
++    // variable (r30) instead of coming back in r3.
++    template <class T>
++    void Find_unk(T*& out, unsigned int hash) {
+         std::list<LoadCore*>::iterator it =
+             __find_if_unk(mList.begin(), mList.end(), __HashIs_unk(hash));
+         if (it != mList.end()) {
+             LoadCore* core = *it;
+             if (core->m05 == 0) {
+-                return core;
++                out = (T*)core;
++                return;
+             }
+         }
+-        return fn_8046F834(&m48, hash);
++        out = (T*)fn_8046F834(&m48, hash);
+     }
+ 
+     // inferred: returns the resource for `path`, creating it if needed. A template instantiated by
+@@ -211,7 +215,7 @@ T* Loader::Get_unk(const char* path, int cached) {
+     unsigned int hash = fn_800DC6B4(fullPath);
+     T* core = 0;
+     if (cached) {
+-        core = (T*)Find_unk(hash);
++        Find_unk(core, hash);
+     }
+     if (core == 0) {
+         core = new ((MemoryTag)2, "", "", 0) T(fullPath);

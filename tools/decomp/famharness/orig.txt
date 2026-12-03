@@ -1,0 +1,1 @@
+ORIG: cmpwi r28,0;mr r5,r3;li r30,0;beq;lwz r4,16084(r31);addi r0,r31,16080;b;lwz r4,4(r4);cmplw r4,r0;beq;lwz r6,8(r4);lwz r6,72(r6);cmplw r3,r6;bne;addi r0,r31,16080;cmplw r4,r0;beq;lwz r30,8(r4);lbz r0,5(r30);cmpwi r0,0;bne;b;mr r3,r31;addi r4,r31,72;bl;mr r30,r3;cmpwi r30,0

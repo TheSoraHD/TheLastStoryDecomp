@@ -106,6 +106,8 @@ Al añadir un hallazgo: una línea, con el ejemplo (unidad o dirección) entre p
 - Un argumento que el llamador pone en un registro y la funcion no lee: la funcion tiene un parametro sin usar.
 - Un `?:` de constantes `int` que se diferencian en 1 (o 7/0) sale como aritmetica sin salto; con constantes de un `enum` queda el salto del original (gmk/MeetingSpot, gmk/Augur).
 - `MAX(0, x)` da `srawi/andc`; `MAX(x, 0)` da otra secuencia.
+- Inline con varios `return` cuyo resultado se asigna a un local del llamador: el temporal del resultado se une con r3 de la llamada del ultimo `return` y el local recibe `mr rN,r3` en la union; con un parametro de salida (`T*& out`, `out = x; return;`) cada rama escribe directo en el registro guardado del local y se conserva el `bne`+`b` de la inline (Loader::Get_unk, familias-20261204; en el cuerpo de la funcion, sin inline, el salto se pliega a un `beq`).
+
 ## Datos y secciones
 
 - Estáticas: inicializadas primero, no inicializadas por orden de primer uso; `= NULL` explícito cambia el orden en `.bss`.
