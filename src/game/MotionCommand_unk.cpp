@@ -9,6 +9,7 @@
 #include "atn/LH_Motion.h"
 #include "std/vector.h"
 #include "std/string.h"
+#include "std/vector_string.h"
 #include "std/string_members.h"
 #include "game/MapTask.h"
 #include "atn/EffectManager.h"
