@@ -505,6 +505,7 @@ atn/Sound3dListener.cpp:
 	.text       start:0x800C7DC4 end:0x800CAD9C
 	.rodata     start:0x8073401C end:0x80734180
 	.data       start:0x807794F8 end:0x807795C0
+	.sdata      start:0x8087D930 end:0x8087D940
 	.sdata2     start:0x80881160 end:0x80881180
 
 atn/Sound3dEngine.cpp:
