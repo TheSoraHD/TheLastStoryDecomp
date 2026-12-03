@@ -1277,9 +1277,10 @@ __declspec(noinline) int Em202ForestSpider::fn_8027819C() {
     return alive <= 1;
 }
 
-// NONMATCHING: 91.4% - the original first sets the vector to zero (lbl_807C7030), a store that the head
-// position overwrites (with it this function and vf170 are at 100%: docs/bajas-20261202-qK2.patch)
+// inferred: the original first sets the vector to zero (lbl_807C7030), a store that the head position
+// overwrites (approved by the user 2026-12-03, rule 2)
 void Em202ForestSpider::fn_80278218(atn::Vector3& center) {
+    center = lbl_807C7030;
     int n = 1;
     center = lbl_8087F8A0->mHead->mPos;
     for (CharaTask* c = FriendManager::sInstance->fn_8036554C(); c != 0; c = NextChara_unk(c)) {
@@ -1292,7 +1293,6 @@ void Em202ForestSpider::fn_80278218(atn::Vector3& center) {
     center *= scale;
 }
 
-// NONMATCHING: 94.0% - the zero store of the inlined fn_80278218
 gs::WarpPoint* Em202ForestSpider::vf170() {
     atn::Vector3 center;
     fn_80278218(center);
