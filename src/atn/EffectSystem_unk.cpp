@@ -2404,23 +2404,29 @@ extern "C" void fn_80233B40(EffectColor_unk* out, EffectSlot_unk* slot, int emit
     }
 }
 
-// inferred: random value in [-range, range] in steps of range / 500 (0 when the range is 0; name invented)
-static inline float EffectRand_unk(float range) {
+// inferred: random value in [-range, range] in steps of range / 500 (0 when the range is 0; name invented;
+// the range by reference and copied, the 0.0 returned by the else path)
+static inline float EffectRand_unk(const float& r) {
     float v = 0.0f;
+    float range = r;
     if (v != range) {
         float lo = -range;
-        v = (range - lo) * ((float)(rand() % 1001) / 1000.0f) + lo;
+        return (range - lo) * ((float)(rand() % 1001) / 1000.0f) + lo;
     }
     return v;
 }
 
-// NONMATCHING: 86.5% - registers of the range and its negation swapped (f29/f30), the 0.0 of the
-// compare is loaded first; the original keeps a fourth saved float (f28) for the 0.0 base of m12C
+// inferred: EffectRand_unk through one more inline level (name invented; only the first value of
+// fn_80233D74 is read this way: its range and negation take f30/f29 as in the original)
+static inline float EffectRandOf_unk(const float& range) {
+    return EffectRand_unk(range);
+}
+
 // inferred: random start values of a slot: each one is 1 or 0 (flag bit 0 of the parameters) plus a
-// random value in its range
-void EffectSlot_unk::fn_80233D74(EffectParam_unk* param) {
+// random value in its range (the base of m12C is a 0.0 kept in a register, as in the original)
+void EffectSlot_unk::fn_80233D74(const EffectParam_unk* param) {
     float base = (param->m84 & 1) ? 1.0f : 0.0f;
-    this->m100.x = base + EffectRand_unk(param->m188);
+    this->m100.x = base + EffectRandOf_unk(param->m188);
     this->m100.y = base + EffectRand_unk(param->m18C);
     this->m100.z = base + EffectRand_unk(param->m190);
     base = (param->m7C & 1) ? 1.0f : 0.0f;
@@ -2440,7 +2446,8 @@ void EffectSlot_unk::fn_80233D74(EffectParam_unk* param) {
     this->m120.x = base + EffectRand_unk(param->m110);
     this->m120.y = base + EffectRand_unk(param->m114);
     this->m120.z = base + EffectRand_unk(param->m118);
-    this->m12C = 0.0f + EffectRand_unk(param->m1F4);
+    base = 0.0f;
+    this->m12C = base + EffectRand_unk(param->m1F4);
     base = (param->m9C & 1) ? 1.0f : 0.0f;
     this->m130.x = base + EffectRand_unk(param->m228);
     this->m130.y = base + EffectRand_unk(param->m22C);
