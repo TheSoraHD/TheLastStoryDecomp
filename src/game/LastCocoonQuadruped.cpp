@@ -235,8 +235,7 @@ extern "C" GameTask* fn_80121F00();
 // inferred: player input of the field (as in game/Em201ZanGurgFinal.cpp; weak copies with C names)
 extern "C" float fn_80011220(float x); // inferred: fabs
 
-// NONMATCHING: 0% - the original is over the inlining budget (docs/inlining.md R3: Vector3 copies, operators,
-// ToRotation_unk, GetTrans_unk and the matrix helpers are all called); this one inlines them
+// inferred: the camera of the mode is a switch (cases 6, 15-16, 17, 18 and default, in that order)
 void LastCocoonQuadruped::vf10() {
     fn_804617A4();
     atn::Vector3 pos(mPos);
@@ -256,8 +255,8 @@ void LastCocoonQuadruped::vf10() {
                     m14E0 = (next - m14D4).ToRotation_unk();
                     m14C4 = 1;
                     m14EC = 0;
-                    m14C8 = 0;
                     m14F0 = (rand() % 3) * 2 + 4;
+                    m14C8 = 0;
                 } else {
                     m14D4 = target;
                     m14E0 = mRot;
@@ -330,12 +329,8 @@ void LastCocoonQuadruped::vf10() {
             }
             MapTask* map = fn_80121F00()->GetCurrentMap();
             GameCamera* input = fn_80121F00()->fn_80122550();
-            if (m58C == 15 || m58C == 16) {
-                if (map->GetCamera_unk() != 2) {
-                    map->fn_804A04AC(2, 30, -1, 0);
-                    map->SetDefaultCamera_unk(2);
-                }
-            } else if (m58C == 6) {
+            switch (m58C) {
+            case 6:
                 if (mMotion.fn_80139F2C(0) == 0x14A) {
                     if (map->GetCamera_unk() != 0) {
                         map->fn_804A04AC(0, 15, -1, 0);
@@ -356,21 +351,32 @@ void LastCocoonQuadruped::vf10() {
                         map->SetDefaultCamera_unk(2);
                     }
                 }
-            } else if (m58C == 17) {
+                break;
+            case 15:
+            case 16:
+                if (map->GetCamera_unk() != 2) {
+                    map->fn_804A04AC(2, 30, -1, 0);
+                    map->SetDefaultCamera_unk(2);
+                }
+                break;
+            case 17:
                 if (map->GetCamera_unk() != 0) {
                     map->fn_804A04AC(0, 30, -1, 0);
                     map->SetDefaultCamera_unk(0);
                 }
-            } else if (m58C == 18) {
+                break;
+            case 18:
                 if (map->GetCamera_unk() != 0) {
                     map->fn_804A04AC(0, 60, -1, 0);
                     map->SetDefaultCamera_unk(0);
                 }
-            } else {
+                break;
+            default:
                 if (map->GetCamera_unk() != 0) {
                     map->fn_804A04AC(0, 15, -1, 0);
                     map->SetDefaultCamera_unk(0);
                 }
+                break;
             }
         }
     }
