@@ -43,14 +43,6 @@ class EffectManager;
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int arg); // inferred: stops the sound
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-// inferred: makes the camera look at a point (GameCamera::mTarget, as in game/EnemyTrista.cpp); names invented
-inline void SetCameraLook_unk(GameCamera& camera, const atn::Vector3& pos, bool flag) {
-    camera.mTarget.m01 = camera.mTarget.m00;
-    camera.mTarget.m00 = 1;
-    camera.mTarget.mPos = pos;
-    camera.mTarget.m24 = 0.0f;
-    camera.mTarget.m04 = flag ? 1 : 0;
-}
 extern "C" GameTask* lbl_8087F430;
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
@@ -435,7 +427,7 @@ void Em302Kraken::vf10() {
                 pos.y += 20.0f;
                 if (m165C == 0) {
                     field->mCamera.m834 = this;
-                    SetCameraLook_unk(field->mCamera, pos, false);
+                    field->mCamera.fn_8026610C(pos, 0.0f, 0);
                     m165C = 1;
                 } else {
                     field->mCamera.m834 = this;

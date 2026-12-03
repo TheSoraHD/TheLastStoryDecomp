@@ -42,19 +42,6 @@ extern "C" double sin(double x);
 
 extern "C" int rand();
 
-// inferred: point the camera looks at (lbl_8087F430 + 0x97C, as in game/Em203GreaterDaemon.cpp)
-// inferred: the camera looks at a point (GameCamera::mTarget; formerly the view RedLook_unk at GameTask + 0x97C)
-inline void SetCameraLook_unk(GameCamera& camera, const atn::Vector3& pos, int flag) {
-    camera.mTarget.m01 = camera.mTarget.m00;
-    camera.mTarget.m00 = 1;
-    camera.mTarget.mPos = pos;
-    camera.mTarget.m24 = 0.0f;
-    if (flag) {
-        camera.mTarget.m04 = 1;
-    } else {
-        camera.mTarget.m04 = 0;
-    }
-}
 extern "C" GameTask* lbl_8087F430;
 // inferred: field accessor (weak copy 0x80121F00 of another file)
 extern "C" inline GameTask* fn_80121F00() {
@@ -382,7 +369,7 @@ void Em203GreaterDaemonRedMp::vf10() {
             atn::Vector3 pos = GetNodePos_unk(mMotion.GetNodeMtx_unk("neck"));
             if (m1554 == 0) {
                 field->mCamera.m834 = this;
-                SetCameraLook_unk(field->mCamera, pos, false);
+                field->mCamera.fn_8026610C(pos, 0.0f, 0);
                 m1554 = 1;
             } else {
                 field->mCamera.m834 = this;
@@ -400,7 +387,7 @@ void Em203GreaterDaemonRedMp::vf10() {
             atn::Vector3 pos = GetNodePos_unk(m164C->mMotion.GetNodeMtx_unk("head"));
             if (m1554 == 0) {
                 field->mCamera.m834 = this;
-                SetCameraLook_unk(field->mCamera, pos, false);
+                field->mCamera.fn_8026610C(pos, 0.0f, 0);
                 m1554 = 1;
             } else {
                 field->mCamera.m834 = this;

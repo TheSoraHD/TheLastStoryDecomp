@@ -21,19 +21,6 @@
 #include "game/BattleTask.h"
 #include "game/GameSceneFind_unk.h"
 
-// inferred: point the camera looks at (lbl_8087F430 + 0x97C, as in game/Em101ElderZesya.cpp); names invented
-// inferred: the camera looks at a point (GameCamera::mTarget; formerly the view EggLook_unk at GameTask + 0x97C)
-inline void SetCameraLook_unk(GameCamera& camera, const atn::Vector3& pos, bool flag) {
-    camera.mTarget.m01 = camera.mTarget.m00;
-    camera.mTarget.m00 = 1;
-    camera.mTarget.mPos = pos;
-    camera.mTarget.m24 = 0.0f;
-    if (flag) {
-        camera.mTarget.m04 = 1;
-    } else {
-        camera.mTarget.m04 = 0;
-    }
-}
 // inferred: starts a camera mode with its parameters (GameCamera::m46C; formerly the view EggCamera_unk at GameTask
 // + 0x4D8)
 inline void SetCameraMode_unk(GameCameraModeParam_unk& camera, int mode, const GameCameraParam_unk& param) {
@@ -1084,7 +1071,7 @@ void Em206EggMonster::fn_802C4B70() {
     param.m10 = 12.0f;
     field->mCamera.m834 = this;
     SetCameraMode_unk(*cam, 4, param);
-    SetCameraLook_unk(field->mCamera, pos, false);
+    field->mCamera.fn_8026610C(pos, 0.0f, 0);
 }
 
 // inferred: sends `id` to the egg gimmicks (0x40F, 0x410, 0x412) in a cone in front (as fn_805A5078)

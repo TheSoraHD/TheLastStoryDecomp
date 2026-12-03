@@ -34,19 +34,6 @@ extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
 extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
 // inferred: input state of the field (as in game/EnemyJill.cpp); the rumble block at 0x900
-// inferred: point the camera looks at (lbl_8087F430 + 0x97C, as KrakenLook_unk of game/Em302Kraken.cpp)
-// inferred: the camera looks at a point (GameCamera::mTarget; formerly the view DaemonLook_unk at GameTask + 0x97C)
-inline void SetCameraLook_unk(GameCamera& camera, const atn::Vector3& pos, bool flag) {
-    camera.mTarget.m01 = camera.mTarget.m00;
-    camera.mTarget.m00 = 1;
-    camera.mTarget.mPos = pos;
-    camera.mTarget.m24 = 0.0f;
-    if (flag) {
-        camera.mTarget.m04 = 1;
-    } else {
-        camera.mTarget.m04 = 0;
-    }
-}
 inline void SetCameraLookPos_unk(GameCamera& camera, const atn::Vector3& pos) {
     camera.mTarget.mPos = pos;
 }
@@ -1451,7 +1438,7 @@ void Em203GreaterDaemon::fn_8028E800() {
             atn::Vector3 pos = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("neck"))->GetTrans_unk();
             if (m1540 == 0) {
                 field->mCamera.m834 = this;
-                SetCameraLook_unk(field->mCamera, pos, false);
+                field->mCamera.fn_8026610C(pos, 0.0f, 0);
                 m1540 = 1;
             } else {
                 field->mCamera.m834 = this;
@@ -1487,7 +1474,7 @@ void Em203GreaterDaemon::fn_8028EDC4() {
         atn::Vector3 pos = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("neck"))->GetTrans_unk();
         if (m1540 == 0) {
             field->mCamera.m834 = this;
-            SetCameraLook_unk(field->mCamera, pos, false);
+            field->mCamera.fn_8026610C(pos, 0.0f, 0);
             m1540 = 1;
         } else {
             field->mCamera.m834 = this;
@@ -1513,7 +1500,7 @@ void Em203GreaterDaemon::fn_8028EF20() {
         atn::Vector3 pos = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("neck"))->GetTrans_unk();
         if (m1540 == 0) {
             field->mCamera.m834 = this;
-            SetCameraLook_unk(field->mCamera, pos, false);
+            field->mCamera.fn_8026610C(pos, 0.0f, 0);
             m1540 = 1;
         } else {
             field->mCamera.m834 = this;
