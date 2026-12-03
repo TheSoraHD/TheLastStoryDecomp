@@ -1,0 +1,17 @@
+diff --git a/include/std/vector.h b/include/std/vector.h
+index 4356c94..c7462bc 100644
+--- a/include/std/vector.h
++++ b/include/std/vector.h
+@@ -315,8 +315,10 @@ struct __vec_split_unk : public __vec_split_gbase_unk<T> {
+             return;
+         }
+         T* p = begin();
+-        while (last > first) {
+-            new (--p) T(*--last);
++        while (first < last) {
++            --p;
++            --last;
++            new (p) T(*last);
+             mStart--;
+             this->mSize++;
+         }
