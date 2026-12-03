@@ -171,6 +171,7 @@
  },
  {
   "name": "atn/SinusCurve.cpp",
+  "mw_version": "Wii/1.5",
   "classes": [
    "atn::Polynomial2Curve",
    "atn::Polynomial1Curve",
@@ -178,7 +179,7 @@
    "atn::CosinusCurve",
    "atn::SinusCurve"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/DrawHelper.cpp",
@@ -1632,6 +1633,7 @@
  },
  {
   "name": "game/Em206CocoonMp.cpp",
+  "mw_version": "Wii/1.5",
   "classes": [
    "Em206CocoonMp"
   ],

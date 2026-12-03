@@ -385,8 +385,11 @@ def load_game_units() -> List[Any]:
     path = Path("config") / config.version / "game_units.json"
     if not path.exists():
         return []
+    # "mw_version" in a unit overrides the compiler of the game library for that unit
+    # (Wii/1.5 only in atn/SinusCurve and game/Em206CocoonMp, approved 2026-12-04: recursive inlining of ~Curve, inline budget)
     return [
-        Object(Matching if u.get("matching") else NonMatching, u["name"])
+        Object(Matching if u.get("matching") else NonMatching, u["name"],
+               **({"mw_version": u["mw_version"]} if "mw_version" in u else {}))
         for u in json.loads(path.read_text())
     ]
 
