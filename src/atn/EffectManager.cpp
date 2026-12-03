@@ -21,6 +21,8 @@ extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings
 #include "atn/EfpData_unk.h"
 #include "atn/EfpHandle_unk.h"
 
+atn::EffectManager* lbl_8087F3C0; // inferred: the instance (.sbss of this unit, 0x8087F3C0)
+
 namespace atn {
 
 EffectManager* EffectManager::fn_80239798(Task* parent, int a, int b, int c, unsigned int max) {

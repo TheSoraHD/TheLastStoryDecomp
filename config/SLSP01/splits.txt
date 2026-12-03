@@ -523,7 +523,7 @@ atn/SoundManager.cpp:
 	.rodata     start:0x80734208 end:0x80734628
 	.data       start:0x80779678 end:0x807796B0
 	.bss        start:0x807C75B0 end:0x807C75D0
-	.sbss       start:0x8087EFEC end:0x8087EFF0
+	.sbss       start:0x8087EFE8 end:0x8087EFF0
 	.sdata2     start:0x80881188 end:0x808811D8
 
 atn/Task.cpp:
@@ -1570,7 +1570,7 @@ atn/EffectManager.cpp:
 	.rodata     start:0x8074300C end:0x80743140
 	.data       start:0x80783BB8 end:0x80783CC8
 	.sdata      start:0x8087DC10 end:0x8087DC20
-	.sbss       start:0x8087F3C4 end:0x8087F3D0
+	.sbss       start:0x8087F3C0 end:0x8087F3D0
 	.sdata2     start:0x80883160 end:0x80883170
 
 atn/EffectSequencer_unk.cpp:
