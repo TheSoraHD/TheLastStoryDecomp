@@ -36,37 +36,6 @@ index 194f646..7ed500d 100644
          mJoints.mData[i].m04 += tmp[i].m4C;
      }
      fn_8043CF58();
-diff --git a/src/Event/ActionActorPosition.cpp b/src/Event/ActionActorPosition.cpp
-index a5084d5..8285a18 100644
---- a/src/Event/ActionActorPosition.cpp
-+++ b/src/Event/ActionActorPosition.cpp
-@@ -1356,19 +1356,19 @@ void ActionActorSetting::fn_80557F84(Actor* actor, int hair, int earring, int wa
-     std::string name = fn_8006B174(std::string(chara->GetModel_unk()->fn_8008B130()));
-     name = std::string(name, 0, 5);
-     int kind = -1;
--    if (name.compare("pc101") == 0) {
-+    if (name == "pc101") {
-         kind = 0;
--    } else if (name.compare("pc102") == 0) {
-+    } else if (name == "pc102") {
-         kind = 1;
--    } else if (name.compare("pc103") == 0) {
-+    } else if (name == "pc103") {
-         kind = 2;
--    } else if (name.compare("pc104") == 0) {
-+    } else if (name == "pc104") {
-         kind = 3;
--    } else if (name.compare("pc105") == 0) {
-+    } else if (name == "pc105") {
-         kind = 4;
--    } else if (name.compare("pc106") == 0) {
-+    } else if (name == "pc106") {
-         kind = 5;
--    } else if (name.compare("pc107") == 0) {
-+    } else if (name == "pc107") {
-         kind = 6;
-     }
-     atn::Model* model = chara->GetModel_unk();
 diff --git a/src/game/GameCamera_unk.cpp b/src/game/GameCamera_unk.cpp
 index c7a4c0f..ab5ac19 100644
 --- a/src/game/GameCamera_unk.cpp
