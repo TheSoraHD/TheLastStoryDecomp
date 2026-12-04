@@ -8,6 +8,7 @@
 #include "math/Vec.h"
 #include "std/string.h"
 #include "atn/DrawHelper.h"
+#include "std/string_members.h"
 
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" char* strcpy(char* dst, const char* src);
@@ -621,3 +622,7 @@ void atn::D2A_Layout_unk::fn_801FEF40(int frame) {
     }
 }
 } // namespace atn
+
+// inferred: instantiated here: its "basic_string: out_of_range" goes before the other messages of basic_string in
+// the pool (the linker drops the copy), as in atn/FileList.cpp
+template std::string::basic_string(const std::string& str, std::string::size_type pos, std::string::size_type n);

@@ -19,6 +19,7 @@
 #include "atn/DrawHelper.h"
 #include "atn/D2A_TaskInstanceC.h"
 #include "atn/TextTable_unk.h"
+#include "std/string_members.h"
 
 extern "C" unsigned long strlen(const char* s);
 extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
@@ -1143,3 +1144,7 @@ int CampSaveLoad::fn_8011BBD0(int slot) {
     }
     return result;
 }
+
+// inferred: instantiated here: its "basic_string: out_of_range" goes before the other messages of basic_string in
+// the pool (the linker drops the copy), as in atn/FileList.cpp
+template std::string::basic_string(const std::string& str, std::string::size_type pos, std::string::size_type n);
