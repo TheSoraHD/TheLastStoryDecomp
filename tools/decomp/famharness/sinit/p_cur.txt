@@ -1,0 +1,39 @@
+
+// inferred: default value of an attribute (int or string); it has a constructor because the
+// __sinit of every table stores it, even when it is 0
+struct ParamValue_unk {
+    // inferred: attributes without a default leave the value alone (no store in the __sinit of
+    // Event/EventCommandDef_unk)
+    ParamValue_unk() {}
+    ParamValue_unk(int value) : mValue(value) {}
+    ParamValue_unk(const char* str) : mValue((int)str) {}
+    // inferred: float defaults keep their bits (game/PathData_unk)
+    ParamValue_unk(float value) {
+        union {
+            float f;
+            int i;
+        } u;
+        u.f = value;
+        mValue = u.i;
+    }
+    int mValue;
+};
+
+// inferred: name of an enum value of an attribute (xml name, label; both the same string)
+struct ParamEnum_unk {
+    const char* mName;
+    const char* mLabel;
+};
+
+// inferred: attribute of an event node read from the event file (tables of 0x18 bytes in
+// Event/Channel, Cut, Label and Section; only their __sinit is left, the readers were stripped)
+struct ParamDef_unk {
+    const char* mName;       // 0x00
+    unsigned int mHash;      // 0x04: fn_800DC880(mName)
+    int mType;               // 0x08: inferred: 0 int, 0x1C string, 0x1F enum...
+    ParamValue_unk mDefault; // 0x0C
+    int mEnumCount;          // 0x10
+    const ParamEnum_unk* mEnumNames; // 0x14
+};
+
+typedef ParamDef_unk PD;
