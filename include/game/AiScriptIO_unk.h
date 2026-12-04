@@ -29,12 +29,12 @@ struct AiScriptInput_unk {
     int m60[4];             // 0x60
     int m70[3];
     int m7C[9];             // 0x7C: CharaRes_unk::m64-m84 (floats)
-    int mA0[2];
-    int mA8[24];            // 0xA8: CharaC58_unk::m140 (floats)
-    int m108;
-    int m10C[16];           // 0x10C: AIManager::m9C
-    int m14C[9];
-    int m170[4];            // 0x170: CharaC58_unk::m1A0
+    int mA0;
+    // inferred: script variables, 1-based (index 0 unused); copied whole to the output by fn_8001C088 with
+    // a sizeof bound (unrolled by five as in the original)
+    int mLocal[25];         // 0xA4: L01-L24 = CharaC58_unk::m140 (floats)
+    int mGlobal[25];        // 0x108: G01-G16 = AIManager::m9C
+    int mWork[5];           // 0x16C: [1..4] = CharaC58_unk::m1A0
 };
 // inferred: output block of the AI scripts (lbl_807C6A40, 0xF0 bytes, returned by fn_8001C26C). Names invented.
 struct AiScriptOutput_unk {
@@ -43,12 +43,9 @@ struct AiScriptOutput_unk {
     int m08;
     int mPart;     // 0x0C: part to hold (-1: none)
     int mC0;       // 0x10
-    int m14;
-    int m18[24];   // 0x18: back to CharaC58_unk::m140
-    int m78;
-    int m7C[16];   // 0x7C: back to AIManager::m9C
-    int mBC[9];
-    int mE0[4];    // 0xE0: back to CharaC58_unk::m1A0 (AI_archer_attack01 keeps a CharaTask* in mE0[0])
+    int mLocal[25];  // 0x14: [1..24] back to CharaC58_unk::m140
+    int mGlobal[25]; // 0x78: [1..16] back to AIManager::m9C
+    int mWork[5];    // 0xDC: [1..4] back to CharaC58_unk::m1A0 (AI_archer_attack01 keeps a CharaTask* in mWork[1])
 };
 
 #endif

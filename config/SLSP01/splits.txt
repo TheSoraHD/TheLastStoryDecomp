@@ -6072,8 +6072,11 @@ ss_nw4r/src/ut/ut_TextWriterBase.cpp:
 	.ctors      start:0x8072D430 end:0x8072D434
 	.bss        start:0x8087D6A0 end:0x8087D6B8
 	.sdata      start:0x8087EE40 end:0x8087EE48
-	.sbss       start:0x80880578 end:0x8088058C
+	.sbss       start:0x80880578 end:0x80880588
 	.sdata2     start:0x80889378 end:0x8088938C
+
+ss_nw4r/src/ut/ut_TextWriterBase_pad_unk.cpp:
+	.sbss       start:0x80880588 end:0x8088058C
 
 ss_nw4r/src/math/math_triangular.cpp:
 	.text       start:0x8072D210 end:0x8072D280

@@ -1,0 +1,10 @@
+    for (int i = 0; i < m4C; i++) {
+        if (m50[i].m3C) {
+            if (m50[i].mAnime != 0) {
+                m50[i].mAnime->mVisible = show;
+            }
+            if (m50[i].mModel != 0) {
+                m50[i].mModel->mHidden = show == 0;
+            }
+        }
+    }
