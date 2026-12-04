@@ -12,6 +12,7 @@
 #include "atn/PBone.h"
 #include "game/CharaTask.h"
 #include "atn/Color.h"
+#include "std/string_members.h"
 
 // Actor actions of the events: processors with vf08 (per frame) and vf0C (phase), as in
 // Event/ActionCameraMode. Class names from the RTTI; vtables in the order Material, Wind, Setting,
@@ -1343,7 +1344,73 @@ int ActionActorSetting::fn_80557E00(int kind, const char* name) {
     return 0;
 }
 
-// NONMATCHING: offsets of the strings (as fn_80557E00); the original walks the bones through the address
+// inferred: the earring bones that the setting moves for the model kind (auto-inlined into fn_80557F84; the
+// linker drops the copy, which keeps its names before "pc101" in the pool); name invented
+int IsEarringBone_unk(int kind, const char* node) {
+    int on;
+    switch (kind) {
+    case 0:
+        if (strcmp(node, "earring_L") == 0) {
+            on = 1;
+            break;
+        }
+    case 2:
+    case 6:
+        if (strcmp(node, "earring_L") == 0 || strcmp(node, "earring_R") == 0) {
+            on = 1;
+            break;
+        }
+    default:
+        on = 0;
+        break;
+    }
+    return on;
+}
+
+// inferred: the waist bones that the setting moves for the model kind (auto-inlined into fn_80557F84; the
+// linker drops the copy, which keeps its names before "pc101" in the pool); name invented
+int IsWaistBone_unk(int kind, const char* node) {
+    int on;
+    switch (kind) {
+    case 0:
+    case 1:
+    case 3:
+        if (strcmp(node, "waistcloth_L2") == 0 || strcmp(node, "waistcloth_R2") == 0) {
+            on = 1;
+            break;
+        }
+    case 5:
+        if (strcmp(node, "waistcloth_L1") == 0 || strcmp(node, "waistcloth_R1") == 0) {
+            on = 1;
+            break;
+        }
+    default:
+        on = 0;
+        break;
+    }
+    return on;
+}
+
+// inferred: the bust bones that the setting moves for the model kind (auto-inlined into fn_80557F84; the
+// linker drops the copy, which keeps its names before "pc101" in the pool); name invented
+int IsBustBone_unk(int kind, const char* node) {
+    int on;
+    switch (kind) {
+    case 2:
+    case 5:
+    case 6:
+        if (strcmp(node, "bust_L") == 0 || strcmp(node, "bust_R") == 0) {
+            on = 1;
+            break;
+        }
+    default:
+        on = 0;
+        break;
+    }
+    return on;
+}
+
+// NONMATCHING: 99.4% - the original walks the bones through the address
 // of the count (chara + 0x434, as a FixedArray_unk of count and array: atn::Model::m384/m388 would be one
 // member) and keeps the node name in one more saved register
 // inferred: enables the physics bones of the character of `actor` that the settings move (hair, earrings,
@@ -1382,55 +1449,13 @@ void ActionActorSetting::fn_80557F84(Actor* actor, int hair, int earring, int wa
             onHair = fn_80557E00(kind, node);
         }
         if (earring != 0) {
-            switch (kind) {
-            case 0:
-                if (strcmp(node, "earring_L") == 0) {
-                    onEarring = 1;
-                    break;
-                }
-            case 2:
-            case 6:
-                if (strcmp(node, "earring_L") == 0 || strcmp(node, "earring_R") == 0) {
-                    onEarring = 1;
-                    break;
-                }
-            default:
-                onEarring = 0;
-                break;
-            }
+            onEarring = IsEarringBone_unk(kind, node);
         }
         if (waist != 0) {
-            switch (kind) {
-            case 0:
-            case 1:
-            case 3:
-                if (strcmp(node, "waistcloth_L2") == 0 || strcmp(node, "waistcloth_R2") == 0) {
-                    onWaist = 1;
-                    break;
-                }
-            case 5:
-                if (strcmp(node, "waistcloth_L1") == 0 || strcmp(node, "waistcloth_R1") == 0) {
-                    onWaist = 1;
-                    break;
-                }
-            default:
-                onWaist = 0;
-                break;
-            }
+            onWaist = IsWaistBone_unk(kind, node);
         }
         if (bust != 0) {
-            switch (kind) {
-            case 2:
-            case 5:
-            case 6:
-                if (strcmp(node, "bust_L") == 0 || strcmp(node, "bust_R") == 0) {
-                    onBust = 1;
-                    break;
-                }
-            default:
-                onBust = 0;
-                break;
-            }
+            onBust = IsBustBone_unk(kind, node);
         }
         if (onHair != 0 || onEarring != 0 || onWaist != 0 || onBust != 0) {
             model->m388[i]->vf20(1);
@@ -1439,6 +1464,10 @@ void ActionActorSetting::fn_80557F84(Actor* actor, int hair, int earring, int wa
         }
     }
 }
+
+// inferred: instantiated here: its "basic_string: out_of_range" follows "pc107" in the pool (the linker drops
+// the copy), as in atn/FileList.cpp
+template std::string::basic_string(const std::string& str, std::string::size_type pos, std::string::size_type n);
 
 // inferred: starts a blink of the character over `length` frames with the fades of the action (inlined in
 // ActionActorSetting::vf0C; vf08 has the same code with other arguments of the second blink; name invented)
