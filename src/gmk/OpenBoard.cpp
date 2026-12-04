@@ -60,6 +60,8 @@ GimmickCommon* OpenBoard::fn_8042B56C(atn::Task* parent, int id, int arg) {
     return 0;
 }
 
+OpenBoard::~OpenBoard() {}
+
 OpenBoard::OpenBoard(atn::Task* parent, int id, int arg)
     : GimmickCommon(parent, id, arg), mModel(8, 32), mOpenDistance(50.0f), m55C(0.0f), m560(0.0f), m564(1.0f),
       m568(false), m56C(lbl_8087DFB8), m57C(0.0f) {

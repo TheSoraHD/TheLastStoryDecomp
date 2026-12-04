@@ -92,6 +92,8 @@ GimmickCommon* InteractionSpot::fn_80428B0C(atn::Task* parent, GimmickDesc_unk* 
     return 0;
 }
 
+InteractionSpot::~InteractionSpot() {}
+
 int InteractionSpot::vf0C() {
     if (fn_803EC91C() == 0) {
         m54 = 2;

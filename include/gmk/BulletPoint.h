@@ -15,7 +15,7 @@ public:
         m68 = 3;
     }
     static GimmickCommon* fn_8041B970(atn::Task* parent, GimmickDesc_unk* desc); // inferred: factory
-    virtual ~BulletPoint() {}
+    virtual ~BulletPoint();
     virtual int vf0C();
     virtual void vf10();
     virtual void vf14();
