@@ -108,6 +108,9 @@ Al añadir un hallazgo: una línea, con el ejemplo (unidad o dirección) entre p
 - `MAX(0, x)` da `srawi/andc`; `MAX(x, 0)` da otra secuencia.
 - Inline con varios `return` cuyo resultado se asigna a un local del llamador: el temporal del resultado se une con r3 de la llamada del ultimo `return` y el local recibe `mr rN,r3` en la union; con un parametro de salida (`T*& out`, `out = x; return;`) cada rama escribe directo en el registro guardado del local y se conserva el `bne`+`b` de la inline (Loader::Get_unk, familias-20261204; en el cuerpo de la funcion, sin inline, el salto se pliega a un `beq`).
 - Bucle con indice: si el acceso convierte el indice a `unsigned` (operator[] o accesor con parametro `unsigned int`, `(unsigned)i`), el desplazamiento de la reduccion de fuerza toma el registro mas bajo, delante de los temporales elevados del bucle; con el bucle dentro de una inline el contador pasa delante del desplazamiento (NewCampParts vf3C, familias-20261204).
+- Desenrollado: un bucle contado de 25 o menos iteraciones con `int i < N` se desenrolla entero; con limite sin signo (`i < sizeof(a) / sizeof(a[0])`) uno de 25 sale como bucle `ctr` de 5 vueltas con 5 copias por vuelta sobre la base del objeto (`lwz rX, 0xa4(r5)`), y uno de 5 sigue entero (AI_archer_attack01 fn_8001C088, familias-20261204).
+- `pair<iterator, bool>` de `map::insert` con el iterador como struct (no un puntero desnudo) vive en la pila: el original guarda `first`/`second` en cada rama y los copia al resultado tras la union; con puntero se queda en registros (AI_archer_attack01 fn_8001E1D0, familias-20261204).
+- Bucle de copia hacia atras `while (first < last) { --p; --last; new (p) T(*last); }`: MWCC lo convierte en `ctr` si la copia es de campos normales y lo deja con `cmplw first, last; blt` si la copia es el asm de `Vec.h` (push_back de vector<ColorF_unk> frente a vector<AABB_unk>; parche `docs/familias-20261204-pushfront.patch`).
 
 ## Datos y secciones
 
