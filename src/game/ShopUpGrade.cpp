@@ -964,6 +964,8 @@ inline int ShopUpGrade::IsTarget_unk(EquipParamEntry_unk* param) {
 
 // inferred: iterator of the list given to std::sort; its members are not inlined in the big sort
 // functions (0x8058ECD4-0x8058EEEC, 0x8058FE8C-0x8058FF08)
+// inferred: operator-/== copy the pointers to locals and >= is !(<) (the original reuses the loaded pointers
+// and materializes i < j in the partition of the inlined copies)
 class ShopUpGradeIter_unk {
 public:
     ShopUpGradeIter_unk(ShopUpGradeEntry_unk* const& p) : mPtr(p) {}
@@ -982,11 +984,19 @@ public:
     }
     ShopUpGradeEntry_unk* operator+(int n) const { return mPtr + n; }
     ShopUpGradeEntry_unk* operator-(int n) const { return mPtr + -n; }
-    int operator-(const ShopUpGradeIter_unk& o) const { return mPtr - o.mPtr; }
-    bool operator==(const ShopUpGradeIter_unk& o) const { return mPtr == o.mPtr; }
+    int operator-(const ShopUpGradeIter_unk& o) const {
+        ShopUpGradeEntry_unk* a = mPtr;
+        ShopUpGradeEntry_unk* b = o.mPtr;
+        return a - b;
+    }
+    bool operator==(const ShopUpGradeIter_unk& o) const {
+        ShopUpGradeEntry_unk* a = mPtr;
+        ShopUpGradeEntry_unk* b = o.mPtr;
+        return a == b;
+    }
     bool operator!=(const ShopUpGradeIter_unk& o) const { return mPtr != o.mPtr; }
     bool operator<(const ShopUpGradeIter_unk& o) const { return mPtr < o.mPtr; }
-    bool operator>=(const ShopUpGradeIter_unk& o) const { return mPtr >= o.mPtr; }
+    bool operator>=(const ShopUpGradeIter_unk& o) const { return !(*this < o); }
 
     ShopUpGradeEntry_unk* mPtr;
 };
@@ -1224,8 +1234,8 @@ void SortMedian_unk(It a, It b, It c, Cmp& comp) {
 }
 
 // inferred: std::sort (quicksort on a median of three with a rotating offset, selection sort below 21)
-// NONMATCHING: 98.30% with LessA_unk (0x805933E8, 0x805949B0: everything inlined) - the original keeps the
-// pointers of first and last loaded for n in the inlined selection sort; 100% with LessB/C/D_unk
+// 100% with every predicate: the iterator operators copy the pointers to locals, so the loads made for n
+// and `i == first` are reused by the inlined selection sort and the recursive call (LessA_unk, 0x805933E8)
 template <class It, class Cmp>
 void Sort_unk(It first, It last, Cmp comp) {
     static int sOffset = -4;
