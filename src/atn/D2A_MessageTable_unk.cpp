@@ -101,7 +101,7 @@ int D2A_MessageTable_unk::fn_801F362C() {
 }
 
 // NONMATCHING: 94.57% - register allocation (the vector size/capacity in memory in push_back, the
-// other saved registers shifted); the order of the basic_string messages in the pool also differs.
+// other saved registers shifted).
 // The CsvU address is in a saved register as in the original (empty ~CsvBase())
 // inferred: reads the CSV text (two header lines, then "id,text"; '#', ';' and empty lines are
 // skipped) into one buffer of texts
