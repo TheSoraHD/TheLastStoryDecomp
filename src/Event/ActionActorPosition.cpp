@@ -1465,9 +1465,13 @@ void ActionActorSetting::fn_80557F84(Actor* actor, int hair, int earring, int wa
     }
 }
 
+} // namespace Event
+
 // inferred: instantiated here: its "basic_string: out_of_range" follows "pc107" in the pool (the linker drops
 // the copy), as in atn/FileList.cpp
 template std::string::basic_string(const std::string& str, std::string::size_type pos, std::string::size_type n);
+
+namespace Event {
 
 // inferred: starts a blink of the character over `length` frames with the fades of the action (inlined in
 // ActionActorSetting::vf0C; vf08 has the same code with other arguments of the second blink; name invented)
