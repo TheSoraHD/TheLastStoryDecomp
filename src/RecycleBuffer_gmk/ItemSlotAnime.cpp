@@ -21,7 +21,7 @@
 #include "game/DamageResult_unk.h"
 #include "atn/D2A_TaskInstanceC.h"
 
-extern "C" bool fn_80213E60(gmk::ItemSlotItem_unk* item, int kind, int sub, int num); // inferred: db/ItemRare_unk.cpp
+extern "C" bool fn_80213E60(ItemParamEntry_unk* item, int kind, int sub, int num); // inferred: db/ItemRare_unk.cpp
 extern "C" GameTask* lbl_8087F430; // inferred: the field task
 
 
@@ -339,7 +339,7 @@ void ItemSlotAnime::fn_8044E418(const atn::Vector3* pos, int arg2, int arg3, voi
     mState = 2;
     m18 = arg2;
     m1C = arg3;
-    m20 = (ItemSlotItem_unk*)item;
+    m20 = (ItemParamEntry_unk*)item;
     m24 = count;
     mFlag30 = arg6;
     m28 = arg7;
@@ -871,7 +871,7 @@ extern "C" unsigned char lbl_807C6B90[]; // inferred: default parameters of fn_8
 
 namespace gmk {
 
-// NONMATCHING: 97.4% - this and the leader in r30/r31 swapped, the early exit when m20 is null, cmplwi of mC0
+// NONMATCHING: 97.4% - this and the leader in r30/r31 swapped, the early exit when m20 is null, cmplwi of mItemKind
 // inferred: gives the item to the party: money, a skill used on the leader, or an item of the inventory;
 // then the messages
 void ItemSlotAnime::fn_80450778() {
@@ -883,7 +883,7 @@ void ItemSlotAnime::fn_80450778() {
                 if (lbl_8087F048 != 0) {
                     lbl_8087F048->fn_801092C8(3, 0, m24, 0);
                 }
-            } else if (m20 != 0 && (m20->mC0 == 3 || (m20->mAC & 0x100) == 0x100)) {
+            } else if (m20 != 0 && (m20->mItemKind == 3 || (m20->mAC & 0x100) == 0x100)) {
                 PlayerTask* leader = lbl_8087F8A0->mHead;
                 HitInfo_unk* skill = m20->mC4 > 0 ? fn_80219E6C(m20->mC4) : 0;
                 if (leader != 0 && skill != 0 && (lbl_8087F610 == 0 || leader->CanAct_unk())) {
