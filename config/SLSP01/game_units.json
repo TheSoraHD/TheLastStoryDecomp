@@ -2662,6 +2662,7 @@
  },
  {
   "name": "game/MapPartsBase.cpp",
+  "mw_version": "Wii/1.5",
   "classes": [
    "MapPartsArea",
    "MapPartsBase"
@@ -3847,6 +3848,7 @@
  },
  {
   "name": "game/GameCamera_unk.cpp",
+  "mw_version": "Wii/1.5",
   "classes": [
    "GameCamera"
   ],

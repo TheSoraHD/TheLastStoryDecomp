@@ -102,7 +102,7 @@ Repo `TheSoraHD/TheLastStoryDecomp` (plantilla decomp-toolkit + objdiff + ninja)
 6. Nada destructivo (`reset --hard`, `push --force`, `rm -rf` fuera de `build/`) sin confirmación. No salir del repo.
 7. No inventar: tipos y nombres deducidos con `// inferred: motivo`. Comentarios de código en ASCII (sjiswrap).
 8. Tras 10–15 intentos distintos sin 100%, dejar `NONMATCHING` y pasar a la siguiente.
-9. No reescribir código ya matched sin necesidad; no cambiar compilador ni flags globales para forzar un match; no cambiar firmas/layouts compartidos sin comprobar que nada baja. Excepcion aprobada 2026-12-04: compilador por unidad (`mw_version` en `game_units.json`, leido por `configure.py`) solo `Wii/1.5` en `atn/SinusCurve` y `game/Em206CocoonMp`.
+9. No reescribir código ya matched sin necesidad; no cambiar compilador ni flags globales para forzar un match; no cambiar firmas/layouts compartidos sin comprobar que nada baja. Excepcion aprobada 2026-12-04: compilador por unidad (`mw_version` en `game_units.json`, leido por `configure.py`) solo `Wii/1.5` en `atn/SinusCurve` y `game/Em206CocoonMp`; ampliada el 2026-12-04 (familias2) a `game/MapPartsBase` y `game/GameCamera_unk`.
 10. **El fuente tiene que poder enlazar**, no solo dar porcentaje (ejemplos y motivos en `docs/fuente-enlazable.md`):
     - Orden del `.dol`: `ordercheck.py <unidad>` con 0 fuera de orden en cada commit (`reorder.py` lo arregla).
     - Prohibido declarar o definir con `extern "C"` un nombre mangled (`__ct__…`, `__dt__…`, `__vt__…`, `Func__FR…`) y escribir el puntero de vtable a mano (`*(void**)this = __vt__…`): declarar la clase (`_unk` con relleno si hace falta) o incluir su cabecera; vtable y RTTI las emite el compilador.
