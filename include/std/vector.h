@@ -317,7 +317,7 @@ struct __vec_split_unk : public __vec_split_gbase_unk<T> {
             __push_front_resize_unk(first, last);
             return;
         }
-        T* p = begin();
+        T* p = mStart + this->mData; // inferred: start index first (registers of p and last in push_back<atn::Vector3>)
         while (first < last) {
             --p;
             --last;
