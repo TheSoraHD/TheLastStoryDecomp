@@ -138,6 +138,10 @@ void D2A_MessageTable_unk::fn_801F36C8(const wchar_t* text, int length) {
     }
 }
 
+// inferred: instantiated here: "basic_string::reserve length_error" goes before the messages of do_replace in
+// the pool (the linker drops the copy)
+template void std::basic_string<wchar_t>::reserve(std::basic_string<wchar_t>::size_type);
+
 // inferred: copies the text of `id` to `out`; 0 if there is none
 int D2A_MessageTable_unk::fn_801F3E20(std::basic_string<wchar_t>* out, unsigned int id) {
     for (unsigned int i = 0; i < this->mEntries.mCount; i++) {
