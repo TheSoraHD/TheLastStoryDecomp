@@ -34,8 +34,8 @@ extern double lbl_8072FF68;
 extern unsigned char lbl_807C6B78[];
 struct AIScriptMap_unk;
 extern AIScriptMap_unk lbl_807C6B84; // inferred: the script map (see AIScriptMap_unk)
-extern unsigned char lbl_8087D6F0;
-extern unsigned char lbl_8087D6F1;
+extern bool lbl_8087D6F0;
+extern bool lbl_8087D6F1;
 void __register_global_object(void* object, void (*destructor)(void*, int), void* dso);
 int fn_80018078(void* routes, CharaTask* chara);
 int fn_80018BAC(void* routes, CharaTask* chara);
@@ -1592,13 +1592,15 @@ extern "C" void* fn_8001E168(AIString_unk* str, int freeObject) {
     return str;
 }
 
-// NONMATCHING: 94.07% - the predecessor is at 0x0C of the frame (0x1C here, after the temporaries of the
-// inlined compare) and its register is swapped with the insert position
 // inferred: std::map::insert(value) on the script map: the insert position, then a new node unless the
-// predecessor has the same key; the result is the pair<iterator, bool> (the two flags are constants of
-// .sdata)
+// predecessor has the same key; the result is the pair<iterator, bool> (the two flags are bools of .sdata;
+// the iterator is a struct, so the pair stays in the frame and is copied to the result)
+// inferred: iterator of the script map (the node pointer)
+struct AIScriptMapIter_unk {
+    AIScriptMapNode_unk* mNode;
+};
 struct AIScriptInsertResult_unk {
-    AIScriptMapNode_unk* first;
+    AIScriptMapIter_unk first;
     bool second;
 };
 
@@ -1610,10 +1612,10 @@ static inline void InsertValue_unk(void* result, void* tree, const AIStringWithA
     AIScriptMapNode_unk* parent = fn_8003E530(tree, (const std::string*)&value->mString, &pred, &left, &leftmost);
     AIScriptInsertResult_unk r;
     if (pred == 0 || StrLess_unk(pred->mValue.first, v.first)) {
-        r.first = ((AIScriptMap_unk*)tree)->InsertNode_unk(parent, left, leftmost, v);
+        r.first.mNode = ((AIScriptMap_unk*)tree)->InsertNode_unk(parent, left, leftmost, v);
         r.second = lbl_8087D6F0;
     } else {
-        r.first = pred;
+        r.first.mNode = pred;
         r.second = lbl_8087D6F1;
     }
     *(AIScriptInsertResult_unk*)result = r;
