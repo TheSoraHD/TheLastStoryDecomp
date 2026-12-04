@@ -123,3 +123,38 @@ index c13b854..f5318ee 100644
          damage = MAX(damage, (int)(config->mPlayer.mAttackMinDamage * (power + magic)));
          float rateScale = 0.8f * param->mRate + 0.2f;
          damage = (int)(damage * rateScale);
+diff --git a/src/game/Em206EggMonster.cpp b/src/game/Em206EggMonster.cpp
+index b5029f6..25b4cbb 100644
+--- a/src/game/Em206EggMonster.cpp
++++ b/src/game/Em206EggMonster.cpp
+@@ -191,6 +191,11 @@ Em206EggMonster::Em206EggMonster(atn::Task* parent, void* data)
+ }
+ 
+ // NONMATCHING: 99% - stack slots of the node positions
++// inferred: the node position through the matrix accessor (name invented)
++inline atn::Vector3 NodeTrans_unk(MtxPtr m) {
++    return GetNodePos_unk(m);
++}
++
+ int Em206EggMonster::vf0C() {
+     if (fn_8013655C() == 0 && m156C.IsLoading() == 0 && m1578.IsLoading() == 0 && m16B0.IsLoading() == 0 &&
+         m16A4.IsLoading() == 0 && m16F4.IsLoading() == 0) {
+@@ -206,14 +211,14 @@ int Em206EggMonster::vf0C() {
+         m164C.mFlags |= 3;
+         m164C.m0C = this;
+         m164C.mFlags &= ~0x80000000;
+-        m1600.mSphere.mCenter = GetNodePos_unk(mMotion.GetNodeMtx_unk("neck"));
++        m1600.mSphere.mCenter = NodeTrans_unk(mMotion.GetNodeMtx_unk("neck"));
+         m1600.mSphere.mRadius = 20.0f;
+-        atn::Vector3 a = GetNodePos_unk(mMotion.GetNodeMtx_unk("tail1"));
+-        atn::Vector3 b = GetNodePos_unk(mMotion.GetNodeMtx_unk("tail3"));
++        atn::Vector3 a = NodeTrans_unk(mMotion.GetNodeMtx_unk("tail1"));
++        atn::Vector3 b = NodeTrans_unk(mMotion.GetNodeMtx_unk("tail3"));
+         m164C.m3C = a;
+         m164C.m48 = b;
+         m164C.m54 = 15.0f;
+-        m148C = GetNodePos_unk(mMotion.GetNodeMtx_unk("ef_eye"));
++        m148C = NodeTrans_unk(mMotion.GetNodeMtx_unk("ef_eye"));
+         m1498 = 0.01f;
+         mRoute.mA0 = 1;
+         m56C = 0.03f;
