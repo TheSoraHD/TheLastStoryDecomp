@@ -2839,6 +2839,7 @@ inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
 }
 extern "C" GameConfig_unk* lbl_8087F0A8; // inferred: game settings (line colours of the hate display)
 #include "db/SkillGrowth_unk.h" // fn_8021AF50: skill of a status bit
+#include "std/string_members.h"
 extern "C" PlayerParam_unk* fn_80219160(int member, int level); // db/PlayerParam_unk.cpp
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: starts the effects of owner
 extern "C" bool fn_803E4DD4(CharaTask* chara); // inferred: filter of the enemies with icons

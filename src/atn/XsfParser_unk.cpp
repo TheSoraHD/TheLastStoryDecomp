@@ -10,6 +10,7 @@ extern "C" int fn_8006969C(); // inferred: nonzero when the data must be byte sw
 
 #include "atn/XsfCurveSet_unk.h"
 #include "atn/XsfFile_unk.h"
+#include "std/string_members.h"
 
 
 // inferred: byte swap written with the rlwimi intrinsic (slwi + three rlwimi in the original)
