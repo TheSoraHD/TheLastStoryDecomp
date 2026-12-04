@@ -19,7 +19,7 @@ public:
         m54 = 0;
     }
     static GimmickCommon* fn_80420ADC(atn::Task* parent, GimmickDesc_unk* desc); // inferred: factory
-    virtual ~LandMine() {}
+    virtual ~LandMine();
     virtual int vf0C();
     virtual void vf10();
     virtual void vf14();

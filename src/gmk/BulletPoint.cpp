@@ -78,6 +78,8 @@ GimmickCommon* BulletPoint::fn_8041B970(atn::Task* parent, GimmickDesc_unk* desc
     return 0;
 }
 
+BulletPoint::~BulletPoint() {}
+
 int BulletPoint::vf0C() {
     if (fn_803EC91C() == 0) {
         m54 = 2;

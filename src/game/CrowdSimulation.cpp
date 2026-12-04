@@ -29,6 +29,14 @@ CrowdSimulation* CrowdSimulation::fn_801EB93C(atn::Task* parent, CrowdDesc_unk* 
     return sInstance;
 }
 
+// inferred: the reader of the crowd file was removed by the linker (unreferenced); only its message is left in
+// @stringBase0, after the "" of fn_801EB93C. Reconstructed minimally so that the pool keeps its layout (as in
+// Event/Label).
+extern "C" void OSReport(const char* format, ...);
+void fn_CrowdFileStripped_unk(const char* path) {
+    OSReport("Error reading crowd file '%s'", path);
+}
+
 // NONMATCHING: the group loop uses one offset register for both group accesses here (two in ours),
 // and the boost::function local is destroyed with a null test of its address
 CrowdSimulation::CrowdSimulation(atn::Task* parent, CrowdDesc_unk* data)

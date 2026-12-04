@@ -34,6 +34,8 @@ GimmickCommon* LandMine::fn_80420ADC(atn::Task* parent, GimmickDesc_unk* desc) {
     return 0;
 }
 
+LandMine::~LandMine() {}
+
 int LandMine::vf1C() {
     if (mModel.fn_8008B140() != 0) {
         return 1;

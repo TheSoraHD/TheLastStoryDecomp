@@ -403,6 +403,14 @@ void CharaEquip_unk::fn_80565568() {
     }
 }
 
+// inferred: instantiated here: its "basic_string: out_of_range" follows the strings of fn_80565568 in the pool
+// (the linker drops the copy), as in atn/FileList.cpp
+} // namespace chr
+
+template std::string::basic_string(const std::string& str, std::string::size_type pos, std::string::size_type n);
+
+namespace chr {
+
 void CharaEquip_unk::fn_805657CC(int color, unsigned int* bits) {
     m008 = color;
     m424 = bits;

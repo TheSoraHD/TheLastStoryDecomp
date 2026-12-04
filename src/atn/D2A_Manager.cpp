@@ -320,10 +320,16 @@ inline void SetIconUV_unk(atn::D2A_Task* task, const char* name, const D2A_IconU
     task->SetParam2_unk(name, uv);
 }
 
-// NONMATCHING: 96.41% - register allocation: the original keeps the address of the layout (task +
-// 0x58) of the first call in r31 instead of the task, and computes the address of the task before
-// the icon definition in the second uv call; tried layout/task inline parameters, local copies
-// and by-value uv parameters
+// inferred: SetIconParamA_unk reached through two inline levels, the outer one with the value first (the original
+// evaluates the value before the layout); names invented
+inline void SetIconParamRef_unk(atn::D2A_Layout_unk* const& layout, const char* const& name, const int& index,
+                                const float& value) {
+    SetIconParamA_unk(layout, name, index, value);
+}
+inline void SetIconParamRev_unk(float value, int index, const char* name, atn::D2A_Layout_unk* layout) {
+    SetIconParamRef_unk(layout, name, index, value);
+}
+
 // inferred: draws the icon `icon` in `rect` with the alpha `alpha`
 void atn::D2A_Manager::fn_801F10E0(int icon, const D2A_IconRect_unk* rect, float alpha) {
     int task = sIconDefs[icon].mTask;
@@ -331,10 +337,10 @@ void atn::D2A_Manager::fn_801F10E0(int icon, const D2A_IconRect_unk* rect, float
         task = 9;
     }
     if (0 <= icon && icon < 0x60 && 0 <= task && task < 10 && this->mIcons[task] != 0) {
-        SetIconParamA_unk(&this->mIcons[task]->mData.m10, "BasePos", 0, rect->x);
+        SetIconParamRev_unk(rect->x, 0, "BasePos", &this->mIcons[task]->mData.m10);
         SetIconParamA_unk(&this->mIcons[task]->mData.m10, "BasePos", 1, rect->y - rect->h * sIconDefs[icon].mOffsetY);
-        SetIconParamA_unk(&this->mIcons[task]->mData.m10, "BasePos", 2, rect->w * sIconDefs[icon].mScaleY);
-        SetIconParamA_unk(&this->mIcons[task]->mData.m10, "BasePos", 3, rect->h * sIconDefs[icon].mScaleH);
+        SetIconParamRev_unk(rect->w * sIconDefs[icon].mScaleY, 2, "BasePos", &this->mIcons[task]->mData.m10);
+        SetIconParamRev_unk(rect->h * sIconDefs[icon].mScaleH, 3, "BasePos", &this->mIcons[task]->mData.m10);
         SetIconParamA_unk(&this->mIcons[task]->mData.m10, "BasePos", 4, rect->z);
         SetIconParamC_unk(&this->mIcons[task]->mData.m10, "BaseCol", 0, alpha);
         SetIconFloat_unk(&this->mIcons[task]->mData.m10, "BaseRot", sIconDefs[icon].mRot);

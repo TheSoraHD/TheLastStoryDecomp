@@ -101,7 +101,7 @@ int D2A_MessageTable_unk::fn_801F362C() {
 }
 
 // NONMATCHING: 94.57% - register allocation (the vector size/capacity in memory in push_back, the
-// other saved registers shifted); the order of the basic_string messages in the pool also differs.
+// other saved registers shifted).
 // The CsvU address is in a saved register as in the original (empty ~CsvBase())
 // inferred: reads the CSV text (two header lines, then "id,text"; '#', ';' and empty lines are
 // skipped) into one buffer of texts
@@ -137,6 +137,10 @@ void D2A_MessageTable_unk::fn_801F36C8(const wchar_t* text, int length) {
         pos += lines[i].mText.size() + 1;
     }
 }
+
+// inferred: instantiated here: "basic_string::reserve length_error" goes before the messages of do_replace in
+// the pool (the linker drops the copy)
+template void std::basic_string<wchar_t>::reserve(std::basic_string<wchar_t>::size_type);
 
 // inferred: copies the text of `id` to `out`; 0 if there is none
 int D2A_MessageTable_unk::fn_801F3E20(std::basic_string<wchar_t>* out, unsigned int id) {

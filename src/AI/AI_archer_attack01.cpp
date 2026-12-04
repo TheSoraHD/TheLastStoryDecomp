@@ -10,6 +10,7 @@
 #include "atn/Memory.h"
 #include "AI/AIValue_unk.h"
 #include "game/AiScriptIO_unk.h"
+#include "std/string_members.h"
 
 struct AIStringWithAllocator_unk;
 

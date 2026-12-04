@@ -92,6 +92,16 @@ void D2A_Message::vf0C() {
 
 void D2A_Message::vf14() {}
 
+} // namespace atn
+
+// inferred: instantiated here: its "basic_string: out_of_range" goes before the other messages of basic_string in
+// the pool (the linker drops the copy), as in atn/FileList.cpp
+template std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_t>& str,
+                                                  std::basic_string<wchar_t>::size_type pos,
+                                                  std::basic_string<wchar_t>::size_type n);
+
+namespace atn {
+
 // NONMATCHING: 91.29% - same code shape; register allocation differs (this in r21 instead of r31)
 // and the reserve keeps the new storage in a register instead of the buffer
 void D2A_Message::vf18() {

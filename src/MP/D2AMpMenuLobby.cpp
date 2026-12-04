@@ -1560,7 +1560,7 @@ void D2AMpMenuLobby::fn_804C23E4() {
         }
     }
     if (count <= 0) {
-        for (int i = 0; i < 16; i++) {
+        for (int i = 0; i < sizeof(mE14) / sizeof(mE14[0]); i++) {
             mE14[i] = 1;
         }
         count = lbl_8087F610->fn_804EA5DC(lbl_8087F610->mMode);

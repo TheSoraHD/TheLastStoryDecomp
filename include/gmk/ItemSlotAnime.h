@@ -5,27 +5,10 @@
 #include "atn/static_string.h"
 
 struct RecycleBufferEntry_unk;
+struct ItemParamEntry_unk; // db/ItemParam_unk.h: the item shown by the animation
 #include "atn/D2A_TaskInstanceC.h"
 
 namespace gmk {
-
-// inferred: item data shown by the animation (the item table entry; names invented)
-struct ItemSlotItem_unk {
-    int m00;
-    int mId;                  // 0x04: inferred: item id (301: always shown)
-    unsigned char m08[0xAC - 0x08];
-    int mAC;                  // inferred: flags (0x100: skill item)
-    int mB0;
-    int mB4;                  // inferred: the HUD shows the item when it is taken
-    int mB8;
-    short mBC;                // inferred: category (6: no take message)
-    unsigned char mBE[0xC0 - 0xBE];
-    unsigned char mC0;        // inferred: kind (3: skill)
-    unsigned char mC1;
-    signed char mC2;          // inferred: flag: always shown
-    unsigned char mC3;
-    int mC4;                  // inferred: skill used on the leader when taken
-};
 
 // inferred: item that pops out of a gimmick (gmk::TreasureBox); the name comes from
 // RecycleBuffer<gmk::ItemSlotAnime> (RecycleBuffer_gmk/ItemSlotAnime.cpp, not decompiled). Only the
@@ -69,7 +52,7 @@ public:
     float mScale;       // 0x14
     int m18;
     int m1C;
-    ItemSlotItem_unk* m20; // inferred: current item selected by the animation task
+    ItemParamEntry_unk* m20; // inferred: current item selected by the animation task
     int m24; // inferred: item count checked by fn_8044E610
     int m28;
     atn::static_string<32, wchar_t, std::char_traits<wchar_t> > mTexts[3]; // 0x2C: inferred: texts of the item

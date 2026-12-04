@@ -1,3 +1,4 @@
+#include "std/string_members.h"
 #include "Event/Behavior.h"
 #include "Event/Action.h"
 #include "Event/Channel.h"
@@ -356,5 +357,13 @@ void Action::vf0C(int n, int value) {
 }
 
 Action::~Action() {}
+
+// inferred: the reader of the action attributes was stripped by the linker (free function here: the class
+// header is included without std::string); only its literals are left in
+// @stringBase0 ("." and the basic_string errors of the out-of-line append), as in Event/Label.cpp.
+// Reconstructed minimally so that the pool keeps its layout.
+void fn_ActionStripped_unk(std::string& path) {
+    path += ".";
+}
 
 } // namespace Event

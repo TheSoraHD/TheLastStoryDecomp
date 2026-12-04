@@ -1,0 +1,129 @@
+diff --git a/src/gmk/Chain.cpp b/src/gmk/Chain.cpp
+index 194f646..7ed500d 100644
+--- a/src/gmk/Chain.cpp
++++ b/src/gmk/Chain.cpp
+@@ -1,3 +1,4 @@
++#include "math/VecAssign_unk.h"
+ #include "game/GameConfig_unk.h"
+ #include "gmk/Chain.h"
+ #include "atn/Memory.h"
+@@ -208,8 +209,9 @@ void Chain::fn_8043CA58() {
+         mJoints.mData[i].m4C.y -= m340 * m33C;
+         tmp[i].m04 += mJoints.mData[i].m4C;
+     }
++    int it = 0;
+     int passes = 20;
+-    for (int it = 0; it < passes; it++) {
++    for (; it < passes; it++) {
+         tmp[0].m04 = m314;
+         tmp[mNumJoints - 1].m04 = m320;
+         for (int i = 0; i < mNumJoints - 1; i++) {
+@@ -217,7 +219,7 @@ void Chain::fn_8043CA58() {
+             ChainJoint_unk& b = tmp[i + 1];
+             atn::Vector3 n;
+             atn::Vector3 d = b.m04 - a.m04;
+-            n = d;
++            atn::VecAssign_unk(n, d);
+             float len = PSVECMag(&n);
+             float k = 0.9f * (a.m58 * m33C - len);
+             PSVECNormalize(&n, &n);
+@@ -233,7 +235,7 @@ void Chain::fn_8043CA58() {
+     for (int i = 0; i < mNumJoints; i++) {
+         atn::Vector3 d = tmp[i].m04 - mJoints.mData[i].m04;
+         tmp[i].m4C = d;
+-        mJoints.mData[i].m4C = d;
++        mJoints.mData[i].m4C = tmp[i].m4C;
+         mJoints.mData[i].m04 += tmp[i].m4C;
+     }
+     fn_8043CF58();
+diff --git a/src/game/GameCamera_unk.cpp b/src/game/GameCamera_unk.cpp
+index c7a4c0f..ab5ac19 100644
+--- a/src/game/GameCamera_unk.cpp
++++ b/src/game/GameCamera_unk.cpp
+@@ -2783,9 +2783,9 @@ void GameCamera::fn_8038B650(const CharaTask* chara) {
+         if (m800 == 3) {
+             atn::Vector3 dir = (m1F4.mTarget - m1F4.mPos).GetNormalize();
+             atn::Vector3 from = m1F4.mPos;
+-            atn::Vector3 to = from + dir * 800.0f;
+-            atn::ColliResult_unk result;
+             atn::Vector3 point = m1F4.mTarget;
++            atn::ColliResult_unk result;
++            atn::Vector3 to = from + dir * 800.0f;
+             if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 4, &chara->mColli, 0)) {
+                 point = result.m04;
+             } else {
+diff --git a/src/game/MapPartsBase.cpp b/src/game/MapPartsBase.cpp
+index ab4db2f..dc787a3 100644
+--- a/src/game/MapPartsBase.cpp
++++ b/src/game/MapPartsBase.cpp
+@@ -323,6 +323,12 @@ void MapPartsArea::ParseScene(atn::Scene* scene, atn::CsvTab& csv) {
+ // NONMATCHING: 94.02% - the original keeps the current area in r28 (stored to the stack for push_back and
+ // reloaded after it; here the new area is read back from the stack), other registers, and the offsets of
+ // the keys in the string pool (ParseScene and vf1C, which come first and last in the pool, are not written)
++// inferred: push_back with the vector as the last parameter (the area pointer is evaluated first, as in
++// game/MapTask.cpp)
++template <class T, class V>
++inline void PushArea_unk(T area, V& areas) {
++    areas.push_back(area);
++}
+ void MapPartsArea::fn_80494354() {
+     atn::CsvTab csv(mFile.fn_80470580(), mFile.fn_8047059C());
+     MapArea* area = 0;
+@@ -351,7 +357,7 @@ void MapPartsArea::fn_80494354() {
+             newArea->mScene.AddLight_unk(*Event::GetViewLight_unk(fn_8008B964()));
+             newArea->mEffConfig = 0;
+             newArea->mRainPart = 0;
+-            mAreas.push_back(newArea);
++            PushArea_unk(newArea, mAreas);
+             area = newArea;
+         } else if (strcmp(key, "AREA_BOX") == 0) {
+             atn::AABB_unk box;
+diff --git a/src/game/DamageCalc_unk.cpp b/src/game/DamageCalc_unk.cpp
+index c13b854..f5318ee 100644
+--- a/src/game/DamageCalc_unk.cpp
++++ b/src/game/DamageCalc_unk.cpp
+@@ -312,8 +312,8 @@ int fn_8003F538(HitInfo_unk* data, CharaStatus* attacker, CharaStatus* target, u
+             magicDefence = 0;
+         }
+         int magicDamage = MAX(0, (int)(magicRate * (magic - magicDefence) + 0.01f));
+-        GameConfig_unk* config = lbl_8087F0A8;
+         int damage = MAX(0, power - defence) + magicDamage;
++        GameConfig_unk* config = lbl_8087F0A8;
+         damage = MAX(damage, (int)(config->mPlayer.mAttackMinDamage * (power + magic)));
+         float rateScale = 0.8f * param->mRate + 0.2f;
+         damage = (int)(damage * rateScale);
+diff --git a/src/game/Em206EggMonster.cpp b/src/game/Em206EggMonster.cpp
+index b5029f6..25b4cbb 100644
+--- a/src/game/Em206EggMonster.cpp
++++ b/src/game/Em206EggMonster.cpp
+@@ -191,6 +191,11 @@ Em206EggMonster::Em206EggMonster(atn::Task* parent, void* data)
+ }
+ 
+ // NONMATCHING: 99% - stack slots of the node positions
++// inferred: the node position through the matrix accessor (name invented)
++inline atn::Vector3 NodeTrans_unk(MtxPtr m) {
++    return GetNodePos_unk(m);
++}
++
+ int Em206EggMonster::vf0C() {
+     if (fn_8013655C() == 0 && m156C.IsLoading() == 0 && m1578.IsLoading() == 0 && m16B0.IsLoading() == 0 &&
+         m16A4.IsLoading() == 0 && m16F4.IsLoading() == 0) {
+@@ -206,14 +211,14 @@ int Em206EggMonster::vf0C() {
+         m164C.mFlags |= 3;
+         m164C.m0C = this;
+         m164C.mFlags &= ~0x80000000;
+-        m1600.mSphere.mCenter = GetNodePos_unk(mMotion.GetNodeMtx_unk("neck"));
++        m1600.mSphere.mCenter = NodeTrans_unk(mMotion.GetNodeMtx_unk("neck"));
+         m1600.mSphere.mRadius = 20.0f;
+-        atn::Vector3 a = GetNodePos_unk(mMotion.GetNodeMtx_unk("tail1"));
+-        atn::Vector3 b = GetNodePos_unk(mMotion.GetNodeMtx_unk("tail3"));
++        atn::Vector3 a = NodeTrans_unk(mMotion.GetNodeMtx_unk("tail1"));
++        atn::Vector3 b = NodeTrans_unk(mMotion.GetNodeMtx_unk("tail3"));
+         m164C.m3C = a;
+         m164C.m48 = b;
+         m164C.m54 = 15.0f;
+-        m148C = GetNodePos_unk(mMotion.GetNodeMtx_unk("ef_eye"));
++        m148C = NodeTrans_unk(mMotion.GetNodeMtx_unk("ef_eye"));
+         m1498 = 0.01f;
+         mRoute.mA0 = 1;
+         m56C = 0.03f;

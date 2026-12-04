@@ -193,6 +193,12 @@ extern "C" void fn_800AECD4(Texture_unk* tex, float value) {
 }
 
 
+// inferred: scaled color (the intensity is loaded before the components, 0x800AFB84); in this file so that
+// the other units that include atn/PostFxGodRay.h keep their numbering
+inline GodRayColor_unk operator*(const GodRayColor_unk& c, float s) {
+    return GodRayColor_unk(c.r * s, c.g * s, c.b * s, c.a * s);
+}
+
 inline GXColor ToGXColor_unk(const GodRayColor_unk& c) {
     GXColor r;
     r.r = 255.0f * c.r;
@@ -298,7 +304,7 @@ void PostFxGodRay::fn_800AEF68() {
     }
 }
 
-// NONMATCHING: 99.84% - FPR allocation of the color lerp
+// the K color is mColor * mIntensity (the intensity is loaded before the components)
 void PostFxGodRay::vf10(RenderManager* view) {
     int fullW;
     int fullH;
@@ -426,8 +432,7 @@ void PostFxGodRay::vf10(RenderManager* view) {
     } else {
         mColor.a = p->mColor.a;
     }
-    GXSetTevKColor(0, ToGXColor_unk(GodRayColor_unk(mColor.r * mIntensity, mColor.g * mIntensity,
-                                                     mColor.b * mIntensity, mColor.a * mIntensity)));
+    GXSetTevKColor(0, ToGXColor_unk(mColor * mIntensity));
     GXSetTevColorOp(0, 0, 0, 0, 1, 0);
     GXSetTevColorIn(0, 0xF, 0xF, 0xF, 8);
     GXSetTevOrder(0, 0, 0, 0xFF);

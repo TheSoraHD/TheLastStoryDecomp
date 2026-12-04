@@ -1250,3 +1250,7 @@ float Em204BigMulue::vf90() {
 
 // NONMATCHING: 99.15% - r27/r28/r29 of the inlined vector destructors
 Em204BigMulue::~Em204BigMulue() {}
+
+// inferred: instantiated here: "basic_string::reserve length_error" goes before the messages of do_replace in
+// the pool (the linker drops the copy)
+template void std::string::reserve(std::string::size_type);

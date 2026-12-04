@@ -23,7 +23,7 @@ public:
         m54 = 0;
     }
     static GimmickCommon* fn_8042D628(atn::Task* parent, int id, int arg); // inferred: factory
-    virtual ~PassBoard() {}
+    virtual ~PassBoard();
     virtual int vf0C();
     virtual void vf10();
     virtual void vf14();

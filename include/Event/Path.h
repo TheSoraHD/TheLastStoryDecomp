@@ -93,10 +93,11 @@ public:
     inline void MoveTarget_unk(const atn::Vector3& goal); // inferred: name invented
 
     // inferred: weak copies 0x80116BB8 and 0x80116BC8
-    // NONMATCHING: 98.8% - the original stores m1FC straight from f1 (stfs without frsp)
-    void SetFovy_unk(double fovy) {
+    // inferred: float parameter (m1FC is stored straight from f1) and mFovy set
+    // through a double (the original rounds it with frsp)
+    void SetFovy_unk(float fovy) {
         m1FC = fovy;
-        mFovy = fovy;
+        mFovy = (double)fovy;
     }
     int IsFlag1_unk() { return mBits.mFlag1; }
 

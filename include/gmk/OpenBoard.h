@@ -30,7 +30,7 @@ public:
 
     OpenBoard(atn::Task* parent, int id, int arg);
     static GimmickCommon* fn_8042B56C(atn::Task* parent, int id, int arg); // inferred: factory
-    virtual ~OpenBoard() {}
+    virtual ~OpenBoard();
     virtual int vf0C();
     virtual void vf10();
     virtual void vf14();

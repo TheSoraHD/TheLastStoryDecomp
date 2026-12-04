@@ -950,3 +950,11 @@ en variable antes de la llamada. Pista sin probar del todo: en `fn_804C23E4` el 
 - Busqueda inline por id de GameScene (FindPlace/FindSpot, ~8 funciones): el array leido dentro del bucle en la cabecera baja 6 al 100 %; tabla/array cruzados en InteractionSpot Start.
 - `SetCameraMode_unk` (6 copias), `NewCampParts*::vf3C`, vf24 de los cuadrupedos, `__sinit` de `ParamDef_unk`: ver docs/familias-20261204.md (sin regla).
 - Cuatro barridos de compilador/opciones por unidad (Wii/1.0, 1.1, 1.5, 1.6, GC/3.0a5.2, `-inline deferred`, `-ipa function`, `-O4,s`; y 10 compiladores en las librerias pendientes): solo 1.5 en MapPartsBase y GameCamera_unk (decision pendiente).
+
+## familias2-20261204
+
+- `Loader::Get_unk<T>` (LH_*, 9 unidades a una funcion de enlazar): con Wii/1.5 el `.o` sale identico al de 1.3 (LH_Texture); las formas de la familia 2 (operadores con locales) no cambian el fin de la lista (r7) ni `m48` (r0).
+- `GameLoadTask::Option` (GameOverTask ctor 99,59, MenuLoadTask fn_80117914 99,55): el nombre toma el registro base del pool en el original y `&arg` aqui; 12 formas del constructor y del llamador sin cambio. Ver docs/familias2-20261204.md.
+- Orden de las instanciaciones implicitas de plantillas miembro (GameScene fn_803C606C/fn_803C6FE4): el original emite fn_803C606C (ultima llamada) antes de las tres fn_803C6FE4 (en orden inverso de llamada); aqui va despues. Instanciaciones explicitas y orden de definicion: no. Un arnes pequeno con plantillas `noinline` definidas despues del llamador no las instancia (sin conclusion).
+- Light fn_800795DC (`2.0f * mRadius`: el original carga el miembro antes que la constante y la multiplica por la izquierda), LayerOcclusionCPU fn_800B64DC/fn_800B65B4 (f0/f2 del bias), AutomaticDoor fn_803F53E0 (r5/r6 de RenderManager y del temporal), LandMine Start (f0/f3 de la constante y del radio): formas a mano y mutsweep sin cambio.
+- do_replace (Puppeteer_CharaTask, std/string_members.h): el original recalcula `j2 - j1` para el memmove del caso de crecimiento en vez de reutilizar `n2`, y guarda `new_data + pos` en un registro mas; sin probar formas (copia unica, 99,38).

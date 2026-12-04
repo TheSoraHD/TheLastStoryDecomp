@@ -16,6 +16,8 @@ Each mutation is one natural rewrite (no asm, no volatile, no dead code):
   lentmp - `Vector3 d = E; PSVECMag(&d)` -> `(E).Length_unk()` (bloqueos-20261122)
   callrev2 - a free call through a template inline that takes the arguments in reverse order (cierres-20261201b)
   callrev - a member call through a template inline whose object parameter comes last (cierres-20261201b)
+  oplocal/ifret - one-line comparison/difference inlines of the file with locals / as if-return
+  fwd    - after `member = local;` a later read of `local` reads the member (frsp of the forwarded store)
   valb   - the base pointer of one `p->mX` through `Val_unk(p)` (bloqueos-20261122)
   val    - one or two member reads of a line through `Val_unk(...)` (bloqueos-20261122)
 --diff F writes the unified diff of the best variant; --list prints the mutations without compiling.
@@ -278,8 +280,67 @@ def mutations(lines, a, b):
     out += mutations_preuse(lines, a, b)
     out += mutations_lreuse(lines, a, b)
     out += mutations_ltype(lines, a, b)
+    out += mutations_fwd(lines, a, b)
+    out += mutations_oplocal(lines, a, b)
     return out
 
+
+def mutations_oplocal(lines, a, b):
+    """oplocal/ifret - one-line comparison or difference inlines of the file (operators, predicates, accessors)
+    rewritten: oplocal copies both sides to locals (the caller can reuse the loads: ShopUpGrade Sort_unk,
+    familias2-20261204); ifret writes a bool comparison as `if (x) { return true; } return false;` (the negated
+    comparison is then materialized as in the original: Shader_unk Sort_unk). Changes every caller in the file."""
+    out = []
+    for i, l in enumerate(lines):
+        if a <= i < b:
+            continue
+        m = re.match(r"^(\s*)((?:static\s+)?(?:inline\s+)?(bool|int|unsigned int|float)\s+(?:operator\s*\S+?|\w+)\s*\([^)]*\)\s*(?:const\s*)?)\{\s*return\s+(.+?)\s*(==|!=|<=|>=|<|>|-)\s*(.+?);\s*\}\s*$", l)
+        if not m:
+            continue
+        ind, head, rt, x, op, y = m.groups()
+        if "(" in x or "(" in y or "&&" in x + y or "||" in x + y:
+            continue
+        ind2 = ind + "    "
+        if re.match(r"^[\w.>\[\]-]+$", x) and re.match(r"^[\w.>\[\]-]+$", y) and not re.match(r"^\d", y) and rt in ("bool", "int"):
+            t = "__typeof__(%s)" % x
+            new = lines[:i] + ["%s%s{" % (ind, head), "%sconst __typeof__(%s) pa = %s;" % (ind2, x, x),
+                               "%sconst __typeof__(%s) pb = %s;" % (ind2, y, y), "%sreturn pa %s pb;" % (ind2, op),
+                               ind + "}"] + lines[i + 1:]
+            out.append(("oplocal %d" % (i + 1), new))
+        if rt == "bool" and op != "-":
+            new = lines[:i] + ["%s%s{" % (ind, head), "%sif (%s %s %s) {" % (ind2, x, op, y),
+                               "%s    return true;" % ind2, "%s}" % ind2, "%sreturn false;" % ind2, ind + "}"] + lines[i + 1:]
+            out.append(("ifret %d" % (i + 1), new))
+    return out
+
+def mutations_fwd(lines, a, b):
+    """fwd - after `member = local;` a later read of `local` reads the member instead: MWCC forwards the stored
+    float with a frsp as in the original (familias2-20261204: GameCamera fn_8038B148, Em204BigMulue, gmk/Chain)."""
+    out = []
+    for i in range(a, b):
+        m = re.match(r"^(\s*)([\w.\[\]>()-]*(?:\.|->)[\w.\[\]>-]+)\s*=\s*(\w+);\s*$", lines[i])
+        if not m:
+            continue
+        mem, v = m.group(2), m.group(3)
+        if not re.match(r"^[a-z_]\w*$", v):
+            continue
+        n = 0
+        for k in range(i + 1, min(b, i + 12)):
+            l = lines[k]
+            eq = re.search(r"(?<![=!<>])=(?!=)", l)
+            start = eq.end() if eq else 0
+            for mm in re.finditer(r"(?<![\w.>])%s\b" % re.escape(v), l):
+                if mm.start() < start:
+                    continue
+                new = lines[:]
+                new[k] = l[:mm.start()] + mem + l[mm.end():]
+                out.append(("fwd %d:%s@%d" % (k + 1, v, mm.start()), new))
+                n += 1
+            if re.search(r"(?<![\w.>])%s\s*(?:[-+*/]?=(?!=)|\+\+|--)" % re.escape(v), l):
+                break
+            if n >= 4:
+                break
+    return out
 
 def mutations_refinl(lines, a, b):
     """refinl - a void inline free function of the file called by the function gets a second level: the original

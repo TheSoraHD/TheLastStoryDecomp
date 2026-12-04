@@ -25,7 +25,7 @@ public:
         }
     }
     static GimmickCommon* fn_80428B0C(atn::Task* parent, GimmickDesc_unk* desc); // inferred: factory
-    virtual ~InteractionSpot() {}
+    virtual ~InteractionSpot();
     virtual int vf0C();
     virtual void vf10();
     virtual void vf14();

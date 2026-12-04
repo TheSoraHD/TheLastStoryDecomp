@@ -75,6 +75,8 @@ GimmickCommon* PassBoard::fn_8042D628(atn::Task* parent, int id, int arg) {
     return 0;
 }
 
+PassBoard::~PassBoard() {}
+
 // NONMATCHING: 99.45% - registers only: count and the pair cursor (this + 8 * i, stores at 0x864/0x868)
 // swap r25/r29 (declaration order object/hash/name/count fixed the others; every order of the
 // declarations, pair/name as named cursors, `&mPairs[i]` in a local, names->mNames[i] tried).

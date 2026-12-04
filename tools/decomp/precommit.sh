@@ -26,6 +26,7 @@ if [ $# -gt 0 ]; then
     p=$(python3 tools/decomp/poolcheck.py "$@" | grep -v "units with findings: 0")
     [ -n "$p" ] && { echo "$p" | head -4; echo "(poolcheck: compare with the known warnings)"; }
 fi
+sed -i "s/^\(@stringBase0 = .rodata:0x8075765C;.*\) data:string_table/\1/" config/SLSP01/symbols.txt  # configure re-adds it (MiniMapTask)
 python3 tools/decomp/labelcheck.py $(cat $REF/units.txt) > ${TMPDIR:-/tmp}/precommit_lc.txt 2>&1
 python3 tools/decomp/rep100.py > ${TMPDIR:-/tmp}/precommit_rep.txt 2>&1
 python3 - "$REF" "${TMPDIR:-/tmp}" <<'P' || fail="$fail labelcheck/rep100"
