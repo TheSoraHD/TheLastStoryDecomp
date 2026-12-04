@@ -3056,8 +3056,10 @@ void GameCamera::fn_8038C928(const CharaTask* chara) {
 
 // inferred: event camera at m774.m0C from the head of the character (turned by m774.m28 degrees, facing it), looking
 // m774.m00 away with the pitch m774.m08 and the fovy m774.m04; blended with an eased curve while the timer m424 runs
-// NONMATCHING: 97.4% - scheduling of the head + offset sum against the stores of the front vector (target,
-// front and pos declared as in fn_80388C44; the eye and the target were swapped before)
+// the pitch rotation goes through RotRad_unk (with the direct call the head + offset sum is scheduled against
+// the stores of the front vector)
+// inferred: PSMTXRotRad through an inline (the pitch is negated before the call); name invented
+static inline void RotRad_unk(Mtx m, char axis, float rad) { PSMTXRotRad(m, axis, rad); }
 void GameCamera::fn_8038CD94(const CharaTask* chara) {
     if (m808 == 0) {
         m80C = mCamera.mPos;
@@ -3072,7 +3074,7 @@ void GameCamera::fn_8038CD94(const CharaTask* chara) {
     atn::Vector3 target = const_cast<CharaTask*>(chara)->fn_80178088() + offset;
     atn::Vector3 front(0.0f, 0.0f, 1.0f);
     Mtx m2;
-    PSMTXRotRad(m2, 'x', -m774.m08);
+    RotRad_unk(m2, 'x', -m774.m08);
     PSMTXMultVec(m2, &front, &front);
     Mtx m3;
     PSMTXRotRad(m3, 'y', 3.1415927f + yaw);
