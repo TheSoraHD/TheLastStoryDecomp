@@ -309,14 +309,19 @@ struct __vec_split_unk : public __vec_split_gbase_unk<T> {
     }
     // inferred: moves [first, last) in front of the stored elements, last one first
     void __push_front_unk(T* first, T* last) {
-        // inferred: POD elements and elements with a destructor take the loop of resize
-        if (((__builtin_trivial_members(T) & 7) == 7) || !(__builtin_trivial_members(T) & 1)) {
+        // inferred: POD elements, elements with a destructor and elements with a trivial assignment take
+        // the loop of resize; the others (assignment of their own, as the asm copy of Vec.h) compare
+        // first < last (MWCC then keeps the rotated loop instead of a ctr loop)
+        if (((__builtin_trivial_members(T) & 7) == 7) || !(__builtin_trivial_members(T) & 1) ||
+            (__builtin_trivial_members(T) & 2)) {
             __push_front_resize_unk(first, last);
             return;
         }
         T* p = begin();
-        while (last > first) {
-            new (--p) T(*--last);
+        while (first < last) {
+            --p;
+            --last;
+            new (p) T(*last);
             mStart--;
             this->mSize++;
         }
