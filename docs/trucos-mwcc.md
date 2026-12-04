@@ -107,6 +107,7 @@ Al añadir un hallazgo: una línea, con el ejemplo (unidad o dirección) entre p
 - Un `?:` de constantes `int` que se diferencian en 1 (o 7/0) sale como aritmetica sin salto; con constantes de un `enum` queda el salto del original (gmk/MeetingSpot, gmk/Augur).
 - `MAX(0, x)` da `srawi/andc`; `MAX(x, 0)` da otra secuencia.
 - Inline con varios `return` cuyo resultado se asigna a un local del llamador: el temporal del resultado se une con r3 de la llamada del ultimo `return` y el local recibe `mr rN,r3` en la union; con un parametro de salida (`T*& out`, `out = x; return;`) cada rama escribe directo en el registro guardado del local y se conserva el `bne`+`b` de la inline (Loader::Get_unk, familias-20261204; en el cuerpo de la funcion, sin inline, el salto se pliega a un `beq`).
+- Bucle con indice: si el acceso convierte el indice a `unsigned` (operator[] o accesor con parametro `unsigned int`, `(unsigned)i`), el desplazamiento de la reduccion de fuerza toma el registro mas bajo, delante de los temporales elevados del bucle; con el bucle dentro de una inline el contador pasa delante del desplazamiento (NewCampParts vf3C, familias-20261204).
 
 ## Datos y secciones
 
