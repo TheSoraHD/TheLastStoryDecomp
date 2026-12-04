@@ -33,8 +33,13 @@ SequenceHolder::SequenceHolder() : mCount(0) {
 void SequenceHolderAddUnit_unk(SequenceHolder* holder, SequenceHolder::SequenceUnitBase* unit) {
     holder->Add_unk(unit);
 }
+// inferred: the copy of the unit through an auto-inlined function too (its destructors are emitted right after it,
+// before fn_800C3990, as in the original)
+SequenceHolder::SequenceUnit* SequenceHolderCopyUnit_unk(const SequenceHolder::SequenceUnit& unit) {
+    return new ((MemoryTag)1, "", "", 0) SequenceHolder::SequenceUnit(unit);
+}
 int SequenceHolder::fn_800C3990(const SequenceUnit& unit) {
-    SequenceUnit* copy = new ((MemoryTag)1, "", "", 0) SequenceUnit(unit);
+    SequenceUnit* copy = SequenceHolderCopyUnit_unk(unit);
     copy->mId = ++mCount;
     SequenceHolderAddUnit_unk(this, copy);
     return copy->mId;

@@ -312,8 +312,8 @@ int fn_8003F538(HitInfo_unk* data, CharaStatus* attacker, CharaStatus* target, u
             magicDefence = 0;
         }
         int magicDamage = MAX(0, (int)(magicRate * (magic - magicDefence) + 0.01f));
-        GameConfig_unk* config = lbl_8087F0A8;
         int damage = MAX(0, power - defence) + magicDamage;
+        GameConfig_unk* config = lbl_8087F0A8;
         damage = MAX(damage, (int)(config->mPlayer.mAttackMinDamage * (power + magic)));
         float rateScale = 0.8f * param->mRate + 0.2f;
         damage = (int)(damage * rateScale);

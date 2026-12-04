@@ -2783,9 +2783,9 @@ void GameCamera::fn_8038B650(const CharaTask* chara) {
         if (m800 == 3) {
             atn::Vector3 dir = (m1F4.mTarget - m1F4.mPos).GetNormalize();
             atn::Vector3 from = m1F4.mPos;
-            atn::Vector3 to = from + dir * 800.0f;
-            atn::ColliResult_unk result;
             atn::Vector3 point = m1F4.mTarget;
+            atn::ColliResult_unk result;
+            atn::Vector3 to = from + dir * 800.0f;
             if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 4, &chara->mColli, 0)) {
                 point = result.m04;
             } else {

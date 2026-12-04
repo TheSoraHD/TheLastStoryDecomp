@@ -87,7 +87,7 @@ void Sort_unk(T* first, T* last, Compare& comp) {
         }
         if (n <= 20) {
             if (first != last) {
-                for (T* end = last - 1; first != end; first++) {
+                for (; first != last - 1; first++) {
                     T* min = MinElement_unk(first, last, comp);
                     if (min != first) {
                         SwapEntry_unk(*min, *first);
@@ -100,14 +100,16 @@ void Sort_unk(T* first, T* last, Compare& comp) {
         if (++sSortOffset >= 5) {
             sSortOffset = -4;
         }
-        T* b = first + (n * 3 / 4 + sSortOffset % 5);
+        int n3 = n * 3 / 4;
+        T* b = first + (n3 + sSortOffset % 5);
         if (++sSortOffset >= 5) {
             sSortOffset = -4;
         }
+        T* i;
         T* j;
         T* pivot = last - 1;
         Median3_unk(a, b, pivot, comp);
-        T* i = first;
+        i = first;
         j = pivot;
         while (comp(*i, *pivot)) {
             i++;
@@ -131,18 +133,17 @@ void Sort_unk(T* first, T* last, Compare& comp) {
             }
         }
         if (i == first) {
-            T* back = last - 1;
             SwapEntry_unk(*i, *pivot);
             i++;
-            if (!comp(*first, *back)) {
+            j = last;
+            if (!comp(*first, *--j)) {
                 while (i != last && !comp(*first, *i)) {
                     i++;
                 }
-                if (i < back) {
-                    SwapEntry_unk(*i, *back);
+                if (i < j) {
+                    SwapEntry_unk(*i, *j);
                 }
             }
-            j = back;
             if (i < j) {
                 while (true) {
                     while (!comp(*first, *i)) {
