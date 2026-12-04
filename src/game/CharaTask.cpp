@@ -10518,38 +10518,12 @@ void Median3_unk(T* a, T* b, T* c, Compare& comp) {
     }
 }
 
-template <class T, class Compare>
-inline T* MinElement_unk(T* first, T* last, Compare& comp) {
-    T* result = first;
-    if (first != last) {
-        for (T* it = first + 1; it != last; it++) {
-            if (comp(it->m00, result->m00)) {
-                result = it;
-            }
-        }
-    }
-    return result;
-}
-
-template <class T, class Compare>
-inline void SelectionSort_unk(T* first, T* last, Compare& comp) {
-    if (first != last) {
-        for (T* end = last - 1; first != end; first++) {
-            T* min = MinElement_unk(first, last, comp);
-            if (min != first) {
-                Swap_unk(*min, *first);
-            }
-        }
-    }
-}
-
-// NONMATCHING: ~83% (44/262 lines in both instantiations) - the selection sort swaps the registers of
-// `end` and `it` (r30/r26 in the original) and the second pivot offset is scheduled differently;
-// tried inline min_element/selection sort helpers, loop forms, declaration orders, `3 * n / 4`.
+// inferred: the selection sort and its min_element are written in the loop (as inlines `end` and `it` swap
+// r30/r27); the second pivot offset goes through a local (`n3`), as in atn/RenderSystem_unk.cpp
 template <class T, class Compare>
 void Sort_unk(T* first, T* last, Compare comp) {
     typedef typename Ref_unk<Compare>::type CompareRef;
-    static int sOffset; // inferred: lbl_8087D9D0 and lbl_8087D9D4 (one per instantiation), -4 to 4
+    static int sOffset = -4; // inferred: lbl_8087D9D0 and lbl_8087D9D4 (one per instantiation), -4 to 4
     while (true) {
         int n = last - first;
         if (n <= 1) {
@@ -10558,7 +10532,14 @@ void Sort_unk(T* first, T* last, Compare comp) {
         if (n <= 20) {
             if (first != last) {
                 for (T* end = last - 1; first != end; first++) {
-                    T* min = MinElement_unk(first, last, comp);
+                    T* min = first;
+                    if (first != last) {
+                        for (T* it = first + 1; it != last; it++) {
+                            if (comp(it->m00, min->m00)) {
+                                min = it;
+                            }
+                        }
+                    }
                     if (min != first) {
                         Swap_unk(*min, *first);
                     }
@@ -10570,7 +10551,8 @@ void Sort_unk(T* first, T* last, Compare comp) {
         if (++sOffset >= 5) {
             sOffset = -4;
         }
-        T* b = first + (n * 3 / 4 + sOffset % 5);
+        int n3 = n * 3 / 4;
+        T* b = first + (n3 + sOffset % 5);
         if (++sOffset >= 5) {
             sOffset = -4;
         }
