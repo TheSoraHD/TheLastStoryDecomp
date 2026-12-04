@@ -20,7 +20,6 @@ class Font_unk;
 extern "C" atn::Font_unk* lbl_8087EEC8;            // inferred: font
 // inferred: converts a wide string with the font (as in game/CharaTask.cpp)
 
-// inferred: the pool also has "banner.bin" after "" (a literal of code removed by the linker)
 static const char sPathStr[] = "/savebanner/savebanner_xx.u16";
 static const char* const sPath = sPathStr; // inferred: separate .rodata array + .sdata2 pointer
 
@@ -46,6 +45,12 @@ GameSaveBanner* GameSaveBanner::fn_803B9044(atn::Task* parent, GameSaveBackgroun
         sInstance = new ((MemoryTag)1, "", "", 0) GameSaveBanner(parent, background);
     }
     return sInstance;
+}
+
+// inferred: code removed by the linker (unreferenced); only its literal "banner.bin" is left in @stringBase0,
+// after the "" of fn_803B9044. Reconstructed minimally so that the pool keeps its layout (as in Event/Label).
+const char* fn_BannerFileStripped_unk() {
+    return "banner.bin";
 }
 
 GameSaveBanner::~GameSaveBanner() {
