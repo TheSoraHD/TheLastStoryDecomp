@@ -784,14 +784,14 @@ int AIManager::fn_80017128(CharaTask* chara) {
     in->m60[3] = ai->mC0;
     const float* kept = (const float*)ai->m140; // inferred: floats
     for (int i = 0; i < 24; i++) {
-        in->mA8[i] = kept[i];
+        in->mLocal[i + 1] = kept[i];
     }
     for (int i = 0; i < 16; i++) {
-        in->m10C[i] = m9C[i];
+        in->mGlobal[i + 1] = m9C[i];
     }
     const int* words = (const int*)ai->m1A0;
     for (int i = 0; i < 4; i++) {
-        in->m170[i] = words[i];
+        in->mWork[i + 1] = words[i];
     }
     fn_800142C4(chara);
     fn_800142CC(ai->mD4);
@@ -813,14 +813,14 @@ int AIManager::fn_80017128(CharaTask* chara) {
         ai->mC0 = out->mC0;
         float* keptOut = (float*)ai->m140;
         for (int i = 0; i < 24; i++) {
-            keptOut[i] = out->m18[i];
+            keptOut[i] = out->mLocal[i + 1];
         }
         for (int i = 0; i < 16; i++) {
-            m9C[i] = out->m7C[i];
+            m9C[i] = out->mGlobal[i + 1];
         }
         int* wordsOut = (int*)ai->m1A0;
         for (int i = 0; i < 4; i++) {
-            wordsOut[i] = out->mE0[i];
+            wordsOut[i] = out->mWork[i + 1];
         }
     }
     if (state != ai->m00) {
@@ -872,10 +872,10 @@ int AIManager::fn_8001794C(CharaTask* chara) {
     }
     in->m60[0] = ai->m08;
     for (int i = 0; i < 24; i++) {
-        in->mA8[i] = ai->m140[i];
+        in->mLocal[i + 1] = ai->m140[i];
     }
     for (int i = 0; i < 16; i++) {
-        in->m10C[i] = m9C[i];
+        in->mGlobal[i + 1] = m9C[i];
     }
     fn_800142C4(chara);
     fn_800142CC(ai->mD4);
@@ -886,10 +886,10 @@ int AIManager::fn_8001794C(CharaTask* chara) {
     if (out->mValid > 0) {
         ai->m00 = out->mState;
         for (int i = 0; i < 24; i++) {
-            ai->m140[i] = out->m18[i];
+            ai->m140[i] = out->mLocal[i + 1];
         }
         for (int i = 0; i < 16; i++) {
-            m9C[i] = out->m7C[i];
+            m9C[i] = out->mGlobal[i + 1];
         }
     }
     if (state != ai->m00) {
