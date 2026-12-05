@@ -36,7 +36,7 @@ struct MotionBankNode_unk {
     typedef MotionBank_unk Mapped;
     MotionBankNode_unk* mLeft;
     MotionBankNode_unk* mRight;
-    unsigned int mParent;
+    __msl_size_t mParent; // inferred: parent pointer, bit 0 = red (std::__tree_node_base)
     Value mValue; // 0x10
 };
 
@@ -62,7 +62,7 @@ struct MotionUseNode_unk {
     typedef MotionUse_unk Mapped;
     MotionUseNode_unk* mLeft;
     MotionUseNode_unk* mRight;
-    unsigned int mParent;
+    __msl_size_t mParent; // inferred: parent pointer, bit 0 = red (std::__tree_node_base)
     Value mValue; // 0x10
 };
 
@@ -428,7 +428,7 @@ Node* MotionTree_unk<Node>::InsertNode_unk(Node* parent, bool left, bool leftmos
     Node* node = holder.release();
     node->mRight = 0;
     node->mLeft = 0;
-    ::new (&node->mParent) unsigned int((unsigned int)parent);
+    ::new (&node->mParent) __msl_size_t((__msl_size_t)parent);
     if (left) {
         parent->mLeft = node;
     } else {

@@ -6,6 +6,7 @@
 // AI/AI_archer_attack01, called from game/TownTask, atn/AudioDevice, atn/ptr_string_base_char_0).
 // Member names other than balance_insert are inferred.
 #include <memory>
+#include "std/msl_size.h"
 
 namespace std {
 
@@ -13,13 +14,13 @@ template <class Alloc>
 struct __tree_node_base {
     __tree_node_base* left_;
     __tree_node_base* right_;
-    unsigned long parent_; // inferred: parent pointer, bit 0 = red
+    __msl_size_t parent_; // inferred: parent pointer, bit 0 = red (a word as wide as a pointer)
 
     __tree_node_base* parent() const { return (__tree_node_base*)(parent_ & ~1); }
     bool is_red() const { return (parent_ & 1) == 1; }
     void set_red() { parent_ |= 1; }
     void set_black() { parent_ &= ~1; }
-    void set_parent(__tree_node_base* p) { parent_ = (unsigned long)p | (parent_ & 1); }
+    void set_parent(__tree_node_base* p) { parent_ = (__msl_size_t)p | (parent_ & 1); }
 };
 
 typedef __tree_node_base<allocator<void*> > __tree_node_base_void; // inferred: shorthand
