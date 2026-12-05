@@ -35,8 +35,13 @@ extern double lbl_8072FF68;
 extern unsigned char lbl_807C6B78[];
 struct AIScriptMap_unk;
 extern AIScriptMap_unk lbl_807C6B84; // inferred: the script map (see AIScriptMap_unk)
-extern bool lbl_8087D6F0;
-extern bool lbl_8087D6F1;
+// inferred: the two flags of the result of the script map insert (.sdata of this unit: true, then false kept in
+// .sdata with explicit_zero_data)
+bool lbl_8087D6F0 = true;
+#pragma push
+#pragma explicit_zero_data on
+bool lbl_8087D6F1 = false;
+#pragma pop
 void __register_global_object(void* object, void (*destructor)(void*, int), void* dso);
 int fn_80018078(void* routes, CharaTask* chara);
 int fn_80018BAC(void* routes, CharaTask* chara);
