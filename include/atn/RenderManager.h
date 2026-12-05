@@ -74,7 +74,7 @@ public:
     void fn_800C0590(int clear, int format);
     void fn_800C06B0(const FogSettings* fog);     // inferred: sets the fog
     void fn_800C08B0();                           // inferred: resets the fog
-    Matrix3x4 fn_800C0900(int mode, int a, int b, int c); // inferred: texture matrix (0x7A0..0x860)
+    Matrix3x4 fn_800C0900(int mode, int a, int b, const Sphere* bounds); // inferred: texture matrix (0x7A0..0x860)
     int fn_800C0A50(const AABB_unk* box);         // inferred: occlusion test (layer 0)
     Texture_unk* fn_800C0A8C();                   // inferred: texture of layer 4 (reflection)
     Texture_unk* fn_800C0A98();                   // inferred: texture of layer 5

@@ -66,7 +66,7 @@ extern "C" void GXSetFog(int type, float start, float end, float nearZ, float fa
 extern "C" void GXGetViewportv(float viewport[6]);
 extern "C" void GXProject(float x, float y, float z, const float matrix[3][4], const float projection[7],
                             const float viewport[6], float* screenX, float* screenY, float* screenZ);
-extern "C" void fn_800D5F68(Mtx out, int mode, int a, int b, int c);
+extern "C" void fn_800D5F68(Mtx out, int mode, int a, int b, const atn::Sphere* bounds); // inferred: as atn/TextureDraw_unk.cpp
 extern "C" void fn_8009DE60(void* batch, float bias);
 extern "C" void fn_8007A4CC__13LightList_unkFv(void* lights);
 extern "C" void LCEnable();
@@ -1002,7 +1002,7 @@ void atn::RenderManager::fn_800C08B0() {
     }
 }
 
-atn::Matrix3x4 atn::RenderManager::fn_800C0900(int mode, int a, int b, int c) {
+atn::Matrix3x4 atn::RenderManager::fn_800C0900(int mode, int a, int b, const atn::Sphere* bounds) {
     atn::Matrix3x4 out;
     switch (mode) {
     case 1:
@@ -1018,7 +1018,7 @@ atn::Matrix3x4 atn::RenderManager::fn_800C0900(int mode, int a, int b, int c) {
         if (a <= 0) {
             out = m7A0[3];
         } else {
-            fn_800D5F68(out.m, 4, a, b, c);
+            fn_800D5F68(out.m, 4, a, b, bounds);
         }
         break;
     default:
