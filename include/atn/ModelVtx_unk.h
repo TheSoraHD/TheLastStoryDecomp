@@ -23,7 +23,9 @@ struct LoadVtxAttr_unk {
 };
 // inferred: chunk 'sdsc': vertex description
 struct LoadVtxDesc_unk {
-    unsigned char m00[0x18];
+    unsigned char m00[0x10];
+    unsigned int m10; // inferred: attribute mask
+    int m14;          // inferred: vertex size (an array is m14 times the vertices of its stream)
     int mCount;              // 0x18
     LoadVtxAttr_unk* mAttrs; // 0x1C
 };
@@ -31,7 +33,7 @@ struct LoadVtxDesc_unk {
 struct LoadVtxStream_unk {
     unsigned char m00[0x14];
     LoadVtxDesc_unk* mDesc; // 0x14
-    unsigned char m18[0x1C - 0x18];
+    int m18;                // 0x18: inferred: number of vertices
     void* mData; // 0x1C
 };
 
