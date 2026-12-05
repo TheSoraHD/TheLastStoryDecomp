@@ -60,7 +60,6 @@ extern "C" inline atn::Matrix3x4 fn_800109E0(const atn::Vector3& rot) {
 }
 
 
-// NONMATCHING (__sinit): 99.94% - only .sdata2 order.
 // inferred: far away position and the 24 orientations of the room (x, y, z rotations)
 static atn::Vector3 sFar(5000.0f, 5000.0f, 5000.0f);
 static atn::Vector3 sRots[24] = {
@@ -274,7 +273,8 @@ void RotaryRoom::Start() {
 }
 
 void RotaryRoom::vf10() {
-    fn_80424FB4(0.5f * (1.0f - (float)cos(3.1415927f * ((float)mFrame / (float)mFrames))));
+    float t = 1.0f - (float)cos(3.1415927f * ((float)mFrame / (float)mFrames));
+    fn_80424FB4(0.5f * t);
     UpdateColli_unk();
     fn_80425498();
     if (mFrame < mFrames) {
