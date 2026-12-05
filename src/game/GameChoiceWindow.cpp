@@ -26,7 +26,6 @@ namespace atn {
 class Font_unk;
 }
 extern "C" atn::Font_unk* lbl_8087EEC8;                                // inferred: font
-extern "C" const wchar_t lbl_8077A0A8[];                      // inferred: separators of the message CSV
 extern "C" CharaIdEntry_unk* fn_8020924C(int id);      // inferred: character table entry
 
 // inferred: layouts of the message windows (names invented)
