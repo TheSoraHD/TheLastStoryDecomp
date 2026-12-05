@@ -64,7 +64,7 @@ extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button
 extern "C" GameUI* lbl_8087F490;
 extern "C" GameTask* lbl_8087F430;
 extern "C" void fn_8003EA3C(DamageResult_unk* result, HitInfo_unk* data, CharaTask* attacker, CharaTask* owner,
-                            unsigned int flags, const void* param, int arg, int arg2); // inferred: computes the damage
+                            unsigned int flags, const void* param, const atn::Vector3* pos, const atn::Vector3* rot); // inferred: computes the damage
 struct HitParam_unk;
 extern "C" HitParam_unk lbl_807C6B90;
 // inferred: hint of the HUD (GameUI::m764) built as a temporary (as in game/Em209SmallGolem.cpp)

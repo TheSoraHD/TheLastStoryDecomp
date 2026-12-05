@@ -60,7 +60,7 @@ extern "C" ColliManager_unk* lbl_8087EE98;
 #include "game/HitParam_unk.h"
 extern "C" HitParam_unk lbl_807C6B90; // inferred: default parameters
 extern "C" void fn_8003EA3C(DamageResult_unk* result, HitInfo_unk* data, CharaTask* attacker, CharaTask* owner,
-                            unsigned int flags, const HitParam_unk* param, int arg, int arg2);
+                            unsigned int flags, const HitParam_unk* param, const atn::Vector3* pos, const atn::Vector3* rot);
 // inferred: item manager (Inventory::instance_)
 extern "C" int fn_80219558(int id); // inferred: party member kind of a character id
 

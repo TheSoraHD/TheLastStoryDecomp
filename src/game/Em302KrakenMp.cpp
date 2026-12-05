@@ -98,7 +98,7 @@ struct KrakenMpDamage_unk {
     unsigned int m1C_0 : 28;
 };
 extern "C" void fn_8003EA3C(KrakenMpDamage_unk* result, HitInfo_unk* data, CharaTask* attacker, CharaTask* owner,
-                            unsigned int flags, const HitParam_unk* param, int arg, int arg2);
+                            unsigned int flags, const HitParam_unk* param, const atn::Vector3* pos, const atn::Vector3* rot);
 
 // inferred: commands of "act_command" ({name, id}, terminated by a negative id; names invented)
 struct KrakenMpCommandName_unk {

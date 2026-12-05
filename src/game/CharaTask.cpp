@@ -6830,7 +6830,7 @@ void CharaTask::vf3C(HitMsg_unk* hit, int) {
 #include "game/HitParam_unk.h"
 extern "C" HitParam_unk lbl_807C6B90; // inferred: default parameters
 extern "C" void fn_8003EA3C(int* result, HitInfo_unk* data, CharaTask* attacker, CharaTask* owner, unsigned int flags,
-                            const HitParam_unk* param, int arg, int arg2); // inferred: computes the damage
+                            const HitParam_unk* param, const atn::Vector3* pos, const atn::Vector3* rot); // inferred: computes the damage
 extern "C" int fn_80041A28(int arg, CharaTask* chara, CharaTask* attacker);
 
 void CharaTask::fn_80151448(HitMsg_unk* msg) {

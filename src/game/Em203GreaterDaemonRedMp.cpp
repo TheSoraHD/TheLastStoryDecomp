@@ -800,7 +800,7 @@ struct RedMpDamage_unk {
     unsigned int mFlags27_0 : 28;
 };
 extern "C" void fn_8003EA3C(RedMpDamage_unk* result, HitInfo_unk* data, CharaTask* attacker, CharaTask* owner,
-                            unsigned int flags, const void* param, int arg, int arg2); // inferred: computes the damage
+                            unsigned int flags, const void* param, const atn::Vector3* pos, const atn::Vector3* rot); // inferred: computes the damage
 extern "C" char lbl_807C6B90[0x18]; // inferred: work area of the damage computation
 
 // NONMATCHING: 98.38% - stack slots of the direction and its temporary; m15F8 kept in r3 by the original

@@ -628,7 +628,7 @@ inline void TashaPlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
 extern "C" void fn_802657FC(CharaTask* chara, int state);
 // inferred: parameters and result of fn_8003EA3C (as in game/Em002Skelton.cpp)
 extern "C" void fn_8003EA3C(TashaDamage_unk* result, HitInfo_unk* data, CharaTask* attacker, CharaTask* owner,
-                            unsigned int flags, const void* param, int arg, int arg2); // inferred: computes the damage
+                            unsigned int flags, const void* param, const atn::Vector3* pos, const atn::Vector3* rot); // inferred: computes the damage
 
 void EnemyTasha::vf100(int state) {
     // inferred: m14BC-m14D0 of SpecialEnemyBase reset as one block (weak copy 0x80357ED8)
