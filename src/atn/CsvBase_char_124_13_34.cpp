@@ -22,7 +22,7 @@ static const char sFileNameStr[] = "/boot/battle_eff_se_table.csv";
 static const char* const sFileName = sFileNameStr; // inferred: .rodata array + .sdata2 pointer
 
 // inferred: " \t", field separators of the pipe CSV (.sdata of this unit; declared in atn/Csv.h)
-char lbl_8087DB20[3] = " \t";
+extern "C" char lbl_8087DB20[3] = " \t";
 
 extern "C" {
 BattleEfpData_unk* lbl_8087F180;
