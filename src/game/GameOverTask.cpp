@@ -139,7 +139,10 @@ public:
     atn::FadeColor* mFade;      // 0x28C
     unsigned char m290[0x298 - 0x290]; // inferred: the object is 0x298 bytes
 };
-extern "C" GameOverTask* lbl_8087F440;
+// inferred: the instance (.sbss of this unit)
+extern "C" {
+GameOverTask* lbl_8087F440;
+}
 
 // inferred: creates the instance
 extern "C" GameOverTask* fn_80376B68(atn::Task* parent, int mode) {
