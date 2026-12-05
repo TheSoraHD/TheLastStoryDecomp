@@ -23,7 +23,7 @@ extern "C" GameTask* lbl_8087F430; // inferred: field object
 extern "C" int fn_80450B84(int table, int arg1, int arg2);
 struct ItemParamEntry_unk; // db/ItemParam_unk.h
 extern "C" ItemParamEntry_unk* fn_80211480(int id); // inferred: item data
-extern "C" int fn_80206B9C(int id);
+extern "C" bool fn_80206B9C(int id);
 
 // inferred: sound of the opening
 static const char* const sOpenSound = "SE_DGCOM_006";

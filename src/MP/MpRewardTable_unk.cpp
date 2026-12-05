@@ -118,7 +118,7 @@ struct MpRewardPair_unk {
 };
 
 extern "C" int fn_80506C10(atn::FixedArray_unk<int, 16>* out, MpRewardPair_unk* pairs);
-extern "C" int fn_80206B9C(int id); // inferred: the item is a weapon (its upgrades follow its code)
+extern "C" bool fn_80206B9C(int id); // inferred: the item is a weapon (its upgrades follow its code)
 
 #include "MP/Manager2.h"
 extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
