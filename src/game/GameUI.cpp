@@ -1437,8 +1437,9 @@ extern "C" int fn_80267B28(CharaTask* chara);               // inferred: returns
 // inferred: control of the leader (chara + 0xF80; the aim of the bow is chr::ControlWallUp)
 extern "C" chr::ControlBase* fn_80318F90(CharaTask* chara);
 extern "C" float fn_800F8524(const float* a, const float* b, float t); // inferred: lerp of two floats
-extern "C" float lbl_8087DEE8;
-extern "C" float lbl_8087DEEC;
+// inferred: ends of the lerp of the aim step (fn_800F8524; .sdata of this unit, values of the original)
+extern "C" float lbl_8087DEE8 = -0.25f;
+extern "C" float lbl_8087DEEC = -1.0f;
 extern "C" float fn_802A7964(float rad);  // inferred: to degrees
 extern "C" float fn_802A7910(float deg);  // inferred: wraps an angle
 extern "C" BattleTask* lbl_8087F048;

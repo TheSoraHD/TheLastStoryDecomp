@@ -270,9 +270,12 @@ void TownTask::fn_805B7B24() {
     } while (csv.fn_8005BBF8() != 0);
 }
 
-// inferred: lower bounds of the block coordinates (globals of another file)
-extern "C" int lbl_8087E6F8;
-extern "C" int lbl_8087E6FC;
+// inferred: lower bounds of the block coordinates (.sdata of this unit: zeros kept in .sdata with explicit_zero_data)
+#pragma push
+#pragma explicit_zero_data on
+extern "C" int lbl_8087E6F8 = 0;
+extern "C" int lbl_8087E6FC = 0;
+#pragma pop
 
 // inferred: clamp evaluating the lower bound twice (macro; name invented)
 template <class T>

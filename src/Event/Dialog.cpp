@@ -65,7 +65,6 @@ struct DialogText_unk {
     float m3C;
     int m40;
 };
-extern "C" const wchar_t lbl_8087DBD8[2]; // inferred: one space (another unit's literal)
 
 // inferred: the field task (lbl_8087F430): map of its options and sub mode of its camera
 extern "C" GameTask* lbl_8087F430;
@@ -73,15 +72,20 @@ extern "C" GameTask* lbl_8087F430;
 #include "atn/PostFxManager.h"
 
 extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings (the dof at 0xD4, the color matrix at 0x324)
-// inferred: fog and bloom targets of the dialog (another unit's .sdata)
-extern "C" float lbl_8087DBB8;
-extern "C" float lbl_8087DBBC;
-extern "C" float lbl_8087DBC0;
-extern "C" float lbl_8087DBC4;
-extern "C" float lbl_8087DBC8;
-extern "C" float lbl_8087DBCC;
-extern "C" float lbl_8087DBD0;
-extern "C" float lbl_8087DBD4;
+// inferred: fog and bloom targets of the dialog (.sdata of this unit, values of the original; the zero stays in
+// .sdata with explicit_zero_data)
+extern "C" float lbl_8087DBB8 = 1.0f;
+extern "C" float lbl_8087DBBC = 500.0f;
+extern "C" float lbl_8087DBC0 = 30.0f;
+extern "C" float lbl_8087DBC4 = 10.0f;
+extern "C" float lbl_8087DBC8 = 0.8f;
+extern "C" float lbl_8087DBCC = 0.8f;
+#pragma push
+#pragma explicit_zero_data on
+extern "C" float lbl_8087DBD0 = 0.0f;
+#pragma pop
+extern "C" float lbl_8087DBD4 = 0.3f;
+extern "C" wchar_t lbl_8087DBD8[2] = L"\x3000"; // inferred: one ideographic space
 
 // inferred: pad and font, as declared by the menus of MP/D2AMpMenu_unk.h
 struct Pad_unk;

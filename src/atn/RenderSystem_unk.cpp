@@ -32,9 +32,13 @@ extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device
 extern "C" unsigned int GXGetTexBufferSize(unsigned short width, unsigned short height, unsigned int format,
                                              unsigned char mipmap, unsigned char maxLod);
 extern "C" void DCFlushRange(void* address, unsigned long size);
-extern "C" int lbl_8087D8F8;
-extern "C" int lbl_8087D8FC;
-extern "C" float lbl_8087D908;
+// inferred: .sdata of this unit, values of the original (the zero stays in .sdata with explicit_zero_data)
+#pragma push
+#pragma explicit_zero_data on
+extern "C" int lbl_8087D8F8 = 0;
+#pragma pop
+extern "C" int lbl_8087D8FC = 255;
+extern "C" float lbl_8087D908; // defined at the end of the file
 extern "C" float lbl_8087D90C;
 extern "C" float lbl_8087D81C;
 extern "C" atn::Scene* lbl_8087EFB8; // inferred: default scene
@@ -750,6 +754,7 @@ void Sort_unk(T* first, T* last, Compare comp) {
     }
 }
 
+
 // inferred: MSL __sort3 (median of three of std::sort)
 template <class T, class Compare>
 void Median3_unk(T* a, T* b, T* c, Compare& comp) {
@@ -1331,3 +1336,8 @@ atn::Scene* atn::RenderManager::fn_800C16B4() {
 }
 
 void atn::RenderManager::fn_800C16BC() {}
+
+// inferred: near plane and z of the 2D projection (.sdata of this unit; defined last, after the two sOffset of
+// the Sort_unk instances, which come first in the original)
+extern "C" float lbl_8087D908 = -16777215.0f;
+extern "C" float lbl_8087D90C = 1.0f;

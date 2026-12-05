@@ -41,12 +41,12 @@ extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, float 
 extern "C" GameTask* lbl_8087F430;
 
 
-// inferred: parameters of the text (debug menu "Library")
-extern "C" float lbl_8087E030; // FontW
-extern "C" float lbl_8087E034; // FontH
-extern "C" float lbl_8087E038; // FontWindowW
-extern "C" int lbl_8087E03C;   // LineNum
-extern "C" float lbl_8087E040; // LineSpace
+// inferred: parameters of the text (debug menu "Library"; .sdata of this unit, values of the original)
+extern "C" float lbl_8087E030 = 14.0f; // FontW
+extern "C" float lbl_8087E034 = 12.0f; // FontH
+extern "C" float lbl_8087E038 = 215.0f; // FontWindowW
+extern "C" int lbl_8087E03C = 19;   // LineNum
+extern "C" float lbl_8087E040 = 2.0f; // LineSpace
 extern "C" void fn_800874C8(void* group, const char* name, int* value, int arg3, int max, int step, void* func,
                             void* arg);
 extern "C" void fn_8008771C(void* group, const char* name, float* value, float min, float max, float step, void* func,

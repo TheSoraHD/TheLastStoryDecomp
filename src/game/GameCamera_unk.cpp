@@ -39,34 +39,37 @@ extern "C" GameTask* lbl_8087F430; // inferred: the field
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;     // inferred: collision manager
 
-// inferred: limits of the side offset of the ledge camera without blend (fn_8038378C; 0.0f)
-extern "C" float lbl_8087DCF0;
-extern "C" float lbl_8087DCF4;
-// inferred: height of the side camera during the control 11 (50.0f)
-extern "C" float lbl_8087DCF8;
-// inferred: limits of the side offset of the ledge camera at the ends of the ledge (0.0f; .sdata of this
-// unit: a global float initialized to zero only stays in .sdata with explicit_zero_data)
-extern "C" float lbl_8087DCFC;
-extern "C" float lbl_8087DD00;
-// inferred: ends of the blends of the special motions of fn_8038F52C (.sdata of this unit: 0.0f, 0.0f, -6.0f,
-// -6.0f, 0.4f, 1.0f, 0.8f, 0.4f, 0.0f, 1.0f, 0.8f, 0.6f, 1.0f)
-extern "C" float lbl_8087DD04;
-extern "C" float lbl_8087DD08;
-extern "C" float lbl_8087DD0C;
-extern "C" float lbl_8087DD10;
-extern "C" float lbl_8087DD14;
-extern "C" float lbl_8087DD18;
-extern "C" float lbl_8087DD1C;
-extern "C" float lbl_8087DD20;
-extern "C" float lbl_8087DD24;
-extern "C" float lbl_8087DD28;
-extern "C" float lbl_8087DD2C;
-extern "C" float lbl_8087DD30;
-extern "C" float lbl_8087DD34;
+// .sdata of this unit (values of the original; the zeros need explicit_zero_data, approved 2026-11-19 for
+// any unit, so that they stay in .sdata and not in .sbss)
+#pragma push
+#pragma explicit_zero_data on
+extern "C" {
+// inferred: limits of the side offset of the ledge camera without blend (fn_8038378C)
+float lbl_8087DCF0 = 0.0f;
+float lbl_8087DCF4 = 0.0f;
+// inferred: height of the side camera during the control 11
+float lbl_8087DCF8 = 50.0f;
+// inferred: limits of the side offset of the ledge camera at the ends of the ledge
+float lbl_8087DCFC = 0.0f;
+float lbl_8087DD00 = 0.0f;
+// inferred: ends of the blends of the special motions of fn_8038F52C
+float lbl_8087DD04 = 0.0f;
+float lbl_8087DD08 = 0.0f;
+float lbl_8087DD0C = -6.0f;
+float lbl_8087DD10 = -6.0f;
+float lbl_8087DD14 = 0.4f;
+float lbl_8087DD18 = 1.0f;
+float lbl_8087DD1C = 0.8f;
+float lbl_8087DD20 = 0.4f;
+float lbl_8087DD24 = 0.0f;
+float lbl_8087DD28 = 1.0f;
+float lbl_8087DD2C = 0.8f;
+float lbl_8087DD30 = 0.6f;
+float lbl_8087DD34 = 1.0f;
+}
+#pragma pop
 class TownTask;
 extern "C" TownTask* lbl_8087FA20; // inferred: town task (game/TownTask.h)
-// .sdata of this unit: lbl_8087DCF0..lbl_8087DD00 are global floats (0.0f except lbl_8087DCF8); a zero
-// initializer goes to .sbss without explicit_zero_data, so they stay extern for now
 
 extern "C" double sin(double x);
 extern "C" double cos(double x);
