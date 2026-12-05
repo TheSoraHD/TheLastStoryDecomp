@@ -58,7 +58,7 @@ ChunkFile_unk::ChunkFile_unk(void* data, unsigned int magic)
         m1C = (char*)p + *p;
         unsigned int n = t[0];
         for (unsigned int i = 0; i < n; i++, e++) {
-            unsigned int* q = (unsigned int*)((char*)e + *e);
+            unsigned int* q = (unsigned int*)((char*)e + (int)*e);
             if (*q != 0) {
                 *q = (unsigned int)((char*)q + *q);
             }
@@ -81,8 +81,8 @@ ChunkFile_unk::ChunkFile_unk(void* data, unsigned int magic)
             unsigned int v = *e;
             __stwbrx(v, e, 0);
             unsigned int off = Swap32_unk(v);
-            unsigned int w = *(unsigned int*)((char*)e + off);
-            unsigned int* q = (unsigned int*)((char*)e + off);
+            unsigned int w = *(unsigned int*)((char*)e + (int)off);
+            unsigned int* q = (unsigned int*)((char*)e + (int)off);
             if (w != 0) {
                 *q = (unsigned int)q + Swap32_unk(w);
             }
