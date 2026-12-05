@@ -18,8 +18,12 @@ extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 #include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
 
-// inferred: limits of the wave blend factor
+// inferred: limits of the wave blend factor (.sdata; the zero needs explicit_zero_data, approved 2026-11-19 for the
+// units that need it to link)
+#pragma push
+#pragma explicit_zero_data on
 static float sBlendMin = 0.0f;
+#pragma pop
 static float sBlendMax = 1.0f;
 
 // inferred: copies a string unless it is the destination itself (name invented)
