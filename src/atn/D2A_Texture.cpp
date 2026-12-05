@@ -626,3 +626,8 @@ void atn::D2A_Layout_unk::fn_801FEF40(int frame) {
 // inferred: instantiated here: its "basic_string: out_of_range" goes before the other messages of basic_string in
 // the pool (the linker drops the copy), as in atn/FileList.cpp
 template std::string::basic_string(const std::string& str, std::string::size_type pos, std::string::size_type n);
+
+// inferred: degrees to radians, a global of .sdata2 (defined last: the uses above only see the declaration)
+extern "C" {
+extern const float lbl_80882CB4 = 0.017453292f;
+}
