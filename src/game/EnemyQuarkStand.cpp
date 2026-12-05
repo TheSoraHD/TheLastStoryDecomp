@@ -286,7 +286,7 @@ int EnemyQuarkStand::vf0C() {
                             break;
                         }
                         p->m1554[0] = fn_80219E6C(id);
-                        p = (EnemyQuarkStand*)((char*)p + 4);
+                        p = (EnemyQuarkStand*)((char*)p + sizeof(HitInfo_unk*)); // the size of an entry of m1554
                     }
                 }
             } while (csv.fn_8005BBF8());
