@@ -15,7 +15,10 @@ struct BattleCalcParam_unk {
     void fn_800E2A24();
     // inferred: inlined in the constructor of BattleTask (0x800F1430)
     BattleCalcParam_unk() : m64(0), m68(0), m6C(0), m70(0), m74(0), m78(-1) {
-        m80 &= 0x0FFFFFFF;
+        mFlag31 = 0;
+        mFlag30 = 0;
+        mFlag29 = 0;
+        mFlag28 = 0;
         m7C = -1;
         fn_800E2A24();
     }
@@ -45,7 +48,13 @@ struct BattleCalcParam_unk {
     int m74;
     int m78;
     int m7C;
-    unsigned int m80; // inferred: top 4 bits are a separate field
+    // inferred: m64..m80 are the DamageResult_unk of the hit (BattleTask passes (DamageResult_unk*)&m64): the same
+    // four flags as DamageResult_unk::mFlag31..mFlag28 at the top of the word
+    unsigned int mFlag31 : 1;
+    unsigned int mFlag30 : 1;
+    unsigned int mFlag29 : 1;
+    unsigned int mFlag28 : 1;
+    unsigned int mFlags27_0 : 28;
     int m84;
     int m88;
     int m8C;

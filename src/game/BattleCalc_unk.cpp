@@ -30,7 +30,10 @@ void BattleCalcParam_unk::fn_800E2A24() {
     this->m70 = 0;
     this->m74 = 0;
     this->m78 = -1;
-    this->m80 &= 0x0FFFFFFF;
+    this->mFlag31 = 0;
+    this->mFlag30 = 0;
+    this->mFlag29 = 0;
+    this->mFlag28 = 0;
     this->m7C = -1;
     this->m84 = 3;
     this->m88 = 2;
