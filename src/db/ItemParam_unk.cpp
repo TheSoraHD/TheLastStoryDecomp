@@ -281,20 +281,22 @@ bool ItemParamEntry_unk::fn_8021175C() {
 }
 
 // inferred: name of an upgraded item ("<name>+<level>") in the name buffer of a slot
-// NONMATCHING: 97.28% - register numbering (slot, entry and level)
 extern "C" const wchar_t* fn_80211770(int id, int slot) {
-    ItemParamEntry_unk* entry = fn_80211480(id % 1000000);
+    ItemParamEntry_unk* entry;
+    wchar_t* name;
+    int level;
+    entry = fn_80211480(id % 1000000);
     if (entry == 0) {
         return 0;
     }
-    int level = id / 1000000;
+    level = id / 1000000;
     if (slot < 0) {
         slot = 0x100;
     }
     if (sNames == 0) {
         sNames = new ((MemoryTag)1, "", "", 0) ItemName_unk[0x101];
     }
-    wchar_t* name = sNames[slot];
+    name = sNames[slot];
     wcscpy(name, entry->mName);
     int plus = 0;
     wchar_t* p = wcschr(name, L'+');

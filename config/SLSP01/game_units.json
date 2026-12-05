@@ -1286,7 +1286,7 @@
  {
   "name": "db/ItemParam_unk.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
  },
  {
   "name": "db/ItemRare_unk.cpp",
