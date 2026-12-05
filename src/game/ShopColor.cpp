@@ -339,12 +339,11 @@ int ShopColor::fn_80588004(ShopColorEntry_unk* entry) {
     return 0;
 }
 
-// NONMATCHING: 97.90% - register allocation only (the party, the pool and the address of uv are colored
-// in another order)
 void ShopColor::fn_805880F0() {
     Inventory* party = Inventory::instance_;
     mListBase->MeltTask();
-    SetPaneFloat_unk(&mListBase->mData.m10, "ofsOn", 1.0f);
+    atn::D2A_Layout_unk* layout = &mListBase->mData.m10;
+    SetPaneFloat_unk(layout, "ofsOn", 1.0f);
     fn_80584750(mListBase, mScroll.mTop, mColors.size(), 10);
     ShopPoint_unk pos;
     mContent->MeltTask();
