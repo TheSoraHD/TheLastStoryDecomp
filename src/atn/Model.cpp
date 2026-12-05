@@ -96,8 +96,7 @@ extern "C" void fn_800910D4(atn::Matrix3x4** out, const atn::Matrix3x4* mats, co
 #include "atn/MotionCmd_unk.h"
 #include "atn/DebugMessages_unk.h"
 
-namespace atn {
-
+// inferred: members of the global struct ModelJoint_unk, outside namespace atn (standard C++)
 inline atn::Vector3 ModelJoint_unk::GetScale_unk() const {
     return m34;
 }
@@ -109,6 +108,8 @@ inline atn::Vector3 ModelJoint_unk::GetRot_unk() const {
 inline atn::Vector3 ModelJoint_unk::GetTrans_unk() const {
     return m4C;
 }
+
+namespace atn {
 
 inline int RenderManager::GetPass_unk() const {
     return m2F8;
