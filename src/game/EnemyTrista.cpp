@@ -535,9 +535,9 @@ void EnemyTrista::fn_8035D294() {
             if (m14D8 == 0) {
                 field->mCamera.m834 = this;
                 GameCameraParam_unk param = field->mCamera.m51C;
-                param.m00 = 15.0f;
-                param.m04 = 0.7853982f;
                 param.m08 = -0.43633232f;
+                param.m04 = 0.7853982f;
+                param.m00 = 15.0f;
                 param.m10 = 8.0f;
                 SetCameraMode_unk(field->mCamera.m46C, 4, param);
                 atn::Vector3 look = mPos;
