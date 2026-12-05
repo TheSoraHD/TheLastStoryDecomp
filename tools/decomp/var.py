@@ -3,7 +3,8 @@
 # variants-file: blocks "old\n===\nnew\n%%%" ; each block is ONE variant (may contain several old/new pairs
 # separated by lines "+++"). Every variant starts from src/<unit>.cpp.bak (created from the .cpp if missing),
 # builds only the unit (ninja -j1) and prints the match percent of <symbol>. The .cpp is restored from .bak at the end
-# unless --keep N (keep variant N, 1-based).
+# unless --keep N (keep variant N, 1-based). --norm also prints normpct.py (the @N labels and branch targets
+# normalised: a variant that renumbers the pool keeps its value).
 import sys,subprocess,os,shutil
 u,sym,vf=sys.argv[1:4]; keep=int(sys.argv[sys.argv.index('--keep')+1]) if '--keep' in sys.argv else 0
 src=sys.argv[sys.argv.index('--file')+1] if '--file' in sys.argv else 'src/%s.cpp'%u; bak=src+'.bak'
@@ -21,7 +22,11 @@ def build(text):
     open(src,'w',encoding='latin-1').write(text)
     r=subprocess.run(['ninja','-j1','build/SLSP01/src/%s.o'%u],capture_output=True,text=True)
     return r.returncode==0, r.stdout[-400:]
-ok,_=build(base); print('base', pct() if ok else 'BUILD FAIL')
+def npct():
+    if '--norm' not in sys.argv: return ''
+    r=subprocess.run(['python3','tools/decomp/normpct.py',u,sym],capture_output=True,text=True).stdout.split()
+    return ' norm %s'%(r[0] if r else '?')
+ok,_=build(base); print('base', pct() if ok else 'BUILD FAIL', npct() if ok else '')
 for i,b in enumerate(blocks,1):
     t=base; bad=None
     for pair in b.split('\n+++\n'):
@@ -29,7 +34,7 @@ for i,b in enumerate(blocks,1):
         if t.count(old)!=1: bad='old x%d'%t.count(old); break
         t=t.replace(old,new)
     if bad: print(i,bad); continue
-    ok,out=build(t); print(i, pct() if ok else 'BUILD FAIL '+out.strip().split('\n')[-1][:150])
+    ok,out=build(t); print(i, pct() if ok else 'BUILD FAIL '+out.strip().split('\n')[-1][:150], npct() if ok else '')
 final=base
 if keep:
     t=base

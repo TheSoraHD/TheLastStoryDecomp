@@ -1,0 +1,243 @@
+diff --git a/include/atn/LoadManager.h b/include/atn/LoadManager.h
+index 85c81d8..2f800dc 100644
+--- a/include/atn/LoadManager.h
++++ b/include/atn/LoadManager.h
+@@ -154,18 +154,7 @@ public:
+     // the result goes out through a reference so that it is written straight into the caller's
+     // variable (r30) instead of coming back in r3.
+     template <class T>
+-    void Find_unk(T*& out, unsigned int hash) {
+-        std::list<LoadCore*>::iterator it =
+-            __find_if_unk(mList.begin(), mList.end(), __HashIs_unk(hash));
+-        if (it != mList.end()) {
+-            LoadCore* core = *it;
+-            if (core->m05 == 0) {
+-                out = (T*)core;
+-                return;
+-            }
+-        }
+-        out = (T*)fn_8046F834(&m48, hash);
+-    }
++    void Find_unk(T*& out, unsigned int hash); // atn/LoaderFind_unk.h
+ 
+     // inferred: returns the resource for `path`, creating it if needed. A template instantiated by
+     // each atn::LH_* file (weak copies: LoadColliTree 0x80472DCC, LoadMotion 0x804766B0).
+diff --git a/include/atn/LoaderFind_unk.h b/include/atn/LoaderFind_unk.h
+new file mode 100644
+index 0000000..1871da9
+--- /dev/null
++++ b/include/atn/LoaderFind_unk.h
+@@ -0,0 +1,50 @@
++#ifndef ATN_LOADERFIND_UNK_H
++#define ATN_LOADERFIND_UNK_H
++
++#include "atn/LoadManager.h"
++
++namespace atn {
++
++// inferred: comparison of two list iterators taking them by value (name invented)
++template <class It>
++inline bool __it_ne_unk(It a, It b) {
++    return a.mNode != b.mNode;
++}
++
++// inferred: lookup loop of Loader::Find_unk: the end and the predicate tested at the top, the increment as
++// the body, entered at the test (DECISION: goto; enlazar4-20261205). A header of its own so that its names
++// do not take @N labels in every unit that includes atn/LoadManager.h. Name invented.
++template <class It, class Pred>
++inline It __find_if2_unk(It first, It last, Pred pred) {
++    goto test;
++    for (;;) {
++        ++first;
++    test:
++        if (!__it_ne_unk(first, last)) {
++            break;
++        }
++        if (pred(*first)) {
++            break;
++        }
++    }
++    return first;
++}
++
++// inferred: lookup of a resource by path hash. The early return gives the bne+b of 0x80472E5C; the result
++// goes out through a reference so that it is written straight into the caller's variable (r30).
++template <class T>
++void Loader::Find_unk(T*& out, unsigned int hash) {
++    std::list<LoadCore*>::iterator it = __find_if2_unk(mList.begin(), mList.end(), __HashIs_unk(hash));
++    if (it != mList.end()) {
++        LoadCore* core = *it;
++        if (core->m05 == 0) {
++            out = (T*)core;
++            return;
++        }
++    }
++    out = (T*)fn_8046F834(&m48, hash);
++}
++
++} // namespace atn
++
++#endif
+diff --git a/src/atn/LH_Binary.cpp b/src/atn/LH_Binary.cpp
+index 394b5f2..63a0a49 100644
+--- a/src/atn/LH_Binary.cpp
++++ b/src/atn/LH_Binary.cpp
+@@ -1,5 +1,6 @@
+ #include "atn/LH_Binary.h"
+ #include "atn/LoadManager.h"
++#include "atn/LoaderFind_unk.h"
+ #include "atn/Loader_unk.h"
+ #include "atn/SceneTrack_unk.h"
+ 
+diff --git a/src/atn/LH_ColliObject.cpp b/src/atn/LH_ColliObject.cpp
+index 5c5348b..4c3e6a9 100644
+--- a/src/atn/LH_ColliObject.cpp
++++ b/src/atn/LH_ColliObject.cpp
+@@ -1,6 +1,7 @@
+ #include "atn/LH_ColliObject.h"
+ #include "atn/ColliBase.h"
+ #include "atn/LoadManager.h"
++#include "atn/LoaderFind_unk.h"
+ #include "math/Vec.h"
+ 
+ extern "C" atn::Matrix3x4 lbl_807C7060; // inferred: identity matrix
+diff --git a/src/atn/LH_ColliTree.cpp b/src/atn/LH_ColliTree.cpp
+index f12b74d..93ccc14 100644
+--- a/src/atn/LH_ColliTree.cpp
++++ b/src/atn/LH_ColliTree.cpp
+@@ -1,5 +1,6 @@
+ #include "atn/LH_ColliTree.h"
+ #include "atn/LoadManager.h"
++#include "atn/LoaderFind_unk.h"
+ 
+ // inferred: object built from the loaded data (constructor 0x8043FA08, destructor 0x8043FE90)
+ struct ColliTreeData_unk {
+diff --git a/src/atn/LH_Effect.cpp b/src/atn/LH_Effect.cpp
+index 5fb420d..e3d7ef8 100644
+--- a/src/atn/LH_Effect.cpp
++++ b/src/atn/LH_Effect.cpp
+@@ -1,6 +1,7 @@
+ #include "atn/LH_Effect.h"
+ #include "atn/EffectFileEntry_unk.h"
+ #include "atn/LoadManager.h"
++#include "atn/LoaderFind_unk.h"
+ #include "atn/Texture_unk.h"
+ #include "atn/EffectTexturePair_unk.h"
+ #include "atn/Model_unk.h"
+diff --git a/src/atn/LH_Efp.cpp b/src/atn/LH_Efp.cpp
+index 40e003d..c87cc97 100644
+--- a/src/atn/LH_Efp.cpp
++++ b/src/atn/LH_Efp.cpp
+@@ -1,6 +1,7 @@
+ #include "atn/LH_Efp.h"
+ #include "atn/Array_unk.h"
+ #include "atn/LoadManager.h"
++#include "atn/LoaderFind_unk.h"
+ 
+ // inferred: element of the effect data array (destructor 0x80243758, used by delete[])
+ struct EfpElem_unk {
+diff --git a/src/atn/LH_Material.cpp b/src/atn/LH_Material.cpp
+index 5259918..a6ddec2 100644
+--- a/src/atn/LH_Material.cpp
++++ b/src/atn/LH_Material.cpp
+@@ -1,5 +1,6 @@
+ #include "atn/LH_Material.h"
+ #include "atn/LoadManager.h"
++#include "atn/LoaderFind_unk.h"
+ #include "atn/Material_unk.h"
+ #include "std/vector.h"
+ 
+diff --git a/src/atn/LH_Model.cpp b/src/atn/LH_Model.cpp
+index b53294b..e95fc52 100644
+--- a/src/atn/LH_Model.cpp
++++ b/src/atn/LH_Model.cpp
+@@ -2,6 +2,7 @@
+ #include "atn/ModelPose_unk.h"
+ #include "atn/Array_unk.h"
+ #include "atn/LoadManager.h"
++#include "atn/LoaderFind_unk.h"
+ #include "atn/Loader_unk.h"
+ #include "math/Vec.h"
+ 
+diff --git a/src/atn/LH_Motion.cpp b/src/atn/LH_Motion.cpp
+index bf5d303..5bfeee6 100644
+--- a/src/atn/LH_Motion.cpp
++++ b/src/atn/LH_Motion.cpp
+@@ -3,6 +3,7 @@
+ #include "std/string.h"
+ #include "atn/Loader_unk.h"
+ #include "atn/LoadManager.h"
++#include "atn/LoaderFind_unk.h"
+ #include "atn/LoadMotion.h"
+ 
+ extern "C" int fn_800DC500(const char* name, unsigned long len); // inferred: name to id
+diff --git a/src/atn/LH_MotionCommandData.cpp b/src/atn/LH_MotionCommandData.cpp
+index 47e1e5d..41e6cf9 100644
+--- a/src/atn/LH_MotionCommandData.cpp
++++ b/src/atn/LH_MotionCommandData.cpp
+@@ -1,6 +1,7 @@
+ #include "atn/LH_MotionCommandData.h"
+ #include "atn/Array_unk.h"
+ #include "atn/LoadManager.h"
++#include "atn/LoaderFind_unk.h"
+ #include "atn/EfpHandle_unk.h"
+ #include "atn/static_string.h"
+ #include "game/MotionCmdData_unk.h"
+diff --git a/src/atn/LH_MotionSet.cpp b/src/atn/LH_MotionSet.cpp
+index 28048eb..0a94a9c 100644
+--- a/src/atn/LH_MotionSet.cpp
++++ b/src/atn/LH_MotionSet.cpp
+@@ -2,6 +2,7 @@
+ #include "atn/Array_unk.h"
+ #include "atn/MotionSlot_unk.h"
+ #include "atn/LoadManager.h"
++#include "atn/LoaderFind_unk.h"
+ #include "atn/Csv.h"
+ #include "gmk/SeTable.h"
+ #include "std/vector.h"
+diff --git a/src/atn/LH_Motion_cont.cpp b/src/atn/LH_Motion_cont.cpp
+index 2ba9ece..2d0a054 100644
+--- a/src/atn/LH_Motion_cont.cpp
++++ b/src/atn/LH_Motion_cont.cpp
+@@ -4,6 +4,7 @@
+ // The string pool of the file (0x80755F68, std::string error messages + the "" of `new`) stays here.
+ #include "atn/LH_Motion.h"
+ #include "atn/LoadManager.h"
++#include "atn/LoaderFind_unk.h"
+ #include "atn/LoadMotion.h"
+ 
+ namespace atn {
+diff --git a/src/atn/LH_Scene.cpp b/src/atn/LH_Scene.cpp
+index 94a3a8b..2f7f942 100644
+--- a/src/atn/LH_Scene.cpp
++++ b/src/atn/LH_Scene.cpp
+@@ -2,6 +2,7 @@
+ #include "atn/Light_unk.h"
+ #include "atn/Array_unk.h"
+ #include "atn/LoadManager.h"
++#include "atn/LoaderFind_unk.h"
+ #include "atn/Loader_unk.h"
+ #include "math/Vec.h"
+ #include "atn/Camera_unk.h"
+diff --git a/src/atn/LH_Texture.cpp b/src/atn/LH_Texture.cpp
+index 4c53d7a..5fdf91d 100644
+--- a/src/atn/LH_Texture.cpp
++++ b/src/atn/LH_Texture.cpp
+@@ -1,5 +1,6 @@
+ #include "atn/LH_Texture.h"
+ #include "atn/LoadManager.h"
++#include "atn/LoaderFind_unk.h"
+ #include "atn/Loader_unk.h"
+ 
+ extern "C" void DCFlushRange(void* addr, unsigned long size);
+diff --git a/src/atn/LH_Xsca.cpp b/src/atn/LH_Xsca.cpp
+index 03724fc..2c8638c 100644
+--- a/src/atn/LH_Xsca.cpp
++++ b/src/atn/LH_Xsca.cpp
+@@ -1,5 +1,6 @@
+ #include "atn/LH_Xsca.h"
+ #include "atn/LoadManager.h"
++#include "atn/LoaderFind_unk.h"
+ 
+ #include "atn/Xsca_unk.h" // inferred: object built from the loaded data (constructor 0x805BDD1C, destructor 0x805BDD74)
+ 

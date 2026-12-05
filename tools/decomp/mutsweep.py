@@ -38,7 +38,7 @@ only = opt("--only", None)
 plateau = opt("--plateau", 0, int)
 difff = opt("--diff", None)
 listonly = "--list" in args
-args = [a for a in args if a not in ("--keep", "--list")]
+args = [a for a in args if a not in ("--keep", "--list", "--norm")]
 unit, sym, fname = args[:3]
 src = "src/%s.cpp" % unit
 orig = open(src, encoding="latin-1").read()
@@ -55,6 +55,22 @@ def pct(text):
         d = json.loads(o)
     except Exception:
         return -1
+    if "--norm" in sys.argv:
+        # (enlazar4-20261205) instructions equal after normalising the @N labels and the branch targets:
+        # a variant that only renumbers the pool is not penalised (pd re-pairs the labels afterwards)
+        import re as _re
+        def _ins(side):
+            for x in d.get(side, {}).get("symbols", []):
+                if x.get("name") == sym:
+                    return [i.get("instruction", {}).get("formatted", "") if i.get("instruction") else None
+                            for i in x.get("instructions", [])]
+            return []
+        def _n(t):
+            t = _re.sub(r"@\d+", "@N", t or "")
+            return _re.sub(r"^(b|beq|bne|blt|bgt|ble|bge|bdnz|bdz)(\+|-)? 0x[0-9a-f]+$", r"\1 X", t)
+        O = _ins("left"); M = _ins("right")
+        n = max(len(O), len(M)) or 1
+        return 100.0 * sum(1 for a, b in zip(O, M) if a is not None and b is not None and _n(a) == _n(b)) / n
     for s in d.get("left", {}).get("symbols", []):
         if s.get("name") == sym:
             return s.get("match_percent") or 0
