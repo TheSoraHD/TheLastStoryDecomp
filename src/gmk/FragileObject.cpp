@@ -496,7 +496,7 @@ int FragileObject::vf40(GimmickMsg_unk* msg) {
     switch (type) {
     case 0:
     case 1:
-    case 8:
+    case 8: {
         m54 = type;
         if (mModelBefore.fn_80097D40(2) != 0) {
             mModelBefore.fn_80097C08(0, 2, 1, 1, 1, 1.0f, 0.1f);
@@ -535,6 +535,7 @@ int FragileObject::vf40(GimmickMsg_unk* msg) {
             m9C = 1;
         }
         break;
+    }
     case 2:
     case 3:
         m54 = type;

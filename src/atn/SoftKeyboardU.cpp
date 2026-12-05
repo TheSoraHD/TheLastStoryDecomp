@@ -251,12 +251,13 @@ void SoftKeyboard::vf10() {
     case 2:
         mKeyboard.vf0C();
         break;
-    case 3:
+    case 3: {
         float frame = m4C->mFrame;
         if (0.0f == frame) {
             m25AC = 0;
         }
         break;
+    }
     case 4:
         if (D2ACommonDialog::sInstance->m4C != 0 && D2ACommonDialog::sInstance->fn_804AC734() != 0) {
             m25AC = 2;

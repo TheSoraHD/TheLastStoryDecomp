@@ -5983,7 +5983,7 @@ void CharaTask::fn_8014DEE4(int index, int keep, int noMotion) {
                 }
             }
             break;
-        case 1:
+        case 1: {
             fn_8014C0B4(0, 0x0);
             fn_8014C0B4(1, 0x12);
             fn_8014C0B4(2, 0x18);
@@ -6015,6 +6015,7 @@ void CharaTask::fn_8014DEE4(int index, int keep, int noMotion) {
             fn_8014C0B4(23, 0x15E);
             fn_8014C0B4(24, 0x15F);
             break;
+        }
         case 2:
             fn_8014C0B4(0, 0x1);
             fn_8014C0B4(1, 0x13);
