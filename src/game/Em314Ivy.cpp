@@ -473,13 +473,14 @@ void Em314Ivy::vf108() {
         }
         break;
     }
-    case 8:
+    case 8: {
         mMotion.mTracks[0].m0C = -anim;
         float frame = mMotion.mTracks[0].m08;
         if (frame <= 0.0f) {
             mFlag31 = 1;
         }
         break;
+    }
     case 9:
         mMotion.mTracks[0].m0C = anim;
         if (vfF8() == 0 || m15A4 != 0 || m14E0 > m1504 * m1504) {
