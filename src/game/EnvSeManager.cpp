@@ -48,6 +48,9 @@ extern "C" LoadingEnvSe_unk* fn_80214F38(unsigned int se);
 extern "C" bool fn_80215018(LoadingEnvSe_unk* entry, char* buf);
 extern "C" bool fn_80215084(LoadingEnvSe_unk* entry, char* buf);
 
+// inferred: the singleton (.sbss of this file)
+EnvSeManager* lbl_8087F418;
+
 // inferred: field and its event flags (lbl_8087F430)
 extern "C" GameTask* lbl_8087F430;
 
@@ -103,7 +106,7 @@ EnvSeManager::EnvSeManager(atn::Task* parent)
 
 EnvSeManager::~EnvSeManager() {
     for (unsigned int i = 0; i < (unsigned int)mRecords.mSize; i++) {
-        fn_800CB5C8(&mRecords.mData[i].mSound, 0, 0);
+        fn_800CB5C8(&mRecords[i].mSound, 0, 0); // inferred: operator[] (its weak copy follows the destructor)
     }
     for (unsigned int i = 0; i < 2; i++) {
         mBgm[i].fn_8004B1EC(0);
