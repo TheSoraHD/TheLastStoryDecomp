@@ -1,7 +1,7 @@
 #include <revolution/cx/CXUncompression.h>
 
-// TLS keeps CXUncompressAny and the decoders it reaches; CXUncompressRL only survives
-// inlined into CXUncompressAny, the rest of the file is deadstripped.
+// TLS keeps CXUncompressAny and the decoders it reaches (CXUncompressRL right after
+// CXUncompressAny, reached by its tail call); the rest of the file is deadstripped.
 
 static inline u32 CXiConvertEndian_(u32 x) {
     return ((x & 0xFF000000) >> 24) | ((x & 0xFF0000) >> 8) | ((x & 0xFF00) << 8) | ((x & 0xFF) << 24);
@@ -17,9 +17,6 @@ static inline CXCompressionType CXGetCompressionType(const void* srcp) {
 
 void CXUncompressRL(const void* srcp, void* destp);
 
-// NONMATCHING: 84% - the original places the inlined CXUncompressRL after the tail calls
-// (beq to a "b" trampoline) and keeps a loop-alignment nop; tried switch/if forms,
-// break/return cases, RL defined before/after, inline/static inline.
 void CXUncompressAny(const void* srcp, void* destp) {
     switch (CXGetCompressionType(srcp)) {
     case CX_COMPRESSION_RL:

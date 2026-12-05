@@ -185,16 +185,10 @@ public:
 };
 
 // Defined out of the class: its literals are in the file string pool (0x80755C90).
-// NONMATCHING: 99.7% (LoadColliTree, 0x80472DCC) - same structure in all twelve copies. The saved
-// registers match since std::list::push_back takes its position as a const_iterator and `core` is a
-// T* (with LoadCore* it takes the lowest register). Left: in the lookup loop the original keeps the
-// list end in r0 and reuses r6 for the predicate (here end r7, predicate r6/r0), and it writes the
-// found resource straight into r30 while the return value of Find_unk goes through r3 here.
-// The bne+b of the lookup only comes with an inline return; written directly in Get_unk (goto or an
-// out parameter) the resource goes to r30 but the branch becomes a single beq.
-// Tried for the loop (2026-10-30): end() in the condition (right registers, rotated loop), a named
-// end before/after begin, end bound to a reference, find_if with last by reference or as a
-// non-trivial iterator, by-value predicate, for/while/break forms (&& with end() gives a bool).
+// The saved registers match since std::list::push_back takes its position as a const_iterator and
+// `core` is a T* (with LoadCore* it takes the lowest register). The lookup loop of Find_unk is in
+// atn/LoaderFind_unk.h (end of the list in r0, entered at the test). Still below 100 % in LH_Binary
+// (LoadCore), LH_Effect and LH_Motion_cont (other registers in those copies).
 template <class T>
 T* Loader::Get_unk(const char* path, int cached) {
     char fullPath[0x100];
