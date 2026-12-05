@@ -1,3 +1,30 @@
+diff --git a/config/SLSP01/libs_ref.json b/config/SLSP01/libs_ref.json
+index b08ddb2..646ea20 100644
+--- a/config/SLSP01/libs_ref.json
++++ b/config/SLSP01/libs_ref.json
+@@ -2248,7 +2248,7 @@
+    "-i libs/RVL_SDK/include/"
+   ],
+   "category": "sdk",
+-  "matching": false
++  "matching": true
+  },
+  {
+   "name": "RVL_SDK/src/revolution/wenc/wenc.c",
+diff --git a/config/SLSP01/symbols.txt b/config/SLSP01/symbols.txt
+index b921529..622b802 100644
+--- a/config/SLSP01/symbols.txt
++++ b/config/SLSP01/symbols.txt
+@@ -14618,7 +14618,8 @@ SCGetProductSN_unk = .text:0x80624FD0; // type:function size:0x68
+ SCGetProductGameRegion = .text:0x80625040; // type:function size:0x84
+ CXInitUncompContextLZ = .text:0x806250D0; // type:function size:0x34
+ CXReadUncompLZ = .text:0x80625110; // type:function size:0x3C0
+-CXUncompressAny = .text:0x806254D0; // type:function size:0x104
++CXUncompressAny = .text:0x806254D0; // type:function size:0x40
++CXUncompressRL = .text:0x80625510; // type:function size:0xC4
+ CXUncompressLZ = .text:0x806255E0; // type:function size:0x14C
+ CXUncompressHuffman = .text:0x80625730; // type:function size:0x160
+ CXUnfilterDiff = .text:0x80625890; // type:function size:0x80
 diff --git a/libs/RVL_SDK/src/revolution/cx/CXUncompression.c b/libs/RVL_SDK/src/revolution/cx/CXUncompression.c
 index 215664c..5d26bc1 100644
 --- a/libs/RVL_SDK/src/revolution/cx/CXUncompression.c
@@ -20,9 +47,3 @@ index 215664c..5d26bc1 100644
      const u8* pSrc = (const u8*)srcp;
      u8* pDst = (u8*)destp;
      u32 destCount = CXiConvertEndian_(*(const u32*)pSrc) >> 8;
---- a/config/SLSP01/symbols.txt
-+++ b/config/SLSP01/symbols.txt
-@@ (a mano) @@
--CXUncompressAny = .text:0x806254D0; // type:function size:0x104
-+CXUncompressAny = .text:0x806254D0; // type:function size:0x40
-+CXUncompressRL = .text:0x80625510; // type:function size:0xC4
