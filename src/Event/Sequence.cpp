@@ -90,6 +90,9 @@ inline void __vec_storage_unk<boost::shared_ptr<Event::Cut> >::__shrink_unk(unsi
 
 namespace Event {
 
+// inferred: explicit specialization defined at the end of the file (declared before its first use)
+template <>
+Actor* DataList_unk<Actor>::Add_unk(const char*, int);
 // inferred: declared inline in Event/Actor.h
 inline ActorPair_unk::ActorPair_unk() {}
 
