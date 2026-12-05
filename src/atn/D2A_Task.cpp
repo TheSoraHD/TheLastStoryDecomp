@@ -3,6 +3,7 @@
 #include "atn/D2A_Data.h"
 #include "atn/D2A_Task.h"
 #include "atn/D2A_MessageTable_unk.h"
+#include "atn/D2A_Message.h"
 #include "atn/D2A_TaskApi_unk.h"
 #include "atn/Vector4_unk.h"
 #include "atn/Memory.h"
@@ -270,7 +271,7 @@ void D2A_Task::fn_801F4D80(const char* name, const char* path) {
 void D2A_Task::fn_801F4DDC(const char* name, float arg) {
     D2A_Common* element = mData.fn_801EFA78(fn_800DC6B4(name));
     if (element != 0) {
-        *(float*)((unsigned char*)element + 0x130) = arg;
+        (static_cast<D2A_Message*>(element))->mLineSpace = arg;
     }
 }
 
