@@ -302,7 +302,10 @@ inline GmkChara* CreateChara_unk(atn::Task* parent, const std::string& path) {
 }
 
 // emitted here in the original (weak copy 0x8043E1F0 after the helpers of vf20)
+} // namespace gmk
+// inferred: explicit instantiation at namespace scope (standard C++), at the same place in the unit
 template void std::vector<gmk::PathChara_unk*>::push_back(gmk::PathChara_unk* const& x);
+namespace gmk {
 
 int CharaPathMove::vf40(GimmickMsg_unk* msg) {
     if (msg == 0) {
