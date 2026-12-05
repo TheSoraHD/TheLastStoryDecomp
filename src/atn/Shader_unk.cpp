@@ -180,7 +180,7 @@ ShaderTex_unk::ShaderTex_unk(void* model, atn::ShaderDesc_unk* desc) : mDesc(des
         int id = fn_8007B078(name);
         if (id == -1) {
             char buf[0x100];
-            sprintf(buf, "Shader '%s' has invalid texture '%s'\n", mDesc->m010, name);
+            sprintf(buf, "Shader '%s' has invalid texture '%s'\n", (const char*)mDesc->m010, name);
             buf[0xFF] = 0;
             lbl_8087EEB8->fn_800697D8(buf);
         }

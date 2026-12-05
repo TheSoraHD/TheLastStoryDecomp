@@ -1987,7 +1987,7 @@ void ModelBase::fn_80093158(ModelLod_unk* lod) {
         }
         if (lod->m10.mData[i] == -1) {
             char msg[0x100];
-            sprintf(msg, "LOD Node '%s' not found in model %s", joint->m10, mLods[0].mHandle.fn_80473F18());
+            sprintf(msg, "LOD Node '%s' not found in model %s", (const char*)joint->m10, mLods[0].mHandle.fn_80473F18());
             lbl_8087EEB8->fn_800697D8(msg);
         }
     }
