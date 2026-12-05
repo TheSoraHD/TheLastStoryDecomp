@@ -42,7 +42,13 @@ extern "C" void fn_80232B7C(const void* owner, int group);
 extern "C" void fn_800CB688(atn::SoundRef* sound, int arg, float pitch); // inferred: sets the pitch
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: 2D sound
 extern "C" void fn_800CB518(atn::SoundRef* sound, int frames); // inferred: fades the sound in
-extern "C" const char* lbl_80754260[4]; // inferred: sound effects of the wind
+extern "C" {
+// inferred: names of the sound effects of the wind (.rodata of this unit)
+extern const char lbl_80754230[] = "SE_UICOM_011";
+extern const char lbl_80754240[] = "SE_UICOM_008";
+extern const char lbl_80754250[] = "SE_TWGIM_022";
+extern const char* const lbl_80754260[4] = {lbl_80754230, lbl_80754240, lbl_80754250, 0};
+}
 struct WindySphere_unk {
     atn::Vector3 mCenter;
     float mRadius;
