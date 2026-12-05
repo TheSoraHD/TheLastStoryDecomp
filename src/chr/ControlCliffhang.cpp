@@ -52,10 +52,13 @@ ControlCliffhang::ControlCliffhang(Chara_unk* chara, int a, int flags, float f)
     fn_801AB6B8(a, 1, f);
 }
 
-// inferred: weak accessor of the position (0x8013C38C), inlined here
+// inferred: weak accessor of the position (0x8013C38C), inlined here (a member of CharaTask: defined outside
+// namespace chr, as standard C++ requires)
+} // namespace chr
 inline atn::Vector3* CharaTask::fn_8013C38C() {
     return &mPos;
 }
+namespace chr {
 
 // inferred: unit vector of a facing (name invented)
 static inline atn::Vector3 FrontY_unk(const float& yaw) {
