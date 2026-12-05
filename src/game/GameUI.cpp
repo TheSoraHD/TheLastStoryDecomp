@@ -61,8 +61,22 @@ extern "C" int sprintf(char* s, const char* format, ...);
 
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
-// inferred: sounds of the HUD ("SE_UI001_012", ...); the table is in the auto .rodata before the split
-extern "C" const char* const lbl_80750618[14];
+// inferred: sounds of the HUD and their table (.rodata of this unit, as in the original)
+extern "C" {
+extern const char lbl_80750558[] = "SE_UI001_012";
+extern const char lbl_80750568[] = "SE_UICOM_004";
+extern const char lbl_80750578[] = "SE_UICOM_001";
+extern const char lbl_80750588[] = "SE_UICOM_021";
+extern const char lbl_80750598[] = "SE_UICOM_026";
+extern const char lbl_807505A8[] = "SE_UICOM_027";
+extern const char lbl_807505B8[] = "SE_UI001_025";
+extern const char lbl_807505C8[] = "SE_UI001_022";
+extern const char lbl_807505D8[] = "SE_UI001_023";
+extern const char lbl_807505E8[] = "SE_UI001_018";
+extern const char lbl_807505F8[] = "SE_UI001_110";
+extern const char lbl_80750608[] = "SE_UI001_008";
+extern const char* const lbl_80750618[14] = {lbl_80750558, lbl_80750568, lbl_80750578, lbl_80750588, lbl_80750598, lbl_807505A8, lbl_807505B8, lbl_807505C8, lbl_807505D8, lbl_807505E8, lbl_807505E8, lbl_807505E8, lbl_807505F8, lbl_80750608};
+}
 
 extern "C" GameTask* lbl_8087F430;
 extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes the task
@@ -2845,7 +2859,11 @@ extern "C" PlayerParam_unk* fn_80219160(int member, int level); // db/PlayerPara
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: starts the effects of owner
 extern "C" bool fn_803E4DD4(CharaTask* chara); // inferred: filter of the enemies with icons
 extern "C" atn::RenderConfig* lbl_8087EFA8;
-extern "C" const int lbl_80750658[12]; // inferred: message of each skill icon
+// inferred: message of each skill icon (.rodata of this unit; defined here, after the double of the functions
+// above, as in the original)
+extern "C" {
+extern const int lbl_80750658[12] = {0x15C, 0x15D, 0x15E, 0x15F, 0x160, 0x161, 0x162, 0x163, 0x164, 0x165, 0x166, 0};
+}
 // inferred: the field is in an event (names invented)
 inline bool IsEventState_unk(GameTask* field) {
     return field->m54E4 == 8 && lbl_8087F540 != 0;
