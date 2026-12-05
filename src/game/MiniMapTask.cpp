@@ -530,7 +530,7 @@ extern "C" inline unsigned int fn_804ABF08(atn::Model* model) {
     MM_ASSERT100_UNK(model != 0);
     MM_ASSERT100_UNK(model != 0);
     MM_ASSERT100_UNK(model != 0);
-    return (*(unsigned int*)((char*)model + 4) >> 4) & 1;
+    return (model->mFlags >> 4) & 1;
 }
 #include "atn/PostFxManager.h"
 __declspec(noinline) inline void atn::PostFxManager::fn_804ABF14() {
