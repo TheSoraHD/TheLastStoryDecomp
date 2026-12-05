@@ -10,7 +10,7 @@ struct EnemyInfo_unk {
     unsigned char m10[0x14 - 0x10];
     float m14;        // inferred: rotation (ChaserGuard copies it)
     unsigned char m18[0x20 - 0x18];
-    void* m20;     // inferred: character data passed to CharaTask
+    int m20;       // inferred: character id (a 4-byte id of gs::NpcSetPoint), passed to CharaTask as its data
     unsigned char m24[0x2C - 0x24];
     char m2C[1];   // inferred: parameter text ("key=value;..."), length unknown
 };

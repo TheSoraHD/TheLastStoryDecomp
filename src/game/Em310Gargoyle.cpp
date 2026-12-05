@@ -21,7 +21,14 @@ extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared len
 extern "C" GameTask* lbl_8087F430;
 extern "C" int fn_800DC12C(const char* s); // inferred: string to int
 // inferred: per type data, indexed by type - 0x385
-extern "C" Em310Gargoyle::Data_unk lbl_80787F68[];
+// inferred: data of each type (.data of this unit; the offsets mOfs are zero in the original, so they are left out)
+extern "C" {
+Em310Gargoyle::Data_unk lbl_80787F68[3] = {
+    {0x385, 0xC9, 0xCC, 0xCA, 0xD1, 0x3E9, 0x3EA, 0x3EB, 0x3EC, 0x3ED, {{0x3F3, 0x3F4}, {0x3FD, 0x3FE}, {0x407, 0x408}, {0x411, 0x412}}},
+    {0x386, 0xCA, 0xCD, 0xCB, 0xD2, 0x44D, 0x44E, 0x44F, 0x450, 0x451, {{0x457, 0x458}, {0x461, 0x462}, {0x46B, 0x46C}, {0x475, 0x476}}},
+    {0x387, 0xCB, 0xCE, 0xC9, 0xD3, 0x4B1, 0x4B2, 0x4B3, 0x4B4, 0x4B5, {{0x4BB, 0x4BC}, {0x4C5, 0x4C6}, {0x4CF, 0x4D0}, {0x4D9, 0x4DA}}},
+};
+}
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0
 namespace atn {
 class EffectManager;
@@ -41,7 +48,7 @@ static inline GameScene* GargoyleTable_unk() {
 }
 
 Em310Gargoyle::Em310Gargoyle(atn::Task* parent, EnemyInfo_unk* info)
-    : EnemyTask(parent, info->m20), m14B0(0), m14B4(0), m14B8(0), m14C4(1.0f), m14C8(0), m14CC(0.0f), m14D0(0),
+    : EnemyTask(parent, (void*)info->m20), m14B0(0), m14B4(0), m14B8(0), m14C4(1.0f), m14C8(0), m14CC(0.0f), m14D0(0),
       m14D4(0), m14DC(0), m14E0(0), m14E4(0), m14EC(0), m14F0(0), m14F1(0), m150D(1), m1588(0), m158C(0),
       m15D0(0.0f), m15E0(2), m15F0(0), m15F1(0), m1604(0), m1608(1.3f), m160C(0.5f) {
     int type = *(int*)info - 0x385;

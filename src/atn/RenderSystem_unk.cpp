@@ -28,13 +28,18 @@ extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device
 #include "atn/MemoryMode_unk.h"
 #include "atn/Material_unk.h"
 #include "atn/SceneAddLight_unk.h"
+#include "atn/PostFxManager.h"
 
 extern "C" unsigned int GXGetTexBufferSize(unsigned short width, unsigned short height, unsigned int format,
                                              unsigned char mipmap, unsigned char maxLod);
 extern "C" void DCFlushRange(void* address, unsigned long size);
-extern "C" int lbl_8087D8F8;
-extern "C" int lbl_8087D8FC;
-extern "C" float lbl_8087D908;
+// inferred: .sdata of this unit, values of the original (the zero stays in .sdata with explicit_zero_data)
+#pragma push
+#pragma explicit_zero_data on
+extern "C" int lbl_8087D8F8 = 0;
+#pragma pop
+extern "C" int lbl_8087D8FC = 255;
+extern "C" float lbl_8087D908; // defined at the end of the file
 extern "C" float lbl_8087D90C;
 extern "C" float lbl_8087D81C;
 extern "C" atn::Scene* lbl_8087EFB8; // inferred: default scene
@@ -61,7 +66,7 @@ extern "C" void GXSetFog(int type, float start, float end, float nearZ, float fa
 extern "C" void GXGetViewportv(float viewport[6]);
 extern "C" void GXProject(float x, float y, float z, const float matrix[3][4], const float projection[7],
                             const float viewport[6], float* screenX, float* screenY, float* screenZ);
-extern "C" void fn_800D5F68(Mtx out, int mode, int a, int b, int c);
+extern "C" void fn_800D5F68(Mtx out, int mode, int a, int b, const atn::Sphere* bounds); // inferred: as atn/TextureDraw_unk.cpp
 extern "C" void fn_8009DE60(void* batch, float bias);
 extern "C" void fn_8007A4CC__13LightList_unkFv(void* lights);
 extern "C" void LCEnable();
@@ -488,7 +493,7 @@ void atn::RenderManager::fn_800BDBC8() {
         lbl_8087EEB0->mA0 = 0x12;
     }
 
-    *(int*)((unsigned char*)lbl_8087EF8C + 0x54) = 0;
+    lbl_8087EF8C->mAlloc.mUsed = 0;
     unsigned int red = ColorChannel_unk(lbl_8087EFA8->m03C.r);
     unsigned int green = ColorChannel_unk(lbl_8087EFA8->m03C.g);
     unsigned int blue = ColorChannel_unk(lbl_8087EFA8->m03C.b);
@@ -750,6 +755,7 @@ void Sort_unk(T* first, T* last, Compare comp) {
     }
 }
 
+
 // inferred: MSL __sort3 (median of three of std::sort)
 template <class T, class Compare>
 void Median3_unk(T* a, T* b, T* c, Compare& comp) {
@@ -996,7 +1002,7 @@ void atn::RenderManager::fn_800C08B0() {
     }
 }
 
-atn::Matrix3x4 atn::RenderManager::fn_800C0900(int mode, int a, int b, int c) {
+atn::Matrix3x4 atn::RenderManager::fn_800C0900(int mode, int a, int b, const atn::Sphere* bounds) {
     atn::Matrix3x4 out;
     switch (mode) {
     case 1:
@@ -1012,7 +1018,7 @@ atn::Matrix3x4 atn::RenderManager::fn_800C0900(int mode, int a, int b, int c) {
         if (a <= 0) {
             out = m7A0[3];
         } else {
-            fn_800D5F68(out.m, 4, a, b, c);
+            fn_800D5F68(out.m, 4, a, b, bounds);
         }
         break;
     default:
@@ -1331,3 +1337,8 @@ atn::Scene* atn::RenderManager::fn_800C16B4() {
 }
 
 void atn::RenderManager::fn_800C16BC() {}
+
+// inferred: near plane and z of the 2D projection (.sdata of this unit; defined last, after the two sOffset of
+// the Sort_unk instances, which come first in the original)
+extern "C" float lbl_8087D908 = -16777215.0f;
+extern "C" float lbl_8087D90C = 1.0f;

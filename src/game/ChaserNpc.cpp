@@ -64,7 +64,7 @@ ChaserNpc* ChaserNpc::fn_8018059C() {
 }
 
 ChaserNpc::ChaserNpc(atn::Task* parent, EnemyInfo_unk* info)
-    : EnemyTask(parent, info->m20), m14B0(0), m14C0(-1), m14C4(1.0f), m14C8(0), m14CC(0), m14D0(0) {
+    : EnemyTask(parent, (void*)info->m20), m14B0(0), m14C0(-1), m14C4(1.0f), m14C8(0), m14CC(0), m14D0(0) {
     atn::Csv csv(info->m2C, strlen(info->m2C));
     for (const char* tok = csv.fn_8005B9CC(); tok != 0 && strcmp("", tok) != 0; tok = csv.fn_8005B9CC()) {
         m14B4.push_back(fn_800DC12C(tok));

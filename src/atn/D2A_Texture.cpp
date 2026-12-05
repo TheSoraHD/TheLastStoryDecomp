@@ -479,7 +479,7 @@ void atn::D2A_Layout_unk::fn_801FEB1C(atn::D2A_IntAnim_unk* value) { this->mIntA
 
 atn::D2A_Anim_unk<1>* atn::D2A_Layout_unk::fn_801FEB9C(const char* name) {
     unsigned int hash = fn_800DC6B4(name);
-    D2A_PointerArray_unk* array = (D2A_PointerArray_unk*)((char*)this + 0x00);
+    D2A_PointerArray_unk* array = (D2A_PointerArray_unk*)&this->mAnims1;
     void** end;
     void* value;
     void** it;
@@ -497,7 +497,7 @@ atn::D2A_Anim_unk<1>* atn::D2A_Layout_unk::fn_801FEB9C(const char* name) {
 
 atn::D2A_Anim_unk<5>* atn::D2A_Layout_unk::fn_801FEC08(const char* name) {
     unsigned int hash = fn_800DC6B4(name);
-    D2A_PointerArray_unk* array = (D2A_PointerArray_unk*)((char*)this + 0x0C);
+    D2A_PointerArray_unk* array = (D2A_PointerArray_unk*)&this->mAnims5;
     void** end;
     void* value;
     void** it;
@@ -515,7 +515,7 @@ atn::D2A_Anim_unk<5>* atn::D2A_Layout_unk::fn_801FEC08(const char* name) {
 
 atn::D2A_TextParam_unk* atn::D2A_Layout_unk::fn_801FEC74(const char* name) {
     unsigned int hash = fn_800DC6B4(name);
-    D2A_PointerArray_unk* array = (D2A_PointerArray_unk*)((char*)this + 0x30);
+    D2A_PointerArray_unk* array = (D2A_PointerArray_unk*)&this->mTexts;
     void** end;
     void* value;
     void** it;
@@ -548,23 +548,23 @@ static void SetLayoutFloat_unk(D2A_PointerArray_unk* array, unsigned int hash, i
 }
 
 void atn::D2A_Layout_unk::fn_801FECE0(unsigned int hash, float value) {
-    SetLayoutFloat_unk((D2A_PointerArray_unk*)((char*)this + 0x00), hash, 0, value);
+    SetLayoutFloat_unk((D2A_PointerArray_unk*)&this->mAnims1, hash, 0, value);
 }
 
 void atn::D2A_Layout_unk::fn_801FED24(unsigned int hash, int index, float value) {
-    SetLayoutFloat_unk((D2A_PointerArray_unk*)((char*)this + 0x0C), hash, index, value);
+    SetLayoutFloat_unk((D2A_PointerArray_unk*)&this->mAnims5, hash, index, value);
 }
 
 void atn::D2A_Layout_unk::fn_801FED70(unsigned int hash, int index, float value) {
-    SetLayoutFloat_unk((D2A_PointerArray_unk*)((char*)this + 0x18), hash, index, value);
+    SetLayoutFloat_unk((D2A_PointerArray_unk*)&this->mTextureAnims, hash, index, value);
 }
 
 void atn::D2A_Layout_unk::fn_801FEDBC(unsigned int hash, int index, float value) {
-    SetLayoutFloat_unk((D2A_PointerArray_unk*)((char*)this + 0x24), hash, index, value);
+    SetLayoutFloat_unk((D2A_PointerArray_unk*)&this->mAnims4, hash, index, value);
 }
 
 void atn::D2A_Layout_unk::fn_801FEE08(unsigned int hash, const wchar_t* value) {
-    D2A_PointerArray_unk* array = (D2A_PointerArray_unk*)((char*)this + 0x30);
+    D2A_PointerArray_unk* array = (D2A_PointerArray_unk*)&this->mTexts;
     atn::D2A_TextParam_unk** end = (atn::D2A_TextParam_unk**)array->mData + array->mSize;
     atn::D2A_TextParam_unk** it = (atn::D2A_TextParam_unk**)array->mData;
     while (it != end) {
@@ -578,7 +578,7 @@ void atn::D2A_Layout_unk::fn_801FEE08(unsigned int hash, const wchar_t* value) {
 }
 
 void atn::D2A_Layout_unk::fn_801FEEFC(unsigned int hash, int value) {
-    D2A_PointerArray_unk* array = (D2A_PointerArray_unk*)((char*)this + 0x3C);
+    D2A_PointerArray_unk* array = (D2A_PointerArray_unk*)&this->mIntAnims;
     atn::D2A_IntAnim_unk** end;
     atn::D2A_IntAnim_unk* anim;
     atn::D2A_IntAnim_unk** it;
@@ -626,3 +626,8 @@ void atn::D2A_Layout_unk::fn_801FEF40(int frame) {
 // inferred: instantiated here: its "basic_string: out_of_range" goes before the other messages of basic_string in
 // the pool (the linker drops the copy), as in atn/FileList.cpp
 template std::string::basic_string(const std::string& str, std::string::size_type pos, std::string::size_type n);
+
+// inferred: degrees to radians, a global of .sdata2 (defined last: the uses above only see the declaration)
+extern "C" {
+extern const float lbl_80882CB4 = 0.017453292f;
+}

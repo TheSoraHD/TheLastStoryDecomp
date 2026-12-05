@@ -116,7 +116,7 @@ extern "C" ColliManager_unk* lbl_8087EE98;
 // NONMATCHING: 99.6% - r26/r27 of the second std::string and r25/r26 of the strlen of the parameters (same
 // as Em101ElderZesya / Em201ZanGurg)
 Em005DoppelGanger::Em005DoppelGanger(atn::Task* parent, EnemyInfo_unk* info)
-    : EnemyTask(parent, info->m20), m14B0(0), m14B4(0), m14B8(0), m14BC(0), m14C0(240), m14C4(0), m14F8(0),
+    : EnemyTask(parent, (void*)info->m20), m14B0(0), m14B4(0), m14B8(0), m14BC(0), m14C0(240), m14C4(0), m14F8(0),
       m14FC(0), m1500(0), m1504(0), m1510(0), m1514(0), m1518(0), m151C(1), m1520(0), m1524(4), m1528(0),
       m152C(0), m1540(0), m1544(0), m1548(0), m154C(0), m1554(0) {
     mFlag22 = 1;

@@ -943,7 +943,7 @@ inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int 
 }
 extern "C" float fn_8006EF48(atn::Font_unk* font, float size, const wchar_t* text, float f2, int a, int b);
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...);                      // inferred: wide sprintf
-extern "C" int swprintf(wchar_t* s, unsigned int n, const wchar_t* format, ...);
+extern "C" int swprintf(wchar_t* s, unsigned long n, const wchar_t* format, ...);
 extern "C" double sin(double x);
 extern "C" double asin(double x);
 
@@ -3295,7 +3295,7 @@ int BattleTask::fn_800FDF14(BattleCalcParam_unk* p) {
     target->vf3C((HitMsg_unk*)p, 1);
     if (attacker != 0) {
         if (attacker->mStatus.fn_80133F6C(-1, 0x1A) > 0) {
-            if (!(p->m80 >> 31)) {
+            if (!(p->mFlag31)) {
                 attacker->mStatus.fn_80133E24(-1, 0x1A);
             }
             if (attacker->mStatus.fn_80133F6C(-1, 0x1A) > 0) {
@@ -3312,7 +3312,7 @@ int BattleTask::fn_800FDF14(BattleCalcParam_unk* p) {
             }
         }
         if (attacker->mStatus.fn_80133F6C(0x23, -1) > 0) {
-            if (p->m80 >> 31) {
+            if (p->mFlag31) {
                 attacker->mStatus.fn_80133E24(0x23, -1);
             }
             if (attacker->mStatus.fn_80133F6C(-1, -1) <= 0) {
@@ -3479,7 +3479,7 @@ int BattleTask::fn_800FDF14(BattleCalcParam_unk* p) {
         }
     }
     if (attacker != 0 && !attacker->fn_8016F3D0(target, 1)) {
-        if (p->m80 >> 31) {
+        if (p->mFlag31) {
             target->m13B0 = attacker;
             if (attacker->mType == 3) {
                 lbl_8087F490->fn_803E2110(4, attacker);
@@ -3522,7 +3522,7 @@ int BattleTask::fn_800FDF14(BattleCalcParam_unk* p) {
             } else {
                 gauge += m38A48;
             }
-            if (p->m80 >> 31) {
+            if (p->mFlag31) {
                 gauge += m38A4C;
             }
             if (target->mFlag22 == 1) {
@@ -3530,7 +3530,7 @@ int BattleTask::fn_800FDF14(BattleCalcParam_unk* p) {
             }
             attacker->mStatus.fn_8012F034(gauge * rate);
             target->mStatus.fn_8012F034(m38A50);
-            if ((target->mType == 0 || target->mType == 3) && (p->m80 >> 31)) {
+            if ((target->mType == 0 || target->mType == 3) && (p->mFlag31)) {
                 int kind = fn_80219558(target->m50);
                 for (PlayerTask* c = lbl_8087F8A0 != 0 ? lbl_8087F8A0->mHead : 0; c != 0; c = c->mNext) {
                     float add = 0.0f;
@@ -3591,11 +3591,11 @@ int BattleTask::fn_800FDF14(BattleCalcParam_unk* p) {
             }
         }
     }
-    if (ArenaTask::sInstance != 0 && (p->m80 >> 31)) {
+    if (ArenaTask::sInstance != 0 && (p->mFlag31)) {
         ArenaTask::sInstance->fn_80043BF4(1, attacker, target);
     }
     if (attacker != 0 && attacker->mType == 0) {
-        if (p->m80 >> 31) {
+        if (p->mFlag31) {
             float add = m38A20 * (attacker->mFlag28 ? m38A38 : 1.0f);
             m38A04 = MAX(0.0f, MIN(m38A04 + add, m38A0C));
         }
@@ -3603,7 +3603,7 @@ int BattleTask::fn_800FDF14(BattleCalcParam_unk* p) {
         float add = m38A24 * (target->mFlag28 ? m38A38 : 1.0f);
         m38A04 = MAX(0.0f, MIN(m38A04 + add, m38A0C));
     }
-    if (attacker != 0 && !(p->m80 >> 31) && p->m44 == 0 && (target->m5C->mParam.m9C & 0x8000u) == 0x8000u) {
+    if (attacker != 0 && !(p->mFlag31) && p->m44 == 0 && (target->m5C->mParam.m9C & 0x8000u) == 0x8000u) {
         attacker->mStatus.fn_8012F440(0x400000, 0, 0, 0, 0, 0, 1);
     }
     if (lbl_8087F610 != 0 && attacker != 0 && attacker->m648 != 0 && p->m44 == 0 && attacker->m648->m28C != 0) {
@@ -5710,7 +5710,7 @@ void BattleTask::fn_80108A5C(CharaTask* chara, const atn::Vector3* dir) {
 }
 
 // inferred: the early return as !(a) || !(b) gives the bne over a blr of the original
-extern "C" int swprintf(wchar_t* s, unsigned int n, const wchar_t* format, ...);
+extern "C" int swprintf(wchar_t* s, unsigned long n, const wchar_t* format, ...);
 
 // inferred: the kind of damage has a popup (inlined); name invented
 inline bool IsPopupKind_unk(int kind) {

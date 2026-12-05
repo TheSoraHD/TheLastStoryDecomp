@@ -67,6 +67,8 @@ extern "C" std::string& fn_8006AD24(std::string& path, const std::string& ext); 
 namespace boost {
 template <typename Target, typename Source>
 Target lexical_cast(const Source&);
+template <>
+std::string lexical_cast<std::string, int>(const int&); // inferred: specialised in game/GameEventScript.cpp
 } // namespace boost
 extern "C" GameEventScript* fn_80393610(atn::Task* parent, const char* path, int area, int map); // inferred: event script
 extern "C" int fn_803CE160(int area, int map, int sub); // inferred: the map uses the town BGM groups

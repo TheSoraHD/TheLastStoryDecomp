@@ -163,7 +163,7 @@ void CXUncompressHuffman(const void* srcp, void* destp) {
             u32 treeCheck = *treep;
 
             treeCheck <<= treeShift;
-            treep = (u8*)((((u32)treep >> 1) << 1) + (((*treep & 0x3F) + 1) << 1) + treeShift);
+            treep = (u8*)((((size_t)treep >> 1) << 1) + (((*treep & 0x3F) + 1) << 1) + treeShift);
             if (treeCheck & 0x80) {
                 destTmp >>= dataBit;
                 destTmp |= *treep << (32 - dataBit);

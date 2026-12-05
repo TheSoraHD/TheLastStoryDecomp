@@ -37,7 +37,7 @@ extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 
 // inferred: const info (the load of info->m20 is scheduled into the prologue only through a const pointer)
 EnemyJill::EnemyJill(atn::Task* parent, const EnemyInfo_unk* info)
-    : EnemyTask(parent, info->m20), m14B8(0), m14BC(0), m14CC(0), m14D0(0), m14D4(0), m14D8(0), m14DC(0),
+    : EnemyTask(parent, (void*)info->m20), m14B8(0), m14BC(0), m14CC(0), m14D0(0), m14D4(0), m14D8(0), m14DC(0),
       m14E8(0), m1570(-1), m1578(0), m157C(40), m1580(9.0f), m1584(0.3f), m1588(0.0f), m1590(0),
       m1594(0), m1598(0), m159C(0), m15A0(0), m15A4(0), m15A8(6), m15AC(0), m1654(0), m1658(0), m165C(0), m17A0(0), m17BC(0), m17C0(0), m17C4(1) {
     mFlag22 = 1;

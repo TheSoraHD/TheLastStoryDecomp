@@ -10,7 +10,7 @@ extern "C" int rand();
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
 
 extern "C" ItemParamEntry_unk* fn_80211480(int id); // inferred: item data by id
-extern "C" int fn_80206B9C(int id);                   // inferred: item test (db/WeaponParam_unk)
+extern "C" bool fn_80206B9C(int id);                  // inferred: item test (db/WeaponParam_unk)
 extern "C" int fn_8020EF04(int id);                   // inferred: item test (db/EquipParam_unk)
 
 extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)

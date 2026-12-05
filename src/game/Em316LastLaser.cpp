@@ -100,7 +100,7 @@ inline void LaserTrace::Reset_unk() {
 }
 
 Em316LastLaser::Em316LastLaser(atn::Task* parent, EnemyInfo_unk* info)
-    : EnemyTask(parent, info->m20), m14B8(0), m14BC(0), m14C0(0), m14C4(0), m14D4(0.0f, 0.0f, 0.0f),
+    : EnemyTask(parent, (void*)info->m20), m14B8(0), m14BC(0), m14C0(0), m14C4(0), m14D4(0.0f, 0.0f, 0.0f),
       m14E0(0.0f, 0.0f, 0.0f), m14EC(0.25f), m1500(0.0f, 0.0f, 0.0f), m150C(0.0f, 0.0f, 0.0f),
       m1518(0.0f, 0.0f, 0.0f), m1530(90), m15C0(1), m15C4(0), m15C8(4), m15CC(8) {
     fn_802660FC(&GetStatus_unk()->mParamB, 0x10);

@@ -156,7 +156,7 @@ extern "C" inline void fn_802660FC(CharaParam_unk* param, unsigned int flag) {
 // out of line, and the std::string, tokenizer and iterator members: the empty asserts of fn_802660FC
 // (called directly here) put it over, as in the original (docs/inlining.md).
 Em209SmallGolem::Em209SmallGolem(atn::Task* parent, EnemyInfo_unk* info)
-    : EnemyTask(parent, info->m20), m14B8(0), m14BC(0), m14C0(0), m14C4(0), m14C8(0), m14FC(sColor0_unk), m150C(0), m1510(0x407),
+    : EnemyTask(parent, (void*)info->m20), m14B8(0), m14BC(0), m14C0(0), m14C4(0), m14C8(0), m14FC(sColor0_unk), m150C(0), m1510(0x407),
       m1514(0x406), m1518(10.0f), m151C(30.0f), m1520(60), m1524(150), m1540(0), m1544(0), m1548(0), m1549(0),
       m154C(0), m1554(0) {
     fn_802660FC(&GetStatus_unk()->mParamB, 0x10);

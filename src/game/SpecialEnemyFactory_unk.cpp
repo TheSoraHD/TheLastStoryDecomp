@@ -168,7 +168,7 @@ extern "C" int fn_805A52F4(const char* s) {
 
 // inferred: creates the enemy of the kind given by its character table entry (EnemyTask::fn_8035B534)
 extern "C" EnemyTask* fn_805A5374(atn::Task* parent, EnemyInfo_unk* info) {
-    void* data = info->m20;
+    void* data = (void*)info->m20;
     CharaIdEntry_unk* chara = fn_8020924C((int)data);
     if (chara != 0) {
         int kind = chara->m24;

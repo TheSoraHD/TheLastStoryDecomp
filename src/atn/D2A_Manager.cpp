@@ -15,7 +15,7 @@
 // texts by icons. Names invented (atn_d2a_manager.cpp, from the class name of the RTTI).
 
 extern "C" unsigned long wcslen(const wchar_t* s);
-extern "C" int wcsncmp(const wchar_t* a, const wchar_t* b, int n); // inferred: wcsncmp
+extern "C" int wcsncmp(const wchar_t* a, const wchar_t* b, unsigned long n); // inferred: wcsncmp
 extern "C" unsigned int fn_800DC6B4(const char* s);                    // inferred: string hash
 
 // inferred: setters of the layout at D2A_Data + 0x10 (automatic names)

@@ -39,7 +39,7 @@ struct ScriptEventNode_unk {
     static const int& Key_unk(const Value& value) { return value.first; }
     ScriptEventNode_unk* mLeft;
     ScriptEventNode_unk* mRight;
-    unsigned int mParent;
+    __msl_size_t mParent; // inferred: parent pointer, bit 0 = red (std::__tree_node_base)
     Value mValue;
 };
 // inferred: entry of the map of finished events (std::map<int, bool>; the default value is a bool()
@@ -55,7 +55,7 @@ struct ScriptDoneNode_unk {
     static const int& Key_unk(const Value& value) { return value.first; }
     ScriptDoneNode_unk* mLeft;
     ScriptDoneNode_unk* mRight;
-    unsigned int mParent;
+    __msl_size_t mParent; // inferred: parent pointer, bit 0 = red (std::__tree_node_base)
     Value mValue;
 };
 // inferred: the red-black tree of std::map<int, int> / std::map<int, bool> (MSL <tree>) as the script uses it:
@@ -149,7 +149,7 @@ Node* ScriptTreeData_unk<Node>::InsertNode_unk(Node* parent, bool left, bool lef
     Node* node = holder.release();
     node->mRight = 0;
     node->mLeft = 0;
-    ::new (&node->mParent) unsigned int((unsigned int)parent);
+    ::new (&node->mParent) __msl_size_t((__msl_size_t)parent);
     if (left) {
         parent->mLeft = node;
     } else {

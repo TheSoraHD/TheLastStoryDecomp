@@ -367,7 +367,10 @@ int DialogHead::fn_80227A94(char* path, int kind, int arg, int right) {
 
 // inferred: instantiated right after its first use, as in atn/FileUtil_unk: its "basic_string:
 // out_of_range" follows the strings of fn_80227A94 in the pool (the linker drops the copy)
+} // namespace Event
+// inferred: explicit instantiation at namespace scope (standard C++), at the same place in the unit
 template std::string::basic_string(const std::string& str, std::string::size_type pos, std::string::size_type n);
+namespace Event {
 
 void DialogHead::fn_80227D2C(int kind, int arg) {
     if (!m1840[kind][arg][0] && !m1840[kind][arg][1]) {

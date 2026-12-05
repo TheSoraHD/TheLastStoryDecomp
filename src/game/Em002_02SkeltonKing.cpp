@@ -11,7 +11,7 @@ extern "C" GameTask* lbl_8087F430;
 
 // inferred: const info (as EnemyJill): the load of info->m20 is scheduled before the register saves
 Em002_02SkeltonKing::Em002_02SkeltonKing(atn::Task* parent, const EnemyInfo_unk* info)
-    : EnemyTask(parent, info->m20), mTarget(0), mLastTarget(0), mWalkTime(0) {
+    : EnemyTask(parent, (void*)info->m20), mTarget(0), mLastTarget(0), mWalkTime(0) {
     m54C |= 0x2000000;
 }
 

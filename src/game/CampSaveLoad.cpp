@@ -67,7 +67,7 @@ extern "C" int lbl_8087D990;
 int lbl_8087D990 = -1;
 
 // inferred: separators of atn::CsvU (declared in atn/Csv.h)
-wchar_t lbl_8077A0A8[3] = L" \t";
+extern "C" wchar_t lbl_8077A0A8[3] = L" \t";
 
 
 MenuSaveTask* MenuSaveTask::sInstance;

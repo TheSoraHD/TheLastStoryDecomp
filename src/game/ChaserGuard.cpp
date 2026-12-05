@@ -96,7 +96,7 @@ inline void DrawCircle_unk(const atn::Vector3& pos, float radius, Color4f_unk co
 // computation (max((cap + 1) * 3 / 5, 1) and max((cap + 1) / 2, 1), 0x8017CD44) after the length
 // check.
 ChaserGuard::ChaserGuard(atn::Task* parent, EnemyInfo_unk* info)
-    : EnemyTask(parent, info->m20), m14B0(0), m14B4(0), m14B8(0.0f, 0.0f, 0.0f), m14D0(0), m14D4(0), m14D8(0),
+    : EnemyTask(parent, (void*)info->m20), m14B0(0), m14B4(0), m14B8(0.0f, 0.0f, 0.0f), m14D0(0), m14D4(0), m14D8(0),
       m14F8(0), m14FC(0), m1500(1.0f), m1504(0), m1508(0), m1510(0.0f, 0.0f, 0.0f) {
     atn::Csv csv(info->m2C, strlen(info->m2C));
     for (const char* tok = csv.fn_8005B9CC(); tok != 0 && strcmp("", tok) != 0; tok = csv.fn_8005B9CC()) {

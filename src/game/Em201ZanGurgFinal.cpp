@@ -60,7 +60,7 @@ extern "C" ColliManager_unk* lbl_8087EE98;
 #include "game/HitParam_unk.h"
 extern "C" HitParam_unk lbl_807C6B90; // inferred: default parameters
 extern "C" void fn_8003EA3C(DamageResult_unk* result, HitInfo_unk* data, CharaTask* attacker, CharaTask* owner,
-                            unsigned int flags, const HitParam_unk* param, int arg, int arg2);
+                            unsigned int flags, const HitParam_unk* param, const atn::Vector3* pos, const atn::Vector3* rot);
 // inferred: item manager (Inventory::instance_)
 extern "C" int fn_80219558(int id); // inferred: party member kind of a character id
 
@@ -503,7 +503,7 @@ inline bool IsMotionEnd_unk(atn::Model* model) {
 
 // NONMATCHING: registers of the std::string temporaries (as Em001Necromancer::Em001Necromancer)
 Em201ZanGurgFinal::Em201ZanGurgFinal(atn::Task* parent, EnemyInfo_unk* info)
-    : EnemyTask(parent, info->m20), m14B8(0), m14BC(0), m14C0(0), m14C4(0), m14C8(1.0f), m14CC(0), m14D0(0),
+    : EnemyTask(parent, (void*)info->m20), m14B8(0), m14BC(0), m14C0(0), m14C4(0), m14C8(1.0f), m14CC(0), m14D0(0),
       m14EC(0), m14F0(0), m14F4(0.0f, 0.0f, 0.0f), m1500(45), m1504(0), m1508(0), m1510(0.0f, 0.0f, 0.0f), m152C(6),
       m1530(0.0f, 0.0f, 0.0f), m153C(0.0f), m1540(0.0f), m1544(0), m1558(0.0f, 0.0f, 0.0f), m162C(0), m1630(0),
       m1634(0), m1638(0), m163C(0), m1640(0), m1644(0), m1648(1), m164C(0), m1650(0), m1654(0), m1688(0),

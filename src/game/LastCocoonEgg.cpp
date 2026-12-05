@@ -41,7 +41,7 @@ extern "C" inline void fn_802660FC(CharaParam_unk* param, unsigned int flags) {
 
 
 LastCocoonEgg::LastCocoonEgg(atn::Task* parent, EnemyInfo_unk* info)
-    : EnemyTask(parent, info->m20), m14B8(0), m14BC(0), m14C0(0), m14C4(0), m14C8(0), m14CC(1), m14D0(1.0f),
+    : EnemyTask(parent, (void*)info->m20), m14B8(0), m14BC(0), m14C0(0), m14C4(0), m14C8(0), m14CC(1), m14D0(1.0f),
       m14D4(0.05f), m14D8(0.0f), m14DC(1.0f), m14E0(0), m14E4(0), m14EC(0, 0x23A), m190C(0), m1910(0),
       m1914(0.0f, 0.0f, 0.0f), m194C(2), m1980(0), m1984(0), m2558(0), m255C(0.1f), m2A44(0), m2A48(40.0f),
       m2A4C(1) {

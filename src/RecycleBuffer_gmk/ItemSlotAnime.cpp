@@ -866,7 +866,7 @@ extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;
 extern "C" HitInfo_unk* fn_80219E6C(int id);                                     // inferred: skill data
 extern "C" void fn_8003EA3C(DamageResult_unk* result, HitInfo_unk* data, CharaTask* attacker, CharaTask* owner,
-                            unsigned int flags, const void* param, int arg, int arg2); // inferred: computes the damage
+                            unsigned int flags, const void* param, const atn::Vector3* pos, const atn::Vector3* rot); // inferred: computes the damage
 extern "C" unsigned char lbl_807C6B90[]; // inferred: default parameters of fn_8003EA3C
 
 namespace gmk {

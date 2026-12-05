@@ -59,7 +59,7 @@ extern "C" ColliManager_unk* lbl_8087EE98;
 // NONMATCHING: 99.81% - r26/r27 of the second std::string and r25/r26 of the strlen of the parameters
 // (same as Em101LittleZesya / Em101ElderZesya / Em201ZanGurg)
 Em101LittleZesyaSecond::Em101LittleZesyaSecond(atn::Task* parent, EnemyInfo_unk* info)
-    : EnemyTask(parent, info->m20), m14BC(0), m14C0(0), m14C4(0), m14C8(0), m14CC(0), m14D0(2), m14D4(20),
+    : EnemyTask(parent, (void*)info->m20), m14BC(0), m14C0(0), m14C4(0), m14C8(0), m14CC(0), m14D0(2), m14D4(20),
       m14D8(90), m14E8(0), m14EC(0.0f), m14F0(0.0f), m14F4(0.0f), m14F8(0.0f), m14FC(0.0f, 0.0f, 0.0f),
       m1508(0.0f, 0.0f, 0.0f), m1514(0.0f, 0.0f, 0.0f), m1548(0), m154C(0),
       m1554(0) {

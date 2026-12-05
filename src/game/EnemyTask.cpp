@@ -33,7 +33,7 @@ EnemyTask* EnemyTask::fn_8035B534(atn::Task* parent, EnemyInfo_unk* info, int no
             return enemy;
         }
     }
-    return new ((MemoryTag)3, "", "", 0) EnemyTask(parent, info->m20);
+    return new ((MemoryTag)3, "", "", 0) EnemyTask(parent, (void*)info->m20);
 }
 
 EnemyTask::EnemyTask(atn::Task* parent, void* data) : BattleCharaTask(parent, 2, data), mNext(0) {

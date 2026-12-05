@@ -90,6 +90,9 @@ inline void __vec_storage_unk<boost::shared_ptr<Event::Cut> >::__shrink_unk(unsi
 
 namespace Event {
 
+// inferred: explicit specialization defined at the end of the file (declared before its first use)
+template <>
+Actor* DataList_unk<Actor>::Add_unk(const char*, int);
 // inferred: declared inline in Event/Actor.h
 inline ActorPair_unk::ActorPair_unk() {}
 
@@ -224,13 +227,16 @@ static inline GameScene* GetScene_unk() {
     return lbl_8087F430 != 0 ? lbl_8087F430->m10D8 : (lbl_8087F540->m1A6C != 0 ? lbl_8087F540->m1A6C : 0);
 }
 
-// inferred: accessors of the render settings (as in game/GameTask.cpp)
+// inferred: accessors of the render settings (as in game/GameTask.cpp; members of another namespace, defined
+// outside namespace Event as standard C++ requires)
+} // namespace Event
 inline ColorMatrixParam_unk* atn::RenderConfig::GetColorMatrix_unk() {
     return &m324;
 }
 inline void atn::RenderConfig::SetColorMatrix(const ColorMatrixParam_unk& p) {
     m324 = p;
 }
+namespace Event {
 
 // inferred: start of the event: stops the characters and the managers the event hides
 void Sequence::fn_8053E8D0() {

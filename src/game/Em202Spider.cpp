@@ -53,7 +53,7 @@ static const char* const sSeGroup_unk = "GROUP_DG001";
 // NONMATCHING: 96.45% - written for the order of the strings; registers r28-r31 of the std::string
 // constructors swapped (as in Em101LittleZesya)
 Em202Spider::Em202Spider(atn::Task* parent, EnemyInfo_unk* info)
-    : EnemyTask(parent, info->m20), m14D8(0), m14DC(55.0f), m14E4(0), m14E8(0), m14EC(0), m14F0(0), m14FC(0),
+    : EnemyTask(parent, (void*)info->m20), m14D8(0), m14DC(55.0f), m14E4(0), m14E8(0), m14EC(0), m14F0(0), m14FC(0),
       m1500(0), m1504(0), m1508(0), m150C(0), m1510(0), m1514(0), m1518(0), m151C(0), m1520(0), m1524(0),
       m1528(0), m152C(0), m1534(60), m1538(0), m153C(0.0f), m1544(0), m1548(0), m154C(1) {
     mFlag22 = 1;

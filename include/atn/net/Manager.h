@@ -85,7 +85,7 @@ struct MpSaveData_unk {
     signed char mB8[0x1E0 - 0xB8];    // 0xB8: inferred: messages sent on events (PacketPack)
 };
 
-extern "C" int wcsncmp(const wchar_t*, const wchar_t*, int);
+extern "C" int wcsncmp(const wchar_t*, const wchar_t*, unsigned long);
 struct MpFriendList_unk;
 extern "C" int fn_804F7EF0(void*, int);                            // inferred: saves (atn/PacketPack.cpp)
 

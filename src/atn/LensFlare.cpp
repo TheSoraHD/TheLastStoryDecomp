@@ -43,13 +43,17 @@ extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 
-// inferred: screen limits and alpha range (globals of another file)
-extern "C" float lbl_8087D740;
-extern "C" float lbl_8087D744;
-extern "C" float lbl_8087D748;
-extern "C" float lbl_8087D74C;
-extern "C" float lbl_8087D750;
-extern "C" float lbl_8087D754;
+// inferred: screen limits and alpha range (.sdata of this unit, values of the original; the zeros stay in .sdata
+// with explicit_zero_data)
+#pragma push
+#pragma explicit_zero_data on
+extern "C" float lbl_8087D740 = 0.0f;
+extern "C" float lbl_8087D744 = 0.0f;
+extern "C" float lbl_8087D748 = 0.0f;
+extern "C" float lbl_8087D74C = 0.0f;
+extern "C" float lbl_8087D750 = 0.0f;
+#pragma pop
+extern "C" float lbl_8087D754 = 1.0f;
 
 // inferred: RGBA color of an element
 struct LensColor_unk {

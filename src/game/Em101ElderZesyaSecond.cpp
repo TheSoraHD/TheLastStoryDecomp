@@ -70,7 +70,7 @@ inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
 // NONMATCHING: 99.74% - r26/r27 of the second std::string, r25/r26 of the strlen of the parameters and of
 // the old m121C (same as Em101LittleZesya / Em101ElderZesya / Em201ZanGurg)
 Em101ElderZesyaSecond::Em101ElderZesyaSecond(atn::Task* parent, EnemyInfo_unk* info)
-    : EnemyTask(parent, info->m20), m14CC(0), m14D0(0), m14D4(0), m14D8(0), m14DC(0), m14E0(0), m1504(0),
+    : EnemyTask(parent, (void*)info->m20), m14CC(0), m14D0(0), m14D4(0), m14D8(0), m14DC(0), m14E0(0), m1504(0),
       m1554(0), m15CC(1), m15D0(1), m15D4(0), m15D8(0), m15DC(0), m15E4(0) {
     mFlag22 = 1;
     m14BC = 1e16f;

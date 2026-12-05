@@ -269,7 +269,7 @@ void MapPartsLocatorSet::fn_8049B1F0() {
             loc = (MapLocator_unk*)(file->mLocators + i * 0x30);
         }
         char path[0x100];
-        sprintf(path, "data/building/%s.building", loc->mLod->mName);
+        sprintf(path, "data/building/%s.building", (const char*)loc->mLod->mName);
         if (file->mHeader.mTag == 'locs') {
             MapLocatorShear_unk* shear = (MapLocatorShear_unk*)(file->mLocators + i * 0x3C);
             mInstances[i] = new ((MemoryTag)12, "", "", 0) MapInstance_unk(path, shear);

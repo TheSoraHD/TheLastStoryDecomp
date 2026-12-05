@@ -120,7 +120,7 @@ struct CocoonHitParam_unk {
 };
 extern "C" CocoonHitParam_unk lbl_807C6B90;
 extern "C" void fn_8003EA3C(CocoonDamage_unk* result, HitInfo_unk* data, CharaTask* attacker, CharaTask* owner,
-                            unsigned int flags, const void* param, int arg, int arg2); // inferred: computes the damage
+                            unsigned int flags, const void* param, const atn::Vector3* pos, const atn::Vector3* rot); // inferred: computes the damage
 
 // inferred: effect `efp` on a model with no offset (name invented, as in game/Em206EggMonster.cpp)
 static inline void PlayEffectM_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {

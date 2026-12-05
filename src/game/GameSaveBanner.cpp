@@ -6,7 +6,7 @@
 #include "atn/Memory.h"
 
 // inferred: L" ", field separator of the wide CSV (.sdata of this unit; declared in atn/Csv.h)
-wchar_t lbl_8087DD98[2] = L" ";
+extern "C" wchar_t lbl_8087DD98[2] = L" ";
 
 extern "C" void* memset(void* dst, int c, unsigned long n);
 extern "C" void* memcpy(void* dst, const void* src, unsigned long n);

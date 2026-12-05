@@ -230,7 +230,7 @@ extern "C" void fn_8021B2F8() {
 }
 
 // inferred: text of the type of an effect
-extern "C" bool fn_8021BE98(wchar_t* buf, SpEffect_unk* effect) {
+extern "C" int fn_8021BE98(wchar_t* buf, SpEffect_unk* effect) {
     if (effect != 0) {
     int type = effect->mType;
     int value = effect->mValue;

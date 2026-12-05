@@ -279,7 +279,7 @@ void Augur::fn_8041F6A4(int state) {
         mTarget = lbl_8087F8A0->mHead;
         fn_8041F6A4(4);
         break;
-    case 2:
+    case 2: {
         CharaTask* augur = mAugur;
         if (augur != 0) {
             augur->mMotion.m34C = 1;
@@ -288,6 +288,7 @@ void Augur::fn_8041F6A4(int state) {
             augur->mMotion.fn_80097C08(0, 0x9C, 1, 0, 1, 0.0f, 0.1f);
         }
         break;
+    }
     case 3:
         mTarget->fn_80170F20(&mFront, 0, mFrontRot.y, -1.0f);
         mTarget->mC58.mHeld_unk = 1;

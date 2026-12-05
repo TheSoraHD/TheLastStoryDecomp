@@ -196,7 +196,7 @@ extern "C" void PSMTXIdentity(Mtx m);
 
 // NONMATCHING: 99.86% - register swap on the second std::string temporary (known)
 Em203GreaterDaemon::Em203GreaterDaemon(atn::Task* parent, EnemyInfo_unk* info)
-    : EnemyTask(parent, info->m20), m14B0(0), m14B4(0), m14B8(0), m14BC(0), m14C0(0), m14C4(0), m14C8(0), m14E4(0),
+    : EnemyTask(parent, (void*)info->m20), m14B0(0), m14B4(0), m14B8(0), m14BC(0), m14C0(0), m14C4(0), m14C8(0), m14E4(0),
       m1500(0), m1510(0.0f), m1514(0.0f), m1518(1695.0f), m1544(0), m1548(0), m154C(0), m1558(0.0f), m15D4(0),
       m15E4(0.0f), m1628(0), m162C(0), m1640(0), m1974(0), m1990(0), m1994(0.1f), m199C(3.0f), m19A4(3), m19A8(1),
       m19AC(3), m19B0(10), m19BC(20), m19C0(5), m19C4(35), m19C8(35) {

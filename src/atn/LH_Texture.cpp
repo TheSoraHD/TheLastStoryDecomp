@@ -5,17 +5,6 @@
 
 extern "C" void DCFlushRange(void* addr, unsigned long size);
 
-// inferred: header of a loaded texture file
-struct TexHeader_unk {
-    unsigned char m00[0x20];
-    int mFormat;    // 0x20
-    int mWidth;     // 0x24
-    int mHeight;    // 0x28
-    int m2C;
-    unsigned char m30[4];
-    void* mImage;   // 0x34
-};
-
 namespace atn {
 
 // inferred from __vt__Q23atn11LoadTexture (0x8078FF88)
