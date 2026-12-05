@@ -66,7 +66,7 @@ extern "C" inline PlayerManager* fn_8000D9E8() {
 // game/Em203GreaterDaemon.cpp)
 
 EnemyQuarkSecond::EnemyQuarkSecond(atn::Task* parent, EnemyInfo_unk* info)
-    : EnemyTask(parent, info->m20), m14B0(0), m14B4(0), m14B8(0), m14BC(0), m14C0(0), m14C4(0), m14C8(0),
+    : EnemyTask(parent, (void*)info->m20), m14B0(0), m14B4(0), m14B8(0), m14BC(0), m14C0(0), m14C4(0), m14C8(0),
       m14D8(0), m1558(0), m155C(0), m1560(0), m1564(0), m1628(0), m1644(0), m1648(0.0f), m165C(0),
       m1660(0), m1664(0), m16A4(150), m16A8(10), m16AC(0), m16B0(0), m16B1(0), m16B2(0), m16B3(1),
       m16B4(0), m16C8(0), m16CC(15), m16D0(1200), m1758(0), m1760(0), m1764(8.0f), m1768(300.0f),

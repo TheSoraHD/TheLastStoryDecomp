@@ -73,7 +73,7 @@ inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
 // NONMATCHING: 99.8% - registers of the second std::string constructor (literal/this swapped, r26/r27)
 // and of the strlen of the parameters
 Em201ZanGurg::Em201ZanGurg(atn::Task* parent, EnemyInfo_unk* info)
-    : EnemyTask(parent, info->m20), m14B8(0), m14BC(0), m14C0(0), m14C4(0), m14C8(0), m16CC(0), m16D0(0),
+    : EnemyTask(parent, (void*)info->m20), m14B8(0), m14BC(0), m14C0(0), m14C4(0), m14C8(0), m16CC(0), m16D0(0),
       m16D4(1500), m16D8(1502), m1708(0) {
     std::string dir("database/chara/special/");
     std::string name("db_ch3006_02_00.csv");

@@ -223,7 +223,7 @@ inline void Em204Mulue::SetTurn_unk(atn::Vector3 target) {
 
 // NONMATCHING: 99.80% - registers of the second std::string constructor (as in game/Em201ZanGurg.cpp)
 Em204Mulue::Em204Mulue(atn::Task* parent, EnemyInfo_unk* info)
-    : EnemyTask(parent, info->m20), m14B8(0), m14BC(600), m14C0(0), m14C4(1), m14C8(0), m14CC(0), m14D0(0),
+    : EnemyTask(parent, (void*)info->m20), m14B8(0), m14BC(600), m14C0(0), m14C4(1), m14C8(0), m14CC(0), m14D0(0),
       m14D4(-1), m14D8(-1), m14DC(0.5f), m14E0(0), m14E4(0), m14E8(0), m14EC(0), m14F0(0), m14F4(0),
       m15D0(1e16f), m15E4(0), m15E8(0.0f), m15EC(1), m1644(0), m1648(1), m167C(0), m1680(100), m1684(101),
       m1688(0), m1850(0), m1854(0) {

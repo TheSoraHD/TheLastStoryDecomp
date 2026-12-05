@@ -37,7 +37,7 @@ extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b); 
 // LH_Xsca and ResHandle constructors, the strings, the tokenizer): the locals of the token loop carry the cost
 // (a local in a nested block costs budget; with one of them less it stays under and inlines everything)
 LastCocoonImago::LastCocoonImago(atn::Task* parent, EnemyInfo_unk* info)
-    : EnemyTask(parent, info->m20), m14B8(0), m14BC(0), m14C0(0), m14C4(0), m14D0(5), m18C8(1), m18CC(1),
+    : EnemyTask(parent, (void*)info->m20), m14B8(0), m14BC(0), m14C0(0), m14C4(0), m14D0(5), m18C8(1), m18CC(1),
       m18D0(0), m18EC(0), m18F0(0), m1960(0), m1978(0), m197C(0), m1984(0), m1988(40.0f) {
     mFlag22 = 1;
     std::string dir("database/chara/special/");

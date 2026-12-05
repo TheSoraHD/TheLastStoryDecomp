@@ -70,7 +70,7 @@ extern "C" ColliManager_unk* lbl_8087EE98;
 // NONMATCHING: 99.81% - r26/r27 of the second std::string constructor (known blocker of the string
 // constructors, as in Em101LittleZesya/Em305Vampire)
 Em308InvertCrab::Em308InvertCrab(atn::Task* parent, EnemyInfo_unk* info)
-    : EnemyTask(parent, info->m20), m14B0(0), m14E4(60), m14E8(70.0f), m14F0(180.0f), m1524(30.0f),
+    : EnemyTask(parent, (void*)info->m20), m14B0(0), m14E4(60), m14E8(70.0f), m14F0(180.0f), m1524(30.0f),
       m152C(180.0f), m1534(0), m1538(0.0f), m153C(0.0f), m1554(0), m157C(0), m1580(0), m1584(0), m158C(0),
       m1590(0), m1594(0), m1598(0), m159C(90), m15A0(90), m15D0(0) {
     std::string dir("database/chara/special/");

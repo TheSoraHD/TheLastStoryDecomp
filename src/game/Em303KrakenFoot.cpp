@@ -49,7 +49,7 @@ inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
 }
 
 Em303KrakenFoot::Em303KrakenFoot(atn::Task* parent, EnemyInfo_unk* info)
-    : EnemyTask(parent, info->m20), m14B8(0), m14BC(0), m14C0(0), m14C8(20.0f), m14CC(0), m14D0(0), m14D8(0),
+    : EnemyTask(parent, (void*)info->m20), m14B8(0), m14BC(0), m14C0(0), m14C8(20.0f), m14CC(0), m14D0(0), m14D8(0),
       m14DC(0), m14E0(0), m14E4(0.0f), m14E8(0), m14EC(0), m14F0(-1), m14F4(0), m1504(0), m150C(0) {
     mStatus.mParamB.m9C |= 0x200;
     char path[0x100];

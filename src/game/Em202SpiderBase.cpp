@@ -144,7 +144,7 @@ inline float FrontDot_unk(CharaTask* self, const atn::Vector3& pos) {
 
 // NONMATCHING: 99.81% - r26/r27 of the second std::string constructor (as in Em201ZanGurg)
 Em202SpiderBase::Em202SpiderBase(atn::Task* parent, EnemyInfo_unk* info)
-    : EnemyTask(parent, info->m20), m14B0(0), m14B4(0), m14E8(60), m14EC(15), m14F0(70.0f), m14F8(180.0f),
+    : EnemyTask(parent, (void*)info->m20), m14B0(0), m14B4(0), m14E8(60), m14EC(15), m14F0(70.0f), m14F8(180.0f),
       m152C(30.0f), m1534(3.1415927f), m153C(0), m1540(0.0f), m1544(0.0f), m1554(0), m157C(0), m1580(0),
       m1584(0), m158C(0), m1590(90), m1594(90), m159C(0), m15A0(1.0f), m15D8(0) {
     std::string dir("database/chara/special/");

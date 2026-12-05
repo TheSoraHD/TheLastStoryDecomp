@@ -95,7 +95,7 @@ extern "C" int sprintf(char* buf, const char* fmt, ...);
 // NONMATCHING: 96.97% - registers of the inlined FindPlace_unk loops (the original keeps the table in r11 for
 // all of them) and scheduling of the stores of the ids 0x44D-0x452; ~4 variants
 Em309Ghoul::Em309Ghoul(atn::Task* parent, EnemyInfo_unk* info)
-    : EnemyTask(parent, info->m20), m14EC(0), m14F0(0), m14F4(0), m14F8(0), m14FC(0.0f), m151C(0), m1520(0),
+    : EnemyTask(parent, (void*)info->m20), m14EC(0), m14F0(0), m14F4(0), m14F8(0), m14FC(0.0f), m151C(0), m1520(0),
       m15B0(0), m15B4(1000), m15B8(0), m15BC(0), m15C4(0), m15E4(0), m15EC(0), m15F0(1), m1624(0), m1628(1),
       m1668(0), m1669(0), m166A(0), m1690(0), m1694(80.0f), m1698(15), m169C(30), m16A0(60), m16A4(30.0f),
       m16AC(300.0f), m16B0(3), m16B4(30.0f), m16B8(40.0f), m16BC(10.0f), m16C0(20.0f), m16C4(7.0f), m16C8(18.0f),

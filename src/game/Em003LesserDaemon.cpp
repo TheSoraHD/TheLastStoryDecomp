@@ -72,7 +72,7 @@ struct ColorF_unk {
 // its ResHandle constructor fall between m16E4 and m16EC, and the li of the per-phase defaults are scheduled
 // as in the original)
 Em003LesserDaemon::Em003LesserDaemon(atn::Task* parent, EnemyInfo_unk* info)
-    : EnemyTask(parent, info->m20), m14B0(0), m14B4(0), m14B8(0), m14BC(0), m14C0(0), m14C4(0), m14C8(0), m14D0(0),
+    : EnemyTask(parent, (void*)info->m20), m14B0(0), m14B4(0), m14B8(0), m14BC(0), m14C0(0), m14C4(0), m14C8(0), m14D0(0),
       m14D4(0), m14D8(0), m161C(10000), m1620(1), m1624(0), m1640(0), m1644(0.0f), m1648(1.0f), m164C(0), m1654(-1),
       m1658(-1), m1660(35.0f), m1664(50.0f), m1668(80.0f), m166C(60.0f), m1670(0), m16BC(0), m16C0(1.0f), m16C4(0),
       m16C8(0.0f), m16CC(-1), m16D0(-1), m16D4(-1), m16E4(0), m16EC(0) {

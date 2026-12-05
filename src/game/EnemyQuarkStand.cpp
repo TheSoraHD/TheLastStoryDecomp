@@ -129,7 +129,7 @@ inline QuarkBulletShot_unk::QuarkBulletShot_unk() {
 }
 
 EnemyQuarkStand::EnemyQuarkStand(atn::Task* parent, EnemyInfo_unk* info)
-    : EnemyTask(parent, info->m20), m14B0(0), m14B4(0), m14B8(0), m14BC(0), m14C0(0), m14C4(0), m153C(0),
+    : EnemyTask(parent, (void*)info->m20), m14B0(0), m14B4(0), m14B8(0), m14BC(0), m14C0(0), m14C4(0), m153C(0),
       m1550(0), m15CC(0), m15D0(0), m15D4(0), m15D8(0), m16D8(0), m16DC(0.0f), m17E4(0), m17E8(0), m17F0(0),
       m17FC(150), m1800(10), m1804(0), m1808(0), m1809(0), m180A(0), m180B(0), m1814(0), m1818(15), m1CB8(0),
       m1CBC(0), m1CC4(0), m1CC8(8.0f), m1CCC(300.0f), m1CD4(10), m1CD8(150.0f), m1CDC(30) {

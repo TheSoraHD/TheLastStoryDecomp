@@ -29,7 +29,7 @@ inline float LengthSq_unk(const atn::Vector3& v) {
 }
 
 EnemyLizerdBlade::EnemyLizerdBlade(atn::Task* parent, EnemyInfo_unk* info)
-    : EnemyTask(parent, info->m20), m14B8(0), m14BC(0), m14C0(120), m14C4(205), m14C8(0), m14CC(120),
+    : EnemyTask(parent, (void*)info->m20), m14B8(0), m14BC(0), m14C0(120), m14C4(205), m14C8(0), m14CC(120),
       m14D0(0), m14D8(0) {
     m1420 = 45.0f;
     std::string path("/database/chara/special/db_em_lizerd_blade.csv");

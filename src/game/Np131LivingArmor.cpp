@@ -40,7 +40,7 @@ static float sFadeAlphaTo = 1.0f;
 static int sChecked;
 
 Np131LivingArmor::Np131LivingArmor(atn::Task* parent, const EnemyInfo_unk* info)
-    : EnemyTask(parent, info->m20), m14B0(0), m14B4(0), m14E0(0), m14E4(0), m14E8(0), m14F8(0), m14FC(0) {
+    : EnemyTask(parent, (void*)info->m20), m14B0(0), m14B4(0), m14E0(0), m14E4(0), m14E8(0), m14F8(0), m14FC(0) {
     m54C |= 0x02000000;
     m14B8.LoadRequest("ef_uc069.eff");
     m14C4.LoadRequest("gm005_009a_01.eff");

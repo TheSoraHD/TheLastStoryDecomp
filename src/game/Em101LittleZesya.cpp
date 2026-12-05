@@ -95,7 +95,7 @@ inline void PlayEffectA_unk(atn::EfpFile* efp, atn::Model* model) {
 // strlen of the parameters: same as Em101ElderZesya and Em201ZanGurg (3 variants: literal in a local,
 // declaration order, one declaration)
 Em101LittleZesya::Em101LittleZesya(atn::Task* parent, EnemyInfo_unk* info)
-    : EnemyTask(parent, info->m20), m14B8(0), m14BC(0), m14D0(0), m14EC(0), m14F0(0), m14F4(0), m14F8(0),
+    : EnemyTask(parent, (void*)info->m20), m14B8(0), m14BC(0), m14D0(0), m14EC(0), m14F0(0), m14F4(0), m14F8(0),
       m1514(0), m151C(0), m1520(0), m1528(0), m152C(0), m1530(0), m1534(120), m1538(50), m1540(0.0f), m1548(0),
       m154C(0.0f), m1550(0.0f), m1554(0.0f), m1558(0.0f), m155C(0.0f), m1560(0.0f), m1564(0.0f), m1568(0.05f),
       m15C0(90), m15C4(9.0f), m15CC(0) {

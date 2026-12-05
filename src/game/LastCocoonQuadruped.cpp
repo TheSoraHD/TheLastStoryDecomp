@@ -168,7 +168,7 @@ extern "C" void fn_800F29D0(atn::Model* model, NodeCallback_unk callback);
 // (LH_Binary, Vector3, Matrix3x4, QuadRoutes_unk and ResHandle constructors, the strings, the tokenizer);
 // this one stays under it and inlines them (same problem as the constructor of LastCocoonChrysalis)
 LastCocoonQuadruped::LastCocoonQuadruped(atn::Task* parent, EnemyInfo_unk* info)
-    : EnemyTask(parent, info->m20), m14B8(0), m14BC(0), m14C0(0), m14C4(0), m14C8(0), m14CC(0),
+    : EnemyTask(parent, (void*)info->m20), m14B8(0), m14BC(0), m14C0(0), m14C4(0), m14C8(0), m14CC(0),
       m14D4(0.0f, 0.0f, 0.0f), m14E0(0.0f, 0.0f, 0.0f), m14EC(0), m1554(0), m1558(1), m1574(0), m15A8(0),
       m15B0(0.0f, 0.0f, 0.0f), m15BC(0.0f, 0.0f, 0.0f), m15C8(0), m15CC(0.0f, 0.0f, 0.0f), m1800(0), m18EC(0),
       m18F4(0) {

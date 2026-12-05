@@ -102,7 +102,7 @@ inline void EnemyFieldMagician::PlayFieldEffect_unk(int index) {
 }
 
 EnemyFieldMagician::EnemyFieldMagician(atn::Task* parent, EnemyInfo_unk* info)
-    : EnemyTask(parent, info->m20), m1608(0), m160C(0), m1610(0), m1614(0), m1618(0), m1624(info), m1628(90),
+    : EnemyTask(parent, (void*)info->m20), m1608(0), m160C(0), m1610(0), m1614(0), m1618(0), m1624(info), m1628(90),
       m1650(0), m1654(-1), m1658(-1), m165C(-1), m1660(-1) {
     m54C |= 0x02000000;
     m15C0[0].LoadRequest("ef_sk051a.efp");

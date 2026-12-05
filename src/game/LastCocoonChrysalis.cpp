@@ -35,7 +35,7 @@ extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b); 
 // code of its own). No change: copy-init strings, a named path, flag order, while loop. The weak copies
 // emitted in that state have the sizes of the original ones (token_iterator ctor and ++ differ by 8-16 bytes).
 LastCocoonChrysalis::LastCocoonChrysalis(atn::Task* parent, EnemyInfo_unk* info)
-    : EnemyTask(parent, info->m20), m14B8(0), m14BC(0), m14C0(0), m14C4(0), m14E4(0) {
+    : EnemyTask(parent, (void*)info->m20), m14B8(0), m14BC(0), m14C0(0), m14C4(0), m14E4(0) {
     mStatus.m18 |= 0x01000040;
     mFlag22 = 1;
     std::string dir("database/chara/special/");

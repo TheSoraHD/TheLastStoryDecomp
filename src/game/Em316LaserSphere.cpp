@@ -188,7 +188,7 @@ extern "C" inline int fn_80316F74(CharaStatus* status) {
 
 // NONMATCHING: the tokenizer loop (same open case as LastCocoonChrysalis, docs/inlining.md)
 Em316LaserSphere::Em316LaserSphere(atn::Task* parent, EnemyInfo_unk* info)
-    : EnemyTask(parent, info->m20), m14B8(0), m14BC(0), m14C0(0), m14C4(0), m14C8(0), m14CC(1), m14D0(-1),
+    : EnemyTask(parent, (void*)info->m20), m14B8(0), m14BC(0), m14C0(0), m14C4(0), m14C8(0), m14CC(1), m14D0(-1),
       m14D4(0), m14D8(0.0f, 0.0f, 0.0f), m14E4(0.0f, 0.0f, 0.0f), m14F0(0.25f), m14F4(0.0f, 0.0f, 0.0f),
       m1500(25.0f), m1520(0), m1524(0), m153C(0), m1540(0.0f, 0.0f, 0.0f), m155C(0.0f, 0.0f, 0.0f),
       m1568(0.0f, 0.0f, 0.0f), m1574(60), m1578(0), m15B4(0), m1C84(60), m1C88(15), m1C90(0), m1C94(0),

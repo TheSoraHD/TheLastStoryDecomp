@@ -32,7 +32,7 @@ inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
 }
 
 Em401_01_WhiteLeoPard::Em401_01_WhiteLeoPard(atn::Task* parent, const EnemyInfo_unk* info)
-    : EnemyTask(parent, info->m20), m14C0(0.0f, 0.0f, 0.0f), m155C(0), m1560(0), m1564(0), m1568(9999), m156C(0),
+    : EnemyTask(parent, (void*)info->m20), m14C0(0.0f, 0.0f, 0.0f), m155C(0), m1560(0), m1564(0), m1568(9999), m156C(0),
       m1590(0), m1594(1), m1598(1000.0f), m159C(50), m15A0(50), m15A4(1000) {
     mFlag22 = 1;
     mStatus.mParamB.m9C |= 0x10;
