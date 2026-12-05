@@ -33,7 +33,10 @@ extern "C" GameConfig_unk* lbl_8087F0A8;
 inline void CreateCamera_unk(atn::Model* model) {
     model->m208.reset(new ((MemoryTag)6, "", "", 0) ModelCamera_unk());
 }
-extern "C" int lbl_8087DF50; // inferred: reflections enabled
+// inferred: reflections enabled (.sdata of this unit)
+extern "C" {
+int lbl_8087DF50 = 1;
+}
 // inferred: the field task (lbl_8087F430): sub mode of its camera and the render camera GameCamera::m1F4
 extern "C" GameTask* lbl_8087F430;
 inline int GameCamera::GetMode_unk() const {

@@ -107,7 +107,10 @@ static const char* sErrorShaders[] = {
     "error_unmatched_material",
 };
 
-extern "C" ShaderManager_unk* lbl_8087EFE0;
+// inferred: the instance (.sbss of this unit)
+extern "C" {
+ShaderManager_unk* lbl_8087EFE0;
+}
 
 static Material_unk* sErrorMaterials[4]; // inferred: materials of the error shaders
 

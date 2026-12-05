@@ -53,9 +53,12 @@ struct VoiceEntry_unk {
     int mParams[8];                               // 0x15C
 };
 
-extern "C" VoiceEntry_unk* lbl_8087F350; // inferred: entries
-extern "C" int lbl_8087F354;             // inferred: number of entries
-extern "C" char* lbl_8087F358;           // inferred: buffer with all the names
+// inferred: .sbss of this unit
+extern "C" {
+VoiceEntry_unk* lbl_8087F350; // inferred: entries
+int lbl_8087F354;             // inferred: number of entries
+char* lbl_8087F358;           // inferred: buffer with all the names
+}
 
 
 // inferred: the name map of the voice table: the std::map<unsigned int, const char*> of

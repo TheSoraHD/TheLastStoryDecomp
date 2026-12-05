@@ -27,7 +27,11 @@ namespace MP {
 
 } // namespace MP
 
-extern "C" wchar_t* lbl_8087F868;  // inferred: buffer of all the texts
+// inferred: .sbss of this unit
+extern "C" {
+wchar_t* lbl_8087F868; // inferred: buffer of all the texts
+MP::Text* lbl_8087F86C;
+}
 
 static const char* const sPath = "/database/online/message_table_xx.u16";
 
