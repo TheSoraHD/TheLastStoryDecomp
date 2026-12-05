@@ -47,6 +47,10 @@ extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Mana
 
 #include "game/HitEvent_unk.h"
 
+// inferred: defined before the function-local listeners of fn_8014F8F4 (.bss/.sbss order of the original)
+DamageParam_unk lbl_807C6B90;
+CharaStatus* lbl_8087EE70; // inferred: status used when a hit has no attacker (created on first use)
+
 // inferred: listeners (see gmk/Item.cpp)
 inline CharaListeners_unk* fn_8014F8F4() {
     static CharaListeners_unk sListeners;
@@ -65,7 +69,6 @@ inline void NotifyListeners_unk(CharaListeners_unk* listeners, int id, CharaTask
 }
 
 // inferred: status used when a hit has no attacker (created on first use)
-CharaStatus* lbl_8087EE70;
 static CharaStatus* GetDummyStatus_unk() {
     if (lbl_8087EE70 == 0) {
         lbl_8087EE70 = new ((MemoryTag)3, "", "", 0) CharaStatus;
@@ -950,4 +953,3 @@ int fn_80041A28(int kind, CharaTask* chara, CharaTask* target) {
     return fn_800417E8(kind, chara, target);
 }
 
-DamageParam_unk lbl_807C6B90;
