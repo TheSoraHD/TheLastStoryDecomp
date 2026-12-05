@@ -160,7 +160,12 @@ struct ShaderTexEntry_unk : ShaderTexEntryData_unk {
         mIndex = index;
         mBind = 0;
     }
-    bool operator<(const ShaderTexEntry_unk& o) const { return mId < o.mId; }
+    bool operator<(const ShaderTexEntry_unk& o) const {
+        if (mId < o.mId) {
+            return true;
+        }
+        return false;
+    }
 };
 
 // inferred: a shader (0x14 bytes)

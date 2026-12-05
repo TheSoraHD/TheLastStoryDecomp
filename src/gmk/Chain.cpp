@@ -1,3 +1,4 @@
+#include "math/VecAssign_unk.h"
 #include "game/GameConfig_unk.h"
 #include "gmk/Chain.h"
 #include "atn/Memory.h"
@@ -208,8 +209,9 @@ void Chain::fn_8043CA58() {
         mJoints.mData[i].m4C.y -= m340 * m33C;
         tmp[i].m04 += mJoints.mData[i].m4C;
     }
+    int it = 0;
     int passes = 20;
-    for (int it = 0; it < passes; it++) {
+    for (; it < passes; it++) {
         tmp[0].m04 = m314;
         tmp[mNumJoints - 1].m04 = m320;
         for (int i = 0; i < mNumJoints - 1; i++) {
@@ -217,7 +219,7 @@ void Chain::fn_8043CA58() {
             ChainJoint_unk& b = tmp[i + 1];
             atn::Vector3 n;
             atn::Vector3 d = b.m04 - a.m04;
-            n = d;
+            atn::VecAssign_unk(n, d);
             float len = PSVECMag(&n);
             float k = 0.9f * (a.m58 * m33C - len);
             PSVECNormalize(&n, &n);
@@ -233,7 +235,7 @@ void Chain::fn_8043CA58() {
     for (int i = 0; i < mNumJoints; i++) {
         atn::Vector3 d = tmp[i].m04 - mJoints.mData[i].m04;
         tmp[i].m4C = d;
-        mJoints.mData[i].m4C = d;
+        mJoints.mData[i].m4C = tmp[i].m4C;
         mJoints.mData[i].m04 += tmp[i].m4C;
     }
     fn_8043CF58();

@@ -30,11 +30,15 @@ struct MslIter_unk {
 };
 template <class T>
 inline int operator-(const MslIter_unk<T>& a, const MslIter_unk<T>& b) {
-    return a.mPtr - b.mPtr;
+    T* pa = a.mPtr;
+    T* pb = b.mPtr;
+    return pa - pb;
 }
 template <class T>
 inline bool operator==(const MslIter_unk<T>& a, const MslIter_unk<T>& b) {
-    return a.mPtr == b.mPtr;
+    T* pa = a.mPtr;
+    T* pb = b.mPtr;
+    return pa == pb;
 }
 template <class T>
 inline bool operator!=(const MslIter_unk<T>& a, const MslIter_unk<T>& b) {
