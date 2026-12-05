@@ -28,6 +28,7 @@ extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device
 #include "atn/MemoryMode_unk.h"
 #include "atn/Material_unk.h"
 #include "atn/SceneAddLight_unk.h"
+#include "atn/PostFxManager.h"
 
 extern "C" unsigned int GXGetTexBufferSize(unsigned short width, unsigned short height, unsigned int format,
                                              unsigned char mipmap, unsigned char maxLod);
@@ -492,7 +493,7 @@ void atn::RenderManager::fn_800BDBC8() {
         lbl_8087EEB0->mA0 = 0x12;
     }
 
-    *(int*)((unsigned char*)lbl_8087EF8C + 0x54) = 0;
+    lbl_8087EF8C->mAlloc.mUsed = 0;
     unsigned int red = ColorChannel_unk(lbl_8087EFA8->m03C.r);
     unsigned int green = ColorChannel_unk(lbl_8087EFA8->m03C.g);
     unsigned int blue = ColorChannel_unk(lbl_8087EFA8->m03C.b);
