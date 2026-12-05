@@ -66,15 +66,14 @@ public:
             Finish_unk();
         }
     }
-    static float Scale_unk(float t, float d) {
-        float r = t * d;
-        return r;
-    }
+    // inferred: the delta is computed before the value is stored (as Lerp_unk of game/Em315Coffin.h)
     void Interp_unk() {
-        float old = m56C.mCur;
         float t = m55C / m560;
-        m56C.mCur = m56C.mFrom + Scale_unk(t, m56C.mTo - m56C.mFrom);
-        m56C.mDelta = m56C.mCur - old;
+        float d = t * (m56C.mTo - m56C.mFrom);
+        float cur = m56C.mFrom + d;
+        float delta = cur - m56C.mCur;
+        m56C.mCur = cur;
+        m56C.mDelta = delta;
     }
     void Update_unk() {
         if (!m568) {

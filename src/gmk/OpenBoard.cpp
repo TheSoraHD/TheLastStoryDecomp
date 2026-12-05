@@ -14,9 +14,15 @@ extern "C" char* strcpy(char* dst, const char* src);
 extern "C" char lbl_8087D710[2]; // inferred: " " (field separators of the tab CSV)
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
-// inferred: float variables in .sdata used only here (values 0)
-extern "C" float lbl_8087DFB8;
-extern "C" float lbl_8087DFBC;
+// inferred: float variables in .sdata used only here (values 0; zero data of .sdata needs explicit_zero_data,
+// approved 2026-11-19 for the units that need it to link)
+#pragma push
+#pragma explicit_zero_data on
+extern "C" {
+float lbl_8087DFB8 = 0.0f;
+float lbl_8087DFBC = 0.0f;
+}
+#pragma pop
 extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" void PSMTXInverse(const Mtx src, Mtx inv);
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
@@ -102,13 +108,8 @@ void OpenBoard::Start() {
 }
 
 // inferred: opens the board (motion frame) by the distance of the nearest player in front of it
-// NONMATCHING: 99.76% - float registers of the interpolation (m56C: the new value takes the register
-// of mTo - mFrom in the original, of mFrom here). The bounding box matches with the corners returned
-// by value from inline getters and assigned (temporary + copy), and the half width with `/ 2.0f`.
-// Tried for the interpolation: old after t, Scale_unk without local, Lerp_unk::Interp_unk member,
-// Scale + mFrom, cur local. Before: box by reference/by value/component constructors, min/max locals,
-// a GetBox helper, frame/length/rate locals, the effect call with temporaries/locals/helpers,
-// Start_unk by value/by reference.
+// The bounding box matches with the corners returned by value from inline getters and assigned (temporary +
+// copy), and the half width with `/ 2.0f`; the interpolation computes the delta before storing the value.
 void OpenBoard::vf10() {
     if (m54 == 0) {
         Start();

@@ -2367,7 +2367,7 @@
   "classes": [
    "gmk::OpenBoard"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "gmk/FloatingBox.cpp",
