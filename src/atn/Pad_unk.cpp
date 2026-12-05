@@ -122,7 +122,7 @@ unsigned int fn_800A58F8(Pad_unk* pad, int port) {
     return FlagBit1_unk(lbl_8087F018, port);
 }
 
-bool fn_800A5920(Pad_unk* pad, int port, int all) {
+int fn_800A5920(Pad_unk* pad, int port, int all) {
     for (int i = 0; i < 0x17; i++) {
         if ((all != 0 || (i != 0x11 && i != 0x10)) && fn_800A555C(pad, port, i) != 0) {
             return true;
@@ -134,7 +134,7 @@ bool fn_800A5920(Pad_unk* pad, int port, int all) {
     return lbl_8087F018->fn_800DEEDC(sPortMap[port], 0x13) != 0;
 }
 
-bool fn_800A59F0(Pad_unk* pad, int port) {
+int fn_800A59F0(Pad_unk* pad, int port) {
     for (int i = 0; i < 4; i++) {
         float v = 0.0f;
         v += lbl_8087F018->fn_800DEF94(sPortMap[port], sAxisMap[i]);
@@ -145,7 +145,7 @@ bool fn_800A59F0(Pad_unk* pad, int port) {
     return false;
 }
 
-bool fn_800A5AA4(Pad_unk* pad, int port) {
+int fn_800A5AA4(Pad_unk* pad, int port) {
     for (int i = 0; i < 4; i++) {
         if (lbl_8087F018->fn_800DEFAC(sPortMap[port], sAxisMap[i], 1.0f) != 0) {
             return true;

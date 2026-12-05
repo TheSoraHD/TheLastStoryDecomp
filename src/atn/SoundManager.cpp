@@ -80,14 +80,14 @@ extern "C" void fn_800CB518(atn::SoundRef* self, int fadeFrames) {
     if (self->mPtr != 0 && self->mPtr->mSound != 0) self->mPtr->mSound->FadeIn(fadeFrames);
 }
 
-extern "C" bool fn_800CB538(const atn::SoundRef* self) {
+extern "C" int fn_800CB538(const atn::SoundRef* self) {
     if (self->mPtr != 0) {
         return (self->mPtr->mSound != 0 ? self->mPtr->mSound->GetRemainingFadeFrames() : 0) > 0;
     }
     return false;
 }
 
-extern "C" bool fn_800CB58C(atn::SoundRef* self) {
+extern "C" int fn_800CB58C(atn::SoundRef* self) {
     if (self->mPtr != 0) {
         return self->mPtr->mSound != 0;
     }
