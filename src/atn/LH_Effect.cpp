@@ -1,6 +1,7 @@
 #include "atn/LH_Effect.h"
 #include "atn/EffectFileEntry_unk.h"
 #include "atn/LoadManager.h"
+#include "atn/LoaderFind_unk.h"
 #include "atn/Texture_unk.h"
 #include "atn/EffectTexturePair_unk.h"
 #include "atn/Model_unk.h"

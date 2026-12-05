@@ -3,6 +3,7 @@
 #include "std/string.h"
 #include "atn/Loader_unk.h"
 #include "atn/LoadManager.h"
+#include "atn/LoaderFind_unk.h"
 #include "atn/LoadMotion.h"
 
 extern "C" int fn_800DC500(const char* name, unsigned long len); // inferred: name to id

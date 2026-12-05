@@ -15,7 +15,7 @@ static inline CXCompressionType CXGetCompressionType(const void* srcp) {
     return (CXCompressionType)(*(const u8*)srcp & CX_COMPRESSION_TYPE_MASK);
 }
 
-static inline void CXUncompressRL(const void* srcp, void* destp);
+void CXUncompressRL(const void* srcp, void* destp);
 
 // NONMATCHING: 84% - the original places the inlined CXUncompressRL after the tail calls
 // (beq to a "b" trampoline) and keeps a loop-alignment nop; tried switch/if forms,
@@ -37,7 +37,7 @@ void CXUncompressAny(const void* srcp, void* destp) {
     }
 }
 
-static inline void CXUncompressRL(const void* srcp, void* destp) {
+void CXUncompressRL(const void* srcp, void* destp) {
     const u8* pSrc = (const u8*)srcp;
     u8* pDst = (u8*)destp;
     u32 destCount = CXiConvertEndian_(*(const u32*)pSrc) >> 8;

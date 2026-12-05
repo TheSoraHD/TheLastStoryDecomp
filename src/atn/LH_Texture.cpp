@@ -1,5 +1,6 @@
 #include "atn/LH_Texture.h"
 #include "atn/LoadManager.h"
+#include "atn/LoaderFind_unk.h"
 #include "atn/Loader_unk.h"
 
 extern "C" void DCFlushRange(void* addr, unsigned long size);

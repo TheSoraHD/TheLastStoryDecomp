@@ -1,6 +1,7 @@
 #include "atn/LH_MotionCommandData.h"
 #include "atn/Array_unk.h"
 #include "atn/LoadManager.h"
+#include "atn/LoaderFind_unk.h"
 #include "atn/EfpHandle_unk.h"
 #include "atn/static_string.h"
 #include "game/MotionCmdData_unk.h"

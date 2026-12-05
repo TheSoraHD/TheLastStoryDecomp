@@ -2,6 +2,7 @@
 #include "atn/ModelPose_unk.h"
 #include "atn/Array_unk.h"
 #include "atn/LoadManager.h"
+#include "atn/LoaderFind_unk.h"
 #include "atn/Loader_unk.h"
 #include "math/Vec.h"
 

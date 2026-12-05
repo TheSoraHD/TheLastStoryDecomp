@@ -2520,7 +2520,7 @@
    "atn::LoadColliTree",
    "atn::LH_ColliTree"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/LH_Core.cpp",
@@ -2543,7 +2543,7 @@
    "atn::LoadEfp",
    "atn::LH_Efp"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/FileSystem_unk.cpp",
@@ -2603,7 +2603,7 @@
    "atn::LoadMotionCommandData",
    "atn::LH_MotionCommandData"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/LH_MotionSet.cpp",
@@ -2619,7 +2619,7 @@
    "atn::LoadScene",
    "atn::LH_Scene"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/LH_Texture.cpp",
@@ -2627,7 +2627,7 @@
    "atn::LoadTexture",
    "atn::LH_Texture"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/LH_Xsca.cpp",
@@ -2635,7 +2635,7 @@
    "atn::LoadXsca",
    "atn::LH_Xsca"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/LogMessageTask.cpp",

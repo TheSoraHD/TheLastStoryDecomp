@@ -1,6 +1,7 @@
 #include "atn/LH_ColliObject.h"
 #include "atn/ColliBase.h"
 #include "atn/LoadManager.h"
+#include "atn/LoaderFind_unk.h"
 #include "math/Vec.h"
 
 extern "C" atn::Matrix3x4 lbl_807C7060; // inferred: identity matrix

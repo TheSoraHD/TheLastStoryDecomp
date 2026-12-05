@@ -4,6 +4,7 @@
 // The string pool of the file (0x80755F68, std::string error messages + the "" of `new`) stays here.
 #include "atn/LH_Motion.h"
 #include "atn/LoadManager.h"
+#include "atn/LoaderFind_unk.h"
 #include "atn/LoadMotion.h"
 
 namespace atn {

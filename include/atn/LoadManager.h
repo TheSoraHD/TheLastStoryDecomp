@@ -154,18 +154,7 @@ public:
     // the result goes out through a reference so that it is written straight into the caller's
     // variable (r30) instead of coming back in r3.
     template <class T>
-    void Find_unk(T*& out, unsigned int hash) {
-        std::list<LoadCore*>::iterator it =
-            __find_if_unk(mList.begin(), mList.end(), __HashIs_unk(hash));
-        if (it != mList.end()) {
-            LoadCore* core = *it;
-            if (core->m05 == 0) {
-                out = (T*)core;
-                return;
-            }
-        }
-        out = (T*)fn_8046F834(&m48, hash);
-    }
+    void Find_unk(T*& out, unsigned int hash); // atn/LoaderFind_unk.h
 
     // inferred: returns the resource for `path`, creating it if needed. A template instantiated by
     // each atn::LH_* file (weak copies: LoadColliTree 0x80472DCC, LoadMotion 0x804766B0).

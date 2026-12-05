@@ -2,6 +2,7 @@
 #include "atn/Array_unk.h"
 #include "atn/MotionSlot_unk.h"
 #include "atn/LoadManager.h"
+#include "atn/LoaderFind_unk.h"
 #include "atn/Csv.h"
 #include "gmk/SeTable.h"
 #include "std/vector.h"
