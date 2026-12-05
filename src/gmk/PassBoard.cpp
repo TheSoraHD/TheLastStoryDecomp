@@ -19,7 +19,15 @@ struct PassBoardNames_unk {
     int mCount;
     char mNames[5][0x40];
 };
-extern "C" PassBoardNames_unk lbl_80753960[];
+extern "C" {
+// inferred: names of the board objects of each board (count, names); .rodata of this unit
+const PassBoardNames_unk lbl_80753960[4] = {
+    {2, {"dg040_blade01_0004", "dg040_blade01_0011"}},
+    {3, {"dg040_blade01_0002", "dg040_blade01_0008", "dg040_blade01_0013"}},
+    {4, {"dg040_blade01_0003", "dg040_blade01_0005", "dg040_blade01_0006", "dg040_blade01_0012"}},
+    {2, {"dg040_blade01_0007", "dg040_blade01_0014"}},
+};
+}
 extern "C" GameTask* lbl_8087F430;
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 // inferred: sound of the board (the name is its own object, pointed to from .sdata2)
@@ -85,9 +93,9 @@ PassBoard::~PassBoard() {}
 int PassBoard::vf0C() {
     MapInstance_unk* object;
     unsigned int hash;
-    char* name;
+    const char* name;
     int count;
-    PassBoardNames_unk* names;
+    const PassBoardNames_unk* names;
     MapTask* group;
     MapPartsBase* part;
     int i;
@@ -135,7 +143,7 @@ static inline void PlaySe_unk(atn::Vector3* pos) {
 
 // inferred: collision box of the board, placed at a far point along its rotation (name invented)
 static inline void SetColliBox_unk(PassBoard* self) {
-    atn::Vector3 pos(1.0e16f, 0.0f, 0.0f);
+    atn::Vector3 pos(-60.0f, 0.0f, 0.0f);
     atn::Matrix3x4 mtx;
     __MakeRotation_unk(mtx, self->m78);
     PSMTXMultVec(mtx.m, &pos, &pos);
@@ -151,7 +159,7 @@ void PassBoard::vf10() {
     if (m54 == 0) {
         Start();
     }
-    float dist = -60.0f;
+    float dist = 1.0e16f;
     for (int i = 0; i < 5; i++) {
         if (mPairs[i].mB != 0 && mPairs[i].mA != 0) {
             atn::Vector3 pos = ((MapInstance_unk*)mPairs[i].mA)->mInst.mMtx.GetTrans_unk();
@@ -169,7 +177,7 @@ void PassBoard::vf10() {
         if (dist < mDistance[i]) {
             m860 = i;
             if (old != i && i == 2) {
-                atn::Vector3 pos(1.0e16f, 0.0f, 0.0f);
+                atn::Vector3 pos(-60.0f, 0.0f, 0.0f);
                 atn::Matrix3x4 mtx;
                 __MakeRotation_unk(mtx, m78);
                 PSMTXMultVec(mtx.m, &pos, &pos);
