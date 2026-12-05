@@ -157,7 +157,7 @@ void LogMessageTask::vf14() {
 }
 
 extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text
-extern "C" int wmemcmp(const wchar_t* a, const wchar_t* b, int n);
+extern "C" int wmemcmp(const wchar_t* a, const wchar_t* b, unsigned long n);
 extern "C" void fn_803B3D2C(std::basic_string<wchar_t>* s); // inferred: converts the message tags
 
 // inferred: text of a wide buffer, the empty text for null (names invented)

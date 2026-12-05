@@ -943,7 +943,7 @@ inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int 
 }
 extern "C" float fn_8006EF48(atn::Font_unk* font, float size, const wchar_t* text, float f2, int a, int b);
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...);                      // inferred: wide sprintf
-extern "C" int swprintf(wchar_t* s, unsigned int n, const wchar_t* format, ...);
+extern "C" int swprintf(wchar_t* s, unsigned long n, const wchar_t* format, ...);
 extern "C" double sin(double x);
 extern "C" double asin(double x);
 
@@ -5710,7 +5710,7 @@ void BattleTask::fn_80108A5C(CharaTask* chara, const atn::Vector3* dir) {
 }
 
 // inferred: the early return as !(a) || !(b) gives the bne over a blr of the original
-extern "C" int swprintf(wchar_t* s, unsigned int n, const wchar_t* format, ...);
+extern "C" int swprintf(wchar_t* s, unsigned long n, const wchar_t* format, ...);
 
 // inferred: the kind of damage has a popup (inlined); name invented
 inline bool IsPopupKind_unk(int kind) {
