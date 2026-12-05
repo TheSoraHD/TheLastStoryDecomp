@@ -547,7 +547,8 @@ void Em003LesserDaemon::vf10() {
     if (m55C == 2) {
         fn_8016E970(3);
     }
-    bool broken = m1624 == 0;
+    bool broken; // inferred: assigned below, not initialized (the goto to update jumps over it)
+    broken = m1624 == 0;
     m14BC++;
     if (broken) {
         m1670++;
