@@ -36,7 +36,8 @@ extern "C" void fn_800D5C84(float m[3][4], float sx, float sy, float c, float s,
 
 // inferred: one blur matrix: scaled by (1 + sx, 1 + sy) and rotated by `angle` around the center
 inline void SetBlurMtx_unk(float m[3][4], float sx, float sy, float angle) {
-    fn_800D5C84(m, 1.0f + sx, 1.0f + sy, sin(angle), cos(angle), 0.5f * sx, 0.5f * sy);
+    float c = cos(angle); // inferred: before the call (order of the .sdata2 pool of the original)
+    fn_800D5C84(m, 1.0f + sx, 1.0f + sy, sin(angle), c, 0.5f * sx, 0.5f * sy);
 }
 
 // NONMATCHING: 97.93% - stack slots/order of the K colors and registers of the TEV loop (~8 variants)
