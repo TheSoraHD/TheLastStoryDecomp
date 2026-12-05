@@ -46,7 +46,6 @@ union EngineSegment_unk {
 #include "atn/XsfCurveSet_unk.h"
 
 static float sMachineTolerance;
-static int sToleranceInit;
 
 // inferred: polyZeroes (real roots of a polynomial in [a, b]); defined after zeroin
 extern "C" int fn_80507BBC(float* poly, int deg, float a, int aClosed, float b, int bClosed, float* roots);
@@ -380,9 +379,9 @@ static inline void bezierToPower(float a1, float b1, float c1, float d1, float* 
     *d2 = a1;
 }
 
-// NONMATCHING: 98.3% - the flag test is scheduled before the FPR saves in the original
 // inferred: engineBezierCreate
 extern "C" int fn_80508458(EngineBezier_unk* bezier, float* x, float* y) {
+    static int sToleranceInit; // inferred: a static of the function (its test is scheduled into the prologue)
     if (!sToleranceInit) {
         init_tolerance();
         sToleranceInit = 1;
