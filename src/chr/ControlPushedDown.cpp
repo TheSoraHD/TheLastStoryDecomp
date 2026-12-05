@@ -157,7 +157,7 @@ ControlPushedDown::ControlPushedDown(Chara_unk* chara, const atn::Vector3& dir, 
         if (ChaserNpc::fn_8018059C() == 0 || ChaserNpc::fn_8018059C()->m14B0 == 0 ||
             ChaserNpc::fn_8018059C()->m14B0 == 5) {
             CharaTask* speaker = lbl_8087F498->fn_803EAC20();
-            if (speaker == 0 || (speaker != mChara && (unsigned int)speaker->m7C != (unsigned int)mChara->m7C)) {
+            if (speaker == 0 || (speaker != mChara && speaker->m7C != mChara->m7C)) {
                 int mode = lbl_8087F430 != 0 ? lbl_8087F430->fn_803761DC() : 0;
                 if (mode == 1) {
                     lbl_8087F498->fn_803EAA7C(mChara, 1, 10.0f);
