@@ -21,6 +21,13 @@ inline void SwapF32_unk(void* p) {
     __stwbrx(*(u32_unk*)&f, p, 0);
 }
 
+// inferred: chunk 0x205 entry (five vectors and a float)
+struct ColliFace_unk {
+    float m00[5][3];
+    float m3C;
+    u32_unk m40; // inferred: not swapped
+};
+
 // inferred: self-relative offset stored in place
 inline void* Rel_unk(void* field) {
     return (char*)field + *(int*)field;
@@ -53,25 +60,26 @@ ColliObjectData_unk::ColliObjectData_unk(void* data) : mFile(data, *(const u32_u
 
 ColliObjectData_unk::~ColliObjectData_unk() {}
 
-// NONMATCHING: 38.4% - the original unrolls the byte swap loops (Wii/1.3 never unrolls a loop
-// whose body uses __stwbrx) and inlines the recursion once
+// NONMATCHING: 82.6% - stack slots of the float temporaries (ascending in the original) and the
+// increments of the inner loop pointers
 void ColliObjectData_unk::fn_8043F694() {
     ChunkFile_unk::Chunk* c = mFile.m10->mChunks;
     u32_unk count = mFile.GetChunkCount();
     for (u32_unk i = 0; i < count; i++, c++) {
         switch (c->mType) {
         case 0x205: {
-            char* p = (char*)c->mData;
-            for (u32_unk j = 0; j < c->mSize / 0x44; j++) {
+            ColliFace_unk* p = (ColliFace_unk*)c->mData;
+            u32_unk n = c->mSize / sizeof(ColliFace_unk);
+            for (u32_unk j = 0; j < n; j++) {
                 for (int k = 0; k < 3; k++) {
-                    SwapF32_unk(p + k * 4);
-                    SwapF32_unk(p + 0x0C + k * 4);
-                    SwapF32_unk(p + 0x18 + k * 4);
-                    SwapF32_unk(p + 0x24 + k * 4);
-                    SwapF32_unk(p + 0x30 + k * 4);
+                    SwapF32_unk(&p->m00[0][k]);
+                    SwapF32_unk(&p->m00[1][k]);
+                    SwapF32_unk(&p->m00[2][k]);
+                    SwapF32_unk(&p->m00[3][k]);
+                    SwapF32_unk(&p->m00[4][k]);
                 }
-                SwapF32_unk(p + 0x3C);
-                p += 0x44;
+                SwapF32_unk(&p->m3C);
+                p++;
             }
             break;
         }
@@ -97,7 +105,8 @@ void ColliObjectData_unk::fn_8043F694() {
         }
         case 0x209: {
             char* p = (char*)c->mData;
-            for (u32_unk j = 0; j < c->mSize / 0x20; j++) {
+            u32_unk n = c->mSize / 0x20;
+            for (u32_unk j = 0; j < n; j++) {
                 SwapU32_unk(p);
                 SwapU32_unk(p + 0x04);
                 SwapU32_unk(p + 0x08);

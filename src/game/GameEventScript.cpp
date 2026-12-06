@@ -2400,7 +2400,8 @@ int GameEventScript::fn_8039CC24(int id) {
 // inferred: handlers of the commands, by index (member function pointers in .rodata)
 extern "C" const ScriptCmdFn_unk lbl_8074F0B0[];
 
-// NONMATCHING: 89.8% - block layout of the two returns 0 and the registers of the inlined recursive call
+// NONMATCHING: 92.2% - block layout of the two returns 0 (the original returns 1 for 7/8 on its own; a
+// third separate return stops the unrolling of the count loop) and the registers of the recursive call
 // (the original keeps &m94->mCmds and reloads the count)
 // inferred: the first enabled command from `cmd` (skipping commands 9) is a choice (7, 8, or 15 with
 // GameConfig_unk::m0B8)
@@ -2414,7 +2415,10 @@ int GameEventScript::fn_8039CCD0(const ScriptCmd_unk* cmd) {
             if ((cmd->m04 & 1) == 1 || cmd->mCmd == 9) {
                 return fn_8039CCD0((const ScriptCmd_unk*)((const char*)cmd + lbl_8074ED24[cmd->mCmd]));
             }
-            return cmd->mCmd - 7 <= 1 || (lbl_8087F0A8->m0B8 != 0 && cmd->mCmd == 15);
+            if (cmd->mCmd - 7 <= 1) {
+                return 1;
+            }
+            return lbl_8087F0A8->m0B8 != 0 && cmd->mCmd == 15;
         }
     }
     return 0;
@@ -2638,7 +2642,7 @@ void GameEventScript::fn_8039DA38(ScriptResult_unk& result, const ScriptCmd_unk*
     result.mNext = NextCmd_unk(cmd);
 }
 
-// NONMATCHING: 91.3% - registers of the inlined fn_8039CCD0 (as fn_8039E328)
+// NONMATCHING: 93.1% - registers of the inlined fn_8039CCD0 (as fn_8039E328)
 // inferred: waits until the message is read (or m10 frames, if positive), then goes on
 void GameEventScript::fn_8039DB2C(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
     const ScriptArgs_unk* args = static_cast<const ScriptArgs_unk*>(cmd);
@@ -2694,7 +2698,7 @@ struct ScriptChoiceArgs_unk : public ScriptCmd_unk {
     int mTimeout;  // 0x2C: frames before the last choice is taken (0: none)
 };
 
-// NONMATCHING: 92% - the inlined fn_8039CCD0 differs as that function does, and the label search
+// NONMATCHING: 93.7% - the inlined fn_8039CCD0 differs as that function does, and the label search
 // branches/registers
 // inferred: waits for the choice of the message window and picks the next command from it
 void GameEventScript::fn_8039E328(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
@@ -2795,7 +2799,7 @@ void GameEventScript::fn_8039EACC(ScriptResult_unk& result, const ScriptCmd_unk*
     result = ScriptResult_unk(NextCmd_unk(args), 1);
 }
 
-// NONMATCHING: 93.4% - registers of the inlined FindLabel_unk and the inlined fn_8039CCD0 (as fn_8039E328)
+// NONMATCHING: 95.4% - registers of the inlined FindLabel_unk and the inlined fn_8039CCD0 (as fn_8039E328)
 // inferred: waits for a yes/no choice of the message window (choice 0: m0C/m10, else m14/m18, as
 // kind/label of fn_8039E328), after mBC frames
 void GameEventScript::fn_8039EBB8(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
