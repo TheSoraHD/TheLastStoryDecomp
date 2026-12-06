@@ -33,7 +33,7 @@ def load(u):
 
 TYPEOPS = ('lbz', 'lha', 'lhz', 'lwz', 'stb', 'sth', 'stw', 'extsb', 'extsh', 'clrlwi', 'lfd', 'stfd', 'frsp',
            'xoris', 'cntlzw', 'fsel', 'stwbrx', 'sthbrx', 'mulhwu', 'mulhw', 'divw', 'divwu', 'srawi', 'srwi', 'fctiwz',
-           'fmadds', 'fmsubs', 'fnmadds', 'fnmsubs', 'fmuls', 'fadds', 'fsubs', 'fneg')
+           'fmadds', 'fmsubs', 'fnmadds', 'fnmsubs', 'fmuls', 'fadds', 'fsubs', 'fneg', 'slw', 'andi', 'mfcr', 'neg', 'subfe', 'addze', 'adde')
 def ops(side, name):
     import collections
     for s in side['symbols']:
