@@ -35,6 +35,16 @@ public:
     int mFrames;          // 0x2C: inferred: expected length in frames
 };
 
+// inferred: created by CharaTask::fn_80165F54 (control 0x6C)
+class ControlClimbDeck : public ControlBase {
+public:
+    ControlClimbDeck(Chara_unk* chara, const atn::Vector3& rot); // 0x801BB8BC
+    virtual int vf0C();                                           // 0x801BBBDC
+    int m08;          // inferred: frame counter
+    unsigned char m0C[0x18 - 0x0C];
+    atn::Vector3 m18; // inferred: position on the deck
+};
+
 class ControlCrawling : public ControlBase {
 public:
     ControlCrawling(Chara_unk* chara, const atn::Vector3& a, const atn::Vector3& b); // 0x801BBC48
@@ -44,16 +54,6 @@ public:
     atn::Vector3 mDir;    // 0x20: inferred: direction of the crawl (unit)
     int mFrames;          // 0x2C: inferred: expected length in frames (unused here)
     int mState;           // 0x30: inferred: 0 entering, 1 crawling, 2 leaving
-};
-
-// inferred: created by CharaTask::fn_80165F54 (control 0x6C)
-class ControlClimbDeck : public ControlBase {
-public:
-    ControlClimbDeck(Chara_unk* chara, const atn::Vector3& rot); // 0x801BB8BC
-    virtual int vf0C();                                           // 0x801BBBDC
-    int m08;          // inferred: frame counter
-    unsigned char m0C[0x18 - 0x0C];
-    atn::Vector3 m18; // inferred: position on the deck
 };
 
 } // namespace chr
