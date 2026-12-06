@@ -11,7 +11,7 @@ extern "C" atn::RenderConfig* lbl_8087EFA8; // render settings (created by fn_80
 // inferred: weak copy 0x8047C7DC (Event/Manager.cpp; also inlined in MapTask::fn_804A0F80): the colour
 // matrix of the scene when it has one, else the one of the render settings
 inline ColorMatrixParam_unk* atn::Scene::fn_8047C7DC() {
-    return mColorMatrix.mSet != 0 ? &mColorMatrix.mValue : &lbl_8087EFA8->m324;
+    return mColorMatrixSet != 0 ? &mColorMatrix : &lbl_8087EFA8->m324;
 }
 
 #endif

@@ -301,7 +301,7 @@ void MapPartsArea::ParseScene(atn::Scene* scene, atn::CsvTab& csv) {
     } else if (strcmp(key, "COLOR_MATRIX") == 0) {
         ColorMatrixParam_unk matrix;
         matrix.fn_800BBFE8(&csv);
-        scene->mColorMatrix.Set_unk(matrix);
+        scene->SetColorMatrix_unk(matrix);
     } else if (strcmp(key, "RAIN") == 0) {
         RainParam_unk rain;
         rain.fn_800BB994(&csv);
@@ -435,7 +435,7 @@ void MapPartsArea::vf1C(void* menu) {
             void* godRay = fn_8008937C(folder, "GodRay");
             mAreas[i]->mScene.fn_8047C780()->fn_800BB4FC(godRay);
         }
-        if (mAreas[i]->mScene.mColorMatrix.mSet != 0) {
+        if (mAreas[i]->mScene.mColorMatrixSet != 0) {
             void* matrix = fn_8008937C(folder, "ColorMatrix");
             mAreas[i]->mScene.fn_8047C7DC()->fn_800BC194(matrix);
         }

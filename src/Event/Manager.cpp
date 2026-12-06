@@ -1480,7 +1480,7 @@ void fn_80482B54(MapArea* area, void* arg) {
             cm.mRows[i].z = t * cm.mRows[i].z + (1.0f - t) * target.mRows[i].z;
             cm.mRows[i].w = t * cm.mRows[i].w + (1.0f - t) * target.mRows[i].w;
         }
-        area->mScene.mColorMatrix.Set_unk(cm);
+        area->mScene.SetColorMatrix_unk(cm);
         blend->mIndex++;
     }
 }

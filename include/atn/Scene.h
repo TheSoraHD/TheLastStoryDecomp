@@ -17,8 +17,9 @@ namespace atn {
 struct Light;
 
 
-// inferred: render setting overridden by a scene: flag + value (the scene uses mValue instead of the one of
-// the render settings when mSet is nonzero; game/TownTask.cpp copies them with Set_unk). Name invented.
+// inferred: render setting overridden by a scene: flag + value; no longer used by atn::Scene (its overrides are flat
+// members), kept because removing it renumbers the @N labels of the units that include this header (it was used as
+// mSet + mValue, the value used instead of the one of the render settings when mSet is nonzero). Name invented.
 template <typename T>
 struct Override_unk {
     Override_unk() : mSet(0) {}
@@ -79,6 +80,10 @@ public:
         mRainSet = 1;
         mRain = v;
     }
+    void SetColorMatrix_unk(const ColorMatrixParam_unk& v) {
+        mColorMatrixSet = 1;
+        mColorMatrix = v;
+    }
     void SetHaze_unk(const HazeParam_unk& v) {
         mHazeSet = 1;
         mHaze = v;
@@ -124,7 +129,8 @@ public:
     HazeParam_unk mHaze;                              // 0x1F8
     int mShadowSet;                                   // 0x234: inferred: mShadow overrides the render settings
     ShadowParam_unk mShadow;                          // 0x238: not an Override_unk (see atn/Scene.cpp constructor)
-    Override_unk<ColorMatrixParam_unk> mColorMatrix;  // 0x260
+    int mColorMatrixSet;                              // 0x260
+    ColorMatrixParam_unk mColorMatrix;                // 0x264
 };
 
 } // namespace atn

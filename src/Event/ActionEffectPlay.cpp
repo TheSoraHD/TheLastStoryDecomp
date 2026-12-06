@@ -1432,7 +1432,7 @@ int ActionCameraChange::vf0C(Action* arg, int phase) {
 }
 
 void ActionColorMatrix::fn_80561B50(MapArea* model, void* arg) {
-    ColorMatrixParam_unk* dst = model->mScene.mColorMatrix.mSet != 0 ? &model->mScene.mColorMatrix.mValue : &lbl_8087EFA8->m324;
+    ColorMatrixParam_unk* dst = model->mScene.mColorMatrixSet != 0 ? &model->mScene.mColorMatrix : &lbl_8087EFA8->m324;
     *dst = *(ColorMatrixParam_unk*)arg;
 }
 
@@ -1492,7 +1492,7 @@ int ActionColorMatrix::vf08(Action* arg) {
         dst.mRows[i].w = dst.mRows[i].w * rate + src.mRows[i].w * inv;
     }
     atn::Scene* target = atn::RenderManager::instance_->fn_800C16B4();
-    ColorMatrixParam_unk* out = target->mColorMatrix.mSet != 0 ? &target->mColorMatrix.mValue : &lbl_8087EFA8->m324;
+    ColorMatrixParam_unk* out = target->mColorMatrixSet != 0 ? &target->mColorMatrix : &lbl_8087EFA8->m324;
     *out = dst;
     MapManager::instance_->fn_80491528(boost::bind(&ActionColorMatrix::fn_80561B50, this, _1, _2), &dst);
     return 0;

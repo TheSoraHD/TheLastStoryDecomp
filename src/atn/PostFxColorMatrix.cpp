@@ -58,7 +58,7 @@ PostFxColorMatrix::PostFxColorMatrix() : mOwner(0), mTime(0.0f) {}
 // from lum[i] directly give the FPR allocation and scheduling of the original
 void PostFxColorMatrix::fn_800AA8DC() {
     atn::Scene* owner = atn::RenderManager::instance_->fn_800C1424();
-    ColorMatrix_unk* src = owner->mColorMatrix.mSet != 0 ? &owner->mColorMatrix.mValue : &lbl_8087EFA8->m324;
+    ColorMatrix_unk* src = owner->mColorMatrixSet != 0 ? &owner->mColorMatrix : &lbl_8087EFA8->m324;
     mTime += 0.05f;
     if (mTime >= 1.0f) {
         mOwner = 0;
