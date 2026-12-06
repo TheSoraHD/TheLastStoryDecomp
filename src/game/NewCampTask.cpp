@@ -483,10 +483,8 @@ extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int detach); // in
 // inferred: motion blur of the render settings (+0x240)
 // inferred: closes the camp: restores the scene, the camera and the post effects saved when the camp opened
 // (mB1C), closes the parts and turns off the effects of the camp
-// NONMATCHING: 98.8% - the copies of the Override_unk members of the scene (GodRay, HazeParam_unk and
-// ColorMatrixParam_unk: weak copies 0x8052BBEC, 0x8047C7FC, 0x80453DBC in the original, other types here) and
-// registers of the camera copy as fn_8052C6CC; the copies of Texture and of the vectors are called as in the
-// original since the operator= of std::vector is defined (std/vector_assign.h)
+// NONMATCHING: 99.9% - registers of the four rows of the inlined copy of the color matrix (m324) of fn_8052FA44;
+// the copies of the scene (flag + operator= of the value) are as in the original
 void NewCampTask::fn_8052CA6C() {
     if (lbl_8087F430 != 0) {
         ((GameTask*)lbl_8087F430)->fn_8036E624();
@@ -674,7 +672,7 @@ void NewCampTask::fn_8052DEEC(int state) {
 }
 
 // inferred: saves the scene, the camera and the post effects of the game (done when the camp opens)
-// NONMATCHING: 97.6% - the copies of the Override_unk members of the scene (as fn_8052CA6C)
+// NONMATCHING: 99.13% - order of the two stores of the copy of the bloom (0xC8/0xCC)
 void NewCampView_unk::fn_8052E1A0() {
     mScene = *atn::RenderManager::instance_->fn_800C16B4();
     mCamera = atn::RenderManager::instance_->mCamera;
@@ -687,7 +685,6 @@ void NewCampView_unk::fn_8052E1A0() {
 }
 
 // inferred: sets the scene, the camera and the post effects of the view
-// NONMATCHING: 98.5% - the copies of the Override_unk members of the scene (as fn_8052CA6C)
 void NewCampView_unk::fn_8052FA44() {
     *atn::RenderManager::instance_->fn_800C16B4() = mScene;
     atn::RenderManager::instance_->SetCamera_unk(mCamera);

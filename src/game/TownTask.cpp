@@ -102,8 +102,8 @@ int TownTask::vf0C() {
 extern "C" PlayerManager* lbl_8087F8A0;
 
 extern "C" atn::RenderConfig* lbl_8087EFA8;
-inline const ColorMatrixParam_unk& TownGetE_unk(const atn::Override_unk<ColorMatrixParam_unk>& p) {
-    return p.mSet != 0 ? p.mValue : lbl_8087EFA8->m324;
+inline const ColorMatrixParam_unk& TownGetE_unk(const atn::Scene& p) {
+    return p.mColorMatrixSet != 0 ? p.mColorMatrix : lbl_8087EFA8->m324;
 }
 
 // NONMATCHING: 98.3% - register allocation of the copied meshes (src gets r30 in the original), the
@@ -154,7 +154,7 @@ void TownTask::vf10() {
                 dst->mScene.mShadowSet = 1;
                 dst->mScene.mShadow = src->mScene.mShadow;
                 dst->mScene.SetGodRay_unk(src->mScene.mGodRay);
-                dst->mScene.mColorMatrix.Set_unk(TownGetE_unk(src->mScene.mColorMatrix));
+                dst->mScene.SetColorMatrix_unk(TownGetE_unk(src->mScene));
                 dst->mScene.SetRain_unk(src->mScene.mRain);
                 dst->mScene.SetHaze_unk(src->mScene.mHaze);
             }
