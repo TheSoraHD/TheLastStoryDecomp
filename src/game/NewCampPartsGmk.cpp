@@ -45,58 +45,6 @@ static const NewCampGmkName_unk sGmkNames[13] = {
 static const char* const sMenuBack = "menu_back";
 
 
-// inferred: small records of the scene state (copied by weak copy constructors)
-struct SceneRec1C_unk {
-    int m00;
-    float m04;
-    float m08;
-    float m0C;
-    float m10;
-    float m14;
-    float m18;
-};
-struct SceneRec50_unk {
-    int m00;
-    atn::Vector2_unk m04;
-    atn::Vector2_unk m0C;
-    atn::Vector2_unk m14;
-    float m1C;
-    float m20;
-    atn::Vector3 m24;
-    atn::Vector3 m30;
-    atn::SimpleArray<atn::Texture_unk> m3C;
-    int m44;
-    int m48;
-    int m4C;
-};
-struct SceneRec48b_unk {
-    int m00;
-    int m04;
-    int m08;
-    int m0C;
-    int m10;
-    int m14;
-    int m18;
-    float m1C;
-    float m20;
-    float m24;
-    float m28;
-    float m2C;
-    float m30;
-    float m34;
-    atn::Vector3 m38;
-    float m44;
-};
-struct SceneRec28b_unk {
-    int m00;
-    int m04;
-    float m08;
-    float m0C;
-    float m10;
-    float m14;
-    float m18;
-    atn::Vector3 m1C;
-};
 struct ScenePair_unk {
     int a;
     int b;
