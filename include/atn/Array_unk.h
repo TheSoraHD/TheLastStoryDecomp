@@ -110,6 +110,13 @@ public:
     }
     T& operator[](int i) { return mData[i]; }
     const T& operator[](int i) const { return mData[i]; }
+    // inferred: the weak copy 0x8047AEBC (game/main.cpp, the frame callbacks) has the body of push_back one
+    // inline level down (the stack slots of the boost::function temporaries of the two reserves and of the
+    // assignment come out mirrored otherwise), while the users that inline push_back (GimmickManager
+    // fn_803EE7FC, the vf50 of the enemies) and the weak copy of TacView take it directly: a second method
+    // that appends through push_back. Name invented; defined in game/main.cpp, its only user (a parameter
+    // name here takes an @N in every unit that includes this header).
+    void Add_unk(const T&);
     void push_back(const T& value) {
         if (mData == 0 || mCapacity == 0) {
             reserve(8);

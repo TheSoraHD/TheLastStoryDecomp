@@ -99,14 +99,20 @@ inline void CreateFrameCallbacks_unk() {
     }
 }
 
+// inferred: atn::SimpleVector::Add_unk (include/atn/Array_unk.h), weak copy 0x8047AEBC
+template <class T>
+void atn::SimpleVector<T>::Add_unk(const T& value) {
+    push_back(value);
+}
+
 // inferred: registers the per-frame callbacks of the reset/shutdown and error handlers (name invented).
 // As an inline helper it rejects its own candidates (the three push_back) and is inlined raw into
 // fn_8047A4C8, which then inlines its other candidates as the original does (39.7% -> 76%).
 inline void RegistFrameCallbacks_unk() {
     CreateFrameCallbacks_unk();
-    lbl_8087EE94->push_back(boost::bind(&ResetShutdown::fn_80570CF8, lbl_8087F9A0));
-    lbl_8087EE94->push_back(boost::bind(&ErrorManager::fn_80363DBC, lbl_8087F420));
-    lbl_8087EE94->push_back(boost::bind(&ErrorManager::fn_803646C4, lbl_8087F420));
+    lbl_8087EE94->Add_unk(boost::bind(&ResetShutdown::fn_80570CF8, lbl_8087F9A0));
+    lbl_8087EE94->Add_unk(boost::bind(&ErrorManager::fn_80363DBC, lbl_8087F420));
+    lbl_8087EE94->Add_unk(boost::bind(&ErrorManager::fn_803646C4, lbl_8087F420));
 }
 
 extern "C" HeapInfo_unk* lbl_8087F534;
