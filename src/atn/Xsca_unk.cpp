@@ -42,12 +42,17 @@ static inline unsigned int __Swap32_unk(unsigned int x) {
     return r;
 }
 
+// inferred: byte swap as a C expression (MWCC stores it with stwbrx)
+static inline unsigned int __SwapE_unk(unsigned int v) {
+    return (v << 24) | (v >> 24) | ((v >> 8) & 0xFF00) | ((v << 8) & 0xFF0000);
+}
+
 // inferred: byte swap of three floats
 static inline XsfVec_unk __SwapVec_unk(float x, float y, float z) {
     XsfVec_unk r;
-    __stwbrx(*(unsigned int*)&x, &r.x, 0);
-    __stwbrx(*(unsigned int*)&y, &r.y, 0);
-    __stwbrx(*(unsigned int*)&z, &r.z, 0);
+    *(unsigned int*)&r.x = __SwapE_unk(*(unsigned int*)&x);
+    *(unsigned int*)&r.y = __SwapE_unk(*(unsigned int*)&y);
+    *(unsigned int*)&r.z = __SwapE_unk(*(unsigned int*)&z);
     return r;
 }
 
@@ -212,10 +217,8 @@ XsfCurveSet_unk* Xsca_unk::fn_805BDE48(XscaEntry_unk* entry, const std::string& 
     return curves;
 }
 
-// NONMATCHING: 97.02% - only the scheduling of the three
-// byte swaps: the original keeps the addresses of the results in r6/r7/r5 and interleaves the
-// swaps with the copies. Tried the swaps through an inline (by value/reference), a struct, the
-// statement order.
+// NONMATCHING: 99.86% - registers of the result addresses of the three byte swaps (r6/r7/r5 in
+// the original); the swaps are the C expression stored with stwbrx (97.02% with __stwbrx)
 // inferred: same as fn_805BDE48 for a file with the other byte order
 XsfCurveSet_unk* Xsca_unk::fn_805BE37C(XscaEntry_unk* entry, const std::string& name) {
     XsfIter_unk it;
@@ -235,9 +238,9 @@ XsfCurveSet_unk* Xsca_unk::fn_805BE37C(XscaEntry_unk* entry, const std::string& 
     x = header[1];
     y = header[2];
     z = header[3];
-    __stwbrx(*(unsigned int*)&x, &rx, 0);
-    __stwbrx(*(unsigned int*)&y, &ry, 0);
-    __stwbrx(*(unsigned int*)&z, &rz, 0);
+    *(unsigned int*)&rx = __SwapE_unk(*(unsigned int*)&x);
+    *(unsigned int*)&ry = __SwapE_unk(*(unsigned int*)&y);
+    *(unsigned int*)&rz = __SwapE_unk(*(unsigned int*)&z);
     curves->m04 = rx;
     curves->m08 = ry;
     curves->m0C = rz;
