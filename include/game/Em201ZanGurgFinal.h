@@ -21,6 +21,13 @@ public:
     virtual void vf14();
     virtual void vf3C(HitMsg_unk* hit, int);
     virtual void vf40(HitMsg_unk* hit);
+    // inferred: inline (weak copy 0x8026FBD4): nonzero in the middle of the jump (state 24)
+    virtual int vfE4() {
+        if (m58C == 24 && mMotion.mTracks[0].m08 > 45.0f && mMotion.mTracks[0].m08 < 67.0f) {
+            return 1;
+        }
+        return 0;
+    }
     // inferred: inline (weak copy 0x8026FBB8 at the end of the file): every hit is refused while the
     // shield is up
     virtual int vf4C(void* attacker, HitInfo_unk* hit, int arg, const atn::Vector3* dir) {
@@ -31,13 +38,6 @@ public:
     virtual void vf6C(int kind, CharaTask* other);
     virtual void vf98();
     virtual void vf9C(int arg);
-    // inferred: inline (weak copy 0x8026FBD4): nonzero in the middle of the jump (state 24)
-    virtual int vfE4() {
-        if (m58C == 24 && mMotion.mTracks[0].m08 > 45.0f && mMotion.mTracks[0].m08 < 67.0f) {
-            return 1;
-        }
-        return 0;
-    }
 
     inline void SetState_unk(int state, int control);
     inline void ToIdle_unk(); // inferred: back to state 6 (inlined copy of fn_8026AF78)
