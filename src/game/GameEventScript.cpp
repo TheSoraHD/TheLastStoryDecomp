@@ -2642,7 +2642,7 @@ void GameEventScript::fn_8039DA38(ScriptResult_unk& result, const ScriptCmd_unk*
     result.mNext = NextCmd_unk(cmd);
 }
 
-// NONMATCHING: 93.1% - registers of the inlined fn_8039CCD0 (as fn_8039E328)
+// NONMATCHING: 94.7% - registers of the inlined fn_8039CCD0 (as fn_8039E328)
 // inferred: waits until the message is read (or m10 frames, if positive), then goes on
 void GameEventScript::fn_8039DB2C(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
     const ScriptArgs_unk* args = static_cast<const ScriptArgs_unk*>(cmd);
@@ -2661,8 +2661,7 @@ void GameEventScript::fn_8039DB2C(ScriptResult_unk& result, const ScriptCmd_unk*
         }
     } else if (mB4 >= args->m10) {
         result.mNext = NextCmd_unk(cmd);
-        int state = window->mState;
-        result.mWait = !(state == 2 || state == 4 || state == 0);
+        result.mWait = !(window->IsShown_unk() || window->mState == 0);
     } else {
         result.SetNext_unk(cmd, 1);
         if (++mB4 >= args->m10) {
@@ -2698,7 +2697,7 @@ struct ScriptChoiceArgs_unk : public ScriptCmd_unk {
     int mTimeout;  // 0x2C: frames before the last choice is taken (0: none)
 };
 
-// NONMATCHING: 93.7% - the inlined fn_8039CCD0 differs as that function does, and the label search
+// NONMATCHING: 96.0% - the inlined fn_8039CCD0 differs as that function does, and the label search
 // branches/registers
 // inferred: waits for the choice of the message window and picks the next command from it
 void GameEventScript::fn_8039E328(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
@@ -2733,8 +2732,7 @@ void GameEventScript::fn_8039E328(ScriptResult_unk& result, const ScriptCmd_unk*
         }
     } else {
         result.mNext = mAC;
-        int state = window->mState;
-        result.mWait = !(state == 2 || state == 4 || state == 0);
+        result.mWait = !(window->IsShown_unk() || window->mState == 0);
     }
 }
 
