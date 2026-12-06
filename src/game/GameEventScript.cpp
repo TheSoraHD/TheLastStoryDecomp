@@ -5805,12 +5805,8 @@ void GameEventScript::fn_803A9138(ScriptResult_unk& result, const ScriptCmd_unk*
     fn_803A914C(result, cmd);
 }
 
-// inferred: offsets of the render camera written by the shake command (names invented)
-struct ScriptShake_unk {
-    atn::Vector3 mPos;
-    atn::Vector3 mTarget;
-    float mFovy;
-};
+// inferred: offsets of the render camera written by the shake command (declared in game/GameCamera.h)
+inline GameCameraOffset_unk::GameCameraOffset_unk() : mPos(0.0f, 0.0f, 0.0f), mTarget(0.0f, 0.0f, 0.0f), mFovy(0.0f) {}
 // inferred: sets or clears flag 0x10 of the leader (name invented)
 static inline void HoldLeaderFlag_unk(int hold) {
     CharaTask* leader = lbl_8087F8A0 != 0 ? lbl_8087F8A0->mHead : 0;
@@ -5869,14 +5865,7 @@ void GameEventScript::fn_803A914C(ScriptResult_unk& result, const ScriptCmd_unk*
                     float amp;
                     float scale;
                     t = (float)mBC / (float)mC0;
-                    ScriptShake_unk shake;
-                    shake.mPos.x = 0.0f;
-                    shake.mPos.y = 0.0f;
-                    shake.mPos.z = 0.0f;
-                    shake.mTarget.x = 0.0f;
-                    shake.mTarget.y = 0.0f;
-                    shake.mTarget.z = 0.0f;
-                    shake.mFovy = 0.0f;
+                    GameCameraOffset_unk shake;
                     GameTask* field = lbl_8087F430;
                     amp = (1.0f - (float)cos(3.1415927f * t * 0.5f)) * 0.5f;
                     scale = field->mCamera.mCamera.mDist / 3.0f;
@@ -5899,9 +5888,7 @@ void GameEventScript::fn_803A914C(ScriptResult_unk& result, const ScriptCmd_unk*
                         shake.mTarget.y = amp;
                         shake.mTarget.z = 0.0f;
                     }
-                    field->mCamera.m93C = shake.mPos;
-                    field->mCamera.m948 = shake.mTarget;
-                    field->mCamera.m954 = shake.mFovy;
+                    field->mCamera.mOffset = shake;
                 }
                 if (++mBC < mC0) {
                     break;
@@ -5912,13 +5899,13 @@ void GameEventScript::fn_803A914C(ScriptResult_unk& result, const ScriptCmd_unk*
     case 4: {
         GameTask* field = lbl_8087F430;
         if (field != 0) {
-            field->mCamera.m93C.x = 0.0f;
-            field->mCamera.m93C.y = 0.0f;
-            field->mCamera.m93C.z = 0.0f;
-            field->mCamera.m948.x = 0.0f;
-            field->mCamera.m948.y = 0.0f;
-            field->mCamera.m948.z = 0.0f;
-            field->mCamera.m954 = 0.0f;
+            field->mCamera.mOffset.mPos.x = 0.0f;
+            field->mCamera.mOffset.mPos.y = 0.0f;
+            field->mCamera.mOffset.mPos.z = 0.0f;
+            field->mCamera.mOffset.mTarget.x = 0.0f;
+            field->mCamera.mOffset.mTarget.y = 0.0f;
+            field->mCamera.mOffset.mTarget.z = 0.0f;
+            field->mCamera.mOffset.mFovy = 0.0f;
         }
         if (((unsigned int)args->m10 & 0x80) == 0x80) {
             HoldLeaderFlag_unk(0);
@@ -5962,14 +5949,7 @@ void GameEventScript::fn_803A956C(ScriptResult_unk& result, const ScriptCmd_unk*
         if (field != 0 && ((unsigned int)args->m10 & 4) != 4 && ((unsigned int)args->m10 & 0x20) != 0x20) {
             float t; float amp; float scale;
             t = (float)mBC / (float)mC0;
-            ScriptShake_unk shake;
-            shake.mPos.x = 0.0f;
-            shake.mPos.y = 0.0f;
-            shake.mPos.z = 0.0f;
-            shake.mTarget.x = 0.0f;
-            shake.mTarget.y = 0.0f;
-            shake.mTarget.z = 0.0f;
-            shake.mFovy = 0.0f;
+            GameCameraOffset_unk shake;
             amp = 1.0f - (float)sin(0.5f * (3.1415927f * t));
             scale = field->mCamera.mCamera.mDist / 3.0f;
             if (((unsigned int)args->m10 & 0x20) != 0x20) {
@@ -5991,9 +5971,7 @@ void GameEventScript::fn_803A956C(ScriptResult_unk& result, const ScriptCmd_unk*
                 shake.mTarget.y = 0.7f * amp;
                 shake.mTarget.z = 0.0f;
             }
-            field->mCamera.m93C = shake.mPos;
-            field->mCamera.m948 = shake.mTarget;
-            field->mCamera.m954 = shake.mFovy;
+            field->mCamera.mOffset = shake;
             if (++mBC < mC0) {
                 break;
             }
@@ -6003,13 +5981,13 @@ void GameEventScript::fn_803A956C(ScriptResult_unk& result, const ScriptCmd_unk*
     case 2: {
         GameTask* field = lbl_8087F430;
         if (field != 0) {
-            field->mCamera.m93C.x = 0.0f;
-            field->mCamera.m93C.y = 0.0f;
-            field->mCamera.m93C.z = 0.0f;
-            field->mCamera.m948.x = 0.0f;
-            field->mCamera.m948.y = 0.0f;
-            field->mCamera.m948.z = 0.0f;
-            field->mCamera.m954 = 0.0f;
+            field->mCamera.mOffset.mPos.x = 0.0f;
+            field->mCamera.mOffset.mPos.y = 0.0f;
+            field->mCamera.mOffset.mPos.z = 0.0f;
+            field->mCamera.mOffset.mTarget.x = 0.0f;
+            field->mCamera.mOffset.mTarget.y = 0.0f;
+            field->mCamera.mOffset.mTarget.z = 0.0f;
+            field->mCamera.mOffset.mFovy = 0.0f;
             field->mCamera.mShake.mFrame %= 2;
             field->mCamera.mShake.mLength = 30;
             field->mCamera.mShake.mWidth = 0.1f;

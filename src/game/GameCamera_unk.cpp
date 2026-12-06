@@ -126,6 +126,8 @@ static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& 
 inline GameCameraTimer_unk::GameCameraTimer_unk() : mActive(0) {}
 inline GameCameraModeParam_unk::GameCameraModeParam_unk() : mMode(0) {}
 inline CameraShake_unk::CameraShake_unk() : mFrame(0), mLength(0), mWidth(0.0f), mHeight(0.0f) {}
+// inferred: zero offsets of the render camera (declared in game/GameCamera.h)
+inline GameCameraOffset_unk::GameCameraOffset_unk() : mPos(0.0f, 0.0f, 0.0f), mTarget(0.0f, 0.0f, 0.0f), mFovy(0.0f) {}
 
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device
 
@@ -137,7 +139,7 @@ GameCamera::GameCamera()
       m8A0(3.1415927f), m8A4(0.0f, 0.0f, 0.0f), m8B0(0.0f, 0.0f, 0.0f), m8BC(0.0f, 0.0f, 0.0f), m8C8(0.0f), m8CC(0),
       m8D0(-1), m8D4(0), m8D8(0.03f), m8DC(16.0f), m8E0(1), m8E4(0), m8E8(0), m8EC(0), m8F0(0), m8F4(0), m8F8(0.0f),
       m8FC(1.0f), mTarget(),
-      m93C(0.0f, 0.0f, 0.0f), m948(0.0f, 0.0f, 0.0f), m954(0.0f), m958(0.0f), m95C(1.0f), m96C(0.0f), m970(0.0f),
+      mOffset(), m958(0.0f), m95C(1.0f), m96C(0.0f), m970(0.0f),
       m974(0.0f), m984(0), m988(0.0f), m9EC(0.25f), m9F0(10), m9F4(1), mA04(0.6981317f), mA08(15), mA0C(0.0f),
       mA10(0.0f), mA14(0.0f), mA18(0.0f), mA1C(0.0f), mC14(-1.0f), mC1C(0.0f), mC20(0), mC84(0), mCA0(0.0f, 0.0f),
       mCA8(1.0f) {
@@ -4159,10 +4161,10 @@ void GameCamera::fn_80392510() {
 
 // inferred: const (the original loads every member before the first store)
 void GameCamera::fn_803928C0() {
-    m1F4.mPos = m1F4.mPos + m93C;
-    m1F4.mTarget = m1F4.mTarget + m948;
+    m1F4.mPos = m1F4.mPos + mOffset.mPos;
+    m1F4.mTarget = m1F4.mTarget + mOffset.mTarget;
     float fovy = m1F4.mFovy;
-    m1F4.mFovy = m954 + fovy;
+    m1F4.mFovy = mOffset.mFovy + fovy;
 }
 
 // inferred: the camera copy is the implicit operator= of atn::Camera (weak copy 0x80392A04, over the inlining
