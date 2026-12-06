@@ -1,0 +1,71 @@
+# estructura-20261206
+
+Inicio: 2026-12-06 22:17:01 CET (`date`). Base: main b1a973d. Secuencial, sin agentes.
+
+Objetivo: las 411 funciones por debajo del 95 % (lista en `/home/claude/scratch/bajo95.txt`), corrigiendo estructura (tipos, vistas, miembros especiales, forma del bucle), no registros.
+
+## Fase 0
+
+- Build limpio de main con `main.dol: OK`; `mkref.sh`: 1078 unidades, labelcheck 11 lineas, rep100 6.
+- Cifras de partida: funciones 16584 / 18114, codigo 68,72 %, datos 77,19 %, 770 unidades; <50 % 61, 50-80 % 48, 80-90 % 103, 90-95 % 199 (411).
+
+## Escaneos
+
+Scripts nuevos: `tools/decomp/estructscan.py <lista> bl|esp|forma` (destinos `bl` alineados por LCS, miembros especiales, recuento de saltos; cachea el diff de objdiff en `$OD`) y `tools/decomp/formscan.py <lista>` (envoltorios y vistas en el cuerpo de cada funcion). Resultados en `/home/claude/scratch/scan_*.txt` y `motivos.txt` (motivo del NONMATCHING de cada una).
+
+1. **bl (llamadas a debiles con otro nombre o tipo):** 136 funciones con alguna diferencia; quitando `_savegpr` y MSL/SDK quedan ~35. Ninguna `TIPO` real (mismo numero de llamadas con otro mangling) fuera de MSL: las diferencias son niveles de inline (FALTA/SOBRA). Falsas alarmas: los cambios de `_savegpr_N` (registros), los `NOMBRE fn_...=mangled` (copias sin nombre en symbols.txt). Bloqueos ya documentados: Event/Manager `~Curve` (4), SmallAllocator_8 (3), MapTask, LastCocoonChrysalis, LayerShadow, Em316LaserSphere, GimmickManager LoadSeTableTask (presupuesto de inline, R3).
+2. **Envoltorios:** `WrapAngle_unk` (7 funciones) es la inline real del motor (falsa alarma); `Assign_unk`/`VecAssign_unk` en 4 por encima del 87 %.
+3. **Miembros especiales (esp):** 18 fuera de MSL; reales solo en las de presupuesto de inline (Event/Manager `~scoped_ptr<Curve>`, Em316LaserSphere `ColorF_unk(const GXColor&)`, PacketPack fn_804E7AC0). Ninguna clase con constructor copia/asignacion implicito frente a escrito en la lista.
+4. **Vistas:** 6 funciones con struct local con relleno o `(char*)p + N` (ModelDraw_unk, LayerOcclusionCPU, EffectRes/EffectLoader, MpRewardTable); viewscan general 56.
+5. **Forma (saltos):** 113 con distinto numero de `b`/`bc`/`blr`. Los mas claros: GameEventScript fn_8039CCD0 (`blr` -4: returns separados en el original) y las tres que la inlinean (b -8/-4); HColliData_unk (bucles de intercambio de bytes).
+6. **Tipos (nuevo, `estructscan.py ... tipos`):** recuento de mnemonicos que delatan el tipo (lbz/lha/lhz, stb/sth, extsb/extsh, clrlwi, lfd/stfd, frsp, xoris, cntlzw, stwbrx, mulhwu...). 244 funciones con alguna diferencia; utiles: `frsp` de menos en las nuestras (calculo en double del original: GameCamera, Light, Em302Kraken...), `extsh`/`extsb` (ActionCameraMode: argumentos short sin extsh), el par resultado de `map::insert` en TeamAI Move_unk (lbz/stb de menos).
+
+7. **Recuento de mnemonicos (`tools/decomp/opscan.py <report> [--min] [--max] [--unit]`):** compara el multiconjunto de mnemonicos del original y el nuestro de cada funcion por debajo del 100 %; si son iguales solo cambian registros u orden, si no, hay estructura. 705 funciones con diferencias (de ~1500). Los utiles: `fmadds`/`fmsubs` de mas (nuestra suma de productos escrita por componentes se contrae; el original usa operadores de Vector3 o un local con nombre), `fdivs`/`xoris` de mas (expresion copiada en los tres usos de un `operator*=(float)` inline, o conversiones de mas), `fcmpo`/`cror` de mas en el original (conversiones a 0-255 muertas), `frsp`. Falsas alarmas: `_savegpr`/`_restgpr` (un registro mas o menos), factor de desenrollado distinto (AiTarget fn_80017128: 6 frente a 8, mismas operaciones).
+8. **Comparaciones sin salto** (`/home/claude/scratch/deadcmp.py`): `cror` seguido de algo que no es un salto en el original: DropItem vf14 (4), EnemyQuarkFirst vf108, Event/Path fn_801157DC (el `tgtDiv` que se calcula y no se usa).
+
+## Arreglos
+
+### Intercambio de bytes: expresion C frente a `__stwbrx` (HColliData_unk, XsfParser_unk, Xsca_unk)
+
+- La nota vieja decia "Wii/1.3 nunca desenrolla un bucle con `__stwbrx`". El original no usa el intrinseco: escribe la expresion `(v << 24) | (v >> 24) | ((v >> 8) & 0xFF00) | ((v << 8) & 0xFF0000)` y MWCC convierte su store en `stwbrx` (solo con ese orden de terminos; con otros sale con `rlwinm`/`rlwimi`) y si desenrolla los bucles de alrededor. Donde el valor intercambiado tambien se usa (o queda vivo hasta la conversion) queda la rotacion muerta (`slwi` + tres `rlwimi`) que se ve en el original.
+- Algunas funciones del original siguen con el intrinseco (bucles sin desenrollar: fn_8044058C al 100 %, los hijos de fn_80440184): dos formas en el mismo fichero.
+- Floats: el original guarda cada float intercambiado en un local del llamador por puntero (`*(u32*)&dst = expr(*(u32*)&src)`): resultados arriba en la pila, entradas debajo, y los locales se releen para la llamada (XsfParser fn_805BE8FC).
+- Cuenta de elementos fuera del bucle (`n = mSize / sizeof(entry)`, `mulhwu` antes del bucle) y entrada tipada (`ColliFace_unk`, 0x44).
+- Subidas: HColliData_unk fn_8043F694 38,4 -> 94,1; fn_8043F908 72,7 -> 82,9; ColliTreeData_unk ctor 49,3 -> 59,0; fn_8043FEE8 60,2 -> 90,0; fn_80440184 44,9 -> 77,8; fn_80440280 62,0 -> 85,3; fn_80440360 56,3 -> 68,1; XsfParser fn_805BE8FC 50,4 -> 83,6; Xsca fn_805BE37C 97,0 -> 99,86 (reserva, para cierres).
+
+### GameEventScript fn_8039CCD0 (return propio para 7/8)
+
+- Original: `if (cmd - 7 <= 1) return 1; return m0B8 != 0 && cmd == 15;` (blr propio). Con tres returns separados el compilador deja de desenrollar el bucle de la cuenta (49 %). Suben las tres que la inlinean: fn_8039EBB8 93,4 -> 95,4 (pasa del 95), fn_8039DB2C 91,3 -> 93,1, fn_8039E328 91,9 -> 93,7. Re-emparejado de la unidad con `relabel.sh` (la inline cambia los `@N` de toda la unidad).
+
+### GameCamera::mOffset como un objeto (regla 10)
+
+- Los desplazamientos de la camara de render (m93C/m948/m954) son un objeto de 0x1C bytes: Event::Actor fn_8000FAE8 lo copia entero desde un temporal (`addi r3, field, 0x9a8` y offsets 0..0x18) y los comandos de temblor de GameEventScript lo copian de un local (antes `ScriptShake_unk` en el .cpp). `GameCameraOffset_unk` en `game/GameCamera.h` (`mPos`, `mTarget`, `mFovy`) con constructor a cero; el constructor se define inline en cada unidad que lo usa (con el cuerpo en la cabecera los literales renumeran los `@N` de las ~200 unidades que la incluyen: labelcheck peor). GameEventScript ya no pone a cero los siete campos a mano (lo hace el constructor). Subidas: GameEventScript fn_803A914C 94,82 -> 96,12 (pasa del 95), fn_803A956C 97,91 -> 98,86, Actor fn_8000FAE8 93,16 -> 94,48 (`GameCameraOffset_unk offset; offset.mPos.y = 10.0f;`).
+
+### EnemyQuarkStand fn_8034C714: sumas de Vector3
+
+- Original: `atn::Vector3 at = mPos + off; at.y += 30.0f;` (dos sitios), `pos += atn::Vector3(dx, dy, dz)` con dz y dy en locales antes, `atn::Vector3 from = at + dir * len;`. Con los componentes escritos a mano MWCC contrae en `fmadds` y no guarda los temporales del original. 90,74 -> 95,41.
+
+### Partes no aplicadas (por debajo de 5 puntos)
+
+- DropItem vf14 84,5 -> 97,2 con una conversion del color a 0-255 cuyo resultado no se usa (`ColorToU8_unk` de los cuatro canales de `mColor`: el original deja solo las comparaciones): regla 2, parche `docs/estructura-20261206-DropItem.patch`. Sin ella 89,2 (ayudantes que recorren `mLayouts` con el valor por parametro: el original guarda `screen.x` y el nombre del panel en un registro; `||` unico en la salida; `if` que envuelve el resto; `L"?\0"` y `L"\0"` por el pool de 0xC bytes).
+- TeamAI Move_unk x3 88,2 -> 90,6: `center *= 1.0f / members` con `operator*=(float)` inline divide tres veces (MWCC copia la expresion del argumento en cada uso); el original divide una vez (local). `operator*=(const float&)` en `Vec.h`: -59 funciones al 100 (descartado).
+- EfpHandle fn_802371BC 74,7 -> 78,9: orden del intercambio de 64 bits (R8 R56 R40 R24 L8 L24 L56 L40); el de 16 bits sigue con `lhzu`.
+- Event/Path fn_801157DC 86,0 -> 88,5 (`pos *= d1; pos += target;`, ternarios en d1/angB/y). RandomItem fn_804348C4 93,5 -> 94,2 (locales para `ui`/`scene` antes de `rand()`). Puppeteer fn_80011E98 94,3 -> 94,5 (if anidado). GameCamera fn_80384188 +0,13 (`fovy` local contra `fmsubs`). CharaTask fn_8013CB68 +0,07 (fmadds del giro). GameEventScript ApproachCharas x3 +0,1 (`size.x += 12.0f` como en RandomItem).
+
+### Probados sin fruto (fuera)
+
+- Puppeteer `Actor::fn_8001122C` (casos vacios 2 y 4): una inline vacia no conserva las comparaciones.
+- CosEditProtector fn_801D80BC (casos 0 y 1 sin rango): local para el estado, `slot = 0; if (==1)`, `if (== 0)`: igual o peor.
+- `ctype<wchar_t>` (`__range_map_unk::find` con `found`): -6 en las siete.
+- TeamAI `Move_unk` x3: el par de `insert` (iterador struct, `bool()`, par convertido): el original lo guarda y nosotros lo quitamos; sin cambio.
+- Model fn_800909B0 (operadores `*`/`+` de matriz: 17 %; temporal con nombre: 35 %).
+- MessageList `SetTexts_unk` (tres formas del texto del panel): -1 a -5.
+- TextureCompositeCopy ctor (`m08(color)`): sin cambio (el original copia par a par; nuestro compilador agrupa las cargas).
+- LayerOcclusionCPU fn_800B5528 (`__fsel` frente al ternario): peor.
+- Light fn_80079994: `-mDir.x` sube a 85,2 pero cambia el orden del pool de `.sdata2` (fn_80079BC8 baja del 100); `mDir * -1.0f` 79,0. No subido.
+- LastCocoonImago fn_8045CB24 (canales en un struct): 94,9 -> 82,5.
+- Em202Spider vf14 (operadores del color): peor.
+- Font_unk fn_8006F684 (tres formas del if): peor.
+- GameUI fn_803D83A8: `GameUIColor_unk` derivada de `atn::Color` (+0,95, el constructor de GameUI -2,3; 56 unidades); fn_803E3468: puntero local a la disposicion (+0,6).
+- GameSaveData_unk fn_803BE590 / fn_803BC2D4, Em203GreaterDaemon (spline y cinco mas), Em314Ivy vf14, EnemyJill fn_80331898 (matriz de color), ColliAttrManager fn_80183FFC, XsfParser fn_805BE8FC (paso antes del puntero), PostFxGamma fn_800AD340, ActionMusicPlay vf0C, HealPoint, CharaPathMove: registros u orden; mutsweep en segundo plano sobre ocho de ellas sin subidas.
+- Em203GreaterDaemon fn_8028CFE0: el original calcula `400 / frames` y lo guarda en un local que no usa (mas dos ceros): codigo muerto, no tocado.
