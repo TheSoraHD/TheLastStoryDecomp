@@ -92,3 +92,4 @@ Sin argumentos recorren todas las unidades del juego sin enlazar que tienen fuen
 - `smalldiff.py`: funciones del 97 al 100 % con 6 instrucciones distintas o menos. (familias3-20261206)
 - `epi2.py <dir de .o>`: restauraciones del epilogo subidas por encima de un store que no va a la pila. (familias3-20261206)
 - `logicscan.py`: funciones del 90 al 100 % con saltos condicionales de otro sentido (para buscar diferencias de logica; casi todas son de colocacion de bloques). (familias3-20261206)
+- `labeldiff_units.py [MAINREF]`: unidades cuyas etiquetas locales (`@N`, `$N`) cambian frente a los `.o` de un build de referencia; la lista para `relabel.sh` tras tocar una cabecera compartida (copiar `build/SLSP01/src` y `symbols.txt` a `$MAINREF` antes del cambio). (familias3-20261206)
