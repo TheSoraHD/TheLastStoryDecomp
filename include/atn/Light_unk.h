@@ -35,6 +35,11 @@ namespace atn {
 struct Light {
     Light();
     Light(LightData_unk* data); // inferred: light of a scene file (0x80079090)
+    // inferred: written out (weak copy 0x80185628 of game/GameConfig_unk.cpp, emitted right after AddLight_unk as
+    // a function the caller uses, not as the implicit one generated later)
+    Light(const Light& o)
+        : mData(o.mData), mType(o.mType), mPos(o.mPos), mDir(o.mDir), mAttnType(o.mAttnType), mRadius(o.mRadius),
+          mRefDist(o.mRefDist), mRefBright(o.mRefBright), mAngle(o.mAngle), mColor(o.mColor) {}
     void fn_800790D0(const atn::Vector3& dir, const LightColor_unk& color); // inferred: directional
     void fn_800791B4(const atn::Vector3& pos, const LightColor_unk& color, float radius); // inferred: point
     void fn_80079210(const atn::Vector3& pos, const atn::Vector3& dir, const LightColor_unk& color, float radius,
