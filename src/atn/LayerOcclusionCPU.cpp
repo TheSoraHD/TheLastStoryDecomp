@@ -485,9 +485,16 @@ void LayerOcclusionCPU::fn_800B543C(int x0, int y0, int x1, int y1, int left, in
 
 // inferred: rows drawn by fn_800B5528 (clamp of the top and bottom rows of a polygon)
 extern "C" {
+// inferred: in .sdata in the original (zero data of .sdata needs explicit_zero_data, approved 2026-11-19)
+#pragma push
+#pragma explicit_zero_data on
 int lbl_8087D888 = 0;
+#pragma pop
 int lbl_8087D88C = 31;
+#pragma push
+#pragma explicit_zero_data on
 int lbl_8087D890 = 0;
+#pragma pop
 int lbl_8087D894 = 31;
 }
 

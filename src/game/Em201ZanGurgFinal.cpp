@@ -2333,7 +2333,11 @@ void Em201ZanGurgFinal::fn_8026D0F8(int mode) {
 #define MIN_UNK(a, b) ((a) < (b) ? (a) : (b))
 
 // inferred: start and top height of the shield falling (.sdata); names invented
+// inferred: in .sdata in the original (zero data of .sdata needs explicit_zero_data, approved 2026-11-19)
+#pragma push
+#pragma explicit_zero_data on
 float lbl_8087DC30 = 0.0f;
+#pragma pop
 float lbl_8087DC34 = 50.0f;
 
 // inferred: zone hint shown while the leader can take the shield (as GolemUIHint_unk of game/Em209SmallGolem.cpp)

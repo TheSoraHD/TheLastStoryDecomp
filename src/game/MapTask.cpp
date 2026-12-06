@@ -265,7 +265,11 @@ extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 // inferred: limits of the rain drop count of the areas (only used here)
 extern "C" {
-int lbl_8087E0D8 = 0; // NONMATCHING: in .sdata in the original (zero data needs explicit_zero_data)
+// inferred: in .sdata in the original (zero data of .sdata needs explicit_zero_data, approved 2026-11-19)
+#pragma push
+#pragma explicit_zero_data on
+int lbl_8087E0D8 = 0;
+#pragma pop
 int lbl_8087E0DC = 0x1000;
 }
 
