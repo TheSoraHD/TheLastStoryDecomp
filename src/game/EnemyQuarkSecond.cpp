@@ -313,9 +313,6 @@ extern "C" inline float fn_801C3910(const atn::Vector3& v) {
 
 // inferred: weak copies of this file (also called by game/EnemyQuarkStand.cpp and others); names keep
 // the addresses
-extern "C" inline EquipItemData** fn_80339F24(FixedArray_unk<EquipItemData*, 4>* items, int i) {
-    return &items->mData[i];
-}
 
 // inferred: releases the field camera (inline: expanded in vf40, weak copy 0x80344BB4)
 inline void EnemyQuarkSecond::fn_80344BB4() {
@@ -355,7 +352,7 @@ void EnemyQuarkSecond::vf10() {
             fn_8016E4C4(1);
             if (mMotion.GetMotionFrame(0) >= 54.0f && m14B4 == 0) {
                 fn_8028CFB8(fn_80121F00()->fn_80122550(), 0x14, 0.0f, 10.0f);
-                (*fn_80339F24(&m6A4, 0))->fn_80339F14(1);
+                m6A4[0]->fn_80339F14(1);
                 m14B4++;
             }
         }
@@ -2410,7 +2407,7 @@ void EnemyQuarkSecond::fn_80344DF4() {
     m16B4 = 1;
     fn_80339F34(1);
     fn_8016E4C4(0);
-    (*fn_80339F24(&m6A4, 0))->mFlags.mFlag = 0;
+    m6A4[0]->mFlags.mFlag = 0;
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.fn_80097C08(0, 0x16E, 0, 1, 1, 0.0f, 0.1f);
