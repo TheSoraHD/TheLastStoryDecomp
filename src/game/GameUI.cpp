@@ -1498,7 +1498,7 @@ struct GameUITarget_unk {
     CharaTask* mChara;
 };
 
-// NONMATCHING: written from the asm; the original is over the inlining budget and calls every inline
+// NONMATCHING: 95.2% - written from the asm; the original is over the inlining budget and calls every inline
 // member out of line (the weak copies 0x803D2134-0x803D218C, 0x803D2A54/0x803D2A60 and
 // 0x803D6DE4-0x803D7840 come from here)
 void GameUI::fn_803D2A6C() {
@@ -1717,7 +1717,8 @@ void GameUI::fn_803D2A6C() {
                         for (unsigned int j = 0; j < spheres->size(); j++) {
                             atn::Vector3 d = (*spheres)[j].m04.mCenter - pos;
                             float dy = 0.0f > atn::Abs_unk(d.y) - 60.0f ? 0.0f : atn::Abs_unk(d.y) - 60.0f;
-                            float dist = atn::Vector3(d.x, dy, d.z).Length_unk() - (*spheres)[j].m04.mRadius;
+                            float dist = atn::Vector3(d.x, dy, d.z).Length_unk();
+                            dist -= (*spheres)[j].m04.mRadius;
                             if (d.LengthSqXZ_unk() > 0.001f) {
                                 atn::Vector3 dir(d.x, 0.0f, d.z);
                                 dir.Normalize_unk();
@@ -2452,8 +2453,8 @@ void GameUI::fn_803D2A6C() {
             mD90.m00 = 0;
         }
 
+        // inferred: the damage numbers are not hidden in the states 9 and 10 (unlike the description above)
         if (eventShown || fn_80121F00()->GetState_unk() == 0 || fn_80121F00()->GetState_unk() == 7 ||
-            fn_80121F00()->GetState_unk() == 9 || fn_80121F00()->GetState_unk() == 10 ||
             fn_80121F00()->GetState_unk() == 14) {
             // inferred: damage numbers
             if (m3EC != 0) {
