@@ -9,6 +9,8 @@
 #            (inlineados o implicitos) o al reves.
 #   forma  : numero de b / bc / bctr / blr y de instrucciones frente al original (bloque de mas o de menos,
 #            switch frente a if, desenrollado).
+#   tipos  : diferencias en mnemonicos que delatan el tipo de un dato (lbz/lha/lhz/lwz, stb/sth/stw, extsb/extsh,
+#            clrlwi, lfd/stfd, frsp, xoris de la conversion con signo, cntlzw, fsel, stwbrx, mulhwu, divw/divwu).
 # Izquierda de objdiff = original (target), derecha = nuestro .o.
 import json, os, re, subprocess, sys
 from difflib import SequenceMatcher
@@ -28,6 +30,21 @@ def load(u):
         open(fn, 'w').write(o)
     try: return json.load(open(fn))
     except Exception: return None
+
+TYPEOPS = ('lbz', 'lha', 'lhz', 'lwz', 'stb', 'sth', 'stw', 'extsb', 'extsh', 'clrlwi', 'lfd', 'stfd', 'frsp',
+           'xoris', 'cntlzw', 'fsel', 'stwbrx', 'sthbrx', 'mulhwu', 'mulhw', 'divw', 'divwu', 'srawi', 'srwi', 'fctiwz')
+def ops(side, name):
+    import collections
+    for s in side['symbols']:
+        if s['name'] == name and 'instructions' in s: break
+    else: return None
+    c = collections.Counter()
+    for i in s['instructions']:
+        ins = i.get('instruction')
+        if ins and ins.get('parts'):
+            m = ins['parts'][0].get('opcode', {}).get('mnemonic', '')
+            c[m.rstrip('.').replace('lbzx', 'lbz').replace('lhzx', 'lhz').replace('lhax', 'lha').replace('lbzu', 'lbz').replace('lhzu', 'lhz')] += 1
+    return c
 
 def calls(side, name):
     S = side['symbols']
@@ -59,6 +76,12 @@ for u, fs in sorted(want.items()):
     d = load(u)
     if not d or 'right' not in d or 'left' not in d: print('%s\t-\t-\tsin diff' % u); continue
     for name, p in fs:
+        if scan == 'tipos':
+            oa = ops(d['left'], name); ob = ops(d['right'], name)
+            if oa is None or ob is None: continue
+            dif = ['%s%+d' % (k, ob[k] - oa[k]) for k in TYPEOPS if ob[k] != oa[k]]
+            if dif: print('%s\t%s\t%.2f\t%s' % (u, name, p, ' '.join(dif)))
+            continue
         a, ba = calls(d['left'], name); b, bb = calls(d['right'], name)
         if a is None or b is None: continue
         if scan == 'forma':

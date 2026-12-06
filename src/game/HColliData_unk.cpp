@@ -227,7 +227,7 @@ struct ColliTreeData_unk {
     int m30;                // inferred: the file is byte swapped
 };
 
-// NONMATCHING: 58.8% - the byte swap forms of the original are not all found (see the
+// NONMATCHING: 59.0% - the byte swap forms of the original are not all found (see the
 // helpers; the original also has a dead rotation of the first value) and the recursion is inlined once
 ColliTreeData_unk::ColliTreeData_unk(void* data) : mFile(data, *(const u32_unk*)sTreeMagic) {
     m20 = 0;
@@ -283,7 +283,7 @@ ColliTreeData_unk::ColliTreeData_unk(void* data) : mFile(data, *(const u32_unk*)
 
 ColliTreeData_unk::~ColliTreeData_unk() {}
 
-// NONMATCHING: 88.0% - the byte swap forms of the original are not all found (see the
+// NONMATCHING: 90.0% - the byte swap forms of the original are not all found (see the
 // helpers; the original also has a dead rotation of the first value) and the recursion is inlined once
 void ColliTreeData_unk::fn_8043FEE8() {
     ChunkFile_unk::Chunk* c = mFile.m10->mChunks;
@@ -306,10 +306,10 @@ void ColliTreeData_unk::fn_8043FEE8() {
     }
 }
 
-// NONMATCHING: 71.7% - the byte swap forms of the original are not all found (see the
+// NONMATCHING: 77.8% - the byte swap forms of the original are not all found (see the
 // helpers; the original also has a dead rotation of the first value) and the recursion is inlined once
 void ColliTreeData_unk::fn_80440184(ColliTreeNode_unk* node) {
-    SwapU32_unk(&node->mCount);
+    SwapU32x_unk(&node->mCount);
     for (int k = 0; k < 3; k++) {
         SwapF32x_unk(&node->m04[k]);
         SwapF32x_unk(&node->m10[k]);
@@ -341,7 +341,7 @@ void ColliTreeData_unk::fn_80440280(void* data, u32_unk count) {
     }
 }
 
-// NONMATCHING: 67.8% - the byte swap forms of the original are not all found (see the
+// NONMATCHING: 68.1% - the byte swap forms of the original are not all found (see the
 // helpers; the original also has a dead rotation of the first value) and the recursion is inlined once
 void ColliTreeData_unk::fn_80440360(ColliTreeNode_unk* node) {
     if (node == 0) {
