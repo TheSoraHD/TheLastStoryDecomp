@@ -171,6 +171,13 @@ void FallingTower::Start() {
 
 // NONMATCHING: 99.7% - float register allocation (time/sine after the first wave, and the 0.0 of the
 // second loop).
+// inferred: frames (at 30 fps) to seconds; not inline: MWCC generates it here (its 30.0f goes into the .sdata2
+// pool before the constants of fn_8041044C, as in the original), inlines it into vf40 and the linker strips it.
+// Name invented.
+float FramesToSec_unk(float frames) {
+    return frames / 30.0f;
+}
+
 void FallingTower::fn_8041044C() {
     int nodes[2];
     nodes[0] = mModel.GetNodeNoByName("joint1", 0);
@@ -238,14 +245,14 @@ int FallingTower::vf40(GimmickMsg_unk* msg) {
     case 4:
         mCur = mWaves[1];
         mNext = mWaves[0];
-        mBlendDur = mBlend[0] / 30.0f;
+        mBlendDur = FramesToSec_unk(mBlend[0]);
         mBlendStart = mWaveTime;
         mColli.mFlags |= 1;
         break;
     case 5:
         mCur = mWaves[0];
         mNext = mWaves[1];
-        mBlendDur = mBlend[1] / 30.0f;
+        mBlendDur = FramesToSec_unk(mBlend[1]);
         mBlendStart = mWaveTime;
         mModel.mTracks[0].m08 = mModel.fn_80097D7C(0);
         if (vf38() != 0) {
