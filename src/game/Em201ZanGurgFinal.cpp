@@ -410,9 +410,6 @@ extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // i
 extern "C" inline void* fn_80266FAC(chr::CharaPart_unk* part) {
     return part->m274;
 }
-extern "C" inline chr::CharaPart_unk** fn_80266FB4(FixedArray_unk<chr::CharaPart_unk*, 8>* parts, int i) {
-    return &parts->mData[i];
-}
 
 // inferred: the nodes of the shield (op_09_*) and of the broken shield (op_03_*, op_04_*, op_05_*)
 static const char* const sChainNodes_unk[] = {"op_09_chain1", "op_09_chain2", "op_09_spike", "op_09_sword1"};
@@ -563,7 +560,7 @@ int Em201ZanGurgFinal::vf0C() {
         mStatus.m18 |= 0x10000;
         mStatus.m18 |= 0xC21D;
         mStatus.m18 |= 0x3800000;
-        m58C = 0;
+        fn_802657FC(this, 0);
         fn_8016E970(2);
         fn_8026580C();
         mStatus.fn_80265804(1.0f);
@@ -772,12 +769,10 @@ void Em201ZanGurgFinal::vf10() {
     fn_8000D9E8()->GetHead_unk();
     if (m163C == 0 && m1630 != 0 && m1644 != 0 && m1660 == 1 && m1668 < 0.7f) {
         if (m1640 == 0) {
-            atn::Vector3 pos = (fn_8026615C(m1624))->fn_80266154()->GetTrans_unk();
-            input->fn_8026610C(pos, 0.0f, 0);
+            input->fn_8026610C((fn_8026615C(m1624))->fn_80266154()->GetTrans_unk(), 0.0f, 0);
             m1640 = 1;
         } else {
-            atn::Vector3 pos = (fn_8026615C(m1624))->fn_80266154()->GetTrans_unk();
-            *(atn::Vector3*)((char*)input->fn_80266164() + 0xC) = pos;
+            *(atn::Vector3*)((char*)input->fn_80266164() + 0xC) = (fn_8026615C(m1624))->fn_80266154()->GetTrans_unk();
         }
     } else if (m1640 != 0) {
         input->fn_8026616C(0);
@@ -1009,7 +1004,7 @@ void Em201ZanGurgFinal::vf40(HitMsg_unk* msg) {
             if (fn_80121F00()->fn_80370A78(0xEA) == 0) {
                 fn_80121F00()->fn_80370AE4(0xEA, 1);
                 PlayerTask* player = fn_8000D9E8()->GetHead_unk();
-                if (player != 0 && *fn_80266FB4(player->fn_80266FA4(), 0) == m1628 &&
+                if (player != 0 && (*player->fn_80266FA4())[0] == m1628 &&
                     m1624 != 0) {
                     Inventory::Order()->AddItem(((WeaponParamEntry_unk*)fn_80266FAC(m1624))->fn_80206BE4(), 1, 1, 0, 0, 1, 0);
                 }
