@@ -235,8 +235,8 @@ int PostFxGodRay::fn_800AEF4C() {
 void PostFxGodRay::fn_800AEF68() {
     mParams = &lbl_8087EFA8->m264;
     atn::Scene* o = atn::RenderManager::instance_->fn_800C1424();
-    if (o->mGodRay.mSet != 0) {
-        mParams = &o->mGodRay.mValue;
+    if (o->mGodRaySet != 0) {
+        mParams = &o->mGodRay;
     }
     float fw = lbl_8087EEE0->mWidth;
     float fh = lbl_8087EEE0->mHeight;

@@ -153,10 +153,10 @@ void TownTask::vf10() {
                 dst->mScene.mFog = src->mScene.mFog;
                 dst->mScene.mShadowSet = 1;
                 dst->mScene.mShadow = src->mScene.mShadow;
-                dst->mScene.mGodRay.Set_unk(src->mScene.mGodRay.mValue);
+                dst->mScene.SetGodRay_unk(src->mScene.mGodRay);
                 dst->mScene.mColorMatrix.Set_unk(TownGetE_unk(src->mScene.mColorMatrix));
-                dst->mScene.mRain.Set_unk(src->mScene.mRain.mValue);
-                dst->mScene.mHaze.Set_unk(src->mScene.mHaze.mValue);
+                dst->mScene.SetRain_unk(src->mScene.mRain);
+                dst->mScene.SetHaze_unk(src->mScene.mHaze);
             }
         }
         if (mNextArea != 0) {

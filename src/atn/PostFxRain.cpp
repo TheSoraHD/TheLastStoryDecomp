@@ -285,11 +285,11 @@ void PostFxRain::fn_800B1598() {
     m14 = &lbl_8087EFA8->m2AC;
     m54 = &lbl_8087EFA8->m2BC;
     atn::Scene* ovr = fb->fn_800C1424();
-    if (ovr->mRain.mSet != 0) {
-        m14 = &ovr->mRain.mValue;
+    if (ovr->mRainSet != 0) {
+        m14 = &ovr->mRain;
     }
-    if (ovr->mHaze.mSet != 0) {
-        m54 = &ovr->mHaze.mValue;
+    if (ovr->mHazeSet != 0) {
+        m54 = &ovr->mHaze;
     }
     int enable = m14->mEnabled;
     float rate = enable != 0 ? m14->mWarp : 0.0f;

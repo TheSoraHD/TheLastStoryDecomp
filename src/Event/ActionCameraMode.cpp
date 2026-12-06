@@ -369,7 +369,7 @@ void ActionCameraEffect::fn_8055BB08(MapArea* area, const void* data) {
 }
 
 void ActionCameraEffect::fn_8055BC5C(MapArea* area, void* arg) {
-    area->mScene.mHaze.mValue = *(HazeParam_unk*)arg;
+    area->mScene.mHaze = *(HazeParam_unk*)arg;
 }
 
 } // namespace Event
@@ -494,7 +494,7 @@ int ActionCameraEffect::vf0C(Action* arg, int phase) {
             fade.z = arg->GetParam_unk(13)->m04.f;
             fade.w = arg->GetParam_unk(14)->m04.f;
             haze.mFade = fade;
-            HazeAssign_unk(atn::RenderManager::instance_->fn_800C16B4()->mHaze.mValue, haze);
+            HazeAssign_unk(atn::RenderManager::instance_->fn_800C16B4()->mHaze, haze);
             MapManager::instance_->fn_80491528(boost::bind(&ActionCameraEffect::fn_8055BC5C, this, _1, _2), &haze);
             break;
         }

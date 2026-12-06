@@ -99,6 +99,31 @@ namespace atn {
 // SetClearColor__Q23atn12RenderConfigFRCQ23atn5Color and __as__Q33atn12RenderConfig6GodRay); lbl_8087EFA8
 class RenderConfig {
 public:
+    // inferred: god ray parameters (also in the map parts, see game/MapPartsBase); real name from the weak copy
+    // __as__Q33atn12RenderConfig6GodRay (0x8052BBEC, game/NewCampTask.cpp)
+    struct GodRay {
+        GodRay()
+            : mEnabled(0), mDebug(0), m08(2), mIterations(3), mDirectional(1), mUseColor(0), mMode(0),
+              mBlurWidth(-3.0f), mBlurHeight(-3.0f), mRadialScale(1.0f), mColor(0.75f, 0.75f, 0.75f, 1.0f),
+              mPos(0.0f, 1.0f, 0.0f), mRadius(100.0f) {}
+        void fn_800BB4FC(void* menu);
+        void fn_800BB6C0(RsCsv_unk* csv);
+
+        int mEnabled;        // 0x00: *Enabled
+        int mDebug;          // 0x04: Debug
+        int m08;
+        int mIterations;     // 0x0C: Iterations
+        int mDirectional;    // 0x10: *Directional
+        int mUseColor;       // 0x14: Use Color
+        int mMode;           // 0x18: *Mode (POINT, DIRECTION, CAMERA)
+        float mBlurWidth;    // 0x1C: *BlurWidth
+        float mBlurHeight;   // 0x20: *BlurHeight
+        float mRadialScale;  // 0x24: RadialScale
+        RsColor_unk mColor;  // 0x28: *Color
+        atn::Vector3 mPos;   // 0x38: *Position
+        float mRadius;       // 0x44: Radius
+    };
+
     void fn_8052D3D0(const MotionBlurParam_unk& blur) { m240 = blur; } // inferred: weak copy 0x8052D3D0
     MotionBlurParam_unk* fn_8052D3C8() { return &m240; } // inferred: weak copy 0x8052D3C8
     GammaParams_unk* fn_8052B7F0() { return &m3DC; } // inferred: weak copy 0x8052B7F0
@@ -120,7 +145,7 @@ public:
     void ResetPostFx_unk() {
         m054 = BloomParam_unk();
         mDof = DofParam_unk();
-        m264 = GodRayParam_unk();
+        m264 = GodRay();
         m324 = ColorMatrixParam_unk();
     }
     // inferred: default shadow (inlined in MapTask::fn_8049ED90; name invented)
@@ -211,7 +236,7 @@ public:
     float m238;
     float m23C;
     MotionBlurParam_unk m240; // MotionBlur
-    GodRayParam_unk m264;     // GodRay
+    GodRay m264;              // GodRay
     RainParam_unk m2AC;       // Rain
     HazeParam_unk m2BC;       // Haze
     int m2F8;                 // Clouds Enabled
@@ -246,5 +271,8 @@ public:
 };
 
 } // namespace atn
+
+// inferred: the old name of atn::RenderConfig::GodRay (used by the units written before it was found)
+typedef atn::RenderConfig::GodRay GodRayParam_unk;
 
 #endif
