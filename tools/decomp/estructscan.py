@@ -32,7 +32,8 @@ def load(u):
     except Exception: return None
 
 TYPEOPS = ('lbz', 'lha', 'lhz', 'lwz', 'stb', 'sth', 'stw', 'extsb', 'extsh', 'clrlwi', 'lfd', 'stfd', 'frsp',
-           'xoris', 'cntlzw', 'fsel', 'stwbrx', 'sthbrx', 'mulhwu', 'mulhw', 'divw', 'divwu', 'srawi', 'srwi', 'fctiwz')
+           'xoris', 'cntlzw', 'fsel', 'stwbrx', 'sthbrx', 'mulhwu', 'mulhw', 'divw', 'divwu', 'srawi', 'srwi', 'fctiwz',
+           'fmadds', 'fmsubs', 'fnmadds', 'fnmsubs', 'fmuls', 'fadds', 'fsubs', 'fneg')
 def ops(side, name):
     import collections
     for s in side['symbols']:

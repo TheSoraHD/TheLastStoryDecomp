@@ -549,7 +549,7 @@ void RandomItem::fn_80435684(int state) {
 
 } // namespace gmk
 
-// NONMATCHING: 93.7% - 0x10 bytes smaller frame and other saved registers (the temporaries of the
+// NONMATCHING: 97.6% - 0x10 bytes smaller frame and other saved registers (the temporaries of the
 // ray test are laid out differently).
 // inferred: places the item at a random route point of the current entry that is between half the
 // range and the range from the player and can be seen from it (nonzero when one was found)
@@ -590,11 +590,11 @@ int gmk::RandomItem::fn_80435908() {
             to -= start;
             to.Normalize_unk();
             float k = len - r;
-            to.x = to.x * k + start.x;
-            to.y = to.y * k + start.y;
-            to.z = to.z * k + start.z;
+            to *= k;
+            to += start;
         }
-        if (lbl_8087EE98->fn_8004ECC0(0, &start, &to, 0x80000010, 0, 0) == 0) {
+        int seen = lbl_8087EE98->fn_8004ECC0(0, &start, &to, 0x80000010, 0, 0) == 0;
+        if (seen) {
             points.push_back(point);
         }
     }
