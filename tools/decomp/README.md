@@ -86,3 +86,10 @@ Sin argumentos recorren todas las unidades del juego sin enlazar que tienen fuen
 - `ppfixlbl.py`: tras `pd.sh atn/PacketPack`, re-etiqueta por direccion los objetos que pd deja sin emparejar.
 - `refmap.py <unidades...>`: re-empareja las etiquetas `@N` de symbols.txt por (seccion, desplazamiento) a traves de un build limpio de `main` en `$MAINREF` (por defecto `../mainref`). Exacto cuando solo cambian tipos. (secuencial-20261119)
 - `sigcheck.py [--all] [--func fn_X]`: funciones `extern "C"` declaradas con distinta secuencia de clases de argumento o de retorno entre unidades (para el port de 64 bits); `*` marca el fichero que la define. (secuencial-20261119)
+- `cmpo.py <unidad> <simbolo_original> [nuestro_simbolo]`: compara una funcion del `.o` original con una nuestra de otro nombre (sin `dtk split`; para probar un metodo nuevo antes de renombrarlo en symbols.txt). (familias3-20261206)
+- `rttiorder.py`: unidades sin enlazar con las vtables/RTTI de `.data` en otro orden (MWCC las escribe en orden inverso al de definicion de las clases). (familias3-20261206)
+- `mirrorscan2.py`: funciones del 98 al 100 % con los huecos de pila en espejo (un nivel de inline de diferencia). (familias3-20261206)
+- `smalldiff.py`: funciones del 97 al 100 % con 6 instrucciones distintas o menos. (familias3-20261206)
+- `epi2.py <dir de .o>`: restauraciones del epilogo subidas por encima de un store que no va a la pila. (familias3-20261206)
+- `logicscan.py`: funciones del 90 al 100 % con saltos condicionales de otro sentido (para buscar diferencias de logica; casi todas son de colocacion de bloques). (familias3-20261206)
+- `labeldiff_units.py [MAINREF]`: unidades cuyas etiquetas locales (`@N`, `$N`) cambian frente a los `.o` de un build de referencia; la lista para `relabel.sh` tras tocar una cabecera compartida (copiar `build/SLSP01/src` y `symbols.txt` a `$MAINREF` antes del cambio). (familias3-20261206)

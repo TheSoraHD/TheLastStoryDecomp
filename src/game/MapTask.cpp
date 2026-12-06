@@ -265,7 +265,11 @@ extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 // inferred: limits of the rain drop count of the areas (only used here)
 extern "C" {
-int lbl_8087E0D8 = 0; // NONMATCHING: in .sdata in the original (zero data needs explicit_zero_data)
+// inferred: in .sdata in the original (zero data of .sdata needs explicit_zero_data, approved 2026-11-19)
+#pragma push
+#pragma explicit_zero_data on
+int lbl_8087E0D8 = 0;
+#pragma pop
 int lbl_8087E0DC = 0x1000;
 }
 
@@ -841,13 +845,13 @@ void MapTask::fn_804A0F80() {
                 area->mScene.mShadow.mDir =
                     atn::Lerp_unk<atn::Vector3>(from->mScene.mShadow.mDir, to->mScene.mShadow.mDir, m110);
                 area->mScene.mShadow.mColor = atn::Lerp_unk(from->mScene.mShadow.mColor, to->mScene.mShadow.mColor, m110);
-                area->mScene.mGodRay.mValue = to->mScene.mGodRay.mValue;
-                area->mScene.mGodRay.mValue.mColor =
-                    atn::Lerp_unk(from->mScene.mGodRay.mValue.mColor, to->mScene.mGodRay.mValue.mColor, m110);
-                area->mScene.mGodRay.mValue.mPos =
-                    atn::Lerp_unk<atn::Vector3>(from->mScene.mGodRay.mValue.mPos, to->mScene.mGodRay.mValue.mPos, m110);
-                area->mScene.mGodRay.mValue.mRadius =
-                    atn::Lerp_unk(from->mScene.mGodRay.mValue.mRadius, to->mScene.mGodRay.mValue.mRadius, m110);
+                area->mScene.mGodRay = to->mScene.mGodRay;
+                area->mScene.mGodRay.mColor =
+                    atn::Lerp_unk(from->mScene.mGodRay.mColor, to->mScene.mGodRay.mColor, m110);
+                area->mScene.mGodRay.mPos =
+                    atn::Lerp_unk<atn::Vector3>(from->mScene.mGodRay.mPos, to->mScene.mGodRay.mPos, m110);
+                area->mScene.mGodRay.mRadius =
+                    atn::Lerp_unk(from->mScene.mGodRay.mRadius, to->mScene.mGodRay.mRadius, m110);
                 area->mScene.mFog = to->mScene.mFog;
                 area->mScene.mFog.mStart = atn::Lerp_unk(from->mScene.mFog.mStart, to->mScene.mFog.mStart, m110);
                 area->mScene.mFog.mEnd = atn::Lerp_unk(from->mScene.mFog.mEnd, to->mScene.mFog.mEnd, m110);
@@ -857,26 +861,26 @@ void MapTask::fn_804A0F80() {
                         atn::Lerp_unk(((MapArea*)from)->mScene.fn_8047C7DC()->mRows[j],
                                       ((MapArea*)to)->mScene.fn_8047C7DC()->mRows[j], m110);
                 }
-                area->mScene.mRain.mValue.mEnabled =
-                    to->mScene.mRain.mValue.mEnabled != 0 || from->mScene.mRain.mValue.mEnabled != 0;
-                area->mScene.mRain.mValue.mRate =
-                    atn::Lerp_unk(from->mScene.mRain.mValue.mRate, to->mScene.mRain.mValue.mRate, m110);
-                area->mScene.mRain.mValue.mWarp =
-                    atn::Lerp_unk(from->mScene.mRain.mValue.mWarp, to->mScene.mRain.mValue.mWarp, m110);
-                area->mScene.mHaze.mValue.mEnabled =
-                    to->mScene.mHaze.mValue.mEnabled != 0 || from->mScene.mHaze.mValue.mEnabled != 0;
-                area->mScene.mHaze.mValue.mWarp =
-                    atn::Lerp_unk(from->mScene.mHaze.mValue.mWarp, to->mScene.mHaze.mValue.mWarp, m110);
-                area->mScene.mHaze.mValue.mScroll =
-                    atn::Lerp_unk(from->mScene.mHaze.mValue.mScroll, to->mScene.mHaze.mValue.mScroll, m110);
-                area->mScene.mHaze.mValue.mScale =
-                    atn::Lerp_unk(from->mScene.mHaze.mValue.mScale, to->mScene.mHaze.mValue.mScale, m110);
-                area->mScene.mHaze.mValue.mPos =
-                    atn::Lerp_unk(from->mScene.mHaze.mValue.mPos, to->mScene.mHaze.mValue.mPos, m110);
-                area->mScene.mHaze.mValue.mSize =
-                    atn::Lerp_unk(from->mScene.mHaze.mValue.mSize, to->mScene.mHaze.mValue.mSize, m110);
-                area->mScene.mHaze.mValue.mFade =
-                    atn::Lerp_unk(from->mScene.mHaze.mValue.mFade, to->mScene.mHaze.mValue.mFade, m110);
+                area->mScene.mRain.mEnabled =
+                    to->mScene.mRain.mEnabled != 0 || from->mScene.mRain.mEnabled != 0;
+                area->mScene.mRain.mRate =
+                    atn::Lerp_unk(from->mScene.mRain.mRate, to->mScene.mRain.mRate, m110);
+                area->mScene.mRain.mWarp =
+                    atn::Lerp_unk(from->mScene.mRain.mWarp, to->mScene.mRain.mWarp, m110);
+                area->mScene.mHaze.mEnabled =
+                    to->mScene.mHaze.mEnabled != 0 || from->mScene.mHaze.mEnabled != 0;
+                area->mScene.mHaze.mWarp =
+                    atn::Lerp_unk(from->mScene.mHaze.mWarp, to->mScene.mHaze.mWarp, m110);
+                area->mScene.mHaze.mScroll =
+                    atn::Lerp_unk(from->mScene.mHaze.mScroll, to->mScene.mHaze.mScroll, m110);
+                area->mScene.mHaze.mScale =
+                    atn::Lerp_unk(from->mScene.mHaze.mScale, to->mScene.mHaze.mScale, m110);
+                area->mScene.mHaze.mPos =
+                    atn::Lerp_unk(from->mScene.mHaze.mPos, to->mScene.mHaze.mPos, m110);
+                area->mScene.mHaze.mSize =
+                    atn::Lerp_unk(from->mScene.mHaze.mSize, to->mScene.mHaze.mSize, m110);
+                area->mScene.mHaze.mFade =
+                    atn::Lerp_unk(from->mScene.mHaze.mFade, to->mScene.mHaze.mFade, m110);
                 for (unsigned int k = 0; k < area->mMatColors.size(); k++) {
                     area->mMatColors[k].mColor =
                         atn::Lerp_unk(from->mMatColors[k].mColor, to->mMatColors[k].mColor, m110);

@@ -1,3 +1,4 @@
+#include "atn/LoadCore.h"
 #include "atn/LH_ColliObject.h"
 #include "atn/ColliBase.h"
 #include "atn/LoadManager.h"
@@ -117,8 +118,7 @@ namespace atn {
 // inferred from __vt__Q23atn15LoadColliObject (0x8078FC10)
 class LoadColliObject : public LoadCore {
 public:
-    LoadColliObject(const char* path)
-        : LoadCore(path), m5C(0), mBound(0.0f) {}
+    LoadColliObject(const char* path);
     virtual ~LoadColliObject();
     virtual void vf0C();
     // inferred: grows the bounding sphere with the spheres of the node tree
@@ -127,6 +127,10 @@ public:
     ColliObject_unk* m5C;
     atn::ColliSphereShape_unk mBound; // 0x60: inferred: bounding sphere of the whole object
 };
+
+// inferred: not inline: it is inlined into Loader::Get_unk<LoadColliObject> and stripped by the linker, but
+// generating it first puts its 0.0f at the start of the .sdata2 pool (before the 1.0f of vf0C), as in the original
+LoadColliObject::LoadColliObject(const char* path) : LoadCore(path), m5C(0), mBound(0.0f) {}
 
 LoadColliObject::~LoadColliObject() {}
 

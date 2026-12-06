@@ -32,38 +32,7 @@ struct LibraryPage_unk {
     std::basic_string<wchar_t> mText; // 0x48
 };
 
-// inferred from __vt__8BookTask (0x8078FAB0): reader of one book
-class BookTask : public atn::Task {
-public:
-    BookTask(atn::Task* parent, const char* name, const wchar_t* title); // 0x8046A370
-    virtual ~BookTask();
-    virtual int vf0C();
-    virtual void vf10();
-    virtual void vf14();
-    virtual void vf1C(int state); // inferred: sets the state
-
-    // inferred: opening or closing (name invented)
-    bool IsBusy_unk() const { return mState == 2 || mState == 5; }
-    void fn_8046A9D0(); // inferred: animation of the page
-    void fn_8046ACDC(); // inferred: input
-    void fn_8046AE7C(); // inferred: draws the page
-    void fn_8046B798(const void* data, unsigned int size); // inferred: reads the pages
-
-    atn::LH_Binary mFile;          // 0x48
-    atn::D2A_Task* m50;            // inferred: library_book_base.d2a
-    atn::D2A_Task* m54[3];         // inferred: left page (library_book_list2/list/pic)
-    atn::D2A_Task* m60[3];         // inferred: right page
-    int mPrevState;                // 0x6C
-    int mState;                    // 0x70: inferred: 0 open, 1 idle, 2 close, 3 next, 4 previous, 5 closed
-    int mLoad;                     // 0x74
-    float mFade;                   // 0x78
-    float mTextFade;               // 0x7C
-    int mFlashL;                   // 0x80: inferred: flash of the left arrow (LibraryTask::vf14)
-    int mFlashR;                   // 0x84
-    std::basic_string<wchar_t> mTitle; // 0x88
-    int mPage;                     // 0x94
-    atn::SimpleArray<LibraryPage_unk> mPages; // 0x98
-};
+class BookTask;
 
 // inferred from __vt__11LibraryTask (0x8078FAF0): book list of the library; singleton
 class LibraryTask : public atn::Task {
@@ -98,5 +67,39 @@ public:
     BookTask* mBook;                 // 0xA8
     ResHandle mMenu;                 // 0xAC: inferred: debug menu group
 };
+
+// inferred from __vt__8BookTask (0x8078FAB0): reader of one book
+class BookTask : public atn::Task {
+public:
+    BookTask(atn::Task* parent, const char* name, const wchar_t* title); // 0x8046A370
+    virtual ~BookTask();
+    virtual int vf0C();
+    virtual void vf10();
+    virtual void vf14();
+    virtual void vf1C(int state); // inferred: sets the state
+
+    // inferred: opening or closing (name invented)
+    bool IsBusy_unk() const { return mState == 2 || mState == 5; }
+    void fn_8046A9D0(); // inferred: animation of the page
+    void fn_8046ACDC(); // inferred: input
+    void fn_8046AE7C(); // inferred: draws the page
+    void fn_8046B798(const void* data, unsigned int size); // inferred: reads the pages
+
+    atn::LH_Binary mFile;          // 0x48
+    atn::D2A_Task* m50;            // inferred: library_book_base.d2a
+    atn::D2A_Task* m54[3];         // inferred: left page (library_book_list2/list/pic)
+    atn::D2A_Task* m60[3];         // inferred: right page
+    int mPrevState;                // 0x6C
+    int mState;                    // 0x70: inferred: 0 open, 1 idle, 2 close, 3 next, 4 previous, 5 closed
+    int mLoad;                     // 0x74
+    float mFade;                   // 0x78
+    float mTextFade;               // 0x7C
+    int mFlashL;                   // 0x80: inferred: flash of the left arrow (LibraryTask::vf14)
+    int mFlashR;                   // 0x84
+    std::basic_string<wchar_t> mTitle; // 0x88
+    int mPage;                     // 0x94
+    atn::SimpleArray<LibraryPage_unk> mPages; // 0x98
+};
+
 
 #endif

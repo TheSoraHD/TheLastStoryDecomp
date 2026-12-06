@@ -209,9 +209,6 @@ extern "C" inline void fn_80266174(GameCamera* input, int value) {
 extern "C" inline void fn_8032EC94(int* p) {
     *p = 0;
 }
-extern "C" inline JillEvent_unk* fn_8032ECA8(FixedArray_unk<JillEvent_unk, 8>* events, int i) {
-    return &events->mData[i];
-}
 extern "C" PlayerManager* lbl_8087F8A0;
 extern "C" inline PlayerManager* fn_8000D9E8() {
     return lbl_8087F8A0;
@@ -249,7 +246,7 @@ void EnemyJill::vf10() {
             fn_80332F78();
         }
         if (m1570 >= 0) {
-            JillEvent_unk* e = fn_8032ECA8(&m14EC, m1570);
+            JillEvent_unk* e = &m14EC[m1570];
             if (fn_80121F00()->fn_80370A78(e->m00) != 1) {
                 if (fn_80121F00()->fn_80370A78(e->m04) == 1) {
                     m1574 = e->m0C;

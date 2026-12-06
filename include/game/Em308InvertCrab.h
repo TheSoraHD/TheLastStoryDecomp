@@ -32,11 +32,12 @@ public:
     virtual void vf40(HitMsg_unk* hit);
     virtual void vf80(const atn::Vector3& pos, const atn::Vector3& offset);
     virtual void vfEC();
-    virtual int vf68(CharaTask* attacker) { return 0; }
-    virtual void vf6C(int kind, CharaTask* other) {}
+    // inferred: empty, defined after vf80 in Em308InvertCrab.cpp (not inline: the original has them there)
+    virtual int vf68(CharaTask*);
+    virtual void vf6C(int, CharaTask*);
     // inferred: inline (weak copies 0x802F6E54 and 0x802F6E5C emitted at the end of the file)
-    virtual float vf90() { return 3.5f; }
     virtual float vf60() { return 8.0f; }
+    virtual float vf90() { return 3.5f; }
 
     int fn_802F2C50(); // inferred: ground below is water/lava (ray test attributes 0x14, 0x15, 0x1A-0x1D)
     void fn_802F33A0(); // inferred: movement

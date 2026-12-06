@@ -1,0 +1,145 @@
+diff --git a/include/atn/Scene.h b/include/atn/Scene.h
+index e1530c9..6264469 100644
+--- a/include/atn/Scene.h
++++ b/include/atn/Scene.h
+@@ -79,6 +79,10 @@ public:
+         mRainSet = 1;
+         mRain = v;
+     }
++    void SetColorMatrix_unk(const ColorMatrixParam_unk& v) {
++        mColorMatrixSet = 1;
++        mColorMatrix = v;
++    }
+     void SetHaze_unk(const HazeParam_unk& v) {
+         mHazeSet = 1;
+         mHaze = v;
+@@ -124,7 +128,8 @@ public:
+     HazeParam_unk mHaze;                              // 0x1F8
+     int mShadowSet;                                   // 0x234: inferred: mShadow overrides the render settings
+     ShadowParam_unk mShadow;                          // 0x238: not an Override_unk (see atn/Scene.cpp constructor)
+-    Override_unk<ColorMatrixParam_unk> mColorMatrix;  // 0x260
++    int mColorMatrixSet;                              // 0x260
++    ColorMatrixParam_unk mColorMatrix;                // 0x264
+ };
+ 
+ } // namespace atn
+diff --git a/include/atn/SceneColorMatrix_unk.h b/include/atn/SceneColorMatrix_unk.h
+index f3a2271..a8d236e 100644
+--- a/include/atn/SceneColorMatrix_unk.h
++++ b/include/atn/SceneColorMatrix_unk.h
+@@ -11,7 +11,7 @@ extern "C" atn::RenderConfig* lbl_8087EFA8; // render settings (created by fn_80
+ // inferred: weak copy 0x8047C7DC (Event/Manager.cpp; also inlined in MapTask::fn_804A0F80): the colour
+ // matrix of the scene when it has one, else the one of the render settings
+ inline ColorMatrixParam_unk* atn::Scene::fn_8047C7DC() {
+-    return mColorMatrix.mSet != 0 ? &mColorMatrix.mValue : &lbl_8087EFA8->m324;
++    return mColorMatrixSet != 0 ? &mColorMatrix : &lbl_8087EFA8->m324;
+ }
+ 
+ #endif
+diff --git a/src/Event/ActionEffectPlay.cpp b/src/Event/ActionEffectPlay.cpp
+index b601290..9535854 100644
+--- a/src/Event/ActionEffectPlay.cpp
++++ b/src/Event/ActionEffectPlay.cpp
+@@ -1432,7 +1432,7 @@ int ActionCameraChange::vf0C(Action* arg, int phase) {
+ }
+ 
+ void ActionColorMatrix::fn_80561B50(MapArea* model, void* arg) {
+-    ColorMatrixParam_unk* dst = model->mScene.mColorMatrix.mSet != 0 ? &model->mScene.mColorMatrix.mValue : &lbl_8087EFA8->m324;
++    ColorMatrixParam_unk* dst = model->mScene.mColorMatrixSet != 0 ? &model->mScene.mColorMatrix : &lbl_8087EFA8->m324;
+     *dst = *(ColorMatrixParam_unk*)arg;
+ }
+ 
+@@ -1492,7 +1492,7 @@ int ActionColorMatrix::vf08(Action* arg) {
+         dst.mRows[i].w = dst.mRows[i].w * rate + src.mRows[i].w * inv;
+     }
+     atn::Scene* target = atn::RenderManager::instance_->fn_800C16B4();
+-    ColorMatrixParam_unk* out = target->mColorMatrix.mSet != 0 ? &target->mColorMatrix.mValue : &lbl_8087EFA8->m324;
++    ColorMatrixParam_unk* out = target->mColorMatrixSet != 0 ? &target->mColorMatrix : &lbl_8087EFA8->m324;
+     *out = dst;
+     MapManager::instance_->fn_80491528(boost::bind(&ActionColorMatrix::fn_80561B50, this, _1, _2), &dst);
+     return 0;
+diff --git a/src/Event/Manager.cpp b/src/Event/Manager.cpp
+index 6de3383..413d636 100644
+--- a/src/Event/Manager.cpp
++++ b/src/Event/Manager.cpp
+@@ -1480,7 +1480,7 @@ void fn_80482B54(MapArea* area, void* arg) {
+             cm.mRows[i].z = t * cm.mRows[i].z + (1.0f - t) * target.mRows[i].z;
+             cm.mRows[i].w = t * cm.mRows[i].w + (1.0f - t) * target.mRows[i].w;
+         }
+-        area->mScene.mColorMatrix.Set_unk(cm);
++        area->mScene.SetColorMatrix_unk(cm);
+         blend->mIndex++;
+     }
+ }
+diff --git a/src/atn/PostFxColorMatrix.cpp b/src/atn/PostFxColorMatrix.cpp
+index c00127e..04d8d66 100644
+--- a/src/atn/PostFxColorMatrix.cpp
++++ b/src/atn/PostFxColorMatrix.cpp
+@@ -58,7 +58,7 @@ PostFxColorMatrix::PostFxColorMatrix() : mOwner(0), mTime(0.0f) {}
+ // from lum[i] directly give the FPR allocation and scheduling of the original
+ void PostFxColorMatrix::fn_800AA8DC() {
+     atn::Scene* owner = atn::RenderManager::instance_->fn_800C1424();
+-    ColorMatrix_unk* src = owner->mColorMatrix.mSet != 0 ? &owner->mColorMatrix.mValue : &lbl_8087EFA8->m324;
++    ColorMatrix_unk* src = owner->mColorMatrixSet != 0 ? &owner->mColorMatrix : &lbl_8087EFA8->m324;
+     mTime += 0.05f;
+     if (mTime >= 1.0f) {
+         mOwner = 0;
+diff --git a/src/atn/Scene.cpp b/src/atn/Scene.cpp
+index 0c21946..5469bbc 100644
+--- a/src/atn/Scene.cpp
++++ b/src/atn/Scene.cpp
+@@ -121,7 +121,7 @@ inline Matrix3x4 Reflect_unk(const Plane_unk& p) {
+ // in game/NewCampTask.cpp copy the flag and call the operator= of the value); the color matrix stays an Override_unk
+ // (67% if flat, see docs/familias3-20261206.md)
+ Scene::Scene()
+-    : mReady(0), mLightOn(0), m074(0), mLightMask(-1), mFloorLightOn(0), mReflectChara(0), mGodRaySet(0), mRainSet(0), mHazeSet(0), mShadowSet(0) {
++    : mReady(0), mLightOn(0), m074(0), mLightMask(-1), mFloorLightOn(0), mReflectChara(0), mGodRaySet(0), mRainSet(0), mHazeSet(0), mShadowSet(0), mColorMatrixSet(0) {
+     mAmbient = Color(0.0f, 0.0f, 0.0f, 1.0f);
+     m02C = Color(1.0f, 1.0f, 1.0f, 1.0f);
+     mLS = Color(0.3f, 0.3f, 0.3f, 1.0f);
+diff --git a/src/game/MapPartsBase.cpp b/src/game/MapPartsBase.cpp
+index 1454e51..2ac0451 100644
+--- a/src/game/MapPartsBase.cpp
++++ b/src/game/MapPartsBase.cpp
+@@ -301,7 +301,7 @@ void MapPartsArea::ParseScene(atn::Scene* scene, atn::CsvTab& csv) {
+     } else if (strcmp(key, "COLOR_MATRIX") == 0) {
+         ColorMatrixParam_unk matrix;
+         matrix.fn_800BBFE8(&csv);
+-        scene->mColorMatrix.Set_unk(matrix);
++        scene->SetColorMatrix_unk(matrix);
+     } else if (strcmp(key, "RAIN") == 0) {
+         RainParam_unk rain;
+         rain.fn_800BB994(&csv);
+@@ -435,7 +435,7 @@ void MapPartsArea::vf1C(void* menu) {
+             void* godRay = fn_8008937C(folder, "GodRay");
+             mAreas[i]->mScene.fn_8047C780()->fn_800BB4FC(godRay);
+         }
+-        if (mAreas[i]->mScene.mColorMatrix.mSet != 0) {
++        if (mAreas[i]->mScene.mColorMatrixSet != 0) {
+             void* matrix = fn_8008937C(folder, "ColorMatrix");
+             mAreas[i]->mScene.fn_8047C7DC()->fn_800BC194(matrix);
+         }
+diff --git a/src/game/TownTask.cpp b/src/game/TownTask.cpp
+index 540f080..d1a6b3e 100644
+--- a/src/game/TownTask.cpp
++++ b/src/game/TownTask.cpp
+@@ -102,8 +102,8 @@ int TownTask::vf0C() {
+ extern "C" PlayerManager* lbl_8087F8A0;
+ 
+ extern "C" atn::RenderConfig* lbl_8087EFA8;
+-inline const ColorMatrixParam_unk& TownGetE_unk(const atn::Override_unk<ColorMatrixParam_unk>& p) {
+-    return p.mSet != 0 ? p.mValue : lbl_8087EFA8->m324;
++inline const ColorMatrixParam_unk& TownGetE_unk(const atn::Scene& p) {
++    return p.mColorMatrixSet != 0 ? p.mColorMatrix : lbl_8087EFA8->m324;
+ }
+ 
+ // NONMATCHING: 98.3% - register allocation of the copied meshes (src gets r30 in the original), the
+@@ -154,7 +154,7 @@ void TownTask::vf10() {
+                 dst->mScene.mShadowSet = 1;
+                 dst->mScene.mShadow = src->mScene.mShadow;
+                 dst->mScene.SetGodRay_unk(src->mScene.mGodRay);
+-                dst->mScene.mColorMatrix.Set_unk(TownGetE_unk(src->mScene.mColorMatrix));
++                dst->mScene.SetColorMatrix_unk(TownGetE_unk(src->mScene));
+                 dst->mScene.SetRain_unk(src->mScene.mRain);
+                 dst->mScene.SetHaze_unk(src->mScene.mHaze);
+             }

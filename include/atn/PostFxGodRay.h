@@ -5,6 +5,7 @@
 #include "atn/GXDecl.h"
 #include "atn/Texture_unk.h"
 #include "atn/ColorMatrixParam_unk.h"
+#include "atn/RenderSetting_unk.h"
 #include "math/Vec.h"
 
 // inferred: float color (names invented)

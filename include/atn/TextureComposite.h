@@ -26,7 +26,8 @@ public:
 
 // note: the original emits the weak destructors of the commands in the order Mask, Copy, CopyAlpha
 // and their vtables in the reverse order; this declaration order gives the vtables
-// inferred from __vt__Q23atn35TextureCompositeMaskIntensitySingle
+// inferred from __vt__Q23atn35TextureCompositeMaskIntensitySingle. The three commands have implicit destructors:
+// they come out of the vtables at the end of the file, in the order of the original (weakorder)
 class TextureCompositeMaskIntensitySingle : public TextureCompositeCommand {
 public:
     TextureCompositeMaskIntensitySingle(Texture_unk* a, Texture_unk* b, Texture_unk* c, Color4f_unk color0,
@@ -41,7 +42,6 @@ public:
         m20.b = color1.b;
         m20.a = color1.a;
     }
-    virtual ~TextureCompositeMaskIntensitySingle() {}
     virtual void vf0C();
 
     Texture_unk* m04;
@@ -60,7 +60,6 @@ public:
         m08.b = color.b;
         m08.a = color.a;
     }
-    virtual ~TextureCompositeCopy() {}
     virtual void vf0C();
 
     Texture_unk* m04;
@@ -76,7 +75,6 @@ public:
         m08.b = color.b;
         m08.a = color.a;
     }
-    virtual ~TextureCompositeCopyAlpha() {}
     virtual void vf0C();
 
     Texture_unk* m04;

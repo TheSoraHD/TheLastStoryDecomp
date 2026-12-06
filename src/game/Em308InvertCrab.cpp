@@ -553,6 +553,12 @@ void Em308InvertCrab::vf80(const atn::Vector3& pos, const atn::Vector3& offset) 
     mColli.mFlags &= ~1;
 }
 
+int Em308InvertCrab::vf68(CharaTask* attacker) {
+    return 0;
+}
+
+void Em308InvertCrab::vf6C(int kind, CharaTask* other) {}
+
 // inferred: movement: along the route while walking (state 7 of m55C), turning to the target m1580
 void Em308InvertCrab::fn_802F33A0() {
     float speed = 0.0f;

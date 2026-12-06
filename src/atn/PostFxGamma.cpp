@@ -27,7 +27,11 @@ extern "C" void fn_800C0D4C(void* image, int format, int width, int height); // 
 extern "C" void fn_800ACFC8(float m[2][3], int* exp);
 
 // inferred: limits of the ramp values (writable globals in .sdata; names invented)
+// inferred: in .sdata in the original (zero data of .sdata needs explicit_zero_data, approved 2026-11-19)
+#pragma push
+#pragma explicit_zero_data on
 float gGammaRampMin_unk = 0.0f;
+#pragma pop
 float gGammaRampMax_unk = 1.0f;
 
 #define GAMMA_MIN(a, b) ((a) < (b) ? (a) : (b))

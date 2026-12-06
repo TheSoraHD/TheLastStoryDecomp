@@ -22,15 +22,17 @@ class ModelInstance : public IRender {
 public:
     ModelInstance(MapModelCache_unk* data);
     virtual ~ModelInstance();
+    // inferred: the overrides are declared in this order: their weak copies come out in reverse order of
+    // declaration (vf14, vf1C, vf18, GetRenderType_unk) as in the original
     virtual int GetRenderType_unk() { return 1; }
     virtual void vf10(RenderManager* view); // inferred: draw
-    virtual int vf14(const Matrix3x4*, const Vector3*, const Frustum_unk*, AABB_unk*) { return 1; }
     virtual void vf18(RenderManager* view) {
         if (mData->mModel.m20C_31_24 == 8 && mVisible && lbl_8087EFA8->m1D0 != 0) {
             mVisible = view->fn_800C0A50(&mBox);
         }
     }
     virtual void vf1C() {}
+    virtual int vf14(const Matrix3x4*, const Vector3*, const Frustum_unk*, AABB_unk*) { return 1; }
 
     void fn_8009E6EC(int arg); // inferred: culling and queueing (arg unused; callers pass 0 or 1)
     void fn_8009EB20(); // inferred: LOD selection

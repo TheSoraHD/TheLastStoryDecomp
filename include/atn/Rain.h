@@ -76,10 +76,11 @@ public:
     Rain();
     virtual ~Rain();
     virtual void vf10(RenderManager* camera);
+    // inferred: declared in this order (the weak copies come out in reverse order of declaration: vf14, vf18)
+    virtual void vf18(RenderManager* view) {}
     virtual int vf14(const Matrix3x4* view, const Vector3* eye, const Frustum_unk* frustum, AABB_unk* box) {
         return frustum->fn_800502A8(&mArea.mMin);
     }
-    virtual void vf18(RenderManager* view) {}
 
     void fn_800B1C1C(); // inferred: queues the render
     void fn_800B2180(); // inferred: allocates the drops

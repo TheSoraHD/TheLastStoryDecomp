@@ -297,7 +297,7 @@ void MapPartsArea::ParseScene(atn::Scene* scene, atn::CsvTab& csv) {
     } else if (strcmp(key, "GODRAY") == 0) {
         GodRayParam_unk godRay;
         godRay.fn_800BB6C0(&csv);
-        scene->mGodRay.Set_unk(godRay);
+        scene->SetGodRay_unk(godRay);
     } else if (strcmp(key, "COLOR_MATRIX") == 0) {
         ColorMatrixParam_unk matrix;
         matrix.fn_800BBFE8(&csv);
@@ -305,11 +305,11 @@ void MapPartsArea::ParseScene(atn::Scene* scene, atn::CsvTab& csv) {
     } else if (strcmp(key, "RAIN") == 0) {
         RainParam_unk rain;
         rain.fn_800BB994(&csv);
-        scene->mRain.Set_unk(rain);
+        scene->SetRain_unk(rain);
     } else if (strcmp(key, "HAZE") == 0) {
         HazeParam_unk haze;
         haze.fn_800BBBB0(&csv);
-        scene->mHaze.Set_unk(haze);
+        scene->SetHaze_unk(haze);
     } else if (strcmp(key, "SHADOW") == 0) {
         ShadowParam_unk shadow;
         shadow.fn_800BBD90(&csv);
@@ -431,7 +431,7 @@ void MapPartsArea::vf1C(void* menu) {
         fn_8008771C(fog, "Fog R", &mAreas[i]->mScene.mFog.mColor.r, 0.0f, 1.0f, 0.01f, 0, 0);
         fn_8008771C(fog, "Fog G", &mAreas[i]->mScene.mFog.mColor.g, 0.0f, 1.0f, 0.01f, 0, 0);
         fn_8008771C(fog, "Fog B", &mAreas[i]->mScene.mFog.mColor.b, 0.0f, 1.0f, 0.01f, 0, 0);
-        if (mAreas[i]->mScene.mGodRay.mSet != 0) {
+        if (mAreas[i]->mScene.mGodRaySet != 0) {
             void* godRay = fn_8008937C(folder, "GodRay");
             mAreas[i]->mScene.fn_8047C780()->fn_800BB4FC(godRay);
         }
@@ -440,15 +440,15 @@ void MapPartsArea::vf1C(void* menu) {
             mAreas[i]->mScene.fn_8047C7DC()->fn_800BC194(matrix);
         }
         MapArea* area = mAreas[i];
-        if (area->mScene.mRain.mSet != 0) {
-            area->mScene.mRain.mValue.fn_800BB8D8(fn_8008937C(folder, "Rain"));
+        if (area->mScene.mRainSet != 0) {
+            area->mScene.mRain.fn_800BB8D8(fn_8008937C(folder, "Rain"));
         }
         if (mAreas[i]->mRainPart != 0) {
             mAreas[i]->mRainPart->vf1C(folder);
         }
         area = mAreas[i];
-        if (area->mScene.mHaze.mSet != 0) {
-            area->mScene.mHaze.mValue.fn_800BBA64(fn_8008937C(folder, "Haze"));
+        if (area->mScene.mHazeSet != 0) {
+            area->mScene.mHaze.fn_800BBA64(fn_8008937C(folder, "Haze"));
         }
         if (mAreas[i]->mScene.mShadowSet != 0) {
             char name[0x100];

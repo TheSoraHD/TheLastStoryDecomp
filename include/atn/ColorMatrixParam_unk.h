@@ -74,30 +74,6 @@ struct ShadowParam_unk {
     atn::Vector3 mDir;   // 0x1C: Direction
 };
 
-// inferred: god ray parameters (also in the map parts, see game/MapPartsBase)
-struct GodRayParam_unk {
-    GodRayParam_unk()
-        : mEnabled(0), mDebug(0), m08(2), mIterations(3), mDirectional(1), mUseColor(0), mMode(0),
-          mBlurWidth(-3.0f), mBlurHeight(-3.0f), mRadialScale(1.0f), mColor(0.75f, 0.75f, 0.75f, 1.0f),
-          mPos(0.0f, 1.0f, 0.0f), mRadius(100.0f) {}
-    void fn_800BB4FC(void* menu);
-    void fn_800BB6C0(RsCsv_unk* csv);
-
-    int mEnabled;        // 0x00: *Enabled
-    int mDebug;          // 0x04: Debug
-    int m08;
-    int mIterations;     // 0x0C: Iterations
-    int mDirectional;    // 0x10: *Directional
-    int mUseColor;       // 0x14: Use Color
-    int mMode;           // 0x18: *Mode (POINT, DIRECTION, CAMERA)
-    float mBlurWidth;    // 0x1C: *BlurWidth
-    float mBlurHeight;   // 0x20: *BlurHeight
-    float mRadialScale;  // 0x24: RadialScale
-    RsColor_unk mColor;  // 0x28: *Color
-    atn::Vector3 mPos;   // 0x38: *Position
-    float mRadius;       // 0x44: Radius
-};
-
 // inferred: rain parameters
 // inferred: the values of RainParam_unk without its defaults: game/Em302Kraken.cpp builds one on the stack
 // and copies it into RenderConfig::m2AC (with the constructor of RainParam_unk the temporary changes the code

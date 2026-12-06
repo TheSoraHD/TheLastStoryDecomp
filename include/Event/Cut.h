@@ -28,7 +28,8 @@ public:
     inline int fn_80223ED8();
 
     Cut(Sequence* sequence, int index); // 0x8053AFB8
-    virtual ~Cut();                     // 0x8053C208
+    // inferred: implicit destructor (0x8053C208): it comes out of the vtable at the end of the file, behind the
+    // dispose/get_deleter of the sp_counted_impl_p of the labels and sections, as in the original
     int fn_8053B028();                  // inferred: index of the next cut
     Label* fn_8053B030(int index);      // inferred: appends a new label and returns it
     Section* fn_8053B828(int index);    // inferred: appends a new section and returns it

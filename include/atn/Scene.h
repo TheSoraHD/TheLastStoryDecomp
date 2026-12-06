@@ -10,10 +10,12 @@
 #include "atn/Texture_unk.h"
 #include "atn/CharaLightData_unk.h"
 #include "atn/ColorMatrixParam_unk.h"
+#include "atn/RenderSetting_unk.h"
 
 namespace atn {
 
 struct Light;
+
 
 // inferred: render setting overridden by a scene: flag + value (the scene uses mValue instead of the one of
 // the render settings when mSet is nonzero; game/TownTask.cpp copies them with Set_unk). Name invented.
@@ -62,11 +64,25 @@ public:
     // inferred: weak copies 0x8047C770-0x8047CB6C (Event/Manager.cpp)
     FogSettings* GetFog() { return &mFog; } // RSO name
     Color* fn_8047C778() { return &m02C; }
-    GodRayParam_unk* fn_8047C780() { return &mGodRay.mValue; }
+    GodRayParam_unk* fn_8047C780() { return &mGodRay; }
     ShadowParam_unk* fn_8047C7D4() { return &mShadow; }
     ColorMatrixParam_unk* fn_8047C7DC(); // inferred: own matrix or the one of the render settings (defined in atn/SceneColorMatrix_unk.h)
-    HazeParam_unk* fn_8047C848() { return &mHaze.mValue; }
+    HazeParam_unk* fn_8047C848() { return &mHaze; }
     void fn_8047CB6C(int value) { mReflectChara = value; }
+    // inferred: overrides of the render settings (flag + value; flat members, not Override_unk: the scene copies
+    // in game/NewCampTask.cpp copy the flag and call the operator= of the value); names invented
+    void SetGodRay_unk(const GodRayParam_unk& v) {
+        mGodRaySet = 1;
+        mGodRay = v;
+    }
+    void SetRain_unk(const RainParam_unk& v) {
+        mRainSet = 1;
+        mRain = v;
+    }
+    void SetHaze_unk(const HazeParam_unk& v) {
+        mHazeSet = 1;
+        mHaze = v;
+    }
     // inferred: mask of mLightMask (gmk::RoomLight sets -1); name invented
     void SetLightMask_unk(int index) { mLightMask = index; }
     // inferred: sets the light of gmk::CharaLight/RoomLight (inlined in Event::Manager fn_80483714)
@@ -100,9 +116,12 @@ public:
     Matrix3x4 mReflect;                 // 0x124: inferred: reflection matrix of mPlane
     Plane_unk mPlane;                   // 0x154: debug menu "Reflect Plane" / "Reflect Y"
     Texture_unk mWhite;                 // 0x164: "common/sys_white.texture"
-    Override_unk<GodRayParam_unk> mGodRay;            // 0x194
-    Override_unk<RainParam_unk> mRain;                // 0x1E0
-    Override_unk<HazeParam_unk> mHaze;                // 0x1F4
+    int mGodRaySet;                                   // 0x194
+    GodRayParam_unk mGodRay;                          // 0x198
+    int mRainSet;                                     // 0x1E0
+    RainParam_unk mRain;                              // 0x1E4
+    int mHazeSet;                                     // 0x1F4
+    HazeParam_unk mHaze;                              // 0x1F8
     int mShadowSet;                                   // 0x234: inferred: mShadow overrides the render settings
     ShadowParam_unk mShadow;                          // 0x238: not an Override_unk (see atn/Scene.cpp constructor)
     Override_unk<ColorMatrixParam_unk> mColorMatrix;  // 0x260

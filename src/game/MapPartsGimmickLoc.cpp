@@ -130,7 +130,7 @@ int MapPartsGimmickLoc::vf0C() {
         m50 = 3;
     case 3:
         for (unsigned int i = 0; i < mRecords.size(); i++) {
-            if (mRecords.mData[i].mEff.IsLoading()) {
+            if (mRecords[i].mEff.IsLoading()) {
                 return 0;
             }
         }

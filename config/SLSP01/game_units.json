@@ -2512,7 +2512,7 @@
    "atn::LoadColliObject",
    "atn::LH_ColliObject"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/LH_ColliTree.cpp",

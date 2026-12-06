@@ -37,10 +37,14 @@ using namespace atn;
 
 // inferred: limits of the debug rectangle and the indirect matrix of the final pass (writable globals in
 // .sdata; names invented)
+// inferred: in .sdata in the original (zero data of .sdata needs explicit_zero_data, approved 2026-11-19)
+#pragma push
+#pragma explicit_zero_data on
 float gGodRayRectMinX_unk = 0.0f;
 float gGodRayRectMinY_unk = 0.0f;
 float gGodRayRectMaxX_unk = 0.0f;
 float gGodRayRectMaxY_unk = 0.0f;
+#pragma pop
 float gGodRayIndScale_unk = 0.5f;
 int gGodRayIndExp_unk = 1;
 
@@ -231,8 +235,8 @@ int PostFxGodRay::fn_800AEF4C() {
 void PostFxGodRay::fn_800AEF68() {
     mParams = &lbl_8087EFA8->m264;
     atn::Scene* o = atn::RenderManager::instance_->fn_800C1424();
-    if (o->mGodRay.mSet != 0) {
-        mParams = &o->mGodRay.mValue;
+    if (o->mGodRaySet != 0) {
+        mParams = &o->mGodRay;
     }
     float fw = lbl_8087EEE0->mWidth;
     float fh = lbl_8087EEE0->mHeight;
