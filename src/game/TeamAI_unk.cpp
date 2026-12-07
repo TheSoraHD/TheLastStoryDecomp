@@ -413,8 +413,9 @@ int TeamAI_unk::fn_805AEC4C(CharaTask** list, int count) {
     return count;
 }
 
-// NONMATCHING: 96.5% - the original loads the point before the counters are increased and keeps it in
-// r3; same code otherwise (three instantiations)
+// NONMATCHING: 97.97% - the original keeps the point in r3 and the counter in r4 (registers swapped); same code
+// otherwise (three instantiations); the switch has its own default return besides the one after it (two
+// li r3, -1 in the original)
 template <class P>
 int TeamAI_unk::SelectPoint_unk(int index, P** points, int mode) {
     int count = 0;
@@ -457,6 +458,8 @@ int TeamAI_unk::SelectPoint_unk(int index, P** points, int mode) {
         m23C++;
         return point->mId;
     }
+    default:
+        return -1;
     }
     return -1;
 }
