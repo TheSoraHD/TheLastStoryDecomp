@@ -91,6 +91,11 @@ inline void DepthMtx_unk(atn::Matrix3x4* m, float n, float f, float scale) {
     m->m[1][2] = m->m[0][2] * scale;
     m->m[1][3] = m->m[0][3] * scale;
 }
+// inferred: the depth matrix of the light camera; the arguments go through a second inline by reference (the
+// original copies them before the first store, name invented)
+inline void LightDepthMtx_unk(atn::Matrix3x4* const& m, const float& n, const float& f, const float& scale) {
+    DepthMtx_unk(m, n, f, scale);
+}
 
 // inferred: ceilf of MSL (float wrapper of ceil)
 inline float Ceil_unk(float x) {
@@ -333,7 +338,7 @@ void LayerShadow::vf1C() {
     GXSetCopyClear(clear8, 0xFFFFFF);
 }
 
-// NONMATCHING: 93.95% - registers of the frustum copy inside the camera copy, operand order of the
+// NONMATCHING: 95.46% - registers of the frustum copy inside the camera copy, operand order of the
 // debug sizes and load order of the arguments of fn_800D5E18
 void LayerShadow::vf20() {
     atn::RenderConfig* s = lbl_8087EFA8;
@@ -365,7 +370,7 @@ void LayerShadow::vf20() {
     fn_800D5E18(tex.m, mLightCamera.mTop, mLightCamera.mBottom, mLightCamera.mLeft, mLightCamera.mRight, 0.5f,
                 -0.5f, 0.5f, 0.5f);
     Matrix3x4 depth;
-    DepthMtx_unk(&depth, mLightCamera.mNear, mLightCamera.mFar, 256.0f);
+    LightDepthMtx_unk(&depth, mLightCamera.mNear, mLightCamera.mFar, 256.0f);
     mDepthMtx = MtxMul_unk(depth, MtxMul_unk(mLightCamera.mView, mCamera.mInvView));
     mTexMtx = MtxMul_unk(tex, MtxMul_unk(mLightCamera.mView, mCamera.mInvView));
 }
