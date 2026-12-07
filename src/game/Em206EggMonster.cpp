@@ -446,7 +446,9 @@ void Em206EggMonster::vf10() {
     }
 }
 
-// NONMATCHING: 99.92% - f2/f3 of the sine and the MIN result in the m1700 branch (the other two match)
+// inferred: sine of a float angle taken by const& (the f2/f3 of the m1700 branch; found by regperm,
+// permuta-20261207; name invented)
+inline double Sin_unk(const float& x) { return sin(x); }
 // inferred: pulses the colour of the body (head chant, hit or idle) and fades it with the motion
 // of the attacks (states 2 and 4)
 void Em206EggMonster::fn_802C1FEC() {
@@ -454,16 +456,16 @@ void Em206EggMonster::fn_802C1FEC() {
     float rarm;
     float larm;
     if (m1700 != 0) {
-        body = 0.2f * MIN(1.0f, 0.2f * (float)sin(0.017453292f * (4.0f * m15FC)) + 0.8f) + 0.8f;
+        body = 0.2f * MIN(1.0f, 0.2f * (float)Sin_unk(0.017453292f * (4.0f * m15FC)) + 0.8f) + 0.8f;
         rarm = body;
         larm = body;
     } else {
         if (m15F4 != 0) {
-            body = 0.6f * MIN(1.0f, 0.5f * (float)sin(0.017453292f * (16.0f * m15FC)) + 0.5f) + 0.2f;
+            body = 0.6f * MIN(1.0f, 0.5f * (float)Sin_unk(0.017453292f * (16.0f * m15FC)) + 0.5f) + 0.2f;
             rarm = body;
             larm = body;
         } else {
-            body = 0.6f * MIN(1.0f, 0.5f * (float)sin(0.017453292f * (4.0f * m15FC)) + 0.5f) + 0.2f;
+            body = 0.6f * MIN(1.0f, 0.5f * (float)Sin_unk(0.017453292f * (4.0f * m15FC)) + 0.5f) + 0.2f;
             rarm = body;
             larm = body;
         }
