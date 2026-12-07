@@ -102,6 +102,8 @@ Scripts nuevos: `tools/decomp/estructscan.py <lista> bl|esp|forma` (destinos `bl
 
 - Chain fn_8043C508: `atn::Vector3 to; to = mtx.GetTrans_unk();` (declarado y luego asignado, pista del barrido). 90,64 -> 97,38. Re-emparejada.
 
+- ControlHighJumpAttack vf0C: `pos = Blend_unk(m14, m08, t)` antes de `s = 2t - 1` (pista `swap`). 90,48 -> 99,65 (reserva para cierres: f4/f5 cambiados entre la constante y m2C; cuatro formas de la parabola probadas).
+
 ### Partes no aplicadas (por debajo de 5 puntos)
 
 - DropItem vf14 84,5 -> 97,2 con una conversion del color a 0-255 cuyo resultado no se usa (`ColorToU8_unk` de los cuatro canales de `mColor`: el original deja solo las comparaciones): regla 2, parche `docs/estructura-20261206-DropItem.patch`. Sin ella 89,2 (ayudantes que recorren `mLayouts` con el valor por parametro: el original guarda `screen.x` y el nombre del panel en un registro; `||` unico en la salida; `if` que envuelve el resto; `L"?\0"` y `L"\0"` por el pool de 0xC bytes).
