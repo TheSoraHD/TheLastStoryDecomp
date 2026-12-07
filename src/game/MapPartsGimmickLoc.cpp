@@ -98,8 +98,7 @@ static inline void LoadFile_unk(MapPartsGimmickLoc* self) {
     if (self->mFile.fn_80473EFC() == 3) {
         MapLocatorFile_unk* file = (MapLocatorFile_unk*)self->mFile.fn_80470580();
         if (self->mName == "" && strcmp(file->mTable.mTexture, "") != 0) {
-            const char* path = self->mFile.fn_80473F18();
-            std::string dir(fn_8006B0C8(std::string(path)));
+            std::string dir(fn_8006B0C8(std::string(self->mFile.fn_80473F18())));
             dir += "/textures/";
             dir += file->mTable.mTexture;
             self->mName = dir.c_str();
@@ -110,7 +109,6 @@ static inline void LoadFile_unk(MapPartsGimmickLoc* self) {
     }
 }
 
-// NONMATCHING: 99.84% - r27/r28/r29 of the inlined std::string constructor (path, temporary, length)
 // inferred: loading: the locator file and its texture (0), the gimmicks (1, fn_804985E4), the
 // effects and swinging parts (3), then ready (4)
 int MapPartsGimmickLoc::vf0C() {
