@@ -699,19 +699,19 @@ inline int IsLoading_unk(atn::D3Anime* anime) {
     return anime != 0 && anime->mState == 1;
 }
 
-// NONMATCHING: 91.81% - not tuned
+// NONMATCHING: 97.2% - registers (the loading tests are written in the loops, not through IsLoading_unk)
 void NewCampPartsOption::vf20() {
     if (m96 != 0) {
         int ready = 1;
         for (int i = 0; i < m4C; i++) {
-            if (IsLoading_unk(m50[i].mAnime)) {
+            if (m50[i].mAnime != 0 && m50[i].mAnime->mState == 1) {
                 ready = 0;
                 break;
             }
         }
         for (int i = 0; i < 6; i++) {
             int loading;
-            if (IsLoading_unk(mPages[i].mAnime)) {
+            if (mPages[i].mAnime != 0 && mPages[i].mAnime->mState == 1) {
                 loading = 1;
             } else {
                 loading = 0;
