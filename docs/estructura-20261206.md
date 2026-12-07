@@ -28,6 +28,7 @@ Scripts nuevos: `tools/decomp/estructscan.py <lista> bl|esp|forma` (destinos `bl
 11. **Inlines locales escritas a mano** (`/home/claude/scratch/tools/unin.py`): las inlines de una sola expresion (`return ...;`) de cada `.cpp` sustituidas en las funciones de menos del 95 % que las llaman. 74 casos: solo LensFlare vf10 sube (+2,3 con `LensClamp_unk` a mano, y baja fn_8007786C); el resto baja: las inlines son del original.
 13. **Declaracion y asignacion separadas** (`/home/claude/scratch/tools/vsplit.py`): `atn::Vector3 v = f();` como `atn::Vector3 v; v = f();` en 81 sitios del 80-95 %: ninguna sube (Chain fn_8043C508, que si sube, salio del barrido).
 14. **Miembro en un local** (`mlocal.py`, como glocal para `this->mX->f(...)`): 55 sitios, ninguno sube.
+15. **Parametros de las inlines locales por `const&`** (`/home/claude/scratch/tools/cref.py`, tras LensFlare): 70 inlines usadas en funciones del 85-95 %; ninguna mas sube (muchas modifican sus parametros y no compilan).
 12. **Parejas de `if` complementarios** (`if (a > b) ...; if (a <= b) ...` seguidos): 24 en el arbol; como `if/else` solo sube Loader fn_8046F5CC.
 
 ## Arreglos
@@ -103,6 +104,9 @@ Scripts nuevos: `tools/decomp/estructscan.py <lista> bl|esp|forma` (destinos `bl
 - Chain fn_8043C508: `atn::Vector3 to; to = mtx.GetTrans_unk();` (declarado y luego asignado, pista del barrido). 90,64 -> 97,38. Re-emparejada.
 
 - ControlHighJumpAttack vf0C: `pos = Blend_unk(m14, m08, t)` antes de `s = 2t - 1` (pista `swap`). 90,48 -> 99,65 (reserva para cierres: f4/f5 cambiados entre la constante y m2C; cuatro formas de la parabola probadas).
+
+- GameEventScript fn_803A7124 (sube 5,7 sin pasar de 95): `SetCameraTarget_unk` llama al miembro real `GameCamera::fn_8026610C` en vez de copiar su cuerpo (dos niveles de inline; pista del barrido). 88,98 -> 94,66. Antes, el miembro directo daba +0,02.
+- LensFlare vf10: `LensClamp_unk` con los tres argumentos por `const&` y el area antes de leer el tamano de pantalla (pista `callref` + `swap`). 90,20 -> 98,81.
 
 ### Partes no aplicadas (por debajo de 5 puntos)
 
