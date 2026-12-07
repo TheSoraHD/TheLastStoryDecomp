@@ -162,7 +162,7 @@ Build limpio con `main.dol: OK` (rama, 2026-12-07 ~08:10):
 
 - Funciones 16584 -> **16585** / 18114 (ColliCapsule vf1C); codigo 68,718 -> **68,722 %**; datos 77,19 % (sin cambio); unidades 770 (sin cambio).
 - Por debajo del 95 %: **411 -> 372** (-39). Por tramos: <50 % 61 -> 58; 50-80 % 48 -> 46; 80-90 % 103 -> 103 (entran y salen); 90-95 % 199 -> 165.
-- Funciones que pasan de 95 en el lote: 44; subidas de 5 puntos o mas sin pasar de 95: 14 (entre ellas HColliData_unk x6, XsfParser fn_805BE8FC, GameEventScript fn_803A7124, Em203GreaterDaemonRed fn_8029BE7C, Em308ParmCrab vf80).
+- Funciones que pasan de 95 en el lote: 39 (ninguna baja por debajo de 95); subidas de 5 puntos o mas sin pasar de 95: 11 (HColliData_unk x7, XsfParser fn_805BE8FC, GameEventScript fn_803A7124, Em203GreaterDaemonRed fn_8029BE7C, Em308ParmCrab vf80).
 - lost 0 frente a la referencia de partida, fuzzdrop 0, labelcheck (11 lineas) y rep100 (6) iguales, avisos 367 (el aviso nuevo del constructor de GameCameraOffset_unk dentro de `namespace Event` se arreglo), poolcheck sin avisos nuevos en las unidades tocadas, mnemcheck limpio en atn_colli.
 
 ## Decisiones pendientes
