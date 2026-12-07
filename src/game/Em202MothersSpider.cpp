@@ -117,13 +117,13 @@ Em202MothersSpider::Em202MothersSpider(atn::Task* parent, EnemyInfo_unk* info)
 
 Em202MothersSpider::~Em202MothersSpider() {}
 
-// NONMATCHING: 94.30% - inlined push_back and register allocation (as Em202ForestSpider::vf0C)
+// NONMATCHING: 97.8% - inlined push_back and register allocation (as Em202ForestSpider::vf0C)
 int Em202MothersSpider::vf0C() {
     int loading = 0;
     for (int i = 0; i < 4; i++) {
-        SpiderThread_unk* t = &m1538[i];
-        if (t->m8C.IsLoading() || t->m98.IsLoading() || t->mA4.IsLoading() || t->mB0.IsLoading() ||
-            t->mBC.IsLoading() || t->mC8.IsLoading() || t->mD4.IsLoading() || t->mE0.IsLoading()) {
+        if (m1538[i].m8C.IsLoading() || m1538[i].m98.IsLoading() || m1538[i].mA4.IsLoading() ||
+            m1538[i].mB0.IsLoading() || m1538[i].mBC.IsLoading() || m1538[i].mC8.IsLoading() ||
+            m1538[i].mD4.IsLoading() || m1538[i].mE0.IsLoading()) {
             loading = 1;
             break;
         }
