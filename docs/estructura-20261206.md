@@ -110,6 +110,8 @@ Scripts nuevos: `tools/decomp/estructscan.py <lista> bl|esp|forma` (destinos `bl
 
 - Em203GreaterDaemonRed fn_8029BE7C (sube 6 sin pasar de 95): `atn::Model* model = &mMotion;` para el nodo "spine" y el paso angular antes de girar `dir` (pistas `callref` y `swap`). 86,02 -> 92,04. Re-emparejada.
 
+- **ColliCapsule vf1C al 100 %** (0x80057474): `Vector3 a = m3C - grid->mMin;` antes de `float inv = 1.0f / size;` (pista `swap` del barrido del 78-90 %). 84,74 -> 100. Funciones 16584 -> 16585.
+
 ### Partes no aplicadas (por debajo de 5 puntos)
 
 - DropItem vf14 84,5 -> 97,2 con una conversion del color a 0-255 cuyo resultado no se usa (`ColorToU8_unk` de los cuatro canales de `mColor`: el original deja solo las comparaciones): regla 2, parche `docs/estructura-20261206-DropItem.patch`. Sin ella 89,2 (ayudantes que recorren `mLayouts` con el valor por parametro: el original guarda `screen.x` y el nombre del panel en un registro; `||` unico en la salida; `if` que envuelve el resto; `L"?\0"` y `L"\0"` por el pool de 0xC bytes).
