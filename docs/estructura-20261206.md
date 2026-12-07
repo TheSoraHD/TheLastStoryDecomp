@@ -26,6 +26,8 @@ Scripts nuevos: `tools/decomp/estructscan.py <lista> bl|esp|forma` (destinos `bl
 9. **Cola de mutsweep** (`/home/claude/scratch/sweepq.sh`, worktree aparte): primero las 54 funciones del 92,5-95 %, luego ~25 del 93,5-95 % y ~60 del 86-93,5 %. Las pistas que se traducen a forma natural: `swap` (orden de sentencias), `ld` (valor en un local), `Val_unk` (un accesor `const` que ya existe), `callrev` con el objeto al final (el objeto global en un local), `callrev` + `wrapc` sobre `push_back` (inline de un nivel con el vector por `* const&`), quitar una inline local (prueba escrita en el bucle). Las de `wrapc`/`callref` sin otra lectura y `unsigned` sin base en el asm no se aplican. Error de la cola: el tercer campo tiene que ser `Clase::metodo` (con solo la clase mutsweep barre el constructor); corregido a las 02:42.
 10. **Objeto global en un local** (`/home/claude/scratch/tools/glocal.py`): en las funciones del 80-95 %, cada llamada miembro sobre un global (`lbl_*`, `X::instance_`, `X::sInstance`) con argumentos que llaman pasa a `T* obj = global; obj->f(...)`. 74 sitios: sube MotionCommand_unk fn_8012133C (pasa de 95) y GameSaveFlags_unk fn_803B9D78 (+1,2).
 11. **Inlines locales escritas a mano** (`/home/claude/scratch/tools/unin.py`): las inlines de una sola expresion (`return ...;`) de cada `.cpp` sustituidas en las funciones de menos del 95 % que las llaman. 74 casos: solo LensFlare vf10 sube (+2,3 con `LensClamp_unk` a mano, y baja fn_8007786C); el resto baja: las inlines son del original.
+13. **Declaracion y asignacion separadas** (`/home/claude/scratch/tools/vsplit.py`): `atn::Vector3 v = f();` como `atn::Vector3 v; v = f();` en 81 sitios del 80-95 %: ninguna sube (Chain fn_8043C508, que si sube, salio del barrido).
+14. **Miembro en un local** (`mlocal.py`, como glocal para `this->mX->f(...)`): 55 sitios, ninguno sube.
 12. **Parejas de `if` complementarios** (`if (a > b) ...; if (a <= b) ...` seguidos): 24 en el arbol; como `if/else` solo sube Loader fn_8046F5CC.
 
 ## Arreglos
@@ -97,6 +99,8 @@ Scripts nuevos: `tools/decomp/estructscan.py <lista> bl|esp|forma` (destinos `bl
 - EnemyTrista fn_8035D294: la copia de los parametros de camara (`GameCameraParam_unk param = field->mCamera.m51C;`) antes de `field->mCamera.m834 = this;` (pista `swap`). 91,28 -> 96,65.
 - EnemyJill fn_80330D74: el mismo orden y el miembro real `GameCamera::fn_8026610C(look, 0.0f, 0)` en vez de la inline local `SetLook_unk` (regla 10: era una copia del metodo debil 0x8026610C). 90,92 -> 97,54. Re-emparejada.
 - EnemyQuarkFirst vf108: `fn_8026610C` en vez de `SetLook_unk` en sus dos usos (la inline local se quita). 94,58 -> 95,60. Re-emparejada. En EnemyQuarkSecond fn_803412AC (99,0, vista `QuarkField_unk` que se mantiene) baja: no aplicada.
+
+- Chain fn_8043C508: `atn::Vector3 to; to = mtx.GetTrans_unk();` (declarado y luego asignado, pista del barrido). 90,64 -> 97,38. Re-emparejada.
 
 ### Partes no aplicadas (por debajo de 5 puntos)
 
