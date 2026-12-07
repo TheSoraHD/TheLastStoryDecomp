@@ -93,8 +93,13 @@ inline int CanSee_unk(const atn::Vector3& eye, const RandomItemSphere_unk& spher
     return lbl_8087EE98->fn_8004ECC0(0, &line[0], &line[1], 0x80000010, 0, 0) == 0;
 }
 
-inline void CopyMtx_unk(const Mtx src, Mtx dst) {
+// inferred: two inline levels for the matrix copy (the order of the hoisted addresses of vf14; found by
+// regperm, permuta-20261207; name invented)
+inline void MtxCopy_unk(Mtx dst, const Mtx src) {
     __MtxCopy(dst, src);
+}
+inline void CopyMtx_unk(const Mtx src, Mtx dst) {
+    MtxCopy_unk(dst, src);
 }
 inline void SetTrans_unk(atn::Matrix3x4& m, const atn::Vector3& v) {
     m.m[0][3] = v.x;
@@ -180,8 +185,6 @@ void RandomItem::vf10() {
     }
 }
 
-// NONMATCHING: 99.9% - the two loop-invariant addresses (concat temporary and matrix) are hoisted
-// in the other order; tried the matrix code in an inline helper and both argument orders of the copy
 void RandomItem::vf14() {
     if (m128 == 0) {
         return;
