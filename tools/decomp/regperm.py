@@ -274,8 +274,39 @@ def measure():
         n += 1
     return (n, -fz)
 
+# fast score (permuta-20261207): objdump of the function in our .o and in the target .o (build/SLSP01/obj), normalised
+# like objdiff (@N, branch targets) and aligned with difflib; objdiff confirms any 0
+_tgt = []
+def _dis(obj):
+    out = subprocess.run(["build/binutils/powerpc-eabi-objdump", "-dr", "--no-show-raw-insn",
+                          "--disassemble=" + sym, obj], capture_output=True, text=True).stdout
+    ins = []
+    for l in out.split("\n"):
+        m = re.match(r"^\s+[0-9a-f]+:\s+(R_PPC_\w+)\s+(\S+)", l)
+        if m and ins:
+            ins[-1] += " ~" + re.sub(r"@\d+", "@N", m.group(2)); continue
+        m = re.match(r"^\s+[0-9a-f]+:\t(\S+)\s*(.*)$", l)
+        if m:
+            op, args = m.group(1), m.group(2)
+            if op.startswith("b"):
+                args = re.sub(r"[0-9a-f]+ <[^>]*>", "X", args)
+            ins.append(op + " " + args)
+    return ins
+def measure_fast():
+    if not _tgt:
+        _tgt.append(_dis("build/SLSP01/obj/%s.o" % unit))
+    a = _tgt[0]; b = _dis("build/SLSP01/src/%s.o" % unit)
+    if not a or not b:
+        return None
+    n = 0
+    for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
+        if tag != "equal":
+            n += max(i2 - i1, j2 - j1)
+    return (n, 0.0)
+FAST = "--slow" not in sys.argv
 ncomp = 0
 cache = {}
+base_done = False
 def score(text):
     global ncomp
     h = hashlib.md5(text.encode("latin-1", "replace")).hexdigest()
@@ -284,7 +315,14 @@ def score(text):
     open(src, "w", encoding="latin-1").write(text)
     ncomp += 1
     r = subprocess.run(["ninja", "-j1", "build/SLSP01/src/%s.o" % unit], capture_output=True, text=True)
-    s = measure() if r.returncode == 0 else None
+    if r.returncode != 0:
+        s = None
+    elif FAST and base_done:
+        s = measure_fast()
+        if s is not None and s[0] == 0:
+            s = measure()
+    else:
+        s = measure()
     open(src, "w", encoding="latin-1").write(orig)  # the source is only modified while compiling
     cache[h] = s
     return s
@@ -335,6 +373,14 @@ if perturb:
             continue
         start_text = t; done += 1; print("  perturb %s -> %d" % (n, sc[0]))
 base = score(start_text)
+if base is not None and FAST:
+    bf = measure_fast()
+    print("fast base %s (objdiff %s)" % (bf, base), flush=True)
+    if bf is not None and (bf[0] == 0) == (base[0] == 0):
+        base = bf
+    else:
+        FAST = False
+base_done = True
 if base is None:
     restore()
     print("RESULT %s %s base=ERR" % (unit, sym)); sys.exit(2)
