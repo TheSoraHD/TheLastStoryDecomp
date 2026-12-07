@@ -1518,7 +1518,8 @@ extern "C" void fn_80383F7C(float* angle, atn::Vector3* pos, const atn::Vector3*
 
 extern "C" BattleTask* lbl_8087F048; // inferred: battle manager
 // inferred: closest point of the line (point, direction) to `p`
-extern "C" void fn_80050900(const atn::Vector3* p, const atn::Vector3* line, atn::Vector3* out);
+#include "atn/ColliLine_unk.h"
+extern "C" float fn_80050900(const atn::Vector3* p, const ColliLine_unk* line, atn::Vector3* out); // inferred: squared distance to a line (atn/ColliTest_unk)
 // inferred: sphere (center, radius) against a segment (as in gmk/WindyItem.cpp)
 struct CameraSphere_unk {
     atn::Vector3 mCenter;
@@ -1668,11 +1669,11 @@ void GameCamera::fn_80384188(const CharaTask* chara) {
     atn::Vector3 flat(dir.x, 0.0f, dir.z);
     if (PSVECSquareMag(&flat) > 0.00001f) {
         PSVECNormalize(&flat, &flat);
-        atn::Vector3 line[2];
-        line[0] = pos;
-        line[1] = flat;
+        ColliLine_unk line;
+        line.mPos = pos;
+        line.mDir = flat;
         atn::Vector3 near;
-        fn_80050900(&hips, line, &near);
+        fn_80050900(&hips, &line, &near);
         from = near;
         to = pos;
         if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000008, 0, 0)) {
@@ -1908,11 +1909,11 @@ void GameCamera::fn_80385B48(const CharaTask* chara) {
     atn::Vector3 flat(dir.x, 0.0f, dir.z);
     if (PSVECSquareMag(&flat) > 0.00001f) {
         PSVECNormalize(&flat, &flat);
-        atn::Vector3 line[2];
-        line[0] = pos;
-        line[1] = flat;
+        ColliLine_unk line;
+        line.mPos = pos;
+        line.mDir = flat;
         atn::Vector3 near;
-        fn_80050900(&hips, line, &near);
+        fn_80050900(&hips, &line, &near);
         from = near;
         to = pos;
         if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000008, 0, 0)) {
