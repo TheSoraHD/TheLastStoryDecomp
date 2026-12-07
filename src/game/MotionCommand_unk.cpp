@@ -1,4 +1,5 @@
 #include "atn/RenderSetting_unk.h"
+#include "atn/SoundRef.h"
 #include "game/CharaTask.h"
 #include "game/GameTask.h"
 #include "atn/SoundManager.h"
@@ -26,9 +27,6 @@ extern "C" atn::EffectManager* lbl_8087F3C0;
 #include "math/Color4f_unk.h"
 extern "C" void fn_80232B7C(const void* owner, int group);
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int arg); // inferred: stops the sound
-extern "C" void fn_800CB6B0(atn::SoundRef* sound, int arg, float value);
-extern "C" void fn_800CB6E4(atn::SoundRef* sound, const atn::Vector3* pos); // inferred: moves the sound
 
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 inline float atn::RenderConfig::GetFrameSpeed_unk() const {
@@ -215,7 +213,7 @@ void MotionCommand_unk::fn_8012111C() {
             m24 = 0;
         }
         if (m28.mPtr != 0) {
-            fn_800CB5C8(&m28, 15, 0);
+            m28.fn_800CB5C8(15, 0);
             m2C = 0;
         }
         m04 = motion;
@@ -246,7 +244,7 @@ void MotionCommand_unk::fn_8012111C() {
         pos.x = x;
         pos.y = y;
         pos.z = z;
-        fn_800CB6E4(&m28, &pos);
+        m28.fn_800CB6E4(&pos);
     }
 }
 
@@ -448,7 +446,7 @@ int MotionCommand_unk::fn_8012133C(atn::MotionCommandData* data, int* found) {
                 }
             }
             if (entry.mFlags != 0) {
-                fn_800CB6B0(&sound, 1, entry.mFlags);
+                sound.fn_800CB6B0(1, entry.mFlags);
             }
             if (entry.mType == 6) {
                 m28 = sound;
@@ -478,7 +476,7 @@ void MotionCommand_unk::fn_80121E14(int arg) {
         m24 = 0;
     }
     if (m28.mPtr != 0) {
-        fn_800CB5C8(&m28, arg ? 0 : 15, 0);
+        m28.fn_800CB5C8(arg ? 0 : 15, 0);
         m2C = 0;
     }
 }

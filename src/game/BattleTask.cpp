@@ -4094,7 +4094,6 @@ void BattleTask::fn_801018E4(BattleCalcParam_unk* param) {
     lbl_8087F3C0->fn_8023A680(strong ? &mEff36558[level] : &mEff3651C[level], -1, 0, 0, &param->m1C, &rot, 0, 0, -1, 1, 1.0f);
 }
 
-extern "C" void fn_800CB688(atn::SoundRef* sound, int arg, float pitch); // inferred: sets the pitch
 
 // inferred: hit sound of the attack parameters `param`: for a hit of kind 0 the sound of the weapon of the attacker
 // (the left one in the double attack control) with a random pitch, plus the critical (m94 0x80) and m78 sounds;
@@ -4178,7 +4177,7 @@ void BattleTask::fn_80101CDC(BattleCalcParam_unk* param) {
                 }
             }
             atn::SoundRef ref = fn_800C344C(lbl_80735DD0[sound], &param->m1C, 0, -1, 1.0f);
-            fn_800CB688(&ref, 0, pitch);
+            ref.fn_800CB688(0, pitch);
             if ((param->m94 & 0x80u) == 0x80) {
                 fn_800C344C(lbl_80735DD0[7], &param->m1C, 0, -1, 1.0f);
             }
@@ -5131,8 +5130,6 @@ void BattleTask::fn_8010608C(CharaTask* chara, atn::Model* model) {
     }
 }
 
-extern "C" void fn_800CB688(atn::SoundRef* sound, int arg, float pitch); // inferred: sets the pitch
-extern "C" void fn_800CB518(atn::SoundRef* sound, int frames);            // inferred: fades the sound in
 
 // inferred: level up of a status of `chara` (CharaStatus): the effect of the level (red for the party members of
 // kind 2), the level up sounds (the second one a semitone higher per level) and the "level up" popup over the
@@ -5153,8 +5150,8 @@ void BattleTask::fn_801061BC(CharaTask* chara, atn::Model* model, int level) {
         for (int i = 0; i < level; i++) {
             pitch *= 1.122462f;
         }
-        fn_800CB688(&sound, 0, pitch);
-        fn_800CB518(&sound, 10);
+        sound.fn_800CB688(0, pitch);
+        sound.fn_800CB518(10);
     }
     if (lbl_8087F8A8 != 0 && level >= 1) {
         wchar_t text[2] = L"";

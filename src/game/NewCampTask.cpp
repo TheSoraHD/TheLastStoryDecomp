@@ -477,8 +477,6 @@ void NewCampTask::fn_8052C9C4() {
     m5C = 0;
 }
 
-extern "C" int fn_800CB58C(atn::SoundRef* sound);                     // inferred: the sound is playing
-extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int detach); // inferred: stops the sound
 
 // inferred: motion blur of the render settings (+0x240)
 // inferred: closes the camp: restores the scene, the camera and the post effects saved when the camp opened
@@ -505,8 +503,8 @@ void NewCampTask::fn_8052CA6C() {
     (fn_802F0990())->fn_8052D3D0(blur);
     atn::RenderManager::instance_->m554 = 0;
     lbl_8087EF8C->fn_800A97C4();
-    if (fn_800CB58C(&m1340)) {
-        fn_800CB5C8(&m1340, 10, 0);
+    if (m1340.fn_800CB58C()) {
+        m1340.fn_800CB5C8(10, 0);
     }
     m5C = 0;
 }
@@ -594,8 +592,8 @@ void NewCampTask::fn_8052D468() {
             }
         }
     }
-    if (fn_800CB58C(&m1340) != 0 && fn_8052DED4()) {
-        fn_800CB5C8(&m1340, 20, 0);
+    if (m1340.fn_800CB58C() != 0 && fn_8052DED4()) {
+        m1340.fn_800CB5C8(20, 0);
     }
     mCamera.fn_8037F688(m1214);
     mCamera.fn_8004B378();

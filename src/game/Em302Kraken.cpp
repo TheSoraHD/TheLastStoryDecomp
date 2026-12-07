@@ -1,4 +1,5 @@
 #include "game/EnemyManager.h"
+#include "atn/SoundRef.h"
 #include "db/CharaIdTable_unk.h"
 #include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
@@ -41,7 +42,6 @@ namespace atn {
 class EffectManager;
 }
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int arg); // inferred: stops the sound
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 extern "C" GameTask* lbl_8087F430;
 struct ColliManager_unk;
@@ -136,7 +136,7 @@ inline void Em302Kraken::Reset_unk() {
     m590 = lbl_8087F048->fn_800F8548();
     m58C = 0;
     fn_8016E970(3);
-    fn_800CB5C8(&m1588, 0, 0);
+    m1588.fn_800CB5C8(0, 0);
     lbl_8087F3C0->fn_80239DAC(this, 100, 1);
     lbl_8087F3C0->fn_80239DAC(this, 101, 1);
 }
@@ -1130,7 +1130,7 @@ void Em302Kraken::fn_802DBC68() {
             Reset_unk();
         }
     } else if (m14C4 > 45) {
-        fn_800CB5C8(&m1588, 0, 0);
+        m1588.fn_800CB5C8(0, 0);
         lbl_8087F3C0->fn_80239DAC(this, 100, 1);
         lbl_8087F3C0->fn_80239DAC(this, 101, 1);
         mMotion.m34C = 1;
@@ -1230,7 +1230,7 @@ void Em302Kraken::fn_802DC3D0() {
     mMotion.mTracks[0].m0C = 1.0f;
     mMotion.fn_80097C08(0, 0x147, 0, 0, 1, 0.0f, 0.1f);
     fn_800C344C("SE_EM302_012", &m614, 0, -1, 1.0f);
-    fn_800CB5C8(&m1588, 0, 0);
+    m1588.fn_800CB5C8(0, 0);
     lbl_8087F3C0->fn_80239DAC(this, 100, 1);
     fn_80232B7C(0, 0);
     PlayEffect_unk(&m1598, (atn::Model*)&mMotion);
@@ -1283,7 +1283,7 @@ void Em302Kraken::fn_802DC618() {
     }
     fn_80232B7C(0, 0);
     PlayEffect_unk(&m15E8, (atn::Model*)&mMotion);
-    fn_800CB5C8(&m1588, 0, 0);
+    m1588.fn_800CB5C8(0, 0);
     lbl_8087F3C0->fn_80239DAC(this, 100, 1);
     lbl_8087F3C0->fn_80239DAC(this, 101, 1);
     if (lbl_8087F430 != 0 && lbl_8087F430->fn_80375184() != 0 && mType == 2) {

@@ -1,4 +1,5 @@
 #include "game/PlayerManager.h"
+#include "atn/SoundRef.h"
 #include "atn/EffectManager.h"
 #include "game/PlayerTask.h"
 #include "game/GameTask.h"
@@ -19,7 +20,6 @@ namespace atn {
 class EffectManager;
 }
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int arg); // inferred: stops the sound
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 extern "C" PlayerManager* lbl_8087F8A0;
 // inferred: next character of the player lists (PlayerTask::mNext)
@@ -107,7 +107,7 @@ inline void ResetState_unk(Em202_01_BSpider* self) {
     self->m590 = lbl_8087F048->fn_800F8548();
     self->m58C = 0;
     self->fn_8016E970(3);
-    fn_800CB5C8(&self->m153C, 15, 0);
+    self->m153C.fn_800CB5C8(15, 0);
     lbl_8087F3C0->fn_80239DAC(self, 200, 0);
 }
 
@@ -306,7 +306,7 @@ void Em202_01_BSpider::vf40(HitMsg_unk* msg) {
         m58C = 0;
         m14B4 = 0;
         m590 = lbl_8087F048->fn_800F8548();
-        fn_800CB5C8(&m153C, 15, 0);
+        m153C.fn_800CB5C8(15, 0);
         lbl_8087F3C0->fn_80239DAC(this, 200, 0);
     }
     if ((mStatus.m0C & 0x20) == 0x20) {
@@ -427,7 +427,7 @@ void Em202_01_BSpider::fn_80271104() {
             m14D0 = 2;
             m14C4 = 0;
             lbl_8087F3C0->fn_80239DAC(this, 0, 1);
-            fn_800CB5C8(&m153C, 0, 0);
+            m153C.fn_800CB5C8(0, 0);
             fn_800C344C(sSe_unk[1], &mPos, 0, -1, 1.0f);
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
@@ -687,7 +687,7 @@ void Em202_01_BSpider::fn_80272660() {
     if (m58C == 10 && m14D0 == 1) {
         lbl_8087F3C0->fn_80239DAC(this, 0, 0);
     }
-    fn_800CB5C8(&m153C, 15, 0);
+    m153C.fn_800CB5C8(15, 0);
     lbl_8087F3C0->fn_80239DAC(this, 200, 0);
     vf48();
     fn_80178A6C();

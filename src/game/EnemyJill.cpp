@@ -1,4 +1,5 @@
 #include "game/PlayerManager.h"
+#include "atn/SoundRef.h"
 #include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
 #include "game/EnemyJill.h"
@@ -500,7 +501,6 @@ float EnemyJill::Stripped1_unk() {
 }
 
 extern "C" GameUI* lbl_8087F490;
-extern "C" int fn_800CB58C(atn::SoundRef* sound); // inferred: playing
 
 void EnemyJill::fn_8032F6A8() {
     if (m15B4.mCount == 0) {
@@ -522,7 +522,7 @@ void EnemyJill::fn_8032F6A8() {
             ok = 0;
         }
     }
-    if (ok && (m15B0.mPtr == 0 || fn_800CB58C(&m15B0) == 0)) {
+    if (ok && (m15B0.mPtr == 0 || m15B0.fn_800CB58C() == 0)) {
         m15B0 = lbl_8087F498->fn_803EA09C(this, m1614[m15B4.Front_unk()].c_str(), 0, 1, 0, 1.0f);
         m15B4.Pop_unk();
     }
@@ -612,7 +612,6 @@ int EnemyJill::fn_8032FBF4() {
     return 0;
 }
 
-extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int arg); // inferred: stops the sound
 
 void EnemyJill::fn_8032FD30() {
     JillEvent_unk* e = m14EC.mData;
@@ -620,7 +619,7 @@ void EnemyJill::fn_8032FD30() {
         if (fn_80121F00()->fn_80370A78(e->m00) == 0) {
             fn_80121F00()->fn_80370AE4(e->m00, 1);
             m1570 = i;
-            fn_800CB5C8(&m15B0, 20, 0);
+            m15B0.fn_800CB5C8(20, 0);
             m15B4.mCount = 0;
             if (m1570 + 1 == m14EC.mSize) {
                 m1578 = 1;

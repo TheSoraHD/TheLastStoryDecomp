@@ -1,4 +1,5 @@
 #include "atn/EffectManager.h"
+#include "atn/SoundRef.h"
 #include "game/GameConfig_unk.h"
 #include "game/SetConfig.h"
 #include "game/GameTask.h"
@@ -12,7 +13,6 @@
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" char lbl_8087D710[2]; // inferred: " " (field separators of the tab CSV)
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int arg); // inferred: stops the sound
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" void fn_800874C8(void* group, const char* name, int* value, int arg3, int max, int step, void* func,
                             void* arg);
@@ -41,7 +41,7 @@ GimmickCommon* AttractHatePoint::fn_80421AB8(atn::Task* parent, GimmickDesc_unk*
 }
 
 AttractHatePoint::~AttractHatePoint() {
-    fn_800CB5C8(&mSound, 0, 0);
+    mSound.fn_800CB5C8(0, 0);
 }
 
 int AttractHatePoint::vf1C() {
@@ -145,7 +145,7 @@ int AttractHatePoint::vf40(GimmickMsg_unk* msg) {
         if (lbl_8087F3C0->fn_80239D58(this, 4) != 0) {
             lbl_8087F3C0->fn_80239DAC(this, 4, 1);
         }
-        fn_800CB5C8(&mSound, 15, 0);
+        mSound.fn_800CB5C8(15, 0);
         break;
     case 2:
         m54 = type;
@@ -161,7 +161,7 @@ int AttractHatePoint::vf40(GimmickMsg_unk* msg) {
         if (lbl_8087EFE8 != 0) {
             lbl_8087EFE8->m34C8 = 0;
         }
-        fn_800CB5C8(&mSound, 15, 0);
+        mSound.fn_800CB5C8(15, 0);
         mSound = fn_800C344C(sSounds[0], &m6C, 0, -1, 0.3f);
         if (lbl_8087EFE8 != 0) {
             lbl_8087EFE8->m34C8 = 1;
@@ -189,7 +189,7 @@ int AttractHatePoint::vf40(GimmickMsg_unk* msg) {
             lbl_8087F3C0->fn_8023A8B4(&mEfpWait, 0, 0, m6C, m78, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
             lbl_8087F3C0->mSystem.mLayer = 0;
         }
-        fn_800CB5C8(&mSound, 15, 0);
+        mSound.fn_800CB5C8(15, 0);
         break;
     }
     return m54;

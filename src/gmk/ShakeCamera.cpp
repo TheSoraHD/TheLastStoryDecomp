@@ -13,7 +13,6 @@ extern "C" void fn_8008771C(void* group, const char* name, float* value, float m
                             void* arg);
 // inferred: plays the sound `name` (not positioned)
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
-extern "C" void fn_800CB688(atn::SoundRef* sound, int arg, float pitch); // inferred: sets the pitch
 
 // inferred: starts a shake of the field camera (GameCamera::mShake, name invented); the frame keeps its parity
 static inline void Shake_unk(GameTask* task, int frame, float x, float y) {
@@ -88,8 +87,7 @@ void ShakeCamera::vf10() {
                                    : 1.5f;
                 atn::SoundRef sound = fn_800C31F4("SE_DGCOM_008", 0, -1, volume);
                 atn::SoundManager* cfg = lbl_8087EFE8;
-                fn_800CB688(&sound, 0,
-                            1.0f + (cfg->mRandomPitch * ((float)(rand() % 1001) / 1000.0f) - 0.5f * cfg->mRandomPitch));
+                sound.fn_800CB688(0, 1.0f + (cfg->mRandomPitch * ((float)(rand() % 1001) / 1000.0f) - 0.5f * cfg->mRandomPitch));
             }
         }
     }

@@ -682,7 +682,6 @@ inline bool CanChoose_unk() {
 wchar_t lbl_8087F468[1]; // inferred: empty text of the message of the choice window
 
 extern "C" int fn_8021F3E8(const char* name); // inferred: length of the voice `name` (db/VoiceLengthTable_unk)
-extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int arg); // inferred: stops the sound
 
 // inferred: time of the choice window and voice of the message (inlined in fn_803B6970 and fn_803B6E04;
 // name invented)
@@ -707,7 +706,7 @@ inline void GameTextMessageWindow::Start_unk(GameMessage* msg, int arg, float ti
     }
     if (HasVoice_unk(mMessage)) {
         if (mSound.mPtr != 0) {
-            fn_800CB5C8(&mSound, 10, 0);
+            mSound.fn_800CB5C8(10, 0);
             m54 += 10;
         }
         if (m54 <= 0) {
@@ -780,7 +779,7 @@ void GameTextMessageWindow::vf10() {
         if (frame >= mLayout->GetEndFrame()) {
             mState = 2;
             if (m5C < 90 && HasVoice_unk(mMessage)) {
-                fn_800CB5C8(&mSound, 0, 0);
+                mSound.fn_800CB5C8(0, 0);
                 float volume = 1.0f;
                 if (lbl_8087F0A8->mVoiceLimitLevel >= 2) {
                     volume = 0.0f;
@@ -795,7 +794,7 @@ void GameTextMessageWindow::vf10() {
             if (GetCount_unk() == 0) {
                 mState = 0;
                 mLayout->FreezeTask();
-                fn_800CB5C8(&mSound, 15, 0);
+                mSound.fn_800CB5C8(15, 0);
                 fn_803B78E8();
             } else {
                 fn_803B6970(Pop_unk(), 0, m60);
@@ -842,7 +841,7 @@ void GameTextMessageWindow::fn_803B6C88(int enabled) {
         mLayout->MeltTask();
         mCount = 0;
         mLayout->FreezeTask();
-        fn_800CB5C8(&mSound, 15, 0);
+        mSound.fn_800CB5C8(15, 0);
         fn_803B78E8();
     }
     if (m70 != 0 && lbl_8087F490 != 0 && lbl_8087F490->m263C != 0) {

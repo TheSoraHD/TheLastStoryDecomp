@@ -1,4 +1,5 @@
 #include "atn/RenderSetting_unk.h"
+#include "atn/SoundRef.h"
 #include "db/BulletParam_unk.h"
 #include "atn/EffectManager.h"
 #include "game/Em205Ogre.h"
@@ -34,7 +35,6 @@ extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 // inferred: plays an effect resource (as in game/ColliAttrManager.cpp; the color is passed as null here)
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-extern "C" void fn_800CB6B0(atn::SoundRef* sound, int arg, float distance); // inferred: sets the distance
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 extern "C" GameTask* lbl_8087F430;
 
@@ -82,7 +82,7 @@ inline bool Em205Ogre::WantsHeal_unk() {
 // inferred: sound of the swing on the gimmick (name invented)
 inline void PlaySe_unk(const char* name, const atn::Vector3& pos) {
     atn::SoundRef sound = fn_800C344C(name, &pos, 0, -1, 1.5f);
-    fn_800CB6B0(&sound, 1, 500.0f);
+    sound.fn_800CB6B0(1, 500.0f);
 }
 
 // inferred: aims at the target mC58.mC4 (same code as the start of the states 9 and 10 in vf100; name

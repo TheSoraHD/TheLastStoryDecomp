@@ -2,6 +2,7 @@
 // atn::net::PacketPack methods themselves are in atn/PPDATAU.cpp. One translation unit: a single
 // string pool and a single .sdata2 pool for the whole range (see docs/auto-20261102.md).
 #include "db/CharaIdTable_unk.h"
+#include "atn/SoundRef.h"
 #include "db/BulletParam_unk.h"
 #include "atn/Font_unk.h"
 #include "atn/ColliBase.h"
@@ -594,8 +595,6 @@ extern "C" inline void* fn_8000D9E8() {
 #include "chr/CharaEquip_unk.h"
 #include "db/EquipParam_unk.h"
 extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);
-extern "C" bool fn_800CB58C(atn::SoundRef* sound);
-extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int detach);
 extern "C" void fn_80506D94(void* obj, void* data, int size);
 extern "C" void fn_804F60E0(int result, atn::net::NetRankData_unk* data);
 extern "C" void fn_8050E618(int kind);
@@ -2587,8 +2586,8 @@ void MP::Manager2::vf10() {
         mgr->m976C = 0;
         mgr->fn_804FB470(0xE6, 22);
     }
-    if (fn_800CB58C(&mgr->m2B70) == 0) {
-        fn_800CB5C8(&mgr->m2B70, 0, 0);
+    if (mgr->m2B70.fn_800CB58C() == 0) {
+        mgr->m2B70.fn_800CB5C8(0, 0);
     }
     if (mgr->mFrame % 300 == 0 && GameBgm::GetInstance_unk() != 0 && (GameBgm::GetInstance_unk())->fn_804D6664() == 0) {
         int state = mgr->mStateVar.fn_804D5FA8();
@@ -2628,7 +2627,6 @@ static inline int IsTeamPlayer_unk(PPPlayer_unk* player) {
     return 0;
 }
 
-extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int detach); // inferred: stops the sound
 
 // inferred: this machine is the server (inline of fn_804EB1AC)
 static inline int IsServer_unk() {
@@ -2995,12 +2993,11 @@ void PPManager2_unk::fn_804DA398() {
         if (lbl_8087F498 != 0) {
             lbl_8087F498->fn_803EBAC8(15, 0);
         }
-        fn_800CB5C8(&this->m2B74, 15, 0);
+        this->m2B74.fn_800CB5C8(15, 0);
     }
 }
 
 extern "C" int rand();
-extern "C" void fn_800CB518(atn::SoundRef* sound, int frames); // inferred: fades the sound in
 // inferred: sounds of the start of the count down (one of them at random)
 // inferred: voices said at random during the game (fn_804E5BC4)
 // inferred: voices said when a character is knocked down (fn_804EB934)
@@ -3019,9 +3016,9 @@ const char* lbl_80791018[36] = {
 const char* lbl_807910A8[] = {"SE_DG009_007_MP", "SE_DG009_012_MP"};
 // inferred: plays one of the sounds lbl_807910A8 at random in m2B78
 void PPManager2_unk::fn_804DA3F4() {
-    fn_800CB5C8(&this->m2B78, 15, 0);
+    this->m2B78.fn_800CB5C8(15, 0);
     this->m2B78 = fn_800C31F4(lbl_807910A8[rand() & 1], 0, -1, 1.0f);
-    fn_800CB518(&this->m2B78, 45);
+    this->m2B78.fn_800CB518(45);
 }
 
 void PPManager2_unk::fn_804DA478() {
@@ -5112,7 +5109,7 @@ void PPManager2_unk::fn_804E5BC4() {
     fn_804E4EB0();
     fn_804E6518();
     if (this->mMode != 2 && this->m50C == 0 && lbl_8087F498 != 0 && lbl_8087F498->fn_803EBA54() != 0 &&
-        !fn_800CB58C(&this->m2B74) && rand() % 90 == 0) {
+        !this->m2B74.fn_800CB58C() && rand() % 90 == 0) {
         GameVoice* voice = lbl_8087F498;
         this->m2B74 = voice->fn_803E9608(lbl_80791018[(unsigned int)rand() % 36], 0, 1, 1.0f);
     }
@@ -5600,7 +5597,7 @@ int PPManager2_unk::fn_804E82C4(int slot) {
     if (lbl_8087EE90 == 0 || lbl_8087F498 == 0) {
         return 0;
     }
-    if (fn_800CB58C(&this->m2B70)) {
+    if (this->m2B70.fn_800CB58C()) {
         return 0;
     }
     if (lbl_8087F498->fn_803EBA54() == 0) {
@@ -6520,14 +6517,14 @@ extern "C" void fn_804EB934(int id, CharaTask* chara, void* arg) {
             break;
         }
         if (lbl_8087F498 != 0 && lbl_8087F498->fn_803EBA54() != 0 &&
-            !fn_800CB58C(&fn_800F7F90()->m2B74)) {
+            !fn_800F7F90()->m2B74.fn_800CB58C()) {
             GameVoice* voice = lbl_8087F498;
             fn_800F7F90()->m2B74 =
                 voice->fn_803E9608(lbl_80790FF0[(unsigned int)rand() % 10], 0, 1, 1.0f);
         }
-        fn_800CB5C8(&fn_800F7F90()->m2B78, 15, 0);
+        fn_800F7F90()->m2B78.fn_800CB5C8(15, 0);
         fn_800F7F90()->m2B78 = fn_800C31F4(lbl_807910A8[rand() & 1], 0, -1, 1.0f);
-        fn_800CB518(&fn_800F7F90()->m2B78, 10);
+        fn_800F7F90()->m2B78.fn_800CB518(10);
         break;
     }
     case 6:

@@ -1,4 +1,5 @@
 #include "atn/RenderSetting_unk.h"
+#include "atn/SoundRef.h"
 #include "atn/ColliManager_unk.h"
 #include "game/GameConfig_unk.h"
 #include "gmk/PigeonManager.h"
@@ -13,15 +14,12 @@ extern "C" char* strcpy(char* dst, const char* src);
 extern "C" char lbl_8087D710[2]; // inferred: " " (field separators of the tab CSV)
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int arg); // inferred: stops the sound
-extern "C" void fn_800CB518(atn::SoundRef* sound, int frames);          // inferred: fades the sound in
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" int rand();
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" unsigned int PSMTXInverse(const Mtx src, Mtx inv);
 extern "C" atn::RenderConfig* lbl_8087EFA8;
-extern "C" void fn_800CB6E4(atn::SoundRef* sound, const atn::Vector3* pos); // inferred: moves the sound
 // inferred: collision world (lbl_8087EE98)
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
@@ -291,7 +289,7 @@ void Pigeon_unk::fn_804058A4() {
         m418--;
     }
     if (m418 < 0) {
-        fn_800CB5C8(&mSound, 15, 0);
+        mSound.fn_800CB5C8(15, 0);
         mState = 0;
         return;
     }
@@ -300,7 +298,7 @@ void Pigeon_unk::fn_804058A4() {
     mPos.y += m3EC.y * m414;
     mPos.z += m3EC.z * m414;
     if (mSound.mPtr != 0) {
-        fn_800CB6E4(&mSound, &mPos);
+        mSound.fn_800CB6E4(&mPos);
     }
     atn::Vector3 pos(mPos.x, mPos.y, mPos.z);
     atn::Vector3 tmp = m3EC * m414;
@@ -367,7 +365,7 @@ PigeonManager::PigeonManager(atn::Task* parent, GimmickDesc_unk* desc)
 }
 
 PigeonManager::~PigeonManager() {
-    fn_800CB5C8(&mSound, 0, 0);
+    mSound.fn_800CB5C8(0, 0);
 }
 
 Pigeon_unk* PigeonManager::FindNear_unk(const atn::Vector3& pos) {
@@ -464,13 +462,13 @@ void PigeonManager::vf10() {
                 if (dist < 50.0f) {
                     if (mSound.mPtr == 0) {
                         mSound = fn_800C344C(sSe[1], &m6C, 0, -1, 1.0f);
-                        fn_800CB518(&mSound, 30);
+                        mSound.fn_800CB518(30);
                     }
                 } else if (dist > 80.0f) {
-                    fn_800CB5C8(&mSound, 30, 0);
+                    mSound.fn_800CB5C8(30, 0);
                 }
             } else {
-                fn_800CB5C8(&mSound, 30, 0);
+                mSound.fn_800CB5C8(30, 0);
             }
         }
     } else if (mState == 2) {

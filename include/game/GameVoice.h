@@ -14,7 +14,6 @@
 
 class CharaTask;
 
-extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int detach); // inferred: stops the sound
 extern "C" atn::Vector3 lbl_807C7030;                                     // inferred: zero vector
 
 // inferred: one voice channel (0x30 bytes; constructor 0x803E8698 and destructor 0x803E877C, called

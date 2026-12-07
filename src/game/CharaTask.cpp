@@ -1,4 +1,5 @@
 #include "db/CharaIdTable_unk.h"
+#include "atn/SoundRef.h"
 #include "db/EquipParam_unk.h"
 #include "db/BulletParam_unk.h"
 #include "atn/LH_MotionSet.h"
@@ -10877,7 +10878,6 @@ int CharaTask::fn_801789D8(int id, unsigned int flags) {
     return FindHit_unk(id, flags) != 0;
 }
 
-extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int arg);
 
 // inferred: ends the effects of the recorded hits and clears them
 void CharaTask::fn_80178A6C() {
@@ -10917,10 +10917,9 @@ void CharaTask::fn_80178A6C() {
     m1374 = 0;
     m12D0.mSize = 0;
     m1410 = 0.0f;
-    fn_800CB5C8(&m1414, 0, 0);
+    m1414.fn_800CB5C8(0, 0);
 }
 
-extern "C" void fn_800CB5B4(atn::SoundRef* sound, float, int frames); // inferred: fades the volume (atn/SoundManager.cpp)
 
 // NONMATCHING: ~86% (100/717 lines) - register allocation of the summary loop (it/timer/end), of the
 // inlined arena test (the original materializes the IsArenaMode_unk bool) and of the side tests;
@@ -11071,14 +11070,14 @@ void CharaTask::fn_80178BFC() {
             if (m1414.mPtr == 0) {
                 m1414 = fn_800C31F4(sSoundNames_unk[6], 0, -1, 1.0f);
             } else {
-                fn_800CB5B4(&m1414, m1410, 10);
+                m1414.fn_800CB5B4(m1410, 10);
             }
         } else {
             m1410 = MIN(MAX(m1410 - 1.0f / 30.0f, 0.0f), 1.0f);
             if (m1410 > 0.0f) {
-                fn_800CB5B4(&m1414, m1410, 10);
+                m1414.fn_800CB5B4(m1410, 10);
             } else if (m1414.mPtr != 0) {
-                fn_800CB5C8(&m1414, 0, 0);
+                m1414.fn_800CB5C8(0, 0);
             }
         }
     }

@@ -7,7 +7,7 @@
 #include <boost/function.hpp>
 #include "atn/RenderManager.h"
 
-extern "C" char lbl_807C7030[];
+extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 
 // inferred: functions of the audio device (atn/AudioDevice.cpp)
 // inferred: debug menu entries
@@ -57,88 +57,88 @@ void SoundRef::Reset() {
 }
 } // namespace atn
 
-extern "C" int fn_800CB4A4(atn::SoundRef* self) {
-    return self->mPtr != 0 ? ((self->mPtr->m9C >> 3) & 1) : 0;
+int atn::SoundRef::fn_800CB4A4() {
+    return this->mPtr != 0 ? ((this->mPtr->m9C >> 3) & 1) : 0;
 }
 
-extern "C" int fn_800CB4C4(atn::SoundRef* self) {
-    if (self->mPtr != 0) {
-        return self->mPtr->mA0 != 0;
+int atn::SoundRef::fn_800CB4C4() {
+    if (this->mPtr != 0) {
+        return this->mPtr->mA0 != 0;
     }
     return false;
 }
 
-extern "C" int fn_800CB4EC(atn::SoundRef* self) {
-    return self->mPtr != 0 ? reinterpret_cast<atn::SoundCore*>(self->mPtr)->fn_800CA028() : 0;
+int atn::SoundRef::fn_800CB4EC() {
+    return this->mPtr != 0 ? reinterpret_cast<atn::SoundCore*>(this->mPtr)->fn_800CA028() : 0;
 }
 
-extern "C" void fn_800CB504(atn::SoundRef* self) {
-    if (self->mPtr != 0) reinterpret_cast<atn::SoundCore*>(self->mPtr)->fn_800CA098();
+void atn::SoundRef::fn_800CB504() {
+    if (this->mPtr != 0) reinterpret_cast<atn::SoundCore*>(this->mPtr)->fn_800CA098();
 }
 
-extern "C" void fn_800CB518(atn::SoundRef* self, int fadeFrames) {
-    if (self->mPtr != 0 && self->mPtr->mSound != 0) self->mPtr->mSound->FadeIn(fadeFrames);
+void atn::SoundRef::fn_800CB518(int fadeFrames) {
+    if (this->mPtr != 0 && this->mPtr->mSound != 0) this->mPtr->mSound->FadeIn(fadeFrames);
 }
 
-extern "C" int fn_800CB538(const atn::SoundRef* self) {
-    if (self->mPtr != 0) {
-        return (self->mPtr->mSound != 0 ? self->mPtr->mSound->GetRemainingFadeFrames() : 0) > 0;
+int atn::SoundRef::fn_800CB538() const {
+    if (this->mPtr != 0) {
+        return (this->mPtr->mSound != 0 ? this->mPtr->mSound->GetRemainingFadeFrames() : 0) > 0;
     }
     return false;
 }
 
-extern "C" int fn_800CB58C(atn::SoundRef* self) {
-    if (self->mPtr != 0) {
-        return self->mPtr->mSound != 0;
+int atn::SoundRef::fn_800CB58C() {
+    if (this->mPtr != 0) {
+        return this->mPtr->mSound != 0;
     }
     return false;
 }
 
-extern "C" void fn_800CB5B4(atn::SoundRef* self, float a1, int a2) {
-    if (self->mPtr != 0) reinterpret_cast<atn::SoundCore*>(self->mPtr)->fn_800CA0AC(a1, a2);
+void atn::SoundRef::fn_800CB5B4(float a1, int a2) {
+    if (this->mPtr != 0) reinterpret_cast<atn::SoundCore*>(this->mPtr)->fn_800CA0AC(a1, a2);
 }
 
-extern "C" void fn_800CB5C8(atn::SoundRef* self, int frames, int detach) {
-    if (self->mPtr != 0 && self->mPtr->mSound != 0) {
-        self->mPtr->mSound->Stop(frames);
+void atn::SoundRef::fn_800CB5C8(int frames, int detach) {
+    if (this->mPtr != 0 && this->mPtr->mSound != 0) {
+        this->mPtr->mSound->Stop(frames);
     }
-    if (detach == 0) self->Reset();
+    if (detach == 0) this->Reset();
 }
 
-extern "C" void fn_800CB640(atn::SoundRef* self, int a1, unsigned long a2, int a3) {
-    if (self->mPtr != 0) reinterpret_cast<atn::SoundCore*>(self->mPtr)->fn_800CA1D4(a1, a2, a3);
+void atn::SoundRef::fn_800CB640(int a1, unsigned long a2, int a3) {
+    if (this->mPtr != 0) reinterpret_cast<atn::SoundCore*>(this->mPtr)->fn_800CA1D4(a1, a2, a3);
 }
 
-extern "C" void fn_800CB654(atn::SoundRef* self, float a1, float a2, float a3) {
-    if (self->mPtr != 0) reinterpret_cast<atn::SoundCore*>(self->mPtr)->fn_800CA2FC(a1, a2, a3);
+void atn::SoundRef::fn_800CB654(float a1, float a2, float a3) {
+    if (this->mPtr != 0) reinterpret_cast<atn::SoundCore*>(this->mPtr)->fn_800CA2FC(a1, a2, a3);
 }
 
-extern "C" void fn_800CB668(atn::SoundRef* self, int flag) {
-    if (self->mPtr != 0 && self->mPtr->mSound != 0) self->mPtr->mSound->SetOutputLineFlag(flag);
+void atn::SoundRef::fn_800CB668(int flag) {
+    if (this->mPtr != 0 && this->mPtr->mSound != 0) this->mPtr->mSound->SetOutputLineFlag(flag);
 }
 
-extern "C" void fn_800CB688(atn::SoundRef* self, int a1, float a2) {
-    if (self->mPtr != 0) reinterpret_cast<atn::SoundCore*>(self->mPtr)->fn_800CA42C(a2, a1);
+void atn::SoundRef::fn_800CB688(int a1, float a2) {
+    if (this->mPtr != 0) reinterpret_cast<atn::SoundCore*>(this->mPtr)->fn_800CA42C(a2, a1);
 }
 
-extern "C" void fn_800CB69C(atn::SoundRef* self, int a1, float a2) {
-    if (self->mPtr != 0) reinterpret_cast<atn::SoundCore*>(self->mPtr)->fn_800CA5E8(a2, a1);
+void atn::SoundRef::fn_800CB69C(int a1, float a2) {
+    if (this->mPtr != 0) reinterpret_cast<atn::SoundCore*>(this->mPtr)->fn_800CA5E8(a2, a1);
 }
 
-extern "C" void fn_800CB6B0(atn::SoundRef* self, int a1, float a2) {
-    if (self->mPtr != 0) reinterpret_cast<atn::SoundCore*>(self->mPtr)->fn_800CA798(a1, a2);
+void atn::SoundRef::fn_800CB6B0(int a1, float a2) {
+    if (this->mPtr != 0) reinterpret_cast<atn::SoundCore*>(this->mPtr)->fn_800CA798(a1, a2);
 }
 
-extern "C" void* fn_800CB6C4(atn::SoundRef* self) {
-    return self->mPtr != 0 ? reinterpret_cast<char*>(self->mPtr) + 0x70 : lbl_807C7030;
+const atn::Vector3* atn::SoundRef::fn_800CB6C4() {
+    return this->mPtr != 0 ? reinterpret_cast<const atn::Vector3*>(reinterpret_cast<char*>(this->mPtr) + 0x70) : &lbl_807C7030;
 }
 
-extern "C" void fn_800CB6E4(atn::SoundRef* self, const void* value) {
-    if (self->mPtr != 0) reinterpret_cast<atn::SoundCore*>(self->mPtr)->fn_800CA7E8(static_cast<const atn::Vector3*>(value));
+void atn::SoundRef::fn_800CB6E4(const atn::Vector3* pos) {
+    if (this->mPtr != 0) reinterpret_cast<atn::SoundCore*>(this->mPtr)->fn_800CA7E8(pos);
 }
 
-extern "C" int fn_800CB6F8(atn::SoundRef* self) {
-    return self->mPtr != 0 ? self->mPtr->m98 : 0;
+int atn::SoundRef::fn_800CB6F8() {
+    return this->mPtr != 0 ? this->mPtr->m98 : 0;
 }
 
 

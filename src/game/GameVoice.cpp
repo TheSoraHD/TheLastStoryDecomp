@@ -1,4 +1,5 @@
 #include "Event/Manager.h"
+#include "atn/SoundRef.h"
 #include "atn/AudioDevice.h"
 #include "math/VecAssign_unk.h"
 #include "game/GameVoice.h"
@@ -20,16 +21,9 @@ extern "C" int rand();
 extern "C" PlayerManager* lbl_8087F8A0; // inferred: the party
 extern "C" GameConfig_unk* lbl_8087F0A8;
 
-extern "C" int fn_800CB4EC(atn::SoundRef* sound);  // inferred: the sound is being prepared
-extern "C" bool fn_800CB58C(atn::SoundRef* sound); // inferred: the sound is playing
-extern "C" int fn_800CB6F8(atn::SoundRef* sound);  // inferred: sound id
 extern "C" int fn_8006AA20(const char* path);
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume); // inferred: 3D sound
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: 2D sound
-extern "C" void fn_800CB504(atn::SoundRef* sound);  // inferred: starts the prepared sound
-extern "C" void fn_800CB6E4(atn::SoundRef* sound, const void* pos); // inferred: sets the position
-extern "C" void fn_800CB5B4(atn::SoundRef* sound, float volume, int frames); // inferred: sets the volume
-extern "C" void fn_800CB654(atn::SoundRef* sound, float a, float b, float c); // inferred: sets the effect sends
 
 
 #include "game/VoiceEntry_unk.h"
@@ -92,7 +86,7 @@ inline void GameVoiceChannel_unk::DetachLip_unk() {
 }
 
 inline void GameVoiceChannel_unk::Stop_unk(int frames, int keepChara) {
-    fn_800CB5C8(&mSound, frames, 0);
+    mSound.fn_800CB5C8(frames, 0);
     if (keepChara == 0) {
         DetachLip_unk();
         mFile.fn_80473F88();
@@ -109,7 +103,7 @@ GameVoice::GameVoice(atn::Task* parent) : atn::Task(parent), mNumChannels(1) {}
 GameVoice::~GameVoice() {
     for (int i = 0; i < 4; i++) {
         GameVoiceChannel_unk* channel = &mChannels[i];
-        fn_800CB5C8(&channel->mSound, 0, 0);
+        channel->mSound.fn_800CB5C8(0, 0);
         channel->mSound.Reset();
     }
     lbl_8087F498 = 0;
@@ -142,7 +136,7 @@ void GameVoice::vf10() {
         switch (request->mState) {
         case 1:
             if (request->mChannel != 0 &&
-                (fn_800CB4EC(&request->mChannel->mSound) != 0 || request->mChannel->mFile.fn_80473F50() != 0)) {
+                (request->mChannel->mSound.fn_800CB4EC() != 0 || request->mChannel->mFile.fn_80473F50() != 0)) {
                 break;
             }
             if (request->mChannel != 0) {
@@ -154,7 +148,7 @@ void GameVoice::vf10() {
                         }
                     }
                 }
-                fn_800CB504(&request->mChannel->mSound);
+                request->mChannel->mSound.fn_800CB504();
                 if (request->mChannel->mSound.mPtr != 0) {
                     ((atn::SoundCore*)request->mChannel->mSound.mPtr)->fn_800CA144(0);
                 }
@@ -177,7 +171,7 @@ void GameVoice::vf10() {
             break;
         case 3: {
             if (request->mChara != 0 && request->mChannel != 0) {
-                fn_800CB6E4(&request->mChannel->mSound, &request->mChara->mPos);
+                request->mChannel->mSound.fn_800CB6E4(&request->mChara->mPos);
             }
             bool done = false;
             if (request->mLength > 0) {
@@ -185,7 +179,7 @@ void GameVoice::vf10() {
                     done = true;
                 }
             } else if (request->mChannel != 0) {
-                if (!fn_800CB58C(&request->mChannel->mSound)) {
+                if (!request->mChannel->mSound.fn_800CB58C()) {
                     if (request->mChara == 0 || LipEnded_unk(request->mChara->m1154)) {
                         done = true;
                     }
@@ -218,13 +212,13 @@ void GameVoice::vf10() {
 void GameVoiceChannel_unk::CheckPrepared_unk(const char* name) {
     if (mPlaying) {
         unsigned int id = VoiceId_unk(name);
-        if (id != fn_800CB6F8(&mSound)) {
+        if (id != mSound.fn_800CB6F8()) {
             if (lbl_8087EEB8 != 0) {
                 char buf[0x100];
                 atn::AudioDevice* engine = lbl_8087EE90;
-                const char* label = engine->fn_80049CDC(fn_800CB6F8(&mSound));
+                const char* label = engine->fn_80049CDC(mSound.fn_800CB6F8());
                 sprintf(buf, "SoundWarning: cannot match [%d:%s] with prepared voice [%d:%s]\0", id, name,
-                        fn_800CB6F8(&mSound), label);
+                        mSound.fn_800CB6F8(), label);
                 lbl_8087EEB8->fn_800697D8(buf);
             }
             Stop_unk(0);
@@ -236,14 +230,14 @@ void GameVoiceChannel_unk::CheckPrepared_unk(const char* name) {
 // removed by the linker; name invented)
 void GameVoiceChannel_unk::CheckPreparedId_unk(unsigned int id) {
     if (mPlaying) {
-        if (id != fn_800CB6F8(&mSound)) {
+        if (id != mSound.fn_800CB6F8()) {
             if (lbl_8087EEB8 != 0) {
                 char buf[0x100];
                 const char* name = lbl_8087EE90->fn_80049CDC(id);
                 atn::AudioDevice* engine = lbl_8087EE90;
-                const char* label = engine->fn_80049CDC(fn_800CB6F8(&mSound));
+                const char* label = engine->fn_80049CDC(mSound.fn_800CB6F8());
                 sprintf(buf, "SoundWarning: cannot match [%d:%s] with prepared voice [%d:%s]\0", id, name,
-                        fn_800CB6F8(&mSound), label);
+                        mSound.fn_800CB6F8(), label);
                 lbl_8087EEB8->fn_800697D8(buf);
             }
             Stop_unk(0);
@@ -280,10 +274,10 @@ atn::SoundRef GameVoice::fn_803E907C(const char* name, const atn::Vector3* pos, 
     }
     channel->mPlaying = 0;
     channel->mPrepared = 0;
-    fn_800CB5B4(&channel->mSound, volume, 0);
-    fn_800CB654(&channel->mSound, 1.0f, 1.0f, 1.0f);
+    channel->mSound.fn_800CB5B4(volume, 0);
+    channel->mSound.fn_800CB654(1.0f, 1.0f, 1.0f);
     if (lbl_8087EE90->fn_80049C3C(name) != 0) {
-        fn_800CB654(&channel->mSound, 0.0f, 0.0f, 0.0f);
+        channel->mSound.fn_800CB654(0.0f, 0.0f, 0.0f);
     }
     channel->mPos = *pos;
     GameVoiceRequest_unk request;
@@ -322,10 +316,10 @@ atn::SoundRef GameVoice::fn_803E9608(const char* name, int offset, int steal, fl
     }
     channel->mPlaying = 0;
     channel->mPrepared = 0;
-    fn_800CB5B4(&channel->mSound, volume, 0);
-    fn_800CB654(&channel->mSound, 1.0f, 1.0f, 1.0f);
+    channel->mSound.fn_800CB5B4(volume, 0);
+    channel->mSound.fn_800CB654(1.0f, 1.0f, 1.0f);
     if (lbl_8087EE90->fn_80049C3C(name) != 0) {
-        fn_800CB654(&channel->mSound, 0.0f, 0.0f, 0.0f);
+        channel->mSound.fn_800CB654(0.0f, 0.0f, 0.0f);
     }
     GameVoiceRequest_unk request;
     request.mState = 1;
@@ -362,8 +356,8 @@ atn::SoundRef GameVoice::fn_803E9B7C(unsigned int id, int offset, int steal, flo
     }
     channel->mPlaying = 0;
     channel->mPrepared = 0;
-    fn_800CB5B4(&channel->mSound, volume, 0);
-    fn_800CB654(&channel->mSound, 1.0f, 1.0f, 1.0f);
+    channel->mSound.fn_800CB5B4(volume, 0);
+    channel->mSound.fn_800CB654(1.0f, 1.0f, 1.0f);
     GameVoiceRequest_unk request;
     request.mState = 1;
     request.mChannel = channel;
@@ -437,10 +431,10 @@ atn::SoundRef GameVoice::fn_803EA09C(CharaTask* chara, const char* name, int at,
     request.mChannel = channel;
     request.mChara = chara;
     channel->mChara = chara;
-    fn_800CB5B4(&request.mChannel->mSound, volume, 0);
-    fn_800CB654(&request.mChannel->mSound, 1.0f, 1.0f, 1.0f);
+    request.mChannel->mSound.fn_800CB5B4(volume, 0);
+    request.mChannel->mSound.fn_800CB654(1.0f, 1.0f, 1.0f);
     if (lbl_8087EE90->fn_80049C3C(name) != 0) {
-        fn_800CB654(&request.mChannel->mSound, 0.0f, 0.0f, 0.0f);
+        request.mChannel->mSound.fn_800CB654(0.0f, 0.0f, 0.0f);
     }
     mRequests.push_back(request);
     return channel->mSound;
@@ -596,7 +590,7 @@ int GameVoice::fn_803EB038(const char* name, int offset) {
 int GameVoice::fn_803EB234() {
     GameVoiceChannel_unk* channel = mChannels;
     for (int i = 0; i < 4; i++, channel++) {
-        if (fn_800CB4EC(&channel->mSound) != 0 || channel->mFile.fn_80473F50() != 0) {
+        if (channel->mSound.fn_800CB4EC() != 0 || channel->mFile.fn_80473F50() != 0) {
             return 1;
         }
     }
@@ -607,7 +601,7 @@ int GameVoice::fn_803EB2A4(const char* name) {
     unsigned int id = VoiceId_unk(name);
     GameVoiceChannel_unk* channel = mChannels;
     for (int i = 0; i < 4; i++, channel++) {
-        if (channel->mPlaying && fn_800CB6F8(&channel->mSound) == id) {
+        if (channel->mPlaying && channel->mSound.fn_800CB6F8() == id) {
             return 1;
         }
     }
@@ -628,7 +622,7 @@ void GameVoice::fn_803EB394(const char* name) {
     unsigned int id = VoiceId_unk(name);
     for (int i = 0; i < 4; i++) {
         GameVoiceChannel_unk* channel = &mChannels[i];
-        if (channel->mPlaying && fn_800CB6F8(&channel->mSound) == id) {
+        if (channel->mPlaying && channel->mSound.fn_800CB6F8() == id) {
             channel->Stop_unk(0);
         }
     }
@@ -660,7 +654,7 @@ GameVoiceChannel_unk* GameVoice::fn_803EB668(CharaTask* chara, const char* name,
     if (id != 0) {
         for (int i = 0; i < mNumChannels; i++) {
             GameVoiceChannel_unk* channel = &mChannels[i];
-            if (id == fn_800CB6F8(&channel->mSound)) {
+            if (id == channel->mSound.fn_800CB6F8()) {
                 found = channel;
                 break;
             }
@@ -690,8 +684,8 @@ void GameVoice::StopInvalid_unk() {
             if (lbl_8087EEB8 != 0) {
                 char buf[0x100];
                 atn::AudioDevice* engine = lbl_8087EE90;
-                const char* label = engine->fn_80049CDC(fn_800CB6F8(&channel.mSound));
-                sprintf(buf, "SoundWarning: stopped invalid prepared voice [%d:%s]", fn_800CB6F8(&channel.mSound), label);
+                const char* label = engine->fn_80049CDC(channel.mSound.fn_800CB6F8());
+                sprintf(buf, "SoundWarning: stopped invalid prepared voice [%d:%s]", channel.mSound.fn_800CB6F8(), label);
                 lbl_8087EEB8->fn_800697D8(buf);
             }
             channel.Stop_unk(0);
@@ -707,7 +701,7 @@ GameVoiceChannel_unk* GameVoice::fn_803EB7E4(unsigned int id, int steal) {
     if (id != 0) {
         for (int i = 0; i < mNumChannels; i++) {
             GameVoiceChannel_unk* channel = &mChannels[i];
-            if (id == fn_800CB6F8(&channel->mSound)) {
+            if (id == channel->mSound.fn_800CB6F8()) {
                 found = channel;
                 break;
             }
@@ -716,7 +710,7 @@ GameVoiceChannel_unk* GameVoice::fn_803EB7E4(unsigned int id, int steal) {
     if (found == 0) {
         for (int i = 0; i < mNumChannels; i++) {
             GameVoiceChannel_unk* channel = &mChannels[i];
-            if (!fn_800CB58C(&channel->mSound) && channel->mChara == 0) {
+            if (!channel->mSound.fn_800CB58C() && channel->mChara == 0) {
                 found = channel;
                 break;
             }
@@ -725,7 +719,7 @@ GameVoiceChannel_unk* GameVoice::fn_803EB7E4(unsigned int id, int steal) {
     if (found == 0) {
         for (int i = 0; i < mNumChannels; i++) {
             GameVoiceChannel_unk* channel = &mChannels[i];
-            if (!fn_800CB58C(&channel->mSound)) {
+            if (!channel->mSound.fn_800CB58C()) {
                 found = channel;
                 break;
             }
@@ -747,7 +741,7 @@ GameVoiceChannel_unk* GameVoice::fn_803EB7E4(unsigned int id, int steal) {
 int GameVoice::fn_803EBA54() {
     GameVoiceChannel_unk* channel = mChannels;
     for (int i = 0; i < mNumChannels; channel++, i++) {
-        if (!fn_800CB58C(&channel->mSound)) {
+        if (!channel->mSound.fn_800CB58C()) {
             return 1;
         }
     }

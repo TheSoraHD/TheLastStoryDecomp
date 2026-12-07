@@ -1,4 +1,5 @@
 #include "game/Em202MothersSpider.h"
+#include "atn/SoundRef.h"
 #include "db/BulletParam_unk.h"
 #include "atn/EffectManager.h"
 #include "atn/Csv.h"
@@ -38,7 +39,6 @@ extern "C" int fn_80051B70(const atn::ColliCapsuleShape_unk* a, const atn::Colli
 // inferred: zero vector
 extern "C" atn::Vector3 lbl_807C7030;
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int arg); // inferred: stops the sound
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0 (as in game/Em202Spider.cpp)
 namespace atn {
 class EffectManager;
@@ -441,7 +441,7 @@ void Em202MothersSpider::vf40(HitMsg_unk* msg) {
     }
     if (mStatus.IsState_unk(0x20)) {
         vf164();
-        fn_800CB5C8(&m19C0, 0, 0);
+        m19C0.fn_800CB5C8(0, 0);
     }
 }
 
@@ -656,7 +656,7 @@ void Em202MothersSpider::vf184() {
             m14D8++;
             m19A0 = 0;
             lbl_8087F3C0->fn_80239DAC(this, 100, 1);
-            fn_800CB5C8(&m19C0, 0, 0);
+            m19C0.fn_800CB5C8(0, 0);
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 1.0f;

@@ -35,7 +35,6 @@ extern "C" void fn_80276AE4(atn::EffectManager* mgr, atn::EfpFile* efp, void* mo
                             const atn::Vector3* rot, int arg5, int arg6, int arg7, float scale);
 // inferred: sounds
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-extern "C" void fn_800CB688(atn::SoundRef* sound, int arg, float pitch); // inferred: sets the pitch
 // inferred: random pitch (weak copy 0x80417E88)
 inline float atn::SoundManager::fn_80417E88() {
     return 1.0f + (mRandomPitch * (rand() % 1001 / 1000.0f) - 0.5f * mRandomPitch);
@@ -260,7 +259,7 @@ void FlamingArrow::vf10() {
                 fn_80276AE4(fn_800F7FA0(), &mEfpHit[kind], 0, &pos, &rot, -1, -1, 1, 1.0f);
                 atn::SoundRef sound = fn_800C344C(sHitSounds[rand() % 3], &mArrows[i].mPos, 0, -1, 1.0f);
                 if (GetSoundMgr_unk() != 0) {
-                    fn_800CB688(&sound, 0, GetSoundMgr_unk()->fn_80417E88());
+                    sound.fn_800CB688(0, GetSoundMgr_unk()->fn_80417E88());
                 }
             } else {
                 mArrows[i].mPos = to;

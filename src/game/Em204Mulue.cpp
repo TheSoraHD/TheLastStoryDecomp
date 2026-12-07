@@ -1,4 +1,5 @@
 #include "db/CharaIdTable_unk.h"
+#include "atn/SoundRef.h"
 #include "atn/ColliManager_unk.h"
 #include "game/Em204Mulue.h"
 #include "atn/Material_unk.h"
@@ -47,9 +48,6 @@ extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
-extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int arg); // inferred: stops the sound
-extern "C" void fn_800CB6E4(atn::SoundRef* sound, const atn::Vector3* pos); // inferred: moves the sound
-extern "C" void fn_800CB688(atn::SoundRef* sound, int arg, float pitch); // inferred: sets the pitch
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
 extern "C" void fn_805A5078(atn::Vector3* pos, atn::Vector3* dir, int id, float radius, float angle);
@@ -175,7 +173,7 @@ inline void Em204Mulue::Rest_unk() {
     m58C = 6;
     fn_8016E970(3);
     StopEffects_unk();
-    fn_800CB5C8(&m1538, 0, 0);
+    m1538.fn_800CB5C8(0, 0);
     SetPartsFlag_unk();
 }
 // inferred: releases the caught character when it is free again
@@ -475,7 +473,7 @@ void Em204Mulue::vf10() {
             if ((float)m14C0 > 35.0f) {
                 lbl_8087F3C0->fn_80239DAC(this, 0x66, 0);
                 if (m1648 != 1 || (float)m14C0 > 70.0f) {
-                    fn_800CB5C8(&m1538, 0, 0);
+                    m1538.fn_800CB5C8(0, 0);
                     SetState_unk(19);
                     PlayMotion_unk(0x141, 0, 1.0f);
                     break;
@@ -1190,7 +1188,7 @@ void Em204Mulue::fn_802AA1B8() {
         }
         if (done) {
             lbl_8087F3C0->fn_80239DAC(this, 0x66, 0);
-            fn_800CB5C8(&m1538, 0, 0);
+            m1538.fn_800CB5C8(0, 0);
             SetState_unk(19);
             PlayMotion_unk(0x141, 0, 1.0f);
         }
@@ -1202,7 +1200,7 @@ void Em204Mulue::fn_802AA1B8() {
         BattleTask* mgr = lbl_8087F048;
         mgr->fn_800FAB80(this, m167C, 1000, &pos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
     }
-    fn_800CB6E4(&m1538, &mPos);
+    m1538.fn_800CB6E4(&mPos);
 }
 
 void Em204Mulue::fn_802AA534() {
@@ -1212,7 +1210,7 @@ void Em204Mulue::fn_802AA534() {
         if ((float)m14C0 > 35.0f) {
             lbl_8087F3C0->fn_80239DAC(this, 0x66, 0);
             if (m1648 != 1 || (float)m14C0 > 70.0f) {
-                fn_800CB5C8(&m1538, 0, 0);
+                m1538.fn_800CB5C8(0, 0);
                 SetState_unk(19);
                 PlayMotion_unk(0x141, 0, 1.0f);
                 PlayerTask* player = lbl_8087F8A0->mHead;
@@ -1235,7 +1233,7 @@ void Em204Mulue::fn_802AA534() {
     if (m1648 > 0 && (float)m14C0 <= 35.0f) {
         fn_802A9ADC(m14C0 % 10 == 5, m1648 >= 1);
     }
-    fn_800CB6E4(&m1538, &mPos);
+    m1538.fn_800CB6E4(&mPos);
 }
 
 void Em204Mulue::vfEC() {
@@ -1249,7 +1247,7 @@ void Em204Mulue::vfEC() {
                 fn_80232B7C(0, 0);
                 PlayEffect_unk(&m1520, &mMotion);
                 atn::SoundRef sound = fn_800C344C("SE_BTCOM_023", &mPos, 0, -1, 1.2f);
-                fn_800CB688(&sound, 0, 0.5f);
+                sound.fn_800CB688(0, 0.5f);
                 vf9C(1);
             }
         } else {
@@ -1443,7 +1441,7 @@ void Em204Mulue::fn_802AB97C() {
     }
     lbl_8087F3C0->fn_80239DAC(this, 0x65, 0);
     lbl_8087F3C0->fn_80239DAC(this, 0x66, 0);
-    fn_800CB5C8(&m1538, 0, 0);
+    m1538.fn_800CB5C8(0, 0);
     SetPartsFlag_unk();
 }
 
@@ -1465,7 +1463,7 @@ void Em204Mulue::fn_802ABF6C() {
     m58C = 27;
     PlayMotion_unk(motion, 0, 1.0f);
     StopEffects_unk();
-    fn_800CB5C8(&m1538, 0, 0);
+    m1538.fn_800CB5C8(0, 0);
     SetPartsFlag_unk();
     if (m1644 != 0) {
         m1644->fn_8015AC48(-1);

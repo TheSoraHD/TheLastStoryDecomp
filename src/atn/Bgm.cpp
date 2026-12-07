@@ -1,15 +1,11 @@
 #include "atn/Bgm.h"
+#include "atn/SoundRef.h"
 #include "atn/AudioDevice.h"
 #include "atn/SoundCore.h"
 #include "atn/SoundManager.h"
 
 extern "C" unsigned long strlen(const char* s);
 
-extern "C" int fn_800CB4EC(atn::SoundRef* sound);
-extern "C" void fn_800CB504(atn::SoundRef* sound);
-extern "C" void fn_800CB5B4(atn::SoundRef* sound, float volume, int frames);
-extern "C" void fn_800CB654(atn::SoundRef* sound, float a, float b, float c);
-extern "C" void fn_800CB518(atn::SoundRef* sound, int frames); // inferred: fades the sound in
 
 // inferred: OSCalendarTime (0x28 bytes)
 struct BgmCalendarTime_unk {
@@ -88,7 +84,7 @@ int Bgm::fn_8004B0E4() {
         return 0;
     }
     if (m04 == 1) {
-        if (fn_800CB4EC(&mSound) != 0) {
+        if (mSound.fn_800CB4EC() != 0) {
             return 1;
         }
         m04 = 2;
@@ -98,10 +94,10 @@ int Bgm::fn_8004B0E4() {
 }
 
 int Bgm::fn_8004B158(float volume, int fade) {
-    fn_800CB504(&mSound);
-    fn_800CB5B4(&mSound, volume, 0);
-    fn_800CB654(&mSound, 0.0f, 0.0f, 0.0f);
-    fn_800CB518(&mSound, fade);
+    mSound.fn_800CB504();
+    mSound.fn_800CB5B4(volume, 0);
+    mSound.fn_800CB654(0.0f, 0.0f, 0.0f);
+    mSound.fn_800CB518(fade);
     lbl_8087EFE8->fn_800D19FC((SoundCore*)mSound.mPtr, 1.0f);
     return 1;
 }

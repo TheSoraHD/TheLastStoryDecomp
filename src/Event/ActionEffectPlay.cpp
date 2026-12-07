@@ -62,7 +62,6 @@ extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 struct Pad_unk;
 extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
 extern "C" int fn_800A58D0(void* pad, int port); // inferred: classic controller connected
-extern "C" void fn_800CB5B4(atn::SoundRef* sound, float volume, int frames); // inferred: sets the volume
 // inferred: point light (index, position, radius, color)
 // inferred: spot light (position, direction, two angles, color)
 
@@ -100,19 +99,13 @@ static RsVector4_unk sColorMatrices_unk[12][4] = {
      RsVector4_unk((1.0f - 2.0f) * 0.5f, (1.0f - 2.0f) * 0.5f, (1.0f - 2.0f) * 0.5f, 0.0f)},
 };
 
-extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int arg); // inferred: stops the sound
-extern "C" void fn_800CB518(atn::SoundRef* sound, int frames);          // inferred: fades the sound in
-extern "C" void fn_800CB688(atn::SoundRef* sound, int arg, float pitch); // inferred: sets the pitch
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: 2D sound
 
 extern "C" int fn_805A38F0(const char* name, int arg2, int arg3);   // inferred: the sound can be played
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume); // 3D sound
-extern "C" void fn_800CB654(atn::SoundRef* sound, float a, float b, float c); // inferred: 3D parameters
-extern "C" void fn_800CB668(atn::SoundRef* sound, int mode);                    // inferred: loop
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
 // inferred: starts the movie of the event (name, fade frames, the BGM is stopped...)
-extern "C" int fn_800CB4A4(atn::SoundRef* sound);   // inferred: sound state flags
 extern "C" int fn_803CE160(int a, int b, int c);
 
 extern "C" int fn_80051B70(const atn::Vector3* from, const atn::Vector3* to); // inferred: visibility test
@@ -792,19 +785,19 @@ int ActionSoundPlay::vf0C(Action* arg, int phase) {
                     if (fn_805A38F0(entry->m08.c_str(), 3, 0) != 0) {
                         if (is3D != 0) {
                             sound = fn_800C344C(entry->m08.c_str(), &pos, 0, -1, volume);
-                            fn_800CB654(&sound, range, 0.0f, 0.0f);
+                            sound.fn_800CB654(range, 0.0f, 0.0f);
                         } else {
                             sound = fn_800C31F4(entry->m08.c_str(), 0, -1, volume);
                         }
                     }
                     lbl_8087EFE8->m34D0 = 0;
                     if (arg->m18 > 0) {
-                        fn_800CB518(&sound, arg->m18);
+                        sound.fn_800CB518(arg->m18);
                     }
                     if (loop != 0) {
-                        fn_800CB668(&sound, 2);
+                        sound.fn_800CB668(2);
                     }
-                    fn_800CB688(&sound, 0, pitch);
+                    sound.fn_800CB688(0, pitch);
                     if (noKeep != 0) {
                         handle = 0;
                     } else {
@@ -822,7 +815,7 @@ int ActionSoundPlay::vf0C(Action* arg, int phase) {
             atn::SoundRef sound;
             sound = (atn::SoundObject*)arg->m38;
             sound.mPtr->mRefCount--;
-            fn_800CB5C8(&sound, arg->m1C, 0);
+            sound.fn_800CB5C8(arg->m1C, 0);
         }
         break;
     }
@@ -844,7 +837,7 @@ int ActionSoundPlay::vf08(Action* arg) {
         sound.mPtr->mRefCount--;
         int frame = arg->fn_805381C8()->m198;
         float volume = arg->GetParam_unk(7)->m04.f;
-        fn_800CB5B4(&sound, volume * arg->fn_8053A2E8(arg->fn_805393A4(frame)), 0);
+        sound.fn_800CB5B4(volume * arg->fn_8053A2E8(arg->fn_805393A4(frame)), 0);
     }
     return 0;
 }
@@ -864,22 +857,22 @@ int ActionEnvSound::vf0C(Action* arg, int phase) {
                 float pitch = arg->GetParam_unk(5)->m04.f;
                 atn::SoundRef* sound = GetSound_unk(manager, slot);
                 if (entry != 0 && sound != 0) {
-                    fn_800CB5C8(sound, 0, 0);
+                    sound->fn_800CB5C8(0, 0);
                     lbl_8087EFE8->m34D0 = 3;
                     lbl_8087EFE8->m34C8 = 0;
                     *sound = fn_800C31F4(entry->m08.c_str(), 0, -1, volume);
                     lbl_8087EFE8->m34C8 = 1;
                     lbl_8087EFE8->m34D0 = 0;
                     if (arg->m18 > 0) {
-                        fn_800CB518(sound, arg->m18);
+                        sound->fn_800CB518(arg->m18);
                     }
-                    fn_800CB688(sound, 0, pitch);
+                    sound->fn_800CB688(0, pitch);
                 }
             }
         } else if (type == 1) {
             atn::SoundRef* sound = GetSound_unk(manager, arg->GetParam_unk(1)->m04.i);
             if (sound != 0) {
-                fn_800CB5C8(sound, arg->m1C, 0);
+                sound->fn_800CB5C8(arg->m1C, 0);
             }
         } else if (type == 2) {
             int on = arg->GetParam_unk(1)->m04.i;
@@ -987,11 +980,11 @@ int ActionVoicePlay::vf0C(Action* arg, int phase) {
         }
         lbl_8087F540->fn_80489A50(arg, 0);
         if (arg->m18 > 0) {
-            fn_800CB518(&sound, arg->m18);
+            sound.fn_800CB518(arg->m18);
         }
-        fn_800CB688(&sound, 0, pitch);
+        sound.fn_800CB688(0, pitch);
         if (lbl_8087F540->mC4 != 0) {
-            fn_800CB5B4(&sound, 0.0f, 10);
+            sound.fn_800CB5B4(0.0f, 10);
         }
         atn::SoundObject* handle = 0;
         if (noKeep == 0 && sound.mPtr != 0) {
@@ -1007,7 +1000,7 @@ int ActionVoicePlay::vf0C(Action* arg, int phase) {
             atn::SoundRef sound;
             sound = (atn::SoundObject*)arg->m38;
             sound.mPtr->mRefCount--;
-            fn_800CB5C8(&sound, arg->m1C, 0);
+            sound.fn_800CB5C8(arg->m1C, 0);
         }
         break;
     }
@@ -1090,7 +1083,7 @@ int ActionMoviePlay::vf0C(Action* arg, int phase) {
             if (bgm != 0) {
                 int next = bgm->m84 != 0 ? bgm->mNext.mId : bgm->mReq.mId;
                 if (next > 0 && bgm->mCur != 0 && bgm->mCur->mSound.mPtr != 0 &&
-                    fn_800CB4A4(&bgm->mCur->mSound) == 0 && fn_803CE160(0, 0, 0) == 0) {
+                    bgm->mCur->mSound.fn_800CB4A4() == 0 && fn_803CE160(0, 0, 0) == 0) {
                     stopBgm = 0;
                 }
             }

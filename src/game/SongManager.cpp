@@ -1,4 +1,5 @@
 #include "Event/Manager.h"
+#include "atn/SoundRef.h"
 #include "atn/AudioDevice.h"
 #include "game/EnvSeManager.h"
 #include "game/GameTask.h"
@@ -19,9 +20,6 @@ extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 
 // inferred: atn::SoundRef helpers (names keep the address, as in game/GameBgm.cpp)
-extern "C" int fn_800CB58C(atn::SoundRef* sound);    // inferred: playing
-extern "C" void fn_800CB6E4(atn::SoundRef* sound, const atn::Vector3* pos); // inferred: moves the sound
-extern "C" atn::Vector3* fn_800CB6C4(atn::SoundRef* sound); // inferred: position of the sound
 
 
 
@@ -116,13 +114,13 @@ void SongManager::vf10() {
     mMaxVolume.Update_unk();
     mMinVolume.Update_unk();
     if (mBgm->mSound.mPtr != 0) {
-        fn_800CB6E4(&mBgm->mSound, &mPos.mCur);
+        mBgm->mSound.fn_800CB6E4(&mPos.mCur);
         ((atn::SoundCore*)mBgm->mSound.mPtr)->fn_800CA798(1, mDistance.mCur);
         PlayerTask* leader = lbl_8087F8A0 != 0 ? lbl_8087F8A0->mHead : 0;
         if (leader == 0) {
             return;
         }
-        atn::Vector3 dir = *fn_800CB6C4(&mBgm->mSound) - leader->mPos;
+        atn::Vector3 dir = *mBgm->mSound.fn_800CB6C4() - leader->mPos;
         float dist = sqrt(dir.x * dir.x + dir.z * dir.z);
         if (dist > 0.0f) {
             PSVECNormalize(&dir, &dir);
@@ -210,7 +208,7 @@ void SongManager::fn_805A32C8(int song) {
     m4C = song;
     if (m48 == 1 && old != song) {
         int pos = 0;
-        if (mBgm != 0 && mBgm->mSound.mPtr != 0 && fn_800CB58C(&mBgm->mSound) != 0) {
+        if (mBgm != 0 && mBgm->mSound.mPtr != 0 && mBgm->mSound.fn_800CB58C() != 0) {
             pos = ((atn::SoundCore*)mBgm->mSound.mPtr)->fn_800CAA88() + 0x85;
             mBgm->fn_8004B1EC(GetFade_unk());
         }

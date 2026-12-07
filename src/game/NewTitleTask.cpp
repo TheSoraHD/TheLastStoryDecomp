@@ -80,7 +80,6 @@ extern "C" int fn_803B8AC4(const char* path); // inferred: the save file exists
 // game/GameSaveLoadBackgroundCommon.h)
 extern "C" void fn_803B854C(char* name, int* size); // inferred: name and size of the save file
 extern "C" void fn_803B84DC(char* name);            // inferred: name of the save directory
-extern "C" int fn_800CB538(atn::SoundRef* sound);   // inferred: the sound is playing
 extern "C" void fn_8006BA74(int lang);              // inferred: sets the text language
 
 // inferred: languages of the second menu (0x80793940)
@@ -1185,7 +1184,7 @@ void NewTitleTask::vf10() {
         if (lbl_8087F9A0 != 0 && lbl_8087F9A0->mLock != 0) {
             lbl_8087F9A0->mLock = 0;
         }
-        if (mFade->mFrame >= 60 && fn_800CB538(&mBgm2.mSound) == 0) {
+        if (mFade->mFrame >= 60 && mBgm2.mSound.fn_800CB538() == 0) {
             mBgm.mSound.Reset();
             mBgm2.mSound.Reset();
             fn_800D2338(this);

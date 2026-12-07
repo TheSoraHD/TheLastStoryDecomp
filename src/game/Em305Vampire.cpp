@@ -1,4 +1,5 @@
 #include "game/Em305Vampire.h"
+#include "atn/SoundRef.h"
 #include "MP/Manager2.h"
 #include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
@@ -61,10 +62,7 @@ inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
-extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int arg); // inferred: stops the sound
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-extern "C" int fn_800CB58C(atn::SoundRef* sound);                           // inferred: nonzero while playing
-extern "C" void fn_800CB6E4(atn::SoundRef* sound, const atn::Vector3* pos); // inferred: moves the sound
 
 extern "C" GameTask* lbl_8087F430;
 
@@ -119,8 +117,8 @@ Em305Vampire::Em305Vampire(atn::Task* parent, EnemyInfo_unk* info)
 }
 
 Em305Vampire::~Em305Vampire() {
-    fn_800CB5C8(&m15A0, 5, 0);
-    fn_800CB5C8(&m15A4, 5, 0);
+    m15A0.fn_800CB5C8(5, 0);
+    m15A4.fn_800CB5C8(5, 0);
 }
 
 // NONMATCHING: 98.95% - same as Em305VampireMp::vf0C: the inlined std::vector push_back of the two routes
@@ -279,23 +277,23 @@ void Em305Vampire::vf10() {
     }
     if (!target) {
         fn_8016E970(3);
-        fn_800CB5C8(&m15A0, 5, 0);
-        fn_800CB5C8(&m15A4, 5, 0);
+        m15A0.fn_800CB5C8(5, 0);
+        m15A4.fn_800CB5C8(5, 0);
     } else {
         if ((mStatus.m0C & 0x20) != 0x20) {
             if (m58C == 7 && m14F8 == 1) {
-                fn_800CB5C8(&m15A0, 5, 0);
-                if (fn_800CB58C(&m15A4) == 0) {
+                m15A0.fn_800CB5C8(5, 0);
+                if (m15A4.fn_800CB58C() == 0) {
                     m15A4 = fn_800C344C("SE_EM305_002", &mPos, 0, -1, 1.0f);
                 }
             } else {
-                fn_800CB5C8(&m15A4, 5, 0);
-                if (fn_800CB58C(&m15A0) == 0) {
+                m15A4.fn_800CB5C8(5, 0);
+                if (m15A0.fn_800CB58C() == 0) {
                     m15A0 = fn_800C344C("SE_EM305_001", &mPos, 0, -1, 1.0f);
                 }
             }
-            fn_800CB6E4(&m15A0, &mPos);
-            fn_800CB6E4(&m15A4, &mPos);
+            m15A0.fn_800CB6E4(&mPos);
+            m15A4.fn_800CB6E4(&mPos);
         }
         if (m14F4 != 0) {
             switch (m58C) {
@@ -898,8 +896,8 @@ void Em305Vampire::fn_802EC280() {
     mMotion.fn_80097C08(0, 0x2E, 0, 0, 1, 0.0f, 0.1f);
     lbl_8087F3C0->fn_80239DAC(this, 100, 1);
     lbl_8087F3C0->fn_80239DAC(this, 101, 1);
-    fn_800CB5C8(&m15A0, 5, 0);
-    fn_800CB5C8(&m15A4, 5, 0);
+    m15A0.fn_800CB5C8(5, 0);
+    m15A4.fn_800CB5C8(5, 0);
     fn_800EB7A0();
 }
 

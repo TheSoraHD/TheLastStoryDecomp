@@ -1,6 +1,7 @@
 // game/GameTask.cpp (0x8036555C-0x80376B68): the field task (GameTask). The functions that use the string
 // pool are written in order up to 0x80370AE4 (fn_80370A78); the rest are accessors and dungeon helpers.
 #include "db/CharaIdTable_unk.h"
+#include "atn/SoundRef.h"
 #include "atn/D2A_Data.h"
 #include "db/BulletParam_unk.h"
 #include "atn/Task.h"
@@ -4565,8 +4566,6 @@ void GameTask::fn_803737C0() {
     lbl_8087EFA8->m3A4 = m55C0;
 }
 
-extern "C" void fn_800CB5B4(atn::SoundRef* sound, float volume, int frames); // inferred: fades the sound
-extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int detach);  // inferred: stops the sound
 extern "C" const char* fn_800EFE3C(int id); // inferred: sound name of a voice
 // inferred: update of the replay rewind (field state 0 with m5598 frames to rewind)
 // NONMATCHING: 99.5% - registers of the colour matrix block (left count and render settings swapped; tried
@@ -4581,7 +4580,7 @@ void GameTask::fn_80373AE8() {
                 mFinish.m3A0 = 1.0f;
                 if (left <= 0) {
                     fn_800C31F4(sFieldSounds_unk[2], 0, -1, 1.0f);
-                    fn_800CB5B4(&m55A8, 0.1f, 5);
+                    m55A8.fn_800CB5B4(0.1f, 5);
                 }
                 mFinish.m350 = mFinish.m354;
             } else {
@@ -4594,7 +4593,7 @@ void GameTask::fn_80373AE8() {
                 if (left <= 0) {
                     lbl_8087EFA8->m240.mEnabled = 0;
                     m55A0 = 24;
-                    fn_800CB5B4(&m55A8, 1.0f, 30);
+                    m55A8.fn_800CB5B4(1.0f, 30);
                 }
                 float t = (float)m559C / 90.0f;
                 mFinish.m350 = mFinish.m354;
@@ -4639,7 +4638,7 @@ void GameTask::fn_80373AE8() {
                 m5624->mColor1 = 0xFFFFFF;
                 m563C = 14;
                 m55AC = 0;
-                fn_800CB5C8(&m55A8, 30, 0);
+                m55A8.fn_800CB5C8(30, 0);
                 if (m55B4 != 0 && m55B4->fn_8021A984()) {
                     mCamera.m8D4 = 1;
                 }

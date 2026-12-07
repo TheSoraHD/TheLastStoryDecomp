@@ -2,12 +2,12 @@
 #define MP_D2AMPMENUSETMESSAGE_H
 
 #include "MP/D2AMpMenu_unk.h"
+#include "atn/SoundRef.h"
 #include "MP/MpMessage_unk.h"
 #include "MP/MpLevel_unk.h"
 #include "MP/Manager2.h"
 
 extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
-extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int detach); // inferred: stops the sound
 extern "C" atn::SoundRef fn_800C32E0(unsigned int id, int arg2, int arg3, float volume);
 
 namespace MP {
@@ -48,7 +48,7 @@ public:
         MpMessage_unk* msg = lbl_8087F610->Messages_unk().fn_804C54FC(category, index);
         if (msg != 0) {
             unsigned int id = msg->mVoice;
-            fn_800CB5C8(&m174, 0, 0);
+            m174.fn_800CB5C8(0, 0);
             if (id != 0) {
                 m174 = fn_800C32E0(id, 0, -1, 1.0f);
             }

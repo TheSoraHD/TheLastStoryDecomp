@@ -1,4 +1,5 @@
 #include "game/GameScene.h"
+#include "atn/SoundRef.h"
 #include "game/MarketTask.h"
 #include "game/GameTask.h"
 #include "atn/Memory.h"
@@ -11,8 +12,6 @@ extern "C" void fn_800874C8(void* group, const char* name, int* value, int arg3,
                             void* arg); // inferred: debug menu int
 extern "C" void fn_8008771C(void* group, const char* name, float* value, float min, float max, float step, void* func,
                             void* arg); // inferred: debug menu float
-extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int arg); // inferred: stops the sound
-extern "C" void fn_800CB518(atn::SoundRef* sound, int frames);          // inferred: fades the sound in
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: plays a sound
 
 extern "C" ItemParamEntry_unk* fn_802114E0(int index);
@@ -55,7 +54,7 @@ MarketTask::MarketTask(atn::Task* parent)
 
 MarketTask::~MarketTask() {
     sInstance = 0;
-    fn_800CB5C8(&m23C, 0, 0);
+    m23C.fn_800CB5C8(0, 0);
 }
 
 int MarketTask::vf0C() {
@@ -81,7 +80,7 @@ void MarketTask::vf10() {
         m240--;
     }
     if (m240 <= 0 && m23C.mPtr != 0) {
-        fn_800CB5C8(&m23C, 90, 0);
+        m23C.fn_800CB5C8(90, 0);
     }
     if (lbl_8087F430->fn_80370174(250) != 1 && lbl_8087F430->m5744 != 0 &&
         lbl_8087F430->m5744 % m4C == 0) {
@@ -113,9 +112,9 @@ void MarketTask::fn_804A233C() {
             return;
         }
         if (lbl_8087FA20 != 0) {
-            fn_800CB5C8(&m23C, 15, 0);
+            m23C.fn_800CB5C8(15, 0);
             m23C = fn_800C31F4("SE_VRTWN_017", 0, -1, 1.0f);
-            fn_800CB518(&m23C, 60);
+            m23C.fn_800CB518(60);
             m240 = 240;
         }
     }

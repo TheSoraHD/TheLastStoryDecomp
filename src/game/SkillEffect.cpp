@@ -1,4 +1,5 @@
 #include "game/SkillEffectManager.h"
+#include "atn/SoundRef.h"
 #include "db/BulletParam_unk.h"
 #include "atn/ColliManager_unk.h"
 #include "game/CharaTask.h"
@@ -16,13 +17,11 @@ extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: names the next effect of `owner`
 extern "C" atn::EfpFile* fn_800EFC64(int id);     // inferred: efp of a skill (game/BattleEfp_unk.cpp)
 extern "C" atn::Vector3 lbl_807C7030;             // inferred: zero vector
-extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int arg); // inferred: stops the sound
 extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: skill data by id
 extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 extern "C" const char* fn_800EFE3C(int id); // inferred: start sound of a skill effect
 extern "C" const char* fn_800EFEA0(int id); // inferred: loop sound of a skill effect
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-extern "C" void fn_800CB6E4(atn::SoundRef* sound, const atn::Vector3* pos); // inferred: moves the sound
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
 extern "C" int fn_8059A298(atn::Vector3* pos, atn::Vector3* rot, int arg); // inferred: places a ground effect
@@ -161,7 +160,7 @@ void SkillEffect::fn_805991E0() {
         mCallback(this);
     }
     lbl_8087F3C0->fn_80239DAC(this, m04->mId, 1);
-    fn_800CB5C8(&m64, 30, 0);
+    m64.fn_800CB5C8(30, 0);
     fn_8059A1FC(0);
     m00 = 3;
     if (m08 != 0) {
@@ -262,12 +261,12 @@ void SkillEffect::fn_80599454(int pause) {
             if (m0C != 0 && (char)m04->m02 == 0) {
                 m10 = m0C->mPos;
                 m1C = m0C->mRot;
-                fn_800CB6E4(&m64, &m10);
+                m64.fn_800CB6E4(&m10);
             }
             if (m08 != 0 && m04->m02 == 4) {
                 m10 = m08->mPos;
                 m1C = m08->mRot;
-                fn_800CB6E4(&m64, &m10);
+                m64.fn_800CB6E4(&m10);
             }
         }
     } else if (m00 == 2) {

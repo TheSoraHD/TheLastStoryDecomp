@@ -1,4 +1,5 @@
 #include "gmk/WindyItem.h"
+#include "atn/SoundRef.h"
 #include "atn/ColliManager_unk.h"
 #include "atn/Csv.h"
 #include "atn/Memory.h"
@@ -39,9 +40,7 @@ extern "C" ColliManager_unk* lbl_8087EE98;                     // inferred: coll
 
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group);
-extern "C" void fn_800CB688(atn::SoundRef* sound, int arg, float pitch); // inferred: sets the pitch
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: 2D sound
-extern "C" void fn_800CB518(atn::SoundRef* sound, int frames); // inferred: fades the sound in
 extern "C" {
 // inferred: names of the sound effects of the wind (.rodata of this unit)
 extern const char lbl_80754230[] = "SE_UICOM_011";
@@ -515,7 +514,7 @@ void gmk::WindyItem::fn_804392C0() {
         }
     }
     atn::SoundRef sound = fn_800C31F4(lbl_80754260[2], 0, -1, 1.0f);
-    fn_800CB518(&sound, 30);
+    sound.fn_800CB518(30);
     int n = 1;
     int free = mECC - mActive - mEE4;
     if (free > 1) {
@@ -668,7 +667,7 @@ void gmk::WindyItem::fn_8043A08C(WindySlot_unk* slot) {
             for (int i = mEE4 - 1; i > 0; i--) {
                 pitch *= 1.122462f;
             }
-            fn_800CB688(&sound, 0, pitch < 2.0f ? pitch : 2.0f);
+            sound.fn_800CB688(0, pitch < 2.0f ? pitch : 2.0f);
             slot->mAnime.fn_80450778();
             slot->mState = 4;
         }

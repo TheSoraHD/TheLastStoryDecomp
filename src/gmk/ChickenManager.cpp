@@ -1,4 +1,5 @@
 #include "atn/RenderSetting_unk.h"
+#include "atn/SoundRef.h"
 #include "game/GameConfig_unk.h"
 #include "gmk/ChickenManager.h"
 #include "atn/Csv.h"
@@ -12,9 +13,6 @@ extern "C" char* strcpy(char* dst, const char* src);
 extern "C" char lbl_8087D710[2]; // inferred: " " (field separators of the tab CSV)
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int arg); // inferred: stops the sound
-extern "C" void fn_800CB518(atn::SoundRef* sound, int frames);          // inferred: fades the sound in
-extern "C" void fn_800CB6B0(atn::SoundRef* sound, int arg, float distance); // inferred: sets the distance
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" int rand();
@@ -486,8 +484,8 @@ int ChickenManager::vf0C() {
 
 void ChickenManager::PlaySe_unk(int index) {
     mSound = fn_800C344C(sSe[index], &m6C, 0, -1, 1.0f);
-    fn_800CB518(&mSound, 15);
-    fn_800CB6B0(&mSound, 1, mSoundDist);
+    mSound.fn_800CB518(15);
+    mSound.fn_800CB6B0(1, mSoundDist);
 }
 
 // inferred: distance between the player and a position (name invented)
@@ -502,7 +500,7 @@ void ChickenManager::vf10() {
     int j;
     if (mDesc->m7C == 0) {
         if (mSound.mPtr != 0) {
-            fn_800CB5C8(&mSound, 0, 0);
+            mSound.fn_800CB5C8(0, 0);
         }
         return;
     }
@@ -517,7 +515,7 @@ void ChickenManager::vf10() {
         if (scared > mCount / 2) {
             mScaredTimer = 30;
             if (mScared == 0) {
-                fn_800CB5C8(&mSound, 15, 0);
+                mSound.fn_800CB5C8(15, 0);
                 PlaySe_unk(1);
                 mScared = 1;
             }
@@ -526,7 +524,7 @@ void ChickenManager::vf10() {
                 mScaredTimer--;
             }
             if (mScaredTimer == 0 && mScared != 0) {
-                fn_800CB5C8(&mSound, 15, 0);
+                mSound.fn_800CB5C8(15, 0);
                 PlaySe_unk(0);
                 mScared = 0;
             }
@@ -536,7 +534,7 @@ void ChickenManager::vf10() {
         }
     } else if (mState == 1) {
         if (mSound.mPtr != 0) {
-            fn_800CB5C8(&mSound, 0, 0);
+            mSound.fn_800CB5C8(0, 0);
         }
     } else if (mState == 2) {
         for (j = 0; j < mCount; j++) {

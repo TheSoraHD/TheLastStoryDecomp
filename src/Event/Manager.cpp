@@ -2,6 +2,7 @@
 // packed together in .rodata). SequenceRoot is declared first: vtables are emitted in reverse
 // declaration order.
 #include "db/MapIdTable_unk.h"
+#include "atn/SoundRef.h"
 #include "atn/D2A_Data.h"
 #include "atn/TextAnimation.h"
 #include "atn/AudioDevice.h"
@@ -102,8 +103,6 @@ extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 extern "C" Event::Manager* fn_8000DB1C();        // inferred: returns lbl_8087F540
 extern "C" void* fn_805381B8(void* action); // inferred: cut of the action (Event/Node.cpp)
 extern "C" void* fn_805381DC(void* action); // inferred: sequence of the action (Event/Node.cpp)
-extern "C" int fn_800CB6F8(atn::SoundRef* sound);                         // inferred: sound id
-extern "C" void fn_800CB640(atn::SoundRef* sound, int a, int b, int c);
 extern "C" int fn_805A38F0(const char* name, int a, int b); // inferred: the sound is ready
 extern "C" atn::Vector3 fn_80383728(Camera_unk* camera); // inferred: position looked at by the camera
 extern "C" atn::Vec2_unk fn_800F84D8(const atn::Vec2_unk& a, const atn::Vec2_unk& b, float t);
@@ -2327,7 +2326,7 @@ void Manager::fn_8048871C(Sequence* seq, const char* name, int fade, int start) 
 }
 // inferred: id of the sound (a call kept before the other operand); name invented
 inline unsigned int GetSoundId_unk(atn::SoundRef* sound) {
-    unsigned int id = fn_800CB6F8(sound);
+    unsigned int id = sound->fn_800CB6F8();
     return id;
 }
 
@@ -2340,7 +2339,7 @@ void Manager::fn_80488A74(const char* name, int fade, float volume) {
     }
     m1F20.fn_8004B158(1.0f, 0);
     if (m1F64 > 0) {
-        fn_800CB640(&m1F20.mSound, 1, 4, 0);
+        m1F20.mSound.fn_800CB640(1, 4, 0);
         m1F68 = m1F64;
     }
     m1F5C = 0;
@@ -2371,13 +2370,13 @@ void Manager::fn_80488B5C(int fade) {
         fn_8048871C(m70, m1F38.c_str(), fade, m1F60 + MAX(start, 0));
         if (start >= 0) {
             m1F20.fn_8004B158(1.0f, fade);
-            fn_800CB640(&m1F20.mSound, 1, 4, 0);
+            m1F20.mSound.fn_800CB640(1, 4, 0);
         }
     }
 }
 // inferred: unmutes the stream of the music (fn_80488A74 mutes it while m1F64 frames pass)
 void Manager::fn_80488D6C() {
-    fn_800CB640(&m1F20.mSound, 0, 4, 0);
+    m1F20.mSound.fn_800CB640(0, 4, 0);
 }
 
 // inferred: stops the music of the event

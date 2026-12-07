@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "atn/SoundRef.h"
 #include "MP/Manager2.h"
 #include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
@@ -38,8 +39,6 @@ extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group);
 // inferred: sounds
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int arg); // inferred: stops the sound
-extern "C" void fn_800CB6E4(atn::SoundRef* sound, const atn::Vector3* pos); // inferred: moves the sound
 // inferred: weak getter 0x803D6E24 (emitted by game/GameUI)
 inline int GameTask::GetState_unk() const {
     return m54E4;
@@ -344,7 +343,7 @@ void Cannonball::vf10() {
             mTimer = 999;
         }
         if (IsPlaying_unk(mSound)) {
-            fn_800CB6E4(&mSound, &m6C);
+            mSound.fn_800CB6E4(&m6C);
         } else if (mTimer < 150) {
             SetSound_unk(mSound, fn_800C344C(sSe[1], &m6C, 0, -1, 1.0f));
         }
@@ -535,7 +534,7 @@ int Cannonball::vf40(GimmickMsg_unk* msg) {
         }
         mTimer = 0;
         lbl_8087F3C0->fn_80239DAC(this, 0, 1);
-        fn_800CB5C8(&mSound, 10, 0);
+        mSound.fn_800CB5C8(10, 0);
         mIgnore = 0;
         m78.x = 0.0f;
         m78.z = 0.0f;
@@ -577,13 +576,13 @@ int Cannonball::vf40(GimmickMsg_unk* msg) {
         m6C = msg->mVec;
         mCanExplode = 1;
         SetM520_unk(0xFF);
-        fn_800CB5C8(&mSound, 10, 0);
+        mSound.fn_800CB5C8(10, 0);
         break;
     case 8:
         m9C = 0;
         mTimer = mResetTime;
         lbl_8087F3C0->fn_80239DAC(this, 0, 0);
-        fn_800CB5C8(&mSound, 10, 0);
+        mSound.fn_800CB5C8(10, 0);
         break;
     }
     mFallSpeed = 0.0f;
@@ -653,7 +652,7 @@ void Cannonball::fn_803FB870(const atn::Vector3* pos, CharaTask* owner, int flag
     }
     m78.x = 0.0f;
     m78.z = 0.0f;
-    fn_800CB5C8(&mSound, 10, 0);
+    mSound.fn_800CB5C8(10, 0);
     SetM520_unk(0xFF);
     if (mDrop != 0 && mDrop->IsFlag_unk(4)) {
         mDrop->mFlags &= ~4;
@@ -675,7 +674,7 @@ void Cannonball::fn_803FBC34(const atn::Vector3* pos) {
         atn::VecAssign_unk(msg.mVec, *pos - mVel.GetNormalize() * 1.5f);
         vf40(&msg);
     }
-    fn_800CB5C8(&mSound, 10, 0);
+    mSound.fn_800CB5C8(10, 0);
 }
 
 int Cannonball::vf48(const atn::Vector3* pos, const atn::Vector3* dir, int flag) {

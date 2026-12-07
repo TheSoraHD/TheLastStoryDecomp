@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "atn/SoundRef.h"
 #include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
 #include "atn/RenderSetting_unk.h"
@@ -30,7 +31,6 @@ namespace atn {
 class EffectManager;
 }
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int arg); // inferred: stops the sound
 class BattleTask;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 
@@ -96,7 +96,7 @@ inline void LaserTrace::Reset_unk() {
     if (lbl_8087F3C0->fn_80239D58(this, 0) != 0) {
         lbl_8087F3C0->fn_80239DAC(this, 0, 0);
     }
-    fn_800CB5C8(&m38, 0, 0);
+    m38.fn_800CB5C8(0, 0);
 }
 
 Em316LastLaser::Em316LastLaser(atn::Task* parent, EnemyInfo_unk* info)
@@ -202,7 +202,7 @@ inline void LaserTrace::Update_unk() {
         if (lbl_8087F3C0->fn_80239D58(this, 0) != 0) {
             lbl_8087F3C0->fn_80239DAC(this, 0, 0);
         }
-        fn_800CB5C8(&m38, 10, 0);
+        m38.fn_800CB5C8(10, 0);
     }
     LaserPoint_unk** it = m28.begin();
     while (it != m28.end()) {
@@ -565,7 +565,6 @@ inline ColliManager_unk* fn_801404F8() {
     return lbl_8087EE98;
 }
 extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // inferred: dot product
-extern "C" void fn_800CB6E4(atn::SoundRef* sound, const atn::Vector3* pos); // inferred: moves the sound
 extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 // inferred: translation matrix by value, rotation and scale (weak copies of another file, as in
@@ -709,7 +708,7 @@ void LaserTrace::fn_8031E8BC(const atn::Vector3& pos, const atn::Vector3& normal
         fn_8031E078(this, pos);
         m34 = *Back_unk(&m28);
     }
-    fn_800CB6E4(&m38, &pos);
+    m38.fn_800CB6E4(&pos);
     m10 = pos;
     m1C = normal;
 }

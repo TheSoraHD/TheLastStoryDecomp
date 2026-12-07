@@ -1,4 +1,5 @@
 #include "gmk/RandomItem.h"
+#include "atn/SoundRef.h"
 #include "atn/ColliManager_unk.h"
 #include "game/CharaManager.h"
 #include "game/CharaTask.h"
@@ -48,7 +49,6 @@ extern "C" void PSMTXMultVec(const Mtx m, const atn::Vector3* src, atn::Vector3*
 extern "C" void PSVECNormalize(const atn::Vector3* src, atn::Vector3* dst);
 extern "C" int fn_80051B70(const atn::Vector3* line, const RandomItemSphere_unk* sphere); // inferred: segment hits sphere
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: 2D sound
-extern "C" void fn_800CB688(atn::SoundRef* sound, int arg, float pitch); // inferred: sets the pitch
 extern "C" int fn_8021E4E4(int* itemId, int* num, int id, unsigned int flags);
 extern "C" int fn_80450B60(int item);
 struct ItemParamEntry_unk; // db/ItemParam_unk.h
@@ -482,7 +482,7 @@ void RandomItem::fn_804348C4() {
         for (int n = m160 - 1; n > 0; n--) {
             pitch *= 1.122462f;
         }
-        fn_800CB688(&sound, 0, pitch < 2.0f ? pitch : 2.0f);
+        sound.fn_800CB688(0, pitch < 2.0f ? pitch : 2.0f);
     }
     m118 = camera.m7FC;
 }

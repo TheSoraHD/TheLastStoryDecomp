@@ -1,4 +1,5 @@
 #include "game/PlayerManager.h"
+#include "atn/SoundRef.h"
 #include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
 #include "game/GameConfig_unk.h"
@@ -34,7 +35,6 @@ namespace atn {
 class EffectManager;
 }
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int arg); // inferred: stops the sound
 #include "math/Color4f_unk.h"
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "atn/ColorF_unk.h"
@@ -361,7 +361,7 @@ void Em308ParmCrab::vf14() {
 
 // inferred: stops the attack sound and effect 200
 inline void Em308ParmCrab::StopAttack_unk() {
-    fn_800CB5C8(&m151C, 15, 0);
+    m151C.fn_800CB5C8(15, 0);
     lbl_8087F3C0->fn_80239DAC(this, 200, 0);
 }
 
@@ -439,7 +439,7 @@ void Em308ParmCrab::vf3C(HitMsg_unk* msg, int) {
     }
     if (msg->m48 == 0 && m58C == 8 && m15CC == 1) {
         lbl_8087F3C0->fn_80239DAC(this, 0, 0);
-        fn_800CB5C8(&m151C, 0, 0);
+        m151C.fn_800CB5C8(0, 0);
     }
     if (m58C == 14) {
         msg->m10 *= 0.0f;
@@ -679,7 +679,7 @@ void Em308ParmCrab::fn_802F97B8() {
             fn_8016E970(6);
             m560 = 4;
             lbl_8087F3C0->fn_80239DAC(this, 0, 1);
-            fn_800CB5C8(&m151C, 15, 0);
+            m151C.fn_800CB5C8(15, 0);
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 1.0f;
@@ -1032,7 +1032,7 @@ int Em308ParmCrab::fn_802FBE00(CharaTask* target, int next) {
 
 void Em308ParmCrab::fn_802FC188() {
     lbl_8087F3C0->fn_80239DAC(this, 0, 0);
-    fn_800CB5C8(&m151C, 0, 0);
+    m151C.fn_800CB5C8(0, 0);
     lbl_8087F3C0->fn_80239DAC(this, 200, 0);
     vf48();
     fn_80178A6C();

@@ -1,4 +1,5 @@
 #include "game/GameMessageList.h"
+#include "atn/SoundRef.h"
 #include "gmk/RandomMerchant.h"
 #include "game/GameTask.h"
 #include "game/GameScene.h"
@@ -26,7 +27,6 @@ extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared len
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 // inferred: creates the gimmick of an item (kind 10) as a child of parent
 extern "C" GimmickCommon* fn_803EC16C(atn::Task* parent, int item, int index);
-extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int arg); // inferred: stops the sound
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: plays a sound
 extern "C" GameTask* lbl_8087F430;
 extern "C" void* fn_8021DE88(int level);                                  // inferred: next lot (null when none is left)
@@ -90,7 +90,7 @@ RandomMerchant::RandomMerchant(atn::Task* parent, int id, int arg)
 }
 
 RandomMerchant::~RandomMerchant() {
-    fn_800CB5C8(&mSound, 0, 0);
+    mSound.fn_800CB5C8(0, 0);
 }
 
 // inferred: merchant character of an entry (names invented). Not static: its two empty names are weak
@@ -313,7 +313,7 @@ void RandomMerchant::vf10() {
         if (mLimit >= 0) {
             mLimit--;
             if (mTimeLimit - mLimit > mTimeLimit * 2 / 3 && mSound.mPtr != 0) {
-                fn_800CB5C8(&mSound, 150, 0);
+                mSound.fn_800CB5C8(150, 0);
             }
         } else {
             motion.m34C = 1;
@@ -470,7 +470,7 @@ void RandomMerchant::vf4C(CharaTask* chara) {
                     lbl_8087F430->fn_80370320(mEntries[mCur].mEvent1, 1, 0);
                 }
                 if (mSound.mPtr != 0) {
-                    fn_800CB5C8(&mSound, 15, 0);
+                    mSound.fn_800CB5C8(15, 0);
                 }
                 mBought = 1;
                 mState = 3;
@@ -480,7 +480,7 @@ void RandomMerchant::vf4C(CharaTask* chara) {
                     lbl_8087F430->fn_80370320(mEntries[mCur].mEvent2, 1, 0);
                 }
                 if (mSound.mPtr != 0) {
-                    fn_800CB5C8(&mSound, 15, 0);
+                    mSound.fn_800CB5C8(15, 0);
                 }
                 mBought = 0;
                 mState = 4;
