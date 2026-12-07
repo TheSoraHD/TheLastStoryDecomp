@@ -79,6 +79,13 @@ Scripts nuevos: `tools/decomp/estructscan.py <lista> bl|esp|forma` (destinos `bl
 - D2AMpMenuMessageList fn_804C50C0: `float y = pos.y;` justo antes de la llamada a fn_80061AE4 (pista `ld` del barrido). 94,58 -> 95,54.
 - TutorialTask fn_805BB654: la extension como temporal (`fn_8006AD24(name, std::string("d2b"))`): se destruye antes de construir `layout` (pista: bloque `{}` del barrido). 94,77 -> 95,44.
 
+### Inline de cabecera, objeto global en un local, pruebas escritas
+
+- D2ACommonDialog fn_804AD1EC y MenuCommonTask fn_804A3C24: `AddLine_unk(line, &lines)` (inline nueva en `atn/WordWrap_unk.h`, el vector por `* const&`) para rellenar las lineas partidas: el original evalua el vector despues de la cadena (pista `callrev` + dos `wrapc` del barrido). 94,28 -> 96,14 y 94,01 -> 95,61. Re-emparejadas las 8 unidades que incluyen la cabecera (los parametros con nombre de la inline consumen `@N`). En GameChoiceWindow fn_803B4C38 y GameUI fn_803D2A6C baja: no aplicada alli.
+- fn_80506D94 (MpRewardTable_unk): `csv.SetData` antes de `pos = 0` y la fuente en un local (`atn::Font_unk* font = lbl_8087EEC8; font->fn_8006F420(...)`, como LibraryTask): el original carga la fuente antes del nombre. 93,79 -> 95,51.
+- MotionCommand_unk fn_8012133C: el gestor de efectos en un local antes de la segunda llamada a fn_8023A8B4. 94,70 -> 95,02. Hallado con `/home/claude/scratch/tools/glocal.py` (prueba el objeto global en un local antes de cada llamada miembro con argumentos que llaman, en las funciones del 80-95 %: 74 sitios, solo esta pasa; GameSaveFlags_unk fn_803B9D78 +1,2 con `ChaseManager* chase`).
+- NewCampPartsOption vf20: las pruebas de carga escritas en los bucles (`m50[i].mAnime != 0 && m50[i].mAnime->mState == 1`) en vez de la inline `IsLoading_unk` (pista del barrido). 93,43 -> 97,22. Quitar la inline, ya sin uso, cambia el pool de fn_80525498: se queda.
+
 ### Partes no aplicadas (por debajo de 5 puntos)
 
 - DropItem vf14 84,5 -> 97,2 con una conversion del color a 0-255 cuyo resultado no se usa (`ColorToU8_unk` de los cuatro canales de `mColor`: el original deja solo las comparaciones): regla 2, parche `docs/estructura-20261206-DropItem.patch`. Sin ella 89,2 (ayudantes que recorren `mLayouts` con el valor por parametro: el original guarda `screen.x` y el nombre del panel en un registro; `||` unico en la salida; `if` que envuelve el resto; `L"?\0"` y `L"\0"` por el pool de 0xC bytes).
@@ -100,6 +107,8 @@ Scripts nuevos: `tools/decomp/estructscan.py <lista> bl|esp|forma` (destinos `bl
 - Em203GreaterDaemon fn_8028CFE0: escribir el giro al centro en vez de `FaceCenter_unk()` da 95,04 (y `GetMotionFrame(0)` 95,43), pero cambia el orden del pool de `.sdata2` y vfD4 baja de 100 a 97,5 (el re-emparejado no lo arregla): fuera.
 - Event::Manager fn_80488E00: el barrido da 95,6 con `FindCutByIndex_unk` por `const&`; con la firma `const int&` en las cuatro copias baja Manager (fn_80488B5C 99,5 -> 97,7) y la propia funcion: fuera.
 - GimmickCommon vf54 (copia debil de 20 bytes, 60 %): el original guarda xy antes que z como los `GetTacViewPosition() const`; ni accesores `const`, ni copias locales, ni `const atn::Vector3` de retorno lo cambian (el nombre no admite `const`): fuera.
+- Em203GreaterDaemonRedMp fn_8029FD34: el barrido da 95,0 con `unsigned int x`, pero el original convierte x con `xoris` (int con signo) y cambia el pool: fuera.
+- GameSoundControl vf10 (93,0): el macro `FADE_ENDING` como inline (por valor o `* const&`) baja a 75,6: fuera.
 - BattleTask fn_8010CF28: mutsweep da 96,6 con `Val_unk(chara)->mType`; `!chara->IsPlayer()` no cambia nada; sin forma natural.
 
 - Puppeteer `Actor::fn_8001122C` (casos vacios 2 y 4): una inline vacia no conserva las comparaciones.
