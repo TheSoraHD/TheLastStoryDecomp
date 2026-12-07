@@ -155,3 +155,22 @@ Scripts nuevos: `tools/decomp/estructscan.py <lista> bl|esp|forma` (destinos `bl
 - GameUI fn_803D83A8: `GameUIColor_unk` derivada de `atn::Color` (+0,95, el constructor de GameUI -2,3; 56 unidades); fn_803E3468: puntero local a la disposicion (+0,6).
 - GameSaveData_unk fn_803BE590 / fn_803BC2D4, Em203GreaterDaemon (spline y cinco mas), Em314Ivy vf14, EnemyJill fn_80331898 (matriz de color), ColliAttrManager fn_80183FFC, XsfParser fn_805BE8FC (paso antes del puntero), PostFxGamma fn_800AD340, ActionMusicPlay vf0C, HealPoint, CharaPathMove: registros u orden; mutsweep en segundo plano sobre ocho de ellas sin subidas.
 - Em203GreaterDaemon fn_8028CFE0: el original calcula `400 / frames` y lo guarda en un local que no usa (mas dos ceros): codigo muerto, no tocado.
+
+## Cifras finales
+
+Build limpio con `main.dol: OK` (rama, 2026-12-07 ~08:10):
+
+- Funciones 16584 -> **16585** / 18114 (ColliCapsule vf1C); codigo 68,718 -> **68,722 %**; datos 77,19 % (sin cambio); unidades 770 (sin cambio).
+- Por debajo del 95 %: **411 -> 372** (-39). Por tramos: <50 % 61 -> 58; 50-80 % 48 -> 46; 80-90 % 103 -> 103 (entran y salen); 90-95 % 199 -> 165.
+- Funciones que pasan de 95 en el lote: 44; subidas de 5 puntos o mas sin pasar de 95: 14 (entre ellas HColliData_unk x6, XsfParser fn_805BE8FC, GameEventScript fn_803A7124, Em203GreaterDaemonRed fn_8029BE7C, Em308ParmCrab vf80).
+- lost 0 frente a la referencia de partida, fuzzdrop 0, labelcheck (11 lineas) y rep100 (6) iguales, avisos 367 (el aviso nuevo del constructor de GameCameraOffset_unk dentro de `namespace Event` se arreglo), poolcheck sin avisos nuevos en las unidades tocadas, mnemcheck limpio en atn_colli.
+
+## Decisiones pendientes
+
+- **Parche de DropItem vf14** (`docs/estructura-20261206-DropItem.patch`, regla 2): el original convierte `mColor` a bytes y no usa el resultado. Con la conversion muerta: 84,5 -> 97,2; sin ella el fuente queda en 89,2.
+
+## Para el port
+
+- Errores de logica: GameUI fn_803D2A6C (los numeros de dano no se dibujan en los estados 9 y 10) y GameEventScript fn_803AC708 (el guion del grupo es `scene->mEC[group].m18[script]`).
+- Tipos: `GameCamera::mOffset` (`GameCameraOffset_unk`, en vez de m93C/m948/m954), `AddLine_unk` en `atn/WordWrap_unk.h`, `SetLook_unk` de EnemyJill/EnemyQuarkFirst sustituida por `GameCamera::fn_8026610C` (mismo efecto con `keep = 0`).
+- Detalle en `claude/port-estructura-20261206.md` (proyecto).
