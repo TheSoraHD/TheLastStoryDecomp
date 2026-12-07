@@ -91,6 +91,13 @@ Scripts nuevos: `tools/decomp/estructscan.py <lista> bl|esp|forma` (destinos `bl
 - MotionCommand_unk fn_8012133C: el gestor de efectos en un local antes de la segunda llamada a fn_8023A8B4. 94,70 -> 95,02. Hallado con `/home/claude/scratch/tools/glocal.py` (prueba el objeto global en un local antes de cada llamada miembro con argumentos que llaman, en las funciones del 80-95 %: 74 sitios, solo esta pasa; GameSaveFlags_unk fn_803B9D78 +1,2 con `ChaseManager* chase`).
 - NewCampPartsOption vf20: las pruebas de carga escritas en los bucles (`m50[i].mAnime != 0 && m50[i].mAnime->mState == 1`) en vez de la inline `IsLoading_unk` (pista del barrido). 93,43 -> 97,22. Quitar la inline, ya sin uso, cambia el pool de fn_80525498: se queda.
 
+### GameCamera fn_80384188, EnemyTrista fn_8035D294, EnemyJill fn_80330D74, EnemyQuarkFirst vf108
+
+- GameCamera fn_80384188: `float upX = up.x;` antes del vector opuesto (pista `ld` del barrido). 94,84 -> 95,19. La misma forma en fn_80385B48 baja: solo aqui.
+- EnemyTrista fn_8035D294: la copia de los parametros de camara (`GameCameraParam_unk param = field->mCamera.m51C;`) antes de `field->mCamera.m834 = this;` (pista `swap`). 91,28 -> 96,65.
+- EnemyJill fn_80330D74: el mismo orden y el miembro real `GameCamera::fn_8026610C(look, 0.0f, 0)` en vez de la inline local `SetLook_unk` (regla 10: era una copia del metodo debil 0x8026610C). 90,92 -> 97,54. Re-emparejada.
+- EnemyQuarkFirst vf108: `fn_8026610C` en vez de `SetLook_unk` en sus dos usos (la inline local se quita). 94,58 -> 95,60. Re-emparejada. En EnemyQuarkSecond fn_803412AC (99,0, vista `QuarkField_unk` que se mantiene) baja: no aplicada.
+
 ### Partes no aplicadas (por debajo de 5 puntos)
 
 - DropItem vf14 84,5 -> 97,2 con una conversion del color a 0-255 cuyo resultado no se usa (`ColorToU8_unk` de los cuatro canales de `mColor`: el original deja solo las comparaciones): regla 2, parche `docs/estructura-20261206-DropItem.patch`. Sin ella 89,2 (ayudantes que recorren `mLayouts` con el valor por parametro: el original guarda `screen.x` y el nombre del panel en un registro; `||` unico en la salida; `if` que envuelve el resto; `L"?\0"` y `L"\0"` por el pool de 0xC bytes).
