@@ -2872,7 +2872,7 @@ inline float LengthXZ_unk(const atn::Vector3& v) {
     return sqrt(v.x * v.x + v.z * v.z);
 }
 
-// NONMATCHING: 94.55% - stack slots (named locals 4 bytes higher, temporaries lower) and register
+// NONMATCHING: 95.06% - stack slots (named locals 4 bytes higher, temporaries lower) and register
 // order of linkA/linkB/end; the two XZ lengths are written one by an inline and one by hand (both by
 // the inline pass the -ipa inlining budget and every inline here is called out of line, 31%).
 // inferred: movement while hanging from a ledge (mC14 direction, mC20/mC2C ends; called by vf34)
@@ -2942,7 +2942,8 @@ void CharaTask::fn_80141674(void* target, float a, float b) {
             }
             mMotion.fn_80097C08(0, id, 1, 0, 1, 0.0f, 0.1f);
         } else {
-            mMotion.fn_80097C08(0, mFlag29 ? m484[11] : m484[12], 1, 0, 1, 0.0f, 0.1f);
+            int id = mFlag29 ? m484[11] : m484[12];
+            mMotion.fn_80097C08(0, id, 1, 0, 1, 0.0f, 0.1f);
         }
     } else {
         if (mFlag30) {

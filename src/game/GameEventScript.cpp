@@ -2400,7 +2400,8 @@ int GameEventScript::fn_8039CC24(int id) {
 // inferred: handlers of the commands, by index (member function pointers in .rodata)
 extern "C" const ScriptCmdFn_unk lbl_8074F0B0[];
 
-// NONMATCHING: 89.8% - block layout of the two returns 0 and the registers of the inlined recursive call
+// NONMATCHING: 92.2% - block layout of the two returns 0 (the original returns 1 for 7/8 on its own; a
+// third separate return stops the unrolling of the count loop) and the registers of the recursive call
 // (the original keeps &m94->mCmds and reloads the count)
 // inferred: the first enabled command from `cmd` (skipping commands 9) is a choice (7, 8, or 15 with
 // GameConfig_unk::m0B8)
@@ -2414,7 +2415,10 @@ int GameEventScript::fn_8039CCD0(const ScriptCmd_unk* cmd) {
             if ((cmd->m04 & 1) == 1 || cmd->mCmd == 9) {
                 return fn_8039CCD0((const ScriptCmd_unk*)((const char*)cmd + lbl_8074ED24[cmd->mCmd]));
             }
-            return cmd->mCmd - 7 <= 1 || (lbl_8087F0A8->m0B8 != 0 && cmd->mCmd == 15);
+            if (cmd->mCmd - 7 <= 1) {
+                return 1;
+            }
+            return lbl_8087F0A8->m0B8 != 0 && cmd->mCmd == 15;
         }
     }
     return 0;
@@ -2638,7 +2642,7 @@ void GameEventScript::fn_8039DA38(ScriptResult_unk& result, const ScriptCmd_unk*
     result.mNext = NextCmd_unk(cmd);
 }
 
-// NONMATCHING: 91.3% - registers of the inlined fn_8039CCD0 (as fn_8039E328)
+// NONMATCHING: 94.7% - registers of the inlined fn_8039CCD0 (as fn_8039E328)
 // inferred: waits until the message is read (or m10 frames, if positive), then goes on
 void GameEventScript::fn_8039DB2C(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
     const ScriptArgs_unk* args = static_cast<const ScriptArgs_unk*>(cmd);
@@ -2657,8 +2661,7 @@ void GameEventScript::fn_8039DB2C(ScriptResult_unk& result, const ScriptCmd_unk*
         }
     } else if (mB4 >= args->m10) {
         result.mNext = NextCmd_unk(cmd);
-        int state = window->mState;
-        result.mWait = !(state == 2 || state == 4 || state == 0);
+        result.mWait = !(window->IsShown_unk() || window->mState == 0);
     } else {
         result.SetNext_unk(cmd, 1);
         if (++mB4 >= args->m10) {
@@ -2694,7 +2697,7 @@ struct ScriptChoiceArgs_unk : public ScriptCmd_unk {
     int mTimeout;  // 0x2C: frames before the last choice is taken (0: none)
 };
 
-// NONMATCHING: 92% - the inlined fn_8039CCD0 differs as that function does, and the label search
+// NONMATCHING: 96.0% - the inlined fn_8039CCD0 differs as that function does, and the label search
 // branches/registers
 // inferred: waits for the choice of the message window and picks the next command from it
 void GameEventScript::fn_8039E328(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
@@ -2729,8 +2732,7 @@ void GameEventScript::fn_8039E328(ScriptResult_unk& result, const ScriptCmd_unk*
         }
     } else {
         result.mNext = mAC;
-        int state = window->mState;
-        result.mWait = !(state == 2 || state == 4 || state == 0);
+        result.mWait = !(window->IsShown_unk() || window->mState == 0);
     }
 }
 
@@ -2795,7 +2797,7 @@ void GameEventScript::fn_8039EACC(ScriptResult_unk& result, const ScriptCmd_unk*
     result = ScriptResult_unk(NextCmd_unk(args), 1);
 }
 
-// NONMATCHING: 93.4% - registers of the inlined FindLabel_unk and the inlined fn_8039CCD0 (as fn_8039E328)
+// NONMATCHING: 95.4% - registers of the inlined FindLabel_unk and the inlined fn_8039CCD0 (as fn_8039E328)
 // inferred: waits for a yes/no choice of the message window (choice 0: m0C/m10, else m14/m18, as
 // kind/label of fn_8039E328), after mBC frames
 void GameEventScript::fn_8039EBB8(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
@@ -5272,11 +5274,7 @@ void GameEventScript::fn_803A6F90(ScriptResult_unk& result, const ScriptCmd_unk*
 // inferred: the camera blends its target to `pos` with the fovy `fovy` (as fn_8026610C of
 // game/Em201ZanGurgFinal.cpp; name invented)
 static inline void SetCameraTarget_unk(GameCamera* camera, const atn::Vector3& pos, float fovy, int keep) {
-    camera->mTarget.m01 = camera->mTarget.m00;
-    camera->mTarget.m00 = 1;
-    camera->mTarget.mPos = pos;
-    camera->mTarget.m24 = fovy;
-    camera->mTarget.m04 = keep != 0 ? camera->mTarget.m08 : 0;
+    camera->fn_8026610C(pos, fovy, keep);
 }
 
 // inferred: arguments of the look command (names invented)
@@ -5287,8 +5285,8 @@ struct ScriptLookArgs_unk : public ScriptCmd_unk {
     int mKind;           // inferred: 0 attention point, 1 npc, 2 enemy, 3 player
 };
 
-// NONMATCHING: 88.7% - the original keeps `keep` as a 0/1 value (cntlzw) and stores the target through
-// a base at m910 (here a bit test and a base at m91C); registers
+// NONMATCHING: 94.7% - registers; the target goes through GameCamera::fn_8026610C (the inline 0x8026610C)
+// inside a local inline, as in the original (two levels)
 // inferred: the camera looks at (m14) 0 the attention point m08, 1-3 the npc/enemy/player m08 with the
 // fovy m10 (degrees); m0C bit 0 releases it, bit 1 keeps the blend time
 void GameEventScript::fn_803A7124(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
@@ -5803,12 +5801,8 @@ void GameEventScript::fn_803A9138(ScriptResult_unk& result, const ScriptCmd_unk*
     fn_803A914C(result, cmd);
 }
 
-// inferred: offsets of the render camera written by the shake command (names invented)
-struct ScriptShake_unk {
-    atn::Vector3 mPos;
-    atn::Vector3 mTarget;
-    float mFovy;
-};
+// inferred: offsets of the render camera written by the shake command (declared in game/GameCamera.h)
+inline GameCameraOffset_unk::GameCameraOffset_unk() : mPos(0.0f, 0.0f, 0.0f), mTarget(0.0f, 0.0f, 0.0f), mFovy(0.0f) {}
 // inferred: sets or clears flag 0x10 of the leader (name invented)
 static inline void HoldLeaderFlag_unk(int hold) {
     CharaTask* leader = lbl_8087F8A0 != 0 ? lbl_8087F8A0->mHead : 0;
@@ -5867,14 +5861,7 @@ void GameEventScript::fn_803A914C(ScriptResult_unk& result, const ScriptCmd_unk*
                     float amp;
                     float scale;
                     t = (float)mBC / (float)mC0;
-                    ScriptShake_unk shake;
-                    shake.mPos.x = 0.0f;
-                    shake.mPos.y = 0.0f;
-                    shake.mPos.z = 0.0f;
-                    shake.mTarget.x = 0.0f;
-                    shake.mTarget.y = 0.0f;
-                    shake.mTarget.z = 0.0f;
-                    shake.mFovy = 0.0f;
+                    GameCameraOffset_unk shake;
                     GameTask* field = lbl_8087F430;
                     amp = (1.0f - (float)cos(3.1415927f * t * 0.5f)) * 0.5f;
                     scale = field->mCamera.mCamera.mDist / 3.0f;
@@ -5897,9 +5884,7 @@ void GameEventScript::fn_803A914C(ScriptResult_unk& result, const ScriptCmd_unk*
                         shake.mTarget.y = amp;
                         shake.mTarget.z = 0.0f;
                     }
-                    field->mCamera.m93C = shake.mPos;
-                    field->mCamera.m948 = shake.mTarget;
-                    field->mCamera.m954 = shake.mFovy;
+                    field->mCamera.mOffset = shake;
                 }
                 if (++mBC < mC0) {
                     break;
@@ -5910,13 +5895,13 @@ void GameEventScript::fn_803A914C(ScriptResult_unk& result, const ScriptCmd_unk*
     case 4: {
         GameTask* field = lbl_8087F430;
         if (field != 0) {
-            field->mCamera.m93C.x = 0.0f;
-            field->mCamera.m93C.y = 0.0f;
-            field->mCamera.m93C.z = 0.0f;
-            field->mCamera.m948.x = 0.0f;
-            field->mCamera.m948.y = 0.0f;
-            field->mCamera.m948.z = 0.0f;
-            field->mCamera.m954 = 0.0f;
+            field->mCamera.mOffset.mPos.x = 0.0f;
+            field->mCamera.mOffset.mPos.y = 0.0f;
+            field->mCamera.mOffset.mPos.z = 0.0f;
+            field->mCamera.mOffset.mTarget.x = 0.0f;
+            field->mCamera.mOffset.mTarget.y = 0.0f;
+            field->mCamera.mOffset.mTarget.z = 0.0f;
+            field->mCamera.mOffset.mFovy = 0.0f;
         }
         if (((unsigned int)args->m10 & 0x80) == 0x80) {
             HoldLeaderFlag_unk(0);
@@ -5960,14 +5945,7 @@ void GameEventScript::fn_803A956C(ScriptResult_unk& result, const ScriptCmd_unk*
         if (field != 0 && ((unsigned int)args->m10 & 4) != 4 && ((unsigned int)args->m10 & 0x20) != 0x20) {
             float t; float amp; float scale;
             t = (float)mBC / (float)mC0;
-            ScriptShake_unk shake;
-            shake.mPos.x = 0.0f;
-            shake.mPos.y = 0.0f;
-            shake.mPos.z = 0.0f;
-            shake.mTarget.x = 0.0f;
-            shake.mTarget.y = 0.0f;
-            shake.mTarget.z = 0.0f;
-            shake.mFovy = 0.0f;
+            GameCameraOffset_unk shake;
             amp = 1.0f - (float)sin(0.5f * (3.1415927f * t));
             scale = field->mCamera.mCamera.mDist / 3.0f;
             if (((unsigned int)args->m10 & 0x20) != 0x20) {
@@ -5989,9 +5967,7 @@ void GameEventScript::fn_803A956C(ScriptResult_unk& result, const ScriptCmd_unk*
                 shake.mTarget.y = 0.7f * amp;
                 shake.mTarget.z = 0.0f;
             }
-            field->mCamera.m93C = shake.mPos;
-            field->mCamera.m948 = shake.mTarget;
-            field->mCamera.m954 = shake.mFovy;
+            field->mCamera.mOffset = shake;
             if (++mBC < mC0) {
                 break;
             }
@@ -6001,13 +5977,13 @@ void GameEventScript::fn_803A956C(ScriptResult_unk& result, const ScriptCmd_unk*
     case 2: {
         GameTask* field = lbl_8087F430;
         if (field != 0) {
-            field->mCamera.m93C.x = 0.0f;
-            field->mCamera.m93C.y = 0.0f;
-            field->mCamera.m93C.z = 0.0f;
-            field->mCamera.m948.x = 0.0f;
-            field->mCamera.m948.y = 0.0f;
-            field->mCamera.m948.z = 0.0f;
-            field->mCamera.m954 = 0.0f;
+            field->mCamera.mOffset.mPos.x = 0.0f;
+            field->mCamera.mOffset.mPos.y = 0.0f;
+            field->mCamera.mOffset.mPos.z = 0.0f;
+            field->mCamera.mOffset.mTarget.x = 0.0f;
+            field->mCamera.mOffset.mTarget.y = 0.0f;
+            field->mCamera.mOffset.mTarget.z = 0.0f;
+            field->mCamera.mOffset.mFovy = 0.0f;
             field->mCamera.mShake.mFrame %= 2;
             field->mCamera.mShake.mLength = 30;
             field->mCamera.mShake.mWidth = 0.1f;
@@ -6736,10 +6712,10 @@ int GameEventScript::fn_803AC3D8(CharaTask* chara, atn::Vector3* line, int wait,
 
 extern "C" int fn_80051B70(const atn::ColliCapsuleShape_unk* capsule, const atn::ColliSphereShape_unk* sphere);
 
-// NONMATCHING: 93.4% - temporaries of the segment (the original frame is 0x10 bytes smaller and keeps a
+// NONMATCHING: 95.39% - temporaries of the segment (the original frame is 0x10 bytes smaller and keeps a
 // second copy of the camera position at 0x3C) and registers of the loop
 // inferred: the camera looks (80 units ahead) at an event sphere whose picked event is of kind 7 with the
-// flag 8
+// flag 8; the event is looked up in the sphere of the group (scene->mEC[group]), as the other sphere loops
 int GameEventScript::fn_803AC708(CharaTask* chara) {
     atn::Camera& camera = atn::RenderManager::instance_->mCamera;
     atn::Vector3 pos = camera.mPos;
@@ -6758,7 +6734,7 @@ int GameEventScript::fn_803AC708(CharaTask* chara) {
         }
         int script = m10C[group].m00;
         if (script >= 0) {
-            const ScriptEventConds_unk* e = (const ScriptEventConds_unk*)FindEvent_unk(sphere.m18[script]);
+            const ScriptEventConds_unk* e = (const ScriptEventConds_unk*)FindEvent_unk(scene->mEC[group].m18[script]);
             if (e != 0 && e->m0C == 7 && (e->mB8 & 8) == 8) {
                 atn::ColliSphereShape_unk bounds(sphere.mPos, sphere.m14);
                 if (fn_80051B70(&capsule, &bounds)) {

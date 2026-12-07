@@ -250,7 +250,7 @@ void MotionCommand_unk::fn_8012111C() {
     }
 }
 
-// NONMATCHING: 94.7% - the order of the stack slots of the vector temporaries,
+// NONMATCHING: 95.0% - the order of the stack slots of the vector temporaries,
 // the scheduling of the arguments of fn_8023A680/fn_8023A8B4, fabs into a temporary and a few
 // register choices
 int MotionCommand_unk::fn_8012133C(atn::MotionCommandData* data, int* found) {
@@ -372,7 +372,8 @@ int MotionCommand_unk::fn_8012133C(atn::MotionCommandData* data, int* found) {
                 PSMTXMultVec(mtx, &ofs, &ofs);
                 atn::Vector3 pos = mChara->mPos + ofs;
                 atn::Vector3 rot = mChara->mRot;
-                lbl_8087F3C0->fn_8023A8B4(&data->mEfps[entry.mIndex], 0, 0, pos, rot, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, entry.mScale);
+                atn::EffectManager* effects = lbl_8087F3C0;
+                effects->fn_8023A8B4(&data->mEfps[entry.mIndex], 0, 0, pos, rot, Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, entry.mScale);
             }
             if ((entry.mFlags & 1) == 1) {
                 lbl_8087F3C0->mSystem.m78 = 0;

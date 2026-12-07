@@ -73,6 +73,17 @@ struct GameCameraModeParam_unk {
     GameCameraParam_unk mParam;
 };
 
+// inferred: offsets added to the render camera (fn_803928C0): written as a whole by the shake commands of the
+// event scripts (GameEventScript fn_803A914C/fn_803A956C) and by Event::Actor fn_8000FAE8, which copy one
+// 0x1C-byte value; names invented
+struct GameCameraOffset_unk {
+    GameCameraOffset_unk(); // inferred: zero offsets (inline, defined in the units that use it: the literals of a
+                            // body in this header would renumber the @N of every unit)
+    atn::Vector3 mPos;    // 0x0: offset of the position
+    atn::Vector3 mTarget; // 0xC: offset of the target
+    float mFovy;          // 0x18: offset of the fovy
+};
+
 // inferred: shake of the camera (GameCamera::mShake: frame, length, width and height; names invented)
 struct CameraShake_unk {
     CameraShake_unk(); // inferred: clears the shake (inline, defined in game/GameCamera_unk.cpp)
@@ -168,7 +179,7 @@ public:
     void fn_803920C8();
     void fn_80392510();
     void fn_80392FE8();
-    void fn_803928C0(); // inferred: adds the offsets m93C/m948/m954 to the render camera
+    void fn_803928C0(); // inferred: adds the offsets mOffset to the render camera
     // inferred: end of the update: copies the camera to m1F4, applies the selected corrections and gives
     // m1F4 to the render manager
     void fn_80392964(int a, int b, int c, int d);
@@ -281,9 +292,7 @@ public:
     float m8FC;            // 0x8FC: inferred: scale of the ambient animation (MapId_unk::m64)
     CameraShake_unk mShake; // 0x900: inferred: set from the event scripts (fn_803A450C keeps the parity of the frame)
     GameCameraTarget_unk mTarget; // 0x910: inferred: target the camera blends to (fn_80392510)
-    atn::Vector3 m93C; // inferred: offset of the position of the render camera (fn_803928C0)
-    atn::Vector3 m948; // inferred: offset of the target
-    float m954;        // inferred: offset of the fovy
+    GameCameraOffset_unk mOffset; // 0x93C: inferred: offsets of the render camera (fn_803928C0)
     float m958;
     float m95C;
     atn::Vector3 m960; // inferred: eye offset of the control 75 of state 6 (fn_8037F9AC)

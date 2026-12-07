@@ -298,8 +298,8 @@ extern "C" int fn_800DC1DC(const wchar_t* s); // inferred: wide string to int
 extern "C" int fn_80209184(const wchar_t* id); // inferred: character id
 extern "C" int fn_8021F3E8(const char* name);
 
-// NONMATCHING: 93.32% - order of the copies of the two bit field words in the inlined push_back, register
-// allocation, the font loaded before the name, and the "" of new[] (the original has it after "RAID")
+// NONMATCHING: 95.5% - order of the copies of the two bit field words in the inlined push_back, register
+// allocation, and the "" of new[] (the original has it after "RAID")
 // inferred: reads the message table of the lobby (message_table_xx.u16: an empty first field, the
 // sound name, the category (1-21), the text, 20 list flags, a value and the speaker)
 extern "C" void fn_80506D94(MpTextTable_unk* table, const wchar_t* data, unsigned long size) {
@@ -317,15 +317,16 @@ extern "C" void fn_80506D94(MpTextTable_unk* table, const wchar_t* data, unsigne
         total += wcslen(csv.fn_8005B9CC()) + 1;
     }
     table->mText = new ((MemoryTag)1, "", "", 0) wchar_t[total];
-    unsigned long pos = 0;
     csv.SetData(data, size / 2);
+    unsigned long pos = 0;
     while (csv.fn_8005BBF8()) {
         if (*csv.fn_8005B9CC() != 0) {
             continue;
         }
         MpTextEntry_unk e;
         char name[0x100];
-        lbl_8087EEC8->fn_8006F420(name, csv.fn_8005B9CC(), 0x100);
+        atn::Font_unk* font = lbl_8087EEC8;
+        font->fn_8006F420(name, csv.fn_8005B9CC(), 0x100);
         e.mVoice = lbl_8087EE90->fn_80049B74(name);
         int category = fn_800DC1DC(csv.fn_8005B9CC());
         e.mCategory = category - 1;

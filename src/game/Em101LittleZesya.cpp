@@ -643,7 +643,7 @@ void Em101LittleZesya::fn_8025E9E4() {
 }
 
 // inferred: fires one homing light sword at each player, spread in a circle around the spine
-// NONMATCHING: 94.30% - the original stores the 0x43300000 words of the two int->float conversions in the
+// NONMATCHING: 95.03% - the original stores the 0x43300000 words of the two int->float conversions in the
 // prologue and keeps one more FPR for the constants (f16-f31 against our f17-f31 plus a GPR), so the saved
 // registers shift by one (r20 against r19) and the stack slots differ; the 0.5f of vf40 sits before
 // these constants in the original pool (11 variants)
@@ -681,8 +681,8 @@ void Em101LittleZesya::fn_8025EAE4() {
             param.mDelay = 10.0f;
             param.mAccel = 0.3f;
             param.mMaxSpeed = 2.5f;
-            param.mTurn = 0.5235988f;
             param.mTime = (float)m1524->m5C;
+            param.mTurn = 0.5235988f;
             lbl_8087F048->fn_800F8574(this, m1524, &pos, &dir, &param, 0x24, 30, 0.0f, 1.0f);
             i++;
         }

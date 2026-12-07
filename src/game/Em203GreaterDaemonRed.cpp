@@ -1670,14 +1670,15 @@ struct RedHoming_unk : public HomingParam_unk {
 };
 
 // inferred: fires the homing lasers at every free party member, from the spine
-// NONMATCHING: 86.02% - homing lasers; register allocation and stack slots
+// NONMATCHING: 92.0% - homing lasers; register allocation and stack slots
 void Em203GreaterDaemonRed::fn_8029BE7C() {
     if (m14D4 == 0) {
         return;
     }
     int i = 0;
     for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
-        atn::Vector3 pos = GetNodePos_unk(mMotion.GetNodeMtx_unk("spine"));
+        atn::Model* model = &mMotion;
+        atn::Vector3 pos = GetNodePos_unk(model->GetNodeMtx_unk("spine"));
         atn::Vector3 offset(0.0f, 0.0f, 30.0f);
         PSMTXMultVec(fn_800109E0(mRot).m, &offset, &offset);
         atn::Matrix3x4 m(mMotion.GetNodeMtx_unk("spine"));
@@ -1689,8 +1690,8 @@ void Em203GreaterDaemonRed::fn_8029BE7C() {
         atn::Vector3 dir(0.0f, 0.0f, 10.0f);
         Mtx ry;
         PSMTXRotRad(ry, 'y', 1.5707964f);
-        PSMTXMultVec(ry, &dir, &dir);
         float step = 360.0f / (float)lbl_8087F8A0->mCount;
+        PSMTXMultVec(ry, &dir, &dir);
         Mtx rz;
         PSMTXRotRad(rz, 'z', 0.017453292f * (step * (float)i));
         PSMTXMultVec(rz, &dir, &dir);

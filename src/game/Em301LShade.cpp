@@ -1139,7 +1139,7 @@ void Em301LShade::fn_802D4378() {
 // inferred: state 9 (absorbs the party): binds the targets of m15AC at frame 10, pulls them to the head
 // (frames 21-90) and deals the damage (the rate goes down with each absorption, "absorb_subtract_rate",
 // down to "absorb_min_rate"), pushes them away and back to state 0
-// NONMATCHING: 92.2% - registers and stack slots: the original keeps the model of the node lookups in a
+// NONMATCHING: 95.3% - registers and stack slots: the original keeps the model of the node lookups in a
 // saved register (r20-r31 against r23-r31) and orders the loads of the pull loop differently
 void Em301LShade::fn_802D4628() {
     if (m14E8 == 10) {
@@ -1166,7 +1166,8 @@ void Em301LShade::fn_802D4628() {
             atn::Vector3 from = e->m10 * a;
             atn::Vector3 to = m1570 * b;
             e->m04 = to + from;
-            m15AC[i].m04.y = m1570.y * t + c * m15AC[i].m10.y;
+            float startY = m15AC[i].m10.y;
+            m15AC[i].m04.y = m1570.y * t + c * startY;
         }
     }
     if (m14E8 > 100) {

@@ -1053,7 +1053,7 @@ static inline bool IsSinglePage_unk(CampSaveLoad* menu) {
     return menu->mMode == 1 && menu->m134 == 2;
 }
 
-// NONMATCHING: 93.3% - the pad tests now match (IsRepeated2_unk); left: the scheduling of mMode/m134 in the
+// NONMATCHING: 96.6% - the pad tests now match (IsRepeated2_unk); left: the scheduling of mMode/m134 in the
 // page blocks and the ternary of the previous page
 // inferred: moves the cursor on the slot grid: two columns (m130), four rows (m12C) per page (m134); the load
 // menu has a third page with one row
@@ -1073,8 +1073,8 @@ void CampSaveLoad::fn_8011B570() {
         m12C++;
         bool single = mode == 1 && m134 == 2;
         if ((single ? 1 : 4) <= m12C) {
-            m12C = 0;
             m134 = (m134 + 1) % ((mode == 1) + 2);
+            m12C = 0;
         }
         fn_80117228(3);
     } else if (IsRepeated2_unk(2, 0x17)) {
@@ -1084,7 +1084,7 @@ void CampSaveLoad::fn_8011B570() {
         }
         fn_80117228(3);
     }
-    if (IsSinglePage_unk(this)) {
+    if (mMode == 1 && m134 == 2) {
         m12C = 0;
         m130 = 0;
     }

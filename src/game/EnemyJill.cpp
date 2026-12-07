@@ -815,18 +815,7 @@ inline void SetCameraMode_unk(GameCameraModeParam_unk& camera, int mode, const G
         camera.mWeight = 1.0f;
     }
 }
-// inferred: the camera looks at `pos` (GameCamera::mTarget at GameTask + 0x97C; name invented)
-inline void SetLook_unk(GameCameraTarget_unk& t, const atn::Vector3& pos, bool flag) {
-    t.m01 = t.m00;
-    t.m00 = 1;
-    t.mPos = pos;
-    t.m24 = 0.0f;
-    t.m04 = flag ? 1 : 0;
-}
-
-// NONMATCHING: 90.8% - the original addresses the camera mode (0x4D8) and the look point (0x97C) through base
-// registers (addi/lbzu) and loads the default parameters before storing the followed character (6 variants:
-// local pointers, helper, order of the parameter stores)
+// NONMATCHING: 97.5% - registers of the camera mode and target stores
 void EnemyJill::fn_80330D74() {
     GameTask* field = lbl_8087F430;
     switch (m55C) {
@@ -838,16 +827,16 @@ void EnemyJill::fn_80330D74() {
             atn::Vector3 pos(mPos);
             pos.y += 15.0f;
             if (m14CC == 0) {
-                field->mCamera.m834 = this;
                 GameCameraParam_unk param = field->mCamera.m51C;
+                field->mCamera.m834 = this;
                 param.m08 = -0.43633232f;
                 param.m04 = 0.7853982f;
                 param.m00 = 15.0f;
                 param.m10 = 8.0f;
                 SetCameraMode_unk(field->mCamera.m46C, 4, param);
-                atn::Vector3 look(mPos);
+                atn::Vector3 look = mPos;
                 look.y += 25.0f;
-                SetLook_unk(field->mCamera.mTarget, look, false);
+                field->mCamera.fn_8026610C(look, 0.0f, 0);
                 m14CC = 1;
             } else {
                 field->mCamera.m834 = this;

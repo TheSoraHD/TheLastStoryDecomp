@@ -1,0 +1,141 @@
+diff --git a/src/gmk/DropItem.cpp b/src/gmk/DropItem.cpp
+index 0cf1fb2..08c6535 100644
+--- a/src/gmk/DropItem.cpp
++++ b/src/gmk/DropItem.cpp
+@@ -380,13 +380,39 @@ void DropItem::vf10() {
+ }
+ 
+ // inferred: draws the prompt with the item name
+-// NONMATCHING: 84.49% - the original also builds a dead local with the field camera value and tests
+-// the colour components against 0 and 1 without using the result (44 instructions, source unknown)
+-void DropItem::vf14() {
+-    if (vf60() == 0 || mData == 0) {
+-        return;
++// NONMATCHING: 97.17% - three dead stores of the original (0.0f twice and the camera rotation y of the
++// field) are missing
++// inferred: the original converts the effect colour to 0-255 (ColorToU8_unk, as atn::Color::ToU32) and does
++// not use the result: only the comparisons are left in the code
++// inferred: the layouts of the prompt are set through helpers that take the value once (the original keeps
++// screen.x/screen.y and the pane names in registers across the loops); names invented
++static inline void SetLayoutValue1_unk(atn::FixedArray_unk<DropLayout_unk*, 2>& layouts, const char* name, int index,
++                                       float value) {
++    for (DropLayout_unk** it = &layouts.mData[0]; it != &layouts.mData[layouts.mSize]; it++) {
++        if (*it != 0) {
++            (*it)->SetValue1_unk(name, index, value);
++        }
++    }
++}
++static inline void SetLayoutValue3_unk(atn::FixedArray_unk<DropLayout_unk*, 2>& layouts, const char* name, int index,
++                                       float value) {
++    for (DropLayout_unk** it = &layouts.mData[0]; it != &layouts.mData[layouts.mSize]; it++) {
++        if (*it != 0) {
++            (*it)->SetValue3_unk(name, index, value);
++        }
++    }
++}
++static inline void SetLayoutText_unk(atn::FixedArray_unk<DropLayout_unk*, 2>& layouts, const char* name,
++                                     const wchar_t* text) {
++    for (DropLayout_unk** it = &layouts.mData[0]; it != &layouts.mData[layouts.mSize]; it++) {
++        if (*it != 0) {
++            (*it)->SetText_unk(name, text);
++        }
+     }
+-    if (lbl_8087F430 == 0) {
++}
++
++void DropItem::vf14() {
++    if (vf60() == 0 || mData == 0 || lbl_8087F430 == 0) {
+         return;
+     }
+     if (GimmickManager::instance_ != 0 && GimmickManager::instance_->IsFlag_unk(1) && mSlot.mFlag26) {
+@@ -428,67 +454,41 @@ void DropItem::vf14() {
+                    m6C.z - field->mCamera.mCamera.mPos.z);
+     PSVECMag(&d);
+     atn::Vector3 pos(m6C.x + m184.x, m6C.y + m184.y, m6C.z + m184.z);
++    unsigned int r = atn::ColorToU8_unk(mColor.r);
++    unsigned int g = atn::ColorToU8_unk(mColor.g);
++    unsigned int b = atn::ColorToU8_unk(mColor.b);
++    unsigned int a = atn::ColorToU8_unk(mColor.a);
+     float scale = 1.0f;
+     wchar_t text[0x40];
+     if (mSlot.fn_8044E610() != 0) {
+-        fn_800DD3FC(text, L"?");
++        fn_800DD3FC(text, L"?\0");
+         scale *= 1.5f;
+     } else if (mSlot.IsBusy_unk()) {
+-        fn_800DD3FC(text, L"");
++        fn_800DD3FC(text, L"\0");
+     } else {
+         fn_80444CF8(text, mItem, mCount, m17C);
+     }
+     atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(pos);
+-    if (!(0.0f <= screen.z && screen.z <= 1.0f)) {
+-        return;
+-    }
+-    if (mSlot.fn_80450A78() != 0 &&
+-        ((mSlot.mFlag31 && (mSlot.IsState56_unk() || mSlot.fn_8044EEC0() != 0)) || !mSlot.mFlag31)) {
+-        mLayouts.mData[1]->mFlags &= ~4;
+-    } else {
+-        mLayouts.mData[0]->mFlags &= ~4;
+-    }
+-    for (DropLayout_unk** it = &mLayouts.mData[0]; it != &mLayouts.mData[mLayouts.mSize]; it++) {
+-        if (*it != 0) {
+-            (*it)->SetValue1_unk(sPosPane, 0, screen.x);
+-        }
+-    }
+-    for (DropLayout_unk** it = &mLayouts.mData[0]; it != &mLayouts.mData[mLayouts.mSize]; it++) {
+-        if (*it != 0) {
+-            (*it)->SetValue1_unk(sPosPane, 1, screen.y);
+-        }
+-    }
+-    for (DropLayout_unk** it = &mLayouts.mData[0]; it != &mLayouts.mData[mLayouts.mSize]; it++) {
+-        if (*it != 0) {
+-            (*it)->SetValue1_unk(sPosPane, 2, scale);
+-        }
+-    }
+-    for (DropLayout_unk** it = &mLayouts.mData[0]; it != &mLayouts.mData[mLayouts.mSize]; it++) {
+-        if (*it != 0) {
+-            (*it)->SetValue1_unk(sPosPane, 3, scale);
+-        }
+-    }
+-    for (unsigned int i = 0; i < 3; i++) {
+-        if (i == 0) {
+-            for (DropLayout_unk** it = &mLayouts.mData[0]; it != &mLayouts.mData[mLayouts.mSize]; it++) {
+-                if (*it != 0) {
+-                    (*it)->SetText_unk(sTextPanes[i], text);
+-                }
+-            }
++    if (0.0f <= screen.z && screen.z <= 1.0f) {
++        if (mSlot.fn_80450A78() != 0 &&
++            ((mSlot.mFlag31 && (mSlot.IsState56_unk() || mSlot.fn_8044EEC0() != 0)) || !mSlot.mFlag31)) {
++            mLayouts.mData[1]->mFlags &= ~4;
+         } else {
+-            for (DropLayout_unk** it = &mLayouts.mData[0]; it != &mLayouts.mData[mLayouts.mSize]; it++) {
+-                if (*it != 0) {
+-                    (*it)->SetText_unk(sTextPanes[i], L"");
+-                }
++            mLayouts.mData[0]->mFlags &= ~4;
++        }
++        SetLayoutValue1_unk(mLayouts, sPosPane, 0, screen.x);
++        SetLayoutValue1_unk(mLayouts, sPosPane, 1, screen.y);
++        SetLayoutValue1_unk(mLayouts, sPosPane, 2, scale);
++        SetLayoutValue1_unk(mLayouts, sPosPane, 3, scale);
++        for (unsigned int i = 0; i < 3; i++) {
++            if (i == 0) {
++                SetLayoutText_unk(mLayouts, sTextPanes[i], text);
++            } else {
++                SetLayoutText_unk(mLayouts, sTextPanes[i], L"");
+             }
+         }
+-    }
+-    for (unsigned int i = 0; i < 3; i++) {
+-        float alpha = 255.0f * mAlpha;
+-        for (DropLayout_unk** it = &mLayouts.mData[0]; it != &mLayouts.mData[mLayouts.mSize]; it++) {
+-            if (*it != 0) {
+-                (*it)->SetValue3_unk(sColorPanes[i], 0, alpha);
+-            }
++        for (unsigned int i = 0; i < 3; i++) {
++            SetLayoutValue3_unk(mLayouts, sColorPanes[i], 0, 255.0f * mAlpha);
+         }
+     }
+ }

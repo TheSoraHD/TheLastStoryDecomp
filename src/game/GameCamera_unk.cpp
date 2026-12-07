@@ -126,6 +126,8 @@ static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& 
 inline GameCameraTimer_unk::GameCameraTimer_unk() : mActive(0) {}
 inline GameCameraModeParam_unk::GameCameraModeParam_unk() : mMode(0) {}
 inline CameraShake_unk::CameraShake_unk() : mFrame(0), mLength(0), mWidth(0.0f), mHeight(0.0f) {}
+// inferred: zero offsets of the render camera (declared in game/GameCamera.h)
+inline GameCameraOffset_unk::GameCameraOffset_unk() : mPos(0.0f, 0.0f, 0.0f), mTarget(0.0f, 0.0f, 0.0f), mFovy(0.0f) {}
 
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device
 
@@ -137,7 +139,7 @@ GameCamera::GameCamera()
       m8A0(3.1415927f), m8A4(0.0f, 0.0f, 0.0f), m8B0(0.0f, 0.0f, 0.0f), m8BC(0.0f, 0.0f, 0.0f), m8C8(0.0f), m8CC(0),
       m8D0(-1), m8D4(0), m8D8(0.03f), m8DC(16.0f), m8E0(1), m8E4(0), m8E8(0), m8EC(0), m8F0(0), m8F4(0), m8F8(0.0f),
       m8FC(1.0f), mTarget(),
-      m93C(0.0f, 0.0f, 0.0f), m948(0.0f, 0.0f, 0.0f), m954(0.0f), m958(0.0f), m95C(1.0f), m96C(0.0f), m970(0.0f),
+      mOffset(), m958(0.0f), m95C(1.0f), m96C(0.0f), m970(0.0f),
       m974(0.0f), m984(0), m988(0.0f), m9EC(0.25f), m9F0(10), m9F4(1), mA04(0.6981317f), mA08(15), mA0C(0.0f),
       mA10(0.0f), mA14(0.0f), mA18(0.0f), mA1C(0.0f), mC14(-1.0f), mC1C(0.0f), mC20(0), mC84(0), mCA0(0.0f, 0.0f),
       mCA8(1.0f) {
@@ -1530,9 +1532,7 @@ extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 // the pitch is limited to 70 degrees, the eye is kept out of the walls and of the head of the character, and the
 // held button 0x24 zooms (fovy down to 0.6 m5D0.m04) or, in control 29 of state 6, locks on the nearest enemy
 // (m860, blended in m864); with m858 or in state 5 it only blends the target from m84C to m840 (m838)
-// NONMATCHING: ~33% - over the inlining budget here (every Vector3 operator is called), while the original inlines
-// everything: the copies of Vector3 (__VecCopy) count as candidates here; inline helpers for the repeated
-// target and rotation code were not enough
+// NONMATCHING: 95.2% - registers and stack slots (the x of `up` is read into a local for the opposite vector)
 void GameCamera::fn_80384188(const CharaTask* chara) {
     if (++m808 < 0) {
         return;
@@ -1594,7 +1594,8 @@ void GameCamera::fn_80384188(const CharaTask* chara) {
     }
     y = GAMECAMERA_MIN_UNK(1.0f, GAMECAMERA_MAX_UNK(-1.0f, y));
     float rate = x * x + y * y;
-    atn::Vector3 down(-up.x, -up.y, -up.z);
+    float upX = up.x;
+    atn::Vector3 down(-upX, -up.y, -up.z);
     fn_80383F7C(&mA18, &target, &pos, &down, &m60C, zoom, x, rate);
     fn_80383F7C(&mA1C, &target, &pos, &side, &m60C, zoom, y, rate);
     if (chara->m55C == 6 && chara->m560 == 29 && lbl_8087F048 != 0 && lbl_8087F0A8->mInput.fn_801231D0(0x24)) {
@@ -4159,10 +4160,10 @@ void GameCamera::fn_80392510() {
 
 // inferred: const (the original loads every member before the first store)
 void GameCamera::fn_803928C0() {
-    m1F4.mPos = m1F4.mPos + m93C;
-    m1F4.mTarget = m1F4.mTarget + m948;
+    m1F4.mPos = m1F4.mPos + mOffset.mPos;
+    m1F4.mTarget = m1F4.mTarget + mOffset.mTarget;
     float fovy = m1F4.mFovy;
-    m1F4.mFovy = m954 + fovy;
+    m1F4.mFovy = mOffset.mFovy + fovy;
 }
 
 // inferred: the camera copy is the implicit operator= of atn::Camera (weak copy 0x80392A04, over the inlining

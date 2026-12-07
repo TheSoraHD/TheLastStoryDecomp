@@ -1498,7 +1498,7 @@ struct GameUITarget_unk {
     CharaTask* mChara;
 };
 
-// NONMATCHING: written from the asm; the original is over the inlining budget and calls every inline
+// NONMATCHING: 97.0% - written from the asm; the original is over the inlining budget and calls every inline
 // member out of line (the weak copies 0x803D2134-0x803D218C, 0x803D2A54/0x803D2A60 and
 // 0x803D6DE4-0x803D7840 come from here)
 void GameUI::fn_803D2A6C() {
@@ -1608,11 +1608,10 @@ void GameUI::fn_803D2A6C() {
         m870->FreezeTask();
     }
     if (m848[0] != 0) {
-        atn::D2A_Task* mark = static_cast<atn::D2A_Task*>(m848[0]);
-        if (mark->IsFrozen_unk()) {
-            mark->Rewind_unk();
+        if (static_cast<atn::D2A_Task*>(m848[0])->IsFrozen_unk()) {
+            static_cast<atn::D2A_Task*>(m848[0])->Rewind_unk();
         }
-        mark->FreezeTask();
+        m848[0]->FreezeTask();
         for (int i = 0; i < 4; i++) {
             static_cast<GameUIInst_unk*>(m848[i + 1])->Rewind_unk();
             m848[i + 1]->FreezeTask();
@@ -1717,7 +1716,8 @@ void GameUI::fn_803D2A6C() {
                         for (unsigned int j = 0; j < spheres->size(); j++) {
                             atn::Vector3 d = (*spheres)[j].m04.mCenter - pos;
                             float dy = 0.0f > atn::Abs_unk(d.y) - 60.0f ? 0.0f : atn::Abs_unk(d.y) - 60.0f;
-                            float dist = atn::Vector3(d.x, dy, d.z).Length_unk() - (*spheres)[j].m04.mRadius;
+                            float dist = atn::Vector3(d.x, dy, d.z).Length_unk();
+                            dist -= (*spheres)[j].m04.mRadius;
                             if (d.LengthSqXZ_unk() > 0.001f) {
                                 atn::Vector3 dir(d.x, 0.0f, d.z);
                                 dir.Normalize_unk();
@@ -1839,13 +1839,12 @@ void GameUI::fn_803D2A6C() {
                     pos.y += 2.0f;
                     atn::Vector3 screen = fn_8008B964()->GetScreenPosition(pos);
                     if (screen.z >= 0.0f && screen.z <= 1.0f) {
-                        atn::D2A_Task* mark = static_cast<atn::D2A_Task*>(m848[0]);
-                        mark->MeltTask();
-                        if (mark->IsEnd_unk()) {
-                            mark->SetFrame_unk(5.0f);
+                        static_cast<atn::D2A_Task*>(m848[0])->MeltTask();
+                        if (static_cast<atn::D2A_Task*>(m848[0])->IsEnd_unk()) {
+                            static_cast<atn::D2A_Task*>(m848[0])->SetFrame_unk(5.0f);
                         }
-                        mark->SetLayoutValue_unk("base_point", 0, screen.x);
-                        mark->SetLayoutValue_unk("base_point", 1, screen.y);
+                        static_cast<atn::D2A_Task*>(m848[0])->SetLayoutValue_unk("base_point", 0, screen.x);
+                        static_cast<atn::D2A_Task*>(m848[0])->SetLayoutValue_unk("base_point", 1, screen.y);
                     }
                 }
                 // inferred: markers over the other characters near the leader
@@ -1860,10 +1859,9 @@ void GameUI::fn_803D2A6C() {
                             pos.y += 2.0f;
                             atn::Vector3 screen = fn_8008B964()->GetScreenPosition(pos);
                             if (screen.z >= 0.0f && screen.z <= 1.0f) {
-                                GameUIInst_unk* mark = static_cast<GameUIInst_unk*>(m848[i + 1]);
-                                mark->MeltTask();
-                                mark->SetValue1_unk("base_point", 0, screen.x);
-                                mark->SetValue1_unk("base_point", 1, screen.y);
+                                static_cast<GameUIInst_unk*>(m848[i + 1])->MeltTask();
+                                static_cast<GameUIInst_unk*>(m848[i + 1])->SetValue1_unk("base_point", 0, screen.x);
+                                static_cast<GameUIInst_unk*>(m848[i + 1])->SetValue1_unk("base_point", 1, screen.y);
                             }
                         }
                     }
@@ -1897,21 +1895,19 @@ void GameUI::fn_803D2A6C() {
                         }
                     }
                     if (bestIndex >= 0) {
-                        atn::D2A_Task* mark = static_cast<atn::D2A_Task*>(m874[0]);
-                        mark->MeltTask();
+                        static_cast<atn::D2A_Task*>(m874[0])->MeltTask();
                         atn::Vector3 screen = fn_8008B964()->GetScreenPosition(targets[bestIndex].mPos);
-                        mark->SetLayoutValue_unk("base_point", 0, screen.x);
-                        mark->SetLayoutValue_unk("base_point", 1, screen.y);
+                        static_cast<atn::D2A_Task*>(m874[0])->SetLayoutValue_unk("base_point", 0, screen.x);
+                        static_cast<atn::D2A_Task*>(m874[0])->SetLayoutValue_unk("base_point", 1, screen.y);
                         aim->SetTarget_unk(targets[bestIndex].mChara);
                     }
                     int count = 0;
                     for (unsigned int i = 0; i < targets.size(); i++) {
                         if (bestIndex != i) {
-                            GameUIInst_unk* mark = static_cast<GameUIInst_unk*>(m874[count + 1]);
-                            mark->MeltTask();
+                            static_cast<GameUIInst_unk*>(m874[count + 1])->MeltTask();
                             atn::Vector3 screen = fn_8008B964()->GetScreenPosition(targets[i].mPos);
-                            mark->SetValue1_unk("base_point", 0, screen.x);
-                            mark->SetValue1_unk("base_point", 1, screen.y);
+                            static_cast<GameUIInst_unk*>(m874[count + 1])->SetValue1_unk("base_point", 0, screen.x);
+                            static_cast<GameUIInst_unk*>(m874[count + 1])->SetValue1_unk("base_point", 1, screen.y);
                             count++;
                         }
                         if (count >= 4) {
@@ -2041,7 +2037,7 @@ void GameUI::fn_803D2A6C() {
                                     float end = inst->GetEndFrame();
                                     if (c->GetFB8_unk() <= 0.0f && frame < end) {
                                         inst->SetEnd_unk();
-                                    } else if (frame >= 44.0f) {
+                                    } else if (!(frame < 44.0f)) {
                                         inst->SetFrame_unk(75.0f - (float)sec);
                                     }
                                 }
@@ -2128,8 +2124,8 @@ void GameUI::fn_803D2A6C() {
                 fn_8013A194()->fn_8010D320(atn::Vector3(m8D0[0].mPos));
             }
             for (unsigned int i = 0; i < m8D0.size(); i++) {
-                if (m8D0[i].mScreen.x >= -200.0f && 1000.0f >= m8D0[i].mScreen.x && m8D0[i].mScreen.y >= -200.0f &&
-                    1000.0f >= m8D0[i].mScreen.y && m8D0[i].mScreen.z >= 0.0f && 1.0f >= m8D0[i].mScreen.z) {
+                if (!(m8D0[i].mScreen.x < -200.0f || 1000.0f < m8D0[i].mScreen.x || m8D0[i].mScreen.y < -200.0f ||
+                      1000.0f < m8D0[i].mScreen.y || m8D0[i].mScreen.z < 0.0f || 1.0f < m8D0[i].mScreen.z)) {
                     m8A0[i]->MeltTask();
                     m8A0[i]->SetValue1_unk("base_point", 0, m8D0[i].mScreen.x);
                     m8A0[i]->SetValue1_unk("base_point", 1, m8D0[i].mScreen.y);
@@ -2452,8 +2448,8 @@ void GameUI::fn_803D2A6C() {
             mD90.m00 = 0;
         }
 
+        // inferred: the damage numbers are not hidden in the states 9 and 10 (unlike the description above)
         if (eventShown || fn_80121F00()->GetState_unk() == 0 || fn_80121F00()->GetState_unk() == 7 ||
-            fn_80121F00()->GetState_unk() == 9 || fn_80121F00()->GetState_unk() == 10 ||
             fn_80121F00()->GetState_unk() == 14) {
             // inferred: damage numbers
             if (m3EC != 0) {
@@ -2558,30 +2554,29 @@ void GameUI::fn_803D2A6C() {
                         atn::Vector3 tmp2 = fn_8008B964()->GetScreenPosition(head);
                         screen = tmp2;
                         if (0.0f < screen.z && screen.z < 1.0f) {
-                            GameUIInst_unk* gauge = m574[i];
-                            gauge->MeltTask();
-                            gauge->SetValue1_unk("base_point", 0, screen.x);
-                            gauge->SetValue1_unk("base_point", 1, screen.y);
-                            gauge->SetValue0_unk("leaderOn", 0.0f);
-                            gauge->SetValue0_unk("hpRate", c->GetStatus_unk()->m244 / (float)c->GetStatus_unk()->mParamB.m84);
+                            m574[i]->MeltTask();
+                            m574[i]->SetValue1_unk("base_point", 0, screen.x);
+                            m574[i]->SetValue1_unk("base_point", 1, screen.y);
+                            m574[i]->SetValue0_unk("leaderOn", 0.0f);
+                            m574[i]->SetValue0_unk("hpRate", c->GetStatus_unk()->m244 / (float)c->GetStatus_unk()->mParamB.m84);
                             if (c->IsPlayer() || c->fn_80140518()) {
-                                gauge->SetValue0_unk("hpColR", 130.0f);
-                                gauge->SetValue0_unk("hpColG", 208.0f);
-                                gauge->SetValue0_unk("hpColB", 80.0f);
+                                m574[i]->SetValue0_unk("hpColR", 130.0f);
+                                m574[i]->SetValue0_unk("hpColG", 208.0f);
+                                m574[i]->SetValue0_unk("hpColB", 80.0f);
                             } else {
-                                gauge->SetValue0_unk("hpColR", 200.0f);
-                                gauge->SetValue0_unk("hpColG", 50.0f);
-                                gauge->SetValue0_unk("hpColB", 50.0f);
+                                m574[i]->SetValue0_unk("hpColR", 200.0f);
+                                m574[i]->SetValue0_unk("hpColG", 50.0f);
+                                m574[i]->SetValue0_unk("hpColB", 50.0f);
                                 if (c->GetHitFlag7_unk()) {
-                                    gauge->SetValue0_unk("leaderOn", 1.0f);
+                                    m574[i]->SetValue0_unk("leaderOn", 1.0f);
                                 }
                             }
                             unsigned int heal = c->fn_801799BC();
                             if ((heal & 1) == 1 || (heal & 4) == 4) {
-                                gauge->SetValue0_unk("heal", 1.0f);
+                                m574[i]->SetValue0_unk("heal", 1.0f);
                             } else {
-                                gauge->Rewind_unk();
-                                gauge->SetValue0_unk("heal", 0.0f);
+                                m574[i]->Rewind_unk();
+                                m574[i]->SetValue0_unk("heal", 0.0f);
                             }
                             if (c->GetHitFlag7_unk()) {
                                 m594[i]->MeltTask();

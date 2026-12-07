@@ -28,15 +28,6 @@ extern "C" void* memset(void* dst, int c, unsigned long n);
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-// inferred: point the camera looks at (lbl_8087F430 + 0x97C, as KrakenLook_unk in game/Em302Kraken.cpp)
-// inferred: the camera looks at `pos` (GameCamera::mTarget at GameTask + 0x97C; name invented)
-inline void SetLook_unk(GameCameraTarget_unk& t, const atn::Vector3& pos, bool flag) {
-    t.m01 = t.m00;
-    t.m00 = 1;
-    t.mPos = pos;
-    t.m24 = 0.0f;
-    t.m04 = flag ? 1 : 0;
-}
 // inferred: changes the camera mode of the field (name invented; GameCamera::m46C)
 inline void SetCamera_unk(GameCameraModeParam_unk& m, int mode, const GameCameraParam_unk& param) {
     if (m.mMode != mode) {
@@ -661,7 +652,7 @@ inline bool EnemyQuarkFirst::TurnToCheck_unk(float rate) {
 
 // inferred: update of the states: movement (states 7, 10, 11), end of the motions, the final scene
 // (state 2) and, out of control mode 2, the counter attack (state 1) and the camera of state 8
-// NONMATCHING: 94.3% - register and stack allocation; the original keeps the dead 57.3 * angle test
+// NONMATCHING: 95.6% - register and stack allocation; the original keeps the dead 57.3 * angle test
 // of the turn of state 2 (TurnToCheck_unk) and allocates the counter-attack control before its
 // direction
 void EnemyQuarkFirst::vf108() {
@@ -866,7 +857,7 @@ void EnemyQuarkFirst::vf108() {
                     param.m38 = field->mCamera.m51C.m38;
                     field->mCamera.m834 = this;
                     SetCamera_unk(field->mCamera.m46C, 4, param);
-                    SetLook_unk(field->mCamera.mTarget, look, false);
+                    field->mCamera.fn_8026610C(look, 0.0f, 0);
                     m157C = 1;
                 } else {
                     field->mCamera.m834 = this;
@@ -937,7 +928,7 @@ void EnemyQuarkFirst::vf108() {
                     SetCamera_unk(field->mCamera.m46C, 4, param);
                     atn::Vector3 look = mPos;
                     look.y += 25.0f;
-                    SetLook_unk(field->mCamera.mTarget, look, false);
+                    field->mCamera.fn_8026610C(look, 0.0f, 0);
                     m157C = 1;
                     } else {
                         field->mCamera.m834 = this;

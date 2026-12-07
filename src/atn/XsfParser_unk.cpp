@@ -30,25 +30,33 @@ static inline void __SwapInPlace16_unk(unsigned short* p) {
     __sthbrx(*p, p, 0);
 }
 
-static inline float __SwapF_unk(float f) {
-    float r;
-    __stwbrx(*(unsigned int*)&f, &r, 0);
-    return r;
+// inferred: swapped copy of a float into *dst (MWCC turns the store of the expression into stwbrx)
+static inline void __SwapF_unk(float* dst, float f) {
+    unsigned int v = *(unsigned int*)&f;
+    *(unsigned int*)dst = (v << 24) | (v >> 24) | ((v >> 8) & 0xFF00) | ((v << 8) & 0xFF0000);
 }
 
 // inferred: keys of a chunk with the other byte order
-// NONMATCHING: 50.4% - the original swaps each float through a stack temporary whose address is
-// recomputed in the loop; here the temporaries' addresses are kept in saved registers.
+// NONMATCHING: 83.6% - registers (count/size/step/p/i one up from the original's r25-r31)
 extern "C" void fn_805BE8FC(void* self, unsigned int* chunk, XsfCurveSet_unk* curves, int channel) {
     unsigned int count = __Swap32_unk(chunk[0]);
     unsigned int size = __Swap32_unk(chunk[1]);
     float* p = (float*)(chunk + 2);
     for (unsigned int i = 0; i < count; i++) {
-        float time = __SwapF_unk(p[0]);
-        float value = __SwapF_unk(p[1]);
+        float time;
+        float value;
+        __SwapF_unk(&time, p[0]);
+        __SwapF_unk(&value, p[1]);
         if (size > 8) {
-            curves->fn_805BF4B4(channel, time, value, __SwapF_unk(p[2]), __SwapF_unk(p[3]), __SwapF_unk(p[4]),
-                                __SwapF_unk(p[5]));
+            float inX;
+            float inY;
+            float outX;
+            float outY;
+            __SwapF_unk(&inX, p[2]);
+            __SwapF_unk(&inY, p[3]);
+            __SwapF_unk(&outX, p[4]);
+            __SwapF_unk(&outY, p[5]);
+            curves->fn_805BF4B4(channel, time, value, inX, inY, outX, outY);
         } else {
             curves->fn_805BF590(channel, time, value);
         }

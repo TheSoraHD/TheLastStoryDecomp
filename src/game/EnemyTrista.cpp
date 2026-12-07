@@ -520,8 +520,7 @@ void EnemyTrista::fn_8035CF78() {
     }
 }
 
-// NONMATCHING: 60.9% - the original copies the default camera parameters through FPRs into
-// saved registers before the mode test (member-wise copy scheduled differently here)
+// NONMATCHING: 96.7% - registers of the copy of the camera parameters (copied before the target is set)
 void EnemyTrista::fn_8035D294() {
     GameTask* field = lbl_8087F430;
     switch (m55C) {
@@ -533,8 +532,8 @@ void EnemyTrista::fn_8035D294() {
             atn::Vector3 pos = mPos;
             pos.y += 15.0f;
             if (m14D8 == 0) {
-                field->mCamera.m834 = this;
                 GameCameraParam_unk param = field->mCamera.m51C;
+                field->mCamera.m834 = this;
                 param.m08 = -0.43633232f;
                 param.m04 = 0.7853982f;
                 param.m00 = 15.0f;

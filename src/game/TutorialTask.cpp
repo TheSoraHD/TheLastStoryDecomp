@@ -480,7 +480,7 @@ extern "C" int fn_8006AA20(const char* path); // inferred: the file exists
 
 // inferred: reads the pages of the csv (layout, camera, motion, movie: the name in lower case is looked up in
 // sMovies for the localized movies)
-// NONMATCHING: 90.4% - the fields of the lower-case name are kept in saved registers through the sMovies
+// NONMATCHING: 95.4% - the fields of the lower-case name are kept in saved registers through the sMovies
 // loop (the original reloads them)
 // inferred: std::transform(first, last, out, tolower) of the movie name (MSL tolower)
 inline void LowerCase_unk(const char* last, char* out, const char* first) {
@@ -529,8 +529,7 @@ void TutorialTask::fn_805BB654() {
                 page->mVideo = new ((MemoryTag)6, "", "", 0) atn::VideoTHP(path.c_str());
                 page->mMsg0 = atoi(csv.fn_8005B9CC());
                 page->mMsg1 = atoi(csv.fn_8005B9CC());
-                std::string ext("d2b");
-                fn_8006AD24(name, ext);
+                fn_8006AD24(name, std::string("d2b"));
                 std::string layout = "mv_" + name;
                 (page->mVideoLayout = fn_801F3FF8(this, layout.c_str(), 0))->fn_800D246C(1);
                 page->mVideoLayout->mRepeat = 0;

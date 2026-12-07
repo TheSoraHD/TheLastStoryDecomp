@@ -87,8 +87,8 @@ void LoadCore::vf10(char* out) {
     sprintf(out, sSizeFormat, m50);
 }
 
-// NONMATCHING: 95.0% - the original reloads m48[mid] for the second test of the search and computes
-// the index of the first insert without the begin pointer. Tried a reference to the cache.
+// NONMATCHING: 97.6% - registers of lo/hash and the index of the first insert (computed without the begin
+// pointer). The search is an if/else: MWCC repeats the test (and the load of m48[mid]) after `lo = mid + 1`.
 void Loader::fn_8046F5CC(LoadCore* core) {
     if (m48.size() == 0) {
         m48.push_back(core);
@@ -101,8 +101,7 @@ void Loader::fn_8046F5CC(LoadCore* core) {
         int mid = (lo + hi) / 2;
         if (hash > m48[mid]->m48) {
             lo = mid + 1;
-        }
-        if (hash <= m48[mid]->m48) {
+        } else {
             hi = mid - 1;
         }
     }

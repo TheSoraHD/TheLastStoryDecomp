@@ -217,8 +217,8 @@ int GimmickCommonB0_unk::fn_803F06B0() {
 }
 
 // inferred: fires the commands of the current motion of the gimmick model
-// NONMATCHING: 94.80% - stack slots of the int->float temporaries and of the vectors/colour of the
-// effect calls, saved registers of motion/model/loop
+// NONMATCHING: 95.53% - order of the loads of mEff and of the effect manager, stack slots of the int->float
+// temporaries and of the vectors/colour of the effect calls, saved registers of motion/model/loop
 void GimmickCommonB0_unk::fn_803F0764(GimmickCommon* gimmick) {
     if (gimmick == 0 || gimmick->vf38() == 0) {
         return;
@@ -321,7 +321,7 @@ void GimmickCommonB0_unk::fn_803F0764(GimmickCommon* gimmick) {
                 }
                 atn::Vector3 camera = lbl_8087F8A0->mHead->mPos;
                 int frames = cmd->mOffset.z;
-                atn::Vector3 d(pos.x - camera.x, pos.y - camera.y, pos.z - camera.z);
+                atn::Vector3 d = pos - camera;
                 float dist = PSVECMag(&d);
                 float power;
                 if (cmd->mScale > 0.0f) {

@@ -929,13 +929,14 @@ static inline float ImagoGlow_unk(const int& frame, float speed) {
     return 0.6f * MIN(1.0f, 0.5f * (float)sin(0.017453292f * (speed * frame)) + 0.5f) + 0.2f;
 }
 
-// NONMATCHING: 95% - the three channels: ours multiplies the first one and copies it (they start equal)
+// NONMATCHING: 97.0% - registers of the three channels (set from b: b = glow; g = b; r = b, so MWCC keeps
+// three registers and multiplies each one)
 // inferred: colours of the body parts: pulsing glow, faded in and out by the frame of the motion in the
 // modes 9, 10 and 12
 void LastCocoonImago::fn_8045CB24() {
-    float r = ImagoGlow_unk(m1978, 4.0f);
-    float g = r;
-    float b = r;
+    float b = ImagoGlow_unk(m1978, 4.0f);
+    float g = b;
+    float r = b;
     switch (m58C) {
     case 9:
         if (mMotion.mTracks[0].m08 < 20.0f) {
@@ -985,9 +986,9 @@ void LastCocoonImago::fn_8045CB24() {
         break;
     case 12:
         if (mMotion.mTracks[0].m08 > 140.0f) {
-            r = ImagoGlow_unk(m1978, 64.0f);
-            g = r;
-            b = r;
+            b = ImagoGlow_unk(m1978, 64.0f);
+            g = b;
+            r = b;
             float end = mMotion.fn_80097D7C(0) - 120.0f;
             if (mMotion.mTracks[0].m08 > end) {
                 float k = MAX(0.0f, 1.0f - (mMotion.mTracks[0].m08 - end) / 90.0f);
@@ -996,17 +997,17 @@ void LastCocoonImago::fn_8045CB24() {
                 b *= k;
             }
         } else {
-            r = ImagoGlow_unk(m1978, 16.0f);
-            g = r;
-            b = r;
+            b = ImagoGlow_unk(m1978, 16.0f);
+            g = b;
+            r = b;
         }
         break;
     case 7:
     case 8:
     case 14:
-        r = ImagoGlow_unk(m1978, 16.0f);
-        g = r;
-        b = r;
+        b = ImagoGlow_unk(m1978, 16.0f);
+        g = b;
+        r = b;
         break;
     }
     Color4f_unk one;

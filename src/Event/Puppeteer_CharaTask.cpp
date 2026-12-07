@@ -234,6 +234,9 @@ void Puppeteer<atn::Model>::vf10() {
 
 } // namespace Event
 
+// inferred: zero offsets of the render camera (declared in game/GameCamera.h)
+inline GameCameraOffset_unk::GameCameraOffset_unk() : mPos(0.0f, 0.0f, 0.0f), mTarget(0.0f, 0.0f, 0.0f), mFovy(0.0f) {}
+
 namespace Event {
 
 template <>
@@ -788,8 +791,8 @@ inline void SetBool_unk(bool& b, unsigned int on) {
 // (flags, control mode, motions, node edits, position, physics bones)
 // NONMATCHING: 92.9% - the original reloads m18 for each saved bit of a character (here it stays in a
 // register), saves r28-r31 one by one (one register more here), walks the physics bones from the address of
-// their count (atn::Model::m384/m388 as one array) and copies the camera offsets through one 0x1C-byte
-// temporary (GameCamera::m93C/m948/m954); "z" is placed elsewhere in the string pool
+// their count (atn::Model::m384/m388 as one array) and keeps the camera offset (GameCameraOffset_unk) lower in
+// the frame; "z" is placed elsewhere in the string pool
 void Actor::fn_8000FAE8() {
     if (m18_0) {
         switch (m20) {
@@ -869,9 +872,9 @@ void Actor::fn_8000FAE8() {
                 if (node != 0) {
                     chara->mF1C = (int)node;
                 }
-                lbl_8087F430->mCamera.m93C = atn::Vector3(0.0f, 10.0f, 0.0f);
-                lbl_8087F430->mCamera.m948 = atn::Vector3(0.0f, 0.0f, 0.0f);
-                lbl_8087F430->mCamera.m954 = 0.0f;
+                GameCameraOffset_unk offset;
+                offset.mPos.y = 10.0f;
+                lbl_8087F430->mCamera.mOffset = offset;
             }
             m144 = 1;
             m145 = 1;

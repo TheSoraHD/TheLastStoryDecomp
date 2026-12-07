@@ -162,7 +162,7 @@ void Chain::vf14() {
     }
 }
 
-// NONMATCHING: 90.6% - stack layout of the temporaries (16 bytes smaller frame) and the order of
+// NONMATCHING: 97.4% - stack layout of the temporaries (16 bytes smaller frame) and the order of
 // the node copies of the joints.
 void Chain::fn_8043C508() {
     m314 = m6C;
@@ -172,7 +172,8 @@ void Chain::fn_8043C508() {
     atn::Vector3 from = m6C;
     m33C = 1.0f;
     Translate_unk(mtx, atn::Vector3(0.0f, 0.0f, 10.0f));
-    atn::Vector3 to = mtx.GetTrans_unk();
+    atn::Vector3 to;
+    to = mtx.GetTrans_unk();
     atn::Vector3 d = to - from;
     atn::Vector3 dir = d;
     if (PSVECMag(&dir) > 0.00001f) {

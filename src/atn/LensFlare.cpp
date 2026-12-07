@@ -103,7 +103,7 @@ struct LensVertex_unk {
 };
 
 // inferred: clamps v to [min, max]
-inline float LensClamp_unk(float v, float min, float max) {
+inline float LensClamp_unk(const float& v, const float& min, const float& max) {
     return v < min ? min : (v > max ? max : v);
 }
 
@@ -149,8 +149,8 @@ void LensFlare::fn_80077534() {
     atn::RenderManager::instance_->AddRender(this, 0xC, 0.0f);
 }
 
-// NONMATCHING: 90.2% - register allocation of the negated light direction and of the clamps,
-// and the order of the loads of the projected box
+// NONMATCHING: 98.8% - register allocation of the negated light direction (the clamps take their
+// arguments by const&; the area is computed before the screen size is read)
 void LensFlare::vf10(RenderManager* arg) {
     RenderManager* camera = arg;
     camera->fn_800BDB40(0);
@@ -171,9 +171,9 @@ void LensFlare::vf10(RenderManager* arg) {
         if (visible != 0.0f) {
             atn::AABB_unk screen;
             screen.fn_8006FEBC(&box);
+            float area = (screen.mMin.x - screen.mMax.x) * (screen.mMin.y - screen.mMax.y);
             float width = lbl_8087EEE0->mWidth;
             float height = lbl_8087EEE0->mHeight;
-            float area = (screen.mMin.x - screen.mMax.x) * (screen.mMin.y - screen.mMax.y);
             screen.mMin.x = LensClamp_unk(screen.mMin.x, lbl_8087D740, width);
             screen.mMin.y = LensClamp_unk(screen.mMin.y, lbl_8087D744, height);
             screen.mMax.x = LensClamp_unk(screen.mMax.x, lbl_8087D748, width);
