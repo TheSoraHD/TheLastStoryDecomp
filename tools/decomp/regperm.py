@@ -302,6 +302,24 @@ def save_diff(text, sc, tag):
 
 random.seed(seed)
 t0 = time.time()
+# kinds weighted by their record in this run (bandit): kinds whose variants do not compile are tried less,
+# kinds that improved more often
+kstat = {}
+def kweight(k):
+    f, ok, imp = kstat.get(k, [0, 0, 0])
+    return (1.0 + ok + 8.0 * imp) / (1.0 + ok + f)
+def pick(ms):
+    byk = {}
+    for m in ms:
+        byk.setdefault(m[0].split()[0], []).append(m)
+    ks = list(byk)
+    w = [kweight(k) for k in ks]
+    r = random.random() * sum(w)
+    for k, x in zip(ks, w):
+        r -= x
+        if r <= 0:
+            return random.choice(byk[k])
+    return random.choice(byk[ks[-1]])
 perturb = opt("--perturb", 0, int)
 start_text = orig
 if perturb:
@@ -353,11 +371,19 @@ while time.time() - t0 < tlim:
         ms = mut_cache[h]
         if not ms:
             break
-        n, new = random.choice(ms)
+        n, new = pick(ms)
         names.append(n); text = "\n".join(new)
     if not names or text == cur_text:
         continue
     s = score(text)
+    for k in set(x.split()[0] for x in names):
+        st = kstat.setdefault(k, [0, 0, 0])
+        if s is None:
+            st[0] += 1
+        elif s < cur:
+            st[2] += 1
+        else:
+            st[1] += 1
     if s is None:
         nfail += 1
         continue
@@ -387,3 +413,4 @@ else:
 print("RESULT %s %s base=%d/%.4f best=%d/%.4f pasos=%d compil=%d cpm=%.1f fallos=%d iguales=%d peores=%d%s" % (
     unit, sym, base[0], -base[1], best[0], -best[1], steps, ncomp, ncomp * 60.0 / max(el, 1), nfail, neq, nworse,
     " CLOSED" if closed else ""), flush=True)
+print("KINDS " + " ".join("%s:%d/%d/%d" % (k, v[0], v[1], v[2]) for k, v in sorted(kstat.items(), key=lambda x: -x[1][2])))
