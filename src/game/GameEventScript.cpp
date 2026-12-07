@@ -5274,11 +5274,7 @@ void GameEventScript::fn_803A6F90(ScriptResult_unk& result, const ScriptCmd_unk*
 // inferred: the camera blends its target to `pos` with the fovy `fovy` (as fn_8026610C of
 // game/Em201ZanGurgFinal.cpp; name invented)
 static inline void SetCameraTarget_unk(GameCamera* camera, const atn::Vector3& pos, float fovy, int keep) {
-    camera->mTarget.m01 = camera->mTarget.m00;
-    camera->mTarget.m00 = 1;
-    camera->mTarget.mPos = pos;
-    camera->mTarget.m24 = fovy;
-    camera->mTarget.m04 = keep != 0 ? camera->mTarget.m08 : 0;
+    camera->fn_8026610C(pos, fovy, keep);
 }
 
 // inferred: arguments of the look command (names invented)
@@ -5289,8 +5285,8 @@ struct ScriptLookArgs_unk : public ScriptCmd_unk {
     int mKind;           // inferred: 0 attention point, 1 npc, 2 enemy, 3 player
 };
 
-// NONMATCHING: 88.7% - the original keeps `keep` as a 0/1 value (cntlzw) and stores the target through
-// a base at m910 (here a bit test and a base at m91C); registers
+// NONMATCHING: 94.7% - registers; the target goes through GameCamera::fn_8026610C (the inline 0x8026610C)
+// inside a local inline, as in the original (two levels)
 // inferred: the camera looks at (m14) 0 the attention point m08, 1-3 the npc/enemy/player m08 with the
 // fovy m10 (degrees); m0C bit 0 releases it, bit 1 keeps the blend time
 void GameEventScript::fn_803A7124(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
