@@ -52,6 +52,17 @@ Scripts nuevos: `tools/decomp/estructscan.py <lista> bl|esp|forma` (destinos `bl
 - TeamAI_unk SelectPoint_unk x3 (reserva, 95-99): `default: return -1;` dentro del switch ademas del `return -1;` final (dos `li r3, -1`). 96,59 -> 97,97. El pool de `.sdata2` de TeamAI_unk ya tenia 32767 y FLT_MAX en orden inverso al original; el re-emparejado deja fn_805B1E5C 97,44 -> 97,39 (solo la etiqueta de FLT_MAX).
 - Patron para buscar: `opscan.py` con `-1b -1li` (return repetido en el original).
 
+### GameEventScript fn_803AC708: error de logica (grupo de la escena)
+
+- El original lee el guion del grupo `scene->mEC[group].m18[script]`; el nuestro leia `sphere.m18[script]` (otro objeto). Hallado con `offscan.py` (desplazamiento de mas y de menos). 93,79 -> 95,39. Para el port.
+
+### PostFxBloom vf10, LayerShadow vf20, Model fn_80097E80, CampSaveLoad fn_8011B570
+
+- PostFxBloom vf10: referencia local `BloomParam_unk& bloom = lbl_8087EFA8->m054;` antes del bucle de brillo, y seno/coseno en locales `float` en el orden del original (`s`, `c`; luego `c2`, `s2`). 90,56 -> 95,67.
+- LayerShadow vf20: la matriz de profundidad de la camara de la luz pasa por una inline con todos los argumentos `const&` (`LightDepthMtx_unk`, dos niveles, tipo `refinl` de mutsweep). 93,95 -> 95,46.
+- Model fn_80097E80: `mLods[m50].m10.GetData_unk()` (accesor de SimpleArray) en vez de leer `mData`. 94,82 -> 95,39.
+- CampSaveLoad fn_8011B570: en el paso de pagina `m134 = ...` antes de `m12C = 0`, y la prueba final escrita (`mMode == 1 && m134 == 2`) en vez de la inline `IsSinglePage_unk` (que si vale en la rama de pagina anterior). 93,35 -> 96,58 (barrido mutsweep, tipo swap + forma escrita).
+
 ### Partes no aplicadas (por debajo de 5 puntos)
 
 - DropItem vf14 84,5 -> 97,2 con una conversion del color a 0-255 cuyo resultado no se usa (`ColorToU8_unk` de los cuatro canales de `mColor`: el original deja solo las comparaciones): regla 2, parche `docs/estructura-20261206-DropItem.patch`. Sin ella 89,2 (ayudantes que recorren `mLayouts` con el valor por parametro: el original guarda `screen.x` y el nombre del panel en un registro; `||` unico en la salida; `if` que envuelve el resto; `L"?\0"` y `L"\0"` por el pool de 0xC bytes).
@@ -61,6 +72,9 @@ Scripts nuevos: `tools/decomp/estructscan.py <lista> bl|esp|forma` (destinos `bl
 - Event/Path fn_801157DC 86,0 -> 88,5 (`pos *= d1; pos += target;`, ternarios en d1/angB/y). RandomItem fn_804348C4 93,5 -> 94,2 (locales para `ui`/`scene` antes de `rand()`). Puppeteer fn_80011E98 94,3 -> 94,5 (if anidado). GameCamera fn_80384188 +0,13 (`fovy` local contra `fmsubs`). CharaTask fn_8013CB68 +0,07 (fmadds del giro). GameEventScript ApproachCharas x3 +0,1 (`size.x += 12.0f` como en RandomItem).
 
 ### Probados sin fruto (fuera)
+
+- offscan: Em203GreaterDaemonRedMp fn_8029FD34 (-0x1604 +0x1600: solo una recarga, no un miembro equivocado); Em301LShade fn_802D4628 (-0x3c +0xec: el original lee el modelo por un puntero guardado; inline `NodePosOf_unk` no cambia); EnemyTasha fn_8035AB78 (referencia a la entrada: 90,8 -> 88,9); Event::EffectLists_unk GetPos_unk (solo orden de cargas).
+- BattleTask fn_8010CF28: mutsweep da 96,6 con `Val_unk(chara)->mType`; `!chara->IsPlayer()` no cambia nada; sin forma natural.
 
 - Puppeteer `Actor::fn_8001122C` (casos vacios 2 y 4): una inline vacia no conserva las comparaciones.
 - CosEditProtector fn_801D80BC (casos 0 y 1 sin rango): local para el estado, `slot = 0; if (==1)`, `if (== 0)`: igual o peor.
