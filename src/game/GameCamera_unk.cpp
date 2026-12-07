@@ -1532,9 +1532,7 @@ extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 // the pitch is limited to 70 degrees, the eye is kept out of the walls and of the head of the character, and the
 // held button 0x24 zooms (fovy down to 0.6 m5D0.m04) or, in control 29 of state 6, locks on the nearest enemy
 // (m860, blended in m864); with m858 or in state 5 it only blends the target from m84C to m840 (m838)
-// NONMATCHING: ~33% - over the inlining budget here (every Vector3 operator is called), while the original inlines
-// everything: the copies of Vector3 (__VecCopy) count as candidates here; inline helpers for the repeated
-// target and rotation code were not enough
+// NONMATCHING: 95.2% - registers and stack slots (the x of `up` is read into a local for the opposite vector)
 void GameCamera::fn_80384188(const CharaTask* chara) {
     if (++m808 < 0) {
         return;
@@ -1596,7 +1594,8 @@ void GameCamera::fn_80384188(const CharaTask* chara) {
     }
     y = GAMECAMERA_MIN_UNK(1.0f, GAMECAMERA_MAX_UNK(-1.0f, y));
     float rate = x * x + y * y;
-    atn::Vector3 down(-up.x, -up.y, -up.z);
+    float upX = up.x;
+    atn::Vector3 down(-upX, -up.y, -up.z);
     fn_80383F7C(&mA18, &target, &pos, &down, &m60C, zoom, x, rate);
     fn_80383F7C(&mA1C, &target, &pos, &side, &m60C, zoom, y, rate);
     if (chara->m55C == 6 && chara->m560 == 29 && lbl_8087F048 != 0 && lbl_8087F0A8->mInput.fn_801231D0(0x24)) {
