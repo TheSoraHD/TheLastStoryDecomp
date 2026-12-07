@@ -221,7 +221,7 @@ extern "C" void fn_80238CA0(EffectFileHeader_unk* header, EffectResData_unk* res
 }
 
 // inferred: builds the resource from the loaded file; 0 for unsupported versions
-// NONMATCHING: 93.20% - register allocation (the original keeps the header in r26 and the resource
+// NONMATCHING: 97.13% - register allocation (the original keeps the header in r26 and the resource
 // in r27, here r27/r28) and the schedule of the relocations that follows from it; the old-version
 // curve tables are allocated as new T[n][22] (one mulli by 0xB0 as in the original)
 extern "C" int fn_80239030(EffectFileHeader_unk* header, EffectResData_unk* res) {
@@ -310,9 +310,10 @@ extern "C" int fn_80239030(EffectFileHeader_unk* header, EffectResData_unk* res)
         unsigned int* src = (unsigned int*)header->mDefCurves;
         res->mDefCurves = new ((MemoryTag)7, "", "", 0) EffectCurveData_unk[res->mDefCount][13];
         for (unsigned int i = 0; i < res->mDefCount; i++) {
+            EffectCurveData_unk* curve;
             for (int c = 0; c < 13; c++) {
                 unsigned int n = *src;
-                EffectCurveData_unk* curve = &res->mDefCurves[i][c];
+                curve = &res->mDefCurves[i][c];
                 curve->mCount = SWAP32_UNK(n);
                 src++;
                 curve->mKeys = new ((MemoryTag)7, "", "", 0) EffectKeyData_unk[SWAP32_UNK(n)];

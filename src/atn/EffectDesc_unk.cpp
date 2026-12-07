@@ -507,7 +507,7 @@ void GXSetIndTexCoordScale(int indStage, int scaleS, int scaleT);
 
 // inferred: draws the deferred strips of sBuf: 0x40000 with an indirect texture (heat haze), 0x80000
 // with seven texture coordinates towards the screen position of the center (radial blur)
-// NONMATCHING: 94.7% - stack slots of the colour temporaries, and the radial pass computes the screen
+// NONMATCHING: 96.8% - stack slots of the colour temporaries, and the radial pass computes the screen
 // coordinates y first in the original
 extern "C" void fn_80235BF8() {
     if (sBufCount == 0) {
@@ -658,8 +658,8 @@ extern "C" void fn_80235BF8() {
                 atn::RenderManager::instance_->GetScreenPosition(atn::Vector3(v->mPos.x, v->mPos.y, v->mPos.z));
             atn::Vector2_unk screen(s3.x / width, s3.y / height);
             GXPosition3f32(v->mPos.x, v->mPos.y, v->mPos.z);
-            GXTexCoord2f32(v->u, v->v);
             atn::Vector2_unk step = (center - screen) * item->mColor[0] * 0.14285715f;
+            GXTexCoord2f32(v->u, v->v);
             for (int k = 0; k < 7; k++) {
                 GXTexCoord2f32(screen.x + step.x * k, screen.y + step.y * k);
             }
