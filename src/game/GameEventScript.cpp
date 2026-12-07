@@ -6716,10 +6716,10 @@ int GameEventScript::fn_803AC3D8(CharaTask* chara, atn::Vector3* line, int wait,
 
 extern "C" int fn_80051B70(const atn::ColliCapsuleShape_unk* capsule, const atn::ColliSphereShape_unk* sphere);
 
-// NONMATCHING: 93.4% - temporaries of the segment (the original frame is 0x10 bytes smaller and keeps a
+// NONMATCHING: 95.39% - temporaries of the segment (the original frame is 0x10 bytes smaller and keeps a
 // second copy of the camera position at 0x3C) and registers of the loop
 // inferred: the camera looks (80 units ahead) at an event sphere whose picked event is of kind 7 with the
-// flag 8
+// flag 8; the event is looked up in the sphere of the group (scene->mEC[group]), as the other sphere loops
 int GameEventScript::fn_803AC708(CharaTask* chara) {
     atn::Camera& camera = atn::RenderManager::instance_->mCamera;
     atn::Vector3 pos = camera.mPos;
@@ -6738,7 +6738,7 @@ int GameEventScript::fn_803AC708(CharaTask* chara) {
         }
         int script = m10C[group].m00;
         if (script >= 0) {
-            const ScriptEventConds_unk* e = (const ScriptEventConds_unk*)FindEvent_unk(sphere.m18[script]);
+            const ScriptEventConds_unk* e = (const ScriptEventConds_unk*)FindEvent_unk(scene->mEC[group].m18[script]);
             if (e != 0 && e->m0C == 7 && (e->mB8 & 8) == 8) {
                 atn::ColliSphereShape_unk bounds(sphere.mPos, sphere.m14);
                 if (fn_80051B70(&capsule, &bounds)) {
