@@ -112,6 +112,9 @@ Scripts nuevos: `tools/decomp/estructscan.py <lista> bl|esp|forma` (destinos `bl
 
 - **ColliCapsule vf1C al 100 %** (0x80057474): `Vector3 a = m3C - grid->mMin;` antes de `float inv = 1.0f / size;` (pista `swap` del barrido del 78-90 %). 84,74 -> 100. Funciones 16584 -> 16585.
 
+- Em308ParmCrab vf80 (sube 8,9 sin pasar de 95): `m15DC = (int)mMotion.fn_80097D7C(0);` sin el local `frames` y la resta de la gravedad justo despues de la velocidad (como Em308InvertCrab). 82,05 -> 90,95.
+- XsfParser fn_805BE8FC: el barrido da 97,4 con `__SwapF_unk` envuelta en otra inline de los mismos argumentos; una inline de intercambio de u32 por debajo, o los argumentos por `const&`, no: fuera (envoltorio sin forma natural).
+
 ### Partes no aplicadas (por debajo de 5 puntos)
 
 - DropItem vf14 84,5 -> 97,2 con una conversion del color a 0-255 cuyo resultado no se usa (`ColorToU8_unk` de los cuatro canales de `mColor`: el original deja solo las comparaciones): regla 2, parche `docs/estructura-20261206-DropItem.patch`. Sin ella 89,2 (ayudantes que recorren `mLayouts` con el valor por parametro: el original guarda `screen.x` y el nombre del panel en un registro; `||` unico en la salida; `if` que envuelve el resto; `L"?\0"` y `L"\0"` por el pool de 0xC bytes).
