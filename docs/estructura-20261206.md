@@ -63,6 +63,14 @@ Scripts nuevos: `tools/decomp/estructscan.py <lista> bl|esp|forma` (destinos `bl
 - Model fn_80097E80: `mLods[m50].m10.GetData_unk()` (accesor de SimpleArray) en vez de leer `mData`. 94,82 -> 95,39.
 - CampSaveLoad fn_8011B570: en el paso de pagina `m134 = ...` antes de `m12C = 0`, y la prueba final escrita (`mMode == 1 && m134 == 2`) en vez de la inline `IsSinglePage_unk` (que si vale en la rama de pagina anterior). 93,35 -> 96,58 (barrido mutsweep, tipo swap + forma escrita).
 
+### ControlAttack vf0C x2, CharaTask fn_80141674, Loader fn_8046F5CC, LastCocoonImago fn_8045CB24 y tres del barrido
+
+- ControlAttack/ControlAttackNext vf0C: el id de la motion por el accesor debil real `fn_80139F2C(0)` (el original compara 0x157 y 0x156 una a una; con el miembro MWCC hace una prueba de rango). 94,60 -> 95,50. Probado en otras 6 funciones con `mTracks[n].m00 ==`: nada.
+- CharaTask fn_80141674: `int id = mFlag29 ? m484[11] : m484[12];` en un local antes de la llamada. 94,59 -> 95,06 (re-emparejado de CharaTask).
+- Loader fn_8046F5CC: la busqueda binaria es `if (hash > x) lo = mid + 1; else hi = mid - 1;`: MWCC repite la prueba (y la carga de m48[mid]) tras la rama del `if`; con dos `if` complementarios la carga se reutiliza. 94,96 -> 97,56. Probado en las otras 24 parejas de `if` complementarios del arbol: ninguna sube.
+- LastCocoonImago fn_8045CB24: los tres canales salen de `b` (`b = glow; g = b; r = b;`, tambien en los casos 7/8/12/14): asi MWCC guarda tres registros y multiplica cada uno; con `g = r; b = r;` multiplica uno y copia. 94,92 -> 97,01.
+- Del barrido (cola mutsweep 92,5-95): Em101LittleZesya fn_8025EAE4 (`mTime` antes de `mTurn`) 94,47 -> 95,03; EffectDesc fn_80235BF8 (el paso radial antes de `GXTexCoord2f32`) 94,74 -> 96,81; EffectLoader fn_80239030 (puntero de la curva declarado fuera del bucle interior) 94,95 -> 97,13; CampSaveLoad fn_8011B570 (arriba).
+
 ### Partes no aplicadas (por debajo de 5 puntos)
 
 - DropItem vf14 84,5 -> 97,2 con una conversion del color a 0-255 cuyo resultado no se usa (`ColorToU8_unk` de los cuatro canales de `mColor`: el original deja solo las comparaciones): regla 2, parche `docs/estructura-20261206-DropItem.patch`. Sin ella 89,2 (ayudantes que recorren `mLayouts` con el valor por parametro: el original guarda `screen.x` y el nombre del panel en un registro; `||` unico en la salida; `if` que envuelve el resto; `L"?\0"` y `L"\0"` por el pool de 0xC bytes).
@@ -74,6 +82,8 @@ Scripts nuevos: `tools/decomp/estructscan.py <lista> bl|esp|forma` (destinos `bl
 ### Probados sin fruto (fuera)
 
 - offscan: Em203GreaterDaemonRedMp fn_8029FD34 (-0x1604 +0x1600: solo una recarga, no un miembro equivocado); Em301LShade fn_802D4628 (-0x3c +0xec: el original lee el modelo por un puntero guardado; inline `NodePosOf_unk` no cambia); EnemyTasha fn_8035AB78 (referencia a la entrada: 90,8 -> 88,9); Event::EffectLists_unk GetPos_unk (solo orden de cargas).
+- Em316LaserSphere fn_80317EF8: `int wait = m1C88; wait += rand() % m1C88;` (el original relee m1C88 tras rand) 92,85 -> 94,14, por debajo de 5; falta un registro flotante (f30) y 0x10 de pila.
+- GameEventScript fn_803A7124: el miembro real `GameCamera::fn_8026610C` en vez de la inline local `SetCameraTarget_unk`: +0,02 y labelcheck peor; fuera.
 - BattleTask fn_8010CF28: mutsweep da 96,6 con `Val_unk(chara)->mType`; `!chara->IsPlayer()` no cambia nada; sin forma natural.
 
 - Puppeteer `Actor::fn_8001122C` (casos vacios 2 y 4): una inline vacia no conserva las comparaciones.
