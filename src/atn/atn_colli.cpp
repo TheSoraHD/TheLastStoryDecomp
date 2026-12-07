@@ -194,11 +194,10 @@ void ColliCapsule::vf18(int a, int b, int c, int d) {
     lbl_8087EEB0->fn_8006471C(m3C, m48, 0xFF00FF00, m54, 0.0f);
 }
 
-// NONMATCHING: 84.74% - orden de carga del 0.5f y de los stores muertos de a/b (planificacion)
 void ColliCapsule::vf1C(const ColliTreeBounds_unk* grid) {
     float size = grid->mCellSize;
-    float inv = 1.0f / size;
     Vector3 a = m3C - grid->mMin;
+    float inv = 1.0f / size;
     Vector3 b = m48 - grid->mMin;
     Vector3 c = (a + b) * 0.5f;
     c *= inv;
