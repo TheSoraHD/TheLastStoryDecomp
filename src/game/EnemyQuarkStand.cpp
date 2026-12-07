@@ -61,16 +61,7 @@ extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
 // inferred: field (lbl_8087F430): camera taken by the boss (m8A0/m4D8/m97C, as in game/EnemyTrista.cpp)
 class GameScene;
-// inferred: starts a camera mode with its parameters (GameCamera::m46C; formerly the view QuarkFieldCamera_unk
-// at GameTask + 0x4D8)
-inline void SetCameraMode_unk(GameCameraModeParam_unk& camera, int mode, const GameCameraParam_unk& param) {
-    if (camera.mMode != mode) {
-        camera.mMode = mode;
-        camera.mParam = param;
-        camera.mStep = 0.05f;
-        camera.mWeight = 1.0f;
-    }
-}
+#include "game/GameCameraSetMode_unk.h"
 extern "C" GameTask* lbl_8087F430;
 extern "C" GameTask* fn_80121F00(); // inferred: field accessor
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: 2D sound
@@ -1327,7 +1318,7 @@ void EnemyQuarkStand::fn_8034B8CC() {
                 param.m04 = 0.9599311f;
                 param.m08 = 0.2617994f;
                 param.m10 = 10.0f;
-                SetCameraMode_unk(field->mCamera.m46C, 4, param);
+                field->mCamera.m46C.SetMode_unk(4, param);
                 atn::Vector3 pos = GetTransOf_unk(mMotion.GetNodeMtx_unk("rightarm"));
                 field->mCamera.fn_8026610C(pos, 0.0f, 0);
                 m180B = 1;
@@ -1771,7 +1762,7 @@ void EnemyQuarkStand::fn_8034ECE8() {
             param.m04 = 0.7853982f;
             param.m08 = 0.08726646f;
             param.m10 = 8.0f;
-            SetCameraMode_unk(field->mCamera.m46C, 4, param);
+            field->mCamera.m46C.SetMode_unk(4, param);
             atn::Vector3 pos = GetTransOf_unk(mMotion.GetNodeMtx_unk("spine1"));
             field->mCamera.fn_8026610C(pos, 0.0f, 0);
             m180B = 1;

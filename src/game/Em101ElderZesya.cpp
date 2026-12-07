@@ -57,16 +57,7 @@ inline atn::Vector3 FlatDiff_unk(const atn::Vector3& a, const atn::Vector3& b) {
     return atn::Vector3(a.x - b.x, 0.0f, a.z - b.z);
 }
 
-// inferred: starts a camera mode with its parameters (GameCamera::m46C; formerly the view ElderCamera_unk at GameTask
-// + 0x4D8)
-inline void SetCameraMode_unk(GameCameraModeParam_unk& camera, int mode, const GameCameraParam_unk& param) {
-    if (camera.mMode != mode) {
-        camera.mMode = mode;
-        camera.mParam = param;
-        camera.mStep = 0.05f;
-        camera.mWeight = 1.0f;
-    }
-}
+#include "game/GameCameraSetMode_unk.h"
 extern "C" GameTask* lbl_8087F430;
 // inferred: result of fn_8003EA3C (as DamageResult_unk in game/Em002Skelton.cpp); names invented
 struct ElderDamage_unk {
@@ -945,7 +936,7 @@ void Em101ElderZesya::fn_8025922C() {
                 param.m00 = 15.0f;
                 param.m10 = 8.0f;
                 field->mCamera.m834 = this;
-                SetCameraMode_unk(*cam, 4, param);
+                cam->SetMode_unk(4, param);
             }
             m1654 = mPos;
             m1650 = 1;

@@ -21,16 +21,7 @@
 #include "game/BattleTask.h"
 #include "game/GameSceneFind_unk.h"
 
-// inferred: starts a camera mode with its parameters (GameCamera::m46C; formerly the view EggCamera_unk at GameTask
-// + 0x4D8)
-inline void SetCameraMode_unk(GameCameraModeParam_unk& camera, int mode, const GameCameraParam_unk& param) {
-    if (camera.mMode != mode) {
-        camera.mMode = mode;
-        camera.mParam = param;
-        camera.mStep = 0.05f;
-        camera.mWeight = 1.0f;
-    }
-}
+#include "game/GameCameraSetMode_unk.h"
 extern "C" GameTask* lbl_8087F430;
 extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);
@@ -1075,7 +1066,7 @@ void Em206EggMonster::fn_802C4B70() {
     param.m00 = 15.0f;
     param.m10 = 12.0f;
     field->mCamera.m834 = this;
-    SetCameraMode_unk(*cam, 4, param);
+    cam->SetMode_unk(4, param);
     field->mCamera.fn_8026610C(pos, 0.0f, 0);
 }
 

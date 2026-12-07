@@ -29,16 +29,7 @@ extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of
 extern "C" int fn_80041A28(int arg, CharaTask* chara, CharaTask* target);
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-// inferred: starts a camera mode with its parameters (GameCamera::m46C; formerly the view FieldCamera_unk at GameTask
-// + 0x4D8)
-inline void SetCameraMode_unk(GameCameraModeParam_unk& camera, int mode, const GameCameraParam_unk& param) {
-    if (camera.mMode != mode) {
-        camera.mMode = mode;
-        camera.mParam = param;
-        camera.mStep = 0.05f;
-        camera.mWeight = 1.0f;
-    }
-}
+#include "game/GameCameraSetMode_unk.h"
 extern "C" GameTask* lbl_8087F430;
 
 static const char* const sSounds[] = {"SE_BTCOM_026", "SE_BTCOM_040"};
@@ -538,7 +529,7 @@ void EnemyTrista::fn_8035D294() {
                 param.m04 = 0.7853982f;
                 param.m00 = 15.0f;
                 param.m10 = 8.0f;
-                SetCameraMode_unk(field->mCamera.m46C, 4, param);
+                field->mCamera.m46C.SetMode_unk(4, param);
                 atn::Vector3 look = mPos;
                 look.y += 25.0f;
                 field->mCamera.fn_8026610C(look, 0.0f, 0);

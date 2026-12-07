@@ -67,6 +67,9 @@ struct GameCameraParam_unk {
 struct GameCameraModeParam_unk {
     GameCameraModeParam_unk(); // inferred: clears mMode (inline, defined in game/GameCamera_unk.cpp)
     void fn_8037E89C(int mode, const GameCameraParam_unk& param, float step); // inferred: starts a mode
+    // inferred: starts a mode with the default speed 0.05 (inline of the bosses that take the camera; body in
+    // game/GameCameraSetMode_unk.h: its literals in this header would renumber the @N of every unit)
+    inline void SetMode_unk(int, const GameCameraParam_unk&);
     int mMode;
     float mWeight;
     float mStep;

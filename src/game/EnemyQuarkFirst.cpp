@@ -28,15 +28,7 @@ extern "C" void* memset(void* dst, int c, unsigned long n);
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
-// inferred: changes the camera mode of the field (name invented; GameCamera::m46C)
-inline void SetCamera_unk(GameCameraModeParam_unk& m, int mode, const GameCameraParam_unk& param) {
-    if (m.mMode != mode) {
-        m.mMode = mode;
-        m.mParam = param;
-        m.mStep = 0.05f;
-        m.mWeight = 1.0f;
-    }
-}
+#include "game/GameCameraSetMode_unk.h"
 extern "C" GameTask* lbl_8087F430;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 // inferred: skill effect manager (lbl_8087F9E8); fn_8059C2A8 shows the skill of a character
@@ -856,7 +848,7 @@ void EnemyQuarkFirst::vf108() {
                     param.m34 = field->mCamera.m51C.m34;
                     param.m38 = field->mCamera.m51C.m38;
                     field->mCamera.m834 = this;
-                    SetCamera_unk(field->mCamera.m46C, 4, param);
+                    field->mCamera.m46C.SetMode_unk(4, param);
                     field->mCamera.fn_8026610C(look, 0.0f, 0);
                     m157C = 1;
                 } else {
@@ -925,7 +917,7 @@ void EnemyQuarkFirst::vf108() {
                     param.m34 = field->mCamera.m51C.m34;
                     param.m38 = field->mCamera.m51C.m38;
                     field->mCamera.m834 = this;
-                    SetCamera_unk(field->mCamera.m46C, 4, param);
+                    field->mCamera.m46C.SetMode_unk(4, param);
                     atn::Vector3 look = mPos;
                     look.y += 25.0f;
                     field->mCamera.fn_8026610C(look, 0.0f, 0);

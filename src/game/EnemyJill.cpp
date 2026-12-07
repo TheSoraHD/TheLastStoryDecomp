@@ -805,16 +805,7 @@ void EnemyJill::fn_80330218() {
     }
 }
 
-// inferred: starts a camera mode with its parameters (GameCamera::m46C at GameTask + 0x4D8; formerly the view
-// JillCamera_unk, as SetCameraMode_unk of game/EnemyTrista.cpp)
-inline void SetCameraMode_unk(GameCameraModeParam_unk& camera, int mode, const GameCameraParam_unk& param) {
-    if (camera.mMode != mode) {
-        camera.mMode = mode;
-        camera.mParam = param;
-        camera.mStep = 0.05f;
-        camera.mWeight = 1.0f;
-    }
-}
+#include "game/GameCameraSetMode_unk.h"
 // NONMATCHING: 97.5% - registers of the camera mode and target stores
 void EnemyJill::fn_80330D74() {
     GameTask* field = lbl_8087F430;
@@ -833,7 +824,7 @@ void EnemyJill::fn_80330D74() {
                 param.m04 = 0.7853982f;
                 param.m00 = 15.0f;
                 param.m10 = 8.0f;
-                SetCameraMode_unk(field->mCamera.m46C, 4, param);
+                field->mCamera.m46C.SetMode_unk(4, param);
                 atn::Vector3 look = mPos;
                 look.y += 25.0f;
                 field->mCamera.fn_8026610C(look, 0.0f, 0);
