@@ -71,6 +71,13 @@ Scripts nuevos: `tools/decomp/estructscan.py <lista> bl|esp|forma` (destinos `bl
 - LastCocoonImago fn_8045CB24: los tres canales salen de `b` (`b = glow; g = b; r = b;`, tambien en los casos 7/8/12/14): asi MWCC guarda tres registros y multiplica cada uno; con `g = r; b = r;` multiplica uno y copia. 94,92 -> 97,01.
 - Del barrido (cola mutsweep 92,5-95): Em101LittleZesya fn_8025EAE4 (`mTime` antes de `mTurn`) 94,47 -> 95,03; EffectDesc fn_80235BF8 (el paso radial antes de `GXTexCoord2f32`) 94,74 -> 96,81; EffectLoader fn_80239030 (puntero de la curva declarado fuera del bucle interior) 94,95 -> 97,13; CampSaveLoad fn_8011B570 (arriba).
 
+### Em301LShade fn_802D4628, Em202MothersSpider vf0C, GameTextMessageWindow vf10, TutorialTask fn_805BB654
+
+- Em301LShade fn_802D4628: la altura inicial en un local (`float startY = m15AC[i].m10.y;`) antes de la mezcla (pista `ld` del barrido). 93,79 -> 95,34.
+- Em202MothersSpider vf0C: `m1538[i].m8C.IsLoading() || m1538[i].m98...` en vez de un puntero `t = &m1538[i]`: el original lleva un puntero de induccion por miembro (8 `addi` antes del bucle), como ya hacia Em202ForestSpider vf0C. 94,85 -> 97,76.
+- GameTextMessageWindow vf10: `GetCount_unk() == 0` (accesor `const` ya en la cabecera) en vez de `mCount == 0` (pista `Val_unk(mCount)` del barrido). 93,98 -> 95,46.
+- TutorialTask fn_805BB654: la extension como temporal (`fn_8006AD24(name, std::string("d2b"))`): se destruye antes de construir `layout` (pista: bloque `{}` del barrido). 94,77 -> 95,44.
+
 ### Partes no aplicadas (por debajo de 5 puntos)
 
 - DropItem vf14 84,5 -> 97,2 con una conversion del color a 0-255 cuyo resultado no se usa (`ColorToU8_unk` de los cuatro canales de `mColor`: el original deja solo las comparaciones): regla 2, parche `docs/estructura-20261206-DropItem.patch`. Sin ella 89,2 (ayudantes que recorren `mLayouts` con el valor por parametro: el original guarda `screen.x` y el nombre del panel en un registro; `||` unico en la salida; `if` que envuelve el resto; `L"?\0"` y `L"\0"` por el pool de 0xC bytes).
@@ -84,6 +91,11 @@ Scripts nuevos: `tools/decomp/estructscan.py <lista> bl|esp|forma` (destinos `bl
 - offscan: Em203GreaterDaemonRedMp fn_8029FD34 (-0x1604 +0x1600: solo una recarga, no un miembro equivocado); Em301LShade fn_802D4628 (-0x3c +0xec: el original lee el modelo por un puntero guardado; inline `NodePosOf_unk` no cambia); EnemyTasha fn_8035AB78 (referencia a la entrada: 90,8 -> 88,9); Event::EffectLists_unk GetPos_unk (solo orden de cargas).
 - Em316LaserSphere fn_80317EF8: `int wait = m1C88; wait += rand() % m1C88;` (el original relee m1C88 tras rand) 92,85 -> 94,14, por debajo de 5; falta un registro flotante (f30) y 0x10 de pila.
 - GameEventScript fn_803A7124: el miembro real `GameCamera::fn_8026610C` en vez de la inline local `SetCameraTarget_unk`: +0,02 y labelcheck peor; fuera.
+- Manager2 fn_804E4B44: `m08[i - 1U]` da 95,30 (el original no reduce `(i - 1) * 0xD5C`), pero el `1U` no es natural; `operator[](unsigned int)` en FixedArray_unk baja PacketPack: fuera.
+- GameSaveInventory_unk fn_803BB584: el barrido da 96,8 con `Val_unk(inv)->mMoney`; `Inventory::Order()`, un accesor `const`, `const Inventory*` o un local no cambian nada: fuera.
+- Em202 vf14 (Spider, SpiderBase, BSpider, ForestSpider, 93,0): ni `operator-`/`operator*` con otra forma de constructor ni la mezcla con otros nombres cambian los huecos de pila del color: fuera.
+- GameTextMessageWindow fn_803B6E04 (91,0): `IsFree_unk(time)` baja; `m58` antes de `m54` en Start_unk sube esta (92,1) pero baja fn_803B6970 (-1,1): fuera.
+- Escaneos sin fruto: 24 parejas de `if` complementarios convertidas en `if/else` (solo Loader sube), `mTracks[n].m00` por `fn_80139F2C` en otras 6 funciones, `std::string` con nombre de un solo uso (solo la familia `dir` de los Em*, al 100 %).
 - BattleTask fn_8010CF28: mutsweep da 96,6 con `Val_unk(chara)->mType`; `!chara->IsPlayer()` no cambia nada; sin forma natural.
 
 - Puppeteer `Actor::fn_8001122C` (casos vacios 2 y 4): una inline vacia no conserva las comparaciones.
