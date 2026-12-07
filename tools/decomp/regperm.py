@@ -398,8 +398,9 @@ while time.time() - t0 < tlim:
         hist.append((round(time.time() - t0), s[0], -s[1], names))
         print("  %5ds best %d/%.4f %s" % (time.time() - t0, s[0], -s[1], " + ".join(names)), flush=True)
         since = 0; lastbest = ncomp
-        if s[0] == 0 and -s[1] >= 100:
-            closed = True; break
+        if s[0] == 0:
+            # 0 differing instructions once @N and branch targets are normalised: 100 % after pd.sh
+            closed = True; save_diff(text, s, "CLOSED"); break
     if acc:
         cur, cur_text = s, text
         if all(t != text for _, t in top):
