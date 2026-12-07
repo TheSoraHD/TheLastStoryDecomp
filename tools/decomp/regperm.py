@@ -343,10 +343,38 @@ mut_cache = {}
 steps = since = 0
 closed = False
 hist = []
+nfail = neq = nworse = 0
+singles = opt("--singles", 400, int)
+if singles and base[0] > 0:
+    # phase 1: every single mutation of the start text once (normalised score: a mutation that only renumbers
+    # the pool is not penalised, which the fuzzy score of mutsweep did)
+    try:
+        ms1 = all_mutations(start_text)
+    except SystemExit:
+        ms1 = []
+    random.shuffle(ms1)
+    for n, new in ms1[:singles]:
+        if time.time() - t0 > tlim:
+            break
+        text = "\n".join(new)
+        s = score(text)
+        st = kstat.setdefault(n.split()[0], [0, 0, 0])
+        if s is None:
+            st[0] += 1; nfail += 1; continue
+        st[1] += 1
+        if s < best:
+            best, best_text = s, text; st[2] += 1
+            save_diff(text, s, "best")
+            print("  %5ds best %d/%.4f %s (single)" % (time.time() - t0, s[0], -s[1], n), flush=True)
+            if s[0] == 0:
+                closed = True; save_diff(text, s, "CLOSED"); break
+        if s <= cur and all(t != text for _, t in top):
+            top.append((s, text)); top.sort(key=lambda x: x[0]); del top[K:]
+    cur, cur_text = best, best_text
 lastcomp = (0, 0)
 lastbest = 0
-nfail = neq = nworse = 0
-while time.time() - t0 < tlim:
+lastbest = ncomp
+while not closed and time.time() - t0 < tlim:
     steps += 1; since += 1
     if ncomp != lastcomp[0]:
         lastcomp = (ncomp, steps)
