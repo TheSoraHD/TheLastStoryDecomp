@@ -197,6 +197,37 @@ def mutations_rp(lines, a, b):
                     new = lines[:i - 1 if I else i] + [ind + "for (%s; %s; %s) {" % (I, C, ms_.group(1))] + \
                         lines[i + 1:j - 1] + lines[j:]
                     out.append(("whilefor %d" % (i + 1), new))
+        # fexpr: the right side of an assignment through a template inline that takes one member read by const&
+        # and the other names by value (Arc_unk of ControlHighJumpAttack vf0C, permuta-20261207)
+        m = re.match(r"^(\s+)([\w.\[\]>-]+ (?:[-+*/]?)= )(.+);\s*$", l)
+        if m and not re.search(r"\w\s*\(", m.group(3)) and '"' not in m.group(3):
+            rhs = m.group(3)
+            mems = sorted(set(re.findall(r"(?<![\w.>])(?:\w+->)?m[0-9A-Z]\w*(?:\.\w+)*", rhs)))
+            for mem in mems[:3]:
+                rest = rhs.replace(mem, "\x01")
+                names = []
+                for nm in re.findall(r"(?<![\w.>\x01])[A-Za-z_]\w*(?:(?:\.|->)\w+)*", rest):
+                    if nm in ("sizeof", "const", "float", "int") or nm in names:
+                        continue
+                    names.append(nm)
+                if len(names) > 3:
+                    continue
+                body = rest.replace("\x01", "a")
+                for k, nm in enumerate(names):
+                    body = re.sub(r"(?<![\w.>])%s(?![\w])" % re.escape(nm), "b%d" % k, body)
+                tn = "FExpr%d_unk" % (i * 4 + mems.index(mem))
+                tps = "".join(", class T%d" % (k + 1) for k in range(len(names)))
+                pps = "".join(", T%d b%d" % (k + 1, k) for k in range(len(names)))
+                hdr = next((k for k in range(a - 1, -1, -1) if lines[k] and not lines[k][0].isspace() and lines[k][0] not in "/{}#"), None)
+                if hdr is None:
+                    continue
+                if body.strip() == "a":
+                    continue
+                rt = "float" if re.search(r"\d\.\d*f\b", body) else "T0"
+                tdef = "template <class T0%s> static inline %s %s(const T0& a%s) { return %s; }" % (tps, rt, tn, pps, body)
+                call = "%s(%s%s)" % (tn, mem, "".join(", " + nm for nm in names))
+                new = lines[:hdr] + [tdef] + lines[hdr:i] + [m.group(1) + m.group(2) + call + ";"] + lines[i + 1:]
+                out.append(("fexpr %d %s" % (i + 1, mem), new))
         # ifswap: `if (C) {` A `} else {` B `}` with one statement each
         m = re.match(r"^(\s*)if \((.+)\) \{\s*$", l)
         if m and i + 4 < len(lines):
