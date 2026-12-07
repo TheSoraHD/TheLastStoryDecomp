@@ -37,11 +37,10 @@ extern "C" std::string fn_8006B174(const std::string& path); // inferred: file n
 
 // inferred: debug menu (atn::Mindows_unk); fn_8008937C adds a group, fn_800897D8 removes it
 #include "atn/Mindows_unk.h"
-extern "C" void fn_800897D8(atn::Mindows_unk* menu, void* group);
 
 inline DebugGroup_unk::~DebugGroup_unk() {
     if (mGroup != 0 && lbl_8087EF10 != 0) {
-        fn_800897D8(lbl_8087EF10, mGroup);
+        lbl_8087EF10->fn_800897D8(mGroup);
     }
 }
 inline atn::MindowsFolder* DebugGroup_unk::Create(const char* name) {

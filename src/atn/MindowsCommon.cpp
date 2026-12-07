@@ -541,8 +541,8 @@ void MindowsCommon::vf10() {}
 } // namespace atn
 
 // inferred: removes an item from its folder and deletes it
-extern "C" void fn_800897D8(Mindows_unk* self, MindowsCommon* item) {
-    if (item->mParent != 0 && &self->mTemp != item) {
+void Mindows_unk::fn_800897D8(MindowsCommon* item) {
+    if (item->mParent != 0 && &this->mTemp != item) {
         item->mParent->vf24(item);
         delete item;
     }

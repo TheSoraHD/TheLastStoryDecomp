@@ -80,7 +80,7 @@ chr::CharaEquip_unk* NewCharaEquip_unk(int slot, int item, int index, CharaTask*
 
 ResHandleRaw_unk::~ResHandleRaw_unk() {
     if (mRes != 0 && lbl_8087EF10 != 0) {
-        fn_800897D8(lbl_8087EF10, mRes);
+        lbl_8087EF10->fn_800897D8(mRes);
     }
 }
 

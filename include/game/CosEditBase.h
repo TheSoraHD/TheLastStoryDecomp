@@ -17,7 +17,7 @@ struct EquipParamEntry_unk;
 // CosEditBase zeroes mAA0 in its body, 0x801CCE50)
 struct ResHandleRaw_unk {
     inline ~ResHandleRaw_unk(); // defined in CosEditBase.cpp
-    void* mRes;
+    atn::MindowsFolder* mRes;
 };
 
 namespace atn {

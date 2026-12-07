@@ -101,7 +101,7 @@ struct WarLionRes_unk {
     }
     ~WarLionRes_unk() {
         if (mRes != 0 && lbl_8087EF10 != 0) {
-            fn_800897D8(lbl_8087EF10, mRes);
+            lbl_8087EF10->fn_800897D8(mRes);
         }
     }
     atn::MindowsFolder* mRes;

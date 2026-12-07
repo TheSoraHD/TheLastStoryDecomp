@@ -230,6 +230,7 @@ public:
 class Mindows_unk {
 public:
     Mindows_unk(void* owner);
+    void fn_800897D8(MindowsCommon*);
 
     void* mOwner;         // 0x00
     int m04;
