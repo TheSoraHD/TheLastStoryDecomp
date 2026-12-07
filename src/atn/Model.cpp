@@ -2654,7 +2654,7 @@ static inline int CompareStart_unk(const char* path, const char* name) {
 // inferred: updates the motion of the model: advances and samples every track into the shared pose buffer
 // (one block of 0x100 nodes per track), blends the tracks by weight into the node poses, then the fading track
 // 3, the node edits and the pose callback m35C. Models that are hidden only advance the tracks (fn_80098698).
-// NONMATCHING: 94.7% - in the original the file name of the motion is built, then strlen(m3C8) is called and
+// NONMATCHING: 95.39% - in the original the file name of the motion is built, then strlen(m3C8) is called and
 // only then the data pointer of the string is selected (its is_long test is reused by the destructor, so the
 // argument string dies after strncmp); MWCC selects the pointer before strlen in every form tried (one
 // expression, c_str/data/operator[], helper by reference). Also one more saved register and the string pool
@@ -2675,7 +2675,7 @@ int Model::fn_80097E80(int advance) {
         float speed = lbl_8087EFA8->m3A4;
         float dt = m350 * speed;
         res = (Res_unk*)mLods[m50].m08;
-        remap = mLods[m50].m10.mData;
+        remap = mLods[m50].m10.GetData_unk();
         MotionPose_unk* pose = &sNodePoses[0x300];
         int i;
         for (i = 0; i < m34C; i++) {
