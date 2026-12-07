@@ -234,6 +234,9 @@ void Puppeteer<atn::Model>::vf10() {
 
 } // namespace Event
 
+// inferred: zero offsets of the render camera (declared in game/GameCamera.h)
+inline GameCameraOffset_unk::GameCameraOffset_unk() : mPos(0.0f, 0.0f, 0.0f), mTarget(0.0f, 0.0f, 0.0f), mFovy(0.0f) {}
+
 namespace Event {
 
 template <>
@@ -783,9 +786,6 @@ inline void SetFlagBit_unk(unsigned int& flags, unsigned int bit, unsigned int o
 inline void SetBool_unk(bool& b, unsigned int on) {
     b = on == 1;
 }
-
-// inferred: zero offsets of the render camera (declared in game/GameCamera.h)
-inline GameCameraOffset_unk::GameCameraOffset_unk() : mPos(0.0f, 0.0f, 0.0f), mTarget(0.0f, 0.0f, 0.0f), mFovy(0.0f) {}
 
 // inferred: end of the event: gives back to the character the state that fn_8000F1EC saved in m18 and m24
 // (flags, control mode, motions, node edits, position, physics bones)
