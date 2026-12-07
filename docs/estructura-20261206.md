@@ -45,11 +45,19 @@ Scripts nuevos: `tools/decomp/estructscan.py <lista> bl|esp|forma` (destinos `bl
 
 - Original: `atn::Vector3 at = mPos + off; at.y += 30.0f;` (dos sitios), `pos += atn::Vector3(dx, dy, dz)` con dz y dy en locales antes, `atn::Vector3 from = at + dir * len;`. Con los componentes escritos a mano MWCC contrae en `fmadds` y no guarda los temporales del original. 90,74 -> 95,41.
 
+### GimmickCommonB0_unk fn_803F0764, ActionActorEyes vf08, TeamAI SelectPoint x3
+
+- GimmickStateCommand fn_803F0764: `atn::Vector3 d = pos - camera;` en vez de tres restas por componente (el original carga los tres componentes antes; hallado con mutsweep, tipo `ld`). 94,80 -> 95,53.
+- ActionActorEyes vf08: la rama `else` termina con su propio `return 0;` (el original tiene dos `li r3, 0` + `b` al epilogo). 94,98 -> 95,79.
+- TeamAI_unk SelectPoint_unk x3 (reserva, 95-99): `default: return -1;` dentro del switch ademas del `return -1;` final (dos `li r3, -1`). 96,59 -> 97,97. El pool de `.sdata2` de TeamAI_unk ya tenia 32767 y FLT_MAX en orden inverso al original; el re-emparejado deja fn_805B1E5C 97,44 -> 97,39 (solo la etiqueta de FLT_MAX).
+- Patron para buscar: `opscan.py` con `-1b -1li` (return repetido en el original).
+
 ### Partes no aplicadas (por debajo de 5 puntos)
 
 - DropItem vf14 84,5 -> 97,2 con una conversion del color a 0-255 cuyo resultado no se usa (`ColorToU8_unk` de los cuatro canales de `mColor`: el original deja solo las comparaciones): regla 2, parche `docs/estructura-20261206-DropItem.patch`. Sin ella 89,2 (ayudantes que recorren `mLayouts` con el valor por parametro: el original guarda `screen.x` y el nombre del panel en un registro; `||` unico en la salida; `if` que envuelve el resto; `L"?\0"` y `L"\0"` por el pool de 0xC bytes).
 - TeamAI Move_unk x3 88,2 -> 90,6: `center *= 1.0f / members` con `operator*=(float)` inline divide tres veces (MWCC copia la expresion del argumento en cada uso); el original divide una vez (local). `operator*=(const float&)` en `Vec.h`: -59 funciones al 100 (descartado).
 - EfpHandle fn_802371BC 74,7 -> 78,9: orden del intercambio de 64 bits (R8 R56 R40 R24 L8 L24 L56 L40); el de 16 bits sigue con `lhzu`.
+- LastCocoonEgg fn_804562E4 87,3 -> 89,7 (`from = mPos; from.y += 10.0f;` en lugar de `mPos + Vector3(0, 10, 0)`: sin sumas de ceros; componentes en EggShoot_unk).
 - Event/Path fn_801157DC 86,0 -> 88,5 (`pos *= d1; pos += target;`, ternarios en d1/angB/y). RandomItem fn_804348C4 93,5 -> 94,2 (locales para `ui`/`scene` antes de `rand()`). Puppeteer fn_80011E98 94,3 -> 94,5 (if anidado). GameCamera fn_80384188 +0,13 (`fovy` local contra `fmsubs`). CharaTask fn_8013CB68 +0,07 (fmadds del giro). GameEventScript ApproachCharas x3 +0,1 (`size.x += 12.0f` como en RandomItem).
 
 ### Probados sin fruto (fuera)
