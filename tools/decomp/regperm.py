@@ -37,6 +37,7 @@ K = opt("--keep", 6, int)
 D = opt("--depth", 4, int)
 maxcomp = opt("--maxcomp", 0, int)
 stall = opt("--stall", 0, int)
+only = opt("--only", None)
 outdir = opt("--out", None)
 apply_ = "--apply" in args
 args = [a for a in args if a != "--apply"]
@@ -236,6 +237,8 @@ def all_mutations(text):
             out += mutations_rp(lines, a, b)
         except Exception:
             pass
+    if only:
+        out = [m for m in out if m[0].split()[0] in only.split(",")]
     return out
 
 # ---- scoring ----
