@@ -108,6 +108,8 @@ Scripts nuevos: `tools/decomp/estructscan.py <lista> bl|esp|forma` (destinos `bl
 - GameEventScript fn_803A7124 (sube 5,7 sin pasar de 95): `SetCameraTarget_unk` llama al miembro real `GameCamera::fn_8026610C` en vez de copiar su cuerpo (dos niveles de inline; pista del barrido). 88,98 -> 94,66. Antes, el miembro directo daba +0,02.
 - LensFlare vf10: `LensClamp_unk` con los tres argumentos por `const&` y el area antes de leer el tamano de pantalla (pista `callref` + `swap`). 90,20 -> 98,81.
 
+- Em203GreaterDaemonRed fn_8029BE7C (sube 6 sin pasar de 95): `atn::Model* model = &mMotion;` para el nodo "spine" y el paso angular antes de girar `dir` (pistas `callref` y `swap`). 86,02 -> 92,04. Re-emparejada.
+
 ### Partes no aplicadas (por debajo de 5 puntos)
 
 - DropItem vf14 84,5 -> 97,2 con una conversion del color a 0-255 cuyo resultado no se usa (`ColorToU8_unk` de los cuatro canales de `mColor`: el original deja solo las comparaciones): regla 2, parche `docs/estructura-20261206-DropItem.patch`. Sin ella 89,2 (ayudantes que recorren `mLayouts` con el valor por parametro: el original guarda `screen.x` y el nombre del panel en un registro; `||` unico en la salida; `if` que envuelve el resto; `L"?\0"` y `L"\0"` por el pool de 0xC bytes).
