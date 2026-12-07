@@ -336,8 +336,8 @@ ControlAttack::ControlAttack(Chara_unk* chara, const atn::Vector3& dir) : Contro
     }
 }
 
-// NONMATCHING: 94.6% - the original keeps &chara->mPos (not chara) across rand(), loads 6.0f first and
-// compares 0x156/0x157 one by one (we get a range test).
+// NONMATCHING: 95.5% - the original keeps &chara->mPos (not chara) across rand() and loads 6.0f first; the
+// motion id is read through the accessor fn_80139F2C (compared one by one, no range test)
 int ControlAttack::vf0C() {
     Chara_unk* chara = mChara;
     if (chara->m674 < 0) {
@@ -360,7 +360,7 @@ int ControlAttack::vf0C() {
         }
     }
     if (mChara->mType == 0 && mChara->m50 == 0xAAE76 &&
-        (motion->mTracks[0].m00 == 0x157 || motion->mTracks[0].m00 == 0x156)) {
+        (motion->fn_80139F2C(0) == 0x157 || motion->fn_80139F2C(0) == 0x156)) {
         if (motion->mTracks[0].m08 < 72.0f) {
             if (motion->mTracks[0].m08 > 50.0f) {
                 speed = 1.0f;
@@ -471,7 +471,7 @@ ControlAttackNext::ControlAttackNext(Chara_unk* chara, const atn::Vector3& dir) 
     }
 }
 
-// NONMATCHING: 94.6% - as ControlAttack::vf0C.
+// NONMATCHING: 95.5% - as ControlAttack::vf0C.
 int ControlAttackNext::vf0C() {
     Chara_unk* chara = mChara;
     if (chara->m674 < 0) {
@@ -494,7 +494,7 @@ int ControlAttackNext::vf0C() {
         }
     }
     if (mChara->mType == 0 && mChara->m50 == 0xAAE76 &&
-        (motion->mTracks[0].m00 == 0x157 || motion->mTracks[0].m00 == 0x156)) {
+        (motion->fn_80139F2C(0) == 0x157 || motion->fn_80139F2C(0) == 0x156)) {
         if (motion->mTracks[0].m08 < 72.0f) {
             if (motion->mTracks[0].m08 > 50.0f) {
                 speed = 1.0f;
