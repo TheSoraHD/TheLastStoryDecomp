@@ -1,6 +1,10 @@
 #ifndef GAME_MAPPARTSBASE_H
 #define GAME_MAPPARTSBASE_H
 
+namespace atn {
+class MindowsFolder;
+}
+
 #include "atn/Csv.h"
 #include "atn/Task.h"
 #include "math/Vec.h"
@@ -14,7 +18,7 @@ class MapPartsBase : public atn::Task {
 public:
     MapPartsBase(atn::Task* parent, int type); // 0x804963A4
     virtual ~MapPartsBase() {}
-    virtual void vf1C(void* menu); // 0x8049641C: inferred: adds debug menu entries
+    virtual void vf1C(atn::MindowsFolder* menu); // 0x8049641C: inferred: adds debug menu entries
     virtual bool vf20(const atn::Vector3& pos);  // 0x8049639C
     // inferred: bounding box; empty here (weak copy 0x8042488C, emitted by gmk/RotaryRoom; inlined
     // by MapPartsModel::vf24, whose temporaries are then laid out as in an inlined call)

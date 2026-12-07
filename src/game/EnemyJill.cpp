@@ -23,13 +23,6 @@ extern "C" int rand();
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" HitInfo_unk* fn_80219E6C(int id);
 // inferred: debug menu entries (as in gmk/SwingObject.cpp)
-extern "C" void fn_800874C8(void* group, const char* name, int* value, int arg3, int max, int step, void* func,
-                            void* arg);
-extern "C" void fn_80087E9C(void* group, const char* name, atn::Vector3* value, float min, float max, float step,
-                            void* func, void* arg);
-extern "C" void fn_80087994(void* group, const char* name, int* value, void* func, void* arg);
-extern "C" void fn_8008771C(void* group, const char* name, float* value, float min, float max, float step, void* func,
-                            void* arg);
 #include "atn/RenderSetting_unk.h"
 #include "atn/Lerp_unk.h"
 #include "chr/ControlAttackBase.h"
@@ -43,19 +36,19 @@ EnemyJill::EnemyJill(atn::Task* parent, const EnemyInfo_unk* info)
       m1594(0), m1598(0), m159C(0), m15A0(0), m15A4(0), m15A8(6), m15AC(0), m1654(0), m1658(0), m165C(0), m17A0(0), m17BC(0), m17C0(0), m17C4(1) {
     mFlag22 = 1;
     m14B0.vf0C("database/chara/special/db_enemy_jill.csv");
-    void* group = m158C.Load("EnemyJill");
-    fn_80087994(group, "DebugDisp", &m1654, 0, 0);
-    fn_80087994(group, "DebugLog", &m1658, 0, 0);
-    fn_800874C8(group, "WaitFrame", &m157C, 0, 1000000, 1, 0, 0);
-    fn_8008771C(group, "AttackChanceFrame", &m1580, 0.0f, 100000.0f, 1.0f, 0, 0);
-    fn_8008771C(group, "AttackBonusRate", &m1584, 0.0f, 100000.0f, 1.0f, 0, 0);
-    fn_800874C8(group, "AttackTest", &m165C, -1, 100, 1, 0, 0);
-    fn_8008771C(group, "GuardBonusRate", &m1588, 0.0f, 100000.0f, 1.0f, 0, 0);
-    fn_80087994(group, "StopTalking", &m15AC, 0, 0);
-    fn_800874C8(group, "ActionMode", &m58C, 0, 100000, 1, 0, 0);
-    fn_80087E9C(group, "Pos", &mPos, -1000.0f, 1000.0f, 1.0f, 0, 0);
-    fn_800874C8(group, "EventPlayIndex", &m1570, 0, 100, 1, 0, 0);
-    fn_8008771C(group, "HP", &mStatus.m04, 0.0f, 100000.0f, 1.0f, 0, 0);
+    atn::MindowsFolder* group = m158C.Load("EnemyJill");
+    group->fn_80087994("DebugDisp", &m1654, 0, 0);
+    group->fn_80087994("DebugLog", &m1658, 0, 0);
+    group->fn_800874C8("WaitFrame", &m157C, 0, 1000000, 1, 0, 0);
+    group->fn_8008771C("AttackChanceFrame", &m1580, 0.0f, 100000.0f, 1.0f, 0, 0);
+    group->fn_8008771C("AttackBonusRate", &m1584, 0.0f, 100000.0f, 1.0f, 0, 0);
+    group->fn_800874C8("AttackTest", &m165C, -1, 100, 1, 0, 0);
+    group->fn_8008771C("GuardBonusRate", &m1588, 0.0f, 100000.0f, 1.0f, 0, 0);
+    group->fn_80087994("StopTalking", &m15AC, 0, 0);
+    group->fn_800874C8("ActionMode", &m58C, 0, 100000, 1, 0, 0);
+    group->fn_80087E9C("Pos", &mPos, -1000.0f, 1000.0f, 1.0f, 0, 0);
+    group->fn_800874C8("EventPlayIndex", &m1570, 0, 100, 1, 0, 0);
+    group->fn_8008771C("HP", &mStatus.m04, 0.0f, 100000.0f, 1.0f, 0, 0);
     m15B4.mCount = 0;
     m15E4.mCount = 0;
     m1614.mSize = 0;

@@ -1254,14 +1254,11 @@ void LastCocoonEgg::fn_80457E98() {
     }
 }
 
-extern "C" void fn_80087994(void* group, const char* name, int* value, void* func, void* arg);
-extern "C" void fn_8008771C(void* group, const char* name, float* value, float min, float max, float step, void* func,
-                            void* arg);
 
 void LastCocoonEgg::fn_8045817C() {
-    void* group = m2A40.Load("LastCocoonEgg");
-    fn_80087994(group, "DebugDisp", &m2A44, 0, 0);
-    fn_80087994(group, "GrowScaling", &m2A4C, 0, 0);
-    fn_8008771C(group, "ThrowPower", &m2A48, 1.0f, 10000.0f, 10.0f, 0, 0);
+    atn::MindowsFolder* group = m2A40.Load("LastCocoonEgg");
+    group->fn_80087994("DebugDisp", &m2A44, 0, 0);
+    group->fn_80087994("GrowScaling", &m2A4C, 0, 0);
+    group->fn_8008771C("ThrowPower", &m2A48, 1.0f, 10000.0f, 10.0f, 0, 0);
 }
 

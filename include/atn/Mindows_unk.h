@@ -188,6 +188,21 @@ public:
         mOpen = 0;
     }
     virtual ~MindowsFolder();
+    // inferred: item creation (formerly extern "C" with the folder as first argument; the multi-float items take
+    // the address of the first float of a vector or color)
+    void fn_800874C8(const char*, int*, int, int, int, MindowsFunc_unk, void*); // inferred: AddInt
+    void fn_800875F8(const char*, unsigned int*, unsigned int, unsigned int, unsigned int, MindowsFunc_unk, void*); // inferred: AddUInt
+    void fn_8008771C(const char*, float*, float, float, float, MindowsFunc_unk, void*); // inferred: AddFloat
+    void fn_80087858(const char*, float*, float, float, float, MindowsFunc_unk, void*); // inferred: AddRadian
+    void fn_80087994(const char*, int*, MindowsFunc_unk, void*); // inferred: AddBool
+    void fn_80087AA0(const char*, unsigned int*, unsigned int, MindowsFunc_unk, void*); // inferred: AddFlag
+    void fn_80087BB4(const char*, void*, float, float, float, MindowsFunc_unk, void*); // inferred: x, y (floats)
+    void fn_80087E9C(const char*, void*, float, float, float, MindowsFunc_unk, void*); // inferred: x, y, z (floats)
+    void fn_8008826C(const char*, void*, float, float, float, MindowsFunc_unk, void*); // inferred: x, y, z, w (floats)
+    void fn_80088724(const char*, void*, float, float, float, MindowsFunc_unk, void*); // inferred: x, y, z in radians
+    void fn_80088AF4(const char*, void*, float, float, float, MindowsFunc_unk, void*); // inferred: R, G, B, A
+    void fn_80088FAC(const char*, void*, float, float, float, MindowsFunc_unk, void*); // inferred: R, G, B
+    MindowsFolder* fn_8008937C(const char*); // inferred: AddFolder (Mindows Temp if the allocation fails)
     virtual void vf14();
     virtual void vf18(const MindowsDrawCtx_unk* ctx, int depth, int* line);
     virtual int vf1C() const;

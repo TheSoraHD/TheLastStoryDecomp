@@ -39,13 +39,6 @@ extern "C" int rand();
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;
 extern "C" int atoi(const char* s);
-extern "C" void fn_80087994(void* group, const char* name, int* value, void* func, void* arg);
-extern "C" void fn_800874C8(void* group, const char* name, int* value, int arg3, int max, int step, void* func,
-                            void* arg);
-extern "C" void fn_8008771C(void* group, const char* name, float* value, float min, float max, float step, void* func,
-                            void* arg);
-extern "C" void fn_80087E9C(void* group, const char* name, atn::Vector3* value, float min, float max, float step,
-                            void* func, void* arg);
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
 extern "C" atn::RenderConfig* lbl_8087EFA8;
@@ -136,12 +129,12 @@ int Em316LastLaser::vf0C() {
     if (fn_8013655C() == 0 && m14B0.fn_80473F50() == 0 && m1574.IsLoading() == 0 && m1580.IsLoading() == 0 &&
         m158C.IsLoading() == 0 && m1598.IsLoading() == 0 && m15A4.IsLoading() == 0 &&
         m15B0.IsLoading() == 0) {
-        void* group = m15BC.Load("Bit");
-        fn_80087994(group, "DebugDisp", &m15C0, 0, 0);
-        fn_80087994(group, "DebugLog", &m15C4, 0, 0);
-        fn_8008771C(group, "AppearMoveRate", &m14EC, 0.01f, 0.99f, 0.1f, 0, 0);
-        fn_800874C8(group, "ActionMode", &m58C, 1, 100, 1, 0, 0);
-        fn_80087E9C(group, "Pos", &mPos, 1.0f, 100.0f, 1.0f, 0, 0);
+        atn::MindowsFolder* group = m15BC.Load("Bit");
+        group->fn_80087994("DebugDisp", &m15C0, 0, 0);
+        group->fn_80087994("DebugLog", &m15C4, 0, 0);
+        group->fn_8008771C("AppearMoveRate", &m14EC, 0.01f, 0.99f, 0.1f, 0, 0);
+        group->fn_800874C8("ActionMode", &m58C, 1, 100, 1, 0, 0);
+        group->fn_80087E9C("Pos", &mPos, 1.0f, 100.0f, 1.0f, 0, 0);
         if (m14B0.fn_80470580() != 0) {
             atn::Csv csv((const char*)m14B0.fn_80470580(), m14B0.fn_8047059C());
             do {

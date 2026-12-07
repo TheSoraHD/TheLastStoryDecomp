@@ -1,6 +1,10 @@
 #ifndef GAME_ENEMYMANAGER_H
 #define GAME_ENEMYMANAGER_H
 
+namespace atn {
+class MindowsFolder;
+}
+
 #include "game/CharaManager.h"
 #include "game/ResHandle.h"
 
@@ -15,7 +19,7 @@ public:
     static EnemyManager* fn_80334B38(atn::Task* parent);
 
     ResHandle mRes; // 0x54
-    void* m58;
+    atn::MindowsFolder* m58;
     int m5C;
 
     static EnemyManager* sInstance; // inferred name (0x8087F408)

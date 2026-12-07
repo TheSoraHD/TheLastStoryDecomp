@@ -248,14 +248,14 @@ GimmickCommon* GimmickManager::fn_803EEE10(int id, int arg) {
     return 0;
 }
 
-void* GimmickManager::fn_803EEE44(int type) {
+atn::MindowsFolder* GimmickManager::fn_803EEE44(int type) {
     if (m74 == 0) {
         return 0;
     }
     if (mTypes[type] == 0) {
         char name[0x20];
         sprintf(name, "gm%03d\0", type);
-        mTypes[type] = fn_8008937C(m74, name);
+        mTypes[type] = m74->fn_8008937C(name);
     }
-    return mTypes[type];
+    return static_cast<atn::MindowsFolder*>(mTypes[type]);
 }

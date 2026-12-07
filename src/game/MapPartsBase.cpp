@@ -404,88 +404,81 @@ inline void fn_804948F0(float* values, atn::CsvBase<char, 9, 13, 34>* csv) {
 }
 
 // inferred: debug menu items (atn/MindowsCommon.h; folders are void* as in the other users)
-extern "C" void* fn_8008937C(void* folder, const char* name);
-extern "C" void fn_800874C8(void* folder, const char* name, int* value, int min, int max, int step, void* func,
-                            void* arg);
-extern "C" void fn_8008771C(void* folder, const char* name, float* value, float min, float max, float step,
-                            void* func, void* arg);
-extern "C" void fn_80087E9C(void* folder, const char* name, float* value, float min, float max, float step,
-                            void* func, void* arg); // inferred: x, y, z
 extern "C" int sprintf(char* buf, const char* format, ...);
 
 // inferred: debug menu of the areas: a folder per area with its scene settings, boxes and lights
 // NONMATCHING: 99.90% - mAreas[i] in the box/light loop conditions is added as offset+base (original base+offset).
-void MapPartsArea::vf1C(void* menu) {
+void MapPartsArea::vf1C(atn::MindowsFolder* menu) {
     for (int i = 0; i < mAreas.size(); i++) {
-        void* folder = fn_8008937C(menu, mAreas[i]->mName);
-        fn_8008771C(folder, "Ambient R", &mAreas[i]->mScene.mAmbient.r, 0.0f, 1.0f, 0.01f, 0, 0);
-        fn_8008771C(folder, "Ambient G", &mAreas[i]->mScene.mAmbient.g, 0.0f, 1.0f, 0.01f, 0, 0);
-        fn_8008771C(folder, "Ambient B", &mAreas[i]->mScene.mAmbient.b, 0.0f, 1.0f, 0.01f, 0, 0);
-        fn_8008771C(folder, "LS R", &mAreas[i]->mScene.mLS.r, 0.0f, 1.0f, 0.01f, 0, 0);
-        fn_8008771C(folder, "LS G", &mAreas[i]->mScene.mLS.g, 0.0f, 1.0f, 0.01f, 0, 0);
-        fn_8008771C(folder, "LS B", &mAreas[i]->mScene.mLS.b, 0.0f, 1.0f, 0.01f, 0, 0);
-        void* fog = fn_8008937C(folder, "Fog");
-        fn_800874C8(fog, "Fog Mode", &mAreas[i]->mScene.mFog.mMode, 0, 6, 1, 0, 0);
-        fn_8008771C(fog, "Fog Start", &mAreas[i]->mScene.mFog.mStart, 0.0f, 10000.0f, 1.0f, 0, 0);
-        fn_8008771C(fog, "Fog End", &mAreas[i]->mScene.mFog.mEnd, 0.0f, 10000.0f, 1.0f, 0, 0);
-        fn_8008771C(fog, "Fog R", &mAreas[i]->mScene.mFog.mColor.r, 0.0f, 1.0f, 0.01f, 0, 0);
-        fn_8008771C(fog, "Fog G", &mAreas[i]->mScene.mFog.mColor.g, 0.0f, 1.0f, 0.01f, 0, 0);
-        fn_8008771C(fog, "Fog B", &mAreas[i]->mScene.mFog.mColor.b, 0.0f, 1.0f, 0.01f, 0, 0);
+        atn::MindowsFolder* folder = menu->fn_8008937C(mAreas[i]->mName);
+        folder->fn_8008771C("Ambient R", &mAreas[i]->mScene.mAmbient.r, 0.0f, 1.0f, 0.01f, 0, 0);
+        folder->fn_8008771C("Ambient G", &mAreas[i]->mScene.mAmbient.g, 0.0f, 1.0f, 0.01f, 0, 0);
+        folder->fn_8008771C("Ambient B", &mAreas[i]->mScene.mAmbient.b, 0.0f, 1.0f, 0.01f, 0, 0);
+        folder->fn_8008771C("LS R", &mAreas[i]->mScene.mLS.r, 0.0f, 1.0f, 0.01f, 0, 0);
+        folder->fn_8008771C("LS G", &mAreas[i]->mScene.mLS.g, 0.0f, 1.0f, 0.01f, 0, 0);
+        folder->fn_8008771C("LS B", &mAreas[i]->mScene.mLS.b, 0.0f, 1.0f, 0.01f, 0, 0);
+        atn::MindowsFolder* fog = folder->fn_8008937C("Fog");
+        fog->fn_800874C8("Fog Mode", &mAreas[i]->mScene.mFog.mMode, 0, 6, 1, 0, 0);
+        fog->fn_8008771C("Fog Start", &mAreas[i]->mScene.mFog.mStart, 0.0f, 10000.0f, 1.0f, 0, 0);
+        fog->fn_8008771C("Fog End", &mAreas[i]->mScene.mFog.mEnd, 0.0f, 10000.0f, 1.0f, 0, 0);
+        fog->fn_8008771C("Fog R", &mAreas[i]->mScene.mFog.mColor.r, 0.0f, 1.0f, 0.01f, 0, 0);
+        fog->fn_8008771C("Fog G", &mAreas[i]->mScene.mFog.mColor.g, 0.0f, 1.0f, 0.01f, 0, 0);
+        fog->fn_8008771C("Fog B", &mAreas[i]->mScene.mFog.mColor.b, 0.0f, 1.0f, 0.01f, 0, 0);
         if (mAreas[i]->mScene.mGodRaySet != 0) {
-            void* godRay = fn_8008937C(folder, "GodRay");
+            atn::MindowsFolder* godRay = folder->fn_8008937C("GodRay");
             mAreas[i]->mScene.fn_8047C780()->fn_800BB4FC(godRay);
         }
         if (mAreas[i]->mScene.mColorMatrixSet != 0) {
-            void* matrix = fn_8008937C(folder, "ColorMatrix");
+            atn::MindowsFolder* matrix = folder->fn_8008937C("ColorMatrix");
             mAreas[i]->mScene.fn_8047C7DC()->fn_800BC194(matrix);
         }
         MapArea* area = mAreas[i];
         if (area->mScene.mRainSet != 0) {
-            area->mScene.mRain.fn_800BB8D8(fn_8008937C(folder, "Rain"));
+            area->mScene.mRain.fn_800BB8D8(folder->fn_8008937C("Rain"));
         }
         if (mAreas[i]->mRainPart != 0) {
             mAreas[i]->mRainPart->vf1C(folder);
         }
         area = mAreas[i];
         if (area->mScene.mHazeSet != 0) {
-            area->mScene.mHaze.fn_800BBA64(fn_8008937C(folder, "Haze"));
+            area->mScene.mHaze.fn_800BBA64(folder->fn_8008937C("Haze"));
         }
         if (mAreas[i]->mScene.mShadowSet != 0) {
             char name[0x100];
             strcpy(name, "Shadows");
-            void* shadows = fn_8008937C(folder, name);
+            atn::MindowsFolder* shadows = folder->fn_8008937C(name);
             mAreas[i]->mScene.fn_8047C7D4()->fn_800BBEFC(shadows);
         }
         if (mAreas[i]->mScene.GetFloorLight_unk() != 0) {
             CharaLightData_unk* floor = mAreas[i]->mScene.GetFloorLight_unk();
             char name[0x100];
             strcpy(name, "Coverage");
-            void* coverage = fn_8008937C(folder, name);
-            fn_8008771C(coverage, "Size X", &floor->mSize.x, 1.0f, 10000.0f, 1.0f, 0, 0);
-            fn_8008771C(coverage, "Size Y", &floor->mSize.y, 1.0f, 10000.0f, 1.0f, 0, 0);
-            fn_8008771C(coverage, "Center X", &floor->m04.x, -100000.0f, 100000.0f, 1.0f, 0, 0);
-            fn_8008771C(coverage, "Center Y", &floor->m04.y, -100000.0f, 100000.0f, 1.0f, 0, 0);
+            atn::MindowsFolder* coverage = folder->fn_8008937C(name);
+            coverage->fn_8008771C("Size X", &floor->mSize.x, 1.0f, 10000.0f, 1.0f, 0, 0);
+            coverage->fn_8008771C("Size Y", &floor->mSize.y, 1.0f, 10000.0f, 1.0f, 0, 0);
+            coverage->fn_8008771C("Center X", &floor->m04.x, -100000.0f, 100000.0f, 1.0f, 0, 0);
+            coverage->fn_8008771C("Center Y", &floor->m04.y, -100000.0f, 100000.0f, 1.0f, 0, 0);
         }
         if (mAreas[i]->mScene.GetLight_unk() != 0 && mAreas[i]->mScene.m074 == 0) {
-            void* clouds = fn_8008937C(folder, "Clouds");
+            atn::MindowsFolder* clouds = folder->fn_8008937C("Clouds");
             CharaLightData_unk* light = mAreas[i]->mScene.GetLight_unk();
-            fn_8008771C(clouds, "Size X", &light->mSize.x, 1.0f, 10000.0f, 1.0f, 0, 0);
-            fn_8008771C(clouds, "Size Y", &light->mSize.y, 1.0f, 10000.0f, 1.0f, 0, 0);
-            fn_8008771C(clouds, "Speed X", &light->m14.x, -10000.0f, 10000.0f, 1.0f, 0, 0);
-            fn_8008771C(clouds, "Speed  Y", &light->m14.y, -10000.0f, 10000.0f, 1.0f, 0, 0);
-            fn_80087E9C(clouds, "Direction", &light->mDir.x, -10000.0f, 10000.0f, 0.01f, 0, 0);
-            fn_800874C8(clouds, "BlendMode", &light->m00, 0, 6, 1, 0, 0);
-            fn_800874C8(clouds, "Frame Rate", &light->m48, 0, 1000, 1, 0, 0);
+            clouds->fn_8008771C("Size X", &light->mSize.x, 1.0f, 10000.0f, 1.0f, 0, 0);
+            clouds->fn_8008771C("Size Y", &light->mSize.y, 1.0f, 10000.0f, 1.0f, 0, 0);
+            clouds->fn_8008771C("Speed X", &light->m14.x, -10000.0f, 10000.0f, 1.0f, 0, 0);
+            clouds->fn_8008771C("Speed  Y", &light->m14.y, -10000.0f, 10000.0f, 1.0f, 0, 0);
+            clouds->fn_80087E9C("Direction", &light->mDir.x, -10000.0f, 10000.0f, 0.01f, 0, 0);
+            clouds->fn_800874C8("BlendMode", &light->m00, 0, 6, 1, 0, 0);
+            clouds->fn_800874C8("Frame Rate", &light->m48, 0, 1000, 1, 0, 0);
         }
         for (unsigned int j = 0; j < mAreas[i]->mSegments.size(); j++) {
             atn::AABB_unk& box = mAreas[i]->mSegments[j];
-            fn_80087E9C(folder, "Box Min", &box.mMin.x, -1000000.0f, 1000000.0f, 1.0f, 0, 0);
-            fn_80087E9C(folder, "Box Max", &box.mMax.x, -1000000.0f, 1000000.0f, 1.0f, 0, 0);
+            folder->fn_80087E9C("Box Min", &box.mMin.x, -1000000.0f, 1000000.0f, 1.0f, 0, 0);
+            folder->fn_80087E9C("Box Max", &box.mMax.x, -1000000.0f, 1000000.0f, 1.0f, 0, 0);
         }
         for (int j = 0; j < mAreas[i]->mScene.fn_800C23E8(); j++) {
             char name[0x100];
             sprintf(name, "Light %d", j);
-            void* lightFolder = fn_8008937C(folder, name);
+            atn::MindowsFolder* lightFolder = folder->fn_8008937C(name);
             mAreas[i]->mScene.GetLight(j)->fn_80079BC8(lightFolder);
         }
         mAreas[i]->mScene.fn_800C2E30(folder);
@@ -589,4 +582,4 @@ void MapPartsBase::fn_80496414(MapPartsBase* next) {
     mNext = next;
 }
 
-void MapPartsBase::vf1C(void*) {}
+void MapPartsBase::vf1C(atn::MindowsFolder*) {}

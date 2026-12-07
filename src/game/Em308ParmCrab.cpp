@@ -24,7 +24,6 @@ extern "C" int rand();
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" void fn_80087994(void* group, const char* name, int* value, void* func, void* arg); // inferred: debug flag
 extern "C" GameTask* lbl_8087F430;
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
 extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
@@ -188,8 +187,8 @@ int Em308ParmCrab::vf0C() {
         mStatus.m18 |= 0x3000000;
         m15D0 += rand() % 60;
         m1258 = m15E0;
-        void* group = m1614.Load("em308_ParmCrab");
-        fn_80087994(group, "DebugDisp", &m1618, 0, 0);
+        atn::MindowsFolder* group = m1614.Load("em308_ParmCrab");
+        group->fn_80087994("DebugDisp", &m1618, 0, 0);
         if (m1438 != 0) {
             m1438->fn_800D246C(0);
             m1438->mFlags |= 4;

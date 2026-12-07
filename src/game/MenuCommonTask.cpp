@@ -23,8 +23,6 @@
 extern "C" MenuD2A_unk* fn_801F3FF8(atn::Task* parent, const char* path, int arg); // inferred: creates a D2A anime
 extern "C" void fn_805115D0(MenuD2A_unk* anime, int arg1, int arg2, float a, float b);
 extern "C" void fn_805114D4(atn::Task* anime, int arg1, int arg2, float a, float b);
-extern "C" void fn_80087BB4(void* group, const char* name, float* value, float min, float max, float step, void* func,
-                            void* arg); // inferred: two floats
 extern "C" void* lbl_8087EF70; // inferred: pad
 extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
 extern "C" int fn_800A55AC(void* pad, int port, int button); // inferred: button repeated
@@ -43,8 +41,6 @@ inline void SetPaneValue2_unk(atn::D2A_Layout_unk* layout, const char* name, flo
     layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
-extern "C" void fn_8008771C(void* group, const char* name, float* value, float min, float max, float step, void* func,
-                            void* arg);
 
 MenuCommonTask* MenuCommonTask::sInstance;
 
@@ -130,10 +126,10 @@ int MenuCommonTask::vf0C() {
             m1E0[i]->mFlags |= 4;
             m1D0[i] = 0;
         }
-        void* group = m1E8.Load("MenuCommon");
-        fn_80087BB4(group, "EquipFace Ofs", &m1EC.x, -1000.0f, 1000.0f, 1.0f, 0, 0);
-        fn_80087BB4(group, "EquipFace Scl", &m1F4.x, -1000.0f, 1000.0f, 1.0f, 0, 0);
-        fn_8008771C(group, "4:3 Desc Ofs", &m1FC, -1000.0f, 1000.0f, 1.0f, 0, 0);
+        atn::MindowsFolder* group = m1E8.Load("MenuCommon");
+        group->fn_80087BB4("EquipFace Ofs", &m1EC.x, -1000.0f, 1000.0f, 1.0f, 0, 0);
+        group->fn_80087BB4("EquipFace Scl", &m1F4.x, -1000.0f, 1000.0f, 1.0f, 0, 0);
+        group->fn_8008771C("4:3 Desc Ofs", &m1FC, -1000.0f, 1000.0f, 1.0f, 0, 0);
         return 1;
     }
     return 0;

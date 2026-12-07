@@ -25,8 +25,6 @@ extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" inline atn::EffectManager* fn_800F7FA0() {
     return lbl_8087F3C0;
 }
-extern "C" void fn_800874C8(void* group, const char* name, int* value, int arg3, int max, int step, void* func,
-                            void* arg);
 
 class BattleTask;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
@@ -764,31 +762,31 @@ void Em315Coffin::fn_80315FE0() {
     }
 }
 
-void Em315Coffin::vf30(void* menu) {
+void Em315Coffin::vf30(atn::MindowsFolder* menu) {
     char name[0x100];
     sprintf(name, "Em315 Coffin[%d]\0", m58);
-    void* group;
+    atn::MindowsFolder* group;
     if (m165C.mRes == 0 && menu != 0 && lbl_8087EF10 != 0) {
-        group = m165C.mRes = fn_8008937C(menu, name);
+        group = m165C.mRes = menu->fn_8008937C(name);
     } else {
         group = 0;
     }
     fn_805A5220(group);
     {
-        void* sub = fn_8008937C(group, "DrainAttack");
-        fn_800874C8(sub, "SkillId", &m15C8.mId, 0, 99999, 1, 0, 0);
-        fn_800874C8(sub, "CoolTime", &m15C8.mInterval, 0, 99999, 1, 0, 0);
+        atn::MindowsFolder* sub = group->fn_8008937C("DrainAttack");
+        sub->fn_800874C8("SkillId", &m15C8.mId, 0, 99999, 1, 0, 0);
+        sub->fn_800874C8("CoolTime", &m15C8.mInterval, 0, 99999, 1, 0, 0);
     }
     {
-        void* sub = fn_8008937C(group, "WideAttack");
-        fn_800874C8(sub, "SkillId", &m15D8.mId, 0, 99999, 1, 0, 0);
-        fn_800874C8(sub, "CoolTime", &m15D8.mInterval, 0, 99999, 1, 0, 0);
+        atn::MindowsFolder* sub = group->fn_8008937C("WideAttack");
+        sub->fn_800874C8("SkillId", &m15D8.mId, 0, 99999, 1, 0, 0);
+        sub->fn_800874C8("CoolTime", &m15D8.mInterval, 0, 99999, 1, 0, 0);
     }
     {
-        void* sub = fn_8008937C(group, "RayAttack");
-        fn_800874C8(sub, "SkillId", &m15E8.mId, 0, 99999, 1, 0, 0);
-        fn_800874C8(sub, "CoolTime", &m15E8.mInterval, 0, 99999, 1, 0, 0);
-        fn_800874C8(sub, "Frame", &m15B8, 0, 99999, 1, 0, 0);
+        atn::MindowsFolder* sub = group->fn_8008937C("RayAttack");
+        sub->fn_800874C8("SkillId", &m15E8.mId, 0, 99999, 1, 0, 0);
+        sub->fn_800874C8("CoolTime", &m15E8.mInterval, 0, 99999, 1, 0, 0);
+        sub->fn_800874C8("Frame", &m15B8, 0, 99999, 1, 0, 0);
     }
 }
 

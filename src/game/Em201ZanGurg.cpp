@@ -26,7 +26,6 @@ class EffectManager;
 #include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
-extern "C" void fn_80087994(void* group, const char* name, int* value, void* func, void* arg);
 // inferred: field (lbl_8087F430); fn_80370AE4 sets an event flag
 extern "C" GameTask* lbl_8087F430;
 
@@ -468,8 +467,8 @@ void Em201ZanGurg::fn_80264C88() {
 // inferred: debug menu of the enemy; removed by the linker, only its strings are left in the pool
 // (after "rightwepoint"). The group name "em305" is the one in the pool.
 void Em201ZanGurg::fn_DebugMenu_unk() {
-    void* group = m1704.Load("em305");
-    fn_80087994(group, "DebugDisp", &m1708, 0, 0);
-    fn_80087994(group, "WaitTime", &m16E0, 0, 0);
-    fn_80087994(group, "AttackFrequicy", &m16E4, 0, 0);
+    atn::MindowsFolder* group = m1704.Load("em305");
+    group->fn_80087994("DebugDisp", &m1708, 0, 0);
+    group->fn_80087994("WaitTime", &m16E0, 0, 0);
+    group->fn_80087994("AttackFrequicy", &m16E4, 0, 0);
 }

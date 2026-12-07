@@ -405,20 +405,10 @@ void GameCameraModeParam_unk::fn_8037E89C(int mode, const GameCameraParam_unk& p
 }
 
 // inferred: debug menu items (atn debug menu, as in gmk/SwingObject.cpp and gmk/Ocean.cpp)
-extern "C" void* fn_8008937C(void* menu, const char* name); // inferred: group of a menu
-extern "C" void fn_8008771C(void* group, const char* name, float* value, float min, float max, float step, void* func,
-                            void* arg);
-extern "C" void fn_80087858(void* group, const char* name, float* value, float min, float max, float step, void* func,
-                            void* arg); // inferred: angle item
-extern "C" void fn_80087994(void* group, const char* name, int* flag, void* func, void* arg); // inferred: switch item
-extern "C" void fn_800874C8(void* group, const char* name, int* value, int min, int max, int step, void* func,
-                            void* arg); // inferred: integer item
-extern "C" void fn_80087E9C(void* group, const char* name, atn::Vector3* value, float min, float max, float step,
-                            void* func, void* arg); // inferred: vector item
 
 // inferred: debug menu of the camera: the parameters of every mode and the global settings
 void GameCamera::fn_8037E9E0() {
-    void* group = m7EC.Load("GameCamera");
+    atn::MindowsFolder* group = m7EC.Load("GameCamera");
     fn_8037ECF0("Default", group, &m51C);
     fn_8037ECF0("Hide", group, &m594);
     fn_8037ECF0("Shoot", group, &m5D0);
@@ -431,38 +421,38 @@ void GameCamera::fn_8037E9E0() {
     fn_8037ECF0("ChaseRear", group, &m6FC);
     fn_8037ECF0("Fix", group, &m738);
     fn_8037ECF0("FixRotY", group, &m774);
-    fn_80087994(group, "DrawDebugInfo", &m7F0, 0, 0);
-    fn_80087858(group, "PadDisableAngle", &mA04, 0.0f, 180.0f, 1.0f, 0, 0);
-    fn_800874C8(group, "PadDisableFrame", &mA08, 0, 300, 1, 0, 0);
-    fn_8008771C(group, "BirdViewLockOnSpeed", &m8D8, 0.0f, 100.0f, 0.01f, 0, 0);
-    fn_8008771C(group, "BirdViewLockOnLength", &m8DC, 0.0f, 100.0f, 0.01f, 0, 0);
-    fn_800874C8(group, "CollisionMode", &m9F4, 0, 2, 1, 0, 0);
-    fn_800874C8(group, "InterpFrame", &m9F0, 1, 999, 1, 0, 0);
-    fn_8008771C(group, "InterpSpeed", &m9EC, 0.0f, 1.0f, 0.001f, 0, 0);
-    void* fix = fn_8008937C(group, "FixProgram");
-    fn_80087E9C(fix, "Position", &m4FC, -10000.0f, 10000.0f, 1.0f, 0, 0);
-    fn_80087E9C(fix, "Target", &m508, -10000.0f, 10000.0f, 1.0f, 0, 0);
-    fn_80087858(fix, "AngleOfView", &m514, -10000.0f, 10000.0f, 1.0f, 0, 0);
-    fn_80087994(fix, "PlayerOffset", &m518, 0, 0);
+    group->fn_80087994("DrawDebugInfo", &m7F0, 0, 0);
+    group->fn_80087858("PadDisableAngle", &mA04, 0.0f, 180.0f, 1.0f, 0, 0);
+    group->fn_800874C8("PadDisableFrame", &mA08, 0, 300, 1, 0, 0);
+    group->fn_8008771C("BirdViewLockOnSpeed", &m8D8, 0.0f, 100.0f, 0.01f, 0, 0);
+    group->fn_8008771C("BirdViewLockOnLength", &m8DC, 0.0f, 100.0f, 0.01f, 0, 0);
+    group->fn_800874C8("CollisionMode", &m9F4, 0, 2, 1, 0, 0);
+    group->fn_800874C8("InterpFrame", &m9F0, 1, 999, 1, 0, 0);
+    group->fn_8008771C("InterpSpeed", &m9EC, 0.0f, 1.0f, 0.001f, 0, 0);
+    atn::MindowsFolder* fix = group->fn_8008937C("FixProgram");
+    fix->fn_80087E9C("Position", &m4FC, -10000.0f, 10000.0f, 1.0f, 0, 0);
+    fix->fn_80087E9C("Target", &m508, -10000.0f, 10000.0f, 1.0f, 0, 0);
+    fix->fn_80087858("AngleOfView", &m514, -10000.0f, 10000.0f, 1.0f, 0, 0);
+    fix->fn_80087994("PlayerOffset", &m518, 0, 0);
 }
 
 // inferred: debug menu of the parameters of a camera mode
-void GameCamera::fn_8037ECF0(const char* name, void* menu, GameCameraParam_unk* param) {
-    void* group = fn_8008937C(menu, name);
-    fn_8008771C(group, "Length", &param->m00, 1.0f, 10000.0f, 5.0f, 0, 0);
-    fn_80087858(group, "AngleOfView", &param->m04, 0.0f, 90.0f, 5.0f, 0, 0);
-    fn_80087858(group, "Pitch", &param->m08, -90.0f, 90.0f, 5.0f, 0, 0);
-    fn_8008771C(group, "OffsetX", &param->m0C, -1000.0f, 1000.0f, 1.0f, 0, 0);
-    fn_8008771C(group, "OffsetY", &param->m10, -1000.0f, 1000.0f, 1.0f, 0, 0);
-    fn_8008771C(group, "OffsetZ", &param->m14, -1000.0f, 1000.0f, 1.0f, 0, 0);
-    fn_8008771C(group, "CrouchOffset", &param->m18, -1000.0f, 1000.0f, 1.0f, 0, 0);
-    fn_8008771C(group, "MoveSpeed", &param->m1C, 0.0f, 1.0f, 0.01f, 0, 0);
-    fn_8008771C(group, "PitchSpeed", &param->m20, 0.0f, 1.0f, 0.01f, 0, 0);
-    fn_8008771C(group, "ZoomSpeed", &param->m24, 0.0f, 1.0f, 0.01f, 0, 0);
-    fn_8008771C(group, "RollSpeed", &param->m28, 0.0f, 1.0f, 0.01f, 0, 0);
-    fn_8008771C(group, "AutoRollSpeed", &param->m2C, 0.0f, 1.0f, 0.001f, 0, 0);
-    fn_8008771C(group, "AutoLockOnSpeed", &param->m30, 0.0f, 1.0f, 0.01f, 0, 0);
-    fn_80087858(group, "OffsetRotY", &param->m34, -180.0f, 180.0f, 1.0f, 0, 0);
+void GameCamera::fn_8037ECF0(const char* name, atn::MindowsFolder* menu, GameCameraParam_unk* param) {
+    atn::MindowsFolder* group = menu->fn_8008937C(name);
+    group->fn_8008771C("Length", &param->m00, 1.0f, 10000.0f, 5.0f, 0, 0);
+    group->fn_80087858("AngleOfView", &param->m04, 0.0f, 90.0f, 5.0f, 0, 0);
+    group->fn_80087858("Pitch", &param->m08, -90.0f, 90.0f, 5.0f, 0, 0);
+    group->fn_8008771C("OffsetX", &param->m0C, -1000.0f, 1000.0f, 1.0f, 0, 0);
+    group->fn_8008771C("OffsetY", &param->m10, -1000.0f, 1000.0f, 1.0f, 0, 0);
+    group->fn_8008771C("OffsetZ", &param->m14, -1000.0f, 1000.0f, 1.0f, 0, 0);
+    group->fn_8008771C("CrouchOffset", &param->m18, -1000.0f, 1000.0f, 1.0f, 0, 0);
+    group->fn_8008771C("MoveSpeed", &param->m1C, 0.0f, 1.0f, 0.01f, 0, 0);
+    group->fn_8008771C("PitchSpeed", &param->m20, 0.0f, 1.0f, 0.01f, 0, 0);
+    group->fn_8008771C("ZoomSpeed", &param->m24, 0.0f, 1.0f, 0.01f, 0, 0);
+    group->fn_8008771C("RollSpeed", &param->m28, 0.0f, 1.0f, 0.01f, 0, 0);
+    group->fn_8008771C("AutoRollSpeed", &param->m2C, 0.0f, 1.0f, 0.001f, 0, 0);
+    group->fn_8008771C("AutoLockOnSpeed", &param->m30, 0.0f, 1.0f, 0.01f, 0, 0);
+    group->fn_80087858("OffsetRotY", &param->m34, -180.0f, 180.0f, 1.0f, 0, 0);
 }
 
 void GameCamera::fn_8037EF30(int a, int b, float f) {

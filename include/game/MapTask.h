@@ -1,6 +1,10 @@
 #ifndef GAME_MAPTASK_H
 #define GAME_MAPTASK_H
 
+namespace atn {
+class MindowsFolder;
+}
+
 #include "atn/AABB_unk.h"
 #include "atn/AABBTree.h"
 #include "atn/FixedArray.h"
@@ -143,7 +147,7 @@ public:
     atn::FixedArray_unk<MapPartsArea*, 8> mAreas; // 0xA0: atn::static_vector<MapPartsArea*, 8> (DWARF)
     MapPartsArea* mNextArea;                  // 0xC4: inferred: area list replacing the current one
     ResHandle mC8;                            // 0xC8: inferred: resource released by the destructor
-    int mCC;
+    atn::MindowsFolder* mCC; // inferred: debug menu folder of the map
     atn::AABBTree mTree;                      // 0xD0
     int mCamera;                              // 0xE0: inferred: current camera (fn_804A04AC)
     int mE4;

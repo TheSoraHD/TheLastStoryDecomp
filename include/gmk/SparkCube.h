@@ -1,6 +1,10 @@
 #ifndef GMK_SPARKCUBE_H
 #define GMK_SPARKCUBE_H
 
+namespace atn {
+class MindowsFolder;
+}
+
 #include "atn/Array_unk.h"
 #include "atn/ColliBase.h"
 #include "atn/EfpHandle_unk.h"
@@ -34,7 +38,7 @@ public:
     virtual float vf58();
     virtual int vf5C();
     virtual int vf60();
-    virtual void vf6C(void* menu);
+    virtual void vf6C(atn::MindowsFolder* menu);
     virtual void vf70(int state);
 
     // inferred: model shown in the current state (body of vf38, also inlined in vf10); name invented

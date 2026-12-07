@@ -22,7 +22,6 @@ extern "C" int atoi(const char* s);
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
 extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
 // inferred: debug menu entry (as in game/Em101ElderZesya.cpp)
-extern "C" void fn_80087994(void* group, const char* name, int* value, void* func, void* arg);
 #include "game/GameCameraSetMode_unk.h"
 extern "C" GameTask* lbl_8087F430;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
@@ -69,8 +68,8 @@ Em101LittleZesyaSecond::Em101LittleZesyaSecond(atn::Task* parent, EnemyInfo_unk*
     } while (csv.fn_8005BBF8());
     std::string path = fn_8006AFF8(dir, name);
     m14B0.vf0C(path.c_str());
-    void* group = m1550.Load("LittleZesyaSecond");
-    fn_80087994(group, "DebugDisp", &m1554, 0, 0);
+    atn::MindowsFolder* group = m1550.Load("LittleZesyaSecond");
+    group->fn_80087994("DebugDisp", &m1554, 0, 0);
     m1520.LoadRequest("ef_bs007a.efp");
     m152C.LoadRequest("ef_sc019a.efp");
     m1538.LoadRequest("ef_sk030b2.efp");

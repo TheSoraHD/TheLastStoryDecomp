@@ -3,6 +3,7 @@
 // fn_800C4A90 creates the GPU material from it; ShaderLOD_unk keeps the shaders of a material by
 // distance. The shader manager that owns them is atn/ShaderManager_unk.cpp.
 #include "atn/Shader_unk.h"
+#include "atn/Mindows_unk.h"
 #include "atn/Memory.h"
 #include "atn/GXDecl.h"
 #include "atn/Material_unk.h"
@@ -19,11 +20,6 @@ extern "C" const char* fn_80081C34(int id);         // inferred: path of the def
 extern "C" int fn_800D1C60(int mode); // inferred: converts a blend mode
 
 // inferred: debug parameter menu (gmk/SwingObject.cpp)
-extern "C" void* fn_8008937C(void* parent, const char* name);
-extern "C" void fn_800874C8(void* group, const char* name, int* value, int arg3, int max, int step, void* func,
-                            void* arg);
-extern "C" void fn_8008771C(void* group, const char* name, float* value, float min, float max, float step, void* func,
-                            void* arg);
 
 // inferred: std::less of the entries (the comparison is an operator< of the entry)
 struct ShaderTexLess_unk {
@@ -274,11 +270,11 @@ void ShaderLOD_unk::fn_800C4F38(Material_unk** out) const {
     *out = fn_800C4A90(mLODs.mData[0].mShader);
 }
 
-void ShaderLOD_unk::fn_800C4F70(void* parent) {
-    void* group = fn_8008937C(parent, mLODs.begin()->mShader->mDesc->m010);
-    fn_800874C8(group, "RefCount", &m00, 0, 10000000, 0, 0, 0);
+void ShaderLOD_unk::fn_800C4F70(atn::MindowsFolder* parent) {
+    atn::MindowsFolder* group = parent->fn_8008937C(mLODs.begin()->mShader->mDesc->m010);
+    group->fn_800874C8("RefCount", &m00, 0, 10000000, 0, 0, 0);
     for (unsigned int i = 0; i < mLODs.size(); i++) {
-        fn_8008771C(group, mLODs[i].mShader->mDesc->m010, &mLODs[i].mDistance, 0.0f, 10000.0f, 1.0f, 0, 0);
+        group->fn_8008771C(mLODs[i].mShader->mDesc->m010, &mLODs[i].mDistance, 0.0f, 10000.0f, 1.0f, 0, 0);
     }
     std::vector<int> unused;
 }

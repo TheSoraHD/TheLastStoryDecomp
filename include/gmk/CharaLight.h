@@ -1,6 +1,10 @@
 #ifndef GMK_CHARALIGHT_H
 #define GMK_CHARALIGHT_H
 
+namespace atn {
+class MindowsFolder;
+}
+
 #include "atn/CharaLightData_unk.h"
 #include "game/GimmickCommon.h"
 
@@ -28,7 +32,7 @@ public:
     virtual void Start();
     virtual int vf40(GimmickMsg_unk* msg);
     virtual int vf60();
-    virtual void vf6C(void* menu);
+    virtual void vf6C(atn::MindowsFolder* menu);
     virtual void vf70(int state);
 
 

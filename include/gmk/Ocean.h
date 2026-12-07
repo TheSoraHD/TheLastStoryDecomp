@@ -1,6 +1,10 @@
 #ifndef GMK_OCEAN_H
 #define GMK_OCEAN_H
 
+namespace atn {
+class MindowsFolder;
+}
+
 #include "atn/Model_unk.h"
 #include "game/GimmickCommon.h"
 
@@ -33,7 +37,7 @@ public:
     virtual void Start();
     virtual atn::Model* vf38();
     virtual int vf40(GimmickMsg_unk* msg);
-    virtual void vf6C(void* menu);
+    virtual void vf6C(atn::MindowsFolder* menu);
     virtual void vf70(int state);
 
     void fn_804186D8(); // inferred: moves the joints

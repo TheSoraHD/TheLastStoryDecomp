@@ -29,12 +29,6 @@ union LensWGPipe_unk {
 
 
 // inferred: debug menu entries
-extern "C" void fn_800874C8(void* group, const char* name, int* value, int arg3, int max, int step, void* func,
-                            void* arg);
-extern "C" void fn_8008771C(void* group, const char* name, float* value, float min, float max, float step, void* func,
-                            void* arg);
-extern "C" void fn_80088AF4(void* group, const char* name, float* value, float min, float max, float step, void* func,
-                            void* arg); // inferred: color
 
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 
@@ -71,9 +65,9 @@ inline void LensSetColor_unk(atn::LensFlareElem* e, const LensColor_unk& c) {
 }
 
 // inferred: creates the debug menu group of `handle` under `parent`
-inline void* LensCreateGroup_unk(ResHandle& handle, void* parent, const char* name) {
+inline atn::MindowsFolder* LensCreateGroup_unk(ResHandle& handle, atn::MindowsFolder* parent, const char* name) {
     if (handle.mRes == 0 && parent != 0 && lbl_8087EF10 != 0) {
-        handle.mRes = fn_8008937C(parent, name);
+        handle.mRes = parent->fn_8008937C(name);
         return handle.mRes;
     }
     return 0;
@@ -116,7 +110,7 @@ LensFlare::LensFlare(int arg, int count, const Vector3& pos, float size) : m04(a
         m20[i].fn_800D5908(name);
     }
     mElems.Resize_unk(count);
-    void* group = LensCreateGroup_unk(m140, lbl_8087EFA8->m04C, "LensFlare");
+    atn::MindowsFolder* group = LensCreateGroup_unk(m140, lbl_8087EFA8->m04C, "LensFlare");
     for (unsigned int i = 0; i < mElems.mCount; i++) {
         LensFlareElem* e = &mElems[i];
         e->m08 = 0.0f;
@@ -125,11 +119,11 @@ LensFlare::LensFlare(int arg, int count, const Vector3& pos, float size) : m04(a
         LensSetColor_unk(e, LensColor_unk(1.0f, 1.0f, 1.0f, 1.0f));
         char name[0x100];
         sprintf(name, "Flare %d", i);
-        void* elemGroup = fn_8008937C(group, name);
-        fn_800874C8(elemGroup, "Type", &e->m00, 0, 6, 1, 0, 0);
-        fn_8008771C(elemGroup, "Size", &e->m04, 0.0f, 1000.0f, 0.1f, 0, 0);
-        fn_8008771C(elemGroup, "Position", &e->m08, -100.0f, 100.0f, 0.01f, 0, 0);
-        fn_80088AF4(elemGroup, "Color", &e->m0C, 0.0f, 1.0f, 0.01f, 0, 0);
+        atn::MindowsFolder* elemGroup = group->fn_8008937C(name);
+        elemGroup->fn_800874C8("Type", &e->m00, 0, 6, 1, 0, 0);
+        elemGroup->fn_8008771C("Size", &e->m04, 0.0f, 1000.0f, 0.1f, 0, 0);
+        elemGroup->fn_8008771C("Position", &e->m08, -100.0f, 100.0f, 0.01f, 0, 0);
+        elemGroup->fn_80088AF4("Color", &e->m0C, 0.0f, 1.0f, 0.01f, 0, 0);
     }
 }
 

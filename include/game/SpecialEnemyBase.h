@@ -1,6 +1,10 @@
 #ifndef GAME_SPECIALENEMYBASE_H
 #define GAME_SPECIALENEMYBASE_H
 
+namespace atn {
+class MindowsFolder;
+}
+
 #include "atn/LH_Binary.h"
 #include "game/EnemyTask.h"
 #include "math/Vec.h"
@@ -130,7 +134,7 @@ public:
     void fn_805A4A1C(SpecialFlag_unk* flag, int value);     // inferred: writes the flag
     int fn_805A4A54(const SpecialAim_unk* aim); // inferred: nonzero when the player aims at `aim`
     void fn_805A4F1C(int motion, int arg2, int arg3, float speed, float blend); // inferred: plays a motion
-    void fn_805A5220(void* group); // inferred: debug menu entries
+    void fn_805A5220(atn::MindowsFolder* group); // inferred: debug menu entries
 
     EnemyInfo_unk* m14B0; // inferred: spawn description
     atn::LH_Binary m14B4; // inferred: data file of the enemy

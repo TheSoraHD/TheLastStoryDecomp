@@ -926,11 +926,6 @@ extern "C" double acos(double x);
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 
 // inferred: debug menu entries (as in game/Em315Coffin.cpp)
-extern "C" void fn_80087994(void* group, const char* name, int* value, void* func, void* arg);
-extern "C" void fn_800874C8(void* group, const char* name, int* value, int min, int max, int step, void* func,
-                            void* arg);
-extern "C" void fn_8008771C(void* group, const char* name, float* value, float min, float max, float step, void* func,
-                            void* arg);
 
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 
@@ -2310,19 +2305,19 @@ int EnemyQuarkSecond::fn_803446BC(const atn::Vector3& pos) {
 }
 
 void EnemyQuarkSecond::fn_80344780() {
-    void* group = m175C.Load("Quark");
-    fn_80087994(group, "DebugDisp", &m1760, 0, 0);
-    fn_800874C8(group, "AttackWaitTime", &m176C, 1, 999999, 1, 0, 0);
-    fn_800874C8(group, "GatheringBurstCount", &m16CC, 1, 999999, 1, 0, 0);
-    fn_800874C8(group, "DownCount", &m16A4, 1, 999999, 1, 0, 0);
-    fn_800874C8(group, "StundUpDamageCount", &m16A8, 1, 999999, 1, 0, 0);
-    fn_800874C8(group, "AttakedInStick", &m1770, 1, 999, 1, 0, 0);
-    fn_8008771C(group, "ShortRange", &m177C, 0.0f, 9999.0f, 0.01f, 0, 0);
-    fn_8008771C(group, "MiddleRange", &m1780, 0.0f, 9999.0f, 0.01f, 0, 0);
-    fn_8008771C(group, "LongRange", &m1784, 0.0f, 9999.0f, 0.01f, 0, 0);
-    fn_8008771C(group, "SwordDirectionLine", &m1774, 0.0f, 1000.0f, 0.01f, 0, 0);
-    fn_800874C8(group, "SwordThrowTime", &m1778, 0, 999999, 1, 0, 0);
-    fn_8008771C(group, "ShockExpandSonicWave", &m1764, 0.0f, 100.0f, 0.01f, 0, 0);
+    atn::MindowsFolder* group = m175C.Load("Quark");
+    group->fn_80087994("DebugDisp", &m1760, 0, 0);
+    group->fn_800874C8("AttackWaitTime", &m176C, 1, 999999, 1, 0, 0);
+    group->fn_800874C8("GatheringBurstCount", &m16CC, 1, 999999, 1, 0, 0);
+    group->fn_800874C8("DownCount", &m16A4, 1, 999999, 1, 0, 0);
+    group->fn_800874C8("StundUpDamageCount", &m16A8, 1, 999999, 1, 0, 0);
+    group->fn_800874C8("AttakedInStick", &m1770, 1, 999, 1, 0, 0);
+    group->fn_8008771C("ShortRange", &m177C, 0.0f, 9999.0f, 0.01f, 0, 0);
+    group->fn_8008771C("MiddleRange", &m1780, 0.0f, 9999.0f, 0.01f, 0, 0);
+    group->fn_8008771C("LongRange", &m1784, 0.0f, 9999.0f, 0.01f, 0, 0);
+    group->fn_8008771C("SwordDirectionLine", &m1774, 0.0f, 1000.0f, 0.01f, 0, 0);
+    group->fn_800874C8("SwordThrowTime", &m1778, 0, 999999, 1, 0, 0);
+    group->fn_8008771C("ShockExpandSonicWave", &m1764, 0.0f, 100.0f, 0.01f, 0, 0);
 }
 
 void EnemyQuarkSecond::fn_803449AC() {

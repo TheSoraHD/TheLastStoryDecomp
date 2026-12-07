@@ -1,6 +1,10 @@
 #ifndef ATN_RENDERSETTING_UNK_H
 #define ATN_RENDERSETTING_UNK_H
 
+namespace atn {
+class MindowsFolder;
+}
+
 #include "math/Vec.h"
 #include "atn/Csv.h"
 #include "atn/ColorMatrixParam_unk.h"
@@ -106,7 +110,7 @@ public:
             : mEnabled(0), mDebug(0), m08(2), mIterations(3), mDirectional(1), mUseColor(0), mMode(0),
               mBlurWidth(-3.0f), mBlurHeight(-3.0f), mRadialScale(1.0f), mColor(0.75f, 0.75f, 0.75f, 1.0f),
               mPos(0.0f, 1.0f, 0.0f), mRadius(100.0f) {}
-        void fn_800BB4FC(void* menu);
+        void fn_800BB4FC(atn::MindowsFolder* menu);
         void fn_800BB6C0(RsCsv_unk* csv);
 
         int mEnabled;        // 0x00: *Enabled
@@ -151,7 +155,7 @@ public:
     // inferred: default shadow (inlined in MapTask::fn_8049ED90; name invented)
     void ResetShadow_unk() { m104 = ShadowParam_unk(); }
 
-    void* m000;               // 0x000: inferred: "Render" menu
+    atn::MindowsFolder* m000; // 0x000: inferred: "Render" menu
     int m004;                 // DrawLight
     int m008;                 // UnuseModelFrustum
     int m00C;                 // DrawModelBone
@@ -167,7 +171,7 @@ public:
     int m034;                 // Gamma (value)
     int m038;                 // ScreenShot
     RsColor_unk m03C;         // ClearColor
-    void* m04C;               // inferred: root of the debug menu
+    atn::MindowsFolder* m04C;               // inferred: root of the debug menu
     int m050;                 // Simple Shaders
     BloomParam_unk m054;      // Bloom
     DofParam_unk mDof;        // 0x0D4: Dof

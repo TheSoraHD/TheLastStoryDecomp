@@ -84,7 +84,7 @@ void MapPartsRain::fn_8049D1A4(MapPartsRain* a, MapPartsRain* b, float t) {
     mRain.fn_800B28F8(&a->mRain, &b->mRain, t);
 }
 
-void MapPartsRain::vf1C(void* menu) {
+void MapPartsRain::vf1C(atn::MindowsFolder* menu) {
     mRain.fn_800B23C8(menu);
 }
 

@@ -30,7 +30,6 @@ extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
 extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
 extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet/skill data by id
 // inferred: debug menu helper (as in game/CharaTask.cpp)
-extern "C" void fn_80087994(void* group, const char* name, int* value, void* func, void* arg);
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0 (two flags at 0xC4/0xC8 are
 // set around the spin effect, as in game/Em209SmallGolem.cpp)
@@ -320,8 +319,8 @@ int Em204MulueMp::vf0C() {
         if (m1590.size() != 0) {
             m15D4 = m1590.mData[0]->mPos;
         }
-        void* group = m1858.Load("em204");
-        fn_80087994(group, "DebugDisp", &m185C, 0, 0);
+        atn::MindowsFolder* group = m1858.Load("em204");
+        group->fn_80087994("DebugDisp", &m185C, 0, 0);
         if (m1438 != 0) {
             m1438->fn_800D246C(0);
             m1438->mFlags |= 4;

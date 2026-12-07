@@ -18,7 +18,6 @@ extern "C" int atoi(const char* s);
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
 extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet/skill data by id
-extern "C" void fn_80087994(void* group, const char* name, int* value, void* func, void* arg);
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0 (as in game/Em209BigGolem.cpp)
 namespace atn {
@@ -106,7 +105,7 @@ int Em303KrakenFootMp::vf0C() {
     if (m1510.IsLoading() != 0) {
         return 0;
     }
-    fn_80087994(m151C.Load("Em303KrakenFootMp"), "DebugDisp", &m1520, 0, 0);
+    (m151C.Load("Em303KrakenFootMp"))->fn_80087994("DebugDisp", &m1520, 0, 0);
     if (m1438 != 0) {
         m1438->fn_800D246C(0);
         m1438->mFlags |= 4;

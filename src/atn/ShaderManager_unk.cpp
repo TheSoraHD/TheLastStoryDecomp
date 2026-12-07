@@ -2,12 +2,12 @@
 // shader files, builds a shader (atn/Shader_unk.cpp) for each material description and one
 // level-of-detail list per shader. It has its own string pool and 0.0f, so it is a file of its own.
 #include "atn/RenderSetting_unk.h"
+#include "atn/Mindows_unk.h"
 #include "atn/Shader_unk.h"
 #include "atn/LH_Model.h"
 #include "atn/Memory.h"
 
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-extern "C" void* fn_8008937C(void* parent, const char* name); // inferred: debug menu group
 
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 
@@ -137,7 +137,7 @@ void ShaderManager_unk::LoadShaders_unk() {
 
 // inferred: one LOD list per shader (name invented; removed by the linker once inlined)
 void ShaderManager_unk::CreateLODs_unk() {
-    void* group = fn_8008937C(lbl_8087EFA8->m04C, "ShaderLODs");
+    atn::MindowsFolder* group = lbl_8087EFA8->m04C->fn_8008937C("ShaderLODs");
     for (ShaderTex_unk** it = mShaders.begin(); it != mShaders.end(); it++) {
         ShaderLOD_unk* lod = new ((MemoryTag)6, "", "", 0) ShaderLOD_unk;
         lod->fn_800C4ECC(*it, 0.0f);

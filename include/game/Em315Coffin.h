@@ -1,6 +1,10 @@
 #ifndef GAME_EM315COFFIN_H
 #define GAME_EM315COFFIN_H
 
+namespace atn {
+class MindowsFolder;
+}
+
 #include "atn/EfpHandle_unk.h"
 #include "atn/ResLoader_unk.h"
 #include "game/ResHandle.h"
@@ -106,7 +110,7 @@ public:
     virtual void vf10();
     virtual void vf14();
     virtual void vf28();
-    virtual void vf30(void* menu);
+    virtual void vf30(atn::MindowsFolder* menu);
     virtual void vf40(HitMsg_unk* hit);
     virtual float vfA0();
     virtual void vfFC();

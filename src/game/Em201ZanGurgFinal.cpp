@@ -35,7 +35,6 @@ extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
 extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
-extern "C" void fn_80087994(void* group, const char* name, int* value, void* func, void* arg);
 #include "db/WeaponParam_unk.h"
 // inferred: shield of the arena (fn_800457A4 makes a part, as in game/CharaTask.cpp; fn_80206C50 returns the
 // weapon data of an item id, as in gmk/DropItem.cpp)
@@ -521,8 +520,8 @@ Em201ZanGurgFinal::Em201ZanGurgFinal(atn::Task* parent, EnemyInfo_unk* info)
     } while (csv.fn_8005BBF8());
     std::string path = fn_8006AFF8(dir, name);
     m14B0.vf0C(path.c_str());
-    void* group = m168C.Load("Em201ZanGurgFinal");
-    fn_80087994(group, "DebugDisp", &m1690, 0, 0);
+    atn::MindowsFolder* group = m168C.Load("Em201ZanGurgFinal");
+    group->fn_80087994("DebugDisp", &m1690, 0, 0);
     m1564.LoadRequest("/effect/ef_bs007a.efp");
     m1570.LoadRequest("/effect/ef_bs065a.efp");
     m157C.LoadRequest("/effect/ef_bs065c.efp");

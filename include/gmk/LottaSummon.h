@@ -1,6 +1,10 @@
 #ifndef GMK_LOTTASUMMON_H
 #define GMK_LOTTASUMMON_H
 
+namespace atn {
+class MindowsFolder;
+}
+
 #include "atn/EfpHandle_unk.h"
 #include "game/GimmickCommon.h"
 
@@ -29,7 +33,7 @@ public:
     virtual void Start();
     virtual int vf40(GimmickMsg_unk* msg);
     virtual int vf60();
-    virtual void vf6C(void* menu);
+    virtual void vf6C(atn::MindowsFolder* menu);
     virtual void vf70(int state);
 
     atn::EfpFile mEfp[5]; // 0xF4: [1..4] "EFP" in order; [1]/[2] states 1/2, [3] state 3, [4] summon

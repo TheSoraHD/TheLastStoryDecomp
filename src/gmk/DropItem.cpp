@@ -729,6 +729,6 @@ extern "C" int fn_8040B394(int item) {
 
 namespace gmk {
 
-void DropItem::vf6C(void* menu) {}
+void DropItem::vf6C(atn::MindowsFolder* menu) {}
 
 } // namespace gmk

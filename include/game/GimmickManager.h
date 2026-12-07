@@ -1,6 +1,10 @@
 #ifndef GAME_GIMMICKMANAGER_H
 #define GAME_GIMMICKMANAGER_H
 
+namespace atn {
+class MindowsFolder;
+}
+
 #include "atn/Array_unk.h"
 #include "atn/Task.h"
 #include "game/ResHandle.h"
@@ -37,7 +41,7 @@ public:
     // the loader's callback, the weak copy follows fn_803EE5AC).
     void fn_803EE7FC(const gmk::SeTable& table) { mSeTables.push_back(table); }
     GimmickCommon* fn_803EEE10(int id, int arg); // inferred: finds a gimmick
-    void* fn_803EEE44(int type);                 // inferred: debug data of a gimmick type
+    atn::MindowsFolder* fn_803EEE44(int type);                 // inferred: debug data of a gimmick type
 
     GimmickCommon* mHead; // 0x48
     int mCount;           // 0x4C
@@ -48,7 +52,7 @@ public:
     LoadSeTableTask* mLoadTask;              // 0x68
     int mLoading;                            // 0x6C
     ResHandle mRes;                          // 0x70
-    void* m74;
+    atn::MindowsFolder* m74;
     atn::SimpleArray<void*> mTypes;           // 0x78: inferred: per gimmick type, see fn_803EEE44
     GimmickCommon* m80;
     GimmickCommon* m84;

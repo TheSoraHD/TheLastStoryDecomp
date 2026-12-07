@@ -1,6 +1,10 @@
 #ifndef GMK_SAVEPOINT_H
 #define GMK_SAVEPOINT_H
 
+namespace atn {
+class MindowsFolder;
+}
+
 #include "atn/Model_unk.h"
 #include "atn/EfpHandle_unk.h"
 #include "game/GimmickCommon.h"
@@ -32,7 +36,7 @@ public:
     virtual int vf48(const atn::Vector3* pos, const atn::Vector3* dir, int flag);
     virtual void vf4C(CharaTask* chara);
     virtual int vf60();
-    virtual void vf6C(void* menu);
+    virtual void vf6C(atn::MindowsFolder* menu);
     virtual void vf70(int state);
 
     atn::ModelBase mModel;     // 0xF4: "MODEL"

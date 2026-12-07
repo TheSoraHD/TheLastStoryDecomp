@@ -1,6 +1,10 @@
 #ifndef GMK_CANNON_H
 #define GMK_CANNON_H
 
+namespace atn {
+class MindowsFolder;
+}
+
 #include "atn/EfpHandle_unk.h"
 #include "atn/Model_unk.h"
 #include "game/GimmickCommon.h"
@@ -25,7 +29,7 @@ public:
     virtual void Start();
     virtual atn::Model* vf38();
     virtual int vf40(GimmickMsg_unk* msg);
-    virtual void vf6C(void* menu);
+    virtual void vf6C(atn::MindowsFolder* menu);
     virtual void vf70(int state);
 
     atn::Model mModel;                     // 0xF4: "MODEL"

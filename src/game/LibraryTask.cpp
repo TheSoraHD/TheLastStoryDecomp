@@ -47,10 +47,6 @@ extern "C" float lbl_8087E034 = 12.0f; // FontH
 extern "C" float lbl_8087E038 = 215.0f; // FontWindowW
 extern "C" int lbl_8087E03C = 19;   // LineNum
 extern "C" float lbl_8087E040 = 2.0f; // LineSpace
-extern "C" void fn_800874C8(void* group, const char* name, int* value, int arg3, int max, int step, void* func,
-                            void* arg);
-extern "C" void fn_8008771C(void* group, const char* name, float* value, float min, float max, float step, void* func,
-                            void* arg);
 
 static const char* const sSeTable[] = {"SE_EV1605_001", "SE_EV1605_003", "SE_EV1605_002"};
 
@@ -129,12 +125,12 @@ int LibraryTask::vf0C() {
         fn_804A3A68(m58[i], 1, 0, 0.0f, 1.0f);
         m58[i]->mFlags |= 4;
     }
-    void* menu = mMenu.Load("Library");
-    fn_8008771C(menu, "FontW", &lbl_8087E030, -1000.0f, 1000.0f, 0.1f, 0, 0);
-    fn_8008771C(menu, "FontH", &lbl_8087E034, -1000.0f, 1000.0f, 0.1f, 0, 0);
-    fn_8008771C(menu, "FontWindowW", &lbl_8087E038, -1000.0f, 1000.0f, 0.1f, 0, 0);
-    fn_800874C8(menu, "LineNum", &lbl_8087E03C, 0, 10000, 1, 0, 0);
-    fn_8008771C(menu, "LineSpace", &lbl_8087E040, -1000.0f, 1000.0f, 0.1f, 0, 0);
+    atn::MindowsFolder* menu = mMenu.Load("Library");
+    menu->fn_8008771C("FontW", &lbl_8087E030, -1000.0f, 1000.0f, 0.1f, 0, 0);
+    menu->fn_8008771C("FontH", &lbl_8087E034, -1000.0f, 1000.0f, 0.1f, 0, 0);
+    menu->fn_8008771C("FontWindowW", &lbl_8087E038, -1000.0f, 1000.0f, 0.1f, 0, 0);
+    menu->fn_800874C8("LineNum", &lbl_8087E03C, 0, 10000, 1, 0, 0);
+    menu->fn_8008771C("LineSpace", &lbl_8087E040, -1000.0f, 1000.0f, 0.1f, 0, 0);
     return 1;
 }
 

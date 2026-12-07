@@ -1,9 +1,10 @@
 #ifndef ATN_LAYER3D_H
 #define ATN_LAYER3D_H
 
+#include "atn/Mindows_unk.h"
+
 // inferred: registers a debug toggle `name` bound to `flag` (AddBool of atn/MindowsCommon.h: callback
 // called with `arg` and the address of the value pointer)
-extern "C" void fn_80087994(void* menu, const char* name, int* flag, void (*func)(void*, void*), void* arg);
 
 namespace atn {
 
@@ -29,7 +30,7 @@ public:
     int fn_804ABEF8() { return m0C; } // inferred: weak copy 0x804ABEF8
     IRenderLayer(const char* name, int arg0C = -1, int arg10 = -1) : m04(1), mName(name), m0C(arg0C), m10(arg10) {}
     virtual ~IRenderLayer() {}
-    virtual void vf0C(void* menu) { fn_80087994(menu, mName, &m04, 0, 0); } // 0x800B320C (weak)
+    virtual void vf0C(atn::MindowsFolder* menu) { menu->fn_80087994(mName, &m04, 0, 0); } // 0x800B320C (weak)
     virtual void vf10(void*) = 0; // inferred: queues the draw list (LayerShadow and LayerOcclusionCPU read it)
     virtual void vf14(void* arg) = 0;
     virtual void vf18() {} // 0x800B3208 (weak)

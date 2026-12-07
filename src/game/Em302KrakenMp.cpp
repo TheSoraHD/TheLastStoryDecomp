@@ -36,7 +36,6 @@ extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
 extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
-extern "C" void fn_80087994(void* group, const char* name, int* value, void* func, void* arg);
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0
@@ -1091,7 +1090,7 @@ void Em302KrakenMp::fn_802E177C() {
 }
 
 void Em302KrakenMp::fn_802E1A0C() {
-    fn_80087994(m1658.Load("Em302KrakenMp"), "DebugDisp", &m165C, 0, 0);
+    (m1658.Load("Em302KrakenMp"))->fn_80087994("DebugDisp", &m165C, 0, 0);
 }
 
 void Em302KrakenMp::vf110(SpecialState_unk* state) {

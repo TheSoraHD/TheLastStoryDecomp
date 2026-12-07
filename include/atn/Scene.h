@@ -1,6 +1,10 @@
 #ifndef ATN_SCENE_H
 #define ATN_SCENE_H
 
+namespace atn {
+class MindowsFolder;
+}
+
 #include "math/Vec.h"
 #include "std/vector.h"
 #include "atn/Color.h"
@@ -55,7 +59,7 @@ public:
     void fn_800C2B24(const Vector2_unk* pos, const Vector2_unk* size, const char* path); // inferred: floor light
     void fn_800C2C20(const Plane_unk* plane); // inferred: sets the reflection plane
     void fn_800C2D88();                // inferred: debug drawing of the lights
-    void fn_800C2E30(void* menu);      // inferred: debug menu
+    void fn_800C2E30(atn::MindowsFolder* menu);      // inferred: debug menu
 
     // inferred: weak copies 0x80185188, 0x801856A4 and 0x801856AC (game/GameConfig_unk.cpp). AddLight_unk is
     // inline, defined in atn/SceneAddLight_unk.h (atn::Light is only declared here)

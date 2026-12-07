@@ -61,10 +61,6 @@ extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector (.bss, 0x10 bytes
 
 // inferred: debug menu entries
 typedef void (*EnvSeMenuCallback_unk)(void* arg);
-extern "C" void fn_8008771C(void* group, const char* name, float* value, float min, float max, float step,
-                            EnvSeMenuCallback_unk callback, void* arg);
-extern "C" void fn_800874C8(void* group, const char* name, int* value, int min, int max, int step,
-                            EnvSeMenuCallback_unk callback, void* arg);
 
 // inferred: shape test of the collision library (as in game/EnvSeBase.cpp)
 struct EnvSeListener_unk {
@@ -88,8 +84,8 @@ EnvSeManager::EnvSeManager(atn::Task* parent)
       m1A0(0), m1A4(0), m1AC(0) {
     m1AC = m1A8.Load("EnvSE");
     if (m1AC != 0) {
-        fn_800874C8(m1AC, "DebugLevel", &m1A4, 0, 99, 1, 0, 0);
-        fn_8008771C(m1AC, "ReduceVolume", &m190, 0.0f, 2.0f, 0.1f, 0, 0);
+        m1AC->fn_800874C8("DebugLevel", &m1A4, 0, 99, 1, 0, 0);
+        m1AC->fn_8008771C("ReduceVolume", &m190, 0.0f, 2.0f, 0.1f, 0, 0);
     }
     mBgm[0].m0C = 1;
     mBgm[1].m0C = 1;

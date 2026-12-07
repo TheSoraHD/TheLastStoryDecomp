@@ -24,7 +24,6 @@ extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 struct HomingParam_unk;
-extern "C" void fn_80087994(void* group, const char* name, int* value, void* func, void* arg); // inferred: debug menu
 extern "C" GameTask* lbl_8087F430;
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
 extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
@@ -235,8 +234,8 @@ int Em202SpiderBase::vf0C() {
         mStatus.m18 |= 0x10000;
         mStatus.m18 |= 0x4218;
         mStatus.m18 |= 0x3800000;
-        void* group = m15D4.Load("em308_ParmCrab");
-        fn_80087994(group, "DebugDisp", &m15D8, 0, 0);
+        atn::MindowsFolder* group = m15D4.Load("em308_ParmCrab");
+        group->fn_80087994("DebugDisp", &m15D8, 0, 0);
         if (m1438 != 0) {
             m1438->fn_800D246C(0);
             m1438->mFlags |= 4;

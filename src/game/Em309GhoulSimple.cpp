@@ -22,10 +22,6 @@ extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" int atoi(const char* s);
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" void fn_800874C8(void* group, const char* name, int* value, int arg3, int max, int step, void* func,
-                            void* arg);
-extern "C" void fn_8008771C(void* group, const char* name, float* value, float min, float max, float step, void* func,
-                            void* arg);
 extern "C" int rand();
 extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: skill data by id
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
@@ -851,34 +847,34 @@ boost::function<void()> Em309GhoulSimple::vfB4(CharaTask* chara) {
     return boost::bind(&CharaTask::fn_80178208, chara, next);
 }
 
-void Em309GhoulSimple::vf30(void* menu) {
+void Em309GhoulSimple::vf30(atn::MindowsFolder* menu) {
     char name[0x100];
     sprintf(name, "Em309 GhoulLight[%d]\0", m58);
-    void* group;
+    atn::MindowsFolder* group;
     if (m1650.mRes == 0 && menu != 0 && lbl_8087EF10 != 0) {
-        group = m1650.mRes = fn_8008937C(menu, name);
+        group = m1650.mRes = menu->fn_8008937C(name);
     } else {
         group = 0;
     }
     fn_805A5220(group);
     {
-        void* sub = fn_8008937C(group, "AttackNormal");
-        fn_800874C8(sub, "SkillID", &m14E8, 0, 999999, 1, 0, 0);
-        fn_800874C8(sub, "CoolTime", &m14F0, 0, 999999, 1, 0, 0);
+        atn::MindowsFolder* sub = group->fn_8008937C("AttackNormal");
+        sub->fn_800874C8("SkillID", &m14E8, 0, 999999, 1, 0, 0);
+        sub->fn_800874C8("CoolTime", &m14F0, 0, 999999, 1, 0, 0);
     }
     {
-        void* sub = fn_8008937C(group, "AttackLong");
-        fn_800874C8(sub, "SkillID", &m14E8, 0, 999999, 1, 0, 0);
-        fn_800874C8(sub, "ChargeTime", &m14EC, 0, 999999, 1, 0, 0);
-        fn_800874C8(sub, "CoolTime", &m14F0, 0, 999999, 1, 0, 0);
+        atn::MindowsFolder* sub = group->fn_8008937C("AttackLong");
+        sub->fn_800874C8("SkillID", &m14E8, 0, 999999, 1, 0, 0);
+        sub->fn_800874C8("ChargeTime", &m14EC, 0, 999999, 1, 0, 0);
+        sub->fn_800874C8("CoolTime", &m14F0, 0, 999999, 1, 0, 0);
     }
     {
-        void* sub = fn_8008937C(group, "AttackRolling");
-        fn_800874C8(sub, "SkillID", &m14E8, 0, 999999, 1, 0, 0);
+        atn::MindowsFolder* sub = group->fn_8008937C("AttackRolling");
+        sub->fn_800874C8("SkillID", &m14E8, 0, 999999, 1, 0, 0);
     }
-    fn_8008771C(group, "AttackDistance", &m14E4, 0.0f, 9999.0f, 1.0f, 0, 0);
-    fn_800874C8(group, "WaitFrame", &m1528, 0, 999, 1, 0, 0);
-    fn_800874C8(group, "SometimeAttackLong", &m1538, 0, 999, 1, 0, 0);
+    group->fn_8008771C("AttackDistance", &m14E4, 0.0f, 9999.0f, 1.0f, 0, 0);
+    group->fn_800874C8("WaitFrame", &m1528, 0, 999, 1, 0, 0);
+    group->fn_800874C8("SometimeAttackLong", &m1538, 0, 999, 1, 0, 0);
 }
 
 float Em309GhoulSimple::vf90() {

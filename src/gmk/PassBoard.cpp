@@ -284,7 +284,7 @@ int PassBoard::vf60() {
     return m54 == 1;
 }
 
-void PassBoard::vf6C(void* menu) {}
+void PassBoard::vf6C(atn::MindowsFolder* menu) {}
 
 atn::Model* PassBoard::vf38() {
     return &mModel;

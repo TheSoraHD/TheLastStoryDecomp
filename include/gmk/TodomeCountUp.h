@@ -1,6 +1,10 @@
 #ifndef GMK_TODOMECOUNTUP_H
 #define GMK_TODOMECOUNTUP_H
 
+namespace atn {
+class MindowsFolder;
+}
+
 #include "atn/LH_Binary.h"
 #include "game/GimmickCommon.h"
 
@@ -26,7 +30,7 @@ public:
     virtual void Start();
     virtual int vf40(GimmickMsg_unk* msg);
     virtual int vf60();
-    virtual void vf6C(void* menu);
+    virtual void vf6C(atn::MindowsFolder* menu);
 
     GimmickDesc_unk* mDesc; // 0xF4
     void* mTarget;          // 0xF8: inferred: character whose finishing blows are counted

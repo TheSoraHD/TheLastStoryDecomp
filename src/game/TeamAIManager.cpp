@@ -20,7 +20,6 @@ extern "C" int sprintf(char* buf, const char* fmt, ...);
 struct Pad_unk;
 extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
 extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
-extern "C" void fn_80087994(void* menu, const char* name, int* flag, void* func, void* arg);
 
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
@@ -90,7 +89,7 @@ TeamAIManager::~TeamAIManager() {
 // first in the pool)
 TeamAIManager::TeamAIManager(atn::Task* parent) : atn::Task(parent), m60(0), mDebug(0), mSelected(0) {
     lbl_8087FA04 = 0;
-    fn_80087994(mMenu.Load("TeamAI"), "DebugMode", &mDebug, 0, 0);
+    (mMenu.Load("TeamAI"))->fn_80087994("DebugMode", &mDebug, 0, 0);
 }
 
 TeamAIManager* TeamAIManager::Create_unk(atn::Task* parent) {
@@ -102,8 +101,8 @@ TeamAIManager* TeamAIManager::Create_unk(atn::Task* parent) {
 
 // inferred: removed by the linker; only their literals are left in the pool, each followed by an
 // extra zero byte as in gmk/SwingObject.cpp (names invented)
-void TeamDefault_unk(void* menu, int* flag) {
-    fn_80087994(menu, "team_default\0", flag, 0, 0);
+void TeamDefault_unk(atn::MindowsFolder* menu, int* flag) {
+    menu->fn_80087994("team_default\0", flag, 0, 0);
 }
 void TeamName_unk(char* buf, int id) {
     sprintf(buf, "ai_team%03d\0", id);

@@ -1,6 +1,10 @@
 #ifndef GAME_NEWCAMPPARTSHINT_H
 #define GAME_NEWCAMPPARTSHINT_H
 
+namespace atn {
+class MindowsFolder;
+}
+
 #include "game/NewCampPartsBase.h"
 #include "std/vector.h"
 
@@ -39,7 +43,7 @@ public:
     virtual void vf2C();                                       // 0x80515E44
     virtual void vf30();                                       // 0x80515AC8
     virtual void vf3C(int show);                               // 0x80515954
-    virtual void vf40(void* group);                            // 0x8051673C
+    virtual void vf40(atn::MindowsFolder* group);                            // 0x8051673C
     virtual void vf48();                                       // 0x80516904
     virtual int vf4C();                                        // 0x80514B38
     void fn_80515F28(int mode); // inferred: changes the mode

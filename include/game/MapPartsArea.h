@@ -1,6 +1,10 @@
 #ifndef GAME_MAPPARTSAREA_H
 #define GAME_MAPPARTSAREA_H
 
+namespace atn {
+class MindowsFolder;
+}
+
 #include "atn/LH_Binary.h"
 #include "game/MapPartsBase.h"
 #include "std/vector.h"
@@ -27,7 +31,7 @@ public:
     virtual int vf0C();
     virtual void vf10();
     virtual void vf14();
-    virtual void vf1C(void* menu);
+    virtual void vf1C(atn::MindowsFolder* menu);
     virtual atn::AABB_unk vf24(atn::AABBTree* tree);
 
     // creates the part from the file named in the csv (RSO name; 0x80491EA0)

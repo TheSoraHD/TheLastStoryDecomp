@@ -588,12 +588,12 @@ void Em205Ogre::fn_802B98B0() {
     m1420 = 1.2f * (head.y - top.y + 2.0f * m620);
 }
 
-void Em205Ogre::vf30(void* menu) {
+void Em205Ogre::vf30(atn::MindowsFolder* menu) {
     char name[0x100];
     sprintf(name, "Em205 Ogre[%d]\0", m58);
-    void* group;
+    atn::MindowsFolder* group;
     if (m1508.mRes == 0 && menu != 0 && lbl_8087EF10 != 0) {
-        group = m1508.mRes = fn_8008937C(menu, name);
+        group = m1508.mRes = menu->fn_8008937C(name);
     } else {
         group = 0;
     }

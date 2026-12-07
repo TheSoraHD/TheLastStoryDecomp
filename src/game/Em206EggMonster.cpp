@@ -25,7 +25,6 @@
 extern "C" GameTask* lbl_8087F430;
 extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);
-extern "C" void fn_80087994(void* group, const char* name, int* value, void* func, void* arg); // debug menu
 // inferred: name table of the field (lbl_8087F430 + 0x54F4) (as in game/CharaTask.cpp)
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
@@ -190,7 +189,7 @@ inline atn::Vector3 NodeTrans_unk(MtxPtr m) {
 int Em206EggMonster::vf0C() {
     if (fn_8013655C() == 0 && m156C.IsLoading() == 0 && m1578.IsLoading() == 0 && m16B0.IsLoading() == 0 &&
         m16A4.IsLoading() == 0 && m16F4.IsLoading() == 0) {
-        fn_80087994(m170C.Load("em305"), "DebugDisp", &m1710, 0, 0);
+        (m170C.Load("em305"))->fn_80087994("DebugDisp", &m1710, 0, 0);
         mStatus.m18 |= 0x1C0;
         mStatus.m18 |= 0x10000;
         mStatus.m18 |= 0xC218;

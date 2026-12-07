@@ -92,9 +92,9 @@ inline void WarLionPath_unk::Reset_unk() {
 
 // inferred: same as ResHandle, but cleared in the body of the constructor (name invented)
 struct WarLionRes_unk {
-    void* Load(const char* name) {
+    atn::MindowsFolder* Load(const char* name) {
         if (mRes == 0 && lbl_8087EF10 != 0) {
-            mRes = fn_8008937C(&lbl_8087EF10->mRoot, name);
+            mRes = lbl_8087EF10->mRoot.fn_8008937C(name);
             return mRes;
         }
         return 0;
@@ -104,7 +104,7 @@ struct WarLionRes_unk {
             fn_800897D8(lbl_8087EF10, mRes);
         }
     }
-    void* mRes;
+    atn::MindowsFolder* mRes;
 };
 
 // inferred from __vt__12Em403WarLion (0x80788BD0): war lion (boss). The factory allocates 0x1610

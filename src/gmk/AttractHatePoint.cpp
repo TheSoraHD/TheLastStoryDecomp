@@ -14,10 +14,6 @@ extern "C" int strcmp(const char* a, const char* b);
 extern "C" char lbl_8087D710[2]; // inferred: " " (field separators of the tab CSV)
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
-extern "C" void fn_800874C8(void* group, const char* name, int* value, int arg3, int max, int step, void* func,
-                            void* arg);
-extern "C" void fn_8008771C(void* group, const char* name, float* value, float min, float max, float step, void* func,
-                            void* arg);
 
 #include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
@@ -214,17 +210,17 @@ void AttractHatePoint::vf70(int state) {
     }
 }
 
-void AttractHatePoint::vf6C(void* menu) {
+void AttractHatePoint::vf6C(atn::MindowsFolder* menu) {
     char name[0x20];
     fn_803EC758(name);
-    void* group;
+    atn::MindowsFolder* group;
     if (mF0.mRes == 0 && menu != 0 && lbl_8087EF10 != 0) {
-        group = mF0.mRes = fn_8008937C(menu, name);
+        group = mF0.mRes = menu->fn_8008937C(name);
     } else {
         group = 0;
     }
-    fn_800874C8(group, "state", &m54, 0, 99, 1, 0, 0);
-    fn_8008771C(group, "check_radius", &mRadius, 0.0f, 1000.0f, 0.1f, 0, 0);
+    group->fn_800874C8("state", &m54, 0, 99, 1, 0, 0);
+    group->fn_8008771C("check_radius", &mRadius, 0.0f, 1000.0f, 0.1f, 0, 0);
 }
 
 } // namespace gmk

@@ -34,9 +34,6 @@ extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
 extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
 extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet/skill data by id
 // inferred: debug menu helpers (as in game/CharaTask.cpp)
-extern "C" void fn_80087994(void* group, const char* name, int* value, void* func, void* arg);
-extern "C" void fn_800874C8(void* group, const char* name, int* value, int arg3, int max, int step, void* func,
-                            void* arg);
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text
@@ -344,10 +341,10 @@ int Em204Mulue::vf0C() {
         }
         GXColor c = mMotion.fn_80092954("em204_koura")->mColor;
         m15F4 = MulueColor_unk(c);
-        void* group = m184C.Load("em204");
-        fn_80087994(group, "DebugDisp", &m1850, 0, 0);
-        fn_80087994(group, "Commentary", &m1854, 0, 0);
-        fn_800874C8(group, "ToStaggTime", &m1858, 5, 100, 1, 0, 0);
+        atn::MindowsFolder* group = m184C.Load("em204");
+        group->fn_80087994("DebugDisp", &m1850, 0, 0);
+        group->fn_80087994("Commentary", &m1854, 0, 0);
+        group->fn_800874C8("ToStaggTime", &m1858, 5, 100, 1, 0, 0);
         if (m1438 != 0) {
             m1438->fn_800D246C(0);
             m1438->mFlags |= 4;

@@ -27,13 +27,6 @@ extern "C" int fn_800D1CD4(int mode); // inferred: converts a blend factor
 extern "C" ShaderManager_unk* lbl_8087EFE0;
 
 // inferred: debug parameter menu (as in atn/Shader_unk.cpp)
-extern "C" void* fn_8008937C(void* parent, const char* name);
-extern "C" void fn_800874C8(void* group, const char* name, void* value, int min, int max, int step,
-                            void (*callback)(void*), void* arg);
-extern "C" void fn_800875F8(void* group, const char* name, GXColor* value, int min, int max, int step,
-                            void (*callback)(void*), void* arg);
-extern "C" void fn_8008771C(void* group, const char* name, float* value, float min, float max, float step,
-                            void (*callback)(void*), void* arg);
 
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 
@@ -411,22 +404,22 @@ void TexStage_unk::fn_8007C018(const char* path, int keep) {
 
 // inferred: debug menu of a texture stage. Not static: MWCC emits it here (its literals go first in
 // the pool, as in the original) and also inlines it in fn_800816B4; the linker strips the copy
-void TexStageMenu_unk(void* parent, TexStage_unk* stage) {
+void TexStageMenu_unk(atn::MindowsFolder* parent, TexStage_unk* stage) {
     char buf[0x100];
     sprintf(buf, "%s", sTexNames[stage->mId]);
-    void* g = fn_8008937C(parent, buf);
-    fn_8008771C(g, "ScaleX", &stage->mUv->mScaleU, -1000.0f, 1000.0f, 0.01f, fn_8007C0D4, stage);
-    fn_8008771C(g, "ScaleY", &stage->mUv->mScaleV, -1000.0f, 1000.0f, 0.01f, fn_8007C0D4, stage);
-    fn_8008771C(g, "Rot", &stage->mUv->mRot, -1000.0f, 1000.0f, 0.01f, fn_8007C0D4, stage);
-    fn_8008771C(g, "TranxX", &stage->mUv->mTransU, -1000.0f, 1000.0f, 0.01f, fn_8007C0D4, stage);
-    fn_8008771C(g, "TransY", &stage->mUv->mTransV, -1000.0f, 1000.0f, 0.01f, fn_8007C0D4, stage);
-    fn_8008771C(g, "IndScaleX", &stage->mIndUv->mScaleU, -1000.0f, 1000.0f, 0.01f, fn_8007C0D4, stage);
-    fn_8008771C(g, "IndScaleY", &stage->mIndUv->mScaleV, -1000.0f, 1000.0f, 0.01f, fn_8007C0D4, stage);
-    fn_8008771C(g, "IndRot", &stage->mIndUv->mRot, -1000.0f, 1000.0f, 0.01f, fn_8007C0D4, stage);
-    fn_8008771C(g, "IndTranxX", &stage->mIndUv->mTransU, -1000.0f, 1000.0f, 0.01f, fn_8007C0D4, stage);
-    fn_8008771C(g, "IndTransY", &stage->mIndUv->mTransV, -1000.0f, 1000.0f, 0.01f, fn_8007C0D4, stage);
-    fn_800874C8(g, "WrapU", &stage->mWrapS, 0, 2, 1, fn_8007C0D4, stage);
-    fn_800874C8(g, "WrapV", &stage->mWrapT, 0, 2, 1, fn_8007C0D4, stage);
+    atn::MindowsFolder* g = parent->fn_8008937C(buf);
+    g->fn_8008771C("ScaleX", &stage->mUv->mScaleU, -1000.0f, 1000.0f, 0.01f, (atn::MindowsFunc_unk)fn_8007C0D4, stage);
+    g->fn_8008771C("ScaleY", &stage->mUv->mScaleV, -1000.0f, 1000.0f, 0.01f, (atn::MindowsFunc_unk)fn_8007C0D4, stage);
+    g->fn_8008771C("Rot", &stage->mUv->mRot, -1000.0f, 1000.0f, 0.01f, (atn::MindowsFunc_unk)fn_8007C0D4, stage);
+    g->fn_8008771C("TranxX", &stage->mUv->mTransU, -1000.0f, 1000.0f, 0.01f, (atn::MindowsFunc_unk)fn_8007C0D4, stage);
+    g->fn_8008771C("TransY", &stage->mUv->mTransV, -1000.0f, 1000.0f, 0.01f, (atn::MindowsFunc_unk)fn_8007C0D4, stage);
+    g->fn_8008771C("IndScaleX", &stage->mIndUv->mScaleU, -1000.0f, 1000.0f, 0.01f, (atn::MindowsFunc_unk)fn_8007C0D4, stage);
+    g->fn_8008771C("IndScaleY", &stage->mIndUv->mScaleV, -1000.0f, 1000.0f, 0.01f, (atn::MindowsFunc_unk)fn_8007C0D4, stage);
+    g->fn_8008771C("IndRot", &stage->mIndUv->mRot, -1000.0f, 1000.0f, 0.01f, (atn::MindowsFunc_unk)fn_8007C0D4, stage);
+    g->fn_8008771C("IndTranxX", &stage->mIndUv->mTransU, -1000.0f, 1000.0f, 0.01f, (atn::MindowsFunc_unk)fn_8007C0D4, stage);
+    g->fn_8008771C("IndTransY", &stage->mIndUv->mTransV, -1000.0f, 1000.0f, 0.01f, (atn::MindowsFunc_unk)fn_8007C0D4, stage);
+    g->fn_800874C8("WrapU", (int*)&stage->mWrapS, 0, 2, 1, (atn::MindowsFunc_unk)fn_8007C0D4, stage);
+    g->fn_800874C8("WrapV", (int*)&stage->mWrapT, 0, 2, 1, (atn::MindowsFunc_unk)fn_8007C0D4, stage);
 }
 
 // inferred: callback of the debug menu (applies the modes of a stage)
@@ -1323,7 +1316,7 @@ int Material_unk::fn_800816A8() {
 void fn_80081BCC(void* arg);
 
 // inferred: debug menu of the material
-void Material_unk::fn_800816B4(void* parent, const char* name) {
+void Material_unk::fn_800816B4(atn::MindowsFolder* parent, const char* name) {
     char title[0x100];
     if (name != 0) {
         sprintf(title, "%s", name);
@@ -1331,28 +1324,28 @@ void Material_unk::fn_800816B4(void* parent, const char* name) {
         sprintf(title, "%s:%08x", (const char*)m08->mDesc->m010, m00);
     }
     title[0x1F] = 0;
-    void* group = fn_8008937C(parent, title);
-    fn_800875F8(group, "Mat Color", &mColor, 0, -1, 1, fn_80081BCC, this);
-    fn_800875F8(group, "Spec Color", &m20, 0, -1, 1, fn_80081BCC, this);
-    fn_800875F8(group, "Amb Color", &m1C, 0, -1, 1, fn_80081BCC, this);
-    fn_800875F8(group, "Reg0 Color", &mTevColor[0], 0, -1, 1, fn_80081BCC, this);
-    fn_800875F8(group, "Reg1 Color", &mTevColor[1], 0, -1, 1, fn_80081BCC, this);
-    fn_800875F8(group, "Reg2 Color", &mTevColor[2], 0, -1, 1, fn_80081BCC, this);
-    fn_800874C8(group, "Brightness", &m34, 0, 3, 1, fn_80081BCC, this);
-    fn_800874C8(group, "Reflectivity", &m3C, 0, 0xFF, 1, fn_80081BCC, this);
+    atn::MindowsFolder* group = parent->fn_8008937C(title);
+    group->fn_800875F8("Mat Color", (unsigned int*)&mColor, 0, -1, 1, (atn::MindowsFunc_unk)fn_80081BCC, this);
+    group->fn_800875F8("Spec Color", (unsigned int*)&m20, 0, -1, 1, (atn::MindowsFunc_unk)fn_80081BCC, this);
+    group->fn_800875F8("Amb Color", (unsigned int*)&m1C, 0, -1, 1, (atn::MindowsFunc_unk)fn_80081BCC, this);
+    group->fn_800875F8("Reg0 Color", (unsigned int*)&mTevColor[0], 0, -1, 1, (atn::MindowsFunc_unk)fn_80081BCC, this);
+    group->fn_800875F8("Reg1 Color", (unsigned int*)&mTevColor[1], 0, -1, 1, (atn::MindowsFunc_unk)fn_80081BCC, this);
+    group->fn_800875F8("Reg2 Color", (unsigned int*)&mTevColor[2], 0, -1, 1, (atn::MindowsFunc_unk)fn_80081BCC, this);
+    group->fn_800874C8("Brightness", &m34, 0, 3, 1, (atn::MindowsFunc_unk)fn_80081BCC, this);
+    group->fn_800874C8("Reflectivity", &m3C, 0, 0xFF, 1, (atn::MindowsFunc_unk)fn_80081BCC, this);
     for (int i = 0; i < m4A; i++) {
         TexStageMenu_unk(group, &m0C[i]);
     }
     if (m4B != 0) {
-        void* anims = fn_8008937C(group, "Animations");
+        atn::MindowsFolder* anims = group->fn_8008937C("Animations");
         for (int i = 0; i < m4B; i++) {
             char buf[0x100];
             sprintf(buf, "%s", sTexNames[m10[i].mStageId]);
-            void* g = fn_8008937C(anims, buf);
-            fn_8008771C(g, "TransX", &m10[i].mScrollU, -100.0f, 100.0f, 0.01f, 0, 0);
-            fn_8008771C(g, "TransY", &m10[i].mScrollV, -100.0f, 100.0f, 0.01f, 0, 0);
-            fn_8008771C(g, "IndTransX", &m10[i].mIndScrollU, -100.0f, 100.0f, 0.01f, 0, 0);
-            fn_8008771C(g, "IndTransY", &m10[i].mIndScrollV, -100.0f, 100.0f, 0.01f, 0, 0);
+            atn::MindowsFolder* g = anims->fn_8008937C(buf);
+            g->fn_8008771C("TransX", &m10[i].mScrollU, -100.0f, 100.0f, 0.01f, 0, 0);
+            g->fn_8008771C("TransY", &m10[i].mScrollV, -100.0f, 100.0f, 0.01f, 0, 0);
+            g->fn_8008771C("IndTransX", &m10[i].mIndScrollU, -100.0f, 100.0f, 0.01f, 0, 0);
+            g->fn_8008771C("IndTransY", &m10[i].mIndScrollV, -100.0f, 100.0f, 0.01f, 0, 0);
         }
     }
 }

@@ -1,6 +1,10 @@
 #ifndef GAME_GAMECAMERA_H
 #define GAME_GAMECAMERA_H
 
+namespace atn {
+class MindowsFolder;
+}
+
 #include "math/Vec.h"
 #include "atn/Camera_unk.h"
 #include "atn/RenderSetting_unk.h"
@@ -167,7 +171,7 @@ public:
     void fn_80392D2C(const atn::Camera*, float);
     void fn_803933A4(); // inferred: reset of the event state
     void fn_8037F744(); // inferred: update of the camera mode (tables 0x8074E018 and 0x8074E114)
-    void fn_8037ECF0(const char* name, void* menu, GameCameraParam_unk* param); // inferred: debug menu of a mode
+    void fn_8037ECF0(const char* name, atn::MindowsFolder* menu, GameCameraParam_unk* param); // inferred: debug menu of a mode
     // inferred: moves the camera from the saved one (m80C) to pos/target over t; with collide, the eye is moved
     // out of the walls
     void fn_8038AEF0(const atn::Vector3* pos, const atn::Vector3* target, const CharaTask* chara, int collide,

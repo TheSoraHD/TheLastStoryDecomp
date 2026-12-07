@@ -141,11 +141,6 @@ inline void SetLayoutValue_unk(atn::D2A_Layout_unk* layout, const char* name, fl
 }
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 // inferred: items of the debug menu (atn/MindowsCommon.h)
-extern "C" void fn_80087994(void* folder, const char* name, int* value, void* func, void* arg);
-extern "C" void fn_800874C8(void* folder, const char* name, int* value, int min, int max, int step, void* func,
-                            void* arg);
-extern "C" void fn_8008771C(void* folder, const char* name, float* value, float min, float max, float step,
-                            void* func, void* arg);
 
 namespace Event {
 
@@ -448,23 +443,23 @@ Manager::Manager(atn::Task* parent)
     SequenceRoot::Create_unk(this);
     PostSequence::Create_unk(this);
     fn_800D94F8(this);
-    void* folder = m1A5C.Load("Event");
-    fn_80087994(folder, "DebugCamera", &m1A40, 0, 0);
-    fn_80087994(folder, "DebugInfoDisplay", &m1A44, 0, 0);
-    fn_80087994(folder, "DrawViewEventSphere", &m1E90, 0, 0);
-    fn_80087994(folder, "SimulateWave", &m2384, 0, 0);
-    fn_80087994(folder, "FixEventDelay", &m2388, 0, 0);
-    fn_800874C8(folder, "MAStartOffset", &m1F60, 0, 9999, 1, 0, 0);
-    fn_800874C8(folder, "MAStartDelay", &m1F64, 0, 9999, 1, 0, 0);
-    fn_800874C8(folder, "Draw2DMode", &m238C, 0, 5, 1, 0, 0);
-    void* light = fn_8008937C(folder, "AutoLightFix");
-    fn_800874C8(light, "Type", &m240C, 0, 3, 1, 0, 0);
-    fn_8008771C(light, "Ratio", &m2410, 0.0f, 1.0f, 0.1f, 0, 0);
-    fn_8008771C(light, "KeyIntensity", &m2414, 0.0f, 1.0f, 0.1f, 0, 0);
-    fn_8008771C(light, "AmbientIntensity", &m2418, 0.0f, 1.0f, 0.1f, 0, 0);
-    fn_8008771C(folder, "AcceptAnimeScale", &m5C, 0.0f, 10.0f, 0.1f, 0, 0);
-    fn_8008771C(folder, "AcceptAnimeSpeed", &m60, 0.0f, 10.0f, 0.1f, 0, 0);
-    fn_8008771C(folder, "FastForwardSpeed", &m1A58, 1.0f, 100.0f, 0.1f, 0, 0);
+    atn::MindowsFolder* folder = m1A5C.Load("Event");
+    folder->fn_80087994("DebugCamera", &m1A40, 0, 0);
+    folder->fn_80087994("DebugInfoDisplay", &m1A44, 0, 0);
+    folder->fn_80087994("DrawViewEventSphere", &m1E90, 0, 0);
+    folder->fn_80087994("SimulateWave", &m2384, 0, 0);
+    folder->fn_80087994("FixEventDelay", &m2388, 0, 0);
+    folder->fn_800874C8("MAStartOffset", &m1F60, 0, 9999, 1, 0, 0);
+    folder->fn_800874C8("MAStartDelay", &m1F64, 0, 9999, 1, 0, 0);
+    folder->fn_800874C8("Draw2DMode", &m238C, 0, 5, 1, 0, 0);
+    atn::MindowsFolder* light = folder->fn_8008937C("AutoLightFix");
+    light->fn_800874C8("Type", &m240C, 0, 3, 1, 0, 0);
+    light->fn_8008771C("Ratio", &m2410, 0.0f, 1.0f, 0.1f, 0, 0);
+    light->fn_8008771C("KeyIntensity", &m2414, 0.0f, 1.0f, 0.1f, 0, 0);
+    light->fn_8008771C("AmbientIntensity", &m2418, 0.0f, 1.0f, 0.1f, 0, 0);
+    folder->fn_8008771C("AcceptAnimeScale", &m5C, 0.0f, 10.0f, 0.1f, 0, 0);
+    folder->fn_8008771C("AcceptAnimeSpeed", &m60, 0.0f, 10.0f, 0.1f, 0, 0);
+    folder->fn_8008771C("FastForwardSpeed", &m1A58, 1.0f, 100.0f, 0.1f, 0, 0);
     m1EB8.fn_800C1814("/data/texture/gm044_000a.texture");
     m1EB8.m04 = atn::Vector2_unk(0.0f, 0.0f);
     m1EB8.mSize = atn::Vector2_unk(0.0f, 0.0f);

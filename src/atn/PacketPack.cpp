@@ -1077,12 +1077,6 @@ inline MP::PacketPackMP::PacketPackMP() {
 }
 
 // inferred: items of the debug menu (atn/MindowsCommon.h; declared here with the void* folders of game/ResHandle.h)
-extern "C" void fn_800874C8(void* folder, const char* name, int* value, int min, int max, int step,
-                            void (*func)(void*, void*), void* arg); // AddInt
-extern "C" void fn_8008771C(void* folder, const char* name, float* value, float min, float max, float step,
-                            void (*func)(void*, void*), void* arg); // AddFloat
-extern "C" void fn_80087994(void* folder, const char* name, int* value, void (*func)(void*, void*),
-                            void* arg); // AddBool
 extern WPad_unk* lbl_8087F018; // inferred: Wii Remote manager (defined in atn/WPad_unk.cpp)
 extern int lbl_80790F78[30]; // inferred: messages sent in each frame of a cycle of 30 (defined below)
 extern "C" MP::ManagerMP* lbl_8087F618;   // inferred: instance of MP::ManagerMP (copied to lbl_8087F628)
@@ -1187,33 +1181,33 @@ MP::Manager2::Manager2(atn::Task* parent)
     listener.mFunc = fn_804EB934;
     fn_8014F8F4()->mList.push_back(listener);
 
-    void* menu = m510.Load("Multiplayer");
-    fn_800874C8(menu, "MatchGroup", &m54C, 1, 999, 1, 0, 0);
-    fn_80087994(menu, "Game info", &m518, 0, 0);
-    fn_80087994(menu, "Debug info", &m51C, 0, 0);
-    fn_80087994(menu, "Clients info", &m520, 0, 0);
-    fn_80087994(menu, "Players info", &m524, 0, 0);
-    fn_80087994(menu, "Control info", &m528, 0, 0);
-    void* rules = fn_8008937C(menu, "Rules");
-    fn_800874C8(rules, "Time limit", &m564, -1, 6000, 60, 0, 0);
-    fn_800874C8(rules, "Score limit", &m568, -1, 1000, 10, 0, 0);
-    void* setting = fn_8008937C(menu, "Setting");
-    fn_80087994(menu, "Propagate Setting", &m52C, 0, 0);
-    fn_800874C8(setting, "Lobby update timer", &m5D0, 0, 10000, 1, 0, 0);
-    fn_800874C8(setting, "Visual update timer", &m5D4, 0, 10000, 1, 0, 0);
-    fn_800874C8(setting, "Status update timer", &m5D8, 0, 10000, 1, 0, 0);
-    fn_800874C8(setting, "Sync update timer", &m5DC, 0, 10000, 1, 0, 0);
-    fn_800874C8(setting, "Profiler timer", &lbl_8087F628->m250, 0, 10000, 1, fn_804F60D4, 0);
-    fn_800874C8(setting, "Host update timer", (int*)&lbl_8087F628->m254, 0, 10000, 1, fn_804F60D8, 0);
-    fn_800874C8(setting, "Host ping timer", (int*)&lbl_8087F628->m258, 0, 10000, 1, fn_804F60DC, 0);
-    void* gameplay = fn_8008937C(menu, "Gameplay");
-    fn_800874C8(gameplay, "Respawn time", &m5C4, 0, 10000, 30, 0, 0);
-    fn_8008771C(gameplay, "CharaSpeedInterpK", &m5C8, 0.0f, 1.0f, 0.02f, 0, 0);
-    void* schedule = fn_8008937C(menu, "Schedule");
+    atn::MindowsFolder* menu = m510.Load("Multiplayer");
+    menu->fn_800874C8("MatchGroup", &m54C, 1, 999, 1, 0, 0);
+    menu->fn_80087994("Game info", &m518, 0, 0);
+    menu->fn_80087994("Debug info", &m51C, 0, 0);
+    menu->fn_80087994("Clients info", &m520, 0, 0);
+    menu->fn_80087994("Players info", &m524, 0, 0);
+    menu->fn_80087994("Control info", &m528, 0, 0);
+    atn::MindowsFolder* rules = menu->fn_8008937C("Rules");
+    rules->fn_800874C8("Time limit", &m564, -1, 6000, 60, 0, 0);
+    rules->fn_800874C8("Score limit", &m568, -1, 1000, 10, 0, 0);
+    atn::MindowsFolder* setting = menu->fn_8008937C("Setting");
+    menu->fn_80087994("Propagate Setting", &m52C, 0, 0);
+    setting->fn_800874C8("Lobby update timer", &m5D0, 0, 10000, 1, 0, 0);
+    setting->fn_800874C8("Visual update timer", &m5D4, 0, 10000, 1, 0, 0);
+    setting->fn_800874C8("Status update timer", &m5D8, 0, 10000, 1, 0, 0);
+    setting->fn_800874C8("Sync update timer", &m5DC, 0, 10000, 1, 0, 0);
+    setting->fn_800874C8("Profiler timer", &lbl_8087F628->m250, 0, 10000, 1, (atn::MindowsFunc_unk)fn_804F60D4, 0);
+    setting->fn_800874C8("Host update timer", (int*)&lbl_8087F628->m254, 0, 10000, 1, (atn::MindowsFunc_unk)fn_804F60D8, 0);
+    setting->fn_800874C8("Host ping timer", (int*)&lbl_8087F628->m258, 0, 10000, 1, (atn::MindowsFunc_unk)fn_804F60DC, 0);
+    atn::MindowsFolder* gameplay = menu->fn_8008937C("Gameplay");
+    gameplay->fn_800874C8("Respawn time", &m5C4, 0, 10000, 30, 0, 0);
+    gameplay->fn_8008771C("CharaSpeedInterpK", &m5C8, 0.0f, 1.0f, 0.02f, 0, 0);
+    atn::MindowsFolder* schedule = menu->fn_8008937C("Schedule");
     for (unsigned int i = 0; i < 30; i++) {
         char name[256];
         sprintf(name, "%d\0", i);
-        fn_800874C8(schedule, name, &lbl_80790F78[i], 0, 255, 1, 0, 0);
+        schedule->fn_800874C8(name, &lbl_80790F78[i], 0, 255, 1, 0, 0);
     }
 
     SetConfig::sInstance->mDialog.mShowTutorial = 0;

@@ -1,5 +1,9 @@
 #ifndef GAME_COSEDITBASE_H
 #define GAME_COSEDITBASE_H
+
+namespace atn {
+class MindowsFolder;
+}
 struct WeaponParamEntry_unk;
 struct EquipParamEntry_unk;
 
@@ -91,7 +95,7 @@ public:
     virtual void vf20();                      // 0x801CD5A4
     virtual void vf2C() {}                    // 0x801CFC54
     virtual void vf34(int state) { m7C = state; } // 0x801CFC4C
-    virtual void vf40(void* group);           // 0x801CFACC
+    virtual void vf40(atn::MindowsFolder* group);           // 0x801CFACC
     virtual void vf64();                      // 0x801CDD98
     virtual void vf68();                      // 0x801CD644
     virtual void vf6C();                      // 0x801CE144

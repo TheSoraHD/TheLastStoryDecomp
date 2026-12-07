@@ -1,6 +1,10 @@
 #ifndef GAME_MAPPARTSOCEAN_H
 #define GAME_MAPPARTSOCEAN_H
 
+namespace atn {
+class MindowsFolder;
+}
+
 #include "atn/Csv.h"
 #include "game/MapPartsModel.h"
 
@@ -17,7 +21,7 @@ public:
     virtual ~MapPartsOcean();
     virtual int vf0C();
     virtual void vf10();
-    virtual void vf1C(void* menu);
+    virtual void vf1C(atn::MindowsFolder* menu);
 
     static MapPartsOcean* fn_8049C8DC(atn::Task* parent, int type, atn::CsvTab* csv);
 

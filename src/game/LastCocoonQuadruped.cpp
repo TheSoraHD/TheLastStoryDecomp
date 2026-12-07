@@ -157,7 +157,6 @@ inline void LastCocoonQuadruped::SetMode_unk(int mode) {
 
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b); // inferred: a + b
-extern "C" void fn_80087994(void* group, const char* name, int* value, void* func, void* arg);
 // inferred: node callbacks of the model (as in game/CharaTask.cpp and game/Em403WarLion.cpp)
 typedef boost::function<void(atn::Matrix3x4*, const atn::NodeChunk&, const atn::ModelNodeCallbackContext&),
                         std::allocator<boost::function_base> >
@@ -201,7 +200,7 @@ int LastCocoonQuadruped::vf0C() {
         mStatus.m18 |= 0x10000;
         mStatus.m18 |= 0xC219;
         mStatus.m18 |= 0x3800000;
-        fn_80087994(m18F0.Load("LastCocoonQuadruped"), "DebugDisp", &m18F4, 0, 0);
+        (m18F0.Load("LastCocoonQuadruped"))->fn_80087994("DebugDisp", &m18F4, 0, 0);
         if (m14B0.fn_80470580() != 0 && lbl_8087F430 != 0 && lbl_8087F430->m10D8 != 0) {
             atn::Csv csv((const char*)m14B0.fn_80470580(), m14B0.fn_8047059C());
             do {

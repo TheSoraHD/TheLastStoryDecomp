@@ -58,9 +58,6 @@ static inline void GXTexCoord2f32(float s, float t) {
 }
 
 // inferred: debug menu entries (see atn/LensFlare.cpp)
-extern "C" void* fn_8008937C(void* menu, const char* name);
-extern "C" void fn_8008771C(void* group, const char* name, float* value, float min, float max, float step, void* func,
-                            void* arg);
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 
@@ -150,9 +147,9 @@ extern "C" void fn_80234A8C(int strips, int models, int buf, int verts) {
     sVertPos = 0;
     sBufCount = 0;
     if (lbl_8087EFA8 != 0) {
-        void* group = fn_8008937C(lbl_8087EFA8->m04C, "Effect");
-        fn_8008771C(group, "FadeNear", &sFadeNear, -1000.0f, 0.0f, 1.0f, 0, 0);
-        fn_8008771C(group, "FadeNearWidth", &sFadeNearWidth, 1.0f, 10000.0f, 1.0f, 0, 0);
+        atn::MindowsFolder* group = lbl_8087EFA8->m04C->fn_8008937C("Effect");
+        group->fn_8008771C("FadeNear", &sFadeNear, -1000.0f, 0.0f, 1.0f, 0, 0);
+        group->fn_8008771C("FadeNearWidth", &sFadeNearWidth, 1.0f, 10000.0f, 1.0f, 0, 0);
     }
 }
 

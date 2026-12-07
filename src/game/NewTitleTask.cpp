@@ -59,14 +59,6 @@ extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
 extern "C" char* strtok(char* s, const char* delim);
 // inferred: items of the debug menu (atn/MindowsCommon.h; the folder is a ResHandle here)
 // fn_80087994 (AddBool) is declared in atn/Layer3D.h
-extern "C" void fn_80087E9C(void* folder, const char* name, float* value, float min, float max, float step,
-                            void* func, void* arg); // vector
-extern "C" void fn_80087858(void* folder, const char* name, float* value, float min, float max, float step,
-                            void* func, void* arg); // AddRadian
-extern "C" void fn_800874C8(void* folder, const char* name, int* value, int min, int max, int step, void* func,
-                            void* arg); // AddInt
-extern "C" void fn_8008771C(void* folder, const char* name, float* value, float min, float max, float step,
-                            void* func, void* arg); // AddFloat
 
 extern "C" WPad_unk* lbl_8087F018;
 extern "C" int fn_803B8AC4(const char* path); // inferred: the save file exists
@@ -374,14 +366,14 @@ int NewTitleTask::vf0C() {
             mCamera.mUp = atn::Vector3(0.0f, 1.0f, 0.0f);
             mCamera.mFovy = mKey1.mAngle;
             mCamera.mAspect = lbl_8087EEE0->fn_80076FF8();
-            void* menu = mDebugMenu.Load("NewTitle");
-            fn_80087994(menu, "FreeCamera", &mFreeCamera, 0, 0);
-            fn_80087E9C(menu, "CameraPos", &mCameraPos.x, -1e16f, 1e16f, 1.0f, 0, 0);
-            fn_80087E9C(menu, "CameraTarget", &mCameraTarget.x, -1e16f, 1e16f, 1.0f, 0, 0);
-            fn_80087858(menu, "CameraAngle", &mCameraAngle, 0.0f, 1.5707964f, 1.0f, 0, 0);
-            fn_800874C8(menu, "StopTime", &mStopTime, 0, 10000, 1, 0, 0);
-            fn_8008771C(menu, "Damage Zoom", &mDamage1.mZoom, -1000.0f, 1000.0f, 0.1f, 0, 0);
-            fn_8008771C(menu, "AspectOfs", &mAspectOfs, 0.0f, 100.0f, 0.01f, 0, 0);
+            atn::MindowsFolder* menu = mDebugMenu.Load("NewTitle");
+            menu->fn_80087994("FreeCamera", &mFreeCamera, 0, 0);
+            menu->fn_80087E9C("CameraPos", &mCameraPos.x, -1e16f, 1e16f, 1.0f, 0, 0);
+            menu->fn_80087E9C("CameraTarget", &mCameraTarget.x, -1e16f, 1e16f, 1.0f, 0, 0);
+            menu->fn_80087858("CameraAngle", &mCameraAngle, 0.0f, 1.5707964f, 1.0f, 0, 0);
+            menu->fn_800874C8("StopTime", &mStopTime, 0, 10000, 1, 0, 0);
+            menu->fn_8008771C("Damage Zoom", &mDamage1.mZoom, -1000.0f, 1000.0f, 0.1f, 0, 0);
+            menu->fn_8008771C("AspectOfs", &mAspectOfs, 0.0f, 100.0f, 0.01f, 0, 0);
             for (unsigned int i = 0; i < mGimmicks.size(); i++) {
                 TitleGimmick_unk& e = mGimmicks.begin()[i];
                 GimmickCommon* g = GimmickManager::instance_->fn_803EEE10(e.mId, e.mIndex);

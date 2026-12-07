@@ -30,9 +30,6 @@ extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
 extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
 // inferred: debug menu entries (as in game/Em101ElderZesya.cpp)
-extern "C" void fn_80087994(void* group, const char* name, int* value, void* func, void* arg);
-extern "C" void fn_800874C8(void* group, const char* name, int* value, int min, int max, int step, void* func,
-                            void* arg);
 
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;
 struct ColliManager_unk;
@@ -1641,19 +1638,19 @@ int Em003LesserDaemon::fn_80250884(float radius) {
 // members are guessed from the CSV keys: AngryCount m1674, WaitCount m168C, AngryWaitCount m16A4,
 // BarrierHitCount m1628, two entries per phase); it only needs to use the names in this order.
 void Em003LesserDaemon::InitDebug_unk() {
-    void* group = m16E8.Load("Em003_LesserDaemon");
-    fn_80087994(group, "DebugDisp", &m165C, 0, 0);
-    fn_800874C8(group, "Phase", &m14C0, 0, 2, 1, 0, 0);
-    fn_800874C8(group, "AngryCount1", &m1674[0], 0, 100000, 1, 0, 0);
-    fn_800874C8(group, "WaitCount1", &m168C[0], 0, 100000, 1, 0, 0);
-    fn_800874C8(group, "AngryWaitCount1", &m16A4[0], 0, 100000, 1, 0, 0);
-    fn_800874C8(group, "AngryCount2", &m1674[2], 0, 100000, 1, 0, 0);
-    fn_800874C8(group, "WaitCount2", &m168C[2], 0, 100000, 1, 0, 0);
-    fn_800874C8(group, "AngryWaitCount2", &m16A4[2], 0, 100000, 1, 0, 0);
-    fn_800874C8(group, "AngryCount3", &m1674[4], 0, 100000, 1, 0, 0);
-    fn_800874C8(group, "WaitCount3", &m168C[4], 0, 100000, 1, 0, 0);
-    fn_800874C8(group, "AngryWaitCount3", &m16A4[4], 0, 100000, 1, 0, 0);
-    fn_800874C8(group, "BarrierHitCount1", &m1628[0], 0, 100000, 1, 0, 0);
-    fn_800874C8(group, "BarrierHitCount2", &m1628[2], 0, 100000, 1, 0, 0);
-    fn_800874C8(group, "BarrierHitCount3", &m1628[4], 0, 100000, 1, 0, 0);
+    atn::MindowsFolder* group = m16E8.Load("Em003_LesserDaemon");
+    group->fn_80087994("DebugDisp", &m165C, 0, 0);
+    group->fn_800874C8("Phase", &m14C0, 0, 2, 1, 0, 0);
+    group->fn_800874C8("AngryCount1", &m1674[0], 0, 100000, 1, 0, 0);
+    group->fn_800874C8("WaitCount1", &m168C[0], 0, 100000, 1, 0, 0);
+    group->fn_800874C8("AngryWaitCount1", &m16A4[0], 0, 100000, 1, 0, 0);
+    group->fn_800874C8("AngryCount2", &m1674[2], 0, 100000, 1, 0, 0);
+    group->fn_800874C8("WaitCount2", &m168C[2], 0, 100000, 1, 0, 0);
+    group->fn_800874C8("AngryWaitCount2", &m16A4[2], 0, 100000, 1, 0, 0);
+    group->fn_800874C8("AngryCount3", &m1674[4], 0, 100000, 1, 0, 0);
+    group->fn_800874C8("WaitCount3", &m168C[4], 0, 100000, 1, 0, 0);
+    group->fn_800874C8("AngryWaitCount3", &m16A4[4], 0, 100000, 1, 0, 0);
+    group->fn_800874C8("BarrierHitCount1", &m1628[0], 0, 100000, 1, 0, 0);
+    group->fn_800874C8("BarrierHitCount2", &m1628[2], 0, 100000, 1, 0, 0);
+    group->fn_800874C8("BarrierHitCount3", &m1628[4], 0, 100000, 1, 0, 0);
 }

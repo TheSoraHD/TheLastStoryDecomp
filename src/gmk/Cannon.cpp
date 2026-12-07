@@ -17,14 +17,6 @@ extern "C" void fn_80232B7C(const void* owner, int group);
 extern "C" atn::EffectManager* lbl_8087F3C0;
 // inferred: debug menu
 // lbl_8087EF10 (debug menu root) is declared in the headers
-extern "C" void* fn_8008937C(void* menu, const char* name);
-extern "C" void fn_800874C8(void* group, const char* name, int* value, int arg3, int max, int step, void* func,
-                            void* arg);
-extern "C" void fn_80087E9C(void* group, const char* name, atn::Vector3* value, float min, float max, float step,
-                            void* func, void* arg);
-extern "C" void fn_80088724(void* group, const char* name, atn::Vector3* value, float min, float max, float step,
-                            void* func, void* arg);
-extern "C" void fn_80087994(void* group, const char* name, int* value, void* func, void* arg);
 
 // inferred: plays an effect at the model (as in gmk/Cannonball.cpp; name invented)
 inline void PlayEfp_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
@@ -268,23 +260,23 @@ void Cannon::vf70(int state) {
     }
 }
 
-void Cannon::vf6C(void* menu) {
+void Cannon::vf6C(atn::MindowsFolder* menu) {
     char name[0x20];
     fn_803EC758(name);
-    void* group;
+    atn::MindowsFolder* group;
     if (mF0.mRes == 0 && menu != 0 && lbl_8087EF10 != 0) {
-        group = mF0.mRes = fn_8008937C(menu, name);
+        group = mF0.mRes = menu->fn_8008937C(name);
     } else {
         group = 0;
     }
-    fn_800874C8(group, "state", &m54, 0, 99, 1, 0, 0);
-    fn_80087E9C(group, "pos", &m6C, -9999.0f, 9999.0f, 0.25f, 0, 0);
-    fn_80088724(group, "rot", &m78, -3.1415927f, 3.1415927f, 0.05235988f, 0, 0);
-    fn_80087E9C(group, "scl", &m90, -9999.0f, 9999.0f, 0.25f, 0, 0);
-    fn_80087994(group, "isShow", &m9C, 0, 0);
-    fn_800874C8(group, "shootWait", &mShootWait, -1, 9999, 1, 0, 0);
-    fn_800874C8(group, "shootWaitRand", &mShootWaitRand, 0, 9999, 1, 0, 0);
-    fn_80087E9C(group, "windDirection", &mWindDirection, -9999.0f, 9999.0f, 1.0f, 0, 0);
+    group->fn_800874C8("state", &m54, 0, 99, 1, 0, 0);
+    group->fn_80087E9C("pos", &m6C, -9999.0f, 9999.0f, 0.25f, 0, 0);
+    group->fn_80088724("rot", &m78, -3.1415927f, 3.1415927f, 0.05235988f, 0, 0);
+    group->fn_80087E9C("scl", &m90, -9999.0f, 9999.0f, 0.25f, 0, 0);
+    group->fn_80087994("isShow", &m9C, 0, 0);
+    group->fn_800874C8("shootWait", &mShootWait, -1, 9999, 1, 0, 0);
+    group->fn_800874C8("shootWaitRand", &mShootWaitRand, 0, 9999, 1, 0, 0);
+    group->fn_80087E9C("windDirection", &mWindDirection, -9999.0f, 9999.0f, 1.0f, 0, 0);
 }
 
 atn::Model* Cannon::vf38() {

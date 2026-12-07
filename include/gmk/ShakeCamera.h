@@ -1,6 +1,10 @@
 #ifndef GMK_SHAKECAMERA_H
 #define GMK_SHAKECAMERA_H
 
+namespace atn {
+class MindowsFolder;
+}
+
 #include "game/GimmickCommon.h"
 
 namespace gmk {
@@ -21,7 +25,7 @@ public:
     virtual void Start();
     virtual int vf40(GimmickMsg_unk* msg);
     virtual int vf60();
-    virtual void vf6C(void* menu);
+    virtual void vf6C(atn::MindowsFolder* menu);
 
     GimmickDesc_unk* mDesc; // 0xF4
     int mWait;              // 0xF8: inferred: frames until the next shake

@@ -166,9 +166,6 @@ class Font_unk;
 }
 extern "C" atn::Font_unk* lbl_8087EEC8;                // inferred: font
 // inferred: debug menu items (atn/MindowsCommon.h: AddBool, AddInt)
-extern "C" void fn_80087994(void* folder, const char* name, int* value, void* func, void* arg);
-extern "C" void fn_800874C8(void* folder, const char* name, int* value, int min, int max, int step, void* func,
-                            void* arg);
 
 // NONMATCHING: 97.11% - registers of the arguments and the this+0x20000 base: the original recomputes it
 // (addis) after the array loops, here it is kept from the loop end
@@ -202,11 +199,11 @@ ShopBase::ShopBase(atn::Task* parent, int kind, int a, int b)
     (mD4 = fn_801F3FF8(this, "/data/d2anime/shop_material_content.d2a", 0))->fn_800D246C(1);
     (mD8 = fn_801F3FF8(this, "/data/d2anime/shop_material_noitem.d2a", 0))->fn_800D246C(1);
     (m25B2C = fn_801F3FF8(this, "/data/d2anime/shop_material_count.d2a", 0))->fn_800D246C(1);
-    void* group = m25B48.Load("ShopParam");
-    fn_80087994(group, "disableAppraise", &m25B50, 0, 0);
-    fn_80087994(group, "disableChapter", &m25B54, 0, 0);
-    fn_80087994(group, "disableGlobalFlag", &m25B58, 0, 0);
-    fn_800874C8(group, "gameChapter", &m25B4C, 0, 999999, 1, 0, 0);
+    atn::MindowsFolder* group = m25B48.Load("ShopParam");
+    group->fn_80087994("disableAppraise", &m25B50, 0, 0);
+    group->fn_80087994("disableChapter", &m25B54, 0, 0);
+    group->fn_80087994("disableGlobalFlag", &m25B58, 0, 0);
+    group->fn_800874C8("gameChapter", &m25B4C, 0, 999999, 1, 0, 0);
     if (mKind == 2 && a == 2) {
         mFile.vf0C("database/shop/color_shop.csv");
     } else {

@@ -8,10 +8,6 @@
 #include "db/ItemParam_unk.h"
 
 extern "C" int rand();
-extern "C" void fn_800874C8(void* group, const char* name, int* value, int arg3, int max, int step, void* func,
-                            void* arg); // inferred: debug menu int
-extern "C" void fn_8008771C(void* group, const char* name, float* value, float min, float max, float step, void* func,
-                            void* arg); // inferred: debug menu float
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: plays a sound
 
 extern "C" ItemParamEntry_unk* fn_802114E0(int index);
@@ -68,10 +64,10 @@ int MarketTask::vf0C() {
             item++;
         }
     }
-    void* group = m244.Load("Market");
-    fn_800874C8(group, "Interval", &m4C, 1, 999999, 1, 0, 0);
-    fn_8008771C(group, "Power", &m50, 0.0f, 10.0f, 0.1f, 0, 0);
-    fn_800874C8(group, "MessageId", &m54, 0, 999999, 1, 0, 0);
+    atn::MindowsFolder* group = m244.Load("Market");
+    group->fn_800874C8("Interval", &m4C, 1, 999999, 1, 0, 0);
+    group->fn_8008771C("Power", &m50, 0.0f, 10.0f, 0.1f, 0, 0);
+    group->fn_800874C8("MessageId", &m54, 0, 999999, 1, 0, 0);
     return 1;
 }
 

@@ -1,6 +1,10 @@
 #ifndef GAME_NEWCAMPPARTSMAPSELECT_H
 #define GAME_NEWCAMPPARTSMAPSELECT_H
 
+namespace atn {
+class MindowsFolder;
+}
+
 #include "game/NewCampPartsBase.h"
 #include "atn/LH_Binary.h"
 #include "atn/EfpHandle_unk.h"
@@ -88,7 +92,7 @@ public:
     virtual void vf28();                                           // 0x8051F138
     virtual void vf2C();                                           // 0x8051F7D0
     virtual void vf30();                                           // 0x8051FF5C
-    virtual void vf40(void* menu);                                 // 0x8051C3DC
+    virtual void vf40(atn::MindowsFolder* menu);                                 // 0x8051C3DC
     virtual void vf44();                                           // 0x80521C9C
     virtual void vf48();                                           // 0x80521D44
     virtual int vf4C();                                            // 0x8051C750

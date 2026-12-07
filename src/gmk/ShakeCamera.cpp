@@ -7,10 +7,6 @@
 
 extern "C" int rand();
 extern "C" double sqrt(double x);
-extern "C" void fn_800874C8(void* group, const char* name, int* value, int arg3, int max, int step, void* func,
-                            void* arg);
-extern "C" void fn_8008771C(void* group, const char* name, float* value, float min, float max, float step, void* func,
-                            void* arg);
 // inferred: plays the sound `name` (not positioned)
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 
@@ -117,23 +113,23 @@ int ShakeCamera::vf60() {
     return ret;
 }
 
-void ShakeCamera::vf6C(void* menu) {
+void ShakeCamera::vf6C(atn::MindowsFolder* menu) {
     char name[0x20];
     fn_803EC758(name);
-    void* group;
+    atn::MindowsFolder* group;
     if (mF0.mRes == 0 && menu != 0 && lbl_8087EF10 != 0) {
-        group = mF0.mRes = fn_8008937C(menu, name);
+        group = mF0.mRes = menu->fn_8008937C(name);
     } else {
         group = 0;
     }
-    fn_800874C8(group, "state", &m54, 0, 99, 1, 0, 0);
-    fn_8008771C(group, "shake_x", &mShakeX, 0.0f, 1000.0f, 0.1f, 0, 0);
-    fn_8008771C(group, "shake_y", &mShakeY, 0.0f, 1000.0f, 0.1f, 0, 0);
-    fn_800874C8(group, "shake_frame", &mShakeFrame, 0, 100000, 1, 0, 0);
-    fn_800874C8(group, "wait_frame", &mWaitFrame, 0, 100000, 1, 0, 0);
-    fn_800874C8(group, "wait_frame_min", &mWaitFrameMin, 0, 100000, 1, 0, 0);
-    fn_8008771C(group, "rate_max", &mRateMax, 0.0f, 1000.0f, 0.01f, 0, 0);
-    fn_8008771C(group, "rate_min", &mRateMin, 0.0f, 1000.0f, 0.01f, 0, 0);
+    group->fn_800874C8("state", &m54, 0, 99, 1, 0, 0);
+    group->fn_8008771C("shake_x", &mShakeX, 0.0f, 1000.0f, 0.1f, 0, 0);
+    group->fn_8008771C("shake_y", &mShakeY, 0.0f, 1000.0f, 0.1f, 0, 0);
+    group->fn_800874C8("shake_frame", &mShakeFrame, 0, 100000, 1, 0, 0);
+    group->fn_800874C8("wait_frame", &mWaitFrame, 0, 100000, 1, 0, 0);
+    group->fn_800874C8("wait_frame_min", &mWaitFrameMin, 0, 100000, 1, 0, 0);
+    group->fn_8008771C("rate_max", &mRateMax, 0.0f, 1000.0f, 0.01f, 0, 0);
+    group->fn_8008771C("rate_min", &mRateMin, 0.0f, 1000.0f, 0.01f, 0, 0);
 }
 
 } // namespace gmk

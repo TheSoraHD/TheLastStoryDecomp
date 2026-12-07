@@ -18,8 +18,6 @@
 #include "game/MapPartsRain.h"
 #include "game/GameTask.h"
 
-extern "C" void fn_800874C8(void* group, const char* name, int* value, int arg3, int max, int step, void* func,
-                            void* arg);
 extern "C" MiniMapTask* fn_804A7EA4(atn::Task* parent, const char* path); // inferred: creates the minimap (game/MiniMapTask.cpp)
 extern "C" GameTask* lbl_8087F430;
 
@@ -77,9 +75,9 @@ int TownTask::vf0C() {
     if (m120 == 0) {
         m120 = 1;
         fn_805B7B24();
-        void* group = m11C.Load("Town");
-        fn_800874C8(group, "Width", &mWidth, 1, 3, 1, 0, 0);
-        fn_800874C8(group, "Height", &mHeight, 1, 3, 1, 0, 0);
+        atn::MindowsFolder* group = m11C.Load("Town");
+        group->fn_800874C8("Width", &mWidth, 1, 3, 1, 0, 0);
+        group->fn_800874C8("Height", &mHeight, 1, 3, 1, 0, 0);
     }
     if (m128 != 0) {
         return 0;

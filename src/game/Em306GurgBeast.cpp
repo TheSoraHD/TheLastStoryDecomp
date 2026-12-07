@@ -988,12 +988,12 @@ void Em306GurgBeast::fn_802F1320(int restart) {
     }
 }
 
-void Em306GurgBeast::vf30(void* menu) {
+void Em306GurgBeast::vf30(atn::MindowsFolder* menu) {
     char name[0x100];
     sprintf(name, "Em306 GurgBeast[%d]", m58);
-    void* group;
+    atn::MindowsFolder* group;
     if (m151C.mRes == 0 && menu != 0 && lbl_8087EF10 != 0) {
-        group = m151C.mRes = fn_8008937C(menu, name);
+        group = m151C.mRes = menu->fn_8008937C(name);
     } else {
         group = 0;
     }

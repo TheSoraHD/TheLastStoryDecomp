@@ -1,6 +1,10 @@
 #ifndef ATN_COLORMATRIXPARAM_UNK_H
 #define ATN_COLORMATRIXPARAM_UNK_H
 
+namespace atn {
+class MindowsFolder;
+}
+
 // inferred: types of the render settings shared with the event manager (from atn/RenderSetting_unk.h)
 
 #include "math/Vec.h"
@@ -35,7 +39,7 @@ struct ColorMatrixParam_unk {
         mMonoRate = 0.0f;
     }
     void fn_800BBFE8(RsCsv_unk* csv);
-    void fn_800BC194(void* menu);
+    void fn_800BC194(atn::MindowsFolder* menu);
 
     int mEnabled;            // 0x00
     RsVector4_unk mRows[4];  // 0x04: Row 0-3
@@ -65,7 +69,7 @@ struct ShadowParam_unk {
         : mEnabled(1), mMode(0), mCullDist(250.0f), mColor(0.5f, 0.5f, 0.5f, 1.0f),
           mDir(atn::Vector3(1.0f, -1.0f, 1.0f).GetNormalize()) {}
     void fn_800BBD90(RsCsv_unk* csv); // inferred: loads "ON", distance, color, direction, "ADD"
-    void fn_800BBEFC(void* menu);       // inferred: adds the debug menu entries
+    void fn_800BBEFC(atn::MindowsFolder* menu);       // inferred: adds the debug menu entries
 
     int mEnabled;        // 0x00: Shadow Enabled
     int mMode;           // 0x04: Mode
@@ -90,7 +94,7 @@ struct RainParamValues_unk {
 };
 struct RainParam_unk : public RainParamValues_unk {
     RainParam_unk() : RainParamValues_unk(0, 0, 1.0f, 0.05f) {}
-    void fn_800BB8D8(void* menu);
+    void fn_800BB8D8(atn::MindowsFolder* menu);
     void fn_800BB994(RsCsv_unk* csv);
 };
 
@@ -99,7 +103,7 @@ struct HazeParam_unk {
     HazeParam_unk()
         : mEnabled(0), mDebug(0), mWarp(0.2f), mScroll(0.0f, 0.01f), mScale(10.0f, 5.0f), mPos(0.0f, 224.0f),
           mSize(640.0f, 224.0f), mFade(0.0f, 0.0f, 1.0f, 1.0f) {}
-    void fn_800BBA64(void* menu);
+    void fn_800BBA64(atn::MindowsFolder* menu);
     void fn_800BBBB0(RsCsv_unk* csv);
 
     int mEnabled;                // 0x00

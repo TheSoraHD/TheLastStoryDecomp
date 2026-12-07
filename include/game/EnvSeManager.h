@@ -1,6 +1,10 @@
 #ifndef GAME_ENVSEMANAGER_H
 #define GAME_ENVSEMANAGER_H
 
+namespace atn {
+class MindowsFolder;
+}
+
 #include "atn/Array_unk.h"
 #include "atn/Bgm.h"
 #include "atn/Csv.h"
@@ -52,7 +56,7 @@ struct EnvSeRecord_unk {
 struct EnvSeArea_unk {
     EnvSeArea_unk() : mId(0), m04(0), mData(5), m5C(0), mReverb(0), mA0(1.0f) {}
     void fn_80362FA4(atn::Csv* csv);  // inferred: reads the line
-    void fn_80363108(void* root);     // inferred: creates the debug menu
+    void fn_80363108(atn::MindowsFolder* root);     // inferred: creates the debug menu
     static void fn_8036324C(EnvSeArea_unk* self); // inferred: debug menu callback
 
     int mId;               // 0x00
@@ -191,7 +195,7 @@ public:
     LoadingEnvSe_unk* m1A0;
     int m1A4;                                    // inferred: "DebugLevel"
     ResHandle m1A8;                              // inferred: debug menu "EnvSE"
-    void* m1AC;
+    atn::MindowsFolder* m1AC;
 };
 
 extern "C" EnvSeManager* lbl_8087F418;

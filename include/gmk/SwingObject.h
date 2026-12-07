@@ -1,6 +1,10 @@
 #ifndef GMK_SWINGOBJECT_H
 #define GMK_SWINGOBJECT_H
 
+namespace atn {
+class MindowsFolder;
+}
+
 #include "atn/Model_unk.h"
 #include "atn/EfpHandle_unk.h"
 #include "game/GimmickCommon.h"
@@ -71,7 +75,7 @@ public:
     virtual void vf20();
     virtual void vf24();
     virtual int vf40(GimmickMsg_unk* msg);
-    virtual void vf6C(void* menu);
+    virtual void vf6C(atn::MindowsFolder* menu);
     void fn_803FEF78(atn::Matrix3x4* mtx, const atn::NodeChunk& node); // inferred: node callback
     void fn_803FFC50(); // inferred: selects the parameters of the state
     virtual void vf3C(atn::Scene* scene); // 0x80400714

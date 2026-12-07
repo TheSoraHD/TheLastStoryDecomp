@@ -257,10 +257,6 @@ MapTask::~MapTask() {
     m60.fn_80473F88();
 }
 // inferred: debug menu items (atn/MindowsCommon.h; the folder is the handle mC8)
-extern "C" void fn_800874C8(void* folder, const char* name, int* value, int min, int max, int step, void* func,
-                            void* arg);
-extern "C" void fn_8008771C(void* folder, const char* name, float* value, float min, float max, float step,
-                            void* func, void* arg);
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 // inferred: limits of the rain drop count of the areas (only used here)
@@ -285,13 +281,13 @@ int MapTask::vf0C() {
         if (mFile.fn_80473F50()) {
             return 0;
         }
-        mCC = (int)mC8.Load(fn_8006B174(std::string(mFile.fn_80473F18())).c_str());
-        fn_800874C8((void*)mCC, "Brightness", &m104, 0, 3, 1, 0, 0);
-        fn_80087994((void*)mCC, "Enable", &m118, fn_8049D264, this);
-        void* folder = fn_8008937C((void*)mCC, "AreaChange");
-        fn_800874C8(folder, "Index", &mAreaIndex, 0, 8, 1, 0, 0);
-        fn_8008771C(folder, "Blend", &m110, 0.0f, 1.0f, 0.01f, 0, 0);
-        fn_8008771C(folder, "BlendSpeed", &m114, 0.0f, 1.0f, 0.01f, 0, 0);
+        mCC = mC8.Load(fn_8006B174(std::string(mFile.fn_80473F18())).c_str());
+        mCC->fn_800874C8("Brightness", &m104, 0, 3, 1, 0, 0);
+        mCC->fn_80087994("Enable", &m118, (atn::MindowsFunc_unk)fn_8049D264, this);
+        atn::MindowsFolder* folder = mCC->fn_8008937C("AreaChange");
+        folder->fn_800874C8("Index", &mAreaIndex, 0, 8, 1, 0, 0);
+        folder->fn_8008771C("Blend", &m110, 0.0f, 1.0f, 0.01f, 0, 0);
+        folder->fn_8008771C("BlendSpeed", &m114, 0.0f, 1.0f, 0.01f, 0, 0);
         fn_8049ED90();
         m74 = 1;
         if (mF4 == 0) {
@@ -317,7 +313,7 @@ int MapTask::vf0C() {
         }
         for (part = mParts; part != 0; part = part->mNext) {
             mBox = mBox.Merge_unk(part->vf24(0));
-            part->vf1C((void*)mCC);
+            part->vf1C(mCC);
             if (part->mType == 5) {
                 ((MapPartsGimmickLoc*)part)->SetAreaEffConfig();
             }

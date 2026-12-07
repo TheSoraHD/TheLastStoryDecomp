@@ -21,8 +21,6 @@
 #include "game/GimmickCommon.h"
 #include "game/GameConfig_unk.h"
 
-extern "C" void fn_8008771C(void* menu, const char* name, float* value, float min, float max, float step,
-                            void (*func)(void*, void*), void* arg); // inferred: AddFloat of the debug menu
 
 extern "C" MiniMapTask* fn_804A7EA4(atn::Task* parent, const char* path) {
     if (parent != 0) {
@@ -49,10 +47,10 @@ MiniMapTask::MiniMapTask(atn::Task* parent, const char* path)
     m1D8.fn_800D5908("data/texture/mmap_arrow.texture");
     m208.fn_8008AD4C("data/model/radar.model", 0);
     (m5D8 = fn_801F3FF8(this, "mmap_arrow.d2a", 0))->fn_800D246C(1);
-    void* group = m15BC.Load("Minimap");
-    fn_80087994(group, "Enable", &m4C, 0, 0);
-    fn_8008771C(group, "CamLength", &m15C0, 0.0f, 1000000.0f, 1.0f, 0, 0);
-    fn_80087994(group, "DrawAll", &m160C, 0, 0);
+    atn::MindowsFolder* group = m15BC.Load("Minimap");
+    group->fn_80087994("Enable", &m4C, 0, 0);
+    group->fn_8008771C("CamLength", &m15C0, 0.0f, 1000000.0f, 1.0f, 0, 0);
+    group->fn_80087994("DrawAll", &m160C, 0, 0);
 }
 
 MiniMapTask::~MiniMapTask() {}

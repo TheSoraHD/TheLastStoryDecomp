@@ -16,8 +16,6 @@
 #include "game/GameSceneFind_unk.h"
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" void* fn_8008937C(void* menu, const char* name);
-extern "C" void fn_80087994(void* group, const char* name, int* value, void* func, void* arg);
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" int atoi(const char* s);
 extern "C" int rand();
@@ -712,15 +710,15 @@ void Em314Ivy::fn_803132D0() {
     }
 }
 
-void Em314Ivy::vf30(void* menu) {
+void Em314Ivy::vf30(atn::MindowsFolder* menu) {
     char name[0x100];
     sprintf(name, "Em314 Ivy[%d]\0", m58);
-    void* group;
+    atn::MindowsFolder* group;
     if (m54.mRes == 0 && menu != 0 && lbl_8087EF10 != 0) {
-        group = m54.mRes = fn_8008937C(menu, name);
+        group = m54.mRes = menu->fn_8008937C(name);
     } else {
         group = 0;
     }
     fn_805A5220(group);
-    fn_80087994(group, "DebugDisp", &m15B8, 0, 0);
+    group->fn_80087994("DebugDisp", &m15B8, 0, 0);
 }

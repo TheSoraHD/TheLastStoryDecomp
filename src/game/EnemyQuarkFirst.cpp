@@ -37,11 +37,6 @@ extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
 // inferred: debug menu entries (as in game/Em315Coffin.cpp)
-extern "C" void fn_80087994(void* group, const char* name, int* value, void* func, void* arg);
-extern "C" void fn_800874C8(void* group, const char* name, int* value, int min, int max, int step, void* func,
-                            void* arg);
-extern "C" void fn_8008771C(void* group, const char* name, float* value, float min, float max, float step, void* func,
-                            void* arg);
 
 EnemyQuarkFirst::EnemyQuarkFirst(atn::Task* parent, EnemyInfo_unk* info)
     : SpecialEnemyBase(parent, info), m14D4(0), m14D8(2), m14DC(1), m14E0(300.0f), m14E8(60.0f), m1504(40),
@@ -969,17 +964,17 @@ int EnemyQuarkFirst::fn_803383E4() {
 
 // NONMATCHING: 99.54% - only the offsets in @stringBase0: "SE_DG040_105" (used by vf108, not written
 // yet) comes before these strings in the pool
-void EnemyQuarkFirst::vf30(void* menu) {
-    void* group = m156C.Load("EnemyQuarkFirst");
+void EnemyQuarkFirst::vf30(atn::MindowsFolder* menu) {
+    atn::MindowsFolder* group = m156C.Load("EnemyQuarkFirst");
     fn_805A5220(group);
-    fn_80087994(group, "DebugDisp", &m1570, 0, 0);
-    fn_80087994(group, "DebugLog", &m1574, 0, 0);
-    fn_800874C8(group, "ActionMode", &m58C, 0, 100000, 1, 0, 0);
-    fn_800874C8(group, "Phase", &m14D4, 0, 2, 1, 0, 0);
-    fn_800874C8(group, "WaitFrame", &m1504, 0, 500, 1, 0, 0);
-    fn_800874C8(group, "ChaseCancelFrame", &m1508, 0, 500, 1, 0, 0);
-    fn_8008771C(group, "AttackDistance", &m14E8, 0.0f, 500.0f, 1.0f, 0, 0);
-    fn_8008771C(group, "HP", &mStatus.m04, 0.0f, 50000.0f, 1.0f, 0, 0);
+    group->fn_80087994("DebugDisp", &m1570, 0, 0);
+    group->fn_80087994("DebugLog", &m1574, 0, 0);
+    group->fn_800874C8("ActionMode", &m58C, 0, 100000, 1, 0, 0);
+    group->fn_800874C8("Phase", &m14D4, 0, 2, 1, 0, 0);
+    group->fn_800874C8("WaitFrame", &m1504, 0, 500, 1, 0, 0);
+    group->fn_800874C8("ChaseCancelFrame", &m1508, 0, 500, 1, 0, 0);
+    group->fn_8008771C("AttackDistance", &m14E8, 0.0f, 500.0f, 1.0f, 0, 0);
+    group->fn_8008771C("HP", &mStatus.m04, 0.0f, 50000.0f, 1.0f, 0, 0);
 }
 
 int EnemyQuarkFirst::vf4C(void* attacker, HitInfo_unk* hit, int arg, const atn::Vector3* dir) {

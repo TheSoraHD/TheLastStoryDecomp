@@ -1,6 +1,10 @@
 #ifndef ATN_MATERIAL_UNK_H
 #define ATN_MATERIAL_UNK_H
 
+namespace atn {
+class MindowsFolder;
+}
+
 // Materials of the models (code in src/atn/MaterialParser_unk.cpp). A material (0x54 bytes) is
 // read from the material files by LoadMaterial (atn/LH_Material.cpp) or built from a shader
 // (atn/Shader_unk.cpp), and is drawn by atn/ModelDraw_unk.cpp. All names are invented.
@@ -167,7 +171,7 @@ struct Material_unk {
     void fn_80080C20(const std::string& dir, TexGetter_unk& getter); // inferred: stage textures
     void fn_80081080(char* shader);              // inferred: shader name
     void fn_80081514(float u, float v);          // inferred: UV translation of all the stages
-    void fn_800816B4(void* parent, const char* name); // inferred: debug menu
+    void fn_800816B4(atn::MindowsFolder* parent, const char* name); // inferred: debug menu
     void fn_80081D00(); // inferred: computes the pass mask m49
     TexStage_unk* FindStage_unk(int id);
 
