@@ -327,6 +327,7 @@ closed = False
 hist = []
 lastcomp = (0, 0)
 lastbest = 0
+nfail = neq = nworse = 0
 while time.time() - t0 < tlim:
     steps += 1; since += 1
     if ncomp != lastcomp[0]:
@@ -347,7 +348,7 @@ while time.time() - t0 < tlim:
                 mut_cache[h] = all_mutations(text)
             except SystemExit:
                 mut_cache[h] = []
-            if len(mut_cache) > 300:
+            if len(mut_cache) > 6:
                 mut_cache.pop(next(iter(mut_cache)))
         ms = mut_cache[h]
         if not ms:
@@ -358,7 +359,12 @@ while time.time() - t0 < tlim:
         continue
     s = score(text)
     if s is None:
+        nfail += 1
         continue
+    if s == cur:
+        neq += 1
+    elif s > cur:
+        nworse += 1
     acc = s < cur or (s[0] == cur[0] and random.random() < 0.5) or (s[0] <= cur[0] + 2 and random.random() < 0.05)
     if s < best:
         best, best_text = s, text
@@ -378,6 +384,6 @@ if closed and apply_:
     subprocess.run(["ninja", "-j1", "build/SLSP01/src/%s.o" % unit], capture_output=True)
 else:
     restore()
-print("RESULT %s %s base=%d/%.4f best=%d/%.4f pasos=%d compil=%d cpm=%.1f%s" % (
-    unit, sym, base[0], -base[1], best[0], -best[1], steps, ncomp, ncomp * 60.0 / max(el, 1),
+print("RESULT %s %s base=%d/%.4f best=%d/%.4f pasos=%d compil=%d cpm=%.1f fallos=%d iguales=%d peores=%d%s" % (
+    unit, sym, base[0], -base[1], best[0], -best[1], steps, ncomp, ncomp * 60.0 / max(el, 1), nfail, neq, nworse,
     " CLOSED" if closed else ""), flush=True)
