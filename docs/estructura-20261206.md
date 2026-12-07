@@ -76,6 +76,7 @@ Scripts nuevos: `tools/decomp/estructscan.py <lista> bl|esp|forma` (destinos `bl
 - Em301LShade fn_802D4628: la altura inicial en un local (`float startY = m15AC[i].m10.y;`) antes de la mezcla (pista `ld` del barrido). 93,79 -> 95,34.
 - Em202MothersSpider vf0C: `m1538[i].m8C.IsLoading() || m1538[i].m98...` en vez de un puntero `t = &m1538[i]`: el original lleva un puntero de induccion por miembro (8 `addi` antes del bucle), como ya hacia Em202ForestSpider vf0C. 94,85 -> 97,76.
 - GameTextMessageWindow vf10: `GetCount_unk() == 0` (accesor `const` ya en la cabecera) en vez de `mCount == 0` (pista `Val_unk(mCount)` del barrido). 93,98 -> 95,46.
+- D2AMpMenuMessageList fn_804C50C0: `float y = pos.y;` justo antes de la llamada a fn_80061AE4 (pista `ld` del barrido). 94,58 -> 95,54.
 - TutorialTask fn_805BB654: la extension como temporal (`fn_8006AD24(name, std::string("d2b"))`): se destruye antes de construir `layout` (pista: bloque `{}` del barrido). 94,77 -> 95,44.
 
 ### Partes no aplicadas (por debajo de 5 puntos)
@@ -96,6 +97,9 @@ Scripts nuevos: `tools/decomp/estructscan.py <lista> bl|esp|forma` (destinos `bl
 - Em202 vf14 (Spider, SpiderBase, BSpider, ForestSpider, 93,0): ni `operator-`/`operator*` con otra forma de constructor ni la mezcla con otros nombres cambian los huecos de pila del color: fuera.
 - GameTextMessageWindow fn_803B6E04 (91,0): `IsFree_unk(time)` baja; `m58` antes de `m54` en Start_unk sube esta (92,1) pero baja fn_803B6970 (-1,1): fuera.
 - Escaneos sin fruto: 24 parejas de `if` complementarios convertidas en `if/else` (solo Loader sube), `mTracks[n].m00` por `fn_80139F2C` en otras 6 funciones, `std::string` con nombre de un solo uso (solo la familia `dir` de los Em*, al 100 %).
+- Em203GreaterDaemon fn_8028CFE0: escribir el giro al centro en vez de `FaceCenter_unk()` da 95,04 (y `GetMotionFrame(0)` 95,43), pero cambia el orden del pool de `.sdata2` y vfD4 baja de 100 a 97,5 (el re-emparejado no lo arregla): fuera.
+- Event::Manager fn_80488E00: el barrido da 95,6 con `FindCutByIndex_unk` por `const&`; con la firma `const int&` en las cuatro copias baja Manager (fn_80488B5C 99,5 -> 97,7) y la propia funcion: fuera.
+- GimmickCommon vf54 (copia debil de 20 bytes, 60 %): el original guarda xy antes que z como los `GetTacViewPosition() const`; ni accesores `const`, ni copias locales, ni `const atn::Vector3` de retorno lo cambian (el nombre no admite `const`): fuera.
 - BattleTask fn_8010CF28: mutsweep da 96,6 con `Val_unk(chara)->mType`; `!chara->IsPlayer()` no cambia nada; sin forma natural.
 
 - Puppeteer `Actor::fn_8001122C` (casos vacios 2 y 4): una inline vacia no conserva las comparaciones.
