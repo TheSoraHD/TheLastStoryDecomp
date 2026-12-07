@@ -112,8 +112,10 @@ namespace atn {
 
 PostFxBloom::PostFxBloom() {}
 
-// NONMATCHING: 85.65% - register allocation and the u16 width/height expressions of the copies; the
-// original keeps more values in f28-f31 (blur factors and the additive color)
+// NONMATCHING: 95.67% - register allocation and the u16 width/height expressions of the copies; the
+// original computes the address of the kernel before the sin/cos calls of each blur
+// inferred: the brightness passes read the bloom parameters through one reference; the blur directions are
+// float locals (the original rounds sin/cos to float before multiplying, sin first for the first pass)
 void PostFxBloom::vf10(RenderManager* view) {
     int fullW = lbl_8087EEE0->mWidth;
     int fullH = lbl_8087EEE0->mHeight;
@@ -172,14 +174,15 @@ void PostFxBloom::vf10(RenderManager* view) {
     GXSetTevOrder(0, 0, 0, 0xFF);
     lbl_8087EEE0->fn_80075F58(0, 0, w, h);
     atn::RenderManager::instance_->fn_800BFB70();
+    BloomParam_unk& bloom = lbl_8087EFA8->m054;
     for (int i = 0; i < 3; i++) {
         GXSetTevColorIn(0, 0xF, 8, 0xE, 0xF);
-        GXSetTevColorOp(0, 0, lbl_8087EFA8->m054.mBias[i], lbl_8087EFA8->m054.mScale[i], 1, 0);
+        GXSetTevColorOp(0, 0, bloom.mBias[i], bloom.mScale[i], 1, 0);
         GXSetTevSwapMode(0, 0, 0);
         GXSetTevOrder(0, 0, 0, 0xFF);
         GXSetTevKColorSel(0, 0xC);
         GXSetTevDirect(0);
-        atn::Color& c = lbl_8087EFA8->m054.mColor[i];
+        atn::Color& c = bloom.mColor[i];
         GXColor color = {(unsigned char)(255.0f * c.r), (unsigned char)(255.0f * c.g), (unsigned char)(255.0f * c.b),
                          (unsigned char)(255.0f * c.a)};
         GXSetTevKColor(0, color);
@@ -192,10 +195,14 @@ void PostFxBloom::vf10(RenderManager* view) {
     GXCopyTex(image1, 0);
     GXPixModeSync();
     // inferred: blur in two directions
-    fn_800A981C(&m24, image0, w, h, 6, lbl_8087EFA8->m054.mKernel, 0, cos(lbl_8087EFA8->m054.mBlurAngle) * lbl_8087EFA8->m054.mBlurWidth,
-                -sin(lbl_8087EFA8->m054.mBlurAngle) * lbl_8087EFA8->m054.mBlurWidth);
-    fn_800A981C(&m04, image0, w, h, 6, lbl_8087EFA8->m054.mKernel, 0, -sin(lbl_8087EFA8->m054.mBlurAngle) * lbl_8087EFA8->m054.mBlurHeight,
-                cos(lbl_8087EFA8->m054.mBlurAngle) * lbl_8087EFA8->m054.mBlurHeight);
+    float s = sin(lbl_8087EFA8->m054.mBlurAngle);
+    float c = cos(lbl_8087EFA8->m054.mBlurAngle);
+    fn_800A981C(&m24, image0, w, h, 6, lbl_8087EFA8->m054.mKernel, 0, c * lbl_8087EFA8->m054.mBlurWidth,
+                -s * lbl_8087EFA8->m054.mBlurWidth);
+    float c2 = cos(lbl_8087EFA8->m054.mBlurAngle);
+    float s2 = sin(lbl_8087EFA8->m054.mBlurAngle);
+    fn_800A981C(&m04, image0, w, h, 6, lbl_8087EFA8->m054.mKernel, 0, -s2 * lbl_8087EFA8->m054.mBlurHeight,
+                c2 * lbl_8087EFA8->m054.mBlurHeight);
     // inferred: restores the saved corner
     GXSetBlendMode(0, 1, 0, 3);
     GXSetNumTexGens(1);
