@@ -273,13 +273,13 @@ void D2ACommonDialog::fn_804AD000(const wchar_t* text, int line) {
     }
 }
 
-// NONMATCHING: 93.06% - the inlined vector<wstring>::push_back differs in registers/scheduling; the
+// NONMATCHING: 96.1% - the inlined vector<wstring>::push_back differs in registers/scheduling; the
 // L"" of the original is a second .sdata literal (lbl_8087E0E8 + 2), not the file pool one
 void D2ACommonDialog::fn_804AD1EC(const wchar_t* text) {
     std::vector<std::basic_string<wchar_t> > lines;
     fn_800E0000(&lines, text, 100000.0f, 16.0f, 0.0f, 1, 1, 0);
     while (lines.size() < 6) {
-        lines.push_back(std::basic_string<wchar_t>(L""));
+        AddLine_unk(std::basic_string<wchar_t>(L""), &lines);
     }
     for (int i = 0; i < 6; i++) {
         fn_804AD000(lines[i].data(), i);

@@ -17,4 +17,10 @@ extern "C" void fn_800E0000(std::vector<std::basic_string<wchar_t> >* lines, con
 extern "C" std::basic_string<wchar_t> fn_800DFB40(const wchar_t* text, float maxWidth, float size, float spacing,
                                                   int a, int b, MeasureChar_unk measure, int mode);
 
+// inferred: appends `line` to the wrapped lines (the callers that pad the lines up to a count:
+// MP/D2ACommonDialog, MenuCommonTask); name invented
+inline void AddLine_unk(const std::basic_string<wchar_t>& line, std::vector<std::basic_string<wchar_t> >* const& lines) {
+    lines->push_back(line);
+}
+
 #endif
