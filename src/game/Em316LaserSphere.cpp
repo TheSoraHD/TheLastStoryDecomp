@@ -888,11 +888,7 @@ extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 // inferred: translation matrix by value, rotation and scale (weak copies of another file, as in
 // game/BattleTask.cpp)
-extern "C" inline atn::Matrix3x4 fn_800F80A8(const atn::Vector3& pos) {
-    atn::Matrix3x4 m;
-    PSMTXTrans(m.m, pos.x, pos.y, pos.z);
-    return m;
-}
+#include "game/TransMtx_unk.h"
 extern "C" inline void fn_800F80B8(MtxPtr mtx, const atn::Vector3* rot) {
     ((atn::Matrix3x4*)mtx)->RotateZYX_unk(*rot);
 }
@@ -926,7 +922,7 @@ void Em316LaserSphere::fn_8031958C() {
         float len = m155C.Length_unk() / 50.0f;
         m155C.Normalize_unk();
         atn::Vector3 rot = m155C.ToRotation_unk();
-        m15B8 = fn_800F80A8(mPos + m155C * m5B0);
+        m15B8 = fn_800F80A8(&(mPos + m155C * m5B0));
         fn_800F80B8(m15B8.m, &rot);
         m15E8 = m15B8;
         fn_800F8290(m15B8.m, 1.0f, 1.0f, len);
@@ -948,11 +944,11 @@ void Em316LaserSphere::fn_8031958C() {
     float len = m155C.Length_unk() / 50.0f;
     m155C.Normalize_unk();
     atn::Vector3 rot = m155C.ToRotation_unk();
-    m15B8 = fn_800F80A8(mPos + m155C * m5B0);
+    m15B8 = fn_800F80A8(&(mPos + m155C * m5B0));
     fn_800F80B8(m15B8.m, &rot);
     m15E8 = m15B8;
     fn_800F8290(m15B8.m, 1.0f, 1.0f, len);
-    m1618 = fn_800F80A8(target);
+    m1618 = fn_800F80A8(&target);
     if ((fn_800F7FA0())->fn_80239D58(this, 1001) == 0) {
         fn_800F7FA8(fn_800F7FA0(), this, 1001);
         (fn_800F7FA0())->fn_8023A680(&m1584, -1, 5, &m1618, 0, 0, 0, 0, -1, 1, 1.0f);
@@ -1007,7 +1003,7 @@ void Em316LaserSphere::fn_80319C90() {
     PSVECNormalize(&m155C, &m155C);
     atn::Vector3 rot = m155C.ToRotation_unk();
     atn::Vector3 start = mPos + m155C * m5B0;
-    m15B8 = fn_800F80A8(start);
+    m15B8 = fn_800F80A8(&start);
     fn_800F80B8(m15B8.m, &rot);
     m15E8 = m15B8;
     atn::Vector3 scale(1.0f, 1.0f, len);

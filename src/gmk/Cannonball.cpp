@@ -105,9 +105,7 @@ extern "C" inline float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b
 }
 // inferred: model matrix helpers
 extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
-extern "C" inline void fn_800F80A8(MtxPtr mtx, const atn::Vector3* pos) {
-    PSMTXTrans(mtx, pos->x, pos->y, pos->z);
-}
+#include "game/TransMtx_unk.h"
 extern "C" void fn_800F80B8(MtxPtr mtx, const atn::Vector3* rot);
 extern "C" void fn_80316E38(atn::Model* model, MtxPtr mtx);
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
@@ -447,10 +445,9 @@ void Cannonball::vf10() {
                 }
             }
         }
-        Mtx mtx;
-        fn_800F80A8(mtx, &m6C);
-        fn_800F80B8(mtx, &m78);
-        fn_80316E38(&mModel, mtx);
+        atn::Matrix3x4 mtx = fn_800F80A8(&m6C);
+        fn_800F80B8(mtx.m, &m78);
+        fn_80316E38(&mModel, mtx.m);
     }
     mModel.CalcMatrixStack(atn::ModelNodeCallback_unk(0));
 }

@@ -1,6 +1,7 @@
 // game/GameTask.cpp (0x8036555C-0x80376B68): the field task (GameTask). The functions that use the string
 // pool are written in order up to 0x80370AE4 (fn_80370A78); the rest are accessors and dungeon helpers.
 #include "db/CharaIdTable_unk.h"
+#include "game/TransMtx_unk.h"
 #include "atn/SoundRef.h"
 #include "atn/D2A_Data.h"
 #include "db/BulletParam_unk.h"
@@ -3909,7 +3910,6 @@ void GameTask::fn_8037177C() {
 // inferred: helpers defined further down (inline)
 inline void RotateYXZ_unk(atn::Matrix3x4& mtx, const atn::Vector3& rot);
 inline void Scale_unk(atn::Matrix3x4& mtx, const atn::Vector3& s);
-extern "C" inline atn::Matrix3x4 fn_800F80A8(const atn::Vector3* pos);
 extern "C" inline void fn_80316E38(atn::Model* model, const atn::Matrix3x4* mtx);
 extern "C" PlayerParam_unk* fn_80219160(int kind, int level); // db/PlayerParam_unk.cpp
 
@@ -4168,12 +4168,6 @@ extern "C" inline atn::Matrix3x4 fn_800109E0(const atn::Vector3& rot) {
     return m;
 }
 extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
-// inferred: translation matrix (weak copy 0x800F80A8 of game/BattleTask.cpp, as in game/TutorialTask.cpp)
-extern "C" inline atn::Matrix3x4 fn_800F80A8(const atn::Vector3* pos) {
-    atn::Matrix3x4 m;
-    PSMTXTrans(m.m, pos->x, pos->y, pos->z);
-    return m;
-}
 inline float MtxColumn_unk(const atn::Matrix3x4& m, int i) {
     atn::Vector3 v(m.m[0][i], m.m[1][i], m.m[2][i]);
     return PSVECMag(&v);

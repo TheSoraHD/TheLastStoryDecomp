@@ -814,12 +814,7 @@ inline atn::Color::Color(unsigned int rgba) {
     b = 0.003921569f * (float)(rgba & 0xFF);
     a = 0.003921569f * (float)(rgba >> 24);
 }
-// inferred: translation matrix by value
-extern "C" inline atn::Matrix3x4 fn_800F80A8(const atn::Vector3* pos) {
-    atn::Matrix3x4 m;
-    PSMTXTrans(m.m, pos->x, pos->y, pos->z);
-    return m;
-}
+#include "game/TransMtx_unk.h"
 
 #include "game/HitUtil_unk.h"
 
