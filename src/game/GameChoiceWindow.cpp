@@ -748,7 +748,7 @@ inline GameMessageWindow* GetMessageWindow_unk() {
     return lbl_8087F490 != 0 ? lbl_8087F490->m263C : 0;
 }
 
-// NONMATCHING: 94% - the original keeps the three booleans of HasVoice_unk in saved registers (li 0 /
+// NONMATCHING: 95.5% - the original keeps the three booleans of HasVoice_unk in saved registers (li 0 /
 // li 1 of each one, the three li 0 first); with `bool x = a && b` ours sets each one where it is tested and
 // keeps the inner ones in volatile registers (bool r = false; if (...) r = true; in nested inlines, int flags,
 // static or out-of-line helpers: MWCC threads the jumps over them)
@@ -792,7 +792,7 @@ void GameTextMessageWindow::vf10() {
     }
     case 3:
         if (mLayout->mFrame <= 1.0f) {
-            if (mCount == 0) {
+            if (GetCount_unk() == 0) {
                 mState = 0;
                 mLayout->FreezeTask();
                 fn_800CB5C8(&mSound, 15, 0);
