@@ -835,8 +835,8 @@ void ActionActorEyes::fn_80554088(Action* arg, int length, atn::Vector3* v, int 
     actor->fn_80012D34(target, node, pos, mode, lbl_807C7030, 0, weight, 0.0f);
 }
 
-// NONMATCHING: 94.8% - saved registers (the original gives r31/r30 to camera/mode and r28 to arg) and the
-// volatile registers of the inlined lookups
+// NONMATCHING: 95.79% - saved registers (the original gives r31/r30 to camera/mode and r28 to arg) and the
+// volatile registers of the inlined lookups; the else branch has its own return (two returns in the original)
 int ActionActorEyes::vf08(Action* arg) {
     float now = arg->fn_805381C8()->m198;
     float frames = arg->GetParam_unk(12)->m04.f;
@@ -886,6 +886,7 @@ int ActionActorEyes::vf08(Action* arg) {
             left = 0.0f;
         }
         fn_80554088(arg, length, &actor->m18C.m1C, mode, left, now);
+        return 0;
     }
     return 0;
 }
