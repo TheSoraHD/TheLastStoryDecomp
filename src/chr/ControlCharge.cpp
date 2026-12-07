@@ -597,8 +597,8 @@ ControlHighJumpAttack::ControlHighJumpAttack(Chara_unk* chara, const atn::Vector
     }
 }
 
-// NONMATCHING: 90.5% - FPR allocation of the interpolation (the original keeps t in f13) and the
-// registers of the hit and the effect manager.
+// NONMATCHING: 99.65% - FPR of the parabola constant and m2C (f4/f5 swapped) and the registers of the hit
+// and the effect manager
 // inferred: jumps along a parabola of height m2C to the target point
 int ControlHighJumpAttack::vf0C() {
     int done = 0;
@@ -606,8 +606,8 @@ int ControlHighJumpAttack::vf0C() {
     float dt = lbl_8087EFA8->m3A4;
     m20 -= dt;
     float t = MAX(0.0f, m20 / m24);
-    float s = 2.0f * t - 1.0f;
     atn::Vector3 pos = Blend_unk(m14, m08, t);
+    float s = 2.0f * t - 1.0f;
     pos.y += -m2C * (s * s) + m2C;
     mChara->mPos = pos;
     if (m28 == 0) {
