@@ -580,9 +580,8 @@ void EnemyJill::fn_8032F828() {
         m15E4.Push_unk(best);
     }
 }
-// NONMATCHING: 86.3% - the original keeps `this`, the index and the byte offset of the event in three saved
-// registers and rebuilds the element address each iteration (here the offset is folded into `this`); 9 variants
-// (element pointer/reference, while loop, operator[], helper, reversed comparison)
+// NONMATCHING: 99.4% - with the array pointer read inside the loop only the index and offset registers
+// (r29/r30/r31) and the order of the two decrements are left (reference to the element, const: worse/same)
 int EnemyJill::fn_8032FBF4() {
     if (m1570 >= 0) {
         return 0;
@@ -598,7 +597,8 @@ int EnemyJill::fn_8032FBF4() {
     }
     float ratio = mStatus.m04 / (float)mStatus.mParamB.m84;
     for (int i = m14EC.mSize - 1; i >= 0; i--) {
-        if (fn_80121F00()->fn_80370A78(m14EC.mData[i].m00) == 0 && ratio <= m14EC.mData[i].m08) {
+        JillEvent_unk* events = m14EC.mData;
+        if (fn_80121F00()->fn_80370A78(events[i].m00) == 0 && ratio <= events[i].m08) {
             return 1;
         }
     }
