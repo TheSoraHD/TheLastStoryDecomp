@@ -531,88 +531,87 @@ void Em003LesserDaemon::vf10() {
             fn_8016E970(3);
         }
     }
+    // inferred: the update of the body only while active; idle or chasing it is updated anyway (formerly a goto
+    // approved 2026-11-20, revision-parches-20261208)
     if (mC58.mC0 == 0) {
-        if (m58C == 0 || m58C == 2) {
-            // inferred: goto approved 2026-11-20 (the original shares the tail of this branch)
-            goto update;
+        if (m58C != 0 && m58C != 2) {
+            return;
         }
-        return;
-    }
-    if (GetHits_unk(this) != 0) {
-        ShowHits_unk();
-    }
-    if (m55C == 2) {
-        fn_8016E970(3);
-    }
-    bool broken; // inferred: assigned below, not initialized (the goto to update jumps over it)
-    broken = m1624 == 0;
-    m14BC++;
-    if (broken) {
-        m1670++;
     } else {
-        m1670 = 0;
-    }
-    switch (m58C) {
-    case 1: {
-        float frame = mMotion.mTracks[0].m08;
-        if (frame >= 58.0f && frame <= 68.0f) {
-            lbl_8087F048->fn_800F8C6C(0, 0, this, m14C8, m590, atn::WrapAngle_unk(6.2831855f * ((frame - 58.0f) / 10.0f) - 0.47123894f), 30, -1);
+        if (GetHits_unk(this) != 0) {
+            ShowHits_unk();
         }
-        float frame2 = mMotion.mTracks[0].m08;
-        if (frame2 >= mMotion.fn_80097D7C(0)) {
-            ResetAction_unk();
+        if (m55C == 2) {
+            fn_8016E970(3);
         }
-        break;
-    }
-    case 2:
-        vfEC();
-        break;
-    case 6:
-        fn_8024E7E4();
-        break;
-    case 7:
-        fn_8024ED68();
-        break;
-    case 8:
-        fn_8024F1DC();
-        break;
-    case 9: {
-        float frame = mMotion.mTracks[0].m08;
-        Case9_unk(this, frame);
-        break;
-    }
-    case 10:
-        if (m55C != 6) {
-            if (m55C == 7) {
-                if (WarpDist_unk(this) < 20.0f || m14BC > 600) {
-                    fn_8016E970(3);
-                    ResetAction_unk();
-                }
-            } else {
+        bool broken = m1624 == 0;
+        m14BC++;
+        if (broken) {
+            m1670++;
+        } else {
+            m1670 = 0;
+        }
+        switch (m58C) {
+        case 1: {
+            float frame = mMotion.mTracks[0].m08;
+            if (frame >= 58.0f && frame <= 68.0f) {
+                lbl_8087F048->fn_800F8C6C(0, 0, this, m14C8, m590, atn::WrapAngle_unk(6.2831855f * ((frame - 58.0f) / 10.0f) - 0.47123894f), 30, -1);
+            }
+            float frame2 = mMotion.mTracks[0].m08;
+            if (frame2 >= mMotion.fn_80097D7C(0)) {
                 ResetAction_unk();
             }
+            break;
         }
-        mFlag4 = 1;
-        fn_80139560();
-        break;
-    case 12:
-        if (m55C - 6U > 1) {
-            fn_8016E970(3);
-            fn_80170A20(m14B0, -1.0f, 0);
+        case 2:
+            vfEC();
+            break;
+        case 6:
+            fn_8024E7E4();
+            break;
+        case 7:
+            fn_8024ED68();
+            break;
+        case 8:
+            fn_8024F1DC();
+            break;
+        case 9: {
+            float frame = mMotion.mTracks[0].m08;
+            Case9_unk(this, frame);
+            break;
         }
-        mFlag4 = 1;
-        fn_80139560();
-        break;
-    default:
-        if (m55C - 6U > 1 && m14B0 != 0) {
-            TurnTo_unk(m14B0->mPos);
+        case 10:
+            if (m55C != 6) {
+                if (m55C == 7) {
+                    if (WarpDist_unk(this) < 20.0f || m14BC > 600) {
+                        fn_8016E970(3);
+                        ResetAction_unk();
+                    }
+                } else {
+                    ResetAction_unk();
+                }
+            }
+            mFlag4 = 1;
+            fn_80139560();
+            break;
+        case 12:
+            if (m55C - 6U > 1) {
+                fn_8016E970(3);
+                fn_80170A20(m14B0, -1.0f, 0);
+            }
+            mFlag4 = 1;
+            fn_80139560();
+            break;
+        default:
+            if (m55C - 6U > 1 && m14B0 != 0) {
+                TurnTo_unk(m14B0->mPos);
+            }
+            mFlag4 = 1;
+            fn_80139560();
+            fn_8024D120();
+            break;
         }
-        mFlag4 = 1;
-        fn_80139560();
-        fn_8024D120();
-        break;
     }
-update:
     fn_8014C540();
     fn_80145334();
     fn_8024BE94();

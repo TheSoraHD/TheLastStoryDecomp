@@ -17,7 +17,7 @@ from elftools.elf.elffile import ELFFile
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 OBJDUMP = os.path.join(ROOT, "build/binutils/powerpc-eabi-objdump")
-LOCAL = re.compile(r"^(@|\$|lbl_|\.L|auto_|@stringBase)")
+LOCAL = re.compile(r"^(@|\$|lbl_|\.L|auto_|@stringBase|jumptable_)")
 
 class Obj:
     def __init__(self, path):
@@ -35,6 +35,19 @@ class Obj:
             s = self.elf.get_section(idx)
             self.sec[idx] = (s.name, s.data() if s["sh_type"] != "SHT_NOBITS" else b"\0" * s["sh_size"])
         return self.sec[idx]
+    def relocs_in(self, idx, lo, hi):
+        """(offset, target section index, target value + addend) of the relocations of section idx in [lo, hi)"""
+        if not hasattr(self, "_rel"):
+            self._rel = {}
+            st = self.elf.get_section_by_name(".symtab")
+            for sec in self.elf.iter_sections():
+                if sec["sh_type"] != "SHT_RELA":
+                    continue
+                lst = self._rel.setdefault(sec["sh_info"], [])
+                for r in sec.iter_relocations():
+                    sy = st.get_symbol(r["r_info_sym"])
+                    lst.append((r["r_offset"], sy["st_shndx"], sy["st_value"] + r["r_addend"], sy.name))
+        return [x for x in self._rel.get(idx, []) if lo <= x[0] < hi]
     def value(self, name, addend):
         """content key of symbol+addend"""
         if name not in self.syms:
@@ -44,6 +57,11 @@ class Obj:
         if not LOCAL.match(name) and not sname.startswith(".sdata2") and not sname.startswith(".rodata"):
             return name + "+%d" % addend          # a named object: its name
         off = val + addend
+        rel = self.relocs_in(idx, off, off + max(size - addend, 4))
+        if rel and all(isinstance(r[1], int) and self.data(r[1])[0] == ".text" for r in rel):
+            # a jump table: the targets as offsets from the function being scored (named jumptable_X in the
+            # target, @N in ours)
+            return "tbl:" + ",".join("%x" % (r[2] - self.fstart) for r in rel)
         if name.startswith("@stringBase") or (size == 0 and sname.startswith(".rodata")):
             end = d.find(b"\0", off)
             return "str:" + d[off:end if end >= 0 else off + 64].hex()
@@ -51,6 +69,7 @@ class Obj:
         return "%s:%s" % (sname.split(".")[1][:5], d[off:off + max(1, min(n, 64))].hex())
 
 def disasm(o, sym):
+    o.fstart = o.syms[sym][1] if sym in o.syms else 0
     out = subprocess.run([OBJDUMP, "-dr", "--no-show-raw-insn", "--disassemble=" + sym, o.path],
                          capture_output=True, text=True).stdout
     ins = []; start = None
