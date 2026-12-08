@@ -328,7 +328,7 @@ import valscore as _vs
 def measure_fast():
     # content of every relocation and branch offsets (tools/decomp/valscore.py, revision-parches-20261208)
     try:
-        n = _vs.score(unit, sym)
+        n = _vs.score_od(unit, sym)
     except Exception:
         return None
     return None if n is None else (n, 0.0)

@@ -17,7 +17,7 @@ from elftools.elf.elffile import ELFFile
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 OBJDUMP = os.path.join(ROOT, "build/binutils/powerpc-eabi-objdump")
-LOCAL = re.compile(r"^(@|\$|lbl_|\.L|auto_|@stringBase|jumptable_)")
+LOCAL = re.compile(r"^(@\d|\$|lbl_|\.L|auto_|@stringBase|jumptable_)")
 
 class Obj:
     def __init__(self, path):
@@ -51,10 +51,15 @@ class Obj:
     def value(self, name, addend):
         """content key of symbol+addend"""
         if name not in self.syms:
-            return name + "+%d" % addend          # undefined here: an external, compare by name
+            # undefined here: the other object may define it (a label the target keeps in this unit and we take
+            # as extern, or the reverse): its content there; otherwise an external, compare by name
+            o = getattr(self, "other", None)
+            if o is not None and name in o.syms:
+                return o.value(name, addend)
+            return name + "+%d" % addend
         idx, val, size = self.syms[name]
         sname, d = self.data(idx)
-        if not LOCAL.match(name) and not sname.startswith(".sdata2") and not sname.startswith(".rodata"):
+        if not LOCAL.match(name):
             return name + "+%d" % addend          # a named object: its name
         off = val + addend
         rel = self.relocs_in(idx, off, off + max(size - addend, 4))
@@ -62,11 +67,14 @@ class Obj:
             # a jump table: the targets as offsets from the function being scored (named jumptable_X in the
             # target, @N in ours)
             return "tbl:" + ",".join("%x" % (r[2] - self.fstart) for r in rel)
-        if name.startswith("@stringBase") or (size == 0 and sname.startswith(".rodata")):
-            end = d.find(b"\0", off)
-            return "str:" + d[off:end if end >= 0 else off + 64].hex()
-        n = size - addend if size > addend else 8
-        return "%s:%s" % (sname.split(".")[1][:5], d[off:off + max(1, min(n, 64))].hex())
+        # a C string (printable bytes up to a terminator): its text, whatever the symbol around it
+        end = d.find(b"\0", off, off + 512)
+        if not sname.startswith((".sdata2", ".sbss", ".bss")) and end == off:
+            return "str:"
+        if not sname.startswith((".sdata2", ".sbss", ".bss")) and end > off and all(32 <= c < 127 or c in (9, 10, 13) or c >= 0x80 for c in d[off:end]):
+            return "str:" + d[off:end].hex()
+        n = size - addend if size > addend else 4
+        return "%s:%s" % (sname.split(".")[1][:5], d[off:off + max(1, min(n, 16))].hex())
 
 def disasm(o, sym):
     o.fstart = o.syms[sym][1] if sym in o.syms else 0
@@ -84,15 +92,69 @@ def disasm(o, sym):
         m = re.match(r"^\s+([0-9a-f]+):\t(\S+)\s*(.*)$", l)
         if m:
             op, args = m.group(2), m.group(3)
-            mb = re.match(r"^(.*?)([0-9a-f]+) <[^>+]*(?:\+0x([0-9a-f]+))?>$", args)
+            mb = re.match(r"^(.*?)([0-9a-f]+) <(.*)>$", args)
             if op.startswith("b") and mb:
-                args = mb.group(1) + "+%x" % int(mb.group(3) or "0", 16)
+                mo = re.search(r"\+0x([0-9a-f]+)$", mb.group(3))
+                args = mb.group(1) + "+%x" % int(mo.group(1) if mo else "0", 16)
             ins.append([op, args, ""])
     return [" ".join(x).strip() for x in ins]
+
+def relocmap(o, sym):
+    """instruction offset -> content key of its relocation (from objdump -dr)"""
+    out = subprocess.run([OBJDUMP, "-dr", "--no-show-raw-insn", "--disassemble=" + sym, o.path],
+                         capture_output=True, text=True).stdout
+    res = {}
+    for l in out.split("\n"):
+        m = re.match(r"^\s+([0-9a-f]+):\s+(R_PPC_\w+)\s+(\S+?)(?:\+0x([0-9a-f]+))?$", l)
+        if m:
+            res[int(m.group(1), 16) & ~3] = o.value(m.group(3), int(m.group(4) or "0", 16))
+    return res
+
+def score_od(unit, sym, show=False, cwd=ROOT):
+    """objdiff's rows, but a row whose only difference is a relocation to equal content counts as equal"""
+    import json
+    o = subprocess.run([os.path.join(cwd, "build/tools/objdiff-cli"), "diff", "-p", ".", "-u", "main/" + unit, sym,
+                        "-o", "-", "--format", "json"], capture_output=True, text=True, cwd=cwd).stdout
+    try:
+        d = json.loads(o)
+    except Exception:
+        return None
+    side = {}
+    for k in ("left", "right"):
+        for x in d.get(k, {}).get("symbols", []):
+            if x.get("name") == sym and "instructions" in x:
+                side[k] = x["instructions"]
+    if len(side) != 2:
+        return None
+    t = Obj(os.path.join(cwd, "build/SLSP01/obj/%s.o" % unit))
+    u = Obj(os.path.join(cwd, "build/SLSP01/src/%s.o" % unit))
+    t.other, u.other = u, t
+    t.fstart = t.syms[sym][1] if sym in t.syms else 0
+    u.fstart = u.syms[sym][1] if sym in u.syms else 0
+    rt, ru = relocmap(t, sym), relocmap(u, sym)
+    def strip(ins):
+        return [("R" if "arg" in p and isinstance(p["arg"], dict) and p["arg"].get("reloc") else json.dumps(p, sort_keys=True))
+                for p in ins.get("parts", [])]
+    L, R = side["left"], side["right"]
+    n = 0
+    for i in range(max(len(L), len(R))):
+        x = L[i] if i < len(L) else {}; y = R[i] if i < len(R) else {}
+        if not (x.get("diff_kind") or y.get("diff_kind")):
+            continue
+        xi, yi = x.get("instruction"), y.get("instruction")
+        if xi and yi and strip(xi) == strip(yi) and "R" in strip(xi):
+            ka = rt.get(int(xi["address"]) & ~3); kb = ru.get(int(yi["address"]) & ~3)
+            if ka is not None and ka == kb:
+                continue
+        n += 1
+        if show:
+            print("%-48s | %s" % ((xi or {}).get("formatted", ""), (yi or {}).get("formatted", "")))
+    return n
 
 def score(unit, sym, show=False, ours=None, tgt=None):
     t = Obj(tgt or os.path.join(ROOT, "build/SLSP01/obj/%s.o" % unit))
     u = Obj(ours or os.path.join(ROOT, "build/SLSP01/src/%s.o" % unit))
+    t.other, u.other = u, t
     a, b = disasm(t, sym), disasm(u, sym)
     if not a or not b:
         return None
@@ -106,5 +168,7 @@ def score(unit, sym, show=False, ours=None, tgt=None):
     return n
 
 if __name__ == "__main__":
-    r = score(sys.argv[1], sys.argv[2], "--show" in sys.argv)
-    print("valscore", r)
+    if "--objdump" in sys.argv:
+        print("valscore", score(sys.argv[1], sys.argv[2], "--show" in sys.argv))
+    else:
+        print("valscore", score_od(sys.argv[1], sys.argv[2], "--show" in sys.argv))
