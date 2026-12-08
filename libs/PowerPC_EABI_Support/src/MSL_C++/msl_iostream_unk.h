@@ -942,7 +942,10 @@ struct __range_map_unk {
         const entry* first = __lower_bound_unk(t.begin(), t.end(), c);
         // inferred: the end is read again through another reference to the table (the original reloads it)
         const table& tt = t;
-        bool miss = first == tt.end() || !__contains_unk(*first, c);
+        bool miss = true;
+        if (first != tt.end() && __contains_unk(*first, c)) {
+            miss = false;
+        }
         if (miss) {
             return 0;
         }
