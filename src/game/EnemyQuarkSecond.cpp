@@ -839,25 +839,22 @@ void EnemyQuarkSecond::vf50() {
     mFlagB29 = 1;
 }
 
-// NONMATCHING: ~85% - stack order of the temporaries (the original keeps the rotated front in the
-// upper slots) and the index register (r29 against r7/r0); 6 variants
+// NONMATCHING: 95.5% - written as its twin EnemyQuarkStand vf54 (unsigned index, i++ in the store); the
+// __VecCopy family of the sphere centres is left
 void EnemyQuarkSecond::vf54() {
     if (m624.mSize == 0) {
         return;
     }
-    int i = 0;
-    m624.mData[i].m04.mRadius = m620;
-    m624.mData[i].m04.mCenter = m614 + Front_unk(mRot.y, 10.0f);
-    m624.mData[i].m04.mCenter.y -= 10.0f;
-    i++;
-    m624.mData[i].m04.mRadius = 10.0f;
-    m624.mData[i].m04.mCenter = GetNodePos_unk(mMotion.GetNodeMtx_unk("head"));
-    i++;
-    m624.mData[i].m04.mRadius = 18.0f;
-    m624.mData[i].m04.mCenter = GetNodePos_unk(mMotion.GetNodeMtx_unk("spine"));
-    i++;
-    m624.mData[i].m04.mRadius = 18.0f;
-    m624.mData[i].m04.mCenter = GetNodePos_unk(mMotion.GetNodeMtx_unk("spine1"));
+    unsigned int i = 0;
+    m624[i].m04.mRadius = m620;
+    m624[i].m04.mCenter = m614 + QuarkFrontY_unk(this) * 10.0f;
+    m624[i++].m04.mCenter.y -= 10.0f;
+    m624[i].m04.mRadius = 10.0f;
+    m624[i++].m04.mCenter = GetNodePos_unk(mMotion.GetNodeMtx_unk("head"));
+    m624[i].m04.mRadius = 18.0f;
+    m624[i++].m04.mCenter = GetNodePos_unk(mMotion.GetNodeMtx_unk("spine"));
+    m624[i].m04.mRadius = 18.0f;
+    m624[i].m04.mCenter = GetNodePos_unk(mMotion.GetNodeMtx_unk("spine1"));
 }
 
 atn::Vector3 EnemyQuarkSecond::vf64(int center) {
