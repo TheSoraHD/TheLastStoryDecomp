@@ -14,6 +14,8 @@ class ReplayBuffer;
 
 // inferred: shot parameters (0x1C bytes, copied into the replay event by HomingBullet::vf28)
 struct BulletShot_unk {
+    BulletShot_unk() {}
+    BulletShot_unk(const BulletShot_unk& o) : m00(o.m00), m04(o.m04), m08(o.m08), m0C(o.m0C), m10(o.m10), m14(o.m14), m18(o.m18) {}
     float m00;
     atn::EffFile* m04; // inferred: effect resources (fn_800EFD04)
     atn::EfpFile* m08; // inferred: skill effect (fn_800EFDA0)
