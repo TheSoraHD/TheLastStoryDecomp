@@ -954,7 +954,7 @@ struct __range_map_unk {
     static bool __contains_unk(const entry& e, const wchar_t& c) { return !(c < e.lo_) && !(e.hi_ < c); }
 };
 
-// NONMATCHING: 76% - the original reloads the table end after the search (as find), and the entry copies
+// NONMATCHING: 91.4% - registers of the search and order of the arguments of the inserts
 template <class T>
 void __range_map_unk<T>::insert(table& t, const wchar_t& lo, const wchar_t& hi, const T& vlo, const T& vhi) {
     entry e;
@@ -969,13 +969,14 @@ void __range_map_unk<T>::insert(table& t, const wchar_t& lo, const wchar_t& hi, 
     e.mul_ = mul;
     e.add_ = vlo - mul * lo;
     entry* i = (entry*)__lower_bound_unk(t.begin(), t.end(), e.lo_);
-    bool miss = i == t.end() || e.hi_ < i->lo_;
+    const table& tt = t;
+    bool miss = i == tt.end() || e.hi_ < i->lo_;
     if (miss) {
         t.insert(i, e);
         return;
     }
+    size_t idx = i - tt.begin();
     entry old = *i;
-    size_t idx = i - t.begin();
     if (old.lo_ < e.lo_) {
         i->hi_ = e.lo_ - 1;
         ++i;
@@ -986,7 +987,7 @@ void __range_map_unk<T>::insert(table& t, const wchar_t& lo, const wchar_t& hi, 
     }
     if (e.hi_ < old.hi_) {
         old.lo_ = e.hi_ + 1;
-        t.insert(t.begin() + idx + 1, old);
+        t.insert(t.begin() + (idx + 1), old);
     }
 }
 
