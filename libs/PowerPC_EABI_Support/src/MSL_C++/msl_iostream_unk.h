@@ -940,7 +940,9 @@ struct __range_map_unk {
     }
     static T find(const table& t, const wchar_t& c) {
         const entry* first = __lower_bound_unk(t.begin(), t.end(), c);
-        bool miss = first == t.end() || !__contains_unk(*first, c);
+        // inferred: the end is read again through another reference to the table (the original reloads it)
+        const table& tt = t;
+        bool miss = first == tt.end() || !__contains_unk(*first, c);
         if (miss) {
             return 0;
         }
@@ -998,7 +1000,7 @@ public:
 
 protected:
     virtual ~ctype();
-    virtual bool do_is(mask m, wchar_t c) const { return (__range_map_unk<mask>::find(table_, c) & m) != 0; }
+    virtual bool do_is(mask m, wchar_t c) const { return (mask)(__range_map_unk<mask>::find(table_, c) & m) != 0; }
     virtual const wchar_t* do_is(const wchar_t* low, const wchar_t* high, mask* vec) const;
     virtual const wchar_t* do_scan_is(mask m, const wchar_t* low, const wchar_t* high) const;
     virtual const wchar_t* do_scan_not(mask m, const wchar_t* low, const wchar_t* high) const;
