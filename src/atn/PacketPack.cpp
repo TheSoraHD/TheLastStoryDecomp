@@ -4608,8 +4608,7 @@ extern "C" __declspec(noinline) int fn_804E4A60(PPManager2_unk* mgr, PPPlayer_un
     return result;
 }
 
-// NONMATCHING: 89.78% - the original computes the address of the previous slot with mulli (here it is strength
-// reduced into the loop pointer)
+// NONMATCHING: 91.2% - registers; the index of the previous slot in a local gives the mulli of the original
 // inferred: rank of `target` in the ranking m2B8C (game mode 2: m2B80 != 3)
 int PPManager2_unk::fn_804E4B44(PPPlayer_unk* target) {
     int result = 0;
@@ -4618,7 +4617,8 @@ int PPManager2_unk::fn_804E4B44(PPPlayer_unk* target) {
             int rank = 0;
             int run = 0;
             for (int i = 0; i < (int)this->m2B80.m08.size(); i++) {
-                if (i > 0 && this->m2B80.m08[i].mD58 != this->m2B80.m08[i - 1].mD58) {
+                int prev = i - 1;
+                if (i > 0 && this->m2B80.m08[i].mD58 != this->m2B80.m08[prev].mD58) {
                     rank += run;
                     run = 0;
                 }
