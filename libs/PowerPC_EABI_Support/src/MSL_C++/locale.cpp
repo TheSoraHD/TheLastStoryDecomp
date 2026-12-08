@@ -335,20 +335,21 @@ const wchar_t* ctype<wchar_t>::do_is(const wchar_t* low, const wchar_t* high, ma
     return high;
 }
 
-// NONMATCHING: 99.85% - operand order of the and with the mask
+// inferred: the class of the character in a local, then the and with the mask as a mask
 const wchar_t* ctype<wchar_t>::do_scan_is(mask m, const wchar_t* low, const wchar_t* high) const {
     for (; low < high; ++low) {
-        if ((mask)(__range_map_unk<mask>::find(table_, *low) & m)) {
+        mask v = __range_map_unk<mask>::find(table_, *low);
+        if ((mask)(v & m)) {
             break;
         }
     }
     return low;
 }
 
-// NONMATCHING: 99.85% - operand order of the and with the mask
 const wchar_t* ctype<wchar_t>::do_scan_not(mask m, const wchar_t* low, const wchar_t* high) const {
     for (; low < high; ++low) {
-        if (!(mask)(__range_map_unk<mask>::find(table_, *low) & m)) {
+        mask v = __range_map_unk<mask>::find(table_, *low);
+        if (!(mask)(v & m)) {
             break;
         }
     }
