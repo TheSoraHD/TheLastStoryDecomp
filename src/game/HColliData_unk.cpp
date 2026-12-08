@@ -252,6 +252,8 @@ struct ColliTreeData_unk {
             SwapU32x_unk(&root->mTop);
         }
     }
+    // inferred: the same with the arguments by reference (the chunk swap passes the size expression)
+    void SwapEntriesRef_unk(void* const& data, const u32_unk& count) { SwapEntries_unk(data, count); }
     void SwapEntries_unk(void* data, u32_unk count) {
         char* p = (char*)data;
         for (u32_unk j = 0; j < count; j++) {
@@ -325,7 +327,7 @@ ColliTreeData_unk::ColliTreeData_unk(void* data) : mFile(data, *(const u32_unk*)
 
 ColliTreeData_unk::~ColliTreeData_unk() {}
 
-// NONMATCHING: 90.0% - the byte swap forms of the original are not all found (see the
+// NONMATCHING: 90.7% - the byte swap forms of the original are not all found (see the
 // helpers; the original also has a dead rotation of the first value) and the recursion is inlined once
 void ColliTreeData_unk::fn_8043FEE8() {
     ChunkFile_unk::Chunk* c = mFile.m10->mChunks;
@@ -342,7 +344,7 @@ void ColliTreeData_unk::fn_8043FEE8() {
             fn_80440280(c->mData, c->mSize / 0x48);
             break;
         case 0x204:
-            SwapEntries_unk(c->mData, c->mSize >> 5);
+            SwapEntriesRef_unk(c->mData, c->mSize >> 5);
             break;
         }
     }
