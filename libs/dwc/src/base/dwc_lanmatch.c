@@ -134,7 +134,7 @@ static void DWCi_LanTeamKeyCallback(int keyid, int index, void* outbuf, void* us
 static void DWCi_LanKeyListCallback(int keytype, void* keybuffer, void* userdata);
 static int DWCi_LanCountCallback(int keytype, void* userdata);
 static void DWCi_LanAddErrorCallback(int error, char* errmsg, void* userdata);
-static void DWCi_LanQuickSort(u32* v, int left, int right);
+void DWCi_LanQuickSort(u32* v, int left, int right);
 
 static GT2Connection* DWCi_LanGetConnection(int index) {
     int slot = spGT2->connIndex[index];
@@ -539,12 +539,12 @@ static void DWCi_LanSwap(u32* v, int i, int j) {
     v[j] = tmp;
 }
 
-// NONMATCHING: 83.77% - same instructions except that the target keeps last * 4 of each inlined
+// NONMATCHING: 83.77% - global as in the original (T in its .o); same instructions except that the target keeps last * 4 of each inlined
 // level in a saved register and addresses v[last + 1] of the next level as (v + last * 4)[1],
 // while we recompute (last + 1) * 4 (two fewer saved registers). Tried: K&R swap(v, ++last, i),
 // swap through pointers, swap written out, if (left < right) form, other declaration orders,
 // static inline / inline helpers.
-static void DWCi_LanQuickSort(u32* v, int left, int right) {
+void DWCi_LanQuickSort(u32* v, int left, int right) {
     int i;
     int last;
 
