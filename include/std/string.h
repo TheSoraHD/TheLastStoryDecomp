@@ -137,6 +137,10 @@ public:
         do_replace(0, 0, s, s + n, random_access_iterator_tag());
     }
     basic_string(const basic_string& str, size_type pos, size_type n = npos); // 0x80069BF4 (char)
+    // inferred: range constructor (defined in std/istream.h, used by basic_stringbuf::str; declared without
+    // parameter names so that the @N of the units including this header do not move)
+    template <class It>
+    basic_string(It, It);
     // inferred: inlined in boost::tokenizer::begin (0x800EC654): a short string is copied word by
     // word, a long one through reserve and the range replace
     basic_string(const basic_string& str) {
