@@ -851,7 +851,7 @@ typename num_put<C, O>::iter_type num_put<C, O>::do_put(iter_type out, ios_base&
     }
     basic_string<C> s;
     __put_float_unk(str, s, v);
-    return __put_padded_unk(out, str, fill, pre, npre, s.data(), (int)s.size());
+    return __put_padded_pre_unk(out, str, fill, pre, npre, s.data(), (int)s.size());
 }
 
 } // namespace std
