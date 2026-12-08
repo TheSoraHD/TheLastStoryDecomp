@@ -64,19 +64,24 @@ D2AMpMenuMessageList::~D2AMpMenuMessageList() {
     }
 }
 
+// inferred: layout of a task (name invented)
+inline atn::D2A_Layout_unk* LayoutOf_unk(MpD2A_unk* task) {
+    return &task->mData.m10;
+}
+
 // inferred: texts of the open state; not inline (its literals are in @stringBase0)
 void D2AMpMenuMessageList::SetTexts_unk() {
     if (SetConfig::sInstance->mControl.mInTacviewType == 0) {
-        m48->mData.m10.fn_801FEE08(fn_800DC6B4("controllerType"), L"$Bu");
+        LayoutOf_unk(m48)->fn_801FEE08(fn_800DC6B4("controllerType"), L"$Bu");
     } else {
-        m48->mData.m10.fn_801FEE08(fn_800DC6B4("controllerType"), L"$Bd");
+        LayoutOf_unk(m48)->fn_801FEE08(fn_800DC6B4("controllerType"), L"$Bd");
     }
-    m48->mData.m10.fn_801FEE08(fn_800DC6B4("string0017(1)"), L"$Br");
-    m48->mData.m10.fn_801FEE08(fn_800DC6B4("string0030(1)"), L"$Bl");
-    SetPaneText_unk(&m48->mData.m10, "string0031(1)", lbl_8087F86C->Get_unk(0x136));
-    SetPaneText_unk(&m48->mData.m10, "string0032(1)", lbl_8087F86C->Get_unk(0x137));
-    SetPaneText_unk(&m48->mData.m10, "string0033(1)", lbl_8087F86C->Get_unk(0x138));
-    SetPaneText_unk(&m48->mData.m10, "string0034(1)", lbl_8087F86C->Get_unk(0x138));
+    LayoutOf_unk(m48)->fn_801FEE08(fn_800DC6B4("string0017(1)"), L"$Br");
+    LayoutOf_unk(m48)->fn_801FEE08(fn_800DC6B4("string0030(1)"), L"$Bl");
+    LayoutOf_unk(m48)->fn_801FEE08(fn_800DC6B4("string0031(1)"), lbl_8087F86C->Get_unk(0x136));
+    LayoutOf_unk(m48)->fn_801FEE08(fn_800DC6B4("string0032(1)"), lbl_8087F86C->Get_unk(0x137));
+    LayoutOf_unk(m48)->fn_801FEE08(fn_800DC6B4("string0033(1)"), lbl_8087F86C->Get_unk(0x138));
+    LayoutOf_unk(m48)->fn_801FEE08(fn_800DC6B4("string0034(1)"), lbl_8087F86C->Get_unk(0x138));
 }
 
 int D2AMpMenuMessageList::vf0C() {
@@ -104,8 +109,8 @@ int D2AMpMenuMessageList::vf0C() {
     return 0;
 }
 
-// NONMATCHING: the controllerType/$Br/$Bl texts: the original computes task+0x58 before the hash and
-// loads the text after it (no helper/direct call form found); also inlined in vf0C, vf10, fn_804C4530
+// NONMATCHING: 95.3% - with LayoutOf_unk only the order of two addi is left (the original computes the
+// name before the layout); also inlined in vf0C, vf10, fn_804C4530 (SetTaskText_unk is worse here)
 void D2AMpMenuMessageList::fn_804C35F0(int state) {
     if (m94 != state && state >= 0) {
         int prev = m94;
