@@ -597,8 +597,11 @@ ControlHighJumpAttack::ControlHighJumpAttack(Chara_unk* chara, const atn::Vector
     }
 }
 
-// NONMATCHING: 99.65% - FPR of the parabola constant and m2C (f4/f5 swapped) and the registers of the hit
-// and the effect manager
+// inferred: height of a parabola of top `h` at s in [-1, 1] (the height by const&: f4/f5 of the original;
+// name invented, permuta-20261207)
+inline float Arc_unk(const float& h, float s) { return -h * (s * s) + h; }
+// NONMATCHING: 99.84% - registers of the hit and of the effect manager (r26/r28 swapped; tried: the manager
+// declared first, through an inline getter, the hit before the character, regperm 400 variants)
 // inferred: jumps along a parabola of height m2C to the target point
 int ControlHighJumpAttack::vf0C() {
     int done = 0;
@@ -607,8 +610,7 @@ int ControlHighJumpAttack::vf0C() {
     m20 -= dt;
     float t = MAX(0.0f, m20 / m24);
     atn::Vector3 pos = Blend_unk(m14, m08, t);
-    float s = 2.0f * t - 1.0f;
-    pos.y += -m2C * (s * s) + m2C;
+    pos.y += Arc_unk(m2C, 2.0f * t - 1.0f);
     mChara->mPos = pos;
     if (m28 == 0) {
         if (motion->mTracks[0].m08 >= 17.9999f) {

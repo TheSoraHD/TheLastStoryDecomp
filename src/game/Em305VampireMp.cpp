@@ -1,4 +1,5 @@
 #include "game/GameTask.h"
+#include "atn/SoundRef.h"
 #include "MP/Manager2.h"
 #include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
@@ -23,9 +24,6 @@ extern "C" int fn_800DC12C(const char* s); // inferred: string to int
 extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
 extern "C" GameTask* lbl_8087F430;
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int arg); // inferred: stops the sound
-extern "C" int fn_800CB58C(atn::SoundRef* sound);                       // inferred: nonzero while playing
-extern "C" void fn_800CB6E4(atn::SoundRef* sound, const atn::Vector3* pos); // inferred: moves the sound
 // inferred: arena of the multiplayer mode (lbl_8087F490); fn_803E6850 shows the arrows left
 extern "C" GameUI* lbl_8087F490;
 // inferred: multiplayer session (lbl_8087F610)
@@ -223,22 +221,22 @@ void Em305VampireMp::vf10() {
         lbl_8087F490->fn_803E6850(this, m1604 - m1540, m1604, 0);
     }
     if (!CanAct_unk()) {
-        fn_800CB5C8(&m15A0, 5, 0);
-        fn_800CB5C8(&m15A4, 5, 0);
+        m15A0.fn_800CB5C8(5, 0);
+        m15A4.fn_800CB5C8(5, 0);
     } else {
         if (m58C == 7 && m14F8 == 1) {
-            fn_800CB5C8(&m15A0, 5, 0);
-            if (fn_800CB58C(&m15A4) == 0) {
+            m15A0.fn_800CB5C8(5, 0);
+            if (m15A4.fn_800CB58C() == 0) {
                 m15A4 = fn_800C344C("SE_EM305_002", &mPos, 0, -1, 1.0f);
             }
         } else {
-            fn_800CB5C8(&m15A4, 5, 0);
-            if (fn_800CB58C(&m15A0) == 0) {
+            m15A4.fn_800CB5C8(5, 0);
+            if (m15A0.fn_800CB58C() == 0) {
                 m15A0 = fn_800C344C("SE_EM305_001", &mPos, 0, -1, 1.0f);
             }
         }
-        fn_800CB6E4(&m15A0, &mPos);
-        fn_800CB6E4(&m15A4, &mPos);
+        m15A0.fn_800CB6E4(&mPos);
+        m15A4.fn_800CB6E4(&mPos);
     }
     fn_8014C540();
     fn_80145334();

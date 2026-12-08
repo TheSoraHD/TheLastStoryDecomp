@@ -1,6 +1,10 @@
 #ifndef GMK_WAITOBJECT_H
 #define GMK_WAITOBJECT_H
 
+namespace atn {
+class MindowsFolder;
+}
+
 #include "atn/ColliBase.h"
 #include "atn/EfpHandle_unk.h"
 #include "atn/Model_unk.h"
@@ -61,7 +65,7 @@ public:
     virtual float vf58();
     virtual int vf5C();
     virtual int vf60();
-    virtual void vf6C(void* menu);
+    virtual void vf6C(atn::MindowsFolder* menu);
     virtual void vf70(int state);
 
     inline void PlayEfp_unk(); // inferred: name invented

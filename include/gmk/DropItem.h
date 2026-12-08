@@ -1,6 +1,10 @@
 #ifndef GMK_DROPITEM_H
 #define GMK_DROPITEM_H
 
+namespace atn {
+class MindowsFolder;
+}
+
 #include "atn/EfpHandle_unk.h"
 #include "math/Color4f_unk.h"
 #include "atn/FixedArray.h"
@@ -57,7 +61,7 @@ public:
     // inferred: weak copy 0x803FB788, kept from gmk::Cannonball
     virtual int vf60() { return IsActive_unk(); }
     virtual void vf68(int arg1, int arg2); // 0x8040B1F8
-    virtual void vf6C(void* menu);         // 0x8040B4B4: empty
+    virtual void vf6C(atn::MindowsFolder* menu);         // 0x8040B4B4: empty
 
     void fn_8040B200(); // inferred: the player takes the item
 

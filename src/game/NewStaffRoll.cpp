@@ -12,9 +12,6 @@ extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
 extern "C" unsigned long wcslen(const wchar_t* s);
 extern "C" wchar_t* wmemcpy(wchar_t* dst, const wchar_t* src, unsigned long n);
 extern "C" float fn_800DC3CC(const wchar_t* s); // inferred: wide string to float
-extern "C" void fn_80087994(void* menu, const char* name, int* flag, void* func, void* arg); // inferred: debug switch
-extern "C" void fn_8008771C(void* menu, const char* name, float* value, float min, float max, float step, void* func,
-                            void* arg); // inferred: debug float slider
 extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes the task
 
 // inferred: field (lbl_8087F430)
@@ -118,9 +115,9 @@ NewStaffRoll::NewStaffRoll(atn::Task* parent)
     : atn::Task(parent), mPos(0.0f), mSpeed(1.3812156f), mBrake(0.0f), mWait(0.0f), mStopPos(0.0f),
       mStopTime(0.0f), mEndTime(0.0f), mDrawOff(0), mFade(0) {
     mLoader.vf0C("database/staffroll/staffroll_type1_xx.u16");
-    void* menu = mMenu.Load("StaffRoll");
-    fn_80087994(menu, "DrawOff", &mDrawOff, 0, 0);
-    fn_8008771C(menu, "Speed", &mSpeed, 0.0f, 10000.0f, 1.0f, 0, 0);
+    atn::MindowsFolder* menu = mMenu.Load("StaffRoll");
+    menu->fn_80087994("DrawOff", &mDrawOff, 0, 0);
+    menu->fn_8008771C("Speed", &mSpeed, 0.0f, 10000.0f, 1.0f, 0, 0);
     mLogo.fn_800D5908("ui_logo_nm.texture");
 }
 

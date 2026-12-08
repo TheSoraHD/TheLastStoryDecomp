@@ -1,6 +1,10 @@
 #ifndef GMK_FRAGILEOBJECT_H
 #define GMK_FRAGILEOBJECT_H
 
+namespace atn {
+class MindowsFolder;
+}
+
 #include "atn/Array_unk.h"
 #include "atn/ColliBase.h"
 #include "atn/EfpHandle_unk.h"
@@ -73,7 +77,7 @@ public:
     virtual atn::Vector3 vf54();
     virtual float vf58();
     virtual int vf5C();
-    virtual void vf6C(void* menu);
+    virtual void vf6C(atn::MindowsFolder* menu);
     virtual void vf70(int state);
 
     // inferred: names invented

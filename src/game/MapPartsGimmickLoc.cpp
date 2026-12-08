@@ -98,8 +98,7 @@ static inline void LoadFile_unk(MapPartsGimmickLoc* self) {
     if (self->mFile.fn_80473EFC() == 3) {
         MapLocatorFile_unk* file = (MapLocatorFile_unk*)self->mFile.fn_80470580();
         if (self->mName == "" && strcmp(file->mTable.mTexture, "") != 0) {
-            const char* path = self->mFile.fn_80473F18();
-            std::string dir(fn_8006B0C8(std::string(path)));
+            std::string dir(fn_8006B0C8(std::string(self->mFile.fn_80473F18())));
             dir += "/textures/";
             dir += file->mTable.mTexture;
             self->mName = dir.c_str();
@@ -110,7 +109,6 @@ static inline void LoadFile_unk(MapPartsGimmickLoc* self) {
     }
 }
 
-// NONMATCHING: 99.84% - r27/r28/r29 of the inlined std::string constructor (path, temporary, length)
 // inferred: loading: the locator file and its texture (0), the gimmicks (1, fn_804985E4), the
 // effects and swinging parts (3), then ready (4)
 int MapPartsGimmickLoc::vf0C() {
@@ -359,7 +357,7 @@ extern "C" GimmickCommon* fn_803EC16C(atn::Task* parent, int id, int index); // 
 extern "C" MapTask* fn_803830A0();                                           // inferred: current map
 extern "C" unsigned int fn_800E0AA8(const std::vector<MapLocator_unk*>* v);  // inferred: size (weak copy)
 extern "C" atn::Matrix3x4 fn_800109E0(const atn::Vector3& rot);              // inferred: rotation matrix
-extern "C" atn::Matrix3x4 fn_800F80A8(const atn::Vector3& pos);              // inferred: translation matrix
+extern "C" atn::Matrix3x4 fn_800F80A8(const atn::Vector3& pos);              // inferred: translation matrix (by reference here: with the pointer of game/TransMtx_unk.h the sum is the address of a temporary)
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int atoi(const char* s);
 

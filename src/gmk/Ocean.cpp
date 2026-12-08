@@ -11,17 +11,6 @@ extern "C" unsigned int PSMTXInverse(const Mtx src, Mtx inv);
 extern "C" char lbl_8087D710[2]; // inferred: " " (field separators of the tab CSV)
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
-extern "C" void fn_800874C8(void* group, const char* name, int* value, int arg3, int max, int step, void* func,
-                            void* arg);
-extern "C" void fn_8008771C(void* group, const char* name, float* value, float min, float max, float step, void* func,
-                            void* arg);
-extern "C" void fn_80087858(void* group, const char* name, float* value, float min, float max, float step, void* func,
-                            void* arg); // inferred: angle
-extern "C" void fn_80087E9C(void* group, const char* name, atn::Vector3* value, float min, float max, float step,
-                            void* func, void* arg);
-extern "C" void fn_80088724(void* group, const char* name, atn::Vector3* value, float min, float max, float step,
-                            void* func, void* arg);
-extern "C" void fn_80087994(void* group, const char* name, int* value, void* func, void* arg);
 
 // inferred: the ocean being shown (read by the characters)
 static gmk::Ocean* sInstance;
@@ -207,35 +196,35 @@ void Ocean::vf70(int state) {
 
 // inferred: debug menu group of the gimmick in an inline (the pool address is then built before the
 // group is moved to r3, as in the original); name invented
-static inline void* MenuGroup_unk(Ocean* self, void* menu, char* name) {
+static inline atn::MindowsFolder* MenuGroup_unk(Ocean* self, atn::MindowsFolder* menu, char* name) {
     if (self->mF0.mRes == 0 && menu != 0 && lbl_8087EF10 != 0) {
-        return self->mF0.mRes = fn_8008937C(menu, name);
+        return self->mF0.mRes = menu->fn_8008937C(name);
     }
     return 0;
 }
 
-void Ocean::vf6C(void* menu) {
+void Ocean::vf6C(atn::MindowsFolder* menu) {
     char name[0x20];
     fn_803EC758(name);
-    void* group = MenuGroup_unk(this, menu, name);
-    fn_800874C8(group, "state", &m54, 0, 99, 1, 0, 0);
-    fn_80087E9C(group, "pos", &m6C, -9999.0f, 9999.0f, 0.25f, 0, 0);
-    fn_80088724(group, "rot", &m78, -3.1415927f, 3.1415927f, 0.05235988f, 0, 0);
-    fn_80087E9C(group, "scl", &m90, -9999.0f, 9999.0f, 0.25f, 0, 0);
-    fn_80087994(group, "isShow", &m9C, 0, 0);
-    fn_800874C8(group, "locData", &m58, 0, 99, 1, 0, 0);
+    atn::MindowsFolder* group = MenuGroup_unk(this, menu, name);
+    group->fn_800874C8("state", &m54, 0, 99, 1, 0, 0);
+    group->fn_80087E9C("pos", &m6C, -9999.0f, 9999.0f, 0.25f, 0, 0);
+    group->fn_80088724("rot", &m78, -3.1415927f, 3.1415927f, 0.05235988f, 0, 0);
+    group->fn_80087E9C("scl", &m90, -9999.0f, 9999.0f, 0.25f, 0, 0);
+    group->fn_80087994("isShow", &m9C, 0, 0);
+    group->fn_800874C8("locData", &m58, 0, 99, 1, 0, 0);
     mB0.fn_803F11F8(group);
     for (int i = 0; i < 2; i++) {
         char stateName[0x100];
         sprintf(stateName, "State %d\n", i);
-        void* stateGroup = fn_8008937C(group, stateName);
+        atn::MindowsFolder* stateGroup = group->fn_8008937C(stateName);
         for (int j = 0; j < 2; j++) {
             char waveName[0x100];
             sprintf(waveName, "Wave %d\n", j);
-            void* waveGroup = fn_8008937C(stateGroup, waveName);
-            fn_8008771C(waveGroup, "Amplitude", &mWaves[i][j].mAmp, -10000.0f, 10000.0f, 0.01f, 0, 0);
-            fn_8008771C(waveGroup, "Period", &mWaves[i][j].mSpeed, -10000.0f, 10000.0f, 0.01f, 0, 0);
-            fn_80087858(waveGroup, "Phase", &mWaves[i][j].mPhase, -10000.0f, 10000.0f, 0.01f, 0, 0);
+            atn::MindowsFolder* waveGroup = stateGroup->fn_8008937C(waveName);
+            waveGroup->fn_8008771C("Amplitude", &mWaves[i][j].mAmp, -10000.0f, 10000.0f, 0.01f, 0, 0);
+            waveGroup->fn_8008771C("Period", &mWaves[i][j].mSpeed, -10000.0f, 10000.0f, 0.01f, 0, 0);
+            waveGroup->fn_80087858("Phase", &mWaves[i][j].mPhase, -10000.0f, 10000.0f, 0.01f, 0, 0);
         }
     }
 }

@@ -449,62 +449,55 @@ float GameUIDuration_unk::fn_803CFC6C() {
 void GameUI::vf14() {}
 
 // inferred: debug parameter menu (atn/ParamMenu_unk; same declarations as gmk/SwingObject.cpp)
-extern "C" void fn_800874C8(void* group, const char* name, int* value, int arg3, int max, int step, void* func,
-                            void* arg);
-extern "C" void fn_80087994(void* group, const char* name, int* value, void* func, void* arg);
-extern "C" void fn_8008771C(void* group, const char* name, float* value, float min, float max, float step, void* func,
-                            void* arg);
-extern "C" void fn_80088FAC(void* group, const char* name, float* rgba, float min, float max, float step, void* func,
-                            void* arg); // inferred: colour (four floats)
 
 // inferred: registers the parameters of the HUD in the debug menu ("GameUI": job and attribute colours, the
 // colours of the tactical view cursor, the flash counters and the access icon)
 void GameUI::fn_803CFC78() {
     const char* name = "GameUI";
-    void* group;
+    atn::MindowsFolder* group;
     if (m2664.mRes == 0 && lbl_8087EF10 != 0) {
-        group = m2664.mRes = fn_8008937C(&lbl_8087EF10->mRoot, name);
+        group = m2664.mRes = lbl_8087EF10->mRoot.fn_8008937C(name);
     } else {
         group = 0;
     }
-    fn_80087994(group, "ChantTimeHalf", &lbl_8087F494, 0, 0);
-    fn_80088FAC(group, "Job_Soldier", &sColorJobSoldier_unk.r, 0.0f, 1.0f, 1.0f, 0, 0);
-    fn_80088FAC(group, "Job_Magic", &sColorJobMagic_unk.r, 0.0f, 1.0f, 1.0f, 0, 0);
-    fn_80088FAC(group, "Job_Healer", &sColorJobHealer_unk.r, 0.0f, 1.0f, 1.0f, 0, 0);
-    fn_80088FAC(group, "Job_Reverser", &sColorJobReverser_unk.r, 0.0f, 1.0f, 1.0f, 0, 0);
-    fn_80088FAC(group, "Job_Archer", &sColorJobArcher_unk.r, 0.0f, 1.0f, 1.0f, 0, 0);
-    fn_80088FAC(group, "Job_Others", &sColorJobOthers_unk.r, 0.0f, 1.0f, 1.0f, 0, 0);
-    fn_80088FAC(group, "Job_Guard", &sColorJobGuard_unk.r, 0.0f, 1.0f, 1.0f, 0, 0);
-    fn_80088FAC(group, "Attr_Fire", &sColorAttrFire_unk.r, 0.0f, 1.0f, 1.0f, 0, 0);
-    fn_80088FAC(group, "Attr_Ice", &sColorAttrIce_unk.r, 0.0f, 1.0f, 1.0f, 0, 0);
-    fn_80088FAC(group, "Attr_Forest", &sColorAttrForest_unk.r, 0.0f, 1.0f, 1.0f, 0, 0);
-    fn_80088FAC(group, "Attr_Wind", &sColorAttrWind_unk.r, 0.0f, 1.0f, 1.0f, 0, 0);
-    fn_80088FAC(group, "Attr_Holy", &sColorAttrHoly_unk.r, 0.0f, 1.0f, 1.0f, 0, 0);
-    fn_80088FAC(group, "Attr_Dark", &sColorAttrDark_unk.r, 0.0f, 1.0f, 1.0f, 0, 0);
-    fn_80088FAC(group, "Attr_Star", &sColorAttrStar_unk.r, 0.0f, 1.0f, 1.0f, 0, 0);
-    fn_80088FAC(group, "Attr_Back", &sColorAttrBack_unk.r, 0.0f, 1.0f, 1.0f, 0, 0);
-    fn_80088FAC(group, "Attr_Back2", &sColorAttrBack2_unk.r, 0.0f, 1.0f, 1.0f, 0, 0);
-    void* cursor = fn_8008937C(group, "TacviewCursor");
-    fn_80088FAC(cursor, "WindF", &m2698.r, 0.0f, 1.0f, 1.0f, 0, 0);
-    fn_80088FAC(cursor, "WindB", &m26A8.r, 0.0f, 1.0f, 1.0f, 0, 0);
-    fn_80088FAC(cursor, "CommandF", &m2678.r, 0.0f, 1.0f, 1.0f, 0, 0);
-    fn_80088FAC(cursor, "CommandB", &m2688.r, 0.0f, 1.0f, 1.0f, 0, 0);
-    fn_80088FAC(cursor, "EnHealF", &m26B8.r, 0.0f, 1.0f, 1.0f, 0, 0);
-    fn_80088FAC(cursor, "EnHealB", &m26C8.r, 0.0f, 1.0f, 1.0f, 0, 0);
-    fn_80088FAC(cursor, "FrHealB", &m26D8.r, 0.0f, 1.0f, 1.0f, 0, 0);
-    fn_80088FAC(cursor, "FrFlameB", &m26E8.r, 0.0f, 1.0f, 1.0f, 0, 0);
-    fn_80088FAC(cursor, "FrFreezeB", &m26F8.r, 0.0f, 1.0f, 1.0f, 0, 0);
-    fn_80088FAC(cursor, "FrForestB", &m2708.r, 0.0f, 1.0f, 1.0f, 0, 0);
-    fn_80088FAC(cursor, "FrHolyB", &m2718.r, 0.0f, 1.0f, 1.0f, 0, 0);
-    fn_800874C8(group, "NewFlashCount", &mD78, 0, 999, 1, 0, 0);
-    fn_800874C8(group, "NewFlashCountMax", &mD7C, 0, 999, 1, 0, 0);
-    fn_80087994(group, "NewFlashInfinity", &mD80, 0, 0);
-    fn_80088FAC(group, "OnCursor", &m288C.r, 0.0f, 1.0f, 1.0f, 0, 0);
-    fn_80088FAC(group, "OnCursorShadow", &m289C.r, 0.0f, 1.0f, 1.0f, 0, 0);
-    fn_8008771C(group, "AccessIconSizeMin", &m2668, 0.0f, 1.0f, 0.01f, 0, 0);
-    fn_8008771C(group, "AccessIconSizeMax", &m266C, 0.0f, 1.0f, 0.01f, 0, 0);
-    fn_8008771C(group, "AccessIconDistMin", &m2670, 0.0f, 100000.0f, 0.01f, 0, 0);
-    fn_8008771C(group, "AccessIconDistMax", &m2674, 0.0f, 100000.0f, 0.01f, 0, 0);
+    group->fn_80087994("ChantTimeHalf", &lbl_8087F494, 0, 0);
+    group->fn_80088FAC("Job_Soldier", &sColorJobSoldier_unk.r, 0.0f, 1.0f, 1.0f, 0, 0);
+    group->fn_80088FAC("Job_Magic", &sColorJobMagic_unk.r, 0.0f, 1.0f, 1.0f, 0, 0);
+    group->fn_80088FAC("Job_Healer", &sColorJobHealer_unk.r, 0.0f, 1.0f, 1.0f, 0, 0);
+    group->fn_80088FAC("Job_Reverser", &sColorJobReverser_unk.r, 0.0f, 1.0f, 1.0f, 0, 0);
+    group->fn_80088FAC("Job_Archer", &sColorJobArcher_unk.r, 0.0f, 1.0f, 1.0f, 0, 0);
+    group->fn_80088FAC("Job_Others", &sColorJobOthers_unk.r, 0.0f, 1.0f, 1.0f, 0, 0);
+    group->fn_80088FAC("Job_Guard", &sColorJobGuard_unk.r, 0.0f, 1.0f, 1.0f, 0, 0);
+    group->fn_80088FAC("Attr_Fire", &sColorAttrFire_unk.r, 0.0f, 1.0f, 1.0f, 0, 0);
+    group->fn_80088FAC("Attr_Ice", &sColorAttrIce_unk.r, 0.0f, 1.0f, 1.0f, 0, 0);
+    group->fn_80088FAC("Attr_Forest", &sColorAttrForest_unk.r, 0.0f, 1.0f, 1.0f, 0, 0);
+    group->fn_80088FAC("Attr_Wind", &sColorAttrWind_unk.r, 0.0f, 1.0f, 1.0f, 0, 0);
+    group->fn_80088FAC("Attr_Holy", &sColorAttrHoly_unk.r, 0.0f, 1.0f, 1.0f, 0, 0);
+    group->fn_80088FAC("Attr_Dark", &sColorAttrDark_unk.r, 0.0f, 1.0f, 1.0f, 0, 0);
+    group->fn_80088FAC("Attr_Star", &sColorAttrStar_unk.r, 0.0f, 1.0f, 1.0f, 0, 0);
+    group->fn_80088FAC("Attr_Back", &sColorAttrBack_unk.r, 0.0f, 1.0f, 1.0f, 0, 0);
+    group->fn_80088FAC("Attr_Back2", &sColorAttrBack2_unk.r, 0.0f, 1.0f, 1.0f, 0, 0);
+    atn::MindowsFolder* cursor = group->fn_8008937C("TacviewCursor");
+    cursor->fn_80088FAC("WindF", &m2698.r, 0.0f, 1.0f, 1.0f, 0, 0);
+    cursor->fn_80088FAC("WindB", &m26A8.r, 0.0f, 1.0f, 1.0f, 0, 0);
+    cursor->fn_80088FAC("CommandF", &m2678.r, 0.0f, 1.0f, 1.0f, 0, 0);
+    cursor->fn_80088FAC("CommandB", &m2688.r, 0.0f, 1.0f, 1.0f, 0, 0);
+    cursor->fn_80088FAC("EnHealF", &m26B8.r, 0.0f, 1.0f, 1.0f, 0, 0);
+    cursor->fn_80088FAC("EnHealB", &m26C8.r, 0.0f, 1.0f, 1.0f, 0, 0);
+    cursor->fn_80088FAC("FrHealB", &m26D8.r, 0.0f, 1.0f, 1.0f, 0, 0);
+    cursor->fn_80088FAC("FrFlameB", &m26E8.r, 0.0f, 1.0f, 1.0f, 0, 0);
+    cursor->fn_80088FAC("FrFreezeB", &m26F8.r, 0.0f, 1.0f, 1.0f, 0, 0);
+    cursor->fn_80088FAC("FrForestB", &m2708.r, 0.0f, 1.0f, 1.0f, 0, 0);
+    cursor->fn_80088FAC("FrHolyB", &m2718.r, 0.0f, 1.0f, 1.0f, 0, 0);
+    group->fn_800874C8("NewFlashCount", &mD78, 0, 999, 1, 0, 0);
+    group->fn_800874C8("NewFlashCountMax", &mD7C, 0, 999, 1, 0, 0);
+    group->fn_80087994("NewFlashInfinity", &mD80, 0, 0);
+    group->fn_80088FAC("OnCursor", &m288C.r, 0.0f, 1.0f, 1.0f, 0, 0);
+    group->fn_80088FAC("OnCursorShadow", &m289C.r, 0.0f, 1.0f, 1.0f, 0, 0);
+    group->fn_8008771C("AccessIconSizeMin", &m2668, 0.0f, 1.0f, 0.01f, 0, 0);
+    group->fn_8008771C("AccessIconSizeMax", &m266C, 0.0f, 1.0f, 0.01f, 0, 0);
+    group->fn_8008771C("AccessIconDistMin", &m2670, 0.0f, 100000.0f, 0.01f, 0, 0);
+    group->fn_8008771C("AccessIconDistMax", &m2674, 0.0f, 100000.0f, 0.01f, 0, 0);
 }
 
 // inferred: creates the parts of the HUD (d2anime tasks and instances; called by game/GameTask, released by

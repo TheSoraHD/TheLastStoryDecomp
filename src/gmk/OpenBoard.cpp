@@ -235,7 +235,7 @@ int OpenBoard::vf60() {
     return m54 == 1;
 }
 
-void OpenBoard::vf6C(void* menu) {}
+void OpenBoard::vf6C(atn::MindowsFolder* menu) {}
 
 atn::Model* OpenBoard::vf38() {
     return &mModel;

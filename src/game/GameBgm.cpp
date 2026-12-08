@@ -1,4 +1,5 @@
 #include "game/GameScene.h"
+#include "atn/SoundRef.h"
 #include "atn/AudioDevice.h"
 #include "game/EnvSeManager.h"
 #include "game/GameTask.h"
@@ -34,12 +35,6 @@ extern "C" int fn_803CE160(int a, int b, int c);
 extern "C" int fn_803CE278(int a, int b, int c);
 extern "C" int fn_805A38F0(const char* name, int a, int b); // inferred: the stream is ready
 // inferred: atn::SoundRef helpers (names keep the address)
-extern "C" int fn_800CB4C4(atn::SoundRef* sound);
-extern "C" int fn_800CB538(atn::SoundRef* sound);
-extern "C" int fn_800CB58C(atn::SoundRef* sound);
-extern "C" void fn_800CB5B4(atn::SoundRef* sound, float volume, int frames);
-extern "C" void fn_800CB640(atn::SoundRef* sound, int a, int b, int c);
-extern "C" int fn_800CB6F8(atn::SoundRef* sound);
 
 static const int sBgmIds[7] = {0, 101, 201, 3, 4, 301, 6};
 
@@ -142,7 +137,7 @@ static inline void __FadeOut_unk(atn::Bgm* bgm, int fade) {
         if (pos > ((atn::SoundCore*)bgm->mSound.mPtr)->fn_800CA910()) {
             pos -= ((atn::SoundCore*)bgm->mSound.mPtr)->fn_800CA910();
         }
-        __SoundControl_unk()->fn_803CE0B4(fn_800CB6F8(&bgm->mSound), pos);
+        __SoundControl_unk()->fn_803CE0B4(bgm->mSound.fn_800CB6F8(), pos);
     }
     bgm->fn_8004B1EC(fade);
 }
@@ -257,7 +252,7 @@ void GameBgm::vf10() {
             }
         }
     } else if (mState == 3) {
-        if (fn_800CB538(&mPrev->mSound) != 0) {
+        if (mPrev->mSound.fn_800CB538() != 0) {
             return;
         }
         mPrev->mSound.Reset();
@@ -272,16 +267,16 @@ void GameBgm::vf10() {
             mState = 7;
         }
     } else if (mState == 4) {
-        if (fn_800CB538(&mCur->mSound) == 0) {
+        if (mCur->mSound.fn_800CB538() == 0) {
             mState = 6;
         }
     } else if (mState == 5) {
-        if (fn_800CB538(&mCur->mSound) == 0 && fn_800CB538(&mPrev->mSound) == 0) {
+        if (mCur->mSound.fn_800CB538() == 0 && mPrev->mSound.fn_800CB538() == 0) {
             mPrev->mSound.Reset();
             mState = 6;
         }
     } else if (mState == 6) {
-        if (fn_800CB58C(&mCur->mSound) == 0) {
+        if (mCur->mSound.fn_800CB58C() == 0) {
             fn_8037D4C0(0, 0, 0, 0, 1.0f);
             m80 = 0;
         }
@@ -330,25 +325,25 @@ void GameBgm::fn_8037D274(atn::Bgm* bgm, const char* name) {
 
 // inferred: `bgm` is playing (name invented)
 static inline bool __IsPlaying_unk(atn::Bgm* bgm) {
-    return bgm != 0 && fn_800CB58C(&bgm->mSound) != 0 && fn_800CB4C4(&bgm->mSound) != 0;
+    return bgm != 0 && bgm->mSound.fn_800CB58C() != 0 && bgm->mSound.fn_800CB4C4() != 0;
 }
 
 int GameBgm::fn_8037D34C() const {
-    if (mCur != 0 && fn_800CB58C(&mCur->mSound) != 0 && fn_800CB4C4(&mCur->mSound) != 0) {
+    if (mCur != 0 && mCur->mSound.fn_800CB58C() != 0 && mCur->mSound.fn_800CB4C4() != 0) {
         return 1;
     }
-    if (mPrev != 0 && fn_800CB58C(&mPrev->mSound) != 0 && fn_800CB4C4(&mPrev->mSound) != 0) {
+    if (mPrev != 0 && mPrev->mSound.fn_800CB58C() != 0 && mPrev->mSound.fn_800CB4C4() != 0) {
         return 1;
     }
     return 0;
 }
 
 void GameBgm::fn_8037D3E8(int a, int b, int c) {
-    if (mCur != 0 && fn_800CB58C(&mCur->mSound) != 0) {
-        fn_800CB640(&mCur->mSound, a, b, c);
+    if (mCur != 0 && mCur->mSound.fn_800CB58C() != 0) {
+        mCur->mSound.fn_800CB640(a, b, c);
     }
-    if (mPrev != 0 && fn_800CB58C(&mPrev->mSound) != 0) {
-        fn_800CB640(&mPrev->mSound, a, b, c);
+    if (mPrev != 0 && mPrev->mSound.fn_800CB58C() != 0) {
+        mPrev->mSound.fn_800CB640(a, b, c);
     }
 }
 
@@ -356,7 +351,7 @@ void GameBgm::fn_8037D49C(float volume, int frames) {
     mE0 = mReq.mVolume;
     mReq.mVolume = volume;
     if (mCur != 0) {
-        fn_800CB5B4(&mCur->mSound, volume, frames);
+        mCur->mSound.fn_800CB5B4(volume, frames);
     }
 }
 
@@ -412,7 +407,7 @@ int GameBgm::fn_8037D4C0(int id, int fade, int b, int c, float volume) {
     mE0 = (double)volume;
     mReq.mVolume = volume;
     if (mCur != 0) {
-        fn_800CB5B4(&mCur->mSound, volume, fade);
+        mCur->mSound.fn_800CB5B4(volume, fade);
     }
     m84 = 0;
     return 0;

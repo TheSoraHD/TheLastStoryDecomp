@@ -26,9 +26,6 @@ extern "C" float fn_800DC288(const char* s); // inferred: string to float
 // inferred: character data by name (game/CharaTask.cpp declares it with an int id; same C symbol)
 extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);
 // inferred: debug menu entries (as in game/Em101LittleZesya.cpp and game/NewCampPartsHint.cpp)
-extern "C" void fn_80087994(void* group, const char* name, int* value, void* func, void* arg);
-extern "C" void fn_80088FAC(void* group, const char* name, float* color, float min, float max, float step, void* func,
-                            void* arg);
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
@@ -187,9 +184,9 @@ Em209SmallGolem::~Em209SmallGolem() {}
 int Em209SmallGolem::vf0C() {
     if (fn_8013655C() == 0 && (m1438 == 0 || (m1438->mFlags & 2) == 2) && m14B0.fn_80473F50() == 0 &&
         m1528.IsLoading() == 0 && m1534.IsLoading() == 0) {
-        void* group = m1550.Load("Em209SmallGolem");
-        fn_80087994(group, "DebugDisp", &m1554, 0, 0);
-        fn_80088FAC(group, "StoneColor", &m14FC.r, 0.0f, 1.0f, 0.01f, 0, 0);
+        atn::MindowsFolder* group = m1550.Load("Em209SmallGolem");
+        group->fn_80087994("DebugDisp", &m1554, 0, 0);
+        group->fn_80088FAC("StoneColor", &m14FC.r, 0.0f, 1.0f, 0.01f, 0, 0);
         m1540 = m5C;
         mStatus.m18 |= 0xC2D8;
         mStatus.m18 |= 0x3800000;

@@ -1,6 +1,10 @@
 #ifndef GMK_LEMONBUCKET_H
 #define GMK_LEMONBUCKET_H
 
+namespace atn {
+class MindowsFolder;
+}
+
 #include "atn/Array_unk.h"
 #include "atn/Model_unk.h"
 #include "game/GimmickCommon.h"
@@ -27,7 +31,7 @@ public:
     virtual int vf48(const atn::Vector3* pos, const atn::Vector3* dir, int flag);
     virtual void vf4C(CharaTask* chara);
     virtual int vf60();
-    virtual void vf6C(void* menu);
+    virtual void vf6C(atn::MindowsFolder* menu);
     virtual void vf70(int state);
     void fn_8042FDBC(); // inferred: scatters the lemons
 

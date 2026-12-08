@@ -1,6 +1,10 @@
 #ifndef GAME_EM205OGRE_H
 #define GAME_EM205OGRE_H
 
+namespace atn {
+class MindowsFolder;
+}
+
 #include "atn/ResLoader_unk.h"
 #include "game/SpecialEnemyBase.h"
 #include <boost/scoped_ptr.hpp>
@@ -17,7 +21,7 @@ public:
     virtual int vf0C();
     virtual void vf10();
     virtual void vf14();
-    virtual void vf30(void* menu);
+    virtual void vf30(atn::MindowsFolder* menu);
     virtual void vf40(HitMsg_unk* hit);
     virtual void vf50();
     virtual void vf54();

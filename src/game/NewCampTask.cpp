@@ -128,15 +128,6 @@ class Loader;
 }
 atn::Loader* ResMgr_unk(); // inferred: loader of the game (lbl_8087F518)
 // inferred: debug menu (atn/MindowsCommon.h; arguments in the order of game/NewCampPartsBase.cpp)
-extern "C" void fn_80087994(void* group, const char* name, int* value, void* func, void* arg); // AddBool
-extern "C" void fn_80087E9C(void* group, const char* name, void* value, float min, float max, float step, void* func,
-                            void* arg); // x, y, z
-extern "C" void fn_8008771C(void* group, const char* name, float* value, float min, float max, float step, void* func,
-                            void* arg); // AddFloat
-extern "C" void fn_80087858(void* group, const char* name, float* value, float min, float max, float step, void* func,
-                            void* arg); // AddRadian
-extern "C" void fn_800874C8(void* group, const char* name, int* value, int min, int max, int step, void* func,
-                            void* arg); // AddInt
 // inferred: gamma settings of the render settings (weak copy)
 extern "C" atn::RenderConfig* fn_802F0990();
 
@@ -176,16 +167,16 @@ int NewCampTask::vf0C() {
             fn_802F0990()->ResetPostFx_unk();
             fn_805303D0();
             fn_805305D0();
-            void* group = m1218.Load("NewCamp");
-            fn_80087994(group, "FreeCamera", &m121C, 0, 0);
-            fn_80087E9C(group, "CameraOfs(Aspect4:3)", &m1370, -1000.0f, 1000.0f, 1.0f, 0, 0);
-            fn_8008771C(group, "CameraSpeed", &m1368, 0.0f, 100.0f, 1.0f, 0, 0);
-            fn_80087994(group, "DispLocId", &m1220, 0, 0);
-            fn_800874C8(group, "InfoOnTime", &m135C, 0, 999999, 1, 0, 0);
-            fn_80087858(group, "CamAng", &m1214, 0.0f, 360.0f, 1.0f, 0, 0);
-            fn_80087994(group, "UnlockMapAll", &m1350, 0, 0);
-            fn_80087994(group, "MapLinkDebug", &m1364, 0, 0);
-            fn_800874C8(group, "BackType", &m1354, 0, 7, 1, 0, 0);
+            atn::MindowsFolder* group = m1218.Load("NewCamp");
+            group->fn_80087994("FreeCamera", &m121C, 0, 0);
+            group->fn_80087E9C("CameraOfs(Aspect4:3)", &m1370, -1000.0f, 1000.0f, 1.0f, 0, 0);
+            group->fn_8008771C("CameraSpeed", &m1368, 0.0f, 100.0f, 1.0f, 0, 0);
+            group->fn_80087994("DispLocId", &m1220, 0, 0);
+            group->fn_800874C8("InfoOnTime", &m135C, 0, 999999, 1, 0, 0);
+            group->fn_80087858("CamAng", &m1214, 0.0f, 360.0f, 1.0f, 0, 0);
+            group->fn_80087994("UnlockMapAll", &m1350, 0, 0);
+            group->fn_80087994("MapLinkDebug", &m1364, 0, 0);
+            group->fn_800874C8("BackType", &m1354, 0, 7, 1, 0, 0);
             mTop->vf40(group);
             mStatus->vf40(group);
             mMapSelect->vf40(group);
@@ -196,25 +187,25 @@ int NewCampTask::vf0C() {
             mHint->vf40(group);
             for (unsigned int i = 0; i < sElems_unk.size(); i++) {
                 NewCampElem_unk* elem = &sElems_unk[i];
-                void* folder = fn_8008937C(group, elem->mName);
-                void* sub = fn_8008937C(folder, "base");
-                fn_800874C8(sub, "R", &elem->mBase[0], 0, 0xFF, 1, 0, 0);
-                fn_800874C8(sub, "G", &elem->mBase[1], 0, 0xFF, 1, 0, 0);
-                fn_800874C8(sub, "B", &elem->mBase[2], 0, 0xFF, 1, 0, 0);
-                sub = fn_8008937C(folder, "base_sdw");
-                fn_800874C8(sub, "A", &elem->mBaseShadow[0], 0, 0xFF, 1, 0, 0);
-                fn_800874C8(sub, "R", &elem->mBaseShadow[1], 0, 0xFF, 1, 0, 0);
-                fn_800874C8(sub, "G", &elem->mBaseShadow[2], 0, 0xFF, 1, 0, 0);
-                fn_800874C8(sub, "B", &elem->mBaseShadow[3], 0, 0xFF, 1, 0, 0);
-                sub = fn_8008937C(folder, "after");
-                fn_800874C8(sub, "R", &elem->mAfter[0], 0, 0xFF, 1, 0, 0);
-                fn_800874C8(sub, "G", &elem->mAfter[1], 0, 0xFF, 1, 0, 0);
-                fn_800874C8(sub, "B", &elem->mAfter[2], 0, 0xFF, 1, 0, 0);
-                sub = fn_8008937C(folder, "after_sdw");
-                fn_800874C8(sub, "A", &elem->mAfterShadow[0], 0, 0xFF, 1, 0, 0);
-                fn_800874C8(sub, "R", &elem->mAfterShadow[1], 0, 0xFF, 1, 0, 0);
-                fn_800874C8(sub, "G", &elem->mAfterShadow[2], 0, 0xFF, 1, 0, 0);
-                fn_800874C8(sub, "B", &elem->mAfterShadow[3], 0, 0xFF, 1, 0, 0);
+                atn::MindowsFolder* folder = group->fn_8008937C(elem->mName);
+                atn::MindowsFolder* sub = folder->fn_8008937C("base");
+                sub->fn_800874C8("R", &elem->mBase[0], 0, 0xFF, 1, 0, 0);
+                sub->fn_800874C8("G", &elem->mBase[1], 0, 0xFF, 1, 0, 0);
+                sub->fn_800874C8("B", &elem->mBase[2], 0, 0xFF, 1, 0, 0);
+                sub = folder->fn_8008937C("base_sdw");
+                sub->fn_800874C8("A", &elem->mBaseShadow[0], 0, 0xFF, 1, 0, 0);
+                sub->fn_800874C8("R", &elem->mBaseShadow[1], 0, 0xFF, 1, 0, 0);
+                sub->fn_800874C8("G", &elem->mBaseShadow[2], 0, 0xFF, 1, 0, 0);
+                sub->fn_800874C8("B", &elem->mBaseShadow[3], 0, 0xFF, 1, 0, 0);
+                sub = folder->fn_8008937C("after");
+                sub->fn_800874C8("R", &elem->mAfter[0], 0, 0xFF, 1, 0, 0);
+                sub->fn_800874C8("G", &elem->mAfter[1], 0, 0xFF, 1, 0, 0);
+                sub->fn_800874C8("B", &elem->mAfter[2], 0, 0xFF, 1, 0, 0);
+                sub = folder->fn_8008937C("after_sdw");
+                sub->fn_800874C8("A", &elem->mAfterShadow[0], 0, 0xFF, 1, 0, 0);
+                sub->fn_800874C8("R", &elem->mAfterShadow[1], 0, 0xFF, 1, 0, 0);
+                sub->fn_800874C8("G", &elem->mAfterShadow[2], 0, 0xFF, 1, 0, 0);
+                sub->fn_800874C8("B", &elem->mAfterShadow[3], 0, 0xFF, 1, 0, 0);
             }
             return 1;
         }
@@ -477,8 +468,6 @@ void NewCampTask::fn_8052C9C4() {
     m5C = 0;
 }
 
-extern "C" int fn_800CB58C(atn::SoundRef* sound);                     // inferred: the sound is playing
-extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int detach); // inferred: stops the sound
 
 // inferred: motion blur of the render settings (+0x240)
 // inferred: closes the camp: restores the scene, the camera and the post effects saved when the camp opened
@@ -505,8 +494,8 @@ void NewCampTask::fn_8052CA6C() {
     (fn_802F0990())->fn_8052D3D0(blur);
     atn::RenderManager::instance_->m554 = 0;
     lbl_8087EF8C->fn_800A97C4();
-    if (fn_800CB58C(&m1340)) {
-        fn_800CB5C8(&m1340, 10, 0);
+    if (m1340.fn_800CB58C()) {
+        m1340.fn_800CB5C8(10, 0);
     }
     m5C = 0;
 }
@@ -594,8 +583,8 @@ void NewCampTask::fn_8052D468() {
             }
         }
     }
-    if (fn_800CB58C(&m1340) != 0 && fn_8052DED4()) {
-        fn_800CB5C8(&m1340, 20, 0);
+    if (m1340.fn_800CB58C() != 0 && fn_8052DED4()) {
+        m1340.fn_800CB5C8(20, 0);
     }
     mCamera.fn_8037F688(m1214);
     mCamera.fn_8004B378();

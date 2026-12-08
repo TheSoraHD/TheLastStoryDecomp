@@ -1,6 +1,10 @@
 #ifndef ATN_SHADER_UNK_H
 #define ATN_SHADER_UNK_H
 
+namespace atn {
+class MindowsFolder;
+}
+
 // Shaders of the models (src/atn/Shader_unk.cpp) and their manager (src/atn/ShaderManager_unk.cpp).
 // All names are invented.
 #include "atn/Array_unk.h"
@@ -190,7 +194,7 @@ struct ShaderLOD_unk {
     ~ShaderLOD_unk();
     void fn_800C4ECC(ShaderTex_unk* shader, float distance);
     void fn_800C4F38(struct Material_unk** out) const;
-    void fn_800C4F70(void* parent);
+    void fn_800C4F70(atn::MindowsFolder* parent);
 
     int m00; // inferred: reference count (debug menu "RefCount")
     std::vector<ShaderLODEntry_unk> mLODs;

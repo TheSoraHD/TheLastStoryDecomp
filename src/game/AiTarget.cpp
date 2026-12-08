@@ -39,9 +39,6 @@ static inline GameScene* TableOf_unk(GameTask* task) {
 extern "C" void* memset(void* dst, int c, unsigned long n);
 extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 extern "C" int sprintf(char* buf, const char* fmt, ...);
-extern "C" void fn_80087994(void* menu, const char* name, int* flag, void* func, void* arg); // AddBool
-extern "C" void fn_800874C8(void* menu, const char* name, int* value, int min, int max, int step, void* func,
-                            void* arg); // AddInt
 extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet data by id
 extern "C" void fn_8001C1B4(); // inferred: AI/AI_archer_attack01.cpp (empty)
 extern "C" void fn_8001C1B8();
@@ -126,13 +123,13 @@ AIManager::AIManager(atn::Task* parent)
     : atn::Task(parent), m48(0), m4C(0), m50(0), m54(0), m58(0), m78(0), m7C(0), m80(0), m84(0), m88(0), m8C(0),
       m90(0), m94(0.0f), m98(1), mDC(0), m7D0(-1), m7D4(450), m7D8(1) {
     fn_8001C1B4();
-    void* menu = mMenu.Load("AIManager");
-    fn_80087994(menu, "DebugMode", &m50, 0, 0);
-    fn_80087994(menu, "DrawHate", &m54, 0, 0);
-    void* target = fn_8008937C(menu, "Target");
-    fn_800874C8(target, "AttackTargetFrame", &m7D0, -1, 9999, 1, 0, 0);
-    fn_800874C8(target, "SupportTargetFrame", &m7D4, -1, 9999, 1, 0, 0);
-    fn_80087994(target, "OffensiveWithTarget", &m7D8, 0, 0);
+    atn::MindowsFolder* menu = mMenu.Load("AIManager");
+    menu->fn_80087994("DebugMode", &m50, 0, 0);
+    menu->fn_80087994("DrawHate", &m54, 0, 0);
+    atn::MindowsFolder* target = menu->fn_8008937C("Target");
+    target->fn_800874C8("AttackTargetFrame", &m7D0, -1, 9999, 1, 0, 0);
+    target->fn_800874C8("SupportTargetFrame", &m7D4, -1, 9999, 1, 0, 0);
+    target->fn_80087994("OffensiveWithTarget", &m7D8, 0, 0);
     memset(m9C, 0, sizeof(m9C));
     TeamAIManager::Create_unk(this);
 }

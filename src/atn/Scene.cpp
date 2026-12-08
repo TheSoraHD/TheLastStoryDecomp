@@ -14,11 +14,6 @@ extern "C" double fmod(double x, double y);
 
 
 // inferred: debug menu entries (see game/GimmickCommon.cpp)
-extern "C" void fn_80087994(void* menu, const char* name, int* value, void* func, void* arg);
-extern "C" void fn_80087E9C(void* menu, const char* name, atn::Vector3* value, float min, float max, float step,
-                            void (*cb)(void*), void* arg);
-extern "C" void fn_8008771C(void* menu, const char* name, float* value, float min, float max, float step,
-                            void (*cb)(void*), void* arg);
 
 using namespace atn;
 
@@ -301,10 +296,10 @@ void Scene::fn_800C2D88() {
 // its argument)
 extern "C" void fn_800C2EE0(Scene* scene);
 
-void Scene::fn_800C2E30(void* menu) {
-    fn_80087994(menu, "Reflect Chara", &mReflectChara, 0, 0);
-    fn_80087E9C(menu, "Reflect Plane", &mPlane.mNormal, -1.0f, 1.0f, 0.1f, (void (*)(void*))fn_800C2EE0, this);
-    fn_8008771C(menu, "Reflect Y", &mPlane.mDist, -10000.0f, 100000.0f, 0.01f, (void (*)(void*))fn_800C2EE0, this);
+void Scene::fn_800C2E30(atn::MindowsFolder* menu) {
+    menu->fn_80087994("Reflect Chara", &mReflectChara, 0, 0);
+    menu->fn_80087E9C("Reflect Plane", &mPlane.mNormal, -1.0f, 1.0f, 0.1f, (atn::MindowsFunc_unk)fn_800C2EE0, this);
+    menu->fn_8008771C("Reflect Y", &mPlane.mDist, -10000.0f, 100000.0f, 0.01f, (atn::MindowsFunc_unk)fn_800C2EE0, this);
 }
 
 // NONMATCHING: 71.86% - fn_800C2C20 inlined with a different FPR allocation (the original converts n.z for m23)

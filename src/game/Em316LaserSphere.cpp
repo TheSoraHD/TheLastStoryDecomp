@@ -40,13 +40,6 @@ class BattleTask;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 // inferred: debug menu entries (as in game/CharaTask.cpp)
-extern "C" void fn_80087994(void* group, const char* name, int* value, void* func, void* arg);
-extern "C" void fn_800874C8(void* group, const char* name, int* value, int arg3, int max, int step, void* func,
-                            void* arg);
-extern "C" void fn_8008771C(void* group, const char* name, float* value, float min, float max, float step, void* func,
-                            void* arg);
-extern "C" void fn_80087E9C(void* group, const char* name, atn::Vector3* value, float min, float max, float step,
-                            void* func, void* arg);
 extern "C" int fn_800DC12C(const char* s); // inferred: string to int
 // inferred: state (6, 0x8C) = the player reflecting the laser (chr::ControlReflectLaser); accessors of the
 // character and its control (weak copies 0x80318F90, 0x80319998)
@@ -228,14 +221,14 @@ int Em316LaserSphere::vf0C() {
     if (fn_8013655C() == 0 && m14B0.fn_80473F50() == 0 && m1550.IsLoading() == 0 &&
         m1584.IsLoading() == 0 && m1590.IsLoading() == 0 && m159C.IsLoading() == 0 &&
         m15A8.IsLoading() == 0) {
-        void* group = m1C8C.Load("Bit");
-        fn_80087994(group, "DebugDisp", &m1C90, 0, 0);
-        fn_800874C8(group, "LaserWait", &m1C84, 1, 10000, 1, 0, 0);
-        fn_800874C8(group, "MoveWait", &m1C88, 1, 10000, 1, 0, 0);
-        fn_80087994(group, "DebugLog", &m1C94, 0, 0);
-        fn_8008771C(group, "AppearMoveRate", &m14F0, 0.01f, 0.99f, 0.1f, 0, 0);
-        fn_800874C8(group, "ActionMode", &m58C, 1, 100, 1, 0, 0);
-        fn_80087E9C(group, "Pos", &mPos, 1.0f, 100.0f, 1.0f, 0, 0);
+        atn::MindowsFolder* group = m1C8C.Load("Bit");
+        group->fn_80087994("DebugDisp", &m1C90, 0, 0);
+        group->fn_800874C8("LaserWait", &m1C84, 1, 10000, 1, 0, 0);
+        group->fn_800874C8("MoveWait", &m1C88, 1, 10000, 1, 0, 0);
+        group->fn_80087994("DebugLog", &m1C94, 0, 0);
+        group->fn_8008771C("AppearMoveRate", &m14F0, 0.01f, 0.99f, 0.1f, 0, 0);
+        group->fn_800874C8("ActionMode", &m58C, 1, 100, 1, 0, 0);
+        group->fn_80087E9C("Pos", &mPos, 1.0f, 100.0f, 1.0f, 0, 0);
         if (m14B0.fn_80470580() != 0) {
             atn::Csv csv((const char*)m14B0.fn_80470580(), m14B0.fn_8047059C());
             do {
@@ -894,7 +887,8 @@ inline ColliManager_unk* fn_801404F8() {
 extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 // inferred: translation matrix by value, rotation and scale (weak copies of another file, as in
-// game/BattleTask.cpp)
+// game/BattleTask.cpp; by reference here: with the pointer of game/TransMtx_unk.h the sums would be addresses of
+// temporaries, warning 10142, permuta-20261207)
 extern "C" inline atn::Matrix3x4 fn_800F80A8(const atn::Vector3& pos) {
     atn::Matrix3x4 m;
     PSMTXTrans(m.m, pos.x, pos.y, pos.z);

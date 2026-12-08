@@ -11,7 +11,6 @@
 #include "atn/TextTable_unk.h"
 
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
-extern "C" void fn_80087994(void* group, const char* name, int* value, void* func, void* arg);
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 extern "C" GameTask* lbl_8087F430;
 // inferred: debug drawing (lbl_8087EEB0) and the font used to measure the text (lbl_8087EEC8)
@@ -55,7 +54,7 @@ LastCocoonChrysalis::~LastCocoonChrysalis() {}
 
 int LastCocoonChrysalis::vf0C() {
     if (fn_8013655C() == 0 && m14B0.fn_80473F50() == 0) {
-        fn_80087994(m14E0.Load("LastCocoonChrysalis"), "DebugDisp", &m14E4, 0, 0);
+        (m14E0.Load("LastCocoonChrysalis"))->fn_80087994("DebugDisp", &m14E4, 0, 0);
         if (m14B0.fn_80470580() != 0 && lbl_8087F430 != 0 && lbl_8087F430->m10D8 != 0) {
             atn::Csv csv((const char*)m14B0.fn_80470580(), m14B0.fn_8047059C());
             do {

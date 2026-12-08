@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "atn/SoundRef.h"
 #include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
 #include "game/GameTask.h"
@@ -23,7 +24,6 @@ extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 struct HomingParam_unk;
-extern "C" void fn_80087994(void* group, const char* name, int* value, void* func, void* arg); // inferred: debug menu
 extern "C" GameTask* lbl_8087F430;
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
 extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
@@ -34,7 +34,6 @@ namespace atn {
 class EffectManager;
 }
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int arg); // inferred: stops the sound
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 extern "C" double cos(double x);
 extern "C" double sqrt(double x);
@@ -127,7 +126,7 @@ inline void Em202SpiderBase::ResetAttack_unk() {
     m158C = 0;
     m1594 = m14F4 != 0 ? m14F4->m68 : 90;
     m590 = lbl_8087F048->fn_800F8548();
-    fn_800CB5C8(&m151C, 15, 0);
+    m151C.fn_800CB5C8(15, 0);
     lbl_8087F3C0->fn_80239DAC(this, 200, 0);
 }
 
@@ -235,8 +234,8 @@ int Em202SpiderBase::vf0C() {
         mStatus.m18 |= 0x10000;
         mStatus.m18 |= 0x4218;
         mStatus.m18 |= 0x3800000;
-        void* group = m15D4.Load("em308_ParmCrab");
-        fn_80087994(group, "DebugDisp", &m15D8, 0, 0);
+        atn::MindowsFolder* group = m15D4.Load("em308_ParmCrab");
+        group->fn_80087994("DebugDisp", &m15D8, 0, 0);
         if (m1438 != 0) {
             m1438->fn_800D246C(0);
             m1438->mFlags |= 4;
@@ -403,7 +402,7 @@ void Em202SpiderBase::vf3C(HitMsg_unk* msg, int) {
         }
         if (msg->m48 == 0 && m58C == 8 && m158C == 1) {
             lbl_8087F3C0->fn_80239DAC(this, 0, 0);
-            fn_800CB5C8(&m151C, 0, 0);
+            m151C.fn_800CB5C8(0, 0);
         }
     }
     if (m58C == 15) {
@@ -424,7 +423,7 @@ void Em202SpiderBase::vf40(HitMsg_unk* msg) {
     if (m55C == 6 && m560 - 22U <= 1) {
         m58C = 6;
         ResetAttack_unk();
-        fn_800CB5C8(&m151C, 15, 0);
+        m151C.fn_800CB5C8(15, 0);
         lbl_8087F3C0->fn_80239DAC(this, 200, 0);
     }
     if ((mStatus.m0C & 0x20) == 0x20) {
@@ -487,7 +486,7 @@ void Em202SpiderBase::vf7C(int arg) {
     m158C = 0;
     m1594 = m14F4 != 0 ? m14F4->m68 : 90;
     m590 = lbl_8087F048->fn_800F8548();
-    fn_800CB5C8(&m151C, 15, 0);
+    m151C.fn_800CB5C8(15, 0);
     lbl_8087F3C0->fn_80239DAC(this, 200, 0);
     m58C = 14;
     fn_8016E970(6);
@@ -613,7 +612,7 @@ void Em202SpiderBase::fn_80285064() {
             fn_8016E970(6);
             m560 = 4;
             lbl_8087F3C0->fn_80239DAC(this, 0, 1);
-            fn_800CB5C8(&m151C, 15, 0);
+            m151C.fn_800CB5C8(15, 0);
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 1.0f;
@@ -952,13 +951,13 @@ int Em202SpiderBase::fn_80287400(CharaTask* target, int arg) {
 
 void Em202SpiderBase::fn_80287788() {
     lbl_8087F3C0->fn_80239DAC(this, 0, 0);
-    fn_800CB5C8(&m151C, 0, 0);
+    m151C.fn_800CB5C8(0, 0);
     lbl_8087F3C0->fn_80239DAC(this, 200, 0);
     m14B0 = 0;
     m158C = 0;
     m1594 = m14F4 != 0 ? m14F4->m68 : 90;
     m590 = lbl_8087F048->fn_800F8548();
-    fn_800CB5C8(&m151C, 15, 0);
+    m151C.fn_800CB5C8(15, 0);
     lbl_8087F3C0->fn_80239DAC(this, 200, 0);
     vf48();
     fn_80178A6C();

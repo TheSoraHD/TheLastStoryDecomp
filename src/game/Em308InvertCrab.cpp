@@ -1,4 +1,5 @@
 #include "game/PlayerManager.h"
+#include "atn/SoundRef.h"
 #include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
 #include "game/GameConfig_unk.h"
@@ -24,7 +25,6 @@ extern "C" int rand();
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
-extern "C" void fn_80087994(void* group, const char* name, int* value, void* func, void* arg); // inferred: debug flag
 extern "C" GameTask* lbl_8087F430;
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
 extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
@@ -37,7 +37,6 @@ namespace atn {
 class EffectManager;
 }
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int arg); // inferred: stops the sound
 #include "math/Color4f_unk.h"
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
@@ -170,8 +169,8 @@ int Em308InvertCrab::vf0C() {
         mStatus.m18 |= 0x3800000;
         m159C += rand() % 60;
         mRoute.mA0 = 2;
-        void* group = m15CC.Load("em308_ParmCrab");
-        fn_80087994(group, "DebugDisp", &m15D0, 0, 0);
+        atn::MindowsFolder* group = m15CC.Load("em308_ParmCrab");
+        group->fn_80087994("DebugDisp", &m15D0, 0, 0);
         if (m1438 != 0) {
             m1438->fn_800D246C(0);
             m1438->mFlags |= 4;
@@ -480,7 +479,7 @@ void Em308InvertCrab::vf3C(HitMsg_unk* msg, int) {
     }
     if (msg->m48 == 0 && m58C == 8 && m1590 == 1) {
         lbl_8087F3C0->fn_80239DAC(this, 0, 0);
-        fn_800CB5C8(&m1514, 0, 0);
+        m1514.fn_800CB5C8(0, 0);
     }
     fn_80151448(msg);
     vf40(msg);
@@ -495,7 +494,7 @@ void Em308InvertCrab::vf40(HitMsg_unk* msg) {
         m1590 = 0;
         m15A0 = m14EC != 0 ? m14EC->m68 : 90;
         m590 = lbl_8087F048->fn_800F8548();
-        fn_800CB5C8(&m1514, 15, 0);
+        m1514.fn_800CB5C8(15, 0);
     }
     if ((mStatus.m0C & 0x20) == 0x20) {
         if (msg->mData->mId != 0xD1) {
@@ -701,7 +700,7 @@ void Em308InvertCrab::fn_802F3BE8() {
             fn_8016E970(6);
             m560 = 4;
             lbl_8087F3C0->fn_80239DAC(this, 0, 1);
-            fn_800CB5C8(&m1514, 15, 0);
+            m1514.fn_800CB5C8(15, 0);
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 1.0f;
@@ -1123,7 +1122,7 @@ int Em308InvertCrab::fn_802F62A0(CharaTask* target, int next) {
 // inferred: death: effect ef_sp008_01 at the node "hit_top" of the player (6 above), or 5 below the crab
 void Em308InvertCrab::fn_802F66CC() {
     lbl_8087F3C0->fn_80239DAC(this, 0, 0);
-    fn_800CB5C8(&m1514, 0, 0);
+    m1514.fn_800CB5C8(0, 0);
     m1590 = 0;
     m15A0 = m14EC != 0 ? m14EC->m68 : 90;
     m590 = lbl_8087F048->fn_800F8548();

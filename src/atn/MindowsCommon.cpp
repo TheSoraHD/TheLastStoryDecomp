@@ -332,130 +332,125 @@ void MindowsFolder::vf18(const MindowsDrawCtx_unk* ctx, int depth, int* line) {
 
 } // namespace atn
 
-extern "C" void fn_800874C8(MindowsFolder* self, const char* name, int* value, int min, int max, int step, MindowsFunc_unk func,
-                           void* arg) {
-    MindowsInt* item = new ((MemoryTag)0xE, "", "", 0) MindowsInt(self, name, value, min, max, step);
+void MindowsFolder::fn_800874C8(const char* name, int* value, int min, int max, int step, MindowsFunc_unk func, void* arg) {
+    MindowsInt* item = new ((MemoryTag)0xE, "", "", 0) MindowsInt(this, name, value, min, max, step);
     if (item != 0) {
         item->vf2C(func, arg);
-        self->Append_unk(item);
+        this->Append_unk(item);
     }
 }
 
-extern "C" void fn_800875F8(MindowsFolder* self, const char* name, unsigned int* value, unsigned int min, unsigned int max,
-                            unsigned int step, MindowsFunc_unk func, void* arg) {
-    MindowsUInt* item = new ((MemoryTag)0xE, "", "", 0) MindowsUInt(self, name, value, min, max, step);
+void MindowsFolder::fn_800875F8(const char* name, unsigned int* value, unsigned int min, unsigned int max, unsigned int step, MindowsFunc_unk func, void* arg) {
+    MindowsUInt* item = new ((MemoryTag)0xE, "", "", 0) MindowsUInt(this, name, value, min, max, step);
     if (item != 0) {
         item->vf2C(func, arg);
-        self->Append_unk(item);
+        this->Append_unk(item);
     }
 }
 
-extern "C" void fn_8008771C(MindowsFolder* self, const char* name, float* value, float min, float max, float step, MindowsFunc_unk func,
-                             void* arg) {
-    MindowsFloat* item = new ((MemoryTag)0xE, "", "", 0) MindowsFloat(self, name, value, min, max, step);
+void MindowsFolder::fn_8008771C(const char* name, float* value, float min, float max, float step, MindowsFunc_unk func, void* arg) {
+    MindowsFloat* item = new ((MemoryTag)0xE, "", "", 0) MindowsFloat(this, name, value, min, max, step);
     if (item != 0) {
         item->vf2C(func, arg);
-        self->Append_unk(item);
+        this->Append_unk(item);
     }
 }
 
-extern "C" void fn_80087858(MindowsFolder* self, const char* name, float* value, float min, float max, float step,
-                              MindowsFunc_unk func, void* arg) {
-    MindowsRadian* item = new ((MemoryTag)0xE, "", "", 0) MindowsRadian(self, name, value, min, max, step);
+void MindowsFolder::fn_80087858(const char* name, float* value, float min, float max, float step, MindowsFunc_unk func, void* arg) {
+    MindowsRadian* item = new ((MemoryTag)0xE, "", "", 0) MindowsRadian(this, name, value, min, max, step);
     if (item != 0) {
         item->vf2C(func, arg);
-        self->Append_unk(item);
+        this->Append_unk(item);
     }
 }
 
-extern "C" void fn_80087994(MindowsFolder* self, const char* name, int* value, MindowsFunc_unk func, void* arg) {
-    MindowsBool* item = new ((MemoryTag)0xE, "", "", 0) MindowsBool(self, name, value);
+void MindowsFolder::fn_80087994(const char* name, int* value, MindowsFunc_unk func, void* arg) {
+    MindowsBool* item = new ((MemoryTag)0xE, "", "", 0) MindowsBool(this, name, value);
     if (item != 0) {
         item->vf2C(func, arg);
-        self->Append_unk(item);
+        this->Append_unk(item);
     }
 }
 
-extern "C" void fn_80087AA0(MindowsFolder* self, const char* name, unsigned int* value, unsigned int mask, MindowsFunc_unk func,
-                            void* arg) {
-    MindowsFlag* item = new ((MemoryTag)0xE, "", "", 0) MindowsFlag(self, name, value, mask);
+void MindowsFolder::fn_80087AA0(const char* name, unsigned int* value, unsigned int mask, MindowsFunc_unk func, void* arg) {
+    MindowsFlag* item = new ((MemoryTag)0xE, "", "", 0) MindowsFlag(this, name, value, mask);
     if (item != 0) {
         item->vf2C(func, arg);
-        self->Append_unk(item);
+        this->Append_unk(item);
     }
 }
 
-extern "C" void fn_80087BB4(MindowsFolder* self, const char* name, float* value, float min, float max, float step, MindowsFunc_unk func,
-                            void* arg) {
-    MindowsFolder* folder = new ((MemoryTag)0xE, "", "", 0) MindowsFolder(self, name);
+void MindowsFolder::fn_80087BB4(const char* name, void* data, float min, float max, float step, MindowsFunc_unk func, void* arg) {
+    float* value = static_cast<float*>(data);
+    MindowsFolder* folder = new ((MemoryTag)0xE, "", "", 0) MindowsFolder(this, name);
     if (folder != 0) {
-        fn_8008771C(folder, "x", value, min, max, step, func, arg);
-        fn_8008771C(folder, "y", value + 1, min, max, step, func, arg);
-        self->Append_unk(folder);
+        folder->fn_8008771C("x", value, min, max, step, func, arg);
+        folder->fn_8008771C("y", value + 1, min, max, step, func, arg);
+        this->Append_unk(folder);
     }
 }
 
-extern "C" void fn_80087E9C(MindowsFolder* self, const char* name, float* value, float min, float max, float step, MindowsFunc_unk func,
-                            void* arg) {
-    MindowsFolder* folder = new ((MemoryTag)0xE, "", "", 0) MindowsFolder(self, name);
+void MindowsFolder::fn_80087E9C(const char* name, void* data, float min, float max, float step, MindowsFunc_unk func, void* arg) {
+    float* value = static_cast<float*>(data);
+    MindowsFolder* folder = new ((MemoryTag)0xE, "", "", 0) MindowsFolder(this, name);
     if (folder != 0) {
-        fn_8008771C(folder, "x", value, min, max, step, func, arg);
-        fn_8008771C(folder, "y", value + 1, min, max, step, func, arg);
-        fn_8008771C(folder, "z", value + 2, min, max, step, func, arg);
-        self->Append_unk(folder);
+        folder->fn_8008771C("x", value, min, max, step, func, arg);
+        folder->fn_8008771C("y", value + 1, min, max, step, func, arg);
+        folder->fn_8008771C("z", value + 2, min, max, step, func, arg);
+        this->Append_unk(folder);
     }
 }
 
-extern "C" void fn_8008826C(MindowsFolder* self, const char* name, float* value, float min, float max, float step, MindowsFunc_unk func,
-                            void* arg) {
-    MindowsFolder* folder = new ((MemoryTag)0xE, "", "", 0) MindowsFolder(self, name);
+void MindowsFolder::fn_8008826C(const char* name, void* data, float min, float max, float step, MindowsFunc_unk func, void* arg) {
+    float* value = static_cast<float*>(data);
+    MindowsFolder* folder = new ((MemoryTag)0xE, "", "", 0) MindowsFolder(this, name);
     if (folder != 0) {
-        fn_8008771C(folder, "x", value, min, max, step, func, arg);
-        fn_8008771C(folder, "y", value + 1, min, max, step, func, arg);
-        fn_8008771C(folder, "z", value + 2, min, max, step, func, arg);
-        fn_8008771C(folder, "w", value + 3, min, max, step, func, arg);
-        self->Append_unk(folder);
+        folder->fn_8008771C("x", value, min, max, step, func, arg);
+        folder->fn_8008771C("y", value + 1, min, max, step, func, arg);
+        folder->fn_8008771C("z", value + 2, min, max, step, func, arg);
+        folder->fn_8008771C("w", value + 3, min, max, step, func, arg);
+        this->Append_unk(folder);
     }
 }
 
-extern "C" void fn_80088724(MindowsFolder* self, const char* name, float* value, float min, float max, float step,
-                                  MindowsFunc_unk func, void* arg) {
-    MindowsFolder* folder = new ((MemoryTag)0xE, "", "", 0) MindowsFolder(self, name);
+void MindowsFolder::fn_80088724(const char* name, void* data, float min, float max, float step, MindowsFunc_unk func, void* arg) {
+    float* value = static_cast<float*>(data);
+    MindowsFolder* folder = new ((MemoryTag)0xE, "", "", 0) MindowsFolder(this, name);
     if (folder != 0) {
-        fn_80087858(folder, "x", value, min, max, step, func, arg);
-        fn_80087858(folder, "y", value + 1, min, max, step, func, arg);
-        fn_80087858(folder, "z", value + 2, min, max, step, func, arg);
-        self->Append_unk(folder);
+        folder->fn_80087858("x", value, min, max, step, func, arg);
+        folder->fn_80087858("y", value + 1, min, max, step, func, arg);
+        folder->fn_80087858("z", value + 2, min, max, step, func, arg);
+        this->Append_unk(folder);
     }
 }
 
-extern "C" void fn_80088AF4(MindowsFolder* self, const char* name, float* value, float min, float max, float step,
-                              MindowsFunc_unk func, void* arg) {
-    MindowsFolder* folder = new ((MemoryTag)0xE, "", "", 0) MindowsFolder(self, name);
+void MindowsFolder::fn_80088AF4(const char* name, void* data, float min, float max, float step, MindowsFunc_unk func, void* arg) {
+    float* value = static_cast<float*>(data);
+    MindowsFolder* folder = new ((MemoryTag)0xE, "", "", 0) MindowsFolder(this, name);
     if (folder != 0) {
-        fn_8008771C(folder, "R", value, min, max, step, func, arg);
-        fn_8008771C(folder, "G", value + 1, min, max, step, func, arg);
-        fn_8008771C(folder, "B", value + 2, min, max, step, func, arg);
-        fn_8008771C(folder, "A", value + 3, min, max, step, func, arg);
-        self->Append_unk(folder);
+        folder->fn_8008771C("R", value, min, max, step, func, arg);
+        folder->fn_8008771C("G", value + 1, min, max, step, func, arg);
+        folder->fn_8008771C("B", value + 2, min, max, step, func, arg);
+        folder->fn_8008771C("A", value + 3, min, max, step, func, arg);
+        this->Append_unk(folder);
     }
 }
 
-extern "C" void fn_80088FAC(MindowsFolder* self, const char* name, float* value, float min, float max, float step,
-                              MindowsFunc_unk func, void* arg) {
-    MindowsFolder* folder = new ((MemoryTag)0xE, "", "", 0) MindowsFolder(self, name);
+void MindowsFolder::fn_80088FAC(const char* name, void* data, float min, float max, float step, MindowsFunc_unk func, void* arg) {
+    float* value = static_cast<float*>(data);
+    MindowsFolder* folder = new ((MemoryTag)0xE, "", "", 0) MindowsFolder(this, name);
     if (folder != 0) {
-        fn_8008771C(folder, "R", value, min, max, step, func, arg);
-        fn_8008771C(folder, "G", value + 1, min, max, step, func, arg);
-        fn_8008771C(folder, "B", value + 2, min, max, step, func, arg);
-        self->Append_unk(folder);
+        folder->fn_8008771C("R", value, min, max, step, func, arg);
+        folder->fn_8008771C("G", value + 1, min, max, step, func, arg);
+        folder->fn_8008771C("B", value + 2, min, max, step, func, arg);
+        this->Append_unk(folder);
     }
 }
 
-extern "C" MindowsFolder* fn_8008937C(MindowsFolder* self, const char* name) {
-    MindowsFolder* folder = new ((MemoryTag)0xE, "", "", 0) MindowsFolder(self, name);
+MindowsFolder* MindowsFolder::fn_8008937C(const char* name) {
+    MindowsFolder* folder = new ((MemoryTag)0xE, "", "", 0) MindowsFolder(this, name);
     if (folder != 0) {
-        self->Append_unk(folder);
+        this->Append_unk(folder);
         return folder;
     }
     return &lbl_8087EF10->mTemp;
@@ -546,8 +541,8 @@ void MindowsCommon::vf10() {}
 } // namespace atn
 
 // inferred: removes an item from its folder and deletes it
-extern "C" void fn_800897D8(Mindows_unk* self, MindowsCommon* item) {
-    if (item->mParent != 0 && &self->mTemp != item) {
+void Mindows_unk::fn_800897D8(MindowsCommon* item) {
+    if (item->mParent != 0 && &this->mTemp != item) {
         item->mParent->vf24(item);
         delete item;
     }

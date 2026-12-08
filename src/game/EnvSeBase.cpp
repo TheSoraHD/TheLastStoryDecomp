@@ -29,12 +29,6 @@ extern "C" GameConfig_unk* lbl_8087F0A8;
 
 // inferred: debug menu entries
 typedef void (*EnvSeMenuCallback_unk)(void* arg);
-extern "C" void fn_80087E9C(void* group, const char* name, atn::Vector3* value, float min, float max, float step,
-                            EnvSeMenuCallback_unk callback, void* arg);
-extern "C" void fn_8008771C(void* group, const char* name, float* value, float min, float max, float step,
-                            EnvSeMenuCallback_unk callback, void* arg);
-extern "C" void fn_800874C8(void* group, const char* name, int* value, int min, int max, int step,
-                            EnvSeMenuCallback_unk callback, void* arg);
 
 // inferred: shape tests of the collision library
 struct EnvSeSphere_unk {
@@ -49,9 +43,9 @@ struct EnvSeSegment_unk {
 extern "C" int fn_8005454C(atn::ColliResult_unk* hit, const EnvSeSegment_unk* seg, const void* box); // inferred: segment / box
 
 // inferred: creates the debug menu group `name` under `root` once (names invented)
-inline void* LoadMenu_unk(ResHandle& handle, void* root, const char* name) {
+inline atn::MindowsFolder* LoadMenu_unk(ResHandle& handle, atn::MindowsFolder* root, const char* name) {
     if (handle.mRes == 0 && root != 0 && lbl_8087EF10 != 0) {
-        return handle.mRes = fn_8008937C(root, name);
+        return handle.mRes = root->fn_8008937C(name);
     }
     return 0;
 }
@@ -68,17 +62,15 @@ void EnvSeBase::fn_80360CDC(atn::Csv* csv) {
     mData->fn_80360B40(csv);
     vf1C(csv);
     if (lbl_8087F418 != 0 && lbl_8087F0A8->m07C != 0) {
-        void* root = lbl_8087F418->m1AC;
+        atn::MindowsFolder* root = lbl_8087F418->m1AC;
         if (root != 0) {
             char name[0x100];
             sprintf(name, "%s[%d] %s\0", sTypeNames[mData->mType], m4C, mData->mName);
-            void* menu = LoadMenu_unk(mMenu, root, name);
-            fn_80087E9C(menu, "Position", &mData->mPos, -9999.0f, 9999.0f, 1.0f, (EnvSeMenuCallback_unk)fn_80361100,
-                        this);
-            fn_8008771C(menu, "Distance", &mData->mDistance, 1.0f, 9999.0f, 1.0f, (EnvSeMenuCallback_unk)fn_80361100,
-                        this);
-            fn_8008771C(menu, "Volume", &mData->mVolume, 0.0f, 2.0f, 0.1f, (EnvSeMenuCallback_unk)fn_80361100, this);
-            fn_8008771C(menu, "LPF", &mData->mLPF, 0.0f, 1.0f, 0.1f, (EnvSeMenuCallback_unk)fn_80361100, this);
+            atn::MindowsFolder* menu = LoadMenu_unk(mMenu, root, name);
+            menu->fn_80087E9C("Position", &mData->mPos, -9999.0f, 9999.0f, 1.0f, (atn::MindowsFunc_unk)fn_80361100, this);
+            menu->fn_8008771C("Distance", &mData->mDistance, 1.0f, 9999.0f, 1.0f, (atn::MindowsFunc_unk)fn_80361100, this);
+            menu->fn_8008771C("Volume", &mData->mVolume, 0.0f, 2.0f, 0.1f, (atn::MindowsFunc_unk)fn_80361100, this);
+            menu->fn_8008771C("LPF", &mData->mLPF, 0.0f, 1.0f, 0.1f, (atn::MindowsFunc_unk)fn_80361100, this);
         }
     }
 }
@@ -461,15 +453,15 @@ void EnvSeArea_unk::fn_80362FA4(atn::Csv* csv) {
     mA0 = fn_800DC288(csv->fn_8005B9CC());
 }
 
-void EnvSeArea_unk::fn_80363108(void* root) {
+void EnvSeArea_unk::fn_80363108(atn::MindowsFolder* root) {
     if (root != 0) {
         char name[0x100];
         sprintf(name, "Area[%d] %s\0", mId, mData.mName);
-        void* menu = LoadMenu_unk(mMenu, root, name);
-        fn_80087E9C(menu, "Position", &mData.mPos, -9999.0f, 9999.0f, 1.0f, (EnvSeMenuCallback_unk)fn_8036324C, this);
-        fn_8008771C(menu, "Volume", &mData.mVolume, 0.0f, 2.0f, 0.1f, (EnvSeMenuCallback_unk)fn_8036324C, this);
-        fn_8008771C(menu, "LPF", &mData.mLPF, 0.0f, 1.0f, 0.1f, (EnvSeMenuCallback_unk)fn_8036324C, this);
-        fn_800874C8(menu, "ReverbParamId", &mReverb, 0, 20, 1, (EnvSeMenuCallback_unk)fn_8036324C, this);
+        atn::MindowsFolder* menu = LoadMenu_unk(mMenu, root, name);
+        menu->fn_80087E9C("Position", &mData.mPos, -9999.0f, 9999.0f, 1.0f, (atn::MindowsFunc_unk)fn_8036324C, this);
+        menu->fn_8008771C("Volume", &mData.mVolume, 0.0f, 2.0f, 0.1f, (atn::MindowsFunc_unk)fn_8036324C, this);
+        menu->fn_8008771C("LPF", &mData.mLPF, 0.0f, 1.0f, 0.1f, (atn::MindowsFunc_unk)fn_8036324C, this);
+        menu->fn_800874C8("ReverbParamId", &mReverb, 0, 20, 1, (atn::MindowsFunc_unk)fn_8036324C, this);
     }
 }
 

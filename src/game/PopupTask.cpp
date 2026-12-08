@@ -28,7 +28,6 @@ extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" int fn_800DC1DC(const wchar_t* s); // inferred: number of a text
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
-extern "C" void fn_800CB688(atn::SoundRef* sound, int arg, float pitch); // inferred: sets the pitch
 
 extern "C" void* __construct_array(void* block, void (*ctor)(), void (*dtor)(), unsigned long size,
                                    unsigned long n);
@@ -811,7 +810,7 @@ void PopupTask::fn_8054D794(int kind, const wchar_t* text, const atn::Vector3* p
                 for (int n = combo - 1; n > 0; n--) {
                     pitch *= 1.122462f;
                 }
-                fn_800CB688(&sound, 0, MinF_unk(pitch, 2.0f));
+                sound.fn_800CB688(0, MinF_unk(pitch, 2.0f));
             }
         }
         if ((flags & 0x200) == 0x200) {

@@ -18,10 +18,6 @@ extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 // inferred: debug menu entries (as in gmk/SwingObject.cpp)
-extern "C" void fn_800874C8(void* group, const char* name, int* value, int arg3, int max, int step, void* func,
-                            void* arg);
-extern "C" void fn_8008771C(void* group, const char* name, float* value, float min, float max, float step, void* func,
-                            void* arg);
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 #include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
@@ -29,16 +25,7 @@ extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of
 extern "C" int fn_80041A28(int arg, CharaTask* chara, CharaTask* target);
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-// inferred: starts a camera mode with its parameters (GameCamera::m46C; formerly the view FieldCamera_unk at GameTask
-// + 0x4D8)
-inline void SetCameraMode_unk(GameCameraModeParam_unk& camera, int mode, const GameCameraParam_unk& param) {
-    if (camera.mMode != mode) {
-        camera.mMode = mode;
-        camera.mParam = param;
-        camera.mStep = 0.05f;
-        camera.mWeight = 1.0f;
-    }
-}
+#include "game/GameCameraSetMode_unk.h"
 extern "C" GameTask* lbl_8087F430;
 
 static const char* const sSounds[] = {"SE_BTCOM_026", "SE_BTCOM_040"};
@@ -115,11 +102,11 @@ EnemyTrista::EnemyTrista(atn::Task* parent, const EnemyInfo_unk* info)
       m15B0(300) {
     mFlag22 = 1;
     m14B0.vf0C("database/chara/special/db_enemy_trista.csv");
-    void* group = m15B4.Load("EnemyTrista");
-    fn_800874C8(group, "WaitFrame", &m15A4, 0, 1000000, 1, 0, 0);
-    fn_800874C8(group, "DamageSubtractWait", &m15A8, 0, 1000000, 1, 0, 0);
-    fn_8008771C(group, "AttackChanceFrame", &m15AC, 0.0f, 100000.0f, 1.0f, 0, 0);
-    fn_800874C8(group, "ChaseCancelFrame", &m15B0, 0, 1000000, 1, 0, 0);
+    atn::MindowsFolder* group = m15B4.Load("EnemyTrista");
+    group->fn_800874C8("WaitFrame", &m15A4, 0, 1000000, 1, 0, 0);
+    group->fn_800874C8("DamageSubtractWait", &m15A8, 0, 1000000, 1, 0, 0);
+    group->fn_8008771C("AttackChanceFrame", &m15AC, 0.0f, 100000.0f, 1.0f, 0, 0);
+    group->fn_800874C8("ChaseCancelFrame", &m15B0, 0, 1000000, 1, 0, 0);
     m14F8.LoadRequest(sEffect0);
     m1504.LoadRequest(sEffect1);
     m1510.LoadRequest(sEffect2);
@@ -538,7 +525,7 @@ void EnemyTrista::fn_8035D294() {
                 param.m04 = 0.7853982f;
                 param.m00 = 15.0f;
                 param.m10 = 8.0f;
-                SetCameraMode_unk(field->mCamera.m46C, 4, param);
+                field->mCamera.m46C.SetMode_unk(4, param);
                 atn::Vector3 look = mPos;
                 look.y += 25.0f;
                 field->mCamera.fn_8026610C(look, 0.0f, 0);

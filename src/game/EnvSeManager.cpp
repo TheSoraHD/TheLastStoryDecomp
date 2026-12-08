@@ -1,4 +1,5 @@
 #include "game/EnvSeManager.h"
+#include "atn/SoundRef.h"
 #include "atn/AudioDevice.h"
 #include "game/GameTask.h"
 #include "atn/RenderManager.h"
@@ -27,15 +28,6 @@ inline atn::AudioDevice* GetEngine_unk() {
 }
 
 // inferred: sound functions
-extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int arg); // inferred: stops the sound
-extern "C" int fn_800CB58C(atn::SoundRef* sound);                      // inferred: playing
-extern "C" int fn_800CB538(atn::SoundRef* sound);                      // inferred: playing
-extern "C" void fn_800CB5B4(atn::SoundRef* sound, float volume, int frames);
-extern "C" void fn_800CB69C(atn::SoundRef* sound, int frames, float lpf);
-extern "C" void fn_800CB6B0(atn::SoundRef* sound, int arg, float distance);  // inferred: sets the distance
-extern "C" void fn_800CB6E4(atn::SoundRef* sound, const atn::Vector3* pos); // inferred: moves the sound
-extern "C" int fn_800CB6F8(atn::SoundRef* sound);                            // inferred: sound id
-extern "C" void fn_800CB518(atn::SoundRef* sound, int frames);               // inferred: fades the sound in
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" int fn_800C3184(const char* group); // inferred: loads a sound group
@@ -69,10 +61,6 @@ extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector (.bss, 0x10 bytes
 
 // inferred: debug menu entries
 typedef void (*EnvSeMenuCallback_unk)(void* arg);
-extern "C" void fn_8008771C(void* group, const char* name, float* value, float min, float max, float step,
-                            EnvSeMenuCallback_unk callback, void* arg);
-extern "C" void fn_800874C8(void* group, const char* name, int* value, int min, int max, int step,
-                            EnvSeMenuCallback_unk callback, void* arg);
 
 // inferred: shape test of the collision library (as in game/EnvSeBase.cpp)
 struct EnvSeListener_unk {
@@ -96,8 +84,8 @@ EnvSeManager::EnvSeManager(atn::Task* parent)
       m1A0(0), m1A4(0), m1AC(0) {
     m1AC = m1A8.Load("EnvSE");
     if (m1AC != 0) {
-        fn_800874C8(m1AC, "DebugLevel", &m1A4, 0, 99, 1, 0, 0);
-        fn_8008771C(m1AC, "ReduceVolume", &m190, 0.0f, 2.0f, 0.1f, 0, 0);
+        m1AC->fn_800874C8("DebugLevel", &m1A4, 0, 99, 1, 0, 0);
+        m1AC->fn_8008771C("ReduceVolume", &m190, 0.0f, 2.0f, 0.1f, 0, 0);
     }
     mBgm[0].m0C = 1;
     mBgm[1].m0C = 1;
@@ -106,7 +94,7 @@ EnvSeManager::EnvSeManager(atn::Task* parent)
 
 EnvSeManager::~EnvSeManager() {
     for (unsigned int i = 0; i < (unsigned int)mRecords.mSize; i++) {
-        fn_800CB5C8(&mRecords[i].mSound, 0, 0); // inferred: operator[] (its weak copy follows the destructor)
+        mRecords[i].mSound.fn_800CB5C8(0, 0); // inferred: operator[] (its weak copy follows the destructor)
     }
     for (unsigned int i = 0; i < 2; i++) {
         mBgm[i].fn_8004B1EC(0);
@@ -121,7 +109,7 @@ int EnvSeManager::vf0C() {
 }
 
 void EnvSeManager::vf10() {
-    if (m19C != 0 && fn_800CB58C(&m194) == 0) {
+    if (m19C != 0 && m194.fn_800CB58C() == 0) {
         m194.Reset();
         fn_800C31EC();
         m19C = 0;
@@ -274,9 +262,9 @@ void EnvSeManager::fn_8035ECCC() {
         } else {
             mBgmState = 6;
             float volume = mNextReq.mVolume;
-            fn_800CB5B4(&mCur->mSound, volume, mNextReq.mFade);
+            mCur->mSound.fn_800CB5B4(volume, mNextReq.mFade);
             float lpf = mNextReq.mLPF;
-            fn_800CB69C(&mCur->mSound, mNextReq.mFade, lpf);
+            mCur->mSound.fn_800CB69C(mNextReq.mFade, lpf);
             fn_803601E4(mNextReq.mReverb);
             mPrevReq = mCurReq;
             mCurReq = mNextReq;
@@ -290,14 +278,14 @@ void EnvSeManager::fn_8035ECCC() {
                 mBgmState = 4;
             }
             mNext->fn_8004B158(mNextReq.mVolume, mNextReq.mFade);
-            fn_800CB69C(&mNext->mSound, 0, mNextReq.mLPF);
+            mNext->mSound.fn_800CB69C(0, mNextReq.mLPF);
             fn_803601E4(mNextReq.mReverb);
             mPrevReq = mCurReq;
             mCurReq = mNextReq;
             SwapBgm_unk();
         }
     } else if (mBgmState == 3) {
-        if (mCur->mSound.mPtr == 0 || fn_800CB538(&mCur->mSound) == 0) {
+        if (mCur->mSound.mPtr == 0 || mCur->mSound.fn_800CB538() == 0) {
             mCur->mSound.Reset();
             if (mNextReq.mSoundId > 0 && m7C == 0) {
                 if (fn_805A38F0(mNextReq.mName, 2, 0) != 0) {
@@ -315,11 +303,11 @@ void EnvSeManager::fn_8035ECCC() {
             }
         }
     } else if (mBgmState == 4) {
-        if (fn_800CB538(&mCur->mSound) == 0) {
+        if (mCur->mSound.fn_800CB538() == 0) {
             mBgmState = 6;
         }
     } else if (mBgmState == 5) {
-        if (fn_800CB538(&mCur->mSound) == 0 && fn_800CB538(&mNext->mSound) == 0) {
+        if (mCur->mSound.fn_800CB538() == 0 && mNext->mSound.fn_800CB538() == 0) {
             mNext->mSound.Reset();
             mBgmState = 6;
         }
@@ -604,7 +592,7 @@ int EnvSeManager::fn_80360230(int id) {
         } else {
             *sound = fn_800C31F4(r->mData.mName, 0, -1, r->mData.mVolume);
         }
-        fn_800CB518(sound, 60);
+        sound->fn_800CB518(60);
         lbl_8087EFE8->m34D0 = 0;
     } else if (fn_805A38F0(r->mData.mName, 8, 0) != 0) {
         if (r->mData.mType != 4) {
@@ -615,8 +603,8 @@ int EnvSeManager::fn_80360230(int id) {
             *sound = stream->fn_803E9608(r->mData.mName, rand() % 5 * 3000, 0, r->mData.mVolume);
         }
     }
-    fn_800CB69C(sound, 0, r->mData.mLPF);
-    fn_800CB6B0(sound, 1, r->mData.mDistance);
+    sound->fn_800CB69C(0, r->mData.mLPF);
+    sound->fn_800CB6B0(1, r->mData.mDistance);
     if (task != 0) {
         task->fn_8036102C(sound->mPtr != 0);
     }
@@ -626,7 +614,7 @@ int EnvSeManager::fn_80360230(int id) {
 void EnvSeManager::fn_80360504(int id, int fade) {
     EnvSeRecord_unk* r = &mRecords.mData[id];
     EnvSeBase* task = r->mTask;
-    fn_800CB5C8(&r->mSound, fade, 0);
+    r->mSound.fn_800CB5C8(fade, 0);
     if (task != 0) {
         task->fn_8036102C(0);
     }
@@ -634,16 +622,16 @@ void EnvSeManager::fn_80360504(int id, int fade) {
 
 void EnvSeManager::fn_8036055C(int id) {
     EnvSeRecord_unk* r = &mRecords.mData[id];
-    fn_800CB6E4(&r->mSound, &r->mData.mPos);
+    r->mSound.fn_800CB6E4(&r->mData.mPos);
 }
 
 void EnvSeManager::fn_80360574(int id) {
     EnvSeRecord_unk* r = &mRecords.mData[id];
     atn::SoundRef* sound = &r->mSound;
-    fn_800CB6E4(sound, &r->mData.mPos);
-    fn_800CB6B0(sound, 1, r->mData.mDistance);
-    fn_800CB5B4(sound, r->mData.mVolume, 0);
-    fn_800CB69C(sound, 0, r->mData.mLPF);
+    sound->fn_800CB6E4(&r->mData.mPos);
+    sound->fn_800CB6B0(1, r->mData.mDistance);
+    sound->fn_800CB5B4(r->mData.mVolume, 0);
+    sound->fn_800CB69C(0, r->mData.mLPF);
 }
 
 void EnvSeManager::fn_803605EC(int fade, float volume) {
@@ -716,13 +704,13 @@ void EnvSeManager::fn_803608A8() {
     if (lbl_8087F430 != 0) {
         int id = 0;
         if (mCur != 0 && mCur->mSound.mPtr != 0) {
-            id = fn_800CB6F8(&mCur->mSound);
+            id = mCur->mSound.fn_800CB6F8();
         }
         if (id == 0) {
             for (unsigned int i = 0; i < (unsigned int)mRecords.mSize; i++) {
                 EnvSeRecord_unk* r = &mRecords[i];
                 if (r->mData.mType == 4 && r->mSound.mPtr != 0 && r->mTask != 0 && r->mTask->m58 != 0) {
-                    id = fn_800CB6F8(&r->mSound);
+                    id = r->mSound.fn_800CB6F8();
                     break;
                 }
             }
@@ -762,7 +750,7 @@ int EnvSeManager::fn_80360A2C() {
                 lbl_8087EFE8->m34D0 = 2;
                 m194 = fn_800C31F4(name, 0, -1, 1.0f);
                 lbl_8087EFE8->m34D0 = 0;
-                fn_800CB518(&m194, 60);
+                m194.fn_800CB518(60);
             }
         }
         m198 = 1;
@@ -773,7 +761,7 @@ int EnvSeManager::fn_80360A2C() {
 }
 
 void EnvSeManager::fn_80360B00() {
-    fn_800CB5C8(&m194, 60, 1);
+    m194.fn_800CB5C8(60, 1);
     m19C = 1;
 }
 

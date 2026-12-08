@@ -1,6 +1,10 @@
 #ifndef GAME_MAPPARTSRAIN_H
 #define GAME_MAPPARTSRAIN_H
 
+namespace atn {
+class MindowsFolder;
+}
+
 #include "atn/Csv.h"
 #include "game/MapPartsBase.h"
 #include "atn/Rain.h"
@@ -13,7 +17,7 @@ public:
     virtual int vf0C();
     virtual void vf10();
     virtual void vf14();
-    virtual void vf1C(void* menu);
+    virtual void vf1C(atn::MindowsFolder* menu);
 
     // inferred: factory used by the map parts loader
     static MapPartsRain* fn_8049CDBC(atn::Task* parent, int type, atn::CsvTab* csv);

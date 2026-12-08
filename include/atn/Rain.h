@@ -1,6 +1,10 @@
 #ifndef ATN_RAIN_H
 #define ATN_RAIN_H
 
+namespace atn {
+class MindowsFolder;
+}
+
 #include "math/Vec.h"
 #include "atn/Camera_unk.h"
 #include "atn/Memory.h"
@@ -84,7 +88,7 @@ public:
 
     void fn_800B1C1C(); // inferred: queues the render
     void fn_800B2180(); // inferred: allocates the drops
-    void fn_800B23C8(void* menu); // inferred: debug menu
+    void fn_800B23C8(atn::MindowsFolder* menu); // inferred: debug menu
     void fn_800B257C(RainDrop_unk* drop, int randomY); // inferred: respawns a drop
     void fn_800B28F8(Rain* a, Rain* b, float t); // inferred: interpolates two settings
     void fn_800B2D2C(); // inferred: moves the drops

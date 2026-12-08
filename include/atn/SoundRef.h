@@ -12,6 +12,7 @@ class BasicSound;
 namespace atn {
 
 struct SoundCategory_unk;
+class Vector3;
 
 // inferred: object holding a sound (its 0x04 field is stopped with
 // nw4r::snd::detail::BasicSound::Stop) with an intrusive reference count at 0xA4.
@@ -39,6 +40,24 @@ public:
     void operator=(SoundObject* p); // 0x800CB404
     void operator=(const SoundRef& other); // 0x800CB440
     void Reset();                        // 0x800CB480
+    int fn_800CB4A4();
+    int fn_800CB4C4();
+    int fn_800CB4EC();
+    void fn_800CB504();
+    void fn_800CB518(int);
+    int fn_800CB538() const;
+    int fn_800CB58C();
+    void fn_800CB5B4(float, int);
+    void fn_800CB5C8(int, int);
+    void fn_800CB640(int, unsigned long, int);
+    void fn_800CB654(float, float, float);
+    void fn_800CB668(int);
+    void fn_800CB688(int, float);
+    void fn_800CB69C(int, float);
+    void fn_800CB6B0(int, float);
+    const Vector3* fn_800CB6C4(); // inferred: position of the sound (zero vector without sound)
+    void fn_800CB6E4(const Vector3*); // inferred: moves the sound
+    int fn_800CB6F8();
 
     SoundObject* mPtr;
 };

@@ -22,17 +22,7 @@ extern "C" int atoi(const char* s);
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
 extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
 // inferred: debug menu entry (as in game/Em101ElderZesya.cpp)
-extern "C" void fn_80087994(void* group, const char* name, int* value, void* func, void* arg);
-// inferred: starts a camera mode with its parameters (GameCamera::m46C; formerly the view ZesyaCamera_unk at GameTask
-// + 0x4D8)
-inline void SetCameraMode_unk(GameCameraModeParam_unk& camera, int mode, const GameCameraParam_unk& param) {
-    if (camera.mMode != mode) {
-        camera.mMode = mode;
-        camera.mParam = param;
-        camera.mStep = 0.05f;
-        camera.mWeight = 1.0f;
-    }
-}
+#include "game/GameCameraSetMode_unk.h"
 extern "C" GameTask* lbl_8087F430;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 // inferred: weak copy 0x8013A194 (fn_8013A194__Fv)
@@ -78,8 +68,8 @@ Em101LittleZesyaSecond::Em101LittleZesyaSecond(atn::Task* parent, EnemyInfo_unk*
     } while (csv.fn_8005BBF8());
     std::string path = fn_8006AFF8(dir, name);
     m14B0.vf0C(path.c_str());
-    void* group = m1550.Load("LittleZesyaSecond");
-    fn_80087994(group, "DebugDisp", &m1554, 0, 0);
+    atn::MindowsFolder* group = m1550.Load("LittleZesyaSecond");
+    group->fn_80087994("DebugDisp", &m1554, 0, 0);
     m1520.LoadRequest("ef_bs007a.efp");
     m152C.LoadRequest("ef_sc019a.efp");
     m1538.LoadRequest("ef_sk030b2.efp");
@@ -612,7 +602,7 @@ void Em101LittleZesyaSecond::fn_80261DC0() {
                 param.m00 = 15.0f;
                 param.m10 = 8.0f;
                 field->mCamera.m834 = this;
-                SetCameraMode_unk(*cam, 4, param);
+                cam->SetMode_unk(4, param);
                 atn::Vector3 look = mPos;
                 look.y += 25.0f;
                 field->mCamera.fn_8026610C(look, 0.0f, 0);

@@ -21,20 +21,10 @@
 #include "game/BattleTask.h"
 #include "game/GameSceneFind_unk.h"
 
-// inferred: starts a camera mode with its parameters (GameCamera::m46C; formerly the view EggCamera_unk at GameTask
-// + 0x4D8)
-inline void SetCameraMode_unk(GameCameraModeParam_unk& camera, int mode, const GameCameraParam_unk& param) {
-    if (camera.mMode != mode) {
-        camera.mMode = mode;
-        camera.mParam = param;
-        camera.mStep = 0.05f;
-        camera.mWeight = 1.0f;
-    }
-}
+#include "game/GameCameraSetMode_unk.h"
 extern "C" GameTask* lbl_8087F430;
 extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" chr::CharaData_unk* fn_8020A81C(const char* name);
-extern "C" void fn_80087994(void* group, const char* name, int* value, void* func, void* arg); // debug menu
 // inferred: name table of the field (lbl_8087F430 + 0x54F4) (as in game/CharaTask.cpp)
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
@@ -199,7 +189,7 @@ inline atn::Vector3 NodeTrans_unk(MtxPtr m) {
 int Em206EggMonster::vf0C() {
     if (fn_8013655C() == 0 && m156C.IsLoading() == 0 && m1578.IsLoading() == 0 && m16B0.IsLoading() == 0 &&
         m16A4.IsLoading() == 0 && m16F4.IsLoading() == 0) {
-        fn_80087994(m170C.Load("em305"), "DebugDisp", &m1710, 0, 0);
+        (m170C.Load("em305"))->fn_80087994("DebugDisp", &m1710, 0, 0);
         mStatus.m18 |= 0x1C0;
         mStatus.m18 |= 0x10000;
         mStatus.m18 |= 0xC218;
@@ -456,7 +446,9 @@ void Em206EggMonster::vf10() {
     }
 }
 
-// NONMATCHING: 99.92% - f2/f3 of the sine and the MIN result in the m1700 branch (the other two match)
+// inferred: sine of a float angle taken by const& (the f2/f3 of the m1700 branch; found by regperm,
+// permuta-20261207; name invented)
+inline double Sin_unk(const float& x) { return sin(x); }
 // inferred: pulses the colour of the body (head chant, hit or idle) and fades it with the motion
 // of the attacks (states 2 and 4)
 void Em206EggMonster::fn_802C1FEC() {
@@ -464,16 +456,16 @@ void Em206EggMonster::fn_802C1FEC() {
     float rarm;
     float larm;
     if (m1700 != 0) {
-        body = 0.2f * MIN(1.0f, 0.2f * (float)sin(0.017453292f * (4.0f * m15FC)) + 0.8f) + 0.8f;
+        body = 0.2f * MIN(1.0f, 0.2f * (float)Sin_unk(0.017453292f * (4.0f * m15FC)) + 0.8f) + 0.8f;
         rarm = body;
         larm = body;
     } else {
         if (m15F4 != 0) {
-            body = 0.6f * MIN(1.0f, 0.5f * (float)sin(0.017453292f * (16.0f * m15FC)) + 0.5f) + 0.2f;
+            body = 0.6f * MIN(1.0f, 0.5f * (float)Sin_unk(0.017453292f * (16.0f * m15FC)) + 0.5f) + 0.2f;
             rarm = body;
             larm = body;
         } else {
-            body = 0.6f * MIN(1.0f, 0.5f * (float)sin(0.017453292f * (4.0f * m15FC)) + 0.5f) + 0.2f;
+            body = 0.6f * MIN(1.0f, 0.5f * (float)Sin_unk(0.017453292f * (4.0f * m15FC)) + 0.5f) + 0.2f;
             rarm = body;
             larm = body;
         }
@@ -1075,7 +1067,7 @@ void Em206EggMonster::fn_802C4B70() {
     param.m00 = 15.0f;
     param.m10 = 12.0f;
     field->mCamera.m834 = this;
-    SetCameraMode_unk(*cam, 4, param);
+    cam->SetMode_unk(4, param);
     field->mCamera.fn_8026610C(pos, 0.0f, 0);
 }
 

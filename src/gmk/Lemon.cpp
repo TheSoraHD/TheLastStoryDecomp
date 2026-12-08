@@ -281,7 +281,7 @@ int Lemon::fn_80416268(atn::ColliResult_unk* out, const atn::Vector3* pos, const
     return hit;
 }
 
-void Lemon::vf6C(void* menu) {}
+void Lemon::vf6C(atn::MindowsFolder* menu) {}
 
 int Lemon::vf60() {
     return m54 == 2;

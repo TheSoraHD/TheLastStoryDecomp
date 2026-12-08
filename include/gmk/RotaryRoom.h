@@ -1,6 +1,10 @@
 #ifndef GMK_ROTARYROOM_H
 #define GMK_ROTARYROOM_H
 
+namespace atn {
+class MindowsFolder;
+}
+
 #include "atn/Array_unk.h"
 #include "atn/ColliBase.h"
 #include "game/GimmickCommon.h"
@@ -48,7 +52,7 @@ public:
     virtual void vf20();
     virtual void Start();
     virtual int vf40(GimmickMsg_unk* msg);
-    virtual void vf6C(void* menu);
+    virtual void vf6C(atn::MindowsFolder* menu);
     virtual void vf70(int state);
 
     void fn_80424AD4(); // inferred: fills mEntries

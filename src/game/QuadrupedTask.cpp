@@ -168,12 +168,11 @@ void QuadrupedTask::vf10() {
 }
 
 
-extern "C" void fn_80087994(void* group, const char* name, int* value, void* func, void* arg);
 // inferred: debug menu of the enemy; removed by the linker, only its strings are left in the pool
 // ("Quadruped", "DebugDisp" between "waist" and "spine"), as Em401_01_WhiteLeoPard::fn_DebugMenu_unk.
 void QuadrupedTask::fn_DebugMenu_unk() {
-    void* group = m1560.Load("Quadruped");
-    fn_80087994(group, "DebugDisp", &m1564, 0, 0);
+    atn::MindowsFolder* group = m1560.Load("Quadruped");
+    group->fn_80087994("DebugDisp", &m1564, 0, 0);
 }
 
 void QuadrupedTask::vf14() {

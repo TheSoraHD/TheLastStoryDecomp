@@ -47,7 +47,8 @@ def arg_class(a):
         return None
     if '(*' in a or '[' in a:
         return 'P'
-    a = re.sub(r'\b(const|volatile|struct|class|enum)\b', ' ', a)
+    a = re.sub(r'\s*=\s*[^,]*$', '', a)  # default argument (permuta-20261207)
+    a = re.sub(r'\b(const|volatile|struct|class|enum|register)\b', ' ', a)
     a = re.sub(r'\s+', ' ', a).strip()
     if '*' in a or '&' in a:
         return 'P'
@@ -69,7 +70,7 @@ def arg_class(a):
 
 
 def ret_class(r):
-    r = re.sub(r'\b(inline|static|const|struct|class|virtual)\b', ' ', r)
+    r = re.sub(r'\b(inline|static|const|struct|class|virtual|asm)\b', ' ', r)
     r = re.sub(r'\s+', ' ', r).strip()
     if r == 'void':
         return 'v'

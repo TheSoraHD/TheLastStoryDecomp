@@ -12,11 +12,6 @@
 #include "game/BattleTask.h"
 #include "game/GameSceneFind_unk.h"
 
-extern "C" void fn_80087994(void* group, const char* name, int* value, void* func, void* arg);
-extern "C" void fn_800874C8(void* group, const char* name, int* value, int arg3, int max, int step, void* func,
-                            void* arg);
-extern "C" void fn_8008771C(void* group, const char* name, float* value, float min, float max, float step, void* func,
-                            void* arg);
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" GameTask* lbl_8087F430;
 extern "C" int fn_800DC12C(const char* s); // inferred: string to int
@@ -95,11 +90,11 @@ int Em310Gargoyle::vf0C() {
         mStatus.m18 |= 0x10000;
         mStatus.m18 |= 0xC21D;
         mStatus.m18 |= 0x3800000;
-        void* group = m1600.Load("em310");
-        fn_80087994(group, "DebugDisp", &m1604, 0, 0);
-        fn_800874C8(group, "DamageCalcMode", &m15E0, 0, 2, 1, 0, 0);
-        fn_8008771C(group, "BulletRotX", &m1608, -3.14f, 3.14f, 0.01f, 0, 0);
-        fn_8008771C(group, "BulletRotY", &m160C, -3.14f, 3.14f, 0.01f, 0, 0);
+        atn::MindowsFolder* group = m1600.Load("em310");
+        group->fn_80087994("DebugDisp", &m1604, 0, 0);
+        group->fn_800874C8("DamageCalcMode", &m15E0, 0, 2, 1, 0, 0);
+        group->fn_8008771C("BulletRotX", &m1608, -3.14f, 3.14f, 0.01f, 0, 0);
+        group->fn_8008771C("BulletRotY", &m160C, -3.14f, 3.14f, 0.01f, 0, 0);
         mRoute.mA0 = 2;
         m56C = 1.0f;
         SetFlagC26_unk(0);

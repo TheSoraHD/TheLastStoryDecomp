@@ -16,7 +16,6 @@ class D2A_TaskInstanceBase;
 } // namespace atn
 // inferred: stops the sound (defined as extern "C" by atn/SoundManager.cpp, like the other SoundRef
 // helpers at 0x800CB5B4-0x800CB688)
-extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int detach);
 class CharaTask;
 struct HitInfo_unk;
 
@@ -140,7 +139,7 @@ public:
             fn_805AB828(mode);
         }
         mA78 = mode;
-        fn_800CB5C8(&m16C0, 15, 0);
+        m16C0.fn_800CB5C8(15, 0);
     }
     void fn_805AA82C(atn::Vector3* pos); // inferred: moves `pos` toward m159C
     void fn_805AA94C(atn::Vector3*, atn::Vector3*, int, int); // inferred: cursor moved by the stick (GameCamera)

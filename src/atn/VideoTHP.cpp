@@ -33,23 +33,19 @@ extern "C" int fn_805B6474(void* rmode, int x, int y, int w, int h); // THPPlaye
 extern "C" void GXDrawDone();
 
 extern "C" void OSPanic(const char* file, int line, const char* msg, ...);
-extern "C" void fn_80087BB4(void* group, const char* name, float* value, float min, float max, float step, void* func,
-                            void* arg); // inferred: debug slider for a 2D vector
 extern "C" std::string fn_8006B174(const std::string& path); // inferred: file name of a path
 
 // inferred: debug menu (atn::Mindows_unk); fn_8008937C adds a group, fn_800897D8 removes it
 #include "atn/Mindows_unk.h"
-extern "C" void* fn_8008937C(void* parent, const char* name);
-extern "C" void fn_800897D8(atn::Mindows_unk* menu, void* group);
 
 inline DebugGroup_unk::~DebugGroup_unk() {
     if (mGroup != 0 && lbl_8087EF10 != 0) {
-        fn_800897D8(lbl_8087EF10, mGroup);
+        lbl_8087EF10->fn_800897D8(mGroup);
     }
 }
-inline void* DebugGroup_unk::Create(const char* name) {
+inline atn::MindowsFolder* DebugGroup_unk::Create(const char* name) {
     if (mGroup == 0 && lbl_8087EF10 != 0) {
-        mGroup = fn_8008937C(&lbl_8087EF10->mRoot, name);
+        mGroup = lbl_8087EF10->mRoot.fn_8008937C(name);
         return mGroup;
     }
     return 0;
@@ -86,9 +82,9 @@ VideoTHP::VideoTHP(const char* name) {
     m8C.y = -32.0f;
     m80 = 0;
     m94.mGroup = 0;
-    void* group = m94.Create(fn_8006B174(std::string(name)).c_str());
-    fn_80087BB4(group, "Scale", &m84.x, 0.1f, 100.0f, 0.01f, 0, 0);
-    fn_80087BB4(group, "Offset", &m8C.x, -640.0f, 640.0f, 0.5f, 0, 0);
+    atn::MindowsFolder* group = m94.Create(fn_8006B174(std::string(name)).c_str());
+    group->fn_80087BB4("Scale", &m84.x, 0.1f, 100.0f, 0.01f, 0, 0);
+    group->fn_80087BB4("Offset", &m8C.x, -640.0f, 640.0f, 0.5f, 0, 0);
 }
 
 VideoTHP::~VideoTHP() {

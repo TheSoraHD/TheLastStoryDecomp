@@ -1,4 +1,5 @@
 #include "atn/GXDecl.h"
+#include "atn/Mindows_unk.h"
 #include "atn/ColliManager_unk.h"
 #include "atn/GraphicsDevice.h"
 #include "atn/Memory.h"
@@ -57,15 +58,6 @@ extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 // inferred: ray test against the map (start, end, hit), returns nonzero on hit
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
-extern "C" void* fn_8008937C(void* parent, const char* name);
-extern "C" void fn_800874C8(void* group, const char* name, int* value, int arg3, int max, int step, void* func,
-                            void* arg);
-extern "C" void fn_8008771C(void* group, const char* name, float* value, float min, float max, float step, void* func,
-                            void* arg);
-extern "C" void fn_80087E9C(void* group, const char* name, float* value, float min, float max, float step, void* func,
-                            void* arg); // inferred: 3D vector
-extern "C" void fn_80088AF4(void* group, const char* name, float* value, float min, float max, float step, void* func,
-                            void* arg); // inferred: color
 
 // inferred: draws the drops as lines (1) or points (0)
 static int sRainLines = 1;
@@ -193,18 +185,18 @@ void Rain::fn_800B2180() {
     }
 }
 
-void Rain::fn_800B23C8(void* menu) {
-    void* group = fn_8008937C(menu, "RainDrops");
-    fn_800874C8(group, "Count", &mCount, 0, mCount, 1, 0, 0);
-    fn_80088AF4(group, "Color", &mColor.r, -255.0f, 255.0f, 0.1f, 0, 0);
-    fn_80087E9C(group, "Direction", &mDirection.x, -1.0f, 1.0f, 0.1f, 0, 0);
-    fn_8008771C(group, "Min Spd", &mMinSpeed, 0.0f, 1000.0f, 0.01f, 0, 0);
-    fn_8008771C(group, "Max Spd", &mMaxSpeed, 0.0f, 1000.0f, 0.01f, 0, 0);
-    fn_8008771C(group, "Size", &mSize, 1.0f, 42.0f, 1.0f / 6.0f, 0, 0);
-    fn_8008771C(group, "Length", &mLength, 0.0f, 42.0f, 1.0f / 6.0f, 0, 0);
-    fn_8008771C(group, "Length Var", &mLengthVar, 0.0f, 42.0f, 1.0f / 6.0f, 0, 0);
-    fn_80087E9C(group, "Area Min", &mArea.mMin.x, -10000.0f, 10000.0f, 0.1f, 0, 0);
-    fn_80087E9C(group, "Area Max", &mArea.mMax.x, -10000.0f, 10000.0f, 0.1f, 0, 0);
+void Rain::fn_800B23C8(atn::MindowsFolder* menu) {
+    atn::MindowsFolder* group = menu->fn_8008937C("RainDrops");
+    group->fn_800874C8("Count", &mCount, 0, mCount, 1, 0, 0);
+    group->fn_80088AF4("Color", &mColor.r, -255.0f, 255.0f, 0.1f, 0, 0);
+    group->fn_80087E9C("Direction", &mDirection.x, -1.0f, 1.0f, 0.1f, 0, 0);
+    group->fn_8008771C("Min Spd", &mMinSpeed, 0.0f, 1000.0f, 0.01f, 0, 0);
+    group->fn_8008771C("Max Spd", &mMaxSpeed, 0.0f, 1000.0f, 0.01f, 0, 0);
+    group->fn_8008771C("Size", &mSize, 1.0f, 42.0f, 1.0f / 6.0f, 0, 0);
+    group->fn_8008771C("Length", &mLength, 0.0f, 42.0f, 1.0f / 6.0f, 0, 0);
+    group->fn_8008771C("Length Var", &mLengthVar, 0.0f, 42.0f, 1.0f / 6.0f, 0, 0);
+    group->fn_80087E9C("Area Min", &mArea.mMin.x, -10000.0f, 10000.0f, 0.1f, 0, 0);
+    group->fn_80087E9C("Area Max", &mArea.mMax.x, -10000.0f, 10000.0f, 0.1f, 0, 0);
 }
 
 // NONMATCHING: 89.93% - stack slots and scheduling of the vector temporaries of the ray test

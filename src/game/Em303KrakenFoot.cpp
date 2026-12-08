@@ -27,7 +27,6 @@ extern "C" GameTask* lbl_8087F430;
 extern "C" inline GameTask* fn_80121F00() {
     return lbl_8087F430;
 }
-extern "C" void fn_80087994(void* group, const char* name, int* value, void* func, void* arg);
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" double cos(double x);
@@ -120,7 +119,7 @@ int Em303KrakenFoot::vf0C() {
     if (m14F8.IsLoading() != 0) {
         return 0;
     }
-    fn_80087994(m1508.Load("Em303KrakenFoot"), "DebugDisp", &m150C, 0, 0);
+    (m1508.Load("Em303KrakenFoot"))->fn_80087994("DebugDisp", &m150C, 0, 0);
     if (m1438 != 0) {
         m1438->fn_800D246C(0);
         m1438->mFlags |= 4;

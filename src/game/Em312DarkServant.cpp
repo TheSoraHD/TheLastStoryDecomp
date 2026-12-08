@@ -32,10 +32,6 @@ extern "C" void fn_802F0964(BattleTask* mgr, CharaTask* owner, HitInfo_unk* bull
                             float arg9); // inferred: fires a bullet (weak copy, game/Em306GurgBeast.cpp)
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-extern "C" void fn_800874C8(void* group, const char* name, int* value, int arg3, int max, int step, void* func,
-                            void* arg);
-extern "C" void fn_8008771C(void* group, const char* name, float* value, float min, float max, float step, void* func,
-                            void* arg);
 
 Em312DarkServant::Em312DarkServant(atn::Task* parent, EnemyInfo_unk* info)
     : SpecialEnemyBase(parent, info), m14D4(0), m14D8(1), m14DC(0), m14E0(0), m14E4(50.0f), m14E8(40.0f), m1570(900),
@@ -755,38 +751,38 @@ void Em312DarkServant::fn_80310084() {
     lbl_8087F3C0->fn_80239DAC(this, 1, 1);
 }
 
-void Em312DarkServant::vf30(void* menu) {
+void Em312DarkServant::vf30(atn::MindowsFolder* menu) {
     char name[0x100];
     sprintf(name, "Em312 DarkServant[%d]\0", m58);
-    void* group;
+    atn::MindowsFolder* group;
     if (m54.mRes == 0 && menu != 0 && lbl_8087EF10 != 0) {
-        group = m54.mRes = fn_8008937C(menu, name);
+        group = m54.mRes = menu->fn_8008937C(name);
     } else {
         group = 0;
     }
     fn_805A5220(group);
-    fn_8008771C(group, "MoveRadius", &m14E4, 0.0f, 9999.0f, 1.0f, 0, 0);
-    fn_8008771C(group, "AttackLength", &m14E8, 0.0f, 9999.0f, 1.0f, 0, 0);
-    fn_800874C8(group, "BreathIntervalInit", &m1570, 0, 9999, 1, 0, 0);
-    fn_800874C8(group, "BreathInterval", &m1574, 0, 9999, 1, 0, 0);
-    fn_800874C8(group, "AttackCountMax", &m1578, 0, 9999, 1, 0, 0);
-    fn_800874C8(group, "DamageCountMax", &m157C, 0, 9999, 1, 0, 0);
+    group->fn_8008771C("MoveRadius", &m14E4, 0.0f, 9999.0f, 1.0f, 0, 0);
+    group->fn_8008771C("AttackLength", &m14E8, 0.0f, 9999.0f, 1.0f, 0, 0);
+    group->fn_800874C8("BreathIntervalInit", &m1570, 0, 9999, 1, 0, 0);
+    group->fn_800874C8("BreathInterval", &m1574, 0, 9999, 1, 0, 0);
+    group->fn_800874C8("AttackCountMax", &m1578, 0, 9999, 1, 0, 0);
+    group->fn_800874C8("DamageCountMax", &m157C, 0, 9999, 1, 0, 0);
     {
-        void* sub = fn_8008937C(group, "VertAttack");
-        fn_800874C8(sub, "SkillId", &m14EC[0].mSkillId, 0, 99999, 1, 0, 0);
-        fn_800874C8(sub, "CoolTime", &m14EC[0].mCoolTime, 0, 99999, 1, 0, 0);
+        atn::MindowsFolder* sub = group->fn_8008937C("VertAttack");
+        sub->fn_800874C8("SkillId", &m14EC[0].mSkillId, 0, 99999, 1, 0, 0);
+        sub->fn_800874C8("CoolTime", &m14EC[0].mCoolTime, 0, 99999, 1, 0, 0);
     }
     {
-        void* sub = fn_8008937C(group, "HorzAttack");
-        fn_800874C8(sub, "SkillId", &m14EC[1].mSkillId, 0, 99999, 1, 0, 0);
-        fn_800874C8(sub, "CoolTime", &m14EC[1].mCoolTime, 0, 99999, 1, 0, 0);
+        atn::MindowsFolder* sub = group->fn_8008937C("HorzAttack");
+        sub->fn_800874C8("SkillId", &m14EC[1].mSkillId, 0, 99999, 1, 0, 0);
+        sub->fn_800874C8("CoolTime", &m14EC[1].mCoolTime, 0, 99999, 1, 0, 0);
     }
     {
-        void* sub = fn_8008937C(group, "AllAttack");
-        fn_800874C8(sub, "SkillId", &m14EC[2].mSkillId, 0, 99999, 1, 0, 0);
+        atn::MindowsFolder* sub = group->fn_8008937C("AllAttack");
+        sub->fn_800874C8("SkillId", &m14EC[2].mSkillId, 0, 99999, 1, 0, 0);
     }
     {
-        void* sub = fn_8008937C(group, "BreathAttack");
-        fn_800874C8(sub, "SkillId", &m14EC[3].mSkillId, 0, 99999, 1, 0, 0);
+        atn::MindowsFolder* sub = group->fn_8008937C("BreathAttack");
+        sub->fn_800874C8("SkillId", &m14EC[3].mSkillId, 0, 99999, 1, 0, 0);
     }
 }

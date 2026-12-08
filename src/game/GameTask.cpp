@@ -1,6 +1,8 @@
 // game/GameTask.cpp (0x8036555C-0x80376B68): the field task (GameTask). The functions that use the string
 // pool are written in order up to 0x80370AE4 (fn_80370A78); the rest are accessors and dungeon helpers.
 #include "db/CharaIdTable_unk.h"
+#include "game/TransMtx_unk.h"
+#include "atn/SoundRef.h"
 #include "atn/D2A_Data.h"
 #include "db/BulletParam_unk.h"
 #include "atn/Task.h"
@@ -3908,7 +3910,6 @@ void GameTask::fn_8037177C() {
 // inferred: helpers defined further down (inline)
 inline void RotateYXZ_unk(atn::Matrix3x4& mtx, const atn::Vector3& rot);
 inline void Scale_unk(atn::Matrix3x4& mtx, const atn::Vector3& s);
-extern "C" inline atn::Matrix3x4 fn_800F80A8(const atn::Vector3* pos);
 extern "C" inline void fn_80316E38(atn::Model* model, const atn::Matrix3x4* mtx);
 extern "C" PlayerParam_unk* fn_80219160(int kind, int level); // db/PlayerParam_unk.cpp
 
@@ -4167,12 +4168,6 @@ extern "C" inline atn::Matrix3x4 fn_800109E0(const atn::Vector3& rot) {
     return m;
 }
 extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
-// inferred: translation matrix (weak copy 0x800F80A8 of game/BattleTask.cpp, as in game/TutorialTask.cpp)
-extern "C" inline atn::Matrix3x4 fn_800F80A8(const atn::Vector3* pos) {
-    atn::Matrix3x4 m;
-    PSMTXTrans(m.m, pos->x, pos->y, pos->z);
-    return m;
-}
 inline float MtxColumn_unk(const atn::Matrix3x4& m, int i) {
     atn::Vector3 v(m.m[0][i], m.m[1][i], m.m[2][i]);
     return PSVECMag(&v);
@@ -4565,8 +4560,6 @@ void GameTask::fn_803737C0() {
     lbl_8087EFA8->m3A4 = m55C0;
 }
 
-extern "C" void fn_800CB5B4(atn::SoundRef* sound, float volume, int frames); // inferred: fades the sound
-extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int detach);  // inferred: stops the sound
 extern "C" const char* fn_800EFE3C(int id); // inferred: sound name of a voice
 // inferred: update of the replay rewind (field state 0 with m5598 frames to rewind)
 // NONMATCHING: 99.5% - registers of the colour matrix block (left count and render settings swapped; tried
@@ -4581,7 +4574,7 @@ void GameTask::fn_80373AE8() {
                 mFinish.m3A0 = 1.0f;
                 if (left <= 0) {
                     fn_800C31F4(sFieldSounds_unk[2], 0, -1, 1.0f);
-                    fn_800CB5B4(&m55A8, 0.1f, 5);
+                    m55A8.fn_800CB5B4(0.1f, 5);
                 }
                 mFinish.m350 = mFinish.m354;
             } else {
@@ -4594,7 +4587,7 @@ void GameTask::fn_80373AE8() {
                 if (left <= 0) {
                     lbl_8087EFA8->m240.mEnabled = 0;
                     m55A0 = 24;
-                    fn_800CB5B4(&m55A8, 1.0f, 30);
+                    m55A8.fn_800CB5B4(1.0f, 30);
                 }
                 float t = (float)m559C / 90.0f;
                 mFinish.m350 = mFinish.m354;
@@ -4639,7 +4632,7 @@ void GameTask::fn_80373AE8() {
                 m5624->mColor1 = 0xFFFFFF;
                 m563C = 14;
                 m55AC = 0;
-                fn_800CB5C8(&m55A8, 30, 0);
+                m55A8.fn_800CB5C8(30, 0);
                 if (m55B4 != 0 && m55B4->fn_8021A984()) {
                     mCamera.m8D4 = 1;
                 }

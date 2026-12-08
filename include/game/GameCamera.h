@@ -1,6 +1,10 @@
 #ifndef GAME_GAMECAMERA_H
 #define GAME_GAMECAMERA_H
 
+namespace atn {
+class MindowsFolder;
+}
+
 #include "math/Vec.h"
 #include "atn/Camera_unk.h"
 #include "atn/RenderSetting_unk.h"
@@ -67,6 +71,9 @@ struct GameCameraParam_unk {
 struct GameCameraModeParam_unk {
     GameCameraModeParam_unk(); // inferred: clears mMode (inline, defined in game/GameCamera_unk.cpp)
     void fn_8037E89C(int mode, const GameCameraParam_unk& param, float step); // inferred: starts a mode
+    // inferred: starts a mode with the default speed 0.05 (inline of the bosses that take the camera; body in
+    // game/GameCameraSetMode_unk.h: its literals in this header would renumber the @N of every unit)
+    inline void SetMode_unk(int, const GameCameraParam_unk&);
     int mMode;
     float mWeight;
     float mStep;
@@ -164,7 +171,7 @@ public:
     void fn_80392D2C(const atn::Camera*, float);
     void fn_803933A4(); // inferred: reset of the event state
     void fn_8037F744(); // inferred: update of the camera mode (tables 0x8074E018 and 0x8074E114)
-    void fn_8037ECF0(const char* name, void* menu, GameCameraParam_unk* param); // inferred: debug menu of a mode
+    void fn_8037ECF0(const char* name, atn::MindowsFolder* menu, GameCameraParam_unk* param); // inferred: debug menu of a mode
     // inferred: moves the camera from the saved one (m80C) to pos/target over t; with collide, the eye is moved
     // out of the walls
     void fn_8038AEF0(const atn::Vector3* pos, const atn::Vector3* target, const CharaTask* chara, int collide,

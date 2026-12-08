@@ -6,11 +6,6 @@
 #include "string.h"
 
 extern "C" unsigned char SCGetSoundMode();
-extern "C" void fn_800874C8(void* group, const char* name, int* value, int arg3, int max, int step, void* func,
-                            void* arg);
-extern "C" void fn_8008771C(void* group, const char* name, float* value, float min, float max, float step, void* func,
-                            void* arg);
-extern "C" void fn_80087994(void* menu, const char* name, int* flag, void* func, void* arg);
 
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 extern "C" GameConfig_unk* lbl_8087F0A8;
@@ -94,41 +89,41 @@ void SetConfig::fn_8057E8C4() {
 }
 
 void SetConfig::fn_8057EAF0() {
-    void* root = mMenu.Load("SetConfig");
-    void* group = fn_8008937C(root, "Controller");
-    fn_800874C8(group, "AttackType", &mControl.mAttackType, 0, 2, 1, 0, 0);
-    fn_800874C8(group, "DiveType", &mControl.mDiveType, 0, 2, 1, 0, 0);
-    fn_800874C8(group, "InTacviewType", &mControl.mInTacviewType, 0, 2, 1, 0, 0);
-    fn_800874C8(group, "GatheringType", &mControl.mGatheringType, 0, 2, 1, 0, 0);
-    group = fn_8008937C(root, "Camera");
-    fn_8008771C(group, "RollbackSpeed", &mCamera.mRollbackSpeed, 0.0f, 1.0f, 0.1f, 0, 0);
-    fn_8008771C(group, "CameraRotSpeed", &mCamera.mCameraRotSpeed, 0.0f, 2.0f, 0.1f, 0, 0);
-    fn_8008771C(group, "TurnSpeed", &mCamera.mTurnSpeed, 0.2f, 1.5f, 0.1f, 0, 0);
-    fn_8008771C(group, "AttackTurnSpeed", &mCamera.mAttackTurnSpeed, 0.2f, 1.5f, 0.1f, 0, 0);
-    fn_8008771C(group, "RotDelay", &mCamera.mRotDelay, 1.0f, 60.0f, 1.0f, 0, 0);
-    group = fn_8008937C(root, "BattleUI");
-    fn_800874C8(group, "DrawHateLine", &mBattleUI.mBattleDrawHateLine, 0, 4, 1, 0, 0);
-    fn_80087994(group, "DrawEnemyHP", &mBattleUI.mDrawEnemyHP, 0, 0);
-    fn_80087994(group, "DrawEnemyPopup", &mBattleUI.mDrawEnemyPopup, 0, 0);
-    fn_80087994(group, "DrawFriendPopup", &mBattleUI.mDrawFriendPopup, 0, 0);
-    group = fn_8008937C(root, "EventUI");
-    fn_80087994(group, "ShowDialog", &mDialog.mShowDialog, 0, 0);
-    fn_80087994(group, "ShowTutorial", &mDialog.mShowTutorial, 0, 0);
-    fn_800874C8(group, "EventSkipType", &mDialog.mEventSkipType, 0, 3, 1, 0, 0);
-    fn_80087994(group, "EventCameraControl", &mDialog.mEventCameraControl, 0, 0);
-    group = fn_8008937C(root, "Sound");
-    fn_800874C8(group, "SoundType", &mSound.mSoundType, 0, 3, 1, 0, 0);
-    fn_8008771C(group, "BGM Volume", &mSound.mBgmVolume, 0.0f, 1.0f, 0.1f, 0, 0);
-    fn_8008771C(group, "SE Volume", &mSound.mSeVolume, 0.0f, 1.0f, 0.1f, 0, 0);
-    fn_8008771C(group, "Voice Volume", &mSound.mVoiceVolume, 0.0f, 1.0f, 0.1f, 0, 0);
-    fn_800874C8(root, "WindKey", &mWindKey, 0, 2, 1, 0, 0);
-    fn_80087994(root, "PlayerHpBarShow", &mPlayerHpBarShow, 0, 0);
-    fn_80087994(root, "DrawHateLine", &mDrawHateLine, 0, 0);
-    fn_80087994(root, "autoSave", &mAutoSave, 0, 0);
-    fn_800874C8(root, "CampVariation", &mCampVariation, 0, 1, 1, 0, 0);
-    fn_80087994(root, "TacviewHint", &mTacviewHint, 0, 0);
-    fn_800874C8(root, "shakeType", &mShakeType, 0, 1, 1, 0, 0);
-    fn_80087994(root, "SwingReplay", &mSwingReplay, 0, 0);
+    atn::MindowsFolder* root = mMenu.Load("SetConfig");
+    atn::MindowsFolder* group = root->fn_8008937C("Controller");
+    group->fn_800874C8("AttackType", &mControl.mAttackType, 0, 2, 1, 0, 0);
+    group->fn_800874C8("DiveType", &mControl.mDiveType, 0, 2, 1, 0, 0);
+    group->fn_800874C8("InTacviewType", &mControl.mInTacviewType, 0, 2, 1, 0, 0);
+    group->fn_800874C8("GatheringType", &mControl.mGatheringType, 0, 2, 1, 0, 0);
+    group = root->fn_8008937C("Camera");
+    group->fn_8008771C("RollbackSpeed", &mCamera.mRollbackSpeed, 0.0f, 1.0f, 0.1f, 0, 0);
+    group->fn_8008771C("CameraRotSpeed", &mCamera.mCameraRotSpeed, 0.0f, 2.0f, 0.1f, 0, 0);
+    group->fn_8008771C("TurnSpeed", &mCamera.mTurnSpeed, 0.2f, 1.5f, 0.1f, 0, 0);
+    group->fn_8008771C("AttackTurnSpeed", &mCamera.mAttackTurnSpeed, 0.2f, 1.5f, 0.1f, 0, 0);
+    group->fn_8008771C("RotDelay", &mCamera.mRotDelay, 1.0f, 60.0f, 1.0f, 0, 0);
+    group = root->fn_8008937C("BattleUI");
+    group->fn_800874C8("DrawHateLine", &mBattleUI.mBattleDrawHateLine, 0, 4, 1, 0, 0);
+    group->fn_80087994("DrawEnemyHP", &mBattleUI.mDrawEnemyHP, 0, 0);
+    group->fn_80087994("DrawEnemyPopup", &mBattleUI.mDrawEnemyPopup, 0, 0);
+    group->fn_80087994("DrawFriendPopup", &mBattleUI.mDrawFriendPopup, 0, 0);
+    group = root->fn_8008937C("EventUI");
+    group->fn_80087994("ShowDialog", &mDialog.mShowDialog, 0, 0);
+    group->fn_80087994("ShowTutorial", &mDialog.mShowTutorial, 0, 0);
+    group->fn_800874C8("EventSkipType", &mDialog.mEventSkipType, 0, 3, 1, 0, 0);
+    group->fn_80087994("EventCameraControl", &mDialog.mEventCameraControl, 0, 0);
+    group = root->fn_8008937C("Sound");
+    group->fn_800874C8("SoundType", &mSound.mSoundType, 0, 3, 1, 0, 0);
+    group->fn_8008771C("BGM Volume", &mSound.mBgmVolume, 0.0f, 1.0f, 0.1f, 0, 0);
+    group->fn_8008771C("SE Volume", &mSound.mSeVolume, 0.0f, 1.0f, 0.1f, 0, 0);
+    group->fn_8008771C("Voice Volume", &mSound.mVoiceVolume, 0.0f, 1.0f, 0.1f, 0, 0);
+    root->fn_800874C8("WindKey", &mWindKey, 0, 2, 1, 0, 0);
+    root->fn_80087994("PlayerHpBarShow", &mPlayerHpBarShow, 0, 0);
+    root->fn_80087994("DrawHateLine", &mDrawHateLine, 0, 0);
+    root->fn_80087994("autoSave", &mAutoSave, 0, 0);
+    root->fn_800874C8("CampVariation", &mCampVariation, 0, 1, 1, 0, 0);
+    root->fn_80087994("TacviewHint", &mTacviewHint, 0, 0);
+    root->fn_800874C8("shakeType", &mShakeType, 0, 1, 1, 0, 0);
+    root->fn_80087994("SwingReplay", &mSwingReplay, 0, 0);
 }
 
 // inferred: same code as Init_unk; the out-of-line copy reads the BGM volume before the null check

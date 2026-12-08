@@ -2,6 +2,7 @@
 // 0x8077DE00-0x8077ED00, RTTI names in .data). The classes are declared in .dol order in
 // chr/ControlStickByQuark.h (their implicit destructors are emitted at the end of the file).
 #include "db/CharaIdTable_unk.h"
+#include "atn/SoundRef.h"
 #include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
 #include "chr/ControlStickByQuark.h"
@@ -1516,8 +1517,6 @@ boost::function<void()> ControlThrownBreakSkelton::vf10() const {
     return boost::bind(&CharaTask::fn_8015EFAC, (CharaTask*)mChara, 1);
 }
 
-extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int arg); // inferred: stops the sound
-extern "C" void fn_800CB6E4(atn::SoundRef* sound, const atn::Vector3* pos); // inferred: moves the sound
 
 // inferred: caught by the thread of `other` (control id 0x74), pulled towards it
 ControlThreadCatch::ControlThreadCatch(Chara_unk* chara, int other, int b)
@@ -1550,7 +1549,7 @@ ControlThreadCatch::ControlThreadCatch(Chara_unk* chara, int other, int b)
 }
 
 ControlThreadCatch::~ControlThreadCatch() {
-    fn_800CB5C8(&mSound, 3, 0);
+    mSound.fn_800CB5C8(3, 0);
 }
 
 // inferred: pulled by the thread, then struggles (the player shakes the remote to break it)
@@ -1581,7 +1580,7 @@ int ControlThreadCatch::vf0C() {
             mChara->mColli.mFlags |= 1;
             return 1;
         }
-        fn_800CB6E4(&mSound, &mChara->mPos);
+        mSound.fn_800CB6E4(&mChara->mPos);
     }
     return 0;
 }
@@ -2143,12 +2142,7 @@ extern "C" inline atn::Matrix3x4 fn_800109E0(const atn::Vector3& rot) {
     }
     return m;
 }
-// inferred: translation matrix by value (weak copy 0x800F80A8 of game/BattleTask.cpp)
-extern "C" inline atn::Matrix3x4 fn_800F80A8(const atn::Vector3* pos) {
-    atn::Matrix3x4 m;
-    PSMTXTrans(m.m, pos->x, pos->y, pos->z);
-    return m;
-}
+#include "game/TransMtx_unk.h"
 extern "C" inline GameConfig_unk* fn_800F52F8() {
     return lbl_8087F0A8;
 }

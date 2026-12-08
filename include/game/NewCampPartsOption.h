@@ -1,6 +1,10 @@
 #ifndef GAME_NEWCAMPPARTSOPTION_H
 #define GAME_NEWCAMPPARTSOPTION_H
 
+namespace atn {
+class MindowsFolder;
+}
+
 #include "game/NewCampPartsBase.h"
 #include "atn/LH_Binary.h"
 #include "atn/FixedArray.h"
@@ -117,7 +121,7 @@ public:
     virtual void vf2C();                                         // 0x80524E80
     virtual void vf30();                                         // 0x80524E58
     virtual void vf3C(int show);                                 // 0x80524BFC
-    virtual void vf40(void* group);                              // 0x80526134
+    virtual void vf40(atn::MindowsFolder* group);                              // 0x80526134
     virtual void vf48();                                         // 0x80526248
     virtual int vf4C();                                          // 0x80522874
     void fn_80522938();             // inferred: reads the controller texts

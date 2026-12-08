@@ -1,6 +1,10 @@
 #ifndef GAME_CHARASTATUS_H
 #define GAME_CHARASTATUS_H
 
+namespace atn {
+class MindowsFolder;
+}
+
 #include "math/Vec.h"
 #include "game/CharaSub_unk.h"
 #include "db/ArmsCond_unk.h"
@@ -104,7 +108,7 @@ public:
     void fn_8012ABF4(const atn::Vector3& pos, float speed); // inferred: eyes, type 2
     void fn_8012AC18(float* target, const atn::Vector3& pos, float speed); // inferred: eyes, type 1
     void fn_8012AC40(float speed);           // inferred: eyes, type 0
-    void fn_8012AD20(void* menu);            // inferred: debug menu
+    void fn_8012AD20(atn::MindowsFolder* menu);            // inferred: debug menu
 
     CharaTask* mChara; // 0x00
     int mType;              // 0x04: "type"

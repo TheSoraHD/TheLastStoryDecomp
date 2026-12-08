@@ -1,6 +1,10 @@
 #ifndef GMK_LEMON_H
 #define GMK_LEMON_H
 
+namespace atn {
+class MindowsFolder;
+}
+
 #include "game/GimmickCommon.h"
 #include "atn/Sphere.h"
 #include "atn/ColliBase.h"
@@ -25,7 +29,7 @@ public:
     virtual void Start();
     virtual int vf40(GimmickMsg_unk* msg);
     virtual int vf60();
-    virtual void vf6C(void* menu);
+    virtual void vf6C(atn::MindowsFolder* menu);
     void fn_80415F6C(); // inferred: moves while flying
     int fn_80416268(atn::ColliResult_unk* out, const atn::Vector3* pos, const atn::Vector3* vel, float radius);
 

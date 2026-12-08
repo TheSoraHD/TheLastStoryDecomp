@@ -199,13 +199,12 @@ inline atn::Matrix3x4 TransMtx_unk(float x, float y, float z) {
     return m;
 }
 
-extern "C" void fn_80087994(void* group, const char* name, int* value, void* func, void* arg);
 
 // inferred: debug menu of the enemy; removed by the linker, only its strings are left in the pool (after
 // "waist"), as Em201ZanGurg::fn_DebugMenu_unk. The member is a guess.
 void Em403WarLion::fn_DebugMenu_unk() {
-    void* group = m1608.Load("em403_war_lion");
-    fn_80087994(group, "DebugDisp", &m160C, 0, 0);
+    atn::MindowsFolder* group = m1608.Load("em403_war_lion");
+    group->fn_80087994("DebugDisp", &m160C, 0, 0);
 }
 
 // inferred: over the inline budget: the helpers are called out of line (weak copies emitted after it)

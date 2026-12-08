@@ -1,14 +1,18 @@
 #ifndef ATN_VIDEOTHP_H
 #define ATN_VIDEOTHP_H
 
+namespace atn {
+class MindowsFolder;
+}
+
 #include "atn/IRender.h"
 
 // inferred: owning handle to a debug menu group (like game/ResHandle.h, without constructor); its members are
 // defined in atn/VideoTHP.cpp (inline bodies here would renumber the @N labels of the files that include this)
 struct DebugGroup_unk {
     ~DebugGroup_unk();
-    void* Create(const char*);
-    void* mGroup;
+    atn::MindowsFolder* Create(const char*);
+    atn::MindowsFolder* mGroup;
 };
 
 namespace atn {

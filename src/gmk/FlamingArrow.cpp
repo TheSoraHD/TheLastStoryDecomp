@@ -35,19 +35,15 @@ extern "C" void fn_80276AE4(atn::EffectManager* mgr, atn::EfpFile* efp, void* mo
                             const atn::Vector3* rot, int arg5, int arg6, int arg7, float scale);
 // inferred: sounds
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-extern "C" void fn_800CB688(atn::SoundRef* sound, int arg, float pitch); // inferred: sets the pitch
 // inferred: random pitch (weak copy 0x80417E88)
 inline float atn::SoundManager::fn_80417E88() {
     return 1.0f + (mRandomPitch * (rand() % 1001 / 1000.0f) - 0.5f * mRandomPitch);
 }
 atn::SoundManager* GetSoundMgr_unk(); // inferred: sound manager (Event/Path.cpp)
-// inferred: model matrix helpers (class unknown, 0x30 bytes)
-struct ArrowMtx_unk {
-    float m[3][4];
-};
-extern "C" void fn_800F80A8(ArrowMtx_unk* mtx, const atn::Vector3* pos);
-extern "C" void fn_800F80B8(ArrowMtx_unk* mtx, const atn::Vector3* rot);
-extern "C" void fn_80316E38(atn::Model* model, ArrowMtx_unk* mtx);
+// inferred: model matrix helpers (translation by value: game/TransMtx_unk.h, not inlined here)
+extern "C" atn::Matrix3x4 fn_800F80A8(const atn::Vector3* pos);
+extern "C" void fn_800F80B8(MtxPtr mtx, const atn::Vector3* rot);
+extern "C" void fn_80316E38(atn::Model* model, MtxPtr mtx);
 
 // inferred: atn::Model accessors of the color at 0x40 (weak copies; names keep the addresses)
 inline atn::Color* fn_80417F14(atn::Model* model) {
@@ -260,16 +256,15 @@ void FlamingArrow::vf10() {
                 fn_80276AE4(fn_800F7FA0(), &mEfpHit[kind], 0, &pos, &rot, -1, -1, 1, 1.0f);
                 atn::SoundRef sound = fn_800C344C(sHitSounds[rand() % 3], &mArrows[i].mPos, 0, -1, 1.0f);
                 if (GetSoundMgr_unk() != 0) {
-                    fn_800CB688(&sound, 0, GetSoundMgr_unk()->fn_80417E88());
+                    sound.fn_800CB688(0, GetSoundMgr_unk()->fn_80417E88());
                 }
             } else {
                 mArrows[i].mPos = to;
             }
             atn::Vector3 dir = mArrows[i].mVel.ToRotation_unk();
-            ArrowMtx_unk mtx;
-            fn_800F80A8(&mtx, &mArrows[i].mPos);
-            fn_800F80B8(&mtx, &dir);
-            fn_80316E38(&mArrows[i].mModel, &mtx);
+            atn::Matrix3x4 mtx = fn_800F80A8(&mArrows[i].mPos);
+            fn_800F80B8(mtx.m, &dir);
+            fn_80316E38(&mArrows[i].mModel, mtx.m);
             mArrows[i].mModel.CalcMatrixStack(atn::ModelNodeCallback_unk(0));
         } else if (mArrows[i].mState == 2) {
             mArrows[i].mModel.fn_80097E80(1);
@@ -344,10 +339,9 @@ void FlamingArrow::vf10() {
     arrow->mModel.SetMotionSpeed(0, 0.0f);
     arrow->mModel.fn_80097E80(1);
     atn::Vector3 angle = arrow->mVel.ToRotation_unk();
-    ArrowMtx_unk mtx;
-    fn_800F80A8(&mtx, &arrow->mPos);
-    fn_800F80B8(&mtx, &angle);
-    fn_80316E38(&arrow->mModel, &mtx);
+    atn::Matrix3x4 mtx = fn_800F80A8(&arrow->mPos);
+    fn_800F80B8(mtx.m, &angle);
+    fn_80316E38(&arrow->mModel, mtx.m);
     arrow->mModel.CalcMatrixStack(atn::ModelNodeCallback_unk(0));
     fn_80417F1C(&arrow->mModel, &atn::Color(1.0f, 1.0f, 1.0f, 1.0f));
     fn_800F7FA8(fn_800F7FA0(), arrow, 0);

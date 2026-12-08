@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "atn/SoundRef.h"
 #include "atn/ColliManager_unk.h"
 #include "atn/Camera_unk.h"
 #include "MP/Manager2.h"
@@ -30,8 +31,6 @@ extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group);
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int arg); // inferred: stops the sound
-extern "C" void fn_800CB6E4(atn::SoundRef* sound, const atn::Vector3* pos); // inferred: moves the sound
 // inferred: collision world (lbl_8087EE98)
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
@@ -182,7 +181,7 @@ void Brazier::vf10() {
             fn_803ED5D0(vf38());
         }
         if (mSound.mPtr != 0) {
-            fn_800CB6E4(&mSound, &m6C);
+            mSound.fn_800CB6E4(&m6C);
         }
         if (m54 == 3) {
             float frame = mModel.mTracks[0].m08;
@@ -348,7 +347,7 @@ int Brazier::vf40(GimmickMsg_unk* msg) {
         lbl_8087F3C0->fn_80239DAC(this, 1, 1);
         fn_80232B7C(this, 1);
         PlayEfp_unk(lbl_8087F3C0, &mEfpCrush, &mModelCrush);
-        fn_800CB5C8(&mSound, 0, 0);
+        mSound.fn_800CB5C8(0, 0);
         fn_800C344C(sSe[1], &m6C, 0, -1, 1.0f);
         BattleTask* mgr;
         CharaTask* player = 0;

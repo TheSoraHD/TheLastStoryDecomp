@@ -4,6 +4,7 @@
 // GimmickStateCommand.
 
 #include "atn/RenderSetting_unk.h"
+#include "atn/SoundRef.h"
 #include "atn/EffectManager.h"
 #include "game/GimmickCommon.h"
 #include "game/GameTask.h"
@@ -40,10 +41,6 @@ extern "C" void fn_80232B7C(const void* owner, int group); // inferred: sets the
 extern "C" int fn_805A38F0(const char* name, int a, int b); // inferred: the sound is ready
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
-extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int arg); // inferred: stops the sound
-extern "C" void fn_800CB518(atn::SoundRef* sound, int frames);           // inferred: fades the sound in
-extern "C" void fn_800CB688(atn::SoundRef* sound, int arg, float pitch); // inferred: sets the pitch
-extern "C" void fn_800CB6B0(atn::SoundRef* sound, int arg, float distance); // inferred: sets the distance
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;
 extern "C" float PSVECMag(const atn::Vector3* v);
@@ -55,13 +52,6 @@ class BattleTask;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet data by id
 // inferred: debug menu
-extern "C" void* fn_8008937C(void* menu, const char* name);
-extern "C" void fn_800874C8(void* group, const char* name, int* value, int arg3, int max, int step, void* func,
-                            void* arg);
-extern "C" void fn_80087E9C(void* group, const char* name, atn::Vector3* value, float min, float max, float step,
-                            void* func, void* arg);
-extern "C" void fn_8008771C(void* group, const char* name, float* value, float min, float max, float step, void* func,
-                            void* arg);
 
 // inferred: iterator over a std::vector (weak copies 0x803EFDB4, 0x803F05F0-0x803F0688; name invented)
 template <class T>
@@ -370,14 +360,14 @@ void GimmickCommonB0_unk::fn_803F10AC(int arg) {
             lbl_8087F3C0->fn_80239DAC(this, mMotion, 0);
         }
         for (unsigned int i = 0; i < (unsigned int)mSounds.mSize; i++) {
-            fn_800CB5C8(&mSounds[i], 0, 0);
+            mSounds[i].fn_800CB5C8(0, 0);
         }
     } else {
         if ((mEff.mSize != 0 || mEfp.mSize != 0) && lbl_8087F3C0 != 0) {
             lbl_8087F3C0->fn_80239DAC(this, mMotion, 1);
         }
         for (unsigned int i = 0; i < (unsigned int)mSounds.mSize; i++) {
-            fn_800CB5C8(&mSounds[i], 15, 0);
+            mSounds[i].fn_800CB5C8(15, 0);
         }
     }
     for (unsigned int i = 0; i < (unsigned int)mCmds.mSize; i++) {
@@ -387,17 +377,17 @@ void GimmickCommonB0_unk::fn_803F10AC(int arg) {
 }
 
 // inferred: debug menu of the commands
-void GimmickCommonB0_unk::fn_803F11F8(void* menu) {
-    void* group = fn_8008937C(menu, "Motcmd");
+void GimmickCommonB0_unk::fn_803F11F8(atn::MindowsFolder* menu) {
+    atn::MindowsFolder* group = menu->fn_8008937C("Motcmd");
     for (unsigned int i = 0; i < (unsigned int)mCmds.mSize; i++) {
         GimmickMotionCmd_unk* cmd = &mCmds[i];
         char name[0x100];
         // inferred: the pool has a second zero after "%s %s" (offset 0x44), as if the literal ended in \0
         sprintf(name, "%s %s\0", fn_8021823C(cmd->mMotion), sCommandNames[cmd->mType]);
-        void* sub = fn_8008937C(group, name);
-        fn_800874C8(sub, "Frame", &cmd->mFrame, 0, 9999, 1, 0, 0);
-        fn_80087E9C(sub, "Offset", &cmd->mOffset, -9999.0f, 9999.0f, 1.0f, 0, 0);
-        fn_8008771C(sub, "Scale", &cmd->mScale, 0.0f, 9999.0f, 0.5f, 0, 0);
+        atn::MindowsFolder* sub = group->fn_8008937C(name);
+        sub->fn_800874C8("Frame", &cmd->mFrame, 0, 9999, 1, 0, 0);
+        sub->fn_80087E9C("Offset", &cmd->mOffset, -9999.0f, 9999.0f, 1.0f, 0, 0);
+        sub->fn_8008771C("Scale", &cmd->mScale, 0.0f, 9999.0f, 0.5f, 0, 0);
     }
 }
 
@@ -468,7 +458,7 @@ void GimmickStateCommand::vf10() {
                 if (sound.mPtr == 0) {
                     for (Entry_unk* o = &mEntries.mData[0]; o != &mEntries.mData[mEntries.mSize]; o++) {
                         if ((o->mTable->mFlags & 2) == 2) {
-                            fn_800CB5C8(&o->mSound, 15, 0);
+                            o->mSound.fn_800CB5C8(15, 0);
                         }
                     }
                     lbl_8087EFE8->m34D0 = 7;
@@ -488,20 +478,20 @@ void GimmickStateCommand::vf10() {
                         }
                         sound = fn_800C344C(table->mName.mStr, &pos, 0, -1, table->mVolume);
                         if (table->m48 != 0) {
-                            fn_800CB6B0(&sound, 1, (unsigned int)table->m48);
+                            sound.fn_800CB6B0(1, (unsigned int)table->m48);
                         }
                     } else {
                         sound = fn_800C31F4(table->mName.mStr, 0, -1, table->mVolume);
                     }
                 }
                 if ((table->mFlags & 4) == 4) {
-                    fn_800CB518(&sound, 30);
+                    sound.fn_800CB518(30);
                 }
                 if ((table->mFlags & 8) == 8) {
-                    fn_800CB688(&sound, 0xF0, 2.0f);
+                    sound.fn_800CB688(0xF0, 2.0f);
                 }
                 if ((table->mFlags & 0x10) == 0x10) {
-                    fn_800CB688(&sound, 0xF0, 0.5f);
+                    sound.fn_800CB688(0xF0, 0.5f);
                 }
                 lbl_8087EFE8->m34D0 = 0;
             }
@@ -526,14 +516,14 @@ inline void Erase_unk(atn::FixedArray_unk<T, N>& a, int i) {
 void GimmickStateCommand::fn_803F1A38(int arg) {
     if (arg != 0) {
         for (Entry_unk* it = &mEntries.mData[0]; it != &mEntries.mData[mEntries.mSize]; it++) {
-            fn_800CB5C8(&it->mSound, 0, 0);
+            it->mSound.fn_800CB5C8(0, 0);
         }
         mEntries.mSize = 0;
     } else {
         Entry_unk* it = &mEntries.mData[0];
         while (it != &mEntries.mData[mEntries.mSize]) {
             if ((it->mTable->mFlags & 0x20) != 0x20 || it->mSound.mPtr == 0) {
-                fn_800CB5C8(&it->mSound, 15, 0);
+                it->mSound.fn_800CB5C8(15, 0);
                 Erase_unk(mEntries, it - &mEntries.mData[0]);
                 for (Entry_unk* p = it; p != &mEntries.mData[mEntries.mSize]; p++) {
                     if (p->mSound.mPtr != 0) {

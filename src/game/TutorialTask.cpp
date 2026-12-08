@@ -253,12 +253,7 @@ inline int SetConfig::fn_801231B8() {
 }
 extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 extern "C" void PSMTXConcat(const Mtx a, const Mtx b, Mtx ab);
-// inferred: translation matrix (weak copy 0x800F80A8 of game/BattleTask.cpp)
-extern "C" inline atn::Matrix3x4 fn_800F80A8(const atn::Vector3* pos) {
-    atn::Matrix3x4 m;
-    PSMTXTrans(m.m, pos->x, pos->y, pos->z);
-    return m;
-}
+#include "game/TransMtx_unk.h"
 // inferred: a * b (weak copy 0x8008CD50 of atn/Model.cpp)
 inline atn::Matrix3x4 MulMtx_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
     atn::Matrix3x4 m;

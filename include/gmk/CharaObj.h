@@ -1,6 +1,10 @@
 #ifndef GMK_CHARAOBJ_H
 #define GMK_CHARAOBJ_H
 
+namespace atn {
+class MindowsFolder;
+}
+
 #include "game/GimmickCommon.h"
 
 namespace gmk {
@@ -24,7 +28,7 @@ public:
     virtual void Start();
     virtual int vf40(GimmickMsg_unk* msg);
     virtual int vf60();
-    virtual void vf6C(void* menu);
+    virtual void vf6C(atn::MindowsFolder* menu);
     virtual void vf70(int state);
 
     GmkChara* mChara; // 0xF4

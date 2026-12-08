@@ -1,6 +1,10 @@
 #ifndef GAME_NEWCAMPPARTSSTATUS_H
 #define GAME_NEWCAMPPARTSSTATUS_H
 
+namespace atn {
+class MindowsFolder;
+}
+
 #include "game/NewCampPartsBase.h"
 #include "game/GameUI.h"
 #include "atn/FixedArray.h"
@@ -57,7 +61,7 @@ public:
     virtual void vf2C();                                         // 0x805277C0
     virtual void vf30();                                         // 0x8052791C
     virtual void vf3C(int show);                                 // 0x80528DF8
-    virtual void vf40(void* group);                              // 0x80528ED4
+    virtual void vf40(atn::MindowsFolder* group);                              // 0x80528ED4
     virtual void vf48();                                         // 0x80528FE8
     void fn_80527938(); // inferred: fills the pages
     void fn_80528310(atn::D2A_Task* base, CharaStatus* status, int skill, int* count, NewCampStatusSet_unk* set,

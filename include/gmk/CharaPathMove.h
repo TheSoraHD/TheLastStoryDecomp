@@ -1,6 +1,10 @@
 #ifndef GMK_CHARAPATHMOVE_H
 #define GMK_CHARAPATHMOVE_H
 
+namespace atn {
+class MindowsFolder;
+}
+
 #include "game/GimmickCommon.h"
 #include "gmk/GmkChara.h"
 #include "std/vector.h"
@@ -62,7 +66,7 @@ public:
     virtual void Start();
     virtual int vf40(GimmickMsg_unk* msg);
     virtual int vf60();
-    virtual void vf6C(void* menu);
+    virtual void vf6C(atn::MindowsFolder* menu);
     virtual void vf70(int state);
 
     inline void Step_unk();

@@ -65,7 +65,6 @@ class EffectManager;
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
-extern "C" void fn_80087994(void* group, const char* name, int* value, void* func, void* arg); // debug menu
 // inferred: effect `efp` on the model (shared with gmk/FlamingArrow, Em315Coffin and the Quark enemies)
 extern "C" void fn_80276AE4(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model, const atn::Vector3& pos,
                             const atn::Vector3& rot, int a5, int a6, int a7, float scale);
@@ -1543,5 +1542,5 @@ void Em202ForestSpider::fn_80279280() {
 }
 
 void Em202ForestSpider::fn_802797DC() {
-    fn_80087994(m1960.Load("em202_FSpider"), "DebugDisp", &m1964, 0, 0);
+    (m1960.Load("em202_FSpider"))->fn_80087994("DebugDisp", &m1964, 0, 0);
 }

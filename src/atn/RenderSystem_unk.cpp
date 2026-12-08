@@ -87,11 +87,6 @@ struct RenderEntryLess_unk {
 template <class T, class Compare>
 void Sort_unk(T* first, T* last, Compare comp);
 
-extern "C" void* fn_8008937C(void* menu, const char* name);
-extern "C" void fn_800874C8(void* group, const char* name, int* value, int min, int max, int step, void* func,
-                            void* arg);
-extern "C" void fn_8008771C(void* group, const char* name, float* value, float min, float max, float step, void* func,
-                            void* arg);
 
 void fn_800C5644();
 extern "C" void fn_8007A100();
@@ -281,27 +276,26 @@ atn::RenderManager::RenderManager()
     light.fn_800790D0(direction, LightColor_unk(1.0f, 1.0f, 1.0f, 1.0f));
     mScene->AddLight_unk(light);
 
-    void* menuGroup = fn_8008937C(lbl_8087EFA8->m04C, "Reflection");
+    atn::MindowsFolder* menuGroup = lbl_8087EFA8->m04C->fn_8008937C("Reflection");
     mScene->fn_800C2E30(menuGroup);
 
-    menuGroup = fn_8008937C(lbl_8087EFA8->m04C, "Fog");
-    fn_800874C8(menuGroup, "Fog Mode", &mScene->mFog.mMode, 0, 6, 1,
-                0, 0);
-    fn_8008771C(menuGroup, "Fog Start", &mScene->mFog.mStart, 0.0f, 10000.0f, 1.0f, 0, 0);
-    fn_8008771C(menuGroup, "Fog End", &mScene->mFog.mEnd, 0.0f, 10000.0f, 1.0f, 0, 0);
-    fn_8008771C(menuGroup, "Fog R", &mScene->mFog.mColor.r, 0.0f, 1.0f, 0.01f, 0, 0);
-    fn_8008771C(menuGroup, "Fog G", &mScene->mFog.mColor.g, 0.0f, 1.0f, 0.01f, 0, 0);
-    fn_8008771C(menuGroup, "Fog B", &mScene->mFog.mColor.b, 0.0f, 1.0f, 0.01f, 0, 0);
+    menuGroup = lbl_8087EFA8->m04C->fn_8008937C("Fog");
+    menuGroup->fn_800874C8("Fog Mode", &mScene->mFog.mMode, 0, 6, 1, 0, 0);
+    menuGroup->fn_8008771C("Fog Start", &mScene->mFog.mStart, 0.0f, 10000.0f, 1.0f, 0, 0);
+    menuGroup->fn_8008771C("Fog End", &mScene->mFog.mEnd, 0.0f, 10000.0f, 1.0f, 0, 0);
+    menuGroup->fn_8008771C("Fog R", &mScene->mFog.mColor.r, 0.0f, 1.0f, 0.01f, 0, 0);
+    menuGroup->fn_8008771C("Fog G", &mScene->mFog.mColor.g, 0.0f, 1.0f, 0.01f, 0, 0);
+    menuGroup->fn_8008771C("Fog B", &mScene->mFog.mColor.b, 0.0f, 1.0f, 0.01f, 0, 0);
 
-    menuGroup = fn_8008937C(lbl_8087EFA8->m04C, "KeyLight");
+    menuGroup = lbl_8087EFA8->m04C->fn_8008937C("KeyLight");
     mScene->GetLight(0)->fn_80079BC8(menuGroup);
-    menuGroup = fn_8008937C(lbl_8087EFA8->m04C, "Ambient");
-    fn_8008771C(menuGroup, "Ambient R", &mScene->mAmbient.r, 0.0f, 1.0f, 0.01f, 0, 0);
-    fn_8008771C(menuGroup, "Ambient G", &mScene->mAmbient.g, 0.0f, 1.0f, 0.01f, 0, 0);
-    fn_8008771C(menuGroup, "Ambient B", &mScene->mAmbient.b, 0.0f, 1.0f, 0.01f, 0, 0);
-    fn_8008771C(menuGroup, "LS R", &mScene->mLS.r, 0.0f, 1.0f, 0.01f, 0, 0);
-    fn_8008771C(menuGroup, "LS G", &mScene->mLS.g, 0.0f, 1.0f, 0.01f, 0, 0);
-    fn_8008771C(menuGroup, "LS B", &mScene->mLS.b, 0.0f, 1.0f, 0.01f, 0, 0);
+    menuGroup = lbl_8087EFA8->m04C->fn_8008937C("Ambient");
+    menuGroup->fn_8008771C("Ambient R", &mScene->mAmbient.r, 0.0f, 1.0f, 0.01f, 0, 0);
+    menuGroup->fn_8008771C("Ambient G", &mScene->mAmbient.g, 0.0f, 1.0f, 0.01f, 0, 0);
+    menuGroup->fn_8008771C("Ambient B", &mScene->mAmbient.b, 0.0f, 1.0f, 0.01f, 0, 0);
+    menuGroup->fn_8008771C("LS R", &mScene->mLS.r, 0.0f, 1.0f, 0.01f, 0, 0);
+    menuGroup->fn_8008771C("LS G", &mScene->mLS.g, 0.0f, 1.0f, 0.01f, 0, 0);
+    menuGroup->fn_8008771C("LS B", &mScene->mLS.b, 0.0f, 1.0f, 0.01f, 0, 0);
 
     // The layer pointer table occupies the first 20 words of RenderSystem.
     atn::IRenderLayer** layers = (atn::IRenderLayer**)self;
@@ -336,7 +330,7 @@ atn::RenderManager::RenderManager()
     layers[17] = new ((MemoryTag)6, "", "", 0) atn::LayerPostFx();
     layers[19] = new ((MemoryTag)6, "", "", 0) atn::Layer2D("Debug");
 
-    void* layerMenu = fn_8008937C(lbl_8087EFA8->m04C, "Layers");
+    atn::MindowsFolder* layerMenu = lbl_8087EFA8->m04C->fn_8008937C("Layers");
     for (int i = 0; i < 20; ++i) {
         if (layers[i] != 0) {
             layers[i]->vf0C(layerMenu);

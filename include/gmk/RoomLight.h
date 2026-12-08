@@ -1,6 +1,10 @@
 #ifndef GMK_ROOMLIGHT_H
 #define GMK_ROOMLIGHT_H
 
+namespace atn {
+class MindowsFolder;
+}
+
 #include "gmk/CharaLight.h"
 
 // inferred: light of gmk::RoomLight: CharaLightData_unk followed by the draw layer set by
@@ -33,7 +37,7 @@ public:
     virtual void vf20();
     virtual void Start();
     virtual int vf40(GimmickMsg_unk* msg);
-    virtual void vf6C(void* menu);
+    virtual void vf6C(atn::MindowsFolder* menu);
 
     float mFrames;              // 0xF4: "PARAM": inferred: frames of the size change
     int mFrame;                 // 0xF8

@@ -1,6 +1,10 @@
 #ifndef ATN_PBONE_H
 #define ATN_PBONE_H
 
+namespace atn {
+class MindowsFolder;
+}
+
 // Physics bones of the models (atn::PBoneBasic, atn::PBoneOutForce; code in atn/PBoneBasic.cpp),
 // created by atn::Model::fn_800973C0 from the "BONE" lines of the model CSV.
 #include "atn/Csv.h"
@@ -23,7 +27,7 @@ public:
     virtual void vf20(int enable) = 0;
     virtual int vf24() = 0;
     virtual void vf28(Vector3& force) = 0;
-    virtual void vf2C(void* menu) = 0;
+    virtual void vf2C(atn::MindowsFolder* menu) = 0;
     virtual const char* vf30() = 0;
     virtual void vf34() = 0;
 };
@@ -40,7 +44,7 @@ public:
     virtual void vf20(int enable) { m04 = enable; }
     virtual int vf24() { return m04; }
     virtual void vf28(Vector3& force);
-    virtual void vf2C(void* menu); // inferred: debug menu
+    virtual void vf2C(atn::MindowsFolder* menu); // inferred: debug menu
     virtual const char* vf30() { return mName.data(); }
     virtual void vf34(); // inferred: physics step
 

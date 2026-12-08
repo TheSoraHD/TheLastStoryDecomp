@@ -1,6 +1,10 @@
 #ifndef GMK_OPENBOARD_H
 #define GMK_OPENBOARD_H
 
+namespace atn {
+class MindowsFolder;
+}
+
 #include "atn/ColliBase.h"
 #include "atn/EfpHandle_unk.h"
 #include "atn/Model_unk.h"
@@ -40,7 +44,7 @@ public:
     virtual atn::Model* vf38();
     virtual int vf40(GimmickMsg_unk* msg);
     virtual int vf60();
-    virtual void vf6C(void* menu);
+    virtual void vf6C(atn::MindowsFolder* menu);
     virtual void vf70(int state);
 
     // inferred: interpolation of m56C over m560 frames at m564 per frame (names invented)

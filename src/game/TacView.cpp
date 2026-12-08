@@ -177,7 +177,7 @@ static inline void TacViewClose_unk(TacView* v) {
     v->mAim.mCursor.mState = 2;
     v->mAim.mCursor.m04 = 0;
     v->mAim.mCursor.mTarget = 0;
-    fn_800CB5C8(&v->m16C0, 15, 0);
+    v->m16C0.fn_800CB5C8(15, 0);
     v->mLayouts.m1C = 0;
     v->mLayouts.m20 = 0;
     for (int i = 0; i < 4; i++) {

@@ -1,6 +1,7 @@
 // MP/D2AMpMenuSetMessage.cpp (0x804C8778-0x804CD97C): message settings of the multiplayer lobby. Only the
 // first functions are reconstructed so far.
 #include "db/CharaIdTable_unk.h"
+#include "atn/SoundRef.h"
 #include "atn/D2A_Task.h"
 #include "atn/D2A_Data.h"
 #include "game/GameConfig_unk.h"
@@ -479,7 +480,7 @@ void D2AMpMenuSetMessage::fn_804C9EF8() {
         MpMessage_unk* msg = lbl_8087F610->Messages_unk().fn_804C54FC(ref->mCategory, ref->mIndex);
         if (msg != 0) {
             id = msg->mVoice;
-            fn_800CB5C8(&m174, 0, 0);
+            m174.fn_800CB5C8(0, 0);
             if (id != 0) {
                 m174 = fn_800C32E0(id, 0, -1, 1.0f);
             }

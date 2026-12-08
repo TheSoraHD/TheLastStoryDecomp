@@ -2,6 +2,7 @@
 // packed together in .rodata). SequenceRoot is declared first: vtables are emitted in reverse
 // declaration order.
 #include "db/MapIdTable_unk.h"
+#include "atn/SoundRef.h"
 #include "atn/D2A_Data.h"
 #include "atn/TextAnimation.h"
 #include "atn/AudioDevice.h"
@@ -102,8 +103,6 @@ extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 extern "C" Event::Manager* fn_8000DB1C();        // inferred: returns lbl_8087F540
 extern "C" void* fn_805381B8(void* action); // inferred: cut of the action (Event/Node.cpp)
 extern "C" void* fn_805381DC(void* action); // inferred: sequence of the action (Event/Node.cpp)
-extern "C" int fn_800CB6F8(atn::SoundRef* sound);                         // inferred: sound id
-extern "C" void fn_800CB640(atn::SoundRef* sound, int a, int b, int c);
 extern "C" int fn_805A38F0(const char* name, int a, int b); // inferred: the sound is ready
 extern "C" atn::Vector3 fn_80383728(Camera_unk* camera); // inferred: position looked at by the camera
 extern "C" atn::Vec2_unk fn_800F84D8(const atn::Vec2_unk& a, const atn::Vec2_unk& b, float t);
@@ -142,11 +141,6 @@ inline void SetLayoutValue_unk(atn::D2A_Layout_unk* layout, const char* name, fl
 }
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 // inferred: items of the debug menu (atn/MindowsCommon.h)
-extern "C" void fn_80087994(void* folder, const char* name, int* value, void* func, void* arg);
-extern "C" void fn_800874C8(void* folder, const char* name, int* value, int min, int max, int step, void* func,
-                            void* arg);
-extern "C" void fn_8008771C(void* folder, const char* name, float* value, float min, float max, float step,
-                            void* func, void* arg);
 
 namespace Event {
 
@@ -449,23 +443,23 @@ Manager::Manager(atn::Task* parent)
     SequenceRoot::Create_unk(this);
     PostSequence::Create_unk(this);
     fn_800D94F8(this);
-    void* folder = m1A5C.Load("Event");
-    fn_80087994(folder, "DebugCamera", &m1A40, 0, 0);
-    fn_80087994(folder, "DebugInfoDisplay", &m1A44, 0, 0);
-    fn_80087994(folder, "DrawViewEventSphere", &m1E90, 0, 0);
-    fn_80087994(folder, "SimulateWave", &m2384, 0, 0);
-    fn_80087994(folder, "FixEventDelay", &m2388, 0, 0);
-    fn_800874C8(folder, "MAStartOffset", &m1F60, 0, 9999, 1, 0, 0);
-    fn_800874C8(folder, "MAStartDelay", &m1F64, 0, 9999, 1, 0, 0);
-    fn_800874C8(folder, "Draw2DMode", &m238C, 0, 5, 1, 0, 0);
-    void* light = fn_8008937C(folder, "AutoLightFix");
-    fn_800874C8(light, "Type", &m240C, 0, 3, 1, 0, 0);
-    fn_8008771C(light, "Ratio", &m2410, 0.0f, 1.0f, 0.1f, 0, 0);
-    fn_8008771C(light, "KeyIntensity", &m2414, 0.0f, 1.0f, 0.1f, 0, 0);
-    fn_8008771C(light, "AmbientIntensity", &m2418, 0.0f, 1.0f, 0.1f, 0, 0);
-    fn_8008771C(folder, "AcceptAnimeScale", &m5C, 0.0f, 10.0f, 0.1f, 0, 0);
-    fn_8008771C(folder, "AcceptAnimeSpeed", &m60, 0.0f, 10.0f, 0.1f, 0, 0);
-    fn_8008771C(folder, "FastForwardSpeed", &m1A58, 1.0f, 100.0f, 0.1f, 0, 0);
+    atn::MindowsFolder* folder = m1A5C.Load("Event");
+    folder->fn_80087994("DebugCamera", &m1A40, 0, 0);
+    folder->fn_80087994("DebugInfoDisplay", &m1A44, 0, 0);
+    folder->fn_80087994("DrawViewEventSphere", &m1E90, 0, 0);
+    folder->fn_80087994("SimulateWave", &m2384, 0, 0);
+    folder->fn_80087994("FixEventDelay", &m2388, 0, 0);
+    folder->fn_800874C8("MAStartOffset", &m1F60, 0, 9999, 1, 0, 0);
+    folder->fn_800874C8("MAStartDelay", &m1F64, 0, 9999, 1, 0, 0);
+    folder->fn_800874C8("Draw2DMode", &m238C, 0, 5, 1, 0, 0);
+    atn::MindowsFolder* light = folder->fn_8008937C("AutoLightFix");
+    light->fn_800874C8("Type", &m240C, 0, 3, 1, 0, 0);
+    light->fn_8008771C("Ratio", &m2410, 0.0f, 1.0f, 0.1f, 0, 0);
+    light->fn_8008771C("KeyIntensity", &m2414, 0.0f, 1.0f, 0.1f, 0, 0);
+    light->fn_8008771C("AmbientIntensity", &m2418, 0.0f, 1.0f, 0.1f, 0, 0);
+    folder->fn_8008771C("AcceptAnimeScale", &m5C, 0.0f, 10.0f, 0.1f, 0, 0);
+    folder->fn_8008771C("AcceptAnimeSpeed", &m60, 0.0f, 10.0f, 0.1f, 0, 0);
+    folder->fn_8008771C("FastForwardSpeed", &m1A58, 1.0f, 100.0f, 0.1f, 0, 0);
     m1EB8.fn_800C1814("/data/texture/gm044_000a.texture");
     m1EB8.m04 = atn::Vector2_unk(0.0f, 0.0f);
     m1EB8.mSize = atn::Vector2_unk(0.0f, 0.0f);
@@ -2327,7 +2321,7 @@ void Manager::fn_8048871C(Sequence* seq, const char* name, int fade, int start) 
 }
 // inferred: id of the sound (a call kept before the other operand); name invented
 inline unsigned int GetSoundId_unk(atn::SoundRef* sound) {
-    unsigned int id = fn_800CB6F8(sound);
+    unsigned int id = sound->fn_800CB6F8();
     return id;
 }
 
@@ -2340,7 +2334,7 @@ void Manager::fn_80488A74(const char* name, int fade, float volume) {
     }
     m1F20.fn_8004B158(1.0f, 0);
     if (m1F64 > 0) {
-        fn_800CB640(&m1F20.mSound, 1, 4, 0);
+        m1F20.mSound.fn_800CB640(1, 4, 0);
         m1F68 = m1F64;
     }
     m1F5C = 0;
@@ -2371,13 +2365,13 @@ void Manager::fn_80488B5C(int fade) {
         fn_8048871C(m70, m1F38.c_str(), fade, m1F60 + MAX(start, 0));
         if (start >= 0) {
             m1F20.fn_8004B158(1.0f, fade);
-            fn_800CB640(&m1F20.mSound, 1, 4, 0);
+            m1F20.mSound.fn_800CB640(1, 4, 0);
         }
     }
 }
 // inferred: unmutes the stream of the music (fn_80488A74 mutes it while m1F64 frames pass)
 void Manager::fn_80488D6C() {
-    fn_800CB640(&m1F20.mSound, 0, 4, 0);
+    m1F20.mSound.fn_800CB640(0, 4, 0);
 }
 
 // inferred: stops the music of the event

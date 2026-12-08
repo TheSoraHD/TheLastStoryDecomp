@@ -1,6 +1,10 @@
 #ifndef GAME_EM204MULUE_H
 #define GAME_EM204MULUE_H
 
+namespace atn {
+class MindowsFolder;
+}
+
 #include "atn/EfpHandle_unk.h"
 #include "atn/LH_Binary.h"
 #include "atn/ResLoader_unk.h"
@@ -254,7 +258,7 @@ public:
     virtual void vf108();                                  // 0x802AF7D8
     virtual int vfB0(atn::Vector3* out);                   // 0x802B12C4
     virtual boost::function<void()> vfB4(CharaTask* chara); // 0x802B12CC
-    virtual void vf30(void* menu);                         // 0x802B1F2C
+    virtual void vf30(atn::MindowsFolder* menu);                         // 0x802B1F2C
     virtual float vf90();                                  // 0x802B21F4
 
     void fn_802AC8E8(const char* text, int length); // inferred: reads the data file
@@ -314,7 +318,7 @@ public:
     SpecialFlag_unk m1A8C;   // inferred: "TumbleNotifyFlag"
     float m1A94;      // inferred: "BodyPressOffset"
     ResHandle m1A98;  // inferred: debug menu group
-    void* m1A9C;      // inferred: debug menu group (copy)
+    atn::MindowsFolder* m1A9C;      // inferred: debug menu group (copy)
     int m1AA0;        // inferred: "DebugDisp"
     int m1AA4;        // inferred: "DebugLog"
     atn::Vector3 m1AA8; // inferred: last wall hit

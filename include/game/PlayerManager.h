@@ -1,6 +1,10 @@
 #ifndef GAME_PLAYERMANAGER_H
 #define GAME_PLAYERMANAGER_H
 
+namespace atn {
+class MindowsFolder;
+}
+
 #include "game/CharaManager.h"
 #include "game/PlayerTask.h"
 #include "game/ResHandle.h"
@@ -27,7 +31,7 @@ public:
 
     PlayerTask* m54;  // inferred: leader when the party was created
     ResHandle mMenu;  // 0x58: debug menu group
-    void* m5C;
+    atn::MindowsFolder* m5C;
 };
 
 #endif

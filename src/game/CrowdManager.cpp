@@ -13,11 +13,6 @@
 #include "atn/DrawHelper.h"
 #include "atn/RenderManager.h"
 
-extern "C" void fn_800874C8(void* group, const char* name, int* value, int arg3, int max, int step, void* func,
-                            void* arg);
-extern "C" void fn_8008771C(void* group, const char* name, float* value, float min, float max, float step, void* func,
-                            void* arg);
-extern "C" void fn_80087994(void* menu, const char* name, int* flag, void* func, void* arg);
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" void fn_800D2338(atn::Task* task);         // inferred: deletes a task
 inline float LengthSq_unk(const atn::Vector3& v) {
@@ -60,16 +55,16 @@ CrowdManager::CrowdManager(atn::Task* parent, CrowdDesc_unk* desc, int arg)
     for (unsigned int i = 0; i < mGroupCount.mSize; i++) {
         mGroupCount.mData[i] = 0;
     }
-    void* group = mMenu.Load("Crowd");
-    fn_80087994(group, "Debug", &mDebug, 0, 0);
-    fn_800874C8(group, "NpcSizeMax", &mNpcSizeMax, 0, 500, 1, 0, 0);
-    fn_800874C8(group, "SizeMax", &mSizeMax, 0, 200, 1, 0, 0);
-    fn_800874C8(group, "SizeMin", &mSizeMin, 0, 200, 1, 0, 0);
-    fn_800874C8(group, "Limit", &mLimit, 0, 200, 1, 0, 0);
-    fn_800874C8(group, "TpcSize", &mTpcSize, 0, 200, 1, 0, 0);
-    fn_8008771C(group, "Inner", &mInner, 1.0f, 10000.0f, 1.0f, 0, 0);
-    fn_8008771C(group, "Outer", &mOuter, 1.0f, 10000.0f, 1.0f, 0, 0);
-    fn_8008771C(group, "Kill", &mKill, 1.0f, 10000.0f, 1.0f, 0, 0);
+    atn::MindowsFolder* group = mMenu.Load("Crowd");
+    group->fn_80087994("Debug", &mDebug, 0, 0);
+    group->fn_800874C8("NpcSizeMax", &mNpcSizeMax, 0, 500, 1, 0, 0);
+    group->fn_800874C8("SizeMax", &mSizeMax, 0, 200, 1, 0, 0);
+    group->fn_800874C8("SizeMin", &mSizeMin, 0, 200, 1, 0, 0);
+    group->fn_800874C8("Limit", &mLimit, 0, 200, 1, 0, 0);
+    group->fn_800874C8("TpcSize", &mTpcSize, 0, 200, 1, 0, 0);
+    group->fn_8008771C("Inner", &mInner, 1.0f, 10000.0f, 1.0f, 0, 0);
+    group->fn_8008771C("Outer", &mOuter, 1.0f, 10000.0f, 1.0f, 0, 0);
+    group->fn_8008771C("Kill", &mKill, 1.0f, 10000.0f, 1.0f, 0, 0);
     CrowdSimulation::fn_801EB93C(this, desc);
 }
 

@@ -1,4 +1,5 @@
 #include "db/CharaIdTable_unk.h"
+#include "atn/SoundRef.h"
 #include "db/EquipParam_unk.h"
 #include "db/BulletParam_unk.h"
 #include "atn/LH_MotionSet.h"
@@ -5377,50 +5378,41 @@ void CharaTask::fn_80149A30() {
 }
 
 // inferred: debug menu helpers (signatures as in game/GimmickCommon.cpp)
-extern "C" void fn_800874C8(void* group, const char* name, int* value, int arg3, int max, int step, void* func,
-                            void* arg);
-extern "C" void fn_8008771C(void* group, const char* name, float* value, float min, float max, float step, void* func,
-                            void* arg);
-extern "C" void fn_80087E9C(void* group, const char* name, atn::Vector3* value, float min, float max, float step,
-                            void* func, void* arg);
-extern "C" void fn_80088724(void* group, const char* name, atn::Vector3* value, float min, float max, float step,
-                            void* func, void* arg);
-extern "C" void fn_80087AA0(void* group, const char* name, unsigned int* flags, int bit, void* func, void* arg); // inferred: bit toggle
 
 // NONMATCHING: pool offsets only - instructions identical; the @stringBase0 offsets of the menu
 // labels differ until the strings of the earlier functions (0x80136544-0x80149A30) exist.
 // inferred: debug menu of the character (the menu is created once, under `menu`)
-void CharaTask::vf30(void* menu) {
+void CharaTask::vf30(atn::MindowsFolder* menu) {
     if (menu == 0) {
         return;
     }
     char name[32];
     sprintf(lbl_807C7B28, "ch%04d_%02d", m50 / 100, m50 % 100);
     sprintf(name, "%s [%d]\0", lbl_807C7B28, m58);
-    void* group;
+    atn::MindowsFolder* group;
     if (m54.mRes == 0 && menu != 0 && lbl_8087EF10 != 0) {
-        group = m54.mRes = fn_8008937C(menu, name);
+        group = m54.mRes = menu->fn_8008937C(name);
     } else {
         group = 0;
     }
-    fn_80087E9C(group, "position", &mPos, -9999.0f, 9999.0f, 1.0f, 0, 0);
-    fn_80088724(group, "rotation", &mRot, -360.0f, 360.0f, 10.0f, 0, 0);
-    fn_80087E9C(group, "scale", &m540, -9999.0f, 9999.0f, 0.25f, 0, 0);
-    fn_8008771C(group, "moveSpeed", &m568, 0.0f, 9999.0f, 0.05f, 0, 0);
-    fn_800874C8(group, "ctrlMode", &m55C, 0, 10, 1, 0, 0);
-    fn_80087AA0(group, "invincible", &m54C, 4, 0, 0);
-    fn_800874C8(group, "attackedMax", &m1028, 0, 16, 1, 0, 0);
+    group->fn_80087E9C("position", &mPos, -9999.0f, 9999.0f, 1.0f, 0, 0);
+    group->fn_80088724("rotation", &mRot, -360.0f, 360.0f, 10.0f, 0, 0);
+    group->fn_80087E9C("scale", &m540, -9999.0f, 9999.0f, 0.25f, 0, 0);
+    group->fn_8008771C("moveSpeed", &m568, 0.0f, 9999.0f, 0.05f, 0, 0);
+    group->fn_800874C8("ctrlMode", &m55C, 0, 10, 1, 0, 0);
+    group->fn_80087AA0("invincible", &m54C, 4, 0, 0);
+    group->fn_800874C8("attackedMax", &m1028, 0, 16, 1, 0, 0);
     if (mType == 0 || mType == 3) {
         mLook.fn_8012AD20(group);
     }
     if (mType == 2) {
-        void* pick = fn_8008937C(group, "Pick");
-        fn_8008771C(pick, "DetectRadius", &mC58.m11C.m14, 0.0f, 9999.0f, 1.0f, 0, 0);
-        fn_8008771C(pick, "WarnRadius", &mC58.m11C.m18, 0.0f, 9999.0f, 1.0f, 0, 0);
-        fn_800874C8(pick, "WarpPointId", &mC58.m11C.m08, 0, 9999999, 1, 0, 0);
-        fn_800874C8(pick, "SafeAreaId", &mC58.m11C.m0C, 0, 9999999, 1, 0, 0);
-        fn_8008771C(pick, "SightRadius", &mC58.m11C.m1C, 0.0f, 9999.0f, 1.0f, 0, 0);
-        fn_800874C8(pick, "UnsafeAreaId", &mC58.m11C.m10, 0, 9999999, 1, 0, 0);
+        atn::MindowsFolder* pick = group->fn_8008937C("Pick");
+        pick->fn_8008771C("DetectRadius", &mC58.m11C.m14, 0.0f, 9999.0f, 1.0f, 0, 0);
+        pick->fn_8008771C("WarnRadius", &mC58.m11C.m18, 0.0f, 9999.0f, 1.0f, 0, 0);
+        pick->fn_800874C8("WarpPointId", &mC58.m11C.m08, 0, 9999999, 1, 0, 0);
+        pick->fn_800874C8("SafeAreaId", &mC58.m11C.m0C, 0, 9999999, 1, 0, 0);
+        pick->fn_8008771C("SightRadius", &mC58.m11C.m1C, 0.0f, 9999.0f, 1.0f, 0, 0);
+        pick->fn_800874C8("UnsafeAreaId", &mC58.m11C.m10, 0, 9999999, 1, 0, 0);
     }
 }
 
@@ -10877,7 +10869,6 @@ int CharaTask::fn_801789D8(int id, unsigned int flags) {
     return FindHit_unk(id, flags) != 0;
 }
 
-extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int arg);
 
 // inferred: ends the effects of the recorded hits and clears them
 void CharaTask::fn_80178A6C() {
@@ -10917,10 +10908,9 @@ void CharaTask::fn_80178A6C() {
     m1374 = 0;
     m12D0.mSize = 0;
     m1410 = 0.0f;
-    fn_800CB5C8(&m1414, 0, 0);
+    m1414.fn_800CB5C8(0, 0);
 }
 
-extern "C" void fn_800CB5B4(atn::SoundRef* sound, float, int frames); // inferred: fades the volume (atn/SoundManager.cpp)
 
 // NONMATCHING: ~86% (100/717 lines) - register allocation of the summary loop (it/timer/end), of the
 // inlined arena test (the original materializes the IsArenaMode_unk bool) and of the side tests;
@@ -11071,14 +11061,14 @@ void CharaTask::fn_80178BFC() {
             if (m1414.mPtr == 0) {
                 m1414 = fn_800C31F4(sSoundNames_unk[6], 0, -1, 1.0f);
             } else {
-                fn_800CB5B4(&m1414, m1410, 10);
+                m1414.fn_800CB5B4(m1410, 10);
             }
         } else {
             m1410 = MIN(MAX(m1410 - 1.0f / 30.0f, 0.0f), 1.0f);
             if (m1410 > 0.0f) {
-                fn_800CB5B4(&m1414, m1410, 10);
+                m1414.fn_800CB5B4(m1410, 10);
             } else if (m1414.mPtr != 0) {
-                fn_800CB5C8(&m1414, 0, 0);
+                m1414.fn_800CB5C8(0, 0);
             }
         }
     }

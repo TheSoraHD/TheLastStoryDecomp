@@ -20,12 +20,6 @@ extern "C" int fn_800DC12C(const char* s);           // inferred: string to int
 extern "C" float fn_800DC288(const char* s);         // inferred: string to float
 
 // inferred: debug menu entries and debug drawing
-extern "C" void* fn_8008937C(void* parent, const char* name);
-extern "C" void fn_80087994(void* group, const char* name, int* flag, void* func, void* arg);
-extern "C" void fn_80087858(void* group, const char* name, float* value, float min, float max, float step, void* func,
-                            void* arg); // inferred: angle
-extern "C" void fn_8008771C(void* group, const char* name, float* value, float min, float max, float step, void* func,
-                            void* arg);
 
 // inferred: what the bones read of their atn::Model (accessors: the original loads the pose arguments right to
 // left; names invented)
@@ -288,17 +282,17 @@ void PBoneBasic::vf18() {
     lbl_8087EEB0->fn_800638B0(0.0f, 1.0f, root->GetTrans_unk(), root->GetTrans_unk() + axis * 3.0f, 0xFF0000FF);
 }
 
-void PBoneBasic::vf2C(void* menu) {
-    void* group = fn_8008937C(menu, mName.data());
-    fn_80087994(group, "Enable", &m04, 0, 0);
-    fn_80087994(group, "DebugDisp", &m68, 0, 0);
-    void* y = fn_8008937C(group, "Y LIMIT");
-    fn_80087858(y, "MIN", &m48, -180.0f, 180.0f, 2.0f, 0, 0);
-    fn_80087858(y, "MAX", &m54, -180.0f, 180.0f, 2.0f, 0, 0);
-    void* z = fn_8008937C(group, "Z LIMIT");
-    fn_80087858(z, "MIN", &m4C, -180.0f, 180.0f, 2.0f, 0, 0);
-    fn_80087858(z, "MAX", &m58, -180.0f, 180.0f, 2.0f, 0, 0);
-    fn_8008771C(group, "WAIT", &m60, -10.0f, 10.0f, 0.01f, 0, 0);
+void PBoneBasic::vf2C(atn::MindowsFolder* menu) {
+    atn::MindowsFolder* group = menu->fn_8008937C(mName.data());
+    group->fn_80087994("Enable", &m04, 0, 0);
+    group->fn_80087994("DebugDisp", &m68, 0, 0);
+    atn::MindowsFolder* y = group->fn_8008937C("Y LIMIT");
+    y->fn_80087858("MIN", &m48, -180.0f, 180.0f, 2.0f, 0, 0);
+    y->fn_80087858("MAX", &m54, -180.0f, 180.0f, 2.0f, 0, 0);
+    atn::MindowsFolder* z = group->fn_8008937C("Z LIMIT");
+    z->fn_80087858("MIN", &m4C, -180.0f, 180.0f, 2.0f, 0, 0);
+    z->fn_80087858("MAX", &m58, -180.0f, 180.0f, 2.0f, 0, 0);
+    group->fn_8008771C("WAIT", &m60, -10.0f, 10.0f, 0.01f, 0, 0);
 }
 
 PBoneOutForce::PBoneOutForce() {}

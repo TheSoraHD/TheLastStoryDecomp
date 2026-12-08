@@ -50,27 +50,13 @@ extern "C" void* memset(void* dst, int c, unsigned long n);
 extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
-extern "C" void fn_80087994(void* group, const char* name, int* value, void* func, void* arg);
-extern "C" void fn_800874C8(void* group, const char* name, int* value, int arg3, int max, int step, void* func,
-                            void* arg);
-extern "C" void fn_8008771C(void* group, const char* name, float* value, float min, float max, float step, void* func,
-                            void* arg);
 extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
 // inferred: std::string concatenation (weak copy 0x8006AFF8)
 extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
 // inferred: field (lbl_8087F430): camera taken by the boss (m8A0/m4D8/m97C, as in game/EnemyTrista.cpp)
 class GameScene;
-// inferred: starts a camera mode with its parameters (GameCamera::m46C; formerly the view QuarkFieldCamera_unk
-// at GameTask + 0x4D8)
-inline void SetCameraMode_unk(GameCameraModeParam_unk& camera, int mode, const GameCameraParam_unk& param) {
-    if (camera.mMode != mode) {
-        camera.mMode = mode;
-        camera.mParam = param;
-        camera.mStep = 0.05f;
-        camera.mWeight = 1.0f;
-    }
-}
+#include "game/GameCameraSetMode_unk.h"
 extern "C" GameTask* lbl_8087F430;
 extern "C" GameTask* fn_80121F00(); // inferred: field accessor
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: 2D sound
@@ -1327,7 +1313,7 @@ void EnemyQuarkStand::fn_8034B8CC() {
                 param.m04 = 0.9599311f;
                 param.m08 = 0.2617994f;
                 param.m10 = 10.0f;
-                SetCameraMode_unk(field->mCamera.m46C, 4, param);
+                field->mCamera.m46C.SetMode_unk(4, param);
                 atn::Vector3 pos = GetTransOf_unk(mMotion.GetNodeMtx_unk("rightarm"));
                 field->mCamera.fn_8026610C(pos, 0.0f, 0);
                 m180B = 1;
@@ -1771,7 +1757,7 @@ void EnemyQuarkStand::fn_8034ECE8() {
             param.m04 = 0.7853982f;
             param.m08 = 0.08726646f;
             param.m10 = 8.0f;
-            SetCameraMode_unk(field->mCamera.m46C, 4, param);
+            field->mCamera.m46C.SetMode_unk(4, param);
             atn::Vector3 pos = GetTransOf_unk(mMotion.GetNodeMtx_unk("spine1"));
             field->mCamera.fn_8026610C(pos, 0.0f, 0);
             m180B = 1;
@@ -2381,19 +2367,19 @@ boost::function<void()> EnemyQuarkStand::vfB4(CharaTask* chara) {
 
 // inferred: debug menu "Quark"
 void EnemyQuarkStand::fn_80353370() {
-    void* group = m1CC0.Load("Quark");
-    fn_80087994(group, "DebugDisp", &m1CC4, 0, 0);
-    fn_800874C8(group, "AttackWaitTime", &m1CD0, 1, 999999, 1, 0, 0);
-    fn_800874C8(group, "GatheringBurstCount", &m1818, 1, 999999, 1, 0, 0);
-    fn_800874C8(group, "DownCount", &m17FC, 1, 999999, 1, 0, 0);
-    fn_800874C8(group, "StundUpDamageCount", &m1800, 1, 999999, 1, 0, 0);
-    fn_800874C8(group, "AttakedInStick", &m1CD4, 1, 999, 1, 0, 0);
-    fn_8008771C(group, "ShortRange", &m1CE0, 0.0f, 9999.0f, 0.01f, 0, 0);
-    fn_8008771C(group, "MiddleRange", &m1CE4, 0.0f, 9999.0f, 0.01f, 0, 0);
-    fn_8008771C(group, "LongRange", &m1CE8, 0.0f, 9999.0f, 0.01f, 0, 0);
-    fn_8008771C(group, "SwordDirectionLine", &m1CD8, 0.0f, 1000.0f, 0.01f, 0, 0);
-    fn_800874C8(group, "SwordThrowTime", &m1CDC, 0, 999999, 1, 0, 0);
-    fn_8008771C(group, "ShockExpandSonicWave", &m1CC8, 0.0f, 100.0f, 0.01f, 0, 0);
+    atn::MindowsFolder* group = m1CC0.Load("Quark");
+    group->fn_80087994("DebugDisp", &m1CC4, 0, 0);
+    group->fn_800874C8("AttackWaitTime", &m1CD0, 1, 999999, 1, 0, 0);
+    group->fn_800874C8("GatheringBurstCount", &m1818, 1, 999999, 1, 0, 0);
+    group->fn_800874C8("DownCount", &m17FC, 1, 999999, 1, 0, 0);
+    group->fn_800874C8("StundUpDamageCount", &m1800, 1, 999999, 1, 0, 0);
+    group->fn_800874C8("AttakedInStick", &m1CD4, 1, 999, 1, 0, 0);
+    group->fn_8008771C("ShortRange", &m1CE0, 0.0f, 9999.0f, 0.01f, 0, 0);
+    group->fn_8008771C("MiddleRange", &m1CE4, 0.0f, 9999.0f, 0.01f, 0, 0);
+    group->fn_8008771C("LongRange", &m1CE8, 0.0f, 9999.0f, 0.01f, 0, 0);
+    group->fn_8008771C("SwordDirectionLine", &m1CD8, 0.0f, 1000.0f, 0.01f, 0, 0);
+    group->fn_800874C8("SwordThrowTime", &m1CDC, 0, 999999, 1, 0, 0);
+    group->fn_8008771C("ShockExpandSonicWave", &m1CC8, 0.0f, 100.0f, 0.01f, 0, 0);
 }
 
 // inferred: picks the character stuck by the sword: the target when it can be stuck (control 0x17), else the

@@ -6,11 +6,6 @@ extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" double sin(double x);
 extern "C" float fn_800DC288(const char* str);  // inferred: string to float
 extern "C" int fn_800DC12C(const char* str);    // inferred: string to int
-extern "C" void* fn_8008937C(void* menu, const char* name); // inferred: child by name
-extern "C" void fn_8008771C(void* menu, const char* name, float* value, float min, float max, float step, void* func,
-                            void* arg); // inferred: debug float slider
-extern "C" void fn_80087858(void* menu, const char* name, float* value, float min, float max, float step, void* func,
-                            void* arg); // inferred: debug angle slider
 extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 
 MapPartsOcean* MapPartsOcean::fn_8049C8DC(atn::Task* parent, int type, atn::CsvTab* csv) {
@@ -43,14 +38,14 @@ MapPartsOcean::MapPartsOcean(atn::Task* parent, int type, atn::CsvTab* csv) : Ma
     } while (field != 0 && strcmp("", field) != 0);
 }
 
-void MapPartsOcean::vf1C(void* menu) {
+void MapPartsOcean::vf1C(atn::MindowsFolder* menu) {
     for (int i = 0; i < 2; i++) {
         char name[0x100];
         sprintf(name, "Wave %d\n", i);
-        void* group = fn_8008937C(menu, name);
-        fn_8008771C(group, "Amplitude", &mWave[i].mAmplitude, -10000.0f, 10000.0f, 0.01f, 0, 0);
-        fn_8008771C(group, "Period", &mWave[i].mPeriod, -10000.0f, 10000.0f, 0.01f, 0, 0);
-        fn_80087858(group, "Phase", &mWave[i].mPhase, -10000.0f, 10000.0f, 0.01f, 0, 0);
+        atn::MindowsFolder* group = menu->fn_8008937C(name);
+        group->fn_8008771C("Amplitude", &mWave[i].mAmplitude, -10000.0f, 10000.0f, 0.01f, 0, 0);
+        group->fn_8008771C("Period", &mWave[i].mPeriod, -10000.0f, 10000.0f, 0.01f, 0, 0);
+        group->fn_80087858("Phase", &mWave[i].mPhase, -10000.0f, 10000.0f, 0.01f, 0, 0);
     }
 }
 

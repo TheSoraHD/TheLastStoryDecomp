@@ -1,6 +1,10 @@
 #ifndef GMK_LEAF_H
 #define GMK_LEAF_H
 
+namespace atn {
+class MindowsFolder;
+}
+
 #include "atn/Array_unk.h"
 #include "game/GimmickCommon.h"
 #include "gmk/Lemon.h"
@@ -38,7 +42,7 @@ public:
     virtual void vf14();
     virtual void vf20();
     virtual float vf58();
-    virtual void vf6C(void* menu);
+    virtual void vf6C(atn::MindowsFolder* menu);
     void fn_80400D08();                  // inferred: places the leaves
     void fn_8040161C();                  // inferred: state of type 0: blown by the wind
     void fn_80401BF0();                  // inferred: state of type 2: pushed by the characters

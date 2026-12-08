@@ -29,14 +29,6 @@ class NandManager;
 extern "C" atn::NandManager* lbl_8087EF68;
 extern "C" GameConfig_unk* lbl_8087F0A8;
 
-extern "C" void* fn_8008937C(void* menu, const char* name);
-extern "C" void fn_800874C8(void* group, const char* name, int* value, int arg3, int max, int step, void* func,
-                            void* arg);
-extern "C" void fn_80087E9C(void* group, const char* name, atn::Vector3* value, float min, float max, float step,
-                            void* func, void* arg);
-extern "C" void fn_80088724(void* group, const char* name, atn::Vector3* value, float min, float max, float step,
-                            void* func, void* arg);
-extern "C" void fn_80087994(void* group, const char* name, int* value, void* func, void* arg);
 
 // inferred: plays an effect on a model (name invented)
 inline void PlayEfp_unk(GimmickCommon* owner, atn::EfpFile* efp, atn::Model* model) {
@@ -318,20 +310,20 @@ void SavePoint::vf4C(CharaTask* chara) {
     }
 }
 
-void SavePoint::vf6C(void* menu) {
+void SavePoint::vf6C(atn::MindowsFolder* menu) {
     char name[0x20];
     fn_803EC758(name);
-    void* group;
+    atn::MindowsFolder* group;
     if (mF0.mRes == 0 && menu != 0 && lbl_8087EF10 != 0) {
-        group = mF0.mRes = fn_8008937C(menu, name);
+        group = mF0.mRes = menu->fn_8008937C(name);
     } else {
         group = 0;
     }
-    fn_800874C8(group, "state", &m54, 0, 99, 1, 0, 0);
-    fn_80087E9C(group, "pos", &m6C, -9999.0f, 9999.0f, 0.25f, 0, 0);
-    fn_80088724(group, "rot", &m78, -3.1415927f, 3.1415927f, 0.05235988f, 0, 0);
-    fn_80087E9C(group, "scl", &m90, -9999.0f, 9999.0f, 0.25f, 0, 0);
-    fn_80087994(group, "isShow", &m9C, 0, 0);
+    group->fn_800874C8("state", &m54, 0, 99, 1, 0, 0);
+    group->fn_80087E9C("pos", &m6C, -9999.0f, 9999.0f, 0.25f, 0, 0);
+    group->fn_80088724("rot", &m78, -3.1415927f, 3.1415927f, 0.05235988f, 0, 0);
+    group->fn_80087E9C("scl", &m90, -9999.0f, 9999.0f, 0.25f, 0, 0);
+    group->fn_80087994("isShow", &m9C, 0, 0);
 }
 
 } // namespace gmk

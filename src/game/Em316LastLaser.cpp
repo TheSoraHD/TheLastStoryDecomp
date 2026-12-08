@@ -1,4 +1,5 @@
 #include "game/GameConfig_unk.h"
+#include "atn/SoundRef.h"
 #include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
 #include "atn/RenderSetting_unk.h"
@@ -30,7 +31,6 @@ namespace atn {
 class EffectManager;
 }
 extern "C" atn::EffectManager* lbl_8087F3C0;
-extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int arg); // inferred: stops the sound
 class BattleTask;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 
@@ -39,13 +39,6 @@ extern "C" int rand();
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;
 extern "C" int atoi(const char* s);
-extern "C" void fn_80087994(void* group, const char* name, int* value, void* func, void* arg);
-extern "C" void fn_800874C8(void* group, const char* name, int* value, int arg3, int max, int step, void* func,
-                            void* arg);
-extern "C" void fn_8008771C(void* group, const char* name, float* value, float min, float max, float step, void* func,
-                            void* arg);
-extern "C" void fn_80087E9C(void* group, const char* name, atn::Vector3* value, float min, float max, float step,
-                            void* func, void* arg);
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 #include "math/Color4f_unk.h"
 extern "C" atn::RenderConfig* lbl_8087EFA8;
@@ -96,7 +89,7 @@ inline void LaserTrace::Reset_unk() {
     if (lbl_8087F3C0->fn_80239D58(this, 0) != 0) {
         lbl_8087F3C0->fn_80239DAC(this, 0, 0);
     }
-    fn_800CB5C8(&m38, 0, 0);
+    m38.fn_800CB5C8(0, 0);
 }
 
 Em316LastLaser::Em316LastLaser(atn::Task* parent, EnemyInfo_unk* info)
@@ -136,12 +129,12 @@ int Em316LastLaser::vf0C() {
     if (fn_8013655C() == 0 && m14B0.fn_80473F50() == 0 && m1574.IsLoading() == 0 && m1580.IsLoading() == 0 &&
         m158C.IsLoading() == 0 && m1598.IsLoading() == 0 && m15A4.IsLoading() == 0 &&
         m15B0.IsLoading() == 0) {
-        void* group = m15BC.Load("Bit");
-        fn_80087994(group, "DebugDisp", &m15C0, 0, 0);
-        fn_80087994(group, "DebugLog", &m15C4, 0, 0);
-        fn_8008771C(group, "AppearMoveRate", &m14EC, 0.01f, 0.99f, 0.1f, 0, 0);
-        fn_800874C8(group, "ActionMode", &m58C, 1, 100, 1, 0, 0);
-        fn_80087E9C(group, "Pos", &mPos, 1.0f, 100.0f, 1.0f, 0, 0);
+        atn::MindowsFolder* group = m15BC.Load("Bit");
+        group->fn_80087994("DebugDisp", &m15C0, 0, 0);
+        group->fn_80087994("DebugLog", &m15C4, 0, 0);
+        group->fn_8008771C("AppearMoveRate", &m14EC, 0.01f, 0.99f, 0.1f, 0, 0);
+        group->fn_800874C8("ActionMode", &m58C, 1, 100, 1, 0, 0);
+        group->fn_80087E9C("Pos", &mPos, 1.0f, 100.0f, 1.0f, 0, 0);
         if (m14B0.fn_80470580() != 0) {
             atn::Csv csv((const char*)m14B0.fn_80470580(), m14B0.fn_8047059C());
             do {
@@ -202,7 +195,7 @@ inline void LaserTrace::Update_unk() {
         if (lbl_8087F3C0->fn_80239D58(this, 0) != 0) {
             lbl_8087F3C0->fn_80239DAC(this, 0, 0);
         }
-        fn_800CB5C8(&m38, 10, 0);
+        m38.fn_800CB5C8(10, 0);
     }
     LaserPoint_unk** it = m28.begin();
     while (it != m28.end()) {
@@ -565,16 +558,11 @@ inline ColliManager_unk* fn_801404F8() {
     return lbl_8087EE98;
 }
 extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // inferred: dot product
-extern "C" void fn_800CB6E4(atn::SoundRef* sound, const atn::Vector3* pos); // inferred: moves the sound
 extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 // inferred: translation matrix by value, rotation and scale (weak copies of another file, as in
 // game/BattleTask.cpp)
-extern "C" inline atn::Matrix3x4 fn_800F80A8(const atn::Vector3& pos) {
-    atn::Matrix3x4 m;
-    PSMTXTrans(m.m, pos.x, pos.y, pos.z);
-    return m;
-}
+#include "game/TransMtx_unk.h"
 extern "C" inline void fn_800F80B8(MtxPtr mtx, const atn::Vector3& rot) {
     ((atn::Matrix3x4*)mtx)->RotateZYX_unk(rot);
 }
@@ -657,7 +645,7 @@ static inline void fn_8031E078(LaserTrace* t, const atn::Vector3& pos) {
         p->m3C.Normalize_unk();
     }
     p->m4C = 30;
-    p->m00 = fn_800F80A8(pos);
+    p->m00 = fn_800F80A8(&pos);
     fn_800F80B8(p->m00.m, p->m3C.ToRotation_unk());
     fn_800F8290(p->m00.m, 1.0f, 1.0f, p->m48 / 10.0f);
     t->m28.push_back(p);
@@ -701,7 +689,7 @@ void LaserTrace::fn_8031E8BC(const atn::Vector3& pos, const atn::Vector3& normal
             m34->m3C = d.GetNormalize();
         }
         m34->m48 = len;
-        m34->m00 = fn_800F80A8(m34->m30);
+        m34->m00 = fn_800F80A8(&m34->m30);
         fn_800F80B8(m34->m00.m, m34->m3C.ToRotation_unk());
         fn_800F8290(m34->m00.m, 1.0f, 1.0f, m34->m48 / 10.0f);
         m34->m4C = 30;
@@ -709,7 +697,7 @@ void LaserTrace::fn_8031E8BC(const atn::Vector3& pos, const atn::Vector3& normal
         fn_8031E078(this, pos);
         m34 = *Back_unk(&m28);
     }
-    fn_800CB6E4(&m38, &pos);
+    m38.fn_800CB6E4(&pos);
     m10 = pos;
     m1C = normal;
 }

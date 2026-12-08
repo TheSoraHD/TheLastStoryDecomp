@@ -1,4 +1,5 @@
 #include "game/PlayerManager.h"
+#include "atn/SoundRef.h"
 #include "atn/EffectManager.h"
 #include "atn/ColliManager_unk.h"
 #include "game/EnemyJill.h"
@@ -22,13 +23,6 @@ extern "C" int rand();
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" HitInfo_unk* fn_80219E6C(int id);
 // inferred: debug menu entries (as in gmk/SwingObject.cpp)
-extern "C" void fn_800874C8(void* group, const char* name, int* value, int arg3, int max, int step, void* func,
-                            void* arg);
-extern "C" void fn_80087E9C(void* group, const char* name, atn::Vector3* value, float min, float max, float step,
-                            void* func, void* arg);
-extern "C" void fn_80087994(void* group, const char* name, int* value, void* func, void* arg);
-extern "C" void fn_8008771C(void* group, const char* name, float* value, float min, float max, float step, void* func,
-                            void* arg);
 #include "atn/RenderSetting_unk.h"
 #include "atn/Lerp_unk.h"
 #include "chr/ControlAttackBase.h"
@@ -42,19 +36,19 @@ EnemyJill::EnemyJill(atn::Task* parent, const EnemyInfo_unk* info)
       m1594(0), m1598(0), m159C(0), m15A0(0), m15A4(0), m15A8(6), m15AC(0), m1654(0), m1658(0), m165C(0), m17A0(0), m17BC(0), m17C0(0), m17C4(1) {
     mFlag22 = 1;
     m14B0.vf0C("database/chara/special/db_enemy_jill.csv");
-    void* group = m158C.Load("EnemyJill");
-    fn_80087994(group, "DebugDisp", &m1654, 0, 0);
-    fn_80087994(group, "DebugLog", &m1658, 0, 0);
-    fn_800874C8(group, "WaitFrame", &m157C, 0, 1000000, 1, 0, 0);
-    fn_8008771C(group, "AttackChanceFrame", &m1580, 0.0f, 100000.0f, 1.0f, 0, 0);
-    fn_8008771C(group, "AttackBonusRate", &m1584, 0.0f, 100000.0f, 1.0f, 0, 0);
-    fn_800874C8(group, "AttackTest", &m165C, -1, 100, 1, 0, 0);
-    fn_8008771C(group, "GuardBonusRate", &m1588, 0.0f, 100000.0f, 1.0f, 0, 0);
-    fn_80087994(group, "StopTalking", &m15AC, 0, 0);
-    fn_800874C8(group, "ActionMode", &m58C, 0, 100000, 1, 0, 0);
-    fn_80087E9C(group, "Pos", &mPos, -1000.0f, 1000.0f, 1.0f, 0, 0);
-    fn_800874C8(group, "EventPlayIndex", &m1570, 0, 100, 1, 0, 0);
-    fn_8008771C(group, "HP", &mStatus.m04, 0.0f, 100000.0f, 1.0f, 0, 0);
+    atn::MindowsFolder* group = m158C.Load("EnemyJill");
+    group->fn_80087994("DebugDisp", &m1654, 0, 0);
+    group->fn_80087994("DebugLog", &m1658, 0, 0);
+    group->fn_800874C8("WaitFrame", &m157C, 0, 1000000, 1, 0, 0);
+    group->fn_8008771C("AttackChanceFrame", &m1580, 0.0f, 100000.0f, 1.0f, 0, 0);
+    group->fn_8008771C("AttackBonusRate", &m1584, 0.0f, 100000.0f, 1.0f, 0, 0);
+    group->fn_800874C8("AttackTest", &m165C, -1, 100, 1, 0, 0);
+    group->fn_8008771C("GuardBonusRate", &m1588, 0.0f, 100000.0f, 1.0f, 0, 0);
+    group->fn_80087994("StopTalking", &m15AC, 0, 0);
+    group->fn_800874C8("ActionMode", &m58C, 0, 100000, 1, 0, 0);
+    group->fn_80087E9C("Pos", &mPos, -1000.0f, 1000.0f, 1.0f, 0, 0);
+    group->fn_800874C8("EventPlayIndex", &m1570, 0, 100, 1, 0, 0);
+    group->fn_8008771C("HP", &mStatus.m04, 0.0f, 100000.0f, 1.0f, 0, 0);
     m15B4.mCount = 0;
     m15E4.mCount = 0;
     m1614.mSize = 0;
@@ -500,7 +494,6 @@ float EnemyJill::Stripped1_unk() {
 }
 
 extern "C" GameUI* lbl_8087F490;
-extern "C" int fn_800CB58C(atn::SoundRef* sound); // inferred: playing
 
 void EnemyJill::fn_8032F6A8() {
     if (m15B4.mCount == 0) {
@@ -522,7 +515,7 @@ void EnemyJill::fn_8032F6A8() {
             ok = 0;
         }
     }
-    if (ok && (m15B0.mPtr == 0 || fn_800CB58C(&m15B0) == 0)) {
+    if (ok && (m15B0.mPtr == 0 || m15B0.fn_800CB58C() == 0)) {
         m15B0 = lbl_8087F498->fn_803EA09C(this, m1614[m15B4.Front_unk()].c_str(), 0, 1, 0, 1.0f);
         m15B4.Pop_unk();
     }
@@ -612,7 +605,6 @@ int EnemyJill::fn_8032FBF4() {
     return 0;
 }
 
-extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int arg); // inferred: stops the sound
 
 void EnemyJill::fn_8032FD30() {
     JillEvent_unk* e = m14EC.mData;
@@ -620,7 +612,7 @@ void EnemyJill::fn_8032FD30() {
         if (fn_80121F00()->fn_80370A78(e->m00) == 0) {
             fn_80121F00()->fn_80370AE4(e->m00, 1);
             m1570 = i;
-            fn_800CB5C8(&m15B0, 20, 0);
+            m15B0.fn_800CB5C8(20, 0);
             m15B4.mCount = 0;
             if (m1570 + 1 == m14EC.mSize) {
                 m1578 = 1;
@@ -805,16 +797,7 @@ void EnemyJill::fn_80330218() {
     }
 }
 
-// inferred: starts a camera mode with its parameters (GameCamera::m46C at GameTask + 0x4D8; formerly the view
-// JillCamera_unk, as SetCameraMode_unk of game/EnemyTrista.cpp)
-inline void SetCameraMode_unk(GameCameraModeParam_unk& camera, int mode, const GameCameraParam_unk& param) {
-    if (camera.mMode != mode) {
-        camera.mMode = mode;
-        camera.mParam = param;
-        camera.mStep = 0.05f;
-        camera.mWeight = 1.0f;
-    }
-}
+#include "game/GameCameraSetMode_unk.h"
 // NONMATCHING: 97.5% - registers of the camera mode and target stores
 void EnemyJill::fn_80330D74() {
     GameTask* field = lbl_8087F430;
@@ -833,7 +816,7 @@ void EnemyJill::fn_80330D74() {
                 param.m04 = 0.7853982f;
                 param.m00 = 15.0f;
                 param.m10 = 8.0f;
-                SetCameraMode_unk(field->mCamera.m46C, 4, param);
+                field->mCamera.m46C.SetMode_unk(4, param);
                 atn::Vector3 look = mPos;
                 look.y += 25.0f;
                 field->mCamera.fn_8026610C(look, 0.0f, 0);

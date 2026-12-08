@@ -1,0 +1,39 @@
+--- a/src/game/MapPartsBase.cpp
++++ b/src/game/MapPartsBase.cpp
+@@ -26,6 +26,7 @@
+ #include "atn/Lerp_unk.h"
+ #include "atn/Plane_unk.h"
+ #include "atn/SceneColorMatrix_unk.h"
++template <class T> inline T Val_unk(const T& v) { return v; } // inferred: read through an inline
+ 
+ // inferred: copies of inline functions of other classes that the original emits here (their caller,
+ // fn_80494354, is not written yet: then they become the weak copies of inline functions again)
+@@ -502,18 +503,23 @@
+ // inferred: draws the boxes and cylinders of the areas and the lights of their scenes (debug)
+ // NONMATCHING: 95.65% - registers (the area in r31) and the order of the ors of Color::ToU32
+ void MapPartsArea::vf14() {
+-    if (lbl_8087F0A8->mDrawMapBounds != 0) {
+-        for (unsigned int i = 0; i < mAreas.size(); i++) {
+-            MapArea* area = mAreas[i];
++    if (Val_unk(lbl_8087F0A8->mDrawMapBounds) != 0) {
++        MapArea* area;
++        for (int i = 0; i < mAreas.size(); i++) {
++            area = mAreas[i];
++            unsigned int id_508 = area->mSegments.size();
+             unsigned int j = 0;
+             if (area->mSegments.size() != 0) {
+                 for (; j < area->mSegments.size(); j++) {
+                     area->mSegments[j].fn_8006FE08(area->mScene.mAmbient.ToU32());
+                 }
+             }
+-            for (unsigned int k = 0; k < area->mParams.size(); k++) {
++            unsigned int k = 0;
++            while (k < area->mParams.size()) {
+                 MapPartsAreaParam_unk& cyl = area->mParams[k];
+-                lbl_8087EEB0->fn_80062C8C(0x10, 0xFFFFFFFF, cyl.mPos.x, cyl.mPos.y, cyl.mPos.z, 0.0f, cyl.mC, cyl.m10);
++                float ld_1_518 = cyl.mPos.x;
++                lbl_8087EEB0->fn_80062C8C(0x10, 0xFFFFFFFF, ld_1_518, cyl.mPos.y, cyl.mPos.z, 0.0f, cyl.mC, cyl.m10);
++                k++;
+             }
+             area->mScene.fn_800C2D88();
+         }

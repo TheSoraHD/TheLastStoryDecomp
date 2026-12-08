@@ -297,7 +297,7 @@ struct ColliLinePoints_unk {
     Vector3 mA;
     Vector3 mB;
 };
-extern "C" float fn_80050900(const Vector3* p, const ColliLine_unk* line, float* t, Vector3* out); // inferred
+extern "C" float fn_80050900(const Vector3* p, const ColliLine_unk* line, Vector3* out); // inferred
 extern "C" void fn_80050C38(const ColliLine_unk* a, const ColliLine_unk* b, ColliLinePoints_unk* out); // inferred
 extern "C" double acos(double x);
 extern "C" double cos(double x);
@@ -527,7 +527,7 @@ int ColliManager_unk::fn_8004D388(ColliResult_unk* result, const Vector3* pos, c
                         l2.mDir = Cross_unk(results[b2].m28, up);
                         Vector3 q = results[bi].m10;
                         q.y = 0.0f;
-                        if (fn_80050900(&q, &l2, 0, &q) < sphere.mRadius * sphere.mRadius) {
+                        if (fn_80050900(&q, &l2, 0) < sphere.mRadius * sphere.mRadius) {
                             ColliLinePoints_unk pts;
                             fn_80050C38(&l1, &l2, &pts);
                             Vector3 mid = (pts.mA + pts.mB) * 0.5f;

@@ -1,6 +1,10 @@
 #ifndef GAME_CHARATASK_H
 #define GAME_CHARATASK_H
 
+namespace atn {
+class MindowsFolder;
+}
+
 struct CharaIdEntry_unk; // db/CharaIdTable_unk.h: the entry of the character table (CharaTask::m60)
 #include "atn/Task.h"
 #include "atn/LipSync_unk.h"
@@ -411,7 +415,7 @@ public:
     virtual void vf24();
     virtual void vf28() {} // weak copy 0x800EF3DC
     virtual void vf2C(const char* params, int arg); // inferred: params "path=..." (BattleCharaTask passes two arguments)
-    virtual void vf30(void* menu); // inferred: debug menu (the symbol is still named vf30__9CharaTaskFv)
+    virtual void vf30(atn::MindowsFolder* menu); // inferred: debug menu (the symbol is still named vf30__9CharaTaskFv)
     virtual void vf34(const atn::Vector3& rot, int arg, float a, float b); // inferred: turns to rot and moves
     virtual void vf38(int arg) {} // inferred: fn_801765D8 passes 0 (weak copy 0x800EF3D8)
     virtual void vf3C(HitMsg_unk* hit, int);

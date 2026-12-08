@@ -1,4 +1,5 @@
 #include "game/GameTask.h"
+#include "atn/SoundRef.h"
 #include "atn/ColliManager_unk.h"
 #include "MP/Manager2.h"
 #include "game/Em204Mulue.h"
@@ -29,7 +30,6 @@ extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
 extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
 extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet/skill data by id
 // inferred: debug menu helper (as in game/CharaTask.cpp)
-extern "C" void fn_80087994(void* group, const char* name, int* value, void* func, void* arg);
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0 (two flags at 0xC4/0xC8 are
 // set around the spin effect, as in game/Em209SmallGolem.cpp)
@@ -38,9 +38,6 @@ extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-extern "C" int fn_800CB58C(atn::SoundRef* sound); // inferred: nonzero while playing
-extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int arg); // inferred: stops the sound
-extern "C" void fn_800CB6E4(atn::SoundRef* sound, const atn::Vector3* pos); // inferred: moves the sound
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
 extern "C" void fn_805A5078(atn::Vector3* pos, atn::Vector3* dir, int id, float radius, float angle);
@@ -322,8 +319,8 @@ int Em204MulueMp::vf0C() {
         if (m1590.size() != 0) {
             m15D4 = m1590.mData[0]->mPos;
         }
-        void* group = m1858.Load("em204");
-        fn_80087994(group, "DebugDisp", &m185C, 0, 0);
+        atn::MindowsFolder* group = m1858.Load("em204");
+        group->fn_80087994("DebugDisp", &m185C, 0, 0);
         if (m1438 != 0) {
             m1438->fn_800D246C(0);
             m1438->mFlags |= 4;
@@ -386,13 +383,13 @@ void Em204MulueMp::vf10() {
         mStatus.mParamB.m54[1] = 4.0f;
     }
     if (mMotion.mTracks[0].m00 == 0x140) {
-        if (fn_800CB58C(&m1548) == 0) {
+        if (m1548.fn_800CB58C() == 0) {
             m1548 = fn_800C344C("SE_EM204_003", &mPos, 0, -1, 1.0f);
         } else {
-            fn_800CB6E4(&m1548, &mPos);
+            m1548.fn_800CB6E4(&mPos);
         }
-    } else if (fn_800CB58C(&m1548) != 0) {
-        fn_800CB5C8(&m1548, 0, 0);
+    } else if (m1548.fn_800CB58C() != 0) {
+        m1548.fn_800CB5C8(0, 0);
     }
 }
 

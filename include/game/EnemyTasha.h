@@ -1,6 +1,10 @@
 #ifndef GAME_ENEMYTASHA_H
 #define GAME_ENEMYTASHA_H
 
+namespace atn {
+class MindowsFolder;
+}
+
 #include "atn/EfpHandle_unk.h"
 #include "game/CharaStatus.h"
 #include "game/ResHandle.h"
@@ -24,7 +28,7 @@ public:
     virtual ~EnemyTasha();                              // 0x8035B42C
     virtual int vf0C();                                 // 0x80355C98
     virtual void vf10();                                // 0x803563E4
-    virtual void vf30(void* menu);                      // 0x8035B034
+    virtual void vf30(atn::MindowsFolder* menu);                      // 0x8035B034
     virtual void vf40(HitMsg_unk* hit);                // 0x80357004
     virtual int vf68(CharaTask* attacker);              // 0x8035B234
     virtual void vf6C(int kind, CharaTask* other);      // 0x8035B368

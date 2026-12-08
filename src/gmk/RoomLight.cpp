@@ -10,15 +10,6 @@ extern "C" char lbl_8087D710[2]; // inferred: " " (field separators of the tab C
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
-extern "C" void fn_800874C8(void* group, const char* name, int* value, int arg3, int max, int step, void* func,
-                            void* arg);
-extern "C" void fn_80087E9C(void* group, const char* name, atn::Vector3* value, float min, float max, float step,
-                            void* func, void* arg);
-extern "C" void fn_80088724(void* group, const char* name, atn::Vector3* value, float min, float max, float step,
-                            void* func, void* arg);
-extern "C" void fn_80087994(void* group, const char* name, int* value, void* func, void* arg);
-extern "C" void fn_80087BB4(void* group, const char* name, atn::Vector2_unk* value, float min, float max, float step,
-                            void* func, void* arg);
 
 namespace atn {
 struct Camera;
@@ -169,24 +160,24 @@ int RoomLight::vf40(GimmickMsg_unk* msg) {
     return m54;
 }
 
-void RoomLight::vf6C(void* menu) {
+void RoomLight::vf6C(atn::MindowsFolder* menu) {
     char name[0x20];
     fn_803EC758(name);
-    void* group;
+    atn::MindowsFolder* group;
     if (mF0.mRes == 0 && menu != 0 && lbl_8087EF10 != 0) {
-        group = mF0.mRes = fn_8008937C(menu, name);
+        group = mF0.mRes = menu->fn_8008937C(name);
     } else {
         group = 0;
     }
-    fn_800874C8(group, "state", &m54, 0, 99, 1, 0, 0);
-    fn_80087E9C(group, "pos", &m6C, -9999.0f, 9999.0f, 0.25f, 0, 0);
-    fn_80088724(group, "rot", &m78, -3.1415927f, 3.1415927f, 0.05235988f, 0, 0);
-    fn_80087E9C(group, "scl", &m90, -9999.0f, 9999.0f, 0.25f, 0, 0);
-    fn_80087994(group, "isShow", &m9C, 0, 0);
-    fn_800874C8(group, "locData", &m58, 0, 99, 1, 0, 0);
+    group->fn_800874C8("state", &m54, 0, 99, 1, 0, 0);
+    group->fn_80087E9C("pos", &m6C, -9999.0f, 9999.0f, 0.25f, 0, 0);
+    group->fn_80088724("rot", &m78, -3.1415927f, 3.1415927f, 0.05235988f, 0, 0);
+    group->fn_80087E9C("scl", &m90, -9999.0f, 9999.0f, 0.25f, 0, 0);
+    group->fn_80087994("isShow", &m9C, 0, 0);
+    group->fn_800874C8("locData", &m58, 0, 99, 1, 0, 0);
     mB0.fn_803F11F8(group);
-    fn_80087BB4(group, "MinSize", &mMinSize, -9999.0f, 9999.0f, 0.25f, 0, 0);
-    fn_80087BB4(group, "MaxSize", &mMinSize, -9999.0f, 9999.0f, 0.25f, 0, 0);
+    group->fn_80087BB4("MinSize", &mMinSize, -9999.0f, 9999.0f, 0.25f, 0, 0);
+    group->fn_80087BB4("MaxSize", &mMinSize, -9999.0f, 9999.0f, 0.25f, 0, 0);
 }
 
 } // namespace gmk

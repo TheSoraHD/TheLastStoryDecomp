@@ -49,7 +49,6 @@ class EffectManager;
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group);
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-extern "C" void fn_800CB688(atn::SoundRef* sound, int arg, float pitch); // inferred: sets the pitch
 
 // inferred: converts a [0,1] float channel to 0..255 (as in game/ChaserNpc.cpp)
 inline unsigned int ToU8_unk(float f) {
@@ -251,7 +250,7 @@ void ColliAttrManager::fn_80184548(const char* kind, CharaTask* chara, int useNo
     atn::SoundManager* cfg = lbl_8087EFE8;
     if (cfg != 0) {
         // inferred: written out (the inline Rand01_unk schedules the 0.5f load earlier)
-        fn_800CB688(&sound, 0, 1.0f + (cfg->mRandomPitch * ((float)(rand() % 1001) / 1000.0f) - 0.5f * cfg->mRandomPitch));
+        sound.fn_800CB688(0, 1.0f + (cfg->mRandomPitch * ((float)(rand() % 1001) / 1000.0f) - 0.5f * cfg->mRandomPitch));
     }
 }
 

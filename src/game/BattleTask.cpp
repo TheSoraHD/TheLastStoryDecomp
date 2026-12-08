@@ -814,12 +814,7 @@ inline atn::Color::Color(unsigned int rgba) {
     b = 0.003921569f * (float)(rgba & 0xFF);
     a = 0.003921569f * (float)(rgba >> 24);
 }
-// inferred: translation matrix by value
-extern "C" inline atn::Matrix3x4 fn_800F80A8(const atn::Vector3* pos) {
-    atn::Matrix3x4 m;
-    PSMTXTrans(m.m, pos->x, pos->y, pos->z);
-    return m;
-}
+#include "game/TransMtx_unk.h"
 
 #include "game/HitUtil_unk.h"
 
@@ -3877,45 +3872,39 @@ void BattleTask::fn_80100BC0(void* arg, void*) {
 
 // inferred: items of the debug menu (atn/MindowsCommon.h; not included here because game/ResHandle.h declares
 // lbl_8087EF10 and fn_8008937C with other types)
-extern "C" void fn_800874C8(void* folder, const char* name, int* value, int min, int max, int step,
-                            void (*func)(void*, void*), void* arg); // inferred: AddInt
-extern "C" void fn_8008771C(void* folder, const char* name, float* value, float min, float max, float step,
-                            void (*func)(void*, void*), void* arg); // inferred: AddFloat
-extern "C" void fn_80087994(void* folder, const char* name, int* value, void (*func)(void*, void*),
-                            void* arg); // inferred: AddBool
 
 // inferred: debug menu "Battle": target lines, reticle, morale (gauge) and tension parameters
 void BattleTask::fn_80100BF0() {
-    void* folder = m38A58.Load("Battle");
-    fn_800874C8(folder, "DrawHateArrow", &m367B0, 0, 3, 1, fn_80100BC0, this);
-    fn_80087994(folder, "DrawHateNumber", &m367B4, 0, 0);
-    fn_8008771C(folder, "ReticleBlur", &m3E3A0, 1.0f, 300.0f, 1.0f, 0, 0);
-    fn_8008771C(folder, "ReticleCenterLerp", &m3E3A4, 0.0f, 1.0f, 1.0f, 0, 0);
-    fn_8008771C(folder, "ReticleCenterOfs", &m3E3A8, 0.0f, 300.0f, 1.0f, 0, 0);
-    void* morale = fn_8008937C(folder, "Morale");
-    fn_80087994(morale, "DebugMode", &m38A08, 0, 0);
-    fn_8008771C(morale, "Max", &m38A0C, 1.0f, 300.0f, 1.0f, 0, 0);
-    fn_8008771C(morale, "DownSpeed", &m38A10, -100.0f, 100.0f, 0.01f, 0, 0);
-    fn_8008771C(morale, "SwordAttack", &m38A14, -100.0f, 100.0f, 1.0f, 0, 0);
-    fn_8008771C(morale, "CrossbowAttack", &m38A18, -100.0f, 100.0f, 1.0f, 0, 0);
-    fn_8008771C(morale, "MagicAttack", &m38A1C, -100.0f, 100.0f, 1.0f, 0, 0);
-    fn_8008771C(morale, "Defeat", &m38A20, -100.0f, 100.0f, 1.0f, 0, 0);
-    fn_8008771C(morale, "Damage", &m38A24, -100.0f, 100.0f, 1.0f, 0, 0);
-    fn_8008771C(morale, "Replay", &m38A28, -100.0f, 100.0f, 1.0f, 0, 0);
-    fn_8008771C(morale, "AttractHate", &m38A2C, -100.0f, 100.0f, 1.0f, 0, 0);
-    fn_8008771C(morale, "WaitMin", &m38A30, -1000.0f, 1000.0f, 1.0f, 0, 0);
-    fn_8008771C(morale, "WaitMax", &m38A34, -1000.0f, 1000.0f, 1.0f, 0, 0);
-    fn_8008771C(morale, "HateUpBoost", &m38A38, -1000.0f, 1000.0f, 1.0f, 0, 0);
-    fn_8008771C(morale, "HateDownBoost", &m38A3C, -1000.0f, 1000.0f, 1.0f, 0, 0);
-    fn_8008771C(morale, "EnemyRatio", &m38A40, -1000.0f, 1000.0f, 1.0f, 0, 0);
-    void* tension = fn_8008937C(folder, "Tension");
-    fn_8008771C(tension, "Attack", &m38A44, -1.0f, 1.0f, 0.01f, 0, 0);
-    fn_8008771C(tension, "MagicAttack", &m38A48, -1.0f, 1.0f, 0.01f, 0, 0);
-    fn_8008771C(tension, "Defeat", &m38A4C, -1.0f, 1.0f, 0.01f, 0, 0);
-    fn_8008771C(tension, "Damage", &m38A50, -1.0f, 1.0f, 0.01f, 0, 0);
-    fn_8008771C(tension, "Boss", &m38A54, -1.0f, 1.0f, 0.01f, 0, 0);
-    fn_80087994(folder, "DrawAttackLog", &mShots.mEnabled, 0, 0);
-    fn_80087994(folder, "DrawPick", &m3E390, 0, 0);
+    atn::MindowsFolder* folder = m38A58.Load("Battle");
+    folder->fn_800874C8("DrawHateArrow", &m367B0, 0, 3, 1, (atn::MindowsFunc_unk)fn_80100BC0, this);
+    folder->fn_80087994("DrawHateNumber", &m367B4, 0, 0);
+    folder->fn_8008771C("ReticleBlur", &m3E3A0, 1.0f, 300.0f, 1.0f, 0, 0);
+    folder->fn_8008771C("ReticleCenterLerp", &m3E3A4, 0.0f, 1.0f, 1.0f, 0, 0);
+    folder->fn_8008771C("ReticleCenterOfs", &m3E3A8, 0.0f, 300.0f, 1.0f, 0, 0);
+    atn::MindowsFolder* morale = folder->fn_8008937C("Morale");
+    morale->fn_80087994("DebugMode", &m38A08, 0, 0);
+    morale->fn_8008771C("Max", &m38A0C, 1.0f, 300.0f, 1.0f, 0, 0);
+    morale->fn_8008771C("DownSpeed", &m38A10, -100.0f, 100.0f, 0.01f, 0, 0);
+    morale->fn_8008771C("SwordAttack", &m38A14, -100.0f, 100.0f, 1.0f, 0, 0);
+    morale->fn_8008771C("CrossbowAttack", &m38A18, -100.0f, 100.0f, 1.0f, 0, 0);
+    morale->fn_8008771C("MagicAttack", &m38A1C, -100.0f, 100.0f, 1.0f, 0, 0);
+    morale->fn_8008771C("Defeat", &m38A20, -100.0f, 100.0f, 1.0f, 0, 0);
+    morale->fn_8008771C("Damage", &m38A24, -100.0f, 100.0f, 1.0f, 0, 0);
+    morale->fn_8008771C("Replay", &m38A28, -100.0f, 100.0f, 1.0f, 0, 0);
+    morale->fn_8008771C("AttractHate", &m38A2C, -100.0f, 100.0f, 1.0f, 0, 0);
+    morale->fn_8008771C("WaitMin", &m38A30, -1000.0f, 1000.0f, 1.0f, 0, 0);
+    morale->fn_8008771C("WaitMax", &m38A34, -1000.0f, 1000.0f, 1.0f, 0, 0);
+    morale->fn_8008771C("HateUpBoost", &m38A38, -1000.0f, 1000.0f, 1.0f, 0, 0);
+    morale->fn_8008771C("HateDownBoost", &m38A3C, -1000.0f, 1000.0f, 1.0f, 0, 0);
+    morale->fn_8008771C("EnemyRatio", &m38A40, -1000.0f, 1000.0f, 1.0f, 0, 0);
+    atn::MindowsFolder* tension = folder->fn_8008937C("Tension");
+    tension->fn_8008771C("Attack", &m38A44, -1.0f, 1.0f, 0.01f, 0, 0);
+    tension->fn_8008771C("MagicAttack", &m38A48, -1.0f, 1.0f, 0.01f, 0, 0);
+    tension->fn_8008771C("Defeat", &m38A4C, -1.0f, 1.0f, 0.01f, 0, 0);
+    tension->fn_8008771C("Damage", &m38A50, -1.0f, 1.0f, 0.01f, 0, 0);
+    tension->fn_8008771C("Boss", &m38A54, -1.0f, 1.0f, 0.01f, 0, 0);
+    folder->fn_80087994("DrawAttackLog", &mShots.mEnabled, 0, 0);
+    folder->fn_80087994("DrawPick", &m3E390, 0, 0);
 }
 
 Bullet* BattleTask::fn_801010A0() {
@@ -4094,7 +4083,6 @@ void BattleTask::fn_801018E4(BattleCalcParam_unk* param) {
     lbl_8087F3C0->fn_8023A680(strong ? &mEff36558[level] : &mEff3651C[level], -1, 0, 0, &param->m1C, &rot, 0, 0, -1, 1, 1.0f);
 }
 
-extern "C" void fn_800CB688(atn::SoundRef* sound, int arg, float pitch); // inferred: sets the pitch
 
 // inferred: hit sound of the attack parameters `param`: for a hit of kind 0 the sound of the weapon of the attacker
 // (the left one in the double attack control) with a random pitch, plus the critical (m94 0x80) and m78 sounds;
@@ -4178,7 +4166,7 @@ void BattleTask::fn_80101CDC(BattleCalcParam_unk* param) {
                 }
             }
             atn::SoundRef ref = fn_800C344C(lbl_80735DD0[sound], &param->m1C, 0, -1, 1.0f);
-            fn_800CB688(&ref, 0, pitch);
+            ref.fn_800CB688(0, pitch);
             if ((param->m94 & 0x80u) == 0x80) {
                 fn_800C344C(lbl_80735DD0[7], &param->m1C, 0, -1, 1.0f);
             }
@@ -5131,8 +5119,6 @@ void BattleTask::fn_8010608C(CharaTask* chara, atn::Model* model) {
     }
 }
 
-extern "C" void fn_800CB688(atn::SoundRef* sound, int arg, float pitch); // inferred: sets the pitch
-extern "C" void fn_800CB518(atn::SoundRef* sound, int frames);            // inferred: fades the sound in
 
 // inferred: level up of a status of `chara` (CharaStatus): the effect of the level (red for the party members of
 // kind 2), the level up sounds (the second one a semitone higher per level) and the "level up" popup over the
@@ -5153,8 +5139,8 @@ void BattleTask::fn_801061BC(CharaTask* chara, atn::Model* model, int level) {
         for (int i = 0; i < level; i++) {
             pitch *= 1.122462f;
         }
-        fn_800CB688(&sound, 0, pitch);
-        fn_800CB518(&sound, 10);
+        sound.fn_800CB688(0, pitch);
+        sound.fn_800CB518(10);
     }
     if (lbl_8087F8A8 != 0 && level >= 1) {
         wchar_t text[2] = L"";

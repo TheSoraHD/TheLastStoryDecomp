@@ -1,6 +1,10 @@
 #ifndef GAME_EM306GURGBEAST_H
 #define GAME_EM306GURGBEAST_H
 
+namespace atn {
+class MindowsFolder;
+}
+
 #include "atn/FixedArray.h"
 #include "game/ResHandle.h"
 #include "game/SpecialEnemyBase.h"
@@ -18,7 +22,7 @@ public:
     virtual int vf0C();
     virtual void vf10();
     virtual void vf14();
-    virtual void vf30(void* menu);
+    virtual void vf30(atn::MindowsFolder* menu);
     virtual void vf40(HitMsg_unk* hit);
     virtual void vfFC();
     virtual void vf100(int state);

@@ -1,4 +1,5 @@
 #include "atn/EffectManager.h"
+#include "atn/SoundRef.h"
 #include "game/GameConfig_unk.h"
 #include "gmk/PlayEffect.h"
 #include "atn/Csv.h"
@@ -9,7 +10,6 @@ extern "C" unsigned long strlen(const char* s);
 extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 extern "C" char lbl_8087D710[2]; // inferred: " " (field separators of the tab CSV)
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
-extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int arg); // inferred: stops the sound
 
 #include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
@@ -33,7 +33,7 @@ GimmickCommon* PlayEffect::fn_803F69E4(atn::Task* parent, int id, int arg) {
 }
 
 PlayEffect::~PlayEffect() {
-    fn_800CB5C8(&mSound, 0, 0);
+    mSound.fn_800CB5C8(0, 0);
     if (mModel != 0) {
         delete mModel;
     }
@@ -46,7 +46,7 @@ int PlayEffect::vf0C() {
 void PlayEffect::vf10() {
     if (m54 == 0) {
         lbl_8087F3C0->fn_80239DAC(this, 0, 1);
-        fn_800CB5C8(&mSound, 10, 0);
+        mSound.fn_800CB5C8(10, 0);
         mOn = 0;
         Start();
     }
@@ -142,7 +142,7 @@ int PlayEffect::vf40(GimmickMsg_unk* msg) {
 
 void PlayEffect::fn_803F7198(int index) {
     lbl_8087F3C0->fn_80239DAC(this, 0, 1);
-    fn_800CB5C8(&mSound, 10, 0);
+    mSound.fn_800CB5C8(10, 0);
     Effect_unk* effect = &mEffects[index];
     if (index == 0) {
         lbl_8087F3C0->mSystem.mLayer = 1;

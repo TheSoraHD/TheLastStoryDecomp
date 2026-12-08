@@ -1,6 +1,10 @@
 #ifndef GAME_NEWCAMPPARTSBASE_H
 #define GAME_NEWCAMPPARTSBASE_H
 
+namespace atn {
+class MindowsFolder;
+}
+
 #include "atn/D2A_Common.h"
 #include "atn/Task.h"
 #include "atn/Memory.h"
@@ -147,7 +151,7 @@ public:
     virtual void vf34(int state);        // 0x80512018: inferred: m7C = state
     virtual int vf38() { return m94; } // 0x801CFC30
     virtual void vf3C(int arg);          // 0x80511208
-    virtual void vf40(void* group);      // 0x805112F8: inferred: adds the debug menu items
+    virtual void vf40(atn::MindowsFolder* group);      // 0x805112F8: inferred: adds the debug menu items
     virtual void vf44();                 // 0x80511714
     virtual void vf48();                 // 0x805117BC
     virtual int vf4C() { return 0; }     // 0x801CFC28

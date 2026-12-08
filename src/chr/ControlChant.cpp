@@ -1,6 +1,7 @@
 // Chant of a magic (ControlChant), casting it (ControlMagic) and the end of the cast
 // (ControlMagicEnd).
 #include "atn/RenderSetting_unk.h"
+#include "atn/SoundRef.h"
 #include "db/BulletParam_unk.h"
 #include "atn/ColliManager_unk.h"
 #include "game/GameConfig_unk.h"
@@ -205,7 +206,7 @@ ControlChant::ControlChant(Chara_unk* chara, CharaTask* target, const atn::Vecto
 }
 
 ControlChant::~ControlChant() {
-    fn_800CB5C8(&m30, 5, 0);
+    m30.fn_800CB5C8(5, 0);
 }
 
 // NONMATCHING: 99.0% - saved registers of the locals (model, done, bullet), the mask 0x80000002

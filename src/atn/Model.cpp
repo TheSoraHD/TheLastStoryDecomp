@@ -540,10 +540,10 @@ inline Material_unk* LoadedMaterial_unk(LH_Material& file, int i) {
 }
 
 // inferred: debug menu folder of the model (created on first use when the debug menu is on)
-inline void* ModelFolder_unk(ResHandle& handle, const char* name) {
-    void* parent = lbl_8087EFA8->m04C; // inferred: debug menu folder of the models
+inline atn::MindowsFolder* ModelFolder_unk(ResHandle& handle, const char* name) {
+    atn::MindowsFolder* parent = lbl_8087EFA8->m04C; // inferred: debug menu folder of the models
     if (handle.mRes == 0 && parent != 0 && lbl_8087EF10 != 0) {
-        return handle.mRes = fn_8008937C(parent, name);
+        return handle.mRes = parent->fn_8008937C(name);
     }
     return 0;
 }
@@ -669,7 +669,7 @@ extern "C" void fn_8008BD10(atn::ModelBase* model) {
         model->fn_8008C62C(i);
     }
     if ((model->mFlags & 0x200) == 0x200) {
-        void* folder = ModelFolder_unk(model->m210, fn_8006B174(std::string(model->mLods[0].mHandle.fn_80473F18())).c_str());
+        atn::MindowsFolder* folder = ModelFolder_unk(model->m210, fn_8006B174(std::string(model->mLods[0].mHandle.fn_80473F18())).c_str());
         for (unsigned int i = 0; i < model->m104.mMaterials.size(); i++) {
             const char* matched = 0;
             if (model->mFC.fn_80473EFC() == 3) {

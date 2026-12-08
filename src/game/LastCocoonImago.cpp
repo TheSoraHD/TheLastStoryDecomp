@@ -66,7 +66,6 @@ LastCocoonImago::LastCocoonImago(atn::Task* parent, EnemyInfo_unk* info)
     mFlagC31 = 1;
 }
 
-extern "C" void fn_80087994(void* group, const char* name, int* value, void* func, void* arg);
 // inferred: GameScene::FindPlace_unk with the array read inside the loop (as in
 // game/LastCocoonQuadruped.cpp)
 inline gs::WarpPoint* FindImagoPlace_unk(GameScene* table, int id) {
@@ -86,7 +85,7 @@ int LastCocoonImago::vf0C() {
         mStatus.m18 |= 0x10000;
         mStatus.m18 |= 0xC219;
         mStatus.m18 |= 0x3800000;
-        fn_80087994(m1980.Load("LastCocoonImago"), "DebugDisp", &m1984, 0, 0);
+        (m1980.Load("LastCocoonImago"))->fn_80087994("DebugDisp", &m1984, 0, 0);
         if (m14B0.fn_80470580() != 0 && lbl_8087F430 != 0 && lbl_8087F430->m10D8 != 0) {
             m18F4 = FindImagoPlace_unk(lbl_8087F430->m10D8, 2);
         }

@@ -1,6 +1,10 @@
 #ifndef GAME_EM314IVY_H
 #define GAME_EM314IVY_H
 
+namespace atn {
+class MindowsFolder;
+}
+
 #include "atn/Array_unk.h"
 #include "atn/FixedArray.h"
 #include "game/CharaTask.h"
@@ -19,7 +23,7 @@ public:
     virtual int vf0C();                     // 0x803104D4
     virtual void vf10();                    // 0x80310EF8
     virtual void vf14();                    // 0x80311090
-    virtual void vf30(void* menu);          // 0x8031348C
+    virtual void vf30(atn::MindowsFolder* menu);          // 0x8031348C
     virtual void vf40(HitMsg_unk* hit);    // 0x803111AC
     virtual int vfF8();                     // 0x803130DC
     virtual void vfFC();                    // 0x8031131C

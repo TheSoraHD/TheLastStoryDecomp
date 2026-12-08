@@ -5,7 +5,6 @@
 #include "chr/ControlDropDown.h"
 #include "atn/SoundRef.h"
 
-extern "C" void fn_800CB5C8(atn::SoundRef* sound, int frames, int arg); // inferred: stops the sound
 
 namespace chr {
 
@@ -20,7 +19,7 @@ public:
     virtual ~ControlChant();
     virtual int vf0C();
     virtual boost::function<void()> vf10() const;
-    virtual void vf5C() { fn_800CB5C8(&m30, 5, 0); }
+    virtual void vf5C() { m30.fn_800CB5C8(5, 0); }
 
     float m28;          // inferred: range of the magic (HitInfo_unk::m58)
     float m2C;          // inferred: chant time elapsed

@@ -1,4 +1,5 @@
 #include "gmk/RandomItem.h"
+#include "atn/SoundRef.h"
 #include "atn/ColliManager_unk.h"
 #include "game/CharaManager.h"
 #include "game/CharaTask.h"
@@ -48,7 +49,6 @@ extern "C" void PSMTXMultVec(const Mtx m, const atn::Vector3* src, atn::Vector3*
 extern "C" void PSVECNormalize(const atn::Vector3* src, atn::Vector3* dst);
 extern "C" int fn_80051B70(const atn::Vector3* line, const RandomItemSphere_unk* sphere); // inferred: segment hits sphere
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: 2D sound
-extern "C" void fn_800CB688(atn::SoundRef* sound, int arg, float pitch); // inferred: sets the pitch
 extern "C" int fn_8021E4E4(int* itemId, int* num, int id, unsigned int flags);
 extern "C" int fn_80450B60(int item);
 struct ItemParamEntry_unk; // db/ItemParam_unk.h
@@ -93,8 +93,13 @@ inline int CanSee_unk(const atn::Vector3& eye, const RandomItemSphere_unk& spher
     return lbl_8087EE98->fn_8004ECC0(0, &line[0], &line[1], 0x80000010, 0, 0) == 0;
 }
 
-inline void CopyMtx_unk(const Mtx src, Mtx dst) {
+// inferred: two inline levels for the matrix copy (the order of the hoisted addresses of vf14; found by
+// regperm, permuta-20261207; name invented)
+inline void MtxCopy_unk(Mtx dst, const Mtx src) {
     __MtxCopy(dst, src);
+}
+inline void CopyMtx_unk(const Mtx src, Mtx dst) {
+    MtxCopy_unk(dst, src);
 }
 inline void SetTrans_unk(atn::Matrix3x4& m, const atn::Vector3& v) {
     m.m[0][3] = v.x;
@@ -180,8 +185,6 @@ void RandomItem::vf10() {
     }
 }
 
-// NONMATCHING: 99.9% - the two loop-invariant addresses (concat temporary and matrix) are hoisted
-// in the other order; tried the matrix code in an inline helper and both argument orders of the copy
 void RandomItem::vf14() {
     if (m128 == 0) {
         return;
@@ -482,7 +485,7 @@ void RandomItem::fn_804348C4() {
         for (int n = m160 - 1; n > 0; n--) {
             pitch *= 1.122462f;
         }
-        fn_800CB688(&sound, 0, pitch < 2.0f ? pitch : 2.0f);
+        sound.fn_800CB688(0, pitch < 2.0f ? pitch : 2.0f);
     }
     m118 = camera.m7FC;
 }

@@ -1,6 +1,10 @@
 #ifndef GAME_NPCMANAGER_H
 #define GAME_NPCMANAGER_H
 
+namespace atn {
+class MindowsFolder;
+}
+
 #include "game/CharaManager.h"
 #include "game/ResHandle.h"
 
@@ -26,7 +30,7 @@ public:
     int fn_80547B54();  // inferred: unloads the fixed NPCs; nonzero while some is still loading
 
     ResHandle mRes; // 0x54
-    void* m58;
+    atn::MindowsFolder* m58;
     NpcTask* mNpcs[6]; // 0x5C: inferred: fixed NPCs (GameTask), slot i holds NPC i + 1
     int m74;
     static NpcManager* sInstance; // inferred name (0x8087F890)
