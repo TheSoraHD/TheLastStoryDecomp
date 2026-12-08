@@ -206,7 +206,9 @@ struct EffectLists_unk {
                 } else {
                     s = d / mLengths[i];
                 }
-                return GetCurvePoint_unk(i, s);
+                // inferred: the point in a local, then the copy to the result (stack slots of the original)
+                atn::Vector3 p = GetCurvePoint_unk(i, s);
+                return p;
             }
             d -= mLengths[i];
         }
