@@ -24,9 +24,20 @@ g = {"__file__": os.path.join(HERE, "regperm.py"), "__name__": "rpmin"}
 code = open(os.path.join(HERE, "regperm.py")).read()
 code = code[:code.index("random.seed(seed)")]
 exec(compile(code, "regperm.py", "exec"), g)
+g["base_done"] = True  # score with valscore (content of the relocations)
 os.chdir(root)
 A = orig.split("\n"); B = new.split("\n")
-ops = [op for op in difflib.SequenceMatcher(None, A, B, autojunk=False).get_opcodes() if op[0] != "equal"]
+ops = []
+for op in difflib.SequenceMatcher(None, A, B, autojunk=False).get_opcodes():
+    tag, i1, i2, j1, j2 = op
+    if tag == "equal":
+        continue
+    # one change per line (a replaced block is split into line pairs, the rest inserted/deleted at its end)
+    n = max(i2 - i1, j2 - j1)
+    for k in range(n):
+        a0, a1 = min(i1 + k, i2), min(i1 + k + 1, i2)
+        b0, b1 = min(j1 + k, j2), min(j1 + k + 1, j2)
+        ops.append(("replace", a0, a1, b0, b1))
 def build(keep):
     out = []; ia = 0
     for k, (tag, i1, i2, j1, j2) in enumerate(ops):
@@ -53,6 +64,22 @@ while changed:
             changed = True; print("  drop", k, s, flush=True)
         else:
             keep[k] = True
+# pairs: a change that alone cannot go may go together with another one (MapPartsArea vf14)
+changed = True
+while changed:
+    changed = False
+    ks = [k for k in range(len(ops)) if keep[k]]
+    for x in range(len(ks)):
+        for y in range(x + 1, len(ks)):
+            a_, b_ = ks[x], ks[y]
+            if not (keep[a_] and keep[b_]):
+                continue
+            keep[a_] = keep[b_] = False
+            s = g["score"](build(keep))
+            if s is not None and s[0] <= lim:
+                changed = True; print("  drop pair", a_, b_, s, flush=True)
+            else:
+                keep[a_] = keep[b_] = True
 res = build(keep)
 open(src, "w", encoding="latin-1").write(orig)
 subprocess.run(["ninja", "-j1", "build/SLSP01/src/%s.o" % unit], capture_output=True)
