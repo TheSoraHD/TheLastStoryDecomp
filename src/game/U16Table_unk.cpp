@@ -71,7 +71,12 @@ void U16Table_unk::fn_803CCF64(const unsigned short* values, unsigned int count)
     fn_803CCF68(values, count);
 }
 
-// NONMATCHING: 89.6% - inlined std::vector::push_back: the original loads the size before the capacity
+// inferred: appends a run (the pair is built before the vector is loaded)
+static inline void PushRun_unk(const U16RunPair_unk& run, std::vector<U16RunPair_unk>* runs) {
+    runs->push_back(run);
+}
+
+// NONMATCHING: 90.5% - inlined std::vector::push_back: the original loads the size before the capacity
 // (open problem of include/std/vector.h) and the saved registers of the loop variables differ
 void U16Table_unk::fn_803CCF68(const unsigned short* values, unsigned int count) {
     if (count == 0) {
@@ -93,16 +98,16 @@ void U16Table_unk::fn_803CCF68(const unsigned short* values, unsigned int count)
             run++;
         }
     }
-    runs.push_back(U16RunPair_unk(run, value));
+    PushRun_unk(U16RunPair_unk(run, value), &runs);
     this->mRuns = runs.size();
     this->mData = new ((MemoryTag)3, "", "", 0) U16Run_unk[this->mRuns];
     for (unsigned short i = 0; i < this->mRuns; i++) {
-        this->mData[i].mCount = runs[i].mCount;
         this->mData[i].mValue = runs[i].mValue;
+        this->mData[i].mCount = runs[i].mCount;
     }
 }
 
-// NONMATCHING: 88.5% - same push_back problem as fn_803CCF68
+// NONMATCHING: 90.0% - same push_back problem as fn_803CCF68 (the run appended through PushRun_unk)
 // inferred: builds the table from "value,count" pairs of a CSV
 void U16Table_unk::fn_803CD598(atn::Csv* csv, unsigned int count) {
     if (count == 0) {
@@ -117,13 +122,13 @@ void U16Table_unk::fn_803CD598(atn::Csv* csv, unsigned int count) {
         }
         unsigned short value = atoi(field);
         unsigned short run = atoi(csv->fn_8005B9CC());
-        runs.push_back(U16RunPair_unk(run, value));
+        PushRun_unk(U16RunPair_unk(run, value), &runs);
     }
     this->mRuns = runs.size();
     this->mData = new ((MemoryTag)3, "", "", 0) U16Run_unk[this->mRuns];
     for (unsigned short i = 0; i < this->mRuns; i++) {
-        this->mData[i].mCount = runs[i].mCount;
         this->mData[i].mValue = runs[i].mValue;
+        this->mData[i].mCount = runs[i].mCount;
     }
 }
 
