@@ -974,3 +974,4 @@ en variable antes de la llamada. Pista sin probar del todo: en `fn_804C23E4` el 
 - (estructura-20261206) Em202 vf14 (Spider, SpiderBase, BSpider, ForestSpider, 93,0): huecos de pila del color mezclado; ni otras formas de `operator-`/`operator*` ni `+=` ni locales intermedios.
 - (estructura-20261206) Manager2 fn_804E4B44: el original no reduce `(i - 1) * 0xD5C`; solo `m08[i - 1U]` lo reproduce (95,3), no natural; `operator[](unsigned int)` en FixedArray_unk baja PacketPack.
 - (estructura-20261206) Em203GreaterDaemon fn_8028CFE0: escribir el giro al centro en vez de `FaceCenter_unk()` sube la funcion (95,0) pero cambia el orden del pool y vfD4 baja de 100 a 97,5.
+- (permuta-20261207) FPR sin palanca tras regperm (900 variantes con combinaciones y todas las sueltas): QuadrupedTask vf24 y gemelas (dt f28/f29), Em204Mulue fn_802A8BBC, ControlCliffhang vf0C, LensFlare vf10, LayerOcclusionCPU fn_800B64DC/fn_800B65B4, Event Cut/Channel/Section (1 instruccion).

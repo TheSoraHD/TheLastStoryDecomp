@@ -1,19 +1,22 @@
 # Siguiente sesion
 
-**Sin prompt preparado.** El usuario decide el siguiente lote a la vista de `docs/enlazar3-20261203.md`.
+**Ultimo lote: `permuta-20261207`** (decomp; 2026-12-07 17:32 - 2026-12-08 ~05:30, secuencial sin agentes, regperm de fondo). Mergeado en main si el merge final salio limpio (ver `claude/permuta-resultado-20261208.md`).
 
-**Ultimo lote:** `enlazar3-20261203` (12 h, secuencial sin agentes). Datos 77,04 -> 77,06 % (+312 B), funciones 16537 / 18113 sin cambios, 758 unidades, lost 0. Ninguna candidata a 1-2 funciones cierra: la cola de casi-100 esta agotada (166 funciones barridas con `mutsweep --plateau`, las 10 mas cercanas 13 min cada una). Parches parciales del barrido: `docs/enlazar3-20261203-barrido-parciales.patch`.
+- **Decomp:** funciones 16585 -> **16588** / 18114, codigo 68,77 %, datos 77,19 %, unidades 770, lost 0, avisos 367, labelcheck/rep100 iguales.
+- **Resultado:** `claude/permuta-resultado-20261208.md`. **Port:** `claude/port-permuta-20261207.md` (miembros de SoundRef/MindowsFolder, menus tipados, `SetMode_unk`, `TransMtx_unk.h`, firma de fn_80050900). Sin errores de logica nuevos.
+- `DECOMP_BASE` para la proxima sincronizacion del port: 5485b4d -> main actual (siguen pendientes familias3/decisiones/estructura y esta).
 
-Cifras: **16537 / 18113** funciones, codigo 68,15 %, datos 77,06 % (complete_data 1103550 / 1432078 B), 758 unidades completas, lost 0; <90 % 230, <50 % 70; avisos 380, labelcheck 11, rep100 6.
+## Decisiones pendientes
 
-## Decisiones pendientes para el usuario
+- **MapPartsArea vf14** (95,65 -> 100 % tras `pd.sh`): el parche de regperm (`docs/permuta-20261207-MapPartsArea-vf14.patch`) usa la sonda `Val_unk` y un local que no se lee (regla 2). A) aplicarlo como excepcion; B) dejarlo y buscar la forma natural.
 
-1. ut_TextWriterBase: unidad de relleno de `.sbss` (parche `docs/enlazar3-20261203-ut_TextWriterBase.patch`): enlaza la libreria (~76 B).
-2. OSNet.c (aplicado, a revisar): `__declspec(noinline)` en funciones debiles y estaticas del SDK cuyo codigo quita el enlazador (sus cadenas son los 192 B enlazados).
-3. Compilador Wii/1.5 solo en atn/SinusCurve (+12) y game/Em206CocoonMp (+2) (toca configure.py; `docs/decisiones-20261203.md`).
-4. Port: sync9-sync16 sin merge en la main del port y sin probar en el PC.
+## Pendiente de probar en el PC
 
-## Que atacar
+- `claude/prompt-8h-combate.md` (danos enormes al bloquear).
+- Pruebas de sync20 y las nuevas de estructura (numeros de dano de los estados 9/10, grupos de esferas).
 
-1. Un bloqueo de familia estudiado en fichero suelto: `SetCameraMode_unk` (6 enemigos: el original escribe por un puntero a `GameCamera::m46C`), `Loader::Get_unk<T>` (12 LH_*), push_back de `shared_ptr` de Event (Section/Cut), `NewCampParts*::vf3C`.
-2. Unidades a 3 funciones (50, 38 KB) y las grandes con funciones al 0-90 % (CharaTask, AI_archer_attack01, WUD, GameEventScript, GameUI, PacketPack, iostream).
+## Que atacar despues
+
+- **regperm** (`tools/decomp/regperm.py`, README): de los 358 objetivos quedan ~160 sin barrer (lista en `docs/permuta-20261207.md`: se generan con el mismo criterio desde report.json), y la cola 95-99,5 % con todas las sueltas solo hizo 35 de ~700. Lo que cerro fueron **mutaciones sueltas con puntuacion normalizada**, no las combinaciones: merece una pasada de solo sueltas (`--singles 300 --maxcomp 300`) sobre todo lo que esta por encima del 95 %, empezando por las unidades a una funcion de enlazar (`docs/familias3-20261206-enlace.md`). Cada cierre se reduce con `rpmin.py` y se reescribe a mano en forma natural.
+- Familias sin palanca (no repetir sin idea nueva): `docs/mwcc-blockers.md` (anadidas: vf24 de los cuadrupedos, Em204Mulue fn_802A8BBC, ControlCliffhang vf0C, LensFlare vf10, LayerOcclusionCPU).
+- Regla 10: lo que queda de selfcount (148 no inline) son funciones libres de otras unidades salvo 6 que dependen de vistas (`CrabSkill_unk`, `SaveWork_unk`/`SaveSlot_unk`) o del orden de evaluacion (Font_unk); viewscan 56 casi todo datos con campos desconocidos.
