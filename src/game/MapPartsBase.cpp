@@ -500,11 +500,13 @@ void MapPartsArea::vf10() {
 
 
 // inferred: draws the boxes and cylinders of the areas and the lights of their scenes (debug)
-// NONMATCHING: 95.65% - registers (the area in r31) and the order of the ors of Color::ToU32
+// inferred: the area declared before the loop and the index as int give the registers of the original (found by
+// regperm, permuta-20261207)
 void MapPartsArea::vf14() {
     if (lbl_8087F0A8->mDrawMapBounds != 0) {
-        for (unsigned int i = 0; i < mAreas.size(); i++) {
-            MapArea* area = mAreas[i];
+        MapArea* area;
+        for (int i = 0; i < mAreas.size(); i++) {
+            area = mAreas[i];
             unsigned int j = 0;
             if (area->mSegments.size() != 0) {
                 for (; j < area->mSegments.size(); j++) {
