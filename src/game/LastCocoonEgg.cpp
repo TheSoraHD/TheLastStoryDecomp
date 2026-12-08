@@ -923,7 +923,8 @@ struct EggSegment_unk {
 // inferred: fires the bullet 0x5AB from 10 above the egg along `dir`; it starts where the 30-long segment first
 // meets the egg's own capsule (name invented)
 inline void EggShoot_unk(LastCocoonEgg* egg, atn::Vector3 dir) {
-    atn::Vector3 from = egg->mPos + atn::Vector3(0.0f, 10.0f, 0.0f);
+    atn::Vector3 from = egg->mPos;
+    from.y += 10.0f;
     EggSegment_unk seg;
     seg.mStart = from + dir * 30.0f;
     seg.mEnd = from;
@@ -949,7 +950,8 @@ inline void EggRotate2_unk(Mtx m, char axis, float rad) {
 // inferred: mode 7: charges for 60 frames (effect m252C), then for 45 frames (effect m2538, sound) and shoots: one
 // bullet at each targetable party member ("hips") and six fans of random bullets (count of the skill 0x5AC) around
 // the egg; back to mode 0
-// NONMATCHING: 87.2% - registers of the loop constants and stack slots of the shot locals (the original keeps
+// NONMATCHING: 89.5% - registers of the loop constants and stack slots of the shot locals (start of the shot as
+// mPos with y += 10, not a sum with a zero vector) (the original keeps
 // the segment, the result and the start in other slots and reloads the start through a copy); 4 variants
 void LastCocoonEgg::fn_804562E4() {
     if (m14BC == 0) {
@@ -972,8 +974,9 @@ void LastCocoonEgg::fn_804562E4() {
             m12CC = 1.0f;
             for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = (PlayerTask*)p->mNext) {
                 if (EggIsTarget_unk(p)) {
-                    atn::Vector3 dir = EggNodePos_unk(p->mMotion.GetNodeMtx_unk("hips")) -
-                                       (mPos + atn::Vector3(0.0f, 10.0f, 0.0f));
+                    atn::Vector3 from = mPos;
+                    from.y += 10.0f;
+                    atn::Vector3 dir = EggNodePos_unk(p->mMotion.GetNodeMtx_unk("hips")) - from;
                     PSVECNormalize(&dir, &dir);
                     EggShoot_unk(this, dir);
                 }
