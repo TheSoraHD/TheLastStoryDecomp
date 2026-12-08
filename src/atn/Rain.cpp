@@ -199,17 +199,15 @@ void Rain::fn_800B23C8(atn::MindowsFolder* menu) {
     group->fn_80087E9C("Area Max", &mArea.mMax.x, -10000.0f, 10000.0f, 0.1f, 0, 0);
 }
 
-// NONMATCHING: 89.93% - stack slots and scheduling of the vector temporaries of the ray test
+// NONMATCHING: 97.5% - the ray ends written in the call (no named down/up vectors); stack slots left
 void Rain::fn_800B257C(RainDrop_unk* drop, int randomY) {
     float x = RandRange_unk(mArea.mMin.x, mArea.mMax.x);
     float y = mArea.mMax.y;
     float z = RandRange_unk(mArea.mMin.z, mArea.mMax.z);
-    Vector3 down = mDirection * 1000.0f;
     Vector3 pos(x, y, z);
-    Vector3 up = mDirection * 250.0f;
     Vector3 top(x, y, z);
     Vector3 hit;
-    if (lbl_8087EE98->fn_8004ECC0(&hit, &(top - up), &(pos + down), 0x80000000, 0, 0) == 0) {
+    if (lbl_8087EE98->fn_8004ECC0(&hit, &(top - mDirection * 250.0f), &(pos + mDirection * 1000.0f), 0x80000000, 0, 0) == 0) {
 
         drop->mFloor = mArea.mMin.y;
     } else {
