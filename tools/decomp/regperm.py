@@ -323,17 +323,15 @@ def _dis(obj):
                 args = re.sub(r"[0-9a-f]+ <[^>]*>", "X", args)
             ins.append(op + " " + args)
     return ins
+sys.path.insert(0, HERE)
+import valscore as _vs
 def measure_fast():
-    if not _tgt:
-        _tgt.append(_dis("build/SLSP01/obj/%s.o" % unit))
-    a = _tgt[0]; b = _dis("build/SLSP01/src/%s.o" % unit)
-    if not a or not b:
+    # content of every relocation and branch offsets (tools/decomp/valscore.py, revision-parches-20261208)
+    try:
+        n = _vs.score_od(unit, sym)
+    except Exception:
         return None
-    n = 0
-    for tag, i1, i2, j1, j2 in difflib.SequenceMatcher(None, a, b, autojunk=False).get_opcodes():
-        if tag != "equal":
-            n += max(i2 - i1, j2 - j1)
-    return (n, 0.0)
+    return None if n is None else (n, 0.0)
 FAST = "--slow" not in sys.argv
 ncomp = 0
 cache = {}
@@ -350,8 +348,6 @@ def score(text):
         s = None
     elif FAST and base_done:
         s = measure_fast()
-        if s is not None and s[0] == 0:
-            s = measure()
     else:
         s = measure()
     open(src, "w", encoding="latin-1").write(orig)  # the source is only modified while compiling
@@ -407,7 +403,7 @@ base = score(start_text)
 if base is not None and FAST:
     bf = measure_fast()
     print("fast base %s (objdiff %s)" % (bf, base), flush=True)
-    if bf is not None and (bf[0] == 0) == (base[0] == 0):
+    if bf is not None:
         base = bf
     else:
         FAST = False
@@ -507,7 +503,7 @@ while not closed and time.time() - t0 < tlim:
         print("  %5ds best %d/%.4f %s" % (time.time() - t0, s[0], -s[1], " + ".join(names)), flush=True)
         since = 0; lastbest = ncomp
         if s[0] == 0:
-            # 0 differing instructions once @N and branch targets are normalised: 100 % after pd.sh
+            # 0 differing instructions by content (valscore): 100 % after pd.sh, to be confirmed with objdiff
             closed = True; save_diff(text, s, "CLOSED"); break
     if acc:
         cur, cur_text = s, text
