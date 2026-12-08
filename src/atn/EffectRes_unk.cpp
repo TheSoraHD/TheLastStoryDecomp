@@ -299,41 +299,41 @@ void EffectParticle_unk::fn_80238218(float dt) {
     }
 }
 
-// NONMATCHING: 57.07% - the original keeps the unreachable body with five saved registers and
-// another schedule (only the IsActive_unk inline keeps the body at all)
-int EffectParticle_unk::fn_802383D8(EffectSystem_unk* owner, EffectInst_unk* def, int index) {
+// NONMATCHING: 78.1% - scheduling of the copies (the original stores m04/m08 before loading the matrix).
+// The definition is const (its loads move above the stores to this) and its data is read again for the
+// call (no local)
+int EffectParticle_unk::fn_802383D8(EffectSystem_unk* owner, const EffectInst_unk* def, int index) {
     // inferred: the second test repeats the first one (the body is unreachable but kept)
     if (IsActive_unk()) {
         return 0;
     }
-    if (IsActive_unk()) {
-        mRes = def->mData;
-        m08 = (int)def->mEffect;
-        mMtx = def->mMtx;
-        m90 = owner->mLayer;
-        m38 = def->m08;
-        m3C = (int)def->m0C;
-        m40 = def->m10;
-        m44 = def->m14;
-        m78 = def->mVec;
-        m84 = def->mA8;
-        mDef = index;
-        mTime = 0.0f;
-        mFading = 0;
-        mFlags = 0;
-        m8C = 0;
-        EffectAnimData_unk* res = def->mData;
-        atn::Vector3 pos;
-        float alpha;
-        EffectColor_unk color;
-        if (!fn_80237DA8(res, &res->mDefs[index], &pos, &alpha, &color, 1.0f + res->mDefs[index].mStart)) {
-            pos.z = pos.y = pos.x = alpha = color.b = color.g = color.r = color.a = 0.0f;
-        }
-        fn_80238588(&pos, &alpha, &color);
-        mOwner = owner;
-        return 1;
+    if (!IsActive_unk()) {
+        return 0;
     }
-    return 0;
+    mRes = def->mData;
+    m08 = (int)def->mEffect;
+    mMtx = def->mMtx;
+    m90 = owner->mLayer;
+    m38 = def->m08;
+    m3C = (int)def->m0C;
+    m40 = def->m10;
+    m44 = def->m14;
+    m78 = def->mVec;
+    m84 = def->mA8;
+    mDef = index;
+    mTime = 0.0f;
+    mFading = 0;
+    mFlags = 0;
+    m8C = 0;
+    atn::Vector3 pos;
+    float alpha;
+    EffectColor_unk color;
+    if (!fn_80237DA8(def->mData, &def->mData->mDefs[index], &pos, &alpha, &color, 1.0f + def->mData->mDefs[index].mStart)) {
+        color.a = color.r = color.g = color.b = alpha = pos.x = pos.y = pos.z = 0.0f;
+    }
+    fn_80238588(&pos, &alpha, &color);
+    mOwner = owner;
+    return 1;
 }
 
 void EffectParticle_unk::fn_80238560() {
