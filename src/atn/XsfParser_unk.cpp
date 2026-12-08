@@ -30,14 +30,18 @@ static inline void __SwapInPlace16_unk(unsigned short* p) {
     __sthbrx(*p, p, 0);
 }
 
-// inferred: swapped copy of a float into *dst (MWCC turns the store of the expression into stwbrx)
-static inline void __SwapF_unk(float* dst, float f) {
+// inferred: swapped copy of a float into *dst (MWCC turns the store of the expression into stwbrx); called
+// through __SwapF_unk (one more inline level gives the schedule of the original)
+static inline void __StoreSwappedF_unk(float* dst, float f) {
     unsigned int v = *(unsigned int*)&f;
     *(unsigned int*)dst = (v << 24) | (v >> 24) | ((v >> 8) & 0xFF00) | ((v << 8) & 0xFF0000);
 }
+static inline void __SwapF_unk(float* dst, float f) {
+    __StoreSwappedF_unk(dst, f);
+}
 
 // inferred: keys of a chunk with the other byte order
-// NONMATCHING: 83.6% - registers (count/size/step/p/i one up from the original's r25-r31)
+// NONMATCHING: 97.4% - registers; the swapped stores through two inline levels give the schedule of the original
 extern "C" void fn_805BE8FC(void* self, unsigned int* chunk, XsfCurveSet_unk* curves, int channel) {
     unsigned int count = __Swap32_unk(chunk[0]);
     unsigned int size = __Swap32_unk(chunk[1]);
