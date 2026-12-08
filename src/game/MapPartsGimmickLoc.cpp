@@ -357,7 +357,7 @@ extern "C" GimmickCommon* fn_803EC16C(atn::Task* parent, int id, int index); // 
 extern "C" MapTask* fn_803830A0();                                           // inferred: current map
 extern "C" unsigned int fn_800E0AA8(const std::vector<MapLocator_unk*>* v);  // inferred: size (weak copy)
 extern "C" atn::Matrix3x4 fn_800109E0(const atn::Vector3& rot);              // inferred: rotation matrix
-extern "C" atn::Matrix3x4 fn_800F80A8(const atn::Vector3* pos);              // inferred: translation matrix (game/TransMtx_unk.h)
+extern "C" atn::Matrix3x4 fn_800F80A8(const atn::Vector3& pos);              // inferred: translation matrix (by reference here: with the pointer of game/TransMtx_unk.h the sum is the address of a temporary)
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);
 extern "C" int atoi(const char* s);
 
@@ -476,7 +476,7 @@ void MapPartsGimmickLoc::fn_804985E4() {
             mScenes[i] = part;
             atn::Matrix3x4 m = ScaleMatrix_unk(loc->mScale);
             m.fn_801495E8(fn_800109E0(rot));
-            m.fn_801495E8(fn_800F80A8(&(loc->mPos + m124)));
+            m.fn_801495E8(fn_800F80A8(loc->mPos + m124));
             GetInst_unk(mScenes[i])->fn_8009EE30(m);
             SetLightMap_unk(mScenes[i], &mTexture);
             MapLod_unk* lod = loc->mLod;
