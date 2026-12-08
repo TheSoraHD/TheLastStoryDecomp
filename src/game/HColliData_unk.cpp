@@ -366,15 +366,15 @@ void ColliTreeData_unk::fn_80440184(ColliTreeNode_unk* node) {
     }
 }
 
-// NONMATCHING: 85.3% - the byte swap forms of the original are not all found (see the
-// helpers; the original also has a dead rotation of the first value) and the recursion is inlined once
+// NONMATCHING: 94.75% - the original loads the floats through the entry pointer and stores through five
+// separate pointers; the first array is swapped through a reference (SwapF32r_unk), the others by address
 void ColliTreeData_unk::fn_80440280(void* data, u32_unk count) {
     ColliTreeEntry_unk* e = (ColliTreeEntry_unk*)data;
     for (u32_unk i = 0; i < count; i++) {
         SwapU32x_unk(&e->m00);
         SwapU32x_unk(&e->m04);
         for (int k = 0; k < 3; k++) {
-            SwapF32x_unk(&e->m08[k]);
+            SwapF32r_unk(e->m08[k]);
             SwapF32x_unk(&e->m14[k]);
             SwapF32x_unk(&e->m20[k]);
             SwapF32x_unk(&e->m2C[k]);
