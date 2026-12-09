@@ -327,7 +327,7 @@ char ctype<wchar_t>::do_narrow(wchar_t c, char dfault) const {
     return (char)c;
 }
 
-// NONMATCHING: 92.5% - the original recomputes the table end after the search
+// NONMATCHING: 95.5% - registers of the search
 const wchar_t* ctype<wchar_t>::do_is(const wchar_t* low, const wchar_t* high, mask* vec) const {
     for (; low < high; ++low, ++vec) {
         *vec = __range_map_unk<mask>::find(table_, *low);
@@ -335,27 +335,28 @@ const wchar_t* ctype<wchar_t>::do_is(const wchar_t* low, const wchar_t* high, ma
     return high;
 }
 
-// NONMATCHING: 88% - the original recomputes the table end after the search
+// inferred: the class of the character in a local, then the and with the mask as a mask
 const wchar_t* ctype<wchar_t>::do_scan_is(mask m, const wchar_t* low, const wchar_t* high) const {
     for (; low < high; ++low) {
-        if (__range_map_unk<mask>::find(table_, *low) & m) {
+        mask v = __range_map_unk<mask>::find(table_, *low);
+        if ((mask)(v & m)) {
             break;
         }
     }
     return low;
 }
 
-// NONMATCHING: 88% - the original recomputes the table end after the search
 const wchar_t* ctype<wchar_t>::do_scan_not(mask m, const wchar_t* low, const wchar_t* high) const {
     for (; low < high; ++low) {
-        if (!(__range_map_unk<mask>::find(table_, *low) & m)) {
+        mask v = __range_map_unk<mask>::find(table_, *low);
+        if (!(mask)(v & m)) {
             break;
         }
     }
     return low;
 }
 
-// NONMATCHING: 89.6% - the original recomputes the table end after the search
+// NONMATCHING: 95.4% - registers of the search
 const wchar_t* ctype<wchar_t>::do_toupper(wchar_t* low, const wchar_t* high) const {
     for (; low < high; ++low) {
         *low = __range_map_unk<wchar_t>::find(upper_, *low);
@@ -363,7 +364,7 @@ const wchar_t* ctype<wchar_t>::do_toupper(wchar_t* low, const wchar_t* high) con
     return high;
 }
 
-// NONMATCHING: 89.6% - the original recomputes the table end after the search
+// NONMATCHING: 95.4% - registers of the search
 const wchar_t* ctype<wchar_t>::do_tolower(wchar_t* low, const wchar_t* high) const {
     for (; low < high; ++low) {
         *low = __range_map_unk<wchar_t>::find(lower_, *low);

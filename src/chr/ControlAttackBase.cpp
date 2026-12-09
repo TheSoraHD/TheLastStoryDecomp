@@ -841,15 +841,12 @@ static inline const char* GetShotSe_unk(BulletShot_unk shot) {
     return fn_800EFF04(shot.m0C->mB0);
 }
 
-// NONMATCHING: 83.6% - copies of the shot (BulletShot_unk) and stack layout.
+// NONMATCHING: 98.4% - stack layout of the shot copies (BulletShot_unk copied member by member).
 int ControlHitBackBullet::vf0C() {
-    int result = 0;
     Motion_unk* motion = &mChara->mMotion;
+    int result = 0;
     if (vf24() != 0) {
-        atn::Vector3 front(0.0f, 0.0f, 1.0f);
-        atn::Matrix3x4 m;
-        m.SetRotationY_unk(mChara->mRot.y);
-        PSMTXMultVec(m.m, &front, &front);
+        atn::Vector3 front = GetFront_unk(mChara->mRot);
         for (unsigned int i = 0; i < mBullets.mSize; i++) {
             HomingBullet* bullet = mBullets.mData[i];
             CharaTask* target = bullet->m88;

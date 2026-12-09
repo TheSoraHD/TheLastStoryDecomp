@@ -2768,8 +2768,8 @@ int Manager::fn_8048B3B8(int type) {
 
 // inferred: value at `t` of a curve: integral over [0, t] of the curve (and of the second one), or the
 // height of the curve path where its first coordinate is `t` (bisection, ten steps)
-// NONMATCHING: 86.71% - scheduling and stack slots of the inlined Bezier point (the original evaluates the
-// third control point first and keeps 0.5 on the stack)
+// NONMATCHING: 89.4% - scheduling and stack slots of the inlined Bezier point (the original evaluates the
+// third control point first); the parameter t is reused as the bisection step (kept on the stack)
 float Manager::fn_8048B720(Curve_unk* curve, float t) {
     float v = t;
     if (curve->m04 != 0) {
@@ -2778,19 +2778,20 @@ float Manager::fn_8048B720(Curve_unk* curve, float t) {
             v += Integral_unk(curve->m08, 0.0f, t);
         }
     } else if (curve->m0C != 0) {
-        float x = 0.5f;
-        float step = 0.5f;
+        float x;
+        t = 0.5f;
+        x = 0.5f;
         atn::Vector3 p(0.0f, 0.0f, 0.0f);
         for (int i = 0; i < 10; i++) {
             p = curve->m0C->GetPos_unk(x);
             if ((float)__fabs(v - p.x) < 0.001f) {
                 break;
             }
-            step *= 0.5f;
+            t *= 0.5f;
             if (v > p.x) {
-                x += step;
+                x += t;
             } else {
-                x -= step;
+                x -= t;
             }
         }
         v = p.y;

@@ -92,19 +92,31 @@ inline basic_stringbuf<C, T, A>::basic_stringbuf(ios_base::openmode which) : mMo
     }
 }
 
+// inferred: range constructor of MSL (reserve(last - first) and the range replace; declared in std/string.h)
+template <class T, class Tr, class A>
+template <class It>
+inline basic_string<T, Tr, A>::basic_string(It first, It last) {
+    random_access_iterator_tag tag;
+    __zero();
+    reserve(last - first);
+    do_replace(0, 0, first, last, tag);
+}
+
 // inferred: the written part (up to the high-water mark) or the readable part
-// NONMATCHING: 88.53% - the original uses a range constructor of basic_string (reserve(last - first) and the
-// range replace; with it 98.97%, first/last swapped between r30 and r31): not declared in std/string.h
-// to keep that header (included by every unit) unchanged
+// inferred: the ends are read into locals, end first (the original loads the end before the start)
 template <class C, class T, class A>
 basic_string<C, T, A> basic_stringbuf<C, T, A>::str() const {
     if (mMode & ios_base::out) {
         if (mHigh < this->mPptr) {
             mHigh = this->mPptr;
         }
-        return basic_string<C, T, A>(this->mPbase, mHigh - this->mPbase);
+        C* high = mHigh;
+        C* base = this->mPbase;
+        return basic_string<C, T, A>(base, high);
     }
-    return basic_string<C, T, A>(this->mEback, this->mEgptr - this->mEback);
+    C* end = this->mEgptr;
+    C* begin = this->mEback;
+    return basic_string<C, T, A>(begin, end);
 }
 
 // inferred: MSL <sstream> string stream (vtable 0x8078B080): the basic_iostream part at 0x00, the

@@ -396,7 +396,10 @@ inline void Em316LastLaser::Appear_unk(const atn::Vector3& pos, const atn::Vecto
     atn::Vector3 erot;
     Color4f_unk color;
     SetState_unk(6);
-    SetAppear_unk(pos, offset);
+    m14D4 = pos;
+    atn::Vector3 e = pos + offset;
+    m14E0 = e;
+    mPos = pos;
     erot.x = 0.0f;
     erot.y = 0.0f;
     erot.z = 0.0f;
@@ -430,13 +433,16 @@ void Em316LastLaser::vf80(const atn::Vector3& pos, const atn::Vector3& offset) {
 }
 
 
-// NONMATCHING: 62.6% - the original inlines vf80 here and keeps the addresses of both arguments (m14C8 and the
-// zero vector) in saved registers from before the state reset; with a copy of the body as an inline MWCC
-// rematerializes them after the calls (~8 variants: references, pointers, devirtualized call)
+// inferred: two levels of inline in the original (the stack slots of the locals of Appear_unk are in the
+// order of vf80, each level reverses them); a member forwarder swaps r30/r31 (name invented)
+static inline void AppearAt_unk(Em316LastLaser* self, const atn::Vector3& pos, const atn::Vector3& offset) {
+    self->Appear_unk(pos, offset);
+}
+
 void Em316LastLaser::vfEC() {
     if (m14C0 >= 120) {
         mStatus.fn_8012D8B8();
-        Appear_unk(m14C8, lbl_807C7030);
+        AppearAt_unk(this, m14C8, lbl_807C7030);
     } else {
         m14F0.y += m14FC;
     }

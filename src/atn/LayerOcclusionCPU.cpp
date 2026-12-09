@@ -509,7 +509,7 @@ inline int ClampRow_unk(int v, const int& lo, const int& hi) {
     return v < lo ? lo : (v > hi ? hi : v);
 }
 
-// NONMATCHING: 89.2% - the farthest depth goes through __fsel and frsp here (fsel + fmr in the original),
+// NONMATCHING: 91.6% - the farthest depth goes through __fsel and frsp here (fsel + fmr in the original),
 // stack slots of the bounds, registers of the edge walks
 // inferred: draws the convex polygon `verts` (x, y, depth; screen coordinates of the 32x32 buffer) into the
 // occlusion buffer with its farthest depth: finds the top edge, walks the left and right edges down to the
@@ -585,14 +585,14 @@ void LayerOcclusionCPU::fn_800B5528(const float* verts, int count) {
     if (flat + (yEnd - yStart) - 1 <= 0) {
         return;
     }
-    int skip = !flat;
+    int skip = (flat == 0);
     do {
         int next = (count + left + dir) % count;
         fn_800B543C(pts[left].x, pts[left].y, pts[next].x, pts[next].y, 1, skip);
         skip = 0;
         left = next;
     } while (left != bottom);
-    skip = !flat;
+    skip = (flat == 0);
     int back = -dir;
     do {
         int next = (count + right + back) % count;

@@ -7,6 +7,7 @@
 #include "game/AiTarget.h"
 #include "game/PlayerManager.h"
 #include "std/tree.h"
+#include "atn/Segment_unk.h"
 #include "std/msl_common.h"
 #include "atn/DebugMessages_unk.h"
 
@@ -37,22 +38,21 @@ struct TeamDistNode_unk {
     __msl_size_t mParent; // inferred: parent pointer, bit 0 = red (std::__tree_node_base)
     TeamDistPair_unk mValue;
 
-    // inferred: MSL tree iterator increment (inlined)
-    TeamDistNode_unk* Next_unk() {
-        TeamDistNode_unk* node = this;
+    // inferred: MSL tree iterator increment (inlined; the iterator is updated in place)
+    static void Next_unk(TeamDistNode_unk*& node) {
         if (node->mRight != 0) {
-            node = node->mRight;
-            while (node->mLeft != 0) {
-                node = node->mLeft;
+            TeamDistNode_unk* next = node->mRight;
+            while (next->mLeft != 0) {
+                next = next->mLeft;
             }
-            return node;
-        }
-        TeamDistNode_unk* parent = (TeamDistNode_unk*)(node->mParent & ~1);
-        while (node != parent->mLeft) {
+            node = next;
+        } else {
+            TeamDistNode_unk* parent;
+            while (node != (parent = (TeamDistNode_unk*)(node->mParent & ~1))->mLeft) {
+                node = parent;
+            }
             node = parent;
-            parent = (TeamDistNode_unk*)(node->mParent & ~1);
         }
-        return parent;
     }
 };
 // inferred: result of map::insert (the bool is a constant temporary in .sdata)
@@ -87,14 +87,14 @@ struct TeamDistTreeData_unk {
     Node* InsertNode_unk(Node* parent, bool left, bool leftmost, const typename Node::Value& value);
     // inferred: map::find
     Node* Find_unk(const float& key) {
-        Node* result = End_unk();
         Node* node = mRoot;
+        Node* result = End_unk();
         while (node != 0) {
-            if (Less_unk(node->mValue.first, key)) {
-                node = node->mRight;
-            } else {
+            if (!Less_unk(node->mValue.first, key)) {
                 result = node;
                 node = node->mLeft;
+            } else {
+                node = node->mRight;
             }
         }
         if (result == End_unk() || Less_unk(key, result->mValue.first)) {
@@ -105,8 +105,8 @@ struct TeamDistTreeData_unk {
     // inferred: map::insert
     TeamDistResult_unk Insert_unk(const typename Node::Value& value) {
         Node* pred;
-        bool left;
         bool leftmost;
+        bool left;
         Node* parent = FindInsertPos_unk(value.first, pred, left, leftmost);
         if (pred == 0 || Less_unk(pred->mValue.first, value.first)) {
             return TeamDistResult_unk(InsertNode_unk(parent, left, leftmost, value), true);
@@ -464,8 +464,8 @@ int TeamAI_unk::SelectPoint_unk(int index, P** points, int mode) {
     return -1;
 }
 
-// NONMATCHING: 87.6% - smaller frame (the original keeps more vector temporaries on the stack) and the
-// unused result of the inlined map::insert is not stored here; registers
+// NONMATCHING: 95.2% - the unused result of the inlined map::insert is not stored here (16 bytes of
+// frame); registers. Segment_unk for the line and the midpoint written twice give the original's temporaries
 // inferred: sends the team as a whole (mode 3: across the line from the members to the points, mode 4:
 // along it): the members and the points are sorted by their position on the line and paired in order
 // (three instantiations; names invented)
@@ -494,32 +494,31 @@ void TeamAI_unk::Move_unk(int kind, TeamPointList_unk<P>* list, unsigned int fla
         }
     }
     if (members > 0) {
-        center *= 1.0f / members;
+        float inv = 1.0f / members;
+        center *= inv;
     }
     atn::Vector3 target(0.0f, 0.0f, 0.0f);
     int count = 0;
-    for (P** point = list->mPoints; *point != 0; point++) {
+    for (int i = 0; list->mPoints[i] != 0; i++) {
         count++;
-        target += (*point)->mPos;
+        target += list->mPoints[i]->mPos;
     }
     if (count > 0) {
-        target *= 1.0f / count;
+        float inv = 1.0f / count;
+        target *= inv;
     }
     atn::Vector3 dir = target - center;
     atn::Vector3 axis;
-    atn::Vector3 start;
-    atn::Vector3 end;
+    Segment_unk line;
     if (mode == 3) {
-        atn::Vector3 up(0.0f, 1.0f, 0.0f);
         atn::Vector3 side;
-        PSVECCrossProduct(&dir, &up, &side);
-        atn::Vector3 mid = (target + center) * 0.5f;
-        start = mid - side;
-        end = mid + side;
+        PSVECCrossProduct(&dir, &atn::Vector3(0.0f, 1.0f, 0.0f), &side);
+        line.mStart = (target + center) * 0.5f - side;
+        line.mEnd = (target + center) * 0.5f + side;
         axis = side * 2.0f;
     } else if (mode == 4) {
-        start = target;
-        end = center;
+        line.mStart = target;
+        line.mEnd = center;
         axis = target - center;
     }
     TeamDistMap_unk charas;
@@ -537,8 +536,7 @@ void TeamAI_unk::Move_unk(int kind, TeamPointList_unk<P>* list, unsigned int fla
             continue;
         }
         float len = PSVECSquareMag(&axis);
-        atn::Vector3 d = start - chara->mPos;
-        float t = -PSVECDotProduct(&axis, &d) / len;
+        float t = -PSVECDotProduct(&axis, &(line.mStart - chara->mPos)) / len;
         if (charas.Find_unk(t) != charas.End_unk()) {
             t += 0.001f * ((rand() % 1001) / 1000.0f);
         }
@@ -546,8 +544,7 @@ void TeamAI_unk::Move_unk(int kind, TeamPointList_unk<P>* list, unsigned int fla
     }
     for (int i = 0; i < count; i++) {
         float len = PSVECSquareMag(&axis);
-        atn::Vector3 d = start - list->mPoints[i]->mPos;
-        float t = -PSVECDotProduct(&axis, &d) / len;
+        float t = -PSVECDotProduct(&axis, &(line.mStart - list->mPoints[i]->mPos)) / len;
         if (points.Find_unk(t) != points.End_unk()) {
             t += 0.001f * ((rand() % 1001) / 1000.0f);
         }
@@ -567,8 +564,8 @@ void TeamAI_unk::Move_unk(int kind, TeamPointList_unk<P>* list, unsigned int fla
         } else if (kind == 2) {
             ((CharaTask*)c->mValue.second)->fn_8017039C(p->mValue.second, 0);
         }
-        c = c->Next_unk();
-        p = p->Next_unk();
+        TeamDistNode_unk::Next_unk(c);
+        TeamDistNode_unk::Next_unk(p);
     }
 }
 

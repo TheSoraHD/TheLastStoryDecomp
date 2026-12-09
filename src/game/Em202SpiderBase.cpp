@@ -459,9 +459,14 @@ void Em202SpiderBase::vf40(HitMsg_unk* msg) {
     }
 }
 
-// NONMATCHING: 83.15% - order of the int-to-float conversions of `frames` and of the vector temporaries
-// (10 variants)
+// NONMATCHING: 90.9% - written as its twin Em308ParmCrab::vf80 (same code in the original: frame count in
+// m159C, gravity through an inline, flags after the jump speed); stack order of the temporaries
 // inferred: jumps to pos + offset (state 13) in the frames of the motion 0x68
+// inferred: gravity per frame (as Gravity_unk of game/Em308ParmCrab.cpp; name invented)
+inline float SpiderGravity_unk(GameConfig_unk* s) {
+    return -98.1f / (float)(s->m030 * s->m030);
+}
+
 void Em202SpiderBase::vf80(const atn::Vector3& pos, const atn::Vector3& offset) {
     ResetAttack_unk();
     m58C = 13;
@@ -471,14 +476,11 @@ void Em202SpiderBase::vf80(const atn::Vector3& pos, const atn::Vector3& offset) 
     mMotion.mTracks[0].m0C = 1.0f;
     mMotion.fn_80097C08(0, 0x68, 0, 0, 1, 0.0f, 0.1f);
     atn::Vector3 dest = pos + offset;
-    int frames = (int)mMotion.fn_80097D7C(0);
-    m159C = frames;
-    float inv = 1.0f / frames;
-    m1548 = (dest - mPos) * inv;
+    m159C = (int)mMotion.fn_80097D7C(0);
+    m1548 = (dest - mPos) * (1.0f / (float)m159C);
+    m1548.y -= 0.5f * ((float)m159C * SpiderGravity_unk(lbl_8087F0A8));
     m1590 = 0;
     mColli.mFlags &= ~1;
-    int fps = lbl_8087F0A8->m030;
-    m1548.y -= 0.5f * (frames * (-98.1f / (float)(fps * fps)));
 }
 
 void Em202SpiderBase::vf7C(int arg) {

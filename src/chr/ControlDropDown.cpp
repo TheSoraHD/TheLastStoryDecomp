@@ -135,8 +135,7 @@ int ControlDropDown::vf0C() {
                     for (int i = 0; i < 4; i++) {
                         Mtx m;
                         PSMTXRotRad(m, 'y', 1.5707964f * i);
-                        atn::Vector3 p = mChara->mPos + RotY_unk(m, atn::Vector3(0.0f, 0.0f, 2.0f));
-                        bottom = top = p;
+                        bottom = top = mChara->mPos + RotY_unk(m, atn::Vector3(0.0f, 0.0f, 2.0f));
                         bottom.y -= 500.0f;
                         colli = lbl_8087EE98;
                         if (colli->fn_8004ED34(0, &top, &bottom, mChara->fn_80179D44() | 0x80000000, 0, 0)) {

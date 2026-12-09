@@ -894,14 +894,14 @@ int ActionEnvSound::vf0C(Action* arg, int phase) {
     return 0;
 }
 
-// NONMATCHING: 89.8% - load order of GameBgm::sInstance and the action length (tried locals for the
-// instance, the length and the parameter)
+// NONMATCHING: 93.0% - the original loads the volume before the length and the instance test (here, read
+// through a reference to the parameter, it is loaded at the call) and keeps the parameter pointer in r5
 int ActionMusicPlay::vf0C(Action* arg, int phase) {
     if (phase == 5 || phase == 0) {
         arg->fn_805381A0();
         EventManager_unk* manager = arg->fn_805381C8();
         int id = arg->GetParam_unk(0)->m04.i;
-        float volume = arg->GetParam_unk(1)->m04.f;
+        const float& volume = arg->GetParam_unk(1)->m04.f;
         int fade = arg->m18 + arg->m1C;
         if (GameBgm::sInstance != 0) {
             if (lbl_8087F540->mC4 != 0) {

@@ -64,38 +64,37 @@ int Text::vf0C() {
     return 0;
 }
 
-// NONMATCHING: 92.6% - the original keeps the half size in r30 and reuses the size register for the
+// NONMATCHING: 97.9% - registers of the data pointer and of the half size (r28/r30 in the original); the size register is reused for the
 // total (one saved register less), and tests the size with bne/b; same empty-name object as above
 void Text::fn_80505FC4(const wchar_t* data, unsigned long size) {
-    if (data == 0) {
-        return;
-    } else if (size == 0) {
+    if (data == 0 || size == 0) {
         return;
     }
     atn::CsvU csv;
-    csv.SetData(data, size / 2);
-    unsigned long total = 0;
+    unsigned long len = size / 2;
+    size = 0;
+    csv.SetData(data, len);
     while (csv.fn_8005BBF8()) {
         const wchar_t* f = csv.fn_8005B9CC();
         if (f[0] == 0 || f[0] == L';' || f[0] == L'#') {
             continue;
         }
-        total += wcslen(csv.fn_8005B9CC()) + 1;
+        size += wcslen(csv.fn_8005B9CC()) + 1;
     }
-    lbl_8087F868 = new ((MemoryTag)1, "", "", 0) wchar_t[total];
+    lbl_8087F868 = new ((MemoryTag)1, "", "", 0) wchar_t[size];
     unsigned long pos = 0;
     int i = 0;
-    csv.SetData(data, size / 2);
+    csv.SetData(data, len);
     while (csv.fn_8005BBF8()) {
         const wchar_t* f = csv.fn_8005B9CC();
         if (f[0] == 0 || f[0] == L';' || f[0] == L'#') {
             continue;
         }
-        const wchar_t* s = csv.fn_8005B9CC();
-        fn_800DD3FC(lbl_8087F868 + pos, L"%s", s);
+        f = csv.fn_8005B9CC();
+        fn_800DD3FC(lbl_8087F868 + pos, L"%s", f);
         mTexts[i].mPtr = lbl_8087F868 + pos;
+        pos += wcslen(f) + 1;
         i++;
-        pos += wcslen(s) + 1;
         if (i >= 0x139) {
             break;
         }

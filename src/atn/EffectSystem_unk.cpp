@@ -1218,10 +1218,16 @@ static inline bool EffectAnimFlag_unk(const EffectAnimData_unk* data, int emitte
     return (data->mAnimFlags[emitter] & flag) == flag;
 }
 
-// NONMATCHING: 89% - written from the original; the vector temporaries and the order of the stores of
+// NONMATCHING: 94.4% - written from the original; a 12-byte temporary of the velocity (copy of v) and the order of the stores of
 // the translation differ
 // inferred: moves an instance (animated: by the curves 12-14 from its first frame; else by its velocity,
 // damped per axis) and starts its slots every period frames
+// inferred: sets the translation of a matrix (name invented)
+static inline void EffSetTrans_unk(atn::Matrix3x4& m, float x, float y, float z) {
+    m.m[0][3] = x;
+    m.m[1][3] = y;
+    m.m[2][3] = z;
+}
 void EffectSystem_unk::fn_802301EC(EffectInst_unk* inst, EffectParam_unk* param, float* mtx) {
     if ((inst->m1A & 0x7F) == 0) {
         return;
@@ -1263,7 +1269,7 @@ void EffectSystem_unk::fn_802301EC(EffectInst_unk* inst, EffectParam_unk* param,
         d.z *= inst->mA8;
         PSMTXMultVec(rot.m, &d, &d);
         d += inst->mMtx.GetTrans_unk();
-        inst->mMtx.fn_801479E4(d);
+        EffSetTrans_unk(inst->mMtx, d.x, d.y, d.z);
     } else {
         atn::Matrix3x4 rot = inst->m6C;
         rot.m[0][3] = 0.0f;
@@ -1276,14 +1282,15 @@ void EffectSystem_unk::fn_802301EC(EffectInst_unk* inst, EffectParam_unk* param,
         PSMTXMultVec(rot.m, &v, &v);
         v = v * sTimeStep;
         v += inst->mMtx.GetTrans_unk();
-        inst->mMtx.fn_801479E4(v);
+        EffSetTrans_unk(inst->mMtx, v.x, v.y, v.z);
         if (sFrameStep != 0) {
             v = Vector3(v.x * param->mC8, v.y * param->mCC, v.z * param->mD0);
-            inst->mMtx.fn_801479E4(v);
+            EffSetTrans_unk(inst->mMtx, v.x, v.y, v.z);
         }
     }
     inst->mC8 = 0.0f;
-    inst->mMtx.fn_801479E4(inst->mMtx.GetTrans_unk() + inst->mVec * sTimeStep);
+    Vector3 pos = inst->mMtx.GetTrans_unk() + inst->mVec * sTimeStep;
+    EffSetTrans_unk(inst->mMtx, pos.x, pos.y, pos.z);
     if (frame % period == 0) {
         for (int i = 0; i < count; i++) {
             fn_8022DA70(this, inst->mData, inst, param, (float)i / (float)count);

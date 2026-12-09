@@ -147,7 +147,7 @@ inline atn::Vector3 GetLocal_unk(Event::Path* path, float t) {
     }
     float d = path->mSpline.mLength * t;
     for (int i = 0; i < path->mSpline.mNumSegments - 1; i++) {
-        float len = path->mSpline.mLengths.mData[i];
+        float len = path->mSpline.mLengths[i];
         if (d <= len) {
             float u = 0.0f == d ? 0.0f : d / len;
             return GetPoint_unk(path, i, u);
@@ -158,8 +158,9 @@ inline atn::Vector3 GetLocal_unk(Event::Path* path, float t) {
 }
 
 // inferred: world position at `t` (0..1) along the path
-// NONMATCHING: 89.9% - order of the z store in the Vector3 copies (paired-single helper of
-// math/Vec.h) and the reload of the segment count.
+// NONMATCHING: 90.3% - order of the z store in the Vector3 copies (paired-single helper of
+// math/Vec.h) and the reload of the segment count; the lengths read with operator[] as in the twin
+// Actor::GetPathPos_unk (Event/ActionActorPosition).
 atn::Vector3 Event::Path::fn_8054856C(float t) {
     if (this->mPoints.mSize < 2) {
         return lbl_807C7030;

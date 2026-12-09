@@ -25,8 +25,10 @@ public:
     // inferred: inlined in num_put::do_put (atn/EffectManager 0x8023C0C0)
     int_type sputc(char_type c) {
         if (mPptr < mEpptr) {
-            *mPptr = c;
-            return (unsigned char)*mPptr++;
+            char_type* p = mPptr;
+            *p = c;
+            mPptr = p + 1;
+            return (unsigned char)*p;
         }
         return overflow((unsigned char)c);
     }

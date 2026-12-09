@@ -367,7 +367,7 @@ inline TownNode_unk* TownTreeFind_unk(TownTree_unk* tree, int key) {
 // BLOCKSHOW list of the block, or the blocks of the mWidth x mHeight area around it (names invented)
 TownBlockList_unk TownTask::fn_805B827C(int x, int z, int special) {
     TownBlockList_unk list;
-    if (special != 0 && lbl_8087F430 != 0 && (lbl_8087F430->mFlags & 2) == 2 && lbl_8087F430->m550C.m30 == 0) {
+    if (special != 0 && lbl_8087F430 != 0 && lbl_8087F430->IsFlag_unk(2) && lbl_8087F430->m550C.m30 == 0) {
         atn::Vector3 v = this->m168 - atn::Vector3(104.0f, 0.0f, 235.0f);
         v.y = 0.0f;
         if (PSVECSquareMag(&v) < 900.0f && lbl_8087F430 != 0 && lbl_8087F430->fn_80370174(0x713)) {

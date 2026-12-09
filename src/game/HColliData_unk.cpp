@@ -43,6 +43,20 @@ struct ColliFace_unk {
     u32_unk m40; // inferred: not swapped
 };
 
+// inferred: entry of chunk 0x207 (layout from the byte swap of fn_8043F908)
+struct ColliObjectPart_unk {
+    u32_unk m00;
+    u32_unk m04;
+    u32_unk m08;
+    u32_unk m0C;
+    float m10[3];
+    float m1C[4];
+    float m2C[3];
+    u32_unk m38[6];
+    float m50[3];
+    float m5C[3];
+};
+
 // inferred: self-relative offset stored in place
 inline void* Rel_unk(void* field) {
     return (char*)field + *(int*)field;
@@ -138,23 +152,51 @@ void ColliObjectData_unk::fn_8043F694() {
     }
 }
 
-// NONMATCHING: 82.9% - the byte swap forms of the original are not all found (see the
-// helpers; the original also has a dead rotation of the first value) and the recursion is inlined once
-void ColliObjectData_unk::fn_8043F908(void* data) {
-    char* p = (char*)data;
-    SwapU32x_unk(p);
-    SwapU32x_unk(p + 4);
-    SwapU32x_unk(p + 8);
+// inferred: float swap through a reference (the load and the stwbrx address are separate inductions)
+inline void SwapF32r_unk(float& v) {
+    float f = v;
+    __stwbrx(*(u32_unk*)&f, &v, 0);
+}
+
+// inferred: the swap expression in another order (gives the dead slwi + rlwimi rotation of fn_8043F908)
+inline void SwapU32y_unk(u32_unk* p) {
+    u32_unk v = *p;
+    *p = (v >> 24) | (v << 24) | ((v >> 8) & 0xFF00) | ((v << 8) & 0xFF0000);
+}
+
+// inferred: swaps four floats with one temporary
+inline void SwapF32x4_unk(float* q) {
+    float f;
+    float* p;
+    p = &q[0];
+    f = *p;
+    __stwbrx(*(u32_unk*)&f, p, 0);
+    p = &q[1];
+    f = *p;
+    __stwbrx(*(u32_unk*)&f, p, 0);
+    p = &q[2];
+    f = *p;
+    __stwbrx(*(u32_unk*)&f, p, 0);
+    p = &q[3];
+    f = *p;
+    __stwbrx(*(u32_unk*)&f, p, 0);
+}
+
+// NONMATCHING: 87.3% - only the place of the four pointer increments of the loop differs (the original
+// adds each one right after its stwbrx); valscore 9. The dead rotation of the first value is the mask
+// expression that MWCC turns into stwbrx (SwapU32y_unk order)
+__declspec(noinline) void ColliObjectData_unk::fn_8043F908(void* data) { // called with bl by fn_8043F694
+    ColliObjectPart_unk* p = (ColliObjectPart_unk*)data;
+    SwapU32y_unk(&p->m00);
+    SwapU32y_unk(&p->m04);
+    SwapU32y_unk(&p->m08);
     for (int k = 0; k < 3; k++) {
-        SwapF32_unk(p + 0x10 + k * 4);
-        SwapF32_unk(p + 0x2C + k * 4);
-        SwapF32_unk(p + 0x50 + k * 4);
-        SwapF32_unk(p + 0x5C + k * 4);
+        SwapF32r_unk(p->m10[k]);
+        SwapF32r_unk(p->m2C[k]);
+        SwapF32r_unk(p->m50[k]);
+        SwapF32r_unk(p->m5C[k]);
     }
-    SwapF32_unk(p + 0x1C);
-    SwapF32_unk(p + 0x20);
-    SwapF32_unk(p + 0x24);
-    SwapF32_unk(p + 0x28);
+    SwapF32x4_unk(p->m1C);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -210,6 +252,8 @@ struct ColliTreeData_unk {
             SwapU32x_unk(&root->mTop);
         }
     }
+    // inferred: the same with the arguments by reference (the chunk swap passes the size expression)
+    void SwapEntriesRef_unk(void* const& data, const u32_unk& count) { SwapEntries_unk(data, count); }
     void SwapEntries_unk(void* data, u32_unk count) {
         char* p = (char*)data;
         for (u32_unk j = 0; j < count; j++) {
@@ -283,7 +327,7 @@ ColliTreeData_unk::ColliTreeData_unk(void* data) : mFile(data, *(const u32_unk*)
 
 ColliTreeData_unk::~ColliTreeData_unk() {}
 
-// NONMATCHING: 90.0% - the byte swap forms of the original are not all found (see the
+// NONMATCHING: 90.7% - the byte swap forms of the original are not all found (see the
 // helpers; the original also has a dead rotation of the first value) and the recursion is inlined once
 void ColliTreeData_unk::fn_8043FEE8() {
     ChunkFile_unk::Chunk* c = mFile.m10->mChunks;
@@ -300,7 +344,7 @@ void ColliTreeData_unk::fn_8043FEE8() {
             fn_80440280(c->mData, c->mSize / 0x48);
             break;
         case 0x204:
-            SwapEntries_unk(c->mData, c->mSize >> 5);
+            SwapEntriesRef_unk(c->mData, c->mSize >> 5);
             break;
         }
     }
@@ -322,15 +366,15 @@ void ColliTreeData_unk::fn_80440184(ColliTreeNode_unk* node) {
     }
 }
 
-// NONMATCHING: 85.3% - the byte swap forms of the original are not all found (see the
-// helpers; the original also has a dead rotation of the first value) and the recursion is inlined once
+// NONMATCHING: 94.75% - the original loads the floats through the entry pointer and stores through five
+// separate pointers; the first array is swapped through a reference (SwapF32r_unk), the others by address
 void ColliTreeData_unk::fn_80440280(void* data, u32_unk count) {
     ColliTreeEntry_unk* e = (ColliTreeEntry_unk*)data;
     for (u32_unk i = 0; i < count; i++) {
         SwapU32x_unk(&e->m00);
         SwapU32x_unk(&e->m04);
         for (int k = 0; k < 3; k++) {
-            SwapF32x_unk(&e->m08[k]);
+            SwapF32r_unk(e->m08[k]);
             SwapF32x_unk(&e->m14[k]);
             SwapF32x_unk(&e->m20[k]);
             SwapF32x_unk(&e->m2C[k]);

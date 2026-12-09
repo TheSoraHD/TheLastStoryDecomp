@@ -446,12 +446,11 @@ void fn_805B6018(void) {
     SimpleControl.audioState = 0;
 }
 
-// NONMATCHING: 89.26% - same stores, but the original loads movieDataOffsets/firstFrameSize/
-// targetVolume between the isValid and the validSample stores and keeps zero in r6 and the base in
-// r7 (here the other way round). Tried counter types and statement orders.
+// NONMATCHING: 93.3% - with a 16-bit counter only the order of the movieDataOffsets/firstFrameSize/
+// targetVolume loads and the zero/base registers (r6/r7) are left.
 // THPSimpleLoadStop
 BOOL fn_805B602C(void) {
-    s32 i;
+    s16 i;
 
     if (SimpleControl.open && SimpleControl.audioState == 0) {
         SimpleControl.preFetchState = 0;

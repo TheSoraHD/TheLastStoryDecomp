@@ -192,7 +192,7 @@ int Lemon::vf40(GimmickMsg_unk* msg) {
     return m54;
 }
 
-// NONMATCHING: 79.6% - register allocation and scheduling: the original copies the second vector of
+// NONMATCHING: 81.3% - register allocation and scheduling: the original copies the second vector of
 // the (unused) segment through its own address register (0xB4) and computes the reflected velocity
 // in another order; tried two named vectors, the segment before/after the gravity and other
 // forms of the negated projection
@@ -207,7 +207,7 @@ void Lemon::fn_80415F6C() {
     sphere.mCenter = m6C;
     sphere.mCenter.y += mRadius;
     sphere.mRadius = mRadius;
-    if (fn_80416268(&res, &sphere.mCenter, &mVel, mRadius) != 0) {
+    if (fn_80416268(&res, &sphere.mCenter, &mVel, sphere.mRadius) != 0) {
         atn::Vector3 newPos = res.m10 - atn::Vector3(0.0f, mRadius, 0.0f);
         atn::Vector3 d = newPos - (m6C + mVel);
         if (PSVECSquareMag(&d) > 0.0f) {

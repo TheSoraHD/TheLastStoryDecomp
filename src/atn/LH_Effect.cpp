@@ -22,10 +22,8 @@ inline bool EffectTexturePair_unk::IsLoading_unk() {
 // inferred: entry of the effect data, EffectFileEntry_unk of atn/EffectFileEntry_unk.h
 typedef EffectFileEntry_unk EffectEntry_unk;
 
-// inferred: effect data (0x44 bytes, cleared with memset; functions at 0x80239030/0x802396A0)
+// inferred: effect data (0x44 bytes, cleared with memset by LoadEffect after mParsed; functions at 0x80239030/0x802396A0)
 struct EffectData_unk {
-    EffectData_unk() { memset(this, 0, sizeof(EffectData_unk)); }
-
     unsigned char m00[8];
     unsigned int mNumEntries;  // 0x08
     EffectEntry_unk* mEntries; // 0x0C
@@ -40,7 +38,7 @@ namespace atn {
 // inferred from __vt__Q23atn10LoadEffect (0x8078FCD0)
 class LoadEffect : public LoadCore {
 public:
-    LoadEffect(const char* path) : LoadCore(path), mParsed(0) {}
+    LoadEffect(const char* path) : LoadCore(path), mParsed(0) { memset(&mData, 0, sizeof(mData)); }
     virtual ~LoadEffect();
     virtual void vf0C();
 

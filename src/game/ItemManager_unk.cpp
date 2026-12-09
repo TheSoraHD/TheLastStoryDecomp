@@ -336,89 +336,89 @@ extern "C" int fn_80444EFC(CharaTask* chara);
 // inferred: gets the entry `index` (drawn when negative) of the drop table `table`: the items used at once
 // (kind 3 or flag 0x100) are applied to the leader, the money is added and the other items go to the bag;
 // `message` shows the message of the battle. Returns 0 without a table or an entry (game/BattleTask)
-// NONMATCHING: 88.7% - the original keeps the constants 0, -1, 1 and 0xF0000 in r19-r23 for the whole
-// function (stack frame 0x80) and shares the final `return 1`
+// NONMATCHING: 90.2% - the original keeps the constants 0, -1, 1 and 0xF0000 in r19-r23 for the whole
+// function (stack frame 0x80); the found entry is handled inside `if (i >= 0)` with one `return 1`
 int Inventory::fn_80444020(int table, int message, int index, CharaTask* chara, int arg, int* outCode, int* outCount, int* outAdded) {
     TreasureBox_unk* t = fn_8021E444(table);
     if (t == 0) {
         return 0;
     }
     int i = index < 0 ? t->fn_8021E5A4(Inventory::Order() != 0 ? Inventory::Order()->fn_8044909C() : 0) : index;
-    if (i < 0) {
-        return 0;
-    }
-    TreasureItem_unk* entry = &t->mItems[i];
-    ItemParamEntry_unk* item = fn_80211480(entry->mId);
-    if (item == 0) {
-        this->AddItem(1, 1, 1, 0, 0, 1, 1);
-        return 1;
-    }
-    int code = entry->mId;
-    int count = entry->mNum;
-    if ((int)item->mItemKind == 3 || (item->mAC & 0x100) == 0x100) {
-        CharaTask* leader = lbl_8087F8A0->mHead;
-        HitInfo_unk* hit = item->mC4 > 0 ? fn_80219E6C(item->mC4) : 0;
-        if (leader != 0 && hit != 0) {
-            DamageResult_unk result;
-            fn_8003EA3C(&result, hit, leader, leader, 0, &lbl_807C6B90, 0, 0);
-            BattleTask* battle = lbl_8087F048;
-            if (battle != 0 && (hit->mAC & 0x80000) != 0x80000 &&
-                (lbl_8087F610 == 0 || (hit->mId != 6004 && hit->mId != 20428))) {
-                atn::Vector3 pos = leader->vfAC();
-                battle->fn_80108C10(&result, pos, leader, leader, 0, 0);
-            }
-        }
-        if (outCode != 0) {
-            *outCode = code;
-        }
-        if (outCount != 0) {
-            *outCount = count;
-        }
-        if (outAdded != 0) {
-            *outAdded = 1;
-        }
-    } else {
-        fn_80445130(&code, &count, 0);
-        if (code != 0x2714 && code != 0x2719) {
-            int added = 1;
-            Inventory::instance_->AddItem(code, count, arg, 1, &added, 1, 1);
-            if (message != 0) {
-                if (fn_80206B9C(code) && added == 0) {
-                    lbl_8087F048->fn_801092C8(2, 0, code, count);
-                } else if (item->mBC != 6) {
-                    lbl_8087F048->fn_801092C8(1, 0, code, count);
+    if (i >= 0) {
+        TreasureItem_unk* entry = &t->mItems[i];
+        ItemParamEntry_unk* item = fn_80211480(entry->mId);
+        if (item == 0) {
+            this->AddItem(1, 1, 1, 0, 0, 1, 1);
+        } else {
+            int code = entry->mId;
+            int count = entry->mNum;
+            if ((int)item->mItemKind == 3 || (item->mAC & 0x100) == 0x100) {
+                CharaTask* leader = lbl_8087F8A0->mHead;
+                HitInfo_unk* hit = item->mC4 > 0 ? fn_80219E6C(item->mC4) : 0;
+                if (leader != 0 && hit != 0) {
+                    DamageResult_unk result;
+                    fn_8003EA3C(&result, hit, leader, leader, 0, &lbl_807C6B90, 0, 0);
+                    BattleTask* battle = lbl_8087F048;
+                    if (battle != 0 && (hit->mAC & 0x80000) != 0x80000 &&
+                        (lbl_8087F610 == 0 || (hit->mId != 6004 && hit->mId != 20428))) {
+                        atn::Vector3 pos = leader->vfAC();
+                        battle->fn_80108C10(&result, pos, leader, leader, 0, 0);
+                    }
+                }
+                if (outCode != 0) {
+                    *outCode = code;
+                }
+                if (outCount != 0) {
+                    *outCount = count;
+                }
+                if (outAdded != 0) {
+                    *outAdded = 1;
+                }
+            } else {
+                fn_80445130(&code, &count, 0);
+                if (code != 0x2714 && code != 0x2719) {
+                    int added = 1;
+                    Inventory::instance_->AddItem(code, count, arg, 1, &added, 1, 1);
+                    if (message != 0) {
+                        if (fn_80206B9C(code) && added == 0) {
+                            lbl_8087F048->fn_801092C8(2, 0, code, count);
+                        } else if (item->mBC != 6) {
+                            lbl_8087F048->fn_801092C8(1, 0, code, count);
+                        }
+                    }
+                    if (outCode != 0) {
+                        *outCode = code;
+                    }
+                    if (outCount != 0) {
+                        *outCount = count;
+                    }
+                    if (outAdded != 0) {
+                        *outAdded = added;
+                    }
+                } else {
+                    int money = count;
+                    if (code == 0x2714) {
+                        money = fn_80444EFC(chara);
+                    }
+                    Inventory::instance_->AddMoney(money);
+                    if (message != 0) {
+                        lbl_8087F048->fn_801092C8(3, 0, money, 0);
+                    }
+                    if (outCode != 0) {
+                        *outCode = code;
+                    }
+                    if (outCount != 0) {
+                        *outCount = money;
+                    }
+                    if (outAdded != 0) {
+                        *outAdded = 1;
+                    }
                 }
             }
-            if (outCode != 0) {
-                *outCode = code;
-            }
-            if (outCount != 0) {
-                *outCount = count;
-            }
-            if (outAdded != 0) {
-                *outAdded = added;
-            }
-        } else {
-            int money = count;
-            if (code == 0x2714) {
-                money = fn_80444EFC(chara);
-            }
-            Inventory::instance_->AddMoney(money);
-            if (message != 0) {
-                lbl_8087F048->fn_801092C8(3, 0, money, 0);
-            }
-            if (outCode != 0) {
-                *outCode = code;
-            }
-            if (outCount != 0) {
-                *outCount = money;
-            }
-            if (outAdded != 0) {
-                *outAdded = 1;
-            }
         }
+        return 1;
     }
-    return 1;
+    return 0;
 }
 
 // inferred: removes `num` items `code`; returns the number removed (game shops, gimmicks)

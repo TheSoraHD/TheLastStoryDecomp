@@ -26,7 +26,7 @@ struct EffectParticle_unk {
     EffectParticle_unk();
     ~EffectParticle_unk();
     void fn_80238218(float dt);
-    int fn_802383D8(EffectSystem_unk*, EffectInst_unk*, int);
+    int fn_802383D8(EffectSystem_unk*, const EffectInst_unk*, int);
     void fn_80238560();
     bool IsActive_unk() const { return m00 != 0; }
     // inferred: started for this owner/group (-2: any group); names invented

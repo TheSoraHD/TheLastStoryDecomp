@@ -825,14 +825,18 @@ void ReplayBuffer::fn_8056DACC(int frame) {
 }
 
 // inferred: world matrix of a recorded homing bullet (as in fn_8056FC24); name invented
+// inferred: the three rotations in an inline (stack slots of their matrices; name invented)
+static inline void RotZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
+    __MtxRotate(m.m, 'z', rot.z);
+    __MtxRotate(m.m, 'y', rot.y);
+    __MtxRotate(m.m, 'x', rot.x);
+}
 static inline void BulletMtx_unk(ReplayBullet_unk* entry, Mtx trans) {
     PSMTXTrans(trans, entry->mPos.x, entry->mPos.y, entry->mPos.z);
     atn::Vector3 rot(FromHalf_unk(entry->mRot[0]), FromHalf_unk(entry->mRot[1]), FromHalf_unk(entry->mRot[2]));
     atn::Matrix3x4 m;
     m.SetIdentity();
-    __MtxRotate(m.m, 'z', rot.z);
-    __MtxRotate(m.m, 'y', rot.y);
-    __MtxRotate(m.m, 'x', rot.x);
+    RotZYX_unk(m, rot);
     Mtx world;
     PSMTXConcat(trans, m.m, world);
     __MtxCopy(trans, world);

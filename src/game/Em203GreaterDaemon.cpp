@@ -1835,16 +1835,18 @@ void Em203GreaterDaemon::fn_80290674() {
 }
 
 // inferred: fires the homing lasers of the absorb at every free party member, from the neck
-// NONMATCHING: 89.74% - register allocation and stack slots
+// NONMATCHING: 91.3% - the lis 0x4330 of the conversion is hoisted to the entry in the original and the stack
+// order of rz/m/param differs; the model reference before the loop gives the hoisted addi of the original
 void Em203GreaterDaemon::fn_80290AB4() {
     if (m14CC == 0) {
         return;
     }
     int i = 0;
+    const atn::Model& model = mMotion;
     for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
-        atn::Vector3 pos = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("spine"))->GetTrans_unk();
+        atn::Vector3 pos = ((atn::Matrix3x4*)model.GetNodeMtx_unk("spine"))->GetTrans_unk();
         atn::Vector3 offset(0.0f, 0.0f, 30.0f);
-        atn::Matrix3x4 m(mMotion.GetNodeMtx_unk("spine"));
+        atn::Matrix3x4 m(model.GetNodeMtx_unk("spine"));
         m.m[0][3] = 0.0f;
         m.m[1][3] = 0.0f;
         m.m[2][3] = 0.0f;
