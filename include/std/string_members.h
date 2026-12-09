@@ -37,6 +37,7 @@ basic_string<T, Tr, A>::basic_string(const basic_string& str, size_type pos, siz
     mLong.mData = 0;
     size_type sz = str.size();
     reserve(pos <= sz ? __min(n, sz - pos) : 0);
+    size_type rlen = n;
     const T* p;
     size_type len;
     if (!str.is_long()) {
@@ -49,9 +50,10 @@ basic_string<T, Tr, A>::basic_string(const basic_string& str, size_type pos, siz
     if (pos > len) {
         __msl_error("basic_string: out_of_range");
     }
-    size_type rlen = __min(n, len - pos);
     p += pos;
-    do_replace(0, 0, p, p + rlen, random_access_iterator_tag());
+    rlen = __min(rlen, len - pos);
+    random_access_iterator_tag tag;
+    do_replace(0, 0, p, p + rlen, tag);
 }
 
 template <class T, class Tr, class A>
