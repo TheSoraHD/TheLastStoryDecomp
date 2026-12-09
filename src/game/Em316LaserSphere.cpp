@@ -1072,12 +1072,12 @@ static inline void Em316Dodge_unk(Em316LaserSphere* self, CharaTask* chara) {
         float rot = atn::WrapAngle_unk(back.ToRotation_unk().y);
         side = atn::WrapAngle_unk(aim - rot) > 0.0f ? -1 : 1;
     } else {
-        atn::Vector3 a = self->fn_80318648(attacker) - self->mPos;
-        PSVECNormalize(&a, &a);
-        float aim = atn::WrapAngle_unk(a.ToRotation_unk().y);
-        atn::Vector3 b = spine - self->mPos;
-        PSVECNormalize(&b, &b);
-        float rot = atn::WrapAngle_unk(b.ToRotation_unk().y);
+        line = self->fn_80318648(attacker) - self->mPos;
+        PSVECNormalize(&line, &line);
+        float aim = atn::WrapAngle_unk(line.ToRotation_unk().y);
+        spine = spine - self->mPos;
+        PSVECNormalize(&spine, &spine);
+        float rot = atn::WrapAngle_unk(spine.ToRotation_unk().y);
         side = atn::WrapAngle_unk(aim - rot) > 0.0f ? 1 : -1;
     }
     self->m1538 = sAngle_unk * (float)side;
@@ -1091,7 +1091,7 @@ static inline void Em316Dodge_unk(Em316LaserSphere* self, CharaTask* chara) {
     self->m58C = 7;
 }
 
-// NONMATCHING: 67.8% - the original inlines two of the four "spine1" positions (the first and the last) and calls
+// NONMATCHING: 70.4% - the original inlines two of the four "spine1" positions (the first and the last) and calls
 // the other two; here all four are calls
 __declspec(noinline) void Em316LaserSphere::fn_8031A670(CharaTask* chara) {
     Em316Dodge_unk(this, chara);
