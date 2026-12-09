@@ -1396,33 +1396,26 @@ struct SkinWeight4_unk {
 };
 
 // inferred: **out = mats[a] * wa + mats[b] * wb + mats[c] * wc for each weight, advancing *out
-// NONMATCHING: 76.5% - the original adds the second matrix before scaling the third one, keeping the loads of
-// the third matrix between the stores of the sum (17 saved float registers); order of the temporaries
+// NONMATCHING: 85.4% - float registers (the original adds the second matrix before scaling the third one, keeping the loads of
+// the third matrix between the stores of the sum, 17 saved float registers)
 extern "C" void fn_80090C58(atn::Matrix3x4** out, const atn::Matrix3x4* mats, const SkinWeight3_unk* w, int n) {
     for (int i = 0; i < n; i++) {
-        atn::Matrix3x4 t0 = ScaleMtx_unk(mats[w->mIndex0], w->mWeight0);
-        atn::Matrix3x4 t1 = ScaleMtx_unk(mats[w->mIndex1], w->mWeight1);
-        **out = t0;
-        atn::Matrix3x4 t2 = ScaleMtx_unk(mats[w->mIndex2], w->mWeight2);
-        AddMtx_unk(**out, t1);
-        AddMtx_unk(**out, t2);
+        **out = ScaleMtx_unk(mats[w->mIndex0], w->mWeight0);
+        AddMtx_unk(**out, ScaleMtx_unk(mats[w->mIndex1], w->mWeight1));
+        AddMtx_unk(**out, ScaleMtx_unk(mats[w->mIndex2], w->mWeight2));
         w++;
         (*out)++;
     }
 }
 
 // inferred: same with four joints
-// NONMATCHING: 72.5% - as fn_80090C58 (order of the scaled temporaries and the sums)
+// NONMATCHING: 82.5% - as fn_80090C58 (float registers of the scaled temporaries and the sums)
 extern "C" void fn_800910D4(atn::Matrix3x4** out, const atn::Matrix3x4* mats, const SkinWeight4_unk* w, int n) {
     for (int i = 0; i < n; i++) {
-        atn::Matrix3x4 t0 = ScaleMtx_unk(mats[w->mIndex0], w->mWeight0);
-        atn::Matrix3x4 t1 = ScaleMtx_unk(mats[w->mIndex1], w->mWeight1);
-        **out = t0;
-        atn::Matrix3x4 t2 = ScaleMtx_unk(mats[w->mIndex2], w->mWeight2);
-        AddMtx_unk(**out, t1);
-        AddMtx_unk(**out, t2);
-        atn::Matrix3x4 t3 = ScaleMtx_unk(mats[w->mIndex3], w->mWeight3);
-        AddMtx_unk(**out, t3);
+        **out = ScaleMtx_unk(mats[w->mIndex0], w->mWeight0);
+        AddMtx_unk(**out, ScaleMtx_unk(mats[w->mIndex1], w->mWeight1));
+        AddMtx_unk(**out, ScaleMtx_unk(mats[w->mIndex2], w->mWeight2));
+        AddMtx_unk(**out, ScaleMtx_unk(mats[w->mIndex3], w->mWeight3));
         w++;
         (*out)++;
     }
