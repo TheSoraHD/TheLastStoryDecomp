@@ -62,7 +62,7 @@ static inline atn::Quaternion_unk ToQuat_unk(const atn::Vector3& rot) {
     return q;
 }
 
-// NONMATCHING: 85.74% - scheduling and stack slots of the Vector3 temporaries of the three edit loops
+// NONMATCHING: 88.77% - scheduling and stack slots of the Vector3 temporaries of the three edit loops
 // (the original keeps fewer FPRs and three more GPRs); the code shape is the same
 void CharaFaceControl::fn_8011D844(atn::MotionBuffer* nodes, int arg) {
     fn_8011E200(&m04[!m5C], &m44[!m5C], -1.0f);
@@ -104,7 +104,10 @@ void CharaFaceControl::fn_8011D844(atn::MotionBuffer* nodes, int arg) {
                 if (edits.mData[j].m00 == m44[m5C].mData[i].m00) {
                     Event::PoseKey_unk& old = edits.mData[j];
                     float weight = m04[m5C].m08;
-                    edit.m08 = atn::Lerp_unk(old.m08, edit.m08, weight);
+                    // inferred: the position is copied before the blend (regperm, bajas3-20261208)
+                    atn::Vector3 a = old.m08;
+                    atn::Vector3 b = edit.m08;
+                    edit.m08 = atn::Lerp_unk(a, b, weight);
                     edit.m14 = atn::Lerp_unk(old.m14, edit.m14, weight);
                     edit.m20 = atn::Lerp_unk(old.m20, edit.m20, weight);
                     old = edit;
