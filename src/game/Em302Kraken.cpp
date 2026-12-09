@@ -911,15 +911,10 @@ void Em302Kraken::fn_802DAA38() {
     }
     if (m14C4 > 20 && m14C4 <= 90) {
         float t = (m14C4 - 20) / 70.0f;
-        float a = 1.0f - t * t;
-        float b = t * t;
-        float c = 1.0f - t;
         for (unsigned int i = 0; i < m1554.size(); i++) {
             KrakenTarget_unk* e = &m1554[i];
-            atn::Vector3 from = e->m10 * a;
-            atn::Vector3 to = m1518 * b;
-            e->m04 = to + from;
-            m1554[i].m04.y = m1518.y * t + c * m1554[i].m10.y;
+            e->m04 = (m1518 * (t * t)) + (e->m10 * (1.0f - t * t));
+            m1554[i].m04.y = m1518.y * t + (1.0f - t) * m1554[i].m10.y;
         }
     }
     if (m14C4 > 100) {
@@ -937,9 +932,8 @@ void Em302Kraken::fn_802DAA38() {
             chara->mStatus.fn_8012DF7C(hp + 1, 0, 0);
             lbl_8087F048->fn_80108C10(&damage, chara->mPos + atn::Vector3(0.0f, 15.0f, 0.0f), this, chara, 0, 0);
             lbl_8087F048->fn_80107850(&chara->mMotion);
-            atn::Vector3 rot = chara->mRot.ToRotation_unk();
             atn::Vector3 dir;
-            dir = rot * -1.0f;
+            dir = chara->mRot.ToRotation_unk() * -1.0f;
             dir.Normalize_unk();
             dir *= 0.01f;
             chara->fn_8015E7A0(dir, -1, 0);
