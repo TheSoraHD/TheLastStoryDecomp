@@ -577,15 +577,15 @@ void* Loader_unk::fn_804716B8(const BinChunk_unk* header, void* data) {
 // -2u^3 + 3u^2, u^3 - u^2
 extern "C" float lbl_8078FBF0[8] = {2.0f, 1.0f, -3.0f, -2.0f, -2.0f, 1.0f, 3.0f, -1.0f};
 
-// inferred: value of a track key stored as s16 with `scale` fraction bits (the original loads it with
-// psq_l through GQR6, set to s16 with that scale by SceneTrack_unk::fn_8047202C)
-static inline float TrackValue_unk(short value, int scale) {
-    union {
-        unsigned int mBits;
-        float mFloat;
-    } step;
-    step.mBits = (127 - scale) << 23;
-    return value * step.mFloat;
+#include "atn/QuantS16_unk.h"
+
+// inferred: frame and value of a track key (GQR5 for the frames, GQR6 with mScale for the values)
+static inline float TrackFrame_unk(const short* p) {
+    return LoadS16Q5_unk(p);
+}
+
+static inline float TrackValue_unk(const short* p) {
+    return LoadS16Q6_unk(p);
 }
 
 // inferred: key of a linear track (type 3)
@@ -601,88 +601,114 @@ struct TrackKeyHermite_unk {
     short mTangent;
 };
 
-// NONMATCHING: 0% - equivalent C++; the original is handwritten paired-single assembly (fres,
-// ps_merge/ps_madds0/ps_sum0 over `basis`) that reads the (value, tangent) pairs with psq_l through
-// GQR6 (asm not approved). Differences: `scale` is an argument here (the original takes the GQR6 that
-// the caller set), the original divides by dt with fres (estimate) and uses basis[1] (1.0f) for the
-// constant term.
-// inferred: hermite interpolation between the keys p0 and p1 at t (0..dt) with the tangents scaled
-// by dt
-extern "C" float fn_80471FD0(float t, float dt, const short* p0, const short* p1, const float* basis, int scale) {
-    float u = t / dt;
-    float u2 = u * u;
-    float u3 = u2 * u;
-    float h00 = basis[0] * u3 + basis[2] * u2 + 1.0f;
-    float h10 = basis[1] * u3 + basis[3] * u2 + u;
-    float h01 = basis[4] * u3 + basis[6] * u2;
-    float h11 = basis[5] * u3 + basis[7] * u2;
-    return TrackValue_unk(p0[0], scale) * h00 + TrackValue_unk(p1[0], scale) * h01 +
-           (TrackValue_unk(p0[1], scale) * h10 + TrackValue_unk(p1[1], scale) * h11) * dt;
+// inferred: hermite interpolation between the keys p0 and p1 at t (0..dt): the (value, tangent) pairs
+// are read with psq_l through GQR6 (set by the caller) and the tangents are scaled by dt. Handwritten
+// paired-single assembly (asm approved 2026-12-11); equivalent C:
+//   u = t / dt; h00 = 2u^3 - 3u^2 + 1; h10 = u^3 - 2u^2 + u; h01 = -2u^3 + 3u^2; h11 = u^3 - u^2;
+//   return v0 * h00 + v1 * h01 + (m0 * h10 + m1 * h11) * dt (basis in lbl_8078FBF0)
+extern "C" asm float fn_80471FD0(register float t, register float dt, register const short* p0,
+                                 register const short* p1, register const float* basis) {
+    nofralloc
+    fres f11, dt
+    psq_l f4, 0x0(basis), 0, 0
+    psq_l f5, 0x8(basis), 0, 0
+    fmul f12, t, f11
+    psq_l f6, 0x10(basis), 0, 0
+    psq_l f7, 0x18(basis), 0, 0
+    fmul f11, f12, f12
+    ps_merge10 f8, f4, f12
+    ps_merge10 f10, f4, dt
+    ps_merge00 f9, f11, f11
+    ps_mul f9, f9, f8
+    psq_l f0, 0x0(p0), 0, 6
+    psq_l f3, 0x0(p1), 0, 6
+    ps_madds1 f11, f4, f9, f8
+    ps_muls1 f12, f6, f9
+    ps_madds0 f11, f5, f9, f11
+    ps_madds0 f12, f7, f9, f12
+    ps_mul f11, f0, f11
+    ps_mul f12, f3, f12
+    ps_add f11, f12, f11
+    ps_mul f11, f11, f10
+    ps_sum0 f1, f11, f11, f11
+    blr
 }
 
-// inferred: moves `key` to the last key at or before frame (keys before it are skipped, a stale
-// index restarts from 0)
+// inferred: moves `key` to the last key at or before frame (a stale index restarts from 0) and returns
+// the index of the next key
 template <class K>
-static inline void FindTrackKey_unk(const K* keys, int count, short& key, float frame) {
+static inline short FindTrackKey_unk(const K* keys, int count, short& key, float frame) {
     if (key > count - 2 || key < 0) {
         key = 0;
     }
-    if (frame < keys[key].mFrame) {
+    if (frame < TrackFrame_unk(&keys[key].mFrame)) {
         key = 0;
     }
-    while (frame >= keys[key + 1].mFrame && key < count - 1) {
+    int next;
+    while (frame >= TrackFrame_unk(&keys[next = key + 1].mFrame) && key < count - 1) {
         key++;
     }
+    return next;
 }
 
-// NONMATCHING: 0% - equivalent C++; the original sets GQR6 (mtspr) to s16 with mScale fraction bits
-// and reads the values with psq_l (asm not approved); here TrackValue_unk scales them.
 float SceneTrack_unk::fn_8047202C(const short& key, float frame) {
     // inferred: the key cache is written through the const reference
     short& cur = const_cast<short&>(key);
     if (mType == 0) {
         return *(float*)mKeys;
     }
-    int scale = mScale;
     if (mType == 3) {
+        SetGQR6S16_unk(mScale);
         const TrackKeyLinear_unk* keys = (const TrackKeyLinear_unk*)mKeys;
         int count = mCount;
-        if (frame <= keys[0].mFrame) {
-            return TrackValue_unk(keys[0].mValue, scale);
+        if (frame <= TrackFrame_unk(&keys[0].mFrame)) {
+            return TrackValue_unk(&keys[0].mValue);
         }
-        if (frame >= keys[count - 1].mFrame) {
-            return TrackValue_unk(keys[count - 1].mValue, scale);
+        if (frame >= TrackFrame_unk(&keys[count - 1].mFrame)) {
+            return TrackValue_unk(&keys[count - 1].mValue);
         }
-        FindTrackKey_unk(keys, count, cur, frame);
+        short next = FindTrackKey_unk(keys, count, cur, frame);
         const TrackKeyLinear_unk& a = keys[cur];
-        const TrackKeyLinear_unk& b = keys[cur + 1];
-        float u = (frame - a.mFrame) / (b.mFrame - a.mFrame);
-        return TrackValue_unk(b.mValue, scale) * u + (1.0f - u) * TrackValue_unk(a.mValue, scale);
+        const TrackKeyLinear_unk& b = keys[next];
+        float fa = TrackFrame_unk(&a.mFrame);
+        float fb = TrackFrame_unk(&b.mFrame);
+        float va = TrackValue_unk(&a.mValue);
+        float vb = TrackValue_unk(&b.mValue);
+        float d = fb - fa;
+        float u = (frame - fa) / d;
+        return vb * u + (1.0f - u) * va;
     }
     if (mType == 4) {
+        SetGQR6S16_unk(mScale);
         const short* values = (const short*)mKeys;
         if (frame < 0.0f) {
-            return TrackValue_unk(values[0], scale);
+            return TrackValue_unk(&values[0]);
         }
         int i = (int)frame;
         if (i >= mCount - 1) {
-            return TrackValue_unk(values[mCount - 1], scale);
+            return TrackValue_unk(values + mCount - 1);
         }
         float u = frame - i;
-        return TrackValue_unk(values[i + 1], scale) * u + (1.0f - u) * TrackValue_unk(values[i], scale);
+        const short* p = &values[i];
+        float v0 = TrackValue_unk(&p[0]);
+        float v1 = TrackValue_unk(&p[1]);
+        return v1 * u + (1.0f - u) * v0;
     }
+    SetGQR6S16_unk(mScale);
     const TrackKeyHermite_unk* keys = (const TrackKeyHermite_unk*)mKeys;
     int count = mCount;
-    if (frame <= keys[0].mFrame) {
-        return TrackValue_unk(keys[0].mValue, scale);
+    if (frame <= TrackFrame_unk(&keys[0].mFrame)) {
+        return TrackValue_unk(&keys[0].mValue);
     }
-    if (frame >= keys[count - 1].mFrame) {
-        return TrackValue_unk(keys[count - 1].mValue, scale);
+    if (frame >= TrackFrame_unk(&keys[count - 1].mFrame)) {
+        return TrackValue_unk(&keys[count - 1].mValue);
     }
-    FindTrackKey_unk(keys, count, cur, frame);
+    short next = FindTrackKey_unk(keys, count, cur, frame);
     const TrackKeyHermite_unk& a = keys[cur];
-    const TrackKeyHermite_unk& b = keys[cur + 1];
-    return fn_80471FD0(frame - a.mFrame, b.mFrame - a.mFrame, &a.mValue, &b.mValue, lbl_8078FBF0, scale);
+    const TrackKeyHermite_unk& b = keys[next];
+    float fa = TrackFrame_unk(&a.mFrame);
+    float fb = TrackFrame_unk(&b.mFrame);
+    return fn_80471FD0(frame - fa, fb - fa, &a.mValue, &b.mValue, lbl_8078FBF0);
 }
 
 // inferred: empty function without references, kept by the linker

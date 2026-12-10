@@ -12,6 +12,7 @@
 #include "atn/Color.h"
 #include "atn/Layer3D.h"
 #include "atn/RenderSetting_unk.h"
+#include "atn/QuantS16_unk.h"
 
 extern "C" int memcmp(const void* a, const void* b, unsigned long n);
 extern "C" unsigned int GXGetTexBufferSize(unsigned short width, unsigned short height, unsigned int format,
@@ -257,42 +258,86 @@ void LayerOcclusionCPU::vf20() {
     }
 }
 
-// NONMATCHING: 0% - equivalent C++; the original is handwritten paired-single assembly (mfcr/mtcrf,
-// psq_l with w = 1, ps_cmpo0, mcrf, ps_madds0, ctr loop), not approved. Checked against the asm:
-// same side test (0 < -(n.p + d)), same wrap to in[0] on the last vertex, same outputs. Differences:
-// the original takes 1/(dPrev - dCur) with fres (estimate) and loops count times even for count 0.
 // inferred: Sutherland-Hodgman step: clips the convex polygon `in` (count vertices) by `plane` and
 // writes the part on the negative side of the plane (n.p + d < 0) to `out` and its vertex count to
-// `outCount`
-extern "C" void fn_800B4390(const Plane_unk* plane, const atn::Vector3* in, int count, atn::Vector3* out,
-                            int* outCount) {
-    int n = 0;
-    const atn::Vector3* prev = in;
-    // -(n.p + d), summed as the paired-single code does: (x, y) and (z, 1) by the negated (n.x, n.y), (n.z, d)
-    float dPrev = (prev->x * -plane->mNormal.x + prev->z * -plane->mNormal.z) +
-                  (prev->y * -plane->mNormal.y + -plane->mDist);
-    for (int i = 1; i <= count; i++) {
-        const atn::Vector3* cur = i == count ? in : &in[i];
-        float dCur = (cur->x * -plane->mNormal.x + cur->z * -plane->mNormal.z) +
-                     (cur->y * -plane->mNormal.y + -plane->mDist);
-        bool prevIn = lbl_807790A8[0] < dPrev;
-        bool curIn = lbl_807790A8[0] < dCur;
-        if (prevIn != curIn) {
-            float t = dPrev / (dPrev - dCur);
-            out->x = prev->x + (cur->x - prev->x) * t;
-            out->y = prev->y + (cur->y - prev->y) * t;
-            out->z = prev->z + (cur->z - prev->z) * t;
-            out++;
-            n++;
-        }
-        if (curIn) {
-            *out++ = *cur;
-            n++;
-        }
-        prev = cur;
-        dPrev = dCur;
-    }
-    *outCount = n;
+// `outCount`. Handwritten paired-single assembly (asm approved 2026-12-11). Equivalent C (the port keeps
+// it): d(p) = -(n.p + d); for each edge (prev, cur), cur = in[0] after the last vertex: if
+// (0 < d(prev)) != (0 < d(cur)) write prev + (cur - prev) * d(prev) / (d(prev) - d(cur)); if 0 < d(cur)
+// write cur; *outCount = number written. The original takes the reciprocal with fres (estimate) and its
+// ctr loop runs count times.
+extern "C" asm void fn_800B4390(register const Plane_unk* plane, register const atn::Vector3* in,
+                                register int count, register atn::Vector3* out, register int* outCount) {
+    nofralloc
+    stwu r1, -0x10(r1)
+    mfcr r0
+    lis r8, lbl_807790A8@ha
+    stw r0, 0xc(r1)
+    addi r8, r8, lbl_807790A8@l
+    li r9, 0
+    mtctr r5
+    subi r5, r5, 1
+    psq_l f8, 0x0(r8), 0, 0
+    psq_l f0, 0x0(r3), 0, 0
+    psq_l f1, 0x8(r3), 0, 0
+    ps_neg f0, f0
+    ps_neg f1, f1
+    psq_l f2, 0x0(r4), 0, 0
+    psq_l f3, 0x8(r4), 1, 0
+    addi r3, r4, 0xc
+    ps_mul f9, f2, f0
+    ps_madd f10, f3, f1, f9
+    ps_sum0 f6, f10, f10, f10
+    ps_cmpo0 cr0, f8, f6
+loop:
+    psq_l f4, 0x0(r3), 0, 0
+    psq_l f5, 0x8(r3), 1, 0
+    ps_mul f9, f4, f0
+    ps_madd f10, f5, f1, f9
+    ps_sum0 f7, f10, f10, f10
+    ps_cmpo0 cr1, f8, f7
+    addi r3, r3, 0xc
+    blt prev_in
+    blt cr1, cross
+next:
+    ps_mr f2, f4
+    ps_mr f3, f5
+    ps_mr f6, f7
+    mcrf cr0, cr1
+    subi r5, r5, 1
+    cmpwi cr2, r5, 0
+    bne cr2, no_wrap
+    mr r3, r4
+no_wrap:
+    bdnz loop
+    b done
+prev_in:
+    blt cr1, cur_in
+cross:
+    fsub f10, f6, f7
+    fres f9, f10
+    fmul f6, f9, f6
+    ps_sub f9, f4, f2
+    ps_sub f10, f5, f3
+    ps_madds0 f9, f9, f6, f2
+    ps_madds0 f10, f10, f6, f3
+    psq_st f9, 0x0(r6), 0, 0
+    stfs f10, 0x8(r6)
+    addi r6, r6, 0xc
+    addi r9, r9, 1
+    blt cr1, cur_in
+    b next
+cur_in:
+    addi r9, r9, 1
+    psq_st f4, 0x0(r6), 0, 0
+    stfs f5, 0x8(r6)
+    addi r6, r6, 0xc
+    b next
+done:
+    stw r9, 0x0(r7)
+    lwz r12, 0xc(r1)
+    mtcrf 255, r12
+    addi r1, r1, 0x10
+    blr
 }
 
 void LayerOcclusionCPU::fn_800B448C(const OccTree_unk* tree, void* frustum, int index) {
@@ -339,19 +384,17 @@ void LayerOcclusionCPU::fn_800B4694(OccModel_unk* model, OccMeshList_unk* list) 
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 
 
-// inferred: vertex of an occluder mesh stored as three s16 with `frac` fractional bits. The original
-// loads them with psq_l through GQR6 (set with mtspr from `frac`), not approved: written as the
-// equivalent scale.
+// inferred: vertex of an occluder mesh stored as three s16 with `frac` fractional bits, loaded with
+// psq_l through GQR6
 inline void LoadS16Vtx_unk(atn::Vector3& v, const short* p, int frac) {
-    float scale = 1.0f / (float)(1 << frac);
-    v.x = p[0] * scale;
-    v.y = p[1] * scale;
-    v.z = p[2] * scale;
+    SetGQR6S16_unk(frac);
+    v.x = LoadS16Q6_unk(&p[0]);
+    v.y = LoadS16Q6_unk(&p[1]);
+    v.z = LoadS16Q6_unk(&p[2]);
 }
 
-// NONMATCHING: 77.6% - written as C++: the original sets GQR6 with mtspr and dequantizes the s16
-// vertices with psq_l (asm not approved, see LoadS16Vtx_unk), so here the int to float conversions
-// take a larger frame and other registers; the rest has the same structure
+// NONMATCHING: 97.94% - register allocation (the saved registers of the triangle indices and the
+// stack pointers come out shifted) and stack slots; GQR6 and the s16 loads as in the original
 // inferred: draws `count` / 3 triangles of an occluder into the occlusion buffer. type 4: vertices of
 // three floats; type 1: three s16 with `frac` fractional bits. Each triangle is transformed by `mtx`
 // (if any); the ones facing away from the camera are skipped (green debug lines). The others are
@@ -363,6 +406,7 @@ void atn::LayerOcclusionCPU::fn_800B47AC(const unsigned short* indices, int coun
     polys[0] = (atn::Vector3*)0xE0000000;
     polys[1] = (atn::Vector3*)0xE00000C0;
     this->m28 = (atn::LayerOcclusionCPU::Span_unk*)0xE0000180;
+    SetGQR6S16_unk(frac);
     for (int i = 0; i < 16; i++) {
         lbl_807C7560[i] = 0xFFFF;
     }
