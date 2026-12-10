@@ -1295,7 +1295,7 @@ void Em203GreaterDaemonRed::fn_802995D4() {
 }
 
 // inferred: state 20 (falls to the ground and goes back up)
-// NONMATCHING: 98.77% - r4/r5 order of the camera look stores (known)
+// NONMATCHING: 99.63% - f3/f4 of the frame and the constant of the two movement tests (as Em203GreaterDaemon)
 void Em203GreaterDaemonRed::fn_802997B8() {
     GameTask* field = lbl_8087F430;
     if (mMotion.mTracks[0].m08 < 30.0f) {
@@ -1306,7 +1306,7 @@ void Em203GreaterDaemonRed::fn_802997B8() {
             m1524 = 1;
         } else {
             field->mCamera.m834 = this;
-            field->mCamera.mTarget.mPos = pos;
+            atn::VecAssign_unk(field->mCamera.mTarget.mPos, pos);
         }
     } else if (m1524 != 0) {
         field->mCamera.m834 = 0;
