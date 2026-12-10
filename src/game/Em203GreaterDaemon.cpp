@@ -429,10 +429,35 @@ inline void Em203GreaterDaemon::StartFly_unk() {
 
 // The frames are read into a local before fn_80097D7C, and the end test of the default state is written in
 // place (as an inline bool its result is kept in a register).
-// NONMATCHING: 97.21% - stack slot order of the vector temporaries
+// NONMATCHING: 99.70% - stack slots of the move vectors of state 17 (original: below those of FaceCenter_unk)
+// and registers around them. 99.29 -> 99.70 with states 14 and 17 through inlines (TakeOff_unk, Step_unk:
+// mirrorscan, espejo-20261210)
 // inferred: frame speed of the render settings (name invented; read through an inline, found with the Val_unk probe)
 static inline float FrameSpeedOf_unk(const atn::RenderConfig* setting) {
     return setting->m3A4;
+}
+
+// inferred: one frame of the move to the landing point (name invented)
+static inline void Step_unk(Em203GreaterDaemon* self, float length) {
+    atn::Vector3 move = self->m151C * (1.0f / length) * lbl_8087EFA8->m3A4;
+    self->mPos += move;
+    self->mRot.y += self->m1528 / length * FrameSpeedOf_unk(lbl_8087EFA8);
+}
+
+// inferred: state 14 (turn to the target, then fly or land); name invented
+static inline void TakeOff_unk(Em203GreaterDaemon* self, CharaTask* target) {
+    atn::Vector3 pos = target->mPos;
+    fn_801C3910(pos - self->mPos);
+    if ((self->mStatus.m0C & 4) != 4) {
+        if (self->HpRate_unk() < 0.4f) {
+            self->m14C0 = 4;
+        } else {
+            self->m14C0 = 0;
+        }
+        self->StartFly_unk();
+    } else {
+        self->fn_8028B75C(1);
+    }
 }
 
 void Em203GreaterDaemon::vf10() {
@@ -478,29 +503,15 @@ void Em203GreaterDaemon::vf10() {
                 fn_8028E488();
                 m153C++;
                 break;
-            case 14: {
-                atn::Vector3 pos = target->mPos;
-                fn_801C3910(pos - mPos);
-                if ((mStatus.m0C & 4) != 4) {
-                    if (HpRate_unk() < 0.4f) {
-                        m14C0 = 4;
-                    } else {
-                        m14C0 = 0;
-                    }
-                    StartFly_unk();
-                } else {
-                    fn_8028B75C(1);
-                }
+            case 14:
+                TakeOff_unk(this, target);
                 m153C++;
                 break;
-            }
             case 17: {
                 float start = 24.999f;
                 float length = 20.0f;
                 if (mMotion.mTracks[0].m08 >= start && mMotion.mTracks[0].m08 < start + length) {
-                    atn::Vector3 move = m151C * (1.0f / length) * lbl_8087EFA8->m3A4;
-                    mPos += move;
-                    mRot.y += m1528 / length * FrameSpeedOf_unk(lbl_8087EFA8);
+                    Step_unk(this, length);
                 } else if (mMotion.mTracks[0].m08 > start + length) {
                     FaceCenter_unk();
                 }
