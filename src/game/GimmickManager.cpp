@@ -37,7 +37,7 @@ public:
 
     // inferred: the parse body sits in an inline helper that is over the inline budget, so only
     // its tiny candidates are inlined into vf0C (docs/inlining.md, R5); the atn::Csv and
-    // gmk::SeTable constructors carry empty asserts for it.
+    // gmk::SeTable constructors and ~basic_string carry empty asserts for it.
     void Read_unk(const char* text, int size) {
         atn::Csv csv(text, size);
         csv.SetData(text, size);
@@ -87,8 +87,8 @@ public:
         }
     }
 
-    // NONMATCHING: 89% - the char_separator and tokenizer destructors are still inlined here
-    // (the original calls them out of line)
+    // NONMATCHING: 99.82% - two virtual registers swapped (r17/r20: `size` here and the source pointer
+    // of the inlined string copies); tried: declaration order, helper boundary and parameters
     virtual int vf0C() {
         if (mLoader.fn_80473F50() != 0) {
             return 0;

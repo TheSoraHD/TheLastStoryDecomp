@@ -94,6 +94,9 @@ public:
     size_type max_size() const { return 0x7FFFFFFE; }
     // inferred: weak copy 0x80042218 (char, game/AreaEffConfig.cpp)
     bool empty() const { return size() == 0; }
+    // inferred: two empty asserts: under R5 of docs/inlining.md the destructors of classes with two
+    // strings (boost::char_separator, the tokenizer) count as more than 4 statements in the original
+    // (called out of line in LoadSeTableTask::vf0C, 0x803EEEDC); no other function changes
     ~basic_string() {
         ((void)0);
         ((void)0);
