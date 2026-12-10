@@ -251,7 +251,9 @@ float TeamAI_unk::fn_805AE454() {
     return (100.0f * hp) / max;
 }
 
-// inferred: members that can still fight, in percent
+// inferred: members that can still fight, in percent. The original builds the busy flags and the result of
+// CanAct_unk as booleans (li/cmpwi), as written here (90.16 -> 98.82, espejo-20261210)
+// NONMATCHING: 98.82% - registers of the character and of the result (r8/r5 swapped)
 float TeamAI_unk::fn_805AE5E8() {
     int count = 0;
     if (mType == 2) {
@@ -264,7 +266,12 @@ float TeamAI_unk::fn_805AE5E8() {
         for (int i = 0; i < mNumMembers; i++) {
             CharaTask* chara = mMembers[i];
             if (!chara->IsFlag_unk(4)) {
-                if (chara->CanAct_unk() || chara->mStatus.m224 > 0) {
+                bool can = false;
+                bool busy = chara->IsFlag_unk(4) || chara->IsFlag_unk(1);
+                if (!busy && !chara->mStatus.IsState_unk(0x20) && !chara->IsGrappled_unk()) {
+                    can = true;
+                }
+                if (can || chara->mStatus.m224 > 0) {
                     count++;
                 }
             }
