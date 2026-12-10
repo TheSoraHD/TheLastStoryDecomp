@@ -4275,10 +4275,11 @@ inline ColorMatrixParam_unk* atn::RenderConfig::GetColorMatrix_unk() {
     return &m324;
 }
 
-// NONMATCHING: 99.4% - registers and stack slots (the matrix of the ray loop comes by value from
+// NONMATCHING: 99.87% - registers and stack slots (the matrix of the ray loop comes by value from
 // atn::Matrix3x4::fn_8013A13C, without constructor call). Victory pose of the multiplayer battle (places the members
 // around the leader and starts the finish camera); every inline is called out of line in the original (R3)
 void GameTask::fn_803729B4(CharaTask* chara) {
+    int motion;
     if (chara == 0) {
         return;
     }
@@ -4340,7 +4341,7 @@ void GameTask::fn_803729B4(CharaTask* chara) {
         if (i == 0) {
             c->GetModel_unk()->fn_80097C08(0, 0x177, 0, 1, 1, 1.0f, 0.1f);
         } else {
-            int motion = c->fn_801370B8(0);
+            motion = c->fn_801370B8(0);
             c->GetModel_unk()->fn_80097C08(0, motion, 0, 1, 1, 1.0f, 0.1f);
         }
         c->GetModel_unk()->fn_80139F24(1);
