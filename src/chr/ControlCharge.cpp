@@ -25,7 +25,7 @@
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
-inline bool IsArenaMode_unk(int mode) {
+static inline bool IsArenaMode_unk(int mode) {
     bool result = true;
     if (mode != 0 && mode != 1) {
         result = false;

@@ -247,7 +247,7 @@ struct Capsule_unk : public Segment_unk {
 extern "C" PlayerManager* lbl_8087F8A0;
 
 extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
-inline bool IsArenaMode_unk(int mode) {
+static inline bool IsArenaMode_unk(int mode) {
     bool result = true;
     if (mode != 0 && mode != 1) {
         result = false;
@@ -2155,7 +2155,7 @@ inline bool IsHeldControl_unk(CharaTask* chara) {
     }
     return result;
 }
-inline bool IsHeld_unk(CharaTask* chara) {
+static inline bool IsHeld_unk(CharaTask* chara) {
     bool result = false;
     if (chara->m55C == 6 && IsHeldControl_unk(chara)) {
         result = true;

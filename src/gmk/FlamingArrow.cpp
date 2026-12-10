@@ -61,7 +61,7 @@ inline bool IsDisabled_unk(CharaTask* chara) {
     }
     return ret;
 }
-inline bool IsHeld_unk(CharaTask* chara) {
+static inline bool IsHeld_unk(CharaTask* chara) {
     bool ret = false;
     if (chara->m55C == 6 && chara->m560 == 28) {
         ret = true;

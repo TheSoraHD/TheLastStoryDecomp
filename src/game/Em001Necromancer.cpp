@@ -195,7 +195,7 @@ inline void PlayEffect2_unk(atn::EfpFile* efp, atn::Model* model) {
 }
 
 // inferred: flag accessor (as in gmk/ReinforcePoint.cpp; name invented)
-inline unsigned int IsFlag25_unk(const CharaTask* chara) {
+static inline unsigned int IsFlag25_unk(const CharaTask* chara) {
     return chara->mFlag25;
 }
 // inferred: names invented

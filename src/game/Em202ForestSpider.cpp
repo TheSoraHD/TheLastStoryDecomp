@@ -1219,7 +1219,7 @@ void Em202ForestSpider::fn_80277BC0() {
 
 // inferred: bit 25 of the character flags read through a const accessor (reloaded before the clear, as in
 // game/Em302Kraken.cpp); name invented
-inline unsigned int IsFlag25_unk(const CharaTask* chara) {
+static inline unsigned int IsFlag25_unk(const CharaTask* chara) {
     return chara->mFlag25;
 }
 

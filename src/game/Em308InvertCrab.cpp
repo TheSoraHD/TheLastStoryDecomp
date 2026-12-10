@@ -199,7 +199,7 @@ inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
 }
 
 // inferred: gravity per frame (as fn_802F0998 of gmk/Cannonball.cpp)
-inline float Gravity_unk(GameConfig_unk* s) {
+static inline float Gravity_unk(GameConfig_unk* s) {
     return -98.1f / (float)(s->m030 * s->m030);
 }
 

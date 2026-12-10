@@ -178,7 +178,7 @@ inline void PlayColorEffect_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn:
 }
 
 // inferred: translation of a node matrix (name invented)
-inline atn::Vector3 GetTrans_unk(MtxPtr m) {
+static inline atn::Vector3 GetTrans_unk(MtxPtr m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 

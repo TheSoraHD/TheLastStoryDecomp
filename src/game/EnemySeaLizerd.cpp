@@ -151,7 +151,7 @@ void EnemySeaLizerd::fn_80354DA4() {
 }
 
 // inferred: gravity per frame squared (name invented)
-inline float Gravity_unk() {
+static inline float Gravity_unk() {
     return -98.1f / (lbl_8087F0A8->m030 * lbl_8087F0A8->m030);
 }
 

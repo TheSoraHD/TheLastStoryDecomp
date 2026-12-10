@@ -576,7 +576,7 @@ void Em310Gargoyle::fn_8030B92C() {
 }
 
 // inferred: accessor of mFlag25 (name invented, as in game/Em302Kraken.cpp)
-inline unsigned int IsFlag25_unk(const CharaTask* chara) {
+static inline unsigned int IsFlag25_unk(const CharaTask* chara) {
     return chara->mFlag25;
 }
 

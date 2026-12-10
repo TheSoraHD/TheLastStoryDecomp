@@ -71,7 +71,7 @@ inline void SetSource_unk(Inventory* inv, int set, int type, int map, int point)
 }
 
 // inferred: camera modes in which the player looks around (as CanLook_unk of game/GameEventScript.cpp)
-inline bool IsLookMode_unk(int mode) {
+static inline bool IsLookMode_unk(int mode) {
     return mode == 3 || mode == 1 || mode == 4;
 }
 

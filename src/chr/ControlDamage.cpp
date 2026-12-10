@@ -296,7 +296,7 @@ inline atn::Scene* ModelLens_unk(const atn::ModelBase* model) {
 }
 
 // inferred: hit position of a ray test (name invented)
-inline atn::Vector3 HitPos_unk(const atn::ColliResult_unk& res) {
+static inline atn::Vector3 HitPos_unk(const atn::ColliResult_unk& res) {
     return res.m10;
 }
 

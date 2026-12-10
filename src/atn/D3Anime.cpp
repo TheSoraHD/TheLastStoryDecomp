@@ -22,7 +22,7 @@ extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 static inline Frustum_unk* GetFrustum_unk(atn::RenderManager* manager) {
     return &manager->mCamera.mFrustum;
 }
-inline bool IsCulled_unk(Frustum_unk* frustum, const atn::Sphere& sphere) {
+static inline bool IsCulled_unk(Frustum_unk* frustum, const atn::Sphere& sphere) {
     return frustum->fn_8004FF58(&sphere) == 0;
 }
 

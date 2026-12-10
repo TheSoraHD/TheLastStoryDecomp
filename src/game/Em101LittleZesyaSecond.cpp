@@ -534,7 +534,7 @@ void Em101LittleZesyaSecond::fn_80261948() {
     fn_80139560();
 }
 
-inline atn::Vector3 GetTrans_unk(MtxPtr m) {
+static inline atn::Vector3 GetTrans_unk(MtxPtr m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 

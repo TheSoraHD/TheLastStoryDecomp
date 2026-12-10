@@ -1476,7 +1476,7 @@ int Em301LShade::fn_802D6004() {
 
 // inferred: bit 25 of the flag word at 0x12A4 through an accessor (reloaded before it is cleared, as in
 // gmk/ReinforcePoint.cpp; name invented)
-inline unsigned int IsFlag25_unk(const CharaTask* chara) {
+static inline unsigned int IsFlag25_unk(const CharaTask* chara) {
     return chara->mFlag25;
 }
 

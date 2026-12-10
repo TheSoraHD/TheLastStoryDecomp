@@ -163,7 +163,7 @@ inline atn::Vector3 Eval_unk(const gmk::WindyPath_unk& path, float t) {
 }
 
 // inferred: camera modes in which the player looks around (as in gmk/RandomItem.cpp)
-inline bool IsLookMode_unk(int mode) {
+static inline bool IsLookMode_unk(int mode) {
     return mode == 3 || mode == 1 || mode == 4;
 }
 

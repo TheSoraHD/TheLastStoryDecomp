@@ -16,7 +16,7 @@ extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" double cos(double x);
 
 // inferred: translation of a matrix (name invented)
-inline atn::Vector3 GetTrans_unk(MtxPtr m) {
+static inline atn::Vector3 GetTrans_unk(MtxPtr m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 

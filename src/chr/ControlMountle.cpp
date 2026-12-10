@@ -22,7 +22,7 @@ extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
 // inferred: gravity per frame (as in gmk/Cannonball.cpp)
-inline float Gravity_unk(GameConfig_unk* settings) {
+static inline float Gravity_unk(GameConfig_unk* settings) {
     return -98.1f / (float)(settings->m030 * settings->m030);
 }
 

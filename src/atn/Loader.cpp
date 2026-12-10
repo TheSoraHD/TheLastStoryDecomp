@@ -281,7 +281,7 @@ int Loader::vf0C() {
 }
 
 // inferred: the archive data is loaded (as in atn/LoadManager_unk.cpp)
-inline int IsLoaded_unk(PfsArchive_unk* archive) {
+static inline int IsLoaded_unk(PfsArchive_unk* archive) {
     int loaded = 0;
     if (archive->mData.fn_80473EFC() == 3 && archive->mData.fn_80470580() != 0) {
         loaded = 1;
