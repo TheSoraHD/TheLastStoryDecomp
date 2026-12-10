@@ -1187,14 +1187,19 @@ int Em202ForestSpider::fn_80277B84(CharaTask* chara) {
 static const char* sArmNodes_unk[6] = {"leftbackarm2",  "leftmiddlearm2",  "leftfrontarm2",
                                        "rightbackarm2", "rightmiddlearm2", "rightfrontarm2"};
 
-// NONMATCHING: 99.35% - stack slots of the arm position and of the ray end (swapped with their registers)
+// NONMATCHING: 99.59% - registers of the hoisted addresses of the arm position and of the ray end (swapped)
+static inline atn::Vector3 NodePos2_unk(MtxPtr m) {
+    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
+}
+
 void Em202ForestSpider::fn_80277BC0() {
     const atn::Vector3& origin = mPos;
     int played = 0;
     for (int i = 0; i < 6; i++) {
         MtxPtr m = mMotion.GetNodeMtx_unk(sArmNodes_unk[i]);
-        atn::Vector3 pos(m[0][3], m[1][3], m[2][3]);
-        atn::Vector3 to = pos;
+        atn::Vector3 to;
+        atn::Vector3 pos = NodePos2_unk(m);
+        to = pos;
         to -= origin;
         to.x *= 1.3f;
         to.z *= 1.3f;
