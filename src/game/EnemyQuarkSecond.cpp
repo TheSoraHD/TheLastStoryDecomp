@@ -2415,26 +2415,36 @@ void EnemyQuarkSecond::fn_80344DF4() {
 
 // inferred: point at `dist` from this enemy toward `target`, turned in steps of 45 degrees until the segment
 // from 5 above is free (direction from the target to this, the hit constructed once before the loop)
-// NONMATCHING: 91.0% - registers of the height/distance sum and of the loop pointers (r27-r30), order of the
-// first result products
+// inferred: v rotated by m (as CharaTask::vfD8; name invented)
+static inline void QMultVec_unk(const Mtx m, const atn::Vector3& src, atn::Vector3& dst) {
+    atn::VecAssign_unk(dst, src);
+    PSMTXMultVec(m, &dst, &dst);
+}
+
+// NONMATCHING: 99.69% - registers of the loop pointers; the form of CharaTask::vfD8 (matrix outside the loop, the
+// rotation and the copy through inlines) with the distance and the height declared where they are first used
+// (91.0 -> 99.7)
 atn::Vector3 EnemyQuarkSecond::vfD8(CharaTask* target) {
-    float dist = 25.0f;
-    float height = 5.0f;
     atn::Vector3 from = mPos;
     atn::Vector3 dir = mPos - target->mPos;
     if (PSVECSquareMag(&dir) > 0.001f) {
         PSVECNormalize(&dir, &dir);
     } else {
-        dir.Set_unk(0.0f, 0.0f, 1.0f);
+        dir.x = 0.0f;
+        dir.y = 0.0f;
+        dir.z = 1.0f;
     }
+    float dist = 25.0f;
     atn::Vector3 result = from - dir * dist;
+    float height = 5.0f;
     atn::ColliResult_unk hit;
+    Mtx m;
     for (unsigned int i = 0; i < 8; i++) {
-        Mtx m;
         PSMTXRotRad(m, 'y', (float)i * 0.25f * 3.1415927f);
-        atn::Vector3 d = dir;
-        PSMTXMultVec(m, &d, &d);
-        atn::Vector3 to = from;
+        atn::Vector3 d;
+        QMultVec_unk(m, dir, d);
+        atn::Vector3 to;
+        atn::VecAssign_unk(to, from);
         to.y += height;
         atn::Vector3 at = to - d * (height + dist);
         if (lbl_8087EE98->fn_8004ED34(&hit, &to, &at, 0x80000000, 0, 0) == 0) {
