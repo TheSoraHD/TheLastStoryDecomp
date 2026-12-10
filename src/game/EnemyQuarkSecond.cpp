@@ -1238,8 +1238,17 @@ inline bool IsBurstTarget_unk(CharaTask* c) {
 
 // inferred: burst (state 14): a bullet and a ring of homing bullets at the party (as fn_802692B4 of
 // game/Em201ZanGurgFinal.cpp)
-// NONMATCHING: 96.8% - stack slots (the original keeps the homing parameters above the matrices and the target
-// array 4 bytes higher) and register allocation (one more saved register: the array base); 4 variants
+// NONMATCHING: 98.04% - stack slots (the original frame is 0x10 smaller and keeps the target array 4 bytes higher)
+// and register allocation; the front through an inline as Em201ZanGurgFinal::fn_802692B4 (96.8 -> 98.0)
+// inferred: forward direction of the rotation (as FrontR_unk of game/Em201ZanGurgFinal.cpp; name invented)
+static inline atn::Vector3 QFrontR_unk(const atn::Vector3& rot) {
+    atn::Vector3 v(0.0f, 0.0f, 1.0f);
+    Mtx m;
+    PSMTXRotRad(m, 'y', rot.y);
+    PSMTXMultVec(m, &v, &v);
+    return v;
+}
+
 void EnemyQuarkSecond::fn_8033DB8C() {
     if (m14B4 == 0) {
         if (mMotion.mTracks[0].m08 >= 45.0f) {
@@ -1259,13 +1268,11 @@ void EnemyQuarkSecond::fn_8033DB8C() {
             }
             int id = lbl_8087F048->fn_800F8548();
             for (int i = 0; i < (int)n; i++) {
-                atn::Vector3 dir;
                 Mtx m;
+                atn::Vector3 dir;
                 PSMTXRotRad(m, 'y', (float)i * (6.2831855f / (float)(int)n));
-                atn::Vector3 front(0.0f, 0.0f, 1.0f);
-                Mtx r;
-                PSMTXRotRad(r, 'y', mRot.y);
-                PSMTXMultVec(r, &front, &front);
+                atn::Vector3 front;
+                front = QFrontR_unk(mRot);
                 dir = front;
                 PSMTXMultVec(m, &dir, &dir);
                 dir.y += 0.4f;
