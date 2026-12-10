@@ -18,18 +18,18 @@ extern "C" void fn_804A4CE4(atn::Task* task, int face, int a, int b);
 #define __MAX_unk(a, b) ((a) > (b) ? (a) : (b))
 
 // inferred: linear interpolation written as (b - a) * t + a (name invented)
-inline atn::Vector3 __Lerp_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
+static inline atn::Vector3 __Lerp_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
     return (b - a) * t + a;
 }
 
 // inferred: length of the column `i` of a matrix (name invented)
-inline float __ColumnLength_unk(const atn::Matrix3x4& m, int i) {
+static inline float __ColumnLength_unk(const atn::Matrix3x4& m, int i) {
     atn::Vector3 v(m.m[0][i], m.m[1][i], m.m[2][i]);
     return PSVECMag(&v);
 }
 
 // inferred: largest scale axis of a matrix (name invented)
-inline float __MaxScaleT_unk(const atn::Matrix3x4& m) {
+static inline float __MaxScaleT_unk(const atn::Matrix3x4& m) {
     float sz = __ColumnLength_unk(m, 2);
     float sy = __ColumnLength_unk(m, 1);
     float sx = __ColumnLength_unk(m, 0);
@@ -38,7 +38,7 @@ inline float __MaxScaleT_unk(const atn::Matrix3x4& m) {
 }
 
 // inferred: rotation matrix y * x * z from euler angles (name invented; as in CharaTask.cpp)
-inline atn::Matrix3x4& __MakeRotationYXZ_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
+static inline atn::Matrix3x4& __MakeRotationYXZ_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
     m.SetIdentity();
     if (r.y != 0.0f) {
         Mtx t;
@@ -65,7 +65,7 @@ inline atn::Matrix3x4& __MakeRotationYXZ_unk(atn::Matrix3x4& m, const atn::Vecto
 }
 
 // inferred: m = m * rotation(r) (name invented)
-inline void __MtxRotateYXZ_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
+static inline void __MtxRotateYXZ_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
     Mtx t;
     atn::Matrix3x4 rot;
     PSMTXConcat(m.m, __MakeRotationYXZ_unk(rot, r).m, t);
@@ -73,14 +73,14 @@ inline void __MtxRotateYXZ_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
 }
 
 // inferred: m = translation(p) (name invented)
-inline void __MtxSetTrans_unk(atn::Matrix3x4& m, const atn::Vector3& p) {
+static inline void __MtxSetTrans_unk(atn::Matrix3x4& m, const atn::Vector3& p) {
     Mtx trans;
     PSMTXTrans(trans, p.x, p.y, p.z);
     Mtx* dst = &m.m;
     __MtxCopy(*dst, trans);
 }
 // inferred: m = m * scale(s) (name invented)
-inline void __MtxScale_unk(atn::Matrix3x4& m, const atn::Vector3& s) {
+static inline void __MtxScale_unk(atn::Matrix3x4& m, const atn::Vector3& s) {
     Mtx t;
     Mtx scale;
     PSMTXScale(scale, s.x, s.y, s.z);

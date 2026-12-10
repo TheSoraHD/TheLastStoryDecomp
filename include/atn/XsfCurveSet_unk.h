@@ -55,7 +55,7 @@ struct XsfKeyNode_unk {
     typedef XsfKeyPair_unk Value;
     XsfKeyNode_unk* mLeft;
     XsfKeyNode_unk* mRight;
-    unsigned int mParent; // bit 0: red
+    __msl_size_t mParent; // bit 0: red (a word as wide as a pointer, as std::__tree_node_base)
     XsfKeyPair_unk mValue; // 0x0C
 
     XsfKeyNode_unk* Parent_unk() const { return (XsfKeyNode_unk*)(mParent & ~1); }
