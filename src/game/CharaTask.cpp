@@ -3561,7 +3561,7 @@ inline void __MtxRotateYXZ_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
 }
 
 // inferred: sets a vector (the arguments are evaluated z first, as in GimmickCommon.cpp)
-inline void __Vec3Set_unk(atn::Vector3& v, float x, float y, float z) {
+static inline void __Vec3Set_unk(atn::Vector3& v, float x, float y, float z) {
     v.x = x;
     v.y = y;
     v.z = z;
@@ -3721,7 +3721,7 @@ inline void __SetFloat4_unk(atn::Model::Float4_unk& d, float a, float b, float c
 }
 
 // inferred: rotation matrix z * y * x (same as __MakeRotation_unk in GimmickCommon.cpp)
-inline void __MakeRotationZYX_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
+static inline void __MakeRotationZYX_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
     m.SetIdentity();
     if (r.z != 0.0f) {
         Mtx t;

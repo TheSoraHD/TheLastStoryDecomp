@@ -206,7 +206,7 @@ void ColliCapsule::vf1C(const ColliTreeBounds_unk* grid) {
     m18 = (int)((m54 + (b - a).Length_unk()) / grid->mCellSize) + 1;
 }
 
-inline void __MtxRotAxis_unk(Mtx r, char axis, float rad) {
+static inline void __MtxRotAxis_unk(Mtx r, char axis, float rad) {
     if (rad != 0.0f) {
         Mtx t;
         Mtx a;

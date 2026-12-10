@@ -24,7 +24,7 @@ extern "C" GameConfig_unk* lbl_8087F0A8;
 #include "atn/ColliManager_unk.h"
 // inferred: sphere test, returns the number of results
 // inferred: rotation matrix z * y * x (same as GimmickCommon.cpp)
-inline void __MakeRotation_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
+static inline void __MakeRotation_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
     m.SetIdentity();
     if (r.z != 0.0f) {
         Mtx t;
@@ -48,7 +48,7 @@ inline void __MakeRotation_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
         __MtxCopy(m.m, t);
     }
 }
-inline void __SetTrans_unk(atn::Matrix3x4& m, float x, float y, float z) {
+static inline void __SetTrans_unk(atn::Matrix3x4& m, float x, float y, float z) {
     m.m[0][3] = x;
     m.m[1][3] = y;
     m.m[2][3] = z;

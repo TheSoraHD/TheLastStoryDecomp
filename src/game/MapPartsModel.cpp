@@ -21,7 +21,7 @@ extern "C" GameConfig_unk* lbl_8087F0A8;
 
 #define __MAX_unk(a, b) ((a) > (b) ? (a) : (b))
 
-inline void __Vec3Set_unk(atn::Vector3& v, float x, float y, float z) {
+static inline void __Vec3Set_unk(atn::Vector3& v, float x, float y, float z) {
     v.x = x;
     v.y = y;
     v.z = z;
@@ -46,7 +46,7 @@ MapPartsModel::MapPartsModel(atn::Task* parent, int type, atn::CsvTab* csv)
 
 // inferred: rotation matrix z * y * x from euler angles (name invented; the same shape as
 // __MakeRotationYXZ_unk in game/CharaTask.cpp)
-inline atn::Matrix3x4& __MakeRotationZYX_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
+static inline atn::Matrix3x4& __MakeRotationZYX_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
     m.SetIdentity();
     if (r.z != 0.0f) {
         Mtx t;
@@ -73,7 +73,7 @@ inline atn::Matrix3x4& __MakeRotationZYX_unk(atn::Matrix3x4& m, const atn::Vecto
 }
 
 // inferred: m = m * rotation(r) (name invented)
-inline void __MtxRotateZYX_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
+static inline void __MtxRotateZYX_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
     Mtx t;
     atn::Matrix3x4 rot;
     PSMTXConcat(m.m, __MakeRotationZYX_unk(rot, r).m, t);
@@ -81,13 +81,13 @@ inline void __MtxRotateZYX_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
 }
 
 // inferred: scale matrix and matrix product by value (names invented)
-inline atn::Matrix3x4 __ScaleMtx_unk(const atn::Vector3& s) {
+static inline atn::Matrix3x4 __ScaleMtx_unk(const atn::Vector3& s) {
     atn::Matrix3x4 r;
     PSMTXScale(r.m, s.x, s.y, s.z);
     return r;
 }
 
-inline atn::Matrix3x4 __MtxMulV_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
+static inline atn::Matrix3x4 __MtxMulV_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
     atn::Matrix3x4 r;
     PSMTXConcat(a.m, b.m, r.m);
     return r;

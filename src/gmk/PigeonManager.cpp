@@ -30,7 +30,7 @@ extern "C" double cos(double x);
 // inferred: sound effects (the second one is the flock)
 static const char* const sSe[] = {"SE_TWGIM_004", "SE_TWGIM_005"};
 
-inline void __SetTrans3_unk(atn::Matrix3x4& m, float x, float y, float z) {
+static inline void __SetTrans3_unk(atn::Matrix3x4& m, float x, float y, float z) {
     m.m[0][3] = x;
     m.m[1][3] = y;
     m.m[2][3] = z;
@@ -41,7 +41,7 @@ inline float Atan2_unk(float y, float x) {
 }
 #define __MAX_unk(a, b) ((a) > (b) ? (a) : (b))
 // inferred: rotation matrix z * y * x (as in gmk/Bat.cpp)
-inline void __MakeRotation_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
+static inline void __MakeRotation_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
     m.SetIdentity();
     if (r.z != 0.0f) {
         Mtx t;

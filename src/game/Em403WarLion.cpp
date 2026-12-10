@@ -1132,7 +1132,7 @@ void Em403WarLion::fn_80327E78() {
 }
 
 // inferred: difference of angles in degrees in [-180, 180] (as in game/Em201ZanGurg.cpp; name invented)
-inline float AngleDiffDeg_unk(float a, float b) {
+static inline float AngleDiffDeg_unk(float a, float b) {
     float d = a - b;
     d = fmod(57.295776f * d, 360.0);
     if (d > 180.0f) {

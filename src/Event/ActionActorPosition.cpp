@@ -165,7 +165,7 @@ extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 extern "C" std::string fn_8006B174(const std::string& path); // inferred: file name of a path
 
 // inferred: step of `cur` towards `goal` in `frames` frames (name invented)
-inline atn::Vector3 Approach_unk(const atn::Vector3& cur, const atn::Vector3& goal, float frames) {
+static inline atn::Vector3 Approach_unk(const atn::Vector3& cur, const atn::Vector3& goal, float frames) {
     return (goal - cur) * (1.0f / frames) + cur;
 }
 

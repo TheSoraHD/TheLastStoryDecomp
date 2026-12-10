@@ -61,7 +61,7 @@ inline void SetRotation_unk(atn::Matrix3x4& mtx, const atn::Vector3& rot) {
 }
 
 // inferred: `from` moved toward `to` by the fraction `t` (name invented)
-inline atn::Vector3 Approach_unk(const atn::Vector3& from, const atn::Vector3& to, float t) {
+static inline atn::Vector3 Approach_unk(const atn::Vector3& from, const atn::Vector3& to, float t) {
     return (to - from) * t + from;
 }
 

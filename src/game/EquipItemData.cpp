@@ -19,7 +19,7 @@ extern "C" void fn_80089EE4(Event::PoseKey_unk* edit, atn::CsvTab* csv);
 
 #define __MAX_unk(a, b) ((a) > (b) ? (a) : (b))
 
-inline void __Vec3Set_unk(atn::Vector3& v, float x, float y, float z) {
+static inline void __Vec3Set_unk(atn::Vector3& v, float x, float y, float z) {
     v.x = x;
     v.y = y;
     v.z = z;

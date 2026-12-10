@@ -26,7 +26,7 @@ extern "C" void fn_804491F4(int* a, int* b, int arg2, int arg3, int arg4, float 
 #define __MAX_unk(a, b) ((a) > (b) ? (a) : (b))
 
 // inferred: rotation matrix z * y * x (same as GimmickCommon.cpp)
-inline void __MakeRotation_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
+static inline void __MakeRotation_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
     m.SetIdentity();
     if (r.z != 0.0f) {
         Mtx t;
@@ -50,12 +50,12 @@ inline void __MakeRotation_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
         __MtxCopy(m.m, t);
     }
 }
-inline void __SetTrans_unk(atn::Matrix3x4& m, float x, float y, float z) {
+static inline void __SetTrans_unk(atn::Matrix3x4& m, float x, float y, float z) {
     m.m[0][3] = x;
     m.m[1][3] = y;
     m.m[2][3] = z;
 }
-inline void __Vec3Set_unk(atn::Vector3& v, float x, float y, float z) {
+static inline void __Vec3Set_unk(atn::Vector3& v, float x, float y, float z) {
     v.x = x;
     v.y = y;
     v.z = z;

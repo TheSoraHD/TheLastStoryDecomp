@@ -19,7 +19,7 @@ extern "C" atn::RenderConfig* lbl_8087EFA8;
 // inferred: a macro (the inner maximum is evaluated twice)
 #define __MAX_unk(a, b) ((a) > (b) ? (a) : (b))
 // inferred: sets the translation of a matrix (name invented)
-inline void __SetTrans_unk(atn::Matrix3x4& m, const atn::Vector3& v) {
+static inline void __SetTrans_unk(atn::Matrix3x4& m, const atn::Vector3& v) {
     m.m[0][3] = v.x;
     m.m[1][3] = v.y;
     m.m[2][3] = v.z;

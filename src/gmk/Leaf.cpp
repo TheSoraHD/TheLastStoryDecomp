@@ -46,7 +46,7 @@ inline float Cos_unk(float x) {
 }
 
 // inferred: rotation matrix z * y * x from euler angles (as in game/MapPartsModel.cpp; names invented)
-inline atn::Matrix3x4& __MakeRotationZYX_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
+static inline atn::Matrix3x4& __MakeRotationZYX_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
     m.SetIdentity();
     if (r.z != 0.0f) {
         Mtx t;
@@ -71,19 +71,19 @@ inline atn::Matrix3x4& __MakeRotationZYX_unk(atn::Matrix3x4& m, const atn::Vecto
     }
     return m;
 }
-inline void __MtxRotateZYX_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
+static inline void __MtxRotateZYX_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
     Mtx t;
     atn::Matrix3x4 rot;
     PSMTXConcat(m.m, __MakeRotationZYX_unk(rot, r).m, t);
     __MtxCopy(m.m, t);
 }
 // inferred: scale matrix and matrix product by value (names invented)
-inline atn::Matrix3x4 __ScaleMtx_unk(const atn::Vector3& s) {
+static inline atn::Matrix3x4 __ScaleMtx_unk(const atn::Vector3& s) {
     atn::Matrix3x4 r;
     PSMTXScale(r.m, s.x, s.y, s.z);
     return r;
 }
-inline atn::Matrix3x4 __MtxMulV_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
+static inline atn::Matrix3x4 __MtxMulV_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
     atn::Matrix3x4 r;
     PSMTXConcat(a.m, b.m, r.m);
     return r;

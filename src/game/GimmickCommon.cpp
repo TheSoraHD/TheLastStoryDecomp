@@ -88,7 +88,7 @@ extern "C" GameConfig_unk* lbl_8087F0A8;
 // inferred: rotation matrix z * y * x (inlined twice in 0x803ECBD4). Written out instead of
 // using __MtxRotate: the angle is read through the vector after the 0.0f constant is loaded,
 // and the rotation matrix is above the product on the stack.
-inline void __MakeRotation_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
+static inline void __MakeRotation_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
     m.SetIdentity();
     if (r.z != 0.0f) {
         Mtx t;
@@ -114,13 +114,13 @@ inline void __MakeRotation_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
 }
 
 // inferred: sets the translation column (the arguments are read z first)
-inline void __SetTrans_unk(atn::Matrix3x4& m, float x, float y, float z) {
+static inline void __SetTrans_unk(atn::Matrix3x4& m, float x, float y, float z) {
     m.m[0][3] = x;
     m.m[1][3] = y;
     m.m[2][3] = z;
 }
 
-inline void __Vec3Set_unk(atn::Vector3& v, float x, float y, float z) {
+static inline void __Vec3Set_unk(atn::Vector3& v, float x, float y, float z) {
     v.x = x;
     v.y = y;
     v.z = z;

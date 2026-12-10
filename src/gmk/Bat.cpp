@@ -27,7 +27,7 @@ extern "C" GameTask* lbl_8087F430;
 #define __MAX_unk(a, b) ((a) > (b) ? (a) : (b))
 
 // inferred: rotation matrix z * y * x (same as GimmickCommon.cpp)
-inline void __MakeRotation_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
+static inline void __MakeRotation_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
     m.SetIdentity();
     if (r.z != 0.0f) {
         Mtx t;
@@ -60,7 +60,7 @@ inline void __Vec2Set_unk(atn::Vector2_unk& v, float x, float y) {
     v.x = x;
     v.y = y;
 }
-inline void __Vec3Set_unk(atn::Vector3& v, float x, float y, float z) {
+static inline void __Vec3Set_unk(atn::Vector3& v, float x, float y, float z) {
     v.x = x;
     v.y = y;
     v.z = z;

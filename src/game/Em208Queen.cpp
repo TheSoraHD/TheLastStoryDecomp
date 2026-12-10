@@ -91,7 +91,7 @@ inline void ShowMessage_unk(Em208Queen* queen, wchar_t* text, int id) {
     lbl_8087F048->fn_80109828(text);
 }
 // inferred: as AngleDiffDeg_unk of game/Em201ZanGurg.cpp
-inline float AngleDiffDeg_unk(float a, float b) {
+static inline float AngleDiffDeg_unk(float a, float b) {
     float d = fmod(57.295776f * (a - b), 360.0);
     if (d > 180.0f) {
         d -= 360.0f;

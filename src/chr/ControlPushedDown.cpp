@@ -183,7 +183,7 @@ ControlPushedDown::ControlPushedDown(Chara_unk* chara, const atn::Vector3& dir, 
 inline double AbsD_unk(double x) {
     return __fabs(x);
 }
-inline float AbsF_unk(float x) {
+static inline float AbsF_unk(float x) {
     return (float)AbsD_unk(x);
 }
 

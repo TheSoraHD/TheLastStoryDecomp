@@ -128,7 +128,7 @@ inline void RotaryRoom::UpdateColli_unk() {
 } // namespace gmk
 
 // inferred: sets the translation column (as in gmk/OnOff.cpp)
-inline void __SetTrans_unk(atn::Matrix3x4& m, const atn::Vector3& v) {
+static inline void __SetTrans_unk(atn::Matrix3x4& m, const atn::Vector3& v) {
     m.m[0][3] = v.x;
     m.m[1][3] = v.y;
     m.m[2][3] = v.z;
