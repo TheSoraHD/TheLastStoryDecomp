@@ -388,6 +388,9 @@ struct __vec_imp_unk<int> : public __vec_storage_unk<int> {
 template <>
 struct __vec_split_unk<int> : public __vec_split_base_unk<int> {
     __vec_split_unk(void* alloc) : __vec_split_base_unk<int>(alloc), mStart(0) {}
+    // inferred: the elements are dropped first (the size is cleared twice; weak copy 0x80014250 of
+    // Event/Puppeteer_CharaTask, also in the exception table of std::__locale_imp::replace)
+    ~__vec_split_unk() { this->mSize = 0; }
     enum { __clear_src_unk = 1 };
     int* begin() { return this->mData + mStart; }
     void push_back(const int& x) {
