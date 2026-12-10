@@ -304,6 +304,7 @@ void CosEditProtector::fn_801D8560() {
 // inferred: state 3, the list of the protectors of the slot m1E4 (as fn_801D8560)
 // NONMATCHING: 98.7% - registers and scheduling
 void CosEditProtector::fn_801D8CC4() {
+    int member;
     if (mB4C.size() != 0 && m80 < (int)mB4C.size()) {
         CosEditWeaponItem_unk* e = &mB4C[m80];
         WeaponParamEntry_unk* item = fn_80206C50(e->mId);
@@ -322,7 +323,7 @@ void CosEditProtector::fn_801D8CC4() {
         }
         if (mB4C.size() != 0 && m80 < (int)mB4C.size()) {
             CharaTask* chara = fn_801CF334()->mChara;
-            int member = fn_801CF334()->mFace;
+            member = fn_801CF334()->mFace;
             CosEditWeaponItem_unk* e = &mB4C[m80];
             int ok;
             if (e->mOwner >= 0) {
@@ -1795,6 +1796,7 @@ inline void SetTaskUV_unk(atn::D2A_Task* task, const char* name, const CosEditLi
 // inferred: shows the weapons and the protectors that the member wears (names and icons)
 // NONMATCHING: 98.7% - registers of the item/data temporaries; pool offsets until the rest of the unit is written
 void CosEditProtector::fn_801E714C(int member, atn::D2A_Task* task) {
+    int icon;
     if (task == 0) {
         return;
     }
@@ -1803,7 +1805,7 @@ void CosEditProtector::fn_801E714C(int member, atn::D2A_Task* task) {
     WeaponParamEntry_unk* item = fn_801CFA5C(member, 0);
     ItemParamEntry_unk* data = fn_80211480(item->fn_80206BE4());
     if (item != 0 && data != 0) {
-        int icon = (Inventory::instance_)->fn_80444BE8(data);
+        icon = (Inventory::instance_)->fn_80444BE8(data);
         SetListText_unk(task, "main", data->mName);
         uv = (Inventory::instance_)->fn_80444C50(icon);
         SetTaskUV_unk(task, "mainIconUv", uv);
