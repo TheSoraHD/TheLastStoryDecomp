@@ -98,7 +98,7 @@ extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 
 // inferred: plays an EFP effect at the model, without offset (as gmk/Coffin.cpp); the manager is an argument
 // (fn_80101524 loads it before choosing the effect)
-inline void PlayEfp_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
+static inline void PlayEfp_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
     atn::Vector3 pos;
     atn::Vector3 rot;
     EffectColor_unk color;

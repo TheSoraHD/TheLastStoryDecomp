@@ -46,7 +46,7 @@ static inline float AngleDiffDeg_unk(float a, float b) {
     }
     return d;
 }
-inline void PlayMotion_unk(atn::Model* model, int motion, int arg3, int arg4) {
+static inline void PlayMotion_unk(atn::Model* model, int motion, int arg3, int arg4) {
     model->m34C = 1;
     model->mTracks[0].m20 = 1.0f;
     model->mTracks[0].m0C = 1.0f;

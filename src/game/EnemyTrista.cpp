@@ -34,7 +34,7 @@ static const char* const sEffect1 = "/effect/ef_sp007d.efp";
 static const char* const sEffect2 = "/effect/ef_sp007e.efp";
 
 // inferred: names invented
-inline void PlayMotion_unk(atn::Model* model, int motion, int arg3, int arg4) {
+static inline void PlayMotion_unk(atn::Model* model, int motion, int arg3, int arg4) {
     model->m34C = 1;
     model->mTracks[0].m20 = 1.0f;
     model->mTracks[0].m0C = 1.0f;

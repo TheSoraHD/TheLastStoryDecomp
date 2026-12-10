@@ -199,7 +199,7 @@ static inline unsigned int IsFlag25_unk(const CharaTask* chara) {
     return chara->mFlag25;
 }
 // inferred: names invented
-inline void PlayMotion_unk(atn::Model* model, int motion, int loop, float speed) {
+static inline void PlayMotion_unk(atn::Model* model, int motion, int loop, float speed) {
     model->m34C = 1;
     model->mTracks[0].m20 = 1.0f;
     model->mTracks[0].m0C = 1.0f;

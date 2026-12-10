@@ -868,7 +868,7 @@ void NewCampPartsOption::vf30() {
 }
 
 // inferred: plays a system sound effect; the temporaries of the calls through it go below the others (name invented)
-inline void PlaySe_unk(int id) {
+static inline void PlaySe_unk(int id) {
     fn_80117228(id);
 }
 

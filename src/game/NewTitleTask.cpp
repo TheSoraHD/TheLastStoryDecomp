@@ -580,7 +580,7 @@ void NewTitleTask::fn_80533BDC(int state) {
 }
 
 // inferred: plays a SE of the menu
-inline void PlaySe_unk(int index) {
+static inline void PlaySe_unk(int index) {
     fn_800C31F4(sSeNames_unk[index], 0, -1, 1.0f);
 }
 

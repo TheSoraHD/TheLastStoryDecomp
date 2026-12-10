@@ -777,7 +777,7 @@ inline void SetCapsule_unk(atn::ColliCapsule* colli, const atn::ColliCapsuleShap
 }
 
 // inferred: capsule of the body collision (as in game/EnemyQuarkStand.cpp; names invented)
-inline atn::ColliCapsuleShape_unk QuarkGetCapsule_unk(atn::ColliCapsule& c) {
+static inline atn::ColliCapsuleShape_unk QuarkGetCapsule_unk(atn::ColliCapsule& c) {
     atn::ColliCapsuleShape_unk cap;
     cap.mStart = c.m3C;
     cap.mEnd = c.m48;
@@ -785,7 +785,7 @@ inline atn::ColliCapsuleShape_unk QuarkGetCapsule_unk(atn::ColliCapsule& c) {
     return cap;
 }
 // inferred: front direction of the character, copying the rotation first (as in game/EnemyQuarkStand.cpp)
-inline atn::Vector3 QuarkFrontY_unk(CharaTask* c) {
+static inline atn::Vector3 QuarkFrontY_unk(CharaTask* c) {
     atn::Vector3 dir(0.0f, 0.0f, 1.0f);
     Mtx m;
     float rotY = c->mRot.y;
@@ -794,7 +794,7 @@ inline atn::Vector3 QuarkFrontY_unk(CharaTask* c) {
     return dir;
 }
 // inferred: front direction of the character (reads the rotation inside; as in game/EnemyQuarkStand.cpp)
-inline atn::Vector3 QuarkFrontOf_unk(CharaTask* c) {
+static inline atn::Vector3 QuarkFrontOf_unk(CharaTask* c) {
     atn::Vector3 dir(0.0f, 0.0f, 1.0f);
     atn::Matrix3x4 m;
     m.SetRotationY_unk(c->mRot.y);
@@ -1341,17 +1341,17 @@ inline void QuarkTurnTo_unk(EnemyQuarkSecond* self, const atn::Vector3* target) 
 }
 
 // inferred: horizontal and full distance between two points (as EnemyQuarkStand; names invented)
-inline float QuarkDistXZ_unk(const atn::Vector3& to, const atn::Vector3& from) {
+static inline float QuarkDistXZ_unk(const atn::Vector3& to, const atn::Vector3& from) {
     atn::Vector3 d(to.x - from.x, to.y - from.y, to.z - from.z);
     return sqrt(d.x * d.x + d.z * d.z);
 }
-inline float QuarkDist_unk(const atn::Vector3& to, const atn::Vector3& from) {
+static inline float QuarkDist_unk(const atn::Vector3& to, const atn::Vector3& from) {
     atn::Vector3 d = to - from;
     return PSVECMag(&d);
 }
 
 // inferred: (b - a) * t + a (as EnemyQuarkStand; name invented)
-inline atn::Vector3 QuarkLerp_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
+static inline atn::Vector3 QuarkLerp_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
     return (b - a) * t + a;
 }
 

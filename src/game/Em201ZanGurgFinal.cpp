@@ -433,7 +433,7 @@ static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     color.a = 1.0f;
     lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
-inline void PlayMotion_unk(atn::Model* model, int motion, int loop, float speed) {
+static inline void PlayMotion_unk(atn::Model* model, int motion, int loop, float speed) {
     model->m34C = 1;
     model->mTracks[0].m20 = 1.0f;
     model->mTracks[0].m0C = 1.0f;

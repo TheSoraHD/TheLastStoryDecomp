@@ -387,7 +387,7 @@ static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
 }
 
 // inferred: effect `efp` on the model (names invented, as in game/Em202Spider.cpp)
-inline void PlayModelEffect_unk(CharaTask* self, int id, atn::EfpFile* efp) {
+static inline void PlayModelEffect_unk(CharaTask* self, int id, atn::EfpFile* efp) {
     fn_80232B7C(self, id);
     atn::Vector3 pos;
     atn::Vector3 rot;
