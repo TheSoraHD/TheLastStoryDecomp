@@ -53,7 +53,7 @@ extern "C" void PSMTXConcat(const float a[3][4], const float b[3][4], float ab[3
 // inferred: d2anime instance task of the D3AnimeInstance objects
 typedef D2A_TaskInstance32_unk NewCampOptionInst_unk;
 extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
-inline atn::D2A_Task* GetD2A_unk(atn::D3Anime* anime) {
+static inline atn::D2A_Task* GetD2A_unk(atn::D3Anime* anime) {
     return (atn::D2A_Task*)anime->GetTask();
 }
 inline NewCampOptionInst_unk* GetInst_unk(atn::D3AnimeInstance* anime) {

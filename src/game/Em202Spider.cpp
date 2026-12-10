@@ -180,7 +180,7 @@ int Em202Spider::vf0C() {
 }
 
 // inferred: front direction of the character (name invented)
-inline atn::Vector3 FrontDir_unk(CharaTask* self) {
+static inline atn::Vector3 FrontDir_unk(CharaTask* self) {
     atn::Vector3 fwd(0.0f, 0.0f, 1.0f);
     Mtx m;
     float ry = self->mRot.y;
@@ -460,7 +460,7 @@ void Em202Spider::vf14() {
 
 // inferred: the spider guards the hits from the front (from the back in the states 4 and 5)
 // inferred: dot of the front of the spider with the direction to pos (name invented)
-inline float FrontDot_unk(CharaTask* self, const atn::Vector3& pos) {
+static inline float FrontDot_unk(CharaTask* self, const atn::Vector3& pos) {
     atn::Vector3 fwd(0.0f, 0.0f, 1.0f);
     Mtx m;
     float ry = self->mRot.y;

@@ -27,7 +27,7 @@ static inline float SqLength_unk(const atn::Vector3& v) {
 }
 
 #define __MAX_unk(a, b) ((a) > (b) ? (a) : (b))
-inline atn::Vector3 GetCol_unk(const atn::Matrix3x4& m, int i) {
+static inline atn::Vector3 GetCol_unk(const atn::Matrix3x4& m, int i) {
     return atn::Vector3(m.m[0][i], m.m[1][i], m.m[2][i]);
 }
 // inferred: largest scale axis of a matrix (as in gmk/Bat.cpp)

@@ -446,7 +446,7 @@ inline void PlayMotionB_unk(atn::Model* model, int motion, float blend) {
     model->fn_80097C08(0, motion, 0, 0, 1, blend, 0.1f);
 }
 // inferred: direction in front of the character (z axis turned by the rotation; name invented)
-inline atn::Vector3 Front_unk(float roty) {
+static inline atn::Vector3 Front_unk(float roty) {
     atn::Vector3 v(0.0f, 0.0f, 1.0f);
     Mtx m;
     PSMTXRotRad(m, 'y', roty);

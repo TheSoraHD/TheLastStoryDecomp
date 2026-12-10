@@ -27,7 +27,7 @@ inline bool HasCharaFlag_unk(const CharaTask* chara, unsigned int flag) {
 }
 
 // inferred: front direction of the character (name invented)
-inline atn::Vector3 GetFrontDir_unk(CharaTask* chara) {
+static inline atn::Vector3 GetFrontDir_unk(CharaTask* chara) {
     atn::Vector3 dir(0.0f, 0.0f, 1.0f);
     Mtx mtx;
     PSMTXRotRad(mtx, 'y', chara->mRot.y);

@@ -77,7 +77,7 @@ inline void PlayMotion_unk(atn::Model* model, int motion, float blend) {
     model->mTracks[0].m0C = 1.0f;
 }
 
-inline atn::Vector3 GetCol_unk(const atn::Matrix3x4& m, int i) {
+static inline atn::Vector3 GetCol_unk(const atn::Matrix3x4& m, int i) {
     return atn::Vector3(m.m[0][i], m.m[1][i], m.m[2][i]);
 }
 // inferred: largest scale axis of a matrix (name invented)

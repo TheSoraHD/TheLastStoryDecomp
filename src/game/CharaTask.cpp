@@ -4370,7 +4370,7 @@ inline const atn::Vector3& MultVec2_unk(Mtx m, const atn::Vector3& v) {
     PSMTXMultVec(m, &v, (atn::Vector3*)&v);
     return v;
 }
-inline atn::Vector3 GetFront_unk(Mtx m, float ry) {
+static inline atn::Vector3 GetFront_unk(Mtx m, float ry) {
     atn::Vector3 v(0.0f, 0.0f, 1.0f);
     PSMTXRotRad(m, 'y', ry);
     PSMTXMultVec(m, &v, &v);

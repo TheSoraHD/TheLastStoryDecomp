@@ -45,7 +45,7 @@ inline atn::Vector3 RotY_unk(Mtx m, const atn::Vector3& v) {
 }
 
 // inferred: front direction for a rotation around y (name invented; as in game/ChaserNpc.cpp)
-inline atn::Vector3 Front_unk(float ry) {
+static inline atn::Vector3 Front_unk(float ry) {
     atn::Vector3 v(0.0f, 0.0f, 1.0f);
     Mtx m;
     PSMTXRotRad(m, 'y', ry);

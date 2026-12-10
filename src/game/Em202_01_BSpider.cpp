@@ -254,7 +254,7 @@ void Em202_01_BSpider::vf14() {
 }
 
 // inferred: dot of the front of the spider with the direction to pos (name invented)
-inline float FrontDot_unk(CharaTask* self, const atn::Vector3& pos) {
+static inline float FrontDot_unk(CharaTask* self, const atn::Vector3& pos) {
     atn::Vector3 fwd(0.0f, 0.0f, 1.0f);
     Mtx m;
     float ry = self->mRot.y;

@@ -24,7 +24,7 @@ extern "C" Pad_unk* lbl_8087EF70;
 extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
 
 
-inline atn::D2A_Task* GetD2A_unk(atn::D3Anime* anime) {
+static inline atn::D2A_Task* GetD2A_unk(atn::D3Anime* anime) {
     return (atn::D2A_Task*)anime->GetTask();
 }
 

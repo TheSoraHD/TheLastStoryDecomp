@@ -54,7 +54,7 @@ SpiderBaseColor_unk lbl_807C8398(0.7f, 0.2f, 0.2f, 1.0f);
 }
 
 // inferred: front direction of the character (name invented)
-inline atn::Vector3 FrontDir_unk(CharaTask* self) {
+static inline atn::Vector3 FrontDir_unk(CharaTask* self) {
     atn::Vector3 fwd(0.0f, 0.0f, 1.0f);
     Mtx m;
     float ry = self->mRot.y;
@@ -131,7 +131,7 @@ inline void Em202SpiderBase::ResetAttack_unk() {
 }
 
 // inferred: dot of the front of the character with the direction to pos (name invented)
-inline float FrontDot_unk(CharaTask* self, const atn::Vector3& pos) {
+static inline float FrontDot_unk(CharaTask* self, const atn::Vector3& pos) {
     atn::Vector3 fwd(0.0f, 0.0f, 1.0f);
     Mtx m;
     float ry = self->mRot.y;

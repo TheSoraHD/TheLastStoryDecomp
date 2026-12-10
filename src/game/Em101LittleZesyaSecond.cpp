@@ -166,7 +166,7 @@ inline void Em101LittleZesyaSecond::Cast_unk() {
 }
 
 // inferred: front direction of a rotation (name invented)
-inline atn::Vector3 FrontDir_unk(const atn::Vector3& rot) {
+static inline atn::Vector3 FrontDir_unk(const atn::Vector3& rot) {
     atn::Vector3 dir(0.0f, 0.0f, 1.0f);
     Mtx m;
     PSMTXRotRad(m, 'y', rot.y);

@@ -57,7 +57,7 @@ struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
 
 // inferred: facing direction of the rotation `rot` (name invented, as in chr/ControlCdnStone.cpp)
-inline atn::Vector3 FrontDir_unk(const atn::Vector3& rot) {
+static inline atn::Vector3 FrontDir_unk(const atn::Vector3& rot) {
     atn::Vector3 v(0.0f, 0.0f, 1.0f);
     atn::Matrix3x4 mtx;
     mtx.SetRotationY_unk(rot.y);

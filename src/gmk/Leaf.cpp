@@ -89,7 +89,7 @@ static inline atn::Matrix3x4 __MtxMulV_unk(const atn::Matrix3x4& a, const atn::M
     return r;
 }
 // inferred: front direction of a character (name invented)
-inline atn::Vector3 GetFront_unk(CharaTask* chara) {
+static inline atn::Vector3 GetFront_unk(CharaTask* chara) {
     atn::Vector3 v(0.0f, 0.0f, 1.0f);
     Mtx m;
     PSMTXRotRad(m, 'y', chara->mRot.y);

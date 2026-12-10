@@ -35,7 +35,7 @@ static inline ColliManager_unk* fn_801404F8() {
 }
 
 extern "C" atn::RenderConfig* lbl_8087EFA8;
-inline float GetFrameTime_unk() {
+static inline float GetFrameTime_unk() {
     return lbl_8087EFA8->m3A4;
 }
 

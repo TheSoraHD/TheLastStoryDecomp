@@ -34,7 +34,7 @@ inline atn::Vector3 atn::Vector3::operator-() const {
 }
 
 // inferred: facing direction of the rotation `rot` (name invented)
-inline atn::Vector3 FrontDir_unk(const atn::Vector3& rot) {
+static inline atn::Vector3 FrontDir_unk(const atn::Vector3& rot) {
     atn::Vector3 v(0.0f, 0.0f, 1.0f);
     Mtx mtx;
     PSMTXRotRad(mtx, 'y', rot.y);

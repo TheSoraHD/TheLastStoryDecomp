@@ -65,7 +65,7 @@ static inline void __MakeRotation_unk(atn::Matrix3x4& m, const atn::Vector3& r) 
         __MtxCopy(m.m, t);
     }
 }
-inline atn::Vector3 GetCol_unk(const atn::Matrix3x4& m, int i) {
+static inline atn::Vector3 GetCol_unk(const atn::Matrix3x4& m, int i) {
     return atn::Vector3(m.m[0][i], m.m[1][i], m.m[2][i]);
 }
 // inferred: largest scale axis of a matrix (as in gmk/Bat.cpp)

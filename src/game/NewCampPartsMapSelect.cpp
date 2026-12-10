@@ -29,7 +29,7 @@ extern "C" GameTask* lbl_8087F430; // inferred: the field
 
 extern "C" void fn_800D2338(atn::Task* task); // inferred: deletes a task
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-inline atn::D2A_Task* GetD2A_unk(atn::D3Anime* anime) {
+static inline atn::D2A_Task* GetD2A_unk(atn::D3Anime* anime) {
     return (atn::D2A_Task*)anime->GetTask();
 }
 inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {

@@ -51,7 +51,7 @@ inline atn::Vector3 Mul_unk(const atn::Vector3& a, const atn::Vector3& b) {
 }
 
 // inferred: scale of the columns of a matrix (names invented)
-inline atn::Vector3 GetCol_unk(const atn::Matrix3x4& m, int i) {
+static inline atn::Vector3 GetCol_unk(const atn::Matrix3x4& m, int i) {
     float z = m.m[2][i];
     float y = m.m[1][i];
     float x = m.m[0][i];

@@ -946,7 +946,7 @@ extern "C" void fn_800D5C84(float m[3][4], float sx, float sy, float c, float s,
 // inferred: projection parameters read through getters (the original loads the arguments right to left,
 // as in atn/TextureDraw_unk.cpp)
 inline float GetTop_unk(const Camera_unk* c) { return c->mTop; }
-inline float GetBottom_unk(const Camera_unk* c) { return c->mBottom; }
+static inline float GetBottom_unk(const Camera_unk* c) { return c->mBottom; }
 inline float GetLeft_unk(const Camera_unk* c) { return c->mLeft; }
 inline float GetRight_unk(const Camera_unk* c) { return c->mRight; }
 extern "C" void fn_800D5E18(float m[3][4], float t, float b, float l, float r, float scaleS, float scaleT,

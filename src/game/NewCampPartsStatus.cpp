@@ -34,7 +34,7 @@ extern "C" int fn_800A58D0(void* pad, int port);
 inline void SetTaskFloat_unk(atn::D2A_Task* task, const char* name, float value);
 inline void SetTaskText_unk(atn::D2A_Task* task, const char* name, const wchar_t* text);
 extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
-inline atn::D2A_Task* GetD2A_unk(atn::D3Anime* anime) {
+static inline atn::D2A_Task* GetD2A_unk(atn::D3Anime* anime) {
     return (atn::D2A_Task*)anime->GetTask();
 }
 // inferred: functions on the d2anime task of a page (names unknown)

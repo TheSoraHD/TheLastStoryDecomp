@@ -61,7 +61,7 @@ static inline void __SetTrans3_unk(atn::Matrix3x4& m, float x, float y, float z)
     m.m[1][3] = y;
     m.m[2][3] = z;
 }
-inline atn::Vector3 GetCol_unk(const atn::Matrix3x4& m, int i) {
+static inline atn::Vector3 GetCol_unk(const atn::Matrix3x4& m, int i) {
     return atn::Vector3(m.m[0][i], m.m[1][i], m.m[2][i]);
 }
 // inferred: largest scale axis of a matrix (as in gmk/Bat.cpp)

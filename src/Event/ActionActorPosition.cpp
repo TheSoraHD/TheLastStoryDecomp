@@ -140,7 +140,7 @@ inline MtxPtr GetNodeMtxByHash_unk(atn::Model* model, unsigned int hash) {
 // NONMATCHING: 99.7% - the quotient is in f1 here, f0 in the original (tried several groupings)
 // inferred: scales a displacement to the part covered in one step of the event (`frames` left)
 // inferred: time of a frame of the event manager (as in ActionActorBehavior)
-inline float FrameTime_unk() {
+static inline float FrameTime_unk() {
     return lbl_8087F540->mB4;
 }
 

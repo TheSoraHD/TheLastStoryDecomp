@@ -57,7 +57,7 @@ static const char* const sBoard = "item_board";
 static atn::Vector3 sOffset(0.0f, 340.0f, 0.0f);
 
 
-inline atn::D2A_Task* GetD2A_unk(atn::D3Anime* anime) {
+static inline atn::D2A_Task* GetD2A_unk(atn::D3Anime* anime) {
     return anime->GetTask();
 }
 inline NewCampPartsPoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* name) {

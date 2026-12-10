@@ -463,7 +463,7 @@ inline float LerpAngle_unk(float to, float from, float t) {
 }
 
 // inferred: front direction for a rotation around y (name invented, as in game/EnemyTrista.cpp)
-inline atn::Vector3 FrontDir_unk(const atn::Vector3& rot) {
+static inline atn::Vector3 FrontDir_unk(const atn::Vector3& rot) {
     atn::Vector3 dir(0.0f, 0.0f, 1.0f);
     Mtx m;
     PSMTXRotRad(m, 'y', rot.y);

@@ -570,7 +570,7 @@ inline void SetText_unk(atn::D2A_Task* task, const char* name, const wchar_t* te
 extern "C" const wchar_t* fn_80116FC0(int a, int id); // inferred: system text
 extern "C" const wchar_t lbl_808813D0[2];             // inferred: empty text
 // inferred: number of dye items of a kind (as in game/CosEditPalette_unk.cpp)
-inline int GetDyeCount_unk(int kind) {
+static inline int GetDyeCount_unk(int kind) {
     Inventory* inv = Inventory::instance_;
     return inv->fn_804444E8(inv->fn_80444A50(kind));
 }

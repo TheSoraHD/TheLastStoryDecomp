@@ -218,7 +218,7 @@ void HomingBullet::fn_80441E8C(const atn::Vector3* dir, CharaTask* owner, CharaT
 }
 
 // inferred: unit vector along z rotated by `rad` around y (name invented)
-inline atn::Vector3 FrontDir_unk(const float& rad) {
+static inline atn::Vector3 FrontDir_unk(const float& rad) {
     atn::Vector3 v(0.0f, 0.0f, 1.0f);
     Mtx r;
     PSMTXRotRad(r, 'y', rad);
