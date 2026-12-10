@@ -985,31 +985,38 @@ int Em204BigMulue::fn_802B07F0(int range) {
     return PSVECSquareMag(&d) < (float)(range * range);
 }
 
-// NONMATCHING: 99.77% - stack slots of the sphere and of the ray vectors (99.48 -> 99.77 with the yaw read
-// into a local and the debug distance by LengthSq_unk, from the mutation sweep)
+// NONMATCHING: 99.97% - register of the yaw in the fmadds of the ray angle (f3, original f1). 99.48 -> 99.77 with
+// the yaw read into a local and the debug distance by LengthSq_unk (mutation sweep); 99.77 -> 99.97 with the
+// stack order of the original (mirrorscan, espejo-20261210): the vectors of the end declared at the top in the
+// order b, a, c, p; hit and from before dir in the loop; c.y cleared before p.y; c copied through a reference
 int Em204BigMulue::fn_802B0D90(atn::Vector3* out) {
     int result = 0;
     atn::Vector3 hits[4];
     int i;
+    atn::Vector3 b;
+    atn::Vector3 a;
+    atn::Vector3 c;
+    atn::Vector3 p;
     for (i = 0; i < 4; i++) {
         CharaTask::Sphere_unk s = fn_80176548(mPos);
         s.mCenter += mRot * s.mRadius;
         s.mRadius *= 0.5f;
         float yaw = mRot.y;
-        float a = fmod(0.5f * (3.1415927f * (float)i) + yaw, 6.2831854820251465);
-        if (a > 3.1415927f) {
-            a -= 6.2831855f;
+        float ang = fmod(0.5f * (3.1415927f * (float)i) + yaw, 6.2831854820251465);
+        if (ang > 3.1415927f) {
+            ang -= 6.2831855f;
         }
-        if (a < -3.1415927f) {
-            a += 6.2831855f;
+        if (ang < -3.1415927f) {
+            ang += 6.2831855f;
         }
+        atn::Vector3 hit;
+        atn::Vector3 from;
         atn::Vector3 dir(0.0f, 0.0f, 300.0f);
-        atn::Vector3 from(mPos);
+        from = mPos;
         from.y += 20.0f;
         Mtx m;
-        PSMTXRotRad(m, 'y', a);
+        PSMTXRotRad(m, 'y', ang);
         PSMTXMultVec(m, &dir, &dir);
-        atn::Vector3 hit;
         if (lbl_8087EE98->fn_8004D314(&hit, &from, &dir, 0x80000000, 0, 0, s.mRadius) == 0) {
             break;
         }
@@ -1020,8 +1027,6 @@ int Em204BigMulue::fn_802B0D90(atn::Vector3* out) {
         }
     }
     if (i == 4) {
-        atn::Vector3 a;
-        atn::Vector3 b;
         a = (hits[0] + hits[2]) * 0.5f;
         b = (hits[1] + hits[3]) * 0.5f;
         *out = a + b - mPos;
@@ -1036,10 +1041,11 @@ int Em204BigMulue::fn_802B0D90(atn::Vector3* out) {
         result = 1;
     }
     if (m1AA0 != 0) {
-        atn::Vector3 p(mPos);
-        atn::Vector3 c(m1AC4);
-        p.y = 0.0f;
+        p = mPos;
+        const atn::Vector3& center = m1AC4;
+        c = center;
         c.y = 0.0f;
+        p.y = 0.0f;
         if ((p - c).LengthSq_unk() < 2500.0f) {
             lbl_8087EEB0->fn_80063D3C(m1AC4, 20.0f, 0.0f, 0xFF0044AA);
         } else {
