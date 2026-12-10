@@ -889,17 +889,18 @@ void Em302Kraken::fn_802DA718() {
     }
 }
 
-// NONMATCHING: 86.5% - draft: order of the loads in the pull loop, the stack slots of the damage record
-// and the rotation of the knockback (inlined ToRotation_unk)
+// NONMATCHING: 94.07% - order of the loads in the pull loop, the stack slots of the damage record and the
+// rotation of the knockback (inlined ToRotation_unk); forms of the twin Em301LShade::fn_802D4628 (the model of
+// the head lookup in a local, the hips stored in the element, the 15 above added after) 88.9 -> 94.1
 // inferred: state 10 (absorbs the party): binds the targets of m1554 at frame 10 and pulls them to the
 // head (frames 21-90), then deals the damage, pushes them away and back to state 0
 void Em302Kraken::fn_802DAA38() {
     if (m14C4 == 10) {
-        m1518 = GetNodePos_unk(mMotion.GetNodeMtx_unk("head"));
+        atn::Model* model = &mMotion;
+        m1518 = GetNodePos_unk(model->GetNodeMtx_unk("head"));
         fn_80232B7C(this, 12);
         for (unsigned int i = 0; i < m1554.size(); i++) {
-            KrakenTarget_unk* t = &m1554[i];
-            t->m10 = GetNodePos_unk(m1554[i].mChara->mMotion.GetNodeMtx_unk("hips"));
+            m1554[i].m10 = GetNodePos_unk(m1554[i].mChara->mMotion.GetNodeMtx_unk("hips"));
             m1554[i].m04 = m1554[i].m10;
             lbl_8087F3C0->fn_8023A680(&m1524, -1, 6, &m1554[i].m04, 0, 0, 0, 0, -1, 1, 1.0f);
             PlayEffect_unk(&m1530, (atn::Model*)&m1554[i].mChara->mMotion);
@@ -909,7 +910,7 @@ void Em302Kraken::fn_802DAA38() {
         fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x12D), m60->mName);
         lbl_8087F048->fn_80109828(text);
     }
-    if (m14C4 > 20 && m14C4 <= 90) {
+    if (20 < m14C4 && m14C4 <= 90) {
         float t = (m14C4 - 20) / 70.0f;
         for (unsigned int i = 0; i < m1554.size(); i++) {
             KrakenTarget_unk* e = &m1554[i];
@@ -940,7 +941,8 @@ void Em302Kraken::fn_802DAA38() {
         }
         if (total < 0) {
             damage.mDamage = total;
-            atn::Vector3 pos = fn_80148B0C(0)->m04.mCenter + atn::Vector3(0.0f, 15.0f, 0.0f);
+            atn::Vector3 pos = fn_80148B0C(0)->m04.mCenter;
+            pos += atn::Vector3(0.0f, 15.0f, 0.0f);
             mStatus.fn_8012DF7C(total, 0, 0);
             lbl_8087F048->fn_80108C10(&damage, pos, 0, this, 0, 0);
             wchar_t text[256];
