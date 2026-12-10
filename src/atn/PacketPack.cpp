@@ -5483,13 +5483,14 @@ void PPManager2_unk::fn_804E7628() {
 
 // inferred: sends the state of the own character, of the characters of this aid and of the other
 // characters (messages 0x1017 and 0x101E)
-// NONMATCHING: 99.15% - over the inline budget as in the original (the padded fn_804E80C8): every accessor
+// NONMATCHING: 99.19% - over the inline budget as in the original (the padded fn_804E80C8): every accessor
 // is called with bl; left: the empty PPCharaEntry_unk constructor is called (the original has no call
-// and no copy of it) and the registers of own/slot/data in the first block (regperm, ceros-20261210)
+// and no copy of it) and own/the second operand of mMove swapped (r28/r29) in the first block (regperm, ceros-20261210)
 void PPManager2_unk::fn_804E7AC0() {
     fn_804EB870();
+    int slot;
     CharaTask* own = ((PlayerManager*)fn_8000D9E8())->GetHead_unk();
-    int slot = fn_804CF424(own->GetModel_unk());
+    slot = fn_804CF424(own->GetModel_unk());
     if (own->GetModel_unk()->fn_80139F2C(slot) >= 0) {
         PPNetMsg_unk<PPCharaState_unk, 0x35> msg(0x1017);
         PPCharaState_unk* data = msg.GetData_unk();
