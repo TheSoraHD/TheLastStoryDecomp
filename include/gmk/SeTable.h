@@ -48,6 +48,10 @@ struct FixedString_unk {
 
 } // namespace atn
 
+#define SETABLE_ASSERT_UNK(x) ((void)0)
+#define SETABLE_ASSERT10_UNK(x) SETABLE_ASSERT_UNK(x); SETABLE_ASSERT_UNK(x); SETABLE_ASSERT_UNK(x); SETABLE_ASSERT_UNK(x); SETABLE_ASSERT_UNK(x); SETABLE_ASSERT_UNK(x); SETABLE_ASSERT_UNK(x); SETABLE_ASSERT_UNK(x); SETABLE_ASSERT_UNK(x); SETABLE_ASSERT_UNK(x)
+#define SETABLE_ASSERT100_UNK(x) SETABLE_ASSERT10_UNK(x); SETABLE_ASSERT10_UNK(x); SETABLE_ASSERT10_UNK(x); SETABLE_ASSERT10_UNK(x); SETABLE_ASSERT10_UNK(x); SETABLE_ASSERT10_UNK(x); SETABLE_ASSERT10_UNK(x); SETABLE_ASSERT10_UNK(x); SETABLE_ASSERT10_UNK(x); SETABLE_ASSERT10_UNK(x)
+
 namespace gmk {
 
 // The name is in the DOL (boost::_mfi::mf1<void, GimmickManager, const gmk::SeTable &>, 0x80751EA0).
@@ -55,7 +59,13 @@ namespace gmk {
 // LoadSeTableTask (0x803EEEDC) and stored by GimmickManager (0x803EE7FC).
 struct SeTable {
     // 0x803EEB38: weak copy, emitted after its first user
-    SeTable() : mId(0), m04(0), m08(0), m0C(0), mPos(0.0f, 0.0f, 0.0f), mVolume(1.0f), mHash(0), mFlags(0), m48(0) {}
+    // inferred: LoadSeTableTask::vf0C (0x803EEEDC) calls this constructor out of line (0x803EEB38)
+    // and its parse helper is over the inline budget (docs/inlining.md, R3/R5): the original body
+    // was larger than these member inits (probably asserts); 200 empty asserts reproduce it.
+    SeTable() : mId(0), m04(0), m08(0), m0C(0), mPos(0.0f, 0.0f, 0.0f), mVolume(1.0f), mHash(0), mFlags(0), m48(0) {
+        SETABLE_ASSERT100_UNK(mId == 0);
+        SETABLE_ASSERT100_UNK(mId == 0);
+    }
     ~SeTable(); // 0x803EDF7C: empty, defined at the top of game/GimmickManager.cpp
 
     int mId;   // inferred: gimmick id ("gmXXX_YYY" -> XXX * 1000 + YYY)
