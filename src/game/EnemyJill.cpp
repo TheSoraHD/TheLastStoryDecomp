@@ -692,7 +692,7 @@ extern "C" int fn_80041A28(int arg, CharaTask* chara, CharaTask* target); // inf
 // inferred: turns toward the target by `t` of the angle and starts the normal attack (inlined twice in
 // fn_80330218; names invented)
 // inferred: angle from `from` toward `to` by `t` along the shortest way (name invented)
-inline float LerpAngle_unk(float to, float from, float t) {
+static inline float LerpAngle_unk(float to, float from, float t) {
     float d = to - from;
     if (d > 3.1415927f) {
         return t * (d - 6.2831855f) + from;

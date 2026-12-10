@@ -1024,7 +1024,7 @@ extern "C" inline int fn_80267B28(CharaTask* chara) {
 // inferred: the status has one of the flags 0x80000 or 0x1000000 (name invented)
 
 // inferred: a party member that can be targeted (names invented)
-inline bool IsTarget_unk(CharaTask* c) {
+static inline bool IsTarget_unk(CharaTask* c) {
     bool free;
     bool r;
     bool active;

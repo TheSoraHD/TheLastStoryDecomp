@@ -136,7 +136,7 @@ void MaterialSet_unk::fn_80089AD4() {
 }
 
 // inferred: the texture has an image or finished loading
-inline int IsTextureReady_unk(atn::Texture_unk* tex) {
+static inline int IsTextureReady_unk(atn::Texture_unk* tex) {
     int ready = 0;
     if (tex->mImage != 0 || (((atn::Texture*)tex)->fn_800D59B8() == 0 && tex->m20.fn_80473EFC() == 3)) {
         ready = 1;

@@ -90,7 +90,7 @@ int CopyRobotTask::vf0C() {
     return 0;
 }
 
-inline float LengthSq_unk(const atn::Vector3& v) {
+static inline float LengthSq_unk(const atn::Vector3& v) {
     return PSVECSquareMag(&v);
 }
 

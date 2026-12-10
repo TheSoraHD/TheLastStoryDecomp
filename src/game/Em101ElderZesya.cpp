@@ -125,7 +125,7 @@ struct ElderTargets_unk {
     PlayerTask* mData[16];
 };
 // inferred: alive, not hidden and not grappled (written out as in the original; name invented)
-inline bool IsTarget_unk(CharaTask* p) {
+static inline bool IsTarget_unk(CharaTask* p) {
     bool ok = false;
     bool dead = false;
     if ((p->mFlags & 4) == 4 || (p->mFlags & 1) == 1) {

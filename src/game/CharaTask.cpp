@@ -926,7 +926,7 @@ void CharaTask::vf2C(const char* params, int arg) {
 }
 
 // inferred: (b - a) * t + a, the operands in the order of the original (atn::Lerp_unk adds a first)
-inline atn::Vector3 LerpFrom_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
+static inline atn::Vector3 LerpFrom_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
     return (b - a) * t + a;
 }
 
@@ -2869,7 +2869,7 @@ static inline int Flag5Of_unk(const CharaTask* c) {
 }
 
 // inferred: name invented
-inline float LengthXZ_unk(const atn::Vector3& v) {
+static inline float LengthXZ_unk(const atn::Vector3& v) {
     return sqrt(v.x * v.x + v.z * v.z);
 }
 

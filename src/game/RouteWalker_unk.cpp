@@ -102,7 +102,7 @@ extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared len
 #include "atn/ColliManager_unk.h"
 
 // inferred: name invented
-inline float LengthSq_unk(const atn::Vector3& v) {
+static inline float LengthSq_unk(const atn::Vector3& v) {
     return PSVECSquareMag(&v);
 }
 

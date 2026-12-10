@@ -247,7 +247,7 @@ void EnemySeaLizerd::fn_80355390() {
 }
 
 // inferred: linear interpolation (name invented)
-inline atn::Vector3 LerpBA_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
+static inline atn::Vector3 LerpBA_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
     return (b - a) * t + a;
 }
 

@@ -24,7 +24,7 @@ static inline float GetFrameTime_unk() {
 }
 
 // inferred: name invented (as in CharaTask.cpp)
-inline float LengthSq_unk(const atn::Vector3& v) {
+static inline float LengthSq_unk(const atn::Vector3& v) {
     return PSVECSquareMag(&v);
 }
 
@@ -224,7 +224,7 @@ void EnemyLizerdBlade::fn_803342EC() {
 }
 
 // inferred: linear interpolation (name invented)
-inline atn::Vector3 LerpBA_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
+static inline atn::Vector3 LerpBA_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
     return (b - a) * t + a;
 }
 

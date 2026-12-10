@@ -61,7 +61,7 @@ inline atn::Vector3 Back_unk(CharaTask* chara) {
 }
 
 // inferred: name invented
-inline float LenSq_unk(atn::Vector3 v) {
+static inline float LenSq_unk(atn::Vector3 v) {
     return PSVECSquareMag(&v);
 }
 

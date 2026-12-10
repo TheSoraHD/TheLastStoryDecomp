@@ -65,7 +65,7 @@ static int sRainLines = 1;
 namespace atn {
 
 // inferred: linear interpolation (the template is in math/Vec.h; float overload, name invented)
-inline float Lerp_unk(float a, float b, float t) {
+static inline float Lerp_unk(float a, float b, float t) {
     return t * (b - a) + a;
 }
 

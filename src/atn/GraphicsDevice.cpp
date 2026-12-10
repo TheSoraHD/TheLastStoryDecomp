@@ -983,7 +983,7 @@ static inline float Dot_unk(const atn::Vector3& a, const atn::Vector3& b) {
 }
 
 // inferred: the texture is loaded (same test as GimmickCommon::fn_803EDB0C)
-inline bool IsTextureReady_unk(atn::Texture_unk* tex) {
+static inline bool IsTextureReady_unk(atn::Texture_unk* tex) {
     return tex->mImage != 0 || (((atn::Texture*)tex)->fn_800D59B8() == 0 && tex->m20.fn_80473EFC() == 3);
 }
 

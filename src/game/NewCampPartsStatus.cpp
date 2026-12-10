@@ -102,7 +102,7 @@ static const char* const sCursorNames[10] = {
 static atn::Vector3 sOffset(500.0f, 0.0f, 0.0f);
 
 // inferred: (b - a) * t + a (name invented)
-inline atn::Vector3 LerpFrom_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
+static inline atn::Vector3 LerpFrom_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
     return (b - a) * t + a;
 }
 

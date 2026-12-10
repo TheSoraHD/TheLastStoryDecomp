@@ -11,7 +11,7 @@ extern "C" double tan(double x);
 using namespace atn;
 
 // inferred: same helper as in game/CharaTask.cpp
-inline float LengthSq_unk(const Vector3& v) {
+static inline float LengthSq_unk(const Vector3& v) {
     return PSVECSquareMag(&v);
 }
 

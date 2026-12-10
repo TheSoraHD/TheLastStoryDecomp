@@ -442,7 +442,7 @@ void CharaEquip_unk::fn_805659B4() {
 
 #define EQUIP_MAX(a, b) ((a) > (b) ? (a) : (b))
 
-inline float Mag_unk(const atn::Vector3& v) {
+static inline float Mag_unk(const atn::Vector3& v) {
     return PSVECMag(&v);
 }
 

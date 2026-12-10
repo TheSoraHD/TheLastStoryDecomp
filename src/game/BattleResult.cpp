@@ -41,7 +41,7 @@ inline void Play_unk(ResultLayout_unk* anime, ResultLayout_unk* next, float spee
 }
 
 // inferred: linear interpolation (name invented)
-inline float Lerp_unk(float a, float b, float t) {
+static inline float Lerp_unk(float a, float b, float t) {
     return t * (b - a) + a;
 }
 

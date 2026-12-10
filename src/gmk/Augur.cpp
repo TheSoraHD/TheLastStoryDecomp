@@ -19,7 +19,7 @@ extern "C" GameTask* lbl_8087F430;
 #include "game/U16Table_unk.h"
 
 // inferred: names invented
-inline float LenSq_unk(atn::Vector3 v) {
+static inline float LenSq_unk(atn::Vector3 v) {
     return PSVECSquareMag(&v);
 }
 inline void SetPos_unk(CharaTask* chara, const atn::Vector3& pos) { chara->mPos = pos; }

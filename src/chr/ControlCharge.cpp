@@ -66,7 +66,7 @@ static inline atn::Vector3 FrontDir_unk(const atn::Vector3& rot) {
 }
 
 // inferred: name invented (as in game/CharaTask.cpp)
-inline float LengthXZ_unk(const atn::Vector3& v) {
+static inline float LengthXZ_unk(const atn::Vector3& v) {
     return sqrt(v.x * v.x + v.z * v.z);
 }
 

@@ -237,7 +237,7 @@ inline bool IsFar_unk(atn::RenderManager* camera) {
 #define EFFECT_MAX(a, b) ((a) > (b) ? (a) : (b))
 
 // inferred: length of an axis of a matrix
-inline float Mag_unk(const atn::Vector3& v) {
+static inline float Mag_unk(const atn::Vector3& v) {
     return PSVECMag(&v);
 }
 

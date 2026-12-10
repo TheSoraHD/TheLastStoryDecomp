@@ -80,7 +80,7 @@ static inline float Clamp01_unk(float x) {
     }
     return x;
 }
-inline float LengthSq_unk(const atn::Vector3& v) {
+static inline float LengthSq_unk(const atn::Vector3& v) {
     return PSVECSquareMag(&v);
 }
 

@@ -45,7 +45,7 @@ static inline float GetFrameTime_unk() {
 static const char* const sFieldSounds[] = {"SE_SP007_001", "SE_SP007_002", "SE_SP007_003"};
 
 // inferred: name invented (as in CharaTask.cpp)
-inline float LengthSq_unk(const atn::Vector3& v) {
+static inline float LengthSq_unk(const atn::Vector3& v) {
     return PSVECSquareMag(&v);
 }
 

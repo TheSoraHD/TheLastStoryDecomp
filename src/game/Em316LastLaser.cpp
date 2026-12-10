@@ -211,7 +211,7 @@ inline void LaserTrace::Update_unk() {
 }
 
 // inferred: squared length (as in game/CrowdSimulation.cpp; name invented)
-inline float LengthSq_unk(const atn::Vector3& v) {
+static inline float LengthSq_unk(const atn::Vector3& v) {
     return PSVECSquareMag(&v);
 }
 
