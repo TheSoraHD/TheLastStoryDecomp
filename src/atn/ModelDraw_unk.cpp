@@ -387,12 +387,14 @@ void fn_8009B9E8(Material_unk* mat, DrawMesh_unk* mesh, DrawSubMesh_unk* sub, Mt
 // NONMATCHING: 95.64% - register allocation (the address of the matrix copy gets r31 here, r23 in the
 // original), f29/f30; the projected modes (1-4) come after the mode-0 block as in the original
 void fn_8009BB9C(Material_unk* mat, DrawMesh_unk* mesh, Mtx* mtx) {
+    int i;
+    DrawTexMtxSrc_unk* src;
     int texMtx = 0x40;
-    int i = 0;
+    i = 0;
     DrawDesc_unk* desc = ((DrawShader_unk*)mat->m08)->mDesc;
     for (; i < desc->m0EC; i++) {
         DrawTexGen_unk* gen = desc->m0F0[i];
-        DrawTexMtxSrc_unk* src = desc->m0F8[i];
+        src = desc->m0F8[i];
         TexStage_unk* stage = FindStage_unk(mat, &((DrawShader_unk*)mat->m08)->mTex[((DrawShader_unk*)mat->m08)->mOrder[i]]);
         Mtx uvm;
         UvMtx_unk(uvm, stage->mUv);
