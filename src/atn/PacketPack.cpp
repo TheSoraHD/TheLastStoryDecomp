@@ -135,6 +135,7 @@ namespace MP {
 struct Manager2;
 }
 extern "C" MP::Manager2* lbl_8087F610; // inferred: MP::Manager2 instance
+MP::Manager2* lbl_8087F610; // .sbss of this unit
 #include "MP/Manager2.h"
 typedef MP::Manager2 PPManager2_unk;
 
@@ -429,6 +430,7 @@ struct PPNetObject_unk {
     virtual ~PPNetObject_unk();
 };
 extern "C" MP::PacketPackMP* lbl_8087F61C; // inferred: instance of MP::PacketPackMP
+MP::PacketPackMP* lbl_8087F61C; // .sbss of this unit
 #include "atn/EffectManager.h"
 #include "atn/EffectApi_unk.h"
 #include "atn/Array_unk.h"
@@ -451,6 +453,7 @@ extern "C" MP::PacketPackMP* lbl_8087F61C; // inferred: instance of MP::PacketPa
 // inferred: getter of the packer (out of line, see MP/CryptMP.cpp)
 atn::net::PacketPack* fn_804AE3BC();
 extern "C" void* lbl_8087F600;
+void* lbl_8087F600; // .sbss of this unit
 extern "C" const char lbl_8087E1B0[1];
 extern "C" const char lbl_8087E1AC[1];
 inline void* atn::net::PacketPack::GetWorkBuffer_unk() {
@@ -607,6 +610,7 @@ extern "C" int fn_804ED768(void* data, int init);
 extern "C" int fn_804EDB0C(int index, void* param);
 extern "C" int fn_804EDCCC(unsigned char* userData, void* param);
 extern "C" unsigned char lbl_8087F614;
+unsigned char lbl_8087F614; // .sbss of this unit
 extern "C" const char* const lbl_80887594;
 extern "C" const char* const lbl_80887598;
 extern "C" const char* const lbl_8088759C;
@@ -1080,6 +1084,7 @@ inline MP::PacketPackMP::PacketPackMP() {
 extern WPad_unk* lbl_8087F018; // inferred: Wii Remote manager (defined in atn/WPad_unk.cpp)
 extern int lbl_80790F78[30]; // inferred: messages sent in each frame of a cycle of 30 (defined below)
 extern "C" MP::ManagerMP* lbl_8087F618;   // inferred: instance of MP::ManagerMP (copied to lbl_8087F628)
+MP::ManagerMP* lbl_8087F618; // .sbss of this unit
 extern "C" MP::PacketPackMP* lbl_8087F62C; // inferred: copy of lbl_8087F61C
 extern "C" int lbl_8087F630;              // inferred: forced id of the session (local play when 0)
 extern "C" void fn_804EB934(int id, CharaTask* chara, void* arg); // inferred: listener of the characters

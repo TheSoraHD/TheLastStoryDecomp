@@ -116,7 +116,9 @@ inline void RegistFrameCallbacks_unk() {
 }
 
 extern "C" HeapInfo_unk* lbl_8087F534;
+HeapInfo_unk* lbl_8087F534; // .sbss of this unit
 extern "C" atn::Task* lbl_8087F530; // inferred: root task
+atn::Task* lbl_8087F530; // .sbss of this unit
 
 void fn_8047A4C8();
 

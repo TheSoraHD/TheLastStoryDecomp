@@ -101,6 +101,11 @@ extern "C" PlayerManager* lbl_8087F8A0; // inferred: the party
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: plays a sound
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 extern "C" Event::Manager* fn_8000DB1C();        // inferred: returns lbl_8087F540
+// inferred: .sbss of the unit (0x8087F540-0x8087F550): the manager and the instances of the two
+// sequence roots created by it
+Event::Manager* lbl_8087F540;
+Event::SequenceRoot* Event::SequenceRoot::sInstance;
+Event::PostSequence* Event::PostSequence::sInstance;
 extern "C" void* fn_805381B8(void* action); // inferred: cut of the action (Event/Node.cpp)
 extern "C" void* fn_805381DC(void* action); // inferred: sequence of the action (Event/Node.cpp)
 extern "C" int fn_805A38F0(const char* name, int a, int b); // inferred: the sound is ready

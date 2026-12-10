@@ -44,6 +44,9 @@ namespace MP {
 static const unsigned int sCustomData = fn_800DC6B4("CustomData");
 D2AMpMenu* D2AMpMenu::sInstance;
 D2AMpMenuRankMark* D2AMpMenuRankMark::sInstance;
+} // namespace MP
+atn::net::NetRanking_unk* lbl_8087F5A4; // .sbss of this unit (created by MP::Manager2)
+namespace MP {
 const char* D2AMpMenuRankMark::sTablePath = "/database/online/rank_mark_table.csv";
 
 D2AMpMenu* D2AMpMenu::fn_804AE820(atn::Task* parent) {

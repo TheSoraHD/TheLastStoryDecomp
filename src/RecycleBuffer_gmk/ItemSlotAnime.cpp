@@ -176,9 +176,11 @@ public:
 } // namespace gmk
 
 extern "C" gmk::ItemSlotTextCache* lbl_8087F4FC; // inferred: instance of gmk::ItemSlotTextCache
+gmk::ItemSlotTextCache* lbl_8087F4FC; // .sbss of this unit
 
 
 extern "C" gmk::ItemSlotAnimeBuffer* lbl_8087F4F8; // inferred: instance of the buffer
+gmk::ItemSlotAnimeBuffer* lbl_8087F4F8; // .sbss of this unit
 
 namespace gmk {
 
