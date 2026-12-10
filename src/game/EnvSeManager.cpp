@@ -118,13 +118,16 @@ void EnvSeManager::vf10() {
     fn_8035ECCC();
 }
 
-// NONMATCHING: 99.0% - register allocation of the loop (counter, offset and `current` take other
+// NONMATCHING: 99.61% - register allocation of the loop (the offset and `current` take swapped
 // non-volatile registers)
 void EnvSeManager::vf14() {
     if (m1A4 > 0) {
-        for (unsigned int i = 0; i < (unsigned int)mAreas.mSize; i++) {
-            bool current = mAreas[i].mId == m84;
-            EnvSeArea_unk* area = &mAreas[i];
+        EnvSeArea_unk* area;
+        bool current;
+        unsigned int i;
+        for (i = 0; i < (unsigned int)mAreas.mSize; i++) {
+            current = mAreas[i].mId == m84;
+            area = &mAreas[i];
             lbl_8087EEB0->fn_800629F0(lbl_807C7030, area->mSize, 0.0f, current ? 0xFFFF80FF : 0xFF7F407F, &area->mMtx);
             atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(area->mMtx.GetTrans_unk());
             if (0.0f < screen.z && screen.z < 1.0f) {
