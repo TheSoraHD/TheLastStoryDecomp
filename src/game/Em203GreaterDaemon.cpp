@@ -2132,12 +2132,15 @@ int Em203GreaterDaemon::fn_80292C9C() {
 }
 
 // inferred: chooses the HoverPoint farthest from the leader and moves towards it
-// NONMATCHING: 96.59% - stack slots
-void Em203GreaterDaemon::fn_80292DB4() {
+// NONMATCHING: 99.84% - registers of the address of the leader copy (r3/r4 swapped)
+// inferred: returns 0 without HoverPoints and 1 otherwise (li r3 at both exits); the leader copy starts as the
+// zero vector
+int Em203GreaterDaemon::fn_80292DB4() {
     if (m14E8.size() == 0) {
-        return;
+        return 0;
     }
-    atn::Vector3 leader = lbl_8087F8A0->mHead->mPos;
+    atn::Vector3 leader = lbl_807C7030;
+    leader = lbl_8087F8A0->mHead->mPos;
     int far = -1;
     float best = 0.0f;
     for (unsigned int i = 0; i < m14E8.size(); i++) {
@@ -2155,6 +2158,7 @@ void Em203GreaterDaemon::fn_80292DB4() {
     m1530 = m14E8[far];
     m151C = m1530->mPos - mPos;
     m151C.y = 0.0f;
+    return 1;
 }
 
 // inferred: the four points of the claws (left and right shoulder, head, chin)
