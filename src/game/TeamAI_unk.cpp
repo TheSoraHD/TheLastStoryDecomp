@@ -296,7 +296,8 @@ float TeamAI_unk::fn_805AE74C() {
 int TeamAI_unk::fn_805AE7B4() {
     int count = 0;
     for (int i = 0; i < mNumMembers; i++) {
-        if (mMembers[i]->CanAct_unk()) {
+        CharaTask* chara = mMembers[i];
+        if (chara->CanAct_unk()) {
             count++;
         }
     }
