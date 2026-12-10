@@ -19,7 +19,7 @@ extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int a
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 
 // inferred: frustum of the camera of the render manager and sphere test (inlined; names invented)
-inline Frustum_unk* GetFrustum_unk(atn::RenderManager* manager) {
+static inline Frustum_unk* GetFrustum_unk(atn::RenderManager* manager) {
     return &manager->mCamera.mFrustum;
 }
 inline bool IsCulled_unk(Frustum_unk* frustum, const atn::Sphere& sphere) {

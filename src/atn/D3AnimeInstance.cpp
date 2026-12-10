@@ -18,7 +18,7 @@ extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 
 // inferred: frustum of the camera of the render manager and sphere test (inlined; names invented)
-inline Frustum_unk* GetFrustum_unk(atn::RenderManager* manager) {
+static inline Frustum_unk* GetFrustum_unk(atn::RenderManager* manager) {
     return &manager->mCamera.mFrustum;
 }
 inline bool IsCulled_unk(Frustum_unk* frustum, const atn::Sphere& sphere) {

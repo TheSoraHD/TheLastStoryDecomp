@@ -281,7 +281,7 @@ extern "C" ChaseManager* lbl_8087F098;
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 
 // inferred: node position (name invented)
-inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
+static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 
@@ -3223,7 +3223,7 @@ void CharaTask::fn_801426A4(void* target, float a, float b) {
 
 
 // inferred: length of a motion of the character, 30 frames when it is missing (name invented)
-inline float GetMotionLength_unk(atn::Model* model, int id) {
+static inline float GetMotionLength_unk(atn::Model* model, int id) {
     atn::LH_Motion* motion = model->fn_80097D40(id);
     float length = motion != 0 ? motion->fn_800A08D4() : 30.0f;
     if (length == 0.0f) {
@@ -11598,7 +11598,7 @@ bool CharaTask::fn_8017B3C0() {
 }
 
 // inferred: route tables of the field (name invented)
-inline GameScene* GetGameScene() {
+static inline GameScene* GetGameScene() {
     return lbl_8087F430 != 0 ? lbl_8087F430->m10D8 : 0;
 }
 

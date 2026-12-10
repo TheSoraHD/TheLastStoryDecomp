@@ -48,7 +48,7 @@ extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg, int arg2, float 
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 
 // inferred: front direction for a rotation around y (as in CharaTask.cpp)
-inline atn::Vector3 GetFrontOf_unk(Mtx m, CharaTask* chara) {
+static inline atn::Vector3 GetFrontOf_unk(Mtx m, CharaTask* chara) {
     atn::Vector3 v(0.0f, 0.0f, 1.0f);
     PSMTXRotRad(m, 'y', chara->mRot.y);
     PSMTXMultVec(m, &v, &v);

@@ -130,7 +130,7 @@ static const NewCampOptionDef_unk sPage3[3] = {
 static const NewCampOptionDef_unk* const sPages[6] = {sPage0, sPage1, sPage2, sPage3, sPage4, sPage5};
 static const NewCampOptionText_unk sSwapHelp[2] = {{0, 0xF4240}, {0, 0xF4257}};
 
-inline NewCampPartsPoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* name) {
+static inline NewCampPartsPoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* name) {
     return layout->fn_801F4E8C(fn_800DC6B4(name));
 }
 // inferred: set a text/value of the pane `name` (names invented); the text through two levels, the outer one

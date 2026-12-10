@@ -489,7 +489,7 @@ inline gs::WarpPoint* FindRoutePlace4_unk(int id) {
     }
     return 0;
 }
-inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
+static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 inline bool IsMotionEnd_unk(atn::Model* model) {

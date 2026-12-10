@@ -44,7 +44,7 @@ inline unsigned int ToArgb_unk(const Color4f_unk& c) {
     return (a << 24) | (r << 16) | (g << 8) | b;
 }
 // inferred: front direction for a rotation around y (as in CharaTask.cpp)
-inline atn::Vector3 GetFrontOf_unk(Mtx m, CharaTask* chara) {
+static inline atn::Vector3 GetFrontOf_unk(Mtx m, CharaTask* chara) {
     atn::Vector3 v(0.0f, 0.0f, 1.0f);
     PSMTXRotRad(m, 'y', chara->mRot.y);
     PSMTXMultVec(m, &v, &v);

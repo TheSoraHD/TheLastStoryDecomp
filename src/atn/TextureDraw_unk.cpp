@@ -117,8 +117,8 @@ inline atn::Vector3 ViewDir_unk(const Camera_unk& c) {
 // inferred: projection parameters of a camera (names invented)
 inline float GetTop_unk(const Camera_unk* c) { return c->mTop; }
 static inline float GetBottom_unk(const Camera_unk* c) { return c->mBottom; }
-inline float GetLeft_unk(const Camera_unk* c) { return c->mLeft; }
-inline float GetRight_unk(const Camera_unk* c) { return c->mRight; }
+static inline float GetLeft_unk(const Camera_unk* c) { return c->mLeft; }
+static inline float GetRight_unk(const Camera_unk* c) { return c->mRight; }
 inline float GetAspect_unk(const Camera_unk* c) { return c->mAspect; }
 // inferred: row i of a matrix
 inline void SetRow_unk(atn::Matrix3x4& m, int i, const atn::Vector3& v) {

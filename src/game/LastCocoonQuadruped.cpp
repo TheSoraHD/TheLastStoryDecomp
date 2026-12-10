@@ -64,7 +64,7 @@ extern "C" atn::RenderConfig* lbl_8087EFA8;
 extern "C" float PSVECSquareMag(const atn::Vector3* v);
 
 // inferred: as in game/CharaTask.cpp (names invented)
-inline float GetMotionLength_unk(atn::Model* model, int id) {
+static inline float GetMotionLength_unk(atn::Model* model, int id) {
     atn::LH_Motion* motion = model->fn_80097D40(id);
     float length = motion != 0 ? motion->fn_800A08D4() : 30.0f;
     if (length == 0.0f) {

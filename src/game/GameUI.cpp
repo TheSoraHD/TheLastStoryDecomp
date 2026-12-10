@@ -2837,7 +2837,7 @@ void GameUI::fn_803D8344() {
 }
 
 // inferred: position of a node matrix (name invented)
-inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
+static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 extern "C" GameConfig_unk* lbl_8087F0A8; // inferred: game settings (line colours of the hate display)

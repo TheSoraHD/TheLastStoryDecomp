@@ -53,7 +53,7 @@ extern "C" inline GameTask* fn_80121F00() {
     return lbl_8087F430;
 }
 // inferred: route tables of the field, null without a field (name invented)
-inline GameScene* GetGameScene() {
+static inline GameScene* GetGameScene() {
     return fn_80121F00() != 0 ? fn_80121F00()->fn_8013C504() : 0;
 }
 extern "C" EnemyManager* fn_801A03E0(); // inferred: enemy manager
@@ -816,7 +816,7 @@ void EnemyQuarkSecond::fn_8033AB88() {
 }
 
 // inferred: position of a node (as in game/Em301LShade.cpp); name invented
-inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
+static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 

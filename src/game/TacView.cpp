@@ -1537,7 +1537,7 @@ inline void SetLayoutText_unk(atn::D2A_Layout_unk* layout, const char* name, con
     layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
 // inferred: rectangle of a pane of a d2anime task (as MP code reads it)
-inline atn::D2A_DrawRect GetPaneRect_unk(atn::D2A_Task* task, const char* name) {
+static inline atn::D2A_DrawRect GetPaneRect_unk(atn::D2A_Task* task, const char* name) {
     return task->fn_801F4E8C(fn_800DC6B4(name));
 }
 extern "C" void fn_804A4AEC(atn::D2A_Task* task, CharaIdEntry_unk* info, int cols, int rows); // inferred: name pane size

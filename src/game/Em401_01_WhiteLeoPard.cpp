@@ -27,7 +27,7 @@ extern "C" const int lbl_80749898[3] = {0x1F, 0x20, 0x21};
 extern "C" const int lbl_807498A4[3] = {200, 201, 202};
 
 // inferred: node position (as in game/Em205Ogre.cpp; name invented)
-inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
+static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 
@@ -600,7 +600,7 @@ void Em401_01_WhiteLeoPard::fn_803209E0(const atn::Vector3& target, int arg, flo
 }
 
 // inferred: length of a motion, 30 frames when it is missing (as in game/Em403WarLion.cpp); name invented
-inline float GetMotionLength_unk(atn::Model* model, int id) {
+static inline float GetMotionLength_unk(atn::Model* model, int id) {
     atn::LH_Motion* motion = model->fn_80097D40(id);
     float length = motion != 0 ? motion->fn_800A08D4() : 30.0f;
     if (length == 0.0f) {

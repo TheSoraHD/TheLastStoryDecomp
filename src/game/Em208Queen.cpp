@@ -128,7 +128,7 @@ inline void SetSlashText_unk(Em208Queen* queen, const char* name, const wchar_t*
     SetPaneText_unk(&GetSlash_unk(queen)->mData.m10, name, text);
 }
 // inferred: node position (name invented, as in game/Em205Ogre.cpp)
-inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
+static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 // inferred: the shots of the cannons (bullets 2000 and 2009); name invented

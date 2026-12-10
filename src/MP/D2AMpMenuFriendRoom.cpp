@@ -21,7 +21,7 @@ extern "C" void fn_804A4738(MP::MpD2A_unk* bar, int top, int count, int visible)
 extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
 
 static inline atn::D2A_TextParam_unk* FindPane_unk(atn::D2A_Layout_unk* layout, const char* name) { return layout->fn_801FEC74(name); }
-inline void* GetPad_unk() { return lbl_8087EF70; }
+static inline void* GetPad_unk() { return lbl_8087EF70; }
 inline void SetPaneValue3_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
     layout->fn_801FECE0(fn_800DC6B4(name), value);
 }

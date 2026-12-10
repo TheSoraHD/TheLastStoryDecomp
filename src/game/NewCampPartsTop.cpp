@@ -75,7 +75,7 @@ static const NewCampTopInfo_unk sInfo[8] = {
 static const int sActions[3] = {0, 1, 2};
 static const int sActionsB[3] = {3, 1, 2};
 
-inline NewCampPartsPoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* name) {
+static inline NewCampPartsPoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* name) {
     return layout->fn_801F4E8C(fn_800DC6B4(name));
 }
 // inferred: set a text/value of the pane `name` (names invented)

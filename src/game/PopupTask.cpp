@@ -677,7 +677,7 @@ static inline float MinF_unk(float a, float b) {
 }
 
 // inferred: weak copy 0x801156C4 (GetSetConfig_unk__Fv)
-inline SetConfig* GetSetConfig_unk() {
+static inline SetConfig* GetSetConfig_unk() {
     return SetConfig::sInstance;
 }
 

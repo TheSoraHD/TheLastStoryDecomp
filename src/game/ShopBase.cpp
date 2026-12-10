@@ -44,7 +44,7 @@ struct GameTask;
 extern "C" GameTask* lbl_8087F430;           // inferred: field
 extern "C" void fn_804A4494(int* cursor, int* top, int count, int page, int a, int b); // inferred: moves a list cursor
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-inline ShopPoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* name) {
+static inline ShopPoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* name) {
     return layout->fn_801F4E8C(fn_800DC6B4(name));
 }
 inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {

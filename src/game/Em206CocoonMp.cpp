@@ -145,7 +145,7 @@ inline atn::Vector3 LerpR_unk(const atn::Vector3& a, const atn::Vector3& b, floa
 }
 
 // inferred: node position (as in game/Em403WarLion.cpp; name invented)
-inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
+static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 

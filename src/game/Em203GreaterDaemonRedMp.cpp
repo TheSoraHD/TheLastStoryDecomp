@@ -123,7 +123,7 @@ inline void Em203GreaterDaemonRedMp::ToIdle_unk() {
 }
 
 // inferred: translation of a node matrix (name invented)
-inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
+static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 

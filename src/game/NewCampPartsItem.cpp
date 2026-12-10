@@ -60,7 +60,7 @@ static atn::Vector3 sOffset(0.0f, 340.0f, 0.0f);
 static inline atn::D2A_Task* GetD2A_unk(atn::D3Anime* anime) {
     return anime->GetTask();
 }
-inline NewCampPartsPoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* name) {
+static inline NewCampPartsPoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* name) {
     return layout->fn_801F4E8C(fn_800DC6B4(name));
 }
 inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {

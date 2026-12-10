@@ -14,7 +14,7 @@ class EffectManager;
 extern "C" atn::EffectManager* lbl_8087F3C0;
 
 // inferred: node position (name invented)
-inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
+static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 

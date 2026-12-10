@@ -63,7 +63,7 @@ inline bool IsEnd_unk(atn::D2A_Task* task) {
     float last = task->mData.mEndFrame;
     return task->mFrame >= last;
 }
-inline atn::D2A_DrawRect GetPanePos_unk(atn::D2A_Task* task, const char* name) {
+static inline atn::D2A_DrawRect GetPanePos_unk(atn::D2A_Task* task, const char* name) {
     return task->fn_801F4E8C(fn_800DC6B4(name));
 }
 

@@ -164,7 +164,7 @@ inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int 
 }
 
 // inferred: rectangle of a pane of a layout (the layout is evaluated before the hash of the name)
-inline atn::D2A_DrawRect GetPaneRect_unk(atn::D2A_Task* layout, const char* name) {
+static inline atn::D2A_DrawRect GetPaneRect_unk(atn::D2A_Task* layout, const char* name) {
     return layout->fn_801F4E8C(fn_800DC6B4(name));
 }
 

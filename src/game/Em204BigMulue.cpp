@@ -52,7 +52,7 @@ extern "C" bool fn_80051A88(const CharaTask::Sphere_unk* sphere, const atn::Vect
 extern "C" GameTask* lbl_8087F430;
 
 // inferred: node position (weak copies of atn::Model::GetNodeMtx_unk and Matrix3x4::GetTrans_unk)
-inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
+static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 

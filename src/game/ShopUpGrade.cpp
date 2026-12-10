@@ -42,7 +42,7 @@ extern "C" int fn_80219544(int member); // inferred: character id of a party mem
 class BattleTask;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-inline ShopPoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* name) {
+static inline ShopPoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* name) {
     return layout->fn_801F4E8C(fn_800DC6B4(name));
 }
 inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
