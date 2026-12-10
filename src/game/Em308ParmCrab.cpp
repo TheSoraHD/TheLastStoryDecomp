@@ -486,9 +486,17 @@ void Em308ParmCrab::vf40(HitMsg_unk* msg) {
 }
 
 
+// inferred: start of the jump towards `dest` (the destination is a temporary of the caller: its slot is below
+// the temporaries of the inline, as in the original); name invented
+static inline void CrabJump_unk(Em308ParmCrab* self, const atn::Vector3& dest) {
+    self->m15DC = (int)self->mMotion.fn_80097D7C(0);
+    self->m154C = (dest - self->mPos) * (1.0f / (float)self->m15DC);
+    self->m154C.y -= 0.5f * ((float)self->m15DC * Gravity_unk(lbl_8087F0A8));
+}
+
 // inferred: jump to pos + offset (state 13), as Em308InvertCrab::vf80; also keeps the flight time in m15DC
-// NONMATCHING: 90.9% - stack order of the temporaries (dest at 0x8 in the original) and scheduling of the
-// two int->float conversions of the frame count; ~8 forms (inline helper included)
+// NONMATCHING: 99.08% - stack slots of the destination and scheduling of the two int->float conversions of
+// the frame count
 void Em308ParmCrab::vf80(const atn::Vector3& pos, const atn::Vector3& offset) {
     ResetAttack_unk();
     m58C = 13;
@@ -497,10 +505,7 @@ void Em308ParmCrab::vf80(const atn::Vector3& pos, const atn::Vector3& offset) {
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
     mMotion.fn_80097C08(0, 0x68, 0, 0, 1, 0.0f, 0.1f);
-    atn::Vector3 dest = pos + offset;
-    m15DC = (int)mMotion.fn_80097D7C(0);
-    m154C = (dest - mPos) * (1.0f / (float)m15DC);
-    m154C.y -= 0.5f * ((float)m15DC * Gravity_unk(lbl_8087F0A8));
+    CrabJump_unk(this, pos + offset);
     m15D0 = 0;
     mColli.mFlags &= ~1;
 }
