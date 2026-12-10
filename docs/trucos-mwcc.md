@@ -1960,3 +1960,11 @@ Al añadir un hallazgo: una línea, con el ejemplo (unidad o dirección) entre p
 - Diferencias de vectores con referencias a elementos (`a.mPos.x - b.mPos.x`, ...) frente a `mAC[to].mPos - chara->mPos`: el operador da el orden de cargas del original (GameScene fn_803CB618 91,0 -> 99,7; espejo-20261210).
 - Funcion `void` cuyo original deja `li r3` en todas las salidas: devuelve `int` (Em203GreaterDaemon fn_80292DB4; espejo-20261210).
 - Punto mas cercano de un segmento y frente de una rotacion como `static inline` con sus locales (marco 0x30 menor, huecos invertidos): EnvSeLine vf10 95,2 -> 99,4, PathChara fn_8043EA64 93,2 -> 96,3 (espejo-20261210).
+- R5 con asserts vacios: un helper inline sobre el presupuesto se inlinea en bruto y solo mete sus candidatas de <= 4 sentencias; para que el original llame ctor de Csv/SeTable y dtor de char_separator/tokenizer bastaron asserts en esas candidatas (`~basic_string` con 2 asserts no cambia ninguna otra funcion) (LoadSeTableTask::vf0C, ceros-20261210)
+- Umbrales de presupuesto cruzados entre unidades (padding de `ResHandle()` que sube LastCocoonChrysalis y rompe NewTitleTask): otro cambio que encarezca solo a una (los asserts de `~basic_string`) los separa (ceros-20261210)
+- `dtor_` sin referencias salvo una tabla de excepciones de otra unidad: copia debil de un destructor de plantilla (aqui `__vec_split_unk<int>::~`, emitido tras `reserve`/`do_replace` de string); comparar con el nuestro emitido en la misma posicion (ceros-20261210)
+- Un `std::basic_string`/`L""` en un inicializador de tabla `const char* const[]` sale como objeto `@N` propio en `.rodata` (alineado a 4): las tablas de nombres se pueden definir con sus literales en el orden del original (GameEventScript, ceros-20261210)
+- Funcion miembro virtual inline en la clase con un literal: el literal sale como `@STRING@<funcion>` en `.data` (boost::bad_lexical_cast::what, ceros-20261210)
+- Payload de red con un `unsigned char` antes de un struct de shorts: `#pragma pack(1)` (excepcion de PacketPack) pone el struct en 0x31 (PPCharaState2_unk, ceros-20261210)
+- Declarar una funcion nueva en `std/vector.h` renumera los `@N` de ~370 unidades y el `@enum$` de ControlAppear: worktree de referencia + `labeldiff_units.py` + `relabel.sh`, y renombrar el `@enum$` (ceros-20261210)
+
