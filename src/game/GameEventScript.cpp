@@ -95,7 +95,9 @@ public:
     bad_lexical_cast(const std::type_info& source_type_arg, const std::type_info& target_type_arg)
         : source(&source_type_arg), target(&target_type_arg) {}
     virtual ~bad_lexical_cast();
-    virtual const char* what() const;
+    virtual const char* what() const {
+        return "bad lexical cast: source type value could not be interpreted as target";
+    }
 
 private:
     const std::type_info* source;
@@ -386,7 +388,6 @@ GameEventScript::~GameEventScript() {
     SetLog_unk(this, 0);
 }
 
-extern "C" const char lbl_8078B34C[];
 extern "C" const char lbl_8078B394[];
 
 // inferred: `event` is the address of the event record (fn_8039CC24); m04/m08: range of the field value m10D0
@@ -6884,6 +6885,5 @@ __declspec(noinline) int GameEventScript::fn_803ACF88(int index, const atn::Sphe
     return hit;
 }
 
-const char* boost::bad_lexical_cast::what() const { return lbl_8078B34C; }
 
 const char* std::bad_cast::what() const { return lbl_8078B394; }
