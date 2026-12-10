@@ -3809,6 +3809,7 @@ extern "C" GameUI* lbl_8087F490;
 // NONMATCHING: 99% - integer registers of the loops (list, counters, target and index permuted)
 int BattleTask::fn_8010089C(BattleTarget_unk* out, CharaTask* chara, const atn::Vector3* rot,
                            float range, float angle) {
+    CharaTask* other;
     float cosMax;
     float best = 2.0f * range;
     FixedArray_unk<CharaTask*, 4>* list = &lbl_8087F490->m85C;
@@ -3823,7 +3824,7 @@ int BattleTask::fn_8010089C(BattleTarget_unk* out, CharaTask* chara, const atn::
     atn::Vector3 center = chara->mPos;
     center.y += chara->m5B0;
     for (unsigned int i = 0; i < list->mSize; i++) {
-        CharaTask* other = list->mData[i];
+        other = list->mData[i];
         for (unsigned int j = 0; j < other->m624.mSize; j++) {
             atn::Vector3 d = other->m624.mData[j].m04.mCenter - center;
             float dist = PSVECMag(&d);
