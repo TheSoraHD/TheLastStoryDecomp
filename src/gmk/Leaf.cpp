@@ -38,7 +38,7 @@ static unsigned int sBlow = 1;
 
 // inferred: random value in [0, 1] and float trigonometry (names invented)
 #define Rand01_unk() ((float)(rand() % 1001) / 1000.0f)
-inline float Sin_unk(float x) {
+static inline float Sin_unk(float x) {
     return sin(x);
 }
 static inline float Cos_unk(float x) {

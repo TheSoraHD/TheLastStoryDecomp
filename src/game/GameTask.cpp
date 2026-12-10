@@ -924,7 +924,7 @@ struct LessU_unk {
     bool operator()(unsigned int a, unsigned int b) const { return a < b; }
 };
 template <class T>
-inline void Swap_unk(T& a, T& b) {
+static inline void Swap_unk(T& a, T& b) {
     T t = a;
     a = b;
     b = t;

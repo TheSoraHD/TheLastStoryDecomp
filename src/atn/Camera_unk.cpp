@@ -144,7 +144,7 @@ inline Vector3 Neg_unk(const Vector3& v) {
 static inline float CosF_unk(float x) {
     return cos(x);
 }
-inline float SinF_unk(float x) {
+static inline float SinF_unk(float x) {
     return sin(x);
 }
 

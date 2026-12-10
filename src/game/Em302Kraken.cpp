@@ -640,7 +640,7 @@ boost::function<void()> Em302Kraken::vfB4(CharaTask* chara) {
 }
 
 // inferred: the point transformed by the matrix (as in game/CharaTask.cpp); name invented
-inline atn::Vector3 TransformVec_unk(const Mtx m, const atn::Vector3& v) {
+static inline atn::Vector3 TransformVec_unk(const Mtx m, const atn::Vector3& v) {
     atn::Vector3 r(v);
     PSMTXMultVec(m, &r, &r);
     return r;

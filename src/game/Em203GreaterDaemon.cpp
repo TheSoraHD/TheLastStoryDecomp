@@ -1339,7 +1339,7 @@ void Em203GreaterDaemon::fn_8028D5C8() {
 }
 
 // inferred: shakes the camera (name invented)
-inline void ShakeCamera_unk(int frames, float a, float b) {
+static inline void ShakeCamera_unk(int frames, float a, float b) {
     GameTask* field = lbl_8087F430;
     field->mCamera.mShake.mFrame = field->mCamera.mShake.mFrame % 2;
     field->mCamera.mShake.mLength = frames;

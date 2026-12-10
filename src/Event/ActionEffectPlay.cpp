@@ -190,7 +190,7 @@ namespace Event {
 
 // NONMATCHING: first draft
 // inferred: degrees to radians
-inline float ToRad_unk(float deg) {
+static inline float ToRad_unk(float deg) {
     return 0.017453292f * deg;
 }
 

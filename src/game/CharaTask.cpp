@@ -11685,7 +11685,7 @@ inline float RandRate_unk() {
 }
 
 // inferred: `v` transformed by `m` (name invented)
-inline atn::Vector3 TransformVec_unk(const Mtx m, const atn::Vector3& v) {
+static inline atn::Vector3 TransformVec_unk(const Mtx m, const atn::Vector3& v) {
     atn::Vector3 r(v);
     PSMTXMultVec(m, &r, &r);
     return r;

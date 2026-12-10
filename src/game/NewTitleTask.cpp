@@ -1251,7 +1251,7 @@ void NewTitleTask::vf10() {
 }
 
 // inferred: 0..1 to 0..255 (rounded)
-inline unsigned int ToU8_unk(float c) {
+static inline unsigned int ToU8_unk(float c) {
     if (c >= 1.0f) {
         return 0xFF;
     }

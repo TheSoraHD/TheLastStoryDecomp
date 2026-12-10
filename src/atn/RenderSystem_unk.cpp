@@ -656,7 +656,7 @@ void Median3_unk(T* a, T* b, T* c, Compare& comp);
 // value) and 0x800BF558 (by reference, recursive part)
 // NONMATCHING: 99.79% (both instantiations) - register of the minimum in the selection sort
 template <class T, class Compare>
-void Sort_unk(T* first, T* last, Compare comp) {
+static void Sort_unk(T* first, T* last, Compare comp) {
     typedef typename Ref_unk<Compare>::type CompareRef;
     static int sOffset = -4; // inferred: lbl_8087D900 and lbl_8087D904 (one per instantiation)
     while (true) {
@@ -811,7 +811,7 @@ void atn::RenderManager::fn_800BFC18(atn::Color color, float a, float b) {
 }
 
 // inferred: ARGB word to GXColor (as in atn/GraphicsDevice.cpp)
-inline GXColor ToGXColor_unk(unsigned int argb) {
+static inline GXColor ToGXColor_unk(unsigned int argb) {
     GXColor color;
     color.b = argb;
     color.r = argb >> 16;

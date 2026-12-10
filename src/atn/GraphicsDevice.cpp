@@ -404,7 +404,7 @@ int GraphicsDevice_unk::fn_800713D4(int width, int height) {
 }
 
 // inferred: ARGB word to GXColor
-inline GXColor ToGXColor_unk(unsigned int argb) {
+static inline GXColor ToGXColor_unk(unsigned int argb) {
     GXColor color;
     color.b = argb;
     color.r = argb >> 16;

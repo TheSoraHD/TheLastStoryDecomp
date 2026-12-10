@@ -638,7 +638,7 @@ void Em101ElderZesyaSecond::fn_8025C624() {
 
 // inferred: std::swap of two pointers (name invented)
 template <class T>
-inline void Swap_unk(T& a, T& b) {
+static inline void Swap_unk(T& a, T& b) {
     T t = a;
     a = b;
     b = t;

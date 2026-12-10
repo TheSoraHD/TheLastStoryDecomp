@@ -1637,7 +1637,7 @@ extern "C" void fn_80099010(MotionPose_unk* pose, const ModelJoint_unk* joint);
 int lbl_8087D7A8 = -4;
 
 template <class T>
-inline void Swap_unk(T& a, T& b) {
+static inline void Swap_unk(T& a, T& b) {
     T t = a;
     a = b;
     b = t;

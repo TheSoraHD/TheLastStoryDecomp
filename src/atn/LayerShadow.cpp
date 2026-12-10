@@ -119,7 +119,7 @@ inline int SnapUp_unk(int x, float step) {
 }
 
 // inferred: box of the 8 corners of `box` transformed by `m` (as in game/MapPartsLocatorSet.cpp)
-inline atn::AABB_unk TransformBox_unk(const Mtx m, const atn::AABB_unk* box) {
+static inline atn::AABB_unk TransformBox_unk(const Mtx m, const atn::AABB_unk* box) {
     float maxZ = box->mMax.z;
     float maxY = box->mMax.y;
     float maxX = box->mMax.x;

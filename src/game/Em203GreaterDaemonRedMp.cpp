@@ -891,7 +891,7 @@ static inline atn::Vector3 Front_unk(const float& angle) {
 }
 
 // inferred: camera shake (as in game/Em203GreaterDaemonRed.cpp)
-inline void ShakeCamera_unk(int frames, float a, float b) {
+static inline void ShakeCamera_unk(int frames, float a, float b) {
     GameTask* field = lbl_8087F430;
     field->mCamera.mShake.mFrame = field->mCamera.mShake.mFrame % 2;
     field->mCamera.mShake.mLength = frames;

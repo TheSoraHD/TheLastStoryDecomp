@@ -584,7 +584,7 @@ void ErrorManager::fn_80363DBC() {
 }
 
 // inferred: colour as 0xRRGGBBAA from four components in [0, 1] (name invented)
-inline unsigned int ToU8_unk(float f) {
+static inline unsigned int ToU8_unk(float f) {
     return f >= 1.0f ? 255 : (f <= 0.0f ? 0 : (unsigned int)(255.0f * f + 0.5f));
 }
 
