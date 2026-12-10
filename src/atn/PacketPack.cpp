@@ -4737,6 +4737,7 @@ struct PPHalfVec_unk {
     short y;
     short z;
 };
+#pragma pack(push, 1) // inferred: network payloads without padding (mMotion at 0x31 of the 0x101E message)
 // inferred: state of a character sent by the messages 0x1017 (own character, 0x35 bytes) and 0x101E
 struct PPCharaState_unk {
     atn::Vector3 mPos;
@@ -4758,6 +4759,7 @@ struct PPCharaState2_unk {
     unsigned char mIsChara;
     PackedMotion_unk mMotion;
 };
+#pragma pack(pop)
 
 __declspec(noinline) inline atn::Vector3* CharaTask::fn_804E8090(int i) {
     return &this->m13B8[i];
@@ -5481,9 +5483,9 @@ void PPManager2_unk::fn_804E7628() {
 
 // inferred: sends the state of the own character, of the characters of this aid and of the other
 // characters (messages 0x1017 and 0x101E)
-// NONMATCHING: 97.45% - over the inline budget as in the original (the padded fn_804E80C8): every accessor
+// NONMATCHING: 99.15% - over the inline budget as in the original (the padded fn_804E80C8): every accessor
 // is called with bl; left: the empty PPCharaEntry_unk constructor is called (the original has no call
-// and no copy of it), register numbers
+// and no copy of it) and the registers of own/slot/data in the first block (regperm, ceros-20261210)
 void PPManager2_unk::fn_804E7AC0() {
     fn_804EB870();
     CharaTask* own = ((PlayerManager*)fn_8000D9E8())->GetHead_unk();
@@ -5498,8 +5500,7 @@ void PPManager2_unk::fn_804E7AC0() {
         }
         data->mRotY = own->GetRot_unk()->y;
         data->mTurn = atn::WrapAngle_unk(own->fn_804E80A8(0) - own->fn_804E80A8(1));
-        int node = own->fn_804E80B8();
-        atn::Vector3 pos((&own->GetModel_unk()->fn_80147A00()[node])->mPos);
+        atn::Vector3 pos((&own->GetModel_unk()->fn_80147A00()[own->fn_804E80B8()])->mPos);
         pos.z -= own->fn_804E80C0();
         fn_804E80C8(&data->mNode, &pos);
         fn_804E80C8(&data->mFA4, own->fn_804E81C4());
@@ -5519,7 +5520,7 @@ void PPManager2_unk::fn_804E7AC0() {
         if (chara == 0 || chara->IsFrozen_unk() != 0) {
             continue;
         }
-        int slot = fn_804CF424(chara->GetModel_unk());
+        const int slot = fn_804CF424(chara->GetModel_unk());
         if (chara->GetModel_unk()->fn_80139F2C(slot) < 0) {
             continue;
         }
@@ -5532,8 +5533,7 @@ void PPManager2_unk::fn_804E7AC0() {
         }
         data->mRotY = chara->GetRot_unk()->y;
         data->mTurn = atn::WrapAngle_unk(chara->fn_804E80A8(0) - chara->fn_804E80A8(1));
-        int node = chara->fn_804E80B8();
-        atn::Vector3 pos((&chara->GetModel_unk()->fn_80147A00()[node])->mPos);
+        atn::Vector3 pos((&chara->GetModel_unk()->fn_80147A00()[chara->fn_804E80B8()])->mPos);
         pos.z -= chara->fn_804E80C0();
         fn_804E80C8(&data->mNode, &pos);
         fn_804E80C8(&data->mFA4, chara->fn_804E81C4());
@@ -5553,7 +5553,7 @@ void PPManager2_unk::fn_804E7AC0() {
         if (chara->IsFrozen_unk() != 0 && fn_804E650C(chara) == 0) {
             continue;
         }
-        int slot = fn_804CF424(chara->GetModel_unk());
+        const int slot = fn_804CF424(chara->GetModel_unk());
         if (chara->GetModel_unk()->fn_80139F2C(slot) < 0) {
             continue;
         }
@@ -5566,8 +5566,7 @@ void PPManager2_unk::fn_804E7AC0() {
         }
         data->mRotY = chara->GetRot_unk()->y;
         data->mTurn = atn::WrapAngle_unk(chara->fn_804E80A8(0) - chara->fn_804E80A8(1));
-        int node = chara->fn_804E80B8();
-        atn::Vector3 pos((&chara->GetModel_unk()->fn_80147A00()[node])->mPos);
+        atn::Vector3 pos((&chara->GetModel_unk()->fn_80147A00()[chara->fn_804E80B8()])->mPos);
         pos.z -= chara->fn_804E80C0();
         fn_804E80C8(&data->mNode, &pos);
         fn_804E80C8(&data->mFA4, chara->fn_804E81C4());
