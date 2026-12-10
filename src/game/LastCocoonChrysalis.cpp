@@ -27,12 +27,9 @@ extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text
 
 extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b); // inferred: a + b
 
-// NONMATCHING: 0% - the original is over the inlining budget (R3 of docs/inlining.md): it calls every
-// candidate out of line (std::string, tokenizer and iterator members, LH_Binary and ResHandle ctors), while
-// ours inlines all of them. 70 empty asserts in the LH_Binary (or ResHandle) constructor give 100% with this
-// flag order, but they push NewTitleTask's constructor over budget too (98.69 -> 31.55) and renumber an
-// @enum$ of chr/ControlAppear (two boost weak copies lost): the missing cost is elsewhere (the weak
-// token_iterator ctor and ++ of the original are 8-16 bytes larger: another boost version?).
+// inferred: over the inlining budget (R3 of docs/inlining.md): every candidate is called out of line
+// (std::string, tokenizer and iterator members, LH_Binary and ResHandle ctors); the ResHandle
+// constructor carries the empty asserts that tip it over.
 LastCocoonChrysalis::LastCocoonChrysalis(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14B8(0), m14BC(0), m14C0(0), m14C4(0), m14E4(0) {
     mFlag22 = 1;
