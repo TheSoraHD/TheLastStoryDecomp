@@ -95,6 +95,7 @@ public:
     // inferred: weak copy 0x80042218 (char, game/AreaEffConfig.cpp)
     bool empty() const { return size() == 0; }
     ~basic_string() {
+        ((void)0);
         if (is_long()) {
             ::operator delete(mLong.mData);
         }
