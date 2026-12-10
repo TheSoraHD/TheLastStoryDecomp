@@ -175,15 +175,20 @@ static inline GXColor ToGXColor_unk(const LightColor_unk& c) {
     return color;
 }
 
-// NONMATCHING: 76% - the original negates mDir with fneg (results kept as double) but -1.0f is still
-// in .sdata2 before 1000000.0f; written as -1.0f * x it keeps the pool order (fn_80079BC8 then matches)
-// but multiplies; the prologue is also interleaved with the color conversion in the original
+// inferred: direction towards the light; no caller left (stripped by the linker), only its -1.0f stays in the
+// .sdata2 pool before the 1000000.0f of fn_80079994. Body and name invented.
+atn::Vector3 LightBackDir_unk(const atn::Vector3& dir) {
+    return dir * -1.0f;
+}
+
+// NONMATCHING: 85% - the prologue is interleaved with the color conversion in the original; the fneg of
+// mDir matches (the -1.0f stays before 1000000.0f in .sdata2 through LightBackDir_unk, decisiones-20261210)
 void atn::Light::fn_80079994(GXLightObj* obj, Mtx viewMtx) {
     GXInitLightColor(obj, ToGXColor_unk(mColor));
     int type = mType;
     atn::Vector3 pos(mPos);
     if (type == 1) {
-        pos = atn::Vector3(-1.0f * mDir.x, -1.0f * mDir.y, -1.0f * mDir.z) * 1000000.0f;
+        pos = atn::Vector3(-mDir.x, -mDir.y, -mDir.z) * 1000000.0f;
     }
     PSMTXMultVec(viewMtx, &pos, &pos);
     GXInitLightPos(obj, pos.x, pos.y, pos.z);
