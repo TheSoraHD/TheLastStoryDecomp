@@ -35,7 +35,7 @@ void CharaLightData_unk::fn_800C1814(const char* path) {
 }
 
 // inferred: name invented
-inline float WrapDeg_unk(float a) {
+static inline float WrapDeg_unk(float a) {
     a = fmod(a, 360.0);
     if (a > 180.0f) {
         a -= 360.0f;

@@ -45,7 +45,7 @@ static inline float MaxScale_unk(const atn::Matrix3x4& mtx) {
     return __MAX_unk(s.x, __MAX_unk(s.y, s.z));
 }
 // inferred: m = m * translation(v) (name invented)
-inline void Translate_unk(atn::Matrix3x4& m, const atn::Vector3& v) {
+static inline void Translate_unk(atn::Matrix3x4& m, const atn::Vector3& v) {
     Mtx t;
     Mtx r;
     PSMTXTrans(t, v.x, v.y, v.z);

@@ -64,7 +64,7 @@ inline atn::Vector3 GetFront_unk(const atn::Vector3& rot) {
 }
 
 // inferred: translation matrix and matrix product (names invented)
-inline atn::Matrix3x4 TransMtx_unk(const atn::Vector3& v) {
+static inline atn::Matrix3x4 TransMtx_unk(const atn::Vector3& v) {
     atn::Matrix3x4 m;
     PSMTXTrans(m.m, v.x, v.y, v.z);
     return m;

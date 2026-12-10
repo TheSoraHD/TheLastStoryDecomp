@@ -88,7 +88,7 @@ static inline float LengthSq_unk(const atn::Vector3& v) {
 
 struct HitResult_unk;
 // inferred: as in game/Em206EggMonster.cpp (name invented)
-inline float WrapDeg_unk(float deg) {
+static inline float WrapDeg_unk(float deg) {
     float d = fmod(deg, 360.0);
     if (d > 180.0f) {
         d -= 360.0f;

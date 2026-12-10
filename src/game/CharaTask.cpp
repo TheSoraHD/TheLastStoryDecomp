@@ -5809,7 +5809,7 @@ void CharaTask::fn_8014C540() {
 extern "C" atn::Matrix3x4 lbl_807C7060; // inferred: identity matrix
 
 // inferred: *this = *this * trans(v) (name invented)
-inline void Translate_unk(atn::Matrix3x4& mtx, const atn::Vector3& v) {
+static inline void Translate_unk(atn::Matrix3x4& mtx, const atn::Vector3& v) {
     atn::Matrix3x4 t;
     atn::Matrix3x4 r;
     PSMTXTrans(t.m, v.x, v.y, v.z);

@@ -194,7 +194,7 @@ static inline Matrix3x4 MakeScale_unk(float x, float y, float z) {
     return MakeScale_unk(Vector3(x, y, z));
 }
 // inferred: m = m * trans(x, y, z); the translation is declared before the product (stack order)
-inline void Translate_unk(Matrix3x4& m, float x, float y, float z) {
+static inline void Translate_unk(Matrix3x4& m, float x, float y, float z) {
     Matrix3x4 t = MakeTrans_unk(Vector3(x, y, z));
     m = m * t;
 }

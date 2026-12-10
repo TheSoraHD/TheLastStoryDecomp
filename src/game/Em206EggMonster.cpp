@@ -46,7 +46,7 @@ extern "C" int rand();
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
 // inferred: angle wrap to [-180, 180] (name invented)
-inline float WrapDeg_unk(float deg) {
+static inline float WrapDeg_unk(float deg) {
     float d = fmod(deg, 360.0);
     if (d > 180.0f) {
         d -= 360.0f;
