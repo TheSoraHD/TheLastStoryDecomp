@@ -185,10 +185,11 @@ LayerOcclusionCPU::~LayerOcclusionCPU() {
 // NONMATCHING: 99.4% - the model and mesh list pointers get r23/r28 swapped, and the frustum
 // and child loop counter r30/r31 swapped
 void LayerOcclusionCPU::vf14(void* arg) {
+    OccMeshList_unk* meshes;
     for (RenderNode_unk* node = (RenderNode_unk*)arg; node != 0; node = node->mNext) {
         if (node->mObj->vf0C() == 0) {
             OccModel_unk* model = static_cast<OccModel_unk*>(node->mObj);
-            OccMeshList_unk* meshes = static_cast<OccMeshList_unk*>(model->m164.fn_80476194());
+            meshes = static_cast<OccMeshList_unk*>(model->m164.fn_80476194());
             const OccTree_unk* tree = static_cast<const OccTree_unk*>(model->m164.fn_804761B0());
             if (meshes != 0) {
                 fn_800B4694(model, meshes);
