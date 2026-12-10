@@ -56,7 +56,7 @@ inline CharaListeners_unk* fn_8014F8F4() {
     return &sListeners;
 }
 // inferred: inlined copy of CharaListeners_unk::fn_8014F860 (as in gmk/SparkCube; name invented)
-inline void NotifyListeners_unk(CharaListeners_unk* listeners, int id, void* chara, void* arg) {
+static inline void NotifyListeners_unk(CharaListeners_unk* listeners, int id, void* chara, void* arg) {
     if (listeners->mEnabled != 0) {
         for (int i = 0; i < (int)listeners->mList.size(); i++) {
             CharaListener_unk& listener = listeners->mList[i];

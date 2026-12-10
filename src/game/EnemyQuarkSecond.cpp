@@ -993,7 +993,7 @@ static void fn_8033E8D4(EnemyQuarkSecond* self, int flat, const atn::Vector3* ta
 
 // inferred: plays `efp` on the model with the default placement, locals in the other order (as LaserEffect_unk of
 // game/Em316LaserSphere.cpp); name invented
-inline void PlayEffectB_unk(atn::EfpFile* efp, atn::Model* model) {
+static inline void PlayEffectB_unk(atn::EfpFile* efp, atn::Model* model) {
     atn::Vector3 pos;
     atn::Vector3 rot;
     Color4f_unk color;

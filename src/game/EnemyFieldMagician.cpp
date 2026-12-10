@@ -50,7 +50,7 @@ static inline float LengthSq_unk(const atn::Vector3& v) {
 }
 
 // inferred: negated vector (name invented)
-inline atn::Vector3 Neg_unk(const atn::Vector3& v) {
+static inline atn::Vector3 Neg_unk(const atn::Vector3& v) {
     return atn::Vector3(-v.x, -v.y, -v.z);
 }
 
@@ -76,7 +76,7 @@ static inline atn::Matrix3x4 MulMtx_unk(const atn::Matrix3x4& a, const atn::Matr
 }
 
 // inferred: plays an effect on the model (as in game/Em002Skelton.cpp; name invented)
-inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
+static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     atn::Vector3 pos;
     atn::Vector3 rot;
     Color4f_unk color;

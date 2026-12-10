@@ -144,7 +144,7 @@ inline atn::Vector3 VelTo_unk(const atn::Vector3& d, float frames) {
     return d * inv;
 }
 // inferred: inlined copy of CharaListeners_unk::fn_8014F860 (as in gmk/SparkCube; name invented)
-inline void NotifyListeners_unk(CharaListeners_unk* listeners, int id, void* chara, void* arg) {
+static inline void NotifyListeners_unk(CharaListeners_unk* listeners, int id, void* chara, void* arg) {
     if (listeners->mEnabled != 0) {
         for (int i = 0; i < (int)listeners->mList.size(); i++) {
             CharaListener_unk& listener = listeners->mList[i];

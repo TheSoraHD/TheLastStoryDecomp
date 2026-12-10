@@ -250,7 +250,7 @@ int Arms::fn_80044C50(CharaTask* chara) {
 }
 
 // inferred: plays the effect of the weapon on its model (name invented)
-inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
+static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     atn::Vector3 pos;
     atn::Vector3 rot;
     Color4f_unk color;

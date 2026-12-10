@@ -42,7 +42,7 @@ extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
 // inferred: player manager (lbl_8087F8A0)
 extern "C" PlayerManager* lbl_8087F8A0;
 // inferred: next character of the player lists (PlayerTask::mNext)
-inline CharaTask* NextChara_unk(CharaTask* chara) {
+static inline CharaTask* NextChara_unk(CharaTask* chara) {
     return static_cast<PlayerTask*>(chara)->mNext;
 }
 // inferred: sends `id` to the gimmicks in a cone (game/SpecialEnemyBase.cpp)

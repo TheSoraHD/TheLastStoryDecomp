@@ -92,7 +92,7 @@ MulueMpMaterial_unk lbl_807860A0[6] = {
 };
 
 // inferred: plays an effect on the model (as in game/Em302Kraken.cpp; names invented)
-inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
+static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     atn::Vector3 pos;
     atn::Vector3 rot;
     Color4f_unk color;

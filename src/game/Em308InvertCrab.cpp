@@ -181,7 +181,7 @@ int Em308InvertCrab::vf0C() {
 }
 
 // inferred: plays an effect on the model (as in game/Em305Vampire.cpp)
-inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
+static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     atn::Vector3 pos;
     atn::Vector3 rot;
     Color4f_unk color;

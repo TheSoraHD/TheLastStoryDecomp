@@ -52,7 +52,7 @@ inline void PlayMotion_unk(atn::Model* model, int motion, int arg3, int arg4) {
     model->mTracks[0].m0C = 1.0f;
     model->fn_80097C08(0, motion, arg3, arg4, 1, 0.0f, 0.1f);
 }
-inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
+static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     Color4f_unk color;
     atn::Vector3 rot;
     atn::Vector3 pos;

@@ -5521,7 +5521,7 @@ extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of
 
 
 // inferred: next character of the player lists (PlayerTask::mNext)
-inline CharaTask* NextChara_unk(CharaTask* chara) {
+static inline CharaTask* NextChara_unk(CharaTask* chara) {
     return static_cast<PlayerTask*>(chara)->mNext;
 }
 

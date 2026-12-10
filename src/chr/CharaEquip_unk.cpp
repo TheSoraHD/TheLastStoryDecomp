@@ -537,7 +537,7 @@ void CharaEquip_unk::fn_80566010() {
 }
 
 // inferred: plays an effect on a model (name invented)
-inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
+static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     EffectColor_unk color;
     color.r = 1.0f;
     color.g = 1.0f;

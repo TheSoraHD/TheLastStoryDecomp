@@ -486,7 +486,7 @@ void BattleCharaTask::fn_800E426C() {
 }
 
 // inferred: translation of a node matrix (name invented)
-inline atn::Vector3 NodePos_unk(MtxPtr m) {
+static inline atn::Vector3 NodePos_unk(MtxPtr m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 
@@ -2410,7 +2410,7 @@ inline CharaListeners_unk* fn_8014F8F4() {
 }
 
 // inferred: calls the listeners of `id` (as in gmk/ReinforcePoint.cpp; name invented)
-inline void NotifyListeners_unk(CharaListeners_unk* listeners, int id, void* chara, void* arg) {
+static inline void NotifyListeners_unk(CharaListeners_unk* listeners, int id, void* chara, void* arg) {
     if (listeners->mEnabled != 0) {
         for (int i = 0; i < (int)listeners->mList.size(); i++) {
             CharaListener_unk& listener = listeners->mList[i];

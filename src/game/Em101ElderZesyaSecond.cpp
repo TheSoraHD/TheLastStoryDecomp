@@ -50,7 +50,7 @@ extern "C" atn::Vector3 lbl_807C7030;              // inferred: zero vector
 static const char* const sSounds_unk[] = {"SE_SP007_001", "SE_SP007_003"};
 
 // inferred: plays an effect on the model (locals in the order of game/Em305Vampire.cpp)
-inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
+static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     atn::Vector3 pos;
     atn::Vector3 rot;
     Color4f_unk color;

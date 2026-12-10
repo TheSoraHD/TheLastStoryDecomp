@@ -158,7 +158,7 @@ extern "C" inline void fn_80244CBC(atn::D2A_Task* task, int repeat) {
 #include "atn/NandEmpty_unk.h"
 
 // inferred: plays an effect on the model (as in game/Em302KrakenMp.cpp; names invented)
-inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
+static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     atn::Vector3 pos;
     atn::Vector3 rot;
     Color4f_unk color;
@@ -176,7 +176,7 @@ inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
 }
 
 // inferred: same with the manager read last (name invented)
-inline void PlayEffect2_unk(atn::EfpFile* efp, atn::Model* model) {
+static inline void PlayEffect2_unk(atn::EfpFile* efp, atn::Model* model) {
     atn::Vector3 pos;
     atn::Vector3 rot;
     Color4f_unk color;

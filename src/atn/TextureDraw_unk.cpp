@@ -78,7 +78,7 @@ static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& 
     PSVECCrossProduct(&a, &b, &r);
     return r;
 }
-inline atn::Vector3 Neg_unk(const atn::Vector3& v) {
+static inline atn::Vector3 Neg_unk(const atn::Vector3& v) {
     return atn::Vector3(-v.x, -v.y, -v.z);
 }
 // inferred: up vector for a view along `dir` (z when dir is almost vertical)

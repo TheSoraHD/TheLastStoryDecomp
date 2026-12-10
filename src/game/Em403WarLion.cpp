@@ -87,7 +87,7 @@ extern "C" ColliManager_unk* lbl_8087EE98;
 ColliManager_unk* fn_801404F8();
 
 // inferred: plays an effect on the model (name invented, as in game/Em002Skelton.cpp)
-inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
+static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     atn::Vector3 pos;
     atn::Vector3 rot;
     Color4f_unk color;
@@ -1536,7 +1536,7 @@ static inline PlayerTask* FirstOf_unk(PlayerManager* players) {
 }
 // inferred: link of the character lists of the managers (CharaTask + 0x14AC, as in game/CharaTask.cpp)
 // inferred: every caller walks the player list (lbl_8087F8A0)
-inline CharaTask* NextChara_unk(CharaTask* chara) {
+static inline CharaTask* NextChara_unk(CharaTask* chara) {
     return static_cast<PlayerTask*>(chara)->mNext;
 }
 

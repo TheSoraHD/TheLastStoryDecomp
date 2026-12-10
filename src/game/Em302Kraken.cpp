@@ -54,12 +54,12 @@ extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 // inferred: link of the character lists (CharaTask + 0x14AC, as in game/CharaTask.cpp)
 // inferred: every caller walks the player list (lbl_8087F8A0)
-inline CharaTask* NextChara_unk(CharaTask* chara) {
+static inline CharaTask* NextChara_unk(CharaTask* chara) {
     return static_cast<PlayerTask*>(chara)->mNext;
 }
 
 // inferred: plays an effect on the model (same as in game/Em305Vampire.cpp; names invented)
-inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
+static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     atn::Vector3 pos;
     atn::Vector3 rot;
     Color4f_unk color;
@@ -149,7 +149,7 @@ inline void PlayMotion_unk(atn::Model* model, int motion, int loop) {
 }
 
 // inferred: plays an effect at a world position (same code in game/Em302KrakenMp.cpp); name invented
-inline void PlayEffectAt_unk(void* owner, int id, atn::EfpFile* efp, const atn::Vector3& pos, float scale) {
+static inline void PlayEffectAt_unk(void* owner, int id, atn::EfpFile* efp, const atn::Vector3& pos, float scale) {
     fn_80232B7C(owner, id);
     Color4f_unk color;
     color.r = 1.0f;
@@ -161,7 +161,7 @@ inline void PlayEffectAt_unk(void* owner, int id, atn::EfpFile* efp, const atn::
 
 // inferred: same as PlayEffect_unk with the locals in the other order (color, rot, pos; as in
 // fn_802DB7C8); name invented
-inline void PlayEffectC_unk(atn::EfpFile* efp, atn::Model* model) {
+static inline void PlayEffectC_unk(atn::EfpFile* efp, atn::Model* model) {
     Color4f_unk color;
     atn::Vector3 rot;
     atn::Vector3 pos;
@@ -193,7 +193,7 @@ inline int CountFreeFeet_unk(Em302Kraken* k) {
 
 // inferred: same as PlayEffect_unk with the manager read first (as in game/Em302KrakenMp.cpp); name
 // invented
-inline void PlayEffect2_unk(atn::EfpFile* efp, atn::Model* model) {
+static inline void PlayEffect2_unk(atn::EfpFile* efp, atn::Model* model) {
     atn::Vector3 pos;
     atn::Vector3 rot;
     Color4f_unk color;

@@ -7242,7 +7242,7 @@ void atn::net::PacketPack::fn_804EE4EC(const void* data, unsigned short size) {}
 // inferred: listeners of the character events (inline in the original, as in game/BattleCharaTask.cpp)
 
 // inferred: calls the listeners of `id` (as in game/BattleCharaTask.cpp; name invented)
-inline void NotifyListeners_unk(CharaListeners_unk* listeners, int id, void* chara, void* arg) {
+static inline void NotifyListeners_unk(CharaListeners_unk* listeners, int id, void* chara, void* arg) {
     if (listeners->mEnabled != 0) {
         for (int i = 0; i < (int)listeners->mList.size(); i++) {
             CharaListener_unk& listener = listeners->mList[i];

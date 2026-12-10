@@ -606,7 +606,7 @@ void Em308ParmCrab::fn_802F93F0() {
 
 
 // inferred: plays an effect on the model (as in game/Em308InvertCrab.cpp)
-inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
+static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     atn::Vector3 pos;
     atn::Vector3 rot;
     Color4f_unk color;

@@ -136,7 +136,7 @@ inline void Em101LittleZesyaSecond::ReleaseCamera_unk() {
 }
 
 // inferred: plays an effect at a position (locals in the order of game/Em305Vampire.cpp; name invented)
-inline void PlayEffectAt_unk(atn::EfpFile* efp, const atn::Vector3& pos, const atn::Vector3& rot) {
+static inline void PlayEffectAt_unk(atn::EfpFile* efp, const atn::Vector3& pos, const atn::Vector3& rot) {
     Color4f_unk color;
     color.r = 1.0f;
     color.g = 1.0f;
@@ -385,7 +385,7 @@ void Em101LittleZesyaSecond::vf40(HitMsg_unk* hit) {
 
 // inferred: plays an effect on the model (locals in the order of Em003LesserDaemon's PlayEffectM_unk; name
 // invented)
-inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
+static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     Color4f_unk color;
     atn::Vector3 rot;
     atn::Vector3 pos;
@@ -651,7 +651,7 @@ void Em101LittleZesyaSecond::fn_802620A8() {
 }
 
 // inferred: negated vector (name invented)
-inline atn::Vector3 Neg_unk(const atn::Vector3& v) {
+static inline atn::Vector3 Neg_unk(const atn::Vector3& v) {
     return atn::Vector3(-v.x, -v.y, -v.z);
 }
 

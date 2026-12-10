@@ -38,7 +38,7 @@ inline unsigned int GetFlag5_unk(const CharaTask* chara) {
 }
 
 // inferred: negated vector (inline form of atn::Vector3::operator-); name invented
-inline atn::Vector3 Neg_unk(const atn::Vector3& v) {
+static inline atn::Vector3 Neg_unk(const atn::Vector3& v) {
     return atn::Vector3(-v.x, -v.y, -v.z);
 }
 

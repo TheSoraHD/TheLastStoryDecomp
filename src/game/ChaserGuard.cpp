@@ -62,7 +62,7 @@ static inline atn::Vector3 GetFront_unk(Mtx m, float ry) {
 }
 
 // inferred: negated vector (the out-of-line atn::Vector3::operator- is not used); name invented
-inline atn::Vector3 Negate_unk(const atn::Vector3& v) {
+static inline atn::Vector3 Negate_unk(const atn::Vector3& v) {
     return atn::Vector3(-v.x, -v.y, -v.z);
 }
 

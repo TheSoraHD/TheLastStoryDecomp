@@ -628,7 +628,7 @@ inline atn::Vector3 GetFront_unk(const float& rot) {
     return dir;
 }
 // inferred: opposite vector (name invented)
-inline atn::Vector3 Neg_unk(const atn::Vector3& v) {
+static inline atn::Vector3 Neg_unk(const atn::Vector3& v) {
     return atn::Vector3(-v.x, -v.y, -v.z);
 }
 

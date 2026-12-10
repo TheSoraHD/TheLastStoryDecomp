@@ -25,7 +25,7 @@ struct Camera;
 }
 
 // inferred: translation of a node matrix (name invented)
-inline atn::Vector3 NodePos_unk(MtxPtr mtx) {
+static inline atn::Vector3 NodePos_unk(MtxPtr mtx) {
     return atn::Vector3(mtx[0][3], mtx[1][3], mtx[2][3]);
 }
 
