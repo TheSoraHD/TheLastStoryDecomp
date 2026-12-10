@@ -97,24 +97,6 @@ inline void Event::PathSpline_unk::Clear_unk() {
     ClearVec_unk(mLengths);
 }
 
-// inferred: point of segment `i` at `u` of the path
-inline atn::Vector3 GetPoint_unk(const Event::Path* path, int i, float u) {
-    if (i < 0) {
-        return path->mSpline.mStart;
-    }
-    if (i >= path->mSpline.mNumSegments - 1) {
-        return path->mSpline.mEnd;
-    }
-    if (path->mSpline.mNumSegments < 2) {
-        return lbl_807C7030;
-    }
-    atn::Vector3 p;
-    p.x = EvalCubic_unk(path->mSpline.mX.mData[i], u);
-    p.y = EvalCubic_unk(path->mSpline.mY.mData[i], u);
-    p.z = EvalCubic_unk(path->mSpline.mZ.mData[i], u);
-    return p;
-}
-
 // inferred: removes the point `point` and rebuilds the path
 // NONMATCHING: 95.7% - same differences as fn_8054875C (inlined here) plus the register of the
 // erase loop.
@@ -137,35 +119,55 @@ void Event::Path::fn_80547EA0(PathPoint_unk* point) {
     fn_8054875C();
 }
 
-// inferred: local position at `t` (0..1) along the path (name invented)
-inline atn::Vector3 GetLocal_unk(Event::Path* path, float t) {
-    if (t <= 0.0f) {
-        return path->mSpline.mStart;
+namespace Event {
+// inferred: same definitions as in Event/ActionActorPosition.cpp (the twin Actor::GetPathPos_unk)
+inline atn::Vector3 PathSpline_unk::Segment_unk(int i, float u) {
+    if (i < 0) {
+        return mStart;
     }
-    if (t >= 1.0f) {
-        return path->mSpline.mEnd;
+    if (i >= mNumSegments - 1) {
+        return mEnd;
     }
-    float d = path->mSpline.mLength * t;
-    for (int i = 0; i < path->mSpline.mNumSegments - 1; i++) {
-        float len = path->mSpline.mLengths[i];
-        if (d <= len) {
-            float u = 0.0f == d ? 0.0f : d / len;
-            return GetPoint_unk(path, i, u);
-        }
-        d -= len;
+    if (mNumSegments < 2) {
+        return lbl_807C7030;
     }
-    return path->mSpline.mStart;
+    atn::Vector3 r;
+    r.x = mX[i].Eval_unk(u);
+    r.y = mY[i].Eval_unk(u);
+    r.z = mZ[i].Eval_unk(u);
+    return r;
 }
 
+// inferred: point at `t` in [0, 1] of the whole path (as WarLionPath_unk::GetPos_unk; inlined in the
+// weak copy 0x8055202C, Actor::GetPathPos_unk)
+inline atn::Vector3 PathSpline_unk::GetPos_unk(float t) {
+    if (t <= 0.0f) {
+        return mStart;
+    }
+    if (t >= 1.0f) {
+        return mEnd;
+    }
+    t = mLength * t;
+    for (int i = 0; i < mNumSegments - 1; i++) {
+        float len = mLengths[i];
+        if (t <= len) {
+            return Segment_unk(i, t == 0.0f ? 0.0f : t / len);
+        }
+        t -= len;
+    }
+    return mStart;
+}
+} // namespace Event
+
 // inferred: world position at `t` (0..1) along the path
-// NONMATCHING: 90.3% - order of the z store in the Vector3 copies (paired-single helper of
-// math/Vec.h) and the reload of the segment count; the lengths read with operator[] as in the twin
-// Actor::GetPathPos_unk (Event/ActionActorPosition).
+// NONMATCHING: 91.9% - order of the z store in the Vector3 copies (paired-single helper of
+// math/Vec.h) and the reload of the segment count; the spline read through PathSpline_unk::GetPos_unk as in
+// the twin Actor::GetPathPos_unk (Event/ActionActorPosition; 90.3 -> 91.9)
 atn::Vector3 Event::Path::fn_8054856C(float t) {
     if (this->mPoints.mSize < 2) {
         return lbl_807C7030;
     }
-    return this->m04->fn_80541BD8(GetLocal_unk(this, t));
+    return this->m04->fn_80541BD8(this->mSpline.GetPos_unk(t));
 }
 
 // inferred: rebuilds the path from its points (also inlined by fn_80547EA0)
