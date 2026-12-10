@@ -106,7 +106,7 @@ inline void SetBias_unk(atn::Matrix3x4& m) {
     m.m[2][3] = 1.0f;
 }
 // inferred: copy with the arguments in the order of PSMTXCopy (src, dst), as in game/CharaTask.cpp
-inline void CopyMtx_unk(const Mtx src, Mtx dst) {
+static inline void CopyMtx_unk(const Mtx src, Mtx dst) {
     __MtxCopy(dst, src);
 }
 // inferred: view direction of a camera (not normalized)

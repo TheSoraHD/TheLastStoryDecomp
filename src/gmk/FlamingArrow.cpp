@@ -68,7 +68,7 @@ inline bool IsHeld_unk(CharaTask* chara) {
     }
     return ret;
 }
-inline bool CanTarget_unk(CharaTask* chara) {
+static inline bool CanTarget_unk(CharaTask* chara) {
     bool ok = false;
     bool disabled = false;
     if (chara->IsFlag_unk(4) || chara->IsFlag_unk(1)) {

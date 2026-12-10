@@ -41,7 +41,7 @@ void fn_800A73A4(atn::Vector3* rot, atn::Vector3* dir);
 
 
 // inferred: atan2 on floats (name invented)
-inline float Atan2_unk(float y, float x) {
+static inline float Atan2_unk(float y, float x) {
     return atan2(y, x);
 }
 

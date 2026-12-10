@@ -36,7 +36,7 @@ static inline void __SetTrans3_unk(atn::Matrix3x4& m, float x, float y, float z)
     m.m[2][3] = z;
 }
 // inferred: float wrapper of atan2 (name invented; it loads x before y)
-inline float Atan2_unk(float y, float x) {
+static inline float Atan2_unk(float y, float x) {
     return atan2(y, x);
 }
 #define __MAX_unk(a, b) ((a) > (b) ? (a) : (b))

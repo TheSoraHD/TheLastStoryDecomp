@@ -458,7 +458,7 @@ inline atn::Scene* SceneOf_unk(atn::Model& model) {
 
 // inferred: length of a column of a matrix and the largest scale of a matrix (names invented, as in
 // gmk/ArenaFloor.cpp: the z column first)
-inline float ColLen_unk(const atn::Matrix3x4& mtx, int i) {
+static inline float ColLen_unk(const atn::Matrix3x4& mtx, int i) {
     atn::Vector3 v(mtx.m[0][i], mtx.m[1][i], mtx.m[2][i]);
     return PSVECMag(&v);
 }

@@ -64,7 +64,7 @@ inline float GetMotionLength_unk(atn::Model* model, int id) {
     }
     return length;
 }
-inline float Clamp01_unk(float x) {
+static inline float Clamp01_unk(float x) {
     if (x < 0.0f) {
         x = 0.0f;
     } else if (x > 1.0f) {

@@ -57,7 +57,7 @@ extern "C" void fn_80046224(int result, unsigned long arg) {
 }
 
 // inferred: calls every per-frame callback (same inline as game/main.cpp; name invented)
-inline void CallAll_unk(FrameCallbacks_unk* callbacks) {
+static inline void CallAll_unk(FrameCallbacks_unk* callbacks) {
     for (unsigned int i = 0; i < callbacks->size(); i++) {
         (*callbacks)[i]();
     }

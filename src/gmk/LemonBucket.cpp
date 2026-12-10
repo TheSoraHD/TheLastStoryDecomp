@@ -27,7 +27,7 @@ extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;
 static const char* const sSe[] = {"SE_EVCOM_013", "SE_DGCOM_010"};
 
 // inferred: squared distance of the camera (name invented)
-inline float CameraDistSq_unk(const atn::Vector3& pos) {
+static inline float CameraDistSq_unk(const atn::Vector3& pos) {
     atn::Vector3 d = atn::RenderManager::instance_->mCamera.mPos - pos;
     return PSVECSquareMag(&d);
 }

@@ -27,7 +27,7 @@ extern "C" atn::RenderConfig* lbl_8087EFA8;
 static const char* const sSe[] = {"SE_TWGIM_007", "SE_TWGIM_008"};
 
 // inferred: float wrapper of atan2 (name invented; it loads x before y)
-inline float Atan2_unk(float y, float x) {
+static inline float Atan2_unk(float y, float x) {
     return atan2(y, x);
 }
 #define __MAX_unk(a, b) ((a) > (b) ? (a) : (b))

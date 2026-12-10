@@ -216,7 +216,7 @@ inline float LengthSq_unk(const atn::Vector3& v) {
 }
 
 // inferred: the player can be aimed at (name invented)
-inline bool CanTarget_unk(CharaTask* chara) {
+static inline bool CanTarget_unk(CharaTask* chara) {
     return chara->IsFree_unk() && !chara->IsGrappled_unk();
 }
 

@@ -257,7 +257,7 @@ inline void SetLod_unk(atn::Model* model, int lod) {
     model->m20C_15_8 = model->m50;
     model->m50 = lod;
 }
-inline float CameraDistSq_unk(const atn::Vector3& pos) {
+static inline float CameraDistSq_unk(const atn::Vector3& pos) {
     atn::Vector3 d = atn::RenderManager::instance_->mCamera.mPos - pos;
     return PSVECSquareMag(&d);
 }

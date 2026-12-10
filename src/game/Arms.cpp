@@ -181,7 +181,7 @@ inline float Max3_unk(const atn::Vector3& v) {
 }
 
 // inferred: length of the column `i` of a matrix (name invented; as in game/Gun.cpp)
-inline float ColumnLength_unk(const atn::Matrix3x4& m, int i) {
+static inline float ColumnLength_unk(const atn::Matrix3x4& m, int i) {
     atn::Vector3 v(m.m[0][i], m.m[1][i], m.m[2][i]);
     return PSVECMag(&v);
 }

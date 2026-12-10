@@ -131,7 +131,7 @@ void fn_804799CC(void*) {
 }
 
 // inferred: calls every per-frame callback (name invented)
-inline void CallAll_unk(FrameCallbacks_unk* callbacks) {
+static inline void CallAll_unk(FrameCallbacks_unk* callbacks) {
     for (unsigned int i = 0; i < callbacks->mSize; i++) {
         (*callbacks)[i]();
     }

@@ -156,7 +156,7 @@ OnOff::~OnOff() {}
 // NONMATCHING: 99.95% - stack slots of the two matrices of case 0 (rot below mtx in the original) and the order
 // of the hoisted stack addresses; the scale through MaxScale_unk puts its vectors at the bottom as the original
 // inferred: length of a column of a matrix (name invented, as in gmk/ArenaFloor.cpp)
-inline float ColLen_unk(const atn::Matrix3x4& mtx, int i) {
+static inline float ColLen_unk(const atn::Matrix3x4& mtx, int i) {
     atn::Vector3 v(mtx.m[0][i], mtx.m[1][i], mtx.m[2][i]);
     return PSVECMag(&v);
 }

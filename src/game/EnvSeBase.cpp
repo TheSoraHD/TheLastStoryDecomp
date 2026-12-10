@@ -221,7 +221,7 @@ int EnvSeLine::vf0C() {
 }
 
 // inferred: clamp to [0, 1] (name invented)
-inline float Clamp01_unk(float t) {
+static inline float Clamp01_unk(float t) {
     return (t > 0.0f ? t : 0.0f) < 1.0f ? (t > 0.0f ? t : 0.0f) : 1.0f;
 }
 

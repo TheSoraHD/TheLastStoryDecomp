@@ -28,7 +28,7 @@ inline float Gravity_unk() {
 // inferred: scale of the shot (an inline function: its constant goes before 1.0f in the pool)
 inline float ShotScale_unk() { return 0.1f; }
 // inferred: names invented (same checks as gmk/FlamingArrow)
-inline bool CanTarget_unk(CharaTask* chara) {
+static inline bool CanTarget_unk(CharaTask* chara) {
     bool ok = false;
     bool disabled = false;
     if (chara->IsFlag_unk(4) || chara->IsFlag_unk(1)) {

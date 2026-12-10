@@ -98,7 +98,7 @@ inline int CanSee_unk(const atn::Vector3& eye, const RandomItemSphere_unk& spher
 inline void MtxCopy_unk(Mtx dst, const Mtx src) {
     __MtxCopy(dst, src);
 }
-inline void CopyMtx_unk(const Mtx src, Mtx dst) {
+static inline void CopyMtx_unk(const Mtx src, Mtx dst) {
     MtxCopy_unk(dst, src);
 }
 inline void SetTrans_unk(atn::Matrix3x4& m, const atn::Vector3& v) {

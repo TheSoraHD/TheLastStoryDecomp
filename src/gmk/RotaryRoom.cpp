@@ -135,7 +135,7 @@ static inline void __SetTrans_unk(atn::Matrix3x4& m, const atn::Vector3& v) {
 }
 #define __MAX_unk(a, b) ((a) > (b) ? (a) : (b))
 // inferred: length of a column of a matrix (as in gmk/ArenaFloor; name invented)
-inline float ColLen_unk(const atn::Matrix3x4& mtx, int i) {
+static inline float ColLen_unk(const atn::Matrix3x4& mtx, int i) {
     atn::Vector3 v(mtx.m[0][i], mtx.m[1][i], mtx.m[2][i]);
     return PSVECMag(&v);
 }

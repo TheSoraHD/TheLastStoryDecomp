@@ -41,7 +41,7 @@ static unsigned int sBlow = 1;
 inline float Sin_unk(float x) {
     return sin(x);
 }
-inline float Cos_unk(float x) {
+static inline float Cos_unk(float x) {
     return cos(x);
 }
 

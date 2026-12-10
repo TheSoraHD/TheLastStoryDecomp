@@ -27,7 +27,7 @@ static float sBlendMin = 0.0f;
 static float sBlendMax = 1.0f;
 
 // inferred: copies a string unless it is the destination itself (name invented)
-inline void CopyString_unk(char* dst, const char* src) {
+static inline void CopyString_unk(char* dst, const char* src) {
     if (src != dst) {
         memcpy(dst, src, strlen(src) + 1);
     }
