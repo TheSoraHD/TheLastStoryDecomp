@@ -801,7 +801,7 @@ static inline atn::Vector3 QuarkFrontOf_unk(CharaTask* c) {
     PSMTXMultVec(m.m, &dir, &dir);
     return dir;
 }
-inline void QuarkSetCapsule_unk(atn::ColliCapsule& c, const atn::ColliCapsuleShape_unk& cap) {
+static inline void QuarkSetCapsule_unk(atn::ColliCapsule& c, const atn::ColliCapsuleShape_unk& cap) {
     c.m3C = cap.mStart;
     c.m48 = cap.mEnd;
     c.m54 = cap.mRadius;
@@ -1318,7 +1318,7 @@ inline void QuarkSetJumpZ_unk(EnemyQuarkSecond* self, const atn::Vector3& target
 }
 
 // inferred: the motion of track 0 is within `frames` of its end (as EnemyQuarkStand; name invented)
-inline bool QuarkNearEnd_unk(atn::Model* model, float frames) {
+static inline bool QuarkNearEnd_unk(atn::Model* model, float frames) {
     float end = model->fn_80097D7C(0);
     bool ok = false;
     if (model->mTracks[0].m08 >= end - frames) {
@@ -1603,7 +1603,7 @@ inline atn::Vector3 QuarkFront_unk(const atn::Vector3& rot, float dist) {
 }
 
 // inferred: random value in [lo, lo + range] (name invented)
-inline float QuarkRand_unk(float range, float lo) {
+static inline float QuarkRand_unk(float range, float lo) {
     return range * ((float)rand() / 32767.0f) + lo;
 }
 
@@ -2066,7 +2066,7 @@ void EnemyQuarkSecond::fn_80341EE4() {
 }
 
 // inferred: plays an effect on the model at the origin (as EnemyQuarkStand; name invented)
-inline void QuarkPlayEffectAt_unk(atn::EfpFile* efp, atn::Model* model) {
+static inline void QuarkPlayEffectAt_unk(atn::EfpFile* efp, atn::Model* model) {
     Color4f_unk color;
     color.r = 1.0f;
     color.g = 1.0f;

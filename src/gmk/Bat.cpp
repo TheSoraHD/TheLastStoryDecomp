@@ -66,7 +66,7 @@ static inline void __Vec3Set_unk(atn::Vector3& v, float x, float y, float z) {
     v.z = z;
 }
 // inferred: random value in [0, 1] (name invented)
-inline float Rand_unk() {
+static inline float Rand_unk() {
     return rand() % 1001 / 1000.0f;
 }
 static inline atn::Vector3 GetCol_unk(const atn::Matrix3x4& m, int i) {
@@ -95,7 +95,7 @@ inline void RandScale_unk(float& v) {
 inline float RandMax_unk(float max) {
     return max * Rand_unk();
 }
-inline float RandRange_unk(float a, float b) {
+static inline float RandRange_unk(float a, float b) {
     return a + (b - a) * Rand_unk();
 }
 inline void SetRand_unk(float& v, float max) {

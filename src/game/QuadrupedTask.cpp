@@ -739,7 +739,7 @@ inline atn::Quaternion_unk RotOf_unk(const atn::MotionBuffer& node) {
 }
 
 // inferred: rotation around an axis (name invented, as in game/Em403WarLion.cpp)
-inline atn::Quaternion_unk QuatAxis_unk(const atn::Vector3& axis, float rad) {
+static inline atn::Quaternion_unk QuatAxis_unk(const atn::Vector3& axis, float rad) {
     atn::Quaternion_unk q;
     C_QUATRotAxisRad(&q, &axis, rad);
     return q;

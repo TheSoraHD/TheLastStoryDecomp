@@ -37,7 +37,7 @@ void fn_8041CD24(MapArea* part, void* light) {
 }
 
 // inferred: random value in [0, 1] (name invented)
-inline float Rand_unk() {
+static inline float Rand_unk() {
     return rand() % 1001 / 1000.0f;
 }
 

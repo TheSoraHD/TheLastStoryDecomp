@@ -4750,7 +4750,7 @@ int CharaTask::fn_8014969C() {
 }
 
 // inferred: *this = *this * rot(axis, rad) (name invented)
-inline void Rotate_unk(atn::Matrix3x4& mtx, char axis, float rad) {
+static inline void Rotate_unk(atn::Matrix3x4& mtx, char axis, float rad) {
     Mtx r;
     Mtx t;
     PSMTXRotRad(r, axis, rad);

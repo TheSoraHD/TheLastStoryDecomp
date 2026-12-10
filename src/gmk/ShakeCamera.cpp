@@ -25,11 +25,11 @@ inline float SqrtF_unk(float x) {
     return (float)sqrt(x);
 }
 // inferred: random float in [0, 1] (name invented)
-inline float Rand01_unk() {
+static inline float Rand01_unk() {
     return (float)(rand() % 1001) / 1000.0f;
 }
 // inferred: random float between min and max (name invented)
-inline float RandRange_unk(float min, float max) {
+static inline float RandRange_unk(float min, float max) {
     return min + (max - min) * Rand01_unk();
 }
 

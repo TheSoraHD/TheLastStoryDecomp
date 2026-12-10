@@ -26,7 +26,7 @@ struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
 
 // inferred: random float in [0, 1] (name invented)
-inline float Rand01_unk() {
+static inline float Rand01_unk() {
     return (float)(rand() % 1001) / 1000.0f;
 }
 // inferred: normalizes unless the vector is (almost) zero; name invented

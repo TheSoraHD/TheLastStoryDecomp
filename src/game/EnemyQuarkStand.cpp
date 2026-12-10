@@ -721,7 +721,7 @@ static inline atn::ColliCapsuleShape_unk QuarkGetCapsule_unk(atn::ColliCapsule& 
     cap.mRadius = c.m54;
     return cap;
 }
-inline void QuarkSetCapsule_unk(atn::ColliCapsule& c, const atn::ColliCapsuleShape_unk& cap) {
+static inline void QuarkSetCapsule_unk(atn::ColliCapsule& c, const atn::ColliCapsuleShape_unk& cap) {
     c.m3C = cap.mStart;
     c.m48 = cap.mEnd;
     c.m54 = cap.mRadius;
@@ -1397,7 +1397,7 @@ inline bool QuarkFrameAtLeast_unk(atn::Model* model, float frame) {
 }
 
 // inferred: the motion of track 0 is within `frames` of its end (name invented)
-inline bool QuarkNearEnd_unk(atn::Model* model, float frames) {
+static inline bool QuarkNearEnd_unk(atn::Model* model, float frames) {
     float end = model->fn_80097D7C(0);
     bool ok = false;
     if (model->mTracks[0].m08 >= end - frames) {
@@ -1458,7 +1458,7 @@ void EnemyQuarkStand::fn_8034C060(int full) {
 }
 
 // inferred: random float in [min, min + range] and random wave delay in [20, 50] (names invented)
-inline float QuarkRand_unk(float min, float range) {
+static inline float QuarkRand_unk(float min, float range) {
     return range * ((float)rand() / 32767.0f) + min;
 }
 inline float QuarkRandDelay_unk() {
@@ -1848,7 +1848,7 @@ void EnemyQuarkStand::fn_8034F41C() {
 }
 
 // inferred: plays an effect on the model at the origin (the zero vector of lbl_807C7030; name invented)
-inline void QuarkPlayEffectAt_unk(atn::EfpFile* efp, atn::Model* model) {
+static inline void QuarkPlayEffectAt_unk(atn::EfpFile* efp, atn::Model* model) {
     EffectColor_unk color;
     color.r = 1.0f;
     color.g = 1.0f;

@@ -120,7 +120,7 @@ extern "C" atn::Font_unk* lbl_8087EEC8; // inferred: font
 extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, float f2, int a, int b); // inferred: width
 
 // inferred: draws a texture of texW x texH over the screen (4:3 or 16:9); name invented
-inline float Ratio_unk(int a, int b) {
+static inline float Ratio_unk(int a, int b) {
     return (float)a / (float)b;
 }
 inline void DrawScreen_unk(atn::Texture_unk* tex, unsigned int color, float texW, float texH) {

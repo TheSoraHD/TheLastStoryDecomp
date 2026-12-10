@@ -710,7 +710,7 @@ inline void SetModelMtx_unk(atn::Model* model, const atn::Matrix3x4& m) {
 }
 
 // inferred: m = m * rot_z * rot_y * rot_x (name invented)
-inline void RotateZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
+static inline void RotateZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
     if (0.0f != rot.z) {
         atn::Matrix3x4::RotateAxis_unk(m, 'z', rot.z);
     }

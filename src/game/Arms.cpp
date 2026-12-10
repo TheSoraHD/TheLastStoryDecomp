@@ -156,7 +156,7 @@ inline void SetRotYXZ_unk(atn::Matrix3x4* p, const atn::Vector3& rot) {
 }
 
 // inferred: mtx = mtx * rot_y * rot_x * rot_z (names invented)
-inline void RotateYXZ_unk(atn::Matrix3x4& mtx, const atn::Vector3& rot) {
+static inline void RotateYXZ_unk(atn::Matrix3x4& mtx, const atn::Vector3& rot) {
     atn::Matrix3x4 t;
     atn::Matrix3x4 m;
     atn::Matrix3x4* p = &m;

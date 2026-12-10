@@ -104,7 +104,7 @@ void HomeButtonMenu::vf10(atn::RenderManager* view) {
     HBMRsoDraw();
 }
 
-inline float Ratio_unk(int a, int b) {
+static inline float Ratio_unk(int a, int b) {
     return (float)a / (float)b;
 }
 

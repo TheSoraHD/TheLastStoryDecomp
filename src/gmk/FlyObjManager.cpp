@@ -61,10 +61,10 @@ static inline void __Vec3Set_unk(atn::Vector3& v, float x, float y, float z) {
     v.z = z;
 }
 // inferred: random value in [0, 1] and interpolation (names invented)
-inline float Rand_unk() {
+static inline float Rand_unk() {
     return rand() % 1001 / 1000.0f;
 }
-inline float RandRange_unk(float a, float b) {
+static inline float RandRange_unk(float a, float b) {
     return a + (b - a) * Rand_unk();
 }
 inline bool IsLoading_unk(atn::Model* model) {

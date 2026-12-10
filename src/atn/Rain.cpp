@@ -70,7 +70,7 @@ static inline float Lerp_unk(float a, float b, float t) {
 }
 
 // inferred: random value in [min, max] with a step of 1/1000 (inline, name invented)
-inline float RandRange_unk(float min, float max) {
+static inline float RandRange_unk(float min, float max) {
     return (max - min) * ((float)(rand() % 1001) / 1000.0f) + min;
 }
 
