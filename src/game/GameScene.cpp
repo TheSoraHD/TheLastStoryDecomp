@@ -591,6 +591,8 @@ struct NearPoint_unk {
     atn::Vector3 mPos;
 };
 
+// NONMATCHING: 99.56% - stack slots of the offset to the point and of the ray end (swapped) and f30/f31 of
+// the radius
 int GameScene::fn_803C1560(const atn::Vector3* pos, int mask, int group, int type, int check, float radius) {
     NearPoint_unk near[4];
     int worst = 0;
@@ -609,8 +611,7 @@ int GameScene::fn_803C1560(const atn::Vector3* pos, int mask, int group, int typ
             continue;
         }
         float dy = p.mPos.y - pos->y;
-        atn::Vector3 d(p.mPos.x - pos->x, dy, p.mPos.z - pos->z);
-        float dist = dy * dy + d.LengthSq_unk();
+        float dist = dy * dy + atn::Vector3(p.mPos.x - pos->x, dy, p.mPos.z - pos->z).LengthSq_unk();
         if (near[worst].mDist > dist) {
             near[worst].mDist = dist;
             near[worst].mDy = dy;
@@ -637,8 +638,8 @@ int GameScene::fn_803C1560(const atn::Vector3* pos, int mask, int group, int typ
     for (int i = 0; i < 4; i++) {
         if (near[i].mIndex != 0 && bestDist > near[i].mDist) {
             if (check != 0) {
-                atn::Vector3 from = *pos + up;
                 atn::Vector3 to = near[i].mPos + up;
+                atn::Vector3 from = *pos + up;
                 if (lbl_8087EE98->fn_8004ED34(0, &from, &to, mask | 0x80000000, 0, 0) != 0) {
                     continue;
                 }
