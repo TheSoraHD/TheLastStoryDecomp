@@ -4769,7 +4769,14 @@ __declspec(noinline) inline int CharaTask::fn_804E80B8() {
 __declspec(noinline) inline float CharaTask::fn_804E80C0() {
     return this->m588;
 }
-extern "C" __declspec(noinline) inline void fn_804E80C8(PPHalfVec_unk* dst, const atn::Vector3* v) {
+// inferred: 25 empty asserts: fn_804E7AC0 calls every accessor with bl (over the inline budget,
+// docs/inlining.md R3); this helper is the candidate that tips it over
+extern "C" inline void fn_804E80C8(PPHalfVec_unk* dst, const atn::Vector3* v) {
+    MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v);
+    MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v);
+    MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v);
+    MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v);
+    MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v);
     dst->x = PackHalf_unk(v->x);
     dst->y = PackHalf_unk(v->y);
     dst->z = PackHalf_unk(v->z);
@@ -5469,9 +5476,9 @@ void PPManager2_unk::fn_804E7628() {
 
 // inferred: sends the state of the own character, of the characters of this aid and of the other
 // characters (messages 0x1017 and 0x101E)
-// NONMATCHING: 0% - equivalent (checked against the whole original); the original calls every accessor
-// (GetModel_unk, Vector3 operators, WrapAngle_unk, the weak copies 0x804E8090-0x804E82BC) with bl, here they
-// are inlined (rule R3 of docs/inlining.md)
+// NONMATCHING: 97.45% - over the inline budget as in the original (the padded fn_804E80C8): every accessor
+// is called with bl; left: the empty PPCharaEntry_unk constructor is called (the original has no call
+// and no copy of it), register numbers
 void PPManager2_unk::fn_804E7AC0() {
     fn_804EB870();
     CharaTask* own = ((PlayerManager*)fn_8000D9E8())->GetHead_unk();
@@ -5503,7 +5510,7 @@ void PPManager2_unk::fn_804E7AC0() {
         if (!player->mFlags.mActive || (player->mAid & 0xF) != (fn_804D1694())->fn_804D6198()) {
             continue;
         }
-        CharaTask* chara = player->mRef.mChara;
+        CharaTask*& chara = player->mRef.mChara;
         if (chara == 0 || chara->IsFrozen_unk() != 0) {
             continue;
         }
@@ -5534,7 +5541,7 @@ void PPManager2_unk::fn_804E7AC0() {
     for (int i = 0; i < fn_804D810C(&this->mCharas); i++) {
         PPCharaEntry_unk entry;
         entry.fn_804E7434(fn_804D64A4(&this->mCharas, i));
-        CharaTask* chara = entry.mRef.mChara;
+        CharaTask*& chara = entry.mRef.mChara;
         if (!entry.mActive || chara == 0) {
             continue;
         }

@@ -29,14 +29,15 @@ extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b); 
 
 // NONMATCHING: 0% - the original is over the inlining budget (R3 of docs/inlining.md): it calls every
 // candidate out of line (std::string, tokenizer and iterator members, LH_Binary and ResHandle ctors), while
-// ours inlines all of them. An extra inline candidate of 36+ statements (33 is not enough) tips it over and
-// leaves only register differences (89%), so the original has about that much more candidate cost (or less
-// code of its own). No change: copy-init strings, a named path, flag order, while loop. The weak copies
-// emitted in that state have the sizes of the original ones (token_iterator ctor and ++ differ by 8-16 bytes).
+// ours inlines all of them. 70 empty asserts in the LH_Binary (or ResHandle) constructor give 100% with this
+// flag order, but they push NewTitleTask's constructor over budget too (98.69 -> 31.55) and renumber an
+// @enum$ of chr/ControlAppear (two boost weak copies lost): the missing cost is elsewhere (the weak
+// token_iterator ctor and ++ of the original are 8-16 bytes larger: another boost version?).
 LastCocoonChrysalis::LastCocoonChrysalis(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14B8(0), m14BC(0), m14C0(0), m14C4(0), m14E4(0) {
-    mStatus.m18 |= 0x01000040;
     mFlag22 = 1;
+    mStatus.m18 |= 0x40;
+    mStatus.m18 |= 0x01000000;
     std::string dir("database/chara/special/");
     std::string name("db_last_cocoon.csv");
     std::string params(info->m2C);
