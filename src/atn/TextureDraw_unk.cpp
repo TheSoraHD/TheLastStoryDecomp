@@ -144,6 +144,7 @@ inline void ClearTrans_unk(atn::Matrix3x4& m) {
 // from a temporary, -dir is built in the statement of the third row, the projection parameters go
 // through getters (arguments loaded right to left) and fn_800D5D00/fn_800D5E18 are not inlined.
 extern "C" void fn_800D5F68(Mtx out, int mode, int camera, int unused, const atn::Sphere* bounds) {
+    atn::Scene* scene;
     atn::Matrix3x4& m = *(atn::Matrix3x4*)out;
     Camera_unk* cam = &atn::RenderManager::instance_->mCamera;
     Camera_unk* c;
@@ -241,7 +242,7 @@ extern "C" void fn_800D5F68(Mtx out, int mode, int camera, int unused, const atn
                 c->mRight = bounds->mCenter.x - 2.0f * bounds->mRadius;
                 c->fn_8004B378();
             } else {
-                atn::Scene* scene = atn::RenderManager::instance_->mScene;
+                scene = atn::RenderManager::instance_->mScene;
                 if (camera < scene->fn_800C2418()) {
                     c = scene->fn_800C2520(camera);
                 }
