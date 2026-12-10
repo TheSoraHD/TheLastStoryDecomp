@@ -2120,13 +2120,14 @@ void Model::fn_80093F58(const void* p) {
 // inferred: replaces the node edits and rebuilds the node -> edit table
 // NONMATCHING: 98.1% - registers of the -1 fill loop and of the copy in the inlined Assign_unk
 void Model::fn_80094420(const SimpleVector<NodeEdit_unk>& edits) {
+    Res_unk* res;
     mD8.clear();
     for (int i = 0; i < GetRes_unk()->m44; i++) {
         mE4.mData[i] = -1;
     }
     mD8 = edits;
     for (unsigned int i = 0; i < mD8.mSize; i++) {
-        Res_unk* res = GetRes_unk();
+        res = GetRes_unk();
         for (int j = 0; j < res->m44; j++) {
             if (res->m48[j]->m14 == mD8.mData[i].m00) {
                 mE4.mData[j] = i;
