@@ -359,9 +359,10 @@ extern "C" bool fn_8021BFA0(wchar_t* buf, int cond, int value) {
 }
 
 // inferred: loads /boot/sp_text_xx.u16 (texts of whole effects)
-// NONMATCHING: 99.62% - register numbering (data/position r30/r31 and the length counter); the unsigned
-// subscript of sTexts fixed the row offset. Tried: declaration orders of length/size, a length local
+// inferred: the unsigned subscript of sTexts gives the row offset; the text pointer declared first gives the
+// register numbering (declsweep, espejo-20261210)
 extern "C" void fn_8021C3F4() {
+    const wchar_t* text; // inferred: declared at the top (register numbering of the original)
     atn::CsvU csv;
     int pos;
     unsigned long size;
@@ -391,7 +392,7 @@ extern "C" void fn_8021C3F4() {
         int type = fn_800DC1DC(csv.fn_8005B9CC());
         int cond = fn_800DC1DC(csv.fn_8005B9CC());
         int condValue = fn_800DC1DC(csv.fn_8005B9CC());
-        const wchar_t* text = csv.fn_8005B9CC();
+        text = csv.fn_8005B9CC();
         fn_800DD3FC(sTextTexts + pos, L"%s\0", text);
         sTexts[(unsigned int)i].mType = type;
         sTexts[(unsigned int)i].mCond = cond;
