@@ -69,7 +69,7 @@ extern "C" double atan(double x);
 extern "C" double atan2(double y, double x);
 
 // inferred: rotation matrix z, then y, then x (weak copy; as in game/GameCamera_unk.cpp)
-extern "C" inline atn::Matrix3x4 fn_800109E0(const atn::Vector3& rot) {
+static inline atn::Matrix3x4 fn_800109E0(const atn::Vector3& rot) {
     atn::Matrix3x4 m;
     m.SetIdentity();
     if (0.0f != rot.z) {

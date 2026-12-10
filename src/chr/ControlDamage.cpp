@@ -30,7 +30,7 @@ extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
 // inferred: collision world (out-of-line copy 0x801404F8 in game/CharaTask.cpp)
-inline ColliManager_unk* fn_801404F8() {
+static inline ColliManager_unk* fn_801404F8() {
     return lbl_8087EE98;
 }
 extern "C" std::string fn_8006B174(const std::string& path); // inferred: file name of a path

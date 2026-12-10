@@ -67,7 +67,7 @@ extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // i
 // inferred: bit 2 of the status flags (weak copy 0x8029597C); name invented
 
 // inferred: length in the xz plane (weak copy 0x801C3910, as in chr/ControlMoveCursor.cpp)
-extern "C" inline float fn_801C3910(const atn::Vector3& v) {
+static inline float fn_801C3910(const atn::Vector3& v) {
     return sqrt(v.x * v.x + v.z * v.z);
 }
 
@@ -1592,7 +1592,7 @@ void Em203GreaterDaemonRed::fn_8029B59C() {
 
 // inferred: rotation matrix from euler angles, z then y then x (weak copy 0x800109E0 of
 // Event/Puppeteer_CharaTask.cpp)
-extern "C" inline atn::Matrix3x4 fn_800109E0(const atn::Vector3& rot) {
+static inline atn::Matrix3x4 fn_800109E0(const atn::Vector3& rot) {
     atn::Matrix3x4 m;
     m.SetIdentity();
     if (0.0f != rot.z) {

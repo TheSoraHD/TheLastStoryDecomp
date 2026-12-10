@@ -28,7 +28,7 @@ inline float D2A_DegToRad_unk(float deg) {
     return lbl_80882CB4 * deg;
 }
 
-inline unsigned int fn_ToU8(const float& f) {
+static inline unsigned int fn_ToU8(const float& f) {
     return (f >= 1.0f) ? 255 : (f <= 0.0f) ? 0 : (unsigned int)(f * 255.0f + 0.5f);
 }
 

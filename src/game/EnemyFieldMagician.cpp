@@ -22,7 +22,7 @@ class EffectManager;
 #include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
 // inferred: weak getter of the effect manager (lwz r3, lbl_8087F3C0; blr)
-extern "C" inline atn::EffectManager* fn_800F7FA0() {
+static inline atn::EffectManager* fn_800F7FA0() {
     return lbl_8087F3C0;
 }
 extern "C" void fn_80232B7C(const void* owner, int group);
@@ -30,7 +30,7 @@ extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2
 // inferred: result of a segment test (hit position at +4)
 #include "atn/ColliManager_unk.h"
 // inferred: weak getter of the collision world
-extern "C" inline ColliManager_unk* fn_801404F8() {
+static inline ColliManager_unk* fn_801404F8() {
     return lbl_8087EE98;
 }
 

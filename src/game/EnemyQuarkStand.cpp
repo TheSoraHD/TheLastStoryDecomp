@@ -1926,7 +1926,7 @@ void EnemyQuarkStand::fn_8034F788() {
 }
 
 // inferred: length in the xz plane (weak copy 0x801C3910, as in game/EnemyQuarkSecond.cpp)
-extern "C" inline float fn_801C3910(const atn::Vector3& v) {
+static inline float fn_801C3910(const atn::Vector3& v) {
     return sqrt(v.x * v.x + v.z * v.z);
 }
 // inferred: GameScene::FindPlace_unk on the field table with the array read inside the loop (as in

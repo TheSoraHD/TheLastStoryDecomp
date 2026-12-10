@@ -61,13 +61,13 @@ class EffectManager;
 }
 extern "C" atn::EffectManager* lbl_8087F3C0;
 // inferred: weak copy 0x800F7FA0 of another file (as in game/Em203GreaterDaemon.cpp)
-extern "C" inline atn::EffectManager* fn_800F7FA0() {
+static inline atn::EffectManager* fn_800F7FA0() {
     return lbl_8087F3C0;
 }
 extern "C" void fn_80232B7C(const void* owner, int group);
 extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: render settings
 // inferred: weak copy 0x802F0990 of another file (as in game/NewCampTask.cpp)
-extern "C" inline atn::RenderConfig* fn_802F0990() {
+static inline atn::RenderConfig* fn_802F0990() {
     return lbl_8087EFA8;
 }
 

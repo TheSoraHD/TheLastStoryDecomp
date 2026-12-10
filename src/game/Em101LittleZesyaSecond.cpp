@@ -26,7 +26,7 @@ extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
 extern "C" GameTask* lbl_8087F430;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 // inferred: weak copy 0x8013A194 (fn_8013A194__Fv)
-inline BattleTask* fn_8013A194() {
+static inline BattleTask* fn_8013A194() {
     return lbl_8087F048;
 }
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0
@@ -38,7 +38,7 @@ extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of
 #include "math/Color4f_unk.h"
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 // inferred: weak copy 0x8000D9E8 (as in gmk/Cannonball.cpp)
-extern "C" inline CharaManager<PlayerTask>* fn_8000D9E8() {
+static inline CharaManager<PlayerTask>* fn_8000D9E8() {
     return lbl_8087F8A0;
 }
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);

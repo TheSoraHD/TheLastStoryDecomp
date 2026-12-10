@@ -18,7 +18,7 @@
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
 // inferred: weak getter of lbl_8087F0A8
-extern "C" inline GameConfig_unk* fn_800F52F8() {
+static inline GameConfig_unk* fn_800F52F8() {
     return lbl_8087F0A8;
 }
 // inferred: graphics device (lbl_8087EEE0, atn/GraphicsDevice.cpp)

@@ -24,7 +24,7 @@ extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
 extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet/skill data by id
 extern "C" GameTask* lbl_8087F430;
 // inferred: weak getter of the field (lwz r3, lbl_8087F430; blr; as in gmk/Cannonball.cpp)
-extern "C" inline GameTask* fn_80121F00() {
+static inline GameTask* fn_80121F00() {
     return lbl_8087F430;
 }
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager

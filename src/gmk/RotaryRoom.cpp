@@ -25,7 +25,7 @@ extern "C" atn::Vector3 lbl_807C7030;              // inferred: zero vector
 
 // inferred: rotation matrix from euler angles, z then y then x (weak copy 0x800109E0 of
 // Event/Puppeteer_CharaTask.cpp; inlined here)
-extern "C" inline atn::Matrix3x4 fn_800109E0(const atn::Vector3& rot) {
+static inline atn::Matrix3x4 fn_800109E0(const atn::Vector3& rot) {
     atn::Matrix3x4 m;
     m.SetIdentity();
     if (0.0f != rot.z) {

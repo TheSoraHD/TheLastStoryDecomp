@@ -174,7 +174,7 @@ extern "C" int fn_804CF634(CharaTask* chara) {
 #include "game/BattleTask.h"
 extern "C" BattleTask* lbl_8087F048; // inferred: battle manager (as game/BattleCharaTask.cpp)
 // inferred: battle manager (weak copy 0x8013A194 of another file)
-inline BattleTask* fn_8013A194() {
+static inline BattleTask* fn_8013A194() {
     return lbl_8087F048;
 }
 // inferred: the targets of the slot and of the list entry of `chara` (defined after MP::Manager2, inlined)

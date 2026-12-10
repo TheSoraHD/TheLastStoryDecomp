@@ -75,7 +75,7 @@ static inline gs::WarpPoint* FindRoutePlace2_unk(GameScene* table, int id) {
     return 0;
 }
 // inferred: as FindRoutePlace2_unk on the field table (name invented)
-inline gs::WarpPoint* FindRoutePlace3_unk(int id) {
+static inline gs::WarpPoint* FindRoutePlace3_unk(int id) {
     GameScene* table = lbl_8087F430->m10D8;
     for (unsigned int i = 0; i < table->m78.size(); i++) {
         gs::WarpPoint* places = table->m78.mData;
