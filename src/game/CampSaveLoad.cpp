@@ -260,10 +260,10 @@ inline void SetPaneText_unk(atn::D2A_Task* anime, const char* name, const wchar_
 extern "C" void fn_800D2338(atn::Task* task); // inferred: removes the task
 
 // inferred: sets a text or a value of the pane `name` of a layout (names invented)
-inline void SetLayoutText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
+static inline void SetLayoutText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
     layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
-inline void SetLayoutValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
+static inline void SetLayoutValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
     layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
 

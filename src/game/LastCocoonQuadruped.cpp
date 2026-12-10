@@ -453,7 +453,7 @@ atn::Vector3 LastCocoonQuadruped::vf64(int center) {
 }
 
 // inferred: sets the segment and the radius of a capsule (name invented)
-inline void SetCapsule_unk(atn::ColliCapsule& c, const atn::Vector3& a, const atn::Vector3& b, float r) {
+static inline void SetCapsule_unk(atn::ColliCapsule& c, const atn::Vector3& a, const atn::Vector3& b, float r) {
     c.m3C = a;
     c.m48 = b;
     c.m54 = r;

@@ -445,7 +445,7 @@ float MenuCommonTask::fn_804A4280() {
     return m1C8->mFrame / 10.0f;
 }
 
-inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
+static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
     layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
 

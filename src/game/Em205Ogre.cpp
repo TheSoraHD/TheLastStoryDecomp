@@ -45,7 +45,7 @@ static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
 }
 
 // inferred: names invented
-inline void SafeNormalize_unk(atn::Vector3* v) {
+static inline void SafeNormalize_unk(atn::Vector3* v) {
     if ((float)__fabs(PSVECSquareMag(v)) < 1.1920929e-7f) {
         return;
     }
@@ -550,7 +550,7 @@ void Em205Ogre::vf108() {
 
 // inferred: sets the two points and the radius of the collision capsule (name invented; as an inline
 // the r3/r4 of the two copies match)
-inline void SetCapsule_unk(atn::ColliCapsule& c, const atn::Vector3& a, const atn::Vector3& b, float r) {
+static inline void SetCapsule_unk(atn::ColliCapsule& c, const atn::Vector3& a, const atn::Vector3& b, float r) {
     c.m3C = a;
     c.m48 = b;
     c.m54 = r;

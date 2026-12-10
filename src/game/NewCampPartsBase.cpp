@@ -71,7 +71,7 @@ inline atn::Matrix3x4 NodeWorld_unk(NewCampPartsEntry_unk* entry, const char* no
 inline atn::Vector3 Recip_unk(const atn::Vector3& v) {
     return atn::Vector3(1.0f / v.x, 1.0f / v.y, 1.0f / v.z);
 }
-inline atn::Matrix3x4 ScaleMtx_unk(const atn::Vector3& v) {
+static inline atn::Matrix3x4 ScaleMtx_unk(const atn::Vector3& v) {
     atn::Matrix3x4 m;
     PSMTXScale(m.m, v.x, v.y, v.z);
     return m;

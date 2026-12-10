@@ -686,7 +686,7 @@ void Em401_01_WhiteLeoPard::vf24() {
 }
 
 // inferred: rotation of a node pose (name invented; read through an inline, found with the Val_unk probe)
-inline atn::Quaternion_unk RotOf_unk(const atn::MotionBuffer& node) {
+static inline atn::Quaternion_unk RotOf_unk(const atn::MotionBuffer& node) {
     return node.m10;
 }
 

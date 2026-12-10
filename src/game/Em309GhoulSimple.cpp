@@ -247,7 +247,7 @@ int Em309GhoulSimple::vf10C(HitMsg_unk* msg) {
 }
 
 // inferred: names invented (as in game/Em205Ogre.cpp)
-inline void SafeNormalize_unk(atn::Vector3* v) {
+static inline void SafeNormalize_unk(atn::Vector3* v) {
     if ((float)__fabs(PSVECSquareMag(v)) < 1.1920929e-7f) {
         return;
     }

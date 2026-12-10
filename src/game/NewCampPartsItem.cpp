@@ -63,7 +63,7 @@ static inline atn::D2A_Task* GetD2A_unk(atn::D3Anime* anime) {
 static inline NewCampPartsPoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* name) {
     return layout->fn_801F4E8C(fn_800DC6B4(name));
 }
-inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
+static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
     layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
 // inferred: sets the text of a pane of a task (the layout is taken inside)
@@ -71,7 +71,7 @@ inline void SetTaskText_unk(atn::D2A_Task* task, const char* name, const wchar_t
     atn::D2A_Layout_unk* layout = &task->mData.m10;
     layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
-inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
+static inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
     layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
 

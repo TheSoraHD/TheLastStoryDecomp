@@ -166,7 +166,7 @@ static inline void RotateYXZ_unk(atn::Matrix3x4& mtx, const atn::Vector3& rot) {
 }
 
 // inferred: mtx = mtx * scale(s) (name invented)
-inline void Scale_unk(atn::Matrix3x4& mtx, const atn::Vector3& s) {
+static inline void Scale_unk(atn::Matrix3x4& mtx, const atn::Vector3& s) {
     atn::Matrix3x4 t;
     atn::Matrix3x4 m;
     PSMTXScale(m.m, s.x, s.y, s.z);
@@ -188,7 +188,7 @@ static inline float ColumnLength_unk(const atn::Matrix3x4& m, int i) {
 
 // inferred: sets the world matrix of a model and its largest scale axis (name invented; as in
 // game/Gun.cpp)
-inline void SetMtx_unk(atn::Model* model, const atn::Matrix3x4& mtx) {
+static inline void SetMtx_unk(atn::Model* model, const atn::Matrix3x4& mtx) {
     __MtxCopy(model->mMtx.m, mtx.m);
     float sz = ColumnLength_unk(mtx, 2);
     float sy = ColumnLength_unk(mtx, 1);

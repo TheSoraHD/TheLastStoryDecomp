@@ -33,7 +33,7 @@ static inline float MaxScale_unk(const atn::Matrix3x4& mtx) {
 }
 
 // inferred: sets the world matrix of a model and its largest scale axis (name invented)
-inline void SetMtx_unk(atn::Model* model, const atn::Matrix3x4& mtx) {
+static inline void SetMtx_unk(atn::Model* model, const atn::Matrix3x4& mtx) {
     __MtxCopy(model->mMtx.m, mtx.m);
     float sz = ColumnLength_unk(mtx, 2);
     float sy = ColumnLength_unk(mtx, 1);

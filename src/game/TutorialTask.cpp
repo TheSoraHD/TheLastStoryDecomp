@@ -84,7 +84,7 @@ inline void SetTaskText_unk(atn::D2A_Task* task, const char* name, const wchar_t
     layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
 // inferred: sets the text of a pane of a layout (name invented)
-inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
+static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
     layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
 

@@ -30,7 +30,7 @@ static inline float Rand01_unk() {
     return (float)(rand() % 1001) / 1000.0f;
 }
 // inferred: normalizes unless the vector is (almost) zero; name invented
-inline void SafeNormalize_unk(atn::Vector3* v) {
+static inline void SafeNormalize_unk(atn::Vector3* v) {
     if ((float)__fabs(PSVECSquareMag(v)) < 1.1920929e-7f) {
         return;
     }
@@ -38,7 +38,7 @@ inline void SafeNormalize_unk(atn::Vector3* v) {
 }
 
 // inferred: vector rotated by a matrix (by value; name invented)
-inline atn::Vector3 RotY_unk(Mtx m, const atn::Vector3& v) {
+static inline atn::Vector3 RotY_unk(Mtx m, const atn::Vector3& v) {
     atn::Vector3 r(v);
     PSMTXMultVec(m, &r, &r);
     return r;

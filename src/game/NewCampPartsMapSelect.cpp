@@ -32,7 +32,7 @@ extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 static inline atn::D2A_Task* GetD2A_unk(atn::D3Anime* anime) {
     return (atn::D2A_Task*)anime->GetTask();
 }
-inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
+static inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
     layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
 // inferred: debug menu (atn/MindowsCommon.h; arguments in the order of game/NewCampPartsBase.cpp)
@@ -76,7 +76,7 @@ extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button
 extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 extern "C" void PSMTXConcat(const Mtx a, const Mtx b, Mtx ab);
 // inferred: mtx = mtx * scale(s) (same helper as game/Arms.cpp; name invented)
-inline void Scale_unk(atn::Matrix3x4& mtx, const atn::Vector3& s) {
+static inline void Scale_unk(atn::Matrix3x4& mtx, const atn::Vector3& s) {
     atn::Matrix3x4 t;
     atn::Matrix3x4 m;
     PSMTXScale(m.m, s.x, s.y, s.z);

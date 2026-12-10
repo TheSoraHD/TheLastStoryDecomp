@@ -718,7 +718,7 @@ extern "C" void C_QUATRotAxisRad(atn::Quaternion_unk* q, const atn::Vector3* axi
 extern "C" int strcmp(const char* a, const char* b);
 
 // inferred: rotation of a node pose (name invented; read through an inline, found with the Val_unk probe)
-inline atn::Quaternion_unk RotOf_unk(const atn::MotionBuffer& node) {
+static inline atn::Quaternion_unk RotOf_unk(const atn::MotionBuffer& node) {
     return node.m10;
 }
 

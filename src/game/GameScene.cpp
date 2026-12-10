@@ -700,7 +700,7 @@ inline float GetColumnLength_unk(const atn::Matrix3x4& m, int i) {
 }
 
 // inferred: sets the matrix of a model and its largest scale axis (name invented)
-inline void SetModelMtx_unk(atn::Model* model, const atn::Matrix3x4& m) {
+static inline void SetModelMtx_unk(atn::Model* model, const atn::Matrix3x4& m) {
     __MtxCopy(model->mMtx.m, m.m);
     float sz = GetColumnLength_unk(m, 2);
     float sy = GetColumnLength_unk(m, 1);

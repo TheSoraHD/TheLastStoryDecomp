@@ -231,7 +231,7 @@ extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 // inferred: scale matrix and matrix product by value (names invented, as in gmk/Leaf.cpp)
-inline atn::Matrix3x4 ScaleMtx_unk(const atn::Vector3& s) {
+static inline atn::Matrix3x4 ScaleMtx_unk(const atn::Vector3& s) {
     atn::Matrix3x4 r;
     PSMTXScale(r.m, s.x, s.y, s.z);
     return r;

@@ -45,7 +45,7 @@ inline int GameCamera::GetMode_unk() const {
 extern "C" GameUI* lbl_8087F490;
 
 // inferred: normalizes unless the vector is (almost) zero (as in gmk::WaterLevel); name invented
-inline void SafeNormalize_unk(atn::Vector3* v) {
+static inline void SafeNormalize_unk(atn::Vector3* v) {
     if ((float)__fabs(PSVECSquareMag(v)) < 1.1920929e-7f) {
         return;
     }
