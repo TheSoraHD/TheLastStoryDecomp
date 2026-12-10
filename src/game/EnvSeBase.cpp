@@ -225,8 +225,20 @@ static inline float Clamp01_unk(float t) {
     return (t > 0.0f ? t : 0.0f) < 1.0f ? (t > 0.0f ? t : 0.0f) : 1.0f;
 }
 
-// NONMATCHING: 95.2% - stack layout of the vectors and one more saved register (the original keeps
-// the listener and the best position below the segment ends).
+// NONMATCHING: 99.38% - stack slots: the original keeps the listener and the best position below the segment
+// ends
+// inferred: nearest point of the segment pa-pb to pt (name invented)
+static inline atn::Vector3 SegNearest_unk(const atn::Vector3& pa, const atn::Vector3& pb, const atn::Vector3& pt) {
+    atn::Vector3 d = pb - pa;
+    float len = PSVECSquareMag(&d);
+    if (atn::Abs_unk(len) < 1.1920929e-07f) {
+        return pa;
+    }
+    atn::Vector3 e = pa - pt;
+    float t = Clamp01_unk(-PSVECDotProduct(&d, &e) / len);
+    return pa + d * t;
+}
+
 void EnvSeLine::vf10() {
     if (lbl_8087EFE8 == 0) {
         return;
@@ -242,16 +254,7 @@ void EnvSeLine::vf10() {
         if (a != 0 && b != 0) {
             atn::Vector3 pa = a->mData->mPos;
             atn::Vector3 pb = b->mData->mPos;
-            atn::Vector3 d = pb - pa;
-            float len = PSVECSquareMag(&d);
-            atn::Vector3 p;
-            if (atn::Abs_unk(len) < 1.1920929e-07f) {
-                p = pa;
-            } else {
-                atn::Vector3 e = pa - listener;
-                float t = Clamp01_unk(-PSVECDotProduct(&d, &e) / len);
-                p = pa + d * t;
-            }
+            atn::Vector3 p = SegNearest_unk(pa, pb, listener);
             atn::Vector3 q = p - listener;
             float dist = PSVECSquareMag(&q);
             if (best > dist) {
