@@ -96,6 +96,7 @@ public:
     bool empty() const { return size() == 0; }
     ~basic_string() {
         ((void)0);
+        ((void)0);
         if (is_long()) {
             ::operator delete(mLong.mData);
         }
