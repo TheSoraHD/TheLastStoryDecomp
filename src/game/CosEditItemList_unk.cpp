@@ -159,8 +159,9 @@ extern "C" int fn_80219558(int id);            // inferred: party member of a ch
 
 // inferred: state 2, the list of the equipments of the slot m1E4: A equips the item (taking it
 // from the member who has it), B goes back, the two shoulder buttons sort the list
-// NONMATCHING: 96.9% - registers and scheduling
+// NONMATCHING: 97.9% - registers and scheduling (`own` declared at the top, from declsweep)
 void CosEditProtector::fn_801D8560() {
+    Inventory::Equip_unk* own;
     if (mB34[m1E4].size() != 0 && m80 < (int)mB34[m1E4].size()) {
         CosEditItem_unk* e = &mB34[m1E4][m80];
         if (e != 0) {
@@ -204,7 +205,7 @@ void CosEditProtector::fn_801D8560() {
                     return;
                 }
                 int other = fn_80219558(e->mOwner);
-                Inventory::Equip_unk* own = &Inventory::instance_->mEquip[member];
+                own = &Inventory::instance_->mEquip[member];
                 CharaTask* otherChara = (CharaTask*)((NewCampTask*)m48)->fn_80530384(other).m04;
                 CosEditItem_unk back;
                 back.Clear_unk();

@@ -2163,6 +2163,7 @@ static inline float DotV_unk(const atn::Vector3& a, const atn::Vector3& b) {
 // NONMATCHING: 99.78% - registers of the height h (f6/f8) and of `blocked`/`world` (r25/r21); the stack slots
 // match with the distance, up and the normal as temporaries
 int GameScene::fn_803CB044(GameSceneRoute_unk* out, CharaTask* chara, int check, int point) {
+    ColliManager_unk* world;
     atn::Vector3 fwd(0.0f, 0.0f, 1.0f);
     atn::ColliResult_unk unused;
     Mtx m;
@@ -2217,7 +2218,7 @@ int GameScene::fn_803CB044(GameSceneRoute_unk* out, CharaTask* chara, int check,
             int blocked = 0;
             if (point < 0) {
                 atn::ColliResult_unk result;
-                ColliManager_unk* world = lbl_8087EE98;
+                world = lbl_8087EE98;
                 if (world->fn_8004ED34(&result, &sphere.mCenter, &closest, chara->fn_80179D44() | 0x80000000, 0, 0) != 0) {
                     blocked = 1;
                 }

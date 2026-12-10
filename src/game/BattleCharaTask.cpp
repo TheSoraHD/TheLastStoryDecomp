@@ -2953,6 +2953,8 @@ __declspec(noinline) int BattleCharaTask::fn_800EE640(CharaTask* chara) {
 // inferred: sends the character to the healing magic `effect` (or to the nearest one, or to a player who can
 // heal): state 1 of m1470.m00 with a point 0.7 of the way there put on the ground; returns 1 when it has to move
 int BattleCharaTask::fn_800EE794(SkillEffect* effect) {
+    HitInfo_unk* hit;
+    PlayerTask* p;
     if (!CanAct_unk()) {
         return 0;
     }
@@ -2963,7 +2965,7 @@ int BattleCharaTask::fn_800EE794(SkillEffect* effect) {
         for (int i = 0; i < 32; i++) {
             SkillEffect* bullet = ((SkillEffectManager*)lbl_8087F9E8)->GetBullet_unk(i);
             if (fn_800EE640(bullet->m08)) {
-                HitInfo_unk* hit = bullet->m04;
+                hit = bullet->m04;
                 if (hit != 0 && hit->fn_8021A984() && (hit->mAC & 0x1000000) != 0x1000000) {
                     atn::Vector3 d = bullet->m10 - mPos;
                     float dist = PSVECSquareMag(&d);
@@ -3009,7 +3011,7 @@ int BattleCharaTask::fn_800EE794(SkillEffect* effect) {
             if (healer == 0) {
                 int ids[4] = {5, 1, 4, 6};
                 for (unsigned int i = 0; i < 4; i++) {
-                    PlayerTask* p = lbl_8087F8A0->FindByName_unk(ids[i]);
+                    p = lbl_8087F8A0->FindByName_unk(ids[i]);
                     if (fn_800EE640(p)) {
                         healer = p;
                         break;
