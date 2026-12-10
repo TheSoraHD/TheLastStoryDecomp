@@ -1473,7 +1473,15 @@ void GameEventScript::fn_80399148() {
 
 // inferred: frames the camera rests on a camera event (kind 7) before it starts, by the field flag 0x121
 // (.rodata 0x8074EEE0; name invented)
+static const char* const sFlagScopes_unk[] = {"L", "G"};
+static const char* const sValueTypes_unk[] = {"", "L", "G", "Rand"};
+static const char* const sFlagOps_unk[] = {"=", "+=", "-=", "*=", "/=", "==", "!=", "<", "<=", ">", ">="};
 static const int sLookDelays_unk[] = {90, 30};
+// inferred: UI sound names (.rodata of this unit)
+extern "C" const char* const lbl_8074EF78[9] = {
+    "SE_UICOM_001", "SE_UICOM_004", "SE_UICOM_005", "SE_UICOM_006", "SE_UICOM_008",
+    "SE_UICOM_011", "SE_UI001_019", "SE_UI001_020", "SE_UICOM_045",
+};
 
 static inline bool CanLook_unk();
 extern "C" int fn_80051B70(const atn::ColliCapsuleShape_unk* capsule, const atn::ColliSphereShape_unk* sphere);
@@ -2229,7 +2237,7 @@ void GameEventScript::fn_8039B7B0() {
 }
 
 extern "C" const char* const lbl_8074EB1C[]; // inferred: names of the script commands
-extern "C" const char* const lbl_8074EFC8[]; // inferred: names of the kinds of event
+extern "C" const char* const lbl_8074EFC8[6] = {"NONE", "NPC", "ENEMY", "FRIEND", "EVENTSPHERE", "EVENTBOX"}; // inferred: names of the kinds of event
 
 // NONMATCHING: 99.97% - offsets in @stringBase0 (the strings of the unwritten functions before it are missing)
 // inferred: debug display of the running event (kind, id, page and command)
@@ -2283,9 +2291,6 @@ __declspec(noinline) void GameEventScript::fn_8039BDB4(int index, const void* da
 
 // inferred: names of the kinds of flag, of the kinds of value and of the operators in the log lines
 // (.rodata 0x8074ECD8, 0x8074ECE8, 0x8074ECF8; names invented)
-static const char* const sFlagScopes_unk[] = {"L", "G"};
-static const char* const sValueTypes_unk[] = {"", "L", "G", "Rand"};
-static const char* const sFlagOps_unk[] = {"=", "+=", "-=", "*=", "/=", "==", "!=", "<", "<=", ">", ">="};
 
 // inferred: sets the flag `flag` (kind 1: fn_80370320, else fn_80370AE4) without logging it as an outside
 // change; 0 without a field (name invented)
@@ -5815,7 +5820,7 @@ static inline void HoldLeaderFlag_unk(int hold) {
         }
     }
 }
-extern "C" const char* const lbl_8074F020[][2]; // inferred: sounds of the start of the swing
+extern "C" const char* const lbl_8074F020[5][2] = {{"SE_CGCS1_013_1", "SE_CGCS1_013_2"}, {"SE_CGGR1_012_1", "SE_CGGR1_012_2"}, {"SE_CGCS1_013_1", "SE_CGCS1_013_2"}, {"SE_CGCS1_013_1", "SE_CGCS1_013_2"}, {"SE_CGCS1_013_1", "SE_CGCS1_013_2"}}; // inferred: sounds of the start of the swing
 
 // NONMATCHING: 94.3% - the leader takes r31 instead of r27 (shifting this/result/cmd), the leader lookups
 // of flag 0x80 are not reloaded, float registers as fn_803A956C
@@ -5920,7 +5925,7 @@ void GameEventScript::fn_803A9558(ScriptResult_unk& result, const ScriptCmd_unk*
     fn_803A956C(result, cmd);
 }
 
-extern "C" const char* const lbl_8074F088[][2]; // inferred: sounds of the end of the shake
+extern "C" const char* const lbl_8074F088[5][2] = {{"SE_CGCS1_014_1", "SE_CGCS1_014_2"}, {"SE_CGGR1_013_1", "SE_CGGR1_013_2"}, {"SE_CGCS1_014_1", "SE_CGCS1_014_2"}, {"SE_CGCS1_014_1", "SE_CGCS1_014_2"}, {"SE_CGCS1_014_1", "SE_CGCS1_014_2"}}; // inferred: sounds of the end of the shake
 
 // NONMATCHING: 96.6% - float registers of the shake computation (f3/f4 swapped, zero in f7)
 // inferred: shakes the camera for mC0 frames (m0C: direction, m10 flags: 0x04 no shake, 0x10 no sound,
