@@ -1853,8 +1853,9 @@ void Em203GreaterDaemon::fn_80290674() {
 }
 
 // inferred: fires the homing lasers of the absorb at every free party member, from the neck
-// NONMATCHING: 91.3% - the lis 0x4330 of the conversion is hoisted to the entry in the original and the stack
-// order of rz/m/param differs; the model reference before the loop gives the hoisted addi of the original
+// NONMATCHING: 94.26% - the lis 0x4330 of the conversion is hoisted to the entry in the original and the stack
+// order of rz/m/param differs; the model reference before the loop gives the hoisted addi of the original;
+// the angle as a local, the target by CanAct_unk and no second zeroing of param as Em101LittleZesya (91.3 -> 94.3)
 void Em203GreaterDaemon::fn_80290AB4() {
     if (m14CC == 0) {
         return;
@@ -1870,14 +1871,13 @@ void Em203GreaterDaemon::fn_80290AB4() {
         m.m[2][3] = 0.0f;
         PSMTXMultVec(m.m, &offset, &offset);
         pos += offset;
+        float angle = 360.0f / lbl_8087F8A0->mCount * i;
         atn::Vector3 dir(10.0f, 0.0f, 2.0f);
         Mtx rz;
-        PSMTXRotRad(rz, 'z', 0.017453292f * (360.0f / (float)lbl_8087F8A0->mCount * (float)i));
+        PSMTXRotRad(rz, 'z', 0.017453292f * angle);
         PSMTXMultVec(rz, &dir, &dir);
         PSMTXMultVec(fn_800109E0(mRot).m, &dir, &dir);
         DaemonHoming_unk param;
-        param.mTarget = 0;
-        param.mAccel = 0.0f;
         PlayerTask* leader = lbl_8087F8A0->mHead;
         if (leader->mFlag28) {
             if (p != leader) {
@@ -1885,19 +1885,7 @@ void Em203GreaterDaemon::fn_80290AB4() {
             }
             param.mTarget = leader;
         } else {
-            bool ok = false;
-            bool alive = false;
-            if ((p->mFlags & 4) != 4 && (p->mFlags & 1) != 1) {
-                alive = true;
-            }
-            bool free = false;
-            if (alive && (p->mStatus.m0C & 0x20) != 0x20) {
-                free = true;
-            }
-            if (free && !p->IsGrappled_unk()) {
-                ok = true;
-            }
-            param.mTarget = ok ? (CharaTask*)p : (CharaTask*)leader;
+            param.mTarget = p->CanAct_unk() ? p : leader;
         }
         param.mDelay = 10.0f;
         param.mAccel = 0.3f;
