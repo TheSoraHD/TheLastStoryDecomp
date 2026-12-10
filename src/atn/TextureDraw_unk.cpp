@@ -10,7 +10,7 @@
 extern "C" double tan(double x);
 
 // inferred: matrix product by value (as in atn/LayerShadow.cpp)
-inline atn::Matrix3x4 MtxMul_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
+static inline atn::Matrix3x4 MtxMul_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
     atn::Matrix3x4 r;
     PSMTXConcat(a.m, b.m, r.m);
     return r;

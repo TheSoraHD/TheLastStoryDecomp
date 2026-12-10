@@ -47,7 +47,7 @@ int LogMessageTask::vf0C() {
 }
 
 // inferred: clamps (names invented)
-inline float Max_unk(float a, float b) {
+static inline float Max_unk(float a, float b) {
     return a > b ? a : b;
 }
 inline float Min_unk(float a, float b) {

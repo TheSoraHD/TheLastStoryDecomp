@@ -31,7 +31,7 @@ static inline float ColLen_unk(const atn::Matrix3x4& mtx, int i) {
     return PSVECMag(&v);
 }
 // inferred: largest scale of the axes of a matrix (name invented)
-inline float MaxScale_unk(const atn::Matrix3x4& mtx) {
+static inline float MaxScale_unk(const atn::Matrix3x4& mtx) {
     float sz = ColLen_unk(mtx, 2);
     float sy = ColLen_unk(mtx, 1);
     float sx = ColLen_unk(mtx, 0);

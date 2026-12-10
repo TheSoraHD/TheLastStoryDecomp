@@ -169,12 +169,12 @@ void D3AnimeInstance::UpdateMtx() {
 }
 
 // inferred: matrix helpers of the engine (names invented)
-inline Matrix3x4 MakeScale_unk(const Vector3& v) {
+static inline Matrix3x4 MakeScale_unk(const Vector3& v) {
     Matrix3x4 r;
     PSMTXScale(r.m, v.x, v.y, v.z);
     return r;
 }
-inline Matrix3x4 MakeTrans_unk(const Vector3& v) {
+static inline Matrix3x4 MakeTrans_unk(const Vector3& v) {
     Matrix3x4 r;
     PSMTXTrans(r.m, v.x, v.y, v.z);
     return r;
@@ -190,7 +190,7 @@ inline Vector3 operator*(const Matrix3x4& m, const Vector3& v) {
     return r;
 }
 // inferred: scale matrix from components (the vector temporary is built inside)
-inline Matrix3x4 MakeScale_unk(float x, float y, float z) {
+static inline Matrix3x4 MakeScale_unk(float x, float y, float z) {
     return MakeScale_unk(Vector3(x, y, z));
 }
 // inferred: m = m * trans(x, y, z); the translation is declared before the product (stack order)

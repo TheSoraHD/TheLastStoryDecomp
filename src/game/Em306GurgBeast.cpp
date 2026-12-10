@@ -877,7 +877,7 @@ void Em306GurgBeast::fn_802F09D4(const atn::Vector3* target, float rate) {
 }
 
 // inferred: names invented
-inline float Max_unk(float a, float b) {
+static inline float Max_unk(float a, float b) {
     return a > b ? a : b;
 }
 

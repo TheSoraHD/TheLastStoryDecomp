@@ -953,7 +953,7 @@ void Median3_unk(T* a, T* b, T* c, Compare& comp) {
 }
 
 template <class T, class Compare>
-inline T* MinElement_unk(T* first, T* last, Compare& comp) {
+static inline T* MinElement_unk(T* first, T* last, Compare& comp) {
     T* it;
     T* result = first;
     if (first != last) {
@@ -4172,7 +4172,7 @@ inline float MtxColumn_unk(const atn::Matrix3x4& m, int i) {
     atn::Vector3 v(m.m[0][i], m.m[1][i], m.m[2][i]);
     return PSVECMag(&v);
 }
-inline float Max3_unk(const atn::Vector3& v) {
+static inline float Max3_unk(const atn::Vector3& v) {
     float yz = v.y > v.z ? v.y : v.z;
     return v.x > yz ? v.x : (v.y > v.z ? v.y : v.z);
 }

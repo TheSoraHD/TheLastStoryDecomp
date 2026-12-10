@@ -462,7 +462,7 @@ static inline float ColLen_unk(const atn::Matrix3x4& mtx, int i) {
     atn::Vector3 v(mtx.m[0][i], mtx.m[1][i], mtx.m[2][i]);
     return PSVECMag(&v);
 }
-inline float MaxScale_unk(const atn::Matrix3x4& mtx) {
+static inline float MaxScale_unk(const atn::Matrix3x4& mtx) {
     float sz = ColLen_unk(mtx, 2);
     float sy = ColLen_unk(mtx, 1);
     float sx = ColLen_unk(mtx, 0);

@@ -69,7 +69,7 @@ static inline atn::Vector3 GetCol_unk(const atn::Matrix3x4& m, int i) {
     return atn::Vector3(m.m[0][i], m.m[1][i], m.m[2][i]);
 }
 // inferred: largest scale axis of a matrix (as in gmk/Bat.cpp)
-inline float MaxScale_unk(const atn::Matrix3x4& mtx) {
+static inline float MaxScale_unk(const atn::Matrix3x4& mtx) {
     atn::Vector3 s;
     atn::Vector3 az = GetCol_unk(mtx, 2);
     float sz = PSVECMag(&az);

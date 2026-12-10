@@ -270,7 +270,7 @@ extern "C" int fn_8021BE98(char* name, ArmsCond_unk* entry);  // inferred: name 
 extern "C" const wchar_t lbl_808813D0[2];
 #include "atn/TextTable_unk.h"
 // inferred: word `id` of the text table written with an if (a free inline; name invented)
-inline const wchar_t* MsgText_unk(TextTable_unk* t, int id) {
+static inline const wchar_t* MsgText_unk(TextTable_unk* t, int id) {
     const wchar_t* const* w = reinterpret_cast<const wchar_t* const*>(t->mStrings);
     if (w[id] != 0) {
         return w[id];

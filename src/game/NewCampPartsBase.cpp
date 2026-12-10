@@ -83,7 +83,7 @@ inline atn::Matrix3x4 InvScaleMtx_unk(const atn::Vector3& s) {
 inline atn::Matrix3x4 MulScaleMtx_unk(const atn::Vector3& a) {
     return ScaleMtx_unk(a);
 }
-inline atn::Matrix3x4 MulMtx_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
+static inline atn::Matrix3x4 MulMtx_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
     atn::Matrix3x4 m;
     PSMTXConcat(a.m, b.m, m.m);
     return m;

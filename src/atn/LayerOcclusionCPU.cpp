@@ -500,7 +500,7 @@ int lbl_8087D894 = 31;
 
 // inferred: std::max
 template <class T>
-inline const T& Max_unk(const T& a, const T& b) {
+static inline const T& Max_unk(const T& a, const T& b) {
     return a < b ? b : a;
 }
 

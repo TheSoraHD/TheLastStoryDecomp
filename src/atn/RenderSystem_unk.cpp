@@ -636,7 +636,7 @@ extern "C" void fn_800BEDA8(int shift, const DrawSortKey_unk* in, DrawSortKey_un
 #include "std/SortUtil_unk.h"
 
 template <class T, class Compare>
-inline T* MinElement_unk(T* first, T* last, Compare& comp) {
+static inline T* MinElement_unk(T* first, T* last, Compare& comp) {
     T* it;
     T* result = first;
     if (first != last) {
@@ -752,7 +752,7 @@ void Sort_unk(T* first, T* last, Compare comp) {
 
 // inferred: MSL __sort3 (median of three of std::sort)
 template <class T, class Compare>
-void Median3_unk(T* a, T* b, T* c, Compare& comp) {
+static void Median3_unk(T* a, T* b, T* c, Compare& comp) {
     bool ac = !comp(*c, *a);
     bool bc = !comp(*b, *c);
     if (ac && bc) {

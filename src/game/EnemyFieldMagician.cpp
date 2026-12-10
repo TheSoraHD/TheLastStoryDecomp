@@ -69,7 +69,7 @@ inline atn::Matrix3x4 TransMtx_unk(const atn::Vector3& v) {
     PSMTXTrans(m.m, v.x, v.y, v.z);
     return m;
 }
-inline atn::Matrix3x4 MulMtx_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
+static inline atn::Matrix3x4 MulMtx_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
     atn::Matrix3x4 m;
     PSMTXConcat(a.m, b.m, m.m);
     return m;

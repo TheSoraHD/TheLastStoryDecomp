@@ -175,7 +175,7 @@ inline void Scale_unk(atn::Matrix3x4& mtx, const atn::Vector3& s) {
 }
 
 // inferred: largest of three values (name invented)
-inline float Max3_unk(const atn::Vector3& v) {
+static inline float Max3_unk(const atn::Vector3& v) {
     float yz = v.y > v.z ? v.y : v.z;
     return v.x > yz ? v.x : (v.y > v.z ? v.y : v.z);
 }

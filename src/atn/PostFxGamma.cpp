@@ -72,7 +72,7 @@ inline GXColor ToGXColor_unk(const GammaColor_unk& c) {
 }
 
 // inferred: max that returns a reference (std::max)
-inline const float& MaxRef_unk(const float& a, const float& b) {
+static inline const float& MaxRef_unk(const float& a, const float& b) {
     return a < b ? b : a;
 }
 

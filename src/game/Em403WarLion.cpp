@@ -753,7 +753,7 @@ void Em403WarLion::fn_803256F8(atn::MotionBuffer* nodes, int count) {
 }
 
 // inferred: m = m * rotation(r) z, y, x (as in game/MapPartsModel.cpp; name invented)
-inline atn::Matrix3x4& MakeRotationZYX_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
+static inline atn::Matrix3x4& MakeRotationZYX_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
     m.SetIdentity();
     if (r.z != 0.0f) {
         Mtx t;

@@ -163,7 +163,7 @@ static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
 }
 
 // inferred: m = m * rotation(r) z, y, x (as in game/Em403WarLion.cpp; name invented)
-inline atn::Matrix3x4& MakeRotationZYX_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
+static inline atn::Matrix3x4& MakeRotationZYX_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
     m.SetIdentity();
     if (r.z != 0.0f) {
         Mtx t;
