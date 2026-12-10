@@ -1202,8 +1202,8 @@ int EnemyTasha::fn_8035A9F4() {
     return 0;
 }
 
-// NONMATCHING: 90.79% - the original keeps the byte offset of the event as its own induction variable and
-// adds `this` again in every iteration (r29/r30/r31); ~10 forms of the loop
+// NONMATCHING: 99.73% - the index and offset registers (r29/r30/r31) and the order of the two decrements; the
+// array pointer read inside the loop as EnemyJill::fn_8032FBF4 (90.79 -> 99.73)
 int EnemyTasha::fn_8035AB78() {
     if (m162C >= 0) {
         return 0;
@@ -1219,10 +1219,9 @@ int EnemyTasha::fn_8035AB78() {
     }
     float ratio = mStatus.m04 / (float)mStatus.mParamB.m84;
     for (int i = m1588.mSize - 1; i >= 0; i--) {
-        if (fn_805A49E4(&m1588[i].m00) == 0) {
-            if (ratio <= m1588[i].m10) {
-                return 1;
-            }
+        TashaEvent_unk* events = m1588.mData;
+        if (fn_805A49E4(&events[i].m00) == 0 && ratio <= events[i].m10) {
+            return 1;
         }
     }
     return 0;
