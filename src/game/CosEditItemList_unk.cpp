@@ -1153,8 +1153,8 @@ extern "C" void* fn_80218BB4(int member); // inferred: equipment priorities of a
 
 // inferred: free entry of the equipment list `slot` that the priorities of the member prefer (a: from
 // the item it wears)
-// NONMATCHING: 98.2% - registers and scheduling
 CosEditItem_unk* CosEditProtector::fn_801DCE88(int member, int slot, int a) {
+    EquipParamEntry_unk* item; // inferred: declared at the top (register numbering of the original)
     void* priorities = fn_80218BB4(member);
     CosEditItem_unk* result = 0;
     EquipParamEntry_unk* best = fn_801CFAA8(member, slot);
@@ -1166,7 +1166,7 @@ CosEditItem_unk* CosEditProtector::fn_801DCE88(int member, int slot, int a) {
     for (unsigned int i = 0; i < count; i++) {
         CosEditItem_unk* e = &list[i];
         if (e->mOwner < 0 && e->mEnabled != 0) {
-            EquipParamEntry_unk* item = e->mItem;
+            item = e->mItem;
             if (fn_801DC9A4(priorities, best, item) == item) {
                 best = item;
                 result = e;
