@@ -48,8 +48,8 @@ inline void PlayEfp2_unk(GimmickCommon* owner, atn::EfpFile* efp, int arg) {
 }
 
 // inferred: names invented
-inline void SetPos_unk(CharaTask* chara, const atn::Vector3& pos) { chara->mPos = pos; }
-inline void SetRot_unk(CharaTask* chara, const atn::Vector3& rot) { chara->mRot = rot; }
+static inline void SetPos_unk(CharaTask* chara, const atn::Vector3& pos) { chara->mPos = pos; }
+static inline void SetRot_unk(CharaTask* chara, const atn::Vector3& rot) { chara->mRot = rot; }
 
 // inferred: direction behind a rotation around y (name invented)
 inline atn::Vector3 Back_unk(CharaTask* chara) {

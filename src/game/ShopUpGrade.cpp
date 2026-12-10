@@ -51,7 +51,7 @@ static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name
 static inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
     layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
-inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
+static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
     layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
 extern "C" void fn_804A4CE4(atn::Task* task, int face, int a, int b); // inferred: sets the face of a member

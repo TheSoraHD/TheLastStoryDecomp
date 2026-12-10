@@ -17,7 +17,7 @@ extern "C" int rand();
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 // inferred: sets the value of the pane `name` (name invented)
-inline void SetPaneValue2_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
+static inline void SetPaneValue2_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
     layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
 

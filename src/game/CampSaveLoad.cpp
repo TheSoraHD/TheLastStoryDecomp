@@ -56,7 +56,7 @@ extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 // inferred: 2D point of a d2anime pane (names invented)
 // inferred: position of the pane `hash` of `layout`
 // inferred: sets the value `index` of the pane `name` (name invented)
-inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
+static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
     layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
 extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);

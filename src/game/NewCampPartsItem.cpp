@@ -67,7 +67,7 @@ static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name
     layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
 // inferred: sets the text of a pane of a task (the layout is taken inside)
-inline void SetTaskText_unk(atn::D2A_Task* task, const char* name, const wchar_t* text) {
+static inline void SetTaskText_unk(atn::D2A_Task* task, const char* name, const wchar_t* text) {
     atn::D2A_Layout_unk* layout = &task->mData.m10;
     layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
@@ -645,7 +645,7 @@ void NewCampPartsItem::fn_8051B544() {
 
 // inferred: sets a value of the layout of a task (the layout address is taken after the hash; as in
 // game/CosEditProtector.cpp)
-inline void SetTaskFloat_unk(void* task, const char* name, float value) {
+static inline void SetTaskFloat_unk(void* task, const char* name, float value) {
     static_cast<atn::D2A_Task*>(task)->mData.m10.fn_801FECE0(fn_800DC6B4(name), value);
 }
 

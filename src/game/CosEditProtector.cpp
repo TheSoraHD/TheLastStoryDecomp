@@ -56,7 +56,7 @@ static inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* nam
     layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
 // inferred: sets a value of the layout of a task (the layout address is taken after the hash)
-inline void SetTaskFloat_unk(void* task, const char* name, float value) {
+static inline void SetTaskFloat_unk(void* task, const char* name, float value) {
     (&((atn::D2A_Task*)task)->mData.m10)->fn_801FECE0(fn_800DC6B4(name), value);
 }
 // inferred: functions of NewCampPartsBase (0x8050F93C-0x80512024) still called by their automatic names

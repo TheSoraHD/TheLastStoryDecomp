@@ -85,7 +85,7 @@ TitleLang_unk lbl_80793940[2] = {{"Japanese", 0}, {"English", 1}};
 static const char* const sSeNames_unk[4] = {"SE_UICOM_001", "SE_UICOM_002", "SE_UICOM_003", "SE_UICOM_018"};
 
 // inferred: sets a value of a pane of a layout (as SetPaneValue_unk of atn/Loader.cpp)
-inline void SetPaneValue_unk(atn::D2A_Layout_unk* data, const char* name, float value) {
+static inline void SetPaneValue_unk(atn::D2A_Layout_unk* data, const char* name, float value) {
     data->fn_801FECE0(fn_800DC6B4(name), value);
 }
 

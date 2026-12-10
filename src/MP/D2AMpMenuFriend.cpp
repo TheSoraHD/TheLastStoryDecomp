@@ -22,7 +22,7 @@ extern "C" void itow(int value, wchar_t* buf, int radix);
 extern "C" void fn_800D2338(atn::Task* task);                    // inferred: removes the task
 
 static inline void* GetPad_unk() { return lbl_8087EF70; }
-inline void SetPaneValue3_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
+static inline void SetPaneValue3_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
     layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
 

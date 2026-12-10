@@ -24,7 +24,7 @@ extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 extern "C" GameTask* lbl_8087F430;
 // inferred: shakes the camera of the field keeping the parity of the frame (as gmk/ShakeCamera)
-inline void Shake_unk(GameTask* field, int frame, float x, float y) {
+static inline void Shake_unk(GameTask* field, int frame, float x, float y) {
     field->mCamera.mShake.mFrame = field->mCamera.mShake.mFrame % 2;
     field->mCamera.mShake.mLength = frame;
     field->mCamera.mShake.mWidth = x;

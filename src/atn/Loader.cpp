@@ -56,10 +56,10 @@ inline atn::Loader* ResMgr_unk() {
 namespace atn {
 
 // inferred: sets the value of the pane `name` (see game/MenuCommonTask.cpp)
-inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
+static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
     layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
-inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
+static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
     layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
 inline D2APoint_unk GetPanePos_unk(D2A_Task* layout, const char* name) {

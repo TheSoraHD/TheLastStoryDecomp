@@ -39,7 +39,7 @@ static inline ShopPoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* na
 // inferred: texture rectangle (as MenuUV_unk in game/MenuCommonTask.cpp)
 typedef atn::Vector4_unk ShopUV_unk; // inferred: texture rectangle
 // inferred: sets a texture rectangle (the rectangle is passed by value)
-inline void SetUV_unk(atn::D2A_Task* anime, const char* name, const ShopUV_unk& uv) {
+static inline void SetUV_unk(atn::D2A_Task* anime, const char* name, const ShopUV_unk& uv) {
     anime->SetParam2_unk(name, uv);
 }
 static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
@@ -48,7 +48,7 @@ static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name
 static inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
     layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
-inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
+static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
     layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
 static inline ShopLayout_unk* CreateLayout_unk(atn::Task* parent, const char* path) {

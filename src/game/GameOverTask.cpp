@@ -270,13 +270,13 @@ void GameOverTask::fn_80377298() {
 }
 
 // inferred: setters of the layout panes (names invented)
-inline void SetParam_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
+static inline void SetParam_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
     layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
-inline void SetRate_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
+static inline void SetRate_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
     layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
-inline void SetText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
+static inline void SetText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
     layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
 inline GameOverPoint_unk GetPoint_unk(atn::D2A_Task* task, const char* name) {

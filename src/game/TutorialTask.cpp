@@ -159,7 +159,7 @@ void TutorialTask::fn_805BA354(const Camera_unk* camera) {
 
 
 // inferred: sets a value of a pane of a layout (the layout is evaluated before the hash of the name)
-inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
+static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
     layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
 

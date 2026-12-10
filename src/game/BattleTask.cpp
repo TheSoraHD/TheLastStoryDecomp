@@ -926,14 +926,14 @@ inline BattleShots_unk::iterator BattleShots_unk::erase(iterator it) {
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 
 // inferred: values of the panes of a d2anime layout (names invented, as game/BattleResult.cpp)
-inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
+static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
     layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
 // inferred: text of a pane (as MP::SetPaneText_unk; the layout is evaluated before the hash, 0x800FEC3C)
 static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
     layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
-inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
+static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
     layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
 extern "C" float fn_8006EF48(atn::Font_unk* font, float size, const wchar_t* text, float f2, int a, int b);
