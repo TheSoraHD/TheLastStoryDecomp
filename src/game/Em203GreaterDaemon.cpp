@@ -1197,20 +1197,27 @@ void Em203GreaterDaemon::fn_8028CB38() {
     }
 }
 
+// inferred: end of state 11: faces the centre and goes back to state 6 (name invented)
+static inline void EndAbsorb_unk(Em203GreaterDaemon* self) {
+    self->FaceCenter_unk();
+    lbl_8087F3C0->fn_80239DAC(self, 0, 1);
+    self->ResetState_unk();
+    self->m58C = 6;
+    self->fn_8016E970(3);
+    self->PlayMotion_unk(2, 1, 0, 1.0f);
+    lbl_8087F3C0->fn_80239DAC(self, -2, 1);
+}
+
 // inferred: state 11 (absorbs: m14B4 0 rises, then hovers and drains the target)
-// NONMATCHING: 94.44% - stack slots of the matrix temporaries
+// NONMATCHING: 95.04% - stack slots: the original frame is 0x20 larger (dead 400 / frames local and two
+// zeros) and keeps the effect colour and the move below the temporaries of FaceCenter_unk (94.44 -> 95.04 with
+// the end of the state through EndAbsorb_unk, mirrorscan, espejo-20261210)
 void Em203GreaterDaemon::fn_8028CFE0() {
     if (m14B4 != 0) {
         return;
     }
     if (mMotion.mTracks[0].m08 > mMotion.fn_80097D7C(0) - 1.0f) {
-        FaceCenter_unk();
-        lbl_8087F3C0->fn_80239DAC(this, 0, 1);
-        ResetState_unk();
-        m58C = 6;
-        fn_8016E970(3);
-        PlayMotion_unk(2, 1, 0, 1.0f);
-        lbl_8087F3C0->fn_80239DAC(this, -2, 1);
+        EndAbsorb_unk(this);
         return;
     }
     if (mMotion.mTracks[0].m08 >= 10.0f && mMotion.mTracks[0].m08 < 11.0f) {
