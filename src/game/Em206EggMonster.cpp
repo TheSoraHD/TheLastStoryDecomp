@@ -46,7 +46,7 @@ extern "C" int rand();
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
 // inferred: angle wrap to [-180, 180] (name invented)
-inline float WrapDeg_unk(float deg) {
+static inline float WrapDeg_unk(float deg) {
     float d = fmod(deg, 360.0);
     if (d > 180.0f) {
         d -= 360.0f;
@@ -120,7 +120,7 @@ inline void Em206EggMonster::EndAction_unk() {
 }
 
 // inferred: node position (as in game/Em403WarLion.cpp; name invented)
-inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
+static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 
@@ -231,12 +231,12 @@ extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
 // inferred: scale matrix and matrix product by value (names invented, as in gmk/Leaf.cpp)
-inline atn::Matrix3x4 ScaleMtx_unk(const atn::Vector3& s) {
+static inline atn::Matrix3x4 ScaleMtx_unk(const atn::Vector3& s) {
     atn::Matrix3x4 r;
     PSMTXScale(r.m, s.x, s.y, s.z);
     return r;
 }
-inline atn::Matrix3x4 MtxMul_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
+static inline atn::Matrix3x4 MtxMul_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
     atn::Matrix3x4 r;
     PSMTXConcat(a.m, b.m, r.m);
     return r;
@@ -1145,7 +1145,7 @@ struct EggRect_unk {
 };
 
 // inferred: screen position of `pos` (name invented)
-inline atn::Vector3 ToScreen_unk(const atn::Vector3& pos) {
+static inline atn::Vector3 ToScreen_unk(const atn::Vector3& pos) {
     atn::Vector3 r = atn::RenderManager::instance_->GetScreenPosition(pos);
     return r;
 }

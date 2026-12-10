@@ -53,7 +53,7 @@ extern "C" void PSMTXConcat(const float a[3][4], const float b[3][4], float ab[3
 // inferred: d2anime instance task of the D3AnimeInstance objects
 typedef D2A_TaskInstance32_unk NewCampOptionInst_unk;
 extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
-inline atn::D2A_Task* GetD2A_unk(atn::D3Anime* anime) {
+static inline atn::D2A_Task* GetD2A_unk(atn::D3Anime* anime) {
     return (atn::D2A_Task*)anime->GetTask();
 }
 inline NewCampOptionInst_unk* GetInst_unk(atn::D3AnimeInstance* anime) {
@@ -130,7 +130,7 @@ static const NewCampOptionDef_unk sPage3[3] = {
 static const NewCampOptionDef_unk* const sPages[6] = {sPage0, sPage1, sPage2, sPage3, sPage4, sPage5};
 static const NewCampOptionText_unk sSwapHelp[2] = {{0, 0xF4240}, {0, 0xF4257}};
 
-inline NewCampPartsPoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* name) {
+static inline NewCampPartsPoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* name) {
     return layout->fn_801F4E8C(fn_800DC6B4(name));
 }
 // inferred: set a text/value of the pane `name` (names invented); the text through two levels, the outer one
@@ -141,7 +141,7 @@ inline void SetPaneTextV_unk(atn::D2A_Layout_unk* layout, const char* name, cons
 inline void SetPaneText_unk(atn::D2A_Layout_unk* const& layout, const char* const& name, const wchar_t* const& text) {
     SetPaneTextV_unk(layout, name, text);
 }
-inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
+static inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
     layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
 
@@ -868,7 +868,7 @@ void NewCampPartsOption::vf30() {
 }
 
 // inferred: plays a system sound effect; the temporaries of the calls through it go below the others (name invented)
-inline void PlaySe_unk(int id) {
+static inline void PlaySe_unk(int id) {
     fn_80117228(id);
 }
 

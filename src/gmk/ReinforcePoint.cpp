@@ -21,7 +21,7 @@ inline CharaListeners_unk* fn_8014F8F4() {
     return &sListeners;
 }
 // inferred: inlined copy of CharaListeners_unk::fn_8014F860 (name invented)
-inline void NotifyListeners_unk(CharaListeners_unk* listeners, int id, void* chara, void* arg) {
+static inline void NotifyListeners_unk(CharaListeners_unk* listeners, int id, void* chara, void* arg) {
     if (listeners->mEnabled != 0) {
         for (int i = 0; i < (int)listeners->mList.size(); i++) {
             CharaListener_unk& listener = listeners->mList[i];
@@ -34,7 +34,7 @@ inline void NotifyListeners_unk(CharaListeners_unk* listeners, int id, void* cha
 
 // inferred: flag test through an accessor (the flag word is loaded again before it is changed);
 // name invented
-inline bool HasCharaFlag_unk(const CharaTask* chara, unsigned int flag) {
+static inline bool HasCharaFlag_unk(const CharaTask* chara, unsigned int flag) {
     return (chara->m54C & flag) == flag;
 }
 
@@ -48,7 +48,7 @@ struct Float4Init_unk : public atn::Model::Float4_unk {
     }
 };
 // inferred: bit 25 of the flag word at 0x12A4 through an accessor (reloaded before it is cleared)
-inline unsigned int IsFlag25_unk(const CharaTask* chara) {
+static inline unsigned int IsFlag25_unk(const CharaTask* chara) {
     return chara->mFlag25;
 }
 

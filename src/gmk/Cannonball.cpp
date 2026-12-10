@@ -144,7 +144,7 @@ inline atn::Vector3 VelTo_unk(const atn::Vector3& d, float frames) {
     return d * inv;
 }
 // inferred: inlined copy of CharaListeners_unk::fn_8014F860 (as in gmk/SparkCube; name invented)
-inline void NotifyListeners_unk(CharaListeners_unk* listeners, int id, void* chara, void* arg) {
+static inline void NotifyListeners_unk(CharaListeners_unk* listeners, int id, void* chara, void* arg) {
     if (listeners->mEnabled != 0) {
         for (int i = 0; i < (int)listeners->mList.size(); i++) {
             CharaListener_unk& listener = listeners->mList[i];
@@ -158,7 +158,7 @@ inline void NotifyListeners_unk(CharaListeners_unk* listeners, int id, void* cha
 static const char* const sSe[4] = {"SE_BTCOM_036", "SE_BTCOM_037", "SE_BTCOM_038"};
 
 // inferred: plays an effect at the model (name invented)
-inline void PlayEfp_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
+static inline void PlayEfp_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
     atn::Vector3 pos;
     atn::Vector3 rot;
     Color4f_unk color;

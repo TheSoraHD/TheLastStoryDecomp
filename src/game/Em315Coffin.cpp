@@ -410,7 +410,7 @@ void Em315Coffin::vf104() {
 }
 
 // inferred: node position (name invented, as in game/Em205Ogre.cpp)
-inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
+static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 

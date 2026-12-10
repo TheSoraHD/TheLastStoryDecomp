@@ -54,7 +54,7 @@ SpiderBaseColor_unk lbl_807C8398(0.7f, 0.2f, 0.2f, 1.0f);
 }
 
 // inferred: front direction of the character (name invented)
-inline atn::Vector3 FrontDir_unk(CharaTask* self) {
+static inline atn::Vector3 FrontDir_unk(CharaTask* self) {
     atn::Vector3 fwd(0.0f, 0.0f, 1.0f);
     Mtx m;
     float ry = self->mRot.y;
@@ -71,12 +71,12 @@ inline void MovePos_unk(CharaTask* self, const atn::Vector3& v) {
 }
 
 // inferred: translation of a node matrix (name invented, as in game/Em205Ogre.cpp)
-inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
+static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 
 // inferred: effect `efp` on the model (names invented, as in game/Em202Spider.cpp)
-inline void PlayModelEffect_unk(CharaTask* self, int id, atn::EfpFile* efp) {
+static inline void PlayModelEffect_unk(CharaTask* self, int id, atn::EfpFile* efp) {
     fn_80232B7C(self, id);
     atn::Vector3 pos;
     atn::Vector3 rot;
@@ -131,7 +131,7 @@ inline void Em202SpiderBase::ResetAttack_unk() {
 }
 
 // inferred: dot of the front of the character with the direction to pos (name invented)
-inline float FrontDot_unk(CharaTask* self, const atn::Vector3& pos) {
+static inline float FrontDot_unk(CharaTask* self, const atn::Vector3& pos) {
     atn::Vector3 fwd(0.0f, 0.0f, 1.0f);
     Mtx m;
     float ry = self->mRot.y;
@@ -459,12 +459,20 @@ void Em202SpiderBase::vf40(HitMsg_unk* msg) {
     }
 }
 
-// NONMATCHING: 90.9% - written as its twin Em308ParmCrab::vf80 (same code in the original: frame count in
-// m159C, gravity through an inline, flags after the jump speed); stack order of the temporaries
+// NONMATCHING: 99.08% - stack slots of the destination and scheduling of the two int->float conversions of
+// the frame count (as Em308ParmCrab::vf80)
 // inferred: jumps to pos + offset (state 13) in the frames of the motion 0x68
 // inferred: gravity per frame (as Gravity_unk of game/Em308ParmCrab.cpp; name invented)
 inline float SpiderGravity_unk(GameConfig_unk* s) {
     return -98.1f / (float)(s->m030 * s->m030);
+}
+
+// inferred: start of the jump towards `dest` (the destination is a temporary of the caller: its slot is below
+// the temporaries of the inline, as in the original); name invented
+static inline void SpiderJump_unk(Em202SpiderBase* self, const atn::Vector3& dest) {
+    self->m159C = (int)self->mMotion.fn_80097D7C(0);
+    self->m1548 = (dest - self->mPos) * (1.0f / (float)self->m159C);
+    self->m1548.y -= 0.5f * ((float)self->m159C * SpiderGravity_unk(lbl_8087F0A8));
 }
 
 void Em202SpiderBase::vf80(const atn::Vector3& pos, const atn::Vector3& offset) {
@@ -475,10 +483,7 @@ void Em202SpiderBase::vf80(const atn::Vector3& pos, const atn::Vector3& offset) 
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
     mMotion.fn_80097C08(0, 0x68, 0, 0, 1, 0.0f, 0.1f);
-    atn::Vector3 dest = pos + offset;
-    m159C = (int)mMotion.fn_80097D7C(0);
-    m1548 = (dest - mPos) * (1.0f / (float)m159C);
-    m1548.y -= 0.5f * ((float)m159C * SpiderGravity_unk(lbl_8087F0A8));
+    SpiderJump_unk(this, pos + offset);
     m1590 = 0;
     mColli.mFlags &= ~1;
 }

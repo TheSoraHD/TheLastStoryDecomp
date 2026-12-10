@@ -129,12 +129,12 @@ void PlayEfp_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) 
 }
 
 // inferred: degrees to radians (constant first; name invented)
-inline float ToRad_unk(float deg) {
+static inline float ToRad_unk(float deg) {
     return 0.017453292f * deg;
 }
 
 // inferred: sine of a float angle (name invented)
-inline float SinF_unk(float x) {
+static inline float SinF_unk(float x) {
     return (float)sin(x);
 }
 
@@ -257,7 +257,7 @@ inline void SetLod_unk(atn::Model* model, int lod) {
     model->m20C_15_8 = model->m50;
     model->m50 = lod;
 }
-inline float CameraDistSq_unk(const atn::Vector3& pos) {
+static inline float CameraDistSq_unk(const atn::Vector3& pos) {
     atn::Vector3 d = atn::RenderManager::instance_->mCamera.mPos - pos;
     return PSVECSquareMag(&d);
 }

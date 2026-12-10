@@ -24,7 +24,7 @@ extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 extern "C" GameTask* lbl_8087F430;
 // inferred: shakes the camera of the field keeping the parity of the frame (as gmk/ShakeCamera)
-inline void Shake_unk(GameTask* field, int frame, float x, float y) {
+static inline void Shake_unk(GameTask* field, int frame, float x, float y) {
     field->mCamera.mShake.mFrame = field->mCamera.mShake.mFrame % 2;
     field->mCamera.mShake.mLength = frame;
     field->mCamera.mShake.mWidth = x;
@@ -1136,7 +1136,7 @@ void LastCocoonEgg::fn_804570F4(CharaTask* target) {
     }
 }
 
-// NONMATCHING: 93% - registers of the inlined CharaTask::CanAct_unk (as fn_80457C48)
+// NONMATCHING: 94.2% - registers of the inlined CharaTask::CanAct_unk (as fn_80457C48)
 // inferred: debug action 1: holds the caught character at the node of the egg (m18BC follows m1914 and
 // the angles m18F8); at the end of the motion 0x13F/0x140 it moves to the action 2
 void LastCocoonEgg::fn_804576D4() {
@@ -1186,11 +1186,12 @@ void LastCocoonEgg::fn_804576D4() {
     }
 }
 
-// NONMATCHING: 98% - registers of the inlined CharaTask::CanAct_unk (the character in r8 in the original)
+// NONMATCHING: 98.9% - registers of the inlined CharaTask::CanAct_unk (the character in r8 in the original,
+// r6 here; the flags in r7)
 // inferred: debug action 2: throws the caught character (or plays the motion 0x141 while it is held)
 void LastCocoonEgg::fn_80457C48() {
-    CharaTask* caught = m1908;
-    if (caught == 0 || !caught->CanAct_unk() || caught->m55C != 6 || caught->m560 != 17) {
+    if (m1908 == 0 || !m1908->CanAct_unk() || m1908->m55C != 6 || m1908->m560 != 17) {
+        CharaTask* caught = m1908;
         if (caught != 0) {
             if (caught->CanAct_unk()) {
                 atn::Vector3 dir(caught->mPos.x - mPos.x, 0.0f, caught->mPos.z - mPos.z);
@@ -1217,11 +1218,11 @@ void LastCocoonEgg::fn_80457C48() {
     }
 }
 
-// NONMATCHING: 93% - registers of the inlined CharaTask::CanAct_unk (as fn_80457C48)
+// NONMATCHING: 94.2% - registers of the inlined CharaTask::CanAct_unk (as fn_80457C48)
 // inferred: debug action 3: throws the caught character forward at the frame 24 of the motion 0x141
 void LastCocoonEgg::fn_80457E98() {
-    CharaTask* caught = m1908;
-    if (caught == 0 || !caught->CanAct_unk() || caught->m55C != 6 || caught->m560 != 17) {
+    if (m1908 == 0 || !m1908->CanAct_unk() || m1908->m55C != 6 || m1908->m560 != 17) {
+        CharaTask* caught = m1908;
         if (caught != 0) {
             if (caught->CanAct_unk()) {
                 atn::Vector3 dir(caught->mPos.x - mPos.x, 0.0f, caught->mPos.z - mPos.z);

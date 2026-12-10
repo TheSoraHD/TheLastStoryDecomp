@@ -222,7 +222,7 @@ int Em003LesserDaemon::vf0C() {
 }
 
 // inferred: plays an effect on the model (locals in the order of vf88; name invented)
-inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
+static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     Color4f_unk color;
     atn::Vector3 rot;
     atn::Vector3 pos;
@@ -240,7 +240,7 @@ inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
 }
 
 // inferred: same with the locals in the order of game/Em305Vampire.cpp (name invented)
-inline void PlayEffectA_unk(atn::EfpFile* efp, atn::Model* model) {
+static inline void PlayEffectA_unk(atn::EfpFile* efp, atn::Model* model) {
     atn::Vector3 pos;
     atn::Vector3 rot;
     Color4f_unk color;
@@ -258,7 +258,7 @@ inline void PlayEffectA_unk(atn::EfpFile* efp, atn::Model* model) {
 }
 
 // inferred: same as PlayEffect_unk with the manager read first (name invented)
-inline void PlayEffectM_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
+static inline void PlayEffectM_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
     Color4f_unk color;
     atn::Vector3 rot;
     atn::Vector3 pos;
@@ -294,7 +294,7 @@ inline void PlayEffectAM_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Mo
 }
 
 // inferred: plays an effect at a position (name invented)
-inline void PlayEffectAt_unk(atn::EfpFile* efp, const atn::Vector3& pos, const atn::Vector3& rot) {
+static inline void PlayEffectAt_unk(atn::EfpFile* efp, const atn::Vector3& pos, const atn::Vector3& rot) {
     Color4f_unk color;
     color.r = 1.0f;
     color.g = 1.0f;

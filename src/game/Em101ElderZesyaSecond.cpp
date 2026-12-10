@@ -50,7 +50,7 @@ extern "C" atn::Vector3 lbl_807C7030;              // inferred: zero vector
 static const char* const sSounds_unk[] = {"SE_SP007_001", "SE_SP007_003"};
 
 // inferred: plays an effect on the model (locals in the order of game/Em305Vampire.cpp)
-inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
+static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     atn::Vector3 pos;
     atn::Vector3 rot;
     Color4f_unk color;
@@ -155,7 +155,7 @@ int Em101ElderZesyaSecond::vf0C() {
 }
 
 // inferred: same as PlayEffect_unk with the manager as a parameter (name invented)
-inline void PlayEffectM_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
+static inline void PlayEffectM_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
     atn::Vector3 pos;
     atn::Vector3 rot;
     Color4f_unk color;
@@ -178,7 +178,7 @@ inline void PlayColorEffect_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn:
 }
 
 // inferred: translation of a node matrix (name invented)
-inline atn::Vector3 GetTrans_unk(MtxPtr m) {
+static inline atn::Vector3 GetTrans_unk(MtxPtr m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 
@@ -638,7 +638,7 @@ void Em101ElderZesyaSecond::fn_8025C624() {
 
 // inferred: std::swap of two pointers (name invented)
 template <class T>
-inline void Swap_unk(T& a, T& b) {
+static inline void Swap_unk(T& a, T& b) {
     T t = a;
     a = b;
     b = t;

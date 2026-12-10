@@ -25,10 +25,10 @@ extern "C" GameTask* lbl_8087F430;
 
 // inferred: debug text drawing
 
-inline bool IsRepeated_unk(int button) {
+static inline bool IsRepeated_unk(int button) {
     return lbl_8087EF70 != 0 ? fn_800A55AC(lbl_8087EF70, 0, button) : 0;
 }
-inline int IsTriggered_unk(int button) {
+static inline int IsTriggered_unk(int button) {
     return lbl_8087EF70 != 0 ? fn_800A555C(lbl_8087EF70, 0, button) : 0;
 }
 

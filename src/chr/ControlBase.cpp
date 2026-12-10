@@ -4,7 +4,7 @@
 #include <boost/bind.hpp>
 
 // inferred: vector rotated by a matrix (by value; name invented, as in chr/ControlDropDown.cpp)
-inline atn::Vector3 RotY_unk(Mtx m, const atn::Vector3& v) {
+static inline atn::Vector3 RotY_unk(Mtx m, const atn::Vector3& v) {
     atn::Vector3 r(v);
     PSMTXMultVec(m, &r, &r);
     return r;

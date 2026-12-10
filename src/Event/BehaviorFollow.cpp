@@ -5,7 +5,7 @@
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length (PSVECSquareMag)
 
 // inferred: same helper as in game/CharaTask.cpp
-inline float LengthSq_unk(const atn::Vector3& v) {
+static inline float LengthSq_unk(const atn::Vector3& v) {
     return PSVECSquareMag(&v);
 }
 

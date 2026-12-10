@@ -2387,17 +2387,26 @@ void GameCamera::fn_80389210(const CharaTask* chara) {
     fn_80392964(1, 1, 1, 1);
 }
 
-// NONMATCHING: 92.3% - stack slots: the original keeps the normalized direction below the temporaries
+// inferred: direction of the camera of mode fn_803893A0 (name invented)
+static inline atn::Vector3 BackDir_unk() {
+    return atn::Vector3(0.4f, 0.2f, 1.0f).GetNormalize();
+}
+
+// NONMATCHING: 99.83% - stack slots: the original keeps the normalized direction below the result of
+// target - d (92.3 -> 99.83 with d declared first, scaled in place and the direction through an inline:
+// mirrorscan, espejo-20261210)
 // inferred: camera mode 30 away behind and above the character, along (0.4, 0.2, 1) turned with it
 void GameCamera::fn_803893A0(const CharaTask* chara) {
     atn::Vector3 target = chara->mPos;
     target.y += 20.451f;
-    const atn::Vector3& dir = atn::Vector3(0.4f, 0.2f, 1.0f).GetNormalize();
+    atn::Vector3 d;
+    const atn::Vector3& dir = BackDir_unk();
     Mtx m;
     PSMTXRotRad(m, 'y', chara->mRot.y);
-    atn::Vector3 d = dir;
+    d = dir;
     PSMTXMultVec(m, &d, &d);
-    mCamera.SetPosition(target - d * 30.0f);
+    d *= 30.0f;
+    mCamera.SetPosition(target - d);
     mCamera.SetTarget_unk(target);
     mCamera.fn_8004B378();
     fn_80392964(1, 1, 1, 0);

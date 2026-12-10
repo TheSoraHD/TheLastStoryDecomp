@@ -30,7 +30,7 @@ extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98; // inferred: collision world
 // inferred: collision world (out-of-line copy 0x801404F8 in game/CharaTask.cpp)
-inline ColliManager_unk* fn_801404F8() {
+static inline ColliManager_unk* fn_801404F8() {
     return lbl_8087EE98;
 }
 extern "C" std::string fn_8006B174(const std::string& path); // inferred: file name of a path
@@ -51,7 +51,7 @@ inline atn::Vector3 atn::Vector3::operator-() const {
 }
 
 // inferred: facing direction of the rotation `rot` (name invented, as in chr/ControlCdnStone.cpp)
-inline atn::Vector3 FrontDir_unk(const atn::Vector3& rot) {
+static inline atn::Vector3 FrontDir_unk(const atn::Vector3& rot) {
     atn::Vector3 v(0.0f, 0.0f, 1.0f);
     atn::Matrix3x4 mtx;
     mtx.SetRotationY_unk(rot.y);
@@ -60,7 +60,7 @@ inline atn::Vector3 FrontDir_unk(const atn::Vector3& rot) {
 }
 
 // inferred: a x b by value (name invented, as in chr/ControlChaseCaught.cpp)
-inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
+static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
     atn::Vector3 r;
     PSVECCrossProduct(&a, &b, &r);
     return r;
@@ -296,7 +296,7 @@ inline atn::Scene* ModelLens_unk(const atn::ModelBase* model) {
 }
 
 // inferred: hit position of a ray test (name invented)
-inline atn::Vector3 HitPos_unk(const atn::ColliResult_unk& res) {
+static inline atn::Vector3 HitPos_unk(const atn::ColliResult_unk& res) {
     return res.m10;
 }
 

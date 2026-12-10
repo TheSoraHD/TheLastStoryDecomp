@@ -22,7 +22,7 @@ extern "C" const wchar_t lbl_808813D0[2]; // inferred: empty text (shared by the
 extern "C" atn::RenderConfig* lbl_8087EFA8; // inferred: nonzero in the arena (the betrayal of an enemy has no time limit)
 
 // inferred: vector rotated by a matrix (by value; name invented, as in chr/ControlDropDown.cpp)
-inline atn::Vector3 RotY_unk(Mtx m, const atn::Vector3& v) {
+static inline atn::Vector3 RotY_unk(Mtx m, const atn::Vector3& v) {
     atn::Vector3 r(v);
     PSMTXMultVec(m, &r, &r);
     return r;
@@ -34,7 +34,7 @@ inline atn::Vector3 atn::Vector3::operator-() const {
 }
 
 // inferred: facing direction of the rotation `rot` (name invented)
-inline atn::Vector3 FrontDir_unk(const atn::Vector3& rot) {
+static inline atn::Vector3 FrontDir_unk(const atn::Vector3& rot) {
     atn::Vector3 v(0.0f, 0.0f, 1.0f);
     Mtx mtx;
     PSMTXRotRad(mtx, 'y', rot.y);

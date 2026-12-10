@@ -18,7 +18,7 @@ extern "C" GameConfig_unk* lbl_8087F0A8;
 
 // inferred: `from` moved toward `to` by the fraction `t` (name invented, as in
 // chr/ControlChaseCaught.cpp)
-inline atn::Vector3 Approach_unk(const atn::Vector3& from, const atn::Vector3& to, float t) {
+static inline atn::Vector3 Approach_unk(const atn::Vector3& from, const atn::Vector3& to, float t) {
     return (to - from) * t + from;
 }
 
@@ -178,7 +178,7 @@ boost::function<void()> ControlGrappled::vf10() const {
 
 // inferred: hit position of a sweep result, returned by value (name invented; the copy through it
 // gives the src/dst registers of the original in ControlGrappleThrown::vf0C)
-inline atn::Vector3 HitPos_unk(const atn::ColliResult_unk& r) {
+static inline atn::Vector3 HitPos_unk(const atn::ColliResult_unk& r) {
     return r.m10;
 }
 

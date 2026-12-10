@@ -27,11 +27,11 @@ static inline float SqLength_unk(const atn::Vector3& v) {
 }
 
 #define __MAX_unk(a, b) ((a) > (b) ? (a) : (b))
-inline atn::Vector3 GetCol_unk(const atn::Matrix3x4& m, int i) {
+static inline atn::Vector3 GetCol_unk(const atn::Matrix3x4& m, int i) {
     return atn::Vector3(m.m[0][i], m.m[1][i], m.m[2][i]);
 }
 // inferred: largest scale axis of a matrix (as in gmk/Bat.cpp)
-inline float MaxScale_unk(const atn::Matrix3x4& mtx) {
+static inline float MaxScale_unk(const atn::Matrix3x4& mtx) {
     atn::Vector3 s;
     atn::Vector3 az = GetCol_unk(mtx, 2);
     float sz = PSVECMag(&az);
@@ -45,7 +45,7 @@ inline float MaxScale_unk(const atn::Matrix3x4& mtx) {
     return __MAX_unk(s.x, __MAX_unk(s.y, s.z));
 }
 // inferred: m = m * translation(v) (name invented)
-inline void Translate_unk(atn::Matrix3x4& m, const atn::Vector3& v) {
+static inline void Translate_unk(atn::Matrix3x4& m, const atn::Vector3& v) {
     Mtx t;
     Mtx r;
     PSMTXTrans(t, v.x, v.y, v.z);

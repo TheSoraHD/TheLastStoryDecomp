@@ -76,7 +76,7 @@ struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
 
 // inferred: plays an effect on the model (same as in game/Em305Vampire.cpp; names invented)
-inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
+static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     atn::Vector3 pos;
     atn::Vector3 rot;
     Color4f_unk color;
@@ -94,7 +94,7 @@ inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
 }
 
 // inferred: same, with the locals declared in the other order (as in game/Em003LesserDaemon.cpp)
-inline void PlayEffectB_unk(atn::EfpFile* efp, atn::Model* model) {
+static inline void PlayEffectB_unk(atn::EfpFile* efp, atn::Model* model) {
     Color4f_unk color;
     atn::Vector3 rot;
     atn::Vector3 pos;
@@ -112,7 +112,7 @@ inline void PlayEffectB_unk(atn::EfpFile* efp, atn::Model* model) {
 }
 
 // inferred: same as PlayEffect_unk with the manager read last (as in game/Em302KrakenMp.cpp); name invented
-inline void PlayEffect2_unk(atn::EfpFile* efp, atn::Model* model) {
+static inline void PlayEffect2_unk(atn::EfpFile* efp, atn::Model* model) {
     atn::Vector3 pos;
     atn::Vector3 rot;
     Color4f_unk color;
@@ -131,7 +131,7 @@ inline void PlayEffect2_unk(atn::EfpFile* efp, atn::Model* model) {
 }
 
 // inferred: node position (name invented, as in game/Em209BigGolem.cpp)
-inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
+static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 
@@ -161,7 +161,7 @@ inline GXColor ToGX_unk(const ShadeColor_unk& c) {
 }
 
 // inferred: next character of the player lists (PlayerTask::mNext)
-inline CharaTask* NextChara_unk(CharaTask* chara) {
+static inline CharaTask* NextChara_unk(CharaTask* chara) {
     return static_cast<PlayerTask*>(chara)->mNext;
 }
 
@@ -212,7 +212,7 @@ inline void PlayEffectD_unk(atn::EfpFile* efp, atn::Model* model) {
 
 // inferred: same as PlayEffect_unk with the locals in the order color, rot, pos and the manager read last
 // (name invented)
-inline void PlayEffectC_unk(atn::EfpFile* efp, atn::Model* model) {
+static inline void PlayEffectC_unk(atn::EfpFile* efp, atn::Model* model) {
     atn::Vector3 rot;
     atn::Vector3 pos;
     Color4f_unk color;
@@ -977,7 +977,7 @@ void Em301LShade::fn_802D3370() {
 
 // inferred: party members alive and the ones inside the absorb range (38 * scale around the body)
 // inferred: squared length of a temporary vector (name invented)
-inline float DistSq_unk(const atn::Vector3& v) {
+static inline float DistSq_unk(const atn::Vector3& v) {
     return PSVECSquareMag(&v);
 }
 
@@ -1476,7 +1476,7 @@ int Em301LShade::fn_802D6004() {
 
 // inferred: bit 25 of the flag word at 0x12A4 through an accessor (reloaded before it is cleared, as in
 // gmk/ReinforcePoint.cpp; name invented)
-inline unsigned int IsFlag25_unk(const CharaTask* chara) {
+static inline unsigned int IsFlag25_unk(const CharaTask* chara) {
     return chara->mFlag25;
 }
 

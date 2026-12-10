@@ -85,7 +85,7 @@ extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of
 #include "math/Color4f_unk.h"
 
 // inferred: plays an effect on the model (locals in the order of game/Em305Vampire.cpp)
-inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
+static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     atn::Vector3 pos;
     atn::Vector3 rot;
     Color4f_unk color;
@@ -125,7 +125,7 @@ struct ElderTargets_unk {
     PlayerTask* mData[16];
 };
 // inferred: alive, not hidden and not grappled (written out as in the original; name invented)
-inline bool IsTarget_unk(CharaTask* p) {
+static inline bool IsTarget_unk(CharaTask* p) {
     bool ok = false;
     bool dead = false;
     if ((p->mFlags & 4) == 4 || (p->mFlags & 1) == 1) {
@@ -692,7 +692,7 @@ inline void Em101ElderZesya::GetWarp_unk(atn::Vector3* pos, float* rot) {
 }
 
 // inferred: same as PlayEffect_unk with the locals in the order of game/Em003LesserDaemon.cpp
-inline void PlayEffectB_unk(atn::EfpFile* efp, atn::Model* model) {
+static inline void PlayEffectB_unk(atn::EfpFile* efp, atn::Model* model) {
     Color4f_unk color;
     atn::Vector3 rot;
     atn::Vector3 pos;
@@ -1046,7 +1046,7 @@ void Em101ElderZesya::vf3C(HitMsg_unk* msg, int arg) {
 inline int PartyCount_unk() {
     return lbl_8087F8A0->mCount;
 }
-inline atn::Vector3 PartyCenter_unk() {
+static inline atn::Vector3 PartyCenter_unk() {
     atn::Vector3 center = lbl_807C7030;
     for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
         center += p->mPos;

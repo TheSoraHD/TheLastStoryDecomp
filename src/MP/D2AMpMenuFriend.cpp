@@ -21,8 +21,8 @@ extern "C" void fn_804A4738(MP::MpD2A_unk* bar, int top, int count, int visible)
 extern "C" void itow(int value, wchar_t* buf, int radix);
 extern "C" void fn_800D2338(atn::Task* task);                    // inferred: removes the task
 
-inline void* GetPad_unk() { return lbl_8087EF70; }
-inline void SetPaneValue3_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
+static inline void* GetPad_unk() { return lbl_8087EF70; }
+static inline void SetPaneValue3_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
     layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
 

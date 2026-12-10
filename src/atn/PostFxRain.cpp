@@ -157,7 +157,7 @@ void PostFxRain::fn_800B0CD4() {
 }
 
 template <class T>
-inline const T& Max_unk(const T& a, const T& b) {
+static inline const T& Max_unk(const T& a, const T& b) {
     return a < b ? b : a;
 }
 

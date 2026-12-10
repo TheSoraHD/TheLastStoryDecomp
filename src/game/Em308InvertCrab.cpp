@@ -181,7 +181,7 @@ int Em308InvertCrab::vf0C() {
 }
 
 // inferred: plays an effect on the model (as in game/Em305Vampire.cpp)
-inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
+static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     atn::Vector3 pos;
     atn::Vector3 rot;
     Color4f_unk color;
@@ -199,7 +199,7 @@ inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
 }
 
 // inferred: gravity per frame (as fn_802F0998 of gmk/Cannonball.cpp)
-inline float Gravity_unk(GameConfig_unk* s) {
+static inline float Gravity_unk(GameConfig_unk* s) {
     return -98.1f / (float)(s->m030 * s->m030);
 }
 
@@ -387,7 +387,7 @@ void Em308InvertCrab::vf14() {
 // inferred: capsule from the centre down by 0.7 * radius; in state 8 it is moved 10 units forwards
 // NONMATCHING: 99.77% - r3/r4 of the __VecCopy of `off` (known blocker); the front vector as inline
 // helper with mRot.y in a local fixed the PSMTXRotRad scheduling (~15 forms)
-inline atn::Vector3 CrabFront_unk(const atn::Vector3& rot) {
+static inline atn::Vector3 CrabFront_unk(const atn::Vector3& rot) {
     atn::Vector3 front(0.0f, 0.0f, 1.0f);
     Mtx m;
     float ry = rot.y;
@@ -650,7 +650,7 @@ void Em308InvertCrab::fn_802F389C() {
 }
 
 // inferred: rotation z, y, x of the identity (as ChaserRotZYX_unk of game/ChaserNpc.cpp; name invented)
-inline void CrabRotZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
+static inline void CrabRotZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
     m.SetIdentity();
     if (rot.z != 0.0f) {
         Mtx t;
@@ -1024,7 +1024,7 @@ void Em308InvertCrab::vfEC() {
 }
 
 // inferred: normalized direction (name invented)
-inline atn::Vector3 CrabDir_unk(const atn::Vector3& from, const atn::Vector3& to) {
+static inline atn::Vector3 CrabDir_unk(const atn::Vector3& from, const atn::Vector3& to) {
     atn::Vector3 dir = atn::Vector3(to - from);
     PSVECNormalize(&dir, &dir);
     return dir;
@@ -1155,7 +1155,7 @@ void Em308InvertCrab::fn_802F66CC() {
 
 // inferred: horizontal length; the vector is taken by value (copy on the stack, as in the original); name
 // invented
-inline float CrabLengthXZ_unk(atn::Vector3 d) {
+static inline float CrabLengthXZ_unk(atn::Vector3 d) {
     return sqrt(d.x * d.x + d.z * d.z);
 }
 

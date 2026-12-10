@@ -56,7 +56,7 @@ extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared len
 extern "C" double sin(double x);
 extern "C" double cos(double x);
 // inferred: length of a motion, 30 frames when it is missing (as in game/CharaTask.cpp); name invented
-inline float GetMotionLength_unk(atn::Model* model, int id) {
+static inline float GetMotionLength_unk(atn::Model* model, int id) {
     atn::LH_Motion* motion = model->fn_80097D40(id);
     float length = motion != 0 ? motion->fn_800A08D4() : 30.0f;
     if (length == 0.0f) {
@@ -64,7 +64,7 @@ inline float GetMotionLength_unk(atn::Model* model, int id) {
     }
     return length;
 }
-inline float Clamp01_unk(float x) {
+static inline float Clamp01_unk(float x) {
     if (x < 0.0f) {
         x = 0.0f;
     } else if (x > 1.0f) {
@@ -87,7 +87,7 @@ extern "C" ColliManager_unk* lbl_8087EE98;
 ColliManager_unk* fn_801404F8();
 
 // inferred: plays an effect on the model (name invented, as in game/Em002Skelton.cpp)
-inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
+static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     atn::Vector3 pos;
     atn::Vector3 rot;
     Color4f_unk color;
@@ -718,12 +718,12 @@ extern "C" void C_QUATRotAxisRad(atn::Quaternion_unk* q, const atn::Vector3* axi
 extern "C" int strcmp(const char* a, const char* b);
 
 // inferred: rotation of a node pose (name invented; read through an inline, found with the Val_unk probe)
-inline atn::Quaternion_unk RotOf_unk(const atn::MotionBuffer& node) {
+static inline atn::Quaternion_unk RotOf_unk(const atn::MotionBuffer& node) {
     return node.m10;
 }
 
 // inferred: rotation around an axis (name invented)
-inline atn::Quaternion_unk QuatAxis_unk(const atn::Vector3& axis, float rad) {
+static inline atn::Quaternion_unk QuatAxis_unk(const atn::Vector3& axis, float rad) {
     atn::Quaternion_unk q;
     C_QUATRotAxisRad(&q, &axis, rad);
     return q;
@@ -753,7 +753,7 @@ void Em403WarLion::fn_803256F8(atn::MotionBuffer* nodes, int count) {
 }
 
 // inferred: m = m * rotation(r) z, y, x (as in game/MapPartsModel.cpp; name invented)
-inline atn::Matrix3x4& MakeRotationZYX_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
+static inline atn::Matrix3x4& MakeRotationZYX_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
     m.SetIdentity();
     if (r.z != 0.0f) {
         Mtx t;
@@ -828,7 +828,7 @@ void Em403WarLion::fn_803258D4(atn::Matrix3x4* mtx, const atn::NodeChunk& chunk)
 }
 
 // inferred: node position (as in game/Em205Ogre.cpp; name invented)
-inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
+static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 
@@ -1132,7 +1132,7 @@ void Em403WarLion::fn_80327E78() {
 }
 
 // inferred: difference of angles in degrees in [-180, 180] (as in game/Em201ZanGurg.cpp; name invented)
-inline float AngleDiffDeg_unk(float a, float b) {
+static inline float AngleDiffDeg_unk(float a, float b) {
     float d = a - b;
     d = fmod(57.295776f * d, 360.0);
     if (d > 180.0f) {
@@ -1536,7 +1536,7 @@ static inline PlayerTask* FirstOf_unk(PlayerManager* players) {
 }
 // inferred: link of the character lists of the managers (CharaTask + 0x14AC, as in game/CharaTask.cpp)
 // inferred: every caller walks the player list (lbl_8087F8A0)
-inline CharaTask* NextChara_unk(CharaTask* chara) {
+static inline CharaTask* NextChara_unk(CharaTask* chara) {
     return static_cast<PlayerTask*>(chara)->mNext;
 }
 

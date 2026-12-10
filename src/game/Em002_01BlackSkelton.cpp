@@ -18,7 +18,7 @@ class EffectManager;
 extern "C" atn::EffectManager* lbl_8087F3C0;
 
 // inferred: plays an effect on the model (name invented)
-inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
+static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     atn::Vector3 pos;
     atn::Vector3 rot;
     Color4f_unk color;
@@ -36,7 +36,7 @@ inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
 }
 
 // inferred: next character of the player lists (PlayerTask::mNext)
-inline CharaTask* NextChara_unk(CharaTask* chara) {
+static inline CharaTask* NextChara_unk(CharaTask* chara) {
     return static_cast<PlayerTask*>(chara)->mNext;
 }
 

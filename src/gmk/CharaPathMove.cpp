@@ -384,16 +384,27 @@ void PathChara_unk::fn_8043E770() {
         mState = 1;
     }
 }
-// NONMATCHING: 93.10% - stack slots of the rotation temporaries (0x30 bytes lower here) and one
-// saved register more; same .sdata2 order issue as vf6C.
+// NONMATCHING: 96.33% - stack slots of the temporaries of the inlined ToRotation_unk (0xC lower in the
+// original) and float registers of the turn; same .sdata2 order issue as vf6C.
+// inferred: forward direction for the yaw (its matrix is a local of the inline: the original frame is 0x30
+// smaller than with the matrix in the caller); name invented
+static inline atn::Vector3 PathFront_unk(float yaw) {
+    atn::Vector3 fwd(0.0f, 0.0f, 1.0f);
+    atn::Matrix3x4 m;
+    PSMTXRotRad(m.m, 'y', yaw);
+    PSMTXMultVec(m.m, &fwd, &fwd);
+    return fwd;
+}
+
 void PathChara_unk::fn_8043EA64(int skip) {
-    if (mOwner == 0) {
+    CharaPathMove* owner = mOwner;
+    if (owner == 0) {
         return;
     }
     if (mState == 1) {
         if (mChara != 0) {
-            if (mOwner->mPoints.size() >= 2) {
-                atn::Vector3 target = mOwner->mPoints[mPoint];
+            if (owner->mPoints.size() >= 2) {
+                atn::Vector3 target = owner->mPoints[mPoint];
                 atn::Vector3 d = target - mChara->mPos;
                 atn::Vector3 rot = mChara->mRot;
                 float dist = d.Length_unk();
@@ -405,14 +416,10 @@ void PathChara_unk::fn_8043EA64(int skip) {
                 rot.y += turn;
                 mChara->mRot = rot;
                 atn::Vector3 pos = mChara->mPos;
-                atn::Vector3 fwd(0.0f, 0.0f, 1.0f);
-                atn::Matrix3x4 m;
-                PSMTXRotRad(m.m, 'y', mChara->mRot.y);
-                PSMTXMultVec(m.m, &fwd, &fwd);
-                pos += fwd * mSpeed;
+                pos += PathFront_unk(mChara->mRot.y) * mSpeed;
                 mChara->mPos = pos;
                 if (dist < 10.0f) {
-                    if (++mPoint >= (int)mOwner->mPoints.size()) {
+                    if (++mPoint >= (int)owner->mPoints.size()) {
                         mPoint = 0;
                         if (mOwner->mLoop == 0) {
                             mState = 0;

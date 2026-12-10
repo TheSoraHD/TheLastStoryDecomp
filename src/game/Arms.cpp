@@ -156,7 +156,7 @@ inline void SetRotYXZ_unk(atn::Matrix3x4* p, const atn::Vector3& rot) {
 }
 
 // inferred: mtx = mtx * rot_y * rot_x * rot_z (names invented)
-inline void RotateYXZ_unk(atn::Matrix3x4& mtx, const atn::Vector3& rot) {
+static inline void RotateYXZ_unk(atn::Matrix3x4& mtx, const atn::Vector3& rot) {
     atn::Matrix3x4 t;
     atn::Matrix3x4 m;
     atn::Matrix3x4* p = &m;
@@ -166,7 +166,7 @@ inline void RotateYXZ_unk(atn::Matrix3x4& mtx, const atn::Vector3& rot) {
 }
 
 // inferred: mtx = mtx * scale(s) (name invented)
-inline void Scale_unk(atn::Matrix3x4& mtx, const atn::Vector3& s) {
+static inline void Scale_unk(atn::Matrix3x4& mtx, const atn::Vector3& s) {
     atn::Matrix3x4 t;
     atn::Matrix3x4 m;
     PSMTXScale(m.m, s.x, s.y, s.z);
@@ -175,20 +175,20 @@ inline void Scale_unk(atn::Matrix3x4& mtx, const atn::Vector3& s) {
 }
 
 // inferred: largest of three values (name invented)
-inline float Max3_unk(const atn::Vector3& v) {
+static inline float Max3_unk(const atn::Vector3& v) {
     float yz = v.y > v.z ? v.y : v.z;
     return v.x > yz ? v.x : (v.y > v.z ? v.y : v.z);
 }
 
 // inferred: length of the column `i` of a matrix (name invented; as in game/Gun.cpp)
-inline float ColumnLength_unk(const atn::Matrix3x4& m, int i) {
+static inline float ColumnLength_unk(const atn::Matrix3x4& m, int i) {
     atn::Vector3 v(m.m[0][i], m.m[1][i], m.m[2][i]);
     return PSVECMag(&v);
 }
 
 // inferred: sets the world matrix of a model and its largest scale axis (name invented; as in
 // game/Gun.cpp)
-inline void SetMtx_unk(atn::Model* model, const atn::Matrix3x4& mtx) {
+static inline void SetMtx_unk(atn::Model* model, const atn::Matrix3x4& mtx) {
     __MtxCopy(model->mMtx.m, mtx.m);
     float sz = ColumnLength_unk(mtx, 2);
     float sy = ColumnLength_unk(mtx, 1);
@@ -250,7 +250,7 @@ int Arms::fn_80044C50(CharaTask* chara) {
 }
 
 // inferred: plays the effect of the weapon on its model (name invented)
-inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
+static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     atn::Vector3 pos;
     atn::Vector3 rot;
     Color4f_unk color;

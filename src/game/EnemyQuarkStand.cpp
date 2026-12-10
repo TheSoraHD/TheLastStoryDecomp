@@ -677,7 +677,7 @@ inline atn::Vector3 QuarkFront_unk(float rotY) {
     return dir;
 }
 // inferred: front direction of the character (reads the rotation inside; name invented)
-inline atn::Vector3 QuarkFrontOf_unk(CharaTask* c) {
+static inline atn::Vector3 QuarkFrontOf_unk(CharaTask* c) {
     atn::Vector3 dir(0.0f, 0.0f, 1.0f);
     atn::Matrix3x4 m;
     m.SetRotationY_unk(c->mRot.y);
@@ -705,7 +705,7 @@ inline void EnemyQuarkStand::TurnTo_unk(float rate) {
 }
 
 // inferred: as QuarkFrontOf_unk, copying the rotation first (name invented)
-inline atn::Vector3 QuarkFrontY_unk(CharaTask* c) {
+static inline atn::Vector3 QuarkFrontY_unk(CharaTask* c) {
     atn::Vector3 dir(0.0f, 0.0f, 1.0f);
     Mtx m;
     float rotY = c->mRot.y;
@@ -714,14 +714,14 @@ inline atn::Vector3 QuarkFrontY_unk(CharaTask* c) {
     return dir;
 }
 // inferred: capsule of the body collision (names invented)
-inline atn::ColliCapsuleShape_unk QuarkGetCapsule_unk(atn::ColliCapsule& c) {
+static inline atn::ColliCapsuleShape_unk QuarkGetCapsule_unk(atn::ColliCapsule& c) {
     atn::ColliCapsuleShape_unk cap;
     cap.mStart = c.m3C;
     cap.mEnd = c.m48;
     cap.mRadius = c.m54;
     return cap;
 }
-inline void QuarkSetCapsule_unk(atn::ColliCapsule& c, const atn::ColliCapsuleShape_unk& cap) {
+static inline void QuarkSetCapsule_unk(atn::ColliCapsule& c, const atn::ColliCapsuleShape_unk& cap) {
     c.m3C = cap.mStart;
     c.m48 = cap.mEnd;
     c.m54 = cap.mRadius;
@@ -1226,7 +1226,7 @@ void EnemyQuarkStand::fn_8034A644() {
 
 // inferred: linear interpolation with the difference first (atn::Lerp_unk adds the start first; name
 // invented)
-inline atn::Vector3 QuarkLerp_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
+static inline atn::Vector3 QuarkLerp_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
     return (b - a) * t + a;
 }
 
@@ -1397,7 +1397,7 @@ inline bool QuarkFrameAtLeast_unk(atn::Model* model, float frame) {
 }
 
 // inferred: the motion of track 0 is within `frames` of its end (name invented)
-inline bool QuarkNearEnd_unk(atn::Model* model, float frames) {
+static inline bool QuarkNearEnd_unk(atn::Model* model, float frames) {
     float end = model->fn_80097D7C(0);
     bool ok = false;
     if (model->mTracks[0].m08 >= end - frames) {
@@ -1407,11 +1407,11 @@ inline bool QuarkNearEnd_unk(atn::Model* model, float frames) {
 }
 
 // inferred: horizontal and full distance between two points (names invented)
-inline float QuarkDistXZ_unk(const atn::Vector3& to, const atn::Vector3& from) {
+static inline float QuarkDistXZ_unk(const atn::Vector3& to, const atn::Vector3& from) {
     atn::Vector3 d(to.x - from.x, to.y - from.y, to.z - from.z);
     return sqrt(d.x * d.x + d.z * d.z);
 }
-inline float QuarkDist_unk(const atn::Vector3& to, const atn::Vector3& from) {
+static inline float QuarkDist_unk(const atn::Vector3& to, const atn::Vector3& from) {
     atn::Vector3 d = to - from;
     return PSVECMag(&d);
 }
@@ -1458,7 +1458,7 @@ void EnemyQuarkStand::fn_8034C060(int full) {
 }
 
 // inferred: random float in [min, min + range] and random wave delay in [20, 50] (names invented)
-inline float QuarkRand_unk(float min, float range) {
+static inline float QuarkRand_unk(float min, float range) {
     return range * ((float)rand() / 32767.0f) + min;
 }
 inline float QuarkRandDelay_unk() {
@@ -1848,7 +1848,7 @@ void EnemyQuarkStand::fn_8034F41C() {
 }
 
 // inferred: plays an effect on the model at the origin (the zero vector of lbl_807C7030; name invented)
-inline void QuarkPlayEffectAt_unk(atn::EfpFile* efp, atn::Model* model) {
+static inline void QuarkPlayEffectAt_unk(atn::EfpFile* efp, atn::Model* model) {
     EffectColor_unk color;
     color.r = 1.0f;
     color.g = 1.0f;
@@ -1926,7 +1926,7 @@ void EnemyQuarkStand::fn_8034F788() {
 }
 
 // inferred: length in the xz plane (weak copy 0x801C3910, as in game/EnemyQuarkSecond.cpp)
-extern "C" inline float fn_801C3910(const atn::Vector3& v) {
+static inline float fn_801C3910(const atn::Vector3& v) {
     return sqrt(v.x * v.x + v.z * v.z);
 }
 // inferred: GameScene::FindPlace_unk on the field table with the array read inside the loop (as in

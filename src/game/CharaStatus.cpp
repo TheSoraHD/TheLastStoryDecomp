@@ -103,7 +103,7 @@ inline int CountRefs_unk(FixedArray_unk<CharaStatusRef_unk, 8>& refs, int id) {
 }
 
 // inferred: name invented
-inline bool IsArenaMode_unk(int mode) {
+static inline bool IsArenaMode_unk(int mode) {
     bool result = true;
     if (mode != 0 && mode != 1) {
         result = false;

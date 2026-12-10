@@ -42,7 +42,7 @@ extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" GameUI* lbl_8087F490;
 
 // inferred: rotation matrix z * y * x (same as GimmickCommon.cpp)
-inline void __MakeRotation_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
+static inline void __MakeRotation_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
     m.SetIdentity();
     if (r.z != 0.0f) {
         Mtx t;

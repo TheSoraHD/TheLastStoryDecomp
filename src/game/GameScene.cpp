@@ -591,6 +591,8 @@ struct NearPoint_unk {
     atn::Vector3 mPos;
 };
 
+// NONMATCHING: 99.56% - stack slots of the offset to the point and of the ray end (swapped) and f30/f31 of
+// the radius
 int GameScene::fn_803C1560(const atn::Vector3* pos, int mask, int group, int type, int check, float radius) {
     NearPoint_unk near[4];
     int worst = 0;
@@ -609,8 +611,7 @@ int GameScene::fn_803C1560(const atn::Vector3* pos, int mask, int group, int typ
             continue;
         }
         float dy = p.mPos.y - pos->y;
-        atn::Vector3 d(p.mPos.x - pos->x, dy, p.mPos.z - pos->z);
-        float dist = dy * dy + d.LengthSq_unk();
+        float dist = dy * dy + atn::Vector3(p.mPos.x - pos->x, dy, p.mPos.z - pos->z).LengthSq_unk();
         if (near[worst].mDist > dist) {
             near[worst].mDist = dist;
             near[worst].mDy = dy;
@@ -637,8 +638,8 @@ int GameScene::fn_803C1560(const atn::Vector3* pos, int mask, int group, int typ
     for (int i = 0; i < 4; i++) {
         if (near[i].mIndex != 0 && bestDist > near[i].mDist) {
             if (check != 0) {
-                atn::Vector3 from = *pos + up;
                 atn::Vector3 to = near[i].mPos + up;
+                atn::Vector3 from = *pos + up;
                 if (lbl_8087EE98->fn_8004ED34(0, &from, &to, mask | 0x80000000, 0, 0) != 0) {
                     continue;
                 }
@@ -700,7 +701,7 @@ inline float GetColumnLength_unk(const atn::Matrix3x4& m, int i) {
 }
 
 // inferred: sets the matrix of a model and its largest scale axis (name invented)
-inline void SetModelMtx_unk(atn::Model* model, const atn::Matrix3x4& m) {
+static inline void SetModelMtx_unk(atn::Model* model, const atn::Matrix3x4& m) {
     __MtxCopy(model->mMtx.m, m.m);
     float sz = GetColumnLength_unk(m, 2);
     float sy = GetColumnLength_unk(m, 1);
@@ -710,7 +711,7 @@ inline void SetModelMtx_unk(atn::Model* model, const atn::Matrix3x4& m) {
 }
 
 // inferred: m = m * rot_z * rot_y * rot_x (name invented)
-inline void RotateZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
+static inline void RotateZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
     if (0.0f != rot.z) {
         atn::Matrix3x4::RotateAxis_unk(m, 'z', rot.z);
     }
@@ -2162,6 +2163,7 @@ static inline float DotV_unk(const atn::Vector3& a, const atn::Vector3& b) {
 // NONMATCHING: 99.78% - registers of the height h (f6/f8) and of `blocked`/`world` (r25/r21); the stack slots
 // match with the distance, up and the normal as temporaries
 int GameScene::fn_803CB044(GameSceneRoute_unk* out, CharaTask* chara, int check, int point) {
+    ColliManager_unk* world;
     atn::Vector3 fwd(0.0f, 0.0f, 1.0f);
     atn::ColliResult_unk unused;
     Mtx m;
@@ -2216,7 +2218,7 @@ int GameScene::fn_803CB044(GameSceneRoute_unk* out, CharaTask* chara, int check,
             int blocked = 0;
             if (point < 0) {
                 atn::ColliResult_unk result;
-                ColliManager_unk* world = lbl_8087EE98;
+                world = lbl_8087EE98;
                 if (world->fn_8004ED34(&result, &sphere.mCenter, &closest, chara->fn_80179D44() | 0x80000000, 0, 0) != 0) {
                     blocked = 1;
                 }
@@ -2269,21 +2271,19 @@ int GameScene::fn_803CB474(GameSceneRoute_unk* out, CharaTask* chara, int point,
     return 0;
 }
 
+// NONMATCHING: 99.65% - registers of the byte offset and of the base of mBC in the loop (swapped)
 int GameScene::fn_803CB618(GameSceneRoute_unk* out, CharaTask* chara) {
     int point = chara->mC38 - 1;
     if (chara->fn_80153B44() == 2) {
         point = chara->mC3C - 1;
     }
     for (unsigned int i = 0; i < mBC.size(); i++) {
-        gs::HideLink2_unk& link = mBC[i];
-        if (link.m08 == 0 || point != link.mFrom) {
+        if (mBC[i].m08 == 0 || point != mBC[i].mFrom) {
             continue;
         }
         int to = mBC[i].mTo;
-        gs::HidePoint& a = mAC[point];
-        gs::HidePoint& b = mAC[to];
-        atn::Vector3 dir(b.mPos.x - chara->mPos.x, b.mPos.y - chara->mPos.y, b.mPos.z - chara->mPos.z);
-        atn::Vector3 link2(b.mPos.x - a.mPos.x, b.mPos.y - a.mPos.y, b.mPos.z - a.mPos.z);
+        atn::Vector3 dir = mAC[to].mPos - chara->mPos;
+        atn::Vector3 link2 = mAC[to].mPos - mAC[point].mPos;
         out->mDir = dir;
         atn::Vector3 side;
         atn::Vector3 up(0.0f, 1.0f, 0.0f);
@@ -2507,7 +2507,7 @@ int GameScene::fn_803CC198(const atn::Vector3* pos, const atn::Vector3* dir, Cha
 }
 
 // inferred: a x b
-inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
+static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
     atn::Vector3 r;
     PSVECCrossProduct(&a, &b, &r);
     return r;

@@ -37,7 +37,7 @@ extern "C" void fn_800D2338(atn::Task* task);                                   
 extern "C" unsigned int fn_800DC6B4(const char* s);                             // inferred: string hash
 // inferred: sets the value `index` of the pane `name` (as in game/MenuCommonTask.cpp)
 PopupTask* lbl_8087F8A8; // inferred: the instance (.sbss of this unit, 0x8087F8A8)
-inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
+static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
     layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
 
@@ -298,10 +298,10 @@ class Font_unk;
 extern "C" atn::Font_unk* lbl_8087EEC8;                    // inferred: font
 extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, float f2, int a, int b); // inferred: width
 extern "C" std::basic_string<wchar_t> fn_800A4450(void* pane, int a, int b); // inferred: text of a pane
-inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
+static inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
     layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
-inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
+static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
     layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
 
@@ -677,7 +677,7 @@ static inline float MinF_unk(float a, float b) {
 }
 
 // inferred: weak copy 0x801156C4 (GetSetConfig_unk__Fv)
-inline SetConfig* GetSetConfig_unk() {
+static inline SetConfig* GetSetConfig_unk() {
     return SetConfig::sInstance;
 }
 

@@ -247,7 +247,7 @@ int Em309GhoulSimple::vf10C(HitMsg_unk* msg) {
 }
 
 // inferred: names invented (as in game/Em205Ogre.cpp)
-inline void SafeNormalize_unk(atn::Vector3* v) {
+static inline void SafeNormalize_unk(atn::Vector3* v) {
     if ((float)__fabs(PSVECSquareMag(v)) < 1.1920929e-7f) {
         return;
     }
@@ -760,7 +760,7 @@ void Em309GhoulSimple::vf108() {
 }
 
 // inferred: node position (name invented, as in game/Em205Ogre.cpp)
-inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
+static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 

@@ -42,16 +42,16 @@ extern "C" int fn_80219544(int member); // inferred: character id of a party mem
 class BattleTask;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
-inline ShopPoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* name) {
+static inline ShopPoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* name) {
     return layout->fn_801F4E8C(fn_800DC6B4(name));
 }
-inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
+static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
     layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
-inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
+static inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
     layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
-inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
+static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
     layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
 extern "C" void fn_804A4CE4(atn::Task* task, int face, int a, int b); // inferred: sets the face of a member
@@ -102,18 +102,20 @@ static const ShopUpGradeMenu_unk sMenus[4] = {
 
 ShopUpGrade* ShopUpGrade::sInstance;
 
-inline ShopLayout_unk* CreateLayout_unk(atn::Task* parent, const char* path) {
+static inline ShopLayout_unk* CreateLayout_unk(atn::Task* parent, const char* path) {
     return D2A_TaskInstance32_unk::Create(parent, path);
 }
 
 inline WeaponParamEntry_unk::~WeaponParamEntry_unk() {}
 
-// NONMATCHING: 98.72% - register allocation: the original keeps the offset of the member in r31
+// NONMATCHING: 99.42% - register allocation: the original keeps the offset of the member in r31 (`worn`
+// declared at the top, from declsweep)
 void ShopUpGrade::fn_8058AABC() {
+    int worn;
     for (unsigned int i = 0; i < 0x600; i++) {
         Inventory::Item_unk* item = Inventory::instance_->fn_80444804(i);
         if (item != 0 && item->mCode >= 1000000 && item->mCount <= 0) {
-            int worn = 0;
+            worn = 0;
             for (unsigned int j = 0; j < 7; j++) {
                 Inventory::Equip_unk& equip = Inventory::instance_->mEquip[j];
                 if (fn_8020EF04(item->mCode)) {

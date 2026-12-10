@@ -25,9 +25,9 @@ struct Box_unk {
     atn::Vector3 mMin;
     atn::Vector3 mMax;
 };
-inline atn::Vector3 BoxMin_unk(const atn::Model::Res_unk* r) { return r->mMin; }
-inline atn::Vector3 BoxMax_unk(const atn::Model::Res_unk* r) { return r->mMax; }
-inline float AbsF_unk(float x) {
+static inline atn::Vector3 BoxMin_unk(const atn::Model::Res_unk* r) { return r->mMin; }
+static inline atn::Vector3 BoxMax_unk(const atn::Model::Res_unk* r) { return r->mMax; }
+static inline float AbsF_unk(float x) {
     if (x < 0.0f) {
         x = -x;
     }

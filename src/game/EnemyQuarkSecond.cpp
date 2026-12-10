@@ -53,7 +53,7 @@ extern "C" inline GameTask* fn_80121F00() {
     return lbl_8087F430;
 }
 // inferred: route tables of the field, null without a field (name invented)
-inline GameScene* GetGameScene() {
+static inline GameScene* GetGameScene() {
     return fn_80121F00() != 0 ? fn_80121F00()->fn_8013C504() : 0;
 }
 extern "C" EnemyManager* fn_801A03E0(); // inferred: enemy manager
@@ -777,7 +777,7 @@ inline void SetCapsule_unk(atn::ColliCapsule* colli, const atn::ColliCapsuleShap
 }
 
 // inferred: capsule of the body collision (as in game/EnemyQuarkStand.cpp; names invented)
-inline atn::ColliCapsuleShape_unk QuarkGetCapsule_unk(atn::ColliCapsule& c) {
+static inline atn::ColliCapsuleShape_unk QuarkGetCapsule_unk(atn::ColliCapsule& c) {
     atn::ColliCapsuleShape_unk cap;
     cap.mStart = c.m3C;
     cap.mEnd = c.m48;
@@ -785,7 +785,7 @@ inline atn::ColliCapsuleShape_unk QuarkGetCapsule_unk(atn::ColliCapsule& c) {
     return cap;
 }
 // inferred: front direction of the character, copying the rotation first (as in game/EnemyQuarkStand.cpp)
-inline atn::Vector3 QuarkFrontY_unk(CharaTask* c) {
+static inline atn::Vector3 QuarkFrontY_unk(CharaTask* c) {
     atn::Vector3 dir(0.0f, 0.0f, 1.0f);
     Mtx m;
     float rotY = c->mRot.y;
@@ -794,14 +794,14 @@ inline atn::Vector3 QuarkFrontY_unk(CharaTask* c) {
     return dir;
 }
 // inferred: front direction of the character (reads the rotation inside; as in game/EnemyQuarkStand.cpp)
-inline atn::Vector3 QuarkFrontOf_unk(CharaTask* c) {
+static inline atn::Vector3 QuarkFrontOf_unk(CharaTask* c) {
     atn::Vector3 dir(0.0f, 0.0f, 1.0f);
     atn::Matrix3x4 m;
     m.SetRotationY_unk(c->mRot.y);
     PSMTXMultVec(m.m, &dir, &dir);
     return dir;
 }
-inline void QuarkSetCapsule_unk(atn::ColliCapsule& c, const atn::ColliCapsuleShape_unk& cap) {
+static inline void QuarkSetCapsule_unk(atn::ColliCapsule& c, const atn::ColliCapsuleShape_unk& cap) {
     c.m3C = cap.mStart;
     c.m48 = cap.mEnd;
     c.m54 = cap.mRadius;
@@ -816,7 +816,7 @@ void EnemyQuarkSecond::fn_8033AB88() {
 }
 
 // inferred: position of a node (as in game/Em301LShade.cpp); name invented
-inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
+static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 
@@ -993,7 +993,7 @@ static void fn_8033E8D4(EnemyQuarkSecond* self, int flat, const atn::Vector3* ta
 
 // inferred: plays `efp` on the model with the default placement, locals in the other order (as LaserEffect_unk of
 // game/Em316LaserSphere.cpp); name invented
-inline void PlayEffectB_unk(atn::EfpFile* efp, atn::Model* model) {
+static inline void PlayEffectB_unk(atn::EfpFile* efp, atn::Model* model) {
     atn::Vector3 pos;
     atn::Vector3 rot;
     Color4f_unk color;
@@ -1238,8 +1238,17 @@ inline bool IsBurstTarget_unk(CharaTask* c) {
 
 // inferred: burst (state 14): a bullet and a ring of homing bullets at the party (as fn_802692B4 of
 // game/Em201ZanGurgFinal.cpp)
-// NONMATCHING: 96.8% - stack slots (the original keeps the homing parameters above the matrices and the target
-// array 4 bytes higher) and register allocation (one more saved register: the array base); 4 variants
+// NONMATCHING: 98.04% - stack slots (the original frame is 0x10 smaller and keeps the target array 4 bytes higher)
+// and register allocation; the front through an inline as Em201ZanGurgFinal::fn_802692B4 (96.8 -> 98.0)
+// inferred: forward direction of the rotation (as FrontR_unk of game/Em201ZanGurgFinal.cpp; name invented)
+static inline atn::Vector3 QFrontR_unk(const atn::Vector3& rot) {
+    atn::Vector3 v(0.0f, 0.0f, 1.0f);
+    Mtx m;
+    PSMTXRotRad(m, 'y', rot.y);
+    PSMTXMultVec(m, &v, &v);
+    return v;
+}
+
 void EnemyQuarkSecond::fn_8033DB8C() {
     if (m14B4 == 0) {
         if (mMotion.mTracks[0].m08 >= 45.0f) {
@@ -1259,13 +1268,11 @@ void EnemyQuarkSecond::fn_8033DB8C() {
             }
             int id = lbl_8087F048->fn_800F8548();
             for (int i = 0; i < (int)n; i++) {
-                atn::Vector3 dir;
                 Mtx m;
+                atn::Vector3 dir;
                 PSMTXRotRad(m, 'y', (float)i * (6.2831855f / (float)(int)n));
-                atn::Vector3 front(0.0f, 0.0f, 1.0f);
-                Mtx r;
-                PSMTXRotRad(r, 'y', mRot.y);
-                PSMTXMultVec(r, &front, &front);
+                atn::Vector3 front;
+                front = QFrontR_unk(mRot);
                 dir = front;
                 PSMTXMultVec(m, &dir, &dir);
                 dir.y += 0.4f;
@@ -1318,7 +1325,7 @@ inline void QuarkSetJumpZ_unk(EnemyQuarkSecond* self, const atn::Vector3& target
 }
 
 // inferred: the motion of track 0 is within `frames` of its end (as EnemyQuarkStand; name invented)
-inline bool QuarkNearEnd_unk(atn::Model* model, float frames) {
+static inline bool QuarkNearEnd_unk(atn::Model* model, float frames) {
     float end = model->fn_80097D7C(0);
     bool ok = false;
     if (model->mTracks[0].m08 >= end - frames) {
@@ -1341,17 +1348,17 @@ inline void QuarkTurnTo_unk(EnemyQuarkSecond* self, const atn::Vector3* target) 
 }
 
 // inferred: horizontal and full distance between two points (as EnemyQuarkStand; names invented)
-inline float QuarkDistXZ_unk(const atn::Vector3& to, const atn::Vector3& from) {
+static inline float QuarkDistXZ_unk(const atn::Vector3& to, const atn::Vector3& from) {
     atn::Vector3 d(to.x - from.x, to.y - from.y, to.z - from.z);
     return sqrt(d.x * d.x + d.z * d.z);
 }
-inline float QuarkDist_unk(const atn::Vector3& to, const atn::Vector3& from) {
+static inline float QuarkDist_unk(const atn::Vector3& to, const atn::Vector3& from) {
     atn::Vector3 d = to - from;
     return PSVECMag(&d);
 }
 
 // inferred: (b - a) * t + a (as EnemyQuarkStand; name invented)
-inline atn::Vector3 QuarkLerp_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
+static inline atn::Vector3 QuarkLerp_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
     return (b - a) * t + a;
 }
 
@@ -1603,7 +1610,7 @@ inline atn::Vector3 QuarkFront_unk(const atn::Vector3& rot, float dist) {
 }
 
 // inferred: random value in [lo, lo + range] (name invented)
-inline float QuarkRand_unk(float range, float lo) {
+static inline float QuarkRand_unk(float range, float lo) {
     return range * ((float)rand() / 32767.0f) + lo;
 }
 
@@ -2066,7 +2073,7 @@ void EnemyQuarkSecond::fn_80341EE4() {
 }
 
 // inferred: plays an effect on the model at the origin (as EnemyQuarkStand; name invented)
-inline void QuarkPlayEffectAt_unk(atn::EfpFile* efp, atn::Model* model) {
+static inline void QuarkPlayEffectAt_unk(atn::EfpFile* efp, atn::Model* model) {
     Color4f_unk color;
     color.r = 1.0f;
     color.g = 1.0f;
@@ -2408,26 +2415,36 @@ void EnemyQuarkSecond::fn_80344DF4() {
 
 // inferred: point at `dist` from this enemy toward `target`, turned in steps of 45 degrees until the segment
 // from 5 above is free (direction from the target to this, the hit constructed once before the loop)
-// NONMATCHING: 91.0% - registers of the height/distance sum and of the loop pointers (r27-r30), order of the
-// first result products
+// inferred: v rotated by m (as CharaTask::vfD8; name invented)
+static inline void QMultVec_unk(const Mtx m, const atn::Vector3& src, atn::Vector3& dst) {
+    atn::VecAssign_unk(dst, src);
+    PSMTXMultVec(m, &dst, &dst);
+}
+
+// NONMATCHING: 99.69% - registers of the loop pointers; the form of CharaTask::vfD8 (matrix outside the loop, the
+// rotation and the copy through inlines) with the distance and the height declared where they are first used
+// (91.0 -> 99.7)
 atn::Vector3 EnemyQuarkSecond::vfD8(CharaTask* target) {
-    float dist = 25.0f;
-    float height = 5.0f;
     atn::Vector3 from = mPos;
     atn::Vector3 dir = mPos - target->mPos;
     if (PSVECSquareMag(&dir) > 0.001f) {
         PSVECNormalize(&dir, &dir);
     } else {
-        dir.Set_unk(0.0f, 0.0f, 1.0f);
+        dir.x = 0.0f;
+        dir.y = 0.0f;
+        dir.z = 1.0f;
     }
+    float dist = 25.0f;
     atn::Vector3 result = from - dir * dist;
+    float height = 5.0f;
     atn::ColliResult_unk hit;
+    Mtx m;
     for (unsigned int i = 0; i < 8; i++) {
-        Mtx m;
         PSMTXRotRad(m, 'y', (float)i * 0.25f * 3.1415927f);
-        atn::Vector3 d = dir;
-        PSMTXMultVec(m, &d, &d);
-        atn::Vector3 to = from;
+        atn::Vector3 d;
+        QMultVec_unk(m, dir, d);
+        atn::Vector3 to;
+        atn::VecAssign_unk(to, from);
         to.y += height;
         atn::Vector3 at = to - d * (height + dist);
         if (lbl_8087EE98->fn_8004ED34(&hit, &to, &at, 0x80000000, 0, 0) == 0) {

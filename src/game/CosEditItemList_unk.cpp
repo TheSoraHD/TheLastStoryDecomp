@@ -159,8 +159,9 @@ extern "C" int fn_80219558(int id);            // inferred: party member of a ch
 
 // inferred: state 2, the list of the equipments of the slot m1E4: A equips the item (taking it
 // from the member who has it), B goes back, the two shoulder buttons sort the list
-// NONMATCHING: 96.9% - registers and scheduling
+// NONMATCHING: 97.9% - registers and scheduling (`own` declared at the top, from declsweep)
 void CosEditProtector::fn_801D8560() {
+    Inventory::Equip_unk* own;
     if (mB34[m1E4].size() != 0 && m80 < (int)mB34[m1E4].size()) {
         CosEditItem_unk* e = &mB34[m1E4][m80];
         if (e != 0) {
@@ -204,7 +205,7 @@ void CosEditProtector::fn_801D8560() {
                     return;
                 }
                 int other = fn_80219558(e->mOwner);
-                Inventory::Equip_unk* own = &Inventory::instance_->mEquip[member];
+                own = &Inventory::instance_->mEquip[member];
                 CharaTask* otherChara = (CharaTask*)((NewCampTask*)m48)->fn_80530384(other).m04;
                 CosEditItem_unk back;
                 back.Clear_unk();
@@ -303,6 +304,7 @@ void CosEditProtector::fn_801D8560() {
 // inferred: state 3, the list of the protectors of the slot m1E4 (as fn_801D8560)
 // NONMATCHING: 98.7% - registers and scheduling
 void CosEditProtector::fn_801D8CC4() {
+    int member;
     if (mB4C.size() != 0 && m80 < (int)mB4C.size()) {
         CosEditWeaponItem_unk* e = &mB4C[m80];
         WeaponParamEntry_unk* item = fn_80206C50(e->mId);
@@ -321,7 +323,7 @@ void CosEditProtector::fn_801D8CC4() {
         }
         if (mB4C.size() != 0 && m80 < (int)mB4C.size()) {
             CharaTask* chara = fn_801CF334()->mChara;
-            int member = fn_801CF334()->mFace;
+            member = fn_801CF334()->mFace;
             CosEditWeaponItem_unk* e = &mB4C[m80];
             int ok;
             if (e->mOwner >= 0) {
@@ -1153,8 +1155,8 @@ extern "C" void* fn_80218BB4(int member); // inferred: equipment priorities of a
 
 // inferred: free entry of the equipment list `slot` that the priorities of the member prefer (a: from
 // the item it wears)
-// NONMATCHING: 98.2% - registers and scheduling
 CosEditItem_unk* CosEditProtector::fn_801DCE88(int member, int slot, int a) {
+    EquipParamEntry_unk* item; // inferred: declared at the top (register numbering of the original)
     void* priorities = fn_80218BB4(member);
     CosEditItem_unk* result = 0;
     EquipParamEntry_unk* best = fn_801CFAA8(member, slot);
@@ -1166,7 +1168,7 @@ CosEditItem_unk* CosEditProtector::fn_801DCE88(int member, int slot, int a) {
     for (unsigned int i = 0; i < count; i++) {
         CosEditItem_unk* e = &list[i];
         if (e->mOwner < 0 && e->mEnabled != 0) {
-            EquipParamEntry_unk* item = e->mItem;
+            item = e->mItem;
             if (fn_801DC9A4(priorities, best, item) == item) {
                 best = item;
                 result = e;
@@ -1794,6 +1796,7 @@ inline void SetTaskUV_unk(atn::D2A_Task* task, const char* name, const CosEditLi
 // inferred: shows the weapons and the protectors that the member wears (names and icons)
 // NONMATCHING: 98.7% - registers of the item/data temporaries; pool offsets until the rest of the unit is written
 void CosEditProtector::fn_801E714C(int member, atn::D2A_Task* task) {
+    int icon;
     if (task == 0) {
         return;
     }
@@ -1802,7 +1805,7 @@ void CosEditProtector::fn_801E714C(int member, atn::D2A_Task* task) {
     WeaponParamEntry_unk* item = fn_801CFA5C(member, 0);
     ItemParamEntry_unk* data = fn_80211480(item->fn_80206BE4());
     if (item != 0 && data != 0) {
-        int icon = (Inventory::instance_)->fn_80444BE8(data);
+        icon = (Inventory::instance_)->fn_80444BE8(data);
         SetListText_unk(task, "main", data->mName);
         uv = (Inventory::instance_)->fn_80444C50(icon);
         SetTaskUV_unk(task, "mainIconUv", uv);

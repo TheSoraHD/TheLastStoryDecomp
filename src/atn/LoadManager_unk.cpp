@@ -351,7 +351,7 @@ inline void GetFileInfo_unk(int entry, unsigned long long& pos, unsigned int& si
 }
 
 // inferred: the archive data is loaded
-inline int IsLoaded_unk(PfsArchive_unk* archive) {
+static inline int IsLoaded_unk(PfsArchive_unk* archive) {
     int loaded = 0;
     if (archive->mData.fn_80473EFC() == 3 && archive->mData.fn_80470580() != 0) {
         loaded = 1;

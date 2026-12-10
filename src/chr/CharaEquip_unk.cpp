@@ -442,7 +442,7 @@ void CharaEquip_unk::fn_805659B4() {
 
 #define EQUIP_MAX(a, b) ((a) > (b) ? (a) : (b))
 
-inline float Mag_unk(const atn::Vector3& v) {
+static inline float Mag_unk(const atn::Vector3& v) {
     return PSVECMag(&v);
 }
 
@@ -458,11 +458,11 @@ inline atn::Scene* SceneOf_unk(atn::Model& model) {
 
 // inferred: length of a column of a matrix and the largest scale of a matrix (names invented, as in
 // gmk/ArenaFloor.cpp: the z column first)
-inline float ColLen_unk(const atn::Matrix3x4& mtx, int i) {
+static inline float ColLen_unk(const atn::Matrix3x4& mtx, int i) {
     atn::Vector3 v(mtx.m[0][i], mtx.m[1][i], mtx.m[2][i]);
     return PSVECMag(&v);
 }
-inline float MaxScale_unk(const atn::Matrix3x4& mtx) {
+static inline float MaxScale_unk(const atn::Matrix3x4& mtx) {
     float sz = ColLen_unk(mtx, 2);
     float sy = ColLen_unk(mtx, 1);
     float sx = ColLen_unk(mtx, 0);
@@ -537,7 +537,7 @@ void CharaEquip_unk::fn_80566010() {
 }
 
 // inferred: plays an effect on a model (name invented)
-inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
+static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     EffectColor_unk color;
     color.r = 1.0f;
     color.g = 1.0f;

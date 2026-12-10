@@ -24,7 +24,7 @@ extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
 extern "C" HitInfo_unk* fn_80219E6C(int id); // inferred: bullet/skill data by id
 extern "C" GameTask* lbl_8087F430;
 // inferred: weak getter of the field (lwz r3, lbl_8087F430; blr; as in gmk/Cannonball.cpp)
-extern "C" inline GameTask* fn_80121F00() {
+static inline GameTask* fn_80121F00() {
     return lbl_8087F430;
 }
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
@@ -43,7 +43,7 @@ class EffectManager;
 extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 // inferred: node position (name invented, as in game/Em303KrakenFootMp.cpp)
-inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
+static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 
@@ -628,7 +628,7 @@ inline atn::Vector3 GetFront_unk(const float& rot) {
     return dir;
 }
 // inferred: opposite vector (name invented)
-inline atn::Vector3 Neg_unk(const atn::Vector3& v) {
+static inline atn::Vector3 Neg_unk(const atn::Vector3& v) {
     return atn::Vector3(-v.x, -v.y, -v.z);
 }
 

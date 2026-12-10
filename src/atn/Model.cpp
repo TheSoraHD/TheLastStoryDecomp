@@ -136,7 +136,7 @@ void MaterialSet_unk::fn_80089AD4() {
 }
 
 // inferred: the texture has an image or finished loading
-inline int IsTextureReady_unk(atn::Texture_unk* tex) {
+static inline int IsTextureReady_unk(atn::Texture_unk* tex) {
     int ready = 0;
     if (tex->mImage != 0 || (((atn::Texture*)tex)->fn_800D59B8() == 0 && tex->m20.fn_80473EFC() == 3)) {
         ready = 1;
@@ -1637,7 +1637,7 @@ extern "C" void fn_80099010(MotionPose_unk* pose, const ModelJoint_unk* joint);
 int lbl_8087D7A8 = -4;
 
 template <class T>
-inline void Swap_unk(T& a, T& b) {
+static inline void Swap_unk(T& a, T& b) {
     T t = a;
     a = b;
     b = t;
@@ -1671,7 +1671,7 @@ void Median3_unk(T* a, T* b, T* c, C& comp) {
 }
 
 template <class T, class Compare>
-inline T* MinElement_unk(T* first, T* last, Compare& comp) {
+static inline T* MinElement_unk(T* first, T* last, Compare& comp) {
     T* it;
     T* result = first;
     if (first != last) {
@@ -2120,13 +2120,14 @@ void Model::fn_80093F58(const void* p) {
 // inferred: replaces the node edits and rebuilds the node -> edit table
 // NONMATCHING: 98.1% - registers of the -1 fill loop and of the copy in the inlined Assign_unk
 void Model::fn_80094420(const SimpleVector<NodeEdit_unk>& edits) {
+    Res_unk* res;
     mD8.clear();
     for (int i = 0; i < GetRes_unk()->m44; i++) {
         mE4.mData[i] = -1;
     }
     mD8 = edits;
     for (unsigned int i = 0; i < mD8.mSize; i++) {
-        Res_unk* res = GetRes_unk();
+        res = GetRes_unk();
         for (int j = 0; j < res->m44; j++) {
             if (res->m48[j]->m14 == mD8.mData[i].m00) {
                 mE4.mData[j] = i;

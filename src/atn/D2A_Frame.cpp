@@ -8,7 +8,7 @@
 namespace atn {
 
 // inferred: converts a [0,1] float channel to 0..255 (inline, name invented; same as D2A_Line)
-inline unsigned int fn_ToU8(const float& f) {
+static inline unsigned int fn_ToU8(const float& f) {
     return (f >= 1.0f) ? 255 : (f <= 0.0f) ? 0 : (unsigned int)(f * 255.0f + 0.5f);
 }
 

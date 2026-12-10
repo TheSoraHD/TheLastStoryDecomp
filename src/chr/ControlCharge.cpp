@@ -25,7 +25,7 @@
 
 extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
-inline bool IsArenaMode_unk(int mode) {
+static inline bool IsArenaMode_unk(int mode) {
     bool result = true;
     if (mode != 0 && mode != 1) {
         result = false;
@@ -57,7 +57,7 @@ struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
 
 // inferred: facing direction of the rotation `rot` (name invented, as in chr/ControlCdnStone.cpp)
-inline atn::Vector3 FrontDir_unk(const atn::Vector3& rot) {
+static inline atn::Vector3 FrontDir_unk(const atn::Vector3& rot) {
     atn::Vector3 v(0.0f, 0.0f, 1.0f);
     atn::Matrix3x4 mtx;
     mtx.SetRotationY_unk(rot.y);
@@ -66,7 +66,7 @@ inline atn::Vector3 FrontDir_unk(const atn::Vector3& rot) {
 }
 
 // inferred: name invented (as in game/CharaTask.cpp)
-inline float LengthXZ_unk(const atn::Vector3& v) {
+static inline float LengthXZ_unk(const atn::Vector3& v) {
     return sqrt(v.x * v.x + v.z * v.z);
 }
 

@@ -146,7 +146,7 @@ public:
     void fn_8029207C();
     void fn_802921F8();
     int fn_80292C9C();
-    void fn_80292DB4();
+    int fn_80292DB4(); // inferred: 0 when there is no HoverPoint (the result is not used)
 
     CharaTask* m14B0; // inferred: target
     int m14B4;        // inferred: step of the state

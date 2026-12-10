@@ -158,12 +158,12 @@ int Em316LastLaser::vf0C() {
 }
 
 // inferred: node position (as in game/Em205Ogre.cpp; name invented)
-inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
+static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 
 // inferred: m = m * rotation(r) z, y, x (as in game/Em403WarLion.cpp; name invented)
-inline atn::Matrix3x4& MakeRotationZYX_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
+static inline atn::Matrix3x4& MakeRotationZYX_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
     m.SetIdentity();
     if (r.z != 0.0f) {
         Mtx t;
@@ -211,12 +211,12 @@ inline void LaserTrace::Update_unk() {
 }
 
 // inferred: squared length (as in game/CrowdSimulation.cpp; name invented)
-inline float LengthSq_unk(const atn::Vector3& v) {
+static inline float LengthSq_unk(const atn::Vector3& v) {
     return PSVECSquareMag(&v);
 }
 
 // inferred: the player can be aimed at (name invented)
-inline bool CanTarget_unk(CharaTask* chara) {
+static inline bool CanTarget_unk(CharaTask* chara) {
     return chara->IsFree_unk() && !chara->IsGrappled_unk();
 }
 

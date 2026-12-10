@@ -30,18 +30,18 @@ extern "C" double cos(double x);
 // inferred: sound effects (the second one is the flock)
 static const char* const sSe[] = {"SE_TWGIM_004", "SE_TWGIM_005"};
 
-inline void __SetTrans3_unk(atn::Matrix3x4& m, float x, float y, float z) {
+static inline void __SetTrans3_unk(atn::Matrix3x4& m, float x, float y, float z) {
     m.m[0][3] = x;
     m.m[1][3] = y;
     m.m[2][3] = z;
 }
 // inferred: float wrapper of atan2 (name invented; it loads x before y)
-inline float Atan2_unk(float y, float x) {
+static inline float Atan2_unk(float y, float x) {
     return atan2(y, x);
 }
 #define __MAX_unk(a, b) ((a) > (b) ? (a) : (b))
 // inferred: rotation matrix z * y * x (as in gmk/Bat.cpp)
-inline void __MakeRotation_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
+static inline void __MakeRotation_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
     m.SetIdentity();
     if (r.z != 0.0f) {
         Mtx t;
@@ -65,11 +65,11 @@ inline void __MakeRotation_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
         __MtxCopy(m.m, t);
     }
 }
-inline atn::Vector3 GetCol_unk(const atn::Matrix3x4& m, int i) {
+static inline atn::Vector3 GetCol_unk(const atn::Matrix3x4& m, int i) {
     return atn::Vector3(m.m[0][i], m.m[1][i], m.m[2][i]);
 }
 // inferred: largest scale axis of a matrix (as in gmk/Bat.cpp)
-inline float MaxScale_unk(const atn::Matrix3x4& mtx) {
+static inline float MaxScale_unk(const atn::Matrix3x4& mtx) {
     atn::Vector3 s;
     atn::Vector3 az = GetCol_unk(mtx, 2);
     float sz = PSVECMag(&az);

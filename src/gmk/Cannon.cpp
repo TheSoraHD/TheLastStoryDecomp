@@ -19,7 +19,7 @@ extern "C" atn::EffectManager* lbl_8087F3C0;
 // lbl_8087EF10 (debug menu root) is declared in the headers
 
 // inferred: plays an effect at the model (as in gmk/Cannonball.cpp; name invented)
-inline void PlayEfp_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
+static inline void PlayEfp_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
     atn::Vector3 pos;
     atn::Vector3 rot;
     Color4f_unk color;

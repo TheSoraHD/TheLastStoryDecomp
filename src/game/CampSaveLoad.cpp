@@ -39,10 +39,10 @@ struct Pad_unk;
 extern "C" Pad_unk* lbl_8087EF70;
 extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
 extern "C" int fn_800A55AC(void* pad, int port, int button); // inferred: button repeated
-inline int IsTriggered_unk(int button) {
+static inline int IsTriggered_unk(int button) {
     return lbl_8087EF70 != 0 ? fn_800A555C(lbl_8087EF70, 0, button) : 0;
 }
-inline bool IsRepeated_unk(int button) {
+static inline bool IsRepeated_unk(int button) {
     return lbl_8087EF70 != 0 ? fn_800A55AC(lbl_8087EF70, 0, button) : 0;
 }
 
@@ -56,7 +56,7 @@ extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 // inferred: 2D point of a d2anime pane (names invented)
 // inferred: position of the pane `hash` of `layout`
 // inferred: sets the value `index` of the pane `name` (name invented)
-inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
+static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
     layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
 extern "C" int wcscmp(const wchar_t* a, const wchar_t* b);
@@ -260,10 +260,10 @@ inline void SetPaneText_unk(atn::D2A_Task* anime, const char* name, const wchar_
 extern "C" void fn_800D2338(atn::Task* task); // inferred: removes the task
 
 // inferred: sets a text or a value of the pane `name` of a layout (names invented)
-inline void SetLayoutText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
+static inline void SetLayoutText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
     layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
-inline void SetLayoutValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
+static inline void SetLayoutValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
     layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
 

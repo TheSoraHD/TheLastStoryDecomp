@@ -31,7 +31,7 @@
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 extern "C" GameTask* lbl_8087F430;
 // inferred: shakes the camera of the field keeping the parity of the frame (as gmk/ShakeCamera)
-inline void Shake_unk(GameTask* field, int frame, float x, float y) {
+static inline void Shake_unk(GameTask* field, int frame, float x, float y) {
     field->mCamera.mShake.mFrame = field->mCamera.mShake.mFrame % 2;
     field->mCamera.mShake.mLength = frame;
     field->mCamera.mShake.mWidth = x;
@@ -64,7 +64,7 @@ extern "C" atn::RenderConfig* lbl_8087EFA8;
 extern "C" float PSVECSquareMag(const atn::Vector3* v);
 
 // inferred: as in game/CharaTask.cpp (names invented)
-inline float GetMotionLength_unk(atn::Model* model, int id) {
+static inline float GetMotionLength_unk(atn::Model* model, int id) {
     atn::LH_Motion* motion = model->fn_80097D40(id);
     float length = motion != 0 ? motion->fn_800A08D4() : 30.0f;
     if (length == 0.0f) {
@@ -72,7 +72,7 @@ inline float GetMotionLength_unk(atn::Model* model, int id) {
     }
     return length;
 }
-inline float Clamp01_unk(float x) {
+static inline float Clamp01_unk(float x) {
     if (x < 0.0f) {
         x = 0.0f;
     } else if (x > 1.0f) {
@@ -80,7 +80,7 @@ inline float Clamp01_unk(float x) {
     }
     return x;
 }
-inline float LengthSq_unk(const atn::Vector3& v) {
+static inline float LengthSq_unk(const atn::Vector3& v) {
     return PSVECSquareMag(&v);
 }
 
@@ -88,7 +88,7 @@ inline float LengthSq_unk(const atn::Vector3& v) {
 
 struct HitResult_unk;
 // inferred: as in game/Em206EggMonster.cpp (name invented)
-inline float WrapDeg_unk(float deg) {
+static inline float WrapDeg_unk(float deg) {
     float d = fmod(deg, 360.0);
     if (d > 180.0f) {
         d -= 360.0f;
@@ -453,7 +453,7 @@ atn::Vector3 LastCocoonQuadruped::vf64(int center) {
 }
 
 // inferred: sets the segment and the radius of a capsule (name invented)
-inline void SetCapsule_unk(atn::ColliCapsule& c, const atn::Vector3& a, const atn::Vector3& b, float r) {
+static inline void SetCapsule_unk(atn::ColliCapsule& c, const atn::Vector3& a, const atn::Vector3& b, float r) {
     c.m3C = a;
     c.m48 = b;
     c.m54 = r;

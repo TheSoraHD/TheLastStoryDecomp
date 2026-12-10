@@ -24,7 +24,7 @@
 #include "game/GameSceneFind_unk.h"
 
 // inferred: node position (as in game/Em205Ogre.cpp; name invented)
-inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
+static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 extern "C" GameTask* lbl_8087F430;
@@ -55,7 +55,7 @@ extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared len
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 // inferred: GameScene::FindPlace_unk with the array read inside the loop (as in game/Em208Queen.cpp)
-inline gs::WarpPoint* FindRoutePlace2_unk(GameScene* table, int id) {
+static inline gs::WarpPoint* FindRoutePlace2_unk(GameScene* table, int id) {
     for (unsigned int i = 0; i < table->m78.size(); i++) {
         gs::WarpPoint* places = table->m78.mData;
         if (id == places[i].mId) {
@@ -66,7 +66,7 @@ inline gs::WarpPoint* FindRoutePlace2_unk(GameScene* table, int id) {
 }
 
 // inferred: name invented (as in game/CharaTask.cpp)
-inline float LengthXZ_unk(const atn::Vector3& v) {
+static inline float LengthXZ_unk(const atn::Vector3& v) {
     return sqrt(v.x * v.x + v.z * v.z);
 }
 
@@ -648,7 +648,7 @@ void QuadrupedTask::fn_80567968(const atn::Vector3& target, int arg, float speed
 }
 
 // inferred: length of a motion, 30 frames when it is missing (as in game/Em403WarLion.cpp); name invented
-inline float GetMotionLength_unk(atn::Model* model, int id) {
+static inline float GetMotionLength_unk(atn::Model* model, int id) {
     atn::LH_Motion* motion = model->fn_80097D40(id);
     float length = motion != 0 ? motion->fn_800A08D4() : 30.0f;
     if (length == 0.0f) {
@@ -656,7 +656,7 @@ inline float GetMotionLength_unk(atn::Model* model, int id) {
     }
     return length;
 }
-inline float Clamp01_unk(float x) {
+static inline float Clamp01_unk(float x) {
     if (x < 0.0f) {
         x = 0.0f;
     } else if (x > 1.0f) {
@@ -734,12 +734,12 @@ void QuadrupedTask::vf24() {
 }
 
 // inferred: rotation of a node pose (name invented; read through an inline, found with the Val_unk probe)
-inline atn::Quaternion_unk RotOf_unk(const atn::MotionBuffer& node) {
+static inline atn::Quaternion_unk RotOf_unk(const atn::MotionBuffer& node) {
     return node.m10;
 }
 
 // inferred: rotation around an axis (name invented, as in game/Em403WarLion.cpp)
-inline atn::Quaternion_unk QuatAxis_unk(const atn::Vector3& axis, float rad) {
+static inline atn::Quaternion_unk QuatAxis_unk(const atn::Vector3& axis, float rad) {
     atn::Quaternion_unk q;
     C_QUATRotAxisRad(&q, &axis, rad);
     return q;

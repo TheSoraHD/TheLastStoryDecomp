@@ -34,7 +34,7 @@ extern "C" int fn_800A58D0(void* pad, int port);
 inline void SetTaskFloat_unk(atn::D2A_Task* task, const char* name, float value);
 inline void SetTaskText_unk(atn::D2A_Task* task, const char* name, const wchar_t* text);
 extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int loop); // inferred: d2anime task
-inline atn::D2A_Task* GetD2A_unk(atn::D3Anime* anime) {
+static inline atn::D2A_Task* GetD2A_unk(atn::D3Anime* anime) {
     return (atn::D2A_Task*)anime->GetTask();
 }
 // inferred: functions on the d2anime task of a page (names unknown)
@@ -102,18 +102,18 @@ static const char* const sCursorNames[10] = {
 static atn::Vector3 sOffset(500.0f, 0.0f, 0.0f);
 
 // inferred: (b - a) * t + a (name invented)
-inline atn::Vector3 LerpFrom_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
+static inline atn::Vector3 LerpFrom_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
     return (b - a) * t + a;
 }
 
-inline NewCampPartsPoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* name) {
+static inline NewCampPartsPoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* name) {
     return layout->fn_801F4E8C(fn_800DC6B4(name));
 }
 // inferred: set a text/value of the pane `name` (names invented)
-inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
+static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
     layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
-inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
+static inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
     layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
 // inferred: the layout (0x58) taken as a byte offset here and as the member in SetTaskText_unk: with the same

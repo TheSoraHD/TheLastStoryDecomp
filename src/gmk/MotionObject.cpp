@@ -29,7 +29,7 @@ extern "C" atn::Matrix3x4 lbl_807C7060;
 struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
 
-inline void PlayEfp_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
+static inline void PlayEfp_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
     atn::Vector3 pos;
     atn::Vector3 rot;
     Color4f_unk color;
@@ -47,7 +47,7 @@ inline void PlayEfp_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* 
 }
 
 // inferred: plays an effect at a position (name invented)
-inline void PlayEfpAt_unk(atn::EffectManager* mgr, atn::EfpFile* efp, const atn::Vector3& pos,
+static inline void PlayEfpAt_unk(atn::EffectManager* mgr, atn::EfpFile* efp, const atn::Vector3& pos,
                           const atn::Vector3& rot, float scale) {
     Color4f_unk color;
     color.r = 1.0f;

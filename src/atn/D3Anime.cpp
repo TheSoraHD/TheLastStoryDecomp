@@ -19,10 +19,10 @@ extern "C" atn::D2A_Task* fn_801F3FF8(atn::Task* parent, const char* path, int a
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 
 // inferred: frustum of the camera of the render manager and sphere test (inlined; names invented)
-inline Frustum_unk* GetFrustum_unk(atn::RenderManager* manager) {
+static inline Frustum_unk* GetFrustum_unk(atn::RenderManager* manager) {
     return &manager->mCamera.mFrustum;
 }
-inline bool IsCulled_unk(Frustum_unk* frustum, const atn::Sphere& sphere) {
+static inline bool IsCulled_unk(Frustum_unk* frustum, const atn::Sphere& sphere) {
     return frustum->fn_8004FF58(&sphere) == 0;
 }
 
@@ -114,12 +114,12 @@ void D3Anime::vf14() {
 }
 
 // inferred: matrix helpers of the engine (names invented)
-inline Matrix3x4 MakeScale_unk(const Vector3& v) {
+static inline Matrix3x4 MakeScale_unk(const Vector3& v) {
     Matrix3x4 r;
     PSMTXScale(r.m, v.x, v.y, v.z);
     return r;
 }
-inline Matrix3x4 MakeTrans_unk(const Vector3& v) {
+static inline Matrix3x4 MakeTrans_unk(const Vector3& v) {
     Matrix3x4 r;
     PSMTXTrans(r.m, v.x, v.y, v.z);
     return r;
@@ -135,11 +135,11 @@ inline Vector3 operator*(const Matrix3x4& m, const Vector3& v) {
     return r;
 }
 // inferred: scale matrix from components (the vector temporary is built inside)
-inline Matrix3x4 MakeScale_unk(float x, float y, float z) {
+static inline Matrix3x4 MakeScale_unk(float x, float y, float z) {
     return MakeScale_unk(Vector3(x, y, z));
 }
 // inferred: m = m * trans(x, y, z); the translation is declared before the product (stack order)
-inline void Translate_unk(Matrix3x4& m, float x, float y, float z) {
+static inline void Translate_unk(Matrix3x4& m, float x, float y, float z) {
     Matrix3x4 t = MakeTrans_unk(Vector3(x, y, z));
     m = m * t;
 }

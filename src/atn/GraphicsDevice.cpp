@@ -404,7 +404,7 @@ int GraphicsDevice_unk::fn_800713D4(int width, int height) {
 }
 
 // inferred: ARGB word to GXColor
-inline GXColor ToGXColor_unk(unsigned int argb) {
+static inline GXColor ToGXColor_unk(unsigned int argb) {
     GXColor color;
     color.b = argb;
     color.r = argb >> 16;
@@ -945,14 +945,14 @@ extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" void fn_800D5C84(float m[3][4], float sx, float sy, float c, float s, float tx, float ty);
 // inferred: projection parameters read through getters (the original loads the arguments right to left,
 // as in atn/TextureDraw_unk.cpp)
-inline float GetTop_unk(const Camera_unk* c) { return c->mTop; }
-inline float GetBottom_unk(const Camera_unk* c) { return c->mBottom; }
-inline float GetLeft_unk(const Camera_unk* c) { return c->mLeft; }
-inline float GetRight_unk(const Camera_unk* c) { return c->mRight; }
+static inline float GetTop_unk(const Camera_unk* c) { return c->mTop; }
+static inline float GetBottom_unk(const Camera_unk* c) { return c->mBottom; }
+static inline float GetLeft_unk(const Camera_unk* c) { return c->mLeft; }
+static inline float GetRight_unk(const Camera_unk* c) { return c->mRight; }
 extern "C" void fn_800D5E18(float m[3][4], float t, float b, float l, float r, float scaleS, float scaleT,
                             float transS, float transT);
 
-inline atn::Matrix3x4 MtxMul_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
+static inline atn::Matrix3x4 MtxMul_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
     atn::Matrix3x4 r;
     PSMTXConcat(a.m, b.m, r.m);
     return r;
@@ -978,12 +978,12 @@ inline void LoadTexObj_unk(GraphicsDevice_unk* const& device, const void* const&
     BindTexObj_unk(device, obj, map);
 }
 
-inline float Dot_unk(const atn::Vector3& a, const atn::Vector3& b) {
+static inline float Dot_unk(const atn::Vector3& a, const atn::Vector3& b) {
     return PSVECDotProduct(&a, &b);
 }
 
 // inferred: the texture is loaded (same test as GimmickCommon::fn_803EDB0C)
-inline bool IsTextureReady_unk(atn::Texture_unk* tex) {
+static inline bool IsTextureReady_unk(atn::Texture_unk* tex) {
     return tex->mImage != 0 || (((atn::Texture*)tex)->fn_800D59B8() == 0 && tex->m20.fn_80473EFC() == 3);
 }
 

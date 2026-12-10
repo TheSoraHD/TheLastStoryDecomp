@@ -184,7 +184,7 @@ Em309Ghoul::Em309Ghoul(atn::Task* parent, EnemyInfo_unk* info)
 Em309Ghoul::~Em309Ghoul() {}
 
 // inferred: node position (name invented, as in game/Em205Ogre.cpp)
-inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
+static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 
@@ -403,7 +403,7 @@ inline void Em309Ghoul::Die_unk(int motion, int flag) {
 }
 
 // inferred: effect `efp` on the model at its origin (as in Em202ForestSpider)
-inline void EffOrigin_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
+static inline void EffOrigin_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
     atn::Vector3 pos;
     atn::Vector3 rot;
     Color4f_unk color;

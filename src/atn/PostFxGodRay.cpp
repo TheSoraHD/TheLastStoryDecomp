@@ -49,7 +49,7 @@ float gGodRayIndScale_unk = 0.5f;
 int gGodRayIndExp_unk = 1;
 
 // inferred: max that returns a reference (std::max)
-inline const float& MaxRef_unk(const float& a, const float& b) {
+static inline const float& MaxRef_unk(const float& a, const float& b) {
     return a < b ? b : a;
 }
 

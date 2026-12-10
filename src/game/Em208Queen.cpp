@@ -65,7 +65,7 @@ static const int sRoutePoints_unk[8] = {0x259, 0x25A, 0x25B, 0x25C, 0x25D, 0x25E
 
 // inferred: GameScene::FindPlace_unk with the array read inside the loop (register order of the
 // original)
-inline gs::WarpPoint* FindRoutePlace2_unk(GameScene* table, int id) {
+static inline gs::WarpPoint* FindRoutePlace2_unk(GameScene* table, int id) {
     for (unsigned int i = 0; i < table->m78.size(); i++) {
         gs::WarpPoint* places = table->m78.mData;
         if (id == places[i].mId) {
@@ -75,7 +75,7 @@ inline gs::WarpPoint* FindRoutePlace2_unk(GameScene* table, int id) {
     return 0;
 }
 // inferred: as FindRoutePlace2_unk on the field table (name invented)
-inline gs::WarpPoint* FindRoutePlace3_unk(int id) {
+static inline gs::WarpPoint* FindRoutePlace3_unk(int id) {
     GameScene* table = lbl_8087F430->m10D8;
     for (unsigned int i = 0; i < table->m78.size(); i++) {
         gs::WarpPoint* places = table->m78.mData;
@@ -91,7 +91,7 @@ inline void ShowMessage_unk(Em208Queen* queen, wchar_t* text, int id) {
     lbl_8087F048->fn_80109828(text);
 }
 // inferred: as AngleDiffDeg_unk of game/Em201ZanGurg.cpp
-inline float AngleDiffDeg_unk(float a, float b) {
+static inline float AngleDiffDeg_unk(float a, float b) {
     float d = fmod(57.295776f * (a - b), 360.0);
     if (d > 180.0f) {
         d -= 360.0f;
@@ -118,17 +118,17 @@ inline int HpLeft_unk(CharaStatus* status) {
 inline atn::D2A_Task* GetSlash_unk(Em208Queen* queen) {
     return queen->m1540;
 }
-inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
+static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
     layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
-inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
+static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
     layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
 inline void SetSlashText_unk(Em208Queen* queen, const char* name, const wchar_t* text) {
     SetPaneText_unk(&GetSlash_unk(queen)->mData.m10, name, text);
 }
 // inferred: node position (name invented, as in game/Em205Ogre.cpp)
-inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
+static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 // inferred: the shots of the cannons (bullets 2000 and 2009); name invented

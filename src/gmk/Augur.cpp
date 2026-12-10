@@ -19,16 +19,16 @@ extern "C" GameTask* lbl_8087F430;
 #include "game/U16Table_unk.h"
 
 // inferred: names invented
-inline float LenSq_unk(atn::Vector3 v) {
+static inline float LenSq_unk(atn::Vector3 v) {
     return PSVECSquareMag(&v);
 }
-inline void SetPos_unk(CharaTask* chara, const atn::Vector3& pos) { chara->mPos = pos; }
-inline void SetRot_unk(CharaTask* chara, const atn::Vector3& rot) { chara->mRot = rot; }
+static inline void SetPos_unk(CharaTask* chara, const atn::Vector3& pos) { chara->mPos = pos; }
+static inline void SetRot_unk(CharaTask* chara, const atn::Vector3& rot) { chara->mRot = rot; }
 inline void SetSpeed_unk(CharaTask* chara) {
     chara->m580 = 0.0f;
     chara->m584 = 0.0f;
 }
-inline void PlayMotion_unk(atn::Model* model, int motion, int arg3, int arg4) {
+static inline void PlayMotion_unk(atn::Model* model, int motion, int arg3, int arg4) {
     model->m34C = 1;
     model->mTracks[0].m20 = 1.0f;
     model->mTracks[0].m0C = 1.0f;

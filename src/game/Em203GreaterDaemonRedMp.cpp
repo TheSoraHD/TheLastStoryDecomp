@@ -84,7 +84,7 @@ extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // i
 // inferred: bit 2 of the status flags (weak copy 0x8029597C); name invented
 
 // inferred: length in the xz plane (weak copy 0x801C3910, as in chr/ControlMoveCursor.cpp)
-extern "C" inline float fn_801C3910(const atn::Vector3& v) {
+static inline float fn_801C3910(const atn::Vector3& v) {
     return sqrt(v.x * v.x + v.z * v.z);
 }
 
@@ -123,7 +123,7 @@ inline void Em203GreaterDaemonRedMp::ToIdle_unk() {
 }
 
 // inferred: translation of a node matrix (name invented)
-inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
+static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 
@@ -891,7 +891,7 @@ static inline atn::Vector3 Front_unk(const float& angle) {
 }
 
 // inferred: camera shake (as in game/Em203GreaterDaemonRed.cpp)
-inline void ShakeCamera_unk(int frames, float a, float b) {
+static inline void ShakeCamera_unk(int frames, float a, float b) {
     GameTask* field = lbl_8087F430;
     field->mCamera.mShake.mFrame = field->mCamera.mShake.mFrame % 2;
     field->mCamera.mShake.mLength = frames;

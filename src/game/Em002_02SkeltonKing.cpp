@@ -126,7 +126,7 @@ void Em002_02SkeltonKing::fn_80249394() {
 }
 
 // inferred: front direction for a rotation about y (name invented)
-inline atn::Vector3 FrontDir_unk(const float& rot) {
+static inline atn::Vector3 FrontDir_unk(const float& rot) {
     atn::Vector3 front(0.0f, 0.0f, 1.0f);
     atn::Matrix3x4 m;
     m.SetRotationY_unk(rot);

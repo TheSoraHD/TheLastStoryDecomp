@@ -184,7 +184,7 @@ using atn::SoundManager;
 SoundManager* lbl_8087EFE8;
 
 // inferred: the sound manager (lbl_8087EFE8); weak copy 0x80116E64 (GetSoundMgr_unk__Fv)
-inline SoundManager* GetSoundMgr_unk() {
+static inline SoundManager* GetSoundMgr_unk() {
     return lbl_8087EFE8;
 }
 

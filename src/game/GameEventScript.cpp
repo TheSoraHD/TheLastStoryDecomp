@@ -714,7 +714,7 @@ static inline gs::WarpPoint* FindWarpIn_unk(GameScene* scene, int id) {
 
 // inferred: bit 25 of the flag word at 0x12A4 through an accessor (reloaded before it is cleared; as in
 // gmk/ReinforcePoint.cpp)
-inline unsigned int IsFlag25_unk(const CharaTask* chara) {
+static inline unsigned int IsFlag25_unk(const CharaTask* chara) {
     return chara->mFlag25;
 }
 
@@ -1349,6 +1349,7 @@ static inline PlayerTask* LeaderSphere_unk(atn::Sphere& sphere) {
 // 2: always) or by talking (kind 0: the nearest talk box and the action button; shows the hint of the HUD);
 // conditions on unfinished events mark them finished; stops at the first event that runs
 void GameEventScript::fn_80399148() {
+    const ScriptEventConds_unk* e;
     m98 = 0;
     m9C = 5;
     atn::Sphere sphere;
@@ -1363,7 +1364,7 @@ void GameEventScript::fn_80399148() {
         ScriptNpcFlag_unk& state = mFC[group];
         if (state.m00 >= 0) {
             mA4 = state.m00;
-            const ScriptEventConds_unk* e = (const ScriptEventConds_unk*)FindEvent_unk(boxes[group].m24[state.m00]);
+            e = (const ScriptEventConds_unk*)FindEvent_unk(boxes[group].m24[state.m00]);
             if (e != 0) {
                 bool start = false;
                 if (e->m0C == 0) {

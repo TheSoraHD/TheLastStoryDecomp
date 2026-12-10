@@ -22,12 +22,12 @@ extern "C" GameTask* lbl_8087F430;
 
 // inferred: flag test through an accessor (the flag word is loaded again before it is changed);
 // name invented (same as in gmk/ReinforcePoint.cpp)
-inline bool HasCharaFlag_unk(const CharaTask* chara, unsigned int flag) {
+static inline bool HasCharaFlag_unk(const CharaTask* chara, unsigned int flag) {
     return (chara->m54C & flag) == flag;
 }
 
 // inferred: front direction of the character (name invented)
-inline atn::Vector3 GetFrontDir_unk(CharaTask* chara) {
+static inline atn::Vector3 GetFrontDir_unk(CharaTask* chara) {
     atn::Vector3 dir(0.0f, 0.0f, 1.0f);
     Mtx mtx;
     PSMTXRotRad(mtx, 'y', chara->mRot.y);

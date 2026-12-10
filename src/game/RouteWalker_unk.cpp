@@ -16,7 +16,7 @@ extern "C" Event::Manager* lbl_8087F540;
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 
 // inferred: route tables of the current field (name invented)
-inline GameScene* GetGameScene() {
+static inline GameScene* GetGameScene() {
     if (lbl_8087F430 != 0) {
         return lbl_8087F430->m10D8;
     }
@@ -102,7 +102,7 @@ extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared len
 #include "atn/ColliManager_unk.h"
 
 // inferred: name invented
-inline float LengthSq_unk(const atn::Vector3& v) {
+static inline float LengthSq_unk(const atn::Vector3& v) {
     return PSVECSquareMag(&v);
 }
 

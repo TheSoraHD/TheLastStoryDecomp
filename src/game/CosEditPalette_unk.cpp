@@ -71,7 +71,7 @@ extern "C" CharaIdEntry_unk* fn_802091E8(int id); // inferred: character entry (
 static atn::Vector3 sHidePos(0.0f, -600.0f, 0.0f);
 
 // inferred: number of dye items of a kind
-inline int GetDyeCount_unk(int kind) {
+static inline int GetDyeCount_unk(int kind) {
     Inventory* inv = Inventory::instance_;
     return inv->fn_804444E8(inv->fn_80444A50(kind));
 }

@@ -75,7 +75,7 @@ struct ShadowColorF_unk {
 };
 
 // inferred: product of two matrices by value; name invented
-inline atn::Matrix3x4 MtxMul_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
+static inline atn::Matrix3x4 MtxMul_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
     atn::Matrix3x4 r;
     PSMTXConcat(a.m, b.m, r.m);
     return r;
@@ -119,7 +119,7 @@ inline int SnapUp_unk(int x, float step) {
 }
 
 // inferred: box of the 8 corners of `box` transformed by `m` (as in game/MapPartsLocatorSet.cpp)
-inline atn::AABB_unk TransformBox_unk(const Mtx m, const atn::AABB_unk* box) {
+static inline atn::AABB_unk TransformBox_unk(const Mtx m, const atn::AABB_unk* box) {
     float maxZ = box->mMax.z;
     float maxY = box->mMax.y;
     float maxX = box->mMax.x;

@@ -15,7 +15,7 @@ inline GameScene* GameTask::fn_8013C504() {
     return m10D8;
 }
 extern "C" GameTask* lbl_8087F430;
-extern "C" inline GameTask* fn_80121F00() {
+static inline GameTask* fn_80121F00() {
     return lbl_8087F430;
 }
 class MapTask;

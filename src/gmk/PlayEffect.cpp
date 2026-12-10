@@ -17,7 +17,7 @@ extern "C" void fn_80232B7C(const void* owner, int group);
 extern "C" GameConfig_unk* lbl_8087F0A8;
 
 // inferred: copies a string unless it is the destination itself (name invented)
-inline void CopyString_unk(char* dst, const char* src) {
+static inline void CopyString_unk(char* dst, const char* src) {
     if (src != dst) {
         memcpy(dst, src, strlen(src) + 1);
     }

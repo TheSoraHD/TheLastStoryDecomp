@@ -54,8 +54,8 @@ struct BoardBox_unk {
 };
 
 // inferred: corners of the bounding box of the model resource (names invented)
-inline atn::Vector3 BoxMin_unk(const atn::Model::Res_unk* r) { return r->mMin; }
-inline atn::Vector3 BoxMax_unk(const atn::Model::Res_unk* r) { return r->mMax; }
+static inline atn::Vector3 BoxMin_unk(const atn::Model::Res_unk* r) { return r->mMin; }
+static inline atn::Vector3 BoxMax_unk(const atn::Model::Res_unk* r) { return r->mMax; }
 
 namespace gmk {
 

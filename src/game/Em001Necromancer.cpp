@@ -158,7 +158,7 @@ extern "C" inline void fn_80244CBC(atn::D2A_Task* task, int repeat) {
 #include "atn/NandEmpty_unk.h"
 
 // inferred: plays an effect on the model (as in game/Em302KrakenMp.cpp; names invented)
-inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
+static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     atn::Vector3 pos;
     atn::Vector3 rot;
     Color4f_unk color;
@@ -176,7 +176,7 @@ inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
 }
 
 // inferred: same with the manager read last (name invented)
-inline void PlayEffect2_unk(atn::EfpFile* efp, atn::Model* model) {
+static inline void PlayEffect2_unk(atn::EfpFile* efp, atn::Model* model) {
     atn::Vector3 pos;
     atn::Vector3 rot;
     Color4f_unk color;
@@ -195,20 +195,20 @@ inline void PlayEffect2_unk(atn::EfpFile* efp, atn::Model* model) {
 }
 
 // inferred: flag accessor (as in gmk/ReinforcePoint.cpp; name invented)
-inline unsigned int IsFlag25_unk(const CharaTask* chara) {
+static inline unsigned int IsFlag25_unk(const CharaTask* chara) {
     return chara->mFlag25;
 }
 // inferred: names invented
-inline void PlayMotion_unk(atn::Model* model, int motion, int loop, float speed) {
+static inline void PlayMotion_unk(atn::Model* model, int motion, int loop, float speed) {
     model->m34C = 1;
     model->mTracks[0].m20 = 1.0f;
     model->mTracks[0].m0C = 1.0f;
     model->fn_80097C08(0, motion, loop, 0, 1, 0.0f, speed);
 }
-inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
+static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
     layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
-inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
+static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
     layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
 inline atn::D2A_Task* GetSlash_unk(Em001Necromancer* necro) {
@@ -826,7 +826,7 @@ void Em001Necromancer::fn_80246E48() {
 
 // inferred: std::swap of two pointers (name invented)
 template <class T>
-inline void Swap_unk(T& a, T& b) {
+static inline void Swap_unk(T& a, T& b) {
     T t = a;
     a = b;
     b = t;

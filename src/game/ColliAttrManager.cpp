@@ -25,7 +25,7 @@ struct Camera;
 }
 
 // inferred: translation of a node matrix (name invented)
-inline atn::Vector3 NodePos_unk(MtxPtr mtx) {
+static inline atn::Vector3 NodePos_unk(MtxPtr mtx) {
     return atn::Vector3(mtx[0][3], mtx[1][3], mtx[2][3]);
 }
 
@@ -51,7 +51,7 @@ extern "C" void fn_80232B7C(const void* owner, int group);
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 
 // inferred: converts a [0,1] float channel to 0..255 (as in game/ChaserNpc.cpp)
-inline unsigned int ToU8_unk(float f) {
+static inline unsigned int ToU8_unk(float f) {
     return (f >= 1.0f) ? 255 : (f <= 0.0f) ? 0 : (unsigned int)(f * 255.0f + 0.5f);
 }
 

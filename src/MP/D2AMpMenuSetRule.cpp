@@ -24,10 +24,10 @@ extern "C" int fn_804FB620(MP::Manager2* s, int mode); // inferred: highest valu
 
 
 
-inline atn::D2A_TextParam_unk* FindPane_unk(atn::D2A_Layout_unk* layout, const char* name) { return layout->fn_801FEC74(name); }
+static inline atn::D2A_TextParam_unk* FindPane_unk(atn::D2A_Layout_unk* layout, const char* name) { return layout->fn_801FEC74(name); }
 
 // inferred: fn_804CE61C keeps the pad in a register numbered as an inline result
-inline void* GetPad_unk() { return lbl_8087EF70; }
+static inline void* GetPad_unk() { return lbl_8087EF70; }
 
 namespace MP {
 

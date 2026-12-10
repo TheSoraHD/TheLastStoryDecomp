@@ -51,7 +51,7 @@ inline void PlayEfp_unk(GimmickCommon* owner, atn::EfpFile* efp, atn::Model* mod
     lbl_8087F3C0->mSystem.mLayer = 0;
 }
 // inferred: name invented
-inline float LenSq_unk(atn::Vector3 v) {
+static inline float LenSq_unk(atn::Vector3 v) {
     return PSVECSquareMag(&v);
 }
 

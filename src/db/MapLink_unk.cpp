@@ -277,19 +277,17 @@ T* FindRow_unk(int a, int b, T* rows, int count) {
 
 // inferred: index of a column id, -1 if none
 static inline int FindColumn_unk(int id) {
-    int i;
-    int index = -1;
-    for (i = 0; i < (int)sColumns.mSize; i++) {
+    for (int i = 0; i < (int)sColumns.mSize; i++) {
         if (id == sColumns.mData[i]) {
-            index = i;
-            break;
+            return i;
         }
     }
-    return index;
+    return -1;
 }
 
 // inferred: destination of a link (column id, then the two row keys)
-// NONMATCHING: 92.23% - the data pointer and the counter of the column search get swapped registers
+// NONMATCHING: 94.36% - the column search: the original keeps the result in r31 (-1, then the index) and
+// the counter in r6 (the search returning from the loop gives the closest code)
 extern "C" MapLinkJump_unk* fn_80216544(int id, int a, int b) {
     int column = FindColumn_unk(id);
     if (column >= 0) {
@@ -303,7 +301,7 @@ extern "C" MapLinkJump_unk* fn_80216544(int id, int a, int b) {
 }
 
 // inferred: display of a link (column id, then the two row keys)
-// NONMATCHING: 92.23% - as fn_80216544
+// NONMATCHING: 94.36% - as fn_80216544
 extern "C" MapLinkDisp_unk* fn_80216700(int id, int a, int b) {
     int column = FindColumn_unk(id);
     if (column >= 0) {

@@ -84,7 +84,7 @@ inline void SetTaskText_unk(atn::D2A_Task* task, const char* name, const wchar_t
     layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
 // inferred: sets the text of a pane of a layout (name invented)
-inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
+static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
     layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
 
@@ -159,12 +159,12 @@ void TutorialTask::fn_805BA354(const Camera_unk* camera) {
 
 
 // inferred: sets a value of a pane of a layout (the layout is evaluated before the hash of the name)
-inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
+static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
     layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
 
 // inferred: rectangle of a pane of a layout (the layout is evaluated before the hash of the name)
-inline atn::D2A_DrawRect GetPaneRect_unk(atn::D2A_Task* layout, const char* name) {
+static inline atn::D2A_DrawRect GetPaneRect_unk(atn::D2A_Task* layout, const char* name) {
     return layout->fn_801F4E8C(fn_800DC6B4(name));
 }
 

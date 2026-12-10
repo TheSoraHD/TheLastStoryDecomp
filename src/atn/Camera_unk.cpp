@@ -25,7 +25,7 @@ extern "C" float fn_800A5648(void* pad, int port, int button);          // infer
 using namespace atn;
 
 // inferred: same helper as in game/CharaTask.cpp
-inline float LengthSq_unk(const Vector3& v) {
+static inline float LengthSq_unk(const Vector3& v) {
     return PSVECSquareMag(&v);
 }
 
@@ -141,15 +141,15 @@ inline Vector3 Neg_unk(const Vector3& v) {
 }
 
 // inferred: float wrappers of the math library (names invented)
-inline float CosF_unk(float x) {
+static inline float CosF_unk(float x) {
     return cos(x);
 }
-inline float SinF_unk(float x) {
+static inline float SinF_unk(float x) {
     return sin(x);
 }
 
 // inferred: cross product by value (name invented)
-inline Vector3 Cross_unk(const Vector3& a, const Vector3& b) {
+static inline Vector3 Cross_unk(const Vector3& a, const Vector3& b) {
     Vector3 r;
     PSVECCrossProduct(&a, &b, &r);
     return r;

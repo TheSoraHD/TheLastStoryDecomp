@@ -16,12 +16,12 @@ extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" double cos(double x);
 
 // inferred: translation of a matrix (name invented)
-inline atn::Vector3 GetTrans_unk(MtxPtr m) {
+static inline atn::Vector3 GetTrans_unk(MtxPtr m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 
 // inferred: float cosine (name invented)
-inline float CosF_unk(float x) {
+static inline float CosF_unk(float x) {
     return cos(x);
 }
 
@@ -41,7 +41,7 @@ inline CharaListeners_unk* fn_8014F8F4() {
     return &sListeners;
 }
 // inferred: inlined copy of CharaListeners_unk::fn_8014F860 (name invented)
-inline void NotifyListeners_unk(CharaListeners_unk* listeners, int id, void* chara, void* arg) {
+static inline void NotifyListeners_unk(CharaListeners_unk* listeners, int id, void* chara, void* arg) {
     if (listeners->mEnabled != 0) {
         for (int i = 0; i < (int)listeners->mList.size(); i++) {
             CharaListener_unk& listener = listeners->mList[i];
@@ -218,7 +218,7 @@ void HomingBullet::fn_80441E8C(const atn::Vector3* dir, CharaTask* owner, CharaT
 }
 
 // inferred: unit vector along z rotated by `rad` around y (name invented)
-inline atn::Vector3 FrontDir_unk(const float& rad) {
+static inline atn::Vector3 FrontDir_unk(const float& rad) {
     atn::Vector3 v(0.0f, 0.0f, 1.0f);
     Mtx r;
     PSMTXRotRad(r, 'y', rad);

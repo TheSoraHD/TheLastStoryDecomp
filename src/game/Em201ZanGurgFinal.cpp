@@ -417,7 +417,7 @@ static const char* const sDamageNodes_unk[] = {"op_05_shield_dam_b1", "op_05_shi
                                                "op_05_shield_dam_b4", "op_05_shield_dam_b5"};
 
 // inferred: names invented
-inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
+static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     atn::Vector3 pos;
     atn::Vector3 rot;
     Color4f_unk color;
@@ -433,7 +433,7 @@ inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     color.a = 1.0f;
     lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
-inline void PlayMotion_unk(atn::Model* model, int motion, int loop, float speed) {
+static inline void PlayMotion_unk(atn::Model* model, int motion, int loop, float speed) {
     model->m34C = 1;
     model->mTracks[0].m20 = 1.0f;
     model->mTracks[0].m0C = 1.0f;
@@ -446,7 +446,7 @@ inline void PlayMotionB_unk(atn::Model* model, int motion, float blend) {
     model->fn_80097C08(0, motion, 0, 0, 1, blend, 0.1f);
 }
 // inferred: direction in front of the character (z axis turned by the rotation; name invented)
-inline atn::Vector3 Front_unk(float roty) {
+static inline atn::Vector3 Front_unk(float roty) {
     atn::Vector3 v(0.0f, 0.0f, 1.0f);
     Mtx m;
     PSMTXRotRad(m, 'y', roty);
@@ -462,7 +462,7 @@ inline atn::Vector3 FrontR_unk(const atn::Vector3& rot) {
     return v;
 }
 // inferred: GameScene::FindPlace_unk with the array read inside the loop (as in game/Em208Queen.cpp)
-inline gs::WarpPoint* FindRoutePlace2_unk(GameScene* table, int id) {
+static inline gs::WarpPoint* FindRoutePlace2_unk(GameScene* table, int id) {
     for (unsigned int i = 0; i < table->m78.size(); i++) {
         gs::WarpPoint* places = table->m78.mData;
         if (id == places[i].mId) {
@@ -489,7 +489,7 @@ inline gs::WarpPoint* FindRoutePlace4_unk(int id) {
     }
     return 0;
 }
-inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
+static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 inline bool IsMotionEnd_unk(atn::Model* model) {
@@ -1024,7 +1024,7 @@ extern "C" inline int fn_80267B28(CharaTask* chara) {
 // inferred: the status has one of the flags 0x80000 or 0x1000000 (name invented)
 
 // inferred: a party member that can be targeted (names invented)
-inline bool IsTarget_unk(CharaTask* c) {
+static inline bool IsTarget_unk(CharaTask* c) {
     bool free;
     bool r;
     bool active;

@@ -56,10 +56,10 @@ inline atn::Loader* ResMgr_unk() {
 namespace atn {
 
 // inferred: sets the value of the pane `name` (see game/MenuCommonTask.cpp)
-inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
+static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
     layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
-inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
+static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
     layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
 inline D2APoint_unk GetPanePos_unk(D2A_Task* layout, const char* name) {
@@ -281,7 +281,7 @@ int Loader::vf0C() {
 }
 
 // inferred: the archive data is loaded (as in atn/LoadManager_unk.cpp)
-inline int IsLoaded_unk(PfsArchive_unk* archive) {
+static inline int IsLoaded_unk(PfsArchive_unk* archive) {
     int loaded = 0;
     if (archive->mData.fn_80473EFC() == 3 && archive->mData.fn_80470580() != 0) {
         loaded = 1;
@@ -473,7 +473,7 @@ void Median3_unk(T* a, T* b, T* c, Compare& comp) {
 }
 
 template <class T, class Compare>
-inline T* MinElement_unk(T* first, T* last, Compare& comp) {
+static inline T* MinElement_unk(T* first, T* last, Compare& comp) {
     T* it;
     T* result = first;
     if (first != last) {

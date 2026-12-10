@@ -34,7 +34,7 @@ extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 #define __MAX_unk(a, b) ((a) > (b) ? (a) : (b))
 
 // inferred: rotation matrix z * y * x (same as GimmickCommon.cpp)
-inline void __MakeRotation_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
+static inline void __MakeRotation_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
     m.SetIdentity();
     if (r.z != 0.0f) {
         Mtx t;
@@ -58,13 +58,13 @@ inline void __MakeRotation_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
         __MtxCopy(m.m, t);
     }
 }
-inline void __SetTrans_unk(atn::Matrix3x4& m, const atn::Vector3& v) {
+static inline void __SetTrans_unk(atn::Matrix3x4& m, const atn::Vector3& v) {
     m.m[0][3] = v.x;
     m.m[1][3] = v.y;
     m.m[2][3] = v.z;
 }
 // inferred: sets the translation column (the arguments are read z first, see GimmickCommon.cpp)
-inline void __SetTrans3_unk(atn::Matrix3x4& m, float x, float y, float z) {
+static inline void __SetTrans3_unk(atn::Matrix3x4& m, float x, float y, float z) {
     m.m[0][3] = x;
     m.m[1][3] = y;
     m.m[2][3] = z;
@@ -93,7 +93,7 @@ inline void SetSphere_unk(atn::ColliSphere* colli, const atn::Vector3& center, f
     colli->mSphere.mRadius = radius;
 }
 // inferred: plays an effect at the model (name invented)
-inline void PlayEfp_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
+static inline void PlayEfp_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
     atn::Vector3 pos;
     atn::Vector3 rot;
     Color4f_unk color;
@@ -111,7 +111,7 @@ inline void PlayEfp_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* 
 }
 
 // inferred: plays an effect at a position (name invented)
-inline void PlayEfpAt_unk(atn::EffectManager* mgr, atn::EfpFile* efp, const atn::Vector3& pos,
+static inline void PlayEfpAt_unk(atn::EffectManager* mgr, atn::EfpFile* efp, const atn::Vector3& pos,
                           const atn::Vector3& rot, float scale) {
     Color4f_unk color;
     color.r = 1.0f;
@@ -156,12 +156,12 @@ OnOff::~OnOff() {}
 // NONMATCHING: 99.95% - stack slots of the two matrices of case 0 (rot below mtx in the original) and the order
 // of the hoisted stack addresses; the scale through MaxScale_unk puts its vectors at the bottom as the original
 // inferred: length of a column of a matrix (name invented, as in gmk/ArenaFloor.cpp)
-inline float ColLen_unk(const atn::Matrix3x4& mtx, int i) {
+static inline float ColLen_unk(const atn::Matrix3x4& mtx, int i) {
     atn::Vector3 v(mtx.m[0][i], mtx.m[1][i], mtx.m[2][i]);
     return PSVECMag(&v);
 }
 // inferred: largest scale of the axes of a matrix (name invented, as in gmk/ArenaFloor.cpp)
-inline float MaxScale_unk(const atn::Matrix3x4& mtx) {
+static inline float MaxScale_unk(const atn::Matrix3x4& mtx) {
     float sz = ColLen_unk(mtx, 2);
     float sy = ColLen_unk(mtx, 1);
     float sx = ColLen_unk(mtx, 0);

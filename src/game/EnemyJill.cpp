@@ -169,7 +169,7 @@ extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 
 // inferred: plays an effect on the model (name invented, as in game/Em002Skelton.cpp)
-inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
+static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     atn::Vector3 pos;
     atn::Vector3 rot;
     Color4f_unk color;
@@ -692,7 +692,7 @@ extern "C" int fn_80041A28(int arg, CharaTask* chara, CharaTask* target); // inf
 // inferred: turns toward the target by `t` of the angle and starts the normal attack (inlined twice in
 // fn_80330218; names invented)
 // inferred: angle from `from` toward `to` by `t` along the shortest way (name invented)
-inline float LerpAngle_unk(float to, float from, float t) {
+static inline float LerpAngle_unk(float to, float from, float t) {
     float d = to - from;
     if (d > 3.1415927f) {
         return t * (d - 6.2831855f) + from;

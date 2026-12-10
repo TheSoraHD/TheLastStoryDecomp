@@ -52,7 +52,7 @@ extern "C" void fn_800142CC(TeamAI_unk* team); // inferred: sets the team of the
 
 // inferred: link of the friend list (CharaTask + 0x14AC, as in game/Em301LShade.cpp)
 // inferred: next character of the player lists (PlayerTask::mNext)
-inline CharaTask* NextChara_unk(CharaTask* chara) {
+static inline CharaTask* NextChara_unk(CharaTask* chara) {
     return static_cast<PlayerTask*>(chara)->mNext;
 }
 

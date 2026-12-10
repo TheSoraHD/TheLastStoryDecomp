@@ -33,7 +33,7 @@ extern "C" GameTask* lbl_8087F430; // inferred: field
 extern "C" int fn_80117214(int index); // inferred: palette slot of a colour index
 extern "C" int fn_8020BE40(int id);    // inferred: cell of a palette colour
 extern "C" int fn_8020BF20(int mark);  // inferred: cell of a colour mark
-inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
+static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
     layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
 // inferred: the wide literals of this file (L"", L"???", four U+2015 bars) go to .sdata (@wstringBase0)
@@ -52,11 +52,11 @@ extern "C" Pad_unk* lbl_8087EF70;                                // inferred: pa
 extern "C" int fn_800A555C(void* pad, int port, int button); // inferred: button triggered
 extern "C" int fn_800A58D0(void* pad, int port);              // inferred: second stick available
 extern "C" atn::SoundRef fn_80117228(int id);                 // inferred: plays a system sound effect
-inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
+static inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
     layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
 // inferred: sets a value of the layout of a task (the layout address is taken after the hash)
-inline void SetTaskFloat_unk(void* task, const char* name, float value) {
+static inline void SetTaskFloat_unk(void* task, const char* name, float value) {
     (&((atn::D2A_Task*)task)->mData.m10)->fn_801FECE0(fn_800DC6B4(name), value);
 }
 // inferred: functions of NewCampPartsBase (0x8050F93C-0x80512024) still called by their automatic names
@@ -570,7 +570,7 @@ inline void SetText_unk(atn::D2A_Task* task, const char* name, const wchar_t* te
 extern "C" const wchar_t* fn_80116FC0(int a, int id); // inferred: system text
 extern "C" const wchar_t lbl_808813D0[2];             // inferred: empty text
 // inferred: number of dye items of a kind (as in game/CosEditPalette_unk.cpp)
-inline int GetDyeCount_unk(int kind) {
+static inline int GetDyeCount_unk(int kind) {
     Inventory* inv = Inventory::instance_;
     return inv->fn_804444E8(inv->fn_80444A50(kind));
 }

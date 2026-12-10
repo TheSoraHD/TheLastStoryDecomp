@@ -35,7 +35,7 @@ static const char sSeName_unk[] = "SE_DG040_008";
 static const char* const sSe_unk = sSeName_unk;
 
 // inferred: rotation matrix z * y * x (same as GimmickCommon.cpp)
-inline void __MakeRotation_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
+static inline void __MakeRotation_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
     m.SetIdentity();
     if (r.z != 0.0f) {
         Mtx t;

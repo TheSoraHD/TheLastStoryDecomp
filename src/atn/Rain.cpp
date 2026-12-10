@@ -65,12 +65,12 @@ static int sRainLines = 1;
 namespace atn {
 
 // inferred: linear interpolation (the template is in math/Vec.h; float overload, name invented)
-inline float Lerp_unk(float a, float b, float t) {
+static inline float Lerp_unk(float a, float b, float t) {
     return t * (b - a) + a;
 }
 
 // inferred: random value in [min, max] with a step of 1/1000 (inline, name invented)
-inline float RandRange_unk(float min, float max) {
+static inline float RandRange_unk(float min, float max) {
     return (max - min) * ((float)(rand() % 1001) / 1000.0f) + min;
 }
 

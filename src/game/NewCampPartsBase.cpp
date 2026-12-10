@@ -51,7 +51,7 @@ inline atn::Vector3 Mul_unk(const atn::Vector3& a, const atn::Vector3& b) {
 }
 
 // inferred: scale of the columns of a matrix (names invented)
-inline atn::Vector3 GetCol_unk(const atn::Matrix3x4& m, int i) {
+static inline atn::Vector3 GetCol_unk(const atn::Matrix3x4& m, int i) {
     float z = m.m[2][i];
     float y = m.m[1][i];
     float x = m.m[0][i];
@@ -71,7 +71,7 @@ inline atn::Matrix3x4 NodeWorld_unk(NewCampPartsEntry_unk* entry, const char* no
 inline atn::Vector3 Recip_unk(const atn::Vector3& v) {
     return atn::Vector3(1.0f / v.x, 1.0f / v.y, 1.0f / v.z);
 }
-inline atn::Matrix3x4 ScaleMtx_unk(const atn::Vector3& v) {
+static inline atn::Matrix3x4 ScaleMtx_unk(const atn::Vector3& v) {
     atn::Matrix3x4 m;
     PSMTXScale(m.m, v.x, v.y, v.z);
     return m;
@@ -83,7 +83,7 @@ inline atn::Matrix3x4 InvScaleMtx_unk(const atn::Vector3& s) {
 inline atn::Matrix3x4 MulScaleMtx_unk(const atn::Vector3& a) {
     return ScaleMtx_unk(a);
 }
-inline atn::Matrix3x4 MulMtx_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
+static inline atn::Matrix3x4 MulMtx_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
     atn::Matrix3x4 m;
     PSMTXConcat(a.m, b.m, m.m);
     return m;

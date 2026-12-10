@@ -26,7 +26,7 @@ struct Camera;
 typedef atn::Camera Camera_unk;
 
 // inferred: normalizes unless the vector is (almost) zero; name invented
-inline void SafeNormalize_unk(atn::Vector3* v) {
+static inline void SafeNormalize_unk(atn::Vector3* v) {
     if ((float)__fabs(PSVECSquareMag(v)) < 1.1920929e-7f) {
         return;
     }

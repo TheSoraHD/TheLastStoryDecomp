@@ -127,7 +127,7 @@ void EnemySeaLizerd::vf10() {
 }
 
 // inferred: position of a model node (name invented)
-inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
+static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 
@@ -151,7 +151,7 @@ void EnemySeaLizerd::fn_80354DA4() {
 }
 
 // inferred: gravity per frame squared (name invented)
-inline float Gravity_unk() {
+static inline float Gravity_unk() {
     return -98.1f / (lbl_8087F0A8->m030 * lbl_8087F0A8->m030);
 }
 
@@ -247,7 +247,7 @@ void EnemySeaLizerd::fn_80355390() {
 }
 
 // inferred: linear interpolation (name invented)
-inline atn::Vector3 LerpBA_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
+static inline atn::Vector3 LerpBA_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
     return (b - a) * t + a;
 }
 

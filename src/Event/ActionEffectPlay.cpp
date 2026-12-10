@@ -190,7 +190,7 @@ namespace Event {
 
 // NONMATCHING: first draft
 // inferred: degrees to radians
-inline float ToRad_unk(float deg) {
+static inline float ToRad_unk(float deg) {
     return 0.017453292f * deg;
 }
 
@@ -292,7 +292,7 @@ int ActionEffectPlay::vf0C(Action* arg, int phase) {
 
 // inferred: sets the layout value called `name` (as atn::D2A_Task::SetLayoutValue_unk of game/GameUI.cpp,
 // with the layout taken first)
-inline void SetLayoutValue_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
+static inline void SetLayoutValue_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
     layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
 

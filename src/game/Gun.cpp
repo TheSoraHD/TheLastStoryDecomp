@@ -10,7 +10,7 @@ extern "C" void PSMTXTrans(Mtx m, float x, float y, float z);
 #include "game/CharaTask.h"
 
 // inferred: largest of three values (name invented; as in game/Arms.cpp)
-inline float Max3_unk(const atn::Vector3& v) {
+static inline float Max3_unk(const atn::Vector3& v) {
     float yz = v.y > v.z ? v.y : v.z;
     return v.x > yz ? v.x : (v.y > v.z ? v.y : v.z);
 }
@@ -21,19 +21,19 @@ inline void Trans_unk(atn::Matrix3x4& m, atn::Vector3 v) {
 }
 
 // inferred: length of the column `i` of a matrix (name invented; as in game/CostumeEditChara.cpp)
-inline float ColumnLength_unk(const atn::Matrix3x4& m, int i) {
+static inline float ColumnLength_unk(const atn::Matrix3x4& m, int i) {
     atn::Vector3 v(m.m[0][i], m.m[1][i], m.m[2][i]);
     return PSVECMag(&v);
 }
 
 // inferred: largest scale axis of a matrix (name invented)
-inline float MaxScale_unk(const atn::Matrix3x4& mtx) {
+static inline float MaxScale_unk(const atn::Matrix3x4& mtx) {
     atn::Vector3 s(ColumnLength_unk(mtx, 0), ColumnLength_unk(mtx, 1), ColumnLength_unk(mtx, 2));
     return Max3_unk(s);
 }
 
 // inferred: sets the world matrix of a model and its largest scale axis (name invented)
-inline void SetMtx_unk(atn::Model* model, const atn::Matrix3x4& mtx) {
+static inline void SetMtx_unk(atn::Model* model, const atn::Matrix3x4& mtx) {
     __MtxCopy(model->mMtx.m, mtx.m);
     float sz = ColumnLength_unk(mtx, 2);
     float sy = ColumnLength_unk(mtx, 1);

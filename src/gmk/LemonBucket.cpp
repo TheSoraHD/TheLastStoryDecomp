@@ -27,15 +27,15 @@ extern "C" CharaManager<PlayerTask>* lbl_8087F8A0;
 static const char* const sSe[] = {"SE_EVCOM_013", "SE_DGCOM_010"};
 
 // inferred: squared distance of the camera (name invented)
-inline float CameraDistSq_unk(const atn::Vector3& pos) {
+static inline float CameraDistSq_unk(const atn::Vector3& pos) {
     atn::Vector3 d = atn::RenderManager::instance_->mCamera.mPos - pos;
     return PSVECSquareMag(&d);
 }
-inline float Rand_unk() {
+static inline float Rand_unk() {
     return rand() % 1001 / 1000.0f;
 }
 // inferred: *this = *this * rot(axis, rad) (name invented)
-inline void Rotate_unk(atn::Matrix3x4& mtx, char axis, float rad) {
+static inline void Rotate_unk(atn::Matrix3x4& mtx, char axis, float rad) {
     Mtx r;
     Mtx t;
     PSMTXRotRad(r, axis, rad);
@@ -43,7 +43,7 @@ inline void Rotate_unk(atn::Matrix3x4& mtx, char axis, float rad) {
     __MtxCopy(mtx.m, t);
 }
 // inferred: rotation z, then y, then x (name invented)
-inline void RotateZYX_unk(atn::Matrix3x4& mtx, const atn::Vector3& rot) {
+static inline void RotateZYX_unk(atn::Matrix3x4& mtx, const atn::Vector3& rot) {
     if (0.0f != rot.z) {
         Rotate_unk(mtx, 'z', rot.z);
     }

@@ -96,7 +96,7 @@ inline float GetRate_unk(Motion_unk* motion) {
 }
 
 // inferred: linear interpolation with the sum in this order (name invented)
-inline atn::Vector3 LerpB_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
+static inline atn::Vector3 LerpB_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
     return (b - a) * t + a;
 }
 

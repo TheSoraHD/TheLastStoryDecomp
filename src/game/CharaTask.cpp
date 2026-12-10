@@ -247,7 +247,7 @@ struct Capsule_unk : public Segment_unk {
 extern "C" PlayerManager* lbl_8087F8A0;
 
 extern "C" MP::Manager2* lbl_8087F610; // inferred: the session manager (MP/Manager2.h)
-inline bool IsArenaMode_unk(int mode) {
+static inline bool IsArenaMode_unk(int mode) {
     bool result = true;
     if (mode != 0 && mode != 1) {
         result = false;
@@ -270,7 +270,7 @@ extern "C" int fn_8021BE98(char* name, ArmsCond_unk* entry);  // inferred: name 
 extern "C" const wchar_t lbl_808813D0[2];
 #include "atn/TextTable_unk.h"
 // inferred: word `id` of the text table written with an if (a free inline; name invented)
-inline const wchar_t* MsgText_unk(TextTable_unk* t, int id) {
+static inline const wchar_t* MsgText_unk(TextTable_unk* t, int id) {
     const wchar_t* const* w = reinterpret_cast<const wchar_t* const*>(t->mStrings);
     if (w[id] != 0) {
         return w[id];
@@ -281,7 +281,7 @@ extern "C" ChaseManager* lbl_8087F098;
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0;
 
 // inferred: node position (name invented)
-inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
+static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 
@@ -926,7 +926,7 @@ void CharaTask::vf2C(const char* params, int arg) {
 }
 
 // inferred: (b - a) * t + a, the operands in the order of the original (atn::Lerp_unk adds a first)
-inline atn::Vector3 LerpFrom_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
+static inline atn::Vector3 LerpFrom_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
     return (b - a) * t + a;
 }
 
@@ -2155,7 +2155,7 @@ inline bool IsHeldControl_unk(CharaTask* chara) {
     }
     return result;
 }
-inline bool IsHeld_unk(CharaTask* chara) {
+static inline bool IsHeld_unk(CharaTask* chara) {
     bool result = false;
     if (chara->m55C == 6 && IsHeldControl_unk(chara)) {
         result = true;
@@ -2652,12 +2652,12 @@ extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" void PSVECCrossProduct(const atn::Vector3* a, const atn::Vector3* b, atn::Vector3* ab);
 
 // inferred: name invented
-inline float Dot_unk(const atn::Vector3& a, const atn::Vector3& b) {
+static inline float Dot_unk(const atn::Vector3& a, const atn::Vector3& b) {
     return PSVECDotProduct(&a, &b);
 }
 
 // inferred: name invented
-inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
+static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
     atn::Vector3 r;
     PSVECCrossProduct(&a, &b, &r);
     return r;
@@ -2869,7 +2869,7 @@ static inline int Flag5Of_unk(const CharaTask* c) {
 }
 
 // inferred: name invented
-inline float LengthXZ_unk(const atn::Vector3& v) {
+static inline float LengthXZ_unk(const atn::Vector3& v) {
     return sqrt(v.x * v.x + v.z * v.z);
 }
 
@@ -3223,7 +3223,7 @@ void CharaTask::fn_801426A4(void* target, float a, float b) {
 
 
 // inferred: length of a motion of the character, 30 frames when it is missing (name invented)
-inline float GetMotionLength_unk(atn::Model* model, int id) {
+static inline float GetMotionLength_unk(atn::Model* model, int id) {
     atn::LH_Motion* motion = model->fn_80097D40(id);
     float length = motion != 0 ? motion->fn_800A08D4() : 30.0f;
     if (length == 0.0f) {
@@ -3233,7 +3233,7 @@ inline float GetMotionLength_unk(atn::Model* model, int id) {
 }
 
 // inferred: name invented
-inline float Clamp01_unk(float x) {
+static inline float Clamp01_unk(float x) {
     if (x < 0.0f) {
         x = 0.0f;
     } else if (x > 1.0f) {
@@ -3561,7 +3561,7 @@ inline void __MtxRotateYXZ_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
 }
 
 // inferred: sets a vector (the arguments are evaluated z first, as in GimmickCommon.cpp)
-inline void __Vec3Set_unk(atn::Vector3& v, float x, float y, float z) {
+static inline void __Vec3Set_unk(atn::Vector3& v, float x, float y, float z) {
     v.x = x;
     v.y = y;
     v.z = z;
@@ -3721,7 +3721,7 @@ inline void __SetFloat4_unk(atn::Model::Float4_unk& d, float a, float b, float c
 }
 
 // inferred: rotation matrix z * y * x (same as __MakeRotation_unk in GimmickCommon.cpp)
-inline void __MakeRotationZYX_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
+static inline void __MakeRotationZYX_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
     m.SetIdentity();
     if (r.z != 0.0f) {
         Mtx t;
@@ -4370,7 +4370,7 @@ inline const atn::Vector3& MultVec2_unk(Mtx m, const atn::Vector3& v) {
     PSMTXMultVec(m, &v, (atn::Vector3*)&v);
     return v;
 }
-inline atn::Vector3 GetFront_unk(Mtx m, float ry) {
+static inline atn::Vector3 GetFront_unk(Mtx m, float ry) {
     atn::Vector3 v(0.0f, 0.0f, 1.0f);
     PSMTXRotRad(m, 'y', ry);
     PSMTXMultVec(m, &v, &v);
@@ -4750,7 +4750,7 @@ int CharaTask::fn_8014969C() {
 }
 
 // inferred: *this = *this * rot(axis, rad) (name invented)
-inline void Rotate_unk(atn::Matrix3x4& mtx, char axis, float rad) {
+static inline void Rotate_unk(atn::Matrix3x4& mtx, char axis, float rad) {
     Mtx r;
     Mtx t;
     PSMTXRotRad(r, axis, rad);
@@ -5521,7 +5521,7 @@ extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of
 
 
 // inferred: next character of the player lists (PlayerTask::mNext)
-inline CharaTask* NextChara_unk(CharaTask* chara) {
+static inline CharaTask* NextChara_unk(CharaTask* chara) {
     return static_cast<PlayerTask*>(chara)->mNext;
 }
 
@@ -5809,7 +5809,7 @@ void CharaTask::fn_8014C540() {
 extern "C" atn::Matrix3x4 lbl_807C7060; // inferred: identity matrix
 
 // inferred: *this = *this * trans(v) (name invented)
-inline void Translate_unk(atn::Matrix3x4& mtx, const atn::Vector3& v) {
+static inline void Translate_unk(atn::Matrix3x4& mtx, const atn::Vector3& v) {
     atn::Matrix3x4 t;
     atn::Matrix3x4 r;
     PSMTXTrans(t.m, v.x, v.y, v.z);
@@ -10430,7 +10430,7 @@ void CharaTask::fn_80176ACC() {
 #include "math/Color4f_unk.h"
 
 // inferred: effect `efp` on the model at its origin
-inline void EffOrigin_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
+static inline void EffOrigin_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
     atn::Vector3 pos;
     atn::Vector3 rot;
     Color4f_unk color;
@@ -11598,7 +11598,7 @@ bool CharaTask::fn_8017B3C0() {
 }
 
 // inferred: route tables of the field (name invented)
-inline GameScene* GetGameScene() {
+static inline GameScene* GetGameScene() {
     return lbl_8087F430 != 0 ? lbl_8087F430->m10D8 : 0;
 }
 
@@ -11685,7 +11685,7 @@ inline float RandRate_unk() {
 }
 
 // inferred: `v` transformed by `m` (name invented)
-inline atn::Vector3 TransformVec_unk(const Mtx m, const atn::Vector3& v) {
+static inline atn::Vector3 TransformVec_unk(const Mtx m, const atn::Vector3& v) {
     atn::Vector3 r(v);
     PSMTXMultVec(m, &r, &r);
     return r;

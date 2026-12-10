@@ -30,7 +30,7 @@ extern "C" void PSMTXMultVecArray(const Mtx m, const atn::Vector3* src, atn::Vec
 
 // inferred: box of the 8 corners of `box` transformed by `m` (same shape as ProjectBox_unk of
 // atn/Geometry_unk.cpp, with a 3x4 matrix)
-inline atn::AABB_unk TransformBox_unk(const Mtx m, const atn::AABB_unk* box) {
+static inline atn::AABB_unk TransformBox_unk(const Mtx m, const atn::AABB_unk* box) {
     float maxZ = box->mMax.z;
     float maxY = box->mMax.y;
     float maxX = box->mMax.x;

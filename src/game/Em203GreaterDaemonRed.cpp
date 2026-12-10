@@ -67,7 +67,7 @@ extern "C" float fn_801A03E8(const atn::Vector3& a, const atn::Vector3& b); // i
 // inferred: bit 2 of the status flags (weak copy 0x8029597C); name invented
 
 // inferred: length in the xz plane (weak copy 0x801C3910, as in chr/ControlMoveCursor.cpp)
-extern "C" inline float fn_801C3910(const atn::Vector3& v) {
+static inline float fn_801C3910(const atn::Vector3& v) {
     return sqrt(v.x * v.x + v.z * v.z);
 }
 
@@ -628,7 +628,7 @@ void Em203GreaterDaemonRed::vf40(HitMsg_unk* hit) {
 }
 
 // inferred: translation of a node matrix (name invented)
-inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
+static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 
@@ -936,7 +936,7 @@ static inline atn::Vector3 Front_unk(const float& angle) {
 }
 
 // inferred: shakes the camera (name invented)
-inline void ShakeCamera_unk(int frames, float a, float b) {
+static inline void ShakeCamera_unk(int frames, float a, float b) {
     GameTask* field = lbl_8087F430;
     field->mCamera.mShake.mFrame = field->mCamera.mShake.mFrame % 2;
     field->mCamera.mShake.mLength = frames;
@@ -1295,7 +1295,7 @@ void Em203GreaterDaemonRed::fn_802995D4() {
 }
 
 // inferred: state 20 (falls to the ground and goes back up)
-// NONMATCHING: 98.77% - r4/r5 order of the camera look stores (known)
+// NONMATCHING: 99.63% - f3/f4 of the frame and the constant of the two movement tests (as Em203GreaterDaemon)
 void Em203GreaterDaemonRed::fn_802997B8() {
     GameTask* field = lbl_8087F430;
     if (mMotion.mTracks[0].m08 < 30.0f) {
@@ -1306,7 +1306,7 @@ void Em203GreaterDaemonRed::fn_802997B8() {
             m1524 = 1;
         } else {
             field->mCamera.m834 = this;
-            field->mCamera.mTarget.mPos = pos;
+            atn::VecAssign_unk(field->mCamera.mTarget.mPos, pos);
         }
     } else if (m1524 != 0) {
         field->mCamera.m834 = 0;
@@ -1592,7 +1592,7 @@ void Em203GreaterDaemonRed::fn_8029B59C() {
 
 // inferred: rotation matrix from euler angles, z then y then x (weak copy 0x800109E0 of
 // Event/Puppeteer_CharaTask.cpp)
-extern "C" inline atn::Matrix3x4 fn_800109E0(const atn::Vector3& rot) {
+static inline atn::Matrix3x4 fn_800109E0(const atn::Vector3& rot) {
     atn::Matrix3x4 m;
     m.SetIdentity();
     if (0.0f != rot.z) {

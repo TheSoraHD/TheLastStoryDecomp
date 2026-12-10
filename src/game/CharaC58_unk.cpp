@@ -359,9 +359,15 @@ static inline bool IsRouting_unk(CharaTask* chara) {
     return chara->m140C >= 0 && chara->mFlagB14;
 }
 
-// NONMATCHING: 97.97% - registers (the copy of the temporary state, the spot loop of kind 6, the
-// order of the two collision radius loads) and one dead branch after the radius clamp of kind 4
-// that the original keeps (tried if/else and else-block forms of the clamp)
+// NONMATCHING: 99.62% - f0/f3 of the two collision radius loads and one dead branch after the radius clamp
+// of kind 4 that the original keeps (tried if/else and else-block forms of the clamp). 97.97 -> 99.62 with the
+// spot of kind 6 read through SpotAt_unk and the index stepped at the end of the loop (regperm + rpmin,
+// espejo-20261210)
+// inferred: element of an array of spots (name invented)
+static inline gs::NpcSetPoint* SpotAt_unk(gs::NpcSetPoint* const& data, unsigned int i) {
+    return &data[i];
+}
+
 void CharaD74_unk::fn_8011CD84(CharaTask* chara, int kind) {
     if (chara != 0 && chara->mStatus.IsState_unk(0x80)) {
         static_cast<BattleCharaTask*>(chara)->SetState_unk(PlayerState_unk(12, 150, kind));
@@ -398,7 +404,7 @@ void CharaD74_unk::fn_8011CD84(CharaTask* chara, int kind) {
                 chara->fn_8017039C(m08, 0);
             } else {
                 float dist = PSVECMag(&(player->mPos - chara->mPos));
-                float radius = 3.0f + (player->m5B0 + chara->m5B0);
+                float radius = 3.0f + (chara->m5B0 + player->m5B0);
                 if (chara->mC58.m11C.m1C > 0.0f) {
                     if (m06 < 1) {
                         radius = 0.2f * dist > 30.0f ? 0.2f * dist : 30.0f;
@@ -433,13 +439,16 @@ void CharaD74_unk::fn_8011CD84(CharaTask* chara, int kind) {
         } else {
             GameScene* table = GetGameScene();
             if (table != 0) {
-                for (unsigned int i = 0; i < table->m88.mSize; i++) {
-                    gs::NpcSetPoint* spot = &table->m88.mData[i];
+                unsigned int i = 0;
+                while (i < table->m88.mSize) {
+                    gs::NpcSetPoint* spot;
+                    spot = SpotAt_unk(table->m88.mData, i);
                     if (spot->mId == chara->m58) {
                         chara->fn_80170F20(&spot->mPos, 0, spot->m14, -1.0f);
                         m20 |= 1;
                         break;
                     }
+                    i++;
                 }
             }
         }

@@ -22,7 +22,7 @@ extern "C" double sqrt(double x);
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 
 // inferred: facing direction of the rotation `rot` (name invented, as in chr/ControlCdnStone.cpp)
-inline atn::Vector3 FrontDir_unk(const atn::Vector3& rot) {
+static inline atn::Vector3 FrontDir_unk(const atn::Vector3& rot) {
     atn::Vector3 v(0.0f, 0.0f, 1.0f);
     Mtx mtx;
     PSMTXRotRad(mtx, 'y', rot.y);
@@ -31,14 +31,14 @@ inline atn::Vector3 FrontDir_unk(const atn::Vector3& rot) {
 }
 
 // inferred: a x b by value (name invented)
-inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
+static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
     atn::Vector3 r;
     PSVECCrossProduct(&a, &b, &r);
     return r;
 }
 
 // inferred: *this = *this * rot(axis, rad) (name invented, as in game/CharaTask.cpp)
-inline void Rotate_unk(atn::Matrix3x4& mtx, char axis, float rad) {
+static inline void Rotate_unk(atn::Matrix3x4& mtx, char axis, float rad) {
     Mtx r;
     Mtx t;
     PSMTXRotRad(r, axis, rad);
@@ -61,7 +61,7 @@ inline void SetRotation_unk(atn::Matrix3x4& mtx, const atn::Vector3& rot) {
 }
 
 // inferred: `from` moved toward `to` by the fraction `t` (name invented)
-inline atn::Vector3 Approach_unk(const atn::Vector3& from, const atn::Vector3& to, float t) {
+static inline atn::Vector3 Approach_unk(const atn::Vector3& from, const atn::Vector3& to, float t) {
     return (to - from) * t + from;
 }
 

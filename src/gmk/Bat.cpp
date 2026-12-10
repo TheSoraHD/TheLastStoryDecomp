@@ -27,7 +27,7 @@ extern "C" GameTask* lbl_8087F430;
 #define __MAX_unk(a, b) ((a) > (b) ? (a) : (b))
 
 // inferred: rotation matrix z * y * x (same as GimmickCommon.cpp)
-inline void __MakeRotation_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
+static inline void __MakeRotation_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
     m.SetIdentity();
     if (r.z != 0.0f) {
         Mtx t;
@@ -60,20 +60,20 @@ inline void __Vec2Set_unk(atn::Vector2_unk& v, float x, float y) {
     v.x = x;
     v.y = y;
 }
-inline void __Vec3Set_unk(atn::Vector3& v, float x, float y, float z) {
+static inline void __Vec3Set_unk(atn::Vector3& v, float x, float y, float z) {
     v.x = x;
     v.y = y;
     v.z = z;
 }
 // inferred: random value in [0, 1] (name invented)
-inline float Rand_unk() {
+static inline float Rand_unk() {
     return rand() % 1001 / 1000.0f;
 }
-inline atn::Vector3 GetCol_unk(const atn::Matrix3x4& m, int i) {
+static inline atn::Vector3 GetCol_unk(const atn::Matrix3x4& m, int i) {
     return atn::Vector3(m.m[0][i], m.m[1][i], m.m[2][i]);
 }
 // inferred: largest scale axis of a matrix (name invented)
-inline float MaxScale_unk(const atn::Matrix3x4& mtx) {
+static inline float MaxScale_unk(const atn::Matrix3x4& mtx) {
     atn::Vector3 s;
     atn::Vector3 az = GetCol_unk(mtx, 2);
     float sz = PSVECMag(&az);
@@ -95,7 +95,7 @@ inline void RandScale_unk(float& v) {
 inline float RandMax_unk(float max) {
     return max * Rand_unk();
 }
-inline float RandRange_unk(float a, float b) {
+static inline float RandRange_unk(float a, float b) {
     return a + (b - a) * Rand_unk();
 }
 inline void SetRand_unk(float& v, float max) {

@@ -100,7 +100,7 @@ inline float SquareMag_unk(const Vector3& v) {
 }
 
 // inferred: dot product of two vectors by reference (takes temporaries; name invented)
-inline float Dot_unk(const Vector3& a, const Vector3& b) {
+static inline float Dot_unk(const Vector3& a, const Vector3& b) {
     return PSVECDotProduct(&a, &b);
 }
 

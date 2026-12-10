@@ -11,12 +11,12 @@ extern "C" double tan(double x);
 using namespace atn;
 
 // inferred: same helper as in game/CharaTask.cpp
-inline float LengthSq_unk(const Vector3& v) {
+static inline float LengthSq_unk(const Vector3& v) {
     return PSVECSquareMag(&v);
 }
 
 // inferred: cross product by value (name invented)
-inline Vector3 Cross_unk(const Vector3& a, const Vector3& b) {
+static inline Vector3 Cross_unk(const Vector3& a, const Vector3& b) {
     Vector3 r;
     PSVECCrossProduct(&a, &b, &r);
     return r;

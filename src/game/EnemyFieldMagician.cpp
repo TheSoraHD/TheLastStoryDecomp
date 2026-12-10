@@ -22,7 +22,7 @@ class EffectManager;
 #include "math/Color4f_unk.h"
 extern "C" atn::EffectManager* lbl_8087F3C0;
 // inferred: weak getter of the effect manager (lwz r3, lbl_8087F3C0; blr)
-extern "C" inline atn::EffectManager* fn_800F7FA0() {
+static inline atn::EffectManager* fn_800F7FA0() {
     return lbl_8087F3C0;
 }
 extern "C" void fn_80232B7C(const void* owner, int group);
@@ -30,12 +30,12 @@ extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2
 // inferred: result of a segment test (hit position at +4)
 #include "atn/ColliManager_unk.h"
 // inferred: weak getter of the collision world
-extern "C" inline ColliManager_unk* fn_801404F8() {
+static inline ColliManager_unk* fn_801404F8() {
     return lbl_8087EE98;
 }
 
 extern "C" atn::RenderConfig* lbl_8087EFA8;
-inline float GetFrameTime_unk() {
+static inline float GetFrameTime_unk() {
     return lbl_8087EFA8->m3A4;
 }
 
@@ -45,12 +45,12 @@ inline float GetFrameTime_unk() {
 static const char* const sFieldSounds[] = {"SE_SP007_001", "SE_SP007_002", "SE_SP007_003"};
 
 // inferred: name invented (as in CharaTask.cpp)
-inline float LengthSq_unk(const atn::Vector3& v) {
+static inline float LengthSq_unk(const atn::Vector3& v) {
     return PSVECSquareMag(&v);
 }
 
 // inferred: negated vector (name invented)
-inline atn::Vector3 Neg_unk(const atn::Vector3& v) {
+static inline atn::Vector3 Neg_unk(const atn::Vector3& v) {
     return atn::Vector3(-v.x, -v.y, -v.z);
 }
 
@@ -64,19 +64,19 @@ inline atn::Vector3 GetFront_unk(const atn::Vector3& rot) {
 }
 
 // inferred: translation matrix and matrix product (names invented)
-inline atn::Matrix3x4 TransMtx_unk(const atn::Vector3& v) {
+static inline atn::Matrix3x4 TransMtx_unk(const atn::Vector3& v) {
     atn::Matrix3x4 m;
     PSMTXTrans(m.m, v.x, v.y, v.z);
     return m;
 }
-inline atn::Matrix3x4 MulMtx_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
+static inline atn::Matrix3x4 MulMtx_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
     atn::Matrix3x4 m;
     PSMTXConcat(a.m, b.m, m.m);
     return m;
 }
 
 // inferred: plays an effect on the model (as in game/Em002Skelton.cpp; name invented)
-inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
+static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     atn::Vector3 pos;
     atn::Vector3 rot;
     Color4f_unk color;

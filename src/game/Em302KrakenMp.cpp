@@ -122,17 +122,17 @@ static int fn_802DDD1C(const char* name) {
 }
 
 // inferred: next character of the player lists (PlayerTask::mNext)
-inline CharaTask* NextChara_unk(CharaTask* chara) {
+static inline CharaTask* NextChara_unk(CharaTask* chara) {
     return static_cast<PlayerTask*>(chara)->mNext;
 }
 
 // inferred: node position (name invented, as in game/Em209BigGolem.cpp)
-inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
+static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 
 // inferred: plays an effect on the model (same as in game/Em305Vampire.cpp; names invented)
-inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
+static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     atn::Vector3 pos;
     atn::Vector3 rot;
     Color4f_unk color;
@@ -165,7 +165,7 @@ inline void Em302KrakenMp::Reset_unk() {
 }
 
 // inferred: plays an effect at a world position (same code in game/Em302Kraken.cpp); name invented
-inline void PlayEffectAt_unk(void* owner, int id, atn::EfpFile* efp, const atn::Vector3& pos, float scale) {
+static inline void PlayEffectAt_unk(void* owner, int id, atn::EfpFile* efp, const atn::Vector3& pos, float scale) {
     fn_80232B7C(owner, id);
     Color4f_unk color;
     color.r = 1.0f;
@@ -177,7 +177,7 @@ inline void PlayEffectAt_unk(void* owner, int id, atn::EfpFile* efp, const atn::
 
 
 // inferred: same as PlayEffect_unk with the manager read first; name invented
-inline void PlayEffect2_unk(atn::EfpFile* efp, atn::Model* model) {
+static inline void PlayEffect2_unk(atn::EfpFile* efp, atn::Model* model) {
     atn::Vector3 pos;
     atn::Vector3 rot;
     Color4f_unk color;

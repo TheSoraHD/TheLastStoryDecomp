@@ -35,7 +35,7 @@ extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 extern "C" PlayerManager* lbl_8087F8A0;
 // inferred: next character of the player lists (PlayerTask::mNext)
-inline CharaTask* NextChara_unk(CharaTask* chara) {
+static inline CharaTask* NextChara_unk(CharaTask* chara) {
     return static_cast<PlayerTask*>(chara)->mNext;
 }
 extern "C" double cos(double x);
@@ -91,7 +91,7 @@ Em202Spider::Em202Spider(atn::Task* parent, EnemyInfo_unk* info)
 Em202Spider::~Em202Spider() {}
 
 // inferred: GameScene::FindPlace_unk with the array read inside the loop (as in game/Em208Queen.cpp)
-inline gs::WarpPoint* FindRoutePlace2_unk(GameScene* table, int id) {
+static inline gs::WarpPoint* FindRoutePlace2_unk(GameScene* table, int id) {
     for (unsigned int i = 0; i < table->m78.size(); i++) {
         gs::WarpPoint* places = table->m78.mData;
         if (id == places[i].mId) {
@@ -101,7 +101,7 @@ inline gs::WarpPoint* FindRoutePlace2_unk(GameScene* table, int id) {
     return 0;
 }
 // inferred: as FindRoutePlace2_unk on the field table (register order of the place lookups of vf10)
-inline gs::WarpPoint* FindRoutePlace3_unk(int id) {
+static inline gs::WarpPoint* FindRoutePlace3_unk(int id) {
     GameScene* table = lbl_8087F430->m10D8;
     for (unsigned int i = 0; i < table->m78.size(); i++) {
         gs::WarpPoint* places = table->m78.mData;
@@ -180,7 +180,7 @@ int Em202Spider::vf0C() {
 }
 
 // inferred: front direction of the character (name invented)
-inline atn::Vector3 FrontDir_unk(CharaTask* self) {
+static inline atn::Vector3 FrontDir_unk(CharaTask* self) {
     atn::Vector3 fwd(0.0f, 0.0f, 1.0f);
     Mtx m;
     float ry = self->mRot.y;
@@ -204,7 +204,7 @@ inline float FlatDistSq_unk(const atn::Vector3& a, const atn::Vector3& b) {
 }
 
 // inferred: translation of a node matrix (name invented, as in game/Em205Ogre.cpp)
-inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
+static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 
@@ -460,7 +460,7 @@ void Em202Spider::vf14() {
 
 // inferred: the spider guards the hits from the front (from the back in the states 4 and 5)
 // inferred: dot of the front of the spider with the direction to pos (name invented)
-inline float FrontDot_unk(CharaTask* self, const atn::Vector3& pos) {
+static inline float FrontDot_unk(CharaTask* self, const atn::Vector3& pos) {
     atn::Vector3 fwd(0.0f, 0.0f, 1.0f);
     Mtx m;
     float ry = self->mRot.y;
@@ -605,7 +605,7 @@ extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2
 struct HomingParam_unk;
 
 // inferred: negated vector (Vector3::operator- is out of line in the shared header); name invented
-inline atn::Vector3 Negate_unk(const atn::Vector3& v) {
+static inline atn::Vector3 Negate_unk(const atn::Vector3& v) {
     return atn::Vector3(-v.x, -v.y, -v.z);
 }
 
@@ -1096,7 +1096,7 @@ void Em202Spider::fn_80281ED8() {
 }
 
 // inferred: squared length of a temporary vector (name invented)
-inline float DistSq_unk(const atn::Vector3& v) {
+static inline float DistSq_unk(const atn::Vector3& v) {
     return PSVECSquareMag(&v);
 }
 

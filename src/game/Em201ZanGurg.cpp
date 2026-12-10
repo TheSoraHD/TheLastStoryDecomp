@@ -32,11 +32,11 @@ extern "C" GameTask* lbl_8087F430;
 #include "game/Color4_unk.h"
 
 // inferred: node position (name invented, as in game/Em209BigGolem.cpp)
-inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
+static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 // inferred: names invented
-inline float AngleDiffDeg_unk(float a, float b) {
+static inline float AngleDiffDeg_unk(float a, float b) {
     float d = fmod(57.295776f * (a - b), 360.0);
     if (d > 180.0f) {
         d -= 360.0f;
@@ -46,13 +46,13 @@ inline float AngleDiffDeg_unk(float a, float b) {
     }
     return d;
 }
-inline void PlayMotion_unk(atn::Model* model, int motion, int arg3, int arg4) {
+static inline void PlayMotion_unk(atn::Model* model, int motion, int arg3, int arg4) {
     model->m34C = 1;
     model->mTracks[0].m20 = 1.0f;
     model->mTracks[0].m0C = 1.0f;
     model->fn_80097C08(0, motion, arg3, arg4, 1, 0.0f, 0.1f);
 }
-inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
+static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     Color4f_unk color;
     atn::Vector3 rot;
     atn::Vector3 pos;

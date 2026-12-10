@@ -924,7 +924,7 @@ struct LessU_unk {
     bool operator()(unsigned int a, unsigned int b) const { return a < b; }
 };
 template <class T>
-inline void Swap_unk(T& a, T& b) {
+static inline void Swap_unk(T& a, T& b) {
     T t = a;
     a = b;
     b = t;
@@ -953,7 +953,7 @@ void Median3_unk(T* a, T* b, T* c, Compare& comp) {
 }
 
 template <class T, class Compare>
-inline T* MinElement_unk(T* first, T* last, Compare& comp) {
+static inline T* MinElement_unk(T* first, T* last, Compare& comp) {
     T* it;
     T* result = first;
     if (first != last) {
@@ -4172,7 +4172,7 @@ inline float MtxColumn_unk(const atn::Matrix3x4& m, int i) {
     atn::Vector3 v(m.m[0][i], m.m[1][i], m.m[2][i]);
     return PSVECMag(&v);
 }
-inline float Max3_unk(const atn::Vector3& v) {
+static inline float Max3_unk(const atn::Vector3& v) {
     float yz = v.y > v.z ? v.y : v.z;
     return v.x > yz ? v.x : (v.y > v.z ? v.y : v.z);
 }
@@ -4275,10 +4275,11 @@ inline ColorMatrixParam_unk* atn::RenderConfig::GetColorMatrix_unk() {
     return &m324;
 }
 
-// NONMATCHING: 99.4% - registers and stack slots (the matrix of the ray loop comes by value from
+// NONMATCHING: 99.87% - registers and stack slots (the matrix of the ray loop comes by value from
 // atn::Matrix3x4::fn_8013A13C, without constructor call). Victory pose of the multiplayer battle (places the members
 // around the leader and starts the finish camera); every inline is called out of line in the original (R3)
 void GameTask::fn_803729B4(CharaTask* chara) {
+    int motion;
     if (chara == 0) {
         return;
     }
@@ -4340,7 +4341,7 @@ void GameTask::fn_803729B4(CharaTask* chara) {
         if (i == 0) {
             c->GetModel_unk()->fn_80097C08(0, 0x177, 0, 1, 1, 1.0f, 0.1f);
         } else {
-            int motion = c->fn_801370B8(0);
+            motion = c->fn_801370B8(0);
             c->GetModel_unk()->fn_80097C08(0, motion, 0, 1, 1, 1.0f, 0.1f);
         }
         c->GetModel_unk()->fn_80139F24(1);

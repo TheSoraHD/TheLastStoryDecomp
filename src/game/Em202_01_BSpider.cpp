@@ -23,7 +23,7 @@ extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 extern "C" PlayerManager* lbl_8087F8A0;
 // inferred: next character of the player lists (PlayerTask::mNext)
-inline CharaTask* NextChara_unk(CharaTask* chara) {
+static inline CharaTask* NextChara_unk(CharaTask* chara) {
     return static_cast<PlayerTask*>(chara)->mNext;
 }
 extern "C" double cos(double x);
@@ -254,7 +254,7 @@ void Em202_01_BSpider::vf14() {
 }
 
 // inferred: dot of the front of the spider with the direction to pos (name invented)
-inline float FrontDot_unk(CharaTask* self, const atn::Vector3& pos) {
+static inline float FrontDot_unk(CharaTask* self, const atn::Vector3& pos) {
     atn::Vector3 fwd(0.0f, 0.0f, 1.0f);
     Mtx m;
     float ry = self->mRot.y;
@@ -382,12 +382,12 @@ void Em202_01_BSpider::vf7C(int arg) {
 }
 
 // inferred: translation of a node matrix (name invented, as in game/Em205Ogre.cpp)
-inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
+static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 
 // inferred: effect `efp` on the model (names invented, as in game/Em202Spider.cpp)
-inline void PlayModelEffect_unk(CharaTask* self, int id, atn::EfpFile* efp) {
+static inline void PlayModelEffect_unk(CharaTask* self, int id, atn::EfpFile* efp) {
     fn_80232B7C(self, id);
     atn::Vector3 pos;
     atn::Vector3 rot;

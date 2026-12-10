@@ -512,7 +512,7 @@ inline int IsStepFrame_unk(const Sequence* seq, float t) {
 }
 
 // inferred: time of a frame of the event manager
-inline float FrameTime_unk() {
+static inline float FrameTime_unk() {
     return lbl_8087F540->mB4;
 }
 

@@ -10,7 +10,7 @@
 extern "C" double tan(double x);
 
 // inferred: matrix product by value (as in atn/LayerShadow.cpp)
-inline atn::Matrix3x4 MtxMul_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
+static inline atn::Matrix3x4 MtxMul_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
     atn::Matrix3x4 r;
     PSMTXConcat(a.m, b.m, r.m);
     return r;
@@ -73,12 +73,12 @@ extern "C" __declspec(noinline) void fn_800D5E18(float m[3][4], float t, float b
 
 
 // inferred: vector helpers of the projection (names invented)
-inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
+static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
     atn::Vector3 r;
     PSVECCrossProduct(&a, &b, &r);
     return r;
 }
-inline atn::Vector3 Neg_unk(const atn::Vector3& v) {
+static inline atn::Vector3 Neg_unk(const atn::Vector3& v) {
     return atn::Vector3(-v.x, -v.y, -v.z);
 }
 // inferred: up vector for a view along `dir` (z when dir is almost vertical)
@@ -106,7 +106,7 @@ inline void SetBias_unk(atn::Matrix3x4& m) {
     m.m[2][3] = 1.0f;
 }
 // inferred: copy with the arguments in the order of PSMTXCopy (src, dst), as in game/CharaTask.cpp
-inline void CopyMtx_unk(const Mtx src, Mtx dst) {
+static inline void CopyMtx_unk(const Mtx src, Mtx dst) {
     __MtxCopy(dst, src);
 }
 // inferred: view direction of a camera (not normalized)
@@ -115,10 +115,10 @@ inline atn::Vector3 ViewDir_unk(const Camera_unk& c) {
     return d;
 }
 // inferred: projection parameters of a camera (names invented)
-inline float GetTop_unk(const Camera_unk* c) { return c->mTop; }
-inline float GetBottom_unk(const Camera_unk* c) { return c->mBottom; }
-inline float GetLeft_unk(const Camera_unk* c) { return c->mLeft; }
-inline float GetRight_unk(const Camera_unk* c) { return c->mRight; }
+static inline float GetTop_unk(const Camera_unk* c) { return c->mTop; }
+static inline float GetBottom_unk(const Camera_unk* c) { return c->mBottom; }
+static inline float GetLeft_unk(const Camera_unk* c) { return c->mLeft; }
+static inline float GetRight_unk(const Camera_unk* c) { return c->mRight; }
 inline float GetAspect_unk(const Camera_unk* c) { return c->mAspect; }
 // inferred: row i of a matrix
 inline void SetRow_unk(atn::Matrix3x4& m, int i, const atn::Vector3& v) {
@@ -144,6 +144,7 @@ inline void ClearTrans_unk(atn::Matrix3x4& m) {
 // from a temporary, -dir is built in the statement of the third row, the projection parameters go
 // through getters (arguments loaded right to left) and fn_800D5D00/fn_800D5E18 are not inlined.
 extern "C" void fn_800D5F68(Mtx out, int mode, int camera, int unused, const atn::Sphere* bounds) {
+    atn::Scene* scene;
     atn::Matrix3x4& m = *(atn::Matrix3x4*)out;
     Camera_unk* cam = &atn::RenderManager::instance_->mCamera;
     Camera_unk* c;
@@ -241,7 +242,7 @@ extern "C" void fn_800D5F68(Mtx out, int mode, int camera, int unused, const atn
                 c->mRight = bounds->mCenter.x - 2.0f * bounds->mRadius;
                 c->fn_8004B378();
             } else {
-                atn::Scene* scene = atn::RenderManager::instance_->mScene;
+                scene = atn::RenderManager::instance_->mScene;
                 if (camera < scene->fn_800C2418()) {
                     c = scene->fn_800C2520(camera);
                 }

@@ -368,7 +368,7 @@ int Em203GreaterDaemon::vf0C() {
 template void std::vector<gs::WarpPoint*>::push_back(gs::WarpPoint* const& x);
 
 // inferred: translation of a node matrix (as in game/Em208Queen.cpp; name invented)
-inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
+static inline atn::Vector3 GetNodePos_unk(MtxPtr m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 
@@ -429,10 +429,35 @@ inline void Em203GreaterDaemon::StartFly_unk() {
 
 // The frames are read into a local before fn_80097D7C, and the end test of the default state is written in
 // place (as an inline bool its result is kept in a register).
-// NONMATCHING: 97.21% - stack slot order of the vector temporaries
+// NONMATCHING: 99.70% - stack slots of the move vectors of state 17 (original: below those of FaceCenter_unk)
+// and registers around them. 99.29 -> 99.70 with states 14 and 17 through inlines (TakeOff_unk, Step_unk:
+// mirrorscan, espejo-20261210)
 // inferred: frame speed of the render settings (name invented; read through an inline, found with the Val_unk probe)
 static inline float FrameSpeedOf_unk(const atn::RenderConfig* setting) {
     return setting->m3A4;
+}
+
+// inferred: one frame of the move to the landing point (name invented)
+static inline void Step_unk(Em203GreaterDaemon* self, float length) {
+    atn::Vector3 move = self->m151C * (1.0f / length) * lbl_8087EFA8->m3A4;
+    self->mPos += move;
+    self->mRot.y += self->m1528 / length * FrameSpeedOf_unk(lbl_8087EFA8);
+}
+
+// inferred: state 14 (turn to the target, then fly or land); name invented
+static inline void TakeOff_unk(Em203GreaterDaemon* self, CharaTask* target) {
+    atn::Vector3 pos = target->mPos;
+    fn_801C3910(pos - self->mPos);
+    if ((self->mStatus.m0C & 4) != 4) {
+        if (self->HpRate_unk() < 0.4f) {
+            self->m14C0 = 4;
+        } else {
+            self->m14C0 = 0;
+        }
+        self->StartFly_unk();
+    } else {
+        self->fn_8028B75C(1);
+    }
 }
 
 void Em203GreaterDaemon::vf10() {
@@ -478,29 +503,15 @@ void Em203GreaterDaemon::vf10() {
                 fn_8028E488();
                 m153C++;
                 break;
-            case 14: {
-                atn::Vector3 pos = target->mPos;
-                fn_801C3910(pos - mPos);
-                if ((mStatus.m0C & 4) != 4) {
-                    if (HpRate_unk() < 0.4f) {
-                        m14C0 = 4;
-                    } else {
-                        m14C0 = 0;
-                    }
-                    StartFly_unk();
-                } else {
-                    fn_8028B75C(1);
-                }
+            case 14:
+                TakeOff_unk(this, target);
                 m153C++;
                 break;
-            }
             case 17: {
                 float start = 24.999f;
                 float length = 20.0f;
                 if (mMotion.mTracks[0].m08 >= start && mMotion.mTracks[0].m08 < start + length) {
-                    atn::Vector3 move = m151C * (1.0f / length) * lbl_8087EFA8->m3A4;
-                    mPos += move;
-                    mRot.y += m1528 / length * FrameSpeedOf_unk(lbl_8087EFA8);
+                    Step_unk(this, length);
                 } else if (mMotion.mTracks[0].m08 > start + length) {
                     FaceCenter_unk();
                 }
@@ -1186,20 +1197,27 @@ void Em203GreaterDaemon::fn_8028CB38() {
     }
 }
 
+// inferred: end of state 11: faces the centre and goes back to state 6 (name invented)
+static inline void EndAbsorb_unk(Em203GreaterDaemon* self) {
+    self->FaceCenter_unk();
+    lbl_8087F3C0->fn_80239DAC(self, 0, 1);
+    self->ResetState_unk();
+    self->m58C = 6;
+    self->fn_8016E970(3);
+    self->PlayMotion_unk(2, 1, 0, 1.0f);
+    lbl_8087F3C0->fn_80239DAC(self, -2, 1);
+}
+
 // inferred: state 11 (absorbs: m14B4 0 rises, then hovers and drains the target)
-// NONMATCHING: 94.44% - stack slots of the matrix temporaries
+// NONMATCHING: 95.04% - stack slots: the original frame is 0x20 larger (dead 400 / frames local and two
+// zeros) and keeps the effect colour and the move below the temporaries of FaceCenter_unk (94.44 -> 95.04 with
+// the end of the state through EndAbsorb_unk, mirrorscan, espejo-20261210)
 void Em203GreaterDaemon::fn_8028CFE0() {
     if (m14B4 != 0) {
         return;
     }
     if (mMotion.mTracks[0].m08 > mMotion.fn_80097D7C(0) - 1.0f) {
-        FaceCenter_unk();
-        lbl_8087F3C0->fn_80239DAC(this, 0, 1);
-        ResetState_unk();
-        m58C = 6;
-        fn_8016E970(3);
-        PlayMotion_unk(2, 1, 0, 1.0f);
-        lbl_8087F3C0->fn_80239DAC(this, -2, 1);
+        EndAbsorb_unk(this);
         return;
     }
     if (mMotion.mTracks[0].m08 >= 10.0f && mMotion.mTracks[0].m08 < 11.0f) {
@@ -1339,7 +1357,7 @@ void Em203GreaterDaemon::fn_8028D5C8() {
 }
 
 // inferred: shakes the camera (name invented)
-inline void ShakeCamera_unk(int frames, float a, float b) {
+static inline void ShakeCamera_unk(int frames, float a, float b) {
     GameTask* field = lbl_8087F430;
     field->mCamera.mShake.mFrame = field->mCamera.mShake.mFrame % 2;
     field->mCamera.mShake.mLength = frames;
@@ -1491,7 +1509,7 @@ void Em203GreaterDaemon::fn_8028EDC4() {
 }
 
 // inferred: state 20 (falls to the ground and goes back up)
-// NONMATCHING: 98.73% - camera look store order r4/r5 (known)
+// NONMATCHING: 99.62% - f3/f4 of the frame and the constant of the two movement tests
 void Em203GreaterDaemon::fn_8028EF20() {
     GameTask* field = lbl_8087F430;
     if (mMotion.mTracks[0].m08 < 30.0f) {
@@ -1502,7 +1520,7 @@ void Em203GreaterDaemon::fn_8028EF20() {
             m1540 = 1;
         } else {
             field->mCamera.m834 = this;
-            field->mCamera.mTarget.mPos = pos;
+            atn::VecAssign_unk(field->mCamera.mTarget.mPos, pos);
         }
     } else if (m1540 != 0) {
         field->mCamera.m834 = 0;
@@ -1835,8 +1853,9 @@ void Em203GreaterDaemon::fn_80290674() {
 }
 
 // inferred: fires the homing lasers of the absorb at every free party member, from the neck
-// NONMATCHING: 91.3% - the lis 0x4330 of the conversion is hoisted to the entry in the original and the stack
-// order of rz/m/param differs; the model reference before the loop gives the hoisted addi of the original
+// NONMATCHING: 94.26% - the lis 0x4330 of the conversion is hoisted to the entry in the original and the stack
+// order of rz/m/param differs; the model reference before the loop gives the hoisted addi of the original;
+// the angle as a local, the target by CanAct_unk and no second zeroing of param as Em101LittleZesya (91.3 -> 94.3)
 void Em203GreaterDaemon::fn_80290AB4() {
     if (m14CC == 0) {
         return;
@@ -1852,14 +1871,13 @@ void Em203GreaterDaemon::fn_80290AB4() {
         m.m[2][3] = 0.0f;
         PSMTXMultVec(m.m, &offset, &offset);
         pos += offset;
+        float angle = 360.0f / lbl_8087F8A0->mCount * i;
         atn::Vector3 dir(10.0f, 0.0f, 2.0f);
         Mtx rz;
-        PSMTXRotRad(rz, 'z', 0.017453292f * (360.0f / (float)lbl_8087F8A0->mCount * (float)i));
+        PSMTXRotRad(rz, 'z', 0.017453292f * angle);
         PSMTXMultVec(rz, &dir, &dir);
         PSMTXMultVec(fn_800109E0(mRot).m, &dir, &dir);
         DaemonHoming_unk param;
-        param.mTarget = 0;
-        param.mAccel = 0.0f;
         PlayerTask* leader = lbl_8087F8A0->mHead;
         if (leader->mFlag28) {
             if (p != leader) {
@@ -1867,19 +1885,7 @@ void Em203GreaterDaemon::fn_80290AB4() {
             }
             param.mTarget = leader;
         } else {
-            bool ok = false;
-            bool alive = false;
-            if ((p->mFlags & 4) != 4 && (p->mFlags & 1) != 1) {
-                alive = true;
-            }
-            bool free = false;
-            if (alive && (p->mStatus.m0C & 0x20) != 0x20) {
-                free = true;
-            }
-            if (free && !p->IsGrappled_unk()) {
-                ok = true;
-            }
-            param.mTarget = ok ? (CharaTask*)p : (CharaTask*)leader;
+            param.mTarget = p->CanAct_unk() ? p : leader;
         }
         param.mDelay = 10.0f;
         param.mAccel = 0.3f;
@@ -2114,12 +2120,15 @@ int Em203GreaterDaemon::fn_80292C9C() {
 }
 
 // inferred: chooses the HoverPoint farthest from the leader and moves towards it
-// NONMATCHING: 96.59% - stack slots
-void Em203GreaterDaemon::fn_80292DB4() {
+// NONMATCHING: 99.84% - registers of the address of the leader copy (r3/r4 swapped)
+// inferred: returns 0 without HoverPoints and 1 otherwise (li r3 at both exits); the leader copy starts as the
+// zero vector
+int Em203GreaterDaemon::fn_80292DB4() {
     if (m14E8.size() == 0) {
-        return;
+        return 0;
     }
-    atn::Vector3 leader = lbl_8087F8A0->mHead->mPos;
+    atn::Vector3 leader = lbl_807C7030;
+    leader = lbl_8087F8A0->mHead->mPos;
     int far = -1;
     float best = 0.0f;
     for (unsigned int i = 0; i < m14E8.size(); i++) {
@@ -2137,6 +2146,7 @@ void Em203GreaterDaemon::fn_80292DB4() {
     m1530 = m14E8[far];
     m151C = m1530->mPos - mPos;
     m151C.y = 0.0f;
+    return 1;
 }
 
 // inferred: the four points of the claws (left and right shoulder, head, chin)

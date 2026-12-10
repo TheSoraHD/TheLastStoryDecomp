@@ -38,7 +38,7 @@ inline unsigned int GetFlag5_unk(const CharaTask* chara) {
 }
 
 // inferred: negated vector (inline form of atn::Vector3::operator-); name invented
-inline atn::Vector3 Neg_unk(const atn::Vector3& v) {
+static inline atn::Vector3 Neg_unk(const atn::Vector3& v) {
     return atn::Vector3(-v.x, -v.y, -v.z);
 }
 
@@ -48,7 +48,7 @@ inline float SqLen_unk(const atn::Vector3& v) {
 }
 
 // inferred: front direction of the character (name invented)
-inline atn::Vector3 GetFrontDir_unk(CharaTask* chara) {
+static inline atn::Vector3 GetFrontDir_unk(CharaTask* chara) {
     atn::Vector3 dir(0.0f, 0.0f, 1.0f);
     Mtx mtx;
     PSMTXRotRad(mtx, 'y', chara->mRot.y);
@@ -183,7 +183,7 @@ ControlPushedDown::ControlPushedDown(Chara_unk* chara, const atn::Vector3& dir, 
 inline double AbsD_unk(double x) {
     return __fabs(x);
 }
-inline float AbsF_unk(float x) {
+static inline float AbsF_unk(float x) {
     return (float)AbsD_unk(x);
 }
 

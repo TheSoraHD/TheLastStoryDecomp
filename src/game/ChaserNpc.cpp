@@ -33,10 +33,10 @@ extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg, int arg2, float 
 
 #include "math/Color4f_unk.h"
 // inferred: converts a [0,1] float channel to 0..255 (as in atn/D2A_Line.cpp)
-inline unsigned int ToU8_unk(float f) {
+static inline unsigned int ToU8_unk(float f) {
     return (f >= 1.0f) ? 255 : (f <= 0.0f) ? 0 : (unsigned int)(f * 255.0f + 0.5f);
 }
-inline unsigned int ToArgb_unk(const Color4f_unk& c) {
+static inline unsigned int ToArgb_unk(const Color4f_unk& c) {
     unsigned int r = ToU8_unk(c.r);
     unsigned int g = ToU8_unk(c.g);
     unsigned int b = ToU8_unk(c.b);
@@ -44,13 +44,13 @@ inline unsigned int ToArgb_unk(const Color4f_unk& c) {
     return (a << 24) | (r << 16) | (g << 8) | b;
 }
 // inferred: front direction for a rotation around y (as in CharaTask.cpp)
-inline atn::Vector3 GetFrontOf_unk(Mtx m, CharaTask* chara) {
+static inline atn::Vector3 GetFrontOf_unk(Mtx m, CharaTask* chara) {
     atn::Vector3 v(0.0f, 0.0f, 1.0f);
     PSMTXRotRad(m, 'y', chara->mRot.y);
     PSMTXMultVec(m, &v, &v);
     return v;
 }
-inline atn::Vector3 GetFront_unk(Mtx m, float ry) {
+static inline atn::Vector3 GetFront_unk(Mtx m, float ry) {
     atn::Vector3 v(0.0f, 0.0f, 1.0f);
     PSMTXRotRad(m, 'y', ry);
     PSMTXMultVec(m, &v, &v);

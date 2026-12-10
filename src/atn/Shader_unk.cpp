@@ -56,7 +56,7 @@ void Median3_unk(T* a, T* b, T* c, Compare& comp) {
 }
 
 template <class T, class Compare>
-inline T* MinElement_unk(T* first, T* last, Compare& comp) {
+static inline T* MinElement_unk(T* first, T* last, Compare& comp) {
     T* result = first;
     if (first != last) {
         for (T* it = first + 1; it != last; it++) {

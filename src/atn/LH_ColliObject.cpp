@@ -37,7 +37,7 @@ inline void __MtxTranslate_unk(atn::Matrix3x4& m, const float* p) {
     __MtxCopy(m.m, b);
 }
 
-inline void __MtxRotAxis_unk(Mtx r, char axis, float rad) {
+static inline void __MtxRotAxis_unk(Mtx r, char axis, float rad) {
     if (rad != 0.0f) {
         Mtx a;
         Mtx t;

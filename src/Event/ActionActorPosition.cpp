@@ -140,7 +140,7 @@ inline MtxPtr GetNodeMtxByHash_unk(atn::Model* model, unsigned int hash) {
 // NONMATCHING: 99.7% - the quotient is in f1 here, f0 in the original (tried several groupings)
 // inferred: scales a displacement to the part covered in one step of the event (`frames` left)
 // inferred: time of a frame of the event manager (as in ActionActorBehavior)
-inline float FrameTime_unk() {
+static inline float FrameTime_unk() {
     return lbl_8087F540->mB4;
 }
 
@@ -165,7 +165,7 @@ extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 extern "C" std::string fn_8006B174(const std::string& path); // inferred: file name of a path
 
 // inferred: step of `cur` towards `goal` in `frames` frames (name invented)
-inline atn::Vector3 Approach_unk(const atn::Vector3& cur, const atn::Vector3& goal, float frames) {
+static inline atn::Vector3 Approach_unk(const atn::Vector3& cur, const atn::Vector3& goal, float frames) {
     return (goal - cur) * (1.0f / frames) + cur;
 }
 

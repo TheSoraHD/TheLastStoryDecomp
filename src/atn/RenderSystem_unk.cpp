@@ -636,7 +636,7 @@ extern "C" void fn_800BEDA8(int shift, const DrawSortKey_unk* in, DrawSortKey_un
 #include "std/SortUtil_unk.h"
 
 template <class T, class Compare>
-inline T* MinElement_unk(T* first, T* last, Compare& comp) {
+static inline T* MinElement_unk(T* first, T* last, Compare& comp) {
     T* it;
     T* result = first;
     if (first != last) {
@@ -656,7 +656,7 @@ void Median3_unk(T* a, T* b, T* c, Compare& comp);
 // value) and 0x800BF558 (by reference, recursive part)
 // NONMATCHING: 99.79% (both instantiations) - register of the minimum in the selection sort
 template <class T, class Compare>
-void Sort_unk(T* first, T* last, Compare comp) {
+static void Sort_unk(T* first, T* last, Compare comp) {
     typedef typename Ref_unk<Compare>::type CompareRef;
     static int sOffset = -4; // inferred: lbl_8087D900 and lbl_8087D904 (one per instantiation)
     while (true) {
@@ -752,7 +752,7 @@ void Sort_unk(T* first, T* last, Compare comp) {
 
 // inferred: MSL __sort3 (median of three of std::sort)
 template <class T, class Compare>
-void Median3_unk(T* a, T* b, T* c, Compare& comp) {
+static void Median3_unk(T* a, T* b, T* c, Compare& comp) {
     bool ac = !comp(*c, *a);
     bool bc = !comp(*b, *c);
     if (ac && bc) {
@@ -811,7 +811,7 @@ void atn::RenderManager::fn_800BFC18(atn::Color color, float a, float b) {
 }
 
 // inferred: ARGB word to GXColor (as in atn/GraphicsDevice.cpp)
-inline GXColor ToGXColor_unk(unsigned int argb) {
+static inline GXColor ToGXColor_unk(unsigned int argb) {
     GXColor color;
     color.b = argb;
     color.r = argb >> 16;

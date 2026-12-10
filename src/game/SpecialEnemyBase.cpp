@@ -313,7 +313,7 @@ void SpecialEnemyBase::fn_805A4A1C(SpecialFlag_unk* flag, int value) {
 }
 
 // inferred: screen position of `pos` (as in game/Em206EggMonster.cpp; name invented)
-inline atn::Vector3 ToScreen_unk(const atn::Vector3& pos) {
+static inline atn::Vector3 ToScreen_unk(const atn::Vector3& pos) {
     atn::Vector3 r = atn::RenderManager::instance_->GetScreenPosition(pos);
     return r;
 }

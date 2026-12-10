@@ -98,7 +98,7 @@ extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 
 // inferred: plays an EFP effect at the model, without offset (as gmk/Coffin.cpp); the manager is an argument
 // (fn_80101524 loads it before choosing the effect)
-inline void PlayEfp_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
+static inline void PlayEfp_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
     atn::Vector3 pos;
     atn::Vector3 rot;
     EffectColor_unk color;
@@ -926,14 +926,14 @@ inline BattleShots_unk::iterator BattleShots_unk::erase(iterator it) {
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 
 // inferred: values of the panes of a d2anime layout (names invented, as game/BattleResult.cpp)
-inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
+static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
     layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
 // inferred: text of a pane (as MP::SetPaneText_unk; the layout is evaluated before the hash, 0x800FEC3C)
-inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
+static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
     layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
-inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
+static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
     layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
 extern "C" float fn_8006EF48(atn::Font_unk* font, float size, const wchar_t* text, float f2, int a, int b);
@@ -3809,6 +3809,7 @@ extern "C" GameUI* lbl_8087F490;
 // NONMATCHING: 99% - integer registers of the loops (list, counters, target and index permuted)
 int BattleTask::fn_8010089C(BattleTarget_unk* out, CharaTask* chara, const atn::Vector3* rot,
                            float range, float angle) {
+    CharaTask* other;
     float cosMax;
     float best = 2.0f * range;
     FixedArray_unk<CharaTask*, 4>* list = &lbl_8087F490->m85C;
@@ -3823,7 +3824,7 @@ int BattleTask::fn_8010089C(BattleTarget_unk* out, CharaTask* chara, const atn::
     atn::Vector3 center = chara->mPos;
     center.y += chara->m5B0;
     for (unsigned int i = 0; i < list->mSize; i++) {
-        CharaTask* other = list->mData[i];
+        other = list->mData[i];
         for (unsigned int j = 0; j < other->m624.mSize; j++) {
             atn::Vector3 d = other->m624.mData[j].m04.mCenter - center;
             float dist = PSVECMag(&d);

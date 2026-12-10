@@ -50,20 +50,20 @@ extern "C" float lbl_8087E040 = 2.0f; // LineSpace
 
 static const char* const sSeTable[] = {"SE_EV1605_001", "SE_EV1605_003", "SE_EV1605_002"};
 
-inline void SetLayoutValue_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
+static inline void SetLayoutValue_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
     layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
 inline void SetLayoutValueAt_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
     layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
-inline void SetLayoutText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
+static inline void SetLayoutText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
     layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
 inline bool IsEnd_unk(atn::D2A_Task* task) {
     float last = task->mData.mEndFrame;
     return task->mFrame >= last;
 }
-inline atn::D2A_DrawRect GetPanePos_unk(atn::D2A_Task* task, const char* name) {
+static inline atn::D2A_DrawRect GetPanePos_unk(atn::D2A_Task* task, const char* name) {
     return task->fn_801F4E8C(fn_800DC6B4(name));
 }
 

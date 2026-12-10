@@ -38,15 +38,15 @@ static unsigned int sBlow = 1;
 
 // inferred: random value in [0, 1] and float trigonometry (names invented)
 #define Rand01_unk() ((float)(rand() % 1001) / 1000.0f)
-inline float Sin_unk(float x) {
+static inline float Sin_unk(float x) {
     return sin(x);
 }
-inline float Cos_unk(float x) {
+static inline float Cos_unk(float x) {
     return cos(x);
 }
 
 // inferred: rotation matrix z * y * x from euler angles (as in game/MapPartsModel.cpp; names invented)
-inline atn::Matrix3x4& __MakeRotationZYX_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
+static inline atn::Matrix3x4& __MakeRotationZYX_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
     m.SetIdentity();
     if (r.z != 0.0f) {
         Mtx t;
@@ -71,25 +71,25 @@ inline atn::Matrix3x4& __MakeRotationZYX_unk(atn::Matrix3x4& m, const atn::Vecto
     }
     return m;
 }
-inline void __MtxRotateZYX_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
+static inline void __MtxRotateZYX_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
     Mtx t;
     atn::Matrix3x4 rot;
     PSMTXConcat(m.m, __MakeRotationZYX_unk(rot, r).m, t);
     __MtxCopy(m.m, t);
 }
 // inferred: scale matrix and matrix product by value (names invented)
-inline atn::Matrix3x4 __ScaleMtx_unk(const atn::Vector3& s) {
+static inline atn::Matrix3x4 __ScaleMtx_unk(const atn::Vector3& s) {
     atn::Matrix3x4 r;
     PSMTXScale(r.m, s.x, s.y, s.z);
     return r;
 }
-inline atn::Matrix3x4 __MtxMulV_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
+static inline atn::Matrix3x4 __MtxMulV_unk(const atn::Matrix3x4& a, const atn::Matrix3x4& b) {
     atn::Matrix3x4 r;
     PSMTXConcat(a.m, b.m, r.m);
     return r;
 }
 // inferred: front direction of a character (name invented)
-inline atn::Vector3 GetFront_unk(CharaTask* chara) {
+static inline atn::Vector3 GetFront_unk(CharaTask* chara) {
     atn::Vector3 v(0.0f, 0.0f, 1.0f);
     Mtx m;
     PSMTXRotRad(m, 'y', chara->mRot.y);

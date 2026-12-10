@@ -57,21 +57,21 @@ static const char* const sBoard = "item_board";
 static atn::Vector3 sOffset(0.0f, 340.0f, 0.0f);
 
 
-inline atn::D2A_Task* GetD2A_unk(atn::D3Anime* anime) {
+static inline atn::D2A_Task* GetD2A_unk(atn::D3Anime* anime) {
     return anime->GetTask();
 }
-inline NewCampPartsPoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* name) {
+static inline NewCampPartsPoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* name) {
     return layout->fn_801F4E8C(fn_800DC6B4(name));
 }
-inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
+static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
     layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
 // inferred: sets the text of a pane of a task (the layout is taken inside)
-inline void SetTaskText_unk(atn::D2A_Task* task, const char* name, const wchar_t* text) {
+static inline void SetTaskText_unk(atn::D2A_Task* task, const char* name, const wchar_t* text) {
     atn::D2A_Layout_unk* layout = &task->mData.m10;
     layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
-inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
+static inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
     layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
 
@@ -645,7 +645,7 @@ void NewCampPartsItem::fn_8051B544() {
 
 // inferred: sets a value of the layout of a task (the layout address is taken after the hash; as in
 // game/CosEditProtector.cpp)
-inline void SetTaskFloat_unk(void* task, const char* name, float value) {
+static inline void SetTaskFloat_unk(void* task, const char* name, float value) {
     static_cast<atn::D2A_Task*>(task)->mData.m10.fn_801FECE0(fn_800DC6B4(name), value);
 }
 

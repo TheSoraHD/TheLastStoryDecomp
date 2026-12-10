@@ -52,7 +52,7 @@ extern "C" atn::EffectManager* lbl_8087F3C0;
 extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of the next effects
 
 // inferred: plays an effect on the model (locals in the order of game/Em003LesserDaemon.cpp)
-inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
+static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     Color4f_unk color;
     atn::Vector3 rot;
     atn::Vector3 pos;
@@ -69,7 +69,7 @@ inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 // inferred: same with the locals in the order of game/Em305Vampire.cpp (name invented)
-inline void PlayEffectA_unk(atn::EfpFile* efp, atn::Model* model) {
+static inline void PlayEffectA_unk(atn::EfpFile* efp, atn::Model* model) {
     atn::Vector3 pos;
     atn::Vector3 rot;
     Color4f_unk color;
@@ -238,7 +238,7 @@ inline void ResetState_unk(Em101LittleZesya* z) {
 }
 
 // inferred: translation of a node matrix (name invented)
-inline atn::Vector3 GetTrans_unk(MtxPtr m) {
+static inline atn::Vector3 GetTrans_unk(MtxPtr m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 
@@ -251,7 +251,7 @@ inline void ZesyaRotZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
 }
 
 // inferred: center of the party (as in game/Em101ElderZesya.cpp; name invented)
-inline atn::Vector3 PartyCenter_unk() {
+static inline atn::Vector3 PartyCenter_unk() {
     atn::Vector3 center = lbl_807C7030;
     for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
         center += p->mPos;

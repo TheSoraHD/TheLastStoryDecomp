@@ -26,11 +26,11 @@ struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
 
 // inferred: random float in [0, 1] (name invented)
-inline float Rand01_unk() {
+static inline float Rand01_unk() {
     return (float)(rand() % 1001) / 1000.0f;
 }
 // inferred: normalizes unless the vector is (almost) zero; name invented
-inline void SafeNormalize_unk(atn::Vector3* v) {
+static inline void SafeNormalize_unk(atn::Vector3* v) {
     if ((float)__fabs(PSVECSquareMag(v)) < 1.1920929e-7f) {
         return;
     }
@@ -38,14 +38,14 @@ inline void SafeNormalize_unk(atn::Vector3* v) {
 }
 
 // inferred: vector rotated by a matrix (by value; name invented)
-inline atn::Vector3 RotY_unk(Mtx m, const atn::Vector3& v) {
+static inline atn::Vector3 RotY_unk(Mtx m, const atn::Vector3& v) {
     atn::Vector3 r(v);
     PSMTXMultVec(m, &r, &r);
     return r;
 }
 
 // inferred: front direction for a rotation around y (name invented; as in game/ChaserNpc.cpp)
-inline atn::Vector3 Front_unk(float ry) {
+static inline atn::Vector3 Front_unk(float ry) {
     atn::Vector3 v(0.0f, 0.0f, 1.0f);
     Mtx m;
     PSMTXRotRad(m, 'y', ry);

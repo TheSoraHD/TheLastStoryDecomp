@@ -198,7 +198,7 @@ int Em308ParmCrab::vf0C() {
     return 0;
 }
 // inferred: gravity per frame (as fn_802F0998 of gmk/Cannonball.cpp)
-inline float Gravity_unk(GameConfig_unk* s) {
+static inline float Gravity_unk(GameConfig_unk* s) {
     return -98.1f / (float)(s->m030 * s->m030);
 }
 
@@ -376,7 +376,7 @@ inline void Em308ParmCrab::ResetAttack_unk() {
 // inferred: capsule as in Em308InvertCrab::vf20 but upwards (0.7 * radius), from 2 units below the centre
 // NONMATCHING: 99.78% - r3/r4 of the __VecCopy of `off` (known blocker); the front vector as inline
 // helper with mRot.y in a local fixed the PSMTXRotRad scheduling (~15 forms)
-inline atn::Vector3 CrabFront_unk(const atn::Vector3& rot) {
+static inline atn::Vector3 CrabFront_unk(const atn::Vector3& rot) {
     atn::Vector3 front(0.0f, 0.0f, 1.0f);
     Mtx m;
     float ry = rot.y;
@@ -486,9 +486,17 @@ void Em308ParmCrab::vf40(HitMsg_unk* msg) {
 }
 
 
+// inferred: start of the jump towards `dest` (the destination is a temporary of the caller: its slot is below
+// the temporaries of the inline, as in the original); name invented
+static inline void CrabJump_unk(Em308ParmCrab* self, const atn::Vector3& dest) {
+    self->m15DC = (int)self->mMotion.fn_80097D7C(0);
+    self->m154C = (dest - self->mPos) * (1.0f / (float)self->m15DC);
+    self->m154C.y -= 0.5f * ((float)self->m15DC * Gravity_unk(lbl_8087F0A8));
+}
+
 // inferred: jump to pos + offset (state 13), as Em308InvertCrab::vf80; also keeps the flight time in m15DC
-// NONMATCHING: 90.9% - stack order of the temporaries (dest at 0x8 in the original) and scheduling of the
-// two int->float conversions of the frame count; ~8 forms (inline helper included)
+// NONMATCHING: 99.08% - stack slots of the destination and scheduling of the two int->float conversions of
+// the frame count
 void Em308ParmCrab::vf80(const atn::Vector3& pos, const atn::Vector3& offset) {
     ResetAttack_unk();
     m58C = 13;
@@ -497,10 +505,7 @@ void Em308ParmCrab::vf80(const atn::Vector3& pos, const atn::Vector3& offset) {
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
     mMotion.fn_80097C08(0, 0x68, 0, 0, 1, 0.0f, 0.1f);
-    atn::Vector3 dest = pos + offset;
-    m15DC = (int)mMotion.fn_80097D7C(0);
-    m154C = (dest - mPos) * (1.0f / (float)m15DC);
-    m154C.y -= 0.5f * ((float)m15DC * Gravity_unk(lbl_8087F0A8));
+    CrabJump_unk(this, pos + offset);
     m15D0 = 0;
     mColli.mFlags &= ~1;
 }
@@ -606,7 +611,7 @@ void Em308ParmCrab::fn_802F93F0() {
 
 
 // inferred: plays an effect on the model (as in game/Em308InvertCrab.cpp)
-inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
+static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     atn::Vector3 pos;
     atn::Vector3 rot;
     Color4f_unk color;
@@ -624,7 +629,7 @@ inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
 }
 
 // inferred: rotation z, y, x of the identity (as ChaserRotZYX_unk of game/ChaserNpc.cpp; name invented)
-inline void CrabRotZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
+static inline void CrabRotZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
     m.SetIdentity();
     if (rot.z != 0.0f) {
         Mtx t;
@@ -942,7 +947,7 @@ void Em308ParmCrab::vfEC() {
 }
 
 // inferred: normalized direction (name invented)
-inline atn::Vector3 CrabDir_unk(const atn::Vector3& from, const atn::Vector3& to) {
+static inline atn::Vector3 CrabDir_unk(const atn::Vector3& from, const atn::Vector3& to) {
     atn::Vector3 dir = atn::Vector3(to - from);
     PSVECNormalize(&dir, &dir);
     return dir;
@@ -1050,7 +1055,7 @@ void Em308ParmCrab::fn_802FC188() {
 
 // inferred: horizontal length; the vector is taken by value (copy on the stack, as in the original); name
 // invented
-inline float CrabLengthXZ_unk(atn::Vector3 d) {
+static inline float CrabLengthXZ_unk(atn::Vector3 d) {
     return sqrt(d.x * d.x + d.z * d.z);
 }
 

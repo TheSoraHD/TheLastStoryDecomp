@@ -103,7 +103,7 @@ inline atn::Vector3 MtxCol_unk(const atn::Matrix3x4& m, int i) {
 }
 
 // inferred: sets the world matrix of a model and its largest scale axis (inlined; name invented)
-inline void SetModelMtx_unk(atn::Model* model, const atn::Matrix3x4& m) {
+static inline void SetModelMtx_unk(atn::Model* model, const atn::Matrix3x4& m) {
     static_cast<atn::Matrix3x4&>(model->mMtx) = m;
     float sz = MtxCol_unk(m, 2).Length_unk();
     float sy = MtxCol_unk(m, 1).Length_unk();

@@ -19,12 +19,12 @@ extern "C" ColliManager_unk* lbl_8087EE98;
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 // inferred: frame time (name invented)
-inline float GetFrameTime_unk() {
+static inline float GetFrameTime_unk() {
     return lbl_8087EFA8->m3A4;
 }
 
 // inferred: name invented (as in CharaTask.cpp)
-inline float LengthSq_unk(const atn::Vector3& v) {
+static inline float LengthSq_unk(const atn::Vector3& v) {
     return PSVECSquareMag(&v);
 }
 
@@ -136,7 +136,7 @@ void EnemyLizerdBlade::fn_80333C40() {
 }
 
 // inferred: forward direction of a character (name invented)
-inline atn::Vector3 GetFront_unk(CharaTask* c) {
+static inline atn::Vector3 GetFront_unk(CharaTask* c) {
     atn::Vector3 v(0.0f, 0.0f, 1.0f);
     Mtx m;
     PSMTXRotRad(m, 'y', c->mRot.y);
@@ -224,7 +224,7 @@ void EnemyLizerdBlade::fn_803342EC() {
 }
 
 // inferred: linear interpolation (name invented)
-inline atn::Vector3 LerpBA_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
+static inline atn::Vector3 LerpBA_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
     return (b - a) * t + a;
 }
 

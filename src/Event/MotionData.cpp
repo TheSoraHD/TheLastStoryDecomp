@@ -27,7 +27,7 @@ extern "C" void fn_8008A00C(atn::SimpleVector<Event::PoseKey_unk>* poses, void* 
 // inferred: debug text
 
 // inferred: copies a string unless it is the destination itself (as in game/CampSaveLoad.cpp)
-inline void CopyString_unk(char* dst, const char* src) {
+static inline void CopyString_unk(char* dst, const char* src) {
     if (src != dst) {
         memcpy(dst, src, strlen(src) + 1);
     }

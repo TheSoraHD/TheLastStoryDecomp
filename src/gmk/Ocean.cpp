@@ -18,7 +18,7 @@ static gmk::Ocean* sInstance;
 static float sGridSize = 45.455f;
 
 // inferred: translation matrix by value (name invented)
-inline atn::Matrix3x4 TransMtx_unk(const atn::Vector3& v) {
+static inline atn::Matrix3x4 TransMtx_unk(const atn::Vector3& v) {
     atn::Matrix3x4 m;
     PSMTXTrans(m.m, v.x, v.y, v.z);
     return m;

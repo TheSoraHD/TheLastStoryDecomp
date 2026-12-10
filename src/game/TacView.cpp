@@ -1527,17 +1527,17 @@ void TacView::fn_805ABE74() {
 // ---- fn_805AC758: windows of the character under the cursor ----
 extern "C" unsigned int fn_800DC6B4(const char* s); // inferred: string hash
 // inferred: layout parameters by name (as the free helpers of game/GameUI.cpp; names invented)
-inline void SetLayoutValue_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
+static inline void SetLayoutValue_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
     layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
-inline void SetLayoutValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
+static inline void SetLayoutValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
     layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
-inline void SetLayoutText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
+static inline void SetLayoutText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
     layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
 // inferred: rectangle of a pane of a d2anime task (as MP code reads it)
-inline atn::D2A_DrawRect GetPaneRect_unk(atn::D2A_Task* task, const char* name) {
+static inline atn::D2A_DrawRect GetPaneRect_unk(atn::D2A_Task* task, const char* name) {
     return task->fn_801F4E8C(fn_800DC6B4(name));
 }
 extern "C" void fn_804A4AEC(atn::D2A_Task* task, CharaIdEntry_unk* info, int cols, int rows); // inferred: name pane size

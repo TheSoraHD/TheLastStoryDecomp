@@ -26,7 +26,7 @@ extern "C" std::string fn_8006AFF8(const std::string& a, const std::string& b);
 extern "C" GameTask* lbl_8087F430;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
 // inferred: weak copy 0x8013A194 (fn_8013A194__Fv)
-inline BattleTask* fn_8013A194() {
+static inline BattleTask* fn_8013A194() {
     return lbl_8087F048;
 }
 // inferred: effect manager (class unknown), global instance at 0x8087F3C0
@@ -38,7 +38,7 @@ extern "C" void fn_80232B7C(const void* owner, int group); // inferred: owner of
 #include "math/Color4f_unk.h"
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 // inferred: weak copy 0x8000D9E8 (as in gmk/Cannonball.cpp)
-extern "C" inline CharaManager<PlayerTask>* fn_8000D9E8() {
+static inline CharaManager<PlayerTask>* fn_8000D9E8() {
     return lbl_8087F8A0;
 }
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
@@ -136,7 +136,7 @@ inline void Em101LittleZesyaSecond::ReleaseCamera_unk() {
 }
 
 // inferred: plays an effect at a position (locals in the order of game/Em305Vampire.cpp; name invented)
-inline void PlayEffectAt_unk(atn::EfpFile* efp, const atn::Vector3& pos, const atn::Vector3& rot) {
+static inline void PlayEffectAt_unk(atn::EfpFile* efp, const atn::Vector3& pos, const atn::Vector3& rot) {
     Color4f_unk color;
     color.r = 1.0f;
     color.g = 1.0f;
@@ -166,7 +166,7 @@ inline void Em101LittleZesyaSecond::Cast_unk() {
 }
 
 // inferred: front direction of a rotation (name invented)
-inline atn::Vector3 FrontDir_unk(const atn::Vector3& rot) {
+static inline atn::Vector3 FrontDir_unk(const atn::Vector3& rot) {
     atn::Vector3 dir(0.0f, 0.0f, 1.0f);
     Mtx m;
     PSMTXRotRad(m, 'y', rot.y);
@@ -385,7 +385,7 @@ void Em101LittleZesyaSecond::vf40(HitMsg_unk* hit) {
 
 // inferred: plays an effect on the model (locals in the order of Em003LesserDaemon's PlayEffectM_unk; name
 // invented)
-inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
+static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     Color4f_unk color;
     atn::Vector3 rot;
     atn::Vector3 pos;
@@ -534,7 +534,7 @@ void Em101LittleZesyaSecond::fn_80261948() {
     fn_80139560();
 }
 
-inline atn::Vector3 GetTrans_unk(MtxPtr m) {
+static inline atn::Vector3 GetTrans_unk(MtxPtr m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 
@@ -651,7 +651,7 @@ void Em101LittleZesyaSecond::fn_802620A8() {
 }
 
 // inferred: negated vector (name invented)
-inline atn::Vector3 Neg_unk(const atn::Vector3& v) {
+static inline atn::Vector3 Neg_unk(const atn::Vector3& v) {
     return atn::Vector3(-v.x, -v.y, -v.z);
 }
 
