@@ -55,7 +55,7 @@ extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared len
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 // inferred: GameScene::FindPlace_unk with the array read inside the loop (as in game/Em208Queen.cpp)
-inline gs::WarpPoint* FindRoutePlace2_unk(GameScene* table, int id) {
+static inline gs::WarpPoint* FindRoutePlace2_unk(GameScene* table, int id) {
     for (unsigned int i = 0; i < table->m78.size(); i++) {
         gs::WarpPoint* places = table->m78.mData;
         if (id == places[i].mId) {

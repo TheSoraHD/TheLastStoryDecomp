@@ -2652,12 +2652,12 @@ extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" void PSVECCrossProduct(const atn::Vector3* a, const atn::Vector3* b, atn::Vector3* ab);
 
 // inferred: name invented
-inline float Dot_unk(const atn::Vector3& a, const atn::Vector3& b) {
+static inline float Dot_unk(const atn::Vector3& a, const atn::Vector3& b) {
     return PSVECDotProduct(&a, &b);
 }
 
 // inferred: name invented
-inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
+static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
     atn::Vector3 r;
     PSVECCrossProduct(&a, &b, &r);
     return r;
@@ -10430,7 +10430,7 @@ void CharaTask::fn_80176ACC() {
 #include "math/Color4f_unk.h"
 
 // inferred: effect `efp` on the model at its origin
-inline void EffOrigin_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
+static inline void EffOrigin_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
     atn::Vector3 pos;
     atn::Vector3 rot;
     Color4f_unk color;

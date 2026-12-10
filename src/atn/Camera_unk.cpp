@@ -141,7 +141,7 @@ inline Vector3 Neg_unk(const Vector3& v) {
 }
 
 // inferred: float wrappers of the math library (names invented)
-inline float CosF_unk(float x) {
+static inline float CosF_unk(float x) {
     return cos(x);
 }
 inline float SinF_unk(float x) {
@@ -149,7 +149,7 @@ inline float SinF_unk(float x) {
 }
 
 // inferred: cross product by value (name invented)
-inline Vector3 Cross_unk(const Vector3& a, const Vector3& b) {
+static inline Vector3 Cross_unk(const Vector3& a, const Vector3& b) {
     Vector3 r;
     PSVECCrossProduct(&a, &b, &r);
     return r;

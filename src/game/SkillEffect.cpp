@@ -421,7 +421,7 @@ extern "C" inline atn::Matrix3x4 fn_800109E0(const atn::Vector3& rot) {
 }
 
 // inferred: dot product (name invented)
-inline float Dot_unk(const atn::Vector3& a, const atn::Vector3& b) {
+static inline float Dot_unk(const atn::Vector3& a, const atn::Vector3& b) {
     return PSVECDotProduct(&a, &b);
 }
 

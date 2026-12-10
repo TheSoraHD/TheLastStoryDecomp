@@ -977,7 +977,7 @@ void Em301LShade::fn_802D3370() {
 
 // inferred: party members alive and the ones inside the absorb range (38 * scale around the body)
 // inferred: squared length of a temporary vector (name invented)
-inline float DistSq_unk(const atn::Vector3& v) {
+static inline float DistSq_unk(const atn::Vector3& v) {
     return PSVECSquareMag(&v);
 }
 

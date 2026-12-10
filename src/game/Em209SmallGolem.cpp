@@ -463,7 +463,7 @@ void Em209SmallGolem::vf40(HitMsg_unk* hit) {
 }
 
 // inferred: effect `efp` on the model at its origin (as in Em202ForestSpider)
-inline void EffOrigin_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
+static inline void EffOrigin_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
     atn::Vector3 pos;
     atn::Vector3 rot;
     Color4f_unk color;

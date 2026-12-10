@@ -26,7 +26,7 @@ extern "C" GameTask* lbl_8087F430;
 #include "game/LogMessageTask.h"
 
 // inferred: wrapper of D2A_TaskInstanceBase<32, 8>::Create (the paths given to it are hoisted out of the loops); name invented
-inline ResultLayout_unk* CreateLayout_unk(atn::Task* parent, const char* path) {
+static inline ResultLayout_unk* CreateLayout_unk(atn::Task* parent, const char* path) {
     return D2A_TaskInstance32_unk::Create(parent, path);
 }
 

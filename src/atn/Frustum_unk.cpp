@@ -16,7 +16,7 @@ inline float LengthSq_unk(const Vector3& v) {
 }
 
 // inferred: cross product by value (name invented)
-inline Vector3 Cross_unk(const Vector3& a, const Vector3& b) {
+static inline Vector3 Cross_unk(const Vector3& a, const Vector3& b) {
     Vector3 r;
     PSVECCrossProduct(&a, &b, &r);
     return r;

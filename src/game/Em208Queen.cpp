@@ -65,7 +65,7 @@ static const int sRoutePoints_unk[8] = {0x259, 0x25A, 0x25B, 0x25C, 0x25D, 0x25E
 
 // inferred: GameScene::FindPlace_unk with the array read inside the loop (register order of the
 // original)
-inline gs::WarpPoint* FindRoutePlace2_unk(GameScene* table, int id) {
+static inline gs::WarpPoint* FindRoutePlace2_unk(GameScene* table, int id) {
     for (unsigned int i = 0; i < table->m78.size(); i++) {
         gs::WarpPoint* places = table->m78.mData;
         if (id == places[i].mId) {

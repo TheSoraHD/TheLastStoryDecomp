@@ -2507,7 +2507,7 @@ int GameScene::fn_803CC198(const atn::Vector3* pos, const atn::Vector3* dir, Cha
 }
 
 // inferred: a x b
-inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
+static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
     atn::Vector3 r;
     PSVECCrossProduct(&a, &b, &r);
     return r;

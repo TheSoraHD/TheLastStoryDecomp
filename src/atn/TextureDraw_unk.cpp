@@ -73,7 +73,7 @@ extern "C" __declspec(noinline) void fn_800D5E18(float m[3][4], float t, float b
 
 
 // inferred: vector helpers of the projection (names invented)
-inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
+static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
     atn::Vector3 r;
     PSVECCrossProduct(&a, &b, &r);
     return r;

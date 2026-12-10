@@ -71,7 +71,7 @@ void fn_800A73A4(atn::Vector3* rot, atn::Vector3* dir) {
 }
 
 // inferred: cross product by value (name invented)
-inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
+static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
     atn::Vector3 r;
     PSVECCrossProduct(&a, &b, &r);
     return r;

@@ -91,7 +91,7 @@ Em202Spider::Em202Spider(atn::Task* parent, EnemyInfo_unk* info)
 Em202Spider::~Em202Spider() {}
 
 // inferred: GameScene::FindPlace_unk with the array read inside the loop (as in game/Em208Queen.cpp)
-inline gs::WarpPoint* FindRoutePlace2_unk(GameScene* table, int id) {
+static inline gs::WarpPoint* FindRoutePlace2_unk(GameScene* table, int id) {
     for (unsigned int i = 0; i < table->m78.size(); i++) {
         gs::WarpPoint* places = table->m78.mData;
         if (id == places[i].mId) {
@@ -1096,7 +1096,7 @@ void Em202Spider::fn_80281ED8() {
 }
 
 // inferred: squared length of a temporary vector (name invented)
-inline float DistSq_unk(const atn::Vector3& v) {
+static inline float DistSq_unk(const atn::Vector3& v) {
     return PSVECSquareMag(&v);
 }
 

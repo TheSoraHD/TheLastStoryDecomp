@@ -102,7 +102,7 @@ static const ShopUpGradeMenu_unk sMenus[4] = {
 
 ShopUpGrade* ShopUpGrade::sInstance;
 
-inline ShopLayout_unk* CreateLayout_unk(atn::Task* parent, const char* path) {
+static inline ShopLayout_unk* CreateLayout_unk(atn::Task* parent, const char* path) {
     return D2A_TaskInstance32_unk::Create(parent, path);
 }
 

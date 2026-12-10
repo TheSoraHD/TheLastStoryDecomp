@@ -978,7 +978,7 @@ inline void LoadTexObj_unk(GraphicsDevice_unk* const& device, const void* const&
     BindTexObj_unk(device, obj, map);
 }
 
-inline float Dot_unk(const atn::Vector3& a, const atn::Vector3& b) {
+static inline float Dot_unk(const atn::Vector3& a, const atn::Vector3& b) {
     return PSVECDotProduct(&a, &b);
 }
 

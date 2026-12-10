@@ -60,7 +60,7 @@ inline atn::Vector3 FrontDir_unk(const atn::Vector3& rot) {
 }
 
 // inferred: a x b by value (name invented, as in chr/ControlChaseCaught.cpp)
-inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
+static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
     atn::Vector3 r;
     PSVECCrossProduct(&a, &b, &r);
     return r;

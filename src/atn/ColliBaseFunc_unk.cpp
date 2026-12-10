@@ -257,7 +257,7 @@ inline int QuerySegment_unk(ColliManager_unk* mgr, ColliResult_unk* results, int
 }
 
 // inferred: helpers of the queries (names invented)
-inline float Dot_unk(const Vector3& a, const Vector3& b) {
+static inline float Dot_unk(const Vector3& a, const Vector3& b) {
     return PSVECDotProduct(&a, &b);
 }
 
@@ -268,7 +268,7 @@ inline float Distance_unk(const Vector3& a, const Vector3& b) {
 // inferred: flag of the side of a hit on a shape that is not a tree
 
 // inferred: a x b by value (name invented)
-inline Vector3 Cross_unk(const Vector3& a, const Vector3& b) {
+static inline Vector3 Cross_unk(const Vector3& a, const Vector3& b) {
     Vector3 r;
     PSVECCrossProduct(&a, &b, &r);
     return r;

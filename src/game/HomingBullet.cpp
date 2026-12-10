@@ -21,7 +21,7 @@ inline atn::Vector3 GetTrans_unk(MtxPtr m) {
 }
 
 // inferred: float cosine (name invented)
-inline float CosF_unk(float x) {
+static inline float CosF_unk(float x) {
     return cos(x);
 }
 

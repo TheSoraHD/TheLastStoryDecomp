@@ -43,7 +43,7 @@ inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name, const
 inline void SetPaneFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
     layout->fn_801FECE0(fn_800DC6B4(name), value);
 }
-inline ShopLayout_unk* CreateLayout_unk(atn::Task* parent, const char* path) {
+static inline ShopLayout_unk* CreateLayout_unk(atn::Task* parent, const char* path) {
     return D2A_TaskInstance32_unk::Create(parent, path);
 }
 

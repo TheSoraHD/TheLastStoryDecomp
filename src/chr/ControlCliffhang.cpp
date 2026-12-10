@@ -245,12 +245,12 @@ void ControlCliffhang::fn_801AB6B8(int route, int first, float angle) {
 // inferred: the slope test, the fallback axes, the probe point and the final cross product are
 // temporaries (the named locals get the upper stack slots, the temporaries follow in order)
 // inferred: dot product of two vectors by reference (name invented)
-inline float Dot_unk(const atn::Vector3& a, const atn::Vector3& b) {
+static inline float Dot_unk(const atn::Vector3& a, const atn::Vector3& b) {
     return PSVECDotProduct(&a, &b);
 }
 
 // inferred: a x b by value (name invented, as in chr/ControlChant.cpp)
-inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
+static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& b) {
     atn::Vector3 r;
     PSVECCrossProduct(&a, &b, &r);
     return r;
