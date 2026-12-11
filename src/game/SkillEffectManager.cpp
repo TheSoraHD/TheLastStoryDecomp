@@ -16,6 +16,7 @@
 #include "game/CharaManager.h"
 #include <boost/function.hpp>
 #include "game/BattleTask.h"
+SkillEffectManager* lbl_8087F9E8; // .sbss of this unit: the instance
 
 
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager

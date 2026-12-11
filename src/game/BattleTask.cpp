@@ -72,6 +72,7 @@
 #include "atn/Lerp_unk.h"
 
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
+BattleTask* lbl_8087F048; // .sbss of this unit
 extern "C" GameConfig_unk* lbl_8087F0A8;
 #include "db/HateParam_unk.h" // fn_80210220: row of the hate parameters
 extern "C" PlayerManager* lbl_8087F8A0;

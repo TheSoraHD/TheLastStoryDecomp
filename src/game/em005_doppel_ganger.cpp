@@ -91,6 +91,7 @@ static inline void PlayEffectM_unk(atn::EffectManager* mgr, atn::EfpFile* efp, a
 
 #include "chr/ControlAttackBase.h" // inferred: the running controls (guard counter 10, attack setup 12)
 extern "C" int lbl_8087F3D8; // inferred: cleared by vf14 (file static)
+int lbl_8087F3D8; // .sbss of this unit
 
 // inferred: offsets of the hit sphere (static constructors at 0x80254530)
 static atn::Vector3 sSphereOffset_unk(0.0f, 0.0f, 1.0f);

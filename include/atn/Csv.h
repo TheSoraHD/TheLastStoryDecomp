@@ -70,8 +70,13 @@ extern "C" char lbl_8087D710[2]; // inferred: field separators of the tab CSV
 // inferred: the constructor also sets the field separators (weak copy at 0x8004203C)
 class Csv : public CsvBase<char, ',', '\r', '"'> {
 public:
+    // inferred: three empty asserts: LoadSeTableTask::vf0C (0x803EEEDC) calls this constructor out
+    // of line from an over-budget inline helper, so it counts as more than 4 statements (R5)
     Csv(const char* text, int length) : CsvBase<char, ',', '\r', '"'>(text, length) {
         fn_8005BCE8(lbl_8087D708);
+        ((void)0);
+        ((void)0);
+        ((void)0);
     }
     // inferred: inlined at 0x8021F47C (another copy of " \t": lbl_8087D720)
     Csv() { fn_8005BCE8(lbl_8087D720); }

@@ -35,11 +35,60 @@ public:
         mLoader.vf0C(path);
     }
 
-    // NONMATCHING: 0% - the original calls the atn::Csv constructor (0x8004203C), the gmk::SeTable
-    // constructor (0x803EEB38), the tokenizer members and boost::function::operator() (0x803EF3B0,
-    // not emitted here) out of line, but inlines the std::string constructor/destructor and the
-    // iterator comparison; this compile inlines everything. Probably the body is in an inline
-    // helper over budget (docs/inlining.md, R5 and open case).
+    // inferred: the parse body sits in an inline helper that is over the inline budget, so only
+    // its tiny candidates are inlined into vf0C (docs/inlining.md, R5); the atn::Csv and
+    // gmk::SeTable constructors and ~basic_string carry empty asserts for it.
+    void Read_unk(const char* text, int size) {
+        atn::Csv csv(text, size);
+        csv.SetData(text, size);
+        while (csv.fn_8005BBF8() != 0) {
+            if (*csv.fn_8005B9CC() != '\0') {
+                continue;
+            }
+            const char* field = csv.fn_8005B9CC();
+            if (strcmp(field, "include") == 0) {
+                char path[0x100];
+                sprintf(path, "/database/gimmick/%s.csv", csv.fn_8005B9CC());
+                Create(this, path, mCallback);
+                continue;
+            }
+            gmk::SeTable table;
+            table.mId = atoi(field + 2) * 1000 + atoi(field + 6);
+            csv.fn_8005B9CC();
+            table.m04 = atoi(csv.fn_8005B9CC());
+            table.m08 = atoi(csv.fn_8005B9CC());
+            table.m0C = atoi(csv.fn_8005B9CC());
+            table.mName = csv.fn_8005B9CC();
+            table.mPos.x = fn_800DC288(csv.fn_8005B9CC());
+            table.mPos.y = fn_800DC288(csv.fn_8005B9CC());
+            table.mPos.z = fn_800DC288(csv.fn_8005B9CC());
+            table.mVolume = fn_800DC288(csv.fn_8005B9CC());
+            table.mHash = fn_800DC6B4(csv.fn_8005B9CC());
+            std::string flags(csv.fn_8005B9CC());
+            typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
+            Tokenizer tok(flags, boost::char_separator<char>(":"));
+            for (Tokenizer::iterator it = tok.begin(); it != tok.end(); it++) {
+                if (*it == "2D") {
+                    table.mFlags |= 1;
+                } else if (*it == "LOOP") {
+                    table.mFlags |= 2;
+                } else if (*it == "FADEIN") {
+                    table.mFlags |= 4;
+                } else if (*it == "PITCHUP") {
+                    table.mFlags |= 8;
+                } else if (*it == "PITCHDOWN") {
+                    table.mFlags |= 0x10;
+                } else if (*it == "CONTINUE") {
+                    table.mFlags |= 0x20;
+                }
+            }
+            table.m48 = atoi(csv.fn_8005B9CC());
+            mCallback(table);
+        }
+    }
+
+    // NONMATCHING: 99.82% - two virtual registers swapped (r17/r20: `size` here and the source pointer
+    // of the inlined string copies); tried: declaration order, helper boundary and parameters
     virtual int vf0C() {
         if (mLoader.fn_80473F50() != 0) {
             return 0;
@@ -47,52 +96,7 @@ public:
         if (mDone == 0) {
             int size = mLoader.fn_8047059C();
             const char* text = (const char*)mLoader.fn_80470580();
-            atn::Csv csv(text, size);
-            csv.SetData(text, size);
-            while (csv.fn_8005BBF8() != 0) {
-                if (*csv.fn_8005B9CC() != '\0') {
-                    continue;
-                }
-                const char* field = csv.fn_8005B9CC();
-                if (strcmp(field, "include") == 0) {
-                    char path[0x100];
-                    sprintf(path, "/database/gimmick/%s.csv", csv.fn_8005B9CC());
-                    Create(this, path, mCallback);
-                    continue;
-                }
-                gmk::SeTable table;
-                table.mId = atoi(field + 2) * 1000 + atoi(field + 6);
-                csv.fn_8005B9CC();
-                table.m04 = atoi(csv.fn_8005B9CC());
-                table.m08 = atoi(csv.fn_8005B9CC());
-                table.m0C = atoi(csv.fn_8005B9CC());
-                table.mName = csv.fn_8005B9CC();
-                table.mPos.x = fn_800DC288(csv.fn_8005B9CC());
-                table.mPos.y = fn_800DC288(csv.fn_8005B9CC());
-                table.mPos.z = fn_800DC288(csv.fn_8005B9CC());
-                table.mVolume = fn_800DC288(csv.fn_8005B9CC());
-                table.mHash = fn_800DC6B4(csv.fn_8005B9CC());
-                std::string flags(csv.fn_8005B9CC());
-                typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
-                Tokenizer tok(flags, boost::char_separator<char>(":"));
-                for (Tokenizer::iterator it = tok.begin(); it != tok.end(); it++) {
-                    if (*it == "2D") {
-                        table.mFlags |= 1;
-                    } else if (*it == "LOOP") {
-                        table.mFlags |= 2;
-                    } else if (*it == "FADEIN") {
-                        table.mFlags |= 4;
-                    } else if (*it == "PITCHUP") {
-                        table.mFlags |= 8;
-                    } else if (*it == "PITCHDOWN") {
-                        table.mFlags |= 0x10;
-                    } else if (*it == "CONTINUE") {
-                        table.mFlags |= 0x20;
-                    }
-                }
-                table.m48 = atoi(csv.fn_8005B9CC());
-                mCallback(table);
-            }
+            Read_unk(text, size);
             mLoader.fn_80473F88();
             mDone = 1;
         }

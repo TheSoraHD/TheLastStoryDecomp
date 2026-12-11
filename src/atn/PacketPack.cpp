@@ -135,6 +135,7 @@ namespace MP {
 struct Manager2;
 }
 extern "C" MP::Manager2* lbl_8087F610; // inferred: MP::Manager2 instance
+MP::Manager2* lbl_8087F610; // .sbss of this unit
 #include "MP/Manager2.h"
 typedef MP::Manager2 PPManager2_unk;
 
@@ -429,6 +430,7 @@ struct PPNetObject_unk {
     virtual ~PPNetObject_unk();
 };
 extern "C" MP::PacketPackMP* lbl_8087F61C; // inferred: instance of MP::PacketPackMP
+MP::PacketPackMP* lbl_8087F61C; // .sbss of this unit
 #include "atn/EffectManager.h"
 #include "atn/EffectApi_unk.h"
 #include "atn/Array_unk.h"
@@ -451,6 +453,7 @@ extern "C" MP::PacketPackMP* lbl_8087F61C; // inferred: instance of MP::PacketPa
 // inferred: getter of the packer (out of line, see MP/CryptMP.cpp)
 atn::net::PacketPack* fn_804AE3BC();
 extern "C" void* lbl_8087F600;
+void* lbl_8087F600; // .sbss of this unit
 extern "C" const char lbl_8087E1B0[1];
 extern "C" const char lbl_8087E1AC[1];
 inline void* atn::net::PacketPack::GetWorkBuffer_unk() {
@@ -607,6 +610,7 @@ extern "C" int fn_804ED768(void* data, int init);
 extern "C" int fn_804EDB0C(int index, void* param);
 extern "C" int fn_804EDCCC(unsigned char* userData, void* param);
 extern "C" unsigned char lbl_8087F614;
+unsigned char lbl_8087F614; // .sbss of this unit
 extern "C" const char* const lbl_80887594;
 extern "C" const char* const lbl_80887598;
 extern "C" const char* const lbl_8088759C;
@@ -1080,6 +1084,7 @@ inline MP::PacketPackMP::PacketPackMP() {
 extern WPad_unk* lbl_8087F018; // inferred: Wii Remote manager (defined in atn/WPad_unk.cpp)
 extern int lbl_80790F78[30]; // inferred: messages sent in each frame of a cycle of 30 (defined below)
 extern "C" MP::ManagerMP* lbl_8087F618;   // inferred: instance of MP::ManagerMP (copied to lbl_8087F628)
+MP::ManagerMP* lbl_8087F618; // .sbss of this unit
 extern "C" MP::PacketPackMP* lbl_8087F62C; // inferred: copy of lbl_8087F61C
 extern "C" int lbl_8087F630;              // inferred: forced id of the session (local play when 0)
 extern "C" void fn_804EB934(int id, CharaTask* chara, void* arg); // inferred: listener of the characters
@@ -4732,6 +4737,7 @@ struct PPHalfVec_unk {
     short y;
     short z;
 };
+#pragma pack(push, 1) // inferred: network payloads without padding (mMotion at 0x31 of the 0x101E message)
 // inferred: state of a character sent by the messages 0x1017 (own character, 0x35 bytes) and 0x101E
 struct PPCharaState_unk {
     atn::Vector3 mPos;
@@ -4753,6 +4759,7 @@ struct PPCharaState2_unk {
     unsigned char mIsChara;
     PackedMotion_unk mMotion;
 };
+#pragma pack(pop)
 
 __declspec(noinline) inline atn::Vector3* CharaTask::fn_804E8090(int i) {
     return &this->m13B8[i];
@@ -4769,7 +4776,14 @@ __declspec(noinline) inline int CharaTask::fn_804E80B8() {
 __declspec(noinline) inline float CharaTask::fn_804E80C0() {
     return this->m588;
 }
-extern "C" __declspec(noinline) inline void fn_804E80C8(PPHalfVec_unk* dst, const atn::Vector3* v) {
+// inferred: 25 empty asserts: fn_804E7AC0 calls every accessor with bl (over the inline budget,
+// docs/inlining.md R3); this helper is the candidate that tips it over
+extern "C" inline void fn_804E80C8(PPHalfVec_unk* dst, const atn::Vector3* v) {
+    MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v);
+    MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v);
+    MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v);
+    MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v);
+    MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v); MP2_ASSERT_UNK(v);
     dst->x = PackHalf_unk(v->x);
     dst->y = PackHalf_unk(v->y);
     dst->z = PackHalf_unk(v->z);
@@ -5469,13 +5483,14 @@ void PPManager2_unk::fn_804E7628() {
 
 // inferred: sends the state of the own character, of the characters of this aid and of the other
 // characters (messages 0x1017 and 0x101E)
-// NONMATCHING: 0% - equivalent (checked against the whole original); the original calls every accessor
-// (GetModel_unk, Vector3 operators, WrapAngle_unk, the weak copies 0x804E8090-0x804E82BC) with bl, here they
-// are inlined (rule R3 of docs/inlining.md)
+// NONMATCHING: 99.19% - over the inline budget as in the original (the padded fn_804E80C8): every accessor
+// is called with bl; left: the empty PPCharaEntry_unk constructor is called (the original has no call
+// and no copy of it) and own/the second operand of mMove swapped (r28/r29) in the first block (regperm, ceros-20261210)
 void PPManager2_unk::fn_804E7AC0() {
     fn_804EB870();
+    int slot;
     CharaTask* own = ((PlayerManager*)fn_8000D9E8())->GetHead_unk();
-    int slot = fn_804CF424(own->GetModel_unk());
+    slot = fn_804CF424(own->GetModel_unk());
     if (own->GetModel_unk()->fn_80139F2C(slot) >= 0) {
         PPNetMsg_unk<PPCharaState_unk, 0x35> msg(0x1017);
         PPCharaState_unk* data = msg.GetData_unk();
@@ -5486,8 +5501,7 @@ void PPManager2_unk::fn_804E7AC0() {
         }
         data->mRotY = own->GetRot_unk()->y;
         data->mTurn = atn::WrapAngle_unk(own->fn_804E80A8(0) - own->fn_804E80A8(1));
-        int node = own->fn_804E80B8();
-        atn::Vector3 pos((&own->GetModel_unk()->fn_80147A00()[node])->mPos);
+        atn::Vector3 pos((&own->GetModel_unk()->fn_80147A00()[own->fn_804E80B8()])->mPos);
         pos.z -= own->fn_804E80C0();
         fn_804E80C8(&data->mNode, &pos);
         fn_804E80C8(&data->mFA4, own->fn_804E81C4());
@@ -5503,11 +5517,11 @@ void PPManager2_unk::fn_804E7AC0() {
         if (!player->mFlags.mActive || (player->mAid & 0xF) != (fn_804D1694())->fn_804D6198()) {
             continue;
         }
-        CharaTask* chara = player->mRef.mChara;
+        CharaTask*& chara = player->mRef.mChara;
         if (chara == 0 || chara->IsFrozen_unk() != 0) {
             continue;
         }
-        int slot = fn_804CF424(chara->GetModel_unk());
+        const int slot = fn_804CF424(chara->GetModel_unk());
         if (chara->GetModel_unk()->fn_80139F2C(slot) < 0) {
             continue;
         }
@@ -5520,8 +5534,7 @@ void PPManager2_unk::fn_804E7AC0() {
         }
         data->mRotY = chara->GetRot_unk()->y;
         data->mTurn = atn::WrapAngle_unk(chara->fn_804E80A8(0) - chara->fn_804E80A8(1));
-        int node = chara->fn_804E80B8();
-        atn::Vector3 pos((&chara->GetModel_unk()->fn_80147A00()[node])->mPos);
+        atn::Vector3 pos((&chara->GetModel_unk()->fn_80147A00()[chara->fn_804E80B8()])->mPos);
         pos.z -= chara->fn_804E80C0();
         fn_804E80C8(&data->mNode, &pos);
         fn_804E80C8(&data->mFA4, chara->fn_804E81C4());
@@ -5534,14 +5547,14 @@ void PPManager2_unk::fn_804E7AC0() {
     for (int i = 0; i < fn_804D810C(&this->mCharas); i++) {
         PPCharaEntry_unk entry;
         entry.fn_804E7434(fn_804D64A4(&this->mCharas, i));
-        CharaTask* chara = entry.mRef.mChara;
+        CharaTask*& chara = entry.mRef.mChara;
         if (!entry.mActive || chara == 0) {
             continue;
         }
         if (chara->IsFrozen_unk() != 0 && fn_804E650C(chara) == 0) {
             continue;
         }
-        int slot = fn_804CF424(chara->GetModel_unk());
+        const int slot = fn_804CF424(chara->GetModel_unk());
         if (chara->GetModel_unk()->fn_80139F2C(slot) < 0) {
             continue;
         }
@@ -5554,8 +5567,7 @@ void PPManager2_unk::fn_804E7AC0() {
         }
         data->mRotY = chara->GetRot_unk()->y;
         data->mTurn = atn::WrapAngle_unk(chara->fn_804E80A8(0) - chara->fn_804E80A8(1));
-        int node = chara->fn_804E80B8();
-        atn::Vector3 pos((&chara->GetModel_unk()->fn_80147A00()[node])->mPos);
+        atn::Vector3 pos((&chara->GetModel_unk()->fn_80147A00()[chara->fn_804E80B8()])->mPos);
         pos.z -= chara->fn_804E80C0();
         fn_804E80C8(&data->mNode, &pos);
         fn_804E80C8(&data->mFA4, chara->fn_804E81C4());

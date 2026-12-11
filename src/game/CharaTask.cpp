@@ -200,6 +200,7 @@ static const ModelName_unk sModelNames_unk[] = {
 };
 
 extern "C" char lbl_807C7B28[32];
+char lbl_807C7B28[32]; // .bss of this unit: name buffer "chNNNN_NN"
 extern "C" int sprintf(char* s, const char* format, ...);
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" int rand();
