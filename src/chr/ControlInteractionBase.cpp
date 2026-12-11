@@ -198,12 +198,18 @@ ControlDiveIntoWater::ControlDiveIntoWater(Chara_unk* chara, const atn::Vector3&
     m18 = pos;
 }
 
-// NONMATCHING: 97.7% - registers r3/r5/r9 in the node position copy.
+// inferred: the character of a control read through an inline (as in chr/ControlMountle.cpp; name invented)
+static inline Chara_unk* CharaOf_unk(const ControlDiveIntoWater* control) {
+    return control->mChara;
+}
+
+// NONMATCHING: 98.01% - `ret` and `this` one saved register lower than in the original (the node position
+// copy is right with the character read through CharaOf_unk)
 int ControlDiveIntoWater::vf0C() {
     int ret = 0;
     float frame = mChara->mMotion.mTracks[0].m08;
     if (frame >= mChara->mMotion.fn_80097D7C(0)) {
-        mChara->mPos = ((atn::Matrix3x4*)mChara->mMotion.GetNodeMtx_unk(mChara->m524))->GetTrans_unk();
+        CharaOf_unk(this)->mPos = ((atn::Matrix3x4*)mChara->mMotion.GetNodeMtx_unk(mChara->m524))->GetTrans_unk();
         mChara->mMotion.fn_80097C08(0, 0x5D, 1, 0, 1, 1.0f, 0.1f);
         ret = 1;
     }
