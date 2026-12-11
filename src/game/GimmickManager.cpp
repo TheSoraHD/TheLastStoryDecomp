@@ -62,13 +62,15 @@ public:
             table.m04 = atoi(csv.fn_8005B9CC());
             table.m08 = atoi(csv.fn_8005B9CC());
             table.m0C = atoi(csv.fn_8005B9CC());
-            table.mName = csv.fn_8005B9CC();
+            const char* name = csv.fn_8005B9CC();
+            table.mName = name;
             table.mPos.x = fn_800DC288(csv.fn_8005B9CC());
             table.mPos.y = fn_800DC288(csv.fn_8005B9CC());
             table.mPos.z = fn_800DC288(csv.fn_8005B9CC());
             table.mVolume = fn_800DC288(csv.fn_8005B9CC());
             table.mHash = fn_800DC6B4(csv.fn_8005B9CC());
-            std::string flags(csv.fn_8005B9CC());
+            const char* f = csv.fn_8005B9CC();
+            std::string flags(f);
             typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
             Tokenizer tok(flags, boost::char_separator<char>(":"));
             for (Tokenizer::iterator it = tok.begin(); it != tok.end(); it++) {
@@ -91,8 +93,9 @@ public:
         }
     }
 
-    // NONMATCHING: 99.82% - two virtual registers swapped (r17/r20: `size` here and the source pointer
-    // of the inlined string copies); tried: declaration order, helper boundary and parameters
+    // NONMATCHING: 99.95% - `size` in r17 (r20 in the original, shared with the source pointers of
+    // the string copies, which are named locals in Read_unk); tried: declaration order, helper
+    // boundary, parameter order and types, size/text read inside Read_unk
     virtual int vf0C() {
         if (mLoader.fn_80473F50() != 0) {
             return 0;
