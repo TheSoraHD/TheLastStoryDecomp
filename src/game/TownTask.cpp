@@ -185,21 +185,12 @@ void TownTask::vf14() {
     MapTask::vf14();
 }
 
-// inferred: list of the blocks shown with a block (block ids, -1 = none); names invented
-struct TownBlockList_unk {
-    TownBlockList_unk() {
-        for (int i = 0; i < 9; i++) {
-            m[i] = -1;
-        }
+inline TownBlockList_unk::TownBlockList_unk() {
+    for (int i = 0; i < 9; i++) {
+        m[i] = -1;
     }
-    int m[9];
-};
-// inferred: element of the block trees (key, list)
-struct TownPair_unk {
-    TownPair_unk(const int& key, const TownBlockList_unk& list) : mKey(key), mList(list) {}
-    int mKey;
-    TownBlockList_unk mList;
-};
+}
+inline TownPair_unk::TownPair_unk(const int& key, const TownBlockList_unk& list) : mKey(key), mList(list) {}
 
 inline TownPair_unk TownMakePair_unk(const int& key, const TownBlockList_unk& list) {
     return TownPair_unk(key, list);
@@ -212,10 +203,10 @@ inline TownPair_unk& TownTreeAt_unk(TownTree_unk* tree, const int& key, TownNode
     bool first;
     TownNode_unk* parent = tree->fn_805B80B0(&key, &found, &left, &first);
     TownPair_unk* pair;
-    if (found == 0 || (pair = (TownPair_unk*)&found->mValue, pair->mKey < key)) {
+    if (found == 0 || (pair = &found->mValue, pair->mKey < key)) {
         TownNode_unk* node =
-            tree->fn_805B9838(parent, left, first, (const TownValue_unk*)&TownPair_unk(key, TownBlockList_unk()));
-        pair = (TownPair_unk*)&node->mValue;
+            tree->fn_805B9838(parent, left, first, &TownPair_unk(key, TownBlockList_unk()));
+        pair = &node->mValue;
     }
     return *pair;
 }
@@ -445,7 +436,7 @@ TownBlockList_unk TownTask::fn_805B827C(int x, int z, int special) {
     int key = TOWN_ID(x, z);
     TownNode_unk* node = TownTreeFind_unk(&this->m230, key);
     if (node != (TownNode_unk*)&this->m230.mRoot) {
-        return ((TownPair_unk*)&node->mValue)->mList;
+        return node->mValue.mList;
     }
     list.m[0] = key;
     int* p = &list.m[1];
@@ -605,7 +596,7 @@ void TownTask::fn_805B8DB4(int reload) {
         }
     }
     if (node != (TownNode_unk*)&m240.mRoot) {
-        TownBlockList_unk& show = ((TownPair_unk*)&node->mValue)->mList;
+        TownBlockList_unk& show = node->mValue.mList;
         for (int i = 0; i < 9; i++) {
             if (blocks[i].mParts != 0 && blocks[i].mParts->IsFlag_unk(2)) {
                 blocks[i].mParts->FreezeTask();
@@ -652,14 +643,13 @@ int TownTask::fn_805B96A8(const atn::Vector3* pos) {
     return 0;
 }
 
-// NONMATCHING: 97% - the node gets r26 in the original (created after the parameters)
 // inferred: inserts a new node under `parent` (tree::insert); names invented
-TownNode_unk* TownTreeBase_unk::fn_805B9838(TownNode_unk* parent, bool left, bool first, const TownValue_unk* value) {
+TownNode_unk* TownTreeBase_unk::fn_805B9838(TownNode_unk* parent, bool left, bool first, const TownPair_unk* value) {
     if (this->mSize == 0xFFFFFFFF) {
         __msl_error("tree::insert length error");
     }
     TownNodeHolder_unk holder(&this->mRoot, TownAllocNode_unk());
-    new (&holder.mNode->mValue) TownValue_unk(*value);
+    new (&holder.mNode->mValue) TownPair_unk(*value);
     TownNode_unk* node = holder.Release_unk();
     node->mRight = 0;
     node->mLeft = 0;

@@ -20,17 +20,25 @@ struct TownBlock_unk {
     TownTpcLoader* m10;         // 0x10: inferred: NPC loader of the block
 };
 
-// inferred: value of the town trees (0x28 bytes: key and data, copied word by word); names invented
-struct TownValue_unk {
+// inferred: list of the blocks shown with a block (block ids, -1 = none; constructor in game/TownTask.cpp);
+// names invented
+struct TownBlockList_unk {
+    TownBlockList_unk();
+    int m[9];
+};
+// inferred: element of the block trees (key, list; 0x28 bytes; constructor in game/TownTask.cpp); names
+// invented
+struct TownPair_unk {
+    TownPair_unk(const int&, const TownBlockList_unk&);
     int mKey;
-    int m04[9];
+    TownBlockList_unk mList;
 };
 // inferred: red-black tree node (0x34 bytes); names invented
 struct TownNode_unk {
     TownNode_unk* mLeft;   // 0x00
     TownNode_unk* mRight;  // 0x04
     TownNode_unk* mParent; // 0x08
-    TownValue_unk mValue;  // 0x0C
+    TownPair_unk mValue;   // 0x0C
 };
 struct TownTree_unk;
 // inferred: tree header (size, root, ?, leftmost; the end node is &mRoot); nodes are freed by fn_805B99A8.
@@ -38,7 +46,7 @@ struct TownTree_unk;
 // names are invented.
 struct TownTreeBase_unk {
     TownNode_unk* fn_805B80B0(const int*, TownNode_unk**, bool*, bool*);
-    TownNode_unk* fn_805B9838(TownNode_unk*, bool, bool, const TownValue_unk*);
+    TownNode_unk* fn_805B9838(TownNode_unk*, bool, bool, const TownPair_unk*);
     void fn_805B99A8(TownNode_unk*);
     TownTreeBase_unk() : mSize(0), mRoot(0), mBegin((TownNode_unk*)&mRoot) {}
     ~TownTreeBase_unk() {
@@ -68,7 +76,6 @@ typedef std::vector<void*> TownList_unk;
 
 // inferred from __vt__8TownTask (0x807978C8): the map task of the towns
 class MiniMapTask; // game/MiniMapTask.h
-struct TownBlockList_unk; // game/TownTask.cpp
 class TownTask : public MapTask {
 public:
     atn::Vector3 fn_805B81F0(int, int) const;
