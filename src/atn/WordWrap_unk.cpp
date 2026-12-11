@@ -777,8 +777,8 @@ void TextParser_unk::fn_800E0D70() {
     this->mType = 0;
 }
 
-// NONMATCHING: 99.69% - buffer pointer and size use different saved registers in the inlined string assignment.
-// inferred: name of the current block
+// inferred: name of the current block; the buffer is read through a `const&` alias (registers of the
+// inlined string assignment; casi100-20261211)
 std::string* TextParser_unk::fn_800E0F84() {
     if (this->mClosed != 0) {
         return &this->mLast;
@@ -793,7 +793,7 @@ std::string* TextParser_unk::fn_800E0F84() {
             AppendChar_unk(this->mBuf, this->mData[++i]);
         }
     }
-    char* buf = this->mBuf;
+    char* const& buf = this->mBuf;
     this->mName = buf;
     this->mLast = this->mName;
     return &this->mName;

@@ -11,7 +11,8 @@ Permutador para C++ (permuta-20261207): busqueda aleatoria con puntuacion sobre 
   forwhile (`for (i; c; s) {..}` -> `i; while (c) {..; s;}`), whilefor (lo contrario), notx (`!x` <-> `x == 0`
   en cualquier sitio de la linea), parenout (quita parentesis redundantes de `(a.b)`/`(*p)` no), ifswap
   (`if (c) A else B` -> `if (!(c)) B else A` con bloques de una sentencia), lref (copia local de un lvalue
-  como alias `T* const&`/`const T&`) y eqneg (`(a != b)` <-> `!(a == b)`) (casi100-20261211).
+  como alias `T* const&`/`const T&`) eqneg (`(a != b)` <-> `!(a == b)`) y lrefs (local escalar
+  como alias `const T&`) (casi100-20261211).
 - Puntuacion: numero de instrucciones distintas de objdiff (filas con diff_kind, normalizando @N y destinos de
   salto, como mutsweep --norm); desempate: fuzzy de objdiff (mayor mejor).
 - Busqueda: desde el estado actual, encadena 1..D mutaciones al azar; acepta si mejora, si empata con
@@ -168,6 +169,11 @@ def mutations_rp(lines, a, b):
         if m:
             ind, typ, name, e = m.groups()
             out.append(("lref %d c" % (i + 1), lines[:i] + ["%sconst %s& %s = %s;" % (ind, typ, name, e)] + lines[i + 1:]))
+        # lrefs (casi100-20261211): a scalar local copied from memory read through a `const&` alias
+        m = re.match(r"^(\s+)(float|int|unsigned int|s16|u16|u8|s8|short|unsigned short|unsigned char|bool) (\w+) = ([\w.\[\]>-]*(?:->|\.)\w+(?:\[[^\]]+\])?|\*[\w.\[\]>-]+);\s*$", l)
+        if m:
+            ind, typ, name, e = m.groups()
+            out.append(("lrefs %d" % (i + 1), lines[:i] + ["%sconst %s& %s = %s;" % (ind, typ, name, e)] + lines[i + 1:]))
         # eqneg (casi100-20261211): `(a != b)` <-> `!(a == b)` (MSL compares iterators with operator==)
         for mm in re.finditer(r"\(([\w.\[\]>-]+) (!=|==) ([\w.\[\]>-]+)\)", l):
             a_, op_, b_ = mm.groups()
