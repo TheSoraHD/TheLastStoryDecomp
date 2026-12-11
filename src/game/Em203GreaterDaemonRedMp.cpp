@@ -582,7 +582,12 @@ inline int Em203GreaterDaemonRedMp::IsNearEnd_unk(float margin) {
     return frame >= mMotion.fn_80097D7C(0) - margin;
 }
 
-// NONMATCHING: 99.89% - Vector3 copy crossings (r3/r4 into m157C/m1588, r4/r5 into m1560; known blocker)
+// inferred: start of the dash (m157C) written through a reference accessor (name invented; with the member
+// written directly the copies of the two points cross r3/r4)
+static inline atn::Vector3& DashFromOf_unk(Em203GreaterDaemonRedMp* daemon) {
+    return daemon->m157C;
+}
+
 // inferred: state 6 decision: the sub daemon first flies to the first high hover point (state 19);
 // otherwise picks the next skill of the current list ("1st..3rdHoverSkill"/"1st..3rdFlySkill" by m14E0
 // and the "StunHPRate" step m1614)
@@ -591,7 +596,7 @@ void Em203GreaterDaemonRedMp::fn_8029E950() {
         m58C = 19;
         ResetState_unk();
         PlayMotion_unk(0x14A, 0, 0, 1.0f);
-        m157C = mPos;
+        DashFromOf_unk(this) = mPos;
         m1588 = m15A8[0]->mPos;
     } else if (m14D4 != 0) {
         atn::Vector3 target = m14D4->mPos;
