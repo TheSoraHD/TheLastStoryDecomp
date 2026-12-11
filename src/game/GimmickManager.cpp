@@ -93,17 +93,13 @@ public:
         }
     }
 
-    // NONMATCHING: 99.95% - `size` in r17 (r20 in the original, shared with the source pointers of
-    // the string copies, which are named locals in Read_unk); tried: declaration order, helper
-    // boundary, parameter order and types, size/text read inside Read_unk
+    // inferred: arguments evaluated right to left (the size first), as in the original
     virtual int vf0C() {
         if (mLoader.fn_80473F50() != 0) {
             return 0;
         }
         if (mDone == 0) {
-            int size = mLoader.fn_8047059C();
-            const char* text = (const char*)mLoader.fn_80470580();
-            Read_unk(text, size);
+            Read_unk((const char*)mLoader.fn_80470580(), mLoader.fn_8047059C());
             mLoader.fn_80473F88();
             mDone = 1;
         }

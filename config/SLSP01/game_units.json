@@ -2052,7 +2052,7 @@
    "LoadSeTableTask",
    "GimmickManager"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/GimmickStateCommand.cpp",
