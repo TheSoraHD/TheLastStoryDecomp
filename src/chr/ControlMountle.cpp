@@ -376,6 +376,11 @@ atn::Vector3 ControlWallMountle::vf14() const {
 
 // NONMATCHING: 99.9% - r3/r4 swapped in mChara->m6B8 = out (copy src/dst order, as in
 // ControlWallMountle).
+// inferred: the character of a control read through an inline (as in chr/ControlCharge.cpp)
+static inline Chara_unk* CharaOf_unk(const ControlJump* control) {
+    return control->mChara;
+}
+
 ControlJump::ControlJump(Chara_unk* chara, const atn::Vector3& pos, const atn::Vector3& dir)
     : ControlBase(chara), m34(0.0f) {
     chara->m560 = 0x2D;
@@ -409,8 +414,8 @@ ControlJump::ControlJump(Chara_unk* chara, const atn::Vector3& pos, const atn::V
     }
     m30 = found;
     if (!m30) {
-        mChara->m570 = m2C;
-        mChara->m6B8 = out;
+        CharaOf_unk(this)->m570 = m2C;
+        CharaOf_unk(this)->m6B8 = out;
     } else {
         mChara->m570 = 1.0f;
     }
