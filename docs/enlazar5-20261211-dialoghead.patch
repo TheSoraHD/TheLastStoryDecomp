@@ -1,0 +1,21 @@
+--- a/src/Event/DialogHead.cpp
++++ b/src/Event/DialogHead.cpp
+@@ -215,6 +215,10 @@
+     mMotion.fn_80097E80(1);
+     mMotion.CalcMatrixStack(atn::ModelNodeCallback_unk());
+     fn_80148B38(1.0f);
++    int mode = 4;
++    if (m524 != 0) {
++        mode = 1;
++    }
+     m142C.mAspect = lbl_8087EEE0->fn_80076FF8();
+     m142C.mFovy = GetSide_unk()->mCamAngleOfView;
+     CamTargetRef_unk(this) = m1828 + m1834 + GetSide_unk()->mCamTarget;
+@@ -225,7 +229,6 @@
+     float y = GetSide_unk()->mPos.y;
+     fn_802254B0(y + h, y);
+     m1820 += 1.0f / lbl_8087DBB0;
+-    int mode;
+     if (m1820 >= 0.9f) {
+         mode = 1;
+     } else {
