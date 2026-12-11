@@ -945,14 +945,16 @@ int Em204BigMulue::fn_802B0430(int state, float* over) {
     return result;
 }
 
-// NONMATCHING: 98.98% - stack slots and r3/r4 of the vector copies (__VecCopy family)
+// NONMATCHING: 99.36% - stack slots of the two vectors and operand order of 2.0f * m1524 (the copy into
+// target from a local: 98.98 -> 99.36)
 int Em204BigMulue::fn_802B07F0(int range) {
     int prev = m150C;
     atn::Vector3 target;
     if (fn_802B12D8(&m1500, 1.0f, 90.0f, 0.0f)) {
         atn::Vector3 d = m1500 - mPos;
         m150C = -1;
-        atn::VecAssign_unk(target, mPos - d);
+        atn::Vector3 v = mPos - d;
+        atn::VecAssign_unk(target, v);
     } else {
         m150C = 1;
         __VecCopy(&target.x, &m1500.x);
