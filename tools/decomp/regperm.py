@@ -171,7 +171,7 @@ def mutations_rp(lines, a, b):
         # eqneg (casi100-20261211): `(a != b)` <-> `!(a == b)` (MSL compares iterators with operator==)
         for mm in re.finditer(r"\(([\w.\[\]>-]+) (!=|==) ([\w.\[\]>-]+)\)", l):
             a_, op_, b_ = mm.groups()
-            if l[mm.start() - 1:mm.start()] == "!":
+            if l[mm.start() - 1:mm.start()] == "!" or not re.match(r"[A-Za-z_]", a_) or not re.match(r"[A-Za-z_]", b_):
                 continue
             nl = l[:mm.start()] + "(!(%s %s %s))" % (a_, "==" if op_ == "!=" else "!=", b_) + l[mm.end():]
             out.append(("eqneg %d" % (i + 1), lines[:i] + [nl] + lines[i + 1:]))
