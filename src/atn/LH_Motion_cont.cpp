@@ -6,11 +6,19 @@
 #include "atn/LoadManager.h"
 #include "atn/LoaderFind_unk.h"
 #include "atn/LoadMotion.h"
+#include "std/string_members.h"
 
 namespace atn {
 
-// NONMATCHING: 99.x% - weak copy at 0x804766B0, same register difference as the other
-// Get_unk copies (see atn/LoadManager.h). Instantiated here so that objdiff can show it.
+// inferred: the rest of the file starts the string pool with the literal of the std::string
+// substring constructor (used by the code of LH_Motion.cpp; its weak copy is kept at 0x80069BF4):
+// "basic_string: out_of_range", then the "" of Get_unk and the texts of reserve and do_replace,
+// instantiated after it
+template std::basic_string<char>::basic_string(const std::basic_string<char>& str, std::basic_string<char>::size_type pos,
+                                                std::basic_string<char>::size_type n);
+
+// weak copy at 0x804766B0 (the "" of its new is the second literal of the pool). Instantiated here so
+// that objdiff can show it.
 template LoadMotion* Loader::Get_unk<LoadMotion>(const char* path, int cached);
 
 void* LH_Motion::fn_80476884() {
