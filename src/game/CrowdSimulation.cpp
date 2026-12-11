@@ -37,8 +37,8 @@ void fn_CrowdFileStripped_unk(const char* path) {
     OSReport("Error reading crowd file '%s'", path);
 }
 
-// NONMATCHING: the group loop uses one offset register for both group accesses here (two in ours),
-// and the boost::function local is destroyed with a null test of its address
+// NONMATCHING: 97.89% - registers only (`this` one register lower, hour/count swapped); same size as the
+// original since IsValidHours_unk takes the unsigned index of the loops (one offset register)
 CrowdSimulation::CrowdSimulation(atn::Task* parent, CrowdDesc_unk* data)
     : atn::Task(parent), m48(0), mDesc(data) {
     int hour = -1;
