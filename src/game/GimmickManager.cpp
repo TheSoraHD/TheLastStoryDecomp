@@ -35,6 +35,10 @@ public:
         mLoader.vf0C(path);
     }
 
+    static LoadSeTableTask* Create(atn::Task* parent, const char* path, SeTableCallback_unk callback) {
+        return new ((MemoryTag)1, "", "", 0) LoadSeTableTask(parent, path, callback);
+    }
+
     // inferred: the parse body sits in an inline helper that is over the inline budget, so only
     // its tiny candidates are inlined into vf0C (docs/inlining.md, R5); the atn::Csv and
     // gmk::SeTable constructors and ~basic_string carry empty asserts for it.
@@ -101,10 +105,6 @@ public:
             mDone = 1;
         }
         return fn_800D3FA4();
-    }
-
-    static LoadSeTableTask* Create(atn::Task* parent, const char* path, SeTableCallback_unk callback) {
-        return new ((MemoryTag)1, "", "", 0) LoadSeTableTask(parent, path, callback);
     }
 
     atn::LH_Binary mLoader;        // 0x48
