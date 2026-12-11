@@ -1106,10 +1106,14 @@ inline void ImagoRotateYXZ_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
     __MtxCopy(m.m, t);
 }
 
+// inferred: the render camera written through a reference accessor (with the member written directly the
+// registers of the Camera_unk copy differ)
+static inline Camera_unk& CameraRef_unk(atn::RenderManager* view) { return view->mCamera; }
+
 // inferred: mode 12: the camera follows the xsca curves "cm000_em206_00" around the imago until the motion ends
 // (then the capsules are disabled), effects and sounds at fixed frames, and from frame 200 the field camera
 // blends back and the imago goes to mode 14 (motions 0x2F, 0x30) and tells the gimmick m18F8 (message 3)
-// NONMATCHING: 95.2% - registers of the implicit copies of atn::Camera, the aspect kept in f31 across tan() and
+// NONMATCHING: 96.61% - registers of the implicit copies of atn::Camera, the aspect kept in f31 across tan() and
 // the slots of the rotation temporaries (as EnemyQuarkStand::fn_8034DE90)
 void LastCocoonImago::fn_8045D3A4() {
     XsfCurveSet_unk* curve = ((Xsca_unk*)m1964.fn_804786F8())->fn_805BDCBC(0);
@@ -1130,7 +1134,7 @@ void LastCocoonImago::fn_8045D3A4() {
     camera.fn_8004B378();
     float frame = mMotion.mTracks[0].m08;
     if (frame < mMotion.fn_80097D7C(0)) {
-        atn::RenderManager::instance_->mCamera = camera;
+        CameraRef_unk(atn::RenderManager::instance_) = camera;
     } else {
         LastCocoonImago::vf38(0);
     }

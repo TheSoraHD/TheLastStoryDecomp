@@ -660,11 +660,14 @@ void NewCampTask::fn_8052DEEC(int state) {
     m1304 = 0;
 }
 
+// inferred: the render camera read through a const accessor (with the member read directly the two
+// stores of the copy of the bloom come in the other order)
+static inline const Camera_unk& CameraOf_unk(atn::RenderManager* view) { return view->mCamera; }
+
 // inferred: saves the scene, the camera and the post effects of the game (done when the camp opens)
-// NONMATCHING: 99.13% - order of the two stores of the copy of the bloom (0xC8/0xCC)
 void NewCampView_unk::fn_8052E1A0() {
     mScene = *atn::RenderManager::instance_->fn_800C16B4();
-    mCamera = atn::RenderManager::instance_->mCamera;
+    mCamera = CameraOf_unk(atn::RenderManager::instance_);
     mShadow = fn_802F0990()->m104;
     mColor = fn_802F0990()->m03C;
     mBloom = fn_802F0990()->m054;

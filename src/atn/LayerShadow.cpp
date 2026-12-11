@@ -180,6 +180,10 @@ AABB_unk LayerShadow::fn_800B6C70(float step, const AABB_unk& box) {
 // inferred: orthographic light camera looking along `dir` that covers `box`
 // NONMATCHING: 82.01% - the original has one more saved GPR and 0x10 more stack (corner temporaries
 // start at 0x30), so most registers and stack offsets differ
+// inferred: the render camera written through a reference accessor (with the member written directly
+// the frustum copy of Camera_unk::operator= gets its base and loop pointers swapped)
+static inline Camera_unk& CameraRef_unk(atn::RenderManager* view) { return view->mCamera; }
+
 Camera_unk LayerShadow::fn_800B7090(const AABB_unk& box, const Vector3& dir) {
     Vector3 center = (box.mMax + box.mMin) * 0.5f;
     float t = 0.0f;
@@ -308,8 +312,8 @@ void LayerShadow::vf10(void* arg) {
     }
 }
 
-// NONMATCHING: 86.69% - registers of the frustum copy inside the camera copy (base and loop pointers
-// swapped) and scheduling of the clear color conversion
+// NONMATCHING: 89.27% - registers and scheduling of the clear color conversion (the camera written
+// through CameraRef_unk: 86.69 -> 89.27)
 void LayerShadow::vf1C() {
     atn::RenderConfig* s = lbl_8087EFA8;
     int w = s->m158;
@@ -320,7 +324,7 @@ void LayerShadow::vf1C() {
     GXInitTexObjLOD(&mTex, 1, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
     GXInitTexObj(&mDepthTex, atn::RenderManager::instance_->m79C, w, h, 3, 0, 0, 0);
     GXInitTexObjLOD(&mDepthTex, 0, 0, 0.0f, 0.0f, 0.0f, 0, 0, 0);
-    atn::RenderManager::instance_->mCamera = mLightCamera;
+    CameraRef_unk(atn::RenderManager::instance_) = mLightCamera;
     atn::GraphicsDevice_unk* rs = lbl_8087EEE0;
     rs->fn_80071E04();
     rs->fn_80076760(6, 2);
@@ -338,7 +342,7 @@ void LayerShadow::vf1C() {
     GXSetCopyClear(clear8, 0xFFFFFF);
 }
 
-// NONMATCHING: 95.46% - registers of the frustum copy inside the camera copy, operand order of the
+// NONMATCHING: 97.93% - w/h registers swapped (r29/r30), operand order of the
 // debug sizes and load order of the arguments of fn_800D5E18
 void LayerShadow::vf20() {
     atn::RenderConfig* s = lbl_8087EFA8;
@@ -357,7 +361,7 @@ void LayerShadow::vf20() {
     lbl_8087EFB0 = 0;
     lbl_8087EEE0->fn_80075DEC();
     GXSetColorUpdate(1);
-    atn::RenderManager::instance_->mCamera = mCamera;
+    CameraRef_unk(atn::RenderManager::instance_) = mCamera;
     if (lbl_8087EFA8->m12C != 0) {
         atn::GraphicsDevice_unk* rs = lbl_8087EEE0;
         int height = rs->mHeight;
