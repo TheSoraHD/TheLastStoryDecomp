@@ -10,7 +10,8 @@ Permutador para C++ (permuta-20261207): busqueda aleatoria con puntuacion sobre 
   dos lineas), constloc (`const` en un local escalar), itype (int/unsigned/s16/u16/u32 en locales enteros),
   forwhile (`for (i; c; s) {..}` -> `i; while (c) {..; s;}`), whilefor (lo contrario), notx (`!x` <-> `x == 0`
   en cualquier sitio de la linea), parenout (quita parentesis redundantes de `(a.b)`/`(*p)` no), ifswap
-  (`if (c) A else B` -> `if (!(c)) B else A` con bloques de una sentencia).
+  (`if (c) A else B` -> `if (!(c)) B else A` con bloques de una sentencia), lref (copia local de un lvalue
+  como alias `T* const&`/`const T&`) y eqneg (`(a != b)` <-> `!(a == b)`) (casi100-20261211).
 - Puntuacion: numero de instrucciones distintas de objdiff (filas con diff_kind, normalizando @N y destinos de
   salto, como mutsweep --norm); desempate: fuzzy de objdiff (mayor mejor).
 - Busqueda: desde el estado actual, encadena 1..D mutaciones al azar; acepta si mejora, si empata con
@@ -157,6 +158,23 @@ def mutations_rp(lines, a, b):
             if m1 and m2 and m1.group(1) == m2.group(1) and m2.group(3) in (m1.group(2), m1.group(3).strip()) \
                     and m2.group(2) != m1.group(2):
                 out.append(("chainasg %d j" % (i + 1), lines[:i] + ["%s%s = %s = %s;" % (m1.group(1), m2.group(2), m1.group(2), m1.group(3).strip())] + lines[i + 2:]))
+        # lref (casi100-20261211): a local copy of an lvalue as a `const&` alias
+        #   `T* x = *p;` / `T* x = a->b;` -> `T* const& x = ...;`;  `T x = a->b;` (class) -> `const T& x = ...;`
+        m = re.match(r"^(\s+)((?:[\w:]+::)?\w+(?:<[^;=]*>)?)\s*\*\s*(\w+) = (\*[\w.\[\]>-]+|[\w.\[\]>-]*(?:->|\.)\w+(?:\[[^\]]+\])?|\w+\[[^\]]+\]);\s*$", l)
+        if m:
+            ind, typ, name, e = m.groups()
+            out.append(("lref %d" % (i + 1), lines[:i] + ["%s%s* const& %s = %s;" % (ind, typ, name, e)] + lines[i + 1:]))
+        m = re.match(r"^(\s+)((?:[\w:]+::)?[A-Z]\w+(?:<[^;=]*>)?) (\w+) = ([\w.\[\]>-]*(?:->|\.)\w+(?:\[[^\]]+\])?);\s*$", l)
+        if m:
+            ind, typ, name, e = m.groups()
+            out.append(("lref %d c" % (i + 1), lines[:i] + ["%sconst %s& %s = %s;" % (ind, typ, name, e)] + lines[i + 1:]))
+        # eqneg (casi100-20261211): `(a != b)` <-> `!(a == b)` (MSL compares iterators with operator==)
+        for mm in re.finditer(r"\(([\w.\[\]>-]+) (!=|==) ([\w.\[\]>-]+)\)", l):
+            a_, op_, b_ = mm.groups()
+            if l[mm.start() - 1:mm.start()] == "!":
+                continue
+            nl = l[:mm.start()] + "(!(%s %s %s))" % (a_, "==" if op_ == "!=" else "!=", b_) + l[mm.end():]
+            out.append(("eqneg %d" % (i + 1), lines[:i] + [nl] + lines[i + 1:]))
         # constloc / itype: local scalar declarations
         m = re.match(r"^(\s+)(const\s+)?(int|unsigned int|unsigned|s16|u16|u32|s32|u8|s8|float|bool|short|unsigned short|unsigned char|f32)\s+(\w+)(\s*=.*;|;)\s*$", l)
         if m:
