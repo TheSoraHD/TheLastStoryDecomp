@@ -84,12 +84,13 @@ int Em002_01BlackSkelton::vf0C() {
     return 0;
 }
 
-// NONMATCHING: 96.1% - the erase in the final loop reuses the end pointer computed by the loop test;
-// the original recomputes it (4 instructions more). Calling erase through a local
-// `CharaList_unk* l = &m14BC` inside the if gives the recomputation but swaps this/busy (r30/r31).
+// NONMATCHING: 97.34% - only `this` and `busy` swapped (r31/r30 in the original). The erase goes through
+// a local `l` (the original recomputes the end pointer there) and `busy` is set after fn_8014C540;
+// tried: reference/const local, the loop in an inline, unsigned/bool busy, other orders.
 void Em002_01BlackSkelton::vf10() {
+    int busy;
     fn_8014C540();
-    int busy = 0;
+    busy = 0;
     if (mC58.mC0 == 0) {
         mPos = atn::Vector3(0.0f, 1000.0f, 0.0f);
         fn_80144710();
@@ -169,7 +170,8 @@ void Em002_01BlackSkelton::vf10() {
     CharaTask** it = m14BC.begin();
     while (it != m14BC.end()) {
         if (((*it)->mStatus.m0C & 0x20) != 0x20) {
-            m14BC.erase(it);
+            CharaList_unk* l = &m14BC;
+            l->erase(it);
         } else {
             it++;
         }
