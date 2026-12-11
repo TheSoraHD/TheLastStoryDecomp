@@ -374,8 +374,6 @@ atn::Vector3 ControlWallMountle::vf14() const {
     return mChara->mPos;
 }
 
-// NONMATCHING: 99.9% - r3/r4 swapped in mChara->m6B8 = out (copy src/dst order, as in
-// ControlWallMountle).
 // inferred: the character of a control read through an inline (as in chr/ControlCharge.cpp)
 static inline Chara_unk* CharaOf_unk(const ControlJump* control) {
     return control->mChara;
