@@ -190,8 +190,13 @@ void DialogHead::fn_80225C80(int right) {
     }
 }
 
-// NONMATCHING: 99.1% - the original keeps a dead `lwz m524; cmpwi` before fn_80076FF8 (not
-// reproduced) and swaps r3/r4 in the copy of the camera target
+// inferred: target of the face camera written through a reference accessor (name invented)
+static inline atn::Vector3& CamTargetRef_unk(DialogHead* head) {
+    return head->m142C.mTarget;
+}
+
+// NONMATCHING: 99.16% - the original keeps a dead `lwz m524; cmpwi` before fn_80076FF8: a dead
+// `mode = 4; if (m524 != 0) mode = 1;` there gives 100 (dead stores, pending decision enlazar5-20261211)
 void DialogHead::vf10() {
     mMotion.mTracks[0].m0C = lbl_8087F0A8->mDialog.mUseWaitMotion ? 1.0f : 0.0f;
     DialogSide_unk* side = GetSide_unk();
@@ -212,7 +217,7 @@ void DialogHead::vf10() {
     fn_80148B38(1.0f);
     m142C.mAspect = lbl_8087EEE0->fn_80076FF8();
     m142C.mFovy = GetSide_unk()->mCamAngleOfView;
-    m142C.mTarget = m1828 + m1834 + GetSide_unk()->mCamTarget;
+    CamTargetRef_unk(this) = m1828 + m1834 + GetSide_unk()->mCamTarget;
     m142C.mPos = m1828 + m1834 + GetSide_unk()->mCamPos;
     m142C.fn_8004B378();
     m1820 = MAX(m1820, 0.01f);
