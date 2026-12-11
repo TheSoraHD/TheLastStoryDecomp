@@ -263,15 +263,17 @@ void NewCampPartsBase::vf54(NewCampPartsEntry_unk* entry, const char* node) {
     vf50(entry, GetModelData_unk(entry->mModel), node);
 }
 
-// NONMATCHING: 97.5% - frame 0x10 smaller than the original (one stack temporary less); the matrix product
-// and the scale go through inlines (MulMtx_unk, MulScaleMtx_unk), the instance through InstanceOf_unk
+// NONMATCHING: 99.04% - float registers and load order of the offset product (MulSub_unk); the matrix product
+// and the scale go through inlines (MulMtx_unk, MulScaleMtx_unk), the instance through InstanceOf_unk; the base
+// position through a const& local gives the frame of the original (97.47 -> 99.04)
 void NewCampPartsBase::vf50(NewCampPartsEntry_unk* entry, atn::ModelBase* model, const char* node) {
     if (entry != 0) {
         if (entry->GetInstance_unk() != 0) {
             atn::Matrix3x4 mtx(entry->GetInstance_unk()->mMtx);
             atn::Vector3 pos = mtx.GetTrans_unk();
             pos += mA4;
-            atn::Vector3 ofs = MulSub_unk(pos, mC8, mBC);
+            const atn::Vector3& base = mC8;
+            atn::Vector3 ofs = MulSub_unk(pos, base, mBC);
             pos = ofs + mC8;
             mtx.m[0][3] = 0.0f;
             mtx.m[1][3] = 0.0f;
