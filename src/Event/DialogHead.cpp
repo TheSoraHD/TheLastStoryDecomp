@@ -93,8 +93,10 @@ DialogHead::DialogHead(atn::Task* parent, CharaTask* chara)
     mMotion.m1DC = &lbl_8087F0A8->mDialog.mScenes[0][0];
 }
 
-// NONMATCHING: 98.0% - the copy of the camera into m1624 takes other address registers (same
-// blocker as the camera copies of game/CosEditBase.cpp and game/CharaTask.cpp fn_80144F4C)
+// inferred: the camera of a model parameter written through a reference accessor (with SetCamera_unk the
+// copy takes other address registers)
+static inline Camera_unk& CameraRef_unk(ModelCameraParam_unk* param) { return param->mCamera; }
+
 void DialogHead::fn_802254B0(float top, float bottom) {
     Camera_unk camera(0, 1);
     camera.mUp.Set_unk(0.0f, 1.0f, 0.0f);
@@ -105,11 +107,13 @@ void DialogHead::fn_802254B0(float top, float bottom) {
     camera.mLeft = -10.0f;
     camera.mRight = 10.0f;
     camera.fn_8004B378();
-    m1624.SetCamera_unk(camera);
+    CameraRef_unk(&m1624) = camera;
     fn_80095F10(&mMotion, &m1624);
-    for (unsigned int i = 0; i < 8; i++) {
-        if (m680[i] != 0 && m680[i]->m000 < 4) {
-            fn_80095F10(&m680[i]->m024, &m1624);
+    chr::CharaEquip_unk** p = m680;
+    for (unsigned int i = 0; i < 8; i++, p++) {
+        chr::CharaEquip_unk* const& equip = *p;
+        if (equip != 0 && equip->m000 < 4) {
+            fn_80095F10(&equip->m024, &m1624);
         }
     }
     for (unsigned int i = 0; i < m6A4.mSize; i++) {
