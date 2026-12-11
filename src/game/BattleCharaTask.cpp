@@ -231,7 +231,7 @@ extern "C" SkillEffect* fn_8059B66C(void* mgr, HitInfo_unk* skill, CharaTask* us
                                     const atn::Vector3* pos, const atn::Vector3* rot,
                                     boost::function<void(SkillEffect*)> callback, float rate);
 
-// NONMATCHING: 99.4% - stack slots 4 bytes apart (PlayerState_unk temporaries), registers of the state copy;
+// NONMATCHING: 99.78% - stack slots 4 bytes apart (PlayerState_unk temporaries) and some registers;
 // `!(mType != 3 && mType != 2)` keeps the two compares of the original
 // inferred: per-frame update of the player characters: runs the pending state m1470.m00 (skills, combined
 // attack, charge...) when the timer m1470.m04 ends, then the weapons, the movement and the falls of the guests

@@ -723,8 +723,6 @@ void Em005DoppelGanger::vf3C(HitMsg_unk* msg, int) {
     vf40(msg);
 }
 
-// NONMATCHING: 99.58% - r5/r6 of the copy of the record at 0x1470 (Vector3 copy from a temporary of an
-// inline: __VecCopy family, documented)
 void Em005DoppelGanger::vf40(HitMsg_unk* hit) {
     if (m14BC == 0 && m55C == 6 && m560 - 20U <= 3) {
         m58C = 10;

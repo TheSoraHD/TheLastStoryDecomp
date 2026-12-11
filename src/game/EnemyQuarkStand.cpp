@@ -1615,10 +1615,14 @@ void EnemyQuarkStand::fn_8034DA0C() {
     }
 }
 
+// inferred: the render camera written through a reference accessor (with the member written directly the
+// registers of the Camera_unk copy differ)
+static inline Camera_unk& CameraRef_unk(atn::RenderManager* view) { return view->mCamera; }
+
 // inferred: state 13 (Quark loses the sword): the camera follows the xsca curves ("cm000_em211_00" around
 // Quark, "cm000_em211_01" around the character when it thrusts) until they end; then the field camera
 // blends back. Quark faces m16F8 and follows the speed of the thrust
-// NONMATCHING: 95.27% - register numbering of the implicit copies of Camera_unk (in and out) and of the
+// NONMATCHING: 96.91% - register numbering of the implicit copies of Camera_unk (in and out) and of the
 // last compare, the slots of the rotation temporaries; ~5 forms (rotation helpers, test of the end)
 void EnemyQuarkStand::fn_8034DE90() {
     int done = 0;
@@ -1661,7 +1665,7 @@ void EnemyQuarkStand::fn_8034DE90() {
         float fov = curve->fn_805BF204(mMotion.mTracks[0].m08, 0);
         camera.mFovy = 2.0f * (float)atan((float)tan(0.5f * (0.017453292f * fov)) / camera.mAspect);
         camera.fn_8004B378();
-        atn::RenderManager::instance_->mCamera = camera;
+        CameraRef_unk(atn::RenderManager::instance_) = camera;
         if (done != 0 || mMotion.mTracks[0].m08 >= curve->mEnd) {
             lbl_8087F430->mCamera.fn_80392D2C(&camera, 0.05f);
             m1714 = 0;

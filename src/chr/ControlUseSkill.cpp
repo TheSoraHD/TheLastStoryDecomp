@@ -44,7 +44,8 @@ ControlUseSkill::ControlUseSkill(Chara_unk* chara, void* data, CharaTask* target
     }
 }
 
-// NONMATCHING: 99.9% - copying the node translation into pos swaps r3/r4 (source and destination addresses)
+// inferred: the node matrix read through a local pointer (with the cast in the call the copy of its
+// translation into pos swaps r3/r4)
 int ControlUseSkill::vf0C() {
     Motion_unk* motion = &mChara->mMotion;
     int result = 0;
@@ -66,7 +67,8 @@ int ControlUseSkill::vf0C() {
         if (kind == 2 || kind == 6 || kind == 1) {
             atn::Vector3 pos = mChara->mPos + atn::Vector3(0.0f, 10.0f, 0.0f);
             if (mNode != 0) {
-                atn::VecAssign_unk(pos, ((atn::Matrix3x4*)mNode)->GetTrans_unk());
+                atn::Matrix3x4* m = (atn::Matrix3x4*)mNode;
+                atn::VecAssign_unk(pos, m->GetTrans_unk());
             }
             atn::Vector3 d = dir;
             if (!(atn::Abs_unk(PSVECSquareMag(&d)) < 1.1920929e-7f)) {

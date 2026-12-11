@@ -374,8 +374,8 @@ inline void Em308ParmCrab::ResetAttack_unk() {
 }
 
 // inferred: capsule as in Em308InvertCrab::vf20 but upwards (0.7 * radius), from 2 units below the centre
-// NONMATCHING: 99.78% - r3/r4 of the __VecCopy of `off` (known blocker); the front vector as inline
-// helper with mRot.y in a local fixed the PSMTXRotRad scheduling (~15 forms)
+// inferred: the front vector as inline helper with mRot.y in a local (PSMTXRotRad scheduling); the scaled
+// offset computed into a local before the copy into `off` (copied in place, r3/r4 swap)
 static inline atn::Vector3 CrabFront_unk(const atn::Vector3& rot) {
     atn::Vector3 front(0.0f, 0.0f, 1.0f);
     Mtx m;
@@ -392,7 +392,8 @@ void Em308ParmCrab::vf20() {
     atn::Vector3 off(0.0f, 0.0f, 0.0f);
     atn::Vector3 bottom;
     if (m58C == 8) {
-        atn::VecAssign_unk(off, CrabFront_unk(mRot) * 10.0f);
+        atn::Vector3 v = CrabFront_unk(mRot) * 10.0f;
+        atn::VecAssign_unk(off, v);
     }
     pos += off;
     m620 = 0.7f * m5B0;

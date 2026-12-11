@@ -1080,7 +1080,11 @@ inline void GhoulEffectAt_unk(atn::EffectManager* mgr, atn::EfpFile* efp, const 
     mgr->fn_8023A8B4(efp, 0, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
-// NONMATCHING: 96.49% - register numbering of the implicit Camera_unk copies (as EnemyQuarkStand::fn_8034DE90),
+// inferred: the render camera written through a reference accessor (with the member written directly the
+// registers of the Camera_unk copy differ)
+static inline Camera_unk& CameraRef_unk(atn::RenderManager* view) { return view->mCamera; }
+
+// NONMATCHING: 98.05% - register numbering of the implicit Camera_unk copies (as EnemyQuarkStand::fn_8034DE90),
 // operand order of the time step sums; ~8 variants
 // inferred: death: slow motion, effects and fall, then the event 0xD0; the camera follows the xsca curve
 // m1674[m1684] around the ghoul
@@ -1194,7 +1198,7 @@ void Em309Ghoul::vfEC() {
     PSMTXMultVec(rz, &up, &up);
     camera.mUp = up;
     camera.fn_8004B378();
-    atn::RenderManager::instance_->mCamera = camera;
+    CameraRef_unk(atn::RenderManager::instance_) = camera;
 }
 
 // inferred: rotates `m` around `axis` when the angle is not zero (as in fn_80302B84; name invented)

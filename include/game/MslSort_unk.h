@@ -111,7 +111,9 @@ inline Iter MslMinElement_unk(Iter first, Iter last, Compare& comp) {
 // inferred: selection sort of the short ranges (MSL __selection_sort)
 template <class Iter, class Compare>
 inline void MslSelectionSort_unk(Iter first, Iter last, Compare& comp) {
-    if (first != last) {
+    // inferred: `!(first == last)` (MSL tests the empty range with operator==): with != the original
+    // does not reload `last` for `end` (NewCampPartsItem CategoryLess 99.31 -> 100)
+    if (!(first == last)) {
         Iter end(last);
         for (--end; first != end; ++first) {
             Iter min(MslMinElement_unk(first, last, comp));

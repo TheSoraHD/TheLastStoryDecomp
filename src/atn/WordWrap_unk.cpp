@@ -777,8 +777,8 @@ void TextParser_unk::fn_800E0D70() {
     this->mType = 0;
 }
 
-// NONMATCHING: 99.69% - buffer pointer and size use different saved registers in the inlined string assignment.
-// inferred: name of the current block
+// inferred: name of the current block; the buffer is read through a `const&` alias (registers of the
+// inlined string assignment; casi100-20261211)
 std::string* TextParser_unk::fn_800E0F84() {
     if (this->mClosed != 0) {
         return &this->mLast;
@@ -793,13 +793,14 @@ std::string* TextParser_unk::fn_800E0F84() {
             AppendChar_unk(this->mBuf, this->mData[++i]);
         }
     }
-    char* buf = this->mBuf;
+    char* const& buf = this->mBuf;
     this->mName = buf;
     this->mLast = this->mName;
     return &this->mName;
 }
 
-// NONMATCHING: 93.10% - locals use different saved registers from the original throughout the scan.
+// NONMATCHING: 98.37% - the constant 1 of the space mask and the loop locals take the saved registers one
+// apart (rotation); `buf` as `char* const&` and `quoted` before `count`: 93.10 -> 98.37
 // inferred: argument `index` of the current block (quoted strings)
 std::string* TextParser_unk::fn_800E114C(int index) {
     this->mBuf[0] = 0;
@@ -817,8 +818,8 @@ std::string* TextParser_unk::fn_800E114C(int index) {
         }
         i++;
     }
-    int count = 0;
     bool quoted = false;
+    int count = 0;
     for (; i < this->mSize; i++) {
         if (this->mData[i] == 0x3E) {
             break;
@@ -841,7 +842,8 @@ std::string* TextParser_unk::fn_800E114C(int index) {
             break;
         }
     }
-    this->mName = this->mBuf;
+    char* const& buf = this->mBuf;
+    this->mName = buf;
     return &this->mName;
 }
 
