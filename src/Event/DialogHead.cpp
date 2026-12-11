@@ -65,11 +65,6 @@ inline EquipItemData* GetItem_unk(CharaTask* chara, int i) {
     return i < (int)chara->m6A4.mSize ? chara->m6A4.mData[i] : 0;
 }
 
-// inferred: bit `i` of the shown equipment mask
-inline bool IsEquipShown_unk(CharaTask* chara, unsigned int i) {
-    return ((1u << i) & chara->m6A0) == (1u << i);
-}
-
 namespace Event {
 
 inline DialogSide_unk* DialogHead::GetSide_unk() {
@@ -246,15 +241,20 @@ void DialogHead::vf14() {
     atn::RenderManager::instance_->AddRender(this, 0x10, 10.0f);
 }
 
-// NONMATCHING: 98.2% - instruction order of the camera copies (copy constructor of `saved`) and the
-// registers of the equipment loop
+// inferred: the camera copied through an accessor and the equipment read through a `const&` alias
+// (scheduling of the copy and registers of the loop; casi100-20261211)
+// inferred: camera of a render view through an accessor (scheduling of the copy; as MiniMapTask::vf18)
+static inline const Camera_unk& CameraOf_unk(atn::RenderManager* view) {
+    return view->mCamera;
+}
+
 void DialogHead::vf18(atn::RenderManager* view) {
-    Camera_unk saved(view->mCamera);
+    Camera_unk saved(CameraOf_unk(view));
     view->SetCamera_unk(m142C);
     GetModel_unk()->vf18(view);
     chr::CharaEquip_unk** p = m680;
     for (unsigned int i = 0; i < 8; i++, p++) {
-        chr::CharaEquip_unk* equip = *p;
+        chr::CharaEquip_unk* const& equip = *p;
         if (equip != 0 && ((1u << i) & m6A0) == (1u << i) && equip->m000 < 4) {
             equip->GetModel_unk()->vf18(view);
         }
@@ -271,8 +271,6 @@ void DialogHead::fn_80226B28(int dark, int right) {
     mMotion.m1DC = &lbl_8087F0A8->mDialog.mScenes[dark][right];
 }
 
-// NONMATCHING: 99.4% - registers of the four inlined GetSide_unk calls of the viewport and of the
-// camera copies
 void DialogHead::vf10(atn::RenderManager* view) {
     m142C.fn_8004B378();
     lbl_8087EEE0->fn_8007642C(0, 0);
@@ -284,8 +282,9 @@ void DialogHead::vf10(atn::RenderManager* view) {
     GetModel_unk()->vf10(view);
     chr::CharaEquip_unk** p = m680;
     for (unsigned int i = 0; i < 8; i++, p++) {
-        if (*p != 0 && IsEquipShown_unk(this, i) && (*p)->m000 < 4) {
-            (*p)->m024.vf10(view);
+        chr::CharaEquip_unk* const& equip = *p;
+        if (equip != 0 && ((1u << i) & m6A0) == (1u << i) && equip->m000 < 4) {
+            equip->GetModel_unk()->vf10(view);
         }
     }
     for (unsigned int i = 0; i < m6A4.mSize; i++) {
