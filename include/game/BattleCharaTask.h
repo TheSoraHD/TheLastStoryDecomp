@@ -30,16 +30,18 @@ public:
     virtual void vfF0();
 
     void fn_800E2FE0(); // inferred: update (the body of vf10)
-    // inferred: weak copies 0x800F7FB4 and 0x801511C4 (names invented); member by member (with the implicit
-    // operator= of PlayerState_unk the inlined copies of GameTask fn_8036CC90 and em005 vf40 change registers)
+    // inferred: weak copies 0x800F7FB4 and 0x801511C4 (names invented); member by member through a reference to
+    // the record (with the implicit operator= of PlayerState_unk the inlined copies of GameTask fn_8036CC90 and
+    // em005 vf40 change registers; written on m1470 directly, the copy of m0C in em005 vf40 swaps r5/r6)
     int GetM146C_unk() { return m146C; }
     void SetState_unk(const PlayerState_unk& state) {
-        m1470.m00 = state.m00;
-        m1470.m02 = state.m02;
-        m1470.m04 = state.m04;
-        m1470.m08 = state.m08;
-        m1470.m0C = state.m0C;
-        m1470.m18 = state.m18;
+        PlayerState_unk& dst = m1470;
+        dst.m00 = state.m00;
+        dst.m02 = state.m02;
+        dst.m04 = state.m04;
+        dst.m08 = state.m08;
+        dst.m0C = state.m0C;
+        dst.m18 = state.m18;
     }
     void fn_800E589C(); // 0x800E589C: inferred: update with a weapon
     void fn_800E9ED8(); // 0x800E9ED8: inferred: update with a weapon (types 1-3)
