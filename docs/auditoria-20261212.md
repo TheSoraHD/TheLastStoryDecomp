@@ -22,6 +22,8 @@ de `symex.py` en `/home/claude/scratch/symex-cache`).
 | `callset.py` | 2 | llamadas que solo hace un lado |
 | `sigarity.py` | 1/2 | firmas declaradas mas cortas que lo que lee la funcion original |
 | `fieldset.py` | 2 | campos leidos o escritos por un solo lado junto a otro del otro lado (miembro equivocado) |
+| `signscan.py` | 2 | comparaciones con signo frente a sin signo (solo las ordenadas) y cargas `lha`/`lhz` que solo cambian en un lado |
+| `symsize.py` | 5 | tamano de los objetos de datos con nombre frente al original (tablas cortas, vtables con slots de mas) |
 | `datacmp.py` | 5 | datos y vtables de las unidades sin enlazar, simbolo a simbolo (overrides en otro slot) |
 
 ## Errores reales
@@ -45,6 +47,8 @@ de `symex.py` en `/home/claude/scratch/symex-cache`).
 | 5 (stub del port) | atn::net::PacketPack::vf10/vf14/vf18 (0x804FC520/518/510) | definidas como `extern "C" fn_` y no como miembros | en PC eran stubs (devuelven 0, igual que el original): sin efecto, pero quita 3 stubs | miembros | 100 -> 100 | aplicado |
 | storecmp --values (store) | MapPartsBase::ParseScene (0x8049248C) | no copiaba `mDebug` del rayo de luz de la escena al nuevo | rayo de luz de los mapas: la bandera de depuracion se perdia al leer la escena (solo menu de depuracion) | `godRay.mDebug = scene->mGodRay.mDebug` | 98,66 -> 98,93 | aplicado |
 | storecmp --values (store) | Em201ZanGurgFinal::TakeShield_unk | escudo leido de `mParts.mData[1]` | Zangurak final: el escudo tomado del segundo slot de partes en vez del primero | `mData[0]` | 75,095 -> 75,098 | aplicado |
+| datacmp/symsize (vtable) | atn::LensFlare::vf14 (0x80079038) | `vf14(void*, void*, void*)` no sobrescribia `IRender::vf14` (slot nuevo 0x20; en 0x14 quedaba la base) | ninguno (las dos devuelven 1); vtable igual al original | firma de `IRender::vf14`; symbols.txt | 100 -> 100 | aplicado |
+| signscan (tipo) | Event::EventCamera_unk::fn_80112B64 (0x80112B64) | `size() > 2` sin signo | ninguno (el tamano no pasa de 2^31) | `(int)size() > 2` | 1 instruccion menos distinta | aplicado |
 
 Pendientes y de depuracion:
 
@@ -104,11 +108,15 @@ VIEnableDimming) y de MSL (iostream de floats). Para el port: `NANDSimpleSafeOpe
 (GameSaveLoadCommon::fn_803B85EC, cabeceras de las partidas en GameLoadTask con `mNext`).
 
 Otros sin efecto: vtables de DrawHelper (nombres de destructores corridos en symbols.txt), MiniMapTask (orden de las
-virtuales nuevas: solo enlace), SequenceHolder (copia debil fusionada), LensFlare vf14 (firma distinta, las dos
-devuelven 1), TacView/BattleCharaTask/NewCampPartsOption/CharaTask (switch en otra forma).
+virtuales nuevas: solo enlace), SequenceHolder (copia debil fusionada), TacView/BattleCharaTask/NewCampPartsOption/CharaTask (switch en otra forma).
 
 - fieldset (6): CharaTask vf48/fn_80168048, CharaEquip_unk fn_80565B98 y EffectManager fn_8023AE34 son el mismo campo por otra base (`addi` del original), Event/Manager construct de SceneSettingEntry_unk igual, PacketPack fn_804E9C64 bucle frente a desenrollado.
 - args por debajo del 90 % (Event/Manager fn_8048BD64/C884/D3A4/DE54, MapTask fn_804A0F80, Em316LaserSphere, CharaFaceControl, HColliData fn_80440360, main fn_8047A4C8): profundidad de inline distinta y recursion inlineada una vez, no argumentos distintos.
+
+- mnemcheck en las 1107 unidades: ninguna funcion al 100 % con un mnemonico distinto.
+- signscan (25 brutas, 10 con comparaciones ordenadas): switch y rangos `x - a <= b` sin signo frente a dos comparaciones con signo (misma semantica), comparaciones de punteros de bucle; una sola forma de tipo (EventCamera_unk, aplicada).
+- opscan con pares opuestos (fadds/fsubs, add/subf...): 3, Model fn_800991D0 (forma de la reubicacion), SkillEffect fn_80599D60 (`-3` y `+253` en u8) e IOS_IoctlvReboot (SDK).
+- symsize (378 brutas, 47 fuera del relleno): tamanos de dtk hasta el siguiente simbolo con nombre (vtables seguidas de RTTI, tablas en tres simbolos, relleno de alineacion de `.bss`) y unidades enlazadas; real solo la vtable de LensFlare.
 
 ## Hallazgos
 
