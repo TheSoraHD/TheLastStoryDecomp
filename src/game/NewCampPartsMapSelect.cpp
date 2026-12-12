@@ -749,7 +749,7 @@ void NewCampPartsMapSelect::vf14() {
         if (moving) {
             atn::Vector3 ofs(0.0f, 0.0f, 0.0f);
             if (mDC == 0) {
-                if (m19A8 == 0 && lbl_8087F430->m10D0 >= 400000) {
+                if (m19A8 == 0 && lbl_8087F430->m10D0 >= 401000) {
                     ofs += atn::Vector3(0.0f, 60.0f, 0.0f);
                     if (((NewCampTask*)m48)->m136C == 0) {
                         ofs += atn::Vector3(0.0f, 0.0f, 60.0f);
@@ -1384,7 +1384,7 @@ inline atn::Vector3 GetPointPos_unk(MapSelectPoint_unk* point, const atn::Vector
 
 // inferred: moves the cursor of the map with the stick: it snaps to the nearest point of an open route of the
 // area within m481C (slower over the point already selected), then it is kept inside the area (the main
-// map from chapter 400000 on is larger)
+// map from chapter 401000 on is larger)
 // NONMATCHING: 91.7% - the loop over the points keeps the index (lwzu), scheduling of the position temporaries
 void NewCampPartsMapSelect::fn_805212BC() {
     atn::Vector3 move;
@@ -1444,7 +1444,7 @@ void NewCampPartsMapSelect::fn_805212BC() {
         atn::Vector3 lo(0.0f, 0.0f, 0.0f);
         atn::Vector3 hi(0.0f, 0.0f, 0.0f);
         if (m19A8 == 0) {
-            if (lbl_8087F430->m10D0 >= 400000) {
+            if (lbl_8087F430->m10D0 >= 401000) { // inferred: from chapter 401000 (lis 6; addi 0x1E68 in the original)
                 lo += atn::Vector3(0.0f, 60.0f, 0.0f);
                 lo += atn::Vector3(-20.0f, -30.0f, 0.0f);
                 hi += atn::Vector3(0.0f, 60.0f, 0.0f);
