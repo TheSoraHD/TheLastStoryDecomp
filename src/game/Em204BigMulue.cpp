@@ -691,12 +691,12 @@ void Em204BigMulue::vf108() {
     atn::Vector3 rot(mRot);
     if (m55C == 2) {
     switch (m58C) {
-    case 6:
+    case 7:
         if (m14C0 > m1510 + m14E4) {
             mFlag31 = 1;
         }
         break;
-    case 7:
+    case 8:
         if (m14C0 % 15 >= 10) {
             if (fn_802B12D8(0, 0.4f, 10.0f, 3.0f)) {
                 mMotion.SetMotionSpeed(0, 2.0f * m1524);
