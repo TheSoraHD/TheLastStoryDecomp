@@ -32,6 +32,7 @@ de `symex.py` en `/home/claude/scratch/symex-cache`).
 | `addends.py` | 2 | desplazamiento de las reubicaciones de las funciones al 100 % (comprobacion de objdiff) |
 | `ctors.py` | 5 | entradas de `.ctors`/`.dtors` (inicializadores estaticos) de las unidades sin enlazar |
 | `weakodr.py` | 5 | funciones debiles con el mismo nombre y cuerpos distintos en varias unidades (en PC el enlazador se queda con una) |
+| `onlystores.py [--side ours]` | 2 | stores que solo hace un lado (un miembro que la decomp no toca) |
 | `datacmp.py` | 5 | datos y vtables de las unidades sin enlazar, simbolo a simbolo (overrides en otro slot) |
 
 ## Errores reales
@@ -64,6 +65,8 @@ de `symex.py` en `/home/claude/scratch/symex-cache`).
 | datacmp --anon (tabla local) | MP::Manager2::fn_804E82C4 (0x804E82C4) | tabla personaje -> categoria de mensajes con un 11 de mas (entradas 18-24 corridas) | mensajes del multijugador (categoria 20): los personajes 18-25 tomaban la categoria del siguiente | tabla del original | igual | aplicado |
 | sigcheck (aridad) | fn_8001BA88 (0x8001BA88) | definida `(int, float)` y llamando a `fn_80018C80(ai, arg, angle)`: el original solo mueve r3 a r4 y deja en r5/r6/f2/f3 lo que pasan los scripts | IA de los arqueros (AI_archer_attack01): en PC fn_80018C80 recibia basura en los dos enteros y en las dos distancias (punto de ruta al azar) | firma de los llamadores `(chara, point, a, b, range, min, max)` y `fn_80018C80(ai, chara, a, b, range, min, max)` | 100 -> 100 | aplicado (el `#if TARGET_PC` del port pasaba `point` como primer entero: corrido) |
 | storecmp --values (store) | fn_80068DB0 / fn_80069060 (0x80068DB0, 0x80069060) | extremos del bloque CMPR escritos con el byte alto primero | codificador CMPR por CPU (TextureComposite fn_800D6E48, texturas compuestas de los trajes en la Wii): los dos colores de cada bloque con los bytes cambiados; en PC la composicion no pasa por la CPU | byte bajo primero, como el original | 95,37 -> 95,55, 84,07 -> 84,29 | aplicado |
+| onlystores (store) | MapTask::fn_8049ED90 (0x8049ED90) | no borraba el color actual del rayo de luz de los post-efectos (`PostFxManager::mGodRay.mColor`, +0x2EC) | al cargar un mapa, el rayo de luz seguia con el color del mapa anterior hasta que la escena lo volvia a fijar | cuatro stores a 0 | 95,51 -> 96,57 | aplicado |
+| onlystores (store) | NewCampPartsMapSelect ctor (0x8051B984) | `m18FC` (escala del tablero del mapa) sin iniciar | mapa del campamento: en PC la escala del tablero salia con lo que hubiera en memoria hasta el primer cambio | `m18FC = 0.0f` | 92,58 -> 93,01 | aplicado |
 
 Pendientes y de depuracion:
 
@@ -153,6 +156,8 @@ virtuales nuevas: solo enlace), SequenceHolder (copia debil fusionada), TacView/
 - weakodr (71 nombres): plantillas de MSL/std y de cabeceras compartidas compiladas en otro contexto (mismo fuente), y copias equivalentes escritas dos veces (`fn_80011220` fabs, `fn_800F80B8`/`fn_800F8290` producto de matrices, `fn_8029F3AC` vida/vida maxima, `operator*(float, Vector3)` de Cannonball y de `math/VecOps_unk.h`); nw4r DvdLockedFileStream aparece en dos copias de la biblioteca (nw4r y ss_nw4r). Sin diferencias de logica.
 
 - storecmp --values (415, revisadas todas): GameEventScript (124) y D2AMpMenuSetMessage (20) son nombres de tablas (nuestra `lbl_8074ED24`, `.rodata` anonima frente a `sDefaultIds0`, mismos bytes); `boost::function` (`assign_to`/`invoke`/`manage` en bss); fi y phi de la misma logica en ramas (CampSaveLoad fn_8011B570, GameUI fn_803E0E10, NewCampTask fn_805305D0, TacView fn_805A96D4, NewCampPartsOption vf14 con un switch 0/1/8 frente a la mascara 0x103); direcciones por otra base o por psq (CharaTask fn_80145334, GameCamera fn_80389A00, EffectRes fn_802383D8, ControlThrustForCrab con `mChara` = `chara`, Em305Vampire, ModelInstance vf10); `frsp`, operandos conmutados; Event::Action fn_805377F0 (relleno {0x28, 0} que el bucle sobrescribe); Em203 fn_80296268 (vuelve a guardar 5 en m14C4 con 5); DrawHelper (reserva 0x1C del comando, decision qK de parches-20261115). Reales: FileUtil (arriba), ParseScene y ZanGurgFinal.
+
+- onlystores (87 del original, 53 nuestros): copias de `Vector3` por psq o por un local (EnemyQuarkSecond m1568.mDir, NewTitleTask mCamera.mUp, MothersSpider m5F4), bucles frente a desenrollados (GameSaveInventory, Chain mJoints2), stores por otra base (GameUI fn_803D83A8, BattleTask fn_800F8C6C), LayerShadow vf10 (inlines fuera de linea); reales: MapTask y NewCampPartsMapSelect (arriba).
 
 ## Hallazgos
 
