@@ -503,9 +503,15 @@ void ShopIdentify::fn_80589AF4() {
     }
 }
 
-// NONMATCHING: 97.60% - the 14.0f size argument of fn_8006EF48 and the pool address are scheduled earlier in
-// the original; one register of the help branch differs
+// inferred: text parameter of a pane of a shop layout, the layout read through a reference (name invented)
+static inline atn::D2A_TextParam_unk* PaneText_unk(ShopD2A_unk* const& d2a, const char* name) {
+    return d2a->mData.m10.fn_801FEC74(name);
+}
+
+// inferred: the first text through PaneText_unk and the menu pointer declared first (register order of the
+// original)
 void ShopIdentify::fn_80589DE0(ShopIdentifyEntry_unk* entry, int help) {
+    MenuCommonTask* menu;
     mContent->mFlags &= ~4;
     ((atn::D2A_Task*)mContent)->SetNumber_unk("myMoney", Inventory::instance_->mMoney, 0);
     ItemParamEntry_unk* item = fn_80211480(entry->mItem);
@@ -517,7 +523,7 @@ void ShopIdentify::fn_80589DE0(ShopIdentifyEntry_unk* entry, int help) {
     }
     float width;
     {
-        std::basic_string<wchar_t> text = fn_800A4450(mContent->mData.m10.fn_801FEC74("string0012(1)"), 0, 0);
+        std::basic_string<wchar_t> text = fn_800A4450(PaneText_unk(mContent, "string0012(1)"), 0, 0);
         width = fn_8006EF48(lbl_8087EEC8, 14.0f, text.data(), 0.0f, 1, 1);
     }
     SetPaneValue_unk(&mContent->mData.m10, "pos0011", 0, 175.0f - width - 16.0f);
@@ -533,7 +539,7 @@ void ShopIdentify::fn_80589DE0(ShopIdentifyEntry_unk* entry, int help) {
                 MenuCommonTask::sInstance->fn_804A3C24(info->mText, 0);
             }
         } else {
-            MenuCommonTask* menu = MenuCommonTask::sInstance;
+            menu = MenuCommonTask::sInstance;
             menu->fn_804A3C24(fn_80116FC0(1, 0x15B), 0);
         }
         if (lbl_8087F0A8->mUI.mShowReleadBar2 != 0) {
