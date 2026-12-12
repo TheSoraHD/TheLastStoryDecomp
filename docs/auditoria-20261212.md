@@ -145,6 +145,8 @@ virtuales nuevas: solo enlace), SequenceHolder (copia debil fusionada), TacView/
 
 - ctors (0 de 101 unidades con `.ctors`): los inicializadores estaticos coinciden.
 
+- args `valn` (871 con un valor ruidoso: phi, pila, datos anonimos): las 83 con una cadena en un lado son la de CampSaveLoad (real, arriba), gpiSetInfoi (GameSpy, enlazada: nuestras cadenas de `.data` sin resolver) y TextAnimation (double de conversion); las que apuntan a datos anonimos en los dos lados son cadenas vacias (`L""` en `.sdata` de 4 y 2 bytes).
+
 ## Hallazgos
 
 - objdiff no ve el valor de las constantes en coma flotante (compara etiquetas): blend 0.0f por 1.0f, umbrales y
