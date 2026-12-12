@@ -732,7 +732,7 @@ void ReplayBuffer::fn_8056DACC(int frame) {
             world[2][1] = (world[2][1] + world2[2][1]) * 0.5f;
             world[2][2] = (world[2][2] + world2[2][2]) * 0.5f;
             world[2][3] = (world[2][3] + world2[2][3]) * 0.5f;
-            angle = fmod(angle + (FromHalf_unk(other->mAngle) - angle) * 0.5f, 6.283185307179586);
+            angle = fmod(angle + (FromHalf_unk(other->mAngle) - angle) * 0.5f, 6.2831855f);
             if (angle > 3.1415927f) {
                 angle -= 6.2831855f;
             }
