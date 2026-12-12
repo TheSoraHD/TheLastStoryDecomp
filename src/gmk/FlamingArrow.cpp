@@ -208,7 +208,7 @@ int FlamingArrow::vf1C() {
     return ret;
 }
 
-void FlamingArrow::vf24() {}
+void FlamingArrow::Start() {}
 
 FlamingArrowShot_unk* FlamingArrow::fn_8041762C() {
     for (int i = 0; i < 8; i++) {
