@@ -58,6 +58,7 @@ de `symex.py` en `/home/claude/scratch/symex-cache`).
 | datacmp --anon (cadena ancha) | CampSaveLoad::fn_80119F0C (0x80119F0C) | `L"\0"` en el panel "time" de la ranura vacia | menu de guardar/cargar: la ranura vacia mostraba la hora en blanco en vez de "0:00" | `L"0:00"` | 100 -> 100 | aplicado |
 | datacmp --anon (tabla local) | MP::D2AMpMenuLobby::fn_804C2994 (0x804C2994) | `raid[4] = 1` | sala del multijugador (incursion, entrada 4): dibujo de mapa "draw2" en vez de "draw3" | 2 | igual | aplicado |
 | datacmp --anon (tabla local) | MP::Manager2::fn_804E82C4 (0x804E82C4) | tabla personaje -> categoria de mensajes con un 11 de mas (entradas 18-24 corridas) | mensajes del multijugador (categoria 20): los personajes 18-25 tomaban la categoria del siguiente | tabla del original | igual | aplicado |
+| sigcheck (aridad) | fn_8001BA88 (0x8001BA88) | definida `(int, float)` y llamando a `fn_80018C80(ai, arg, angle)`: el original solo mueve r3 a r4 y deja en r5/r6/f2/f3 lo que pasan los scripts | IA de los arqueros (AI_archer_attack01): en PC fn_80018C80 recibia basura en los dos enteros y en las dos distancias (punto de ruta al azar) | firma de los llamadores `(chara, point, a, b, range, min, max)` y `fn_80018C80(ai, chara, a, b, range, min, max)` | 100 -> 100 | aplicado (el `#if TARGET_PC` del port pasaba `point` como primer entero: corrido) |
 
 Pendientes y de depuracion:
 
@@ -134,6 +135,10 @@ virtuales nuevas: solo enlace), SequenceHolder (copia debil fusionada), TacView/
 - widths (3): copia del par de U16Table_unk como palabra (push_back), PacketPack fn_804E9C64 (bucle).
 
 - datacmp --anon (676): pools de cadenas con relleno distinto o en otro orden (poolcheck sin cadenas del juego que falten), floats de `.sdata2` con las etiquetas `@N` corridas (los valores por instruccion los mira consts.py), punteros `nonnull dummy` de boost::function frente al nombre de la copia fusionada, nombres de dos cadenas de ControlAttackBase cruzados, DrawHelper/MiniMapTask/SequenceHolder ya vistos; reales: CampSaveLoad, Lobby y Manager2 (arriba) y Kraken (D2).
+
+- sigcheck (3): fn_8001BA88 (arriba); fn_8006EF48 y fn_8006F17C con flotantes y enteros en otro orden en 4 ficheros: en PowerPC y en x86-64 SysV es la misma asignacion de registros (por clase) y el port ya tiene envoltorios con `#if TARGET_PC` para Win64; igualar el orden en la decomp baja NandManager fn_800A4244 (100 -> 96,95), Loader fn_8046ECDC, MenuCommonTask fn_804A5824 y DrawHelper vf10 (orden de evaluacion): no aplicado.
+- secmove (5): globales a cero en `.sdata`/`.data` del original y en `.sbss`/`.bss` aqui (EnemyQuarkSecond/Stand, CryptMP): solo enlace (`explicit_zero_data`), sin efecto.
+- addends (0): objdiff ya compara el desplazamiento de las reubicaciones de las funciones al 100 %.
 
 ## Hallazgos
 
