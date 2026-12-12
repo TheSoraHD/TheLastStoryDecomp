@@ -3733,7 +3733,7 @@ void GameUI::fn_803DBD44() {
                     if (lbl_8087F9F8 != 0 && lbl_8087F9F8->mA70 != 0) {
                         fixed = true;
                     }
-                    fn_803DCD34(mF94[m1014[i]], i, selected, fixed);
+                    fn_803DCD34(mF94[m1014[i]], i, fixed, selected);
                 }
                 if (mF94[m1014[i]] != 0 && selected) {
                     cursor = mF94[m1014[i]];
@@ -3881,22 +3881,23 @@ inline bool IsCursorOn_unk(const TacViewSel_unk& sel) {
 
 extern "C" void fn_803E6D4C(GameUIWindow_unk* window, chr::CharaData_unk* data); // inferred: job and attribute icons
 
-// inferred: fills the window of party slot `slot` with `chara` (leader mark, position over the head or at
-// the bottom of the screen when `fixed`, level and skill name)
-void GameUI::fn_803DCD34(CharaTask* chara, int slot, int other, int fixed) {
+// inferred: fills the window of slot `slot` with `chara` (leader mark, position over the head or in the
+// middle of the screen when `selected`, level and skill name); in the tactical view (`tactical`) only the
+// window of the character under the cursor is opened
+void GameUI::fn_803DCD34(CharaTask* chara, int slot, int tactical, int selected) {
     if (chara != 0) {
         GameUIWindow_unk* window = static_cast<GameUIWindow_unk*>(mF14[m1014[slot]]);
         window->SetValue0_unk("leader", 0.0f);
         window->MeltTask();
         TacView* tac = lbl_8087F9F8;
-        if ((IsCursorOn_unk(tac->m48) && tac->IsIdle_unk() && tac->m48.m04 == chara) || other == 0) {
+        if ((IsCursorOn_unk(tac->m48) && tac->IsIdle_unk() && tac->m48.m04 == chara) || tactical == 0) {
             window->mSpeed = 1.0f;
             window->SetValue1_unk("basePoint", 4, slot + 1);
         } else {
             window->mSpeed = -1.0f;
             window->SetValue1_unk("basePoint", 4, slot + 100);
         }
-        if (fixed == 0) {
+        if (selected == 0) {
             MtxPtr mtx = chara->GetModel_unk()->GetNodeMtx_unk("head");
             atn::Vector3 pos(mtx != 0 ? ((atn::Matrix3x4*)mtx)->GetTrans_unk() : chara->mColli.m48);
             atn::Vector3 screen = fn_8008B964()->GetScreenPosition(pos);
@@ -6100,51 +6101,51 @@ void GameUI::fn_803E5E64(int itemId, int count, int rare) {
             switch (item->mB4) {
             case 1:
                 if (plural) {
-                    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x1F5));
+                    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x1F5), value);
                 } else {
-                    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x1E9));
+                    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x1E9), value);
                 }
                 break;
             case 2:
                 if (plural) {
-                    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x1F7));
+                    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x1F7), value);
                 } else {
-                    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x1EB));
+                    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x1EB), value);
                 }
                 break;
             case 3:
                 if (plural) {
-                    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x1F9));
+                    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x1F9), value);
                 } else {
-                    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x1ED));
+                    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x1ED), value);
                 }
                 break;
             case 4:
                 if (plural) {
-                    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x1FB));
+                    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x1FB), value);
                 } else {
-                    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x1EF));
+                    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x1EF), value);
                 }
                 break;
             case 5:
                 if (plural) {
-                    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x1FD));
+                    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x1FD), value);
                 } else {
-                    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x1F1));
+                    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x1F1), value);
                 }
                 break;
             case 6:
                 if (plural) {
-                    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x1F3));
+                    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x1F3), value);
                 } else {
-                    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x1E7));
+                    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x1E7), value);
                 }
                 break;
             case 8:
-                fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x1FF));
+                fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x1FF), value);
                 break;
             case 9:
-                fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x201));
+                fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x201), value);
                 break;
             case 11:
                 fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x203), value / 10.0f);
