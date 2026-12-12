@@ -297,6 +297,7 @@ void MapPartsArea::ParseScene(atn::Scene* scene, atn::CsvTab& csv) {
     } else if (strcmp(key, "GODRAY") == 0) {
         GodRayParam_unk godRay;
         godRay.fn_800BB6C0(&csv);
+        godRay.mDebug = scene->mGodRay.mDebug; // inferred: the debug flag of the scene is kept
         scene->SetGodRay_unk(godRay);
     } else if (strcmp(key, "COLOR_MATRIX") == 0) {
         ColorMatrixParam_unk matrix;
