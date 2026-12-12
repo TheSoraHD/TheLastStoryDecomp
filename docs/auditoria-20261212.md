@@ -28,6 +28,9 @@ de `symex.py` en `/home/claude/scratch/symex-cache`).
 | `callorder.py` | 2 | las mismas llamadas en otro orden (pares vecinos invertidos) |
 | `preds.py` | 2 | predicados de las comparaciones (operandos + relacion del salto, canonicos) que cambian de relacion (`>` por `>=`) |
 | `widths.py` | 2 | el mismo campo leido o escrito con otro ancho o tipo (lbz/lwz, lfs/lwz) |
+| `secmove.py` | 5 | objetos iniciados en un lado y a cero (bss) en el otro |
+| `addends.py` | 2 | desplazamiento de las reubicaciones de las funciones al 100 % (comprobacion de objdiff) |
+| `ctors.py` | 5 | entradas de `.ctors`/`.dtors` (inicializadores estaticos) de las unidades sin enlazar |
 | `datacmp.py` | 5 | datos y vtables de las unidades sin enlazar, simbolo a simbolo (overrides en otro slot) |
 
 ## Errores reales
@@ -139,6 +142,8 @@ virtuales nuevas: solo enlace), SequenceHolder (copia debil fusionada), TacView/
 - sigcheck (3): fn_8001BA88 (arriba); fn_8006EF48 y fn_8006F17C con flotantes y enteros en otro orden en 4 ficheros: en PowerPC y en x86-64 SysV es la misma asignacion de registros (por clase) y el port ya tiene envoltorios con `#if TARGET_PC` para Win64; igualar el orden en la decomp baja NandManager fn_800A4244 (100 -> 96,95), Loader fn_8046ECDC, MenuCommonTask fn_804A5824 y DrawHelper vf10 (orden de evaluacion): no aplicado.
 - secmove (5): globales a cero en `.sdata`/`.data` del original y en `.sbss`/`.bss` aqui (EnemyQuarkSecond/Stand, CryptMP): solo enlace (`explicit_zero_data`), sin efecto.
 - addends (0): objdiff ya compara el desplazamiento de las reubicaciones de las funciones al 100 %.
+
+- ctors (0 de 101 unidades con `.ctors`): los inicializadores estaticos coinciden.
 
 ## Hallazgos
 
