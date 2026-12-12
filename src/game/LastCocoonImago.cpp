@@ -1046,7 +1046,7 @@ void LastCocoonImago::vf38(int enable) {
     }
 }
 
-void LastCocoonImago::fn_8045D224() {
+void LastCocoonImago::vfEC() {
     if (m18F8->m54 == 5 && m18F8->vf38() != 0) {
         // inferred: the model is read again before each access (a local per access keeps the constants
         // out of the saved registers)

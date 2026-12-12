@@ -50,7 +50,6 @@ public:
     void fn_8045E780(); // inferred: mode 10: lunges towards m14D4 with the bullet 0x5B6
     inline void ResetAttacks_unk();
     void fn_8045CB24(); // inferred: colours of the body parts
-    void fn_8045D224(); // inferred: mode update: holds the gimmick motion, frame 120 disables the capsules
     void fn_8045EB60();
     inline void Knockback_unk(atn::Vector3 dir, int mode, int motion);
     void fn_8045F4CC(); // inferred: sends message 4 to the gimmicks of type 1 touching the body // inferred: mode 2 (motion 0x37, or 0x31 from frame 200 after mode 14)
@@ -69,6 +68,9 @@ public:
     virtual float vfD4();                                    // 0x8045F990
     virtual float vfDC();                                    // 0x8045F90C
     virtual int vfE4();                                      // 0x8045F6A0
+    // inferred: override of BattleCharaTask::vfEC (slot 0xEC of the vtable of the original; it was fn_8045D224): mode
+    // update, holds the gimmick motion, frame 120 disables the capsules
+    virtual void vfEC();                                     // 0x8045D224
 
     atn::LH_Binary m14B0; // inferred: parameter file
     CharaTask* m14B8; // inferred: target (fn_8045B82C)
