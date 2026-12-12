@@ -105,7 +105,7 @@ void MotionObject::Start() {
     fn_804137F4();
 }
 
-// NONMATCHING: 97.5% - register allocation (this in r24 instead of r25), the stack of the ray test of
+// NONMATCHING: 97.86% - register allocation (this in r24 instead of r25), the stack of the ray test of
 // the character loop.
 void MotionObject::vf10() {
     if (mStateDone != 0) {
@@ -114,10 +114,10 @@ void MotionObject::vf10() {
         vf40(&msg);
     }
     atn::Model* model = vf38();
-    MotionPlay_unk* play = &mPlay[m54];
+    MotionState_unk* state = &mStates[m54];
     MotionEfp_unk* efp = &mEfp[m54];
     MotionColli_unk* colli = &mColli[m54];
-    MotionState_unk* state = &mStates[m54];
+    MotionPlay_unk* play = &mPlay[m54];
     if (m54 != mPrevState) {
         MotionEfp_unk* prevEfp = &mEfp[mPrevState];
         MotionColli_unk* prevColli = &mColli[mPrevState];

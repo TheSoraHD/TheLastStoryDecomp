@@ -50,7 +50,7 @@ public:
     virtual void vf14();
 
     // inferred: name invented (the group is fetched again through mDesc)
-    bool IsValidHours_unk(int i) { return mDesc->mGroups[i].mStart <= mDesc->mGroups[i].mEnd; }
+    bool IsValidHours_unk(unsigned int i) { return mDesc->mGroups[i].mStart <= mDesc->mGroups[i].mEnd; }
 
     int m48;
     unsigned char m4C[0x162C - 0x4C];

@@ -2052,7 +2052,7 @@
    "LoadSeTableTask",
    "GimmickManager"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/GimmickStateCommand.cpp",
@@ -2475,7 +2475,7 @@
   "classes": [
    "LastCocoonChrysalis"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/LastCocoonEgg.cpp",
@@ -2595,7 +2595,7 @@
   "classes": [
    "atn::LH_Motion"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/LH_MotionCommandData.cpp",

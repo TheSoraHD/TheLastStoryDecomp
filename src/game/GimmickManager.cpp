@@ -35,6 +35,10 @@ public:
         mLoader.vf0C(path);
     }
 
+    static LoadSeTableTask* Create(atn::Task* parent, const char* path, SeTableCallback_unk callback) {
+        return new ((MemoryTag)1, "", "", 0) LoadSeTableTask(parent, path, callback);
+    }
+
     // inferred: the parse body sits in an inline helper that is over the inline budget, so only
     // its tiny candidates are inlined into vf0C (docs/inlining.md, R5); the atn::Csv and
     // gmk::SeTable constructors and ~basic_string carry empty asserts for it.
@@ -58,13 +62,15 @@ public:
             table.m04 = atoi(csv.fn_8005B9CC());
             table.m08 = atoi(csv.fn_8005B9CC());
             table.m0C = atoi(csv.fn_8005B9CC());
-            table.mName = csv.fn_8005B9CC();
+            const char* name = csv.fn_8005B9CC();
+            table.mName = name;
             table.mPos.x = fn_800DC288(csv.fn_8005B9CC());
             table.mPos.y = fn_800DC288(csv.fn_8005B9CC());
             table.mPos.z = fn_800DC288(csv.fn_8005B9CC());
             table.mVolume = fn_800DC288(csv.fn_8005B9CC());
             table.mHash = fn_800DC6B4(csv.fn_8005B9CC());
-            std::string flags(csv.fn_8005B9CC());
+            const char* f = csv.fn_8005B9CC();
+            std::string flags(f);
             typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
             Tokenizer tok(flags, boost::char_separator<char>(":"));
             for (Tokenizer::iterator it = tok.begin(); it != tok.end(); it++) {
@@ -87,24 +93,17 @@ public:
         }
     }
 
-    // NONMATCHING: 99.82% - two virtual registers swapped (r17/r20: `size` here and the source pointer
-    // of the inlined string copies); tried: declaration order, helper boundary and parameters
+    // inferred: arguments evaluated right to left (the size first), as in the original
     virtual int vf0C() {
         if (mLoader.fn_80473F50() != 0) {
             return 0;
         }
         if (mDone == 0) {
-            int size = mLoader.fn_8047059C();
-            const char* text = (const char*)mLoader.fn_80470580();
-            Read_unk(text, size);
+            Read_unk((const char*)mLoader.fn_80470580(), mLoader.fn_8047059C());
             mLoader.fn_80473F88();
             mDone = 1;
         }
         return fn_800D3FA4();
-    }
-
-    static LoadSeTableTask* Create(atn::Task* parent, const char* path, SeTableCallback_unk callback) {
-        return new ((MemoryTag)1, "", "", 0) LoadSeTableTask(parent, path, callback);
     }
 
     atn::LH_Binary mLoader;        // 0x48

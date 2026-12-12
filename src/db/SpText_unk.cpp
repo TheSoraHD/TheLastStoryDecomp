@@ -73,7 +73,7 @@ static int sTextCount;
 static wchar_t* sTextTexts;
 
 // inferred: loads /boot/sp_types_text_xx.u16
-// NONMATCHING: 96.78% - register numbering (the original keeps one more saved register); the unsigned
+// NONMATCHING: 97.11% - register numbering (the original keeps one more saved register); the unsigned
 // subscript of sTypes fixed part of it
 extern "C" void fn_8021B060() {
     atn::CsvU csv;
@@ -93,8 +93,8 @@ extern "C" void fn_8021B060() {
             length += wcslen(csv.fn_8005B9CC()) + 1;
         }
         sTypeTexts = new ((MemoryTag)12, "", "", 0) wchar_t[length];
-        pos = 0;
         int i = 0;
+        pos = 0;
         csv.SetData((const wchar_t*)data, (int)size / 2);
         while (csv.fn_8005BBF8() != 0) {
             if (*csv.fn_8005B9CC() != 0) {

@@ -331,7 +331,8 @@ void CosEditBase::fn_801CD648() {
     }
 }
 
-// NONMATCHING: 99.11% - saved registers of the base anime and the entry (one lower in the original)
+// NONMATCHING: 99.83% - only the loop: the pointer into mItems gets r27 and the task r28 in the original
+// (one task variable for both lookups; entry before base; regperm + reduction)
 void CosEditBase::fn_801CDA00(CosEditList_unk* list) {
     if (list->mBase) {
         list->mBase->mVisible = 0;
@@ -345,8 +346,8 @@ void CosEditBase::fn_801CDA00(CosEditList_unk* list) {
         }
     }
     if (list && list->m3C >= 0 && list->m40 >= 0) {
-        atn::D3Anime* base = list->mBase;
         NewCampPartsEntry_unk* entry = &m50[list->m3C];
+        atn::D3Anime* base = list->mBase;
         if (base && base->GetTask()) {
             D2APoint_unk pos;
             char name[0x40];
@@ -356,6 +357,7 @@ void CosEditBase::fn_801CDA00(CosEditList_unk* list) {
             pos.h = 0.0f;
             pos.z = 0.0f;
             atn::D3AnimeInstance* scroll = list->mScrollBar;
+            atn::D2A_Task* task;
             base->mVisible = 1;
             fn_80511258(entry, base, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
             if (scroll) {
@@ -363,7 +365,7 @@ void CosEditBase::fn_801CDA00(CosEditList_unk* list) {
                 fn_805112A8(entry, scroll, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
                 if (scroll->GetTask()) {
                     sprintf(name, "scroll_point");
-                    atn::D2A_Task* task = base->GetTask();
+                    task = base->GetTask();
                     pos = task->fn_801F4E8C(fn_800DC6B4(name));
                     scroll->GetTask()->SetValues1_unk("basePos", *(atn::D2A_DrawRect*)&pos);
                 }
@@ -377,7 +379,7 @@ void CosEditBase::fn_801CDA00(CosEditList_unk* list) {
                 fn_805112A8(entry, item, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
                 if (item->GetTask()) {
                     sprintf(name, "camp_list%d", i + 1);
-                    atn::D2A_Task* task = base->GetTask();
+                    task = base->GetTask();
                     pos = task->fn_801F4E8C(fn_800DC6B4(name));
                     item->GetTask()->SetValues1_unk("base_point", *(atn::D2A_DrawRect*)&pos);
                 }

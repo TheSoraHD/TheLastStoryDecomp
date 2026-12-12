@@ -37,8 +37,8 @@ void fn_CrowdFileStripped_unk(const char* path) {
     OSReport("Error reading crowd file '%s'", path);
 }
 
-// NONMATCHING: the group loop uses one offset register for both group accesses here (two in ours),
-// and the boost::function local is destroyed with a null test of its address
+// NONMATCHING: 97.89% - registers only (`this` one register lower, hour/count swapped); same size as the
+// original since IsValidHours_unk takes the unsigned index of the loops (one offset register)
 CrowdSimulation::CrowdSimulation(atn::Task* parent, CrowdDesc_unk* data)
     : atn::Task(parent), m48(0), mDesc(data) {
     int hour = -1;
@@ -69,14 +69,14 @@ CrowdSimulation::CrowdSimulation(atn::Task* parent, CrowdDesc_unk* data)
             }
         }
         for (unsigned int j = 0; j < mDesc->mGroups[i].mCount; j++) {
-            int point = lbl_8087EE68->fn_80016C10(mDesc->mGroups[i].mRoute, boost::function<int(gs::MovePoint*)>());
+            hour = lbl_8087EE68->fn_80016C10(mDesc->mGroups[i].mRoute, boost::function<int(gs::MovePoint*)>());
             mWalkers[index].mGroup = i;
-            mWalkers[index].mPoint = point;
-            mWalkers[index].mDest = point;
+            mWalkers[index].mPoint = hour;
+            mWalkers[index].mDest = hour;
             mWalkers[index].mChara = 0;
             atn::Vector3 dir(0.0f, 2.0f * ((rand() % 1001) / 1000.0f) - 1.0f, 0.0f);
             mWalkers[index].mDir = dir;
-            mWalkers[index].mPos = ((GameScene*)lbl_8087F430->m10D8)->fn_803C11A4(point);
+            mWalkers[index].mPos = ((GameScene*)lbl_8087F430->m10D8)->fn_803C11A4(hour);
             mWalkers[index].mNext = atn::Vector3(0.0f, 0.0f, 0.0f);
             index++;
         }

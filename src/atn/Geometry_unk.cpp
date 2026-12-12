@@ -16,7 +16,8 @@ extern "C" void PSMTX44MultVecArray(const float m[4][4], const atn::Vector3* src
 
 // inferred: ray against box: true when the ray from `origin` along `dir` hits it (t is the
 // distance along dir)
-// NONMATCHING: 98.09% - FPR allocation of the hoisted constants
+// NONMATCHING: 99.13% - FPR allocation of the hoisted constants (the original gives 0.0f f31, 0.0 f30,
+// 0.00015 f29 and the epsilon f28); the tests are written as `!(a < b)` (blt, as in the original)
 int atn::AABB_unk::fn_8006FAB0(float* t, const atn::Vector3* origin, const atn::Vector3* dir) const {
     Plane_unk planes[6] = {};
     planes[0].mNormal = atn::Vector3(1.0f, 0.0f, 0.0f);
@@ -41,9 +42,9 @@ int atn::AABB_unk::fn_8006FAB0(float* t, const atn::Vector3* origin, const atn::
         if ((float)__fabs(dist) < 1.1920929e-7f) {
             return 1;
         }
-        if ((float)__fabs(denom) >= 1.1920929e-7f) {
+        if (!((float)__fabs(denom) < 1.1920929e-7f)) {
             *t = -dist / denom;
-            if (*t >= 0.0f) {
+            if (!(*t < 0.0f)) {
                 hit = 1;
                 point = *dir * *t + *origin;
                 Plane_unk* other = planes;
