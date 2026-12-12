@@ -603,7 +603,7 @@ void NewCampPartsMapSelect::vf14() {
     mLogo->FreezeTask();
     mBattle->mVisible = 0;
     mGo->mVisible = 0;
-    if (((NewCampTask*)m48)->m458 >= 0.1f) {
+    if (((NewCampTask*)m48)->m458 >= 30.0f) {
         moving = 1;
     }
     if (fn_8050FD20() && ((NewCampTask*)m48)->m11F8 != 1) {
