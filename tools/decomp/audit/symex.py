@@ -26,7 +26,7 @@ NOCLOB = re.compile(r'^(_savegpr|_restgpr|_savefpr|_restfpr|__save|__rest)')
 class Call:
     __slots__ = ('off', 'target', 'k', 'args', 'cr6', 'used_r3', 'used_f1', 'idx')
 class Func:
-    __slots__ = ('name', 'calls', 'rets', 'n', 'insns', 'params', 'stores', 'cmps')
+    __slots__ = ('name', 'calls', 'rets', 'n', 'insns', 'params', 'stores', 'cmps', 'loads')
 
 def _syms(path):
     """name -> (section name, value, size, bytes of section); duplicated names also as name@@index"""
@@ -265,7 +265,7 @@ def _addr2(syms, sym, add):
     return a
 
 def evaluate(name, base, insns, syms):
-    F = Func(); F.name = name; F.calls = []; F.rets = []; F.n = len(insns); F.insns = insns; F.params = set(); F.stores = []; F.cmps = []
+    F = Func(); F.name = name; F.calls = []; F.rets = []; F.n = len(insns); F.insns = insns; F.params = set(); F.stores = []; F.cmps = []; F.loads = []
     targets = set()
     for off, mn, ops, rel in insns:
         if mn.startswith('b') and not mn.startswith(('bl', 'bctr')) or mn in ('bdnz', 'bdz') or (mn.startswith('b') and mn.endswith(('-', '+'))):
@@ -493,6 +493,11 @@ def evaluate(name, base, insns, syms):
             mb = re.match(r'^\((.*)\+(-?\d+)\)$', be)
             if mb:
                 be, dd = mb.group(1), dd + int(mb.group(2))
+            mb2 = re.match(r'^\((.*)\+(-?\d+)\)$', be)
+            while mb2:
+                be, dd = mb2.group(1), dd + int(mb2.group(2))
+                mb2 = re.match(r'^\((.*)\+(-?\d+)\)$', be)
+            F.loads.append((pre, '%s+%d' % (be, dd), off))
             setr(o[0], '%s[%s+%d]' % (pre, be, dd))
             if m0.endswith('u'):
                 setr(b, '(%s+%d)' % (get(b)[0], dv or 0))

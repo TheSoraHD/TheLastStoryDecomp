@@ -21,6 +21,7 @@ de `symex.py` en `/home/claude/scratch/symex-cache`).
 | `imms.py` | 2 | inmediatos enteros que solo usa un lado (por debajo del 100 %) |
 | `callset.py` | 2 | llamadas que solo hace un lado |
 | `sigarity.py` | 1/2 | firmas declaradas mas cortas que lo que lee la funcion original |
+| `fieldset.py` | 2 | campos leidos o escritos por un solo lado junto a otro del otro lado (miembro equivocado) |
 | `datacmp.py` | 5 | datos y vtables de las unidades sin enlazar, simbolo a simbolo (overrides en otro slot) |
 
 ## Errores reales
@@ -42,6 +43,8 @@ de `symex.py` en `/home/claude/scratch/symex-cache`).
 | datacmp (datos) | MP SoftKeyboard sKeyChars_unk/Fr/De | espacios en filas 2 y 3, columna 9 | teclado del multijugador: esas teclas escribian un espacio (en el original no hay tecla, 0) | 0 | datos iguales | aplicado |
 | consts (double) | ReplayBuffer::fn_8056DACC (0x8056DACC) | `fmod(..., 2*pi double)` | repeticion: angulo con el 2*pi del float promovido en el original (diferencia minima) | `6.2831855f` | 94,03 -> 94,04 | aplicado |
 | 5 (stub del port) | atn::net::PacketPack::vf10/vf14/vf18 (0x804FC520/518/510) | definidas como `extern "C" fn_` y no como miembros | en PC eran stubs (devuelven 0, igual que el original): sin efecto, pero quita 3 stubs | miembros | 100 -> 100 | aplicado |
+| storecmp --values (store) | MapPartsBase::ParseScene (0x8049248C) | no copiaba `mDebug` del rayo de luz de la escena al nuevo | rayo de luz de los mapas: la bandera de depuracion se perdia al leer la escena (solo menu de depuracion) | `godRay.mDebug = scene->mGodRay.mDebug` | 98,66 -> 98,93 | aplicado |
+| storecmp --values (store) | Em201ZanGurgFinal::TakeShield_unk | escudo leido de `mParts.mData[1]` | Zangurak final: el escudo tomado del segundo slot de partes en vez del primero | `mData[0]` | 75,095 -> 75,098 | aplicado |
 
 Pendientes y de depuracion:
 
@@ -103,6 +106,9 @@ VIEnableDimming) y de MSL (iostream de floats). Para el port: `NANDSimpleSafeOpe
 Otros sin efecto: vtables de DrawHelper (nombres de destructores corridos en symbols.txt), MiniMapTask (orden de las
 virtuales nuevas: solo enlace), SequenceHolder (copia debil fusionada), LensFlare vf14 (firma distinta, las dos
 devuelven 1), TacView/BattleCharaTask/NewCampPartsOption/CharaTask (switch en otra forma).
+
+- fieldset (6): CharaTask vf48/fn_80168048, CharaEquip_unk fn_80565B98 y EffectManager fn_8023AE34 son el mismo campo por otra base (`addi` del original), Event/Manager construct de SceneSettingEntry_unk igual, PacketPack fn_804E9C64 bucle frente a desenrollado.
+- args por debajo del 90 % (Event/Manager fn_8048BD64/C884/D3A4/DE54, MapTask fn_804A0F80, Em316LaserSphere, CharaFaceControl, HColliData fn_80440360, main fn_8047A4C8): profundidad de inline distinta y recursion inlineada una vez, no argumentos distintos.
 
 ## Hallazgos
 
