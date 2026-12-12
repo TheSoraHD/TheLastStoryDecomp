@@ -33,6 +33,7 @@ de `symex.py` en `/home/claude/scratch/symex-cache`).
 | `ctors.py` | 5 | entradas de `.ctors`/`.dtors` (inicializadores estaticos) de las unidades sin enlazar |
 | `weakodr.py` | 5 | funciones debiles con el mismo nombre y cuerpos distintos en varias unidades (en PC el enlazador se queda con una) |
 | `onlystores.py [--side ours]` | 2 | stores que solo hace un lado (un miembro que la decomp no toca) |
+| `ctorinit.py` | 5 | palabras de `this` que el constructor original escribe y el nuestro no (miembros sin iniciar) |
 | `datacmp.py` | 5 | datos y vtables de las unidades sin enlazar, simbolo a simbolo (overrides en otro slot) |
 
 ## Errores reales
@@ -158,6 +159,9 @@ virtuales nuevas: solo enlace), SequenceHolder (copia debil fusionada), TacView/
 - storecmp --values (415, revisadas todas): GameEventScript (124) y D2AMpMenuSetMessage (20) son nombres de tablas (nuestra `lbl_8074ED24`, `.rodata` anonima frente a `sDefaultIds0`, mismos bytes); `boost::function` (`assign_to`/`invoke`/`manage` en bss); fi y phi de la misma logica en ramas (CampSaveLoad fn_8011B570, GameUI fn_803E0E10, NewCampTask fn_805305D0, TacView fn_805A96D4, NewCampPartsOption vf14 con un switch 0/1/8 frente a la mascara 0x103); direcciones por otra base o por psq (CharaTask fn_80145334, GameCamera fn_80389A00, EffectRes fn_802383D8, ControlThrustForCrab con `mChara` = `chara`, Em305Vampire, ModelInstance vf10); `frsp`, operandos conmutados; Event::Action fn_805377F0 (relleno {0x28, 0} que el bucle sobrescribe); Em203 fn_80296268 (vuelve a guardar 5 en m14C4 con 5); DrawHelper (reserva 0x1C del comando, decision qK de parches-20261115). Reales: FileUtil (arriba), ParseScene y ZanGurgFinal.
 
 - onlystores (87 del original, 53 nuestros): copias de `Vector3` por psq o por un local (EnemyQuarkSecond m1568.mDir, NewTitleTask mCamera.mUp, MothersSpider m5F4), bucles frente a desenrollados (GameSaveInventory, Chain mJoints2), stores por otra base (GameUI fn_803D83A8, BattleTask fn_800F8C6C), LayerShadow vf10 (inlines fuera de linea); reales: MapTask y NewCampPartsMapSelect (arriba).
+
+- symex desensamblaba sin `-M broadway`: binutils lee parte de los `psq_st`/`psq_l` como instrucciones VSX (`xsaddsp`, `lq`), asi que las copias de `Vector3` por pares se perdian (de ahi muchas `lq[...]` en las listas anteriores). Corregido a las 00:00 y repetidos args, storecmp --values, onlystores, fieldset, widths, preds y consts (ficheros `v2-*`).
+- ctorinit (0 tras la correccion; antes Event::Manager por la decodificacion): ningun constructor por debajo del 100 % deja sin escribir un miembro que el original inicia.
 
 ## Hallazgos
 

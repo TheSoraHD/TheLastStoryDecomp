@@ -201,7 +201,7 @@ def _jt(path):
 
 def disasm(path):
     JT.clear(); JT.update(_jt(path))
-    txt = subprocess.run([OBJDUMP, '-d', '--no-show-raw-insn', path], capture_output=True, text=True).stdout
+    txt = subprocess.run([OBJDUMP, '-d', '--no-show-raw-insn', '-M', 'broadway', path], capture_output=True, text=True).stdout
     RL = _relocs(path)
     funcs = {}
     cur = None
@@ -428,6 +428,16 @@ def evaluate(name, base, insns, syms):
                     get(x)
             if mm and mm.group(2).startswith('r'):
                 get(mm.group(2))
+            if mm and mm.group(2) != 'r1' and m0.startswith('psq'):
+                # paired store: two floats (recorded as two words; value of the pair register)
+                be = get(mm.group(2))[0]
+                dd = _num(mm.group(1)) or 0
+                mb = re.match(r'^\((.*)\+(-?\d+)\)$', be)
+                while mb:
+                    be, dd = mb.group(1), dd + int(mb.group(2))
+                    mb = re.match(r'^\((.*)\+(-?\d+)\)$', be)
+                F.stores.append(('psq_st', '%s+%d' % (be, dd), get(o[0])[0], off))
+                F.stores.append(('psq_st', '%s+%d' % (be, dd + 4), get(o[0])[0] + '.1', off))
             if mm and mm.group(2) != 'r1' and m0 != 'stwu' and not m0.startswith('psq'):
                 be = get(mm.group(2))[0] if mm.group(2).startswith('r') else '#0'
                 dd = _num(mm.group(1)) or 0
