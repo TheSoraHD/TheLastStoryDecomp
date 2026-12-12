@@ -132,6 +132,7 @@ virtuales nuevas: solo enlace), SequenceHolder (copia debil fusionada), TacView/
 - opscan con pares opuestos (fadds/fsubs, add/subf...): 3, Model fn_800991D0 (forma de la reubicacion), SkillEffect fn_80599D60 (`-3` y `+253` en u8) e IOS_IoctlvReboot (SDK).
 - symsize (378 brutas, 47 fuera del relleno): tamanos de dtk hasta el siguiente simbolo con nombre (vtables seguidas de RTTI, tablas en tres simbolos, relleno de alineacion de `.bss`) y unidades enlazadas; real solo la vtable de LensFlare.
 
+- jtcmp `--bodies` (primera llamada de cada caso, mismas tablas): solo D2AMpMenu fn_804AF520 (epilogo `_restgpr` con otro registro).
 - jtcmp (5): LastCocoonImago vf10 y GameTask vf10 eran solo el orden de los cuerpos (mismos destinos; reordenados: 97,36 -> 98,20 y 95,55 -> 96,04), WPADHIDParser `__wpadGetExtType` (enlazada; tamano de dtk).
 
 - callorder (6): getters sin efectos (FriendRoom fn_804BB2CC: leer primero el numero de miembros sube 95,38 -> 95,85), temporales de cadena (TutorialTask, Model fn_80097E80), `new` frente a PSMTXRotRad (EnemyQuarkFirst vf108), PSVECMag frente a un getter (BattleTask fn_800F8C6C), do_put de EffectManager.

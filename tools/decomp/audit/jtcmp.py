@@ -66,3 +66,39 @@ for n, ours, orig, pct in symex.units():
             if mx != my:
                 d = ['%d:%x/%x' % (i, p, q) for i, (p, q) in enumerate(zip(x, y)) if rx.index(p) != ry.index(q)]
                 print('%s\t%s\t#%d\t%.2f\t%s' % (n, fn, k, pct.get(fn, -1), ' '.join(d[:12])))
+
+# --bodies: for the tables of the same shape, the first call made by each case body (until the first
+# unconditional branch) must be the same in both objects; a case label moved together with its body keeps
+# the order of the targets but changes what each entry runs.
+if '--bodies' in sys.argv:
+    def firstcall(insns_by_off, start):
+        offs = sorted(o for o in insns_by_off if o >= start)
+        for o in offs[:60]:
+            mn, ops, rel = insns_by_off[o]
+            if mn == 'bl' and rel:
+                return symex._plain(rel[1])
+            if mn in ('b', 'blr', 'bctr'):
+                return None
+        return None
+    for n, ours, orig, pct in symex.units():
+        try:
+            a, b = tables(orig), tables(ours)
+            da, db = symex.disasm(orig), symex.disasm(ours)
+        except Exception as ex:
+            sys.stderr.write('%s: %s\n' % (n, ex)); continue
+        for fn, ta in a.items():
+            tb = b.get(fn)
+            if tb is None or fn not in da or fn not in db:
+                continue
+            ia = {o - da[fn][0]: (mn, ops, rel) for o, mn, ops, rel in da[fn][1]}
+            ib = {o - db[fn][0]: (mn, ops, rel) for o, mn, ops, rel in db[fn][1]}
+            for k, (x, y) in enumerate(zip(ta, tb)):
+                if len(x) != len(y):
+                    continue
+                bad = []
+                for i, (p, q) in enumerate(zip(x, y)):
+                    cp, cq = firstcall(ia, p), firstcall(ib, q)
+                    if cp and cq and cp != cq:
+                        bad.append('%d:%s/%s' % (i, cp[:30], cq[:30]))
+                if bad:
+                    print('BODY\t%s\t%s\t#%d\t%.2f\t%s' % (n, fn, k, pct.get(fn, -1), ' '.join(bad[:6])))
