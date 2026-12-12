@@ -25,6 +25,9 @@ de `symex.py` en `/home/claude/scratch/symex-cache`).
 | `signscan.py` | 2 | comparaciones con signo frente a sin signo (solo las ordenadas) y cargas `lha`/`lhz` que solo cambian en un lado |
 | `symsize.py` | 5 | tamano de los objetos de datos con nombre frente al original (tablas cortas, vtables con slots de mas) |
 | `jtcmp.py` | 2 | tablas de salto de los switch de las unidades sin enlazar: destino de cada entrada (funcion, desplazamiento) frente al original; objdiff no mira las entradas |
+| `callorder.py` | 2 | las mismas llamadas en otro orden (pares vecinos invertidos) |
+| `preds.py` | 2 | predicados de las comparaciones (operandos + relacion del salto, canonicos) que cambian de relacion (`>` por `>=`) |
+| `widths.py` | 2 | el mismo campo leido o escrito con otro ancho o tipo (lbz/lwz, lfs/lwz) |
 | `datacmp.py` | 5 | datos y vtables de las unidades sin enlazar, simbolo a simbolo (overrides en otro slot) |
 
 ## Errores reales
@@ -122,6 +125,10 @@ virtuales nuevas: solo enlace), SequenceHolder (copia debil fusionada), TacView/
 - symsize (378 brutas, 47 fuera del relleno): tamanos de dtk hasta el siguiente simbolo con nombre (vtables seguidas de RTTI, tablas en tres simbolos, relleno de alineacion de `.bss`) y unidades enlazadas; real solo la vtable de LensFlare.
 
 - jtcmp (5): LastCocoonImago vf10 y GameTask vf10 eran solo el orden de los cuerpos (mismos destinos; reordenados: 97,36 -> 98,20 y 95,55 -> 96,04), WPADHIDParser `__wpadGetExtType` (enlazada; tamano de dtk).
+
+- callorder (6): getters sin efectos (FriendRoom fn_804BB2CC: leer primero el numero de miembros sube 95,38 -> 95,85), temporales de cadena (TutorialTask, Model fn_80097E80), `new` frente a PSMTXRotRad (EnemyQuarkFirst vf108), PSVECMag frente a un getter (BattleTask fn_800F8C6C), do_put de EffectManager.
+- preds (3, de 869 predicados en GameTask como prueba de cobertura): solo WUD (SDK), switch en otra forma.
+- widths (3): copia del par de U16Table_unk como palabra (push_back), PacketPack fn_804E9C64 (bucle).
 
 ## Hallazgos
 
