@@ -5615,7 +5615,7 @@ int PPManager2_unk::fn_804E82C4(int slot) {
     int index = ref->mIndex;
     MpMessage_unk* msg = this->Messages_unk().fn_804C54FC(category, index);
     if (category == 20) {
-        int table[26] = {0, 2, 3, 4, 6, 5, 1, 8, 7, 9, 14, 17, 17, 17, 16, 16, 16, 11, 11, 12, 18, 18, 0, 13, 19, 0};
+        int table[26] = {0, 2, 3, 4, 6, 5, 1, 8, 7, 9, 14, 17, 17, 17, 16, 16, 16, 11, 12, 18, 18, 0, 13, 19, 0, 0};
         PPPlayer_unk* own = this->fn_804DD158(lbl_8087F628->GetMyAid_unk());
         if (own != 0) {
             MpMessage_unk* found = 0;
