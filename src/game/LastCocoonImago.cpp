@@ -197,7 +197,7 @@ struct HomingParam_unk;
 extern "C" GameConfig_unk* lbl_8087F0A8; // inferred: game settings
 extern "C" CharaManager<PlayerTask>* lbl_8087F8A0; // inferred: player manager
 
-// NONMATCHING: 95% - not iterated (registers and the order of some blocks)
+// NONMATCHING: 98.20% - registers and the order of some blocks (the bodies of cases 14 and 13 as in the jump table)
 // inferred: update: finds the gimmicks 0x6D9C (hang point) and 0x6DD8, keeps the target, runs the mode,
 // the arrows of the weak points, the glow, and the fall onto the gimmick m1960
 void LastCocoonImago::vf10() {
@@ -287,13 +287,13 @@ void LastCocoonImago::vf10() {
         case 12:
             fn_8045D3A4();
             break;
+        case 14:
+            fn_8045DF34();
+            break;
         case 13:
             if (mMotion.mTracks[0].m08 >= mMotion.fn_80097D7C(0)) {
                 Charge_unk();
             }
-            break;
-        case 14:
-            fn_8045DF34();
             break;
         case 15: {
             atn::Vector3 g = m1960->m6C;
