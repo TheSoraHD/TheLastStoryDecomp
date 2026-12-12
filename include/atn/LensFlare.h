@@ -57,7 +57,9 @@ public:
     virtual void vf10(RenderManager* view);
     // inferred: declared in this order (weak copies in reverse order of declaration: vf14, vf18)
     virtual void vf18(RenderManager* view) {}
-    virtual int vf14(void* arg1, void* arg2, void* frustum) { return 1; }
+    // inferred: override of IRender::vf14 (same signature: a (void*, void*, void*) form
+    // made a new slot 0x20 and left IRender::vf14 at 0x14)
+    virtual int vf14(const Matrix3x4*, const Vector3*, const Frustum_unk*, AABB_unk*) { return 1; }
 
     int fn_800774D4(); // inferred: nonzero while loading
     void fn_80077534(); // inferred: per-frame update
