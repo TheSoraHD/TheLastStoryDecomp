@@ -167,7 +167,7 @@ NewCampPartsMapSelect* NewCampPartsMapSelect::fn_8051B920(atn::Task* parent) {
     return 0;
 }
 
-// NONMATCHING: 92% - the arrays of the points and routes are not peeled in the original (first element
+// NONMATCHING: 93.01% - the arrays of the points and routes are not peeled in the original (first element
 // stored before the loop here), the float temporaries and the colours
 NewCampPartsMapSelect::NewCampPartsMapSelect(atn::Task* parent)
     : NewCampPartsBase(parent), mD4(0), mD5(0), mD6(0), mD7(0), mD8(0), mDC(1), m198C(0), m1990(0),
@@ -216,6 +216,7 @@ NewCampPartsMapSelect::NewCampPartsMapSelect(atn::Task* parent)
     (mBattleBoard = fn_801F3FF8(this, "map_board01_battle.d2a", 0))->fn_800D246C(1);
     (mLogo = fn_801F3FF8(this, "map_logo.d2a", 0))->fn_800D246C(1);
     m18F0 = atn::Vector3(0.0f, 0.0f, 0.0f);
+    m18FC = 0.0f; // inferred: the board scale starts at 0 (the original stores it with m18F0)
     (mMapName = fn_801F3FF8(this, "/data/d2anime/map_name.d2a", 0))->fn_800D246C(1);
     m1900 = 0.0f;
     m5C.vf0C("camera/ui/map_board_camera.xsca");
