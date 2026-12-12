@@ -493,6 +493,8 @@ void Em203GreaterDaemonRed::vf10() {
         case 21:
             fn_80299A7C();
             break;
+        case 22: // inferred: down (StartState22_unk): nothing while down; the jump table sends it past the switch
+            break;
         case 2:
             vfEC();
             break;
