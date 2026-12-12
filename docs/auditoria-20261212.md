@@ -24,6 +24,7 @@ de `symex.py` en `/home/claude/scratch/symex-cache`).
 | `fieldset.py` | 2 | campos leidos o escritos por un solo lado junto a otro del otro lado (miembro equivocado) |
 | `signscan.py` | 2 | comparaciones con signo frente a sin signo (solo las ordenadas) y cargas `lha`/`lhz` que solo cambian en un lado |
 | `symsize.py` | 5 | tamano de los objetos de datos con nombre frente al original (tablas cortas, vtables con slots de mas) |
+| `jtcmp.py` | 2 | tablas de salto de los switch de las unidades sin enlazar: destino de cada entrada (funcion, desplazamiento) frente al original; objdiff no mira las entradas |
 | `datacmp.py` | 5 | datos y vtables de las unidades sin enlazar, simbolo a simbolo (overrides en otro slot) |
 
 ## Errores reales
@@ -49,6 +50,8 @@ de `symex.py` en `/home/claude/scratch/symex-cache`).
 | storecmp --values (store) | Em201ZanGurgFinal::TakeShield_unk | escudo leido de `mParts.mData[1]` | Zangurak final: el escudo tomado del segundo slot de partes en vez del primero | `mData[0]` | 75,095 -> 75,098 | aplicado |
 | datacmp/symsize (vtable) | atn::LensFlare::vf14 (0x80079038) | `vf14(void*, void*, void*)` no sobrescribia `IRender::vf14` (slot nuevo 0x20; en 0x14 quedaba la base) | ninguno (las dos devuelven 1); vtable igual al original | firma de `IRender::vf14`; symbols.txt | 100 -> 100 | aplicado |
 | signscan (tipo) | Event::EventCamera_unk::fn_80112B64 (0x80112B64) | `size() > 2` sin signo | ninguno (el tamano no pasa de 2^31) | `(int)size() > 2` | 1 instruccion menos distinta | aplicado |
+| jtcmp (tabla de salto) | Em204BigMulue::vf108 (0x802AF7D8) | `case 6`/`case 7` en vez de `case 7`/`case 8` (mismos cuerpos) | Mulue gigante (modo m55C == 2): el estado 7 no comprobaba su fin y el 8 no hacia su ataque periodico; el 6 terminaba antes de tiempo | etiquetas 7 y 8 | 100 -> 100 (la tabla, igual al original) | aplicado |
+| jtcmp (tabla de salto) | Em203GreaterDaemonRed::vf10 (0x802946BC) | sin `case 22` (derribado): corria el `default` | Demonio rojo derribado: seguia flotando y ajustando la altura (y podia cambiar de estado con m1520 <= 0) en vez de no hacer nada | `case 22: break;` | 98,14 -> 98,14 (la tabla, igual al original) | aplicado |
 
 Pendientes y de depuracion:
 
@@ -117,6 +120,8 @@ virtuales nuevas: solo enlace), SequenceHolder (copia debil fusionada), TacView/
 - signscan (25 brutas, 10 con comparaciones ordenadas): switch y rangos `x - a <= b` sin signo frente a dos comparaciones con signo (misma semantica), comparaciones de punteros de bucle; una sola forma de tipo (EventCamera_unk, aplicada).
 - opscan con pares opuestos (fadds/fsubs, add/subf...): 3, Model fn_800991D0 (forma de la reubicacion), SkillEffect fn_80599D60 (`-3` y `+253` en u8) e IOS_IoctlvReboot (SDK).
 - symsize (378 brutas, 47 fuera del relleno): tamanos de dtk hasta el siguiente simbolo con nombre (vtables seguidas de RTTI, tablas en tres simbolos, relleno de alineacion de `.bss`) y unidades enlazadas; real solo la vtable de LensFlare.
+
+- jtcmp (5): LastCocoonImago vf10 y GameTask vf10 eran solo el orden de los cuerpos (mismos destinos; reordenados: 97,36 -> 98,20 y 95,55 -> 96,04), WPADHIDParser `__wpadGetExtType` (enlazada; tamano de dtk).
 
 ## Hallazgos
 
