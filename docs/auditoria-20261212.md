@@ -31,6 +31,7 @@ de `symex.py` en `/home/claude/scratch/symex-cache`).
 | `secmove.py` | 5 | objetos iniciados en un lado y a cero (bss) en el otro |
 | `addends.py` | 2 | desplazamiento de las reubicaciones de las funciones al 100 % (comprobacion de objdiff) |
 | `ctors.py` | 5 | entradas de `.ctors`/`.dtors` (inicializadores estaticos) de las unidades sin enlazar |
+| `weakodr.py` | 5 | funciones debiles con el mismo nombre y cuerpos distintos en varias unidades (en PC el enlazador se queda con una) |
 | `datacmp.py` | 5 | datos y vtables de las unidades sin enlazar, simbolo a simbolo (overrides en otro slot) |
 
 ## Errores reales
@@ -146,6 +147,8 @@ virtuales nuevas: solo enlace), SequenceHolder (copia debil fusionada), TacView/
 - ctors (0 de 101 unidades con `.ctors`): los inicializadores estaticos coinciden.
 
 - args `valn` (871 con un valor ruidoso: phi, pila, datos anonimos): las 83 con una cadena en un lado son la de CampSaveLoad (real, arriba), gpiSetInfoi (GameSpy, enlazada: nuestras cadenas de `.data` sin resolver) y TextAnimation (double de conversion); las que apuntan a datos anonimos en los dos lados son cadenas vacias (`L""` en `.sdata` de 4 y 2 bytes).
+
+- weakodr (71 nombres): plantillas de MSL/std y de cabeceras compartidas compiladas en otro contexto (mismo fuente), y copias equivalentes escritas dos veces (`fn_80011220` fabs, `fn_800F80B8`/`fn_800F8290` producto de matrices, `fn_8029F3AC` vida/vida maxima, `operator*(float, Vector3)` de Cannonball y de `math/VecOps_unk.h`); nw4r DvdLockedFileStream aparece en dos copias de la biblioteca (nw4r y ss_nw4r). Sin diferencias de logica.
 
 ## Hallazgos
 
