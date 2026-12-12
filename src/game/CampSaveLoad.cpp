@@ -816,7 +816,7 @@ void CampSaveLoad::fn_80119F0C() {
             SetLayoutText_unk(&m5C->mData.m10, "saveloadType", fn_80116FC0(0, 0x2776));
         }
         SetLayoutText_unk(&m5C->mData.m10, "day", L"");
-        SetLayoutText_unk(&m5C->mData.m10, "time", L"\0");
+        SetLayoutText_unk(&m5C->mData.m10, "time", L"0:00");
         // inferred: the am/pm mark goes through SetText_unk (arguments by reference; registers of the original)
         SetText_unk(&m5C->mData.m10, "ampm", lbl_8087F1E4->Get_unk(0x38D));
         m5C->SetText_unk("playTime", (int)"0:00:00");
