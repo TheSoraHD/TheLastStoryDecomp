@@ -1094,7 +1094,7 @@ void GameSaveData_unk::fn_803BDEE4() {
         mParty.mStatus[2].m1A8.m08 = mParty.mStatus[0].m1A8.m08;
         mParty.mStatus[2].mParamA.m78 = mParty.mStatus[0].mParamA.m78;
         mParty.mStatus[2].mParamB.m78 = mParty.mStatus[0].mParamB.m78;
-        mParty.mStatus[2].m228 = 0.0f;
+        mParty.mStatus[2].m228 = 1.0f; // inferred: lbl_80885CA4 = 1.0f in the original
     }
     if (mode == 2) {
         for (int i = 0; i < 64; i++) {
