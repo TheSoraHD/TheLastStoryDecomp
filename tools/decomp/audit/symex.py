@@ -248,6 +248,16 @@ def _cut(e):
     return e if len(e) <= SHORT else e[:SHORT - 12] + '~' + hashlib.md5(e.encode()).hexdigest()[:8]
 
 AMAP = {}
+FOLD = re.compile(r'\(\((.*)\+(-?\d+)\)\+(-?\d+)\)')
+
+def _fold(e):
+    """((E+a)+b) -> (E+(a+b)), repeatedly"""
+    while True:
+        m = FOLD.fullmatch(e)
+        if not m:
+            return e
+        t = int(m.group(2)) + int(m.group(3))
+        e = '(%s+%d)' % (m.group(1), t) if t else m.group(1)
 
 def _addr2(syms, sym, add):
     a = _addr(syms, sym, add)
@@ -287,7 +297,7 @@ def evaluate(name, base, insns, syms):
                 F.params.add(t)
         return v
     def setr(r, e):
-        state[0][r] = (_cut(e), True)
+        state[0][r] = (_cut(_fold(e)), True)
     def merge(states):
         if len(states) == 1:
             return [dict(states[0][0]), dict(states[0][1])]
@@ -424,8 +434,9 @@ def evaluate(name, base, insns, syms):
                 if rel and rel[0] in ('R_PPC_EMB_SDA21', 'R_PPC_ADDR16_LO'):
                     be, dd = _addr(syms, rel[1], rel[2]), 0
                 mb = re.match(r'^\((.*)\+(-?\d+)\)$', be)
-                if mb:
+                while mb:
                     be, dd = mb.group(1), dd + int(mb.group(2))
+                    mb = re.match(r'^\((.*)\+(-?\d+)\)$', be)
                 F.stores.append((m0, '%s+%d' % (be, dd), get(o[0])[0], off))
             if mm and mm.group(2) == 'r1' and m0 != 'stwu':
                 so = _num(mm.group(1))
