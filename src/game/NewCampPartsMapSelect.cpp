@@ -551,7 +551,7 @@ void NewCampPartsMapSelect::vf10() {
 // inferred: ranges of the background boards (m1910): area of the cursor and chapters (GameTask::m10D0) in which
 // each board is shown (lbl_8075BE80); names invented
 static const MapSelectRouteEffect_unk sBackRanges_unk[6] = {
-    {0, 400000, 999999}, {0, 0, 400000}, {0, 0, 999999}, {1, 203000, 999999}, {0, 501000, 999999}, {2, 408000, 999999},
+    {0, 401000, 999999}, {0, 0, 401000}, {0, 0, 999999}, {1, 203000, 999999}, {0, 501000, 999999}, {2, 408000, 999999},
 };
 // inferred: offset of the camera of the camp (inline setters of NewCampTask; names invented)
 inline void SetCampPos_unk(NewCampTask* camp, atn::Vector3 pos) {
