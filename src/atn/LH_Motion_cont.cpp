@@ -8,14 +8,14 @@
 #include "atn/LoadMotion.h"
 #include "std/string_members.h"
 
-namespace atn {
-
 // inferred: the rest of the file starts the string pool with the literal of the std::string
 // substring constructor (used by the code of LH_Motion.cpp; its weak copy is kept at 0x80069BF4):
 // "basic_string: out_of_range", then the "" of Get_unk and the texts of reserve and do_replace,
-// instantiated after it
+// instantiated after it (at namespace scope: an explicit instantiation goes in a namespace enclosing std)
 template std::basic_string<char>::basic_string(const std::basic_string<char>& str, std::basic_string<char>::size_type pos,
                                                 std::basic_string<char>::size_type n);
+
+namespace atn {
 
 // weak copy at 0x804766B0 (the "" of its new is the second literal of the pool). Instantiated here so
 // that objdiff can show it.
