@@ -55,6 +55,9 @@ de `symex.py` en `/home/claude/scratch/symex-cache`).
 | signscan (tipo) | Event::EventCamera_unk::fn_80112B64 (0x80112B64) | `size() > 2` sin signo | ninguno (el tamano no pasa de 2^31) | `(int)size() > 2` | 1 instruccion menos distinta | aplicado |
 | jtcmp (tabla de salto) | Em204BigMulue::vf108 (0x802AF7D8) | `case 6`/`case 7` en vez de `case 7`/`case 8` (mismos cuerpos) | Mulue gigante (modo m55C == 2): el estado 7 no comprobaba su fin y el 8 no hacia su ataque periodico; el 6 terminaba antes de tiempo | etiquetas 7 y 8 | 100 -> 100 (la tabla, igual al original) | aplicado |
 | jtcmp (tabla de salto) | Em203GreaterDaemonRed::vf10 (0x802946BC) | sin `case 22` (derribado): corria el `default` | Demonio rojo derribado: seguia flotando y ajustando la altura (y podia cambiar de estado con m1520 <= 0) en vez de no hacer nada | `case 22: break;` | 98,14 -> 98,14 (la tabla, igual al original) | aplicado |
+| datacmp --anon (cadena ancha) | CampSaveLoad::fn_80119F0C (0x80119F0C) | `L"\0"` en el panel "time" de la ranura vacia | menu de guardar/cargar: la ranura vacia mostraba la hora en blanco en vez de "0:00" | `L"0:00"` | 100 -> 100 | aplicado |
+| datacmp --anon (tabla local) | MP::D2AMpMenuLobby::fn_804C2994 (0x804C2994) | `raid[4] = 1` | sala del multijugador (incursion, entrada 4): dibujo de mapa "draw2" en vez de "draw3" | 2 | igual | aplicado |
+| datacmp --anon (tabla local) | MP::Manager2::fn_804E82C4 (0x804E82C4) | tabla personaje -> categoria de mensajes con un 11 de mas (entradas 18-24 corridas) | mensajes del multijugador (categoria 20): los personajes 18-25 tomaban la categoria del siguiente | tabla del original | igual | aplicado |
 
 Pendientes y de depuracion:
 
@@ -129,6 +132,8 @@ virtuales nuevas: solo enlace), SequenceHolder (copia debil fusionada), TacView/
 - callorder (6): getters sin efectos (FriendRoom fn_804BB2CC: leer primero el numero de miembros sube 95,38 -> 95,85), temporales de cadena (TutorialTask, Model fn_80097E80), `new` frente a PSMTXRotRad (EnemyQuarkFirst vf108), PSVECMag frente a un getter (BattleTask fn_800F8C6C), do_put de EffectManager.
 - preds (3, de 869 predicados en GameTask como prueba de cobertura): solo WUD (SDK), switch en otra forma.
 - widths (3): copia del par de U16Table_unk como palabra (push_back), PacketPack fn_804E9C64 (bucle).
+
+- datacmp --anon (676): pools de cadenas con relleno distinto o en otro orden (poolcheck sin cadenas del juego que falten), floats de `.sdata2` con las etiquetas `@N` corridas (los valores por instruccion los mira consts.py), punteros `nonnull dummy` de boost::function frente al nombre de la copia fusionada, nombres de dos cadenas de ControlAttackBase cruzados, DrawHelper/MiniMapTask/SequenceHolder ya vistos; reales: CampSaveLoad, Lobby y Manager2 (arriba) y Kraken (D2).
 
 ## Hallazgos
 
