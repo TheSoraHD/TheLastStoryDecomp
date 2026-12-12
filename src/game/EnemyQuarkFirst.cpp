@@ -457,7 +457,11 @@ void EnemyQuarkFirst::vf100(int state) {
     case 2:
         vf44();
         fn_8016E970(2);
-        PlayMotion_unk(0x36, 1);
+        // inferred: motion 0x36 played once and restarted (loop 0, force 1: li r6, 0 / li r7, 1 in the original)
+        mMotion.m34C = 1;
+        mMotion.mTracks[0].m20 = 1.0f;
+        mMotion.mTracks[0].m0C = 1.0f;
+        mMotion.fn_80097C08(0, 0x36, 0, 1, 1, 0.0f, 0.1f);
         mMotion.mTracks[0].m0C = 1.0f;
         if (lbl_8087F498 != 0) {
             lbl_8087F498->fn_803EA77C(this, 2, 0, 1.0f, 10.0f);
