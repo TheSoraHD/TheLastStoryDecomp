@@ -29,25 +29,25 @@ extern "C" int fn_804F7F18();
 
 
 // inferred: characters of the keys for each keyboard layout (QWERTY, AZERTY, QWERTZ); 0x2190
-// deletes, 0x2193 confirms, '+' picks a random name. Three arrays, not one [3][4][11]: fn_805028D8
+// deletes, 0x2193 confirms, '+' picks a random name, 0 is no key (rows 2 and 3, column 9). Three arrays, not one [3][4][11]: fn_805028D8
 // adds 0x58/0xB0 to the common base register before the row and the column (separate objects)
 static const wchar_t sKeyChars_unk[4][11] = {
     {L'1', L'2', L'3', L'4', L'5', L'6', L'7', L'8', L'9', L'0', 0x2190},
     {L'Q', L'W', L'E', L'R', L'T', L'Y', L'U', L'I', L'O', L'P', L' '},
-    {L'A', L'S', L'D', L'F', L'G', L'H', L'J', L'K', L'L', L' ', L'+'},
-    {L'Z', L'X', L'C', L'V', L'B', L'N', L'M', L'!', L'?', L' ', 0x2193},
+    {L'A', L'S', L'D', L'F', L'G', L'H', L'J', L'K', L'L', 0, L'+'},
+    {L'Z', L'X', L'C', L'V', L'B', L'N', L'M', L'!', L'?', 0, 0x2193},
 };
 static const wchar_t sKeyCharsFr_unk[4][11] = {
     {L'1', L'2', L'3', L'4', L'5', L'6', L'7', L'8', L'9', L'0', 0x2190},
     {L'A', L'Z', L'E', L'R', L'T', L'Y', L'U', L'I', L'O', L'P', L' '},
-    {L'Q', L'S', L'D', L'F', L'G', L'H', L'J', L'K', L'L', L' ', L'+'},
-    {L'W', L'X', L'C', L'V', L'B', L'N', L'M', L'!', L'?', L' ', 0x2193},
+    {L'Q', L'S', L'D', L'F', L'G', L'H', L'J', L'K', L'L', 0, L'+'},
+    {L'W', L'X', L'C', L'V', L'B', L'N', L'M', L'!', L'?', 0, 0x2193},
 };
 static const wchar_t sKeyCharsDe_unk[4][11] = {
     {L'1', L'2', L'3', L'4', L'5', L'6', L'7', L'8', L'9', L'0', 0x2190},
     {L'Q', L'W', L'E', L'R', L'T', L'Z', L'U', L'I', L'O', L'P', L' '},
-    {L'A', L'S', L'D', L'F', L'G', L'H', L'J', L'K', L'L', L' ', L'+'},
-    {L'Y', L'X', L'C', L'V', L'B', L'N', L'M', L'!', L'?', L' ', 0x2193},
+    {L'A', L'S', L'D', L'F', L'G', L'H', L'J', L'K', L'L', 0, L'+'},
+    {L'Y', L'X', L'C', L'V', L'B', L'N', L'M', L'!', L'?', 0, 0x2193},
 };
 
 // NOTE: in the original the constructor of MP::SoftKeyboard goes over the inline budget and calls
