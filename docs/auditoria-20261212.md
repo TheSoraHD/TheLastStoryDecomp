@@ -1,0 +1,126 @@
+# auditoria-20261212
+
+Inicio: 2026-12-12 21:08 UTC (sesion de 12 h, secuencial, sin agentes). Rama `auditoria-20261212` desde main 0a5252a.
+
+Objetivo: errores de logica de la decomp que objdiff no ve (codigo que casa, o casi, con el original pero no hace lo
+mismo). Lo que cuenta son los errores reales encontrados y corregidos, no el porcentaje.
+
+## Escaneres (`tools/decomp/audit/`, documentados en `tools/decomp/README.md`)
+
+Todos comparan el asm de **nuestro** `.o` (`build/SLSP01/src`) con el del original (`build/SLSP01/obj`). Salidas en
+`/home/claude/scratch/audit-<tipo>.txt`. Ninguno tarda mas de 2 min (el primero que carga los objetos llena la cache
+de `symex.py` en `/home/claude/scratch/symex-cache`).
+
+| escaner | tipo | que mira |
+|---|---|---|
+| `symex.py` | base | evaluador simbolico: de donde sale cada registro de argumento en cada `bl` (parametro, campo, constante leida del objeto por indice de simbolo, cadena, resultado de llamada), stores y compares; flujo hacia delante con mezcla en las etiquetas y estados de las tablas de salto |
+| `variadic.py` | 1 | llamadas a funciones variadicas (`...` en las declaraciones + familia printf): argumentos del fuente frente a `%` del formato literal, y registros que el original escribe pasados los que pasamos |
+| `args.py` | 2, 3 | llamadas emparejadas (mismo destino, en orden): argumentos intercambiados, que faltan o sobran, valor distinto; aridad del destino sacada de los registros que lee el original; uso de r3/f1 tras la llamada y r3/f1 al salir |
+| `consts.py` | 2 | constantes de `.sdata2/.rodata` y cadenas por instruccion (orden exacto al 100 %, multiconjunto por debajo): objdiff compara etiquetas, no valores |
+| `storecmp.py` | 2 | constantes guardadas en la misma direccion y comparadas con la misma expresion (`--values`: tambien valores no constantes) |
+| `imms.py` | 2 | inmediatos enteros que solo usa un lado (por debajo del 100 %) |
+| `callset.py` | 2 | llamadas que solo hace un lado |
+| `sigarity.py` | 1/2 | firmas declaradas mas cortas que lo que lee la funcion original |
+| `datacmp.py` | 5 | datos y vtables de las unidades sin enlazar, simbolo a simbolo (overrides en otro slot) |
+
+## Errores reales
+
+| tipo | funcion | que hacia mal | efecto en el juego | arreglo | objdiff | estado |
+|---|---|---|---|---|---|---|
+| 2 (constantes intercambiadas) | EnemyQuarkFirst::vf100 (0x80335988) | motion 0x36 del estado 2 con loop 1 / force 0 | Quark (1.er combate): el movimiento 0x36 en bucle y sin reiniciarse | llamada con loop 0, force 1 | 95,62 -> 95,63 | aplicado |
+| 2 (constantes) | EnemyQuarkStand::fn_8034B8CC (0x8034B8CC) | al acabar la espada clavada pasaba a estado 0 con el bucle de espera (motion 2) | Quark con la espada clavada: se saltaba el estado 14 (motion 0x33 una vez) | `m58C = 14`, motion 0x33 sin bucle | 98,48 -> 99,39 | aplicado |
+| 2 (float) | Em203GreaterDaemonRed::fn_80297474 (0x80297474) | blend 0.0f (el original pasa el 1.0f de m20) | Demonio rojo: transicion del vuelo tras el conjuro | blend 1.0f | 97,48 -> 98,10 | aplicado |
+| 2 (float) | LastCocoonEgg::fn_804570F4 (0x804570F4) | blend 0.0f | huevo de Last Cocoon: transicion del agarre | blend 1.0f | 93,89 -> 94,37 | aplicado |
+| consts | GameSaveData_unk::fn_803BDEE4 (0x803BDEE4) | m228 del tercer estado de grupo a 0.0f | modo 2 de los datos: el medidor m228 (fn_8012F034; al llegar a 1.0 dispara fn_8017AC2C) empezaba vacio | 1.0f (lbl_80885CA4) | 99,89 -> 99,90 | aplicado |
+| consts (compare) | atn::LensFlare::vf10 (0x80077548) | `visible != 0.0f` | destello de lente: sin destello con el sol a la vista (oclusion 0) y con el sol tapado si | `!= 1.0f` (fraccion ocluida) | 98,81 -> 98,83 | aplicado |
+| consts (argumento) | MiniMapTask::fn_804AAD68 (0x804AAD68) | escala 1.0f de la marca de personaje | minimapa: marcas de personajes al doble de tamano | 0.5f | 99,58 -> 99,61 | aplicado |
+| consts (compare) | NewCampPartsMapSelect::vf14 (0x8051D864) | `m458 >= 0.1f` | mapa del campamento: "moviendo" desde el primer frame en vez de a partir de 30 | 30.0f | 96,33 -> 96,34 | aplicado |
+| storecmp (compare) | NewCampPartsMapSelect::vf14, fn_805212BC (0x805212BC) | capitulo `>= 400000` | mapa del campamento: el mapa grande y su desplazamiento de camara un capitulo antes | 401000 | +0,001 / +0,002 | aplicado |
+| datacmp (datos) | NewCampPartsMapSelect sBackRanges_unk (0x8075BE80) | rangos de capitulo 400000 | fondos del mapa del campamento: cambian en 400000 en vez de 401000 | 401000 | datos iguales al original | aplicado |
+| datacmp (vtable) | LastCocoonImago::vfEC (0x8045D224) | el override de `BattleCharaTask::vfEC` se llamaba `fn_8045D224` (no virtual) | Last Cocoon (Imago), modo 2: corria el `vfEC` de la base en vez de el suyo (mantener la animacion del gimmick, frame 120 apaga las capsulas) | `virtual void vfEC()`; symbols.txt | 100 -> 100 | aplicado |
+| datacmp (vtable) | gmk::FlamingArrow::Start (0x80417628) | la funcion vacia ocupaba el slot de `vf24` (0x24) en vez de `Start` (0x28) | flechas en llamas: `Start()` llamaba a `vf2C()` de la base y `vf24` no hacia nada | `Start()` vacia; symbols.txt | 100 -> 100 | aplicado |
+| datacmp (datos) | MP SoftKeyboard sKeyChars_unk/Fr/De | espacios en filas 2 y 3, columna 9 | teclado del multijugador: esas teclas escribian un espacio (en el original no hay tecla, 0) | 0 | datos iguales | aplicado |
+| consts (double) | ReplayBuffer::fn_8056DACC (0x8056DACC) | `fmod(..., 2*pi double)` | repeticion: angulo con el 2*pi del float promovido en el original (diferencia minima) | `6.2831855f` | 94,03 -> 94,04 | aplicado |
+| 5 (stub del port) | atn::net::PacketPack::vf10/vf14/vf18 (0x804FC520/518/510) | definidas como `extern "C" fn_` y no como miembros | en PC eran stubs (devuelven 0, igual que el original): sin efecto, pero quita 3 stubs | miembros | 100 -> 100 | aplicado |
+
+Pendientes y de depuracion:
+
+- **D1** LastCocoonEgg::fn_804562E4 (0x804562E4): los seis abanicos de balas aleatorias usan un segmento de 50 (el
+  original carga 50.0f; nuestro EggShoot_unk usa 30). Con una segunda inline (`EggShootFan_unk`) baja 89,532 -> 89,511;
+  parche `docs/auditoria-20261212-LastCocoonEgg-fn_804562E4.patch`. En el port, con `#if TARGET_PC` provisional.
+- **D2** sCommands_unk de Em302Kraken y Em302KrakenMp: el terminador del original es `{"\0\xff", 0}` (un `{ {0, -1} }`
+  que ata los dos valores al nombre), no `{"", -1}`: la busqueda del original no se para ahi (todas las busquedas
+  encuentran su nombre antes). Igualarlo haria que el PC se saliera de la tabla con un nombre desconocido: no aplicado.
+- Real de depuracion, no aplicado: `MP::Manager2::vf14` (0x804F7F54), `sprintf(text, "Local:%d Ctrl:%c%c0", ...)` con
+  un argumento menos que el original (pasa ademas la palabra entera de 0xB0 de `PPCharaEntry_unk`). Solo en el
+  dibujo de depuracion de red; necesitaria una union en `include/MP/Manager2.h`.
+
+## Falsos positivos (una linea cada uno)
+
+Tipo 1 (variadicas):
+- D2AMpMenuLobby fn_804C2D5C: r5 es la base del jugador que queda de calcular el destino.
+- SpText fn_8021C6A4 caso 0: r5 es la clave del switch.
+- BattleTask fn_801092C8 (0x18), fn_8010CF28 (0x2F): r6 es el puntero nulo que sobra de la otra rama.
+- CharaTask fn_80149A30 "Area: ---": el original tambien pasa `area->mName` (direccion, no lectura).
+- Resto de REG con formato literal: registros que sobran de calculos previos (154 lineas, ninguna con mas `%`).
+
+Tipo 2 (argumentos):
+- BattleTask fn_800FFE68: llamada virtual de aridad desconocida (r4 sobrante).
+- Event/Path fn_80112B64, GameConfig AddLight_unk, Event/Manager fn_80485028...: `fprintf(stderr, msg)` de las inline de MSL.
+- ControlChant vf0C, ForestSpider vf14C, GameCamera fn_8038E540: f2 en PSMTX*/PSVEC* (no toman floats).
+- PostFxColorMatrix vf10: f1 en GXSetTevKColor (el color va en r4).
+- GameEventScript fn_80394C68: direccion de funcion leida como cadena.
+- Task fn_800D2D7C/fn_800D32B8: otro nivel de inline de la recursion.
+- CharaFaceControl fn_8011D844: desplazamientos de pila.
+- EffectLoader fn_80239030: el ultimo rlwimi de un intercambio de bytes en otro orden.
+- Em203GreaterDaemonRedMp fn_8029F738: `m15F8 == m14FC` en esa rama (mismo valor).
+- Em203GreaterDaemon fn_8028CFE0: `rate` muerto (el original lo guarda en la pila y no lo usa).
+- EnemyQuarkFirst vf100/vf108: el original compara `57.29 * diff` sin saltar (compare muerto de TurnTo_unk).
+- PopupTask vf14, Em203GreaterDaemonRed fn_80296268, Quark fn_803494AC/fn_8033D040: constantes subidas a registros.
+- GameCamera fn_8037F9AC: `180 - x` con x en registro (mismo valor que 150).
+- LayerShadow vf20: la 256.0f de nuestro objeto es externa (no se leia).
+- ColliBaseFunc fn_8004D388: la misma -0.866 como double.
+
+Tipo 3 (retornos): Inventory fn_80445130 (compare muerto ya documentado), TutorialTask fn_805BB654 (el resultado de
+fn_8006AD24 es el mismo `name`), CosEditProtector fn_801D3DF4 y ActionMusicPlay vf0C (f1 escrito antes de salir),
+FileUtil fn_80069060 (r3 temporal), TeamAI Move_unk (par de InsertNode descartado), constructores (devuelven this).
+
+Tipo 4 (regperm y similares, commits desde permuta-20261207): MotionObject vf10, CosEditBase fn_801CDA00, PacketPack
+fn_804E7AC0 (pragma pack aprobado, accesores sin efectos), SpText fn_8021B060, Em316LaserSphere fn_8031A670 (`line` y
+`spine` no se usan despues), EnemyJill fn_8032F828 (`i` reutilizado al final), ShopIdentify fn_80589DE0,
+CrowdSimulation (indice sin signo), los `declsweep` (la asignacion se queda en su sitio), Em203GreaterDaemon
+fn_80290AB4 (el constructor ya pone a cero), fn_80292DB4 (devuelve int, vector a cero sobrescrito), LastCocoonEgg
+fn_80457C48/E98, MapLink FindColumn_unk, Inventory fn_80444020, Rain fn_800B257C, GameScene fn_803C1560, PathChara
+fn_8043EA64, BlackSkelton vf10, EffectParticle fn_802383D8 (cuerpo inalcanzable tambien en el original), AABB
+`!(a < b)`, LayerOcclusionCPU, TextParser fn_800E114C, Lemon fn_80415F6C (mismo radio). Excepciones de la regla 2:
+DialogHead vf10, DropItem vf14, Em202ForestSpider fn_80278218: stores muertos de verdad.
+
+Tipo 5 (stubs y DRAFT): 0 DRAFT y 0 funciones del juego al 0 % (las 33 al 0 % son de MSL, el asignador y copias
+debiles). Los stubs del port son del SDK (HBM, NAND sincronas, red DWC/SO/SSL/NHTTP, CRC16 y AES del multijugador,
+VIEnableDimming) y de MSL (iostream de floats). Para el port: `NANDSimpleSafeOpen/Close` sincronas sin implementar
+(GameSaveLoadCommon::fn_803B85EC, cabeceras de las partidas en GameLoadTask con `mNext`).
+
+Otros sin efecto: vtables de DrawHelper (nombres de destructores corridos en symbols.txt), MiniMapTask (orden de las
+virtuales nuevas: solo enlace), SequenceHolder (copia debil fusionada), LensFlare vf14 (firma distinta, las dos
+devuelven 1), TacView/BattleCharaTask/NewCampPartsOption/CharaTask (switch en otra forma).
+
+## Hallazgos
+
+- objdiff no ve el valor de las constantes en coma flotante (compara etiquetas): blend 0.0f por 1.0f, umbrales y
+  escalas. `consts.py` las lee del objeto por indice de simbolo (hay `@N` repetidos en un mismo `.o`).
+- Patron del blend: `m20 = 1.0f; fn_80097C08(..., 1.0f, 0.1f)` deja el 1.0f en f1 y el original pasa ese mismo
+  registro como blend.
+- Un override con nombre `fn_` (LastCocoonImago) o en el slot equivocado (FlamingArrow) casa al 100 % y no enlaza;
+  `datacmp.py` compara las vtables de las unidades sin enlazar con las del original.
+- Los datos de las unidades sin enlazar no los comprueba `main.dol: OK`: tablas con valores distintos
+  (sBackRanges_unk, teclado del multijugador).
+
+## Para el port
+
+Probar en el PC:
+- Quark: segunda fase (espada clavada, estado 14 con motion 0x33) y primer combate (motion 0x36).
+- Last Cocoon (Imago), modo 2; Last Cocoon (huevo): agarre y abanicos de balas (este ultimo provisional).
+- Destello de lente con el sol a la vista; minimapa (tamano de las marcas de personajes).
+- Campamento, mapa: cambio de fondos y camara en el capitulo 40 (401000).
+- Flechas en llamas (gimmick FlamingArrow).
+- Demonio rojo: vuelo tras el conjuro.
