@@ -6100,51 +6100,51 @@ void GameUI::fn_803E5E64(int itemId, int count, int rare) {
             switch (item->mB4) {
             case 1:
                 if (plural) {
-                    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x1F5));
+                    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x1F5), value);
                 } else {
-                    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x1E9));
+                    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x1E9), value);
                 }
                 break;
             case 2:
                 if (plural) {
-                    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x1F7));
+                    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x1F7), value);
                 } else {
-                    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x1EB));
+                    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x1EB), value);
                 }
                 break;
             case 3:
                 if (plural) {
-                    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x1F9));
+                    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x1F9), value);
                 } else {
-                    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x1ED));
+                    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x1ED), value);
                 }
                 break;
             case 4:
                 if (plural) {
-                    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x1FB));
+                    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x1FB), value);
                 } else {
-                    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x1EF));
+                    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x1EF), value);
                 }
                 break;
             case 5:
                 if (plural) {
-                    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x1FD));
+                    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x1FD), value);
                 } else {
-                    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x1F1));
+                    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x1F1), value);
                 }
                 break;
             case 6:
                 if (plural) {
-                    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x1F3));
+                    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x1F3), value);
                 } else {
-                    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x1E7));
+                    fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x1E7), value);
                 }
                 break;
             case 8:
-                fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x1FF));
+                fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x1FF), value);
                 break;
             case 9:
-                fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x201));
+                fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x201), value);
                 break;
             case 11:
                 fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x203), value / 10.0f);
