@@ -526,8 +526,8 @@ static inline unsigned int CountOf_unk(const JillRing_unk& ring) {
     return ring.mCount;
 }
 
-// NONMATCHING: 99.59% - registers of the second ring update (head/count r4/r3) and of the 0.2f product; the count
-// of the history read through CountOf_unk (Val_unk probe; 93.8 -> 99.34) and Pop_unk in the first update
+// inferred: the count of the history read through CountOf_unk, Pop_unk in both updates, the rate of the
+// history kept in `one` and the best index in `i` (register order of the original; from a regperm run)
 void EnemyJill::fn_8032F828() {
     float weights[5];
     float one = 1.0f;
@@ -537,7 +537,8 @@ void EnemyJill::fn_8032F828() {
     weights[3] = one;
     weights[4] = one;
     if (m15E4.mCount == 0) {
-        float w = 0.2f * one;
+        float w = one;
+        w *= 0.2f;
         weights[0] = w;
         weights[1] = w;
         weights[2] = w;
@@ -565,19 +566,17 @@ void EnemyJill::fn_8032F828() {
         }
     }
     if (i == 5) {
-        int best = 0;
+        i = 0;
         for (int j = 0; j < 5; j++) {
-            if (j != best && weights[j] > weights[best]) {
-                best = j;
+            if (j != i && weights[j] > weights[i]) {
+                i = j;
             }
         }
-        m15B4.Push_unk(best);
+        m15B4.Push_unk(i);
         if (CountOf_unk(m15E4) >= 10) {
-            unsigned int head = m15E4.mHead + 1;
-            m15E4.mCount--;
-            m15E4.mHead = head % 10;
+            m15E4.Pop_unk();
         }
-        m15E4.Push_unk(best);
+        m15E4.Push_unk(i);
     }
 }
 // NONMATCHING: 99.4% - with the array pointer read inside the loop only the index and offset registers
