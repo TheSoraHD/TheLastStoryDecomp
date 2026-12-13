@@ -95,9 +95,10 @@ public:
         mCapacity = n;
     }
     // inferred: copy of another vector (name invented; CharaTask::fn_8017B1C4)
+    // inferred: the size through size() gives the register order of Event::DialogHead::fn_80227434
     void Assign_unk(const SimpleVector& o) {
         clear();
-        Resize_unk(o.mSize);
+        Resize_unk(o.size());
         for (unsigned int i = 0; i < mSize; i++) {
             mData[i] = o[i];
         }

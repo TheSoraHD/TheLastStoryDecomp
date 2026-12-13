@@ -228,17 +228,18 @@ int DebugInfoTable_unk::fn_802214F8(const DebugInfoColumn_unk& column) {
     return 0;
 }
 
-// NONMATCHING: 99.7% - registers of the row and the two counters (the c_str() and the row of the first draw
+// NONMATCHING: 99.84% - registers of the row and the two counters (the c_str() and the row of the first draw
 // call are read into locals first, as the original)
 // inferred: draws the table: the names of the columns in the row `row`, then the rows below them
 void DebugInfoTable_unk::fn_802219CC(float x, float y, float h, int row) {
+    int r;
     float left = 0.0f;
     for (int i = 0; i < m04; i++) {
         std::string name = m00[i].mName;
         const char* s = name.c_str();
         float py = y + h * row;
         fn_80221CAC(fn_800F7250(), left + (x + h), py, -1000000.0f, h, h, s, 0xFF00EAAF, 1);
-        int r = row + 2;
+        r = row + 2;
         for (int j = 0; j < (int)mColumns.size(); j++) {
             std::string text = mColumns[j].mTexts[i];
             fn_80221CAC(fn_800F7250(), left + (x + h), y + h * r++, -1000000.0f, h, h, text.c_str(),

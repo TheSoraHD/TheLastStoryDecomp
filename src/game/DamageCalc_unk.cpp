@@ -264,7 +264,7 @@ inline float ComboRate_unk(int combo) {
     return MIN(rate, cap);
 }
 
-// NONMATCHING: 99.5% - register allocation: power, magic and the guard flag get r30/r29/r31
+// NONMATCHING: 99.88% - register allocation: power, magic and the guard flag get r30/r29/r31
 // instead of r29/r31/r30; the magic product loads the bullet rate first
 int fn_8003F538(HitInfo_unk* data, CharaStatus* attacker, CharaStatus* target, unsigned int flags,
                 const DamageParam_unk* param) {
@@ -288,7 +288,8 @@ int fn_8003F538(HitInfo_unk* data, CharaStatus* attacker, CharaStatus* target, u
             power = 0;
         }
         float magicRate = 1.0f;
-        int magic = (int)(data->m2C * attacker->mParamB.m04);
+        float rate = data->m2C;
+        int magic = (int)(attacker->mParamB.m04 * rate);
         magic += data->m1C;
         magic += data->m20 > 0 ? rand() % data->m20 : 0;
         if (magic > 0 && ((unsigned int)target->mParamB.m9C & 0x800) == 0x800 && (flags & 0x10000) != 0x10000) {

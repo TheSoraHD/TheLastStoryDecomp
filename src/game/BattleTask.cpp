@@ -1547,9 +1547,10 @@ void BattleTask::vf14() {
 
 // inferred: draws the target line of `chara` (base and head models, the line through the clipped segment and
 // the appearance animation)
-// NONMATCHING: 98.2% - registers; the results of fn_800F8014 are passed to Color::operator= from r3 in the
+// NONMATCHING: 99.81% - registers; the results of fn_800F8014 are passed to Color::operator= from r3 in the
 // original (a temporary here); the early return of IsPartyMember_unk branches the other way
 void BattleTask::fn_800F72F4(BattleCharaTask* chara, int arg) {
+    atn::DrawTexVertex_unk* v;
     if (chara->fn_800EE180() == 0) {
         return;
     }
@@ -1671,7 +1672,7 @@ void BattleTask::fn_800F72F4(BattleCharaTask* chara, int arg) {
         fn_800F831C(&verts[0], &from, color.ToU32(), &atn::Vec2_unk(0.0f, 1.0f));
         int count = marker->m70 < 6 ? marker->m70 : 6;
         for (int i = 0; i < count; i++) {
-            atn::DrawTexVertex_unk* v = &verts[i + 1];
+            v = &verts[i + 1];
             float f = (float)(count - i - 1) / 6.0f;
             v->mPos = atn::Lerp_unk<atn::Vector3>(to, marker->m60, f);
             v->mPos += (v->mPos - from).GetNormalize() * (4.0f * (1.0f - f * f));
@@ -1740,11 +1741,20 @@ int BattleTask::fn_800F8548() {
 
 extern "C" const char* fn_800EFF04(int id);       // inferred: firing sound of row `id`
 extern "C" atn::EffFile* fn_800EFD04(int id);     // inferred: bullet effect of row `id`
+// inferred: adds to a 0-1 rate, clamped at 1 (name invented)
+static inline float AddRate_unk(float rate, float add) {
+    float t = rate + add;
+    if (t > 1.0f) {
+        t = 1.0f;
+    }
+    return t;
+}
 
 // inferred: fires the `data->m48` bullets of `data` from `pos` along `dir` (homing bullets with `homing`), spread
 // randomly by the aim instability of `owner` (m12CC, raised by 0.33 up to 1 after the shot); plays the firing sound
 // (louder for the player with fn_8021A888). Called by enemies
-// NONMATCHING: 99.6% - stack slots: `rot` and the loop vector `v` swapped, and the matrices of the loop
+// inferred: the spread as `base *= rate` and the clamp of m12CC through an inline (operand order of the
+// original)
 int BattleTask::fn_800F8574(CharaTask* owner, HitInfo_unk* data, const atn::Vector3* pos,
                            const atn::Vector3* dir, const HomingParam_unk* homing, unsigned int flags, int arg,
                            float a, float b) {
@@ -1765,7 +1775,8 @@ int BattleTask::fn_800F8574(CharaTask* owner, HitInfo_unk* data, const atn::Vect
         atn::Vector3 v(0.0f, 0.0f, 1.0f);
         float rate = 1.0f - owner->m12CC;
         float base = owner->mStatus.mParamB.m2C;
-        float spread = 0.017453292f * (base * rate);
+        base *= rate;
+        float spread = 0.017453292f * base;
         Mtx ry;
         PSMTXRotRad(ry, 'y', spread * ((float)(rand() % 1001) / 1000.0f));
         PSMTXMultVec(ry, &v, &v);
@@ -1801,12 +1812,7 @@ int BattleTask::fn_800F8574(CharaTask* owner, HitInfo_unk* data, const atn::Vect
             bullet->vf28(&shot, pos, &v, owner, homing, flags);
         }
     }
-    float cur = owner->m12CC;
-    float t = cur + 0.33f;
-    if (t > 1.0f) {
-        t = 1.0f;
-    }
-    owner->m12CC = t;
+    owner->m12CC = AddRate_unk(owner->m12CC, 0.33f);
     return 1;
 }
 

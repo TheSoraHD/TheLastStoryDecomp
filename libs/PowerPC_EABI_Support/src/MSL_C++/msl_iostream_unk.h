@@ -1142,6 +1142,10 @@ public:
 protected:
     basic_streambuf() : eback_(0), gptr_(0), egptr_(0), pbase_(0), pptr_(0), epptr_(0) {}
 
+    char_type* eback() const { return eback_; }
+    char_type* gptr() const { return gptr_; }
+    char_type* egptr() const { return egptr_; }
+
     void setg(char_type* gbeg, char_type* gnext, char_type* gend) {
         eback_ = gbeg;
         gptr_ = gnext;
@@ -1551,6 +1555,7 @@ protected:
         char* to_next;
         const C* from_next;
         char buf[12];
+        char* p;
         std::size_t n;
         switch (a_codecvt_->out(state_, &c, &c + 1, from_next, buf, buf + 12, to_next)) {
         case std::codecvt_base::partial:
@@ -1564,7 +1569,7 @@ protected:
             n = to_next - buf;
             break;
         }
-        char* p = buf;
+        p = buf;
         for (std::size_t i = 0; i < n; ++p, ++i) {
             if (ungetc(*p, file_) == -1) {
                 return -1;
@@ -1700,7 +1705,7 @@ int bufferedbuf<C, T>::flush_put() {
 
 // inferred: before the get area is dropped, the unread characters are converted again to know how many
 // external characters to seek back
-// NONMATCHING: 99.9% (char and wchar_t) - register of the last egptr_ store
+// inferred: the get area is reset through setg with the accessors (register of the last egptr_ store)
 template <class C, class T>
 int bufferedbuf<C, T>::empty_get() {
     if (encoding_ < 0 && this->gptr_ < this->egptr_) {
@@ -1753,11 +1758,11 @@ int bufferedbuf<C, T>::empty_get() {
     if (off < 0) {
         return -1;
     }
-    this->egptr_ = this->gptr_;
+    this->setg(this->eback(), this->gptr(), this->gptr());
     return 0;
 }
 
-// NONMATCHING: 99.8% (char and wchar_t) - registers of egptr_ = gptr_ + r
+// inferred: the get area set through setg with the accessors and the external width in a local (registers)
 template <class C, class T>
 std::streamsize bufferedbuf<C, T>::fill_get() {
     std::streamsize n = this->gptr_ - this->eback_;
@@ -1778,9 +1783,10 @@ std::streamsize bufferedbuf<C, T>::fill_get() {
             }
             r -= odd;
         }
-        this->egptr_ = this->gptr_ + r / sizeof(C);
+        this->setg(this->eback(), this->gptr(), this->gptr() + r / sizeof(C));
     } else {
-        ext_beg_ = (char*)(buffer_ + buf_size_) - __ext_width_unk() * (buf_size_ - (this->gptr_ - this->eback_) - 1);
+        int width = __ext_width_unk();
+        ext_beg_ = (char*)(buffer_ + buf_size_) - width * (buf_size_ - (this->gptr_ - this->eback_) - 1);
         std::size_t k = 0;
         if (ext_next_ < ext_end_) {
             k = ext_end_ - ext_next_;
@@ -1809,7 +1815,7 @@ std::streamsize bufferedbuf<C, T>::fill_get() {
             to_next = this->gptr_ + (ext_end_ - ext_beg_) / sizeof(C);
         case std::codecvt_base::ok:
         case std::codecvt_base::partial:
-            this->egptr_ = to_next;
+            this->setg(this->eback(), this->gptr(), to_next);
             break;
         }
     }
@@ -2000,7 +2006,7 @@ std::basic_streambuf<C, T>* console_inputbuf<C, T>::setbuf(C* s, std::streamsize
     return this;
 }
 
-// NONMATCHING: 99.6% - registers of the unget loop
+// inferred: the byte pointer of the unget loop is declared before the count (registers of the loop)
 template <class C, class T>
 int console_inputbuf<C, T>::sync() {
     if (buffered_) {
@@ -2053,7 +2059,7 @@ typename console_inputbuf<C, T>::int_type console_inputbuf<C, T>::uflow() {
     return c;
 }
 
-// NONMATCHING: 99.5% - registers of the unget loop
+// NONMATCHING: 99.65% - registers of the second unget loop (the one of the unbuffered path)
 template <class C, class T>
 typename console_inputbuf<C, T>::int_type console_inputbuf<C, T>::pbackfail(int_type c) {
     if (buffered_) {

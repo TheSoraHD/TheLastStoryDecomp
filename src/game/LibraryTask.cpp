@@ -596,7 +596,7 @@ template std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_
                                                   std::basic_string<wchar_t>::size_type pos,
                                                   std::basic_string<wchar_t>::size_type n);
 
-// NONMATCHING: 99.1% - the register of the page counter; the CsvU address is now in a saved register
+// NONMATCHING: 99.96% - the register of the page counter; the CsvU address is now in a saved register
 // as in the original (empty ~CsvBase())
 void BookTask::fn_8046B798(const void* data, unsigned int size) {
     mPages.Free_unk();
@@ -629,7 +629,8 @@ void BookTask::fn_8046B798(const void* data, unsigned int size) {
             page->mPicture.fn_800D5908(path);
         }
         page->m3C = csv.fn_8005B9CC();
-        page->mText = std::basic_string<wchar_t>(csv.fn_8005B9CC());
+        std::basic_string<wchar_t> text(csv.fn_8005B9CC());
+        page->mText = text;
         i++;
     } while (csv.fn_8005BBF8());
 }
