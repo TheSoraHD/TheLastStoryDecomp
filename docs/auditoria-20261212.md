@@ -278,6 +278,16 @@ virtuales nuevas: solo enlace), SequenceHolder (copia debil fusionada), TacView/
   conversiones de iostream con floats (solo `lexical_cast<string>(int)`, por `sprintf` en PC); hilos del SDK
   sin implementar (solo red).
 
+- clang, segunda vuelta con otros avisos (`-Wclass-varargs -Wconditional-uninitialized -Warray-bounds-pointer-arithmetic
+  -Wformat-insufficient-args -Wswitch -Wpointer-to-int-cast...`, 17355 lineas): el unico real es el `sprintf` de
+  Manager2 vf14 (arreglado arriba). PacketPack fn_8050E62C pasa `mStateVar` (`PPStateVar_unk`, un `int` y otro
+  campo) por valor a un registro de depuracion con `%x` (solo depuracion de red, igual que el original);
+  ShopIdentify `lbl_8087E690 + 3` sale de un `wchar_t[2]` declarado, pero el dato real son 0x18 bytes de su propio
+  `.sdata` (L"", L"1", L"WEAPON"; en PC la tabla de datos del DOL tiene los 0x18 bytes): sin efecto, queda para
+  cuando se enlace la unidad; los `conditional-uninitialized` (NewTitleTask `err`, U16Table `run`/`value`,
+  Sequence/TextAnimation `px`, BattleCharaTask `link`) solo se leen en el camino que los escribe; los de `snd`
+  son NW4R.
+
 ## Para el port
 
 Probar en el PC:
