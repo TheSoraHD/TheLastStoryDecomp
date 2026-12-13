@@ -10615,13 +10615,17 @@ void Sort_unk(T* first, T* last, Compare comp) {
     }
 }
 
+// inferred: characters of the battle task (name invented)
+inline BattleChara_unk* CharasOf_unk(BattleTask* bt) {
+    return bt->mCharas;
+}
 // inferred: name invented
 inline BattleChara_unk* GetEffectSlots_unk() {
-    return lbl_8087F048 != 0 ? lbl_8087F048->mCharas : 0;
+    return lbl_8087F048 != 0 ? CharasOf_unk(lbl_8087F048) : 0;
 }
 
-// NONMATCHING: ~99% - the original computes the slot address in r4 before moving it to r26 (tried
-// several forms of the ternary/accessor); the 2*pi double is the known .rodata pool noise.
+// inferred: the slot address is computed through the accessor CharasOf_unk of the battle task (the original
+// builds it in r4 before moving it to r26); the 2*pi double is the known .rodata pool noise.
 // inferred: sorts the characters around this one (m125C: angle, character) and sets mFlag10 when
 // they surround it
 void CharaTask::fn_80176E30() {

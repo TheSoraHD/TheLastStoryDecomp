@@ -1,0 +1,144 @@
+#!/usr/bin/env python3
+"""accgen.py <repo> <unit> <symbol> <out>: variants file for var.py with the "accumulate into the local" form
+(mixto3-20261213): a local `v` that is read exactly once after its declaration, inside an arithmetic expression
+`E op v` / `v op E` (op + - *), gets the operation as a compound assignment on its own line just before that
+statement, and the expression reads `v` alone:
+    float yaw = mRot.y;  ...  fmod(0.5f * x + yaw, k)   ->   yaw += 0.5f * x;  fmod(yaw, k)
+(Em204BigMulue fn_802B0D90: the register of the fmadds). Also the declaration split of a local that is
+initialized and then read: `T v = E;` -> `T v;` at the top of the body and `v = E;` in place (console_inputbuf
+sync, the pointer of the loop declared before the count). Prints the number of variants. MIT licence.
+"""
+import re, sys
+
+repo, unit, sym, out = sys.argv[1:5]
+src = open('%s/src/%s.cpp' % (repo, unit), errors='ignore').read().split('\n')
+meth = sym.split('__')[0]
+cls = None
+m = re.match(r'\w+?__(\d+)(\w+)', sym)
+if m:
+    n = int(m.group(1)); cls = m.group(2)[:n]
+mq = re.match(r'\w+?__Q(\d)(.*)', sym)
+if mq:
+    k = int(mq.group(1)); s = mq.group(2); parts = []
+    for _ in range(k):
+        d = re.match(r'(\d+)', s); n = int(d.group(1)); parts.append(s[len(d.group(1)):len(d.group(1)) + n]); s = s[len(d.group(1)) + n:]
+    cls = "::".join(parts)
+start = None
+for i, l in enumerate(src):
+    if cls:
+        short = cls.split('::')[-1]
+        if re.match(r'^[\w:<>\*& ]*\b%s::%s\(' % (re.escape(short), re.escape(meth)), l) and l.rstrip().endswith('{'):
+            start = i; break
+    else:
+        if re.match(r'^[\w:<>\*&" ]*\b%s\(' % re.escape(meth), l) and l.rstrip().endswith('{'):
+            start = i; break
+if start is None:
+    print(0); sys.exit()
+end = start
+for j in range(start + 1, len(src)):
+    if src[j].startswith('}'):
+        end = j; break
+body = src[start:end + 1]
+text = '\n'.join(body)
+variants = []
+
+decl_re = re.compile(r'^(\s+)((?:const\s+)?(?:float|int|unsigned int|double|short|unsigned short|s16|u16|u32|s32|f32|[\w:]+\s*\*))\s*(\w+)\s*=\s*(.+);\s*$')
+
+
+def operand_span(line, pos, direction):
+    """from pos (exclusive) walk over one operand: balanced parentheses, stop at , ; or an unbalanced ( )"""
+    depth = 0
+    i = pos
+    if direction < 0:
+        i = pos - 1
+        while i >= 0:
+            c = line[i]
+            if c == ')':
+                depth += 1
+            elif c == '(':
+                if depth == 0:
+                    return i + 1
+                depth -= 1
+            elif c in ',;=' and depth == 0:
+                return i + 1
+            elif c in '+-' and depth == 0 and i > 0 and line[i - 1] not in 'eE([,':
+                return i + 1
+            i -= 1
+        return 0
+    else:
+        while i < len(line):
+            c = line[i]
+            if c == '(':
+                depth += 1
+            elif c == ')':
+                if depth == 0:
+                    return i
+                depth -= 1
+            elif c in ',;' and depth == 0:
+                return i
+            elif c in '+-' and depth == 0 and i > pos and line[i - 1] not in 'eE([,':
+                return i
+            i += 1
+        return len(line)
+
+
+for di, dl in enumerate(body):
+    md = decl_re.match(dl)
+    if not md:
+        continue
+    ind, typ, var, init = md.groups()
+    uses = []
+    for li in range(di + 1, len(body)):
+        for mm in re.finditer(r'(?<![\w.>])%s(?!\w)' % re.escape(var), body[li]):
+            uses.append((li, mm.start(), mm.end()))
+    # declaration split (once per local, only if read later)
+    if uses:
+        top = 1
+        nb = list(body)
+        nb[di] = '%s%s = %s;' % (ind, var, init)
+        nb.insert(top, '    %s %s;' % (typ.strip(), var))
+        variants.append(('\n'.join(body), '\n'.join(nb)))
+    if len(uses) != 1:
+        continue
+    li, a, b = uses[0]
+    line = body[li]
+    if re.search(r'\b%s\s*(\+\+|--|[-+*/]?=[^=])' % re.escape(var), line):
+        continue
+    # operator after v
+    after = line[b:].lstrip()
+    before = line[:a].rstrip()
+    cands = []
+    if after[:1] in '+-*' and after[:2] not in ('++', '--', '+=', '-=', '*=', '->'):
+        op = after[0]
+        opstart = b + (len(line[b:]) - len(after)) + 1
+        e = operand_span(line, opstart, 1)
+        E = line[opstart:e].strip()
+        if E and op in '+*-':
+            cands.append((a, e, op, E, False))
+    if before[-1:] in '+*' and not before.endswith('++'):
+        op = before[-1]
+        opend = len(before) - 1
+        s0 = operand_span(line, opend, -1)
+        E = line[s0:opend].strip()
+        if E:
+            cands.append((s0, b, op, E, True))
+    for s0, e, op, E, left in cands:
+        if E.count('(') != E.count(')'):
+            continue
+        newline = line[:s0] + (' ' if left and line[s0 - 1:s0] not in ('(', ' ') else '') + var + line[e:]
+        lind = re.match(r'^(\s*)', line).group(1)
+        acc = '%s%s %s= %s;' % (lind, var, op, E)
+        nb = list(body)
+        nb[li] = newline
+        nb.insert(li, acc)
+        variants.append(('\n'.join(body), '\n'.join(nb)))
+
+seen = set(); outv = []
+for old, new in variants:
+    if new in seen or new == old:
+        continue
+    seen.add(new); outv.append((old, new))
+with open(out, 'w') as f:
+    for old, new in outv:
+        f.write(old + '\n===\n' + new + '\n%%%\n')
+print(len(outv))
