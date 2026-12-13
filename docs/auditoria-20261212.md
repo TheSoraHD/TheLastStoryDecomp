@@ -55,6 +55,7 @@ de `symex.py` en `/home/claude/scratch/symex-cache`).
 | clang `-W...` (compile_commands del port) | 5 | avisos de clang en las fuentes del juego: fallthrough, uninitialized, array-bounds, tautological, self-assign |
 | `vcalls.py` | 5 | slots de vtable de las llamadas virtuales de un solo lado (0 en el juego) |
 | `masks.py` | 5 | mascaras y desplazamientos de un solo lado (bits de banderas) |
+| `globals.py` | 5 | globales con nombre que solo usa un lado (0 reales) |
 
 ## Errores reales
 
@@ -118,6 +119,7 @@ Pendientes y de depuracion:
 - clang, solo del PC: D2AMpMenuFriendRoom fn_804BA970 compara con `wcscmp` el `.data()` de un `basic_string<wchar_t>` temporal ya liberado (el original llama a `__dl` antes; en la Wii la memoria sigue igual); NumberFormat `va_arg(args, wchar_t)`. Arreglados en el port con `#if TARGET_PC`.
 - clang -Wunused-variable/-Wunused-but-set-variable (79): lecturas muertas del original (DamageCalc `cut` de 0x45, ActionEffectPlay `pos`/`range`: el original hace la llamada y no usa el valor), casi todas ya anotadas con `// inferred: unused`.
 - masks (24 funciones): formas de bool (`srwi 5` de cntlzw frente a `srwi 31`), intercambios de bytes en otro orden, el `*2` recalculado en u16 (PostFxBloom/Gamma), filas de 32 floats en bytes o en elementos (LayerOcclusionCPU), `u8` frente a `int` de un `lbz` (D2AMpMenuResult), registros cruzados del hash de Model fn_8008AD4C (mismos bytes).
+- globals (248 funciones, casi todas HBM/SDK): nombres (`lbl_` del original frente a nombres nuestros sin entrada en symbols.txt); MpRewardTable_unk fn_80506D94 pasa a `__construct_new_array` el destructor `__dt__15PPTableItem_unk` (0x804D1478) y el nuestro `__dt__15MpTextEntry_unk`, con el mismo cuerpo: `PPTableItem_unk` de `MP/Manager2.h` y `MpTextEntry_unk` son el mismo tipo (deuda de la regla 10, sin efecto).
 - vcalls: sin diferencias en el juego (solo MSL por inlining).
 - brdiff (89 funciones con algun `b` de un solo lado): formas de bool (`li 1; b; li 0`), condiciones invertidas, entradas de bucle, `case` vacios con dos `b`, ternarios en otro orden; reales solo NewCampOptionItem_unk fn_80526358.
 
