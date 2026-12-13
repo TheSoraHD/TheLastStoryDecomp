@@ -400,7 +400,9 @@ void TacView::vf10() {
         camera->m4B4.mActive = 0;
         camera->fn_8037F744();
         if (lbl_8087F0A8->mInput.fn_801231D0(0) != 0) {
-            lbl_8087EE68->fn_800183E0(m54.mChara, m48.m04, (HitInfo_unk*)m54.m54[m54.m4C], 0);
+            // inferred: the user of the order is the word at m54 + 0, set to the commanded character by fn_805A96D4
+            // (the original loads this + 0x54); m54.mChara is the target of the skill
+            lbl_8087EE68->fn_800183E0((CharaTask*)m54.mType, m48.m04, (HitInfo_unk*)m54.m54[m54.m4C], 0);
             mAim.mMode = 0;
             TacViewNextSlot_unk(this);
             mLayouts.m1C = 0;

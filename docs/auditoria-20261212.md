@@ -8,7 +8,7 @@ mismo). Lo que cuenta son los errores reales encontrados y corregidos, no el por
 
 ## Resultado
 
-- 38 arreglos de logica (tabla de abajo; 28 en la rama a y 10 en la b), 33 con efecto en el juego; ningun arreglo
+- 39 arreglos de logica (tabla de abajo; 28 en la rama a, 10 en la b y 1 en la c), 33 con efecto en el juego; ningun arreglo
   baja objdiff y las funciones al 100 % siguen al 100 %. Funciones 16620 / 18114 (sin cambios), codigo 69,12 %,
   datos 77,28 %, 773 unidades, fuzzy 98,590 -> 98,593; lost 0, sin bajadas, labelcheck/rep100 iguales, 382 avisos
   (build limpio, `main.dol: OK`).
@@ -21,7 +21,7 @@ mismo). Lo que cuenta son los errores reales encontrados y corregidos, no el por
 - Clases de error que objdiff no ve: valores de constantes y cadenas detras de una etiqueta, entradas de las
   tablas de salto, datos de las unidades sin enlazar (tablas `const`, pools de cadenas anchas, vtables), overrides
   con otra firma o como `fn_`, argumentos que el original deja en registros (llamadas de cola), stores que faltan.
-- Decisiones pendientes: D2, D3 y D4 (abajo; D1 aplicada en la rama b; `claude/decisiones-pendientes-auditoria-20261212.md`
+- Decisiones pendientes: D2 y D3 (abajo; D1 aplicada en la rama b y D4 en la c; `claude/decisiones-pendientes-auditoria-20261212.md`
   en el proyecto).
 - Solo del PC (arreglados en el port con `#if TARGET_PC`): cadena temporal ya liberada de D2AMpMenuFriendRoom,
   `va_arg(wchar_t)` de NumberFormat, bits de las banderas de CharaTask en el paquete de PacketPack.
@@ -68,6 +68,7 @@ de `symex.py` en `/home/claude/scratch/symex-cache`).
 | `opcount.py` | 5 | cuentas de operaciones aritmeticas por funcion entre 90 y 100 % |
 | `inlinecopies.py` | 5 | ayudantes inline copiados con cuerpos distintos (0 reales) |
 | `randorder.py` | 5 | orden y uso de los `rand()` (0 reales) |
+| `callseq.py` | c | secuencia de llamadas alineada (0 reales: inline frente a llamada) |
 
 ## Errores reales
 
@@ -111,6 +112,7 @@ de `symex.py` en `/home/claude/scratch/symex-cache`).
 | args (swap, depuracion) | AIManager::vf14 (0x80014A5C) | linea "Now/Old/Sub" del dibujo de depuracion con m560 y m564 cambiados | solo depuracion: el estado anterior y el subestado salian cambiados | `m55C, m564, m560` | 98,95495 -> 98,95547 | aplicado (rama b) |
 | args/consts (signo) | Em201ZanGurgFinal::fn_8026DB8C (0x8026DB8C), escudo lanzado | `PSMTXRotRad(r, 'x', -2.984513f + m1664)` (el original suma +2.984513, el angulo que resta al lanzarlo) | Zangurak final: el escudo que cae giraba con 342 grados de desfase respecto a su orientacion al lanzarlo | `2.984513f + m1664` | 75,0977 -> 75,1009 | aplicado (rama b) |
 | consts (valor y rama) | Em201ZanGurgFinal::fn_8026DB8C (0x8026DB8C), escudo que cae | `spin = m1668 > 0.95f ? 0.12566371f : 1.8849558f` | Zangurak final: el giro del escudo en el aire (el original gira 1,2566 rad por frame y 1,885 al final) | `m1668 > 0.95f ? 1.8849558f : 1.2566371f` | 75,1009 -> 75,1074 | aplicado (rama b) |
+| args (D4) | TacView::vf10 (0x805A781C) | la orden apuntada (`AIManager::fn_800183E0`) con `m54.mChara` (el objetivo) como usuario | modo tactico: las ordenes con habilidades apuntadas (areas) se asignaban al objetivo en vez de al personaje que las recibe | `(CharaTask*)m54.mType`, el personaje que guarda fn_805A96D4 | 97,6308 -> 97,6313 | aplicado (rama c) |
 
 Pendientes y de depuracion:
 
@@ -127,11 +129,10 @@ Pendientes y de depuracion:
   port ya va con `#if TARGET_PC` (`PortSegmentHitsSphere_unk`). Con un `atn::Vector3 line[2]` de verdad baja:
   ActionCheck 94,05 -> 94,03 (`docs/auditoria-20261212-ActionCheck-vf08.patch`), SpecialEnemyBase 88,43 -> 87,03
   (`docs/auditoria-20261212-SpecialEnemyBase-fn_805A4A54.patch`). No aplicado.
-- **D4** TacView::vf10 (0x805A781C), modo apuntar (`mA78 == 1`): el original pasa a `AIManager::fn_800183E0` como
-  usuario la palabra de `this+0x54` (`m54.mType` en nuestra `TacViewChara_unk`; `mChara` esta en +0x58, como
-  confirman fn_805AE138 y la copia de `m54` en vf10); la decomp pasa `m54.mChara`. Con `(CharaTask*)m54.mType`
-  objdiff queda igual (97,63). No aplicado: con tipo 1 `AIManager::vf14` desreferenciaria `p->m04` (en PC, fallo);
-  falta entender que guarda +0x54 en ese modo.
+- **D4** TacView::vf10 (0x805A781C), modo apuntar: **aplicada en la rama c**. La palabra de `this+0x54`
+  (`m54.mType`) no es el tipo en este camino: `fn_805A96D4` guarda ahi el personaje al que se da la orden
+  (`m54.mType = (int)chara`, y luego lo lee como `user`); `m54.mChara` es el objetivo de la habilidad. La decomp
+  daba la orden apuntada al objetivo en vez de al personaje. 97,6308 -> 97,6313.
 - Real de depuracion, no aplicado: `MP::Manager2::vf14` (0x804F7F54), `sprintf(text, "Local:%d Ctrl:%c%c0", ...)` con
   un argumento menos que el original (pasa ademas la palabra entera de 0xB0 de `PPCharaEntry_unk`). Solo en el
   dibujo de depuracion de red; necesitaria una union en `include/MP/Manager2.h`.
