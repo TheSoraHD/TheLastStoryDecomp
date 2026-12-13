@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""onlystores.py [--max P] [--side orig|ours]: stores that only one side makes (auditoria-20261212). MIT licence.
+"""onlystores.py [--max P] [--side orig|ours] [--globals]: stores that only one side makes (auditoria-20261212). MIT licence.
 
 storecmp.py compares the values stored at an address both sides write; a store the C left out (the original
 clears a member that the decomp never touches) has no pair. For each function below 100 % this prints the
 store addresses (base expression + offset, symex.py; stack and unresolved bases left out) that one side
-writes and the other never writes nor reads:  unit func pct side address values
+writes and the other never writes nor reads (`--globals`: also through globals the other side never uses):  unit func pct side address values
 """
 import os, sys, re
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -49,7 +49,7 @@ def main():
                 if addr in tb:
                     continue
                 base = re.sub(r'\+-?\d+$', '', addr)
-                if base not in bases:
+                if base not in bases and not ('--globals' in sys.argv and base.startswith(('lwz[&', '&'))):
                     continue
                 print('%s\t%s\t%.2f\t%s\t%s\t%s' % (n, f, pct[f], side, addr[:70], ' '.join(sorted(v[:40] for v in vals))[:120]))
 
