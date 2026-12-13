@@ -2483,7 +2483,7 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
         atn::Matrix3x4 m;
         PSMTXTrans(m.m, pos.x, pos.y, pos.z);
         Mtx r;
-        PSMTXRotRad(r, 'x', -2.984513f + m1664);
+        PSMTXRotRad(r, 'x', 2.984513f + m1664);
         PSMTXConcat(m.m, r, m.m);
         SetShieldMtx_unk(m1624, m);
         break;
