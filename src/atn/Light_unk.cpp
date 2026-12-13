@@ -67,8 +67,9 @@ static inline float EvalTrack_unk(SceneTrack_unk& track, float value) {
     return track.fn_8047202C(frame, value);
 }
 
-// NONMATCHING: 99.74% - FPR allocation of the radius formula (b2/a2 swapped, (4*c2)*k operand order)
+// inferred: a2 declared at the top and the product by -0.98 on a copy of 4*c2 (FPR order of the original)
 void atn::Light::fn_80079280(float frame) {
+    float a2;
     if (mData == 0) {
         return;
     }
@@ -102,10 +103,11 @@ void atn::Light::fn_80079280(float frame) {
         float b2 = 0.02f * b;
         float c2 = 0.02f * c;
         float ac4 = 4.0f * c2;
-        ac4 *= -0.98f;
-        float a2 = 2.0f * c2;
+        float k = ac4;
+        k *= -0.98f;
+        a2 = 2.0f * c2;
         float bb = b2 * b2;
-        float d = sqrt(bb - ac4);
+        float d = sqrt(bb - k);
         mRadius = __fabs((-b2 + d) / a2);
     }
 }
