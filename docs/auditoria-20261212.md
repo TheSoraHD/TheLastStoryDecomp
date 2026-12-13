@@ -54,6 +54,7 @@ de `symex.py` en `/home/claude/scratch/symex-cache`).
 | `brdiff.py` | 5 | `b`/`blr` que solo tiene un lado en las funciones por debajo del 100 % (`break`/`return` que falta o sobra) |
 | clang `-W...` (compile_commands del port) | 5 | avisos de clang en las fuentes del juego: fallthrough, uninitialized, array-bounds, tautological, self-assign |
 | `vcalls.py` | 5 | slots de vtable de las llamadas virtuales de un solo lado (0 en el juego) |
+| `masks.py` | 5 | mascaras y desplazamientos de un solo lado (bits de banderas) |
 
 ## Errores reales
 
@@ -90,6 +91,8 @@ de `symex.py` en `/home/claude/scratch/symex-cache`).
 | onlystores --loads (carga) | EnemyQuarkStand::fn_80351480 (0x80351480) | punto de aterrizaje del salto a la altura del objetivo (`mPos + dir * dist`) | Quark (segunda fase, estado 19): con el objetivo mas alto o mas bajo que el centro de la arena, el salto apuntaba a su altura; el original usa la del centro (m160C.y) | `pos = Vector3(t.x + d.x, m160C.y, t.z + d.z)` | 91,20 -> 94,20 | aplicado (rama b) |
 | clang -Wimplicit-fallthrough | NewCampPartsOption::vf14 (0x805233F8) | sin `break` tras `case 0` de los sonidos de menu: tambien sonaba el 5 | menu de opciones del campamento: al mostrarse en la pagina 0 sonaba un tercer efecto (el 5) ademas del 4 y el 3 | `break;` | 92,49 -> 92,58 | aplicado (rama b) |
 | brdiff (`b` solo en el original) | NewCampOptionItem_unk::fn_80526358 (0x80526358) | las opciones de barra (tipos 10/11) seguian despues de fijar "point" | opciones de barra del campamento: se escribian tambien los textos conf_before/after, flechas y "show" (con `mChoices == 0` no pasa nada) | `return;` tras "point" | 97,75 -> 98,26 | aplicado (rama b) |
+| masks (bitfield) | ChaseManager::vf10 (0x801829B4) | leia `mFlag25` y `mFlag28` del lider (bits 6 y 3 contados desde el otro extremo) | persecuciones: la flecha de la meta se ocultaba con la bandera 25 en vez de la 6, y subia 5 con la 28 en vez de con la 3 (en el suelo) | `mFlag6`, `mFlag3` | 97,81 -> 97,82 | aplicado (rama b) |
+| masks (bitfield) | MP::D2AMpMenuMessageList::fn_804C4530 (0x804C4530) | `mFlags.mB11` en vez de `mB12` (red desactivada) | lista de mensajes del multijugador: el numero de conectados se tomaba como 1 con la bandera 11 en vez de con la red desactivada | `mB12` | 95,29 -> 95,30 | aplicado (rama b) |
 
 Pendientes y de depuracion:
 
@@ -114,6 +117,8 @@ Pendientes y de depuracion:
 - clang (1857 avisos en 565 unidades): sometimes-uninitialized AiTarget `found` y Em203GreaterDaemon fn_8028AFD8 (el original igual), array-bounds PaletteTable `[32]` y GameTask `mKeyState[-2]` (anotados), bitfield 9 en 3 bits de MaterialParser fn_8007FAF0 (el original carga 9), comparacion de arrays con 0 (Em203Red m14D4, Ghoul m150C: el original compara la direccion), self-assign (FlyObj, ColliTest: originales), `mD4 = x != -1` de D2AMpMenu (el original guarda el bool), `&&` dentro de `||` de AiTarget vf14 (el original igual), atoi descartados de las tablas (originales), fallthrough de NewTitleTask vf10, ActionEffectPlay vf0C y GameUI fn_803D2A6C (el original cae igual).
 - clang, solo del PC: D2AMpMenuFriendRoom fn_804BA970 compara con `wcscmp` el `.data()` de un `basic_string<wchar_t>` temporal ya liberado (el original llama a `__dl` antes; en la Wii la memoria sigue igual); NumberFormat `va_arg(args, wchar_t)`. Arreglados en el port con `#if TARGET_PC`.
 - clang -Wunused-variable/-Wunused-but-set-variable (79): lecturas muertas del original (DamageCalc `cut` de 0x45, ActionEffectPlay `pos`/`range`: el original hace la llamada y no usa el valor), casi todas ya anotadas con `// inferred: unused`.
+- masks (24 funciones): formas de bool (`srwi 5` de cntlzw frente a `srwi 31`), intercambios de bytes en otro orden, el `*2` recalculado en u16 (PostFxBloom/Gamma), filas de 32 floats en bytes o en elementos (LayerOcclusionCPU), `u8` frente a `int` de un `lbz` (D2AMpMenuResult), registros cruzados del hash de Model fn_8008AD4C (mismos bytes).
+- vcalls: sin diferencias en el juego (solo MSL por inlining).
 - brdiff (89 funciones con algun `b` de un solo lado): formas de bool (`li 1; b; li 0`), condiciones invertidas, entradas de bucle, `case` vacios con dos `b`, ternarios en otro orden; reales solo NewCampOptionItem_unk fn_80526358.
 
 Tipo 1 (variadicas):
