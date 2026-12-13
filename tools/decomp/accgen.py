@@ -115,9 +115,11 @@ for di, dl in enumerate(body):
         E = line[opstart:e].strip()
         if E and op in '+*-':
             cands.append((a, e, op, E, False))
-    if before[-1:] in '+*' and not before.endswith('++'):
+    if before and before[-1] in '+*' and not before.endswith('++'):
         op = before[-1]
         opend = len(before) - 1
+        if opend <= 0:
+            continue
         s0 = operand_span(line, opend, -1)
         E = line[s0:opend].strip()
         if E:
@@ -132,6 +134,55 @@ for di, dl in enumerate(body):
         nb[li] = newline
         nb.insert(li, acc)
         variants.append(('\n'.join(body), '\n'.join(nb)))
+
+# named temporary (BookTask fn_8046B798): `lhs = T(args);` -> `T tmp(args); lhs = tmp;` (the temporary then lives
+# to the end of the block: its destructor comes after the next statements)
+tmp_re = re.compile(r'^(\s*)([\w.\->\[\]]+) = ((?:std::)?[A-Za-z_][\w:]*(?:<[^;]*>)?)\((.*)\);\s*$')
+for li, l in enumerate(body):
+    mt = tmp_re.match(l)
+    if not mt:
+        continue
+    ind, lhs, typ, args = mt.groups()
+    if typ in ('sizeof', 'fn', 'static_cast', 'reinterpret_cast') or typ[0].islower() and '::' not in typ:
+        continue
+    nb = list(body)
+    nb[li] = '%s%s tmp_unk(%s);\n%s%s = tmp_unk;' % (ind, typ, args, ind, lhs)
+    variants.append(('\n'.join(body), '\n'.join(nb)))
+
+# member read into a local of its own before an arithmetic initializer (ControlCliffhang vf0C:
+# `float step = m->m0C * dt / len;` -> `float speed2 = m->m0C; float step = speed2 * dt / len;`)
+chain_re = re.compile(r'(?<![\w.>])((?:\w+(?:\[\w+\])?(?:->|\.))*m[0-9A-Z]\w*(?:\[\d+\])?)(?![\w(\[])')
+for di, dl in enumerate(body):
+    md = decl_re.match(dl)
+    if not md:
+        continue
+    ind, typ, var, init = md.groups()
+    if typ.strip() not in ('float', 'int', 'double') or not re.search(r'[-+*/]', init):
+        continue
+    for mc in chain_re.finditer(init):
+        ch = mc.group(1)
+        if init.strip() == ch:
+            continue
+        nb = list(body)
+        nb[di] = '%s%s %s_m = %s;\n%s%s %s = %s;' % (ind, typ.strip(), var, ch, ind, typ, var,
+                                                     init[:mc.start()] + var + '_m' + init[mc.end():])
+        variants.append(('\n'.join(body), '\n'.join(nb)))
+
+# parameter copied to a local at the top (the copy is a newer virtual register than the parameter)
+hdr = body[0]
+mh = re.search(r'\((.*)\)\s*(const)?\s*\{\s*$', hdr)
+if mh and mh.group(1).strip() and mh.group(1).strip() != 'void':
+    for prm in mh.group(1).split(','):
+        prm = prm.strip()
+        mp = re.match(r'^(.*?[\s\*&])(\w+)$', prm)
+        if not mp or '&' in mp.group(1):
+            continue
+        ptype, pname = mp.group(1).strip(), mp.group(2)
+        rest = '\n'.join(body[1:])
+        if not re.search(r'(?<![\w.>])%s(?!\w)' % pname, rest):
+            continue
+        new_rest = re.sub(r'(?<![\w.>])%s(?!\w)' % pname, pname + '_l', rest)
+        variants.append(('\n'.join(body), hdr + '\n    %s %s_l = %s;\n' % (ptype, pname, pname) + new_rest))
 
 seen = set(); outv = []
 for old, new in variants:
