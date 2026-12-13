@@ -48,6 +48,7 @@ de `symex.py` en `/home/claude/scratch/symex-cache`).
 | `onlystores.py [--side ours]` | 2 | stores que solo hace un lado (un miembro que la decomp no toca) |
 | `ctorinit.py` | 5 | palabras de `this` que el constructor original escribe y el nuestro no (miembros sin iniciar) |
 | `strextra.py` | 2 | cadenas de nuestros pools que el original no tiene (un nombre de nodo, panel o sonido escrito de otra forma) |
+| `casemap.py` | 2 | switch como cadena de `cmpwi N; beq`: primera llamada del cuerpo de cada valor en los dos lados |
 | `datacmp.py` | 5 | datos y vtables de las unidades sin enlazar, simbolo a simbolo (overrides en otro slot) |
 
 ## Errores reales
@@ -182,6 +183,8 @@ virtuales nuevas: solo enlace), SequenceHolder (copia debil fusionada), TacView/
 
 - strextra (180): cadenas de MSL/boost de las copias debiles que el original no conserva en la unidad (`Memory allocation failure`, `call to empty boost::function`, `basic_string: ...`), y en NetManager las de `PacketPack` ("lw_debug" es un objeto debil emitido alli). Ninguna cadena del juego de mas.
 - onlystores --loads --side ours (31): mismas lecturas por otra via (Model fn_80091684 m50, WindyItem por psq), bucles y copias; nada real.
+
+- casemap (53): epilogos `_restgpr` con otro registro, inlines y polaridad de `beq`/`bne` (ForestSpider vf110 `continue`, GameCamera fn_80390A88 con la misma condicion de TacView mA78, CharaTask fn_8014C540); nada real.
 
 ## Hallazgos
 
