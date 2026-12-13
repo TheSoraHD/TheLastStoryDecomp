@@ -132,6 +132,8 @@ Pendientes y de depuracion:
   (`docs/auditoria-20261212-SpecialEnemyBase-fn_805A4A54.patch`), Em206EggMonster 91,02 -> 90,52 (rama d,
   `docs/auditoria-20261212-Em206EggMonster-fn_802C5F5C.patch`, `line[2]` con `eye`/`ray` como referencias; la esfera
   ya va como `Sphere_unk`). No aplicado.
+  regperm sobre las tres versiones con `line[2]` (rama e, ~10 min): las mejoras salen de otras partes de la funcion
+  (p. ej. el `mode` del case 2 de ActionCheck como `s16`) y valdrian igual sin el parche; no cambia la decision.
 - **D4** TacView::vf10 (0x805A781C), modo apuntar: **aplicada en la rama c**. La palabra de `this+0x54`
   (`m54.mType`) no es el tipo en este camino: `fn_805A96D4` guarda ahi el personaje al que se da la orden
   (`m54.mType = (int)chara`, y luego lo lee como `user`); `m54.mChara` es el objetivo de la habilidad. La decomp
@@ -291,6 +293,12 @@ virtuales nuevas: solo enlace), SequenceHolder (copia debil fusionada), TacView/
 - fnaddr.py (nuevo, direcciones de funciones que no son llamadas): 6 funciones; main fn_8047A4C8 y Event/Manager
   (3) son invocadores de `boost::function` inlineados en un solo lado; MpRewardTable fn_80506D94 es el destructor del
   tipo repetido `PPTableItem_unk`/`MpTextEntry_unk` (deuda de la regla 10). Ninguno real.
+
+- Vuelta final 2 (main 80140e3d): storecmp 19 -> 17, fieldset 6 -> 2, preds/widths iguales (solo desaparecen
+  los arreglados). callset sin umbral (42 lineas; la primera vuelta se miro desde el 83 %): las de menos del 83 %
+  son inline frente a llamada (MapTask fn_804A0F80 llama a los `Lerp_unk`/`operator=` que el original inlinea,
+  ZanGurgFinal fn_8026D0F8, Em316LaserSphere fn_80318648; Em316 vf10 `ColorF_unk(GXColor)` = fn_8000DD14),
+  y MSL/iostream, WUD, Event/Manager (recursion inlineada una vez).
 
 ## Para el port
 
