@@ -192,6 +192,27 @@ for di, dl in enumerate(body):
         nb[di] = '%s%s %s = %s;\n%s%s %s= %s;' % (ind, typ.strip(), var, b, ind, var, op, a)
         variants.append(('\n'.join(body), '\n'.join(nb)))
 
+# binary operation through an inline with parameters (BattleTask fn_800F8574: the clamp of m12CC in
+# `AddRate_unk(rate, add)` gives the operand order and the destination register of the original fadds)
+asg_re = re.compile(r'^(\s*)((?:(?:const\s+)?(?:float|int|unsigned int|double)\s+)?[\w.\->\[\]]+) = (.+);\s*$')
+for di, dl in enumerate(body[1:], 1):
+    ma = asg_re.match(dl)
+    if not ma:
+        continue
+    ind, lhs, init = ma.groups()
+    mb = bin_re.match(init.strip())
+    if not mb:
+        continue
+    a, op, b = mb.group(1).strip(), mb.group(2), mb.group(3).strip()
+    if a.count('(') != a.count(')') or b.count('(') != b.count(')') or ',' in a + b:
+        continue
+    typ = 'float' if re.search(r'\d\.\d*f|float', dl + a + b) else 'int'
+    helper = 'static inline %s BinOp_unk(%s a, %s b) {\n    return a %s b;\n}\n\n' % (typ, typ, typ, op)
+    nb = list(body)
+    nb[0] = helper + body[0]
+    nb[di] = '%s%s = BinOp_unk(%s, %s);' % (ind, lhs, a, b)
+    variants.append(('\n'.join(body), '\n'.join(nb)))
+
 # parameter copied to a local at the top (the copy is a newer virtual register than the parameter)
 hdr = body[0]
 mh = re.search(r'\((.*)\)\s*(const)?\s*\{\s*$', hdr)
