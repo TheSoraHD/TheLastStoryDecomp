@@ -94,6 +94,12 @@ Pendientes y de depuracion:
 - **D2** sCommands_unk de Em302Kraken y Em302KrakenMp: el terminador del original es `{"\0\xff", 0}` (un `{ {0, -1} }`
   que ata los dos valores al nombre), no `{"", -1}`: la busqueda del original no se para ahi (todas las busquedas
   encuentran su nombre antes). Igualarlo haria que el PC se saliera de la tabla con un nombre desconocido: no aplicado.
+- **D3** fn_80051B70 (segmento contra esfera) en Event::ActionCheck vf08, SpecialEnemyBase fn_805A4A54 y
+  Em206EggMonster fn_802C5F5C: la decomp pasa `&eye` y cuenta con que el segundo punto (`dir`/`ray`) va justo detras
+  en la pila (asi lo deja MWCC), y en ActionCheck `&sphere.mCenter` con el radio detras. Funciona en la Wii y en el
+  port ya va con `#if TARGET_PC` (`PortSegmentHitsSphere_unk`). Con un `atn::Vector3 line[2]` de verdad baja:
+  ActionCheck 94,05 -> 94,03 (`docs/auditoria-20261212-ActionCheck-vf08.patch`), SpecialEnemyBase 88,43 -> 87,03
+  (`docs/auditoria-20261212-SpecialEnemyBase-fn_805A4A54.patch`). No aplicado.
 - Real de depuracion, no aplicado: `MP::Manager2::vf14` (0x804F7F54), `sprintf(text, "Local:%d Ctrl:%c%c0", ...)` con
   un argumento menos que el original (pasa ademas la palabra entera de 0xB0 de `PPCharaEntry_unk`). Solo en el
   dibujo de depuracion de red; necesitaria una union en `include/MP/Manager2.h`.

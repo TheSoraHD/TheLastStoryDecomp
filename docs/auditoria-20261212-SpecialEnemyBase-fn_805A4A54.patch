@@ -1,0 +1,36 @@
+diff --git a/src/game/SpecialEnemyBase.cpp b/src/game/SpecialEnemyBase.cpp
+index 2371b740..8a5ffda6 100644
+--- a/src/game/SpecialEnemyBase.cpp
++++ b/src/game/SpecialEnemyBase.cpp
+@@ -86,7 +86,7 @@ namespace atn {
+ struct Camera;
+ }
+ typedef atn::Camera Camera_unk;
+-extern "C" int fn_80051B70(const atn::Vector3* from, const atn::Vector3* to); // inferred: visibility test
++extern "C" int fn_80051B70(const atn::Vector3* line, const atn::Sphere* sphere); // inferred: segment line[0]-line[1] hits the sphere
+ extern "C" int fn_803ABE54(const atn::Vector3* from, const atn::Vector3* to, float radius);
+ extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume);
+ 
+@@ -328,8 +328,11 @@ int SpecialEnemyBase::fn_805A4A54(const SpecialAim_unk* aim) {
+     GameTask* field = lbl_8087F430;
+     int mode = field->mCamera.m7FC;
+     if (mode == 3 || mode == 1 || mode == 4) {
+-        atn::Vector3 eye = field->mCamera.mCamera.mPos;
+-        atn::Vector3 ray = field->mCamera.mCamera.mTarget;
++        atn::Vector3 line[2]; // inferred: the segment of the camera ray (fn_80051B70 reads both points)
++        atn::Vector3& eye = line[0];
++        atn::Vector3& ray = line[1];
++        eye = field->mCamera.mCamera.mPos;
++        ray = field->mCamera.mCamera.mTarget;
+         ray -= eye;
+         PSVECNormalize(&ray, &ray);
+         ray *= 800.0f;
+@@ -361,7 +364,7 @@ int SpecialEnemyBase::fn_805A4A54(const SpecialAim_unk* aim) {
+         size.x = 0.5f * atn::Abs_unk(a.x - b.x);
+         size.x += 12.0f;
+         size.y += 12.0f;
+-        if (fn_80051B70(&eye, &target.mCenter) != 0 && fn_803ABE54(&eye, &target.mCenter, target.mRadius) != 0) {
++        if (fn_80051B70(line, &target) != 0 && fn_803ABE54(&eye, &target.mCenter, target.mRadius) != 0) {
+             lbl_8087F490->fn_803E6ADC(sphere.mCenter + lo, sphere.mCenter + hi);
+             fn_800C31F4(sSound, 0, -1, 1.0f);
+             return 1;
