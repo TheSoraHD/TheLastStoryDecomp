@@ -288,6 +288,10 @@ virtuales nuevas: solo enlace), SequenceHolder (copia debil fusionada), TacView/
   Sequence/TextAnimation `px`, BattleCharaTask `link`) solo se leen en el camino que los escribe; los de `snd`
   son NW4R.
 
+- fnaddr.py (nuevo, direcciones de funciones que no son llamadas): 6 funciones; main fn_8047A4C8 y Event/Manager
+  (3) son invocadores de `boost::function` inlineados en un solo lado; MpRewardTable fn_80506D94 es el destructor del
+  tipo repetido `PPTableItem_unk`/`MpTextEntry_unk` (deuda de la regla 10). Ninguno real.
+
 ## Para el port
 
 Probar en el PC:
