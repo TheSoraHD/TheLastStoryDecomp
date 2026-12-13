@@ -2421,9 +2421,9 @@ static inline void QMultVec_unk(const Mtx m, const atn::Vector3& src, atn::Vecto
     PSMTXMultVec(m, &dst, &dst);
 }
 
-// NONMATCHING: 99.80% - registers of the loop pointers; the form of CharaTask::vfD8 (matrix outside the loop, the
-// rotation and the copy through inlines) with the distance and the height declared where they are first used
-// (91.0 -> 99.7)
+// inferred: the form of CharaTask::vfD8 (matrix outside the loop, the rotation and the copy through inlines)
+// with the distance and the height declared where they are first used; the reach of the ray (height + dist)
+// declared before the height and computed out of the loop (registers of the original)
 atn::Vector3 EnemyQuarkSecond::vfD8(CharaTask* target) {
     atn::Vector3 from = mPos;
     atn::Vector3 dir = mPos - target->mPos;
@@ -2436,7 +2436,9 @@ atn::Vector3 EnemyQuarkSecond::vfD8(CharaTask* target) {
     }
     float dist = 25.0f;
     atn::Vector3 result = from - dir * dist;
+    float reach;
     float height = 5.0f;
+    reach = height + dist;
     atn::ColliResult_unk hit;
     Mtx m;
     for (unsigned int i = 0; i < 8; i++) {
@@ -2446,7 +2448,7 @@ atn::Vector3 EnemyQuarkSecond::vfD8(CharaTask* target) {
         atn::Vector3 to;
         atn::VecAssign_unk(to, from);
         to.y += height;
-        atn::Vector3 at = to - d * (height + dist);
+        atn::Vector3 at = to - d * reach;
         if (lbl_8087EE98->fn_8004ED34(&hit, &to, &at, 0x80000000, 0, 0) == 0) {
             result = from - d * dist;
             break;
