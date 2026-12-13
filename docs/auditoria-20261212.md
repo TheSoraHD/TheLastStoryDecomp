@@ -1,22 +1,30 @@
 # auditoria-20261212
 
-Inicio: 2026-12-12 21:08 UTC (sesion de 12 h, secuencial, sin agentes). Rama `auditoria-20261212` desde main 0a5252a.
+Inicio: 2026-12-12 21:08 UTC (sesion de 12 h, secuencial, sin agentes). Rama `auditoria-20261212` desde main 0a5252a
+(mergeada en main cdd6391a) y `auditoria-20261212b` desde cdd6391a.
 
 Objetivo: errores de logica de la decomp que objdiff no ve (codigo que casa, o casi, con el original pero no hace lo
 mismo). Lo que cuenta son los errores reales encontrados y corregidos, no el porcentaje.
 
 ## Resultado
 
-- 28 arreglos de logica (tabla de abajo), 24 con efecto en el juego; ningun arreglo baja objdiff y las funciones
-  al 100 % siguen al 100 %. Funciones 16620 / 18114 (sin cambios), codigo 69,12 %, datos 77,28 %, 773 unidades,
-  fuzzy 98,590 -> 98,592; lost 0, sin bajadas, labelcheck/rep100 iguales, 382 avisos (build limpio, `main.dol: OK`).
-- Los que mas se ven: Mulue gigante (casos 7/8 de su tabla de salto), Demonio rojo derribado (case 22), Quark
+- 38 arreglos de logica (tabla de abajo; 28 en la rama a y 10 en la b), 33 con efecto en el juego; ningun arreglo
+  baja objdiff y las funciones al 100 % siguen al 100 %. Funciones 16620 / 18114 (sin cambios), codigo 69,12 %,
+  datos 77,28 %, 773 unidades, fuzzy 98,590 -> 98,593; lost 0, sin bajadas, labelcheck/rep100 iguales, 382 avisos
+  (build limpio, `main.dol: OK`).
+- Los que mas se ven (rama b): escudo de Zangurak final (signo del angulo y velocidad de giro), salto de Quark
+  (altura del centro), persecuciones (banderas del lider), abanicos del huevo de Last Cocoon (D1), ajustes de nodos
+  de los eventos, sonidos y opciones del campamento.
+- Los que mas se ven (rama a): Mulue gigante (casos 7/8 de su tabla de salto), Demonio rojo derribado (case 22), Quark
   (estados 2 y 14), mapa del campamento (capitulo 401000, escala del tablero), IA de los arqueros (fn_8001BA88),
   tablas del multijugador, color del rayo de luz al cargar un mapa, ranura vacia de guardar/cargar.
 - Clases de error que objdiff no ve: valores de constantes y cadenas detras de una etiqueta, entradas de las
   tablas de salto, datos de las unidades sin enlazar (tablas `const`, pools de cadenas anchas, vtables), overrides
   con otra firma o como `fn_`, argumentos que el original deja en registros (llamadas de cola), stores que faltan.
-- Decisiones pendientes: D1 y D2 (abajo; `claude/decisiones-pendientes-auditoria-20261212.md` en el proyecto).
+- Decisiones pendientes: D2, D3 y D4 (abajo; D1 aplicada en la rama b; `claude/decisiones-pendientes-auditoria-20261212.md`
+  en el proyecto).
+- Solo del PC (arreglados en el port con `#if TARGET_PC`): cadena temporal ya liberada de D2AMpMenuFriendRoom,
+  `va_arg(wchar_t)` de NumberFormat, bits de las banderas de CharaTask en el paquete de PacketPack.
 
 ## Escaneres (`tools/decomp/audit/`, documentados en `tools/decomp/README.md`)
 
@@ -47,7 +55,19 @@ de `symex.py` en `/home/claude/scratch/symex-cache`).
 | `weakodr.py` | 5 | funciones debiles con el mismo nombre y cuerpos distintos en varias unidades (en PC el enlazador se queda con una) |
 | `onlystores.py [--side ours]` | 2 | stores que solo hace un lado (un miembro que la decomp no toca) |
 | `ctorinit.py` | 5 | palabras de `this` que el constructor original escribe y el nuestro no (miembros sin iniciar) |
+| `strextra.py` | 2 | cadenas de nuestros pools que el original no tiene (un nombre de nodo, panel o sonido escrito de otra forma) |
+| `casemap.py` | 2 | switch como cadena de `cmpwi N; beq`: primera llamada del cuerpo de cada valor en los dos lados |
+| `vtglobal.py` | 5 | vtables del original frente a las nuestras aunque las emita otra unidad |
 | `datacmp.py` | 5 | datos y vtables de las unidades sin enlazar, simbolo a simbolo (overrides en otro slot) |
+| `brdiff.py` | 5 | `b`/`blr` que solo tiene un lado en las funciones por debajo del 100 % (`break`/`return` que falta o sobra) |
+| clang `-W...` (compile_commands del port) | 5 | avisos de clang en las fuentes del juego: fallthrough, uninitialized, array-bounds, tautological, self-assign |
+| `vcalls.py` | 5 | slots de vtable de las llamadas virtuales de un solo lado (0 en el juego) |
+| `masks.py` | 5 | mascaras y desplazamientos de un solo lado (bits de banderas) |
+| `globals.py` | 5 | globales con nombre que solo usa un lado (0 reales) |
+| `i2f.py` | 5 | conversiones entero -> float con signo por funcion (una de menos o de mas) |
+| `opcount.py` | 5 | cuentas de operaciones aritmeticas por funcion entre 90 y 100 % |
+| `inlinecopies.py` | 5 | ayudantes inline copiados con cuerpos distintos (0 reales) |
+| `randorder.py` | 5 | orden y uso de los `rand()` (0 reales) |
 
 ## Errores reales
 
@@ -81,20 +101,57 @@ de `symex.py` en `/home/claude/scratch/symex-cache`).
 | storecmp --values (store) | fn_80068DB0 / fn_80069060 (0x80068DB0, 0x80069060) | extremos del bloque CMPR escritos con el byte alto primero | codificador CMPR por CPU (TextureComposite fn_800D6E48, texturas compuestas de los trajes en la Wii): los dos colores de cada bloque con los bytes cambiados; en PC la composicion no pasa por la CPU | byte bajo primero, como el original | 95,37 -> 95,55, 84,07 -> 84,29 | aplicado |
 | onlystores (store) | MapTask::fn_8049ED90 (0x8049ED90) | no borraba el color actual del rayo de luz de los post-efectos (`PostFxManager::mGodRay.mColor`, +0x2EC) | al cargar un mapa, el rayo de luz seguia con el color del mapa anterior hasta que la escena lo volvia a fijar | cuatro stores a 0 | 95,51 -> 96,57 | aplicado |
 | onlystores (store) | NewCampPartsMapSelect ctor (0x8051B984) | `m18FC` (escala del tablero del mapa) sin iniciar | mapa del campamento: en PC la escala del tablero salia con lo que hubiera en memoria hasta el primer cambio | `m18FC = 0.0f` | 92,58 -> 93,01 | aplicado |
+| onlystores --loads (carga) | EnemyQuarkStand::fn_80351480 (0x80351480) | punto de aterrizaje del salto a la altura del objetivo (`mPos + dir * dist`) | Quark (segunda fase, estado 19): con el objetivo mas alto o mas bajo que el centro de la arena, el salto apuntaba a su altura; el original usa la del centro (m160C.y) | `pos = Vector3(t.x + d.x, m160C.y, t.z + d.z)` | 91,20 -> 94,20 | aplicado (rama b) |
+| clang -Wimplicit-fallthrough | NewCampPartsOption::vf14 (0x805233F8) | sin `break` tras `case 0` de los sonidos de menu: tambien sonaba el 5 | menu de opciones del campamento: al mostrarse en la pagina 0 sonaba un tercer efecto (el 5) ademas del 4 y el 3 | `break;` | 92,49 -> 92,58 | aplicado (rama b) |
+| brdiff (`b` solo en el original) | NewCampOptionItem_unk::fn_80526358 (0x80526358) | las opciones de barra (tipos 10/11) seguian despues de fijar "point" | opciones de barra del campamento: se escribian tambien los textos conf_before/after, flechas y "show" (con `mChoices == 0` no pasa nada) | `return;` tras "point" | 97,75 -> 98,26 | aplicado (rama b) |
+| masks (bitfield) | ChaseManager::vf10 (0x801829B4) | leia `mFlag25` y `mFlag28` del lider (bits 6 y 3 contados desde el otro extremo) | persecuciones: la flecha de la meta se ocultaba con la bandera 25 en vez de la 6, y subia 5 con la 28 en vez de con la 3 (en el suelo) | `mFlag6`, `mFlag3` | 97,81 -> 97,82 | aplicado (rama b) |
+| masks (bitfield) | MP::D2AMpMenuMessageList::fn_804C4530 (0x804C4530) | `mFlags.mB11` en vez de `mB12` (red desactivada) | lista de mensajes del multijugador: el numero de conectados se tomaba como 1 con la bandera 11 en vez de con la red desactivada | `mB12` | 95,29 -> 95,30 | aplicado (rama b) |
+| i2f (conversion) | Event::ActionActorNode::vf08 (0x80556C04) | desvanecimiento final desde `end - fadeOut` (el original compara con `(end - start) - fadeOut`, la duracion) | eventos: los ajustes de nodos de los actores (posicion/rotacion de huesos en las escenas) empezaban a desvanecerse en otro momento | `length = end - start`, `length - fadeOut` | 96,90 -> 97,17 | aplicado (rama b) |
+| consts (D1) | LastCocoonEgg::fn_804562E4 (0x804562E4) | segmento de 30 en los abanicos de balas aleatorias (el original usa 50) | huevo de Last Cocoon: el origen de las balas de los abanicos | `EggShootFan_unk` con 50.0f | 89,53 -> 89,54 (tras re-emparejar) | aplicado (rama b) |
+| args (swap, depuracion) | AIManager::vf14 (0x80014A5C) | linea "Now/Old/Sub" del dibujo de depuracion con m560 y m564 cambiados | solo depuracion: el estado anterior y el subestado salian cambiados | `m55C, m564, m560` | 98,95495 -> 98,95547 | aplicado (rama b) |
+| args/consts (signo) | Em201ZanGurgFinal::fn_8026DB8C (0x8026DB8C), escudo lanzado | `PSMTXRotRad(r, 'x', -2.984513f + m1664)` (el original suma +2.984513, el angulo que resta al lanzarlo) | Zangurak final: el escudo que cae giraba con 342 grados de desfase respecto a su orientacion al lanzarlo | `2.984513f + m1664` | 75,0977 -> 75,1009 | aplicado (rama b) |
+| consts (valor y rama) | Em201ZanGurgFinal::fn_8026DB8C (0x8026DB8C), escudo que cae | `spin = m1668 > 0.95f ? 0.12566371f : 1.8849558f` | Zangurak final: el giro del escudo en el aire (el original gira 1,2566 rad por frame y 1,885 al final) | `m1668 > 0.95f ? 1.8849558f : 1.2566371f` | 75,1009 -> 75,1074 | aplicado (rama b) |
 
 Pendientes y de depuracion:
 
 - **D1** LastCocoonEgg::fn_804562E4 (0x804562E4): los seis abanicos de balas aleatorias usan un segmento de 50 (el
-  original carga 50.0f; nuestro EggShoot_unk usa 30). Con una segunda inline (`EggShootFan_unk`) baja 89,532 -> 89,511;
-  parche `docs/auditoria-20261212-LastCocoonEgg-fn_804562E4.patch`. En el port, con `#if TARGET_PC` provisional.
+  original carga 50.0f; nuestro EggShoot_unk usa 30). La bajada de 89,532 a 89,511 que se midio primero era de la
+  numeracion `@N` sin re-emparejar: con `precommit.sh --pd` (re-emparejado de etiquetas) sube a 89,54 y no baja nada.
+  **Aplicado en la rama b** (segunda inline `EggShootFan_unk`); el `#if TARGET_PC` provisional del port sobra.
 - **D2** sCommands_unk de Em302Kraken y Em302KrakenMp: el terminador del original es `{"\0\xff", 0}` (un `{ {0, -1} }`
   que ata los dos valores al nombre), no `{"", -1}`: la busqueda del original no se para ahi (todas las busquedas
   encuentran su nombre antes). Igualarlo haria que el PC se saliera de la tabla con un nombre desconocido: no aplicado.
+- **D3** fn_80051B70 (segmento contra esfera) en Event::ActionCheck vf08, SpecialEnemyBase fn_805A4A54 y
+  Em206EggMonster fn_802C5F5C: la decomp pasa `&eye` y cuenta con que el segundo punto (`dir`/`ray`) va justo detras
+  en la pila (asi lo deja MWCC), y en ActionCheck `&sphere.mCenter` con el radio detras. Funciona en la Wii y en el
+  port ya va con `#if TARGET_PC` (`PortSegmentHitsSphere_unk`). Con un `atn::Vector3 line[2]` de verdad baja:
+  ActionCheck 94,05 -> 94,03 (`docs/auditoria-20261212-ActionCheck-vf08.patch`), SpecialEnemyBase 88,43 -> 87,03
+  (`docs/auditoria-20261212-SpecialEnemyBase-fn_805A4A54.patch`). No aplicado.
+- **D4** TacView::vf10 (0x805A781C), modo apuntar (`mA78 == 1`): el original pasa a `AIManager::fn_800183E0` como
+  usuario la palabra de `this+0x54` (`m54.mType` en nuestra `TacViewChara_unk`; `mChara` esta en +0x58, como
+  confirman fn_805AE138 y la copia de `m54` en vf10); la decomp pasa `m54.mChara`. Con `(CharaTask*)m54.mType`
+  objdiff queda igual (97,63). No aplicado: con tipo 1 `AIManager::vf14` desreferenciaria `p->m04` (en PC, fallo);
+  falta entender que guarda +0x54 en ese modo.
 - Real de depuracion, no aplicado: `MP::Manager2::vf14` (0x804F7F54), `sprintf(text, "Local:%d Ctrl:%c%c0", ...)` con
   un argumento menos que el original (pasa ademas la palabra entera de 0xB0 de `PPCharaEntry_unk`). Solo en el
   dibujo de depuracion de red; necesitaria una union en `include/MP/Manager2.h`.
 
 ## Falsos positivos (una linea cada uno)
+
+- clang (1857 avisos en 565 unidades): sometimes-uninitialized AiTarget `found` y Em203GreaterDaemon fn_8028AFD8 (el original igual), array-bounds PaletteTable `[32]` y GameTask `mKeyState[-2]` (anotados), bitfield 9 en 3 bits de MaterialParser fn_8007FAF0 (el original carga 9), comparacion de arrays con 0 (Em203Red m14D4, Ghoul m150C: el original compara la direccion), self-assign (FlyObj, ColliTest: originales), `mD4 = x != -1` de D2AMpMenu (el original guarda el bool), `&&` dentro de `||` de AiTarget vf14 (el original igual), atoi descartados de las tablas (originales), fallthrough de NewTitleTask vf10, ActionEffectPlay vf0C y GameUI fn_803D2A6C (el original cae igual).
+- clang, solo del PC: D2AMpMenuFriendRoom fn_804BA970 compara con `wcscmp` el `.data()` de un `basic_string<wchar_t>` temporal ya liberado (el original llama a `__dl` antes; en la Wii la memoria sigue igual); NumberFormat `va_arg(args, wchar_t)`. Arreglados en el port con `#if TARGET_PC`.
+- clang -Wunused-variable/-Wunused-but-set-variable (79): lecturas muertas del original (DamageCalc `cut` de 0x45, ActionEffectPlay `pos`/`range`: el original hace la llamada y no usa el valor), casi todas ya anotadas con `// inferred: unused`.
+- masks (24 funciones): formas de bool (`srwi 5` de cntlzw frente a `srwi 31`), intercambios de bytes en otro orden, el `*2` recalculado en u16 (PostFxBloom/Gamma), filas de 32 floats en bytes o en elementos (LayerOcclusionCPU), `u8` frente a `int` de un `lbz` (D2AMpMenuResult), registros cruzados del hash de Model fn_8008AD4C (mismos bytes).
+- globals (248 funciones, casi todas HBM/SDK): nombres (`lbl_` del original frente a nombres nuestros sin entrada en symbols.txt); MpRewardTable_unk fn_80506D94 pasa a `__construct_new_array` el destructor `__dt__15PPTableItem_unk` (0x804D1478) y el nuestro `__dt__15MpTextEntry_unk`, con el mismo cuerpo: `PPTableItem_unk` de `MP/Manager2.h` y `MpTextEntry_unk` son el mismo tipo (deuda de la regla 10, sin efecto).
+- i2f (4 funciones): AiTarget fn_80017128/fn_8001794C (bucles desenrollados de otra forma, mismas conversiones), Manager2 vf10 (depuracion); real ActionActorNode vf08.
+- opcount (125 funciones entre 90 y 100 %): bools materializados (`subfic/subi/or/srwi` frente a `cmplwi`), subexpresiones comunes recalculadas o no (GameScene, WaitObject), `operator-` unario llamado frente a tres `fneg` (Bullet vf10), los tres canales de LastCocoonImago fn_8045CB24 (anotado), `max(x, 0)` en dos formas (CosEdit), desenrollados.
+- inlinecopies (52 grupos): formas de escribir lo mismo, o ayudantes distintos con el mismo nombre (`MulMtx_unk` de TutorialTask con los factores al reves, `__Lerp_unk` de LH_ColliObject de b a a, `InRange_unk` abierto o cerrado): las funciones que los usan estan al 100 %.
+- args (segunda pasada de las 798 lineas): `vf28`/`vf40` sin argumentos con registros sobrantes (NewCampTask fn_8052CA6C, Em208Queen fn_802CA8C0), huecos de pila iguales (Inventory fn_80445130), llamadas de boost::function (Event/Manager fn_80482ED8), `GetModel_unk` inlineado frente a la direccion del array (Em316LaserSphere vf10); real de depuracion AIManager vf14; D4 TacView vf10.
+- consts en funciones por debajo del 80 %: los conjuntos de constantes de Em201ZanGurgFinal fn_8026DB8C traian dos errores reales entre el ruido de las inline (signo de 2,984513 y 1,2566 frente a 0,12566); filtro nuevo de valores con signo opuesto o relacionados por un factor sencillo (x2, /10, grados/radianes) sobre la salida de consts: sin mas casos.
+- Repaso de las 91 funciones del juego entre 99 y 100 % (filas de objdiff que no son solo registros): orden de cargas, bools en otra forma, constantes en registros, ceros en `r20` frente a `li 0` (DrawHelper), el `b` incondicional a `li 0` de un ternario con constante (EnemyQuarkSecond fn_803412AC: `SetLook_unk(..., false)`, mismo valor), etiquetas `lbl_` sin re-emparejar (CharaStatus fn_8012B988). Sin reales.
+- onlystores --loads (segunda pasada de las 143 lineas por encima del 90 %): alias del mismo objeto (ControlThrustForCrab ctor: `chara` y `mChara`), base de un array recargada en cada vuelta (CrowdManager vf14), lecturas de la conversion muerta ya aprobada (DropItem vf14); real ya aplicado EnemyQuarkStand fn_80351480.
+- vcalls: sin diferencias en el juego (solo MSL por inlining).
+- brdiff (89 funciones con algun `b` de un solo lado): formas de bool (`li 1; b; li 0`), condiciones invertidas, entradas de bucle, `case` vacios con dos `b`, ternarios en otro orden; reales solo NewCampOptionItem_unk fn_80526358.
 
 Tipo 1 (variadicas):
 - D2AMpMenuLobby fn_804C2D5C: r5 es la base del jugador que queda de calcular el destino.
@@ -176,7 +233,20 @@ virtuales nuevas: solo enlace), SequenceHolder (copia debil fusionada), TacView/
 - symex desensamblaba sin `-M broadway`: binutils lee parte de los `psq_st`/`psq_l` como instrucciones VSX (`xsaddsp`, `lq`), asi que las copias de `Vector3` por pares se perdian (de ahi muchas `lq[...]` en las listas anteriores). Corregido a las 00:00 y repetidos args, storecmp --values, onlystores, fieldset, widths, preds y consts (ficheros `v2-*`): desaparecen falsos positivos (las `Lq` de fieldset, copias psq) y solo salen 3 entradas nuevas en args (LayerShadow vf10 por las inlines y un argumento de mas a una virtual sin parametros en Em203GreaterDaemon fn_802921F8) y 2 en onlystores (MothersSpider `mColli.m48 = mPos`), todas sin efecto.
 - ctorinit (0 tras la correccion; antes Event::Manager por la decodificacion): ningun constructor por debajo del 100 % deja sin escribir un miembro que el original inicia.
 
+- onlystores --loads (143, rama b): lecturas que solo hace el original: muertas (Em309Ghoul m15C8, DropItem GameTask+0x9C), de depuracion (CrowdManager vf14, MapPartsArea vf1C), por otra via (LaserSphere vf10 con `IsState_unk`, ControlThrustForCrab con `mChara`), inlines (LayerShadow, ZanGurgFinal); real: EnemyQuarkStand fn_80351480.
+
+- strextra (180): cadenas de MSL/boost de las copias debiles que el original no conserva en la unidad (`Memory allocation failure`, `call to empty boost::function`, `basic_string: ...`), y en NetManager las de `PacketPack` ("lw_debug" es un objeto debil emitido alli). Ninguna cadena del juego de mas.
+- onlystores --loads --side ours (31): mismas lecturas por otra via (Model fn_80091684 m50, WindyItem por psq), bucles y copias; nada real.
+
+- casemap (53): epilogos `_restgpr` con otro registro, inlines y polaridad de `beq`/`bne` (ForestSpider vf110 `continue`, GameCamera fn_80390A88 con la misma condicion de TacView mA78, CharaTask fn_8014C540); nada real.
+
+- vtglobal (1): solo la etiqueta RTTI de HBM FrameController; ninguna vtable emitida en otra unidad con otro slot.
+- storecmp --values al 100 % (256 lineas): tablas con nombre en el original y anonimas aqui (GameOverTask `sMsgTitle`...: mismos valores), boost::function y estaticos locales.
+- callset (15): inlines (Task fn_800D32B8 llama a fn_800D37B8 en el original: mismo efecto; llamarla sube esa funcion y baja fn_800D2D7C, que la inlinea), copias debiles con otro nombre.
+
 ## Hallazgos
+
+- Una decision "baja un 0,02" puede ser solo la numeracion `@N`: medir siempre con `precommit.sh --pd` (re-emparejado) antes de dejarla pendiente (D1 subia; D3 baja de verdad tras re-emparejar).
 
 - objdiff no ve el valor de las constantes en coma flotante (compara etiquetas): blend 0.0f por 1.0f, umbrales y
   escalas. `consts.py` las lee del objeto por indice de simbolo (hay `@N` repetidos en un mismo `.o`).

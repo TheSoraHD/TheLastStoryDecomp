@@ -1,0 +1,31 @@
+diff --git a/src/Event/ActionEffectPlay.cpp b/src/Event/ActionEffectPlay.cpp
+index 3a73b4fc..5c255fcc 100644
+--- a/src/Event/ActionEffectPlay.cpp
++++ b/src/Event/ActionEffectPlay.cpp
+@@ -108,7 +108,7 @@ extern "C" GameConfig_unk* lbl_8087F0A8;
+ // inferred: starts the movie of the event (name, fade frames, the BGM is stopped...)
+ extern "C" int fn_803CE160(int a, int b, int c);
+ 
+-extern "C" int fn_80051B70(const atn::Vector3* from, const atn::Vector3* to); // inferred: visibility test
++extern "C" int fn_80051B70(const atn::Vector3* line, const atn::Sphere* sphere); // inferred: segment line[0]-line[1] hits the sphere
+ extern "C" int fn_800A5584(void* pad, int port, int button); // inferred: button pressed
+ extern "C" int fn_800A55D4(void* pad, int port, int button); // inferred: button held
+ extern "C" float fn_800A56A8(void* pad, int port, int axis, int arg); // inferred: stick axis
+@@ -442,12 +442,14 @@ int ActionCheck::vf08(Action* arg) {
+         lbl_8087F540->fn_80481800(1);
+         lbl_8087F540->m1E94 = sphere;
+         atn::RenderManager::instance_->m54964 = 1;
+-        atn::Vector3 eye;
++        // inferred: the segment from the eye 800 units along the view, tested against the sphere
++        atn::Vector3 line[2];
++        atn::Vector3& eye = line[0];
+         eye.Assign_unk(lbl_8087F540->mCameras[lbl_8087F540->m1A38].mPos);
+         atn::Vector3 dir = lbl_8087F540->mCameras[lbl_8087F540->m1A38].mTarget - eye;
+         PSVECNormalize(&dir, &dir);
+-        dir = dir * 800.0f + eye; // inferred: unused (only the stores are left)
+-        if (fn_80051B70(&eye, &sphere.mCenter) == 0 && lbl_8087F540->m2448 == 0) {
++        line[1] = dir * 800.0f + eye;
++        if (fn_80051B70(line, &sphere) == 0 && lbl_8087F540->m2448 == 0) {
+             break;
+         }
+         lbl_8087F540->m1EA8 = 1;

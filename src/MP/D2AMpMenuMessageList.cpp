@@ -249,9 +249,9 @@ void D2AMpMenuMessageList::fn_804C4530() {
     if (data != 0) {
         int count;
         if (data->mC215 == 0) {
-            count = data->mFlags.mB11 ? 1 : DWC_GetNumConnectionHost();
+            count = data->mFlags.mB12 ? 1 : DWC_GetNumConnectionHost();
         } else {
-            count = data->mFlags.mB11 ? 1 : fn_806A8E70();
+            count = data->mFlags.mB12 ? 1 : fn_806A8E70();
         }
         if (count > 1 && lbl_8087F610->mStateVar.mValue != 30 && lbl_8087F610->m508 < 90) {
             fn_804C35F0(3);

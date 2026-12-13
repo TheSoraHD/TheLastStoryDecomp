@@ -455,7 +455,7 @@ void AIManager::vf14() {
             dh->fn_800616C0(v0, y, z - 1.0f, size, size, buf, 0xD0FFFFFF, 0.0f, 1, 1, 0);
             y += step;
             dh->fn_800616C0(x0, y, z - 1.0f, size, size, "CtrlMode", 0xD0FFFFAA, 0.0f, 1, 1, 0);
-            sprintf(buf, "Now:%d Old:%d Sub:%d\0", chara->m55C, chara->m560, chara->m564);
+            sprintf(buf, "Now:%d Old:%d Sub:%d\0", chara->m55C, chara->m564, chara->m560);
             dh->fn_800616C0(v0, y, z - 1.0f, size, size, buf, 0xD0FFFFFF, 0.0f, 1, 1, 0);
             y += step;
             dh->fn_800616C0(x0, y, z - 1.0f, size, size, "Action", 0xD0FFFFAA, 0.0f, 1, 1, 0);

@@ -226,7 +226,7 @@ void ChaseManager::vf10() {
         lbl_8087F430->mCamera.m834 = mCaught;
     }
     CharaTask* player = lbl_8087F8A0->mHead;
-    if (mShowGoal != 0 && lbl_8087F430 != 0 && lbl_8087F430->m54E4 == 0 && mGoalId > 0 && !player->mFlag25 &&
+    if (mShowGoal != 0 && lbl_8087F430 != 0 && lbl_8087F430->m54E4 == 0 && mGoalId > 0 && !player->mFlag6 &&
         !IsLedgeHold_unk(player)) {
         atn::Vector3 pos = player->mPos;
         atn::Vector3 dir = mGoal - pos;
@@ -246,7 +246,7 @@ void ChaseManager::vf10() {
             float s = sin(atn::DegToRad_unk(3.0f * m1B4));
             pos.y += 0.5f * s;
             pos.y += 5.0f * -(float)sin(angle.x);
-            if (player->mFlag28) {
+            if (player->mFlag3) {
                 pos.y += 5.0f;
             }
         }

@@ -2467,7 +2467,7 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
         atn::Vector3 d = m1678 - m166C;
         atn::Vector3 pos(m166C.x + d.x * t, m166C.y + d.y * t + (lbl_8087DC30 + h * (lbl_8087DC34 - lbl_8087DC30)),
                          m166C.z + d.z * t);
-        float spin = m1668 > 0.95f ? 0.12566371f : 1.8849558f;
+        float spin = m1668 > 0.95f ? 1.8849558f : 1.2566371f;
         if (m1668 > 0.9f) {
             if (atn::Abs_unk(m1664) > 0.01f) {
                 if (m1664 < 0.0f && m1664 > -spin) {
@@ -2483,7 +2483,7 @@ void Em201ZanGurgFinal::fn_8026DB8C() {
         atn::Matrix3x4 m;
         PSMTXTrans(m.m, pos.x, pos.y, pos.z);
         Mtx r;
-        PSMTXRotRad(r, 'x', -2.984513f + m1664);
+        PSMTXRotRad(r, 'x', 2.984513f + m1664);
         PSMTXConcat(m.m, r, m.m);
         SetShieldMtx_unk(m1624, m);
         break;

@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""onlystores.py [--max P] [--side orig|ours] [--globals]: stores that only one side makes (auditoria-20261212). MIT licence.
+"""onlystores.py [--max P] [--side orig|ours] [--globals] [--loads]: stores that only one side makes (auditoria-20261212). MIT licence.
 
 storecmp.py compares the values stored at an address both sides write; a store the C left out (the original
 clears a member that the decomp never touches) has no pair. For each function below 100 % this prints the
 store addresses (base expression + offset, symex.py; stack and unresolved bases left out) that one side
-writes and the other never writes nor reads (`--globals`: also through globals the other side never uses):  unit func pct side address values
+writes and the other never writes nor reads (`--globals`: also through globals the other side never uses;
+`--loads`: the loads instead of the stores, a test or a value the C left out):  unit func pct side address values
 """
 import os, sys, re
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -16,6 +17,11 @@ NOISY = re.compile(r'phi|clob|\?|stk|ret\(|sp\b|sp\+|lq\[|mulli|add\(|slwi|subf|
 
 def stores(F):
     out = defaultdict(set)
+    if '--loads' in sys.argv:
+        for pre, a, off in F.loads:
+            if not NOISY.search(a):
+                out[a].add(pre)
+        return out
     for m0, a, v, off in F.stores:
         if not NOISY.search(a):
             out[a].add(v)
