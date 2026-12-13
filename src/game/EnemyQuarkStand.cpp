@@ -2065,7 +2065,7 @@ void EnemyQuarkStand::fn_80350F64() {
 
 // inferred: starts attack 12 / 7 (state 19, motion 0x143): warps in front of the target (at "ShortRange" - 10
 // when `near`, else "LongRange" - 10) and plays "ef_bs080a.efp" at the speed of the motion
-// NONMATCHING: 88.77% - order of the products of dir * dist and the stack slots of the aim (as
+// NONMATCHING: 94.20% - order of the products of dir * dist and the stack slots of the aim (as
 // fn_80350070); ~5 forms
 void EnemyQuarkStand::fn_80351480(int near) {
     fn_8034F384();
@@ -2089,8 +2089,10 @@ void EnemyQuarkStand::fn_80351480(int near) {
     } else {
         PSVECNormalize(&dir, &dir);
     }
+    // inferred: the landing point is at the height of the centre (m160C.y), not of the target
+    atn::Vector3 d = dir * dist;
     atn::Vector3 pos;
-    pos = m14B0->mPos + dir * dist;
+    pos = atn::Vector3(m14B0->mPos.x + d.x, m160C.y, m14B0->mPos.z + d.z);
     m15DC.SetTarget_unk(pos);
     m15DC.mRot = (pos - mPos).ToRotationZ_unk();
     m15DC.mDir = pos - mPos;
