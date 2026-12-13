@@ -132,4 +132,5 @@ Todos recorren las unidades con `.o` original y nuestro (`report.json`) y escrib
 - `globals.py [unidad...]`: globales con nombre (sda21, @l) que solo lee o escribe un lado por funcion por debajo del 100 % (el singleton o la tabla equivocados). Casi todo son nombres: `lbl_` del original frente a nuestro nombre de un dato que symbols.txt no nombra.
 - `i2f.py [unidad...]`: conversiones de entero a float con y sin signo (`xoris 0x8000`) por funcion; una de menos puede ser una resta que falta (encontro ActionActorNode vf08).
 - `opcount.py [--min P] [unidad...]`: cuentas de operaciones aritmeticas (add/sub/mul/div, float, neg, conversiones) por funcion entre P y 100 %; la mayoria son CSE, desenrollados o bools materializados (`subfic/subi/or/srwi`).
+- `inlinecopies.py`: ayudantes inline con el mismo nombre y firma copiados en varios `.cpp` con cuerpos distintos (52 grupos en auditoria-20261212b: formas o ayudantes distintos con el mismo nombre; las funciones que los usan estan al 100 %).
 - Fuera de esta carpeta: `mnemcheck.py` (100 % con otro mnemonico) en todas las unidades, `sigcheck.py` (firmas entre unidades).

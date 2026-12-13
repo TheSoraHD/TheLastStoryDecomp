@@ -58,6 +58,7 @@ de `symex.py` en `/home/claude/scratch/symex-cache`).
 | `globals.py` | 5 | globales con nombre que solo usa un lado (0 reales) |
 | `i2f.py` | 5 | conversiones entero -> float con signo por funcion (una de menos o de mas) |
 | `opcount.py` | 5 | cuentas de operaciones aritmeticas por funcion entre 90 y 100 % |
+| `inlinecopies.py` | 5 | ayudantes inline copiados con cuerpos distintos (0 reales) |
 
 ## Errores reales
 
@@ -125,6 +126,7 @@ Pendientes y de depuracion:
 - globals (248 funciones, casi todas HBM/SDK): nombres (`lbl_` del original frente a nombres nuestros sin entrada en symbols.txt); MpRewardTable_unk fn_80506D94 pasa a `__construct_new_array` el destructor `__dt__15PPTableItem_unk` (0x804D1478) y el nuestro `__dt__15MpTextEntry_unk`, con el mismo cuerpo: `PPTableItem_unk` de `MP/Manager2.h` y `MpTextEntry_unk` son el mismo tipo (deuda de la regla 10, sin efecto).
 - i2f (4 funciones): AiTarget fn_80017128/fn_8001794C (bucles desenrollados de otra forma, mismas conversiones), Manager2 vf10 (depuracion); real ActionActorNode vf08.
 - opcount (125 funciones entre 90 y 100 %): bools materializados (`subfic/subi/or/srwi` frente a `cmplwi`), subexpresiones comunes recalculadas o no (GameScene, WaitObject), `operator-` unario llamado frente a tres `fneg` (Bullet vf10), los tres canales de LastCocoonImago fn_8045CB24 (anotado), `max(x, 0)` en dos formas (CosEdit), desenrollados.
+- inlinecopies (52 grupos): formas de escribir lo mismo, o ayudantes distintos con el mismo nombre (`MulMtx_unk` de TutorialTask con los factores al reves, `__Lerp_unk` de LH_ColliObject de b a a, `InRange_unk` abierto o cerrado): las funciones que los usan estan al 100 %.
 - vcalls: sin diferencias en el juego (solo MSL por inlining).
 - brdiff (89 funciones con algun `b` de un solo lado): formas de bool (`li 1; b; li 0`), condiciones invertidas, entradas de bucle, `case` vacios con dos `b`, ternarios en otro orden; reales solo NewCampOptionItem_unk fn_80526358.
 
