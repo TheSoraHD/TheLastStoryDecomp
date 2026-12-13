@@ -2160,8 +2160,14 @@ static inline float DotV_unk(const atn::Vector3& a, const atn::Vector3& b) {
     return PSVECDotProduct(&a, &b);
 }
 
-// NONMATCHING: 99.78% - registers of the height h (f6/f8) and of `blocked`/`world` (r25/r21); the stack slots
-// match with the distance, up and the normal as temporaries
+// inferred: sum through an inline with the operands as parameters (operand order and destination of the
+// fadds of the height in fn_803CB044; name invented)
+static inline float Sum_unk(float b, float a) {
+    float t = a + b;
+    return t;
+}
+
+// inferred: the stack slots match with the distance, up and the normal as temporaries
 int GameScene::fn_803CB044(GameSceneRoute_unk* out, CharaTask* chara, int check, int point) {
     ColliManager_unk* world;
     atn::Vector3 fwd(0.0f, 0.0f, 1.0f);
@@ -2191,7 +2197,7 @@ int GameScene::fn_803CB044(GameSceneRoute_unk* out, CharaTask* chara, int check,
         Segment_unk seg;
         seg.mStart = a.mPos;
         seg.mEnd = b.mPos;
-        float h = chara->m5A4.y + chara->m620;
+        float h = Sum_unk(chara->m620, chara->m5A4.y);
         seg.mStart.y += h;
         seg.mEnd.y += h;
         atn::Vector3 dir(seg.mEnd.x - seg.mStart.x, seg.mEnd.y - seg.mStart.y, seg.mEnd.z - seg.mStart.z);
