@@ -168,6 +168,30 @@ for di, dl in enumerate(body):
                                                      init[:mc.start()] + var + '_m' + init[mc.end():])
         variants.append(('\n'.join(body), '\n'.join(nb)))
 
+# product or sum on a copy (atn::Light fn_80079280: `float k = a * c;` -> `float k = a; k *= c;`, and the
+# other operand first): changes the operand order of the fmuls/fadds
+bin_re = re.compile(r'^(.+?)\s*([-+*/])\s*([^-+*/]+)$')
+for di, dl in enumerate(body):
+    md = decl_re.match(dl)
+    if not md:
+        continue
+    ind, typ, var, init = md.groups()
+    if typ.strip() not in ('float', 'int', 'unsigned int', 'double'):
+        continue
+    mb = bin_re.match(init.strip())
+    if not mb or '(' in mb.group(3) and mb.group(3).count('(') != mb.group(3).count(')'):
+        continue
+    a, op, b = mb.group(1).strip(), mb.group(2), mb.group(3).strip()
+    if a.count('(') != a.count(')'):
+        continue
+    nb = list(body)
+    nb[di] = '%s%s %s = %s;\n%s%s %s= %s;' % (ind, typ.strip(), var, a, ind, var, op, b)
+    variants.append(('\n'.join(body), '\n'.join(nb)))
+    if op in '*+':
+        nb = list(body)
+        nb[di] = '%s%s %s = %s;\n%s%s %s= %s;' % (ind, typ.strip(), var, b, ind, var, op, a)
+        variants.append(('\n'.join(body), '\n'.join(nb)))
+
 # parameter copied to a local at the top (the copy is a newer virtual register than the parameter)
 hdr = body[0]
 mh = re.search(r'\((.*)\)\s*(const)?\s*\{\s*$', hdr)
