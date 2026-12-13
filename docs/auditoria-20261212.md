@@ -47,6 +47,7 @@ de `symex.py` en `/home/claude/scratch/symex-cache`).
 | `weakodr.py` | 5 | funciones debiles con el mismo nombre y cuerpos distintos en varias unidades (en PC el enlazador se queda con una) |
 | `onlystores.py [--side ours]` | 2 | stores que solo hace un lado (un miembro que la decomp no toca) |
 | `ctorinit.py` | 5 | palabras de `this` que el constructor original escribe y el nuestro no (miembros sin iniciar) |
+| `strextra.py` | 2 | cadenas de nuestros pools que el original no tiene (un nombre de nodo, panel o sonido escrito de otra forma) |
 | `datacmp.py` | 5 | datos y vtables de las unidades sin enlazar, simbolo a simbolo (overrides en otro slot) |
 
 ## Errores reales
@@ -178,6 +179,9 @@ virtuales nuevas: solo enlace), SequenceHolder (copia debil fusionada), TacView/
 - ctorinit (0 tras la correccion; antes Event::Manager por la decodificacion): ningun constructor por debajo del 100 % deja sin escribir un miembro que el original inicia.
 
 - onlystores --loads (143, rama b): lecturas que solo hace el original: muertas (Em309Ghoul m15C8, DropItem GameTask+0x9C), de depuracion (CrowdManager vf14, MapPartsArea vf1C), por otra via (LaserSphere vf10 con `IsState_unk`, ControlThrustForCrab con `mChara`), inlines (LayerShadow, ZanGurgFinal); real: EnemyQuarkStand fn_80351480.
+
+- strextra (180): cadenas de MSL/boost de las copias debiles que el original no conserva en la unidad (`Memory allocation failure`, `call to empty boost::function`, `basic_string: ...`), y en NetManager las de `PacketPack` ("lw_debug" es un objeto debil emitido alli). Ninguna cadena del juego de mas.
+- onlystores --loads --side ours (31): mismas lecturas por otra via (Model fn_80091684 m50, WindyItem por psq), bucles y copias; nada real.
 
 ## Hallazgos
 
