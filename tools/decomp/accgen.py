@@ -23,6 +23,16 @@ if mq:
     for _ in range(k):
         d = re.match(r'(\d+)', s); n = int(d.group(1)); parts.append(s[len(d.group(1)):len(d.group(1)) + n]); s = s[len(d.group(1)) + n:]
     cls = "::".join(parts)
+if sym.startswith('__ct__') or sym.startswith('__dt__'):
+    m2 = re.match(r'__[cd]t__(?:(\d+)(\w+)|Q(\d)(.*))', sym)
+    if m2 and m2.group(1):
+        cls = m2.group(2)[:int(m2.group(1))]
+    elif m2:
+        k = int(m2.group(3)); s2 = m2.group(4); parts = []
+        for _ in range(k):
+            d = re.match(r'(\d+)', s2); n = int(d.group(1)); parts.append(s2[len(d.group(1)):len(d.group(1)) + n]); s2 = s2[len(d.group(1)) + n:]
+        cls = '::'.join(parts)
+    meth = ('~' if sym.startswith('__dt__') else '') + cls.split('::')[-1]
 start = None
 hk = 0
 def _hdr_end(i):
@@ -36,7 +46,7 @@ def _hdr_end(i):
 for i, l in enumerate(src):
     if cls:
         short = cls.split('::')[-1]
-        ok = re.match(r'^[\w:<>\*& ]*\b%s::%s\(' % (re.escape(short), re.escape(meth)), l)
+        ok = re.match(r'^[\w:<>\*& ]*\b%s::%s\(' % (re.escape(short), re.escape(meth)), l) or re.match(r'^%s::%s\(' % (re.escape(short), re.escape(meth)), l)
     else:
         ok = re.match(r'^[\w:<>\*&" ]*\b%s\(' % re.escape(meth), l)
     if ok:
