@@ -1608,7 +1608,15 @@ int Em403WarLion::fn_80329ED8(int* count, atn::Vector3* pos, float* angle) {
     return 0;
 }
 
-// NONMATCHING: 99.93% - r28/r29 of &v/&dir swapped (as LastCocoonQuadruped fn_80468534)
+// inferred: dir turned by the matrix (name invented; through an inline the addresses of the copy and of
+// dir take the registers of the original)
+static inline atn::Vector3 MultVec_unk(const Mtx m, const atn::Vector3& dir) {
+    atn::Vector3 v;
+    atn::VecAssign_unk(v, dir);
+    PSMTXMultVec(m, &v, &v);
+    return v;
+}
+
 // inferred: best place at distance `dist` on the left or the right of `target` (rotation `rot`):
 // the farthest one the war lion can reach; `angle` faces back towards the target
 void Em403WarLion::fn_8032A3D4(atn::Vector3* pos, float* angle, const atn::Vector3* target, float rot, float dist) {
@@ -1626,9 +1634,7 @@ void Em403WarLion::fn_8032A3D4(atn::Vector3* pos, float* angle, const atn::Vecto
         float a = rot + 3.1415927f * i - 1.5707964f;
         Mtx m;
         PSMTXRotRad(m, 'y', a);
-        atn::Vector3 v;
-        atn::VecAssign_unk(v, dir);
-        PSMTXMultVec(m, &v, &v);
+        atn::Vector3 v = MultVec_unk(m, dir);
         lbl_8087EE98->fn_8004D388(&result, &from, &v, 0x80000000, &mColli, 0, m620);
         v = result.m10;
         atn::Vector3 d = v - from;
