@@ -840,7 +840,6 @@ float LayerOcclusionCPU::fn_800B6218(const AABB_unk* box) {
     return fn_800B65B4(this, x0, y0, x1, y1, screen.mMin.z);
 }
 
-// NONMATCHING: 99.6% - f0/f2 of the bias and the buffer value swapped
 // inferred: the rectangle (x0, y0)-(x1, y1) of the buffer, at `depth`, is hidden at the level `level` of
 // the buffer pyramid (each visible cell is tested again one level lower)
 int LayerOcclusionCPU::fn_800B64DC(int x0, int y0, int x1, int y1, float depth, int level) {
@@ -853,7 +852,10 @@ int LayerOcclusionCPU::fn_800B64DC(int x0, int y0, int x1, int y1, float depth, 
     float bias = lbl_8087EFA8->m1D8;
     for (int y = sy0; y <= sy1; y++) {
         for (int x = sx0; x <= sx1; x++) {
-            if (depth <= data[y * width + x] + bias) {
+            // inferred: the bias added to a copy of the cell (operand order and destination of the fadds)
+            float v = data[y * width + x];
+            v += bias;
+            if (depth <= v) {
                 return 0;
             }
             if (level > 0) {
@@ -864,7 +866,6 @@ int LayerOcclusionCPU::fn_800B64DC(int x0, int y0, int x1, int y1, float depth, 
     return 1;
 }
 
-// NONMATCHING: 99.6% - f0/f2 of the bias and the buffer value swapped (as fn_800B64DC)
 // inferred: part of the rectangle (x0, y0)-(x1, y1) of the full buffer that is behind `depth`
 __declspec(noinline) float fn_800B65B4(LayerOcclusionCPU* layer, int x0, int y0, int x1, int y1, float depth) {
     float* data = layer->mBuffers[0];
@@ -872,7 +873,9 @@ __declspec(noinline) float fn_800B65B4(LayerOcclusionCPU* layer, int x0, int y0,
     float bias = lbl_8087EFA8->m1D8;
     for (int y = y0; y <= y1; y++) {
         for (int x = x0; x <= x1; x++) {
-            if (depth > data[y * 32 + x] + bias) {
+            float v = data[y * 32 + x];
+            v += bias;
+            if (depth > v) {
                 count++;
             }
         }
