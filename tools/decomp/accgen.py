@@ -24,14 +24,25 @@ if mq:
         d = re.match(r'(\d+)', s); n = int(d.group(1)); parts.append(s[len(d.group(1)):len(d.group(1)) + n]); s = s[len(d.group(1)) + n:]
     cls = "::".join(parts)
 start = None
+hk = 0
+def _hdr_end(i):
+    # the signature may span several lines: index of the line that opens the body
+    for k in range(i, min(i + 6, len(src))):
+        if src[k].rstrip().endswith('{'):
+            return k
+        if src[k].rstrip().endswith(';'):
+            return None
+    return None
 for i, l in enumerate(src):
     if cls:
         short = cls.split('::')[-1]
-        if re.match(r'^[\w:<>\*& ]*\b%s::%s\(' % (re.escape(short), re.escape(meth)), l) and l.rstrip().endswith('{'):
-            start = i; break
+        ok = re.match(r'^[\w:<>\*& ]*\b%s::%s\(' % (re.escape(short), re.escape(meth)), l)
     else:
-        if re.match(r'^[\w:<>\*&" ]*\b%s\(' % re.escape(meth), l) and l.rstrip().endswith('{'):
-            start = i; break
+        ok = re.match(r'^[\w:<>\*&" ]*\b%s\(' % re.escape(meth), l)
+    if ok:
+        k = _hdr_end(i)
+        if k is not None:
+            start = i; hk = k - i; break
 if start is None:
     print(0); sys.exit()
 end = start
@@ -214,8 +225,8 @@ for di, dl in enumerate(body[1:], 1):
     variants.append(('\n'.join(body), '\n'.join(nb)))
 
 # parameter copied to a local at the top (the copy is a newer virtual register than the parameter)
-hdr = body[0]
-mh = re.search(r'\((.*)\)\s*(const)?\s*\{\s*$', hdr)
+hdr = '\n'.join(body[:hk + 1])
+mh = re.search(r'\(([^{]*)\)\s*(const)?\s*\{\s*$', hdr.replace('\n', ' '))
 if mh and mh.group(1).strip() and mh.group(1).strip() != 'void':
     for prm in mh.group(1).split(','):
         prm = prm.strip()
@@ -223,7 +234,7 @@ if mh and mh.group(1).strip() and mh.group(1).strip() != 'void':
         if not mp or '&' in mp.group(1):
             continue
         ptype, pname = mp.group(1).strip(), mp.group(2)
-        rest = '\n'.join(body[1:])
+        rest = '\n'.join(body[hk + 1:])
         if not re.search(r'(?<![\w.>])%s(?!\w)' % pname, rest):
             continue
         new_rest = re.sub(r'(?<![\w.>])%s(?!\w)' % pname, pname + '_l', rest)
