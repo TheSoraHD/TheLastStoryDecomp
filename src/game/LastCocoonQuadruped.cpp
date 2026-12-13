@@ -801,13 +801,14 @@ inline atn::Matrix3x4& QuadRotationZYX_unk(atn::Matrix3x4& m, const atn::Vector3
 }
 
 // inferred: turns the neck with the lean, the waist and the spine with m15CC.y (node matrix callback)
-// NONMATCHING: 99.2% - as QuadrupedTask::fn_805688CC (register of the node, stack of the matrices)
+// NONMATCHING: 99.96% - as QuadrupedTask::fn_805688CC (form of the twin: rotation written in place through a
+// pointer declared at the top); the rot vectors of waist and spine take each other's stack slot
 void LastCocoonQuadruped::fn_80462CCC(atn::Matrix3x4* mtx, const atn::NodeChunk& chunk) {
-    ModelNodeDesc_unk* node = (ModelNodeDesc_unk*)&chunk;
-    if (mLook.fn_8012A288(mtx, node) != 0) {
+    atn::Matrix3x4* p;
+    if (mLook.fn_8012A288(mtx, (ModelNodeDesc_unk*)&chunk) != 0) {
         return;
     }
-    const char* name = node->mName;
+    const char* name = ((ModelNodeDesc_unk*)&chunk)->mName;
     if (strcmp(name, "neck") == 0) {
         if (m648 == 0) {
             atn::Vector3 pos = mtx->GetTrans_unk();
@@ -829,7 +830,17 @@ void LastCocoonQuadruped::fn_80462CCC(atn::Matrix3x4* mtx, const atn::NodeChunk&
             mtx->m[2][3] = 0.0f;
             atn::Vector3 rot(m15CC.y, 0.0f, 0.1f * m15CC.y);
             atn::Matrix3x4 r;
-            QuadRotationZYX_unk(r, rot);
+            p = &r;
+            p->SetIdentity();
+            if (rot.z != 0.0f) {
+                atn::Matrix3x4::RotateAxis_unk(*p, 'z', rot.z);
+            }
+            if (rot.y != 0.0f) {
+                atn::Matrix3x4::RotateAxis_unk(*p, 'y', rot.y);
+            }
+            if (rot.x != 0.0f) {
+                atn::Matrix3x4::RotateAxis_unk(*p, 'x', rot.x);
+            }
             PSMTXConcat(r.m, mtx->m, mtx->m);
             mtx->m[0][3] = pos.x;
             mtx->m[1][3] = pos.y;
@@ -843,7 +854,17 @@ void LastCocoonQuadruped::fn_80462CCC(atn::Matrix3x4* mtx, const atn::NodeChunk&
             mtx->m[2][3] = 0.0f;
             atn::Vector3 rot(0.0f, 0.0f, 0.3f * m15CC.y);
             atn::Matrix3x4 r;
-            QuadRotationZYX_unk(r, rot);
+            p = &r;
+            p->SetIdentity();
+            if (rot.z != 0.0f) {
+                atn::Matrix3x4::RotateAxis_unk(*p, 'z', rot.z);
+            }
+            if (rot.y != 0.0f) {
+                atn::Matrix3x4::RotateAxis_unk(*p, 'y', rot.y);
+            }
+            if (rot.x != 0.0f) {
+                atn::Matrix3x4::RotateAxis_unk(*p, 'x', rot.x);
+            }
             PSMTXConcat(r.m, mtx->m, mtx->m);
             mtx->m[0][3] = pos.x;
             mtx->m[1][3] = pos.y;

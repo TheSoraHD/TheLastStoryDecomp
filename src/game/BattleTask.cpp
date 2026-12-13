@@ -1547,9 +1547,10 @@ void BattleTask::vf14() {
 
 // inferred: draws the target line of `chara` (base and head models, the line through the clipped segment and
 // the appearance animation)
-// NONMATCHING: 98.2% - registers; the results of fn_800F8014 are passed to Color::operator= from r3 in the
+// NONMATCHING: 99.81% - registers; the results of fn_800F8014 are passed to Color::operator= from r3 in the
 // original (a temporary here); the early return of IsPartyMember_unk branches the other way
 void BattleTask::fn_800F72F4(BattleCharaTask* chara, int arg) {
+    atn::DrawTexVertex_unk* v;
     if (chara->fn_800EE180() == 0) {
         return;
     }
@@ -1671,7 +1672,7 @@ void BattleTask::fn_800F72F4(BattleCharaTask* chara, int arg) {
         fn_800F831C(&verts[0], &from, color.ToU32(), &atn::Vec2_unk(0.0f, 1.0f));
         int count = marker->m70 < 6 ? marker->m70 : 6;
         for (int i = 0; i < count; i++) {
-            atn::DrawTexVertex_unk* v = &verts[i + 1];
+            v = &verts[i + 1];
             float f = (float)(count - i - 1) / 6.0f;
             v->mPos = atn::Lerp_unk<atn::Vector3>(to, marker->m60, f);
             v->mPos += (v->mPos - from).GetNormalize() * (4.0f * (1.0f - f * f));

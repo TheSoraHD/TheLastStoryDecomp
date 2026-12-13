@@ -2421,7 +2421,7 @@ static inline void QMultVec_unk(const Mtx m, const atn::Vector3& src, atn::Vecto
     PSMTXMultVec(m, &dst, &dst);
 }
 
-// NONMATCHING: 99.69% - registers of the loop pointers; the form of CharaTask::vfD8 (matrix outside the loop, the
+// NONMATCHING: 99.80% - registers of the loop pointers; the form of CharaTask::vfD8 (matrix outside the loop, the
 // rotation and the copy through inlines) with the distance and the height declared where they are first used
 // (91.0 -> 99.7)
 atn::Vector3 EnemyQuarkSecond::vfD8(CharaTask* target) {
@@ -2440,7 +2440,7 @@ atn::Vector3 EnemyQuarkSecond::vfD8(CharaTask* target) {
     atn::ColliResult_unk hit;
     Mtx m;
     for (unsigned int i = 0; i < 8; i++) {
-        PSMTXRotRad(m, 'y', (float)i * 0.25f * 3.1415927f);
+        PSMTXRotRad(m, 'y', 3.1415927f * (float)i / 4.0f);
         atn::Vector3 d;
         QMultVec_unk(m, dir, d);
         atn::Vector3 to;

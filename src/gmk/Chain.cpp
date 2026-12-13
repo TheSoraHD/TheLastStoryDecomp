@@ -199,9 +199,10 @@ void Chain::fn_8043C508() {
     fn_8043CA58();
 }
 
-// NONMATCHING: 98.8% - saved registers rotated by one (tmp/pass counters); a frsp of the copy of
+// NONMATCHING: 99.86% - saved registers rotated by one (tmp/pass counters); a frsp of the copy of
 // the last delta is missing here.
 void Chain::fn_8043CA58() {
+    int it;
     ChainJoint_unk* tmp = new ((MemoryTag)3, "", "", 0) ChainJoint_unk[mNumJoints];
     for (int i = 0; i < mNumJoints; i++) {
         tmp[i] = mJoints.mData[i];
@@ -210,8 +211,8 @@ void Chain::fn_8043CA58() {
         mJoints.mData[i].m4C.y -= m340 * m33C;
         tmp[i].m04 += mJoints.mData[i].m4C;
     }
-    int it = 0;
     int passes = 20;
+    it = 0;
     for (; it < passes; it++) {
         tmp[0].m04 = m314;
         tmp[mNumJoints - 1].m04 = m320;
