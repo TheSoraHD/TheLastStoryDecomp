@@ -8,7 +8,7 @@ mismo). Lo que cuenta son los errores reales encontrados y corregidos, no el por
 
 ## Resultado
 
-- 39 arreglos de logica (tabla de abajo; 28 en la rama a, 10 en la b y 1 en la c), 33 con efecto en el juego; ningun arreglo
+- 40 arreglos de logica (tabla de abajo; 28 en la rama a, 10 en la b, 1 en la c y 1 en la d), 33 con efecto en el juego; ningun arreglo
   baja objdiff y las funciones al 100 % siguen al 100 %. Funciones 16620 / 18114 (sin cambios), codigo 69,12 %,
   datos 77,28 %, 773 unidades, fuzzy 98,590 -> 98,593; lost 0, sin bajadas, labelcheck/rep100 iguales, 382 avisos
   (build limpio, `main.dol: OK`).
@@ -113,6 +113,7 @@ de `symex.py` en `/home/claude/scratch/symex-cache`).
 | args/consts (signo) | Em201ZanGurgFinal::fn_8026DB8C (0x8026DB8C), escudo lanzado | `PSMTXRotRad(r, 'x', -2.984513f + m1664)` (el original suma +2.984513, el angulo que resta al lanzarlo) | Zangurak final: el escudo que cae giraba con 342 grados de desfase respecto a su orientacion al lanzarlo | `2.984513f + m1664` | 75,0977 -> 75,1009 | aplicado (rama b) |
 | consts (valor y rama) | Em201ZanGurgFinal::fn_8026DB8C (0x8026DB8C), escudo que cae | `spin = m1668 > 0.95f ? 0.12566371f : 1.8849558f` | Zangurak final: el giro del escudo en el aire (el original gira 1,2566 rad por frame y 1,885 al final) | `m1668 > 0.95f ? 1.8849558f : 1.2566371f` | 75,1009 -> 75,1074 | aplicado (rama b) |
 | args (D4) | TacView::vf10 (0x805A781C) | la orden apuntada (`AIManager::fn_800183E0`) con `m54.mChara` (el objetivo) como usuario | modo tactico: las ordenes con habilidades apuntadas (areas) se asignaban al objetivo en vez de al personaje que las recibe | `(CharaTask*)m54.mType`, el personaje que guarda fn_805A96D4 | 97,6308 -> 97,6313 | aplicado (rama c) |
+| variadic (clang -Wformat-insufficient-args) | MP::Manager2::vf14 (0x804F7F54) | `sprintf("Local:%d Ctrl:%c%c0")` con dos valores para tres conversiones (el original pasa ademas la palabra de banderas de 0xB0, ya cargada en r7) | solo el dibujo de depuracion de red; en PC el segundo `%c` leia basura | union de los bitfields de `PPCharaEntry_unk` 0xB0 con la palabra `mB0`; un local `flags` (`flags >> 31` es `mActive`) | 100 -> 100 (37 unidades re-emparejadas) | aplicado (rama d) |
 
 Pendientes y de depuracion:
 
@@ -135,7 +136,7 @@ Pendientes y de depuracion:
   (`m54.mType`) no es el tipo en este camino: `fn_805A96D4` guarda ahi el personaje al que se da la orden
   (`m54.mType = (int)chara`, y luego lo lee como `user`); `m54.mChara` es el objetivo de la habilidad. La decomp
   daba la orden apuntada al objetivo en vez de al personaje. 97,6308 -> 97,6313.
-- Real de depuracion, no aplicado: `MP::Manager2::vf14` (0x804F7F54), `sprintf(text, "Local:%d Ctrl:%c%c0", ...)` con
+- Real de depuracion, aplicado en la rama d (ver la tabla): `MP::Manager2::vf14` (0x804F7F54), `sprintf(text, "Local:%d Ctrl:%c%c0", ...)` con
   un argumento menos que el original (pasa ademas la palabra entera de 0xB0 de `PPCharaEntry_unk`). Solo en el
   dibujo de depuracion de red; necesitaria una union en `include/MP/Manager2.h`.
 
