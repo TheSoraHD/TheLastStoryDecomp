@@ -260,6 +260,23 @@ virtuales nuevas: solo enlace), SequenceHolder (copia debil fusionada), TacView/
 - Los datos de las unidades sin enlazar no los comprueba `main.dol: OK`: tablas con valores distintos
   (sBackRanges_unk, teclado del multijugador).
 
+## Rama d (2026-12-13 02:30 - ): repasos sin arreglos
+
+- D3 medida tambien en Em206EggMonster fn_802C5F5C: `line[2]` con `eye`/`ray` como referencias baja 91,02 -> 90,52
+  (con re-emparejado); parche `docs/auditoria-20261212-Em206EggMonster-fn_802C5F5C.patch`. No aplicado.
+- Gemelas de los arreglos (`TWMIN=0.6 TWLEN=0.3 twins.py --func`): las hermanas de Quark (EnemyQuarkSecond
+  fn_8034315C) estan al 100 %; RedMp/MulueMp sin el mismo error (jtcmp y consts no las marcan).
+- Revisadas a mano: LastCocoonImago fn_8045EDEC (73,6 %: los stores muertos son el constructor de un resultado de
+  colision que no se usa; la esfera pasada es la de radio x1.4 como en el original) y GameUI fn_803D83A8 /
+  fn_803E3468 (89 % / 91 %: la busqueda en la tabla de textos es la misma con otra forma).
+- Vuelta final sobre la main 8440096e: jtcmp, datacmp y consts solo pierden las lineas de los arreglos (LensFlare,
+  PacketPack, GameSaveData, LastCocoonEgg, MapTask, MiniMapTask, ReplayBuffer); ninguna nueva.
+- Port (revisado, ya cubierto): `(int)` de punteros a la pila, a datos y a codigo (pila del juego y monton bajo
+  2 GB, `-no-pie`, base 0x400000 en Windows); `this == 0` (`-fno-delete-null-pointer-checks`); campos de bits de
+  1 bit (MWCC tambien los trata con signo: `srawi`); punteros de vtable en las partidas (se guardan a 0);
+  conversiones de iostream con floats (solo `lexical_cast<string>(int)`, por `sprintf` en PC); hilos del SDK
+  sin implementar (solo red).
+
 ## Para el port
 
 Probar en el PC:
