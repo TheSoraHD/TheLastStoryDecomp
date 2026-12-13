@@ -128,7 +128,9 @@ Pendientes y de depuracion:
   en la pila (asi lo deja MWCC), y en ActionCheck `&sphere.mCenter` con el radio detras. Funciona en la Wii y en el
   port ya va con `#if TARGET_PC` (`PortSegmentHitsSphere_unk`). Con un `atn::Vector3 line[2]` de verdad baja:
   ActionCheck 94,05 -> 94,03 (`docs/auditoria-20261212-ActionCheck-vf08.patch`), SpecialEnemyBase 88,43 -> 87,03
-  (`docs/auditoria-20261212-SpecialEnemyBase-fn_805A4A54.patch`). No aplicado.
+  (`docs/auditoria-20261212-SpecialEnemyBase-fn_805A4A54.patch`), Em206EggMonster 91,02 -> 90,52 (rama d,
+  `docs/auditoria-20261212-Em206EggMonster-fn_802C5F5C.patch`, `line[2]` con `eye`/`ray` como referencias; la esfera
+  ya va como `Sphere_unk`). No aplicado.
 - **D4** TacView::vf10 (0x805A781C), modo apuntar: **aplicada en la rama c**. La palabra de `this+0x54`
   (`m54.mType`) no es el tipo en este camino: `fn_805A96D4` guarda ahi el personaje al que se da la orden
   (`m54.mType = (int)chara`, y luego lo lee como `user`); `m54.mChara` es el objetivo de la habilidad. La decomp
