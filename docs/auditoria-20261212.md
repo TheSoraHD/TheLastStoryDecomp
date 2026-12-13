@@ -292,6 +292,12 @@ virtuales nuevas: solo enlace), SequenceHolder (copia debil fusionada), TacView/
   (3) son invocadores de `boost::function` inlineados en un solo lado; MpRewardTable fn_80506D94 es el destructor del
   tipo repetido `PPTableItem_unk`/`MpTextEntry_unk` (deuda de la regla 10). Ninguno real.
 
+- Vuelta final 2 (main 80140e3d): storecmp 19 -> 17, fieldset 6 -> 2, preds/widths iguales (solo desaparecen
+  los arreglados). callset sin umbral (42 lineas; la primera vuelta se miro desde el 83 %): las de menos del 83 %
+  son inline frente a llamada (MapTask fn_804A0F80 llama a los `Lerp_unk`/`operator=` que el original inlinea,
+  ZanGurgFinal fn_8026D0F8, Em316LaserSphere fn_80318648; Em316 vf10 `ColorF_unk(GXColor)` = fn_8000DD14),
+  y MSL/iostream, WUD, Event/Manager (recursion inlineada una vez).
+
 ## Para el port
 
 Probar en el PC:
