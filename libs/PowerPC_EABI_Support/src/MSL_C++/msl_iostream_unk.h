@@ -393,7 +393,10 @@ public:
         if (rdbuf_ == 0) {
             state_ = (iostate)(state_ | badbit);
         }
-        if (exceptions_ & state_) {
+        // inferred: the exception mask in a local, then state & mask (the original loads the mask first and
+        // ands the state with it: basic_ostream<wchar_t>::flush and sentry, mixto4-20261213)
+        iostate e = exceptions_;
+        if (state_ & e) {
             throw_failure("ios_base failure in clear");
         }
     }
@@ -1333,8 +1336,6 @@ public:
     basic_ostream& flush();
 };
 
-// NONMATCHING: 97.2% (wchar_t) - the inlined setstate reloads the state that the good() test already loaded,
-// and the operands of the and of clear() are swapped (state & exceptions with exceptions loaded first)
 template <class C, class T>
 basic_ostream<C, T>::sentry::sentry(basic_ostream& os) : ok_(false), flushing_(false), os_(os) {
     try {
@@ -1360,7 +1361,6 @@ basic_ostream<C, T>::sentry::sentry(basic_ostream& os) : ok_(false), flushing_(f
     }
 }
 
-// NONMATCHING: 99.9% (wchar_t) - operands of the and of the inlined clear() swapped
 template <class C, class T>
 basic_ostream<C, T>& basic_ostream<C, T>::flush() {
     sentry s(*this);
