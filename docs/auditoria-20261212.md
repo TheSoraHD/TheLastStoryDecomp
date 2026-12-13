@@ -8,7 +8,7 @@ mismo). Lo que cuenta son los errores reales encontrados y corregidos, no el por
 
 ## Resultado
 
-- 38 arreglos de logica (tabla de abajo; 28 en la rama a y 10 en la b), 33 con efecto en el juego; ningun arreglo
+- 38 arreglos de logica (tabla de abajo; 28 en la rama a y 10 en la b), 32 con efecto en el juego; ningun arreglo
   baja objdiff y las funciones al 100 % siguen al 100 %. Funciones 16620 / 18114 (sin cambios), codigo 69,12 %,
   datos 77,28 %, 773 unidades, fuzzy 98,590 -> 98,593; lost 0, sin bajadas, labelcheck/rep100 iguales, 382 avisos
   (build limpio, `main.dol: OK`).
