@@ -1551,6 +1551,7 @@ protected:
         char* to_next;
         const C* from_next;
         char buf[12];
+        char* p;
         std::size_t n;
         switch (a_codecvt_->out(state_, &c, &c + 1, from_next, buf, buf + 12, to_next)) {
         case std::codecvt_base::partial:
@@ -1564,7 +1565,7 @@ protected:
             n = to_next - buf;
             break;
         }
-        char* p = buf;
+        p = buf;
         for (std::size_t i = 0; i < n; ++p, ++i) {
             if (ungetc(*p, file_) == -1) {
                 return -1;
@@ -2000,7 +2001,7 @@ std::basic_streambuf<C, T>* console_inputbuf<C, T>::setbuf(C* s, std::streamsize
     return this;
 }
 
-// NONMATCHING: 99.6% - registers of the unget loop
+// inferred: the byte pointer of the unget loop is declared before the count (registers of the loop)
 template <class C, class T>
 int console_inputbuf<C, T>::sync() {
     if (buffered_) {
@@ -2053,7 +2054,7 @@ typename console_inputbuf<C, T>::int_type console_inputbuf<C, T>::uflow() {
     return c;
 }
 
-// NONMATCHING: 99.5% - registers of the unget loop
+// NONMATCHING: 99.65% - registers of the second unget loop (the one of the unbuffered path)
 template <class C, class T>
 typename console_inputbuf<C, T>::int_type console_inputbuf<C, T>::pbackfail(int_type c) {
     if (buffered_) {
