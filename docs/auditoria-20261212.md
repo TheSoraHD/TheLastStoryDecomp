@@ -51,6 +51,8 @@ de `symex.py` en `/home/claude/scratch/symex-cache`).
 | `casemap.py` | 2 | switch como cadena de `cmpwi N; beq`: primera llamada del cuerpo de cada valor en los dos lados |
 | `vtglobal.py` | 5 | vtables del original frente a las nuestras aunque las emita otra unidad |
 | `datacmp.py` | 5 | datos y vtables de las unidades sin enlazar, simbolo a simbolo (overrides en otro slot) |
+| `brdiff.py` | 5 | `b`/`blr` que solo tiene un lado en las funciones por debajo del 100 % (`break`/`return` que falta o sobra) |
+| clang `-W...` (compile_commands del port) | 5 | avisos de clang en las fuentes del juego: fallthrough, uninitialized, array-bounds, tautological, self-assign |
 
 ## Errores reales
 
@@ -85,6 +87,8 @@ de `symex.py` en `/home/claude/scratch/symex-cache`).
 | onlystores (store) | MapTask::fn_8049ED90 (0x8049ED90) | no borraba el color actual del rayo de luz de los post-efectos (`PostFxManager::mGodRay.mColor`, +0x2EC) | al cargar un mapa, el rayo de luz seguia con el color del mapa anterior hasta que la escena lo volvia a fijar | cuatro stores a 0 | 95,51 -> 96,57 | aplicado |
 | onlystores (store) | NewCampPartsMapSelect ctor (0x8051B984) | `m18FC` (escala del tablero del mapa) sin iniciar | mapa del campamento: en PC la escala del tablero salia con lo que hubiera en memoria hasta el primer cambio | `m18FC = 0.0f` | 92,58 -> 93,01 | aplicado |
 | onlystores --loads (carga) | EnemyQuarkStand::fn_80351480 (0x80351480) | punto de aterrizaje del salto a la altura del objetivo (`mPos + dir * dist`) | Quark (segunda fase, estado 19): con el objetivo mas alto o mas bajo que el centro de la arena, el salto apuntaba a su altura; el original usa la del centro (m160C.y) | `pos = Vector3(t.x + d.x, m160C.y, t.z + d.z)` | 91,20 -> 94,20 | aplicado (rama b) |
+| clang -Wimplicit-fallthrough | NewCampPartsOption::vf14 (0x805233F8) | sin `break` tras `case 0` de los sonidos de menu: tambien sonaba el 5 | menu de opciones del campamento: al mostrarse en la pagina 0 sonaba un tercer efecto (el 5) ademas del 4 y el 3 | `break;` | 92,49 -> 92,58 | aplicado (rama b) |
+| brdiff (`b` solo en el original) | NewCampOptionItem_unk::fn_80526358 (0x80526358) | las opciones de barra (tipos 10/11) seguian despues de fijar "point" | opciones de barra del campamento: se escribian tambien los textos conf_before/after, flechas y "show" (con `mChoices == 0` no pasa nada) | `return;` tras "point" | 97,75 -> 98,26 | aplicado (rama b) |
 
 Pendientes y de depuracion:
 
@@ -105,6 +109,10 @@ Pendientes y de depuracion:
   dibujo de depuracion de red; necesitaria una union en `include/MP/Manager2.h`.
 
 ## Falsos positivos (una linea cada uno)
+
+- clang (1857 avisos en 565 unidades): sometimes-uninitialized AiTarget `found` y Em203GreaterDaemon fn_8028AFD8 (el original igual), array-bounds PaletteTable `[32]` y GameTask `mKeyState[-2]` (anotados), bitfield 9 en 3 bits de MaterialParser fn_8007FAF0 (el original carga 9), comparacion de arrays con 0 (Em203Red m14D4, Ghoul m150C: el original compara la direccion), self-assign (FlyObj, ColliTest: originales), `mD4 = x != -1` de D2AMpMenu (el original guarda el bool), `&&` dentro de `||` de AiTarget vf14 (el original igual), atoi descartados de las tablas (originales), fallthrough de NewTitleTask vf10, ActionEffectPlay vf0C y GameUI fn_803D2A6C (el original cae igual).
+- clang, solo del PC: D2AMpMenuFriendRoom fn_804BA970 compara con `wcscmp` el `.data()` de un `basic_string<wchar_t>` temporal ya liberado (el original llama a `__dl` antes; en la Wii la memoria sigue igual); NumberFormat `va_arg(args, wchar_t)`. Arreglados en el port con `#if TARGET_PC`.
+- brdiff (89 funciones con algun `b` de un solo lado): formas de bool (`li 1; b; li 0`), condiciones invertidas, entradas de bucle, `case` vacios con dos `b`, ternarios en otro orden; reales solo NewCampOptionItem_unk fn_80526358.
 
 Tipo 1 (variadicas):
 - D2AMpMenuLobby fn_804C2D5C: r5 es la base del jugador que queda de calcular el destino.
