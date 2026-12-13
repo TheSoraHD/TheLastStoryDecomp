@@ -68,10 +68,11 @@ extern "C" MapModelCache_unk* fn_8009F788(const char* path) {
     return model;
 }
 
-// NONMATCHING: 98.95% - the model is reloaded after the delete test in the original
+// inferred: the model through a const& alias of the slot (the original reloads it after the delete test;
+// regperm, mixto4-20261213)
 extern "C" void fn_8009FE24() {
     for (MapModelCache_unk** it = GetMapModels_unk().begin(); it != GetMapModels_unk().end(); it++) {
-        MapModelCache_unk* m = *it;
+        MapModelCache_unk* const& m = *it;
         if (m != 0 && m->m228 == 0) {
             delete m;
             *it = 0;
