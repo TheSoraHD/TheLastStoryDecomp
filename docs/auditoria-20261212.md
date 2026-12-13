@@ -1,22 +1,30 @@
 # auditoria-20261212
 
-Inicio: 2026-12-12 21:08 UTC (sesion de 12 h, secuencial, sin agentes). Rama `auditoria-20261212` desde main 0a5252a.
+Inicio: 2026-12-12 21:08 UTC (sesion de 12 h, secuencial, sin agentes). Rama `auditoria-20261212` desde main 0a5252a
+(mergeada en main cdd6391a) y `auditoria-20261212b` desde cdd6391a.
 
 Objetivo: errores de logica de la decomp que objdiff no ve (codigo que casa, o casi, con el original pero no hace lo
 mismo). Lo que cuenta son los errores reales encontrados y corregidos, no el porcentaje.
 
 ## Resultado
 
-- 28 arreglos de logica (tabla de abajo), 24 con efecto en el juego; ningun arreglo baja objdiff y las funciones
-  al 100 % siguen al 100 %. Funciones 16620 / 18114 (sin cambios), codigo 69,12 %, datos 77,28 %, 773 unidades,
-  fuzzy 98,590 -> 98,592; lost 0, sin bajadas, labelcheck/rep100 iguales, 382 avisos (build limpio, `main.dol: OK`).
-- Los que mas se ven: Mulue gigante (casos 7/8 de su tabla de salto), Demonio rojo derribado (case 22), Quark
+- 38 arreglos de logica (tabla de abajo; 28 en la rama a y 10 en la b), 33 con efecto en el juego; ningun arreglo
+  baja objdiff y las funciones al 100 % siguen al 100 %. Funciones 16620 / 18114 (sin cambios), codigo 69,12 %,
+  datos 77,28 %, 773 unidades, fuzzy 98,590 -> 98,593; lost 0, sin bajadas, labelcheck/rep100 iguales, 382 avisos
+  (build limpio, `main.dol: OK`).
+- Los que mas se ven (rama b): escudo de Zangurak final (signo del angulo y velocidad de giro), salto de Quark
+  (altura del centro), persecuciones (banderas del lider), abanicos del huevo de Last Cocoon (D1), ajustes de nodos
+  de los eventos, sonidos y opciones del campamento.
+- Los que mas se ven (rama a): Mulue gigante (casos 7/8 de su tabla de salto), Demonio rojo derribado (case 22), Quark
   (estados 2 y 14), mapa del campamento (capitulo 401000, escala del tablero), IA de los arqueros (fn_8001BA88),
   tablas del multijugador, color del rayo de luz al cargar un mapa, ranura vacia de guardar/cargar.
 - Clases de error que objdiff no ve: valores de constantes y cadenas detras de una etiqueta, entradas de las
   tablas de salto, datos de las unidades sin enlazar (tablas `const`, pools de cadenas anchas, vtables), overrides
   con otra firma o como `fn_`, argumentos que el original deja en registros (llamadas de cola), stores que faltan.
-- Decisiones pendientes: D1 y D2 (abajo; `claude/decisiones-pendientes-auditoria-20261212.md` en el proyecto).
+- Decisiones pendientes: D2, D3 y D4 (abajo; D1 aplicada en la rama b; `claude/decisiones-pendientes-auditoria-20261212.md`
+  en el proyecto).
+- Solo del PC (arreglados en el port con `#if TARGET_PC`): cadena temporal ya liberada de D2AMpMenuFriendRoom,
+  `va_arg(wchar_t)` de NumberFormat, bits de las banderas de CharaTask en el paquete de PacketPack.
 
 ## Escaneres (`tools/decomp/audit/`, documentados en `tools/decomp/README.md`)
 
