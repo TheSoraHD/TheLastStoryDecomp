@@ -790,10 +790,16 @@ void Em306GurgBeast::vf108() {
     fn_8013CB68(rot, 0, speed, m568 * rate);
 }
 
+// inferred: sum through an inline with the operands as parameters (operand order and registers of the turn
+// step of fn_802F09D4; name invented)
+static inline float Sum2_unk(float a, float b) {
+    float s = a + b;
+    return s;
+}
+
 // inferred: moves the beast towards the rotation `target` (turn limited to 90 degrees, speed from `rate` above
 // 0.4), with gravity and the sweep test; the rider m152C is left out of the test. Hits around it while
 // m1560 >= 2 (skill m14EC). As CharaTask::fn_801426A4.
-// NONMATCHING: 99.72% - f3/f4 swapped between m574.z and rot.y in the damping/turn step (~20 forms)
 void Em306GurgBeast::fn_802F09D4(const atn::Vector3* target, float rate) {
     atn::Vector3 pos(mPos);
     atn::Vector3 rot(mRot);
@@ -811,7 +817,7 @@ void Em306GurgBeast::fn_802F09D4(const atn::Vector3* target, float rate) {
     m574.x -= m574.x * MIN(1.0f, k * dt);
     m574.z -= m574.z * MIN(1.0f, k * dt);
     turn *= t;
-    rot.y += turn;
+    rot.y = Sum2_unk(rot.y, turn);
     atn::Vector3 vel;
     if (rate > 0.4f) {
         rate = (rate - 0.4f) / 0.6f;
