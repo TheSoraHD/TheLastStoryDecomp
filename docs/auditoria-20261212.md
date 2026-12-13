@@ -98,12 +98,14 @@ de `symex.py` en `/home/claude/scratch/symex-cache`).
 | masks (bitfield) | ChaseManager::vf10 (0x801829B4) | leia `mFlag25` y `mFlag28` del lider (bits 6 y 3 contados desde el otro extremo) | persecuciones: la flecha de la meta se ocultaba con la bandera 25 en vez de la 6, y subia 5 con la 28 en vez de con la 3 (en el suelo) | `mFlag6`, `mFlag3` | 97,81 -> 97,82 | aplicado (rama b) |
 | masks (bitfield) | MP::D2AMpMenuMessageList::fn_804C4530 (0x804C4530) | `mFlags.mB11` en vez de `mB12` (red desactivada) | lista de mensajes del multijugador: el numero de conectados se tomaba como 1 con la bandera 11 en vez de con la red desactivada | `mB12` | 95,29 -> 95,30 | aplicado (rama b) |
 | i2f (conversion) | Event::ActionActorNode::vf08 (0x80556C04) | desvanecimiento final desde `end - fadeOut` (el original compara con `(end - start) - fadeOut`, la duracion) | eventos: los ajustes de nodos de los actores (posicion/rotacion de huesos en las escenas) empezaban a desvanecerse en otro momento | `length = end - start`, `length - fadeOut` | 96,90 -> 97,17 | aplicado (rama b) |
+| consts (D1) | LastCocoonEgg::fn_804562E4 (0x804562E4) | segmento de 30 en los abanicos de balas aleatorias (el original usa 50) | huevo de Last Cocoon: el origen de las balas de los abanicos | `EggShootFan_unk` con 50.0f | 89,53 -> 89,54 (tras re-emparejar) | aplicado (rama b) |
 
 Pendientes y de depuracion:
 
 - **D1** LastCocoonEgg::fn_804562E4 (0x804562E4): los seis abanicos de balas aleatorias usan un segmento de 50 (el
-  original carga 50.0f; nuestro EggShoot_unk usa 30). Con una segunda inline (`EggShootFan_unk`) baja 89,532 -> 89,511;
-  parche `docs/auditoria-20261212-LastCocoonEgg-fn_804562E4.patch`. En el port, con `#if TARGET_PC` provisional.
+  original carga 50.0f; nuestro EggShoot_unk usa 30). La bajada de 89,532 a 89,511 que se midio primero era de la
+  numeracion `@N` sin re-emparejar: con `precommit.sh --pd` (re-emparejado de etiquetas) sube a 89,54 y no baja nada.
+  **Aplicado en la rama b** (segunda inline `EggShootFan_unk`); el `#if TARGET_PC` provisional del port sobra.
 - **D2** sCommands_unk de Em302Kraken y Em302KrakenMp: el terminador del original es `{"\0\xff", 0}` (un `{ {0, -1} }`
   que ata los dos valores al nombre), no `{"", -1}`: la busqueda del original no se para ahi (todas las busquedas
   encuentran su nombre antes). Igualarlo haria que el PC se saliera de la tabla con un nombre desconocido: no aplicado.
@@ -222,6 +224,8 @@ virtuales nuevas: solo enlace), SequenceHolder (copia debil fusionada), TacView/
 - callset (15): inlines (Task fn_800D32B8 llama a fn_800D37B8 en el original: mismo efecto; llamarla sube esa funcion y baja fn_800D2D7C, que la inlinea), copias debiles con otro nombre.
 
 ## Hallazgos
+
+- Una decision "baja un 0,02" puede ser solo la numeracion `@N`: medir siempre con `precommit.sh --pd` (re-emparejado) antes de dejarla pendiente (D1 subia; D3 baja de verdad tras re-emparejar).
 
 - objdiff no ve el valor de las constantes en coma flotante (compara etiquetas): blend 0.0f por 1.0f, umbrales y
   escalas. `consts.py` las lee del objeto por indice de simbolo (hay `@N` repetidos en un mismo `.o`).
