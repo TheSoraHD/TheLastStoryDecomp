@@ -490,8 +490,14 @@ extern "C" float fn_8006EF48(Font_unk* self, float size, const wchar_t* text, fl
     }
     return w;
 }
+// inferred: quotient through an inline with the operands as parameters (gives the registers of the
+// first advance of fn_8006F17C; name invented)
+static inline float Quot_unk(float a, float b) {
+    float r = a / b;
+    return r;
+}
+
 // inferred: width of one character
-// NONMATCHING: 99.7% - f3/f6 swapped (int->float constant)
 extern "C" float fn_8006F17C(Font_unk* self, unsigned int c, int proportional, int font, float size) {
     float w = 0.0f;
     if (proportional) {
@@ -499,7 +505,7 @@ extern "C" float fn_8006F17C(Font_unk* self, unsigned int c, int proportional, i
         if (self->fn_8006D680(c, size, font, &ref)) {
             FontGlyph_unk& g = self->mInfos[ref.mFont][ref.mStyle][ref.mSize].mGlyphs[ref.mGlyph];
             float k = 0.0f;
-            w += size * (2.0f * (g.m08 / 32767.0f));
+            w += size * (2.0f * Quot_unk(g.m08, 32767.0f));
             w += size * (2.0f * (g.m0A / 32767.0f));
             w += size * (2.0f * (g.m0C / 32767.0f));
             w -= 2.0f * (size * k);
