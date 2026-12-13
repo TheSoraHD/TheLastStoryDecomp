@@ -168,7 +168,7 @@ for di, dl in enumerate(body):
     if not md:
         continue
     ind, typ, var, init = md.groups()
-    if typ.strip() not in ('float', 'int', 'double') or not re.search(r'[-+*/]', init):
+    if typ.strip() not in ('float',) or not re.search(r'[-+*/]', init) or '(int)' in init:
         continue
     for mc in chain_re.finditer(init):
         ch = mc.group(1)
