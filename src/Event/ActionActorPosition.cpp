@@ -1221,6 +1221,7 @@ int ActionActorNode::vf08(Action* arg) {
     int fadeIn = arg->m18;
     int end = arg->m14;
     int fadeOut = arg->m1C;
+    int length = end - start;
     float t = 1.0f;
     if (now <= (float)(start + fadeIn) && fadeIn >= 1) {
         float left = (float)(start + fadeIn) - arg->fn_805381C8()->m198;
@@ -1251,7 +1252,7 @@ int ActionActorNode::vf08(Action* arg) {
             pos = basePos + dPos * dist;
             rot = baseRot + dRot * t;
         }
-    } else if (now >= (float)(end - fadeOut) && fadeOut >= 1) {
+    } else if (now >= (float)(length - fadeOut) && fadeOut >= 1) {
         float k = 1.0f - (now - (float)(end - fadeOut)) / (float)fadeOut;
         pos *= k;
         rot *= k;
