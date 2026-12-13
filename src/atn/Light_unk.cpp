@@ -131,15 +131,18 @@ static inline float RadiusOf_unk(const atn::Light* light) {
     return light->mRadius;
 }
 
-// NONMATCHING: 99.32% - order of the loads of 2.0f and the radius in the spot light (case 2)
 void atn::Light::fn_800795DC() {
     switch (mType) {
     case 3:
         lbl_8087EEB0->fn_80063D3C(mPos, RadiusOf_unk(this), 0.0f, ToARGB_unk(mColor));
         break;
-    case 2:
-        lbl_8087EEB0->fn_800641CC(mPos, mDir, ToARGB_unk(mColor), 2.0f * mRadius, mAngle, 0.0f);
+    case 2: {
+        // inferred: the color first, then the radius (order of the loads of the original)
+        unsigned int color = ToARGB_unk(mColor);
+        float r = mRadius;
+        lbl_8087EEB0->fn_800641CC(mPos, mDir, color, 2.0f * r, mAngle, 0.0f);
         break;
+    }
     }
 }
 
