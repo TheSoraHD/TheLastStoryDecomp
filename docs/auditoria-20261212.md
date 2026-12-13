@@ -68,6 +68,7 @@ de `symex.py` en `/home/claude/scratch/symex-cache`).
 | `opcount.py` | 5 | cuentas de operaciones aritmeticas por funcion entre 90 y 100 % |
 | `inlinecopies.py` | 5 | ayudantes inline copiados con cuerpos distintos (0 reales) |
 | `randorder.py` | 5 | orden y uso de los `rand()` (0 reales) |
+| `callseq.py` | c | secuencia de llamadas alineada (0 reales: inline frente a llamada) |
 
 ## Errores reales
 
