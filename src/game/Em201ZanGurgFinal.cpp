@@ -2351,9 +2351,9 @@ struct ZanUIHint_unk : public GameUIElem1C_unk {
 inline void TakeShield_unk(Em201ZanGurgFinal* z, CharaTask* leader) {
     WeaponParamEntry_unk* data = (WeaponParamEntry_unk*)z->m1624->m274;
     (Inventory::instance_)->fn_8044D104(data->mKind, data->mId, 0, leader->m50);
-    chr::CharaPart_unk* old = leader->mParts.mData[1];
+    chr::CharaPart_unk* old = leader->mParts.mData[0]; // inferred: the part of the weapon (0x654 in the original), not the shield slot
     fn_80044E0C(old, 1);
-    leader->mParts.mData[1] = z->m1624;
+    leader->mParts.mData[0] = z->m1624;
     leader->fn_8014EF48();
     if (leader->m648 == old) {
         leader->fn_8014DEE4(0, 0, 0);

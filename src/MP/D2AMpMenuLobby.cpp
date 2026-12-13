@@ -1627,7 +1627,7 @@ void D2AMpMenuLobby::fn_804C28A0(int count) {
 // colors the logo for the players under 407000 (0x635D8) frames and moves Ruri for the others
 void D2AMpMenuLobby::fn_804C2994(int id) {
     int versus[9] = {0, 0, 1, 0, 0, 0, 2, 0, 0};
-    int raid[5] = {0, 0, 0, 0, 1};
+    int raid[5] = {0, 0, 0, 0, 2};
     mE58 = D2AMpMenu::sInstance->mC4 == 2 ? raid[id] : versus[id];
     const char* names[3] = {"draw1", "draw2", "draw3"};
     for (int i = 0; i < 3; i++) {

@@ -351,7 +351,7 @@ void D2AMpMenuFriendRoom::fn_804BB10C() {
     }
 }
 
-// NONMATCHING: 94.57% - inlined vector<int>::push_back and the loop registers
+// NONMATCHING: 95.85% - inlined vector<int>::push_back and the loop registers
 void D2AMpMenuFriendRoom::fn_804BB2CC(int refresh) {
     if (refresh != 0) {
         mFC.clear();
@@ -399,7 +399,8 @@ void D2AMpMenuFriendRoom::fn_804BB2CC(int refresh) {
                 SetPaneText_unk(&m50[i]->mData.m10, "string0028(1)", list->fn_8050F724(mFC[index]));
                 int msg;
                 if (state == 1) {
-                    if (lbl_8087F610->fn_804DC7C0(mFC[index]) >= lbl_8087F610->fn_804DC80C(mFC[index])) {
+                    int members = lbl_8087F610->fn_804DC7C0(mFC[index]);
+                    if (members >= lbl_8087F610->fn_804DC80C(mFC[index])) {
                         msg = 0x123;
                     } else {
                         frame = 12.0f;

@@ -1288,8 +1288,8 @@ void EnemyQuarkStand::fn_8034AE48() {
 
 // inferred: state 13 (the sword is stuck in a character, motion 0x14A from state 12): at frame 27 the
 // character is stuck (chr::ControlStickByQuark), then the camera follows the "rightarm" node and at frame 88
-// the sword fires "StickSkill"; the state ends after "AttackedMaxInStick" hits
-// NONMATCHING: 89.52% - the original copies the default camera parameters (GameTask::m588) with the
+// the sword fires "StickSkill"; the state ends after "AttackedMaxInStick" hits (state 14, motion 0x33)
+// NONMATCHING: 99.39% - the original copies the default camera parameters (GameTask::m588) with the
 // FPRs f29-f31 live across Set_unk (same open case as EnemyTrista::fn_8035D294) and the look/node copies sit
 // in other slots; ~4 forms (copy ctor, member copy, inline Set_unk)
 void EnemyQuarkStand::fn_8034B8CC() {
@@ -1359,8 +1359,8 @@ void EnemyQuarkStand::fn_8034B8CC() {
         // inferred: as fn_8034F41C without the change of m14C0
         fn_8034F384();
         fn_8016E970(3);
-        m58C = 0;
-        QuarkPlayMotion_unk(&mMotion, 2, 1, 0, 1.0f);
+        m58C = 14; // inferred: li r3, 0xe in the original (motion 0x33 once, not the idle loop)
+        QuarkPlayMotion_unk(&mMotion, 0x33, 0, 0, 1.0f);
         if (m180B != 0) {
             GameTask* f = lbl_8087F430;
             f->mCamera.m834 = 0;

@@ -493,6 +493,8 @@ void Em203GreaterDaemonRed::vf10() {
         case 21:
             fn_80299A7C();
             break;
+        case 22: // inferred: down (StartState22_unk): nothing while down; the jump table sends it past the switch
+            break;
         case 2:
             vfEC();
             break;
@@ -958,7 +960,11 @@ void Em203GreaterDaemonRed::fn_80297474() {
         float end = mMotion.mTracks[0].m08;
         if (end > mMotion.fn_80097D7C(0)) {
             m14B4 = 2;
-            PlayMotion_unk(2, 1, 0, 1.5f);
+            // inferred: blend 1.0f (the original passes the 1.0f of m20 in f1)
+            mMotion.m34C = 1;
+            mMotion.mTracks[0].m20 = 1.0f;
+            mMotion.mTracks[0].m0C = 1.5f;
+            mMotion.fn_80097C08(0, 2, 1, 0, 1, 1.0f, 0.1f);
             m14B8 = 0;
             lbl_8087F3C0->fn_80239DAC(this, 1002, 1);
             m14B4 = 2;

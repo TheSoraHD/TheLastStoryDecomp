@@ -167,7 +167,7 @@ NewCampPartsMapSelect* NewCampPartsMapSelect::fn_8051B920(atn::Task* parent) {
     return 0;
 }
 
-// NONMATCHING: 92% - the arrays of the points and routes are not peeled in the original (first element
+// NONMATCHING: 93.01% - the arrays of the points and routes are not peeled in the original (first element
 // stored before the loop here), the float temporaries and the colours
 NewCampPartsMapSelect::NewCampPartsMapSelect(atn::Task* parent)
     : NewCampPartsBase(parent), mD4(0), mD5(0), mD6(0), mD7(0), mD8(0), mDC(1), m198C(0), m1990(0),
@@ -216,6 +216,7 @@ NewCampPartsMapSelect::NewCampPartsMapSelect(atn::Task* parent)
     (mBattleBoard = fn_801F3FF8(this, "map_board01_battle.d2a", 0))->fn_800D246C(1);
     (mLogo = fn_801F3FF8(this, "map_logo.d2a", 0))->fn_800D246C(1);
     m18F0 = atn::Vector3(0.0f, 0.0f, 0.0f);
+    m18FC = 0.0f; // inferred: the board scale starts at 0 (the original stores it with m18F0)
     (mMapName = fn_801F3FF8(this, "/data/d2anime/map_name.d2a", 0))->fn_800D246C(1);
     m1900 = 0.0f;
     m5C.vf0C("camera/ui/map_board_camera.xsca");
@@ -551,7 +552,7 @@ void NewCampPartsMapSelect::vf10() {
 // inferred: ranges of the background boards (m1910): area of the cursor and chapters (GameTask::m10D0) in which
 // each board is shown (lbl_8075BE80); names invented
 static const MapSelectRouteEffect_unk sBackRanges_unk[6] = {
-    {0, 400000, 999999}, {0, 0, 400000}, {0, 0, 999999}, {1, 203000, 999999}, {0, 501000, 999999}, {2, 408000, 999999},
+    {0, 401000, 999999}, {0, 0, 401000}, {0, 0, 999999}, {1, 203000, 999999}, {0, 501000, 999999}, {2, 408000, 999999},
 };
 // inferred: offset of the camera of the camp (inline setters of NewCampTask; names invented)
 inline void SetCampPos_unk(NewCampTask* camp, atn::Vector3 pos) {
@@ -603,7 +604,7 @@ void NewCampPartsMapSelect::vf14() {
     mLogo->FreezeTask();
     mBattle->mVisible = 0;
     mGo->mVisible = 0;
-    if (((NewCampTask*)m48)->m458 >= 0.1f) {
+    if (((NewCampTask*)m48)->m458 >= 30.0f) {
         moving = 1;
     }
     if (fn_8050FD20() && ((NewCampTask*)m48)->m11F8 != 1) {
@@ -749,7 +750,7 @@ void NewCampPartsMapSelect::vf14() {
         if (moving) {
             atn::Vector3 ofs(0.0f, 0.0f, 0.0f);
             if (mDC == 0) {
-                if (m19A8 == 0 && lbl_8087F430->m10D0 >= 400000) {
+                if (m19A8 == 0 && lbl_8087F430->m10D0 >= 401000) {
                     ofs += atn::Vector3(0.0f, 60.0f, 0.0f);
                     if (((NewCampTask*)m48)->m136C == 0) {
                         ofs += atn::Vector3(0.0f, 0.0f, 60.0f);
@@ -1384,7 +1385,7 @@ inline atn::Vector3 GetPointPos_unk(MapSelectPoint_unk* point, const atn::Vector
 
 // inferred: moves the cursor of the map with the stick: it snaps to the nearest point of an open route of the
 // area within m481C (slower over the point already selected), then it is kept inside the area (the main
-// map from chapter 400000 on is larger)
+// map from chapter 401000 on is larger)
 // NONMATCHING: 91.7% - the loop over the points keeps the index (lwzu), scheduling of the position temporaries
 void NewCampPartsMapSelect::fn_805212BC() {
     atn::Vector3 move;
@@ -1444,7 +1445,7 @@ void NewCampPartsMapSelect::fn_805212BC() {
         atn::Vector3 lo(0.0f, 0.0f, 0.0f);
         atn::Vector3 hi(0.0f, 0.0f, 0.0f);
         if (m19A8 == 0) {
-            if (lbl_8087F430->m10D0 >= 400000) {
+            if (lbl_8087F430->m10D0 >= 401000) { // inferred: from chapter 401000 (lis 6; addi 0x1E68 in the original)
                 lo += atn::Vector3(0.0f, 60.0f, 0.0f);
                 lo += atn::Vector3(-20.0f, -30.0f, 0.0f);
                 hi += atn::Vector3(0.0f, 60.0f, 0.0f);

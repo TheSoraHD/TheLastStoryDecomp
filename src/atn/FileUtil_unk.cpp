@@ -11,7 +11,7 @@ extern "C" char* strncpy(char* dst, const char* src, unsigned long n);
 // CMPR (S3TC/DXT1) encoder. Pixels are RGBA8, 4x4 per block; a block is two RGB565 colors and
 // sixteen 2-bit indices.
 
-// NONMATCHING: 95.4% - register allocation and scheduling of the palette and index packing
+// NONMATCHING: 95.55% - register allocation and scheduling of the palette and index packing
 // inferred: encodes a block with four colors (c0 > c1); rgb0/rgb1 are the 8-bit endpoints
 extern "C" void fn_80068DB0(unsigned short c0, unsigned short c1, const unsigned char* rgb0,
                             const unsigned char* rgb1, const unsigned char* pixels, unsigned char* out) {
@@ -57,17 +57,17 @@ extern "C" void fn_80068DB0(unsigned short c0, unsigned short c1, const unsigned
         pixels += 4;
         dst++;
     }
-    out[0] = c1 >> 8;
-    out[1] = c1;
-    out[2] = c0 >> 8;
-    out[3] = c0;
+    out[0] = c1; // inferred: the endpoints are written low byte first (stb of the value, then of value >> 8)
+    out[1] = c1 >> 8;
+    out[2] = c0;
+    out[3] = c0 >> 8;
     out[4] = idx[0] | (idx[1] << 2) | (idx[2] << 4) | (idx[3] << 6);
     out[5] = idx[4] | (idx[5] << 2) | (idx[6] << 4) | (idx[7] << 6);
     out[6] = idx[8] | (idx[9] << 2) | (idx[10] << 4) | (idx[11] << 6);
     out[7] = idx[12] | (idx[13] << 2) | (idx[14] << 4) | (idx[15] << 6);
 }
 
-// NONMATCHING: 84.1% - scheduling of the palette loads and registers (as fn_80068DB0)
+// NONMATCHING: 84.29% - scheduling of the palette loads and registers (as fn_80068DB0)
 // inferred: encodes a block with three colors and transparency (c0 <= c1)
 // inferred: half of a channel (unsigned shift)
 inline unsigned int Half_unk(unsigned int c) {
@@ -118,10 +118,10 @@ extern "C" void fn_80069060(unsigned short c0, unsigned short c1, const unsigned
         pixels += 4;
         dst++;
     }
-    out[0] = c0 >> 8;
-    out[1] = c0;
-    out[2] = c1 >> 8;
-    out[3] = c1;
+    out[0] = c0; // inferred: low byte first, as fn_80068DB0
+    out[1] = c0 >> 8;
+    out[2] = c1;
+    out[3] = c1 >> 8;
     out[4] = idx[0] | (idx[1] << 2) | (idx[2] << 4) | (idx[3] << 6);
     out[5] = idx[4] | (idx[5] << 2) | (idx[6] << 4) | (idx[7] << 6);
     out[6] = idx[8] | (idx[9] << 2) | (idx[10] << 4) | (idx[11] << 6);

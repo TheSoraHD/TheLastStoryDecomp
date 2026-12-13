@@ -1,3 +1,4 @@
+#include "atn/PostFxManager.h"
 #include "game/MapTask.h"
 #include "atn/AABB_unk.h"
 #include "game/GameTask.h"
@@ -442,8 +443,8 @@ void MapTask::vf14() {
     }
 }
 
-// NONMATCHING: 93.20% - the post effect colour store is missing (lbl_8087EF8C + 0x2EC = zero, a member of the
-// god ray of atn::PostFxManager, which has no header yet: it is defined in atn/LinearAllocator.cpp)
+// NONMATCHING: 96.57% - registers and scheduling (the god ray colour of atn::PostFxManager is cleared as in the
+// original, lbl_8087EF8C + 0x2EC)
 // inferred: resets the render settings to their defaults (the map file sets them again) and creates the
 // parts of the map file
 void MapTask::fn_8049ED90() {
@@ -471,6 +472,11 @@ void MapTask::fn_8049ED90() {
             deferred = 1;
         }
         lbl_8087EFA8->m398 = deferred;
+        // inferred: the current god ray color is cleared
+        lbl_8087EF8C->mGodRay.mColor.r = 0.0f;
+        lbl_8087EF8C->mGodRay.mColor.g = 0.0f;
+        lbl_8087EF8C->mGodRay.mColor.b = 0.0f;
+        lbl_8087EF8C->mGodRay.mColor.a = 0.0f;
         for (int i = 0; i < 0x14; i++) {
             if (atn::RenderManager::instance_->mLayers[i] != 0) {
                 atn::RenderManager::instance_->mLayers[i]->m04 = 1;

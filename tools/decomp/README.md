@@ -105,3 +105,25 @@ Sin argumentos recorren todas las unidades del juego sin enlazar que tienen fuen
 - `valscore.py <unidad> <simbolo> [--show]`: instrucciones distintas entre el objetivo y nuestro .o comparando cada relocalizacion por su **contenido** (bytes de la constante, texto de `@stringBase0`) y los saltos por su desplazamiento en la funcion: 0 = 100 % tras `pd.sh` (confirmar con objdiff). objdiff penaliza el pool renumerado; la normalizacion antigua de mutsweep `--norm`/regperm aceptaba una constante distinta. Puntuacion de `regperm.py` y `rpmin.py`. (revision-parches-20261208)
 - `probegen.py <repo> <unidad> <simbolo> <out> <kind>` y `probesweep.sh <copia> <kind> <lista> <log>`: variantes para `var.py` con las formas de casi100-20261211 sobre las sentencias de una funcion: `mref` (miembro escrito por `MemberRef_unk(obj, &Clase::m)`, igual que un accesor con nombre que devuelve `T&`), `mof` (leido por `MemberOf_unk`), `vassign` (`VecAssign_unk` con el origen en local, `const&`, destino por referencia), `castloc` (`((T*)e)->` por un puntero local), `argof`/`cref` (miembro pasado como argumento por `const&`), `vlocal` (`Vector3` asignado desde un local). La sonda ganadora se reescribe con nombre (accesor, alias `const&`, local) y se vuelve a comprobar. `probesweep.sh` corre en una copia del repo. (casi100-20261211)
 - `rpmin.py <unidad> <simbolo> <diff>`: reduce un diff ganador linea a linea y por parejas con `valscore`. (permuta-20261207, revision-parches-20261208)
+
+## Auditoria de logica (`tools/decomp/audit/`, auditoria-20261212)
+
+Errores que objdiff no ve: compara etiquetas y no valores, no mira las entradas de las tablas de salto ni los
+datos de las unidades sin enlazar. Base comun: `symex.py` (evaluador simbolico de los `.o`: de donde sale cada
+argumento de cada `bl`, stores, compares y cargas con la direccion como expresion; reubicaciones por indice de
+simbolo, cadenas y datos por contenido, cache en `/home/claude/scratch/symex-cache`, borrarla tras cambiarlo).
+Todos recorren las unidades con `.o` original y nuestro (`report.json`) y escriben una linea por candidato.
+
+- `variadic.py`: llamadas a funciones variadicas: argumentos frente a los `%` del formato y registros que el original escribe de mas.
+- `args.py`: llamadas emparejadas: argumentos que faltan, sobran, cambiados de sitio o con otro valor (`val`; `valn` si un lado es ruidoso: revisar las que tienen una cadena en un lado); aridad del destino por los registros que lee el original; uso de r3/f1.
+- `consts.py`: constantes de `.sdata2/.rodata` y cadenas por instruccion (en orden al 100 %, multiconjunto por debajo).
+- `storecmp.py [--values]`: constantes (o valores) guardados en la misma direccion o comparados con la misma expresion.
+- `imms.py`, `callset.py`, `callorder.py`: inmediatos de un solo lado, llamadas de un solo lado, mismas llamadas en otro orden.
+- `fieldset.py`, `widths.py`: campos de un solo lado junto a otro del otro lado (miembro equivocado); el mismo campo con otro ancho o tipo.
+- `signscan.py`, `preds.py`: comparaciones ordenadas con y sin signo; predicados (operandos + relacion del salto, canonicos) con otra relacion (`>` por `>=`).
+- `sigarity.py`: firmas declaradas mas cortas que lo que lee la funcion original.
+- `jtcmp.py [--bodies]`: tablas de salto de los switch frente al original (destino de cada entrada; `--bodies`, primera llamada de cada caso). Encontro dos casos cambiados al 100 % (Em204BigMulue vf108, Em203GreaterDaemonRed vf10).
+- `datacmp.py [--all] [--anon]`: datos y vtables de las unidades sin enlazar simbolo a simbolo (`--anon`: tambien `@N`: tablas locales `const` y pools de cadenas anchas).
+- `symsize.py`, `secmove.py`: tamano de los objetos con nombre; objetos iniciados en un lado y en bss en el otro.
+- `addends.py`, `ctors.py`, `weakodr.py`: desplazamientos de las reubicaciones al 100 %; entradas de `.ctors`/`.dtors`; funciones debiles con el mismo nombre y cuerpos distintos en varias unidades (en PC se queda una).
+- Fuera de esta carpeta: `mnemcheck.py` (100 % con otro mnemonico) en todas las unidades, `sigcheck.py` (firmas entre unidades).

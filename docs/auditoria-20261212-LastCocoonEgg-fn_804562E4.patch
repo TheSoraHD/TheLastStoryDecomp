@@ -1,0 +1,35 @@
+diff --git a/src/game/LastCocoonEgg.cpp b/src/game/LastCocoonEgg.cpp
+index a2b0c7d4..d61a0283 100644
+--- a/src/game/LastCocoonEgg.cpp
++++ b/src/game/LastCocoonEgg.cpp
+@@ -936,6 +936,21 @@ inline void EggShoot_unk(LastCocoonEgg* egg, atn::Vector3 dir) {
+     BattleTask* mgr = lbl_8087F048;
+     mgr->fn_800F8574(egg, fn_80219E6C(0x5AB), &from, &dir, 0, 0x24, 0, 0.0f, 1.0f);
+ }
++// inferred: the same with the 50-long segment of the random fans (50.0f in the original; name invented)
++inline void EggShootFan_unk(LastCocoonEgg* egg, atn::Vector3 dir) {
++    atn::Vector3 from = egg->mPos;
++    from.y += 10.0f;
++    EggSegment_unk seg;
++    seg.mStart = from + dir * 50.0f;
++    seg.mEnd = from;
++    atn::ColliResult_unk result;
++    if (fn_80053BD0(&result, (const atn::ColliCapsuleShape_unk*)&seg,
++                    (const atn::ColliCapsuleShape_unk*)&egg->mColli.m3C) != 0) {
++        from = result.m04;
++    }
++    BattleTask* mgr = lbl_8087F048;
++    mgr->fn_800F8574(egg, fn_80219E6C(0x5AB), &from, &dir, 0, 0x24, 0, 0.0f, 1.0f);
++}
+ // inferred: rotation matrix z, y, x with the angle compared on the right (as in game/EnemyQuarkSecond.cpp)
+ inline void EggRotate2_unk(Mtx m, char axis, float rad) {
+     if (0.0f != rad) {
+@@ -1007,7 +1022,7 @@ void LastCocoonEgg::fn_804562E4() {
+                     PSMTXRotRad(rz, 'z', 6.2831855f * ((float)(rand() % 1001) / 1000.0f));
+                     PSMTXMultVec(rz, &dir, &dir);
+                     PSMTXMultVec(m.m, &dir, &dir);
+-                    EggShoot_unk(this, dir);
++                    EggShootFan_unk(this, dir);
+                 }
+             }
+             m12CC = 0.0f;

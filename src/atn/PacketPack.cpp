@@ -5615,7 +5615,7 @@ int PPManager2_unk::fn_804E82C4(int slot) {
     int index = ref->mIndex;
     MpMessage_unk* msg = this->Messages_unk().fn_804C54FC(category, index);
     if (category == 20) {
-        int table[26] = {0, 2, 3, 4, 6, 5, 1, 8, 7, 9, 14, 17, 17, 17, 16, 16, 16, 11, 11, 12, 18, 18, 0, 13, 19, 0};
+        int table[26] = {0, 2, 3, 4, 6, 5, 1, 8, 7, 9, 14, 17, 17, 17, 16, 16, 16, 11, 12, 18, 18, 0, 13, 19, 0, 0};
         PPPlayer_unk* own = this->fn_804DD158(lbl_8087F628->GetMyAid_unk());
         if (own != 0) {
             MpMessage_unk* found = 0;
@@ -10003,17 +10003,25 @@ int MP::ManagerMP::vf0C() {
     return result;
 }
 
-extern "C" int fn_804FC510() {
+namespace atn {
+namespace net {
+
+// inferred: the three empty virtuals of the base packer (slots 0x18, 0x14 and 0x10 of the vtable of the original,
+// emitted in this order; they were extern "C" fn_804FC510/518/520)
+FuncMessage* PacketPack::vf18(unsigned char id) {
     return 0;
 }
 
-extern "C" int fn_804FC518() {
+unsigned char PacketPack::vf14(int arg) {
     return 0;
 }
 
-extern "C" int fn_804FC520() {
+unsigned char PacketPack::vf10() {
     return 0;
 }
+
+} // namespace net
+} // namespace atn
 
 namespace MP {
 

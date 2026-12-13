@@ -230,7 +230,7 @@ void EventCamera_unk::fn_80112B64(const atn::Vector3& pos, Path path, int keep) 
     point.mRotY = 0.0f;
     path.mPoints.push_back(point);
     path.fn_8054875C();
-    if (path.mPoints.size() > 2) {
+    if ((int)path.mPoints.size() > 2) {
         path.fn_80547EA0(&path.mPoints[0]);
     }
 }

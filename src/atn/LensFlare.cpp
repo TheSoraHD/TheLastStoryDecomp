@@ -161,8 +161,9 @@ void LensFlare::vf10(RenderManager* arg) {
         atn::AABB_unk box;
         box.mMin = sphere.mCenter - Vector3(r, r, r);
         box.mMax = sphere.mCenter + Vector3(r, r, r);
+        // inferred: occluded fraction of the box (1.0f: hidden, no flare; the original compares with 1.0f)
         float visible = atn::RenderManager::instance_->fn_800C169C(&box);
-        if (visible != 0.0f) {
+        if (visible != 1.0f) {
             atn::AABB_unk screen;
             screen.fn_8006FEBC(&box);
             float area = (screen.mMin.x - screen.mMax.x) * (screen.mMin.y - screen.mMax.y);

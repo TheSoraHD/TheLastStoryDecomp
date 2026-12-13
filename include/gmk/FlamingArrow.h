@@ -33,7 +33,8 @@ public:
     virtual void vf14();
     virtual int vf1C();
     virtual void vf20();
-    virtual void vf24();
+    // inferred: empty override of GimmickCommon::Start (slot 0x28 of the vtable of the original; it was named vf24)
+    virtual void Start();
     virtual int vf40(GimmickMsg_unk* msg);
     virtual int vf60();
 

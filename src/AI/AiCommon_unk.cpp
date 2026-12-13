@@ -24,7 +24,7 @@ extern "C" atn::Vector3 lbl_807C7030;                // inferred: zero vector
 // inferred: current character and its link with 16 known characters (set by AI/AiUtil_unk)
 extern "C" CharaTask* lbl_8087EE60;
 extern "C" TeamAI_unk* lbl_8087EE64;
-extern "C" int fn_80018C80(void* ai, int arg, float angle);
+extern "C" int fn_80018C80(void* ai, CharaTask* chara, int arg4, int arg5, float range, float min, float max);
 extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" GameTask* lbl_8087F430;
 extern "C" BattleTask* lbl_8087F048; // inferred: the battle manager
@@ -452,11 +452,13 @@ extern "C" int fn_8001B984(CharaTask* chara) {
     return lbl_8087EE68->fn_800197A4(&out, &count, chara, &back, 0, 60.0f);
 }
 
-extern "C" int fn_8001BA88(int arg, float angle) {
-    if (angle < 0.0f) {
-        angle = 360.0f;
+// inferred: the callers (AI/AI_archer_attack01) pass the chara, a route point, two ints and three floats; the
+// point is not used (the original only moves r3 into r4) and the rest reach fn_80018C80 in place
+extern "C" int fn_8001BA88(CharaTask* chara, int point, int arg4, int arg5, float range, float min, float max) {
+    if (range < 0.0f) {
+        range = 360.0f;
     }
-    return fn_80018C80(lbl_8087EE68, arg, angle);
+    return fn_80018C80(lbl_8087EE68, chara, arg4, arg5, range, min, max);
 }
 
 extern "C" int fn_8001BAA4(CharaTask* chara, int bit) {

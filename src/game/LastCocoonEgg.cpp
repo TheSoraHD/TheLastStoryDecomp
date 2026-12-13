@@ -1117,7 +1117,7 @@ void LastCocoonEgg::fn_804570F4(CharaTask* target) {
         m14EC.m34C = 1;
         m14EC.mTracks[0].m20 = 1.0f;
         m14EC.mTracks[0].m0C = 0.7f;
-        m14EC.fn_80097C08(0, 0x13F, 0, 1, 1, 0.0f, 0.1f);
+        m14EC.fn_80097C08(0, 0x13F, 0, 1, 1, 1.0f, 0.1f); // inferred: blend 1.0f (the f1 of m20 in the original)
         m14EC.mTracks[0].m08 = 21.0f;
         m1908 = target;
         if (target != 0 && m1904 != 0) {

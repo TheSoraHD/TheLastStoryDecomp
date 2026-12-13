@@ -476,7 +476,7 @@ void MiniMapTask::fn_804AAD68(CharaTask* chara, const atn::Color* color) {
             return;
         }
     }
-    int marker = fn_804AABA8(chara->mPos, *color, 1.0f);
+    int marker = fn_804AABA8(chara->mPos, *color, 0.5f); // inferred: half-size mark (0.5f in the original)
     if (marker != -1 && !mCharaMarks.full()) {
         mCharaMarks.PushBack_unk(MiniMapCharaMark_unk(chara, marker));
         mMarkers[marker].m24 = 0;
