@@ -127,4 +127,5 @@ Todos recorren las unidades con `.o` original y nuestro (`report.json`) y escrib
 - `symsize.py`, `secmove.py`: tamano de los objetos con nombre; objetos iniciados en un lado y en bss en el otro.
 - `addends.py`, `ctors.py`, `weakodr.py`: desplazamientos de las reubicaciones al 100 %; entradas de `.ctors`/`.dtors`; funciones debiles con el mismo nombre y cuerpos distintos en varias unidades (en PC se queda una).
 - `brdiff.py [unidad...]`: `b`/`blr` incondicionales que solo tiene un lado en las funciones por debajo del 100 % (un `break` o `return` que falta o sobra); casi todo son formas, mirar el contexto con objdiff. Con clang (`compile_commands.json` del port, `-Wimplicit-fallthrough -Wsometimes-uninitialized -Warray-bounds...`) salen los mismos sitios desde el fuente.
+- `vcalls.py [unidad...]`: slots de vtable de las llamadas virtuales (`lwz r12, OFF; mtctr r12; bctrl`) de un solo lado por funcion (una llamada al `vfXX` equivocado). Sin hallazgos en el juego (auditoria-20261212b); solo MSL por inlining.
 - Fuera de esta carpeta: `mnemcheck.py` (100 % con otro mnemonico) en todas las unidades, `sigcheck.py` (firmas entre unidades).

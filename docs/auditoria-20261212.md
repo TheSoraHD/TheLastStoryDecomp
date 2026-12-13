@@ -53,6 +53,7 @@ de `symex.py` en `/home/claude/scratch/symex-cache`).
 | `datacmp.py` | 5 | datos y vtables de las unidades sin enlazar, simbolo a simbolo (overrides en otro slot) |
 | `brdiff.py` | 5 | `b`/`blr` que solo tiene un lado en las funciones por debajo del 100 % (`break`/`return` que falta o sobra) |
 | clang `-W...` (compile_commands del port) | 5 | avisos de clang en las fuentes del juego: fallthrough, uninitialized, array-bounds, tautological, self-assign |
+| `vcalls.py` | 5 | slots de vtable de las llamadas virtuales de un solo lado (0 en el juego) |
 
 ## Errores reales
 
@@ -112,6 +113,7 @@ Pendientes y de depuracion:
 
 - clang (1857 avisos en 565 unidades): sometimes-uninitialized AiTarget `found` y Em203GreaterDaemon fn_8028AFD8 (el original igual), array-bounds PaletteTable `[32]` y GameTask `mKeyState[-2]` (anotados), bitfield 9 en 3 bits de MaterialParser fn_8007FAF0 (el original carga 9), comparacion de arrays con 0 (Em203Red m14D4, Ghoul m150C: el original compara la direccion), self-assign (FlyObj, ColliTest: originales), `mD4 = x != -1` de D2AMpMenu (el original guarda el bool), `&&` dentro de `||` de AiTarget vf14 (el original igual), atoi descartados de las tablas (originales), fallthrough de NewTitleTask vf10, ActionEffectPlay vf0C y GameUI fn_803D2A6C (el original cae igual).
 - clang, solo del PC: D2AMpMenuFriendRoom fn_804BA970 compara con `wcscmp` el `.data()` de un `basic_string<wchar_t>` temporal ya liberado (el original llama a `__dl` antes; en la Wii la memoria sigue igual); NumberFormat `va_arg(args, wchar_t)`. Arreglados en el port con `#if TARGET_PC`.
+- clang -Wunused-variable/-Wunused-but-set-variable (79): lecturas muertas del original (DamageCalc `cut` de 0x45, ActionEffectPlay `pos`/`range`: el original hace la llamada y no usa el valor), casi todas ya anotadas con `// inferred: unused`.
 - brdiff (89 funciones con algun `b` de un solo lado): formas de bool (`li 1; b; li 0`), condiciones invertidas, entradas de bucle, `case` vacios con dos `b`, ternarios en otro orden; reales solo NewCampOptionItem_unk fn_80526358.
 
 Tipo 1 (variadicas):
