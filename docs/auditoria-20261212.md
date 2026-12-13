@@ -49,6 +49,7 @@ de `symex.py` en `/home/claude/scratch/symex-cache`).
 | `ctorinit.py` | 5 | palabras de `this` que el constructor original escribe y el nuestro no (miembros sin iniciar) |
 | `strextra.py` | 2 | cadenas de nuestros pools que el original no tiene (un nombre de nodo, panel o sonido escrito de otra forma) |
 | `casemap.py` | 2 | switch como cadena de `cmpwi N; beq`: primera llamada del cuerpo de cada valor en los dos lados |
+| `vtglobal.py` | 5 | vtables del original frente a las nuestras aunque las emita otra unidad |
 | `datacmp.py` | 5 | datos y vtables de las unidades sin enlazar, simbolo a simbolo (overrides en otro slot) |
 
 ## Errores reales
@@ -185,6 +186,10 @@ virtuales nuevas: solo enlace), SequenceHolder (copia debil fusionada), TacView/
 - onlystores --loads --side ours (31): mismas lecturas por otra via (Model fn_80091684 m50, WindyItem por psq), bucles y copias; nada real.
 
 - casemap (53): epilogos `_restgpr` con otro registro, inlines y polaridad de `beq`/`bne` (ForestSpider vf110 `continue`, GameCamera fn_80390A88 con la misma condicion de TacView mA78, CharaTask fn_8014C540); nada real.
+
+- vtglobal (1): solo la etiqueta RTTI de HBM FrameController; ninguna vtable emitida en otra unidad con otro slot.
+- storecmp --values al 100 % (256 lineas): tablas con nombre en el original y anonimas aqui (GameOverTask `sMsgTitle`...: mismos valores), boost::function y estaticos locales.
+- callset (15): inlines (Task fn_800D32B8 llama a fn_800D37B8 en el original: mismo efecto; llamarla sube esa funcion y baja fn_800D2D7C, que la inlinea), copias debiles con otro nombre.
 
 ## Hallazgos
 
