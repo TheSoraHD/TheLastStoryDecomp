@@ -1315,6 +1315,7 @@ void NewCampOptionItem_unk::fn_80526358(int cursor, atn::D3Anime* page) {
             inst->mFrame = 1.0f;
         }
         inst->SetValue0_unk("point", mValue);
+        return;
     }
     int value = mValue;
     NewCampOptionInst_unk* text = GetInst_unk(mAnime);
