@@ -81,6 +81,7 @@ de `symex.py` en `/home/claude/scratch/symex-cache`).
 | storecmp --values (store) | fn_80068DB0 / fn_80069060 (0x80068DB0, 0x80069060) | extremos del bloque CMPR escritos con el byte alto primero | codificador CMPR por CPU (TextureComposite fn_800D6E48, texturas compuestas de los trajes en la Wii): los dos colores de cada bloque con los bytes cambiados; en PC la composicion no pasa por la CPU | byte bajo primero, como el original | 95,37 -> 95,55, 84,07 -> 84,29 | aplicado |
 | onlystores (store) | MapTask::fn_8049ED90 (0x8049ED90) | no borraba el color actual del rayo de luz de los post-efectos (`PostFxManager::mGodRay.mColor`, +0x2EC) | al cargar un mapa, el rayo de luz seguia con el color del mapa anterior hasta que la escena lo volvia a fijar | cuatro stores a 0 | 95,51 -> 96,57 | aplicado |
 | onlystores (store) | NewCampPartsMapSelect ctor (0x8051B984) | `m18FC` (escala del tablero del mapa) sin iniciar | mapa del campamento: en PC la escala del tablero salia con lo que hubiera en memoria hasta el primer cambio | `m18FC = 0.0f` | 92,58 -> 93,01 | aplicado |
+| onlystores --loads (carga) | EnemyQuarkStand::fn_80351480 (0x80351480) | punto de aterrizaje del salto a la altura del objetivo (`mPos + dir * dist`) | Quark (segunda fase, estado 19): con el objetivo mas alto o mas bajo que el centro de la arena, el salto apuntaba a su altura; el original usa la del centro (m160C.y) | `pos = Vector3(t.x + d.x, m160C.y, t.z + d.z)` | 91,20 -> 94,20 | aplicado (rama b) |
 
 Pendientes y de depuracion:
 
@@ -175,6 +176,8 @@ virtuales nuevas: solo enlace), SequenceHolder (copia debil fusionada), TacView/
 
 - symex desensamblaba sin `-M broadway`: binutils lee parte de los `psq_st`/`psq_l` como instrucciones VSX (`xsaddsp`, `lq`), asi que las copias de `Vector3` por pares se perdian (de ahi muchas `lq[...]` en las listas anteriores). Corregido a las 00:00 y repetidos args, storecmp --values, onlystores, fieldset, widths, preds y consts (ficheros `v2-*`): desaparecen falsos positivos (las `Lq` de fieldset, copias psq) y solo salen 3 entradas nuevas en args (LayerShadow vf10 por las inlines y un argumento de mas a una virtual sin parametros en Em203GreaterDaemon fn_802921F8) y 2 en onlystores (MothersSpider `mColli.m48 = mPos`), todas sin efecto.
 - ctorinit (0 tras la correccion; antes Event::Manager por la decodificacion): ningun constructor por debajo del 100 % deja sin escribir un miembro que el original inicia.
+
+- onlystores --loads (143, rama b): lecturas que solo hace el original: muertas (Em309Ghoul m15C8, DropItem GameTask+0x9C), de depuracion (CrowdManager vf14, MapPartsArea vf1C), por otra via (LaserSphere vf10 con `IsState_unk`, ControlThrustForCrab con `mChara`), inlines (LayerShadow, ZanGurgFinal); real: EnemyQuarkStand fn_80351480.
 
 ## Hallazgos
 
