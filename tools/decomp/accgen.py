@@ -44,6 +44,7 @@ def _hdr_end(i):
             return None
     return None
 for i, l in enumerate(src):
+    l = re.sub(r'__declspec\([^)]*\)\s*', '', l)
     if cls:
         short = cls.split('::')[-1]
         ok = re.match(r'^[\w:<>\*& ]*\b%s::%s\(' % (re.escape(short), re.escape(meth)), l) or re.match(r'^%s::%s\(' % (re.escape(short), re.escape(meth)), l)
