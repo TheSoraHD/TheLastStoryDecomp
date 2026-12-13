@@ -160,7 +160,7 @@ virtuales nuevas: solo enlace), SequenceHolder (copia debil fusionada), TacView/
 
 - onlystores (87 del original, 53 nuestros): copias de `Vector3` por psq o por un local (EnemyQuarkSecond m1568.mDir, NewTitleTask mCamera.mUp, MothersSpider m5F4), bucles frente a desenrollados (GameSaveInventory, Chain mJoints2), stores por otra base (GameUI fn_803D83A8, BattleTask fn_800F8C6C), LayerShadow vf10 (inlines fuera de linea); reales: MapTask y NewCampPartsMapSelect (arriba).
 
-- symex desensamblaba sin `-M broadway`: binutils lee parte de los `psq_st`/`psq_l` como instrucciones VSX (`xsaddsp`, `lq`), asi que las copias de `Vector3` por pares se perdian (de ahi muchas `lq[...]` en las listas anteriores). Corregido a las 00:00 y repetidos args, storecmp --values, onlystores, fieldset, widths, preds y consts (ficheros `v2-*`).
+- symex desensamblaba sin `-M broadway`: binutils lee parte de los `psq_st`/`psq_l` como instrucciones VSX (`xsaddsp`, `lq`), asi que las copias de `Vector3` por pares se perdian (de ahi muchas `lq[...]` en las listas anteriores). Corregido a las 00:00 y repetidos args, storecmp --values, onlystores, fieldset, widths, preds y consts (ficheros `v2-*`): desaparecen falsos positivos (las `Lq` de fieldset, copias psq) y solo salen 3 entradas nuevas en args (LayerShadow vf10 por las inlines y un argumento de mas a una virtual sin parametros en Em203GreaterDaemon fn_802921F8) y 2 en onlystores (MothersSpider `mColli.m48 = mPos`), todas sin efecto.
 - ctorinit (0 tras la correccion; antes Event::Manager por la decodificacion): ningun constructor por debajo del 100 % deja sin escribir un miembro que el original inicia.
 
 ## Hallazgos
