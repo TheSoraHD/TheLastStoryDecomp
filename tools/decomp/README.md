@@ -133,4 +133,5 @@ Todos recorren las unidades con `.o` original y nuestro (`report.json`) y escrib
 - `i2f.py [unidad...]`: conversiones de entero a float con y sin signo (`xoris 0x8000`) por funcion; una de menos puede ser una resta que falta (encontro ActionActorNode vf08).
 - `opcount.py [--min P] [unidad...]`: cuentas de operaciones aritmeticas (add/sub/mul/div, float, neg, conversiones) por funcion entre P y 100 %; la mayoria son CSE, desenrollados o bools materializados (`subfic/subi/or/srwi`).
 - `inlinecopies.py`: ayudantes inline con el mismo nombre y firma copiados en varios `.cpp` con cuerpos distintos (52 grupos en auditoria-20261212b: formas o ayudantes distintos con el mismo nombre; las funciones que los usan estan al 100 %).
+- `randorder.py [--diff] [unidad...]`: orden de las llamadas a `rand()` por la firma de lo que se hace con cada resultado (divisor, escala); `--diff`, firmas distintas. Sin hallazgos en auditoria-20261212b.
 - Fuera de esta carpeta: `mnemcheck.py` (100 % con otro mnemonico) en todas las unidades, `sigcheck.py` (firmas entre unidades).

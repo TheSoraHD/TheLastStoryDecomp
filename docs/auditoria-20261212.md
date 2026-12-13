@@ -59,6 +59,7 @@ de `symex.py` en `/home/claude/scratch/symex-cache`).
 | `i2f.py` | 5 | conversiones entero -> float con signo por funcion (una de menos o de mas) |
 | `opcount.py` | 5 | cuentas de operaciones aritmeticas por funcion entre 90 y 100 % |
 | `inlinecopies.py` | 5 | ayudantes inline copiados con cuerpos distintos (0 reales) |
+| `randorder.py` | 5 | orden y uso de los `rand()` (0 reales) |
 
 ## Errores reales
 
