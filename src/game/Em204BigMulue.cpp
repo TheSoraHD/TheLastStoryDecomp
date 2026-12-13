@@ -987,10 +987,10 @@ int Em204BigMulue::fn_802B07F0(int range) {
     return PSVECSquareMag(&d) < (float)(range * range);
 }
 
-// NONMATCHING: 99.97% - register of the yaw in the fmadds of the ray angle (f3, original f1). 99.48 -> 99.77 with
-// the yaw read into a local and the debug distance by LengthSq_unk (mutation sweep); 99.77 -> 99.97 with the
-// stack order of the original (mirrorscan, espejo-20261210): the vectors of the end declared at the top in the
-// order b, a, c, p; hit and from before dir in the loop; c.y cleared before p.y; c copied through a reference
+// inferred: the yaw read into a local and the debug distance by LengthSq_unk (mutation sweep); the stack order of
+// the original (mirrorscan, espejo-20261210): the vectors of the end declared at the top in the order b, a, c, p;
+// hit and from before dir in the loop; c.y cleared before p.y; c copied through a reference; the ray angle added
+// to the yaw local before fmod (register of the fmadds, mixto3-20261213)
 int Em204BigMulue::fn_802B0D90(atn::Vector3* out) {
     int result = 0;
     atn::Vector3 hits[4];
@@ -1004,7 +1004,8 @@ int Em204BigMulue::fn_802B0D90(atn::Vector3* out) {
         s.mCenter += mRot * s.mRadius;
         s.mRadius *= 0.5f;
         float yaw = mRot.y;
-        float ang = fmod(0.5f * (3.1415927f * (float)i) + yaw, 6.2831854820251465);
+        yaw += 0.5f * (3.1415927f * (float)i);
+        float ang = fmod(yaw, 6.2831854820251465);
         if (ang > 3.1415927f) {
             ang -= 6.2831855f;
         }
