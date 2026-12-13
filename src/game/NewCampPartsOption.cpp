@@ -681,6 +681,7 @@ void NewCampPartsOption::vf14() {
         case 0:
             (MenuCommonTask::sInstance)->fn_804A5E40(4, atn::Vector3(lbl_807C7030), 0);
             (MenuCommonTask::sInstance)->fn_804A5E40(3, atn::Vector3(lbl_807C7030), 0);
+            break;
         default:
             (MenuCommonTask::sInstance)->fn_804A5E40(5, atn::Vector3(lbl_807C7030), 0);
             break;
