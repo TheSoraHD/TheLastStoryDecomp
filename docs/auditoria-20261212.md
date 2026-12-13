@@ -56,6 +56,8 @@ de `symex.py` en `/home/claude/scratch/symex-cache`).
 | `vcalls.py` | 5 | slots de vtable de las llamadas virtuales de un solo lado (0 en el juego) |
 | `masks.py` | 5 | mascaras y desplazamientos de un solo lado (bits de banderas) |
 | `globals.py` | 5 | globales con nombre que solo usa un lado (0 reales) |
+| `i2f.py` | 5 | conversiones entero -> float con signo por funcion (una de menos o de mas) |
+| `opcount.py` | 5 | cuentas de operaciones aritmeticas por funcion entre 90 y 100 % |
 
 ## Errores reales
 
@@ -94,6 +96,7 @@ de `symex.py` en `/home/claude/scratch/symex-cache`).
 | brdiff (`b` solo en el original) | NewCampOptionItem_unk::fn_80526358 (0x80526358) | las opciones de barra (tipos 10/11) seguian despues de fijar "point" | opciones de barra del campamento: se escribian tambien los textos conf_before/after, flechas y "show" (con `mChoices == 0` no pasa nada) | `return;` tras "point" | 97,75 -> 98,26 | aplicado (rama b) |
 | masks (bitfield) | ChaseManager::vf10 (0x801829B4) | leia `mFlag25` y `mFlag28` del lider (bits 6 y 3 contados desde el otro extremo) | persecuciones: la flecha de la meta se ocultaba con la bandera 25 en vez de la 6, y subia 5 con la 28 en vez de con la 3 (en el suelo) | `mFlag6`, `mFlag3` | 97,81 -> 97,82 | aplicado (rama b) |
 | masks (bitfield) | MP::D2AMpMenuMessageList::fn_804C4530 (0x804C4530) | `mFlags.mB11` en vez de `mB12` (red desactivada) | lista de mensajes del multijugador: el numero de conectados se tomaba como 1 con la bandera 11 en vez de con la red desactivada | `mB12` | 95,29 -> 95,30 | aplicado (rama b) |
+| i2f (conversion) | Event::ActionActorNode::vf08 (0x80556C04) | desvanecimiento final desde `end - fadeOut` (el original compara con `(end - start) - fadeOut`, la duracion) | eventos: los ajustes de nodos de los actores (posicion/rotacion de huesos en las escenas) empezaban a desvanecerse en otro momento | `length = end - start`, `length - fadeOut` | 96,90 -> 97,17 | aplicado (rama b) |
 
 Pendientes y de depuracion:
 
@@ -120,6 +123,8 @@ Pendientes y de depuracion:
 - clang -Wunused-variable/-Wunused-but-set-variable (79): lecturas muertas del original (DamageCalc `cut` de 0x45, ActionEffectPlay `pos`/`range`: el original hace la llamada y no usa el valor), casi todas ya anotadas con `// inferred: unused`.
 - masks (24 funciones): formas de bool (`srwi 5` de cntlzw frente a `srwi 31`), intercambios de bytes en otro orden, el `*2` recalculado en u16 (PostFxBloom/Gamma), filas de 32 floats en bytes o en elementos (LayerOcclusionCPU), `u8` frente a `int` de un `lbz` (D2AMpMenuResult), registros cruzados del hash de Model fn_8008AD4C (mismos bytes).
 - globals (248 funciones, casi todas HBM/SDK): nombres (`lbl_` del original frente a nombres nuestros sin entrada en symbols.txt); MpRewardTable_unk fn_80506D94 pasa a `__construct_new_array` el destructor `__dt__15PPTableItem_unk` (0x804D1478) y el nuestro `__dt__15MpTextEntry_unk`, con el mismo cuerpo: `PPTableItem_unk` de `MP/Manager2.h` y `MpTextEntry_unk` son el mismo tipo (deuda de la regla 10, sin efecto).
+- i2f (4 funciones): AiTarget fn_80017128/fn_8001794C (bucles desenrollados de otra forma, mismas conversiones), Manager2 vf10 (depuracion); real ActionActorNode vf08.
+- opcount (125 funciones entre 90 y 100 %): bools materializados (`subfic/subi/or/srwi` frente a `cmplwi`), subexpresiones comunes recalculadas o no (GameScene, WaitObject), `operator-` unario llamado frente a tres `fneg` (Bullet vf10), los tres canales de LastCocoonImago fn_8045CB24 (anotado), `max(x, 0)` en dos formas (CosEdit), desenrollados.
 - vcalls: sin diferencias en el juego (solo MSL por inlining).
 - brdiff (89 funciones con algun `b` de un solo lado): formas de bool (`li 1; b; li 0`), condiciones invertidas, entradas de bucle, `case` vacios con dos `b`, ternarios en otro orden; reales solo NewCampOptionItem_unk fn_80526358.
 
