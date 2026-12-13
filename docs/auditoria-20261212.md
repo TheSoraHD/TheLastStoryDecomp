@@ -8,7 +8,7 @@ mismo). Lo que cuenta son los errores reales encontrados y corregidos, no el por
 
 ## Resultado
 
-- 39 arreglos de logica (tabla de abajo; 28 en la rama a, 10 en la b y 1 en la c), 33 con efecto en el juego; ningun arreglo
+- 40 arreglos de logica (tabla de abajo; 28 en la rama a, 10 en la b, 1 en la c y 1 en la d), 33 con efecto en el juego; ningun arreglo
   baja objdiff y las funciones al 100 % siguen al 100 %. Funciones 16620 / 18114 (sin cambios), codigo 69,12 %,
   datos 77,28 %, 773 unidades, fuzzy 98,590 -> 98,593; lost 0, sin bajadas, labelcheck/rep100 iguales, 382 avisos
   (build limpio, `main.dol: OK`).
@@ -113,6 +113,7 @@ de `symex.py` en `/home/claude/scratch/symex-cache`).
 | args/consts (signo) | Em201ZanGurgFinal::fn_8026DB8C (0x8026DB8C), escudo lanzado | `PSMTXRotRad(r, 'x', -2.984513f + m1664)` (el original suma +2.984513, el angulo que resta al lanzarlo) | Zangurak final: el escudo que cae giraba con 342 grados de desfase respecto a su orientacion al lanzarlo | `2.984513f + m1664` | 75,0977 -> 75,1009 | aplicado (rama b) |
 | consts (valor y rama) | Em201ZanGurgFinal::fn_8026DB8C (0x8026DB8C), escudo que cae | `spin = m1668 > 0.95f ? 0.12566371f : 1.8849558f` | Zangurak final: el giro del escudo en el aire (el original gira 1,2566 rad por frame y 1,885 al final) | `m1668 > 0.95f ? 1.8849558f : 1.2566371f` | 75,1009 -> 75,1074 | aplicado (rama b) |
 | args (D4) | TacView::vf10 (0x805A781C) | la orden apuntada (`AIManager::fn_800183E0`) con `m54.mChara` (el objetivo) como usuario | modo tactico: las ordenes con habilidades apuntadas (areas) se asignaban al objetivo en vez de al personaje que las recibe | `(CharaTask*)m54.mType`, el personaje que guarda fn_805A96D4 | 97,6308 -> 97,6313 | aplicado (rama c) |
+| variadic (clang -Wformat-insufficient-args) | MP::Manager2::vf14 (0x804F7F54) | `sprintf("Local:%d Ctrl:%c%c0")` con dos valores para tres conversiones (el original pasa ademas la palabra de banderas de 0xB0, ya cargada en r7) | solo el dibujo de depuracion de red; en PC el segundo `%c` leia basura | union de los bitfields de `PPCharaEntry_unk` 0xB0 con la palabra `mB0`; un local `flags` (`flags >> 31` es `mActive`) | 100 -> 100 (37 unidades re-emparejadas) | aplicado (rama d) |
 
 Pendientes y de depuracion:
 
@@ -128,12 +129,14 @@ Pendientes y de depuracion:
   en la pila (asi lo deja MWCC), y en ActionCheck `&sphere.mCenter` con el radio detras. Funciona en la Wii y en el
   port ya va con `#if TARGET_PC` (`PortSegmentHitsSphere_unk`). Con un `atn::Vector3 line[2]` de verdad baja:
   ActionCheck 94,05 -> 94,03 (`docs/auditoria-20261212-ActionCheck-vf08.patch`), SpecialEnemyBase 88,43 -> 87,03
-  (`docs/auditoria-20261212-SpecialEnemyBase-fn_805A4A54.patch`). No aplicado.
+  (`docs/auditoria-20261212-SpecialEnemyBase-fn_805A4A54.patch`), Em206EggMonster 91,02 -> 90,52 (rama d,
+  `docs/auditoria-20261212-Em206EggMonster-fn_802C5F5C.patch`, `line[2]` con `eye`/`ray` como referencias; la esfera
+  ya va como `Sphere_unk`). No aplicado.
 - **D4** TacView::vf10 (0x805A781C), modo apuntar: **aplicada en la rama c**. La palabra de `this+0x54`
   (`m54.mType`) no es el tipo en este camino: `fn_805A96D4` guarda ahi el personaje al que se da la orden
   (`m54.mType = (int)chara`, y luego lo lee como `user`); `m54.mChara` es el objetivo de la habilidad. La decomp
   daba la orden apuntada al objetivo en vez de al personaje. 97,6308 -> 97,6313.
-- Real de depuracion, no aplicado: `MP::Manager2::vf14` (0x804F7F54), `sprintf(text, "Local:%d Ctrl:%c%c0", ...)` con
+- Real de depuracion, aplicado en la rama d (ver la tabla): `MP::Manager2::vf14` (0x804F7F54), `sprintf(text, "Local:%d Ctrl:%c%c0", ...)` con
   un argumento menos que el original (pasa ademas la palabra entera de 0xB0 de `PPCharaEntry_unk`). Solo en el
   dibujo de depuracion de red; necesitaria una union en `include/MP/Manager2.h`.
 
@@ -257,6 +260,37 @@ virtuales nuevas: solo enlace), SequenceHolder (copia debil fusionada), TacView/
   `datacmp.py` compara las vtables de las unidades sin enlazar con las del original.
 - Los datos de las unidades sin enlazar no los comprueba `main.dol: OK`: tablas con valores distintos
   (sBackRanges_unk, teclado del multijugador).
+
+## Rama d (2026-12-13 02:30 - ): repasos sin arreglos
+
+- D3 medida tambien en Em206EggMonster fn_802C5F5C: `line[2]` con `eye`/`ray` como referencias baja 91,02 -> 90,52
+  (con re-emparejado); parche `docs/auditoria-20261212-Em206EggMonster-fn_802C5F5C.patch`. No aplicado.
+- Gemelas de los arreglos (`TWMIN=0.6 TWLEN=0.3 twins.py --func`): las hermanas de Quark (EnemyQuarkSecond
+  fn_8034315C) estan al 100 %; RedMp/MulueMp sin el mismo error (jtcmp y consts no las marcan).
+- Revisadas a mano: LastCocoonImago fn_8045EDEC (73,6 %: los stores muertos son el constructor de un resultado de
+  colision que no se usa; la esfera pasada es la de radio x1.4 como en el original) y GameUI fn_803D83A8 /
+  fn_803E3468 (89 % / 91 %: la busqueda en la tabla de textos es la misma con otra forma).
+- Vuelta final sobre la main 8440096e: jtcmp, datacmp y consts solo pierden las lineas de los arreglos (LensFlare,
+  PacketPack, GameSaveData, LastCocoonEgg, MapTask, MiniMapTask, ReplayBuffer); ninguna nueva.
+- Port (revisado, ya cubierto): `(int)` de punteros a la pila, a datos y a codigo (pila del juego y monton bajo
+  2 GB, `-no-pie`, base 0x400000 en Windows); `this == 0` (`-fno-delete-null-pointer-checks`); campos de bits de
+  1 bit (MWCC tambien los trata con signo: `srawi`); punteros de vtable en las partidas (se guardan a 0);
+  conversiones de iostream con floats (solo `lexical_cast<string>(int)`, por `sprintf` en PC); hilos del SDK
+  sin implementar (solo red).
+
+- clang, segunda vuelta con otros avisos (`-Wclass-varargs -Wconditional-uninitialized -Warray-bounds-pointer-arithmetic
+  -Wformat-insufficient-args -Wswitch -Wpointer-to-int-cast...`, 17355 lineas): el unico real es el `sprintf` de
+  Manager2 vf14 (arreglado arriba). PacketPack fn_8050E62C pasa `mStateVar` (`PPStateVar_unk`, un `int` y otro
+  campo) por valor a un registro de depuracion con `%x` (solo depuracion de red, igual que el original);
+  ShopIdentify `lbl_8087E690 + 3` sale de un `wchar_t[2]` declarado, pero el dato real son 0x18 bytes de su propio
+  `.sdata` (L"", L"1", L"WEAPON"; en PC la tabla de datos del DOL tiene los 0x18 bytes): sin efecto, queda para
+  cuando se enlace la unidad; los `conditional-uninitialized` (NewTitleTask `err`, U16Table `run`/`value`,
+  Sequence/TextAnimation `px`, BattleCharaTask `link`) solo se leen en el camino que los escribe; los de `snd`
+  son NW4R.
+
+- fnaddr.py (nuevo, direcciones de funciones que no son llamadas): 6 funciones; main fn_8047A4C8 y Event/Manager
+  (3) son invocadores de `boost::function` inlineados en un solo lado; MpRewardTable fn_80506D94 es el destructor del
+  tipo repetido `PPTableItem_unk`/`MpTextEntry_unk` (deuda de la regla 10). Ninguno real.
 
 ## Para el port
 

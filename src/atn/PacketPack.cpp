@@ -9211,7 +9211,9 @@ void MP::Manager2::vf14() {
                     entry->mRef.mChara->mPos + atn::Vector3(0.0f, 20.0f, 0.0f));
                 if (0.0f <= screen.z && screen.z <= 1.0f) {
                     char text[0x100];
-                    sprintf(text, "Local:%d Ctrl:%c%c0", entry->mActive, entry->mRef.mChara->mFlag2 ? 'N' : 'L');
+                    // inferred: the original passes the whole flag word as the second %c (its bit 31 is mActive)
+                    unsigned int flags = entry->mB0;
+                    sprintf(text, "Local:%d Ctrl:%c%c0", flags >> 31, entry->mRef.mChara->mFlag2 ? 'N' : 'L', flags);
                     lbl_8087EEB0->fn_800616C0(1.0f + screen.x, 1.0f + screen.y, 0.0f, 16.0f, 16.0f, text, 0xFF000000,
                                               0.0f, 1, 1, 0);
                     lbl_8087EEB0->fn_800616C0(screen.x, screen.y, 0.0f, 16.0f, 16.0f, text, 0xFFAA00FF, 0.0f, 1, 1, 0);

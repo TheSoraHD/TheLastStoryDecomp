@@ -383,8 +383,13 @@ struct PPCharaEntry_unk {
     int m78;
     int m7C;
     PPCharaInfo_unk m80;
-    unsigned int mActive : 1; // 0xB0: inferred: the entry is used (fn_804E7AC0)
-    unsigned int mB0_0 : 31;
+    union {
+        struct {
+            unsigned int mActive : 1; // 0xB0: inferred: the entry is used (fn_804E7AC0)
+            unsigned int mB0_0 : 31;
+        };
+        unsigned int mB0; // inferred: the whole flag word (MP::Manager2::vf14 passes it to its debug sprintf)
+    };
 };
 
 // inferred: the character list of MP::Manager2 is a std::vector (push_back inlined in fn_804E9C64)
