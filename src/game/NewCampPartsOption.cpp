@@ -1000,7 +1000,13 @@ void NewCampPartsOption::fn_805251CC() {
     config->mSound.mVoiceVolume = 0.1f * mPages[5].mItems[2].mValue;
 }
 
-// NONMATCHING: 98.35% - order in which the float constants are loaded into f1-f4
+// inferred: difference through an inline with the operands as parameters (gives the constant registers of
+// fn_80525498; name invented)
+static inline float Diff_unk(float a, float b) {
+    float r = a - b;
+    return r;
+}
+
 void NewCampPartsOption::fn_80525498() {
     SetConfig* config = SetConfig::sInstance;
     mPages[1].mItems[1].mValue = config->mControl.mAttackType;
@@ -1012,7 +1018,7 @@ void NewCampPartsOption::fn_80525498() {
     mPages[2].mItems[4].mValue = config->mCamera.m10 & 1;
     mPages[2].mItems[5].mValue = (config->mCamera.m10 >> 1) & 1;
     mPages[2].mItems[2].mValue = 10.0f * ((config->mCamera.mAttackTurnSpeed - 0.25f) / 1.5f);
-    mPages[2].mItems[1].mValue = 10.0f * ((config->mCamera.mTurnSpeed - 0.25f) / 1.5f);
+    mPages[2].mItems[1].mValue = 10.0f * (Diff_unk(config->mCamera.mTurnSpeed, 0.25f) / 1.5f);
     mPages[3].mItems[0].mValue = 5.0f * config->mCamera.mCameraRotSpeed;
     mPages[3].mItems[1].mValue = (config->mCamera.m10 >> 2) & 1;
     mPages[3].mItems[2].mValue = (config->mCamera.m10 >> 3) & 1;

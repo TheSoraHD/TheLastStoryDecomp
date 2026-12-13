@@ -336,13 +336,14 @@ int SkillEffect::fn_80599D60(CharaTask* chara, int check) {
     return 0;
 }
 
-// NONMATCHING: 98% - float registers; the pool order needs the functions before it
+// inferred: the product on the scale itself (scale *= m28) keeps the scale in f1, as the original
 float SkillEffect::fn_80599FB4(int keep) {
     float scale = 1.0f;
     if (!keep || (15.0f <= m5C && m5C <= 150.0f)) {
         scale = m5C / 15.0f;
     }
-    return scale * m28;
+    scale *= m28;
+    return scale;
 }
 
 void SkillEffect::fn_80599FFC(const atn::Vector3* pos) {

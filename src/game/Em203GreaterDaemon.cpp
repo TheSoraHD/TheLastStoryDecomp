@@ -1508,8 +1508,14 @@ void Em203GreaterDaemon::fn_8028EDC4() {
     }
 }
 
+// inferred: quotient through an inline with the operands as parameters (registers of the frame and of the
+// constant in the movement tests; name invented)
+static inline float Div2_unk(float a, float b) {
+    float q = a / b;
+    return q;
+}
+
 // inferred: state 20 (falls to the ground and goes back up)
-// NONMATCHING: 99.62% - f3/f4 of the frame and the constant of the two movement tests
 void Em203GreaterDaemon::fn_8028EF20() {
     GameTask* field = lbl_8087F430;
     if (mMotion.mTracks[0].m08 < 30.0f) {
@@ -1537,9 +1543,9 @@ void Em203GreaterDaemon::fn_8028EF20() {
     }
     frame = mMotion.mTracks[0].m08;
     if (frame <= 20.0f) {
-        mPos += m151C * (1.0f / (20.0f / mMotion.mTracks[0].m0C));
+        mPos += m151C * (1.0f / Div2_unk(20.0f, mMotion.mTracks[0].m0C));
     } else if (20.0f < frame && frame <= 40.0f) {
-        mPos -= m151C * (1.0f / (20.0f / mMotion.mTracks[0].m0C));
+        mPos -= m151C * (1.0f / Div2_unk(20.0f, mMotion.mTracks[0].m0C));
     }
 }
 
