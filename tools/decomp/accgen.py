@@ -54,6 +54,13 @@ for i, l in enumerate(src):
         if k is not None:
             start = i; hk = k - i; break
 if start is None:
+    # namespace function (Event::ParseMOID_unk inside `namespace Event {`) or a definition without the class
+    for i, l in enumerate(src):
+        if re.match(r'^[\w:<>\*&" ]*\b%s\(' % re.escape(meth), l):
+            k = _hdr_end(i)
+            if k is not None:
+                start = i; hk = k - i; break
+if start is None:
     print(0); sys.exit()
 end = start
 for j in range(start + 1, len(src)):
