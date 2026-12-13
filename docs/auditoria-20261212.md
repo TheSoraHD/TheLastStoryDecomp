@@ -99,6 +99,7 @@ de `symex.py` en `/home/claude/scratch/symex-cache`).
 | masks (bitfield) | MP::D2AMpMenuMessageList::fn_804C4530 (0x804C4530) | `mFlags.mB11` en vez de `mB12` (red desactivada) | lista de mensajes del multijugador: el numero de conectados se tomaba como 1 con la bandera 11 en vez de con la red desactivada | `mB12` | 95,29 -> 95,30 | aplicado (rama b) |
 | i2f (conversion) | Event::ActionActorNode::vf08 (0x80556C04) | desvanecimiento final desde `end - fadeOut` (el original compara con `(end - start) - fadeOut`, la duracion) | eventos: los ajustes de nodos de los actores (posicion/rotacion de huesos en las escenas) empezaban a desvanecerse en otro momento | `length = end - start`, `length - fadeOut` | 96,90 -> 97,17 | aplicado (rama b) |
 | consts (D1) | LastCocoonEgg::fn_804562E4 (0x804562E4) | segmento de 30 en los abanicos de balas aleatorias (el original usa 50) | huevo de Last Cocoon: el origen de las balas de los abanicos | `EggShootFan_unk` con 50.0f | 89,53 -> 89,54 (tras re-emparejar) | aplicado (rama b) |
+| args (swap, depuracion) | AIManager::vf14 (0x80014A5C) | linea "Now/Old/Sub" del dibujo de depuracion con m560 y m564 cambiados | solo depuracion: el estado anterior y el subestado salian cambiados | `m55C, m564, m560` | 98,95495 -> 98,95547 | aplicado (rama b) |
 
 Pendientes y de depuracion:
 
@@ -115,6 +116,11 @@ Pendientes y de depuracion:
   port ya va con `#if TARGET_PC` (`PortSegmentHitsSphere_unk`). Con un `atn::Vector3 line[2]` de verdad baja:
   ActionCheck 94,05 -> 94,03 (`docs/auditoria-20261212-ActionCheck-vf08.patch`), SpecialEnemyBase 88,43 -> 87,03
   (`docs/auditoria-20261212-SpecialEnemyBase-fn_805A4A54.patch`). No aplicado.
+- **D4** TacView::vf10 (0x805A781C), modo apuntar (`mA78 == 1`): el original pasa a `AIManager::fn_800183E0` como
+  usuario la palabra de `this+0x54` (`m54.mType` en nuestra `TacViewChara_unk`; `mChara` esta en +0x58, como
+  confirman fn_805AE138 y la copia de `m54` en vf10); la decomp pasa `m54.mChara`. Con `(CharaTask*)m54.mType`
+  objdiff queda igual (97,63). No aplicado: con tipo 1 `AIManager::vf14` desreferenciaria `p->m04` (en PC, fallo);
+  falta entender que guarda +0x54 en ese modo.
 - Real de depuracion, no aplicado: `MP::Manager2::vf14` (0x804F7F54), `sprintf(text, "Local:%d Ctrl:%c%c0", ...)` con
   un argumento menos que el original (pasa ademas la palabra entera de 0xB0 de `PPCharaEntry_unk`). Solo en el
   dibujo de depuracion de red; necesitaria una union en `include/MP/Manager2.h`.
@@ -129,6 +135,7 @@ Pendientes y de depuracion:
 - i2f (4 funciones): AiTarget fn_80017128/fn_8001794C (bucles desenrollados de otra forma, mismas conversiones), Manager2 vf10 (depuracion); real ActionActorNode vf08.
 - opcount (125 funciones entre 90 y 100 %): bools materializados (`subfic/subi/or/srwi` frente a `cmplwi`), subexpresiones comunes recalculadas o no (GameScene, WaitObject), `operator-` unario llamado frente a tres `fneg` (Bullet vf10), los tres canales de LastCocoonImago fn_8045CB24 (anotado), `max(x, 0)` en dos formas (CosEdit), desenrollados.
 - inlinecopies (52 grupos): formas de escribir lo mismo, o ayudantes distintos con el mismo nombre (`MulMtx_unk` de TutorialTask con los factores al reves, `__Lerp_unk` de LH_ColliObject de b a a, `InRange_unk` abierto o cerrado): las funciones que los usan estan al 100 %.
+- args (segunda pasada de las 798 lineas): `vf28`/`vf40` sin argumentos con registros sobrantes (NewCampTask fn_8052CA6C, Em208Queen fn_802CA8C0), huecos de pila iguales (Inventory fn_80445130), llamadas de boost::function (Event/Manager fn_80482ED8), `GetModel_unk` inlineado frente a la direccion del array (Em316LaserSphere vf10); real de depuracion AIManager vf14; D4 TacView vf10.
 - vcalls: sin diferencias en el juego (solo MSL por inlining).
 - brdiff (89 funciones con algun `b` de un solo lado): formas de bool (`li 1; b; li 0`), condiciones invertidas, entradas de bucle, `case` vacios con dos `b`, ternarios en otro orden; reales solo NewCampOptionItem_unk fn_80526358.
 
