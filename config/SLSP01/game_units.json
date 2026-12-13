@@ -1395,7 +1395,7 @@
   "classes": [
    "Event::DialogHead"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "Event/Dialog.cpp",
