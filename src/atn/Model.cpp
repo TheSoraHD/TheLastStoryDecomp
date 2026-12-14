@@ -1490,7 +1490,25 @@ void ModelBase::fn_80091684(const Mtx m, const int* remap) {
     }
 }
 
-// NONMATCHING: 99.6% - the store order of the copy into m60
+// inferred: matrix copy storing the last pair first (0x80091A90); asm approved 2026-12-13 (mixto4, D1 of mixto3),
+// only here: no C form gives this store order (the scheduler keeps the order of the asm stores)
+inline void __MtxCopyLastFirst_unk(register Mtx dst, register const Mtx src) {
+    asm {
+        psq_l fp1, 0x00(src), 0, 0
+        psq_l fp2, 0x08(src), 0, 0
+        psq_l fp3, 0x10(src), 0, 0
+        psq_l fp4, 0x18(src), 0, 0
+        psq_l fp5, 0x20(src), 0, 0
+        psq_l fp6, 0x28(src), 0, 0
+        psq_st fp6, 0x28(dst), 0, 0
+        psq_st fp1, 0x00(dst), 0, 0
+        psq_st fp2, 0x08(dst), 0, 0
+        psq_st fp3, 0x10(dst), 0, 0
+        psq_st fp4, 0x18(dst), 0, 0
+        psq_st fp5, 0x20(dst), 0, 0
+    }
+}
+
 void ModelBase::fn_80091A90(const Mtx m) {
     if (mFlag4_unk && mFlag5_unk && atn::RenderManager::instance_->m2F8 == 3) {
         fn_80091684(m, m1C4.m10.mData);
@@ -1506,7 +1524,7 @@ void ModelBase::fn_80091A90(const Mtx m) {
     Matrix3x4 inv(m60);
     PSMTXInverse(inv.m, inv.m);
     PSMTXConcat(m, inv.m, inv.m);
-    m60 = *(const Matrix3x4*)m;
+    __MtxCopyLastFirst_unk(m60.m, m);
     Res_unk* data = (Res_unk*)mLods[0].m08;
     Mtx* skin = (Mtx*)m58;
     if (data->m38->m10 > 1) {
