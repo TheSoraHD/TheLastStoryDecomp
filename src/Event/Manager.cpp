@@ -2275,11 +2275,17 @@ void Manager::fn_80488534(Sequence* seq, int fade) {
     }
     m1F1C = 0;
 }
+// inferred: the cut of an index of the sequence, the sequence and the index by const& (one more inline level;
+// regperm, mixto4-20261213)
+static inline Cut* CutOf_unk(Sequence* const& seq, const int& index) {
+    return seq->FindCutByIndex_unk(index);
+}
+
 // inferred: frames from the current cut of the sequence to `end` (inlined in fn_8048871C and
 // fn_80488B5C); name invented
 inline int FramesTo_unk(Sequence* seq, Cut* end) {
     int frames = 0;
-    Cut* cut = seq != 0 ? seq->FindCutByIndex_unk(seq->m94) : 0;
+    Cut* cut = seq != 0 ? CutOf_unk(seq, seq->m94) : 0;
     while (cut != 0 && cut != end) {
         frames += fn_8047BBBC(seq, cut);
         cut = fn_8047B768(seq, cut);
@@ -2345,7 +2351,6 @@ void Manager::fn_80488A74(const char* name, int fade, float volume) {
     m1F5C = 0;
 }
 
-// NONMATCHING: 98.5% - registers of the frame count and the cut (as fn_8048871C)
 // inferred: starts the music of the multi audio again at the position of the next cut
 void Manager::fn_80488B5C(int fade) {
     if (m70 == 0 || m70->fn_80541210() == 0 || strlen(m1F38.c_str()) == 0) {
