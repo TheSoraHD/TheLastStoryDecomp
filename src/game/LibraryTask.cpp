@@ -596,16 +596,23 @@ template std::basic_string<wchar_t>::basic_string(const std::basic_string<wchar_
                                                   std::basic_string<wchar_t>::size_type pos,
                                                   std::basic_string<wchar_t>::size_type n);
 
-// NONMATCHING: 99.96% - the register of the page counter; the CsvU address is now in a saved register
-// as in the original (empty ~CsvBase())
+// inferred: the text of a font field converted to a path; the arguments are evaluated from the last (inline with
+// the font at the end, as the callrev form of cierres-20261201b; regperm, mixto4-20261213)
+static inline int FontText_unk(int size, const wchar_t* text, char* out, atn::Font_unk* font) {
+    return font->fn_8006F420(out, text, size);
+}
+
+// inferred: the CsvU address in a saved register as in the original (empty ~CsvBase())
 void BookTask::fn_8046B798(const void* data, unsigned int size) {
     mPages.Free_unk();
     atn::CsvU csv((const wchar_t*)data, size / 2);
     int count = 0;
     do {
         const wchar_t* field = csv.fn_8005B9CC();
-        if (*field != L'#' && *field != L';') {
-            count++;
+        if (*field != L'#') {
+            if (*field != L';') {
+                count++;
+            }
         }
     } while (csv.fn_8005BBF8());
     mPages.Resize_unk(count, 0);
@@ -622,8 +629,7 @@ void BookTask::fn_8046B798(const void* data, unsigned int size) {
         page->mRight = fn_800DC1DC(csv.fn_8005B9CC());
         char path[0x100];
         memset(path, 0, sizeof(path));
-        atn::Font_unk* font = lbl_8087EEC8;
-        font->fn_8006F420(path, csv.fn_8005B9CC(), 0x100);
+        FontText_unk(0x100, csv.fn_8005B9CC(), path, lbl_8087EEC8);
         if (path[0] != 0) {
             strcat(path, ".texture");
             page->mPicture.fn_800D5908(path);
