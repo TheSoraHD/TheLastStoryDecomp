@@ -81,7 +81,7 @@ inline void ShowTutorial_unk(int a, int b) {
 
 // inferred: the rider's hit handler is called with a second argument (CharaTask::vf3C takes one)
 struct Rider_unk {
-    virtual void vf08();
+    virtual ~Rider_unk();
     virtual void vf0C();
     virtual void vf10();
     virtual void vf14();

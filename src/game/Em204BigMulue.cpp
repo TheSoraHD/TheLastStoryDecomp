@@ -258,7 +258,15 @@ template void std::vector<BigMulueCapsule_unk>::push_back(const BigMulueCapsule_
 template void std::vector<BigMulueSphere_unk>::push_back(const BigMulueSphere_unk& x);
 
 
-// NONMATCHING: 99.16% - registers of the capsule loop and of two bool locals, stack slots of the hint
+// inferred: bits 6 and 31 of the character flags read through const accessors (the original loads the flag
+// word once for both tests, as IsFlag25_unk in game/Em202ForestSpider.cpp); names invented
+static inline unsigned int IsFlag6_unk(const CharaTask* chara) {
+    return chara->mFlag6;
+}
+static inline unsigned int IsFlag31_unk(const CharaTask* chara) {
+    return chara->mFlag31;
+}
+
 void Em204BigMulue::vf10() {
     if (m14E8 == 0) {
         m14E8 = 1;
@@ -288,8 +296,9 @@ void Em204BigMulue::vf10() {
     }
     if (m58C == 14 && m14BC == 4) {
         PlayerTask* player = lbl_8087F8A0->mHead;
+        atn::Vector3 pos;
         atn::Vector3 d = mPos - player->mPos;
-        if (PSVECMag(&d) < 80.0f && !player->mFlag6 && !player->mFlag31 &&
+        if (PSVECMag(&d) < 80.0f && !IsFlag6_unk(player) && !IsFlag31_unk(player) &&
             (player->m55C != 6 || player->m560 == 4)) {
             GameUI* ui = lbl_8087F490;
             if (ui != 0) {
@@ -300,13 +309,13 @@ void Em204BigMulue::vf10() {
             }
             if (fn_800A555C(lbl_8087EF70, 0, 4) != 0) {
                 m14BC = 5;
-                atn::Vector3 pos = m624.mData[0].m04.mCenter;
+                pos = m624.mData[0].m04.mCenter;
                 pos.y += 18.0f;
                 m1A48 = player->mPos;
                 PlayerState_unk state(1);
                 state.m0C = m1A48;
-                state.m04 = 5;
                 state.m08 = 90;
+                state.m04 = 5;
                 static_cast<BattleCharaTask*>(player)->SetState_unk(state);
                 player->fn_801588A0(m1544, pos);
                 fn_800C31F4("SE_UICOM_011", 0, -1, 1.0f);

@@ -802,6 +802,8 @@ inline int GetBgm_unk(GameBgm* bgm) {
     return bgm->m84 != 0 ? bgm->mNext.mId : bgm->mReq.mId;
 }
 
+// NONMATCHING: 98.43% - the load of the volume (box->m28) is scheduled before the mr of the GameBgm
+// instance; the original reads it from the box saved in r28 after it (callrev/const& inlines: same or worse)
 void GameScene::fn_803C1E3C() {
     CharaTask* leader = GetLeader_unk();
     if (leader == 0) {
@@ -820,7 +822,8 @@ void GameScene::fn_803C1E3C() {
     gs::BgmBox* box = fn_803CCDAC(m114, leader);
     if (box != 0) {
         if (box != m140 && box->mBgm != GetBgm_unk(GameBgm::sInstance)) {
-            GameBgm::sInstance->fn_8037D4C0(box->mBgm, box->m2C, 1, 0, box->m28);
+            float vol = box->m28;
+            GameBgm::sInstance->fn_8037D4C0(box->mBgm, box->m2C, 1, 0, vol);
         }
     } else if (m140 != 0 && m140->mBgm == GetBgm_unk(GameBgm::sInstance)) {
         GameBgm::sInstance->fn_8037D4C0(0, 60, 1, 0, 1.0f);

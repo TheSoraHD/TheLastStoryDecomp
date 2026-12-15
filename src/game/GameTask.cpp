@@ -4114,7 +4114,7 @@ extern "C" inline int fn_80267B20(CharaTask* chara) {
     return chara->m55C;
 }
 struct AimControl_unk {
-    virtual void vf08();
+    virtual ~AimControl_unk();
     virtual void vf0C();
     virtual void vf10();
     virtual void vf14();
