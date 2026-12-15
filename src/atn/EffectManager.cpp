@@ -267,15 +267,16 @@ void EffectManager::fn_8023A678(unsigned int max) {
 
 } // namespace atn
 
-// NONMATCHING: 99% - the original loads res->mResource before storing the stack arguments; its "ef_mr" is at
-// offset 0xD of the pool of the whole file (outside this split)
+// NONMATCHING: 99.96% - only the offset of "ef_mr": 0xD in the pool of the whole file in the original (outside
+// this split); the resource is read into a local before the stack arguments, as in the original
 // note: the last integer argument is not used
 void* EffectManager::fn_8023A680(atn::EffFile* res, int a, int b, const void* target, const atn::Vector3* pos, const atn::Vector3* rot, const EffectColor_unk* color, int d, int e, int f, float scale) {
     if (res->mResource == 0) {
         return 0;
     }
     fn_80232AC4(res);
-    void* effect = this->mSystem.fn_8022FAC4(res->mResource, a, b, target, pos, rot, color, d, e, scale);
+    void* data = res->mResource;
+    void* effect = this->mSystem.fn_8022FAC4(data, a, b, target, pos, rot, color, d, e, scale);
     if (this->mCheckTrace != 0) {
         unsigned int flags = 0;
         if (strstr(res->mLoader.fn_80473F18(), "ef_mr") != 0) {
