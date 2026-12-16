@@ -9,6 +9,7 @@
 #include "Event/Path.h"
 #include "Event/MotionData.h"
 #include "std/string_members.h"
+#include "std/vector_object_unk.h"
 
 extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
@@ -279,10 +280,30 @@ inline DummyData::DummyData(Sequence* owner, const char* name, int id) : CommonD
 inline Path::Path(Sequence* owner, const char* name, int id) : CommonData(owner, name, id), m18(1) {}
 inline ModelData::ModelData(Sequence* owner, const char* name, int id) : CommonData(owner, name, id), m24(0) {}
 
-// inferred: generic version (the actors have an explicit specialization in Event/Sequence.cpp)
+// inferred: generic version (the actors have an explicit specialization in Event/Sequence.cpp). The push_back of
+// elements with a destructor of std/vector_object_unk.h (a specialization of vector<T>::push_back that calls it
+// swaps two registers of the destructor of the buffer)
+} // namespace Event
+
+namespace std {
+
+// inferred: the paths and the actors keep the push_back of Event/EventVector_unk.h
+template <>
+inline void __vec_object_unk<Event::Path>::push_back(vector<Event::Path>& v, const Event::Path& x) {
+    v.push_back(x);
+}
+template <>
+inline void __vec_object_unk<Event::Actor>::push_back(vector<Event::Actor>& v, const Event::Actor& x) {
+    v.__push_unk(v.size(), x);
+}
+
+} // namespace std
+
+namespace Event {
+
 template <class T>
 T* DataList_unk<T>::Add_unk(const char* name, int arg) {
-    this->push_back(T(mOwner, name, arg));
+    std::__vec_object_unk<T>::push_back(*this, T(mOwner, name, arg));
     return &this->back();
 }
 
