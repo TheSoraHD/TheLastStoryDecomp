@@ -328,7 +328,7 @@ ControlThrustForCrab, Em305Vampire fn_802EA490 y ModelInstance vf10 (mismos camp
 Barrido de campos (desplazamientos de cada acceso a memoria, original frente a fuente, en las funciones por debajo del 100 %): dos errores
 reales mas del mismo tipo, que objdiff solo cuenta como un argumento distinto:
 - EffectManager `fn_8023AE34` (bucle de actualizacion): la secuencia .efp acaba con `EfpData_unk::mEnd` (0x10), no con `mLength`
-  (0x0C). `mEnd` es el ultimo "Frame" recortado a `mLength`, asi que antes podia acabar tarde, o no acabar si `mLength` era 0.
+  (0x0C). `mEnd` es el ultimo "Frame" recortado a `mLength`, asi que antes podia acabar tarde (con `mLength` a 0 los dos son 0 y no cambia nada).
 - CosEditProtector `fn_801E6B10`: el nombre de un arma sin identificar es `mType + 0xEB` (0xB8), como en tiendas, campamento y combate, no
   `mKind + 0xEB` (0x78).
 El resto de diferencias del barrido son la misma direccion con otra base, relecturas o inlines ya documentados.
