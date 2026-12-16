@@ -4130,11 +4130,11 @@ void CharaTask::fn_80145334() {
         }
         if (updated) {
             if (m588 > 0.01f) {
-                mMotion.m21C.mData[m524].mPos.y -= m588;
+                mMotion.m21C.mData[m524].mPos.z -= m588;
             }
             mMotion.CalcMatrixStack(atn::ModelNodeCallback_unk());
             if (m588 > 0.01f) {
-                mMotion.m21C.mData[m524].mPos.y += m588;
+                mMotion.m21C.mData[m524].mPos.z += m588;
             }
         } else if (!IsPartyMember_unk() || mC54 != 0 || m55C != 2) {
             mMotion.fn_8009076C(inv.m);
