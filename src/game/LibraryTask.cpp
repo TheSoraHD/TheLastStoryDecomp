@@ -76,16 +76,20 @@ LibraryTask* LibraryTask::fn_80468F54(atn::Task* parent) {
     return sInstance;
 }
 
-// NONMATCHING: 99.69% - registers of the list path and the loop offset swapped (r30/r31)
+// inferred: creates one item of the list from its path (the path is an argument, so it gets its register
+// before the offset of the loop, as game/SelectMember)
+static inline MenuLayout_unk* NewItem_unk(LibraryTask* self, const char* path) {
+    return D2A_TaskInstance32_unk::Create(self, path);
+}
+
 LibraryTask::LibraryTask(atn::Task* parent) : atn::Task(parent), mPrevState(2), mState(2), mCursor(0), mTop(0),
     mBook(0) {
     m50 = fn_801F3FF8(this, "/data/d2anime/library_logo.d2a", 0);
     m50->fn_800D246C(1);
     m54 = fn_801F3FF8(this, "/data/d2anime/library_list_base.d2a", 0);
     m54->fn_800D246C(1);
-    const char* list = "/data/d2anime/library_list.d2a";
     for (int i = 0; i < 10; i++) {
-        MenuLayout_unk* item = D2A_TaskInstance32_unk::Create(this, list);
+        MenuLayout_unk* item = NewItem_unk(this, "/data/d2anime/library_list.d2a");
         m58[i] = item;
         item->fn_800D246C(1);
     }
