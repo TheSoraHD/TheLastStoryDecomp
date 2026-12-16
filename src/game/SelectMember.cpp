@@ -58,14 +58,17 @@ SelectMember* SelectMember::fn_8057162C(atn::Task* parent, int type, unsigned ch
     return 0;
 }
 
-// NONMATCHING: 99.6% - the list path and the slot offset swap r30/r31 (tried: literal in the call, list
-// declared first / in the loop, i + 1, 1..8, do-while, an inline accessor).
+// inferred: creates one anim of the list from its path (the path is an argument, so it gets its register
+// before the offset of the loop, 0x805716B0)
+static inline SelectMemberAnim_unk* NewItem_unk(SelectMember* self, const char* path) {
+    return (SelectMemberAnim_unk*)D2A_TaskInstance32_unk::Create(self, path);
+}
+
 SelectMember::SelectMember(atn::Task* parent, int type, unsigned char save)
     : atn::Task(parent), mCursor(0), mDecided(0), mSave(save), mType(type), mCursor2(0), mC8(0) {
     (mAnims[0] = fn_801F3FF8(this, "/data/d2anime/member_select_base.d2a", 0))->fn_800D246C(1);
-    const char* list = "/data/d2anime/member_select_list.d2a";
     for (int i = 0; i < 7; i++) {
-        (mAnims[1 + i] = (SelectMemberAnim_unk*)D2A_TaskInstance32_unk::Create(this, list))->fn_800D246C(1);
+        (mAnims[1 + i] = NewItem_unk(this, "/data/d2anime/member_select_list.d2a"))->fn_800D246C(1);
     }
     (mAnims[8] = fn_801F3FF8(this, "/data/d2anime/member_select_info.d2a", 0))->fn_800D246C(1);
     mMax = 0;
