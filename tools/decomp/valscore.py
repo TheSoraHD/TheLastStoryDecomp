@@ -78,7 +78,7 @@ class Obj:
 
 def disasm(o, sym):
     o.fstart = o.syms[sym][1] if sym in o.syms else 0
-    out = subprocess.run([OBJDUMP, "-dr", "--no-show-raw-insn", "--disassemble=" + sym, o.path],
+    out = subprocess.run([OBJDUMP, "-M", "750cl", "-dr", "--no-show-raw-insn", "--disassemble=" + sym, o.path],
                          capture_output=True, text=True).stdout
     ins = []; start = None
     for l in out.split("\n"):
@@ -101,7 +101,7 @@ def disasm(o, sym):
 
 def relocmap(o, sym):
     """instruction offset -> content key of its relocation (from objdump -dr)"""
-    out = subprocess.run([OBJDUMP, "-dr", "--no-show-raw-insn", "--disassemble=" + sym, o.path],
+    out = subprocess.run([OBJDUMP, "-M", "750cl", "-dr", "--no-show-raw-insn", "--disassemble=" + sym, o.path],
                          capture_output=True, text=True).stdout
     res = {}
     for l in out.split("\n"):
