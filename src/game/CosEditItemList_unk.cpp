@@ -1669,7 +1669,7 @@ void CosEditProtector::fn_801E6B10() {
                     task->SetText_unk("item01", data->mName);
                 } else {
                     icon = (Inventory::instance_)->fn_80444C48();
-                    task->SetText_unk("item01", lbl_8087F1E4->GetPair_unk(prot->mKind + 0xEB));
+                    task->SetText_unk("item01", lbl_8087F1E4->GetPair_unk(prot->mType + 0xEB));
                 }
                 CosEditListUV_unk uv = (Inventory::instance_)->fn_80444C50(icon);
                 SetListUV_unk("iconUv01", task, uv);

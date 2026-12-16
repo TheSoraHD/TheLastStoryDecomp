@@ -473,8 +473,8 @@ void EffectManager::fn_8023AE34(const void* owner, int group, int arg) {
             it->mFrame++;
             it->mTime -= 1.0f;
         }
-        int length = it->mRes->mResource->mLength;
-        if (it->mFrame >= length && length != 0 && mSystem.fn_802346BC(it->mHandle) == 0) {
+        int end = it->mRes->mResource->mEnd;
+        if (it->mFrame >= end && end != 0 && mSystem.fn_802346BC(it->mHandle) == 0) {
             it = Erase_unk(it);
         } else {
             it++;

@@ -322,5 +322,13 @@ Probar en el PC:
 La entrada de `storecmp --values` de CharaTask `fn_80145334` ("direcciones por otra base") era un error real: `m588` (0-10, separacion de una
 pared al apuntar) se aplica a `mPos.z` del nodo `m524` (0x0C: `lfs/stfs 12(r3)` en 0x801470FC-0x80147104 y 0x80147178-0x80147180), no a
 `mPos.y`. En el port, Zael se hundia en el suelo al apuntar con la ballesta contra una pared. 98,275 -> 98,277 %; lost 0, sin bajadas. Las otras
-funciones de ese grupo no se han vuelto a mirar: GameCamera fn_80389A00, EffectRes fn_802383D8, ControlThrustForCrab, Em305Vampire,
-ModelInstance vf10.
+funciones de ese grupo se han vuelto a mirar instruccion a instruccion y no tienen errores: GameCamera fn_80389A00, EffectRes fn_802383D8,
+ControlThrustForCrab, Em305Vampire fn_802EA490 y ModelInstance vf10 (mismos campos, otra base o registro).
+
+Barrido de campos (desplazamientos de cada acceso a memoria, original frente a fuente, en las funciones por debajo del 100 %): dos errores
+reales mas del mismo tipo, que objdiff solo cuenta como un argumento distinto:
+- EffectManager `fn_8023AE34` (bucle de actualizacion): la secuencia .efp acaba con `EfpData_unk::mEnd` (0x10), no con `mLength`
+  (0x0C). `mEnd` es el ultimo "Frame" recortado a `mLength`, asi que antes podia acabar tarde, o no acabar si `mLength` era 0.
+- CosEditProtector `fn_801E6B10`: el nombre de un arma sin identificar es `mType + 0xEB` (0xB8), como en tiendas, campamento y combate, no
+  `mKind + 0xEB` (0x78).
+El resto de diferencias del barrido son la misma direccion con otra base, relecturas o inlines ya documentados.
