@@ -1155,6 +1155,155 @@ void GameScene::fn_803C380C(int* values, atn::Csv& csv) {
     }
 }
 
+// inferred: specialization for int (weak copy 0x8000E18C): its "vector length error" enters the string pool before
+// the names of the member templates below, which the generic push_back (generated after them) does not give
+namespace std {
+template <>
+inline void vector<int>::push_back(const int& x) {
+    size_type n = size();
+    this->__push_unk(n, x);
+}
+} // namespace std
+
+template <class G, class T>
+void GameScene::fn_803C606C(atn::SimpleArray<G>& groups, atn::SimpleArray<T>& points, atn::Csv& csv) {
+    unsigned int i = 0;
+    if (groups.GetData_unk() == 0) {
+        groups.Resize_unk(atoi(csv.fn_8005B9CC()), 1, "SceneCharaGroup");
+    } else {
+        i = groups.size();
+        groups.Grow_unk(i + atoi(csv.fn_8005B9CC()), 1, "SceneCharaGroup");
+    }
+    while (csv.fn_8005BBF8()) {
+        std::string s(csv.fn_8005B9CC());
+        if (s == "end") {
+            break;
+        }
+        if (s[0] == ';') {
+            continue;
+        }
+        fn_803C3724(&groups[i], csv);
+        int n = 0;
+        memset(groups[i].mPoints, 0, sizeof(groups[i].mPoints));
+        std::string list(csv.fn_8005B9CC());
+        Tokenizer tok(list, boost::char_separator<char>(":"));
+        for (Tokenizer::iterator it = tok.begin(); it != tok.end(); ++it) {
+            T* point = FindPoint_unk(points, atoi(it->c_str()));
+            if (point != 0) {
+                groups[i].mPoints[n] = point;
+                if (++n >= 32) {
+                    break;
+                }
+            }
+        }
+        groups[i].m90 = atoi(csv.fn_8005B9CC());
+        groups[i].m94 = FindPoint_unk(points, groups[i].m90);
+        groups[i].m98 = atoi(csv.fn_8005B9CC());
+        csv.fn_8005B9CC();
+        groups[i].m9C = atoi(csv.fn_8005B9CC());
+        i++;
+    }
+}
+
+template <class T>
+T* GameScene::FindPoint_unk(atn::SimpleArray<T>& points, int id) {
+    for (unsigned int i = 0; i < (unsigned int)points.mSize; i++) {
+        if (id == points.mData[i].mId) {
+            return &points.mData[i];
+        }
+    }
+    return 0;
+}
+
+template <class G, class T>
+void GameScene::fn_803C6FE4(atn::SimpleArray<G>& groups, atn::SimpleArray<T>& points, atn::Csv& csv) {
+    unsigned int i = 0;
+    if (groups.GetData_unk() == 0) {
+        groups.Resize_unk(atoi(csv.fn_8005B9CC()), 1, "ScenePointGroup");
+    } else {
+        i = groups.size();
+        groups.Grow_unk(i + atoi(csv.fn_8005B9CC()), 1, "ScenePointGroup");
+    }
+    while (csv.fn_8005BBF8()) {
+        std::string s(csv.fn_8005B9CC());
+        if (s == "end") {
+            break;
+        }
+        if (s[0] == ';') {
+            continue;
+        }
+        fn_803C3724(&groups[i], csv);
+        int n = 0;
+        memset(groups[i].mPoints, 0, sizeof(groups[i].mPoints));
+        std::string list(csv.fn_8005B9CC());
+        Tokenizer tok(list, boost::char_separator<char>(":"));
+        for (Tokenizer::iterator it = tok.begin(); it != tok.end(); ++it) {
+            T* point = FindPoint_unk(points, atoi(it->c_str()));
+            if (point != 0) {
+                groups[i].mPoints[n] = point;
+                if (++n >= 32) {
+                    break;
+                }
+            }
+        }
+        groups[i].m90 = FindPoint_unk(points, atoi(csv.fn_8005B9CC()));
+        i++;
+    }
+}
+
+template <class T>
+void GameScene::fn_803C74E0(atn::SimpleArray<T>& points, atn::Csv& csv, int file) {
+    int offset;
+    unsigned int base = 0;
+    if (points.GetData_unk() == 0) {
+        points.Resize_unk(atoi(csv.fn_8005B9CC()), 1, "SceneCharaPoint");
+    } else {
+        base = points.size();
+        points.Grow_unk(base + atoi(csv.fn_8005B9CC()), 1, "SceneCharaPoint");
+    }
+    offset = file * 10000;
+    unsigned int i = base;
+    while (csv.fn_8005BBF8()) {
+        std::string s(csv.fn_8005B9CC());
+        if (s == "end") {
+            break;
+        }
+        if (s[0] == ';') {
+            continue;
+        }
+        points[i].mIndex = base + atoi(s.c_str());
+        fn_803C3724(&points[i], csv);
+        points[i].m14 = fn_800DC288(csv.fn_8005B9CC());
+        points[i].m18 = atoi(csv.fn_8005B9CC());
+        points[i].m1C = atoi(csv.fn_8005B9CC());
+        points[i].m20 = atoi(csv.fn_8005B9CC());
+        std::string scripts(csv.fn_8005B9CC());
+        IntVector_unk ids;
+        Tokenizer tok(scripts, boost::char_separator<char>(":"));
+        for (Tokenizer::iterator it = tok.begin(); it != tok.end(); ++it) {
+            ids.push_back(atoi(it->c_str()));
+        }
+        points[i].m140.Resize_unk(fn_800E0AA8(&ids), 3, "SceneScript");
+        for (unsigned int j = 0; j < fn_800E0AA8(&ids); j++) {
+            if (file > 0) {
+                ids[j] += offset;
+            }
+            points[i].m140[j] = ids[j];
+        }
+        csv.fn_8005B9CC();
+        points[i].m24 = atoi(csv.fn_8005B9CC());
+        points[i].m28 = atoi(csv.fn_8005B9CC());
+        strncpy(points[i].mName, csv.fn_8005B9CC(), 0xFF);
+        points[i].mName[0xFF] = 0;
+        points[i].m12C = atoi(csv.fn_8005B9CC());
+        for (int k = 0; k < 3; k++) {
+            points[i].m130[k] = atoi(csv.fn_8005B9CC());
+        }
+        points[i].m13C = atoi(csv.fn_8005B9CC());
+        i++;
+    }
+}
+
 void GameScene::fn_803C3894(const char* text, int length, int file) {
     atn::Csv csv(text, length);
     std::string s;
@@ -1754,145 +1903,6 @@ void GameScene::fn_803C3894(const char* text, int length, int file) {
         } else {
             mEC[i].m20 = -1;
         }
-    }
-}
-
-template <class G, class T>
-void GameScene::fn_803C606C(atn::SimpleArray<G>& groups, atn::SimpleArray<T>& points, atn::Csv& csv) {
-    unsigned int i = 0;
-    if (groups.GetData_unk() == 0) {
-        groups.Resize_unk(atoi(csv.fn_8005B9CC()), 1, "SceneCharaGroup");
-    } else {
-        i = groups.size();
-        groups.Grow_unk(i + atoi(csv.fn_8005B9CC()), 1, "SceneCharaGroup");
-    }
-    while (csv.fn_8005BBF8()) {
-        std::string s(csv.fn_8005B9CC());
-        if (s == "end") {
-            break;
-        }
-        if (s[0] == ';') {
-            continue;
-        }
-        fn_803C3724(&groups[i], csv);
-        int n = 0;
-        memset(groups[i].mPoints, 0, sizeof(groups[i].mPoints));
-        std::string list(csv.fn_8005B9CC());
-        Tokenizer tok(list, boost::char_separator<char>(":"));
-        for (Tokenizer::iterator it = tok.begin(); it != tok.end(); ++it) {
-            T* point = FindPoint_unk(points, atoi(it->c_str()));
-            if (point != 0) {
-                groups[i].mPoints[n++] = point;
-                if (n >= 32) {
-                    break;
-                }
-            }
-        }
-        groups[i].m90 = atoi(csv.fn_8005B9CC());
-        groups[i].m94 = FindPoint_unk(points, groups[i].m90);
-        groups[i].m98 = atoi(csv.fn_8005B9CC());
-        csv.fn_8005B9CC();
-        groups[i].m9C = atoi(csv.fn_8005B9CC());
-        i++;
-    }
-}
-
-template <class T>
-T* GameScene::FindPoint_unk(atn::SimpleArray<T>& points, int id) {
-    for (unsigned int i = 0; i < (unsigned int)points.mSize; i++) {
-        if (id == points.mData[i].mId) {
-            return &points.mData[i];
-        }
-    }
-    return 0;
-}
-
-template <class G, class T>
-void GameScene::fn_803C6FE4(atn::SimpleArray<G>& groups, atn::SimpleArray<T>& points, atn::Csv& csv) {
-    unsigned int i = 0;
-    if (groups.GetData_unk() == 0) {
-        groups.Resize_unk(atoi(csv.fn_8005B9CC()), 1, "ScenePointGroup");
-    } else {
-        i = groups.size();
-        groups.Grow_unk(i + atoi(csv.fn_8005B9CC()), 1, "ScenePointGroup");
-    }
-    while (csv.fn_8005BBF8()) {
-        std::string s(csv.fn_8005B9CC());
-        if (s == "end") {
-            break;
-        }
-        if (s[0] == ';') {
-            continue;
-        }
-        fn_803C3724(&groups[i], csv);
-        int n = 0;
-        memset(groups[i].mPoints, 0, sizeof(groups[i].mPoints));
-        std::string list(csv.fn_8005B9CC());
-        Tokenizer tok(list, boost::char_separator<char>(":"));
-        for (Tokenizer::iterator it = tok.begin(); it != tok.end(); ++it) {
-            T* point = FindPoint_unk(points, atoi(it->c_str()));
-            if (point != 0) {
-                groups[i].mPoints[n++] = point;
-                if (n >= 32) {
-                    break;
-                }
-            }
-        }
-        groups[i].m90 = FindPoint_unk(points, atoi(csv.fn_8005B9CC()));
-        i++;
-    }
-}
-
-template <class T>
-void GameScene::fn_803C74E0(atn::SimpleArray<T>& points, atn::Csv& csv, int file) {
-    int offset;
-    unsigned int base = 0;
-    if (points.GetData_unk() == 0) {
-        points.Resize_unk(atoi(csv.fn_8005B9CC()), 1, "SceneCharaPoint");
-    } else {
-        base = points.size();
-        points.Grow_unk(base + atoi(csv.fn_8005B9CC()), 1, "SceneCharaPoint");
-    }
-    offset = file * 10000;
-    unsigned int i = base;
-    while (csv.fn_8005BBF8()) {
-        std::string s(csv.fn_8005B9CC());
-        if (s == "end") {
-            break;
-        }
-        if (s[0] == ';') {
-            continue;
-        }
-        points[i].mIndex = base + atoi(s.c_str());
-        fn_803C3724(&points[i], csv);
-        points[i].m14 = fn_800DC288(csv.fn_8005B9CC());
-        points[i].m18 = atoi(csv.fn_8005B9CC());
-        points[i].m1C = atoi(csv.fn_8005B9CC());
-        points[i].m20 = atoi(csv.fn_8005B9CC());
-        std::string scripts(csv.fn_8005B9CC());
-        IntVector_unk ids;
-        Tokenizer tok(scripts, boost::char_separator<char>(":"));
-        for (Tokenizer::iterator it = tok.begin(); it != tok.end(); ++it) {
-            ids.push_back(atoi(it->c_str()));
-        }
-        points[i].m140.Resize_unk(fn_800E0AA8(&ids), 3, "SceneScript");
-        for (unsigned int j = 0; j < fn_800E0AA8(&ids); j++) {
-            if (file > 0) {
-                ids[j] += offset;
-            }
-            points[i].m140[j] = ids[j];
-        }
-        csv.fn_8005B9CC();
-        points[i].m24 = atoi(csv.fn_8005B9CC());
-        points[i].m28 = atoi(csv.fn_8005B9CC());
-        strncpy(points[i].mName, csv.fn_8005B9CC(), 0xFF);
-        points[i].mName[0xFF] = 0;
-        points[i].m12C = atoi(csv.fn_8005B9CC());
-        for (int k = 0; k < 3; k++) {
-            points[i].m130[k] = atoi(csv.fn_8005B9CC());
-        }
-        points[i].m13C = atoi(csv.fn_8005B9CC());
-        i++;
     }
 }
 
