@@ -647,7 +647,6 @@ void Em403WarLion::fn_80324A38(const atn::Vector3& target, int arg, float speed,
     m574.z /= dt;
 }
 
-// NONMATCHING: 99.75% - dt en f28 en vez de f29 y registros de la comparacion con m500/m508
 // inferred: chooses the movement motions (own version of CharaTask::vf24: walk and dash blended by speed)
 void Em403WarLion::vf24() {
     if (mFlag6) {
@@ -700,18 +699,21 @@ void Em403WarLion::vf24() {
         return;
     }
     mMotion.m34C = 3;
-    float weight = Clamp01_unk(1.0f - blend);
+    float idle = 1.0f - blend;
+    idle = Clamp01_unk(idle);
     mMotion.fn_80097C08(0, m484[0], 1, 0, 1, 0.0f, 0.1f);
-    mMotion.mTracks[0].m20 = weight;
+    mMotion.mTracks[0].m20 = idle;
     mMotion.mTracks[0].m0C = 1.0f;
-    weight = Clamp01_unk(1.0f - atn::Abs_unk(1.0f - blend));
+    float walk = 1.0f - atn::Abs_unk(1.0f - blend);
+    walk = Clamp01_unk(walk);
     mMotion.fn_80097C08(1, m484[1], 1, 0, 1, 0.0f, 0.1f);
     mMotion.mTracks[1].m0C = walkSpeed;
-    mMotion.mTracks[1].m20 = weight;
-    weight = Clamp01_unk(blend - 1.0f);
+    mMotion.mTracks[1].m20 = walk;
+    float dash = blend - 1.0f;
+    dash = Clamp01_unk(dash);
     mMotion.fn_80097C08(2, m484[3], 1, 0, 1, 0.0f, 0.1f);
     mMotion.mTracks[2].m0C = dashSpeed;
-    mMotion.mTracks[2].m20 = weight;
+    mMotion.mTracks[2].m20 = dash;
 }
 
 extern "C" void C_QUATRotAxisRad(atn::Quaternion_unk* q, const atn::Vector3* axis, float rad); // inferred: C_QUATRotAxisRad
@@ -722,14 +724,19 @@ static inline atn::Quaternion_unk RotOf_unk(const atn::MotionBuffer& node) {
     return node.m10;
 }
 
-// inferred: rotation around an axis (name invented)
-static inline atn::Quaternion_unk QuatAxis_unk(const atn::Vector3& axis, float rad) {
+// inferred: rotation around the x axis (name invented)
+static inline atn::Quaternion_unk QuatRotX_unk(float rad) {
     atn::Quaternion_unk q;
+    atn::Vector3 axis(1.0f, 0.0f, 0.0f);
     C_QUATRotAxisRad(&q, &axis, rad);
     return q;
 }
 
-// NONMATCHING: 97.82% - el original guarda un GPR mas (r22) y los temporales del quaternion en otro orden
+// inferred: q = rot * q (name invented)
+static inline void PreRotate_unk(atn::Quaternion_unk& q, const atn::Quaternion_unk& rot) {
+    PSQUATMultiply(&rot, &q, &q);
+}
+
 // inferred: turns the neck and the spine with the lean (node pose callback)
 void Em403WarLion::fn_803256F8(atn::MotionBuffer* nodes, int count) {
     for (int i = 0; i < count; i++) {
@@ -737,15 +744,13 @@ void Em403WarLion::fn_803256F8(atn::MotionBuffer* nodes, int count) {
         if (strcmp(name, "neck") == 0) {
             if (m648 == 0) {
                 atn::Quaternion_unk rot(RotOf_unk(nodes[i]));
-                atn::Quaternion_unk q = QuatAxis_unk(atn::Vector3(1.0f, 0.0f, 0.0f), m580 - 0.7f * m584);
-                PSQUATMultiply(&q, &rot, &rot);
+                PreRotate_unk(rot, QuatRotX_unk(m580 - 0.7f * m584));
                 nodes[i].m10 = rot;
             }
         } else if (strcmp(name, "spine") == 0) {
             if (m648 == 0 && !mFlag31 && !mFlag6) {
                 atn::Quaternion_unk rot(nodes[i].m10);
-                atn::Quaternion_unk q = QuatAxis_unk(atn::Vector3(1.0f, 0.0f, 0.0f), 0.9f * m580 + m584);
-                PSQUATMultiply(&q, &rot, &rot);
+                PreRotate_unk(rot, QuatRotX_unk(0.9f * m580 + m584));
                 nodes[i].m10 = rot;
             }
         }
