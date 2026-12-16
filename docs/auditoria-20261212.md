@@ -316,3 +316,11 @@ Probar en el PC:
 - Port: `NANDSimpleSafeOpen/Close` sincronas en `port/src/host/sdk_nand.cpp` (cabeceras de partidas de
   GameSaveLoadCommon fn_803B85EC).
 
+
+## Correccion (2026-12-16)
+
+La entrada de `storecmp --values` de CharaTask `fn_80145334` ("direcciones por otra base") era un error real: `m588` (0-10, separacion de una
+pared al apuntar) se aplica a `mPos.z` del nodo `m524` (0x0C: `lfs/stfs 12(r3)` en 0x801470FC-0x80147104 y 0x80147178-0x80147180), no a
+`mPos.y`. En el port, Zael se hundia en el suelo al apuntar con la ballesta contra una pared. 98,275 -> 98,277 %; lost 0, sin bajadas. Las otras
+funciones de ese grupo no se han vuelto a mirar: GameCamera fn_80389A00, EffectRes fn_802383D8, ControlThrustForCrab, Em305Vampire,
+ModelInstance vf10.
