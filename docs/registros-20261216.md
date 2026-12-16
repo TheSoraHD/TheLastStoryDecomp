@@ -2,7 +2,7 @@
 
 **Funciona.** El compilador se ejecuta bajo gdb sin modificarlo, se vuelca su reparto y se compara con el original. Tarda alrededor de 1 s por función.
 
-La herramienta y los dos cierres están en `claude/mwregs-20261216.patch`: un commit sobre decomp bda825c, **** Se aplica con `git am`. Uso en `tools/decomp/mwregs/README.md`.
+La herramienta está en `tools/decomp/mwregs/` (uso en su `README.md`).
 
 ## Comprobado
 
