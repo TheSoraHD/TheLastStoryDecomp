@@ -441,8 +441,15 @@ int Em308InvertCrab::fn_802F2C50() {
     return ret;
 }
 
-// NONMATCHING: 99.78% - r5/r6 of the inlined down test (as Em308ParmCrab::vf3C); the direction copied with
-// VecAssign_unk, the yaw in a local and m152C / 2.0f fixed the rest (barrido cierres-20261201)
+// inferred: CharaTask::IsDown_unk with the two flags tested in place (name invented)
+static inline bool IsFallen_unk(const CharaStatus& status) {
+    bool result = true;
+    if ((status.m0C & 0x80000) != 0x80000 && (status.m0C & 0x1000000) != 0x1000000) {
+        result = false;
+    }
+    return result;
+}
+
 // inferred: the crab only takes knockback while it is down or from behind (guard angle m152C)
 void Em308InvertCrab::vf3C(HitMsg_unk* msg, int) {
     if (msg->mData->mId != 0xD1 && m58C - 14U <= 4) {
@@ -452,7 +459,7 @@ void Em308InvertCrab::vf3C(HitMsg_unk* msg, int) {
         msg->m90 = 0;
         return;
     }
-    if (!IsDown_unk()) {
+    if (!IsFallen_unk(mStatus)) {
         if (m58C == 8) {
             msg->m10 = lbl_807C7030;
         }
@@ -532,9 +539,22 @@ void Em308InvertCrab::vf40(HitMsg_unk* msg) {
     }
 }
 
+// inferred: vector / scalar (name invented; the inverse in a local of the inline gives the order of the original)
+static inline atn::Vector3 Div_unk(const atn::Vector3& v, float t) {
+    float s = 1.0f / t;
+    return atn::Vector3(v.x * s, v.y * s, v.z * s);
+}
+
+// inferred: start of the jump to pos + offset (name invented)
+static inline void CrabJump_unk(Em308InvertCrab* self, const atn::Vector3& pos, const atn::Vector3& offset) {
+    atn::Vector3 dest = pos + offset;
+    float frames = self->mMotion.fn_80097D7C(0);
+    atn::Vector3& move = self->m1540;
+    move = Div_unk(dest - self->mPos, frames);
+    move.y -= 0.5f * (frames * Gravity_unk(lbl_8087F0A8));
+}
+
 // inferred: jump to pos + offset (state 13): flight time from the motion length, gravity from the frame rate
-// NONMATCHING: 94.64% - stack slots of the destination temporary (0x8 vs 0x20) and f-register
-// allocation of the jump velocity; ~13 forms tried.
 void Em308InvertCrab::vf80(const atn::Vector3& pos, const atn::Vector3& offset) {
     m1590 = 0;
     m15A0 = m14EC != 0 ? m14EC->m68 : 90;
@@ -545,10 +565,7 @@ void Em308InvertCrab::vf80(const atn::Vector3& pos, const atn::Vector3& offset) 
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
     mMotion.fn_80097C08(0, 0x68, 0, 0, 1, 0.0f, 0.1f);
-    atn::Vector3 dest = pos + offset;
-    float frames = mMotion.fn_80097D7C(0);
-    m1540 = (dest - mPos) * (1.0f / frames);
-    m1540.y -= 0.5f * (frames * Gravity_unk(lbl_8087F0A8));
+    CrabJump_unk(this, pos, offset);
     m159C = 0;
     mColli.mFlags &= ~1;
 }

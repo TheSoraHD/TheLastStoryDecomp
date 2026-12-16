@@ -326,8 +326,6 @@ void Em308ParmCrab::vf10() {
 
 
 // inferred: the colour of "em202_body"/"em202_tail" moves 15% per frame towards white (or the downed colour)
-// NONMATCHING: 94.16% - stack order and scheduling of the colour temporaries (target - cur, * 0.15f); ~12 forms
-// (field-by-field, operators by reference/value, Lerp helper)
 inline ColorF_unk operator-(const ColorF_unk& x, const ColorF_unk& y) {
     return ColorF_unk(x.r - y.r, x.g - y.g, x.b - y.b, x.a - y.a);
 }
@@ -336,6 +334,11 @@ inline ColorF_unk operator+(const ColorF_unk& x, const ColorF_unk& y) {
 }
 inline ColorF_unk operator*(const ColorF_unk& x, float f) {
     return ColorF_unk(x.r * f, x.g * f, x.b * f, x.a * f);
+}
+
+// inferred: a moved towards b by the fraction t (name invented)
+static inline ColorF_unk Lerp_unk(const ColorF_unk& a, const ColorF_unk& b, float t) {
+    return (b - a) * t + a;
 }
 
 void Em308ParmCrab::vf14() {
@@ -349,8 +352,7 @@ void Em308ParmCrab::vf14() {
             target = lbl_807C8398;
         }
         ColorF_unk& cur = *(ColorF_unk*)&m15E4;
-        ColorF_unk d = target - cur;
-        ColorF_unk c = d * 0.15f + cur;
+        ColorF_unk c = Lerp_unk(cur, target, 0.15f);
         cur = c;
         mMotion.fn_80092954("em202_body")->mColor = c.ToGX();
         mMotion.fn_80092954("em202_tail")->mColor = cur.ToGX();
@@ -406,12 +408,19 @@ void Em308ParmCrab::vf20() {
     mColli.m54 = m620;
 }
 
+// inferred: CharaTask::IsDown_unk with the two flags tested in place (name invented)
+static inline bool IsFallen_unk(const CharaStatus& status) {
+    bool result = true;
+    if ((status.m0C & 0x80000) != 0x80000 && (status.m0C & 0x1000000) != 0x1000000) {
+        result = false;
+    }
+    return result;
+}
+
 // inferred: as Em308InvertCrab::vf3C: knockback only while down or from behind (guard angle m1534); in
 // state 14 (stunned) the knockback is cancelled
-// NONMATCHING: 99.78% - r5/r6 of the inlined down test (as Em308InvertCrab::vf3C); the direction copied
-// with VecAssign_unk, the yaw in a local and m1534 / 2.0f fixed the rest (barrido cierres-20261201)
 void Em308ParmCrab::vf3C(HitMsg_unk* msg, int) {
-    if (!IsDown_unk()) {
+    if (!IsFallen_unk(mStatus)) {
         if (m58C == 8) {
             msg->m10 = lbl_807C7030;
         }
@@ -487,17 +496,22 @@ void Em308ParmCrab::vf40(HitMsg_unk* msg) {
 }
 
 
-// inferred: start of the jump towards `dest` (the destination is a temporary of the caller: its slot is below
-// the temporaries of the inline, as in the original); name invented
-static inline void CrabJump_unk(Em308ParmCrab* self, const atn::Vector3& dest) {
+// inferred: vector / scalar (name invented; the inverse in a local of the inline gives the order of the original)
+static inline atn::Vector3 Div_unk(const atn::Vector3& v, float t) {
+    float s = 1.0f / t;
+    return atn::Vector3(v.x * s, v.y * s, v.z * s);
+}
+
+// inferred: start of the jump to pos + offset (name invented)
+static inline void CrabJump_unk(Em308ParmCrab* self, const atn::Vector3& pos, const atn::Vector3& offset) {
+    atn::Vector3 dest = pos + offset;
     self->m15DC = (int)self->mMotion.fn_80097D7C(0);
-    self->m154C = (dest - self->mPos) * (1.0f / (float)self->m15DC);
-    self->m154C.y -= 0.5f * ((float)self->m15DC * Gravity_unk(lbl_8087F0A8));
+    atn::Vector3& move = self->m154C;
+    move = Div_unk(dest - self->mPos, (float)self->m15DC);
+    move.y -= 0.5f * ((float)self->m15DC * Gravity_unk(lbl_8087F0A8));
 }
 
 // inferred: jump to pos + offset (state 13), as Em308InvertCrab::vf80; also keeps the flight time in m15DC
-// NONMATCHING: 99.08% - stack slots of the destination and scheduling of the two int->float conversions of
-// the frame count
 void Em308ParmCrab::vf80(const atn::Vector3& pos, const atn::Vector3& offset) {
     ResetAttack_unk();
     m58C = 13;
@@ -506,7 +520,7 @@ void Em308ParmCrab::vf80(const atn::Vector3& pos, const atn::Vector3& offset) {
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
     mMotion.fn_80097C08(0, 0x68, 0, 0, 1, 0.0f, 0.1f);
-    CrabJump_unk(this, pos + offset);
+    CrabJump_unk(this, pos, offset);
     m15D0 = 0;
     mColli.mFlags &= ~1;
 }
