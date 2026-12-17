@@ -9916,16 +9916,9 @@ extern "C" void PSMTXRotAxisRad(Mtx m, const atn::Vector3* axis, float rad);
 // inferred: same tests as CharaTask::IsActive_unk, IsFree_unk, IsGrappled_unk, CanAct_unk and
 // CanReact_unk, written with a result variable (each level is materialized in fn_80172EFC); names
 // invented
-inline bool IsActiveB_unk(CharaTask* chara) {
-    bool result = false;
-    if ((chara->mFlags & 4) != 4 && (chara->mFlags & 1) != 1) {
-        result = true;
-    }
-    return result;
-}
 inline bool IsFreeB_unk(CharaTask* chara) {
     bool result = false;
-    if (IsActiveB_unk(chara) && (chara->mStatus.m0C & 0x20) != 0x20) {
+    if (chara->IsActive_unk() && !chara->mStatus.IsState_unk(0x20)) {
         result = true;
     }
     return result;
@@ -9957,9 +9950,6 @@ inline bool CanReactB_unk(CharaTask* chara) {
     return true;
 }
 
-// NONMATCHING: 88% - r0/r5
-// swapped in the materialized CanReact checks, the 0x80000020 mask kept whole in r30 by the original
-// and the from/to scheduling; tried: a mask local, five IsFree forms, the class accessors.
 // inferred: climbs up the wall in front (chr::ControlWallUp) after pushing against it for a while
 // (m13AC frames, limit from the event flag 0x120)
 int CharaTask::fn_80172EFC(atn::Vector3* pos, atn::Vector3* move) {
@@ -9985,7 +9975,8 @@ int CharaTask::fn_80172EFC(atn::Vector3* pos, atn::Vector3* move) {
     }
     atn::Vector3 dir(move->x, 0.0f, move->z);
     if (ok) {
-        if (m570 < 1.2f * lbl_8087EFA8->m3A4) {
+        float dt = lbl_8087EFA8->m3A4;
+        if (m570 < 1.2f * dt) {
             ok = false;
         } else {
             PSVECNormalize(&dir, &dir);
@@ -10012,8 +10003,11 @@ int CharaTask::fn_80172EFC(atn::Vector3* pos, atn::Vector3* move) {
     from.y += 10.0f;
     to.y += 10.0f;
     to += dir * (5.0f + (3.0f + m620));
+    // inferred: in two steps (the original keeps 0x80000020 in a register)
+    unsigned int group = 0x80000000;
+    unsigned int mask = group + 0x20;
     atn::ColliResult_unk result;
-    if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000020, 0, 0) != 0) {
+    if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, mask, 0, 0) != 0) {
         if (++m13AC > limit && ((GameScene*)lbl_8087F430->m10D8)->fn_803CC3BC(pos, &dir, this) != 0 &&
             PSVECDotProduct(&result.m28, &-dir) > 0.8660254f) {
             atn::Vector3 hit(result.m04);
@@ -10031,7 +10025,7 @@ int CharaTask::fn_80172EFC(atn::Vector3* pos, atn::Vector3* move) {
                 from.y += 10.0f;
                 to.y += 10.0f;
                 to += dir * (3.0f + m620);
-                if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000020, 0, 0) != 0 &&
+                if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, mask, 0, 0) != 0 &&
                     PSVECDotProduct(&result.m28, &normal) < 0.25881904f) {
                     blocked = true;
                     break;
