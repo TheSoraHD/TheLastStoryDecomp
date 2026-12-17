@@ -68,11 +68,9 @@ LoadEffect::~LoadEffect() {
     fn_802396A0(&mData);
 }
 
-// NONMATCHING: 99.9% - only two saved registers swap: the original keeps the path (this + 6) in
-// r19 and its length in r20, we get the reverse. Tried the path as a local, as an accessor, a cast
-// or a reload of mData.mPath, its position, and other forms of the string constructor (an __init
-// helper, traits::length, the length declared first); with the reload the path is a temporary of
-// its own but lands below the string address instead.
+// inferred: the path through an accessor for the string (registers of vf0C); name invented
+static inline const char* PathOf_unk(LoadEffect* core) { return core->mPath; }
+
 void LoadEffect::vf0C() {
     if (mState != 2) {
         return;
@@ -110,9 +108,8 @@ void LoadEffect::vf0C() {
         fn_80473130();
         fn_80473104(4);
     }
-    const char* path = mPath;
-    mData.mPath = path;
-    std::string dir = fn_8006B0C8(path);
+    mData.mPath = mPath;
+    std::string dir = fn_8006B0C8(PathOf_unk(this));
     for (unsigned int i = 0; i < mData.mNumEntries; i++) {
         EffectEntry_unk* entry = &mData.mEntries[i];
         entry->fn_8022D754();

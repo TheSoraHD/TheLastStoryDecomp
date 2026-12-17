@@ -1927,16 +1927,19 @@ static inline void DrawMonoMatrix_unk(DrawColorF_unk* mat, float s) {
 }
 
 // inferred: grey scale version of ComDrawTexture (color matrix with the luminance weights in the TEV)
-// NONMATCHING: 98.25% - the loop: the original converts w, z, y, x (x first here) and keeps the copy of
-// mat[i] below the temporary k[i] (swapped here)
+// inferred: the loop rebuilds mat[i] as a temporary (its loads go from w to x) and fills k[i] through a local
 void DrawHelper::ComDrawTextureMono::vf10(RenderManager* view) {
     DrawColorF_unk mat[4];
     DrawMonoMatrix_unk(mat, 1.0f);
     DrawColorF_unk k[4];
     for (int i = 0; i < 3; i++) {
-        DrawColorF_unk c = mat[i];
-        GXColor b = DrawToGXColor_unk(c);
-        k[i] = DrawColorF_unk(b.r / 255.0f, b.g / 255.0f, b.b / 255.0f, b.a / 255.0f);
+        GXColor b = DrawToGXColor_unk(DrawColorF_unk(mat[i].x, mat[i].y, mat[i].z, mat[i].w));
+        DrawColorF_unk c;
+        c.x = b.r / 255.0f;
+        c.y = b.g / 255.0f;
+        c.z = b.b / 255.0f;
+        c.w = b.a / 255.0f;
+        k[i] = c;
     }
     GXSetNumChans(1);
     GXSetNumTexGens(1);
@@ -2029,17 +2032,20 @@ void DrawHelper::ComDrawTextureMono::vf10(RenderManager* view) {
 }
 
 // inferred: grey scale version of ComDrawTextureMask
-// NONMATCHING: 98.28% - as in ComDrawTextureMono::vf10 (the loop); before: order of the stores of the
-// matrix and stack slot of lum
+// inferred: same loop as ComDrawTextureMono::vf10
 void DrawHelper::ComDrawTextureMaskMono::vf10(RenderManager* view) {
     lbl_8087EEE0->fn_800761A8();
     DrawColorF_unk mat[4];
     DrawMonoMatrix_unk(mat, 1.0f);
     DrawColorF_unk k[4];
     for (int i = 0; i < 3; i++) {
-        DrawColorF_unk c = mat[i];
-        GXColor b = DrawToGXColor_unk(c);
-        k[i] = DrawColorF_unk(b.r / 255.0f, b.g / 255.0f, b.b / 255.0f, b.a / 255.0f);
+        GXColor b = DrawToGXColor_unk(DrawColorF_unk(mat[i].x, mat[i].y, mat[i].z, mat[i].w));
+        DrawColorF_unk c;
+        c.x = b.r / 255.0f;
+        c.y = b.g / 255.0f;
+        c.z = b.b / 255.0f;
+        c.w = b.a / 255.0f;
+        k[i] = c;
     }
     GXSetNumChans(1);
     GXSetNumTexGens(2);
@@ -2213,21 +2219,19 @@ struct DrawFadeText_unk {
 
 // inferred: text that fades out at the left and right ends of a window of width m74 (fade of m74 * m78),
 // drawn one character at a time
-// NONMATCHING: 92.3% - the original keeps the buffer base and an offset for the visible characters (ours
-// walks a pointer), so the registers differ
 void DrawHelper::ComDrawFontSideFade::vf10(RenderManager* view) {
     int len = wcslen(mText);
-    float fade = m74 * m78;
     Font_unk* font = lbl_8087EEC8;
-    int count = 0;
     DrawFadeText_unk* buf = (DrawFadeText_unk*)&font->m332A0;
-    buf->mLength = len;
+    int count = 0;
     float x = m14 - m70;
+    float fade = m74 * m78;
     float right = (m74 - fade) - m1C;
+    buf->mLength = len;
     for (int i = 0; i < len; i++) {
         wchar_t c = mText[i];
         if (0.0f <= x && x <= m74 - m1C) {
-            DrawFadeChar_unk* e = &buf->mChars[count];
+            DrawFadeChar_unk* e = &buf->mChars[(unsigned int)count];
             if (x < fade) {
                 e->mAlpha = (unsigned int)(255.0f * (x / fade)) << 24;
             } else if (right < x) {
@@ -2295,7 +2299,7 @@ void DrawHelper::ComDrawFontSideFade::vf10(RenderManager* view) {
         m0C |= 0x10;
     }
     for (int i = 0; i < count; i++) {
-        DrawFadeChar_unk* e = &buf->mChars[i];
+        DrawFadeChar_unk* e = &buf->mChars[(unsigned int)i];
         lbl_8087EEC8->fn_8006D7B0(view, e->mX, m18, m1C, m20, e->mStr, (mColor & 0xFFFFFF) | e->mAlpha, m0C, m08,
                     m28, (m6C & 0xFFFFFF) | e->mAlpha, m64.x, m64.y);
     }
