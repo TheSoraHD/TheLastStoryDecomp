@@ -45,14 +45,35 @@ static inline float MaxScale_unk(const atn::Matrix3x4& mtx) {
     return __MAX_unk(s.x, __MAX_unk(s.y, s.z));
 }
 // inferred: m = m * translation(v) (name invented)
+#include "math/VecAssign_unk.h"
 static inline void Translate_unk(atn::Matrix3x4& m, const atn::Vector3& v) {
-    Mtx t;
     Mtx r;
+    Mtx t;
     PSMTXTrans(t, v.x, v.y, v.z);
     PSMTXConcat(m.m, t, r);
     __MtxCopy(m.m, r);
 }
 
+// inferred: the same with the components, rotation around y, and the translation by value (names invented)
+static inline void Translate3_unk(atn::Matrix3x4& m, float x, float y, float z) { Translate_unk(m, atn::Vector3(x, y, z)); }
+static inline void RotateY_unk(atn::Matrix3x4& m, float a) {
+    Mtx t;
+    Mtx r;
+    PSMTXRotRad(r, 'y', a);
+    PSMTXConcat(m.m, r, t);
+    __MtxCopy(m.m, t);
+}
+inline float Atan2_unk(float y, float x) { return atan2(y, x); }
+static inline atn::Matrix3x4 Translated_unk(const atn::Matrix3x4& m, float x, float y, float z) {
+    atn::Matrix3x4 r;
+    Mtx t;
+    atn::Vector3 v(x, y, z);
+    PSMTXTrans(t, v.x, v.y, v.z);
+    PSMTXConcat(m.m, t, r.m);
+    return r;
+}
+static inline void Move_unk(atn::Matrix3x4& m, float x, float y, float z) { m = Translated_unk(m, x, y, z); }
+static inline void Move2_unk(atn::Matrix3x4& m, const atn::Vector3& p) { Move_unk(m, p.x, p.y - 1.4f, p.z); }
 namespace gmk {
 
 GimmickCommon* Chain::fn_8043B778(atn::Task* parent, GimmickDesc_unk* desc) {
@@ -162,47 +183,38 @@ void Chain::vf14() {
     }
 }
 
-// NONMATCHING: 97.4% - stack layout of the temporaries (16 bytes smaller frame) and the order of
-// the node copies of the joints.
+// NONMATCHING: 99.74% - the address of the position temporary of the joint loop takes r5 (r4 in the original)
 void Chain::fn_8043C508() {
     m314 = m6C;
     atn::Matrix3x4 mtx = *(atn::Matrix3x4*)mTarget->mMotion.GetNodeMtx_unk(mNode);
-    Translate_unk(mtx, atn::Vector3(0.75f, 0.0f, -0.85f));
+    Translate3_unk(mtx, 0.75f, 0.0f, -0.85f);
     m320 = mtx.GetTrans_unk();
     atn::Vector3 from = m6C;
     m33C = 1.0f;
-    Translate_unk(mtx, atn::Vector3(0.0f, 0.0f, 10.0f));
+    Translate3_unk(mtx, 0.0f, 0.0f, 10.0f);
     atn::Vector3 to;
-    to = mtx.GetTrans_unk();
-    atn::Vector3 d = to - from;
-    atn::Vector3 dir = d;
+    atn::VecAssign_unk(to, mtx.GetTrans_unk());
+    atn::Vector3 dir;
+    dir = to - from;
     if (PSVECMag(&dir) > 0.00001f) {
-        float a = 1.5707964f + -(float)atan2(dir.x, dir.z);
+        float a = 1.5707964f + -Atan2_unk(dir.z, dir.x);
         atn::Matrix3x4 m;
         m.SetIdentity();
-        Translate_unk(m, atn::Vector3(m6C.x, m6C.y - 1.4f, m6C.z));
-        Mtx r;
-        Mtx t;
-        PSMTXRotRad(r, 'y', a);
-        PSMTXConcat(m.m, r, t);
-        __MtxCopy(m.m, t);
+        Move2_unk(m, m6C);
+        RotateY_unk(m, a);
         __MtxCopy(mModel.GetModel_unk()->mMtx.m, m.m);
         mModel.GetModel_unk()->m54 = MaxScale_unk(m);
         mModel.GetModel_unk()->CalcMatrixStack(0, atn::ModelNodeCallback_unk());
         for (int i = 0; i < mNumJoints; i++) {
-            ChainJoint_unk& j = mJoints2.mData[i];
-            j.m1C = *(atn::Matrix3x4*)mModel.GetModel_unk()->GetNodeMtx_unk(j.mNode);
-            mJoints2.mData[i].m04 = atn::Vector3(mJoints2.mData[i].m1C.m[0][3], mJoints2.mData[i].m1C.m[1][3],
-                                                 mJoints2.mData[i].m1C.m[2][3]);
+            mJoints2.mData[i].m1C = *(atn::Matrix3x4*)mModel.GetModel_unk()->GetNodeMtx_unk(mJoints2.mData[i].mNode);
+            atn::VecAssign_unk(mJoints2.mData[i].m04, mJoints2.mData[i].m1C.GetTrans_unk());
         }
     }
     fn_8043CA58();
 }
 
-// NONMATCHING: 99.86% - saved registers rotated by one (tmp/pass counters); a frsp of the copy of
-// the last delta is missing here.
 void Chain::fn_8043CA58() {
-    int it;
+    int i;
     ChainJoint_unk* tmp = new ((MemoryTag)3, "", "", 0) ChainJoint_unk[mNumJoints];
     for (int i = 0; i < mNumJoints; i++) {
         tmp[i] = mJoints.mData[i];
@@ -212,11 +224,10 @@ void Chain::fn_8043CA58() {
         tmp[i].m04 += mJoints.mData[i].m4C;
     }
     int passes = 20;
-    it = 0;
-    for (; it < passes; it++) {
+    for (int it = 0; it < passes; it++) {
         tmp[0].m04 = m314;
         tmp[mNumJoints - 1].m04 = m320;
-        for (int i = 0; i < mNumJoints - 1; i++) {
+        for (i = 0; i < mNumJoints - 1; i++) {
             ChainJoint_unk& a = tmp[i];
             ChainJoint_unk& b = tmp[i + 1];
             atn::Vector3 n;

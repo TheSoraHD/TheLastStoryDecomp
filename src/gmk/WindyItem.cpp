@@ -567,6 +567,7 @@ inline void gmk::WindyPath_unk::Build_unk(const atn::Vector3* pts, int n) {
 
 // inferred: segment [a, b] (name invented)
 struct WindySegment_unk {
+    WindySegment_unk() {}
     WindySegment_unk(const atn::Vector3& a, const atn::Vector3& b) : mA(a), mB(b) {}
     // inferred: point of the segment nearest to `p`
     atn::Vector3 Nearest_unk(const atn::Vector3& p) const {
@@ -584,9 +585,10 @@ struct WindySegment_unk {
     atn::Vector3 mB;
 };
 
+static inline const atn::Vector3& CameraPos_unk() { return atn::RenderManager::instance_->mCamera.mPos; }
 // inferred: starts a blown item in the area of the player (name unknown)
-// NONMATCHING: 94.63% - the original copies the start of the segment before computing its end (and
-// rounds both z with frsp); registers of the inlined Build_unk/Eval_unk
+// NONMATCHING: 99.58% - the offset of the first loop of Build_unk is set to zero before the test of the
+// unrolled loop in the original (li r5, 0 next to i = 0)
 void gmk::WindyItem::fn_80439574(WindySlot_unk* slot) {
     if (slot->mState != 0) {
         return;
@@ -605,9 +607,11 @@ void gmk::WindyItem::fn_80439574(WindySlot_unk* slot) {
     if (player != 0) {
         eye = player->mPos;
     } else {
-        eye = atn::RenderManager::instance_->mCamera.mPos;
+        eye = CameraPos_unk();
     }
-    WindySegment_unk seg(mArea->mPos, mArea->mPos + mArea->mDir * sz);
+    WindySegment_unk seg;
+    seg.mA = mArea->mPos;
+    seg.mB = seg.mA + mArea->mDir * sz;
     atn::Vector3 nearest = seg.Nearest_unk(eye);
     atn::Vector3 base = nearest - mArea->mDir * 500.0f;
     int n = rand() % 6 + 6;
