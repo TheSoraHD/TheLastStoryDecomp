@@ -1537,10 +1537,9 @@ void D2AMpMenuLobby::fn_804C2268(int time) {
 // inferred: lottery of the map: the entries voted by the players (other than "random", the last one) take
 // part, or every entry when nobody voted; with a single entry it is set at once, otherwise the host draws one
 // (the guests take the one of the host) and the roulette runs for 60 frames
-// NONMATCHING: the fill of mE14 is unrolled 8x2 in the original (16 stores here); volatile registers of the
-// member search (as vf0C)
 void D2AMpMenuLobby::fn_804C23E4() {
     int count = 0;
+    unsigned int map;
     for (unsigned int i = 0; i < 16; i++) {
         if ((int)i < lbl_8087F610->fn_804EA5DC(lbl_8087F610->mMode)) {
             mDD4[i] = i;
@@ -1552,8 +1551,8 @@ void D2AMpMenuLobby::fn_804C23E4() {
     for (int i = 0; i < GetHostCount_unk(); i++) {
         PPPlayer_unk* member = lbl_8087F610->FindMember_unk(GetAid_unk(i));
         if (member != 0 && member->mFlags.mActive == 1) {
-            unsigned int map = member->mFlags.m06;
-            if (map != lbl_8087F610->fn_804EA5DC(lbl_8087F610->mMode) && mE14[map] == 0) {
+            map = member->mFlags.m06;
+            if (map != lbl_8087F610->fn_804EA5DC(SessionRef_unk()->mMode) && mE14[map] == 0) {
                 mE14[map] = 1;
                 count++;
             }
