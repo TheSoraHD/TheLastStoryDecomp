@@ -3130,7 +3130,7 @@
   "classes": [
    "QuadrupedTask"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/ReplayBuffer.cpp",
