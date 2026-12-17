@@ -291,7 +291,6 @@ static inline void SetCursor_unk(NewCampPartsMapSelect* self, int id) {
         VecAssign_unk(self->m480C, lbl_807C7030);
     }}
 
-// NONMATCHING: 95% - the original keeps i * 0x94 and i * 0x40 + 0x20 as induction variables
 int NewCampPartsMapSelect::vf4C() {
     if (mParam.fn_80473F50()) {
         return 1;
@@ -308,28 +307,28 @@ int NewCampPartsMapSelect::vf4C() {
             memset(m1990, 0, m4C * 0x40);
         }
         for (int i = 0; i < m4C; i++) {
-            m198C[i].mModel = m1990[i * 2];
+            m198C[i].mModel = m1990[0] + i * 0x40;
             m198C[i].mAnime = m1990[i * 2 + 1];
-            if (mPoints.mData[i].m10 >= 0) {
+            MapSelectPoint_unk& point = mPoints.mData[(unsigned int)i];
+            if (point.m10 >= 0) {
                 // inferred: the names end with an extra NUL in the original pool (unreferenced "" after each)
-                if (mPoints.mData[i].m00 < 500) {
-                    sprintf(m1990[i * 2], "map_board01_%04d\0", mPoints.mData[i].m14);
+                if (point.m00 < 500) {
+                    sprintf(m1990[0] + i * 0x40, "map_board01_%04d\0", point.m14);
                     sprintf(m1990[i * 2 + 1], "map_board01.d2a\0");
                 } else {
-                    sprintf(m1990[i * 2], "map_be010_001_%04d\0", mPoints.mData[i].m14);
+                    sprintf(m1990[0] + i * 0x40, "map_be010_001_%04d\0", point.m14);
                     sprintf(m1990[i * 2 + 1], "\0");
                 }
                 m198C[i].m08 = 0;
                 if (m198C[i].mAnime[0] != 0) {
-                    NewCampPartsEntry_unk* entries = m50.mData;
-                    entries[i].mAnime = atn::D3Anime::Create(this, m198C[i].mAnime, 1);
+                    m50[i].mAnime = atn::D3Anime::Create(this, m198C[i].mAnime, 1);
                     m50[i].mAnime->fn_800D246C(1);
                 } else {
                     m50[i].mAnime = 0;
                 }
-                mPoints.mData[i].m18 = &m50[i];
-                if (mPoints.mData[i].m04 > 0) {
-                    m46D8.push_back(mPoints.mData[i].m04);
+                point.m18 = &m50[i];
+                if (point.m04 > 0) {
+                    m46D8.push_back(point.m04);
                 }
             }
         }
