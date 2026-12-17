@@ -887,10 +887,13 @@ int ShopUpGrade::fn_8058D994(ShopUpGradeEntry_unk* entry, int give) {
 }
 
 // inferred: whether the protector is dealt by this shop (inline, name invented)
-inline int ShopUpGrade::IsTarget_unk(EquipParamEntry_unk* param) {
+static inline int& MemberAt_unk(atn::FixedArray_unk<int, 8>& list, const int& i) {
+    return list.mData[i];
+}
+static inline int IsTargetOf_unk(int mode, EquipParamEntry_unk* param) {
     int ok = 0;
     if (param != 0) {
-        switch (mMode) {
+        switch (mode) {
         case 0:
         case 1:
             if (param->mA8 - 8 > 2u) {
@@ -1317,11 +1320,11 @@ void ShopUpGrade::fn_8058DB10() {
         }
     } else if (mTab == 1) {
         for (unsigned int i = 0; i < members.size(); i++) {
-            Inventory::Equip_unk* equip = &Inventory::instance_->mEquip[members[i]];
+            Inventory::Equip_unk* equip = &Inventory::instance_->mEquip[MemberAt_unk(members, i)];
             for (int j = 0; j < 2; j++) {
-                EquipParamEntry_unk* param = fn_8020ED84(j, equip->mProtectors[j].mId);
-                if (param != 0 && IsTarget_unk(param)) {
-                    fn_805969D4(param->fn_8020EF80(), members[i], j, 1);
+                EquipParamEntry_unk* param = fn_8020ED84(j, equip->mProtectors[(unsigned int)j].mId);
+                if (param != 0 && IsTargetOf_unk(mMode, param)) {
+                    fn_805969D4(param->fn_8020EF80(), MemberAt_unk(members, i), j, 1);
                 }
             }
         }
@@ -1329,7 +1332,7 @@ void ShopUpGrade::fn_8058DB10() {
             ItemParamEntry_unk* item = fn_802114E0(i);
             if (item != 0) {
                 int code = item->mId;
-                if (fn_8020EF04(code) && IsTarget_unk(fn_8020EFEC(code)) && party->fn_8044453C(i) > 0) {
+                if (fn_8020EF04(code) && IsTargetOf_unk(mMode, fn_8020EFEC(code)) && party->fn_8044453C(i) > 0) {
                     fn_805969D4(code, -1, -1, 1);
                 }
             }
@@ -1337,15 +1340,15 @@ void ShopUpGrade::fn_8058DB10() {
     }
     if (mTab == 0 || mTab == 2) {
         if (mSortOrder == 0) {
-            SortList_unk(mItems, ShopUpGradeLessA_unk());
+            Sort_unk(ShopUpGradeIter_unk(mItems.begin()), ShopUpGradeIter_unk(mItems.end()), ShopUpGradeLessA_unk());
         } else {
-            SortList_unk(mItems, ShopUpGradeLessB_unk());
+            Sort_unk(ShopUpGradeIter_unk(mItems.begin()), ShopUpGradeIter_unk(mItems.end()), ShopUpGradeLessB_unk());
         }
     } else if (mTab == 1) {
         if (mSortOrder == 0) {
-            SortList_unk(mItems, ShopUpGradeLessC_unk());
+            Sort_unk(ShopUpGradeIter_unk(mItems.begin()), ShopUpGradeIter_unk(mItems.end()), ShopUpGradeLessC_unk());
         } else {
-            SortList_unk(mItems, ShopUpGradeLessD_unk());
+            Sort_unk(ShopUpGradeIter_unk(mItems.begin()), ShopUpGradeIter_unk(mItems.end()), ShopUpGradeLessD_unk());
         }
     }
     if (mTab == 0) {

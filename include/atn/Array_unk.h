@@ -155,7 +155,7 @@ public:
     SimpleArray() : mData(0) {}
     // inferred: weak copy 0x80514218 (inlined in the copy of a record of game/NewCampPartsGmk.cpp)
     SimpleArray(const SimpleArray& o) : mData(0) {
-        Resize_unk(o.mSize, 0);
+        Resize_unk(o.mSize, 0, 0);
         for (unsigned int i = 0; i < mSize; i++) {
             mData[i] = o[i];
         }
@@ -208,7 +208,7 @@ public:
     void Alloc0_unk(int n) { Resize_unk(n, 0, 0); }
     // inferred: weak copy inside AreaEffConfig's row assignment (0x80042EEC)
     SimpleArray& operator=(const SimpleArray& o) {
-        Resize_unk(o.mSize, 0);
+        Resize_unk(o.mSize, 0, 0);
         for (unsigned int i = 0; i < mSize; i++) {
             mData[i] = o[i];
         }
