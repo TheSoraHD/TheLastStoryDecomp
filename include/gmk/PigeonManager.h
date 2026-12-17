@@ -59,7 +59,7 @@ public:
     virtual void vf14();
     virtual void vf20();
 
-    inline Pigeon_unk* FindNear_unk(const atn::Vector3& pos); // inferred: another pigeon near pos
+    Pigeon_unk* FindNear_unk(const atn::Vector3& pos); // inferred: another pigeon near pos
 
     bool mLoaded;            // 0xF4
     char mModelName[0x100];  // 0xF5: "MODEL"

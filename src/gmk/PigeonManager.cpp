@@ -104,6 +104,20 @@ Pigeon_unk::Pigeon_unk()
 
 Pigeon_unk::~Pigeon_unk() {}
 
+// inferred: not inline in the original (always inlined, and the linker drops the copy): its 6.0f is in the
+// pool before the constants of the functions below
+Pigeon_unk* PigeonManager::FindNear_unk(const atn::Vector3& at) {
+    atn::Vector3 pos = at;
+    for (int i = 0; i < mCount; i++) {
+        atn::Vector3 t = mPigeons[i].mPos;
+        mTmp = t;
+        if (!IsSame_unk(pos, mTmp) && (mTmp - pos).Length_unk() < 6.0f) {
+            return &mPigeons[i];
+        }
+    }
+    return 0;
+}
+
 void Pigeon_unk::fn_804048CC() {
     switch (mState) {
     case 1:
@@ -365,18 +379,6 @@ PigeonManager::PigeonManager(atn::Task* parent, GimmickDesc_unk* desc)
 
 PigeonManager::~PigeonManager() {
     mSound.fn_800CB5C8(0, 0);
-}
-
-Pigeon_unk* PigeonManager::FindNear_unk(const atn::Vector3& at) {
-    atn::Vector3 pos = at;
-    for (int i = 0; i < mCount; i++) {
-        atn::Vector3 t = mPigeons[i].mPos;
-        mTmp = t;
-        if (!IsSame_unk(pos, mTmp) && (mTmp - pos).Length_unk() < 6.0f) {
-            return &mPigeons[i];
-        }
-    }
-    return 0;
 }
 
 inline void Pigeon_unk::SetArea_unk(atn::Vector3 center, float radius) {

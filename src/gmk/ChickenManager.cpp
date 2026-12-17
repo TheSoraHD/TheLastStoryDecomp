@@ -99,6 +99,20 @@ Chicken_unk::Chicken_unk()
 
 Chicken_unk::~Chicken_unk() {}
 
+// inferred: not inline in the original (always inlined, and the linker drops the copy): its 6.0f is in the
+// pool before the constants of the functions below
+Chicken_unk* ChickenManager::FindNear_unk(const atn::Vector3& at) {
+    atn::Vector3 pos = at;
+    for (int i = 0; i < mCount; i++) {
+        atn::Vector3 t = mChickens[i].mPos;
+        mTmp = t;
+        if (!IsSame_unk(pos, mTmp) && (mTmp - pos).Length_unk() < 6.0f) {
+            return &mChickens[i];
+        }
+    }
+    return 0;
+}
+
 void Chicken_unk::fn_8040B668() {
     switch (mState) {
     case 1:
@@ -417,18 +431,6 @@ ChickenManager::ChickenManager(atn::Task* parent, GimmickDesc_unk* desc)
 }
 
 ChickenManager::~ChickenManager() {}
-
-Chicken_unk* ChickenManager::FindNear_unk(const atn::Vector3& at) {
-    atn::Vector3 pos = at;
-    for (int i = 0; i < mCount; i++) {
-        atn::Vector3 t = mChickens[i].mPos;
-        mTmp = t;
-        if (!IsSame_unk(pos, mTmp) && (mTmp - pos).Length_unk() < 6.0f) {
-            return &mChickens[i];
-        }
-    }
-    return 0;
-}
 
 inline void Chicken_unk::SetArea_unk(atn::Vector3 center, float radius) {
     mCenter = center;
