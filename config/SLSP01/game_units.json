@@ -204,7 +204,7 @@
   "classes": [
    "atn::FileList"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/GraphicsDevice.cpp",
@@ -3789,7 +3789,7 @@
    "GameConfig_unk",
    "DialogConfig_unk"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/CosEditPalette_unk.cpp",

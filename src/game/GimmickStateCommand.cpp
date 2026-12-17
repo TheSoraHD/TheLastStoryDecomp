@@ -20,6 +20,17 @@
 #include "game/BattleTask.h"
 #include "game/PlayerTask.h"
 #include "game/CharaManager.h"
+#include "std/vector_object_unk.h"
+
+namespace std {
+
+// inferred: push_back of elements with their own copy (std/vector_object_unk.h)
+template <>
+inline void vector<GimmickMotionCmd_unk>::__push_unk(size_type, const GimmickMotionCmd_unk& x) {
+    __vec_object_unk<GimmickMotionCmd_unk>::__push_unk(*this, x);
+}
+
+} // namespace std
 
 extern "C" int strcmp(const char* a, const char* b);
 extern "C" int strncmp(const char* a, const char* b, unsigned long n);

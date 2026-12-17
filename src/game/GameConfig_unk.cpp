@@ -5,6 +5,17 @@ extern "C" int sprintf(char* buf, const char* format, ...);
 #include "macros.h"
 #include "atn/Light_unk.h"
 #include "atn/SceneAddLight_unk.h"
+#include "std/vector_object_unk.h"
+
+namespace std {
+
+// inferred: push_back of elements with their own copy (std/vector_object_unk.h)
+template <>
+inline void vector<atn::Light>::__push_unk(size_type, const atn::Light& x) {
+    __vec_object_unk<atn::Light>::__push_unk(*this, x);
+}
+
+} // namespace std
 
 
 extern "C" GameConfig_unk* lbl_8087F0A8;

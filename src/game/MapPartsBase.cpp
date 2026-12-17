@@ -26,6 +26,21 @@
 #include "atn/Lerp_unk.h"
 #include "atn/Plane_unk.h"
 #include "atn/SceneColorMatrix_unk.h"
+#include "std/vector_object_unk.h"
+
+namespace std {
+
+// inferred: push_back of elements with their own copy (std/vector_object_unk.h)
+template <>
+inline void vector<atn::AABB_unk>::__push_unk(size_type, const atn::AABB_unk& x) {
+    __vec_object_unk<atn::AABB_unk>::__push_unk(*this, x);
+}
+template <>
+inline void vector<MapPartsAreaParam_unk>::__push_unk(size_type, const MapPartsAreaParam_unk& x) {
+    __vec_object_unk<MapPartsAreaParam_unk>::__push_unk(*this, x);
+}
+
+} // namespace std
 
 // inferred: copies of inline functions of other classes that the original emits here (their caller,
 // fn_80494354, is not written yet: then they become the weak copies of inline functions again)

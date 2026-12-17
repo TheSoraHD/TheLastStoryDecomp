@@ -15,6 +15,18 @@ extern "C" char* strstr(const char* s, const char* sub);
 extern "C" char* strncpy(char* dst, const char* src, unsigned long n);
 
 #include "atn/LoadManager.h"
+#include "std/vector_object_unk.h"
+
+namespace std {
+
+// inferred: push_back of elements with their own copy (std/vector_object_unk.h)
+template <>
+inline void vector<atn::FileList::Entry>::__push_unk(size_type, const atn::FileList::Entry& x) {
+    __vec_object_unk<atn::FileList::Entry>::__push_unk(*this, x);
+}
+
+} // namespace std
+
 // inferred: resource manager (lbl_8087F518, atn::Loader): releases a buffer of fn_8046DC5C
 extern "C" atn::Loader* lbl_8087F518;
 extern "C" char* strcpy(char* dst, const char* src);
@@ -261,6 +273,7 @@ inline typename basic_string<T, Tr, A>::size_type basic_string<T, Tr, A>::find(c
 
 } // namespace std
 
+
 // inferred: copy of a path without the language suffixes ("_jp." -> ".") of the file language, of the text
 // language and "_xx"
 extern "C" std::string fn_8006B594(const std::string& path) {
@@ -363,7 +376,6 @@ FileList::~FileList() {
 
 // inferred: adds a formatted name to the list; returns the number of names added (C name: atn/FileSystem_unk
 // calls it by this name)
-// NONMATCHING: 99.4% - registers and iterator-tag stack slots of the realloc path of the inlined push_back
 int FileList::fn_8006BD78(const char* format, ...) {
     char buf[0x100];
     va_list args;

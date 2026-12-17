@@ -1,7 +1,7 @@
 #ifndef STD_VECTOR_OBJECT_UNK_H
 #define STD_VECTOR_OBJECT_UNK_H
 
-// inferred: push_back of std::vector for elements with a constructor and a destructor (weak copies 0x802ACD3C,
+// inferred: push_back of std::vector for elements with a constructor or a destructor of their own (weak copies 0x802ACD3C,
 // 0x802AD3D4, 0x801F19D0, 0x800DAD6C; inlined in the readers of Event/EventParser_unk.cpp, 0x80576F70). Same
 // algorithm as std/vector.h, split into the helpers of MSL (expand_by, __recommend, __split_buffer, __construct):
 // each helper has its own inline level, which decides the stack slots of its temporaries. A separate header: a
@@ -118,6 +118,11 @@ struct __vec_object_unk {
     }
     static void __swap_out_unk(vector<T>& v, __vec_object_buf_unk<T>& buf) {
         __push_front_unk(buf, v.mData, v.mData + v.mSize);
+        // inferred: elements without a destructor are forgotten before the swap (0x800C08DC); the buffer destroys
+        // the others
+        if (__builtin_trivial_members(T) & 1) {
+            v.mSize = 0;
+        }
         __swap_unk(v, buf);
     }
     static void __realloc_unk(vector<T>& v, unsigned int n, const T& x) {
