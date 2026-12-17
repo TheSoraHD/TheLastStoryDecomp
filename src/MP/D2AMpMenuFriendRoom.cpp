@@ -88,6 +88,14 @@ int D2AMpMenuFriendRoom::vf0C() {
     return 0;
 }
 
+// inferred: layout of a menu task through two accessors, as the original takes it in some calls (names invented)
+static inline atn::D2A_Layout_unk* LayoutOfData_unk(atn::D2A_Data* data) {
+    return &data->m10;
+}
+static inline atn::D2A_Layout_unk* LayoutOf_unk(MpD2A_unk* task) {
+    return LayoutOfData_unk(&task->mData);
+}
+
 // NONMATCHING: 99.63% - loop registers of OpenList_unk and the text/layout registers of case 8
 // (SetTaskText_unk in case 8 gives the instruction order of the original, not its registers)
 void D2AMpMenuFriendRoom::fn_804BA350(int state) {
@@ -121,8 +129,8 @@ void D2AMpMenuFriendRoom::fn_804BA350(int state) {
                 msg = 0x100;
             }
             Play_unk(m84, 1, 1.0f);
-            SetPaneText_unk(&m84->mData.m10, "cmd01", lbl_8087F86C->Get_unk(msg));
-            SetPaneText_unk(&m84->mData.m10, "string0003(1)", lbl_8087F86C->Get_unk(msg));
+            SetPaneText_unk(LayoutOf_unk(m84), "cmd01", lbl_8087F86C->Get_unk(msg));
+            SetPaneText_unk(LayoutOf_unk(m84), "string0003(1)", lbl_8087F86C->Get_unk(msg));
             Stop_unk(m78);
             Play_unk(m7C, 0, 1.0f);
             break;

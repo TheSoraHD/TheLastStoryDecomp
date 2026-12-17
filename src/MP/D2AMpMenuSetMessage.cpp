@@ -121,8 +121,14 @@ int D2AMpMenuSetMessage::vf0C() {
     return 0;
 }
 
-// NONMATCHING: 98.4% - r28/r29 swapped between the anime and the array pointer in the Play_unk loops of
-// states 4 and 5 (tried a shared loop index)
+// inferred: layout of a menu task through two accessors, as the original takes it in some calls (names invented)
+static inline atn::D2A_Layout_unk* LayoutOfData_unk(atn::D2A_Data* data) {
+    return &data->m10;
+}
+static inline atn::D2A_Layout_unk* LayoutOf_unk(MpD2A_unk* task) {
+    return LayoutOfData_unk(&task->mData);
+}
+
 void D2AMpMenuSetMessage::fn_804C8D80(int state) {
     if (mD8 != state && state >= 0) {
         mDC = mD8;
@@ -133,11 +139,11 @@ void D2AMpMenuSetMessage::fn_804C8D80(int state) {
             vf1C();
             Play_unk(m4C, 0, 1.0f);
             Play_unk(m48, 0, 1.0f);
-            SetTaskText_unk(m50, "string0037(1)", L"");
-            SetPaneText_unk(&m50->mData.m10, "string0038(1)", L"");
-            SetPaneText_unk(&m50->mData.m10, "string0039(1)", L"");
-            SetPaneText_unk(&m50->mData.m10, "string0035(1)", L"");
-            SetPaneText_unk(&m50->mData.m10, "string0029(1)", L"");
+            SetPaneText_unk(LayoutOf_unk(m50), "string0037(1)", L"");
+            SetPaneText_unk(LayoutOf_unk(m50), "string0038(1)", L"");
+            SetPaneText_unk(LayoutOf_unk(m50), "string0039(1)", L"");
+            SetPaneText_unk(LayoutOf_unk(m50), "string0035(1)", L"");
+            SetPaneText_unk(LayoutOf_unk(m50), "string0029(1)", L"");
             mE4 = 0;
             break;
         case 2:
@@ -692,7 +698,6 @@ void D2AMpMenuSetMessage::fn_804CB0B8() {
 }
 
 // inferred: draws the messages of the current page
-// NONMATCHING: 99.5% - the layout of the controllerType text goes to r28 (the string base) instead of r27
 void D2AMpMenuSetMessage::fn_804CB2F0() {
     char name[0x40] = {0};
     MpRect_unk pos;
@@ -710,9 +715,9 @@ void D2AMpMenuSetMessage::fn_804CB2F0() {
     }
     m4C->SetNumber_unk("page", D2AMpMenuMessageList::sPage + 1, 0);
     if (SetConfig::sInstance->mControl.mInTacviewType == 0) {
-        SetPaneText_unk(&m4C->mData.m10, "controllerType", L"$Bu");
+        SetPaneText_unk(LayoutOf_unk(m4C), "controllerType", L"$Bu");
     } else {
-        SetPaneText_unk(&m4C->mData.m10, "controllerType", L"$Bd");
+        SetPaneText_unk(LayoutOf_unk(m4C), "controllerType", L"$Bd");
     }
     for (int i = 0; i < 10; i++) {
         MpMessageRef_unk* ref = &save->mMessages[i + D2AMpMenuMessageList::sPage * 10];
@@ -955,19 +960,19 @@ void D2AMpMenuSetMessage::fn_804CCB54() {
         MpMessage_unk* msg = lbl_8087F610->Messages_unk().fn_804C54FC(m164, index);
         if (msg != 0 && ((msg->m04 >> 8) & (1 << m168)) != 0 && (int)n < 8) {
             mF0[n] = index;
-            SetPaneText_unk(&m74[n]->mData.m10, "string0029(1)", L"");
+            SetPaneText_unk(LayoutOf_unk(m74[n]), "string0029(1)", L"");
             n++;
         }
     }
     for (; n < 8; n++) {
         mF0[n] = -1;
-        SetPaneText_unk(&m74[n]->mData.m10, "string0029(1)", L"");
+        SetPaneText_unk(LayoutOf_unk(m74[n]), "string0029(1)", L"");
     }
     m50->SetNumber_unk("string0037(1)", mE8, 0);
     m50->SetNumber_unk("string0038(1)", mE8 == 0 ? 0 : mEC + mE4 + 1, 0);
-    SetPaneText_unk(&m50->mData.m10, "string0039(1)", L"/");
-    SetPaneText_unk(&m50->mData.m10, "string0035(1)", L"$B-");
-    SetTaskText_unk(m50, "string0029(1)", lbl_8087F1E4->GetPair_unk(0x1B3 + 9));
+    SetPaneText_unk(LayoutOf_unk(m50), "string0039(1)", L"/");
+    SetPaneText_unk(LayoutOf_unk(m50), "string0035(1)", L"$B-");
+    SetPaneText_unk(LayoutOf_unk(m50), "string0029(1)", lbl_8087F1E4->GetPair_unk(0x1B3 + 9));
 }
 
 void D2AMpMenuSetMessage::fn_804CD2F8(int move) {

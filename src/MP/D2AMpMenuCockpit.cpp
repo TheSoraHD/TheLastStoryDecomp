@@ -110,9 +110,14 @@ int D2AMpMenuCockpit::vf0C() {
     return 0;
 }
 
-// NONMATCHING: 99.60% - the loop pointer and the task of Play_unk swap r27/r28 in the mark loop
-// (tried an inline helper for the loop or its body and an outer counter; close-units qD: 10 more
-// forms, a single reused task local is the closest)
+// inferred: layout of a menu task through two accessors, as the original takes it in some calls (names invented)
+static inline atn::D2A_Layout_unk* LayoutOfData_unk(atn::D2A_Data* data) {
+    return &data->m10;
+}
+static inline atn::D2A_Layout_unk* LayoutOf_unk(MpD2A_unk* task) {
+    return LayoutOfData_unk(&task->mData);
+}
+
 void D2AMpMenuCockpit::fn_804B50C0(int state) {
     if (m9C != state && state >= 0) {
         int prev = m9C;
@@ -127,10 +132,10 @@ void D2AMpMenuCockpit::fn_804B50C0(int state) {
             Play_unk(m4C, 0, 1.0f);
             wchar_t text0[8] = {0};
             fn_800DD3FC(text0, L"%d", 0);
-            SetPaneText_unk(&m4C->mData.m10, "string0036(1)", text0);
+            SetPaneText_unk(LayoutOf_unk(m4C), "string0036(1)", text0);
             wchar_t text1[8] = {0};
             fn_800DD3FC(text1, L"%d", 0);
-            SetPaneText_unk(&m4C->mData.m10, "string0037(1)", text1);
+            SetPaneText_unk(LayoutOf_unk(m4C), "string0037(1)", text1);
             for (int i = 0; i < 8; i++) {
                 MpD2A_unk* task = m50[i];
                 Play_unk(task, 1, 1.0f);
