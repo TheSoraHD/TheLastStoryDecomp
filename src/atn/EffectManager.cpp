@@ -533,9 +533,35 @@ inline void basic_string<T, Tr, A>::__pop_back_unk() {
 }
 template <class T, class Tr, class A>
 inline basic_string<T, Tr, A>& basic_string<T, Tr, A>::__erase_at_unk(const T* p) {
-    return erase(p - data(), 1);
+    return replace(p - &*begin(), 1, (const T*)0, (const T*)0);
 }
 
+template <class C>
+inline void __append_n_unk(basic_string<C>& s, size_t n, C c) {
+    s.replace(s.size(), 0, n, c);
+}
+// inferred: push_back, append(n, c) and insert(iterator, c) of the string as inlined here (size and count are
+// evaluated before the tag of the iterator is copied)
+template <class C>
+inline void __append_unk(basic_string<C>& s, C c) {
+    size_t n = s.size();
+    random_access_iterator_tag tag;
+    s.do_replace(n, 0, &c, &c + 1, tag);
+}
+// inferred: a zero with precision zeros after the decimal point (used twice by the fixed format)
+template <class C>
+inline void __put_zero_unk(ios_base& str, basic_string<C>& s, C zero, C dp) {
+    int p = str.mPrecision;
+    s = zero;
+    if ((str.flags() & __showpoint_unk) != 0 || p > 0) {
+        __append_unk<C>(s, dp);
+    }
+    __append_n_unk<C>(s, p, zero);
+}
+template <class C>
+inline void __insert_unk(basic_string<C>& s, typename basic_string<C>::const_iterator i, C c) {
+    s.replace(&*i - &*s.begin(), 0, &c, &c + 1);
+}
 // inferred: upper case of a range (MSL inline)
 inline const char* ctype<char>::toupper(char* low, const char* high) const {
     return do_toupper(low, high);
@@ -582,7 +608,6 @@ inline basic_string<T, Tr, A>& basic_string<T, Tr, A>::operator=(T c) {
     return *this;
 }
 
-// NONMATCHING: 81.5% - written from the original, not tuned (registers, stack slots of the iterator tags)
 // inferred: scientific format of a finite value (0x802411B8): first digit, the decimal point (with showpoint or a
 // precision), precision digits, e or E, the sign and at least two exponent digits; returns the exponent (name
 // invented)
@@ -590,7 +615,7 @@ template <class C>
 int __put_float_scientific_unk(ios_base& str, basic_string<C>& s, long double v) {
     locale loc = str.getloc();
     const ctype<C>& ct = use_facet<ctype<C> >(loc);
-    const numpunct<C>& np = use_facet<numpunct<C> >(loc);
+    const numpunct<C>& np = __use_numpunct_unk<C>(loc);
     C zero = ct.widen('0');
     C dp = np.decimal_point();
     C e;
@@ -603,13 +628,13 @@ int __put_float_scientific_unk(ios_base& str, basic_string<C>& s, long double v)
     if (v == 0.0) {
         s = zero;
         if ((str.flags() & __showpoint_unk) != 0 || prec > 0) {
-            s += dp;
+            __append_unk<C>(s, dp);
         }
         if (prec > 0) {
             s.replace(s.size(), 0, prec, zero);
         }
-        s += e;
-        s += ct.widen('+');
+        __append_unk<C>(s, e);
+        __append_unk<C>(s, ct.widen('+'));
         s.replace(s.size(), 0, 2, zero);
         return 0;
     }
@@ -619,33 +644,41 @@ int __put_float_scientific_unk(ios_base& str, basic_string<C>& s, long double v)
     int result = exp;
     int point = 0;
     if ((str.flags() & __showpoint_unk) != 0 || prec > 0) {
-        s.replace(1, 0, 1, dp);
+        __insert_unk<C>(s, typename basic_string<C>::const_iterator(&*s.begin() + 1), dp);
         point = 1;
     }
     if (prec + point + 1 > (int)s.size()) {
-        s.replace(s.size(), 0, prec + point + 1 - s.size(), zero);
+        __append_n_unk<C>(s, prec + point + 1 - s.size(), zero);
     }
-    s += e;
+    __append_unk<C>(s, e);
     if (exp < 0) {
-        s += ct.widen('-');
+        __append_unk<C>(s, ct.widen('-'));
         exp = -exp;
     } else {
-        s += ct.widen('+');
+        __append_unk<C>(s, ct.widen('+'));
     }
     if (exp < 10) {
-        s += ct.widen('0');
-        s += ct.widen((char)('0' + exp));
+        __append_unk<C>(s, ct.widen('0'));
+        __append_unk<C>(s, ct.widen((char)('0' + exp)));
     } else {
-        typename basic_string<C>::size_type start = s.size();
+        int start = s.size();
         for (; exp > 0; exp /= 10) {
-            s += ct.widen((char)('0' + exp % 10));
+            __append_unk<C>(s, ct.widen((char)('0' + exp % 10)));
         }
-        __reverse_unk(&s[0] + start, &s[0] + s.size());
+        C* last = (C*)&*s.end();
+        C* first = (C*)&*s.begin() + start;
+        if (first != last) {
+            while (first < --last) {
+                C t = *first;
+                *first = *last;
+                *last = t;
+                ++first;
+            }
+        }
     }
     return result;
 }
 
-// NONMATCHING: 85.8% - written from the original, not tuned (registers, stack slots of the iterator tags)
 // inferred: fixed format of a finite value (0x80241CB8): the digits rounded to precision places after the
 // decimal point, zeros before them for a small value, the decimal point (with showpoint or a precision) and
 // the thousands separators of the numpunct (name invented)
@@ -653,29 +686,20 @@ template <class C>
 void __put_float_fixed_unk(ios_base& str, basic_string<C>& s, long double v) {
     locale loc = str.getloc();
     const ctype<C>& ct = use_facet<ctype<C> >(loc);
-    const numpunct<C>& np = use_facet<numpunct<C> >(loc);
+    const numpunct<C>& np = __use_numpunct_unk<C>(loc);
     C zero = ct.widen('0');
     C one = ct.widen('1');
     C dp = np.decimal_point();
     int prec = str.mPrecision;
     if (v == 0.0) {
-        s = zero;
-        if ((str.flags() & __showpoint_unk) != 0 || prec > 0) {
-            s += dp;
-        }
-        s.replace(s.size(), 0, prec, zero);
+        __put_zero_unk<C>(str, s, zero, dp);
         return;
     }
     __decimal_unk d(v);
     long exp = d.exp;
     int n = prec + exp + 1;
     if (n < 0) {
-        int p = str.mPrecision;
-        s = zero;
-        if ((str.flags() & __showpoint_unk) != 0 || p > 0) {
-            s += dp;
-        }
-        s.replace(s.size(), 0, p, zero);
+        __put_zero_unk<C>(str, s, zero, dp);
         return;
     }
     if (n == 0) {
@@ -686,37 +710,39 @@ void __put_float_fixed_unk(ios_base& str, basic_string<C>& s, long double v) {
                 s = zero;
             }
             if ((str.flags() & __showpoint_unk) != 0) {
-                s += dp;
+                __append_unk<C>(s, dp);
             }
         } else {
             s = zero;
-            s += dp;
+            __append_unk<C>(s, dp);
             if (exp < -2) {
-                s.replace(s.size(), 0, -2 - exp, zero);
+                __append_n_unk<C>(s, -2 - exp, zero);
             }
             if (d.__round_dir_unk(0) == 1) {
-                s += one;
+                __append_unk<C>(s, one);
             } else {
-                s += zero;
+                __append_unk<C>(s, zero);
             }
         }
         return;
     }
     s = ct.widen(d.__round_unk(n, exp));
+    n = prec + exp + 1;
     if (exp < 0) {
         basic_string<C> t;
         t = zero;
-        t += dp;
+        __append_unk<C>(t, dp);
         if (exp < -1) {
-            t.replace(t.size(), 0, -1 - exp, zero);
+            __append_n_unk<C>(t, -1 - exp, zero);
         }
         t += s;
         s = t;
         if (prec + 2 - t.size() == 1) {
-            s += zero;
+            __append_unk<C>(s, zero);
         }
+        return;
     } else {
-        s.replace(s.size(), 0, prec + exp + 1 - s.size(), zero);
+        __append_n_unk<C>(s, n - s.size(), zero);
         if ((str.flags() & __showpoint_unk) != 0 || prec > 0) {
             s.replace(exp + 1, 0, 1, dp);
         }
@@ -724,8 +750,7 @@ void __put_float_fixed_unk(ios_base& str, basic_string<C>& s, long double v) {
     }
 }
 
-// NONMATCHING: 97.4% - the locale is kept in a saved register, the start of the trailing zeros is computed
-// once (the erase count first)
+// NONMATCHING: 99.9% - registers of the two loops that skip the trailing zeros (q in r3 in the original, r6 here)
 // inferred: general format (0x802407CC): scientific with precision - 1 digits after the point, turned into the
 // fixed form when the exponent is in [-4, precision); without showpoint the trailing zeros and a trailing
 // decimal point are removed; the format of the stream is saved and restored (name invented)
@@ -740,7 +765,7 @@ void __put_float_general_unk(ios_base& str, basic_string<C>& s, long double v) {
     int exp = __put_float_scientific_unk(str, s, v);
     locale loc = str.getloc();
     const ctype<C>& ct = use_facet<ctype<C> >(loc);
-    const numpunct<C>& np = use_facet<numpunct<C> >(loc);
+    const numpunct<C>& np = __use_numpunct_unk<C>(loc);
     C zero = ct.widen('0');
     C dp = np.decimal_point();
     if (exp >= -4 && exp < prec) {
@@ -764,12 +789,13 @@ void __put_float_general_unk(ios_base& str, basic_string<C>& s, long double v) {
         if ((str.flags() & __showpoint_unk) == 0 && s.find(dp) != basic_string<C>::npos) {
             const C* end = &*s.end();
             const C* q = end - 1;
-            while (*q == zero) {
+            while (zero == *q) {
                 --q;
             }
-            ++q;
-            if (q != end) {
-                s.erase(q - s.data(), end - q);
+            typename basic_string<C>::const_iterator r(q + 1);
+            if (&*r != end) {
+                size_t n = end - &*r;
+                s.erase(&*r - s.data(), n);
             }
             if (s[s.size() - 1] == dp) {
                 s.__pop_back_unk();
@@ -779,20 +805,16 @@ void __put_float_general_unk(ios_base& str, basic_string<C>& s, long double v) {
         return;
     }
     if ((str.flags() & __showpoint_unk) == 0 && s.data()[1] == dp) {
-        C e;
-        if ((str.flags() & __uppercase_unk) != 0) {
-            e = ct.widen('E');
-        } else {
-            e = ct.widen('e');
-        }
+        C e = (str.flags() & __uppercase_unk) != 0 ? ct.widen('E') : ct.widen('e');
         const C* p = s.data() + s.find(e);
         const C* q = p - 1;
-        while (*q == zero) {
+        while (zero == *q) {
             --q;
         }
-        ++q;
-        if (q != p) {
-            s.erase(q - s.data(), p - q);
+        typename basic_string<C>::const_iterator r(q + 1);
+        if (&*r != p) {
+            size_t n = p - &*r;
+            s.erase(&*r - s.data(), n);
         }
         if (s.data()[2] == e) {
             s.erase(1, 1);
@@ -804,23 +826,24 @@ void __put_float_general_unk(ios_base& str, basic_string<C>& s, long double v) {
 // do_put(long double); name invented)
 template <class C>
 inline void __put_float_unk(ios_base& str, basic_string<C>& s, long double v) {
+    basic_string<C>& t = s;
     if (__fpclassifyd(v) > 2) {
         switch (str.flags() & (__fixed_unk | __scientific_unk)) {
         case __fixed_unk:
-            __put_float_fixed_unk(str, s, v);
+            __put_float_fixed_unk(str, t, v);
             break;
         case __scientific_unk:
-            __put_float_scientific_unk(str, s, v);
+            __put_float_scientific_unk(str, t, v);
             break;
         default:
-            __put_float_general_unk(str, s, v);
+            __put_float_general_unk(str, t, v);
             break;
         }
     } else {
         if (__fpclassifyd(v) == 1) {
-            s = __literal("nan", C());
+            __set_name_unk(s, __literal("nan", C()));
         } else {
-            s = __literal("inf", C());
+            __set_name_unk(s, __literal("inf", C()));
         }
         if ((str.flags() & __uppercase_unk) != 0) {
             const ctype<C>& ct = use_facet<ctype<C> >(str.getloc());
@@ -829,9 +852,6 @@ inline void __put_float_unk(ios_base& str, basic_string<C>& s, long double v) {
     }
 }
 
-// NONMATCHING: 85.8% - the string is passed through a saved register in the original, registers of the facet
-// (the replace of use_facet), stack slots of the iterator tags of the string assignments (90.2% with the
-// ostreambuf_iterator::operator= of docs/paralelo-20261113-qD2.patch, which renumbers GameEventScript)
 // inferred: float output (0x8023F5E0): the sign (or + with showpos) as a prefix; a finite value formatted fixed,
 // scientific or general after the flags; else nan or inf (upper case with uppercase); then padded like the
 // integers

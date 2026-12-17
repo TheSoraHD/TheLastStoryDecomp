@@ -17,3 +17,6 @@ Numeros, de menor a mayor prioridad (visto en las funciones probadas): parametro
 antes, mayor); temporales `@N` (bucles, globales releidos, locales de inlines; los creados antes, mayor); resto de temporales.
 
 Limites: solo Wii/1.3 (direcciones fijas); fuente convertido a Shift-JIS sin sjiswrap (el .o sale identico).
+
+`ORD=1 python3 tools/decomp/mwregs/mwregs.py <unidad> <simbolo>`: imprime el orden de prioridad completo de los registros salvados (nuestro/original, `*` = cruzado).
+Simplificacion (repetida exacta en las funciones probadas): de numero menor a mayor se quitan las variables con menos de 29 vecinos vivos (contando registros fisicos); las que quedan van primero.

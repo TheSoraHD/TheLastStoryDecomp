@@ -53,19 +53,32 @@ public:
     // inferred: inlined in boost::lexical_cast (0x80393BEC); defined in std/istream.h
     void unsetf(fmtflags);
     streamsize precision(streamsize);
+    // inferred: the mask of two states (exceptions() is loaded first in every copy, 0x8023BB28)
+    static iostate and_unk(iostate a, iostate b) { return iostate(a & b); }
     // inferred: inlined in the sentry (0x800E14A4); the string is the @STRING@ of clear in the RSO
     void clear(iostate state) {
         mState = state;
         if (mRdbuf == 0) {
             mState |= badbit;
         }
-        if ((mState & mExceptions) != 0) {
+        if (and_unk((iostate)mState, (iostate)mExceptions) != 0) {
             throw_failure("ios_base failure in clear");
         }
     }
     // weak copy 0x800E0A64 (atn/WordWrap_unk): clear(rdstate() | state)
     void setstate(iostate state);
-    static void throw_failure(const char* msg); // 0x8068B39C
+    // inferred: inlined in num_put::do_put(const void*) (0x8023FD90); the string is the one at 0x80783CA8
+    void exceptions(iostate except) {
+        mExceptions = except;
+        if (mRdbuf == 0) {
+            mState |= badbit;
+        }
+        if (and_unk((iostate)mState, (iostate)mExceptions) != 0) {
+            throw_failure("ios_base failure in exceptions");
+        }
+    }
+    // inferred: not static (the callers pass the stream in r3, 0x8023BB38)
+    void throw_failure(const char* msg); // 0x8068B39C
 
 protected:
     void init(void*); // 0x8068B610: called by the stream constructors with the stream buffer

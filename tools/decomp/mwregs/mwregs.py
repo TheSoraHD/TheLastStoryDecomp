@@ -21,7 +21,7 @@ def dump(unit,name):
     return json.load(open(out))
 def analyse(unit,sym,full=False,recs=None):
     ours=asm(f'{R}/build/SLSP01/src/{unit}.o',sym);tgt=asm(f'{R}/build/SLSP01/obj/{unit}.o',sym)
-    name=re.split(r'__',sym,maxsplit=1)[0] if not sym.startswith('__') else sym[:4]
+    name=re.split(r'__',sym,maxsplit=1)[0] if not sym.startswith('__') else (re.match(r'__[a-z]+_[a-z_0-9]+?(?=<|__)',sym) or re.match(r'.{4}',sym)).group(0)
     recs=recs or dump(unit,name)
     canon=lambda x:'B' if re.match(r'b(?!l$|lr|ctr|la)',x) else re.sub(r'^(cmp)l?[wi]*$',r'\1',x.rstrip('.'))
     B=[canon(x.split()[0]) for x in ours];rec=[]
@@ -65,6 +65,9 @@ def analyse(unit,sym,full=False,recs=None):
                 else:
                     for b in c:votes[v][b]+=1
         want={v:c.most_common(1)[0][0] for v,c in votes.items()}
+        if os.environ.get('ORD'):   # orden de prioridad de los registros salvados: variable, nuestro, original, vecinos, uso
+            for k,v in enumerate(p['order']):
+                if col[v]>=13:print(k,'v%d'%v,N[v]['obj'],'ours',col[v],'want',want.get(v),'deg',len(N[v]['adj']),(where[v][0],ours[where[v][0]]) if where[v] else '','*' if v in want and want[v]!=col[v] else '')
         order=p['order'];bad=[v for v in order if v in want and want[v]!=col[v]]
         x=dict(simfail=sum(s[v]!=col[v] for v in order),orden=len(order),pases=len(P),cruzados=len(bad),
                conflicto=sum(len(c)>1 and c.most_common(2)[1][1]*2>c.most_common(1)[0][1] for c in votes.values()))

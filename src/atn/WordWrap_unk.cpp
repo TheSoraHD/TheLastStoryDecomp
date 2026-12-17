@@ -354,7 +354,26 @@ typename basic_streambuf<C, T>::int_type basic_streambuf<C, T>::overflow(int_typ
     return -1;
 }
 
-// NONMATCHING: 99.35% - register allocation
+inline ios_base::openmode __or_unk(ios_base::openmode a, ios_base::openmode b) {
+    return ios_base::openmode(int(a) | int(b));
+}
+inline ios_base::openmode __and_unk(ios_base::openmode a, ios_base::openmode b) {
+    return ios_base::openmode(int(a) & int(b));
+}
+// inferred: basic_streambuf::setg and setp as inlined here (the stores of the pointers that do not change are
+// removed, but their loads take registers: r5 at 0x800E1DB0, r8 and r6 in seekpos)
+template <class C, class T>
+inline void __setg_unk(basic_streambuf<C, T>* s, C* b, C* n, C* e) {
+    s->mEback = b;
+    s->mGptr = n;
+    s->mEgptr = e;
+}
+template <class C, class T>
+inline void __setp_unk(basic_streambuf<C, T>* s, C* b, C* e) {
+    s->mPbase = b;
+    s->mPptr = b;
+    s->mEpptr = e;
+}
 template <class C, class T, class A>
 typename basic_stringbuf<C, T, A>::int_type basic_stringbuf<C, T, A>::underflow() {
     if (this->mGptr == 0) {
@@ -365,7 +384,7 @@ typename basic_stringbuf<C, T, A>::int_type basic_stringbuf<C, T, A>::underflow(
     }
     C* end = mHigh;
     if (this->mEgptr < end) {
-        this->mEgptr = end;
+        __setg_unk<C, T>(this, this->mEback, this->mGptr, end);
     }
     if (this->mGptr < this->mEgptr) {
         return (unsigned char)*this->mGptr;
@@ -393,7 +412,6 @@ typename basic_stringbuf<C, T, A>::int_type basic_stringbuf<C, T, A>::pbackfail(
     return c;
 }
 
-// NONMATCHING: 99.9% - in the in-place branch the original reloads the high-water mark in r5 (r4 here)
 template <class C, class T, class A>
 typename basic_stringbuf<C, T, A>::int_type basic_stringbuf<C, T, A>::overflow(int_type c) {
     if ((mMode & ios_base::out) == 0) {
@@ -409,7 +427,7 @@ typename basic_stringbuf<C, T, A>::int_type basic_stringbuf<C, T, A>::overflow(i
             mHigh = this->mPptr;
         }
         if ((mMode & ios_base::in) != 0 && this->mEgptr < mHigh) {
-            this->mEgptr = mHigh;
+            __setg_unk<C, T>(this, this->mEback, this->mGptr, mHigh);
         }
         return c;
     }
@@ -445,40 +463,39 @@ typename basic_stringbuf<C, T, A>::int_type basic_stringbuf<C, T, A>::overflow(i
 }
 
 // inferred: seekoff/seekpos return an 8-byte streamoff plus a 4-byte conversion state
-// NONMATCHING: 95.9% - the original computes which & out lazily in the first test (in the register of
-// which) and compares (in | out) with the mode through a register; registers differ
+// NONMATCHING: 99.3% - registers of the two words of extent (r9 and r31 in the original, r31 and r12 here)
 template <class C, class T, class A>
 typename basic_stringbuf<C, T, A>::pos_type basic_stringbuf<C, T, A>::seekoff(off_type off, ios_base::seekdir way,
                                                                            ios_base::openmode which) {
-    unsigned int mode = which & (ios_base::in | ios_base::out);
-    if (((ios_base::in | ios_base::out) == mode && (unsigned int)way == ios_base::cur) || mode == 0) {
+    ios_base::openmode mode = __and_unk(which, __or_unk(ios_base::in, ios_base::out));
+    ios_base::openmode both = __or_unk(ios_base::in, ios_base::out);
+    if (((unsigned int)both == (unsigned int)mode && (unsigned int)way == (unsigned int)ios_base::cur) || mode == 0) {
         return pos_type(-1);
     }
     int input = which & ios_base::in;
-    int output = which & ios_base::out;
-    if ((input && (mMode & ios_base::in) == 0) || (output && (mMode & ios_base::out) == 0)) {
+    if ((input && (mMode & ios_base::in) == 0) || ((which = ios_base::openmode(which & ios_base::out)) && (mMode & ios_base::out) == 0)) {
         return pos_type(-1);
     }
-    if ((input && this->mGptr == 0) || (output && this->mPptr == 0)) {
+    if ((input && this->mGptr == 0) || (which && this->mPptr == 0)) {
         return pos_type(-1);
     }
     if (mHigh < this->mPptr) {
         mHigh = this->mPptr;
     }
     if (this->mEgptr != 0 && this->mEgptr < mHigh) {
-        this->mEgptr = mHigh;
+        __setg_unk<C, T>(this, this->mEback, this->mGptr, mHigh);
     }
-    off_type extent = output ? (int)(mHigh - this->mPbase) : (int)(mHigh - this->mEback);
+    off_type extent = which ? (int)(mHigh - this->mPbase) : (int)(mHigh - this->mEback);
     off_type base;
     switch (way) {
     case ios_base::beg:
         base = 0;
         break;
     case ios_base::cur:
-        base = output ? (int)(this->mPptr - this->mPbase) : (int)(this->mGptr - this->mEback);
+        base = which ? (off_type)(int)(this->mPptr - this->mPbase) : (off_type)(int)(this->mGptr - this->mEback);
         break;
     case ios_base::end:
-        base = output ? extent : (off_type)(int)(this->mEgptr - this->mEback);
+        base = which ? extent : (off_type)(int)(this->mEgptr - this->mEback);
         break;
     default:
         return pos_type(-1);
@@ -487,52 +504,51 @@ typename basic_stringbuf<C, T, A>::pos_type basic_stringbuf<C, T, A>::seekoff(of
     if (position < 0 || position > extent) {
         return pos_type(-1);
     }
-    if ((mMode & ios_base::app) != 0 && output && position != extent) {
+    if ((mMode & ios_base::app) != 0 && which && position != extent) {
         return pos_type(-1);
     }
     if (input) {
-        this->mGptr = this->mEback + (int)position;
+        __setg_unk<C, T>(this, this->mEback, this->mEback + (int)position, this->mEgptr);
     }
-    if (output) {
-        this->mPptr = this->mPbase + (int)position;
+    if (which) {
+        __setp_unk<C, T>(this, this->mPbase, this->mEpptr);
+        this->mPptr += (int)position;
     }
     return pos_type(position);
 }
 
-// NONMATCHING: 98.4% - the original computes which & out lazily in the first test (in the register of
-// which); registers differ
 template <class C, class T, class A>
 typename basic_stringbuf<C, T, A>::pos_type basic_stringbuf<C, T, A>::seekpos(pos_type sp, ios_base::openmode which) {
     if ((which & (ios_base::in | ios_base::out)) == 0) {
         return pos_type(-1);
     }
     int input = which & ios_base::in;
-    int output = which & ios_base::out;
-    if ((input && (mMode & ios_base::in) == 0) || (output && (mMode & ios_base::out) == 0)) {
+    if ((input && (mMode & ios_base::in) == 0) || ((which = ios_base::openmode(which & ios_base::out)) && (mMode & ios_base::out) == 0)) {
         return pos_type(-1);
     }
-    if ((input && this->mGptr == 0) || (output && this->mPptr == 0)) {
+    if ((input && this->mGptr == 0) || (which && this->mPptr == 0)) {
         return pos_type(-1);
     }
     if (mHigh < this->mPptr) {
         mHigh = this->mPptr;
     }
     if (this->mEgptr != 0 && this->mEgptr < mHigh) {
-        this->mEgptr = mHigh;
+        __setg_unk<C, T>(this, this->mEback, this->mGptr, mHigh);
     }
     off_type position = sp.mOff;
-    off_type extent = output ? (int)(mHigh - this->mPbase) : (int)(mHigh - this->mEback);
+    off_type extent = which ? (int)(mHigh - this->mPbase) : (int)(mHigh - this->mEback);
     if (position < 0 || position > extent) {
         return pos_type(-1);
     }
-    if ((mMode & ios_base::app) != 0 && output && position != extent) {
+    if ((mMode & ios_base::app) != 0 && which && position != extent) {
         return pos_type(-1);
     }
     if (input) {
-        this->mGptr = this->mEback + (int)position;
+        __setg_unk<C, T>(this, this->mEback, this->mEback + (int)position, this->mEgptr);
     }
-    if (output) {
-        this->mPptr = this->mPbase + (int)position;
+    if (which) {
+        __setp_unk<C, T>(this, this->mPbase, this->mEpptr);
+        this->mPptr += (int)position;
     }
     return sp;
 }
@@ -621,7 +637,6 @@ typename basic_streambuf<C, T>::int_type basic_streambuf<C, T>::pbackfail(int_ty
 }
 
 // inferred: write a sequence, using overflow when the put area is exhausted
-// NONMATCHING: 99.47% - registers of the loop
 template <class C, class T>
 streamsize basic_streambuf<C, T>::xsputn(const char_type* s, streamsize n) {
     streamsize available;
@@ -637,18 +652,7 @@ streamsize basic_streambuf<C, T>::xsputn(const char_type* s, streamsize n) {
     }
     streamsize written = count;
     while (remaining > 0) {
-        int_type c;
-        char_type ch = *s++;
-        char_type* end = mEpptr;
-        char_type* current = mPptr;
-        if (current < end) {
-            *current = ch;
-            mPptr = current + 1;
-            c = (unsigned char)*current;
-        } else {
-            c = overflow((unsigned char)ch);
-        }
-        if (c == -1) {
+        if (sputc(*s++) == -1) {
             break;
         }
         written++;
