@@ -24,6 +24,7 @@
 #include "atn/Sphere.h"
 #include "atn/RenderManager.h"
 #include "std/vector_wstring.h"
+#include "std/vector_string_push_unk.h"
 #include "atn/D2A_TaskInstanceC.h"
 #include "atn/TextTable_unk.h"
 #include "std/string_members.h"

@@ -129,8 +129,9 @@ struct __vec_object_unk {
 
     // inferred: expand_by reads the capacity again (0x802AD3D4); it never grows in place
     static void __push_unk(vector<T>& v, const T& x) {
-        if (v.mSize < v.mCap) {
-            __push_fast_unk(v, v.mSize, x);
+        unsigned int n = v.mSize;
+        if (n < v.mCap) {
+            __push_fast_unk(v, n, x);
         } else if (!__expand_by_unk(v, 1)) {
             __realloc_unk(v, 1, x);
         }
