@@ -2214,12 +2214,6 @@ static bool IsPushingChara_unk(CharaTask* chara) {
     return false;
 }
 
-// inferred: name invented; inlined into fn_8013CB68 (the extra inline level gives the ptmf
-// temporaries of this chain the stack slots of the target)
-static void StartPushedAvoid_unk(CharaTask* chara, const atn::Vector3& dir, CharaTask* other) {
-    chara->fn_80178208(new ((MemoryTag)0, "", "", 0) chr::ControlPushedAvoid(chara, dir, other));
-}
-
 // inferred: part of `v` lost in a frame; name invented
 static inline atn::Vector3 Friction_unk(const atn::Vector3& v, float dt) {
     return atn::Vector3(v.x * MIN(1.0f, 0.19999999f * dt), v.y * MIN(1.0f, 0.19999999f * dt),
@@ -2236,23 +2230,34 @@ static inline float GetFrame_unk(const atn::RenderConfig* config) {
 static inline float Cos_unk(float rad) {
     return (float)cos(rad);
 }
+// inferred: as IsLanded_unk, with the test of the kind on its own; names invented
+static inline bool IsKindId_unk(const void* p) { return *(const unsigned int*)p == 0x1A; }
+static inline bool IsFloorKind_unk(const atn::ColliResult_unk& result) {
+    bool kind = false;
+    if (result.m34 != 0 && IsKindId_unk(result.m34)) {
+        kind = true;
+    }
+    return kind;
+}
+static inline bool IsOnFloor_unk(CharaTask* chara, const atn::ColliResult_unk& result) {
+    bool hit = false;
+    if (IsFloorKind_unk(result) && !chara->fn_8013C404(0x4000000)) {
+        hit = true;
+    }
+    return hit;
+}
 // inferred: counts the frames that `other` is pushed and makes it step aside; name invented
 static inline void AvoidPush_unk(CharaTask* other, const atn::Vector3& dir, CharaTask* pusher) {
     if (other->m55C != 6 || other->m560 == 0x68) {
         other->m13F8 += 2;
         if (other->m13F8 > 6) {
-            StartPushedAvoid_unk(other, dir, pusher);
+            other->fn_80178208(new ((MemoryTag)0, "", "", 0) chr::ControlPushedAvoid(other, dir, pusher));
         }
     }
 }
 
-// NONMATCHING: ~86% exact-opcode (98.6% ignoring registers and stack offsets; same 3678 instructions and
-// frame size) - the saved-register allocation differs (this is r27 in the original), plus small
-// scheduling differences (turn update, sin/cos stores, inlined fn_80176548/fn_80139F60 order, the
-// "special model" helper's nested bools); tried: fused/unfused float expressions, temporaries vs
-// named vectors, top-of-function declarations in all orders, the hit result reusing `arg`, inline vs
-// static helpers, wrappers fn_8016B8D4/fn_8016D0A0 for the control changes (the ptmf slots of
-// the chains now match through fn_8016B8D4/fn_8016D0A0/StartPushedAvoid_unk).
+// NONMATCHING: registers only - the original gives the first saved registers to keepRot, other, push and flag and
+// then r27 to this; ours gives r31 to this (see docs/causas2-20261217-qD.md).
 // inferred: moves the character towards the rotation `target` (speed `a` in 0..1, rate `b`), with
 // gravity, collisions and the push between characters
 void CharaTask::fn_8013CB68(const atn::Vector3& target, int arg, float speed, float rate) {
@@ -2444,7 +2449,7 @@ void CharaTask::fn_8013CB68(const atn::Vector3& target, int arg, float speed, fl
                 m13A0 = result.m44;
             }
         }
-        mFlag3 = IsLanded_unk(result);
+        mFlag3 = IsOnFloor_unk(this, result);
         if ((m54C & 0x200000) == 0x200000) {
             mFlag3 = 1;
         }
@@ -2689,21 +2694,6 @@ static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& 
     return r;
 }
 
-static inline bool IsKindId_unk(const void* p) { return *(const unsigned int*)p == 0x1A; }
-static inline bool IsFloorKind_unk(const atn::ColliResult_unk& result) {
-    bool kind = false;
-    if (result.m34 != 0 && IsKindId_unk(result.m34)) {
-        kind = true;
-    }
-    return kind;
-}
-static inline bool IsOnFloor_unk(CharaTask* chara, const atn::ColliResult_unk& result) {
-    bool hit = false;
-    if (IsFloorKind_unk(result) && !chara->fn_8013C404(0x4000000)) {
-        hit = true;
-    }
-    return hit;
-}
 // inferred: movement while sliding/pushed (called by vf34 when mFC0 is set); `target` holds the
 // wanted rotation
 void CharaTask::fn_80140588(const atn::Vector3* target, float a, float b) {
