@@ -1018,3 +1018,4 @@ en variable antes de la llamada. Pista sin probar del todo: en `fn_804C23E4` el 
 - Rotacion `stwbrx` de floats: con el intrinseco `__stwbrx` el valor va a un temporal (r0) pero los incrementos de los punteros salen al final; con la expresion de mascaras los incrementos salen en su sitio y el valor es una variable (r8/r6). El original tiene las dos cosas (HColliData fn_8043F908, fn_80440280; IffChunkFile). (causas-20261216 qS)
 - `data` (fichero cargado) que hay que repartir entre el cero/la base de cadenas y el `lis` de las cadenas (ChaseParam fn_8020A90C): ni local (posicion 0) ni local de inline (detras del `lis`). (causas-20261216 qS)
 - `atn/EffectManager`, `locale`: no tocados en esta cola. (causas-20261216 qV)
+- RESUELTO (causas-20261217): `m4D8`/`m97C` del modo de camara (lineas de Em101LittleZesyaSecond, EnemyTrista, EnemyQuarkStand, Em101ElderZesya, EnemyJill y Em206EggMonster): `GameCameraModeParam_unk* const& cam = &field->mCamera.m46C;`.
