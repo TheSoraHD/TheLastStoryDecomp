@@ -6639,7 +6639,7 @@ void CharaTask::fn_8015076C(int id, const atn::Vector3& dir, const atn::Vector3&
                     if (msg != 0 && (msg->mData->mAC & 0x20000000) == 0x20000000) {
                         power = 0.6f;
                     }
-                    fn_8015D8C0(power, dir, msg != 0 ? (int)msg->mAttacker : 0);
+                    fn_8015D8C0(dir, msg != 0 ? (int)msg->mAttacker : 0, power);
                 }
             }
         } else if (msg != 0 && msg->mData->m90.Check(0x20000) && mStatus.IsState_unk(0x20000)) {
@@ -8136,7 +8136,7 @@ void CharaTask::fn_8015D5B0(const atn::Vector3& a, const atn::Vector3& b) {
     fn_80178208(control);
 }
 
-void CharaTask::fn_8015D8C0(float f, const atn::Vector3& dir, int a) {
+void CharaTask::fn_8015D8C0(const atn::Vector3& dir, int a, float f) {
     if (m50 == 0xAAE77) {
         return;
     }

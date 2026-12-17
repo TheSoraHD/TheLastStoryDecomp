@@ -1359,7 +1359,11 @@ void Em206CocoonMp::vf110(SpecialState_unk* state) {
     s->m0E = m1520;
 }
 
-// NONMATCHING: 99.93% - registers of the inlined death (Die_unk) and of the ice notice
+// inferred: battle of the game (name invented)
+static inline BattleTask* Battle_unk() {
+    return lbl_8087F048;
+}
+
 void Em206CocoonMp::vf114(const SpecialState_unk* state) {
     const CocoonState_unk* s = (const CocoonState_unk*)state;
     int next = s->m00;
@@ -1381,7 +1385,9 @@ void Em206CocoonMp::vf114(const SpecialState_unk* state) {
             }
         }
         if (s->m00 == 15 && m58C != 15) {
-            NotifyIce_unk();
+            BattleTask* mgr = Battle_unk();
+            atn::Vector3 pos = vfAC();
+            mgr->fn_80108F38(&pos, 0x4000);
         }
     }
     m58C = s->m00;

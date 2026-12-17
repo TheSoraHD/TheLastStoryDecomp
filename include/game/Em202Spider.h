@@ -21,8 +21,8 @@ struct SpiderColor_unk {
     SpiderColor_unk() : r(1.0f), g(1.0f), b(1.0f), a(1.0f) {}
     SpiderColor_unk(float r_, float g_, float b_, float a_) : r(r_), g(g_), b(b_), a(a_) {}
     SpiderColor_unk operator-(const SpiderColor_unk& o) const { return SpiderColor_unk(r - o.r, g - o.g, b - o.b, a - o.a); }
-    SpiderColor_unk operator+(const SpiderColor_unk& o) const { SpiderColor_unk c; c.r = r + o.r; c.g = g + o.g; c.b = b + o.b; c.a = a + o.a; return c; }
-    SpiderColor_unk operator*(float f) const { SpiderColor_unk c; c.r = r * f; c.g = g * f; c.b = b * f; c.a = a * f; return c; }
+    SpiderColor_unk operator+(const SpiderColor_unk& o) const { return SpiderColor_unk(r + o.r, g + o.g, b + o.b, a + o.a); }
+    SpiderColor_unk operator*(float f) const { return SpiderColor_unk(r * f, g * f, b * f, a * f); }
     GXColor ToGX() const {
         GXColor c;
         c.r = (unsigned char)(255.0f * r);

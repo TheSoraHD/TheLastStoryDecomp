@@ -240,15 +240,19 @@ void Em202_01_BSpider::vf10() {
     fn_80145334();
 }
 
-// NONMATCHING: 93.04% - same code and same cause as Em202SpiderBase::vf14 (stack slots of the color
-// temporaries)
+// inferred: a moved towards b by the fraction t (name invented)
+static inline SpiderBaseColor_unk Lerp_unk(const SpiderBaseColor_unk& a, const SpiderBaseColor_unk& b, float t) {
+    return (b - a) * t + a;
+}
+
 void Em202_01_BSpider::vf14() {
     SpiderBaseColor_unk target;
     if (IsDown_unk()) {
         target = lbl_807C8398;
     }
-    m14F0 = (target - m14F0) * 0.15f + m14F0;
-    mMotion.fn_80092954("em202_body")->mColor = m14F0.ToGX();
+    SpiderBaseColor_unk c = Lerp_unk(m14F0, target, 0.15f);
+    m14F0 = c;
+    mMotion.fn_80092954("em202_body")->mColor = c.ToGX();
     mMotion.fn_80092954("em202_tail")->mColor = m14F0.ToGX();
     fn_80149A30();
 }

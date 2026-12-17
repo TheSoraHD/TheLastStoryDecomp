@@ -445,15 +445,19 @@ void Em202Spider::vf10() {
 // game/Em202SpiderBase.cpp)
 extern "C" SpiderColor_unk lbl_807C8398;
 
-// NONMATCHING: 93.04% - stack slots of the color
-// temporaries (the original keeps the difference above the product and saves f31)
+// inferred: a moved towards b by the fraction t (name invented)
+static inline SpiderColor_unk Lerp_unk(const SpiderColor_unk& a, const SpiderColor_unk& b, float t) {
+    return (b - a) * t + a;
+}
+
 void Em202Spider::vf14() {
     SpiderColor_unk target;
     if (IsDown_unk()) {
         target = lbl_807C8398;
     }
-    m1598 = (target - m1598) * 0.15f + m1598;
-    mMotion.fn_80092954("em202_body")->mColor = m1598.ToGX();
+    SpiderColor_unk c = Lerp_unk(m1598, target, 0.15f);
+    m1598 = c;
+    mMotion.fn_80092954("em202_body")->mColor = c.ToGX();
     mMotion.fn_80092954("em202_tail")->mColor = m1598.ToGX();
     fn_80149A30();
 }
