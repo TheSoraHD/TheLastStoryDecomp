@@ -4075,11 +4075,14 @@ void BattleTask::fn_80101524(const atn::Vector3* pos, const atn::Vector3* rot, u
     }
 }
 
+// inferred: hit effect of the result (name invented)
+static inline int EffectOf_unk(const BattleCalcParam_unk* param) {
+    return param->m88;
+}
+
 // inferred: hit effect of the attack parameters `param` at the hit point, oriented along the hit direction: the
 // guard effect of the level of the attacker when the target guards (CharaStatus flag 0x20), the effect m88 of
 // kind 1, nothing for kind 2, else the normal or strong (m0C 0x80) hit effect of the level of the attacker
-// NONMATCHING: 99.67% - attacker and the address of rot swap r28/r29 (with ToRotation_unk the stack is the
-// one of the original; fn_80139F60 in place put its temporaries in reverse order)
 void BattleTask::fn_801018E4(BattleCalcParam_unk* param) {
     CharaTask* attacker = param->m00;
     CharaTask* chara = param->m04;
@@ -4104,7 +4107,7 @@ void BattleTask::fn_801018E4(BattleCalcParam_unk* param) {
         return;
     }
     if (kind == 1) {
-        int effect = param->m88;
+        int effect = EffectOf_unk(param);
         if (effect <= 0) {
             return;
         }
@@ -4112,7 +4115,7 @@ void BattleTask::fn_801018E4(BattleCalcParam_unk* param) {
         lbl_8087F3C0->fn_8023A680(&mHitEff[effect - 1][5], -1, 0, 0, &param->m1C, &rot, 0, 0, -1, 1, 1.0f);
         return;
     }
-    int strong = (param->m0C >> 7) & 1;
+    bool strong = (param->m0C >> 7) & 1;
     int level = attacker != 0 ? attacker->fn_8017A160() : 0;
     fn_80232B7C(this, 0);
     lbl_8087F3C0->fn_8023A680(strong ? &mEff36558[level] : &mEff3651C[level], -1, 0, 0, &param->m1C, &rot, 0, 0, -1, 1, 1.0f);
