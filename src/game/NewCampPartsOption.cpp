@@ -1167,9 +1167,12 @@ inline void ShowHelp_unk(const NewCampOptionDef_unk* def) {
     }
 }
 
+static inline void* Pad_unk() {
+    return lbl_8087EF70;
+}
 // NONMATCHING: 99.19% - r30/r31 of the pad and the option swapped; the original evaluates MenuCommonTask::sInstance first (a member call?)
 void NewCampPartsOption::fn_80525A08(int count, int ofs) {
-    void* pad = lbl_8087EF70;
+    void* pad = Pad_unk();
     m84 = count;
     m80 = mE4 - ofs;
     fn_80510D64(1, 3);
