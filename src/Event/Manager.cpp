@@ -200,25 +200,25 @@ inline Cut* Sequence::FindCutByIndex_unk(int index) {
 }
 
 // inferred: target of a jump parameter (0x8000: start of the cut, otherwise a label); sets the cut
-// or the frame of the label in the cut itself (inlined three times in fn_8047B768)
-static inline void JumpTarget_unk(Sequence* seq, Cut* cut, ActionParam_unk* param, Cut*& result, int& frame) {
-    int value = param->m04.i;
-    if (value & 0x8000) {
-        int index = value & ~0x8000;
-        if (seq->FindCutByIndex_unk(index) != cut) {
-            result = seq->FindCutByIndex_unk(index);
-        }
-    } else {
-        Label* label = seq->fn_805412A8(value);
-        if (label->mCut != cut) {
-            result = label->mCut;
-        } else {
-            frame = label->mFrame;
-        }
+// or the frame of the label in the cut itself (written out three times in fn_8047B768)
+#define JUMP_TARGET_UNK(param)                                                                       \
+    {                                                                                                \
+        int value = (param)->m04.i;                                                                  \
+        if (value & 0x8000) {                                                                        \
+            int index = value & ~0x8000;                                                             \
+            if (seq->FindCutByIndex_unk(index) != cut) {                                             \
+                result = seq->FindCutByIndex_unk(index);                                             \
+            }                                                                                        \
+        } else {                                                                                     \
+            Label* label = seq->fn_805412A8(value);                                                  \
+            if (label->mCut != cut) {                                                                \
+                result = label->mCut;                                                                \
+            } else {                                                                                 \
+                frame = label->mFrame;                                                               \
+            }                                                                                        \
+        }                                                                                            \
     }
-}
 
-// NONMATCHING: 99.3% - registers only (original: next cut r31, section r30, channel r29)
 // inferred: cut that follows `cut`: the first jump of the jump channels (kind 8 of the sections of
 // kind 1) to another cut, else the next cut. Names invented.
 Cut* fn_8047B768(Sequence* seq, Cut* cut) {
@@ -234,13 +234,13 @@ Cut* fn_8047B768(Sequence* seq, Cut* cut) {
                     for (int k = 0; k < (int)channel->mActions.size(); k++) {
                         Action* action = channel->GetAction_unk(k);
                         if (action->m10 >= frame) {
-                            int type = action->GetParam_unk(0)->m04.i;
+                            const int& type = action->GetParam_unk(0)->m04.i;
                             if (type == 0) {
-                                JumpTarget_unk(seq, cut, action->GetParam_unk(1), result, frame);
+                                JUMP_TARGET_UNK(action->GetParam_unk(1))
                             } else if (type == 1) {
-                                JumpTarget_unk(seq, cut, action->GetParam_unk(1), result, frame);
+                                JUMP_TARGET_UNK(action->GetParam_unk(1))
                             } else if (type == 2 || type == 3) {
-                                JumpTarget_unk(seq, cut, action->GetParam_unk(5), result, frame);
+                                JUMP_TARGET_UNK(action->GetParam_unk(5))
                             }
                             if (result != 0) {
                                 break;
