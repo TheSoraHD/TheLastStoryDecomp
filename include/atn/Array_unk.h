@@ -157,7 +157,7 @@ public:
     SimpleArray(const SimpleArray& o) : mData(0) {
         Resize_unk(o.mSize, 0, 0);
         for (unsigned int i = 0; i < mSize; i++) {
-            mData[i] = o[i];
+            mData[i] = o.mData[i];
         }
     }
     ~SimpleArray() {
