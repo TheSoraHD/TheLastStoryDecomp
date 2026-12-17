@@ -8410,13 +8410,30 @@ void CharaTask::fn_8015F568(const atn::Vector3& dest, CharaTask* target, HitInfo
 
 extern "C" int fn_80219558(int id);
 
-// NONMATCHING: 92% - the inlined IsDebugField_unk chain uses r0/r5 where the original uses r3/r0
-// (same issue as fn_8015F568); tried: int/bool helpers, result variables, int type parameter,
-// local copies of the globals.
+// inferred: PROVISIONAL form approved on 2026-12-17 (rule 2, decisiones-20261217b), only for fn_80160170: the two
+// inlines that return their argument (PassInt_unk, PassTask_unk) are not what the original had. They only give
+// its registers (r3/r0 instead of r0/r5) in the IsDebugField_unk chain. The natural form is still to be found;
+// tried: about 60 (int/bool helpers, result variables, int type parameter, local copies of the globals). The
+// same chain is open in fn_8015F568.
+static inline int PassInt_unk(int v) { return v; }
+static inline GameTask* PassTask_unk(GameTask* v) { return v; }
+static inline bool IsDebugModeType_unk(int type) {
+    return type == 3 && PassInt_unk(lbl_8087F0A8->m098);
+}
+static inline bool IsDebugFieldResult_unk(int type) {
+    bool result = false;
+    if (IsDebugModeType_unk(type) && PassTask_unk(lbl_8087F430)) {
+        result = true;
+    }
+    return result;
+}
+static inline bool IsDebugFieldType_unk(int type) {
+    return IsDebugFieldResult_unk(type);
+}
 void CharaTask::fn_80160170(HitInfo_unk* hit, CharaTask* target) {
     if (fn_80160324()) {
         bool debug = false;
-        if (IsDebugField_unk(this) && lbl_8087F430->fn_803761BC() != 0) {
+        if (IsDebugFieldType_unk(mType) && lbl_8087F430->fn_803761BC() != 0) {
             debug = true;
         }
         if (debug) {

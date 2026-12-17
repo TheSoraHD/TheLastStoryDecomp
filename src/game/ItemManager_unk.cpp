@@ -714,9 +714,6 @@ static inline bool IsRareHere_unk(int code) {
     return fn_80213B78(code, type, id, sub);
 }
 
-// NONMATCHING: 99.9% - the original compares the result of the unused IsRareHere_unk of the count of the kinds
-// (cmpwi without a branch); closes with `found++` there, a count nobody reads (rule 2: the patch is
-// docs/causas-20261216-parches/game_ItemManager_unk-fn_80445130.patch)
 // inferred: replaces the random codes 0x2711-0x271A by an item drawn from the candidates of fn_80445F44 (the
 // rare ones of the place with the chance mRare); 0 for the code 0x2719 and the unknown ones
 int Inventory::fn_80445130(int* code, int* count, int arg) {
@@ -819,7 +816,11 @@ int Inventory::fn_80445130(int* code, int* count, int arg) {
         memset(kinds, 0, sizeof(kinds));
         for (unsigned int i = 0; i < list.size(); i++) {
             ItemParamEntry_unk* item = (ItemParamEntry_unk*)list.mData[i].mItem;
-            IsRareHere_unk(item->mId);
+            // inferred: the count is not read again; the original keeps the call and its cmpwi without a branch
+            // (approved on 2026-12-17, rule 2, only here)
+            if (IsRareHere_unk(item->mId)) {
+                found++;
+            }
             kinds[item->mBC]++;
         }
         int rates[10];
