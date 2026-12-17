@@ -210,8 +210,43 @@ inline bool EnemyTasha::IsCountered_unk(CharaTask* target) {
     return false;
 }
 
-// NONMATCHING: 99.97% - r29/r30 of the effect manager in the event damage (the original keeps the event
-// pointer alive in r30)
+// inferred: update of the current event and start of the next one (names invented; as inlines the registers of
+// the event and of the battle manager are the ones of the original)
+static inline void TashaFire_unk(EnemyTasha* self) {
+    self->FireEvent_unk();
+}
+
+static inline void TashaUpdateEvent_unk(EnemyTasha* self) {
+    TashaEvent_unk* e = &self->m1588.mData[self->m162C];
+    if (self->fn_805A49E4(&e->m00) != 1) {
+        if (self->fn_805A49E4(&e->m08) == 1) {
+            self->m1630 = self->m162C;
+            self->m14D4++;
+            self->mStatus.m04 -= 0.01f * self->mStatus.mParamB.m84;
+        } else {
+            self->mStatus.m04 += 0.05f * self->mStatus.mParamB.m84;
+            TashaFire_unk(self);
+        }
+        self->m162C = -1;
+        self->vf100(6);
+        self->m14E0 = 3;
+        self->m14E8 = 0.0f;
+    }
+}
+
+static inline void TashaStartEvent_unk(EnemyTasha* self) {
+    TashaEvent_unk* e = self->m1588.mData;
+    unsigned int i = 0;
+    for (; i < self->m1588.mSize; i++) {
+        if (self->fn_805A49E4(&e->m00) == 0) {
+            self->fn_805A4A1C(&e->m00, 1);
+            self->m162C = i;
+            break;
+        }
+        e++;
+    }
+}
+
 void EnemyTasha::vf10() {
     if (mC58.mC0 == 0) {
         m54C |= 0x2000;
@@ -240,21 +275,7 @@ void EnemyTasha::vf10() {
         vf100(6);
     }
     if (m162C >= 0) {
-        TashaEvent_unk* e = &m1588.mData[m162C];
-        if (fn_805A49E4(&e->m00) != 1) {
-            if (fn_805A49E4(&e->m08) == 1) {
-                m1630 = m162C;
-                m14D4++;
-                mStatus.m04 -= 0.01f * mStatus.mParamB.m84;
-            } else {
-                mStatus.m04 += 0.05f * mStatus.mParamB.m84;
-                FireEvent_unk();
-            }
-            m162C = -1;
-            vf100(6);
-            m14E0 = 3;
-            m14E8 = 0.0f;
-        }
+        TashaUpdateEvent_unk(this);
     }
     if (m14DC != m55C) {
         m14DC = m55C;
@@ -289,16 +310,7 @@ void EnemyTasha::vf10() {
         fn_80145334();
     }
     if (fn_8035AB78()) {
-        unsigned int i = 0;
-        TashaEvent_unk* e = m1588.mData;
-        for (; i < m1588.mSize; i++) {
-            if (fn_805A49E4(&e->m00) == 0) {
-                fn_805A4A1C(&e->m00, 1);
-                m162C = i;
-                break;
-            }
-            e++;
-        }
+        TashaStartEvent_unk(this);
     }
     if (m14E0 == 2) {
         fn_805A4A1C(&m169C, 1);
@@ -398,6 +410,12 @@ inline void EnemyTasha::ClampHp_unk() {
     }
 }
 
+// inferred: radians to degrees (name invented; not static: the constant is before those of vf40 in the original
+// pool, so the helper was defined here; the linker drops its copy)
+float TashaToDeg_unk(float rad) {
+    return 57.295776f * rad;
+}
+
 void EnemyTasha::vf40(HitMsg_unk* msg) {
     if ((mStatus.m0C & 0x20) == 0x20) {
         if (m14D4 < 2) {
@@ -487,7 +505,7 @@ int EnemyTasha::fn_8035738C(float rate, float limit) {
         float d = atn::WrapAngle_unk(y - mRot.y);
         mRot.y = y;
         atn::WrapAngle_unk(mRot.y);
-        if (atn::Abs_unk(57.295776f * d) >= limit) {
+        if (atn::Abs_unk(TashaToDeg_unk(d)) >= limit) {
             return 1;
         }
     }
@@ -569,8 +587,8 @@ extern "C" atn::RenderConfig* lbl_8087EFA8;
 
 // inferred: nonzero when a wall stands between Tasha and the target
 inline int TashaHitWall_unk(EnemyTasha* e) {
-    ColliManager_unk* colli = lbl_8087EE98;
     const atn::Vector3* to = &e->mC58.mC4->mPos;
+    ColliManager_unk* colli = lbl_8087EE98;
     return colli->fn_8004ED34(0, &e->mPos, to, e->fn_80179D44() | 0x80000000, 0, 0);
 }
 
@@ -738,8 +756,6 @@ void EnemyTasha::vf100(int state) {
     }
 }
 
-// NONMATCHING: 99.88% - r29/r30 swapped for the attack count and the turn temporary, r3/r4 of the
-// target difference copy; ~12 variants
 void EnemyTasha::vf104() {
     m14C0++;
     if (mC58.mC4 != 0 && (mC58.mC4->mStatus.m0C & 0x20) == 0x20 && (unsigned int)(m58C - 6) <= 2 &&
@@ -800,7 +816,9 @@ void EnemyTasha::vf104() {
             } else if (rand() % 10 == 0 || m16C4 == 2) {
                 if (PSVECSquareMag(&diff) < m1524 * m1524 &&
                     PSVECSquareMag(&diff) > (m1524 - 10.0f) * (m1524 - 10.0f)) {
-                    if (TashaHitWall_unk(this) == 0) {
+                    ColliManager_unk* colli = lbl_8087EE98;
+                    const atn::Vector3* to = &mC58.mC4->mPos;
+                    if (colli->fn_8004ED34(0, &mPos, to, fn_80179D44() | 0x80000000, 0, 0) == 0) {
                         mC58.m0C.fn_80127D8C(0, 0, 0);
                         vf100(11);
                     }
@@ -888,9 +906,49 @@ void EnemyTasha::vf104() {
     }
 }
 
-// NONMATCHING: 99.52% - stack slots of the effect temporaries (state 14) and FPR numbering of the
-// warp lerp (state 18) and of the attack frame tests; ~15 variants. fn_8035738C, fn_8035ACB8 and
-// fn_8035ACF0 are expanded here as in the original (the motion setup stores m34C/m20 before the speed)
+// inferred: effect of the swing of moves 11, 14 and 17 (name invented)
+static inline void TashaSwingEffect_unk(EnemyTasha* self) {
+    switch (self->m58C) {
+    case 11: {
+        atn::Vector3 ofs(0.0f, 0.0f, 10.0f);
+        atn::Matrix3x4 m;
+        TashaRotZYX_unk(m, self->mRot);
+        PSMTXMultVec(m.m, &ofs, &ofs);
+        fn_80232B7C(self, 1000);
+        atn::Vector3 pos = self->mPos + ofs;
+        Color4f_unk color;
+        color.r = 1.0f;
+        color.g = 1.0f;
+        color.b = 1.0f;
+        color.a = 1.0f;
+        lbl_8087F3C0->fn_8023A8B4(&self->m164C, 0, 0, pos, self->mRot, color, -1, -1, 1, 1.5f);
+        break;
+    }
+    case 14:
+        fn_80232B7C(self, 5);
+        lbl_8087F3C0->mSystem.mLayer = 2;
+        TashaPlayEffect_unk(&self->m1640, &self->mMotion);
+        lbl_8087F3C0->mSystem.mLayer = 0;
+        break;
+    case 17:
+        fn_80232B7C(self, 0);
+        TashaPlayEffect_unk(&self->m1634, &self->mMotion);
+        break;
+    }
+}
+
+// inferred: position of the jump of move 18 between frames 20 and 22 (names invented; two inline levels give the
+// stack slots and the registers of the original)
+static inline atn::Vector3 TashaLerp_unk(const atn::Vector3& a, const atn::Vector3& b, float frame) {
+    float t = (frame - 20.0f) / 2.0f;
+    atn::Vector3 d = b - a;
+    return d * t + a;
+}
+
+static inline atn::Vector3 TashaJumpPos_unk(const atn::Vector3& a, const atn::Vector3& b, float frame) {
+    return TashaLerp_unk(a, b, frame);
+}
+
 void EnemyTasha::vf108() {
     float zero = 0.0f;
     float frame;
@@ -967,33 +1025,7 @@ void EnemyTasha::vf108() {
             mPos += ofs;
         }
         if (mMotion.mTracks[0].m08 >= 26.0f && mMotion.mTracks[0].m08 <= 27.0f) {
-            switch (m58C) {
-            case 11: {
-                atn::Vector3 ofs(0.0f, 0.0f, 10.0f);
-                atn::Matrix3x4 m;
-                TashaRotZYX_unk(m, mRot);
-                PSMTXMultVec(m.m, &ofs, &ofs);
-                fn_80232B7C(this, 1000);
-                atn::Vector3 pos = mPos + ofs;
-                Color4f_unk color;
-                color.r = 1.0f;
-                color.g = 1.0f;
-                color.b = 1.0f;
-                color.a = 1.0f;
-                lbl_8087F3C0->fn_8023A8B4(&m164C, 0, 0, pos, mRot, color, -1, -1, 1, 1.5f);
-                break;
-            }
-            case 14:
-                fn_80232B7C(this, 5);
-                lbl_8087F3C0->mSystem.mLayer = 2;
-                TashaPlayEffect_unk(&m1640, &mMotion);
-                lbl_8087F3C0->mSystem.mLayer = 0;
-                break;
-            case 17:
-                fn_80232B7C(this, 0);
-                TashaPlayEffect_unk(&m1634, &mMotion);
-                break;
-            }
+            TashaSwingEffect_unk(this);
         }
         frame = mMotion.mTracks[0].m08;
         if (frame >= mMotion.fn_80097D7C(0)) {
@@ -1014,7 +1046,7 @@ void EnemyTasha::vf108() {
                 mMotion.mTracks[0].m20 = 1.0f;
                 mMotion.mTracks[0].m0C = 1.0f;
                 mMotion.fn_80097C08(0, 0x156, 0, 0, 1, 0.0f, 0.1f);
-            } else if (m14BC == 0 && mMotion.mTracks[0].m08 >= 9.0f && mMotion.mTracks[0].m08 <= 10.0f) {
+            } else if (m14BC == 0 && (frame = mMotion.mTracks[0].m08, frame >= 9.0f) && frame <= 10.0f) {
                 m598 += lbl_8087F048->fn_800F8C6C(0, 0, this, m156C, m590, 0.0f, 5, -1);
             }
             break;
@@ -1046,7 +1078,8 @@ void EnemyTasha::vf108() {
                 m154C = m151C / 2;
                 float frame = mMotion.mTracks[0].m08;
                 mMotion.mTracks[0].m0C = 6.0f / (6.0f + m154C);
-                if ((frame - (mMotion.fn_80097D7C(0) - 6.0f)) * (6.0f + m154C) / 6.0f >= 6.0f) {
+                float over = frame - (mMotion.fn_80097D7C(0) - 6.0f);
+                if (over * (6.0f + m154C) / 6.0f >= 6.0f) {
                     m14BC = 1;
                 }
             }
@@ -1074,8 +1107,8 @@ void EnemyTasha::vf108() {
         }
         if (m14BC == 1) {
             if (--m154C <= 0) {
-                m154C = 0;
                 mFlag31 = 1;
+                m154C = 0;
             }
             if (mMotion.mTracks[0].m00 == 0x145 && mMotion.mTracks[0].m08 >= 24.0f && mMotion.mTracks[0].m08 <= 25.0f) {
                 mMotion.mTracks[0].m0C = 0.6f;
@@ -1159,8 +1192,7 @@ void EnemyTasha::vf108() {
                 if (frame >= 22.0f) {
                     mPos = m1500;
                 } else if (frame >= 20.0f) {
-                    float t = (frame - 20.0f) * 0.5f;
-                    mPos = atn::Lerp_unk(m150C, m1500, t);
+                    mPos = TashaJumpPos_unk(m150C, m1500, frame);
                 } else {
                     mPos = m150C;
                 }
@@ -1202,8 +1234,6 @@ int EnemyTasha::fn_8035A9F4() {
     return 0;
 }
 
-// NONMATCHING: 99.73% - the index and offset registers (r29/r30/r31) and the order of the two decrements; the
-// array pointer read inside the loop as EnemyJill::fn_8032FBF4 (90.79 -> 99.73)
 int EnemyTasha::fn_8035AB78() {
     if (m162C >= 0) {
         return 0;
@@ -1219,8 +1249,8 @@ int EnemyTasha::fn_8035AB78() {
     }
     float ratio = mStatus.m04 / (float)mStatus.mParamB.m84;
     for (int i = m1588.mSize - 1; i >= 0; i--) {
-        TashaEvent_unk* events = m1588.mData;
-        if (fn_805A49E4(&events[i].m00) == 0 && ratio <= events[i].m10) {
+        TashaEvent_unk& event = m1588[(unsigned int)i];
+        if (fn_805A49E4(&event.m00) == 0 && ratio <= event.m10) {
             return 1;
         }
     }

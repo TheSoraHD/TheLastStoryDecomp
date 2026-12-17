@@ -1868,7 +1868,7 @@
   "classes": [
    "EnemyTasha"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/EnemyTrista.cpp",
