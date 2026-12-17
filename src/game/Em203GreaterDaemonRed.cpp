@@ -962,8 +962,37 @@ static inline void ShakeCamera_unk(int frames, float a, float b) {
     field->mCamera.mShake.mHeight = b;
 }
 
+// inferred: effect on the model with no offset (name invented)
+static inline void StartEffect_unk(atn::EfpFile* efp, atn::Model* model) {
+    atn::Vector3 pos;
+    atn::Vector3 rot;
+    Color4f_unk color;
+    rot.x = 0.0f;
+    rot.y = 0.0f;
+    rot.z = 0.0f;
+    pos.x = 0.0f;
+    pos.y = 0.0f;
+    pos.z = 0.0f;
+    color.r = 1.0f;
+    color.g = 1.0f;
+    color.b = 1.0f;
+    color.a = 1.0f;
+    lbl_8087F3C0->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+}
+// inferred: effect at a skill effect (name invented)
+static inline void HitEffect_unk(atn::EfpFile* efp, SkillEffect* skill) {
+    Color4f_unk c;
+    c.r = 1.0f;
+    c.g = 1.0f;
+    c.b = 1.0f;
+    c.a = 1.0f;
+    lbl_8087F3C0->fn_8023A8B4(efp, 0, 0, skill->m10, skill->m1C, c, -1, -1, 1, 1.0f);
+}
+// inferred: skill effect `i` or null (name invented)
+static inline SkillEffect* BulletAt_unk(SkillEffectManager* manager, unsigned int i) {
+    return i >= 32 ? 0 : &manager->mBullets[i];
+}
 // inferred: state 9 (laser: m14B4 0 chant, 1 fires, 2 back to hovering)
-// NONMATCHING: 97.48% - stack slots of the effect temporaries
 void Em203GreaterDaemonRed::fn_80297474() {
     if (m14B4 == 0) {
         if (Chant_unk() && mMotion.mTracks[0].m08 >= 28.0f) {
@@ -1004,28 +1033,16 @@ void Em203GreaterDaemonRed::fn_80297474() {
             lbl_8087F048->fn_80109828(text);
             lbl_8087F3C0->fn_80239DAC(this, 1002, 1);
             fn_80232B7C(this, 1002);
-            atn::Vector3 pos(0.0f, 0.0f, 0.0f);
-            atn::Vector3 rot(0.0f, 0.0f, 0.0f);
-            Color4f_unk color;
-            color.r = 1.0f;
-            color.g = 1.0f;
-            color.b = 1.0f;
-            color.a = 1.0f;
-            lbl_8087F3C0->fn_8023A8B4(&m15C8, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
+            StartEffect_unk(&m15C8, &mMotion);
             fn_8029BE7C();
-            for (unsigned int i = 0; i < 32; i++) {
-                SkillEffect* skill = i < 32 ? &lbl_8087F9E8->mBullets[i] : 0;
+            for (int i = 0; i < 32; i++) {
+                SkillEffect* skill = BulletAt_unk(lbl_8087F9E8, i);
                 bool active = false;
                 if (skill->m04 != 0 && skill->m00 != 3) {
                     active = true;
                 }
                 if (active && skill->m08->mType == 3) {
-                    Color4f_unk c;
-                    c.r = 1.0f;
-                    c.g = 1.0f;
-                    c.b = 1.0f;
-                    c.a = 1.0f;
-                    lbl_8087F3C0->fn_8023A8B4(&m162C, 0, 0, skill->m10, skill->m1C, c, -1, -1, 1, 1.0f);
+                    HitEffect_unk(&m162C, skill);
                 }
             }
         }

@@ -1307,9 +1307,9 @@ static inline void PlayEffectM_unk(atn::EffectManager* mgr, atn::EfpFile* efp, a
 
 // inferred: state 12 (drains Arganan: every AbsorbTime seconds a damage is applied to him and a
 // homing magic is fired from his head; m162C counts the drains)
-// NONMATCHING: 98.66% - the original calls ~CharaStatusBase out of line at the end of the block (inline and
+// NONMATCHING: 99.2% - the original calls ~CharaStatusBase out of line at the end of the block (inline and
 // empty in our header: defining it in game/CharaStatus.cpp gives 99.19 but renumbers the @N of ~260 units);
-// float registers of the DaemonHoming_unk constructor stores; the model pointer of the two node lookups
+// order of two stores of the DaemonHoming_unk
 void Em203GreaterDaemon::fn_8028D5C8() {
     int done = 1;
     if (m162C < m19AC) {
@@ -1327,7 +1327,7 @@ void Em203GreaterDaemon::fn_8028D5C8() {
             memcpy(&current, &status, sizeof(CharaStatusBase));
             lbl_8087F048->fn_80108C10(&damage, m1630->mPos + atn::Vector3(0.0f, 15.0f, 0.0f), this, m1630, 0, 0);
             atn::Vector3 head = ((atn::Matrix3x4*)m1630->mMotion.GetNodeMtx_unk("spine"))->GetTrans_unk();
-            atn::Vector3 spine = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("spine"))->GetTrans_unk();
+            atn::Vector3 spine = ((atn::Matrix3x4*)GetModel_unk()->GetNodeMtx_unk("spine"))->GetTrans_unk();
             atn::Vector3 dir = spine - head;
             RotateZ_unk(dir, 0.7853982f);
             DaemonHoming_unk param;
@@ -1335,7 +1335,7 @@ void Em203GreaterDaemon::fn_8028D5C8() {
             param.mTarget = this;
             param.mMaxSpeed = m199C;
             param.mTime = (float)m14CC->m5C;
-            param.mTurn = 0.017453292f * m19A0;
+            param.mTurn = atn::DegToRad_unk(m19A0);
             lbl_8087F048->fn_800F8574(m1630, m14D8, &head, &dir, &param, 4, 0, 0.0f, 1.0f);
             fn_80232B7C(0, 0);
             PlayEffectM_unk(lbl_8087F3C0, &m1634, &m1630->mMotion);
@@ -1921,29 +1921,36 @@ void Em203GreaterDaemon::fn_80290AB4() {
     }
 }
 
+// inferred: turns `v` by the matrix (name invented)
+static inline void TurnMtx_unk(atn::Vector3& v, const atn::Matrix3x4& m) {
+    PSMTXMultVec((MtxPtr)m.m, &v, &v);
+}
+// inferred: rotation around z (name invented)
+static inline atn::Matrix3x4 RotZ_unk(float angle) {
+    atn::Matrix3x4 m;
+    PSMTXRotRad(m.m, 'z', angle);
+    return m;
+}
 // inferred: fires the special breath at `target` (grand attack; angle: rotation of the shot)
-// NONMATCHING: 96.23% - register allocation
 void Em203GreaterDaemon::fn_8029101C(PlayerTask* target, float angle) {
     if (m14E4 == 0) {
         return;
     }
-    atn::Matrix3x4 m(mMotion.GetNodeMtx_unk("chin"));
+    atn::Matrix3x4 m(GetModel_unk()->GetNodeMtx_unk("chin"));
     m.m[0][3] = 0.0f;
     m.m[1][3] = 0.0f;
     m.m[2][3] = 0.0f;
-    atn::Vector3 pos = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("chin"))->GetTrans_unk();
+    atn::Vector3 pos = ((atn::Matrix3x4*)GetModel_unk()->GetNodeMtx_unk("chin"))->GetTrans_unk();
     atn::Vector3 dir(2.0f, 0.0f, 2.0f);
-    Mtx rz;
-    PSMTXRotRad(rz, 'z', angle);
-    PSMTXMultVec(rz, &dir, &dir);
-    PSMTXMultVec(fn_800109E0(mRot).m, &dir, &dir);
+    TurnMtx_unk(dir, RotZ_unk(angle));
+    TurnMtx_unk(dir, fn_800109E0(mRot));
     DaemonHoming_unk param;
     param.mTarget = target;
-    param.mAccel = 0.6f;
     param.mDelay = 10.0f;
+    param.mAccel = 0.6f;
     param.mMaxSpeed = m199C;
     param.mTime = (float)m14CC->m5C;
-    param.mTurn = 0.017453292f * m19A0;
+    param.mTurn = atn::DegToRad_unk(m19A0);
     lbl_8087F048->fn_800F8574(this, m14E4, &pos, &dir, &param, 4, 0, 0.0f, 1.0f);
 }
 
