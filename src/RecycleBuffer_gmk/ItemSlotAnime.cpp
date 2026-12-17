@@ -20,9 +20,11 @@
 #include "game/BattleTask.h"
 #include "game/DamageResult_unk.h"
 #include "atn/D2A_TaskInstanceC.h"
+#include "db/TreasureBoxTable_unk.h"
 
 extern "C" bool fn_80213E60(ItemParamEntry_unk* item, int kind, int sub, int num); // inferred: db/ItemRare_unk.cpp
 extern "C" GameTask* lbl_8087F430; // inferred: the field task
+extern "C" int fn_8040B394(int item); // inferred: kind of an item (gmk/DropItem.cpp)
 
 
 // inferred: entry of RecycleBuffer (0x84 bytes; empty destructor 0x8044E158, cleared by 0x8044E198); names
@@ -161,6 +163,19 @@ struct ItemSlotRecord_unk {
     int mKind;
     ItemSlotList_unk mList;
 };
+
+// inferred: copies the items of a record (name invented)
+static inline void CopyItems_unk(ItemSlotList_unk& list, const ItemSlotRecord_unk* rec) {
+    list.clear();
+    const ItemSlotList_unk& src = rec->mList;
+    for (unsigned int i = 0; i < src.mSize; i++) {
+        const ItemSlotDraw_unk& draw = src.mData[i];
+        if (list.size() < 384) {
+            list.push_back(draw);
+        }
+    }
+}
+
 namespace gmk {
 
 // inferred: cache of the items of the treasure tables (vtable 0x8078F348, instance lbl_8087F4FC):
@@ -171,6 +186,76 @@ public:
     virtual ~ItemSlotTextCache();
     // inferred: creates the instance lbl_8087F4FC (inline: the "" of its new are @STRING@ of .sdata)
     static inline void Create_unk(atn::Task* parent);
+
+    // inferred: empties the records when the map changed (name invented)
+    void CheckMap_unk() {
+        if (lbl_8087F430 != 0 && lbl_8087F430->GetCurrentMap() != 0) {
+            MapTask* map = lbl_8087F430->GetCurrentMap();
+            if (mMapType != map->mType || mMapId != map->mId || mMapSubId != map->mSubId) {
+                mMapType = map->mType;
+                mMapId = map->mId;
+                mMapSubId = map->mSubId;
+                for (int i = 0; i < 12; i++) {
+                    mRecords[i].mTable = 0;
+                    mRecords[i].mKind = 0;
+                    mRecords[i].mList.clear();
+                }
+            }
+        }
+    }
+
+    // inferred: `index` of the record with the items of the treasure table `table` (of the kind of `item` when it
+    // is positive), filled the first time (name invented)
+    void FindRecord_unk(int& index, int table, int item, int arg) {
+        CheckMap_unk();
+        index = -1;
+        int kind;
+        if (item > 0) {
+            kind = fn_8040B394(item);
+        } else {
+            kind = -1;
+        }
+        for (int i = 0; i < 12; i++) {
+            ItemSlotRecord_unk& rec = mRecords[i];
+            if (rec.mTable == table && rec.mKind == kind) {
+                index = i;
+                break;
+            }
+        }
+        if (index < 0) {
+            index = mNext;
+            mNext = (index + 1) % 12;
+            ItemSlotRecord_unk* rec = &mRecords[index];
+            ItemSlotList_unk& items = rec->mList;
+            rec->mTable = table;
+            rec->mKind = kind;
+            TreasureBox_unk* entries = fn_8021E444(table);
+            for (unsigned int i = 0; i < entries->mCount; i++) {
+                TreasureItem_unk* entry = &entries->mItems[i];
+                if (entry->mRate > 0.0f && entry->mId > 0) {
+                    ItemSlotList_unk draws;
+                    if (Inventory::instance_->fn_80445F44(&draws, entry->mId, entry->mNum, arg)) {
+                        for (unsigned int j = 0; j < draws.size(); j++) {
+                            const ItemSlotDraw_unk& draw = draws.mData[j];
+                            if (items.size() < 384) {
+                                items.push_back(draw);
+                                (items.end() - 1)->mWeight = MAX(entry->mRate / (float)draws.size(), 1.0f);
+                            }
+                        }
+                    }
+                }
+            }
+            if (item > 0) {
+                for (ItemSlotDraw_unk* p = rec->mList.begin(); p != rec->mList.end();) {
+                    if (kind != fn_8040B394(p->mCode)) {
+                        rec->mList.erase(p);
+                    } else {
+                        p++;
+                    }
+                }
+            }
+        }
+    }
 
     ItemSlotRecord_unk mRecords[12]; // 0x48
     int mNext;                       // 0xD8D8: inferred: next record to reuse
@@ -183,6 +268,7 @@ public:
 
 extern "C" gmk::ItemSlotTextCache* lbl_8087F4FC; // inferred: instance of gmk::ItemSlotTextCache
 gmk::ItemSlotTextCache* lbl_8087F4FC; // .sbss of this unit
+static inline gmk::ItemSlotTextCache*& TextCache_unk() { return lbl_8087F4FC; } // name invented
 
 
 extern "C" gmk::ItemSlotAnimeBuffer* lbl_8087F4F8; // inferred: instance of the buffer
@@ -968,90 +1054,21 @@ rejected:
     return 0;
 }
 
-// inferred: treasure tables of the item boxes (db/TreasureBoxTable_unk.cpp)
-#include "db/TreasureBoxTable_unk.h"
-extern "C" int fn_8040B394(int item);              // inferred: kind of an item (gmk/DropItem.cpp)
-// inferred: items of a treasure entry (nonzero when there are some)
-
-
 // inferred: the treasure table `table` gives more than one item (for the kind of `item` when it is
 // positive); the list is kept in the cache
-// NONMATCHING: 97.3% - register allocation of the record pointers and the early return of a missing box
 extern "C" int fn_80450B84(int table, int item, int arg) {
     if (lbl_8087F610 != 0) {
         return 0;
     }
     TreasureBox_unk* box = fn_8021E444(table);
     if (box != 0) {
+        int index;
         ItemSlotList_unk list;
-        gmk::ItemSlotTextCache* cache = lbl_8087F4FC;
+        gmk::ItemSlotTextCache* cache = TextCache_unk();
         if (cache != 0) {
-            if (lbl_8087F430 != 0 && lbl_8087F430->GetCurrentMap() != 0) {
-                MapTask* map = lbl_8087F430->GetCurrentMap();
-                if (cache->mMapType != map->mType || cache->mMapId != map->mId || cache->mMapSubId != map->mSubId) {
-                    cache->mMapType = map->mType;
-                    cache->mMapId = map->mId;
-                    cache->mMapSubId = map->mSubId;
-                    for (int i = 0; i < 12; i++) {
-                        cache->mRecords[i].mTable = 0;
-                        cache->mRecords[i].mKind = 0;
-                        cache->mRecords[i].mList.clear();
-                    }
-                }
-            }
-            int index = -1;
-            int kind;
-            if (item > 0) {
-                kind = fn_8040B394(item);
-            } else {
-                kind = -1;
-            }
-            for (int i = 0; i < 12; i++) {
-                if (cache->mRecords[i].mTable == table && cache->mRecords[i].mKind == kind) {
-                    index = i;
-                    break;
-                }
-            }
-            if (index < 0) {
-                index = cache->mNext;
-                cache->mNext = (index + 1) % 12;
-                ItemSlotRecord_unk* rec = &cache->mRecords[index];
-                rec->mTable = table;
-                rec->mKind = kind;
-                TreasureBox_unk* entries = fn_8021E444(table);
-                for (unsigned int j = 0; j < entries->mCount; j++) {
-                    TreasureItem_unk* entry = &entries->mItems[j];
-                    if (entry->mRate > 0.0f && entry->mId > 0) {
-                        ItemSlotList_unk items;
-                        if ((Inventory::instance_)->fn_80445F44(&items, entry->mId, entry->mNum, arg)) {
-                            for (unsigned int k = 0; k < items.size(); k++) {
-                                if (rec->mList.size() < 384) {
-                                    rec->mList.push_back(items.mData[k]);
-                                    (rec->mList.end() - 1)->mWeight =
-                                        MAX(entry->mRate / (float)items.size(), 1.0f);
-                                }
-                            }
-                        }
-                    }
-                }
-                if (item > 0) {
-                    for (ItemSlotDraw_unk* p = rec->mList.begin(); p != rec->mList.end();) {
-                        if (kind != fn_8040B394(p->mCode)) {
-                            rec->mList.erase(p);
-                        } else {
-                            p++;
-                        }
-                    }
-                }
-            }
+            cache->FindRecord_unk(index, table, item, arg);
             if (index >= 0) {
-                ItemSlotList_unk& src = cache->mRecords[index].mList;
-                list.clear();
-                for (unsigned int k = 0; k < src.size(); k++) {
-                    if (list.size() < 384) {
-                        list.push_back(src.mData[k]);
-                    }
-                }
+                CopyItems_unk(list, &cache->mRecords[index]);
             }
         } else {
             for (unsigned int j = 0; j < box->mCount; j++) {
@@ -1060,7 +1077,8 @@ extern "C" int fn_80450B84(int table, int item, int arg) {
                     ItemSlotList_unk items;
                     if ((Inventory::instance_)->fn_80445F44(&items, entry->mId, entry->mNum, arg)) {
                         for (unsigned int k = 0; k < items.size(); k++) {
-                            list.push_back(items.mData[k]);
+                            const ItemSlotDraw_unk& draw = items.mData[k];
+                            list.push_back(draw);
                         }
                     }
                 }
@@ -1080,7 +1098,6 @@ extern "C" int rand();
 // inferred: writes in `text` the name of the item drawn for the current step: from the treasure
 // table m28 (weighted by the rates, through the cache), else a random weapon, equipment or item of
 // the same kind as m20; 0 when there is no item
-// NONMATCHING: 97.4% - register allocation (same code as fn_80450B84 for the list of the table)
 int gmk::ItemSlotAnime::fn_804515A8(wchar_t* text) {
     if (this->m20 == 0 || text == 0) {
         return 0;
@@ -1088,84 +1105,13 @@ int gmk::ItemSlotAnime::fn_804515A8(wchar_t* text) {
     if (this->m28 > 0) {
         TreasureBox_unk* box = fn_8021E444(this->m28);
         if (box != 0) {
+            int index;
             ItemSlotList_unk list;
-            gmk::ItemSlotTextCache* cache = lbl_8087F4FC;
+            gmk::ItemSlotTextCache* cache = TextCache_unk();
             if (cache != 0) {
-                bool arg = !this->mFlag24;
-                int item;
-                if (this->mFlag24) {
-                    item = this->m20->mId;
-                } else {
-                    item = 0;
-                }
-                int table = this->m28;
-                if (lbl_8087F430 != 0 && lbl_8087F430->GetCurrentMap() != 0) {
-                    MapTask* map = lbl_8087F430->GetCurrentMap();
-                    if (cache->mMapType != map->mType || cache->mMapId != map->mId ||
-                        cache->mMapSubId != map->mSubId) {
-                        cache->mMapType = map->mType;
-                        cache->mMapId = map->mId;
-                        cache->mMapSubId = map->mSubId;
-                        for (int i = 0; i < 12; i++) {
-                            cache->mRecords[i].mTable = 0;
-                            cache->mRecords[i].mKind = 0;
-                            cache->mRecords[i].mList.clear();
-                        }
-                    }
-                }
-                int index = -1;
-                int kind;
-                if (item > 0) {
-                    kind = fn_8040B394(item);
-                } else {
-                    kind = -1;
-                }
-                for (int i = 0; i < 12; i++) {
-                    if (cache->mRecords[i].mTable == table && cache->mRecords[i].mKind == kind) {
-                        index = i;
-                        break;
-                    }
-                }
-                if (index < 0) {
-                    index = cache->mNext;
-                    cache->mNext = (index + 1) % 12;
-                    ItemSlotRecord_unk* rec = &cache->mRecords[index];
-                    rec->mTable = table;
-                    rec->mKind = kind;
-                    TreasureBox_unk* entries = fn_8021E444(table);
-                    for (unsigned int j = 0; j < entries->mCount; j++) {
-                        TreasureItem_unk* entry = &entries->mItems[j];
-                        if (entry->mRate > 0.0f && entry->mId > 0) {
-                            ItemSlotList_unk items;
-                            if ((Inventory::instance_)->fn_80445F44(&items, entry->mId, entry->mNum, arg)) {
-                                for (unsigned int k = 0; k < items.size(); k++) {
-                                    if (rec->mList.size() < 384) {
-                                        rec->mList.push_back(items.mData[k]);
-                                        (rec->mList.end() - 1)->mWeight =
-                                            MAX(entry->mRate / (float)items.size(), 1.0f);
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    if (item > 0) {
-                        for (ItemSlotDraw_unk* p = rec->mList.begin(); p != rec->mList.end();) {
-                            if (kind != fn_8040B394(p->mCode)) {
-                                rec->mList.erase(p);
-                            } else {
-                                p++;
-                            }
-                        }
-                    }
-                }
+                cache->FindRecord_unk(index, this->m28, this->mFlag24 ? this->m20->mId : 0, !this->mFlag24);
                 if (index >= 0) {
-                    ItemSlotList_unk& src = cache->mRecords[index].mList;
-                    list.clear();
-                    for (unsigned int k = 0; k < src.size(); k++) {
-                        if (list.size() < 384) {
-                            list.push_back(src.mData[k]);
-                        }
-                    }
+                    CopyItems_unk(list, &cache->mRecords[index]);
                 }
             } else {
                 for (unsigned int j = 0; j < box->mCount; j++) {
@@ -1174,7 +1120,8 @@ int gmk::ItemSlotAnime::fn_804515A8(wchar_t* text) {
                         ItemSlotList_unk items;
                         if ((Inventory::instance_)->fn_80445F44(&items, entry->mId, entry->mNum, 0)) {
                             for (unsigned int k = 0; k < items.size(); k++) {
-                                list.push_back(items.mData[k]);
+                                const ItemSlotDraw_unk& draw = items.mData[k];
+                                list.push_back(draw);
                                 (list.end() - 1)->mWeight = MAX(entry->mRate / (float)items.size(), 1.0f);
                             }
                         }
@@ -1187,7 +1134,8 @@ int gmk::ItemSlotAnime::fn_804515A8(wchar_t* text) {
                     total += list.mData[k].mWeight;
                 }
                 int r = rand() % total;
-                for (ItemSlotDraw_unk* p = list.begin(); p != list.end(); p++) {
+                for (unsigned int k = 0; k < list.size(); k++) {
+                    const ItemSlotDraw_unk* p = &list.mData[k];
                     if (r < p->mWeight) {
                         fn_80444CF8(text, p->mCode, p->mCount, this->mFlag30);
                         break;
