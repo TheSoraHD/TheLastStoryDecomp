@@ -2005,18 +2005,16 @@ void BattleCharaTask::fn_800E8FB8() {
     }
 }
 
-// NONMATCHING: 98.8% - the skill entry is addressed from 0xAA0 (&mStatus.m2CC, kept in r4 before m145C is read;
-// operator[], mData[], begin() + i and a local reference all fold it into the offset) and stack slots of the
-// scaled direction temporaries
 void BattleCharaTask::fn_800E9110() {
-    HitInfo_unk* hit = fn_80219E6C(mStatus.m2CC[m145C].m[0]);
+    FixedArray_unk<CharaStatusPair_unk, 4>* const& skills = &mStatus.m2CC;
+    HitInfo_unk* hit = fn_80219E6C((*skills)[m145C].m[0]);
     atn::Vector3 pos = mPos;
     atn::Vector3 dir(0.0f, 0.0f, 50.0f);
     if (mFlag31 && mC48 != 0) {
         atn::Vector3 from;
         atn::Vector3 to;
         fn_800E932C(&from, &to, 1);
-        dir = to * 50.0f;
+        atn::VecAssign_unk(dir, to * 50.0f);
     } else {
         Mtx m;
         PSMTXRotRad(m, 'y', mRot.y);
@@ -2024,11 +2022,7 @@ void BattleCharaTask::fn_800E9110() {
     }
     pos += dir;
     if ((unsigned char)(hit->m02 - 3) <= 1) {
-        atn::Vector3 front(0.0f, 0.0f, 1.0f);
-        Mtx m2;
-        PSMTXRotRad(m2, 'y', mRot.y);
-        PSMTXMultVec(m2, &front, &front);
-        pos = mPos + front * 0.1f;
+        atn::VecAssign_unk(pos, mPos + FrontDir_unk(mRot) * 0.1f);
     }
     if (mFlag6) {
         lbl_8087F430->mCamera.fn_80389838(3);
@@ -2045,9 +2039,13 @@ inline atn::Vector3 AimDir_unk(GameTask* field) {
     PSVECNormalize(&dir, &dir);
     return dir;
 }
-// inferred: translation of a node matrix (name invented)
+// inferred: turns a vector around the vertical axis (name invented)
+static inline void RotateY_unk(atn::Vector3* v, float angle) {
+    Mtx m;
+    PSMTXRotRad(m, 'y', angle);
+    PSMTXMultVec(m, v, v);
+}
 
-// NONMATCHING: 99.86% - stack slots (the locals sit 0x30 lower than in the original)
 // inferred: start point and direction of a shot: in front of the character, or along the aim camera (crossbow,
 // mFlag31 with a cover side, or mFlag6) corrected towards the point it hits
 void BattleCharaTask::fn_800E932C(atn::Vector3* pos, atn::Vector3* dir, int fromShot) {
@@ -2080,9 +2078,7 @@ void BattleCharaTask::fn_800E932C(atn::Vector3* pos, atn::Vector3* dir, int from
                 dir->x = 0.0f;
                 dir->y = 0.0f;
                 dir->z = -1.0f;
-                Mtx m;
-                PSMTXRotRad(m, 'y', mRot.y);
-                PSMTXMultVec(m, dir, dir);
+                RotateY_unk(dir, mRot.y);
                 float shift = 0.0f;
                 switch (side) {
                 case 1:
@@ -2104,8 +2100,7 @@ void BattleCharaTask::fn_800E932C(atn::Vector3* pos, atn::Vector3* dir, int from
             *pos = fn_8017C9AC(this);
             if (m648 != 0 && m648->m04 != 0) {
                 atn::ColliResult_unk result;
-                atn::Vector3 to = *pos + *dir * 800.0f;
-                if (lbl_8087EE98->fn_8004ED34(&result, pos, &to, 4, &mColli, 0)) {
+                if (lbl_8087EE98->fn_8004ED34(&result, *pos, *pos + *dir * 800.0f, 4, &mColli, 0)) {
                     if (fromShot) {
                         *dir = result.m04 - shot;
                     } else {
@@ -2117,8 +2112,7 @@ void BattleCharaTask::fn_800E932C(atn::Vector3* pos, atn::Vector3* dir, int from
                     } else {
                         PSVECNormalize(dir, dir);
                     }
-                    atn::Vector3 aim = AimDir_unk(field);
-                    if (PSVECDotProduct(dir, &aim) < 0.25881904f) {
+                    if (Dot_unk(*dir, AimDir_unk(field)) < 0.25881904f) {
                         *dir = AimDir_unk(field);
                     }
                 }
@@ -2130,8 +2124,7 @@ void BattleCharaTask::fn_800E932C(atn::Vector3* pos, atn::Vector3* dir, int from
         *pos = fn_8017C9AC(this);
         if (m648 != 0) {
             atn::ColliResult_unk result;
-            atn::Vector3 to = *pos + *dir * 800.0f;
-            if (lbl_8087EE98->fn_8004ED34(&result, pos, &to, 4, &mColli, 0)) {
+            if (lbl_8087EE98->fn_8004ED34(&result, *pos, *pos + *dir * 800.0f, 4, &mColli, 0)) {
                 if (fromShot) {
                     *dir = result.m04 - shot;
                 } else if (mFlagB19) {
@@ -2146,8 +2139,7 @@ void BattleCharaTask::fn_800E932C(atn::Vector3* pos, atn::Vector3* dir, int from
                 } else {
                     PSVECNormalize(dir, dir);
                 }
-                atn::Vector3 aim = AimDir_unk(field);
-                if (PSVECDotProduct(dir, &aim) < 0.25881904f) {
+                if (Dot_unk(*dir, AimDir_unk(field)) < 0.25881904f) {
                     *dir = AimDir_unk(field);
                 }
             }
@@ -2951,13 +2943,23 @@ __declspec(noinline) int BattleCharaTask::fn_800EE640(CharaTask* chara) {
     return IsSameGroup_unk(chara, this);
 }
 
+// inferred: collision manager (name invented)
+static inline ColliManager_unk* Colli_unk() {
+    return lbl_8087EE98;
+}
 
-// NONMATCHING: 98.9% - registers and stack slots
+// inferred: segment between two points, raised from the ground (name invented)
+static inline void SetRaised_unk(atn::Vector3& from, atn::Vector3& to, const atn::Vector3& a, const atn::Vector3& b) {
+    from = a;
+    to = b;
+    from.y += 10.0f;
+    to.y += 10.0f;
+}
+
 // inferred: sends the character to the healing magic `effect` (or to the nearest one, or to a player who can
 // heal): state 1 of m1470.m00 with a point 0.7 of the way there put on the ground; returns 1 when it has to move
 int BattleCharaTask::fn_800EE794(SkillEffect* effect) {
     HitInfo_unk* hit;
-    PlayerTask* p;
     if (!CanAct_unk()) {
         return 0;
     }
@@ -2970,8 +2972,7 @@ int BattleCharaTask::fn_800EE794(SkillEffect* effect) {
             if (fn_800EE640(bullet->m08)) {
                 hit = bullet->m04;
                 if (hit != 0 && hit->fn_8021A984() && (hit->mAC & 0x1000000) != 0x1000000) {
-                    atn::Vector3 d = bullet->m10 - mPos;
-                    float dist = PSVECSquareMag(&d);
+                    float dist = (bullet->m10 - mPos).LengthSq_unk();
                     if (dist < best) {
                         best = dist;
                         effect = bullet;
@@ -2982,7 +2983,7 @@ int BattleCharaTask::fn_800EE794(SkillEffect* effect) {
         for (int i = 0; i < 32; i++) {
             SkillEffect* bullet = ((SkillEffectManager*)lbl_8087F9E8)->GetBullet_unk(i);
             if (fn_800EE640(bullet->m08)) {
-                HitInfo_unk* hit = bullet->m04;
+                hit = bullet->m04;
                 if (hit != 0 && hit->fn_8021A984() && (hit->mAC & 0x400000) == 0x400000 &&
                     (hit->mAC & 0x1000000) != 0x1000000) {
                     effect = bullet;
@@ -3002,8 +3003,7 @@ int BattleCharaTask::fn_800EE794(SkillEffect* effect) {
                 if (fn_800EE640(p)) {
                     HitInfo_unk* hit = p->mStatus.m2CC[0].m[0] > 0 ? fn_80219E6C(p->mStatus.m2CC[0].m[0]) : 0;
                     if (hit != 0 && hit->fn_8021A984()) {
-                        atn::Vector3 d = mPos - p->mPos;
-                        float dist = PSVECSquareMag(&d);
+                        float dist = (mPos - p->mPos).LengthSq_unk();
                         if (dist < best) {
                             best = dist;
                             healer = p;
@@ -3014,7 +3014,7 @@ int BattleCharaTask::fn_800EE794(SkillEffect* effect) {
             if (healer == 0) {
                 int ids[4] = {5, 1, 4, 6};
                 for (unsigned int i = 0; i < 4; i++) {
-                    p = lbl_8087F8A0->FindByName_unk(ids[i]);
+                    PlayerTask* p = lbl_8087F8A0->FindByName_unk(ids[i]);
                     if (fn_800EE640(p)) {
                         healer = p;
                         break;
@@ -3025,8 +3025,7 @@ int BattleCharaTask::fn_800EE794(SkillEffect* effect) {
                 float best = 1e16f;
                 for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
                     if (fn_800EE640(p) && (unsigned char)(p->m5C->m120[2] - 2) <= 1) {
-                        atn::Vector3 d = mPos - p->mPos;
-                        float dist = PSVECSquareMag(&d);
+                        float dist = (mPos - p->mPos).LengthSq_unk();
                         if (dist < best) {
                             best = dist;
                             healer = p;
@@ -3045,7 +3044,8 @@ int BattleCharaTask::fn_800EE794(SkillEffect* effect) {
             return 0;
         }
     }
-    atn::Vector3 dir(mPos.x - target.x, 0.0f, mPos.z - target.z);
+    atn::Vector3 dir = mPos - target;
+    dir.y = 0.0f;
     if (PSVECMag(&dir) > radius) {
         PSVECNormalize(&dir, &dir);
         PlayerState_unk state(1);
@@ -3054,32 +3054,22 @@ int BattleCharaTask::fn_800EE794(SkillEffect* effect) {
         atn::Vector3 from = state.m0C;
         atn::Vector3 to = from + atn::Vector3(0.0f, -400.0f, 0.0f);
         from.y += 10.0f;
-        ColliManager_unk* world = lbl_8087EE98;
         atn::ColliResult_unk result;
-        if (world->fn_8004ED34(&result, &from, &to, fn_80179D44() | 0x80000000, 0, 0)) {
+        if (Colli_unk()->fn_8004ED34(&result, &from, &to, fn_80179D44() | 0x80000000, 0, 0)) {
             state.m0C = result.m04;
         }
-        from = target;
-        to = state.m0C;
-        from.y += 10.0f;
-        to.y += 10.0f;
-        world = lbl_8087EE98;
-        if (world->fn_8004ED34(&result, &from, &to, fn_80179D44() | 0x80000000, 0, 0)) {
+        SetRaised_unk(from, to, target, state.m0C);
+        if (Colli_unk()->fn_8004ED34(&result, &from, &to, fn_80179D44() | 0x80000000, 0, 0)) {
             state.m0C = result.m04;
         }
-        from = state.m0C;
-        to = state.m0C;
+        to = from = state.m0C;
         from.y += 10.0f;
         to.y -= 10.0f;
-        world = lbl_8087EE98;
-        if (world->fn_8004ED34(&result, &from, &to, fn_80179D44() | 0x80000000, 0, 0)) {
+        if (Colli_unk()->fn_8004ED34(&result, &from, &to, fn_80179D44() | 0x80000000, 0, 0)) {
             state.m0C = result.m04;
         }
-        from = state.m0C;
-        from.y += 5.0f;
-        atn::Vector3 move(0.0f, 0.0f, 0.0f);
-        world = lbl_8087EE98;
-        if (world->fn_8004D388(&result, &from, &move, fn_80179D44() | 0x80000000, 0, 0, 5.0f)) {
+        (from = state.m0C).y += 5.0f;
+        if (Colli_unk()->fn_8004D388(&result, &from, &atn::Vector3(0.0f, 0.0f, 0.0f), fn_80179D44() | 0x80000000, 0, 0, 5.0f)) {
             state.m0C = result.m10;
             state.m0C.y -= 5.0f;
         }
