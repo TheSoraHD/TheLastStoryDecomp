@@ -497,16 +497,21 @@ extern "C" void fn_804A436C(int* cursor, int count, int arg2, int wrap, int soun
 }
 
 // inferred: moves a scrolled list cursor (up/down and page up/down) and plays `sound` when it moved
+// inferred: whether the cursor is on the first line shown (inline, name invented)
+static inline bool IsFirstLine_unk(int cursor, int top) { return cursor == top; }
 extern "C" void fn_804A4494(int* cursor, int* top, int count, int page, int arg4, int sound) {
     if (count > 0) {
         int old = *cursor;
         int maxTop = count - page < 0 ? 0 : count - page;
-        bool first = old == *top;
+        bool first = IsFirstLine_unk(old, *top);
         bool last;
+        int end = *top;
         if (page >= count) {
-            last = *top + count - 1 == old;
+            end += count;
+            last = old == --end;
         } else {
-            last = *top + page - 1 == old;
+            end += page;
+            last = old == --end;
         }
         void* pad = lbl_8087EF70;
         if (fn_800A55AC(pad, 0, 0) != 0 || fn_800A55AC(pad, 0, 0x1A) != 0) {
