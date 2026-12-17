@@ -234,8 +234,6 @@ Em302KrakenMp::Em302KrakenMp(atn::Task* parent, EnemyInfo_unk* info)
     m1644 = 0;
 }
 
-// NONMATCHING: 99.3% - saved registers of the reading loop rotated (key/pool/0: r28/r29/r30 in the
-// original, r30/r29/r28 here), as Em302Kraken::vf0C
 int Em302KrakenMp::vf0C() {
     if (m14D4 == 0) {
         if (fn_8013655C() == 0 && m1510.IsLoading() == 0 && m1520.IsLoading() == 0 &&
@@ -309,8 +307,8 @@ int Em302KrakenMp::vf0C() {
                             }
                         }
                     } else if (strcmp(key, "charge_point") == 0) {
-                        gs::WarpPoint* place =
-                            fn_80121F00()->fn_8013C504()->FindPlace_unk(fn_800DC12C(csv.fn_8005B9CC()));
+                        int id = fn_800DC12C(csv.fn_8005B9CC());
+                        gs::WarpPoint* place = fn_80121F00()->fn_8013C504()->FindPlace_unk(id);
                         if (place != 0) {
                             m15AC = place;
                         }
