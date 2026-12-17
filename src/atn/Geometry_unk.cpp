@@ -14,23 +14,27 @@ extern "C" void PSMTX44MultVecArray(const float m[4][4], const atn::Vector3* src
                             unsigned long n); // inferred: PSMTX44MultVecArray
 
 
+// inferred: point of a ray at distance t (name invented)
+static inline atn::Vector3 At_unk(const atn::Vector3& o, const atn::Vector3& d, float t) {
+    return d * t + o;
+}
+
 // inferred: ray against box: true when the ray from `origin` along `dir` hits it (t is the
 // distance along dir)
-// NONMATCHING: 99.13% - FPR allocation of the hoisted constants (the original gives 0.0f f31, 0.0 f30,
-// 0.00015 f29 and the epsilon f28); the tests are written as `!(a < b)` (blt, as in the original)
+// The tests are written as `!(a < b)` (blt, as in the original).
 int atn::AABB_unk::fn_8006FAB0(float* t, const atn::Vector3* origin, const atn::Vector3* dir) const {
     Plane_unk planes[6] = {};
-    planes[0].mNormal = atn::Vector3(1.0f, 0.0f, 0.0f);
+    atn::VecAssign_unk(planes[0].mNormal, atn::Vector3(1.0f, 0.0f, 0.0f));
     planes[0].mDist = -this->mMin.x;
-    planes[1].mNormal = atn::Vector3(-1.0f, 0.0f, 0.0f);
+    atn::VecAssign_unk(planes[1].mNormal, atn::Vector3(-1.0f, 0.0f, 0.0f));
     planes[1].mDist = this->mMax.x;
-    planes[2].mNormal = atn::Vector3(0.0f, 1.0f, 0.0f);
+    atn::VecAssign_unk(planes[2].mNormal, atn::Vector3(0.0f, 1.0f, 0.0f));
     planes[2].mDist = -this->mMin.y;
-    planes[3].mNormal = atn::Vector3(0.0f, -1.0f, 0.0f);
+    atn::VecAssign_unk(planes[3].mNormal, atn::Vector3(0.0f, -1.0f, 0.0f));
     planes[3].mDist = this->mMax.y;
-    planes[4].mNormal = atn::Vector3(0.0f, 0.0f, 1.0f);
+    atn::VecAssign_unk(planes[4].mNormal, atn::Vector3(0.0f, 0.0f, 1.0f));
     planes[4].mDist = -this->mMin.z;
-    planes[5].mNormal = atn::Vector3(0.0f, 0.0f, -1.0f);
+    atn::VecAssign_unk(planes[5].mNormal, atn::Vector3(0.0f, 0.0f, -1.0f));
     planes[5].mDist = this->mMax.z;
     *t = 0.0f;
     atn::Vector3 point(*origin);
@@ -39,14 +43,14 @@ int atn::AABB_unk::fn_8006FAB0(float* t, const atn::Vector3* origin, const atn::
         Plane_unk* plane = &planes[i];
         float denom = PSVECDotProduct(&plane->mNormal, dir);
         float dist = plane->mDist + PSVECDotProduct(&plane->mNormal, origin);
-        if ((float)__fabs(dist) < 1.1920929e-7f) {
+        if (atn::Abs_unk(dist) < 1.1920929e-7f) {
             return 1;
         }
-        if (!((float)__fabs(denom) < 1.1920929e-7f)) {
+        if (!(atn::Abs_unk(denom) < 1.1920929e-7f)) {
             *t = -dist / denom;
             if (!(*t < 0.0f)) {
                 hit = 1;
-                point = *dir * *t + *origin;
+                point = At_unk(*origin, *dir, *t);
                 Plane_unk* other = planes;
                 for (int j = 0; j < 6 && hit != 0; j++) {
                     if (j != i) {

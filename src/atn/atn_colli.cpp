@@ -206,34 +206,32 @@ void ColliCapsule::vf1C(const ColliTreeBounds_unk* grid) {
     m18 = (int)((m54 + (b - a).Length_unk()) / grid->mCellSize) + 1;
 }
 
-static inline void __MtxRotAxis_unk(Mtx r, char axis, float rad) {
-    if (rad != 0.0f) {
-        Mtx t;
-        Mtx a;
-        PSMTXRotRad(a, axis, rad);
-        PSMTXConcat(r, a, t);
-        __MtxCopy(r, t);
+// inferred: mtx = mtx * rotation z * y * x, the axes without angle skipped (name invented)
+static inline Matrix3x4& RotateAxes_unk(Matrix3x4& mtx, const Vector3& rot) {
+    if (0.0f != rot.z) {
+        Matrix3x4::RotateAxis_unk(mtx, 'z', rot.z);
     }
+    if (0.0f != rot.y) {
+        Matrix3x4::RotateAxis_unk(mtx, 'y', rot.y);
+    }
+    if (0.0f != rot.x) {
+        Matrix3x4::RotateAxis_unk(mtx, 'x', rot.x);
+    }
+    return mtx;
 }
 
-// inferred: m = m * rotation z * y * x (same as the helpers of atn/LH_ColliObject.cpp)
-inline void __MtxRotateXYZ_unk(Matrix3x4& m, const Vector3& v) {
-    Mtx b;
+static inline void Rotate_unk(Matrix3x4& m, const Vector3& rot) {
+    Matrix3x4 t;
     Matrix3x4 r;
-    MtxPtr rp = r.m;
     r.SetIdentity();
-    __MtxRotAxis_unk(rp, 'z', v.z);
-    __MtxRotAxis_unk(rp, 'y', v.y);
-    __MtxRotAxis_unk(rp, 'x', v.x);
-    PSMTXConcat(m.m, rp, b);
-    __MtxCopy(m.m, b);
+    PSMTXConcat(m.m, RotateAxes_unk(r, rot).m, t.m);
+    m = t;
 }
 
-// NONMATCHING: 98.16% - bloques de rotacion en la pila en orden inverso (z abajo) y orden de carga de 0.0f
 void ColliBox::fn_800575BC(const Vector3* pos, const Vector3* rot, const Vector3* size) {
     Matrix3x4 m;
     PSMTXTrans(m.m, pos->x, pos->y, pos->z);
-    __MtxRotateXYZ_unk(m, *rot);
+    Rotate_unk(m, *rot);
     m3C.mMtx = m;
     m3C.mSize = *size;
     fn_800577D8();
