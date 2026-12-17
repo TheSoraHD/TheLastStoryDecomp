@@ -409,18 +409,19 @@ void Em202ForestSpider::vf10() {
     fn_805A5078(&pos, &fwd, 1000, 1.2f * m5B0, 3.1415927f);
 }
 
-// NONMATCHING: 93% - stack slots of the color temporaries (as Em202Spider::vf14)
+// inferred: a moved towards b by the fraction t (name invented)
+static inline SpiderBaseColor_unk Lerp_unk(const SpiderBaseColor_unk& a, const SpiderBaseColor_unk& b, float t) {
+    return (b - a) * t + a;
+}
+
 void Em202ForestSpider::vf14() {
     SpiderBaseColor_unk target = m1950;
-    bool down = true;
-    if (!mStatus.IsState_unk(0x80000) && !mStatus.IsState_unk(0x1000000)) {
-        down = false;
-    }
-    if (down) {
+    if (IsDown_unk()) {
         target = lbl_807C8398;
     }
-    m1940 = (target - m1940) * 0.15f + m1940;
-    mMotion.fn_80092954("em202_body")->mColor = m1940.ToGX();
+    SpiderBaseColor_unk c = Lerp_unk(m1940, target, 0.15f);
+    m1940 = c;
+    mMotion.fn_80092954("em202_body")->mColor = c.ToGX();
     mMotion.fn_80092954("em202_tail")->mColor = m1940.ToGX();
     fn_80149A30();
 }

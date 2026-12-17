@@ -25,20 +25,10 @@ struct SpiderBaseColor_unk {
         return SpiderBaseColor_unk(r - o.r, g - o.g, b - o.b, a - o.a);
     }
     SpiderBaseColor_unk operator+(const SpiderBaseColor_unk& o) const {
-        SpiderBaseColor_unk c;
-        c.r = r + o.r;
-        c.g = g + o.g;
-        c.b = b + o.b;
-        c.a = a + o.a;
-        return c;
+        return SpiderBaseColor_unk(r + o.r, g + o.g, b + o.b, a + o.a);
     }
     SpiderBaseColor_unk operator*(float f) const {
-        SpiderBaseColor_unk c;
-        c.r = r * f;
-        c.g = g * f;
-        c.b = b * f;
-        c.a = a * f;
-        return c;
+        return SpiderBaseColor_unk(r * f, g * f, b * f, a * f);
     }
     GXColor ToGX() const {
         GXColor c;
