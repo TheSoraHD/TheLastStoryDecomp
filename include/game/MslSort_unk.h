@@ -11,10 +11,6 @@
 template <class T>
 struct MslIter_unk {
     MslIter_unk(T* const& p) : mPtr(p) {}
-    MslIter_unk& operator=(const MslIter_unk& other) {
-        mPtr = other.mPtr;
-        return *this;
-    }
     T& operator*() const { return *mPtr; }
     MslIter_unk& operator++() {
         mPtr++;
@@ -22,6 +18,10 @@ struct MslIter_unk {
     }
     MslIter_unk& operator--() {
         mPtr--;
+        return *this;
+    }
+    MslIter_unk& operator+=(int n) {
+        mPtr += n;
         return *this;
     }
     // inferred: both return an iterator (the original copies the result with the copy constructor, 0x801DC038)
@@ -43,7 +43,9 @@ inline bool operator==(const MslIter_unk<T>& a, const MslIter_unk<T>& b) {
 }
 template <class T>
 inline bool operator!=(const MslIter_unk<T>& a, const MslIter_unk<T>& b) {
-    return a.mPtr != b.mPtr;
+    T* pa = a.mPtr;
+    T* pb = b.mPtr;
+    return pa != pb;
 }
 template <class T>
 inline bool operator<(const MslIter_unk<T>& a, const MslIter_unk<T>& b) {
