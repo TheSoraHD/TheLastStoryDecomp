@@ -77,7 +77,7 @@ ControlWallUp::ControlWallUp(Chara_unk* chara, const atn::Vector3& pos, const at
     }
     m->m34C = 1;
     m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x16B, 0, 0, 1, 0.0f, 0.1f);
+    m->fn_80097C08(0, 0x16B, 0.0f, 0, 0, 1, 0.1f);
     m->mTracks[0].m0C = 1.3f;
     mChara->SetHit_unk(fn_80219E6C(0xCD));
     mChara->mF6C = m08;
@@ -232,7 +232,7 @@ ControlWallSlash::ControlWallSlash(Chara_unk* chara, const atn::Vector3& target,
     }
     m->m34C = 1;
     m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x16C, 0, 0, 1, 1.0f, 0.1f);
+    m->fn_80097C08(0, 0x16C, 1.0f, 0, 0, 1, 0.1f);
     m->mTracks[0].m0C = 1.0f;
     atn::Vector3 d(m14.x - m20.x, 0.0f, m14.z - m20.z);
     mChara->mRot = d.ToRotationZ_unk();

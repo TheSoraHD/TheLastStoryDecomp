@@ -106,7 +106,7 @@ ControlCannonLift::ControlCannonLift(Chara_unk* chara, GimmickCommon* cannon)
     Motion_unk* m = &mChara->mMotion;
     m->m34C = 1;
     m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x6C, 0, 0, 1, 0.0f, 0.1f);
+    m->fn_80097C08(0, 0x6C, 0.0f, 0, 0, 1, 0.1f);
     m->mTracks[0].m0C = 2.0f;
     mChara->fn_801446F0();
 }
@@ -233,7 +233,7 @@ ControlCannonThrow::ControlCannonThrow(Chara_unk* chara, const atn::Vector3& dir
     Motion_unk* m = &mChara->mMotion;
     m->m34C = 1;
     m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x70, 0, 0, 1, 0.0f, 0.1f);
+    m->fn_80097C08(0, 0x70, 0.0f, 0, 0, 1, 0.1f);
     m->mTracks[0].m0C = 1.0f;
     mChara->fn_801446F0();
 }
@@ -293,7 +293,7 @@ ControlCannonTarget::ControlCannonTarget(Chara_unk* chara) : ControlMoveCursor(c
     Motion_unk* motion = mChara->GetModel_unk();
     motion->m34C = 1;
     motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, 0x6F, 0, 0, 1, 0.0f, 0.1f);
+    motion->fn_80097C08(0, 0x6F, 0.0f, 0, 0, 1, 0.1f);
     motion->mTracks[0].m0C = 1.0f;
     m08 = *mChara->fn_8013C38C() + GetFrontDir_unk(this) * 30.0f;
     m28 = ((gmk::Cannonball*)mChara->m1208)->fn_803FB830();

@@ -274,7 +274,7 @@ struct Model : public ModelBase {
 
     // inferred: also the motion controller characters embed at +0xB0 (chr::Motion_unk is an alias:
     // CharaTask constructs it with this constructor, 0x80135588)
-    void fn_80097C08(int arg1, int motion, int arg3, int arg4, int arg5, float blend, float speed); // inferred: play motion
+    void fn_80097C08(int arg1, int motion, float blend, int arg3, int arg4, int arg5, float speed); // inferred: play motion
     float fn_80097D7C(int track); // inferred: motion length
     // inferred: called on load by CharaTask (names keep the address)
     void fn_80097A88(int motion, const char* path); // inferred: loads a motion

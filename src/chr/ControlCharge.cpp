@@ -148,7 +148,7 @@ ControlCharge::ControlCharge(Chara_unk* chara, int a, const atn::Vector3* target
     }
     motion->m34C = 1;
     motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, 0x173, 0, 0, 1, 0.0f, 0.1f);
+    motion->fn_80097C08(0, 0x173, 0.0f, 0, 0, 1, 0.1f);
     motion->mTracks[0].m0C = 1.0f;
     atn::ColliResult_unk res;
     atn::Vector3 from(m14);
@@ -205,7 +205,7 @@ int ControlCharge::vf0C() {
         m28 = mChara->m638->m58;
         float frame = motion->mTracks[0].m08;
         if (frame > motion->fn_80097D7C(0)) {
-            motion->fn_80097C08(0, 0x174, 1, 0, 1, 0.0f, 0.1f);
+            motion->fn_80097C08(0, 0x174, 0.0f, 1, 0, 1, 0.1f);
         }
         if (m34 == 0 && m2C >= base->mC0) {
             m34 = 1;
@@ -510,7 +510,7 @@ ControlChargeAttack::ControlChargeAttack(Chara_unk* chara, const atn::Vector3& t
     Motion_unk* motion = &mChara->mMotion;
     motion->m34C = 1;
     motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, 0x15D, 0, 0, 1, 0.0f, 0.1f);
+    motion->fn_80097C08(0, 0x15D, 0.0f, 0, 0, 1, 0.1f);
     if (lbl_8087F610 == 0) {
         m14.y += 9.0f * MIN(1.0f, LengthXZ_unk(m08 - m14) / 20.0f);
     }
@@ -564,7 +564,7 @@ ControlHighJumpAttack::ControlHighJumpAttack(Chara_unk* chara, const atn::Vector
     Motion_unk* motion = &mChara->mMotion;
     motion->m34C = 1;
     motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, 0x1D2, 0, 0, 1, 0.0f, 0.1f);
+    motion->fn_80097C08(0, 0x1D2, 0.0f, 0, 0, 1, 0.1f);
     motion->mTracks[0].m0C = 0.5f;
     motion->mTracks[0].m08 = 12.0f;
     mChara->fn_801446F0();
@@ -675,7 +675,7 @@ ControlQuarkSeirenAttack::ControlQuarkSeirenAttack(Chara_unk* chara, const atn::
     Motion_unk* motion = &mChara->mMotion;
     motion->m34C = 1;
     motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, 0x179, 0, 0, 1, 0.0f, 0.1f);
+    motion->fn_80097C08(0, 0x179, 0.0f, 0, 0, 1, 0.1f);
     motion->mTracks[0].m0C = 1.0f;
     motion->mTracks[0].m08 = 0.0f;
     mChara->fn_801446F0();
@@ -785,7 +785,7 @@ ControlZanTackle::ControlZanTackle(Chara_unk* chara) : ControlBase(chara) {
     }
     motion->m34C = 1;
     motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, 0x14A, 0, 0, 1, 0.0f, 0.1f);
+    motion->fn_80097C08(0, 0x14A, 0.0f, 0, 0, 1, 0.1f);
     motion->mTracks[0].m0C = 1.0f;
     m0C = mChara->m56C;
     m08 = lbl_8087F048->fn_800F8548();
@@ -801,7 +801,7 @@ int ControlZanTackle::vf0C() {
     if (anim == 0x14A) {
         float frame = motion->mTracks[0].m08;
         if (frame >= motion->fn_80097D7C(0)) {
-            motion->fn_80097C08(0, 0x14B, 1, 0, 1, 0.0f, 0.1f);
+            motion->fn_80097C08(0, 0x14B, 0.0f, 1, 0, 1, 0.1f);
         }
     } else if (anim == 0x14B) {
         speed = 1.0f;
@@ -809,7 +809,7 @@ int ControlZanTackle::vf0C() {
             float turn = mChara->m50 == 700023 ? 0.05f : 0.03f;
             rot.y += turn * (3.1415927f * -fn_800A56A8(lbl_8087EF70, 0, 0, 0));
             if (!lbl_8087F0A8->mInput.fn_801240B4(9)) {
-                motion->fn_80097C08(0, 0x14C, 0, 0, 1, 0.0f, 0.1f);
+                motion->fn_80097C08(0, 0x14C, 0.0f, 0, 0, 1, 0.1f);
             }
         }
         atn::Vector3 at = mChara->mPos + FrontDir_unk(mChara->mRot) * 5.0f;

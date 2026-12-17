@@ -153,8 +153,6 @@ OnOff::OnOff(atn::Task* parent, int id, int arg)
 
 OnOff::~OnOff() {}
 
-// NONMATCHING: 99.95% - stack slots of the two matrices of case 0 (rot below mtx in the original) and the order
-// of the hoisted stack addresses; the scale through MaxScale_unk puts its vectors at the bottom as the original
 // inferred: length of a column of a matrix (name invented, as in gmk/ArenaFloor.cpp)
 static inline float ColLen_unk(const atn::Matrix3x4& mtx, int i) {
     atn::Vector3 v(mtx.m[0][i], mtx.m[1][i], mtx.m[2][i]);
@@ -176,11 +174,14 @@ int OnOff::vf0C() {
     }
     if (mMap != 0) {
         for (MapPartsBase* part = mMap->mParts; part != 0; part = part->mNext) {
+            atn::Matrix3x4 mtx;
+            atn::Matrix3x4 instMtx;
+            atn::Matrix3x4 rot;
+            atn::Matrix3x4 instRot;
             switch (part->mType) {
             case 0: {
                 atn::Model* model = &((MapPartsModel*)part)->mModel;
-                atn::Matrix3x4 mtx = *(atn::Matrix3x4*)model->mMtx.m;
-                atn::Matrix3x4 rot;
+                mtx = *(atn::Matrix3x4*)model->mMtx.m;
                 __MakeRotation_unk(rot, m78);
                 PSMTXConcat(rot.m, mtx.m, mtx.m);
                 __SetTrans_unk(mtx, mtx.GetTrans_unk() + m6C);
@@ -192,12 +193,11 @@ int OnOff::vf0C() {
             case 4:
                 for (int i = 0; i < ((MapPartsLocatorSet*)part)->mInstances.mSize; i++) {
                     atn::ModelInstance* obj = &((MapPartsLocatorSet*)part)->mInstances[i]->mInst;
-                    atn::Matrix3x4 mtx = obj->mMtx;
-                    atn::Matrix3x4 rot;
-                    __MakeRotation_unk(rot, m78);
-                    PSMTXConcat(rot.m, mtx.m, mtx.m);
-                    __SetTrans_unk(mtx, mtx.GetTrans_unk() + m6C);
-                    obj->fn_8009EE30(mtx);
+                    instMtx = obj->mMtx;
+                    __MakeRotation_unk(instRot, m78);
+                    PSMTXConcat(instRot.m, instMtx.m, instMtx.m);
+                    __SetTrans_unk(instMtx, instMtx.GetTrans_unk() + m6C);
+                    obj->fn_8009EE30(instMtx);
                 }
                 break;
             case 5:
@@ -467,7 +467,7 @@ void OnOff::fn_803F8F30(int on) {
         if (loop == 0 || (mFlags & 0x200) == 0x200) {
             reset = 1;
         }
-        mModel.fn_80097C08(0, mMotion, loop, reset, 1, reset != 0 ? 1.0f : 0.0f, 0.1f);
+        mModel.fn_80097C08(0, mMotion, reset != 0 ? 1.0f : 0.0f, loop, reset, 1, 0.1f);
     }
     int colli = mOn;
     if ((mFlags & 0x20) == 0x20) {

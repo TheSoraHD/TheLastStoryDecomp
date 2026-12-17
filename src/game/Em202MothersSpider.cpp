@@ -547,7 +547,7 @@ void Em202MothersSpider::vf14C() {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x148, 0, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x148, 0.0f, 0, 0, 1, 0.1f);
     atn::Vector3 d = m18EC->mPos - mPos;
     PSVECNormalize(&d, &d);
     atn::Vector3 r = d.ToRotationZ_unk();
@@ -628,7 +628,7 @@ void Em202MothersSpider::vf180() {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x142, 0, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x142, 0.0f, 0, 0, 1, 0.1f);
 }
 
 // NONMATCHING: 96% - register allocation of the spit out loop
@@ -646,7 +646,7 @@ void Em202MothersSpider::vf184() {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x143, 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x143, 0.0f, 1, 0, 1, 0.1f);
         }
         break;
     }
@@ -660,7 +660,7 @@ void Em202MothersSpider::vf184() {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x144, 0, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x144, 0.0f, 0, 0, 1, 0.1f);
         }
         break;
     case 2: {

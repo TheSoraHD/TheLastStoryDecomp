@@ -32,7 +32,7 @@ static inline void PlayMotion_unk(atn::Model* model, int motion, int arg3, int a
     model->m34C = 1;
     model->mTracks[0].m20 = 1.0f;
     model->mTracks[0].m0C = 1.0f;
-    model->fn_80097C08(0, motion, arg3, arg4, 1, 0.0f, 0.1f);
+    model->fn_80097C08(0, motion, 0.0f, arg3, arg4, 1, 0.1f);
 }
 
 namespace gmk {
@@ -285,7 +285,7 @@ void Augur::fn_8041F6A4(int state) {
             augur->mMotion.m34C = 1;
             augur->mMotion.mTracks[0].m20 = 1.0f;
             augur->mMotion.mTracks[0].m0C = 1.0f;
-            augur->mMotion.fn_80097C08(0, 0x9C, 1, 0, 1, 0.0f, 0.1f);
+            augur->mMotion.fn_80097C08(0, 0x9C, 0.0f, 1, 0, 1, 0.1f);
         }
         break;
     }

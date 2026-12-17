@@ -99,10 +99,16 @@ void ReinforcePoint::Start() {
     mRespawn = (mDesc->m28 >> 1) & 1;
 }
 
-// NONMATCHING: 99.8% - register allocation in the desc->m30 == 3 branch (the two position addresses,
-// the global and the place search loop use other volatile registers). Tried: if/ternary/inline
-// helper for the search, declaration orders (table before place fixes table/place), id local,
-// copy constructors.
+// inferred: accessor of the game task and search of a place by its id (names invented)
+static inline GameTask* Game_unk() { return lbl_8087F430; }
+static inline gs::WarpPoint* Find_unk(GameScene* table, int id) {
+    for (unsigned int i = 0; i < (unsigned int)table->m78.mSize; i++) {
+        if (id == table->m78[i].mId) {
+            return &table->m78[i];
+        }
+    }
+    return 0;
+}
 void ReinforcePoint::vf10() {
     if (mChara == 0 || mChara->mFlag2 || vf60() == 0) {
         if (mChara != 0 && HasCharaFlag_unk(mChara, 0x80000)) {
@@ -210,10 +216,10 @@ void ReinforcePoint::vf10() {
     } else if (mDesc->m30 == 3) {
         atn::Vector3 to = mDesc->mPos;
         atn::Vector3 from = mDesc->mPos;
-        GameScene* table = lbl_8087F430->m10D8;
+        GameScene* table = Game_unk()->m10D8;
         gs::WarpPoint* place = 0;
         if (table != 0) {
-            place = table->FindPlace_unk(mDesc->m38);
+            place = Find_unk(table, mDesc->m38);
         }
         if (place != 0) {
             to = place->mPos;

@@ -73,7 +73,7 @@ inline bool IsLoading_unk(atn::Model* model) {
 inline void PlayMotion_unk(atn::Model* model, int motion, float blend) {
     model->m34C = 1;
     model->mTracks[0].m20 = 1.0f;
-    model->fn_80097C08(0, motion, 1, 1, 1, blend, 0.1f);
+    model->fn_80097C08(0, motion, blend, 1, 1, 1, 0.1f);
     model->mTracks[0].m0C = 1.0f;
 }
 

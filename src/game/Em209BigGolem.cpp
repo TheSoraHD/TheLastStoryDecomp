@@ -47,7 +47,7 @@ void Em209BigGolem::vf40(HitMsg_unk* hit) {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x2E, 0, 0, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x2E, 0.0f, 0, 0, 1, 0.1f);
         m574 = lbl_807C7030;
         m1434 = 30;
         vf9C(1);

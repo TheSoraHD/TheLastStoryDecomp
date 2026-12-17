@@ -376,7 +376,7 @@ void Em002_01BlackSkelton::fn_80248854(CharaTask* target, GimmickCommon* mirror)
         m14C8->vf40(&msg);
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.fn_80097C08(0, 0x2B, 0, 0, 1, 1.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x2B, 1.0f, 0, 0, 1, 0.1f);
         mMotion.mTracks[0].m0C = 1.0f;
         PlayEffect_unk(&m14D0, &mMotion);
     }
@@ -404,7 +404,7 @@ void Em002_01BlackSkelton::fn_80248A4C(int arg) {
     }
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.fn_80097C08(0, 0x2E, 0, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x2E, 0.0f, 0, 0, 1, 0.1f);
     mMotion.mTracks[0].m0C = 1.0f;
     GimmickMsg_unk msg(2);
     m14C8->vf40(&msg);

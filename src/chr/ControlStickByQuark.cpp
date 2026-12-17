@@ -316,7 +316,7 @@ void ControlStickByQuark::fn_80192FB4() {
     Motion_unk* m = &mChara->mMotion;
     m->m34C = 1;
     m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x217, 0, 0, 1, 0.0f, 0.1f);
+    m->fn_80097C08(0, 0x217, 0.0f, 0, 0, 1, 0.1f);
     m->mTracks[0].m0C = 1.0f;
     m->mTracks[0].m08 = 28.0f;
     mChara->mF1C = (int)mQuark->mMotion.GetNodeMtx_unk("rightwepoint");
@@ -367,7 +367,7 @@ ControlThrust::ControlThrust(Chara_unk* chara, Chara_unk* other, atn::Vector3 of
     Motion_unk* mo = &mChara->mMotion;
     mo->m34C = 1;
     mo->mTracks[0].m20 = 1.0f;
-    mo->fn_80097C08(0, 0x20B, 0, 0, 1, 0.0f, 0.1f);
+    mo->fn_80097C08(0, 0x20B, 0.0f, 0, 0, 1, 0.1f);
     mo->mTracks[0].m0C = 1.0f;
     if (lbl_8087F498 != 0 && rand() % 2 == 0) {
         lbl_8087F498->fn_803EA77C(mChara, 0x20, 0, 1.0f, 10.0f);
@@ -474,7 +474,7 @@ ControlThrustForCrab::ControlThrustForCrab(Chara_unk* chara, Chara_unk* crab) : 
     Motion_unk* m = &mChara->mMotion;
     m->m34C = 1;
     m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x20E, 0, 0, 1, 0.0f, 0.1f);
+    m->fn_80097C08(0, 0x20E, 0.0f, 0, 0, 1, 0.1f);
     m->mTracks[0].m0C = 1.5f;
     if (lbl_8087F498 != 0 && rand() % 2 == 0) {
         lbl_8087F498->fn_803EA77C(mChara, 0x20, 0, 1.0f, 10.0f);
@@ -532,7 +532,7 @@ ControlThrustForKraken::ControlThrustForKraken(Chara_unk* chara, int kraken, atn
     Motion_unk* m = &mChara->mMotion;
     m->m34C = 1;
     m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x20D, 0, 1, 1, 1.0f, 0.1f);
+    m->fn_80097C08(0, 0x20D, 1.0f, 0, 1, 1, 0.1f);
     m->mTracks[0].m0C = 1.0f;
     m->mTracks[0].m08 = 23.0f;
     if (lbl_8087F498 != 0) {
@@ -593,7 +593,7 @@ ControlThrustForQuarkStand::ControlThrustForQuarkStand(Chara_unk* chara, Chara_u
     int motion = mKind == 2 ? kThrustMotion216_unk : kThrustMotion215_unk;
     m->m34C = 1;
     m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, motion, 0, 0, 1, 1.0f, 0.1f);
+    m->fn_80097C08(0, motion, 1.0f, 0, 0, 1, 0.1f);
     m->mTracks[0].m0C = 1.0f;
     mStart = mChara->mPos;
     mTarget = quark->mPos;
@@ -684,7 +684,7 @@ ControlThrustForGhoul::ControlThrustForGhoul(Chara_unk* chara, Chara_unk* other,
     Motion_unk* m = &mChara->mMotion;
     m->m34C = 1;
     m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x20A, 0, 0, 1, 1.0f, 0.1f);
+    m->fn_80097C08(0, 0x20A, 1.0f, 0, 0, 1, 0.1f);
     m->mTracks[0].m0C = 1.0f;
     atn::Vector3 dir(mTarget.x - mStart.x, 0.0f, mTarget.z - mStart.z);
     mChara->mRot = dir.ToRotationZ_unk();
@@ -805,7 +805,7 @@ ControlThrustForCocoon::ControlThrustForCocoon(Chara_unk* chara, Chara_unk* coco
     Motion_unk* m = &mChara->mMotion;
     m->m34C = 1;
     m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x212, 0, 1, 1, 0.0f, 0.1f);
+    m->fn_80097C08(0, 0x212, 0.0f, 0, 1, 1, 0.1f);
     m->mTracks[0].m0C = 1.0f;
     mYaw = atn::WrapAngle_unk(3.1415927f + cocoon->mRot.y);
     mTarget = cocoon->mPos;
@@ -863,7 +863,7 @@ ControlAbsorbed::ControlAbsorbed(Chara_unk* chara) : ControlBase(chara) {
     Motion_unk* m = &mChara->mMotion;
     m->m34C = 1;
     m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x20C, 1, 0, 1, 0.0f, 0.1f);
+    m->fn_80097C08(0, 0x20C, 0.0f, 1, 0, 1, 0.1f);
     m->mTracks[0].m0C = 1.0f;
 }
 
@@ -890,7 +890,7 @@ int ControlStickSwordSp::vf0C() {
         if (frame >= m->fn_80097D7C(0)) {
             m->m34C = 1;
             m->mTracks[0].m20 = 1.0f;
-            m->fn_80097C08(0, 0x211, 0, 0, 1, 0.0f, 0.1f);
+            m->fn_80097C08(0, 0x211, 0.0f, 0, 0, 1, 0.1f);
             m->mTracks[0].m0C = 1.0f;
             SwordParam_unk param = mAttack->mParam;
             atn::EfpFile* efp = fn_800EFBC4(param.mEffect->mId);
@@ -1005,7 +1005,7 @@ ControlMatHoldPre::ControlMatHoldPre(Chara_unk* chara, Chara_unk* holder) : Cont
     m->m34C = 1;
     m->mTracks[0].m20 = 1.0f;
     m->mTracks[0].m0C = m08->mMotion.mTracks[0].m0C;
-    m->fn_80097C08(0, 0x21C, 0, 0, 1, 0.0f, 0.1f);
+    m->fn_80097C08(0, 0x21C, 0.0f, 0, 0, 1, 0.1f);
 }
 
 // inferred: turns towards the holder
@@ -1040,7 +1040,7 @@ ControlMatHold::ControlMatHold(Chara_unk* chara, int mtx) : ControlBase(chara), 
     m->m34C = 1;
     m->mTracks[0].m20 = 1.0f;
     m->mTracks[0].m0C = 1.0f;
-    m->fn_80097C08(0, 0x21D, 1, 0, 1, 0.0f, 0.1f);
+    m->fn_80097C08(0, 0x21D, 0.0f, 1, 0, 1, 0.1f);
 }
 
 int ControlMatHold::vf0C() {
@@ -1098,7 +1098,7 @@ ControlMatHoldRelease::ControlMatHoldRelease(Chara_unk* chara) : ControlBase(cha
     Motion_unk* m = &mChara->mMotion;
     m->m34C = 1;
     m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x1DE, 0, 0, 1, 0.0f, 0.1f);
+    m->fn_80097C08(0, 0x1DE, 0.0f, 0, 0, 1, 0.1f);
     m->mTracks[0].m0C = 1.0f;
 }
 
@@ -1130,7 +1130,7 @@ ControlMatHoldDamage::ControlMatHoldDamage(Chara_unk* chara) : ControlBase(chara
     Motion_unk* m = &mChara->mMotion;
     m->m34C = 1;
     m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x21E, 0, 0, 1, 0.0f, 0.1f);
+    m->fn_80097C08(0, 0x21E, 0.0f, 0, 0, 1, 0.1f);
     m->mTracks[0].m0C = 1.0f;
 }
 
@@ -1221,10 +1221,10 @@ ControlThrown::ControlThrown(Chara_unk* chara, const atn::Vector3& target, int f
     m->mTracks[0].m20 = 1.0f;
     m->mTracks[0].m0C = 1.0f;
     if (mChara->m1208) {
-        m->fn_80097C08(0, 0x221, 1, 0, 1, 0.0f, 0.1f);
+        m->fn_80097C08(0, 0x221, 0.0f, 1, 0, 1, 0.1f);
         mState = 0;
     } else {
-        m->fn_80097C08(0, 0x220, 1, 0, 1, 0.0f, 0.1f);
+        m->fn_80097C08(0, 0x220, 0.0f, 1, 0, 1, 0.1f);
         mState = 1;
     }
     if (lbl_8087F498 != 0) {
@@ -1275,7 +1275,7 @@ int ControlThrown::vf0C() {
             m->m34C = 1;
             m->mTracks[0].m20 = 1.0f;
             m->mTracks[0].m0C = 1.0f;
-            m->fn_80097C08(0, 0x222, 0, 0, 1, 0.0f, 0.1f);
+            m->fn_80097C08(0, 0x222, 0.0f, 0, 0, 1, 0.1f);
             mState = 2;
         }
         break;
@@ -1284,7 +1284,7 @@ int ControlThrown::vf0C() {
             m->m34C = 1;
             m->mTracks[0].m20 = 1.0f;
             m->mTracks[0].m0C = 1.0f;
-            m->fn_80097C08(0, 0x68, 1, 0, 1, 0.0f, 0.1f);
+            m->fn_80097C08(0, 0x68, 0.0f, 1, 0, 1, 0.1f);
             mState = 3;
         }
         break;
@@ -1309,7 +1309,7 @@ ControlThrownAway::ControlThrownAway(Chara_unk* chara, int mtx, int frames)
     Motion_unk* m = &mChara->mMotion;
     m->m34C = 1;
     m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x224, 1, 0, 1, 0.0f, 0.1f);
+    m->fn_80097C08(0, 0x224, 0.0f, 1, 0, 1, 0.1f);
     m->mTracks[0].m0C = 1.0f;
 }
 
@@ -1368,7 +1368,7 @@ ControlThrownAvoid::ControlThrownAvoid(Chara_unk* chara, int mtx, const atn::Vec
     Motion_unk* m = &mChara->mMotion;
     m->m34C = 1;
     m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x223, 0, 0, 1, 0.0f, 0.1f);
+    m->fn_80097C08(0, 0x223, 0.0f, 0, 0, 1, 0.1f);
     m->mTracks[0].m0C = 1.0f;
 }
 
@@ -1428,7 +1428,7 @@ ControlCaughtSkelton::ControlCaughtSkelton(Chara_unk* chara, CharaTask* holder) 
     m->m34C = 1;
     m->mTracks[0].m20 = 1.0f;
     m->mTracks[0].m0C = 1.0f;
-    m->fn_80097C08(0, 0x28, 1, 0, 1, 0.0f, 0.1f);
+    m->fn_80097C08(0, 0x28, 0.0f, 1, 0, 1, 0.1f);
     mNode = (atn::Matrix3x4*)mHolder->mMotion.GetNodeMtx_unk("rightwepoint");
     mChara->mPos = mNode->GetTrans_unk();
 }
@@ -1456,7 +1456,7 @@ ControlThrownSkelton::ControlThrownSkelton(Chara_unk* chara, const atn::Vector3&
     m->m34C = 1;
     m->mTracks[0].m20 = 1.0f;
     m->mTracks[0].m0C = 1.0f;
-    m->fn_80097C08(0, 2, 1, 0, 1, 0.0f, 0.2f);
+    m->fn_80097C08(0, 2, 0.0f, 1, 0, 1, 0.2f);
     CharaTask* c = mChara;
     mDir = mTarget - c->mPos;
     mDir.Normalize_unk();
@@ -1500,7 +1500,7 @@ ControlThrownBreakSkelton::ControlThrownBreakSkelton(Chara_unk* chara) : Control
     m->m34C = 1;
     m->mTracks[0].m20 = 1.0f;
     m->mTracks[0].m0C = 1.0f;
-    m->fn_80097C08(0, 0x2E, 0, 0, 1, 0.0f, 0.1f);
+    m->fn_80097C08(0, 0x2E, 0.0f, 0, 0, 1, 0.1f);
 }
 
 int ControlThrownBreakSkelton::vf0C() {
@@ -1544,7 +1544,7 @@ ControlThreadCatch::ControlThreadCatch(Chara_unk* chara, int other, int b)
     Motion_unk* m = &mChara->mMotion;
     m->m34C = 1;
     m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x225, 0, 0, 1, 0.0f, 0.1f);
+    m->fn_80097C08(0, 0x225, 0.0f, 0, 0, 1, 0.1f);
     m->mTracks[0].m0C = 1.0f;
 }
 
@@ -1561,7 +1561,7 @@ int ControlThreadCatch::vf0C() {
         if (frame >= m->fn_80097D7C(0)) {
             m->m34C = 1;
             m->mTracks[0].m20 = 1.0f;
-            m->fn_80097C08(0, 0x32, 1, 0, 1, 0.0f, 0.1f);
+            m->fn_80097C08(0, 0x32, 0.0f, 1, 0, 1, 0.1f);
             m->mTracks[0].m0C = 1.0f;
             m08 = 1;
             mChara->SetControlId_unk(0x75);
@@ -1602,7 +1602,7 @@ ControlThreadDead::ControlThreadDead(Chara_unk* chara, int a) : ControlBase(char
     Motion_unk* m = &mChara->mMotion;
     m->m34C = 1;
     m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x226, 0, 0, 1, 1.0f, 0.1f);
+    m->fn_80097C08(0, 0x226, 1.0f, 0, 0, 1, 0.1f);
     m->mTracks[0].m0C = 1.0f;
     if (lbl_8087F498 != 0) {
         lbl_8087F498->fn_803EA77C(chara, 0xA, 0x1E, 1.0f, 10.0f);
@@ -1627,14 +1627,14 @@ ControlThreadRelease::ControlThreadRelease(Chara_unk* chara) : ControlBase(chara
     if ((chara->mStatus.m0C & 0x20) == 0x20) {
         m->m34C = 1;
         m->mTracks[0].m20 = 1.0f;
-        m->fn_80097C08(0, 0x32, 1, 0, 1, 0.0f, 0.1f);
+        m->fn_80097C08(0, 0x32, 0.0f, 1, 0, 1, 0.1f);
         m->mTracks[0].m0C = 1.0f;
         mDone = 1;
     } else {
         chara->SetControlId_unk(0x77);
         m->m34C = 1;
         m->mTracks[0].m20 = 1.0f;
-        m->fn_80097C08(0, 0x3C, 0, 0, 1, 0.0f, 0.1f);
+        m->fn_80097C08(0, 0x3C, 0.0f, 0, 0, 1, 0.1f);
         m->mTracks[0].m0C = 1.0f;
         mDone = 0;
     }
@@ -1671,7 +1671,7 @@ ControlBoundShade::ControlBoundShade(Chara_unk* chara, int time, int b, int coun
     Motion_unk* m = &mChara->mMotion;
     m->m34C = 1;
     m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x84, 0, 0, 1, 0.0f, 0.1f);
+    m->fn_80097C08(0, 0x84, 0.0f, 0, 0, 1, 0.1f);
     m->mTracks[0].m0C = 1.0f;
 }
 
@@ -1683,7 +1683,7 @@ int ControlBoundShade::vf0C() {
             mState++;
             m->m34C = 1;
             m->mTracks[0].m20 = 1.0f;
-            m->fn_80097C08(0, 0x1E4, 1, 0, 1, 0.0f, 0.1f);
+            m->fn_80097C08(0, 0x1E4, 0.0f, 1, 0, 1, 0.1f);
             m->mTracks[0].m0C = 1.0f;
         }
     } else {
@@ -1741,7 +1741,7 @@ ControlAbsorbedHP::ControlAbsorbedHP(Chara_unk* chara, CharaTask* other, HitInfo
     m->m34C = 1;
     m->mTracks[0].m20 = 1.0f;
     m->mTracks[0].m0C = 1.0f;
-    m->fn_80097C08(0, 0x227, 0, 0, 1, 0.0f, 0.1f);
+    m->fn_80097C08(0, 0x227, 0.0f, 0, 0, 1, 0.1f);
 }
 
 int ControlAbsorbedHP::vf0C() {
@@ -1755,7 +1755,7 @@ int ControlAbsorbedHP::vf0C() {
             m->m34C = 1;
             m->mTracks[0].m20 = 1.0f;
             m->mTracks[0].m0C = 1.0f;
-            m->fn_80097C08(0, 0x228, 1, 0, 1, 0.0f, 0.1f);
+            m->fn_80097C08(0, 0x228, 0.0f, 1, 0, 1, 0.1f);
         }
         atn::Vector3 pos = mChara->mPos;
         pos = LerpTo_unk(pos, mTarget, 0.3f);
@@ -1792,7 +1792,7 @@ inline ControlAbsorbedHPReleased::ControlAbsorbedHPReleased(Chara_unk* chara) : 
     Motion_unk* m = mChara->GetModel_unk();
     m->m34C = 1;
     m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x229, 0, 0, 1, 0.0f, 0.1f);
+    m->fn_80097C08(0, 0x229, 0.0f, 0, 0, 1, 0.1f);
     m->mTracks[0].m0C = 1.0f;
 }
 
@@ -1838,7 +1838,7 @@ ControlCliffhangZanGurg::ControlCliffhangZanGurg(Chara_unk* chara, const atn::Ve
     Motion_unk* m = &mChara->mMotion;
     m->m34C = 1;
     m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x3A, 0, 0, 1, 0.0f, 0.1f);
+    m->fn_80097C08(0, 0x3A, 0.0f, 0, 0, 1, 0.1f);
     m->mTracks[0].m0C = 1.0f;
 }
 
@@ -1856,7 +1856,7 @@ int ControlCliffhangZanGurg::vf0C() {
             mState = 1;
             m->m34C = 1;
             m->mTracks[0].m20 = 1.0f;
-            m->fn_80097C08(0, 0x22A, 0, 0, 1, 0.0f, 0.1f);
+            m->fn_80097C08(0, 0x22A, 0.0f, 0, 0, 1, 0.1f);
             m->mTracks[0].m0C = 1.0f;
         }
     } else if (mState == 1) {
@@ -1869,7 +1869,7 @@ int ControlCliffhangZanGurg::vf0C() {
             mState = 2;
             m->m34C = 1;
             m->mTracks[0].m20 = 1.0f;
-            m->fn_80097C08(0, 0x22B, 0, 0, 1, 0.0f, 0.1f);
+            m->fn_80097C08(0, 0x22B, 0.0f, 0, 0, 1, 0.1f);
             m->mTracks[0].m0C = 1.0f;
         }
     } else if (mState == 2) {
@@ -1896,7 +1896,7 @@ ControlEndCliffhangZanGurg::ControlEndCliffhangZanGurg(Chara_unk* chara, const a
     Motion_unk* m = &mChara->mMotion;
     m->m34C = 1;
     m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x22C, 0, 0, 1, 0.0f, 0.1f);
+    m->fn_80097C08(0, 0x22C, 0.0f, 0, 0, 1, 0.1f);
     m->mTracks[0].m0C = 1.0f;
 }
 
@@ -1956,7 +1956,7 @@ ControlStickZanGurgStand::ControlStickZanGurgStand(Chara_unk* chara, const atn::
     Motion_unk* m = &mChara->mMotion;
     m->m34C = 1;
     m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x22D, 0, 0, 1, 0.0f, 0.1f);
+    m->fn_80097C08(0, 0x22D, 0.0f, 0, 0, 1, 0.1f);
     m->mTracks[0].m0C = 1.0f;
 }
 
@@ -2000,7 +2000,7 @@ ControlStickZanGurgCliff::ControlStickZanGurgCliff(Chara_unk* chara, const atn::
     Motion_unk* m = &mChara->mMotion;
     m->m34C = 1;
     m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x22E, 0, 0, 1, 0.0f, 0.1f);
+    m->fn_80097C08(0, 0x22E, 0.0f, 0, 0, 1, 0.1f);
     m->mTracks[0].m0C = 1.0f;
 }
 
@@ -2010,7 +2010,7 @@ int ControlStickZanGurgCliff::vf0C() {
     if (atn::Abs_unk(frame - 45.0f) < 1.1920929e-7f) {
         m->m34C = 1;
         m->mTracks[0].m20 = 1.0f;
-        m->fn_80097C08(0, 0x22D, 0, 0, 1, 1.0f, 0.1f);
+        m->fn_80097C08(0, 0x22D, 1.0f, 0, 0, 1, 0.1f);
         m->mTracks[0].m0C = 1.0f;
         m->mTracks[0].m08 = 45.0f;
     }

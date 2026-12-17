@@ -176,7 +176,7 @@ ControlCdnParalyzed::ControlCdnParalyzed(Chara_unk* chara) : ControlBase(chara) 
     Motion_unk* motion = &mChara->mMotion;
     motion->m34C = 1;
     motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, 0x1DC, 1, 0, 1, 0.0f, 0.1f);
+    motion->fn_80097C08(0, 0x1DC, 0.0f, 1, 0, 1, 0.1f);
     motion->mTracks[0].m0C = 1.0f;
     lbl_8087F048->fn_801076D0(motion, motion);
 }
@@ -230,7 +230,7 @@ ControlCdnBetray::ControlCdnBetray(Chara_unk* chara, int a, int b) : ControlBase
     Motion_unk* motion = &mChara->mMotion;
     motion->m34C = 1;
     motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, m0C != 0 ? 0x72 : 0x40, 0, 0, 1, 0.0f, 0.1f);
+    motion->fn_80097C08(0, m0C != 0 ? 0x72 : 0x40, 0.0f, 0, 0, 1, 0.1f);
     motion->mTracks[0].m0C = 1.0f;
     if (m0C != 0) {
         lbl_8087F048->fn_80107A78(motion, motion);
@@ -304,7 +304,7 @@ ControlCdnSleep::ControlCdnSleep(Chara_unk* chara) : ControlBase(chara), m08(0),
     Motion_unk* motion = &mChara->mMotion;
     motion->m34C = 1;
     motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, 7, 0, 0, 1, 0.0f, 0.1f);
+    motion->fn_80097C08(0, 7, 0.0f, 0, 0, 1, 0.1f);
     motion->mTracks[0].m0C = 1.0f;
     if (lbl_8087F048 != 0) {
         lbl_8087F048->fn_80107FD8(motion, motion);
@@ -334,7 +334,7 @@ ControlCdnRestoreSleep::ControlCdnRestoreSleep(Chara_unk* chara) : ControlBase(c
     Motion_unk* motion = mChara->GetModel_unk();
     motion->m34C = 1;
     motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, 8, 0, 0, 1, 0.0f, 0.1f);
+    motion->fn_80097C08(0, 8, 0.0f, 0, 0, 1, 0.1f);
     motion->mTracks[0].m0C = 1.0f;
     if (lbl_8087F048 != 0) {
         lbl_8087F048->fn_80108080(motion);
@@ -370,7 +370,7 @@ ControlCdnPiyo::ControlCdnPiyo(Chara_unk* chara, const atn::Vector3& dir, int ti
     Motion_unk* motion = &mChara->mMotion;
     motion->m34C = 1;
     motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, flag != 0 ? 0x1E1 : 0x35, 0, 0, 1, 0.0f, 0.1f);
+    motion->fn_80097C08(0, flag != 0 ? 0x1E1 : 0x35, 0.0f, 0, 0, 1, 0.1f);
     motion->mTracks[0].m0C = 1.0f;
     m14 = dir;
     if (!(atn::Abs_unk(PSVECSquareMag(&dir)) < 1.1920929e-7f)) {
@@ -419,7 +419,7 @@ int ControlCdnPiyo::vf0C() {
             m08 = 1;
             motion->m34C = 1;
             motion->mTracks[0].m20 = 1.0f;
-            motion->fn_80097C08(0, 0x1E2, 1, 0, 1, 0.0f, 0.1f);
+            motion->fn_80097C08(0, 0x1E2, 0.0f, 1, 0, 1, 0.1f);
             motion->mTracks[0].m0C = 1.0f;
         }
         break;
@@ -446,7 +446,7 @@ ControlCdnRestorePiyo::ControlCdnRestorePiyo(Chara_unk* chara) : ControlBase(cha
     Motion_unk* motion = &mChara->mMotion;
     motion->m34C = 1;
     motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, 0x1E3, 0, 0, 1, 0.0f, 0.1f);
+    motion->fn_80097C08(0, 0x1E3, 0.0f, 0, 0, 1, 0.1f);
     motion->mTracks[0].m0C = 1.0f;
 }
 
@@ -482,7 +482,7 @@ ControlCdnPsycho::ControlCdnPsycho(Chara_unk* chara, int flag) : ControlBase(cha
     motion->m34C = 1;
     motion->mTracks[0].m20 = 1.0f;
     m08 = 1;
-    motion->fn_80097C08(0, 0x1E4, 1, 0, 1, 0.0f, 0.1f);
+    motion->fn_80097C08(0, 0x1E4, 0.0f, 1, 0, 1, 0.1f);
     motion->mTracks[0].m0C = 1.0f;
     mChara->fn_801446F0();
 }
@@ -508,7 +508,7 @@ int ControlCdnPsycho::vf0C() {
             m08 = 1;
             motion->m34C = 1;
             motion->mTracks[0].m20 = 1.0f;
-            motion->fn_80097C08(0, 0x1E2, 1, 0, 1, 0.0f, 0.1f);
+            motion->fn_80097C08(0, 0x1E2, 0.0f, 1, 0, 1, 0.1f);
             motion->mTracks[0].m0C = 1.0f;
         }
         break;

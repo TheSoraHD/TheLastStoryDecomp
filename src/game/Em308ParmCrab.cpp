@@ -485,7 +485,7 @@ void Em308ParmCrab::vf40(HitMsg_unk* msg) {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         mMotion.mTracks[0].m0C = 0.0f;
-        mMotion.fn_80097C08(0, 2, 1, 1, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 2, 0.0f, 1, 1, 1, 0.1f);
         fn_80232B7C(this, 200);
         atn::Vector3 pos;
         atn::Vector3 rot;
@@ -530,7 +530,7 @@ void Em308ParmCrab::vf80(const atn::Vector3& pos, const atn::Vector3& offset) {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x68, 0, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x68, 0.0f, 0, 0, 1, 0.1f);
     CrabJump_unk(this, pos, offset);
     m15D0 = 0;
     mColli.mFlags &= ~1;
@@ -616,7 +616,7 @@ void Em308ParmCrab::fn_802F93F0() {
                     mMotion.m34C = 1;
                     mMotion.mTracks[0].m20 = 1.0f;
                     mMotion.mTracks[0].m0C = 1.0f;
-                    mMotion.fn_80097C08(0, 0x14, 1, 0, 1, 0.0f, 0.1f);
+                    mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 0, 1, 0.1f);
                     m15D0 = m1530 != 0 ? m1530->m68 : 60;
                 }
             } else if (dist < m152C) {
@@ -628,7 +628,7 @@ void Em308ParmCrab::fn_802F93F0() {
                     mMotion.m34C = 1;
                     mMotion.mTracks[0].m20 = 1.0f;
                     mMotion.mTracks[0].m0C = 1.0f;
-                    mMotion.fn_80097C08(0, 0x14, 1, 0, 1, 0.0f, 0.1f);
+                    mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 0, 1, 0.1f);
                 }
             }
         }
@@ -698,7 +698,7 @@ void Em308ParmCrab::fn_802F97B8() {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x143, 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x143, 0.0f, 1, 0, 1, 0.1f);
         }
         break;
     }
@@ -713,7 +713,7 @@ void Em308ParmCrab::fn_802F97B8() {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x144, 0, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x144, 0.0f, 0, 0, 1, 0.1f);
         }
         break;
     case 2:
@@ -778,7 +778,7 @@ void Em308ParmCrab::fn_802F9F3C() {
                 mMotion.m34C = 1;
                 mMotion.mTracks[0].m20 = 1.0f;
                 mMotion.mTracks[0].m0C = 1.0f;
-                mMotion.fn_80097C08(0, 0x14, 1, 0, 1, 0.0f, 0.1f);
+                mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 0, 1, 0.1f);
             }
             break;
         case 11:
@@ -789,7 +789,7 @@ void Em308ParmCrab::fn_802F9F3C() {
                 mMotion.m34C = 1;
                 mMotion.mTracks[0].m20 = 1.0f;
                 mMotion.mTracks[0].m0C = 1.0f;
-                mMotion.fn_80097C08(0, 0x14, 1, 0, 1, 0.0f, 0.1f);
+                mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 0, 1, 0.1f);
                 m15D0 = m1530 != 0 ? m1530->m68 : 60;
             }
             break;
@@ -832,7 +832,7 @@ void Em308ParmCrab::fn_802FA2F4() {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x14, 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 0, 1, 0.1f);
             m15D0 = m1530 != 0 ? m1530->m68 : 60;
         }
     } else if (dist > m152C) {
@@ -880,7 +880,7 @@ void Em308ParmCrab::fn_802FA764() {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x14, 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 0, 1, 0.1f);
         }
         return;
     }
@@ -1000,7 +1000,7 @@ void Em308ParmCrab::fn_802FB6AC(CharaTask* target) {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         mMotion.mTracks[0].m0C = fn_8016E864();
-        mMotion.fn_80097C08(0, 0x145, 0, 0, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x145, 0.0f, 0, 0, 1, 0.1f);
     }
 }
 
@@ -1029,7 +1029,7 @@ void Em308ParmCrab::fn_802FBA30(CharaTask* target) {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x142, 0, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x142, 0.0f, 0, 0, 1, 0.1f);
         }
     }
 }
@@ -1056,7 +1056,7 @@ int Em308ParmCrab::fn_802FBE00(CharaTask* target, int next) {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 2.0f;
-    mMotion.fn_80097C08(0, 0x14D, 0, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x14D, 0.0f, 0, 0, 1, 0.1f);
     return 1;
 }
 
@@ -1075,7 +1075,7 @@ void Em308ParmCrab::fn_802FC188() {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x2E, 0, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x2E, 0.0f, 0, 0, 1, 0.1f);
     fn_800EB7A0();
 }
 
@@ -1096,7 +1096,7 @@ void Em308ParmCrab::fn_802FC2E0(CharaTask* target) {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x14, 1, 0, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 0, 1, 0.1f);
         float best = 0.0f;
         m159C = 0;
         int id = -1;

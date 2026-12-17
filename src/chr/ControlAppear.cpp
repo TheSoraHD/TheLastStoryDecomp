@@ -26,7 +26,7 @@ ControlAppear::ControlAppear(Chara_unk* chara, const atn::Vector3& start, const 
     Motion_unk* motion = &mChara->mMotion;
     motion->m34C = 1;
     motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, 0x2B, 0, 0, 1, 1.0f, 0.1f);
+    motion->fn_80097C08(0, 0x2B, 1.0f, 0, 0, 1, 0.1f);
     motion->mTracks[0].m0C = 1.0f;
     mChara->mPos = start;
     m08 = mChara->mColli.m48;
@@ -89,7 +89,7 @@ ControlAppearEnd::ControlAppearEnd(Chara_unk* chara, int motion, float blend) : 
     Motion_unk* m = &mChara->mMotion;
     m->m34C = 1;
     m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, motion, 0, 0, 1, blend, 0.1f);
+    m->fn_80097C08(0, motion, blend, 0, 0, 1, 0.1f);
     m->mTracks[0].m0C = 1.0f;
 }
 
@@ -127,7 +127,7 @@ int ControlAppearSkelton::vf0C() {
             Motion_unk* motion = &mChara->mMotion;
             motion->m34C = 1;
             motion->mTracks[0].m20 = 1.0f;
-            motion->fn_80097C08(0, 0x2E, 0, 0, 1, 1.0f, 0.1f);
+            motion->fn_80097C08(0, 0x2E, 1.0f, 0, 0, 1, 0.1f);
             motion->mTracks[0].m0C = -1.0f;
             motion->mTracks[0].m08 = motion->fn_80097D7C(0);
             mState++;

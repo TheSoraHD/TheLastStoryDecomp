@@ -519,7 +519,7 @@ void Em101ElderZesya::vf10() {
                 mMotion.m34C = 1;
                 mMotion.mTracks[0].m20 = 1.0f;
                 mMotion.mTracks[0].m0C = 1.0f;
-                mMotion.fn_80097C08(0, 0x6B, 0, 0, 1, 0.0f, 0.1f);
+                mMotion.fn_80097C08(0, 0x6B, 0.0f, 0, 0, 1, 0.1f);
                 lbl_8087F3C0->fn_80239DAC(this, 0, 1);
             }
             break;
@@ -723,7 +723,7 @@ inline void Em101ElderZesya::StartMagic_unk() {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x66, 1, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x66, 0.0f, 1, 0, 1, 0.1f);
     mFB8 = 0.0f;
 }
 
@@ -750,7 +750,7 @@ void Em101ElderZesya::fn_80258574() {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x1EA, 0, 0, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x1EA, 0.0f, 0, 0, 1, 0.1f);
         fn_80232B7C(this, 101);
         PlayEffectB_unk(&m15F8, &mMotion);
         m14CC = 1;
@@ -765,7 +765,7 @@ void Em101ElderZesya::fn_80258574() {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x67, 0, 0, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x67, 0.0f, 0, 0, 1, 0.1f);
         m14CC = 3;
         break;
     case 2: {
@@ -959,7 +959,7 @@ void Em101ElderZesya::fn_8025941C() {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x1EA, 0, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x1EA, 0.0f, 0, 0, 1, 0.1f);
     GetWarp_unk(&m1684, &m1690);
     atn::ColliResult_unk result;
     mPos = m1684;

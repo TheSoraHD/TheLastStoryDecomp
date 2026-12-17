@@ -126,7 +126,7 @@ inline void Em203GreaterDaemonRedMp::PlayMotion_unk(int motion, int loop, int ar
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = speed;
-    mMotion.fn_80097C08(0, motion, loop, arg, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, motion, 0.0f, loop, arg, 1, 0.1f);
 }
 
 // inferred: back to state 6 (hovering)
@@ -895,7 +895,7 @@ void Em203GreaterDaemonRedMp::fn_8029FAC0() {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 1.5f;
-            mMotion.fn_80097C08(0, 2, 1, 0, 1, 1.0f, 0.1f);
+            mMotion.fn_80097C08(0, 2, 1.0f, 1, 0, 1, 0.1f);
             m14DC = 0;
         } else if (mMotion.mTracks[0].m08 >= 47.0f && mMotion.mTracks[0].m08 < 48.0f) {
             fn_802A3D80(0);
@@ -1330,9 +1330,9 @@ void Em203GreaterDaemonRedMp::fn_802A2A68() {
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
     if (diff < 0.0f) {
-        mMotion.fn_80097C08(0, 0x158, 0, 1, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x158, 0.0f, 0, 1, 1, 0.1f);
     } else {
-        mMotion.fn_80097C08(0, 0x159, 0, 1, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x159, 0.0f, 0, 1, 1, 0.1f);
     }
     m1574 = mRot.y;
     m1578 = dir.ToRotation_unk().y;

@@ -192,7 +192,7 @@ inline void Em208Queen::PlayMotion_unk(int motion) {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, motion, 0, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, motion, 0.0f, 0, 0, 1, 0.1f);
 }
 
 // inferred: identity rotated by z, y and x (as ChaserRotZYX_unk of game/ChaserNpc.cpp; name invented)
@@ -478,7 +478,7 @@ void Em208Queen::vf24() {
         return;
     }
     if (m570 < 0.01f) {
-        mMotion.fn_80097C08(0, 2, 1, 0, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 2, 0.0f, 1, 0, 1, 0.1f);
         mMotion.mTracks[0].m0C = 1.0f;
         return;
     }
@@ -488,7 +488,7 @@ void Em208Queen::vf24() {
             mMotion.mTracks[0].m08 = 0.0f;
         }
     }
-    mMotion.fn_80097C08(0, 0x20, 1, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x20, 0.0f, 1, 0, 1, 0.1f);
     if (m58C == 15) {
         mMotion.mTracks[0].m0C = 3.5f;
     } else {
@@ -670,7 +670,7 @@ void Em208Queen::fn_802CA8C0() {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x146, 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x146, 0.0f, 1, 0, 1, 0.1f);
         }
         return;
     }
@@ -860,7 +860,7 @@ void Em208Queen::fn_802CB74C() {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x14B, 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x14B, 0.0f, 1, 0, 1, 0.1f);
         }
     } else if (m14B8 == 1) {
         if (m14BC >= 180) {
@@ -992,7 +992,7 @@ void Em208Queen::fn_802CC39C() {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x14A, 0, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x14A, 0.0f, 0, 0, 1, 0.1f);
     m14CC = 1.0f;
     if (m14D0 != 0) {
         if (m14D0->m55C == 6 && m14D0->m560 - 0x71U <= 1) {
@@ -1050,7 +1050,7 @@ void Em208Queen::fn_802CC708() {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x2E, 0, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x2E, 0.0f, 0, 0, 1, 0.1f);
     vf9C(1);
     if (m14D0 != 0) {
         m14D0->m574 = atn::Vector3(0.0f, -0.1f, 0.0f);

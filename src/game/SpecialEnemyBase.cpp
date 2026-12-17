@@ -377,7 +377,7 @@ void SpecialEnemyBase::fn_805A4F1C(int motion, int arg2, int arg3, float speed, 
     mMotion.mTracks[0].m0C = speed;
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.fn_80097C08(0, motion, arg2, arg3, 1, blend, 0.1f);
+    mMotion.fn_80097C08(0, motion, blend, arg2, arg3, 1, 0.1f);
 }
 
 void SpecialEnemyBase::vf110(SpecialState_unk* state) {

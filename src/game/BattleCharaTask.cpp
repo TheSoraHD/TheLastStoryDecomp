@@ -2755,7 +2755,7 @@ void BattleCharaTask::fn_800EBD00(int mode, int prev) {
         if (mode == 1) {
             lbl_8087F8A0->mHead->fn_8014EEC4(0);
             mMotion.m34C = 1;
-            mMotion.fn_80097C08(0, 2, 1, 0, 1, 1.0f, 0.1f);
+            mMotion.fn_80097C08(0, 2, 1.0f, 1, 0, 1, 0.1f);
             for (int i = 0; i < 0x23A; i++) {
                 mMotion.fn_80097A20(i);
             }

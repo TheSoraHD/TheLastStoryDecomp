@@ -648,7 +648,7 @@ void Em312DarkServant::vf108() {
                 }
                 if (frame >= mMotion.fn_80097D7C(0)) {
                     m14BC++;
-                    mMotion.fn_80097C08(0, 0x146, 1, 0, 1, 0.0f, 0.1f);
+                    mMotion.fn_80097C08(0, 0x146, 0.0f, 1, 0, 1, 0.1f);
                     fn_8030FFF0();
                 }
             } else if (m14BC == 1) {
@@ -657,7 +657,7 @@ void Em312DarkServant::vf108() {
                 }
                 if (++m14D0 >= 60) {
                     m14BC++;
-                    mMotion.fn_80097C08(0, 0x147, 0, 0, 1, 0.0f, 0.1f);
+                    mMotion.fn_80097C08(0, 0x147, 0.0f, 0, 0, 1, 0.1f);
                     fn_80310084();
                 }
             } else if (m14BC == 2) {
@@ -683,12 +683,12 @@ void Em312DarkServant::vf108() {
             if (m14BC == 0) {
                 if (frame >= mMotion.fn_80097D7C(0)) {
                     m14BC++;
-                    mMotion.fn_80097C08(0, 0x1E2, 1, 0, 1, 0.0f, 0.1f);
+                    mMotion.fn_80097C08(0, 0x1E2, 0.0f, 1, 0, 1, 0.1f);
                 }
             } else if (m14BC == 1) {
                 if (!fn_8030E490()) {
                     m14BC++;
-                    mMotion.fn_80097C08(0, 0x1E3, 0, 1, 1, 0.0f, 0.1f);
+                    mMotion.fn_80097C08(0, 0x1E3, 0.0f, 0, 1, 1, 0.1f);
                 }
             } else if (frame >= mMotion.fn_80097D7C(0)) {
                 m14BC++;

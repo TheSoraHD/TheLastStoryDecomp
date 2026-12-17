@@ -802,7 +802,7 @@ int ActionSoundPlay::vf0C(Action* arg, int phase) {
                     if (loop != 0) {
                         sound.fn_800CB668(2);
                     }
-                    sound.fn_800CB688(0, pitch);
+                    sound.fn_800CB688(pitch, 0);
                     if (noKeep != 0) {
                         handle = 0;
                     } else {
@@ -871,7 +871,7 @@ int ActionEnvSound::vf0C(Action* arg, int phase) {
                     if (arg->m18 > 0) {
                         sound->fn_800CB518(arg->m18);
                     }
-                    sound->fn_800CB688(0, pitch);
+                    sound->fn_800CB688(pitch, 0);
                 }
             }
         } else if (type == 1) {
@@ -987,7 +987,7 @@ int ActionVoicePlay::vf0C(Action* arg, int phase) {
         if (arg->m18 > 0) {
             sound.fn_800CB518(arg->m18);
         }
-        sound.fn_800CB688(0, pitch);
+        sound.fn_800CB688(pitch, 0);
         if (lbl_8087F540->mC4 != 0) {
             sound.fn_800CB5B4(0.0f, 10);
         }

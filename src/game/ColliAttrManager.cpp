@@ -250,7 +250,7 @@ void ColliAttrManager::fn_80184548(const char* kind, CharaTask* chara, int useNo
     atn::SoundManager* cfg = lbl_8087EFE8;
     if (cfg != 0) {
         // inferred: written out (the inline Rand01_unk schedules the 0.5f load earlier)
-        sound.fn_800CB688(0, 1.0f + (cfg->mRandomPitch * ((float)(rand() % 1001) / 1000.0f) - 0.5f * cfg->mRandomPitch));
+        sound.fn_800CB688(1.0f + (cfg->mRandomPitch * ((float)(rand() % 1001) / 1000.0f) - 0.5f * cfg->mRandomPitch), 0);
     }
 }
 

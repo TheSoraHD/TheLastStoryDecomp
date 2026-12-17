@@ -562,13 +562,13 @@ void Em309GhoulSimple::vf108() {
         float frame = mMotion.mTracks[0].m08;
         if (m14BC == 0) {
             if (frame >= mMotion.fn_80097D7C(0)) {
-                mMotion.fn_80097C08(0, 0x146, 1, 0, 1, 0.0f, 0.1f);
+                mMotion.fn_80097C08(0, 0x146, 0.0f, 1, 0, 1, 0.1f);
                 m14C0 = 0;
                 m14BC++;
             }
         } else if (m14BC == 1) {
             if (m14C0 > 30) {
-                mMotion.fn_80097C08(0, 0x147, 0, 0, 1, 0.0f, 0.1f);
+                mMotion.fn_80097C08(0, 0x147, 0.0f, 0, 0, 1, 0.1f);
                 fn_80232B7C(&m152C, 0);
                 EffectColor_unk color;
                 atn::Vector3 erot;
@@ -638,7 +638,7 @@ void Em309GhoulSimple::vf108() {
         float frame = mMotion.mTracks[0].m08;
         if (m14BC == 0) {
             if (frame >= mMotion.fn_80097D7C(0)) {
-                mMotion.fn_80097C08(0, 0x14B, 1, 0, 1, 0.0f, 0.1f);
+                mMotion.fn_80097C08(0, 0x14B, 0.0f, 1, 0, 1, 0.1f);
                 m14BC++;
             }
         } else if (m14C0 > 300) {

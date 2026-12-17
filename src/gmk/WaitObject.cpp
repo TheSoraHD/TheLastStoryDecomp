@@ -377,7 +377,6 @@ int WaitObject::InArea_unk(CharaManager<T>* manager, WaitTrigger_unk* trigger) {
 
 // inferred: switches the state: effect and motion of the state, collision of the state, timers of
 // the type 1 triggers (mValue frames plus a random part)
-// NONMATCHING: 99.6% - the load of the blend of the state before the motion id
 int WaitObject::vf40(GimmickMsg_unk* msg) {
     if (msg == 0) {
         return 0;
@@ -394,7 +393,7 @@ int WaitObject::vf40(GimmickMsg_unk* msg) {
             mColli->mFlags |= 1;
         }
         WaitState_unk* state = &mStates[m54];
-        mModel.fn_80097C08(0, state->m00, state->m08, state->m09, 1, state->m04, 0.1f);
+        mModel.fn_80097C08(0, state->m00, state->m04, state->m08, state->m09, 1, 0.1f);
         mModel.mTracks[0].m08 = state->m0C;
         if ((state->mFlags & 4) == 4) {
             mModel.mTracks[0].m0C = 0.0f;

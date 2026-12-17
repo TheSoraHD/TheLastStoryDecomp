@@ -437,13 +437,13 @@ static inline void PlayMotion_unk(atn::Model* model, int motion, int loop, float
     model->m34C = 1;
     model->mTracks[0].m20 = 1.0f;
     model->mTracks[0].m0C = 1.0f;
-    model->fn_80097C08(0, motion, loop, 0, 1, 0.0f, speed);
+    model->fn_80097C08(0, motion, 0.0f, loop, 0, 1, speed);
 }
 inline void PlayMotionB_unk(atn::Model* model, int motion, float blend) {
     model->m34C = 1;
     model->mTracks[0].m20 = 1.0f;
     model->mTracks[0].m0C = 1.0f;
-    model->fn_80097C08(0, motion, 0, 0, 1, blend, 0.1f);
+    model->fn_80097C08(0, motion, blend, 0, 0, 1, 0.1f);
 }
 // inferred: direction in front of the character (z axis turned by the rotation; name invented)
 static inline atn::Vector3 Front_unk(float roty) {
@@ -1658,7 +1658,7 @@ void Em201ZanGurgFinal::fn_802696F8() {
 inline void PlayMotionAt_unk(atn::Model* model, int motion, float frame) {
     model->m34C = 1;
     model->mTracks[0].m20 = 1.0f;
-    model->fn_80097C08(0, motion, 0, 0, 1, 1.0f, 0.1f);
+    model->fn_80097C08(0, motion, 1.0f, 0, 0, 1, 0.1f);
     model->mTracks[0].m0C = 1.0f;
     model->mTracks[0].m08 = frame;
 }
@@ -2063,7 +2063,7 @@ void Em201ZanGurgFinal::fn_8026B008() {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.5f;
-    mMotion.fn_80097C08(0, 0x156, 0, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x156, 0.0f, 0, 0, 1, 0.1f);
     fn_80232B7C(this, 101);
     PlayEffect_unk(&m1594, &mMotion);
 }

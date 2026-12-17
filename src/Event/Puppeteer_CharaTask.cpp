@@ -825,13 +825,13 @@ void Actor::fn_8000FAE8() {
             atn::Model* model = GetChara_unk()->GetModel_unk();
             for (int i = 0; i < 6; i++) {
                 if ((unsigned int)(model->mTracks[i].m00 - 239) <= 79) {
-                    model->fn_80097C08(i, GetChara_unk()->m484[0], 1, 0, 1, 1.0f, 0.1f);
+                    model->fn_80097C08(i, GetChara_unk()->m484[0], 1.0f, 1, 0, 1, 0.1f);
                 }
                 model->mTracks[i].m14 = 0.1f;
             }
             if ((GetChara_unk()->mType == 0 || GetChara_unk()->mType == 3) &&
                 (GetChara_unk()->mStatus.m0C & 0x20) == 0x20) {
-                model->fn_80097C08(0, 0x2E, 0, 0, 1, 1.0f, 0.1f);
+                model->fn_80097C08(0, 0x2E, 1.0f, 0, 0, 1, 0.1f);
                 model->mTracks[0].m08 = model->fn_80097D7C(0);
             }
             model->fn_80097CCC(4, 0.0f);
@@ -1252,7 +1252,7 @@ void Actor::fn_800119C0(int kind, int motion, int arg3, int frames, void* seqp, 
         }
         model->m34C = 1;
         model->mTracks[t].m20 = 1.0f;
-        model->fn_80097C08(t, motion, arg3, 1, arg7, 0.0f, 0.1f);
+        model->fn_80097C08(t, motion, 0.0f, arg3, 1, arg7, 0.1f);
         model->mTracks[t].m0C = speed;
         model->mTracks[t].m14 = frames == 0 ? 1.0f : 1.0f / frames;
         model->mTracks[t].m08 = frame;
@@ -1264,7 +1264,7 @@ void Actor::fn_800119C0(int kind, int motion, int arg3, int frames, void* seqp, 
         model->fn_80097A9C(motion - 229, &seq->mC4.Find_unk(motion)->m18->mMotion);
         model->m34C = 1;
         model->mTracks[0].m20 = 1.0f;
-        model->fn_80097C08(0, motion - 229, arg3, 1, 1, 0.0f, 0.1f);
+        model->fn_80097C08(0, motion - 229, 0.0f, arg3, 1, 1, 0.1f);
         model->mTracks[0].m0C = speed;
         model->mTracks[0].m14 = 1.0f / frames;
         model->mTracks[0].m08 = frame;
@@ -1278,7 +1278,7 @@ void Actor::fn_800119C0(int kind, int motion, int arg3, int frames, void* seqp, 
         m58 = model->mTracks[0].m00;
         model->m34C = 1;
         model->mTracks[0].m20 = 1.0f;
-        model->fn_80097C08(0, slot, arg3, 1, arg7, 0.0f, 0.1f);
+        model->fn_80097C08(0, slot, 0.0f, arg3, 1, arg7, 0.1f);
         model->mTracks[0].m0C = speed;
         model->mTracks[0].m14 = frames == 0 ? 1.0f : 1.0f / frames;
         model->mTracks[0].m08 = frame;
@@ -1315,7 +1315,7 @@ void Actor::fn_80012054(int slot, int arg2, int frames, float speed, float frame
         m58 = model->mTracks[0].m00;
         model->m34C = 1;
         model->mTracks[0].m20 = 1.0f;
-        model->fn_80097C08(0, motion, arg2, 1, 1, 0.0f, 0.1f);
+        model->fn_80097C08(0, motion, 0.0f, arg2, 1, 1, 0.1f);
         model->mTracks[0].m0C = speed;
         model->mTracks[0].m14 = frames == 0 ? 1.0f : 1.0f / frames;
         model->mTracks[0].m08 = frame;
@@ -1372,7 +1372,7 @@ void Actor::fn_80012294(int track, int motion, int frames) {
             model->mTracks[0].m20 = 1.0f;
             model->mTracks[0].m0C = 1.0f;
             model->mTracks[0].m14 = 1.0f / frames;
-            model->fn_80097C08(0, m58 != -1 ? m58 : 2, 1, 1, 1, 0.0f, 0.1f);
+            model->fn_80097C08(0, m58 != -1 ? m58 : 2, 0.0f, 1, 1, 1, 0.1f);
         }
         break;
     }
@@ -1383,7 +1383,7 @@ void Actor::fn_80012294(int track, int motion, int frames) {
             model->mTracks[0].m20 = 1.0f;
             model->mTracks[0].m0C = 1.0f;
             model->mTracks[0].m14 = 1.0f / frames;
-            model->fn_80097C08(0, m58 == -1 ? 0 : m58, 1, 1, 1, 0.0f, 0.1f);
+            model->fn_80097C08(0, m58 == -1 ? 0 : m58, 0.0f, 1, 1, 1, 0.1f);
         }
         break;
     }

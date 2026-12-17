@@ -15,6 +15,9 @@ class ChickenManager;
 struct Chicken_unk {
     Chicken_unk();  // 0x8040B560
     ~Chicken_unk(); // 0x8040B60C
+    // inferred: parts of vf0C written inline (names invented)
+    inline bool IsReady_unk();
+    inline void SetArea_unk(atn::Vector3, float);
     void fn_8040B668(); // inferred: update
     void fn_8040BC38(); // inferred: reset (placed at a random point)
     void fn_8040BE88(); // inferred: pecking on the ground
@@ -54,7 +57,7 @@ public:
     virtual void vf14();
     virtual void vf20();
 
-    inline Chicken_unk* FindNear_unk(const atn::Vector3& pos); // inferred: another chicken near pos
+    Chicken_unk* FindNear_unk(const atn::Vector3& pos); // inferred: another chicken near pos
     inline void PlaySe_unk(int index); // inferred: starts the sound sSe[index]
 
     bool mLoaded;            // 0xF4

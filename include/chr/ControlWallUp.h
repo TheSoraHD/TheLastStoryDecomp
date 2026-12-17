@@ -41,7 +41,7 @@ public:
         mChara->mRot = rot;
         m->m34C = 1;
         m->mTracks[0].m20 = 1.0f;
-        m->fn_80097C08(0, 0x16D, 0, 0, 1, 0.4f, 0.1f);
+        m->fn_80097C08(0, 0x16D, 0.4f, 0, 0, 1, 0.1f);
         m->mTracks[0].m0C = 1.0f;
     }
     virtual int vf0C();  // 0x801CB2D4

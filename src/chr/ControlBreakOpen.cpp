@@ -43,7 +43,7 @@ ControlBreakOpen::ControlBreakOpen(Chara_unk* chara, BreakTarget_unk* target)
     Motion_unk* motion = &mChara->mMotion;
     motion->m34C = 1;
     motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, 0x237, 0, 0, 1, 0.0f, 0.1f);
+    motion->fn_80097C08(0, 0x237, 0.0f, 0, 0, 1, 0.1f);
     motion->mTracks[0].m0C = 1.0f;
     SetFixedParam_unk(lbl_8087F430, CameraParam_unk(-20.0f, 3.0f, -15.0f, 0.0f, 10.0f, 5.0f, 0.7853982f, 1));
     lbl_8087F430->mCamera.fn_80389838(0x12);
@@ -55,7 +55,7 @@ int ControlBreakOpen::vf0C() {
     case 0: {
         float frame = motion->mTracks[0].m08;
         if (frame >= motion->fn_80097D7C(0)) {
-            motion->fn_80097C08(0, 0x238, 1, 0, 1, 0.0f, 0.1f);
+            motion->fn_80097C08(0, 0x238, 0.0f, 1, 0, 1, 0.1f);
             BreakMsg_unk msg;
             msg.mType = 2;
             mTarget->vf40(&msg);
@@ -67,7 +67,7 @@ int ControlBreakOpen::vf0C() {
         lbl_8087F490->m738 = 1;
         if (lbl_8087F0A8->mInput.fn_801231D0(0)) {
             if (--mWait <= 0) {
-                motion->fn_80097C08(0, 0x239, 0, 0, 1, 0.0f, 0.1f);
+                motion->fn_80097C08(0, 0x239, 0.0f, 0, 0, 1, 0.1f);
                 BreakMsg_unk msg;
                 msg.mType = 3;
                 mTarget->vf40(&msg);

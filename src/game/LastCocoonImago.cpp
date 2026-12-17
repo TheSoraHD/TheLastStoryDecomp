@@ -135,7 +135,7 @@ inline void LastCocoonImago::PlayMode_unk(int mode, int motion) {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, motion, 0, 1, 1, 0.0f, 0.025f);
+    mMotion.fn_80097C08(0, motion, 0.0f, 0, 1, 1, 0.025f);
 }
 // inferred: mode 10 (lunge, motion 0x14D) along `dir` (name invented)
 inline void LastCocoonImago::Lunge_unk(const atn::Vector3& dir) {
@@ -179,7 +179,7 @@ inline void LastCocoonImago::Roar_unk() {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x145, 0, 0, 1, 0.0f, 0.025f);
+            mMotion.fn_80097C08(0, 0x145, 0.0f, 0, 0, 1, 0.025f);
         }
     } else if (m14BC == 1) {
         float frame = mMotion.mTracks[0].m08;
@@ -388,7 +388,7 @@ void LastCocoonImago::vf3C(HitMsg_unk* msg, int) {
                 mMotion.m34C = 1;
                 mMotion.mTracks[0].m20 = 1.0f;
                 mMotion.mTracks[0].m0C = 1.0f;
-                mMotion.fn_80097C08(0, 0x2F, 0, 0, 1, 0.0f, 0.1f);
+                mMotion.fn_80097C08(0, 0x2F, 0.0f, 0, 0, 1, 0.1f);
                 m574 = lbl_807C7030;
             } else {
                 gm.mType = 4;
@@ -439,7 +439,7 @@ inline void LastCocoonImago::Knockback_unk(atn::Vector3 dir, int mode, int motio
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, motion, 0, 1, 1, 0.0f, 0.025f);
+    mMotion.fn_80097C08(0, motion, 0.0f, 0, 1, 1, 0.025f);
     atn::Vector3 n = dir;
     n.Normalize_unk();
     atn::Vector3 push = dir;
@@ -735,17 +735,17 @@ void LastCocoonImago::vf24() {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x3B, 1, 0, 1, 0.0f, 0.025f);
+        mMotion.fn_80097C08(0, 0x3B, 0.0f, 1, 0, 1, 0.025f);
     } else if (m14C8 != 0) {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x14, 1, 0, 1, 0.0f, 0.025f);
+        mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 0, 1, 0.025f);
     } else {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 2, 1, 0, 1, 0.0f, 0.025f);
+        mMotion.fn_80097C08(0, 2, 0.0f, 1, 0, 1, 0.025f);
     }
 }
 
@@ -912,7 +912,7 @@ void LastCocoonImago::vf80(const atn::Vector3& pos, const atn::Vector3& dir) {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 2, 0, 1, 1, 1.0f, 0.025f);
+    mMotion.fn_80097C08(0, 2, 1.0f, 0, 1, 1, 0.025f);
     mPos = pos;
     mMotion.mTracks[0].m08 = 0.0f;
     atn::Vector3 rot = dir;
@@ -1169,9 +1169,9 @@ void LastCocoonImago::fn_8045D3A4() {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x2F, 0, 0, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x2F, 0.0f, 0, 0, 1, 0.1f);
         m574 = lbl_807C7030;
-        mMotion.fn_80097C08(0, 0x30, 1, 0, 1, 0.0f, 0.025f);
+        mMotion.fn_80097C08(0, 0x30, 0.0f, 1, 0, 1, 0.025f);
         m14BC = 2;
         GimmickMsg_unk msg(3);
         m18F8->vf40(&msg);
@@ -1246,7 +1246,7 @@ void LastCocoonImago::fn_8045DF34() {
         float frame = mMotion.mTracks[0].m08;
         if (frame >= mMotion.fn_80097D7C(0)) {
             m14BC++;
-            mMotion.fn_80097C08(0, 0x30, 1, 0, 1, 1.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x30, 1.0f, 1, 0, 1, 0.1f);
             if (lbl_8087F430->fn_80370A78(0xD0) == 0) {
                 lbl_8087F430->fn_80370AE4(0xD0, 1);
             }
@@ -1292,13 +1292,13 @@ void LastCocoonImago::fn_8045E548() {
         if (frame >= mMotion.fn_80097D7C(0)) {
             m14EC = 210;
             m14BC = 1;
-            mMotion.fn_80097C08(0, 0x14B, 1, 1, 1, 0.0f, 0.025f);
+            mMotion.fn_80097C08(0, 0x14B, 0.0f, 1, 1, 1, 0.025f);
         }
     } else if (m14BC == 1) {
         if (--m14EC < 0) {
             ResetAttacks_unk();
             m14BC = 2;
-            mMotion.fn_80097C08(0, 0x14C, 0, 1, 1, 0.0f, 0.025f);
+            mMotion.fn_80097C08(0, 0x14C, 0.0f, 0, 1, 1, 0.025f);
         }
     } else if (m14BC == 2) {
         float frame = mMotion.mTracks[0].m08;
@@ -1320,7 +1320,7 @@ void LastCocoonImago::fn_8045E548() {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x14D, 0, 1, 1, 0.0f, 0.025f);
+            mMotion.fn_80097C08(0, 0x14D, 0.0f, 0, 1, 1, 0.025f);
             m14D4 = pos;
             return;
         }
@@ -1368,7 +1368,7 @@ __declspec(noinline) void LastCocoonImago::fn_8045EB60() {
     SetMode_unk(2);
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.fn_80097C08(0, fromHang ? 0x31 : 0x37, 0, 0, 1, 0.0f, 0.025f);
+    mMotion.fn_80097C08(0, fromHang ? 0x31 : 0x37, 0.0f, 0, 0, 1, 0.025f);
     mMotion.mTracks[0].m0C = 0.5f;
     if (fromHang) {
         mMotion.mTracks[0].m0C = 1.0f;
@@ -1386,7 +1386,7 @@ __declspec(noinline) void LastCocoonImago::fn_8045ECC4() {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x31, 0, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x31, 0.0f, 0, 0, 1, 0.1f);
     m574 = lbl_807C7030;
     GimmickMsg_unk msg;
     msg.mType = 5;

@@ -27,7 +27,7 @@ public:
         Motion_unk* motion = mChara->GetModel_unk();
         motion->m34C = 1;
         motion->mTracks[0].m20 = 1.0f;
-        motion->fn_80097C08(0, 0x147, 1, 0, 1, 0.0f, 0.1f);
+        motion->fn_80097C08(0, 0x147, 0.0f, 1, 0, 1, 0.1f);
         motion->mTracks[0].m0C = 1.0f;
     }
     virtual int vf0C();                     // 0x801B5894
@@ -55,7 +55,7 @@ public:
         Motion_unk* motion = mChara->GetModel_unk();
         motion->m34C = 1;
         motion->mTracks[0].m20 = 1.0f;
-        motion->fn_80097C08(0, 0x148, 0, 0, 1, 0.0f, 0.1f);
+        motion->fn_80097C08(0, 0x148, 0.0f, 0, 0, 1, 0.1f);
         motion->mTracks[0].m0C = 1.0f;
     }
     virtual int vf0C(); // 0x801B6E70

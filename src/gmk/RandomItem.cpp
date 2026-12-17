@@ -485,7 +485,7 @@ void RandomItem::fn_804348C4() {
         for (int n = m160 - 1; n > 0; n--) {
             pitch *= 1.122462f;
         }
-        sound.fn_800CB688(0, pitch < 2.0f ? pitch : 2.0f);
+        sound.fn_800CB688(pitch < 2.0f ? pitch : 2.0f, 0);
     }
     m118 = camera.m7FC;
 }

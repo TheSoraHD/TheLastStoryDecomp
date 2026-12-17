@@ -532,10 +532,10 @@ void GimmickStateCommand::vf10() {
                     sound.fn_800CB518(30);
                 }
                 if ((table->mFlags & 8) == 8) {
-                    sound.fn_800CB688(0xF0, 2.0f);
+                    sound.fn_800CB688(2.0f, 0xF0);
                 }
                 if ((table->mFlags & 0x10) == 0x10) {
-                    sound.fn_800CB688(0xF0, 0.5f);
+                    sound.fn_800CB688(0.5f, 0xF0);
                 }
                 lbl_8087EFE8->m34D0 = 0;
             }

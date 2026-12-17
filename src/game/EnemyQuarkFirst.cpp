@@ -324,7 +324,7 @@ inline void EnemyQuarkFirst::PlayMotion_unk(int motion, int loop) {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, motion, loop, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, motion, 0.0f, loop, 0, 1, 0.1f);
 }
 
 // NONMATCHING: 95.34% - draft: the stack slots of the rotation temporaries and the inlined turn
@@ -461,7 +461,7 @@ void EnemyQuarkFirst::vf100(int state) {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x36, 0, 1, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x36, 0.0f, 0, 1, 1, 0.1f);
         mMotion.mTracks[0].m0C = 1.0f;
         if (lbl_8087F498 != 0) {
             lbl_8087F498->fn_803EA77C(this, 2, 0, 1.0f, 10.0f);
@@ -729,7 +729,7 @@ void EnemyQuarkFirst::vf108() {
                     mMotion.m34C = 1;
                     mMotion.mTracks[0].m20 = 1.0f;
                     mMotion.mTracks[0].m0C = 2.0f;
-                    mMotion.fn_80097C08(0, 0x14B, 0, 0, 1, 0.0f, 0.1f);
+                    mMotion.fn_80097C08(0, 0x14B, 0.0f, 0, 0, 1, 0.1f);
                 } else if (mMotion.mTracks[0].m08 >= 22.0f) {
                     mPos = m14EC;
                 } else if (mMotion.mTracks[0].m08 >= 20.0f) {
@@ -764,7 +764,7 @@ void EnemyQuarkFirst::vf108() {
                 if (frame >= mMotion.fn_80097D7C(0)) {
                     mMotion.m34C = 1;
                     mMotion.mTracks[0].m20 = 1.0f;
-                    mMotion.fn_80097C08(0, 0x14D, 0, 1, 1, 0.0f, 0.1f);
+                    mMotion.fn_80097C08(0, 0x14D, 0.0f, 0, 1, 1, 0.1f);
                     mMotion.mTracks[0].m0C = 0.5f;
                     mPos.x = 0.0f;
                     mPos.y = 0.0f;

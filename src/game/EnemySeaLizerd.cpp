@@ -141,7 +141,7 @@ void EnemySeaLizerd::fn_80354DA4() {
     } else {
         m58C = 7;
         m14D0 = 0;
-        mMotion.fn_80097C08(0, 0x142, 0, 1, 1, 0.0f, 0.2f);
+        mMotion.fn_80097C08(0, 0x142, 0.0f, 0, 1, 1, 0.2f);
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         mMotion.mTracks[0].m0C = 1.0f;
@@ -218,7 +218,7 @@ void EnemySeaLizerd::fn_80355390() {
     atn::Vector3 dir;
     m58C = 6;
     m14D0 = 0;
-    mMotion.fn_80097C08(0, 0x13F, 0, 1, 1, 0.0f, 0.2f);
+    mMotion.fn_80097C08(0, 0x13F, 0.0f, 0, 1, 1, 0.2f);
     mMotion.m34C = 1;
     mMotion.mTracks[0].m0C = 1.0f;
     mMotion.mTracks[0].m20 = 1.0f;

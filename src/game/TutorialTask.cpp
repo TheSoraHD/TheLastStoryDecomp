@@ -329,7 +329,7 @@ void TutorialTask::vf10() {
             trans = MulMtx_unk(rot, trans);
             Scale_unk(trans, *mChara->GetScale_unk());
             fn_80316E38(mChara->GetModel_unk(), &trans);
-            mChara->GetModel_unk()->fn_80097C08(0, mPage + 0xEA, 1, 0, 1, 0.0f, 0.1f);
+            mChara->GetModel_unk()->fn_80097C08(0, mPage + 0xEA, 0.0f, 1, 0, 1, 0.1f);
             mChara->GetModel_unk()->SetMotionFrame(0, page->mFrame);
             mChara->GetModel_unk()->fn_80097E80(1);
             mChara->GetModel_unk()->CalcMatrixStack(0);

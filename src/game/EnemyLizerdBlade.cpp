@@ -126,7 +126,7 @@ void EnemyLizerdBlade::fn_80333C40() {
     } else {
         m58C = 7;
         m14B8 = 0;
-        mMotion.fn_80097C08(0, 0x142, 0, 0, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x142, 0.0f, 0, 0, 1, 0.1f);
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         mMotion.mTracks[0].m0C = 1.0f;
@@ -161,7 +161,7 @@ void EnemyLizerdBlade::fn_80333D68() {
         mRot.y = atn::WrapAngle_unk(mRot.y + turn);
         float frame = mMotion.mTracks[0].m08;
         if (frame >= mMotion.fn_80097D7C(0)) {
-            mMotion.fn_80097C08(0, 0x143, 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x143, 0.0f, 1, 0, 1, 0.1f);
             mMotion.mTracks[0].m0C = 1.5f;
             m14D4 = 0.0f;
             m14B8++;
@@ -184,7 +184,7 @@ void EnemyLizerdBlade::fn_80333D68() {
         }
         if (m14D4 > 60.0f || mC58.m2B0 > 2) {
             mC58.m2B0 = 0;
-            mMotion.fn_80097C08(0, 0x144, 0, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x144, 0.0f, 0, 0, 1, 0.1f);
             mMotion.mTracks[0].m0C = 1.0f;
             m14B8++;
         }
@@ -214,7 +214,7 @@ void EnemyLizerdBlade::fn_803342EC() {
     } else {
         m58C = 6;
         m14B8 = 0;
-        mMotion.fn_80097C08(0, 0x13F, 0, 0, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x13F, 0.0f, 0, 0, 1, 0.1f);
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         mMotion.mTracks[0].m0C = 1.0f;

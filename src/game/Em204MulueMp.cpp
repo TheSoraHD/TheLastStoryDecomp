@@ -127,7 +127,7 @@ inline void Em204MulueMp::PlayMotion_unk(int motion, int loop, float speed) {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = speed;
-    mMotion.fn_80097C08(0, motion, loop, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, motion, 0.0f, loop, 0, 1, 0.1f);
 }
 inline void Em204MulueMp::SetPartsFlag_unk() {
     m1698.mFlags |= 1;

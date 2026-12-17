@@ -4181,7 +4181,7 @@ void BattleTask::fn_80101CDC(BattleCalcParam_unk* param) {
                 }
             }
             atn::SoundRef ref = fn_800C344C(lbl_80735DD0[sound], &param->m1C, 0, -1, 1.0f);
-            ref.fn_800CB688(0, pitch);
+            ref.fn_800CB688(pitch, 0);
             if ((param->m94 & 0x80u) == 0x80) {
                 fn_800C344C(lbl_80735DD0[7], &param->m1C, 0, -1, 1.0f);
             }
@@ -5154,7 +5154,7 @@ void BattleTask::fn_801061BC(CharaTask* chara, atn::Model* model, int level) {
         for (int i = 0; i < level; i++) {
             pitch *= 1.122462f;
         }
-        sound.fn_800CB688(0, pitch);
+        sound.fn_800CB688(pitch, 0);
         sound.fn_800CB518(10);
     }
     if (lbl_8087F8A8 != 0 && level >= 1) {

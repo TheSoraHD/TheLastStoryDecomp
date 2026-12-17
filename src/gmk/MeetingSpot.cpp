@@ -232,7 +232,7 @@ void MeetingSpot::PlayMotion_unk(int i, int motion, int loop, float blend) {
     mChara[i]->mMotion.m34C = 1;
     mChara[i]->mMotion.mTracks[0].m20 = 1.0f;
     mChara[i]->mMotion.mTracks[0].m0C = 1.0f;
-    mChara[i]->mMotion.fn_80097C08(0, motion, loop, 0, 1, blend, 0.1f);
+    mChara[i]->mMotion.fn_80097C08(0, motion, blend, loop, 0, 1, 0.1f);
 }
 
 // inferred: the character is one of the four ids of the description (0 in the first one accepts

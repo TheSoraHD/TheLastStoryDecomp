@@ -451,7 +451,7 @@ void Em401_01_WhiteLeoPard::fn_803202E0() {
                     mMotion.m34C = 1;
                     mMotion.mTracks[0].m20 = 1.0f;
                     mMotion.mTracks[0].m0C = 1.0f;
-                    mMotion.fn_80097C08(0, 0x13F, 1, 0, 1, 0.0f, 0.1f);
+                    mMotion.fn_80097C08(0, 0x13F, 0.0f, 1, 0, 1, 0.1f);
                     m1570 = 30;
                     m1574 = target;
                     m1560 = 0;
@@ -664,13 +664,13 @@ void Em401_01_WhiteLeoPard::vf24() {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         if (blend < 0.5f) {
-            mMotion.fn_80097C08(0, m484[0], 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, m484[0], 0.0f, 1, 0, 1, 0.1f);
             mMotion.mTracks[0].m0C = 1.0f;
         } else if (blend < 1.5f) {
-            mMotion.fn_80097C08(0, m484[1], 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, m484[1], 0.0f, 1, 0, 1, 0.1f);
             mMotion.mTracks[0].m0C = walkSpeed;
         } else {
-            mMotion.fn_80097C08(0, m484[3], 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, m484[3], 0.0f, 1, 0, 1, 0.1f);
             mMotion.mTracks[0].m0C = dashSpeed;
         }
         return;
@@ -678,17 +678,17 @@ void Em401_01_WhiteLeoPard::vf24() {
     mMotion.m34C = 3;
     float idle = 1.0f - blend;
     idle = Clamp01_unk(idle);
-    mMotion.fn_80097C08(0, m484[0], 1, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, m484[0], 0.0f, 1, 0, 1, 0.1f);
     mMotion.mTracks[0].m20 = idle;
     mMotion.mTracks[0].m0C = 1.0f;
     float walk = 1.0f - atn::Abs_unk(1.0f - blend);
     walk = Clamp01_unk(walk);
-    mMotion.fn_80097C08(1, m484[1], 1, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(1, m484[1], 0.0f, 1, 0, 1, 0.1f);
     mMotion.mTracks[1].m0C = walkSpeed;
     mMotion.mTracks[1].m20 = walk;
     float dash = blend - 1.0f;
     dash = Clamp01_unk(dash);
-    mMotion.fn_80097C08(2, m484[3], 1, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(2, m484[3], 0.0f, 1, 0, 1, 0.1f);
     mMotion.mTracks[2].m0C = dashSpeed;
     mMotion.mTracks[2].m20 = dash;
 }
@@ -857,7 +857,7 @@ void Em401_01_WhiteLeoPard::fn_803227A0() {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 2.0f;
-    mMotion.fn_80097C08(0, 0x21, 1, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x21, 0.0f, 1, 0, 1, 0.1f);
     if (m1574 != 0) {
         atn::Vector3 d = m1574->mPos - mPos;
         m157C = d;

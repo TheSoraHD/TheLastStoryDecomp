@@ -1013,7 +1013,7 @@ void EnemyTasha::vf108() {
                 mMotion.m34C = 1;
                 mMotion.mTracks[0].m20 = 1.0f;
                 mMotion.mTracks[0].m0C = 1.0f;
-                mMotion.fn_80097C08(0, 0x156, 0, 0, 1, 0.0f, 0.1f);
+                mMotion.fn_80097C08(0, 0x156, 0.0f, 0, 0, 1, 0.1f);
             } else if (m14BC == 0 && mMotion.mTracks[0].m08 >= 9.0f && mMotion.mTracks[0].m08 <= 10.0f) {
                 m598 += lbl_8087F048->fn_800F8C6C(0, 0, this, m156C, m590, 0.0f, 5, -1);
             }
@@ -1025,7 +1025,7 @@ void EnemyTasha::vf108() {
                 mMotion.m34C = 1;
                 mMotion.mTracks[0].m20 = 1.0f;
                 mMotion.mTracks[0].m0C = 1.0f;
-                mMotion.fn_80097C08(0, 0x15A, 0, 0, 1, 0.0f, 0.1f);
+                mMotion.fn_80097C08(0, 0x15A, 0.0f, 0, 0, 1, 0.1f);
             } else if (m14BC == 1 && mMotion.mTracks[0].m08 >= 9.0f && mMotion.mTracks[0].m08 <= 10.0f) {
                 m598 += lbl_8087F048->fn_800F8C6C(0, 0, this, m156C, m590, 0.0f, 5, -1);
             }
@@ -1059,7 +1059,7 @@ void EnemyTasha::vf108() {
                     mMotion.m34C = 1;
                     mMotion.mTracks[0].m20 = 1.0f;
                     mMotion.mTracks[0].m0C = 1.0f;
-                    mMotion.fn_80097C08(0, 0x145, 0, 0, 1, 0.0f, 0.1f);
+                    mMotion.fn_80097C08(0, 0x145, 0.0f, 0, 0, 1, 0.1f);
                 }
             } else {
                 atn::Vector3 ofs(0.0f, 0.0f, 40.0f / mMotion.fn_80097D7C(0));
@@ -1088,7 +1088,7 @@ void EnemyTasha::vf108() {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x174, 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x174, 0.0f, 1, 0, 1, 0.1f);
         }
         if (m14C0 > m1540) {
             mFlag31 = 1;
@@ -1131,7 +1131,7 @@ void EnemyTasha::vf108() {
                 mMotion.m34C = 1;
                 mMotion.mTracks[0].m20 = 1.0f;
                 mMotion.mTracks[0].m0C = 2.0f;
-                mMotion.fn_80097C08(0, 0x1EA, 0, 0, 1, 0.0f, 0.1f);
+                mMotion.fn_80097C08(0, 0x1EA, 0.0f, 0, 0, 1, 0.1f);
                 m14BC++;
             } else {
                 atn::Vector3 ofs(0.0f, 0.0f, -30.0f / mMotion.fn_80097D7C(0));
@@ -1153,7 +1153,7 @@ void EnemyTasha::vf108() {
                 mMotion.m34C = 1;
                 mMotion.mTracks[0].m20 = 1.0f;
                 mMotion.mTracks[0].m0C = 2.0f;
-                mMotion.fn_80097C08(0, 0x14B, 0, 0, 1, 0.0f, 0.1f);
+                mMotion.fn_80097C08(0, 0x14B, 0.0f, 0, 0, 1, 0.1f);
             } else {
                 float frame = mMotion.mTracks[0].m08;
                 if (frame >= 22.0f) {
@@ -1231,7 +1231,7 @@ void EnemyTasha::fn_8035ACB8(int motion, int arg, float speed) {
     mMotion.mTracks[0].m0C = speed;
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.fn_80097C08(0, motion, arg, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, motion, 0.0f, arg, 0, 1, 0.1f);
 }
 
 void EnemyTasha::fn_8035ACF0(int state) {

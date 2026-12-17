@@ -323,7 +323,7 @@ inline void Em303KrakenFoot::PlayMotion_unk(int motion, int loop) {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, motion, loop, 1, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, motion, 0.0f, loop, 1, 1, 0.1f);
 }
 
 // inferred: releases the caught character and puts it back on the ground (name invented)
@@ -369,7 +369,7 @@ void Em303KrakenFoot::vf40(HitMsg_unk* msg) {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x33, 0, 1, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x33, 0.0f, 0, 1, 1, 0.1f);
         if (m14D0 != 0) {
             if (m14D0->CanAct_unk()) {
                 m14D0->fn_8015AC48(-1);
@@ -564,7 +564,7 @@ void Em303KrakenFoot::fn_802E3D60() {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x2D, 0, 1, 1, 1.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x2D, 1.0f, 0, 1, 1, 0.1f);
 }
 
 void Em303KrakenFoot::fn_802E3E38(int arg) {
@@ -577,7 +577,7 @@ void Em303KrakenFoot::fn_802E3E38(int arg) {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x13F, 0, 1, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x13F, 0.0f, 0, 1, 1, 0.1f);
         m14CC = arg;
         m14D0 = 0;
     }
@@ -689,7 +689,7 @@ void Em303KrakenFoot::fn_802E3EE8() {
             SetState_unk(11);
             PlayMotion_unk(0x141, 1);
             if (m14D0 != 0) {
-                m14D0->mMotion.fn_80097C08(0, 0x1D8, 1, 0, 1, 0.0f, 0.1f);
+                m14D0->mMotion.fn_80097C08(0, 0x1D8, 0.0f, 1, 0, 1, 0.1f);
             }
         }
     }
@@ -853,7 +853,7 @@ void Em303KrakenFoot::fn_802E55B0(int kind) {
     mMotion.mTracks[0].m0C = 1.0f;
     switch (kind) {
     case 1: {
-        mMotion.fn_80097C08(0, 0x2F, 0, 0, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x2F, 0.0f, 0, 0, 1, 0.1f);
         fn_80232B7C(0, 0);
         Color4f_unk color;
         atn::Vector3 rot;
@@ -873,11 +873,11 @@ void Em303KrakenFoot::fn_802E55B0(int kind) {
         break;
     }
     case 2:
-        mMotion.fn_80097C08(0, 0x30, 0, 0, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x30, 0.0f, 0, 0, 1, 0.1f);
         break;
     case 3:
         mMotion.mTracks[0].m0C = 0.5f;
-        mMotion.fn_80097C08(0, 0x2E, 0, 0, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x2E, 0.0f, 0, 0, 1, 0.1f);
         break;
     }
     Release_unk();
@@ -906,7 +906,7 @@ void Em303KrakenFoot::vf24() {
     }
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.fn_80097C08(0, 0x14, 1, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 0, 1, 0.1f);
     mMotion.mTracks[0].m0C = 1.0f;
 }
 

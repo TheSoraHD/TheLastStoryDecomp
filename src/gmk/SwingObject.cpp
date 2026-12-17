@@ -253,9 +253,14 @@ inline MtxPtr AxisMtx_unk(atn::Matrix3x4& r, int axis, float angle) {
     }
 }
 // inferred: level of detail of a model, keeping the previous one (name invented)
-inline void SetLod_unk(atn::Model* model, int lod) {
-    model->m20C_15_8 = model->m50;
-    model->m50 = lod;
+static inline void SetLod_unk(atn::ModelBase& model, int lod) {
+    model.m20C_15_8 = model.m50;
+    model.m50 = lod;
+}
+// inferred: previous level of detail of a model (name invented)
+static inline int PrevLod_unk(const atn::ModelBase& model) {
+    int lod = model.m20C_23_16 - 1;
+    return lod < 0 ? 0 : lod;
 }
 static inline float CameraDistSq_unk(const atn::Vector3& pos) {
     atn::Vector3 d = atn::RenderManager::instance_->mCamera.mPos - pos;
@@ -315,12 +320,10 @@ int SwingObject::vf0C() {
     return 0;
 }
 
-// NONMATCHING: 98.36% - the model address kept in r4 across the LOD branch
 void SwingObject::vf10() {
     if (mId != 10042) {
         if (CameraDistSq_unk(m6C) > 90000.0f) {
-            int lod = mModel.GetModel_unk()->m20C_23_16 - 1;
-            SetLod_unk(mModel.GetModel_unk(), lod < 0 ? 0 : lod);
+            SetLod_unk(mModel, PrevLod_unk(mModel));
             if (!mHidden) {
                 fn_803ECBD4(mModel.GetModel_unk(), 1);
                 mHidden = true;

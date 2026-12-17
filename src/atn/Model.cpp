@@ -2585,7 +2585,7 @@ int Model::vf20() {
     return busy;
 }
 
-void Model::fn_80097C08(int track, int motion, int loop, int force, int arg5, float blend, float speed) {
+void Model::fn_80097C08(int track, int motion, float blend, int loop, int force, int arg5, float speed) {
     if (force != 0 || motion != mTracks[track].m00) {
         Track_unk& t = mTracks[track];
         t.m24 = t.m04;

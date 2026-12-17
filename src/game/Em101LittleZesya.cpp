@@ -399,7 +399,7 @@ void Em101LittleZesya::fn_8025D90C() {
             fn_8016E970(3);
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.fn_80097C08(0, 0x13F, 0, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x13F, 0.0f, 0, 0, 1, 0.1f);
             mMotion.mTracks[0].m0C = 1.0f;
             if (m14C0 != 0) {
                 mPos = m14C0->mPos;
@@ -424,7 +424,7 @@ void Em101LittleZesya::fn_8025D90C() {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x1C4, 1, 0, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x1C4, 0.0f, 1, 0, 1, 0.1f);
         fn_80232B7C(this, 101);
         PlayEffectA_unk(&m156C, &mMotion);
         m1548 = 1;
@@ -485,7 +485,7 @@ void Em101LittleZesya::fn_8025E008() {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x1C4, 1, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x1C4, 0.0f, 1, 0, 1, 0.1f);
     fn_80232B7C(this, 101);
     PlayEffect_unk(&m156C, &mMotion);
     m1548 = 2;
@@ -505,7 +505,7 @@ void Em101LittleZesya::fn_8025E100() {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x142, 0, 0, 1, 1.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x142, 1.0f, 0, 0, 1, 0.1f);
         // inferred: m154C-m1554 hold the warp position (floats in the header)
         atn::Vector3* dest = (atn::Vector3*)&m154C;
         CharaTask* target = m14B8;
@@ -535,7 +535,7 @@ void Em101LittleZesya::fn_8025E100() {
         fn_8016E970(3);
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.fn_80097C08(0, 0x13F, 0, 0, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x13F, 0.0f, 0, 0, 1, 0.1f);
         mMotion.mTracks[0].m0C = 1.0f;
         if (m14C0 != 0) {
             mPos = m14C0->mPos;
@@ -550,7 +550,7 @@ void Em101LittleZesya::fn_8025E100() {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x1C4, 1, 0, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x1C4, 0.0f, 1, 0, 1, 0.1f);
         if (m14BC != 0) {
             mPos = m14BC->mPos;
             mRot.y = m14BC->m14;
@@ -594,7 +594,7 @@ void Em101LittleZesya::fn_8025E834() {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x1C4, 1, 0, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x1C4, 0.0f, 1, 0, 1, 0.1f);
         fn_80232B7C(this, 500);
         PlayEffect_unk(&m1578, &mMotion);
     }

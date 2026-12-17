@@ -253,8 +253,8 @@ int SparkCube::vf40(GimmickMsg_unk* msg) {
     }
     lbl_8087F3C0->fn_80239DAC(this, 0, 0);
     m9C = 0;
-    mModel.fn_80097C08(0, -1, 1, 0, 1, 0.0f, 0.1f);
-    mSpark.fn_80097C08(0, -1, 1, 0, 1, 0.0f, 0.1f);
+    mModel.fn_80097C08(0, -1, 0.0f, 1, 0, 1, 0.1f);
+    mSpark.fn_80097C08(0, -1, 0.0f, 1, 0, 1, 0.1f);
     switch (m54) {
     case 1:
         if (mEfp[m54].mResource != 0) {
@@ -282,7 +282,7 @@ int SparkCube::vf40(GimmickMsg_unk* msg) {
         }
         atn::Model* model = vf38();
         if (model != 0 && model->fn_80097D40(1) != 0) {
-            model->fn_80097C08(0, 1, 0, 1, 1, 1.0f, 0.1f);
+            model->fn_80097C08(0, 1, 1.0f, 0, 1, 1, 0.1f);
             m9C = 1;
             for (unsigned int i = 0; i < (unsigned int)mFades.mSize; i++) {
                 mFades[i].mReverse = 0;
@@ -314,7 +314,7 @@ int SparkCube::vf40(GimmickMsg_unk* msg) {
         }
         atn::Model* model = vf38();
         if (model != 0 && model->fn_80097D40(0) != 0) {
-            model->fn_80097C08(0, 0, 0, 1, 1, 1.0f, 0.1f);
+            model->fn_80097C08(0, 0, 1.0f, 0, 1, 1, 0.1f);
             model->mTracks[0].m08 = 1.0f;
             for (unsigned int i = 0; i < (unsigned int)mFades.mSize; i++) {
                 mFades[i].mReverse = 1;

@@ -301,7 +301,7 @@ void Em308InvertCrab::vf10() {
                 mMotion.m34C = 1;
                 mMotion.mTracks[0].m20 = 1.0f;
                 mMotion.mTracks[0].m0C = 1.0f;
-                mMotion.fn_80097C08(0, 0x14A, 1, 0, 1, 0.0f, 0.1f);
+                mMotion.fn_80097C08(0, 0x14A, 0.0f, 1, 0, 1, 0.1f);
             }
             break;
         case 15:
@@ -317,7 +317,7 @@ void Em308InvertCrab::vf10() {
                 mMotion.m34C = 1;
                 mMotion.mTracks[0].m20 = 1.0f;
                 mMotion.mTracks[0].m0C = 1.0f;
-                mMotion.fn_80097C08(0, 0x14C, 1, 0, 1, 0.0f, 0.1f);
+                mMotion.fn_80097C08(0, 0x14C, 0.0f, 1, 0, 1, 0.1f);
                 m1594 = 1;
                 m1598 = 0;
             }
@@ -374,7 +374,7 @@ void Em308InvertCrab::vf10() {
                 mMotion.m34C = 1;
                 mMotion.mTracks[0].m20 = 1.0f;
                 mMotion.mTracks[0].m0C = 0.5f;
-                mMotion.fn_80097C08(0, 0x2E, 0, 0, 1, 0.0f, 0.1f);
+                mMotion.fn_80097C08(0, 0x2E, 0.0f, 0, 0, 1, 0.1f);
                 fn_800C31F4("SE_UICOM_011", 0, -1, 1.0f);
             }
         }
@@ -518,7 +518,7 @@ void Em308InvertCrab::vf40(HitMsg_unk* msg) {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 0.5f;
-            mMotion.fn_80097C08(0, 0x14, 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 0, 1, 0.1f);
         } else if (m15D0 != 0) {
             mStatus.fn_8013322C(0x20);
             mStatus.m04 = 1.0f;
@@ -531,7 +531,7 @@ void Em308InvertCrab::vf40(HitMsg_unk* msg) {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x14C, 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x14C, 0.0f, 1, 0, 1, 0.1f);
             m1594 = 1;
             m1598 = 0;
         } else {
@@ -565,7 +565,7 @@ void Em308InvertCrab::vf80(const atn::Vector3& pos, const atn::Vector3& offset) 
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x68, 0, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x68, 0.0f, 0, 0, 1, 0.1f);
     CrabJump_unk(this, pos, offset);
     m159C = 0;
     mColli.mFlags &= ~1;
@@ -647,7 +647,7 @@ void Em308InvertCrab::fn_802F389C() {
                     mMotion.m34C = 1;
                     mMotion.mTracks[0].m20 = 1.0f;
                     mMotion.mTracks[0].m0C = 1.0f;
-                    mMotion.fn_80097C08(0, 0x14, 1, 0, 1, 0.0f, 0.1f);
+                    mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 0, 1, 0.1f);
                     m159C = m1528 != 0 ? m1528->m68 : 60;
                     m1584 = m1580;
                 }
@@ -660,7 +660,7 @@ void Em308InvertCrab::fn_802F389C() {
                     mMotion.m34C = 1;
                     mMotion.mTracks[0].m20 = 1.0f;
                     mMotion.mTracks[0].m0C = 1.0f;
-                    mMotion.fn_80097C08(0, 0x14, 1, 0, 1, 0.0f, 0.1f);
+                    mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 0, 1, 0.1f);
                     m1584 = m1580;
                 }
             }
@@ -708,7 +708,7 @@ void Em308InvertCrab::fn_802F3BE8() {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x143, 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x143, 0.0f, 1, 0, 1, 0.1f);
         }
         break;
     }
@@ -723,7 +723,7 @@ void Em308InvertCrab::fn_802F3BE8() {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x144, 0, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x144, 0.0f, 0, 0, 1, 0.1f);
         }
         break;
     case 2:
@@ -779,7 +779,7 @@ void Em308InvertCrab::fn_802F42CC() {
                 mMotion.m34C = 1;
                 mMotion.mTracks[0].m20 = 1.0f;
                 mMotion.mTracks[0].m0C = 1.0f;
-                mMotion.fn_80097C08(0, 0x14, 1, 0, 1, 0.0f, 0.1f);
+                mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 0, 1, 0.1f);
                 m1584 = m1580;
             }
             break;
@@ -791,7 +791,7 @@ void Em308InvertCrab::fn_802F42CC() {
                 mMotion.m34C = 1;
                 mMotion.mTracks[0].m20 = 1.0f;
                 mMotion.mTracks[0].m0C = 1.0f;
-                mMotion.fn_80097C08(0, 0x14, 1, 0, 1, 0.0f, 0.1f);
+                mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 0, 1, 0.1f);
                 m159C = m1528 != 0 ? m1528->m68 : 60;
                 m1584 = m1580;
             }
@@ -839,7 +839,7 @@ void Em308InvertCrab::fn_802F469C() {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x14, 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 0, 1, 0.1f);
             m159C = m1528 != 0 ? m1528->m68 : 60;
             m1584 = m1580;
         }
@@ -888,7 +888,7 @@ void Em308InvertCrab::fn_802F4A98() {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x14, 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 0, 1, 0.1f);
             m1584 = m1580;
         }
         return;
@@ -977,7 +977,7 @@ void Em308InvertCrab::fn_802F566C() {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x14B, 0, 0, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x14B, 0.0f, 0, 0, 1, 0.1f);
         fn_800C344C("SE_EM308_005", &mPos, 0, -1, 1.0f);
     } else {
         mPos += vel;
@@ -1036,7 +1036,7 @@ void Em308InvertCrab::vfEC() {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         mMotion.mTracks[0].m0C = 0.5f;
-        mMotion.fn_80097C08(0, 0x14, 1, 0, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 0, 1, 0.1f);
     } else {
         m1434 = 30;
     }
@@ -1070,7 +1070,7 @@ void Em308InvertCrab::fn_802F5BCC(CharaTask* target) {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x145, 0, 0, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x145, 0.0f, 0, 0, 1, 0.1f);
     }
 }
 
@@ -1098,7 +1098,7 @@ void Em308InvertCrab::fn_802F5F20(CharaTask* target) {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x142, 0, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x142, 0.0f, 0, 0, 1, 0.1f);
         }
     }
 }
@@ -1134,7 +1134,7 @@ int Em308InvertCrab::fn_802F62A0(CharaTask* target, int next) {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 2.0f;
-    mMotion.fn_80097C08(0, 0x14D, 0, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x14D, 0.0f, 0, 0, 1, 0.1f);
     return 1;
 }
 
@@ -1154,7 +1154,7 @@ void Em308InvertCrab::fn_802F66CC() {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x2E, 0, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x2E, 0.0f, 0, 0, 1, 0.1f);
     CharaTask* player = lbl_8087F8A0->mHead;
     atn::Model* model = (atn::Model*)&player->m648->mModel;
     MtxPtr node = model->GetNodeMtx_unk("hit_top");
@@ -1188,7 +1188,7 @@ void Em308InvertCrab::fn_802F693C(CharaTask* target) {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x14, 1, 0, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 0, 1, 0.1f);
         float best = 0.0f;
         m1584 = m1580;
         m1560 = 0;

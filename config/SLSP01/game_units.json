@@ -2143,7 +2143,7 @@
   "classes": [
    "gmk::PigeonManager"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "gmk/Brazier.cpp",
@@ -2157,7 +2157,7 @@
   "classes": [
    "gmk::ChickenManager"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "gmk/TreasureBox.cpp",

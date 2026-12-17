@@ -481,7 +481,7 @@ void Em205Ogre::vf108() {
                         Aim_unk();
                     }
                     if (m14D4 != 0) {
-                        mMotion.fn_80097C08(0, 0x15D, 0, 1, 1, 0.0f, 0.1f);
+                        mMotion.fn_80097C08(0, 0x15D, 0.0f, 0, 1, 1, 0.1f);
                         m14BC++;
                     } else {
                         m14BC = -1;

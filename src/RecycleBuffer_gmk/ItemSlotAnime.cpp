@@ -873,43 +873,44 @@ extern "C" unsigned char lbl_807C6B90[]; // inferred: default parameters of fn_8
 
 namespace gmk {
 
-// NONMATCHING: 97.4% - this and the leader in r30/r31 swapped, the early exit when m20 is null, cmplwi of mItemKind
+// inferred: leader of the party and kind of an item (names invented)
+static inline PlayerTask* Leader_unk() { return lbl_8087F8A0->mHead; }
+static inline int KindOf_unk(const ItemParamEntry_unk* item) { return item->mItemKind; }
 // inferred: gives the item to the party: money, a skill used on the leader, or an item of the inventory;
 // then the messages
 void ItemSlotAnime::fn_80450778() {
     Inventory* inventory = Inventory::instance_;
-    if (inventory != 0) {
-        if (m20 != 0) {
-            if (m20->mId == 10004 || m20->mId == 10009) {
-                inventory->AddMoney(m24);
-                if (lbl_8087F048 != 0) {
-                    lbl_8087F048->fn_801092C8(3, 0, m24, 0);
-                }
-            } else if (m20 != 0 && (m20->mItemKind == 3 || (m20->mAC & 0x100) == 0x100)) {
-                PlayerTask* leader = lbl_8087F8A0->mHead;
-                HitInfo_unk* skill = m20->mC4 > 0 ? fn_80219E6C(m20->mC4) : 0;
-                if (leader != 0 && skill != 0 && (lbl_8087F610 == 0 || leader->CanAct_unk())) {
-                    DamageResult_unk result;
-                    fn_8003EA3C(&result, skill, leader, leader, 0, lbl_807C6B90, 0, 0);
-                    BattleTask* effect = lbl_8087F048;
-                    if (effect != 0) {
-                        effect->fn_80108C10(&result, leader->vfAC(), 0, 0, 0, 1);
-                    }
-                }
-            } else {
-                inventory->AddItem(m20->mId, m24, mFlag30, 0, 0, 1, 1);
-                if (lbl_8087F048 != 0) {
-                    if (fn_80206B9C(m20->mId) && !mFlag30) {
-                        lbl_8087F048->fn_801092C8(2, 0, m20->mId, m24);
-                    } else if (m20->mBC != 6) {
-                        lbl_8087F048->fn_801092C8(1, 0, m20->mId, m24);
-                    }
-                }
+    if (inventory == 0 || m20 == 0) {
+        return;
+    }
+    if (m20->mId == 10004 || m20->mId == 10009) {
+        inventory->AddMoney(m24);
+        if (lbl_8087F048 != 0) {
+            lbl_8087F048->fn_801092C8(3, 0, m24, 0);
+        }
+    } else if ((m20 != 0 && (int)m20->mItemKind == 3) || (m20->mAC & 0x100) == 0x100) {
+        PlayerTask* leader = Leader_unk();
+        HitInfo_unk* skill = m20->mC4 > 0 ? fn_80219E6C(m20->mC4) : 0;
+        if (leader != 0 && skill != 0 && (lbl_8087F610 == 0 || leader->CanAct_unk())) {
+            DamageResult_unk result;
+            fn_8003EA3C(&result, skill, leader, leader, 0, lbl_807C6B90, 0, 0);
+            BattleTask* effect = lbl_8087F048;
+            if (effect != 0) {
+                effect->fn_80108C10(&result, leader->vfAC(), 0, 0, 0, 1);
             }
         }
-        if (m20 != 0 && m20->mB4 != 0 && lbl_8087F490 != 0) {
-            lbl_8087F490->fn_803E5E64(m20->mId, m24, 1);
+    } else {
+        inventory->AddItem(m20->mId, m24, mFlag30, 0, 0, 1, 1);
+        if (lbl_8087F048 != 0) {
+            if (fn_80206B9C(m20->mId) && !mFlag30) {
+                lbl_8087F048->fn_801092C8(2, 0, m20->mId, m24);
+            } else if (m20->mBC != 6) {
+                lbl_8087F048->fn_801092C8(1, 0, m20->mId, m24);
+            }
         }
+    }
+    if (m20 != 0 && m20->mB4 != 0 && lbl_8087F490 != 0) {
+        lbl_8087F490->fn_803E5E64(m20->mId, m24, 1);
     }
 }
 
