@@ -1046,8 +1046,11 @@ static inline float FrameOf_unk(const atn::Model& model) {
 }
 
 // inferred: state 7 (flies around the arena along the route; m14B4: 0 take off, 1 flight, 2 landing)
-// NONMATCHING: 99.87% - f9/f10 of 1 / length in the flight steps (stack fixed writing the turn to the
-// centre in place: FaceCenter_unk here leaves its temporaries under those of ToRotation_unk)
+// inferred: step of a move that lasts `length` frames (name invented)
+static inline atn::Vector3 Part_unk(const atn::Vector3& v, float length) {
+    float inv = 1.0f / length;
+    return v * inv;
+}
 void Em203GreaterDaemon::fn_8028BFE0() {
     if (m14B4 == 0) {
         float length = mMotion.fn_80097D7C(0) - 2.0f;
@@ -1057,7 +1060,7 @@ void Em203GreaterDaemon::fn_8028BFE0() {
             mPos = m152C->mPos;
             m14B8 = 0;
         } else {
-            mPos += m151C * (1.0f / length);
+            mPos += Part_unk(m151C, length);
             mRot.y += m1528 / length;
         }
     } else if (m14B4 == 1) {
@@ -1093,7 +1096,7 @@ void Em203GreaterDaemon::fn_8028BFE0() {
             int index = ((GameScene*)table)->fn_803C1560(&m1530->mPos, fn_80179D44(), 0, 1, 1, -1.0f) - 1;
             mPos = table->m98.mData[index].mPos;
         } else {
-            mPos += m151C * (1.0f / length);
+            mPos += Part_unk(m151C, length);
             mRot.y += m1528 / length;
         }
     }
@@ -1857,15 +1860,20 @@ void Em203GreaterDaemon::fn_8029055C() {
     lbl_8087F3C0->fn_8023A8B4(&m1574, 0, 0, mPos, mRot, color, -1, -1, 1, 1.0f);
 }
 
+// inferred: position of a character (name invented)
+static inline const atn::Vector3& PosOf_unk(const CharaTask* chara) {
+    return chara->mPos;
+}
+
 // inferred: aims the breath: rotation from the head (10 units forward) to the target (m1534/m1538)
-// NONMATCHING: 97.33% - stack slots
 void Em203GreaterDaemon::fn_80290674() {
     atn::Vector3 from;
     atn::Vector3 front(0.0f, 0.0f, 10.0f);
-    PSMTXMultVec(fn_800109E0(mRot).m, &front, &front);
+    atn::Matrix3x4 m = fn_800109E0(mRot);
+    PSMTXMultVec(m.m, &front, &front);
     atn::Vector3 rot;
-    from = mPos + front;
-    rot = (m14B0->mPos - from).ToRotation_unk();
+    atn::VecAssign_unk(from, mPos + front);
+    rot = (PosOf_unk(m14B0) - from).ToRotationZ_unk();
 }
 
 // inferred: fires the homing lasers of the absorb at every free party member, from the neck
