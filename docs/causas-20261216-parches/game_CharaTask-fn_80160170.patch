@@ -1,0 +1,19 @@
+--- a/src/game/CharaTask.cpp
++++ b/src/game/CharaTask.cpp
+@@ -8397,10 +8397,15 @@
+ // NONMATCHING: 92% - the inlined IsDebugField_unk chain uses r0/r5 where the original uses r3/r0
+ // (same issue as fn_8015F568); tried: int/bool helpers, result variables, int type parameter,
+ // local copies of the globals.
++static inline int Val_unk(int v) { return v; }
++static inline GameTask* GameVal_unk(GameTask* v) { return v; }
++static inline bool Dm(int t) { return t == 3 && Val_unk(lbl_8087F0A8->m098); }
++static inline bool Df(int t) { bool r = false; if (Dm(t) && GameVal_unk(lbl_8087F430)) { r = true; } return r; }
++static inline bool Df2(int t) { return Df(t); }
+ void CharaTask::fn_80160170(HitInfo_unk* hit, CharaTask* target) {
+     if (fn_80160324()) {
+         bool debug = false;
+-        if (IsDebugField_unk(this) && lbl_8087F430->fn_803761BC() != 0) {
++        if (Df2(mType) && lbl_8087F430->fn_803761BC() != 0) {
+             debug = true;
+         }
+         if (debug) {
