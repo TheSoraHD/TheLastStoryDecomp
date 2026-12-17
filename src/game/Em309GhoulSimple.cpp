@@ -499,11 +499,54 @@ inline bool GhoulSlowed_unk(const unsigned int& flags) {
 }
 
 
-// NONMATCHING: 99.61% - stack layout of the state locals and FPR choice of the frame/speed (f29/f30/f31);
-// the code is the same (~10 variants on the helpers and the temporaries)
+// inferred: empty release asserts (rule of the autoinline threshold, as in game/Em309Ghoul.cpp): without them
+// vf108 is over the inlining budget and every helper is called
+#define GHOUL_ASSERT_UNK(x) ((void)0)
+
+// inferred: effect on a model at its origin (as in game/Em309Ghoul.cpp; name invented)
+static inline void GhoulEffect2_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
+    atn::Vector3 pos;
+    atn::Vector3 rot;
+    EffectColor_unk color;
+    rot.x = 0.0f;
+    rot.y = 0.0f;
+    rot.z = 0.0f;
+    pos.x = 0.0f;
+    pos.y = 0.0f;
+    pos.z = 0.0f;
+    color.r = 1.0f;
+    color.g = 1.0f;
+    color.b = 1.0f;
+    color.a = 1.0f;
+    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+}
+
+// inferred: position of a node matrix (name invented)
+static inline atn::Vector3 NodePos_unk(MtxPtr m) {
+    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
+}
+
+// inferred: `v` turned by `m` into `d` (name invented; order of the stack addresses of vf108)
+static inline void Turn_unk(atn::Vector3& d, const Mtx m, const atn::Vector3& v) {
+    d = v;
+    PSMTXMultVec(m, &d, &d);
+}
+
 // inferred: runs the current state (6 wait, 7 rest, 8 chase, 9-10 normal/long attack, 11 rolling attack, 12
 // knocked back, 13 thrust, 14 summon) and moves towards the rotation `rot`
 void Em309GhoulSimple::vf108() {
+    GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0);
+    GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0);
+    GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0);
+    GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0);
+    GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0);
+    GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0);
+    GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0);
+    GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0);
+    GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0);
+    GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0);
+    GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0); GHOUL_ASSERT_UNK(0);
+    float frame;
     float dist = 0.0f;
     float speed = !GhoulSlowed_unk(mStatus.m0C) ? m153C : 0.8f;
     atn::Vector3 rot = mRot;
@@ -559,7 +602,7 @@ void Em309GhoulSimple::vf108() {
     }
     case 11: {
         rot = m14D8.ToRotation_unk();
-        float frame = mMotion.mTracks[0].m08;
+        frame = mMotion.mTracks[0].m08;
         if (m14BC == 0) {
             if (frame >= mMotion.fn_80097D7C(0)) {
                 mMotion.fn_80097C08(0, 0x146, 0.0f, 1, 0, 1, 0.1f);
@@ -570,20 +613,7 @@ void Em309GhoulSimple::vf108() {
             if (m14C0 > 30) {
                 mMotion.fn_80097C08(0, 0x147, 0.0f, 0, 0, 1, 0.1f);
                 fn_80232B7C(&m152C, 0);
-                EffectColor_unk color;
-                atn::Vector3 erot;
-                atn::Vector3 epos;
-                erot.x = 0.0f;
-                erot.y = 0.0f;
-                erot.z = 0.0f;
-                epos.x = 0.0f;
-                epos.y = 0.0f;
-                epos.z = 0.0f;
-                color.r = 1.0f;
-                color.g = 1.0f;
-                color.b = 1.0f;
-                color.a = 1.0f;
-                lbl_8087F3C0->fn_8023A8B4(&m152C, &mMotion, 0, epos, erot, color, -1, -1, 1, 1.0f);
+                GhoulEffect2_unk(lbl_8087F3C0, &m152C, &mMotion);
                 m14BC++;
             }
         } else if (m14BC == 2) {
@@ -599,9 +629,7 @@ void Em309GhoulSimple::vf108() {
                 MtxPtr left = mMotion.GetNodeMtx_unk("lefthand");
                 MtxPtr right = mMotion.GetNodeMtx_unk("righthand");
                 if (left != 0 && right != 0) {
-                    atn::Vector3 l(left[0][3], left[1][3], left[2][3]);
-                    atn::Vector3 r(right[0][3], right[1][3], right[2][3]);
-                    pos = (l + r) * 0.5f;
+                    atn::VecAssign_unk(pos, (NodePos_unk(left) + NodePos_unk(right)) * 0.5f);
                 }
                 atn::Vector3 step(m14D8.x * range, m14D8.y * range, m14D8.z * range);
                 HitInfo_unk* skill = fn_80219E6C(m1508);
@@ -646,14 +674,15 @@ void Em309GhoulSimple::vf108() {
         } else {
             Sphere_unk sphere = fn_80176548(mPos);
             atn::ColliResult_unk result;
-            atn::Vector3 move(m1540.x * 10.0f, -5.0f, m1540.z * 10.0f);
+            float rate = 10.0f;
+            atn::Vector3 move(m1540.x * rate, -5.0f, m1540.z * rate);
             if (lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &move, 0x80020000, 0, 0, sphere.mRadius)) {
                 mPos = result.m10;
                 if ((result.m3C & 0x20) == 0x20) {
                     fn_800C344C("SE_EM309_016", &result.m10, 0, -1, 1.0f);
+                    atn::Vector3 dir;
                     atn::Vector3 to = sphere.mCenter + m1540 * 50.0f;
                     atn::ColliResult_unk wall;
-                    atn::Vector3 dir;
                     if (lbl_8087EE98->fn_8004ED34(&wall, &sphere.mCenter, &to, 0x80000000, 0, 0)) {
                         dir = m1540;
                         dir.y = 0.0f;
@@ -663,8 +692,8 @@ void Em309GhoulSimple::vf108() {
                         dir = GhoulNeg_unk(dir);
                         PSVECNormalize(&dir, &dir);
                     } else {
-                        atn::Vector3 d = result.m10 - (sphere.mCenter + m1540);
-                        dir = d;
+                        atn::Vector3 next = sphere.mCenter + m1540;
+                        dir = result.m10 - next;
                         dir.y = 0.0f;
                         PSVECNormalize(&dir, &dir);
                     }
@@ -673,8 +702,8 @@ void Em309GhoulSimple::vf108() {
             } else {
                 mPos = result.m10;
             }
-            atn::Vector3 back = GhoulNeg_unk(m1540).ToRotation_unk();
-            float d = atn::WrapAngle_unk(back.y - mRot.y) * 0.6f;
+            float d = atn::WrapAngle_unk(GhoulNeg_unk(m1540).ToRotation_unk().y - mRot.y);
+            d *= 0.6f;
             mRot.y += d;
             mPos.y = mPos.y - sphere.mRadius;
         }
@@ -687,7 +716,8 @@ void Em309GhoulSimple::vf108() {
     case 13: {
         float frame = mMotion.mTracks[0].m08;
         if (frame <= 25.0f) {
-            float d = atn::WrapAngle_unk(m154C.y - mRot.y) * 0.6f;
+            float d = atn::WrapAngle_unk(m154C.y - mRot.y);
+            d *= 0.6f;
             mRot.y += d;
         } else {
             mRot.y = m154C.y;
@@ -711,8 +741,7 @@ void Em309GhoulSimple::vf108() {
                         Mtx m;
                         PSMTXRotRad(m, 'y', place->m14);
                         atn::Vector3 dir;
-                        dir = atn::Vector3(0.0f, 0.0f, 1.0f);
-                        PSMTXMultVec(m, &dir, &dir);
+                        Turn_unk(dir, m, atn::Vector3(0.0f, 0.0f, 1.0f));
                         enemy->fn_80176ACC();
                         enemy->fn_800D246C(0);
                         enemy->m58C = 0;
@@ -722,20 +751,7 @@ void Em309GhoulSimple::vf108() {
                         enemy->m54C &= ~0x2000;
                         enemy->vf80(pos, dir);
                         fn_80232B7C(pair, i);
-                        EffectColor_unk color;
-                        atn::Vector3 erot;
-                        atn::Vector3 epos;
-                        erot.x = 0.0f;
-                        erot.y = 0.0f;
-                        erot.z = 0.0f;
-                        epos.x = 0.0f;
-                        epos.y = 0.0f;
-                        epos.z = 0.0f;
-                        color.r = 1.0f;
-                        color.g = 1.0f;
-                        color.b = 1.0f;
-                        color.a = 1.0f;
-                        lbl_8087F3C0->fn_8023A8B4(&m163C, &enemy->mMotion, 0, epos, erot, color, -1, -1, 1, 1.0f);
+                        GhoulEffect2_unk(lbl_8087F3C0, &m163C, &enemy->mMotion);
                     }
                 }
                 fn_805A4A1C(&m1568, 1);
