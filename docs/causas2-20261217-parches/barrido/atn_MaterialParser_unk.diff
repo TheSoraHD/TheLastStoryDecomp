@@ -1,0 +1,21 @@
+--- a/src/atn/MaterialParser_unk.cpp
++++ b/src/atn/MaterialParser_unk.cpp
+@@ -461,7 +461,7 @@
+     m14_16 = 5;
+     m14_19 = 1;
+     m14_20 = 0;
+-    m14_21 = 1;
++    m14_21++;
+     m14_22 = 2;
+     m14_25 = 1;
+     m14_26 = 1;
+@@ -1183,8 +1183,8 @@
+     m4A = o.m4A;
+     m0C = new ((MemoryTag)6, "", "", 0) TexStage_unk[m4A];
+     for (int i = 0; i < m4A; i++) {
++        const TexStage_unk& src = o.m0C[i];
+         TexStage_unk& dst = m0C[i];
+-        const TexStage_unk& src = o.m0C[i];
+         dst.mName = src.mName;
+         dst.mId = src.mId;
+         SafeDelete_unk(dst.mUv);

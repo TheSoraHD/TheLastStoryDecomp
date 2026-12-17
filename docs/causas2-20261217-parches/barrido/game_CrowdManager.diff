@@ -1,0 +1,11 @@
+--- a/src/game/CrowdManager.cpp
++++ b/src/game/CrowdManager.cpp
+@@ -148,7 +148,7 @@
+     for (int i = 0; i < (int)CrowdSimulation::sInstance->mWalkers.mSize; i++) {
+         wchar_t wtext[0x100];
+         char text[0x100];
+-        CrowdWalker_unk* walker = &CrowdSimulation::sInstance->mWalkers.mData[i];
++        CrowdWalker_unk* walker = &CrowdSimulation::sInstance->mWalkers[i];
+         if (walker->mChara == 0) {
+             unsigned int color = 0x6600FF00;
+             if (walker->mPoint == walker->mDest) {

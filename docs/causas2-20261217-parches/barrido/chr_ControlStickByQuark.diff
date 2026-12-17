@@ -1,0 +1,12 @@
+--- a/src/chr/ControlStickByQuark.cpp
++++ b/src/chr/ControlStickByQuark.cpp
+@@ -442,7 +442,8 @@
+                 lbl_8087EFA8->Set_unk(Slow_unk(0, lbl_8087EFA8->mSlow.mParam));
+                 lbl_8087EFA8->m3A4 = 1.0f;
+                 cam->mCamera.m834 = 0;
+-                cam->mCamera.m95C = 1.0f;
++__typeof__(&cam->mCamera) const& zp_unk = &cam->mCamera;
++                zp_unk->m95C = 1.0f;
+             }
+         }
+     }

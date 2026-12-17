@@ -1,0 +1,30 @@
+--- a/src/game/DamageCalc_unk.cpp
++++ b/src/game/DamageCalc_unk.cpp
+@@ -318,12 +318,13 @@
+         int magicDamage = MAX(0, (int)(magicRate * (magic - magicDefence) + 0.01f));
+         int damage = MAX(0, power - defence) + magicDamage;
+         GameConfig_unk* config = lbl_8087F0A8;
+-        damage = MAX(damage, (int)(config->mPlayer.mAttackMinDamage * (power + magic)));
++__typeof__(&config->mPlayer) const& zp_unk = &config->mPlayer;
++        damage = MAX(damage, (int)(zp_unk->mAttackMinDamage * (power + magic)));
+         float rateScale = 0.8f * param->mRate + 0.2f;
+         damage = (int)(damage * rateScale);
+         damage = (int)(damage * data->m38);
+         if (lbl_8087F610 == 0 && attacker->mChara != 0 && target->mChara != 0) {
+-            int type = config->mPlayer.mLvBonusType;
++            int type = zp_unk->mLvBonusType;
+             if ((type == 0 && attacker->mChara->mType == 0 && target->mChara->mType == 2) ||
+                 (type == 1 && attacker->mChara->mType == 0 && target->mChara->mType == 2) ||
+                 (type == 1 && attacker->mChara->mType == 3 && target->mChara->mType == 2)) {
+@@ -359,9 +360,9 @@
+         }
+         if ((flags & 0x80000000) == 0x80000000) {
+             if (attacker->mChara != 0 && attacker->mChara->mType == 0 && data->mId == 0x133) {
+-                damage = (int)(damage * config->mPlayer.mHeadShootDamage);
++                damage = (int)(damage * zp_unk->mHeadShootDamage);
+             } else {
+-                damage = (int)(damage * config->mPlayer.mHeadShootSubDamage);
++                damage = (int)(damage * zp_unk->mHeadShootSubDamage);
+             }
+         }
+         if ((flags & 0x1000) == 0x1000) {

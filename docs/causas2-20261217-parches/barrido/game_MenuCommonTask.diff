@@ -1,0 +1,11 @@
+--- a/src/game/MenuCommonTask.cpp
++++ b/src/game/MenuCommonTask.cpp
+@@ -500,7 +500,7 @@
+ extern "C" void fn_804A4494(int* cursor, int* top, int count, int page, int arg4, int sound) {
+     if (count > 0) {
+         int old = *cursor;
+-        int maxTop = count - page < 0 ? 0 : count - page;
++        int const& maxTop = count - page < 0 ? 0 : count - page;
+         bool first = old == *top;
+         bool last;
+         if (page >= count) {

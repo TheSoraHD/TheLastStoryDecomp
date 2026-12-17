@@ -1,0 +1,33 @@
+--- a/src/game/Em203GreaterDaemon.cpp
++++ b/src/game/Em203GreaterDaemon.cpp
+@@ -1327,12 +1327,13 @@
+             memcpy(&current, &status, sizeof(CharaStatusBase));
+             lbl_8087F048->fn_80108C10(&damage, m1630->mPos + atn::Vector3(0.0f, 15.0f, 0.0f), this, m1630, 0, 0);
+             atn::Vector3 head = ((atn::Matrix3x4*)m1630->mMotion.GetNodeMtx_unk("spine"))->GetTrans_unk();
+-            atn::Vector3 spine = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("spine"))->GetTrans_unk();
++__typeof__(&mMotion) const& zp_unk = &mMotion;
++            atn::Vector3 spine = ((atn::Matrix3x4*)zp_unk->GetNodeMtx_unk("spine"))->GetTrans_unk();
+             atn::Vector3 dir = spine - head;
+             RotateZ_unk(dir, 0.7853982f);
+             DaemonHoming_unk param;
++            param.mTarget = this;
+             param.mAccel = 0.3f;
+-            param.mTarget = this;
+             param.mMaxSpeed = m199C;
+             param.mTime = (float)m14CC->m5C;
+             param.mTurn = 0.017453292f * m19A0;
+@@ -1927,11 +1928,12 @@
+     if (m14E4 == 0) {
+         return;
+     }
+-    atn::Matrix3x4 m(mMotion.GetNodeMtx_unk("chin"));
++__typeof__(&mMotion) const& zp_unk = &mMotion;
++    atn::Matrix3x4 m(zp_unk->GetNodeMtx_unk("chin"));
+     m.m[0][3] = 0.0f;
+     m.m[1][3] = 0.0f;
+     m.m[2][3] = 0.0f;
+-    atn::Vector3 pos = ((atn::Matrix3x4*)mMotion.GetNodeMtx_unk("chin"))->GetTrans_unk();
++    atn::Vector3 pos = ((atn::Matrix3x4*)zp_unk->GetNodeMtx_unk("chin"))->GetTrans_unk();
+     atn::Vector3 dir(2.0f, 0.0f, 2.0f);
+     Mtx rz;
+     PSMTXRotRad(rz, 'z', angle);

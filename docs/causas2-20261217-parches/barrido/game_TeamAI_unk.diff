@@ -1,0 +1,37 @@
+--- a/src/game/TeamAI_unk.cpp
++++ b/src/game/TeamAI_unk.cpp
+@@ -242,8 +242,9 @@
+     float hp = 0.0f;
+     for (int i = 0; i < mNumMembers; i++) {
+         CharaTask* chara = mMembers[i];
+-        hp += chara->mStatus.m04;
+-        max += chara->mStatus.mParamB.m84;
++__typeof__(&chara->mStatus) const& zp_unk = &chara->mStatus;
++        hp += zp_unk->m04;
++        max += zp_unk->mParamB.m84;
+     }
+     if (max == 0) {
+         return 0.0f;
+@@ -954,8 +955,9 @@
+         enemies[i] = 0;
+     }
+     TeamAIManager* mgr = lbl_8087FA00;
+-    for (int t = 0; t < mgr->mTeams.mSize; t++) {
+-        TeamAI_unk* team = &mgr->mTeams.mData[t];
++__typeof__(&mgr->mTeams) const& zp_unk = &mgr->mTeams;
++    for (int t = 0; t < zp_unk->mSize; t++) {
++        TeamAI_unk* team = &mgr->mTeams[t];
+         if (mType == team->mType) {
+             continue;
+         }
+@@ -1033,8 +1035,8 @@
+             for (int i = 0; i < 0x48; i++) {
+                 if (enemies[i] != 0) {
+                     rates[i] = 0.5f;
+-                    for (int t = 0; t < mgr->mTeams.mSize; t++) {
+-                        if (charas[i].mChara == mgr->mTeams.mData[t].GetLeader_unk()) {
++                    for (int t = 0; t < zp_unk->mSize; t++) {
++                        if (charas[i].mChara == zp_unk->mData[t].GetLeader_unk()) {
+                             rates[i] = 2.0f;
+                             break;
+                         }

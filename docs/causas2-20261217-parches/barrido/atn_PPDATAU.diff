@@ -1,0 +1,11 @@
+--- a/src/atn/PPDATAU.cpp
++++ b/src/atn/PPDATAU.cpp
+@@ -228,7 +228,7 @@
+                 if (prev - start >= used) {
+                     break;
+                 }
+-                PacketPack* pack = fn_804AE3BC();
++                PacketPack* const& pack = fn_804AE3BC();
+                 int curId = *(unsigned char*)cur;
+                 FuncMessage* m = pack->vf18(curId);
+                 if (m == 0) {

@@ -1,0 +1,11 @@
+--- a/src/game/Em204BigMulue.cpp
++++ b/src/game/Em204BigMulue.cpp
+@@ -490,7 +490,7 @@
+     if (CharaTask::mFlag2) {
+         return;
+     }
+-    int step = m14DC;
++    int const& step = m14DC;
+     int frame = m14C0;
+     m14BC = 0;
+     m14C0 = 0;

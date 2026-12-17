@@ -1,0 +1,11 @@
+--- a/src/game/Em316LaserSphere.cpp
++++ b/src/game/Em316LaserSphere.cpp
+@@ -738,7 +738,7 @@
+                 if (lbl_8087F048->fn_800FBA9C(chara, this, chara->m638, -1, 0.0f) >= 0) {
+                     return 1;
+                 }
+-                float rot = chara->fn_80158E1C().ToRotation_unk().y;
++                float const& rot = chara->fn_80158E1C().ToRotation_unk().y;
+                 if (lbl_8087F048->fn_800FBA9C(chara, this, chara->m638, -1,
+                                 atn::WrapAngle_unk(rot - chara->mRot.y)) >= 0) {
+                     return 1;

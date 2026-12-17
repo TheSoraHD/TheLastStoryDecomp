@@ -1,0 +1,16 @@
+--- a/src/atn/Font_unk.cpp
++++ b/src/atn/Font_unk.cpp
+@@ -185,11 +185,11 @@
+     FontInfo_unk& info = this->mInfos[font][style][size];
+     const FontGlyphHeader_unk* h = (const FontGlyphHeader_unk*)data;
+     float f04 = (unsigned int)h->m02;
+-    float f08 = h->m04 / 32767.0f;
++    float const& f08 = h->m04 / 32767.0f;
+     float f0C = h->m06 / 32767.0f;
+     float f14 = h->m08 / 32767.0f;
++    info.m04 = f04;
+     info.mCount = h->mCount;
+-    info.m04 = f04;
+     info.m08 = f08;
+     info.m0C = f0C;
+     info.m14 = f14;    info.mGlyphs = new ((MemoryTag)6, "", "", 0) FontGlyph_unk[info.mCount];

@@ -1,0 +1,30 @@
+--- a/src/atn/FileUtil_unk.cpp
++++ b/src/atn/FileUtil_unk.cpp
+@@ -31,7 +31,7 @@
+     pal[11] = (pal[5] * 5 + pal[2] * 3) / 8;
+     unsigned char* dst = idx;
+     for (int i = 0; i < 16; i++) {
+-        int r = pixels[0];
++        int const& r = pixels[0];
+         int g = pixels[1];
+         int b = pixels[2];
+         int db;
+@@ -84,8 +84,8 @@
+     pal[0] = rgb0[0];
+     pal[1] = rgb0[1];
+     pal[2] = rgb0[2];
++    pal[4] = rgb1[1];
+     pal[3] = rgb1[0];
+-    pal[4] = rgb1[1];
+     pal[5] = rgb1[2];
+     pal[6] = Half_unk(pal[0]) + Half_unk(pal[3]);
+     pal[7] = Half_unk(pal[1]) + Half_unk(pal[4]);
+@@ -95,7 +95,7 @@
+         if (pixels[3] < 0x7F) {
+             *dst = 3;
+         } else {
+-            int r = pixels[0];
++            int const& r = pixels[0];
+             int g = pixels[1];
+             int b = pixels[2];
+             int best = 0;

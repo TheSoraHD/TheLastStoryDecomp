@@ -1,0 +1,11 @@
+--- a/src/game/EnvSeBase.cpp
++++ b/src/game/EnvSeBase.cpp
+@@ -248,7 +248,7 @@
+     atn::Vector3 bestPos(0.0f, 0.0f, 0.0f);
+     EnvSeManager* mgr = lbl_8087F418;
+     for (unsigned int i = 0; i < m64.mSize; i++) {
+-        EnvSeLink_unk* pair = &mgr->mLinks.mData[m64.mData[i]];
++        EnvSeLink_unk* pair = &mgr->mLinks[m64.mData[i]];
+         EnvSeBase* a = lbl_8087F418->fn_8035FF44(pair->mA);
+         EnvSeBase* b = lbl_8087F418->fn_8035FF44(pair->mB);
+         if (a != 0 && b != 0) {

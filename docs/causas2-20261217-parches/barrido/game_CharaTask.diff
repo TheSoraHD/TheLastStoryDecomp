@@ -1,0 +1,13 @@
+--- a/src/game/CharaTask.cpp
++++ b/src/game/CharaTask.cpp
+@@ -10036,8 +10036,9 @@
+     to.y += 5.0f;
+     to += dir * (3.0f + m620);
+     atn::ColliResult_unk result;
++__typeof__(&lbl_8087F0A8->mPlayer) const& zp_unk = &lbl_8087F0A8->mPlayer;
+     if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000020, 0, 0) != 0 &&
+-        ((result.m3C & 0x400) == 0x400 || lbl_8087F0A8->mPlayer.mWallMountleTest != 0)) {
++        ((result.m3C & 0x400) == 0x400 || zp_unk->mWallMountleTest != 0)) {
+         if (PSVECDotProduct(&result.m28, &-dir) > limit) {
+             if (mPos.y >= 90.0f) {
+                 fn_801591E8(dir);

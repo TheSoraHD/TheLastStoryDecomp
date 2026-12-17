@@ -1,0 +1,11 @@
+--- a/src/gmk/MapLift.cpp
++++ b/src/gmk/MapLift.cpp
+@@ -326,7 +326,7 @@
+     for (unsigned int i = 0; i < mEntries.mSize; i++) {
+         Entry_unk& e = mEntries.mData[i];
+         if (e.mType == 0) {
+-            atn::Model* model = (atn::Model*)e.mObject;
++            atn::Model* const& model = (atn::Model*)e.mObject;
+             atn::Matrix3x4& mtx = *(atn::Matrix3x4*)model->mMtx.m;
+             atn::Matrix3x4 m(mtx);
+             SetTrans_unk(m, e.mPos + *pos);

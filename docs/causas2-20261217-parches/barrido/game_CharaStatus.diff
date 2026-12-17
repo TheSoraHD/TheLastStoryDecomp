@@ -1,0 +1,11 @@
+--- a/src/game/CharaStatus.cpp
++++ b/src/game/CharaStatus.cpp
+@@ -437,7 +437,7 @@
+         owned[i] = ok ? (int)lbl_8087EE68->fn_800185B4(mChara, items[i]) : 0;
+     }
+     for (int i = 0; i < 4; i++) {
+-        m2CC.mData[i] = CharaStatusPair_unk(0);
++        m2CC.mData[(unsigned int)i] = CharaStatusPair_unk(0);
+     }
+     switch (kind) {
+     case 0:

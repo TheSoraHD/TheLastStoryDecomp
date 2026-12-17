@@ -1,0 +1,11 @@
+--- a/src/game/Em202Spider.cpp
++++ b/src/game/Em202Spider.cpp
+@@ -1169,7 +1169,7 @@
+     }
+     float inv = 1.0f / count;
+     center *= inv;
+-    int n = m14C0.size();
++    int const& n = m14C0.size();
+     int needle;
+     if (outer % 2 == 1) {
+         int a = WrapIndex_unk(outer / 2 - 1, n);

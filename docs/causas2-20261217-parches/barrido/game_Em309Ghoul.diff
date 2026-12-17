@@ -1,0 +1,11 @@
+--- a/src/game/Em309Ghoul.cpp
++++ b/src/game/Em309Ghoul.cpp
+@@ -156,7 +156,7 @@
+             gs::WarpPoint* place = table->FindPlace_unk(id++);
+             if (place != 0) {
+                 atn::Vector3 pos = place->mPos;
+-                m1638[i][j].x = pos.x;
++                m1638[(unsigned int)i][j].x = pos.x;
+                 m1638[i][j].y = pos.z;
+             } else {
+                 m1669 = 1;

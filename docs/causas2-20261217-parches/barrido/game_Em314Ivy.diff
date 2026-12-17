@@ -1,0 +1,11 @@
+--- a/src/game/Em314Ivy.cpp
++++ b/src/game/Em314Ivy.cpp
+@@ -110,7 +110,7 @@
+                     if (more.size() >= 0x20) {
+                         break;
+                     }
+-                    gs::MovePoint* p = &table->m98.mData[i - 1];
++                    gs::MovePoint* p = &table->m98[i - 1];
+                     bool found = false;
+                     for (unsigned int k = 0; k < mPoints.size(); k++) {
+                         if (mPoints.mData[k] == p) {

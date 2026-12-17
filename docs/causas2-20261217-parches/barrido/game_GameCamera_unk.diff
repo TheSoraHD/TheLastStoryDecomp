@@ -1,0 +1,34 @@
+--- a/src/game/GameCamera_unk.cpp
++++ b/src/game/GameCamera_unk.cpp
+@@ -2756,7 +2756,8 @@
+         offset.Set_unk(ox, oy, m5D0.m00);
+         PSMTXMultVec(m, &offset, &offset);
+         target = offset + hips;
+-        target.y += m5D0.m18;
++__typeof__(&m5D0) const& zp_unk = &m5D0;
++        target.y += zp_unk->m18;
+     }
+     fn_8038AEF0(&pos, &target, chara, 0, fovy, (float)m808 / 5.0f);
+     fn_80392964(1, 1, 0, 0);
+@@ -3397,8 +3398,8 @@
+     if (!ceiling) {
+         float radius = lbl_8087F0A8->m08C;
+         atn::ColliResult_unk result;
++        float top = 50.0f + pos->y;
+         atn::Vector3 from = *target2;
+-        float top = 50.0f + pos->y;
+         from.y += 30.0f;
+         atn::Vector3 to = *pos;
+         to.y = from.y;
+@@ -4137,8 +4138,9 @@
+         atn::Vector3 d = mTarget.mPos - mTarget.m18;
+         mTarget.m18 = d * k + mTarget.m18;
+     } else {
+-        atn::Vector3 d = mTarget.mPos - m1F4.mTarget;
+-        mTarget.m18 = d * k + m1F4.mTarget;
++__typeof__(&m1F4) const& zp_unk = &m1F4;
++        atn::Vector3 d = mTarget.mPos - zp_unk->mTarget;
++        mTarget.m18 = d * k + zp_unk->mTarget;
+     }
+     atn::Vector3 target = mTarget.m18;
+     m1F4.SetTarget_unk(target);

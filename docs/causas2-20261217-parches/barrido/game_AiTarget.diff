@@ -1,0 +1,11 @@
+--- a/src/game/AiTarget.cpp
++++ b/src/game/AiTarget.cpp
+@@ -1380,7 +1380,7 @@
+     }
+     memset(sHideVisited_unk, 0, sizeof(sHideVisited_unk));
+     for (unsigned int i = 0; i < scene->mB4.size(); i++) {
+-        gs::HideLink_unk* link = &scene->mB4.mData[i];
++        gs::HideLink_unk* link = &scene->mB4[i];
+         if (link->m08 == 0) {
+             continue;
+         }

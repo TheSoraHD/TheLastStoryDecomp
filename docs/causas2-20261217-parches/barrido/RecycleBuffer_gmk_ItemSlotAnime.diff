@@ -1,0 +1,29 @@
+--- a/src/RecycleBuffer_gmk/ItemSlotAnime.cpp
++++ b/src/RecycleBuffer_gmk/ItemSlotAnime.cpp
+@@ -743,7 +743,7 @@
+             m00->m00->mFrame = 10.0f;
+         }
+         for (int i = 0; i < 3; i++) {
+-            D2A_TaskInstance32_unk* slot = m00->m04[i];
++            D2A_TaskInstance32_unk* slot = m00->m04[(unsigned int)i];
+             if (m00->m00->mFrame >= 10.0f) {
+                 slot->MeltTask();
+                 for (int j = 0; j < 7; j++) {
+@@ -758,7 +758,7 @@
+                 m00->m00->mFrame = 10.0f;
+             }
+             for (int i = 0; i < 3; i++) {
+-                D2A_TaskInstance32_unk* arrow = m00->m14[i];
++                D2A_TaskInstance32_unk* arrow = m00->m14[(unsigned int)i];
+                 arrow->MeltTask();
+                 if (mState == 4 || i != 1) {
+                     ((D2A_TaskInstance32_unk*)arrow)->SetText_unk(sArrowPane, mTexts[i].mStr);
+@@ -775,7 +775,7 @@
+                 float rate = FadeIn_unk(ok->mFrame) < 1.0f ? FadeIn_unk(ok->mFrame) : 1.0f;
+                 float alpha = 200.0f * rate;
+                 for (int i = 0; i < 3; i++) {
+-                    ((D2A_TaskInstance32_unk*)m00->m14[i])->SetValue3_unk(sColorPane, alpha, 0);
++                    ((D2A_TaskInstance32_unk*)m00->m14[(unsigned int)i])->SetValue3_unk(sColorPane, alpha, 0);
+                 }
+                 for (int i = 0; i < 3; i++) {
+                     ((D2A_TaskInstance32_unk*)ok)->SetValue3_unk(sOkColorPanes[i], alpha, 0);

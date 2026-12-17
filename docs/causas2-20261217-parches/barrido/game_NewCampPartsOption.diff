@@ -1,0 +1,11 @@
+--- a/src/game/NewCampPartsOption.cpp
++++ b/src/game/NewCampPartsOption.cpp
+@@ -1324,7 +1324,7 @@
+         return;
+     }
+     int value = mValue;
+-    NewCampOptionInst_unk* text = GetInst_unk(mAnime);
++    NewCampOptionInst_unk* const& text = GetInst_unk(mAnime);
+     if (text != 0 && mChoices != 0) {
+         if (IsMoving_unk(this) && text->mSpeed > 0.0f) {
+             if (value - 1 >= 0) {

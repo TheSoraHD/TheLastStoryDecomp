@@ -1,0 +1,11 @@
+--- a/src/chr/ControlAttackBase.cpp
++++ b/src/chr/ControlAttackBase.cpp
+@@ -343,7 +343,7 @@
+     if (chara->m674 < 0) {
+         return 1;
+     }
+-    Motion_unk* motion = &chara->mMotion;
++    Motion_unk* const& motion = &chara->mMotion;
+     if (chara->mMotion.mTracks[0].m08 < 6.0f && 6.0f <= chara->mMotion.mTracks[0].m08 + chara->mMotion.mTracks[0].m0C) {
+         fn_800C344C(sSwingSe[rand() % 3], &chara->mPos, 0, -1, 1.0f);
+     }

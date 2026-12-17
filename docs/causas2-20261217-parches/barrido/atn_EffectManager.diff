@@ -1,0 +1,12 @@
+--- a/src/atn/EffectManager.cpp
++++ b/src/atn/EffectManager.cpp
+@@ -414,8 +414,8 @@
+                 }
+                 int handle = it->mHandle + i;
+                 if (em->mStart == it->mFrame) {
++                    unsigned int mode = em->mParent;
+                     void* target = it->mTarget;
+-                    unsigned int mode = em->mParent;
+                     if (target != 0) {
+                         if ((it->mFlags & 0x10000) == 0x10000) {
+                             if (mode == 3) {
