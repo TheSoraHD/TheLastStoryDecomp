@@ -3516,8 +3516,8 @@ inline bool __IsInfNan_unk(float f) {
     return (*(unsigned int*)&f & 0x7F800000) == 0x7F800000;
 }
 
-// inferred: rotation matrix y * x * z from euler angles (name invented)
-inline void __MakeRotationYXZ_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
+// inferred: rotation matrix y * x * z from euler angles; returns it (name invented)
+inline const atn::Matrix3x4& __MakeRotationYXZ_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
     m.SetIdentity();
     if (r.y != 0.0f) {
         Mtx t;
@@ -3540,6 +3540,7 @@ inline void __MakeRotationYXZ_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
         PSMTXConcat(m.m, a, t);
         __MtxCopy(m.m, t);
     }
+    return m;
 }
 
 // inferred: copy with the arguments in the order of PSMTXCopy (src, dst) (name invented)
@@ -3547,19 +3548,12 @@ inline void __MtxCopySD_unk(const Mtx src, Mtx dst) {
     __MtxCopy(dst, src);
 }
 
-// inferred: m = m * r (name invented)
-inline void __MtxMul_unk(atn::Matrix3x4& m, const atn::Matrix3x4& r) {
-    Mtx t;
-    PSMTXConcat(m.m, r.m, t);
-    __MtxCopySD_unk(t, m.m);
-}
-
 // inferred: m = m * rotation(r) (name invented)
 inline void __MtxRotateYXZ_unk(atn::Matrix3x4& m, const atn::Vector3& r) {
+    Mtx t;
     atn::Matrix3x4 rot;
-    __MakeRotationYXZ_unk(rot, r);
-    __MtxMul_unk(m, rot);
-}
+    PSMTXConcat(m.m, __MakeRotationYXZ_unk(rot, r).m, t);
+    __MtxCopySD_unk(t, m.m);}
 
 // inferred: sets a vector (the arguments are evaluated z first, as in GimmickCommon.cpp)
 static inline void __Vec3Set_unk(atn::Vector3& v, float x, float y, float z) {
@@ -3568,10 +3562,48 @@ static inline void __Vec3Set_unk(atn::Vector3& v, float x, float y, float z) {
     v.z = z;
 }
 
-// NONMATCHING: ~92% (same instruction count; differences ignoring stack offsets: 39/498) - in the
-// inlined ToRotation_unk the locals sit lower on the stack and row 0 / translation of the rotation take
-// the other float registers; tried __MtxRotate, by-value matrix helpers, operator*=, a reference to
-// the rotation, Matrix3x4 temporaries, PSMTXCopy argument order (kept: __MtxCopySD_unk)
+// inferred: column of a matrix (name invented)
+static inline void GetCol_unk(const atn::Matrix3x4& m, int i, atn::Vector3& v) {
+    __Vec3Set_unk(v, m.m[0][i], m.m[1][i], m.m[2][i]);
+}
+// inferred: same, into a matrix object (one more inline level); name invented
+static inline void SetMtx_unk(const Mtx src, atn::Matrix3x4& dst) {
+    __MtxCopySD_unk(src, dst.m);
+}
+
+// inferred: m = m * rotation around an axis; m = m * scale; largest scale of the matrix. The temporaries of the
+// original sit on the stack as locals of these inlines; names invented
+static inline void MtxRotateAxis_unk(atn::Matrix3x4& m, char axis, float angle) {
+    Mtx t;
+    Mtx r;
+    PSMTXRotRad(r, axis, angle);
+    PSMTXConcat(m.m, r, t);
+    SetMtx_unk(t, m);
+}
+
+static inline void MtxScale_unk(atn::Matrix3x4& m, const atn::Vector3& s) {
+    Mtx t;
+    Mtx scale;
+    PSMTXScale(scale, s.x, s.y, s.z);
+    PSMTXConcat(m.m, scale, t);
+    SetMtx_unk(t, m);
+}
+
+static inline float MaxScale_unk(const atn::Matrix3x4& mtx) {
+    atn::Vector3 s;
+    atn::Vector3 az;
+    atn::Vector3 ay;
+    atn::Vector3 ax;
+    GetCol_unk(mtx, 2, az);
+    float sz = PSVECMag(&az);
+    GetCol_unk(mtx, 1, ay);
+    float sy = PSVECMag(&ay);
+    GetCol_unk(mtx, 0, ax);
+    float sx = PSVECMag(&ax);
+    __Vec3Set_unk(s, sx, sy, sz);
+    return MAX(s.x, MAX(s.y, s.z));
+}
+
 // inferred: builds the model matrix (mMotion.mMtx) from the position, rotation and scale, or
 // takes it from the matrix the character is attached to (mF1C)
 void CharaTask::fn_80144710() {
@@ -3604,30 +3636,12 @@ void CharaTask::fn_80144710() {
         }
         __MtxRotateYXZ_unk(mtx, mRot);
         if (mStatus.mParamB.fn_801404E0(0x40) && m55C != 8) {
-            Mtx r;
-            PSMTXRotRad(r, 'z', 3.1415927f);
-            Mtx t;
-            PSMTXConcat(mtx.m, r, t);
-            __MtxCopySD_unk(t, mtx.m);
+            MtxRotateAxis_unk(mtx, 'z', 3.1415927f);
         }
-        Mtx scale;
-        PSMTXScale(scale, m540.x, m540.y, m540.z);
-        Mtx t;
-        PSMTXConcat(mtx.m, scale, t);
-        __MtxCopySD_unk(t, mtx.m);
+        MtxScale_unk(mtx, m540);
     }
     __MtxCopy(mMotion.mMtx.m, mtx.m);
-    atn::Vector3 ax;
-    atn::Vector3 ay;
-    atn::Vector3 az;
-    __Vec3Set_unk(az, mtx.m[0][2], mtx.m[1][2], mtx.m[2][2]);
-    float sz = PSVECMag(&az);
-    __Vec3Set_unk(ay, mtx.m[0][1], mtx.m[1][1], mtx.m[2][1]);
-    float sy = PSVECMag(&ay);
-    __Vec3Set_unk(ax, mtx.m[0][0], mtx.m[1][0], mtx.m[2][0]);
-    float sx = PSVECMag(&ax);
-    atn::Vector3 s(sx, sy, sz);
-    mMotion.m54 = MAX(s.x, MAX(s.y, s.z));
+    mMotion.m54 = MaxScale_unk(mtx);
 }
 
 void atn::Matrix3x4::fn_80144ED4(float rad) {
@@ -9156,15 +9170,24 @@ inline bool IsControl63_unk(CharaTask* chara) {
     return result;
 }
 
-// NONMATCHING: ~48% by line (12/23, same instructions) - the outer and middle bools get r6/r5 instead
-// of r5/r6; tried a plain || expression, int-parameter helpers, nested ifs, an || helper, an outer
-// inline helper, int result, a ternary, an && helper.
-bool CharaTask::fn_8016D3F8() {
+// inferred: the motion state with the inline test of IsControl63_unk; the original has these two inline levels on each
+// side of the test; names invented
+inline bool IsMotion63_unk(CharaTask* chara) {
+    return IsControl63_unk(chara);
+}
+inline bool IsDeadMotion_unk(CharaTask* chara) {
     bool result = false;
-    if (m55C == 6 && IsControl63_unk(this)) {
+    if (chara->m55C == 6 && IsMotion63_unk(chara)) {
         result = true;
     }
     return result;
+}
+inline bool IsDeadState_unk(CharaTask* chara) {
+    return IsDeadMotion_unk(chara);
+}
+
+bool CharaTask::fn_8016D3F8() {
+    return IsDeadState_unk(this);
 }
 
 void CharaTask::fn_8016D454(float angle) {
@@ -10141,6 +10164,11 @@ struct GimmickLook_unk : public GimmickCommon {
 };
 
 // inferred: finds the look point `id` (name invented)
+// inferred: name invented
+static inline float Sq_unk(float d) {
+    return d * d;
+}
+
 inline gs::AttentionPoint* FindLook_unk(GameScene* table, int id) {
     for (unsigned int i = 0; i < table->mFC.size(); i++) {
         if (id == table->mFC.mData[i].mId) {
@@ -10156,9 +10184,6 @@ inline atn::Vector3 GetNodePos_unk(atn::Model* model, int index) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 
-// NONMATCHING: 63% - same control flow, calls and stack layout; register allocation differs (the
-// original gives `found` r31, the loop index r30 and this r29), plus small scheduling in the last
-// branch; tried: hoisting found/i, reusing one character variable, named diff vector.
 // inferred: chooses what the character looks at (mLook): the target's neck, the closest enemy, a
 // look point of the route tables, a gimmick or the player
 void CharaTask::fn_80175B18(float distSq) {
@@ -10214,7 +10239,7 @@ void CharaTask::fn_80175B18(float distSq) {
         mLook.fn_80129A48(1.0f);
         return;
     }
-    if (distSq > lbl_8087EFA8->m20C[4] * lbl_8087EFA8->m20C[4]) {
+    if (distSq > Sq_unk(lbl_8087EFA8->m20C[4])) {
         mLook.fn_80129A48(0.3f);
         return;
     }
@@ -10234,10 +10259,10 @@ void CharaTask::fn_80175B18(float distSq) {
         }
     }
     int found = 0;
-    GameScene* table = lbl_8087F430->m10D8;
+    GameScene* table = lbl_8087F430->fn_8013C504();
     atn::Vector3 pos;
     for (unsigned int i = 0; i < table->mFC.size(); i++) {
-        gs::AttentionPoint* look = &table->mFC.mData[i];
+        gs::AttentionPoint* look = &table->mFC[i];
         int enabled = look->m38;
         int priority = look->m18;
         pos = look->mPos;
@@ -10298,7 +10323,8 @@ void CharaTask::fn_80175B18(float distSq) {
                     } else {
                         atn::Vector3 head = GetNodePos_unk(&mMotion, m520);
                         atn::Vector3 other = GetNodePos_unk(&player->mMotion, player->m520);
-                        atn::Vector3 away(head.x - other.x, 0.0f, head.z - other.z);
+                        atn::Vector3 away = head - other;
+                        away.y = 0.0f;
                         PSVECNormalize(&away, &away);
                         atn::Vector3 at = head + away * 2.0f;
                         at.y -= 1.0f;
@@ -11209,17 +11235,14 @@ void CharaTask::fn_80179AD0(unsigned int mask, int clear) {
 }
 
 // inferred: arena mode 2 (name invented)
-inline bool IsArena2_unk() {
+inline bool IsArena2_unk(MP::Manager2* const& arena) {
     bool result = false;
-    if (lbl_8087F610 != 0 && lbl_8087F610->mMode == 2) {
+    if (arena != 0 && arena->mMode == 2) {
         result = true;
     }
     return result;
 }
 
-// NONMATCHING: ~68% by line (30/94, same instructions) - register names only (mType in r6, the arena
-// bool in r5 in the original); tried a type local, the arena test written inline, nested and as an
-// expression (the nested bool form gets the registers right but keeps 4 extra instructions).
 // inferred: collision mask of the character
 int CharaTask::fn_80179D44() {
     unsigned int mask = 0;
@@ -11246,7 +11269,7 @@ int CharaTask::fn_80179D44() {
         if (kind == 0x23) {
             mask |= 0x80000000;
         }
-        if (IsArena2_unk() && mType == 2 && lbl_8087F430->mOption.mMap == 3 && lbl_8087F430->mOption.mSub == 6) {
+        if (IsArena2_unk(lbl_8087F610) && mType == 2 && lbl_8087F430->mOption.mMap == 3 && lbl_8087F430->mOption.mSub == 6) {
             mask |= 0x80000000;
         }
     }
