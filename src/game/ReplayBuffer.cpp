@@ -231,7 +231,8 @@ static inline unsigned char ToByte_unk(float v) {
 
 // inferred: vector to three half floats (name invented)
 static inline void ToHalf3_unk(short* dst, const atn::Vector3& v) {
-    dst[0] = ToHalf_unk(v.x);
+    float x = v.x;
+    dst[0] = ToHalf_unk(x);
     dst[1] = ToHalf_unk(v.y);
     dst[2] = ToHalf_unk(v.z);
 }
@@ -341,8 +342,20 @@ inline float atn::RenderConfig::GetFrameSpeed_unk() const {
     return m3A4;
 }
 
-// NONMATCHING: 98.91% - registers: the frame pointer (r25 in the original) and the stack slots and FPRs of
-// the bullet loop
+// inferred: records the position and the direction of the homing bullets (name invented)
+static inline void RecordBullets_unk(ReplayFrame_unk* frame) {
+    for (int i = 0; i < 32; i++) {
+        ReplayBullet_unk* entry = &((ReplayBullet_unk*)frame->mBullets)[i];
+        HomingBullet* bullet = &lbl_8087F048->mHomings[i];
+        entry->mPos = bullet->m08;
+        if (bullet->m20.IsZero_unk()) {
+            ToHalf3_unk(entry->mRot, atn::Vector3(0.0f, 0.0f, 0.0f));
+        } else {
+            ToHalf3_unk(entry->mRot, bullet->m20.GetNormalize().ToRotation_unk());
+        }
+    }
+}
+
 // inferred: records a frame every frame time: the party relative to the leader, the friends, the enemies, the
 // gimmick models and the homing bullets
 void ReplayBuffer::fn_8056C3D8() {
@@ -374,16 +387,7 @@ void ReplayBuffer::fn_8056C3D8() {
                 }
             }
             fn_8056D43C(frame, inv.m);
-            for (int i = 0; i < 32; i++) {
-                HomingBullet* bullet = &lbl_8087F048->mHomings[i];
-                ReplayBullet_unk* entry = GetBullet_unk(frame, i);
-                entry->mPos = bullet->m08;
-                if (bullet->m20.IsZero_unk()) {
-                    ToHalf3_unk(entry->mRot, atn::Vector3(0.0f, 0.0f, 0.0f));
-                } else {
-                    ToHalf3_unk(entry->mRot, bullet->m20.GetNormalize().ToRotation_unk());
-                }
-            }
+            RecordBullets_unk(frame);
             m45178 = (m45178 + 1) % 45;
             mFrames[m45178].mNumCharas = 0;
             mFrames[m45178].mNumModels = 0;
@@ -930,8 +934,6 @@ void ReplayBuffer::vf08(EffectEvent_unk* event) {
     }
 }
 
-// NONMATCHING: 98.79% - same registers as fn_8056C3D8 and the stack slots
-// of the bullet loop
 // inferred: records the live frame mLive (the party relative to the leader, the friends and the enemies; the
 // gimmick models and the homing bullets unless `charasOnly`)
 void ReplayBuffer::fn_8056F5B4(int charasOnly) {
@@ -958,17 +960,7 @@ void ReplayBuffer::fn_8056F5B4(int charasOnly) {
     }
     if (charasOnly == 0) {
         fn_8056D43C(&mLive, inv.m);
-        ReplayFrame_unk* frame = &mLive;
-        for (int i = 0; i < 32; i++) {
-            HomingBullet* bullet = &lbl_8087F048->mHomings[i];
-            ReplayBullet_unk* entry = GetBullet_unk(frame, i);
-            entry->mPos = bullet->m08;
-            if (bullet->m20.IsZero_unk()) {
-                ToHalf3_unk(entry->mRot, atn::Vector3(0.0f, 0.0f, 0.0f));
-            } else {
-                ToHalf3_unk(entry->mRot, bullet->m20.GetNormalize().ToRotation_unk());
-            }
-        }
+        RecordBullets_unk(&mLive);
     }
 }
 
