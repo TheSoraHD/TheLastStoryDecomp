@@ -855,9 +855,9 @@ public:
     // inferred: starts an attack (chr::ControlAttack*) toward `pos`
     void fn_801562A0(HitInfo_unk* hit, const atn::Vector3& pos, int type, int a, int b, CharaTask* target,
                      float dist);
-    void fn_80157444(HitInfo_unk* hit, const atn::Vector3& pos);
+    void fn_80157444(HitInfo_unk* hit, const atn::Vector3& pos, float);
     void fn_8015783C(HitInfo_unk* hit, const atn::Vector3& pos, float dist); // inferred: all callers pass f1 (unused here)
-    void fn_80157C34(HitInfo_unk* hit, const atn::Vector3& pos);
+    void fn_80157C34(HitInfo_unk* hit, const atn::Vector3& pos, float);
     void fn_8015802C(HitInfo_unk* hit, CharaTask* target);
     // inferred: name invented
     void SetHit_unk(HitInfo_unk* hit) {

@@ -264,8 +264,6 @@ inline float ComboRate_unk(int combo) {
     return MIN(rate, cap);
 }
 
-// NONMATCHING: 99.88% - register allocation: power, magic and the guard flag get r30/r29/r31
-// instead of r29/r31/r30; the magic product loads the bullet rate first
 int fn_8003F538(HitInfo_unk* data, CharaStatus* attacker, CharaStatus* target, unsigned int flags,
                 const DamageParam_unk* param) {
     int result = 0;
@@ -316,14 +314,15 @@ int fn_8003F538(HitInfo_unk* data, CharaStatus* attacker, CharaStatus* target, u
             magicDefence = 0;
         }
         int magicDamage = MAX(0, (int)(magicRate * (magic - magicDefence) + 0.01f));
-        int damage = MAX(0, power - defence) + magicDamage;
-        GameConfig_unk* config = lbl_8087F0A8;
-        damage = MAX(damage, (int)(config->mPlayer.mAttackMinDamage * (power + magic)));
+        int attackDamage = MAX(0, power - defence);
+        int damage = attackDamage + magicDamage;
+        PlayerConfig_unk* config = &lbl_8087F0A8->mPlayer;
+        damage = MAX(damage, (int)(config->mAttackMinDamage * (power + magic)));
         float rateScale = 0.8f * param->mRate + 0.2f;
         damage = (int)(damage * rateScale);
         damage = (int)(damage * data->m38);
         if (lbl_8087F610 == 0 && attacker->mChara != 0 && target->mChara != 0) {
-            int type = config->mPlayer.mLvBonusType;
+            int type = config->mLvBonusType;
             if ((type == 0 && attacker->mChara->mType == 0 && target->mChara->mType == 2) ||
                 (type == 1 && attacker->mChara->mType == 0 && target->mChara->mType == 2) ||
                 (type == 1 && attacker->mChara->mType == 3 && target->mChara->mType == 2)) {
@@ -359,9 +358,9 @@ int fn_8003F538(HitInfo_unk* data, CharaStatus* attacker, CharaStatus* target, u
         }
         if ((flags & 0x80000000) == 0x80000000) {
             if (attacker->mChara != 0 && attacker->mChara->mType == 0 && data->mId == 0x133) {
-                damage = (int)(damage * config->mPlayer.mHeadShootDamage);
+                damage = (int)(damage * config->mHeadShootDamage);
             } else {
-                damage = (int)(damage * config->mPlayer.mHeadShootSubDamage);
+                damage = (int)(damage * config->mHeadShootSubDamage);
             }
         }
         if ((flags & 0x1000) == 0x1000) {
