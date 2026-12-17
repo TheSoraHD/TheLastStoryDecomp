@@ -1,0 +1,25 @@
+diff --git a/src/game/Em206CocoonMp.cpp b/src/game/Em206CocoonMp.cpp
+index 950d689..e194fc9 100644
+--- a/src/game/Em206CocoonMp.cpp
++++ b/src/game/Em206CocoonMp.cpp
+@@ -916,17 +916,17 @@ void Em206CocoonMp::fn_802BDA04() {
+         m190C = MAX(m190C - 0.01f, 0.2f);
+         float d = m190C;
+         c1.r = body;
++        c1.a = 1.0f;
+         c1.g = body * d;
+         c1.b = body * d;
+-        c1.a = 1.0f;
+         c2.r = arm;
++        c2.a = 1.0f;
+         c2.g = arm * d;
+         c2.b = arm * d;
+-        c2.a = 1.0f;
+         c3.r = leg;
++        c3.a = 1.0f;
+         c3.g = leg * d;
+         c3.b = leg * d;
+-        c3.a = 1.0f;
+     }
+     Color4f_unk white;
+     white.r = 1.0f;

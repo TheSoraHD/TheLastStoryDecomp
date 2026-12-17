@@ -315,10 +315,10 @@ void EnemyTrista::vf10() {
     }
 }
 
+// inferred: the collision world (name invented)
+static inline ColliManager_unk* World_unk() { return lbl_8087EE98; }
 // inferred: side direction of the character (name invented)
-inline atn::Vector3 Side_unk(CharaTask* chara, float up) {
-    atn::Vector3 v(0.0f, up, 0.0f);
-    atn::Vector3 front(0.0f, 0.0f, 1.0f);
+inline atn::Vector3 Side_unk(CharaTask* chara, atn::Vector3 front, atn::Vector3 v) {
     atn::Matrix3x4 m;
     m.SetRotationY_unk(chara->mRot.y);
     PSMTXMultVec(m.m, &front, &front);
@@ -327,8 +327,39 @@ inline atn::Vector3 Side_unk(CharaTask* chara, float up) {
     return side;
 }
 
-// NONMATCHING: 99.56% (fn_8035CE58 out of line, as the original) - stack slots of the temporaries of the side jump (Side_unk) and the registers of
-// SetHit_unk; same code otherwise
+
+// inferred: ray test between the two points 9.5 above the ground; 0 when nothing is hit (name invented)
+static inline int HitLine_unk(CharaTask* self, atn::Vector3 from, atn::Vector3 to) {
+    from.y += 9.5f;
+    to.y += 9.5f;
+    return World_unk()->fn_8004ED34(0, &from, &to, self->fn_80179D44() | 0x80000000, 0, 0);
+}
+
+// inferred: true when the target is far enough and nothing is in the way of the jump (name invented)
+static inline bool IsJump_unk(EnemyTrista* self) {
+    bool jump;
+    if (self->mC58.mC4 == 0) {
+        jump = false;
+    } else {
+        jump = false;
+        if ((self->mC58.mC4->mPos - self->mPos).Length_unk() > 65.0f) {
+            if (HitLine_unk(self, atn::Vector3(self->mPos), atn::Vector3(self->mC58.mC4->mPos)) == 0) {
+                jump = true;
+            }
+        }
+    }
+    return jump;
+}
+
+// inferred: front direction of the character (name invented)
+static inline atn::Vector3 Front1_unk(CharaTask* self) {
+    atn::Vector3 dir(0.0f, 0.0f, 1.0f);
+    Mtx m;
+    PSMTXRotRad(m, 'y', self->mRot.y);
+    PSMTXMultVec(m, &dir, &dir);
+    return dir;
+}
+
 void EnemyTrista::fn_8035C8CC() {
     switch (m55C) {
     case 6:
@@ -339,8 +370,8 @@ void EnemyTrista::fn_8035C8CC() {
             m598 = 0;
             m59D = 0;
             m59C = 0;
-            SetHit_unk(m14EC);
             m594 = 1;
+            SetHit_unk(m14EC);
             m59F = 1;
             ((int*)mControl.get())[7] = 1;
         } else if (m560 == 0x27) {
@@ -350,11 +381,7 @@ void EnemyTrista::fn_8035C8CC() {
     case 7:
         fn_8016E970(3);
         if (m14BC != 0) {
-            atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-            Mtx m;
-            PSMTXRotRad(m, 'y', mRot.y);
-            PSMTXMultVec(m, &dir, &dir);
-            fn_80155790(dir);
+            fn_80155790(Front1_unk(this));
             m14BC = 0;
             m14B8 += 500;
         }
@@ -369,18 +396,16 @@ void EnemyTrista::fn_8035C8CC() {
             fn_80161880(0x142, (int)&target->mMotion.mMtx, 0);
             mFlag5 = 0;
         } else if (m14BC != 0) {
-            atn::Vector3 side = Side_unk(this, 1.0f);
+            atn::Vector3 side = Side_unk(this, atn::Vector3(0.0f, 0.0f, 1.0f), atn::Vector3(0.0f, 1.0f, 0.0f));
             atn::Vector3 from = mPos;
             from.y += 5.0f;
             atn::Vector3 to = from + side * 10.0f;
-            ColliManager_unk* world = lbl_8087EE98;
-            if (world->fn_8004ED34(0, &from, &to, fn_80179D44() | 0x80000000, 0, 0) == 0) {
+            if (World_unk()->fn_8004ED34(0, &from, &to, fn_80179D44() | 0x80000000, 0, 0) == 0) {
                 fn_80155790(side);
             } else {
-                side = Side_unk(this, -1.0f);
+                side = Side_unk(this, atn::Vector3(0.0f, 0.0f, 1.0f), atn::Vector3(0.0f, -1.0f, 0.0f));
                 to = from + side * 10.0f;
-                ColliManager_unk* world2 = lbl_8087EE98;
-                if (world2->fn_8004ED34(0, &from, &to, fn_80179D44() | 0x80000000, 0, 0) == 0) {
+                if (World_unk()->fn_8004ED34(0, &from, &to, fn_80179D44() | 0x80000000, 0, 0) == 0) {
                     fn_80155790(side);
                 }
             }
@@ -395,23 +420,7 @@ void EnemyTrista::fn_8035C8CC() {
                     fn_80178208(new ((MemoryTag)0, "", "", 0) ControlShingan(this, 900000));
                     lbl_8087F430->fn_80370AE4(0x67, 1);
                 } else {
-                    bool jump;
-                    if (mC58.mC4 == 0) {
-                        jump = false;
-                    } else {
-                        jump = false;
-                        if ((mC58.mC4->mPos - mPos).Length_unk() > 65.0f) {
-                            atn::Vector3 from = mPos;
-                            atn::Vector3 to = mC58.mC4->mPos;
-                            from.y += 9.5f;
-                            to.y += 9.5f;
-                            ColliManager_unk* world = lbl_8087EE98;
-                            if (world->fn_8004ED34(0, &from, &to, fn_80179D44() | 0x80000000, 0, 0) == 0) {
-                                jump = true;
-                            }
-                        }
-                    }
-                    if (jump) {
+                    if (IsJump_unk(this)) {
                         m58C = 8;
                         m14B8 = 0;
                         m590 = lbl_8087F048->fn_800F8548();

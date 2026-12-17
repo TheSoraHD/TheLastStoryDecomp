@@ -1580,7 +1580,7 @@
   "classes": [
    "Em202SpiderBase"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em203GreaterDaemon.cpp",
@@ -1608,7 +1608,7 @@
   "classes": [
    "Em204Mulue"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em204BigMulue.cpp",
@@ -1622,7 +1622,7 @@
   "classes": [
    "Em204MulueMp"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em205Ogre.cpp",

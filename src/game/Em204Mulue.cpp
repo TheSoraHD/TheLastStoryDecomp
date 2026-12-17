@@ -892,10 +892,14 @@ void Em204Mulue::fn_802A8718() {
     }
 }
 
-// NONMATCHING: 99.97% - `frame` in f20 (the original shares f21 with a loop constant)
+// inferred: current frame of the first track (name invented)
+static inline float Frame_unk(CharaTask* chara) {
+    float frame = chara->mMotion.mTracks[0].m08;
+    return frame;
+}
+
 void Em204Mulue::fn_802A8BBC() {
-    float frame = mMotion.mTracks[0].m08;
-    if (frame >= mMotion.fn_80097D7C(0)) {
+    if (Frame_unk(this) >= mMotion.fn_80097D7C(0)) {
         CharaTask* found = 0;
         float best = 1e16f;
         for (PlayerTask* c = lbl_8087F8A0->mHead; c != 0; c = c->mNext) {

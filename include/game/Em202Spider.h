@@ -51,8 +51,7 @@ public:
 
     void fn_802829DC(); // inferred: death
     inline void ResetState_unk();
-    inline void Dash_unk(const atn::Vector3& rot);
-    inline void Attack_unk(HitInfo_unk* const& skill);
+    inline void Dash_unk(const atn::Vector3& rot, atn::Vector3, atn::Vector3);
     void fn_8027EB14(); // inferred: chooses the next action
     void fn_8027F504();
     void fn_8027FA7C(); // inferred: state 5

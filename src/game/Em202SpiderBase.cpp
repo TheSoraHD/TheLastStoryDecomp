@@ -463,22 +463,25 @@ void Em202SpiderBase::vf40(HitMsg_unk* msg) {
     }
 }
 
-// NONMATCHING: 99.08% - stack slots of the destination and scheduling of the two int->float conversions of
-// the frame count (as Em308ParmCrab::vf80)
-// inferred: jumps to pos + offset (state 13) in the frames of the motion 0x68
 // inferred: gravity per frame (as Gravity_unk of game/Em308ParmCrab.cpp; name invented)
 inline float SpiderGravity_unk(GameConfig_unk* s) {
     return -98.1f / (float)(s->m030 * s->m030);
 }
 
-// inferred: start of the jump towards `dest` (the destination is a temporary of the caller: its slot is below
-// the temporaries of the inline, as in the original); name invented
-static inline void SpiderJump_unk(Em202SpiderBase* self, const atn::Vector3& dest) {
+// inferred: v / t (name invented)
+static inline atn::Vector3 Part_unk(const atn::Vector3& v, float t) {
+    float inv = 1.0f / t;
+    return v * inv;
+}
+// inferred: start of the jump towards `pos` + `offset` (name invented)
+static inline void SpiderJump_unk(Em202SpiderBase* self, const atn::Vector3& pos, const atn::Vector3& offset) {
+    atn::Vector3 dest = pos + offset;
     self->m159C = (int)self->mMotion.fn_80097D7C(0);
-    self->m1548 = (dest - self->mPos) * (1.0f / (float)self->m159C);
+    atn::VecAssign_unk(self->m1548, Part_unk(dest - self->mPos, (float)self->m159C));
     self->m1548.y -= 0.5f * ((float)self->m159C * SpiderGravity_unk(lbl_8087F0A8));
 }
 
+// inferred: jumps to pos + offset (state 13) in the frames of the motion 0x68
 void Em202SpiderBase::vf80(const atn::Vector3& pos, const atn::Vector3& offset) {
     ResetAttack_unk();
     m58C = 13;
@@ -487,7 +490,7 @@ void Em202SpiderBase::vf80(const atn::Vector3& pos, const atn::Vector3& offset) 
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
     mMotion.fn_80097C08(0, 0x68, 0.0f, 0, 0, 1, 0.1f);
-    SpiderJump_unk(this, pos + offset);
+    SpiderJump_unk(this, pos, offset);
     m1590 = 0;
     mColli.mFlags &= ~1;
 }

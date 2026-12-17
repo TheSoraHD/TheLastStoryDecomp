@@ -485,12 +485,17 @@ atn::Vector3 Em204BigMulue::vf64(int center) {
     return r;
 }
 
-// NONMATCHING: 97.60% - load order of the flags word and the next step, registers of the inlined motion helper
+// inferred: turns on the capsules of the "Collision" lines (name invented)
+static inline void Show_unk(Em204BigMulue* self) {
+        for (unsigned int i = 0; i < self->m1558.size(); i++) {
+            self->m1564[i].mFlags |= 1;
+        }
+}
 void Em204BigMulue::vf100(int state) {
     if (CharaTask::mFlag2) {
         return;
     }
-    int step = m14DC;
+    const int& step = m14DC;
     int frame = m14C0;
     m14BC = 0;
     m14C0 = 0;
@@ -520,9 +525,7 @@ void Em204BigMulue::vf100(int state) {
     switch (m58C) {
     case 6:
         mFlag30 = 1;
-        for (unsigned int i = 0; i < m1558.size(); i++) {
-            m1564[i].mFlags |= 1;
-        }
+        Show_unk(this);
         break;
     case 7:
         fn_802B1744(2, 1, m1524, 0.0f);
@@ -969,16 +972,12 @@ int Em204BigMulue::fn_802B0430(int state, float* over) {
     return result;
 }
 
-// NONMATCHING: 99.36% - stack slots of the two vectors and operand order of 2.0f * m1524 (the copy into
-// target from a local: 98.98 -> 99.36)
 int Em204BigMulue::fn_802B07F0(int range) {
     int prev = m150C;
     atn::Vector3 target;
     if (fn_802B12D8(&m1500, 1.0f, 90.0f, 0.0f)) {
-        atn::Vector3 d = m1500 - mPos;
         m150C = -1;
-        atn::Vector3 v = mPos - d;
-        atn::VecAssign_unk(target, v);
+        atn::VecAssign_unk(target, mPos - (m1500 - mPos));
     } else {
         m150C = 1;
         __VecCopy(&target.x, &m1500.x);
@@ -1007,8 +1006,7 @@ int Em204BigMulue::fn_802B07F0(int range) {
         fn_802B12D8(&target, 1.0f, 0.1f, 10.0f);
         fn_802B17AC((float)m150C, 1.0f, 0.0f);
     }
-    atn::Vector3 d = target - mPos;
-    return PSVECSquareMag(&d) < (float)(range * range);
+    return PSVECSquareMag(&(target - mPos)) < (float)(range * range);
 }
 
 // inferred: the yaw read into a local and the debug distance by LengthSq_unk (mutation sweep); the stack order of
@@ -1148,10 +1146,10 @@ int Em204BigMulue::fn_802B12D8(const atn::Vector3* target, float rate, float lim
 }
 
 void Em204BigMulue::fn_802B1744(int motion, int loop, float speed, float blend) {
-    if ((float)__fabs(speed) < 1.1920929e-7f) {
+    if (atn::Abs_unk(speed) < 1.1920929e-7f) {
         speed = m1524;
     }
-    if ((float)__fabs(blend) < 1.1920929e-7f) {
+    if (atn::Abs_unk(blend) < 1.1920929e-7f) {
         blend = m1528;
     }
     mMotion.m34C = 1;
@@ -1162,10 +1160,10 @@ void Em204BigMulue::fn_802B1744(int motion, int loop, float speed, float blend) 
 
 
 void Em204BigMulue::fn_802B17AC(float dist, float frames, float speed) {
-    if ((float)__fabs(frames) < 1.1920929e-7f) {
+    if (atn::Abs_unk(frames) < 1.1920929e-7f) {
         frames = mMotion.fn_80097D7C(0);
     }
-    if ((float)__fabs(speed) < 1.1920929e-7f) {
+    if (atn::Abs_unk(speed) < 1.1920929e-7f) {
         speed = mMotion.mTracks[0].m0C;
     }
     float step = speed * (dist / frames);
