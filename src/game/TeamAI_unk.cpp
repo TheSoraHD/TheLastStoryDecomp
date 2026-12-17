@@ -242,8 +242,9 @@ float TeamAI_unk::fn_805AE454() {
     float hp = 0.0f;
     for (int i = 0; i < mNumMembers; i++) {
         CharaTask* chara = mMembers[i];
-        hp += chara->mStatus.m04;
-        max += chara->mStatus.mParamB.m84;
+        CharaStatus* const& status = &chara->mStatus;
+        hp += status->m04;
+        max += status->mParamB.m84;
     }
     if (max == 0) {
         return 0.0f;
