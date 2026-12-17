@@ -296,7 +296,7 @@ static inline void UnpackMtx_unk(Mtx dst, const short (*src)[4]) {
 
 // inferred: puts a recorded character back, relative to the matrix `leader` (name invented)
 static inline void RestoreChara_unk(ReplayChara_unk* entry, Mtx leader) {
-    atn::Model* model = &entry->mChara->mMotion;
+    atn::Model* model = entry->mChara->GetModel_unk();
     int node = entry->mNode;
     model->m20C_15_8 = model->m50;
     model->m50 = node;
@@ -317,19 +317,6 @@ static inline void RestoreChara_unk(ReplayChara_unk* entry, Mtx leader) {
         entry->mChara->fn_8014EEC4(1);
     }
     entry->mChara->fn_80148B38(dist);
-}
-
-// inferred: puts a recorded model back (name invented)
-static inline void RestoreModel_unk(ReplayModel_unk* entry, Mtx leader) {
-    atn::Model* model = entry->mModel;
-    Mtx world;
-    Mtx mtx;
-    float (*m)[4] = mtx;
-    ReplayBlend_unk out;
-    UnpackMtx_unk(m, entry->mMtx);
-    out.mBlend = 0;
-    PSMTXConcat(leader, m, world);
-    fn_8056A9E4(model, &entry->mTrack, 1, world, &out, 0, 0.0f);
 }
 
 void ReplayRecorder_unk::fn_8056BD34() {
@@ -846,22 +833,29 @@ void ReplayBuffer::fn_8056DACC(int frame) {
     }
 }
 
-// inferred: world matrix of a recorded homing bullet (as in fn_8056FC24); name invented
-// inferred: the three rotations in an inline (stack slots of their matrices; name invented)
-static inline void RotZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
+// inferred: m = m * rot_z * rot_y * rot_x (name invented)
+static inline atn::Matrix3x4& RotZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
     __MtxRotate(m.m, 'z', rot.z);
     __MtxRotate(m.m, 'y', rot.y);
     __MtxRotate(m.m, 'x', rot.x);
+    return m;
 }
-static inline void BulletMtx_unk(ReplayBullet_unk* entry, Mtx trans) {
-    PSMTXTrans(trans, entry->mPos.x, entry->mPos.y, entry->mPos.z);
-    atn::Vector3 rot(FromHalf_unk(entry->mRot[0]), FromHalf_unk(entry->mRot[1]), FromHalf_unk(entry->mRot[2]));
+// inferred: turns `mtx` in its own axes (as atn::Matrix3x4::RotateZYX_unk, with one more inline level; name invented)
+static inline void RotateLocal_unk(atn::Matrix3x4& mtx, const atn::Vector3& rot) {
+    atn::Matrix3x4 t;
     atn::Matrix3x4 m;
     m.SetIdentity();
-    RotZYX_unk(m, rot);
-    Mtx world;
-    PSMTXConcat(trans, m.m, world);
-    __MtxCopy(trans, world);
+    PSMTXConcat(mtx.m, RotZYX_unk(m, rot).m, t.m);
+    mtx = t;
+}
+// inferred: three half floats to a vector (name invented)
+static inline atn::Vector3 FromHalf3_unk(const short* src) {
+    return atn::Vector3(FromHalf_unk(src[0]), FromHalf_unk(src[1]), FromHalf_unk(src[2]));
+}
+// inferred: homing bullet `i` (name invented)
+static inline HomingBullet* HomingOf_unk(int i) {
+    HomingBullet* homings = lbl_8087F048->mHomings;
+    return &homings[i];
 }
 
 // NONMATCHING: 88.9% - stack slots of the matrices of __MtxRotate (the original puts them in the opposite order),
@@ -880,33 +874,39 @@ void ReplayBuffer::fn_8056E918(int frame) {
     if (!even || b >= -1) {
         ReplayFrame_unk* cur = &mFrames[idx];
         for (int i = 0; i < 32; i++) {
-            Mtx trans;
-            BulletMtx_unk(GetBullet_unk(cur, i), trans);
-            lbl_8087F048->mHomings[i].vf14(trans);
+            ReplayBullet_unk* entry = GetBullet_unk(cur, i);
+            atn::Matrix3x4 trans;
+            PSMTXTrans(trans.m, entry->mPos.x, entry->mPos.y, entry->mPos.z);
+            RotateLocal_unk(trans, FromHalf3_unk(entry->mRot));
+            HomingOf_unk(i)->vf14(trans.m);
         }
         return;
     }
     ReplayFrame_unk* cur = &mFrames[idx];
     ReplayFrame_unk* next = &mFrames[(idx + 1) % 45];
     for (int i = 0; i < 32; i++) {
-        Mtx trans;
-        BulletMtx_unk(GetBullet_unk(cur, i), trans);
-        Mtx trans2;
-        BulletMtx_unk(GetBullet_unk(next, i), trans2);
+        ReplayBullet_unk* entry = GetBullet_unk(cur, i);
+        atn::Matrix3x4 trans;
+        PSMTXTrans(trans.m, entry->mPos.x, entry->mPos.y, entry->mPos.z);
+        RotateLocal_unk(trans, FromHalf3_unk(entry->mRot));
+        ReplayBullet_unk* entry2 = GetBullet_unk(next, i);
+        atn::Matrix3x4 trans2;
+        PSMTXTrans(trans2.m, entry2->mPos.x, entry2->mPos.y, entry2->mPos.z);
+        RotateLocal_unk(trans2, FromHalf3_unk(entry2->mRot));
         Mtx mtx;
-        mtx[0][0] = (trans[0][0] + trans2[0][0]) * 0.5f;
-        mtx[0][1] = (trans[0][1] + trans2[0][1]) * 0.5f;
-        mtx[0][2] = (trans[0][2] + trans2[0][2]) * 0.5f;
-        mtx[0][3] = (trans[0][3] + trans2[0][3]) * 0.5f;
-        mtx[1][0] = (trans[1][0] + trans2[1][0]) * 0.5f;
-        mtx[1][1] = (trans[1][1] + trans2[1][1]) * 0.5f;
-        mtx[1][2] = (trans[1][2] + trans2[1][2]) * 0.5f;
-        mtx[1][3] = (trans[1][3] + trans2[1][3]) * 0.5f;
-        mtx[2][0] = (trans[2][0] + trans2[2][0]) * 0.5f;
-        mtx[2][1] = (trans[2][1] + trans2[2][1]) * 0.5f;
-        mtx[2][2] = (trans[2][2] + trans2[2][2]) * 0.5f;
-        mtx[2][3] = (trans[2][3] + trans2[2][3]) * 0.5f;
-        lbl_8087F048->mHomings[i].vf14(mtx);
+        mtx[0][0] = (trans.m[0][0] + trans2.m[0][0]) * 0.5f;
+        mtx[0][1] = (trans.m[0][1] + trans2.m[0][1]) * 0.5f;
+        mtx[0][2] = (trans.m[0][2] + trans2.m[0][2]) * 0.5f;
+        mtx[0][3] = (trans.m[0][3] + trans2.m[0][3]) * 0.5f;
+        mtx[1][0] = (trans.m[1][0] + trans2.m[1][0]) * 0.5f;
+        mtx[1][1] = (trans.m[1][1] + trans2.m[1][1]) * 0.5f;
+        mtx[1][2] = (trans.m[1][2] + trans2.m[1][2]) * 0.5f;
+        mtx[1][3] = (trans.m[1][3] + trans2.m[1][3]) * 0.5f;
+        mtx[2][0] = (trans.m[2][0] + trans2.m[2][0]) * 0.5f;
+        mtx[2][1] = (trans.m[2][1] + trans2.m[2][1]) * 0.5f;
+        mtx[2][2] = (trans.m[2][2] + trans2.m[2][2]) * 0.5f;
+        mtx[2][3] = (trans.m[2][3] + trans2.m[2][3]) * 0.5f;
+        HomingOf_unk(i)->vf14(mtx);
     }
 }
 
@@ -982,42 +982,13 @@ void ReplayBuffer::fn_8056F5B4(int charasOnly) {
     }
 }
 
-// NONMATCHING: 96.63% - stack frame 0x40 smaller (slots of the matrices) and registers of the entry pointers
 // inferred: puts the live frame mLive back: the characters (as ReplayRecorder_unk::fn_8056BD34) and, unless
 // `charasOnly`, the gimmick models and the homing bullets
 void ReplayBuffer::fn_8056FC24(int charasOnly) {
+    atn::Matrix3x4 trans;
     ReplayFrame_unk* frame = &mLive;
-    int i = 0;
-    if (frame->mNumCharas > 0) {
-    for (; i < frame->mNumCharas; i++) {
-        ReplayChara_unk* entry = &frame->mCharas[i];
-        atn::Model* model = &entry->mChara->mMotion;
-        int node = entry->mNode;
-        model->m20C_15_8 = model->m50;
-        model->m50 = node;
-        model->m34C = entry->m06;
-        Mtx mtx;
-        for (unsigned int j = 0; j < 12; j++) {
-            unsigned int r = j >> 2;
-            unsigned int c = j & 3;
-            mtx[r][c] = FromHalf_unk(entry->mMtx[r][c]);
-        }
-        float angle = FromHalf_unk(entry->mAngle);
-        ReplayBlend_unk out;
-        out.mBlend = 0;
-        Mtx world;
-        PSMTXConcat(frame->mLeaderMtx.m, mtx, world);
-        fn_8056A9E4(model, entry->mTracks, 4, world, &out, entry, angle);
-        atn::Vector3 pos(model->mMtx.m[0][3], model->mMtx.m[1][3], model->mMtx.m[2][3]);
-        atn::Vector3 d = atn::RenderManager::instance_->mCamera.mPos - pos;
-        float dist = d.LengthSq_unk();
-        if (entry->mMotion >= 0) {
-            entry->mChara->fn_8014DEE4(entry->mMotion, 1, 0);
-        } else {
-            entry->mChara->fn_8014EEC4(1);
-        }
-        entry->mChara->fn_80148B38(dist);
-    }
+    for (int i = 0; i < frame->mNumCharas; i++) {
+        RestoreChara_unk(&frame->mCharas[i], frame->mLeaderMtx.m);
     }
     if (charasOnly != 0) {
         return;
@@ -1025,32 +996,23 @@ void ReplayBuffer::fn_8056FC24(int charasOnly) {
     for (int i = 0; i < frame->mNumModels; i++) {
         ReplayModel_unk* entry = &frame->mModels[i];
         atn::Model* model = entry->mModel;
+        Mtx world;
         Mtx mtx;
+        ReplayBlend_unk out;
         for (unsigned int j = 0; j < 12; j++) {
             unsigned int r = j >> 2;
             unsigned int c = j & 3;
             mtx[r][c] = FromHalf_unk(entry->mMtx[r][c]);
         }
-        ReplayBlend_unk out;
         out.mBlend = 0;
-        Mtx world;
         PSMTXConcat(frame->mLeaderMtx.m, mtx, world);
         fn_8056A9E4(model, &entry->mTrack, 1, world, &out, 0, 0.0f);
     }
     for (int i = 0; i < 32; i++) {
         ReplayBullet_unk* entry = GetBullet_unk(frame, i);
-        Mtx trans;
-        PSMTXTrans(trans, entry->mPos.x, entry->mPos.y, entry->mPos.z);
-        atn::Vector3 rot(FromHalf_unk(entry->mRot[0]), FromHalf_unk(entry->mRot[1]), FromHalf_unk(entry->mRot[2]));
-        atn::Matrix3x4 m;
-        m.SetIdentity();
-        __MtxRotate(m.m, 'z', rot.z);
-        __MtxRotate(m.m, 'y', rot.y);
-        __MtxRotate(m.m, 'x', rot.x);
-        Mtx world;
-        PSMTXConcat(trans, m.m, world);
-        __MtxCopy(trans, world);
-        lbl_8087F048->mHomings[i].vf14(trans);
+        PSMTXTrans(trans.m, entry->mPos.x, entry->mPos.y, entry->mPos.z);
+        RotateLocal_unk(trans, FromHalf3_unk(entry->mRot));
+        HomingOf_unk(i)->vf14(trans.m);
     }
 }
 
