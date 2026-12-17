@@ -7882,7 +7882,7 @@ void CharaTask::fn_801562A0(HitInfo_unk* hit, const atn::Vector3& pos, int type,
 }
 
 // inferred: next attack of a combo toward `pos`
-void CharaTask::fn_80157444(HitInfo_unk* hit, const atn::Vector3& pos) {
+void CharaTask::fn_80157444(HitInfo_unk* hit, const atn::Vector3& pos, float) {
     m59D = 0;
     m59C = 1;
     m59F = 0;
@@ -7938,7 +7938,7 @@ void CharaTask::fn_8015783C(HitInfo_unk* hit, const atn::Vector3& pos, float dis
 }
 
 // inferred: side wall attack toward `pos`
-void CharaTask::fn_80157C34(HitInfo_unk* hit, const atn::Vector3& pos) {
+void CharaTask::fn_80157C34(HitInfo_unk* hit, const atn::Vector3& pos, float) {
     m59D = 1;
     m59C = 0;
     m59F = 0;

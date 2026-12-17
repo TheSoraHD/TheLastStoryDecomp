@@ -1779,8 +1779,12 @@ void BattleCharaTask::vf44() {
     m1470.m00 = 0;
 }
 
-// NONMATCHING: 98.1% - cases 1 and 2 of mC48 become a range compare; the original keeps f1 = radius for
-// fn_80157444/fn_80157C34
+// inferred: direction of the camera of the field (name invented)
+static inline void CameraDir_unk(atn::Vector3& dir, GameTask* field) {
+    dir = field->mCamera.mCamera.mTarget - field->mCamera.mCamera.mPos;
+    PSVECNormalize(&dir, &dir);
+}
+
 // inferred: starts the attack `id` (200: normal attack) at `target`/`pos`; type and mode pass through to
 // CharaTask::fn_801562A0
 void BattleCharaTask::fn_800E8688(int id, int b, CharaTask* target, const atn::Vector3* point, int type, int mode) {
@@ -1789,15 +1793,15 @@ void BattleCharaTask::fn_800E8688(int id, int b, CharaTask* target, const atn::V
     }
     m1460 = 0;
     if (target != 0 && id == 200) {
-        atn::Vector3 d = target->mPos - mPos;
-        float dist = PSVECMag(&d) - target->m5B0;
+        float dist = (target->mPos - mPos).Length_unk() - target->m5B0;
         if (dist < target->vf70()) {
             int kind = target->vf68(this);
             if (kind != 0) {
                 target->vf6C(kind, this);
                 switch (kind) {
                 case 8: {
-                    atn::Vector3 dir(target->mPos.x - mPos.x, 0.0f, target->mPos.z - mPos.z);
+                    atn::Vector3 dir = target->mPos - mPos;
+                    dir.y = 0.0f;
                     PSVECNormalize(&dir, &dir);
                     m590 = lbl_8087F048->fn_800F8548();
                     m594 = 1;
@@ -1809,15 +1813,16 @@ void BattleCharaTask::fn_800E8688(int id, int b, CharaTask* target, const atn::V
                     m5A0 = 1.0f;
                     fn_80178208(new ((MemoryTag)3, "", "", 0)
                                     chr::ControlAttackLastOne(this, dir, target, 9, fn_80219E6C(0xE2)));
-                    m58C = 1;
                     mFlag5 = 0;
+                    m58C = 1;
                     return;
                 }
                 case 9:
                 case 10:
                 case 11:
                 case 12: {
-                    atn::Vector3 dir(target->mPos.x - mPos.x, 0.0f, target->mPos.z - mPos.z);
+                    atn::Vector3 dir = target->mPos - mPos;
+                    dir.y = 0.0f;
                     PSVECNormalize(&dir, &dir);
                     m590 = lbl_8087F048->fn_800F8548();
                     m594 = 1;
@@ -1829,8 +1834,8 @@ void BattleCharaTask::fn_800E8688(int id, int b, CharaTask* target, const atn::V
                     m5A0 = 1.0f;
                     fn_80178208(new ((MemoryTag)3, "", "", 0)
                                     chr::ControlAttackLastOne(this, dir, target, kind, fn_80219E6C(0xE2)));
-                    m58C = 1;
                     mFlag5 = 0;
+                    m58C = 1;
                     return;
                 }
                 }
@@ -1864,33 +1869,25 @@ void BattleCharaTask::fn_800E8688(int id, int b, CharaTask* target, const atn::V
         }
     }
     if (!found && mFlag31) {
-        switch (mC48) {
-        case 1:
-        case 2: {
+        if (mC48 == 1 || mC48 == 2) {
             mPos += mC48 == 1 ? mC14 * -5.0f : mC14 * 5.0f;
             atn::Vector3 dir;
-            dir = lbl_8087F430->mCamera.mCamera.mTarget - lbl_8087F430->mCamera.mCamera.mPos;
-            PSVECNormalize(&dir, &dir);
+            CameraDir_unk(dir, lbl_8087F430);
             dir *= 80.0f;
             found = 1;
             far = 1;
-            pos = mPos + dir;
+            atn::VecAssign_unk(pos, mPos + dir);
             fn_801539E0();
-            break;
-        }
-        case 3: {
+        } else if (mC48 == 3) {
             atn::Vector3 dir;
-            dir = lbl_8087F430->mCamera.mCamera.mTarget - lbl_8087F430->mCamera.mCamera.mPos;
-            PSVECNormalize(&dir, &dir);
+            CameraDir_unk(dir, lbl_8087F430);
             dir *= 80.0f;
             found = 1;
             type = 2;
             far = 1;
-            pos = mPos + dir;
+            atn::VecAssign_unk(pos, mPos + dir);
             fn_801539E0();
-            break;
-        }
-        default:
+        } else {
             pos.x = 0.0f;
             pos.y = 0.0f;
             pos.z = 1.0f;
@@ -1899,7 +1896,6 @@ void BattleCharaTask::fn_800E8688(int id, int b, CharaTask* target, const atn::V
             PSMTXMultVec(m, &pos, &pos);
             found = 1;
             pos += mPos;
-            break;
         }
     }
     atn::Vector3 rot = fn_80178018();
@@ -1945,21 +1941,21 @@ void BattleCharaTask::fn_800E8688(int id, int b, CharaTask* target, const atn::V
         m638 = hit;
     } else if (mFlagC30) {
         m594 = config->mPlayer.m274;
-        fn_80157444(hit, pos);
+        fn_80157444(hit, pos, radius);
     } else {
         m594 = id == 200 ? config->mPlayer.m270 : -1;
         if (mode == 2) {
             fn_8015783C(hit, pos, radius);
         } else if (mode == 4) {
-            fn_80157C34(hit, pos);
+            fn_80157C34(hit, pos, radius);
         } else if (target != 0 && mode == 5) {
             fn_8015802C(hit, target);
         } else {
             fn_801562A0(hit, pos, type, far, b, 0, radius);
         }
     }
-    m598 = 0;
     int manual = 0;
+    m598 = manual;
     if (config->mPlayer.m318 != 0) {
         if (mType == 0 && SetConfig::sInstance->mControl.mAttackType != 0) {
             manual = 1;

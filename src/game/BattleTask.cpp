@@ -719,24 +719,33 @@ int BattleTask::fn_800F3B4C() {
     return loading;
 }
 
-// NONMATCHING: 92.9% - registers: in the original the marker of entry i is reached through a separate offset (i * 0x78
-// added to this + 0x30000) and its zero stores use their own register
+// inferred: clears the marker of the entry `i` (name invented)
+static inline void ResetMarker_unk(BattleMarkers_unk& markers, unsigned int i) {
+    BattleMarker_unk* marker = &markers.mItems[i];
+    marker->m70 = 0;
+    marker->mFlags = 0;
+    marker->mMode = 0;
+}
+
+// inferred: clears the characters, their hate and the target markers (name invented)
+static inline void ResetCharas_unk(BattleTask* task) {
+    for (int i = 0; i < 0x48; i++) {
+        task->mCharas[i].mChara = 0;
+        task->mCharas[i].m92D = 0;
+        task->mCharas[i].m248 = 1.0f;
+        task->mCharas[i].m92E = 0;
+        task->mCharas[i].m92F = 0;
+        task->mCharas[i].fn_801081D8();
+        memset(task->m391E0[i].m, 0, sizeof(task->m391E0[i].m));
+        ResetMarker_unk(task->mMarkers, i);
+    }
+}
+
 // inferred: resets the battle (GameTask::vf10 at a map change): removes the bullets and clears the characters,
 // their hate, the target markers and the effect slots. Called by game/GameTask.cpp
 void BattleTask::fn_800F3D28() {
     fn_801011B8();
-    for (int i = 0; i < 0x48; i++) {
-        mCharas[i].mChara = 0;
-        mCharas[i].m92D = 0;
-        mCharas[i].m248 = 1.0f;
-        mCharas[i].m92E = 0;
-        mCharas[i].m92F = 0;
-        mCharas[i].fn_801081D8();
-        memset(m391E0[i].m, 0, sizeof(m391E0[i].m));
-        mMarkers.mItems[i].m70 = 0;
-        mMarkers.mItems[i].mFlags = 0;
-        mMarkers.mItems[i].mMode = 0;
-    }
+    ResetCharas_unk(this);
     mCharaCount = 0;
     mTimers.mCount = 0;
     mStuns.clear();
@@ -3618,13 +3627,22 @@ int BattleTask::fn_800FDF14(BattleCalcParam_unk* p) {
     return 1;
 }
 
+// inferred: height of the center of the collision (name invented)
+static inline float HeightOf_unk(const CharaTask* chara) {
+    return chara->m5B0;
+}
+// inferred: entry `i` of the targets (name invented)
+static inline CharaTask* const& TargetAt_unk(const BattleTargets_unk& targets, unsigned int i) {
+    return targets.mData[i];
+}
+
 // inferred: character of the camera targets ahead of `chara` (facing `rot->y`) with the nearest hit sphere inside
 // `range` (half of it while fn_801789D8 holds, unless the target has mFlag22) and the cone `theta`, the distance
 // weighted by the angle; a sphere at the reference point wins at once. `all` = 0 skips the party, `aimed` skips the
 // targets with mFlagB6 and favours the enemy that targets `chara`. Two maps limit the height difference
-// NONMATCHING: 97.1% - registers of the arguments permuted, the height sum with the operands swapped
 CharaTask* BattleTask::fn_800FFE68(CharaTask* chara, const atn::Vector3* rot, int all, int aimed, float range,
                                     float theta) {
+    CharaTask* target;
     if (chara == 0) {
         return 0;
     }
@@ -3632,12 +3650,13 @@ CharaTask* BattleTask::fn_800FFE68(CharaTask* chara, const atn::Vector3* rot, in
     float best = 1e16f;
     CharaTask* found = 0;
     int busy = chara->fn_801789D8(0, 0x440000);
+    float yaw = rot->y;
     atn::Vector3 dir(0.0f, 0.0f, 1.0f);
     Mtx m;
-    PSMTXRotRad(m, 'y', rot->y);
+    PSMTXRotRad(m, 'y', yaw);
     PSMTXMultVec(m, &dir, &dir);
     atn::Vector3 pos = chara->mPos;
-    pos.y += chara->m5B0;
+    pos.y += HeightOf_unk(chara);
     if (chara->mFlagB9) {
         pos -= atn::Vector3(0.0f, 24.0f, -2.0f);
     }
@@ -3664,24 +3683,24 @@ CharaTask* BattleTask::fn_800FFE68(CharaTask* chara, const atn::Vector3* rot, in
             }
         }
         float limit = range;
-        CharaTask* target = mTargets.mData[i];
+        target = mTargets.mData[i];
         if (busy != 0 && target->mFlag22 != 1) {
             limit *= 0.5f;
         }
         for (unsigned int j = 0; j < target->m624.mSize; j++) {
-            if ((target->m624.mData[j].m00 & 8) == 8) {
+            if ((target->m624[j].m00 & 8) == 8) {
                 continue;
             }
-            atn::Vector3 d = target->m624.mData[j].m04.mCenter - pos;
+            atn::Vector3 d = target->m624[j].m04.mCenter - pos;
             float dist = PSVECMag(&d);
             if (0.0f == dist) {
                 best = dist;
                 found = mTargets.mData[i];
                 continue;
             }
-            dist -= target->m624.mData[j].m04.mRadius;
-            if (aimed != 0 && !mTargets.mData[i]->IsPartyMember_unk() && mTargets.mData[i]->mC58.mC4 == chara &&
-                ((BattleCharaTask*)mTargets.mData[i])->vfE4()) {
+            dist -= target->m624[j].m04.mRadius;
+            if (aimed != 0 && !TargetAt_unk(mTargets, i)->IsPartyMember_unk() && TargetAt_unk(mTargets, i)->mC58.mC4 == chara &&
+                ((BattleCharaTask*)TargetAt_unk(mTargets, i))->vfE4()) {
                 dist *= 0.001f;
             }
             PSVECNormalize(&d, &d);
@@ -3731,10 +3750,6 @@ CharaTask* BattleTask::fn_801002DC(CharaTask* chara, const atn::Vector3* pos, co
     return found;
 }
 
-// inferred: height of the center of the collision (name invented)
-static inline float HeightOf_unk(const CharaTask* chara) {
-    return chara->m5B0;
-}
 
 // inferred: aim of `chara` at the nearest hit sphere of the character found ahead by fn_800FFE68 (2 * `range`,
 // full turn): within `range` (on the ground plane with a height limit in multiplayer modes 0/1) and inside the cone
@@ -3818,13 +3833,17 @@ int BattleTask::fn_801004FC(BattleTarget_unk* out, CharaTask* chara, const atn::
 
 extern "C" GameUI* lbl_8087F490;
 
+// inferred: character of a list entry (names invented)
+struct CharaRef_unk {
+    CharaRef_unk(CharaTask* chara) : mChara(chara) {}
+    CharaTask* mChara;
+};
+
 // inferred: aim of `chara` among the characters near the player (GameUI::m85C): the hit sphere ahead of the facing
 // `rot->y`, within `range` and the cone `angle`, with the smallest distance weighted by the angle (a sphere at the
 // center of `chara` wins at once). called by BattleCharaTask
-// NONMATCHING: 99.75% - only r27/r28 (`other` and the pointer of the outer loop) swapped
 int BattleTask::fn_8010089C(BattleTarget_unk* out, CharaTask* chara, const atn::Vector3* rot,
                            float range, float angle) {
-    CharaTask* other;
     float cosMax;
     float best = 2.0f * range;
     FixedArray_unk<CharaTask*, 4>* list = &lbl_8087F490->m85C;
@@ -3839,9 +3858,9 @@ int BattleTask::fn_8010089C(BattleTarget_unk* out, CharaTask* chara, const atn::
     atn::Vector3 center = chara->mPos;
     center.y += HeightOf_unk(chara);
     for (unsigned int i = 0; i < list->mSize; i++) {
-        other = list->mData[i];
-        for (unsigned int j = 0; j < other->m624.mSize; j++) {
-            atn::Vector3 d = other->m624[j].m04.mCenter - center;
+        CharaRef_unk other(list->mData[i]);
+        for (unsigned int j = 0; j < other.mChara->m624.mSize; j++) {
+            atn::Vector3 d = other.mChara->m624[j].m04.mCenter - center;
             float dist = PSVECMag(&d);
             if (0.0f == dist || d.x * d.x + d.z * d.z < 0.00001f) {
                 best = dist;
@@ -3849,7 +3868,7 @@ int BattleTask::fn_8010089C(BattleTarget_unk* out, CharaTask* chara, const atn::
                 found = j;
                 continue;
             }
-            dist -= other->m624[j].m04.mRadius;
+            dist -= other.mChara->m624[j].m04.mRadius;
             d.y = 0.0f;
             PSVECNormalize(&d, &d);
             float dot = PSVECDotProduct(&d, &dir);
