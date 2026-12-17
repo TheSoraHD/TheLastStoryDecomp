@@ -105,7 +105,7 @@ int ControlCliffhang::vf0C() {
                 }
                 if (id >= 0) {
                     m08 = 1;
-                    motion->fn_80097C08(0, id, 0, 0, 1, 0.0f, 0.1f);
+                    motion->fn_80097C08(0, id, 0.0f, 0, 0, 1, 0.1f);
                     if ((m80 & 8) == 8) {
                         motion->mTracks[0].m0C = 1.5f;
                     }
@@ -154,11 +154,11 @@ int ControlCliffhang::vf0C() {
                                 }
                             }
                             if (id >= 0) {
-                                motion->fn_80097C08(0, id, 0, 1, 1, 0.0f, 0.1f);
+                                motion->fn_80097C08(0, id, 0.0f, 0, 1, 1, 0.1f);
                                 m6C = next;
                             } else {
                                 m08 = 0;
-                                motion->fn_80097C08(0, m44[0], 1, 0, 1, 0.0f, 0.1f);
+                                motion->fn_80097C08(0, m44[0], 0.0f, 1, 0, 1, 0.1f);
                                 motion->mTracks[0].m0C = 1.0f;
                             }
                         }
@@ -197,7 +197,7 @@ void ControlCliffhang::fn_801AB6B8(int route, int first, float angle) {
     if (fn_801AB9E4(route) == 0) {
         if ((m80 & 4) == 4) {
             m7C = 2;
-            motion->fn_80097C08(0, m98 != 0 ? 0x206 : 0x59, 0, 0, 1, 0.0f, 0.1f);
+            motion->fn_80097C08(0, m98 != 0 ? 0x206 : 0x59, 0.0f, 0, 0, 1, 0.1f);
             motion->mTracks[0].m0C = 1.0f;
             m84 = mChara->mPos;
             if (lbl_8087F498 != 0 && (mChara->mType == 0 || rand() % 2 == 0)) {
@@ -216,7 +216,7 @@ void ControlCliffhang::fn_801AB6B8(int route, int first, float angle) {
     }
     switch (m7C) {
     case 0: {
-        motion->fn_80097C08(0, m98 != 0 ? 0x204 : 0x1F8, 0, 1, 1, 0.0f, 0.1f);
+        motion->fn_80097C08(0, m98 != 0 ? 0x204 : 0x1F8, 0.0f, 0, 1, 1, 0.1f);
         m84 = mChara->mPos;
         float turn = atn::WrapAngle_unk(rot.y - mChara->mRot.y);
         m90 = turn / (motion->fn_80097D7C(0) - 2.0f);
@@ -232,9 +232,9 @@ void ControlCliffhang::fn_801AB6B8(int route, int first, float angle) {
         }
         mChara->mRot = rot;
         if (m78 != 0) {
-            motion->fn_80097C08(0, m44[m10], 0, 1, 1, 0.0f, 0.1f);
+            motion->fn_80097C08(0, m44[m10], 0.0f, 0, 1, 1, 0.1f);
         } else {
-            motion->fn_80097C08(0, m44[0], 1, 0, 1, 0.0f, 0.1f);
+            motion->fn_80097C08(0, m44[0], 0.0f, 1, 0, 1, 0.1f);
         }
         break;
     }

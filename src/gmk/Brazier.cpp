@@ -187,7 +187,7 @@ void Brazier::vf10() {
             float frame = mModel.mTracks[0].m08;
             if (frame >= mModel.fn_80097D7C(0)) {
                 m54 = 4;
-                mModel.fn_80097C08(0, 1, 1, 0, 1, 0.0f, 0.1f);
+                mModel.fn_80097C08(0, 1, 0.0f, 1, 0, 1, 0.1f);
             }
         }
         int hit = IsBlocked_unk();
@@ -302,8 +302,8 @@ int Brazier::vf40(GimmickMsg_unk* msg) {
         m6C = *pos;
         float rotY = mDesc != 0 ? mDesc->mRotY : 0.0f;
         m78 = atn::Vector3(0.0f, rotY, 0.0f);
-        mModel.fn_80097C08(0, 0, 0, 1, 1, 1.0f, 0.1f);
-        mModelCrush.fn_80097C08(0, 2, 0, 1, 1, 1.0f, 0.1f);
+        mModel.fn_80097C08(0, 0, 1.0f, 0, 1, 1, 0.1f);
+        mModelCrush.fn_80097C08(0, 2, 1.0f, 0, 1, 1, 0.1f);
         fn_803ED0D4(&mModel, 1);
         fn_803ED0D4(&mModelCrush, 1);
         fn_803ED5D0(&mModel);
@@ -331,9 +331,9 @@ int Brazier::vf40(GimmickMsg_unk* msg) {
         }
         m78.y = mDir.ToRotation_unk().y;
         if (msg->mType == 3) {
-            mModel.fn_80097C08(0, 0, 0, 0, 1, 0.0f, 0.1f);
+            mModel.fn_80097C08(0, 0, 0.0f, 0, 0, 1, 0.1f);
         } else {
-            mModel.fn_80097C08(0, 1, 1, 0, 1, 0.0f, 0.1f);
+            mModel.fn_80097C08(0, 1, 0.0f, 1, 0, 1, 0.1f);
         }
         mColli.mFlags &= ~1;
         lbl_8087F3C0->fn_80239DAC(this, 1, 1);
@@ -342,7 +342,7 @@ int Brazier::vf40(GimmickMsg_unk* msg) {
         mSound = fn_800C344C(sSe[0], &m6C, 0, -1, 1.0f);
         break;
     case 5: {
-        mModelCrush.fn_80097C08(0, 2, 0, 0, 1, 0.0f, 0.1f);
+        mModelCrush.fn_80097C08(0, 2, 0.0f, 0, 0, 1, 0.1f);
         mModelCrush.mTracks[0].m0C = 1.0f;
         lbl_8087F3C0->fn_80239DAC(this, 1, 1);
         fn_80232B7C(this, 1);

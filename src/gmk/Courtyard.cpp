@@ -142,10 +142,10 @@ int Courtyard::vf40(GimmickMsg_unk* msg) {
     switch (m54) {
     case 1:
         if (mModel.fn_80097D40(1) != 0) {
-            mModel.fn_80097C08(0, 1, 1, 0, 1, 1.0f, 0.1f);
+            mModel.fn_80097C08(0, 1, 1.0f, 1, 0, 1, 0.1f);
             mModel.mTracks[0].m0C = 1.0f;
         } else {
-            mModel.fn_80097C08(0, 0, 0, 1, 1, 1.0f, 0.1f);
+            mModel.fn_80097C08(0, 0, 1.0f, 0, 1, 1, 0.1f);
             mModel.mTracks[0].m0C = 0.0f;
         }
         mColli0.mFlags |= 1;
@@ -159,13 +159,13 @@ int Courtyard::vf40(GimmickMsg_unk* msg) {
         break;
     case 2:
     case 3:
-        mModel.fn_80097C08(0, 0, 0, 1, 1, 1.0f, 0.1f);
+        mModel.fn_80097C08(0, 0, 1.0f, 0, 1, 1, 0.1f);
         mModel.mTracks[0].m0C = 1.0f;
         mColli0.mFlags |= 1;
         mColli1.mFlags &= ~1;
         break;
     case 4:
-        mModel.fn_80097C08(0, 0, 0, 1, 1, 1.0f, 0.1f);
+        mModel.fn_80097C08(0, 0, 1.0f, 0, 1, 1, 0.1f);
         mModel.mTracks[0].m08 = mModel.fn_80097D7C(0);
         mColli0.mFlags &= ~1;
         mColli1.mFlags |= 1;
@@ -177,7 +177,7 @@ int Courtyard::vf40(GimmickMsg_unk* msg) {
         }
         break;
     case 5:
-        mModel.fn_80097C08(0, 0, 0, 1, 1, 1.0f, 0.1f);
+        mModel.fn_80097C08(0, 0, 1.0f, 0, 1, 1, 0.1f);
         mModel.mTracks[0].m08 = mModel.fn_80097D7C(0);
         mModel.mTracks[0].m0C = -1.0f;
         mColli0.mFlags |= 1;

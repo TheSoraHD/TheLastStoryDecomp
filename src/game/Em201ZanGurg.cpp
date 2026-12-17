@@ -50,7 +50,7 @@ static inline void PlayMotion_unk(atn::Model* model, int motion, int arg3, int a
     model->m34C = 1;
     model->mTracks[0].m20 = 1.0f;
     model->mTracks[0].m0C = 1.0f;
-    model->fn_80097C08(0, motion, arg3, arg4, 1, 0.0f, 0.1f);
+    model->fn_80097C08(0, motion, 0.0f, arg3, arg4, 1, 0.1f);
 }
 static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     Color4f_unk color;
@@ -334,9 +334,9 @@ void Em201ZanGurg::fn_80264024() {
         mMotion.mTracks[0].m20 = 1.0f;
         mMotion.mTracks[0].m0C = 1.0f;
         if (m16CC == 0) {
-            mMotion.fn_80097C08(0, 0x14F, 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x14F, 0.0f, 1, 0, 1, 0.1f);
         } else {
-            mMotion.fn_80097C08(0, 3, 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 3, 0.0f, 1, 0, 1, 0.1f);
         }
         m16DC--;
         if (m16DC <= 0) {
@@ -409,7 +409,7 @@ void Em201ZanGurg::fn_8026474C() {
             m58C = 10;
             m560 = 30;
             float frame2 = mMotion.mTracks[0].m08;
-            mMotion.fn_80097C08(0, 0x146, 0, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x146, 0.0f, 0, 0, 1, 0.1f);
             mMotion.mTracks[0].m08 = frame2;
             mMotion.mTracks[0].m0C = 0.5f;
             m16EC = m14B8->mPos;

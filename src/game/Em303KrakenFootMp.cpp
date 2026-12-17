@@ -67,7 +67,7 @@ inline void Em303KrakenFootMp::PlayMotion_unk(int motion) {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, motion, 0, 1, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, motion, 0.0f, 0, 1, 1, 0.1f);
 }
 
 inline void Em303KrakenFootMp::FaceTarget_unk() {
@@ -221,7 +221,7 @@ void Em303KrakenFootMp::vf100(int state) {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x2D, 0, 1, 1, 1.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x2D, 1.0f, 0, 1, 1, 0.1f);
         break;
     case 8: {
         SetState_unk(8);
@@ -411,7 +411,7 @@ void Em303KrakenFootMp::vf40(HitMsg_unk* msg) {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x33, 0, 1, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x33, 0.0f, 0, 1, 1, 0.1f);
     }
 }
 
@@ -515,7 +515,7 @@ void Em303KrakenFootMp::fn_802E8084(int kind) {
     mMotion.mTracks[0].m0C = 1.0f;
     switch (kind) {
     case 1: {
-        mMotion.fn_80097C08(0, 0x2F, 0, 0, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x2F, 0.0f, 0, 0, 1, 0.1f);
         fn_80232B7C(0, 0);
         Color4f_unk color;
         atn::Vector3 rot;
@@ -534,11 +534,11 @@ void Em303KrakenFootMp::fn_802E8084(int kind) {
         break;
     }
     case 2:
-        mMotion.fn_80097C08(0, 0x30, 0, 0, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x30, 0.0f, 0, 0, 1, 0.1f);
         break;
     case 3:
         mMotion.mTracks[0].m0C = 0.5f;
-        mMotion.fn_80097C08(0, 0x2E, 0, 0, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x2E, 0.0f, 0, 0, 1, 0.1f);
         break;
     }
 }
@@ -562,7 +562,7 @@ void Em303KrakenFootMp::vfEC() {
 void Em303KrakenFootMp::vf24() {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.fn_80097C08(0, 0x14, 1, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 0, 1, 0.1f);
     mMotion.mTracks[0].m0C = 1.0f;
 }
 
@@ -583,7 +583,7 @@ void Em303KrakenFootMp::vf80(const atn::Vector3& pos, const atn::Vector3& offset
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x2D, 0, 1, 1, 1.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x2D, 1.0f, 0, 1, 1, 0.1f);
 }
 
 void Em303KrakenFootMp::vf110(SpecialState_unk* state) {

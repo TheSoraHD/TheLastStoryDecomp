@@ -23,6 +23,22 @@
 #include "game/GameSceneFind_unk.h"
 #include "game/SkillEffectManager.h"
 #include "atn/TextTable_unk.h"
+#include "std/vector_object_unk.h"
+
+namespace std {
+
+// inferred: push_back of elements with their own copy (std/vector_object_unk.h)
+template <>
+inline void vector<DaemonBolt_unk>::__push_unk(size_type, const DaemonBolt_unk& x) {
+    __vec_object_unk<DaemonBolt_unk>::__push_unk(*this, x);
+}
+
+template <>
+inline void vector<DaemonThunder_unk>::__push_unk(size_type, const DaemonThunder_unk& x) {
+    __vec_object_unk<DaemonThunder_unk>::__push_unk(*this, x);
+}
+
+} // namespace std
 
 extern "C" unsigned long strlen(const char* s);
 extern "C" int strcmp(const char* a, const char* b);
@@ -110,7 +126,7 @@ inline void Em203GreaterDaemonRedMp::PlayMotion_unk(int motion, int loop, int ar
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = speed;
-    mMotion.fn_80097C08(0, motion, loop, arg, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, motion, 0.0f, loop, arg, 1, 0.1f);
 }
 
 // inferred: back to state 6 (hovering)
@@ -761,8 +777,13 @@ int Em203GreaterDaemonRedMp::fn_8029F3F4() {
     return 1;
 }
 
+// inferred: one frame of the hover to the route point m1570 (name invented)
+static inline void Hover_unk(Em203GreaterDaemonRedMp* self) {
+    float t = 0.5f * (1.0f + (float)sin(3.1415927f * self->m155C - 1.5707964f));
+    self->mPos = LerpV_unk(self->m159C, self->m1570->mPos, t);
+}
+
 // inferred: state 6/7 (hovers to the route point m1570)
-// NONMATCHING: 99.97% - stack slots of the interpolation temporaries (as Red fn_80296DB8)
 void Em203GreaterDaemonRedMp::fn_8029F3FC() {
     if (m14D8 == 0) {
         atn::Vector3 point = m1570->mPos;
@@ -773,8 +794,7 @@ void Em203GreaterDaemonRedMp::fn_8029F3FC() {
             ToIdle_unk();
         } else {
             m155C += 1.0f / m168C;
-            float t = 0.5f * (1.0f + (float)sin(3.1415927f * m155C - 1.5707964f));
-            mPos = (m1570->mPos - m159C) * t + m159C;
+            Hover_unk(this);
             if (m155C >= 1.0f) {
                 m1558 = m1570->mIndex;
             }
@@ -875,7 +895,7 @@ void Em203GreaterDaemonRedMp::fn_8029FAC0() {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 1.5f;
-            mMotion.fn_80097C08(0, 2, 1, 0, 1, 1.0f, 0.1f);
+            mMotion.fn_80097C08(0, 2, 1.0f, 1, 0, 1, 0.1f);
             m14DC = 0;
         } else if (mMotion.mTracks[0].m08 >= 47.0f && mMotion.mTracks[0].m08 < 48.0f) {
             fn_802A3D80(0);
@@ -1095,7 +1115,7 @@ void Em203GreaterDaemonRedMp::fn_802A16A4() {
     if (m1650 == 0 && mMotion.mTracks[0].m08 > 30.0f) {
         m1650 = 1;
         if (GameBgm::sInstance != 0) {
-            GameBgm::sInstance->fn_8037D4C0(0x8B8, 15, 1, 0, 1.0f);
+            GameBgm::sInstance->fn_8037D4C0(0x8B8, 1.0f, 15, 1, 0);
         }
     }
     float end = mMotion.mTracks[0].m08;
@@ -1310,9 +1330,9 @@ void Em203GreaterDaemonRedMp::fn_802A2A68() {
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
     if (diff < 0.0f) {
-        mMotion.fn_80097C08(0, 0x158, 0, 1, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x158, 0.0f, 0, 1, 1, 0.1f);
     } else {
-        mMotion.fn_80097C08(0, 0x159, 0, 1, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x159, 0.0f, 0, 1, 1, 0.1f);
     }
     m1574 = mRot.y;
     m1578 = dir.ToRotation_unk().y;
@@ -1406,8 +1426,6 @@ extern "C" inline atn::Matrix3x4 fn_800109E0(const atn::Vector3& rot) {
 
 // inferred: breath (m14F4): from frame 33 one bullet per frame along m15DC, each one shaking the camera
 // when its frame comes; nonzero when the breath is over (names invented)
-// NONMATCHING: 95.1% - registers and stack slots of the inlined push_back (as in Red fn_8029795C) and
-// the order of the arguments of fn_800FAB80
 int Em203GreaterDaemonRedMp::fn_802A36B8() {
     if (m14F4 == 0) {
         return 1;
@@ -1420,7 +1438,8 @@ int Em203GreaterDaemonRedMp::fn_802A36B8() {
         atn::Matrix3x4 m = fn_800109E0(m15DC);
         PSMTXMultVec(m.m, &dir, &dir);
         atn::Vector3 pos = m15D0 + dir * (float)(m15C4 - 33);
-        lbl_8087F048->fn_800FAB80(this, m14F4, m15CC, &pos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
+        BattleTask* battle = lbl_8087F048;
+        battle->fn_800FAB80(this, m14F4, m15CC, &pos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
         DaemonBolt_unk bolt;
         bolt.mFrame = m15C4 + 1;
         bolt.mPos = pos;
@@ -1631,7 +1650,7 @@ void Em203GreaterDaemonRedMp::vf114(const SpecialState_unk* state) {
         m1560 = m1638 - mPos;
     }
     if (m1650 == 0 && s->m08 != 0 && GameBgm::sInstance != 0) {
-        GameBgm::sInstance->fn_8037D4C0(0x8B8, 15, 1, 0, 1.0f);
+        GameBgm::sInstance->fn_8037D4C0(0x8B8, 1.0f, 15, 1, 0);
     }
     m58C = s->m00;
     m14BC = s->m04;

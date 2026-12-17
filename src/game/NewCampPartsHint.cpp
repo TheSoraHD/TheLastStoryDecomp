@@ -493,9 +493,9 @@ void NewCampPartsHint::fn_80516544() {
                     task->SetColor_unk("iconCol", 244.0f, 233.0f, 192.0f);
                 }
                 if (mMode == 1 && index == mCursor) {
-                    task->SetValue3_unk("pushCol", 0, 255.0f);
+                    task->SetValue3_unk("pushCol", 255.0f, 0);
                 } else {
-                    task->SetValue3_unk("pushCol", 0, 0.0f);
+                    task->SetValue3_unk("pushCol", 0.0f, 0);
                 }
                 visible = 1;
             }

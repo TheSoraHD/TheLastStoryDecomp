@@ -231,8 +231,12 @@ extern "C" SkillEffect* fn_8059B66C(void* mgr, HitInfo_unk* skill, CharaTask* us
                                     const atn::Vector3* pos, const atn::Vector3* rot,
                                     boost::function<void(SkillEffect*)> callback, float rate);
 
-// NONMATCHING: 99.78% - stack slots 4 bytes apart (PlayerState_unk temporaries) and some registers;
-// `!(mType != 3 && mType != 2)` keeps the two compares of the original
+// inferred: opposite vector (name invented)
+static inline atn::Vector3 Opposite_unk(const atn::Vector3& v) {
+    return atn::Vector3(-v.x, -v.y, -v.z);
+}
+
+// inferred: `!(mType != 3 && mType != 2)` keeps the two compares of the original
 // inferred: per-frame update of the player characters: runs the pending state m1470.m00 (skills, combined
 // attack, charge...) when the timer m1470.m04 ends, then the weapons, the movement and the falls of the guests
 void BattleCharaTask::fn_800E2FE0() {
@@ -329,11 +333,10 @@ void BattleCharaTask::fn_800E2FE0() {
                     HitInfo_unk* skill = fn_80219344(this, 5);
                     m63C = m638;
                     m638 = skill;
-                    mF6C = m1470.m0C;
-                    mF7C = this;
                     mPos.y += 18.0f;
-                    atn::Vector3 d = mF6C - mPos;
-                    if (d.x * d.x + d.z * d.z > 0.01f) {
+                    mF7C = this;
+                    mF6C = m1470.m0C;
+                    if ((mF6C - mPos).LengthSqXZ_unk() > 0.01f) {
                         mRot.y = (mF6C - mPos).ToRotationZ_unk().y;
                     }
                     fn_801603CC(1, 1.0f);
@@ -357,9 +360,11 @@ void BattleCharaTask::fn_800E2FE0() {
     }
     fn_8014C540();
     if (lbl_8087F540 == 0 || lbl_8087F540->fn_80481668() == 0) {
-        fn_800EE5AC((Arms*)m648);
-        if (m64C != 0) {
-            fn_800EE5AC((Arms*)m64C);
+        Arms* arms = (Arms*)m648;
+        fn_800EE5AC(arms);
+        Arms* sub = (Arms*)m64C;
+        if (sub != 0) {
+            fn_800EE5AC(sub);
         }
     }
     if (lbl_8087F610 != 0 && m58C != 2) {
@@ -403,8 +408,7 @@ void BattleCharaTask::fn_800E2FE0() {
     } else if ((mFlags & 1) != 1 && !mFlag25) {
         fn_80145334();
     } else {
-        atn::Vector3 d = atn::RenderManager::instance_->mCamera.mPos - mPos;
-        fn_80148B38(PSVECSquareMag(&d));
+        fn_80148B38((atn::RenderManager::instance_->mCamera.mPos - mPos).LengthSq_unk());
     }
     if (mType == 2 && CanAct_unk() && (m54C & 0x2000) != 0x2000 && mC58.mC0 != 0) {
         CharaTask* player = lbl_8087F8A0 != 0 ? lbl_8087F8A0->mHead : 0;
@@ -412,8 +416,7 @@ void BattleCharaTask::fn_800E2FE0() {
             atn::Vector3 d = mPos - player->mPos;
             if (atn::Abs_unk(d.y) >= 400.0f) {
                 vf44();
-                atn::Vector3 front = FrontDir_unk(mRot);
-                fn_8015E7A0(atn::Vector3(-front.x, -front.y, -front.z), -1, 0);
+                fn_8015E7A0(Opposite_unk(FrontDir_unk(mRot)), -1, 0);
             }
         }
     }
@@ -477,7 +480,7 @@ void BattleCharaTask::fn_800E3F5C() {
 void BattleCharaTask::vf14() {
     fn_80149A30();
     if (lbl_8087F0A8->mDrawCharaColli != 0) {
-        lbl_8087EEB0->fn_80063484(20, 0xFFFF0000, mPos.x, 3.0f + mPos.y, mPos.z, mRot.y, 0.0f, 12.0f, 1.5707964f);
+        lbl_8087EEB0->fn_80063484(20, mPos.x, 3.0f + mPos.y, mPos.z, mRot.y, 0.0f, 12.0f, 1.5707964f, 0xFFFF0000);
     }
 }
 
@@ -2752,7 +2755,7 @@ void BattleCharaTask::fn_800EBD00(int mode, int prev) {
         if (mode == 1) {
             lbl_8087F8A0->mHead->fn_8014EEC4(0);
             mMotion.m34C = 1;
-            mMotion.fn_80097C08(0, 2, 1, 0, 1, 1.0f, 0.1f);
+            mMotion.fn_80097C08(0, 2, 1.0f, 1, 0, 1, 0.1f);
             for (int i = 0; i < 0x23A; i++) {
                 mMotion.fn_80097A20(i);
             }

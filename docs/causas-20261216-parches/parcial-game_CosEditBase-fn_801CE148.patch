@@ -1,0 +1,40 @@
+diff --git a/src/game/CosEditBase.cpp b/src/game/CosEditBase.cpp
+index 6a2da31..1921ab3 100644
+--- a/src/game/CosEditBase.cpp
++++ b/src/game/CosEditBase.cpp
+@@ -507,15 +507,14 @@ void CosEditBase::fn_801CE148(NewCampPair_unk* member) {
+             mChara[1]->fn_801E917C(sNextPos);
+             mChara[1]->mVisible = 0;
+         }
+-    } else if (mChara[1] && member->mId == mChara[1]->mFace) {
++    } else if (mChara[1] && mChara[1]->mFace == member->mId) {
+         if (mChara[2]) {
+             mChara[2]->fn_801E9164();
+             fn_800D2338(mChara[2]);
+             mChara[2] = 0;
+         }
+-        CostumeEditChara* main = mChara[0];
++        mChara[2] = mChara[0];
+         mChara[0] = mChara[1];
+-        mChara[2] = main;
+         NewCampPair_unk* next = fn_801CDD9C(1);
+         if (!next) {
+             next = ((NewCampTask*)m48)->m1268.mData;
+@@ -529,15 +528,14 @@ void CosEditBase::fn_801CE148(NewCampPair_unk* member) {
+             mChara[1]->fn_801E9168(sNextPos);
+         }
+         vf6C();
+-    } else if (mChara[2] && member->mId == mChara[2]->mFace) {
++    } else if (mChara[2] && mChara[2]->mFace == member->mId) {
+         if (mChara[1]) {
+             mChara[1]->fn_801E9164();
+             fn_800D2338(mChara[1]);
+             mChara[1] = 0;
+         }
+-        CostumeEditChara* main = mChara[0];
++        mChara[1] = mChara[0];
+         mChara[0] = mChara[2];
+-        mChara[1] = main;
+         NewCampPair_unk* prev = fn_801CDD9C(-1);
+         if (prev->mId == mChara[1]->mFace) {
+             mChara[2] = 0;

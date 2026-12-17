@@ -145,7 +145,7 @@ inline void PlayMotion_unk(atn::Model* model, int motion, int loop) {
     model->m34C = 1;
     model->mTracks[0].m20 = 1.0f;
     model->mTracks[0].m0C = 1.0f;
-    model->fn_80097C08(0, motion, loop, 0, 1, 0.0f, 0.1f);
+    model->fn_80097C08(0, motion, 0.0f, loop, 0, 1, 0.1f);
 }
 
 // inferred: plays an effect at a world position (same code in game/Em302KrakenMp.cpp); name invented
@@ -486,7 +486,7 @@ void Em302Kraken::vf10() {
                 mMotion.m34C = 1;
                 mMotion.mTracks[0].m20 = 1.0f;
                 mMotion.mTracks[0].m0C = 1.0f;
-                mMotion.fn_80097C08(0, 0x146, 1, 0, 1, 0.0f, 0.1f);
+                mMotion.fn_80097C08(0, 0x146, 0.0f, 1, 0, 1, 0.1f);
                 lbl_8087F430->fn_80370AE4(0x5B, 1);
             } else if (frame < 20) {
                 // inferred: an unused value (the original converts the frame to float here and pools
@@ -764,7 +764,7 @@ void Em302Kraken::fn_802DA174() {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x14A, 0, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x14A, 0.0f, 0, 0, 1, 0.1f);
             fn_802DC014();
         }
         if (m14C0 == 1) {
@@ -820,7 +820,7 @@ void Em302Kraken::fn_802DA174() {
                 mMotion.m34C = 1;
                 mMotion.mTracks[0].m20 = 1.0f;
                 mMotion.mTracks[0].m0C = 1.0f;
-                mMotion.fn_80097C08(0, 0x145, 0, 0, 1, 0.0f, 0.1f);
+                mMotion.fn_80097C08(0, 0x145, 0.0f, 0, 0, 1, 0.1f);
                 fn_80232B7C(this, 100);
                 PlayEffectC_unk(&m160C, (atn::Model*)&mMotion);
                 fn_800C31F4("SE_SP016_001", 0, -1, 1.0f);
@@ -1047,7 +1047,7 @@ void Em302Kraken::fn_802DB7C8() {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x146, 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x146, 0.0f, 1, 0, 1, 0.1f);
         }
     }
     if (m14C4 == 45) {
@@ -1077,7 +1077,7 @@ void Em302Kraken::fn_802DB7C8() {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x147, 0, 0, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x147, 0.0f, 0, 0, 1, 0.1f);
         Color4f_unk color;
         atn::Vector3 pos(0.0f, 1.0f, 0.0f);
         lbl_8087F3C0->fn_80239DAC(this, 100, 1);
@@ -1131,7 +1131,7 @@ void Em302Kraken::fn_802DBC68() {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x14D, 0, 0, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x14D, 0.0f, 0, 0, 1, 0.1f);
     }
 }
 
@@ -1160,10 +1160,10 @@ void Em302Kraken::fn_802DBE70(int kind) {
     mMotion.mTracks[0].m0C = 1.0f;
     switch (m157C) {
     case 0:
-        mMotion.fn_80097C08(0, 0x2B, 0, 0, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x2B, 0.0f, 0, 0, 1, 0.1f);
         break;
     case 1:
-        mMotion.fn_80097C08(0, 0x2D, 0, 0, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x2D, 0.0f, 0, 0, 1, 0.1f);
         break;
     }
     m15C8 = lbl_807C7030;
@@ -1180,7 +1180,7 @@ void Em302Kraken::fn_802DC014() {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = -1.0f;
-    mMotion.fn_80097C08(0, 0x2D, 0, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x2D, 0.0f, 0, 0, 1, 0.1f);
     mMotion.mTracks[0].m08 = mMotion.fn_80097D7C(0);
     fn_800C344C("SE_EM302_014", &m614, 0, -1, 1.0f);
     PlayEffectAt_unk(this, 21, &m1570, mPos + atn::Vector3(0.0f, 70.0f, 0.0f), 1.0f);
@@ -1200,7 +1200,7 @@ void Em302Kraken::fn_802DC1C0() {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x145, 0, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x145, 0.0f, 0, 0, 1, 0.1f);
     m1588 = fn_800C344C("SE_EM302_011", &m614, 0, -1, 1.0f);
     fn_80232B7C(this, 100);
     PlayEffect2_unk(&m158C, (atn::Model*)&mMotion);
@@ -1223,7 +1223,7 @@ void Em302Kraken::fn_802DC3D0() {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x147, 0, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x147, 0.0f, 0, 0, 1, 0.1f);
     fn_800C344C("SE_EM302_012", &m614, 0, -1, 1.0f);
     m1588.fn_800CB5C8(0, 0);
     lbl_8087F3C0->fn_80239DAC(this, 100, 1);
@@ -1269,7 +1269,7 @@ void Em302Kraken::fn_802DC618() {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = -0.5f;
-    mMotion.fn_80097C08(0, 0x2E, 0, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x2E, 0.0f, 0, 0, 1, 0.1f);
     mMotion.mTracks[0].m08 = mMotion.fn_80097D7C(0);
     for (unsigned int i = 0; i < m1678.size(); i++) {
         Em303KrakenFoot* foot = m1678[i];

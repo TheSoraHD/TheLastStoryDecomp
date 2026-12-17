@@ -357,7 +357,7 @@ void Em403WarLion::vf10() {
 void Em403WarLion::vf14() {
     fn_80149A30();
     if (lbl_8087F0A8->mDrawCharaColli != 0) {
-        lbl_8087EEB0->fn_80063484(20, 0xFFFF0000, mPos.x, 3.0f + mPos.y, mPos.z, mRot.y, 0.0f, 12.0f, 1.5707964f);
+        lbl_8087EEB0->fn_80063484(20, mPos.x, 3.0f + mPos.y, mPos.z, mRot.y, 0.0f, 12.0f, 1.5707964f, 0xFFFF0000);
     }
 }
 
@@ -428,7 +428,7 @@ void Em403WarLion::vf40(HitMsg_unk* msg) {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 0.2f;
-            mMotion.fn_80097C08(0, 0x2E, 0, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x2E, 0.0f, 0, 0, 1, 0.1f);
             m15F4 = 0;
             lbl_8087F048->fn_80107A68(&mMotion);
             lbl_8087F048->fn_801079C0(&mMotion, &mMotion);
@@ -447,7 +447,7 @@ void Em403WarLion::vf40(HitMsg_unk* msg) {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x2E, 0, 0, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x2E, 0.0f, 0, 0, 1, 0.1f);
         if (m1598 != 0) {
             m1598->fn_8016EB48(0, 0, 0);
         }
@@ -647,7 +647,6 @@ void Em403WarLion::fn_80324A38(const atn::Vector3& target, int arg, float speed,
     m574.z /= dt;
 }
 
-// NONMATCHING: 99.75% - dt en f28 en vez de f29 y registros de la comparacion con m500/m508
 // inferred: chooses the movement motions (own version of CharaTask::vf24: walk and dash blended by speed)
 void Em403WarLion::vf24() {
     if (mFlag6) {
@@ -688,30 +687,33 @@ void Em403WarLion::vf24() {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         if (blend < 0.5f) {
-            mMotion.fn_80097C08(0, m484[0], 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, m484[0], 0.0f, 1, 0, 1, 0.1f);
             mMotion.mTracks[0].m0C = 1.0f;
         } else if (blend < 1.5f) {
-            mMotion.fn_80097C08(0, m484[1], 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, m484[1], 0.0f, 1, 0, 1, 0.1f);
             mMotion.mTracks[0].m0C = walkSpeed;
         } else {
-            mMotion.fn_80097C08(0, m484[3], 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, m484[3], 0.0f, 1, 0, 1, 0.1f);
             mMotion.mTracks[0].m0C = dashSpeed;
         }
         return;
     }
     mMotion.m34C = 3;
-    float weight = Clamp01_unk(1.0f - blend);
-    mMotion.fn_80097C08(0, m484[0], 1, 0, 1, 0.0f, 0.1f);
-    mMotion.mTracks[0].m20 = weight;
+    float idle = 1.0f - blend;
+    idle = Clamp01_unk(idle);
+    mMotion.fn_80097C08(0, m484[0], 0.0f, 1, 0, 1, 0.1f);
+    mMotion.mTracks[0].m20 = idle;
     mMotion.mTracks[0].m0C = 1.0f;
-    weight = Clamp01_unk(1.0f - atn::Abs_unk(1.0f - blend));
-    mMotion.fn_80097C08(1, m484[1], 1, 0, 1, 0.0f, 0.1f);
+    float walk = 1.0f - atn::Abs_unk(1.0f - blend);
+    walk = Clamp01_unk(walk);
+    mMotion.fn_80097C08(1, m484[1], 0.0f, 1, 0, 1, 0.1f);
     mMotion.mTracks[1].m0C = walkSpeed;
-    mMotion.mTracks[1].m20 = weight;
-    weight = Clamp01_unk(blend - 1.0f);
-    mMotion.fn_80097C08(2, m484[3], 1, 0, 1, 0.0f, 0.1f);
+    mMotion.mTracks[1].m20 = walk;
+    float dash = blend - 1.0f;
+    dash = Clamp01_unk(dash);
+    mMotion.fn_80097C08(2, m484[3], 0.0f, 1, 0, 1, 0.1f);
     mMotion.mTracks[2].m0C = dashSpeed;
-    mMotion.mTracks[2].m20 = weight;
+    mMotion.mTracks[2].m20 = dash;
 }
 
 extern "C" void C_QUATRotAxisRad(atn::Quaternion_unk* q, const atn::Vector3* axis, float rad); // inferred: C_QUATRotAxisRad
@@ -722,14 +724,19 @@ static inline atn::Quaternion_unk RotOf_unk(const atn::MotionBuffer& node) {
     return node.m10;
 }
 
-// inferred: rotation around an axis (name invented)
-static inline atn::Quaternion_unk QuatAxis_unk(const atn::Vector3& axis, float rad) {
+// inferred: rotation around the x axis (name invented)
+static inline atn::Quaternion_unk QuatRotX_unk(float rad) {
     atn::Quaternion_unk q;
+    atn::Vector3 axis(1.0f, 0.0f, 0.0f);
     C_QUATRotAxisRad(&q, &axis, rad);
     return q;
 }
 
-// NONMATCHING: 97.82% - el original guarda un GPR mas (r22) y los temporales del quaternion en otro orden
+// inferred: q = rot * q (name invented)
+static inline void PreRotate_unk(atn::Quaternion_unk& q, const atn::Quaternion_unk& rot) {
+    PSQUATMultiply(&rot, &q, &q);
+}
+
 // inferred: turns the neck and the spine with the lean (node pose callback)
 void Em403WarLion::fn_803256F8(atn::MotionBuffer* nodes, int count) {
     for (int i = 0; i < count; i++) {
@@ -737,15 +744,13 @@ void Em403WarLion::fn_803256F8(atn::MotionBuffer* nodes, int count) {
         if (strcmp(name, "neck") == 0) {
             if (m648 == 0) {
                 atn::Quaternion_unk rot(RotOf_unk(nodes[i]));
-                atn::Quaternion_unk q = QuatAxis_unk(atn::Vector3(1.0f, 0.0f, 0.0f), m580 - 0.7f * m584);
-                PSQUATMultiply(&q, &rot, &rot);
+                PreRotate_unk(rot, QuatRotX_unk(m580 - 0.7f * m584));
                 nodes[i].m10 = rot;
             }
         } else if (strcmp(name, "spine") == 0) {
             if (m648 == 0 && !mFlag31 && !mFlag6) {
                 atn::Quaternion_unk rot(nodes[i].m10);
-                atn::Quaternion_unk q = QuatAxis_unk(atn::Vector3(1.0f, 0.0f, 0.0f), 0.9f * m580 + m584);
-                PSQUATMultiply(&q, &rot, &rot);
+                PreRotate_unk(rot, QuatRotX_unk(0.9f * m580 + m584));
                 nodes[i].m10 = rot;
             }
         }
@@ -1023,7 +1028,7 @@ void Em403WarLion::fn_80326E60(int fast) {
     SetState_unk(8);
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.fn_80097C08(0, 0x156, 0, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x156, 0.0f, 0, 0, 1, 0.1f);
     mMotion.mTracks[0].m0C = fast ? 2.0f : 1.0f;
 }
 
@@ -1032,7 +1037,7 @@ void Em403WarLion::fn_80326F0C() {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x13F, 0, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x13F, 0.0f, 0, 0, 1, 0.1f);
     fn_80232B7C(this, 0x65);
     PlayEffect_unk(&m15FC, &mMotion);
     m15DC = 0;
@@ -1043,7 +1048,7 @@ void Em403WarLion::fn_80327018() {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x13F, 0, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x13F, 0.0f, 0, 0, 1, 0.1f);
     fn_80232B7C(this, 0x65);
     PlayEffect_unk(&m15FC, &mMotion);
 }
@@ -1053,7 +1058,7 @@ void Em403WarLion::fn_80327118() {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x14D, 0, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x14D, 0.0f, 0, 0, 1, 0.1f);
 }
 
 void Em403WarLion::fn_803271A4() {
@@ -1061,7 +1066,7 @@ void Em403WarLion::fn_803271A4() {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.5f;
-    mMotion.fn_80097C08(0, 0x13F, 0, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x13F, 0.0f, 0, 0, 1, 0.1f);
     fn_80232B7C(this, 0x65);
     PlayEffect_unk(&m15FC, &mMotion);
 }
@@ -1072,7 +1077,7 @@ void Em403WarLion::fn_803272A8() {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x142, 0, 1, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x142, 0.0f, 0, 1, 1, 0.1f);
     mRot = (m1524.GetPos_unk(1.0f / 27.0f) - m1524.GetPos_unk(0.0f)).ToRotationZ_unk();
 }
 
@@ -1082,7 +1087,7 @@ void Em403WarLion::fn_803278B4() {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x143, 0, 1, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x143, 0.0f, 0, 1, 1, 0.1f);
     mRot = m1518;
     atn::VecAssign_unk(m150C, m1500 - mPos);
     m150C *= 1.0f / mMotion.fn_80097D7C(0);
@@ -1092,7 +1097,7 @@ void Em403WarLion::fn_803279D4() {
     SetState_unk(15);
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.fn_80097C08(0, 0x145, 0, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x145, 0.0f, 0, 0, 1, 0.1f);
     mMotion.mTracks[0].m0C = 1.5f;
 }
 
@@ -1101,7 +1106,7 @@ void Em403WarLion::fn_80327A64() {
     SetState_unk(16);
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.fn_80097C08(0, 0x145, 0, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x145, 0.0f, 0, 0, 1, 0.1f);
     mMotion.mTracks[0].m0C = 1.5f;
     m1574 = mPos;
     m1580 = m14BC->mPos;
@@ -1184,7 +1189,7 @@ void Em403WarLion::fn_80328270() {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x140, 0, 0, 1, 1.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x140, 1.0f, 0, 0, 1, 0.1f);
             atn::ColliResult_unk result;
             atn::Vector3 pos(-18.0f, 30.0f, 600.0f);
             gs::WarpPoint* place = fn_80121F00()->fn_8013C504()->FindPlace_unk(0x262);
@@ -1204,7 +1209,7 @@ void Em403WarLion::fn_80328270() {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x14A, 0, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x14A, 0.0f, 0, 0, 1, 0.1f);
         } else if (mMotion.mTracks[0].m08 <= 10.0f) {
             fn_80144710();
             lbl_8087F048->fn_800FAB80(this, fn_80219E6C(0x673), m590, &mPos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
@@ -1227,7 +1232,7 @@ void Em403WarLion::fn_8032853C() {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x140, 0, 0, 1, 1.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x140, 1.0f, 0, 0, 1, 0.1f);
             atn::ColliResult_unk result;
             atn::Vector3 pos(-18.0f, 30.0f, 600.0f);
             gs::WarpPoint* place = fn_80121F00()->fn_8013C504()->FindPlace_unk(0x262);
@@ -1247,7 +1252,7 @@ void Em403WarLion::fn_8032853C() {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x14D, 0, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x14D, 0.0f, 0, 0, 1, 0.1f);
         } else if (mMotion.mTracks[0].m08 <= 10.0f) {
             fn_80144710();
             lbl_8087F048->fn_800FAB80(this, fn_80219E6C(0x673), m590, &mPos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
@@ -1301,7 +1306,7 @@ void Em403WarLion::fn_803289EC() {
         SetState_unk(12);
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.fn_80097C08(0, 0x140, 0, 0, 1, 1.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x140, 1.0f, 0, 0, 1, 0.1f);
         mMotion.mTracks[0].m0C = 2.0f;
         atn::ColliResult_unk result;
         mPos = m14DC;
@@ -1375,7 +1380,7 @@ void Em403WarLion::fn_8032943C() {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 1.5f;
-            mMotion.fn_80097C08(0, 0x20, 1, 1, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x20, 0.0f, 1, 1, 1, 0.1f);
             mRot = m1518;
             atn::VecAssign_unk(m150C, (m1500 - mPos).GetNormalize() * 100.0f);
             m150C *= 1.0f / mMotion.fn_80097D7C(0);
@@ -1419,7 +1424,7 @@ void Em403WarLion::fn_80329744() {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x146, 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x146, 0.0f, 1, 0, 1, 0.1f);
             m1598->fn_8015AF40((int)&m159C);
             m15CC = 0;
         } else {
@@ -1449,7 +1454,7 @@ void Em403WarLion::fn_80329744() {
                     SetState_unk(18);
                     mMotion.m34C = 1;
                     mMotion.mTracks[0].m20 = 1.0f;
-                    mMotion.fn_80097C08(0, 0x148, 0, 0, 1, 0.0f, 0.1f);
+                    mMotion.fn_80097C08(0, 0x148, 0.0f, 0, 0, 1, 0.1f);
                     mMotion.mTracks[0].m0C = 0.7f;
                     m1598 = 0;
                 }
@@ -1468,7 +1473,7 @@ void Em403WarLion::fn_80329A20() {
         SetState_unk(18);
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.fn_80097C08(0, 0x148, 0, 0, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x148, 0.0f, 0, 0, 1, 0.1f);
         mMotion.mTracks[0].m0C = down ? 0.7f : 1.0f;
         if (m1598->CanAct_unk() && !down) {
             m1598->fn_8015B238();
@@ -1479,7 +1484,7 @@ void Em403WarLion::fn_80329A20() {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x147, 0, 0, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x147, 0.0f, 0, 0, 1, 0.1f);
         m1598->fn_8015B520();
         m1598 = 0;
     } else if (m15E8 == 0 && m14C8 == 10) {

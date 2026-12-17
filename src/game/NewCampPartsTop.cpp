@@ -37,7 +37,7 @@ namespace atn {
 class Font_unk;
 }
 extern "C" atn::Font_unk* lbl_8087EEC8; // inferred: font
-extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, float f2, int a, int b); // inferred: width
+extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2); // inferred: width
 
 
 // inferred: functions of NewCampPartsBase (0x8050F93C-0x80512024) still called by their automatic names
@@ -323,7 +323,7 @@ void NewCampPartsTop::vf2C() {
                     lbl_8087F430->fn_803743AC();
                 }
                 if (GameBgm::sInstance != 0) {
-                    GameBgm::sInstance->fn_8037D4C0(0, 90, 1, 0, 1.0f);
+                    GameBgm::sInstance->fn_8037D4C0(0, 1.0f, 90, 1, 0);
                 }
                 break;
             }
@@ -462,7 +462,7 @@ void NewCampPartsTop::vf2C() {
         float width;
         {
             std::basic_string<wchar_t> text = fn_800A4450(task->mData.m10.fn_801FEC74("string0004(1)(1)"), 0, 0);
-            width = fn_8006EF48(lbl_8087EEC8, 16.0f, text.data(), 0.0f, 1, 1);
+            width = fn_8006EF48(lbl_8087EEC8, 16.0f, text.data(), 1, 1, 0.0f);
         }
         task->mData.m10.fn_801FED24(fn_800DC6B4("TimePos"), 0, 18.0f + width);
         void* pad = lbl_8087EF70;

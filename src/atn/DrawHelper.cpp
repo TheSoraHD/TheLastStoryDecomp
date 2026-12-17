@@ -1128,8 +1128,8 @@ void DrawHelper::fn_800629F0(const Vector3& center, const Vector3& size, float z
     atn::RenderManager::instance_->AddRender(cmd, 0xD, z);
 }
 
-void DrawHelper::fn_80062C8C(unsigned int segments, unsigned int color, float x, float y, float z, float a,
-                             float radius, float b) {
+void DrawHelper::fn_80062C8C(unsigned int segments, float x, float y, float z, float a, float radius, float b,
+                        unsigned int color) {
     ComDrawLine* cmd = m04.New_unk<ComDrawLine>();
     if (cmd == 0) {
         return;
@@ -1165,7 +1165,7 @@ void DrawHelper::fn_80062C8C(unsigned int segments, unsigned int color, float x,
 
 void DrawHelper::fn_80062F7C(unsigned int segments, unsigned int color, float x, float y, float z, float a,
                              float radius, float b, float rot) {
-    fn_80062C8C(segments, color, x, y, z, a, radius, b);
+    fn_80062C8C(segments, x, y, z, a, radius, b, color);
     ComDrawLine* cmd = m04.New_unk<ComDrawLine>();
     if (cmd == 0) {
         return;
@@ -1231,8 +1231,7 @@ void DrawHelper::fn_80063200(unsigned int segments, unsigned int color, float x,
     atn::RenderManager::instance_->AddRender(cmd, 0xD, a);
 }
 
-void DrawHelper::fn_80063484(unsigned int segments, unsigned int color, float x, float y, float z, float rot, float a,
-                             float radius, float angle) {
+void DrawHelper::fn_80063484(unsigned int segments, float x, float y, float z, float rot, float a, float radius, float angle, unsigned int color) {
     ComDrawLine* cmd = m04.New_unk<ComDrawLine>();
     if (cmd == 0) {
         return;

@@ -75,7 +75,7 @@ void FloatingBox::Start() {
         fn_803ED0D4(vf38(), 1);
     }
     mColli.mFlags |= 1;
-    mModel.fn_80097C08(0, 0, 0, 1, 1, 0.0f, 0.1f);
+    mModel.fn_80097C08(0, 0, 0.0f, 0, 1, 1, 0.1f);
     mModel.mTracks[0].m0C = 0.0f;
     mModel.mTracks[0].m08 = 0.0f;
     mBasePos = m6C;

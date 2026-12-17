@@ -281,7 +281,7 @@ void CharaC58_unk::fn_8011CA08(CharaTask* chara, CharaTask* target, float radius
 void CharaC58_unk::fn_8011CA5C(CharaTask* chara, CharaTask* target, float radius, float angle) {
     fn_8011C074(chara, 18);
     mRadius = radius;
-    m0C.fn_80128C08(target, &chara->mPos, 0, angle);
+    m0C.fn_80128C08(target, &chara->mPos, angle, 0);
     m0C.mRadius = radius;
     m0C.fn_801255C8();
 }
@@ -319,7 +319,7 @@ void CharaC58_unk::fn_8011CAE4(CharaTask* chara, float radius) {
             if (spot != 0) {
                 fn_8011C074(chara, 19);
                 mRadius = radius;
-                m0C.fn_80128A30(&spot->mPos, &chara->mPos, 0, spot->m14);
+                m0C.fn_80128A30(&spot->mPos, &chara->mPos, spot->m14, 0);
                 m0C.mRadius = radius;
                 m0C.fn_801255C8();
             }

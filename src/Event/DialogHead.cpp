@@ -137,7 +137,7 @@ int DialogHead::vf0C() {
     }
     if (fn_8013655C() == 0 && !loading) {
         CreateCamera_unk(&mMotion);
-        mMotion.fn_80097C08(0, 0xEE, 1, 0, 1, 1.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0xEE, 1.0f, 1, 0, 1, 0.1f);
         mMotion.mTracks[0].m0C = lbl_8087F0A8->mDialog.mUseWaitMotion ? 1.0f : 0.0f;
         mMotion.fn_80097E80(1);
         mMotion.CalcMatrixStack(atn::ModelNodeCallback_unk());

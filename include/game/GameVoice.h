@@ -148,7 +148,7 @@ public:
     // inferred: plays the voice `name` (no position)
     atn::SoundRef fn_803E9608(const char* name, int offset, int steal, float volume);
     // inferred: plays the voice with sound id `id`
-    atn::SoundRef fn_803E9B7C(unsigned int id, int offset, int steal, float volume);
+    atn::SoundRef fn_803E9B7C(unsigned int id, float volume, int offset, int steal);
     void fn_803EAF60(CharaTask* chara); // inferred: removes the delayed voices of `chara` (0: all)
     int fn_803EB038(const char* name, int offset); // inferred: prepares the voice `name`
     int fn_803EB234();                   // inferred: a voice is playing or loading

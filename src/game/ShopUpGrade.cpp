@@ -83,11 +83,9 @@ extern "C" GameConfig_unk* lbl_8087F0A8;
 
 
 // inferred: message ids of the parameters and the parameters shown for weapons and protectors
-static const ShopUpGradeParams_unk sParams = {
-    {0x191, 0x192, 0x195, 0x194, 0x193},
-    {0, 4, 2},
-    {1, 3, 2},
-};
+static const int sParamMsg[5] = {0x191, 0x192, 0x195, 0x194, 0x193};
+static const int sWeaponRows[3] = {0, 4, 2};
+static const int sArmorRows[3] = {1, 3, 2};
 
 // inferred: entries of the top menus of the four shops
 static const int sMenuItems0[4] = {0, 1, 3, 4};
@@ -888,7 +886,7 @@ int ShopUpGrade::fn_8058D7F8(ShopUpGradeEntry_unk* entry) {
         for (int i = 0; i < 3; i++) {
             ItemParamEntry_unk* need = fn_80211480(item->m11C[i]);
             if (need != 0 && item->m11C[i] != 0 &&
-                (Inventory::instance_)->fn_804444E8(need->mId) < (signed char)item->m12C[i]) {
+                (Inventory::instance_)->fn_804444E8(need->mId) < item->m12C[i]) {
                 return 14;
             }
         }
@@ -899,7 +897,14 @@ int ShopUpGrade::fn_8058D7F8(ShopUpGradeEntry_unk* entry) {
     return 0;
 }
 
-// NONMATCHING: 99.63% - registers: the next item is kept in r31 and the count of the needed item is loaded first
+// inferred: gives the upgraded item and returns its code; name invented
+static inline int AddUpgraded_unk(int id, int code) {
+    if (id >= 0) {
+        Inventory::instance_->AddItem(id, 1, 1, 0, 0, 1, 1);
+        code = id;
+    }
+    return code;
+}
 int ShopUpGrade::fn_8058D994(ShopUpGradeEntry_unk* entry, int give) {
     int code = 0;
     ItemParamEntry_unk* item = fn_80211480(entry->mCode);
@@ -911,17 +916,13 @@ int ShopUpGrade::fn_8058D994(ShopUpGradeEntry_unk* entry, int give) {
             (Inventory::instance_)->fn_8044D6AC(entry->mPrice);
             if (give) {
                 fn_8058AABC();
-                int upgraded = item->fn_80211940(1);
-                if (upgraded >= 0) {
-                    Inventory::instance_->AddItem(upgraded, 1, 1, 0, 0, 1, 1);
-                    code = upgraded;
-                }
+                code = AddUpgraded_unk(item->fn_80211940(1), code);
             }
         } else {
             for (int i = 0; i < 3; i++) {
                 ItemParamEntry_unk* need = fn_80211480(item->m11C[i]);
                 if (need != 0 && item->m11C[i] != 0) {
-                    (Inventory::instance_)->fn_8044441C(need->mId, (signed char)item->m12C[i]);
+                    (Inventory::instance_)->fn_8044441C(need->mId, item->m12C[i]);
                 }
             }
             (Inventory::instance_)->fn_8044D6AC(entry->mPrice);
@@ -1563,8 +1564,13 @@ void ShopUpGrade::fn_80597268(int show) {
     }
 }
 
-// NONMATCHING: 91.43% - the copy of the item row (mItem = *item) is member-wise here; the original copies
-// 0x10-0x70 of the row as a block (layout of BulletParam_unk in db/ParseUtil_unk.h), plus registers
+// inferred: layout of a task through two accessors (allocated after the text of the same call); names invented
+static inline atn::D2A_Layout_unk* LayoutOf1_unk(atn::D2A_Data* data) {
+    return &data->m10;
+}
+static inline atn::D2A_Layout_unk* LayoutOf_unk(atn::D2A_Task* task) {
+    return LayoutOf1_unk(&task->mData);
+}
 void ShopUpGrade::fn_80597554(ShopUpGradeEntry_unk* entry) {
     Inventory* party = Inventory::instance_;
     ((atn::D2A_Task*)mContent)->SetNumber_unk("upgradeMoney", entry->mPrice, 0);
@@ -1586,9 +1592,9 @@ void ShopUpGrade::fn_80597554(ShopUpGradeEntry_unk* entry) {
         mColors[i]->SetValues1_unk("basePos", *(atn::D2A_DrawRect*)&pos);
         mColors[i]->SetValue0_unk("faceOn", 0.0f);
     }
+    int stone = 0;
     ItemParamEntry_unk* item = fn_80211480(entry->mCode);
     ItemParamEntry_unk* next = fn_80211480(item->m134);
-    int stone = 0;
     EquipParamEntry_unk* equip = 0;
     EquipParamEntry_unk* equip2 = 0;
     WeaponParamEntry_unk* weapon = 0;
@@ -1644,8 +1650,8 @@ void ShopUpGrade::fn_80597554(ShopUpGradeEntry_unk* entry) {
                 ItemParamEntry_unk* need = fn_80211480(item->m11C[i]);
                 if (need != 0 && item->m11C[i] != 0) {
                     int num = party->fn_804444E8(need->mId);
-                    fn_80598530(mColors[i], need, -1, (signed char)item->m12C[i], num, 1);
-                    if ((signed char)item->m12C[i] <= num) {
+                    fn_80598530(mColors[i], need, -1, item->m12C[i], num, 1);
+                    if (item->m12C[i] <= num) {
                         mColors[i]->SetColor_unk("itemCol", 255.0f, 255.0f, 255.0f);
                     } else {
                         mColors[i]->SetColor_unk("itemCol", 128.0f, 128.0f, 128.0f);
@@ -1744,10 +1750,10 @@ void ShopUpGrade::fn_80597554(ShopUpGradeEntry_unk* entry) {
         }
     }
     for (int i = 0; i < 3; i++) {
-        int k = isWeapon ? sParams.mWeapon[i] : sParams.mArmor[i];
         ShopLayout_unk* arrow = 0;
+        int k = isWeapon ? sWeaponRows[i] : sArmorRows[i];
         sprintf(name, "param%02d", i);
-        SetPaneText_unk(&mContent->mData.m10, name, fn_80116FC0(0, sParams.mMsg[k]));
+        SetPaneText_unk(LayoutOf_unk(mContent), name, fn_80116FC0(0, sParamMsg[k]));
         if (entry->mHave != 0) {
             sprintf(name, "param%02d_color", i);
             if (diff[k] > 0) {
@@ -1765,15 +1771,15 @@ void ShopUpGrade::fn_80597554(ShopUpGradeEntry_unk* entry) {
             if (upgraded != 0) {
                 ((atn::D2A_Task*)mContent)->SetNumber_unk(name, after[k], 0);
             } else {
-                SetPaneText_unk(&mContent->mData.m10, name, L"");
+                SetPaneText_unk(LayoutOf_unk(mContent), name, L"");
             }
         } else {
             sprintf(name, "param%02d_color", i);
             ((atn::D2A_Task*)mContent)->SetColor_unk(name, lbl_807C78C8.r, lbl_807C78C8.g, lbl_807C78C8.b);
             sprintf(name, "param%02d_before", i);
-            SetPaneText_unk(&mContent->mData.m10, name, L"???");
+            SetPaneText_unk(LayoutOf_unk(mContent), name, L"???");
             sprintf(name, "param%02d_after", i);
-            SetPaneText_unk(&mContent->mData.m10, name, L"???");
+            SetPaneText_unk(LayoutOf_unk(mContent), name, L"???");
         }
         if (arrow != 0) {
             char posName[0x40];
@@ -1788,8 +1794,14 @@ void ShopUpGrade::fn_80597554(ShopUpGradeEntry_unk* entry) {
     }
 }
 
-// NONMATCHING: 95.96% - the original reads the message text twice (two address forms, as in
-// ShopIdentify::fn_8058A0F0) and the wide literal offsets differ (L"%s" of the sort code is not written)
+// inferred: text of an entry of the table, read through an accessor (the original reads it twice, with two address
+// forms); names invented
+static inline const wchar_t* TextPtr_unk(TextTable_unk* table, int id) {
+    return table->mStrings[id].mPtr;
+}
+static inline const wchar_t* GetText_unk(TextTable_unk* table, int id) {
+    return TextPtr_unk(table, id) != 0 ? TextPtr_unk(table, id) : lbl_808813D0;
+}
 void ShopUpGrade::fn_80598530(ShopLayout_unk* layout, ItemParamEntry_unk* item, int price, int need, int num,
                               int have) {
     layout->mFlags &= ~4;
@@ -1798,7 +1810,7 @@ void ShopUpGrade::fn_80598530(ShopLayout_unk* layout, ItemParamEntry_unk* item, 
         if (have == 0) {
             WeaponParamEntry_unk* weapon = fn_80206C50(item->mId);
             if (weapon != 0) {
-                layout->SetText_unk("itemName", lbl_8087F1E4->GetPair_unk(weapon->mType + 0xEB));
+                layout->SetText_unk("itemName", GetText_unk(lbl_8087F1E4, weapon->mType + 0xEB));
             } else {
                 layout->SetText_unk("itemName", L"--");
             }

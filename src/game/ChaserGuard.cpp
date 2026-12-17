@@ -89,7 +89,7 @@ inline void DrawLine_unk(const atn::Vector3& a, const atn::Vector3& b, Color4f_u
     lbl_8087EEB0->fn_80063764(a, b, 0.0f, ToArgb_unk(color));
 }
 inline void DrawCircle_unk(const atn::Vector3& pos, float radius, Color4f_unk color) {
-    lbl_8087EEB0->fn_80062C8C(12, ToArgb_unk(color), pos.x, pos.y, pos.z, 0.0f, radius, 10.0f);
+    lbl_8087EEB0->fn_80062C8C(12, pos.x, pos.y, pos.z, 0.0f, radius, 10.0f, ToArgb_unk(color));
 }
 
 // NONMATCHING: 92% - the inlined vector::push_back of the target also evaluates a dead growth
@@ -160,8 +160,6 @@ inline bool ChaserGuard::IsPlayerNear_unk() {
     return dist < range * range;
 }
 
-// NONMATCHING: 99.2% - scheduling of the loads before the fan drawing (the rotation is computed
-// after the first color load in the target).
 void ChaserGuard::fn_8017D13C() {
     mC58.mC4 = lbl_8087F8A0->mHead;
     mC58.m11C.m01 = 0;
@@ -212,29 +210,36 @@ void ChaserGuard::fn_8017D13C() {
             color = Color4f_unk(1.0f, 1.0f, 0.0f, 1.0f);
             range = settings->m4DC.mVisChaseDistance;
             lbl_8087EEB0->fn_80063764((mPos + atn::Vector3(0.0f, 5.0f, 0.0f)), (m14B8 + atn::Vector3(0.0f, 5.0f, 0.0f)), 0.0f, ToArgb_unk(Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f)));
-            lbl_8087EEB0->fn_80062C8C(12, ToArgb_unk(color), mPos.x, mPos.y, mPos.z, 0.0f, lbl_8087F0A8->m4DC.mCatchDistance, 10.0f);
+            lbl_8087EEB0->fn_80062C8C(12, mPos.x, mPos.y, mPos.z, 0.0f, lbl_8087F0A8->m4DC.mCatchDistance, 10.0f,
+                        ToArgb_unk(color));
             break;
         case 3:
             color = Color4f_unk(1.0f, 0.0f, 0.0f, 1.0f);
-            lbl_8087EEB0->fn_80062C8C(12, ToArgb_unk(color), mPos.x, mPos.y, mPos.z, 0.0f, settings->m4DC.mCatchDistance, 10.0f);
+            lbl_8087EEB0->fn_80062C8C(12, mPos.x, mPos.y, mPos.z, 0.0f, settings->m4DC.mCatchDistance, 10.0f,
+                        ToArgb_unk(color));
             break;
         case 4:
             color = Color4f_unk(0.0f, 0.0f, 1.0f, 1.0f);
             lbl_8087EEB0->fn_80063764((mPos + atn::Vector3(0.0f, 5.0f, 0.0f)), (m14B8 + atn::Vector3(0.0f, 5.0f, 0.0f)), 0.0f, ToArgb_unk(Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f)));
             lbl_8087EEB0->fn_80063764((mPos + atn::Vector3(0.0f, 5.0f, 0.0f)), (lbl_8087F430->m10D8->m98.mData[mC58.m0C.mPointB - 1].mPos + atn::Vector3(0.0f, 5.0f, 0.0f)), 0.0f, ToArgb_unk(Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f)));
-            lbl_8087EEB0->fn_80062C8C(12, ToArgb_unk(Color4f_unk(0.5f, 0.5f, 0.0f, 1.0f)), mPos.x, mPos.y, mPos.z, 0.0f, lbl_8087F0A8->m4DC.mHearWalk, 10.0f);
-            lbl_8087EEB0->fn_80062C8C(12, ToArgb_unk(Color4f_unk(0.1f, 0.1f, 0.0f, 1.0f)), mPos.x, mPos.y, mPos.z, 0.0f, lbl_8087F0A8->m4DC.mHearRun, 10.0f);
+            lbl_8087EEB0->fn_80062C8C(12, mPos.x, mPos.y, mPos.z, 0.0f, lbl_8087F0A8->m4DC.mHearWalk, 10.0f,
+                        ToArgb_unk(Color4f_unk(0.5f, 0.5f, 0.0f, 1.0f)));
+            lbl_8087EEB0->fn_80062C8C(12, mPos.x, mPos.y, mPos.z, 0.0f, lbl_8087F0A8->m4DC.mHearRun, 10.0f,
+                        ToArgb_unk(Color4f_unk(0.1f, 0.1f, 0.0f, 1.0f)));
             break;
         case 5:
             color = Color4f_unk(0.0f, 1.0f, 0.0f, 1.0f);
-            lbl_8087EEB0->fn_80062C8C(12, ToArgb_unk(IsPlayerNear_unk() ? Color4f_unk(1.0f, 0.5f, 0.0f, 1.0f)
-                                                      : Color4f_unk(0.5f, 0.5f, 0.0f, 1.0f)), mPos.x, mPos.y, mPos.z, 0.0f, lbl_8087F0A8->m4DC.mHearWalk, 10.0f);
-            lbl_8087EEB0->fn_80062C8C(12, ToArgb_unk(IsPlayerNear_unk() ? Color4f_unk(1.0f, 0.5f, 0.0f, 1.0f)
-                                                      : Color4f_unk(0.1f, 0.1f, 0.0f, 1.0f)), mPos.x, mPos.y, mPos.z, 0.0f, lbl_8087F0A8->m4DC.mHearRun, 10.0f);
+            lbl_8087EEB0->fn_80062C8C(12, mPos.x, mPos.y, mPos.z, 0.0f, lbl_8087F0A8->m4DC.mHearWalk, 10.0f,
+                        ToArgb_unk(IsPlayerNear_unk() ? Color4f_unk(1.0f, 0.5f, 0.0f, 1.0f)
+                                                      : Color4f_unk(0.5f, 0.5f, 0.0f, 1.0f)));
+            lbl_8087EEB0->fn_80062C8C(12, mPos.x, mPos.y, mPos.z, 0.0f, lbl_8087F0A8->m4DC.mHearRun, 10.0f,
+                        ToArgb_unk(IsPlayerNear_unk() ? Color4f_unk(1.0f, 0.5f, 0.0f, 1.0f)
+                                                      : Color4f_unk(0.1f, 0.1f, 0.0f, 1.0f)));
             break;
         }
-        float rot = mRot.y + mLook.mRot.y;
-        lbl_8087EEB0->fn_80063484(12, ToArgb_unk(color), mPos.x, 15.0f + mPos.y, mPos.z, rot, 0.0f, range, lbl_8087F0A8->m4DC.mVisAngle);
+        float yaw = mRot.y;
+        float rot = yaw + mLook.mRot.y;
+        lbl_8087EEB0->fn_80063484(12, mPos.x, 15.0f + mPos.y, mPos.z, rot, 0.0f, range, lbl_8087F0A8->m4DC.mVisAngle, ToArgb_unk(color));
         atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(mPos + atn::Vector3(0.0f, 25.0f, 0.0f));
         if (screen.z > 0.0f && screen.z < 1.0f) {
             wchar_t text[0x100];
@@ -244,8 +249,6 @@ void ChaserGuard::fn_8017D13C() {
     }
 }
 
-// NONMATCHING: 99.89% - r3/r4 of ++m14D4 (the original increments in place). 97.1 -> 99.89 with the push
-// vector as a named copy scaled in place (`*=`) and the distances in SqDist_unk (its d is an inline local).
 // inferred: squared distance of two points (name invented)
 static inline float SqDist_unk(const atn::Vector3& a, const atn::Vector3& b) {
     atn::Vector3 d = a - b;
@@ -280,7 +283,9 @@ void ChaserGuard::fn_8017E650() {
         }
     } else {
         m1504 = 0;
-        if (++m14D4 > lbl_8087F0A8->m4DC.mLoseTime) {
+        ++m14D4;
+        const int& limit = lbl_8087F0A8->m4DC.mLoseTime;
+        if (m14D4 > limit) {
             fn_8017F4A0(4);
             return;
         }
@@ -295,7 +300,7 @@ void ChaserGuard::fn_8017E650() {
             }
         }
     }
-    mC58.m0C.fn_80128A30(&m14B8, &mPos, 8, 0.0f);
+    mC58.m0C.fn_80128A30(&m14B8, &mPos, 0.0f, 8);
     mC58.m0C.fn_801255C8();
     fn_8017FED0();
 }
@@ -314,7 +319,7 @@ void ChaserGuard::fn_8017E9D8() {
                     if (PSVECSquareMag(&d) <= 9.0f) {
                         mMotion.m34C = 1;
                         mMotion.mTracks[0].m20 = 1.0f;
-                        mMotion.fn_80097C08(0, 0x8C, 1, 0, 1, 0.0f, 0.1f);
+                        mMotion.fn_80097C08(0, 0x8C, 0.0f, 1, 0, 1, 0.1f);
                         mMotion.mTracks[0].m0C = 1.5f;
                         m580 = 0.0f;
                         m584 = 0.0f;
@@ -334,7 +339,7 @@ void ChaserGuard::fn_8017E9D8() {
                 if (frame >= mMotion.fn_80097D7C(0)) {
                     mMotion.m34C = 1;
                     mMotion.mTracks[0].m20 = 1.0f;
-                    mMotion.fn_80097C08(0, 0x88, 1, 0, 1, 0.0f, 0.1f);
+                    mMotion.fn_80097C08(0, 0x88, 0.0f, 1, 0, 1, 0.1f);
                     mMotion.mTracks[0].m0C = 1.0f;
                 }
             }
@@ -395,7 +400,7 @@ void ChaserGuard::fn_8017F118() {
         if (mMotion.mTracks[0].m00 != 0x45) {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.fn_80097C08(0, 0x45, 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x45, 0.0f, 1, 0, 1, 0.1f);
             mMotion.mTracks[0].m0C = 1.0f;
         }
         SwingHead_unk(&lbl_8087F0A8->m4DC);
@@ -439,7 +444,7 @@ void ChaserGuard::fn_8017F4A0(int state) {
     mLook.fn_80129A48(0.3f);
     switch (state) {
     case 4: {
-        mC58.m0C.fn_80128A30(&m14B8, &mPos, 8, 0.0f);
+        mC58.m0C.fn_80128A30(&m14B8, &mPos, 0.0f, 8);
         mC58.m0C.fn_801255C8();
         mC58.mC0 = 0;
         if (lbl_8087F098->fn_80183860(&mPos) != 0) {
@@ -455,7 +460,7 @@ void ChaserGuard::fn_8017F4A0(int state) {
         if (m14EC.size() != 0) {
             mC58.m0C.fn_80128508(m14EC[m14F8], &mPos, 8);
         } else {
-            mC58.m0C.fn_80128A30(&m14DC, &mPos, 8, m14E8);
+            mC58.m0C.fn_80128A30(&m14DC, &mPos, m14E8, 8);
         }
         mC58.m0C.fn_801255C8();
         GameUI* player = lbl_8087F490;
@@ -469,7 +474,7 @@ void ChaserGuard::fn_8017F4A0(int state) {
         if (lbl_8087F098->mCatcher == this) {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.fn_80097C08(0, 0x87, 0, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x87, 0.0f, 0, 0, 1, 0.1f);
             mMotion.mTracks[0].m0C = 1.0f;
             m580 = 0.0f;
             m584 = 0.0f;
@@ -500,7 +505,7 @@ void ChaserGuard::fn_8017F4A0(int state) {
                 }
                 mMotion.m34C = 1;
                 mMotion.mTracks[0].m20 = 1.0f;
-                mMotion.fn_80097C08(0, 0x20, 1, 0, 1, 0.0f, 0.1f);
+                mMotion.fn_80097C08(0, 0x20, 0.0f, 1, 0, 1, 0.1f);
                 mMotion.mTracks[0].m0C = 1.5f;
             }
         }
@@ -525,7 +530,7 @@ void ChaserGuard::fn_8017F4A0(int state) {
         }
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.fn_80097C08(0, 2, 1, 0, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 2, 0.0f, 1, 0, 1, 0.1f);
         mMotion.mTracks[0].m0C = 1.0f;
         m1508 = 0;
         MarkChara_unk(this, atn::Color(1.0f, 0.0f, 0.0f, 1.0f));
@@ -541,7 +546,7 @@ void ChaserGuard::fn_8017F4A0(int state) {
             target->mC58.mC0++;
             mLook.fn_80129978(&target->mMotion, "neck", lbl_807C7030, 0.3f);
         }
-        mC58.m0C.fn_80128A30(&m14B8, &mPos, 8, 0.0f);
+        mC58.m0C.fn_80128A30(&m14B8, &mPos, 0.0f, 8);
         mC58.m0C.fn_801255C8();
         GameUI* player = lbl_8087F490;
         if (player != 0) {

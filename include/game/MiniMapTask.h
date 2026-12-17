@@ -20,8 +20,8 @@ class D2A_Task;
 // inferred: point marker of the minimap (0x2C bytes): free when m00 is -1; names invented
 struct MiniMapMarker_unk {
     MiniMapMarker_unk() : m00(-1), m04(-1), m24(1) {}
-    MiniMapMarker_unk(atn::Vector3 pos, atn::Color color, float scale)
-        : m00(1), m04(-1), mColor(color), mPos(pos), m24(1), mScale(scale) {}
+    MiniMapMarker_unk(atn::Vector3 pos, atn::Color color, float scale, int visible = 1)
+        : m00(1), m04(-1), mColor(color), mPos(pos), m24(visible), mScale(scale) {}
     int m00;
     int m04;
     atn::Color mColor;  // 0x08

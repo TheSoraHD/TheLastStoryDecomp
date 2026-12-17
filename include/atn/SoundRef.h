@@ -52,7 +52,7 @@ public:
     void fn_800CB640(int, unsigned long, int);
     void fn_800CB654(float, float, float);
     void fn_800CB668(int);
-    void fn_800CB688(int, float);
+    void fn_800CB688(float, int);
     void fn_800CB69C(int, float);
     void fn_800CB6B0(int, float);
     const Vector3* fn_800CB6C4(); // inferred: position of the sound (zero vector without sound)

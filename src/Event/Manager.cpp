@@ -58,6 +58,46 @@
 #include "atn/Lerp_unk.h"
 #include "nw4r/math/triangular.h"
 #include "std/string_members.h"
+#include "std/vector_object_cap_unk.h"
+
+namespace std {
+
+// inferred: erase of the light ids up to end()
+template <>
+inline int* vector<int>::erase(int* pos) {
+    memmove(pos, pos + 1, (end() - pos - 1) * sizeof(int));
+    this->mSize--;
+    return pos;
+}
+// inferred: push_back of elements with their own copy (std/vector_object_cap_unk.h)
+template <>
+inline void vector<atn::Light>::__push_unk(size_type, const atn::Light& x) {
+    __vec_object_cap_unk<atn::Light>::__push_unk(*this, x);
+}
+// inferred: push_back of the light ids: the same steps (expand_by reads the capacity again, the buffer keeps the
+// allocator of the vector) with the raw moves of std/vector.h
+inline void* __vec_alloc_ptr_unk(vector<int>& v) { return &v.mCap; }
+inline void __store_unk(int* p, const int& x) { *p = x; }
+template <>
+inline void vector<int>::__insert_realloc_unk(size_type n, const int& x) {
+    __vec_split_unk<int> buf(__vec_alloc_ptr_unk(*this));
+    __vec_grow_sel_unk<int>::__alloc_split_unk(*this, buf, n);
+    __store_unk(buf.mStart + buf.mData + buf.mSize, x);
+    buf.mSize++;
+    __swap_out_unk(buf);
+}
+template <>
+inline void vector<int>::__push_unk(size_type n, const int& x) {
+    if (n < this->mCap) {
+        this->mSize = n + 1;
+        __store_unk(this->mData + (this->mSize - 1), x);
+        return;
+    }
+    __vec_object_cap_unk<int>::__expand_by_unk(*this, 1);
+    __insert_realloc_unk(1, x);
+}
+
+} // namespace std
 
 namespace std {
 // inferred: the light settings keep the push_back of std/vector.h before the change of the capacity read: their
@@ -408,9 +448,7 @@ void SceneSetting_unk::fn_8047CB74(atn::Scene* scene, float t) {
     scene->GetLight(0)->SetColor(atn::Lerp_unk(*mLight.GetColor_unk(), *scene->GetLight(0)->GetColor_unk(), t));
 }
 
-inline EventConfig_unk::EventConfig_unk()
-    : m88(1), m8C(0), m90(0), m94(1), m98(200.0f), m9C(500.0f), mA0(30.0f), mA4(10.0f), mA8(320), mAC(224),
-      mB0(1.5f), mB4(1.5f) {}
+inline EventConfig_unk::EventConfig_unk() {}
 
 // NONMATCHING: 91% - float constant registers and the stack slots of the atn::Color temporaries
 // inferred: constructor of the event manager (0x8047CF7C)
@@ -906,7 +944,7 @@ void Manager::fn_8047F8C0(int arg) {
 }
 
 void Manager::fn_8047F91C() {
-    Sequence* seq = m70;
+    Sequence* seq = fn_80112F54();
     if (seq != 0) {
         seq->fn_80550CE0();
         fn_8047EFD8(seq->m190, 0);
@@ -940,11 +978,14 @@ extern "C" void fn_8047FABC(atn::SoundCore& sound, int frames) {
     sound.mHandle.Stop(frames);
 }
 
-// NONMATCHING: 97.7% - float registers and the stack slot of the motion blur temporary
 // inferred: end of an event: motion blur reset, normal speed, music and sounds stopped
 __declspec(noinline) void Manager::fn_8047FAD0() {
     MotionBlurParam_unk blur;
     blur.mEnabled = 1;
+    blur.mDebug = 0;
+    blur.mFrozen = 0;
+    blur.mScale = 1.0f;
+    blur.mShift = 0.0f;
     lbl_8087EFA8->m240 = blur;
     fn_8047F984(m1A58);
     mC4 = 1;
@@ -959,9 +1000,17 @@ __declspec(noinline) void Manager::fn_8047FAD0() {
     }
 }
 
-// NONMATCHING: 97.7% - registers (command and sequence in r27/r29 swapped)
 // inferred: applies the pending cut changes of mB8 (0: next cut, 1: end of the fast forward, 2: skip
 // the sequence); names invented
+// inferred: goes to the end of the current cut of `seq`; name invented
+static inline void EndCut_unk(Sequence* seq) {
+    if (seq != 0) {
+        Cut* cut = seq->fn_80541210();
+        if (cut != 0) {
+            seq->fn_80541534(seq->fn_80541198(cut), cut->m2C);
+        }
+    }
+}
 void Manager::fn_8047FCC0() {
     while (mB8.size() != 0) {
         int cmd = *mB8.begin();
@@ -969,17 +1018,11 @@ void Manager::fn_8047FCC0() {
         if (cmd == 2) {
             fn_8047F91C();
         } else if (cmd == 0) {
-            Sequence* seq = m70;
+            Sequence* seq = fn_80112F54();
             if (seq != 0 && seq->m50 == 1 && seq->m194 == 10) {
                 switch (seq->fn_80541210()->mSkip) {
                 case 1: {
-                    Sequence* cur = m70;
-                    if (cur != 0) {
-                        Cut* cut = cur->fn_80541210();
-                        if (cut != 0) {
-                            cur->fn_80541534(cur->fn_80541198(cut), cut->m2C);
-                        }
-                    }
+                    EndCut_unk(fn_80112F54());
                     break;
                 }
                 case 2:
@@ -989,7 +1032,8 @@ void Manager::fn_8047FCC0() {
                     fn_8047FAD0();
                     break;
                 }
-                lbl_8087EFE8->fn_800CF680(3, 10, seq->fn_80541210()->mSkip == 3);
+                Cut* cut = seq->fn_80541210();
+                lbl_8087EFE8->fn_800CF680(3, 10, cut->mSkip == 3);
             }
         } else if (cmd == 1) {
             if (mC4 != 0) {
@@ -1540,21 +1584,10 @@ void Manager::fn_80482ED8() {
         return;
     }
     atn::RenderConfig* rs = lbl_8087EFA8;
-    atn::RenderManager* view = atn::RenderManager::instance_;
-    if (rs != 0 && view != 0) {
+    atn::RenderManager* view;
+    if (rs != 0 && (view = atn::RenderManager::instance_) != 0) {
         m1AB0.mBloom = rs->m054;
-        m1AB0.m88 = rs->mDof.mEnabled;
-        m1AB0.m8C = rs->mDof.mDebug;
-        m1AB0.m90 = rs->mDof.mView;
-        m1AB0.m94 = rs->mDof.mClearFar;
-        m1AB0.m98 = rs->mDof.mStart;
-        m1AB0.m9C = rs->mDof.mEnd;
-        m1AB0.mA0 = rs->mDof.mNearStart;
-        m1AB0.mA4 = rs->mDof.mNearEnd;
-        m1AB0.mA8 = rs->mDof.mWidth;
-        m1AB0.mAC = rs->mDof.mHeight;
-        m1AB0.mB0 = rs->mDof.mBlurWidth;
-        m1AB0.mB4 = rs->mDof.mBlurHeight;
+        m1AB0.m88 = rs->mDof;
         m1AB0.mB8 = rs->m240;
         m1AB0.mDC = rs->m374;
         rs->m374 = DamageEffectParam_unk();
@@ -1574,7 +1607,6 @@ void Manager::fn_80482ED8() {
         m1AB0.m00 = 1;
     }
 }
-// NONMATCHING: 98.5% - load order of the damage copy (m1AB0.mDC)
 // inferred: restores what fn_80482ED8 saved (b != 0: keep it saved); then fn_80483E94(a)
 void Manager::fn_80483714(int a, int b) {
     if (m1AB0.m00 == 0) {
@@ -1592,22 +1624,12 @@ void Manager::fn_80483714(int a, int b) {
         rs->m240 = m1AB0.mB8;
     }
     rs->m054 = m1AB0.mBloom;
-    rs->mDof.mEnabled = m1AB0.m88;
-    rs->mDof.mDebug = m1AB0.m8C;
-    rs->mDof.mView = m1AB0.m90;
-    rs->mDof.mClearFar = m1AB0.m94;
-    rs->mDof.mStart = m1AB0.m98;
-    rs->mDof.mEnd = m1AB0.m9C;
-    rs->mDof.mNearStart = m1AB0.mA0;
-    rs->mDof.mNearEnd = m1AB0.mA4;
-    rs->mDof.mWidth = m1AB0.mA8;
-    rs->mDof.mHeight = m1AB0.mAC;
-    rs->mDof.mBlurWidth = m1AB0.mB0;
-    rs->mDof.mBlurHeight = m1AB0.mB4;
+    rs->mDof = m1AB0.m88;
     DamageEffectParam_unk damage = m1AB0.mDC;
     rs->m374 = damage;
     rs->m2AC = m1AB0.m100;
-    m1AB0.m01 = 0;
+    bool changed = false;
+    m1AB0.m01 = changed;
     m1BD0.fn_8047C88C(view->fn_800C16B4());
     SceneApply_unk apply(&m1AB0);
     MapManager::instance_->fn_80491528(fn_804827D8, &apply);
@@ -1631,7 +1653,7 @@ void Manager::fn_80483714(int a, int b) {
 __declspec(noinline) void Manager::fn_80483E94(int arg) {
     if (m1AB0.m00 != 0) {
         if (arg != 0 && m1D64 != -1 && GameBgm::sInstance != 0) {
-            GameBgm::sInstance->fn_8037D4C0(m1D64, 60, 1, 0, m1D68);
+            GameBgm::sInstance->fn_8037D4C0(m1D64, m1D68, 60, 1, 0);
         }
         if (lbl_8087EFE8 != 0) {
             lbl_8087EFE8->fn_800CF680(3, 60, 0);
@@ -1767,23 +1789,32 @@ void Manager::fn_80484FBC() {
     }
     m1F10.clear();
 }
+// inferred: removes the light `id` of the event; name invented
+static inline void RemoveId_unk(Manager* self, int id) {
+    for (int i = 0; i < (int)self->m1F10.size(); i++) {
+        if (id == self->m1F10[i]) {
+            self->m1F10.erase(self->m1F10.begin() + i);
+            lbl_8087EEF8->fn_8007A154(i);
+            break;
+        }
+    }
+}
 // inferred: the light is passed by value (the original copies it to a temporary before push_back)
 static inline void PushLight_unk(LightList_unk* list, atn::Light light) {
     list->push_back(light);
 }
 
-// NONMATCHING: 95.1% - growth paths of the inlined std::vector::push_back: the original keeps the capacity in a
-// saved register and stores the 1 of __recommend_unk before the length check (std/vector.h)
 // inferred: adds the point light `id` of the event (replacing the one with the same id)
 void Manager::fn_80485028(int id, const atn::Vector3& pos, float radius, int color) {
+    const int& key = id;
     for (int i = 0; i < (int)m1F10.size(); i++) {
-        if (id == m1F10[i]) {
+        if (key == m1F10[i]) {
             m1F10.erase(m1F10.begin() + i);
             lbl_8087EEF8->fn_8007A154(i);
             break;
         }
     }
-    m1F10.push_back(id);
+    m1F10.push_back(key);
     atn::Light light;
     unsigned int c = color;
     light.fn_800791B4(pos, atn::Color((1.0f / 255.0f) * ((c >> 16) & 0xFF), (1.0f / 255.0f) * ((c >> 8) & 0xFF), (1.0f / 255.0f) * (c & 0xFF),
@@ -1791,7 +1822,6 @@ void Manager::fn_80485028(int id, const atn::Vector3& pos, float radius, int col
     PushLight_unk(lbl_8087EEF8, light);
 }
 
-// NONMATCHING: 96.1% - growth paths of the inlined std::vector::push_back (see fn_80485028)
 // inferred: adds the spot light of the event (id -1)
 void Manager::fn_80485964(const atn::Vector3& pos, const atn::Vector3& dir, float a, float b, int color) {
     for (int i = 0; i < (int)m1F10.size(); i++) {
@@ -1809,16 +1839,9 @@ void Manager::fn_80485964(const atn::Vector3& pos, const atn::Vector3& dir, floa
     PushLight_unk(lbl_8087EEF8, light);
 }
 
-// NONMATCHING: 96.0% - growth paths of the inlined std::vector::push_back (see fn_80485028)
 // inferred: adds the directional light of the event (id -2)
 void Manager::fn_804862C4(const atn::Vector3& dir, int color) {
-    for (int i = 0; i < (int)m1F10.size(); i++) {
-        if (-2 == m1F10[i]) {
-            m1F10.erase(m1F10.begin() + i);
-            lbl_8087EEF8->fn_8007A154(i);
-            break;
-        }
-    }
+    RemoveId_unk(this, -2);
     m1F10.push_back(-2);
     atn::Light light;
     unsigned int c = color;
@@ -2542,9 +2565,15 @@ void Sort_unk(T* first, T* last, Compare comp) {
 }
 
 
-// NONMATCHING: 94.6% - one more saved register in the original (the action loop has a first test)
+// NONMATCHING: 95% - the original turns the result of the stream test into a bool (subfic/or/srwi.) and gives the
+// length of the inlined string comparison r31
 // inferred: collects the voices of the sequence (audio channels of the sections of kind 1), from the
 // current cut, with their start frames; the same stream twice in a row is kept once in event 0xE19
+// inferred: the stream is in the sound archive (fn_80049B74 returns its index plus one); name invented
+static inline bool HasStream_unk(atn::AudioDevice* device, const char* name) {
+    int index = device->fn_80049B74(name) - 1;
+    return index != -1;
+}
 void Manager::fn_80488E00(Sequence* seq) {
     mVoices.clear();
     m2378 = -1;
@@ -2557,13 +2586,15 @@ void Manager::fn_80488E00(Sequence* seq) {
                 for (int j = 0; j < (int)section->mChannels.size(); j++) {
                     Channel* channel = section->GetChannel_unk(j);
                     if (channel->m10 != 0 && channel->m0C == 5) {
-                        for (int k = 0; k < (int)channel->mActions.size(); k++) {
+                        int k = 0;
+                        if ((int)channel->mActions.size() > 0)
+                        for (; k < (int)channel->mActions.size(); k++) {
                             Action* action = channel->GetAction_unk(k);
                             StringData* data = seq->m114.Find_unk(action->GetParam_unk(0)->m04.i);
                             if (data != 0 && data->GetName_unk().size() != 0 &&
-                                (lbl_8087EE90 == 0 || lbl_8087EE90->fn_80049B74(data->GetName_unk().c_str()) != 0)) {
+                                (lbl_8087EE90 == 0 || HasStream_unk(lbl_8087EE90, data->GetName_unk().c_str()))) {
                                 if (mVoices.size() == 0 || seq->m190 != 0xE19 ||
-                                    !(seq->m114.Find_unk(mVoices[mVoices.size() - 1].mAction->GetParam_unk(0)->m04.i)->GetName_unk() ==
+                                    !(seq->m114.Find_unk((mVoices.end() - 1)->mAction->GetParam_unk(0)->m04.i)->GetName_unk() ==
                                       data->GetName_unk())) {
                                     mVoices.push_back(ManagerEntry_unk(action, frame + action->m10));
                                 }
@@ -3135,6 +3166,10 @@ struct LightFixIntensity_unk {
 // the camera and the light of the settings of the area
 // NONMATCHING: 99.50% - registers of the loop over the light settings (the frame matches with the view
 // direction as a temporary, patch mixto-20261116 qH)
+// inferred: view direction of the camera; name invented
+static inline atn::Vector3 ViewDir_unk(const EventCamera_unk* camera) {
+    return (camera->mTarget - camera->mPos).GetNormalize();
+}
 void fn_8048F1DC(MapArea* area, void* arg) {
     LightFixDir_unk* fix = (LightFixDir_unk*)arg;
     if (fix->mType != 1) {
@@ -3142,9 +3177,9 @@ void fn_8048F1DC(MapArea* area, void* arg) {
     }
     for (unsigned int i = 0; i < fix->mConfig->m110.size(); i++) {
         if (area->mHash == fix->mConfig->m110[i].mId) {
-            area->GetScene_unk().GetLight(0)->SetDir_unk(
-                fn_8047C1D8((fix->mCamera->mTarget - fix->mCamera->mPos).GetNormalize(),
-                            *fix->mConfig->m110[i].mSetting.mLight.GetDir_unk(), fix->mRatio));
+            atn::Vector3 dir = fn_8047C1D8(ViewDir_unk(fix->mCamera),
+                            *fix->mConfig->m110[i].mSetting.mLight.GetDir_unk(), fix->mRatio);
+            area->GetScene_unk().GetLight(0)->SetDir_unk(dir);
             return;
         }
     }

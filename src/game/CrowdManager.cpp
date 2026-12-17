@@ -142,9 +142,9 @@ void CrowdManager::vf14() {
     if (mDebug == 0) {
         return;
     }
-    lbl_8087EEB0->fn_80062C8C(16, 0x6600FF00, mCenter.x, mCenter.y, mCenter.z, 0.0f, mInner, 100.0f);
-    lbl_8087EEB0->fn_80062C8C(16, 0x66FFFF00, mCenter.x, mCenter.y, mCenter.z, 0.0f, mOuter, 100.0f);
-    lbl_8087EEB0->fn_80062C8C(16, 0x66FF0000, mCenter.x, mCenter.y, mCenter.z, 0.0f, mKill, 100.0f);
+    lbl_8087EEB0->fn_80062C8C(16, mCenter.x, mCenter.y, mCenter.z, 0.0f, mInner, 100.0f, 0x6600FF00);
+    lbl_8087EEB0->fn_80062C8C(16, mCenter.x, mCenter.y, mCenter.z, 0.0f, mOuter, 100.0f, 0x66FFFF00);
+    lbl_8087EEB0->fn_80062C8C(16, mCenter.x, mCenter.y, mCenter.z, 0.0f, mKill, 100.0f, 0x66FF0000);
     for (int i = 0; i < (int)CrowdSimulation::sInstance->mWalkers.mSize; i++) {
         wchar_t wtext[0x100];
         char text[0x100];
@@ -154,14 +154,14 @@ void CrowdManager::vf14() {
             if (walker->mPoint == walker->mDest) {
                 color = 0x66FFFF00;
             }
-            lbl_8087EEB0->fn_80062C8C(16, color, walker->mPos.x, walker->mPos.y, walker->mPos.z, 0.0f, 5.0f, 10.0f);
+            lbl_8087EEB0->fn_80062C8C(16, walker->mPos.x, walker->mPos.y, walker->mPos.z, 0.0f, 5.0f, 10.0f, color);
             lbl_8087EEB0->fn_80063764(walker->mPos, walker->mNext, 0.0f, -1);
             atn::Vector3 tip = walker->mPos + walker->mDir * 10.0f;
             lbl_8087EEB0->fn_80063764(walker->mPos, tip, 0.0f, 0xFF0000FF);
         } else {
             CrowdColor_unk color(1.0f, 0.0f, 0.0f, 1.0f);
-            lbl_8087EEB0->fn_80062C8C(16, CrowdRGBA_unk(color), walker->mPos.x, walker->mPos.y, walker->mPos.z, 0.0f,
-                                      5.0f, 10.0f);
+            lbl_8087EEB0->fn_80062C8C(16, walker->mPos.x, walker->mPos.y, walker->mPos.z, 0.0f, 5.0f, 10.0f,
+                        CrowdRGBA_unk(color));
         }
         if (LengthSq_unk(atn::RenderManager::instance_->mCamera.mPos - walker->mPos) < 1600.0f) {
             atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(walker->mPos);
@@ -210,7 +210,7 @@ void CrowdManager::fn_801EB188() {
     CrowdWalkerList_unk walkers;
     CrowdSimulation* sim = CrowdSimulation::sInstance;
     for (int i = 0; i < (int)sim->mWalkers.mSize; i++) {
-        CrowdWalker_unk* walker = &sim->mWalkers.mData[i];
+        CrowdWalker_unk* walker = &sim->mWalkers[i];
         if (walker->mChara != 0) {
             continue;
         }
@@ -264,9 +264,6 @@ void CrowdManager::fn_801EB188() {
     }
 }
 
-// NONMATCHING: 98.3% - the original shares the zero register between `walker->mChara = 0` and the loop
-// offset (li r4, 0); tried NULL/(void*)i, store orders, chained assignments, inline search helper.
-// Registers of routes/sim/npc fixed by the declaration order (routes, sim, npc, i).
 void CrowdManager::fn_801EB7C4(CrowdWalker_unk* walker) {
     void* routes;
     CrowdSimulation* sim = CrowdSimulation::sInstance;
@@ -276,12 +273,12 @@ void CrowdManager::fn_801EB7C4(CrowdWalker_unk* walker) {
     mGroupCount.mData[npc->m142C]--;
     routes = lbl_8087F430->m10D8;
     int point = ((GameScene*)routes)->fn_803C1560(&npc->mPos, npc->fn_80179D44(), 0, 0, 1, -1.0f);
-    i = 0;
     walker->mPoint = point;
     walker->mDest = point;
     walker->mChara = 0;
+    i = 0;
     for (; i < (int)sim->mWalkers.mSize; i++) {
-        if (walker == &sim->mWalkers.mData[i]) {
+        if (walker == &sim->mWalkers[i]) {
             break;
         }
     }

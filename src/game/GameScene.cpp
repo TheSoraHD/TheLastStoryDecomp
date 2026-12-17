@@ -272,7 +272,7 @@ GameScene::~GameScene() {
     if (m140 != 0 && GameBgm::sInstance != 0) {
         GameBgm* bgm = GameBgm::sInstance;
         if (m140->mBgm == (bgm->m84 != 0 ? bgm->mNext.mId : bgm->mReq.mId)) {
-            bgm->fn_8037D4C0(0, 60, 1, 0, 1.0f);
+            bgm->fn_8037D4C0(0, 1.0f, 60, 1, 0);
             m140 = 0;
         }
     }
@@ -370,6 +370,11 @@ int GameScene::vf0C() {
     return 0;
 }
 
+// inferred: the town task, null outside a town (name invented)
+static inline TownTask* Town_unk() {
+    return lbl_8087FA20;
+}
+
 // inferred: the event of one of the script ids of `point` is running (or done)
 inline bool HasEvent_unk(GameEventScript* script, gs::NpcSetPoint& point, int hidden) {
     for (unsigned int i = 0; i < point.m140.size(); i++) {
@@ -394,11 +399,10 @@ inline bool IsShown_unk(int when) {
     return true;
 }
 
-// NONMATCHING: 98.4% - register allocation (hidden flag r29 / point r23)
 atn::Task* GameScene::fn_803C0634(unsigned int index) {
-    int hidden = ((m80[index].m12C >> 11) & 1) ^ 1;
-    if ((lbl_8087FA20 == 0 || lbl_8087F0A8->m188 == 0 || HasEvent_unk(m134, m80[index], hidden)) &&
-        IsShown_unk(m80[index].m13C)) {
+    int hidden = (m80[index].m12C & 0x800) == 0;
+    if ((Town_unk() == 0 || lbl_8087F0A8->m188 == 0 || HasEvent_unk(m134, m80[index], hidden)) &&
+        IsShown_unk(m80.mData[index].m13C)) {
     NpcTask* npc = NpcTask::fn_80547C28(NpcManager::sInstance, (void*)m80[index].m20);
     npc->vf2C(m80[index].mName, (int)this);
     npc->fn_800D246C(1);
@@ -432,11 +436,10 @@ atn::Task* GameScene::fn_803C0634(unsigned int index) {
     return 0;
 }
 
-// NONMATCHING: 96.4% - register allocation
 atn::Task* GameScene::fn_803C0938(unsigned int index) {
-    int hidden = ((m90[index].m12C >> 11) & 1) ^ 1;
-    if ((lbl_8087FA20 == 0 || lbl_8087F0A8->m188 == 0 || HasEvent_unk(m134, m90[index], hidden)) &&
-        IsShown_unk(m90[index].m13C)) {
+    int hidden = (m90[index].m12C & 0x800) == 0;
+    if ((Town_unk() == 0 || lbl_8087F0A8->m188 == 0 || HasEvent_unk(m134, m90[index], hidden)) &&
+        IsShown_unk(m90.mData[index].m13C)) {
     int id = m90[index].m20;
     if ((unsigned int)(id - 199900) <= 99) {
         id = fn_80219544(Inventory::instance_->mOrder[id % 100]);
@@ -469,11 +472,10 @@ atn::Task* GameScene::fn_803C0938(unsigned int index) {
     return 0;
 }
 
-// NONMATCHING: 98.5% - register allocation
 atn::Task* GameScene::fn_803C0C2C(unsigned int index) {
-    int hidden = ((m88[index].m12C >> 11) & 1) ^ 1;
-    if ((lbl_8087FA20 == 0 || lbl_8087F0A8->m188 == 0 || HasEvent_unk(m134, m88[index], hidden)) &&
-        IsShown_unk(m88[index].m13C)) {
+    int hidden = (m88[index].m12C & 0x800) == 0;
+    if ((Town_unk() == 0 || lbl_8087F0A8->m188 == 0 || HasEvent_unk(m134, m88[index], hidden)) &&
+        IsShown_unk(m88.mData[index].m13C)) {
     EnemyTask* enemy = EnemyTask::fn_8035B534(EnemyManager::sInstance, (EnemyInfo_unk*)&m88[index], 0);
     enemy->vf2C(m88[index].mName, (int)this);
     enemy->fn_800D246C(1);
@@ -512,14 +514,20 @@ atn::Task* GameScene::fn_803C0C2C(unsigned int index) {
     return 0;
 }
 
-// NONMATCHING: 99% - volatile registers of the warp point loop (index and leader swapped)
+static inline CrowdManager* Crowd_unk() {
+    return CrowdManager::sInstance;
+}
+static inline PlayerTask* Leader_unk() {
+    return lbl_8087F8A0->mHead;
+}
 void GameScene::fn_803C0F48(int warp) {
     for (unsigned int i = 0; i < 6; i++) {
         m998[i].fn_80470528();
     }
     for (unsigned int i = 0; i < m78.size(); i++) {
         if (warp == m78[i].mId) {
-            lbl_8087F8A0->mHead->mPos = m78[i].mPos;
+            atn::Vector3& at = Leader_unk()->mPos;
+            at = m78[i].mPos;
             atn::Vector3 rot(0.0f, m78[i].m14, 0.0f);
             lbl_8087F8A0->mHead->SetRot_unk(rot);
             Mtx m;
@@ -538,7 +546,7 @@ void GameScene::fn_803C0F48(int warp) {
     GimmickManager::instance_->fn_803EE374(0);
     m134->fn_800D246C(0);
     m134->fn_80394C68();
-    CrowdManager::sInstance->mCenter = lbl_8087F8A0->mHead->mPos;
+    Crowd_unk()->mCenter = lbl_8087F8A0->mHead->mPos;
     CrowdManager::sInstance->fn_801EB078();
     PlayerTask* leader = lbl_8087F8A0->mHead;
     if (leader != 0) {
@@ -568,15 +576,20 @@ atn::Vector3 GameScene::fn_803C11A4(int point) {
     return out;
 }
 
+// inferred: random value from 0 to `max` in steps of 1/1000 (name invented)
+static inline float RandTo_unk(float max) {
+    float t = (float)(rand() % 1001) / 1000.0f;
+    return max * t;
+}
 atn::Vector3 GameScene::fn_803C1338(int point, const atn::Vector3* dir) {
     gs::MovePoint& p = m98[point - 1];
     atn::Vector3 out(p.mPos.x, p.mPos.y, p.mPos.z);
     atn::Vector3 off;
     do {
-        float angle = 6.2831855f * ((float)(rand() % 1001) / 1000.0f);
-        float r = 0.9f * (p.m14 * (float)sin(0.5f * (3.1415927f * ((float)(rand() % 1001) / 1000.0f))));
+        float angle = RandTo_unk(6.2831855f);
+        float r = 0.9f * (p.m14 * (float)sin(0.5f * RandTo_unk(3.1415927f)));
         float z = r * (float)sin(angle);
-        off = atn::Vector3(r * (float)cos(angle), 0.0f, z);
+        atn::VecAssign_unk(off, atn::Vector3(r * (float)cos(angle), 0.0f, z));
     } while (PSVECDotProduct(dir, &off) < 0.0f);
     out += off;
     return out;
@@ -593,6 +606,9 @@ struct NearPoint_unk {
 
 // NONMATCHING: 99.56% - stack slots of the offset to the point and of the ray end (swapped) and f30/f31 of
 // the radius
+static inline int IsHit_unk(const atn::Vector3& from, const atn::Vector3& to, int mask) {
+    return lbl_8087EE98->fn_8004ED34(0, &from, &to, mask | 0x80000000, 0, 0);
+}
 int GameScene::fn_803C1560(const atn::Vector3* pos, int mask, int group, int type, int check, float radius) {
     NearPoint_unk near[4];
     int worst = 0;
@@ -638,9 +654,7 @@ int GameScene::fn_803C1560(const atn::Vector3* pos, int mask, int group, int typ
     for (int i = 0; i < 4; i++) {
         if (near[i].mIndex != 0 && bestDist > near[i].mDist) {
             if (check != 0) {
-                atn::Vector3 to = near[i].mPos + up;
-                atn::Vector3 from = *pos + up;
-                if (lbl_8087EE98->fn_8004ED34(0, &from, &to, mask | 0x80000000, 0, 0) != 0) {
+                if (IsHit_unk(*pos + up, near[i].mPos + up, mask) != 0) {
                     continue;
                 }
             }
@@ -823,10 +837,10 @@ void GameScene::fn_803C1E3C() {
     if (box != 0) {
         if (box != m140 && box->mBgm != GetBgm_unk(GameBgm::sInstance)) {
             float vol = box->m28;
-            GameBgm::sInstance->fn_8037D4C0(box->mBgm, box->m2C, 1, 0, vol);
+            GameBgm::sInstance->fn_8037D4C0(box->mBgm, vol, box->m2C, 1, 0);
         }
     } else if (m140 != 0 && m140->mBgm == GetBgm_unk(GameBgm::sInstance)) {
-        GameBgm::sInstance->fn_8037D4C0(0, 60, 1, 0, 1.0f);
+        GameBgm::sInstance->fn_8037D4C0(0, 1.0f, 60, 1, 0);
     }
     m140 = box;
 }
@@ -1152,6 +1166,155 @@ void GameScene::fn_803C380C(int* values, atn::Csv& csv) {
     values[2] = atoi(csv.fn_8005B9CC());
     if (values[1] < 0 || values[2] <= 0 || values[1] > values[2]) {
         values[0] = 0;
+    }
+}
+
+// inferred: specialization for int (weak copy 0x8000E18C): its "vector length error" enters the string pool before
+// the names of the member templates below, which the generic push_back (generated after them) does not give
+namespace std {
+template <>
+inline void vector<int>::push_back(const int& x) {
+    size_type n = size();
+    this->__push_unk(n, x);
+}
+} // namespace std
+
+template <class G, class T>
+void GameScene::fn_803C606C(atn::SimpleArray<G>& groups, atn::SimpleArray<T>& points, atn::Csv& csv) {
+    unsigned int i = 0;
+    if (groups.GetData_unk() == 0) {
+        groups.Resize_unk(atoi(csv.fn_8005B9CC()), 1, "SceneCharaGroup");
+    } else {
+        i = groups.size();
+        groups.Grow_unk(i + atoi(csv.fn_8005B9CC()), 1, "SceneCharaGroup");
+    }
+    while (csv.fn_8005BBF8()) {
+        std::string s(csv.fn_8005B9CC());
+        if (s == "end") {
+            break;
+        }
+        if (s[0] == ';') {
+            continue;
+        }
+        fn_803C3724(&groups[i], csv);
+        int n = 0;
+        memset(groups[i].mPoints, 0, sizeof(groups[i].mPoints));
+        std::string list(csv.fn_8005B9CC());
+        Tokenizer tok(list, boost::char_separator<char>(":"));
+        for (Tokenizer::iterator it = tok.begin(); it != tok.end(); ++it) {
+            T* point = FindPoint_unk(points, atoi(it->c_str()));
+            if (point != 0) {
+                groups[i].mPoints[n] = point;
+                if (++n >= 32) {
+                    break;
+                }
+            }
+        }
+        groups[i].m90 = atoi(csv.fn_8005B9CC());
+        groups[i].m94 = FindPoint_unk(points, groups[i].m90);
+        groups[i].m98 = atoi(csv.fn_8005B9CC());
+        csv.fn_8005B9CC();
+        groups[i].m9C = atoi(csv.fn_8005B9CC());
+        i++;
+    }
+}
+
+template <class T>
+T* GameScene::FindPoint_unk(atn::SimpleArray<T>& points, int id) {
+    for (unsigned int i = 0; i < (unsigned int)points.mSize; i++) {
+        if (id == points.mData[i].mId) {
+            return &points.mData[i];
+        }
+    }
+    return 0;
+}
+
+template <class G, class T>
+void GameScene::fn_803C6FE4(atn::SimpleArray<G>& groups, atn::SimpleArray<T>& points, atn::Csv& csv) {
+    unsigned int i = 0;
+    if (groups.GetData_unk() == 0) {
+        groups.Resize_unk(atoi(csv.fn_8005B9CC()), 1, "ScenePointGroup");
+    } else {
+        i = groups.size();
+        groups.Grow_unk(i + atoi(csv.fn_8005B9CC()), 1, "ScenePointGroup");
+    }
+    while (csv.fn_8005BBF8()) {
+        std::string s(csv.fn_8005B9CC());
+        if (s == "end") {
+            break;
+        }
+        if (s[0] == ';') {
+            continue;
+        }
+        fn_803C3724(&groups[i], csv);
+        int n = 0;
+        memset(groups[i].mPoints, 0, sizeof(groups[i].mPoints));
+        std::string list(csv.fn_8005B9CC());
+        Tokenizer tok(list, boost::char_separator<char>(":"));
+        for (Tokenizer::iterator it = tok.begin(); it != tok.end(); ++it) {
+            T* point = FindPoint_unk(points, atoi(it->c_str()));
+            if (point != 0) {
+                groups[i].mPoints[n] = point;
+                if (++n >= 32) {
+                    break;
+                }
+            }
+        }
+        groups[i].m90 = FindPoint_unk(points, atoi(csv.fn_8005B9CC()));
+        i++;
+    }
+}
+
+template <class T>
+void GameScene::fn_803C74E0(atn::SimpleArray<T>& points, atn::Csv& csv, int file) {
+    int offset;
+    unsigned int base = 0;
+    if (points.GetData_unk() == 0) {
+        points.Resize_unk(atoi(csv.fn_8005B9CC()), 1, "SceneCharaPoint");
+    } else {
+        base = points.size();
+        points.Grow_unk(base + atoi(csv.fn_8005B9CC()), 1, "SceneCharaPoint");
+    }
+    offset = file * 10000;
+    unsigned int i = base;
+    while (csv.fn_8005BBF8()) {
+        std::string s(csv.fn_8005B9CC());
+        if (s == "end") {
+            break;
+        }
+        if (s[0] == ';') {
+            continue;
+        }
+        points[i].mIndex = base + atoi(s.c_str());
+        fn_803C3724(&points[i], csv);
+        points[i].m14 = fn_800DC288(csv.fn_8005B9CC());
+        points[i].m18 = atoi(csv.fn_8005B9CC());
+        points[i].m1C = atoi(csv.fn_8005B9CC());
+        points[i].m20 = atoi(csv.fn_8005B9CC());
+        std::string scripts(csv.fn_8005B9CC());
+        IntVector_unk ids;
+        Tokenizer tok(scripts, boost::char_separator<char>(":"));
+        for (Tokenizer::iterator it = tok.begin(); it != tok.end(); ++it) {
+            ids.push_back(atoi(it->c_str()));
+        }
+        points[i].m140.Resize_unk(fn_800E0AA8(&ids), 3, "SceneScript");
+        for (unsigned int j = 0; j < fn_800E0AA8(&ids); j++) {
+            if (file > 0) {
+                ids[j] += offset;
+            }
+            points[i].m140[j] = ids[j];
+        }
+        csv.fn_8005B9CC();
+        points[i].m24 = atoi(csv.fn_8005B9CC());
+        points[i].m28 = atoi(csv.fn_8005B9CC());
+        strncpy(points[i].mName, csv.fn_8005B9CC(), 0xFF);
+        points[i].mName[0xFF] = 0;
+        points[i].m12C = atoi(csv.fn_8005B9CC());
+        for (int k = 0; k < 3; k++) {
+            points[i].m130[k] = atoi(csv.fn_8005B9CC());
+        }
+        points[i].m13C = atoi(csv.fn_8005B9CC());
+        i++;
     }
 }
 
@@ -1757,145 +1920,6 @@ void GameScene::fn_803C3894(const char* text, int length, int file) {
     }
 }
 
-template <class G, class T>
-void GameScene::fn_803C606C(atn::SimpleArray<G>& groups, atn::SimpleArray<T>& points, atn::Csv& csv) {
-    unsigned int i = 0;
-    if (groups.GetData_unk() == 0) {
-        groups.Resize_unk(atoi(csv.fn_8005B9CC()), 1, "SceneCharaGroup");
-    } else {
-        i = groups.size();
-        groups.Grow_unk(i + atoi(csv.fn_8005B9CC()), 1, "SceneCharaGroup");
-    }
-    while (csv.fn_8005BBF8()) {
-        std::string s(csv.fn_8005B9CC());
-        if (s == "end") {
-            break;
-        }
-        if (s[0] == ';') {
-            continue;
-        }
-        fn_803C3724(&groups[i], csv);
-        int n = 0;
-        memset(groups[i].mPoints, 0, sizeof(groups[i].mPoints));
-        std::string list(csv.fn_8005B9CC());
-        Tokenizer tok(list, boost::char_separator<char>(":"));
-        for (Tokenizer::iterator it = tok.begin(); it != tok.end(); ++it) {
-            T* point = FindPoint_unk(points, atoi(it->c_str()));
-            if (point != 0) {
-                groups[i].mPoints[n++] = point;
-                if (n >= 32) {
-                    break;
-                }
-            }
-        }
-        groups[i].m90 = atoi(csv.fn_8005B9CC());
-        groups[i].m94 = FindPoint_unk(points, groups[i].m90);
-        groups[i].m98 = atoi(csv.fn_8005B9CC());
-        csv.fn_8005B9CC();
-        groups[i].m9C = atoi(csv.fn_8005B9CC());
-        i++;
-    }
-}
-
-template <class T>
-T* GameScene::FindPoint_unk(atn::SimpleArray<T>& points, int id) {
-    for (unsigned int i = 0; i < (unsigned int)points.mSize; i++) {
-        if (id == points.mData[i].mId) {
-            return &points.mData[i];
-        }
-    }
-    return 0;
-}
-
-template <class G, class T>
-void GameScene::fn_803C6FE4(atn::SimpleArray<G>& groups, atn::SimpleArray<T>& points, atn::Csv& csv) {
-    unsigned int i = 0;
-    if (groups.GetData_unk() == 0) {
-        groups.Resize_unk(atoi(csv.fn_8005B9CC()), 1, "ScenePointGroup");
-    } else {
-        i = groups.size();
-        groups.Grow_unk(i + atoi(csv.fn_8005B9CC()), 1, "ScenePointGroup");
-    }
-    while (csv.fn_8005BBF8()) {
-        std::string s(csv.fn_8005B9CC());
-        if (s == "end") {
-            break;
-        }
-        if (s[0] == ';') {
-            continue;
-        }
-        fn_803C3724(&groups[i], csv);
-        int n = 0;
-        memset(groups[i].mPoints, 0, sizeof(groups[i].mPoints));
-        std::string list(csv.fn_8005B9CC());
-        Tokenizer tok(list, boost::char_separator<char>(":"));
-        for (Tokenizer::iterator it = tok.begin(); it != tok.end(); ++it) {
-            T* point = FindPoint_unk(points, atoi(it->c_str()));
-            if (point != 0) {
-                groups[i].mPoints[n++] = point;
-                if (n >= 32) {
-                    break;
-                }
-            }
-        }
-        groups[i].m90 = FindPoint_unk(points, atoi(csv.fn_8005B9CC()));
-        i++;
-    }
-}
-
-template <class T>
-void GameScene::fn_803C74E0(atn::SimpleArray<T>& points, atn::Csv& csv, int file) {
-    int offset;
-    unsigned int base = 0;
-    if (points.GetData_unk() == 0) {
-        points.Resize_unk(atoi(csv.fn_8005B9CC()), 1, "SceneCharaPoint");
-    } else {
-        base = points.size();
-        points.Grow_unk(base + atoi(csv.fn_8005B9CC()), 1, "SceneCharaPoint");
-    }
-    offset = file * 10000;
-    unsigned int i = base;
-    while (csv.fn_8005BBF8()) {
-        std::string s(csv.fn_8005B9CC());
-        if (s == "end") {
-            break;
-        }
-        if (s[0] == ';') {
-            continue;
-        }
-        points[i].mIndex = base + atoi(s.c_str());
-        fn_803C3724(&points[i], csv);
-        points[i].m14 = fn_800DC288(csv.fn_8005B9CC());
-        points[i].m18 = atoi(csv.fn_8005B9CC());
-        points[i].m1C = atoi(csv.fn_8005B9CC());
-        points[i].m20 = atoi(csv.fn_8005B9CC());
-        std::string scripts(csv.fn_8005B9CC());
-        IntVector_unk ids;
-        Tokenizer tok(scripts, boost::char_separator<char>(":"));
-        for (Tokenizer::iterator it = tok.begin(); it != tok.end(); ++it) {
-            ids.push_back(atoi(it->c_str()));
-        }
-        points[i].m140.Resize_unk(fn_800E0AA8(&ids), 3, "SceneScript");
-        for (unsigned int j = 0; j < fn_800E0AA8(&ids); j++) {
-            if (file > 0) {
-                ids[j] += offset;
-            }
-            points[i].m140[j] = ids[j];
-        }
-        csv.fn_8005B9CC();
-        points[i].m24 = atoi(csv.fn_8005B9CC());
-        points[i].m28 = atoi(csv.fn_8005B9CC());
-        strncpy(points[i].mName, csv.fn_8005B9CC(), 0xFF);
-        points[i].mName[0xFF] = 0;
-        points[i].m12C = atoi(csv.fn_8005B9CC());
-        for (int k = 0; k < 3; k++) {
-            points[i].m130[k] = atoi(csv.fn_8005B9CC());
-        }
-        points[i].m13C = atoi(csv.fn_8005B9CC());
-        i++;
-    }
-}
-
 // inferred: data pointer of the NPC-set point array.
 extern "C" gs::NpcSetPoint* fn_803C795C(const atn::SimpleArray<gs::NpcSetPoint>* points) {
     return points->mData;
@@ -2280,17 +2304,16 @@ int GameScene::fn_803CB474(GameSceneRoute_unk* out, CharaTask* chara, int point,
     return 0;
 }
 
-// NONMATCHING: 99.65% - registers of the byte offset and of the base of mBC in the loop (swapped)
 int GameScene::fn_803CB618(GameSceneRoute_unk* out, CharaTask* chara) {
     int point = chara->mC38 - 1;
     if (chara->fn_80153B44() == 2) {
         point = chara->mC3C - 1;
     }
     for (unsigned int i = 0; i < mBC.size(); i++) {
-        if (mBC[i].m08 == 0 || point != mBC[i].mFrom) {
+        if (mBC.mData[i].m08 == 0 || point != mBC.mData[i].mFrom) {
             continue;
         }
-        int to = mBC[i].mTo;
+        int to = mBC.mData[i].mTo;
         atn::Vector3 dir = mAC[to].mPos - chara->mPos;
         atn::Vector3 link2 = mAC[to].mPos - mAC[point].mPos;
         out->mDir = dir;

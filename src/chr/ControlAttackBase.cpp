@@ -309,7 +309,7 @@ ControlAttack::ControlAttack(Chara_unk* chara, const atn::Vector3& dir) : Contro
             }
         }
     }
-    motion->fn_80097C08(0, id, 0, 1, 1, 0.0f, 0.2f);
+    motion->fn_80097C08(0, id, 0.0f, 0, 1, 1, 0.2f);
     Chara_unk* c = mChara;
     float frame = sAttackLevel[MIN(5, MAX(0, c->mStatus.mParamB.m94 / 100))].mFrame;
     float speed = c->mMotion.mTracks[0].m0C;
@@ -444,7 +444,7 @@ ControlAttackNext::ControlAttackNext(Chara_unk* chara, const atn::Vector3& dir) 
             }
         }
     }
-    motion->fn_80097C08(0, id, 0, 1, 1, 0.0f, 0.2f);
+    motion->fn_80097C08(0, id, 0.0f, 0, 1, 1, 0.2f);
     Chara_unk* c = mChara;
     float frame = sAttackLevel[MIN(5, MAX(0, c->mStatus.mParamB.m94 / 100))].mFrame;
     float speed = c->mMotion.mTracks[0].m0C;
@@ -532,7 +532,7 @@ ControlAttackSetup::ControlAttackSetup(Chara_unk* chara, int wait) : ControlBase
     motion->m34C = 1;
     motion->mTracks[0].m20 = 1.0f;
     motion->mTracks[0].m0C = rate;
-    motion->fn_80097C08(0, 0x173, 0, 0, 1, 0.0f, 0.1f);
+    motion->fn_80097C08(0, 0x173, 0.0f, 0, 0, 1, 0.1f);
 }
 
 int ControlAttackSetup::vf0C() {
@@ -542,7 +542,7 @@ int ControlAttackSetup::vf0C() {
     Motion_unk* motion = &chara->mMotion;
     float frame = chara->mMotion.mTracks[0].m08;
     if (frame > motion->fn_80097D7C(0)) {
-        motion->fn_80097C08(0, 0x174, 1, 0, 1, 0.0f, 0.1f);
+        motion->fn_80097C08(0, 0x174, 0.0f, 1, 0, 1, 0.1f);
     }
     return 0;
 }
@@ -554,7 +554,7 @@ ControlDashAttack::ControlDashAttack(Chara_unk* chara, const atn::Vector3& pos)
     motion->m34C = 1;
     motion->mTracks[0].m20 = 1.0f;
     motion->mTracks[0].m0C = 1.0f;
-    motion->fn_80097C08(0, mChara->m484[21], 0, 0, 1, 0.0f, 0.1f);
+    motion->fn_80097C08(0, mChara->m484[21], 0.0f, 0, 0, 1, 0.1f);
     mStart = mChara->mPos;
     mDir = (mTarget - mStart).GetNormalize();
     LoadTable_unk();
@@ -589,7 +589,7 @@ ControlJumpAttack::ControlJumpAttack(Chara_unk* chara, const atn::Vector3& pos, 
     motion->m34C = 1;
     motion->mTracks[0].m20 = 1.0f;
     motion->mTracks[0].m0C = 1.0f;
-    motion->fn_80097C08(0, mChara->m484[23], 0, 0, 1, 0.0f, 0.1f);
+    motion->fn_80097C08(0, mChara->m484[23], 0.0f, 0, 0, 1, 0.1f);
     mStart = mChara->mPos;
     mDir = (pos - mStart).GetNormalize();
     LoadTable_unk();
@@ -643,7 +643,7 @@ ControlJumpAttack2::ControlJumpAttack2(Chara_unk* chara, const atn::Vector3& pos
     motion->m34C = 1;
     motion->mTracks[0].m20 = 1.0f;
     motion->mTracks[0].m0C = 1.0f;
-    motion->fn_80097C08(0, 0x15C, 0, 0, 1, 0.0f, 0.1f);
+    motion->fn_80097C08(0, 0x15C, 0.0f, 0, 0, 1, 0.1f);
     mStart = mChara->mPos;
     mDir = (pos - mStart).GetNormalize();
     LoadTable_unk();
@@ -702,7 +702,7 @@ ControlMultiAttack::ControlMultiAttack(Chara_unk* chara, const atn::Vector3& dir
     Motion_unk* motion = &mChara->mMotion;
     motion->m34C = 1;
     motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, 0x161, 0, 0, 1, 0.0f, 0.1f);
+    motion->fn_80097C08(0, 0x161, 0.0f, 0, 0, 1, 0.1f);
     motion->mTracks[0].m0C = vf60();
     Chara_unk* c = mChara;
     float frame = sAttackLevel[MIN(5, MAX(0, c->mStatus.mParamB.m94 / 100))].mFrame;
@@ -742,7 +742,7 @@ ControlSideWallAttack::ControlSideWallAttack(Chara_unk* chara, const atn::Vector
     Motion_unk* motion = &mChara->mMotion;
     motion->m34C = 1;
     motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, 0x164, 0, 0, 1, 0.0f, 0.1f);
+    motion->fn_80097C08(0, 0x164, 0.0f, 0, 0, 1, 0.1f);
     motion->mTracks[0].m0C = vf60();
     Chara_unk* c = mChara;
     float frame = sAttackLevel[MIN(5, MAX(0, c->mStatus.mParamB.m94 / 100))].mFrame;
@@ -771,7 +771,7 @@ ControlGuardCounter::ControlGuardCounter(Chara_unk* chara, const atn::Vector3& d
     Motion_unk* motion = &mChara->mMotion;
     motion->m34C = 1;
     motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, 0x1D2, 0, 0, 1, 0.0f, 0.1f);
+    motion->fn_80097C08(0, 0x1D2, 0.0f, 0, 0, 1, 0.1f);
     motion->mTracks[0].m0C = vf60();
     mChara->fn_801446F0();
     if (PSVECSquareMag(&dir) > 0.0001f) {
@@ -823,7 +823,7 @@ ControlHitBackBullet::ControlHitBackBullet(Chara_unk* chara, const atn::Vector3&
     Motion_unk* motion = &mChara->mMotion;
     motion->m34C = 1;
     motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, 0x1D2, 0, 0, 1, 0.0f, 0.1f);
+    motion->fn_80097C08(0, 0x1D2, 0.0f, 0, 0, 1, 0.1f);
     motion->mTracks[0].m0C = vf60();
     motion->mTracks[0].m08 = 5.0f;
     mChara->fn_801446F0();
@@ -884,11 +884,11 @@ ControlSwapAttack::ControlSwapAttack(Chara_unk* chara, Chara_unk* target)
     : ControlAttackBase(chara, GetFront_unk(chara->mRot)), mTarget(target) {
     chara->m560 = 8;
     Motion_unk* motion = &mChara->mMotion;
-    motion->fn_80097C08(0, 0x1D2, 0, 0, 1, 0.0f, 0.1f);
+    motion->fn_80097C08(0, 0x1D2, 0.0f, 0, 0, 1, 0.1f);
     LoadTable_unk();
     motion->m34C = 1;
     motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, 0x62, 0, 0, 1, 0.0f, 0.1f);
+    motion->fn_80097C08(0, 0x62, 0.0f, 0, 0, 1, 0.1f);
     motion->mTracks[0].m0C = 1.0f;
     mChara->fn_801446F0();
     Chara_unk* self = mChara;
@@ -912,7 +912,7 @@ int ControlSwapAttack::vf0C() {
     float speed = mTime < 20.0f ? 1.0f : 0.0f;
     atn::Vector3 rot = mDir.ToRotation_unk();
     if (mTime >= 23.0f && motion->mTracks[0].m00 != 0x1D2) {
-        motion->fn_80097C08(0, 0x1D2, 0, 1, 1, 0.0f, 0.05f);
+        motion->fn_80097C08(0, 0x1D2, 0.0f, 0, 1, 1, 0.05f);
         motion->mTracks[0].m08 = 14.0f;
     }
     float frame = motion->mTracks[0].m08;
@@ -966,14 +966,14 @@ ControlAttackLastOne::ControlAttackLastOne(Chara_unk* chara, const atn::Vector3&
     motion->mTracks[0].m0C = 1.0f;
     switch (mType) {
     case 9:
-        motion->fn_80097C08(0, 0x16E, 0, 1, 1, 0.0f, 0.1f);
+        motion->fn_80097C08(0, 0x16E, 0.0f, 0, 1, 1, 0.1f);
         break;
     case 10:
     case 12:
-        motion->fn_80097C08(0, 0x16F, 0, 1, 1, 0.0f, 0.1f);
+        motion->fn_80097C08(0, 0x16F, 0.0f, 0, 1, 1, 0.1f);
         break;
     case 11:
-        motion->fn_80097C08(0, 0x170, 0, 1, 1, 0.0f, 0.1f);
+        motion->fn_80097C08(0, 0x170, 0.0f, 0, 1, 1, 0.1f);
         break;
     }
     lbl_8087F048->fn_80106878(mChara);

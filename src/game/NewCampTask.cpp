@@ -133,9 +133,6 @@ extern "C" atn::RenderConfig* fn_802F0990();
 
 // inferred: loading of the camp: waits for its files, prepares the parts and the post effects and adds the debug
 // menu items
-// NONMATCHING: 99.5% - registers of the debug menu group (r27/r28); with NewCampView_unk::fn_8052E1A0 written
-// (auto-inline candidate) the function is over the inlining budget (R3) as in the original and calls the reset,
-// the gamma accessor, ResHandle::Load and the vector accessors out of line (it was 33% before)
 int NewCampTask::vf0C() {
     (ResMgr_unk())->fn_8046ECDC(0);
     if (m60 == 0) {
@@ -188,24 +185,24 @@ int NewCampTask::vf0C() {
             for (unsigned int i = 0; i < sElems_unk.size(); i++) {
                 NewCampElem_unk* elem = &sElems_unk[i];
                 atn::MindowsFolder* folder = group->fn_8008937C(elem->mName);
-                atn::MindowsFolder* sub = folder->fn_8008937C("base");
-                sub->fn_800874C8("R", &elem->mBase[0], 0, 0xFF, 1, 0, 0);
-                sub->fn_800874C8("G", &elem->mBase[1], 0, 0xFF, 1, 0, 0);
-                sub->fn_800874C8("B", &elem->mBase[2], 0, 0xFF, 1, 0, 0);
-                sub = folder->fn_8008937C("base_sdw");
-                sub->fn_800874C8("A", &elem->mBaseShadow[0], 0, 0xFF, 1, 0, 0);
-                sub->fn_800874C8("R", &elem->mBaseShadow[1], 0, 0xFF, 1, 0, 0);
-                sub->fn_800874C8("G", &elem->mBaseShadow[2], 0, 0xFF, 1, 0, 0);
-                sub->fn_800874C8("B", &elem->mBaseShadow[3], 0, 0xFF, 1, 0, 0);
-                sub = folder->fn_8008937C("after");
-                sub->fn_800874C8("R", &elem->mAfter[0], 0, 0xFF, 1, 0, 0);
-                sub->fn_800874C8("G", &elem->mAfter[1], 0, 0xFF, 1, 0, 0);
-                sub->fn_800874C8("B", &elem->mAfter[2], 0, 0xFF, 1, 0, 0);
-                sub = folder->fn_8008937C("after_sdw");
-                sub->fn_800874C8("A", &elem->mAfterShadow[0], 0, 0xFF, 1, 0, 0);
-                sub->fn_800874C8("R", &elem->mAfterShadow[1], 0, 0xFF, 1, 0, 0);
-                sub->fn_800874C8("G", &elem->mAfterShadow[2], 0, 0xFF, 1, 0, 0);
-                sub->fn_800874C8("B", &elem->mAfterShadow[3], 0, 0xFF, 1, 0, 0);
+                atn::MindowsFolder* base = folder->fn_8008937C("base");
+                base->fn_800874C8("R", &elem->mBase[0], 0, 0xFF, 1, 0, 0);
+                base->fn_800874C8("G", &elem->mBase[1], 0, 0xFF, 1, 0, 0);
+                base->fn_800874C8("B", &elem->mBase[2], 0, 0xFF, 1, 0, 0);
+                atn::MindowsFolder* baseShadow = folder->fn_8008937C("base_sdw");
+                baseShadow->fn_800874C8("A", &elem->mBaseShadow[0], 0, 0xFF, 1, 0, 0);
+                baseShadow->fn_800874C8("R", &elem->mBaseShadow[1], 0, 0xFF, 1, 0, 0);
+                baseShadow->fn_800874C8("G", &elem->mBaseShadow[2], 0, 0xFF, 1, 0, 0);
+                baseShadow->fn_800874C8("B", &elem->mBaseShadow[3], 0, 0xFF, 1, 0, 0);
+                atn::MindowsFolder* after = folder->fn_8008937C("after");
+                after->fn_800874C8("R", &elem->mAfter[0], 0, 0xFF, 1, 0, 0);
+                after->fn_800874C8("G", &elem->mAfter[1], 0, 0xFF, 1, 0, 0);
+                after->fn_800874C8("B", &elem->mAfter[2], 0, 0xFF, 1, 0, 0);
+                atn::MindowsFolder* afterShadow = folder->fn_8008937C("after_sdw");
+                afterShadow->fn_800874C8("A", &elem->mAfterShadow[0], 0, 0xFF, 1, 0, 0);
+                afterShadow->fn_800874C8("R", &elem->mAfterShadow[1], 0, 0xFF, 1, 0, 0);
+                afterShadow->fn_800874C8("G", &elem->mAfterShadow[2], 0, 0xFF, 1, 0, 0);
+                afterShadow->fn_800874C8("B", &elem->mAfterShadow[3], 0, 0xFF, 1, 0, 0);
             }
             return 1;
         }
@@ -472,8 +469,6 @@ void NewCampTask::fn_8052C9C4() {
 // inferred: motion blur of the render settings (+0x240)
 // inferred: closes the camp: restores the scene, the camera and the post effects saved when the camp opened
 // (mB1C), closes the parts and turns off the effects of the camp
-// NONMATCHING: 99.9% - registers of the four rows of the inlined copy of the color matrix (m324) of fn_8052FA44;
-// the copies of the scene (flag + operator= of the value) are as in the original
 void NewCampTask::fn_8052CA6C() {
     if (lbl_8087F430 != 0) {
         ((GameTask*)lbl_8087F430)->fn_8036E624();
@@ -677,6 +672,10 @@ void NewCampView_unk::fn_8052E1A0() {
 }
 
 // inferred: sets the scene, the camera and the post effects of the view
+// inferred: setter of the color matrix (registers of the copy of the rows in fn_8052CA6C); name invented
+static inline void SetColorMatrix_unk(atn::RenderConfig* config, const ColorMatrixParam_unk& matrix) {
+    config->m324 = matrix;
+}
 void NewCampView_unk::fn_8052FA44() {
     *atn::RenderManager::instance_->fn_800C16B4() = mScene;
     atn::RenderManager::instance_->SetCamera_unk(mCamera);
@@ -684,7 +683,7 @@ void NewCampView_unk::fn_8052FA44() {
     fn_802F0990()->mDof = mDof;
     fn_802F0990()->m054 = mBloom;
     fn_802F0990()->m104 = mShadow;
-    fn_802F0990()->m324 = mColorMatrix;
+    SetColorMatrix_unk(fn_802F0990(), mColorMatrix);
     *(fn_802F0990())->fn_8052B7F0() = mGamma;
 }
 

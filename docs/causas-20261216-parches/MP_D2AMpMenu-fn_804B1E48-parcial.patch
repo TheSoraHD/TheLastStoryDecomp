@@ -1,0 +1,96 @@
+diff --git a/src/MP/D2AMpMenu.cpp b/src/MP/D2AMpMenu.cpp
+index f49eaf8..2e7a520 100644
+--- a/src/MP/D2AMpMenu.cpp
++++ b/src/MP/D2AMpMenu.cpp
+@@ -179,6 +179,9 @@ int D2AMpMenu::vf0C() {
+ // NONMATCHING: 98.6% - copy of the ranking rows (RefreshRanking_unk): the original keeps the row base and the
+ // offset in two registers (one more saved register)
+ // inferred: changes the state of the menu: saves the cursor of the old state and opens the windows of the new one
++static inline void FitCursor2_unk(MpD2A_unk* const& task, const char* str, const char* pos) {
++    FitCursor_unk(task, str, pos);
++}
+ void D2AMpMenu::fn_804AF520(int state) {
+     if (mD0 == 0) {
+         return;
+@@ -216,11 +219,11 @@ void D2AMpMenu::fn_804AF520(int state) {
+             D2ACommonDialog::sInstance->fn_804ACD10();
+             D2ACommonDialog::sInstance->fn_804AD000(lbl_8087F86C->Get_unk(0xE6), 0);
+         } else {
+-            FitCursor_unk(m48, "cmd01", "cursorPos1(1)");
+-            FitCursor_unk(m48, "cmd01(1)", "cursorPos1(1)(1)");
+-            FitCursor_unk(m48, "string0006(1)(1)", "pos0003(1)(1)");
+-            FitCursor_unk(m48, "string0003(1)", "pos0006(1)");
+-            FitCursor_unk(m48, "string0004", "cursorPos3");
++            FitCursor2_unk(m48, "cmd01", "cursorPos1(1)");
++            FitCursor2_unk(m48, "cmd01(1)", "cursorPos1(1)(1)");
++            FitCursor2_unk(m48, "string0006(1)(1)", "pos0003(1)(1)");
++            FitCursor2_unk(m48, "string0003(1)", "pos0006(1)");
++            FitCursor2_unk(m48, "string0004", "cursorPos3");
+             Play_unk(m48, 0, 1.0f);
+             Play_unk(m4C, 0, 1.0f);
+             if (mC0 == 3) {
+@@ -337,9 +340,9 @@ void D2AMpMenu::fn_804AF520(int state) {
+         break;
+     }
+     case 10:
+-        FitCursor_unk(m68, "cmd01", "cursorPos1(1)");
+-        FitCursor_unk(m68, "string0006(1)", "pos0003(1)");
+-        FitCursor_unk(m68, "string0004", "cursorPos3");
++        FitCursor2_unk(m68, "cmd01", "cursorPos1(1)");
++        FitCursor2_unk(m68, "string0006(1)", "pos0003(1)");
++        FitCursor2_unk(m68, "string0004", "cursorPos3");
+         Play_unk(m68, 0, 1.0f);
+         Play_unk(m6C, 0, 1.0f);
+         for (int i = 0; i < sizeof(m58) / sizeof(m58[0]); i++) {
+@@ -775,6 +778,9 @@ void D2AMpMenu::fn_804B1C88() {
+     }
+ }
+ 
++static inline atn::FixedArray_unk<atn::net::NetRankData_unk, 65>* Rows_unk() {
++    return &lbl_8087F5A4->mRows;
++}
+ // inferred: copies the received ranking into the current list and shows it (the unused locals are in the
+ // original: they give its stack frame)
+ inline void D2AMpMenu::RefreshRanking_unk() {
+@@ -785,20 +791,21 @@ inline void D2AMpMenu::RefreshRanking_unk() {
+         for (int i = 0; i < list->GetCount(); i++) {
+             list->Get(i)->Clear();
+         }
+-        list = mLists[mC8];
+-        atn::FixedArray_unk<atn::net::NetRankData_unk, 65>* rows = &lbl_8087F5A4->mRows;
+-        for (int i = 0; i < list->GetCount(); i++) {
++        atn::FixedArray_unk<atn::net::NetRankData_unk, 65>* rows = Rows_unk();
++        RANKING_DATA_LIST* current = mLists[mC8];
++        for (int i = 0; i < current->GetCount(); i++) {
+             if (i < rows->size()) {
+-                list->Get(i)->m00 = (*rows)[i].mOrder;
+-                list->Get(i)->m04 = (*rows)[i].mScore;
+-                fn_800DD3FC(list->Get(i)->mName, (const wchar_t*)(*rows)[i].mUserData);
+-                list->Get(i)->m48 = 1;
+-                list->Get(i)->m4C = (*rows)[i].mPid;
++                const atn::net::NetRankData_unk& row = (*rows)[(unsigned int)i];
++                current->Get(i)->m00 = row.mOrder;
++                current->Get(i)->m04 = row.mScore;
++                fn_800DD3FC(current->Get(i)->mName, (const wchar_t*)row.mUserData);
++                current->Get(i)->m48 = 1;
++                current->Get(i)->m4C = row.mPid;
+             } else {
+-                list->Get(i)->m48 = 0;
++                current->Get(i)->m48 = 0;
+             }
+         }
+-        list->m04 = rows->size();
++        current->m04 = rows->size();
+         mLists[mC8]->m00 = 0;
+     }
+     fn_804B3EFC(mC8, mLists[mC8]->m00, 10);
+@@ -899,7 +906,8 @@ void D2AMpMenu::fn_804B1E48() {
+     rect = GetPaneRect_unk(m80, "sb_null_0003(1)");
+     rect.h = 1.0f;
+     mB4->fn_801F4728("basePos", &rect);
+-    SetPaneFloat_unk(&mB4->mData.m10, "s_hightMax", 170.0f);
++    atn::D2A_Layout_unk* layout = &mB4->mData.m10;
++    layout->fn_801FECE0(fn_800DC6B4("s_hightMax"), 170.0f);
+ }
+ 
+ // inferred: input of the room type (state 10)

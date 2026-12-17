@@ -360,15 +360,19 @@ void Em202SpiderBase::vf10() {
     mColli.m54 = m5B0;
 }
 
-// NONMATCHING: 92.87% - same code and same causes as Em202Spider::vf14 (strings of the unwritten functions,
-// stack slots of the color temporaries)
+// inferred: a moved towards b by the fraction t (name invented)
+static inline SpiderBaseColor_unk Lerp_unk(const SpiderBaseColor_unk& a, const SpiderBaseColor_unk& b, float t) {
+    return (b - a) * t + a;
+}
+
 void Em202SpiderBase::vf14() {
     SpiderBaseColor_unk target;
     if (IsDown_unk()) {
         target = lbl_807C8398;
     }
-    m15C4 = (target - m15C4) * 0.15f + m15C4;
-    mMotion.fn_80092954("em202_body")->mColor = m15C4.ToGX();
+    SpiderBaseColor_unk c = Lerp_unk(m15C4, target, 0.15f);
+    m15C4 = c;
+    mMotion.fn_80092954("em202_body")->mColor = c.ToGX();
     mMotion.fn_80092954("em202_tail")->mColor = m15C4.ToGX();
     fn_80149A30();
 }
@@ -437,7 +441,7 @@ void Em202SpiderBase::vf40(HitMsg_unk* msg) {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         mMotion.mTracks[0].m0C = 0.0f;
-        mMotion.fn_80097C08(0, 2, 1, 1, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 2, 0.0f, 1, 1, 1, 0.1f);
         fn_80232B7C(this, 200);
         atn::Vector3 pos;
         atn::Vector3 rot;
@@ -482,7 +486,7 @@ void Em202SpiderBase::vf80(const atn::Vector3& pos, const atn::Vector3& offset) 
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x68, 0, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x68, 0.0f, 0, 0, 1, 0.1f);
     SpiderJump_unk(this, pos + offset);
     m1590 = 0;
     mColli.mFlags &= ~1;
@@ -501,7 +505,7 @@ void Em202SpiderBase::vf7C(int arg) {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x1DD, 0, 0, 1, 0.0f, 0.05f);
+    mMotion.fn_80097C08(0, 0x1DD, 0.0f, 0, 0, 1, 0.05f);
 }
 
 void Em202SpiderBase::fn_802847CC() {
@@ -575,7 +579,7 @@ void Em202SpiderBase::fn_80284CC8() {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x14, 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 0, 1, 0.1f);
             m1590 = m1530 != 0 ? m1530->m68 : 60;
             m1584 = m1580;
         }
@@ -588,7 +592,7 @@ void Em202SpiderBase::fn_80284CC8() {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x14, 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 0, 1, 0.1f);
             m1584 = m1580;
         }
     }
@@ -607,7 +611,7 @@ void Em202SpiderBase::fn_80285064() {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x143, 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x143, 0.0f, 1, 0, 1, 0.1f);
         }
         break;
     }
@@ -623,7 +627,7 @@ void Em202SpiderBase::fn_80285064() {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x144, 0, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x144, 0.0f, 0, 0, 1, 0.1f);
         }
         break;
     case 2: {
@@ -686,7 +690,7 @@ void Em202SpiderBase::fn_802857B4() {
                 mMotion.m34C = 1;
                 mMotion.mTracks[0].m20 = 1.0f;
                 mMotion.mTracks[0].m0C = 1.0f;
-                mMotion.fn_80097C08(0, 0x14, 1, 0, 1, 0.0f, 0.1f);
+                mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 0, 1, 0.1f);
                 m1584 = m1580;
             }
             break;
@@ -698,7 +702,7 @@ void Em202SpiderBase::fn_802857B4() {
                 mMotion.m34C = 1;
                 mMotion.mTracks[0].m20 = 1.0f;
                 mMotion.mTracks[0].m0C = 1.0f;
-                mMotion.fn_80097C08(0, 0x14, 1, 0, 1, 0.0f, 0.1f);
+                mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 0, 1, 0.1f);
                 m1590 = m1530 != 0 ? m1530->m68 : 60;
                 m1584 = m1580;
             }
@@ -740,7 +744,7 @@ void Em202SpiderBase::fn_80285B7C() {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x14, 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 0, 1, 0.1f);
             m1590 = m1530 != 0 ? m1530->m68 : 60;
             m1584 = m1580;
         }
@@ -787,7 +791,7 @@ void Em202SpiderBase::fn_80285FA0() {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x14, 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 0, 1, 0.1f);
             m1584 = m1580;
         }
         return;
@@ -903,7 +907,7 @@ void Em202SpiderBase::fn_80286CB0(CharaTask* target) {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x13F, 0, 0, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x13F, 0.0f, 0, 0, 1, 0.1f);
     }
 }
 
@@ -928,7 +932,7 @@ void Em202SpiderBase::fn_8028702C(CharaTask* target) {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x142, 0, 0, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x142, 0.0f, 0, 0, 1, 0.1f);
     }
 }
 
@@ -952,7 +956,7 @@ int Em202SpiderBase::fn_80287400(CharaTask* target, int arg) {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 2.0f;
-    mMotion.fn_80097C08(0, 0x14D, 0, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x14D, 0.0f, 0, 0, 1, 0.1f);
     return 1;
 }
 
@@ -975,7 +979,7 @@ void Em202SpiderBase::fn_80287788() {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x2E, 0, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x2E, 0.0f, 0, 0, 1, 0.1f);
     m6B8 = lbl_807C7030;
     fn_800EB7A0();
 }
@@ -996,7 +1000,7 @@ void Em202SpiderBase::fn_802878EC(CharaTask* target) {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x14, 1, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 0, 1, 0.1f);
     m1584 = m1580;
     m1560 = 0;
     float best = 0.0f;

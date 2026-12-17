@@ -107,7 +107,7 @@ ControlMountle::ControlMountle(Chara_unk* chara, const atn::Vector3& dir, float 
     }
     m->m34C = 1;
     m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x60, 0, 0, 1, 0.0f, 0.1f);
+    m->fn_80097C08(0, 0x60, 0.0f, 0, 0, 1, 0.1f);
     m->mTracks[0].m0C = 1.0f;
     if (lbl_8087F498 != 0 && rand() % 2 == 0) {
         lbl_8087F498->fn_803EA77C(mChara, 0xE, 0, 1.0f, 10.0f);
@@ -197,19 +197,19 @@ ControlGuardMountle::ControlGuardMountle(Chara_unk* chara, const atn::Vector3& d
     m08 = dir;
     float d = fn_801A03E8(mChara->fn_8014052C(), dir);
     if (d > Cos_unk(0.7853982f)) {
-        model->fn_80097C08(0, 0x43, 0, 0, 1, 0.0f, 0.1f);
+        model->fn_80097C08(0, 0x43, 0.0f, 0, 0, 1, 0.1f);
         mChara->SetRot_unk(m08.ToRotation_unk());
     } else if (d > Cos_unk(2.3561945f)) {
         float yaw = dir.ToRotation_unk().y;
         if (atn::WrapAngle_unk(yaw - mChara->GetRot_unk()->y) > 0.0f) {
-            model->fn_80097C08(0, 0x41, 0, 0, 1, 0.0f, 0.1f);
+            model->fn_80097C08(0, 0x41, 0.0f, 0, 0, 1, 0.1f);
             mChara->SetRot_unk(atn::Vector3::fn_8013C394(m08, atn::Vector3(0.0f, 1.0f, 0.0f)).ToRotation_unk());
         } else {
-            model->fn_80097C08(0, 0x44, 0, 0, 1, 0.0f, 0.1f);
+            model->fn_80097C08(0, 0x44, 0.0f, 0, 0, 1, 0.1f);
             mChara->SetRot_unk(atn::Vector3::fn_8013C394(m08, atn::Vector3(0.0f, -1.0f, 0.0f)).ToRotation_unk());
         }
     } else {
-        model->fn_80097C08(0, 0x42, 0, 0, 1, 0.0f, 0.1f);
+        model->fn_80097C08(0, 0x42, 0.0f, 0, 0, 1, 0.1f);
         mChara->SetRot_unk((-m08).ToRotation_unk());
     }
     m20 = 40.0f / model->fn_80097D7C(0);
@@ -302,7 +302,7 @@ ControlWallMountle::ControlWallMountle(Chara_unk* chara, const atn::Vector3& nor
     mChara->fn_8013C460(0);
     mChara->SetFlag4_unk(false);
     mChara->fn_801446F0();
-    m->fn_80097C08(0, 0x213, 0, 0, 1, 0.0f, 0.1f);
+    m->fn_80097C08(0, 0x213, 0.0f, 0, 0, 1, 0.1f);
     m->m34C = 1;
     m->mTracks[0].m20 = 1.0f;
     m->mTracks[0].m0C = 1.2f;
@@ -386,7 +386,7 @@ ControlJump::ControlJump(Chara_unk* chara, const atn::Vector3& pos, const atn::V
     mChara->fn_8013C460(0);
     mChara->SetFlag4_unk(false);
     mChara->fn_801446F0();
-    m->fn_80097C08(0, 0x214, 0, 1, 1, 0.0f, 0.1f);
+    m->fn_80097C08(0, 0x214, 0.0f, 0, 1, 1, 0.1f);
     m->m34C = 1;
     m->mTracks[0].m20 = 1.0f;
     m->mTracks[0].m0C = 1.0f;

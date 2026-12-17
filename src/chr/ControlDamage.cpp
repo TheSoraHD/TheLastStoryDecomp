@@ -119,7 +119,7 @@ ControlDamage::ControlDamage(Chara_unk* chara, const atn::Vector3& dir, int moti
     if (!model->fn_80097D40(motion)) {
         motion = 0x33;
     }
-    model->fn_80097C08(0, motion, 0, 0, 1, 0.0f, 0.1f);
+    model->fn_80097C08(0, motion, 0.0f, 0, 0, 1, 0.1f);
     model->mTracks[0].m0C = 1.0f;
     if (lbl_8087F610) {
         model->mTracks[0].m0C = 1.2f;
@@ -158,7 +158,7 @@ ControlGuard::ControlGuard(Chara_unk* chara, float f, const atn::Vector3& dir, i
     }
     model->m34C = 1;
     model->mTracks[0].m20 = 1.0f;
-    model->fn_80097C08(0, mChara->m484[26], 0, 0, 1, 0.0f, 0.1f);
+    model->fn_80097C08(0, mChara->m484[26], 0.0f, 0, 0, 1, 0.1f);
     model->mTracks[0].m0C = 1.0f;
     m18 = 2.0f * model->fn_80097D7C(0);
 }
@@ -187,7 +187,7 @@ ControlAvoid::ControlAvoid(Chara_unk* chara, const atn::Vector3& dir) : ControlB
     }
     model->m34C = 1;
     model->mTracks[0].m20 = 1.0f;
-    model->fn_80097C08(0, 0x1EA, 0, 0, 1, 0.0f, 0.1f);
+    model->fn_80097C08(0, 0x1EA, 0.0f, 0, 0, 1, 0.1f);
     model->mTracks[0].m0C = 1.0f;
     if (lbl_8087F498 && rand() % 2 == 0) {
         lbl_8087F498->fn_803EA77C(mChara, 0xC, 0, 1.0f, 10.0f);
@@ -232,22 +232,22 @@ ControlKnockdown::ControlKnockdown(Chara_unk* chara, const atn::Vector3& dir, in
     if (motion < 0) {
         int r = rand() % 3;
         if (held) {
-            model->fn_80097C08(0, 0x30, 0, 0, 1, 0.0f, 0.1f);
+            model->fn_80097C08(0, 0x30, 0.0f, 0, 0, 1, 0.1f);
         } else if (mChara->mStatus.IsState_unk(0x20)) {
             if (model->fn_80097D40(r + 0x2E)) {
-                model->fn_80097C08(0, r + 0x2E, 0, 0, 1, 0.0f, 0.1f);
+                model->fn_80097C08(0, r + 0x2E, 0.0f, 0, 0, 1, 0.1f);
             } else {
-                model->fn_80097C08(0, 0x2E, 0, 0, 1, 0.0f, 0.1f);
+                model->fn_80097C08(0, 0x2E, 0.0f, 0, 0, 1, 0.1f);
             }
         } else {
             if (model->fn_80097D40(r + 0x39)) {
-                model->fn_80097C08(0, r + 0x38, 0, 0, 1, 0.0f, 0.1f);
+                model->fn_80097C08(0, r + 0x38, 0.0f, 0, 0, 1, 0.1f);
             } else {
-                model->fn_80097C08(0, 0x38, 0, 0, 1, 0.0f, 0.1f);
+                model->fn_80097C08(0, 0x38, 0.0f, 0, 0, 1, 0.1f);
             }
         }
     } else {
-        model->fn_80097C08(0, motion, 0, 0, 1, 0.0f, 0.1f);
+        model->fn_80097C08(0, motion, 0.0f, 0, 0, 1, 0.1f);
         m38 = 0;
     }
     if (mChara->m50 == 0x30E0D) {
@@ -337,7 +337,7 @@ int ControlKnockdown::vf0C() {
                     }
                 }
                 if ((res.m3C & 4) != 4) {
-                    model->fn_80097C08(0, 0x3F, 0, 0, 1, 0.0f, 0.1f);
+                    model->fn_80097C08(0, 0x3F, 0.0f, 0, 0, 1, 0.1f);
                     m14 = 0;
                     m18 = 1;
                     if (mChara->m5B0 < 10.0f) {
@@ -353,7 +353,7 @@ int ControlKnockdown::vf0C() {
     case 1: {
         float frame = model->mTracks[0].m08;
         if (frame >= model->fn_80097D7C(0)) {
-            model->fn_80097C08(0, 0x40, 1, 0, 1, 0.0f, 0.1f);
+            model->fn_80097C08(0, 0x40, 0.0f, 1, 0, 1, 0.1f);
             m18 = 2;
         } else {
             atn::Vector3 v = mChara->m574;
@@ -369,7 +369,7 @@ int ControlKnockdown::vf0C() {
             from.y += 3.0f;
             to.y -= 3.0f;
             if ((fn_801404F8())->fn_8004ED34(0, &from, &to, mChara->fn_80179D44() | 0x80000000, 0, 0)) {
-                model->fn_80097C08(0, 0x3D, 1, 0, 1, 0.0f, 0.1f);
+                model->fn_80097C08(0, 0x3D, 0.0f, 1, 0, 1, 0.1f);
                 m14 = 0;
                 m18 = 3;
             }
@@ -472,11 +472,11 @@ ControlGetUp::ControlGetUp(Chara_unk* chara) : ControlBase(chara) {
     model->mTracks[0].m20 = 1.0f;
     int id = model->mTracks[0].m00;
     if (id == 0x3D || id == 0x1E0) {
-        model->fn_80097C08(0, 0x3E, 0, 0, 1, 0.0f, 0.1f);
+        model->fn_80097C08(0, 0x3E, 0.0f, 0, 0, 1, 0.1f);
     } else if (id == 0x3A || id == 0x30 || id == 0x171) {
-        model->fn_80097C08(0, 0x3C, 0, 0, 1, 1.0f, 0.1f);
+        model->fn_80097C08(0, 0x3C, 1.0f, 0, 0, 1, 0.1f);
     } else {
-        model->fn_80097C08(0, 0x3B, 0, 0, 1, 0.0f, 0.1f);
+        model->fn_80097C08(0, 0x3B, 0.0f, 0, 0, 1, 0.1f);
     }
     model->mTracks[0].m0C = mChara->IsPlayer() ? 1.3f : 1.0f;
     mChara->m6B8 = atn::Vector3(0.0f, 0.0f, 0.0f);
@@ -535,7 +535,7 @@ ControlRevivalSkelton::ControlRevivalSkelton(Chara_unk* chara, int a) : ControlB
     Motion_unk* model = &mChara->mMotion;
     model->m34C = 1;
     model->mTracks[0].m20 = 1.0f;
-    model->fn_80097C08(0, 0x14A, 0, 0, 1, 0.0f, 0.1f);
+    model->fn_80097C08(0, 0x14A, 0.0f, 0, 0, 1, 0.1f);
     model->mTracks[0].m08 = model->fn_80097D7C(0);
     model->mTracks[0].m0C = -1.0f;
 }
@@ -571,10 +571,10 @@ ControlFallDead::ControlFallDead(Chara_unk* chara, const atn::Vector3& rot) : Co
     model->m34C = 1;
     model->mTracks[0].m20 = 1.0f;
     if (atn::Abs_unk(atn::WrapAngle_unk(rot.y - mChara->mRot.y)) < 1.5707964f) {
-        model->fn_80097C08(0, 0x1D3, 0, 0, 1, 0.0f, 0.1f);
+        model->fn_80097C08(0, 0x1D3, 0.0f, 0, 0, 1, 0.1f);
         mChara->mRot = rot;
     } else {
-        model->fn_80097C08(0, 0x1D4, 0, 0, 1, 0.0f, 0.1f);
+        model->fn_80097C08(0, 0x1D4, 0.0f, 0, 0, 1, 0.1f);
         atn::Vector3 r = rot;
         r.y = atn::WrapAngle_unk(3.1415927f + r.y);
         *mChara->GetRot_unk() = r;
@@ -621,7 +621,7 @@ int ControlFallDead::vf0C() {
             if (lbl_8087F048) {
                 lbl_8087F048->fn_800FDE60(0, mChara, atn::Vector3(0.0f, -1.0f, 0.0f));
             }
-            model->fn_80097C08(0, 0x1D6, 0, 0, 1, 0.0f, 0.1f);
+            model->fn_80097C08(0, 0x1D6, 0.0f, 0, 0, 1, 0.1f);
             model->mTracks[0].m0C = 1.0f;
             m08 = 2;
         } else {
@@ -677,7 +677,7 @@ ControlGuarded::ControlGuarded(Chara_unk* chara, int a) : ControlBase(chara), m0
     mChara->fn_801446F0();
     model->m34C = 1;
     model->mTracks[0].m20 = 1.0f;
-    model->fn_80097C08(0, a ? kGuardMotion1DD_unk : kGuardMotion1DE_unk, 0, 0, 1, 0.0f, 0.1f);
+    model->fn_80097C08(0, a ? kGuardMotion1DD_unk : kGuardMotion1DE_unk, 0.0f, 0, 0, 1, 0.1f);
     model->mTracks[0].m0C = 1.0f;
     if (mChara->mType != 2) {
         fn_800C344C(sSe[0], &mChara->mPos, 0, -1, 1.0f);
@@ -730,10 +730,10 @@ ControlDamageLastOne::ControlDamageLastOne(Chara_unk* chara, const atn::Vector3*
     case 9:
     case 10:
     case 12:
-        model->fn_80097C08(0, 0x171, 0, 1, 1, 0.0f, 0.1f);
+        model->fn_80097C08(0, 0x171, 0.0f, 0, 1, 1, 0.1f);
         break;
     case 11: {
-        model->fn_80097C08(0, 0x172, 0, 1, 1, 0.0f, 0.1f);
+        model->fn_80097C08(0, 0x172, 0.0f, 0, 1, 1, 0.1f);
         m08.Set_unk(-10.0f, 0.0f, -25.0f);
         atn::Matrix3x4 mtx;
         mtx.SetRotationY_unk(m14.y);
@@ -764,12 +764,12 @@ int ControlDamageLastOne::vf0C() {
         if (model->mTracks[0].m00 == 0x171) {
             model->mTracks[0].m0C = 0.8f;
             if (model->mTracks[0].m08 >= 12.0f) {
-                model->fn_80097C08(0, 0x1DD, 0, 1, 1, 0.0f, 0.1f);
+                model->fn_80097C08(0, 0x1DD, 0.0f, 0, 1, 1, 0.1f);
                 model->mTracks[0].m0C = 1.0f;
             }
         } else if (model->mTracks[0].m00 == 0x1DD) {
             if (model->mTracks[0].m08 >= 23.0f) {
-                model->fn_80097C08(0, 0x30, 0, 1, 1, 0.0f, 0.2f);
+                model->fn_80097C08(0, 0x30, 0.0f, 0, 1, 1, 0.2f);
                 atn::Vector3 side = Cross_unk(FrontDir_unk(mChara->mRot), atn::Vector3(0.0f, 1.0f, 0.0f));
                 atn::VecAssign_unk(side, -FrontDir_unk(mChara->mRot) * 6.0f - (side * 2.0f));
                 mChara->m6B8 = side;

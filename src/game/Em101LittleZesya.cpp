@@ -376,8 +376,11 @@ static inline void FaceTarget_unk(Em101LittleZesya* self) {
     self->mRot.y = rot.y;
 }
 
-// NONMATCHING: 99.81% - r3/r4/r5 and r0 of the first block (m151C, the state word and the bool of the
-// first ternary); the stack is the one of the original with FaceTarget_unk (mirrorscan.py)
+// inferred: one of the two slowing states of the status (name invented)
+static inline bool IsSlowed_unk(const CharaStatus& status) {
+    return (status.m0C & 8) == 8 || (status.m0C & 0x200) == 0x200;
+}
+
 void Em101LittleZesya::fn_8025D90C() {
     atn::Vector3 target = m14B8->mPos;
     atn::Vector3 d = target - mPos;
@@ -386,8 +389,8 @@ void Em101LittleZesya::fn_8025D90C() {
         return;
     }
     float range = m151C->m40 + mStatus.mParamB.m28;
-    m1538 = mStatus.IsState_unk(8) || mStatus.IsState_unk(0x200) ? 150 : 50;
-    m153C = mStatus.IsState_unk(8) || mStatus.IsState_unk(0x200) ? 240 : 80;
+    m1538 = IsSlowed_unk(mStatus) ? 150 : 50;
+    m153C = IsSlowed_unk(mStatus) ? 240 : 80;
     if (!m1530->IsFree_unk()) {
         if (m14D0 > m153C) {
             m14D0 = 0;
@@ -396,7 +399,7 @@ void Em101LittleZesya::fn_8025D90C() {
             fn_8016E970(3);
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.fn_80097C08(0, 0x13F, 0, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x13F, 0.0f, 0, 0, 1, 0.1f);
             mMotion.mTracks[0].m0C = 1.0f;
             if (m14C0 != 0) {
                 mPos = m14C0->mPos;
@@ -421,7 +424,7 @@ void Em101LittleZesya::fn_8025D90C() {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x1C4, 1, 0, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x1C4, 0.0f, 1, 0, 1, 0.1f);
         fn_80232B7C(this, 101);
         PlayEffectA_unk(&m156C, &mMotion);
         m1548 = 1;
@@ -482,7 +485,7 @@ void Em101LittleZesya::fn_8025E008() {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x1C4, 1, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x1C4, 0.0f, 1, 0, 1, 0.1f);
     fn_80232B7C(this, 101);
     PlayEffect_unk(&m156C, &mMotion);
     m1548 = 2;
@@ -502,7 +505,7 @@ void Em101LittleZesya::fn_8025E100() {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x142, 0, 0, 1, 1.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x142, 1.0f, 0, 0, 1, 0.1f);
         // inferred: m154C-m1554 hold the warp position (floats in the header)
         atn::Vector3* dest = (atn::Vector3*)&m154C;
         CharaTask* target = m14B8;
@@ -532,7 +535,7 @@ void Em101LittleZesya::fn_8025E100() {
         fn_8016E970(3);
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.fn_80097C08(0, 0x13F, 0, 0, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x13F, 0.0f, 0, 0, 1, 0.1f);
         mMotion.mTracks[0].m0C = 1.0f;
         if (m14C0 != 0) {
             mPos = m14C0->mPos;
@@ -547,7 +550,7 @@ void Em101LittleZesya::fn_8025E100() {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x1C4, 1, 0, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x1C4, 0.0f, 1, 0, 1, 0.1f);
         if (m14BC != 0) {
             mPos = m14BC->mPos;
             mRot.y = m14BC->m14;
@@ -591,7 +594,7 @@ void Em101LittleZesya::fn_8025E834() {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x1C4, 1, 0, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x1C4, 0.0f, 1, 0, 1, 0.1f);
         fn_80232B7C(this, 500);
         PlayEffect_unk(&m1578, &mMotion);
     }

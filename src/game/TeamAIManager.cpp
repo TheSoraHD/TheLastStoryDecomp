@@ -29,9 +29,8 @@ extern "C" GameTask* lbl_8087F430; // inferred: the field
 template <class G>
 inline G* FindGroup_unk(atn::SimpleArray<G>& groups, int id) {
     for (int i = 0; i < groups.mSize; i++) {
-        G* p = &groups.mData[i];
-        if (id == p->mId) {
-            return p;
+        if (id == groups[i].mId) {
+            return &groups[i];
         }
     }
     return 0;
@@ -108,7 +107,6 @@ void TeamName_unk(char* buf, int id) {
     sprintf(buf, "ai_team%03d\0", id);
 }
 
-// NONMATCHING: 98.87% - register allocation of the linking loop and order of the induction variables
 // inferred: rebuilds the teams from the field tables (enemies, then friends)
 void TeamAIManager::Rebuild_unk() {
     GameScene* table = lbl_8087F430->m10D8;
@@ -118,15 +116,24 @@ void TeamAIManager::Rebuild_unk() {
     if (count != 0) {
         mTeams.Resize_unk(count, 3);
         TeamNode_unk* root = &mRoot;
+        TeamNode_unk* first;
         for (int i = 0; i < count; i++) {
-            root->Add_unk(&mTeams.mData[i]);
+            TeamAI_unk* node = &mTeams[i];
+            node->mParent = root;
+            node->mPrev = 0;
+            node->mNext = root->mChild;
+            first = root->mChild;
+            if (first != 0) {
+                first->mPrev = node;
+            }
+            root->mChild = node;
         }
         // inferred: `count` is reused for the number of teams of m148
         for (int i = 0; i < (count = table->m148.mSize); i++) {
-            mTeams.mData[i].fn_805AE26C(3, &table->m148.mData[i]);
+            mTeams[i].fn_805AE26C(3, &table->m148[i]);
         }
         for (int i = 0; i < table->m150.mSize; i++) {
-            mTeams.mData[count + i].fn_805AE26C(2, &table->m150.mData[i]);
+            mTeams[count + i].fn_805AE26C(2, &table->m150[i]);
         }
     }
 }
@@ -141,12 +148,8 @@ int TeamAIManager::IsTop_unk(TeamNode_unk* node) {
     return node->mParent == &mRoot;
 }
 
-// NONMATCHING: 91.42% - register allocation of the inlined Find_unk (index, type and id take
-// other registers) and of the target lookups
 void TeamAIManager::OnTarget_unk(const TeamMsgIn_unk* in) {
-    int id = in->mId;
-    int type = in->mType;
-    TeamAI_unk* team = Find_unk(type, id);
+    TeamAI_unk* team = Find_unk(in->mType, in->mId);
     if (team != 0) {
         TeamMsgTarget_unk msg;
         msg.mType = 0x1C;
@@ -169,12 +172,8 @@ void TeamAIManager::OnTarget_unk(const TeamMsgIn_unk* in) {
     }
 }
 
-// NONMATCHING: 91.42% - register allocation of the inlined Find_unk (index, type and id take
-// other registers) and of the target lookups
 void TeamAIManager::OnTarget2_unk(const TeamMsgIn_unk* in) {
-    int id = in->mId;
-    int type = in->mType;
-    TeamAI_unk* team = Find_unk(type, id);
+    TeamAI_unk* team = Find_unk(in->mType, in->mId);
     if (team != 0) {
         TeamMsgTarget_unk msg;
         msg.mType = 0x1D;
@@ -197,8 +196,6 @@ void TeamAIManager::OnTarget2_unk(const TeamMsgIn_unk* in) {
     }
 }
 
-// NONMATCHING: 98.85% - register allocation of the inlined Find_unk (index, type and id take
-// other registers)
 void TeamAIManager::OnMsg20_unk(const TeamMsgIn_unk* in) {
     TeamAI_unk* team = Find_unk(in->mType, in->mId);
     if (team != 0) {
@@ -213,8 +210,6 @@ void TeamAIManager::OnMsg20_unk(const TeamMsgIn_unk* in) {
     }
 }
 
-// NONMATCHING: 96.89% - register allocation of the inlined Find_unk (index, type and id take
-// other registers)
 // inferred: moves a team under another one
 void TeamAIManager::OnParent_unk(const TeamMsgIn_unk* in) {
     TeamAI_unk* team = Find_unk(in->mType, in->mId);
@@ -233,12 +228,8 @@ void TeamAIManager::OnParent_unk(const TeamMsgIn_unk* in) {
     }
 }
 
-// NONMATCHING: 99.47% - register allocation of the inlined Find_unk (index, type and id take
-// other registers)
 void TeamAIManager::OnMembers_unk(const TeamMsgIn_unk* in) {
-    int id = in->mId;
-    int type = in->mType;
-    TeamAI_unk* team = Find_unk(type, id);
+    TeamAI_unk* team = Find_unk(in->mType, in->mId);
     if (team != 0) {
         team->fn_805AEAC0();
         for (int i = 0; i < team->mNumMembers; i++) {
@@ -247,12 +238,8 @@ void TeamAIManager::OnMembers_unk(const TeamMsgIn_unk* in) {
     }
 }
 
-// NONMATCHING: 98.98% - register allocation of the inlined Find_unk (index, type and id take
-// other registers)
 void TeamAIManager::OnMsg21_unk(const TeamMsgIn_unk* in) {
-    int id = in->mId;
-    int type = in->mType;
-    TeamAI_unk* team = Find_unk(type, id);
+    TeamAI_unk* team = Find_unk(in->mType, in->mId);
     if (team != 0) {
         TeamMsg3_unk msg;
         msg.mType = 0x21;
@@ -263,12 +250,8 @@ void TeamAIManager::OnMsg21_unk(const TeamMsgIn_unk* in) {
     }
 }
 
-// NONMATCHING: 99.38% - register allocation of the inlined Find_unk (index, type and id take
-// other registers)
 void TeamAIManager::OnChara_unk(const TeamMsgIn_unk* in) {
-    int id = in->mId;
-    int type = in->mType;
-    TeamAI_unk* team = Find_unk(type, id);
+    TeamAI_unk* team = Find_unk(in->mType, in->mId);
     if (team != 0) {
         TeamMsgChara_unk msg;
         msg.mType = 0x22;
@@ -291,12 +274,8 @@ void TeamAIManager::OnChara_unk(const TeamMsgIn_unk* in) {
     }
 }
 
-// NONMATCHING: 98.98% - register allocation of the inlined Find_unk (index, type and id take
-// other registers)
 void TeamAIManager::OnMsg24_unk(const TeamMsgIn_unk* in) {
-    int id = in->mId;
-    int type = in->mType;
-    TeamAI_unk* team = Find_unk(type, id);
+    TeamAI_unk* team = Find_unk(in->mType, in->mId);
     if (team != 0) {
         TeamMsg24_unk msg;
         msg.mType = 0x24;
@@ -320,7 +299,6 @@ static const char* const sStateNames[] = {
     0,
 };
 
-// NONMATCHING: 98.39% - x/z float registers swapped and operand order of the ring buffer compare
 // inferred: debug display of the selected team
 void TeamAIManager::vf14() {
     if (mDebug != 0) {
@@ -341,18 +319,17 @@ void TeamAIManager::vf14() {
             char buf[0x100];
             float z = -100.0f;
             float x = 10.0f;
-            float y = 10.0f;
+            float y;
             float w = 250.0f;
             float h = 200.0f;
             float line = 15.0f;
             float size = 12.0f;
-            draw->fn_80060D58(x, y, z, w, h, 0x30000000);
+            draw->fn_80060D58(x, x, z, w, h, 0x30000000);
             float label1 = 5.0f + x;
-            float mid = 0.5f * w + x;
-            float label2 = 5.0f + mid;
+            float label2 = 5.0f + (0.5f * w + x);
             float value1 = 82.0f + x;
-            float value2 = 82.0f + mid;
-            TeamAI_unk* team = &mTeams.mData[mSelected];
+            float value2 = 82.0f + (0.5f * w + x);
+            TeamAI_unk* team = &mTeams[mSelected];
             y = line;
             draw->fn_800616C0(label1, y, z, size, size, "[Team]", 0xFFFFFFFF, 0.0f, 1, 1, 0);
             y += line;
@@ -450,9 +427,8 @@ void TeamAIManager::vf14() {
 // inferred: team of a type and id, null if missing (auto-inlined in the handlers above)
 TeamAI_unk* TeamAIManager::Find_unk(int type, int id) {
     for (int i = 0; i < mTeams.mSize; i++) {
-        TeamAI_unk* team = &mTeams.mData[i];
-        gs::SceneGroup_unk* data;
-        if (type == team->mType && id == ((data = team->m218) != 0 ? data->mId : 0)) {
+        TeamAI_unk* team = &mTeams[i];
+        if (type == team->mType && id == team->GetId_unk()) {
             return team;
         }
     }

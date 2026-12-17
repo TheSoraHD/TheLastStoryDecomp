@@ -15,6 +15,10 @@ class PigeonManager;
 struct Pigeon_unk {
     Pigeon_unk();  // 0x804047A4
     ~Pigeon_unk(); // 0x80404864
+    // inferred: parts of the updates written inline (names invented)
+    inline void Sweep_unk(atn::Vector3&);
+    inline bool IsReady_unk();
+    inline void SetArea_unk(atn::Vector3, float);
     void fn_804048CC(); // inferred: update
     void fn_80404E70(); // inferred: reset (lands at a random place)
     void fn_804050C0(); // inferred: walking/pecking on the ground
@@ -55,7 +59,7 @@ public:
     virtual void vf14();
     virtual void vf20();
 
-    inline Pigeon_unk* FindNear_unk(const atn::Vector3& pos); // inferred: another pigeon near pos
+    Pigeon_unk* FindNear_unk(const atn::Vector3& pos); // inferred: another pigeon near pos
 
     bool mLoaded;            // 0xF4
     char mModelName[0x100];  // 0xF5: "MODEL"

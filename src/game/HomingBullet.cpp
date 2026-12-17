@@ -218,7 +218,7 @@ void HomingBullet::fn_80441E8C(const atn::Vector3* dir, CharaTask* owner, CharaT
 }
 
 // inferred: unit vector along z rotated by `rad` around y (name invented)
-static inline atn::Vector3 FrontDir_unk(const float& rad) {
+inline atn::Vector3 HomingBullet::FrontDir_unk(const float& rad) {
     atn::Vector3 v(0.0f, 0.0f, 1.0f);
     Mtx r;
     PSMTXRotRad(r, 'y', rad);
@@ -246,7 +246,7 @@ inline atn::Matrix3x4 RotZYX_unk(const atn::Vector3& rot) {
 // chr::ControlHitBackBullet, 4: split into two homing bullets toward the leader, 1/3: reflected)
 // inferred: the flags of the hit are a local declared before the damage record (registers of the inlined
 // DamageResult_unk ctor and of the 0x80008 argument)
-int HomingBullet::vf1C(CharaTask* chara, const atn::Vector3* pos, void* arg) {
+int HomingBullet::vf1C(CharaTask* chara, const atn::Vector3* pos) {
     if (HasFlag_unk(0x100) && chara->CanAct_unk() && (chara->mFlag5 || chara->mType != 0)) {
         atn::Vector3 dir = m20;
         dir.y = 0.0f;
@@ -353,7 +353,7 @@ int HomingBullet::vf1C(CharaTask* chara, const atn::Vector3* pos, void* arg) {
                 if (res == 1) {
                     float scale = lbl_8087F048->fn_8010B250(m68->m3C - chara->mStatus.mParamB.m34, 0);
                     atn::Vector3 push = dir * scale * 5.0f;
-                    chara->fn_8015D8C0(0.1f, push, (int)m88);
+                    chara->fn_8015D8C0(push, (int)m88, 0.1f);
                     fn_800C344C("SE_BTCOM_015", pos, 0, -1, 2.0f);
                 }
             }

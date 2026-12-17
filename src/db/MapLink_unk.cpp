@@ -74,27 +74,24 @@ static int sDispRowCount;
 static MapLinkName_unk* sNames;
 static int sNameCount;
 
-// inferred: index of a value in a vector, -1 if none
+// inferred: size and element of a vector; the searches read them one inline level down (the counter is a
+// named local, below the temporaries of the loop)
 template <class T>
-static inline int IndexOf_unk(const atn::SimpleVector<T>& vector, const T& value) {
-    int index = -1;
-    for (unsigned int i = 0; i < vector.mSize; i++) {
-        if (vector.mData[i] == value) {
-            index = i;
-            break;
-        }
-    }
-    return index;
+static inline unsigned int SizeOf_unk(const atn::SimpleVector<T>& vector) {
+    return vector.mSize;
+}
+template <class T>
+static inline const T& At_unk(const atn::SimpleVector<T>& vector, unsigned int i) {
+    return vector[i];
 }
 
 // inferred: loads the map link tables
-// NONMATCHING: 98.58% - register numbering; the searches in the vectors of cells use an offset (the
-// original: lbzx + add) instead of a pointer and the original reuses the loaded size as the new index
 extern "C" void fn_802150F0() {
     atn::Csv csv;
     unsigned long size;
+    void* data;
     if (sJumpRows == 0) {
-        void* data = lbl_8087F518->fn_8046DC5C(sJumpFileName, &size, 0x20);
+        data = lbl_8087F518->fn_8046DC5C(sJumpFileName, &size, 0x20);
         csv.SetData((const char*)data, size);
         for (int i = 0; i < 3; i++) {
             csv.fn_8005BBF8();
@@ -136,20 +133,24 @@ extern "C" void fn_802150F0() {
                 int type;
                 int map;
                 int point;
-                int entry = 0;
+                MapLinkJump_unk jump;
                 if (fn_80216AFC(field, &type, &map, &point)) {
-                    MapLinkJump_unk jump;
                     jump.mType = type;
                     jump.mMap = map;
                     jump.mPoint = point;
                     const char* colon = strchr(field, ':');
                     if (colon != 0) {
-                        entry = atoi(colon + 1);
+                        jump.mEntry = atoi(colon + 1);
                     }
-                    jump.mEntry = entry;
-                    int index = IndexOf_unk(sJumps, jump);
+                    int index = -1;
+                    for (unsigned int i = 0; i < SizeOf_unk(sJumps); i++) {
+                        if (At_unk(sJumps, i) == jump) {
+                            index = i;
+                            break;
+                        }
+                    }
                     if (index < 0) {
-                        index = sJumps.mSize;
+                        index = sJumps.size();
                         sJumps.push_back(jump);
                     }
                     row->mCells[k] = index;
@@ -161,7 +162,7 @@ extern "C" void fn_802150F0() {
         lbl_8087F518->fn_8046DD20(data);
     }
     if (sDispRows == 0) {
-        void* data = lbl_8087F518->fn_8046DC5C(sDispFileName, &size, 0x20);
+        data = lbl_8087F518->fn_8046DC5C(sDispFileName, &size, 0x20);
         csv.SetData((const char*)data, size);
         for (int i = 0; i < 3; i++) {
             csv.fn_8005BBF8();
@@ -197,9 +198,15 @@ extern "C" void fn_802150F0() {
                 MapLinkDisp_unk disp;
                 disp.mKind = atoi(field);
                 disp.mBold = strstr(field, "bold") != 0;
-                int index = IndexOf_unk(sDisps, disp);
+                int index = -1;
+                for (unsigned int i = 0; i < SizeOf_unk(sDisps); i++) {
+                    if (At_unk(sDisps, i) == disp) {
+                        index = i;
+                        break;
+                    }
+                }
                 if (index < 0) {
-                    index = sDisps.mSize;
+                    index = sDisps.size();
                     sDisps.push_back(disp);
                 }
                 row->mCells[k] = index;
@@ -211,11 +218,11 @@ extern "C" void fn_802150F0() {
     }
     if (sNames == 0) {
         atn::CsvU csvu;
-        void* data = lbl_8087F518->fn_8046DC5C(sNameFileName, &size, 0x20);
+        data = lbl_8087F518->fn_8046DC5C(sNameFileName, &size, 0x20);
         csvu.SetData((const wchar_t*)data, (int)size / 2);
         while (csvu.fn_8005BBF8() != 0) {
             const wchar_t* field = csvu.fn_8005B9CC();
-            if (*field == L';' || *field == L'#' || *field == 0) {
+            if (*field == ';' || *field == '#' || *field == 0) {
                 continue;
             }
             sNameCount++;
@@ -225,7 +232,7 @@ extern "C" void fn_802150F0() {
         int i = 0;
         while (csvu.fn_8005BBF8() != 0) {
             const wchar_t* field = csvu.fn_8005B9CC();
-            if (*field == L';' || *field == L'#' || *field == 0) {
+            if (*field == ';' || *field == '#' || *field == 0) {
                 continue;
             }
             MapLinkName_unk* name = &sNames[i];
@@ -277,17 +284,20 @@ T* FindRow_unk(int a, int b, T* rows, int count) {
 
 // inferred: index of a column id, -1 if none
 static inline int FindColumn_unk(int id) {
-    for (int i = 0; i < (int)sColumns.mSize; i++) {
-        if (id == sColumns.mData[i]) {
-            return i;
+    int found = -1;
+    int i = 0;
+    const int* column = sColumns.mData;
+    for (; i < (int)sColumns.mSize; i++) {
+        if (id == *column) {
+            found = i;
+            break;
         }
+        column++;
     }
-    return -1;
+    return found;
 }
 
 // inferred: destination of a link (column id, then the two row keys)
-// NONMATCHING: 94.36% - the column search: the original keeps the result in r31 (-1, then the index) and
-// the counter in r6 (the search returning from the loop gives the closest code)
 extern "C" MapLinkJump_unk* fn_80216544(int id, int a, int b) {
     int column = FindColumn_unk(id);
     if (column >= 0) {
@@ -301,7 +311,6 @@ extern "C" MapLinkJump_unk* fn_80216544(int id, int a, int b) {
 }
 
 // inferred: display of a link (column id, then the two row keys)
-// NONMATCHING: 94.36% - as fn_80216544
 extern "C" MapLinkDisp_unk* fn_80216700(int id, int a, int b) {
     int column = FindColumn_unk(id);
     if (column >= 0) {

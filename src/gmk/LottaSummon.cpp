@@ -253,7 +253,7 @@ int LottaSummon::vf40(GimmickMsg_unk* msg) {
             if (mNpc != 0) {
                 mNpc->mPos = m6C - atn::Vector3(0.0f, 50.0f, 0.0f);
                 mNpc->mRot = m78;
-                mNpc->mMotion.fn_80097C08(0, 0x153, 1, 0, 1, 0.0f, 0.1f);
+                mNpc->mMotion.fn_80097C08(0, 0x153, 0.0f, 1, 0, 1, 0.1f);
                 mNpc->fn_80155A88(m6C, 0);
                 if (lbl_8087F048 != 0) {
                     lbl_8087F048->fn_8010653C(mNpc, &mNpc->mMotion);

@@ -119,7 +119,7 @@ int CostumeEditChara::vf0C() {
             mChara->mMotion.m34C = 1;
             mChara->mMotion.mTracks[0].m20 = 1.0f;
             mChara->mMotion.mTracks[0].m0C = 1.0f;
-            mChara->mMotion.fn_80097C08(0, 2, 1, 0, 1, 1.0f, 0.1f);
+            mChara->mMotion.fn_80097C08(0, 2, 1.0f, 1, 0, 1, 0.1f);
             atn::Model* motion = &mChara->mMotion;
             __MtxCopy(motion->mMtx.m, mMtx.m);
             motion->m54 = __MaxScaleT_unk(mMtx);
@@ -274,7 +274,7 @@ void CostumeEditChara::fn_801E9218(atn::Vector3 rot, atn::Vector3 scale) {
         mChara->mMotion.m34C = 1;
         mChara->mMotion.mTracks[0].m20 = 1.0f;
         mChara->mMotion.mTracks[0].m0C = 0.0f;
-        mChara->mMotion.fn_80097C08(0, 0x73, 0, 1, 1, 0.0f, 0.1f);
+        mChara->mMotion.fn_80097C08(0, 0x73, 0.0f, 0, 1, 1, 0.1f);
     }
 }
 
@@ -285,6 +285,6 @@ void CostumeEditChara::fn_801E92D4(atn::Vector3 from, atn::Vector3 to) {
     fn_801E9168(to);
     if (mChara != 0) {
         mChara->mMotion.mTracks[0].m0C = 1.0f;
-        mChara->mMotion.fn_80097C08(0, 2, 1, 1, 1, 1.0f, 0.1f);
+        mChara->mMotion.fn_80097C08(0, 2, 1.0f, 1, 1, 1, 0.1f);
     }
 }

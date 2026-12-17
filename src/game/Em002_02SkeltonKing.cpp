@@ -107,7 +107,7 @@ void Em002_02SkeltonKing::fn_80249394() {
         atn::Vector3 d = mTarget->mPos - mPos;
         if (PSVECSquareMag(&d) < 1225.0f) {
             m58C = 7;
-            mMotion.fn_80097C08(0, 0x6C, 0, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x6C, 0.0f, 0, 0, 1, 0.1f);
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 1.0f;
@@ -154,7 +154,7 @@ void Em002_02SkeltonKing::fn_80249588() {
         }
         float frame = mMotion.mTracks[0].m08;
         if (frame >= mMotion.fn_80097D7C(0)) {
-            mMotion.fn_80097C08(0, 0x6F, 0, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x6F, 0.0f, 0, 0, 1, 0.1f);
         }
     } else if (motion == 0x6F) {
         CharaTask* enemy = mC58.mC4;
@@ -164,7 +164,7 @@ void Em002_02SkeltonKing::fn_80249588() {
         }
         float frame = mMotion.mTracks[0].m08;
         if (frame >= mMotion.fn_80097D7C(0)) {
-            mMotion.fn_80097C08(0, 0x70, 0, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x70, 0.0f, 0, 0, 1, 0.1f);
         }
     } else if (motion == 0x70) {
         if (mMotion.mTracks[0].m08 >= 10.0f && mTarget != 0) {

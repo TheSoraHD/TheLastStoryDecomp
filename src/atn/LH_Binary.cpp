@@ -54,10 +54,7 @@ struct BinLocItem_unk {
 struct BinLocs_unk : BinChunk_unk {
     // inferred: entry of either kind
     BinLocEntry_unk* GetEntry_unk(int i) {
-        if (mTag == 'locs') {
-            return &((BinLocEntry_unk*)mEntries)[i];
-        }
-        return (BinLocEntry_unk*)((char*)mEntries + i * 0x30);
+        return mTag == 'locs' ? &((BinLocEntry_unk*)mEntries)[i] : (BinLocEntry_unk*)((char*)mEntries + i * 0x30);
     }
 
     void* m10;
@@ -279,18 +276,27 @@ void Loader_unk::fn_804708AC(const BinChunk_unk* header, BinScene_unk* data) {
     }
 }
 
-// inferred: fixes one entry of a 'locs'/'loct' chunk
-static inline void __FixLocEntry_unk(const Loader_unk* loader, BinLocEntry_unk* entry) {
+// inferred: fixes one entry of a 'locs' chunk
+static inline void __FixLocEntry_unk(const Loader_unk* loader, BinLocs_unk* data, int i) {
+    BinLocEntry_unk* entry = &((BinLocEntry_unk*)data->mEntries)[i];
+    int j;
     entry->m00 = __FixRaw_unk(loader, entry->m00);
     entry->m2C = __FixRaw_unk(loader, entry->m2C);
-    for (int j = 0; j < entry->m28; j++) {
+    for (j = 0; j < entry->m28; j++) {
+        ((BinLocItem_unk*)entry->m2C)[j].m00 = __FixRaw_unk(loader, ((BinLocItem_unk*)entry->m2C)[j].m00);
+    }
+}
+// inferred: the same for a 'loct' chunk (entries of 0x30 bytes)
+static inline void __FixLoctEntry_unk(const Loader_unk* loader, BinLocs_unk* data, int i) {
+    BinLocEntry_unk* entry = data->GetEntry_unk(i);
+    int j;
+    entry->m00 = __FixRaw_unk(loader, entry->m00);
+    entry->m2C = __FixRaw_unk(loader, entry->m2C);
+    for (j = 0; j < entry->m28; j++) {
         ((BinLocItem_unk*)entry->m2C)[j].m00 = __FixRaw_unk(loader, ((BinLocItem_unk*)entry->m2C)[j].m00);
     }
 }
 
-// NONMATCHING: 98.78% - only registers: the original gives the entry pointer r8, the inner counter r7
-// and the item value r6 (here r6/r8/r7). Tried the entry as a local, the helper written out in both
-// loops, a template helper, the counters declared at the top.
 // inferred: chunks 'locs'/'loct'
 void Loader_unk::fn_80470A54(const BinChunk_unk* header, BinLocs_unk* data) {
     bool isLocs = header->mTag == 'locs';
@@ -298,11 +304,11 @@ void Loader_unk::fn_80470A54(const BinChunk_unk* header, BinLocs_unk* data) {
     data->m10 = __FixRaw_unk(this, data->m10);
     if (isLocs) {
         for (int i = 0; i < data->mNumEntries; i++) {
-            __FixLocEntry_unk(this, &((BinLocEntry_unk*)data->mEntries)[i]);
+            __FixLocEntry_unk(this, data, i);
         }
     } else {
         for (int i = 0; i < data->mNumEntries; i++) {
-            __FixLocEntry_unk(this, data->GetEntry_unk(i));
+            __FixLoctEntry_unk(this, data, i);
         }
     }
 }
@@ -466,9 +472,13 @@ void Loader_unk::fn_804714B0(void* data, void* size, LoaderCallback_unk callback
     *(unsigned int*)data = 'fixd';
 }
 
-// NONMATCHING: 99.88% - only the 'camr' loop: the original counts in r5 and reads the loader base
-// into r7 (here r7 and r5). Tried indexing from the chunk or from a tracks local, a reference, an
-// element local, a pointer walk, a down counter, groups of three.
+// inferred: fixes the key pointers of the tracks of a camera
+inline void FixTracks_unk(Loader_unk* loader, BinTrack_unk* t, int n) {
+    for (int i = 0; i < n; i++) {
+        BinTrack_unk& k = t[i];
+        k.mKeys = __Fix_unk(loader, k.mKeys);
+    }
+}
 // inferred: fixes the offsets of one chunk and returns the next one
 void* Loader_unk::fn_804716B8(const BinChunk_unk* header, void* data) {
     BinGeneric_unk* d = (BinGeneric_unk*)data;
@@ -523,10 +533,7 @@ void* Loader_unk::fn_804716B8(const BinChunk_unk* header, void* data) {
     case 'camr': {
         BinCamera_unk* c = (BinCamera_unk*)data;
         c->m10 = __Fix_unk(this, c->m10);
-        BinTrack_unk* t = c->mTracks;
-        for (int i = 0; i < 15; i++, t++) {
-            t->mKeys = __Fix_unk(this, t->mKeys);
-        }
+        FixTracks_unk(this, c->mTracks, 15);
         break;
     }
     case 'lita':

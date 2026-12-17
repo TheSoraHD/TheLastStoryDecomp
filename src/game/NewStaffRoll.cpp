@@ -25,7 +25,7 @@ namespace atn {
 class Font_unk;
 }
 extern "C" atn::Font_unk* lbl_8087EEC8;
-extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, float f2, int a, int b); // inferred: width
+extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2); // inferred: width
 
 // inferred: type of a line (name invented)
 static inline int __GetType_unk(const wchar_t* s) {
@@ -239,7 +239,7 @@ void NewStaffRoll::vf14() {
                 lbl_8087EEB0->fn_8005E7F4(-1, 0, &mLogo, x, y, -1.05f, w, h, 0.0f, 0.0f, 1.0f, 1.0f);
                 lbl_8087EEB0->mA0 = 18;
             } else {
-                float w = fn_8006EF48(lbl_8087EEC8, line.mSize, line.mText, 0.0f, 1, 1);
+                float w = fn_8006EF48(lbl_8087EEC8, line.mSize, line.mText, 1, 1, 0.0f);
                 float x = __GetX_unk(line.mAlign, width, w);
                 lbl_8087EEB0->mA0 = 19;
                 lbl_8087EEB0->fn_80061824(1.0f + x, 1.0f + y, -1.05f, line.mSize, line.mSize, 0.0f, 0.0f, 0.0f,

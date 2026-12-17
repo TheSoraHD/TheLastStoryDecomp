@@ -212,8 +212,6 @@ inline PlayerTask* PlayerManager::GetHead_unk() {
 }
 BattleTask* fn_8013A194();
 
-// NONMATCHING: 99.79% - r29/r30 of the current event and of the rotation pointer in the event damage (the
-// rest matches)
 void EnemyJill::vf10() {
     if (m1578 != 0) {
         return;
@@ -249,9 +247,7 @@ void EnemyJill::vf10() {
                 } else {
                     mStatus.m04 = (float)mStatus.mParamB.m84 * (0.05f + e->m08);
                     if (m14E8 != 0) {
-                        atn::Vector3* rot = GetRot_unk();
-                        atn::Vector3 pos = *mC58.mC4->fn_8013C38C() + mC58.mC4->fn_8014052C();
-                        fn_8013A194()->fn_800FAB80(this, m14E8, (fn_8013A194()->fn_800F8548()), &pos, rot, 0, 30, -1, -1, 0.0f, 1.0f);
+                        fn_8013A194()->fn_800FAB80(this, m14E8, fn_8013A194()->fn_800F8548(), &(const atn::Vector3&)(*mC58.mC4->fn_8013C38C() + mC58.mC4->fn_8014052C()), GetRot_unk(), 0, 30, -1, -1, 0.0f, 1.0f);
                     }
                 }
                 m1570 = -1;
@@ -579,8 +575,6 @@ void EnemyJill::fn_8032F828() {
         m15E4.Push_unk(i);
     }
 }
-// NONMATCHING: 99.4% - with the array pointer read inside the loop only the index and offset registers
-// (r29/r30/r31) and the order of the two decrements are left (reference to the element, const: worse/same)
 int EnemyJill::fn_8032FBF4() {
     if (m1570 >= 0) {
         return 0;
@@ -596,8 +590,8 @@ int EnemyJill::fn_8032FBF4() {
     }
     float ratio = mStatus.m04 / (float)mStatus.mParamB.m84;
     for (int i = m14EC.mSize - 1; i >= 0; i--) {
-        JillEvent_unk* events = m14EC.mData;
-        if (fn_80121F00()->fn_80370A78(events[i].m00) == 0 && ratio <= events[i].m08) {
+        JillEvent_unk& event = m14EC[(unsigned int)i];
+        if (fn_80121F00()->fn_80370A78(event.m00) == 0 && ratio <= event.m08) {
             return 1;
         }
     }

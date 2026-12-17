@@ -30,7 +30,7 @@ struct ItemParamEntry_unk : public BulletParam_unk {
     ArmsCond_unk mEC[2];
     atn::FixedString_unk<0x8> m114;
     int m11C[4];
-    unsigned char m12C[4];
+    signed char m12C[4];
     int m130;
     int m134;
 };

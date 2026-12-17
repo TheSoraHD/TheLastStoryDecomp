@@ -279,7 +279,7 @@ int LemonBucket::vf40(GimmickMsg_unk* msg) {
     m54 = msg->mType;
     switch (m54) {
     case 1:
-        mModel2.fn_80097C08(0, 0, 0, 1, 1, 1.0f, 0.1f);
+        mModel2.fn_80097C08(0, 0, 1.0f, 0, 1, 1, 0.1f);
         fn_803ED5D0(&mModel2);
         mModel2.mTracks[0].m08 = 0.0f;
         fn_803ED0D4(&mModel, 1);
@@ -291,7 +291,7 @@ int LemonBucket::vf40(GimmickMsg_unk* msg) {
         break;
     case 2:
     case 3:
-        mModel2.fn_80097C08(0, 0, 0, 1, 1, 1.0f, 0.1f);
+        mModel2.fn_80097C08(0, 0, 1.0f, 0, 1, 1, 0.1f);
         mModel2.mTracks[0].m0C = 1.0f;
         fn_800C31F4(sSe[0], 0, -1, 1.0f);
         if (mScattered != 0) {
@@ -300,7 +300,7 @@ int LemonBucket::vf40(GimmickMsg_unk* msg) {
         }
         break;
     case 4:
-        mModel2.fn_80097C08(0, 0, 0, 1, 1, 1.0f, 0.1f);
+        mModel2.fn_80097C08(0, 0, 1.0f, 0, 1, 1, 0.1f);
         mModel2.mTracks[0].m08 = mModel2.fn_80097D7C(0);
         if (vf38() != 0) {
             fn_803ED5D0(vf38());

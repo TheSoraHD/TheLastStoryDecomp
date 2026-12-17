@@ -40,14 +40,9 @@ extern "C" GameConfig_unk* lbl_8087F0A8; // inferred: settings (pad at 0x48C)
 struct HomingParam_unk;
 // inferred: hint of the HUD (GameUI::m764) built as a temporary (name invented)
 struct GolemUIHint_unk : public GameUIElem1C_unk {
-    GolemUIHint_unk(int a, int b, int c) {
+    GolemUIHint_unk(int a, int b) {
         m00 = a;
         m04 = b;
-        m08 = c;
-        m0C = 0;
-        m10 = 0;
-        m14 = 0;
-        m18 = 0;
     }
 };
 
@@ -244,7 +239,7 @@ inline void Em209SmallGolem::StartRevive_unk(CharaTask* by) {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x14D, 0, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x14D, 0.0f, 0, 0, 1, 0.1f);
     vf98();
     mColli.mFlags |= 1;
     vf38(1);
@@ -259,21 +254,25 @@ static inline void GolemThrow_unk(Em209SmallGolem* self, const char* node) {
     mgr->fn_800F8574(self, fn_80219E6C(self->m1514), &pos, &self->m14CC, 0, 0, 0, 0.0f, 1.0f);
 }
 
-// NONMATCHING: 99.53% - stack slots of the HUD hint temporary and of the needle and state-9 temporaries (the
-// original keeps them below the colors of the materials), r0/r3 of the counter of m14C0 and of the two
-// loads of the skill call; 12 variants (helpers, temporaries, named colors, reversed arguments)
+// inferred: position between a and b by the fraction t; state 9 of vf10 (names invented)
+static inline atn::Vector3 LerpPos_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
+    return (b - a) * t + a;
+}
+static inline void Fly_unk(Em209SmallGolem* self) {
+    float t = (float)self->m14C0 / 60.0f;
+    self->mPos = LerpPos_unk(self->m14E4, self->m14F0, t);
+}
 void Em209SmallGolem::vf10() {
     m14B8 = mC58.mC4;
     if (mStatus.IsState_unk(0x20) && m1548 != 0 && m58C == 2 && lbl_8087F430->fn_80370A78(0xC9) == 1) {
         CharaTask* player = lbl_8087F8A0->mHead;
-        atn::Vector3 d = mPos - player->mPos;
-        float dist = PSVECMag(&d);
+        float dist = (mPos - player->mPos).Length_unk();
         if (m1549 != 0 && lbl_8087F430->fn_80370A78(0xC8) == 1) {
             StartRevive_unk(0);
         } else if (dist < 50.0f && player->fn_8016DDB0(0) && player->m55C != 6) {
             GameUI* ui = lbl_8087F490;
             if (ui != 0) {
-                ui->m764 = GolemUIHint_unk(6, 0x14, -1);
+                ui->m764 = GolemUIHint_unk(6, 0x14);
             }
             if (lbl_8087F0A8->mInput.fn_801231D0(2) != 0) {
                 StartRevive_unk(player);
@@ -327,7 +326,9 @@ void Em209SmallGolem::vf10() {
             float f = mMotion.mTracks[0].m08;
             if (f >= 17.0f && f <= 19.0f) {
                 fn_80144710();
-                lbl_8087F048->fn_800F8C6C(0, 0, this, fn_80219E6C(m1510), m590, 0.0f, 30, -1);
+                HitInfo_unk* hit = fn_80219E6C(m1510);
+                int seq = m590;
+                lbl_8087F048->fn_800F8C6C(0, 0, this, hit, seq, 0.0f, 30, -1);
             }
             if (m1554 != 0) {
                 HitInfo_unk* skill = fn_80219E6C(m1510);
@@ -340,8 +341,7 @@ void Em209SmallGolem::vf10() {
                 mPos = m14F0;
                 SetState_unk(0);
             } else {
-                float t = (float)m14C0 / 60.0f;
-                mPos = (m14F0 - m14E4) * t + m14E4;
+                Fly_unk(this);
             }
             break;
         case 10:
@@ -402,7 +402,7 @@ void Em209SmallGolem::vf10() {
                 mMotion.m34C = 1;
                 mMotion.mTracks[0].m20 = 1.0f;
                 mMotion.mTracks[0].m0C = 1.0f;
-                mMotion.fn_80097C08(0, 0x2E, 0, 0, 1, 0.0f, 0.1f);
+                mMotion.fn_80097C08(0, 0x2E, 0.0f, 0, 0, 1, 0.1f);
                 m574 = lbl_807C7030;
                 m1434 = 30;
                 vf9C(1);
@@ -455,7 +455,7 @@ void Em209SmallGolem::vf40(HitMsg_unk* hit) {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x2E, 0, 0, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x2E, 0.0f, 0, 0, 1, 0.1f);
         m574 = lbl_807C7030;
         m1434 = 30;
         vf9C(1);
@@ -546,7 +546,7 @@ void Em209SmallGolem::vf80(const atn::Vector3& pos, const atn::Vector3& offset) 
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x14, 1, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 0, 1, 0.1f);
     SetAppear_unk(pos, offset);
 }
 
@@ -591,7 +591,7 @@ void Em209SmallGolem::fn_802CF054() {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = scale;
         mMotion.mTracks[0].m0C = scale;
-        mMotion.fn_80097C08(0, 2, 1, 0, 1, speed, 0.1f);
+        mMotion.fn_80097C08(0, 2, speed, 1, 0, 1, 0.1f);
     } else if (m55C == 6) {
         fn_8013A258();
         return;
@@ -630,7 +630,7 @@ void Em209SmallGolem::fn_802CF3AC() {
                 mMotion.m34C = 1;
                 mMotion.mTracks[0].m20 = 1.0f;
                 mMotion.mTracks[0].m0C = 1.0f;
-                mMotion.fn_80097C08(0, 0x13F, 0, 0, 1, 0.0f, 0.1f);
+                mMotion.fn_80097C08(0, 0x13F, 0.0f, 0, 0, 1, 0.1f);
                 FaceTarget_unk();
             } else if (dist > m151C && m14C0 > m1524) {
                 fn_802CFB24();
@@ -735,7 +735,7 @@ void Em209SmallGolem::fn_802CFB24() {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x145, 0, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x145, 0.0f, 0, 0, 1, 0.1f);
     atn::Vector3 d = m14B8->mPos - mPos;
     d.y = 0.0f;
     if (!d.IsZero_unk()) {

@@ -1,6 +1,7 @@
 // game/GameEventScript.cpp (0x803935AC-0x803B27F8): event script unit (GameEventScript,
 // boost::bad_lexical_cast and the weak copies of std::bad_cast and the MSL string streams).
 // The former GameEventScript_cont/_cont2 and std/bad_cast/_what splits are merged here.
+#include "std/vector_string_push_unk.h"
 #include "db/CharaIdTable_unk.h"
 #include "atn/ColliManager_unk.h"
 #include "atn/SoundManager.h"
@@ -418,14 +419,14 @@ int GameEventScript::vf0C() {
 // inferred: prepares the flags of the points of the scene (GameScene::fn_803C0F48): one per point, the boxes
 // of the event boxes and the groups of boxes and spheres (each one with the others of its group)
 void GameEventScript::fn_80394C68() {
-    m114.Resize_unk(mScene->m80.size(), 1);
-    m11C.Resize_unk(mScene->m88.size(), 1);
-    m124.Resize_unk(mScene->m90.size(), 1);
-    mFC.Resize_unk(mScene->mE4.size(), 1);
-    m10C.Resize_unk(mScene->mEC.size(), 1);
-    m104.Resize_unk(mScene->mE4.size(), 1);
-    m144.Resize_unk(mScene->mE4.size(), 1);
-    m14C.Resize_unk(mScene->mEC.size(), 1);
+    m114.Resize_unk(mScene->m80.mSize, 1);
+    m11C.Resize_unk(mScene->m88.mSize, 1);
+    m124.Resize_unk(mScene->m90.mSize, 1);
+    mFC.Resize_unk(mScene->mE4.mSize, 1);
+    m10C.Resize_unk(mScene->mEC.mSize, 1);
+    m104.Resize_unk(mScene->mE4.mSize, 1);
+    m144.Resize_unk(mScene->mE4.mSize, 1);
+    m14C.Resize_unk(mScene->mEC.mSize, 1);
     GameScene* scene = mScene;
     for (unsigned int i = 0; i < scene->mE4.size(); i++) {
         gs::EventBox& box = scene->mE4[i];
@@ -2426,7 +2427,6 @@ inline int GameEventScript::SetFlag_unk(int kind, int flag, int value) {
     return 1;
 }
 
-// NONMATCHING: 94.5% - offsets of the name tables from the start of .rodata (not laid out yet) and the inlined push_back
 // inferred: command on a flag of the field (op 0 =, 1 +=, 2 -=, 3 *=, 4 /= the value type/value); while the log
 // is on, writes the change as a line into m384
 int GameEventScript::fn_8039BF04(int kind, int flag, int op, int type, int value) {
@@ -2642,10 +2642,10 @@ void GameEventScript::fn_8039D3E0(ScriptResult_unk& result, const ScriptCmd_unk*
         lbl_8087F430->fn_80370B78(args->m0C, args->m10, 0, -1.0f);
         break;
     case 1:
-        lbl_8087F430->fn_80370BD0(args->m10, 0, -9.0f);
+        lbl_8087F430->fn_80370BD0(args->m10, -9.0f, 0);
         break;
     case 3:
-        lbl_8087F430->fn_80370BD0(args->m10, 0, -1.0f);
+        lbl_8087F430->fn_80370BD0(args->m10, -1.0f, 0);
         break;
     }
     result.SetNext_unk(cmd);
@@ -3545,7 +3545,10 @@ static inline void SetLightIntensity_unk(const EventIdEntry_unk* entry) {
     manager->m2418 = entry->m5C;
 }
 
-// NONMATCHING: 98.2% - the test of m44 is scheduled before the second light setter; registers of the camera copy
+// inferred: names invented (one inline level gives the registers of the copies)
+static inline void SetCamera_unk(Event::EventCamera_unk* camera, const atn::Camera& src) { camera->m444 = src; }
+static inline void SetPos_unk(atn::Vector3& dst, const atn::Vector3& src) { dst = src; }
+
 // inferred: starts the event `id` at the warp point `warpId` (arg: argument of fn_8047EA34); for an in-game
 // event the running one is stopped first (event 0x23F1 also turns the leader towards the enemy 400004); the
 // entry gives the light of the event and, for a camera event (m44 2), its camera starts from the field
@@ -3576,13 +3579,15 @@ extern "C" int fn_803A11D8(int id, int arg, int warpId, EventIdEntry_unk* entry)
                     dir.fn_80139F60();
                     dir.x = 0.0f;
                     dir.y = atn::WrapAngle_unk(dir.y + (rand() % 2 == 0 ? 1.0f : -1.0f) * 0.62831855f);
-                    lbl_8087F8A0->mHead->mRot = dir;
+                    PlayerTask* head = lbl_8087F8A0->mHead;
+                    head->mRot = dir;
                 }
             }
         }
         started = 1;
     }
-    atn::Vector3 pos = lbl_807C7030;
+    atn::Vector3 pos;
+    SetPos_unk(pos, lbl_807C7030);
     float rot = 0.0f;
     gs::WarpPoint* warp = scene != 0 ? FindWarpIn_unk(scene, warpId) : 0;
     if (warp != 0) {
@@ -3600,17 +3605,18 @@ extern "C" int fn_803A11D8(int id, int arg, int warpId, EventIdEntry_unk* entry)
     }
     lbl_8087F540->fn_8047EA34(id, pos, arg, rot);
     SetLightFix_unk(entry);
+    int kind = entry->m44;
     SetLightIntensity_unk(entry);
-    if (entry->m44 == 2) {
+    if (kind == 2) {
         Event::EventCamera_unk* camera = lbl_8087F540->GetCamera_unk();
         GameTask* field = lbl_8087F430;
         float speed = 30.0f;
-        camera->m444 = field->mCamera.mCamera;
+        SetCamera_unk(camera, field->mCamera.mCamera);
         camera->m63C = speed;
         camera->m638 = 0.0f;
     }
     if (lbl_8087F430->m54F0 == 1) {
-        lbl_8087F430->fn_80370BD0(20, id == 0x1FB ? 15 : 3, -9.0f);
+        lbl_8087F430->fn_80370BD0(20, -9.0f, id == 0x1FB ? 15 : 3);
     }
     return started;
 }
@@ -3795,14 +3801,13 @@ void GameEventScript::fn_803A1DB0(ScriptResult_unk& result, const ScriptCmd_unk*
 }
 
 // inferred: requests a BGM (unless the same one is already requested)
-// NONMATCHING: 96% - load order of m10
 void GameEventScript::fn_803A2154(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
     const ScriptArgsF_unk* args = static_cast<const ScriptArgsF_unk*>(cmd);
     GameBgm* bgm = GameBgm::sInstance;
     if (bgm != 0) {
         if (args->m08 > 0 || (bgm->m84 != 0 ? bgm->mNext.mId : bgm->mReq.mId) != 0x67) {
             if (lbl_8087F430->fn_803761FC() == 0) {
-                GameBgm::sInstance->fn_8037D4C0(args->m08, *(int*)&args->m10, 1, 0, args->m0C);
+                GameBgm::sInstance->fn_8037D4C0(args->m08, args->m0C, *(int*)&args->m10, 1, 0);
             }
         }
     }
@@ -6057,7 +6062,7 @@ void GameEventScript::fn_803A956C(ScriptResult_unk& result, const ScriptCmd_unk*
             }
         }
         if (lbl_8087F430 != 0 && lbl_8087F430->m54F0 == 1) {
-            lbl_8087F430->fn_80370BD0(mC0, 0, 1e-05f);
+            lbl_8087F430->fn_80370BD0(mC0, 1e-05f, 0);
         }
         mBC = 0;
         mB8++;
@@ -6179,7 +6184,7 @@ void GameEventScript::fn_803A98EC(ScriptResult_unk& result, const ScriptCmd_unk*
             }
             if (stop != 0) {
                 if (GameBgm::sInstance != 0) {
-                    GameBgm::sInstance->fn_8037D4C0(0, 0x2D, 1, 0, 1.0f);
+                    GameBgm::sInstance->fn_8037D4C0(0, 1.0f, 0x2D, 1, 0);
                 }
                 if (lbl_8087F418 != 0) {
                     lbl_8087F418->fn_8035E858();
@@ -6249,7 +6254,6 @@ static inline gs::EventBox* RunningBox_unk(GameEventScript* self) {
     return FindBoxIn_unk(self->mScene, self->m9C == 5 ? self->mA0 : -1);
 }
 
-// NONMATCHING: 99.2% - registers of the angle (PI + rotation) and the store of `wait` in SetNext_unk
 // inferred: steps of the opening of a chest or gimmick by a character (m10/m14): m20 flags 0x2 walk to the
 // front of the gimmick (stopped by walls), 0x4 face it, 0x8 locks the leader, 0x10 the chest of the running
 // event box, 0x1 gives the item m24; m0C the message to the gimmick (1: 5, 2: none, else 3), m08 1 plays the
@@ -6285,17 +6289,16 @@ void GameEventScript::fn_803A9DBC(ScriptResult_unk& result, const ScriptCmd_unk*
             if (((unsigned int)args->m20 & 2) == 2) {
                 atn::ColliResult_unk hit;
                 atn::Vector3 up(0.0f, 5.0f, 0.0f);
-                atn::Vector3 base = gimmick->m6C + up;
-                atn::Vector3 ahead = gimmick->m6C + front * 20.0f + up;
                 // inferred: the ray goes from the point ahead back to the gimmick
-                if (lbl_8087EE98->fn_8004ED34(&hit, &ahead, &base, 0x80000000, 0, 0)) {
-                    pos = hit.m10 + front * offset;
+                if (lbl_8087EE98->fn_8004ED34(&hit, &(gimmick->m6C + front * 20.0f + up), &(gimmick->m6C + up), 0x80000000, 0, 0)) {
+                    SetPos_unk(pos, hit.m10 + front * offset);
                 }
                 pos.y = chara->mPos.y;
             } else {
                 pos = chara->mPos;
             }
-            chara->fn_80170F20(&pos, 0, gimmick->m78.y + 3.1415927f, 3.0f);
+            float yaw = gimmick->m78.y;
+            chara->fn_80170F20(&pos, 0, 3.1415927f + yaw, 3.0f);
             mBC = 0;
         }
         if (((unsigned int)args->m20 & 8) == 8) {
@@ -6622,7 +6625,6 @@ void GameEventScript::fn_803AB37C(CharaTask* chara) {
     }
 }
 
-// NONMATCHING: 98.3% - the inlined push_back computes the size of the old storage without the (end - begin)
 // inferred: writes the page changes of a log as lines "turn,kind,id,<page change>,<pages>," into m384
 void GameEventScript::PrintLog_unk(atn::SimpleArray<ScriptLog_unk>& log) {
     for (unsigned int i = 0; i < log.size(); i++) {
@@ -6630,6 +6632,7 @@ void GameEventScript::PrintLog_unk(atn::SimpleArray<ScriptLog_unk>& log) {
         if (entry.m10 == entry.m14) {
             continue;
         }
+        char line[256];
         char pages[256];
         if (entry.m10 == -1) {
             sprintf(pages, "START Page%d\0", entry.m14 + 1);
@@ -6638,14 +6641,12 @@ void GameEventScript::PrintLog_unk(atn::SimpleArray<ScriptLog_unk>& log) {
         } else {
             sprintf(pages, "Page%d -> %d", entry.m10 + 1, entry.m14 + 1);
         }
-        char line[256];
         sprintf(line, "%d,%s,%d,\x83y\x81[\x83W\x90\xD8\x82\xE8\x91\xD6\x82\xA6,%s,\0", mB0, lbl_8074EFC8[entry.m04],
                 entry.m08, pages);
         m384.push_back(std::string(line));
     }
 }
 
-// NONMATCHING: 97.2% - the inlined push_back (as PrintLog_unk)
 // inferred: while the log is on (m37C), writes the change of a flag of the field made outside the scripts
 // (scope 0: local "L", 1: global "G") as a line into m384
 void GameEventScript::fn_803AB96C(int scope, unsigned int index, int old, int value) {

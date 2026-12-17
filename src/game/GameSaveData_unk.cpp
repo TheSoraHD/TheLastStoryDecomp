@@ -145,22 +145,25 @@ inline bool& GameEventScript::Done_unk(const int& key) {
     return v->second;
 }
 
-// inferred: next node of the finished events (MSL tree iterator increment; name invented)
-static inline ScriptDoneNode_unk* NextDone_unk(ScriptDoneNode_unk* node) {
-    ScriptDoneNode_unk* next = node->mRight;
-    if (next != 0) {
-        while (next->mLeft != 0) {
-            next = next->mLeft;
-        }
-        node = next;
-    } else {
-        ScriptDoneNode_unk* parent;
-        while (node != (parent = (ScriptDoneNode_unk*)(node->mParent & ~1))->mLeft) {
-            node = parent;
-        }
-        node = parent;
+// inferred: leftmost node of a subtree (MSL tree)
+static inline ScriptDoneNode_unk* MinDone_unk(ScriptDoneNode_unk* node) {
+    while (node->mLeft != 0) {
+        node = node->mLeft;
     }
     return node;
+}
+
+// inferred: next node of the finished events (MSL tree iterator increment; name invented)
+static inline void NextDone_unk(ScriptDoneNode_unk*& node) {
+    if (node->mRight != 0) {
+        node = MinDone_unk(node->mRight);
+        return;
+    }
+    ScriptDoneNode_unk* parent;
+    while (node != (parent = (ScriptDoneNode_unk*)(node->mParent & ~1))->mLeft) {
+        node = parent;
+    }
+    node = parent;
 }
 
 // inferred: entry before `cmd` in the ring of orders of a team, 0 at the end (name invented)
@@ -187,10 +190,24 @@ static inline GameEventScript* ScriptOf_unk(GameScene* scene) {
     return scene->m134;
 }
 
-// NONMATCHING: 98.72% - register allocation (r25-r31: the game task and the loop counters swapped) and the copy
-// of the next node of the finished events; the table and the script through TableOf_unk/ScriptOf_unk
 // inferred: collects the flags, the work values, the map, the open events, the team orders that write values,
 // the chase, the characters of the scene and the draw flags of the map parts
+// inferred: copies the ids of the open events (name invented)
+static inline void SaveDone_unk(GameSaveFlags_unk* save, GameEventScript* script, int& count) {
+    ScriptDoneNode_unk* end = script->mDone.End_unk();
+    ScriptDoneNode_unk* node = script->mDone.mFirst;
+    for (; node != end; NextDone_unk(node)) {
+        if (script->fn_803ACD50(node->mValue.first) == 0) {
+            save->mSpots[count] = node->mValue.first;
+            count++;
+        }
+    }
+}
+
+// inferred: orders of a team (name invented)
+static inline TeamRing_unk<TeamCmd_unk, 32>& RingOf_unk(TeamAIManager* teams, unsigned int i) {
+    return teams->mTeams.mData[i].m10;
+}
 void GameSaveFlags_unk::fn_803B9804() {
     GameTask* field = lbl_8087F430;
     mState = field->m10D0;
@@ -207,12 +224,7 @@ void GameSaveFlags_unk::fn_803B9804() {
     GameScene* scene = TableOf_unk(field);
     GameEventScript* script = ScriptOf_unk(scene);
     int count = 0;
-    for (ScriptDoneNode_unk* node = script->mDone.mFirst; node != script->mDone.End_unk(); node = NextDone_unk(node)) {
-        if (script->fn_803ACD50(node->mValue.first) == 0) {
-            mSpots[count] = node->mValue.first;
-            count++;
-        }
-    }
+    SaveDone_unk(this, script, count);
     mSpotCount = count;
     GameUI* ui = lbl_8087F490;
     if (ui != 0 && ui->m2640 != 0 && ui->m2640->m71 != 0) {
@@ -226,7 +238,7 @@ void GameSaveFlags_unk::fn_803B9804() {
     TeamAIManager* teams = lbl_8087FA00;
     if (teams != 0) {
         for (unsigned int i = 0; i < teams->mTeams.size(); i++) {
-            TeamRing_unk<TeamCmd_unk, 32>& ring = teams->mTeams.mData[i].m10;
+            TeamRing_unk<TeamCmd_unk, 32>& ring = RingOf_unk(teams, i);
             for (TeamCmd_unk* cmd = ring.Last_unk(); cmd != 0; cmd = PrevCmd_unk(ring, cmd)) {
                 if (cmd->m00 == 0x20) {
                     TeamVarOp_unk* op = (TeamVarOp_unk*)&cmd->m04;
@@ -1053,7 +1065,11 @@ void GameSaveSettings_unk::fn_803BD79C() {
 
 GameSaveData_unk::GameSaveData_unk() : m0000(0) {}
 
-// NONMATCHING: 99.9% - mode in r28 instead of r29 (mutsweep, const, unsigned: no change)
+// inferred: game mode kept in the saved work values (name invented)
+static inline int ModeOf_unk(const GameSaveFlags_unk& flags) {
+    return flags.mFlags[0x391];
+}
+
 void GameSaveData_unk::fn_803BDEE4() {
     m0000 = 1;
     if (GameTimer::sInstance) {
@@ -1076,7 +1092,7 @@ void GameSaveData_unk::fn_803BDEE4() {
     mInventory.fn_803BB584();
     mSettings.mMagic = 0xDEADBEEF;
     mSettings.mAlwaysBirdview = 0;
-    int mode = mFlags.mFlags[0x391];
+    int mode = ModeOf_unk(mFlags);
     mSettings.mAlwaysBirdview = lbl_8087F0A8->mPlayer.mAlwaysBirdview != 0;
     mSettings.mControl = SetConfig::sInstance->mControl;
     mSettings.mCamera = SetConfig::sInstance->mCamera;
@@ -1118,17 +1134,21 @@ void GameSaveData_unk::fn_803BE550() {
     this->mChecksum = fn_800DC500(this, (char*)&this->mChecksum - (char*)this);
 }
 
-// NONMATCHING: 92.8% - loop registers (the original keeps the stored zero in a copy of the counter)
+// inferred: restores the members of the party (name invented)
+static inline void RestoreParty_unk(const GameSaveParty_unk& party) {
+    for (unsigned int i = 0; i < 7; i++) {
+        if ((party.mMask & (1 << i)) == (1 << i)) {
+            memcpy(&Inventory::instance_->mPlayers[(int)i], &party.mStatus[i], sizeof(CharaStatusBase));
+            Inventory::instance_->mPlayers[(int)i].mChara = 0;
+            Inventory::instance_->mPlayers[(int)i].mRefs.mSize = 0;
+        }
+    }
+}
+
 void GameSaveData_unk::fn_803BE590() {
     mInventory.fn_803BC2D4();
     if (Inventory::instance_) {
-        for (unsigned int i = 0; i < 7; i++) {
-            if ((mParty.mMask & (1 << i)) == (1 << i)) {
-                memcpy(&Inventory::instance_->mPlayers[i], &mParty.mStatus[i], sizeof(CharaStatusBase));
-                Inventory::instance_->mPlayers[i].mChara = 0;
-                Inventory::instance_->mPlayers[i].mRefs.mSize = 0;
-            }
-        }
+        RestoreParty_unk(mParty);
     }
     mFlags.fn_803B9C98();
     mSettings.fn_803BD79C();

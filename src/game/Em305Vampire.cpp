@@ -394,7 +394,7 @@ inline void Em305Vampire::StartWeaken_unk() {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 0.2f;
-    mMotion.fn_80097C08(0, 0x14D, 0, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x14D, 0.0f, 0, 0, 1, 0.1f);
     lbl_8087F3C0->fn_80239DAC(this, 100, 1);
     lbl_8087F3C0->fn_80239DAC(this, 101, 1);
     vf9C(0);
@@ -415,7 +415,7 @@ inline void Em305Vampire::StartStun_unk() {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 0.0f;
-    mMotion.fn_80097C08(0, 2, 1, 1, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 2, 0.0f, 1, 1, 1, 0.1f);
     fn_80232B7C(this, 100);
     PlayEffect_unk(&m1594, &mMotion);
     BattleTask* mgr = lbl_8087F048;
@@ -480,7 +480,7 @@ inline void Em305Vampire::StartTackle_unk() {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x145, 0, 1, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x145, 0.0f, 0, 1, 1, 0.1f);
 }
 
 inline void Em305Vampire::StartFlee_unk() {
@@ -494,7 +494,7 @@ inline void Em305Vampire::StartFlee_unk() {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x66, 0, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x66, 0.0f, 0, 0, 1, 0.1f);
     vf98();
     if (lbl_8087F610 != 0) {
         lbl_8087F610->fn_804DA48C(5);
@@ -547,7 +547,7 @@ void Em305Vampire::fn_802EA490() {
                 mMotion.m34C = 1;
                 mMotion.mTracks[0].m20 = 1.0f;
                 mMotion.mTracks[0].m0C = 1.0f;
-                mMotion.fn_80097C08(0, 2, 1, 0, 1, 0.0f, 0.1f);
+                mMotion.fn_80097C08(0, 2, 0.0f, 1, 0, 1, 0.1f);
                 m1544 = mPos;
                 m1550 = dest;
                 m155C = door;
@@ -649,7 +649,7 @@ void Em305Vampire::fn_802EAF68() {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x140, 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x140, 0.0f, 1, 0, 1, 0.1f);
             m14F8 = 1;
             m14FC = 0;
             fn_80232B7C(this, 101);
@@ -669,7 +669,7 @@ void Em305Vampire::fn_802EAF68() {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x141, 0, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x141, 0.0f, 0, 0, 1, 0.1f);
             m14F8 = 2;
             m14FC = 0;
             lbl_8087F3C0->fn_80239DAC(this, 101, 1);
@@ -701,7 +701,7 @@ void Em305Vampire::fn_802EB1F4() {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x142, 0, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x142, 0.0f, 0, 0, 1, 0.1f);
         } else {
             atn::Vector3 rot = d.GetNormalize().ToRotation_unk();
             mRot.y += 0.2f * (rot.y - mRot.y);
@@ -815,7 +815,7 @@ void Em305Vampire::fn_802EBBA8() {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x13F, 0, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x13F, 0.0f, 0, 0, 1, 0.1f);
     CharaTask* target = m14F4;
     atn::Vector3 d = target->mPos - mPos;
     m1518 = d;
@@ -841,7 +841,7 @@ void Em305Vampire::fn_802EBF40() {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 0.2f;
-    mMotion.fn_80097C08(0, 0x14D, 0, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x14D, 0.0f, 0, 0, 1, 0.1f);
     lbl_8087F3C0->fn_80239DAC(this, 100, 1);
     lbl_8087F3C0->fn_80239DAC(this, 101, 1);
     vf9C(0);
@@ -866,7 +866,7 @@ void Em305Vampire::fn_802EC160() {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 0.0f;
-    mMotion.fn_80097C08(0, 2, 1, 1, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 2, 0.0f, 1, 1, 1, 0.1f);
     fn_80232B7C(this, 100);
     PlayEffect_unk(&m1594, &mMotion);
     BattleTask* mgr = lbl_8087F048;
@@ -886,7 +886,7 @@ void Em305Vampire::fn_802EC280() {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x2E, 0, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x2E, 0.0f, 0, 0, 1, 0.1f);
     lbl_8087F3C0->fn_80239DAC(this, 100, 1);
     lbl_8087F3C0->fn_80239DAC(this, 101, 1);
     m15A0.fn_800CB5C8(5, 0);

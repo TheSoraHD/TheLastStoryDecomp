@@ -122,7 +122,7 @@ void MotionObject::vf10() {
         MotionEfp_unk* prevEfp = &mEfp[mPrevState];
         MotionColli_unk* prevColli = &mColli[mPrevState];
         if (mHasModel[m54] != 0) {
-            mModels[m54].fn_80097C08(0, play->mMotion, play->mLoop, play->mReverse, 1, play->mBlend, 0.1f);
+            mModels[m54].fn_80097C08(0, play->mMotion, play->mBlend, play->mLoop, play->mReverse, 1, 0.1f);
             mModels[m54].mTracks[0].m08 = play->mFrame;
         } else {
             mB0.fn_803F10AC(0);

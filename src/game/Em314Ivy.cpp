@@ -207,20 +207,13 @@ void Em314Ivy::vf10() {
     UpdateColli_unk(this);
 }
 
-// NONMATCHING: 83.25% - the original loads the point and the arguments before the branch that picks the color
-// (li -0x100 / bne / li -0x5600 just before the call); ~20 variants (ternary, if/else, declaration order,
-// inline helpers, coordinates in locals)
-
 void Em314Ivy::vf14() {
     fn_80149A30();
     if (m15B8 != 0) {
         for (unsigned int i = 0; i < mPoints.mSize; i++) {
             gs::MovePoint* p = mPoints.mData[i];
-            unsigned int color = 0xFFFFFF00;
-            if (i == 0) {
-                color = 0xFFFFAA00;
-            }
-            lbl_8087EEB0->fn_80062C8C(16, color, p->mPos.x, p->mPos.y, p->mPos.z, 0.0f, p->m14, 5.0f);
+            lbl_8087EEB0->fn_80062C8C(16, p->mPos.x, p->mPos.y, p->mPos.z, 0.0f, p->m14, 5.0f,
+                                      i == 0 ? 0xFFFFAA00 : 0xFFFFFF00);
         }
     }
 }
@@ -314,7 +307,7 @@ void Em314Ivy::vf100(int state) {
         break;
     case 9: {
         mFlag30 = 1;
-        mMotion.fn_80097C08(0, m484[0], 1, 0, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, m484[0], 0.0f, 1, 0, 1, 0.1f);
         mMotion.mTracks[0].m08 = mMotion.fn_80097D7C(0) * ((float)(rand() % 1001) / 1000.0f);
         mMotion.fn_80097E80(1);
         break;
@@ -338,7 +331,7 @@ void Em314Ivy::vf100(int state) {
     case 12:
         fn_805A4F1C(0x140, 1, 1, 1.0f, 0.0f);
         if (m14E4 != 0) {
-            m14E4->mMotion.fn_80097C08(0, 0x1D8, 1, 0, 1, 0.0f, 0.1f);
+            m14E4->mMotion.fn_80097C08(0, 0x1D8, 0.0f, 1, 0, 1, 0.1f);
             chr::ControlCaught* control = (chr::ControlCaught*)m14E4->mControl.get();
             if (control != 0 && (m15AC == 0 || m14E4->mType != 0)) {
                 control->m18 = 1;

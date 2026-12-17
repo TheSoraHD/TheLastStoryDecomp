@@ -31,7 +31,7 @@ ControlJumpAt::ControlJumpAt(Chara_unk* chara, const atn::Vector3& start, Chara_
     Motion_unk* motion = &mChara->mMotion;
     motion->m34C = 1;
     motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, 0x146, 0, 0, 1, 1.0f, 0.1f);
+    motion->fn_80097C08(0, 0x146, 1.0f, 0, 0, 1, 0.1f);
     motion->mTracks[0].m0C = 1.0f;
     mChara->mPos = start;
 }
@@ -117,7 +117,7 @@ ControlGrappled::ControlGrappled(Chara_unk* chara, Chara_unk* holder)
     Motion_unk* motion = &mChara->mMotion;
     motion->m34C = 1;
     motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, 0x1DA, 1, 0, 1, 0.0f, 0.1f);
+    motion->fn_80097C08(0, 0x1DA, 0.0f, 1, 0, 1, 0.1f);
     motion->mTracks[0].m0C = 1.0f;
 }
 
@@ -247,7 +247,7 @@ ControlGrappledThrow::ControlGrappledThrow(Chara_unk* chara, Chara_unk* holder)
     Motion_unk* motion = &mChara->mMotion;
     motion->m34C = 1;
     motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, 0x1DB, 0, 0, 1, 0.0f, 0.1f);
+    motion->fn_80097C08(0, 0x1DB, 0.0f, 0, 0, 1, 0.1f);
     motion->mTracks[0].m0C = 1.0f;
 }
 

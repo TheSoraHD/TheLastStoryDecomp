@@ -505,7 +505,7 @@ int AutomaticDoor::vf40(GimmickMsg_unk* msg) {
 void AutomaticDoor::fn_803F6448(int from, int to, int loop, float speed, float frame) {
     DoorParam_unk* param = &mParams[from];
     if (param->mMotions[to] != -1) {
-        mModel.fn_80097C08(0, param->mMotions[to], loop, 0, 1, 0.0f, 0.1f);
+        mModel.fn_80097C08(0, param->mMotions[to], 0.0f, loop, 0, 1, 0.1f);
         mModel.mTracks[0].m08 = frame;
         mModel.mTracks[0].m0C = speed;
         mPlaying = 1;
@@ -517,7 +517,7 @@ void AutomaticDoor::fn_803F6448(int from, int to, int loop, float speed, float f
                 motion = mParams[0].mMotions[1];
             }
             if (motion != -1) {
-                mModel.fn_80097C08(0, motion, 0, 0, 1, 1.0f, 0.1f);
+                mModel.fn_80097C08(0, motion, 1.0f, 0, 0, 1, 0.1f);
                 mModel.mTracks[0].m08 = 0.0f;
                 mModel.mTracks[0].m0C = 0.0f;
                 if (vf38() != 0) {
@@ -534,7 +534,7 @@ void AutomaticDoor::fn_803F6448(int from, int to, int loop, float speed, float f
                 motion = mParams[2].mMotions[1];
             }
             if (motion != -1) {
-                mModel.fn_80097C08(0, motion, 0, 0, 1, 1.0f, 0.1f);
+                mModel.fn_80097C08(0, motion, 1.0f, 0, 0, 1, 0.1f);
                 mModel.mTracks[0].m08 = mModel.fn_80097D7C(0);
                 mModel.mTracks[0].m0C = 1.0f;
                 if (vf38() != 0) {
@@ -548,7 +548,7 @@ void AutomaticDoor::fn_803F6448(int from, int to, int loop, float speed, float f
         case 2: {
             int motion = mParams[0].mMotions[2];
             if (motion != -1) {
-                mModel.fn_80097C08(0, motion, 0, 0, 1, 1.0f, 0.1f);
+                mModel.fn_80097C08(0, motion, 1.0f, 0, 0, 1, 0.1f);
                 mModel.mTracks[0].m08 = mModel.fn_80097D7C(0);
                 mModel.mTracks[0].m0C = 1.0f;
                 if (vf38() != 0) {
@@ -566,7 +566,7 @@ void AutomaticDoor::fn_803F6448(int from, int to, int loop, float speed, float f
             motion = mParams[0].mMotions[2];
         }
         if (motion != -1) {
-            mModel.fn_80097C08(0, motion, 0, 0, 1, 0.0f, 0.1f);
+            mModel.fn_80097C08(0, motion, 0.0f, 0, 0, 1, 0.1f);
             mModel.mTracks[0].m08 = mModel.fn_80097D7C(0);
             mModel.mTracks[0].m0C = -1.0f;
             mPlaying = 1;
@@ -574,7 +574,7 @@ void AutomaticDoor::fn_803F6448(int from, int to, int loop, float speed, float f
     } else if (from == 2 && to == 0) {
         int motion = mParams[0].mMotions[2];
         if (motion != -1) {
-            mModel.fn_80097C08(0, motion, 0, 0, 1, 0.0f, 0.1f);
+            mModel.fn_80097C08(0, motion, 0.0f, 0, 0, 1, 0.1f);
             mModel.mTracks[0].m08 = mModel.fn_80097D7C(0);
             mModel.mTracks[0].m0C = -1.0f;
             mPlaying = 1;

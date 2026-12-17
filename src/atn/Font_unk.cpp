@@ -453,7 +453,7 @@ void Font_unk::fn_8006D7B0(void* view, float x, float y, float size, float heigh
 }
 
 // inferred: width of a wide string
-extern "C" float fn_8006EF48(Font_unk* self, float size, const wchar_t* text, float spacing, int proportional, int font) {
+extern "C" float fn_8006EF48(Font_unk* self, float size, const wchar_t* text, int proportional, int font, float spacing) {
     float w = 0.0f;
     unsigned int len = wcslen(text);
     if (proportional) {

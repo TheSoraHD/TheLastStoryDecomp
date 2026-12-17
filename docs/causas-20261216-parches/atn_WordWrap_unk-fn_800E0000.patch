@@ -1,0 +1,129 @@
+commit 5fb44aeee0445f7c13944cfe48af608ddb7b709d
+Author: Claude <noreply@anthropic.com>
+Date:   Thu Dec 17 02:07:55 2026 +0000
+
+    Match fn_800E0000 (0x800E0000, atn/WordWrap_unk): push_back de vector<wstring>
+
+diff --git a/include/std/vector_string_push_unk.h b/include/std/vector_string_push_unk.h
+index f5de62a..101ee84 100644
+--- a/include/std/vector_string_push_unk.h
++++ b/include/std/vector_string_push_unk.h
+@@ -6,40 +6,19 @@
+ // bytes (memcpy + memset); the destructor of the buffer then finds them empty. Names invented.
+ 
+ #include "std/string.h"
+-#include "std/vector_object_unk.h"
++#include "std/vector_wstring_push_unk.h"
+ 
+ namespace std {
+ 
+-// inferred: moves [first, last) in front of the stored elements. A byte difference, so that (data + size) - data
+-// is not folded (0x80120ADC)
+-template <class T>
+-inline void __vec_push_front_raw_unk(__vec_object_buf_unk<T>& buf, T* first, T* last) {
+-    int n = ((char*)last - (char*)first) / (int)sizeof(T);
+-    buf.mStart -= n;
+-    memcpy(buf.mData + buf.mStart, first, n * sizeof(T));
+-    memset(first, 0, n * sizeof(T));
+-    buf.mSize += n;
+-}
+-
+ template <>
+ inline void __vec_object_unk<string>::__push_front_unk(__vec_object_buf_unk<string>& buf, string* first,
+                                                        string* last) {
+     __vec_push_front_raw_unk(buf, first, last);
+ }
+-template <>
+-inline void __vec_object_unk<basic_string<wchar_t> >::__push_front_unk(
+-    __vec_object_buf_unk<basic_string<wchar_t> >& buf, basic_string<wchar_t>* first, basic_string<wchar_t>* last) {
+-    __vec_push_front_raw_unk(buf, first, last);
+-}
+-
+ template <>
+ inline void vector<string>::__push_unk(size_type, const string& x) {
+     __vec_object_unk<string>::__push_unk(*this, x);
+ }
+-template <>
+-inline void vector<basic_string<wchar_t> >::__push_unk(size_type, const basic_string<wchar_t>& x) {
+-    __vec_object_unk<basic_string<wchar_t> >::__push_unk(*this, x);
+-}
+ 
+ } // namespace std
+ 
+diff --git a/include/std/vector_wstring_push_unk.h b/include/std/vector_wstring_push_unk.h
+new file mode 100644
+index 0000000..d854664
+--- /dev/null
++++ b/include/std/vector_wstring_push_unk.h
+@@ -0,0 +1,37 @@
++#ifndef STD_VECTOR_WSTRING_PUSH_UNK_H
++#define STD_VECTOR_WSTRING_PUSH_UNK_H
++
++// inferred: push_back of std::vector<std::wstring> (weak copy 0x803D73C8; inlined in fn_800E0000), the wide half of
++// std/vector_string_push_unk.h: the units that write their own std::string members cannot see the other half.
++// Names invented.
++
++#include "std/string.h"
++#include "std/vector_object_unk.h"
++
++namespace std {
++
++// inferred: moves [first, last) in front of the stored elements. A byte difference, so that (data + size) - data
++// is not folded (0x80120ADC)
++template <class T>
++inline void __vec_push_front_raw_unk(__vec_object_buf_unk<T>& buf, T* first, T* last) {
++    int n = ((char*)last - (char*)first) / (int)sizeof(T);
++    buf.mStart -= n;
++    memcpy(buf.mData + buf.mStart, first, n * sizeof(T));
++    memset(first, 0, n * sizeof(T));
++    buf.mSize += n;
++}
++
++template <>
++inline void __vec_object_unk<basic_string<wchar_t> >::__push_front_unk(
++    __vec_object_buf_unk<basic_string<wchar_t> >& buf, basic_string<wchar_t>* first, basic_string<wchar_t>* last) {
++    __vec_push_front_raw_unk(buf, first, last);
++}
++
++template <>
++inline void vector<basic_string<wchar_t> >::__push_unk(size_type, const basic_string<wchar_t>& x) {
++    __vec_object_unk<basic_string<wchar_t> >::__push_unk(*this, x);
++}
++
++} // namespace std
++
++#endif
+diff --git a/src/atn/WordWrap_unk.cpp b/src/atn/WordWrap_unk.cpp
+index ec316e7..199482d 100644
+--- a/src/atn/WordWrap_unk.cpp
++++ b/src/atn/WordWrap_unk.cpp
+@@ -12,19 +12,7 @@
+ #include "std/string_members.h"
+ #include "atn/WordWrap_unk.h"
+ 
+-// inferred: the vector moves the strings as raw bytes when it grows (memcpy and memset in fn_800E0000),
+-// as std/vector.h does for pointer elements (and game/MapPartsGimmickLoc for its pairs)
+-template <>
+-inline void std::__vec_split_unk<std::basic_string<wchar_t> >::__push_front_unk(std::basic_string<wchar_t>* first,
+-                                                                              std::basic_string<wchar_t>* last) {
+-    // inferred: a byte difference, as for pointer elements
+-    unsigned int n = ((char*)last - (char*)first) / (int)sizeof(std::basic_string<wchar_t>);
+-    mStart -= n;
+-    memcpy(this->mData + mStart, first, n * sizeof(std::basic_string<wchar_t>));
+-    memset(first, 0, n * sizeof(std::basic_string<wchar_t>));
+-    this->mSize += n;
+-}
+-
++#include "std/vector_wstring_push_unk.h"
+ #include "std/ostream.h"
+ #include "std/sstream.h"
+ #include "std/ios_init.h"
+@@ -253,8 +241,6 @@ std::basic_string<wchar_t> fn_800DFB40(const wchar_t* text, float maxWidth, floa
+ }
+ 
+ // inferred: wraps `text` (fn_800DFB40, breaking at spaces) and splits the result into its lines
+-// NONMATCHING: 99.4% - stack slots of the iterator tag temporaries of the inlined string copies and
+-// registers of the destruction loop
+ void fn_800E0000(std::vector<std::basic_string<wchar_t> >* lines, const wchar_t* text, float maxWidth, float size,
+                  float spacing, int a, int b, MeasureChar_unk measure) {
+     std::basic_string<wchar_t> wrapped = fn_800DFB40(text, maxWidth, size, spacing, a, b, measure, 0);

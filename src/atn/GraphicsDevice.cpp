@@ -288,8 +288,6 @@ inline void SetViewRect_unk(GraphicsDevice_unk* device, int x, int y, int w, int
 
 
 // inferred: video and GX initialization
-// NONMATCHING: 98.73% - float registers of the inlined viewport (f6/f7) and the store of mFifo scheduled
-// before them (the original stores it after the conversions)
 int GraphicsDevice_unk::fn_800713D4(int width, int height) {
     this->mWidth = width;
     this->mHeight = height;
@@ -414,7 +412,6 @@ static inline GXColor ToGXColor_unk(unsigned int argb) {
 }
 
 // inferred: start of a frame: gamma, clear color, full viewport, cache invalidation
-// NONMATCHING: 95.56% - float registers of the viewport and scissor (fn_80075F58 inlined)
 void GraphicsDevice_unk::fn_8007192C() {
     if (lbl_8087D73C != lbl_8087EFA8->m034) {
         lbl_8087D73C = lbl_8087EFA8->m034;
@@ -524,8 +521,6 @@ void GraphicsDevice_unk::fn_80071D80(atn::Texture_unk* texture) {
 }
 
 // inferred: resets the GX state to the defaults of the game
-// NONMATCHING: 99.26% - float registers of the inlined viewports (f6/f7: the int->float constant and mOffset.x;
-// fn_80075DEC on its own matches); the first one loads mWidth before mHeight
 void GraphicsDevice_unk::fn_80071E04() {
     fn_80074EC8(0, 0, 0, 0, 0);
     this->mVtxFormat = 0;
@@ -677,7 +672,6 @@ void GraphicsDevice_unk::fn_80071E04() {
     GXSetZCompLoc(1);
     GXSetDither(0);
     GXSetDstAlpha(0, 0);
-    this->mDirty.mMask = 0xFFF;
     this->mState.mAlphaTest = 0;
     this->mState.mAlphaFunc = 7;
     this->mState.mAlphaRef = 0;
@@ -690,6 +684,7 @@ void GraphicsDevice_unk::fn_80071E04() {
     this->mState.mZFunc = 2;
     this->mState.mZWrite = 1;
     this->mState.mUpdateMask = 3;
+    this->mDirty.mMask = 0xFFF;
     fn_800761A8();
 }
 
@@ -1657,8 +1652,8 @@ void GraphicsDevice_unk::fn_80075F58(int x, int y, int w, int h) {
     this->mViewY = y;
     this->mViewW = w;
     this->mViewH = h;
-    GXSetViewport(this->mOffset.x + x, this->mOffset.y + y, w + this->mOffset.x, h + this->mOffset.y, 0.0f,
-                  1.0f);
+    float ox = this->mOffset.x;
+    GXSetViewport(ox + x, this->mOffset.y + y, w + ox, h + this->mOffset.y, 0.0f, 1.0f);
     GXSetScissor((float)this->mOffset.x + this->mViewX, (float)this->mOffset.y + this->mViewY,
                  this->mViewW + this->mOffset.x, this->mViewH + this->mOffset.y);
 }

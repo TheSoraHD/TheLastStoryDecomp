@@ -1,0 +1,47 @@
+diff --git a/src/game/HColliData_unk.cpp b/src/game/HColliData_unk.cpp
+index 9f7cc4d..c165d61 100644
+--- a/src/game/HColliData_unk.cpp
++++ b/src/game/HColliData_unk.cpp
+@@ -152,6 +152,10 @@ void ColliObjectData_unk::fn_8043F694() {
+     }
+ }
+ 
++inline void SwapF32rx_unk(float& v) {
++    float f = v;
++    *(u32_unk*)&v = (*(u32_unk*)&f << 24) | (*(u32_unk*)&f >> 24) | ((*(u32_unk*)&f >> 8) & 0xFF00) | ((*(u32_unk*)&f << 8) & 0xFF0000);
++}
+ // inferred: float swap through a reference (the load and the stwbrx address are separate inductions)
+ inline void SwapF32r_unk(float& v) {
+     float f = v;
+@@ -191,10 +195,10 @@ __declspec(noinline) void ColliObjectData_unk::fn_8043F908(void* data) { // call
+     SwapU32y_unk(&p->m04);
+     SwapU32y_unk(&p->m08);
+     for (int k = 0; k < 3; k++) {
+-        SwapF32r_unk(p->m10[k]);
+-        SwapF32r_unk(p->m2C[k]);
+-        SwapF32r_unk(p->m50[k]);
+-        SwapF32r_unk(p->m5C[k]);
++        SwapF32rx_unk(p->m10[k]);
++        SwapF32rx_unk(p->m2C[k]);
++        SwapF32rx_unk(p->m50[k]);
++        SwapF32rx_unk(p->m5C[k]);
+     }
+     SwapF32x4_unk(p->m1C);
+ }
+@@ -374,11 +378,11 @@ void ColliTreeData_unk::fn_80440280(void* data, u32_unk count) {
+         SwapU32x_unk(&e->m00);
+         SwapU32x_unk(&e->m04);
+         for (int k = 0; k < 3; k++) {
+-            SwapF32r_unk(e->m08[k]);
+-            SwapF32x_unk(&e->m14[k]);
+-            SwapF32x_unk(&e->m20[k]);
+-            SwapF32x_unk(&e->m2C[k]);
+-            SwapF32x_unk(&e->m38[k]);
++            SwapF32rx_unk(e->m08[k]);
++            SwapF32rx_unk(e->m14[k]);
++            SwapF32rx_unk(e->m20[k]);
++            SwapF32rx_unk(e->m2C[k]);
++            SwapF32rx_unk(e->m38[k]);
+         }
+         SwapF32x_unk(&e->m44);
+         e++;

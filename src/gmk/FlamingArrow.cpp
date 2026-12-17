@@ -235,7 +235,7 @@ void FlamingArrow::vf10() {
             if ((fn_801404F8())->fn_8004ED34(&result, &from, &to, 0x80000004, 0, 0) != 0) {
                 mArrows[i].mPos = result.m04;
                 mArrows[i].mState = 2;
-                mArrows[i].mModel.fn_80097C08(0, 0, 0, 1, 1, 1.0f, 0.1f);
+                mArrows[i].mModel.fn_80097C08(0, 0, 1.0f, 0, 1, 1, 0.1f);
                 mArrows[i].mModel.SetMotionSpeed(0, 1.0f);
                 atn::Vector3 pos(result.m04);
                 atn::Vector3 normal = result.m28.ToRotation_unk();
@@ -256,7 +256,7 @@ void FlamingArrow::vf10() {
                 fn_80276AE4(fn_800F7FA0(), &mEfpHit[kind], 0, &pos, &rot, -1, -1, 1, 1.0f);
                 atn::SoundRef sound = fn_800C344C(sHitSounds[rand() % 3], &mArrows[i].mPos, 0, -1, 1.0f);
                 if (GetSoundMgr_unk() != 0) {
-                    sound.fn_800CB688(0, GetSoundMgr_unk()->fn_80417E88());
+                    sound.fn_800CB688(GetSoundMgr_unk()->fn_80417E88(), 0);
                 }
             } else {
                 mArrows[i].mPos = to;
@@ -335,7 +335,7 @@ void FlamingArrow::vf10() {
     arrow->mState = 1;
     arrow->mPos = mDesc->mPos;
     arrow->mVel = dir * speed;
-    arrow->mModel.fn_80097C08(0, 0, 0, 1, 1, 1.0f, 0.1f);
+    arrow->mModel.fn_80097C08(0, 0, 1.0f, 0, 1, 1, 0.1f);
     arrow->mModel.SetMotionSpeed(0, 0.0f);
     arrow->mModel.fn_80097E80(1);
     atn::Vector3 angle = arrow->mVel.ToRotation_unk();

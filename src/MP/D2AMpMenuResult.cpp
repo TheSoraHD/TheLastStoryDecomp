@@ -118,8 +118,10 @@ void D2AMpMenuResult::fn_804C5E1C() {
     fn_800D246C(0);
 }
 
-// NONMATCHING: 99.71% - text/layout registers swapped in the SetPaneText pairs of states 7, 9 and 10
-// (tried the text as local/argument and the SetText2-5 helper forms)
+// inferred: sets the text of a pane (the layout by reference: it is taken after the text, as in the original)
+static inline void SetText2_unk(atn::D2A_Layout_unk* const& layout, const char* name, const wchar_t* text) {
+    SetPaneText_unk(layout, name, text);
+}
 void D2AMpMenuResult::fn_804C5E9C(int state) {
     if (mE4 != state && state >= 0) {
         lbl_8087F610->fn_804EB870();
@@ -159,7 +161,7 @@ void D2AMpMenuResult::fn_804C5E9C(int state) {
                 Play_unk(m50, 0, 1.0f);
                 fn_804C7D7C();
                 const wchar_t* text = lbl_8087F86C->Get_unk(0x12B);
-                SetPaneText_unk(&mC0->mData.m10, "string0003(1)", text);
+                SetText2_unk(&mC0->mData.m10, "string0003(1)", text);
             } else {
                 Play_unk(m48, 0, 1.0f);
             }
@@ -176,8 +178,7 @@ void D2AMpMenuResult::fn_804C5E9C(int state) {
             fn_804C822C();
             Play_unk(m54, 0, 1.0f);
             Play_unk(mC4, 0, 1.0f);
-            const wchar_t* text = lbl_8087F86C->Get_unk(0x12C);
-            SetTaskText_unk(mC0, "string0003(1)", text);
+            SetText2_unk(&mC0->mData.m10, "string0003(1)", lbl_8087F86C->Get_unk(0x12C));
             if (lbl_8087F610->m2B80.m6AF4 > 0) {
                 fn_800C31F4("SE_UI001_011", 0, -1, 1.0f);
                 lbl_8087F610->fn_804DA3F4();
@@ -194,10 +195,8 @@ void D2AMpMenuResult::fn_804C5E9C(int state) {
             break;
         case 9: {
             Play_unk(m58, 1, 1.0f);
-            const wchar_t* text = lbl_8087F86C->Get_unk(0xFD);
-            SetTaskText_unk(m58, "cmd01", text);
-            text = lbl_8087F86C->Get_unk(0xFD);
-            SetTaskText_unk(m58, "string0003(1)", text);
+            SetText2_unk(&m58->mData.m10, "cmd01", lbl_8087F86C->Get_unk(0xFD));
+            SetText2_unk(&m58->mData.m10, "string0003(1)", lbl_8087F86C->Get_unk(0xFD));
             fn_80117228(10);
             break;
         }
@@ -205,10 +204,8 @@ void D2AMpMenuResult::fn_804C5E9C(int state) {
             Play_unk(m58, 0, 0.0f);
             Play_unk(mC0, 0, 1.0f);
             m58->mFrame = 30.0f;
-            const wchar_t* text = lbl_8087F86C->Get_unk(0xFE);
-            SetTaskText_unk(m58, "cmd01", text);
-            text = lbl_8087F86C->Get_unk(0xFE);
-            SetTaskText_unk(m58, "string0003(1)", text);
+            SetText2_unk(&m58->mData.m10, "cmd01", lbl_8087F86C->Get_unk(0xFE));
+            SetText2_unk(&m58->mData.m10, "string0003(1)", lbl_8087F86C->Get_unk(0xFE));
             fn_80117228(12);
             break;
         }
@@ -270,6 +267,45 @@ void D2AMpMenuResult::fn_804C6888(int) {
 
 // NONMATCHING: 98.26% - loop registers (index/pointer/task) and stack slots of the rect temporaries in
 // states 5-7 (tried the index declared first, a task local, the direct call)
+// inferred: current frame of an anime
+static inline float FrameOf_unk(MpD2A_unk* task) {
+    return task->mFrame;
+}
+// inferred: places the rows of the ranking on the panes of the base
+static inline void PlaceRows_unk(D2AMpMenuResult* menu) {
+        char name[0x40] = {0};
+        MpRect_unk rect;
+        menu->fn_804C7408();
+        for (int i = 0; i < 8; i++) {
+            sprintf(name, "ranking_list%02d", i + 1);
+            rect = GetPaneRect_unk(menu->m50, name);
+            (menu->m80[i])->fn_801F4728("pos0030(1)(1)(1)", &rect);
+        }
+}
+// inferred: places the rows in the team mode
+static inline void PlaceTeamRows_unk(D2AMpMenuResult* menu) {
+    PlaceRows_unk(menu);
+}
+// inferred: places the rows of the rewards
+static inline void PlaceItems_unk(D2AMpMenuResult* menu) {
+        char name[0x40] = {0};
+        MpRect_unk rect;
+        menu->fn_804C7408();
+        for (int i = 0; i < 8; i++) {
+            sprintf(name, "ranking_list%02d", i + 1);
+            rect = GetPaneRect_unk(menu->m54, name);
+            (menu->mA0[i])->fn_801F4728("pos0030(1)(1)(1)", &rect);
+        }
+        rect = GetPaneRect_unk(menu->m54, "item_null");
+        menu->mC4->fn_801F4728("pos0026(1)", &rect);
+}
+// inferred: starts a fade of the menu
+static inline void StartFade_unk(D2AMpMenu::Work_unk& fade, int mode, int time) {
+    fade.m00 = mode;
+    fade.m08 = time;
+    fade.m04 = 0;
+    fade.m0C = 0;
+}
 void D2AMpMenuResult::vf10() {
     if (m19C != 0 && lbl_8087F430 != 0 && lbl_8087F430->m54E4 != 10) {
         CharaTask* chara = lbl_8087F610->fn_804EB870()->mRef.mChara;
@@ -304,38 +340,15 @@ void D2AMpMenuResult::vf10() {
         fn_804C7408();
         break;
     case 5: {
-        char name[0x40] = {0};
-        MpRect_unk rect;
-        fn_804C7408();
-        for (int i = 0; i < 8; i++) {
-            sprintf(name, "ranking_list%02d", i + 1);
-            rect = GetPaneRect_unk(m50, name);
-            (m80[i])->fn_801F4728("pos0030(1)(1)(1)", &rect);
-        }
+        PlaceTeamRows_unk(this);
         break;
     }
     case 6: {
-        char name[0x40] = {0};
-        MpRect_unk rect;
-        fn_804C7408();
-        for (int i = 0; i < 8; i++) {
-            sprintf(name, "ranking_list%02d", i + 1);
-            rect = GetPaneRect_unk(m50, name);
-            (m80[i])->fn_801F4728("pos0030(1)(1)(1)", &rect);
-        }
+        PlaceRows_unk(this);
         break;
     }
     case 7: {
-        char name[0x40] = {0};
-        MpRect_unk rect;
-        fn_804C7408();
-        for (int i = 0; i < 8; i++) {
-            sprintf(name, "ranking_list%02d", i + 1);
-            rect = GetPaneRect_unk(m54, name);
-            (mA0[i])->fn_801F4728("pos0030(1)(1)(1)", &rect);
-        }
-        rect = GetPaneRect_unk(m54, "item_null");
-        mC4->fn_801F4728("pos0026(1)", &rect);
+        PlaceItems_unk(this);
         break;
     }
     case 8:
@@ -344,13 +357,10 @@ void D2AMpMenuResult::vf10() {
         break;
     case 10:
         fn_804C5E9C(11);
-        D2AMpMenu::sInstance->m299C.m00 = 2;
-        D2AMpMenu::sInstance->m299C.m08 = 14;
-        D2AMpMenu::sInstance->m299C.m04 = 0;
-        D2AMpMenu::sInstance->m299C.m0C = 0;
+        StartFade_unk(D2AMpMenu::sInstance->m299C, 2, 14);
         break;
     case 11:
-        if (mC0->mFrame == 0.0f && D2AMpMenu::sInstance->m299C.m04 == D2AMpMenu::sInstance->m299C.m08) {
+        if (FrameOf_unk(mC0) == 0.0f && D2AMpMenu::sInstance->m299C.m04 == D2AMpMenu::sInstance->m299C.m08) {
             fn_804C5E9C(12);
         }
         break;
@@ -413,9 +423,9 @@ void D2AMpMenuResult::vf14() {
         x = 319.0f;
         y = 42.0f;
         size = 24.0f;
-        float w = fn_8006EF48(lbl_8087EEC8, size, text, 0.0f, 1, 5);
+        float w = fn_8006EF48(lbl_8087EEC8, size, text, 1, 5, 0.0f);
         lbl_8087EEB0->fn_80061824(x + 1.0f - 0.5f * w, y, -10.0f, 24.0f, 24.0f, 0.0f, 0.0f, 0.0f, text, 0xFF000000, 1, 5, 0, 0, 0xFF000000);
-        w = fn_8006EF48(lbl_8087EEC8, size, text, 0.0f, 1, 4);
+        w = fn_8006EF48(lbl_8087EEC8, size, text, 1, 4, 0.0f);
         lbl_8087EEB0->fn_80061824(x - 0.5f * w, y, -10.0f, 24.0f, 24.0f, 0.0f, 0.0f, 0.0f, text, 0xFFFFFFFF, 1, 4, 0, 0, 0xFF000000);
         break;
     }

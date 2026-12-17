@@ -25,7 +25,7 @@ ControlGmkCoffinOpening::ControlGmkCoffinOpening(Chara_unk* chara, const atn::Ve
     Motion_unk* motion = &mChara->mMotion;
     motion->m34C = 1;
     motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, 0x231, 0, 0, 1, 0.0f, 0.1f);
+    motion->fn_80097C08(0, 0x231, 0.0f, 0, 0, 1, 0.1f);
     motion->mTracks[0].m0C = 1.0f;
 }
 
@@ -36,7 +36,7 @@ int ControlGmkCoffinOpening::vf0C() {
         if (frame >= motion->fn_80097D7C(0)) {
             motion->m34C = 1;
             motion->mTracks[0].m20 = 1.0f;
-            motion->fn_80097C08(0, 0x232, 1, 0, 1, 0.0f, 0.1f);
+            motion->fn_80097C08(0, 0x232, 0.0f, 1, 0, 1, 0.1f);
             motion->mTracks[0].m0C = 1.0f;
             mState = 1;
         }
@@ -56,9 +56,9 @@ ControlGmkCoffinOpen::ControlGmkCoffinOpen(Chara_unk* chara, const atn::Vector3&
     motion->m34C = 1;
     motion->mTracks[0].m20 = 1.0f;
     if (alt) {
-        motion->fn_80097C08(0, 0x234, 0, 0, 1, 0.0f, 0.1f);
+        motion->fn_80097C08(0, 0x234, 0.0f, 0, 0, 1, 0.1f);
     } else {
-        motion->fn_80097C08(0, 0x233, 0, 0, 1, 0.0f, 0.1f);
+        motion->fn_80097C08(0, 0x233, 0.0f, 0, 0, 1, 0.1f);
     }
     motion->mTracks[0].m0C = 1.0f;
 }
@@ -78,9 +78,9 @@ ControlGmkCoffinGetUp::ControlGmkCoffinGetUp(Chara_unk* chara, const atn::Vector
     motion->m34C = 1;
     motion->mTracks[0].m20 = 1.0f;
     if (mChara->mType == 2) {
-        motion->fn_80097C08(0, 0x230, 0, 0, 1, 1.0f, 0.1f);
+        motion->fn_80097C08(0, 0x230, 1.0f, 0, 0, 1, 0.1f);
     } else {
-        motion->fn_80097C08(0, 0x22F, 0, 0, 1, 1.0f, 0.1f);
+        motion->fn_80097C08(0, 0x22F, 1.0f, 0, 0, 1, 0.1f);
     }
     motion->mTracks[0].m0C = 0.0f;
     mChara->mPos = pos;
@@ -110,7 +110,7 @@ int ControlGmkCoffinGetUp::vf0C() {
             Motion_unk* m = &mChara->mMotion;
             m->m34C = 1;
             m->mTracks[0].m20 = 1.0f;
-            m->fn_80097C08(0, 2, 0, 0, 1, 1.0f, 0.1f);
+            m->fn_80097C08(0, 2, 1.0f, 0, 0, 1, 0.1f);
             m->mTracks[0].m0C = 1.0f;
             atn::Vector3 ofs(-16.0f, 0.0f, -18.0f);
             Mtx mtx;
@@ -137,7 +137,7 @@ ControlGmkTrapBat::ControlGmkTrapBat(Chara_unk* chara, float damage) : ControlBa
     Motion_unk* motion = &mChara->mMotion;
     motion->m34C = 1;
     motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, 0x236, 1, 0, 1, 0.0f, 0.1f);
+    motion->fn_80097C08(0, 0x236, 0.0f, 1, 0, 1, 0.1f);
     motion->mTracks[0].m0C = 1.0f;
 }
 
@@ -184,7 +184,7 @@ ControlGmkBreakArmor::ControlGmkBreakArmor(Chara_unk* chara, GmkTarget_unk* targ
     Motion_unk* motion = &mChara->mMotion;
     motion->m34C = 1;
     motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, 0xB, 0, 0, 1, 0.0f, 0.1f);
+    motion->fn_80097C08(0, 0xB, 0.0f, 0, 0, 1, 0.1f);
     motion->mTracks[0].m0C = 1.0f;
 }
 

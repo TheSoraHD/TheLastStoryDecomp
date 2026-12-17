@@ -7,6 +7,7 @@
 #include "game/GimmickManager.h"
 #include "std/string_members.h"
 #include "std/vector_string.h"
+#include "std/vector_string_push_unk.h"
 #include "game/MapTask.h"
 #include "game/MapPartsGimmickLoc_unk.h"
 #include "game/MapPartsModel.h"
@@ -259,8 +260,6 @@ int MapLift::vf1C() {
     return 0;
 }
 
-// NONMATCHING: 83.37% - register allocation and the inlined std::vector push_back (see
-// include/std/vector.h, whose fast path is known not to match).
 void MapLift::vf20() {
     atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
     csv.fn_8005BCE8(lbl_8087D710);

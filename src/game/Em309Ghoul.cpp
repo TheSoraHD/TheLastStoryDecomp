@@ -243,7 +243,7 @@ inline void Em309Ghoul::StartAttack_unk() {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x147, 0, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x147, 0.0f, 0, 0, 1, 0.1f);
     wchar_t text[256];
     memset(text, 0, sizeof(text));
     fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x143), m60->mName);
@@ -396,7 +396,7 @@ inline void Em309Ghoul::Die_unk(int motion, int flag) {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, motion, 0, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, motion, 0.0f, 0, 0, 1, 0.1f);
     m1684 = flag;
     m1688 = 0.0f;
     lbl_8087F430->fn_80370320(0xD0, 1, 0);
@@ -480,7 +480,7 @@ void Em309Ghoul::vf3C(HitMsg_unk* msg, int) {
         mMotion.m34C = 2;
         mMotion.mTracks[1].m20 = 1.0f;
         mMotion.mTracks[1].m0C = 1.0f;
-        mMotion.fn_80097C08(1, 0x38, 0, 1, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(1, 0x38, 0.0f, 0, 1, 1, 0.1f);
     } else {
         msg->m10 *= 0.0f;
     }
@@ -818,7 +818,7 @@ void Em309Ghoul::fn_80300654() {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x156, 0, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x156, 0.0f, 0, 0, 1, 0.1f);
     wchar_t text[256];
     memset(text, 0, sizeof(text));
     fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x141), m60->mName);
@@ -835,7 +835,7 @@ void Em309Ghoul::fn_8030073C() {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x145, 0, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x145, 0.0f, 0, 0, 1, 0.1f);
     if (m14EC != 0) {
         mRot = (m14EC->mPos - mPos).ToRotationZ_unk();
     }
@@ -851,7 +851,7 @@ void Em309Ghoul::fn_803009F4() {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x143, 0, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x143, 0.0f, 0, 0, 1, 0.1f);
     wchar_t text[256];
     memset(text, 0, sizeof(text));
     fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0x145), m60->mName);
@@ -868,7 +868,7 @@ void Em309Ghoul::fn_80300AD8() {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x14A, 0, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x14A, 0.0f, 0, 0, 1, 0.1f);
     float z = m16BC;
     m15D8.x = 0.0f;
     m15D8.y = 0.0f;
@@ -936,7 +936,7 @@ void Em309Ghoul::fn_80300DF4() {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x14A, 0, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x14A, 0.0f, 0, 0, 1, 0.1f);
     m15D8.x = 0.0f;
     m15D8.y = 0.0f;
     m15D8.z = 0.0f;
@@ -997,7 +997,7 @@ void Em309Ghoul::fn_803010BC() {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x14D, 0, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x14D, 0.0f, 0, 0, 1, 0.1f);
     fn_8017A300(m1670);
     wchar_t text[256];
     memset(text, 0, sizeof(text));
@@ -1020,7 +1020,7 @@ void Em309Ghoul::fn_80301200() {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 2, 1, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 2, 0.0f, 1, 0, 1, 0.1f);
     lbl_8087F430->fn_80370AE4(0xA3, 1);
 }
 
@@ -1224,7 +1224,7 @@ void Em309Ghoul::fn_80301DDC() {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x147, 0, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x147, 0.0f, 0, 0, 1, 0.1f);
             fn_80232B7C(this, 0x12E);
             GhoulEffect2_unk(lbl_8087F3C0, &m1540, &mMotion);
             fn_80232B7C(this, 0x140);
@@ -1240,7 +1240,7 @@ void Em309Ghoul::fn_80301DDC() {
                 mMotion.m34C = 1;
                 mMotion.mTracks[0].m20 = 1.0f;
                 mMotion.mTracks[0].m0C = 1.0f;
-                mMotion.fn_80097C08(0, 0x146, 1, 0, 1, 0.0f, 0.1f);
+                mMotion.fn_80097C08(0, 0x146, 0.0f, 1, 0, 1, 0.1f);
             }
         }
     } else if (m14F0 == 1) {
@@ -1327,7 +1327,7 @@ void Em309Ghoul::fn_803026F0() {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x147, 0, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x147, 0.0f, 0, 0, 1, 0.1f);
         }
         if (mMotion.mTracks[0].m00 == 0x145) {
             float frame = mMotion.mTracks[0].m08;
@@ -1335,7 +1335,7 @@ void Em309Ghoul::fn_803026F0() {
                 mMotion.m34C = 1;
                 mMotion.mTracks[0].m20 = 1.0f;
                 mMotion.mTracks[0].m0C = 1.0f;
-                mMotion.fn_80097C08(0, 0x146, 1, 0, 1, 0.0f, 0.1f);
+                mMotion.fn_80097C08(0, 0x146, 0.0f, 1, 0, 1, 0.1f);
             }
         }
     } else if (m14F0 == 1) {
@@ -1517,7 +1517,7 @@ void Em309Ghoul::fn_80302F94() {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x14B, 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x14B, 0.0f, 1, 0, 1, 0.1f);
             m14F4 = 0;
         }
         float scale = 1.0f;
@@ -1774,7 +1774,7 @@ void Em309Ghoul::fn_803041C8() {
             mMotion.fn_80139F24(1);
             mMotion.fn_8013C554(0, 1.0f);
             mMotion.SetMotionSpeed(0, 1.0f);
-            mMotion.fn_80097C08(0, 0x14B, 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x14B, 0.0f, 1, 0, 1, 0.1f);
             atn::Vector3 r1 = (target - mPos).GetNormalize().ToRotation_unk();
             atn::Vector3 r2 = (m1608 - mPos).GetNormalize().ToRotation_unk();
             m1624 = 2;
@@ -1866,7 +1866,7 @@ void Em309Ghoul::fn_80304718() {
                 mMotion.m34C = 1;
                 mMotion.mTracks[0].m20 = 1.0f;
                 mMotion.mTracks[0].m0C = 1.0f;
-                mMotion.fn_80097C08(0, 0x14E, 1, 0, 1, 0.0f, 0.1f);
+                mMotion.fn_80097C08(0, 0x14E, 0.0f, 1, 0, 1, 0.1f);
                 fn_80232B7C(this, 0x131);
                 GhoulEffect_unk(&m1570, m1614->vf38());
                 return;
@@ -1908,7 +1908,7 @@ void Em309Ghoul::fn_80304718() {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x14A, 0, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x14A, 0.0f, 0, 0, 1, 0.1f);
         }
         mRot.y += 6.2831855f / (1.0f + mMotion.fn_80097D7C(0));
         GameScene* table = lbl_8087F430->m10D8;

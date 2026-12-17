@@ -380,7 +380,7 @@ void PathChara_unk::fn_8043E770() {
         mChara->mMotion.m34C = 1;
         mChara->mMotion.mTracks[0].m20 = 1.0f;
         mChara->mMotion.mTracks[0].m0C = 1.0f;
-        mChara->mMotion.fn_80097C08(0, 0x13F, 1, 0, 1, 0.0f, 0.1f);
+        mChara->mMotion.fn_80097C08(0, 0x13F, 0.0f, 1, 0, 1, 0.1f);
         mState = 1;
     }
 }
@@ -436,7 +436,7 @@ void PathChara_unk::fn_8043EA64(int skip) {
             atn::Model* motion = &mChara->mMotion;
             if (mTimer >= mOwner->mUpperInterval + rand() % 100) {
                 mTimer = 0;
-                motion->fn_80097C08(3, 0xEF + rand() % mOwner->mUpperMotions.size(), 0, 0, 1, 0.0f, 0.1f);
+                motion->fn_80097C08(3, 0xEF + rand() % mOwner->mUpperMotions.size(), 0.0f, 0, 0, 1, 0.1f);
             }
             float frame = motion->mTracks[3].m08;
             if (frame >= motion->fn_80097D7C(3)) {

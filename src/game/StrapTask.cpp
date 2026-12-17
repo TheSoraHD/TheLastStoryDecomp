@@ -117,7 +117,7 @@ namespace atn {
 class Font_unk;
 }
 extern "C" atn::Font_unk* lbl_8087EEC8; // inferred: font
-extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, float f2, int a, int b); // inferred: width
+extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2); // inferred: width
 
 // inferred: draws a texture of texW x texH over the screen (4:3 or 16:9); name invented
 static inline float Ratio_unk(int a, int b) {
@@ -173,7 +173,7 @@ void StrapTask::vf14() {
         std::vector<std::basic_string<wchar_t> > lines;
         fn_800E0000(&lines, TextWord_unk(lbl_8087F1E4, 0x38F), 560.0f, 20.0f, 0.0f, 1, 1, 0);
         for (unsigned int i = 0; i < lines.size(); i++) {
-            float w = fn_8006EF48(lbl_8087EEC8, 20.0f, lines[i].c_str(), 0.0f, 1, 1);
+            float w = fn_8006EF48(lbl_8087EEC8, 20.0f, lines[i].c_str(), 1, 1, 0.0f);
             float x = 0.5f * (640.0f - w);
             float y = 30.0f * i + 50.0f;
             unsigned int color = ((unsigned int)(255.0f * alpha) << 24) | 0xFFFFFF;

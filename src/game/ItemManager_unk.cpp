@@ -715,28 +715,9 @@ static inline bool IsRareHere_unk(int code) {
     return fn_80213B78(code, type, id, sub);
 }
 
-// inferred: keeps only the rare candidates of the place / removes them; names invented
-static inline void KeepRare_unk(ItemCandidates_unk& list) {
-    for (ItemCandidate_unk* p = list.begin(); p != list.end();) {
-        if (!IsRareHere_unk(p->mCode)) {
-            list.erase(p);
-        } else {
-            p++;
-        }
-    }
-}
-static inline void RemoveRare_unk(ItemCandidates_unk& list) {
-    for (ItemCandidate_unk* p = list.begin(); p != list.end();) {
-        if (IsRareHere_unk(p->mCode)) {
-            list.erase(p);
-        } else {
-            p++;
-        }
-    }
-}
-
-// NONMATCHING: 98.5% - the original compares the result of the unused IsRareHere_unk of the count of the
-// kinds (cmpwi without a branch)
+// NONMATCHING: 99.9% - the original compares the result of the unused IsRareHere_unk of the count of the kinds
+// (cmpwi without a branch); closes with `found++` there, a count nobody reads (rule 2: the patch is
+// docs/causas-20261216-parches/game_ItemManager_unk-fn_80445130.patch)
 // inferred: replaces the random codes 0x2711-0x271A by an item drawn from the candidates of fn_80445F44 (the
 // rare ones of the place with the chance mRare); 0 for the code 0x2719 and the unknown ones
 int Inventory::fn_80445130(int* code, int* count, int arg) {
@@ -768,10 +749,22 @@ int Inventory::fn_80445130(int* code, int* count, int arg) {
         }
         if (rare) {
             if (found > 0) {
-                KeepRare_unk(list);
+                for (ItemCandidate_unk* p = list.begin(); p != list.end();) {
+                    if (!IsRareHere_unk(p->mCode)) {
+                        list.erase(p);
+                    } else {
+                        p++;
+                    }
+                }
             }
         } else {
-            RemoveRare_unk(list);
+            for (ItemCandidate_unk* p = list.begin(); p != list.end();) {
+                    if (IsRareHere_unk(p->mCode)) {
+                        list.erase(p);
+                    } else {
+                        p++;
+                    }
+                }
         }
         for (unsigned int i = 0; i < list.size(); i++) {
             total += list.mData[i].mWeight;
@@ -806,10 +799,22 @@ int Inventory::fn_80445130(int* code, int* count, int arg) {
         }
         if (rare) {
             if (found > 0) {
-                KeepRare_unk(list);
+                for (ItemCandidate_unk* p = list.begin(); p != list.end();) {
+                    if (!IsRareHere_unk(p->mCode)) {
+                        list.erase(p);
+                    } else {
+                        p++;
+                    }
+                }
             }
         } else {
-            RemoveRare_unk(list);
+            for (ItemCandidate_unk* p = list.begin(); p != list.end();) {
+                    if (IsRareHere_unk(p->mCode)) {
+                        list.erase(p);
+                    } else {
+                        p++;
+                    }
+                }
         }
         int kinds[10];
         memset(kinds, 0, sizeof(kinds));
@@ -832,8 +837,9 @@ int Inventory::fn_80445130(int* code, int* count, int arg) {
             }
         }
         for (unsigned int i = 0; i < list.size(); i++) {
-            list.mData[i].mWeight = rates[fn_80211480(list.mData[i].mCode)->mBC];
-            total += list.mData[i].mWeight;
+            ItemCandidate_unk& c = list.mData[i];
+            c.mWeight = rates[fn_80211480(c.mCode)->mBC];
+            total += c.mWeight;
         }
         break;
     }
@@ -852,8 +858,8 @@ int Inventory::fn_80445130(int* code, int* count, int arg) {
     if (ret != 0) {
         if (total > 0) {
             int r = rand() % total;
-            ItemCandidate_unk* p = list.mData;
-            for (unsigned int i = 0; i < list.size(); i++, p++) {
+            for (unsigned int i = 0; i < list.size(); i++) {
+                ItemCandidate_unk* p = &list.mData[i];
                 if (r < p->mWeight) {
                     *code = p->mCode;
                     *count = p->mCount;

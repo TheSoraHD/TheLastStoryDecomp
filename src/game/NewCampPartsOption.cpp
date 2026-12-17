@@ -697,7 +697,28 @@ inline int IsLoading_unk(atn::D3Anime* anime) {
     return anime != 0 && anime->mState == 1;
 }
 
-// NONMATCHING: 97.2% - registers (the loading tests are written in the loops, not through IsLoading_unk)
+// inferred: loading test and start of the items of one page; names invented
+static inline int IsLoading_unk(NewCampOptionPage_unk& page) {
+    if (page.mAnime != 0 && page.mAnime->mState == 1) {
+        return 1;
+    }
+    for (int j = 0; j < page.mCount; j++) {
+        if (page.mItems[j].mAnime->mState == 1) {
+            return 1;
+        }
+    }
+    return 0;
+}
+static inline void InitPage_unk(NewCampOptionPage_unk& page, const NewCampOptionDef_unk* defs) {
+    fn_805113E8(page.mAnime, 1, 0, 0.0f, 0.0f);
+    for (int j = 0; j < page.mCount; j++) {
+        NewCampOptionItem_unk* item = &page.mItems[j];
+        fn_805114D4(item->mAnime, 1, 0, 0.0f, 0.0f);
+        if (defs != 0) {
+            item->SetDef_unk(&defs[j]);
+        }
+    }
+}
 void NewCampPartsOption::vf20() {
     if (m96 != 0) {
         int ready = 1;
@@ -708,19 +729,7 @@ void NewCampPartsOption::vf20() {
             }
         }
         for (int i = 0; i < 6; i++) {
-            int loading;
-            if (mPages[i].mAnime != 0 && mPages[i].mAnime->mState == 1) {
-                loading = 1;
-            } else {
-                loading = 0;
-                for (int j = 0; j < mPages[i].mCount; j++) {
-                    if (mPages[i].mItems[j].mAnime->mState == 1) {
-                        loading = 1;
-                        break;
-                    }
-                }
-            }
-            if (loading) {
+            if (IsLoading_unk(mPages[i])) {
                 ready = 0;
             }
         }
@@ -757,16 +766,7 @@ void NewCampPartsOption::vf20() {
                 fn_805113E8(m50[i].mAnime, 1, 0, 0.0f, 0.0f);
             }
             for (int i = 0; i < 6; i++) {
-                const NewCampOptionDef_unk* defs = sPages[i];
-                fn_805113E8(mPages[i].mAnime, 1, 0, 0.0f, 0.0f);
-                const NewCampOptionDef_unk* def = defs;
-                for (int j = 0; j < mPages[i].mCount; j++, def++) {
-                    NewCampOptionItem_unk* item = &mPages[i].mItems[j];
-                    fn_805114D4(item->mAnime, 1, 0, 0.0f, 0.0f);
-                    if (defs != 0) {
-                        item->SetDef_unk(def);
-                    }
-                }
+                InitPage_unk(mPages[i], sPages[i]);
             }
             fn_805113E8(m138, 1, 1, 0.0f, 1.0f);
             for (int i = 0; i < 2; i++) {

@@ -81,6 +81,15 @@ static inline float MaxScale_unk(const atn::Matrix3x4& mtx) {
 
 static const double sAngle_unk = 0.7853981852531433; // inferred: 45 degrees (float precision)
 
+// inferred: exact equality of two vectors (name invented)
+inline bool IsSame_unk(const atn::Vector3& a, const atn::Vector3& b) {
+    return a.x == b.x && a.y == b.y && a.z == b.z;
+}
+
+// inferred: difference and distance of two points (names invented)
+static inline atn::Vector3 Sub_unk(atn::Vector3 a, const atn::Vector3& b) { return a - b; }
+static inline float Dist_unk(const atn::Vector3& a, const atn::Vector3& b) { return (a - b).Length_unk(); }
+
 namespace gmk {
 
 Chicken_unk::Chicken_unk()
@@ -90,24 +99,38 @@ Chicken_unk::Chicken_unk()
 
 Chicken_unk::~Chicken_unk() {}
 
+// inferred: not inline in the original (always inlined, and the linker drops the copy): its 6.0f is in the
+// pool before the constants of the functions below
+Chicken_unk* ChickenManager::FindNear_unk(const atn::Vector3& at) {
+    atn::Vector3 pos = at;
+    for (int i = 0; i < mCount; i++) {
+        atn::Vector3 t = mChickens[i].mPos;
+        mTmp = t;
+        if (!IsSame_unk(pos, mTmp) && (mTmp - pos).Length_unk() < 6.0f) {
+            return &mChickens[i];
+        }
+    }
+    return 0;
+}
+
 void Chicken_unk::fn_8040B668() {
     switch (mState) {
     case 1:
         fn_8040BE88();
         break;
     case 2:
-        mModel.fn_80097C08(0, 0, 1, 0, 1, 0.0f, 0.1f);
+        mModel.fn_80097C08(0, 0, 0.0f, 1, 0, 1, 0.1f);
         mModel.mTracks[0].m0C = 1.2f;
         m42C = 0;
         fn_8040C058();
         break;
     case 3:
-        mModel.fn_80097C08(0, 0, 1, 0, 1, 0.0f, 0.1f);
+        mModel.fn_80097C08(0, 0, 0.0f, 1, 0, 1, 0.1f);
         mModel.mTracks[0].m0C = 3.0f;
         fn_8040C058();
         break;
     case 4:
-        mModel.fn_80097C08(0, 2, 1, 0, 1, 0.0f, 0.1f);
+        mModel.fn_80097C08(0, 2, 0.0f, 1, 0, 1, 0.1f);
         mModel.mTracks[0].m0C = 1.0f;
         fn_8040C610();
         break;
@@ -156,7 +179,7 @@ void Chicken_unk::fn_8040BC38() {
     mModel.mTracks[0].m20 = 1.0f;
     mModel.mTracks[0].m0C = 1.0f;
     mModel.mTracks[0].m08 = 0.0f;
-    mModel.fn_80097C08(0, 2, 1, 0, 1, 0.0f, 0.1f);
+    mModel.fn_80097C08(0, 2, 0.0f, 1, 0, 1, 0.1f);
     mModel.mFlags = (mModel.mFlags | 0x100) & ~8;
     m414 = 0.0f;
     m41C = rand() % 60 + 30;
@@ -171,7 +194,7 @@ void Chicken_unk::fn_8040BC38() {
 
 void Chicken_unk::fn_8040BE88() {
     if (m430 == 0) {
-        mModel.fn_80097C08(0, 1, 1, 0, 1, 0.0f, 0.1f);
+        mModel.fn_80097C08(0, 1, 0.0f, 1, 0, 1, 0.1f);
         mModel.mTracks[0].m0C = 0.6f;
         m430 = 1;
     }
@@ -199,13 +222,12 @@ void Chicken_unk::fn_8040BE88() {
     m41C--;
 }
 
-// NONMATCHING: 97.3% - same body as gmk::Pigeon_unk::fn_804052EC (stack slots).
 void Chicken_unk::fn_8040C058() {
     atn::Vector3 next = mPos;
     next.x = m3EC.x * m414 + next.x;
     next.z = m3EC.z * m414 + next.z;
     m3F8 = mPos;
-    if ((next - mCenter).Length_unk() > mRadius) {
+    if (Dist_unk(next, mCenter) > mRadius) {
         if (m420 == 1) {
             float d = 0.017453292f * (-1.0f * (float)(rand() % 5));
             m3E0.y = m3E0.y + d;
@@ -218,16 +240,13 @@ void Chicken_unk::fn_8040C058() {
     } else {
         mPos = next;
     }
-    atn::Vector3 pos = mPos;
-    Chicken_unk* other = mOwner->FindNear_unk(pos);
+    Chicken_unk* other = mOwner->FindNear_unk(mPos);
     if (other != 0) {
-        atn::Vector3 op = other->mPos;
-        atn::Vector3 d;
-        d = op - mPos;
-        d.y = 0.0f;
-        atn::Vector3 n = d;
+        atn::Vector3 n;
+        n = Sub_unk(other->mPos, mPos);
+        n.y = 0.0f;
         PSVECNormalize(&n, &n);
-        float dot = m3EC.x * d.x + m3EC.z * d.z;
+        float dot = m3EC.x * n.x + m3EC.z * n.z;
         if (dot > (float)cos(sAngle_unk)) {
             if (m420 == 1) {
                 float d = 0.017453292f * (-1.0f * (float)(rand() % 5));
@@ -263,13 +282,12 @@ void Chicken_unk::fn_8040C058() {
     m41C--;
 }
 
-// NONMATCHING: 97.7% - stack slots of the temporaries (as gmk::Pigeon_unk::fn_804052EC).
 void Chicken_unk::fn_8040C610() {
     atn::Vector3 next = mPos;
     next.x = m3EC.x * m414 + next.x;
     next.z = m3EC.z * m414 + next.z;
     m3F8 = mPos;
-    if ((next - mCenter).Length_unk() > mRadius) {
+    if (Dist_unk(next, mCenter) > mRadius) {
         if (m420 == 1) {
             float d = 0.017453292f * (-1.0f * (float)(rand() % 5));
             m3E0.y = m3E0.y + d;
@@ -282,16 +300,13 @@ void Chicken_unk::fn_8040C610() {
     } else {
         mPos = next;
     }
-    atn::Vector3 pos = mPos;
-    Chicken_unk* other = mOwner->FindNear_unk(pos);
+    Chicken_unk* other = mOwner->FindNear_unk(mPos);
     if (other != 0) {
-        atn::Vector3 op = other->mPos;
-        atn::Vector3 d;
-        d = op - mPos;
-        d.y = 0.0f;
-        atn::Vector3 n = d;
+        atn::Vector3 n;
+        n = Sub_unk(other->mPos, mPos);
+        n.y = 0.0f;
         PSVECNormalize(&n, &n);
-        float dot = m3EC.x * d.x + m3EC.z * d.z;
+        float dot = m3EC.x * n.x + m3EC.z * n.z;
         if (dot > (float)cos(sAngle_unk)) {
             if (m420 == 1) {
                 float d = 0.017453292f * (-1.0f * (float)(rand() % 5));
@@ -305,7 +320,8 @@ void Chicken_unk::fn_8040C610() {
     }
     CharaTask* player = (CharaTask*)lbl_8087F8A0->mHead;
     fn_8040CD2C(player);
-    atn::Vector3 dp(player->mPos.x - mPos.x, 0.0f, player->mPos.z - mPos.z);
+    atn::Vector3 dp = player->mPos - mPos;
+    dp.y = 0.0f;
     PSVECNormalize(&dp, &dp);
     float dot2 = m3EC.x * dp.x + m3EC.z * dp.z;
     if (dot2 > (float)cos(sAngle_unk)) {
@@ -416,22 +432,28 @@ ChickenManager::ChickenManager(atn::Task* parent, GimmickDesc_unk* desc)
 
 ChickenManager::~ChickenManager() {}
 
-Chicken_unk* ChickenManager::FindNear_unk(const atn::Vector3& pos) {
-    for (int i = 0; i < mCount; i++) {
-        atn::Vector3 t;
-        t = mTmp = mChickens[i].mPos;
-        bool same = false;
-        if (pos.x == mTmp.x && pos.y == mTmp.y && pos.z == mTmp.z) {
-            same = true;
-        }
-        if (!same && (mTmp - pos).Length_unk() < 6.0f) {
-            return &mChickens[i];
-        }
-    }
-    return 0;
+inline void Chicken_unk::SetArea_unk(atn::Vector3 center, float radius) {
+    mCenter = center;
+    mRadius = radius;
 }
 
-// NONMATCHING: 96.15% - as gmk::PigeonManager::vf0C (FindNear_unk temporaries).
+// inferred: true once the model is loaded and the chicken has found a free place (name invented)
+bool Chicken_unk::IsReady_unk() {
+    if (mReady == 0) {
+        if (mModel.fn_8008B140() == 0) {
+            fn_8040BC38();
+            if (mOwner->FindNear_unk(mPos) != 0 && mTries > 0) {
+                mTries--;
+                return false;
+            }
+            mReady = 1;
+            return true;
+        }
+        return false;
+    }
+    return true;
+}
+
 int ChickenManager::vf0C() {
     if (fn_803EC91C() == 0) {
         if (!mLoaded) {
@@ -441,36 +463,14 @@ int ChickenManager::vf0C() {
                 for (int j = 0; j < 3; j++) {
                     (&mChickens[i].mModel)->fn_80097A88(mMotionId[j], mMotionName[j]);
                 }
-                atn::Vector3 center = mCenter;
-                Chicken_unk* c = &mChickens[i];
-                c->mCenter = center;
-                c->mRadius = mRadius;
+                mChickens[i].SetArea_unk(mCenter, mRadius);
             }
             mLoaded = true;
         }
         if (mLoaded) {
             int done = 1;
             for (int i = 0; i < mCount; i++) {
-                Chicken_unk* p = &mChickens[i];
-                int ready;
-                if (p->mReady == 0) {
-                    if (p->mModel.fn_8008B140() == 0) {
-                        p->fn_8040BC38();
-                        atn::Vector3 pos = p->mPos;
-                        if (p->mOwner->FindNear_unk(pos) != 0 && p->mTries > 0) {
-                            p->mTries--;
-                            ready = 0;
-                        } else {
-                            p->mReady = 1;
-                            ready = 1;
-                        }
-                    } else {
-                        ready = 0;
-                    }
-                } else {
-                    ready = 1;
-                }
-                if (!ready) {
+                if (!mChickens[i].IsReady_unk()) {
                     done = 0;
                 }
             }

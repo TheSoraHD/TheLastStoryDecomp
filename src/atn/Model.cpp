@@ -356,9 +356,26 @@ inline void BindTextures_unk(ModelBase* self) {
     }
 }
 
+// inferred: some texture of the materials is still loading (name invented)
+inline int TexLoading_unk(ModelBase* m) {
+    int loading = 0;
+    for (unsigned int i = 0; i < m->m104.mMaterials.size(); i++) {
+        for (int j = 0; j < m->m104.mMaterials.mData[i]->m4A; j++) {
+            Texture_unk* tex = m->m104.mMaterials.mData[i]->m0C[j].mTexture;
+            if (tex != 0 && ((atn::Texture*)tex)->fn_800D59B8()) {
+                loading = 1;
+            }
+        }
+    }
+    return loading;
+}
+// inferred: fn_80081BD0 of every material (name invented)
+inline void InitMats_unk(ModelBase* m) {
+    for (unsigned int i = 0; i < m->m104.mMaterials.size(); i++) {
+        m->m104.mMaterials.mData[i]->fn_80081BD0();
+    }
+}
 // inferred: load state machine (m20C_31_24); returns nonzero while the model is still loading
-// NONMATCHING: 99.4% - loop registers (counter/offset swapped, as in fn_8008AA90) and the "" of the pool at 0xA;
-// the stack is the one of the original with BindTextures_unk
 int ModelBase::fn_8008B140() {
     switch (m20C_31_24) {
     case 1:
@@ -372,9 +389,11 @@ int ModelBase::fn_8008B140() {
             break;
         }
     case 5: {
-        int busy = 0;
-        for (int i = 1; i < m20C_23_16; i++) {
-            if (mLods[i].mHandle.fn_80473F50()) {
+        int i;
+        int busy;
+        ModelLod_unk* lod;
+        for (lod = &mLods[1], busy = 0, i = 1; i < m20C_23_16; lod++, i++) {
+            if (lod->mHandle.fn_80473F50()) {
                 busy = 1;
             }
         }
@@ -423,7 +442,7 @@ int ModelBase::fn_8008B140() {
         if (m1E4.mSize != 0) {
             int busy = 0;
             for (unsigned int i = 0; i < m1E4.mSize; i++) {
-                ITextureCompositor* tex = m1E4.mData[i]->m10;
+                ITextureCompositor* tex = m1E4[i]->m10;
                 if (tex != 0 && tex->vf0C()) {
                     busy = 1;
                 }
@@ -432,7 +451,7 @@ int ModelBase::fn_8008B140() {
                 return 1;
             }
             for (unsigned int i = 0; i < m1E4.mSize; i++) {
-                ITextureCompositor* tex = m1E4.mData[i]->m10;
+                ITextureCompositor* tex = m1E4[i]->m10;
                 if (tex != 0) {
                     if (tex->m08 == 0) {
                         tex->vf14();
@@ -441,9 +460,9 @@ int ModelBase::fn_8008B140() {
                     if (!tex->vf10()) {
                         return 1;
                     }
-                    if (m1E4.mData[i]->m10 != 0) {
-                        delete m1E4.mData[i]->m10;
-                        m1E4.mData[i]->m10 = 0;
+                    if (m1E4[i]->m10 != 0) {
+                        delete m1E4[i]->m10;
+                        m1E4[i]->m10 = 0;
                     }
                 }
             }
@@ -453,7 +472,7 @@ int ModelBase::fn_8008B140() {
         if (m1E4.mSize != 0) {
             int ready = 1;
             for (unsigned int i = 0; i < m1E4.mSize; i++) {
-                ITextureCompositor* tex = m1E4.mData[i]->m10;
+                ITextureCompositor* tex = m1E4[i]->m10;
                 if (tex != 0 && !tex->vf10()) {
                     ready = 0;
                 }
@@ -462,10 +481,10 @@ int ModelBase::fn_8008B140() {
                 return 1;
             }
             for (unsigned int i = 0; i < m1E4.mSize; i++) {
-                if (m1E4.mData[i]->m10 != 0) {
-                    delete m1E4.mData[i]->m10;
+                if (m1E4[i]->m10 != 0) {
+                    delete m1E4[i]->m10;
                 }
-                m1E4.mData[i]->m10 = 0;
+                m1E4[i]->m10 = 0;
             }
         }
         m20C_31_24 = 7;
@@ -480,21 +499,11 @@ int ModelBase::fn_8008B140() {
         }
         m20C_31_24 = 4;
     case 4: {
-        int loading = 0;
-        for (unsigned int i = 0; i < m104.mMaterials.size(); i++) {
-            for (int j = 0; j < m104.mMaterials.mData[i]->m4A; j++) {
-                Texture_unk* tex = m104.mMaterials.mData[i]->m0C[j].mTexture;
-                if (tex != 0 && ((atn::Texture*)tex)->fn_800D59B8()) {
-                    loading = 1;
-                }
-            }
-        }
+        int loading = TexLoading_unk(this);
         if (loading) {
             return 1;
         }
-        for (unsigned int i = 0; i < m104.mMaterials.size(); i++) {
-            m104.mMaterials.mData[i]->fn_80081BD0();
-        }
+        InitMats_unk(this);
         if (mFlag2_unk) {
             mFlag2_unk = 0;
             m20C_31_24 = 8;
@@ -1545,7 +1554,7 @@ void ModelBase::fn_80091C10(const ModelBase* src, const int* map, int reset) {
                 mMtx.mNodes.mData[joint->m18].SetIdentity();
             }
         } else {
-            const Matrix3x4* s = (index < 0) ? 0 : &src->mMtx.mNodes.mData[index];
+            const Matrix3x4* s = (index < 0) ? 0 : &src->mMtx.mNodes[index];
             mMtx.mNodes.mData[joint->m18] = *s;
         }
     }
@@ -2155,17 +2164,17 @@ void Model::fn_80094420(const SimpleVector<NodeEdit_unk>& edits) {
     }
 }
 
-// NONMATCHING: 97.7% - registers of the search and of the index fix-up loop
+// NONMATCHING: 99.7% - r3/r4 of the end of the inlined EraseEdit_unk
 void Model::fn_80094778(const char* name) {
     int index = FindEdit_unk(mD8, fn_800DC6B4(name));
     if (index >= 0) {
         EraseEdit_unk(mD8, &mD8.mData[index]);
         for (int i = 0; i < ((Res_unk*)mLods[0].m08)->m44; i++) {
-            short v = mE4.mData[i];
+            short v = mE4[i];
             if (index == v) {
-                mE4.mData[i] = -1;
+                mE4[i] = -1;
             } else if (v > index) {
-                mE4.mData[i] = v - 1;
+                mE4[i] = v - 1;
             }
         }
     }
@@ -2278,12 +2287,11 @@ void Model::fn_80094F14(float u, float v) {
 
 // inferred: bounding sphere in world space: the center of the box through the world matrix, or the
 // matrix of the node mB0 (the middle of the nodes mB0 and mB4 if both are set)
-// NONMATCHING: 99.5% - r3/r7 swapped between the node array and the address of the scaled matrix
 Model::Sphere_unk Model::fn_80094F98() {
     Matrix3x4 mtx = mMtx;
     if (mB0 >= 0) {
         if (mB4 >= 0) {
-            mtx = MtxScale_unk(MtxAdd_unk(mMtx.mNodes.mData[mB0], mMtx.mNodes.mData[mB4]), 0.5f);
+            mtx = MtxScale_unk(MtxAdd_unk(mMtx.mNodes[mB0], mMtx.mNodes[mB4]), 0.5f);
         } else {
             mtx = mMtx.mNodes.mData[mB0];
         }
@@ -2515,8 +2523,13 @@ void Model::fn_80097750(atn::Vector3& dir, float a, float b, int c) {
     m3BC = c;
 }
 
+// inferred: motion command of every motion slot (name invented)
+inline void InitCmds_unk(Model* model) {
+    for (unsigned int i = 0; i < model->m224.size(); i++) {
+        model->m354.mData[i].fn_800A0A68(model, &model->m224.mData[i].mMotion);
+    }
+}
 // inferred: rebuilds the per-node arrays from the loaded data and the motion commands of the slots
-// NONMATCHING: 99.2% - loop counter allocated after the two offsets (r28 instead of r30)
 void Model::vf24() {
     Res_unk* res = (Res_unk*)mLods[0].m08;
     if (res == 0) {
@@ -2528,9 +2541,7 @@ void Model::vf24() {
     }
     if ((mFlags & 1) != 1) {
         m354.Resize_unk(m224.mSize, 6);
-        for (unsigned int i = 0; i < m224.size(); i++) {
-            m354.mData[i].fn_800A0A68(this, &m224.mData[i].mMotion);
-        }
+        InitCmds_unk(this);
     }
 }
 
@@ -2574,7 +2585,7 @@ int Model::vf20() {
     return busy;
 }
 
-void Model::fn_80097C08(int track, int motion, int loop, int force, int arg5, float blend, float speed) {
+void Model::fn_80097C08(int track, int motion, float blend, int loop, int force, int arg5, float speed) {
     if (force != 0 || motion != mTracks[track].m00) {
         Track_unk& t = mTracks[track];
         t.m24 = t.m04;
@@ -3295,25 +3306,28 @@ extern "C" void fn_8009A2C0(atn::Matrix3x4** out, const atn::Matrix3x4* mats, co
 }
 
 extern "C" void fn_8009A490(Mtx* out, const Mtx* a, const Mtx* b, int n, const Mtx root) {
+    const Mtx* pa = a;
+    const Mtx* pb = b;
     while (n != 0) {
-        PSMTXConcat(*b, *a, *out);
+        PSMTXConcat(*pb, *pa, *out);
         PSMTXConcat(root, *out, *out);
         out++;
         n--;
-        a++;
-        b++;
+        pa++;
+        pb++;
     }
 }
 
 // inferred: out[i] = root * mats[index[i]] * a[i]
-// NONMATCHING: 97.5% - register allocation of the pointers
 extern "C" void fn_8009A504(Mtx* out, const Mtx* a, const Mtx* mats, const int* index, int n, const Mtx root) {
+    const int* p = index;
+    const Mtx* pa = a;
     while (n != 0) {
-        PSMTXConcat(mats[*index], *a, *out);
+        PSMTXConcat(mats[*p], *pa, *out);
         PSMTXConcat(root, *out, *out);
         out++;
-        a++;
-        index++;
+        pa++;
+        p++;
         n--;
     }
 }

@@ -35,7 +35,7 @@ namespace atn {
 class Font_unk;
 }
 extern "C" atn::Font_unk* lbl_8087EEC8; // inferred: font
-extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, float f2, int a, int b); // inferred: width
+extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2); // inferred: width
 
 // inferred: event flags of the field
 extern "C" GameTask* lbl_8087F430;
@@ -58,6 +58,13 @@ inline void SetLayoutValueAt_unk(atn::D2A_Layout_unk* layout, const char* name, 
 }
 static inline void SetLayoutText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
     layout->fn_801FEE08(fn_800DC6B4(name), text);
+}
+// inferred: layout of a task through two accessors (the layout is allocated after the text); names invented
+static inline atn::D2A_Layout_unk* LayoutOf1_unk(atn::D2A_Data* data) {
+    return &data->m10;
+}
+static inline atn::D2A_Layout_unk* LayoutOf_unk(atn::D2A_Task* task) {
+    return LayoutOf1_unk(&task->mData);
 }
 inline bool IsEnd_unk(atn::D2A_Task* task) {
     float last = task->mData.mEndFrame;
@@ -170,7 +177,23 @@ void LibraryTask::vf10() {
     }
 }
 
-// NONMATCHING: 99.51% - the layout temporary of the inline and the flash counter swap registers
+// inferred: flash of the two arrows of the book; name invented
+static inline void SetFlashes_unk(atn::D2A_Task*& left, atn::D2A_Task*& right, int l, int r) {
+        if (l > 7) {
+            SetLayoutValue_unk(LayoutOf_unk(left), "flash", (10 - l) / 3.0f);
+        } else if (l < 3) {
+            SetLayoutValue_unk(LayoutOf_unk(left), "flash", l / 3.0f);
+        } else {
+            SetLayoutValue_unk(LayoutOf_unk(left), "flash", 1.0f);
+        }
+        if (r > 7) {
+            SetLayoutValue_unk(LayoutOf_unk(right), "flash", (10 - r) / 3.0f);
+        } else if (r < 3) {
+            SetLayoutValue_unk(LayoutOf_unk(right), "flash", r / 3.0f);
+        } else {
+            SetLayoutValue_unk(LayoutOf_unk(right), "flash", 1.0f);
+        }
+}
 void LibraryTask::vf14() {
     m50->mFlags |= 4;
     m54->mFlags |= 4;
@@ -181,25 +204,10 @@ void LibraryTask::vf14() {
     m84->mSpeed = -2.0f;
     m88->mSpeed = -2.0f;
     if (mBook != 0) {
-        int l = mBook->mFlashL;
-        int r = mBook->mFlashR;
-        if (l > 7) {
-            SetLayoutValue_unk(&m84->mData.m10, "flash", (10 - l) / 3.0f);
-        } else if (l < 3) {
-            SetLayoutValue_unk(&m84->mData.m10, "flash", l / 3.0f);
-        } else {
-            SetLayoutValue_unk(&m84->mData.m10, "flash", 1.0f);
-        }
-        if (r > 7) {
-            SetLayoutValue_unk(&m88->mData.m10, "flash", (10 - r) / 3.0f);
-        } else if (r < 3) {
-            SetLayoutValue_unk(&m88->mData.m10, "flash", r / 3.0f);
-        } else {
-            SetLayoutValue_unk(&m88->mData.m10, "flash", 1.0f);
-        }
+        SetFlashes_unk(m84, m88, mBook->mFlashL, mBook->mFlashR);
     } else {
-        SetLayoutValue_unk(&m84->mData.m10, "flash", 0.0f);
-        SetLayoutValue_unk(&m88->mData.m10, "flash", 0.0f);
+        SetLayoutValue_unk(LayoutOf_unk(m84), "flash", 0.0f);
+        SetLayoutValue_unk(LayoutOf_unk(m88), "flash", 0.0f);
     }
     switch (mState) {
     case 2:
@@ -524,14 +532,16 @@ void BookTask::fn_8046ACDC() {
     }
 }
 
-// NONMATCHING: 98.89% - registers of the layout/text temporaries of the inlines swapped, 20.0f
-// loaded first, stack slots of the iterator tags
+// inferred: line of text of one page; name invented
+static inline std::basic_string<wchar_t>& Line_unk(std::basic_string<wchar_t>* lines, int side) {
+    return lines[side];
+}
 void BookTask::fn_8046AE7C() {
     m50->mFlags &= ~4;
-    float width = fn_8006EF48(lbl_8087EEC8, 20.0f, mTitle.c_str(), 0.0f, 1, 1);
-    SetLayoutValue_unk(&m50->mData.m10, "strLength", width);
-    SetLayoutValue_unk(&m50->mData.m10, "fade", mFade);
-    SetLayoutText_unk(&m50->mData.m10, "bookName", mTitle.c_str());
+    float width = fn_8006EF48(lbl_8087EEC8, 20.0f, mTitle.c_str(), 1, 1, 0.0f);
+    SetLayoutValue_unk(LayoutOf_unk(m50), "strLength", width);
+    SetLayoutValue_unk(LayoutOf_unk(m50), "fade", mFade);
+    SetLayoutText_unk(LayoutOf_unk(m50), "bookName", mTitle.c_str());
     m50->SetNumber_unk("page", mPage + 1, 0);
     m50->SetNumber_unk("pageSdw", mPage + 1, 0);
     m50->SetNumber_unk("pageMax", mPages.mSize, 0);
@@ -541,9 +551,9 @@ void BookTask::fn_8046AE7C() {
     left = GetPanePos_unk(m50, "page_l");
     right = GetPanePos_unk(m50, "page_r");
     for (int i = 0; i < 3; i++) {
-        SetLayoutValue_unk(&m54[i]->mData.m10, "fade", mTextFade);
+        SetLayoutValue_unk(LayoutOf_unk(m54[i]), "fade", mTextFade);
         (m54[i])->fn_801F4728("basePos", &left);
-        SetLayoutValue_unk(&m60[i]->mData.m10, "fade", mTextFade);
+        SetLayoutValue_unk(LayoutOf_unk(m60[i]), "fade", mTextFade);
         (m60[i])->fn_801F4728("basePos", &right);
     }
     LibraryPage_unk* page = &mPages[mPage];
@@ -558,27 +568,27 @@ void BookTask::fn_8046AE7C() {
     while (side < 2) {
         unsigned int end = text.find(L'\n', pos);
         if (end != std::basic_string<wchar_t>::npos) {
-            lines[side] += std::basic_string<wchar_t>(text, pos, end + 1 - pos);
+            Line_unk(lines, side) += std::basic_string<wchar_t>(text, pos, end + 1 - pos);
             pos = end + 1;
             if (++count >= lbl_8087E03C) {
                 count = 0;
                 side++;
             }
         } else {
-            lines[side] += std::basic_string<wchar_t>(text, pos);
+            Line_unk(lines, side) += std::basic_string<wchar_t>(text, pos);
             break;
         }
     }
     if (page->mLeft != 2) {
-        SetLayoutText_unk(&m54[0]->mData.m10, "text", lines[0].c_str());
-        SetLayoutText_unk(&m54[1]->mData.m10, "text", lines[0].c_str());
-        SetLayoutText_unk(&m60[0]->mData.m10, "text", lines[1].c_str());
-        SetLayoutText_unk(&m60[1]->mData.m10, "text", lines[1].c_str());
+        SetLayoutText_unk(LayoutOf_unk(m54[0]), "text", lines[0].c_str());
+        SetLayoutText_unk(LayoutOf_unk(m54[1]), "text", lines[0].c_str());
+        SetLayoutText_unk(LayoutOf_unk(m60[0]), "text", lines[1].c_str());
+        SetLayoutText_unk(LayoutOf_unk(m60[1]), "text", lines[1].c_str());
     } else {
-        SetLayoutText_unk(&m54[0]->mData.m10, "text", lines[0].c_str());
-        SetLayoutText_unk(&m54[1]->mData.m10, "text", lines[0].c_str());
-        SetLayoutText_unk(&m60[0]->mData.m10, "text", lines[0].c_str());
-        SetLayoutText_unk(&m60[1]->mData.m10, "text", lines[0].c_str());
+        SetLayoutText_unk(LayoutOf_unk(m54[0]), "text", lines[0].c_str());
+        SetLayoutText_unk(LayoutOf_unk(m54[1]), "text", lines[0].c_str());
+        SetLayoutText_unk(LayoutOf_unk(m60[0]), "text", lines[0].c_str());
+        SetLayoutText_unk(LayoutOf_unk(m60[1]), "text", lines[0].c_str());
     }
     SetLayoutValueAt_unk(&m54[0]->mData.m10, "textPos", 2, lbl_8087E030);
     SetLayoutValueAt_unk(&m54[0]->mData.m10, "textPos", 3, lbl_8087E034);

@@ -15,6 +15,21 @@
 #include "math/Vec.h"
 #include "std/string_members.h"
 #include "atn/DrawHelper.h"
+#include "std/vector_object_unk.h"
+
+namespace std {
+
+// inferred: push_back of elements with a destructor (std/vector_object_unk.h)
+template <>
+inline void vector<BigMulueCapsule_unk>::__push_unk(size_type, const BigMulueCapsule_unk& x) {
+    __vec_object_unk<BigMulueCapsule_unk>::__push_unk(*this, x);
+}
+template <>
+inline void vector<BigMulueSphere_unk>::__push_unk(size_type, const BigMulueSphere_unk& x) {
+    __vec_object_unk<BigMulueSphere_unk>::__push_unk(*this, x);
+}
+
+} // namespace std
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" int strcmp(const char* a, const char* b);
@@ -571,7 +586,7 @@ void Em204BigMulue::vf100(int state) {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x2E, 0, 1, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x2E, 0.0f, 0, 1, 1, 0.1f);
         break;
     }
     m14DC = 0;
@@ -1142,7 +1157,7 @@ void Em204BigMulue::fn_802B1744(int motion, int loop, float speed, float blend) 
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = speed;
-    mMotion.fn_80097C08(0, motion, loop, 0, 1, 0.0f, blend);
+    mMotion.fn_80097C08(0, motion, 0.0f, loop, 0, 1, blend);
 }
 
 

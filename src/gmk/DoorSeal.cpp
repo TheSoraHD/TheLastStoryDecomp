@@ -139,7 +139,7 @@ int DoorSeal::vf40(GimmickMsg_unk* msg) {
     m54 = msg->mType;
     switch (m54) {
     case 1: {
-        mAfter.fn_80097C08(0, 0, 0, 1, 1, 1.0f, 0.1f);
+        mAfter.fn_80097C08(0, 0, 1.0f, 0, 1, 1, 0.1f);
         fn_803ED0D4(&mBefore, 1);
         fn_803ED0D4(&mAfter, 1);
         mColli.mFlags |= 1;
@@ -163,13 +163,13 @@ int DoorSeal::vf40(GimmickMsg_unk* msg) {
     }
     case 2:
     case 3:
-        mAfter.fn_80097C08(0, 0, 0, 1, 1, 1.0f, 0.1f);
+        mAfter.fn_80097C08(0, 0, 1.0f, 0, 1, 1, 0.1f);
         mAfter.mTracks[0].m0C = 1.0f;
         mColli.mFlags |= 1;
         lbl_8087F3C0->fn_80239DAC(this, 0, 1);
         break;
     case 4:
-        mAfter.fn_80097C08(0, 0, 0, 1, 1, 1.0f, 0.1f);
+        mAfter.fn_80097C08(0, 0, 1.0f, 0, 1, 1, 0.1f);
         mAfter.mTracks[0].m08 = mAfter.fn_80097D7C(0);
         mColli.mFlags &= ~1;
         lbl_8087F3C0->fn_80239DAC(this, 0, 1);
@@ -181,7 +181,7 @@ int DoorSeal::vf40(GimmickMsg_unk* msg) {
         }
         break;
     case 5:
-        mAfter.fn_80097C08(0, 0, 0, 1, 1, 1.0f, 0.1f);
+        mAfter.fn_80097C08(0, 0, 1.0f, 0, 1, 1, 0.1f);
         mAfter.mTracks[0].m08 = mAfter.fn_80097D7C(0);
         mAfter.mTracks[0].m0C = -1.0f;
         mColli.mFlags |= 1;

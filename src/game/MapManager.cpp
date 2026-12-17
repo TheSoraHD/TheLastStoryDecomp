@@ -229,7 +229,7 @@ MapArea* MapManager::FindArea(atn::Sphere sphere) {
 }
 
 // inferred: color 2 of the material of the model hit by a sphere
-MapColor_unk MapManager::fn_80491D50(const atn::Sphere sphere) {
+MapColor_unk MapManager::fn_80491D50(const atn::Sphere& sphere) {
     MapArea* model = FindArea(sphere);
     if (model != 0 && model->mEffConfig != 0) {
         return *(const MapColor_unk*)model->mEffConfig->fn_80043014(2, 0);
@@ -238,7 +238,7 @@ MapColor_unk MapManager::fn_80491D50(const atn::Sphere sphere) {
 }
 
 // inferred: color 3 of the material of the model hit by a sphere
-MapColor_unk MapManager::fn_80491DF8(const atn::Sphere sphere) {
+MapColor_unk MapManager::fn_80491DF8(const atn::Sphere& sphere) {
     MapArea* model = FindArea(sphere);
     if (model != 0 && model->mEffConfig != 0) {
         return *(const MapColor_unk*)model->mEffConfig->fn_80043014(3, 0);

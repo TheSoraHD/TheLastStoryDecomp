@@ -10,7 +10,7 @@ ControlDraggingStart::ControlDraggingStart(Chara_unk* chara, int target) : Contr
     Motion_unk* motion = &mChara->mMotion;
     motion->m34C = 1;
     motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, 0x218, 0, 0, 1, 0.0f, 0.1f);
+    motion->fn_80097C08(0, 0x218, 0.0f, 0, 0, 1, 0.1f);
     motion->mTracks[0].m0C = 1.0f;
     mChara->fn_801446F0();
     mChara->mF54 = target;
@@ -27,7 +27,7 @@ ControlDraggedStart::ControlDraggedStart(Chara_unk* chara, int target) : Control
     Motion_unk* motion = &mChara->mMotion;
     motion->m34C = 1;
     motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, 0x21A, 0, 0, 1, 0.0f, 0.1f);
+    motion->fn_80097C08(0, 0x21A, 0.0f, 0, 0, 1, 0.1f);
     motion->mTracks[0].m0C = 1.0f;
     mChara->fn_801446F0();
     mChara->mF50 = target;

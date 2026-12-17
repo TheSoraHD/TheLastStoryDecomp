@@ -161,7 +161,7 @@ inline void Em206CocoonMp::PlayMotion_unk(int motion, int loop, float speed) {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = speed;
-    mMotion.fn_80097C08(0, motion, loop, 0, 1, 0.0f, 0.025f);
+    mMotion.fn_80097C08(0, motion, 0.0f, loop, 0, 1, 0.025f);
 }
 
 // inferred: death (state 2)
@@ -296,7 +296,7 @@ void Em206CocoonMp::vf40(HitMsg_unk* msg) {
         SetState_unk(15);
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.fn_80097C08(0, 0x16A, 0, 0, 1, 0.0f, 0.025f);
+        mMotion.fn_80097C08(0, 0x16A, 0.0f, 0, 0, 1, 0.025f);
         mMotion.mTracks[0].m0C = 0.1f;
         NotifyIce_unk();
     }
@@ -333,7 +333,7 @@ void Em206CocoonMp::vf100(int state) {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x33, 0, 1, 1, 1.0f, 0.025f);
+        mMotion.fn_80097C08(0, 0x33, 1.0f, 0, 1, 1, 0.025f);
         break;
     case 7:
         SetState_unk(7);
@@ -341,7 +341,7 @@ void Em206CocoonMp::vf100(int state) {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x33, 0, 1, 1, 0.0f, 0.025f);
+        mMotion.fn_80097C08(0, 0x33, 0.0f, 0, 1, 1, 0.025f);
         break;
     case 8: {
         atn::Vector3 dir = d;
@@ -350,7 +350,7 @@ void Em206CocoonMp::vf100(int state) {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x156, 0, 1, 1, 0.0f, 0.025f);
+        mMotion.fn_80097C08(0, 0x156, 0.0f, 0, 1, 1, 0.025f);
         m152C = dir;
         break;
     }
@@ -361,7 +361,7 @@ void Em206CocoonMp::vf100(int state) {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x14D, 0, 1, 1, 0.0f, 0.025f);
+        mMotion.fn_80097C08(0, 0x14D, 0.0f, 0, 1, 1, 0.025f);
         m152C = dir;
         break;
     }
@@ -371,14 +371,14 @@ void Em206CocoonMp::vf100(int state) {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x13F, 0, 1, 1, 0.0f, 0.025f);
+        mMotion.fn_80097C08(0, 0x13F, 0.0f, 0, 1, 1, 0.025f);
         break;
     case 11:
         SetState_unk(11);
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x145, 0, 0, 1, 0.0f, 0.025f);
+        mMotion.fn_80097C08(0, 0x145, 0.0f, 0, 0, 1, 0.025f);
         break;
     case 2:
         Die_unk();
@@ -745,7 +745,7 @@ inline void Em206CocoonMp::StartAttack_unk(int state, int motion, atn::Vector3 d
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, motion, 0, 1, 1, 0.0f, 0.025f);
+    mMotion.fn_80097C08(0, motion, 0.0f, 0, 1, 1, 0.025f);
     m152C = dir;
     m1528++;
 }
@@ -781,7 +781,7 @@ void Em206CocoonMp::fn_802BD480() {
                     lbl_8087F610->fn_804DA48C(5);
                 }
                 if (GameBgm::sInstance != 0) {
-                    GameBgm::sInstance->fn_8037D4C0(0x8B8, 15, 1, 0, 1.0f);
+                    GameBgm::sInstance->fn_8037D4C0(0x8B8, 1.0f, 15, 1, 0);
                 }
                 return;
             }
@@ -792,7 +792,7 @@ void Em206CocoonMp::fn_802BD480() {
             m14F4 = 0;
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.fn_80097C08(0, 0x165, 0, 0, 1, 0.0f, 0.025f);
+            mMotion.fn_80097C08(0, 0x165, 0.0f, 0, 0, 1, 0.025f);
             mMotion.mTracks[0].m0C = -2.0f;
             mMotion.mTracks[0].m08 = mMotion.fn_80097D7C(0);
             if (lbl_8087F610 != 0) {
@@ -806,7 +806,7 @@ void Em206CocoonMp::fn_802BD480() {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x13F, 0, 1, 1, 0.0f, 0.025f);
+            mMotion.fn_80097C08(0, 0x13F, 0.0f, 0, 1, 1, 0.025f);
             m1528 = 0;
             return;
         }
@@ -1066,7 +1066,7 @@ inline void Em206CocoonMp::StartRoll_unk() {
     m1504 = 0;
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.fn_80097C08(0, 0x167, 1, 0, 1, 0.0f, 0.025f);
+    mMotion.fn_80097C08(0, 0x167, 0.0f, 1, 0, 1, 0.025f);
     mMotion.mTracks[0].m0C = 1.8f;
     CharaTask* t = mC58.mC4;
     m14F8 = t->mPos - mPos;
@@ -1089,7 +1089,7 @@ void Em206CocoonMp::fn_802BEAEC() {
             StartRoll_unk();
         }
     } else if (mMotion.mTracks[0].m08 <= 2.0f) {
-        mMotion.fn_80097C08(0, 0x169, 0, 0, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x169, 0.0f, 0, 0, 1, 0.1f);
         mMotion.mTracks[0].m0C = 1.0f;
     }
 }
@@ -1174,7 +1174,7 @@ void Em206CocoonMp::fn_802BEE44() {
             m1504 = 0;
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.fn_80097C08(0, 0x166, 1, 0, 1, 0.0f, 0.025f);
+            mMotion.fn_80097C08(0, 0x166, 0.0f, 1, 0, 1, 0.025f);
             mMotion.mTracks[0].m0C = 1.0f;
         }
     }
@@ -1266,7 +1266,7 @@ void Em206CocoonMp::fn_802BF5C0() {
                 SetState_unk(16);
                 mMotion.m34C = 1;
                 mMotion.mTracks[0].m20 = 1.0f;
-                mMotion.fn_80097C08(0, 0x168, 0, 0, 1, 0.0f, 0.025f);
+                mMotion.fn_80097C08(0, 0x168, 0.0f, 0, 0, 1, 0.025f);
                 mMotion.mTracks[0].m0C = 1.0f;
                 m1508 = mPos;
                 m1514 = lbl_8087F430->m10D8->FindPlace_unk(500)->mPos;
@@ -1289,7 +1289,7 @@ void Em206CocoonMp::fn_802C0058() {
             SetState_unk(16);
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.fn_80097C08(0, 0x168, 0, 0, 1, 0.0f, 0.025f);
+            mMotion.fn_80097C08(0, 0x168, 0.0f, 0, 0, 1, 0.025f);
             mMotion.mTracks[0].m0C = 1.0f;
             m1508 = mPos;
             m1514 = lbl_8087F430->m10D8->FindPlace_unk(500)->mPos;
@@ -1308,7 +1308,7 @@ void Em206CocoonMp::fn_802C0458() {
         mPos.y += -160.0f * ((t - 0.5f) * (t - 0.5f)) + 40.0f;
         float frame = mMotion.mTracks[0].m08;
         if (frame >= mMotion.fn_80097D7C(0)) {
-            mMotion.fn_80097C08(0, 0x169, 0, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x169, 0.0f, 0, 0, 1, 0.1f);
         }
         if (m14DC == 0 && mMotion.mTracks[0].m08 >= 21.0f) {
             BattleTask* mgr = lbl_8087F048;
@@ -1323,7 +1323,7 @@ void Em206CocoonMp::fn_802C0458() {
             m14F4 = 0;
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.fn_80097C08(0, 0x165, 0, 0, 1, 0.0f, 0.025f);
+            mMotion.fn_80097C08(0, 0x165, 0.0f, 0, 0, 1, 0.025f);
             mMotion.mTracks[0].m0C = 1.0f;
             if (lbl_8087F610 != 0) {
                 lbl_8087F610->fn_804DA48C(2);
@@ -1359,7 +1359,11 @@ void Em206CocoonMp::vf110(SpecialState_unk* state) {
     s->m0E = m1520;
 }
 
-// NONMATCHING: 99.93% - registers of the inlined death (Die_unk) and of the ice notice
+// inferred: battle of the game (name invented)
+static inline BattleTask* Battle_unk() {
+    return lbl_8087F048;
+}
+
 void Em206CocoonMp::vf114(const SpecialState_unk* state) {
     const CocoonState_unk* s = (const CocoonState_unk*)state;
     int next = s->m00;
@@ -1377,11 +1381,13 @@ void Em206CocoonMp::vf114(const SpecialState_unk* state) {
             CocoonDamage_unk damage;
             fn_8003EA3C(&damage, fn_80219E6C(0x5C2), this, this, 0, &lbl_807C6B90, 0, 0);
             if (GameBgm::sInstance != 0) {
-                GameBgm::sInstance->fn_8037D4C0(0x8B8, 15, 1, 0, 1.0f);
+                GameBgm::sInstance->fn_8037D4C0(0x8B8, 1.0f, 15, 1, 0);
             }
         }
         if (s->m00 == 15 && m58C != 15) {
-            NotifyIce_unk();
+            BattleTask* mgr = Battle_unk();
+            atn::Vector3 pos = vfAC();
+            mgr->fn_80108F38(&pos, 0x4000);
         }
     }
     m58C = s->m00;

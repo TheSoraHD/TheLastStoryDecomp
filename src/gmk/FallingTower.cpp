@@ -213,7 +213,7 @@ int FallingTower::vf40(GimmickMsg_unk* msg) {
         mBlendStart = 0.0f;
         mCur = mWaves[0];
         mNext = mWaves[0];
-        mModel.fn_80097C08(0, 0, 0, 1, 1, 1.0f, 0.1f);
+        mModel.fn_80097C08(0, 0, 1.0f, 0, 1, 1, 0.1f);
         if (vf38() != 0) {
             fn_803ED0D4(vf38(), 1);
         }
@@ -224,7 +224,7 @@ int FallingTower::vf40(GimmickMsg_unk* msg) {
         mColli.mFlags &= ~1;
         break;
     case 3: {
-        mModel.fn_80097C08(0, 0, 0, 1, 1, 0.0f, 0.1f);
+        mModel.fn_80097C08(0, 0, 0.0f, 0, 1, 1, 0.1f);
         Color4f_unk color;
         atn::Vector3 rot;
         atn::Vector3 pos;

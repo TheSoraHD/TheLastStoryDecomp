@@ -40,7 +40,7 @@ ControlAttractHateCharge::ControlAttractHateCharge(Chara_unk* chara) : ControlBa
     motion->m34C = 1;
     motion->mTracks[0].m20 = 1.0f;
     motion->mTracks[0].m0C = 1.0f;
-    motion->fn_80097C08(0, 0x173, 0, 0, 1, 0.0f, 0.1f);
+    motion->fn_80097C08(0, 0x173, 0.0f, 0, 0, 1, 0.1f);
     mTime = motion->fn_80097D7C(0);
     fn_800C344C(sSe[0], &mChara->mPos, 0, -1, 1.0f);
     mChara->fn_801446F0();
@@ -106,7 +106,7 @@ ControlOverdrive::ControlOverdrive(Chara_unk* chara, int skill)
     motion->m34C = 1;
     motion->mTracks[0].m20 = 1.0f;
     motion->mTracks[0].m0C = 1.0f;
-    motion->fn_80097C08(0, 0x17C, 0, 0, 1, 0.0f, 0.1f);
+    motion->fn_80097C08(0, 0x17C, 0.0f, 0, 0, 1, 0.1f);
     mChara->fn_801446F0();
     mChara->fn_8015495C(0, 1, 1, 1);
     mChara->mFlag5 = 0;

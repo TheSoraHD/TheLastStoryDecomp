@@ -179,21 +179,18 @@ void SongManager::vf10() {
 
 void SongManager::vf14() {}
 
-// NONMATCHING: 97.88% - the original loads the 1.0f volume of fn_8037D4C0 before the inlined
-// GetFade_unk branches. Tried 1.0 as a double literal and an inline request helper; the form of
-// fn_805A32C8 (bgm and volume locals) gives 99.89% with mF4 read through r31 instead of r3.
 void SongManager::fn_805A2FD4(int state) {
     int old = m48;
     m48 = state;
     if (old == 0 && state == 1) {
-        GameBgm::sInstance->fn_8037D4C0(-100, GetFade_unk(), 0, 0, 1.0f);
+        GameBgm::sInstance->fn_8037D4C0(-100, 1.0f, GetFade_unk(), 0, 0);
         mBgm = GameBgm::sInstance->mPrev;
         lbl_8087EFE8->m34D0 = 1;
         mBgm->fn_8004AFAC(sSongs[m4C].mName, (int)&mPos.mCur, 0);
         lbl_8087EFE8->m34D0 = 0;
         mFC = 1;
     } else if (old == 1 && m48 == 0 && mBgm != 0) {
-        GameBgm::sInstance->fn_8037D4C0(-200, GetFade_unk() > 0 ? GetFade_unk() : 90, 0, 0, 1.0f);
+        GameBgm::sInstance->fn_8037D4C0(-200, 1.0f, GetFade_unk() > 0 ? GetFade_unk() : 90, 0, 0);
         mBgm->fn_8004B1EC(GetFade_unk());
         mBgm = 0;
         if (mF0 != 0) {
@@ -212,9 +209,7 @@ void SongManager::fn_805A32C8(int song) {
             pos = ((atn::SoundCore*)mBgm->mSound.mPtr)->fn_800CAA88() + 0x85;
             mBgm->fn_8004B1EC(GetFade_unk());
         }
-        GameBgm* bgm = GameBgm::sInstance;
-        float volume = 1.0f;
-        bgm->fn_8037D4C0(m4C * -100 - 1000, GetFade_unk(), 1, 0, volume);
+        GameBgm::sInstance->fn_8037D4C0(m4C * -100 - 1000, 1.0f, GetFade_unk(), 1, 0);
         mBgm = GameBgm::sInstance->mPrev;
         lbl_8087EFE8->m34D0 = 1;
         mBgm->fn_8004AFAC(sSongs[m4C].mName, (int)&mPos.mCur, pos);

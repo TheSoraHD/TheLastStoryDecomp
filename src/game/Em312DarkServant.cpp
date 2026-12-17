@@ -28,8 +28,8 @@ extern "C" float fn_80011220(float x); // inferred: fabs (weak copy of another h
 // inferred: effect manager methods (as in game/CharaTask.cpp)
 class BattleTask;
 BattleTask* fn_8013A194();
-extern "C" void fn_802F0964(BattleTask* mgr, CharaTask* owner, HitInfo_unk* bullet, int id, int arg7, int arg8,
-                            float arg9); // inferred: fires a bullet (weak copy, game/Em306GurgBeast.cpp)
+extern "C" void fn_802F0964(BattleTask* mgr, CharaTask* owner, HitInfo_unk* bullet, int id, float f, int time,
+                            int c); // inferred: fires a bullet (weak copy, game/Em306GurgBeast.cpp)
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 
@@ -611,7 +611,7 @@ void Em312DarkServant::vf108() {
                     if (frame >= range->m04) {
                         int id = range->m08 >= 0 ? range->m08 : fn_8013A194()->fn_800F8548();
                         HitInfo_unk* bullet = fn_80219E6C(atk->mSkillId);
-                        fn_802F0964(fn_8013A194(), this, bullet, id, 30, -1, 0.0f);
+                        fn_802F0964(fn_8013A194(), this, bullet, id, 0.0f, 30, -1);
                         m14BC++;
                     }
                 } else {
@@ -648,7 +648,7 @@ void Em312DarkServant::vf108() {
                 }
                 if (frame >= mMotion.fn_80097D7C(0)) {
                     m14BC++;
-                    mMotion.fn_80097C08(0, 0x146, 1, 0, 1, 0.0f, 0.1f);
+                    mMotion.fn_80097C08(0, 0x146, 0.0f, 1, 0, 1, 0.1f);
                     fn_8030FFF0();
                 }
             } else if (m14BC == 1) {
@@ -657,7 +657,7 @@ void Em312DarkServant::vf108() {
                 }
                 if (++m14D0 >= 60) {
                     m14BC++;
-                    mMotion.fn_80097C08(0, 0x147, 0, 0, 1, 0.0f, 0.1f);
+                    mMotion.fn_80097C08(0, 0x147, 0.0f, 0, 0, 1, 0.1f);
                     fn_80310084();
                 }
             } else if (m14BC == 2) {
@@ -667,7 +667,7 @@ void Em312DarkServant::vf108() {
                 if (frame >= range->m04) {
                     int id = range->m08 >= 0 ? range->m08 : fn_8013A194()->fn_800F8548();
                     HitInfo_unk* bullet = fn_80219E6C(atk->mSkillId);
-                    fn_802F0964(fn_8013A194(), this, bullet, id, 30, -1, 0.0f);
+                    fn_802F0964(fn_8013A194(), this, bullet, id, 0.0f, 30, -1);
                     m14BC++;
                 }
             } else {
@@ -683,12 +683,12 @@ void Em312DarkServant::vf108() {
             if (m14BC == 0) {
                 if (frame >= mMotion.fn_80097D7C(0)) {
                     m14BC++;
-                    mMotion.fn_80097C08(0, 0x1E2, 1, 0, 1, 0.0f, 0.1f);
+                    mMotion.fn_80097C08(0, 0x1E2, 0.0f, 1, 0, 1, 0.1f);
                 }
             } else if (m14BC == 1) {
                 if (!fn_8030E490()) {
                     m14BC++;
-                    mMotion.fn_80097C08(0, 0x1E3, 0, 1, 1, 0.0f, 0.1f);
+                    mMotion.fn_80097C08(0, 0x1E3, 0.0f, 0, 1, 1, 0.1f);
                 }
             } else if (frame >= mMotion.fn_80097D7C(0)) {
                 m14BC++;

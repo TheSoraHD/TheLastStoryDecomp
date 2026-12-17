@@ -330,6 +330,14 @@ void CosEditProtector::fn_801D5F04() {
     }
 }
 
+// inferred: face (member id) and character of the selected member (as game/CosEditItemList_unk.cpp); names invented
+static inline int SelectedFace_unk(CosEditBase* menu) {
+    return menu->fn_801CF334()->mFace;
+}
+static inline CharaTask* SelectedChara_unk(CosEditBase* menu) {
+    return menu->fn_801CF334()->mChara;
+}
+
 // NONMATCHING: 99.5% - register coloring (pad, palette id and loop index)
 void CosEditProtector::fn_801D6188() {
     void* pad = lbl_8087EF70;
@@ -358,14 +366,13 @@ void CosEditProtector::fn_801D6188() {
     }
 }
 
-// NONMATCHING: 99.9% - the pad gets r30 (shared with the cell) instead of r29
 void CosEditProtector::fn_801D6390() {
     void* pad = lbl_8087EF70;
     if (fn_800A555C(pad, 0, 4)) {
         CosEditCell_unk* cell = GetCell_unk();
         if (cell) {
             if (cell->mEnabled) {
-                int member = fn_801CF334()->mFace;
+                int member = SelectedFace_unk(this);
                 CharaTask* chara = fn_801CF334()->mChara;
                 if (cell->mId == 0x1F) {
                     if (chara) {
@@ -442,13 +449,11 @@ void CosEditProtector::fn_801D6560() {
     }
 }
 
-// NONMATCHING: 99.3% - register coloring (pad, member and the inventory of GetDyeCount_unk)
 void CosEditProtector::fn_801D6754() {
     void* pad = lbl_8087EF70;
     if (fn_800A555C(pad, 0, 4)) {
-        CharaTask* chara;
-        int member = fn_801CF334()->mFace;
-        chara = fn_801CF334()->mChara;
+        int member = SelectedFace_unk(this);
+        CharaTask* chara = SelectedChara_unk(this);
         int ok = 0;
         switch (m1BC0) {
         case 0:

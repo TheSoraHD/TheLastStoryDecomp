@@ -1,0 +1,96 @@
+diff --git a/src/atn/PacketPack.cpp b/src/atn/PacketPack.cpp
+index c194060..1517f58 100644
+--- a/src/atn/PacketPack.cpp
++++ b/src/atn/PacketPack.cpp
+@@ -178,6 +178,9 @@ extern "C" BattleTask* lbl_8087F048; // inferred: battle manager (as game/Battle
+ static inline BattleTask* fn_8013A194() {
+     return lbl_8087F048;
+ }
++static inline float PPToFloat_unk(unsigned short value) {
++    return value;
++}
+ // inferred: the targets of the slot and of the list entry of `chara` (defined after MP::Manager2, inlined)
+ static inline void PPSetTargets_unk(CharaTask* chara, const PackedChara_unk* in);
+ // NONMATCHING: 98.41% - scheduling of the two float values, a branch of the flags and reloads of lbl_8087F610 in
+@@ -196,9 +199,9 @@ extern "C" void fn_804CF640(const PackedChara_unk* in, CharaTask* chara) {
+         }
+     }
+     chara->fn_8016E970((unsigned short)in->m04);
+-    chara->mFB8 = in->m08;
+-    chara->mFBC = in->m0A;
+     chara->m560 = (unsigned short)in->m06;
++    chara->mFB8 = PPToFloat_unk(in->m08);
++    chara->mFBC = PPToFloat_unk(in->m0A);
+     chara->SetHit_unk(in->m0C > 0 ? fn_80219E6C(in->m0C) : 0);
+     if (!chara->mStatus.IsState_unk(0x20)) {
+         chara->mFlag5 = in->m12_7 == 1;
+@@ -7552,14 +7555,16 @@ extern "C" void fn_804EED7C() {
+ // inferred: character of the player of network id `aid` (slots in use only)
+ static inline CharaTask* PPCharaOfAid_unk(PPManager2_unk* mgr, const unsigned char& aid) {
+     for (int i = 0; i < (int)mgr->mPlayers.size(); i++) {
+-        if (mgr->mPlayers[i].mFlags.mActive == 1 && aid == mgr->mPlayers[i].mAid) {
++        PPPlayer_unk* player = &mgr->mPlayers[i];
++        if (player->mFlags.mActive == 1 && aid == player->mAid) {
+             return mgr->mPlayers.begin()[i].mRef.mChara;
+         }
+     }
+     return 0;
+ }
+ // inferred: character named by a packed id (1 none, 2 the player of aid m01, 3 the entry m01 of the list)
+-static inline CharaTask* PPCharaOfId_unk(PPManager2_unk* mgr, const PPId_unk* id) {
++static inline CharaTask* PPCharaOfId_unk(const PPId_unk* id) {
++    PPManager2_unk* const& mgr = fn_800F7F90();
+     switch (id->m00) {
+     case 1:
+         return 0;
+@@ -7572,18 +7577,42 @@ static inline CharaTask* PPCharaOfId_unk(PPManager2_unk* mgr, const PPId_unk* id
+     }
+ }
+ // inferred: target of a character that is not down (the previous one kept in mC8)
+-static inline void PPSetTarget_unk(CharaTask* chara, const PackedChara_unk* in) {
+-    if (chara != 0 && ((BattleCharaTask*)chara)->m1454 != 1) {
+-        chara->mC58.mC8 = (int)chara->mC58.mC4;
+-        chara->mC58.mC4 = PPCharaOfId_unk((PPManager2_unk*)lbl_8087F610, &in->m10);
++static inline void PPSetTarget_unk(MpCharaRef_unk* ref, const PackedChara_unk* in) {
++    if (ref->mChara != 0 && ((BattleCharaTask*)ref->mChara)->m1454 != 1) {
++        ref->mChara->mC58.mC8 = (int)ref->mChara->mC58.mC4;
++        ref->mChara->mC58.mC4 = PPCharaOfId_unk(&in->m10);
++    }
++}
++static inline PPPlayer_unk* PPPlayerOf_unk(PPManager2_unk* mgr, CharaTask* chara) {
++    for (int i = 0; i < (int)((PPManager2_unk*)lbl_8087F610)->mPlayers.size(); i++) {
++        PPPlayer_unk* player = &mgr->mPlayers[i];
++        if (player->mFlags.mActive == 1 && player->mRef.mChara == chara) {
++            return player;
++        }
+     }
++    return 0;
++}
++static inline int PPEntryIndex_unk(PPManager2_unk* mgr, CharaTask* chara) {
++    for (int i = 0; i < (int)((PPManager2_unk*)lbl_8087F610)->mCharas.size(); i++) {
++        if (mgr->mCharas[i].mRef.mChara == chara) {
++            return i;
++        }
++    }
++    return -1;
++}
++static inline PPCharaEntry_unk* PPEntryOf_unk(PPManager2_unk* mgr, CharaTask* chara) {
++    int index = PPEntryIndex_unk(mgr, chara);
++    if (index >= 0) {
++        return &mgr->mCharas[index];
++    }
++    return 0;
+ }
+ static inline void PPSetTargets_unk(CharaTask* chara, const PackedChara_unk* in) {
+-    if (FindByChara_unk((PPManager2_unk*)lbl_8087F610, chara) != 0) {
+-        PPSetTarget_unk(FindByChara_unk((PPManager2_unk*)lbl_8087F610, chara)->mRef.mChara, in);
++    if (PPPlayerOf_unk((PPManager2_unk*)lbl_8087F610, chara) != 0) {
++        PPSetTarget_unk(&PPPlayerOf_unk(PPManager2Ref_unk(), chara)->mRef, in);
+     }
+-    if (((PPManager2_unk*)lbl_8087F610)->fn_804EB814(chara) != 0) {
+-        PPSetTarget_unk(((PPManager2_unk*)lbl_8087F610)->fn_804EB814(chara)->mRef.mChara, in);
++    if (PPEntryOf_unk((PPManager2_unk*)lbl_8087F610, chara) != 0) {
++        PPSetTarget_unk(&PPEntryOf_unk(PPManager2Ref_unk(), chara)->mRef, in);
+     }
+ }
+ // inferred: payload of the answers 0x1035 (9 bytes): the sequence byte of the request and, by message, the gimmick

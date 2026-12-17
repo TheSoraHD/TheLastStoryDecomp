@@ -204,7 +204,7 @@
   "classes": [
    "atn::FileList"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/GraphicsDevice.cpp",
@@ -570,7 +570,7 @@
   "classes": [
    "Bullet"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "Event/Path.cpp",
@@ -627,7 +627,7 @@
   "classes": [
    "RouteWalker_unk"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/CharaLook_unk.cpp",
@@ -1048,7 +1048,7 @@
   "classes": [
    "CrowdSimulation"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/D2A_Common.cpp",
@@ -1665,7 +1665,7 @@
   "classes": [
    "Em209SmallGolem"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em301LShade.cpp",
@@ -1728,14 +1728,14 @@
   "classes": [
    "Em308InvertCrab"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em308ParmCrab.cpp",
   "classes": [
    "Em308ParmCrab"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em309Ghoul.cpp",
@@ -1798,7 +1798,7 @@
   "classes": [
    "Em401_01_WhiteLeoPard"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em403WarLion.cpp",
@@ -1868,7 +1868,7 @@
   "classes": [
    "EnemyTasha"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/EnemyTrista.cpp",
@@ -2094,7 +2094,7 @@
   "classes": [
    "gmk::ReinforcePoint"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "gmk/Cannonball.cpp",
@@ -2143,7 +2143,7 @@
   "classes": [
    "gmk::PigeonManager"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "gmk/Brazier.cpp",
@@ -2157,7 +2157,7 @@
   "classes": [
    "gmk::ChickenManager"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "gmk/TreasureBox.cpp",
@@ -3130,7 +3130,7 @@
   "classes": [
    "QuadrupedTask"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/ReplayBuffer.cpp",
@@ -3144,7 +3144,7 @@
   "classes": [
    "SelectMember"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/SequenceUnitParam1_const_int.cpp",
@@ -3174,7 +3174,7 @@
   "classes": [
    "ShopBuySell"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/ShopColor.cpp",
@@ -3271,7 +3271,7 @@
   "classes": [
    "TeamAIManager"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/TownTask.cpp",
@@ -3325,7 +3325,7 @@
  {
   "name": "atn/NetFriend_unk.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/Math_unk.cpp",
@@ -3389,7 +3389,7 @@
   "classes": [
    "atn::AABB_unk"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/BoneCalc_unk.cpp",
@@ -3667,7 +3667,7 @@
  {
   "name": "db/MapLink_unk.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/Camera_unk.cpp",
@@ -3789,7 +3789,7 @@
    "GameConfig_unk",
    "DialogConfig_unk"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/CosEditPalette_unk.cpp",

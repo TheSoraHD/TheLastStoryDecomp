@@ -206,9 +206,9 @@ int TreasureBox::vf40(GimmickMsg_unk* msg) {
         PlayEfp_unk(&mEfp, &mModel);
         lbl_8087F3C0->mSystem.mLayer = 0;
         if (mModel.fn_80097D40(2) != 0) {
-            mModel.fn_80097C08(0, 2, 1, 1, 1, 1.0f, 0.1f);
+            mModel.fn_80097C08(0, 2, 1.0f, 1, 1, 1, 0.1f);
         } else {
-            mModel.fn_80097C08(0, 0, 0, 1, 1, 1.0f, 0.1f);
+            mModel.fn_80097C08(0, 0, 1.0f, 0, 1, 1, 0.1f);
         }
         mModel.mTracks[0].m0C = 1.0f;
         if (vf38() != 0) {
@@ -218,7 +218,7 @@ int TreasureBox::vf40(GimmickMsg_unk* msg) {
     }
     case 3: {
         lbl_8087F3C0->fn_80239DAC(this, 0, 1);
-        mModel.fn_80097C08(0, 0, 0, 1, 1, 1.0f, 0.1f);
+        mModel.fn_80097C08(0, 0, 1.0f, 0, 1, 1, 0.1f);
         mModel.mTracks[0].m0C = 1.0f;
         fn_800C344C(sOpenSound, &m6C, 0, -1, 1.0f);
         TreasureBox_unk* table = 0;
@@ -258,7 +258,7 @@ int TreasureBox::vf40(GimmickMsg_unk* msg) {
     }
     case 4:
         lbl_8087F3C0->fn_80239DAC(this, 0, 1);
-        mModel.fn_80097C08(0, 0, 0, 1, 1, 1.0f, 0.1f);
+        mModel.fn_80097C08(0, 0, 1.0f, 0, 1, 1, 0.1f);
         mModel.mTracks[0].m08 = mModel.fn_80097D7C(0);
         mModel.mTracks[0].m0C = 1.0f;
         if (vf38() != 0) {
@@ -268,10 +268,10 @@ int TreasureBox::vf40(GimmickMsg_unk* msg) {
     case 5:
         lbl_8087F3C0->fn_80239DAC(this, 0, 1);
         if (mModel.fn_80097D40(1) != 0) {
-            mModel.fn_80097C08(0, 1, 0, 1, 1, 1.0f, 0.1f);
+            mModel.fn_80097C08(0, 1, 1.0f, 0, 1, 1, 0.1f);
             mModel.mTracks[0].m0C = 1.0f;
         } else {
-            mModel.fn_80097C08(0, 0, 0, 1, 1, 1.0f, 0.1f);
+            mModel.fn_80097C08(0, 0, 1.0f, 0, 1, 1, 0.1f);
             mModel.mTracks[0].m08 = mModel.fn_80097D7C(0);
             mModel.mTracks[0].m0C = -1.0f;
         }

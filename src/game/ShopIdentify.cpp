@@ -31,7 +31,7 @@ namespace atn {
 class Font_unk;
 }
 extern "C" atn::Font_unk* lbl_8087EEC8; // inferred: font
-extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, float f2, int a, int b); // inferred: width
+extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2); // inferred: width
 
 static inline ShopPoint_unk GetPanePos_unk(atn::D2A_Task* layout, const char* name) {
     return layout->fn_801F4E8C(fn_800DC6B4(name));
@@ -524,12 +524,12 @@ void ShopIdentify::fn_80589DE0(ShopIdentifyEntry_unk* entry, int help) {
     float width;
     {
         std::basic_string<wchar_t> text = fn_800A4450(PaneText_unk(mContent, "string0012(1)"), 0, 0);
-        width = fn_8006EF48(lbl_8087EEC8, 14.0f, text.data(), 0.0f, 1, 1);
+        width = fn_8006EF48(lbl_8087EEC8, 14.0f, text.data(), 1, 1, 0.0f);
     }
     SetPaneValue_unk(&mContent->mData.m10, "pos0011", 0, 175.0f - width - 16.0f);
     {
         std::basic_string<wchar_t> text = fn_800A4450(mContent->mData.m10.fn_801FEC74("string0010(1)"), 0, 0);
-        width = fn_8006EF48(lbl_8087EEC8, 14.0f, text.data(), 0.0f, 1, 1);
+        width = fn_8006EF48(lbl_8087EEC8, 14.0f, text.data(), 1, 1, 0.0f);
     }
     SetPaneValue_unk(&mContent->mData.m10, "pos0009", 0, 175.0f - width - 16.0f);
     if (help) {
@@ -548,26 +548,34 @@ void ShopIdentify::fn_80589DE0(ShopIdentifyEntry_unk* entry, int help) {
     }
 }
 
-// NONMATCHING: 96.33% - the original reads the message text twice (two address forms), the stack slots of
-// the temporaries differ and the registers of the inlined SetPaneText_unk are swapped
+// inferred: text of an entry of the table, read through an accessor (the original reads it twice, with two address
+// forms), and layout of a task through two accessors (allocated after the text); names invented
+static inline const wchar_t* Ptr_unk(TextTable_unk* t, int i) {
+    return t->mStrings[i].mPtr;
+}
+static inline const wchar_t* TypeName_unk(TextTable_unk* table, int type) {
+    return Ptr_unk(table, type) != 0 ? Ptr_unk(table, type) : lbl_808813D0;
+}
+static inline atn::D2A_Layout_unk* LayoutOf1_unk(atn::D2A_Data* data) {
+    return &data->m10;
+}
+static inline atn::D2A_Layout_unk* LayoutOf_unk(atn::D2A_Task* task) {
+    return LayoutOf1_unk(&task->mData);
+}
 void ShopIdentify::fn_8058A0F0(ShopIdentifyEntry_unk* entry) {
     mResult->mFlags &= ~4;
     ItemParamEntry_unk* item = fn_80211480(entry->mItem);
     WeaponParamEntry_unk* weapon = fn_80206C50(entry->mItem);
     std::basic_string<wchar_t> name;
     if (weapon != 0) {
-        name = lbl_8087F1E4->GetPair_unk(weapon->mType + 0xEB);
+        name = TypeName_unk(lbl_8087F1E4, weapon->mType + 0xEB);
     }
-    SetPaneText_unk(&mResult->mData.m10, "before", fn_801170C8(0, 0x2760, name.data()));
-    SetPaneText_unk(&mResult->mData.m10, "after", item->mName);
+    SetPaneText_unk(LayoutOf_unk(mResult), "before", fn_801170C8(0, 0x2760, name.data()));
+    SetPaneText_unk(LayoutOf_unk(mResult), "after", item->mName);
     ShopUV_unk uv = (Inventory::instance_)->fn_80444C50((Inventory::instance_)->fn_80444BE8(item));
     ((atn::D2A_Task*)mResult)->SetParam2_unk("iconUv01", uv);
-    float width;
-    {
-        std::basic_string<wchar_t> text = fn_800A4450(mResult->mData.m10.fn_801FEC74("string0012(1)(1)"), 0, 0);
-        width = fn_8006EF48(lbl_8087EEC8, 14.0f, text.data(), 0.0f, 1, 1);
-    }
-    SetPaneValue_unk(&mResult->mData.m10, "pos0011", 0, 155.0f - width - 16.0f);
+    float width = fn_8006EF48(lbl_8087EEC8, 14.0f, fn_800A4450(mResult->mData.m10.fn_801FEC74("string0012(1)(1)"), 0, 0).data(), 1, 1, 0.0f);
+    SetPaneValue_unk(LayoutOf_unk(mResult), "pos0011", 0, 155.0f - width - 16.0f);
 }
 
 void ShopIdentify::vf40() {

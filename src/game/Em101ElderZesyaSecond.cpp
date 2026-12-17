@@ -204,8 +204,33 @@ inline atn::ColliSphere::Sphere_unk* SphereOf_unk(atn::ColliSphere* c) {
     return &c->mSphere;
 }
 
-// NONMATCHING: 99.94% - only the stack offsets of the locals (the original has the two centers right
-// below the sphere, then the loop vectors of CountNear_unk, the color and the temporaries)
+// inferred: flag 0xEC while the magic control is casting (name invented)
+static inline void CheckMagic_unk(Em101ElderZesyaSecond* self) {
+    if (self->m560 == 30 && self->mControl && (static_cast<chr::ControlMagic*>(self->mControl.get()))->m1D != 0) {
+        if (lbl_8087F430->fn_80370A78(0xEC) == 0) {
+            lbl_8087F430->fn_80370AE4(0xEC, 1);
+        }
+    }
+}
+
+// inferred: green or orange barrier (name invented)
+static inline Color4f_unk ColorOf_unk(int kind) {
+    return kind == 0 ? Color4f_unk(0.0f, 1.0f, 0.35f, 1.0f) : Color4f_unk(1.0f, 0.3f, 0.0f, 1.0f);
+}
+
+// inferred: name invented
+static inline void PlayBarrierEffect_unk(Em101ElderZesyaSecond* self) {
+    PlayColorEffect_unk(lbl_8087F3C0, &self->m155C, &self->mMotion, ColorOf_unk(self->m15D4));
+}
+
+// inferred: effect of the barrier in layer 2 (name invented)
+static inline void PlayBarrier_unk(Em101ElderZesyaSecond* self) {
+    lbl_8087F3C0->mSystem.mLayer = 2;
+    fn_80232B7C(self, 1001);
+    PlayBarrierEffect_unk(self);
+    lbl_8087F3C0->mSystem.mLayer = 0;
+}
+
 void Em101ElderZesyaSecond::vf10() {
     atn::ColliSphere::Sphere_unk sphere;
     m14D0 = mC58.mC4;
@@ -261,7 +286,7 @@ void Em101ElderZesyaSecond::vf10() {
                     mMotion.m34C = 1;
                     mMotion.mTracks[0].m20 = 1.0f;
                     mMotion.mTracks[0].m0C = 1.0f;
-                    mMotion.fn_80097C08(0, 0x6A, 0, 0, 1, 0.0f, 0.1f);
+                    mMotion.fn_80097C08(0, 0x6A, 0.0f, 0, 0, 1, 0.1f);
                 } else {
                     m14D4 = 0;
                     m14D8 = 0;
@@ -278,12 +303,7 @@ void Em101ElderZesyaSecond::vf10() {
             if ((float)__fabs(frame - 24.0f) < 1.1920929e-7f) {
                 m1554 = 1;
                 m1558 = 0;
-                lbl_8087F3C0->mSystem.mLayer = 2;
-                fn_80232B7C(this, 1001);
-                Color4f_unk color = m15D4 == 0 ? Color4f_unk(0.0f, 1.0f, 0.35f, 1.0f)
-                                               : Color4f_unk(1.0f, 0.3f, 0.0f, 1.0f);
-                PlayColorEffect_unk(lbl_8087F3C0, &m155C, &mMotion, color);
-                lbl_8087F3C0->mSystem.mLayer = 0;
+                PlayBarrier_unk(this);
                 fn_800C344C(sSounds_unk[0], &mPos, 0, -1, 1.0f);
                 int flag = m15D4 == 0 ? 0xE9 : 0xEA;
                 if (lbl_8087F430->fn_80370A78(flag) == 0) {
@@ -306,11 +326,7 @@ void Em101ElderZesyaSecond::vf10() {
         }
         default:
             if (m55C == 6) {
-                if (m560 == 30 && mControl && (static_cast<chr::ControlMagic*>(mControl.get()))->m1D != 0) {
-                    if (lbl_8087F430->fn_80370A78(0xEC) == 0) {
-                        lbl_8087F430->fn_80370AE4(0xEC, 1);
-                    }
-                }
+                CheckMagic_unk(this);
             } else {
                 fn_8016E970(3);
             }
@@ -327,7 +343,7 @@ void Em101ElderZesyaSecond::vf10() {
                     mMotion.m34C = 1;
                     mMotion.mTracks[0].m20 = 1.0f;
                     mMotion.mTracks[0].m0C = 1.0f;
-                    mMotion.fn_80097C08(0, 0x1EA, 0, 0, 1, 0.0f, 0.1f);
+                    mMotion.fn_80097C08(0, 0x1EA, 0.0f, 0, 0, 1, 0.1f);
                     fn_80232B7C(this, 101);
                     PlayEffectM_unk(lbl_8087F3C0, &m1530, &mMotion);
                 } else if (m14D0 != 0) {
@@ -451,7 +467,7 @@ void Em101ElderZesyaSecond::vf40(HitMsg_unk* msg) {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x2E, 0, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x2E, 0.0f, 0, 0, 1, 0.1f);
             fn_800EB7A0();
         } else {
             mStatus.fn_8013322C(0x20);
@@ -512,7 +528,7 @@ void Em101ElderZesyaSecond::fn_8025BD1C() {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x6B, 0, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x6B, 0.0f, 0, 0, 1, 0.1f);
         } else {
             m14D4 = 0;
             m14D8 = 0;
@@ -581,7 +597,7 @@ void Em101ElderZesyaSecond::fn_8025C29C(int kind) {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x66, 1, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x66, 0.0f, 1, 0, 1, 0.1f);
     mFB8 = 0.0f;
     fn_80232B7C(this, 0);
     if (m14E0 == 0) {
@@ -601,7 +617,7 @@ void Em101ElderZesyaSecond::fn_8025C460() {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x1EA, 0, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x1EA, 0.0f, 0, 0, 1, 0.1f);
     fn_8025C7A8(&m1508, &m1514);
     atn::ColliResult_unk result;
     mPos = m1508;

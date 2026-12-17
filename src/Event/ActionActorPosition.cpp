@@ -626,6 +626,17 @@ int ActionActorPosition::vf08(Action* arg) {
 
 
 // inferred: free motion slot of the actor for `arg` (-1 if none)
+// inferred: looks up the actor `id` (result by reference); name invented
+static inline void FindActor_unk(Actor*& out, EventManager_unk* manager, int id) {
+    for (int i = 0; i < (int)manager->m164.size(); i++) {
+        Actor* p = &manager->m164[i];
+        if (id == p->m14) {
+            out = p;
+            return;
+        }
+    }
+    out = 0;
+}
 inline int AddMotionAction_unk(Actor* actor, Action* arg) {
     for (int i = 0; i < 3; i++) {
         if (actor->mB8[i] == 0) {
@@ -636,25 +647,25 @@ inline int AddMotionAction_unk(Actor* actor, Action* arg) {
     return -1;
 }
 
-// NONMATCHING: 97.2% - saved registers: the original reuses the register of the section for the actor
 int ActionActorMotion::vf0C(Action* arg, int phase) {
     switch (phase) {
     case 0: {
+        Actor* actor;
         Section* section = arg->fn_805381A0();
         EventManager_unk* manager = arg->fn_805381C8();
-        Actor* actor = manager->FindActor_unk(section->m10);
-        int motion = arg->GetParam_unk(0)->m04.i;
-        int a1 = arg->GetParam_unk(1)->m04.i;
+        FindActor_unk(actor, manager, section->m10);
+        int motion = arg->GetParam_unk(0)->GetIndex_unk();
+        int a1 = arg->GetParam_unk(1)->GetIndex_unk();
         float blend1 = arg->GetParam_unk(2)->m04.f;
         float speed1 = arg->GetParam_unk(3)->m04.i;
-        int b1 = arg->GetParam_unk(4)->m04.i;
-        int upper = arg->GetParam_unk(5)->m04.i;
-        int a2 = arg->GetParam_unk(6)->m04.i;
+        int b1 = arg->GetParam_unk(4)->GetIndex_unk();
+        int upper = arg->GetParam_unk(5)->GetIndex_unk();
+        int a2 = arg->GetParam_unk(6)->GetIndex_unk();
         float blend2 = arg->GetParam_unk(7)->m04.f;
         float speed2 = arg->GetParam_unk(8)->m04.i;
-        int b2 = arg->GetParam_unk(9)->m04.i;
-        int stop = arg->GetParam_unk(10)->m04.i;
-        int c = arg->GetParam_unk(11)->m04.i;
+        int b2 = arg->GetParam_unk(9)->GetIndex_unk();
+        int stop = arg->GetParam_unk(10)->GetIndex_unk();
+        int c = arg->GetParam_unk(11)->GetIndex_unk();
         actor->fn_80012540(stop);
         int slot = AddMotionAction_unk(actor, arg);
         if (slot == -1) {
@@ -674,14 +685,10 @@ int ActionActorMotion::vf0C(Action* arg, int phase) {
         Section* section = arg->fn_805381A0();
         EventManager_unk* manager = arg->fn_805381C8();
         Actor* actor = manager->FindActor_unk(section->m10);
-        if (actor->mB8[0] == arg) {
-            actor->mB8[0] = 0;
-        }
-        if (actor->mB8[1] == arg) {
-            actor->mB8[1] = 0;
-        }
-        if (actor->mB8[2] == arg) {
-            actor->mB8[2] = 0;
+        for (int i = 0; i < 3; i++) {
+            if (actor->mB8[i] == arg) {
+                actor->mB8[i] = 0;
+            }
         }
         break;
     }
@@ -712,27 +719,29 @@ int ActionActorFacial::vf0C(Action* arg, int phase) {
 
 extern "C" int rand();
 
-// NONMATCHING: 98.5% - volatile registers of the two inlined actor lookups and the parameter checks; the
-// weight 1.0 in f29 (ours f30)
-void ActionActorEyes::fn_80553A74(Action* arg, float now) {
-    Section* section = arg->fn_805381A0();
-    EventManager_unk* manager = arg->fn_805381C8();
-    Actor* actor = manager->FindActor_unk(section->m10);
-    float t = now - (float)arg->m10;
-    float weight = 1.0f;
-    Actor* target = manager->FindActor_unk(arg->GetParam_unk(0)->m04.i);
-    int node = arg->GetParam_unk(1)->m04.i;
-    atn::Vector3 cam = atn::RenderManager::instance_->mCamera.mPos;
-    float angle = arg->GetParam_unk(14)->m04.f;
-    int fadeIn = arg->m18;
-    int length = arg->m14 - arg->m10;
-    int fadeOut = arg->m1C;
+static inline const atn::Vector3& CameraPos_unk() {
+    return atn::RenderManager::instance_->mCamera.mPos;
+}
+static inline float Fade_unk(float angle, float t, int fadeIn, int fadeOut, int length) {
     if ((float)fadeIn > t && fadeIn >= 1) {
         angle *= t / (float)fadeIn;
     } else if ((float)(length - fadeOut) < t && fadeOut >= 1) {
         angle *= ((float)length - t) / (float)fadeOut;
     }
-    float rad = atn::DegToRad_unk(angle);
+    return angle;
+}
+void ActionActorEyes::fn_80553A74(Action* arg, float now) {
+    Section* section = arg->fn_805381A0();
+    EventManager_unk* manager = arg->fn_805381C8();
+    Actor* actor = manager->GetActors_unk()->Find_unk(section->m10);
+    float t = now - (float)arg->m10;
+    float weight = 1.0f;
+    Actor* target = manager->FindActor_unk(arg->GetParam_unk(0)->m04.i);
+    int node = arg->GetParam_unk(1)->m04.i;
+    atn::Vector3 cam = CameraPos_unk();
+    float angle = arg->GetParam_unk(14)->m04.f;
+    angle = Fade_unk(angle, t, arg->m18, arg->m1C, arg->m14 - arg->m10);
+    angle = atn::DegToRad_unk(angle);
     float rx = atn::Abs_unk(atn::DegToRad_unk(arg->GetParam_unk(10)->m04.f));
     float ry = atn::Abs_unk(atn::DegToRad_unk(arg->GetParam_unk(11)->m04.f));
     atn::Vector3 jitter(lbl_807C7030);
@@ -740,7 +749,7 @@ void ActionActorEyes::fn_80553A74(Action* arg, float now) {
     jitter.x = vx - rx;
     float vy = 2.0f * ry * ((float)rand() / 32767.0f);
     jitter.y = vy - ry;
-    actor->fn_80012D34(target, node, cam, 0, jitter, 1, weight, rad);
+    actor->fn_80012D34(target, node, cam, 0, jitter, 1, weight, angle);
 }
 
 // inferred: the actor of the section through DataList_unk::Find_unk, the target through
@@ -776,7 +785,7 @@ void ActionActorEyes::fn_80553DC8(Action* arg, atn::Vector3* cur, const atn::Vec
 void ActionActorEyes::fn_80554088(Action* arg, int length, atn::Vector3* v, int mode, float left, float now) {
     Section* section = arg->fn_805381A0();
     EventManager_unk* manager = arg->fn_805381C8();
-    Actor* actor = manager->FindActor_unk(section->m10);
+    Actor* actor = manager->GetActors_unk()->Find_unk(section->m10);
     float weight = 1.0f;
     Actor* target = manager->FindActor_unk(arg->GetParam_unk(0)->m04.i);
     int node = arg->GetParam_unk(1)->m04.i;
@@ -840,13 +849,14 @@ void ActionActorEyes::fn_80554088(Action* arg, int length, atn::Vector3* v, int 
 int ActionActorEyes::vf08(Action* arg) {
     float now = arg->fn_805381C8()->m198;
     float frames = arg->GetParam_unk(12)->m04.f;
-    int camera = arg->GetParam_unk(13)->m04.i;
-    int mode = arg->GetParam_unk(9)->m04.i;
+    int camera = arg->GetParam_unk(13)->GetIndex_unk();
+    int mode = arg->GetParam_unk(9)->GetIndex_unk();
     Section* section = arg->fn_805381A0();
     EventManager_unk* manager = arg->fn_805381C8();
-    Actor* actor = manager->FindActor_unk(section->m10);
-    Actor* target = manager->FindActor_unk(arg->GetParam_unk(0)->m04.i);
-    int length = arg->m14 - arg->m10;
+    Actor* actor = manager->GetActors_unk()->Find_unk(section->m10);
+    int start = arg->m10;
+    Actor* target = manager->GetActors_unk()->Find_unk(arg->GetParam_unk(0)->m04.i);
+    int length = arg->m14 - start;
     if (arg->m1C > 0 && (float)arg->m14 - manager->m198 < (float)arg->m1C) {
         return 0;
     }
@@ -1261,8 +1271,6 @@ int ActionActorNode::vf08(Action* arg) {
     return 0;
 }
 
-// NONMATCHING: 98.6% - the original reloads the size of the actor list for each lookup of the phase 3 (ours
-// keeps it in a register) and swaps r29/r31
 // inferred: node edit of an actor; phase 0 resets the key lists of the edit, phases 2 and 3 (end) reset the
 // edit of the node (parameter 0: name hash) unless parameter 8 keeps it
 int ActionActorNode::vf0C(Action* arg, int phase) {
@@ -1294,17 +1302,17 @@ int ActionActorNode::vf0C(Action* arg, int phase) {
         Section* section = arg->fn_805381A0();
         EventManager_unk* manager = arg->fn_805381C8();
         int id = section->m10;
-        manager->FindActor_unk(id);
+        manager->GetActors_unk()->Find_unk(id);
         if (arg->GetParam_unk(8)->m04.i != 0) {
             break;
         }
-        Actor* actor = manager->FindActor_unk(id);
+        Actor* actor = manager->GetActors_unk()->Find_unk(id);
         Actor* target = manager->FindActor_unk(id);
         atn::Model* model = actor->fn_8001296C();
         if (model == 0) {
             return 0;
         }
-        atn::Model::Res_unk* res = model->GetRes_unk();
+        atn::Model::Res_unk* const& res = model->GetRes_unk();
         int node = model->fn_800928B0(arg->GetParam_unk(0)->m04.i, 0);
         model->fn_800948F0(res->m48[node]->m10);
         atn::Vector3 one(1.0f, 1.0f, 1.0f);
@@ -1412,9 +1420,11 @@ int IsBustBone_unk(int kind, const char* node) {
     return on;
 }
 
-// NONMATCHING: 99.4% - the original walks the bones through the address
-// of the count (chara + 0x434, as a FixedArray_unk of count and array: atn::Model::m384/m388 would be one
-// member) and keeps the node name in one more saved register
+// inferred: physics bones of the model: the count and the array (atn::Model::m384, m388) are one fixed array, read
+// from the address of the count (the member itself would renumber the labels of 69 units); name invented
+static inline atn::FixedArray_unk<atn::PBoneInterface*, 8>& BonesOf_unk(atn::Model* model) {
+    return *(atn::FixedArray_unk<atn::PBoneInterface*, 8>*)&model->m384;
+}
 // inferred: enables the physics bones of the character of `actor` that the settings move (hair, earrings,
 // waist cloth and bust), by the kind of the model ("pc101" to "pc107")
 void ActionActorSetting::fn_80557F84(Actor* actor, int hair, int earring, int waist, int bust) {
@@ -1445,8 +1455,9 @@ void ActionActorSetting::fn_80557F84(Actor* actor, int hair, int earring, int wa
     int onEarring = 0;
     int onWaist = 0;
     int onBust = 0;
-    for (int i = 0; i < (int)model->m384; i++) {
-        const char* node = model->m388[i]->vf30();
+    atn::FixedArray_unk<atn::PBoneInterface*, 8>& bones = BonesOf_unk(model);
+    for (int i = 0; i < (int)bones.size(); i++) {
+        const char* node = bones.mData[(unsigned int)i]->vf30();
         if (hair != 0) {
             onHair = fn_80557E00(kind, node);
         }
@@ -1460,9 +1471,9 @@ void ActionActorSetting::fn_80557F84(Actor* actor, int hair, int earring, int wa
             onBust = IsBustBone_unk(kind, node);
         }
         if (onHair != 0 || onEarring != 0 || onWaist != 0 || onBust != 0) {
-            model->m388[i]->vf20(1);
+            bones.mData[(unsigned int)i]->vf20(1);
         } else {
-            model->m388[i]->vf20(0);
+            bones.mData[(unsigned int)i]->vf20(0);
         }
     }
 }

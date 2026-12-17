@@ -202,28 +202,26 @@ static inline float Gravity_unk(GameConfig_unk* s) {
     return -98.1f / (float)(s->m030 * s->m030);
 }
 
-// inferred: the ground under the crab has an attribute 0x14, 0x15 or 0x1A-0x1D (as
-// Em308InvertCrab::fn_802F2C50, inlined here; name invented)
-inline int Em308ParmCrab::OnWater_unk() {
-    int ret = 0;
-    atn::Vector3 to;
-    atn::Vector3 from = mPos;
-    from.y += 5.0f;
-    to = mPos;
-    to.y -= 5.0f;
-    atn::ColliResult_unk result;
-    if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0) != 0 && result.m34 != 0) {
-        unsigned int attr = *(int*)result.m34;
-        if (attr == 0x14 || attr == 0x15 || attr - 0x1A <= 3) {
-            ret = 1;
-        }
-    }
-    return ret;
+
+// inferred: one frame of the jump (name invented)
+static inline void CrabFall_unk(Em308ParmCrab* self) {
+    atn::Vector3 prev = self->mPos;
+    self->mPos += self->m154C;
+    self->m154C.y += Gravity_unk(lbl_8087F0A8);
 }
 
+// inferred: the attack of the crab (name invented)
+static inline void CrabAttack_unk(Em308ParmCrab* self, HitInfo_unk* hit, int id) {
+    lbl_8087F048->fn_800F8C6C(0, 0, self, hit, id, 0.0f, 30, -1);
+}
+
+// inferred: ray through the ground under the crab (name invented)
+struct GroundRay_unk {
+    atn::Vector3 from;
+    atn::Vector3 to;
+};
+
 // inferred: state machine of the crab (as Em308InvertCrab::vf10)
-// NONMATCHING: 98.42% - stack slots of the ray test and of the skill temporaries, scheduling of the chase
-// radius min(30, 0.8 * m152C) (~10 forms)
 void Em308ParmCrab::vf10() {
     CharaTask* target = mC58.mC4;
     mC58.mC8 = (int)target;
@@ -254,7 +252,7 @@ void Em308ParmCrab::vf10() {
                 m58C = 6;
                 fn_8016E970(3);
             } else if (mMotion.mTracks[0].m08 >= 12.0f && mMotion.mTracks[0].m08 <= 17.0f) {
-                lbl_8087F048->fn_800F8C6C(0, 0, this, m1530, m590, 0.0f, 30, -1);
+                CrabAttack_unk(this, m1530, m590);
             }
             break;
         case 8:
@@ -283,9 +281,7 @@ void Em308ParmCrab::vf10() {
                     fn_8016E970(3);
                     mColli.mFlags |= 1;
                 } else {
-                    atn::Vector3 prev = mPos;
-                    mPos += m154C;
-                    m154C.y += Gravity_unk(lbl_8087F0A8);
+                    CrabFall_unk(this);
                 }
             }
             break;
@@ -302,8 +298,7 @@ void Em308ParmCrab::vf10() {
                 if (m58C == 12) {
                     fn_8017039C(m1564->mId, 8);
                 } else {
-                    float r = 0.8f * m152C;
-                    fn_80170A20(m15BC, 30.0f < r ? 30.0f : r, 0);
+                    fn_80170A20(m15BC, 30.0f < 0.8f * m152C ? 30.0f : 0.8f * m152C, 0);
                 }
             }
             fn_802F8EBC();
@@ -311,13 +306,29 @@ void Em308ParmCrab::vf10() {
             break;
         }
     }
-    if ((m15B8 & 8) == 8 && !mStatus.IsState_unk(0x20) && OnWater_unk()) {
-        CrabDamage_unk result;
-        if ((unsigned char)(m1578->mKind - 4) <= 2) {
-            fn_8059B66C(lbl_8087F9E8, m1578, this, this, &mPos, &mRot, boost::function<void(CrabSkill_unk*)>(),
-                        1.0f);
-        } else {
-            fn_80040B40(&result, m1578, &mStatus, &mStatus, 0, &lbl_807C6B90);
+    // inferred: the ground under the crab has an attribute 0x14, 0x15 or 0x1A-0x1D (as Em308InvertCrab::fn_802F2C50)
+    int onWater = 0;
+    if ((m15B8 & 8) == 8 && !mStatus.IsState_unk(0x20)) {
+        GroundRay_unk ray;
+        ray.from = mPos;
+        ray.from.y += 5.0f;
+        ray.to = mPos;
+        ray.to.y -= 5.0f;
+        atn::ColliResult_unk ground;
+        if (lbl_8087EE98->fn_8004ED34(&ground, &ray.from, &ray.to, 0x80000000, 0, 0) != 0 && ground.m34 != 0) {
+            unsigned int attr = *(int*)ground.m34;
+            if (attr == 0x14 || attr == 0x15 || attr - 0x1A <= 3) {
+                onWater = 1;
+            }
+        }
+        if (onWater) {
+            CrabDamage_unk result;
+            if ((unsigned char)(m1578->mKind - 4) <= 2) {
+                fn_8059B66C(lbl_8087F9E8, m1578, this, this, &mPos, &mRot,
+                            boost::function<void(CrabSkill_unk*)>(), 1.0f);
+            } else {
+                fn_80040B40(&result, m1578, &mStatus, &mStatus, 0, &lbl_807C6B90);
+            }
         }
     }
     fn_8014C540();
@@ -326,8 +337,6 @@ void Em308ParmCrab::vf10() {
 
 
 // inferred: the colour of "em202_body"/"em202_tail" moves 15% per frame towards white (or the downed colour)
-// NONMATCHING: 94.16% - stack order and scheduling of the colour temporaries (target - cur, * 0.15f); ~12 forms
-// (field-by-field, operators by reference/value, Lerp helper)
 inline ColorF_unk operator-(const ColorF_unk& x, const ColorF_unk& y) {
     return ColorF_unk(x.r - y.r, x.g - y.g, x.b - y.b, x.a - y.a);
 }
@@ -336,6 +345,11 @@ inline ColorF_unk operator+(const ColorF_unk& x, const ColorF_unk& y) {
 }
 inline ColorF_unk operator*(const ColorF_unk& x, float f) {
     return ColorF_unk(x.r * f, x.g * f, x.b * f, x.a * f);
+}
+
+// inferred: a moved towards b by the fraction t (name invented)
+static inline ColorF_unk Lerp_unk(const ColorF_unk& a, const ColorF_unk& b, float t) {
+    return (b - a) * t + a;
 }
 
 void Em308ParmCrab::vf14() {
@@ -349,8 +363,7 @@ void Em308ParmCrab::vf14() {
             target = lbl_807C8398;
         }
         ColorF_unk& cur = *(ColorF_unk*)&m15E4;
-        ColorF_unk d = target - cur;
-        ColorF_unk c = d * 0.15f + cur;
+        ColorF_unk c = Lerp_unk(cur, target, 0.15f);
         cur = c;
         mMotion.fn_80092954("em202_body")->mColor = c.ToGX();
         mMotion.fn_80092954("em202_tail")->mColor = cur.ToGX();
@@ -406,12 +419,19 @@ void Em308ParmCrab::vf20() {
     mColli.m54 = m620;
 }
 
+// inferred: CharaTask::IsDown_unk with the two flags tested in place (name invented)
+static inline bool IsFallen_unk(const CharaStatus& status) {
+    bool result = true;
+    if ((status.m0C & 0x80000) != 0x80000 && (status.m0C & 0x1000000) != 0x1000000) {
+        result = false;
+    }
+    return result;
+}
+
 // inferred: as Em308InvertCrab::vf3C: knockback only while down or from behind (guard angle m1534); in
 // state 14 (stunned) the knockback is cancelled
-// NONMATCHING: 99.78% - r5/r6 of the inlined down test (as Em308InvertCrab::vf3C); the direction copied
-// with VecAssign_unk, the yaw in a local and m1534 / 2.0f fixed the rest (barrido cierres-20261201)
 void Em308ParmCrab::vf3C(HitMsg_unk* msg, int) {
-    if (!IsDown_unk()) {
+    if (!IsFallen_unk(mStatus)) {
         if (m58C == 8) {
             msg->m10 = lbl_807C7030;
         }
@@ -465,7 +485,7 @@ void Em308ParmCrab::vf40(HitMsg_unk* msg) {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         mMotion.mTracks[0].m0C = 0.0f;
-        mMotion.fn_80097C08(0, 2, 1, 1, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 2, 0.0f, 1, 1, 1, 0.1f);
         fn_80232B7C(this, 200);
         atn::Vector3 pos;
         atn::Vector3 rot;
@@ -487,17 +507,22 @@ void Em308ParmCrab::vf40(HitMsg_unk* msg) {
 }
 
 
-// inferred: start of the jump towards `dest` (the destination is a temporary of the caller: its slot is below
-// the temporaries of the inline, as in the original); name invented
-static inline void CrabJump_unk(Em308ParmCrab* self, const atn::Vector3& dest) {
+// inferred: vector / scalar (name invented; the inverse in a local of the inline gives the order of the original)
+static inline atn::Vector3 Div_unk(const atn::Vector3& v, float t) {
+    float s = 1.0f / t;
+    return atn::Vector3(v.x * s, v.y * s, v.z * s);
+}
+
+// inferred: start of the jump to pos + offset (name invented)
+static inline void CrabJump_unk(Em308ParmCrab* self, const atn::Vector3& pos, const atn::Vector3& offset) {
+    atn::Vector3 dest = pos + offset;
     self->m15DC = (int)self->mMotion.fn_80097D7C(0);
-    self->m154C = (dest - self->mPos) * (1.0f / (float)self->m15DC);
-    self->m154C.y -= 0.5f * ((float)self->m15DC * Gravity_unk(lbl_8087F0A8));
+    atn::Vector3& move = self->m154C;
+    move = Div_unk(dest - self->mPos, (float)self->m15DC);
+    move.y -= 0.5f * ((float)self->m15DC * Gravity_unk(lbl_8087F0A8));
 }
 
 // inferred: jump to pos + offset (state 13), as Em308InvertCrab::vf80; also keeps the flight time in m15DC
-// NONMATCHING: 99.08% - stack slots of the destination and scheduling of the two int->float conversions of
-// the frame count
 void Em308ParmCrab::vf80(const atn::Vector3& pos, const atn::Vector3& offset) {
     ResetAttack_unk();
     m58C = 13;
@@ -505,8 +530,8 @@ void Em308ParmCrab::vf80(const atn::Vector3& pos, const atn::Vector3& offset) {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x68, 0, 0, 1, 0.0f, 0.1f);
-    CrabJump_unk(this, pos + offset);
+    mMotion.fn_80097C08(0, 0x68, 0.0f, 0, 0, 1, 0.1f);
+    CrabJump_unk(this, pos, offset);
     m15D0 = 0;
     mColli.mFlags &= ~1;
 }
@@ -591,7 +616,7 @@ void Em308ParmCrab::fn_802F93F0() {
                     mMotion.m34C = 1;
                     mMotion.mTracks[0].m20 = 1.0f;
                     mMotion.mTracks[0].m0C = 1.0f;
-                    mMotion.fn_80097C08(0, 0x14, 1, 0, 1, 0.0f, 0.1f);
+                    mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 0, 1, 0.1f);
                     m15D0 = m1530 != 0 ? m1530->m68 : 60;
                 }
             } else if (dist < m152C) {
@@ -603,7 +628,7 @@ void Em308ParmCrab::fn_802F93F0() {
                     mMotion.m34C = 1;
                     mMotion.mTracks[0].m20 = 1.0f;
                     mMotion.mTracks[0].m0C = 1.0f;
-                    mMotion.fn_80097C08(0, 0x14, 1, 0, 1, 0.0f, 0.1f);
+                    mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 0, 1, 0.1f);
                 }
             }
         }
@@ -673,7 +698,7 @@ void Em308ParmCrab::fn_802F97B8() {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x143, 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x143, 0.0f, 1, 0, 1, 0.1f);
         }
         break;
     }
@@ -688,7 +713,7 @@ void Em308ParmCrab::fn_802F97B8() {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x144, 0, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x144, 0.0f, 0, 0, 1, 0.1f);
         }
         break;
     case 2:
@@ -753,7 +778,7 @@ void Em308ParmCrab::fn_802F9F3C() {
                 mMotion.m34C = 1;
                 mMotion.mTracks[0].m20 = 1.0f;
                 mMotion.mTracks[0].m0C = 1.0f;
-                mMotion.fn_80097C08(0, 0x14, 1, 0, 1, 0.0f, 0.1f);
+                mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 0, 1, 0.1f);
             }
             break;
         case 11:
@@ -764,7 +789,7 @@ void Em308ParmCrab::fn_802F9F3C() {
                 mMotion.m34C = 1;
                 mMotion.mTracks[0].m20 = 1.0f;
                 mMotion.mTracks[0].m0C = 1.0f;
-                mMotion.fn_80097C08(0, 0x14, 1, 0, 1, 0.0f, 0.1f);
+                mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 0, 1, 0.1f);
                 m15D0 = m1530 != 0 ? m1530->m68 : 60;
             }
             break;
@@ -807,7 +832,7 @@ void Em308ParmCrab::fn_802FA2F4() {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x14, 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 0, 1, 0.1f);
             m15D0 = m1530 != 0 ? m1530->m68 : 60;
         }
     } else if (dist > m152C) {
@@ -855,7 +880,7 @@ void Em308ParmCrab::fn_802FA764() {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x14, 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 0, 1, 0.1f);
         }
         return;
     }
@@ -975,7 +1000,7 @@ void Em308ParmCrab::fn_802FB6AC(CharaTask* target) {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         mMotion.mTracks[0].m0C = fn_8016E864();
-        mMotion.fn_80097C08(0, 0x145, 0, 0, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x145, 0.0f, 0, 0, 1, 0.1f);
     }
 }
 
@@ -1004,7 +1029,7 @@ void Em308ParmCrab::fn_802FBA30(CharaTask* target) {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x142, 0, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x142, 0.0f, 0, 0, 1, 0.1f);
         }
     }
 }
@@ -1031,7 +1056,7 @@ int Em308ParmCrab::fn_802FBE00(CharaTask* target, int next) {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 2.0f;
-    mMotion.fn_80097C08(0, 0x14D, 0, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x14D, 0.0f, 0, 0, 1, 0.1f);
     return 1;
 }
 
@@ -1050,7 +1075,7 @@ void Em308ParmCrab::fn_802FC188() {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x2E, 0, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x2E, 0.0f, 0, 0, 1, 0.1f);
     fn_800EB7A0();
 }
 
@@ -1071,7 +1096,7 @@ void Em308ParmCrab::fn_802FC2E0(CharaTask* target) {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x14, 1, 0, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 0, 1, 0.1f);
         float best = 0.0f;
         m159C = 0;
         int id = -1;

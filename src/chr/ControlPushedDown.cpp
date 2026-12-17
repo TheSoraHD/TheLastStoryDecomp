@@ -122,22 +122,22 @@ ControlPushedDown::ControlPushedDown(Chara_unk* chara, const atn::Vector3& dir, 
     atn::Vector3 front = GetFrontDir_unk(mChara);
     float dot = PSVECDotProduct(&front, &dir);
     if (dot > 0.70710677f) {
-        m->fn_80097C08(0, 0x90, 0, 1, 1, 0.0f, 0.1f);
+        m->fn_80097C08(0, 0x90, 0.0f, 0, 1, 1, 0.1f);
         m->mTracks[0].m08 = 5.0f;
         m->mTracks[0].m0C = 1.1f;
     } else if (dot < -0.70710677f) {
-        m->fn_80097C08(0, 0x8F, 0, 1, 1, 0.0f, 0.1f);
+        m->fn_80097C08(0, 0x8F, 0.0f, 0, 1, 1, 0.1f);
         m->mTracks[0].m08 = 5.0f;
         m->mTracks[0].m0C = 1.1f;
     } else {
         float y = dir.ToRotation_unk().y;
         float diff = atn::WrapAngle_unk(y - mChara->mRot.y);
         if (diff < 0.0f) {
-            m->fn_80097C08(0, 0x91, 0, 1, 1, 0.0f, 0.1f);
+            m->fn_80097C08(0, 0x91, 0.0f, 0, 1, 1, 0.1f);
             m->mTracks[0].m08 = 8.0f;
             m->mTracks[0].m0C = 1.1f;
         } else {
-            m->fn_80097C08(0, 0x92, 0, 1, 1, 0.0f, 0.1f);
+            m->fn_80097C08(0, 0x92, 0.0f, 0, 1, 1, 0.1f);
             m->mTracks[0].m08 = 5.0f;
             m->mTracks[0].m0C = 1.1f;
         }
@@ -151,7 +151,7 @@ ControlPushedDown::ControlPushedDown(Chara_unk* chara, const atn::Vector3& dir, 
     m20 = mChara->mRot;
     m38 = 0;
     atn::SoundRef se = PlaySe_unk(0, &mChara->mPos, 0.5f);
-    se.fn_800CB688(0, 1.0f + 0.2f * ((float)(rand() % 1001) / 1000.0f) - 0.1f);
+    se.fn_800CB688(1.0f + 0.2f * ((float)(rand() % 1001) / 1000.0f) - 0.1f, 0);
     if (m34 != 0 && lbl_8087F498 != 0 && rand() % 3 > 0) {
         if (ChaserNpc::fn_8018059C() == 0 || ChaserNpc::fn_8018059C()->m14B0 == 0 ||
             ChaserNpc::fn_8018059C()->m14B0 == 5) {
@@ -234,7 +234,7 @@ int ControlPushedDown::vf0C() {
         break;
     }
     case 1: {
-        motion->fn_80097C08(0, 0x14, 1, 0, 1, zero, 0.1f);
+        motion->fn_80097C08(0, 0x14, zero, 1, 0, 1, 0.1f);
         motion->m34C = 1;
         motion->mTracks[0].m0C = 1.5f;
         CharaTask* player = lbl_8087F8A0 != 0 ? lbl_8087F8A0->mHead : 0;
@@ -261,7 +261,7 @@ int ControlPushedDown::vf0C() {
                 motion->m34C = 1;
                 motion->mTracks[0].m20 = 1.0f;
                 motion->mTracks[0].m0C = 1.0f;
-                motion->fn_80097C08(0, 0x95, 0, 1, 1, 0.0f, 0.1f);
+                motion->fn_80097C08(0, 0x95, 0.0f, 0, 1, 1, 0.1f);
             }
         } else {
             m38 = 3;
@@ -284,7 +284,7 @@ int ControlPushedDown::vf0C() {
         break;
     }
     case 3: {
-        motion->fn_80097C08(0, 0x14, 1, 0, 1, zero, 0.1f);
+        motion->fn_80097C08(0, 0x14, zero, 1, 0, 1, 0.1f);
         motion->m34C = 1;
         motion->mTracks[0].m0C = 1.2f;
         atn::Vector3 pos = mChara->mPos;
@@ -349,13 +349,13 @@ ControlOttotto::ControlOttotto(Chara_unk* chara, const atn::Vector3* dir, int ti
     m->mTracks[0].m20 = 1.0f;
     m->mTracks[0].m0C = 1.0f;
     if (motion != -1) {
-        m->fn_80097C08(0, motion, 0, 1, 1, 0.0f, 0.1f);
+        m->fn_80097C08(0, motion, 0.0f, 0, 1, 1, 0.1f);
     } else {
         atn::Vector3 front = GetFrontDir_unk(mChara);
         if (PSVECDotProduct(&front, &m08) > 0.0f) {
-            m->fn_80097C08(0, 0x52, 0, 1, 1, 0.0f, 0.1f);
+            m->fn_80097C08(0, 0x52, 0.0f, 0, 1, 1, 0.1f);
         } else {
-            m->fn_80097C08(0, 0x53, 0, 1, 1, 0.0f, 0.1f);
+            m->fn_80097C08(0, 0x53, 0.0f, 0, 1, 1, 0.1f);
             m08 = Neg_unk(m08);
         }
     }
@@ -407,7 +407,7 @@ ControlPushedAvoid::ControlPushedAvoid(Chara_unk* chara, const atn::Vector3& dir
     c->mMotion.fn_80097CCC(3, 0.0f);
     c->m12BC = -1;
     Motion_unk* m = &mChara->mMotion;
-    m->fn_80097C08(0, mChara->m484[1], 0, 0, 1, 0.0f, 0.1f);
+    m->fn_80097C08(0, mChara->m484[1], 0.0f, 0, 0, 1, 0.1f);
     m->m34C = 1;
     m->mTracks[0].m20 = 1.0f;
     m->mTracks[0].m0C = -2.0f;
@@ -444,7 +444,7 @@ int ControlPushedAvoid::vf0C() {
     case 0: {
         float speed = AbsF_unk(motion->mTracks[0].m0C);
         if (m30 >= 0.6f * (motion->fn_80097D7C(0) / speed)) {
-            motion->fn_80097C08(0, mChara->m484[0], 1, 0, 1, 0.0f, 0.1f);
+            motion->fn_80097C08(0, mChara->m484[0], 0.0f, 1, 0, 1, 0.1f);
             motion->m34C = 1;
             motion->mTracks[0].m0C = 1.0f;
             m2C = 1;
@@ -477,7 +477,7 @@ int ControlPushedAvoid::vf0C() {
             seg.mStart.y += 5.0f;
             seg.mEnd.y += 5.0f;
             if (!fn_80053BD0(0, &seg, &m34->mColli.m3C)) {
-                motion->fn_80097C08(0, mChara->m484[1], 1, 0, 1, 0.0f, 0.1f);
+                motion->fn_80097C08(0, mChara->m484[1], 0.0f, 1, 0, 1, 0.1f);
                 motion->m34C = 1;
                 motion->mTracks[0].m0C = 2.0f;
                 m2C = 2;

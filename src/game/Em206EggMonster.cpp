@@ -555,7 +555,7 @@ void Em206EggMonster::vf3C(HitMsg_unk* msg, int) {
                 mMotion.m34C = 1;
                 mMotion.mTracks[0].m20 = 1.0f;
                 mMotion.mTracks[0].m0C = 0.5f;
-                mMotion.fn_80097C08(0, 0x37, 0, 0, 1, 0.0f, 0.025f);
+                mMotion.fn_80097C08(0, 0x37, 0.0f, 0, 0, 1, 0.025f);
                 m15B0 = 1;
                 m15B4 = 1;
                 m15F4 = 1;
@@ -576,7 +576,7 @@ void Em206EggMonster::vf3C(HitMsg_unk* msg, int) {
                 mMotion.m34C = 1;
                 mMotion.mTracks[0].m20 = 1.0f;
                 mMotion.mTracks[0].m0C = 1.0f;
-                mMotion.fn_80097C08(0, 0x35, 0, 0, 1, 0.0f, 0.025f);
+                mMotion.fn_80097C08(0, 0x35, 0.0f, 0, 0, 1, 0.025f);
                 m15B4 = 1;
             }
             if (m15F8 <= 3) {
@@ -616,7 +616,7 @@ void Em206EggMonster::vf40(HitMsg_unk* hit) {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x33, 0, 0, 1, 0.0f, 0.025f);
+            mMotion.fn_80097C08(0, 0x33, 0.0f, 0, 0, 1, 0.025f);
             if (m15B0 != 0) {
                 lbl_8087F430->fn_80370AE4(0xFC, 1);
             } else {
@@ -649,9 +649,9 @@ int Em206EggMonster::vfB8(wchar_t* name) {
 void Em206EggMonster::vf24() {
     if (m55C != 6) {
         if (m15B0 != 0) {
-            mMotion.fn_80097C08(0, 0x14A, 1, 0, 1, 0.0f, 0.025f);
+            mMotion.fn_80097C08(0, 0x14A, 0.0f, 1, 0, 1, 0.025f);
         } else {
-            mMotion.fn_80097C08(0, 0x14, 1, 0, 1, 0.0f, 0.025f);
+            mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 0, 1, 0.025f);
         }
     }
 }
@@ -712,7 +712,7 @@ inline void Em206EggMonster::StartTurn_unk() {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.5f;
-    mMotion.fn_80097C08(0, 0x14D, 0, 0, 1, 0.0f, 0.025f);
+    mMotion.fn_80097C08(0, 0x14D, 0.0f, 0, 0, 1, 0.025f);
     CharaTask* t = m1584;
     atn::Vector3 d = t->mPos - mPos;
     atn::Vector3 r = d.ToRotationZ_unk();
@@ -729,7 +729,7 @@ inline void Em206EggMonster::StartRun_unk() {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x14A, 1, 0, 1, 0.0f, 0.025f);
+    mMotion.fn_80097C08(0, 0x14A, 0.0f, 1, 0, 1, 0.025f);
     m158C = -1;
     atn::Vector3 tp = m14B0;
     atn::Vector3 d = tp - mPos;
@@ -757,9 +757,9 @@ void Em206EggMonster::fn_802C3154() {
         mMotion.mTracks[0].m20 = 1.0f;
         mMotion.mTracks[0].m0C = 1.0f;
         if (m1594 == 2) {
-            mMotion.fn_80097C08(0, 0x14A, 1, 0, 1, 0.0f, 0.025f);
+            mMotion.fn_80097C08(0, 0x14A, 0.0f, 1, 0, 1, 0.025f);
         } else {
-            mMotion.fn_80097C08(0, 0x14, 1, 0, 1, 0.0f, 0.025f);
+            mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 0, 1, 0.025f);
         }
         m15B4 = 1;
         break;
@@ -772,7 +772,7 @@ void Em206EggMonster::fn_802C3154() {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x156, 0, 0, 1, 0.0f, 0.025f);
+        mMotion.fn_80097C08(0, 0x156, 0.0f, 0, 0, 1, 0.025f);
         m15B4 = 0;
         m15C4++;
         break;
@@ -793,7 +793,7 @@ void Em206EggMonster::fn_802C3154() {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x145, 0, 0, 1, 0.0f, 0.025f);
+        mMotion.fn_80097C08(0, 0x145, 0.0f, 0, 0, 1, 0.025f);
         m15B4 = 1;
         m15BC = 30;
         m15C0++;
@@ -1028,7 +1028,7 @@ void Em206EggMonster::fn_802C4858() {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x13F, 0, 0, 1, 0.0f, 0.025f);
+    mMotion.fn_80097C08(0, 0x13F, 0.0f, 0, 0, 1, 0.025f);
     fn_80232B7C(this, 1000);
     PlayEffectM_unk(lbl_8087F3C0, &m1578, &mMotion);
     m1528 = m1584;
@@ -1052,7 +1052,7 @@ void Em206EggMonster::fn_802C4B70() {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x2E, 0, 0, 1, 0.0f, 0.025f);
+    mMotion.fn_80097C08(0, 0x2E, 0.0f, 0, 0, 1, 0.025f);
     m15B4 = 1;
     m16BC = 0;
     lbl_8087F3C0->fn_80239DAC(this, 200, 0);

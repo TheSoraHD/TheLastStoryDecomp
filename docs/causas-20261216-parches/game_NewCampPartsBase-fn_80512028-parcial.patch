@@ -1,0 +1,90 @@
+--- a/src/game/NewCampPartsBase.cpp
++++ b/src/game/NewCampPartsBase.cpp
+@@ -725,35 +725,61 @@
+ 
+ // NONMATCHING: 92.6% - frame 0x40 bigger (one more matrix temporary) and the `entry->mModel` test
+ // branches the other way
++static inline atn::Vector3 MulScale3_unk(const atn::Matrix3x4& m, const atn::Vector3& s) {
++    atn::Vector3 v;
++    v.z = GetCol_unk(m, 2).Length_unk();
++    v.y = GetCol_unk(m, 1).Length_unk();
++    v.x = GetCol_unk(m, 0).Length_unk();
++    return atn::Vector3(v.x * s.x, v.y * s.y, v.z * s.z);
++}
++static inline atn::Vector3 MulScale4_unk(const atn::Matrix3x4& m, const atn::Vector3& s) {
++    double z = GetCol_unk(m, 2).Length_unk();
++    double y = GetCol_unk(m, 1).Length_unk();
++    double x = GetCol_unk(m, 0).Length_unk();
++    return atn::Vector3((float)x * s.x, (float)y * s.y, (float)z * s.z);
++}
++static inline atn::Vector3 MulScale5_unk(const atn::Matrix3x4& m, const atn::Vector3& s) {
++    atn::Vector3 v = GetScale_unk(m);
++    v.x *= s.x;
++    v.y *= s.y;
++    v.z *= s.z;
++    return v;
++}
++static inline void VecAssign_unk(atn::Vector3& dst, const atn::Vector3& src) {
++    dst = src;
++}
++static inline atn::Vector3 AddTrans_unk(const atn::Matrix3x4& m, const atn::Vector3& v) {
++    atn::Vector3 t = m.GetTrans_unk();
++    return atn::Vector3(t.x + v.x, t.y + v.y, t.z + v.z);
++}
++static inline void NodeWorld2_unk(atn::Matrix3x4& mtx, NewCampPartsEntry_unk* entry, const char* node) {
++    mtx = *(const atn::Matrix3x4*)((atn::Model*)GetModelRes_unk(entry->mModel))->GetNodeMtx_unk(node);
++    PSMTXConcat(entry->mModel->mMtx.m, mtx.m, mtx.m);
++}
+ void NewCampPartsBase::fn_80512028(NewCampPartsEntry_unk* entry, atn::D3AnimeInstance* anime,
+                                    const atn::Vector3& pos, const atn::Vector3& scale, const char* node) {
+-    if (anime != 0) {
+-        if (entry->GetInstance_unk() != 0) {
+-            if (GetModelRes_unk(entry->mModel) != 0) {
+-                if (((atn::Model*)GetModelRes_unk(entry->mModel))->GetNodeMtx_unk(node) != 0) {
+-                    if (entry->mModel == 0) {
+-                        return;
+-                    }
+-                    anime->fn_800D246C(0);
+-                    anime->mFlags &= ~4;
+-                    {
+-                        atn::Matrix3x4 mtx = NodeWorld_unk(entry, node);
+-                        mtx.m[0][3] = 0.0f;
+-                        mtx.m[1][3] = 0.0f;
+-                        mtx.m[2][3] = 0.0f;
+-                        atn::Vector3 s = GetScale_unk(mtx);
+-                        mtx = MulMtx_unk(mtx, ScaleMtx_unk(atn::Vector3(1.0f / s.x, 1.0f / s.y, 1.0f / s.z)));
+-                        anime->mRot = mtx;
+-                    }
+-                    {
+-                        atn::Matrix3x4 mtx = NodeWorld_unk(entry, node);
+-                        anime->mPos = mtx.GetTrans_unk() + pos;
+-                    }
+-                    anime->mScale = Mul_unk(GetScale_unk(entry->GetInstance_unk()->mMtx), scale);
+-                }
+-            }
+-        }
++    if (anime == 0 || InstanceOf_unk(entry->mModel) == 0 || GetModelRes_unk(entry->mModel) == 0 || ((atn::Model*)GetModelRes_unk(entry->mModel))->GetNodeMtx_unk(node) == 0 || entry->mModel == 0) {
++        return;
+     }
++    anime->fn_800D246C(0);
++    anime->mFlags &= ~4;
++    atn::Matrix3x4 mtx(((atn::Model*)GetModelRes_unk(entry->mModel))->GetNodeMtx_unk(node));
++    PSMTXConcat(entry->mModel->mMtx.m, mtx.m, mtx.m);
++    mtx.m[0][3] = 0.0f;
++    mtx.m[1][3] = 0.0f;
++    mtx.m[2][3] = 0.0f;
++    atn::Vector3 s = GetScale_unk(mtx);
++    mtx = MulMtx_unk(mtx, InvScaleMtx_unk(s));
++    anime->mRot = mtx;
++    mtx = *(const atn::Matrix3x4*)((atn::Model*)GetModelRes_unk(entry->mModel))->GetNodeMtx_unk(node);
++    PSMTXConcat(entry->mModel->mMtx.m, mtx.m, mtx.m);
++    atn::Vector3 trans = mtx.GetTrans_unk();
++    anime->mPos = trans + pos;
++    atn::Vector3 sc = GetScale_unk(entry->GetInstance_unk()->mMtx);
++    sc.x *= scale.x;
++    sc.y *= scale.y;
++    sc.z *= scale.z;
++    anime->mScale = sc;
+ }
+ 
+ // NONMATCHING: 92.6% - see fn_80512028

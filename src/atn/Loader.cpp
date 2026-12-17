@@ -35,7 +35,7 @@ namespace atn {
 class Font_unk;
 }
 extern "C" atn::Font_unk* lbl_8087EEC8; // inferred: font
-extern "C" float fn_8006EF48(void* font, const wchar_t* text, float size, float f2, int a, int b);
+extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2);
 struct Pad_unk;
 extern "C" Pad_unk* lbl_8087EF70; // inferred: pad
 extern "C" int fn_800A55D4(void* pad, int player, int button);
@@ -621,18 +621,12 @@ int Loader::fn_8046ECC8() {
     return !m3EE0->IsFlag_unk(2);
 }
 
-// inferred: width of a text (as in atn/NandManager.cpp: the size is a parameter before the font, so it is
-// loaded before the branch of the inlined data())
-static inline float GetTextWidth_unk(const std::basic_string<wchar_t>& text, float size, void* font) {
-    return fn_8006EF48(font, text.data(), size, 0.0f, 1, 4);
-}
-
 // inferred: places the dots after the loading message (name invented)
 static inline void SetDotPos_unk(Loader* loader) {
     void* text = loader->m3EE0->mData.m10.fn_801FEC74("string0011");
     if (text != 0) {
         D2APoint_unk pos = GetPanePos_unk(loader->m3EE0, "message_0011");
-        float w = GetTextWidth_unk(fn_800A4450(text, 0, 0), pos.w, lbl_8087EEC8);
+        float w = fn_8006EF48(lbl_8087EEC8, pos.w, fn_800A4450(text, 0, 0).data(), 1, 4, 0.0f);
         SetPaneValue_unk(&loader->m3EE0->mData.m10, "dotpos", 0, 35.0f + w);
     }
 }

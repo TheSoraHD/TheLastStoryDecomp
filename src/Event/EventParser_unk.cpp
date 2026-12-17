@@ -9,11 +9,58 @@
 #include "Event/Path.h"
 #include "Event/MotionData.h"
 #include "std/string_members.h"
+#include "std/vector_object_cap_unk.h"
 
 extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 extern "C" bool fn_800696B4();            // inferred: the platform is little endian (game/IffChunkFile_unk)
 extern "C" void* fn_8006BA8C(const char* path, unsigned long* size, int flag); // inferred: loads a file
+
+namespace std {
+
+// inferred: push_back of the data of the sequence (elements with a destructor, std/vector_object_unk.h)
+template <>
+inline void vector<Event::PathPoint_unk>::__push_unk(size_type, const Event::PathPoint_unk& x) {
+    __vec_object_cap_unk<Event::PathPoint_unk>::__push_unk(*this, x);
+}
+template <>
+inline void vector<Event::MotionData>::__push_unk(size_type, const Event::MotionData& x) {
+    __vec_object_unk<Event::MotionData>::__push_unk(*this, x);
+}
+template <>
+inline void vector<Event::AnimationData>::__push_unk(size_type, const Event::AnimationData& x) {
+    __vec_object_unk<Event::AnimationData>::__push_unk(*this, x);
+}
+template <>
+inline void vector<Event::EffectData>::__push_unk(size_type, const Event::EffectData& x) {
+    __vec_object_unk<Event::EffectData>::__push_unk(*this, x);
+}
+template <>
+inline void vector<Event::ModelData>::__push_unk(size_type, const Event::ModelData& x) {
+    __vec_object_unk<Event::ModelData>::__push_unk(*this, x);
+}
+template <>
+inline void vector<Event::DummyData>::__push_unk(size_type, const Event::DummyData& x) {
+    __vec_object_unk<Event::DummyData>::__push_unk(*this, x);
+}
+template <>
+inline void vector<Event::CameraData>::__push_unk(size_type, const Event::CameraData& x) {
+    __vec_object_unk<Event::CameraData>::__push_unk(*this, x);
+}
+template <>
+inline void vector<Event::PoseData>::__push_unk(size_type, const Event::PoseData& x) {
+    __vec_object_unk<Event::PoseData>::__push_unk(*this, x);
+}
+template <>
+inline void vector<Event::MovieData>::__push_unk(size_type, const Event::MovieData& x) {
+    __vec_object_unk<Event::MovieData>::__push_unk(*this, x);
+}
+template <>
+inline void vector<Event::StringData>::__push_unk(size_type, const Event::StringData& x) {
+    __vec_object_unk<Event::StringData>::__push_unk(*this, x);
+}
+
+} // namespace std
 
 namespace Event {
 
@@ -439,21 +486,22 @@ static int ParsePANA_unk(unsigned int tag, int size, const char* data, ParserSta
 }
 
 
+// inferred: appends a point to a path and rebuilds its curves (name invented)
+static inline void AddPoint_unk(Path* path, const PathPoint_unk& point) {
+    path->mPoints.push_back(point);
+    path->fn_8054875C();
+}
+
 // inferred: adds a point to the current path
-// NONMATCHING: 93.9% - registers of the inlined push_back (the original keeps the path in r31 and the
-// point in r30) and the order of the size/capacity loads
 static int ParsePOIN_unk(unsigned int tag, int size, const char* data, ParserState_unk* state) {
-    Path* path;
     float rec[4];
     memcpy(rec, data, sizeof(rec));
-    path = sState_unk->m50;
     PathPoint_unk point;
     point.mPos.x = rec[0];
     point.mPos.y = rec[1];
     point.mPos.z = rec[2];
     point.mRotY = rec[3];
-    path->mPoints.push_back(point);
-    path->fn_8054875C();
+    AddPoint_unk(sState_unk->m50, point);
     return sizeof(rec);
 }
 

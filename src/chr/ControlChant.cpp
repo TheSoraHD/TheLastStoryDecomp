@@ -179,7 +179,7 @@ ControlChant::ControlChant(Chara_unk* chara, CharaTask* target, const atn::Vecto
     }
     model->m34C = 1;
     model->mTracks[0].m20 = 1.0f;
-    model->fn_80097C08(0, 0x66, 1, 0, 1, 0.0f, 0.1f);
+    model->fn_80097C08(0, 0x66, 0.0f, 1, 0, 1, 0.1f);
     model->mTracks[0].m0C = 1.0f;
     m3C = mChara->m638;
     if (lbl_8087F048) {
@@ -413,7 +413,7 @@ ControlMagic::ControlMagic(Chara_unk* chara, CharaTask* target, float f, const a
             switch (fn_80219558(mChara->m50)) {
             case 4:
             case 6:
-                model->fn_80097C08(0, 0x17A, 0, 0, 1, 0.0f, 0.1f);
+                model->fn_80097C08(0, 0x17A, 0.0f, 0, 0, 1, 0.1f);
                 model->mTracks[0].m0C = 1.2f;
                 lbl_8087F048->fn_80105B3C(mChara);
                 m1F = true;
@@ -426,7 +426,7 @@ ControlMagic::ControlMagic(Chara_unk* chara, CharaTask* target, float f, const a
             case 5:
             case 9:
             case 10:
-                model->fn_80097C08(0, 0x17B, 0, 0, 1, 0.0f, 0.1f);
+                model->fn_80097C08(0, 0x17B, 0.0f, 0, 0, 1, 0.1f);
                 if (lbl_8087F048) {
                     lbl_8087F048->fn_80105B3C(mChara);
                 }
@@ -437,18 +437,18 @@ ControlMagic::ControlMagic(Chara_unk* chara, CharaTask* target, float f, const a
                 }
                 break;
             default:
-                model->fn_80097C08(0, 0x6B, 0, 0, 1, 0.0f, 0.1f);
+                model->fn_80097C08(0, 0x6B, 0.0f, 0, 0, 1, 0.1f);
                 break;
             }
         } else if ((hit->mAC & 0x20) == 0x20) {
-            model->fn_80097C08(0, 0x6B, 0, 0, 1, 0.0f, 0.1f);
+            model->fn_80097C08(0, 0x6B, 0.0f, 0, 0, 1, 0.1f);
         } else if (hit->mC0 <= 0) {
-            model->fn_80097C08(0, 0x6A, 0, 0, 1, 0.0f, 0.1f);
+            model->fn_80097C08(0, 0x6A, 0.0f, 0, 0, 1, 0.1f);
         } else {
-            model->fn_80097C08(0, 0x67, 0, 0, 1, 0.0f, 0.1f);
+            model->fn_80097C08(0, 0x67, 0.0f, 0, 0, 1, 0.1f);
         }
     } else {
-        model->fn_80097C08(0, 0x67, 0, 0, 1, 0.0f, 0.1f);
+        model->fn_80097C08(0, 0x67, 0.0f, 0, 0, 1, 0.1f);
     }
     model->mTracks[0].m0C = 1.0f;
     if ((mChara->mType == 0 || mChara->mType == 3) && !m1F) {

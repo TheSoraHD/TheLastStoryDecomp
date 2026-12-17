@@ -24,6 +24,7 @@
 #include "atn/Sphere.h"
 #include "atn/RenderManager.h"
 #include "std/vector_wstring.h"
+#include "std/vector_string_push_unk.h"
 #include "atn/D2A_TaskInstanceC.h"
 #include "atn/TextTable_unk.h"
 #include "std/string_members.h"
@@ -1549,19 +1550,53 @@ namespace atn {
 class Font_unk;
 }
 extern "C" atn::Font_unk* lbl_8087EEC8; // inferred: font
-extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, float space, int a, int b); // inferred: width
+extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float space); // inferred: width
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...); // inferred: wide sprintf
 extern "C" unsigned long wcslen(const wchar_t* s);
 
+
+// inferred: name of the character in the face window (name invented)
+static inline void ShowFace_unk(TacViewLayouts_unk& layouts, CharaIdEntry_unk* info) {
+    if (info != 0) {
+        layouts.mFace->MeltTask();
+        SetLayoutText_unk(&layouts.mFace->mData.m10, "chara_name", (const wchar_t*)info->mShortName);
+        fn_804A4AEC(layouts.mFace, info, 4, 2);
+    }
+}
+
+// inferred: hit points of the select window, with their colour by the rate, and the counters (name invented)
+static inline void ShowHp_unk(TacViewLayouts_unk& layouts, int hp, float rate, int count, int wait) {
+    layouts.mSelect->SetNumber_unk("nowHP", hp, 0);
+    SetLayoutValue_unk(&layouts.mSelect->mData.m10, "hpRate", rate);
+    if (rate < 0.3f) {
+        layouts.mHpFlash->MeltTask();
+        layouts.mSelect->SetColor_unk("barColor", 255.0f, 0.0f, 0.0f);
+        layouts.mHpFlash->SetColor_unk("flashColor", 255.0f, 0.0f, 0.0f);
+    } else if (rate < 0.6f) {
+        layouts.mHpFlash->MeltTask();
+        layouts.mSelect->SetColor_unk("barColor", 255.0f, 180.0f, 20.0f);
+        layouts.mHpFlash->SetColor_unk("flashColor", 255.0f, 180.0f, 20.0f);
+    } else {
+        layouts.mSelect->SetColor_unk("barColor", 255.0f, 255.0f, 255.0f);
+        layouts.mHpFlash->SetColor_unk("flashColor", 255.0f, 255.0f, 255.0f);
+    }
+    if (wait <= 0) {
+        SetLayoutValue_unk(&layouts.mSelect->mData.m10, "colOn", 1.0f);
+        layouts.mSelect->mFrame = 20.0f * (5 - count) + 30.0f;
+    } else {
+        SetLayoutValue_unk(&layouts.mSelect->mData.m10, "colOn", 0.0f);
+        atn::D2A_Task* select = layouts.mSelect;
+        select->mFrame = 0.0f > 15.0f * (2 - wait) ? 0.0f : 15.0f * (2 - wait);
+    }
+}
 
 // inferred: windows of the character under the cursor (m48): the select window over its position with the
 // four command panes (mDirs) placed on its anchors, the tension mark, the fade in (mLayouts.m20 frames), the
 // name, the hit points (colour by the rate), the counters m224/m300 of its status, and for each command its
 // name, icon and state; with the hints on, the skill names and descriptions go to the message of GameUI
-// NONMATCHING: 99.2% - register allocation (chara info, fade) and, in the growth path of push_back, the registers
-// of the new capacity and storage and the stack slots of the two max() operands (std/vector.h __grow_cap_unk)
 void TacView::fn_805AC758() {
-    if (m48.mState == 0 && m48.m04->mType != 2) {
+    int state = m48.mState;
+    if (state == 0 && m48.m04->mType != 2) {
         CharaTask* chara = m48.m04;
         // inferred: unused read of the head of the party (the original keeps the test of lbl_8087F8A0)
         if (lbl_8087F8A0 != 0) {
@@ -1599,36 +1634,11 @@ void TacView::fn_805AC758() {
             SetLayoutValue_unk(&mLayouts.mSelect->mData.m10, "fade", fade);
             SetLayoutValue_unk(&mLayouts.mHpFlash->mData.m10, "fade", fade);
         }
-        CharaIdEntry_unk* info = chara->m60;
-        if (info != 0) {
-            mLayouts.mFace->MeltTask();
-            SetLayoutText_unk(&mLayouts.mFace->mData.m10, "chara_name", (const wchar_t*)info->mShortName);
-            fn_804A4AEC(mLayouts.mFace, info, 4, 2);
-        }
+        ShowFace_unk(mLayouts, chara->m60);
+        int hp = (int)chara->mStatus.m04;
         float rate = chara->mStatus.m04 / (float)chara->mStatus.mParamB.m84;
         int count = chara->mStatus.m224;
-        int wait = chara->mStatus.m300;
-        mLayouts.mSelect->SetNumber_unk("nowHP", (int)chara->mStatus.m04, 0);
-        SetLayoutValue_unk(&mLayouts.mSelect->mData.m10, "hpRate", rate);
-        if (rate < 0.3f) {
-            mLayouts.mHpFlash->MeltTask();
-            mLayouts.mSelect->SetColor_unk("barColor", 255.0f, 0.0f, 0.0f);
-            mLayouts.mHpFlash->SetColor_unk("flashColor", 255.0f, 0.0f, 0.0f);
-        } else if (rate < 0.6f) {
-            mLayouts.mHpFlash->MeltTask();
-            mLayouts.mSelect->SetColor_unk("barColor", 255.0f, 180.0f, 20.0f);
-            mLayouts.mHpFlash->SetColor_unk("flashColor", 255.0f, 180.0f, 20.0f);
-        } else {
-            mLayouts.mSelect->SetColor_unk("barColor", 255.0f, 255.0f, 255.0f);
-            mLayouts.mHpFlash->SetColor_unk("flashColor", 255.0f, 255.0f, 255.0f);
-        }
-        if (wait <= 0) {
-            SetLayoutValue_unk(&mLayouts.mSelect->mData.m10, "colOn", 1.0f);
-            mLayouts.mSelect->mFrame = 20.0f * (5 - count) + 30.0f;
-        } else {
-            SetLayoutValue_unk(&mLayouts.mSelect->mData.m10, "colOn", 0.0f);
-            mLayouts.mSelect->mFrame = 0.0f > 15.0f * (2 - wait) ? 0.0f : 15.0f * (2 - wait);
-        }
+        ShowHp_unk(mLayouts, hp, rate, count, chara->mStatus.m300);
         if (count <= 1) {
             SetLayoutValue_unk(&mLayouts.mSelect->mData.m10, "colR", 255.0f);
             SetLayoutValue_unk(&mLayouts.mSelect->mData.m10, "colG", 0.0f);
@@ -1647,8 +1657,7 @@ void TacView::fn_805AC758() {
             if (skill != 0) {
                 mLayouts.mDirs[i]->MeltTask();
                 atn::D2A_DrawRect text = mLayouts.mDirs[i]->GetRect_unk("TextMain");
-                mLayouts.mDirs[i]->SetValue0_unk("msgLen", fn_8006EF48(lbl_8087EEC8, text.w, (const wchar_t*)((HitInfo_unk*)m54.m54[i])->mName,
-                                        0.0f, 1, 1));
+                mLayouts.mDirs[i]->SetValue0_unk("msgLen", fn_8006EF48(lbl_8087EEC8, text.w, (const wchar_t*)((HitInfo_unk*)m54.m54[i])->mName, 1, 1, 0.0f));
                 mLayouts.mDirs[i]->SetText_unk("text", (const wchar_t*)((HitInfo_unk*)m54.m54[i])->mName);
                 mLayouts.mDirs[i]->SetText_unk("textSub", (const wchar_t*)((HitInfo_unk*)m54.m54[i])->mName);
                 if (i == (int)m54.mObj) {

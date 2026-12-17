@@ -66,7 +66,7 @@ inline void gmk::WindyArea_unk::Setup_unk() {
     Mtx rot;
     PSMTXRotRad(rot, 'y', mRotY);
     PSMTXMultVec(rot, &mDir, &mDir);
-    mHalf.Set_unk(mSizeX * 0.5f, mSizeY * 0.5f, mSizeZ * 0.5f);
+    mHalf.Set_unk(mSizeX / 2.0f, mSizeY / 2.0f, mSizeZ / 2.0f);
     atn::Matrix3x4& m = mMtx;
     m.SetIdentity();
     {
@@ -76,10 +76,9 @@ inline void gmk::WindyArea_unk::Setup_unk() {
         PSMTXConcat(m.m, r, t);
         __MtxCopy(m.m, t);
     }
-    atn::Vector3 center = mPos + mDir * mSizeZ * 0.5f + atn::Vector3(0.0f, mSizeY * 0.5f, 0.0f);
-    m.m[0][3] = center.x;
-    m.m[1][3] = center.y;
-    m.m[2][3] = center.z;
+    atn::Vector3 center = mPos + mDir * mSizeZ * 0.5f + atn::Vector3(0.0f, mSizeY / 2.0f, 0.0f);    mMtx.m[0][3] = center.x;
+    mMtx.m[1][3] = center.y;
+    mMtx.m[2][3] = center.z;
 }
 
 namespace gmk {
@@ -107,8 +106,6 @@ int WindyItem::vf0C() {
     return fn_803EC91C() == 0;
 }
 
-// NONMATCHING: 98.94% - registers of the hoisted constants 0.0f/1.0f/0.5f (rotated by one). The
-// half size through Set_unk and the matrix through a reference fixed the rest.
 void WindyItem::Start() {
     m54 = 1;
     ResetWait_unk();
@@ -121,6 +118,27 @@ void WindyItem::Start() {
 
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 
+extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
+// inferred: point of a segment of a path at `u` (0..1); name invented
+inline atn::Vector3 Point_unk(const gmk::WindyPath_unk& path, int i, float u) {
+            if (i < 0) {
+                return path.mStart;
+            }
+            if (i >= path.mCount - 1) {
+                return path.mEnd;
+            }
+            if (path.mCount < 2) {
+                return lbl_807C7030;
+            }
+            const gmk::WindyCoef_unk& x = path.mX[i];
+            const gmk::WindyCoef_unk& y = path.mY[i];
+            const gmk::WindyCoef_unk& z = path.mZ[i];
+            atn::Vector3 r;
+            r.x = x.m0 + u * (x.m1 + u * (x.m2 + x.m3 * u));
+            r.y = y.m0 + u * (y.m1 + u * (y.m2 + y.m3 * u));
+            r.z = z.m0 + u * (z.m1 + u * (z.m2 + z.m3 * u));
+            return r;
+}
 // inferred: point of a path at the parameter `t` (0..1); names invented
 inline atn::Vector3 Eval_unk(const gmk::WindyPath_unk& path, float t) {
     if (t <= 0.0f) {
@@ -131,7 +149,8 @@ inline atn::Vector3 Eval_unk(const gmk::WindyPath_unk& path, float t) {
     }
     float d = path.mScale * t;
     for (int i = 0; i < path.mCount - 1; i++) {
-        float len = path.mLength.mData[i];
+        const float* length = &path.mLength[(unsigned int)i];
+        float len = *length;
         if (d <= len) {
             float u;
             if (0.0f == d) {
@@ -139,24 +158,7 @@ inline atn::Vector3 Eval_unk(const gmk::WindyPath_unk& path, float t) {
             } else {
                 u = d / len;
             }
-            if (i < 0) {
-                return path.mStart;
-            }
-            if (i >= path.mCount - 1) {
-                return path.mEnd;
-            }
-            if (path.mCount < 2) {
-                return lbl_807C7030;
-            }
-            const gmk::WindyCoef_unk& x = path.mX.mData[i];
-            const gmk::WindyCoef_unk& y = path.mY.mData[i];
-            const gmk::WindyCoef_unk& z = path.mZ.mData[i];
-            atn::Vector3 r;
-            r.x = x.m0 + u * (x.m1 + u * (x.m2 + x.m3 * u));
-            r.y = y.m0 + u * (y.m1 + u * (y.m2 + y.m3 * u));
-            r.z = z.m0 + u * (z.m1 + u * (z.m2 + z.m3 * u));
-            return r;
-        }
+            return Point_unk(path, i, u);        }
         d -= len;
     }
     return path.mStart;
@@ -209,16 +211,17 @@ void WindyItem::vf10() {
         return;
     }
     mArea = 0;
-    CharaTask* player = lbl_8087F8A0 != 0 ? (CharaTask*)lbl_8087F8A0->mHead : 0;
     WindySphere_unk sphere;
+    atn::Vector3& center = sphere.mCenter;
+    CharaTask* player = lbl_8087F8A0 != 0 ? (CharaTask*)lbl_8087F8A0->mHead : 0;
     if (player != 0) {
-        sphere.mCenter = player->m614;
+        center = player->m614;
         sphere.mRadius = player->m620;
     } else {
-        sphere.mCenter = atn::RenderManager::instance_->mCamera.mPos;
+        center = atn::RenderManager::instance_->mCamera.mPos;
         sphere.mRadius = 5.0f;
     }
-    for (unsigned int i = 0; i < mAreas.size(); i++) {
+    for (int i = 0; i < mAreas.size(); i++) {
         if (fn_80051CD8(&sphere, &mAreas[i].mHalf)) {
             mArea = &mAreas[i];
             break;
@@ -297,7 +300,7 @@ void WindyItem::vf10() {
             if (mED0 == 2 && fn_80051B70(line, &ball) != 0 && CanSee_unk(line[0], ball)) {
                 mED0 = 0;
                 mED4 = i;
-                player->mMotion.fn_80097C08(3, 100, 0, 0, 1, 0.0f, 0.1f);
+                player->mMotion.fn_80097C08(3, 100, 0.0f, 0, 0, 1, 0.1f);
                 player->mMotion.mTracks[3].m0C = 1.5f;
             }
             if (dist < 600.0f && CanSee_unk(line[0], ball)) {
@@ -390,8 +393,6 @@ void WindyItem::vf10() {
 }
 
 // inferred: debug drawing of the areas and of the paths of the blown items
-// NONMATCHING: 97.2% - registers of the hoisted constants of Setup_unk (as in Start) and of the
-// segment loop of Eval_unk
 void WindyItem::vf14() {
     if (mF08 == 0) {
         return;
@@ -404,14 +405,14 @@ void WindyItem::vf14() {
         if (slot.mState != 2) {
             continue;
         }
-        lbl_8087EEB0->fn_80063D3C(atn::Vector3(slot.mMtx.m[0][3], slot.mMtx.m[1][3], slot.mMtx.m[2][3]), 1.0f, 0.0f, 0xFFFF8800);
+        lbl_8087EEB0->fn_80063D3C(slot.mMtx.GetTrans_unk(), 1.0f, 0.0f, 0xFFFF8800);
         for (float t = 0.0f; t < 1.0f; t += 0.01f) {
             atn::Vector3 a = Eval_unk(slot.mPath, t);
             atn::Vector3 b = Eval_unk(slot.mPath, t + 0.01f);
             lbl_8087EEB0->fn_80063764(a, b, 0.0f, 0x5500FFFF);
         }
     }
-    for (unsigned int i = 0; i < mAreas.size(); i++) {
+    for (int i = 0; i < mAreas.size(); i++) {
         lbl_8087EEB0->fn_800629F0(lbl_807C7030, mAreas[i].mHalf, 0.0f, 0xFFFFFF00, &mAreas[i].mMtx);
     }
 }
@@ -482,20 +483,20 @@ void WindyItem::vf70(int state) {
 } // namespace gmk
 
 // inferred: starts a gust in the area of the player (name unknown)
-// NONMATCHING: 96.7% - the address of the sphere is computed once before the branch in the original.
 void gmk::WindyItem::fn_804392C0() {
     if (mArea == 0) {
         return;
     }
     mED8 = mEDC + mEE0 * mEE4;
     if (lbl_8087F3C0 != 0) {
-        CharaTask* player = lbl_8087F8A0 != 0 ? (CharaTask*)lbl_8087F8A0->mHead : 0;
         WindySphere_unk sphere;
+        atn::Vector3& center = sphere.mCenter;
+        CharaTask* player = lbl_8087F8A0 != 0 ? (CharaTask*)lbl_8087F8A0->mHead : 0;
         if (player != 0) {
-            sphere.mCenter = player->m614;
+            center = player->m614;
             sphere.mRadius = player->m620;
         } else {
-            sphere.mCenter = atn::RenderManager::instance_->mCamera.mPos;
+            center = atn::RenderManager::instance_->mCamera.mPos;
             sphere.mRadius = 5.0f;
         }
         atn::Vector3 pos = sphere.mCenter;
@@ -566,6 +567,7 @@ inline void gmk::WindyPath_unk::Build_unk(const atn::Vector3* pts, int n) {
 
 // inferred: segment [a, b] (name invented)
 struct WindySegment_unk {
+    WindySegment_unk() {}
     WindySegment_unk(const atn::Vector3& a, const atn::Vector3& b) : mA(a), mB(b) {}
     // inferred: point of the segment nearest to `p`
     atn::Vector3 Nearest_unk(const atn::Vector3& p) const {
@@ -583,9 +585,10 @@ struct WindySegment_unk {
     atn::Vector3 mB;
 };
 
+static inline const atn::Vector3& CameraPos_unk() { return atn::RenderManager::instance_->mCamera.mPos; }
 // inferred: starts a blown item in the area of the player (name unknown)
-// NONMATCHING: 94.63% - the original copies the start of the segment before computing its end (and
-// rounds both z with frsp); registers of the inlined Build_unk/Eval_unk
+// NONMATCHING: 99.58% - the offset of the first loop of Build_unk is set to zero before the test of the
+// unrolled loop in the original (li r5, 0 next to i = 0)
 void gmk::WindyItem::fn_80439574(WindySlot_unk* slot) {
     if (slot->mState != 0) {
         return;
@@ -604,9 +607,11 @@ void gmk::WindyItem::fn_80439574(WindySlot_unk* slot) {
     if (player != 0) {
         eye = player->mPos;
     } else {
-        eye = atn::RenderManager::instance_->mCamera.mPos;
+        eye = CameraPos_unk();
     }
-    WindySegment_unk seg(mArea->mPos, mArea->mPos + mArea->mDir * sz);
+    WindySegment_unk seg;
+    seg.mA = mArea->mPos;
+    seg.mB = seg.mA + mArea->mDir * sz;
     atn::Vector3 nearest = seg.Nearest_unk(eye);
     atn::Vector3 base = nearest - mArea->mDir * 500.0f;
     int n = rand() % 6 + 6;
@@ -630,8 +635,6 @@ void gmk::WindyItem::fn_80439574(WindySlot_unk* slot) {
 }
 
 // inferred: update of a blown item (name unknown)
-// NONMATCHING: 98.56% - registers of the segment loop of the inlined path evaluation (Eval_unk:
-// the index and the byte offset are swapped)
 void gmk::WindyItem::fn_8043A08C(WindySlot_unk* slot) {
     switch (slot->mState) {
     case 1:
@@ -667,7 +670,7 @@ void gmk::WindyItem::fn_8043A08C(WindySlot_unk* slot) {
             for (int i = mEE4 - 1; i > 0; i--) {
                 pitch *= 1.122462f;
             }
-            sound.fn_800CB688(0, pitch < 2.0f ? pitch : 2.0f);
+            sound.fn_800CB688(pitch < 2.0f ? pitch : 2.0f, 0);
             slot->mAnime.fn_80450778();
             slot->mState = 4;
         }

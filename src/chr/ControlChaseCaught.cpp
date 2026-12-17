@@ -86,7 +86,7 @@ ControlChaseCaught::ControlChaseCaught(Chara_unk* chara, CharaTask* catcher, int
     Motion_unk* motion = mChara->GetModel_unk();
     motion->m34C = 1;
     motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, 0x84, 0, 0, 1, 0.0f, 0.1f);
+    motion->fn_80097C08(0, 0x84, 0.0f, 0, 0, 1, 0.1f);
     motion->mTracks[0].m0C = 1.0f;
 }
 
@@ -120,7 +120,7 @@ ControlChaseHeld::ControlChaseHeld(Chara_unk* chara, CharaTask* catcher, int pre
     Motion_unk* motion = mChara->GetModel_unk();
     motion->m34C = 1;
     motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, 0x85, 1, 0, 1, 0.0f, 0.1f);
+    motion->fn_80097C08(0, 0x85, 0.0f, 1, 0, 1, 0.1f);
     motion->mTracks[0].m0C = 1.0f;
     m18 = 30;
     m1C = 90;
@@ -156,7 +156,7 @@ inline ControlChaseRelease::ControlChaseRelease(Chara_unk* chara) : ControlBase(
     Motion_unk* motion = mChara->GetModel_unk();
     motion->m34C = 1;
     motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, 0x86, 0, 0, 1, 0.0f, 0.1f);
+    motion->fn_80097C08(0, 0x86, 0.0f, 0, 0, 1, 0.1f);
     motion->mTracks[0].m0C = 1.0f;
 }
 
@@ -207,7 +207,7 @@ int ControlChaseAssist::vf0C() {
             m08 = true;
             motion->m34C = 1;
             motion->mTracks[0].m20 = 1.0f;
-            motion->fn_80097C08(0, 0x8A, 1, 0, 1, 0.0f, 0.1f);
+            motion->fn_80097C08(0, 0x8A, 0.0f, 1, 0, 1, 0.1f);
             motion->mTracks[0].m0C = 1.0f;
             Chara_unk* c1 = mChara;
             atn::VecAssign_unk(d, leader->mPos - c1->mPos);
@@ -217,7 +217,7 @@ int ControlChaseAssist::vf0C() {
             atn::Vector3 rot = d.ToRotation_unk();
             motion->m34C = 1;
             motion->mTracks[0].m20 = 1.0f;
-            motion->fn_80097C08(0, mChara->m484[3], 1, 0, 1, 0.0f, 0.1f);
+            motion->fn_80097C08(0, mChara->m484[3], 0.0f, 1, 0, 1, 0.1f);
             motion->mTracks[0].m0C = 1.0f;
             mChara->vf34(rot, 1, 1.0f, 1.5f);
         }
@@ -294,7 +294,7 @@ ControlChaseCatch::ControlChaseCatch(Chara_unk* chara, CharaTask* target) : Cont
     Motion_unk* motion = mChara->GetModel_unk();
     motion->m34C = 1;
     motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, 0x87, 0, 0, 1, 0.0f, 0.1f);
+    motion->fn_80097C08(0, 0x87, 0.0f, 0, 0, 1, 0.1f);
     motion->mTracks[0].m0C = 1.0f;
     mChara->mPos = chara->mPos + atn::Vector3(0.0f, -0.5f, 0.0f);
 }
@@ -335,7 +335,7 @@ inline ControlChaseHold::ControlChaseHold(Chara_unk* chara, CharaTask* target) :
     Motion_unk* motion = mChara->GetModel_unk();
     motion->m34C = 1;
     motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, 0x88, 1, 0, 1, 0.0f, 0.1f);
+    motion->fn_80097C08(0, 0x88, 0.0f, 1, 0, 1, 0.1f);
     motion->mTracks[0].m0C = 1.0f;
 }
 
@@ -378,7 +378,7 @@ inline ControlChaseReleased::ControlChaseReleased(Chara_unk* chara, CharaTask* t
     Motion_unk* motion = mChara->GetModel_unk();
     motion->m34C = 1;
     motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, 0x89, 0, 0, 1, 0.0f, 0.1f);
+    motion->fn_80097C08(0, 0x89, 0.0f, 0, 0, 1, 0.1f);
     motion->mTracks[0].m0C = 1.0f;
 }
 
