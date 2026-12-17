@@ -1038,8 +1038,6 @@ void Em206EggMonster::fn_802C4858() {
     m15B4 = 0;
 }
 
-// NONMATCHING: 97% - the original addresses the camera mode (0x4D8) and the look point (0x97C) through base
-// registers (same open case as Em101ElderZesya::fn_8025922C)
 // inferred: death (the camera follows the egg with the parameters of mode 4)
 void Em206EggMonster::fn_802C4B70() {
     m1590 = 0;
@@ -1060,7 +1058,7 @@ void Em206EggMonster::fn_802C4B70() {
     PlayEffectM_unk(lbl_8087F3C0, &m16A4, &mMotion);
     GameTask* field = lbl_8087F430;
     atn::Vector3 pos = GetNodePos_unk(mMotion.GetNodeMtx_unk("neck"));
-    GameCameraModeParam_unk* cam = &field->mCamera.m46C;
+    GameCameraModeParam_unk* const& cam = &field->mCamera.m46C;
     GameCameraParam_unk param = field->mCamera.m51C;
     param.m08 = 0.0f;
     param.m04 = 0.61086524f;

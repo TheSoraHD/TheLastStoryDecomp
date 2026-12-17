@@ -12,7 +12,6 @@ extern "C" char lbl_8087D710[2]; // inferred: " " (field separators of the tab C
 #define LS_MIN(a, b) ((a) < (b) ? (a) : (b))
 #define LS_MAX(a, b) ((a) > (b) ? (a) : (b))
 
-// NONMATCHING: 99.51% - register allocation of the loop (offset of the key and base of the string pool swapped)
 void LipSyncData_unk::fn_8007A530(const char* text, int size) {
     atn::CsvTab csv(text, size);
     csv.fn_8005BCE8(lbl_8087D710);
@@ -25,7 +24,7 @@ void LipSyncData_unk::fn_8007A530(const char* text, int size) {
             break;
         }
         const char* s;
-        LipSyncKey_unk* key = &mKeys[i];
+        LipSyncKey_unk* key = &mKeys[(int)i];
         s = csv.fn_8005B9CC();
         key->mVowel = strcmp(s, "A") == 0   ? 0
                       : strcmp(s, "I") == 0 ? 1

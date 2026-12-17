@@ -1,0 +1,20 @@
+diff --git a/src/game/EnemyTrista.cpp b/src/game/EnemyTrista.cpp
+index 9a1d0a8..e7badd4 100644
+--- a/src/game/EnemyTrista.cpp
++++ b/src/game/EnemyTrista.cpp
+@@ -519,13 +519,14 @@ void EnemyTrista::fn_8035D294() {
+             atn::Vector3 pos = mPos;
+             pos.y += 15.0f;
+             if (m14D8 == 0) {
++                GameCameraModeParam_unk* const& cam = &field->mCamera.m46C;
+                 GameCameraParam_unk param = field->mCamera.m51C;
+                 field->mCamera.m834 = this;
+                 param.m08 = -0.43633232f;
+                 param.m04 = 0.7853982f;
+                 param.m00 = 15.0f;
+                 param.m10 = 8.0f;
+-                field->mCamera.m46C.SetMode_unk(4, param);
++                cam->SetMode_unk(4, param);
+                 atn::Vector3 look = mPos;
+                 look.y += 25.0f;
+                 field->mCamera.fn_8026610C(look, 0.0f, 0);

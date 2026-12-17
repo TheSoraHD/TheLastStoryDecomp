@@ -1531,7 +1531,7 @@
   "classes": [
    "Em101LittleZesyaSecond"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em201ZanGurg.cpp",
@@ -3338,7 +3338,7 @@
    "Chara1154_unk",
    "LipSyncData_unk"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/Pad_unk.cpp",
