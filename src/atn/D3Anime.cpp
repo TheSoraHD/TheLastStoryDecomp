@@ -79,8 +79,11 @@ void D3Anime::vf10() {
     }
 }
 
-// NONMATCHING: 99.53% - only r4/r5 swapped for the busy flag and the reloaded task pointer in the
-// inlined load check (vf10 with the same inline matches); tried other forms of the inline/test
+// inferred: the frustum of the camera of a render manager, held by an object
+struct FrustumRef_unk {
+    ::Frustum_unk* p;
+    FrustumRef_unk(RenderManager* m) : p(&m->mCamera.mFrustum) {}
+};
 void D3Anime::vf14() {
     if (!mEnabled) {
         return;
@@ -105,9 +108,9 @@ void D3Anime::vf14() {
         // inferred: the radius is a folded constant (sqrt(180000.0)), so it was written with literals
         Sphere sphere;
         sphere.mCenter = mPos + Vector3(300.0f, 300.0f, 0.0f);
-        ::Frustum_unk* frustum = GetFrustum_unk(RenderManager::instance_);
+        FrustumRef_unk frustum(RenderManager::instance_);
         sphere.mRadius = sqrt(300.0f * 300.0f + 300.0f * 300.0f + 0.0f * 0.0f);
-        if (!IsCulled_unk(frustum, sphere)) {
+        if (!IsCulled_unk(frustum.p, sphere)) {
             Draw();
         }
     }

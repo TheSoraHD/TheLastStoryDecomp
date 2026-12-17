@@ -621,18 +621,22 @@ int Loader::fn_8046ECC8() {
     return !m3EE0->IsFlag_unk(2);
 }
 
+// inferred: the layout of a task, held by an object
+struct LayoutRef_unk {
+    atn::D2A_Layout_unk* p;
+    LayoutRef_unk(D2A_Task* t) : p(&t->mData.m10) {}
+    void SetValue(const char* name, int index, float value) { p->fn_801FED24(fn_800DC6B4(name), index, value); }
+};
 // inferred: places the dots after the loading message (name invented)
 static inline void SetDotPos_unk(Loader* loader) {
     void* text = loader->m3EE0->mData.m10.fn_801FEC74("string0011");
     if (text != 0) {
         D2APoint_unk pos = GetPanePos_unk(loader->m3EE0, "message_0011");
         float w = fn_8006EF48(lbl_8087EEC8, pos.w, fn_800A4450(text, 0, 0).data(), 1, 4, 0.0f);
-        SetPaneValue_unk(&loader->m3EE0->mData.m10, "dotpos", 0, 35.0f + w);
+        LayoutRef_unk(loader->m3EE0).SetValue("dotpos", 0, 35.0f + w);
     }
 }
 
-// NONMATCHING: 99.92% - register of the layout of the "dotpos" call (r28, the one of `text`, in the
-// original)
 void Loader::fn_8046ECDC(int show) {
     SetPaneValue_unk(&this->m3EE0->mData.m10, "batteryMsg", 0.0f);
     SetDotPos_unk(this);

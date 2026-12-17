@@ -179,17 +179,19 @@ static inline GXColor RainARGB_unk(unsigned int argb) {
     return c;
 }
 
-// NONMATCHING: 99.72% - `this`, the screen size and the 0xFFFFFF of GXSetCopyClear in other saved registers
-// (~16 variants; the colors built by inline helpers give the stack slots of the original)
+// inferred: size of the frame kept in one object (its members are ranked after the GXSetCopyClear constant)
+struct ScreenSize_unk {
+    int w, h;
+    ScreenSize_unk(int a, int b) : w(a), h(b) {}
+};
 void PostFxRain::vf10(RenderManager* view) {
     if (!fn_800B0A48()) {
         return;
     }
-    int fullW = lbl_8087EEE0->mWidth;
-    int fullH = lbl_8087EEE0->mHeight;
-    int w = fullW >> 1;
-    int h = fullH >> 1;
-    void* image = lbl_8087EF8C->fn_800A96AC(fullW, fullH, 1);
+    ScreenSize_unk full(lbl_8087EEE0->mWidth, lbl_8087EEE0->mHeight);
+    int w = full.w >> 1;
+    int h = full.h >> 1;
+    void* image = lbl_8087EF8C->fn_800A96AC(full.w, full.h, 1);
     GXInitTexObj(&m60, image, w, h, 1, 0, 0, 0);
     GXInitTexObjLOD(&m60, 1, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
     GXPixModeSync();
@@ -262,7 +264,7 @@ void PostFxRain::vf10(RenderManager* view) {
     atn::RenderManager::instance_->fn_800BFB70();
     GXSetBlendMode(0, 1, 0, 3);
     if (lbl_8087EFA8->m2AC.mDebug != 0 || lbl_8087EFA8->m2BC.mDebug != 0) {
-        lbl_8087EEB0->fn_8005DF90(-1, &m60, 0, 16.0f, 16.0f, 0.0f, fullW / 3.0f, fullH / 3.0f);
+        lbl_8087EEB0->fn_8005DF90(-1, &m60, 0, 16.0f, 16.0f, 0.0f, full.w / 3.0f, full.h / 3.0f);
     }
 }
 
