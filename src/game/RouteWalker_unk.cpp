@@ -229,9 +229,33 @@ int RouteWalker_unk::fn_801255C8() {
     return 0;
 }
 
-// NONMATCHING: 98.2% - registers only: `this` and the route table swap r31/r30 (and the volatile registers of the
-// inlined fn_80127D8C follow); the squared lengths are written with PSVECSquareMag (with LengthSq_unk and
-// Abs_unk the function goes over the inline budget and calls fn_80127D8C and the helpers)
+// inferred: the helpers of the update below (names invented). They go through inlines because the registers and
+// the stack slots of fn_80126214 ask for it (the route table ends below `this` in the priority of registers)
+// inferred: turns a direction around the vertical axis
+static inline void RotateY_unk(atn::Vector3& v, float angle) {
+    Mtx rot;
+    PSMTXRotRad(rot, 'y', angle);
+    PSMTXMultVec(rot, &v, &v);
+}
+
+// inferred: position of a character
+static inline const atn::Vector3& PosOf_unk(const chr::Chara_unk* chara) { return chara->mPos; }
+
+// inferred: radius of a character
+static inline float RadiusOf_unk(const chr::Chara_unk* chara) { return chara->m5B0; }
+
+static inline void SetFlag29_unk(chr::Chara_unk* chara, int on) { chara->mFlag29 = on; }
+
+// inferred: GameScene::FindPlace_unk with the array read inside the loop through operator[]
+static inline gs::WarpPoint* FindPlace2_unk(GameScene* table, int id) {
+    for (unsigned int i = 0; i < (unsigned int)table->m78.mSize; i++) {
+        if (id == table->m78[i].mId) {
+            return &table->m78[i];
+        }
+    }
+    return 0;
+}
+
 // inferred: update of the walk (every frame): stops when the route is no longer valid; otherwise updates the
 // direction to the goal of the current step, advances to the next point of the route when the character is
 // near it, handles the links (hide routes), the goals of the modes and replans when the character is stuck
@@ -240,21 +264,20 @@ void RouteWalker_unk::fn_80126214() {
         fn_80127D8C(0, 0, 0);
         return;
     }
+    GameSceneRoute_unk route;
     GameScene* table = GetGameScene();
-    m58 = m4C - mChara->mPos;
+    m58 = m4C - PosOf_unk(mChara);
     switch (mMode) {
     case 0:
         if (m44 == 4) {
-            const atn::Vector3* pos = &mTarget->mPos;
+            const atn::Vector3* pos = &PosOf_unk(mTarget);
             mPointB = ((GameScene*)table)->fn_803C1560(pos, mChara->fn_80179D44(), 0, mA0, 1, -1.0f);
         } else if (m44 == 5) {
             mPointB = ((GameScene*)table)->fn_803C1560(&m30, mChara->fn_80179D44(), 0, mA0, 1, -1.0f);
         } else if (m44 == 7) {
-            atn::Vector3 pos = mTarget->mPos;
+            atn::Vector3 pos = PosOf_unk(mTarget);
             atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-            Mtx rot;
-            PSMTXRotRad(rot, 'y', mTarget->mRot.y);
-            PSMTXMultVec(rot, &dir, &dir);
+            RotateY_unk(dir, mTarget->mRot.y);
             Mtx rot2;
             PSMTXRotRad(rot2, 'y', m9C);
             PSMTXMultVec(rot2, &dir, &dir);
@@ -272,25 +295,23 @@ void RouteWalker_unk::fn_80126214() {
             if (mPointA > 0) {
                 m4C = GetPointPosAt_unk(this, mPointA);
             } else {
-                m4C = mChara->mPos;
+                m4C = PosOf_unk(mChara);
             }
-            m58 = m4C - mChara->mPos;
+            m58 = m4C - PosOf_unk(mChara);
         } else if (m44 == 4) {
-            atn::Vector3 d = mTarget->mPos - mChara->mPos;
-            if ((float)__fabs(d.y) > 30.0f) {
+            atn::Vector3 d = PosOf_unk(mTarget) - PosOf_unk(mChara);
+            if (atn::Abs_unk(d.y) > 30.0f) {
                 d.y = 0.0f;
             }
             if (PSVECSquareMag(&d) < mRadius * mRadius) {
                 fn_80127D8C(0, 0, 0);
             }
         } else if (m44 == 5) {
-            atn::Vector3 d = mChara->mPos - m30;
-            if (PSVECSquareMag(&d) < mRadius * mRadius) {
+            if (PSVECSquareMag(&(PosOf_unk(mChara) - m30)) < mRadius * mRadius) {
                 fn_80129144();
             }
         } else if (m44 == 6) {
-            atn::Vector3 d = mChara->mPos - mTarget->mPos;
-            if (PSVECSquareMag(&d) < mRadius * mRadius) {
+            if (PSVECSquareMag(&(PosOf_unk(mChara) - PosOf_unk(mTarget))) < mRadius * mRadius) {
                 fn_80129144();
             }
         }
@@ -299,17 +320,16 @@ void RouteWalker_unk::fn_80126214() {
         float radius = mChara->m5B0;
         if (PSVECSquareMag(&m58) < 2.0f * (2.0f * radius * radius) ||
             ((float)__fabs(m58.y) < 10.0f &&
-             (m58.x * m58.x + m58.z * m58.z) < 1.5f * (1.5f * mChara->m5B0 * mChara->m5B0))) {
-            GameSceneRoute_unk route;
+             (m58.x * m58.x + m58.z * m58.z) < 1.5f * (1.5f * RadiusOf_unk(mChara) * RadiusOf_unk(mChara)))) {
             if (lbl_8087F430->fn_8036DAF4(&route, mChara, 0, mLink) != 0) {
                 mChara->fn_80153698(&route, 0);
                 if (m1C == 3) {
                     fn_80127D8C(1, 0, 0);
                 } else {
                     if (m1C == 1) {
-                        mChara->mFlag29 = 1;
+                        SetFlag29_unk(mChara, 1);
                     } else {
-                        mChara->mFlag29 = 0;
+                        SetFlag29_unk(mChara, 0);
                     }
                     m4C = table->mAC.mData[mLink - 1].mPos;
                     m58 = m1C == 1 ? route.mDir : atn::Vector3(-route.mDir.x, -route.mDir.y, -route.mDir.z);
@@ -327,18 +347,18 @@ void RouteWalker_unk::fn_80126214() {
         break;
     case 3:
         if (PSVECSquareMag(&m58) < mRadius * mRadius) {
-            gs::WarpPoint* place = table->FindPlace_unk(mPlace);
+            gs::WarpPoint* place = FindPlace2_unk(table, mPlace);
             float angle = atn::WrapAngle_unk(place->m14 - mChara->mRot.y);
             if (((unsigned int)m48 & 8) == 8 || (float)__fabs(angle) < 0.20943952f) {
                 fn_80127D8C(0, 0, 0);
             } else {
-                m4C = mChara->mPos;
+                m4C = PosOf_unk(mChara);
                 atn::Vector3 dir(0.0f, 0.0f, 0.1f);
                 Mtx rot;
                 PSMTXRotRad(rot, 'y', place->m14);
                 PSMTXMultVec(rot, &dir, &dir);
-                m4C += dir;
-                m58 = m4C - mChara->mPos;
+                m4C.x += dir.x; m4C.y += dir.y; m4C.z += dir.z;
+                m58 = m4C - PosOf_unk(mChara);
             }
         }
         break;
@@ -347,8 +367,8 @@ void RouteWalker_unk::fn_80126214() {
             ((float)__fabs(m58.y) > 30.0f && (m58.x * m58.x + m58.z * m58.z) < mRadius * mRadius)) {
             fn_80127D8C(0, 0, 0);
         } else {
-            m4C = mTarget->mPos;
-            m58 = m4C - mChara->mPos;
+            m4C = PosOf_unk(mTarget);
+            m58 = m4C - PosOf_unk(mChara);
         }
         break;
     }
@@ -358,24 +378,23 @@ void RouteWalker_unk::fn_80126214() {
             if (((unsigned int)m48 & 8) == 8 || (float)__fabs(angle) < 0.20943952f) {
                 fn_80127D8C(0, 0, 0);
             } else {
-                m4C = mChara->mPos;
+                m4C = PosOf_unk(mChara);
                 atn::Vector3 dir(0.0f, 0.0f, 0.1f);
                 Mtx rot;
                 PSMTXRotRad(rot, 'y', m3C);
                 PSMTXMultVec(rot, &dir, &dir);
-                m4C += dir;
-                m58 = m4C - mChara->mPos;
+                m4C.x += dir.x; m4C.y += dir.y; m4C.z += dir.z;
+                m58 = m4C - PosOf_unk(mChara);
             }
         } else {
             m4C = m30;
-            m58 = m4C - mChara->mPos;
+            m58 = m4C - PosOf_unk(mChara);
         }
         break;
     case 6: {
         m58 = lbl_807C7030;
-        atn::Vector3 d = mChara->mPos - mTarget->mPos;
-        if (PSVECSquareMag(&d) >= 1.2f * (1.2f * (mRadius * mRadius))) {
-            const atn::Vector3* pos = &mTarget->mPos;
+        if (PSVECSquareMag(&(PosOf_unk(mChara) - PosOf_unk(mTarget))) >= 1.2f * (1.2f * (mRadius * mRadius))) {
+            const atn::Vector3* pos = &PosOf_unk(mTarget);
             int point = ((GameScene*)table)->fn_803C1560(pos, mChara->fn_80179D44(), 0, mA0, 1, -1.0f);
             if (point != mPointB) {
                 fn_80128090();
@@ -387,23 +406,20 @@ void RouteWalker_unk::fn_80126214() {
         if (PSVECSquareMag(&m58) < mRadius * mRadius) {
             fn_80127D8C(0, 0, 0);
         } else {
-            m4C = mTarget->mPos;
+            m4C = PosOf_unk(mTarget);
             atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-            Mtx rot;
-            PSMTXRotRad(rot, 'y', mTarget->mRot.y);
-            PSMTXMultVec(rot, &dir, &dir);
+            RotateY_unk(dir, mTarget->mRot.y);
             Mtx rot2;
             PSMTXRotRad(rot2, 'y', m9C);
             PSMTXMultVec(rot2, &dir, &dir);
             m4C += dir * 15.0f;
-            m58 = m4C - mChara->mPos;
+            m58 = m4C - PosOf_unk(mChara);
         }
         break;
     }
     m70 = fn_80129670(mDestPoint, mPointA);
     if (((unsigned int)m48 & 0x20) != 0x20) {
-        atn::Vector3 d = m64 - mChara->mPos;
-        float moved = PSVECSquareMag(&d);
+        float moved = PSVECSquareMag(&(m64 - PosOf_unk(mChara)));
         if (moved < 0.25f * PSVECSquareMag(&mChara->m574)) {
             if (++m98 > 30) {
                 fn_80128090();
@@ -412,7 +428,7 @@ void RouteWalker_unk::fn_80126214() {
             m98 = 0;
         }
     }
-    m64 = mChara->mPos;
+    m64 = PosOf_unk(mChara);
 }
 
 // inferred: the distances as temporaries (Length_unk), rot2 declared first and the facing in a local (stack
@@ -454,11 +470,10 @@ float RouteWalker_unk::fn_801279E8() {
 }
 
 void RouteWalker_unk::fn_80127D8C(int a, int b, int c) {
-    chr::Chara_unk* chara = mChara;
-    m4C = chara->mPos;
+    m4C = mChara->mPos;
     m58 = lbl_807C7030;
-    if (chara->CanAct_unk()) {
-        ((CharaTask*)chara)->fn_8016EB48(a, b, c);
+    if (mChara->CanAct_unk()) {
+        ((CharaTask*)mChara)->fn_8016EB48(a, b, c);
     }
     m2C = 1;
     if (mChara->mFlag31 == 0 && m44 == 1 && mLink > 0) {
@@ -473,44 +488,42 @@ void RouteWalker_unk::fn_80127D8C(int a, int b, int c) {
 }
 
 
-// NONMATCHING: the target materializes (m48 & 1) != 1 as a value (subfic/or/srwi.) before testing
-// it; the rest (fn_80127D8C inlined) is the same. Tried: bool and int locals, inline predicates
-// returning bool or int, a ternary.
+// inferred: first flag of m48 off (name invented); the negated == inside a bool inline gives the
+// subfic/subi/or of the original
+static inline bool NoFlag_unk(const RouteWalker_unk* w) { return !((w->m48 & 1) == 1); }
 int RouteWalker_unk::fn_80127EF4() {
-    if ((m48 & 1) != 1) {
+    if (NoFlag_unk(this)) {
         fn_80127D8C(0, 0, 0);
         return 1;
     }
     return 0;
 }
 
-// NONMATCHING: register allocation of the inlined planners only (the original keeps the destination in r26
-// in every case; ours puts it above the arguments)
 // inferred: plans the route of the current mode again from the position of the character
 void RouteWalker_unk::fn_80128090() {
     switch (m44) {
     case 0:
-        fn_80128508(mPointB, &mChara->mPos, m48);
+        fn_80128508(mPointB, &PosOf_unk(mChara), m48);
         break;
     case 1:
-        fn_801286F0(mLink, &mChara->mPos, m48);
+        fn_801286F0(mLink, &PosOf_unk(mChara), m48);
         break;
     case 2:
         return;
     case 3:
-        fn_80128818(mPlace, &mChara->mPos, m48);
+        fn_80128818(mPlace, &PosOf_unk(mChara), m48);
         break;
     case 4:
-        fn_80128930(mTarget, &mChara->mPos, m48);
+        fn_80128930(mTarget, &PosOf_unk(mChara), m48);
         break;
     case 5:
-        fn_80128A30(&m30, &mChara->mPos, m48, m3C);
+        fn_80128A30(&m30, &PosOf_unk(mChara), m3C, m48);
         break;
     case 6:
-        fn_80128B20(mTarget, &mChara->mPos, m48, mRadius);
+        fn_80128B20(mTarget, &PosOf_unk(mChara), mRadius, m48);
         break;
     case 7:
-        fn_80128C08(mTarget, &mChara->mPos, m48, m9C);
+        fn_80128C08(mTarget, &PosOf_unk(mChara), m9C, m48);
         break;
     }
     fn_801255C8();
@@ -580,11 +593,6 @@ void RouteWalker_unk::fn_80128818(int id, const atn::Vector3* b, int c) {
     mRadius = 3.0f;
 }
 
-// inferred: radius of a character (name invented)
-static inline float RadiusOf_unk(chr::Chara_unk* c) {
-    return c->m5B0;
-}
-
 // inferred: the radii through an inline (gives the f1/f2 of the original)
 void RouteWalker_unk::fn_80128930(chr::Chara_unk* target, const atn::Vector3* dest, int arg) {
     GameScene* table = GetGameScene();
@@ -600,7 +608,7 @@ void RouteWalker_unk::fn_80128930(chr::Chara_unk* target, const atn::Vector3* de
     mRadius = 30.0f > r ? 30.0f : r;
 }
 
-void RouteWalker_unk::fn_80128A30(const atn::Vector3* pos, const atn::Vector3* dest, int arg, float radius) {
+void RouteWalker_unk::fn_80128A30(const atn::Vector3* pos, const atn::Vector3* dest, float radius, int arg) {
     GameScene* table = GetGameScene();
     if (table != 0) {
         fn_8012539C();
@@ -614,7 +622,7 @@ void RouteWalker_unk::fn_80128A30(const atn::Vector3* pos, const atn::Vector3* d
 }
 
 
-void RouteWalker_unk::fn_80128B20(chr::Chara_unk* target, const atn::Vector3* dest, int arg, float radius) {
+void RouteWalker_unk::fn_80128B20(chr::Chara_unk* target, const atn::Vector3* dest, float radius, int arg) {
     GameScene* table = GetGameScene();
     if (table == 0 || target == 0) {
         return;
@@ -627,7 +635,7 @@ void RouteWalker_unk::fn_80128B20(chr::Chara_unk* target, const atn::Vector3* de
     mRadius = radius;
 }
 
-void RouteWalker_unk::fn_80128C08(chr::Chara_unk* target, const atn::Vector3* dest, int arg, float arg2) {
+void RouteWalker_unk::fn_80128C08(chr::Chara_unk* target, const atn::Vector3* dest, float arg2, int arg) {
     GameScene* table = GetGameScene();
     if (table == 0 || target == 0) {
         return;
@@ -708,9 +716,6 @@ int RouteWalker_unk::fn_80128CF8() {
     return 1;
 }
 
-// NONMATCHING: register allocation only: the original keeps the route table in r5 and m44 in r4 (ours the
-// other way round). Tried: a local for m44 (before and after the table), the table fetched in case 3, an inline
-// place getter, the case order and the m48 flag after the switch.
 // inferred: walks straight to the goal of the mode in m44 (the goal is in sight)
 void RouteWalker_unk::fn_80129144() {
     GameScene* table = GetGameScene();
@@ -718,23 +723,23 @@ void RouteWalker_unk::fn_80129144() {
     case 1:
         mDestPoint = mPointB;
         m4C = m10;
-        m58 = m4C - mChara->mPos;
+        m58 = m4C - PosOf_unk(mChara);
         break;
     case 3:
         mDestPoint = mPointB;
-        m4C = table->FindPlace_unk(mPlace)->mPos;
-        m58 = m4C - mChara->mPos;
+        m4C = FindPlace2_unk(table, mPlace)->mPos;
+        m58 = m4C - PosOf_unk(mChara);
         break;
     case 4:
     case 6:
     case 7: {
-        int area = mChara->mC58.mB4;
-        if (area > 0 && mTarget->mC58.mB4 > 0 && area != mTarget->mC58.mB4) {
+        int area;
+        if ((area = mChara->mC58.mB4) > 0 && mTarget->mC58.mB4 > 0 && area != mTarget->mC58.mB4) {
             fn_80127D8C(0, 0, 0);
         } else {
             mDestPoint = mPointB;
-            m4C = mTarget->mPos;
-            m58 = m4C - mChara->mPos;
+            m4C = PosOf_unk(mTarget);
+            m58 = m4C - PosOf_unk(mChara);
         }
         if (m44 == 6) {
             m48 |= 0x20;
@@ -744,7 +749,7 @@ void RouteWalker_unk::fn_80129144() {
     case 5:
         mDestPoint = mPointB;
         m4C = m30;
-        m58 = m4C - mChara->mPos;
+        m58 = m4C - PosOf_unk(mChara);
         break;
     default:
         fn_80127D8C(0, 0, 0);

@@ -301,7 +301,7 @@ void ChaserGuard::fn_8017E650() {
             }
         }
     }
-    mC58.m0C.fn_80128A30(&m14B8, &mPos, 8, 0.0f);
+    mC58.m0C.fn_80128A30(&m14B8, &mPos, 0.0f, 8);
     mC58.m0C.fn_801255C8();
     fn_8017FED0();
 }
@@ -445,7 +445,7 @@ void ChaserGuard::fn_8017F4A0(int state) {
     mLook.fn_80129A48(0.3f);
     switch (state) {
     case 4: {
-        mC58.m0C.fn_80128A30(&m14B8, &mPos, 8, 0.0f);
+        mC58.m0C.fn_80128A30(&m14B8, &mPos, 0.0f, 8);
         mC58.m0C.fn_801255C8();
         mC58.mC0 = 0;
         if (lbl_8087F098->fn_80183860(&mPos) != 0) {
@@ -461,7 +461,7 @@ void ChaserGuard::fn_8017F4A0(int state) {
         if (m14EC.size() != 0) {
             mC58.m0C.fn_80128508(m14EC[m14F8], &mPos, 8);
         } else {
-            mC58.m0C.fn_80128A30(&m14DC, &mPos, 8, m14E8);
+            mC58.m0C.fn_80128A30(&m14DC, &mPos, m14E8, 8);
         }
         mC58.m0C.fn_801255C8();
         GameUI* player = lbl_8087F490;
@@ -547,7 +547,7 @@ void ChaserGuard::fn_8017F4A0(int state) {
             target->mC58.mC0++;
             mLook.fn_80129978(&target->mMotion, "neck", lbl_807C7030, 0.3f);
         }
-        mC58.m0C.fn_80128A30(&m14B8, &mPos, 8, 0.0f);
+        mC58.m0C.fn_80128A30(&m14B8, &mPos, 0.0f, 8);
         mC58.m0C.fn_801255C8();
         GameUI* player = lbl_8087F490;
         if (player != 0) {

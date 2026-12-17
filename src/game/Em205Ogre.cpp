@@ -299,7 +299,7 @@ void Em205Ogre::vf100(int state) {
         break;
     case 11:
         if (m14F8 != 0) {
-            mC58.m0C.fn_80128A30(&m14F8->m10, &mPos, 8, 0.0f);
+            mC58.m0C.fn_80128A30(&m14F8->m10, &mPos, 0.0f, 8);
             mC58.m0C.mRadius = 0.75f * (m14F8->m5C * m14F8->m28);
             mC58.m0C.fn_801255C8();
             m14FC = 1;
