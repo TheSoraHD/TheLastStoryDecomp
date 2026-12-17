@@ -43,7 +43,7 @@ def cnt(x, y):
 def norm(x, reg=False, pila=False):
     r = []
     for i in x:
-        if i.startswith('b'): i = re.sub(r'\+[0-9a-f]+$', '+L', i)
+        if i.startswith('b'): i = re.sub(r'\+[0-9a-f]+$', '+L', re.sub(r'\+[0-9a-f]+(?= ~)', '', i))  # sin el destino provisional de los bl con reloc
         if pila:
             i = re.sub(r'-?\d+\(r1\)', 'S(r1)', i)
             i = re.sub(r'(addi\s+r\d+,r1,)-?\d+', r'\1S', i); i = re.sub(r'(stwu?x?\s+r1,)-?\d+', r'\1S', i)
