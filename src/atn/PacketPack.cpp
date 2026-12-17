@@ -50,7 +50,7 @@ extern "C" void fn_804CF198(const PackedMotion_unk* in, atn::Model* model, int i
         return;
     }
     int prev = model->mTracks[index].m00;
-    model->fn_80097C08(index, in->mMotion, in->mLoop, 0, 1, 0.0f, 0.1f);
+    model->fn_80097C08(index, in->mMotion, 0.0f, in->mLoop, 0, 1, 0.1f);
     float frame = in->mFrame / 63.0f;
     float speed = in->mSpeed / 12.7f;
     if (in->mMotion != prev || (!in->mLoop && (float)__fabs(frame - model->mTracks[index].m08) > 8.0f * speed)) {

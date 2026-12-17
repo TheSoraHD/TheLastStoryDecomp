@@ -791,7 +791,7 @@ inline void RestartMotion_unk(Em301LShade* e, int motion) {
     e->mMotion.m34C = 1;
     e->mMotion.mTracks[0].m20 = 1.0f;
     e->mMotion.mTracks[0].m0C = 1.0f;
-    e->mMotion.fn_80097C08(0, motion, 0, 0, 1, 0.0f, 0.1f);
+    e->mMotion.fn_80097C08(0, motion, 0.0f, 0, 0, 1, 0.1f);
 }
 
 // inferred: starts state 9 (absorbs, looped motion 0x33) with its effect (names invented)
@@ -802,7 +802,7 @@ inline void StartAbsorbAttack_unk(Em301LShade* e) {
     e->mMotion.m34C = 1;
     e->mMotion.mTracks[0].m20 = 1.0f;
     e->mMotion.mTracks[0].m0C = 1.0f;
-    e->mMotion.fn_80097C08(0, 0x33, 1, 0, 1, 0.0f, 0.1f);
+    e->mMotion.fn_80097C08(0, 0x33, 0.0f, 1, 0, 1, 0.1f);
     lbl_8087F430->fn_80370AE4(0x32, 3);
 }
 
@@ -1033,7 +1033,7 @@ int Em301LShade::fn_802D3C74() {
                 mMotion.m34C = 1;
                 mMotion.mTracks[0].m20 = 1.0f;
                 mMotion.mTracks[0].m0C = 1.0f;
-                mMotion.fn_80097C08(0, 0x142, 0, 0, 1, 0.0f, 0.1f);
+                mMotion.fn_80097C08(0, 0x142, 0.0f, 0, 0, 1, 0.1f);
                 lbl_8087F430->fn_80370AE4(0x32, 2);
                 m1538 = 1;
             }
@@ -1355,7 +1355,7 @@ void Em301LShade::fn_802D57B8() {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x2E, 0, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x2E, 0.0f, 0, 0, 1, 0.1f);
     fn_80232B7C(this, 1000);
     if (m14D4 != 0) {
         PlayEffect2_unk(&m1614, (atn::Model*)&mMotion);

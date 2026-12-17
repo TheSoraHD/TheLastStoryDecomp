@@ -707,28 +707,28 @@ void QuadrupedTask::vf24() {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         if (blend < 0.5f) {
-            mMotion.fn_80097C08(0, m484[0], 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, m484[0], 0.0f, 1, 0, 1, 0.1f);
             mMotion.mTracks[0].m0C = 1.0f;
         } else if (blend < 1.5f) {
-            mMotion.fn_80097C08(0, m484[1], 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, m484[1], 0.0f, 1, 0, 1, 0.1f);
             mMotion.mTracks[0].m0C = walkSpeed;
         } else {
-            mMotion.fn_80097C08(0, m484[3], 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, m484[3], 0.0f, 1, 0, 1, 0.1f);
             mMotion.mTracks[0].m0C = dashSpeed;
         }
         return;
     }
     mMotion.m34C = 3;
     float weight = Clamp01_unk(1.0f - blend);
-    mMotion.fn_80097C08(0, m484[0], 1, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, m484[0], 0.0f, 1, 0, 1, 0.1f);
     mMotion.mTracks[0].m20 = weight;
     mMotion.mTracks[0].m0C = 1.0f;
     weight = Clamp01_unk(1.0f - atn::Abs_unk(1.0f - blend));
-    mMotion.fn_80097C08(1, m484[1], 1, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(1, m484[1], 0.0f, 1, 0, 1, 0.1f);
     mMotion.mTracks[1].m0C = walkSpeed;
     mMotion.mTracks[1].m20 = weight;
     weight = Clamp01_unk(blend - 1.0f);
-    mMotion.fn_80097C08(2, m484[3], 1, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(2, m484[3], 0.0f, 1, 0, 1, 0.1f);
     mMotion.mTracks[2].m0C = dashSpeed;
     mMotion.mTracks[2].m20 = weight;
 }

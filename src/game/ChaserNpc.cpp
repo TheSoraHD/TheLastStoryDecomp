@@ -285,7 +285,7 @@ void ChaserNpc::fn_8018161C(int state) {
     case 1:
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.fn_80097C08(0, 0x8B, 1, 0, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x8B, 0.0f, 1, 0, 1, 0.1f);
         mMotion.mTracks[0].m0C = 1.0f;
         break;
     case 4: {

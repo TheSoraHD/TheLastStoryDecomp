@@ -32,7 +32,7 @@ ControlUseSkill::ControlUseSkill(Chara_unk* chara, void* data, CharaTask* target
     }
     m->m34C = 1;
     m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, mMotion, 0, 0, 1, 0.0f, 0.1f);
+    m->fn_80097C08(0, mMotion, 0.0f, 0, 0, 1, 0.1f);
     m->mTracks[0].m0C = 1.0f;
     if (data != 0 && (int)((HitInfo_unk*)data)->m02 == 4) {
         mTarget = mChara;

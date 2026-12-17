@@ -119,18 +119,18 @@ void Chicken_unk::fn_8040B668() {
         fn_8040BE88();
         break;
     case 2:
-        mModel.fn_80097C08(0, 0, 1, 0, 1, 0.0f, 0.1f);
+        mModel.fn_80097C08(0, 0, 0.0f, 1, 0, 1, 0.1f);
         mModel.mTracks[0].m0C = 1.2f;
         m42C = 0;
         fn_8040C058();
         break;
     case 3:
-        mModel.fn_80097C08(0, 0, 1, 0, 1, 0.0f, 0.1f);
+        mModel.fn_80097C08(0, 0, 0.0f, 1, 0, 1, 0.1f);
         mModel.mTracks[0].m0C = 3.0f;
         fn_8040C058();
         break;
     case 4:
-        mModel.fn_80097C08(0, 2, 1, 0, 1, 0.0f, 0.1f);
+        mModel.fn_80097C08(0, 2, 0.0f, 1, 0, 1, 0.1f);
         mModel.mTracks[0].m0C = 1.0f;
         fn_8040C610();
         break;
@@ -179,7 +179,7 @@ void Chicken_unk::fn_8040BC38() {
     mModel.mTracks[0].m20 = 1.0f;
     mModel.mTracks[0].m0C = 1.0f;
     mModel.mTracks[0].m08 = 0.0f;
-    mModel.fn_80097C08(0, 2, 1, 0, 1, 0.0f, 0.1f);
+    mModel.fn_80097C08(0, 2, 0.0f, 1, 0, 1, 0.1f);
     mModel.mFlags = (mModel.mFlags | 0x100) & ~8;
     m414 = 0.0f;
     m41C = rand() % 60 + 30;
@@ -194,7 +194,7 @@ void Chicken_unk::fn_8040BC38() {
 
 void Chicken_unk::fn_8040BE88() {
     if (m430 == 0) {
-        mModel.fn_80097C08(0, 1, 1, 0, 1, 0.0f, 0.1f);
+        mModel.fn_80097C08(0, 1, 0.0f, 1, 0, 1, 0.1f);
         mModel.mTracks[0].m0C = 0.6f;
         m430 = 1;
     }

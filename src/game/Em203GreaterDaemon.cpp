@@ -397,7 +397,7 @@ inline void Em203GreaterDaemon::PlayMotion_unk(int motion, int loop, int arg, fl
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = speed;
-    mMotion.fn_80097C08(0, motion, loop, arg, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, motion, 0.0f, loop, arg, 1, 0.1f);
 }
 
 // inferred: turns to the centre of the arena (name invented)
@@ -428,7 +428,7 @@ inline void Em203GreaterDaemon::StartFly_unk() {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 10, 0, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 10, 0.0f, 0, 0, 1, 0.1f);
     fn_8016E970(6);
     m560 = 4;
     atn::Vector3& point = Nearest_unk(this);
@@ -1155,7 +1155,7 @@ void Em203GreaterDaemon::fn_8028CB38() {
             mMotion.fn_80139F24(1);
             mMotion.fn_8013C554(0, 1.0f);
             mMotion.SetMotionSpeed(0, 1.0f);
-            mMotion.fn_80097C08(0, 0x14F, 0, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x14F, 0.0f, 0, 0, 1, 0.1f);
             fn_80290674();
             m14B8 = 0;
             m1550 = fn_8013A194()->fn_800F8548();
@@ -1678,7 +1678,7 @@ void Em203GreaterDaemon::fn_8028F8E4() {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x66, 1, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x66, 0.0f, 1, 0, 1, 0.1f);
 }
 
 // inferred: starts state 10 (breath)
@@ -1701,7 +1701,7 @@ void Em203GreaterDaemon::fn_8028F998() {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x66, 1, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x66, 0.0f, 1, 0, 1, 0.1f);
     m15D0 = m14D0;
     if (m15D0 != 0) {
         m638 = m15D0;
@@ -1729,7 +1729,7 @@ void Em203GreaterDaemon::fn_8028FA60() {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x14A, 0, 0, 1, 1.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x14A, 1.0f, 0, 0, 1, 0.1f);
     fn_80292DB4();
     m15D0 = m14CC;
     if (m15D0 != 0) {
@@ -1827,9 +1827,9 @@ void Em203GreaterDaemon::fn_80290088() {
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
     if (angle < 0.0f) {
-        mMotion.fn_80097C08(0, 0x158, 0, 1, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x158, 0.0f, 0, 1, 1, 0.1f);
     } else {
-        mMotion.fn_80097C08(0, 0x159, 0, 1, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x159, 0.0f, 0, 1, 1, 0.1f);
     }
     m1534 = mRot.y;
     m1538 = dir.ToRotation_unk().y;

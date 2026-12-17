@@ -42,7 +42,7 @@ ControlLadder::ControlLadder(Chara_unk* chara, const atn::Vector3& start, const 
     }
     m->m34C = 1;
     m->mTracks[0].m0C = m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, mStart.y < mEnd.y ? 0x56 : 0x55, 0, 0, 1, 0.0f, 0.1f);
+    m->fn_80097C08(0, mStart.y < mEnd.y ? 0x56 : 0x55, 0.0f, 0, 0, 1, 0.1f);
     atn::Vector3 dir = mEnd - mStart;
     dir.Length_unk();
     dir.Normalize_unk();
@@ -97,7 +97,7 @@ int ControlLadder::vf0C() {
                 rot.y = atn::WrapAngle_unk(3.1415927f + rot.y);
                 mChara->mRot = rot;
             }
-            m->fn_80097C08(0, 0x58, 1, 0, 1, 1.0f, 0.1f);
+            m->fn_80097C08(0, 0x58, 1.0f, 1, 0, 1, 0.1f);
             mChara->fn_80176DFC(0, 0, 0);
             m2C = 1;
         } else {
@@ -106,7 +106,7 @@ int ControlLadder::vf0C() {
                 atn::Vector3 end = mEnd;
                 if (end.y - pos.y < 1.0f) {
                     m2C = 2;
-                    m->fn_80097C08(0, 0x59, 0, 0, 1, 0.0f, 0.1f);
+                    m->fn_80097C08(0, 0x59, 0.0f, 0, 0, 1, 0.1f);
                     m->mTracks[0].m0C = 1.0f;
                     m->mTracks[0].m08 = 24.0f;
                     m30 = pos;
@@ -119,7 +119,7 @@ int ControlLadder::vf0C() {
                 atn::Vector3 end = mEnd;
                 if (end.y - pos.y > -18.0f) {
                     m2C = 2;
-                    m->fn_80097C08(0, 0x5A, 0, 0, 1, 1.0f, 0.1f);
+                    m->fn_80097C08(0, 0x5A, 1.0f, 0, 0, 1, 0.1f);
                     m->mTracks[0].m0C = 1.0f;
                     m30 = pos;
                     m3C = end;
@@ -157,7 +157,7 @@ int ControlLadder::vf0C() {
             atn::Vector3 top = up ? mEnd : mStart;
             if (top.y - pos.y < 1.0f) {
                 m2C = 2;
-                m->fn_80097C08(0, 0x59, 0, 0, 1, 0.0f, 0.1f);
+                m->fn_80097C08(0, 0x59, 0.0f, 0, 0, 1, 0.1f);
                 m->mTracks[0].m0C = 1.0f;
                 move = 0;
                 m->mTracks[0].m08 = 24.0f;
@@ -170,7 +170,7 @@ int ControlLadder::vf0C() {
             atn::Vector3 bottom = up ? mStart : mEnd;
             if (bottom.y - pos.y > -18.0f) {
                 m2C = 2;
-                m->fn_80097C08(0, 0x5A, 0, 0, 1, 0.0f, 0.1f);
+                m->fn_80097C08(0, 0x5A, 0.0f, 0, 0, 1, 0.1f);
                 m->mTracks[0].m0C = 1.0f;
                 move = 0;
                 m30 = pos;
@@ -297,7 +297,7 @@ ControlAlleyWay::ControlAlleyWay(Chara_unk* chara, const atn::Vector3& start, co
     Motion_unk* m = &mChara->mMotion;
     m->m34C = 1;
     m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x4B, 1, 0, 1, 0.0f, 0.1f);
+    m->fn_80097C08(0, 0x4B, 0.0f, 1, 0, 1, 0.1f);
     m->mTracks[0].m0C = 1.0f;
     mChara->mPos = start;
     atn::Vector3 dir = target - start;
@@ -328,11 +328,11 @@ int ControlAlleyWay::vf0C() {
                 speed = 0.0f;
             }
             if (atn::Abs_unk(speed) < 1.1920929e-7f) {
-                m->fn_80097C08(0, 0x4D, 1, 0, 1, 0.0f, 0.1f);
+                m->fn_80097C08(0, 0x4D, 0.0f, 1, 0, 1, 0.1f);
             } else if (speed > 0.0f) {
-                m->fn_80097C08(0, 0x4B, 1, 0, 1, 0.0f, 0.1f);
+                m->fn_80097C08(0, 0x4B, 0.0f, 1, 0, 1, 0.1f);
             } else {
-                m->fn_80097C08(0, 0x4C, 1, 0, 1, 0.0f, 0.1f);
+                m->fn_80097C08(0, 0x4C, 0.0f, 1, 0, 1, 0.1f);
             }
         } else if (m->mTracks[0].m00 == 0x4B) {
             speed = 0.3f;
@@ -371,7 +371,7 @@ ControlClimbDeck::ControlClimbDeck(Chara_unk* chara, const atn::Vector3& rot) : 
     Motion_unk* m = &mChara->mMotion;
     m->m34C = 1;
     m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x59, 0, 0, 1, 1.0f, 0.1f);
+    m->fn_80097C08(0, 0x59, 1.0f, 0, 0, 1, 0.1f);
     m->mTracks[0].m0C = 1.0f;
     m->mTracks[0].m08 = 30.0f;
     atn::Vector3 front(0.0f, 0.0f, 1.0f);
@@ -417,7 +417,7 @@ ControlCrawling::ControlCrawling(Chara_unk* chara, const atn::Vector3& start, co
     Motion_unk* m = &mChara->mMotion;
     m->m34C = 1;
     m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, 0x207, 0, 0, 1, 0.0f, 0.1f);
+    m->fn_80097C08(0, 0x207, 0.0f, 0, 0, 1, 0.1f);
     m->mTracks[0].m0C = 1.25f;
     mChara->mPos = start;
     atn::Vector3 dir = target - start;
@@ -436,7 +436,7 @@ int ControlCrawling::vf0C() {
     if (mState == 0) {
         float frame = m->mTracks[0].m08;
         if (frame >= m->fn_80097D7C(0)) {
-            m->fn_80097C08(0, 0x208, 1, 0, 1, 0.0f, 0.1f);
+            m->fn_80097C08(0, 0x208, 0.0f, 1, 0, 1, 0.1f);
             mState = 1;
         }
     } else if (mState == 1) {
@@ -449,7 +449,7 @@ int ControlCrawling::vf0C() {
         pos += mDir * step;
         atn::Vector3 rest = mTarget - pos;
         if (rest.LengthSq_unk() < 1.0f) {
-            m->fn_80097C08(0, 0x209, 0, 0, 1, 0.0f, 0.1f);
+            m->fn_80097C08(0, 0x209, 0.0f, 0, 0, 1, 0.1f);
             mState = 2;
         } else {
             mChara->mPos = pos;

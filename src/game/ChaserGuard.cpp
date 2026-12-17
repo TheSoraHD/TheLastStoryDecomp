@@ -319,7 +319,7 @@ void ChaserGuard::fn_8017E9D8() {
                     if (PSVECSquareMag(&d) <= 9.0f) {
                         mMotion.m34C = 1;
                         mMotion.mTracks[0].m20 = 1.0f;
-                        mMotion.fn_80097C08(0, 0x8C, 1, 0, 1, 0.0f, 0.1f);
+                        mMotion.fn_80097C08(0, 0x8C, 0.0f, 1, 0, 1, 0.1f);
                         mMotion.mTracks[0].m0C = 1.5f;
                         m580 = 0.0f;
                         m584 = 0.0f;
@@ -339,7 +339,7 @@ void ChaserGuard::fn_8017E9D8() {
                 if (frame >= mMotion.fn_80097D7C(0)) {
                     mMotion.m34C = 1;
                     mMotion.mTracks[0].m20 = 1.0f;
-                    mMotion.fn_80097C08(0, 0x88, 1, 0, 1, 0.0f, 0.1f);
+                    mMotion.fn_80097C08(0, 0x88, 0.0f, 1, 0, 1, 0.1f);
                     mMotion.mTracks[0].m0C = 1.0f;
                 }
             }
@@ -400,7 +400,7 @@ void ChaserGuard::fn_8017F118() {
         if (mMotion.mTracks[0].m00 != 0x45) {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.fn_80097C08(0, 0x45, 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x45, 0.0f, 1, 0, 1, 0.1f);
             mMotion.mTracks[0].m0C = 1.0f;
         }
         SwingHead_unk(&lbl_8087F0A8->m4DC);
@@ -474,7 +474,7 @@ void ChaserGuard::fn_8017F4A0(int state) {
         if (lbl_8087F098->mCatcher == this) {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.fn_80097C08(0, 0x87, 0, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x87, 0.0f, 0, 0, 1, 0.1f);
             mMotion.mTracks[0].m0C = 1.0f;
             m580 = 0.0f;
             m584 = 0.0f;
@@ -505,7 +505,7 @@ void ChaserGuard::fn_8017F4A0(int state) {
                 }
                 mMotion.m34C = 1;
                 mMotion.mTracks[0].m20 = 1.0f;
-                mMotion.fn_80097C08(0, 0x20, 1, 0, 1, 0.0f, 0.1f);
+                mMotion.fn_80097C08(0, 0x20, 0.0f, 1, 0, 1, 0.1f);
                 mMotion.mTracks[0].m0C = 1.5f;
             }
         }
@@ -530,7 +530,7 @@ void ChaserGuard::fn_8017F4A0(int state) {
         }
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.fn_80097C08(0, 2, 1, 0, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 2, 0.0f, 1, 0, 1, 0.1f);
         mMotion.mTracks[0].m0C = 1.0f;
         m1508 = 0;
         MarkChara_unk(this, atn::Color(1.0f, 0.0f, 0.0f, 1.0f));

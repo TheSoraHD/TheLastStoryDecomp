@@ -4024,13 +4024,13 @@ void GameTask::fn_80371790() {
             }
             c->fn_8014DEE4(0, 1, 0);
             if (learnt != 0) {
-                c->GetModel_unk()->fn_80097C08(0, 0x177, 0, 1, 1, 1.0f, 0.1f);
+                c->GetModel_unk()->fn_80097C08(0, 0x177, 1.0f, 0, 1, 1, 0.1f);
             } else if (c->m5C->m11C == 2) {
-                c->GetModel_unk()->fn_80097C08(0, 4, 1, 0, 1, 1.0f, 0.1f);
+                c->GetModel_unk()->fn_80097C08(0, 4, 1.0f, 1, 0, 1, 0.1f);
             } else if (c->m50 == 1) {
-                c->GetModel_unk()->fn_80097C08(0, 5, 1, 0, 1, 1.0f, 0.1f);
+                c->GetModel_unk()->fn_80097C08(0, 5, 1.0f, 1, 0, 1, 0.1f);
             } else {
-                c->GetModel_unk()->fn_80097C08(0, 3, 1, 0, 1, 1.0f, 0.1f);
+                c->GetModel_unk()->fn_80097C08(0, 3, 1.0f, 1, 0, 1, 0.1f);
             }
             c->GetModel_unk()->fn_80139F24(1);
             c->GetModel_unk()->fn_8013C554(0, 1.0f);
@@ -4353,9 +4353,9 @@ void GameTask::fn_803729B4(CharaTask* chara) {
         c->fn_801750FC();
         c->fn_8014DEE4(0, 0, 0);
         if (i == 0) {
-            c->GetModel_unk()->fn_80097C08(0, 0x177, 0, 1, 1, 1.0f, 0.1f);
+            c->GetModel_unk()->fn_80097C08(0, 0x177, 1.0f, 0, 1, 1, 0.1f);
         } else {
-            c->GetModel_unk()->fn_80097C08(0, c->fn_801370B8(0), 0, 1, 1, 1.0f, 0.1f);
+            c->GetModel_unk()->fn_80097C08(0, c->fn_801370B8(0), 1.0f, 0, 1, 1, 0.1f);
         }
         c->GetModel_unk()->fn_80139F24(1);
         c->GetModel_unk()->fn_8013C554(0, 1.0f);

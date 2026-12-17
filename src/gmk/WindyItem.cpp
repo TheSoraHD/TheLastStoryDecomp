@@ -297,7 +297,7 @@ void WindyItem::vf10() {
             if (mED0 == 2 && fn_80051B70(line, &ball) != 0 && CanSee_unk(line[0], ball)) {
                 mED0 = 0;
                 mED4 = i;
-                player->mMotion.fn_80097C08(3, 100, 0, 0, 1, 0.0f, 0.1f);
+                player->mMotion.fn_80097C08(3, 100, 0.0f, 0, 0, 1, 0.1f);
                 player->mMotion.mTracks[3].m0C = 1.5f;
             }
             if (dist < 600.0f && CanSee_unk(line[0], ball)) {

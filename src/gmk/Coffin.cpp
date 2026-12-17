@@ -261,7 +261,7 @@ int Coffin::vf40(GimmickMsg_unk* msg) {
     }
     switch (msg->mType) {
     case 1:
-        mModel.fn_80097C08(0, 0, 0, 1, 1, 1.0f, 0.1f);
+        mModel.fn_80097C08(0, 0, 1.0f, 0, 1, 1, 0.1f);
         mModel.mTracks[0].m08 = 0.0f;
         mModel.mTracks[0].m0C = 0.0f;
         if (vf38() != 0) {
@@ -315,9 +315,9 @@ int Coffin::vf40(GimmickMsg_unk* msg) {
         PSMTXMultVec(m, &off, &off);
         player->fn_8016A20C(m6C + off, mKind == 1, rotY - 3.1415927f);
         if (mSide == 0) {
-            mModel.fn_80097C08(0, 1, 0, 1, 1, 0.0f, 0.1f);
+            mModel.fn_80097C08(0, 1, 0.0f, 0, 1, 1, 0.1f);
         } else {
-            mModel.fn_80097C08(0, 2, 0, 1, 1, 0.0f, 0.1f);
+            mModel.fn_80097C08(0, 2, 0.0f, 0, 1, 1, 0.1f);
         }
         mModel.mTracks[0].m0C = 1.0f;
         PlayEfp_unk(lbl_8087F3C0, &mOpenEfp[mSide], &mModel);
@@ -337,7 +337,7 @@ int Coffin::vf40(GimmickMsg_unk* msg) {
             break;
         }
         mSide = 0;
-        mModel.fn_80097C08(0, 1, 0, 1, 1, 1.0f, 0.1f);
+        mModel.fn_80097C08(0, 1, 1.0f, 0, 1, 1, 0.1f);
         mModel.mTracks[0].m08 = mModel.fn_80097D7C(0);
         mModel.mTracks[0].m0C = 1.0f;
         if (vf38() != 0) {
@@ -349,7 +349,7 @@ int Coffin::vf40(GimmickMsg_unk* msg) {
             break;
         }
         mSide = 1;
-        mModel.fn_80097C08(0, 2, 0, 1, 1, 1.0f, 0.1f);
+        mModel.fn_80097C08(0, 2, 1.0f, 0, 1, 1, 0.1f);
         mModel.mTracks[0].m08 = mModel.fn_80097D7C(0);
         mModel.mTracks[0].m0C = 1.0f;
         if (vf38() != 0) {

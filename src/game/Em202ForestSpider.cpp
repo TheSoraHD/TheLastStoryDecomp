@@ -642,7 +642,7 @@ void Em202ForestSpider::vfEC() {
                 c->mPos = mPos;
                 c->mF1C = 0;
                 c->mFlagB9 = 0;
-                c->mMotion.fn_80097C08(0, 0x32, 1, 0, 1, 1.0f, 0.1f);
+                c->mMotion.fn_80097C08(0, 0x32, 1.0f, 1, 0, 1, 0.1f);
                 c->fn_8015EFAC(10);
             }
             mFlag15 = 1;
@@ -696,7 +696,7 @@ void Em202ForestSpider::vf110() {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x146, 0, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x146, 0.0f, 0, 0, 1, 0.1f);
             m14DC = 0;
             m14D8 = 1;
         }
@@ -948,7 +948,7 @@ void Em202ForestSpider::vf164() {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x2E, 0, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x2E, 0.0f, 0, 0, 1, 0.1f);
     if (m18EC != 0) {
         m18EC->fn_8015C6A0();
         m18EC = 0;
@@ -981,7 +981,7 @@ void Em202ForestSpider::vf140() {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x145, 0, 0, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x145, 0.0f, 0, 0, 1, 0.1f);
     }
 }
 
@@ -994,7 +994,7 @@ void Em202ForestSpider::vf13C() {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x13F, 0, 0, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x13F, 0.0f, 0, 0, 1, 0.1f);
     }
 }
 
@@ -1003,7 +1003,7 @@ void Em202ForestSpider::vf144() {
     m58C = 9;
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.fn_80097C08(0, 0x14B, 1, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x14B, 0.0f, 1, 0, 1, 0.1f);
     mMotion.mTracks[0].m0C = mMotion.fn_80097D7C(0) / 60.0f;
     m18E8 = vf174();
 }
@@ -1032,7 +1032,7 @@ void Em202ForestSpider::vf148() {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x147, 1, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x147, 0.0f, 1, 0, 1, 0.1f);
     m18F0 = m1528;
 }
 
@@ -1042,7 +1042,7 @@ void Em202ForestSpider::vf14C() {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x148, 0, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x148, 0.0f, 0, 0, 1, 0.1f);
     atn::Vector3 d = m18EC->mPos - mPos;
     PSVECNormalize(&d, &d);
     atn::Vector3 r = d.ToRotation_unk();
@@ -1068,7 +1068,7 @@ void Em202ForestSpider::vf150() {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x33, 0, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x33, 0.0f, 0, 0, 1, 0.1f);
 }
 
 int Em202ForestSpider::vf154(int arg) {
@@ -1093,7 +1093,7 @@ int Em202ForestSpider::vf154(int arg) {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 2.0f;
-    mMotion.fn_80097C08(0, 0x14D, 0, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x14D, 0.0f, 0, 0, 1, 0.1f);
     return 1;
 }
 
@@ -1102,7 +1102,7 @@ void Em202ForestSpider::vf158() {
     m58C = 13;
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.fn_80097C08(0, 0x14B, 0, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x14B, 0.0f, 0, 0, 1, 0.1f);
     mMotion.mTracks[0].m0C = 1.5f;
 }
 
@@ -1150,7 +1150,7 @@ void Em202ForestSpider::vf16C() {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 0.0f;
-    mMotion.fn_80097C08(0, 2, 1, 1, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 2, 0.0f, 1, 1, 1, 0.1f);
     fn_80232B7C(this, 200);
     PlayEffectOrigin_unk(lbl_8087F3C0, &m192C, &mMotion);
     BattleTask* mgr = lbl_8087F048;
@@ -1173,7 +1173,7 @@ void Em202ForestSpider::vf168() {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x1DD, 0, 0, 1, 0.0f, 0.05f);
+    mMotion.fn_80097C08(0, 0x1DD, 0.0f, 0, 0, 1, 0.05f);
 }
 
 int Em202ForestSpider::fn_80277B84(CharaTask* chara) {

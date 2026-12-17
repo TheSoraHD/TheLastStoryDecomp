@@ -26,7 +26,7 @@ ControlOneMotion::ControlOneMotion(Chara_unk* chara, int motion, int a, int b, f
     Motion_unk* m = &mChara->mMotion;
     m->m34C = 1;
     m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, motion, a, 0, 1, 0.0f, 0.1f);
+    m->fn_80097C08(0, motion, 0.0f, a, 0, 1, 0.1f);
     m->mTracks[0].m0C = 1.0f;
     if (start >= 0.0f) {
         m->mTracks[0].m08 = start;
@@ -58,7 +58,7 @@ ControlOneMotionTarget::ControlOneMotionTarget(Chara_unk* chara, int motion, int
     Motion_unk* m = &mChara->mMotion;
     m->m34C = 1;
     m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, motion, a, 0, 1, 0.0f, 0.1f);
+    m->fn_80097C08(0, motion, 0.0f, a, 0, 1, 0.1f);
     m->mTracks[0].m0C = 1.0f;
     m->fn_80097CCC(3, 0.0f);
     ResetMove_unk(this, lbl_807C7030);
@@ -106,7 +106,7 @@ ControlOneMotionTransition::ControlOneMotionTransition(Chara_unk* chara, int mot
     Motion_unk* m = &mChara->mMotion;
     m->m34C = 1;
     m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, motion, 0, 0, 1, 0.0f, 0.1f);
+    m->fn_80097C08(0, motion, 0.0f, 0, 0, 1, 0.1f);
     m->mTracks[0].m0C = 1.0f;
     m->fn_80097CCC(3, 0.0f);
     ResetMove_unk(this, lbl_807C7030);

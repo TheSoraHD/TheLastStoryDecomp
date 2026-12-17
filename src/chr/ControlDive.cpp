@@ -30,7 +30,7 @@ extern "C" GameConfig_unk* lbl_8087F0A8;
 inline void PlayDiveMotion_unk(chr::Motion_unk* m, int id, float speed) {
     m->m34C = 1;
     m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, id, 0, 0, 1, 0.0f, 0.1f);
+    m->fn_80097C08(0, id, 0.0f, 0, 0, 1, 0.1f);
     m->mTracks[0].m0C = speed;
 }
 
@@ -183,7 +183,7 @@ ControlStool::ControlStool(Chara_unk* chara) : ControlBase(chara) {
     Motion_unk* m = &mChara->mMotion;
     mChara->mMotion.m34C = 1;
     m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, mChara->m484[4], 0, 0, 1, 0.0f, 0.1f);
+    m->fn_80097C08(0, mChara->m484[4], 0.0f, 0, 0, 1, 0.1f);
     m->mTracks[0].m0C = 1.0f;
 }
 

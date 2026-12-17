@@ -586,7 +586,7 @@ void Em204BigMulue::vf100(int state) {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x2E, 0, 1, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x2E, 0.0f, 0, 1, 1, 0.1f);
         break;
     }
     m14DC = 0;
@@ -1157,7 +1157,7 @@ void Em204BigMulue::fn_802B1744(int motion, int loop, float speed, float blend) 
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = speed;
-    mMotion.fn_80097C08(0, motion, loop, 0, 1, 0.0f, blend);
+    mMotion.fn_80097C08(0, motion, 0.0f, loop, 0, 1, blend);
 }
 
 

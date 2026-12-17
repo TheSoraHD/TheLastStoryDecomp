@@ -508,7 +508,7 @@ inline void QuarkPlayMotion_unk(atn::Model* model, int motion, int arg3, int arg
     model->m34C = 1;
     model->mTracks[0].m20 = 1.0f;
     model->mTracks[0].m0C = speed;
-    model->fn_80097C08(0, motion, arg3, arg4, 1, 0.0f, 0.1f);
+    model->fn_80097C08(0, motion, 0.0f, arg3, arg4, 1, 0.1f);
 }
 
 void EnemyQuarkStand::vf40(HitMsg_unk* msg) {
@@ -1033,7 +1033,7 @@ void EnemyQuarkStand::fn_803494AC() {
     } else if (m14B4 == 1) {
         if (m14B8 >= m153C->mC0) {
             m14B4++;
-            mMotion.fn_80097C08(0, 0x16D, 0, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x16D, 0.0f, 0, 0, 1, 0.1f);
             lbl_8087F3C0->fn_80239DAC(this, 0x3EA, 0);
             fn_80232B7C(this, 0x3E9);
             QuarkPlayEffect_unk(&m16CC, &mMotion);
@@ -1042,7 +1042,7 @@ void EnemyQuarkStand::fn_803494AC() {
         if (mMotion.mTracks[0].m00 == 0x16B) {
             float frame = mMotion.mTracks[0].m08;
             if (frame >= mMotion.fn_80097D7C(0)) {
-                mMotion.fn_80097C08(0, 0x16C, 1, 0, 1, 1.0f, 0.1f);
+                mMotion.fn_80097C08(0, 0x16C, 1.0f, 1, 0, 1, 0.1f);
             }
         }
     } else if (m14B4 == 2) {
@@ -1426,7 +1426,7 @@ void EnemyQuarkStand::fn_8034C060(int full) {
     if (motion == 0x13F) {
         mMotion.mTracks[0].m0C = 2.0f;
         if (QuarkNearEnd_unk(&mMotion, 5.0f)) {
-            mMotion.fn_80097C08(0, 0x140, 0, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x140, 0.0f, 0, 0, 1, 0.1f);
         }
         if (QuarkFrameAtLeast_unk(&mMotion, 15.0f)) {
             m570 = QS_MIN_unk(speed, 0.5f + m570);
@@ -1434,7 +1434,7 @@ void EnemyQuarkStand::fn_8034C060(int full) {
     } else if (motion == 0x140) {
         mMotion.mTracks[0].m0C = 1.0f;
         if (len < 20.0f) {
-            mMotion.fn_80097C08(0, 0x141, 0, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x141, 0.0f, 0, 0, 1, 0.1f);
         }
         m570 = QS_MIN_unk(speed, 0.5f + m570);
     } else if (motion == 0x141) {
@@ -1477,7 +1477,7 @@ void EnemyQuarkStand::fn_8034C714() {
         fn_8034C060(1);
         if (mMotion.mTracks[0].m00 == 0x141) {
             m14B4++;
-            mMotion.fn_80097C08(0, 0x14D, 0, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x14D, 0.0f, 0, 0, 1, 0.1f);
             atn::Vector3 off = QuarkFrontY_unk(this) * 35.0f;
             atn::Vector3 at = mPos + off;
             at.y += 30.0f;
@@ -1525,7 +1525,7 @@ void EnemyQuarkStand::fn_8034C714() {
         if (mMotion.mTracks[0].m08 >= end) {
             m14B4++;
             lbl_8087F3C0->fn_80239DAC(this, 0x3EF, 0);
-            mMotion.fn_80097C08(0, 0x141, 0, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x141, 0.0f, 0, 0, 1, 0.1f);
         }
     } else {
         mPos.y -= 120.0f / mMotion.fn_80097D7C(0);
@@ -2143,7 +2143,7 @@ void EnemyQuarkStand::fn_80351AB8(CharaTask* chara, int kind) {
         model->m34C = 1;
         model->mTracks[0].m20 = 1.0f;
         model->mTracks[0].m0C = 1.0f;
-        model->fn_80097C08(0, kind == 0 ? kQuarkMotion37_unk : kQuarkMotion36_unk, 0, 0, 1, 0.0f, 0.1f);
+        model->fn_80097C08(0, kind == 0 ? kQuarkMotion37_unk : kQuarkMotion36_unk, 0.0f, 0, 0, 1, 0.1f);
         m16F8 = chara->mPos - mPos;
         m16F8.y = 0.0f;
         PSVECNormalize(&m16F8, &m16F8);
@@ -2508,7 +2508,7 @@ void EnemyQuarkStand::fn_80354110() {
     m54C |= 0x2000;
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
-    mMotion.fn_80097C08(0, 0x1E1, 0, 1, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x1E1, 0.0f, 0, 1, 1, 0.1f);
     mMotion.mTracks[0].m0C = 0.01f;
 }
 

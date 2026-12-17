@@ -143,7 +143,7 @@ void CopyRobotTask::vf10() {
         SetModelMtx_unk(&mMotion, src->mMotion.mMtx.m);
         mPos = m14B4->mPos;
         mRot = m14B4->mRot;
-        mMotion.fn_80097C08(0, m14B4->mMotion.mTracks[0].m00, 1, 0, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, m14B4->mMotion.mTracks[0].m00, 0.0f, 1, 0, 1, 0.1f);
         memcpy(mMotion.m21C.mData, m14B4->mMotion.m21C.mData,
                mMotion.GetRes_unk()->m44 * sizeof(atn::Model::Node_unk));
         mMotion.CalcMatrixStack(atn::ModelNodeCallback_unk());
@@ -169,7 +169,7 @@ void CopyRobotTask::vf10() {
             mMotion.mTracks[i].m20 = model->mTracks[i].m20;
             mMotion.mTracks[i].m0C = model->mTracks[i].m0C;
             mMotion.mTracks[i].m08 = model->mTracks[i].m08;
-            mMotion.fn_80097C08(i, model->mTracks[i].m00, model->mTracks[i].m18, 0, 1, 1.0f, 0.1f);
+            mMotion.fn_80097C08(i, model->mTracks[i].m00, 1.0f, model->mTracks[i].m18, 0, 1, 0.1f);
         }
         src = m14B8;
         mPos = src->mPos;
@@ -207,7 +207,7 @@ void CopyRobotTask::vf10() {
             mMotion.mTracks[i].m20 = model->mTracks[i].m20;
             mMotion.mTracks[i].m0C = model->mTracks[i].m0C;
             mMotion.mTracks[i].m08 = model->mTracks[i].m08;
-            mMotion.fn_80097C08(i, model->mTracks[i].m00, model->mTracks[i].m18, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(i, model->mTracks[i].m00, 0.0f, model->mTracks[i].m18, 0, 1, 0.1f);
         }
         mPos = m14B8->mPos;
         mRot = m14B8->mRot;

@@ -286,7 +286,7 @@ void Em101ElderZesyaSecond::vf10() {
                     mMotion.m34C = 1;
                     mMotion.mTracks[0].m20 = 1.0f;
                     mMotion.mTracks[0].m0C = 1.0f;
-                    mMotion.fn_80097C08(0, 0x6A, 0, 0, 1, 0.0f, 0.1f);
+                    mMotion.fn_80097C08(0, 0x6A, 0.0f, 0, 0, 1, 0.1f);
                 } else {
                     m14D4 = 0;
                     m14D8 = 0;
@@ -343,7 +343,7 @@ void Em101ElderZesyaSecond::vf10() {
                     mMotion.m34C = 1;
                     mMotion.mTracks[0].m20 = 1.0f;
                     mMotion.mTracks[0].m0C = 1.0f;
-                    mMotion.fn_80097C08(0, 0x1EA, 0, 0, 1, 0.0f, 0.1f);
+                    mMotion.fn_80097C08(0, 0x1EA, 0.0f, 0, 0, 1, 0.1f);
                     fn_80232B7C(this, 101);
                     PlayEffectM_unk(lbl_8087F3C0, &m1530, &mMotion);
                 } else if (m14D0 != 0) {
@@ -467,7 +467,7 @@ void Em101ElderZesyaSecond::vf40(HitMsg_unk* msg) {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x2E, 0, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x2E, 0.0f, 0, 0, 1, 0.1f);
             fn_800EB7A0();
         } else {
             mStatus.fn_8013322C(0x20);
@@ -528,7 +528,7 @@ void Em101ElderZesyaSecond::fn_8025BD1C() {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x6B, 0, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x6B, 0.0f, 0, 0, 1, 0.1f);
         } else {
             m14D4 = 0;
             m14D8 = 0;
@@ -597,7 +597,7 @@ void Em101ElderZesyaSecond::fn_8025C29C(int kind) {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x66, 1, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x66, 0.0f, 1, 0, 1, 0.1f);
     mFB8 = 0.0f;
     fn_80232B7C(this, 0);
     if (m14E0 == 0) {
@@ -617,7 +617,7 @@ void Em101ElderZesyaSecond::fn_8025C460() {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x1EA, 0, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x1EA, 0.0f, 0, 0, 1, 0.1f);
     fn_8025C7A8(&m1508, &m1514);
     atn::ColliResult_unk result;
     mPos = m1508;

@@ -700,13 +700,13 @@ void FinishCamera_unk::fn_803792F0() {
             float frame = m3A8->mMotion.mTracks[0].m08;
             if (frame >= m3A8->mMotion.fn_80097D7C(0)) {
                 if (lbl_8087F610 != 0) {
-                    m3A8->mMotion.fn_80097C08(0, m3A8->m484[0], 1, 0, 1, 0.0f, 0.1f);
+                    m3A8->mMotion.fn_80097C08(0, m3A8->m484[0], 0.0f, 1, 0, 1, 0.1f);
                 } else if (m3A8->m5C->m11C == 2) {
-                    m3A8->mMotion.fn_80097C08(0, 4, 1, 0, 1, 1.0f, 0.1f);
+                    m3A8->mMotion.fn_80097C08(0, 4, 1.0f, 1, 0, 1, 0.1f);
                 } else if (m3A8->m50 == 1) {
-                    m3A8->mMotion.fn_80097C08(0, 5, 1, 0, 1, 1.0f, 0.1f);
+                    m3A8->mMotion.fn_80097C08(0, 5, 1.0f, 1, 0, 1, 0.1f);
                 } else {
-                    m3A8->mMotion.fn_80097C08(0, 3, 1, 0, 1, 1.0f, 0.1f);
+                    m3A8->mMotion.fn_80097C08(0, 3, 1.0f, 1, 0, 1, 0.1f);
                 }
             }
             m3A8->m1220.fn_8012111C();
@@ -815,7 +815,7 @@ void FinishCamera_unk::fn_803792F0() {
                 CharaTask* chara = mEntries.mData[i].mChara;
                 float frame = chara->mMotion.mTracks[0].m08;
                 if (frame >= chara->mMotion.fn_80097D7C(0)) {
-                    chara->mMotion.fn_80097C08(0, chara->m484[0], 1, 0, 1, 0.0f, 0.05f);
+                    chara->mMotion.fn_80097C08(0, chara->m484[0], 0.0f, 1, 0, 1, 0.05f);
                 }
                 chara->m1220.fn_8012111C();
                 chara->mMotion.mTracks[0].m0C = 1.0f;

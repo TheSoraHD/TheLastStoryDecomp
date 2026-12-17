@@ -278,7 +278,7 @@ void Em006DarkMaster::vf108() {
                         SafeNormalize_unk(&dir);
                         mRot = dir.ToRotation_unk();
                     }
-                    mMotion.fn_80097C08(0, 0x1EA, 0, 0, 1, 0.0f, 0.1f);
+                    mMotion.fn_80097C08(0, 0x1EA, 0.0f, 0, 0, 1, 0.1f);
                     if (lbl_8087F048 != 0) {
                         lbl_8087F048->fn_8010653C(this, &mMotion);
                     }
@@ -294,7 +294,7 @@ void Em006DarkMaster::vf108() {
             if (m14BC == 0) {
                 if (frame >= mMotion.fn_80097D7C(0)) {
                     m14BC++;
-                    mMotion.fn_80097C08(0, 0x1E2, 1, 0, 1, 0.0f, 0.1f);
+                    mMotion.fn_80097C08(0, 0x1E2, 0.0f, 1, 0, 1, 0.1f);
                 }
             }
             break;

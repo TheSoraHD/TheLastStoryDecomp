@@ -105,7 +105,7 @@ inline void CopyStr_unk(char* dst, const char* src) {
     memcpy(dst, src, strlen(src) + 1);
 }
 inline void PlayMotion_unk(atn::Model* model, int motion) {
-    model->fn_80097C08(0, motion, 1, 0, 1, 1.0f, 0.1f);
+    model->fn_80097C08(0, motion, 1.0f, 1, 0, 1, 0.1f);
 }
 
 namespace gmk {

@@ -307,7 +307,7 @@ void Em314Ivy::vf100(int state) {
         break;
     case 9: {
         mFlag30 = 1;
-        mMotion.fn_80097C08(0, m484[0], 1, 0, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, m484[0], 0.0f, 1, 0, 1, 0.1f);
         mMotion.mTracks[0].m08 = mMotion.fn_80097D7C(0) * ((float)(rand() % 1001) / 1000.0f);
         mMotion.fn_80097E80(1);
         break;
@@ -331,7 +331,7 @@ void Em314Ivy::vf100(int state) {
     case 12:
         fn_805A4F1C(0x140, 1, 1, 1.0f, 0.0f);
         if (m14E4 != 0) {
-            m14E4->mMotion.fn_80097C08(0, 0x1D8, 1, 0, 1, 0.0f, 0.1f);
+            m14E4->mMotion.fn_80097C08(0, 0x1D8, 0.0f, 1, 0, 1, 0.1f);
             chr::ControlCaught* control = (chr::ControlCaught*)m14E4->mControl.get();
             if (control != 0 && (m15AC == 0 || m14E4->mType != 0)) {
                 control->m18 = 1;

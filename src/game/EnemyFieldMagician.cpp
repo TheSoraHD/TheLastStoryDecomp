@@ -241,7 +241,7 @@ void EnemyFieldMagician::vf10() {
         if (m1608 == 0 && m55C == 2 && mC58.mC0 == 1 && !unused) {
             if (m1618 != 0) {
                 m58C = 8;
-                mMotion.fn_80097C08(0, 0x1EA, 0, 0, 1, 0.0f, 0.1f);
+                mMotion.fn_80097C08(0, 0x1EA, 0.0f, 0, 0, 1, 0.1f);
                 mMotion.m34C = 1;
                 mMotion.mTracks[0].m0C = 1.0f;
                 mMotion.mTracks[0].m20 = 1.0f;
@@ -263,7 +263,7 @@ void EnemyFieldMagician::vf10() {
                 m1618 = 0;
             } else {
                 m58C = 6;
-                mMotion.fn_80097C08(0, 0x13F, 0, 0, 1, 0.0f, 0.2f);
+                mMotion.fn_80097C08(0, 0x13F, 0.0f, 0, 0, 1, 0.2f);
                 mMotion.m34C = 1;
                 mMotion.mTracks[0].m20 = 1.0f;
                 mMotion.mTracks[0].m0C = 1.0f;
@@ -333,7 +333,7 @@ void EnemyFieldMagician::fn_8032D1F4() {
     float frame2 = mMotion.mTracks[0].m08;
     if (frame2 >= mMotion.fn_80097D7C(0)) {
         m58C = 7;
-        mMotion.fn_80097C08(0, 0x140, 1, 0, 1, 1.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x140, 1.0f, 1, 0, 1, 0.1f);
         mMotion.m34C = 1;
         mMotion.mTracks[0].m0C = 1.0f;
         mMotion.mTracks[0].m20 = 1.0f;
@@ -342,7 +342,7 @@ void EnemyFieldMagician::fn_8032D1F4() {
 
 void EnemyFieldMagician::fn_8032D48C() {
     m58C = 9;
-    mMotion.fn_80097C08(0, 0x1EA, 0, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x1EA, 0.0f, 0, 0, 1, 0.1f);
     mMotion.m34C = 1;
     mMotion.mTracks[0].m0C = 1.0f;
     mMotion.mTracks[0].m20 = 1.0f;

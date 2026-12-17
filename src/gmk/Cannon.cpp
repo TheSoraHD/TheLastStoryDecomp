@@ -188,12 +188,12 @@ int Cannon::vf40(GimmickMsg_unk* msg) {
     }
     switch (msg->mType) {
     case 1:
-        mModel.fn_80097C08(0, 0, 0, 1, 1, 1.0f, 0.1f);
+        mModel.fn_80097C08(0, 0, 1.0f, 0, 1, 1, 0.1f);
         fn_803ED5D0(&mModel);
         mModel.mTracks[0].m08 = 0.0f;
         break;
     case 3:
-        mModel.fn_80097C08(0, 0, 0, 1, 1, 0.0f, 0.1f);
+        mModel.fn_80097C08(0, 0, 0.0f, 0, 1, 1, 0.1f);
         fn_800C344C(mSeReady.c_str(), &m6C, 0, -1, 1.0f);
         break;
     case 4:
@@ -204,9 +204,9 @@ int Cannon::vf40(GimmickMsg_unk* msg) {
         break;
     case 5:
         if (m58 != 0) {
-            mModel.fn_80097C08(0, 2, 0, 1, 1, 0.0f, 0.1f);
+            mModel.fn_80097C08(0, 2, 0.0f, 0, 1, 1, 0.1f);
         } else {
-            mModel.fn_80097C08(0, 1, 0, 1, 1, 0.0f, 0.1f);
+            mModel.fn_80097C08(0, 1, 0.0f, 0, 1, 1, 0.1f);
         }
         lbl_8087F3C0->fn_80239DAC(this, 1, 1);
         fn_80232B7C(this, 1);

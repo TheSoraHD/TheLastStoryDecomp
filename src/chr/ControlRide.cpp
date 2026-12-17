@@ -43,7 +43,7 @@ ControlRideBeast::ControlRideBeast(Chara_unk* chara, Chara_unk* rider)
     mBeast->mMotion.m34C = 1;
     mBeast->mMotion.mTracks[0].m20 = 1.0f;
     mBeast->mMotion.mTracks[0].m0C = 1.0f;
-    mBeast->mMotion.fn_80097C08(0, 0x1F2, 0, 0, 1, 0.0f, 0.1f);
+    mBeast->mMotion.fn_80097C08(0, 0x1F2, 0.0f, 0, 0, 1, 0.1f);
     CharaTask* beast = mBeast;
     mStartPos = beast->mPos;
     atn::Model* model = mRider->GetModel_unk();

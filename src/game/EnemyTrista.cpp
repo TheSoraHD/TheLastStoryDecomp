@@ -38,7 +38,7 @@ static inline void PlayMotion_unk(atn::Model* model, int motion, int arg3, int a
     model->m34C = 1;
     model->mTracks[0].m20 = 1.0f;
     model->mTracks[0].m0C = 1.0f;
-    model->fn_80097C08(0, motion, arg3, arg4, 1, 0.0f, 0.1f);
+    model->fn_80097C08(0, motion, 0.0f, arg3, arg4, 1, 0.1f);
 }
 static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     Color4f_unk color;

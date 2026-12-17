@@ -208,7 +208,7 @@ inline void Em306GurgBeast::CopyTrack_unk(atn::Model* dst, int i) {
     dst->mTracks[i].m20 = mMotion.mTracks[i].m20;
     dst->mTracks[i].m0C = mMotion.mTracks[i].m0C;
     dst->mTracks[i].m08 = mMotion.mTracks[i].m08;
-    dst->fn_80097C08(i, mMotion.mTracks[i].m00, mMotion.mTracks[i].m18, 0, 1, 0.0f, 0.1f);
+    dst->fn_80097C08(i, mMotion.mTracks[i].m00, 0.0f, mMotion.mTracks[i].m18, 0, 1, 0.1f);
 }
 
 // NONMATCHING: 97.62% - registers of the inlined CanAct_unk, r28-r30 of the track copy loop and the stack
@@ -225,7 +225,7 @@ void Em306GurgBeast::vf10() {
             m14E8->GetModel_unk()->mTracks[i].m20 = mMotion.mTracks[i].m20;
             m14E8->GetModel_unk()->mTracks[i].m0C = mMotion.mTracks[i].m0C;
             m14E8->GetModel_unk()->mTracks[i].m08 = mMotion.mTracks[i].m08;
-            m14E8->GetModel_unk()->fn_80097C08(i, mMotion.mTracks[i].m00, mMotion.mTracks[i].m18, 0, 1, 0.0f, 0.1f);
+            m14E8->GetModel_unk()->fn_80097C08(i, mMotion.mTracks[i].m00, 0.0f, mMotion.mTracks[i].m18, 0, 1, 0.1f);
         }
     }
     fn_8014C540();
@@ -263,7 +263,7 @@ void Em306GurgBeast::vf10() {
                 m14E8->mMotion.m34C = 1;
                 m14E8->mMotion.mTracks[0].m20 = 1.0f;
                 m14E8->mMotion.mTracks[0].m0C = 1.0f;
-                m14E8->mMotion.fn_80097C08(0, 0x2E, 0, 0, 1, 0.0f, 0.1f);
+                m14E8->mMotion.fn_80097C08(0, 0x2E, 0.0f, 0, 0, 1, 0.1f);
                 m14E8 = 0;
                 lbl_8087F048->fn_801028E4(0, this, 0);
                 fn_8015495C(0, 1, 1, 1);
@@ -382,7 +382,7 @@ void Em306GurgBeast::vf100(int state) {
         break;
     case 14:
         mFlag30 = 1;
-        mMotion.fn_80097C08(0, 0x142, 1, 0, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x142, 0.0f, 1, 0, 1, 0.1f);
         break;
     case 15:
         lbl_8087F8A0->mHead->fn_80163E70(this);
@@ -687,7 +687,7 @@ void Em306GurgBeast::vf108() {
             float len = mMotion.fn_80097D7C(0);
             if (mMotion.GetMotionFrame(0) >= len) {
                 m14BC++;
-                mMotion.fn_80097C08(0, 0x140, 1, 0, 1, 0.0f, 0.1f);
+                mMotion.fn_80097C08(0, 0x140, 0.0f, 1, 0, 1, 0.1f);
             }
         } else if (m14BC == 1) {
             atn::Vector3 goal(m1518 == 0 ? *m14D4->fn_8013C38C() : m1518->mPos);
@@ -900,14 +900,14 @@ void Em306GurgBeast::fn_802F0F60() {
         PSMTXMultVec(m, &front, &front);
         float dot = PSVECDotProduct(&move, &front);
         if (dot < (float)cos(0.7853981852531433)) {
-            mMotion.fn_80097C08(0, 0x144, 0, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x144, 0.0f, 0, 0, 1, 0.1f);
         } else {
-            mMotion.fn_80097C08(0, 0x140, 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x140, 0.0f, 1, 0, 1, 0.1f);
             mMotion.mTracks[0].m0C =
                 1.3f < Max_unk(0.5f, 0.5f * m1560) ? 1.3f : Max_unk(0.5f, 0.5f * m1560);
         }
     } else {
-        mMotion.fn_80097C08(0, 0x142, 1, 0, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x142, 0.0f, 1, 0, 1, 0.1f);
     }
     if (--m1544 < 0) {
         m1544 = 30;
@@ -934,7 +934,7 @@ void Em306GurgBeast::fn_802F1120() {
     m152C->mMotion.mTracks[0].m20 = 1.0f;
     m152C->mMotion.mTracks[0].m0C = 0.0f;
     m152C->mMotion.mTracks[0].m08 = mMotion.mTracks[0].m08;
-    m152C->mMotion.fn_80097C08(0, motion, 1, 0, 1, 0.0f, 0.1f);
+    m152C->mMotion.fn_80097C08(0, motion, 0.0f, 1, 0, 1, 0.1f);
     m152C->mF1C = m1530;
     CharaTask* rider = m152C;
     rider->mPos = GetSeatPos_unk((MtxPtr)m1530);

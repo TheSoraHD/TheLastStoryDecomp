@@ -47,7 +47,7 @@ ControlInteractionBase::ControlInteractionBase(Chara_unk* chara, int id, int mot
     Motion_unk* m = &mChara->mMotion;
     mChara->mMotion.m34C = 1;
     m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, motion, 0, 0, 1, 0.0f, 0.1f);
+    m->fn_80097C08(0, motion, 0.0f, 0, 0, 1, 0.1f);
     m->mTracks[0].m0C = 1.0f;
 }
 
@@ -210,7 +210,7 @@ int ControlDiveIntoWater::vf0C() {
     float frame = mChara->mMotion.mTracks[0].m08;
     if (frame >= mChara->mMotion.fn_80097D7C(0)) {
         CharaOf_unk(this)->mPos = ((atn::Matrix3x4*)mChara->mMotion.GetNodeMtx_unk(mChara->m524))->GetTrans_unk();
-        mChara->mMotion.fn_80097C08(0, 0x5D, 1, 0, 1, 1.0f, 0.1f);
+        mChara->mMotion.fn_80097C08(0, 0x5D, 1.0f, 1, 0, 1, 0.1f);
         ret = 1;
     }
     atn::Vector3 pos;

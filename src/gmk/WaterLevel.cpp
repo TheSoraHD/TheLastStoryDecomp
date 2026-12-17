@@ -187,7 +187,7 @@ int WaterLevel::vf40(GimmickMsg_unk* msg) {
         mModel.m34C = 1;
         mModel.mTracks[0].m20 = 1.0f;
         mModel.mTracks[0].m0C = 1.0f;
-        mModel.fn_80097C08(0, 0, 0, 0, 1, 0.0f, 0.1f);
+        mModel.fn_80097C08(0, 0, 0.0f, 0, 0, 1, 0.1f);
         Color4f_unk color;
         atn::Vector3 rot;
         atn::Vector3 pos;

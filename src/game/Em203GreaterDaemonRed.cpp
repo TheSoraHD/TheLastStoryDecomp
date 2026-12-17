@@ -283,7 +283,7 @@ inline void Em203GreaterDaemonRed::PlayMotion_unk(int motion, int loop, int arg,
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = speed;
-    mMotion.fn_80097C08(0, motion, loop, arg, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, motion, 0.0f, loop, arg, 1, 0.1f);
 }
 
 // inferred: back to state 0 (hovering)
@@ -622,7 +622,7 @@ void Em203GreaterDaemonRed::vf3C(HitMsg_unk* msg, int) {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         mMotion.mTracks[0].m0C = 0.5f;
-        mMotion.fn_80097C08(0, 0x37, 0, 0, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x37, 0.0f, 0, 0, 1, 0.1f);
         m1530 = atn::Vector3(0.0f, -80.0f, 0.0f);
         lbl_8087F3C0->fn_80239DAC(this, -2, 1);
     } else if (down == 0 && (mStatus.m0C & 4) == 4) {
@@ -816,7 +816,7 @@ inline void Em203GreaterDaemonRed::StartSkill_unk(int state) {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.5f;
-    mMotion.fn_80097C08(0, 0x66, 1, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x66, 0.0f, 1, 0, 1, 0.1f);
 }
 
 // inferred: chooses the next ground skill (wait: only after GrandAttackTime/GrandBreathTime)
@@ -986,7 +986,7 @@ void Em203GreaterDaemonRed::fn_80297474() {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 1.5f;
-            mMotion.fn_80097C08(0, 2, 1, 0, 1, 1.0f, 0.1f);
+            mMotion.fn_80097C08(0, 2, 1.0f, 1, 0, 1, 0.1f);
             m14B8 = 0;
             lbl_8087F3C0->fn_80239DAC(this, 1002, 1);
             m14B4 = 2;
@@ -1054,9 +1054,9 @@ void Em203GreaterDaemonRed::fn_8029795C() {
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 1.0f;
             if (m14C4 == 6) {
-                mMotion.fn_80097C08(0, 0x14D, 0, 0, 1, 0.0f, 0.1f);
+                mMotion.fn_80097C08(0, 0x14D, 0.0f, 0, 0, 1, 0.1f);
             } else {
-                mMotion.fn_80097C08(0, 0x13F, 0, 0, 1, 0.0f, 0.1f);
+                mMotion.fn_80097C08(0, 0x13F, 0.0f, 0, 0, 1, 0.1f);
             }
             m14B4 = 1;
         }
@@ -1111,9 +1111,9 @@ void Em203GreaterDaemonRed::fn_8029795C() {
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 1.0f;
             if (m14C4 == 6) {
-                mMotion.fn_80097C08(0, 0x153, 1, 0, 1, 0.0f, 0.1f);
+                mMotion.fn_80097C08(0, 0x153, 0.0f, 1, 0, 1, 0.1f);
             } else {
-                mMotion.fn_80097C08(0, 2, 1, 0, 1, 0.0f, 0.1f);
+                mMotion.fn_80097C08(0, 2, 0.0f, 1, 0, 1, 0.1f);
             }
         } else if (mMotion.mTracks[0].m08 >= 30.0f && m14C4 == 6) {
             mMotion.mTracks[0].m0C = 0.65f;
@@ -1426,7 +1426,7 @@ void Em203GreaterDaemonRed::fn_8029A0A8() {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 0.5f;
-            mMotion.fn_80097C08(0, 0x1E1, 0, 0, 1, 0.0f, 0.01f);
+            mMotion.fn_80097C08(0, 0x1E1, 0.0f, 0, 0, 1, 0.01f);
             GameTask* field = lbl_8087F430;
             atn::Vector3 pos = GetNodePos_unk(mMotion.GetNodeMtx_unk("neck"));
             field->mCamera.m834 = this;
@@ -1569,9 +1569,9 @@ void Em203GreaterDaemonRed::fn_8029AC1C() {
     m1544 = mRot.y;
     m1548 = YawTo_unk(this, m14B0);
     if (atn::WrapAngle_unk(m1548 - m1544) < 0.0f) {
-        mMotion.fn_80097C08(0, 0x158, 0, 1, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x158, 0.0f, 0, 1, 1, 0.1f);
     } else {
-        mMotion.fn_80097C08(0, 0x159, 0, 1, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x159, 0.0f, 0, 1, 1, 0.1f);
     }
 }
 
@@ -1594,9 +1594,9 @@ void Em203GreaterDaemonRed::fn_8029B24C() {
     m1544 = mRot.y;
     m1548 = YawTo_unk(this, m14B0);
     if (atn::WrapAngle_unk(m1548 - m1544) < 0.0f) {
-        mMotion.fn_80097C08(0, 0x158, 0, 1, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x158, 0.0f, 0, 1, 1, 0.1f);
     } else {
-        mMotion.fn_80097C08(0, 0x159, 0, 1, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x159, 0.0f, 0, 1, 1, 0.1f);
     }
 }
 

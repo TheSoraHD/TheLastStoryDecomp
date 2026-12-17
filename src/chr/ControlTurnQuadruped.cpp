@@ -26,9 +26,9 @@ ControlTurnQuadruped::ControlTurnQuadruped(Chara_unk* chara, float angle) : Cont
     motion->m34C = 1;
     motion->mTracks[0].m20 = 1.0f;
     if (mLeft == 0) {
-        motion->fn_80097C08(0, 0x1EE, 0, 1, 1, 0.0f, 0.1f);
+        motion->fn_80097C08(0, 0x1EE, 0.0f, 0, 1, 1, 0.1f);
     } else {
-        motion->fn_80097C08(0, 0x1EF, 0, 1, 1, 0.0f, 0.1f);
+        motion->fn_80097C08(0, 0x1EF, 0.0f, 0, 1, 1, 0.1f);
     }
     motion->mTracks[0].m0C = 2.0f;
 }

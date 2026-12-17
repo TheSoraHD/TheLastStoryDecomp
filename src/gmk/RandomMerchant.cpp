@@ -180,7 +180,7 @@ static inline void SetLot_unk(RandomMerchant* self, int item, int num, int price
 
 inline void RandomMerchant::PlayMotion2_unk(RandomMerchantChara* chara, int index) {
     chara->mMotion.m34C = 1;
-    chara->mMotion.fn_80097C08(0, mEntries[mCur].mMotionBase + index, 1, 0, 1, 0.0f, 0.1f);
+    chara->mMotion.fn_80097C08(0, mEntries[mCur].mMotionBase + index, 0.0f, 1, 0, 1, 0.1f);
     chara->mMotion.mTracks[0].m0C = 1.0f;
 }
 
@@ -263,7 +263,7 @@ void RandomMerchant::vf10() {
             chara->mPos = m6C;
             chara->mRot = m78;
             chara->mMotion.m34C = 1;
-            chara->mMotion.fn_80097C08(0, cur->mMotionBase, 1, 0, 1, 0.0f, 0.1f);
+            chara->mMotion.fn_80097C08(0, cur->mMotionBase, 0.0f, 1, 0, 1, 0.1f);
             chara->mMotion.mTracks[0].m0C = 1.0f;
             chara->fn_80176ACC();
             if (cur->mItemGimmick != 0) {
@@ -317,7 +317,7 @@ void RandomMerchant::vf10() {
             }
         } else {
             motion.m34C = 1;
-            chara->mMotion.fn_80097C08(0, mEntries[mCur].mMotionBase + 2, 1, 0, 1, 0.0f, 0.1f);
+            chara->mMotion.fn_80097C08(0, mEntries[mCur].mMotionBase + 2, 0.0f, 1, 0, 1, 0.1f);
             chara->mMotion.mTracks[0].m0C = 1.0f;
         }
     } else if (mState == 3) {
@@ -457,7 +457,7 @@ int RandomMerchant::vf48(const atn::Vector3* pos, const atn::Vector3* dir, int f
 inline void RandomMerchant::PlayMotion_unk(int motion) {
     RandomMerchantChara* chara = mEntries[mCur].mChara;
     chara->mMotion.m34C = 1;
-    chara->mMotion.fn_80097C08(0, mEntries[mCur].mMotionBase + motion, 0, 0, 1, 0.0f, 0.1f);
+    chara->mMotion.fn_80097C08(0, mEntries[mCur].mMotionBase + motion, 0.0f, 0, 0, 1, 0.1f);
     chara->mMotion.mTracks[0].m0C = 1.0f;
 }
 

@@ -256,7 +256,7 @@ void Em101LittleZesyaSecond::vf10() {
                     mMotion.m34C = 1;
                     mMotion.mTracks[0].m20 = 1.0f;
                     mMotion.mTracks[0].m0C = 1.0f;
-                    mMotion.fn_80097C08(0, 0x142, 0, 0, 1, 1.0f, 0.1f);
+                    mMotion.fn_80097C08(0, 0x142, 1.0f, 0, 0, 1, 0.1f);
                     mMotion.mTracks[0].m08 = 0.0f;
                     fn_802621D4((atn::Vector3*)&m14EC, &m14F8);
                     mPos = *(atn::Vector3*)&m14EC;
@@ -269,7 +269,7 @@ void Em101LittleZesyaSecond::vf10() {
                     mMotion.m34C = 1;
                     mMotion.mTracks[0].m20 = 1.0f;
                     mMotion.mTracks[0].m0C = 1.0f;
-                    mMotion.fn_80097C08(0, 0x1C4, 1, 0, 1, 0.0f, 0.1f);
+                    mMotion.fn_80097C08(0, 0x1C4, 0.0f, 1, 0, 1, 0.1f);
                     fn_802621D4((atn::Vector3*)&m14EC, &m14F8);
                     mPos = *(atn::Vector3*)&m14EC;
                     mRot.y = m14F8;
@@ -433,7 +433,7 @@ void Em101LittleZesyaSecond::fn_80261078() {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         mMotion.mTracks[0].m0C = 1.0f;
-        mMotion.fn_80097C08(0, 0x1C4, 1, 0, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x1C4, 0.0f, 1, 0, 1, 0.1f);
         fn_80232B7C(this, 101);
         PlayEffect_unk(&m1520, &mMotion);
         m14E8 = 0;
@@ -457,7 +457,7 @@ void Em101LittleZesyaSecond::fn_80261078() {
                 fn_8016E970(3);
                 mMotion.m34C = 1;
                 mMotion.mTracks[0].m20 = 1.0f;
-                mMotion.fn_80097C08(0, 0x13F, 0, 0, 1, 0.0f, 0.1f);
+                mMotion.fn_80097C08(0, 0x13F, 0.0f, 0, 0, 1, 0.1f);
                 mMotion.mTracks[0].m0C = 2.0f;
                 fn_80232B7C(this, 102);
                 PlayEffect_unk(&m152C, &mMotion);
@@ -487,7 +487,7 @@ void Em101LittleZesyaSecond::fn_80261078() {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 0.6f;
-            mMotion.fn_80097C08(0, 0x145, 0, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x145, 0.0f, 0, 0, 1, 0.1f);
         } else {
             ResetAction_unk();
             m58C = 8;
@@ -495,7 +495,7 @@ void Em101LittleZesyaSecond::fn_80261078() {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
             mMotion.mTracks[0].m0C = 1.0f;
-            mMotion.fn_80097C08(0, 0x1C4, 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x1C4, 0.0f, 1, 0, 1, 0.1f);
             fn_80232B7C(this, 101);
             PlayEffect_unk(&m1520, &mMotion);
             m14E8 = 1;
@@ -647,7 +647,7 @@ void Em101LittleZesyaSecond::fn_802620A8() {
     mMotion.m34C = 1;
     mMotion.mTracks[0].m20 = 1.0f;
     mMotion.mTracks[0].m0C = 1.0f;
-    mMotion.fn_80097C08(0, 0x2E, 0, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, 0x2E, 0.0f, 0, 0, 1, 0.1f);
 }
 
 // inferred: negated vector (name invented)

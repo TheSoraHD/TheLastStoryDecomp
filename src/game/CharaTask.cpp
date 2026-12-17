@@ -607,7 +607,7 @@ int CharaTask::fn_8013655C() {
         for (unsigned int i = 0; i < m6A4.mSize; i++) {
             m6A4.mData[i]->fn_80363960(&mMotion);
         }
-        mMotion.fn_80097C08(0, m484[0], 1, 0, 1, 1.0f, 0.1f);
+        mMotion.fn_80097C08(0, m484[0], 1.0f, 1, 0, 1, 0.1f);
         if (m12C0 > 0) {
             mMotion.mTracks[0].m08 = (float)m12C0 * ((float)(rand() % 1001) / 1000.0f);
         }
@@ -987,7 +987,7 @@ int CharaTask::fn_80138E1C(int arg) {
         }
     } else if (m12B8 > 0 && m12BC == -1 && rand() % m12B8 == 0) {
         m12BC = rand() % 4 + 0x71;
-        mMotion.fn_80097C08(3, m12BC, 0, 0, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(3, m12BC, 0.0f, 0, 0, 1, 0.1f);
         result = 1;
     }
     return result;
@@ -1057,7 +1057,7 @@ void CharaTask::fn_80139560() {
         } else if (!fn_80139EFC() && IsPartyMember_unk() && !fn_80139F04()) {
             mMotion.fn_80139F24(1);
             if (mMotion.fn_80139F2C(0) != fn_801370B8(0)) {
-                mMotion.fn_80097C08(0, fn_801370B8(0), 1, 0, 1, 0.0f, 0.1f);
+                mMotion.fn_80097C08(0, fn_801370B8(0), 0.0f, 1, 0, 1, 0.1f);
                 mMotion.SetMotionSpeed(0, 1.0f);
             }
             fn_80138E1C(0);
@@ -1884,9 +1884,7 @@ int CharaTask::fn_8013A4E8(float* a, atn::Vector3* rot, float* b) {
                 mMotion.fn_80139F24(1);
                 mMotion.SetMotionSpeed(0, 1.0f);
                 mMotion.fn_8013C554(0, 1.0f);
-                int motion = mC58.mMotions[0];
-                float blend = 0.0f;
-                mMotion.fn_80097C08(0, motion, mC58.mLoop_unk && mC58.mEC <= 0, 0, 1, blend, 0.1f);
+                mMotion.fn_80097C08(0, mC58.mMotions[0], 0.0f, mC58.mLoop_unk && mC58.mEC <= 0, 0, 1, 0.1f);
                 mC58.mStep++;
             } else {
                 mC58.mStep = -1;
@@ -1901,7 +1899,7 @@ int CharaTask::fn_8013A4E8(float* a, atn::Vector3* rot, float* b) {
                     mMotion.SetMotionSpeed(0, 1.0f);
                     mMotion.fn_8013C554(0, 1.0f);
                     float blend = 0.0f;
-                    mMotion.fn_80097C08(0, mC58.mMotions[mC58.mStep], mC58.mLoop_unk && mC58.mEC <= 0, 0, 1, blend,
+                    mMotion.fn_80097C08(0, mC58.mMotions[mC58.mStep], blend, mC58.mLoop_unk && mC58.mEC <= 0, 0, 1,
                                         0.1f);
                     mC58.mStep++;
                 } else {
@@ -2952,24 +2950,24 @@ void CharaTask::fn_80141674(void* target, float a, float b) {
     mMotion.mTracks[0].m0C = 1.0f;
     if (len > 0.0f) {
         if (mFlag30) {
-            mMotion.fn_80097C08(0, mFlag29 ? m484[9] : m484[10], 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, mFlag29 ? m484[9] : m484[10], 0.0f, 1, 0, 1, 0.1f);
         } else if (Flag5Of_unk(this)) {
             int id = 0x1B8;
             if (mFlag29) {
                 id = 0x1B7;
             }
-            mMotion.fn_80097C08(0, id, 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, id, 0.0f, 1, 0, 1, 0.1f);
         } else {
             int id = mFlag29 ? m484[11] : m484[12];
-            mMotion.fn_80097C08(0, id, 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, id, 0.0f, 1, 0, 1, 0.1f);
         }
     } else {
         if (mFlag30) {
-            mMotion.fn_80097C08(0, mFlag29 ? m484[5] : m484[6], 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, mFlag29 ? m484[5] : m484[6], 0.0f, 1, 0, 1, 0.1f);
         } else if (Flag5Of_unk(this)) {
-            mMotion.fn_80097C08(0, 0x1B9, 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x1B9, 0.0f, 1, 0, 1, 0.1f);
         } else {
-            mMotion.fn_80097C08(0, mFlag29 ? m484[7] : m484[8], 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, mFlag29 ? m484[7] : m484[8], 0.0f, 1, 0, 1, 0.1f);
         }
     }
     m580 = 0.0f;
@@ -3291,7 +3289,7 @@ void CharaTask::vf24() {
         mMotion.mTracks[0].m20 = 1.0f;
         float speed = m574.Length_unk();
         if (m570 <= 0.01f || !(speed > 0.01f)) {
-            mMotion.fn_80097C08(0, m484[25], 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, m484[25], 0.0f, 1, 0, 1, 0.1f);
             mMotion.mTracks[0].m0C = 1.0f;
             return;
         }
@@ -3299,15 +3297,15 @@ void CharaTask::vf24() {
         atn::Vector3 dir = m574.GetNormalize();
         float dot = Dot_unk(fwd, dir);
         if (dot > (float)cos(0.7853982f)) {
-            mMotion.fn_80097C08(0, m484[27], 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, m484[27], 0.0f, 1, 0, 1, 0.1f);
         } else if (dot > (float)cos(2.3561945f)) {
             if (atn::WrapAngle_unk(dir.ToRotation_unk().y - mRot.y) > 0.0f) {
-                mMotion.fn_80097C08(0, m484[29], 1, 0, 1, 0.0f, 0.1f);
+                mMotion.fn_80097C08(0, m484[29], 0.0f, 1, 0, 1, 0.1f);
             } else {
-                mMotion.fn_80097C08(0, m484[30], 1, 0, 1, 0.0f, 0.1f);
+                mMotion.fn_80097C08(0, m484[30], 0.0f, 1, 0, 1, 0.1f);
             }
         } else {
-            mMotion.fn_80097C08(0, m484[28], 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, m484[28], 0.0f, 1, 0, 1, 0.1f);
         }
         float limit = m64C != 0 ? 2.0f : 2.5f;
         mMotion.mTracks[0].m0C = MIN(limit, speed / m50C);
@@ -3318,10 +3316,10 @@ void CharaTask::vf24() {
         mMotion.mTracks[0].m20 = 1.0f;
         float speed = m574.Length_unk();
         if (m570 <= 0.01f || !(speed > 0.01f)) {
-            mMotion.fn_80097C08(0, 0x6D, 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x6D, 0.0f, 1, 0, 1, 0.1f);
             mMotion.mTracks[0].m0C = 1.0f;
         } else {
-            mMotion.fn_80097C08(0, 0x6E, 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x6E, 0.0f, 1, 0, 1, 0.1f);
             mMotion.mTracks[0].m0C = speed / 0.25f;
         }
         m54C &= ~0x80;
@@ -3332,10 +3330,10 @@ void CharaTask::vf24() {
         mMotion.mTracks[0].m20 = 1.0f;
         float speed = m574.Length_unk();
         if (m570 <= 0.01f || speed <= 0.01f) {
-            mMotion.fn_80097C08(0, fn_8013C404(0x200000) ? 0x1E8 : 0x5D, 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, fn_8013C404(0x200000) ? 0x1E8 : 0x5D, 0.0f, 1, 0, 1, 0.1f);
             mMotion.mTracks[0].m0C = 1.0f;
         } else {
-            mMotion.fn_80097C08(0, fn_8013C404(0x200000) ? 0x1E9 : 0x5E, 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, fn_8013C404(0x200000) ? 0x1E9 : 0x5E, 0.0f, 1, 0, 1, 0.1f);
             mMotion.mTracks[0].m0C = 1.0f;
         }
         m54C &= ~0x80;
@@ -3344,7 +3342,7 @@ void CharaTask::vf24() {
     if (mF54 != 0) {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.fn_80097C08(0, 0x219, 1, 0, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x219, 0.0f, 1, 0, 1, 0.1f);
         mMotion.mTracks[0].m0C = 1.0f;
         m54C &= ~0x80;
         return;
@@ -3352,7 +3350,7 @@ void CharaTask::vf24() {
     if (mF50 != 0) {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
-        mMotion.fn_80097C08(0, 0x21B, 1, 0, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x21B, 0.0f, 1, 0, 1, 0.1f);
         mMotion.mTracks[0].m0C = 1.0f;
         return;
     }
@@ -3360,7 +3358,7 @@ void CharaTask::vf24() {
         return;
     }
     if (m139C != 0) {
-        m139C->mMotion.fn_80097C08(0, 0x1F4, 1, 0, 1, 1.0f, 0.1f);
+        m139C->mMotion.fn_80097C08(0, 0x1F4, 1.0f, 1, 0, 1, 0.1f);
         m139C->mMotion.m34C = 1;
         m139C->mMotion.mTracks[0].m20 = 1.0f;
         m139C->mMotion.mTracks[0].m0C = 0.0f;
@@ -3382,10 +3380,10 @@ void CharaTask::vf24() {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         if (!(rate > 0.001f)) {
-            mMotion.fn_80097C08(0, m484[0], 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, m484[0], 0.0f, 1, 0, 1, 0.1f);
             mMotion.mTracks[0].m0C = 1.0f;
         } else {
-            mMotion.fn_80097C08(0, 0x5B, 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x5B, 0.0f, 1, 0, 1, 0.1f);
             mMotion.mTracks[0].m0C = speed;
         }
         return;
@@ -3455,30 +3453,30 @@ void CharaTask::vf24() {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         if (blend < 0.5f) {
-            mMotion.fn_80097C08(0, m484[0], 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, m484[0], 0.0f, 1, 0, 1, 0.1f);
             mMotion.mTracks[0].m0C = 1.0f;
         } else if (blend < 1.5f) {
-            mMotion.fn_80097C08(0, m484[1], 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, m484[1], 0.0f, 1, 0, 1, 0.1f);
             mMotion.mTracks[0].m0C = walkSpeed;
         } else if (blend < 2.5f) {
-            mMotion.fn_80097C08(0, m484[2], 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, m484[2], 0.0f, 1, 0, 1, 0.1f);
             mMotion.mTracks[0].m0C = runSpeed;
         } else {
-            mMotion.fn_80097C08(0, m484[3], 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, m484[3], 0.0f, 1, 0, 1, 0.1f);
             mMotion.mTracks[0].m0C = dashSpeed;
         }
         return;
     }
     mMotion.m34C = 3;
     float weight = Clamp01_unk(1.0f - blend);
-    mMotion.fn_80097C08(0, m139C != 0 ? 3 : m484[0], 1, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(0, m139C != 0 ? 3 : m484[0], 0.0f, 1, 0, 1, 0.1f);
     int track = 1;
     mMotion.mTracks[0].m0C = 1.0f;
     mMotion.mTracks[0].m20 = weight;
     if (blend < 2.0f) {
         weight = Clamp01_unk(1.0f - atn::Abs_unk(1.0f - blend));
         bool changed = mMotion.mTracks[track].m00 != m484[1];
-        mMotion.fn_80097C08(track, m484[1], 1, 0, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(track, m484[1], 0.0f, 1, 0, 1, 0.1f);
         if (changed) {
             mMotion.mTracks[track].m08 = walkRun * mMotion.mTracks[2].m08;
         }
@@ -3491,7 +3489,7 @@ void CharaTask::vf24() {
     if (track == 1 && mMotion.mTracks[track].m00 != m484[2]) {
         changed = true;
     }
-    mMotion.fn_80097C08(track, m484[2], 1, 0, 1, 0.0f, 0.1f);
+    mMotion.fn_80097C08(track, m484[2], 0.0f, 1, 0, 1, 0.1f);
     if (changed) {
         mMotion.mTracks[track].m08 = mMotion.mTracks[track + 1].m08;
     }
@@ -3502,7 +3500,7 @@ void CharaTask::vf24() {
     }
     if (blend >= 2.0f) {
         weight = Clamp01_unk(blend - 2.0f);
-        mMotion.fn_80097C08(track + 1, m484[3], 1, 0, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(track + 1, m484[3], 0.0f, 1, 0, 1, 0.1f);
         mMotion.mTracks[track + 1].m0C = dashSpeed;
         mMotion.mTracks[track + 1].m20 = weight;
         if (track + 1 == 2 && !(atn::Abs_unk(runDash * mMotion.mTracks[2].m08 - mMotion.mTracks[1].m08) < 1.1920929e-7f)) {
@@ -3874,10 +3872,10 @@ void CharaTask::fn_80145334() {
                 m588 -= MIN(m588, mFlag6 ? 0.4f : 0.2f);
             }
             if (mFlag6 && m55C == 1 && mMotion.mTracks[0].m00 == 0x25 && mMotion.mTracks[0].m00 != m484[4]) {
-                mMotion.fn_80097C08(0, m484[4], 1, 0, 1, 0.0f, 0.1f);
+                mMotion.fn_80097C08(0, m484[4], 0.0f, 1, 0, 1, 0.1f);
             }
         } else if (mFlag6 && m55C == 1 && mMotion.mTracks[0].m00 == 0x26) {
-            mMotion.fn_80097C08(0, 0x25, 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x25, 0.0f, 1, 0, 1, 0.1f);
         }
     } else {
         if (m55C == 8) {
@@ -7396,9 +7394,9 @@ void CharaTask::fn_80153698(const GameSceneRoute_unk* ledge, int keep) {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m20 = 1.0f;
         if (mFlag30) {
-            mMotion.fn_80097C08(0, mFlag29 ? m484[5] : m484[6], 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, mFlag29 ? m484[5] : m484[6], 0.0f, 1, 0, 1, 0.1f);
         } else {
-            mMotion.fn_80097C08(0, mFlag29 ? m484[7] : m484[8], 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, mFlag29 ? m484[7] : m484[8], 0.0f, 1, 0, 1, 0.1f);
         }
         fn_800C344C(sSoundNames_unk[3], &mPos, 0, -1, 1.0f);
         if (lbl_8087F0A8->mHideReset != 0) {
@@ -7513,11 +7511,11 @@ int CharaTask::fn_80153FD8(int kind) {
                     mFlag29 = !mFlag29;
                 }
             }
-            mMotion.fn_80097C08(0, mFlag29 ? m484[17] : m484[18], 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, mFlag29 ? m484[17] : m484[18], 0.0f, 1, 0, 1, 0.1f);
         } else if (mFlag30) {
-            mMotion.fn_80097C08(0, mFlag29 ? m484[13] : m484[14], 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, mFlag29 ? m484[13] : m484[14], 0.0f, 1, 0, 1, 0.1f);
         } else {
-            mMotion.fn_80097C08(0, mFlag29 ? m484[15] : m484[16], 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, mFlag29 ? m484[15] : m484[16], 0.0f, 1, 0, 1, 0.1f);
         }
         fn_800C344C(sSoundNames_unk[4], &mPos, 0, -1, 1.0f);
         lbl_8087F3C0->fn_8023A02C(this, 4, 0x20);
@@ -7739,13 +7737,13 @@ void CharaTask::fn_80155DAC(int arg) {
         if (m50 == 0xAAE76) {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.fn_80097C08(0, m484[4], 0, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, m484[4], 0.0f, 0, 0, 1, 0.1f);
             mMotion.mTracks[0].m0C = 0.0f;
             mMotion.mTracks[0].m08 = 50.0f;
         } else if (m50 == 0xAAE77) {
             mMotion.m34C = 1;
             mMotion.mTracks[0].m20 = 1.0f;
-            mMotion.fn_80097C08(0, m484[4], 0, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, m484[4], 0.0f, 0, 0, 1, 0.1f);
             mMotion.mTracks[0].m0C = 0.0f;
             mMotion.mTracks[0].m08 = 34.0f;
         } else {
@@ -7759,12 +7757,12 @@ void CharaTask::fn_80155DAC(int arg) {
             if (m674 >= 0) {
                 mMotion.m34C = 1;
                 mMotion.mTracks[0].m20 = 1.0f;
-                mMotion.fn_80097C08(0, m484[4], 1, 0, 1, 0.0f, 0.1f);
+                mMotion.fn_80097C08(0, m484[4], 0.0f, 1, 0, 1, 0.1f);
                 mMotion.mTracks[0].m0C = 1.0f;
             } else {
                 mMotion.m34C = 1;
                 mMotion.mTracks[0].m20 = 1.0f;
-                mMotion.fn_80097C08(0, m484[0], 1, 0, 1, 0.0f, 0.1f);
+                mMotion.fn_80097C08(0, m484[0], 0.0f, 1, 0, 1, 0.1f);
                 mMotion.mTracks[0].m0C = 1.0f;
             }
         }
@@ -10166,7 +10164,7 @@ void CharaTask::fn_80175A38() {
     CharaTask* other = (CharaTask*)mF54;
     other->mMotion.m34C = 1;
     other->mMotion.mTracks[0].m20 = 1.0f;
-    other->mMotion.fn_80097C08(0, 0x2E, 0, 0, 1, 0.0f, 0.1f);
+    other->mMotion.fn_80097C08(0, 0x2E, 0.0f, 0, 0, 1, 0.1f);
     other->mMotion.mTracks[0].m0C = 1.0f;
     other->mMotion.mTracks[0].m08 = other->mMotion.fn_80097D7C(0);
     other->mControl.reset();
@@ -11395,7 +11393,7 @@ void CharaTask::fn_8017A300(chr::CharaData_unk* data) {
 // inferred: makes `rider` follow the "spine" node of this character (0 releases the current one)
 void CharaTask::fn_8017A33C(CharaTask* rider, int release) {
     if (rider != 0) {
-        mMotion.fn_80097C08(3, 0x1F3, 1, 0, 1, 1.0f, 0.1f);
+        mMotion.fn_80097C08(3, 0x1F3, 1.0f, 1, 0, 1, 0.1f);
         rider->mF1C = (int)mMotion.GetNodeMtx_unk("spine");
         rider->mColli.mFlags &= ~1;
         rider->mFlag11 = 1;

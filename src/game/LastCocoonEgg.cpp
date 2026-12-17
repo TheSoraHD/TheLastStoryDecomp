@@ -1132,7 +1132,7 @@ void LastCocoonEgg::fn_804570F4(CharaTask* target) {
         m14EC.m34C = 1;
         m14EC.mTracks[0].m20 = 1.0f;
         m14EC.mTracks[0].m0C = 0.7f;
-        m14EC.fn_80097C08(0, 0x13F, 0, 1, 1, 1.0f, 0.1f); // inferred: blend 1.0f (the f1 of m20 in the original)
+        m14EC.fn_80097C08(0, 0x13F, 1.0f, 0, 1, 1, 0.1f); // inferred: blend 1.0f (the f1 of m20 in the original)
         m14EC.mTracks[0].m08 = 21.0f;
         m1908 = target;
         if (target != 0 && m1904 != 0) {
@@ -1179,9 +1179,9 @@ void LastCocoonEgg::fn_804576D4() {
             m14EC.m34C = 1;
             m14EC.mTracks[0].m20 = 1.0f;
             m14EC.mTracks[0].m0C = 0.7f;
-            m14EC.fn_80097C08(0, 0x140, 1, 1, 1, 0.0f, 0.1f);
+            m14EC.fn_80097C08(0, 0x140, 0.0f, 1, 1, 1, 0.1f);
             if (m1908 != 0) {
-                m1908->mMotion.fn_80097C08(0, 0x1D8, 1, 0, 1, 0.0f, 0.1f);
+                m1908->mMotion.fn_80097C08(0, 0x1D8, 0.0f, 1, 0, 1, 0.1f);
             }
         } else {
             m18EC = (m1914 - m18EC) * 0.15f + m18EC;
@@ -1228,7 +1228,7 @@ void LastCocoonEgg::fn_80457C48() {
             m14EC.m34C = 1;
             m14EC.mTracks[0].m20 = 1.0f;
             m14EC.mTracks[0].m0C = 1.0f;
-            m14EC.fn_80097C08(0, 0x141, 0, 1, 1, 0.0f, 0.1f);
+            m14EC.fn_80097C08(0, 0x141, 0.0f, 0, 1, 1, 0.1f);
         }
     }
 }

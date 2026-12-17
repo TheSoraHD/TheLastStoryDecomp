@@ -45,7 +45,7 @@ ControlCaught::ControlCaught(Chara_unk* chara, int arg, int count, int motion, i
     Motion_unk* m = &mChara->mMotion;
     m->m34C = 1;
     m->mTracks[0].m20 = 1.0f;
-    m->fn_80097C08(0, mMotion, 1, 0, 1, 0.0f, 0.1f);
+    m->fn_80097C08(0, mMotion, 0.0f, 1, 0, 1, 0.1f);
     m->mTracks[0].m0C = 1.0f;
     m08 = arg;
     mChara->mF1C = arg;
@@ -97,7 +97,7 @@ ControlRelease::ControlRelease(Chara_unk* chara, int motion) : ControlBase(chara
         Motion_unk* m = &mChara->mMotion;
         m->m34C = 1;
         m->mTracks[0].m20 = 1.0f;
-        m->fn_80097C08(0, motion, 0, 0, 1, 0.0f, 0.1f);
+        m->fn_80097C08(0, motion, 0.0f, 0, 0, 1, 0.1f);
         m->mTracks[0].m0C = 1.0f;
     } else {
         if (motion < 0) {
@@ -106,7 +106,7 @@ ControlRelease::ControlRelease(Chara_unk* chara, int motion) : ControlBase(chara
         Motion_unk* m = &mChara->mMotion;
         m->m34C = 1;
         m->mTracks[0].m20 = 1.0f;
-        m->fn_80097C08(0, motion, 0, 0, 1, 0.0f, 0.1f);
+        m->fn_80097C08(0, motion, 0.0f, 0, 0, 1, 0.1f);
         m->mTracks[0].m0C = 1.0f;
     }
     mChara->m560 = 0x13;
@@ -118,12 +118,12 @@ int ControlRelease::vf0C() {
     Motion_unk* motion = &mChara->mMotion;
     if (m08) {
         if (motion->mTracks[0].m00 == 0x2E && mChara->m574.y > -0.01f) {
-            motion->fn_80097C08(0, 0x31, 1, 0, 1, 0.0f, 0.1f);
+            motion->fn_80097C08(0, 0x31, 0.0f, 1, 0, 1, 0.1f);
             ret = 1;
         }
     } else if (motion->mTracks[0].m00 == 0x68) {
         if (mChara->m574.y > -0.01f) {
-            motion->fn_80097C08(0, 0x69, 0, 0, 1, 0.0f, 0.1f);
+            motion->fn_80097C08(0, 0x69, 0.0f, 0, 0, 1, 0.1f);
         }
     } else {
         float frame = motion->mTracks[0].m08;

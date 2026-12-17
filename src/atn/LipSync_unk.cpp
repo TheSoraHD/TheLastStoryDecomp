@@ -62,7 +62,7 @@ void Chara1154_unk::fn_8007A7BC(atn::Model* model) {
     int i = LS_MIN((int)m00->mCount - 1, (int)(m04 + m10));
     if (0 <= i && i < (int)m00->mCount) {
         LipSyncKey_unk* key = &m00->mKeys[i];
-        model->fn_80097C08(5, ((int (*)(int))m30)(key->mVowel), 1, 0, 1, 0.0f, 0.1f);
+        model->fn_80097C08(5, ((int (*)(int))m30)(key->mVowel), 0.0f, 1, 0, 1, 0.1f);
         atn::Model::Track_unk& track = model->mTracks[5];
         float cur = TrackWeight_unk(track);
         float delta = key->mTime * m0C - cur;

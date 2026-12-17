@@ -149,23 +149,23 @@ int Trap::vf40(GimmickMsg_unk* msg) {
         if (mPlayer != 0) {
             mPlayer->fn_8016A814(mDamage);
         }
-        mModel.fn_80097C08(0, 0, 0, 0, 1, 0.0f, 0.1f);
+        mModel.fn_80097C08(0, 0, 0.0f, 0, 0, 1, 0.1f);
         mModel.mTracks[0].m0C = 1.0f;
         break;
     case 3:
         mCount = 30;
-        mModel.fn_80097C08(0, 1, 1, 0, 1, 0.0f, 0.1f);
+        mModel.fn_80097C08(0, 1, 0.0f, 1, 0, 1, 0.1f);
         mModel.mTracks[0].m0C = 1.0f;
         break;
     case 4:
         if (mPlayer != 0) {
             mPlayer->fn_8016EB48(0, 0, 0);
         }
-        mModel.fn_80097C08(0, 2, 0, 0, 1, 0.0f, 0.1f);
+        mModel.fn_80097C08(0, 2, 0.0f, 0, 0, 1, 0.1f);
         mModel.mTracks[0].m0C = 1.0f;
         break;
     case 5:
-        mModel.fn_80097C08(0, 2, 0, 0, 1, 0.0f, 0.1f);
+        mModel.fn_80097C08(0, 2, 0.0f, 0, 0, 1, 0.1f);
         mModel.mTracks[0].m0C = 1.0f;
         break;
     case 6:

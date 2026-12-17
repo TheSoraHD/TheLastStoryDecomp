@@ -337,7 +337,7 @@ void Em310Gargoyle::vf10() {
             m1500[1]->mF1C = SeatMtx_unk("seatpoint_LF");
             m1500[2]->mF1C = SeatMtx_unk("seatpoint_RF");
             for (int i = 1; i <= 2; i++) {
-                m1500[i]->mMotion.fn_80097C08(0, 0x28, 1, 0, 1, 0.0f, 0.1f);
+                m1500[i]->mMotion.fn_80097C08(0, 0x28, 0.0f, 1, 0, 1, 0.1f);
                 m1500[i]->mMotion.mTracks[0].m0C = 0.0f;
                 m1500[i]->mMotion.m34C = 1;
                 m1500[i]->mMotion.mTracks[0].m20 = 1.0f;
@@ -350,7 +350,7 @@ void Em310Gargoyle::vf10() {
             m1500[0]->mC58.mC0 = 0;
             m1500[0]->fn_801765D8();
             m1500[0]->mF1C = SeatMtx_unk("seatpoint_RF");
-            m1500[0]->mMotion.fn_80097C08(0, 2, 1, 0, 1, 0.0f, 0.1f);
+            m1500[0]->mMotion.fn_80097C08(0, 2, 0.0f, 1, 0, 1, 0.1f);
             m1500[0]->mMotion.mTracks[0].m0C = 0.0f;
             m1500[0]->mMotion.m34C = 1;
             m1500[0]->mMotion.mTracks[0].m20 = 1.0f;
@@ -470,7 +470,7 @@ void Em310Gargoyle::vf40(HitMsg_unk* msg) {
             m14F1 = 1;
             lbl_8087F430->fn_80370AE4(0xCF, 1);
             lbl_8087F430->fn_80370AE4(0x66, lbl_8087F430->fn_80370A78(0x66) + 1);
-            mMotion.fn_80097C08(0, 0x33, 0, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x33, 0.0f, 0, 0, 1, 0.1f);
             if (lbl_8087F430->fn_80370A78(0x66) <= 3) {
                 fn_80232B7C(this, 100);
                 Color4f_unk color;
@@ -490,7 +490,7 @@ void Em310Gargoyle::vf40(HitMsg_unk* msg) {
             }
         }
     } else if ((float)msg->m68 > 0.05f * (float)mStatus.mParamB.m84) {
-        mMotion.fn_80097C08(0, 0x33, 0, 0, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x33, 0.0f, 0, 0, 1, 0.1f);
     }
 }
 
@@ -571,14 +571,14 @@ void Em310Gargoyle::fn_8030B92C() {
                 PSVECNormalize(&b, &b);
                 if (b.ToRotation_unk().x - a.ToRotation_unk().x < -0.2617994f &&
                     b.ToRotation_unk().x < -0.17453292f) {
-                    mMotion.fn_80097C08(0, 0x13F, 0, 0, 1, 0.0f, 0.1f);
+                    mMotion.fn_80097C08(0, 0x13F, 0.0f, 0, 0, 1, 0.1f);
                 }
             }
         }
     } else if (mMotion.mTracks[0].m00 != 0x14) {
         float frame = mMotion.mTracks[0].m08;
         if (frame >= mMotion.fn_80097D7C(0)) {
-            mMotion.fn_80097C08(0, m14F1 != 0 ? 0x2E : 0x14, 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, m14F1 != 0 ? 0x2E : 0x14, 0.0f, 1, 0, 1, 0.1f);
         }
     }
 }
@@ -751,7 +751,7 @@ void Em310Gargoyle::fn_8030CBC0() {
     if (mMotion.mTracks[0].m00 == 0x33) {
         float frame = mMotion.mTracks[0].m08;
         if (frame >= mMotion.fn_80097D7C(0)) {
-            mMotion.fn_80097C08(0, 0x2E, 1, 0, 1, 0.0f, 0.1f);
+            mMotion.fn_80097C08(0, 0x2E, 0.0f, 1, 0, 1, 0.1f);
         }
     }
     if (m1590 >= 1.0f) {
@@ -788,7 +788,7 @@ void Em310Gargoyle::fn_8030CF84(int warp) {
         mMotion.m34C = 1;
         mMotion.mTracks[0].m0C = 1.0f;
         mMotion.mTracks[0].m10 = 1.0f;
-        mMotion.fn_80097C08(0, 0x14, 1, 0, 1, 0.0f, 0.1f);
+        mMotion.fn_80097C08(0, 0x14, 0.0f, 1, 0, 1, 0.1f);
     }
     int down = 1;
     if (m1500[1] != 0 && m1500[2] != 0 &&

@@ -103,7 +103,7 @@ ControlStagger::ControlStagger(Chara_unk* chara, int time, int kind)
     Motion_unk* mot = &mChara->mMotion;
     mot->m34C = 1;
     mot->mTracks[0].m20 = 1.0f;
-    mot->fn_80097C08(0, motion, loop, 0, 1, 0.0f, 0.1f);
+    mot->fn_80097C08(0, motion, 0.0f, loop, 0, 1, 0.1f);
     mot->mTracks[0].m0C = 1.0f;
     if (lbl_8087F498 != 0) {
         if (kind == 2) {
@@ -163,7 +163,7 @@ ControlSlip::ControlSlip(Chara_unk* chara, int stop) : ControlBase(chara), mStop
     mChara->mFlag5 = 0;
     motion->m34C = 1;
     motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, 0x8E, 0, 1, 1, 0.0f, 0.1f);
+    motion->fn_80097C08(0, 0x8E, 0.0f, 0, 1, 1, 0.1f);
     motion->mTracks[0].m0C = 1.0f;
     Front4_unk(&mDir, mChara);
     if (lbl_8087F498 != 0 && rand() % 2 == 0) {

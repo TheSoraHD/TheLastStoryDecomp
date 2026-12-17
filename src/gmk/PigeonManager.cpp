@@ -124,12 +124,12 @@ void Pigeon_unk::fn_804048CC() {
         fn_804050C0();
         break;
     case 2:
-        mModel.fn_80097C08(0, 1, 1, 0, 1, 0.0f, 0.1f);
+        mModel.fn_80097C08(0, 1, 0.0f, 1, 0, 1, 0.1f);
         mModel.mTracks[0].m0C = 1.0f;
         fn_804052EC();
         break;
     case 3:
-        mModel.fn_80097C08(0, 0, 1, 0, 1, 0.0f, 0.1f);
+        mModel.fn_80097C08(0, 0, 0.0f, 1, 0, 1, 0.1f);
         mModel.mTracks[0].m0C = 1.0f;
         fn_804058A4();
         break;
@@ -180,7 +180,7 @@ void Pigeon_unk::fn_80404E70() {
     mModel.mTracks[0].m20 = 1.0f;
     mModel.mTracks[0].m0C = 1.0f;
     mModel.mTracks[0].m08 = 0.0f;
-    mModel.fn_80097C08(0, 2, 1, 0, 1, 0.0f, 0.1f);
+    mModel.fn_80097C08(0, 2, 0.0f, 1, 0, 1, 0.1f);
     mModel.mFlags = (mModel.mFlags | 0x100) & ~8;
     m42C = rand();
     m414 = 0.0f;
@@ -197,12 +197,12 @@ void Pigeon_unk::fn_804050C0() {
     if (m424 == 0) {
         switch (rand() % 2) {
         case 0:
-            mModel.fn_80097C08(0, 2, 1, 0, 1, 0.0f, 0.1f);
+            mModel.fn_80097C08(0, 2, 0.0f, 1, 0, 1, 0.1f);
             mModel.mTracks[0].m0C = 0.6f;
             m424 = 1;
             break;
         case 1:
-            mModel.fn_80097C08(0, 3, 1, 0, 1, 0.0f, 0.1f);
+            mModel.fn_80097C08(0, 3, 0.0f, 1, 0, 1, 0.1f);
             mModel.mTracks[0].m0C = 0.5f;
             m424 = 1;
             break;

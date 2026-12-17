@@ -74,7 +74,7 @@ ControlDropDown::ControlDropDown(Chara_unk* chara, const atn::Vector3& vel)
     motion->m34C = 1;
     motion->mTracks[0].m20 = 1.0f;
     motion->mTracks[0].m0C = 1.0f;
-    motion->fn_80097C08(0, 0x68, 0, 0, 1, 0.0f, 0.1f);
+    motion->fn_80097C08(0, 0x68, 0.0f, 0, 0, 1, 0.1f);
     m08 = SpeedOf_unk(mChara);
     mVel.y = 0.0f;
     mStart = chara->mPos - vel * 5.0f - mChara->m574 * 3.0f;
@@ -84,7 +84,7 @@ ControlDropDown::ControlDropDown(Chara_unk* chara, const atn::Vector3& vel)
 }
 
 inline void ControlDropDown::Land_unk(Motion_unk* motion) {
-    motion->fn_80097C08(0, 0x69, 0, 0, 1, 0.0f, 0.1f);
+    motion->fn_80097C08(0, 0x69, 0.0f, 0, 0, 1, 0.1f);
     if (!mChara->mFlag3 && lbl_8087F498 != 0 && rand() % 2 == 0) {
         lbl_8087F498->fn_803EA77C(mChara, 0xE, 0, 1.0f, 10.0f);
     }

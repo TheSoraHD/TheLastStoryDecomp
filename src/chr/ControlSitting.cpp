@@ -14,7 +14,7 @@ ControlSitting::ControlSitting(Chara_unk* chara, const atn::Vector3& start, cons
     motion->m34C = 1;
     motion->mTracks[0].m20 = 1.0f;
     motion->mTracks[0].m0C = 1.0f;
-    motion->fn_80097C08(0, 0x78, 0, 0, 1, 0.0f, 0.1f);
+    motion->fn_80097C08(0, 0x78, 0.0f, 0, 0, 1, 0.1f);
     mStart = start;
     mStartRot = mChara->mRot;
     mSeat = seat;
@@ -59,7 +59,7 @@ int ControlSitting::vf0C() {
     if (motion->mTracks[0].m00 == 0x78) {
         float frame = motion->mTracks[0].m08;
         if (frame >= motion->fn_80097D7C(0)) {
-            motion->fn_80097C08(0, 0x79, 1, 0, 1, 0.0f, 0.1f);
+            motion->fn_80097C08(0, 0x79, 0.0f, 1, 0, 1, 0.1f);
             mChara->mRot = mRot;
         }
     } else if (motion->mTracks[0].m00 == 0x79) {
@@ -68,7 +68,7 @@ int ControlSitting::vf0C() {
             atn::Vector3 dir = chara->fn_80178018();
             float angle = atn::WrapAngle_unk(dir.y - chara->mRot.y);
             if ((float)__fabs(angle) < 1.5707964f) {
-                motion->fn_80097C08(0, 0x7A, 0, 0, 1, 0.0f, 0.1f);
+                motion->fn_80097C08(0, 0x7A, 0.0f, 0, 0, 1, 0.1f);
             }
         }
     } else {

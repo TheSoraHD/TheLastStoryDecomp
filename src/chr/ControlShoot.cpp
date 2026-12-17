@@ -40,7 +40,7 @@ ControlShoot::ControlShoot(Chara_unk* chara, int id, const atn::Vector3& from, c
     switch (mMotion) {
     case 0x25:
     case 0x26:
-        motion->fn_80097C08(0, mMotion == 0x25 ? kShootMotion17D_unk : kShootMotion17E_unk, 0, 1, 1, 1.0f, 0.1f);
+        motion->fn_80097C08(0, mMotion == 0x25 ? kShootMotion17D_unk : kShootMotion17E_unk, 1.0f, 0, 1, 1, 0.1f);
         if (flag) {
             atn::Vector3 ofs(0.0f, 0.0f, -2.0f);
             Mtx m;
@@ -50,38 +50,38 @@ ControlShoot::ControlShoot(Chara_unk* chara, int id, const atn::Vector3& from, c
         }
         break;
     case 0x1A9:
-        motion->fn_80097C08(0, 0x17F, 0, 1, 1, 1.0f, 0.1f);
+        motion->fn_80097C08(0, 0x17F, 1.0f, 0, 1, 1, 0.1f);
         break;
     case 0x1AA:
-        motion->fn_80097C08(0, 0x180, 0, 1, 1, 1.0f, 0.1f);
+        motion->fn_80097C08(0, 0x180, 1.0f, 0, 1, 1, 0.1f);
         break;
     case 0x189:
-        motion->fn_80097C08(0, 0x181, 0, 1, 1, 1.0f, 0.1f);
+        motion->fn_80097C08(0, 0x181, 1.0f, 0, 1, 1, 0.1f);
         break;
     case 0x18A:
-        motion->fn_80097C08(0, 0x182, 0, 1, 1, 1.0f, 0.1f);
+        motion->fn_80097C08(0, 0x182, 1.0f, 0, 1, 1, 0.1f);
         break;
     case 0x18B:
-        motion->fn_80097C08(0, 0x183, 0, 1, 1, 1.0f, 0.1f);
+        motion->fn_80097C08(0, 0x183, 1.0f, 0, 1, 1, 0.1f);
         break;
     case 0x18C:
-        motion->fn_80097C08(0, 0x184, 0, 1, 1, 1.0f, 0.1f);
+        motion->fn_80097C08(0, 0x184, 1.0f, 0, 1, 1, 0.1f);
         break;
     default:
-        motion->fn_80097C08(0, 0x17D, 0, 1, 1, 1.0f, 0.1f);
+        motion->fn_80097C08(0, 0x17D, 1.0f, 0, 1, 1, 0.1f);
         break;
     }
     int scale = 1;
     if (mChara->mFlag6) {
         switch (mChara->m50) {
         case 700022:
-            motion->fn_80097C08(0, 0x25, 0, 1, 1, 1.0f, 0.1f);
+            motion->fn_80097C08(0, 0x25, 1.0f, 0, 1, 1, 0.1f);
             scale = 0;
             motion->mTracks[0].m08 = 50.0f;
             motion->mTracks[0].m0C = 1.0f;
             break;
         case 700023:
-            motion->fn_80097C08(0, 0x25, 0, 1, 1, 1.0f, 0.1f);
+            motion->fn_80097C08(0, 0x25, 1.0f, 0, 1, 1, 0.1f);
             scale = 0;
             motion->mTracks[0].m08 = 34.0f;
             motion->mTracks[0].m0C = 1.0f;
@@ -173,7 +173,7 @@ int ControlShoot::vf0C() {
         done = motion->mTracks[0].m08 >= 60.0f;
     }
     if (done) {
-        motion->fn_80097C08(0, mMotion, 0, 0, 1, 0.0f, 0.1f);
+        motion->fn_80097C08(0, mMotion, 0.0f, 0, 0, 1, 0.1f);
         if (mChara->mFlag6) {
             switch (mChara->m50) {
             case 700022:

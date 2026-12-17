@@ -489,15 +489,15 @@ int FragileObject::vf40(GimmickMsg_unk* msg) {
     case 8: {
         m54 = type;
         if (mModelBefore.fn_80097D40(2) != 0) {
-            mModelBefore.fn_80097C08(0, 2, 1, 1, 1, 1.0f, 0.1f);
+            mModelBefore.fn_80097C08(0, 2, 1.0f, 1, 1, 1, 0.1f);
             fn_803ED5D0(&mModelBefore);
             fn_803ED0D4(&mModelBefore, 1);
         } else if (mModelBefore.fn_80097D40(1) != 0) {
-            mModelBefore.fn_80097C08(0, 1, 1, 1, 1, 1.0f, 0.1f);
+            mModelBefore.fn_80097C08(0, 1, 1.0f, 1, 1, 1, 0.1f);
             fn_803ED5D0(&mModelBefore);
             fn_803ED0D4(&mModelBefore, 1);
         }
-        mModelAfter.fn_80097C08(0, 0, (mCrushFlags >> 2) & 1, 1, 1, 1.0f, 0.1f);
+        mModelAfter.fn_80097C08(0, 0, 1.0f, (mCrushFlags >> 2) & 1, 1, 1, 0.1f);
         fn_803ED5D0(&mModelAfter);
         fn_803ED0D4(&mModelAfter, 1);
         mModelAfter.mTracks[0].m08 = 0.0f;
@@ -534,7 +534,7 @@ int FragileObject::vf40(GimmickMsg_unk* msg) {
         if (vf38() != 0) {
             fn_803ED0D4(vf38(), 1);
         }
-        mModelBefore.fn_80097C08(0, 1, 1, 0, 1, 0.0f, 0.1f);
+        mModelBefore.fn_80097C08(0, 1, 0.0f, 1, 0, 1, 0.1f);
         lbl_8087F3C0->fn_80239DAC(this, 0, 1);
         if (mEfpBefore.mResource != 0) {
             fn_80232B7C(this, 0);
@@ -549,7 +549,7 @@ int FragileObject::vf40(GimmickMsg_unk* msg) {
         if (vf38() != 0) {
             fn_803ED0D4(vf38(), 1);
         }
-        mModelAfter.fn_80097C08(0, 0, (mCrushFlags >> 2) & 1, 1, 1, 1.0f, 0.1f);
+        mModelAfter.fn_80097C08(0, 0, 1.0f, (mCrushFlags >> 2) & 1, 1, 1, 0.1f);
         lbl_8087F3C0->fn_80239DAC(this, 0, 1);
         if (mEfp.mResource != 0) {
             fn_80232B7C(this, 0);
@@ -567,7 +567,7 @@ int FragileObject::vf40(GimmickMsg_unk* msg) {
         } else {
             mColliAfter.mFlags &= ~1;
         }
-        mModelAfter.fn_80097C08(0, 0, (mCrushFlags >> 2) & 1, 0, 1, 1.0f, 0.1f);
+        mModelAfter.fn_80097C08(0, 0, 1.0f, (mCrushFlags >> 2) & 1, 0, 1, 0.1f);
         mModelAfter.mTracks[0].m08 = mModelAfter.fn_80097D7C(0);
         if (vf38() != 0) {
             fn_803ED5D0(vf38());

@@ -203,7 +203,7 @@ static inline void PlayMotion_unk(atn::Model* model, int motion, int loop, float
     model->m34C = 1;
     model->mTracks[0].m20 = 1.0f;
     model->mTracks[0].m0C = 1.0f;
-    model->fn_80097C08(0, motion, loop, 0, 1, 0.0f, speed);
+    model->fn_80097C08(0, motion, 0.0f, loop, 0, 1, speed);
 }
 static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
     layout->fn_801FED24(fn_800DC6B4(name), index, value);
@@ -226,9 +226,9 @@ inline void Die_unk(Em001Necromancer* necro) {
     necro->mMotion.mTracks[0].m0C = 1.0f;
     if (necro->m14B8 == 2) {
         necro->vf44();
-        necro->mMotion.fn_80097C08(0, 0x33, 0, 0, 1, 0.0f, 0.1f);
+        necro->mMotion.fn_80097C08(0, 0x33, 0.0f, 0, 0, 1, 0.1f);
     } else {
-        necro->mMotion.fn_80097C08(0, 0x2E, 0, 0, 1, 0.0f, 0.1f);
+        necro->mMotion.fn_80097C08(0, 0x2E, 0.0f, 0, 0, 1, 0.1f);
         necro->fn_800EB7A0();
     }
 }

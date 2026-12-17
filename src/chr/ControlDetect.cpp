@@ -28,7 +28,7 @@ ControlDetectHateAtt::ControlDetectHateAtt(Chara_unk* chara) : ControlBase(chara
     Motion_unk* motion = &mChara->mMotion;
     motion->m34C = 1;
     motion->mTracks[0].m20 = 1.0f;
-    motion->fn_80097C08(0, 0x1ED, 0, 0, 1, 0.0f, 0.1f);
+    motion->fn_80097C08(0, 0x1ED, 0.0f, 0, 0, 1, 0.1f);
     motion->mTracks[0].m0C = 1.0f;
     mChara->fn_8016DA4C();
     if (mChara->IsOnLedge_unk()) {
