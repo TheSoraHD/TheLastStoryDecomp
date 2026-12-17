@@ -881,17 +881,15 @@ inline void NewCampPartsMapSelect::Answer_unk() {
 }
 
 // inferred: clears the thumbnail of a point (white texture)
-static inline void ClearTexture_unk(atn::D3Anime* anime, const char* pane, const char* name) {
-    if (strncmp(name, "", 1) != 0) {
+
+static inline void ClearTexture_unk(NewCampPartsBase* parts, int i, const char* pane, const char* name) {
+    if (strncmp(name, "\0", 1) != 0) {
         char path[0x80];
         sprintf(path, "data/texture/sys_white.texture");
-        ((atn::D2A_Task*)anime->GetTask())->fn_801F4D80(pane, path);
+        ((atn::D2A_Task*)parts->m50[i].mAnime->GetTask())->fn_801F4D80(pane, path);
     }
 }
-
 // inferred: resets the map (cursor, routes, marks, thumbnails and boards of the points)
-// NONMATCHING: 96% - the anime of the thumbnail is reloaded after sprintf in the original (as vf20); loops over
-// the points addressed from this
 void NewCampPartsMapSelect::vf28() {
     m1998 = 4;
     m199C = 4;
@@ -917,44 +915,26 @@ void NewCampPartsMapSelect::vf28() {
             ResetEntry_unk(entries[i]);
         }
     }
-    {
-        unsigned int i = 0;
-        MapSelectPoint_unk* point = mPoints.mData;
-        for (; i < mPoints.mSize; i++, point++) {
-            point->m1C = 0;
-        }
-    }
+    ClearPoints0_unk(this);
     {
         NewCampPartsEntry_unk* entries = mGoes;
         for (int i = 0; i < 32; i++) {
             ResetEntry_unk(entries[i]);
         }
     }
-    {
-        unsigned int i = 0;
-        MapSelectPoint_unk* point = mPoints.mData;
-        for (; i < mPoints.mSize; i++, point++) {
-            point->m20 = 0;
-        }
-    }
+    ClearPoints1_unk(this);
     {
         NewCampPartsEntry_unk* entries = mCursors;
         for (int i = 0; i < 32; i++) {
             ResetEntry_unk(entries[i]);
         }
     }
-    {
-        unsigned int i = 0;
-        MapSelectPoint_unk* point = mPoints.mData;
-        for (; i < mPoints.mSize; i++, point++) {
-            point->m24 = 0;
-        }
-    }
+    ClearPoints2_unk(this);
     m18FC = 0.0f;
     for (int i = 0; i < m4C; i++) {
         fn_805113E8(m50[i].mAnime, 1, 1, 0.0f, 1.0f);
         if (m50[i].mAnime != 0 && m50[i].mAnime->GetTask() != 0) {
-            ClearTexture_unk(m50[i].mAnime, "thumbnail", mPoints.mData[i].mThumbnail);
+            ClearTexture_unk(this, i, "thumbnail", mPoints.mData[(unsigned int)i].mThumbnail);
         }
     }
     m96 = 0;
