@@ -3223,19 +3223,23 @@ inline void SetKeyInt_unk(int i, const char* name, int value, unsigned int flags
     net->mKeys[i] = atn::net::NetFilterKey_unk(name, value, flags);
 }
 
-// NONMATCHING: 99.44% - r30/r31 of the manager and the friend list swapped, registers of the fourth key
+// inferred: value of the fourth key, kept by the friend list (name invented)
+static inline int PPFilterValue_unk(const MpFriendList_unk* list) {
+    return list->m1E8;
+}
+
 // inferred: sets the four int keys of the matchmaking filter (mode, m54C, m550 and a value of the friend list) and
 // starts the search
 int PPManager2_unk::fn_804DB474() {
     atn::net::Manager* net = lbl_8087F628;
-    MpFriendList_unk* list = &net->mFriendList;
+    MpFriendList_unk* const& list = PPFriendList_unk();
     for (int i = 0; i < 8; i++) {
         net->mKeys[i].mType = 0;
     }
     SetKeyInt_unk(0, list->fn_8050F8B0(0), this->mMode, 0);
     SetKeyInt_unk(1, list->fn_8050F8B0(1), this->m54C, 0);
     SetKeyInt_unk(2, list->fn_8050F8B0(2), this->m550, 1);
-    SetKeyInt_unk(3, list->fn_8050F8B0(3), list->m1E8, 1);
+    SetKeyInt_unk(3, list->fn_8050F8B0(3), PPFilterValue_unk(list), 1);
     int result = lbl_8087F628->fn_80509B20(0);
     this->mStateVar.fn_804FB220(11);
     return result;
@@ -5514,8 +5518,9 @@ void PPManager2_unk::fn_804E7628() {
 // inferred: sends the state of the own character, of the characters of this aid and of the other
 // characters (messages 0x1017 and 0x101E)
 // NONMATCHING: 99.19% - over the inline budget as in the original (the padded fn_804E80C8): every accessor
-// is called with bl; left: the empty PPCharaEntry_unk constructor is called (the original has no call
-// and no copy of it) and own/the second operand of mMove swapped (r28/r29) in the first block (regperm, ceros-20261210)
+// is called with bl; left: the empty PPCharaEntry_unk constructor is called (the original copies the entry with a
+// copy constructor, fn_804E7434: 99.74 with it, but fn_804E9C64 loses 0.3) and own/the second operand of mMove swapped (r28/r29) in the first block (regperm, ceros-20261210;
+// causas2-20261217: references, an inline of the block or of the getter: equal or worse)
 void PPManager2_unk::fn_804E7AC0() {
     fn_804EB870();
     int slot;
@@ -6095,7 +6100,6 @@ static inline float RandWarpOffset_unk() {
     return 5.0f * ((rand() % 1001) / 1000.0f) - 2.5f;
 }
 
-// NONMATCHING: 99.91% - register of the count of the list (the original reuses the one of the index)
 // inferred: places the character of a player on a warp point of its team: the kept one of its slot (m56C,
 // `keep`), else (in game mode 0, or 1 without `b`) the next one after the last chosen (m608) far enough from the
 // other players (50), else a random one, with a random offset; the main player keeps the choice in m608
@@ -6121,9 +6125,8 @@ void PPManager2_unk::fn_804EAA84(CharaTask* chara, int keep, int b) {
         if (keep != 0) {
             sel = this->m56C.m[index];
         } else if (this->mMode != 2 && (this->mMode == 0 || b == 0)) {
-            unsigned int num;
-            if (this->m608 >= 0 && (num = list.size()) > 2) {
-                sel = (this->m608 + rand() % (num - 2) + 1) % num;
+            if (this->m608 >= 0 && list.size() > 2) {
+                sel = (this->m608 + rand() % (list.size() - 2) + 1) % list.size();
                 gs::WarpPoint* point = list[sel];
                 int ok = 1;
                 for (int i = 0; i < (int)this->mPlayers.size(); i++) {
@@ -8195,7 +8198,7 @@ static inline int IsSameTeam_unk(PPPlayer_unk* player, PPPlayer_unk* leader) {
     if (leader == 0 || player == 0 || !IsTeamPlayer_unk(player)) {
         return 0;
     }
-    return (player->mAid & 0xF) == leader->mAid;
+    return leader->mAid == (player->mAid & 0xF);
 }
 
 // inferred: message 0x18: marks the player and the players of its team (m26) and the team flag
@@ -8644,8 +8647,21 @@ extern "C" void fn_804F3AF0() {
 }
 
 
-// NONMATCHING: 99.27% - saved registers of the counter, the offset and the manager of GetMyPlayer_unk
-// (r29/r28/r30 in the original), registers of the team test
+// inferred: player slot of the own aid, searched with the count in a local (as GetMyPlayer_unk); name invented
+static inline PPPlayer_unk* PPOwnSlot_unk() {
+    atn::net::Manager* net = lbl_8087F628;
+    PPManager2_unk* mgr = (PPManager2_unk*)lbl_8087F610;
+    unsigned char aid = net->GetMyAid_unk();
+    int n = (int)mgr->mPlayers.size();
+    for (int i = 0; i < n; i++) {
+        PPPlayer_unk* player = &mgr->mPlayers[i];
+        if (player->mFlags.mActive == 1 && aid == player->mAid) {
+            return player;
+        }
+    }
+    return 0;
+}
+
 // inferred: message 0x31: fn_804EAA84 on the characters of the players marked m30 and of the own team
 extern "C" void fn_804F3BAC() {
     if (PPManager2Ref_unk()->mStateVar.mValue != 30) {
@@ -8655,7 +8671,7 @@ extern "C" void fn_804F3BAC() {
         PPManager2_unk* mgr = PPManager2Ref_unk();
         PPPlayer_unk* player = mgr->fn_804D5F0C(i);
         if (player->mFlags.mActive && player->mRef.mChara != 0) {
-            if (player->mFlags.m30 == 1 || IsSameTeam_unk(player, GetMyPlayer_unk())) {
+            if (player->mFlags.m30 == 1 || IsSameTeam_unk(player, PPOwnSlot_unk())) {
                 ((PPManager2_unk*)lbl_8087F610)->fn_804EAA84(player->mRef.mChara, 1, 0);
             }
         }
