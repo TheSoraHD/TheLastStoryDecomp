@@ -68,7 +68,10 @@ typedef boost::function<void(atn::Matrix3x4*, const atn::NodeChunk&, const atn::
                         std::allocator<boost::function_base> >
     NodeCallback_unk;
 extern "C" void fn_800F29D0(atn::Model* model, NodeCallback_unk callback);
-extern "C" void fn_8031F2A4(atn::Model* model, boost::function<void(atn::MotionBuffer*, int)> callback);
+// inferred: sets the second node pose callback of a model (also called by game/Em403WarLion.cpp); weak copy, emitted after vf0C
+extern "C" inline void fn_8031F2A4(atn::Model* model, boost::function<void(atn::MotionBuffer*, int)> callback) {
+    model->m35C = callback;
+}
 
 int Em401_01_WhiteLeoPard::vf0C() {
     int result = 1;
@@ -105,11 +108,6 @@ int Em401_01_WhiteLeoPard::vf0C() {
         return 1;
     }
     return 0;
-}
-
-// inferred: sets the second node pose callback of a model (also called by game/Em403WarLion.cpp)
-extern "C" void fn_8031F2A4(atn::Model* model, boost::function<void(atn::MotionBuffer*, int)> callback) {
-    model->m35C = callback;
 }
 
 // inferred: mFlag28 of the leader (accessor; name invented)
@@ -269,12 +267,11 @@ extern "C" double cos(double x);
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 
-// inferred: GameScene::FindPlace_unk with the array read inside the loop (as in game/Em208Queen.cpp)
+// inferred: GameScene::FindPlace_unk with the array read inside the loop through operator[]
 static inline gs::WarpPoint* FindRoutePlace2_unk(GameScene* table, int id) {
     for (unsigned int i = 0; i < table->m78.size(); i++) {
-        gs::WarpPoint* places = table->m78.mData;
-        if (id == places[i].mId) {
-            return &places[i];
+        if (id == table->m78[i].mId) {
+            return &table->m78[i];
         }
     }
     return 0;
@@ -366,17 +363,26 @@ void Em401_01_WhiteLeoPard::fn_8031FE4C() {
     }
 }
 
-// NONMATCHING: 99.79% - r3/r4/r5 of the inlined FindPlace loops and of the copies of the first vectors
-// (~8 variants of the loop and of the declaration order)
+// inferred: the scene of the game task (name invented)
+static inline GameScene* GetScene_unk() {
+    GameTask* task = lbl_8087F430;
+    return task->m10D8;
+}
+
+// inferred: the zero vector by value (name invented)
+static inline atn::Vector3 Zero_unk() {
+    return lbl_807C7030;
+}
+
 // inferred: moves towards the target (state 4), along the route (state 7) or runs the control (state 6);
 // near the target it attacks (fn_800EB270), far from it it starts the jump (state 6)
 void Em401_01_WhiteLeoPard::fn_803202E0() {
-    GameScene* table = lbl_8087F430->m10D8;
+    GameScene* table = GetScene_unk();
     float speed = 0.0f;
     float rate = 1.0f;
     float dist = 1e16f;
     atn::Vector3 rot(mRot);
-    atn::Vector3 d(lbl_807C7030);
+    atn::Vector3 d(Zero_unk());
     if (mC58.mC4 != 0) {
         d = mC58.mC4->mPos - mPos;
         d.y = 0.0f;
@@ -617,7 +623,6 @@ static inline float Clamp01_unk(float x) {
     return x;
 }
 
-// NONMATCHING: 99.94% - dt in f29 instead of f28 (only the register); ~10 variants
 // inferred: chooses the movement motions (same code as Em403WarLion::vf24; m500/m508 read before the rate
 // give the comparison registers of the original)
 void Em401_01_WhiteLeoPard::vf24() {
@@ -671,18 +676,21 @@ void Em401_01_WhiteLeoPard::vf24() {
         return;
     }
     mMotion.m34C = 3;
-    float weight = Clamp01_unk(1.0f - blend);
+    float idle = 1.0f - blend;
+    idle = Clamp01_unk(idle);
     mMotion.fn_80097C08(0, m484[0], 1, 0, 1, 0.0f, 0.1f);
-    mMotion.mTracks[0].m20 = weight;
+    mMotion.mTracks[0].m20 = idle;
     mMotion.mTracks[0].m0C = 1.0f;
-    weight = Clamp01_unk(1.0f - atn::Abs_unk(1.0f - blend));
+    float walk = 1.0f - atn::Abs_unk(1.0f - blend);
+    walk = Clamp01_unk(walk);
     mMotion.fn_80097C08(1, m484[1], 1, 0, 1, 0.0f, 0.1f);
     mMotion.mTracks[1].m0C = walkSpeed;
-    mMotion.mTracks[1].m20 = weight;
-    weight = Clamp01_unk(blend - 1.0f);
+    mMotion.mTracks[1].m20 = walk;
+    float dash = blend - 1.0f;
+    dash = Clamp01_unk(dash);
     mMotion.fn_80097C08(2, m484[3], 1, 0, 1, 0.0f, 0.1f);
     mMotion.mTracks[2].m0C = dashSpeed;
-    mMotion.mTracks[2].m20 = weight;
+    mMotion.mTracks[2].m20 = dash;
 }
 
 // inferred: rotation of a node pose (name invented; read through an inline, found with the Val_unk probe)
@@ -690,30 +698,33 @@ static inline atn::Quaternion_unk RotOf_unk(const atn::MotionBuffer& node) {
     return node.m10;
 }
 
-// inferred: rotation around an axis (name invented, as in game/Em403WarLion.cpp)
-static inline atn::Quaternion_unk QuatAxis_unk(const atn::Vector3& axis, float rad) {
+// inferred: rotation around the x axis (name invented)
+static inline atn::Quaternion_unk QuatRotX_unk(float rad) {
     atn::Quaternion_unk q;
+    atn::Vector3 axis(1.0f, 0.0f, 0.0f);
     C_QUATRotAxisRad(&q, &axis, rad);
     return q;
 }
 
+// inferred: q = rot * q (name invented)
+static inline void PreRotate_unk(atn::Quaternion_unk& q, const atn::Quaternion_unk& rot) {
+    PSQUATMultiply(&rot, &q, &q);
+}
+
 // inferred: turns the neck and the spine with the lean (node pose callback; as in Em403WarLion)
-// NONMATCHING: 97.83% - same as Em403WarLion::fn_803256F8 (one more saved GPR and order of the quaternions)
 void Em401_01_WhiteLeoPard::fn_80321724(atn::MotionBuffer* nodes, int count) {
     for (int i = 0; i < count; i++) {
         const char* name = ((ModelNodeDesc_unk*)mMotion.GetRes_unk()->m48[i])->mName;
         if (strcmp(name, "neck") == 0) {
             if (m648 == 0) {
                 atn::Quaternion_unk rot(RotOf_unk(nodes[i]));
-                atn::Quaternion_unk q = QuatAxis_unk(atn::Vector3(1.0f, 0.0f, 0.0f), m580 - 0.7f * m584);
-                PSQUATMultiply(&q, &rot, &rot);
+                PreRotate_unk(rot, QuatRotX_unk(m580 - 0.7f * m584));
                 nodes[i].m10 = rot;
             }
         } else if (strcmp(name, "spine") == 0) {
             if (m648 == 0 && !mFlag31 && !mFlag6) {
                 atn::Quaternion_unk rot(nodes[i].m10);
-                atn::Quaternion_unk q = QuatAxis_unk(atn::Vector3(1.0f, 0.0f, 0.0f), 0.9f * m580 + m584);
-                PSQUATMultiply(&q, &rot, &rot);
+                PreRotate_unk(rot, QuatRotX_unk(0.9f * m580 + m584));
                 nodes[i].m10 = rot;
             }
         }

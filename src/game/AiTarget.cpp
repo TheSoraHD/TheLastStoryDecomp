@@ -468,19 +468,19 @@ void AIManager::vf14() {
 
             if (ai->m0C.mDestPoint > 0 && ai->m0C.mDestPoint <= scene->m74) {
                 gs::MovePoint* p = &scene->m98.mData[ai->m0C.mDestPoint - 1];
-                dh->fn_80062C8C(12, 0xFF99FF99, p->mPos.x, 4.0f + p->mPos.y, p->mPos.z, 0.0f, p->m14, 1.0f);
+                dh->fn_80062C8C(12, p->mPos.x, 4.0f + p->mPos.y, p->mPos.z, 0.0f, p->m14, 1.0f, 0xFF99FF99);
             }
             if (ai->m0C.mPointA > 0 && ai->m0C.mPointA <= scene->m74) {
                 gs::MovePoint* p = &scene->m98.mData[ai->m0C.mPointA - 1];
-                dh->fn_80062C8C(12, 0xFF9999FF, p->mPos.x, 3.0f + p->mPos.y, p->mPos.z, 0.0f, p->m14, 1.0f);
+                dh->fn_80062C8C(12, p->mPos.x, 3.0f + p->mPos.y, p->mPos.z, 0.0f, p->m14, 1.0f, 0xFF9999FF);
             }
             if (ai->m0C.mPointB > 0 && ai->m0C.mPointB <= scene->m74) {
                 gs::MovePoint* p = &scene->m98.mData[ai->m0C.mPointB - 1];
-                dh->fn_80062C8C(12, 0xFFFF9999, p->mPos.x, 2.0f + p->mPos.y, p->mPos.z, 0.0f, p->m14, 1.0f);
+                dh->fn_80062C8C(12, p->mPos.x, 2.0f + p->mPos.y, p->mPos.z, 0.0f, p->m14, 1.0f, 0xFFFF9999);
             }
             if (ai->m0C.mLink > 0 && ai->m0C.mLink <= scene->mA8) {
                 gs::HidePoint* p = &scene->mAC.mData[ai->m0C.mLink - 1];
-                dh->fn_80062C8C(12, 0xFFFFFF99, p->mPos.x, 2.0f + p->mPos.y, p->mPos.z, 0.0f, 3.0f, 1.0f);
+                dh->fn_80062C8C(12, p->mPos.x, 2.0f + p->mPos.y, p->mPos.z, 0.0f, 3.0f, 1.0f, 0xFFFFFF99);
             }
             atn::Vector3 top = chara->mPos;
             top.y += 17.0f;
@@ -493,7 +493,7 @@ void AIManager::vf14() {
                 dh->fn_80063200(12, 0xFFFF9900, pos.x, 3.0f + pos.y, pos.z, z, res->m58);
             }
             if (ai->m0C.mLink > 0) {
-                dh->fn_80062C8C(12, 0xFF88FFFF, ai->m0C.m10.x, ai->m0C.m10.y, ai->m0C.m10.z, 0.0f, 1.0f, 10.0f);
+                dh->fn_80062C8C(12, ai->m0C.m10.x, ai->m0C.m10.y, ai->m0C.m10.z, 0.0f, 1.0f, 10.0f, 0xFF88FFFF);
             }
 
             if (m54 != 0) {

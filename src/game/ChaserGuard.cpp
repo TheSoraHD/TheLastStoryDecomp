@@ -89,7 +89,7 @@ inline void DrawLine_unk(const atn::Vector3& a, const atn::Vector3& b, Color4f_u
     lbl_8087EEB0->fn_80063764(a, b, 0.0f, ToArgb_unk(color));
 }
 inline void DrawCircle_unk(const atn::Vector3& pos, float radius, Color4f_unk color) {
-    lbl_8087EEB0->fn_80062C8C(12, ToArgb_unk(color), pos.x, pos.y, pos.z, 0.0f, radius, 10.0f);
+    lbl_8087EEB0->fn_80062C8C(12, pos.x, pos.y, pos.z, 0.0f, radius, 10.0f, ToArgb_unk(color));
 }
 
 // NONMATCHING: 92% - the inlined vector::push_back of the target also evaluates a dead growth
@@ -212,25 +212,31 @@ void ChaserGuard::fn_8017D13C() {
             color = Color4f_unk(1.0f, 1.0f, 0.0f, 1.0f);
             range = settings->m4DC.mVisChaseDistance;
             lbl_8087EEB0->fn_80063764((mPos + atn::Vector3(0.0f, 5.0f, 0.0f)), (m14B8 + atn::Vector3(0.0f, 5.0f, 0.0f)), 0.0f, ToArgb_unk(Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f)));
-            lbl_8087EEB0->fn_80062C8C(12, ToArgb_unk(color), mPos.x, mPos.y, mPos.z, 0.0f, lbl_8087F0A8->m4DC.mCatchDistance, 10.0f);
+            lbl_8087EEB0->fn_80062C8C(12, mPos.x, mPos.y, mPos.z, 0.0f, lbl_8087F0A8->m4DC.mCatchDistance, 10.0f,
+                        ToArgb_unk(color));
             break;
         case 3:
             color = Color4f_unk(1.0f, 0.0f, 0.0f, 1.0f);
-            lbl_8087EEB0->fn_80062C8C(12, ToArgb_unk(color), mPos.x, mPos.y, mPos.z, 0.0f, settings->m4DC.mCatchDistance, 10.0f);
+            lbl_8087EEB0->fn_80062C8C(12, mPos.x, mPos.y, mPos.z, 0.0f, settings->m4DC.mCatchDistance, 10.0f,
+                        ToArgb_unk(color));
             break;
         case 4:
             color = Color4f_unk(0.0f, 0.0f, 1.0f, 1.0f);
             lbl_8087EEB0->fn_80063764((mPos + atn::Vector3(0.0f, 5.0f, 0.0f)), (m14B8 + atn::Vector3(0.0f, 5.0f, 0.0f)), 0.0f, ToArgb_unk(Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f)));
             lbl_8087EEB0->fn_80063764((mPos + atn::Vector3(0.0f, 5.0f, 0.0f)), (lbl_8087F430->m10D8->m98.mData[mC58.m0C.mPointB - 1].mPos + atn::Vector3(0.0f, 5.0f, 0.0f)), 0.0f, ToArgb_unk(Color4f_unk(1.0f, 1.0f, 1.0f, 1.0f)));
-            lbl_8087EEB0->fn_80062C8C(12, ToArgb_unk(Color4f_unk(0.5f, 0.5f, 0.0f, 1.0f)), mPos.x, mPos.y, mPos.z, 0.0f, lbl_8087F0A8->m4DC.mHearWalk, 10.0f);
-            lbl_8087EEB0->fn_80062C8C(12, ToArgb_unk(Color4f_unk(0.1f, 0.1f, 0.0f, 1.0f)), mPos.x, mPos.y, mPos.z, 0.0f, lbl_8087F0A8->m4DC.mHearRun, 10.0f);
+            lbl_8087EEB0->fn_80062C8C(12, mPos.x, mPos.y, mPos.z, 0.0f, lbl_8087F0A8->m4DC.mHearWalk, 10.0f,
+                        ToArgb_unk(Color4f_unk(0.5f, 0.5f, 0.0f, 1.0f)));
+            lbl_8087EEB0->fn_80062C8C(12, mPos.x, mPos.y, mPos.z, 0.0f, lbl_8087F0A8->m4DC.mHearRun, 10.0f,
+                        ToArgb_unk(Color4f_unk(0.1f, 0.1f, 0.0f, 1.0f)));
             break;
         case 5:
             color = Color4f_unk(0.0f, 1.0f, 0.0f, 1.0f);
-            lbl_8087EEB0->fn_80062C8C(12, ToArgb_unk(IsPlayerNear_unk() ? Color4f_unk(1.0f, 0.5f, 0.0f, 1.0f)
-                                                      : Color4f_unk(0.5f, 0.5f, 0.0f, 1.0f)), mPos.x, mPos.y, mPos.z, 0.0f, lbl_8087F0A8->m4DC.mHearWalk, 10.0f);
-            lbl_8087EEB0->fn_80062C8C(12, ToArgb_unk(IsPlayerNear_unk() ? Color4f_unk(1.0f, 0.5f, 0.0f, 1.0f)
-                                                      : Color4f_unk(0.1f, 0.1f, 0.0f, 1.0f)), mPos.x, mPos.y, mPos.z, 0.0f, lbl_8087F0A8->m4DC.mHearRun, 10.0f);
+            lbl_8087EEB0->fn_80062C8C(12, mPos.x, mPos.y, mPos.z, 0.0f, lbl_8087F0A8->m4DC.mHearWalk, 10.0f,
+                        ToArgb_unk(IsPlayerNear_unk() ? Color4f_unk(1.0f, 0.5f, 0.0f, 1.0f)
+                                                      : Color4f_unk(0.5f, 0.5f, 0.0f, 1.0f)));
+            lbl_8087EEB0->fn_80062C8C(12, mPos.x, mPos.y, mPos.z, 0.0f, lbl_8087F0A8->m4DC.mHearRun, 10.0f,
+                        ToArgb_unk(IsPlayerNear_unk() ? Color4f_unk(1.0f, 0.5f, 0.0f, 1.0f)
+                                                      : Color4f_unk(0.1f, 0.1f, 0.0f, 1.0f)));
             break;
         }
         float rot = mRot.y + mLook.mRot.y;

@@ -207,20 +207,13 @@ void Em314Ivy::vf10() {
     UpdateColli_unk(this);
 }
 
-// NONMATCHING: 83.25% - the original loads the point and the arguments before the branch that picks the color
-// (li -0x100 / bne / li -0x5600 just before the call); ~20 variants (ternary, if/else, declaration order,
-// inline helpers, coordinates in locals)
-
 void Em314Ivy::vf14() {
     fn_80149A30();
     if (m15B8 != 0) {
         for (unsigned int i = 0; i < mPoints.mSize; i++) {
             gs::MovePoint* p = mPoints.mData[i];
-            unsigned int color = 0xFFFFFF00;
-            if (i == 0) {
-                color = 0xFFFFAA00;
-            }
-            lbl_8087EEB0->fn_80062C8C(16, color, p->mPos.x, p->mPos.y, p->mPos.z, 0.0f, p->m14, 5.0f);
+            lbl_8087EEB0->fn_80062C8C(16, p->mPos.x, p->mPos.y, p->mPos.z, 0.0f, p->m14, 5.0f,
+                                      i == 0 ? 0xFFFFAA00 : 0xFFFFFF00);
         }
     }
 }

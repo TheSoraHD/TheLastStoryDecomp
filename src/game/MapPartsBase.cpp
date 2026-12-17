@@ -516,7 +516,8 @@ void MapPartsArea::vf14() {
             }
             for (unsigned int k = 0; k < area->mParams.size(); k++) {
                 MapPartsAreaParam_unk& cyl = area->mParams[k];
-                lbl_8087EEB0->fn_80062C8C(0x10, 0xFFFFFFFF, cyl.mPos.x, cyl.mPos.y, cyl.mPos.z, 0.0f, cyl.mC, cyl.m10);
+                lbl_8087EEB0->fn_80062C8C(0x10, cyl.mPos.x, cyl.mPos.y, cyl.mPos.z, 0.0f, cyl.mC, cyl.m10,
+                        0xFFFFFFFF);
             }
             area->mScene.fn_800C2D88();
         }

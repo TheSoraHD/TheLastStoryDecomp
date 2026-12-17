@@ -1447,7 +1447,7 @@ void BattleTask::vf14() {
         if (head != 0) {
             int range = m363BC;
             atn::Vector3 pos = head->mPos;
-            fn_800F7250()->fn_80062C8C(32, 0x2288AAFF, pos.x, pos.y, pos.z, 0.0f, (float)range, 20.0f);
+            fn_800F7250()->fn_80062C8C(32, pos.x, pos.y, pos.z, 0.0f, (float)range, 20.0f, 0x2288AAFF);
             atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(pos + atn::Vector3(0.0f, 10.0f, 0.0f));
             if (m363BC <= 300) {
                 sprintf(text, "Range: %d\0", m363BC);

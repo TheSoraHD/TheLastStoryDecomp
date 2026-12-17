@@ -817,8 +817,11 @@ void Em316LaserSphere::fn_803191FC() {
     }
 }
 
-// NONMATCHING: 99.67% - stack slots of the lerp temporaries (difference above the scaled vector) and f4/f5
-// of the rate; ~15 variants
+// inferred: position between m1504 and m1510 (name invented)
+static inline void StepTo_unk(Em316LaserSphere* self, float t) {
+    self->mPos = LaserLerp_unk(self->m1504, self->m1510, t);
+}
+
 void Em316LaserSphere::fn_80319384() {
     float rate = 0.34f;
     if (fn_80316F74(&mStatus) || mStatus.IsState_unk(0x800000)) {
@@ -827,12 +830,10 @@ void Em316LaserSphere::fn_80319384() {
     if (mStatus.IsState_unk(0x1000000)) {
         rate *= 0.01f;
     }
-    m151C = lbl_8087EFA8->m3A4 * rate + m151C;
+    float frame = lbl_8087EFA8->m3A4;
+    m151C += rate * frame;
     float t = m151C < 1.0f ? m151C : 1.0f;
-    atn::Vector3 d = m1510 - m1504;
-    atn::Vector3 s = d * t;
-    atn::Vector3 r = s + m1504;
-    mPos = r;
+    StepTo_unk(this, t);
     if (IsMoveDone_unk()) {
         if (m58C == 12) {
             SetState_unk(11);
