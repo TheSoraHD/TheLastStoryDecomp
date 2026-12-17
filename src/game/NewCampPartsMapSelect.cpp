@@ -145,11 +145,11 @@ static const char* const sGo = "map_board01_select_go.d2a";
 static atn::Vector3 sOffset(-1820.0f, 0.0f, -1432.0f);
 
 // inferred: sets the texture `name` on the pane `pane` of the task of `anime` (vf20)
-static inline void SetTexture_unk(atn::D3Anime* anime, const char* pane, const char* name) {
-    if (strncmp(name, "", 1) != 0) {
+static inline void SetTexture_unk(NewCampPartsBase* parts, int i, const char* pane, MapSelectPoint_unk& point) {
+    if (strncmp(point.mThumbnail, "\0", 1) != 0) {
         char path[0x80];
-        sprintf(path, "data/texture/%s.texture", name);
-        ((atn::D2A_Task*)anime->GetTask())->fn_801F4D80(pane, path);
+        sprintf(path, "data/texture/%s.texture", point.mThumbnail);
+        ((atn::D2A_Task*)parts->m50[i].mAnime->GetTask())->fn_801F4D80(pane, path);
     }
 }
 
@@ -291,7 +291,6 @@ static inline void SetCursor_unk(NewCampPartsMapSelect* self, int id) {
         VecAssign_unk(self->m480C, lbl_807C7030);
     }}
 
-// NONMATCHING: 95% - the original keeps i * 0x94 and i * 0x40 + 0x20 as induction variables
 int NewCampPartsMapSelect::vf4C() {
     if (mParam.fn_80473F50()) {
         return 1;
@@ -308,28 +307,28 @@ int NewCampPartsMapSelect::vf4C() {
             memset(m1990, 0, m4C * 0x40);
         }
         for (int i = 0; i < m4C; i++) {
-            m198C[i].mModel = m1990[i * 2];
+            m198C[i].mModel = m1990[0] + i * 0x40;
             m198C[i].mAnime = m1990[i * 2 + 1];
-            if (mPoints.mData[i].m10 >= 0) {
+            MapSelectPoint_unk& point = mPoints.mData[(unsigned int)i];
+            if (point.m10 >= 0) {
                 // inferred: the names end with an extra NUL in the original pool (unreferenced "" after each)
-                if (mPoints.mData[i].m00 < 500) {
-                    sprintf(m1990[i * 2], "map_board01_%04d\0", mPoints.mData[i].m14);
+                if (point.m00 < 500) {
+                    sprintf(m1990[0] + i * 0x40, "map_board01_%04d\0", point.m14);
                     sprintf(m1990[i * 2 + 1], "map_board01.d2a\0");
                 } else {
-                    sprintf(m1990[i * 2], "map_be010_001_%04d\0", mPoints.mData[i].m14);
+                    sprintf(m1990[0] + i * 0x40, "map_be010_001_%04d\0", point.m14);
                     sprintf(m1990[i * 2 + 1], "\0");
                 }
                 m198C[i].m08 = 0;
                 if (m198C[i].mAnime[0] != 0) {
-                    NewCampPartsEntry_unk* entries = m50.mData;
-                    entries[i].mAnime = atn::D3Anime::Create(this, m198C[i].mAnime, 1);
+                    m50[i].mAnime = atn::D3Anime::Create(this, m198C[i].mAnime, 1);
                     m50[i].mAnime->fn_800D246C(1);
                 } else {
                     m50[i].mAnime = 0;
                 }
-                mPoints.mData[i].m18 = &m50[i];
-                if (mPoints.mData[i].m04 > 0) {
-                    m46D8.push_back(mPoints.mData[i].m04);
+                point.m18 = &m50[i];
+                if (point.m04 > 0) {
+                    m46D8.push_back(point.m04);
                 }
             }
         }
@@ -589,11 +588,21 @@ inline void SetAnimeFloat_unk(atn::D3Anime* anime, const char* name, float value
     GetD2A_unk(anime)->mData.m10.fn_801FECE0(fn_800DC6B4(name), value);
 }
 
+// inferred: inline helpers of vf14 (names invented): sum of two vectors, point between two, rectangle of a pane
+static inline void SetSum_unk(atn::Vector3& dst, const atn::Vector3& a, const atn::Vector3& b) {
+    dst = a;
+    dst += b;
+}
+static inline atn::Vector3 LerpTo_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
+    return (b - a) * t + a;
+}
+static inline atn::D2A_DrawRect PaneRect_unk(atn::D2A_Task* task, const char* name) {
+    return task->fn_801F4E8C(fn_800DC6B4(name));
+}
+
 // inferred: draw of the map: hides the marks, then either the boards of the points while the routes are being
 // placed, or the boards of the open points of the area with their marks, the background boards, the name of the
 // point under the cursor and the offset of the camera of the camp
-// NONMATCHING: 96.3% - temporaries of the lerp of MoveEntry_unk, one more saved float register, order of the sums
-// of the debug cursor box and of the offset of the camera (mDC 2)
 void NewCampPartsMapSelect::vf14() {
     if (m4C <= 0) {
         return;
@@ -667,8 +676,16 @@ void NewCampPartsMapSelect::vf14() {
             entry->mAnime->mVisible = 1;
         }
         vf60(entry, 0, 7, 0.0f);
-        MoveEntry_unk(entry, m1914[0].mPos, m19B8);
-        SetEntryScale_unk(&m50[i], point->m28);
+        {
+            atn::Matrix3x4 mtx(GetModel_unk(entry->mModel)->mMtx);
+            atn::Vector3 trans = mtx.GetTrans_unk();
+            trans += LerpTo_unk(m1914[0].mPos, lbl_807C7030, m19B8);
+            mtx.m[0][3] = trans.x;
+            mtx.m[1][3] = trans.y;
+            mtx.m[2][3] = trans.z;
+            GetModel_unk(entry->mModel)->fn_8009EE30(mtx);
+        }
+        SetEntryScale_unk(&m50[i], mPoints.mData[i].m28);
         vf54(entry, "reference");
         vf5C(entry);
         if (entry->mAnime != 0 && entry->mAnime->GetTask() != 0) {
@@ -694,8 +711,7 @@ void NewCampPartsMapSelect::vf14() {
                 }
                 if (point->m18->mAnime != 0 && point->m18->mAnime->GetTask() != 0) {
                     mBattleBoard->MeltTask();
-                    atn::D2A_Task* task = (atn::D2A_Task*)point->m18->mAnime->GetTask();
-                    atn::D2A_DrawRect p = task->fn_801F4E8C(fn_800DC6B4("new_point"));
+                    atn::D2A_DrawRect p = PaneRect_unk((atn::D2A_Task*)point->m18->mAnime->GetTask(), "new_point");
                     atn::Vector3 pos(p.x, p.y, 0.0f);
                     PSMTXMultVec(point->m18->mAnime->mMtx.m, &pos, &pos);
                     pos = atn::RenderManager::instance_->GetScreenPosition(pos);
@@ -734,14 +750,21 @@ void NewCampPartsMapSelect::vf14() {
         if (entry->mModel == 0) {
             continue;
         }
-        const MapSelectRouteEffect_unk* range = &sBackRanges_unk[i];
-        if (range->mMin > chapter || range->mMax <= chapter || m19A8 != range->mArea) {
+        if (sBackRanges_unk[i].mMin > chapter || sBackRanges_unk[i].mMax <= chapter || m19A8 != sBackRanges_unk[i].mArea) {
             entry->mModel->mHidden = 1;
         } else {
             entry->mModel->mHidden = 0;
         }
         vf60(entry, 0, 7, 0.0f);
-        MoveEntry_unk(entry, m1914[i].mPos, m19B8);
+        {
+            atn::Matrix3x4 mtx(GetModel_unk(entry->mModel)->mMtx);
+            atn::Vector3 trans = mtx.GetTrans_unk();
+            trans += LerpTo_unk(m1914[i].mPos, lbl_807C7030, m19B8);
+            mtx.m[0][3] = trans.x;
+            mtx.m[1][3] = trans.y;
+            mtx.m[2][3] = trans.z;
+            GetModel_unk(entry->mModel)->fn_8009EE30(mtx);
+        }
         vf54(entry, "reference");
         vf5C(entry);
     }
@@ -759,19 +782,17 @@ void NewCampPartsMapSelect::vf14() {
     if (fn_8050FD20()) {
         if (moving) {
             atn::Vector3 ofs(0.0f, 0.0f, 0.0f);
-            if (mDC == 0) {
-                if (m19A8 == 0 && lbl_8087F430->m10D0 >= 401000) {
+            if (mDC == 0 && m19A8 == 0) {
+                if (lbl_8087F430->m10D0 >= 401000) {
                     ofs += atn::Vector3(0.0f, 60.0f, 0.0f);
                     if (((NewCampTask*)m48)->m136C == 0) {
                         ofs += atn::Vector3(0.0f, 0.0f, 60.0f);
                     }
                 }
             } else if (mDC == 1) {
-                ofs = m480C;
-                ofs += m4864;
+                SetSum_unk(ofs, m480C, m4864);
             } else if (mDC == 2) {
-                ofs = m480C;
-                ofs += m4864;
+                SetSum_unk(ofs, m480C, m4864);
                 ofs += atn::Vector3(5.0f, 0.0f, 8.0f * -m19C0);
             }
             SetCampPos_unk((NewCampTask*)m48, ofs);
@@ -787,21 +808,27 @@ void NewCampPartsMapSelect::vf14() {
         SetCampTarget_unk((NewCampTask*)m48, zero);
     }
     if (m48A8 != 0) {
-        atn::Vector3 center(0.5f * (m48B4 + m48AC), 0.5f * (m48B8 + m48B0), 0.0f);
         atn::Vector3 size(0.5f * (m48B4 - m48AC), 0.5f * (m48B8 - m48B0), 10.0f);
+        atn::Vector3 center(0.5f * (m48B4 + m48AC), 0.5f * (m48B8 + m48B0), 0.0f);
         center += m4800;
         lbl_8087EEB0->fn_800629F0(center, size, 0.0f, 0xFFFF0000, 0);
     }
 }
 
-// NONMATCHING: 89% - the route search of the camp is kept (dead) in the original; the anime of the thumbnail is
-// reloaded after sprintf there
+// inferred: destination that the camp was opened with (name invented)
+static inline const int& OpenOf_unk(atn::Task* t) {
+    return ((NewCampTask*)t)->mOpen.m04;
+}
+
+// NONMATCHING: est 7 - the original keeps the test of the route found (dead): docs/causas2-20261217-parches/
 void NewCampPartsMapSelect::vf20() {
     if (m96) {
         for (int i = 0; i < m4C; i++) {
             fn_805113E8(m50[i].mAnime, 1, 1, 0.0f, 1.0f);
             if (m50[i].mAnime != 0 && m50[i].mAnime->GetTask() != 0) {
-                SetTexture_unk(m50[i].mAnime, "thumbnail", mPoints.mData[i].mThumbnail);
+                MapSelectPoint_unk& point = mPoints.mData[(unsigned int)i];
+                const char* pane = "thumbnail";
+                SetTexture_unk(this, i, pane, point);
             }
         }
         if (((NewCampTask*)m48)->m11F0 != this) {
@@ -814,12 +841,11 @@ void NewCampPartsMapSelect::vf20() {
         fn_805201EC(&m19A4);
         m19A8 = 0;
         m19B0 = 0;
-        int id = ((NewCampTask*)m48)->mOpen.m04;
-        if (FindRouteIndex_unk(id) > 0) {
-            FindRoute_unk(id);
+        if (FindRouteIndex_unk(OpenOf_unk(m48)) > 0) {
+            FindRoute_unk(OpenOf_unk(m48));
         }
         m19A0 = m19A4;
-        SetCursorPoint_unk(FindPoint_unk(m19A0));
+        SetCursor_unk(this, m19A0);
         m19B4 = 0;
         fn_80521908(1);
     }
@@ -860,17 +886,15 @@ inline void NewCampPartsMapSelect::Answer_unk() {
 }
 
 // inferred: clears the thumbnail of a point (white texture)
-static inline void ClearTexture_unk(atn::D3Anime* anime, const char* pane, const char* name) {
-    if (strncmp(name, "", 1) != 0) {
+
+static inline void ClearTexture_unk(NewCampPartsBase* parts, int i, const char* pane, const char* name) {
+    if (strncmp(name, "\0", 1) != 0) {
         char path[0x80];
         sprintf(path, "data/texture/sys_white.texture");
-        ((atn::D2A_Task*)anime->GetTask())->fn_801F4D80(pane, path);
+        ((atn::D2A_Task*)parts->m50[i].mAnime->GetTask())->fn_801F4D80(pane, path);
     }
 }
-
 // inferred: resets the map (cursor, routes, marks, thumbnails and boards of the points)
-// NONMATCHING: 96% - the anime of the thumbnail is reloaded after sprintf in the original (as vf20); loops over
-// the points addressed from this
 void NewCampPartsMapSelect::vf28() {
     m1998 = 4;
     m199C = 4;
@@ -896,44 +920,26 @@ void NewCampPartsMapSelect::vf28() {
             ResetEntry_unk(entries[i]);
         }
     }
-    {
-        unsigned int i = 0;
-        MapSelectPoint_unk* point = mPoints.mData;
-        for (; i < mPoints.mSize; i++, point++) {
-            point->m1C = 0;
-        }
-    }
+    ClearPoints0_unk(this);
     {
         NewCampPartsEntry_unk* entries = mGoes;
         for (int i = 0; i < 32; i++) {
             ResetEntry_unk(entries[i]);
         }
     }
-    {
-        unsigned int i = 0;
-        MapSelectPoint_unk* point = mPoints.mData;
-        for (; i < mPoints.mSize; i++, point++) {
-            point->m20 = 0;
-        }
-    }
+    ClearPoints1_unk(this);
     {
         NewCampPartsEntry_unk* entries = mCursors;
         for (int i = 0; i < 32; i++) {
             ResetEntry_unk(entries[i]);
         }
     }
-    {
-        unsigned int i = 0;
-        MapSelectPoint_unk* point = mPoints.mData;
-        for (; i < mPoints.mSize; i++, point++) {
-            point->m24 = 0;
-        }
-    }
+    ClearPoints2_unk(this);
     m18FC = 0.0f;
     for (int i = 0; i < m4C; i++) {
         fn_805113E8(m50[i].mAnime, 1, 1, 0.0f, 1.0f);
         if (m50[i].mAnime != 0 && m50[i].mAnime->GetTask() != 0) {
-            ClearTexture_unk(m50[i].mAnime, "thumbnail", mPoints.mData[i].mThumbnail);
+            ClearTexture_unk(this, i, "thumbnail", mPoints.mData[(unsigned int)i].mThumbnail);
         }
     }
     m96 = 0;

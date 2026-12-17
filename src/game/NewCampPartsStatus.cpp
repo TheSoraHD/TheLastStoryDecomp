@@ -751,16 +751,23 @@ void NewCampPartsStatus::fn_80528BF0() {
     }
 }
 
-// NONMATCHING: 98.36% - register allocation of the first loop (same difference as
-// NewCampPartsHint::vf3C)
+// inferred: entry of a part (the index by reference; name invented)
+static inline NewCampPartsEntry_unk& EntryOf_unk(NewCampPartsBase* parts, const int& i) {
+    return parts->m50[i];
+}
+// inferred: shows or hides the d2anime of an entry (name invented)
+static inline void SetVisible_unk(NewCampPartsEntry_unk& entry, int visible) {
+    if (entry.mAnime != 0) {
+        entry.mAnime->mVisible = visible;
+    }
+}
+
 void NewCampPartsStatus::vf3C(int show) {
     for (int i = 0; i < m4C; i++) {
-        if (m50[i].m3C) {
-            if (m50[i].mAnime != 0) {
-                m50[i].mAnime->mVisible = show;
-            }
-            if (m50[i].mModel != 0) {
-                m50[i].mModel->mHidden = show == 0;
+        if (EntryOf_unk(this, i).m3C) {
+            SetVisible_unk(EntryOf_unk(this, i), show);
+            if (EntryOf_unk(this, i).mModel != 0) {
+                EntryOf_unk(this, i).mModel->mHidden = show == 0;
             }
         }
     }
