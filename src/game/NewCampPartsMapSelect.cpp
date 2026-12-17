@@ -815,13 +815,12 @@ void NewCampPartsMapSelect::vf14() {
     }
 }
 
-// NONMATCHING: 89% - the route search of the camp is kept (dead) in the original; the anime of the thumbnail is
-// reloaded after sprintf there
 // inferred: destination that the camp was opened with (name invented)
 static inline const int& OpenOf_unk(atn::Task* t) {
     return ((NewCampTask*)t)->mOpen.m04;
 }
 
+// NONMATCHING: est 7 - the original keeps the test of the route found (dead): docs/causas2-20261217-parches/
 void NewCampPartsMapSelect::vf20() {
     if (m96) {
         for (int i = 0; i < m4C; i++) {
