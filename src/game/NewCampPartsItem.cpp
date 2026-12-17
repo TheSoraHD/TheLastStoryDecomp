@@ -230,8 +230,23 @@ void NewCampPartsItem::vf14() {
     }
 }
 
-// NONMATCHING: loop registers (offset/pointer r28 instead of r25, the category index r26 instead of r24);
-// tried one shared counter (better) and a separate one for the categories
+// inferred: name and state of the tab of a category (the entries of the board after the first five); name invented
+static inline void ShowCategory_unk(NewCampPartsItem* menu, int category) {
+    int index = category + 5;
+    NewCampPartsEntry_unk* entry = &menu->m50[index];
+    if (entry->mAnime->GetTask() != 0) {
+        const wchar_t* text = fn_8011745C(category);
+        SetPaneText_unk(&GetD2A_unk(entry->mAnime)->mData.m10, "name", text);
+        GetD2A_unk(entry->mAnime)->mSpeed = 0.0f;
+        GetD2A_unk(entry->mAnime)->mFrame = 10.0f;
+    }
+}
+
+// inferred: text shown when the list is empty; name invented
+static inline const wchar_t* NoItemText_unk() {
+    return fn_80116FC0(0, 0x2741);
+}
+
 void NewCampPartsItem::vf20() {
     if (!m96) {
         return;
@@ -268,18 +283,11 @@ void NewCampPartsItem::vf20() {
     }
     fn_805114D4(mScroll, 1, 0, 0.0f, 1.0f);
     fn_805115D0(mSort, 1, 0, 0.0f, 1.0f);
-    for (i = 0; i < 7; i++) {
-        int index = i + 5;
-        NewCampPartsEntry_unk* entries = m50.mData;
-        if (entries[index].mAnime->GetTask() != 0) {
-            const wchar_t* text = fn_8011745C(i);
-            SetPaneText_unk(&GetD2A_unk(entries[index].mAnime)->mData.m10, "name", text);
-            GetD2A_unk(entries[index].mAnime)->mSpeed = 0.0f;
-            GetD2A_unk(entries[index].mAnime)->mFrame = 10.0f;
-        }
+    for (int i = 0; i < 7; i++) {
+        ShowCategory_unk(this, i);
     }
     if (mNoItem->GetTask() != 0) {
-        const wchar_t* text = fn_80116FC0(0, 0x2741);
+        const wchar_t* text = NoItemText_unk();
         SetPaneText_unk(&GetD2A_unk(mNoItem)->mData.m10, "message", text);
     }
     fn_80517B3C();
