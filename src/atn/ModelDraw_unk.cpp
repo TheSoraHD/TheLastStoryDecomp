@@ -387,8 +387,8 @@ void fn_8009B9E8(Material_unk* mat, DrawMesh_unk* mesh, DrawSubMesh_unk* sub, Mt
     }
 }
 
-// NONMATCHING: 98.36% - saved registers (the original keeps the description in the lowest one, r22)
-// original), f29/f30; the projected modes (1-4) come after the mode-0 block as in the original
+// NONMATCHING: 98.36% - saved registers (the original keeps the description in the lowest one, r22);
+// the projected modes (1-4) come after the mode-0 block as in the original
 void fn_8009BB9C(Material_unk* mat, DrawMesh_unk* mesh, Mtx* mtx) {
     int i;
     DrawTexMtxSrc_unk* src;
@@ -990,7 +990,7 @@ void fn_8009D58C(DrawEntry_unk* entry, DrawNode_unk* node, DrawPart_unk* part, i
     }
 }
 
-// NONMATCHING: 95.19% - register allocation (loop locals get the highest registers in the original)
+// NONMATCHING: 99.69% - r4/r6 of the entry pointer and the stage count (as fn_8009C688)
 void fn_8009DCE0(const Material_unk* mat) {
     int index;
     int id;

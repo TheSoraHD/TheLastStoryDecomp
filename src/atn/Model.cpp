@@ -710,7 +710,7 @@ inline int FindMaterial_unk(const SimpleArray<Material_unk*>& mats, unsigned int
     return index;
 }
 
-// NONMATCHING: 91.6% - registers and frame (the original keeps two more saved registers around the string)
+// NONMATCHING: 99.4% - r5-r7 of the inlined material search and the shared "" of Resize_unk
 void ModelBase::fn_8008C62C(int lod) {
     Res_unk* main = (Res_unk*)mLods[0].m08;
     ModelLod_unk* l = &mLods[lod];
@@ -1219,7 +1219,7 @@ static inline void SetBox_unk(AABB_unk* box, const Vector3& min, const Vector3& 
 // of the shadow model in the shadow pass), culled by the frustum and by the shadow distance from the camera
 // position `pos`; when `bounds` is given, writes the box of the caster: the box of the sphere for a small
 // model, else the boxes of the visible joints (fn_8008EEDC, which gets `view` unused)
-// NONMATCHING: 98.2% - registers (the original keeps the level of detail in r31 and this in r26), the address
+// NONMATCHING: 98.98% - registers (the original keeps the level of detail in r31 and this in r26), the address
 // registers of the inlined matrix of fn_80094F98 and the stack slot of the copy of the shadow sphere center
 int ModelBase::vf14(const Matrix3x4* view, const Vector3* pos, const Frustum_unk* frustum, AABB_unk* bounds) {
     ModelLod_unk* lod;
@@ -1871,7 +1871,7 @@ extern "C" double tan(double x);
 
 // inferred: picks the level of detail from the distance of the bounding sphere to the camera, scaled by
 // the field of view (the bounding sphere fn_80094F98 is inlined, as in the original)
-// NONMATCHING: 98.9% - registers (the sphere temporaries and the node offsets)
+// NONMATCHING: 99.79% - r29/r30 (the address of the sphere and of the transformed center)
 void Model::fn_80092A4C() {
     if (m20C_23_16 <= 1) {
         return;
@@ -1964,7 +1964,7 @@ static inline int FindJointIndex_unk(ModelData_unk* res, unsigned int hash) {
 
 // inferred: maps the joints of a level of detail to the joints of the main model (by name hash; a
 // joint named as the level file maps to the joint named as the main file)
-// NONMATCHING: 97.9% - the original keeps two offsets (joints and map) and the -1 in saved registers
+// NONMATCHING: 98.8% - registers and the shared "" of Resize_unk
 void ModelBase::fn_80093158(ModelLod_unk* lod) {
     ModelLod_unk* main = &mLods[0];
     std::string lodName = fn_8006B174(std::string(lod->mHandle.fn_80473F18()));
@@ -2648,7 +2648,7 @@ float Model::fn_80097D7C(int track) {
     return 0.0f;
 }
 
-// NONMATCHING: 97% - registers of the inlined node search
+// NONMATCHING: 99.3% - r10/r11 of the inlined node search
 void Model::fn_80097D9C(Model* src) {
     for (int i = 0; i < ((Res_unk*)mLods[0].m08)->m44; i++) {
         int j = FindNodeRes_unk(src->GetRes_unk(), GetRes_unk()->m48[i]->m14);
