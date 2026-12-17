@@ -453,14 +453,20 @@ void TextAnimation::fn_800DAB68(TextAnimEntry_unk* text) {
     self->m78.push_back(d);
 }
 
-// NONMATCHING: 98.14% - registros (constante cero) y orden de operandos de lfsx.
+// inferred: last visible character of a text
+static inline int Last_unk(const std::vector<int>& v, int i) {
+    const int& last = v[i];
+    return last;
+}
+
 // inferred: shows every character of the texts at once
 void TextAnimation::fn_800DBC1C() {
     for (int i = 0; i < (int)this->m48.size(); i++) {
         this->m54[i] = this->m48[i].mText.size() - 1;
         this->m84[i] = 0;
-        for (int j = 0; j < this->m54[i] + 1; j++) {
-            this->m60[i][j] = this->m78[i];
+        for (int j = 0; j < Last_unk(this->m54, i) + 1; j++) {
+            const float& t = this->m78[i];
+            this->m60[i][j] = t;
         }
     }
 }
