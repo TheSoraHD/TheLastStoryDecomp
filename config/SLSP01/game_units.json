@@ -2094,7 +2094,7 @@
   "classes": [
    "gmk::ReinforcePoint"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "gmk/Cannonball.cpp",
@@ -3144,7 +3144,7 @@
   "classes": [
    "SelectMember"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/SequenceUnitParam1_const_int.cpp",
@@ -3174,7 +3174,7 @@
   "classes": [
    "ShopBuySell"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/ShopColor.cpp",
