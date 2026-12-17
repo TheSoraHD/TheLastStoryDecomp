@@ -2,6 +2,7 @@
 // game/BootTask.cpp.
 #include "game/GameConfig_unk.h"
 #include "db/BulletParam_unk.h"
+#include "math/VecAssign_unk.h"
 #include "atn/Segment_unk.h"
 #include "atn/ColliManager_unk.h"
 #include "atn/RenderSetting_unk.h"
@@ -549,9 +550,47 @@ extern "C" SkillEffect* fn_8059B66C(void* mgr, HitInfo_unk* skill, CharaTask* us
 extern "C" PlayerManager* lbl_8087F8A0;
 extern "C" void PSMTXInverse(const Mtx src, Mtx inv);
 
-// NONMATCHING: 96.8% - vf1C is called without a third argument (li r6), a dead second beq in the gimmick test
-// (m64), register numbering of the reflection and of CanAct_unk, argument loads of the BattleTask calls and
-// the stack slots of some temporaries
+// inferred: position and velocity of the bullet in the space of `node`, at most 1.5 from it (name invented)
+inline void Bullet::ToNode_unk(MtxPtr node) {
+    atn::Matrix3x4 inv(node);
+    PSMTXInverse(inv.m, inv.m);
+    PSMTXMultVec(inv.m, &m08, &m08);
+    if (PSVECMag(&m08) > 1.5f) {
+        PSVECNormalize(&m08, &m08);
+        m08 *= 1.5f;
+    }
+    inv.fn_8010F668();
+    PSMTXMultVec(inv.m, &m20, &m20);
+}
+// inferred: character the bullet follows (name invented)
+static inline CharaTask* Target_unk(const Bullet* bullet) {
+    return bullet->m9C;
+}
+// inferred: battle manager (name invented)
+static inline BattleTask* Battle_unk() {
+    return lbl_8087F048;
+}
+// inferred: front direction of the character (name invented)
+static inline atn::Vector3 Front_unk(const CharaTask* chara) {
+    atn::Vector3 front(0.0f, 0.0f, 1.0f);
+    Mtx m;
+    PSMTXRotRad(m, 'y', chara->mRot.y);
+    PSMTXMultVec(m, &front, &front);
+    return front;
+}
+// inferred: hit effect of the bullet data at `pos` facing `dir` (vf10 reads z once, see PlayHitEffect_unk) (name invented)
+static inline void HitEffect_unk(Bullet* bullet, const atn::Vector3& pos, const atn::Vector3& dir) {
+    atn::Vector3 angle = dir.ToRotation_unk();
+    int id = 0;
+    if ((bullet->m04 & 0x1000) == 0x1000) {
+        Battle_unk()->fn_800FB1BC(bullet->m88, bullet->m68, &pos, &angle, 0, 0, 1.0f);
+    } else {
+        id = Battle_unk()->fn_800FAB80(bullet->m88, bullet->m68, bullet->m7C, &pos, &angle, 0, 30, -1, -1,
+                                       bullet->m5C, bullet->m74);
+    }
+    lbl_8087F430->fn_80373164(bullet->m88, &pos, id);
+}
+
 // inferred: the bullet hits `res`: a character (vf1C, hit with fn_800FC1D0/fn_800FDB20), a gimmick (vf44 with
 // the power of the bullet) or the background; plays the hit effects and sounds, sticks the bullet to the
 // character (flag 0x20, node "spine"), and a nearby ally may comment the hit
@@ -568,11 +607,11 @@ void Bullet::fn_80110858(atn::ColliResult_unk* res) {
     if (obj != 0 && (obj->mFlags & 2) == 2) {
         m9C = (CharaTask*)obj->m0C;
         kind = 0;
-        if (vf1C(m9C, &res->m10, 0) != 0) {
+        if (vf1C(m9C, &res->m10) != 0) {
             return;
         }
     } else if (obj != 0 && (obj->mFlags & 8) == 8) {
-        if ((m04 & 0x80) != 0x80 && (m64 == 0 || !(m64 != 0 && m68->m60 != 0))) {
+        if ((m04 & 0x80) != 0x80 && (m64 == 0 || (m64 != 0 && m68->m60 == 0))) {
             HitInfo_unk* data = m68;
             int power = data->m1C;
             if (m88 != 0) {
@@ -627,7 +666,7 @@ void Bullet::fn_80110858(atn::ColliResult_unk* res) {
                 return;
             }
             if (res->m28.y > 0.9f) {
-                m08 = res->m04 + res->m28;
+                m08 = atn::Vector3(res->m04.x + res->m28.x, res->m04.y + res->m28.y, res->m04.z + res->m28.z);
                 m04 |= 0x12;
                 m20.Set_unk(0.0f, 0.0f, 1e-9f);
                 m80 = 1.0f;
@@ -641,9 +680,10 @@ void Bullet::fn_80110858(atn::ColliResult_unk* res) {
                 lbl_8087F3C0->mSystem.mLayer = 0;
                 return;
             }
-            atn::Vector3 normal = res->m28 * PSVECDotProduct(&res->m28, &m20);
+            float dot = PSVECDotProduct(&res->m28, &m20);
+            atn::Vector3 normal(res->m28.x * dot, res->m28.y * dot, res->m28.z * dot);
             atn::Vector3 side = m20 - normal;
-            m20 = atn::Vector3(-normal.x, -normal.y, -normal.z) * 0.2f + side * 0.2f;
+            m20 = Neg_unk(normal) * 0.2f + side * 0.2f;
             m80 = PSVECMag(&m20);
             m08 = res->m04 + res->m28;
             return;
@@ -656,18 +696,7 @@ void Bullet::fn_80110858(atn::ColliResult_unk* res) {
             m20 *= -1.0f;
             PSVECNormalize(&m20, &m20);
         } else {
-            atn::Vector3 front(0.0f, 0.0f, 1.0f);
-            Mtx m;
-            PSMTXRotRad(m, 'y', m9C->mRot.y);
-            PSMTXMultVec(m, &front, &front);
-            atn::Vector3 up(0.0f, 1.0f, 0.0f);
-            atn::Vector3 front2(0.0f, 0.0f, 1.0f);
-            Mtx m2;
-            PSMTXRotRad(m2, 'y', m9C->mRot.y);
-            PSMTXMultVec(m2, &front2, &front2);
-            atn::Vector3 cross;
-            PSVECCrossProduct(&front2, &up, &cross);
-            m20 = cross + front;
+            m20 = Cross_unk(Front_unk(m9C), atn::Vector3(0.0f, 1.0f, 0.0f)) + Front_unk(m9C);
             PSVECNormalize(&m20, &m20);
         }
         m20 = (m20 + atn::Vector3(0.0f, 2.5f, 0.0f)) * 0.5f;
@@ -681,7 +710,7 @@ void Bullet::fn_80110858(atn::ColliResult_unk* res) {
     }
     if (m64 != 0 && (m04 & 0x80) != 0x80) {
         if (m68->m60 == 0) {
-            PlayHitEffect_unk(this, pos, res->m28);
+            HitEffect_unk(this, pos, res->m28);
         } else {
             m04 |= 0x100024;
             fn_800C344C(sSeNames_unk[3], &pos, 0, -1, 1.0f);
@@ -689,8 +718,7 @@ void Bullet::fn_80110858(atn::ColliResult_unk* res) {
                 HitInfo_unk* data = fn_80219E6C(m68->m70);
                 int id = lbl_8087F048->fn_800F8548();
                 int r = lbl_8087F048->fn_800FC1D0(m88, m9C, data, id, &pos, 0, m90);
-                atn::Vector3 d = (m08 - m14).GetNormalize();
-                lbl_8087F048->fn_800FDB20(m88, m9C, r, data, id, &pos, &d, 10, m5C);
+                Battle_unk()->fn_800FDB20(m88, m9C, r, data, id, &pos, &(m08 - m14).GetNormalize(), 10, m5C);
             }
         }
     } else {
@@ -699,15 +727,11 @@ void Bullet::fn_80110858(atn::ColliResult_unk* res) {
             if (r >= 0) {
                 atn::Vector3 d = m08 - m14;
                 if (d.IsZero_unk()) {
-                    atn::Vector3 front(0.0f, 0.0f, 1.0f);
-                    Mtx m;
-                    PSMTXRotRad(m, 'y', m9C->mRot.y);
-                    PSMTXMultVec(m, &front, &front);
-                    d = front;
+                    atn::VecAssign_unk(d, Front_unk(m9C));
                 } else {
                     PSVECNormalize(&d, &d);
                 }
-                kind = lbl_8087F048->fn_800FDB20(m88, m9C, r, m68, m7C, &pos, &d, 10, m5C);
+                kind = Battle_unk()->fn_800FDB20(m88, m9C, r, m68, m7C, &pos, &d, 10, m5C);
             }
             if ((m68->mAC & 0x8000) == 0x8000) {
                 kind = -1;
@@ -717,7 +741,7 @@ void Bullet::fn_80110858(atn::ColliResult_unk* res) {
             kind = -1;
         }
         if (kind >= 0) {
-            atn::Vector3 angle = atn::Vector3(-back.x, -back.y, -back.z).ToRotation_unk();
+            atn::Vector3 angle = Neg_unk(back).ToRotation_unk();
             if (kind == 0 && m9C != 0 && (m9C->mStatus.m0C & 0x20) == 0x20) {
                 lbl_8087F048->fn_80101434(&pos, &angle, m68->mC4, 1);
             } else {
@@ -759,22 +783,13 @@ void Bullet::fn_80110858(atn::ColliResult_unk* res) {
             if (atn::Abs_unk(PSVECSquareMag(&d)) < 1.1920929e-7f) {
                 d.Set_unk(0.0f, 0.0f, 0.1f);
             }
-            atn::Vector3 push = d.GetNormalize() * m5C;
-            m9C->fn_8015076C(m7C, push, pos, 1, 0, 0);
+            m9C->fn_8015076C(m7C, d.GetNormalize() * m5C, pos, 1, 0, 0);
         }
-        m08 = pos;
+        atn::VecAssign_unk(m08, pos);
         if (m9C != 0) {
-            MtxPtr node = m9C->GetModel_unk()->GetNodeMtx_unk("spine");
+            MtxPtr node = Target_unk(this)->GetModel_unk()->GetNodeMtx_unk("spine");
             if (node != 0) {
-                atn::Matrix3x4 inv(node);
-                PSMTXInverse(inv.m, inv.m);
-                PSMTXMultVec(inv.m, &m08, &m08);
-                if (PSVECMag(&m08) > 1.5f) {
-                    PSVECNormalize(&m08, &m08);
-                    m08 *= 1.5f;
-                }
-                inv.fn_8010F668();
-                PSMTXMultVec(inv.m, &m20, &m20);
+                ToNode_unk(node);
             }
         }
     }
@@ -786,8 +801,7 @@ void Bullet::fn_80110858(atn::ColliResult_unk* res) {
                 break;
             }
             if (p != m88 && !p->fn_8013655C() && (p->mFlags & 4) != 4 && p->m7C != 0) {
-                atn::Vector3 d = p->mPos - m88->mPos;
-                if (PSVECSquareMag(&d) < 10000.0f) {
+                if ((p->mPos - m88->mPos).LengthSq_unk() < 10000.0f) {
                     near.push_back(p);
                 }
             }
@@ -797,8 +811,7 @@ void Bullet::fn_80110858(atn::ColliResult_unk* res) {
                 break;
             }
             if (n != m88 && !n->fn_8013655C() && (n->mFlags & 4) != 4 && n->m7C != 0) {
-                atn::Vector3 d = n->mPos - m88->mPos;
-                if (PSVECSquareMag(&d) < 10000.0f) {
+                if ((n->mPos - m88->mPos).LengthSq_unk() < 10000.0f) {
                     near.push_back(n);
                 }
             }
@@ -841,6 +854,6 @@ void Bullet::fn_80112174() {
     }
 }
 
-int Bullet::vf1C(CharaTask* chara, const atn::Vector3* pos, void* arg) {
+int Bullet::vf1C(CharaTask* chara, const atn::Vector3* pos) {
     return 0;
 }

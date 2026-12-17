@@ -68,7 +68,7 @@ public:
     virtual void vf10();                        // 0x8010F720: inferred: update
     virtual void vf14(const Mtx m);             // 0x8010FF74
     virtual void vf18();                        // 0x80101330
-    virtual int vf1C(CharaTask* chara, const atn::Vector3* pos, void* arg); // 0x80112218: inferred: hit
+    virtual int vf1C(CharaTask* chara, const atn::Vector3* pos); // 0x80112218: inferred: hit
     virtual void vf20(CharaTask* chara, const atn::Vector3* pos, atn::Vector3* dir); // 0x80110768: inferred: reflected
     virtual CharaTask* vf24();                  // 0x80110760
 
@@ -90,6 +90,7 @@ public:
     void fn_80110858(atn::ColliResult_unk* res); // inferred: the bullet hits `res`
     void fn_801120B0();
     void fn_80112174();
+    inline void ToNode_unk(MtxPtr node); // inferred: position and velocity in the space of `node`; name invented
 
     bool HasFlag_unk(unsigned int flag) const { return (m04 & flag) == flag; }
     // inferred: copy of the shot parameters (member by member, chr::ControlHitBackBullet::vf0C); name
