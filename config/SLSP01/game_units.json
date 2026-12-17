@@ -2073,7 +2073,7 @@
   "classes": [
    "gmk::AutomaticDoor"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "gmk/PlayEffect.cpp",
@@ -2199,7 +2199,7 @@
   "classes": [
    "gmk::MotionObject"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "gmk/SkeltonsMirror.cpp",

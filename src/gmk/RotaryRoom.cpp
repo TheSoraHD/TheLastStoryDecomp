@@ -394,7 +394,11 @@ void RotaryRoom::fn_80424FB4(float t) {
     }
 }
 
-// NONMATCHING: 99.74% - registers of the area list and the list index in the first branch
+// inferred: area list whose segments are moved back (name invented)
+struct AreaRef_unk {
+    MapPartsArea* mArea;
+};
+
 // inferred: shows the area list of the current state and moves the others far away (sFar)
 void RotaryRoom::fn_80425498() {
     RotaryColli_unk* colli = mColli;
@@ -406,9 +410,10 @@ void RotaryRoom::fn_80425498() {
         if (i == m54) {
             mGroup->fn_804A0EFC(colli->m08);
             if (colli->m0C) {
-                MapPartsArea* areas = colli->m08;
-                for (unsigned int j = 0; j < areas->mAreas.size(); j++) {
-                    MapArea* a = areas->mAreas[j];
+                AreaRef_unk ref;
+                ref.mArea = colli->m08;
+                for (unsigned int j = 0; j < ref.mArea->mAreas.size(); j++) {
+                    MapArea* a = ref.mArea->mAreas[j];
                     for (unsigned int k = 0; k < a->mSegments.size(); k++) {
                         atn::AABB_unk& seg = a->mSegments[k];
                         seg.mMin -= sFar;
