@@ -2785,6 +2785,18 @@ inline atn::Vector3 HitCenterAt_unk(CharaTask* chara, int index) {
     return center;
 }
 
+// inferred: -v component by component, and front direction of a yaw (names invented)
+inline atn::Vector3 HitNeg_unk(const atn::Vector3& v) {
+    return atn::Vector3(-v.x, -v.y, -v.z);
+}
+static inline atn::Vector3 HitFront_unk(const float& yaw) {
+    atn::Vector3 v(0.0f, 0.0f, 1.0f);
+    Mtx m;
+    PSMTXRotRad(m, 'y', yaw);
+    PSMTXMultVec(m, &v, &v);
+    return v;
+}
+
 // inferred: direct hit of `attacker` with `hit` (id `id`, `frames`) on the sphere `index` of `chara`: the attack
 // parameters m38A5C (point on the surface of the sphere toward `attacker`; level of the attacker plus the hit
 // against `chara`, raised by the critical and combo states and the count of the control, lowered by some states
@@ -2814,9 +2826,7 @@ void BattleTask::fn_800FC410(CharaTask* attacker, CharaTask* chara, int index, H
         PSMTXMultVec(m.m, &dir, &dir);
         m38A5C.m1C = dir + HitCenterAt_unk(chara, index);
     }
-    atn::Vector3 n = dir;
-    PSVECNormalize(&n, &n);
-    m38A5C.m28 = atn::Vector3(-n.x, -n.y, -n.z);
+    m38A5C.m28 = HitNeg_unk(dir.GetNormalize());
     m38A5C.m34 = id;
     m38A5C.m38 = frames;
     if (attacker != 0 && attacker->m648 != 0) {
@@ -2881,11 +2891,7 @@ void BattleTask::fn_800FC410(CharaTask* attacker, CharaTask* chara, int index, H
     if (!((float)__fabs(PSVECSquareMag(&m38A5C.m10)) < 1.1920929e-7f)) {
         PSVECNormalize(&m38A5C.m10, &m38A5C.m10);
     } else {
-        atn::Vector3 v(0.0f, 0.0f, 1.0f);
-        Mtx m;
-        PSMTXRotRad(m, 'y', chara->mRot.y);
-        PSMTXMultVec(m, &v, &v);
-        m38A5C.m10 = atn::Vector3(-v.x, -v.y, -v.z);
+        atn::VecAssign_unk(m38A5C.m10, HitNeg_unk(HitFront_unk(chara->mRot.y)));
     }
     m38A5C.m10 *= scale;
     if (chara->mFlag10 && PSVECSquareMag(&m38A5C.m10) > 0.01f) {
@@ -2904,16 +2910,6 @@ void BattleTask::fn_800FC410(CharaTask* attacker, CharaTask* chara, int index, H
 // mFlag31) go through fn_800FDF14 and are copied to `out`. In multiplayer a guarding character takes the bullets
 // 0x131 and 0x142 as a "guard" popup. C name
 // NONMATCHING: 98.5% - stack slots of the locals (as in fn_800FC410), copy of the record pairs
-inline atn::Vector3 HitNeg_unk(const atn::Vector3& v) {
-    return atn::Vector3(-v.x, -v.y, -v.z);
-}
-static inline atn::Vector3 HitFront_unk(const float& yaw) {
-    atn::Vector3 v(0.0f, 0.0f, 1.0f);
-    Mtx m;
-    PSMTXRotRad(m, 'y', yaw);
-    PSMTXMultVec(m, &v, &v);
-    return v;
-}
 void BattleTask::fn_800FCD24(CharaTask* attacker, CharaTask* chara, int index, HitInfo_unk* data, int id,
                             const atn::Vector3* pos, int time, BattleCalcParam_unk* out, float, float rate) {
     if (lbl_8087F610 != 0 && (chara->mStatus.m14 & 1u) == 1 && data != 0 && (data->mId == 0x142 || data->mId == 0x131)) {
@@ -3737,6 +3733,11 @@ CharaTask* BattleTask::fn_801002DC(CharaTask* chara, const atn::Vector3* pos, co
     return found;
 }
 
+// inferred: height of the center of the collision (name invented)
+static inline float HeightOf_unk(const CharaTask* chara) {
+    return chara->m5B0;
+}
+
 // inferred: aim of `chara` at the nearest hit sphere of the character found ahead by fn_800FFE68 (2 * `range`,
 // full turn): within `range` (on the ground plane with a height limit in multiplayer modes 0/1) and inside the cone
 // `angle` unless mFlagB9 (then the reference point is 24 lower). called by BattleCharaTask
@@ -3749,7 +3750,7 @@ int BattleTask::fn_801004FC(BattleTarget_unk* out, CharaTask* chara, const atn::
     }
     atn::Vector3 center = chara->mPos;
     int found = -1;
-    center.y += chara->m5B0;
+    center.y += HeightOf_unk(chara);
     float best = 2.0f * range;
     if (chara->mFlagB9) {
         center.y -= 24.0f;
@@ -3759,44 +3760,43 @@ int BattleTask::fn_801004FC(BattleTarget_unk* out, CharaTask* chara, const atn::
     PSMTXRotRad(m, 'y', rot->y);
     PSMTXMultVec(m, &dir, &dir);
     for (unsigned int i = 0; i < target->m624.mSize; i++) {
-        if ((target->m624.mData[i].m00 & 8) == 8) {
+        if ((target->m624[i].m00 & 8) == 8) {
             continue;
         }
-        atn::Vector3 d = target->m624.mData[i].m04.mCenter - center;
+        atn::Vector3 d = target->m624[i].m04.mCenter - center;
         bool flat = false;
         if (lbl_8087F610 != 0 && lbl_8087F610->IsFreeMode_unk()) {
             flat = true;
         }
+        float c;
         float dist;
         bool inside;
         if (flat) {
             atn::Vector3 v(d.x, 0.0f, d.z);
-            dist = PSVECMag(&v) - target->m624.mData[i].m04.mRadius;
-            float dy = (float)__fabs(d.y) - chara->mStatus.mParamB.m28;
+            dist = PSVECMag(&v);
+            dist -= target->m624[i].m04.mRadius;
+            float dy = atn::Abs_unk(d.y) - chara->mStatus.mParamB.m28;
             inside = false;
             if (dist < range && dy < 0.0f) {
                 inside = true;
             }
         } else {
-            float dy = (float)__fabs(d.y) - range;
-            if (0.0f > dy) {
-                dy = 0.0f;
-            }
-            atn::Vector3 v(d.x, dy, d.z);
-            dist = PSVECMag(&v) - target->m624.mData[i].m04.mRadius;
+            atn::Vector3 v(d.x, 0.0f > atn::Abs_unk(d.y) - range ? 0.0f : atn::Abs_unk(d.y) - range, d.z);
+            dist = PSVECMag(&v);
+            dist -= target->m624[i].m04.mRadius;
             inside = dist < range;
         }
         if (!inside) {
             continue;
         }
-        if ((float)__fabs(PSVECSquareMag(&d)) < 1.1920929e-7f) {
+        if (atn::Abs_unk(PSVECSquareMag(&d)) < 1.1920929e-7f) {
             d.x = 0.0f;
             d.y = 0.0f;
             d.z = 0.1f;
         }
         PSVECNormalize(&d, &d);
         if (!chara->mFlagB9) {
-            float c = cos(angle);
+            c = cos(angle);
             if (!(PSVECDotProduct(&d, &dir) > c)) {
                 continue;
             }
@@ -3824,9 +3824,6 @@ extern "C" GameUI* lbl_8087F490;
 // `rot->y`, within `range` and the cone `angle`, with the smallest distance weighted by the angle (a sphere at the
 // center of `chara` wins at once). called by BattleCharaTask
 // NONMATCHING: 99% - integer registers of the loops (list, counters, target and index permuted)
-static inline float HeightOf_unk(const CharaTask* chara) {
-    return chara->m5B0;
-}
 int BattleTask::fn_8010089C(BattleTarget_unk* out, CharaTask* chara, const atn::Vector3* rot,
                            float range, float angle) {
     CharaTask* other;
@@ -6567,9 +6564,9 @@ inline bool IsStatusBullet_unk(HitInfo_unk* hit) {
 // its state forbids, and each status is logged. Nonzero when one of them is shown
 // NONMATCHING: 98.8% - register allocation (attacker, target and their statuses permuted)
 int BattleTask::fn_8010B398(BattleCalcParam_unk* param) {
+    int result = 0;
     CharaTask* attacker = param->m00;
     CharaTask* chara = param->m04;
-    int result = 0;
     if (attacker == 0 || chara == 0) {
         return 0;
     }
