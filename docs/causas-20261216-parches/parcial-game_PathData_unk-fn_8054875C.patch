@@ -1,0 +1,26 @@
+diff --git a/src/game/PathData_unk.cpp b/src/game/PathData_unk.cpp
+index 5122e17..8b22209 100644
+--- a/src/game/PathData_unk.cpp
++++ b/src/game/PathData_unk.cpp
+@@ -173,14 +173,18 @@ atn::Vector3 Event::Path::fn_8054856C(float t) {
+ // inferred: rebuilds the path from its points (also inlined by fn_80547EA0)
+ // NONMATCHING: 97.8% - the original rebuilds the address of the default Vector3 of the
+ // vector(n, value) constructor after the allocation (here kept in r29) and saves r27-r31.
++static inline void BuildSpline_unk(Event::PathSpline_unk& s, std::vector<atn::Vector3>& pts) {
++    int n = pts.size();
++    s.Build_unk(&pts[0], n);
++}
++
+ void Event::Path::fn_8054875C() {
+         if (this->mPoints.mSize >= 2) {
+-            std::vector<atn::Vector3> pts(this->mPoints.mSize, atn::Vector3());
++            std::vector<atn::Vector3> pts(this->mPoints.mSize);
+             for (int i = 0; i < (int)this->mPoints.mSize; i++) {
+                 pts[i] = this->mPoints.mData[i].mPos;
+             }
+-            PathSpline_unk* spline = &this->mSpline;
+-            spline->Build_unk(&pts[0], pts.size());
++            BuildSpline_unk(this->mSpline, pts);
+         } else {
+             this->mSpline.Clear_unk();
+         }
