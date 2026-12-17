@@ -1713,7 +1713,8 @@ int EffectInst_unk::fn_8023193C(EffectParam_unk* param, EffectSlot_unk* slot, Ve
     slot->fn_80231508();
     if (data->mLocked == 0 || (data->mLocked[emitter] & 0x20) != 0x20) {
         if (EffectAnimFlag_unk(data, emitter, 0x40)) {
-            slot->mCC = (float)fn_8023329C(0x12, emitter, data, 0, t, slot->m12C) * this->mA8;
+            slot->mCC = fn_8023329C(0x12, emitter, data, 0, t, slot->m12C);
+            slot->mCC *= this->mA8;
         } else {
             slot->mCC += sTimeStep * (param->m1EC * this->mA8);
             if (sFrameStep != 0) {
