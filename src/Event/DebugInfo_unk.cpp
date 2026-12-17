@@ -35,6 +35,28 @@ inline void __vec_storage_unk<string>::__shrink_unk(unsigned int newSize) {
 
 } // namespace std
 
+#include "Event/DebugInfoColumn_unk.h"
+
+namespace std {
+
+// inferred: clear of the columns: the pointer is declared first and used through a reference (registers of the
+// weak copy Event::DebugInfoTable_unk::fn_8022492C)
+template <>
+inline void __vec_storage_unk<Event::DebugInfoColumn_unk>::clear() {
+    Event::DebugInfoColumn_unk* end;
+    Event::DebugInfoColumn_unk*& p = end;
+    unsigned int n = mSize;
+    p = mData + n;
+    unsigned int& size = mSize;
+    size -= n;
+    for (; n != 0; n--) {
+        --p;
+        p->~DebugInfoColumn_unk();
+    }
+}
+
+} // namespace std
+
 #include "Event/DebugInfo_unk.h"
 #include "game/GameConfig_unk.h"
 #include "Event/Manager.h"
@@ -135,9 +157,7 @@ inline vector<string>& vector<string>::operator=(const vector<string>& x) {
         const string* first = x.mData;
         const string* last = x.mData + x.mSize;
         size_type n = last - first;
-        size_type cap = this->mCap;
-        if (n > cap) {
-            cap = __vec_grow_assign_unk(*this, n - cap, cap);
+        size_type cap; if (n > this->mCap) { cap = __vec_grow_assign_unk(*this, n - this->mCap, this->mCap);
         } else {
             const string* mid = first + __vec_min_unk(n, this->mSize);
             string* p = this->mData;
@@ -280,21 +300,20 @@ int DebugInfoTable_unk::fn_802214F8(const DebugInfoColumn_unk& column) {
     return 0;
 }
 
-// NONMATCHING: 99.84% - registers of the row and the two counters (the c_str() and the row of the first draw
-// call are read into locals first, as the original)
 // inferred: draws the table: the names of the columns in the row `row`, then the rows below them
 void DebugInfoTable_unk::fn_802219CC(float x, float y, float h, int row) {
-    int r;
+
+    int top = row;
     float left = 0.0f;
     for (int i = 0; i < m04; i++) {
         std::string name = m00[i].mName;
         const char* s = name.c_str();
-        float py = y + h * row;
+        float py = y + h * top;
         fn_80221CAC(fn_800F7250(), left + (x + h), py, -1000000.0f, h, h, s, 0xFF00EAAF, 1);
-        r = row + 2;
+        row = top + 2;
         for (int j = 0; j < (int)mColumns.size(); j++) {
             std::string text = mColumns[j].mTexts[i];
-            fn_80221CAC(fn_800F7250(), left + (x + h), y + h * r++, -1000000.0f, h, h, text.c_str(),
+            fn_80221CAC(fn_800F7250(), left + (x + h), y + h * row++, -1000000.0f, h, h, text.c_str(),
                         mColumns[j].m10, 1);
         }
         left += m00[i].mWidth;

@@ -1327,16 +1327,16 @@ int ActionBrightness::vf0C(Action* arg, int phase) {
     return 0;
 }
 
-// NONMATCHING: 98.6% - register allocation of the three modes (the original keeps arg in r27 and the
-// wait in r30; tried the hit vector at the top of mode 2)
 int ActionCameraChange::vf08(Action* arg) {
+    int timer;
     int wait = arg->GetParam_unk(5)->m04.i;
     int mode = arg->GetParam_unk(0)->m04.i;
+    int target;
     if (mode == 0) {
         if (fn_800A555C(lbl_8087EF70, 0, 6) != 0) {
             int cameras[4];
-            int current = lbl_8087F540->m1A38;
             int last = 3;
+            int current = lbl_8087F540->m1A38;
             int next = 0;
             for (int i = 0; i < 4; i++) {
                 int camera = arg->GetParamAt_unk(i + 1)->m04.i;
@@ -1353,11 +1353,12 @@ int ActionCameraChange::vf08(Action* arg) {
             if (next > last) {
                 next = 0;
             }
+            Manager* manager = lbl_8087F540;
             int camera = cameras[next] - 1;
-            lbl_8087F540->m1A38 = camera < 0 ? 0 : camera;
+            manager->m1A38 = camera < 0 ? 0 : camera;
         }
     } else if (mode == 1) {
-        int timer = arg->m38;
+        timer = arg->m38;
         if (timer == 0) {
             float best = 3.4028235e+38f;
             int selected = 0;
@@ -1367,8 +1368,7 @@ int ActionCameraChange::vf08(Action* arg) {
                     break;
                 }
                 EventCamera_unk* cam = &lbl_8087F540->mCameras[camera - 1];
-                atn::Vector3 dir = cam->mTarget - cam->mPos;
-                float dist = PSVECMag(&dir);
+                float dist = (cam->mTarget - cam->mPos).Length_unk();
                 if (dist < best) {
                     best = dist;
                     selected = camera - 1;
@@ -1383,16 +1383,16 @@ int ActionCameraChange::vf08(Action* arg) {
         }
         arg->m38 = timer;
     } else if (mode == 2) {
-        int timer = arg->m38;
+        timer = arg->m38;
         if (timer == 0) {
             atn::Vector3 hit;
             int selected = 0;
             for (int i = 0; i < 4; i++) {
-                int camera = arg->GetParamAt_unk(i + 1)->m04.i;
-                if (camera == 0) {
+                target = arg->GetParamAt_unk(i + 1)->m04.i;
+                if (target == 0) {
                     break;
                 }
-                EventCamera_unk* cam = &lbl_8087F540->mCameras[camera - 1];
+                EventCamera_unk* cam = &lbl_8087F540->mCameras[target - 1];
                 atn::ColliCapsule* ignore = 0;
                 if (cam->m240.mActor != 0) {
                     ignore = cam->m240.mActor->fn_8001260C();
@@ -1400,7 +1400,7 @@ int ActionCameraChange::vf08(Action* arg) {
                 int a = lbl_8087EE98->fn_8004ECC0(&hit, &cam->mPos, &cam->mTarget, 0, ignore, 0);
                 int b = lbl_8087EE98->fn_8004ECC0(&hit, &cam->mTarget, &cam->mPos, 0, ignore, 0);
                 if (a == 0 && b == 0) {
-                    selected = camera - 1;
+                    selected = target - 1;
                     break;
                 }
             }
