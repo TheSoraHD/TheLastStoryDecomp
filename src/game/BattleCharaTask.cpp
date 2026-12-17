@@ -499,6 +499,10 @@ extern "C" Pad_unk* lbl_8087EF70; // inferred: pad of the stick
 // inferred: target in front of the character for the cover actions (game/BattleTask.cpp, BattleAim_unk)
 
 // inferred: button of the cover attack (2 with the attack type A); name invented
+// inferred: crouched with the aim (flag 6); name invented
+static inline bool IsFlag6_unk(const CharaTask* c) {
+    return c->mFlag6;
+}
 // inferred: drops the lock-on target when it can no longer be targeted (name invented)
 // inferred: the reload of the global in fn_800E4278 (config is also in a local there)
 static inline GameConfig_unk* Config_unk() { return lbl_8087F0A8; }
@@ -892,11 +896,11 @@ void BattleCharaTask::fn_800E4278(GameTask* task) {
                 } else if (m648->m04 == 1) {
                     fn_800E7650((GameTask*)task, a, b);
                 }
-            } else if (mFlag6) {
+            } else if (IsFlag6_unk(this)) {
                 if (!lbl_8087F0A8->mInput.fn_801240B4(0x12)) {
                     fn_80155DAC(0);
                 }
-            } else if (!mFlag31) {
+            } else if (!IsOnLedge_unk()) {
                 mFlag5 = 0;
                 if (lbl_8087F0A8->mInput.fn_801231D0(0x11)) {
                     camera->fn_8037EF30(0, 1, -1.0f);
@@ -961,6 +965,27 @@ inline float HitFrame_unk(int motion) {
 // NONMATCHING: 98.2% - this/config in r29/r30 instead of r30/r31 (and other registers); `4 <= m560` keeps the
 // two compares of the original
 // inferred: update of the player characters with a weapon (states 0-4 of m58C: idle, attack, ...)
+// inferred: turns a vector around the vertical axis (name invented)
+static inline void TurnY_unk(atn::Vector3* v, float angle) {
+    Mtx m;
+    PSMTXRotRad(m, 'y', angle);
+    PSMTXMultVec(m, v, v);
+}
+// inferred: one of the hits was critical (name invented)
+static inline int HasCritical_unk(const HitResult_unk* results, int n) {
+    int critical = 0;
+    for (int i = 0; i < n; i++) {
+        if ((results[i].mFlags & 8) == 8) {
+            critical = 1;
+        }
+    }
+    return critical;
+}
+// inferred: battle manager (name invented)
+static inline BattleTask* Battle_unk() {
+    return lbl_8087F048;
+}
+
 void BattleCharaTask::fn_800E589C() {
     GameConfig_unk* config = lbl_8087F0A8;
     int grappled = 0;
@@ -984,10 +1009,10 @@ void BattleCharaTask::fn_800E589C() {
             if (m55C != 6 || (m560 != 13 && m560 != 29)) {
                 fn_8016DA4C();
             }
+            int attack = 0;
             m1424 = 0;
             mFlagC30 = 0;
             m58C = 0;
-            int attack = 0;
             if (m55C == 6 && 4 <= m560 && m560 < 12) {
                 attack = 1;
             }
@@ -1017,12 +1042,10 @@ void BattleCharaTask::fn_800E589C() {
                     if (SetConfig::sInstance->mControl.mAttackType == 0 || pressed != 0) {
                         if (fn_800E7214(&target.mChara, 1)) {
                             mFlagC30 = 1;
-                            m1444 = target.mPos;
+                            atn::VecAssign_unk(m1444, target.mPos);
                         } else if (pressed) {
                             mFlagC30 = 1;
-                            BattleTask* mgr = lbl_8087F048;
-                            atn::Vector3 dir = fn_80178018();
-                            CharaTask* chara = mgr->fn_800FFE68(this, &dir, 0, 0, config->mPlayer.mBtnAtkCorrectRadius,
+                            CharaTask* chara = Battle_unk()->fn_800FFE68(this, &fn_80178018(), 0, 0, config->mPlayer.mBtnAtkCorrectRadius,
                                                            0.5f * config->mPlayer.mBtnAtkCorrectTheta);
                             if (chara != 0) {
                                 target.mChara = chara;
@@ -1032,9 +1055,7 @@ void BattleCharaTask::fn_800E589C() {
                                 m1444.x = 0.0f;
                                 m1444.y = 0.0f;
                                 m1444.z = 10.0f;
-                                Mtx m;
-                                PSMTXRotRad(m, 'y', fn_80178018().y);
-                                PSMTXMultVec(m, &m1444, &m1444);
+                                TurnY_unk(&m1444, fn_80178018().y);
                                 m1444 += mPos;
                             }
                         }
@@ -1063,11 +1084,11 @@ void BattleCharaTask::fn_800E589C() {
                 m13B4 = 0.0f;
             }
         }
-        float frame = HitFrame_unk(mMotion.mTracks[0].m00);
         config = lbl_8087F0A8;
+        float frame = HitFrame_unk(mMotion.mTracks[0].m00);
         if (mFlagC29 && config->mPlayer.mAttackGuardWait > 0.0f && mMotion.mTracks[0].m08 >= frame) {
-            float rest = mMotion.fn_80097D7C(0) - frame;
-            float speed = rest / (rest + config->mPlayer.mAttackGuardWait);
+            float speed = mMotion.fn_80097D7C(0) - frame;
+            speed = speed / (speed + config->mPlayer.mAttackGuardWait);
             if (((unsigned int)mStatus.m14 & 0x2000) == 0x2000) {
                 speed *= lbl_8087F048->fn_8010CA34();
             }
@@ -1088,13 +1109,7 @@ void BattleCharaTask::fn_800E589C() {
                     if (m594 > 0) {
                         m594 -= n;
                     }
-                    int critical = 0;
-                    for (int i = 0; i < n; i++) {
-                        if ((results[i].mFlags & 8) == 8) {
-                            critical = 1;
-                        }
-                    }
-                    if (critical && (unsigned int)(m560 - 4) <= 1) {
+                    if (HasCritical_unk(results, n) && (unsigned int)(m560 - 4) <= 1) {
                         mFlagC29 = 1;
                     }
                 }
@@ -1154,11 +1169,29 @@ inline float HpRate_unk(CharaTask* c) {
     return c->mStatus.mParamB.m88 > 0 ? c->mStatus.m08 / c->mStatus.mParamB.m88 : 0.0f;
 }
 
-// NONMATCHING: 98.7% - the flag word is not reloaded before clearing mFlag5; registers of the magic slot
 // inferred: input of the player in the field: cursor of the field at full life, lock-on, crossbow,
 // attacks (fn_800E73EC) and the skills of the special button
+// inferred: flag 27, and behind a cover with a side (names invented)
+static inline bool IsFlag27_unk(const CharaTask* c) {
+    return c->mFlag27;
+}
+static inline bool IsCover_unk(const CharaTask* c) {
+    return c->mFlag31 && c->mC48 != 0;
+}
+// inferred: the first flag word of CharaTask (0x12A4) read as a whole; name invented
+struct CharaFlagsA_unk {
+    unsigned int mFlag31 : 1;
+    unsigned int mUnused30 : 24;
+    unsigned int mFlag6 : 1;
+    unsigned int mFlag5 : 1;
+    unsigned int mFlag4 : 1;
+    unsigned int mFlag3 : 1;
+    unsigned int mUnused2 : 3;
+};
 void BattleCharaTask::fn_800E62AC(GameTask* field, int a, int b) {
     GameConfig_unk* config = lbl_8087F0A8;
+    int special;
+    GameCamera* camera;
     int attack = 1;
     if (lbl_8087F610 == 0 && lbl_8087F430->fn_80375184() && atn::Abs_unk(HpRate_unk(this) - 1.0f) < 1.1920929e-7f &&
         lbl_8087F430->fn_80370174(0x88) == 0 && lbl_8087F0A8->mInput.fn_801231D0(0x31)) {
@@ -1211,10 +1244,16 @@ void BattleCharaTask::fn_800E62AC(GameTask* field, int a, int b) {
         if (release) {
             mFC0 = 0;
         }
-        if (m55C != 6) {
-            return;
-        }
-        if ((unsigned int)(m560 - 4) > 1 && m560 != 9) {
+        if (m55C == 6) {
+            switch (m560) {
+            case 4:
+            case 5:
+            case 9:
+                break;
+            default:
+                return;
+            }
+        } else {
             return;
         }
         attack = mMotion.mTracks[0].m08 >= config->mPlayer.mBtnAtkChargeStart;
@@ -1222,86 +1261,84 @@ void BattleCharaTask::fn_800E62AC(GameTask* field, int a, int b) {
         if (m1424 > 0) {
             m1424--;
         }
-        GameCamera* camera = &field->mCamera;
-        if (mFlag27) {
+        camera = &field->mCamera;
+        if (IsFlag27_unk(this)) {
             mFC0 = 0;
             attack = 0;
             mFlag5 = 0;
         } else {
-            int cover = 0;
-            if (mFlag31 && mC48 != 0) {
-                cover = 1;
-            }
-            if (cover) {
+            if (IsCover_unk(this)) {
                 mFC0 = 0;
                 mFlag5 = 0;
                 if (fn_800E70EC(0, a, b)) {
                     attack = 0;
                 }
-            } else if (mFlag6) {
-                mFC0 = 0;
-                mFlag5 = 0;
-                if (!lbl_8087F0A8->mInput.fn_801240B4(0x12)) {
-                    fn_80155DAC(0);
-                } else if ((unsigned int)(m50 - 0xAAE76) <= 1) {
-                    if (lbl_8087F0A8->mInput.fn_801237F0(0x17)) {
-                        CrossbowMenuTask::sInstance->fn_801E9ECC(-1, 1);
-                        fn_800C31F4(sBattleSe_unk[4], 0, -1, 1.0f);
-                    } else if (lbl_8087F0A8->mInput.fn_801237F0(0x18)) {
-                        CrossbowMenuTask::sInstance->fn_801E9ECC(1, 1);
-                        fn_800C31F4(sBattleSe_unk[4], 0, -1, 1.0f);
-                    } else if (lbl_8087F0A8->mInput.fn_801237F0(0x1A)) {
-                        CrossbowMenuTask::sInstance->fn_801E97DC();
-                        fn_800C31F4(sBattleSe_unk[4], 0, -1, 1.0f);
-                    } else if (lbl_8087F0A8->mInput.fn_801237F0(0x1B)) {
-                    }
-                    if (lbl_8087F0A8->mInput.fn_801231D0(6) && m640 <= 0 && mFB0 <= 0) {
-                        mFlagB8 = 0;
-                        fn_800E8FB8();
-                    }
-                }
-            } else if (m1208 != 0 || mFlag3 || mF54 != 0 || m139C != 0) {
-                mFC0 = 0;
-                attack = 0;
-                mFlag5 = 0;
-                if (lbl_8087F0A8->mInput.fn_801231D0(0x11)) {
-                    ((GameCamera*)camera)->fn_8037EF30(0, 1, -1.0f);
-                }
-            } else if (mFlag5) {
-                if (lbl_8087F0A8->mInput.fn_801231D0(0x16)) {
-                    fn_800E610C();
-                }
-                if (mFlag31) {
-                    mFC0 = 0;
-                } else if (lbl_8087F0A8->mInput.fn_801231D0(0x1E)) {
-                    if (mFC4 != 0) {
-                        BattleTask* mgr = lbl_8087F048;
-                        atn::Vector3 dir = fn_80178018();
-                        fn_8016DC14(mgr->fn_800FFE68(this, &dir, 0, 1, config->mPlayer.mLockOnLen, config->mPlayer.mLockOnTheta), 0);
-                        mFC0 = mFC4;
-                    } else {
-                        fn_8016DC14(mFC0, 0);
-                    }
-                } else {
-                    lbl_8087F048->fn_80108A54(this);
-                }
-                mFlag5 = 1;
-                if (fn_800E70EC(0, a, b)) {
-                    attack = 0;
-                }
-                if (!lbl_8087F0A8->mInput.fn_801240B4(7) && !mFlagB16) {
-                    mFlag5 = 0;
-                }
-            } else if (lbl_8087F0A8->mInput.fn_801231D0(0x16) &&
-                       ((b == 0 && a == -1) || !lbl_8087F0A8->mInput.fn_801231D0(2))) {
-                fn_800E610C();
-                attack = 0;
             } else {
-                attack = fn_800E73EC(field, a, b);
+                const CharaFlagsA_unk& flags = *(const CharaFlagsA_unk*)&mFlagsA_unk;
+                if (flags.mFlag6) {
+                    mFC0 = 0;
+                    mFlag5 = 0;
+                    if (!lbl_8087F0A8->mInput.fn_801240B4(0x12)) {
+                        fn_80155DAC(0);
+                    } else if ((unsigned int)(m50 - 0xAAE76) <= 1) {
+                        if (lbl_8087F0A8->mInput.fn_801237F0(0x17)) {
+                            CrossbowMenuTask::sInstance->fn_801E9ECC(-1, 1);
+                            fn_800C31F4(sBattleSe_unk[4], 0, -1, 1.0f);
+                        } else if (lbl_8087F0A8->mInput.fn_801237F0(0x18)) {
+                            CrossbowMenuTask::sInstance->fn_801E9ECC(1, 1);
+                            fn_800C31F4(sBattleSe_unk[4], 0, -1, 1.0f);
+                        } else if (lbl_8087F0A8->mInput.fn_801237F0(0x1A)) {
+                            CrossbowMenuTask::sInstance->fn_801E97DC();
+                            fn_800C31F4(sBattleSe_unk[4], 0, -1, 1.0f);
+                        } else if (lbl_8087F0A8->mInput.fn_801237F0(0x1B)) {
+                        }
+                        if (lbl_8087F0A8->mInput.fn_801231D0(6) && m640 <= 0 && mFB0 <= 0) {
+                            mFlagB8 = 0;
+                            fn_800E8FB8();
+                        }
+                    }
+                } else if (m1208 != 0 || flags.mFlag3 || mF54 != 0 || m139C != 0) {
+                    mFC0 = 0;
+                    attack = 0;
+                    mFlag5 = 0;
+                    if (lbl_8087F0A8->mInput.fn_801231D0(0x11)) {
+                        ((GameCamera*)camera)->fn_8037EF30(0, 1, -1.0f);
+                    }
+                } else if (flags.mFlag5) {
+                    if (lbl_8087F0A8->mInput.fn_801231D0(0x16)) {
+                        fn_800E610C();
+                    }
+                    if (mFlag31) {
+                        mFC0 = 0;
+                    } else if (lbl_8087F0A8->mInput.fn_801231D0(0x1E)) {
+                        if (mFC4 != 0) {
+                            BattleTask* mgr = lbl_8087F048;
+                            fn_8016DC14(mgr->fn_800FFE68(this, &fn_80178018(), 0, 1, config->mPlayer.mLockOnLen, config->mPlayer.mLockOnTheta), 0);
+                            mFC0 = mFC4;
+                        } else {
+                            fn_8016DC14(mFC0, 0);
+                        }
+                    } else {
+                        lbl_8087F048->fn_80108A54(this);
+                    }
+                    mFlag5 = 1;
+                    if (fn_800E70EC(0, a, b)) {
+                        attack = 0;
+                    }
+                    if (!lbl_8087F0A8->mInput.fn_801240B4(7) && !mFlagB16) {
+                        mFlag5 = 0;
+                    }
+                } else if (lbl_8087F0A8->mInput.fn_801231D0(0x16) &&
+                           ((b == 0 && a == -1) || !lbl_8087F0A8->mInput.fn_801231D0(2))) {
+                    fn_800E610C();
+                    attack = 0;
+                } else {
+                    attack = fn_800E73EC(field, a, b);
+                }
             }
         }
     }
-    int special = 0;
+    special = 0;
     if (attack && fn_80178078() < 0.3f) {
         special = 1;
     }
@@ -1331,7 +1368,7 @@ void BattleCharaTask::fn_800E62AC(GameTask* field, int a, int b) {
                         if (lbl_8087F610 == 0) {
                             fn_8016D74C(fn_80219344(this, 1), 0, 0);
                         } else {
-                            fn_8016D74C(fn_80219E6C(mStatus.m2CC[m145C].m[0]), 0, 0);
+                            fn_8016D74C(fn_80219E6C(((CharaTask*)this)->mStatus.m2CC[m145C].m[0]), 0, 0);
                         }
                     }
                     break;
@@ -1339,12 +1376,11 @@ void BattleCharaTask::fn_800E62AC(GameTask* field, int a, int b) {
                 case 3:
                     if (lbl_8087F610 != 0 && mStatus.m2CC[m145C].m[0] > 0 && HpRate_unk(this) >= 0.25f &&
                         (mStatus.m0C & 4) != 4) {
-                        fn_8016D74C(fn_80219E6C(mStatus.m2CC[m145C].m[0]), 0, 0);
+                        fn_8016D74C(fn_80219E6C(((CharaTask*)this)->mStatus.m2CC[m145C].m[0]), 0, 0);
                     }
                     break;
                 case 6: {
-                    CharaStatusPair_unk& magic = mStatus.m2CC[m145C];
-                    if (magic.m[0] != fn_8021921C(this, 4)) {
+                    if (mStatus.m2CC[m145C].m[0] != fn_8021921C(this, 4)) {
                         fn_800E9110();
                     }
                     break;
@@ -1355,8 +1391,7 @@ void BattleCharaTask::fn_800E62AC(GameTask* field, int a, int b) {
                     fn_800E9110();
                     break;
                 default: {
-                    CharaStatusPair_unk& magic = mStatus.m2CC[m145C];
-                    if (magic.m[0] > 0) {
+                    if (mStatus.m2CC[m145C].m[0] > 0) {
                         if ((unsigned int)m5C->m11C <= 2) {
                             if ((unsigned int)m50 == 0xAAE72) {
                                 if ((mStatus.m0C & 4) != 4) {
@@ -1365,7 +1400,7 @@ void BattleCharaTask::fn_800E62AC(GameTask* field, int a, int b) {
                             } else if ((unsigned int)(m50 - 0xAAE76) <= 1) {
                                 fn_80178208(new ((MemoryTag)3, "", "", 0) chr::ControlZanTackle(this));
                             } else if (HpRate_unk(this) >= 0.25f && (mStatus.m0C & 4) != 4) {
-                                fn_8016D74C(fn_80219E6C(magic.m[0]), 0, 0);
+                                fn_8016D74C(fn_80219E6C(((CharaTask*)this)->mStatus.m2CC[m145C].m[0]), 0, 0);
                             }
                         } else {
                             fn_800E9110();
@@ -2166,48 +2201,6 @@ inline int WeaponSkill_unk(Arms* arms) {
     return id;
 }
 
-// inferred: controls (m560) that let the character move freely (name invented)
-inline bool IsFreeControl_unk(int id) {
-    switch (id) {
-    case 0x14:
-    case 0x42:
-        return false;
-    case 2:
-    case 3:
-    case 0x11:
-    case 0x12:
-    case 0x13:
-    case 0x15:
-    case 0x16:
-    case 0x17:
-    case 0x27:
-    case 0x34:
-    case 0x35:
-    case 0x41:
-    case 0x43:
-    case 0x47:
-    case 0x63:
-    case 0x6E:
-    case 0x6F:
-    case 0x70:
-    case 0x71:
-    case 0x72:
-    case 0x73:
-    case 0x74:
-    case 0x75:
-    case 0x76:
-    case 0x77:
-    case 0x7B:
-    case 0x7C:
-    case 0x7D:
-    case 0x7E:
-    case 0x7F:
-    case 0x8E:
-        return true;
-    }
-    return false;
-}
-
 // inferred: horizontal side direction of a rotation (name invented)
 static inline atn::Vector3 SideDir_unk(const atn::Vector3& rot) {
     atn::Vector3 up(0.0f, 1.0f, 0.0f);
@@ -2217,108 +2210,158 @@ static inline atn::Vector3 SideDir_unk(const atn::Vector3& rot) {
     return side;
 }
 
-// NONMATCHING: 98.5% - the result of IsFreeControl_unk is materialized (the original branches from its switch);
-// registers of the fn_800F8C6C arguments
+// inferred: the next hit of the attack control starts (name invented)
+static inline void NextHit_unk(BattleCharaTask* self) {
+    if (self->mControl && self->mControl->vf30() > self->m598) {
+        self->m598 = self->mControl->vf30();
+        self->m594 = 1;
+        self->m590 = lbl_8087F048->fn_800F8548();
+    }
+}
+
+// inferred: state 0 of fn_800E9ED8 (no attack): controls, walk to the goal and start of the attacks of the AI. The
+// controls in the switch leave the character free to move. Names invented
+inline void BattleCharaTask::UpdateFree_unk() {
+    if (m55C == 6) {
+        switch (m560) {
+        case 0x14:
+        case 0x42:
+            break;
+        case 2:
+        case 3:
+        case 0x11:
+        case 0x12:
+        case 0x13:
+        case 0x15:
+        case 0x16:
+        case 0x17:
+        case 0x27:
+        case 0x34:
+        case 0x35:
+        case 0x41:
+        case 0x43:
+        case 0x47:
+        case 0x63:
+        case 0x6E:
+        case 0x6F:
+        case 0x70:
+        case 0x71:
+        case 0x72:
+        case 0x73:
+        case 0x74:
+        case 0x75:
+        case 0x76:
+        case 0x77:
+        case 0x7B:
+        case 0x7C:
+        case 0x7D:
+        case 0x7E:
+        case 0x7F:
+        case 0x8E:
+            mC58.m2B0 = 0;
+            fn_80139560();
+            return;
+        }
+    }
+    if (m55C == 6 && m560 == 10) {
+        float frame = mMotion.mTracks[0].m08;
+        if (frame > 9.0f && frame < 12.0f && mControl) {
+            chr::ControlGuardCounter* control = static_cast<chr::ControlGuardCounter*>(mControl.get());
+            if (control != 0) {
+                control->mCounter = 1;
+                if (fn_8016E484()) {
+                    fn_800EB270(fn_8021AF98(2));
+                } else {
+                    fn_800EB270(mType == 2 ? 0xE5 : 0xD0);
+                }
+            }
+        }
+    } else if (m55C == 7) {
+        atn::Vector3 pos = mPos;
+        fn_80139560();
+        pos.x -= mPos.x;
+        pos.y -= mPos.y;
+        pos.z -= mPos.z;
+        if (m570 > 0.4f && atn::Abs_unk(pos.x) < 0.2f && atn::Abs_unk(pos.y) < 0.2f && atn::Abs_unk(pos.z) < 0.2f) {
+            if (++mC58.m2B0 > 1) {
+                if (fn_8016F67C()) {
+                    atn::Vector3 front = FrontDir_unk(mRot);
+                    vf74(front);
+                    mC58.m2B0 = 0;
+                } else if (fn_801725EC(&mPos, &m574, 0)) {
+                    mC58.m2B0 = 0;
+                }
+            }
+        } else {
+            mC58.m2B0 = 0;
+        }
+    } else if (mC58.mMode == 5 && mC58.mStep == 2) {
+        if (mType == 2 && mMotion.fn_80097D40(0x173) && lbl_8087F0A8->m080 > 0 &&
+            ((unsigned int)mStatus.mParamB.m9C & 0x1000) != 0x1000) {
+            m58C = 5;
+            fn_80158EF0(lbl_8087F0A8->m080);
+        } else {
+            fn_800EB270(WeaponSkill_unk((Arms*)m648));
+        }
+    } else if (mC58.mMode == 6 && mC58.mStep >= 1) {
+        fn_800EB4AC();
+    } else {
+        atn::Vector3 pos = mPos;
+        if (lbl_8087F610 == 0) {
+            fn_80139560();
+        } else if (mType == 3 && lbl_8087F8A0 != 0 && lbl_8087F8A0->mHead == this) {
+            int grappled = 0;
+            if (m55C == 6 && m560 == 28) {
+                grappled = 1;
+            }
+            fn_80139560();
+            if (grappled && (m55C != 6 || m560 != 28) && lbl_8087F430 != 0 && lbl_8087F430->mCamera.m7FC == 6) {
+                lbl_8087F430->fn_803748E0(1);
+                lbl_8087F430->mCamera.m8E0 = 1;
+            }
+        } else {
+            fn_80139560();
+        }
+        pos.x -= mPos.x;
+        pos.y -= mPos.y;
+        pos.z -= mPos.z;
+        if (m570 > 0.4f && atn::Abs_unk(pos.x) < 0.2f && atn::Abs_unk(pos.y) < 0.2f && atn::Abs_unk(pos.z) < 0.2f) {
+            if (++mC58.m2B0 > 1) {
+                CharaTask* other = 0;
+                if (fn_8016F67C()) {
+                    atn::Vector3 front = FrontDir_unk(mRot);
+                    vf74(front);
+                    mC58.m2B0 = 0;
+                } else if (!mFlagC25 && fn_801725EC(&mPos, &m574, &other)) {
+                    if (mC58.mMode == 5 && mC58.mStep == 1 && mC58.mD0 == 0 && mC58.mC4 != 0) {
+                        mC14 = SideDir_unk(mRot);
+                        m58C = 1;
+                        if (lbl_8087F048 != 0) {
+                            m590 = lbl_8087F048->fn_800F8548();
+                        }
+                        m594 = -1;
+                        CharaTask* target = mC58.mC4;
+                        float radius = target->m5B0;
+                        fn_801562A0(fn_80219E6C(200), target->mPos, 1, 1, 0, other, radius);
+                    }
+                    mC58.m2B0 = 0;
+                }
+            }
+        } else {
+            mC58.m2B0 = 0;
+        }
+    }
+}
+inline void BattleCharaTask::UpdateIdle_unk() {
+    UpdateFree_unk();
+}
+
 // inferred: update of the party members and enemies with a weapon (types 1-3; fn_800E589C for the player); the side
 // direction in SideDir_unk puts its vectors at the bottom of the stack, as in the original
 void BattleCharaTask::fn_800E9ED8() {
     switch (m58C) {
     case 0:
-        if (m55C == 6 && IsFreeControl_unk(m560)) {
-            mC58.m2B0 = 0;
-            fn_80139560();
-        } else if (m55C == 6 && m560 == 10) {
-            float frame = mMotion.mTracks[0].m08;
-            if (frame > 9.0f && frame < 12.0f && mControl) {
-                chr::ControlGuardCounter* control = static_cast<chr::ControlGuardCounter*>(mControl.get());
-                if (control != 0) {
-                    control->mCounter = 1;
-                    if (fn_8016E484()) {
-                        fn_800EB270(fn_8021AF98(2));
-                    } else {
-                        int id = 0xD0;
-                        if (mType == 2) {
-                            id = 0xE5;
-                        }
-                        fn_800EB270(id);
-                    }
-                }
-            }
-        } else if (m55C == 7) {
-            atn::Vector3 pos = mPos;
-            fn_80139560();
-            pos.x -= mPos.x;
-            pos.y -= mPos.y;
-            pos.z -= mPos.z;
-            if (m570 > 0.4f && atn::Abs_unk(pos.x) < 0.2f && atn::Abs_unk(pos.y) < 0.2f && atn::Abs_unk(pos.z) < 0.2f) {
-                if (++mC58.m2B0 > 1) {
-                    if (fn_8016F67C()) {
-                        atn::Vector3 front = FrontDir_unk(mRot);
-                        vf74(front);
-                        mC58.m2B0 = 0;
-                    } else if (fn_801725EC(&mPos, &m574, 0)) {
-                        mC58.m2B0 = 0;
-                    }
-                }
-            } else {
-                mC58.m2B0 = 0;
-            }
-        } else if (mC58.mMode == 5 && mC58.mStep == 2) {
-            if (mType == 2 && mMotion.fn_80097D40(0x173) && lbl_8087F0A8->m080 > 0 &&
-                ((unsigned int)mStatus.mParamB.m9C & 0x1000) != 0x1000) {
-                m58C = 5;
-                fn_80158EF0(lbl_8087F0A8->m080);
-            } else {
-                fn_800EB270(WeaponSkill_unk((Arms*)m648));
-            }
-        } else if (mC58.mMode == 6 && mC58.mStep >= 1) {
-            fn_800EB4AC();
-        } else {
-            atn::Vector3 pos = mPos;
-            if (lbl_8087F610 == 0) {
-                fn_80139560();
-            } else if (mType == 3 && lbl_8087F8A0 != 0 && lbl_8087F8A0->mHead == this) {
-                int grappled = 0;
-                if (m55C == 6 && m560 == 28) {
-                    grappled = 1;
-                }
-                fn_80139560();
-                if (grappled && (m55C != 6 || m560 != 28) && lbl_8087F430 != 0 && lbl_8087F430->mCamera.m7FC == 6) {
-                    lbl_8087F430->fn_803748E0(1);
-                    lbl_8087F430->mCamera.m8E0 = 1;
-                }
-            } else {
-                fn_80139560();
-            }
-            pos.x -= mPos.x;
-            pos.y -= mPos.y;
-            pos.z -= mPos.z;
-            if (m570 > 0.4f && atn::Abs_unk(pos.x) < 0.2f && atn::Abs_unk(pos.y) < 0.2f && atn::Abs_unk(pos.z) < 0.2f) {
-                if (++mC58.m2B0 > 1) {
-                    CharaTask* other = 0;
-                    if (fn_8016F67C()) {
-                        atn::Vector3 front = FrontDir_unk(mRot);
-                        vf74(front);
-                        mC58.m2B0 = 0;
-                    } else if (!mFlagC25 && fn_801725EC(&mPos, &m574, &other)) {
-                        if (mC58.mMode == 5 && mC58.mStep == 1 && mC58.mD0 == 0 && mC58.mC4 != 0) {
-                            mC14 = SideDir_unk(mRot);
-                            m58C = 1;
-                            if (lbl_8087F048 != 0) {
-                                m590 = lbl_8087F048->fn_800F8548();
-                            }
-                            m594 = -1;
-                            CharaTask* target = mC58.mC4;
-                            float radius = target->m5B0;
-                            fn_801562A0(fn_80219E6C(200), target->mPos, 1, 1, 0, other, radius);
-                        }
-                        mC58.m2B0 = 0;
-                    }
-                }
-            } else {
-                mC58.m2B0 = 0;
-            }
-        }
+        UpdateIdle_unk();
         break;
     case 1: {
         if (fn_80158BB4()) {
@@ -2339,11 +2382,7 @@ void BattleCharaTask::fn_800E9ED8() {
         }
         fn_80139560();
         if (lbl_8087F048 != 0 && fn_80158CA4()) {
-            if (mControl && mControl->vf30() > m598) {
-                m598 = mControl->vf30();
-                m594 = 1;
-                m590 = lbl_8087F048->fn_800F8548();
-            }
+            NextHit_unk(this);
             if (m594 != 0) {
                 fn_80144710();
                 HitResult_unk results[8];
@@ -2352,13 +2391,7 @@ void BattleCharaTask::fn_800E9ED8() {
                     if (m594 > 0) {
                         m594 -= n;
                     }
-                    int critical = 0;
-                    for (int i = 0; i < n; i++) {
-                        if ((results[i].mFlags & 8) == 8) {
-                            critical = 1;
-                        }
-                    }
-                    if (critical && (unsigned int)(m560 - 4) <= 1) {
+                    if (HasCritical_unk(results, n) && (unsigned int)(m560 - 4) <= 1) {
                         mFlagC29 = 1;
                     }
                 }
