@@ -349,21 +349,25 @@ ControlWallMountle::ControlWallMountle(Chara_unk* chara, const atn::Vector3& nor
     mChara->mRot = m08.ToRotation_unk();
 }
 
-// NONMATCHING: 98.5% - float registers: speed/time scale loaded in the other order and t in f6
-// instead of f8; ~10 forms tried (operand orders, MIN as a function, locals).
+// inferred: global frame speed and speed of the first track, both read through accessors (register order of
+// 0x801C1B74)
+static inline float FrameSpeed_unk() { return lbl_8087EFA8->m3A4; }
+static inline float MotionSpeed_unk(const Motion_unk* m) { return m->mTracks[0].m0C; }
 int ControlWallMountle::vf0C() {
     Motion_unk* m = &mChara->mMotion;
-    m38 += m->mTracks[0].m0C * lbl_8087EFA8->m3A4;
+    m38 += FrameSpeed_unk() * MotionSpeed_unk(m);
     float t = MIN(1.0f, m->mTracks[0].m08 / 40.0f);
     atn::Vector3 pos = mChara->mPos;
     if (m38 < 8.0f) {
-        float s = m38 / 8.0f;
-        pos = LerpMountle_unk(m14, m20, s);
-        pos.y = s * t * (m2C.y - pos.y) + pos.y;
+        float k = m38 / 8.0f * t;
+        pos = LerpMountle_unk(m14, m20, m38 / 8.0f);
+        pos.y = k * (m2C.y - pos.y) + pos.y;
     } else {
         pos.y = (m2C.y - m20.y) * t + m20.y;
-        pos.x = (m2C.x - m20.x) * MIN(1.0f, MAX(0.0f, (m->mTracks[0].m08 - 30.0f) / 10.0f)) + m20.x;
-        pos.z = (m2C.z - m20.z) * MIN(1.0f, MAX(0.0f, (m->mTracks[0].m08 - 30.0f) / 10.0f)) + m20.z;
+        float u = MIN(1.0f, MAX(0.0f, (m->mTracks[0].m08 - 30.0f) / 10.0f));
+        pos.x = u * (m2C.x - m20.x) + m20.x;
+        float v = MIN(1.0f, MAX(0.0f, (m->mTracks[0].m08 - 30.0f) / 10.0f));
+        pos.z = v * (m2C.z - m20.z) + m20.z;
     }
     mChara->mPos = pos;
     float frame = m->mTracks[0].m08;

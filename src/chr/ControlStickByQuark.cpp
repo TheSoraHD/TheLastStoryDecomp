@@ -106,9 +106,10 @@ struct Slow_unk {
 };
 struct GameState_unk {
     unsigned char m000[0x240];
-    // inferred: turns the slow motion on with the parameters of `s` (only the flag is stored; name
+    // inferred: turns the slow motion on: flag and first parameter of `s` (the only caller passes the current
+    // value back, so MWCC drops that store; 0x80193DB0; name
     // invented)
-    void Start_unk(const Slow_unk& s) { mSlow.mOn = s.mOn; }
+    void Start_unk(const Slow_unk& s) { mSlow.mOn = s.mOn; mSlow.mParam.m00 = s.mParam.m00; }
     void Set_unk(const Slow_unk& s) {
         mSlow.mOn = s.mOn;
         mSlow.mParam = s.mParam;
@@ -348,8 +349,6 @@ static inline void SaveEyeOffset_unk(GameTask* t) {
     t->mCamera.m960 = t->mCamera.mCamera.mPos - t->mCamera.mCamera.mTarget;
 }
 
-// NONMATCHING: 94.7% - float registers shifted by one and r3/r9 around the eye offset (SaveEyeOffset_unk
-// gives its stack slot)
 // inferred: thrust at `other` from the offset `offset` (turned by its yaw) in 24 frames
 ControlThrust::ControlThrust(Chara_unk* chara, Chara_unk* other, atn::Vector3 offset, int b)
     : ControlBase(chara), mOther(other), m1C(b), m20(0), m24(0) {
@@ -361,9 +360,11 @@ ControlThrust::ControlThrust(Chara_unk* chara, Chara_unk* other, atn::Vector3 of
     PSMTXRotRad(m.m, 'y', yaw);
     PSMTXMultVec(m.m, &pos, &pos);
     pos += other->mPos;
-    m14 = (3.1415927f + yaw - mChara->mRot.y) / 24.0f;
+    CharaTask* c = mChara;
+    m14 = (3.1415927f + yaw - c->mRot.y) / 24.0f;
     SaveEyeOffset_unk(lbl_8087F430);
-    mStep = atn::Vector3(pos - mChara->mPos) * (1.0f / 24.0f);
+    float k = 1.0f / 24.0f;
+    mStep = atn::Vector3(pos - mChara->mPos) * k;
     Motion_unk* mo = &mChara->mMotion;
     mo->m34C = 1;
     mo->mTracks[0].m20 = 1.0f;
@@ -374,15 +375,30 @@ ControlThrust::ControlThrust(Chara_unk* chara, Chara_unk* other, atn::Vector3 of
     }
 }
 
-// NONMATCHING: 98.2% - volatile registers of the slow motion block (cam/lbl_8087EFA8 in r7/r8 and the 1
-// in r0 in the original) and of the sound call
-// inferred: forward, hold and back phases of the thrust; the player can push again (button 4) for
-// a second thrust while the enemy is down
+// inferred: slow motion and camera while the second thrust is possible (frames 42-75); names invented
+static inline void StartSlow_unk(GameState_unk* gs, int on) { gs->Start_unk(Slow_unk(on, gs->mSlow.mParam)); }
+static inline void SetTimeScale_unk(GameState_unk* gs, float s) { gs->m3A4 = s; }
+static inline CharaTask* CharaOf_unk(const ControlBase* c) { return c->mChara; }
+static inline void ThrustSlow_unk(GameTask* cam, ControlBase* self, const Motion_unk* m) {
+    if (m->mTracks[0].m08 > 42.0f && m->mTracks[0].m08 <= 75.0f) {
+        StartSlow_unk(lbl_8087EFA8, 1);
+        SetTimeScale_unk(lbl_8087EFA8, 0.4f);
+        cam->mCamera.m834 = CharaOf_unk(self);
+        cam->mCamera.m95C = 0.3f * ((m->mTracks[0].m08 - 42.0f) / 35.0f) + 1.0f;
+    } else {
+        lbl_8087EFA8->Set_unk(Slow_unk(0, lbl_8087EFA8->mSlow.mParam));
+        SetTimeScale_unk(lbl_8087EFA8, 1.0f);
+        cam->mCamera.m834 = 0;
+        cam->mCamera.m95C = 1.0f;
+    }
+}
 static inline void ThrustShoot_unk(ControlBase* self, const atn::Vector3* pos, const atn::Vector3* rot) {
     BattleTask* mgr = lbl_8087F048;
     mgr->fn_800FAB80(self->mChara, fn_80219E6C(0xCC), mgr->fn_800F8548(), pos, rot, 0, 0x1E, -1, -1, 0.0f, 1.0f);
 }
 
+// inferred: forward, hold and back phases of the thrust; the player can push again (button 4) for
+// a second thrust while the enemy is down
 int ControlThrust::vf0C() {
     Motion_unk* m = &mChara->mMotion;
     atn::Vector3 pos = mChara->mPos;
@@ -411,8 +427,7 @@ int ControlThrust::vf0C() {
             ThrustShoot_unk(this, &mChara->mPos, &mChara->mRot);
             Shake_unk(lbl_8087F430, 10, 0.3f, 0.3f);
             if (m20 >= 1) {
-                CharaTask* c = mChara;
-                fn_800C344C("SE_SP009_002", &c->mPos, 0, -1, 1.5f);
+                fn_800C344C("SE_SP009_002", mChara->fn_8013C38C(), 0, -1, 1.5f);
             }
         }
         bool hint = CanRepeat_unk() && mOther->CanAct_unk();
@@ -432,18 +447,7 @@ int ControlThrust::vf0C() {
             }
         }
         if (mOther && (mOther->mStatus.m0C & 0x20) == 0x20) {
-            GameTask* cam = lbl_8087F430;
-            if (m->mTracks[0].m08 > 42.0f && m->mTracks[0].m08 <= 75.0f) {
-                lbl_8087EFA8->Start_unk(Slow_unk(1, lbl_8087EFA8->mSlow.mParam));
-                lbl_8087EFA8->m3A4 = 0.4f;
-                cam->mCamera.m834 = mChara;
-                cam->mCamera.m95C = 0.3f * ((m->mTracks[0].m08 - 42.0f) / 35.0f) + 1.0f;
-            } else {
-                lbl_8087EFA8->Set_unk(Slow_unk(0, lbl_8087EFA8->mSlow.mParam));
-                lbl_8087EFA8->m3A4 = 1.0f;
-                cam->mCamera.m834 = 0;
-                cam->mCamera.m95C = 1.0f;
-            }
+            ThrustSlow_unk(lbl_8087F430, this, m);
         }
     }
     CharaTask* c = mChara;
@@ -698,18 +702,21 @@ static inline void RotY_unk(atn::Vector3& v, float rad) {
     PSMTXMultVec(m.m, &v, &v);
 }
 
-// NONMATCHING: 99.5% - saved registers of the bullet call (hit r27, manager r29, rotation r28 in the
-// original), f4/f5 of m34 and stack slots of the third phase
+// inferred: global frame speed and speed of the first track, read through accessors
+static inline float FrameSpeed_unk() { return lbl_8087EFA8->m3A4; }
+static inline float MotionSpeed_unk(const Motion_unk* m) { return m->mTracks[0].m0C; }
+
 // inferred: the thrust (frames 0-15), the hit (15-65) and the step back (65-80); the back
 // point is moved aside when a wall is behind the character
 int ControlThrustForGhoul::vf0C() {
     Motion_unk* m = &mChara->mMotion;
-    m34 -= m->mTracks[0].m0C * lbl_8087EFA8->m3A4;
+    m34 -= FrameSpeed_unk() * MotionSpeed_unk(m);
     float frame = m->mTracks[0].m08;
     if (frame <= 15.0001f) {
         float scale = lbl_8087EFA8->m3A4 - 0.05f;
         lbl_8087EFA8->m3A4 = 0.5f > scale ? 0.5f : scale;
-        lbl_8087EFA8->mSlow.mOn = 1;
+        GameState_unk* cfg = lbl_8087EFA8;
+        cfg->mSlow.mOn = 1;
         float t = m->mTracks[0].m08 / 15.0f;
         atn::Vector3 target = mOther->mPos;
         atn::Vector3 pos = LerpTo_unk(mStart, target, t);
@@ -722,12 +729,9 @@ int ControlThrustForGhoul::vf0C() {
         if (!m38 && m->mTracks[0].m08 > 30.0f) {
             m38 = true;
             mChara->fn_8016DA4C();
-            HitInfo_unk* hit = mChara->m638;
-            atn::Matrix3x4* node = (atn::Matrix3x4*)m->GetNodeMtx_unk("rightwepoint");
-            atn::Vector3 pos = node->GetTrans_unk();
-            BattleTask* mgr = lbl_8087F048;
-            const atn::Vector3* r = &mChara->mRot;
-            mgr->fn_800FAB80(mChara, hit, mgr->fn_800F8548(), &pos, r, 0, 0x1E, -1, -1, 0.0f, 1.0f);
+            HitInfo_unk* hit = mChara->fn_80339F6C();
+            atn::Vector3 pos;
+            StandShoot_unk(this, pos, (atn::Matrix3x4*)m->GetNodeMtx_unk("rightwepoint"), hit);
             Shake_unk(lbl_8087F430, 6, 0.0f, 2.0f);
         }
         m10 = mChara->mPos;
@@ -1134,47 +1138,39 @@ ControlMatHoldDamage::ControlMatHoldDamage(Chara_unk* chara) : ControlBase(chara
     m->mTracks[0].m0C = 1.0f;
 }
 
-// NONMATCHING: 95.6% - the saved registers differ (the original keeps the motion in r31, this in r30, the
-// character in r28 and the matrix pointer in r29) and f8/f11 of the zero; the stack slots of the rotation
-// temporaries are right with the Mtx locals declared x, y, z (as in game/Em309Ghoul.cpp)
+// inferred: mtx = mtx * rotation z * y * x, the axes without angle skipped (as in atn/atn_colli; name invented)
+static inline atn::Matrix3x4& RotateAxes_unk(atn::Matrix3x4& mtx, const atn::Vector3& rot) {
+    if (0.0f != rot.z) {
+        atn::Matrix3x4::RotateAxis_unk(mtx, 'z', rot.z);
+    }
+    if (0.0f != rot.y) {
+        atn::Matrix3x4::RotateAxis_unk(mtx, 'y', rot.y);
+    }
+    if (0.0f != rot.x) {
+        atn::Matrix3x4::RotateAxis_unk(mtx, 'x', rot.x);
+    }
+    return mtx;
+}
+
+// inferred: hit point of a collision test and collision offset of a character (names invented)
+static inline atn::Vector3 HitPos_unk(const atn::ColliResult_unk& res) { return res.m10; }
+static inline const atn::Vector3& ColliOffset_unk(const CharaTask* chara) { return chara->m5A4; }
+
 // inferred: falls back for 64 frames, then takes a 10000 damage
 int ControlMatHoldDamage::vf0C() {
     CharaTask* c = mChara;
     Motion_unk* m = &c->mMotion;
     if (m->mTracks[0].m08 < 64.0f) {
-        int fps = lbl_8087F0A8->m030;
-        atn::Vector3 move(0.0f, -98.1f / (float)(fps * fps), -0.46875f);
+        atn::Vector3 move(0.0f, -98.1f / (float)(lbl_8087F0A8->m030 * lbl_8087F0A8->m030), -0.46875f);
         atn::Matrix3x4 rot;
-        Mtx rx;
-        Mtx tx;
-        Mtx ry;
-        Mtx ty;
-        Mtx rz;
-        Mtx tz;
-        atn::Matrix3x4* p = &rot;
-        p->SetIdentity();
-        if (0.0f != c->mRot.z) {
-            PSMTXRotRad(rz, 'z', c->mRot.z);
-            PSMTXConcat(p->m, rz, tz);
-            __MtxCopy(p->m, tz);
-        }
-        if (0.0f != c->mRot.y) {
-            PSMTXRotRad(ry, 'y', c->mRot.y);
-            PSMTXConcat(p->m, ry, ty);
-            __MtxCopy(p->m, ty);
-        }
-        if (0.0f != c->mRot.x) {
-            PSMTXRotRad(rx, 'x', c->mRot.x);
-            PSMTXConcat(p->m, rx, tx);
-            __MtxCopy(p->m, tx);
-        }
+        rot.SetIdentity();
+        RotateAxes_unk(rot, c->mRot);
         PSMTXMultVec(rot.m, &move, &move);
         atn::ColliResult_unk result;
         CharaTask::Sphere_unk sphere = mChara->fn_80176548(mChara->mPos);
         lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &move, 0x80000000, mChara->GetColli_unk(), 0, sphere.mRadius);
-        atn::Vector3 pos = result.m10;
-        CharaTask* o = mChara;
-        pos -= o->m5A4;
+        atn::Vector3 pos = HitPos_unk(result);
+        pos -= ColliOffset_unk(mChara);
         pos.y -= sphere.mRadius;
         mChara->mPos = pos;
     }
