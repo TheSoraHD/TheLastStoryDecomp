@@ -904,14 +904,8 @@ void Em203GreaterDaemonRed::fn_80296DB8() {
     }
 }
 
-// inferred: position of the target (name invented; read through an inline, found with the Val_unk probe)
-static inline atn::Vector3 TargetPosOf_unk(const Em203GreaterDaemonRed* self) {
-    return self->m14B0->mPos;
-}
-
 // inferred: state 8 (casts the flare)
-// NONMATCHING: 99.16% - flare message; target copy and dir swap stack slots (target position through
-// TargetPosOf_unk, Val_unk probe: 92.62 -> 96.31; dir declared, then assigned: 99.16)
+// inferred: the normalized direction is dropped, as in the original (the raw difference goes to the bullet)
 void Em203GreaterDaemonRed::fn_80297114() {
     if (m14B4 == 0) {
         if (Chant_unk() && mMotion.mTracks[0].m08 >= 28.0f) {
@@ -931,9 +925,9 @@ void Em203GreaterDaemonRed::fn_80297114() {
             fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0xD5), m60->mName);
             lbl_8087F048->fn_80109828(text);
             atn::Vector3 pos = GetNodePos_unk(mMotion.GetNodeMtx_unk("chin"));
-            atn::Vector3 dir;
-            dir = TargetPosOf_unk(this) - pos;
-            PSVECNormalize(&dir, &dir);
+            atn::Vector3 to = m14B0->mPos;
+            atn::Vector3 dir = to - pos;
+            dir.GetNormalize();
             mStatus.mParamB.m2C = 7.0f;
             m12CC = 0.0f;
             lbl_8087F048->fn_800F8574(this, m15B4, &pos, &dir, 0, 0x100, 0, 0.0f, 1.0f);
