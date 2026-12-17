@@ -360,8 +360,13 @@ int MapTask::vf0C() {
     return 0;
 }
 
-// NONMATCHING: 98.58% - register allocation: the string temporaries and the strlen results take other
-// saved registers (r16-r18 in the original); ~10 variants (locals, switch, loop forms)
+// inferred: file of the gimmicks of the map and area of a list (names invented)
+static inline const char* PathOf_unk(MapPartsGimmickLoc* part) {
+    return part->mFile.fn_80473F18();
+}
+static inline MapArea*& AreaAt_unk(MapArea** areas, unsigned int i) {
+    return areas[i];
+}
 // inferred: gives the scenes of the current area list to the parts: the locator sets and gimmicks pick
 // theirs by position, then the parts named by an area ("MODEL" names of MapArea::m40) get its scene
 void MapTask::fn_8049E480() {
@@ -379,7 +384,7 @@ void MapTask::fn_8049E480() {
     int count = list->mAreas.size();
     for (int i = 0; i < count; i++) {
         MapArea* area = list->mAreas[i];
-        for (unsigned int j = 0; j < list->mAreas[i]->mPaths.size(); j++) {
+        for (unsigned int j = 0; j < AreaAt_unk(list->mAreas.mData, i)->mPaths.size(); j++) {
             std::string& name = area->mPaths[j];
             for (MapPartsBase* part = mParts; part != 0; part = part->mNext) {
                 if (part->mType == 0) {
@@ -397,7 +402,7 @@ void MapTask::fn_8049E480() {
                     }
                 } else if (part->mType == 5) {
                     std::string file =
-                        fn_8006B2D8(fn_8006B174(std::string(((MapPartsGimmickLoc*)part)->mFile.fn_80473F18())));
+                        fn_8006B2D8(fn_8006B174(std::string(PathOf_unk((MapPartsGimmickLoc*)part))));
                     if (name == file) {
                         ((MapPartsGimmickLoc*)part)->fn_80499CCC(&area->mScene);
                     }

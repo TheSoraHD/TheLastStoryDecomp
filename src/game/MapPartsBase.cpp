@@ -422,8 +422,11 @@ inline void fn_804948F0(float* values, atn::CsvBase<char, 9, 13, 34>* csv) {
 // inferred: debug menu items (atn/MindowsCommon.h; folders are void* as in the other users)
 extern "C" int sprintf(char* buf, const char* format, ...);
 
+// inferred: element of the array of a vector (name invented)
+static inline MapArea*& AreaAt_unk(MapArea** areas, unsigned int i) {
+    return areas[i];
+}
 // inferred: debug menu of the areas: a folder per area with its scene settings, boxes and lights
-// NONMATCHING: 99.90% - mAreas[i] in the box/light loop conditions is added as offset+base (original base+offset).
 void MapPartsArea::vf1C(atn::MindowsFolder* menu) {
     for (int i = 0; i < mAreas.size(); i++) {
         atn::MindowsFolder* folder = menu->fn_8008937C(mAreas[i]->mName);
@@ -486,16 +489,16 @@ void MapPartsArea::vf1C(atn::MindowsFolder* menu) {
             clouds->fn_800874C8("BlendMode", &light->m00, 0, 6, 1, 0, 0);
             clouds->fn_800874C8("Frame Rate", &light->m48, 0, 1000, 1, 0, 0);
         }
-        for (unsigned int j = 0; j < mAreas[i]->mSegments.size(); j++) {
-            atn::AABB_unk& box = mAreas[i]->mSegments[j];
+        for (unsigned int j = 0; j < AreaAt_unk(mAreas.mData, i)->mSegments.size(); j++) {
+            atn::AABB_unk& box = AreaAt_unk(mAreas.mData, i)->mSegments[j];
             folder->fn_80087E9C("Box Min", &box.mMin.x, -1000000.0f, 1000000.0f, 1.0f, 0, 0);
             folder->fn_80087E9C("Box Max", &box.mMax.x, -1000000.0f, 1000000.0f, 1.0f, 0, 0);
         }
-        for (int j = 0; j < mAreas[i]->mScene.fn_800C23E8(); j++) {
+        for (int j = 0; j < AreaAt_unk(mAreas.mData, i)->mScene.fn_800C23E8(); j++) {
             char name[0x100];
             sprintf(name, "Light %d", j);
             atn::MindowsFolder* lightFolder = folder->fn_8008937C(name);
-            mAreas[i]->mScene.GetLight(j)->fn_80079BC8(lightFolder);
+            AreaAt_unk(mAreas.mData, i)->mScene.GetLight(j)->fn_80079BC8(lightFolder);
         }
         mAreas[i]->mScene.fn_800C2E30(folder);
     }
