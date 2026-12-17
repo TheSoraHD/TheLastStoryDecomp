@@ -206,7 +206,6 @@ void ReplayRecorder_unk::fn_8056B3D4() {
 }
 
 
-// NONMATCHING: 97.15% - stack frame 0x20 smaller (slots of the temporaries) and registers
 // inferred: float to half float of the replay data (names invented)
 static inline short ToHalf_unk(float f) {
     unsigned int bits = *(unsigned int*)&f;
@@ -578,8 +577,6 @@ extern "C" __declspec(noinline) void fn_8056D60C(ReplayModel_unk* dst, atn::Mode
     }
 }
 
-// NONMATCHING: 92.48% - copy order of the event (colour and vectors); offset of the message in the pool
-// ("reference" of fn_8056A9E4 missing)
 // inferred: replays the effects of the frame (name invented)
 static inline void PlayEffects_unk(ReplayBuffer* b, int frame) {
     int f = b->m5BDAC + frame;
@@ -867,8 +864,8 @@ static inline HomingBullet* HomingOf_unk(int i) {
     return &homings[i];
 }
 
-// NONMATCHING: 88.9% - stack slots of the matrices of __MtxRotate (the original puts them in the opposite order),
-// the addresses of the locals kept in registers, the address of mHomings[i] and the order of the products by 0.5
+// NONMATCHING: 90.1% - registers of the frame index, and the average: the original evaluates the twelve sums from
+// the last one (twelve arguments, see docs/causas2-20261217-parches)
 // inferred: puts the homing bullets of the frame `frame` / 2 frames back; an even frame is halfway to the next one
 // (the matrices are averaged)
 void ReplayBuffer::fn_8056E918(int frame) {
@@ -936,6 +933,8 @@ void ReplayBuffer::fn_8056F2F8(int frames) {
     }
 }
 
+// NONMATCHING: 92.48% - copy order of the event (colour and vectors); offset of the message in the pool
+// ("reference" of fn_8056A9E4 missing)
 void ReplayBuffer::vf08(EffectEvent_unk* event) {
     if (m5BDB0 != 0) {
         return;
