@@ -336,9 +336,6 @@ void MapPartsArea::ParseScene(atn::Scene* scene, atn::CsvTab& csv) {
 
 // inferred: reads the areas of the csv: the scene settings go to the current area (ParseScene), "AREA"
 // starts a new one with its first box and the fog, ambient color and key light of the current scene
-// NONMATCHING: 94.02% - the original keeps the current area in r28 (stored to the stack for push_back and
-// reloaded after it; here the new area is read back from the stack), other registers, and the offsets of
-// the keys in the string pool (ParseScene and vf1C, which come first and last in the pool, are not written)
 void MapPartsArea::fn_80494354() {
     atn::CsvTab csv(mFile.fn_80470580(), mFile.fn_8047059C());
     MapArea* area = 0;
@@ -351,9 +348,10 @@ void MapPartsArea::fn_80494354() {
             ParseScene(&area->mScene, csv);
         } else if (strcmp(key, "AREA") == 0) {
             MapArea* newArea = new ((MemoryTag)12, "", "", 0) MapArea;
-            strncpy(newArea->mName, csv.fn_8005B9CC(), 0x20);
-            newArea->mName[0x1F] = 0;
-            newArea->mHash = fn_800DC6B4(newArea->mName);
+            MapArea* added = newArea; // inferred: the original keeps the pointer in a register and in the stack
+            strncpy(added->mName, csv.fn_8005B9CC(), 0x20);
+            added->mName[0x1F] = 0;
+            added->mHash = fn_800DC6B4(added->mName);
             atn::AABB_unk box;
             box.mMin.x = fn_800DC288(csv.fn_8005B9CC());
             box.mMin.y = fn_800DC288(csv.fn_8005B9CC());
@@ -361,12 +359,12 @@ void MapPartsArea::fn_80494354() {
             box.mMax.x = fn_800DC288(csv.fn_8005B9CC());
             box.mMax.y = fn_800DC288(csv.fn_8005B9CC());
             box.mMax.z = fn_800DC288(csv.fn_8005B9CC());
-            newArea->mSegments.push_back(box);
-            *newArea->mScene.GetFog() = *fn_8008B964()->GetScene()->GetFog();
-            newArea->mScene.GetAmbientLight() = fn_8008B964()->GetScene()->GetAmbientLight();
-            newArea->mScene.AddLight_unk(*Event::GetViewLight_unk(fn_8008B964()));
-            newArea->mEffConfig = 0;
-            newArea->mRainPart = 0;
+            added->mSegments.push_back(box);
+            *added->mScene.GetFog() = *fn_8008B964()->GetScene()->GetFog();
+            added->mScene.GetAmbientLight() = fn_8008B964()->GetScene()->GetAmbientLight();
+            added->mScene.AddLight_unk(*Event::GetViewLight_unk(fn_8008B964()));
+            added->mEffConfig = 0;
+            added->mRainPart = 0;
             mAreas.push_back(newArea);
             area = newArea;
         } else if (strcmp(key, "AREA_BOX") == 0) {
