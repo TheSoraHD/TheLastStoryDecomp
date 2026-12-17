@@ -835,8 +835,15 @@ inline bool IsInfNan_unk(const Vector3& v) {
 
 // inferred: plane a*x + b*y + c*z + d = 0 (names invented)
 struct ColliPlane_unk {
-    ColliPlane_unk(const Vector3& n, const Vector3& p)
-        : mA(n.x), mB(n.y), mC(n.z), mD(-(p.x * n.x + p.y * n.y + p.z * n.z)) {}
+    ColliPlane_unk(const Vector3& n, const Vector3& p) {
+        Set_unk(n.x, n.y, n.z, -(p.x * n.x + p.y * n.y + p.z * n.z));
+    }
+    void Set_unk(float a, float b, float c, float d) {
+        mA = a;
+        mB = b;
+        mC = c;
+        mD = d;
+    }
     // inferred: point of the line through p0 and p1 on the plane (infinity when parallel)
     Vector3 Intersect_unk(const Vector3& p0, const Vector3& p1) const {
         Vector3 n(mA, mB, mC);
@@ -861,7 +868,6 @@ struct ColliPlane_unk {
 
 // inferred: segment (moving point) c against a triangle: m04/m10 the point of the plane crossed,
 // m1C/m28 the normal
-// NONMATCHING: 99.7% - FPR allocation of the plane members
 extern "C" int fn_80054038(ColliResult_unk* r, const ColliCapsuleShape_unk* c, ColliTriangle_unk* tri) {
     if (r) {
         r->m00 = 0;
@@ -1158,8 +1164,6 @@ extern "C" int fn_80055810(ColliResult_unk* r, const ColliCapsuleShape_unk* b, c
 // inferred: swept sphere b (from mStart to end along the unit dir, move = end - start) against the
 // triangle (v0, v1, v2) of normal n and center c: the face (m00 1), an edge (m00 2: m10 the center
 // of b, m04 the point of the edge) or a vertex (m00 3)
-// NONMATCHING: 99.8% - FPR allocation of the plane members (as in fn_80054038) and r14/r26 of
-// back and la.mDir
 extern "C" int fn_80055C40(ColliResult_unk* r, const ColliCapsuleShape_unk* b, const Vector3* end,
                            const Vector3* move, const Vector3* dir, const Vector3* v0, const Vector3* v1,
                            const Vector3* v2, const Vector3* n, const Vector3* c, float radius) {
@@ -1257,7 +1261,7 @@ extern "C" int fn_80055C40(ColliResult_unk* r, const ColliCapsuleShape_unk* b, c
             found = 1;
             la.mPos = linePts[0];
             lb.mPos = linePts[1];
-            la.mDir = back;
+            atn::VecAssign_unk(la.mDir, back);
             lb.mDir = ed.GetNormalize();
             hits[i] = fn_80051684(&pts[i].mStart, (const ColliCapsuleShape_unk*)&seg, &la,
                                   (const ColliCapsuleShape_unk*)&edges[i], &lb, radius);
