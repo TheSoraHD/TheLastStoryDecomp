@@ -5838,21 +5838,28 @@ void CharaTask::fn_8014C540() {
 extern "C" atn::Matrix3x4 lbl_807C7060; // inferred: identity matrix
 
 // inferred: *this = *this * trans(v) (name invented)
-static inline void Translate_unk(atn::Matrix3x4& mtx, const atn::Vector3& v) {
-    atn::Matrix3x4 t;
+static inline void MulBy_unk(atn::Matrix3x4& mtx, const atn::Matrix3x4& b) {
     atn::Matrix3x4 r;
-    PSMTXTrans(t.m, v.x, v.y, v.z);
-    PSMTXConcat(mtx.m, t.m, r.m);
+    PSMTXConcat(mtx.m, b.m, r.m);
     mtx = r;
 }
+static inline void Translate_unk(atn::Matrix3x4& mtx, const atn::Vector3& v) {
+    atn::Matrix3x4 t;
+    PSMTXTrans(t.m, v.x, v.y, v.z);
+    MulBy_unk(mtx, t);
+}
 
-// NONMATCHING: ~16% by line in fn_8014EF48 (219 vs 219 instructions, identical except registers;
-// the diff tool misaligns the psq lines) - in the three matrix
-// copies the original swaps r3/r4 between source and destination (identity copies: source r3,
-// destination r4; final copy: source r4, destination r3), plus @stringBase0 offsets until the
-// earlier strings exist; tried: operator=, __MtxCopy, named reference/pointer to the destination,
-// local CharaPart_unk*, accessor for the identity, inline member setter, copy helper with
-// (src, dst) order, Mtx/Matrix3x4 temporaries.
+// inferred: reference to a matrix passed by value (the original keeps the source address in r3 and the part in r4);
+// names invented
+struct MtxRef_unk {
+    const atn::Matrix3x4* mMtx;
+    MtxRef_unk(const atn::Matrix3x4& mtx) : mMtx(&mtx) {}
+};
+static inline void SetOffset_unk(chr::CharaPart_unk* part, MtxRef_unk ref) {
+    part->m228 = *ref.mMtx;
+}
+
+
 // inferred: attaches the weapons to the hand nodes (body of fn_8014EF48, inlined in fn_8014DEE4;
 // static so that its literals stay in the file pool); name invented
 static inline void AttachWeapons_unk(CharaTask* chara) {
@@ -5860,13 +5867,13 @@ static inline void AttachWeapons_unk(CharaTask* chara) {
         return;
     }
     chara->m648->m224 = chara->mMotion.GetNodeMtx_unk("rightwepoint");
-    chara->m648->m228 = lbl_807C7060;
+    SetOffset_unk(chara->m648, lbl_807C7060);
     if (chara->m64C == 0) {
         return;
     }
     if (chara->mFlagB5) {
         chara->m64C->m224 = chara->mMotion.GetNodeMtx_unk("leftwepoint");
-        chara->m64C->m228 = lbl_807C7060;
+        SetOffset_unk(chara->m64C, lbl_807C7060);
     } else {
         chara->m64C->m224 = chara->mMotion.GetNodeMtx_unk("leftwepoint");
         atn::Matrix3x4 mtx;
@@ -5886,10 +5893,6 @@ static inline void AttachWeapons_unk(CharaTask* chara) {
         chara->m64C->m228 = mtx;
     }
 }
-
-
-// NONMATCHING: ~90% (102/985 lines) - everything matches except the r3/r4 swap in the matrix copies
-// of the inlined AttachWeapons_unk (see there) and the @stringBase0 offsets.
 // inferred: selects the weapon part `index` and its motion set (keep: only the part; noMotion:
 // keep the motion ids)
 void CharaTask::fn_8014DEE4(int index, int keep, int noMotion) {
@@ -6132,9 +6135,12 @@ void CharaTask::fn_8014EEC4(int keep) {
     }
 }
 
-// NONMATCHING: see AttachWeapons_unk (its body is also inlined in fn_8014DEE4)
+// inferred: one level more than fn_8014DEE4 (order of the matrices on the stack); name invented
+static inline void AttachToHands_unk(CharaTask* chara) {
+    AttachWeapons_unk(chara);
+}
 void CharaTask::fn_8014EF48() {
-    AttachWeapons_unk(this);
+    AttachToHands_unk(this);
 }
 
 struct ItemParamEntry_unk;
