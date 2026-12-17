@@ -342,13 +342,33 @@ void LayerShadow::vf1C() {
     GXSetCopyClear(clear8, 0xFFFFFF);
 }
 
-// NONMATCHING: 97.93% - w/h registers swapped (r29/r30), operand order of the
-// debug sizes and load order of the arguments of fn_800D5E18
+// NONMATCHING: 99.62% - registers (r27-r29 of depth, width and height; f29-f31 of the light depth matrix)
+static inline int ConfigW_unk() {
+    return lbl_8087EFA8->m158;
+}
+
+static inline int ConfigH_unk() {
+    return lbl_8087EFA8->m15C;
+}
+
+static inline float GetTop_unk(const Camera_unk* c) { return c->mTop; }
+static inline float GetBottom_unk(const Camera_unk* c) { return c->mBottom; }
+static inline float GetLeft_unk(const Camera_unk* c) { return c->mLeft; }
+static inline float GetRight_unk(const Camera_unk* c) { return c->mRight; }
+
+// inferred: accessors (names invented)
+static inline void SetCamera_unk(atn::RenderManager* view, const Camera_unk& c) {
+    CameraRef_unk(view) = c;
+}
+
+static inline int ConfigDepth_unk() {
+    return lbl_8087EFA8->m134;
+}
+
 void LayerShadow::vf20() {
-    atn::RenderConfig* s = lbl_8087EFA8;
-    int w = s->m158;
-    int h = s->m15C;
-    if (s->m134 == 0) {
+    int w = ConfigW_unk();
+    int h = ConfigH_unk();
+    if (ConfigDepth_unk() == 0) {
         void* depth = atn::RenderManager::instance_->m79C;
         GXSetTexCopySrc(0, 0, w, h);
         GXSetTexCopyDst(w, h, 0x13, 0);
@@ -361,17 +381,17 @@ void LayerShadow::vf20() {
     lbl_8087EFB0 = 0;
     lbl_8087EEE0->fn_80075DEC();
     GXSetColorUpdate(1);
-    CameraRef_unk(atn::RenderManager::instance_) = mCamera;
+    SetCamera_unk(atn::RenderManager::instance_, mCamera);
     if (lbl_8087EFA8->m12C != 0) {
         atn::GraphicsDevice_unk* rs = lbl_8087EEE0;
         int height = rs->mHeight;
         int width = rs->mWidth;
-        lbl_8087EEB0->fn_8005DF90(-1, &mDepthTex, 0, (float)(width - width / 4) - 16.0f, (float)(height - height / 4) - 32.0f, 0.0f, (float)width * 0.25f, (float)height * 0.25f);
-        lbl_8087EEB0->fn_8005DF90(-1, &mTex, 0, 16.0f, (float)(height - height / 4) - 32.0f, 0.0f, (float)width * 0.25f, (float)height * 0.25f);
+        lbl_8087EEB0->fn_8005DF90(-1, &mDepthTex, 0, (float)(width - width / 4) - 16.0f, (float)(height - height / 4) - 32.0f, 0.0f, (float)width / 4.0f, (float)height / 4.0f);
+        lbl_8087EEB0->fn_8005DF90(-1, &mTex, 0, 16.0f, (float)(height - height / 4) - 32.0f, 0.0f, (float)width / 4.0f, (float)height / 4.0f);
     }
     Matrix3x4 tex;
     tex.SetIdentity();
-    fn_800D5E18(tex.m, mLightCamera.mTop, mLightCamera.mBottom, mLightCamera.mLeft, mLightCamera.mRight, 0.5f,
+    fn_800D5E18(tex.m, GetTop_unk(&mLightCamera), GetBottom_unk(&mLightCamera), GetLeft_unk(&mLightCamera), GetRight_unk(&mLightCamera), 0.5f,
                 -0.5f, 0.5f, 0.5f);
     Matrix3x4 depth;
     LightDepthMtx_unk(&depth, mLightCamera.mNear, mLightCamera.mFar, 256.0f);

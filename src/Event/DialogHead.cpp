@@ -332,12 +332,16 @@ static inline int FaceMotion_unk(int kind, int arg) {
     return fn_802180A8(name.c_str());
 }
 
+// inferred: node edits of the current face of the control (name invented)
+static inline void SetFaceEdits_unk(CharaFaceControl* face, const atn::SimpleVector<PoseKey_unk>& edits) {
+    face->m44[face->m5C] = edits;
+}
+
 void DialogHead::fn_80227434(int kind, int arg, int right) {
     float weight = lbl_8087F0A8->mDialog.mUseWaitMotion ? 0.0f : 1.0f;
     if (m1840[kind][arg][right]) {
         m1188.SetMotionParts(m1840[kind][arg][right]->mKeys, true, true, 1.0f, weight);
-        CharaFaceControl* face = &m1188;
-        face->m44[face->m5C] = m1840[kind][arg][right]->mEdits;
+        SetFaceEdits_unk(&m1188, m1840[kind][arg][right]->mEdits);
     } else {
         int motion = FaceMotion_unk(kind, arg);
         if (motion < 0 || mMotion.fn_80097D40(motion) == 0) {
