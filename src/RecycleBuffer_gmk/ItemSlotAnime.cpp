@@ -48,6 +48,8 @@ struct RecycleBufferEntry_unk {
         }
         return true;
     }
+    // inferred: the tasks of "ui_item_pop" (name invented)
+    atn::FixedArray_unk<D2A_TaskInstance32_unk*, 2>& GetPops_unk() { return m30; }
     D2A_TaskInstance32_unk* m00;
     atn::FixedArray_unk<D2A_TaskInstance32_unk*, 3> m04;
     atn::FixedArray_unk<D2A_TaskInstance32_unk*, 3> m14;
@@ -105,15 +107,19 @@ public:
 
     inline void Free_unk(RecycleBufferEntry_unk* entry);
 
+    // inferred: one bit of m4C per entry in use; names invented
+    unsigned char* const& GetBits_unk() const { return m4C; }
+    static int Bit_unk(unsigned int i) { return 1 << (i & 7); }
+    static bool IsSet_unk(unsigned char* const& bits, unsigned int i) { return (bits[i >> 3] & Bit_unk(i)) == Bit_unk(i); }
+
     // inferred: takes the first free entry (the last one when all are in use); name invented
     RecycleBufferEntry_unk* Alloc_unk() {
         if (mNum == 0) {
             return 0;
         }
         for (unsigned int i = 0; i < mNum; i++) {
-            int bit = 1 << (i & 7);
-            if ((m4C[i >> 3] & bit) != bit) {
-                m4C[i >> 3] |= bit;
+            if (!IsSet_unk(GetBits_unk(), i)) {
+                GetBits_unk()[i >> 3] |= Bit_unk(i);
                 return &mEntries[i];
             }
         }
@@ -226,6 +232,27 @@ static inline void SetTaskSpeed_unk(atn::FixedArray_unk<D2A_TaskInstance32_unk*,
     }
 }
 
+// inferred: freezes every task of `tasks`
+template <int N>
+static inline void FreezeTasks_unk(atn::FixedArray_unk<D2A_TaskInstance32_unk*, N>& tasks) {
+    for (D2A_TaskInstance32_unk** it = tasks.begin(); it != tasks.end(); it++) {
+        if (*it != 0) {
+            (*it)->FreezeTask();
+        }
+    }
+}
+
+// inferred: value `kind` of the pane `name` in every task of `tasks`
+template <int N>
+static inline void SetTaskValue1_unk(atn::FixedArray_unk<D2A_TaskInstance32_unk*, N>& tasks, const char* name, int kind,
+                                     float value) {
+    for (D2A_TaskInstance32_unk** it = tasks.begin(); it != tasks.end(); it++) {
+        if (*it != 0) {
+            (*it)->SetValue1_unk(name, kind, value);
+        }
+    }
+}
+
 // inferred: creates the D2A tasks of every entry (inline: its paths are @STRING@ of .data); name invented
 inline void gmk::ItemSlotAnimeBuffer::Setup_unk() {
     for (unsigned int i = 0; i < mNum; i++) {
@@ -333,7 +360,6 @@ int ItemSlotAnime::fn_8044E1BC() {
     return 0;
 }
 
-// NONMATCHING: 99.17% - registers of the inlined Alloc_unk loop (r5/r7 vs r6/r9)
 void ItemSlotAnime::fn_8044E418(const atn::Vector3* pos, int arg2, int arg3, void* item, int count, int arg6,
                                 int arg7) {
     mPos = *pos;
@@ -379,7 +405,6 @@ static const char* const sPosPane = "pos0001(1)";
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 
 // inferred: shows the rare item at once
-// NONMATCHING: 97.57% - registers of the inlined Alloc_unk loop, this in r30, string pool offset
 void ItemSlotAnime::fn_8044E644() {
     if (mFlag31) {
         mState = 3;
@@ -390,7 +415,7 @@ void ItemSlotAnime::fn_8044E644() {
         m00->m00->mFrame = 0.0f;
         m00->m00->mSpeed = 1.0f;
         for (int i = 0; i < 3; i++) {
-            D2A_TaskInstance32_unk* t = m00->m04[i];
+            D2A_TaskInstance32_unk* t = m00->m04[(unsigned int)i];
             t->mFrame = i * 3.0f + 2.0f;
             t->mSpeed = 1.0f;
         }
@@ -411,7 +436,11 @@ void ItemSlotAnime::fn_8044E644() {
 }
 
 // inferred: shows the item at once (the slots stopped)
-// NONMATCHING: 98.35% - registers of the inlined Alloc_unk loop
+// inferred: shows the last frame of the layout animation (name invented)
+static inline void SetEndFrame_unk(D2A_TaskInstance32_unk* base) {
+    base->mFrame = base->GetEndFrame();
+}
+
 void ItemSlotAnime::fn_8044E88C() {
     if (mFlag31) {
         mState = 4;
@@ -419,20 +448,17 @@ void ItemSlotAnime::fn_8044E88C() {
         if (m00 == 0) {
             m00 = lbl_8087F4F8->Alloc_unk();
         }
-        D2A_TaskInstance32_unk* base = m00->m00;
-        base->mFrame = base->GetEndFrame();
+        SetEndFrame_unk(m00->m00);
         for (int i = 0; i < 3; i++) {
-            D2A_TaskInstance32_unk* t = m00->m14[i];
+            D2A_TaskInstance32_unk* t = m00->m14[(unsigned int)i];
             t->mFrame = i * 3.0f + 2.0f;
             t->mSpeed = 1.0f;
-            ((D2A_TaskInstance32_unk*)t)->SetValue3_unk(sColorPane, 200.0f, 0);
+            t->SetValue3_unk(sColorPane, 200.0f, 0);
         }
         fn_8044F96C();
     }
 }
 
-// NONMATCHING: 99.0% - registers of the inlined Alloc_unk loop (fn_8044F14C is inlined at the end since
-// its task loops are SetTaskFrame_unk/SetTaskSpeed_unk: written out it was too large to auto-inline)
 // inferred: stops the slots on the item (`shown`: the item is already shown); with mFlag27 the item is taken
 // at once (fn_8044F14C)
 void ItemSlotAnime::fn_8044EA34(int shown) {
@@ -524,7 +550,6 @@ int ItemSlotAnime::fn_8044EEC0() const {
 }
 
 // inferred: the item was taken
-// NONMATCHING: 98.83% - registers of the inlined Alloc_unk loop
 void ItemSlotAnime::fn_8044F14C() {
     mState = 6;
     if (m00 == 0) {
@@ -543,7 +568,6 @@ void ItemSlotAnime::fn_8044F14C() {
 }
 
 // inferred: the item could not be taken
-// NONMATCHING: 98.75% - registers of the inlined Alloc_unk loop
 void ItemSlotAnime::fn_8044F2D4() {
     if (mFlag31) {
         mState = 7;
@@ -568,7 +592,6 @@ void ItemSlotAnime::fn_8044F2D4() {
     }
 }
 
-// NONMATCHING: 98% - registers of the inlined loops
 // inferred: per-frame update: steps of the slot animation (3: spin, 4: stop, 5-6: shown, 7: not taken)
 void ItemSlotAnime::fn_8044F434() {
     if (lbl_8087F430 != 0 && lbl_8087F430->m54E4 == 8 &&
@@ -623,18 +646,8 @@ void ItemSlotAnime::fn_8044F434() {
             if (m00 == 0) {
                 m00 = lbl_8087F4F8->Alloc_unk();
             }
-            atn::FixedArray_unk<D2A_TaskInstance32_unk*, 2>& pops = m00->m30;
-            for (D2A_TaskInstance32_unk** it = pops.begin(); it != pops.end(); it++) {
-                if (*it != 0) {
-                    (*it)->mFrame = 10.0f;
-                }
-            }
-            atn::FixedArray_unk<D2A_TaskInstance32_unk*, 2>& pops2 = m00->m30;
-            for (D2A_TaskInstance32_unk** it = pops2.begin(); it != pops2.end(); it++) {
-                if (*it != 0) {
-                    (*it)->mSpeed = 1.0f;
-                }
-            }
+            SetTaskFrame_unk(m00->GetPops_unk(), 10.0f);
+            SetTaskSpeed_unk(m00->GetPops_unk(), 1.0f);
             fn_8044F96C();
         }
     }
@@ -666,8 +679,6 @@ inline void ItemSlotAnime::ClearText_unk(D2A_TaskInstance32_unk* task, const cha
     ((D2A_TaskInstance32_unk*)task)->SetText_unk(pane, L"");
 }
 
-// NONMATCHING: 99.27% - registers of the iterator loops (iterator and end base swapped) and of the selected
-// layouts (r27 vs r30)
 // inferred: shows the layouts of the current step and writes their panes (position, texts, alpha)
 void ItemSlotAnime::fn_8044F96C() {
     bool loading = mState == 1 || mState == 2;
@@ -688,21 +699,11 @@ void ItemSlotAnime::fn_8044F96C() {
         }
         return;
     }
-    atn::FixedArray_unk<D2A_TaskInstance32_unk*, 16>& tasks = m00->mTasks;
-    for (D2A_TaskInstance32_unk** it = tasks.begin(); it != tasks.end(); it++) {
-        if (*it != 0) {
-            (*it)->FreezeTask();
-        }
-    }
+    FreezeTasks_unk(m00->mTasks);
     atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(mPos);
     if (0.0f <= screen.z && screen.z <= 1.0f) {
         float x = screen.x;
-        atn::FixedArray_unk<D2A_TaskInstance32_unk*, 16>& t0 = m00->mTasks;
-        for (D2A_TaskInstance32_unk** it = t0.begin(); it != t0.end(); it++) {
-            if (*it != 0) {
-                ((D2A_TaskInstance32_unk*)*it)->SetValue1_unk(sPosPane, 0, x);
-            }
-        }
+        SetTaskValue1_unk(m00->mTasks, sPosPane, 0, x);
         float y = screen.y;
         atn::FixedArray_unk<D2A_TaskInstance32_unk*, 16>& t1 = m00->mTasks;
         for (D2A_TaskInstance32_unk** it = t1.begin(); it != t1.end(); it++) {
@@ -743,7 +744,7 @@ void ItemSlotAnime::fn_8044F96C() {
             m00->m00->mFrame = 10.0f;
         }
         for (int i = 0; i < 3; i++) {
-            D2A_TaskInstance32_unk* slot = m00->m04[i];
+            D2A_TaskInstance32_unk* slot = m00->m04[(unsigned int)i];
             if (m00->m00->mFrame >= 10.0f) {
                 slot->MeltTask();
                 for (int j = 0; j < 7; j++) {
@@ -758,7 +759,7 @@ void ItemSlotAnime::fn_8044F96C() {
                 m00->m00->mFrame = 10.0f;
             }
             for (int i = 0; i < 3; i++) {
-                D2A_TaskInstance32_unk* arrow = m00->m14[i];
+                D2A_TaskInstance32_unk* arrow = m00->m14[(unsigned int)i];
                 arrow->MeltTask();
                 if (mState == 4 || i != 1) {
                     ((D2A_TaskInstance32_unk*)arrow)->SetText_unk(sArrowPane, mTexts[i].mStr);
@@ -775,7 +776,7 @@ void ItemSlotAnime::fn_8044F96C() {
                 float rate = FadeIn_unk(ok->mFrame) < 1.0f ? FadeIn_unk(ok->mFrame) : 1.0f;
                 float alpha = 200.0f * rate;
                 for (int i = 0; i < 3; i++) {
-                    ((D2A_TaskInstance32_unk*)m00->m14[i])->SetValue3_unk(sColorPane, alpha, 0);
+                    m00->m14[(unsigned int)i]->SetValue3_unk(sColorPane, alpha, 0);
                 }
                 for (int i = 0; i < 3; i++) {
                     ((D2A_TaskInstance32_unk*)ok)->SetValue3_unk(sOkColorPanes[i], alpha, 0);
@@ -798,7 +799,7 @@ void ItemSlotAnime::fn_8044F96C() {
         float rate = FadeOut_unk(ok->mFrame) < 1.0f ? FadeOut_unk(ok->mFrame) : 1.0f;
         float alpha = 200.0f * rate;
         for (int i = 0; i < 3; i++) {
-            ((D2A_TaskInstance32_unk*)m00->m14[i])->SetValue3_unk(sColorPane, alpha, 0);
+            m00->m14[(unsigned int)i]->SetValue3_unk(sColorPane, alpha, 0);
         }
         for (int i = 0; i < 3; i++) {
             ((D2A_TaskInstance32_unk*)ok)->SetValue3_unk(sOkColorPanes[i], 200.0f, 0);
