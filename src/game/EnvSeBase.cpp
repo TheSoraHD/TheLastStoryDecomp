@@ -124,18 +124,16 @@ void EnvSeBase::fn_8036102C(int value) {
     mTimer = 30;
 }
 
-// NONMATCHING: 97.4% - the original reloads lbl_8087EFE8 for the distance (we keep it from the first test);
-// 86 -> 97.4 reading mData through DataOf_unk in the mute test and the distance in SqDist_unk. Tried early
-// returns, inlines for the mute and range tests and for the listener position.
-static inline EnvSeData_unk* DataOf_unk(const EnvSeBase* se) { return se->mData; } // inferred: name invented
 // inferred: squared distance of two points (name invented; its d is a local of the inline)
 static inline float SqDist_unk(const atn::Vector3& a, const atn::Vector3& b) {
     atn::Vector3 d = a - b;
     return PSVECSquareMag(&d);
 }
+// inferred: the sound manager by reference: the distance reads the global again (name invented)
+static inline atn::SoundManager* const& Sm_unk() { return lbl_8087EFE8; }
 int EnvSeBase::vf20() {
-    if (lbl_8087EFE8 != 0) {
-        if (DataOf_unk(this)->m40 == 1 && lbl_8087F540 != 0 && lbl_8087F540->m70 != 0) {
+    if (Sm_unk() != 0) {
+        if (mData->m40 == 1 && lbl_8087F540 != 0 && lbl_8087F540->m70 != 0) {
             return 0;
         }
         if (SqDist_unk(lbl_8087EFE8->mListener.mPos, mData->mPos) <= mData->mDistance * mData->mDistance) {
@@ -196,13 +194,14 @@ EnvSeLine* EnvSeLine::fn_80361414(atn::Task* parent, int id) {
     return new ((MemoryTag)12, "", "", 0) EnvSeLine(parent, id);
 }
 
-// NONMATCHING: 98.77% - registers of the strlen of the std::string constructor and one null check
-// less in the inlined ~vector<int> (the original tests three times, std/vector.h gives two). The loop
-// uses the postfix it++ (the original calls boost's free operator++(iterator_facade&, int)); with ++it
-// the function goes over the inline budget and calls everything out of line (14.7%).
+// inferred: vector of the ids (derived: its destructor tests `this` three times, as in db/ArrowSet_unk.cpp)
+struct EnvSeIntList_unk : public std::vector<int> {};
+// NONMATCHING: 98.97% - register of the second std::string constructor (char_separator): the original keeps its
+// `this` in a saved register, we compute it again. The loop uses the postfix it++ (the original calls boost's free
+// operator++(iterator_facade&, int)); with ++it the function goes over the inline budget (14.7%).
 void EnvSeLine::vf1C(atn::Csv* csv) {
     std::string str(csv->fn_8005B9CC());
-    std::vector<int> ids;
+    EnvSeIntList_unk ids;
     typedef boost::tokenizer<boost::char_separator<char> > Tokenizer;
     Tokenizer tok(str, boost::char_separator<char>(":"));
     for (Tokenizer::iterator it = tok.begin(); it != tok.end(); it++) {
@@ -225,8 +224,6 @@ static inline float Clamp01_unk(float t) {
     return (t > 0.0f ? t : 0.0f) < 1.0f ? (t > 0.0f ? t : 0.0f) : 1.0f;
 }
 
-// NONMATCHING: 99.38% - stack slots: the original keeps the listener and the best position below the segment
-// ends
 // inferred: nearest point of the segment pa-pb to pt (name invented)
 static inline atn::Vector3 SegNearest_unk(const atn::Vector3& pa, const atn::Vector3& pb, const atn::Vector3& pt) {
     atn::Vector3 d = pb - pa;
@@ -246,15 +243,14 @@ void EnvSeLine::vf10() {
     atn::Vector3 listener = lbl_8087EFE8->mListener.mPos;
     float best = 1e16f;
     atn::Vector3 bestPos(0.0f, 0.0f, 0.0f);
-    EnvSeManager* mgr = lbl_8087F418;
+    atn::SimpleArray<EnvSeLink_unk>& links = lbl_8087F418->mLinks;
     for (unsigned int i = 0; i < m64.mSize; i++) {
-        EnvSeLink_unk* pair = &mgr->mLinks.mData[m64.mData[i]];
+        EnvSeLink_unk* pair = &links[m64[i]];
         EnvSeBase* a = lbl_8087F418->fn_8035FF44(pair->mA);
         EnvSeBase* b = lbl_8087F418->fn_8035FF44(pair->mB);
         if (a != 0 && b != 0) {
-            atn::Vector3 pa = a->mData->mPos;
-            atn::Vector3 pb = b->mData->mPos;
-            atn::Vector3 p = SegNearest_unk(pa, pb, listener);
+            atn::Vector3 l[2] = {a->mData->mPos, b->mData->mPos};
+            atn::Vector3 p = SegNearest_unk(l[0], l[1], listener);
             atn::Vector3 q = p - listener;
             float dist = PSVECSquareMag(&q);
             if (best > dist) {
@@ -270,7 +266,6 @@ void EnvSeLine::vf10() {
     fn_80360EA4();
 }
 
-// NONMATCHING: 99.93% - the segment ends are 4 bytes lower on the stack than in the original.
 void EnvSeLine::vf14() {
     EnvSeManager* mgr = lbl_8087F418;
     if (mgr->m1A4 < 1) {
@@ -281,12 +276,9 @@ void EnvSeLine::vf14() {
         EnvSeBase* a = lbl_8087F418->fn_8035FF44(pair->mA);
         EnvSeBase* b = lbl_8087F418->fn_8035FF44(pair->mB);
         if (a != 0 && b != 0) {
-            atn::Vector3 pb;
-            atn::Vector3 pa;
-            pa = a->mData->mPos;
-            pb = b->mData->mPos;
-            lbl_8087EEB0->fn_80063764(pa, pb, 0.0f, m58 != 0 ? 0xFFFFFF80 : 0xFF7F7F40);
-            DrawName_unk((pa + pb) * 0.5f);
+            atn::Vector3 p[2] = {a->mData->mPos, b->mData->mPos};
+            lbl_8087EEB0->fn_80063764(p[0], p[1], 0.0f, m58 != 0 ? 0xFFFFFF80 : 0xFF7F7F40);
+            DrawName_unk((p[0] + p[1]) * 0.5f);
         }
     }
 }
