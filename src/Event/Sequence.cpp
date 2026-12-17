@@ -1,4 +1,44 @@
 #include "Event/EventSpVector_unk.h"
+#include "Event/PathCubic.h"
+
+namespace std {
+// inferred: copy of the vectors of Event::PathSpline_unk (0x805437E4): the count goes through an inline function,
+// as distance() of MSL (it gets its register after the new storage). Declared before Event/PathSpline.h, whose
+// implicit copy constructor uses them. Names invented.
+template <class T>
+unsigned int __copy_count_unk(const T* first, const T* last) { return last - first; }
+template <class T>
+const T* __copy_begin_unk(const vector<T>& v) { return v.mData; }
+template <class T>
+const T* __copy_end_unk(const vector<T>& v) { return v.mData + v.mSize; }
+template <>
+inline vector<Event::PathCubic_unk>::vector(const vector<Event::PathCubic_unk>& x) {
+    MSL_VEC_ASSERT10_UNK;
+    MSL_VEC_ASSERT10_UNK;
+    __init_unk(__copy_begin_unk(x), __copy_end_unk(x));
+}
+template <>
+inline void vector<Event::PathCubic_unk>::__init_unk(const Event::PathCubic_unk* first, const Event::PathCubic_unk* last) {
+    size_type n = __copy_count_unk(first, last);
+    if (n != 0) {
+        __check_length_unk(n);
+        this->mData = __vec_alloc_sel_unk<Event::PathCubic_unk>::alloc(n);
+        this->mCap = n;
+        __construct_at_end_unk(first, last);
+    }
+}
+template <>
+inline void vector<float>::__init_unk(const float* first, const float* last) {
+    size_type n = __copy_count_unk(first, last);
+    if (n != 0) {
+        __check_length_unk(n);
+        this->mData = __vec_alloc_sel_unk<float>::alloc(n);
+        this->mCap = n;
+        __construct_at_end_unk(first, last);
+    }
+}
+} // namespace std
+
 #include "atn/D2A_Data.h"
 // Event/Sequence.cpp (0x8053D0F4-0x80546000): Event::Sequence, the task that owns the cuts and the data
 // of an event. One TU with the inline virtuals of Event::StringData/DummyData (0x805430E8) and the
