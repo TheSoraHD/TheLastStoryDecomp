@@ -204,9 +204,9 @@ static int ParseCAT_unk(unsigned int tag, int size, const char* data, ParserStat
 // inferred: flags of the sequence as stored in the file (copied to Sequence::m58)
 struct SequenceStateRec_unk {
     SequenceStateRec_unk() {}
-    // inferred: memberwise copy (the original loads the three fields, stores them to the sequence and only
-    // then to the dead temporary)
-    SequenceStateRec_unk(const SequenceStateRec_unk& o) : m00(o.m00), m02(o.m02), m03(o.m03) {}
+    // inferred: built from the three values (the original loads the fields, stores them to the sequence and only
+    // then to the temporary; as parameters they get their registers after the addresses of the two vectors)
+    SequenceStateRec_unk(unsigned short a, unsigned char b, unsigned char c) : m00(a), m02(b), m03(c) {}
     unsigned short m00;
     unsigned char m02;
     unsigned char m03;
@@ -227,8 +227,6 @@ inline void SetFlag7_unk(Sequence* seq, int on) { seq->m98_7 = on != 0; }
 inline void SetFlag8_unk(Sequence* seq, int on) { seq->m98_8 = on != 0; }
 inline void SetFlag9_unk(Sequence* seq, int on) { seq->m98_9 = on != 0; }
 
-// NONMATCHING: 98.4% - registers only (the addresses of the two vectors are r5/r6 in the original, the flags
-// temporaries r7); the copy of the state goes through the memberwise copy constructor of SequenceStateRec_unk
 static int ParseSEQ2_unk(unsigned int tag, int size, const char* data, ParserState_unk* state) {
     Sequence* seq = sState_unk->m10;
     sState_unk->m14 = 0;
@@ -247,7 +245,7 @@ static int ParseSEQ2_unk(unsigned int tag, int size, const char* data, ParserSta
         SetFlag4_unk(seq, rec.mFlags & 0x80);
         SetFlag8_unk(seq, rec.mFlags & 0x100);
         SetFlag9_unk(seq, rec.mFlags & 0x200);
-        SequenceStateRec_unk st = rec.mState;
+        SequenceStateRec_unk st(rec.mState.m00, rec.mState.m02, rec.mState.m03);
         seq->m58.m00 = st.m00;
         seq->m58.m02 = st.m02;
         seq->m58.m03 = st.m03;
@@ -266,7 +264,7 @@ static int ParseSEQ2_unk(unsigned int tag, int size, const char* data, ParserSta
         SetFlag4_unk(seq, rec.mFlags & 0x400);
         SetFlag8_unk(seq, rec.mFlags & 0x800);
         SetFlag9_unk(seq, rec.mFlags & 0x1000);
-        SequenceStateRec_unk st = rec.mState;
+        SequenceStateRec_unk st(rec.mState.m00, rec.mState.m02, rec.mState.m03);
         seq->m58.m00 = st.m00;
         seq->m58.m02 = st.m02;
         seq->m58.m03 = st.m03;
@@ -865,6 +863,13 @@ static const ParseEntry_unk sParsers_unk[] = {
     {'CVPT', ParseCVPT_unk},
 };
 
+// inferred: the destructor is called on its own (it keeps its null test) and the memory is freed after it
+static inline void DeleteState_unk(ParserState_unk* state) {
+    if (state != 0) {
+        state->~ParserState_unk();
+        ::operator delete(state);
+    }
+}
 // inferred: reads the chunks of the event data of `seq` (inlined in Sequence::fn_8057D5F4 and fn_8057D8C0)
 static inline int ReadChunks_unk(Sequence* seq) {
     if (seq->fn_80575F0C() == 0) {
@@ -875,17 +880,20 @@ static inline int ReadChunks_unk(Sequence* seq) {
     }
     sState_unk = new ((MemoryTag)4, "", "", 0) ParserState_unk;
     sState_unk->m10 = seq;
+    const char* data;
     ParserState_unk* state = sState_unk;
     int size = seq->fn_80575F0C();
-    const char* data = (const char*)seq->fn_80575F6C();
+    data = (const char*)seq->fn_80575F6C();
     for (const char* p = data; p - data < size;) {
         ChunkHeader_unk header = {0, 0};
         memcpy(&header, p, sizeof(header));
         fn_800696B4();
         p += sizeof(header);
+        int i;
         int read = -1;
-        for (int i = 0; i < (int)(sizeof(sParsers_unk) / sizeof(sParsers_unk[0])); i++) {
-            if (sParsers_unk[i].mFunc != 0 && header.mTag == sParsers_unk[i].mTag) {
+        for (i = 0; i < (int)(sizeof(sParsers_unk) / sizeof(sParsers_unk[0])); i++) {
+            const ParseEntry_unk& e = sParsers_unk[i];
+            if (e.mFunc != 0 && e.mTag == header.mTag) {
                 read = sParsers_unk[i].mFunc(header.mTag, header.mSize, p, state);
                 break;
             }
@@ -895,15 +903,15 @@ static inline int ReadChunks_unk(Sequence* seq) {
         }
         p += read;
     }
-    delete sState_unk;
+    DeleteState_unk(sState_unk);
     sState_unk = 0;
     FixActions_unk(seq);
     return 1;
 }
 
-// NONMATCHING (with fn_8057D8C0): the destructor of the reader keeps a second null test in the original, the
-// registers of the loop differ and the "" literal follows "vector length error" in the pool (the push_back
-// of the "..ID" readers, still stubs)
+// inferred: fn_8057D8C0 goes through one more inline than fn_8057D5F4 (their registers are in opposite order)
+static inline int ReadData_unk(Sequence* seq) { return ReadChunks_unk(seq); }
+
 // inferred: loads the event file `path` (owned data when `owned` is set)
 void Sequence::fn_8057D5F4(const char* path, void* owned) {
     m98_0 = (unsigned int)owned;
@@ -924,7 +932,7 @@ void Sequence::fn_8057D5F4(const char* path, void* owned) {
 
 // inferred: reads the chunks of the event data
 int Sequence::fn_8057D8C0() {
-    return ReadChunks_unk(this);
+    return ReadData_unk(this);
 }
 
 } // namespace Event

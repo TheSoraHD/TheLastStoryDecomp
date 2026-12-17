@@ -1123,6 +1123,19 @@ int Sequence::fn_80541CFC(int kind, int num) {
     return 0;
 }
 
+// inferred: actor of a character section (the id is read inside the inline: it gets its register after the actor);
+// name invented
+static inline Actor* SectionActor_unk(Sequence* seq, Section* section) {
+    int id = section->m10;
+    for (int i = 0; i < (int)seq->m164.mSize; i++) {
+        Actor* actor = &seq->m164.mData[(unsigned int)i];
+        if (id == actor->m14) {
+            return actor;
+        }
+    }
+    return 0;
+}
+
 // inferred: marks the actors that no character section of a cut uses
 void Sequence::fn_80541F18() {
     for (int i = 0; i < (int)m164.size(); i++) {
@@ -1133,7 +1146,7 @@ void Sequence::fn_80541F18() {
         for (int j = 0; j < (int)cut->mSections.size(); j++) {
             Section* section = cut->IsSectionIndex_unk(j) ? cut->mSections[j].get() : 0;
             if (section->m0C == 3) {
-                Actor* actor = FindActor_unk(section->m10);
+                Actor* actor = SectionActor_unk(this, section);
                 if (actor != 0) {
                     actor->m18_7 = 0;
                 }
