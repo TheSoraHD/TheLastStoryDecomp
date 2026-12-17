@@ -1553,8 +1553,6 @@ void BattleTask::vf14() {
 
 // inferred: draws the target line of `chara` (base and head models, the line through the clipped segment and
 // the appearance animation)
-// NONMATCHING: 99.81% - registers; the results of fn_800F8014 are passed to Color::operator= from r3 in the
-// original (a temporary here); the early return of IsPartyMember_unk branches the other way
 void BattleTask::fn_800F72F4(BattleCharaTask* chara, int arg) {
     atn::DrawTexVertex_unk* v;
     if (chara->fn_800EE180() == 0) {
@@ -1562,7 +1560,10 @@ void BattleTask::fn_800F72F4(BattleCharaTask* chara, int arg) {
     }
     CharaC58_unk* info = chara->fn_800F530C();
     CharaTask* target = info->mC4;
-    if (target == 0 || target->IsPartyMember_unk()) {
+    if (target == 0) {
+        return;
+    }
+    if (target->IsPartyMember_unk() != 0) {
         return;
     }
     int index = fn_80102890(chara);
@@ -1678,8 +1679,8 @@ void BattleTask::fn_800F72F4(BattleCharaTask* chara, int arg) {
         fn_800F831C(&verts[0], &from, color.ToU32(), &atn::Vec2_unk(0.0f, 1.0f));
         int count = marker->m70 < 6 ? marker->m70 : 6;
         for (int i = 0; i < count; i++) {
-            v = &verts[i + 1];
             float f = (float)(count - i - 1) / 6.0f;
+            v = &verts[i + 1];
             v->mPos = atn::Lerp_unk<atn::Vector3>(to, marker->m60, f);
             v->mPos += (v->mPos - from).GetNormalize() * (4.0f * (1.0f - f * f));
             verts[i + 1].mColor = color.ToU32();
@@ -5211,6 +5212,12 @@ inline bool HasCond_unk(Arms* arms, int kind, int kind2) {
 // inferred: speed of the first motion track (name invented)
 static inline float SpeedOf_unk(const atn::Model* model) { return model->mTracks[0].m0C; }
 
+// inferred: effect `id` of the group on the model with the given color (name invented)
+static inline void PlayHit_unk(BattleTask* task, int id, CharaTask* chara, int group, atn::Model* model,
+                               const EffectColor_unk& color) {
+    task->fn_801070C8(id, chara, group, model, &lbl_807C7030, &lbl_807C7030, &color, 1.0f);
+}
+
 // inferred: effect of the attack motion of `chara` (the motion of track 0 among seven "na000_ats" motions, effect
 // mEfp365E8[kind]), plus effect and sound 0x232C when the right weapon has the condition (2, 0x22); the effects of
 // group 9 follow the frame and the speed of the motion. called by chr::ControlAttackBase
@@ -5245,9 +5252,9 @@ void BattleTask::fn_80106878(CharaTask* chara) {
     fn_80232B7C(chara, 9);
     PlayEfp_unk(lbl_8087F3C0, &mEfp365E8[kind], model);
     if (chara->GetPart648_unk() != 0 && HasCond_unk((Arms*)chara->m648, 2, 0x22)) {
-        EffectColor_unk white(1.0f, 1.0f, 1.0f, 1.0f);
-        fn_801070C8(0x232C, chara, 9, model, &lbl_807C7030, &lbl_807C7030, &white, 1.0f);
-        fn_80107208(0x232C, &chara->mPos, 1.0f);
+        PlayHit_unk(this, 0x232C, chara, 9, model, EffectColor_unk(1.0f, 1.0f, 1.0f, 1.0f));
+        const atn::Vector3* const& pos = &chara->mPos;
+        fn_80107208(0x232C, pos, 1.0f);
     }
     if (model->mTracks[0].m08 > 0.0f) {
         lbl_8087F3C0->fn_8023A108(chara, 9, (int)model->mTracks[0].m08);
@@ -5865,7 +5872,6 @@ extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 // inferred: battle log message `id` about `chara` (formats of the message table, pairs of 8 bytes); `value` is the
 // item, weapon, skill or status, `arg` a count. The level flag is set for the items, the weapons, the money and the
 // messages 0x43/0x44. called by other files
-// NONMATCHING: 96.2% - operand order and reuse of the table lookups, the name of the character loaded later
 void BattleTask::fn_801092C8(int id, CharaTask* chara, int value, int arg) {
     if (!(lbl_8087F0A8->m06C > 0) || !(LogMessageTask::sInstance != 0)) {
         return;
@@ -5880,7 +5886,7 @@ void BattleTask::fn_801092C8(int id, CharaTask* chara, int value, int arg) {
         if (value == 0x43 || value == 0x44) {
             level = 1;
         }
-        wcscpy(text, lbl_8087F1E4->GetPair_unk(value));
+        wcscpy(text, lbl_8087F1E4->GetPairConst_unk(value));
         break;
     case 1: {
         level = 1;
@@ -5937,7 +5943,7 @@ void BattleTask::fn_801092C8(int id, CharaTask* chara, int value, int arg) {
     }
     case 0xE: {
         SkillGrowth_unk* state = fn_8021AF50(value);
-        if (state != 0 && chara != 0 && chara->m60 != 0) {
+        if (state != 0 && chara != 0 && chara->GetInfo_unk() != 0) {
             fn_800DD3FC(text, lbl_8087F1E4->GetPair_unk(def->mMsg), chara->GetInfo_unk()->mName,
                         state->mName.c_str());
         } else {
@@ -5968,7 +5974,7 @@ void BattleTask::fn_801092C8(int id, CharaTask* chara, int value, int arg) {
         break;
     case 0x14: {
         SkillGrowth_unk* state = fn_8021AF50(value);
-        if (chara != 0 && chara->m60 != 0 && state != 0) {
+        if (chara != 0 && chara->GetInfo_unk() != 0 && state != 0) {
             fn_800DD3FC(text, lbl_8087F1E4->GetPair_unk(def->mMsg), chara->GetInfo_unk()->mName,
                         state->mName.c_str());
         }
@@ -6071,7 +6077,7 @@ atn::Vector3 BattleTask::fn_80109950(CharaTask* chara) {
     }
     int index;
     for (index = (int)count - 1; index >= 0; index--) {
-        if (ring.mData[index].m04 == nearest) {
+        if (ring.mData[(unsigned int)index].m04 == nearest) {
             index--;
             break;
         }
@@ -6103,7 +6109,7 @@ atn::Vector3 BattleTask::fn_80109950(CharaTask* chara) {
         return pos;
     }
     for (index = 0; index < (int)count; index++) {
-        if (ring.mData[index].m04 == nearest) {
+        if (ring.mData[(unsigned int)index].m04 == nearest) {
             index++;
             break;
         }
@@ -6727,24 +6733,18 @@ int BattleTask::fn_8010B398(BattleCalcParam_unk* param) {
     return result;
 }
 
-// inferred: applies the status `ref` of an equipment condition: the conditions 0x1D, 0x1F and 0x21 go to every player
-// on the side of `chara` (without the 0x2000 flag), the others to `chara` (name invented)
-inline void ApplyEquipStatus_unk(CharaTask* chara, int kind, const CharaStatusRef_unk& ref) {
-    if (kind == 0x1D || kind == 0x1F || kind == 0x21) {
-        for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
-            if ((p->m54C & 0x2000) != 0x2000 && p->fn_8016F3D0(chara, 1)) {
-                p->mStatus.fn_80133FBC(ref, 1);
-            }
-        }
-    } else {
-        chara->mStatus.fn_80133FBC(ref, 1);
-    }
+// inferred: shield part and accessory `i` of a character (names invented)
+static inline Arms* ShieldOf_unk(const CharaTask* chara) {
+    return (Arms*)(chara->m678 != 0 ? chara->m678 : chara->mParts.mData[0]);
+}
+static inline chr::CharaEquip_unk* EquipOf_unk(const CharaTask* chara, unsigned int i) {
+    return chara->m680[i];
 }
 
 // inferred: statuses of the equipment of `chara` (a player or a kind 3 character) whose conditions hold: the two
 // weapons (key: the weapon), the shield conditions 0x3D of a weapon with m78 (and in multiplayer the third part)
 // and the four accessories (key: their equip_param row). called by CharaTask, CosEditBase and ShopUpGrade
-// NONMATCHING: 97.5% - register allocation of the loops; the accessory loop walks a pointer instead of i * 4
+// The conditions 0x1D, 0x1F and 0x21 go to every player on the side of `chara` (without the 0x2000 flag).
 void BattleTask::fn_8010C00C(CharaTask* chara) {
     if ((chara->m54C & 0x2000) == 0x2000) {
         return;
@@ -6764,11 +6764,19 @@ void BattleTask::fn_8010C00C(CharaTask* chara) {
             if (arms->fn_80044F54(j, chara)) {
                 ArmsCond_unk* cond = &arms->m274->mC4[j];
                 CharaStatusRef_unk ref(cond, (unsigned int)arms, chara, 1, 0);
-                ApplyEquipStatus_unk(chara, cond->mId, ref);
+                if (cond->mId == 0x1D || cond->mId == 0x1F || cond->mId == 0x21) {
+                    for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
+                        if ((p->m54C & 0x2000) != 0x2000 && p->fn_8016F3D0(chara, 1)) {
+                            p->mStatus.fn_80133FBC(ref, 1);
+                        }
+                    }
+                } else {
+                    chara->mStatus.fn_80133FBC(ref, 1);
+                }
             }
         }
         if (arms->m274->mKind == 1 && chara->m674 >= 1) {
-            Arms* shield = (Arms*)(chara->m678 != 0 ? chara->m678 : chara->mParts.mData[0]);
+            Arms* shield = ShieldOf_unk(chara);
             if (shield != 0) {
                 for (int j = 0; j < 2; j++) {
                     if (shield->fn_80044F54(j, chara)) {
@@ -6799,7 +6807,7 @@ void BattleTask::fn_8010C00C(CharaTask* chara) {
         }
     }
     for (int i = 0; i < 4; i++) {
-        chr::CharaEquip_unk* equip = chara->m680[i];
+        chr::CharaEquip_unk* equip = EquipOf_unk(chara, i);
         if (equip == 0 || equip->m414 == 0) {
             continue;
         }
@@ -6808,7 +6816,15 @@ void BattleTask::fn_8010C00C(CharaTask* chara) {
             ArmsCond_unk* cond = &((EquipParamEntry_unk*)equip->m414)->mE4[j];
             if (Arms::fn_80045510(cond, chara)) {
                 CharaStatusRef_unk ref(cond, (unsigned int)equip->m414, chara, 1, 0);
-                ApplyEquipStatus_unk(chara, cond->mId, ref);
+                if (cond->mId == 0x1D || cond->mId == 0x1F || cond->mId == 0x21) {
+                    for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
+                        if ((p->m54C & 0x2000) != 0x2000 && p->fn_8016F3D0(chara, 1)) {
+                            p->mStatus.fn_80133FBC(ref, 1);
+                        }
+                    }
+                } else {
+                    chara->mStatus.fn_80133FBC(ref, 1);
+                }
             }
         }
     }
