@@ -1265,7 +1265,14 @@ __declspec(noinline) void D2AMpMenu::fn_804B3C78(int before, int after, int back
     }
 }
 
-// NONMATCHING: 99.6% - the task of Play_unk in r20 instead of r21
+// inferred: layout of a menu task through two accessors, as the original takes it in some calls (names invented)
+static inline atn::D2A_Layout_unk* LayoutOfData_unk(atn::D2A_Data* data) {
+    return &data->m10;
+}
+static inline atn::D2A_Layout_unk* LayoutOf_unk(MpD2A_unk* task) {
+    return LayoutOfData_unk(&task->mData);
+}
+
 // inferred: fills the rows of the ranking with `count` entries of the list `list` from `first`
 void D2AMpMenu::fn_804B3EFC(int list, int first, int count) {
     mCC = -1;
@@ -1274,8 +1281,8 @@ void D2AMpMenu::fn_804B3EFC(int list, int first, int count) {
         if (list >= 0 && mLists[list]->Get(i)->m48 != 0) {
             RANKING_DATA* data = mLists[list]->Get(i);
             m8C[row]->SetNumber_unk("string0006(1)", data->m00, 0);
-            SetPaneText_unk(&m8C[row]->mData.m10, "string0028(1)", data->mName);
-            SetTaskText_unk(m8C[row], "string0029(1)", lbl_8087F610->fn_804FA8E8(data->m04));
+            SetPaneText_unk(LayoutOf_unk(m8C[row]), "string0028(1)", data->mName);
+            SetPaneText_unk(LayoutOf_unk(m8C[row]), "string0029(1)", lbl_8087F610->fn_804FA8E8(data->m04));
             m8C[row]->SetNumber_unk("string0027(1)", data->m04, 0);
             Play_unk(m8C[row], 0, 1.0f);
             if (data->m4C == lbl_8087F628->mE38) {
@@ -1284,9 +1291,9 @@ void D2AMpMenu::fn_804B3EFC(int list, int first, int count) {
         } else {
             m8C[row]->SetNumber_unk("string0006(1)", i + 1, 0);
             const wchar_t* empty = L"";
-            SetPaneText_unk(&m8C[row]->mData.m10, "string0028(1)", empty);
-            SetPaneText_unk(&m8C[row]->mData.m10, "string0029(1)", empty);
-            SetPaneText_unk(&m8C[row]->mData.m10, "string0027(1)", empty);
+            SetPaneText_unk(LayoutOf_unk(m8C[row]), "string0028(1)", empty);
+            SetPaneText_unk(LayoutOf_unk(m8C[row]), "string0029(1)", empty);
+            SetPaneText_unk(LayoutOf_unk(m8C[row]), "string0027(1)", empty);
             Stop_unk(m8C[row]);
         }
     }
