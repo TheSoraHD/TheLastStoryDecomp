@@ -1307,12 +1307,6 @@ struct AIScriptMapNode_unk {
 // end node is at &mRoot) and first node, as ScriptTreeData_unk of game/GameEventScript.h; the nodes are
 // freed by the recursive Destroy_unk (0x8003DEE0)
 struct AIScriptMap_unk {
-    ~AIScriptMap_unk() {
-        if (mRoot != 0) {
-            Destroy_unk(mRoot);
-        }
-    }
-
     unsigned long mSize;
     AIScriptMapNode_unk* mRoot;
     AIScriptMapNode_unk* mFirst;
@@ -1322,19 +1316,24 @@ struct AIScriptMap_unk {
                                         const AIScriptMapValue_unk& value); // 0x8003DD50
     void Destroy_unk(AIScriptMapNode_unk* node);                            // 0x8003DEE0
     // inferred: MSL __tree::find (lower bound, then the key test), inlined in fn_8001EA18
-    AIScriptMapNode_unk* Find_unk(const std::string& key) {
-        AIScriptMapNode_unk* result = End_unk();
+    // inferred: MSL __tree::iterator (the node alone)
+    struct iterator {
+        AIScriptMapNode_unk* mNode;
+        iterator(AIScriptMapNode_unk* node) : mNode(node) {}
+    };
+    iterator Find_unk(const std::string& key) {
+        iterator result(End_unk());
         AIScriptMapNode_unk* x = mRoot;
         while (x != 0) {
             if (x->mValue.first.compare(key) >= 0) {
-                result = x;
+                result.mNode = x;
                 x = x->mLeft;
             } else {
                 x = x->mRight;
             }
         }
-        if (result == End_unk() || StrLess_unk(key, result->mValue.first)) {
-            result = End_unk();
+        if (result.mNode == End_unk() || StrLess_unk(key, result.mNode->mValue.first)) {
+            result.mNode = End_unk();
         }
         return result;
     }
@@ -1374,7 +1373,14 @@ struct AIScriptMap_unk {
 
 // inferred: the layers of std::map over the tree (the destructor 0x8003E6B8 tests the object five times: once
 // for the delete and once per layer, as the ScriptTree layers of game/GameEventScript.h)
-struct AIScriptMapL3_unk : public AIScriptMap_unk {
+struct AIScriptMapTree_unk : public AIScriptMap_unk {
+    ~AIScriptMapTree_unk() {
+        if (mRoot != 0) {
+            Destroy_unk(mRoot);
+        }
+    }
+};
+struct AIScriptMapL3_unk : public AIScriptMapTree_unk {
     ~AIScriptMapL3_unk() {}
 };
 struct AIScriptMapL2_unk : public AIScriptMapL3_unk {
@@ -1383,6 +1389,10 @@ struct AIScriptMapL2_unk : public AIScriptMapL3_unk {
 struct AIScriptMapL1_unk : public AIScriptMapL2_unk {
     ~AIScriptMapL1_unk() {}
 };
+
+unsigned char lbl_807C6B78[0xC]; // inferred: node of the global destructor chain (fn_8003E688)
+// inferred: the script map; without the destructor in its type because fn_8003E688 registers it by hand
+AIScriptMap_unk lbl_807C6B84;
 
 extern "C" int memcmp(const void*, const void*, unsigned long);
 extern "C" AIScriptMapNode_unk* fn_8003E530(void* tree, const std::string* key, AIScriptMapNode_unk** parent, bool* insertLeft, bool* insertFirst);
@@ -1763,12 +1773,9 @@ AI_return_guard01::AI_return_guard01() {} // 0x8001E720
 } // namespace Script
 } // namespace AI
 
-// NONMATCHING: 93.82% - the address of the map is kept in r30 (the original loads it again with lis/addi
-// after the loop and for each call) and one more saved register
-// inferred: empties the script map: deletes the factories in key order, then the nodes
-extern "C" void fn_8001E730() {
-    AIScriptMapNode_unk* end = lbl_807C6B84.End_unk();
-    for (AIScriptMapNode_unk* x = lbl_807C6B84.mFirst; x != end;) {
+// inferred: deletes the factories of the map in key order (std::map iteration up to end)
+static inline void DeleteFactories_unk(AIScriptMap_unk& m, AIScriptMapNode_unk* end) {
+    for (AIScriptMapNode_unk* x = m.mFirst; x != end;) {
         operator delete(x->mValue.second);
         if (x->mRight != 0) {
             AIScriptMapNode_unk* y = x->mRight;
@@ -1784,18 +1791,24 @@ extern "C" void fn_8001E730() {
             x = p;
         }
     }
+}
+
+// inferred: empties the script map: deletes the factories in key order, then the nodes
+// noinline: fn_8001C1B8 is only a branch to it
+extern "C" __declspec(noinline) void fn_8001E730() {
+    AIScriptMapNode_unk* end = lbl_807C6B84.End_unk();
+    DeleteFactories_unk(lbl_807C6B84, end);
     lbl_807C6B84.clear();
 }
 
 // inferred: called with bl by fn_8001C1C0 (MWCC would inline it: noinline as in fn_8003DBA4)
-// NONMATCHING: 97.67% - r29/r30 swapped between the end node and the short key data pointer
 // inferred: std::map<std::string, factory>::find on the script map (0x807C6B84, end node at +0x04 whose
 // left link is the root): the factory of the named script, 0 if there is none
 extern "C" __declspec(noinline) void* fn_8001EA18(const char* name) {
     AIScriptMapNode_unk* it;
     {
         const std::string& key = std::string(name);
-        it = lbl_807C6B84.Find_unk(key);
+        it = lbl_807C6B84.Find_unk(key).mNode;
     }
     return it != lbl_807C6B84.End_unk() ? it->mValue.second : 0;
 }
