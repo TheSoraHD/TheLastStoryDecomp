@@ -1420,10 +1420,9 @@ int IsBustBone_unk(int kind, const char* node) {
     return on;
 }
 
-// inferred: physics bones of the model: the count and the array (atn::Model::m384, m388) are one fixed array, read
-// from the address of the count (the member itself would renumber the labels of 69 units); name invented
+// inferred: physics bones of the model (hair, earrings, cloth), read through an inline; name invented
 static inline atn::FixedArray_unk<atn::PBoneInterface*, 8>& BonesOf_unk(atn::Model* model) {
-    return *(atn::FixedArray_unk<atn::PBoneInterface*, 8>*)&model->m384;
+    return model->m384;
 }
 // inferred: enables the physics bones of the character of `actor` that the settings move (hair, earrings,
 // waist cloth and bust), by the kind of the model ("pc101" to "pc107")

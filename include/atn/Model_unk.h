@@ -5,6 +5,7 @@
 #include "math/Vec.h"
 #include "atn/Sphere.h"
 #include "atn/Array_unk.h"
+#include "atn/FixedArray.h"
 #include "atn/IRender.h"
 #include "atn/LH_Model.h"
 #include "atn/LH_Motion.h"
@@ -366,8 +367,7 @@ struct Model : public ModelBase {
     boost::function<void(atn::MotionBuffer*, int)> m35C;
     // inferred: callback run on the node poses (set by CharaFaceControl::Initialize)
     boost::function<void(atn::MotionBuffer*, int)> m370;
-    unsigned int m384;          // inferred: number of bones in m388
-    PBoneInterface* m388[8];    // inferred: physics bones (deleted by the destructor)
+    FixedArray_unk<PBoneInterface*, 8> m384; // inferred: physics bones (deleted by the destructor)
     atn::Vector3 m3A8; // inferred: direction (normalized, fn_80097750)
     float m3B4;
     float m3B8;
