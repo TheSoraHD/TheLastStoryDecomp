@@ -578,10 +578,6 @@ void Em101LittleZesyaSecond::fn_80261A50() {
     }
 }
 
-// NONMATCHING: 98.17% - the original stores the camera parameters through a base register (&field->m4D8) and
-// keeps the look point address in r5 (known blocker of EnemyJill / Em101ElderZesya::fn_8025922C; 10 variants:
-// Set_unk forms, pointer orders, volatile, wrapper inline); the if/else in ZesyaLook_unk::Set_unk gives the
-// dead branch of the original
 // inferred: state 11, the camera follows the enemy while its control runs (as Em101ElderZesya::fn_8025922C)
 void Em101LittleZesyaSecond::fn_80261DC0() {
     GameTask* field = lbl_8087F430;
@@ -595,7 +591,7 @@ void Em101LittleZesyaSecond::fn_80261DC0() {
             atn::Vector3 pos = mPos;
             pos.y += 15.0f;
             if (m154C == 0) {
-                GameCameraModeParam_unk* cam = &field->mCamera.m46C;
+                GameCameraModeParam_unk* const& cam = &field->mCamera.m46C;
                 GameCameraParam_unk param = field->mCamera.m51C;
                 param.m08 = -0.43633232f;
                 param.m04 = 0.7853982f;

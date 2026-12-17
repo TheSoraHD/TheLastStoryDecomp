@@ -3001,9 +3001,13 @@ void Manager::fn_8048E9A4(atn::VideoTHP* movie, int frames) {
 #define MOVIE_MIN_UNK(a, b) ((a) < (b) ? (a) : (b))
 #define MOVIE_MAX_UNK(a, b) ((a) > (b) ? (a) : (b))
 
+// inferred: the render settings (name invented)
+static inline atn::RenderConfig* RenderSettings_unk() {
+    return lbl_8087EFA8;
+}
+
 // inferred: start of a movie: stops the movie of the event, freezes the game tasks (keeping their state)
 // and raises the gamma for some events
-// NONMATCHING: 99.16% - registers of the gamma clamp (settings in r5, gamma in r3 in the original)
 void Manager::fn_8048E9E0() {
     if (mMoviePlaying) {
         return;
@@ -3050,10 +3054,10 @@ void Manager::fn_8048E9E0() {
         case 0x58D:
         case 0x5E6:
         case 0x26AD:
-            lbl_8087EFA8->m034 = MOVIE_MAX_UNK(lbl_8087EFA8->m034, MOVIE_MIN_UNK(lbl_8087EFA8->m034 + 1, 11));
+            lbl_8087EFA8->m034 = MOVIE_MAX_UNK(RenderSettings_unk()->m034, MOVIE_MIN_UNK(lbl_8087EFA8->m034 + 1, 11));
             break;
         case 0x7D4:
-            lbl_8087EFA8->m034 = MOVIE_MAX_UNK(lbl_8087EFA8->m034, MOVIE_MIN_UNK(lbl_8087EFA8->m034 + 2, 12));
+            lbl_8087EFA8->m034 = MOVIE_MAX_UNK(RenderSettings_unk()->m034, MOVIE_MIN_UNK(lbl_8087EFA8->m034 + 2, 12));
             break;
         }
     }

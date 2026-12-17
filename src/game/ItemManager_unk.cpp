@@ -459,13 +459,12 @@ int Inventory::fn_8044453C(int index) {
 }
 
 // inferred: number of items `code` in the bag and on the party (game shops)
-// NONMATCHING: the equipment pointer and its offset swap r29/r30
 int Inventory::fn_80444564(int code) {
     int count = fn_804444E8(code);
     Inventory::Equip_unk* equip;
     if (fn_80206B9C(code)) {
         for (unsigned int c = 0; c < 7; c++) {
-            equip = &Inventory::Order()->mEquip[c];
+            equip = &Inventory::Order()->mEquip[(int)c];
             for (int w = 0; w < 2; w++) {
                 WeaponParamEntry_unk* weapon = fn_80206B14(0, equip->mWeapons[w].mId);
                 if (c == 0 && w == 1) {
