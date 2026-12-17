@@ -37,7 +37,6 @@ public:
     void fn_8045B82C(); // inferred: walk of the mode 7
     void fn_8045BFFC(); // inferred: choice of the attack
     inline void PlayMode_unk(int mode, int motion);
-    inline void Lunge_unk(const atn::Vector3& dir);
     inline atn::Vector3 Front_unk();
     inline void Charge_unk();
     inline void EndMode_unk();
