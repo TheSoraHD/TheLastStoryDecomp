@@ -102,13 +102,33 @@ inline int CountRefs_unk(FixedArray_unk<CharaStatusRef_unk, 8>& refs, int id) {
     return count;
 }
 
+// inferred: adds `percent` % of the value; the original computes it before the rate of m8C, with a single load of
+// the value; name invented
+static inline void AddPercent_unk(int& value, int percent) {
+    value += (int)((float)(value * percent) / 100.0f);
+}
+
 // inferred: name invented
-static inline bool IsArenaMode_unk(int mode) {
+static inline bool IsArenaMode_unk(const MP::Manager2* arena) {
     bool result = true;
-    if (mode != 0 && mode != 1) {
+    if (arena->mMode != 0 && arena->mMode != 1) {
         result = false;
     }
     return result;
+}
+
+// inferred: the session is a multiplayer battle (mode 0 or 1), and the same question without the arena pointer;
+// the registers of the original need the two inline levels; names invented
+static inline int IsArenaBattle_unk() {
+    int result = 0;
+    if (lbl_8087F610 != 0 && IsArenaMode_unk(lbl_8087F610)) {
+        result = 1;
+    }
+    return result;
+}
+
+static inline int NoEquipParam_unk() {
+    return IsArenaBattle_unk();
 }
 
 inline bool CharaStatus::IsWeak_unk() {
@@ -175,8 +195,6 @@ void CharaStatus::fn_8012B3E8() {
     fn_8012D180();
 }
 
-// NONMATCHING: 99.3% - differs in register choices (the rate block, the arena flag, two float sums) and in
-// the scheduling of a float sum.
 void CharaStatus::fn_8012B988() {
     if (mChara == 0 || mChara->m5C == 0) {
         return;
@@ -188,10 +206,9 @@ void CharaStatus::fn_8012B988() {
         int n = lbl_8087F430->fn_80370174(282);
         if (n > 0) {
             float rate = MAX(0.1f, 1.0f - 0.2f * n);
-            mParamB.m00 *= rate;
-            mParamB.m04 *= rate;
             mParamB.m84 *= rate;
-        }
+            mParamB.m00 *= rate;
+            mParamB.m04 *= rate;        }
     }
     if (mChara != 0 && mChara->mType == 2 && mChara->m5C->mC8 >= 0) {
         mParamB.m7C += m424;
@@ -206,11 +223,7 @@ void CharaStatus::fn_8012B988() {
     } else if (partA != 0) {
         fn_8012D628(&mParamB, partA->m274);
     }
-    int skip = 0;
-    if (lbl_8087F610 != 0 && IsArenaMode_unk(lbl_8087F610->mMode)) {
-        skip = 1;
-    }
-    if (!skip) {
+    if (!NoEquipParam_unk()) {
         for (int i = 0; i < 5; i++) {
             if (mChara->m680[i] != 0) {
                 fn_8012D628(&mParamB, mChara->m680[i]->m414);
@@ -238,8 +251,8 @@ void CharaStatus::fn_8012B988() {
     t *= t;
     c += mParamB.m00 * t * CountRefs_unk(mRefs, 0x27);
     int bonus = SumRefs_unk(mRefs, 0x3A);
+    AddPercent_unk(mParamB.m84, bonus);
     mParamB.m8C += a;
-    mParamB.m84 += (int)((float)(mParamB.m84 * bonus) / 100.0f);
     mParamB.m08 = MAX(mParamB.m08 + b, 1.0f);
     mParamB.m00 = MAX(mParamB.m00 + c, 1.0f);
     mParamB.m0C = MAX(mParamB.m0C + d, 1.0f);
@@ -538,8 +551,24 @@ void CharaStatus::fn_8012D8B8() {
     m14 = 0;
 }
 
-// NONMATCHING: 98.8% - the original reloads the count of the other character's refs before the sum loop
-// (ours reuses it after the find). The method is const: m0C is loaded before the int-to-float constant.
+// inferred: first ref with the given id (read only: the original loads the count again for the sum that follows);
+// name invented
+static inline const CharaStatusRef_unk* FirstRef_unk(const FixedArray_unk<CharaStatusRef_unk, 8>& refs, int id) {
+    const CharaStatusRef_unk* ref = refs.mData;
+    for (unsigned int i = 0; i < refs.mSize; i++, ref++) {
+        if (ref->mEntry->mId == id) {
+            return ref;
+        }
+    }
+    return 0;
+}
+
+// inferred: sum of the refs of another character, any sub id; name invented
+static inline int SumRefsOf_unk(CharaStatus* status, int id) {
+    return status->fn_80134168(id, -1);
+}
+
+// The method is const: m0C is loaded before the int-to-float constant.
 float CharaStatus::fn_8012DB04() const {
     int n = m430;
     if ((m0C & 0x8) == 0x8) {
@@ -557,8 +586,8 @@ float CharaStatus::fn_8012DB04() const {
         }
         if ((m0C & 0x800) == 0x800 && mChara != 0 && mChara->mC58.mC4 != 0) {
             CharaStatus* status = &mChara->mC58.mC4->mStatus;
-            if (status->fn_80134134(68) != 0) {
-                int sum = status->fn_80134168(68, -1);
+            if (FirstRef_unk(status->mRefs, 68) != 0) {
+                int sum = SumRefsOf_unk(status, 68);
                 rate = MIN(MAX(rate - 0.1f * sum / 100.0f, 0.05f), 1.0f);
             }
         }
@@ -1818,9 +1847,6 @@ inline int PickItem_unk(int item, int kind, int index, int kindA, int indexA, in
 }
 
 // inferred: parameters of character `id` with the candidate equipment applied (used by menus)
-// NONMATCHING: 99.96% - in the arena test the original keeps the skip flag in r0 and the mode in r4
-// (ours swaps them; same difference in fn_8012B988). Tried bool/int flag, an inline wrapper, an
-// arena pointer local, other forms of IsArenaMode_unk and moving the declaration.
 CharaParam_unk fn_80134800(CharaStatus* status, int id, int kindA, int indexA, int itemA, int kindB, int indexB,
                            int itemB) {
     CharaParam_unk param;
@@ -1850,11 +1876,7 @@ CharaParam_unk fn_80134800(CharaStatus* status, int id, int kindA, int indexA, i
             0, PickItem_unk(equip->mWeapons[0].mId, 1, 0, kindA, indexA, itemA, kindB, indexB, itemB));
         status->fn_8012D628(&param, a);
     }
-    int skip = 0;
-    if (lbl_8087F610 != 0 && IsArenaMode_unk(lbl_8087F610->mMode)) {
-        skip = 1;
-    }
-    if (!skip) {
+    if (!NoEquipParam_unk()) {
         for (int i = 0; i < 4; i++) {
             EquipParamEntry_unk* acc = fn_8020ED84(
                 i, PickItem_unk(equip->mProtectors[i].mId, 2, i, kindA, indexA, itemA, kindB, indexB, itemB));
