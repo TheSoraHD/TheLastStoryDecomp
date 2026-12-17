@@ -271,12 +271,25 @@ inline void NewCampPartsMapSelect::SetCursorPoint_unk(MapSelectPoint_unk* point)
     if (point != 0) {
         m480C = point->m18->mMtx.GetTrans_unk();
         m480C -= m4800;
-        m19A8 = point->m10;
-        m19B0 = point->m10;
+        m19B0 = m19A8 = point->m10;
     } else {
         m480C = lbl_807C7030;
     }
 }
+// inferred: puts the cursor on the point `id` (vf30; the copies of the vectors through an inline); names invented
+// inferred: copy with the destination as a parameter; name invented
+static inline void VecAssign_unk(atn::Vector3& dst, const atn::Vector3& src) {
+    dst = src;
+}
+static inline void SetCursor_unk(NewCampPartsMapSelect* self, int id) {
+    MapSelectPoint_unk* point = self->FindPoint_unk(id);
+    if (point != 0) {
+        VecAssign_unk(self->m480C, point->m18->mMtx.GetTrans_unk());
+        self->m480C -= self->m4800;
+        self->m19B0 = self->m19A8 = point->m10;
+    } else {
+        VecAssign_unk(self->m480C, lbl_807C7030);
+    }}
 
 // NONMATCHING: 95% - the original keeps i * 0x94 and i * 0x40 + 0x20 as induction variables
 int NewCampPartsMapSelect::vf4C() {
@@ -335,7 +348,22 @@ int NewCampPartsMapSelect::vf4C() {
     return m47F4.IsLoading() != 0;
 }
 
-// NONMATCHING: 97% - the point loops start from `this` in the original (pointer from mPoints here)
+// inferred: clears one model of every point; names invented
+static inline void ClearPoints0_unk(NewCampPartsMapSelect* self) {
+    for (unsigned int i = 0; i < self->mPoints.mSize; i++) {
+        self->mPoints.mData[i].m1C = 0;
+    }
+}
+static inline void ClearPoints1_unk(NewCampPartsMapSelect* self) {
+    for (unsigned int i = 0; i < self->mPoints.mSize; i++) {
+        self->mPoints.mData[i].m20 = 0;
+    }
+}
+static inline void ClearPoints2_unk(NewCampPartsMapSelect* self) {
+    for (unsigned int i = 0; i < self->mPoints.mSize; i++) {
+        self->mPoints.mData[i].m24 = 0;
+    }
+}
 void NewCampPartsMapSelect::vf1C(NewCampScene_unk* scene) {
     fn_8050FD38(scene, m1910.mData, sFiles, m190C, sBoard);
     fn_8050FD38(scene, m50.mData, m198C, m4C, sBoard);
@@ -346,39 +374,21 @@ void NewCampPartsMapSelect::vf1C(NewCampScene_unk* scene) {
             ResetEntry_unk(entries[i]);
         }
     }
-    {
-        unsigned int i = 0;
-        MapSelectPoint_unk* point = mPoints.mData;
-        for (; i < mPoints.mSize; i++, point++) {
-            point->m1C = 0;
-        }
-    }
+    ClearPoints0_unk(this);
     {
         NewCampPartsEntry_unk* entries = mGoes;
         for (int i = 0; i < 32; i++) {
             ResetEntry_unk(entries[i]);
         }
     }
-    {
-        unsigned int i = 0;
-        MapSelectPoint_unk* point = mPoints.mData;
-        for (; i < mPoints.mSize; i++, point++) {
-            point->m20 = 0;
-        }
-    }
+    ClearPoints1_unk(this);
     {
         NewCampPartsEntry_unk* entries = mCursors;
         for (int i = 0; i < 32; i++) {
             ResetEntry_unk(entries[i]);
         }
     }
-    {
-        unsigned int i = 0;
-        MapSelectPoint_unk* point = mPoints.mData;
-        for (; i < mPoints.mSize; i++, point++) {
-            point->m24 = 0;
-        }
-    }
+    ClearPoints2_unk(this);
     for (int i = 0; i < 32; i++) {
         fn_805114D4((atn::D3AnimeInstance*)mBattles[i].mAnime, 0, 0, 0.0f, 0.0f);
         fn_805114D4((atn::D3AnimeInstance*)mGoes[i].mAnime, 0, 0, 0.0f, 0.0f);
@@ -1106,11 +1116,10 @@ void NewCampPartsMapSelect::fn_8051FD20() {
     }
 }
 
-// NONMATCHING: 95% - volatile registers of the inlined point search (index/pointer/id)
 void NewCampPartsMapSelect::vf30() {
     int id = m19A0;
     m19A4 = id;
-    SetCursorPoint_unk(FindPoint_unk(id));
+    SetCursor_unk(this, id);
     mD5 = 0;
     m1998 = 4;
     fn_8051FB7C(4);
@@ -1288,8 +1297,8 @@ void NewCampPartsMapSelect::fn_80520B04() {
     int start = 201;
     fn_805201EC(&start);
     MapSelectPoint_unk* cur = FindPoint_unk(start);
-    MapSelectRoute_unk* route = mRoutes.begin();
-    for (unsigned int i = 0; i < mRoutes.mSize; i++, route++) {
+    for (unsigned int i = 0; i < mRoutes.mSize; i++) {
+        MapSelectRoute_unk* route = &mRoutes.mData[i];
         int state = route->m08;
         MapSelectPoint_unk* point = route->m00;
         if ((state == 1 || state == 2) && lbl_8087F430 != 0) {
