@@ -181,8 +181,6 @@ void PostFxGamma::fn_800AD648() {
     GXCopyTex(mAverage.mImage, 1);
 }
 
-// NONMATCHING: 97.09% - register allocation of the log2 helpers and of the downsampling loop (the original
-// does not reuse cw * 2 across the viewport and the copy)
 void PostFxGamma::vf10(RenderManager* view) {
     if (lbl_8087EFA8->m3DC.mEnable == 0) {
         return;
@@ -227,16 +225,18 @@ void PostFxGamma::vf10(RenderManager* view) {
     GXInitTexObjLOD(tex, 1, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
     GXCopyTex(images[0], 1);
 
-    int size = GAMMA_MIN(Pow2Floor_unk(w), Pow2Floor_unk(h));
+    int size = GAMMA_MIN(1 << Log2_unk(w), 1 << Log2_unk(h));
+    void** image;
+    GXTexObj* obj;
     int sw = size;
     int sh = size;
-    GXTexObj* obj = tex;
-    void** image = images;
+    obj = tex;
+    image = images;
     while (sw >= GXGetTexObjWidth(&mAverage.mObj)) {
-        int cw = GAMMA_MIN(sw, sh);
         image++;
         obj++;
         count++;
+        int cw = GAMMA_MIN(sw, sh);
         GXPixModeSync();
         GXInvalidateTexAll();
         GXSetNumTexGens(1);
@@ -250,7 +250,7 @@ void PostFxGamma::vf10(RenderManager* view) {
         lbl_8087EEE0->fn_80075F58(0, 0, cw * 2, sh * 2);
         atn::RenderManager::instance_->fn_800BFB70();
         GXPixModeSync();
-        GXSetTexCopySrc(0, 0, cw * 2, sh * 2);
+        GXSetTexCopySrc(0, 0, (unsigned short)cw * 2, (unsigned short)sh * 2);
         GXSetTexCopyDst(cw, sh, 0x28, 1);
         if (GXGetTexObjWidth(&mAverage.mObj) >= cw) {
             GXCopyTex(mFrames[mFrame++].mImage, 1);
@@ -263,8 +263,10 @@ void PostFxGamma::vf10(RenderManager* view) {
         GXInitTexObj(obj, *image, cw, sh, 1, 0, 0, 0);
         GXInitTexObjLOD(obj, 1, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
         lbl_8087EEE0->fn_800763FC(obj, 0);
-        sw = GAMMA_MAX(1, cw >> 2);
-        sh = GAMMA_MAX(1, sh >> 2);
+        cw >>= 2;
+        sh >>= 2;
+        sw = GAMMA_MAX(1, cw);
+        sh = GAMMA_MAX(1, sh);
     }
     GXPixModeSync();
     GXInvalidateTexAll();
