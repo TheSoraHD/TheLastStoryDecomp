@@ -150,14 +150,15 @@ inline int GetMipCount_unk(Texture_unk* tex) {
     return tex->m20.fn_80478198();
 }
 
-// NONMATCHING: 98.34% - the original loads the image pointer twice (test and variable), which
-// shifts some saved registers; tried other views of the texture (also relative to the LH_Texture
-// member, which splits the loads but adds an addi), accessor inlines, field types and statement orders
+// inferred: image of a texture (the accessor keeps its load apart from the one of GetMipCount_unk)
+static inline unsigned char* Image_unk(const Texture_unk* tex) {
+    return (unsigned char*)tex->mImage;
+}
 void TextureComposite::vf10(RenderManager* camera) {
     lbl_8087EEE0->fn_80071E04();
     int format;
     Texture_unk* tex = m0C;
-    unsigned char* image = (unsigned char*)tex->mImage;
+    unsigned char* image = Image_unk(tex);
     int mips = GetMipCount_unk(tex);
     int w = GXGetTexObjWidth(&m0C->mObj);
     int h = GXGetTexObjHeight(&m0C->mObj);
@@ -184,8 +185,8 @@ void TextureComposite::vf10(RenderManager* camera) {
             texFormat = 6;
             int size = GXGetTexBufferSize(w, h, 6, 0, 0);
             levels[i] = buffer;
-            dst = buffer;
             buffer += (size + 0x1F) / 0x20 * 0x20;
+            dst = levels[i];
             DCInvalidateRange(dst, size);
         }
         for (unsigned int j = 0; j < mCommands.size(); j++) {
@@ -215,11 +216,12 @@ void TextureComposite::vf10(RenderManager* camera) {
         h >>= 1;
     }
     if (!direct) {
+        unsigned char* level;
         int lw = GXGetTexObjWidth(&m0C->mObj);
         int lh = GXGetTexObjHeight(&m0C->mObj);
         unsigned int alphaOffset = 0;
         for (int i = 0; i < mips; i++) {
-            unsigned char* level = levels[i];
+            level = levels[i];
             GXGetTexBufferSize(lw, lh, texFormat, 0, 0);
             unsigned int size = GXGetTexBufferSize(lw, lh, GXGetTexObjFmt(&m0C->mObj), 0, 0);
             fn_800C0FBC(level, 6, lw, lh);
@@ -227,14 +229,14 @@ void TextureComposite::vf10(RenderManager* camera) {
                 int aw = GXGetTexObjWidth(&m10->mObj) >> i;
                 int ah = GXGetTexObjHeight(&m10->mObj) >> i;
                 unsigned int alphaSize = GXGetTexBufferSize(aw, ah, GXGetTexObjFmt(&m10->mObj), 0, 0);
-                unsigned char* alpha = (unsigned char*)m10->mImage + alphaOffset;
+                unsigned char* alpha = (unsigned char*)m10->mImage;
+                alpha += alphaOffset;
                 alphaOffset += alphaSize;
                 fn_800C0FBC(alpha, GXGetTexObjFmt(&m10->mObj), aw, ah);
                 for (int y = 0; y < lh; y++) {
-                    unsigned char* src = alpha + y * (aw / 2);
                     unsigned char* out = level + y * (lw * 4);
                     for (int x = 0; x < lw; x++) {
-                        int v = src[x / 2];
+                        int v = (alpha + y * (aw / 2))[x / 2];
                         if ((x & 1) == 0) {
                             v >>= 4;
                         }
@@ -255,8 +257,8 @@ void TextureComposite::vf10(RenderManager* camera) {
     for (unsigned int j = 0; j < mCommands.size(); j++) {
         delete mCommands[j];
     }
+    mCommands.clear();
     m04 = 1;
-    mCommands.__shrink_unk(0);
 }
 
 void TextureCompositeMaskIntensitySingle::vf0C() {
