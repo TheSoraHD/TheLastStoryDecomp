@@ -188,6 +188,7 @@ struct Vector2_unk {
         __Vec2Copy(&x, &v.x);
         return *this;
     }
+    void Set_unk(float, float); // inferred: weak copy 0x805030FC (atn/SoftKeyboardU.cpp)
     float x, y;
 };
 
