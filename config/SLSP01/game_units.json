@@ -1665,7 +1665,7 @@
   "classes": [
    "Em209SmallGolem"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em301LShade.cpp",

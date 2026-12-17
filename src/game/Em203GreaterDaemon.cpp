@@ -405,6 +405,18 @@ inline void Em203GreaterDaemon::FaceCenter_unk() {
     mRot.y = (m1978 - mPos).GetNormalize().ToRotation_unk().y;
 }
 
+// inferred: route table of the game task (name invented)
+static inline GameScene* Scene_unk() {
+    return lbl_8087F430->m10D8;
+}
+
+// inferred: nearest route point (name invented)
+static inline atn::Vector3& Nearest_unk(Em203GreaterDaemon* self) {
+    GameScene* table = Scene_unk();
+    int index = table->fn_803C1560(&self->mPos, self->fn_80179D44(), 0, 1, 1, -1.0f) - 1;
+    return table->m98.mData[index].mPos;
+}
+
 // inferred: starts state 17 (takes off to the nearest route point; name invented)
 inline void Em203GreaterDaemon::StartFly_unk() {
     m14B4 = 0;
@@ -419,9 +431,7 @@ inline void Em203GreaterDaemon::StartFly_unk() {
     mMotion.fn_80097C08(0, 10, 0, 0, 1, 0.0f, 0.1f);
     fn_8016E970(6);
     m560 = 4;
-    GameScene* table = lbl_8087F430->m10D8;
-    int index = ((GameScene*)table)->fn_803C1560(&mPos, fn_80179D44(), 0, 1, 1, -1.0f) - 1;
-    atn::Vector3& point = table->m98.mData[index].mPos;
+    atn::Vector3& point = Nearest_unk(this);
     m151C = point - mPos;
     m1528 = atn::WrapAngle_unk((m1978 - point).ToRotationZ_unk().y - mRot.y);
     m153C = 0;
@@ -429,19 +439,9 @@ inline void Em203GreaterDaemon::StartFly_unk() {
 
 // The frames are read into a local before fn_80097D7C, and the end test of the default state is written in
 // place (as an inline bool its result is kept in a register).
-// NONMATCHING: 99.70% - stack slots of the move vectors of state 17 (original: below those of FaceCenter_unk)
-// and registers around them. 99.29 -> 99.70 with states 14 and 17 through inlines (TakeOff_unk, Step_unk:
-// mirrorscan, espejo-20261210)
 // inferred: frame speed of the render settings (name invented; read through an inline, found with the Val_unk probe)
 static inline float FrameSpeedOf_unk(const atn::RenderConfig* setting) {
     return setting->m3A4;
-}
-
-// inferred: one frame of the move to the landing point (name invented)
-static inline void Step_unk(Em203GreaterDaemon* self, float length) {
-    atn::Vector3 move = self->m151C * (1.0f / length) * lbl_8087EFA8->m3A4;
-    self->mPos += move;
-    self->mRot.y += self->m1528 / length * FrameSpeedOf_unk(lbl_8087EFA8);
 }
 
 // inferred: state 14 (turn to the target, then fly or land); name invented
@@ -457,6 +457,22 @@ static inline void TakeOff_unk(Em203GreaterDaemon* self, CharaTask* target) {
         self->StartFly_unk();
     } else {
         self->fn_8028B75C(1);
+    }
+}
+
+// inferred: frame of the first track; move to the landing point, then turn to the centre (names invented)
+static inline float Frame_unk(const Em203GreaterDaemon* self) {
+    return self->mMotion.mTracks[0].m08;
+}
+static inline void Land_unk(Em203GreaterDaemon* self) {
+    float start = 24.999f;
+    float length = 20.0f;
+    if (Frame_unk(self) >= start && Frame_unk(self) < start + length) {
+        atn::Vector3 move = self->m151C * (1.0f / length) * FrameSpeedOf_unk(lbl_8087EFA8);
+        self->mPos += move;
+        self->mRot.y += self->m1528 / length * FrameSpeedOf_unk(lbl_8087EFA8);
+    } else if (Frame_unk(self) > start + length) {
+        self->mRot.y = (self->m1978 - self->mPos).GetNormalize().ToRotation_unk().y;
     }
 }
 
@@ -508,13 +524,7 @@ void Em203GreaterDaemon::vf10() {
                 m153C++;
                 break;
             case 17: {
-                float start = 24.999f;
-                float length = 20.0f;
-                if (mMotion.mTracks[0].m08 >= start && mMotion.mTracks[0].m08 < start + length) {
-                    Step_unk(this, length);
-                } else if (mMotion.mTracks[0].m08 > start + length) {
-                    FaceCenter_unk();
-                }
+                Land_unk(this);
                 float frame = mMotion.mTracks[0].m08;
                 if (frame > mMotion.fn_80097D7C(0) - 2.0f) {
                     ResetState_unk();
