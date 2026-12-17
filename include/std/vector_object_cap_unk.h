@@ -3,7 +3,7 @@
 
 // inferred: push_back of std/vector_object_unk.h with the capacity read once in expand_by and passed down to the dead
 // growth: where the growth stays (elements copied with the asm of math/Vec.h: the lights of Event/Manager 0x80485028, the
-// points of Event/EventParser_unk 0x8057B2A8), the capacity takes the register of the original. A separate header, so
+// points of Event/EventParser_unk 0x8057B0D4), the capacity takes the register of the original. A separate header, so
 // that the @N labels of the other units do not move. Names invented.
 
 #include "std/vector_object_unk.h"
