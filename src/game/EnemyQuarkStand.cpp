@@ -757,8 +757,6 @@ void EnemyQuarkStand::vf50() {
 
 
 // inferred: updates the damage spheres of vf50
-// NONMATCHING: 95.35% - registros de la copia de los nodos "spine"/"spine1" (r3/r5 del original frente a
-// r5/r6, familia __VecCopy); ~10 variantes (indices, temporales, inline del frente)
 void EnemyQuarkStand::vf54() {
     if (m624.mSize == 0) {
         return;
@@ -768,9 +766,11 @@ void EnemyQuarkStand::vf54() {
     m624[i].m04.mCenter = m614 + QuarkFrontY_unk(this) * 10.0f;
     m624[i++].m04.mCenter.y -= 10.0f;
     m624[i].m04.mRadius = 10.0f;
-    m624[i++].m04.mCenter = GetTransOf_unk(mMotion.GetNodeMtx_unk("head"));
+    m624[i].m04.mCenter = GetTransOf_unk(mMotion.GetNodeMtx_unk("head"));
+    i++;
     m624[i].m04.mRadius = 18.0f;
-    m624[i++].m04.mCenter = GetTransOf_unk(mMotion.GetNodeMtx_unk("spine"));
+    m624[i].m04.mCenter = GetTransOf_unk(mMotion.GetNodeMtx_unk("spine"));
+    i++;
     m624[i].m04.mRadius = 18.0f;
     m624[i].m04.mCenter = GetTransOf_unk(mMotion.GetNodeMtx_unk("spine1"));
 }
@@ -2014,8 +2014,31 @@ void EnemyQuarkStand::fn_8035083C() {
 
 // inferred: state 12 (motion 0x14A): Quark grabs the character stuck by the sword; the side of the jump
 // (m17F0) is random, reversed when the wall blocks it
-// NONMATCHING: 99.86% - stack slots of the cross product and of the sum in the first branch (the
-// original puts them above the other branch, 0x8C/0xA4); ~3 forms (inline, shared temporaries)
+// inferred: end of the sidestep to the right or to the left of `d` (names invented)
+static inline atn::Vector3 QuarkScale_unk(const atn::Vector3& v, float s) {
+    return v * s;
+}
+
+static inline void QuarkRight_unk(atn::Vector3& to, const atn::Vector3& from, const atn::Vector3& d) {
+    atn::Vector3 up;
+    atn::Vector3 dir = d.GetNormalize();
+    up.Set_unk(0.0f, 1.0f, 0.0f);
+    atn::Vector3 side;
+    PSVECCrossProduct(&dir, &up, &side);
+    atn::Vector3 step = QuarkScale_unk(side, 20.0f);
+    to = from + step;
+}
+
+static inline void QuarkLeft_unk(atn::Vector3& to, const atn::Vector3& from, const atn::Vector3& d) {
+    atn::Vector3 up;
+    atn::Vector3 dir = d.GetNormalize();
+    up.Set_unk(0.0f, 1.0f, 0.0f);
+    atn::Vector3 side;
+    PSVECCrossProduct(&dir, &up, &side);
+    atn::Vector3 step = QuarkScale_unk(side, 20.0f);
+    to = from - step;
+}
+
 void EnemyQuarkStand::fn_80350BF0() {
     fn_8034F384();
     fn_8016E970(3);
@@ -2031,17 +2054,9 @@ void EnemyQuarkStand::fn_80350BF0() {
     from.y += 5.0f;
     atn::Vector3 to = from;
     if (m17F0 == 0) {
-        atn::Vector3 dir = m15DC.mDir.GetNormalize();
-        atn::Vector3 up(0.0f, 1.0f, 0.0f);
-        atn::Vector3 side;
-        PSVECCrossProduct(&dir, &up, &side);
-        to = from + side * 20.0f;
+        QuarkRight_unk(to, from, m15DC.mDir);
     } else {
-        atn::Vector3 dir = m15DC.mDir.GetNormalize();
-        atn::Vector3 up(0.0f, 1.0f, 0.0f);
-        atn::Vector3 side;
-        PSVECCrossProduct(&dir, &up, &side);
-        to = from - side * 20.0f;
+        QuarkLeft_unk(to, from, m15DC.mDir);
     }
     if (lbl_8087EE98->fn_8004ED34(0, &from, &to, 0x80000000, 0, 0) != 0) {
         m17F0 = m17F0 == 0;

@@ -1868,7 +1868,7 @@
   "classes": [
    "EnemyTasha"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/EnemyTrista.cpp",
@@ -3130,7 +3130,7 @@
   "classes": [
    "QuadrupedTask"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/ReplayBuffer.cpp",

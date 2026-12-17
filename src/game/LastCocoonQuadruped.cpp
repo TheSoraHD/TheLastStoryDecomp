@@ -584,11 +584,8 @@ extern "C" GameConfig_unk* lbl_8087F0A8; // inferred: game settings (m030: frame
 extern "C" double sin(double x);
 extern "C" double cos(double x);
 
-// NONMATCHING: 99.63% - only the `li r31, 1` of keepRot (the original sets it at the sphere code but gives it
-// r31 as when it is declared at the top; same shape as Em403WarLion::fn_80324A38 at 100 %; 62 positions tried)
 // inferred: moves towards the rotation `target` (as Em403WarLion::fn_80324A38, without its landing flag)
 void LastCocoonQuadruped::fn_80462038(const atn::Vector3& target, int arg, float speed, float rate) {
-    int keepRot = 1;
     atn::Vector3 pos(mPos);
     atn::Vector3 rot(mRot);
     float diff = atn::WrapAngle_unk(target.y - rot.y);
@@ -664,6 +661,8 @@ void LastCocoonQuadruped::fn_80462038(const atn::Vector3& target, int arg, float
     if (move.y < -6.0f) {
         move.y = -6.0f;
     }
+    const atn::Vector3* hitPos;
+    int keepRot = 1;
     atn::Vector3 oldPos(pos);
     atn::ColliResult_unk result;
     CharaTask::Sphere_unk sphere = fn_80176548(pos);
@@ -676,8 +675,8 @@ void LastCocoonQuadruped::fn_80462038(const atn::Vector3& target, int arg, float
         mask |= 0x80;
     }
     int hit = lbl_8087EE98->fn_8004D388(&result, &sphere.mCenter, &move, mask, &mColli, 0, sphere.mRadius);
-    const atn::Vector3& hitPos = result.m10;
-    pos = hitPos;
+    hitPos = &result.m10;
+    pos = *hitPos;
     pos -= m5A4;
     pos.y -= sphere.mRadius;
     if (hit != 0 && oldPos.y - pos.y < 0.95f * -move.y) {
@@ -703,8 +702,6 @@ void LastCocoonQuadruped::fn_80462038(const atn::Vector3& target, int arg, float
     m574.z /= dt;
 }
 
-// NONMATCHING: 99.5% - the frame time (dt) is in f28 here, f29 in the original. Tried: local
-// declaration orders, a copy of dt after the motion lengths, separate weights.
 // inferred: walk motions blended by speed (simplified CharaTask::vf24)
 void LastCocoonQuadruped::vf24() {
     if (mFlag6) {
@@ -757,18 +754,21 @@ void LastCocoonQuadruped::vf24() {
         }
     } else {
         mMotion.m34C = 3;
-        float w = Clamp01_unk(1.0f - blend);
+        float idle = 1.0f - blend;
+        idle = Clamp01_unk(idle);
         mMotion.fn_80097C08(0, m484[0], 0.0f, 1, 0, 1, 0.1f);
-        mMotion.mTracks[0].m20 = w;
+        mMotion.mTracks[0].m20 = idle;
         mMotion.mTracks[0].m0C = 1.0f;
-        w = Clamp01_unk(1.0f - (float)__fabs(1.0f - blend));
+        float stride = 1.0f - atn::Abs_unk(1.0f - blend);
+        stride = Clamp01_unk(stride);
         mMotion.fn_80097C08(1, m484[1], 0.0f, 1, 0, 1, 0.1f);
         mMotion.mTracks[1].m0C = walkSpeed;
-        mMotion.mTracks[1].m20 = w;
-        w = Clamp01_unk(blend - 1.0f);
+        mMotion.mTracks[1].m20 = stride;
+        float dash = blend - 1.0f;
+        dash = Clamp01_unk(dash);
         mMotion.fn_80097C08(2, m484[3], 0.0f, 1, 0, 1, 0.1f);
         mMotion.mTracks[2].m0C = runSpeed;
-        mMotion.mTracks[2].m20 = w;
+        mMotion.mTracks[2].m20 = dash;
     }
 }
 
@@ -800,11 +800,27 @@ inline atn::Matrix3x4& QuadRotationZYX_unk(atn::Matrix3x4& m, const atn::Vector3
     return m;
 }
 
+// inferred: m = rotation(rot) z, y, x through Matrix3x4::RotateAxis_unk (names invented; two inline levels give
+// the stack slots of the original: the angles below every saved position)
+static inline void BuildRotation_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
+    m.SetIdentity();
+    if (rot.z != 0.0f) {
+        atn::Matrix3x4::RotateAxis_unk(m, 'z', rot.z);
+    }
+    if (rot.y != 0.0f) {
+        atn::Matrix3x4::RotateAxis_unk(m, 'y', rot.y);
+    }
+    if (rot.x != 0.0f) {
+        atn::Matrix3x4::RotateAxis_unk(m, 'x', rot.x);
+    }
+}
+
+static inline void NodeRotation_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
+    BuildRotation_unk(m, rot);
+}
+
 // inferred: turns the neck with the lean, the waist and the spine with m15CC.y (node matrix callback)
-// NONMATCHING: 99.96% - as QuadrupedTask::fn_805688CC (form of the twin: rotation written in place through a
-// pointer declared at the top); the rot vectors of waist and spine take each other's stack slot
 void LastCocoonQuadruped::fn_80462CCC(atn::Matrix3x4* mtx, const atn::NodeChunk& chunk) {
-    atn::Matrix3x4* p;
     if (mLook.fn_8012A288(mtx, (ModelNodeDesc_unk*)&chunk) != 0) {
         return;
     }
@@ -828,19 +844,8 @@ void LastCocoonQuadruped::fn_80462CCC(atn::Matrix3x4* mtx, const atn::NodeChunk&
             mtx->m[0][3] = 0.0f;
             mtx->m[1][3] = 0.0f;
             mtx->m[2][3] = 0.0f;
-            atn::Vector3 rot(m15CC.y, 0.0f, 0.1f * m15CC.y);
             atn::Matrix3x4 r;
-            p = &r;
-            p->SetIdentity();
-            if (rot.z != 0.0f) {
-                atn::Matrix3x4::RotateAxis_unk(*p, 'z', rot.z);
-            }
-            if (rot.y != 0.0f) {
-                atn::Matrix3x4::RotateAxis_unk(*p, 'y', rot.y);
-            }
-            if (rot.x != 0.0f) {
-                atn::Matrix3x4::RotateAxis_unk(*p, 'x', rot.x);
-            }
+            NodeRotation_unk(r, atn::Vector3(m15CC.y, 0.0f, 0.1f * m15CC.y));
             PSMTXConcat(r.m, mtx->m, mtx->m);
             mtx->m[0][3] = pos.x;
             mtx->m[1][3] = pos.y;
@@ -852,19 +857,8 @@ void LastCocoonQuadruped::fn_80462CCC(atn::Matrix3x4* mtx, const atn::NodeChunk&
             mtx->m[0][3] = 0.0f;
             mtx->m[1][3] = 0.0f;
             mtx->m[2][3] = 0.0f;
-            atn::Vector3 rot(0.0f, 0.0f, 0.3f * m15CC.y);
             atn::Matrix3x4 r;
-            p = &r;
-            p->SetIdentity();
-            if (rot.z != 0.0f) {
-                atn::Matrix3x4::RotateAxis_unk(*p, 'z', rot.z);
-            }
-            if (rot.y != 0.0f) {
-                atn::Matrix3x4::RotateAxis_unk(*p, 'y', rot.y);
-            }
-            if (rot.x != 0.0f) {
-                atn::Matrix3x4::RotateAxis_unk(*p, 'x', rot.x);
-            }
+            NodeRotation_unk(r, atn::Vector3(0.0f, 0.0f, 0.3f * m15CC.y));
             PSMTXConcat(r.m, mtx->m, mtx->m);
             mtx->m[0][3] = pos.x;
             mtx->m[1][3] = pos.y;
