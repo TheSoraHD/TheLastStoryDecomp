@@ -1,6 +1,7 @@
 // game/GameEventScript.cpp (0x803935AC-0x803B27F8): event script unit (GameEventScript,
 // boost::bad_lexical_cast and the weak copies of std::bad_cast and the MSL string streams).
 // The former GameEventScript_cont/_cont2 and std/bad_cast/_what splits are merged here.
+#include "std/vector_string_push_unk.h"
 #include "db/CharaIdTable_unk.h"
 #include "atn/ColliManager_unk.h"
 #include "atn/SoundManager.h"
@@ -2426,7 +2427,6 @@ inline int GameEventScript::SetFlag_unk(int kind, int flag, int value) {
     return 1;
 }
 
-// NONMATCHING: 94.5% - offsets of the name tables from the start of .rodata (not laid out yet) and the inlined push_back
 // inferred: command on a flag of the field (op 0 =, 1 +=, 2 -=, 3 *=, 4 /= the value type/value); while the log
 // is on, writes the change as a line into m384
 int GameEventScript::fn_8039BF04(int kind, int flag, int op, int type, int value) {
@@ -6622,7 +6622,6 @@ void GameEventScript::fn_803AB37C(CharaTask* chara) {
     }
 }
 
-// NONMATCHING: 98.3% - the inlined push_back computes the size of the old storage without the (end - begin)
 // inferred: writes the page changes of a log as lines "turn,kind,id,<page change>,<pages>," into m384
 void GameEventScript::PrintLog_unk(atn::SimpleArray<ScriptLog_unk>& log) {
     for (unsigned int i = 0; i < log.size(); i++) {
@@ -6630,6 +6629,7 @@ void GameEventScript::PrintLog_unk(atn::SimpleArray<ScriptLog_unk>& log) {
         if (entry.m10 == entry.m14) {
             continue;
         }
+        char line[256];
         char pages[256];
         if (entry.m10 == -1) {
             sprintf(pages, "START Page%d\0", entry.m14 + 1);
@@ -6638,14 +6638,12 @@ void GameEventScript::PrintLog_unk(atn::SimpleArray<ScriptLog_unk>& log) {
         } else {
             sprintf(pages, "Page%d -> %d", entry.m10 + 1, entry.m14 + 1);
         }
-        char line[256];
         sprintf(line, "%d,%s,%d,\x83y\x81[\x83W\x90\xD8\x82\xE8\x91\xD6\x82\xA6,%s,\0", mB0, lbl_8074EFC8[entry.m04],
                 entry.m08, pages);
         m384.push_back(std::string(line));
     }
 }
 
-// NONMATCHING: 97.2% - the inlined push_back (as PrintLog_unk)
 // inferred: while the log is on (m37C), writes the change of a flag of the field made outside the scripts
 // (scope 0: local "L", 1: global "G") as a line into m384
 void GameEventScript::fn_803AB96C(int scope, unsigned int index, int old, int value) {

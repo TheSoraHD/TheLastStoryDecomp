@@ -2,6 +2,39 @@
 // original instantiates the basic_string members here (their messages are in @stringBase0 before the column
 // names; the linker drops the copies): std/string_members.h. The original pool also ends with 5 unreferenced
 // NUL bytes after "Face" (not reproduced).
+#include "std/string.h"
+#include "std/vector_object_unk.h"
+
+namespace std {
+
+// inferred: clear and destructor of vector<string>: the end pointer is taken before the count (weak copy
+// 0x80223EE0). Before Event/DebugInfo_unk.h, whose inline functions use them.
+template <>
+inline void __vec_storage_unk<string>::clear() {
+    string* p = mData + mSize;
+    unsigned int n = mSize;
+    unsigned int& size = mSize;
+    size -= n;
+    for (; n != 0; n--) {
+        --p;
+        p->~string();
+    }
+}
+template <>
+inline void __vec_storage_unk<string>::__shrink_unk(unsigned int newSize) {
+    unsigned int size = mSize;
+    string* p = mData + size;
+    unsigned int n = size - newSize;
+    unsigned int& r = mSize;
+    r -= n;
+    for (; n != 0; n--) {
+        --p;
+        p->~string();
+    }
+}
+
+} // namespace std
+
 #include "Event/DebugInfo_unk.h"
 #include "game/GameConfig_unk.h"
 #include "Event/Manager.h"
@@ -85,6 +118,9 @@ inline const T& __vec_min_unk(const T& a, const T& b) {
     return (b < a) ? b : a;
 }
 
+// inferred: construct of the allocator (one inline level for the stack slot of the string copy)
+inline void __construct_string_unk(string* p, const string& x) { new (p) string(x); }
+
 // inferred: assignment (inlined in the weak copy of Event::DebugInfoColumn_unk::operator=, 0x80220660):
 // the old elements are assigned first, the rest destroyed or copy-constructed; when the new size is over
 // the capacity, the storage is cleared and freed before the new one is allocated. Defined here, not in
@@ -92,7 +128,7 @@ inline const T& __vec_min_unk(const T& a, const T& b) {
 // inferred: the assignment path returns early and the reallocation follows the if (the original lays out the
 // assignment path between the growth and the reallocation); the capacity is read once and the growth takes
 // the missing count by reference (kept in a register and in a stack slot)
-// NONMATCHING: 99.3% (weak copy 0x80220660) - registers of the size and of the count in the inlined shrink
+// NONMATCHING: 99.6% (weak copy 0x80220660) - the pointer and the zero of the tail loop (r28/r25) are swapped
 template <>
 inline vector<string>& vector<string>::operator=(const vector<string>& x) {
     if (this != &x) {
@@ -113,7 +149,7 @@ inline vector<string>& vector<string>::operator=(const vector<string>& x) {
             } else if (this->mSize < n) {
                 p = this->mData + this->mSize;
                 for (; mid != last; ++mid, ++p) {
-                    new (p) string(*mid);
+                    __construct_string_unk(p, *mid);
                     ++this->mSize;
                 }
             }
@@ -130,11 +166,27 @@ inline vector<string>& vector<string>::operator=(const vector<string>& x) {
         this->mCap = cap;
         string* p = this->mData + this->mSize;
         for (; first != last; ++first, ++p) {
-            new (p) string(*first);
+            __construct_string_unk(p, *first);
             ++this->mSize;
         }
     }
     return *this;
+}
+
+// inferred: the copy takes the range of the source through two accessors (weak copy 0x802212C4)
+inline const string* __strings_begin_unk(const vector<string>& v) { return v.mData; }
+inline const string* __strings_end_unk(const vector<string>& v) { return v.mData + v.mSize; }
+template <>
+inline vector<string>::vector(const vector<string>& x) {
+    MSL_VEC_ASSERT10_UNK;
+    MSL_VEC_ASSERT10_UNK;
+    __copy_init_unk(__strings_begin_unk(x), __strings_end_unk(x));
+}
+
+// inferred: push_back of elements with a destructor (std/vector_object_unk.h)
+template <>
+inline void vector<Event::DebugInfoColumn_unk>::__push_unk(size_type, const Event::DebugInfoColumn_unk& x) {
+    __vec_object_unk<Event::DebugInfoColumn_unk>::__push_unk(*this, x);
 }
 
 // inferred: reserve of the rows of a debug table (inlined in 0x80220168): the rows are copy-constructed

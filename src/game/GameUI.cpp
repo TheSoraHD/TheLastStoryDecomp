@@ -46,6 +46,7 @@ struct GameUIGauge_unk : public atn::D2A_Task {};
 #include "atn/D2A_TaskInstanceC.h"
 #include "atn/Color4f_unk.h"
 #include "std/vector_wstring.h"
+#include "std/vector_string_push_unk.h"
 #include "game/SetConfig.h"
 #include "game/Input_unk.h"
 #include "game/GameConfig_unk.h"

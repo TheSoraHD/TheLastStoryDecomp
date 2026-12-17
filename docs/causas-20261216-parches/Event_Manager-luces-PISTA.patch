@@ -1,0 +1,54 @@
+diff --git a/src/Event/Manager.cpp b/src/Event/Manager.cpp
+index 8845d3a..7b83de3 100644
+--- a/src/Event/Manager.cpp
++++ b/src/Event/Manager.cpp
+@@ -58,6 +58,49 @@
+ #include "atn/Lerp_unk.h"
+ #include "nw4r/math/triangular.h"
+ #include "std/string_members.h"
++#include "std/vector_object_unk.h"
++
++namespace std {
++
++inline void __mv_unk(const int* first, const int* last, int* out) { memmove(out, first, (last - first) * sizeof(int)); }
++inline void __er_unk(vector<int>& v, int* pos) { memmove(pos, pos + 1, (v.mData + v.mSize - pos - 1) * sizeof(int)); }
++template <>
++inline int* vector<int>::erase(int* pos) {
++    memmove(pos, pos + 1, (end() - pos - 1) * sizeof(int));
++    this->mSize--;
++    return pos;
++}
++// inferred: push_back of elements with their own copy (std/vector_object_unk.h)
++template <>
++inline void vector<atn::Light>::__push_unk(size_type, const atn::Light& x) {
++    __vec_object_unk<atn::Light>::__push_unk(*this, x);
++}
++
++template <class T> inline void* __vec_cap_ptr_unk(vector<T>& v) { return &v.mCap; }
++inline void __put_unk(int* p, const int& x) { *p = x; }
++inline void __putv_unk(int* p, int x) { *p = x; }
++inline void __pf_unk(vector<int>& v, const int& x) { v.mSize++; v.mData[v.mSize - 1] = x; }
++inline void __ap_unk(__vec_split_unk<int>& b, const int& x) { int* p = b.begin(); p[b.mSize] = x; b.mSize++; }
++template <>
++inline void vector<int>::__insert_realloc_unk(size_type n, const int& x) {
++    __vec_split_unk<int> buf(__vec_cap_ptr_unk(*this));
++    __vec_grow_sel_unk<int>::__alloc_split_unk(*this, buf, n);
++    __put_unk(buf.begin() + buf.mSize, x);
++    buf.mSize++;
++    __swap_out_unk(buf);
++}
++template <>
++inline void vector<int>::__push_unk(size_type n, const int& x) {
++    if (n < this->mCap) {
++        this->mSize = n + 1;
++        __put_unk(this->mData + (this->mSize - 1), x);
++        return;
++    }
++    __vec_object_unk<int>::__expand_by_unk(*this, 1);
++    __insert_realloc_unk(1, x);
++}
++
++} // namespace std
+ 
+ namespace std {
+ // inferred: the light settings keep the push_back of std/vector.h before the change of the capacity read: their

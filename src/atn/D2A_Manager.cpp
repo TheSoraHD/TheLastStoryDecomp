@@ -5,7 +5,7 @@
 #include "atn/Memory.h"
 #include "math/Vec.h"
 #include "atn/Vector4_unk.h"
-#include "std/vector.h"
+#include "std/vector_object_unk.h"
 #include "std/string_members.h"
 #include "atn/D2A_MessageTable_unk.h"
 #include "atn/D2A_Manager.h"
@@ -54,52 +54,13 @@ typedef atn::Vector4_unk D2A_IconUV_unk;
 #include "atn/D2A_IconRect_unk.h"
 
 namespace std {
-// inferred: the pieces are copied one by one when push_back reallocates and the buffer destroys
-// them before releasing its storage (as the lines of atn/D2A_MessageTable_unk.cpp)
-template <>
-struct __vec_split_unk<D2A_MsgPiece_unk> : public __vec_storage_unk<D2A_MsgPiece_unk> {
-    enum { __clear_src_unk = 1 }; // inferred: see std/vector.h
-    typedef D2A_MsgPiece_unk T;
-    __vec_split_unk(void* alloc) : mAlloc(alloc), mStart(0) {}
-    ~__vec_split_unk() {
-        T* b = begin();
-        T* p = b + this->mSize;
-        while (p > b) {
-            (--p)->~T();
-        }
-        this->mSize = 0;
-    }
-    T* begin() { return this->mData + mStart; }
-    void push_back(const T& x) {
-        new (begin() + this->mSize) T(x);
-        this->mSize++;
-    }
-    void __append_copies_unk(unsigned int n, const T& x) {
-        for (; n != 0; n--) {
-            push_back(x);
-        }
-    }
-    void __push_front_unk(T* first, T* last) {
-        T* p = begin();
-        while (last > first) {
-            --last;
-            new (--p) T(*last);
-            mStart--;
-            this->mSize++;
-        }
-    }
-    void* mAlloc;
-    unsigned int mStart;
-};
 
-// inferred: the old pieces were copied, so they stay in the buffer and are destroyed with it
+// inferred: push_back of elements with a destructor (std/vector_object_unk.h)
 template <>
-inline void vector<D2A_MsgPiece_unk>::__swap_out_unk(__vec_split_unk<D2A_MsgPiece_unk>& buf) {
-    buf.__push_front_unk(this->mData, this->mData + this->mSize);
-    __vec_swap_unk(this->mCap, buf.mCap);
-    __vec_swap_unk(this->mData, buf.mData);
-    __vec_swap_unk(this->mSize, buf.mSize);
+inline void vector<D2A_MsgPiece_unk>::__push_unk(size_type, const D2A_MsgPiece_unk& x) {
+    __vec_object_unk<D2A_MsgPiece_unk>::__push_unk(*this, x);
 }
+
 } // namespace std
 
 static const char* const sIconFiles[10] = {

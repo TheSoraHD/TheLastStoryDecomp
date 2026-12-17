@@ -9,11 +9,54 @@
 #include "Event/Path.h"
 #include "Event/MotionData.h"
 #include "std/string_members.h"
+#include "std/vector_object_unk.h"
 
 extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 extern "C" int fn_802180A8(const char* s); // inferred: motion id from its name
 extern "C" bool fn_800696B4();            // inferred: the platform is little endian (game/IffChunkFile_unk)
 extern "C" void* fn_8006BA8C(const char* path, unsigned long* size, int flag); // inferred: loads a file
+
+namespace std {
+
+// inferred: push_back of the data of the sequence (elements with a destructor, std/vector_object_unk.h)
+template <>
+inline void vector<Event::MotionData>::__push_unk(size_type, const Event::MotionData& x) {
+    __vec_object_unk<Event::MotionData>::__push_unk(*this, x);
+}
+template <>
+inline void vector<Event::AnimationData>::__push_unk(size_type, const Event::AnimationData& x) {
+    __vec_object_unk<Event::AnimationData>::__push_unk(*this, x);
+}
+template <>
+inline void vector<Event::EffectData>::__push_unk(size_type, const Event::EffectData& x) {
+    __vec_object_unk<Event::EffectData>::__push_unk(*this, x);
+}
+template <>
+inline void vector<Event::ModelData>::__push_unk(size_type, const Event::ModelData& x) {
+    __vec_object_unk<Event::ModelData>::__push_unk(*this, x);
+}
+template <>
+inline void vector<Event::DummyData>::__push_unk(size_type, const Event::DummyData& x) {
+    __vec_object_unk<Event::DummyData>::__push_unk(*this, x);
+}
+template <>
+inline void vector<Event::CameraData>::__push_unk(size_type, const Event::CameraData& x) {
+    __vec_object_unk<Event::CameraData>::__push_unk(*this, x);
+}
+template <>
+inline void vector<Event::PoseData>::__push_unk(size_type, const Event::PoseData& x) {
+    __vec_object_unk<Event::PoseData>::__push_unk(*this, x);
+}
+template <>
+inline void vector<Event::MovieData>::__push_unk(size_type, const Event::MovieData& x) {
+    __vec_object_unk<Event::MovieData>::__push_unk(*this, x);
+}
+template <>
+inline void vector<Event::StringData>::__push_unk(size_type, const Event::StringData& x) {
+    __vec_object_unk<Event::StringData>::__push_unk(*this, x);
+}
+
+} // namespace std
 
 namespace Event {
 

@@ -15,6 +15,21 @@
 #include "math/Vec.h"
 #include "std/string_members.h"
 #include "atn/DrawHelper.h"
+#include "std/vector_object_unk.h"
+
+namespace std {
+
+// inferred: push_back of elements with a destructor (std/vector_object_unk.h)
+template <>
+inline void vector<BigMulueCapsule_unk>::__push_unk(size_type, const BigMulueCapsule_unk& x) {
+    __vec_object_unk<BigMulueCapsule_unk>::__push_unk(*this, x);
+}
+template <>
+inline void vector<BigMulueSphere_unk>::__push_unk(size_type, const BigMulueSphere_unk& x) {
+    __vec_object_unk<BigMulueSphere_unk>::__push_unk(*this, x);
+}
+
+} // namespace std
 
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 extern "C" int strcmp(const char* a, const char* b);
