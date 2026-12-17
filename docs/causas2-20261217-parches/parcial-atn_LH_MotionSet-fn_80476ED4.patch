@@ -1,0 +1,40 @@
+diff --git a/src/atn/LH_MotionSet.cpp b/src/atn/LH_MotionSet.cpp
+index 0a94a9c..bf02299 100644
+--- a/src/atn/LH_MotionSet.cpp
++++ b/src/atn/LH_MotionSet.cpp
+@@ -5,7 +5,7 @@
+ #include "atn/LoaderFind_unk.h"
+ #include "atn/Csv.h"
+ #include "gmk/SeTable.h"
+-#include "std/vector.h"
++#include "std/vector_object_unk.h"
+ #include "atn/ResRef_unk.h"
+ #include "atn/Model_unk.h"
+ 
+@@ -18,6 +18,26 @@ struct MotionSetLine_unk {
+     atn::FixedString_unk<0x100> mPath; // 0x04
+ };
+ 
++
++namespace std {
++template <>
++inline void vector<MotionSetLine_unk>::__push_unk(size_type n, const MotionSetLine_unk& x) {
++    typedef __vec_object_unk<MotionSetLine_unk> O;
++    if (n < mCap) {
++        O::__push_fast_unk(*this, n, x);
++        return;
++    }
++    __expand_by_cap_unk(1, mCap);
++    __vec_split_unk<MotionSetLine_unk> buf(&mCap);
++    size_type cap = __grow_cap_unk(n + 1 - mCap);
++    buf.mData = __vec_alloc_sel_unk<MotionSetLine_unk>::alloc(cap);
++    buf.mCap = cap;
++    buf.mStart = mSize;
++    buf.__append_copies_unk(1, x);
++    __swap_out_unk(buf);
++}
++}
++
+ typedef int (*MotionSetCallback_unk)(const char* name); // inferred: motion name to id
+ 
+ 
