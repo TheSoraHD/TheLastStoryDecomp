@@ -516,8 +516,10 @@ void Em001Necromancer::vf10() {
     fn_80145334();
 }
 
-// NONMATCHING: 98.9% - r28/r29 of the text and of the layout address swapped (same open case as
-// Em208Queen::vf14)
+// inferred: layout of a task (name invented; register order of vf14)
+static inline atn::D2A_Layout_unk* LayoutOf_unk(atn::D2A_Task* task) {
+    return &task->mData.m10;
+}
 void Em001Necromancer::vf14() {
     fn_80149A30();
     if (m15BC->IsFlag_unk(4)) {
@@ -538,9 +540,9 @@ void Em001Necromancer::vf14() {
             SetPaneValue_unk(&GetSlash_unk(this)->mData.m10, "base_point", 1, screen.y);
             const wchar_t* text = lbl_8087F1E4->Get_unk(0x2D9);
             if (text != 0) {
-                SetPaneText_unk(&GetSlash_unk(this)->mData.m10, "string0001(1)", text);
-                SetPaneText_unk(&GetSlash_unk(this)->mData.m10, "string0005(1)", text);
-                SetPaneText_unk(&GetSlash_unk(this)->mData.m10, "string0006(1)", text);
+                SetPaneText_unk(LayoutOf_unk(GetSlash_unk(this)), "string0001(1)", text);
+                SetPaneText_unk(LayoutOf_unk(GetSlash_unk(this)), "string0005(1)", text);
+                SetPaneText_unk(LayoutOf_unk(GetSlash_unk(this)), "string0006(1)", text);
             }
         }
     }

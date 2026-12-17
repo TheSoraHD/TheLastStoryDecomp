@@ -1087,8 +1087,14 @@ inline void Em101ElderZesya::PlayBarrierM_unk(atn::EffectManager* mgr, atn::EfpF
     mgr->fn_8023A8B4(efp, 0, 0, pos, rot, *(const Color4f_unk*)&(&m16C0)[kind], -1, -1, 1, 1.5f);
 }
 
-// NONMATCHING: 98.87% - the argument scheduling of the second and third barrier effects (r4/r5/r7/r8; 4
-// variants); the dead `b` of the look point flag comes from an if/else in ElderLook_unk::Set_unk
+// inferred: GameCamera::fn_8026610C written through the camera (name invented; fn_80259AB4)
+static inline void LookPos_unk(GameCamera& c, const atn::Vector3& pos, float f, int keep) {
+    c.mTarget.m01 = c.mTarget.m00;
+    c.mTarget.m00 = 1;
+    c.mTarget.mPos = pos;
+    c.mTarget.m24 = f;
+    c.mTarget.m04 = keep != 0 ? c.mTarget.m08 : 0;
+}
 // inferred: changes the state of a barrier (0 up, 1 hit, 2 broken) and plays its three effects
 void Em101ElderZesya::fn_80259AB4(int index, int state) {
     Barrier_unk::Colli_unk* c = &m151C[index].m04;
@@ -1121,11 +1127,13 @@ void Em101ElderZesya::fn_80259AB4(int index, int state) {
             atn::EffectManager* mgr = lbl_8087F3C0;
             PlayBarrierM_unk(mgr, &m161C, pos, rot, c->mKind);
             atn::EffectManager* mgr2 = lbl_8087F3C0;
-            PlayBarrierM_unk(mgr2, &m161C, pos1, rot1, c->mKind);
+            const Color4f_unk& color1 = *(const Color4f_unk*)&(&m16C0)[c->mKind];
+            mgr2->fn_8023A8B4(&m161C, 0, 0, pos1, rot1, color1, -1, -1, 1, 1.5f);
             atn::EffectManager* mgr3 = lbl_8087F3C0;
-            PlayBarrierM_unk(mgr3, &m161C, pos2, rot2, c->mKind);
+            const Color4f_unk& color2 = *(const Color4f_unk*)&(&m16C0)[c->mKind];
+            mgr3->fn_8023A8B4(&m161C, 0, 0, pos2, rot2, color2, -1, -1, 1, 1.5f);
             GameTask* field = lbl_8087F430;
-            field->mCamera.fn_8026610C(pos, 0.0f, 0);
+            LookPos_unk(field->mCamera, pos, 0.0f, 0);
         }
         lbl_8087F430->fn_80370AE4(0xCA, 1);
         if (c->mKind == 3) {

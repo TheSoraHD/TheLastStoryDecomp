@@ -1,0 +1,147 @@
+--- a/src/game/Em101ElderZesya.cpp
++++ b/src/game/Em101ElderZesya.cpp
+@@ -321,11 +321,41 @@
+ // inferred: rotation z, y, x of a matrix (as ChaserRotZYX_unk in game/ChaserNpc.cpp)
+ inline void ElderRotZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
+     m.SetIdentity();
+-    __MtxRotate(m.m, 'z', rot.z);
+-    __MtxRotate(m.m, 'y', rot.y);
+-    __MtxRotate(m.m, 'x', rot.x);
++    if (0.0f != rot.z) {
++        atn::Matrix3x4::RotateAxis_unk(m, 'z', rot.z);
++    }
++    if (0.0f != rot.y) {
++        atn::Matrix3x4::RotateAxis_unk(m, 'y', rot.y);
++    }
++    if (0.0f != rot.x) {
++        atn::Matrix3x4::RotateAxis_unk(m, 'x', rot.x);
++    }
+ }
+ 
++static inline void StartLook_unk(GameCameraTarget_unk* const& t, const atn::Vector3& pos, float f, int keep) {
++    t->m01 = t->m00;
++    t->m00 = 1;
++    t->mPos = pos;
++    t->m24 = f;
++    t->m04 = keep != 0 ? t->m08 : 0;
++}
++static inline void SetLook_unk(atn::Vector3* const& p, const atn::Vector3& pos) {
++    *p = pos;
++}
++static inline void TurnY_unk(atn::Vector3& v, const atn::Vector3& from, float rad) {
++    v = from;
++    Mtx m;
++    PSMTXRotRad(m, 'y', rad);
++    PSMTXMultVec(m, &v, &v);
++}
++static inline void BlowAway_unk(CharaTask* player) {
++    atn::Vector3 dir(0.0f, 0.0f, 1.0f);
++    Mtx m;
++    PSMTXRotRad(m, 'y', player->mRot.y);
++    PSMTXMultVec(m, &dir, &dir);
++    atn::Vector3 back(-dir.x, -dir.y, -dir.z);
++    player->fn_8015E7A0(back, -1, 0);
++}
+ // NONMATCHING: 97.84% - stack slots of the barrier vectors/matrices and of the player block, a frsp of the z
+ // rotation and r0/r3 of two stores (8 variants: temporaries, case order, rotation inline, array init)
+ void Em101ElderZesya::vf10() {
+@@ -339,8 +369,8 @@
+             m58C = 6;
+             m14C8 = 0;
+             fn_8016DA4C();
+-            m14D4 = 1;
+             mColli.mFlags |= 1;
++            m14D4 = 1;
+             m16A0->fn_8025D6D0();
+             m14D8 = mPos;
+             m14E4 = mRot;
+@@ -389,8 +419,8 @@
+     }
+     if (m15F4 != 0) {
+         if (m1680 < 4) {
+-            m1650 = 1;
+             Barrier_unk* b = &m151C[m1680];
++            m1650 = 1;
+             if (b->m04.mDesc != 0) {
+                 m1654 = b->m04.mDesc->mPos;
+                 m1654.y += 0.5f * sChantOffset_unk.y;
+@@ -415,8 +445,10 @@
+         atn::Vector3 offs[3];
+         offs[0] = atn::Vector3(0.0f, 0.0f, 0.0f);
+         offs[1] = atn::Vector3(-sChantOffset_unk.x, 0.0f, -sChantOffset_unk.x);
++        float yaw = rot.y;
++        atn::Matrix3x4 t;
+         Mtx m;
+-        PSMTXRotRad(m, 'y', rot.y);
++        PSMTXRotRad(m, 'y', yaw);
+         PSMTXMultVec(m, &offs[1], &offs[1]);
+         offs[2] = atn::Vector3(sChantOffset_unk.x, 0.0f, -sChantOffset_unk.x);
+         atn::Matrix3x4 m2;
+@@ -430,10 +462,10 @@
+             if (c->mObjects[i][j] == 0) {
+                 continue;
+             }
+-            atn::Vector3 r = rot;
++            atn::Vector3 r;
++            atn::VecAssign_unk(r, rot);
+             r.y += angles[j];
+             atn::Vector3 p = pos + offs[j];
+-            atn::Matrix3x4 t;
+             t.SetIdentity();
+             atn::Matrix3x4 m3;
+             ElderRotZYX_unk(m3, r);
+@@ -474,12 +506,7 @@
+             if (!player->mStatus.IsState_unk(0x20)) {
+                 player->fn_8015ECC4();
+             } else {
+-                atn::Vector3 dir(0.0f, 0.0f, 1.0f);
+-                Mtx m;
+-                PSMTXRotRad(m, 'y', player->mRot.y);
+-                PSMTXMultVec(m, &dir, &dir);
+-                atn::Vector3 back(-dir.x, -dir.y, -dir.z);
+-                player->fn_8015E7A0(back, -1, 0);
++                BlowAway_unk(player);
+                 player->vf44();
+             }
+         }
+@@ -499,12 +526,11 @@
+             break;
+         case 10: {
+             m638 = m1518;
+-            float y = mPos.y;
+-            float wait2 = (float)m1518->mC0;
++            mFBC = (float)m1518->mC0;
+             mFB8 += 1.0f;
+-            mFBC = wait2;
+-            if (y - m1668.y < 12.0f) {
+-                mPos.y = y + 0.08f;
++            float limit = 12.0f;
++            if (mPos.y - m1668.y < limit) {
++                mPos.y += 0.08f;
+             }
+             if (mFB8 >= (float)m638->mC0) {
+                 mFB8 = 0.0f;
+@@ -547,8 +573,8 @@
+             break;
+         case 14: {
+             if (mMotion.mTracks[0].m08 < 25.0f) {
+-                m1654 = mPos;
+                 m1650 = 1;
++                m1654 = mPos;
+                 m1654.y += 25.0f;
+             }
+             float frame = mMotion.mTracks[0].m08;
+@@ -586,11 +612,11 @@
+     if (m1650 != 0) {
+         if (m164C == 0) {
+             field->mCamera.m834 = this;
+-            field->mCamera.fn_8026610C(m1654, 0.0f, 0);
++            StartLook_unk(&field->mCamera.mTarget, m1654, 0.0f, 0);
+             m164C = 1;
+         } else {
+             field->mCamera.m834 = this;
+-            field->mCamera.mTarget.mPos = m1654;
++            SetLook_unk(&field->mCamera.mTarget.mPos, m1654);
+         }
+     } else if (m164C != 0) {
+         field->mCamera.m834 = 0;

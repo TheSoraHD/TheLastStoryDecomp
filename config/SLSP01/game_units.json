@@ -1721,7 +1721,7 @@
   "classes": [
    "Em306GurgBeast"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em308InvertCrab.cpp",
@@ -1749,7 +1749,7 @@
   "classes": [
    "Em309GhoulSimple"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em310Gargoyle.cpp",

@@ -11,6 +11,8 @@
 #include "game/PlayerTask.h"
 #include "chr/ControlChant.h"
 #include "math/Vec.h"
+#include "atn/Segment_unk.h"
+#include "game/HitUtil_unk.h"
 #include "math/VecAssign_unk.h"
 #include "chr/ControlBase.h"
 #include "chr/ControlReflectLaser.h"
@@ -433,8 +435,16 @@ void Em316LaserSphere::vf3C(HitMsg_unk* msg, int) {
     vf40(msg);
 }
 
-// NONMATCHING: 99.16% - stack slots of the inlined fn_80318648 (pos/translation swapped) and the offset of
-// "spine1" in the pool; ~12 variants (locals, chained copies, accessors)
+// inferred: the sphere falls to the height of the target (name invented; stack order of vf40)
+static inline void Fall_unk(Em316LaserSphere* s) {
+    atn::Vector3 pos = s->fn_80318648(s->m14B8);
+    s->m1510 = s->m1504 = s->mPos;
+    if (s->m1510.y > pos.y) {
+        s->m1510.y = pos.y;
+    }
+    s->m151C = 0.0f;
+}
+
 void Em316LaserSphere::vf40(HitMsg_unk* hit) {
     if ((mStatus.m0C & 0x20) == 0x20) {
         fn_8031A484();
@@ -443,12 +453,7 @@ void Em316LaserSphere::vf40(HitMsg_unk* hit) {
     HitInfo_unk* data = hit->mData;
     if (data != 0 && (data->m90.mFlags & 0x800000) == 0x800000) {
         SetState_unk(12);
-        atn::Vector3 pos = fn_80318648(m14B8);
-        m1510 = m1504 = mPos;
-        if (m1510.y > pos.y) {
-            m1510.y = pos.y;
-        }
-        m151C = 0.0f;
+        Fall_unk(this);
         return;
     }
     fn_80319C10();
@@ -457,21 +462,31 @@ void Em316LaserSphere::vf40(HitMsg_unk* hit) {
 // NONMATCHING: 99.80% - only the offset of "spine1" in @stringBase0 (strings of vf10 not written yet)
 // NONMATCHING: 99.69% - stack layout: the original keeps the two sums of the inline at the bottom of the
 // frame and the locals of the effect above the rotation; ~12 variants
-void Em316LaserSphere::vf80(const atn::Vector3& pos, const atn::Vector3& offset) {
-    atn::Vector3 epos;
-    atn::Vector3 erot;
-    Color4f_unk color;
+// inferred: first half of vf80 (names invented): the position, then the rotation from the direction, with the
+// stack slots of the original
+static inline void Turn_unk(Em316LaserSphere* self, atn::Vector3 rot) {
+    rot.fn_80139F60();
+    self->mRot = rot;
+}
+static inline void Appear_unk(Em316LaserSphere* self, const atn::Vector3& pos, const atn::Vector3& offset) {
     int zero = 0;
-    SetState_unk(6);
-    SetAppear_unk(pos, offset);
+    self->SetState_unk(6);
+    self->m14D8 = pos + offset;
+    self->m14E4 = pos + offset;
+    self->mPos = self->m14E4;
     if (offset.x == 0.0f && offset.y == 0.0f && offset.z == 0.0f) {
         zero = 1;
     }
     if (!zero) {
-        atn::Vector3 rot(offset);
-        rot.fn_80139F60();
-        mRot = rot;
+        Turn_unk(self, offset);
     }
+}
+
+void Em316LaserSphere::vf80(const atn::Vector3& pos, const atn::Vector3& offset) {
+    atn::Vector3 epos;
+    atn::Vector3 erot;
+    Color4f_unk color;
+    Appear_unk(this, pos, offset);
     erot.x = 0.0f;
     erot.y = 0.0f;
     erot.z = 0.0f;
@@ -537,8 +552,12 @@ void Em316LaserSphere::fn_803176D0() {
         Em316LaserSphere* sphere = (Em316LaserSphere*)e;
         bool inserted = false;
         for (Em316LaserSphere** it = spheres.begin(); it != spheres.end(); ++it) {
-            int key = SharedTarget_unk(sphere)->m50;
-            if (SharedTarget_unk(*it)->m50 >= key) {
+            CharaTask* leader = lbl_8087F8A0->mHead;
+            unsigned int shared = leader->mFlag28;
+            CharaTask* a = shared ? leader : sphere->m14D4;
+            int key = a->m50;
+            CharaTask* b = shared ? leader : (*it)->m14D4;
+            if (b->m50 >= key) {
                 spheres.insert(it, sphere);
                 inserted = true;
                 break;
@@ -601,13 +620,23 @@ inline float LaserRand_unk(float lo, float hi) {
     return lo + (hi - lo) * ((float)rand() / 32767.0f);
 }
 // inferred: rotation matrix y, x, z (as ZesyaRotZYX_unk of game/Em101LittleZesya.cpp; name invented)
-inline void LaserRotYXZ_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
-    m.SetIdentity();
-    __MtxRotate(m.m, 'y', rot.y);
-    __MtxRotate(m.m, 'x', rot.x);
-    __MtxRotate(m.m, 'z', rot.z);
+inline void LaserRotYXZ_unk(atn::Matrix3x4* p, const atn::Vector3& rot) {
+    p->SetIdentity();
+    if (0.0f != rot.y) {
+        atn::Matrix3x4::RotateAxis_unk(*p, 'y', rot.y);
+    }
+    if (0.0f != rot.x) {
+        atn::Matrix3x4::RotateAxis_unk(*p, 'x', rot.x);
+    }
+    if (0.0f != rot.z) {
+        atn::Matrix3x4::RotateAxis_unk(*p, 'z', rot.z);
+    }
 }
 
+// inferred: same from three angles (name invented)
+inline void LaserRotAngles_unk(atn::Matrix3x4* p, float x, float y, float z) {
+    LaserRotYXZ_unk(p, atn::Vector3(x, y, z));
+}
 // inferred: random place around `t` at m1500 (zero without a target); name invented
 inline atn::Vector3 LaserMovePlace_unk(Em316LaserSphere* self, CharaTask* t) {
     if (t == 0) {
@@ -615,9 +644,11 @@ inline atn::Vector3 LaserMovePlace_unk(Em316LaserSphere* self, CharaTask* t) {
     }
     atn::Vector3 center = self->fn_80318648(t);
     atn::Vector3 ofs(0.0f, 0.0f, self->m1500 * LaserRand_unk(1.0f, 1.2f));
-    atn::Vector3 rot(LaserRand_unk(0.0f, -0.7853982f), LaserRand_unk(0.0f, 6.2831855f), 0.0f);
+    float roll = 0.0f;
+    float yaw = LaserRand_unk(0.0f, 6.2831855f);
+    float pitch = LaserRand_unk(0.0f, -0.7853982f);
     atn::Matrix3x4 m;
-    LaserRotYXZ_unk(m, rot);
+    LaserRotAngles_unk(&m, pitch, yaw, roll);
     PSMTXMultVec(m.m, &ofs, &ofs);
     return center + ofs;
 }
@@ -626,32 +657,38 @@ inline atn::Vector3 LaserMovePlace_unk(Em316LaserSphere* self, CharaTask* t) {
 // a random place around the target (state 7)
 // NONMATCHING: 90.8% - the original keeps the zero and the random yaw in f31/f30 and one more saved GPR (the
 // MoveWait read twice); 4 variants
+// inferred: bodies of fn_80317EF8 (names invented; their stack slots are those of inlines)
+static inline void StartMove_unk(Em316LaserSphere* self) {
+    self->SetState_unk(7);
+    self->fn_80318648(self->m14B8);
+    self->m1504 = self->mPos;
+    self->m1510 = LaserMovePlace_unk(self, self->m14B8);
+    self->m151C = 0.0f;
+    fn_800C344C(sSounds_unk[2], &self->mPos, 0, -1, 1.0f);
+}
+static inline void Fire_unk(Em316LaserSphere* self) {
+    self->SetState_unk(8);
+    fn_80232B7C(self, 0x3E8);
+    LaserEffect_unk(&self->m1590, &self->mMotion);
+}
 void Em316LaserSphere::fn_80317EF8() {
     CharaTask* target = m14B8;
     if (target == 0) {
         return;
     }
-    atn::Vector3 d = mPos - fn_80318648(target);
-    PSVECMag(&d);
+    atn::Vector3 spine = fn_80318648(target);
+    PSVECMag(&(mPos - spine));
     if (m1574 < 0) {
-        SetState_unk(8);
-        fn_80232B7C(this, 0x3E8);
-        LaserEffect_unk(&m1590, &mMotion);
+        Fire_unk(this);
         return;
     }
-    int wait = m1C88 + rand() % m1C88;
+    int wait = m1C88;
+    wait += rand() % m1C88;
     if (fn_80316F74(&mStatus) || mStatus.IsState_unk(0x800000)) {
         wait *= 3;
     }
     if (m1520 > wait) {
-        SetState_unk(7);
-        fn_80318648(m14B8);
-        m1504 = mPos;
-        atn::Vector3 to;
-        to = LaserMovePlace_unk(this, m14B8);
-        m1510 = to;
-        m151C = 0.0f;
-        fn_800C344C(sSounds_unk[2], &mPos, 0, -1, 1.0f);
+        StartMove_unk(this);
     }
 }
 
@@ -675,8 +712,7 @@ void Em316LaserSphere::fn_80318594() {
 }
 
 atn::Vector3 Em316LaserSphere::fn_80318648(CharaTask* chara) {
-    atn::Model* model = &chara->mMotion;
-    MtxPtr m = model->GetNodeMtx_unk("spine1");
+    MtxPtr m = chara->GetModel_unk()->GetNodeMtx_unk("spine1");
     atn::Vector3 pos(0.0f, 0.0f, 0.0f);
     if (m != 0) {
         pos = ((atn::Matrix3x4*)m)->GetTrans_unk();
@@ -710,18 +746,23 @@ CharaTask* Em316LaserSphere::fn_80318A30() {
 
 // inferred: the magic `data` of `chara` targets `target` (bullet manager); returns < 0 when not (as in
 // game/Em403WarLion.cpp)
-extern "C" int fn_80051BC4(const atn::ColliCapsuleShape_unk* a, const atn::ColliCapsuleShape_unk* b);
+extern "C" int fn_80051BC4(const Segment_unk* a, const atn::ColliCapsuleShape_unk* b);
 
 // inferred: `chara` aims at the sphere: the magic it holds (state 6/30) once fired, its magic or skill, or the
 // line of its aimed shot crosses the capsule of the sphere
-// NONMATCHING: 98.4% - the original frame is 0x10 bytes smaller (slots of the lines and of the rotation), the
-// state test in r0 and the bullet manager loaded after the skill; 6 variants
+static inline unsigned int IsFlag31_unk(const CharaTask* c) {
+    return c->mFlag31;
+}
+static inline unsigned int IsFlag6_unk(const CharaTask* c) {
+    return c->mFlag6;
+}
+
 int Em316LaserSphere::fn_80318AA4(CharaTask* chara) {
     if (chara->IsActive_unk()) {
         if (chara->m55C == 6 && chara->m560 == 30) {
             chr::ControlMagic* magic = static_cast<chr::ControlMagic*>(fn_80318F90(chara)); // inferred: state 6/30
             if (chara->mC58.mC4 == this && magic->m1D != 0) {
-                atn::ColliCapsuleShape_unk line;
+                Segment_unk line;
                 line.mStart = chara->mPos;
                 line.mStart.y += 20.0f;
                 atn::VecAssign_unk(line.mEnd, line.mStart + magic->vf18() * 200.0f);
@@ -735,20 +776,20 @@ int Em316LaserSphere::fn_80318AA4(CharaTask* chara) {
                     return 1;
                 }
             } else {
-                if (lbl_8087F048->fn_800FBA9C(chara, this, chara->m638, -1, 0.0f) >= 0) {
+                if (lbl_8087F048->fn_800FBA9C(chara, this, chara->fn_80339F6C(), -1, 0.0f) >= 0) {
                     return 1;
                 }
-                float rot = chara->fn_80158E1C().ToRotation_unk().y;
-                if (lbl_8087F048->fn_800FBA9C(chara, this, chara->m638, -1,
+                const float& rot = chara->fn_80158E1C().ToRotation_unk().y;
+                if (lbl_8087F048->fn_800FBA9C(chara, this, chara->fn_80339F6C(), -1,
                                 atn::WrapAngle_unk(rot - chara->mRot.y)) >= 0) {
                     return 1;
                 }
             }
-        } else if (chara->mFlag6 || (chara->mFlag31 && chara->mC48 != 0)) {
+        } else if (IsFlag6_unk(chara) || (IsFlag31_unk(chara) && chara->mC48 != 0)) {
             atn::Vector3 from;
             atn::Vector3 dir;
             ((BattleCharaTask*)chara)->fn_800E932C(&from, &dir, 1);
-            atn::ColliCapsuleShape_unk line;
+            Segment_unk line;
             line.mStart = from;
             atn::VecAssign_unk(line.mEnd, from + dir * 200.0f);
             if (fn_80051BC4(&line, (atn::ColliCapsuleShape_unk*)&mColli.m3C)) {
@@ -896,11 +937,17 @@ extern "C" inline atn::Matrix3x4 fn_800F80A8(const atn::Vector3& pos) {
     return m;
 }
 extern "C" inline void fn_800F80B8(MtxPtr mtx, const atn::Vector3* rot) {
-    ((atn::Matrix3x4*)mtx)->RotateZYX_unk(*rot);
+    atn::Matrix3x4 t;
+    atn::Matrix3x4 m;
+    atn::Matrix3x4* p = &m;
+    MakeRotZYX_unk(p, *rot);
+    PSMTXConcat(mtx, p->m, t.m);
+    *(atn::Matrix3x4*)mtx = t;
 }
 extern "C" inline void fn_800F8290(MtxPtr mtx, float x, float y, float z) {
+    atn::Vector3 v(x, y, z);
     Mtx s;
-    PSMTXScale(s, x, y, z);
+    PSMTXScale(s, v.x, v.y, v.z);
     Mtx t;
     PSMTXConcat(mtx, s, t);
     __MtxCopy(mtx, t);
@@ -989,7 +1036,6 @@ void Em316LaserSphere::fn_80319C10() {
 
 // inferred: fires the laser at the target (state 9): the beam goes from the edge of the sphere to "spine1" of the
 // target, its matrix is translated, rotated along the beam and scaled to its length (in 50 units)
-// NONMATCHING: 98.3% - stack slots of the temporaries and of the matrices of the inlined helpers; 2 variants
 void Em316LaserSphere::fn_80319C90() {
     int wait = m1C84;
     m1574 = wait + rand() % wait;
@@ -1008,12 +1054,10 @@ void Em316LaserSphere::fn_80319C90() {
     float len = PSVECMag(&m155C) / 50.0f;
     PSVECNormalize(&m155C, &m155C);
     atn::Vector3 rot = m155C.ToRotation_unk();
-    atn::Vector3 start = mPos + m155C * m5B0;
-    m15B8 = fn_800F80A8(start);
+    m15B8 = fn_800F80A8(mPos + m155C * m5B0);
     fn_800F80B8(m15B8.m, &rot);
     m15E8 = m15B8;
-    atn::Vector3 scale(1.0f, 1.0f, len);
-    fn_800F8290(m15B8.m, scale.x, scale.y, scale.z);
+    fn_800F8290(m15B8.m, 1.0f, 1.0f, len);
     fn_80232B7C(this, 0x3E8);
     lbl_8087F3C0->fn_8023A680(&m159C, -1, 5, &m15B8, 0, 0, 0, 0, -1, 1, 1.0f);
     lbl_8087F3C0->fn_8023A680(&m15A8, -1, 5, &m15E8, 0, 0, 0, 0, -1, 1, 1.0f);

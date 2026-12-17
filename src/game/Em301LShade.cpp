@@ -17,6 +17,7 @@
 #include "game/PlayerTask.h"
 #include "game/SkillEffectManager.h"
 #include "math/Vec.h"
+#include "math/VecAssign_unk.h"
 #include "std/string.h"
 #include "std/string_members.h"
 #include "game/MapTask.h"
@@ -76,6 +77,23 @@ struct ColliManager_unk;
 extern "C" ColliManager_unk* lbl_8087EE98;
 
 // inferred: plays an effect on the model (same as in game/Em305Vampire.cpp; names invented)
+// inferred: PlayEffect_unk with the manager as a parameter (read first; fn_802D4628)
+static inline void PlayEffectM_unk(atn::EffectManager* mgr, atn::EfpFile* efp, atn::Model* model) {
+    atn::Vector3 pos;
+    atn::Vector3 rot;
+    Color4f_unk color;
+    rot.x = 0.0f;
+    rot.y = 0.0f;
+    rot.z = 0.0f;
+    pos.x = 0.0f;
+    pos.y = 0.0f;
+    pos.z = 0.0f;
+    color.r = 1.0f;
+    color.g = 1.0f;
+    color.b = 1.0f;
+    color.a = 1.0f;
+    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+}
 static inline void PlayEffect_unk(atn::EfpFile* efp, atn::Model* model) {
     atn::Vector3 pos;
     atn::Vector3 rot;
@@ -1139,14 +1157,16 @@ void Em301LShade::fn_802D4378() {
 // inferred: state 9 (absorbs the party): binds the targets of m15AC at frame 10, pulls them to the head
 // (frames 21-90) and deals the damage (the rate goes down with each absorption, "absorb_subtract_rate",
 // down to "absorb_min_rate"), pushes them away and back to state 0
-// NONMATCHING: 95.3% - registers and stack slots: the original keeps the model of the node lookups in a
-// saved register (r20-r31 against r23-r31) and orders the loads of the pull loop differently
+// inferred: accessor of the battle manager (name invented; read before vfAC in fn_802D4628)
+static inline BattleTask* Mgr_unk() {
+    return lbl_8087F048;
+}
 void Em301LShade::fn_802D4628() {
     if (m14E8 == 10) {
-        m1570 = GetNodePos_unk(mMotion.GetNodeMtx_unk("head"));
+        m1570 = GetNodePos_unk(GetModel_unk()->GetNodeMtx_unk("head"));
         fn_80232B7C(this, 12);
         for (unsigned int i = 0; i < m15AC.size(); i++) {
-            m15AC[i].m10 = GetNodePos_unk(m15AC[i].mChara->mMotion.GetNodeMtx_unk("hips"));
+            m15AC[i].m10 = GetNodePos_unk(m15AC[i].mChara->GetModel_unk()->GetNodeMtx_unk("hips"));
             m15AC[i].m04 = m15AC[i].m10;
             lbl_8087F3C0->fn_8023A680(&m157C, -1, 6, &m15AC[i].m04, 0, 0, 0, 0, -1, 1, 1.0f);
             PlayEffect_unk(&m15A0, (atn::Model*)&m15AC[i].mChara->mMotion);
@@ -1154,40 +1174,34 @@ void Em301LShade::fn_802D4628() {
     }
     if (m14E8 == 25) {
         fn_80232B7C(this, 15);
-        PlayEffect_unk(&m1594, (atn::Model*)&mMotion);
+        PlayEffectM_unk(lbl_8087F3C0, &m1594, (atn::Model*)&mMotion);
     }
     if (20 < m14E8 && m14E8 <= 90) {
         float t = (m14E8 - 20) / 70.0f;
-        float a = 1.0f - t * t;
-        float b = t * t;
-        float c = 1.0f - t;
         for (unsigned int i = 0; i < m15AC.size(); i++) {
-            ShadeTarget_unk* e = &m15AC[i];
-            atn::Vector3 from = e->m10 * a;
-            atn::Vector3 to = m1570 * b;
-            e->m04 = to + from;
-            float startY = m15AC[i].m10.y;
-            m15AC[i].m04.y = m1570.y * t + c * startY;
+            m15AC[i].m04 = m1570 * (t * t) + m15AC[i].m10 * (1.0f - t * t);
+            m15AC[i].m04.y = m1570.y * t + (1.0f - t) * m15AC[i].m10.y;
         }
     }
     if (m14E8 > 100) {
         lbl_8087F3C0->fn_80239DAC(this, 12, 0);
+        int total = 0;
         DamageResult_unk damage;
         damage.mType = 1;
-        int total = 0;
+        CharaTask* chara;
         for (unsigned int i = 0; i < m15AC.size(); i++) {
-            CharaTask* chara = m15AC[i].mChara;
+            chara = m15AC[i].mChara;
             float rate = MAX(m156C, m1564 - m1568 * m1560);
             float life = chara->mStatus.m04;
-            int hp = (int)life;
-            damage.mDamage = hp + 1;
             total -= (int)(life * rate) + 1;
-            chara->mStatus.fn_8012DF7C(hp + 1, 0, 0);
-            lbl_8087F048->fn_80108C10(&damage, chara->vfAC(), this, chara, 0, 0);
+            int hp = (int)life + 1;
+            damage.mDamage = hp;
+            chara->mStatus.fn_8012DF7C(hp, 0, 0);
+            Mgr_unk()->fn_80108C10(&damage, chara->vfAC(), this, chara, 0, 0);
             lbl_8087F048->fn_80107850((atn::Model*)&chara->mMotion);
-            atn::Vector3 rot = chara->mRot.ToRotation_unk();
             atn::Vector3 dir;
-            dir = rot * -1.0f;
+            atn::VecAssign_unk(dir, chara->mRot.ToRotation_unk() * -1.0f);
+            dir.y = 0.0f;
             dir.Normalize_unk();
             dir *= 0.01f;
             chara->fn_8015E7A0(dir, -1, 0);
@@ -1429,7 +1443,7 @@ void Em301LShade::fn_802D5D18(int kind) {
                 unsigned int index = ShadeRand_unk(list.mSize);
                 list.mData[index]->mStatus.fn_8013310C(0x100, 0);
                 list.mData[index]->fn_80166D3C(1);
-                list.erase(&list.mData[index]);
+                list.erase(&list[index]);
                 done = 1;
             }
         }
@@ -1511,8 +1525,8 @@ void Em301LShade::fn_802D67F8(int index) {
         if (places.size() <= i) {
             break;
         }
-        EnemyTask* e = enemies[i];
         gs::WarpPoint* place = places[i];
+        EnemyTask* e = enemies[i];
         lbl_8087F048->fn_80107850((atn::Model*)&e->mMotion);
         lbl_8087F048->fn_801077A8((atn::Model*)&e->mMotion, (atn::Model*)&e->mMotion);
         fn_80232B7C(e, 1000);
