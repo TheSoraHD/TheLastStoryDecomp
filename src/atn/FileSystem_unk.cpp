@@ -48,11 +48,11 @@ PfsArchive_unk* Loader::fn_8046F460(const char* path) {
         path++;
     }
     unsigned int hash = fn_800DC6B4(path);
-    std::list<PfsArchive_unk*>::iterator it = mArchives.begin();
-    std::list<PfsArchive_unk*>::iterator end = mArchives.end();
-    for (; it != end; ++it) {
-        if (hash == (*it)->mHash) {
-            return *it;
+    const std::list<PfsArchive_unk*>& archives = mArchives;
+    for (std::list<PfsArchive_unk*>::const_iterator it = archives.begin(); it != archives.end(); ++it) {
+        PfsArchive_unk* archive = *it;
+        if (hash == archive->mHash) {
+            return archive;
         }
     }
     return 0;
@@ -130,35 +130,34 @@ LoadCore* Loader::fn_8046F834(void* list, unsigned int hash) {
     return 0;
 }
 
-// NONMATCHING: 93.2% - register allocation (the hash pointer and the cache pointer)
 void Loader::fn_8046F8B8(unsigned int* hashes, unsigned int count) {
     unsigned int j = 0;
-    for (unsigned int i = 0; i < count; i++) {
-        while (j < m48.mCount && hashes[i] > m48.mItems[j]->m48) {
+    for (unsigned int i = 0; i < count; i++, hashes++) {
+        while (j < m48.mCount && *hashes > m48.mItems[j]->m48) {
             j++;
         }
-        if (j < m48.mCount && hashes[i] == m48.mItems[j]->m48 && m48.mItems[j]->m58 == 0) {
+        unsigned int hash = *hashes;
+        if (j < m48.mCount && hash == m48.mItems[j]->m48 && m48.mItems[j]->m58 == 0) {
             m48.mItems[j]->fn_804730D4();
         } else {
-            hashes[i] = 0;
+            *hashes = 0;
         }
     }
 }
 
-// NONMATCHING: 97.6% - register allocation
 void Loader::fn_8046F96C(unsigned int* hashes, unsigned int count) {
     unsigned int j = 0;
-    for (unsigned int i = 0; i < count; i++) {
-        if (hashes[i] == 0) {
+    for (unsigned int i = 0; i < count; i++, hashes++) {
+        if (*hashes == 0) {
             continue;
         }
-        while (j < m48.mCount && hashes[i] > m48.mItems[j]->m48) {
+        while (j < m48.mCount && *hashes > m48.mItems[j]->m48) {
             j++;
         }
         if (j >= m48.mCount) {
             return;
         }
-        if (hashes[i] == m48.mItems[j]->m48 && m48.mItems[j]->m58 == 0) {
+        if (*hashes == m48.mItems[j]->m48 && m48.mItems[j]->m58 == 0) {
             m48.mItems[j]->fn_804730E4();
         }
     }

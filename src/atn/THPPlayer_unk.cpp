@@ -321,7 +321,7 @@ u32 fn_805B5A4C(void) {
 // body order, two loops).
 // THPSimpleSetBuffer
 BOOL fn_805B5AD4(u8* buffer) {
-    s32 i;
+    s16 i;
     u8* ptr;
     u32 ysize;
     u32 uvsize;
@@ -577,17 +577,14 @@ s32 fn_805B6474(void* rmode, u32 x, u32 y, u32 polygonW, u32 polygonH) {
     return -1;
 }
 
-// NONMATCHING: 97.62% - registers only: the original keeps SimpleControl in r6 and VolumeTable in
-// r11 (here r7 and r6) and every temporary shifts by one. Tried the order of the locals and the
-// table access form.
 // inferred: MixAudio of the SDK sample, with the mono switch of the game
 static void fn_805B6504(s16* destination, s16* source, u32 sample) {
     u32 sampleNum;
     u32 i;
-    s16* src;
-    s32 mixR;
     s32 mixL;
+    s32 mixR;
     u16 attenuation;
+    s16* src;
 
     if (source) {
         if (SimpleControl.open && SimpleControl.audioState == 1 && SimpleControl.audioExist) {
@@ -611,7 +608,9 @@ static void fn_805B6504(s16* destination, s16* source, u32 sample) {
                         mixR = (attenuation * src[1]) >> 15;
                         src += 2;
                         if (SimpleControl.soundMode == 0) {
-                            mixL = (mixL + mixR + 1) >> 1;
+                            mixL += mixR;
+                            mixL++;
+                            mixL >>= 1;
                             mixR = mixL;
                         }
                         mixL += source[0];
@@ -673,7 +672,9 @@ static void fn_805B6504(s16* destination, s16* source, u32 sample) {
                         mixR = (attenuation * src[1]) >> 15;
                         src += 2;
                         if (SimpleControl.soundMode == 0) {
-                            mixL = (mixL + mixR + 1) >> 1;
+                            mixL += mixR;
+                            mixL++;
+                            mixL >>= 1;
                             mixR = mixL;
                         }
                         if (mixL < -32768) {
