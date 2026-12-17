@@ -51,13 +51,22 @@ struct __locale_imp {
 template <class C, class T = char_traits<C> >
 class ostreambuf_iterator {
 public:
+    // inferred: result of a write, kept in an object (its register comes after the ones of the plain locals in the
+    // integer do_put functions, 0x8023C6F4-0x8023F5A4)
+    struct __fail_unk {
+        __fail_unk() : b_(false) {}
+        void set() { b_ = true; }
+        bool get() const { return b_; }
+        bool b_;
+    };
+
     ostreambuf_iterator(basic_ostream<C, T>& s) : sbuf_(s.rdbuf()) {}
     ostreambuf_iterator& operator=(C c) {
-        bool failed = false;
+        __fail_unk failed;
         if (sbuf_ != 0 && sbuf_->sputc(c) == -1) {
-            failed = true;
+            failed.set();
         }
-        if (failed) {
+        if (failed.get()) {
             sbuf_ = 0;
         }
         return *this;
@@ -394,17 +403,18 @@ inline O __put_padded_unk(O out, ios_base& str, C fill, const C* pre, int npre, 
 // do_put functions; name invented)
 template <class C, class O, int N, int M>
 inline O __put_padded_buf_unk(O out, ios_base& str, C fill, const C (&pre)[N], int npre, const C (&body)[M], int n) {
+    const C* p;
     int pad = 0;
     if (str.mWidth > npre + n) {
         pad = str.mWidth - (npre + n);
     }
-    unsigned short adjust = str.flags() & __adjustfield_unk;
+    unsigned int adjust = str.flags() & __adjustfield_unk;
     if (adjust != __left_unk && adjust != __internal_unk) {
         for (int i = 0; i < pad; i++) {
             *out++ = fill;
         }
     }
-    const C* p = pre;
+    p = pre;
     for (int i = 0; i < npre; i++) {
         *out++ = *p++;
     }
@@ -484,7 +494,7 @@ template <class C, class O, class U>
 inline O __put_hex_unk(O out, ios_base& str, C fill, U v) {
     int npre = 0;
     const ctype<C>& ct = use_facet<ctype<C> >(str.getloc());
-    C pre[2];
+    C pre[3]; // inferred: larger than the two characters used (a 2 byte array is written before the flags are read)
     if ((str.flags() & __showbase_unk) != 0) {
         pre[0] = ct.widen('0');
         if ((str.flags() & __uppercase_unk) != 0) {
@@ -556,7 +566,6 @@ inline O __put_signed_unk(const O& out, ios_base& str, C fill, S v) {
     }
 }
 
-// NONMATCHING: 79% - stack slots of the buffers and the facet temporaries, registers of the output loops
 template <class C, class O>
 typename num_put<C, O>::iter_type num_put<C, O>::do_put(iter_type out, ios_base& str, char_type fill, long v) const {
     switch (str.flags() & __basefield_unk) {
@@ -569,7 +578,6 @@ typename num_put<C, O>::iter_type num_put<C, O>::do_put(iter_type out, ios_base&
     }
 }
 
-// NONMATCHING: 79% - stack slots of the buffers and the facet temporaries, registers of the output loops
 template <class C, class O>
 typename num_put<C, O>::iter_type num_put<C, O>::do_put(iter_type out, ios_base& str, char_type fill,
                                                         long long v) const {
@@ -583,7 +591,6 @@ typename num_put<C, O>::iter_type num_put<C, O>::do_put(iter_type out, ios_base&
     }
 }
 
-// NONMATCHING: 79% - stack slots of the buffers and the facet temporaries, registers of the output loops
 template <class C, class O>
 typename num_put<C, O>::iter_type num_put<C, O>::do_put(iter_type out, ios_base& str, char_type fill,
                                                         unsigned long v) const {
@@ -597,7 +604,6 @@ typename num_put<C, O>::iter_type num_put<C, O>::do_put(iter_type out, ios_base&
     }
 }
 
-// NONMATCHING: 79% - stack slots of the buffers and the facet temporaries, registers of the output loops
 template <class C, class O>
 typename num_put<C, O>::iter_type num_put<C, O>::do_put(iter_type out, ios_base& str, char_type fill,
                                                         unsigned long long v) const {
