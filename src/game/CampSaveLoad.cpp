@@ -177,20 +177,33 @@ inline void SetPane_unk(atn::D2A_Task* anime, const char* name, float value) {
 }
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device (screen size)
 
-// NONMATCHING: 92.83% - one more saved register (the string pool of the unit is not complete yet: the original
-// keeps "" at @stringBase0 + 0x3D off the same base register)
+// inferred: layout of a task through two accessors (allocated after the text of the same call); names invented
+static inline atn::D2A_Layout_unk* LayoutOf1_unk(atn::D2A_Data* data) {
+    return &data->m10;
+}
+static inline atn::D2A_Layout_unk* LayoutOf_unk(atn::D2A_Task* task) {
+    return LayoutOf1_unk(&task->mData);
+}
+// inferred: sets a float value of the pane `name` of a layout (name invented)
+inline void SetLayoutFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
+    layout->fn_801FECE0(fn_800DC6B4(name), value);
+}
+
+// inferred: save of the slot `i`; name invented
+static inline GameSaveSlot_unk* SaveSlotOf_unk(CampSaveLoad* self, int i) {
+    return (GameSaveSlot_unk*)&self->GetData_unk()->mSlots[i];
+}
 int CampSaveLoad::vf0C() {
     if (m54 == 0) {
         m54 = 1;
     } else if (m54 == 1) {
         if (m50 == 0 || (m50->mFlags & 2) != 2 || m50->fn_803B87A8() == 0) {
             for (int i = 0; i < 17; i++) {
-                GameSaveSlot_unk* slot = (GameSaveSlot_unk*)&GetData_unk()->mSlots[i];
+                GameSaveSlot_unk* slot = SaveSlotOf_unk(this, i);
                 if (slot->fn_803BEAB4() != 0) {
                     MapId_unk* map = fn_8021771C(slot->m30, slot->m32, slot->m31);
                     if (map != 0 && strcmp(map->m70, "\0") != 0) {
-                        const char* dir = "data/texture/";
-                        std::string path(dir);
+                        std::string path("data/texture/");
                         path += map->m70;
                         path += ".texture";
                         mTextures[i].fn_800D5908(path.c_str());
@@ -200,12 +213,11 @@ int CampSaveLoad::vf0C() {
             m54 = 2;
         }
     } else if (fn_800D3FA4() != 0 && m4B8.fn_80473F50() == 0) {
-        int length = (unsigned int)m4B8.fn_8047059C() >> 1;
-        fn_8011B8D4((const wchar_t*)m4B8.fn_80470580(), length);
+        fn_8011B8D4((const wchar_t*)m4B8.fn_80470580(), (unsigned int)m4B8.fn_8047059C() >> 1);
         fn_804A3AF0(m70, 1, 0, 0.0f, 1.0f);
-        SetPane_unk(m70, "arrowR", 0.0f);
-        SetPane_unk(m70, "arrowL", 0.0f);
-        SetPane_unk(m70, "frameOn", 0.0f);
+        SetLayoutFloat_unk(LayoutOf_unk(m70), "arrowR", 0.0f);
+        SetLayoutFloat_unk(LayoutOf_unk(m70), "arrowL", 0.0f);
+        SetLayoutFloat_unk(LayoutOf_unk(m70), "frameOn", 0.0f);
         for (int i = 0; i < 2; i++) {
             fn_804A3AF0(mArrows[i].mTask, 1, 0, 0.0f, 1.0f);
         }
@@ -214,8 +226,8 @@ int CampSaveLoad::vf0C() {
         fn_804A3AF0(m60, 1, 0, 0.0f, -2.0f);
         fn_804A3AF0(m64, 1, 0, 0.0f, -2.0f);
         fn_804A3AF0(m68, 1, 0, 0.0f, -2.0f);
-        SetPane_unk(m64, "frameOn", 0.0f);
-        SetPane_unk(m68, "frameOn", 0.0f);
+        SetLayoutFloat_unk(LayoutOf_unk(m64), "frameOn", 0.0f);
+        SetLayoutFloat_unk(LayoutOf_unk(m68), "frameOn", 0.0f);
         fn_804A3AF0(m6C, 1, 1, 0.0f, 1.0f);
         for (int i = 0; i < 8; i++) {
             fn_804A3AF0(m94[i], 1, 0, 0.0f, 0.0f);
@@ -235,9 +247,8 @@ int CampSaveLoad::vf0C() {
             m130 = 0;
         } else {
             m134 = m128 / 8;
-            int pos = m128 % 8;
-            m12C = pos % 4;
-            m130 = pos / 4;
+            m12C = m128 % 8 % 4;
+            m130 = m128 % 8 / 4;
         }
         for (int i = 1; i < 9; i++) {
             int slot = i + m134 * 8;
@@ -259,13 +270,7 @@ inline void SetPaneText_unk(atn::D2A_Task* anime, const char* name, const wchar_
 }
 extern "C" void fn_800D2338(atn::Task* task); // inferred: removes the task
 
-// inferred: layout of a task through two accessors (allocated after the text of the same call); names invented
-static inline atn::D2A_Layout_unk* LayoutOf1_unk(atn::D2A_Data* data) {
-    return &data->m10;
-}
-static inline atn::D2A_Layout_unk* LayoutOf_unk(atn::D2A_Task* task) {
-    return LayoutOf1_unk(&task->mData);
-}
+
 // inferred: sets a text or a value of the pane `name` of a layout (names invented)
 static inline void SetLayoutText_unk(atn::D2A_Layout_unk* layout, const char* name, const wchar_t* text) {
     layout->fn_801FEE08(fn_800DC6B4(name), text);
@@ -658,10 +663,7 @@ void CampSaveLoad::fn_8011979C() {
 // inferred: out-of-line destructor of the save elements (weak copy, emitted here)
 extern "C" GameSaveData_unk* lbl_8087F460; // inferred: current save data (game/GameSaveData_unk)
 
-// inferred: sets a float value of the pane `name` of a layout (name invented)
-inline void SetLayoutFloat_unk(atn::D2A_Layout_unk* layout, const char* name, float value) {
-    layout->fn_801FECE0(fn_800DC6B4(name), value);
-}
+
 
 // inferred: state 5: waits for the save, load or delete (m16C) of the slot m128
 void CampSaveLoad::fn_8011999C() {
@@ -1071,8 +1073,6 @@ static inline bool IsSinglePage_unk(CampSaveLoad* menu) {
     return menu->mMode == 1 && menu->m134 == 2;
 }
 
-// NONMATCHING: 96.6% - the pad tests now match (IsRepeated2_unk); left: the scheduling of mMode/m134 in the
-// page blocks and the ternary of the previous page
 // inferred: moves the cursor on the slot grid: two columns (m130), four rows (m12C) per page (m134); the load
 // menu has a third page with one row
 void CampSaveLoad::fn_8011B570() {
@@ -1087,17 +1087,16 @@ void CampSaveLoad::fn_8011B570() {
         }
         fn_80117228(3);
     } else if (IsRepeated2_unk(3, 0x18)) {
-        int mode = mMode;
         m12C++;
-        bool single = mode == 1 && m134 == 2;
-        if ((single ? 1 : 4) <= m12C) {
-            m134 = (m134 + 1) % ((mode == 1) + 2);
+        if ((IsSinglePage_unk(this) ? 1 : 4) <= m12C) {
+            m134 = (m134 + 1) % ((mMode == 1) + 2);
             m12C = 0;
         }
         fn_80117228(3);
     } else if (IsRepeated2_unk(2, 0x17)) {
         if (--m12C < 0) {
-            m134 = m134 > 0 ? m134 - 1 : (mMode == 1) + 1;
+            int last = (mMode == 1) + 1;
+            m134 = m134 > 0 ? m134 - 1 : last;
             m12C = IsSinglePage_unk(this) ? 0 : 3;
         }
         fn_80117228(3);
