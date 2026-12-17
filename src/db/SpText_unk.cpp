@@ -73,11 +73,12 @@ static int sTextCount;
 static wchar_t* sTextTexts;
 
 // inferred: loads /boot/sp_types_text_xx.u16
-// NONMATCHING: 97.11% - register numbering (the original keeps one more saved register); the unsigned
-// subscript of sTypes fixed part of it
+// NONMATCHING: 97.23% - the store of sTypes comes before the arguments of the second new[] in the original
+// (registers equal)
 extern "C" void fn_8021B060() {
     atn::CsvU csv;
     int pos;
+    const wchar_t* text;
     sTypes = new ((MemoryTag)3, "", "", 0) SpString_unk[0x49];
     sConds = new ((MemoryTag)3, "", "", 0) SpString_unk[0x1B];
     if (sTypeTexts == 0) {
@@ -101,7 +102,7 @@ extern "C" void fn_8021B060() {
                 continue;
             }
             csv.fn_8005B9CC();
-            const wchar_t* text = csv.fn_8005B9CC();
+            text = csv.fn_8005B9CC();
             fn_800DD3FC(sTypeTexts + pos, L"%s\0", text);
             if (i < 0x49) {
                 sTypes[(unsigned int)i].mPtr = sTypeTexts + pos;
@@ -146,15 +147,19 @@ extern "C" void fn_8021B060() {
 
 // inferred: loads /boot/sp_conds_text_xx.u16 (the names of the conditions, then six sections with
 // the texts of their values, separated by empty rows)
-// NONMATCHING: 99.49% - register numbering of the counters of the first pass
 extern "C" void fn_8021B2F8() {
     atn::CsvU csv;
     if (sCondTexts == 0) {
         unsigned long size;
+        int i;
+        int pos;
+        int part;
         void* data = lbl_8087F518->fn_8046DC5C(sCondsFileName, &size, 0x20);
-        int length = 0;
-        int section = 0;
+        int length;
+        int section;
         int count = 0;
+        length = 0;
+        section = 0;
         csv.SetData((const wchar_t*)data, (int)size / 2);
         while (csv.fn_8005BBF8() != 0) {
             if (section == 0) {
@@ -188,9 +193,9 @@ extern "C" void fn_8021B2F8() {
             sCondValues6.Resize_unk(count, 0);
         }
         sCondTexts = new ((MemoryTag)12, "", "", 0) wchar_t[length];
-        int pos = 0;
-        int part = 0;
-        int i = 0;
+        i = 0;
+        pos = 0;
+        part = 0;
         csv.SetData((const wchar_t*)data, (int)size / 2);
         while (csv.fn_8005BBF8() != 0) {
             if (part == 0) {

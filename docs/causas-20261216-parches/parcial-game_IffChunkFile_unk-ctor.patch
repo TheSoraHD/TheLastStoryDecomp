@@ -1,0 +1,44 @@
+diff --git a/src/game/IffChunkFile_unk.cpp b/src/game/IffChunkFile_unk.cpp
+index 3a3d92b..e0feb6b 100644
+--- a/src/game/IffChunkFile_unk.cpp
++++ b/src/game/IffChunkFile_unk.cpp
+@@ -17,6 +17,10 @@ static inline unsigned int Swap32_unk(unsigned int x) {
+ static inline void SwapInPlace_unk(unsigned int* p) {
+     *p = Swap32_unk(*p);
+ }
++static inline void SwapB_unk(unsigned int* p) {
++    void* q = p;
++    *(unsigned int*)q = Swap32_unk(*(unsigned int*)q);
++}
+ 
+ // inferred: file header (8 words; m14 is the self-relative offset of the chunk table)
+ struct ChunkFileHeader_unk {
+@@ -87,22 +91,22 @@ ChunkFile_unk::ChunkFile_unk(void* data, unsigned int magic)
+                 *q = (unsigned int)q + Swap32_unk(w);
+             }
+         }
+-        SwapInPlace_unk(&((ChunkFileHeader_unk*)mData)->m00);
++        SwapB_unk(&((ChunkFileHeader_unk*)mData)->m00);
+         SwapInPlace_unk(&((ChunkFileHeader_unk*)mData)->m04);
+         SwapInPlace_unk(&((ChunkFileHeader_unk*)mData)->m08);
+         SwapInPlace_unk(&((ChunkFileHeader_unk*)mData)->m0C);
+         SwapInPlace_unk(&((ChunkFileHeader_unk*)mData)->m10);
+-        SwapInPlace_unk(&((ChunkFileHeader_unk*)mData)->m14);
+-        SwapInPlace_unk(&((ChunkFileHeader_unk*)mData)->m18);
++        SwapB_unk(&((ChunkFileHeader_unk*)mData)->m14);
++        SwapB_unk(&((ChunkFileHeader_unk*)mData)->m18);
+         SwapInPlace_unk(&((ChunkFileHeader_unk*)mData)->m1C);
+-        SwapInPlace_unk(&m10->mCount);
++        SwapB_unk(&m10->mCount);
+         SwapInPlace_unk(&m10->m04);
+         Chunk* c = m10->mChunks;
+         for (unsigned int i = 0; i < m10->mCount; i++, c++) {
+-            SwapInPlace_unk((unsigned int*)&c->mType);
++            SwapB_unk((unsigned int*)&c->mType);
+             SwapInPlace_unk(&c->mSize);
+         }
+-        SwapInPlace_unk((unsigned int*)m18);
++        SwapB_unk((unsigned int*)m18);
+         mValid = 1;
+     }
+ }
