@@ -111,15 +111,11 @@ struct ParserState_unk {
 
 static ParserState_unk* sState_unk; // inferred: the reader (lbl_8087F9B8)
 
-inline void SetName_unk(Node* node, const char* s) {
-    node->mName = s;
-}
-inline void SetName2_unk(String_unk& name, const char* s) {
-    name.assign(s, s != 0 ? strlen(s) : 0);
-}
-
-inline void SetDataName_unk(CommonData* d, const std::string& name) {
-    d->m08 = name;
+// inferred: assignment of the node names with the length taken through an inline (with strlen called
+// directly in the ternary, the length goes to a higher register than the new string)
+static inline unsigned long StrLen_unk(const char* s) { return strlen(s); }
+static inline void SetNodeName_unk(String_unk& name, const char* s) {
+    name.assign(s, s != 0 ? StrLen_unk(s) : 0);
 }
 
 // inferred: group chunks ("..GR"): their children are read as chunks of their own
@@ -283,12 +279,8 @@ static int ParseSEQ2_unk(unsigned int tag, int size, const char* data, ParserSta
 }
 
 // inferred: name of the sequence
-// NONMATCHING (as the other String_unk names CUNA, LANA, SCNA, CHNA and ATNA): the original keeps the
-// sequence in r30 and the length in r28 (registers of the inlined String_unk assignment, also the blocker
-// of atn::Material_unk::fn_80080B34); tried a reference, a local, assign() with the length in a local
-// (if/else, ternary) and a Node setter
 static int ParseSENA_unk(unsigned int tag, int size, const char* data, ParserState_unk* state) {
-    sState_unk->m10->SetName_unk(data);
+    SetNodeName_unk(sState_unk->m10->mName, data);
     return size;
 }
 
@@ -630,7 +622,7 @@ static int ParseCUFA_unk(unsigned int tag, int size, const char* data, ParserSta
 }
 
 static int ParseCUNA_unk(unsigned int tag, int size, const char* data, ParserState_unk* state) {
-    sState_unk->m14->SetName_unk(data);
+    SetNodeName_unk(sState_unk->m14->mName, data);
     return size;
 }
 
@@ -653,7 +645,7 @@ static int ParseLABE_unk(unsigned int tag, int size, const char* data, ParserSta
 }
 
 static int ParseLANA_unk(unsigned int tag, int size, const char* data, ParserState_unk* state) {
-    sState_unk->m18->SetName_unk(data);
+    SetNodeName_unk(sState_unk->m18->mName, data);
     return size;
 }
 
@@ -678,7 +670,7 @@ static int ParseSECT_unk(unsigned int tag, int size, const char* data, ParserSta
 }
 
 static int ParseSCNA_unk(unsigned int tag, int size, const char* data, ParserState_unk* state) {
-    sState_unk->m1C->SetName_unk(data);
+    SetNodeName_unk(sState_unk->m1C->mName, data);
     return size;
 }
 
@@ -700,7 +692,7 @@ static int ParseCHAN_unk(unsigned int tag, int size, const char* data, ParserSta
 }
 
 static int ParseCHNA_unk(unsigned int tag, int size, const char* data, ParserState_unk* state) {
-    sState_unk->m20->SetName_unk(data);
+    SetNodeName_unk(sState_unk->m20->mName, data);
     return size;
 }
 
@@ -743,7 +735,7 @@ static int ParseACTI_unk(unsigned int tag, int size, const char* data, ParserSta
 }
 
 static int ParseATNA_unk(unsigned int tag, int size, const char* data, ParserState_unk* state) {
-    sState_unk->m24->SetName_unk(data);
+    SetNodeName_unk(sState_unk->m24->mName, data);
     return size;
 }
 
