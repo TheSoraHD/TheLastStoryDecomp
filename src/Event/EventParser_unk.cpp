@@ -456,14 +456,14 @@ struct PathRecord_unk {
     short mType;
 };
 
-// inferred: adds a path
-// NONMATCHING: 72% - stack layout and registers of the inlined Path copy (the original keeps the
-// path temporary 0x10 bytes lower and one saved register less)
+// inferred: adds a path (the empty name through a reference: its address gets the first saved register, as in the
+// original)
 static int ParsePATH_unk(unsigned int tag, int size, const char* data, ParserState_unk* state) {
     PathRecord_unk rec;
     memcpy(&rec, data, sizeof(rec));
+    const char* const& name = "";
     DataList_unk<Path>& paths = sState_unk->m10->m154;
-    paths.Add_unk("", rec.mId);
+    paths.Add_unk(name, rec.mId);
     Path* path = &paths[paths.size() - 1];
     path->m18 = rec.mType;
     sState_unk->m50 = path;
