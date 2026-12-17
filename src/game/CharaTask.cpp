@@ -381,8 +381,11 @@ CharaTask::CharaTask(atn::Task* parent, int type, void* data)
 }
 
 
-// NONMATCHING: 98.8% - in the inlined listener loop the original gives the list r27 and the
-// index r28 (ours the other way round); tried a local for the list and other loop forms.
+// inferred: notifies the listeners of `id` (one more inline level: registers of the list and the index); name invented
+static inline void NotifyListeners_unk(int id, CharaTask* chara, void* arg) {
+    fn_8014F8F4()->fn_8014F860(id, chara, arg);
+}
+
 CharaTask::~CharaTask() {
     m1220.fn_80121E14(1);
     if (lbl_8087F498 != 0) {
@@ -402,7 +405,7 @@ CharaTask::~CharaTask() {
         if (m674 == 0) {
             fn_8014DEE4(0, 0, 0);
         }
-        fn_8014F8F4()->fn_8014F860(9, this, 0);
+        NotifyListeners_unk(9, this, 0);
     }
     for (unsigned int i = 0; i < 8; i++) {
         if (m680[i] != 0) {
