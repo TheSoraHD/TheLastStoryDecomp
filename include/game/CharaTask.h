@@ -685,7 +685,7 @@ public:
     bool IsPlayer() const { return mType == 0; }
     void fn_80141674(void* target, float a, float b);
     void fn_80140588(const atn::Vector3* target, float a, float b);
-    void fn_801426A4(void* target, float a, float b);
+    void fn_801426A4(const atn::Vector3* target, float a, float b);
     // inferred: inlined in vf34 (names invented)
     float GetF94Rate_unk() { return 1.0f - (float)mF94 / (float)mF98; }
     bool HasRideParts_unk();

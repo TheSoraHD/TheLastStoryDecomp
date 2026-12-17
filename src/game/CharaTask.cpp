@@ -2121,7 +2121,7 @@ void CharaTask::vf34(const atn::Vector3& rot, int arg, float a, float b) {
             if (mFC0 != 0) {
                 fn_80140588(&rot, a, b);
             } else {
-                fn_801426A4((void*)&rot, a, b);
+                fn_801426A4(&rot, a, b);
             }
         }
     } else {
@@ -3075,16 +3075,22 @@ void CharaTask::fn_80141674(void* target, float a, float b) {
 
 // inferred: line check that returns the hit point (as in game/RouteWalker_unk.cpp)
 
-// NONMATCHING: ~87% (145/1099 lines) - same residual differences as fn_80140588 (ptmf temporaries,
-// m6B8 damping order, vector copy registers, IsLanded_unk registers, dt load registers).
+// inferred: names invented
+static inline float GetFrame_unk(const atn::RenderConfig* config) {
+    return config->m3A4;
+}
+static inline float Cos_unk(float rad) {
+    return (float)cos(rad);
+}
+
 // inferred: movement with inertia (called by vf34 when mFC0 is not set); `target` holds the wanted
 // rotation
-void CharaTask::fn_801426A4(void* target, float a, float b) {
-    float dt = lbl_8087EFA8->m3A4 * mMotion.m350;
+void CharaTask::fn_801426A4(const atn::Vector3* target, float a, float b) {
+    float dt = GetFrame_unk(lbl_8087EFA8) * GetSpeed_unk(&mMotion);
     atn::Vector3 pos(mPos);
     atn::Vector3 rot(mRot);
     float turn = 0.0f;
-    rot.y = ((atn::Vector3*)target)->y;
+    rot.y = target->y;
     m570 *= 0.85f;
     if (m570 < 0.001f) {
         m570 = 0.0f;
@@ -3116,7 +3122,7 @@ void CharaTask::fn_801426A4(void* target, float a, float b) {
     atn::Vector3 vel;
     vel.x = m570 * (float)sin(rot.y);
     vel.y = 0.0f;
-    vel.z = m570 * (float)cos(rot.y);
+    vel.z = m570 * Cos_unk(rot.y);
     vel *= dt;
     if (mStatus.mParamB.fn_801404E0(0x40)) {
         m574.y -= -98.1f / (float)(lbl_8087F0A8->m030 * lbl_8087F0A8->m030);
@@ -3137,7 +3143,8 @@ void CharaTask::fn_801426A4(void* target, float a, float b) {
     }
     if (LengthSq_unk(atn::RenderManager::instance_->mCamera.mPos - mPos) < 202500.0f) {
         if (m610 > 4) {
-            atn::Vector3 to(pos);
+            atn::Vector3 to;
+            atn::VecAssign_unk(to, pos);
             atn::Vector3 from(pos);
             atn::Vector3 hitPos;
             from.y += m5B4;
