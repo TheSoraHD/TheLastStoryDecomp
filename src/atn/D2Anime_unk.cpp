@@ -93,11 +93,12 @@ struct D2A_Reader_unk {
         buf[len] = 0;
         s = buf;
     }
-    // inferred: N tables of D2A_Anim_unk<N> (or D2A_TexAnim_unk)
+    // inferred: N tables of D2A_Anim_unk<N> (or D2A_TexAnim_unk); the array of keys in a reference (its
+    // address folds into the accesses and its base is a plain temporary: registers of 0x80200ED0)
     template <class G>
     void ReadTracks(G* group) {
         unsigned int i;
-        D2A_Data* data = mCtx->mData;
+        D2A_Buffer_unk<D2A_Entry8b_unk>& keys = mCtx->mData->m70;
         int count = 0;
         Read(&count);
         group->mName = count;
@@ -106,69 +107,27 @@ struct D2A_Reader_unk {
             int index = 0;
             Read(&value);
             Read(&index);
-            if (index >= 0 && data->m70.mCount != 0) {
-                SetTable_unk(&group->mTables[i], &data->m70.mData[index], value);
-            }
-        }
-    }
-    // inferred: N tables of D2A_Anim_unk<N> (or D2A_TexAnim_unk)
-    template <class G>
-    void ReadTracksB(G* group) {
-        D2A_Data* data = mCtx->mData;
-        unsigned int i;
-        int count = 0;
-        Read(&count);
-        group->mName = count;
-        for (i = 0; i < sizeof(group->mTables) / sizeof(group->mTables[0]); i++) {
-            int value = 0;
-            int index = 0;
-            Read(&value);
-            Read(&index);
-            if (index >= 0 && data->m70.mCount != 0) {
-                SetTable_unk(&group->mTables[i], &data->m70.mData[index], value);
+            if (index >= 0 && keys.mCount != 0) {
+                SetTable_unk(&group->mTables[i], &keys.mData[index], value);
             }
         }
     }
     void ReadTracksA(D2A_IntAnim_unk* group) {
-        D2A_Data* data = mCtx->mData;
+        unsigned int i;
+        D2A_Buffer_unk<D2A_Entry8a_unk>& keys = mCtx->mData->m68;
         int count = 0;
         Read(&count);
         group->mName = count;
-        int value = 0;
-        int index = 0;
-        Read(&value);
-        Read(&index);
-        if (index >= 0 && data->m68.mCount != 0) {
-            SetTable_unk(&group->mTables[0], &data->m68.mData[index], value);
+        for (i = 0; i < 1; i++) {
+            int value = 0;
+            int index = 0;
+            Read(&value);
+            Read(&index);
+            if (index >= 0 && keys.mCount != 0) {
+                SetTable_unk(&group->mTables[i], &keys.mData[index], value);
+            }
         }
     }
-    void ReadTrack(D2A_Anim_unk<1>* group) {
-        D2A_Data* data = mCtx->mData;
-        int count = 0;
-        Read(&count);
-        group->mName = count;
-        int value = 0;
-        int index = 0;
-        Read(&value);
-        Read(&index);
-        if (index >= 0 && data->m70.mCount != 0) {
-            SetTable_unk(&group->mTables[0], &data->m70.mData[index], value);
-        }
-    }
-    void ReadTrack(D2A_Track_unk* group) {
-        D2A_Data* data = mCtx->mData;
-        int count = 0;
-        Read(&count);
-        group->mName = count;
-        int value = 0;
-        int index = 0;
-        Read(&value);
-        Read(&index);
-        if (index >= 0 && data->m70.mCount != 0) {
-            SetTable_unk(&group->mTables[0], &data->m70.mData[index], value);
-        }
-    }
-
     const char* mData;          // 0x00
     int mSize;                  // 0x04
     int mPos;                   // 0x08
@@ -284,7 +243,7 @@ extern "C" int fn_801FFA04(const char* file, int size, D2A_Data* d2a, D2A_Messag
     int countT = d2a->mTracks.mCount;
     D2A_Track_unk* track = d2a->mTracks.mData;
     for (int i = 0; i < countT; track++, i++) {
-        reader.ReadTrack(track);
+        reader.ReadTracks(track);
     }
 
     std::vector<float*> vars;
@@ -384,8 +343,6 @@ extern "C" int fn_801FFA04(const char* file, int size, D2A_Data* d2a, D2A_Messag
     return 1;
 }
 
-// NONMATCHING: 98.73% - the original materialises the 0 of each inlined ReadTracks/ReadTrack again
-// (ours keeps one 0 in a saved register), which shifts the registers of the key loops
 // inferred: reads the fields common to all the elements
 extern "C" void fn_80200ED0(D2A_Reader_unk* reader, const char* name, D2A_Common* element) {
     D2A_Data* data = reader->mCtx->mData;
@@ -400,13 +357,13 @@ extern "C" void fn_80200ED0(D2A_Reader_unk* reader, const char* name, D2A_Common
     reader->Read(&e->m18);
     reader->ReadTracks(&e->mRect);
     reader->ReadTracks(&e->mColor);
-    reader->ReadTrack(&e->mRot);
+    reader->ReadTracks(&e->mRot);
     reader->ReadTracksA(&e->mBlend);
     reader->Read(&e->mB0);
     reader->Read(&e->mB4);
     reader->Read(&e->m0E);
     reader->ReadTracks(&e->mShadowColor);
-    reader->ReadTrack(&e->mShadowOffset);
+    reader->ReadTracks(&e->mShadowOffset);
     int index = 0;
     reader->Read(&index);
     if (index >= 0 && data->m80.mCount != 0) {
@@ -452,8 +409,6 @@ extern "C" void fn_80200ED0(D2A_Reader_unk* reader, const char* name, D2A_Common
 
 #include "atn/D2A_Texture.h" // inferred: after the main loader (the texture header changes its registers)
 
-// NONMATCHING: 95.98% - same 0/register differences as fn_80200ED0, the assign of the strings copies
-// the pointer before adding the length (mr; add) and the context is loaded before c_str()
 // inferred: reads a texture element
 extern "C" void fn_80201794(D2A_Reader_unk* reader, const char* name, D2A_Common* element) {
     D2A_Data* data = reader->mCtx->mData;
@@ -464,7 +419,7 @@ extern "C" void fn_80201794(D2A_Reader_unk* reader, const char* name, D2A_Common
     reader->ReadString(path);
     reader->ReadString(path2);
     reader->ReadTracks(&e->mTexRect);
-    reader->ReadTracksB(&e->mTexScale);
+    reader->ReadTracks(&e->mTexScale);
     int index = 0;
     reader->Read(&index);
     if (index >= 0 && data->m80.mCount != 0) {
