@@ -429,16 +429,16 @@ int WaitObject::vf40(GimmickMsg_unk* msg) {
     return m54;
 }
 
-// inferred: current state of the object (name invented; read through an inline, found with the Val_unk probe)
-static inline int StateOf_unk(const WaitObject* self) {
-    return self->m54;
+// inferred: collision of a state (names invented)
+static inline bool IsSet_unk(atn::ColliBase* const& colli) {
+    return colli != 0;
+}
+static inline atn::ColliBase* ColliOf_unk(const WaitState_unk& state) {
+    return state.mColli;
 }
 
 // inferred: a bullet with enough power switches the state (type 5 trigger) and, when the trigger has a
 // bullet id, fires that bullet from the collision target
-// NONMATCHING: 96.3% - the original reloads the collision pointer of the state for the position copy through the
-// state address of the test (one more lwz) and schedules the copy differently; StateOf_unk in the test (Val_unk
-// probe: 91.8 -> 96.3)
 int WaitObject::vf44(GimmickHitMsg_unk* msg) {
     if (msg == 0) {
         return 0;
@@ -448,7 +448,7 @@ int WaitObject::vf44(GimmickHitMsg_unk* msg) {
     }
     for (unsigned int i = 0; i < mNumTriggers; i++) {
         WaitTrigger_unk* t = &mTriggers[i];
-        if (t->mState != StateOf_unk(this) || t->mType != 5 || GetColli_unk(StateOf_unk(this)) == 0) {
+        if (t->mState != m54 || t->mType != 5 || !IsSet_unk(mStates[m54].mColli)) {
             continue;
         }
         HitInfo_unk* hit = msg->mSkill;
@@ -563,12 +563,11 @@ void WaitObject::vf4C(CharaTask* chara) {
     }
 }
 
-// NONMATCHING: 97.50% - the original reloads the collision pointer for the return.
 atn::ColliBase* WaitObject::vf50() {
     for (unsigned int i = 0; i < mNumTriggers; i++) {
         WaitTrigger_unk& t = mTriggers[i];
-        if (t.mState == m54 && t.mType == 5 && GetColli_unk(m54) != 0) {
-            return GetColli_unk(m54);
+        if (t.mState == m54 && t.mType == 5 && IsSet_unk(mStates[m54].mColli)) {
+            return ColliOf_unk(mStates[m54]);
         }
     }
     return 0;
