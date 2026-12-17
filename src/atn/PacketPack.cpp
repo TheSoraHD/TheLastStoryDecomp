@@ -3159,19 +3159,33 @@ void PPManager2_unk::fn_804DA690() {
 #include "game/PopupTask.h"
 static inline PPPlayer_unk* FindByChara_unk(PPManager2_unk* mgr, CharaTask* chara);
 
-// NONMATCHING: 97.74% - the original loads mDCScore twice (sum and old value) and registers of the inlined
-// search of the own player
+// inferred: slot of the player of `chara`
+static inline PPPlayer_unk* PPSlotOfChara_unk(PPManager2_unk* mgr, CharaTask* chara) {
+    for (int i = 0; i < (int)mgr->mPlayers.size(); i++) {
+        if (mgr->mPlayers[i].mFlags.mActive == 1 && mgr->mPlayers[i].mRef.mChara == chara) {
+            return &mgr->mPlayers[i];
+        }
+    }
+    return 0;
+}
+// inferred: the score before the change (read again in the original)
+static inline int PPReadScore_unk(const int& score) {
+    return score;
+}
+static inline int PPScoreOf_unk(const PPPlayer_unk* player) {
+    return player->mDCScore;
+}
 // inferred: adds `points` to the score of the player of `chara` (not below 0); for the own player out of mode 2
 // a popup over the character shows the change (called by gmk::DropItem when an item is picked up)
 void PPManager2_unk::fn_804DB1C4(CharaTask* chara, int points) {
     if (this->m50C == 0) {
-        PPPlayer_unk* player = FindByChara_unk(this, chara);
+        PPPlayer_unk* player = PPSlotOfChara_unk(this, chara);
         if (player != 0 && player->mRef.mChara != 0) {
             int score = player->mDCScore + points;
-            int old = player->mDCScore;
+            int old = PPReadScore_unk(player->mDCScore);
             player->mDC.fn_80501288((CharaTask*)(score > 0 ? score : 0));
             if (this->mMode != 2 && player == fn_804DD158(lbl_8087F628->GetMyAid_unk())) {
-                int now = player->mDCScore;
+                int now = PPScoreOf_unk(player);
                 if (old != now) {
                     PopupTask* popup = lbl_8087F8A8;
                     if (popup != 0) {
