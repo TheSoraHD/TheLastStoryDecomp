@@ -14,9 +14,11 @@ extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 // and the value goes from mFrom to mTo
 template <class T>
 struct SongInterp_unk {
-    SongInterp_unk(const T& value)
-        : mTime(0.0f), mDuration(0.0f), mSpeed(1.0f), mActive(false), mFrom(value), mTo(value), mCur(value),
-          mDelta(mTo - mFrom) {}
+    // inferred: the speed has a default value (the original loads 1.0f before the other arguments of Start_unk)
+    SongInterp_unk(const T& value, float speed = 1.0f)
+        : mTime(0.0f), mDuration(0.0f), mSpeed(speed), mActive(false), mFrom(value), mTo(value), mCur(value) {
+        UpdateDelta_unk();
+    }
 
     void Finish_unk() {
         if (mSpeed >= 0.0f) {
@@ -29,51 +31,13 @@ struct SongInterp_unk {
         mActive = false;
     }
 
-    void Start_unk(const T& to, float duration) {
-        mTime = 0.0f;
-        mDuration = duration;
-        mSpeed = 1.0f;
-        mActive = true;
-        mFrom = mCur;
-        mTo = to;
-        mDelta = mCur - mFrom;
-        if (mDuration <= 0.0f) {
-            Finish_unk();
-        }
-    }
-
-    void Lerp_unk() {
-        float t = mTime / mDuration;
-        T d = t * (mTo - mFrom);
-        T cur = mFrom + d;
-        mDelta = cur - mCur;
-        mCur = cur;
-    }
-
-    void Update_unk() {
-        if (mActive) {
-            mTime += mSpeed;
-            if (mSpeed >= 0.0f) {
-                if (mTime < 0.0f) {
-                    mCur = mFrom;
-                    mTime = 0.0f;
-                } else if (mTime < mDuration) {
-                    Lerp_unk();
-                } else {
-                    Finish_unk();
-                }
-            } else {
-                if (mTime < 0.0f) {
-                    Finish_unk();
-                } else if (mTime < mDuration) {
-                    Lerp_unk();
-                } else {
-                    mCur = mTo;
-                    mTime = mDuration;
-                }
-            }
-        }
-    }
+    // inferred: the methods declared here are defined in game/SongManager.cpp (the only user)
+    void UpdateDelta_unk();
+    void Start_unk(const T&, float duration, float = 1.0f);
+    static T Part_unk(const T&, const T&, float);
+    static T Mix_unk(const T&, const T&, float);
+    void SetCur_unk(const T&);
+    void Update_unk();
 
     float mTime;     // 0x00
     float mDuration; // 0x04
