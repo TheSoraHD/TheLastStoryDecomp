@@ -911,8 +911,14 @@ static const MenuButtonInfo_unk lbl_80757110[17] = {
 extern "C" GameConfig_unk* lbl_8087F0A8;
 extern "C" const wchar_t* fn_80116FC0(int group, int id); // inferred: message text
 
+// inferred: sets the text of a pane of a menu anime (layout taken inside)
+inline void SetMenuText_unk(MenuD2A_unk* task, const char* name, const wchar_t* const& text) {
+    atn::D2A_Layout_unk* layout = &task->mData.m10;
+    layout->fn_801FEE08(fn_800DC6B4(name), text);
+}
+
 // inferred: shows an A button prompt (ui_abtn_reaction_*.d2a)
-void MenuCommonTask::fn_804A5E40(int type, const atn::Vector3& ofs, int id) {
+void MenuCommonTask::fn_804A5E40(int type, atn::Vector3 ofs, int id) {
     if (!(0 <= type && type < 17)) {
         return;
     }
@@ -930,16 +936,16 @@ void MenuCommonTask::fn_804A5E40(int type, const atn::Vector3& ofs, int id) {
     SetPaneValue2_unk(&this->m1D8[this->m1CC]->mData.m10, "crossOn", info->mCross);
     ((atn::D2A_Task*)this->m1D8[this->m1CC])->SetParam2_unk("btnUv", lbl_8087F0A8->mInput.fn_80124C6C(info->mUV));
     ((atn::D2A_Task*)this->m1D8[this->m1CC])->SetParam2_unk("btnUvMask", lbl_8087F0A8->mInput.fn_80124C6C(info->mUV));
-    SetPaneText_unk(&this->m1D8[this->m1CC]->mData.m10, "buttonStr", info->mButton);
-    SetPaneText_unk(&this->m1D8[this->m1CC]->mData.m10, "action_name", fn_80116FC0(0, info->mMsg));
+    SetMenuText_unk(this->m1D8[this->m1CC], "buttonStr", info->mButton);
+    SetMenuText_unk(this->m1D8[this->m1CC], "action_name", fn_80116FC0(0, info->mMsg));
     SetPaneValue_unk(&this->m1E0[this->m1CC]->mData.m10, "basePos", 0, x + ofs.x);
     SetPaneValue_unk(&this->m1E0[this->m1CC]->mData.m10, "basePos", 1, y + ofs.y);
     SetPaneValue_unk(&this->m1E0[this->m1CC]->mData.m10, "basePos", 4, info->mZ);
     SetPaneValue2_unk(&this->m1E0[this->m1CC]->mData.m10, "crossOn", info->mCross);
     ((atn::D2A_Task*)this->m1E0[this->m1CC])->SetParam2_unk("btnUv", lbl_8087F0A8->mInput.fn_80124C6C(info->mUV));
     ((atn::D2A_Task*)this->m1E0[this->m1CC])->SetParam2_unk("btnUvMask", lbl_8087F0A8->mInput.fn_80124C6C(info->mUV));
-    SetPaneText_unk(&this->m1E0[this->m1CC]->mData.m10, "buttonStr", info->mButton);
-    SetPaneText_unk(&this->m1E0[this->m1CC]->mData.m10, "action_name", fn_80116FC0(0, info->mMsg));
+    SetMenuText_unk(this->m1E0[this->m1CC], "buttonStr", info->mButton);
+    SetMenuText_unk(this->m1E0[this->m1CC], "action_name", fn_80116FC0(0, info->mMsg));
     if (type == 6 || type == 7) {
         this->m1D8[this->m1CC]->mBlend = 0x13;
         this->m1E0[this->m1CC]->mBlend = 0x13;
@@ -948,12 +954,6 @@ void MenuCommonTask::fn_804A5E40(int type, const atn::Vector3& ofs, int id) {
         this->m1E0[this->m1CC]->mBlend = 0x12;
     }
     this->m1CC++;
-}
-
-// inferred: sets the text of a pane of a menu anime (layout taken inside)
-inline void SetMenuText_unk(MenuD2A_unk* task, const char* name, const wchar_t* const& text) {
-    atn::D2A_Layout_unk* layout = &task->mData.m10;
-    layout->fn_801FEE08(fn_800DC6B4(name), text);
 }
 
 // inferred: shows a confirmation message in camp_info2.d2a

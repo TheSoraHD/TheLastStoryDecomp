@@ -1788,8 +1788,7 @@ void GameTask::vf10() {
             if (kind == 1 || kind == 2) {
                 if (m5654 > 0) {
                     m5654--;
-                    atn::Vector3 pos = lbl_807C7030;
-                    (MenuCommonTask::sInstance)->fn_804A5E40(7, pos, 0);
+                    (MenuCommonTask::sInstance)->fn_804A5E40(7, lbl_807C7030, 0);
                     if (lbl_8087F0A8->mInput.fn_801231D0(0x28)) {
                         lbl_8087F540->fn_8047F994(0, 0);
                     }

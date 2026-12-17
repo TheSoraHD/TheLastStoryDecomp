@@ -106,8 +106,6 @@ static inline ShopLayout_unk* CreateLayout_unk(atn::Task* parent, const char* pa
 
 inline WeaponParamEntry_unk::~WeaponParamEntry_unk() {}
 
-// NONMATCHING: 99.42% - register allocation: the original keeps the offset of the member in r31 (`worn`
-// declared at the top, from declsweep)
 void ShopUpGrade::fn_8058AABC() {
     for (unsigned int i = 0; i < 0x600; i++) {
         Inventory::Item_unk* item = Inventory::instance_->fn_80444804(i);

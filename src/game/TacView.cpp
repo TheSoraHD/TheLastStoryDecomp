@@ -378,10 +378,8 @@ void TacView::vf10() {
                 fn_805A70D4(2, 1.0f);
             }
             float ofs = TacViewMenuOffset_unk();
-            atn::Vector3 a(0.0f, -ofs, 0.0f);
-            (MenuCommonTask::sInstance)->fn_804A5E40(10, a, 0);
-            atn::Vector3 b(0.0f, -ofs, 0.0f);
-            (MenuCommonTask::sInstance)->fn_804A5E40(11, b, 0);
+            (MenuCommonTask::sInstance)->fn_804A5E40(10, atn::Vector3(0.0f, -ofs, 0.0f), 0);
+            (MenuCommonTask::sInstance)->fn_804A5E40(11, atn::Vector3(0.0f, -ofs, 0.0f), 0);
         }
     } else if (mA78 == 1) {
         camera->fn_80390A88();
@@ -429,30 +427,25 @@ void TacView::vf10() {
         }
         float ofs = TacViewMenuOffset_unk();
         if (m48.m04 == 0) {
-            atn::Vector3 a(0.0f, -ofs, 0.0f);
-            (MenuCommonTask::sInstance)->fn_804A5E40(9, a, 0);
+            (MenuCommonTask::sInstance)->fn_804A5E40(9, atn::Vector3(0.0f, -ofs, 0.0f), 0);
         } else {
             HitInfo_unk* skill = m54.m4C >= 0 ? (HitInfo_unk*)m54.m54[m54.m4C] : 0;
             switch (fn_80219558(m48.m04->m50)) {
             case 0: {
-                atn::Vector3 a(0.0f, -ofs, 0.0f);
-                (MenuCommonTask::sInstance)->fn_804A5E40(9, a, 0);
+                (MenuCommonTask::sInstance)->fn_804A5E40(9, atn::Vector3(0.0f, -ofs, 0.0f), 0);
                 break;
             }
             case 2:
             case 3:
                 if (skill == 0 || skill->fn_8021A77C() != 0) {
-                    atn::Vector3 a(0.0f, -ofs, 0.0f);
-                    (MenuCommonTask::sInstance)->fn_804A5E40(12, a, 0);
+                    (MenuCommonTask::sInstance)->fn_804A5E40(12, atn::Vector3(0.0f, -ofs, 0.0f), 0);
                 } else {
-                    atn::Vector3 a(0.0f, -ofs, 0.0f);
-                    (MenuCommonTask::sInstance)->fn_804A5E40(13, a, 0);
+                    (MenuCommonTask::sInstance)->fn_804A5E40(13, atn::Vector3(0.0f, -ofs, 0.0f), 0);
                 }
                 break;
             case 4:
             case 6: {
-                atn::Vector3 a(0.0f, -ofs, 0.0f);
-                (MenuCommonTask::sInstance)->fn_804A5E40(12, a, 0);
+                (MenuCommonTask::sInstance)->fn_804A5E40(12, atn::Vector3(0.0f, -ofs, 0.0f), 0);
                 break;
             }
             }
