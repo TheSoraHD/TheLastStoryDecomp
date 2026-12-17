@@ -466,11 +466,47 @@ static void AddModelLod_unk(atn::Model* model, atn::CsvTab& csv, const char* nod
     }
 }
 
-// NONMATCHING: ~90% (72/727 lines) - register allocation only: in the equipment loops the original
-// gives the flag r29, the index r28 and the pointer r27 (ours the other way round) and the
-// attach loops keep the pointer in r29; tried: the flag as int, the checks in an inline helper,
-// m680[i] directly or through a pointer, declarations at the top. The node callback type needs
-// std::allocator<function_base> (name of its functor manager) and boost::function's extra copies.
+// The node callback type needs std::allocator<function_base> (name of its functor manager) and boost::function's
+// extra copies.
+// inferred: the loops over the equipment models of fn_8013655C; the index, the flag and the pointer are locals of these
+// inlines (registers of the original); names invented
+static inline bool IsEquipLoading_unk(CharaTask* chara) {
+    bool loading = false;
+    chr::CharaEquip_unk** equips = chara->m680;
+    for (unsigned int i = 0; i < 8; i++) {
+        chr::CharaEquip_unk* equip = equips[i];
+        if (equip != 0 && equip->fn_8056405C()) {
+            loading = true;
+        }
+    }
+    for (unsigned int i = 0; i < chara->m6A4.mSize; i++) {
+        if (chara->m6A4.mData[i]->fn_8036354C()) {
+            loading = true;
+        }
+    }
+    return loading;
+}
+
+static inline void AttachEquips_unk(CharaTask* chara) {
+    chr::CharaEquip_unk** equips = chara->m680;
+    for (unsigned int i = 0; i < 8; i++) {
+        chr::CharaEquip_unk* equip = equips[i];
+        if (equip != 0) {
+            equip->fn_80566010();
+        }
+    }
+}
+
+static inline void UpdateEquips_unk(CharaTask* chara) {
+    chr::CharaEquip_unk** equips = chara->m680;
+    for (unsigned int i = 0; i < 8; i++) {
+        chr::CharaEquip_unk* equip = equips[i];
+        if (equip != 0) {
+            equip->fn_805663F8();
+        }
+    }
+}
+
 int CharaTask::fn_8013655C() {
     int loading = 0;
     switch (mAC) {
@@ -511,20 +547,7 @@ int CharaTask::fn_8013655C() {
         if (fn_8014FAD0()) {
             loading = 1;
         }
-        bool equipLoading = false;
-        chr::CharaEquip_unk** equips1 = m680;
-        for (unsigned int i = 0; i < 8; i++, equips1++) {
-            chr::CharaEquip_unk* equip = *equips1;
-            if (equip != 0 && equip->fn_8056405C()) {
-                equipLoading = true;
-            }
-        }
-        for (unsigned int i = 0; i < m6A4.mSize; i++) {
-            if (m6A4.mData[i]->fn_8036354C()) {
-                equipLoading = true;
-            }
-        }
-        if (equipLoading) {
+        if (IsEquipLoading_unk(this)) {
             loading = 1;
         }
         if (m121C && m121C->IsLoading()) {
@@ -543,13 +566,7 @@ int CharaTask::fn_8013655C() {
         if (mType == 0 || lbl_8087FA20 == 0) {
             CreateCamera_unk(&mMotion);
         }
-        chr::CharaEquip_unk** equips2 = m680;
-        for (unsigned int i = 0; i < 8; i++, equips2++) {
-            chr::CharaEquip_unk* equip = *equips2;
-            if (equip != 0) {
-                equip->fn_80566010();
-            }
-        }
+        AttachEquips_unk(this);
         fn_80137FC0();
         fn_8014C228();
         fn_800F29D0(&mMotion, boost::bind(&CharaTask::fn_80148CC4, this, _1, _2, _3));
@@ -596,13 +613,7 @@ int CharaTask::fn_8013655C() {
         mMotion.fn_80097510();
         if (mMotion.IsFlag5_unk()) {
             mMotion.mFlag4_unk = 1;
-            chr::CharaEquip_unk** equips3 = m680;
-        for (unsigned int i = 0; i < 8; i++, equips3++) {
-                chr::CharaEquip_unk* equip = *equips3;
-                if (equip != 0) {
-                    equip->fn_805663F8();
-                }
-            }
+            UpdateEquips_unk(this);
         }
         m13B8[0] = mPos;
         m13B8[1] = mPos;
@@ -661,9 +672,16 @@ int CharaTask::fn_801370B8(int index) {
     return m484[index];
 }
 
-// NONMATCHING: ~88% (74/627 lines) - register allocation only (the original reuses r16, the field
-// pointer, in the branches; ours keeps other values in r18-r22); tried: loop forms of the model
-// name table, named strings, range check forms.
+// inferred: replaces the path of a model with its other name of the table; name invented
+static inline void FixModelName_unk(char* path, const ModelName_unk* names) {
+    for (unsigned int i = 0; i < 11; i++) {
+        if (strstr(path, names[i].mFrom) != 0) {
+            strcpy(path, names[i].mTo);
+            break;
+        }
+    }
+}
+
 void CharaTask::fn_801371AC() {
     atn::CsvTab csv((const char*)m84.fn_80470580(), m84.fn_8047059C());
     csv.fn_8005BCE8(lbl_8087D710);
@@ -677,12 +695,7 @@ void CharaTask::fn_801371AC() {
             char path[0x100];
             strcpy(path, csv.fn_8005B9CC());
             strcpy(node, csv.fn_8005B9CC());
-            for (unsigned int i = 0; i < 11; i++) {
-                if (strstr(path, sModelNames_unk[i].mFrom) != 0) {
-                    strcpy(path, sModelNames_unk[i].mTo);
-                    break;
-                }
-            }
+            FixModelName_unk(path, sModelNames_unk);
             if (strcmp(node, "") == 0) {
                 mMotion.fn_8008AD4C(path, 0);
             } else {
@@ -708,8 +721,7 @@ void CharaTask::fn_801371AC() {
             strcpy(path, csv.fn_8005B9CC());
             mMotion.fn_80097A88(fn_802180A8(csv.fn_8005B9CC()), path);
         } else if (strcmp(key, "MOTION_SET") == 0) {
-            const char* n = csv.fn_8005B9CC();
-            std::string path(n);
+            std::string path(csv.fn_8005B9CC());
             fn_8006AD24(path, "mchr");
             if (path.find("na000_00.mchr") != std::string::npos && IsTownField_unk()) {
                 path = fn_8006B0C8(path) + "/na000_00_town.mchr";
@@ -744,10 +756,11 @@ void CharaTask::fn_801371AC() {
                 chr::CharaEquip_unk* equip = new ((MemoryTag)0, "", "", 0) chr::CharaEquip_unk(slot, -1, 0, this, 0, 0, 0, 1, 1);
                 std::string path(name);
                 equip->fn_80563A1C(path.c_str());
-                if (m680[slot] != 0) {
-                    delete m680[slot];
+                chr::CharaEquip_unk** equips = m680;
+                if (equips[slot] != 0) {
+                    delete equips[slot];
                 }
-                m680[slot] = equip;
+                equips[slot] = equip;
                 if (slot == 0) {
                     fn_8014FD30();
                 }
