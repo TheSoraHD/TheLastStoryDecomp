@@ -9004,7 +9004,7 @@ namespace chr {
 } // namespace chr
 
 // inferred: hangs from a cliff
-void CharaTask::fn_8016939C(int a, int b, float f) {
+void CharaTask::fn_8016939C(int a, float f, int b) {
     fn_8016DA4C();
     fn_80178208(new ((MemoryTag)0, "", "", 0) chr::ControlCliffhang(this, a, b, f));
 }

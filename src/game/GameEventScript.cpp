@@ -194,7 +194,7 @@ static inline ScriptCmd_unk* ScriptEndOf_unk(ScriptData_unk* data) {
 // blocks, 0x45 closes one); the end of the script if missing (name invented)
 static inline ScriptCmd_unk* SkipBlock_unk(ScriptData_unk* data, const ScriptCmd_unk* cmd) {
     ScriptCmd_unk* end = &data->mCmds;
-    for (unsigned int i = 0; i < data->mCmdCount; i++) {
+    for (unsigned int i = 0, n = data->mCmdCount; i < n; i++) {
         end = (ScriptCmd_unk*)((char*)end + lbl_8074ED24[end->mCmd]);
     }
     ScriptCmd_unk* next = (ScriptCmd_unk*)((const char*)cmd + lbl_8074ED24[cmd->mCmd]);
@@ -213,16 +213,6 @@ static inline ScriptCmd_unk* SkipBlock_unk(ScriptData_unk* data, const ScriptCmd
         next = (ScriptCmd_unk*)((char*)next + lbl_8074ED24[next->mCmd]);
     }
     return next;
-}
-// inferred: sets the mode of the members of a team, keeping the previous one (name invented)
-static inline void SetTeamMode_unk(TeamAI_unk* team, int mode) {
-    if (team != 0) {
-        for (int i = 0; i < team->mNumMembers; i++) {
-            CharaTask* member = team->mMembers[i];
-            member->mF18 = member->mF14;
-            member->mF14 = mode;
-        }
-    }
 }
 // inferred: view of the commands that name a motion of a character (names invented)
 // inferred: view of the commands that name a sound (names invented)
@@ -1859,7 +1849,6 @@ void GameEventScript::fn_80399734() {
     }
 }
 
-// NONMATCHING: 99.96% - the comparison of the facing test goes to r0 before r23 (mfcr)
 // inferred: same as fn_8039AF50 for the talk event boxes (with m40, the leader must also face the box)
 void GameEventScript::fn_8039AB10() {
     atn::Sphere sphere;
@@ -1884,7 +1873,7 @@ void GameEventScript::fn_8039AB10() {
                     atn::Vector3 dir(0.0f, 0.0f, 1.0f);
                     PSMTXRotRad(r, 'y', leader->mRot.y);
                     PSMTXMultVec(r, &dir, &dir);
-                    facing = PSVECDotProduct(&front, &dir) > 0.70710677f;
+                    facing &= PSVECDotProduct(&front, &dir) > 0.70710677f;
                 }
                 facing &= fn_803ACE18(i, &sphere, 0);
                 if (facing && CanStartTalk_unk(leader) && !TalkAllowed_unk(this)) {
@@ -4256,8 +4245,6 @@ static inline gs::InteractionPoint* PrevInteraction_unk(GameScene* scene, gs::In
     return 0;
 }
 
-// NONMATCHING: 99.97% - case 5 reads m14 through the incoming cmd register (r5; ours r30); case 13
-// through atn::Copy_unk (97.23 -> 99.97)
 // inferred: cliff hanging of the leader (m08: 5 grabs/leaves, 10 moves between the two points of a
 // connection, 13 climbs along the link of the point); m10 bit 0 leaves, bit 5 takes the reverse link
 void GameEventScript::fn_803A372C(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
@@ -4268,7 +4255,7 @@ void GameEventScript::fn_803A372C(ScriptResult_unk& result, const ScriptCmd_unk*
         if ((flags & 1) != 1) {
             switch (args->m08) {
             case 5:
-                leader->fn_8016939C(args->m0C, flags, args->m14);
+                leader->fn_8016939C(args->m0C, args->m14, flags);
                 break;
             case 10: {
                 gs::InteractionPoint* point = FindInteraction_unk(mScene, args->m0C);
@@ -4742,12 +4729,32 @@ void GameEventScript::fn_803A5118(ScriptResult_unk& result, const ScriptCmd_unk*
 }
 
 // inferred: sets the mode of the members of three teams (pairs m08/m0C, m10/m14, m18/m1C) to 0, 1 and 2
-// NONMATCHING: 98.5% - the member pointer and the member swap r5/r7
 void GameEventScript::fn_803A5384(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
     const ScriptArgs_unk* args = static_cast<const ScriptArgs_unk*>(cmd);
-    SetTeamMode_unk(lbl_8087FA00->Find_unk(args->m08, args->m0C), 0);
-    SetTeamMode_unk(lbl_8087FA00->Find_unk(args->m10, args->m14), 1);
-    SetTeamMode_unk(lbl_8087FA00->Find_unk(args->m18, args->m1C), 2);
+    TeamAI_unk* team = lbl_8087FA00->Find_unk(args->m08, args->m0C);
+    if (team != 0) {
+        for (int i = 0; i < team->mNumMembers; i++) {
+            CharaTask* member = team->mMembers[i];
+            member->mF18 = member->mF14;
+            member->mF14 = 0;
+        }
+    }
+    team = lbl_8087FA00->Find_unk(args->m10, args->m14);
+    if (team != 0) {
+        for (int i = 0; i < team->mNumMembers; i++) {
+            CharaTask* member = team->mMembers[i];
+            member->mF18 = member->mF14;
+            member->mF14 = 1;
+        }
+    }
+    team = lbl_8087FA00->Find_unk(args->m18, args->m1C);
+    if (team != 0) {
+        for (int i = 0; i < team->mNumMembers; i++) {
+            CharaTask* member = team->mMembers[i];
+            member->mF18 = member->mF14;
+            member->mF14 = 2;
+        }
+    }
     result.SetNext_unk(cmd);
 }
 
@@ -5035,7 +5042,6 @@ void GameEventScript::fn_803A5F88(ScriptResult_unk& result, const ScriptCmd_unk*
     result.mNext = NextCmd_unk(cmd);
 }
 
-// NONMATCHING: 99.5% - the counter and the count of the end loop of SkipBlock_unk swap r4/r5
 // inferred: conditional block: runs it when fn_8039C7F0 holds, else goes on after its end (as
 // fn_803AADCC)
 void GameEventScript::fn_803A5FF8(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
@@ -6516,7 +6522,6 @@ void GameEventScript::fn_803AAD58(ScriptResult_unk& result, const ScriptCmd_unk*
     result.SetNext_unk(cmd);
 }
 
-// NONMATCHING: 99.5% - the counter and the count of the end loop of SkipBlock_unk swap r4/r5
 // inferred: block (closed by command 0x45, nested by 0x44): runs it when the counter m10D0 of the field
 // lies in [m08, m0C], else goes on after its end
 void GameEventScript::fn_803AADCC(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
