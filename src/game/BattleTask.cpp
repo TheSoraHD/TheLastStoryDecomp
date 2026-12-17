@@ -2391,6 +2391,16 @@ extern "C" SkillEffect* fn_8059B66C(void* mgr, HitInfo_unk* skill, CharaTask* us
 // sub skill (the data itself when `self`, else the bullet data->m6C) unless `flags` has 0x20000000, and event
 // 15 to the character listeners. Called by game/Bullet, game/DamageCalc_unk and others.
 // NONMATCHING: 98.3% - stack slots of the sphere and the light swapped, registers of the listener loop, .sdata2 pool
+static inline void NotifyListeners_unk(CharaListeners_unk* listeners, int id, CharaTask* chara, void* arg) {
+    if (listeners->mEnabled != 0) {
+        for (int i = 0; i < (int)listeners->mList.size(); i++) {
+            CharaListener_unk& listener = listeners->mList[i];
+            if (listener.mId == -1 || id == listener.mId) {
+                listener.mFunc(id, chara, arg);
+            }
+        }
+    }
+}
 void BattleTask::fn_800FB1BC(CharaTask* chara, HitInfo_unk* data, const atn::Vector3* pos,
                             const atn::Vector3* rot, unsigned int flags, int self, float scale) {
     if (data == 0) {
@@ -2398,11 +2408,12 @@ void BattleTask::fn_800FB1BC(CharaTask* chara, HitInfo_unk* data, const atn::Vec
     }
     atn::EfpFile* efp = fn_800EFDA0(data->mB0);
     if (efp != 0) {
-        MapColor_unk light = MapManager::instance_->fn_80491D50(atn::Sphere(*pos, 10.0f));
+        atn::Sphere sphere(*pos, 10.0f);
+        MapColor_unk light = MapManager::instance_->fn_80491D50(sphere);
         lbl_8087F3C0->mSystem.m78 = 1;
         fn_80232B7C(0, 0);
         // inferred: the light of the map is passed as the color of the effect (same RGBA floats)
-        lbl_8087F3C0->fn_8023A8B4(efp, 0, 0, *pos, lbl_807C7030, *(const EffectColor_unk*)&light, -1, -1, 1, scale);
+        fn_800F7FA0()->fn_8023A8B4(efp, 0, 0, *pos, lbl_807C7030, *(const EffectColor_unk*)&light, -1, -1, 1, scale);
         lbl_8087F3C0->mSystem.m78 = 0;
     }
     const char* sound = fn_800EFE3C(data->mB0);
@@ -2430,15 +2441,7 @@ void BattleTask::fn_800FB1BC(CharaTask* chara, HitInfo_unk* data, const atn::Vec
     event.mPos = *pos;
     event.mRot = *rot;
     event.mSelf = self;
-    CharaListeners_unk* listeners = fn_8014F8F4();
-    if (listeners->mEnabled != 0) {
-        for (int i = 0; i < (int)listeners->mList.size(); i++) {
-            CharaListener_unk& listener = listeners->mList[i];
-            if (listener.mId == -1 || listener.mId == 15) {
-                listener.mFunc(15, chara, &event);
-            }
-        }
-    }
+    NotifyListeners_unk(fn_8014F8F4(), 15, chara, &event);
 }
 
 
@@ -3812,6 +3815,9 @@ extern "C" GameUI* lbl_8087F490;
 // `rot->y`, within `range` and the cone `angle`, with the smallest distance weighted by the angle (a sphere at the
 // center of `chara` wins at once). called by BattleCharaTask
 // NONMATCHING: 99% - integer registers of the loops (list, counters, target and index permuted)
+static inline float HeightOf_unk(const CharaTask* chara) {
+    return chara->m5B0;
+}
 int BattleTask::fn_8010089C(BattleTarget_unk* out, CharaTask* chara, const atn::Vector3* rot,
                            float range, float angle) {
     CharaTask* other;
@@ -3827,11 +3833,11 @@ int BattleTask::fn_8010089C(BattleTarget_unk* out, CharaTask* chara, const atn::
     PSMTXRotRad(m, 'y', yaw);
     PSMTXMultVec(m, &dir, &dir);
     atn::Vector3 center = chara->mPos;
-    center.y += chara->m5B0;
+    center.y += HeightOf_unk(chara);
     for (unsigned int i = 0; i < list->mSize; i++) {
         other = list->mData[i];
         for (unsigned int j = 0; j < other->m624.mSize; j++) {
-            atn::Vector3 d = other->m624.mData[j].m04.mCenter - center;
+            atn::Vector3 d = other->m624[j].m04.mCenter - center;
             float dist = PSVECMag(&d);
             if (0.0f == dist || d.x * d.x + d.z * d.z < 0.00001f) {
                 best = dist;
@@ -3839,7 +3845,7 @@ int BattleTask::fn_8010089C(BattleTarget_unk* out, CharaTask* chara, const atn::
                 found = j;
                 continue;
             }
-            dist -= other->m624.mData[j].m04.mRadius;
+            dist -= other->m624[j].m04.mRadius;
             d.y = 0.0f;
             PSVECNormalize(&d, &d);
             float dot = PSVECDotProduct(&d, &dir);
@@ -6811,8 +6817,13 @@ void BattleTask::fn_8010C00C(CharaTask* chara) {
 // NONMATCHING: 98.98% - register allocation of the loops (rows, characters and counters permuted)
 void BattleTask::fn_8010C3E4() {
     for (int i = 0; i < mCharaCount; i++) {
-        CharaTask* chara = GetCharaAt_unk(this, i);
         int* row = m391E0[i].m;
+        CharaTask* chara;
+        if (i < 0 || mCharaCount <= i) {
+            chara = 0;
+        } else {
+            chara = mCharas[i].mChara;
+        }
         if (!chara->CanAct_unk()) {
             memset(row, 0, sizeof(m391E0[i].m));
             continue;
