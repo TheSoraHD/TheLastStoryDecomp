@@ -53,33 +53,6 @@ static inline const float& MaxRef_unk(const float& a, const float& b) {
     return a < b ? b : a;
 }
 
-// inferred: scales an indirect matrix until its values are in [-1, 1) (name invented)
-inline void NormalizeIndMtx_unk(float m[2][3], int& exp) {
-    int first = 1;
-    int again;
-    do {
-        float mx = m[0][0];
-        again = 0;
-        for (int i = 0; i < 2; i++) {
-            for (int j = 0; j < 3; j++) {
-                mx = MaxRef_unk(mx, m[i][j]);
-            }
-        }
-        if (mx >= 1.0f || mx < -1.0f) {
-            again = 1;
-            for (int i = 0; i < 2; i++) {
-                for (int j = 0; j < 3; j++) {
-                    m[i][j] *= 0.5f;
-                }
-            }
-            if (!first) {
-                exp++;
-            }
-            first = 0;
-        }
-    } while (again);
-}
-
 // inferred: the texture is ready (name invented)
 inline bool IsLoaded_unk(Texture_unk& tex) {
     return tex.mImage != 0 ||
@@ -87,7 +60,6 @@ inline bool IsLoaded_unk(Texture_unk& tex) {
 }
 
 // inferred: one radial blur pass of src into dst around (cx, cy)
-// NONMATCHING: 98.75% - FPR/GPR allocation and the stack slot of the K color temporary
 extern "C" void fn_800AE568(GXTexObj* src, void* dst, int w, int h, int fmt, float cx, float cy, float dx, float dy,
                             float scale) {
     static Texture_unk sRadial;
@@ -109,18 +81,39 @@ extern "C" void fn_800AE568(GXTexObj* src, void* dst, int w, int h, int fmt, flo
     GXSetIndTexOrder(2, 1, 1);
     GXSetIndTexCoordScale(2, 0, 0);
     GXSetTevIndWarp(3, 2, 1, 0, 3);
-    float ox = iw * dx;
-    float oy = ih * dy;
+ 
     for (int i = 0; i < 3; i++) {
         float m[2][3];
-        m[0][0] = (i + 1) * ox;
+        m[0][0] = (i + 1) * (iw * dx);
         m[0][1] = 0.0f;
         m[0][2] = 0.0f;
         m[1][0] = 0.0f;
-        m[1][1] = (i + 1) * oy;
+        m[1][1] = (i + 1) * (ih * dy);
         m[1][2] = 0.0f;
         int exp = 0;
-        NormalizeIndMtx_unk(m, exp);
+        bool first = true;
+        bool again;
+        do {
+            again = false;
+            float mx = m[0][0];
+            for (int k = 0; k < 2; k++) {
+                for (int j = 0; j < 3; j++) {
+                    mx = MaxRef_unk(mx, m[k][j]);
+                }
+            }
+            if (mx >= 1.0f || mx < -1.0f) {
+                for (int k = 0; k < 2; k++) {
+                    for (int j = 0; j < 3; j++) {
+                        m[k][j] *= 0.5f;
+                    }
+                }
+                again = true;
+                if (!first) {
+                    exp++;
+                }
+                first = false;
+            }
+        } while (again);
         GXSetIndTexMtx(i + 1, m, exp);
     }
     GXSetChanCtrl(4, 0, 1, 1, 0, 0, 2);
