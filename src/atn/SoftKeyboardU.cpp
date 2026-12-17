@@ -58,11 +58,12 @@ static const wchar_t sKeyCharsDe_unk[4][11] = {
 // The original builds the key corners in place (Vector2 constructor on the key) without an
 // operator=: not reproduced (tried temporaries, named locals, a corner type with implicit copy).
 // inferred: character of a key for the current language
-// inferred: weak copy at 0x805030FC, called by the constructor of SoftKeyboard
+// inferred: sets a 2D vector (weak copy at 0x805030FC, called by the constructor of SoftKeyboard). A free
+// function here: a new member in math/Vec.h would renumber the labels of every unit.
 namespace atn {
-inline void Vector2_unk::Set_unk(float x_, float y_) {
-    x = x_;
-    y = y_;
+inline void SetVector2_unk(Vector2_unk& v, float x, float y) {
+    v.x = x;
+    v.y = y;
 }
 } // namespace atn
 #define SOFTKB_ASSERT_UNK(x) ((void)0)
@@ -142,8 +143,8 @@ SoftKeyboard::SoftKeyboard(atn::Task* parent) : atn::Task(parent), m25AC(0), m25
         for (int col = 0; col < 11; col++) {
             Key key;
             key.m04 = fn_805028D8(row, col);
-            key.mMin.Set_unk(40.0f * col + 100.0f + 40.0f * row / 3.0f, 40.0f * row + 200.0f);
-            key.mMax.Set_unk(40.0f * (col + 1) + 100.0f + 40.0f * row / 3.0f, 40.0f * (row + 1) + 200.0f);
+            atn::SetVector2_unk(key.mMin, 40.0f * col + 100.0f + 40.0f * row / 3.0f, 40.0f * row + 200.0f);
+            atn::SetVector2_unk(key.mMax, 40.0f * (col + 1) + 100.0f + 40.0f * row / 3.0f, 40.0f * (row + 1) + 200.0f);
             mKeyboard.fn_80503AB8(row, col, key);
         }
     }
