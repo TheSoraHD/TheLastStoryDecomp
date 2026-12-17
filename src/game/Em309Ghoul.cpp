@@ -1089,12 +1089,14 @@ inline void GhoulEffectAt_unk(atn::EffectManager* mgr, atn::EfpFile* efp, const 
     mgr->fn_8023A8B4(efp, 0, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
-// inferred: the render camera written through a reference accessor (with the member written directly the
-// registers of the Camera_unk copy differ)
-static inline Camera_unk& CameraRef_unk(atn::RenderManager* view) { return view->mCamera; }
+static inline const Camera_unk& GameCam_unk(const GameTask* g) {
+    return g->mCamera.m1F4;
+}
 
-// NONMATCHING: 98.05% - register numbering of the implicit Camera_unk copies (as EnemyQuarkStand::fn_8034DE90),
-// operand order of the time step sums; ~8 variants
+static inline float Step_unk() {
+    return lbl_8087EFA8->m3A4;
+}
+
 // inferred: death: slow motion, effects and fall, then the event 0xD0; the camera follows the xsca curve
 // m1674[m1684] around the ghoul
 void Em309Ghoul::vfEC() {
@@ -1168,7 +1170,7 @@ void Em309Ghoul::vfEC() {
         }
     }
     XsfCurveSet_unk* curve = ((Xsca_unk*)m1674[m1684].fn_804786F8())->fn_805BDCBC(0);
-    Camera_unk camera = lbl_8087F430->mCamera.m1F4;
+    Camera_unk camera(GameCam_unk(lbl_8087F430));
     atn::Vector3 eye;
     atn::Vector3 target;
     curve->fn_805BF410(m1688, &eye.x, 1, 2, 3);
@@ -1186,13 +1188,14 @@ void Em309Ghoul::vfEC() {
     PSMTXMultVec(m.m, &target, &target);
     atn::ColliResult_unk res;
     if (lbl_8087EE98->fn_8004ED34(&res, &target, &eye, 0x80000008, 0, 0) != 0) {
-        eye.Assign_unk(res.m04);
+        const atn::Vector3& hit = res.m04;
+        eye.Assign_unk(hit);
     } else {
         float f = mMotion.mTracks[0].m08;
         if (f > f) {
-            m1688 += lbl_8087EFA8->m3A4 * 0.5f;
+            m1688 += Step_unk() * 0.5f;
         } else {
-            m1688 = m1688 + lbl_8087EFA8->m3A4;
+            m1688 = m1688 + Step_unk();
         }
     }
     camera.mPos = eye;
@@ -1203,11 +1206,11 @@ void Em309Ghoul::vfEC() {
     atn::Vector3 up(0.0f, 1.0f, 0.0f);
     atn::Vector3 roll;
     curve->fn_805BF410(m1688, &roll.x, 4, 5, 6);
-    PSMTXRotRad(rz, 'z', roll.z * 0.017453292f);
+    PSMTXRotRad(rz, 'z', atn::DegToRad_unk(roll.z));
     PSMTXMultVec(rz, &up, &up);
     camera.mUp = up;
     camera.fn_8004B378();
-    CameraRef_unk(atn::RenderManager::instance_) = camera;
+    fn_8008B964()->SetCamera_unk(camera);
 }
 
 // inferred: rotates `m` around `axis` when the angle is not zero (as in fn_80302B84; name invented)
@@ -1867,7 +1870,12 @@ inline float GhoulSide_unk(const atn::Vector2_unk& p, const atn::Vector2_unk& o,
     return d2.x * d1.y - d2.y * d1.x;
 }
 
-// NONMATCHING: 97.97% - FPR coloring (constants f23-f27 vs positions f28-f31 in the original); ~10 variants
+inline void GhoulSetXZ_unk(atn::Vector2_unk& d, float x, float y) {
+    d.x = x;
+    d.y = y;
+}
+
+// NONMATCHING: 98.5% - only FPR coloring (constants f23-f27 vs positions f28-f31 in the original); ~30 variants
 // inferred: the segment from the ghoul to the party leader crosses one of the two segments m1638 (x/z)
 int Em309Ghoul::fn_80304B40() {
     PlayerTask* leader = lbl_8087F8A0->mHead;
@@ -1876,8 +1884,7 @@ int Em309Ghoul::fn_80304B40() {
     if (leader == 0) {
         return 0;
     }
-    lead.x = leader->mPos.x;
-    lead.y = leader->mPos.z;
+    GhoulSetXZ_unk(lead, leader->mPos.x, leader->mPos.z);
     for (int i = 0; i < 2; i++) {
         if (GhoulSide_unk(self, m1638[i][0], m1638[i][1]) * GhoulSide_unk(lead, m1638[i][0], m1638[i][1]) < 0.0f &&
             GhoulSide_unk(m1638[i][1], self, lead) * GhoulSide_unk(m1638[i][0], self, lead) < 0.0f) {
@@ -1887,10 +1894,9 @@ int Em309Ghoul::fn_80304B40() {
         if (m1690 != 0) {
             atn::Vector3 lines[2][2];
             for (int j = 0; j < 2; j++) {
-                atn::Vector3* l = lines[j];
-                l[0].Set_unk(m1638[j][0].x, 30.0f, m1638[j][0].y);
-                l[1].Set_unk(m1638[j][1].x, 30.0f, m1638[j][1].y);
-                lbl_8087EEB0->fn_80063764(l[0], l[1], 5000.0f, ColorU32_unk(Color4f_unk(255.0f, 0.0f, 0.0f, 255.0f)));
+                lines[j][0].Set_unk(m1638[j][0].x, 30.0f, m1638[j][0].y);
+                lines[j][1].Set_unk(m1638[j][1].x, 30.0f, m1638[j][1].y);
+                lbl_8087EEB0->fn_80063764(lines[j][0], lines[j][1], 5000.0f, ColorU32_unk(Color4f_unk(255.0f, 0.0f, 0.0f, 255.0f)));
                 lbl_8087EEB0->fn_80063764(leader->mPos, mPos, 1000.0f, ColorU32_unk(Color4f_unk(0.0f, 0.0f, 255.0f, 255.0f)));
             }
         }
