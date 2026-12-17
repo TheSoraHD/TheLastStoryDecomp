@@ -104,8 +104,59 @@ inline const ColorMatrixParam_unk& TownGetE_unk(const atn::Scene& p) {
     return p.mColorMatrixSet != 0 ? p.mColorMatrix : lbl_8087EFA8->m324;
 }
 
-// NONMATCHING: 98.3% - register allocation of the copied meshes (src gets r30 in the original), the
-// min() of the copy loop and the registers of the box addresses in the second loop
+// inferred: helpers of vf10 (names invented)
+static inline unsigned int AtMostOne_unk(unsigned int n) {
+    if (n > 1) {
+        n = 1;
+    }
+    return n;
+}
+static inline MapArea* AreaAt_unk(MapPartsArea* parts, unsigned int i) {
+    return parts->mAreas[i];
+}
+// inferred: `i` is an index of the list
+template <class A>
+static inline bool IsIndex_unk(const A& list, int i) {
+    return i >= 0 && i < (int)list.size();
+}
+// inferred: current area list of a map, as MapTask::GetArea_unk (the same code with the index in a local)
+static inline MapPartsArea* GetMapArea_unk(MapTask* map) {
+    if (map->mNextArea != 0 && map->mAreaIndex != map->m10C) {
+        return map->mNextArea;
+    }
+    int i = map->mAreaIndex;
+    if (map->IsAreaIndex_unk(i)) {
+        return map->mAreas.mData[i];
+    }
+    return 0;
+}
+// inferred: the same for the town itself, with the index tested on the list
+static inline MapPartsArea* GetTownArea_unk(TownTask* town) {
+    if (town->mNextArea != 0 && town->mAreaIndex != town->m10C) {
+        return town->mNextArea;
+    }
+    if (IsIndex_unk(town->mAreas, town->mAreaIndex)) {
+        return town->mAreas.mData[town->mAreaIndex];
+    }
+    return 0;
+}
+static inline void SetBoxMax_unk(atn::RainBox_unk& box, const atn::Vector3& v) {
+    box.mMax = v;
+}
+// inferred: copies the light, fog and effect settings of an area
+static inline void CopyArea_unk(MapArea* dst, MapArea* src) {
+    dst->mScene.mAmbient = src->mScene.mAmbient;
+    dst->mScene.mLS = src->mScene.mLS;
+    const atn::Light* light = ((const atn::Scene&)src->GetScene_unk()).GetLight(0);
+    *dst->GetScene_unk().GetLight(0) = *light;
+    dst->mScene.mFog = src->mScene.mFog;
+    dst->mScene.mShadowSet = 1;
+    dst->mScene.mShadow = src->mScene.mShadow;
+    dst->mScene.SetGodRay_unk(src->mScene.mGodRay);
+    dst->mScene.SetColorMatrix_unk(TownGetE_unk(src->mScene));
+    dst->mScene.SetRain_unk(src->mScene.mRain);
+    dst->mScene.SetHaze_unk(src->mScene.mHaze);
+}
 void TownTask::vf10() {
     m12C--;
     switch (m130) {
@@ -123,7 +174,7 @@ void TownTask::vf10() {
         fn_805B8DB4(0);
     }
     MapTask::vf10();
-    MapPartsArea* model = GetArea_unk();
+    MapPartsArea* model = GetTownArea_unk(this);
     if (model != 0) {
         for (unsigned int i = 0; i < 9; i++) {
             TownBlock_unk& block = mBlocks[i];
@@ -139,22 +190,10 @@ void TownTask::vf10() {
             if (block.mParts == 0 || !block.mParts->IsFlag_unk(2)) {
                 continue;
             }
-            MapPartsArea* parts = block.mParts->GetArea_unk();
-            unsigned int n;
-            for (unsigned int j = 0; j < (n = parts->mAreas.size(), n <= 1 ? n : 1); j++) {
-                MapArea* src = model->mAreas[j];
+            MapPartsArea* parts = GetMapArea_unk(block.mParts);
+            for (unsigned int j = 0; j < AtMostOne_unk(parts->mAreas.size()); j++) {
                 MapArea* dst = parts->mAreas[j];
-                dst->mScene.mAmbient = src->mScene.mAmbient;
-                dst->mScene.mLS = src->mScene.mLS;
-                const atn::Light* light = ((const atn::Scene&)src->GetScene_unk()).GetLight(0);
-                *dst->GetScene_unk().GetLight(0) = *light;
-                dst->mScene.mFog = src->mScene.mFog;
-                dst->mScene.mShadowSet = 1;
-                dst->mScene.mShadow = src->mScene.mShadow;
-                dst->mScene.SetGodRay_unk(src->mScene.mGodRay);
-                dst->mScene.SetColorMatrix_unk(TownGetE_unk(src->mScene));
-                dst->mScene.SetRain_unk(src->mScene.mRain);
-                dst->mScene.SetHaze_unk(src->mScene.mHaze);
+                CopyArea_unk(dst, model->mAreas[j]);
             }
         }
         if (mNextArea != 0) {
@@ -163,10 +202,10 @@ void TownTask::vf10() {
                 atn::RainBox_unk old = box;
                 atn::Vector3 size = box.mMax - box.mMin;
                 box.mMin = m168 - size * 0.5f;
-                box.mMax = m168 + size * 0.5f;
+                SetBoxMax_unk(box, m168 + size * 0.5f);
                 box.mMin.y = old.mMin.y;
                 box.mMax.y = old.mMax.y;
-                mNextArea->mAreas[j]->mRainPart->mRain.mArea = box;
+                AreaAt_unk(mNextArea, j)->mRainPart->mRain.mArea = box;
             }
         }
     }
