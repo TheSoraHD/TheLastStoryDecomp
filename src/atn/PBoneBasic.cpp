@@ -321,4 +321,10 @@ void PBoneOutForce::vf34() {
     m20 *= 0.9f;
 }
 
+void PBoneOutForce::vf28(Vector3& force) {
+    if (m04 != 0) {
+        m2C = force;
+    }
+}
+
 } // namespace atn
