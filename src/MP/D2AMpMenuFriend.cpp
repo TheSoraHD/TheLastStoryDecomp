@@ -407,8 +407,12 @@ void D2AMpMenuFriend::fn_804B7F88() {
     }
 }
 
-// NONMATCHING: 99.94% - register of `result` (r28 in the original; tried it declared at the top and
-// without the list local)
+// inferred: error code of the friend list
+struct FriendError_unk {
+    int mCode;
+    const int& Get_unk() const { return mCode; }
+};
+
 void D2AMpMenuFriend::fn_804B83F4() {
     if (D2ACommonDialog::sInstance->m4C != 0) {
         if (D2ACommonDialog::sInstance->fn_804AC734() != 0) {
@@ -457,8 +461,9 @@ void D2AMpMenuFriend::fn_804B83F4() {
             }
             lbl_8087F628->mFriendList.fn_8050EBC8(code, 0);
             MpFriendList_unk* list = &lbl_8087F628->mFriendList;
-            int result = list->mA04;
-            if (result == 0) {
+            FriendError_unk error;
+            error.mCode = list->mA04;
+            if (error.Get_unk() == 0) {
                 list->fn_8050EAE8();
                 fn_804F7EF0(&lbl_8087F628->mFriendList, 0x9F0);
                 m248 = 1;
@@ -467,13 +472,13 @@ void D2AMpMenuFriend::fn_804B83F4() {
             } else {
                 D2ACommonDialog::sInstance->fn_804AC83C(0, 1.0f, 1);
                 D2ACommonDialog::sInstance->fn_804ACD10();
-                if (result == 3) {
+                if (error.Get_unk() == 3) {
                     D2ACommonDialog::sInstance->fn_804AD1EC(lbl_8087F86C->Get_unk(0xEC));
                     fn_80117228(11);
-                } else if (result == 1) {
+                } else if (error.Get_unk() == 1) {
                     D2ACommonDialog::sInstance->fn_804AD1EC(lbl_8087F86C->Get_unk(0xED));
                     fn_80117228(11);
-                } else if (result == 2) {
+                } else if (error.Get_unk() == 2) {
                     D2ACommonDialog::sInstance->fn_804AD1EC(lbl_8087F86C->Get_unk(0xF5));
                     fn_80117228(11);
                 }

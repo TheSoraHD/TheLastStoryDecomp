@@ -76,9 +76,20 @@ def muts(b, t):                  # lista de (descripcion, cuerpo nuevo, ayudante
         v = re.sub(r'^.*?(\w+)$', r'\1', x.split(' = ')[0]); w = re.sub(r'^.*?(\w+)$', r'\1', y.split(' = ')[0])
         if re.search(r'\b%s\b' % re.escape(v), y) or re.search(r'\b%s\b' % re.escape(w), x): continue
         sub('intercambio', m, '%s%s;\n%s%s;' % (m.group(1), y, m.group(1), x))
-    R = [] if SOLO else R
+    R = [] if SOLO or OBJ else R
+    if OBJ: R += objetos(b)
     if ALIAS: R += aliases(b)
     if SONDA: R += sondas(b)
+    return R
+OBJ = '--objetos' in a
+def objetos(b):                  # un valor guardado en un objeto de un campo va detras de los @N (sin constructor) o delante (con el)
+    R = []
+    for m in re.finditer(r'(?m)^(\s*)((?:const )?(?:unsigned )?(?:int|float|bool|\w+(?:::\w+)*\*)) (\w+) = ([^;\n]+);\n', b):
+        i, T, v, e = m.groups(); rest = b[m.end():]; T = T.replace('const ', '') if not T.endswith('*') else T
+        if re.search(r'(?<![.>\w])%s\s*(=[^=]|\+\+|--|[+\-*/|&]=)|(\+\+|--|&)%s\b' % (v, v), rest): continue
+        ind = i.split('\n')[-1]
+        R.append(('objeto ' + v, b[:m.start()] + '%sObjS_unk<%s> o_%s;\n%so_%s.m = %s;\n%s%s const& %s = o_%s.m;\n' % (i, T, v, ind, v, e, ind, T, v, v) + rest, 'template<class T> struct ObjS_unk { T m; };\n'))
+        R.append(('objeto con ctor ' + v, b[:m.start()] + '%sObjC_unk<%s> o_%s(%s);\n%s%s const& %s = o_%s.m;\n' % (i, T, v, e, ind, T, v, v) + rest, 'template<class T> struct ObjC_unk { T m; ObjC_unk(T x) : m(x) {} };\n'))
     return R
 SONDA = '--sonda' in a; SMAX = opt('--max-sonda', 70)
 VAL = 'template<class T> static inline const T& ValS_unk(const T& x) { return x; }\n'
