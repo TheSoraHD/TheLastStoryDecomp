@@ -202,28 +202,26 @@ static inline float Gravity_unk(GameConfig_unk* s) {
     return -98.1f / (float)(s->m030 * s->m030);
 }
 
-// inferred: the ground under the crab has an attribute 0x14, 0x15 or 0x1A-0x1D (as
-// Em308InvertCrab::fn_802F2C50, inlined here; name invented)
-inline int Em308ParmCrab::OnWater_unk() {
-    int ret = 0;
-    atn::Vector3 to;
-    atn::Vector3 from = mPos;
-    from.y += 5.0f;
-    to = mPos;
-    to.y -= 5.0f;
-    atn::ColliResult_unk result;
-    if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0) != 0 && result.m34 != 0) {
-        unsigned int attr = *(int*)result.m34;
-        if (attr == 0x14 || attr == 0x15 || attr - 0x1A <= 3) {
-            ret = 1;
-        }
-    }
-    return ret;
+
+// inferred: one frame of the jump (name invented)
+static inline void CrabFall_unk(Em308ParmCrab* self) {
+    atn::Vector3 prev = self->mPos;
+    self->mPos += self->m154C;
+    self->m154C.y += Gravity_unk(lbl_8087F0A8);
 }
 
+// inferred: the attack of the crab (name invented)
+static inline void CrabAttack_unk(Em308ParmCrab* self, HitInfo_unk* hit, int id) {
+    lbl_8087F048->fn_800F8C6C(0, 0, self, hit, id, 0.0f, 30, -1);
+}
+
+// inferred: ray through the ground under the crab (name invented)
+struct GroundRay_unk {
+    atn::Vector3 from;
+    atn::Vector3 to;
+};
+
 // inferred: state machine of the crab (as Em308InvertCrab::vf10)
-// NONMATCHING: 98.42% - stack slots of the ray test and of the skill temporaries, scheduling of the chase
-// radius min(30, 0.8 * m152C) (~10 forms)
 void Em308ParmCrab::vf10() {
     CharaTask* target = mC58.mC4;
     mC58.mC8 = (int)target;
@@ -254,7 +252,7 @@ void Em308ParmCrab::vf10() {
                 m58C = 6;
                 fn_8016E970(3);
             } else if (mMotion.mTracks[0].m08 >= 12.0f && mMotion.mTracks[0].m08 <= 17.0f) {
-                lbl_8087F048->fn_800F8C6C(0, 0, this, m1530, m590, 0.0f, 30, -1);
+                CrabAttack_unk(this, m1530, m590);
             }
             break;
         case 8:
@@ -283,9 +281,7 @@ void Em308ParmCrab::vf10() {
                     fn_8016E970(3);
                     mColli.mFlags |= 1;
                 } else {
-                    atn::Vector3 prev = mPos;
-                    mPos += m154C;
-                    m154C.y += Gravity_unk(lbl_8087F0A8);
+                    CrabFall_unk(this);
                 }
             }
             break;
@@ -302,8 +298,7 @@ void Em308ParmCrab::vf10() {
                 if (m58C == 12) {
                     fn_8017039C(m1564->mId, 8);
                 } else {
-                    float r = 0.8f * m152C;
-                    fn_80170A20(m15BC, 30.0f < r ? 30.0f : r, 0);
+                    fn_80170A20(m15BC, 30.0f < 0.8f * m152C ? 30.0f : 0.8f * m152C, 0);
                 }
             }
             fn_802F8EBC();
@@ -311,13 +306,29 @@ void Em308ParmCrab::vf10() {
             break;
         }
     }
-    if ((m15B8 & 8) == 8 && !mStatus.IsState_unk(0x20) && OnWater_unk()) {
-        CrabDamage_unk result;
-        if ((unsigned char)(m1578->mKind - 4) <= 2) {
-            fn_8059B66C(lbl_8087F9E8, m1578, this, this, &mPos, &mRot, boost::function<void(CrabSkill_unk*)>(),
-                        1.0f);
-        } else {
-            fn_80040B40(&result, m1578, &mStatus, &mStatus, 0, &lbl_807C6B90);
+    // inferred: the ground under the crab has an attribute 0x14, 0x15 or 0x1A-0x1D (as Em308InvertCrab::fn_802F2C50)
+    int onWater = 0;
+    if ((m15B8 & 8) == 8 && !mStatus.IsState_unk(0x20)) {
+        GroundRay_unk ray;
+        ray.from = mPos;
+        ray.from.y += 5.0f;
+        ray.to = mPos;
+        ray.to.y -= 5.0f;
+        atn::ColliResult_unk ground;
+        if (lbl_8087EE98->fn_8004ED34(&ground, &ray.from, &ray.to, 0x80000000, 0, 0) != 0 && ground.m34 != 0) {
+            unsigned int attr = *(int*)ground.m34;
+            if (attr == 0x14 || attr == 0x15 || attr - 0x1A <= 3) {
+                onWater = 1;
+            }
+        }
+        if (onWater) {
+            CrabDamage_unk result;
+            if ((unsigned char)(m1578->mKind - 4) <= 2) {
+                fn_8059B66C(lbl_8087F9E8, m1578, this, this, &mPos, &mRot,
+                            boost::function<void(CrabSkill_unk*)>(), 1.0f);
+            } else {
+                fn_80040B40(&result, m1578, &mStatus, &mStatus, 0, &lbl_807C6B90);
+            }
         }
     }
     fn_8014C540();

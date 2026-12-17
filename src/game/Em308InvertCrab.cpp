@@ -210,9 +210,14 @@ inline void Em308InvertCrab::ResetAttack_unk() {
     m590 = lbl_8087F048->fn_800F8548();
 }
 
+// inferred: one frame of the jump (name invented)
+static inline void CrabFall_unk(Em308InvertCrab* self) {
+    atn::Vector3 prev = self->mPos;
+    self->mPos += self->m1540;
+    self->m1540.y += Gravity_unk(lbl_8087F0A8);
+}
+
 // inferred: state machine of the crab
-// NONMATCHING: 99.43% - stack slots of the vectors of states 13/17 and of the tutorial request, registers of the
-// route table search and of the damage result (~8 forms)
 void Em308InvertCrab::vf10() {
     m1580 = (int)mC58.mC4;
     if (m1580 == 0) {
@@ -270,15 +275,14 @@ void Em308InvertCrab::vf10() {
                     m58C = 6;
                     fn_8016E970(3);
                 } else {
-                    atn::Vector3 prev = mPos;
-                    mPos += m1540;
-                    m1540.y += Gravity_unk(lbl_8087F0A8);
+                    CrabFall_unk(this);
                 }
             }
             break;
         case 14:
             if (fn_802F2C50()) {
-                if (lbl_8087F430->m10D8->FindPlace_unk(601) != 0) {
+                GameScene* scene = lbl_8087F430->m10D8;
+                if (scene->FindPlace_unk(601) != 0) {
                     if (m55C != 7) {
                         m55C = 3;
                         fn_8017039C(601, m15A8);
@@ -358,10 +362,7 @@ void Em308InvertCrab::vf10() {
                 GameUIElem1C_unk tutorial;
                 tutorial.m00 = 6;
                 tutorial.m04 = 17;
-                tutorial.m08 = -1;
-                tutorial.m0C = 0;
-                tutorial.m10 = 0;
-                tutorial.m14 = 0;
+
                 tutorial.m18 = 1;
                 lbl_8087F490->m764 = tutorial;
             }

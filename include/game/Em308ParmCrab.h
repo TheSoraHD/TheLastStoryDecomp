@@ -44,7 +44,6 @@ public:
     void fn_802FA2F4(); // inferred: state 10 (tackle run)
     void fn_802FA764(); // inferred: state 11 (keeps the distance)
     void fn_802FB0C4(); // inferred: state 12 (escape)
-    inline int OnWater_unk();
     inline void ResetAttack_unk();
     inline void StopAttack_unk();
     void fn_802FB6AC(CharaTask* target); // inferred: with the flag 2 of m15B8 moves towards target (state 7)
