@@ -7,9 +7,7 @@
 #include "atn/MotionModelRes_unk.h"
 #include "atn/LH_Motion.h"
 #include "atn/Memory.h"
-#include "std/ios_init.h"
 #include "std/tree.h"
-#include "std/tr1_random.h"
 
 extern "C" void* memcpy(void* dst, const void* src, unsigned long n);
 extern "C" void fn_800A09D0(short* out, atn::Model* model, atn::LH_Motion* motion); // atn/Motion_unk
@@ -71,19 +69,23 @@ template <class Node>
 struct MotionTreeIter_unk {
     MotionTreeIter_unk(Node* node) : mNode(node) {}
     static Node* Parent_unk(Node* node) { return (Node*)(node->mParent & ~1); }
-    MotionTreeIter_unk& operator++() {
-        if (mNode->mRight != 0) {
-            Node* n = mNode->mRight;
+    // inferred: next node in order, through a reference to the iterator's node
+    static void Next_unk(Node*& p) {
+        if (p->mRight != 0) {
+            Node* n = p->mRight;
             while (n->mLeft != 0) {
                 n = n->mLeft;
             }
-            mNode = n;
+            p = n;
         } else {
-            while (mNode != Parent_unk(mNode)->mLeft) {
-                mNode = Parent_unk(mNode);
+            while (p != Parent_unk(p)->mLeft) {
+                p = Parent_unk(p);
             }
-            mNode = Parent_unk(mNode);
+            p = Parent_unk(p);
         }
+    }
+    MotionTreeIter_unk& operator++() {
+        Next_unk(mNode);
         return *this;
     }
     Node* mNode;
@@ -346,8 +348,6 @@ struct MotionMap_unk : public MotionTreeL2_unk<Node> {
 struct MotionBankCache_unk {
     MotionMap_unk<MotionBankNode_unk> mBanks; // 0x00
     MotionMap_unk<MotionUseNode_unk> mUses;   // 0x10
-
-    void Release_unk(MotionKey_unk key);
 };
 
 static inline MotionBankCache_unk& GetMotionBanks_unk() {
@@ -355,18 +355,10 @@ static inline MotionBankCache_unk& GetMotionBanks_unk() {
     return sBanks;
 }
 
-// inferred: drops the use of a (model, motion) pair, and its bank with the last use
-inline void MotionBankCache_unk::Release_unk(MotionKey_unk key) {
-    MotionTreeIter_unk<MotionUseNode_unk> use = mUses.Find_unk(key);
-    if (--use.mNode->mValue.second.mRef <= 0) {
-        MotionTreeIter_unk<MotionBankNode_unk> bank = mBanks.Find_unk(use.mNode->mValue.second.mBank);
-        if (--bank.mNode->mValue.second.mRef <= 0) {
-            delete[] bank.mNode->mValue.second.mData;
-            mBanks.Erase_unk(bank);
-        }
-        mUses.Erase_unk(use);
-    }
-}
+// inferred: included after the maps: the objects of <iostream> follow sBanks and its guard in .bss and .sbss (the
+// maps would come from a header of their own)
+#include "std/ios_init.h"
+#include "std/tr1_random.h"
 
 struct MotionBankRef_unk {
     MotionBankRef_unk(short* data, MotionKey_unk key) : mData(data), mKey(key) {}
@@ -376,21 +368,40 @@ struct MotionBankRef_unk {
 extern "C" MotionBankRef_unk fn_800A130C(MotionBankCache_unk* cache, atn::Model* model, atn::LH_Motion* motion);
 extern "C" unsigned int fn_800DC500(const void* data, unsigned long len); // inferred: checksum
 
-// NONMATCHING: 94.9% - registers: the use and bank iterators swap r29/r30 and the erase keeps the
-// incremented iterator in a saved register
+// inferred: drops the use of the pair (model, motion) of the command and its bank with the last use. Written
+// in both functions: through an inline member the two iterators swap registers
 void atn::MotionCmd_unk::fn_800A0A68(atn::Model* model, const atn::LH_Motion* motion) {
     if (this->mKey != 0) {
-        GetMotionBanks_unk().Release_unk(this->mKey);
+        MotionBankCache_unk& cache = GetMotionBanks_unk();
+        MotionTreeIter_unk<MotionUseNode_unk> use = cache.mUses.Find_unk(this->mKey);
+        if (--use.mNode->mValue.second.mRef <= 0) {
+            MotionKey_unk bankKey = use.mNode->mValue.second.mBank;
+            MotionTreeIter_unk<MotionBankNode_unk> bank = cache.mBanks.Find_unk(bankKey);
+            if (--bank.mNode->mValue.second.mRef <= 0) {
+                delete[] bank.mNode->mValue.second.mData;
+                cache.mBanks.Erase_unk(bank);
+            }
+            cache.mUses.Erase_unk(use);
+        }
     }
     MotionBankRef_unk result = fn_800A130C(&GetMotionBanks_unk(), model, (atn::LH_Motion*)motion);
     this->mData = result.mData;
     this->mKey = result.mKey;
 }
 
-// NONMATCHING: 94.0% - registers (as fn_800A0A68)
 void atn::MotionCmd_unk::fn_800A1060() {
     if (this->mKey != 0) {
-        GetMotionBanks_unk().Release_unk(this->mKey);
+        MotionBankCache_unk& cache = GetMotionBanks_unk();
+        MotionTreeIter_unk<MotionUseNode_unk> use = cache.mUses.Find_unk(this->mKey);
+        if (--use.mNode->mValue.second.mRef <= 0) {
+            MotionKey_unk bankKey = use.mNode->mValue.second.mBank;
+            MotionTreeIter_unk<MotionBankNode_unk> bank = cache.mBanks.Find_unk(bankKey);
+            if (--bank.mNode->mValue.second.mRef <= 0) {
+                delete[] bank.mNode->mValue.second.mData;
+                cache.mBanks.Erase_unk(bank);
+            }
+            cache.mUses.Erase_unk(use);
+        }
     }
     this->mKey = 0;
     this->mData = 0;
