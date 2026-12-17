@@ -907,6 +907,14 @@ inline BattleShots_unk::iterator& BattleShots_unk::iterator::operator++() {
 inline bool BattleShots_unk::iterator::operator!=(iterator o) const {
     return mIndex != o.mIndex;
 }
+// inferred: drops the oldest record of the debug ring, and its size (names invented)
+static inline void PopShot_unk(BattleShots_unk& shots) {
+    shots.mHead = (shots.mHead + 1) & 31;
+    shots.mCount--;
+}
+static inline unsigned int Count_unk(const BattleShots_unk& shots) {
+    return shots.mCount;
+}
 inline BattleShots_unk::iterator BattleShots_unk::begin() {
     return iterator(this, 0);
 }
@@ -2072,7 +2080,7 @@ int BattleTask::fn_800F8C6C(HitResult_unk* out, int outCount, CharaTask* chara, 
         }
         CharaTask* target = targets[i].mChara;
         fn_800FC410(chara, target, targets[i].mPart, data, id, time);
-        int result = m38A5C.m64;
+        int result = m38A5C.mResult.mType;
         if (result == 1 || result == 4 || result == 5) {
             if (targets[i].mChara->fn_80148B0C(targets[i].mPart) != 0) {
                 atn::Vector3 hitPos = m38A5C.m1C;
@@ -2225,7 +2233,9 @@ int BattleTask::fn_800F8C6C(HitResult_unk* out, int outCount, CharaTask* chara, 
         shot.mDir = chara->mRot;
         shot.mDir.y += angle;
         shot.mRadius = data->m40 + chara->mStatus.mParamB.m28;
-        shot.m24 = 0;
+        if (Count_unk(mShots) >= 32) {
+            PopShot_unk(mShots);
+        }
         mShots.Push_unk(shot);
     }
     if (chara != 0) {
@@ -2240,10 +2250,6 @@ extern "C" void* memset(void* dst, int c, unsigned long n);
 
 // inferred: push of the debug ring (drops the oldest record when full)
 inline void BattleShots_unk::Push_unk(const BattleShot_unk& shot) {
-    if (mCount >= 32) {
-        mHead = (mHead + 1) & 31;
-        mCount--;
-    }
     mItems[(mHead + mCount) & 31] = shot;
     mCount++;
 }
@@ -2271,8 +2277,7 @@ inline bool IsSoftBullet_unk(const HitInfo_unk* data) {
 // reaches (fn_800FBE70, fn_800FCD24), sends a hit message to the gimmicks in range, plays the hit effects
 // (fn_800FB1BC), raises the gauge for a player and records the test when the debug ring is enabled. Returns
 // whether a character was hit. Called by game/Bullet.
-// NONMATCHING: 96.9% - float registers of the scale, range and distance; the original clears x/y of the record
-// vectors first (a constructor) and reaches the ring through its address; .sdata2 pool
+// NONMATCHING: 99.9% - only f29/f30/f31 of the scale, the range and the distance (the distance is f31)
 int BattleTask::fn_800FAB80(CharaTask* attacker, HitInfo_unk* data, int id, const atn::Vector3* pos,
                            const atn::Vector3* rot, int any, int time, int, int type, float f1, float f2) {
     m38A5C.fn_800E2A24();
@@ -2294,6 +2299,7 @@ int BattleTask::fn_800FAB80(CharaTask* attacker, HitInfo_unk* data, int id, cons
             hit = 1;
         }
     }
+    float dist;
     float scale = 1.0f;
     if (data->fn_8021A7A0() && attacker != 0) {
         scale = attacker->fn_8017AC24();
@@ -2310,7 +2316,7 @@ int BattleTask::fn_800FAB80(CharaTask* attacker, HitInfo_unk* data, int id, cons
                 continue;
             }
             atn::Vector3 d = gimmick->vf54() - *pos;
-            float dist = PSVECMag(&d);
+            dist = PSVECMag(&d);
             if (!(dist - gimmick->vf58() <= range)) {
                 continue;
             }
@@ -2360,7 +2366,9 @@ int BattleTask::fn_800FAB80(CharaTask* attacker, HitInfo_unk* data, int id, cons
         shot.mPos = *pos;
         shot.mDir = *rot;
         shot.mRadius = data->m58;
-        shot.m24 = 0;
+        if (Count_unk(mShots) >= 32) {
+            PopShot_unk(mShots);
+        }
         mShots.Push_unk(shot);
     }
     if (attacker != 0) {
@@ -2387,10 +2395,21 @@ extern "C" SkillEffect* fn_8059B66C(void* mgr, HitInfo_unk* skill, CharaTask* us
                                     const atn::Vector3* pos, const atn::Vector3* rot,
                                     boost::function<void(SkillEffect*)> callback, float rate);
 
+// inferred: calls the listeners of the event `id` (as game/Bullet.cpp; name invented)
+static inline void NotifyListeners_unk(CharaListeners_unk* listeners, int id, CharaTask* chara, void* arg) {
+    if (listeners->mEnabled != 0) {
+        for (int i = 0; i < (int)listeners->mList.size(); i++) {
+            CharaListener_unk& listener = listeners->mList[i];
+            if (listener.mId == -1 || id == listener.mId) {
+                listener.mFunc(id, chara, arg);
+            }
+        }
+    }
+}
+
 // inferred: effects of a hit of `chara` with `data` at `pos`: the skill effect lit by the map, its sound, the
 // sub skill (the data itself when `self`, else the bullet data->m6C) unless `flags` has 0x20000000, and event
 // 15 to the character listeners. Called by game/Bullet, game/DamageCalc_unk and others.
-// NONMATCHING: 98.3% - stack slots of the sphere and the light swapped, registers of the listener loop, .sdata2 pool
 void BattleTask::fn_800FB1BC(CharaTask* chara, HitInfo_unk* data, const atn::Vector3* pos,
                             const atn::Vector3* rot, unsigned int flags, int self, float scale) {
     if (data == 0) {
@@ -2398,11 +2417,12 @@ void BattleTask::fn_800FB1BC(CharaTask* chara, HitInfo_unk* data, const atn::Vec
     }
     atn::EfpFile* efp = fn_800EFDA0(data->mB0);
     if (efp != 0) {
-        MapColor_unk light = MapManager::instance_->fn_80491D50(atn::Sphere(*pos, 10.0f));
+        atn::Sphere sphere(*pos, 10.0f);
+        MapColor_unk light = MapManager::instance_->fn_80491D50(sphere);
         lbl_8087F3C0->mSystem.m78 = 1;
         fn_80232B7C(0, 0);
         // inferred: the light of the map is passed as the color of the effect (same RGBA floats)
-        lbl_8087F3C0->fn_8023A8B4(efp, 0, 0, *pos, lbl_807C7030, *(const EffectColor_unk*)&light, -1, -1, 1, scale);
+        fn_800F7FA0()->fn_8023A8B4(efp, 0, 0, *pos, lbl_807C7030, *(const EffectColor_unk*)&light, -1, -1, 1, scale);
         lbl_8087F3C0->mSystem.m78 = 0;
     }
     const char* sound = fn_800EFE3C(data->mB0);
@@ -2430,15 +2450,7 @@ void BattleTask::fn_800FB1BC(CharaTask* chara, HitInfo_unk* data, const atn::Vec
     event.mPos = *pos;
     event.mRot = *rot;
     event.mSelf = self;
-    CharaListeners_unk* listeners = fn_8014F8F4();
-    if (listeners->mEnabled != 0) {
-        for (int i = 0; i < (int)listeners->mList.size(); i++) {
-            CharaListener_unk& listener = listeners->mList[i];
-            if (listener.mId == -1 || listener.mId == 15) {
-                listener.mFunc(15, chara, &event);
-            }
-        }
-    }
+    NotifyListeners_unk(fn_8014F8F4(), 15, chara, &event);
 }
 
 
@@ -2774,13 +2786,23 @@ inline atn::Vector3 HitCenterAt_unk(CharaTask* chara, int index) {
     return center;
 }
 
+// inferred: -v component by component, and front direction of a yaw (names invented)
+inline atn::Vector3 HitNeg_unk(const atn::Vector3& v) {
+    return atn::Vector3(-v.x, -v.y, -v.z);
+}
+static inline atn::Vector3 HitFront_unk(const float& yaw) {
+    atn::Vector3 v(0.0f, 0.0f, 1.0f);
+    Mtx m;
+    PSMTXRotRad(m, 'y', yaw);
+    PSMTXMultVec(m, &v, &v);
+    return v;
+}
+
 // inferred: direct hit of `attacker` with `hit` (id `id`, `frames`) on the sphere `index` of `chara`: the attack
 // parameters m38A5C (point on the surface of the sphere toward `attacker`; level of the attacker plus the hit
 // against `chara`, raised by the critical and combo states and the count of the control, lowered by some states
 // of `chara`, or the fixed level of the hit; push away from `attacker`, scaled by GameConfig::mForceRatio with a
 // minimum for the characters with mFlag10) go through fn_800FDF14. called by CharaTask
-// NONMATCHING: 99.8% - stack slots: in the original `n` and the matrix of the else branch are below the other
-// locals, and 0x30 bytes at 0xD8 are not used
 void BattleTask::fn_800FC410(CharaTask* attacker, CharaTask* chara, int index, HitInfo_unk* hit, int id,
                             int frames) {
     m38A5C.fn_800E2A24();
@@ -2803,9 +2825,7 @@ void BattleTask::fn_800FC410(CharaTask* attacker, CharaTask* chara, int index, H
         PSMTXMultVec(m.m, &dir, &dir);
         m38A5C.m1C = dir + HitCenterAt_unk(chara, index);
     }
-    atn::Vector3 n = dir;
-    PSVECNormalize(&n, &n);
-    m38A5C.m28 = atn::Vector3(-n.x, -n.y, -n.z);
+    m38A5C.m28 = HitNeg_unk(dir.GetNormalize());
     m38A5C.m34 = id;
     m38A5C.m38 = frames;
     if (attacker != 0 && attacker->m648 != 0) {
@@ -2870,11 +2890,7 @@ void BattleTask::fn_800FC410(CharaTask* attacker, CharaTask* chara, int index, H
     if (!((float)__fabs(PSVECSquareMag(&m38A5C.m10)) < 1.1920929e-7f)) {
         PSVECNormalize(&m38A5C.m10, &m38A5C.m10);
     } else {
-        atn::Vector3 v(0.0f, 0.0f, 1.0f);
-        Mtx m;
-        PSMTXRotRad(m, 'y', chara->mRot.y);
-        PSMTXMultVec(m, &v, &v);
-        m38A5C.m10 = atn::Vector3(-v.x, -v.y, -v.z);
+        atn::VecAssign_unk(m38A5C.m10, HitNeg_unk(HitFront_unk(chara->mRot.y)));
     }
     m38A5C.m10 *= scale;
     if (chara->mFlag10 && PSVECSquareMag(&m38A5C.m10) > 0.01f) {
@@ -2892,7 +2908,6 @@ void BattleTask::fn_800FC410(CharaTask* attacker, CharaTask* chara, int index, H
 // from `pos` scaled by the level of the bullet against `chara`; no push for the bullet 0x139 of a character with
 // mFlag31) go through fn_800FDF14 and are copied to `out`. In multiplayer a guarding character takes the bullets
 // 0x131 and 0x142 as a "guard" popup. C name
-// NONMATCHING: 98.5% - stack slots of the locals (as in fn_800FC410), copy of the record pairs
 void BattleTask::fn_800FCD24(CharaTask* attacker, CharaTask* chara, int index, HitInfo_unk* data, int id,
                             const atn::Vector3* pos, int time, BattleCalcParam_unk* out, float, float rate) {
     if (lbl_8087F610 != 0 && (chara->mStatus.m14 & 1u) == 1 && data != 0 && (data->mId == 0x142 || data->mId == 0x131)) {
@@ -2923,9 +2938,7 @@ void BattleTask::fn_800FCD24(CharaTask* attacker, CharaTask* chara, int index, H
         PSMTXMultVec(m.m, &dir, &dir);
         m38A5C.m1C = dir + HitCenterAt_unk(chara, index);
     }
-    atn::Vector3 n = dir;
-    PSVECNormalize(&n, &n);
-    m38A5C.m28 = atn::Vector3(-n.x, -n.y, -n.z);
+    m38A5C.m28 = HitNeg_unk(dir.GetNormalize());
     m38A5C.m34 = id;
     m38A5C.m38 = time;
     if (attacker != 0 && attacker->m648 != 0) {
@@ -2946,11 +2959,7 @@ void BattleTask::fn_800FCD24(CharaTask* attacker, CharaTask* chara, int index, H
     if (!((float)__fabs(PSVECSquareMag(&m38A5C.m10)) < 1.1920929e-7f)) {
         PSVECNormalize(&m38A5C.m10, &m38A5C.m10);
     } else {
-        atn::Vector3 v(0.0f, 0.0f, 1.0f);
-        Mtx m;
-        PSMTXRotRad(m, 'y', chara->mRot.y);
-        PSMTXMultVec(m, &v, &v);
-        m38A5C.m10 = atn::Vector3(-v.x, -v.y, -v.z);
+        m38A5C.m10 = HitNeg_unk(HitFront_unk(chara->mRot.y));
     }
     m38A5C.m10 *= scale;
     if (attacker != 0 && chara->mFlag31 && m38A5C.m08->mId == 0x139) {
@@ -2968,11 +2977,7 @@ void BattleTask::fn_800FCD24(CharaTask* attacker, CharaTask* chara, int index, H
 // inferred: hit of `attacker` on `chara` with `data`: fills the attack parameters m38A5C (the point of the hit
 // on the surface of `chara`, toward the attacker or else along the facing of `chara`, and the direction) and
 // runs them through fn_800FDF14. Called by CharaTask and Em314Ivy.
-// NONMATCHING: 99.75% - stack slots: `n` and the negated copy are below the other locals in the original
 // inferred: -v component by component (name invented)
-inline atn::Vector3 HitNeg_unk(const atn::Vector3& v) {
-    return atn::Vector3(-v.x, -v.y, -v.z);
-}
 
 int BattleTask::fn_800FD658(CharaTask* attacker, CharaTask* chara, HitInfo_unk* data, int a, int flag,
                            int b) {
@@ -3295,7 +3300,7 @@ int BattleTask::fn_800FDF14(BattleCalcParam_unk* p) {
     target->vf3C((HitMsg_unk*)p, 1);
     if (attacker != 0) {
         if (attacker->mStatus.fn_80133F6C(-1, 0x1A) > 0) {
-            if (!(p->mFlag31)) {
+            if (!(p->mResult.mFlag31)) {
                 attacker->mStatus.fn_80133E24(-1, 0x1A);
             }
             if (attacker->mStatus.fn_80133F6C(-1, 0x1A) > 0) {
@@ -3312,21 +3317,21 @@ int BattleTask::fn_800FDF14(BattleCalcParam_unk* p) {
             }
         }
         if (attacker->mStatus.fn_80133F6C(0x23, -1) > 0) {
-            if (p->mFlag31) {
+            if (p->mResult.mFlag31) {
                 attacker->mStatus.fn_80133E24(0x23, -1);
             }
             if (attacker->mStatus.fn_80133F6C(-1, -1) <= 0) {
                 ClearHitFlag_unk(p, 0x2000000);
             }
         }
-        if (p->m64 != 1 || (p->m94 & 0x8000u) == 0x8000u) {
+        if (p->mResult.mType != 1 || (p->m94 & 0x8000u) == 0x8000u) {
             attacker->mStatus.mEntries.mSize = 0;
             ClearHitFlag_unk(p, 0x2000000);
         }
     }
     if (attacker != 0 && (hit->mAC & 8)) {
         HitDamage_unk damage;
-        damage.mDamage = -(int)(0.5f * p->m68);
+        damage.mDamage = -(int)(0.5f * p->mResult.mDamage);
         attacker->mStatus.fn_8012DF7C(damage.mDamage, 0, 0);
         if (p->m90 != 0) {
             atn::Vector3 pos = HitPos_unk(attacker, p->m40);
@@ -3334,8 +3339,8 @@ int BattleTask::fn_800FDF14(BattleCalcParam_unk* p) {
             fn_80108C10(&damage, pos, attacker, attacker, 0, 0);
         }
     }
-    if (attacker != 0 && attacker->mFlag28 && p->m68 > 0 && lbl_8087F0A8->mPlayer.mHateAbsorbHpRate > 0.0f) {
-        int heal = -(int)(p->m68 * lbl_8087F0A8->mPlayer.mHateAbsorbHpRate);
+    if (attacker != 0 && attacker->mFlag28 && p->mResult.mDamage > 0 && lbl_8087F0A8->mPlayer.mHateAbsorbHpRate > 0.0f) {
+        int heal = -(int)(p->mResult.mDamage * lbl_8087F0A8->mPlayer.mHateAbsorbHpRate);
         HitDamage_unk damage;
         damage.mDamage = heal;
         attacker->mStatus.fn_8012DF7C(damage.mDamage, 0, 0);
@@ -3357,7 +3362,7 @@ int BattleTask::fn_800FDF14(BattleCalcParam_unk* p) {
         HitDamage_unk damage;
         int value = attacker->mStatus.fn_80133F18(0x23, -1);
         float rate = value > 0 ? (float)value / 100.0f : 2.0f;
-        damage.mDamage -= (int)(p->m68 * rate);
+        damage.mDamage -= (int)(p->mResult.mDamage * rate);
         target->mStatus.fn_8012DF7C(damage.mDamage, 0, 0);
         atn::Vector3 pos = HitPos_unk(target, p->m40);
         pos += atn::Vector3(0.0f, 10.0f, 0.0f);
@@ -3369,10 +3374,10 @@ int BattleTask::fn_800FDF14(BattleCalcParam_unk* p) {
         int value = 0;
         int add = 0;
         if (status->fn_80133EE8(7)) {
-            value = (int)(p->m68 * ((float)status->fn_80133F18(7, -1) / 100.0f));
+            value = (int)(p->mResult.mDamage * ((float)status->fn_80133F18(7, -1) / 100.0f));
             list.PushBack_unk(attacker);
         } else if (status->fn_80133EE8(8)) {
-            value = (int)(p->m68 * ((float)status->fn_80133F18(8, -1) / 100.0f));
+            value = (int)(p->mResult.mDamage * ((float)status->fn_80133F18(8, -1) / 100.0f));
             for (PlayerTask* c = lbl_8087F8A0->mHead; c != 0; c = c->mNext) {
                 if (c->CanAct_unk() && (c->m54C & 0x2000) != 0x2000) {
                     list.PushBack_unk(c);
@@ -3412,7 +3417,7 @@ int BattleTask::fn_800FDF14(BattleCalcParam_unk* p) {
     if (p->m4C != 0 && p->m90 != 0) {
         atn::Vector3 pos = HitPos_unk(target, p->m40);
         pos += atn::Vector3(0.0f, 15.0f, 0.0f);
-        fn_80108C10((DamageResult_unk*)&p->m64, pos, attacker, target, p->m94, 0);
+        fn_80108C10((DamageResult_unk*)&p->mResult, pos, attacker, target, p->m94, 0);
     }
     fn_801018E4(p);
     fn_80101CDC(p);
@@ -3479,7 +3484,7 @@ int BattleTask::fn_800FDF14(BattleCalcParam_unk* p) {
         }
     }
     if (attacker != 0 && !attacker->fn_8016F3D0(target, 1)) {
-        if (p->mFlag31) {
+        if (p->mResult.mFlag31) {
             target->m13B0 = attacker;
             if (attacker->mType == 3) {
                 lbl_8087F490->fn_803E2110(4, attacker);
@@ -3522,7 +3527,7 @@ int BattleTask::fn_800FDF14(BattleCalcParam_unk* p) {
             } else {
                 gauge += m38A48;
             }
-            if (p->mFlag31) {
+            if (p->mResult.mFlag31) {
                 gauge += m38A4C;
             }
             if (target->mFlag22 == 1) {
@@ -3530,7 +3535,7 @@ int BattleTask::fn_800FDF14(BattleCalcParam_unk* p) {
             }
             attacker->mStatus.fn_8012F034(gauge * rate);
             target->mStatus.fn_8012F034(m38A50);
-            if ((target->mType == 0 || target->mType == 3) && (p->mFlag31)) {
+            if ((target->mType == 0 || target->mType == 3) && (p->mResult.mFlag31)) {
                 int kind = fn_80219558(target->m50);
                 for (PlayerTask* c = lbl_8087F8A0 != 0 ? lbl_8087F8A0->mHead : 0; c != 0; c = c->mNext) {
                     float add = 0.0f;
@@ -3591,11 +3596,11 @@ int BattleTask::fn_800FDF14(BattleCalcParam_unk* p) {
             }
         }
     }
-    if (ArenaTask::sInstance != 0 && (p->mFlag31)) {
+    if (ArenaTask::sInstance != 0 && (p->mResult.mFlag31)) {
         ArenaTask::sInstance->fn_80043BF4(1, attacker, target);
     }
     if (attacker != 0 && attacker->mType == 0) {
-        if (p->mFlag31) {
+        if (p->mResult.mFlag31) {
             float add = m38A20 * (attacker->mFlag28 ? m38A38 : 1.0f);
             m38A04 = MAX(0.0f, MIN(m38A04 + add, m38A0C));
         }
@@ -3603,7 +3608,7 @@ int BattleTask::fn_800FDF14(BattleCalcParam_unk* p) {
         float add = m38A24 * (target->mFlag28 ? m38A38 : 1.0f);
         m38A04 = MAX(0.0f, MIN(m38A04 + add, m38A0C));
     }
-    if (attacker != 0 && !(p->mFlag31) && p->m44 == 0 && (target->m5C->mParam.m9C & 0x8000u) == 0x8000u) {
+    if (attacker != 0 && !(p->mResult.mFlag31) && p->m44 == 0 && (target->m5C->mParam.m9C & 0x8000u) == 0x8000u) {
         attacker->mStatus.fn_8012F440(0x400000, 0, 0, 0, 0, 0, 1);
     }
     if (lbl_8087F610 != 0 && attacker != 0 && attacker->m648 != 0 && p->m44 == 0 && attacker->m648->m28C != 0) {
@@ -3725,10 +3730,15 @@ CharaTask* BattleTask::fn_801002DC(CharaTask* chara, const atn::Vector3* pos, co
     return found;
 }
 
+// inferred: height of the center of the collision (name invented)
+static inline float HeightOf_unk(const CharaTask* chara) {
+    return chara->m5B0;
+}
+
 // inferred: aim of `chara` at the nearest hit sphere of the character found ahead by fn_800FFE68 (2 * `range`,
 // full turn): within `range` (on the ground plane with a height limit in multiplayer modes 0/1) and inside the cone
 // `angle` unless mFlagB9 (then the reference point is 24 lower). called by BattleCharaTask
-// NONMATCHING: 97.3% - register allocation (integer and float registers permuted)
+// NONMATCHING: 98.9% - only integer registers (`target` is the lowest saved one in the original)
 int BattleTask::fn_801004FC(BattleTarget_unk* out, CharaTask* chara, const atn::Vector3* rot,
                            float range, float angle) {
     CharaTask* target = fn_800FFE68(chara, rot, 0, 0, 2.0f * range, 6.2831855f);
@@ -3737,7 +3747,7 @@ int BattleTask::fn_801004FC(BattleTarget_unk* out, CharaTask* chara, const atn::
     }
     atn::Vector3 center = chara->mPos;
     int found = -1;
-    center.y += chara->m5B0;
+    center.y += HeightOf_unk(chara);
     float best = 2.0f * range;
     if (chara->mFlagB9) {
         center.y -= 24.0f;
@@ -3747,44 +3757,43 @@ int BattleTask::fn_801004FC(BattleTarget_unk* out, CharaTask* chara, const atn::
     PSMTXRotRad(m, 'y', rot->y);
     PSMTXMultVec(m, &dir, &dir);
     for (unsigned int i = 0; i < target->m624.mSize; i++) {
-        if ((target->m624.mData[i].m00 & 8) == 8) {
+        if ((target->m624[i].m00 & 8) == 8) {
             continue;
         }
-        atn::Vector3 d = target->m624.mData[i].m04.mCenter - center;
+        atn::Vector3 d = target->m624[i].m04.mCenter - center;
         bool flat = false;
         if (lbl_8087F610 != 0 && lbl_8087F610->IsFreeMode_unk()) {
             flat = true;
         }
+        float c;
         float dist;
         bool inside;
         if (flat) {
             atn::Vector3 v(d.x, 0.0f, d.z);
-            dist = PSVECMag(&v) - target->m624.mData[i].m04.mRadius;
-            float dy = (float)__fabs(d.y) - chara->mStatus.mParamB.m28;
+            dist = PSVECMag(&v);
+            dist -= target->m624[i].m04.mRadius;
+            float dy = atn::Abs_unk(d.y) - chara->mStatus.mParamB.m28;
             inside = false;
             if (dist < range && dy < 0.0f) {
                 inside = true;
             }
         } else {
-            float dy = (float)__fabs(d.y) - range;
-            if (0.0f > dy) {
-                dy = 0.0f;
-            }
-            atn::Vector3 v(d.x, dy, d.z);
-            dist = PSVECMag(&v) - target->m624.mData[i].m04.mRadius;
+            atn::Vector3 v(d.x, 0.0f > atn::Abs_unk(d.y) - range ? 0.0f : atn::Abs_unk(d.y) - range, d.z);
+            dist = PSVECMag(&v);
+            dist -= target->m624[i].m04.mRadius;
             inside = dist < range;
         }
         if (!inside) {
             continue;
         }
-        if ((float)__fabs(PSVECSquareMag(&d)) < 1.1920929e-7f) {
+        if (atn::Abs_unk(PSVECSquareMag(&d)) < 1.1920929e-7f) {
             d.x = 0.0f;
             d.y = 0.0f;
             d.z = 0.1f;
         }
         PSVECNormalize(&d, &d);
         if (!chara->mFlagB9) {
-            float c = cos(angle);
+            c = cos(angle);
             if (!(PSVECDotProduct(&d, &dir) > c)) {
                 continue;
             }
@@ -3811,7 +3820,7 @@ extern "C" GameUI* lbl_8087F490;
 // inferred: aim of `chara` among the characters near the player (GameUI::m85C): the hit sphere ahead of the facing
 // `rot->y`, within `range` and the cone `angle`, with the smallest distance weighted by the angle (a sphere at the
 // center of `chara` wins at once). called by BattleCharaTask
-// NONMATCHING: 99% - integer registers of the loops (list, counters, target and index permuted)
+// NONMATCHING: 99.75% - only r27/r28 (`other` and the pointer of the outer loop) swapped
 int BattleTask::fn_8010089C(BattleTarget_unk* out, CharaTask* chara, const atn::Vector3* rot,
                            float range, float angle) {
     CharaTask* other;
@@ -3827,11 +3836,11 @@ int BattleTask::fn_8010089C(BattleTarget_unk* out, CharaTask* chara, const atn::
     PSMTXRotRad(m, 'y', yaw);
     PSMTXMultVec(m, &dir, &dir);
     atn::Vector3 center = chara->mPos;
-    center.y += chara->m5B0;
+    center.y += HeightOf_unk(chara);
     for (unsigned int i = 0; i < list->mSize; i++) {
         other = list->mData[i];
         for (unsigned int j = 0; j < other->m624.mSize; j++) {
-            atn::Vector3 d = other->m624.mData[j].m04.mCenter - center;
+            atn::Vector3 d = other->m624[j].m04.mCenter - center;
             float dist = PSVECMag(&d);
             if (0.0f == dist || d.x * d.x + d.z * d.z < 0.00001f) {
                 best = dist;
@@ -3839,7 +3848,7 @@ int BattleTask::fn_8010089C(BattleTarget_unk* out, CharaTask* chara, const atn::
                 found = j;
                 continue;
             }
-            dist -= other->m624.mData[j].m04.mRadius;
+            dist -= other->m624[j].m04.mRadius;
             d.y = 0.0f;
             PSVECNormalize(&d, &d);
             float dot = PSVECDotProduct(&d, &dir);
@@ -4176,7 +4185,7 @@ void BattleTask::fn_80101CDC(BattleCalcParam_unk* param) {
             if ((param->m94 & 0x80u) == 0x80) {
                 fn_800C344C(lbl_80735DD0[7], &param->m1C, 0, -1, 1.0f);
             }
-            if (param->m78 >= 0) {
+            if (param->mResult.m14 >= 0) {
                 fn_800C344C(lbl_80735DD0[8], &param->m1C, 0, -1, 1.0f);
             }
         }
@@ -6552,9 +6561,9 @@ inline bool IsStatusBullet_unk(HitInfo_unk* hit) {
 // its state forbids, and each status is logged. Nonzero when one of them is shown
 // NONMATCHING: 98.8% - register allocation (attacker, target and their statuses permuted)
 int BattleTask::fn_8010B398(BattleCalcParam_unk* param) {
+    int result = 0;
     CharaTask* attacker = param->m00;
     CharaTask* chara = param->m04;
-    int result = 0;
     if (attacker == 0 || chara == 0) {
         return 0;
     }
@@ -6808,11 +6817,15 @@ void BattleTask::fn_8010C00C(CharaTask* chara) {
 // inferred: hate table m391E0: for every character that can act, the value toward each other one not on its side
 // (wounds of the other, nearness within 200, bonus 200 for the other kind of character, the attackers already on
 // a BattleCharaTask and the party member kinds); 1 at least toward the players
-// NONMATCHING: 98.98% - register allocation of the loops (rows, characters and counters permuted)
 void BattleTask::fn_8010C3E4() {
     for (int i = 0; i < mCharaCount; i++) {
-        CharaTask* chara = GetCharaAt_unk(this, i);
         int* row = m391E0[i].m;
+        CharaTask* chara;
+        if (i < 0 || mCharaCount <= i) {
+            chara = 0;
+        } else {
+            chara = mCharas[i].mChara;
+        }
         if (!chara->CanAct_unk()) {
             memset(row, 0, sizeof(m391E0[i].m));
             continue;

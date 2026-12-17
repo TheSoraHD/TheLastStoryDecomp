@@ -570,7 +570,7 @@
   "classes": [
    "Bullet"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "Event/Path.cpp",

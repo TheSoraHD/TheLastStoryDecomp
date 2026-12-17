@@ -47,8 +47,8 @@ public:
     void fn_80491440(MapTask* map);  // inferred: removes a map
     void fn_80491528(MapModelFunc_unk func, void* arg);
     MapArea* FindArea(atn::Sphere sphere);
-    MapColor_unk fn_80491D50(atn::Sphere sphere);
-    MapColor_unk fn_80491DF8(atn::Sphere sphere);
+    MapColor_unk fn_80491D50(const atn::Sphere& sphere);
+    MapColor_unk fn_80491DF8(const atn::Sphere& sphere);
     // inferred: name invented (the callback copies the sphere twice, 0x804914BC)
     MapArea* Find_unk(atn::Sphere sphere) { return FindArea(sphere); }
 
