@@ -41,7 +41,7 @@ extern "C" void fn_804A436C(int* cursor, int count, int arg2, int wrap, int soun
 // inferred: text of a pane (returned by value) and its width with the font lbl_8087EEC8
 extern "C" std::basic_string<wchar_t> fn_800A4450(atn::D2A_TextParam_unk* text, int index, int table);
 #include "atn/Font_unk.h"
-extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, float f2, int a, int b);
+extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2);
 
 namespace MP {
 

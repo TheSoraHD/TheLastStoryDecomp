@@ -101,7 +101,7 @@ int D2AMpMenuSetRule::vf0C() {
         UpdateListPos_unk();
         atn::D2A_TextParam_unk* pane = FindPane_unk(&m58->mData.m10, "string0007(1)");
         if (pane != 0) {
-            float w = fn_8006EF48(lbl_8087EEC8, 16.0f, fn_800A4450(pane, 0, 0).data(), 0.0f, 1, 1);
+            float w = fn_8006EF48(lbl_8087EEC8, 16.0f, fn_800A4450(pane, 0, 0).data(), 1, 1, 0.0f);
             SetPaneValue_unk(&m58->mData.m10, "pos0017", 0, 590.0f - w);
         }
         m5C = 5;

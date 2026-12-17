@@ -146,7 +146,7 @@ D2AMpMenu::~D2AMpMenu() {
 
 // inferred: widens the cursor `pos` of `task` to the text of the pane `str`
 static inline float TextWidth_unk(const std::basic_string<wchar_t>& text, float size) {
-    return fn_8006EF48(lbl_8087EEC8, size, text.data(), 0.0f, 1, 1);
+    return fn_8006EF48(lbl_8087EEC8, size, text.data(), 1, 1, 0.0f);
 }
 static inline void FitCursor_unk(MpD2A_unk* task, const char* str, const char* pos) {
     float w = TextWidth_unk(fn_800A4450(task->mData.m10.fn_801FEC74(str), 0, 0), 21.0f);
@@ -167,7 +167,7 @@ int D2AMpMenu::vf0C() {
         SetPaneValue_unk(&m70->mData.m10, "pos0017", 4, -110.0f);
         atn::D2A_TextParam_unk* pane = m70->mData.m10.fn_801FEC74("string0007(1)");
         if (pane != 0) {
-            fn_8006EF48(lbl_8087EEC8, 16.0f, fn_800A4450(pane, 0, 0).data(), 0.0f, 1, 1);
+            fn_8006EF48(lbl_8087EEC8, 16.0f, fn_800A4450(pane, 0, 0).data(), 1, 1, 0.0f);
         }
         MenuCommonTask::sInstance->fn_804A5CD8(-100.0f);
         D2AMpMenuRankMark::sInstance->fn_804B4770(-1);
@@ -680,7 +680,7 @@ void D2AMpMenu::fn_804B1528() {
             for (int i = 0; i < sizeof(m58) / sizeof(m58[0]); i++) {
                 Play_unk(m58[i], 1, 1.0f);
             }
-            float w = fn_8006EF48(lbl_8087EEC8, 16.0f, fn_800A4450(Pane_unk(m64, "string0001(1)(1)"), 0, 0).data(), 0.0f, 1, 1);
+            float w = fn_8006EF48(lbl_8087EEC8, 16.0f, fn_800A4450(Pane_unk(m64, "string0001(1)(1)"), 0, 0).data(), 1, 1, 0.0f);
             w += (((atn::D2A_Track_unk*)Track_unk(m64, "pos0001"))->mTables)->fn_801F0544(0);
             SetPaneValue_unk(&m64->mData.m10, "pos0008(2)", 0, w);
             Play_unk(m64, 0, 1.0f);

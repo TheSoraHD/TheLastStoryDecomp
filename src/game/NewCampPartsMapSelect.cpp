@@ -398,7 +398,7 @@ namespace atn {
 class Font_unk;
 }
 extern "C" atn::Font_unk* lbl_8087EEC8;                                  // inferred: font used to measure the text
-extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, float f2, int a, int b); // inferred: width
+extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2); // inferred: width
 #include "db/MapIdTable_unk.h" // fn_8021771C: data of a map (mC8: the revisit level)
 static wchar_t sNoName_unk[] = L"???"; // inferred: name of a point without text (lbl_80793590)
 inline void SetPaneItem_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
@@ -492,7 +492,7 @@ void NewCampPartsMapSelect::vf10() {
                     }
                 }
                 (&((atn::D2A_Task*)name)->mData.m10)->fn_801FEE08(fn_800DC6B4("mapName01"), text);
-                m1900 = fn_8006EF48(lbl_8087EEC8, 16.0f, text, 0.0f, 1, 1);
+                m1900 = fn_8006EF48(lbl_8087EEC8, 16.0f, text, 1, 1, 0.0f);
             } else {
                 (&((atn::D2A_Task*)name)->mData.m10)->fn_801FEE08(fn_800DC6B4("mapName01"), sNoName_unk);
                 m1900 = 48.0f;

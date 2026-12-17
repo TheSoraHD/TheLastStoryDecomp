@@ -21,7 +21,7 @@ namespace atn {
 class Font_unk;
 }
 extern "C" atn::Font_unk* lbl_8087EEC8;
-extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, float f2, int a, int b); // inferred: width
+extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2); // inferred: width
 
 extern "C" GameTask* lbl_8087F430;
 
@@ -128,7 +128,7 @@ void ArenaTask::vf14() {
         float size = 36.0f * (1.0f + t);
         wchar_t text[256];
         swprintf(text, 256, L"%d - %d", mScore0, mScore1);
-        float w = fn_8006EF48(lbl_8087EEC8, size, text, 0.0f, 1, 1);
+        float w = fn_8006EF48(lbl_8087EEC8, size, text, 1, 1, 0.0f);
         lbl_8087EEB0->fn_80061824(320.0f - w / 2.0f, 50.0f, 0.0f, size, size, 0.0f, 0.0f, 0.0f, text, -86, 1, 1, 0, 0, 0xFF000000);
     }
     for (int i = 0; i < 4; i++) {

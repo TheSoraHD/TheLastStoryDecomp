@@ -35,7 +35,7 @@ namespace atn {
 class Font_unk;
 }
 extern "C" atn::Font_unk* lbl_8087EEC8; // inferred: font
-extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, float f2, int a, int b); // inferred: width
+extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2); // inferred: width
 
 // inferred: event flags of the field
 extern "C" GameTask* lbl_8087F430;
@@ -538,7 +538,7 @@ static inline std::basic_string<wchar_t>& Line_unk(std::basic_string<wchar_t>* l
 }
 void BookTask::fn_8046AE7C() {
     m50->mFlags &= ~4;
-    float width = fn_8006EF48(lbl_8087EEC8, 20.0f, mTitle.c_str(), 0.0f, 1, 1);
+    float width = fn_8006EF48(lbl_8087EEC8, 20.0f, mTitle.c_str(), 1, 1, 0.0f);
     SetLayoutValue_unk(LayoutOf_unk(m50), "strLength", width);
     SetLayoutValue_unk(LayoutOf_unk(m50), "fade", mFade);
     SetLayoutText_unk(LayoutOf_unk(m50), "bookName", mTitle.c_str());

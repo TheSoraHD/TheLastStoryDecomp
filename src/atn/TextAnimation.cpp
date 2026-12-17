@@ -147,7 +147,7 @@ namespace atn {
 class Font_unk;
 }
 extern "C" atn::Font_unk* lbl_8087EEC8; // inferred: font of the game texts
-extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, float f2, int a, int b);
+extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2);
 extern "C" wchar_t* fn_800DC3C8(wchar_t* s, const wchar_t* delim, wchar_t** context); // inferred: wcstok
 extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 
@@ -251,7 +251,7 @@ void TextAnimation::fn_800D9960(TextAnimEntry_unk* entry, int count, int index) 
         float x = entry->mPos.x;
         while (tok != 0) {
             std::basic_string<wchar_t> text(tok);
-            float width = fn_8006EF48(lbl_8087EEC8, entry->mSize, text.data(), 0.0f, 1, 1);
+            float width = fn_8006EF48(lbl_8087EEC8, entry->mSize, text.data(), 1, 1, 0.0f);
             switch (entry->mKind) {
             case 0:
                 x = entry->mPos.x - 0.5f * width;
@@ -273,7 +273,7 @@ void TextAnimation::fn_800D9960(TextAnimEntry_unk* entry, int count, int index) 
                 ch = tok[j];
                 switch (entry->mKind) {
                 case 0:
-                    px = ox + (x - 0.5f * (spacing + fn_8006EF48(lbl_8087EEC8, entry->mSize, ch.data(), 0.0f, 1, 1)));
+                    px = ox + (x - 0.5f * (spacing + fn_8006EF48(lbl_8087EEC8, entry->mSize, ch.data(), 1, 1, 0.0f)));
                     break;
                 case 1:
                     px = x + ox;
@@ -282,7 +282,7 @@ void TextAnimation::fn_800D9960(TextAnimEntry_unk* entry, int count, int index) 
                     px = ox + (x - (entry->mSize + spacing));
                     break;
                 }
-                px += fn_8006EF48(lbl_8087EEC8, entry->mSize, done.data(), 0.0f, 1, 1);
+                px += fn_8006EF48(lbl_8087EEC8, entry->mSize, done.data(), 1, 1, 0.0f);
                 float py = oy + (entry->mSize * line + entry->mPos.y);
                 px = pitch * j + px;
                 done += ch;

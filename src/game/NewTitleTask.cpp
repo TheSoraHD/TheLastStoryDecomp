@@ -49,7 +49,7 @@ extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float
 extern "C" int fn_800C310C(const char* name); // inferred: nonzero while the message group loads
 extern "C" void fn_800D2338(atn::Task* task); // inferred: removes the task
 extern "C" atn::GraphicsDevice_unk* lbl_8087EEE0; // inferred: graphics device
-extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, float f2, int a, int b); // inferred: width
+extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2); // inferred: width
 namespace atn {
 class Font_unk;
 }
@@ -1309,13 +1309,13 @@ void NewTitleTask::vf14() {
     if (state == 14) {
         static wchar_t sVoiceSelect[] = L"Voice Select";
         float height = 3.0f * (size + space);
-        float w = fn_8006EF48(lbl_8087EEC8, size, sVoiceSelect, 0.0f, 1, 1);
+        float w = fn_8006EF48(lbl_8087EEC8, size, sVoiceSelect, 1, 1, 0.0f);
         dh->fn_80061824(0.5f * lbl_8087EEE0->mWidth - 0.5f * w, 0.5f * (lbl_8087EEE0->mHeight - height), z, size, size,
                         0.0f, 0.0f, 0.0f, sVoiceSelect, 0x96FFFA96, 1, 1, 0, 0, 0xFF000000);
         for (int i = 0; i < 2; i++) {
             wchar_t text[0x100];
             lbl_8087EEC8->fn_8006F2F0(text, lbl_80793940[i].mName, 0x100);
-            float tw = fn_8006EF48(lbl_8087EEC8, size, text, 0.0f, 1, 1);
+            float tw = fn_8006EF48(lbl_8087EEC8, size, text, 1, 1, 0.0f);
             float x = 0.5f * lbl_8087EEE0->mWidth - 0.5f * tw;
             float y = (i + 1) * (size + space) + 0.5f * (lbl_8087EEE0->mHeight - height);
             dh->fn_80061824(x, y, z, size, size, 0.0f, 0.0f, 0.0f, text, 0x96FFFA96, 1, 1, 0, 0, 0xFF000000);

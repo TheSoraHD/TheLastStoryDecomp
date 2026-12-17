@@ -937,7 +937,7 @@ static inline void SetPaneText_unk(atn::D2A_Layout_unk* layout, const char* name
 static inline void SetPaneValue_unk(atn::D2A_Layout_unk* layout, const char* name, int index, float value) {
     layout->fn_801FED24(fn_800DC6B4(name), index, value);
 }
-extern "C" float fn_8006EF48(atn::Font_unk* font, float size, const wchar_t* text, float f2, int a, int b);
+extern "C" float fn_8006EF48(atn::Font_unk* font, float size, const wchar_t* text, int a, int b, float f2);
 extern "C" int fn_800DD3FC(wchar_t* s, const wchar_t* format, ...);                      // inferred: wide sprintf
 extern "C" int swprintf(wchar_t* s, unsigned long n, const wchar_t* format, ...);
 extern "C" double sin(double x);
@@ -1315,7 +1315,7 @@ void BattleTask::vf14() {
         }
         wchar_t text[32];
         swprintf(text, 32, L"%2d/%2d", aimed, total);
-        float width = fn_8006EF48(lbl_8087EEC8, 12.0f, text, 0.0f, 1, 1);
+        float width = fn_8006EF48(lbl_8087EEC8, 12.0f, text, 1, 1, 0.0f);
         fn_800F7250()->fn_80061824(pos.x - 0.5f * width, pos.y, 10.0f, 12.0f, 12.0f, 0.0f, 0.0f, 0.0f, text,
                                    0xFFFFFFFF, 1, 1, 0, 0, 0xFF000000);
     }

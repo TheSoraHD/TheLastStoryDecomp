@@ -383,7 +383,7 @@ namespace atn {
 class Font_unk;
 }
 extern "C" atn::Font_unk* lbl_8087EEC8; // inferred: font manager
-extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, float f2, int a, int b); // text width
+extern "C" float fn_8006EF48(void* font, float size, const wchar_t* text, int a, int b, float f2); // text width
 
 // inferred: extra draw parameters of a pane (the color at 0x08; names invented)
 struct CampDrawWork_unk {
@@ -444,13 +444,12 @@ void CampSaveLoad::vf14() {
         CampDrawWork_unk work;
         GetLogParams_unk(m5C, &rect, &color, &extra, &work);
         float scale = 0.05f;
-        float width = fn_8006EF48(lbl_8087EEC8, rect.w, fn_800A4450(m5C->mData.m10.fn_801FEC74("logText"), 0, 0).data(),
-                                  0.0f, 1, 1);
+        float width = fn_8006EF48(lbl_8087EEC8, rect.w, fn_800A4450(m5C->mData.m10.fn_801FEC74("logText"), 0, 0).data(), 1, 1, 0.0f);
         SetLayoutValue2_unk(LayoutOf_unk(m5C), "logColor", 0, 0.0f);
         unsigned int color2 = work.mColor.ToU32();
         lbl_8087EEB0->fn_80061AE4(text, color.ToU32(), 1, 1, 0, 1, color2, rect.x - scroll, rect.y, rect.z,
                                   rect.w, rect.h, 0.0f, work.m00, work.m04, rect.x - width * scale, width, scale);
-        if (scroll > fn_8006EF48(lbl_8087EEC8, rect.w, text, 0.0f, 1, 1)) {
+        if (scroll > fn_8006EF48(lbl_8087EEC8, rect.w, text, 1, 1, 0.0f)) {
             m4C8 = 0.0f;
         }
     } else {
@@ -784,7 +783,7 @@ void CampSaveLoad::fn_80119F0C() {
             m5C->SetNumber_unk("act", save->m74 / 100000, 0);
             void* pane = m5C->mData.m10.fn_801FEC74("string0017_01(1)");
             if (pane != 0) {
-                float w = fn_8006EF48(lbl_8087EEC8, 16.0f, fn_800A4450(pane, 0, 0).data(), 0.0f, 1, 4);
+                float w = fn_8006EF48(lbl_8087EEC8, 16.0f, fn_800A4450(pane, 0, 0).data(), 1, 4, 0.0f);
                 SetLayoutValue_unk(&m5C->mData.m10, "pos0007", 0, -100.0f + w);
             }
         }
