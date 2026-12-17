@@ -643,31 +643,38 @@ void atn::D2A_Layout_unk::fn_801FEEFC(unsigned int hash, int value) {
     }
 }
 
-// NONMATCHING: 95.37% - animated-value loops have different register assignments.
+
+// inferred: current value of the texts and of the integers (as TexUpdateAnim_unk)
+static inline void TexUpdateAnim_unk(D2A_TextParam_unk& text, int frame) {
+    for (int i = 0; i < 1; i++) {
+        text.mValue[i] = fn_801F0758(&text.mTables[i], frame);
+    }
+}
+static inline void TexUpdateAnim_unk(D2A_IntAnim_unk& anim, int frame) {
+    for (int i = 0; i < 1; i++) {
+        anim.mValues[i] = fn_801F03AC(&anim.mTables[i], frame);
+    }
+}
+
+
 void atn::D2A_Layout_unk::fn_801FEF40(int frame) {
-    for (unsigned int i = 0; i < this->mAnims1.mSize; i++) {
-        atn::D2A_Anim_unk<1>* anim = this->mAnims1.mData[i];
-        anim->mValues[0] = anim->mTables[0].fn_801F0544(frame);
+    for (unsigned int i = 0; i < mAnims1.mSize; i++) {
+        TexUpdateAnim_unk(*mAnims1.mData[(int)i], frame);
     }
-    for (unsigned int i = 0; i < this->mAnims5.mSize; i++) {
-        atn::D2A_Anim_unk<5>* anim = this->mAnims5.mData[i];
-        for (int j = 0; j < 5; j++) anim->mValues[j] = anim->mTables[j].fn_801F0544(frame);
+    for (unsigned int i = 0; i < mAnims5.mSize; i++) {
+        TexUpdateAnim_unk(*mAnims5.mData[(int)i], frame);
     }
-    for (unsigned int i = 0; i < this->mTextureAnims.mSize; i++) {
-        atn::D2A_TexAnim_unk* anim = this->mTextureAnims.mData[i];
-        for (int j = 0; j < 4; j++) anim->mValues[j] = anim->mTables[j].fn_801F0544(frame);
+    for (unsigned int i = 0; i < mTextureAnims.mSize; i++) {
+        TexUpdateAnim_unk(*mTextureAnims.mData[(int)i], frame);
     }
-    for (unsigned int i = 0; i < this->mAnims4.mSize; i++) {
-        atn::D2A_Anim_unk<4>* anim = this->mAnims4.mData[i];
-        for (int j = 0; j < 4; j++) anim->mValues[j] = anim->mTables[j].fn_801F0544(frame);
+    for (unsigned int i = 0; i < mAnims4.mSize; i++) {
+        TexUpdateAnim_unk(*mAnims4.mData[(int)i], frame);
     }
-    for (unsigned int i = 0; i < this->mTexts.mSize; i++) {
-        atn::D2A_TextParam_unk* text = this->mTexts.mData[i];
-        text->mValue[0] = fn_801F0758(&text->mTables[0], frame);
+    for (unsigned int i = 0; i < mTexts.mSize; i++) {
+        TexUpdateAnim_unk(*mTexts.mData[(int)i], frame);
     }
-    for (unsigned int i = 0; i < this->mIntAnims.mSize; i++) {
-        atn::D2A_IntAnim_unk* anim = this->mIntAnims.mData[i];
-        anim->mValues[0] = fn_801F03AC(&anim->mTables[0], frame);
+    for (unsigned int i = 0; i < mIntAnims.mSize; i++) {
+        TexUpdateAnim_unk(*mIntAnims.mData[(int)i], frame);
     }
 }
 } // namespace atn
