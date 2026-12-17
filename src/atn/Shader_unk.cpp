@@ -169,7 +169,7 @@ void Sort_unk(T* first, T* last, Compare& comp) {
 // inferred: const parameter: its first field is read before the stores of the members
 ShaderTex_unk::ShaderTex_unk(void* model, const atn::ShaderDesc_unk* desc) : mDesc((atn::ShaderDesc_unk*)desc) {
     mTextures.Resize_unk(desc->mA48, 6);
-    mOrder.Resize_unk(mDesc->mA48, 6);
+    mOrder.Resize_unk(mDesc->mA48, 6, 0);
     for (unsigned int i = 0; i < mTextures.mSize; i++) {
         const char* name = mDesc->mA4C[i];
         int id = fn_8007B078(name);
@@ -179,7 +179,9 @@ ShaderTex_unk::ShaderTex_unk(void* model, const atn::ShaderDesc_unk* desc) : mDe
             buf[0xFF] = 0;
             lbl_8087EEB8->fn_800697D8(buf);
         }
-        ShaderTexEntryData_unk entry = {id, i, 0};
+        ShaderTexEntryData_unk entry = {id};
+        entry.mBind = 0;
+        entry.mIndex = i;
         const char* texture = fn_80081C34(id);
         if (texture != 0) {
             TexStage_unk* bind = new ((MemoryTag)6, "", "", 0) TexStage_unk(-1);
