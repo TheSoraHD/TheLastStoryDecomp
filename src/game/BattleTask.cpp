@@ -3420,7 +3420,7 @@ int BattleTask::fn_800FDF14(BattleCalcParam_unk* p) {
     if (p->m4C != 0 && p->m90 != 0) {
         atn::Vector3 pos = HitPos_unk(target, p->m40);
         pos += atn::Vector3(0.0f, 15.0f, 0.0f);
-        fn_80108C10(&p->mResult, pos, attacker, target, p->m94, 0);
+        fn_80108C10((DamageResult_unk*)&p->mResult, pos, attacker, target, p->m94, 0);
     }
     fn_801018E4(p);
     fn_80101CDC(p);
