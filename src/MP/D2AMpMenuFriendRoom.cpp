@@ -96,8 +96,18 @@ static inline atn::D2A_Layout_unk* LayoutOf_unk(MpD2A_unk* task) {
     return LayoutOfData_unk(&task->mData);
 }
 
-// NONMATCHING: 99.63% - loop registers of OpenList_unk and the text/layout registers of case 8
-// (SetTaskText_unk in case 8 gives the instruction order of the original, not its registers)
+// inferred: opens the dialog of state 8 with its text (0x100 with m90 of the network manager, 0x101 without); an
+// inline gives the registers of the original; name invented
+static inline void ShowLeaveDialog_unk(D2AMpMenuFriendRoom* room) {
+    int msg = 0x101;
+    if (lbl_8087F628->m90 == 1) {
+        msg = 0x100;
+    }
+    Play_unk(room->m84, 1, 1.0f);
+    SetPaneText_unk(LayoutOf_unk(room->m84), "cmd01", lbl_8087F86C->Get_unk(msg));
+    SetPaneText_unk(LayoutOf_unk(room->m84), "string0003(1)", lbl_8087F86C->Get_unk(msg));
+}
+
 void D2AMpMenuFriendRoom::fn_804BA350(int state) {
     if (m88 != state && state >= 0) {
         int prev = m88;
@@ -109,7 +119,14 @@ void D2AMpMenuFriendRoom::fn_804BA350(int state) {
         }
         switch (m88) {
         case 1:
-            OpenList_unk();
+            vf1C();
+            fn_804BB2CC(1);
+            Play_unk(m48, 0, 1.0f);
+            Play_unk(m4C, 0, 1.0f);
+            for (int i = 0; i < 10; i++) {
+                Play_unk(m50[i], 0, 1.0f);
+            }
+            Play_unk(m78, 0, 1.0f);
             break;
         case 2:
             Play_unk(m80, 0, 1.0f);
@@ -123,18 +140,11 @@ void D2AMpMenuFriendRoom::fn_804BA350(int state) {
             D2AMpMenuMessageList::fn_804C2FF8(this);
             Stop_unk(m78);
             break;
-        case 8: {
-            int msg = 0x101;
-            if (lbl_8087F628->m90 == 1) {
-                msg = 0x100;
-            }
-            Play_unk(m84, 1, 1.0f);
-            SetPaneText_unk(LayoutOf_unk(m84), "cmd01", lbl_8087F86C->Get_unk(msg));
-            SetPaneText_unk(LayoutOf_unk(m84), "string0003(1)", lbl_8087F86C->Get_unk(msg));
+        case 8:
+            ShowLeaveDialog_unk(this);
             Stop_unk(m78);
             Play_unk(m7C, 0, 1.0f);
             break;
-        }
         case 9:
             Stop_unk(m84);
             m84->fn_800D246C(1);
