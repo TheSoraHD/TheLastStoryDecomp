@@ -149,6 +149,20 @@ public:
 
 } // namespace gmk
 
+namespace gmk {
+
+// inferred: panes of the slot layouts (names invented but sColorPane)
+static const char* const sSlotTextPanes[7] = {"string0009(1)", "string0008(1)", "string0007(1)", "string0006(1)",
+                                              "string0005(1)", "string0003(1)", "arrowName02"};
+static const char* const sArrowPane = "arrowName02";
+static const char* const sColorPane = "col0001_01";
+static const char* const sOkTextPanes[3] = {"arrowName02", "string0006(1)", "string0003(1)"};
+static const char* const sOkColorPanes[3] = {"col0001_01", "col0003", "col0006"};
+static const char* const sPopTextPanes[3] = {"arrowName02", "string0006(1)", "string0003(1)"};
+static const char* const sPosPane = "pos0001(1)";
+
+} // namespace gmk
+
 // inferred: an item that a treasure table can give (0xC bytes, filled by fn_80445F44; names invented)
 typedef ItemCandidate_unk ItemSlotDraw_unk; // game/Inventory.h (the candidates of Inventory::fn_80445F44)
 typedef atn::FixedArray_unk<ItemSlotDraw_unk, 384> ItemSlotList_unk;
@@ -180,7 +194,8 @@ namespace gmk {
 
 // inferred: cache of the items of the treasure tables (vtable 0x8078F348, instance lbl_8087F4FC):
 // twelve records reused in turn, cleared when the map changes
-class ItemSlotTextCache : public atn::Task {
+// private base: flag 0x80000000 in its RTTI (0x8078F368)
+class ItemSlotTextCache : private atn::Task {
 public:
     ItemSlotTextCache(atn::Task* parent) : atn::Task(parent), mNext(0), mMapType(-1), mMapId(0), mMapSubId(0) {}
     virtual ~ItemSlotTextCache();
@@ -266,15 +281,21 @@ public:
 
 } // namespace gmk
 
+extern "C" gmk::ItemSlotAnimeBuffer* lbl_8087F4F8; // inferred: instance of the buffer
+gmk::ItemSlotAnimeBuffer* lbl_8087F4F8; // .sbss of this unit
+
 extern "C" gmk::ItemSlotTextCache* lbl_8087F4FC; // inferred: instance of gmk::ItemSlotTextCache
 gmk::ItemSlotTextCache* lbl_8087F4FC; // .sbss of this unit
 static inline gmk::ItemSlotTextCache*& TextCache_unk() { return lbl_8087F4FC; } // name invented
 
 
-extern "C" gmk::ItemSlotAnimeBuffer* lbl_8087F4F8; // inferred: instance of the buffer
-gmk::ItemSlotAnimeBuffer* lbl_8087F4F8; // .sbss of this unit
 
 namespace gmk {
+
+// inferred: clears a text pane (name invented)
+inline void ItemSlotAnime::ClearText_unk(D2A_TaskInstance32_unk* task, const char* pane) {
+    task->SetText_unk(pane, L"");
+}
 
 inline void ItemSlotAnimeBuffer::Create_unk(atn::Task* parent) {
     if (lbl_8087F4F8 == 0) {
@@ -478,15 +499,6 @@ int ItemSlotAnime::fn_8044E610() {
 }
 
 
-// inferred: panes of the slot layouts (names invented but sColorPane)
-static const char* const sSlotTextPanes[7] = {"string0009(1)", "string0008(1)", "string0007(1)", "string0006(1)",
-                                              "string0005(1)", "string0003(1)", "arrowName02"};
-static const char* const sArrowPane = "arrowName02";
-static const char* const sColorPane = "col0001_01";
-static const char* const sOkTextPanes[3] = {"arrowName02", "string0006(1)", "string0003(1)"};
-static const char* const sOkColorPanes[3] = {"col0001_01", "col0003", "col0006"};
-static const char* const sPopTextPanes[3] = {"arrowName02", "string0006(1)", "string0003(1)"};
-static const char* const sPosPane = "pos0001(1)";
 
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume);
 
@@ -760,10 +772,6 @@ static inline float FadeOut_unk(float frame) {
     return rate > 0.0f ? rate : 0.0f;
 }
 
-// inferred: clears a text pane (name invented)
-inline void ItemSlotAnime::ClearText_unk(D2A_TaskInstance32_unk* task, const char* pane) {
-    ((D2A_TaskInstance32_unk*)task)->SetText_unk(pane, L"");
-}
 
 // inferred: shows the layouts of the current step and writes their panes (position, texts, alpha)
 void ItemSlotAnime::fn_8044F96C() {
