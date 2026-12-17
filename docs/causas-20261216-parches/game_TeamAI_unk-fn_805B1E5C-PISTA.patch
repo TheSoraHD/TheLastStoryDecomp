@@ -1,0 +1,55 @@
+diff --git a/src/game/TeamAI_unk.cpp b/src/game/TeamAI_unk.cpp
+index 26dc1b2..39f67d4 100644
+--- a/src/game/TeamAI_unk.cpp
++++ b/src/game/TeamAI_unk.cpp
+@@ -794,6 +794,26 @@ void TeamAI_unk::fn_805B1C84(TeamGimmick_unk* order) {
+     }
+ }
+ 
++static inline CharaTask* GetMember_unk(TeamAI_unk* ai, int i) { return ai->mMembers[i]; }
++static inline CharaTask* Nearest_unk(TeamAI_unk* ai, CharaTask* target) {
++        CharaTask* nearest = ai->mMembers[0];
++        float best = 3.4028235e38f;
++        int i = 0;
++        if (i < ai->mNumMembers) {
++        for (; i < ai->mNumMembers; i++) {
++            CharaTask* chara = GetMember_unk(ai, i);
++            atn::Vector3 d(target->mPos.x - chara->mPos.x, target->mPos.y - chara->mPos.y,
++                           target->mPos.z - chara->mPos.z);
++            float dist = d.LengthSq_unk();
++            if (dist < best) {
++                nearest = chara;
++                best = dist;
++            }
++        }
++        }
++        return nearest;
++}
++
+ void TeamAI_unk::fn_805B1E5C(TeamAttack_unk* order) {
+     switch (order->mMode) {
+     case 0:
+@@ -806,22 +826,7 @@ void TeamAI_unk::fn_805B1E5C(TeamAttack_unk* order) {
+         }
+         break;
+     case 2: {
+-        CharaTask* target = order->mTarget;
+-        CharaTask* nearest = mMembers[0];
+-        float best = 3.4028235e38f;
+-        if (mNumMembers > 0) {
+-        for (int i = 0; i < mNumMembers; i++) {
+-            CharaTask* chara = mMembers[i];
+-            atn::Vector3 d(target->mPos.x - chara->mPos.x, target->mPos.y - chara->mPos.y,
+-                           target->mPos.z - chara->mPos.z);
+-            float dist = d.LengthSq_unk();
+-            if (dist < best) {
+-                nearest = chara;
+-                best = dist;
+-            }
+-        }
+-        }
+-        lbl_8087F048->fn_80102A40(nearest, order->mTarget, 100000, -1);
++        lbl_8087F048->fn_80102A40(Nearest_unk(this, order->mTarget), order->mTarget, 100000, -1);
+         break;
+     }
+     }
