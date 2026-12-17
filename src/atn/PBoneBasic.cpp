@@ -145,8 +145,6 @@ void PBoneBasic::vf0C() {
     vf14();
 }
 
-// NONMATCHING: 96.7% - the original has three more Vector3 temporaries on the stack (0x8, 0x14,
-// 0x38; only one component of each is stored), so the frame is 0x20 bytes bigger
 void PBoneBasic::vf10() {
     if (m04 == 0) {
         return;
@@ -186,6 +184,7 @@ void PBoneBasic::vf10() {
         angles.z = m58;
     }
     // inferred: never read; the original keeps its three dead stores (local approved 2026-11-20)
+    Vector3 axis(1.0f, 0.0f, 0.0f);
     m14 = Vector3(1.0f, 0.0f, 0.0f);
     Matrix3x4 local;
     Matrix3x4 m;
