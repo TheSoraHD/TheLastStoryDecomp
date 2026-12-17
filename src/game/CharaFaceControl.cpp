@@ -283,18 +283,22 @@ void CharaFaceControl::SetMotion(int motion, bool eyes, bool head, bool hair,
     m44[m5C].clear();
 }
 
-// NONMATCHING: 99.21% - registers of the inlined SimpleArray copy (the new size and the element
-// pointer swap r21/r23)
+// inferred: copies the keys of a motion through an inline (name invented)
+template <class A>
+static inline void SetKeys_unk(A& dst, const A& src) {
+    dst = src;
+}
+// NONMATCHING: 99.52% - registers of the inlined SimpleArray copy (counter, source and destination rotated)
 void CharaFaceControl::SetMotionParts(const atn::SimpleArray<MotionPart>& keys, bool eyes, bool head,
                                    float speed, float weight) {
     if (m04[m5C].IsActive_unk()) {
-        if (keys.mData[0].m00 == m04[m5C].mKeys.mData[0].m00) {
+        if (m04[m5C].mKeys[0].m00 == keys[0].m00) {
             return;
         }
         m04[m5C].m0C = 0.0f;
         m5C = !m5C;
     }
-    m04[m5C].mKeys = keys;
+    SetKeys_unk(m04[m5C].mKeys, keys);
     m04[m5C].m00 = 0.0f;
     m04[m5C].m04 = 1.0f;
     m04[m5C].m08 = weight;
