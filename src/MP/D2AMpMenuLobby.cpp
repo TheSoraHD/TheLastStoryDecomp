@@ -1519,21 +1519,27 @@ void D2AMpMenuLobby::fn_804C2260(int v) { mDCC = v; }
 // inferred: shows the time left of the lobby (color index 1 is 255, 2 and 3 depend on the time: the original
 // computes them with a mask, (t > 30) ? 0 : 0xFF or the reverse) and, while the lobby runs, plays the clock
 // animation forwards or backwards
-// NONMATCHING: 85% - the branchless color value and the string offsets
-void D2AMpMenuLobby::fn_804C2268(int time) {
-    m50->SetNumber_unk("string0100(1)", time, 0);
-    SetPaneValue2_unk(&m50->mData.m10, "col0100", 1, 255.0f);
+static inline void ShowTime_unk(D2AMpMenuLobby* lobby, int time) {
+    lobby->m50->SetNumber_unk("string0100(1)", time, 0);
+    SetPaneValue2_unk(&lobby->m50->mData.m10, "col0100", 1, 255.0f);
     int full = 0xFF;
-    SetPaneValue2_unk(&m50->mData.m10, "col0100", 2, (float)(time <= 30 ? 0 : full));
-    SetPaneValue2_unk(&m50->mData.m10, "col0100", 3, (float)(time <= 30 ? 0 : full));
-    if (mD88 != 0) {
-        MpD2A_unk* task = m50;
+    SetPaneValue2_unk(&lobby->m50->mData.m10, "col0100", 2, (float)(time <= 30 ? 0 : full));
+    SetPaneValue2_unk(&lobby->m50->mData.m10, "col0100", 3, (float)(time <= 30 ? 0 : full));
+    if (lobby->mD88 != 0) {
+        MpD2A_unk* task = lobby->m50;
         if (task != 0) {
             task->fn_800D246C(0);
             task->mSpeed = (float)(time == 0 ? -1 : 1);
             task->mRepeat = 0;
         }
     }
+}
+// inferred: one more inline level (it gives the register of the task)
+static inline void UpdateTime_unk(D2AMpMenuLobby* lobby, int time) {
+    ShowTime_unk(lobby, time);
+}
+void D2AMpMenuLobby::fn_804C2268(int time) {
+    UpdateTime_unk(this, time);
 }
 
 // inferred: lottery of the map: the entries voted by the players (other than "random", the last one) take
