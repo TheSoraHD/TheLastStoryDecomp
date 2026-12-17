@@ -338,7 +338,7 @@ inline atn::Vector3 atn::Vector3::Transform_unk(const Matrix3x4& mtx) const {
 
 // inferred: hit effect of the bullet data at `pos` facing `dir` (also written out in vf10); name invented
 inline void PlayHitEffect_unk(Bullet* bullet, const atn::Vector3& pos, const atn::Vector3& dir) {
-    atn::Vector3 angle = dir.ToRotation_unk();
+    atn::Vector3 angle = dir.ToRotationZ_unk();
     int id = 0;
     if ((bullet->m04 & 0x1000) == 0x1000) {
         lbl_8087F048->fn_800FB1BC(bullet->m88, bullet->m68, &pos, &angle, 0, 0, 1.0f);
@@ -349,7 +349,11 @@ inline void PlayHitEffect_unk(Bullet* bullet, const atn::Vector3& pos, const atn
     lbl_8087F430->fn_80373164(bullet->m88, &pos, id);
 }
 
-// NONMATCHING: 96.2% - stack slots and FPR numbering of the inlined ToRotation_unk of the effect angle
+// inferred: opposite vector (name invented)
+static inline atn::Vector3 Neg_unk(const atn::Vector3& v) {
+    return atn::Vector3(-v.x, -v.y, -v.z);
+}
+
 // inferred: update: removes the bullet when its time is over (with the hit effect of the data),
 // hits at the end of its range, moves it and tests the collision
 void Bullet::vf10() {
@@ -359,7 +363,7 @@ void Bullet::vf10() {
         fn_8010F4BC();
         m94 -= dt;
         if (m94 <= 0.0f) {
-            if (!HasFlag_unk(0x100000) && m64 != 0) {
+            if (HasFlag_unk(0x100000) && m64 != 0) {
                 atn::Vector3 pos = m9C != 0 ? m2C.GetTrans_unk() : m08;
                 atn::Vector3 dir =
                     m9C != 0 ? atn::Vector3(0.0f, 0.0f, 1.0f).Transform_unk(m2C.GetRotation_unk()) : m20;
@@ -375,22 +379,19 @@ void Bullet::vf10() {
         return;
     }
     if (m78 >= m68->m44 || (m70 > 1.0f && m78 >= m70)) {
-        if ((m68->mAC & 0x10000) || (m70 > 1.0f && m78 >= m70)) {
+        if ((m68->mAC & 0x10000) == 0x10000 || (m70 > 1.0f && m78 >= m70)) {
             atn::ColliResult_unk res;
-            res.m00 = 1;
             res.m04 = m08;
             res.m10 = m08;
-            atn::Vector3 normal = -m20.GetNormalize();
-            res.m1C = normal;
-            res.m28 = normal;
+            res.m1C = res.m28 = Neg_unk(m20.GetNormalize());
+            res.m00 = 1;
             fn_80110858(&res);
         }
         vf0C(1, 0);
         return;
     }
-    atn::Vector3 step = m20 * dt;
     m14 = m08;
-    m08 += step;
+    m08 += m20 * dt;
     m78 += m80 * dt;
     signed char kind = m68->m02;
     if (kind == 1 || kind == 5) {
@@ -407,7 +408,7 @@ void Bullet::vf10() {
     fn_8010F4BC();
     if (!HasFlag_unk(0x200000)) {
         if (m84 == 0) {
-            if (m68->m02 == 6) {
+            if ((signed char)m68->m02 == 6) {
                 fn_801120B0();
             } else {
                 fn_801100A0();
@@ -428,9 +429,8 @@ void Bullet::vf14(const Mtx m) {
         }
         return;
     }
-    atn::Vector3 step = m20 * dt;
     m14 = m08;
-    m08 += step;
+    m08 += m20 * dt;
     m78 += m80 * dt;
     signed char kind = m68->m02;
     if (kind == 1 || kind == 5) {
