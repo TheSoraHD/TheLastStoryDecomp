@@ -1286,12 +1286,14 @@ void EnemyQuarkStand::fn_8034AE48() {
     }
 }
 
+// inferred: copies a position (name invented)
+static inline void QuarkSetPos_unk(atn::Vector3& dst, const atn::Vector3& src) {
+    dst = src;
+}
+
 // inferred: state 13 (the sword is stuck in a character, motion 0x14A from state 12): at frame 27 the
 // character is stuck (chr::ControlStickByQuark), then the camera follows the "rightarm" node and at frame 88
 // the sword fires "StickSkill"; the state ends after "AttackedMaxInStick" hits (state 14, motion 0x33)
-// NONMATCHING: 99.39% - the original copies the default camera parameters (GameTask::m588) with the
-// FPRs f29-f31 live across Set_unk (same open case as EnemyTrista::fn_8035D294) and the look/node copies sit
-// in other slots; ~4 forms (copy ctor, member copy, inline Set_unk)
 void EnemyQuarkStand::fn_8034B8CC() {
     GameTask* field = lbl_8087F430;
     if (m14B4 == 0) {
@@ -1307,19 +1309,20 @@ void EnemyQuarkStand::fn_8034B8CC() {
     } else if (m14B4 == 1) {
         if (m17E4 != 0 && m17E4->mType == 0) {
             if (field->mCamera.m834 == 0) {
+                GameCameraModeParam_unk* const& cam = &field->mCamera.m46C;
                 GameCameraParam_unk param = field->mCamera.m51C;
                 field->mCamera.m834 = (CharaTask*)this;
-                param.m00 = 25.0f;
-                param.m04 = 0.9599311f;
                 param.m08 = 0.2617994f;
+                param.m04 = 0.9599311f;
+                param.m00 = 25.0f;
                 param.m10 = 10.0f;
-                field->mCamera.m46C.SetMode_unk(4, param);
+                cam->SetMode_unk(4, param);
                 atn::Vector3 pos = GetTransOf_unk(mMotion.GetNodeMtx_unk("rightarm"));
                 field->mCamera.fn_8026610C(pos, 0.0f, 0);
                 m180B = 1;
             } else {
                 field->mCamera.m834 = (CharaTask*)this;
-                field->mCamera.mTarget.mPos = GetTransOf_unk(mMotion.GetNodeMtx_unk("rightarm"));
+                QuarkSetPos_unk(field->mCamera.mTarget.mPos, GetTransOf_unk(mMotion.GetNodeMtx_unk("rightarm")));
                 m180B = 1;
             }
         }
@@ -1332,8 +1335,7 @@ void EnemyQuarkStand::fn_8034B8CC() {
             f->mCamera.mShake.mWidth = 4.0f;
             f->mCamera.mShake.mHeight = 5.0f;
             if (m17E4 != 0 && m17EC == 0) {
-                atn::Vector3 front = QuarkFrontOf_unk(this);
-                atn::Vector3 pos = m17E4->mPos - front * 0.5f;
+                atn::Vector3 pos = m17E4->mPos - QuarkFrontOf_unk(this) * 0.5f;
                 BattleTask* mgr = lbl_8087F048;
                 mgr->fn_800FAB80(this, m154C, mgr->fn_800F8548(), &pos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
             }
@@ -1727,11 +1729,14 @@ void EnemyQuarkStand::fn_8034EA50() {
     }
 }
 
+// inferred: the leader of the party (name invented)
+static inline CharaTask* QuarkLeader_unk() {
+    return lbl_8087F8A0->mHead;
+}
+
 // inferred: state 14 (the sword stuck in the ground, motions 0x3B/...): from frame 10 the sword shines
 // (0x3EE) and the leader gets the charge skill 0x780 and full hit points; then the camera follows "spine1";
 // after 1800 frames the leader can pull the sword with the button when near (80) and in front of it
-// NONMATCHING: 89.62% - same camera parameter copy as fn_8034B8CC (FPRs f29-f31, EnemyTrista::fn_8035D294)
-// and the stack slots of the distance and of the front direction; ~3 forms
 void EnemyQuarkStand::fn_8034ECE8() {
     m574.y += -98.1f / (float)(lbl_8087F0A8->m030 * lbl_8087F0A8->m030);
     mPos.y += m574.y;
@@ -1747,27 +1752,27 @@ void EnemyQuarkStand::fn_8034ECE8() {
             mMotion.mTracks[0].m0C = 0.2f;
             fn_80232B7C(this, 0x3EE);
             QuarkPlayEffect_unk(&m1690, &mMotion);
-            CharaTask* leader = lbl_8087F8A0->mHead;
+            CharaTask* leader = QuarkLeader_unk();
             BattleTask* mgr = lbl_8087F048;
-            int id = mgr->fn_800F8548();
-            mgr->fn_800FAB80(leader, fn_80219E6C(0x780), id, &mPos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
+            mgr->fn_800FAB80(leader, fn_80219E6C(0x780), mgr->fn_800F8548(), &mPos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
             m14C4->mStatus.m2FC = 1.0f;
         }
     } else if (m14B4 == 1) {
         if (field->mCamera.m834 == 0) {
+            GameCameraModeParam_unk* const& cam = &field->mCamera.m46C;
             GameCameraParam_unk param = field->mCamera.m51C;
             field->mCamera.m834 = (CharaTask*)this;
-            param.m00 = 15.0f;
-            param.m04 = 0.7853982f;
             param.m08 = 0.08726646f;
+            param.m04 = 0.7853982f;
+            param.m00 = 15.0f;
             param.m10 = 8.0f;
-            field->mCamera.m46C.SetMode_unk(4, param);
+            cam->SetMode_unk(4, param);
             atn::Vector3 pos = GetTransOf_unk(mMotion.GetNodeMtx_unk("spine1"));
             field->mCamera.fn_8026610C(pos, 0.0f, 0);
             m180B = 1;
         } else {
             field->mCamera.m834 = (CharaTask*)this;
-            field->mCamera.mTarget.mPos = GetTransOf_unk(mMotion.GetNodeMtx_unk("spine1"));
+            QuarkSetPos_unk(field->mCamera.mTarget.mPos, GetTransOf_unk(mMotion.GetNodeMtx_unk("spine1")));
             m180B = 1;
         }
         float frame = mMotion.mTracks[0].m08;
@@ -1792,8 +1797,7 @@ void EnemyQuarkStand::fn_8034ECE8() {
                 can = true;
             }
             PSVECNormalize(&d, &d);
-            atn::Vector3 front = QuarkFrontY_unk(this);
-            if (PSVECDotProduct(&d, &front) < 0.0f) {
+            if (PSVECDotProduct(&d, &QuarkFrontY_unk(this)) < 0.0f) {
                 can = false;
             }
             if (can) {

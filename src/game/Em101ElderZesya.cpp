@@ -912,8 +912,6 @@ void Em101ElderZesya::fn_80258F1C() {
     }
 }
 
-// NONMATCHING: 95.14% - the original addresses the camera mode (0x4D8) through a base register (addi) while
-// loading the default parameters; same open case as EnemyJill::fn_80330D74 (3 variants)
 // inferred: state 9 (jump: the camera follows it with the parameters of mode 4)
 void Em101ElderZesya::fn_8025922C() {
     GameTask* field = lbl_8087F430;
@@ -922,7 +920,7 @@ void Em101ElderZesya::fn_8025922C() {
             atn::Vector3 pos = mPos;
             pos.y += 15.0f;
             if (m164C == 0) {
-                GameCameraModeParam_unk* cam = &field->mCamera.m46C;
+                GameCameraModeParam_unk* const& cam = &field->mCamera.m46C;
                 GameCameraParam_unk param = field->mCamera.m51C;
                 param.m08 = -0.43633232f;
                 param.m04 = 0.7853982f;
@@ -931,8 +929,8 @@ void Em101ElderZesya::fn_8025922C() {
                 field->mCamera.m834 = this;
                 cam->SetMode_unk(4, param);
             }
-            m1654 = mPos;
             m1650 = 1;
+            m1654 = mPos;
             m1654.y += 25.0f;
         }
     } else {
