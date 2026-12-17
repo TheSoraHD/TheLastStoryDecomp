@@ -1,0 +1,36 @@
+diff --git a/include/Event/Manager.h b/include/Event/Manager.h
+index b91c825..63ac839 100644
+--- a/include/Event/Manager.h
++++ b/include/Event/Manager.h
+@@ -158,6 +158,7 @@ struct EventConfig_unk {
+ // optional second one (types 0-7, normalised so that their integral over [0, 1] is 1) or a curve path of
+ // the sequence (types 8+). POD (pushed with the POD path of push_back). Names invented.
+ struct Curve_unk {
++    Curve_unk() : m04(0), m08(0), m0C(0) {}
+     void fn_80489D08(int type); // inferred: sets the type
+ 
+     int mId;
+diff --git a/src/Event/Manager.cpp b/src/Event/Manager.cpp
+index 90ad310..a769d92 100644
+--- a/src/Event/Manager.cpp
++++ b/src/Event/Manager.cpp
+@@ -2748,9 +2748,6 @@ int Manager::fn_8048B048(int type) {
+     }
+     Curve_unk curve;
+     curve.mId = id;
+-    curve.m04 = 0;
+-    curve.m08 = 0;
+-    curve.m0C = 0;
+     m23A0.push_back(curve);
+     m23A0[m23A0.size() - 1].fn_80489D08(type);
+     return id;
+@@ -2768,9 +2765,6 @@ int Manager::fn_8048B3B8(int type) {
+     }
+     Curve_unk curve;
+     curve.mId = id;
+-    curve.m04 = 0;
+-    curve.m08 = 0;
+-    curve.m0C = 0;
+     m2394.push_back(curve);
+     m2394[m2394.size() - 1].fn_80489D08(type);
+     return id;

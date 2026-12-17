@@ -314,11 +314,13 @@ int ActionCameraSetting::vf0C(Action* arg, int phase) {
     return 0;
 }
 
-// NONMATCHING: 98.7% - the interpolation factor is in f2 here, f3 in the original (tried ternaries,
-// inverted branches, a copy of the factor)
 int ActionCameraSetting::vf08(Action* arg) {
     Section* section = arg->fn_805381A0();
     EventManager_unk* manager = arg->fn_805381C8();
+    float fovy;
+    float curFovy;
+    float aspect;
+    float curAspect;
     float now = manager->m198;
     float left = (float)(arg->m10 + arg->m18) - now;
     float t;
@@ -331,15 +333,17 @@ int ActionCameraSetting::vf08(Action* arg) {
         t = 1.0f;
     }
     EventCamera_unk* camera = GetCamera_unk(section);
-    float fovy = arg->GetParam_unk(1)->m04.f;
+    fovy = arg->GetParam_unk(1)->m04.f;
     if (fovy != 0.0f) {
-        float f = camera->mFovy + t * (atn::DegToRad_unk(fovy) - camera->mFovy);
+        curFovy = camera->mFovy;
+        float f = curFovy + t * (atn::DegToRad_unk(fovy) - curFovy);
         camera->m1FC = f;
         camera->mFovy = f;
     }
-    float aspect = arg->GetParam_unk(2)->m04.f;
+    aspect = arg->GetParam_unk(2)->m04.f;
     if (aspect != 0.0f) {
-        camera->mAspect = camera->mAspect + t * (aspect - camera->mAspect);
+        curAspect = camera->mAspect;
+        camera->mAspect = curAspect + t * (aspect - curAspect);
     }
     // inferred: two more parameters are tested but not used
     float p3 = arg->GetParam_unk(3)->m04.f;

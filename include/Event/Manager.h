@@ -135,18 +135,7 @@ struct EventConfig_unk {
     unsigned char m02[0x4 - 0x2];
     float m04; // inferred: blend time of the light settings (Manager::vf10)
     BloomParam_unk mBloom; // 0x08: inferred: bloom of the render settings (lbl_8087EFA8 + 0x54)
-    int m88;   // inferred: depth of field of the render settings (lbl_8087EFA8 + 0xD4 .. 0xF8)
-    int m8C;
-    int m90;
-    int m94;
-    float m98;
-    float m9C;
-    float mA0;
-    float mA4;
-    int mA8;
-    int mAC;
-    float mB0;
-    float mB4;
+    DofParam_unk m88;        // inferred: depth of field of the render settings (lbl_8087EFA8 + 0xD4)
     MotionBlurParam_unk mB8; // inferred: motion blur of the event (restored by fn_8047FCC0)
     DamageEffectParam_unk mDC;     // inferred: damage effect of the render settings (+ 0x374)
     RainParam_unk m100;      // inferred: rain of the render settings (+ 0x2AC)

@@ -20,3 +20,7 @@ Limites: solo Wii/1.3 (direcciones fijas); fuente convertido a Shift-JIS sin sji
 
 `ORD=1 python3 tools/decomp/mwregs/mwregs.py <unidad> <simbolo>`: imprime el orden de prioridad completo de los registros salvados (nuestro/original, `*` = cruzado).
 Simplificacion (repetida exacta en las funciones probadas): de numero menor a mayor se quitan las variables con menos de 29 vecinos vivos (contando registros fisicos); las que quedan van primero.
+
+Dos clases de `@N`: los locales de inlines (numeros bajos, se reparten antes) y las subexpresiones comunes que saca el
+optimizador (`@N` altos, en orden de sentencia, se reparten despues). Una carga hecha en un local de la inline exterior y
+pasada como parametro es de la primera clase; la misma expresion repetida, de la segunda.
