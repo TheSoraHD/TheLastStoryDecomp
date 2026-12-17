@@ -7026,13 +7026,9 @@ extern "C" void fn_804F4FC4(int aid);
 extern "C" void fn_804F50C4(unsigned int aid);
 extern "C" const void* fn_804EE4E4(const void* data);
 
-// NONMATCHING: 99.16% - the zero of m99B0 and the switch value in other registers (the original passes the
-// unsigned char of the type in r4 to the handlers fn_804EFF74, fn_804F1564, fn_804F2040 and fn_804F2450; see the notes
-// of escribir-20261116 qG3)
 // inferred: receive loop: the packet of `aid` (a new player gets a slot), then each of its messages goes to
 // its handler (in the work buffer); the answer asked by message 0x35 is sent after the loop
 extern "C" int fn_804EE040(unsigned int aid, void* data, unsigned int size) {
-    int type;
     fn_804D1694();
     (fn_804AE3BC())->fn_804EE4E0(aid, size);
     PPPlayer_unk* player = (fn_800F7F90())->fn_804DD158(aid);
@@ -7047,9 +7043,9 @@ extern "C" int fn_804EE040(unsigned int aid, void* data, unsigned int size) {
             (fn_800F7F90())->fn_804FC0D4(1);
         }
     }
-    data = (void*)fn_804EE4E4(data);
+    void* body = (void*)fn_804EE4E4(data);
     fn_804D1694();
-    unsigned char* cursor = (unsigned char*)fn_804AE3BC()->fn_8050E530(data, size);
+    unsigned char* cursor = (unsigned char*)fn_804AE3BC()->fn_8050E530(body, size);
     if (cursor == 0) {
         fn_804D1694();
         (fn_804AE3BC())->fn_804EE4E8(aid, size);
@@ -7061,7 +7057,7 @@ extern "C" int fn_804EE040(unsigned int aid, void* data, unsigned int size) {
     for (;;) {
         unsigned char* header = cursor;
         fn_804D1694();
-        type = (fn_804AE3BC())->fn_8050E410(&cursor, 1);
+        int type = (fn_804AE3BC())->fn_8050E410(&cursor, 1);
         if ((unsigned char)type == 0) {
             break;
         }
@@ -7112,7 +7108,7 @@ extern "C" int fn_804EE040(unsigned int aid, void* data, unsigned int size) {
             break;
         case 10:
         case 11:
-            player->fn_804EFF74(type);
+            player->fn_804EFF74((unsigned char)type);
             break;
         case 12:
             fn_804F1068();
@@ -7137,7 +7133,7 @@ extern "C" int fn_804EE040(unsigned int aid, void* data, unsigned int size) {
             break;
         case 19:
         case 44:
-            player->fn_804F1564(type);
+            player->fn_804F1564((unsigned char)type);
             break;
         case 20:
             player->fn_804F1950();
@@ -7156,14 +7152,14 @@ extern "C" int fn_804EE040(unsigned int aid, void* data, unsigned int size) {
             break;
         case 25:
         case 26:
-            fn_804F2040(type);
+            fn_804F2040((unsigned char)type);
             break;
         case 27:
             fn_804F2258();
             break;
         case 28:
         case 29:
-            fn_804F2450(type);
+            fn_804F2450((unsigned char)type);
             break;
         case 30:
             fn_804F2994();
@@ -8225,7 +8221,21 @@ void PPPlayer_unk::fn_804F1F34() {
 
 #include "game/SpecialEnemyBase.h"
 
-// NONMATCHING: 99.63% - r3/r5 of the inlined FindTeam_unk (as fn_804F2258)
+// inferred: slot of the team player of network id `aid` (none for a main player id), searched in the manager in use
+// (kept in a local, as the original); name invented
+static inline PPPlayer_unk* PPTeamSlot_unk(unsigned int aid) {
+    PPManager2_unk* mgr = (PPManager2_unk*)lbl_8087F610;
+    if ((aid & 0xF0) != 0) {
+        for (unsigned int i = 0; i < mgr->mPlayers.size(); i++) {
+            PPPlayer_unk* player = &mgr->mPlayers.begin()[(int)i];
+            if (aid == player->mAid) {
+                return player;
+            }
+        }
+    }
+    return 0;
+}
+
 // inferred: state of a character received from the server (only in the game, state 30): the character of a team
 // player (not the own one), or of the character list (index in the data); with `type` 26 the special enemies also
 // restore their state (vf114) from +0x15 of the data
@@ -8233,7 +8243,7 @@ extern "C" void fn_804F2040(unsigned int type) {
     if (((PPManager2_unk*)lbl_8087F610)->mStateVar.mValue == 30) {
         const PPMsgSpecialFull_unk* data = (const PPMsgSpecialFull_unk*)fn_804AE3BC()->GetWorkBuffer_unk();
         if (data->mChara.m12_1 == 0) {
-            PPPlayer_unk* player = PPFindTeam_unk(&((PPManager2_unk*)lbl_8087F610)->mPlayers, data->mIndex);
+            PPPlayer_unk* player = PPTeamSlot_unk(data->mIndex);
             fn_804AE3BC()->fn_8050E62C(player != 0, "enemy_status\n");
             if (data->mIndex != lbl_8087F628->GetMyAid_unk() && player->mRef.mChara != 0) {
                 fn_804CF640(&data->mChara, player->mRef.mChara);
@@ -8264,14 +8274,13 @@ extern "C" void fn_804F2040(unsigned int type) {
     }
 }
 
-// NONMATCHING: 99.72% - r3/r5 of the inlined search
 // inferred: state of a player slot (network id mAid) or of a character of the list (index mAid) received from the
 // server; a character of the list is revived or killed to follow the value m00
 extern "C" void fn_804F2258() {
     if (((PPManager2_unk*)lbl_8087F610)->mStateVar.mValue == 30) {
         const PPPlayerInfo_unk* data = (const PPPlayerInfo_unk*)fn_804AE3BC()->GetWorkBuffer_unk();
         if (!data->mIsEntry) {
-            PPPlayer_unk* player = PPFindTeam_unk(&((PPManager2_unk*)lbl_8087F610)->mPlayers, data->mAid);
+            PPPlayer_unk* player = PPTeamSlot_unk(data->mAid);
             fn_804AE3BC()->fn_8050E62C(player != 0, "enemy_sync\n");
             if (player->mRef.mChara != 0) {
                 player->mRef.mChara->mStatus.m04 = data->m00;
@@ -8308,8 +8317,6 @@ struct PPMsgEnemyLoc_unk {
     unsigned char mMotion[1];   // 0x31: packed motion (fn_804CF198)
 };
 
-// NONMATCHING: 99.16% - the original copies mStateVar twice for the vararg (a temporary, then the argument) and
-// reloads lbl_8087F610 after the inlined FindTeam_unk; the address registers of three copies (as fn_804EE4F0)
 // inferred: location of an enemy received from the server (only in the game, state 30): the character of a team
 // player through fn_804EE4F0, or a character of the list directly; with `type` 29 also its motion (the motion
 // commands of a new motion run once at frame 0)
@@ -8317,8 +8324,8 @@ extern "C" void fn_804F2450(unsigned int type) {
     if (((PPManager2_unk*)lbl_8087F610)->mStateVar.mValue == 30) {
         const PPMsgEnemyLoc_unk* data = (const PPMsgEnemyLoc_unk*)fn_804AE3BC()->GetWorkBuffer_unk();
         if (!data->mIsEntry) {
-            PPPlayer_unk* player = PPFindTeam_unk(&((PPManager2_unk*)lbl_8087F610)->mPlayers, (unsigned char)data->mIndex);
-            PPManager2_unk* mgr = (PPManager2_unk*)lbl_8087F610;
+            PPPlayer_unk* player = PPTeamSlot_unk((unsigned char)data->mIndex);
+            PPManager2_unk* mgr = PPManager2Ref_unk();
             fn_804AE3BC()->fn_8050E62C(player != 0, "enemy_update_loc(%x)(%x)(%x)\n", data->mIndex, mgr->m5C0,
                                        mgr->mStateVar);
             if (player->fn_804EE4F0(fn_804AE3BC()->GetWorkBuffer_unk()) == 1) {
@@ -8385,15 +8392,15 @@ struct PPMsgSpecialHit_unk {
     };
 };
 
-// NONMATCHING: 99.42% - only the reload of lbl_8087F610 before the second search (fn_800F7F90 there gives the
-// reload but other registers, 99.44%)
 // inferred: a hit on a special enemy dealt by another player (only in the game, state 30): the hit is rebuilt in
 // a BattleCalcParam_unk and given to vf40 of the enemy (SpecialEnemyBase ids, unless its flag 2 is set)
 extern "C" void fn_804F2994() {
     if (((PPManager2_unk*)lbl_8087F610)->mStateVar.mValue == 30) {
         const PPMsgSpecialHit_unk* data = (const PPMsgSpecialHit_unk*)fn_804AE3BC()->GetWorkBuffer_unk();
-        CharaTask* attacker = GetHitAttacker_unk(PPManager2Ref_unk(), &data->mRefs.mAttacker);
-        CharaTask* target = GetHitAttacker_unk(PPManager2Ref_unk(), &data->mRefs.mTarget);
+        PPManager2_unk* mgr = PPManager2Ref_unk();
+        CharaTask* attacker = GetHitAttacker_unk(mgr, &data->mRefs.mAttacker);
+        mgr = (PPManager2_unk*)lbl_8087F610;
+        CharaTask* target = GetHitAttacker_unk(mgr, &data->mRefs.mTarget);
         if (target != 0 && !target->IsFlag2_unk()) {
             switch (((BattleCharaTask*)target)->m146C) {
             case 19:
