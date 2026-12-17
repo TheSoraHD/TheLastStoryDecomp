@@ -290,6 +290,14 @@ static inline int TexReady_unk(atn::Texture_unk* t) {
            (((atn::Texture*)t)->fn_800D59B8() == 0 && t->m20.fn_80473EFC() == 3);
 }
 
+// inferred: float cosine and sine (names invented)
+static inline float CosF_unk(float x) {
+    return (float)cos(x);
+}
+static inline float SinF_unk(float x) {
+    return (float)sin(x);
+}
+
 // inferred: texture matrix of a UV transform
 static inline void UvMtx_unk(Mtx m, TexUv_unk* uv) {
     float sx = uv != 0 ? uv->mScaleU : TexUv_unk::sScaleU;
@@ -298,7 +306,7 @@ static inline void UvMtx_unk(Mtx m, TexUv_unk* uv) {
     float ty = uv != 0 ? uv->mTransV : TexUv_unk::sTransV;
     float rot = uv != 0 ? uv->mRot : TexUv_unk::sRot;
     if (rot != 0.0f) {
-        fn_800D5C84(m, sx, sy, (float)sin(rot), (float)cos(rot), tx, ty);
+        fn_800D5C84(m, sx, sy, SinF_unk(rot), CosF_unk(rot), tx, ty);
     } else {
         m[0][0] = sx;
         m[0][1] = 0.0f;
@@ -393,8 +401,8 @@ void fn_8009BB9C(Material_unk* mat, DrawMesh_unk* mesh, Mtx* mtx) {
     i = 0;
     DrawDesc_unk* desc = ((DrawShader_unk*)mat->m08)->mDesc;
     for (; i < desc->m0EC; i++) {
-        DrawTexGen_unk* gen = desc->m0F0[i];
         src = desc->m0F8[i];
+        DrawTexGen_unk* gen = desc->m0F0[i];
         TexStage_unk* stage = FindStage_unk(mat, &((DrawShader_unk*)mat->m08)->mTex[((DrawShader_unk*)mat->m08)->mOrder[i]]);
         Mtx uvm;
         UvMtx_unk(uvm, stage->mUv);
@@ -701,10 +709,8 @@ void fn_8009C84C(Material_unk* mat) {
     }
 }
 
-// NONMATCHING: 99.12% - r3/r4 of the two globals swapped, f26-f31 shifted, colour temporary at 0x1c instead of 0x8
 void fn_8009CC28(DrawMesh_unk* mesh, Material_unk* mat, DrawShader_unk* shader, int flag, float dist) {
     atn::RenderManager::instance_->fn_800C08B0();
-    atn::Scene* lens = atn::RenderManager::instance_->mScene;
     atn::RenderConfig* p = lbl_8087EFA8;
     float c[4];
     c[0] = p->m104.mColor.r;
@@ -712,30 +718,28 @@ void fn_8009CC28(DrawMesh_unk* mesh, Material_unk* mat, DrawShader_unk* shader, 
     c[2] = p->m104.mColor.b;
     c[3] = p->m104.mColor.a;
     int mode = p->m104.mMode;
-    if (lens->mShadowSet != 0) {
-        c[0] = lens->mShadow.mColor.r;
-        c[1] = lens->mShadow.mColor.g;
-        c[2] = lens->mShadow.mColor.b;
-        c[3] = lens->mShadow.mColor.a;
-        mode = lens->mShadow.mMode;
+    if (atn::RenderManager::instance_->mScene->mShadowSet != 0) {
+        c[0] = atn::RenderManager::instance_->mScene->mShadow.mColor.r;
+        c[1] = atn::RenderManager::instance_->mScene->mShadow.mColor.g;
+        c[2] = atn::RenderManager::instance_->mScene->mShadow.mColor.b;
+        c[3] = atn::RenderManager::instance_->mScene->mShadow.mColor.a;
+        mode = atn::RenderManager::instance_->mScene->mShadow.mMode;
     }
     float t = 0.0f;
     float start = p->m104.mCullDist * sFogStart_unk;
     if (dist > start) {
         t = (dist - start) / (p->m104.mCullDist - start);
     }
-    t = 1.0f - t;
-    c[0] = (1.0f - c[0]) * t;
-    c[1] = (1.0f - c[1]) * t;
-    c[2] = (1.0f - c[2]) * t;
+    c[0] = (1.0f - c[0]) * (1.0f - t);
+    c[1] = (1.0f - c[1]) * (1.0f - t);
+    c[2] = (1.0f - c[2]) * (1.0f - t);
     if (mode == 1) {
         c[3] = 1.0f;
         c[0] = 1.0f - c[0];
-        c[2] = 1.0f - c[2];
         c[1] = 1.0f - c[1];
+        c[2] = 1.0f - c[2];
     }
-    GXColor col = {(unsigned char)(255.0f * c[0]), (unsigned char)(255.0f * c[1]), (unsigned char)(255.0f * c[2]),
-                   (unsigned char)(255.0f * c[3])};
+    GXColor col = ToGXColor_unk(c);
     int on = flag == 0;
     if (on) {
         on = mat->m14_0;
@@ -758,7 +762,7 @@ void fn_8009CC28(DrawMesh_unk* mesh, Material_unk* mat, DrawShader_unk* shader, 
         rs->fn_800763C0(0, stage->mTexture);
         Mtx uvm;
         UvMtx_unk(uvm, stage->mUv);
-        int skinned = mesh->m14 == -1;
+        bool skinned = mesh->m14 == -1;
         GXSetNumTevStages(1);
         GXSetNumTexGens(1);
         GXSetTevSwapModeTable(3, SwapR_unk(mat->m38), SwapG_unk(mat->m38), SwapB_unk(mat->m38), SwapA_unk(mat->m38));
@@ -768,7 +772,7 @@ void fn_8009CC28(DrawMesh_unk* mesh, Material_unk* mat, DrawShader_unk* shader, 
         GXSetTevColorOp(0, 0, 0, 0, 1, 0);
         GXSetTevAlphaIn(0, 7, 7, 7, 4);
         GXSetTevAlphaOp(0, 0, 0, 0, 1, 0);
-        if (skinned == 0) {
+        if (!skinned) {
             GXLoadTexMtxImm(uvm, 0x1E, 1);
             GXSetTexCoordGen2(0, 1, 4, 0x1E, 0, 0x7D);
         } else {
