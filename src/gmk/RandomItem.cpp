@@ -220,9 +220,6 @@ int RandomItem::vf1C() {
     return mAnime.fn_8044E1BC() != 0;
 }
 
-// NONMATCHING: 98.7% - register allocation of the inlined SimpleVector reserve/Assign_unk copies
-// (source and destination addresses of the copy loops are swapped, r17-r23 permuted); tried explicit
-// and implicit assignments of the elements and other orders of the "LOC" lookup
 void RandomItem::vf20() {
     atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
     csv.fn_8005BCE8(lbl_8087D710);

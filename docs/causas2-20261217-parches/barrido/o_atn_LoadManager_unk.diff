@@ -1,0 +1,21 @@
+--- a/src/atn/LoadManager_unk.cpp
++++ b/src/atn/LoadManager_unk.cpp
+@@ -223,6 +223,7 @@
+         slot->Start_unk(reader, slot->mRequests[0]);
+     }
+ }
++template<class T> struct ObjS_unk { T m; };
+ 
+ // inferred: next request: the first urgent one, else the one nearest the start of the disc
+ // NONMATCHING: 93.78% - volatile registers only (the original keeps the list end in r0 and the loop
+@@ -235,7 +236,9 @@
+     unsigned long long bestPos = (*best)->mPos + (*best)->mOffset;
+     std::list<ReadRequest_unk*>::iterator it = reader->mList.begin();
+     for (++it; it != end; ++it) {
+-        ReadRequest_unk* req = *it;
++        ObjS_unk<ReadRequest_unk*> o_req;
++        o_req.m = *it;
++        ReadRequest_unk* const& req = o_req.m;
+         unsigned long long pos = req->mPos + req->mOffset;
+         if (req->mUrgent != 0) {
+             best = it;

@@ -128,7 +128,7 @@ void PostFxGamma::fn_800AD340() {
     const GammaParams_unk& p = rp->m3DC;
     int changed = 0;
     for (int i = 0; i < 8; i++) {
-        changed = changed || mParams.mGamma[i] != p.mGamma[i];
+        changed = changed || mParams.mGamma[i] != p.mGamma[(unsigned int)i];
     }
     if (changed) {
         mParams = rp->m3DC;
@@ -136,20 +136,25 @@ void PostFxGamma::fn_800AD340() {
     }
 }
 
+// inferred: conversion of an image with the size and format of its texture object
+static inline void ConvertImage_unk(void* image, const GXTexObj* obj) {
+    int width;
+    int height = GXGetTexObjHeight(obj);
+    width = GXGetTexObjWidth(obj);
+    fn_800C0D4C(image, GXGetTexObjFmt(obj), width, height);
+}
 // inferred: builds the ramp texture (one row per exponent)
-// NONMATCHING: 99.19% - r30/r31 swapped (exponent pointer and int->float constant)
-void PostFxGamma::fn_800AD484() {
+__declspec(noinline) void PostFxGamma::fn_800AD484() {
     unsigned char* data = (unsigned char*)mRamp.mImage;
     for (int y = 0; y < GXGetTexObjHeight(&mRamp.mObj); y++) {
-        unsigned char* row = data + y * 0x40;
         for (int x = 0; x < GXGetTexObjWidth(&mRamp.mObj); x++) {
             float v = (float)x / 63.0f;
             float r = v / GAMMA_MAX((float)pow(v, mParams.mGamma[y]), 0.001f) / 4.0f;
             float c = r < gGammaRampMin_unk ? gGammaRampMin_unk : (r > gGammaRampMax_unk ? gGammaRampMax_unk : r);
-            row[x] = 255.0f * c;
+            data[y * 0x40 + x] = 255.0f * c;
         }
     }
-    fn_800C0D4C(data, GXGetTexObjFmt(&mRamp.mObj), GXGetTexObjWidth(&mRamp.mObj), GXGetTexObjHeight(&mRamp.mObj));
+    ConvertImage_unk(data, &mRamp.mObj);
 }
 
 // inferred: average of the luminance of the last frames into mAverage
@@ -181,8 +186,6 @@ void PostFxGamma::fn_800AD648() {
     GXCopyTex(mAverage.mImage, 1);
 }
 
-// NONMATCHING: 97.09% - register allocation of the log2 helpers and of the downsampling loop (the original
-// does not reuse cw * 2 across the viewport and the copy)
 void PostFxGamma::vf10(RenderManager* view) {
     if (lbl_8087EFA8->m3DC.mEnable == 0) {
         return;
@@ -227,16 +230,18 @@ void PostFxGamma::vf10(RenderManager* view) {
     GXInitTexObjLOD(tex, 1, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
     GXCopyTex(images[0], 1);
 
-    int size = GAMMA_MIN(Pow2Floor_unk(w), Pow2Floor_unk(h));
+    int size = GAMMA_MIN(1 << Log2_unk(w), 1 << Log2_unk(h));
+    void** image;
+    GXTexObj* obj;
     int sw = size;
     int sh = size;
-    GXTexObj* obj = tex;
-    void** image = images;
+    obj = tex;
+    image = images;
     while (sw >= GXGetTexObjWidth(&mAverage.mObj)) {
-        int cw = GAMMA_MIN(sw, sh);
         image++;
         obj++;
         count++;
+        int cw = GAMMA_MIN(sw, sh);
         GXPixModeSync();
         GXInvalidateTexAll();
         GXSetNumTexGens(1);
@@ -250,7 +255,7 @@ void PostFxGamma::vf10(RenderManager* view) {
         lbl_8087EEE0->fn_80075F58(0, 0, cw * 2, sh * 2);
         atn::RenderManager::instance_->fn_800BFB70();
         GXPixModeSync();
-        GXSetTexCopySrc(0, 0, cw * 2, sh * 2);
+        GXSetTexCopySrc(0, 0, (unsigned short)cw * 2, (unsigned short)sh * 2);
         GXSetTexCopyDst(cw, sh, 0x28, 1);
         if (GXGetTexObjWidth(&mAverage.mObj) >= cw) {
             GXCopyTex(mFrames[mFrame++].mImage, 1);
@@ -263,8 +268,10 @@ void PostFxGamma::vf10(RenderManager* view) {
         GXInitTexObj(obj, *image, cw, sh, 1, 0, 0, 0);
         GXInitTexObjLOD(obj, 1, 1, 0.0f, 0.0f, 0.0f, 0, 0, 0);
         lbl_8087EEE0->fn_800763FC(obj, 0);
-        sw = GAMMA_MAX(1, cw >> 2);
-        sh = GAMMA_MAX(1, sh >> 2);
+        cw >>= 2;
+        sh >>= 2;
+        sw = GAMMA_MAX(1, cw);
+        sh = GAMMA_MAX(1, sh);
     }
     GXPixModeSync();
     GXInvalidateTexAll();

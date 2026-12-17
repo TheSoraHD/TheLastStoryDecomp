@@ -3,6 +3,7 @@
 // or built from a shader (fn_800C4A90 of atn/Shader_unk.cpp); its texture stages are sorted by
 // the id of their texture. Types in include/atn/Material_unk.h; all names are invented.
 #include "atn/Material_unk.h"
+#include "atn/StringLen_unk.h"
 #include "atn/Texture_unk.h"
 #include "atn/Array_unk.h"
 #include "atn/RenderSetting_unk.h"
@@ -113,9 +114,8 @@ inline void SafeDelete_unk(T*& p) {
 
 // inferred: index of the string `s` (`len` characters) in a null-terminated table, -1 if missing
 static inline int FindName_unk(const char* const* table, const char* s, int len) {
-    const char* const* p = table;
-    for (int i = 0; *p != 0; p++, i++) {
-        const char* name = *p;
+    for (int i = 0; table[i] != 0; i++) {
+        const char* name = table[i];
         int n = strlen(name);
         if (n == len && strncmp(s, name, len) == 0) {
             return i;
@@ -272,7 +272,6 @@ static inline void SetSwap_unk(D& dst, S c) {
 }
 
 // inferred: reads the texture stage block of a material ("\t\tkey value" lines)
-// NONMATCHING: 99.8% - register allocation (r22-r28 rotated: key table, "" and the two string buffers)
 const char* TexStage_unk::fn_8007B260(const char* path, Material_unk* mat, const char* p) {
     int n;
     int len = 0;
@@ -489,7 +488,7 @@ struct TexStageLess_unk {
     bool operator()(const TexStage_unk& a, const TexStage_unk& b) const { return a.mId < b.mId; }
 };
 
-// NONMATCHING: 99.4% - register allocation (0x8007ED30)
+// 0x8007ED30
 template <class T>
 void Swap_unk(T& a, T& b) {
     T tmp = a;
@@ -533,7 +532,7 @@ static inline T* MinElement_unk(T* first, T* last, Compare& comp) {
     return result;
 }
 
-// NONMATCHING: 98.2% - register allocation (0x8007F464)
+// 0x8007F464
 template <class T, class Compare>
 void SelectionSort_unk(T* first, T* last, Compare& comp) {
     if (first != last) {
@@ -1221,7 +1220,6 @@ void Material_unk::fn_80080584(const Material_unk& o) {
 }
 
 // inferred: names of the stages from a shader description
-// NONMATCHING: 98.3% - registers of the inlined String_unk assignment
 void Material_unk::fn_80080B34(atn::ShaderDesc_unk* desc) {
     for (int i = 0; i < m4A; i++) {
         m0C[i].mName = desc->mA4C[i];

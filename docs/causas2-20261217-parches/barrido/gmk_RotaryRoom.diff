@@ -1,0 +1,14 @@
+--- a/src/gmk/RotaryRoom.cpp
++++ b/src/gmk/RotaryRoom.cpp
+@@ -250,8 +250,9 @@
+                 atn::AABB_unk pbox = part->vf24(0);
+                 box = box.Merge_unk(pbox);
+             }
+-            mGroup->mBox.mMin = box.mMin;
+-            mGroup->mBox.mMax = box.mMax;
++__typeof__(&mGroup->mBox) const& zp_unk = &mGroup->mBox;
++            zp_unk->mMin = box.mMin;
++            zp_unk->mMax = box.mMax;
+             UpdateColli_unk();
+             fn_80425498();
+         }

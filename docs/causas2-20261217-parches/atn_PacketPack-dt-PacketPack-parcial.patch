@@ -1,0 +1,28 @@
+diff --git a/src/atn/PacketPack.cpp b/src/atn/PacketPack.cpp
+index c8d1410..2f0c568 100644
+--- a/src/atn/PacketPack.cpp
++++ b/src/atn/PacketPack.cpp
+@@ -1258,8 +1258,7 @@ MP::Manager2::Manager2(atn::Task* parent)
+ // NONMATCHING: 98.03% - the end node is recomputed for the clear of the list (the original reuses the one of the
+ // loop) and registers
+ // inferred: frees the buffers of every peer, then the list (inline: also inlined in MP::PacketPackMP::~PacketPackMP)
+-inline atn::net::PacketPack::~PacketPack() {
+-    for (std::list<PPUser_unk>::iterator it = mUsers.begin(); it != mUsers.end(); ++it) {
++static inline void FU_unk(std::list<atn::net::PPUser_unk>::iterator it) {
+         if ((*it).m08 != 0) {
+             atn::MemoryManager::Instance()->Free((*it).m08);
+             (*it).m08 = 0;
+@@ -1268,8 +1267,12 @@ inline atn::net::PacketPack::~PacketPack() {
+             atn::MemoryManager::Instance()->Free((*it).m0C);
+             (*it).m0C = 0;
+         }
++}
++inline atn::net::PacketPack::~PacketPack() {
++    for (std::list<PPUser_unk>::iterator it = mUsers.begin(); it != mUsers.end(); ++it) {
++        FU_unk(it);
+     }
+-    mUsers.clear();
++    mUsers.erase(mUsers.begin(), mUsers.end());
+ }
+ 
+ // inferred: clears a player slot

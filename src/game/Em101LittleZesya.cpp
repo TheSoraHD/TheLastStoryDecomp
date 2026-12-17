@@ -251,9 +251,13 @@ inline void ZesyaRotZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
 }
 
 // inferred: center of the party (as in game/Em101ElderZesya.cpp; name invented)
+// inferred: first player (name invented)
+static inline PlayerTask* Head_unk() {
+    return lbl_8087F8A0->mHead;
+}
 static inline atn::Vector3 PartyCenter_unk() {
     atn::Vector3 center = lbl_807C7030;
-    for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
+    for (PlayerTask* p = Head_unk(); p != 0; p = p->mNext) {
         center += p->mPos;
     }
     center *= 1.0f / (float)lbl_8087F8A0->mCount;
@@ -263,10 +267,9 @@ static inline atn::Vector3 PartyCenter_unk() {
 // inferred: index of the point of m14C4 nearest to `pos` on the ground plane (name invented)
 inline int Em101LittleZesya::Nearest_unk(const atn::Vector3& pos) {
     float dist = 1e16f;
-    unsigned int i;
     int best = -1;
-    for (i = 0; i < m14C4.mSize; i++) {
-        atn::Vector3 d = pos - m14C4.mData[i];
+    for (unsigned int i = 0; i < m14C4.mSize; i++) {
+        atn::Vector3 d = pos - m14C4[i];
         float len = sqrt(d.x * d.x + d.z * d.z);
         if (dist > len) {
             dist = len;
@@ -731,10 +734,17 @@ void Em101LittleZesya::fn_8025F35C() {
     fn_80139560();
 }
 
-// NONMATCHING: 98.2% - registers of the loop (index/offset/best swapped and the order of the two
-// increments, as in Em101ElderZesya::fn_802598DC) and the stack slot of the party center (10 variants:
-// written out, helper, pointer walk, signed index, while, declaration orders, comparison order)
+// inferred: second half of fn_8025F45C (name invented; its stack slots are those of an inline)
+static inline void Pick_unk(Em101LittleZesya* s) {
+    if (s->m15BC != 0) {
+        s->m1590 = s->m14C4[s->Nearest_unk(s->m15A8.m08)];
+    } else {
+        s->m1590 = s->m14C4[s->Nearest_unk(PartyCenter_unk())];
+    }
+}
 void Em101LittleZesya::fn_8025F45C() {
+    ASSERT_UNK(this != 0);
+    ASSERT_UNK(this != 0);
     ASSERT_UNK(this != 0);
     ASSERT_UNK(this != 0);
     ASSERT_UNK(this != 0);
@@ -747,11 +757,7 @@ void Em101LittleZesya::fn_8025F45C() {
     memset(text, 0, sizeof(text));
     fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0xAB), m60->mName);
     lbl_8087F048->fn_80109828(text);
-    if (m15BC != 0) {
-        m1590 = m14C4.mData[Nearest_unk(m15A8.m08)];
-    } else {
-        m1590 = m14C4.mData[Nearest_unk(PartyCenter_unk())];
-    }
+    Pick_unk(this);
     // inferred: the third argument is the address of the destination (CharaTask declares it int)
     fn_8016D74C(m1520, 0, &m1590);
 }

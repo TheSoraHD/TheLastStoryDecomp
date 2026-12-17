@@ -347,8 +347,9 @@ void Em208Queen::vf10() {
     m14BC++;
 }
 
-// NONMATCHING: 99.58% - r28/r29 of the text and the layout address in the three pane texts; tried an
-// inline with the layout inside, text in an assignment, direct calls, a reference parameter
+// inferred: layout of a task, through its data (names invented)
+static inline atn::D2A_Layout_unk* LayoutOf1_unk(atn::D2A_Data* data) { return &data->m10; }
+static inline atn::D2A_Layout_unk* LayoutOf_unk(atn::D2A_Task* task) { return LayoutOf1_unk(&task->mData); }
 void Em208Queen::vf14() {
     fn_80149A30();
     if (mC58.mC0 != 0) {
@@ -373,9 +374,9 @@ void Em208Queen::vf14() {
             SetPaneValue_unk(&GetSlash_unk(this)->mData.m10, "base_point", 1, screen.y);
             const wchar_t* text = lbl_8087F1E4->Get_unk(0x2DB);
             if (text != 0) {
-                SetPaneText_unk(&GetSlash_unk(this)->mData.m10, "string0001(1)", text);
-                SetPaneText_unk(&GetSlash_unk(this)->mData.m10, "string0005(1)", text);
-                SetPaneText_unk(&GetSlash_unk(this)->mData.m10, "string0006(1)", text);
+                SetPaneText_unk(LayoutOf_unk(GetSlash_unk(this)), "string0001(1)", text);
+                SetPaneText_unk(LayoutOf_unk(GetSlash_unk(this)), "string0005(1)", text);
+                SetPaneText_unk(LayoutOf_unk(GetSlash_unk(this)), "string0006(1)", text);
             }
         } else if (!m1540->IsFlag_unk(4)) {
             m1540->mFlags |= 4;
@@ -561,7 +562,7 @@ void Em208Queen::fn_802C9BF8() {
         }
         if (jump) {
             ShowMessage_unk(this, text, 0xF7);
-            fn_802CC19C(0, &atn::Vector3(0.0f, 0.0f, 0.0f));
+            fn_802CC19C(0, atn::Vector3(0.0f, 0.0f, 0.0f));
             m14CC -= m1550;
             m1528++;
         } else {
@@ -656,9 +657,16 @@ inline atn::Vector3 Em208Queen::GetShotPoint_unk() {
     PSMTXMultVec(m, &offset, &offset);
     return mPos + offset;
 }
+// inferred: `o` turned by the matrix (name invented)
+static inline atn::Vector3 TurnB_unk(Mtx m, const atn::Vector3& o) {
+    atn::Vector3 v;
+    v = o;
+    PSMTXMultVec(m, &v, &v);
+    return v;
+}
 
-// NONMATCHING: 97.24% - stack slots of the front point and order of the stores of m14D0/m14D4; operands
-// of the 1.25f product (6 variants: front point inline, center declared first, assignment)
+// inferred: the leader (name invented)
+static inline PlayerTask* Leader_unk() { return lbl_8087F8A0->mHead; }
 void Em208Queen::fn_802CA8C0() {
     float frame = mMotion.mTracks[0].m08;
     if (frame >= mMotion.fn_80097D7C(0)) {
@@ -681,10 +689,7 @@ void Em208Queen::fn_802CA8C0() {
         m14D8 = 0;
         atn::Matrix3x4 m;
         m.SetRotationY_unk(mRot.y);
-        atn::Vector3 front;
-        front = atn::Vector3(0.0f, 15.0f, 40.0f);
-        PSMTXMultVec(m.m, &front, &front);
-        atn::Vector3 center = mPos + front;
+        atn::Vector3 center = mPos + TurnB_unk(m.m, atn::Vector3(0.0f, 15.0f, 40.0f));
         bool held = false;
         float best = 1e16f;
         for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = (PlayerTask*)p->mNext) {
@@ -692,19 +697,20 @@ void Em208Queen::fn_802CA8C0() {
                 if (p->fn_80155D70()) {
                     held = true;
                 } else {
-                    atn::Vector3 d = p->mPos - center;
-                    float dist = PSVECSquareMag(&d);
-                    if (dist < 1225.0f && dist * 1.25f < best) {
-                        m14D0 = p;
-                        best = dist * 1.25f;
+                    float dist = (p->mPos - center).LengthSq_unk();
+                    if (dist < 1225.0f) {
+                        dist *= 1.25f;
+                        if (dist < best) {
+                            m14D0 = p;
+                            best = dist;
+                        }
                     }
                 }
             }
         }
         for (EnemyTask* e = EnemyManager::sInstance->mHead; e != 0; e = e->mNext) {
             if (e->CanAct_unk()) {
-                atn::Vector3 d = e->mPos - center;
-                float dist = PSVECSquareMag(&d);
+                float dist = (e->mPos - center).LengthSq_unk();
                 if (dist < 1225.0f && dist < best) {
                     m14D0 = e;
                     best = dist;
@@ -714,8 +720,7 @@ void Em208Queen::fn_802CA8C0() {
         float best2 = 1e16f;
         for (GimmickCommon* g = GimmickManager::instance_->mHead; g != 0; g = g->m5C) {
             if (g->m50 == 7 && g->m54 == 1) {
-                atn::Vector3 d = g->m6C - center;
-                float dist = d.x * d.x + d.z * d.z;
+                float dist = (g->m6C - center).LengthSqXZ_unk();
                 if (dist < 1225.0f && dist < best2) {
                     m14D8 = (int)g;
                     best2 = dist;
@@ -724,23 +729,20 @@ void Em208Queen::fn_802CA8C0() {
         }
         if (m14D8 != 0 && (best2 < best || held)) {
             m14D0 = 0;
-            Mtx r;
-            PSMTXRotRad(r, 'y', mRot.y);
-            atn::Vector3 offset = sShotOffset_unk;
-            PSMTXMultVec(r, &offset, &offset);
-            atn::Vector3 pos = mPos + offset;
+            atn::Matrix3x4 r;
+            r.SetRotationY_unk(mRot.y);
+            atn::Vector3 pos = mPos + TurnB_unk(r.m, sShotOffset_unk);
             pos.y -= 10.0f;
-            GimmickMsg_unk msg(6);
+            GimmickMsg_unk msg;
+            msg.mType = 6;
             msg.mVec = pos;
-            msg.m10 = lbl_8087F8A0->mHead;
+            msg.m10 = Leader_unk();
             msg.m04 = 0x76;
             ((GimmickCommon*)m14D8)->vf40(&msg);
         } else if (m14D0 != 0) {
-            Mtx r;
-            PSMTXRotRad(r, 'y', mRot.y);
-            atn::Vector3 offset = sShotOffset_unk;
-            PSMTXMultVec(r, &offset, &offset);
-            atn::Vector3 pos = mPos + offset;
+            atn::Matrix3x4 r;
+            r.SetRotationY_unk(mRot.y);
+            atn::Vector3 pos = mPos + TurnB_unk(r.m, sShotOffset_unk);
             m14D0->m58C = 0;
             if (m14D0->mType == 0) {
                 m14D0->fn_8015B808(pos, 0x94);
@@ -754,7 +756,9 @@ void Em208Queen::fn_802CA8C0() {
         fn_802CC834(center, 30.0f, 6.2831855f, 100);
     }
     if (m154C != 0) {
-        atn::Vector3 center = GetFrontPoint_unk();
+        atn::Matrix3x4 m;
+        m.SetRotationY_unk(mRot.y);
+        atn::Vector3 center = mPos + TurnB_unk(m.m, atn::Vector3(0.0f, 15.0f, 40.0f));
         lbl_8087EEB0->fn_80063D3C(center, 35.0f, 0.0f, 0xFFFF0000);
     }
 }
@@ -910,7 +914,7 @@ void Em208Queen::fn_802CB8A0() {
                 SetState_unk(6);
                 return;
             case 7:
-                fn_802CC19C(0, &atn::Vector3(0.0f, 0.0f, 0.0f));
+                fn_802CC19C(0, atn::Vector3(0.0f, 0.0f, 0.0f));
                 return;
             case 9:
                 SetState_unk(9);
@@ -935,7 +939,7 @@ void Em208Queen::fn_802CB8A0() {
         atn::ColliResult_unk result;
         if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x20000000, 0, 0) != 0) {
             m14C0 = 1;
-            fn_802CC19C(1, &atn::Vector3(m151C));
+            fn_802CC19C(1, m151C);
             m14CC -= m1550;
         }
     }
@@ -958,14 +962,20 @@ void Em208Queen::vfEC() {
     }
 }
 
-// NONMATCHING: 97.44% - order of the subtractions and the 0.05f products (z first in the original), stack of the temporary
-void Em208Queen::fn_802CC19C(int arg, const atn::Vector3* pos) {
+static inline atn::Vector3 Scale_unk(const atn::Vector3& v, float t) {
+    float k = t;
+    return atn::Vector3(v.x * k, v.y * k, v.z * k);
+}
+static inline atn::Vector3 Step_unk(const atn::Vector3& to, const atn::Vector3& from, float t) {
+    return Scale_unk(to - from, t);
+}
+void Em208Queen::fn_802CC19C(int arg, atn::Vector3 pos) {
     SetState_unk(7);
     PlayMotion_unk(0x13F);
     atn::Vector3 dest = m14B0->mPos;
     if (arg != 0) {
         m153C = 0;
-        dest = *pos;
+        dest = pos;
     } else {
         m153C = 1;
         Mtx m;
@@ -980,7 +990,7 @@ void Em208Queen::fn_802CC19C(int arg, const atn::Vector3* pos) {
         to.y -= 1000.0f;
         lbl_8087EE98->fn_8004ECC0(&dest, &from, &to, 0x20000000, &mColli, 0);
     }
-    atn::VecAssign_unk(m1530, atn::Vector3(dest.x - mPos.x, dest.y - mPos.y, dest.z - mPos.z) * 0.05f);
+    atn::VecAssign_unk(m1530, Scale_unk(dest - mPos, 0.05f));
 }
 
 void Em208Queen::fn_802CC39C() {

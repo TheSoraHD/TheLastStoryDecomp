@@ -267,7 +267,7 @@ int ControlCharge::vf0C() {
         mChara->mF78 = m28;
         mChara->mFB8 = m2C;
     } else {
-        hit = mChara->m638;
+        hit = mChara->fn_80339F6C();
         CharaTask* target = mChara->mC58.mC4;
         if (hit == 0 || (target == 0 && m38 == 0)) {
             mChara->fn_8016DA4C();
@@ -507,7 +507,7 @@ void ControlChargeAttackBase::fn_801A4E08(Chara_unk* chara, const atn::Vector3& 
 ControlChargeAttack::ControlChargeAttack(Chara_unk* chara, const atn::Vector3& target, int adjust)
     : ControlChargeAttackBase(chara, target, 20.0f, adjust) {
     mChara->SetControlId_unk(0xE);
-    Motion_unk* motion = &mChara->mMotion;
+    Motion_unk* motion = mChara->GetModel_unk();
     motion->m34C = 1;
     motion->mTracks[0].m20 = 1.0f;
     motion->fn_80097C08(0, 0x15D, 0.0f, 0, 0, 1, 0.1f);
@@ -600,8 +600,6 @@ ControlHighJumpAttack::ControlHighJumpAttack(Chara_unk* chara, const atn::Vector
 // inferred: height of a parabola of top `h` at s in [-1, 1] (the height by const&: f4/f5 of the original;
 // name invented, permuta-20261207)
 inline float Arc_unk(const float& h, float s) { return -h * (s * s) + h; }
-// NONMATCHING: 99.84% - registers of the hit and of the effect manager (r26/r28 swapped; tried: the manager
-// declared first, through an inline getter, the hit before the character, regperm 400 variants)
 // inferred: jumps along a parabola of height m2C to the target point
 int ControlHighJumpAttack::vf0C() {
     int done = 0;
@@ -624,7 +622,7 @@ int ControlHighJumpAttack::vf0C() {
             m28 = 1;
             mChara->fn_8016DA4C();
             CharaTask* chara = mChara;
-            HitInfo_unk* hit = chara->m638;
+            HitInfo_unk* hit = mChara->fn_80339F6C();
             atn::Vector3 at = mChara->mPos + FrontDir_unk(chara->mRot) * 10.0f;
             BattleTask* fx = lbl_8087F048;
             fx->fn_800FAB80(mChara, hit, fx->fn_800F8548(), &at, &chara->mRot, 0, 30, -1, -1, 0.0f, 1.0f);

@@ -137,12 +137,6 @@ inline void LastCocoonImago::PlayMode_unk(int mode, int motion) {
     mMotion.mTracks[0].m0C = 1.0f;
     mMotion.fn_80097C08(0, motion, 0.0f, 0, 1, 1, 0.025f);
 }
-// inferred: mode 10 (lunge, motion 0x14D) along `dir` (name invented)
-inline void LastCocoonImago::Lunge_unk(const atn::Vector3& dir) {
-    atn::Vector3 v = dir;
-    PlayMode_unk(10, 0x14D);
-    m14D4 = v;
-}
 // inferred: forward direction of the imago (name invented)
 inline atn::Vector3 LastCocoonImago::Front_unk() {
     atn::Vector3 v(0.0f, 0.0f, 1.0f);
@@ -833,7 +827,11 @@ void LastCocoonImago::fn_8045B82C() {
     fn_8045ABB4(rot, move, m568 * speed);
 }
 
-// NONMATCHING: 99.8% - frame 0x20 bytes larger (stack slots of the temporaries)
+// inferred: starts the attack `mode` with its motion towards `v` (name invented)
+static inline void Attack_unk(LastCocoonImago* self, atn::Vector3 v, int mode, int motion) {
+    self->PlayMode_unk(mode, motion);
+    self->m14D4 = v;
+}
 // inferred: choice of the attack: lunge to the place m18F4 when the gimmick m1960 is ready, otherwise after
 // a wait the charge (mode 11), the lunge (mode 10) or the bite (mode 9, motion 0x156) by distance and angle
 void LastCocoonImago::fn_8045BFFC() {
@@ -841,11 +839,10 @@ void LastCocoonImago::fn_8045BFFC() {
         return;
     }
     if (m197C == 0 && m1960 != 0 && m1960->m54 == 1) {
-        atn::Vector3 d(m18F4->mPos.x - mPos.x, 0.0f, m18F4->mPos.z - mPos.z);
+        atn::Vector3 d = m18F4->mPos - mPos;
+        d.y = 0.0f;
         if (d.LengthSq_unk() < 324.0f) {
-            atn::Vector3 v = Front_unk();
-            PlayMode_unk(10, 0x14D);
-            m14D4 = v;
+            Attack_unk(this, Front_unk(), 10, 0x14D);
             return;
         }
     }
@@ -865,9 +862,7 @@ void LastCocoonImago::fn_8045BFFC() {
             Charge_unk();
         } else if (m18EC != 0) {
             if (m18F0 != 0) {
-                atn::Vector3 v = Front_unk();
-                PlayMode_unk(10, 0x14D);
-                m14D4 = v;
+                Attack_unk(this, Front_unk(), 10, 0x14D);
                 if (lbl_8087F430->fn_80370A78(0xD2) == 0) {
                     lbl_8087F430->fn_80370AE4(0xD2, 1);
                 }
@@ -888,13 +883,11 @@ void LastCocoonImago::fn_8045BFFC() {
     float dot = PSVECDotProduct(&front, &dir);
     if (dot >= (float)cos(60.0)) {
         if (dist < 60.0f) {
-            atn::Vector3 v = dir;
-            PlayMode_unk(9, 0x156);
-            m14D4 = v;
+            Attack_unk(this, dir, 9, 0x156);
             m14D0++;
         } else if (dist < 120.0f) {
             if (m197C == 0) {
-                Lunge_unk(dir);
+                Attack_unk(this, dir, 10, 0x14D);
             }
             m14D0++;
         }
@@ -1186,18 +1179,15 @@ extern "C" float PSVECMag(const atn::Vector3* v);
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 // inferred: button hint of the UI with its defaults (as MulueUIHint_unk in game/Em204Mulue.cpp)
 struct ImagoUIHint_unk : public GameUIElem1C_unk {
-    ImagoUIHint_unk(int a, int b, int c) {
+    ImagoUIHint_unk(int a, int b) {
         m00 = a;
         m04 = b;
-        m08 = c;
-        m0C = 0;
-        m10 = 0;
-        m14 = 0;
         m18 = 1;
     }
 };
 
-// NONMATCHING: 99.7% - stack slots of the bullet direction (below the temporaries of the lerp in the original)
+// inferred: the leader (name invented)
+static inline PlayerTask* Leader_unk() { return lbl_8087F8A0->mHead; }
 // inferred: mode 11: carries the gimmick m18F8 (its position follows the imago at the height m1948.y),
 // shoots the skill 0x5BD from frame 85 and then waits for the player to thrust (chr::ControlThrustForCocoon)
 void LastCocoonImago::fn_8045DF34() {
@@ -1224,14 +1214,9 @@ void LastCocoonImago::fn_8045DF34() {
             if (mMotion.mTracks[0].m08 >= 85.0f) {
                 m14BC++;
                 HitInfo_unk* bullet = fn_80219E6C(0x5BD);
-                atn::Vector3 dir(0.0f, 0.0f, 1.0f);
-                atn::Matrix3x4 m;
-                m.SetRotationY_unk(mRot.y);
-                PSMTXMultVec(m.m, &dir, &dir);
-                atn::Vector3 at = mPos + dir;
-                CharaTask* player = lbl_8087F8A0->mHead;
+                atn::Vector3 at = mPos + Front_unk();
                 BattleTask* mgr = lbl_8087F048;
-                mgr->fn_800FAB80(player, bullet, mgr->fn_800F8548(), &at, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
+                mgr->fn_800FAB80(Leader_unk(), bullet, mgr->fn_800F8548(), &at, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
             }
         }
     } else if (m14BC == 1) {
@@ -1262,17 +1247,13 @@ void LastCocoonImago::fn_8045DF34() {
                 ok = 1;
             }
             PSVECNormalize(&d, &d);
-            atn::Vector3 front(0.0f, 0.0f, 1.0f);
-            atn::Matrix3x4 m;
-            m.SetRotationY_unk(mRot.y);
-            PSMTXMultVec(m.m, &front, &front);
-            if (PSVECDotProduct(&d, &front) < 0.0f) {
+            if (PSVECDotProduct(&d, &(Front_unk())) < 0.0f) {
                 ok = 0;
             }
             if (ok) {
                 GameUI* ui = lbl_8087F490;
                 if (ui != 0) {
-                    ui->m764 = ImagoUIHint_unk(6, 0x11, -1);
+                    ui->m764 = ImagoUIHint_unk(6, 0x11);
                 }
                 if (lbl_8087F0A8->mInput.fn_801231D0(0)) {
                     player->fn_80178208(new ((MemoryTag)3, "", "", 0) chr::ControlThrustForCocoon(player, this, 0x5BC));

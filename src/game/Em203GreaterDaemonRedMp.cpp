@@ -828,7 +828,7 @@ extern "C" void fn_8003EA3C(RedMpDamage_unk* result, HitInfo_unk* data, CharaTas
                             unsigned int flags, const void* param, const atn::Vector3* pos, const atn::Vector3* rot); // inferred: computes the damage
 extern "C" char lbl_807C6B90[0x18]; // inferred: work area of the damage computation
 
-// NONMATCHING: 98.38% - stack slots of the direction and its temporary; m15F8 kept in r3 by the original
+// inferred: the normalized direction is dropped, as in the original
 // inferred: state 9 (flare or damage circle: m14D8 0 chant, 1 casts)
 void Em203GreaterDaemonRedMp::fn_8029F738() {
     if (m14D8 == 0) {
@@ -852,13 +852,14 @@ void Em203GreaterDaemonRedMp::fn_8029F738() {
                 if (m15F8 == m14FC) {
                     target = m1638;
                 }
-                atn::Vector3 dir = (target - pos).GetNormalize();
+                atn::Vector3 dir = target - pos;
+                dir.GetNormalize();
                 mStatus.mParamB.m2C = 7.0f;
                 m12CC = 0.0f;
                 lbl_8087F048->fn_800F8574(this, m15F8, &pos, &dir, 0, 0, 0, 0.0f, 1.0f);
             } else if (skill == m14FC) {
                 RedMpDamage_unk result;
-                fn_8003EA3C(&result, m15F8, this, this, 0, lbl_807C6B90, 0, 0);
+                fn_8003EA3C(&result, m14FC, this, this, 0, lbl_807C6B90, 0, 0);
             }
         }
     }

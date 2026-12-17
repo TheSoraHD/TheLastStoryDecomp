@@ -1,0 +1,30 @@
+--- a/src/Event/Manager.cpp
++++ b/src/Event/Manager.cpp
+@@ -234,7 +234,7 @@
+                     for (int k = 0; k < (int)channel->mActions.size(); k++) {
+                         Action* action = channel->GetAction_unk(k);
+                         if (action->m10 >= frame) {
+-                            int type = action->GetParam_unk(0)->m04.i;
++                            int const& type = action->GetParam_unk(0)->m04.i;
+                             if (type == 0) {
+                                 JumpTarget_unk(seq, cut, action->GetParam_unk(1), result, frame);
+                             } else if (type == 1) {
+@@ -1575,6 +1575,7 @@
+     }
+     return map;
+ }
++template<class T> static inline const T& ValS_unk(const T& x) { return x; }
+ 
+ // NONMATCHING: 97.8% - scheduling of the default damage constants and registers of m110.clear()
+ // inferred: saves the render settings, the light settings of the scene and of the map areas, the
+@@ -1586,8 +1587,8 @@
+     atn::RenderConfig* rs = lbl_8087EFA8;
+     atn::RenderManager* view;
+     if (rs != 0 && (view = atn::RenderManager::instance_) != 0) {
+-        m1AB0.mBloom = rs->m054;
+-        m1AB0.m88 = rs->mDof;
++        m1AB0.mBloom = ValS_unk(rs->m054);
++        m1AB0.m88 = ValS_unk(rs->mDof);
+         m1AB0.mB8 = rs->m240;
+         m1AB0.mDC = rs->m374;
+         rs->m374 = DamageEffectParam_unk();

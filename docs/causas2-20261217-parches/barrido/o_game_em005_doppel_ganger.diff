@@ -1,0 +1,21 @@
+--- a/src/game/em005_doppel_ganger.cpp
++++ b/src/game/em005_doppel_ganger.cpp
+@@ -994,6 +994,7 @@
+ }
+ 
+ namespace {
++template<class T> struct ObjS_unk { T m; };
+ 
+ // NONMATCHING: 99.44% - r7/r8 of mChara/the bullet data in the search loop and r26/r27 of two stack
+ // vectors (6 variants: unsigned/int index, chara local, result order, search inline, temporaries)
+@@ -1030,7 +1031,9 @@
+                 from.y += 10.0f;
+                 to.y += 10.0f;
+                 atn::ColliResult_unk res;
+-                ColliManager_unk* colli = lbl_8087EE98;
++                ObjS_unk<ColliManager_unk*> o_colli;
++                o_colli.m = lbl_8087EE98;
++                ColliManager_unk* const& colli = o_colli.m;
+                 if (colli->fn_8004ED34(&res, &from, &to, e->fn_80179D44() | 0x80000000, 0, 0) != 0) {
+                     st.m0C = res.m04;
+                 }

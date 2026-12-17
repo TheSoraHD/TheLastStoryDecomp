@@ -28,13 +28,13 @@ LoadMaterial::~LoadMaterial() {
 // inferred: size of the loaded data (name invented)
 static inline int SizeOf_unk(const atn::LoadCore* core) { return (int)core->m50; }
 
-// NONMATCHING: 97.7% - the inlined std::vector::push_back loads the capacity before the size (see
-// std/vector.h) and the saved registers are one apart (95.5 -> 97.7 reading the first size through SizeOf_unk;
-// tried int/unsigned casts and the order of the three locals).
+// inferred: loaded data (name invented)
+static inline const char* DataOf_unk(const atn::LoadCore* core) { return (const char*)core->m54; }
+
 void LoadMaterial::vf0C() {
     const char* p;
     if (mState == 2) {
-        const char* start = (const char*)m54;
+        const char* start = DataOf_unk(this);
         int size = SizeOf_unk(this);
         p = start;
         while (p != 0 && p - start < (int)m50) {

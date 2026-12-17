@@ -271,21 +271,26 @@ static inline GameTask* GetField_unk() {
     return lbl_8087F430;
 }
 
+// inferred: the game UI (name invented)
+static inline GameUI* GetUI_unk() {
+    return lbl_8087F490;
+}
+
 // inferred: name invented
 static inline void GetViewDir_unk(atn::Vector3& dir) {
-    dir = atn::RenderManager::instance_->mCamera.mTarget - atn::RenderManager::instance_->mCamera.mPos;
+    const Camera_unk& camera = atn::RenderManager::instance_->mCamera;
+    dir = camera.mTarget - camera.mPos;
     PSVECNormalize(&dir, &dir);
 }
 
-// NONMATCHING: approximate - projection of the texture with a camera placed in front of the door
-// (stack layout of the cameras and vectors, register allocation)
+// inferred: projection of the texture with a camera placed in front of the door
 void AutomaticDoor::fn_803F53E0() {
     if (mProject == 0 || lbl_8087F430 == 0 || lbl_8087F490 == 0) {
         return;
     }
     Camera_unk camera(0, 1);
     GameTask* field = GetField_unk();
-    if (lbl_8087F490->m10FC != 0 && (field->mCamera.GetMode_unk() == 4 || field->mCamera.GetMode_unk() == 3)) {
+    if (GetUI_unk()->m10FC != 0 && (field->mCamera.GetMode_unk() == 4 || field->mCamera.GetMode_unk() == 3)) {
         float left = -1.0f;
         float right = 1.0f;
         float bottom = left;

@@ -524,22 +524,24 @@ extern "C" float fn_8006F17C(Font_unk* self, unsigned int c, int proportional, i
 
 
 // inferred: SJIS to wide string; returns the number of characters written with the terminator
-// NONMATCHING: 91% - loop variables (pointer and index) allocation
 int Font_unk::fn_8006F2F0(wchar_t* dst, const char* src, unsigned int size) {
     if (dst == 0 || src == 0) {
         return 0;
     }
     unsigned int n = 0;
     unsigned int len = strlen(src);
-    const unsigned char* p = (const unsigned char*)src;
-    for (unsigned int i = 0; i < len; i++, p++) {
-        if (*p >= 0x80) {
-            unsigned short c = (unsigned char)src[i + 1] | ((unsigned char)src[i] << 8);
+    for (unsigned int i = 0; i < len; i++) {
+        wchar_t c;
+        const char* s = &src[i];
+        if ((unsigned char)src[i] >= 0x80) {
+            c = (unsigned char)s[1];
+            c |= (unsigned char)s[0] << 8;
+            wchar_t hi = ((c >> 8) & 0xFF) - 0x80;
+            unsigned char lo = c;
             i++;
-            p++;
-            dst[n++] = this->m3260[(c >> 8) - 0x80][c & 0xFF];
+            dst[n++] = this->m3260[hi][lo];
         } else {
-            dst[n++] = src[i];
+            dst[n++] = s[0];
         }
         if (n >= size - 1) {
             if (i < len - 1) {
@@ -555,27 +557,24 @@ int Font_unk::fn_8006F2F0(wchar_t* dst, const char* src, unsigned int size) {
 }
 
 // inferred: wide string to SJIS; returns the number of bytes written with the terminator
-// NONMATCHING: 96% - loop variables allocation
 int Font_unk::fn_8006F420(char* dst, const wchar_t* src, unsigned int size) {
     if (src == 0 || dst == 0) {
         return 0;
     }
     unsigned int n = 0;
     unsigned int len = wcslen(src);
-    char* q = dst;
     for (unsigned int i = 0; i < len; i++) {
-        unsigned int c = *src;
+        wchar_t c = *src;
         if (c <= 0x7F) {
-            *q++ = c;
-            n++;
+            dst[n++] = c;
         } else {
             if (n >= size - 2) {
                 break;
             }
-            n += 2;
-            q[0] = this->m13260[c >> 8][c & 0xFF] >> 8;
-            q[1] = this->m13260[c >> 8][c & 0xFF];
-            q += 2;
+            unsigned char hi = c >> 8;
+            unsigned char lo = c;
+            dst[n++] = (this->m13260[hi][lo] >> 8) & 0xFF;
+            dst[n++] = this->m13260[hi][lo] & 0xFF;
         }
         if (n >= size - 1) {
             if (i < len - 1) {

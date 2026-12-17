@@ -103,10 +103,13 @@ public:
             mData[i] = o[i];
         }
     }
-    // inferred: the copy of gmk::RandomItemDrop_unk (inlined in gmk::RandomItem::vf20) calls
-    // Assign_unk through the assignment of this member
+    // inferred: same body as Assign_unk, not a call to it (registers of atn::Model::fn_80094420)
     SimpleVector& operator=(const SimpleVector& o) {
-        Assign_unk(o);
+        clear();
+        Resize_unk(o.size());
+        for (unsigned int i = 0; i < mSize; i++) {
+            mData[i] = o[i];
+        }
         return *this;
     }
     T& operator[](int i) { return mData[i]; }
@@ -154,7 +157,7 @@ public:
     SimpleArray(const SimpleArray& o) : mData(0) {
         Resize_unk(o.mSize, 0);
         for (unsigned int i = 0; i < mSize; i++) {
-            mData[i] = o.mData[i];
+            mData[i] = o[i];
         }
     }
     ~SimpleArray() {
@@ -207,7 +210,7 @@ public:
     SimpleArray& operator=(const SimpleArray& o) {
         Resize_unk(o.mSize, 0);
         for (unsigned int i = 0; i < mSize; i++) {
-            mData[i] = o.mData[i];
+            mData[i] = o[i];
         }
         return *this;
     }

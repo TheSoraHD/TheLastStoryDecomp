@@ -611,9 +611,6 @@ inline bool IsEquipLoading_unk(EquipList_unk& list) {
 
 // inferred: update of the actor (Event::Sequence::vf10): weights of the motions played together, the
 // event flag of the character and the equipment parts waiting to be attached
-// NONMATCHING: 99.84% - registers of the attach loop (character r28 for r31, offset r31 for r29); tried a
-// new local, the character in the loop, the loop in an inline taking the character (character right,
-// weight loop registers swapped)
 void Actor::fn_8000EE8C() {
     if (m1C == 0) {
         return;
@@ -663,9 +660,9 @@ void Actor::fn_8000EE8C() {
     // inferred: the list holds equipment parts (chr::CharaEquip_unk*)
     if (m148.size() != 0) {
         if (!IsEquipLoading_unk(m148)) {
-            chara = GetChara_unk();
+            CharaTask* const& owner = GetChara_unk();
             for (unsigned int j = 0; j < m148.size(); j++) {
-                chara->fn_80150178(m148[j]->m000, m148[j]);
+                owner->fn_80150178(m148[j]->m000, m148[j]);
                 m148[j]->fn_80566010();
             }
             m148.clear();
@@ -678,16 +675,22 @@ inline bool ToBool_unk(unsigned int v) {
     return v != 0;
 }
 
+// inferred: bit 24 of m18 (m18_7), read from the word: the original reloads m18 after the test (inlined;
+// name invented)
+static inline bool IsNoReset_unk(const unsigned int& flags) {
+    return ((flags >> 24) & 1) == 1;
+}
+
 // inferred: start of the event: saves in m18 and m24 the state of the character that fn_8000FAE8 gives back
 // (control mode, task and collision flags, node edits, physics bones) and takes the character over
-// NONMATCHING: 98.6% - registers
+// NONMATCHING: 99.9% - m1C (r6) and the node edits of m24 (r7) swapped in the block that saves the bits of m18
 void Actor::fn_8000F1EC() {
     if (m18_0 == 1) {
         return;
     }
-    mB8[0] = 0;
-    mB8[1] = 0;
-    mB8[2] = 0;
+    for (int i = 0; i < 3; i++) {
+        mB8[i] = 0;
+    }
     mC4 = lbl_807C7030;
     mDC = lbl_807C7030;
     mE8 = lbl_807C7030;
@@ -696,7 +699,7 @@ void Actor::fn_8000F1EC() {
     switch (m20) {
     case 7:
     case 1: {
-        if (m18_7 == 1) {
+        if (IsNoReset_unk(m18)) {
             break;
         }
         m18_8 = GetChara_unk()->m55C;
@@ -705,18 +708,18 @@ void Actor::fn_8000F1EC() {
         }
         m18_16 = GetChara_unk()->mFlags >> 2;
         m18_17 = GetChara_unk()->mFlags;
-        m18_18 = ToBool_unk(((GetChara_unk()->m54C >> 3) & 1) ^ 1);
+        m18_18 = GetChara_unk()->fn_80339F04() != 0;
         m18_19 = !((GetChara_unk()->mFlags >> 2) & 1) && (GetChara_unk()->mColli.mFlags & 1);
         m18_20 = GetChara_unk()->mStatus.mParamB.m9C;
         m18_21 = ToBool_unk(GetChara_unk()->mFlag18);
-        m18_22 = GetChara_unk()->m1220.m10 != 0;
+        m18_22 = ToBool_unk(GetChara_unk()->m1220.m10);
         CharaTask* chara = ((Puppeteer<CharaTask>*)m1C)->m48;
         m24.m00 = chara->GetModel_unk()->mD8;
         m24.m0C = GetChara_unk()->m674;
         m24.m10 = GetChara_unk()->mPos;
         m24.m1C = GetChara_unk()->mRot;
-        m24.m28.clear();
         atn::FixedArray_unk<atn::PBoneInterface*, 8>& bones = GetChara_unk()->GetModel_unk()->m384;
+        m24.m28.clear();
         for (int i = 0; i < (int)bones.size(); i++) {
             m24.m28.push_back(bones.mData[(unsigned int)i]->vf24());
         }
@@ -781,21 +784,32 @@ inline void SetFlagBit_unk(unsigned int& flags, unsigned int bit, unsigned int o
     }
 }
 
-// inferred: stores a saved bit into a bool (inlined; name invented)
-inline void SetBool_unk(bool& b, unsigned int on) {
-    b = on == 1;
+// inferred: enables or disables the motion commands of the character (inlined; name invented)
+static inline void SetMotionCommands_unk(CharaTask* chara, bool on) {
+    chara->m1220.m10 = on;
+}
+
+// inferred: clears m1154 of the character (inlined; name invented)
+static inline void Clear1154_unk(CharaTask* chara) {
+    chara->m1154.m00 = 0;
+    chara->m1154.m04 = 0.0f;
+}
+
+// inferred: height of the point looked at by the camera (inlined; name invented)
+static inline void SetCameraOffsetY_unk(float y) {
+    GameCameraOffset_unk offset;
+    offset.mPos.y = y;
+    lbl_8087F430->mCamera.mOffset = offset;
 }
 
 // inferred: end of the event: gives back to the character the state that fn_8000F1EC saved in m18 and m24
 // (flags, control mode, motions, node edits, position, physics bones)
-// NONMATCHING: 98.2% - the original reloads m18 and m13FC where they stay in a register here, and keeps the
-// camera offset (GameCameraOffset_unk) lower in the frame; "z" is placed elsewhere in the string pool
 void Actor::fn_8000FAE8() {
     if (m18_0) {
         switch (m20) {
         case 7:
         case 1: {
-            if (m18_7 == 1) {
+            if (IsNoReset_unk(m18)) {
                 break;
             }
             SetFlagBit_unk(GetChara_unk()->mFlags, 4, m18_16);
@@ -812,7 +826,7 @@ void Actor::fn_8000FAE8() {
             } else {
                 GetChara_unk()->vf9C(0);
             }
-            SetBool_unk(GetChara_unk()->m1220.m10, m18_22);
+            SetMotionCommands_unk(GetChara_unk(), m18_22 == 1);
             if (m18_8 == 6) {
                 GetChara_unk()->fn_8016E970(m18_8);
                 GetChara_unk()->fn_8016EB48(1, 1, 1);
@@ -843,8 +857,7 @@ void Actor::fn_8000FAE8() {
             fn_80012D0C(0.3f);
             fn_80013530(0.3f);
             GetChara_unk()->m1188.m78 = 0;
-            GetChara_unk()->m1154.m00 = 0;
-            GetChara_unk()->m1154.m04 = 0.0f;
+            Clear1154_unk(GetChara_unk());
             if (m24.m0C == -1) {
                 GetChara_unk()->fn_8014EEC4(0);
             } else {
@@ -858,20 +871,20 @@ void Actor::fn_8000FAE8() {
                 GetChara_unk()->fn_80148B38(0.0f);
             }
             GetChara_unk()->mFlag7 = 1;
+            int i = 0;
             atn::FixedArray_unk<atn::PBoneInterface*, 8>& bones = GetChara_unk()->GetModel_unk()->m384;
-            for (int i = 0; i < (int)bones.size(); i++) {
+            for (; i < (int)bones.size(); i++) {
                 bones.mData[(unsigned int)i]->vf20(m24.m28[i]);
             }
             CharaTask* chara = GetChara_unk();
-            if (chara->m13FC != 0) {
+            CharaTask* const& mount = chara->m13FC;
+            if (mount != 0) {
                 chara->m13FC->fn_80176ACC();
                 MtxPtr node = chara->m13FC->GetModel_unk()->GetNodeMtx_unk("seatpoint");
                 if (node != 0) {
                     chara->mF1C = (int)node;
                 }
-                GameCameraOffset_unk offset;
-                offset.mPos.y = 10.0f;
-                lbl_8087F430->mCamera.mOffset = offset;
+                SetCameraOffsetY_unk(10.0f);
             }
             m144 = 1;
             m145 = 1;
@@ -1302,13 +1315,16 @@ void Actor::fn_80011E98(int face, Sequence* seq, int eyes, int head, int hair, f
     }
 }
 
+// inferred: motion of the slot `slot` of a character (inlined; name invented)
+static inline int MotionOf_unk(CharaTask* chara, int slot) {
+    return chara->m484[slot];
+}
+
 // inferred: plays the motion of the slot `slot` of the character on track 0
-// NONMATCHING: registers of the motion and of the model swapped (r30/r31); tried the declaration order
-// and a local for the saved motion
 void Actor::fn_80012054(int slot, int arg2, int frames, float speed, float frame) {
     if (m20 == 7 || m20 == 1) {
-        int motion = GetChara_unk()->m484[slot];
-        atn::Model* model = fn_8001296C();
+        int motion = MotionOf_unk(GetChara_unk(), slot);
+        atn::Model* model = GetModel_unk();
         m58 = model->mTracks[0].m00;
         model->m34C = 1;
         model->mTracks[0].m20 = 1.0f;
@@ -1354,12 +1370,14 @@ inline int GetTrackMode_unk(atn::Model* model, int track, int motion) {
 
 // inferred: stops the track `track` of the actor in `frames` frames (back to the motion saved by
 // fn_80012054 for track 0)
-// NONMATCHING: order of the compares of m20 (the original tests 7, 3 and then 1; a switch follows the
-// order of its cases: tried 7/1/3, 1/7/3 and 3 first)
 void Actor::fn_80012294(int track, int motion, int frames) {
     switch (m20) {
-    case 7:
-    case 1: {
+    default:
+        if (m20 != 1) {
+            break;
+        }
+        // inferred: kind 1 as kind 7 (the original tests 7, 3 and then 1)
+    case 7: {
         atn::Model* model = m1C != 0 ? GetChara_unk()->GetModel_unk() : 0;
         int mode = GetTrackMode_unk(model, track, motion);
         if (mode == 3 || mode == 4) {

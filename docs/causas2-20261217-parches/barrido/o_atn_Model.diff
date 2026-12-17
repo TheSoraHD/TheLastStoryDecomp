@@ -1,0 +1,21 @@
+--- a/src/atn/Model.cpp
++++ b/src/atn/Model.cpp
+@@ -1883,6 +1883,7 @@
+ }
+ 
+ extern "C" double tan(double x);
++template<class T> struct ObjS_unk { T m; };
+ 
+ // inferred: picks the level of detail from the distance of the bounding sphere to the camera, scaled by
+ // the field of view (the bounding sphere fn_80094F98 is inlined, as in the original)
+@@ -1892,7 +1893,9 @@
+         return;
+     }
+     Sphere_unk sphere = fn_80094F98();
+-    RenderManager* rm = RenderManager::instance_;
++    ObjS_unk<RenderManager*> o_rm;
++    o_rm.m = RenderManager::instance_;
++    RenderManager* const& rm = o_rm.m;
+     Vector3 d = sphere.mCenter - rm->mCamera.mPos;
+     float dist = PSVECMag(&d) - sphere.mRadius;
+     m20C_15_8 = m50;

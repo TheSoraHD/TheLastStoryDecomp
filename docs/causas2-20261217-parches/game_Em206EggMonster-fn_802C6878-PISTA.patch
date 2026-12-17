@@ -1,0 +1,31 @@
+diff --git a/src/game/Em206EggMonster.cpp b/src/game/Em206EggMonster.cpp
+index f513a7f..c04cca0 100644
+--- a/src/game/Em206EggMonster.cpp
++++ b/src/game/Em206EggMonster.cpp
+@@ -1260,6 +1260,9 @@ void Em206EggMonster::fn_802C653C() {
+     }
+ }
+ 
++static inline unsigned int IsFlag25_unk(const CharaTask* chara) {
++    return chara->mFlag25;
++}
+ // NONMATCHING: 95% - the original reloads the flag word before clearing mFlag25, and the stack slots of the zero vectors
+ // inferred: brings `chara` back to life at `pos`
+ void Em206EggMonster::fn_802C6878(CharaTask* chara, const atn::Vector3& pos) {
+@@ -1268,14 +1271,14 @@ void Em206EggMonster::fn_802C6878(CharaTask* chara, const atn::Vector3& pos) {
+         chara->mFlags &= ~4;
+         chara->fn_80176ACC();
+         chara->fn_800D246C(0);
+-        if (chara->mFlag25) {
++        if (IsFlag25_unk(chara)) {
+             chara->mFlag25 = 0;
+         }
+         chara->mStatus.fn_8012D8B8();
+         chara->m58C = 0;
+         chara->fn_8015495C(0, 1, 1, 1);
+         chara->mPos = pos;
+-        chara->mRot = atn::Vector3(0.0f, 0.0f, 0.0f);
++        chara->SetRot_unk(atn::Vector3(0.0f, 0.0f, 0.0f));
+         chara->m574 = atn::Vector3(0.0f, -0.1f, 0.0f);
+         chara->fn_80145334();
+         chara->mC58.mC0 = 1;

@@ -1,0 +1,11 @@
+--- a/src/Event/ActionActorPosition.cpp
++++ b/src/Event/ActionActorPosition.cpp
+@@ -1701,7 +1701,7 @@
+         float max = (float)chara->mF98;
+         float cur = (float)chara->mF94;
+         cur = max <= cur ? max : cur;
+-        float lo = 0.0f;
++        float const& lo = 0.0f;
+         cur = lo >= cur ? lo : cur;
+         float left = (float)arg->m14 - manager->m198;
+         float next;

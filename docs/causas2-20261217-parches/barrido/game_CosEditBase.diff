@@ -1,0 +1,11 @@
+--- a/src/game/CosEditBase.cpp
++++ b/src/game/CosEditBase.cpp
+@@ -493,7 +493,7 @@
+         mChara[0]->fn_800D246C(1);
+         mChara[0]->fn_801E917C(sMainPos);
+         mChara[0]->mVisible = 0;
+-        NewCampPair_unk* next = fn_801CDD9C(1);
++        NewCampPair_unk* const& next = fn_801CDD9C(1);
+         NewCampPair_unk* prev = fn_801CDD9C(-1);
+         if (prev != member) {
+             mChara[2] = CostumeEditChara::fn_801E7FF8(this, prev->m04, prev->mId);

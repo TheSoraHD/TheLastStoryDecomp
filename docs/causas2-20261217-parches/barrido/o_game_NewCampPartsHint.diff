@@ -1,0 +1,49 @@
+--- a/src/game/NewCampPartsHint.cpp
++++ b/src/game/NewCampPartsHint.cpp
+@@ -157,6 +157,7 @@
+         mOpen = 0.2f * (lbl_8087E484 - mOpen) + mOpen;
+     }
+ }
++template<class T> struct ObjC_unk { T m; ObjC_unk(T x) : m(x) {} };
+ 
+ // NONMATCHING: 99.46% - register allocation only (matrix address/pool, the category flag and the item
+ // pointer get other saved registers)
+@@ -191,7 +192,8 @@
+     NewCampPartsEntry_unk* cat = &m50[mCategory + 5];
+     for (int i = 0; i < 7; i++) {
+         int index = i + 5;
+-        NewCampPartsEntry_unk* entries = m50.mData;
++        ObjC_unk<NewCampPartsEntry_unk*> o_entries(m50.mData);
++        NewCampPartsEntry_unk* const& entries = o_entries.m;
+         if (entries[index].mAnime->GetTask() != 0) {
+             if (mCategory == i) {
+                 GetD2A_unk(entries[index].mAnime)->mFrame = 11.0f;
+@@ -219,7 +221,8 @@
+                 fn_805112A8(base, mItems[i], atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(1.0f, 1.0f, 1.0f), "reference");
+             }
+         }
+-        int mode = mMode;
++        ObjC_unk<int> o_mode(mMode);
++        int const& mode = o_mode.m;
+         if (mode == 1 || mode == 2) {
+             int index = mCursor - mTop;
+             sprintf(name, "item_cursor%d", index + 1);
+@@ -250,6 +253,7 @@
+     }
+     fn_80516544();
+ }
++template<class T> struct ObjS_unk { T m; };
+ 
+ // NONMATCHING: 99.52% - register allocation of the category loop, and the inlined push_back (fast path
+ // loads the capacity before the size, see std/vector.h; the allocation message is a weak @STRING@ here)
+@@ -289,7 +293,9 @@
+     fn_805114D4(mScroll, 1, 0, 0.0f, 1.0f);
+     for (int i = 0; i < 7; i++) {
+         int index = i + 5;
+-        NewCampPartsEntry_unk* entries = m50.mData;
++        ObjS_unk<NewCampPartsEntry_unk*> o_entries;
++        o_entries.m = m50.mData;
++        NewCampPartsEntry_unk* const& entries = o_entries.m;
+         if (entries[index].mAnime->GetTask() != 0) {
+             const wchar_t* text = lbl_8087F1E4->GetPair_unk(sCategories[i].mMsg);
+             SetPaneText_unk(&GetD2A_unk(entries[index].mAnime)->mData.m10, "name", text);

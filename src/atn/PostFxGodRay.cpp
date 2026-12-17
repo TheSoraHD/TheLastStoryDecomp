@@ -3,6 +3,7 @@
 #include "atn/PostFx.h"
 #include "atn/GraphicsDevice.h"
 #include "atn/PostFxGodRay.h"
+#include "math/VecAssign_unk.h"
 #include "atn/Texture_unk.h"
 #include "atn/LoadHandle.h"
 #include "atn/Sphere.h"
@@ -53,33 +54,6 @@ static inline const float& MaxRef_unk(const float& a, const float& b) {
     return a < b ? b : a;
 }
 
-// inferred: scales an indirect matrix until its values are in [-1, 1) (name invented)
-inline void NormalizeIndMtx_unk(float m[2][3], int& exp) {
-    int first = 1;
-    int again;
-    do {
-        float mx = m[0][0];
-        again = 0;
-        for (int i = 0; i < 2; i++) {
-            for (int j = 0; j < 3; j++) {
-                mx = MaxRef_unk(mx, m[i][j]);
-            }
-        }
-        if (mx >= 1.0f || mx < -1.0f) {
-            again = 1;
-            for (int i = 0; i < 2; i++) {
-                for (int j = 0; j < 3; j++) {
-                    m[i][j] *= 0.5f;
-                }
-            }
-            if (!first) {
-                exp++;
-            }
-            first = 0;
-        }
-    } while (again);
-}
-
 // inferred: the texture is ready (name invented)
 inline bool IsLoaded_unk(Texture_unk& tex) {
     return tex.mImage != 0 ||
@@ -87,7 +61,6 @@ inline bool IsLoaded_unk(Texture_unk& tex) {
 }
 
 // inferred: one radial blur pass of src into dst around (cx, cy)
-// NONMATCHING: 98.75% - FPR/GPR allocation and the stack slot of the K color temporary
 extern "C" void fn_800AE568(GXTexObj* src, void* dst, int w, int h, int fmt, float cx, float cy, float dx, float dy,
                             float scale) {
     static Texture_unk sRadial;
@@ -109,18 +82,39 @@ extern "C" void fn_800AE568(GXTexObj* src, void* dst, int w, int h, int fmt, flo
     GXSetIndTexOrder(2, 1, 1);
     GXSetIndTexCoordScale(2, 0, 0);
     GXSetTevIndWarp(3, 2, 1, 0, 3);
-    float ox = iw * dx;
-    float oy = ih * dy;
+ 
     for (int i = 0; i < 3; i++) {
         float m[2][3];
-        m[0][0] = (i + 1) * ox;
+        m[0][0] = (i + 1) * (iw * dx);
         m[0][1] = 0.0f;
         m[0][2] = 0.0f;
         m[1][0] = 0.0f;
-        m[1][1] = (i + 1) * oy;
+        m[1][1] = (i + 1) * (ih * dy);
         m[1][2] = 0.0f;
         int exp = 0;
-        NormalizeIndMtx_unk(m, exp);
+        bool first = true;
+        bool again;
+        do {
+            again = false;
+            float mx = m[0][0];
+            for (int k = 0; k < 2; k++) {
+                for (int j = 0; j < 3; j++) {
+                    mx = MaxRef_unk(mx, m[k][j]);
+                }
+            }
+            if (mx >= 1.0f || mx < -1.0f) {
+                for (int k = 0; k < 2; k++) {
+                    for (int j = 0; j < 3; j++) {
+                        m[k][j] *= 0.5f;
+                    }
+                }
+                again = true;
+                if (!first) {
+                    exp++;
+                }
+                first = false;
+            }
+        } while (again);
         GXSetIndTexMtx(i + 1, m, exp);
     }
     GXSetChanCtrl(4, 0, 1, 1, 0, 0, 2);
@@ -176,23 +170,34 @@ extern "C" void fn_800AE568(GXTexObj* src, void* dst, int w, int h, int fmt, flo
     GXSetTevDirect(3);
 }
 
+// inferred: a plain texture object (the sizes as int; name invented)
+static inline void InitTex_unk(GXTexObj* obj, void* image, int w, int h, int fmt) {
+    GXInitTexObj(obj, image, w, h, fmt, 0, 0, 0);
+}
+// inferred: size and format of a texture (names invented)
+static inline int TexW_unk(const Texture_unk* t) {
+    return GXGetTexObjWidth(&t->mObj);
+}
+static inline int TexH_unk(const Texture_unk* t) {
+    return GXGetTexObjHeight(&t->mObj);
+}
+static inline int TexF_unk(const Texture_unk* t) {
+    return GXGetTexObjFmt(&t->mObj);
+}
 // inferred: clears the ramp texture (the last texel is white); the float is not used
-// NONMATCHING: 92.5% - register of the width and the width/height conversions before fn_800C0D4C
 extern "C" void fn_800AECD4(Texture_unk* tex, float value) {
     unsigned char* data = (unsigned char*)tex->mImage;
-    int h = GXGetTexObjHeight(&tex->mObj);
-    int w = GXGetTexObjWidth(&tex->mObj);
-    int off = 0;
+    int h = TexH_unk(tex);
+    int w = TexW_unk(tex);
     for (int y = 0; y < h; y++) {
         for (int x = 0; x < w; x++) {
-            data[off + x] = 0;
+            data[y * w + x] = 0;
         }
-        off += w;
     }
     data[w * h - 1] = 0xFF;
-    fn_800C0D4C(tex->mImage, GXGetTexObjFmt(&tex->mObj), GXGetTexObjWidth(&tex->mObj), GXGetTexObjHeight(&tex->mObj));
-    GXInitTexObj(&tex->mObj, tex->mImage, GXGetTexObjWidth(&tex->mObj), GXGetTexObjHeight(&tex->mObj),
-                 GXGetTexObjFmt(&tex->mObj), 0, 0, 0);
+    fn_800C0D4C(tex->mImage, TexF_unk(tex), TexW_unk(tex), TexH_unk(tex));
+    InitTex_unk(&tex->mObj, tex->mImage, TexW_unk(tex), TexH_unk(tex),
+                TexF_unk(tex));
     GXInitTexObjLOD(&tex->mObj, 0, 0, 0.0f, 0.0f, 0.0f, 0, 0, 0);
 }
 
@@ -231,15 +236,28 @@ int PostFxGodRay::fn_800AEF4C() {
     return mParams != 0 ? mParams->mEnabled : 0;
 }
 
-// NONMATCHING: 97.59% - stack slots of the case 0 temporaries and FPR of the screen size
+// inferred: direction of a camera and position on the screen in [0, 1] (names invented)
+static inline Vector3 CameraDir_unk(const atn::Camera& cam) {
+    return (cam.mTarget - cam.mPos).GetNormalize();
+}
+static inline Vector2_unk ScreenRate_unk(const Vector3& s, float w, float h) {
+    Vector2_unk r;
+    r.x = s.x / w;
+    r.y = s.y / h;
+    return r;
+}
+// inferred: updates the center and the intensity of the rays from the mode
 void PostFxGodRay::fn_800AEF68() {
+    atn::RenderManager* rm = atn::RenderManager::instance_;
     mParams = &lbl_8087EFA8->m264;
-    atn::Scene* o = atn::RenderManager::instance_->fn_800C1424();
+    atn::Scene* o = rm->fn_800C1424();
     if (o->mGodRaySet != 0) {
         mParams = &o->mGodRay;
     }
-    float fw = lbl_8087EEE0->mWidth;
-    float fh = lbl_8087EEE0->mHeight;
+    int iw = lbl_8087EEE0->mWidth;
+    int ih = lbl_8087EEE0->mHeight;
+    float fw = iw;
+    float fh = ih;
     GodRayParam_unk* p = mParams;
     atn::RenderManager* fb;
     switch (p->mMode) {
@@ -248,20 +266,18 @@ void PostFxGodRay::fn_800AEF68() {
         if (p->mDirectional) {
             Vector3 dir(p->mPos);
             if (IsZero2_unk(dir)) {
-                dir = Vector3(0.0f, 1.0f, 0.0f);
+                VecAssign_unk(dir, Vector3(0.0f, 1.0f, 0.0f));
             }
-            pos = atn::RenderManager::instance_->mCamera.mPos + dir.GetNormalize() * 800.0f;
+            VecAssign_unk(pos, atn::RenderManager::instance_->mCamera.mPos + dir.GetNormalize() * 800.0f);
         }
         Sphere sph;
         sph.mCenter = pos;
         sph.mRadius = p->mRadius;
         Vector3 scr = atn::RenderManager::instance_->GetScreenPosition(pos);
-        mScreen = Vector2_unk(scr.x / fw, scr.y / fh);
+        mScreen = ScreenRate_unk(scr, fw, fh);
         fb = atn::RenderManager::instance_;
         Vector3 a = (pos - fb->mCamera.mPos).GetNormalize();
-        fb = atn::RenderManager::instance_;
-        Vector3 b = (fb->mCamera.mTarget - fb->mCamera.mPos).GetNormalize();
-        Vector3 c = b.GetNormalize();
+        Vector3 c = CameraDir_unk(atn::RenderManager::instance_->mCamera).GetNormalize();
         float d = PSVECDotProduct(&a, &c);
         if (d < 0.01) {
             mIntensity = 0.0f;
@@ -285,7 +301,7 @@ void PostFxGodRay::fn_800AEF68() {
         mIntensity = 1.0f;
         Vector3 dir(p->mPos);
         if (IsZero2_unk(dir)) {
-            dir = Vector3(0.0f, 1.0f, 0.0f);
+            VecAssign_unk(dir, Vector3(0.0f, 1.0f, 0.0f));
         }
         dir.Normalize_unk();
         Matrix3x4 m = atn::RenderManager::instance_->mCamera.mView.GetRotation_unk();
@@ -300,7 +316,7 @@ void PostFxGodRay::fn_800AEF68() {
         mIntensity = 1.0f;
         Vector3 dir(p->mPos);
         if (IsZero2_unk(dir)) {
-            dir = Vector3(0.5f, 0.5f, 0.0f);
+            VecAssign_unk(dir, Vector3(0.5f, 0.5f, 0.0f));
         }
         mScreen = Vector2_unk(dir.x, dir.y);
         break;

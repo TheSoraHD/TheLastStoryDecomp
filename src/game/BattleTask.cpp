@@ -719,24 +719,33 @@ int BattleTask::fn_800F3B4C() {
     return loading;
 }
 
-// NONMATCHING: 92.9% - registers: in the original the marker of entry i is reached through a separate offset (i * 0x78
-// added to this + 0x30000) and its zero stores use their own register
+// inferred: clears the marker of the entry `i` (name invented)
+static inline void ResetMarker_unk(BattleMarkers_unk& markers, unsigned int i) {
+    BattleMarker_unk* marker = &markers.mItems[i];
+    marker->m70 = 0;
+    marker->mFlags = 0;
+    marker->mMode = 0;
+}
+
+// inferred: clears the characters, their hate and the target markers (name invented)
+static inline void ResetCharas_unk(BattleTask* task) {
+    for (int i = 0; i < 0x48; i++) {
+        task->mCharas[i].mChara = 0;
+        task->mCharas[i].m92D = 0;
+        task->mCharas[i].m248 = 1.0f;
+        task->mCharas[i].m92E = 0;
+        task->mCharas[i].m92F = 0;
+        task->mCharas[i].fn_801081D8();
+        memset(task->m391E0[i].m, 0, sizeof(task->m391E0[i].m));
+        ResetMarker_unk(task->mMarkers, i);
+    }
+}
+
 // inferred: resets the battle (GameTask::vf10 at a map change): removes the bullets and clears the characters,
 // their hate, the target markers and the effect slots. Called by game/GameTask.cpp
 void BattleTask::fn_800F3D28() {
     fn_801011B8();
-    for (int i = 0; i < 0x48; i++) {
-        mCharas[i].mChara = 0;
-        mCharas[i].m92D = 0;
-        mCharas[i].m248 = 1.0f;
-        mCharas[i].m92E = 0;
-        mCharas[i].m92F = 0;
-        mCharas[i].fn_801081D8();
-        memset(m391E0[i].m, 0, sizeof(m391E0[i].m));
-        mMarkers.mItems[i].m70 = 0;
-        mMarkers.mItems[i].mFlags = 0;
-        mMarkers.mItems[i].mMode = 0;
-    }
+    ResetCharas_unk(this);
     mCharaCount = 0;
     mTimers.mCount = 0;
     mStuns.clear();
@@ -1553,8 +1562,6 @@ void BattleTask::vf14() {
 
 // inferred: draws the target line of `chara` (base and head models, the line through the clipped segment and
 // the appearance animation)
-// NONMATCHING: 99.81% - registers; the results of fn_800F8014 are passed to Color::operator= from r3 in the
-// original (a temporary here); the early return of IsPartyMember_unk branches the other way
 void BattleTask::fn_800F72F4(BattleCharaTask* chara, int arg) {
     atn::DrawTexVertex_unk* v;
     if (chara->fn_800EE180() == 0) {
@@ -1562,7 +1569,10 @@ void BattleTask::fn_800F72F4(BattleCharaTask* chara, int arg) {
     }
     CharaC58_unk* info = chara->fn_800F530C();
     CharaTask* target = info->mC4;
-    if (target == 0 || target->IsPartyMember_unk()) {
+    if (target == 0) {
+        return;
+    }
+    if (target->IsPartyMember_unk() != 0) {
         return;
     }
     int index = fn_80102890(chara);
@@ -1678,8 +1688,8 @@ void BattleTask::fn_800F72F4(BattleCharaTask* chara, int arg) {
         fn_800F831C(&verts[0], &from, color.ToU32(), &atn::Vec2_unk(0.0f, 1.0f));
         int count = marker->m70 < 6 ? marker->m70 : 6;
         for (int i = 0; i < count; i++) {
-            v = &verts[i + 1];
             float f = (float)(count - i - 1) / 6.0f;
+            v = &verts[i + 1];
             v->mPos = atn::Lerp_unk<atn::Vector3>(to, marker->m60, f);
             v->mPos += (v->mPos - from).GetNormalize() * (4.0f * (1.0f - f * f));
             verts[i + 1].mColor = color.ToU32();
@@ -3617,13 +3627,22 @@ int BattleTask::fn_800FDF14(BattleCalcParam_unk* p) {
     return 1;
 }
 
+// inferred: height of the center of the collision (name invented)
+static inline float HeightOf_unk(const CharaTask* chara) {
+    return chara->m5B0;
+}
+// inferred: entry `i` of the targets (name invented)
+static inline CharaTask* const& TargetAt_unk(const BattleTargets_unk& targets, unsigned int i) {
+    return targets.mData[i];
+}
+
 // inferred: character of the camera targets ahead of `chara` (facing `rot->y`) with the nearest hit sphere inside
 // `range` (half of it while fn_801789D8 holds, unless the target has mFlag22) and the cone `theta`, the distance
 // weighted by the angle; a sphere at the reference point wins at once. `all` = 0 skips the party, `aimed` skips the
 // targets with mFlagB6 and favours the enemy that targets `chara`. Two maps limit the height difference
-// NONMATCHING: 97.1% - registers of the arguments permuted, the height sum with the operands swapped
 CharaTask* BattleTask::fn_800FFE68(CharaTask* chara, const atn::Vector3* rot, int all, int aimed, float range,
                                     float theta) {
+    CharaTask* target;
     if (chara == 0) {
         return 0;
     }
@@ -3631,12 +3650,13 @@ CharaTask* BattleTask::fn_800FFE68(CharaTask* chara, const atn::Vector3* rot, in
     float best = 1e16f;
     CharaTask* found = 0;
     int busy = chara->fn_801789D8(0, 0x440000);
+    float yaw = rot->y;
     atn::Vector3 dir(0.0f, 0.0f, 1.0f);
     Mtx m;
-    PSMTXRotRad(m, 'y', rot->y);
+    PSMTXRotRad(m, 'y', yaw);
     PSMTXMultVec(m, &dir, &dir);
     atn::Vector3 pos = chara->mPos;
-    pos.y += chara->m5B0;
+    pos.y += HeightOf_unk(chara);
     if (chara->mFlagB9) {
         pos -= atn::Vector3(0.0f, 24.0f, -2.0f);
     }
@@ -3663,24 +3683,24 @@ CharaTask* BattleTask::fn_800FFE68(CharaTask* chara, const atn::Vector3* rot, in
             }
         }
         float limit = range;
-        CharaTask* target = mTargets.mData[i];
+        target = mTargets.mData[i];
         if (busy != 0 && target->mFlag22 != 1) {
             limit *= 0.5f;
         }
         for (unsigned int j = 0; j < target->m624.mSize; j++) {
-            if ((target->m624.mData[j].m00 & 8) == 8) {
+            if ((target->m624[j].m00 & 8) == 8) {
                 continue;
             }
-            atn::Vector3 d = target->m624.mData[j].m04.mCenter - pos;
+            atn::Vector3 d = target->m624[j].m04.mCenter - pos;
             float dist = PSVECMag(&d);
             if (0.0f == dist) {
                 best = dist;
                 found = mTargets.mData[i];
                 continue;
             }
-            dist -= target->m624.mData[j].m04.mRadius;
-            if (aimed != 0 && !mTargets.mData[i]->IsPartyMember_unk() && mTargets.mData[i]->mC58.mC4 == chara &&
-                ((BattleCharaTask*)mTargets.mData[i])->vfE4()) {
+            dist -= target->m624[j].m04.mRadius;
+            if (aimed != 0 && !TargetAt_unk(mTargets, i)->IsPartyMember_unk() && TargetAt_unk(mTargets, i)->mC58.mC4 == chara &&
+                ((BattleCharaTask*)TargetAt_unk(mTargets, i))->vfE4()) {
                 dist *= 0.001f;
             }
             PSVECNormalize(&d, &d);
@@ -3730,10 +3750,6 @@ CharaTask* BattleTask::fn_801002DC(CharaTask* chara, const atn::Vector3* pos, co
     return found;
 }
 
-// inferred: height of the center of the collision (name invented)
-static inline float HeightOf_unk(const CharaTask* chara) {
-    return chara->m5B0;
-}
 
 // inferred: aim of `chara` at the nearest hit sphere of the character found ahead by fn_800FFE68 (2 * `range`,
 // full turn): within `range` (on the ground plane with a height limit in multiplayer modes 0/1) and inside the cone
@@ -3817,13 +3833,17 @@ int BattleTask::fn_801004FC(BattleTarget_unk* out, CharaTask* chara, const atn::
 
 extern "C" GameUI* lbl_8087F490;
 
+// inferred: character of a list entry (names invented)
+struct CharaRef_unk {
+    CharaRef_unk(CharaTask* chara) : mChara(chara) {}
+    CharaTask* mChara;
+};
+
 // inferred: aim of `chara` among the characters near the player (GameUI::m85C): the hit sphere ahead of the facing
 // `rot->y`, within `range` and the cone `angle`, with the smallest distance weighted by the angle (a sphere at the
 // center of `chara` wins at once). called by BattleCharaTask
-// NONMATCHING: 99.75% - only r27/r28 (`other` and the pointer of the outer loop) swapped
 int BattleTask::fn_8010089C(BattleTarget_unk* out, CharaTask* chara, const atn::Vector3* rot,
                            float range, float angle) {
-    CharaTask* other;
     float cosMax;
     float best = 2.0f * range;
     FixedArray_unk<CharaTask*, 4>* list = &lbl_8087F490->m85C;
@@ -3838,9 +3858,9 @@ int BattleTask::fn_8010089C(BattleTarget_unk* out, CharaTask* chara, const atn::
     atn::Vector3 center = chara->mPos;
     center.y += HeightOf_unk(chara);
     for (unsigned int i = 0; i < list->mSize; i++) {
-        other = list->mData[i];
-        for (unsigned int j = 0; j < other->m624.mSize; j++) {
-            atn::Vector3 d = other->m624[j].m04.mCenter - center;
+        CharaRef_unk other(list->mData[i]);
+        for (unsigned int j = 0; j < other.mChara->m624.mSize; j++) {
+            atn::Vector3 d = other.mChara->m624[j].m04.mCenter - center;
             float dist = PSVECMag(&d);
             if (0.0f == dist || d.x * d.x + d.z * d.z < 0.00001f) {
                 best = dist;
@@ -3848,7 +3868,7 @@ int BattleTask::fn_8010089C(BattleTarget_unk* out, CharaTask* chara, const atn::
                 found = j;
                 continue;
             }
-            dist -= other->m624[j].m04.mRadius;
+            dist -= other.mChara->m624[j].m04.mRadius;
             d.y = 0.0f;
             PSVECNormalize(&d, &d);
             float dot = PSVECDotProduct(&d, &dir);
@@ -4055,11 +4075,14 @@ void BattleTask::fn_80101524(const atn::Vector3* pos, const atn::Vector3* rot, u
     }
 }
 
+// inferred: hit effect of the result (name invented)
+static inline int EffectOf_unk(const BattleCalcParam_unk* param) {
+    return param->m88;
+}
+
 // inferred: hit effect of the attack parameters `param` at the hit point, oriented along the hit direction: the
 // guard effect of the level of the attacker when the target guards (CharaStatus flag 0x20), the effect m88 of
 // kind 1, nothing for kind 2, else the normal or strong (m0C 0x80) hit effect of the level of the attacker
-// NONMATCHING: 99.67% - attacker and the address of rot swap r28/r29 (with ToRotation_unk the stack is the
-// one of the original; fn_80139F60 in place put its temporaries in reverse order)
 void BattleTask::fn_801018E4(BattleCalcParam_unk* param) {
     CharaTask* attacker = param->m00;
     CharaTask* chara = param->m04;
@@ -4084,7 +4107,7 @@ void BattleTask::fn_801018E4(BattleCalcParam_unk* param) {
         return;
     }
     if (kind == 1) {
-        int effect = param->m88;
+        int effect = EffectOf_unk(param);
         if (effect <= 0) {
             return;
         }
@@ -4092,7 +4115,7 @@ void BattleTask::fn_801018E4(BattleCalcParam_unk* param) {
         lbl_8087F3C0->fn_8023A680(&mHitEff[effect - 1][5], -1, 0, 0, &param->m1C, &rot, 0, 0, -1, 1, 1.0f);
         return;
     }
-    int strong = (param->m0C >> 7) & 1;
+    bool strong = (param->m0C >> 7) & 1;
     int level = attacker != 0 ? attacker->fn_8017A160() : 0;
     fn_80232B7C(this, 0);
     lbl_8087F3C0->fn_8023A680(strong ? &mEff36558[level] : &mEff3651C[level], -1, 0, 0, &param->m1C, &rot, 0, 0, -1, 1, 1.0f);
@@ -5211,6 +5234,12 @@ inline bool HasCond_unk(Arms* arms, int kind, int kind2) {
 // inferred: speed of the first motion track (name invented)
 static inline float SpeedOf_unk(const atn::Model* model) { return model->mTracks[0].m0C; }
 
+// inferred: effect `id` of the group on the model with the given color (name invented)
+static inline void PlayHit_unk(BattleTask* task, int id, CharaTask* chara, int group, atn::Model* model,
+                               const EffectColor_unk& color) {
+    task->fn_801070C8(id, chara, group, model, &lbl_807C7030, &lbl_807C7030, &color, 1.0f);
+}
+
 // inferred: effect of the attack motion of `chara` (the motion of track 0 among seven "na000_ats" motions, effect
 // mEfp365E8[kind]), plus effect and sound 0x232C when the right weapon has the condition (2, 0x22); the effects of
 // group 9 follow the frame and the speed of the motion. called by chr::ControlAttackBase
@@ -5245,9 +5274,9 @@ void BattleTask::fn_80106878(CharaTask* chara) {
     fn_80232B7C(chara, 9);
     PlayEfp_unk(lbl_8087F3C0, &mEfp365E8[kind], model);
     if (chara->GetPart648_unk() != 0 && HasCond_unk((Arms*)chara->m648, 2, 0x22)) {
-        EffectColor_unk white(1.0f, 1.0f, 1.0f, 1.0f);
-        fn_801070C8(0x232C, chara, 9, model, &lbl_807C7030, &lbl_807C7030, &white, 1.0f);
-        fn_80107208(0x232C, &chara->mPos, 1.0f);
+        PlayHit_unk(this, 0x232C, chara, 9, model, EffectColor_unk(1.0f, 1.0f, 1.0f, 1.0f));
+        const atn::Vector3* const& pos = &chara->mPos;
+        fn_80107208(0x232C, pos, 1.0f);
     }
     if (model->mTracks[0].m08 > 0.0f) {
         lbl_8087F3C0->fn_8023A108(chara, 9, (int)model->mTracks[0].m08);
@@ -5576,11 +5605,16 @@ int BattleChara_unk::fn_801083D8(int id) {
     if (id >= 0) {
     int hate = m08[id];
     fn_80210220(lbl_8087F0A8->mParamIndex);
-    GameConfig_unk* config = lbl_8087F0A8;
+    HateConfig_unk* config = lbl_8087F0A8->fn_800F8098();
     CharaTask* other = lbl_8087F048 != 0 ? GetBattleChara_unk(lbl_8087F048, id) : 0;
     CharaTask* chara = mChara;
-    CharaTask* leader = chara->mC58.m114 == 6 ? (chara->mC58.mD4 != 0 ? chara->mC58.mD4->GetLeader_unk() : 0) : chara;
-    if (chara != 0 && (chara->mStatus.m0C & 0x800) != 0x800 && chara->mC58.m118 == 1 && leader != 0 &&
+    CharaTask* leader;
+    if (chara->mC58.m114 == 6) {
+        leader = chara->mC58.mD4 != 0 ? chara->mC58.mD4->GetLeader_unk() : 0;
+    } else {
+        leader = chara;
+    }
+    if (chara != 0 && !chara->mStatus.IsState_unk(0x800) && chara->mC58.m118 == 1 && leader != 0 &&
         leader->CanAct_unk()) {
         atn::Vector3 d = leader->mPos - other->mPos;
         float near = 120.0f;
@@ -5597,7 +5631,9 @@ int BattleChara_unk::fn_801083D8(int id) {
             hate = MAX(hate - config->mPlayerMinusHate, 0);
         }
         if (lbl_8087F048 != 0) {
-            hate = (int)(hate * (RateOf_unk(lbl_8087F048->mCharas[id]) * (1.0f - m6E4[id])));
+            float rate = lbl_8087F048->mCharas[id].m248;
+            rate *= 1.0f - m6E4[id];
+            hate = (int)(hate * rate);
         }
         return hate;
     }
@@ -5626,12 +5662,14 @@ int BattleChara_unk::fn_801083D8(int id) {
     if (other->mType == 0 && lbl_8087F610 == 0 && fn_80219558(other->m50) != 2) {
         hate = MAX(hate - config->mPlayerMinusHate, 0);
     }
-    int value = MAX(hate + other->mStatus.fn_80134168(0x33, -1), 0);
-    value = (int)(value * m128[id] + 0.1f);
+    result = MAX(hate + other->mStatus.fn_80134168(0x33, -1), 0);
+    result = (int)(result * m128[id] + 0.1f);
     if (lbl_8087F048 != 0 && lbl_8087F610 == 0) {
-        value = (int)(value * (RateOf_unk(lbl_8087F048->mCharas[id]) * (1.0f - m6E4[id])));
+        float rate = lbl_8087F048->mCharas[id].m248;
+        rate *= 1.0f - m6E4[id];
+        result = (int)(result * rate);
     }
-    result = value + m80C[id];
+    result += m80C[id];
     }
     return result;
 }
@@ -5865,7 +5903,6 @@ extern "C" wchar_t* wcscpy(wchar_t* dst, const wchar_t* src);
 // inferred: battle log message `id` about `chara` (formats of the message table, pairs of 8 bytes); `value` is the
 // item, weapon, skill or status, `arg` a count. The level flag is set for the items, the weapons, the money and the
 // messages 0x43/0x44. called by other files
-// NONMATCHING: 96.2% - operand order and reuse of the table lookups, the name of the character loaded later
 void BattleTask::fn_801092C8(int id, CharaTask* chara, int value, int arg) {
     if (!(lbl_8087F0A8->m06C > 0) || !(LogMessageTask::sInstance != 0)) {
         return;
@@ -5880,7 +5917,7 @@ void BattleTask::fn_801092C8(int id, CharaTask* chara, int value, int arg) {
         if (value == 0x43 || value == 0x44) {
             level = 1;
         }
-        wcscpy(text, lbl_8087F1E4->GetPair_unk(value));
+        wcscpy(text, lbl_8087F1E4->GetPairConst_unk(value));
         break;
     case 1: {
         level = 1;
@@ -5937,7 +5974,7 @@ void BattleTask::fn_801092C8(int id, CharaTask* chara, int value, int arg) {
     }
     case 0xE: {
         SkillGrowth_unk* state = fn_8021AF50(value);
-        if (state != 0 && chara != 0 && chara->m60 != 0) {
+        if (state != 0 && chara != 0 && chara->GetInfo_unk() != 0) {
             fn_800DD3FC(text, lbl_8087F1E4->GetPair_unk(def->mMsg), chara->GetInfo_unk()->mName,
                         state->mName.c_str());
         } else {
@@ -5968,7 +6005,7 @@ void BattleTask::fn_801092C8(int id, CharaTask* chara, int value, int arg) {
         break;
     case 0x14: {
         SkillGrowth_unk* state = fn_8021AF50(value);
-        if (chara != 0 && chara->m60 != 0 && state != 0) {
+        if (chara != 0 && chara->GetInfo_unk() != 0 && state != 0) {
             fn_800DD3FC(text, lbl_8087F1E4->GetPair_unk(def->mMsg), chara->GetInfo_unk()->mName,
                         state->mName.c_str());
         }
@@ -6007,23 +6044,23 @@ void BattleTask::fn_80109864(SpEffect_unk* effect, CharaTask* chara) {
     }
 }
 
-// NONMATCHING: 97.5% - register allocation (center/ring and the loop pointers, best/offset floats permuted) and
-// the index loop keeps its pointer out of the loop
 // inferred: place of `chara` in the ring of characters around its leader (mC58.mC4; the ring is m125C of the leader,
 // entries {angle, character}): the characters between the nearest (or the player-side one) and `chara` take
 // their width (vfA0) scaled to a full turn, on one side or the other; its own position when it is not in the ring
 atn::Vector3 BattleTask::fn_80109950(CharaTask* chara) {
+    FixedArray_unk<CharaPair_unk, 8>* ring;
+    unsigned int count;
     CharaTask* center = chara->mC58.mC4;
     if (center == 0) {
         return chara->mPos;
     }
-    unsigned int count = center->m125C.mSize;
-    FixedArray_unk<CharaPair_unk, 8>& ring = center->m125C;
+    count = center->m125C.mSize;
+    ring = &center->m125C;
     if (count <= 1) {
         return chara->mPos;
     }
     int found = 0;
-    for (CharaPair_unk* it = ring.begin(); it != ring.end(); it++) {
+    for (CharaPair_unk* it = ring->begin(); it != ring->end(); it++) {
         if (it->m04 == chara) {
             found = 1;
             break;
@@ -6036,8 +6073,8 @@ atn::Vector3 BattleTask::fn_80109950(CharaTask* chara) {
     float best = 1e16f;
     CharaTask* nearest = 0;
     float angle = 0.0f;
-    CharaPair_unk* it = ring.begin();
-    for (unsigned int i = 0; i < ring.mSize; i++, it++) {
+    CharaPair_unk* it = ring->begin();
+    for (unsigned int i = 0; i < ring->mSize; it++, i++) {
         atn::Vector3 d = it->m04->mPos - center->mPos;
         float dist = PSVECSquareMag(&d);
         CharaTask* c = it->m04;
@@ -6058,8 +6095,8 @@ atn::Vector3 BattleTask::fn_80109950(CharaTask* chara) {
         }
     }
     float total = 0.0f;
-    it = ring.begin();
-    for (unsigned int i = 0; i < ring.mSize; i++, it++) {
+    it = ring->begin();
+    for (unsigned int i = 0; i < ring->mSize; it++, i++) {
         total += it->m04->vfA0();
     }
     if (total < 6.2831855f) {
@@ -6071,7 +6108,7 @@ atn::Vector3 BattleTask::fn_80109950(CharaTask* chara) {
     }
     int index;
     for (index = (int)count - 1; index >= 0; index--) {
-        if (ring.mData[index].m04 == nearest) {
+        if (ring->mData[(unsigned int)index].m04 == nearest) {
             index--;
             break;
         }
@@ -6082,7 +6119,7 @@ atn::Vector3 BattleTask::fn_80109950(CharaTask* chara) {
         if (index < 0) {
             index = count - 1;
         }
-        CharaPair_unk& e = ring.mData[index];
+        CharaPair_unk& e = ring->mData[index];
         if (atn::WrapAngle_unk(angle - e.m00) < 0.0f) {
             break;
         }
@@ -6099,39 +6136,41 @@ atn::Vector3 BattleTask::fn_80109950(CharaTask* chara) {
         atn::Matrix3x4 m;
         m.SetRotationY_unk(atn::WrapAngle_unk(rot + angle - offset));
         PSMTXMultVec(m.m, &v, &v);
-        atn::Vector3 pos(center->mPos.x + v.x, chara->mPos.y, center->mPos.z + v.z);
+        atn::Vector3 pos = center->mPos + v;
+        pos.y = chara->mPos.y;
         return pos;
     }
     for (index = 0; index < (int)count; index++) {
-        if (ring.mData[index].m04 == nearest) {
+        if (ring->mData[(unsigned int)index].m04 == nearest) {
             index++;
             break;
         }
     }
-    offset = 0.5f * (scale * nearest->vfA0());
-    hit = 0;
+    float offset2 = 0.5f * (scale * nearest->vfA0());
+    int hit2 = 0;
     for (;;) {
         if (index >= (int)count) {
             index = 0;
         }
-        CharaPair_unk& e = ring.mData[index];
+        CharaPair_unk& e = ring->mData[index];
         if (atn::WrapAngle_unk(angle - e.m00) >= 0.0f) {
             break;
         }
-        offset += 0.5f * (scale * e.m04->vfA0());
+        offset2 += 0.5f * (scale * e.m04->vfA0());
         if (e.m04 == chara) {
-            hit = 1;
+            hit2 = 1;
             break;
         }
-        offset += 0.5f * (scale * e.m04->vfA0());
+        offset2 += 0.5f * (scale * e.m04->vfA0());
         index++;
     }
-    if (hit) {
+    if (hit2) {
         atn::Vector3 v(0.0f, 0.0f, chara->m64->m30);
         atn::Matrix3x4 m;
-        m.SetRotationY_unk(atn::WrapAngle_unk(offset + (rot + angle)));
+        m.SetRotationY_unk(atn::WrapAngle_unk(offset2 + (rot + angle)));
         PSMTXMultVec(m.m, &v, &v);
-        atn::Vector3 pos(center->mPos.x + v.x, chara->mPos.y, center->mPos.z + v.z);
+        atn::Vector3 pos = center->mPos + v;
+        pos.y = chara->mPos.y;
         return pos;
     }
     return chara->mPos;
@@ -6575,8 +6614,8 @@ int BattleTask::fn_8010B398(BattleCalcParam_unk* param) {
         return 0;
     }
     HitInfo_unk* hit = param->m08;
-    CharaStatus* status = &attacker->mStatus;
-    CharaStatus* target = &chara->mStatus;
+    CharaStatus* status = attacker->GetStatus_unk();
+    CharaStatus* target = chara->GetStatus_unk();
     if (m3E398 != 0) {
         attacker = m3E398;
         arms = AttackArms_unk(attacker);
@@ -6631,8 +6670,8 @@ int BattleTask::fn_8010B398(BattleCalcParam_unk* param) {
         ItemParamEntry_unk* arrow =
             fn_80211480(CrossbowMenuTask::sInstance->m4C.mData[CrossbowMenuTask::sInstance->m150]);
         if (arrow != 0) {
-            ArmsCond_unk* cond = arrow->mEC; // inferred: status conditions of the arrow
-            for (int i = 0; i < 2; i++, cond++) {
+            for (int i = 0; i < 2; i++) {
+                ArmsCond_unk* cond = &arrow->mEC[i]; // inferred: status conditions of the arrow
                 if (Arms::fn_80044FBC(cond, kind, (int)&pos, flags, attacker, chara, 0) && cond->m10 > rand() % 100) {
                     status->mEntries.TryPushBack_unk(*cond);
                 }
@@ -6693,7 +6732,7 @@ int BattleTask::fn_8010B398(BattleCalcParam_unk* param) {
     if (status->fn_80133EE8(1) && chara->mFlag22 == 1) {
         status->fn_80133E24(1, -1);
     }
-    for (unsigned int i = 0; i < status->mEntries.mSize; i++) {
+    for (unsigned int i = 0; i < status->mEntries.size(); i++) {
         ArmsCond_unk* entry = &status->mEntries[i];
         bool shown = true;
         if (entry->mSub == 0x13) {
@@ -6727,24 +6766,18 @@ int BattleTask::fn_8010B398(BattleCalcParam_unk* param) {
     return result;
 }
 
-// inferred: applies the status `ref` of an equipment condition: the conditions 0x1D, 0x1F and 0x21 go to every player
-// on the side of `chara` (without the 0x2000 flag), the others to `chara` (name invented)
-inline void ApplyEquipStatus_unk(CharaTask* chara, int kind, const CharaStatusRef_unk& ref) {
-    if (kind == 0x1D || kind == 0x1F || kind == 0x21) {
-        for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
-            if ((p->m54C & 0x2000) != 0x2000 && p->fn_8016F3D0(chara, 1)) {
-                p->mStatus.fn_80133FBC(ref, 1);
-            }
-        }
-    } else {
-        chara->mStatus.fn_80133FBC(ref, 1);
-    }
+// inferred: shield part and accessory `i` of a character (names invented)
+static inline Arms* ShieldOf_unk(const CharaTask* chara) {
+    return (Arms*)(chara->m678 != 0 ? chara->m678 : chara->mParts.mData[0]);
+}
+static inline chr::CharaEquip_unk* EquipOf_unk(const CharaTask* chara, unsigned int i) {
+    return chara->m680[i];
 }
 
 // inferred: statuses of the equipment of `chara` (a player or a kind 3 character) whose conditions hold: the two
 // weapons (key: the weapon), the shield conditions 0x3D of a weapon with m78 (and in multiplayer the third part)
 // and the four accessories (key: their equip_param row). called by CharaTask, CosEditBase and ShopUpGrade
-// NONMATCHING: 97.5% - register allocation of the loops; the accessory loop walks a pointer instead of i * 4
+// The conditions 0x1D, 0x1F and 0x21 go to every player on the side of `chara` (without the 0x2000 flag).
 void BattleTask::fn_8010C00C(CharaTask* chara) {
     if ((chara->m54C & 0x2000) == 0x2000) {
         return;
@@ -6764,11 +6797,19 @@ void BattleTask::fn_8010C00C(CharaTask* chara) {
             if (arms->fn_80044F54(j, chara)) {
                 ArmsCond_unk* cond = &arms->m274->mC4[j];
                 CharaStatusRef_unk ref(cond, (unsigned int)arms, chara, 1, 0);
-                ApplyEquipStatus_unk(chara, cond->mId, ref);
+                if (cond->mId == 0x1D || cond->mId == 0x1F || cond->mId == 0x21) {
+                    for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
+                        if ((p->m54C & 0x2000) != 0x2000 && p->fn_8016F3D0(chara, 1)) {
+                            p->mStatus.fn_80133FBC(ref, 1);
+                        }
+                    }
+                } else {
+                    chara->mStatus.fn_80133FBC(ref, 1);
+                }
             }
         }
         if (arms->m274->mKind == 1 && chara->m674 >= 1) {
-            Arms* shield = (Arms*)(chara->m678 != 0 ? chara->m678 : chara->mParts.mData[0]);
+            Arms* shield = ShieldOf_unk(chara);
             if (shield != 0) {
                 for (int j = 0; j < 2; j++) {
                     if (shield->fn_80044F54(j, chara)) {
@@ -6799,7 +6840,7 @@ void BattleTask::fn_8010C00C(CharaTask* chara) {
         }
     }
     for (int i = 0; i < 4; i++) {
-        chr::CharaEquip_unk* equip = chara->m680[i];
+        chr::CharaEquip_unk* equip = EquipOf_unk(chara, i);
         if (equip == 0 || equip->m414 == 0) {
             continue;
         }
@@ -6808,7 +6849,15 @@ void BattleTask::fn_8010C00C(CharaTask* chara) {
             ArmsCond_unk* cond = &((EquipParamEntry_unk*)equip->m414)->mE4[j];
             if (Arms::fn_80045510(cond, chara)) {
                 CharaStatusRef_unk ref(cond, (unsigned int)equip->m414, chara, 1, 0);
-                ApplyEquipStatus_unk(chara, cond->mId, ref);
+                if (cond->mId == 0x1D || cond->mId == 0x1F || cond->mId == 0x21) {
+                    for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
+                        if ((p->m54C & 0x2000) != 0x2000 && p->fn_8016F3D0(chara, 1)) {
+                            p->mStatus.fn_80133FBC(ref, 1);
+                        }
+                    }
+                } else {
+                    chara->mStatus.fn_80133FBC(ref, 1);
+                }
             }
         }
     }

@@ -1,0 +1,12 @@
+--- a/src/game/Em306GurgBeast.cpp
++++ b/src/game/Em306GurgBeast.cpp
+@@ -232,8 +232,8 @@
+     if ((mFlags & 1) != 1 && !CharaTask::mFlag25) {
+         fn_80145334();
+     }
++    m620 = m5B0;
+     m614 = mPos + m5A4;
+-    m620 = m5B0;
+     m614.y += m620;
+     atn::Vector3 top;
+     atn::Vector3 base(mPos.x, mPos.y + m620, mPos.z);

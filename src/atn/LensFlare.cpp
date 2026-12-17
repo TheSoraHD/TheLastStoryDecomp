@@ -1,4 +1,5 @@
 #include "atn/GraphicsDevice.h"
+#include "math/VecAssign_unk.h"
 #include "atn/Camera_unk.h"
 #include "atn/RenderSetting_unk.h"
 #include "atn/LensFlare.h"
@@ -143,24 +144,26 @@ void LensFlare::fn_80077534() {
     atn::RenderManager::instance_->AddRender(this, 0xC, 0.0f);
 }
 
-// NONMATCHING: 98.8% - register allocation of the negated light direction (the clamps take their
-// arguments by const&; the area is computed before the screen size is read)
+// inferred: opposite vector (name invented)
+static inline Vector3 LensNeg_unk(const Vector3& v) {
+    return Vector3(-v.x, -v.y, -v.z);
+}
 void LensFlare::vf10(RenderManager* arg) {
     RenderManager* camera = arg;
     camera->fn_800BDB40(0);
     if (m04 == 1) {
         atn::Light* light = camera->mScene->GetLight(0);
-        Vector3 dir(-light->mDir.x, -light->mDir.y, -light->mDir.z);
+        Vector3 dir = LensNeg_unk(light->mDir);
         mPos = camera->mCamera.mPos + dir * 800.0f;
     }
     atn::Sphere sphere;
     sphere.mCenter = mPos;
     sphere.mRadius = m14;
     if (camera->mCamera.mFrustum.fn_8004FF58(&sphere)) {
-        float r = sphere.mRadius;
+ 
         atn::AABB_unk box;
-        box.mMin = sphere.mCenter - Vector3(r, r, r);
-        box.mMax = sphere.mCenter + Vector3(r, r, r);
+        box.mMin = sphere.mCenter - Vector3(sphere.mRadius, sphere.mRadius, sphere.mRadius);
+        VecAssign_unk(box.mMax, sphere.mCenter + Vector3(sphere.mRadius, sphere.mRadius, sphere.mRadius));
         // inferred: occluded fraction of the box (1.0f: hidden, no flare; the original compares with 1.0f)
         float visible = atn::RenderManager::instance_->fn_800C169C(&box);
         if (visible != 1.0f) {
@@ -173,8 +176,8 @@ void LensFlare::vf10(RenderManager* arg) {
             screen.mMin.y = LensClamp_unk(screen.mMin.y, lbl_8087D744, height);
             screen.mMax.x = LensClamp_unk(screen.mMax.x, lbl_8087D748, width);
             screen.mMax.y = LensClamp_unk(screen.mMax.y, lbl_8087D74C, height);
-            float alpha = (1.0f - visible) -
-                          (1.0f - (screen.mMin.x - screen.mMax.x) * (screen.mMin.y - screen.mMax.y) / area);
+            float left = (screen.mMin.x - screen.mMax.x) * (screen.mMin.y - screen.mMax.y) / area;
+            float alpha = (1.0f - visible) - (1.0f - left);
             fn_80078938(LensClamp_unk(alpha, lbl_8087D750, lbl_8087D754));
         }
     }

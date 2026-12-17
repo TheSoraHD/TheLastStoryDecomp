@@ -1,0 +1,44 @@
+--- a/src/game/Em202Spider.cpp
++++ b/src/game/Em202Spider.cpp
+@@ -1142,26 +1142,26 @@
+     }
+     if (hitLeft != 0 && hitRight != 0) {
+         wall = left.m10;
+-        float dist = DistSq_unk(mPos - left.m10);
+-        if (DistSq_unk(mPos - right.m10) < dist) {
++        if ((mPos - right.m10).LengthSq_unk() < (mPos - left.m10).LengthSq_unk()) {
+             wall = right.m10;
+         }
+     } else if (hitLeft != 0) {
+-        wall = left.m10;
++        atn::VecAssign_unk(wall, left.m10);
+     } else if (hitRight != 0) {
+-        wall = right.m10;
++        atn::VecAssign_unk(wall, right.m10);
+     } else {
+         return;
+     }
+     float best = 1e16f;
+     for (unsigned int i = 0; i < m14CC.size(); i++) {
+-        float dist = DistSq_unk(wall - m14CC[i]->mPos);
++        float dist = DistSq_unk(wall - m14CC[(int)i]->mPos);
+         if (best > dist) {
+             best = dist;
+             outer = i;
+         }
+     }
+-    atn::Vector3 center = lbl_807C7030;
++    atn::Vector3 center;
++    atn::VecAssign_unk(center, lbl_807C7030);
+     int count = 1;
+     center = lbl_8087F8A0->mHead->mPos;
+     for (CharaTask* c = FriendManager::sInstance->fn_8036554C(); c != 0; c = NextChara_unk(c)) {
+@@ -1172,7 +1172,7 @@
+     }
+     float inv = 1.0f / count;
+     center *= inv;
+-    int n = m14C0.size();
++    const int& n = m14C0.size();
+     int needle;
+     if (outer % 2 == 1) {
+         int a = WrapIndex_unk(outer / 2 - 1, n);

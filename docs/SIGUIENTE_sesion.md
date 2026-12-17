@@ -1,5 +1,7 @@
 # Siguiente sesion
 
+**La version al dia es `claude/SIGUIENTE_sesion.md` del proyecto.** Ultimo lote de la decomp: `causas2-20261217` (17202 / 18114, codigo 79,81 %), notas en `docs/causas2-20261217.md`. Lo de abajo es de lotes anteriores.
+
 **Ultimo lote: `ceros-20261210`** (8 h, secuencial). Funciones del juego al 0 % y huecos del enlazado del port. Resultado en `claude/ceros-resultado-20261210.md`; para el port, `claude/port-ceros-20261210.md` y `claude/ports-sync24-notas.md`.
 
 **Lotes anteriores:**

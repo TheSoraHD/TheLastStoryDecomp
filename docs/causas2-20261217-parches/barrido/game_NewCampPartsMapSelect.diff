@@ -1,0 +1,41 @@
+--- a/src/game/NewCampPartsMapSelect.cpp
++++ b/src/game/NewCampPartsMapSelect.cpp
+@@ -814,7 +814,7 @@
+         fn_805201EC(&m19A4);
+         m19A8 = 0;
+         m19B0 = 0;
+-        int id = ((NewCampTask*)m48)->mOpen.m04;
++        int const& id = ((NewCampTask*)m48)->mOpen.m04;
+         if (FindRouteIndex_unk(id) > 0) {
+             FindRoute_unk(id);
+         }
+@@ -898,8 +898,9 @@
+     }
+     {
+         unsigned int i = 0;
+-        MapSelectPoint_unk* point = mPoints.mData;
+-        for (; i < mPoints.mSize; i++, point++) {
++__typeof__(&mPoints) const& zp_unk = &mPoints;
++        MapSelectPoint_unk* point = zp_unk->mData;
++        for (; i < zp_unk->mSize; i++, point++) {
+             point->m1C = 0;
+         }
+     }
+@@ -1299,7 +1300,7 @@
+     MapSelectPoint_unk* cur = FindPoint_unk(start);
+     for (unsigned int i = 0; i < mRoutes.mSize; i++) {
+         MapSelectRoute_unk* route = &mRoutes.mData[i];
+-        int state = route->m08;
++        int const& state = route->m08;
+         MapSelectPoint_unk* point = route->m00;
+         if ((state == 1 || state == 2) && lbl_8087F430 != 0) {
+             if (special) {
+@@ -1333,7 +1334,7 @@
+         }
+     }
+     for (int i = 0; i < 5; i++) {
+-        int id = 500 + i;
++        int const& id = 500 + i;
+         MapSelectPoint_unk* point = FindPoint_unk(id);
+         if (sRouteEffects[i].mMin <= chapter && sRouteEffects[i].mMax > chapter) {
+             new (&mRoutes.mData[mRoutes.mSize]) MapSelectRoute_unk(point, id, 2, chapter, chapter, chapter, chapter);

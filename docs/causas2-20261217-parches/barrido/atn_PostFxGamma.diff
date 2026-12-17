@@ -1,0 +1,11 @@
+--- a/src/atn/PostFxGamma.cpp
++++ b/src/atn/PostFxGamma.cpp
+@@ -128,7 +128,7 @@
+     const GammaParams_unk& p = rp->m3DC;
+     int changed = 0;
+     for (int i = 0; i < 8; i++) {
+-        changed = changed || mParams.mGamma[i] != p.mGamma[i];
++        changed = changed || mParams.mGamma[i] != p.mGamma[(unsigned int)i];
+     }
+     if (changed) {
+         mParams = rp->m3DC;

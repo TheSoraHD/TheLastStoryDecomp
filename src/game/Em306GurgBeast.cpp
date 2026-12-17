@@ -12,6 +12,7 @@
 #include "game/CharaManager.h"
 #include "game/PlayerTask.h"
 #include "math/Vec.h"
+#include "math/VecAssign_unk.h"
 #include "atn/RenderManager.h"
 #include "game/BattleTask.h"
 #include "atn/ColliBase.h"
@@ -187,23 +188,6 @@ void Em306GurgBeast::fn_802EE9A8(const char* text, int length) {
     } while (csv.fn_8005BBF8());
 }
 
-// inferred: CharaTask::CanAct_unk written out (as in game/Em303KrakenFoot.cpp)
-inline bool BeastCanAct_unk(CharaTask* c) {
-    bool r = false;
-    bool free = false;
-    bool active = false;
-    if ((c->mFlags & 4) != 4 && (c->mFlags & 1) != 1) {
-        active = true;
-    }
-    if (active && (c->mStatus.m0C & 0x20) != 0x20) {
-        free = true;
-    }
-    if (free && !c->IsGrappled_unk()) {
-        r = true;
-    }
-    return r;
-}
-
 inline void Em306GurgBeast::CopyTrack_unk(atn::Model* dst, int i) {
     dst->mTracks[i].m20 = mMotion.mTracks[i].m20;
     dst->mTracks[i].m0C = mMotion.mTracks[i].m0C;
@@ -211,16 +195,40 @@ inline void Em306GurgBeast::CopyTrack_unk(atn::Model* dst, int i) {
     dst->fn_80097C08(i, mMotion.mTracks[i].m00, 0.0f, mMotion.mTracks[i].m18, 0, 1, 0.1f);
 }
 
-// NONMATCHING: 97.62% - registers of the inlined CanAct_unk, r28-r30 of the track copy loop and the stack
-// slots of the capsule points (~14 forms: helpers, local orders, constructors)
+// inferred: position of a node matrix (name invented)
+static inline atn::Vector3 NodePos_unk(MtxPtr m) {
+    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
+}
+
+// inferred: collision capsule from the feet to the node "tail" (name invented; stack order of vf10)
+static inline void UpdateColli_unk(Em306GurgBeast* self) {
+    self->m620 = self->m5B0;
+    self->m614 = self->mPos + self->m5A4;
+    self->m614.y += self->m620;
+    atn::Vector3 base(self->mPos.x, self->mPos.y + self->m620, self->mPos.z);
+    atn::Vector3 top;
+    int index = self->mMotion.GetNodeNoByName("tail", 0);
+    if (index > -1) {
+        MtxPtr tail = self->mMotion.mMtx.mNodes.mData[index].m;
+        atn::VecAssign_unk(top, NodePos_unk(tail));
+        top.y -= 1.0f;
+    } else {
+        atn::VecAssign_unk(top, base);
+        top.y += self->m5B4 - 2.0f * self->m620;
+    }
+    float radius = self->m620;
+    self->mColli.m3C = base;
+    self->mColli.m48 = top;
+    self->mColli.m54 = radius;
+}
+
 void Em306GurgBeast::vf10() {
-    if (!CharaTask::mFlag2 || !BeastCanAct_unk(this)) {
+    if (!CharaTask::mFlag2 || !CanAct_unk()) {
         vf104();
     }
     if (m14E8 != 0) {
         m14E8->fn_801765D8();
-        int count = mMotion.m34C;
-        m14E8->mMotion.m34C = count;
+        int count = m14E8->mMotion.m34C = mMotion.m34C;
         for (int i = 0; i < count; i++) {
             m14E8->GetModel_unk()->mTracks[i].m20 = mMotion.mTracks[i].m20;
             m14E8->GetModel_unk()->mTracks[i].m0C = mMotion.mTracks[i].m0C;
@@ -232,23 +240,7 @@ void Em306GurgBeast::vf10() {
     if ((mFlags & 1) != 1 && !CharaTask::mFlag25) {
         fn_80145334();
     }
-    m614 = mPos + m5A4;
-    m620 = m5B0;
-    m614.y += m620;
-    atn::Vector3 top;
-    atn::Vector3 base(mPos.x, mPos.y + m620, mPos.z);
-    int index = mMotion.GetNodeNoByName("tail", 0);
-    if (index > -1) {
-        MtxPtr tail = mMotion.mMtx.mNodes.mData[index].m;
-        top = atn::Vector3(tail[0][3], tail[1][3], tail[2][3]);
-        top.y -= 1.0f;
-    } else {
-        top = base;
-        top.y += m5B4 - 2.0f * m620;
-    }
-    mColli.m3C = base;
-    mColli.m48 = top;
-    mColli.m54 = m620;
+    UpdateColli_unk(this);
     if (m14E8 != 0) {
         m14E8->fn_80145334();
         m14E8->mLook.fn_80129A6C();
@@ -438,8 +430,19 @@ enum {
     kGurgState11_unk = 11,
 };
 
-// NONMATCHING: 99.85% - register coloring only: the inlined CanAct_unk (r0/r4, known blocker), r29/r30 of the
-// node lookups of state 7 and of the stick direction, r28/r30 of the home point loop (~25 forms)
+// inferred: nearest of the points m14F4 (name invented; register order of vf104)
+static inline void FindHome_unk(Em306GurgBeast* self) {
+    float best = 1e16f;
+    for (unsigned int i = 0; i < self->m14F4.size(); i++) {
+        gs::WarpPoint* place = self->m14F4.mData[i];
+        float dist = LengthSq_unk(place->mPos - self->mPos);
+        if (dist < best) {
+            self->m1518 = place;
+            best = dist;
+        }
+    }
+}
+
 void Em306GurgBeast::vf104() {
     m14C0++;
     if (CanAct_unk() && m58C != 6 && mF14 != 0 && vfF8() == 0 && m152C == 0) {
@@ -457,9 +460,9 @@ void Em306GurgBeast::vf104() {
             if (m1518 == 0) {
                 m14D4 = mC58.mC4;
                 if (m14E8 != 0 && m14D4 != 0) {
-                    if (m14D4->mMotion.GetNodeMtx_unk("neck") != 0) {
+                    if (m14D4->GetModel_unk()->GetNodeMtx_unk("neck") != 0) {
                         m14E8->mLook.fn_80129978(&m14D4->mMotion, "neck", lbl_807C7030, 0.3f);
-                    } else if (m14D4->mMotion.GetNodeMtx_unk("head") != 0) {
+                    } else if (m14D4->GetModel_unk()->GetNodeMtx_unk("head") != 0) {
                         m14E8->mLook.fn_80129978(&m14D4->mMotion, "head", lbl_807C7030, 0.3f);
                     } else {
                         m14E8->mLook.fn_80129978(&m14D4->mMotion, 0, lbl_807C7030, 0.3f);
@@ -494,15 +497,7 @@ void Em306GurgBeast::vf104() {
                 m14C0 = m14F0;
             }
             if (m1518 == 0) {
-                float best = 1e16f;
-                for (unsigned int i = 0; i < m14F4.size(); i++) {
-                    gs::WarpPoint* place = m14F4.mData[i];
-                    float dist = LengthSq_unk(place->mPos - mPos);
-                    if (dist < best) {
-                        m1518 = place;
-                        best = dist;
-                    }
-                }
+                FindHome_unk(this);
             } else {
                 m1518 = 0;
             }

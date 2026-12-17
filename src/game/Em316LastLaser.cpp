@@ -569,12 +569,19 @@ extern "C" void PSMTXScale(Mtx m, float x, float y, float z);
 // inferred: translation matrix by value, rotation and scale (weak copies of another file, as in
 // game/BattleTask.cpp)
 #include "game/TransMtx_unk.h"
+#include "game/HitUtil_unk.h"
 extern "C" inline void fn_800F80B8(MtxPtr mtx, const atn::Vector3& rot) {
-    ((atn::Matrix3x4*)mtx)->RotateZYX_unk(rot);
+    atn::Matrix3x4 t;
+    atn::Matrix3x4 m;
+    atn::Matrix3x4* p = &m;
+    MakeRotZYX_unk(p, rot);
+    PSMTXConcat(mtx, p->m, t.m);
+    *(atn::Matrix3x4*)mtx = t;
 }
 extern "C" inline void fn_800F8290(MtxPtr mtx, float x, float y, float z) {
+    atn::Vector3 v(x, y, z);
     Mtx s;
-    PSMTXScale(s, x, y, z);
+    PSMTXScale(s, v.x, v.y, v.z);
     Mtx t;
     PSMTXConcat(mtx, s, t);
     __MtxCopy(mtx, t);
@@ -639,8 +646,6 @@ static LaserPoint_unk** Back_unk(LaserList_unk* list) {
 // address). Static functions of the file in the original: local symbols without a name at 0x8031D6DC/0x8031E078
 // and their literals in @stringBase0 (an inline member would put them in @STRING@). Inlined in fn_8031D6DC, called
 // by fn_8031E8BC
-// NONMATCHING: 98.9% - the original frame is 0x10 larger (one more temporary of 12 bytes above the difference) and
-// "" sits at 0xE0 of @stringBase0 (strings of fn_8031CA30, not written yet); tried a named difference
 static inline void fn_8031E078(LaserTrace* t, const atn::Vector3& pos) {
     LaserPoint_unk* p = new ((MemoryTag)1, "", "", 0) LaserPoint_unk;
     p->m30 = t->m10;

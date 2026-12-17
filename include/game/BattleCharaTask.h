@@ -44,6 +44,9 @@ public:
         dst.m18 = state.m18;
     }
     void fn_800E589C(); // 0x800E589C: inferred: update with a weapon
+    // inferred: state 0 of fn_800E9ED8 (defined inline in game/BattleCharaTask.cpp; names invented)
+    void UpdateFree_unk();
+    void UpdateIdle_unk();
     void fn_800E9ED8(); // 0x800E9ED8: inferred: update with a weapon (types 1-3)
     // inferred: weak copy 0x800EC1F4 (name invented)
     void SetFlagC26_unk(int value) { mFlagC26 = value; }

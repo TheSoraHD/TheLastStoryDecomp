@@ -1,0 +1,38 @@
+--- a/src/game/BattleTask.cpp
++++ b/src/game/BattleTask.cpp
+@@ -732,7 +732,7 @@
+         mCharas[i].m92E = 0;
+         mCharas[i].m92F = 0;
+         mCharas[i].fn_801081D8();
+-        memset(m391E0[i].m, 0, sizeof(m391E0[i].m));
++        memset(m391E0[(unsigned int)i].m, 0, sizeof(m391E0[i].m));
+         mMarkers.mItems[i].m70 = 0;
+         mMarkers.mItems[i].mFlags = 0;
+         mMarkers.mItems[i].mMode = 0;
+@@ -6071,7 +6071,7 @@
+     }
+     int index;
+     for (index = (int)count - 1; index >= 0; index--) {
+-        if (ring.mData[index].m04 == nearest) {
++        if (ring.mData[(unsigned int)index].m04 == nearest) {
+             index--;
+             break;
+         }
+@@ -6103,7 +6103,7 @@
+         return pos;
+     }
+     for (index = 0; index < (int)count; index++) {
+-        if (ring.mData[index].m04 == nearest) {
++        if (ring.mData[(unsigned int)index].m04 == nearest) {
+             index++;
+             break;
+         }
+@@ -6799,7 +6799,7 @@
+         }
+     }
+     for (int i = 0; i < 4; i++) {
+-        chr::CharaEquip_unk* equip = chara->m680[i];
++        chr::CharaEquip_unk* equip = chara->m680[(unsigned int)i];
+         if (equip == 0 || equip->m414 == 0) {
+             continue;
+         }

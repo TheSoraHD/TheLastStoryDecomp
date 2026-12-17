@@ -1,0 +1,12 @@
+--- a/src/game/Em206CocoonMp.cpp
++++ b/src/game/Em206CocoonMp.cpp
+@@ -876,8 +876,8 @@
+             } else {
+                 arm = MIN(1.0f, MAX(0.0f, 1.0f - (mMotion.mTracks[0].m08 - 50.0f) / 15.0f));
+             }
++            leg = arm;
+             body = arm;
+-            leg = arm;
+             m14EC = 67;
+         } else {
+             float k = MIN(1.0f, (frame - 65.0f) / 15.0f);

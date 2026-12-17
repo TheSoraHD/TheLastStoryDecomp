@@ -1,0 +1,59 @@
+--- a/src/Event/ActionEffectPlay.cpp
++++ b/src/Event/ActionEffectPlay.cpp
+@@ -359,6 +359,7 @@
+     }
+     return 0;
+ }
++template<class T> struct ObjC_unk { T m; ObjC_unk(T x) : m(x) {} };
+ 
+ // NONMATCHING: 98.2% - registers of the parameter count and of the label read before the call
+ int ActionCheck::vf0C(Action* arg, int phase) {
+@@ -379,7 +380,8 @@
+         if (type == 2 || type == 3) {
+             int flags = arg->m38;
+             if (arg->GetParam_unk(6)->m04.i != 0 && ((flags >> 1) & 1) == 0) {
+-                int label = arg->GetParam_unk(5)->m04.i;
++                ObjC_unk<int> o_label(arg->GetParam_unk(5)->m04.i);
++                int const& label = o_label.m;
+                 arg->fn_805381C8()->fn_8054136C(label);
+                 return 1;
+             }
+@@ -393,7 +395,8 @@
+     case 6:
+         if (arg->GetParam_unk(0)->m04.i == 1) {
+             EventManager_unk* manager = arg->fn_805381C8();
+-            int id = arg->GetParam_unk(2)->m04.i;
++            ObjC_unk<int> o_id(arg->GetParam_unk(2)->m04.i);
++            int const& id = o_id.m;
+             if (manager->FindActor_unk(id)->m20 == 6) {
+                 arg->fn_80538DC4(4);
+             }
+@@ -963,7 +966,8 @@
+         float range = arg->GetParam_unk(8)->m04.f;
+         float pitch = arg->GetParam_unk(9)->m04.f;
+         int noKeep = arg->GetParam_unk(10)->m04.i;
+-        int lipSync = arg->GetParam_unk(11)->m04.i;
++        ObjC_unk<int> o_lipSync(arg->GetParam_unk(11)->m04.i);
++        int const& lipSync = o_lipSync.m;
+         if (lbl_8087F498->fn_803EB2A4(entry->GetName_unk().c_str()) == 0) {
+             lbl_8087F540->fn_80489A2C();
+         }
+@@ -1613,6 +1617,7 @@
+     }
+     return 0;
+ }
++template<class T> struct ObjS_unk { T m; };
+ 
+ // inferred: shows the balloon of an actor (slot of the section); the big balloon when the third
+ // parameter is set
+@@ -1620,7 +1625,9 @@
+ // the parameters; tried ~13 forms (slot local, early return, switch, frames local, bool flag)
+ int ActionDialogSpeaker::vf0C(Action* arg, int phase) {
+     if (phase == 0) {
+-        Section* owner = arg->fn_805381A0();
++        ObjS_unk<Section*> o_owner;
++        o_owner.m = arg->fn_805381A0();
++        Section* const& owner = o_owner.m;
+         EventManager_unk* manager = arg->fn_805381C8();
+         Dialog* dialog = manager->m280;
+         if (dialog != 0) {

@@ -745,7 +745,6 @@ int SkillEffectManager::fn_8059D30C(CharaTask* chara) {
     return count;
 }
 
-// NONMATCHING: 99.94% - stack slots of the sphere and light temporaries (0x40/0x60 against 0x60/0x50)
 void SkillEffectManager::fn_8059D3B0(CharaTask* chara) {
     if (chara == 0) {
         return;
@@ -771,7 +770,8 @@ void SkillEffectManager::fn_8059D3B0(CharaTask* chara) {
                 bullet->m60 = 0;
                 bullet->m08 = chara;
                 float scale = bullet->fn_80599FB4(0);
-                MapColor_unk light = MapManager::instance_->fn_80491DF8(atn::Sphere(bullet->m10, 10.0f));
+                atn::Sphere sphere(bullet->m10, 10.0f);
+                MapColor_unk light = MapManager::instance_->fn_80491DF8(sphere);
                 lbl_8087F3C0->fn_80239DAC(bullet, bullet->m04->mId, 1);
                 fn_80232B7C(0, 0);
                 lbl_8087F3C0->fn_8023A8B4(&m2900, 0, 0, bullet->m10, bullet->m1C, MapColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, scale);
@@ -787,7 +787,8 @@ void SkillEffectManager::fn_8059D3B0(CharaTask* chara) {
             bullet->m60 = 0;
             bullet->m08 = chara;
             float scale = bullet->fn_80599FB4(0);
-            MapColor_unk light = MapManager::instance_->fn_80491DF8(atn::Sphere(bullet->m10, 10.0f));
+            atn::Sphere sphere(bullet->m10, 10.0f);
+            MapColor_unk light = MapManager::instance_->fn_80491DF8(sphere);
             lbl_8087F3C0->fn_80239DAC(bullet, bullet->m04->mId, 1);
             fn_80232B7C(0, 0);
             lbl_8087F3C0->fn_8023A8B4(&m2900, 0, 0, bullet->m10, bullet->m1C, MapColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, scale);

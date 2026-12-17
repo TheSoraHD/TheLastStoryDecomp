@@ -846,22 +846,22 @@ inline void MulueMpRotZYX_unk(atn::Matrix3x4& m, const atn::Vector3& rot) {
     }
 }
 
-// NONMATCHING: 98.72% - allocation of the saved registers (r23-r31); 7 variants tried
 void Em204MulueMp::fn_802B55B0(int aimed, int arg) {
     if (m1680 == 0) {
         return;
     }
     atn::Matrix3x4 m;
     MulueMpRotZYX_unk(m, mRot);
-    atn::Model* model = &mMotion;
-    atn::Vector3 hips = GetNodePos_unk(model->GetNodeMtx_unk("hips"));
+    atn::Vector3 hips = GetNodePos_unk(GetModel_unk()->GetNodeMtx_unk("hips"));
     if (aimed && lbl_8087F610 != 0) {
         fn_800C344C("SE_EM204_014", &mPos, 0, -1, 1.0f);
         int n = (int)lbl_8087F610->mPlayers.size();
         for (int i = 0; i < n; i++) {
-            PPPlayer_unk* player = lbl_8087F610->GetPlayer_unk(i);
+            MP::Manager2* manager = lbl_8087F610;
+            PPPlayer_unk* player = manager->GetPlayer_unk(i);
             if (player != 0 && player->mFlags.mActive == 1 && player->mRef.mChara != 0) {
-                atn::Vector3 pos = GetNodePos_unk(player->mRef.mChara->mMotion.GetNodeMtx_unk("hips"));
+                atn::Model* cm = &player->mRef.mChara->mMotion;
+                atn::Vector3 pos = GetNodePos_unk(cm->GetNodeMtx_unk("hips"));
                 atn::Vector3 to = (pos - hips).GetNormalize();
                 Bullet* bullet = lbl_8087F048->fn_801010A0();
                 if (bullet == 0) {

@@ -58,6 +58,14 @@ static const wchar_t sKeyCharsDe_unk[4][11] = {
 // The original builds the key corners in place (Vector2 constructor on the key) without an
 // operator=: not reproduced (tried temporaries, named locals, a corner type with implicit copy).
 // inferred: character of a key for the current language
+// inferred: sets a 2D vector (weak copy at 0x805030FC, called by the constructor of SoftKeyboard). A free
+// function here: a new member in math/Vec.h would renumber the labels of every unit.
+namespace atn {
+inline void SetVector2_unk(Vector2_unk& v, float x, float y) {
+    v.x = x;
+    v.y = y;
+}
+} // namespace atn
 #define SOFTKB_ASSERT_UNK(x) ((void)0)
 inline wchar_t fn_805028D8(int row, int col) {
     SOFTKB_ASSERT_UNK(row >= 0); SOFTKB_ASSERT_UNK(row >= 0); SOFTKB_ASSERT_UNK(row >= 0); SOFTKB_ASSERT_UNK(row >= 0); SOFTKB_ASSERT_UNK(row >= 0); SOFTKB_ASSERT_UNK(row >= 0); SOFTKB_ASSERT_UNK(row >= 0); SOFTKB_ASSERT_UNK(row >= 0); SOFTKB_ASSERT_UNK(row >= 0); SOFTKB_ASSERT_UNK(row >= 0);
@@ -130,14 +138,13 @@ SoftKeyboard* SoftKeyboard::fn_80502974(atn::Task* parent) {
     return lbl_8087F860;
 }
 
-// NONMATCHING: everything inlined here (see the note of fn_805028D8)
 SoftKeyboard::SoftKeyboard(atn::Task* parent) : atn::Task(parent), m25AC(0), m25B0(0), m25B4(0), m25B8(1) {
     for (int row = 0; row < 4; row++) {
         for (int col = 0; col < 11; col++) {
             Key key;
             key.m04 = fn_805028D8(row, col);
-            key.mMin = atn::Vector2_unk(40.0f * col + 100.0f + 40.0f * row / 3.0f, 40.0f * row + 200.0f);
-            key.mMax = atn::Vector2_unk(40.0f * (col + 1) + 100.0f + 40.0f * row / 3.0f, 40.0f * (row + 1) + 200.0f);
+            atn::SetVector2_unk(key.mMin, 40.0f * col + 100.0f + 40.0f * row / 3.0f, 40.0f * row + 200.0f);
+            atn::SetVector2_unk(key.mMax, 40.0f * (col + 1) + 100.0f + 40.0f * row / 3.0f, 40.0f * (row + 1) + 200.0f);
             mKeyboard.fn_80503AB8(row, col, key);
         }
     }
@@ -200,8 +207,18 @@ int SoftKeyboard::vf0C() {
     return 0;
 }
 
-// NONMATCHING: 92% - the original reads the text with a base and a separate offset register
-// (lhzx) and keeps another zero register; here the loop uses a pointer.
+// inferred: layout of a task (name invented)
+static inline atn::D2A_Layout_unk* TaskLayout_unk(atn::D2A_Task* task) {
+    return &task->mData.m10;
+}
+// inferred: text kept in an object (registers of 0x80505510). Name invented.
+struct TextRef_unk {
+    const wchar_t* m;
+};
+// inferred: text or the empty string (name invented)
+static inline const wchar_t* StrOrEmpty_unk(const wchar_t* text) {
+    return text != 0 ? text : lbl_808813D0;
+}
 void SoftKeyboard::fn_80504C00() {
     char name[0x40] = {0};
     atn::Text_unk<wchar_t, 0x400> text = mKeyboard.mText;
@@ -209,12 +226,12 @@ void SoftKeyboard::fn_80504C00() {
         sprintf(name, "string00%d", i + 1);
         if (i < wcslen(text.m)) {
             wchar_t c[8] = {0};
-            c[0] = text.m[i];
+            c[0] = text.m[(unsigned int)i];
             c[1] = 0;
-            SetPaneText_unk(&m4C->mData.m10, name, c);
+            SetPaneText_unk(TaskLayout_unk(m4C), name, c);
             m25B4++;
         } else {
-            SetPaneText_unk(&m4C->mData.m10, name, L"_");
+            SetPaneText_unk(TaskLayout_unk(m4C), name, L"_");
         }
     }
 }
@@ -266,8 +283,17 @@ void SoftKeyboard::vf10() {
     }
 }
 
-// NONMATCHING: 99.3% - registers of the label and layout in the first loop and of the button texts
-// (layout/text swapped); tried a helper and the task form of the text setter.
+// inferred: label of a key in the language of the system (name invented)
+static inline const wchar_t* KeyLabel_unk(int i) {
+    int lang = fn_8006BA30();
+    if (lang == 3) {
+        return sKeyLabelsFr_unk[i];
+    }
+    if (lang == 2) {
+        return sKeyLabelsDe_unk[i];
+    }
+    return sKeyLabels_unk[i];
+}
 void SoftKeyboard::vf14() {
     if (m25AC == 0) {
         return;
@@ -277,40 +303,32 @@ void SoftKeyboard::vf14() {
         sprintf(name, "null_%04d", i + 1);
         MpRect_unk rect = GetPaneRect_unk(m4C, name);
         (m50[i])->fn_801F4728("pos0003(1)", &rect);
-        const wchar_t* label;
-        int lang = fn_8006BA30();
-        if (lang == 3) {
-            label = sKeyLabelsFr_unk[i];
-        } else if (lang == 2) {
-            label = sKeyLabelsDe_unk[i];
-        } else {
-            label = sKeyLabels_unk[i];
-        }
-        SetPaneText_unk(&m50[i]->mData.m10, "num", label);
+        const wchar_t* label = KeyLabel_unk(i);
+        SetPaneText_unk(TaskLayout_unk(m50[i]), "num", label);
     }
     for (int i = 0; i < 4; i++) {
         sprintf(name, "null_020%d", i + 1);
         MpRect_unk rect = GetPaneRect_unk(m4C, name);
         (mE8[i])->fn_801F4728("pos0068(1)", &rect);
         const wchar_t* text = lbl_8087F1E4->GetPair_unk(sSpecialText_unk[i]);
-        SetPaneText_unk(&mE8[i]->mData.m10, "string0066(1)", text);
+        SetPaneText_unk(TaskLayout_unk(mE8[i]), "string0066(1)", text);
     }
     if (fn_800A58D0(lbl_8087EF70, 0) != 0) {
-        SetPaneText_unk(&mE8[0]->mData.m10, "string0001(1)", L"$B+");
-        SetPaneText_unk(&mE8[3]->mData.m10, "string0001(1)", L"$B-");
+        SetPaneText_unk(TaskLayout_unk(mE8[0]), "string0001(1)", L"$B+");
+        SetPaneText_unk(TaskLayout_unk(mE8[3]), "string0001(1)", L"$B-");
     } else {
-        SetPaneText_unk(&mE8[0]->mData.m10, "string0001(1)", L"$B-");
-        SetPaneText_unk(&mE8[3]->mData.m10, "string0001(1)", L"$B+");
+        SetPaneText_unk(TaskLayout_unk(mE8[0]), "string0001(1)", L"$B-");
+        SetPaneText_unk(TaskLayout_unk(mE8[3]), "string0001(1)", L"$B+");
     }
     sprintf(name, "cursor_%04d", m25B0 + 1);
     MpRect_unk rect = GetPaneRect_unk(m4C, name);
     (MenuCommonTask::sInstance)->fn_804A53D4(0, 0, &rect, 0);
     if (wcslen(lbl_8087F628->mFriendList.mName) == 0) {
-        SetPaneValue_unk(&m4C->mData.m10, "pos0017", 0, 1000.0f);
-        SetPaneValue_unk(&m4C->mData.m10, "pos0007", 0, 1000.0f);
+        SetPaneValue_unk(TaskLayout_unk(m4C), "pos0017", 0, 1000.0f);
+        SetPaneValue_unk(TaskLayout_unk(m4C), "pos0007", 0, 1000.0f);
     } else {
-        SetPaneValue_unk(&m4C->mData.m10, "pos0017", 0, 475.0f);
-        SetPaneValue_unk(&m4C->mData.m10, "pos0007", 0, 496.0f);
+        SetPaneValue_unk(TaskLayout_unk(m4C), "pos0017", 0, 475.0f);
+        SetPaneValue_unk(TaskLayout_unk(m4C), "pos0007", 0, 496.0f);
     }
 }
 
@@ -335,46 +353,51 @@ void SoftKeyboard::fn_80505418() {
     }
 }
 
-// NONMATCHING: 95.9% - the original loads the key character before the zero stores of the buffers,
-// keeps the random text in a saved register (store to load forwarding of the local
-// ptr_string_base) and allocates the loop registers in another order.
-void SoftKeyboard::fn_80505510(int row, int col, Key* key) {
+void SoftKeyboard::fn_80505510(int row, int col, const Key& key) {
     char name[0x40] = {0};
     wchar_t c[8] = {0};
-    if (key->m04 == 0x2193) {
+    if (key.m04 == 0x2193) {
         fn_80505970();
-    } else if (key->m04 == 0x2190) {
+    } else if (key.m04 == 0x2190) {
         fn_80505AB4();
-    } else if (key->m04 == L'+') {
-        atn::ptr_string_base<wchar_t, 0> random(lbl_8087F86C->Get_unk(rand() % 50 + 0x59));
-        if (wcslen(random.c_str()) != 0) {
-            const wchar_t* src = random.c_str();
+    } else if (key.m04 == L'+') {
+        int id = rand() % 50 + 0x59;
+        MP::Text* texts = lbl_8087F86C;
+        TextRef_unk label;
+        if (texts->mTexts[id].mPtr != 0) {
+            label.m = texts->mTexts[id].mPtr;
+        } else {
+            label.m = lbl_808813D0;
+        }
+        const atn::ptr_string_base<wchar_t, 0> random(label.m);
+        if (wcslen(StrOrEmpty_unk(label.m)) != 0) {
+            const wchar_t* src = StrOrEmpty_unk(label.m);
             if (src != mKeyboard.mText.m) {
                 wmemcpy(mKeyboard.mText.m, src, wcslen(src) + 1);
             }
             m25B4 = wcslen(random.c_str());
             unsigned int i = 0;
-            for (const wchar_t* p = random.mPtr; i < wcslen(random.c_str()); p++, i++) {
+            for (; i < wcslen(random.c_str()); i++) {
                 sprintf(name, "string00%d", i + 1);
-                c[0] = *p;
+                c[0] = random.mPtr[i];
                 c[1] = 0;
-                SetPaneText_unk(&m4C->mData.m10, name, c);
+                SetPaneText_unk(TaskLayout_unk(m4C), name, c);
             }
             for (; i < 8; i++) {
                 sprintf(name, "string00%d", i + 1);
                 c[0] = L'_';
                 c[1] = 0;
-                SetPaneText_unk(&m4C->mData.m10, name, c);
+                SetPaneText_unk(TaskLayout_unk(m4C), name, c);
             }
         }
         fn_80117228(1);
     } else {
         if (m25B4 < 8) {
-            mKeyboard.fn_800C6E60(key->m04);
+            mKeyboard.fn_800C6E60(key.m04);
             sprintf(name, "string00%d", m25B4 + 1);
-            c[0] = key->m04;
+            c[0] = key.m04;
             c[1] = 0;
-            SetPaneText_unk(&m4C->mData.m10, name, c);
+            SetPaneText_unk(TaskLayout_unk(m4C), name, c);
             if (++m25B4 >= 8) {
                 mKeyboard.fn_800C7568(3, 10);
             }
@@ -383,9 +406,9 @@ void SoftKeyboard::fn_80505510(int row, int col, Key* key) {
     }
 }
 
-void SoftKeyboard::fn_805058E4(int row, int col, Key* key) {}
+void SoftKeyboard::fn_805058E4(int row, int col, const Key& key) {}
 
-void SoftKeyboard::fn_805058E8(int row, int col, Key* key, int newRow, int newCol, Key* newKey) {
+void SoftKeyboard::fn_805058E8(int row, int col, const Key& key, int newRow, int newCol, const Key& newKey) {
     if ((unsigned int)newRow <= 1) {
         if (newCol == 10) {
             m25B0 = newRow + 200;
@@ -437,7 +460,7 @@ void SoftKeyboard::fn_80505AB4() {
     if (m25B4 > 0) {
         fn_80117228(8);
         sprintf(name, "string00%d", m25B4);
-        SetTaskText_unk(m4C, name, L"_");
+        SetPaneText_unk(TaskLayout_unk(m4C), name, L"_");
         m25B4--;
     }
 }
@@ -450,10 +473,8 @@ void SoftKeyboard::fn_80505BB8() {
     }
 }
 
-// NONMATCHING: 96.3% - only the store of the terminating zero of `c` is scheduled one slot later
-// in the original (tried aggregate init, other orders).
-void SoftKeyboard::fn_80505C1C(int row, int col, Key* key, int cursor) {
-    if (cursor == 0 && mKeyboard.m2424 != 0 && key->m04 == mKeyboard.m2424->m04) {
+void SoftKeyboard::fn_80505C1C(int row, int col, const Key& key, int cursor) {
+    if (cursor == 0 && mKeyboard.m2424 != 0 && key.m04 == mKeyboard.m2424->m04) {
         cursor = 1;
     }
     float scale = 1.0f;
@@ -464,16 +485,16 @@ void SoftKeyboard::fn_80505C1C(int row, int col, Key* key, int cursor) {
     if (cursor != 0) {
         z = -101.0f;
     }
-    float x = key->mMin.x - 40.0f * (scale - 1.0f) / 2.0f;
-    float y = key->mMin.y - 40.0f * (scale - 1.0f) / 2.0f;
-    float w = scale * (key->mMax.x - key->mMin.x);
-    float h = scale * (key->mMax.y - key->mMin.y);
+    float x = key.mMin.x - 40.0f * (scale - 1.0f) / 2.0f;
+    float y = key.mMin.y - 40.0f * (scale - 1.0f) / 2.0f;
+    float w = scale * (key.mMax.x - key.mMin.x);
+    float h = scale * (key.mMax.y - key.mMin.y);
     wchar_t c[2];
     unsigned int color = 0xFFFFFFFF;
     if (cursor != 0) {
         color = 0xFFCCCCFF;
     }
-    c[0] = key->m04;
+    c[0] = key.m04;
     c[1] = 0;
     lbl_8087EEB0->fn_80060D58(x, y, z, w, h, color);
     lbl_8087EEB0->fn_800610A4(0xFF000000, x, y, z, w, h);

@@ -1,0 +1,19 @@
+--- a/src/atn/LH_Effect.cpp
++++ b/src/atn/LH_Effect.cpp
+@@ -67,6 +67,7 @@
+     }
+     fn_802396A0(&mData);
+ }
++template<class T> static inline const T& ValS_unk(const T& x) { return x; }
+ 
+ // NONMATCHING: 99.9% - only two saved registers swap: the original keeps the path (this + 6) in
+ // r19 and its length in r20, we get the reverse. Tried the path as a local, as an accessor, a cast
+@@ -110,7 +111,7 @@
+         fn_80473130();
+         fn_80473104(4);
+     }
+-    const char* path = mPath;
++    const char* path = ValS_unk(mPath);
+     mData.mPath = path;
+     std::string dir = fn_8006B0C8(path);
+     for (unsigned int i = 0; i < mData.mNumEntries; i++) {

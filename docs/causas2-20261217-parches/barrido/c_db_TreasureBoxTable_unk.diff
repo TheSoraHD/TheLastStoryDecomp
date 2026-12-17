@@ -1,0 +1,20 @@
+--- a/src/db/TreasureBoxTable_unk.cpp
++++ b/src/db/TreasureBoxTable_unk.cpp
+@@ -212,7 +212,7 @@
+     float total = 0.0f;
+     int result = -1;
+     for (unsigned int i = 0; i < this->mCount; i++) {
+-        TreasureItem_unk* item = &this->mItems[i];
++        TreasureItem_unk* item = &this->mItems[(int)i];
+         total += item->mRate * GetRate_unk(item, flags);
+     }
+     if (total > 0.0f) {
+@@ -221,7 +221,7 @@
+         }
+         float r = (float)(int)(100.0f * (total * ((float)(rand() % 1001) / 1000.0f))) / 100.0f;
+         for (unsigned int i = 0; i < this->mCount; i++) {
+-            TreasureItem_unk* item = &this->mItems[i];
++            TreasureItem_unk* item = &this->mItems[(int)i];
+             r -= item->mRate * GetRate_unk(item, (int)flags);
+             if (r < 0.01f) {
+                 result = i;

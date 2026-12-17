@@ -1,0 +1,30 @@
+--- a/src/atn/ModelDraw_unk.cpp
++++ b/src/atn/ModelDraw_unk.cpp
+@@ -564,7 +564,7 @@
+ 
+ // NONMATCHING: 90.72% - the original keeps the address of the light set in a saved register (one more saved register)
+ void fn_8009C508(Material_unk* mat) {
+-    DrawDesc_unk* desc = ((DrawShader_unk*)mat->m08)->mDesc;
++    DrawDesc_unk* const& desc = ((DrawShader_unk*)mat->m08)->mDesc;
+     DrawChan_unk* ch = desc->m084;
+     for (int i = 0; i < desc->m080; i++, ch++) {
+         int attn = 1;
+@@ -605,7 +605,7 @@
+ 
+ // NONMATCHING: 92.89% - register allocation of the loop
+ void fn_8009C688(Material_unk* mat) {
+-    DrawShader_unk* shader = (DrawShader_unk*)mat->m08;
++    DrawShader_unk* const& shader = (DrawShader_unk*)mat->m08;
+     int hint = 0;
+     unsigned int n = shader->mTexCount;
+     for (unsigned int i = 0; i < n; i++) {
+@@ -731,8 +731,8 @@
+     if (mode == 1) {
+         c[3] = 1.0f;
+         c[0] = 1.0f - c[0];
++        c[2] = 1.0f - c[2];
+         c[1] = 1.0f - c[1];
+-        c[2] = 1.0f - c[2];
+     }
+     GXColor col = {(unsigned char)(255.0f * c[0]), (unsigned char)(255.0f * c[1]), (unsigned char)(255.0f * c[2]),
+                    (unsigned char)(255.0f * c[3])};

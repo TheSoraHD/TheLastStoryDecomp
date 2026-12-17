@@ -1,0 +1,39 @@
+diff --git a/src/atn/GraphicsDevice.cpp b/src/atn/GraphicsDevice.cpp
+index e593077..e8f4567 100644
+--- a/src/atn/GraphicsDevice.cpp
++++ b/src/atn/GraphicsDevice.cpp
+@@ -828,7 +828,7 @@ inline bool FitsTev_unk(const TevStats_unk* stats, int effect) {
+             return stats->mCoords0 + sTevCosts[effect].mCoords0 <= 4 && stats->mCoords13 + sTevCosts[effect].mCoords13 <= 2 &&
+                    stats->mCoords4 + sTevCosts[effect].mCoords4 <= 2;
+         }
+-        return sTevCosts[effect].mCoords13 + sTevCosts[effect].mCoords4 + stats->mTexMtxs + sTevCosts[effect].mCoords0 <= 8;
++        return sTevCosts[(unsigned int)effect].mCoords13 + sTevCosts[(unsigned int)effect].mCoords0 + stats->mTexMtxs + sTevCosts[(unsigned int)effect].mCoords4 <= 8;
+     }
+     return false;
+ }
+@@ -1440,6 +1440,13 @@ CharaLightData_unk* lbl_8087EEEC; // inferred: projector of the effect of flag b
+ // inferred: sets up the TEV for a material and the effects of the flags (bit 0: texture coordinates
+ // split by type; bits 1-5: effects added after the material). The last setup is cached in the device.
+ // NONMATCHING: 99.28% - the original recomputes the row of sTevCosts (mulli) for the coordinate sum of mode 1/2; order of the cache stores
++static inline int LightMapMode_unk() {
++    int mode = 1;
++    if (lbl_8087EFA8->m18C != 0) {
++        mode = 2;
++    }
++    return mode;
++}
+ void atn::GraphicsDevice_unk::fn_80074EC8(const atn::ShaderDesc_unk* desc, int flags, CharaLightData_unk* light, CharaLightData_unk* light2, atn::ShadowMap_unk* shadow) {
+     if (lbl_8087EFA8->m204 != 0 && this->mShaderDesc != 0 && this->mShaderDesc == desc && this->mShaderFlags == flags &&
+         (!(flags & 8) || lbl_8087EEEC == light2) && (!(flags & 4) || lbl_8087EEE8 == light) &&
+@@ -1580,10 +1587,7 @@ void atn::GraphicsDevice_unk::fn_80074EC8(const atn::ShaderDesc_unk* desc, int f
+                 this->mShaderFlags &= ~2;
+             }
+         } else if (flags & 0x10) {
+-            int mode = 1;
+-            if (lbl_8087EFA8->m18C != 0) {
+-                mode = 2;
+-            }
++            int mode = LightMapMode_unk();
+             if (FitsTev_unk(&stats, mode)) {
+                 if (mode == 2) {
+                     fn_800748D8(&stats, this->mShaderFlags);

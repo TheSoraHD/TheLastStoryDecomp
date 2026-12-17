@@ -770,7 +770,6 @@ inline atn::Vector3 SpiderNeg_unk(const atn::Vector3& v) {
     return atn::Vector3(-v.x, -v.y, -v.z);
 }
 
-// NONMATCHING: 99.58% - stack slots: the original places the locals of state 0x75 above those of state 0x74
 // (state 10, pulls the caught character; flow, calls and constants checked against the original)
 void Em202ForestSpider::vf114() {
     int ok = 0;
@@ -779,19 +778,23 @@ void Em202ForestSpider::vf114() {
         int state = c->m560;
         if (state == 0x74) {
             m14DC = 0;
+            atn::Vector3 d = c->mPos - mPos;
+            d.y = 0.0f;
             float target = 1.5707964f + c->mRot.y;
-            atn::Vector3 d(c->mPos.x - mPos.x, 0.0f, c->mPos.z - mPos.z);
             m18F8 = atn::WrapAngle_unk(d.ToRotationZ_unk().y - target) / 10.0f;
             ok = 1;
         } else if (state == 0x75) {
-            atn::Vector3 d(c->mPos.x - mPos.x, 0.0f, c->mPos.z - mPos.z);
+            atn::Vector3 d = c->mPos - mPos;
+            d.y = 0.0f;
             float dist = PSVECMag(&d);
             if (m14DC <= 10) {
                 float step = dist - 40.0f;
                 atn::Vector3 pos = m18EC->mPos;
                 step = MIN(step, 1.5f);
                 step = MAX(step, -1.5f);
-                m18EC->mPos = SpiderNeg_unk(d).GetNormalize() * step + pos;
+                atn::Vector3 move = SpiderNeg_unk(d).GetNormalize() * step;
+                CharaTask* chara = m18EC;
+                chara->mPos = move + pos;
                 atn::Vector3 rot = m18EC->mRot;
                 rot.y += m18F8;
                 m18EC->mRot = rot;
@@ -803,7 +806,8 @@ void Em202ForestSpider::vf114() {
                 float step = dist - 40.0f;
                 atn::Vector3 pos = m18EC->mPos;
                 step = MIN(step, m18FC);
-                m18EC->mPos = SpiderNeg_unk(d).GetNormalize() * step + pos;
+                atn::Vector3 move = SpiderNeg_unk(d).GetNormalize() * step;
+                m18EC->mPos = move + pos;
             }
             ok = 1;
         }
@@ -1189,21 +1193,21 @@ int Em202ForestSpider::fn_80277B84(CharaTask* chara) {
 static const char* sArmNodes_unk[6] = {"leftbackarm2",  "leftmiddlearm2",  "leftfrontarm2",
                                        "rightbackarm2", "rightmiddlearm2", "rightfrontarm2"};
 
-// NONMATCHING: 99.59% - registers of the hoisted addresses of the arm position and of the ray end (swapped)
+// inferred: translation of a node matrix (name invented)
 static inline atn::Vector3 NodePos2_unk(MtxPtr m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 
-// NONMATCHING: 99.67% - the address of mPos (origin of the ray) is set up first here, last in the original
-// (the copy of the node position by VecAssign_unk: 99.60 -> 99.67)
+// inferred: position of a character (name invented)
+static inline const atn::Vector3& PosOf_unk(const CharaTask* c) { return c->mPos; }
 void Em202ForestSpider::fn_80277BC0() {
-    const atn::Vector3& origin = mPos;
     int played = 0;
     for (int i = 0; i < 6; i++) {
         MtxPtr m = mMotion.GetNodeMtx_unk(sArmNodes_unk[i]);
         atn::Vector3 to;
         atn::Vector3 pos = NodePos2_unk(m);
         atn::VecAssign_unk(to, pos);
+        const atn::Vector3& origin = PosOf_unk(this);
         to -= origin;
         to.x *= 1.3f;
         to.z *= 1.3f;

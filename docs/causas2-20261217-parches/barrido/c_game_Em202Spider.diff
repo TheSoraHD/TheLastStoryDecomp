@@ -1,0 +1,12 @@
+--- a/src/game/Em202Spider.cpp
++++ b/src/game/Em202Spider.cpp
+@@ -732,8 +732,8 @@
+ // NONMATCHING: 99.12% - the original keeps &mPos in a register for the whole loop (r22) and splits the
+ // scaling of the arm offset per component; 8 variants
+ void Em202Spider::fn_8027F69C() {
++    const atn::Vector3& origin = mPos;
+     int played = 0;
+-    const atn::Vector3& origin = mPos;
+     for (int i = 0; i < 6; i++) {
+         MtxPtr m = mMotion.GetNodeMtx_unk(sArmNodes_unk[i]);
+         atn::Vector3 to;

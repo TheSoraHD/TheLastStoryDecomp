@@ -1,0 +1,22 @@
+--- a/src/game/TacView.cpp
++++ b/src/game/TacView.cpp
+@@ -1066,7 +1066,7 @@
+                     continue;
+                 }
+                 atn::Vector3 center = e->m10;
+-                float r = e->m5C * e->m28;
++                float const& r = e->m5C * e->m28;
+                 float dist = (*pos - center).LengthSqXZ_unk();
+                 if (r >= 15.0f && dist < r * r && dist < best) {
+                     best = dist;
+@@ -1176,8 +1176,9 @@
+                         order[2] = sector > 0 ? sector - 1 : 7;
+                         for (int k = 0; k < 3; k++) {
+                             TacViewSlot_unk* next = slot->mNear[order[k]];
++__typeof__(&m54) const& zp_unk = &m54;
+                             if (next != 0 && !(mA78 == 1 && next->mSel.mState == 0 &&
+-                                               ((CharaTask*)m54.mType)->fn_8016F3D0(next->mSel.m04, 1))) {
++                                               ((CharaTask*)zp_unk->mType)->fn_8016F3D0(next->mSel.m04, 1))) {
+                                 m48 = next->mSel;
+                                 mA80 = 10;
+                                 fn_805A70D4(8, 1.0f);

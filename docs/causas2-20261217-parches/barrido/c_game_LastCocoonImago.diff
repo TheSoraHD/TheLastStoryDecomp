@@ -1,0 +1,11 @@
+--- a/src/game/LastCocoonImago.cpp
++++ b/src/game/LastCocoonImago.cpp
+@@ -1223,7 +1223,7 @@
+             m18F8->m78 = rot;
+             if (mMotion.mTracks[0].m08 >= 85.0f) {
+                 m14BC++;
+-                HitInfo_unk* bullet = fn_80219E6C(0x5BD);
++                HitInfo_unk* const& bullet = fn_80219E6C(0x5BD);
+                 atn::Vector3 dir(0.0f, 0.0f, 1.0f);
+                 atn::Matrix3x4 m;
+                 m.SetRotationY_unk(mRot.y);

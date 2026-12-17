@@ -305,7 +305,7 @@
    "atn::PBoneOutForce",
    "atn::PBoneBasic"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/LinearAllocator.cpp",
@@ -461,7 +461,7 @@
    "atn::SoundRef",
    "atn::SoundManager"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/Task.cpp",
@@ -1144,14 +1144,14 @@
  {
   "name": "atn/D2Anime_unk.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/D3Anime.cpp",
   "classes": [
    "atn::D3Anime"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/D3AnimeInstance.cpp",
@@ -1580,7 +1580,7 @@
   "classes": [
    "Em202SpiderBase"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em203GreaterDaemon.cpp",
@@ -1608,7 +1608,7 @@
   "classes": [
    "Em204Mulue"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em204BigMulue.cpp",
@@ -1622,7 +1622,7 @@
   "classes": [
    "Em204MulueMp"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em205Ogre.cpp",
@@ -1721,7 +1721,7 @@
   "classes": [
    "Em306GurgBeast"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em308InvertCrab.cpp",
@@ -1749,7 +1749,7 @@
   "classes": [
    "Em309GhoulSimple"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em310Gargoyle.cpp",
@@ -1882,7 +1882,7 @@
   "classes": [
    "EnvSeManager"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/EnvSeBase.cpp",
@@ -2073,7 +2073,7 @@
   "classes": [
    "gmk::AutomaticDoor"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "gmk/PlayEffect.cpp",
@@ -2199,7 +2199,7 @@
   "classes": [
    "gmk::MotionObject"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "gmk/SkeltonsMirror.cpp",
@@ -2325,7 +2325,7 @@
   "classes": [
    "gmk::RotaryRoom"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "gmk/SparkCube.cpp",
@@ -2468,7 +2468,7 @@
    "gmk::ItemSlotAnimeBuffer",
    "RecycleBuffer<gmk::ItemSlotAnime>"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/LastCocoonChrysalis.cpp",
@@ -2535,7 +2535,7 @@
    "atn::LoadEffect",
    "atn::LH_Effect"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/LH_Efp.cpp",
@@ -2572,7 +2572,7 @@
    "atn::LoadMaterial",
    "atn::LH_Material"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/LH_Model.cpp",
@@ -2829,7 +2829,7 @@
   "classes": [
    "MP::D2AMpMenuCockpit"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "MP/D2AMpMenuFriend.cpp",
@@ -2975,7 +2975,7 @@
   "classes": [
    "NewCampPartsStatus"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/NewCampPartsTop.cpp",
@@ -3278,7 +3278,7 @@
   "classes": [
    "TownTask"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/TownTpcLoader.cpp",
@@ -3563,7 +3563,7 @@
   "classes": [
    "atn::PostFxRain"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/MapInstance_unk.cpp",
@@ -3695,7 +3695,7 @@
   "classes": [
    "atn::PostFxGodRay"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/Scene.cpp",
@@ -3774,7 +3774,7 @@
    "chr::ControlMountleQuadruped",
    "chr::ControlMountle"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/PlayerInput_unk.cpp",
@@ -3815,7 +3815,7 @@
  {
   "name": "game/DamageCalc_unk.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/ItemManager_unk.cpp",

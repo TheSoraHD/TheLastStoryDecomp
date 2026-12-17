@@ -87,7 +87,7 @@ void SoftKeyboardBase<T, N>::vf0C() {
             }
         }
         if (m2428) {
-            m2428(old, m241C, &mKeys[old][m241C], m2418, m241C, &mKeys[m2418][m241C]);
+            m2428(old, m241C, mKeys[old][m241C], m2418, m241C, mKeys[m2418][m241C]);
         }
     }
     if (fn_800C6FB4()) {
@@ -105,7 +105,7 @@ void SoftKeyboardBase<T, N>::vf0C() {
             }
         }
         if (m2428) {
-            m2428(old, m241C, &mKeys[old][m241C], m2418, m241C, &mKeys[m2418][m241C]);
+            m2428(old, m241C, mKeys[old][m241C], m2418, m241C, mKeys[m2418][m241C]);
         }
     }
     if (fn_800C7040()) {
@@ -123,7 +123,7 @@ void SoftKeyboardBase<T, N>::vf0C() {
             }
         }
         if (m2428) {
-            m2428(m2418, old, &mKeys[m2418][old], m2418, m241C, &mKeys[m2418][m241C]);
+            m2428(m2418, old, mKeys[m2418][old], m2418, m241C, mKeys[m2418][m241C]);
         }
     }
     if (fn_800C70CC()) {
@@ -141,7 +141,7 @@ void SoftKeyboardBase<T, N>::vf0C() {
             }
         }
         if (m2428) {
-            m2428(m2418, old, &mKeys[m2418][old], m2418, m241C, &mKeys[m2418][m241C]);
+            m2428(m2418, old, mKeys[m2418][old], m2418, m241C, mKeys[m2418][m241C]);
         }
     }
     if (m240C != 0) {
@@ -151,7 +151,7 @@ void SoftKeyboardBase<T, N>::vf0C() {
                 Key& key = mKeys[row][col];
                 if (key.m00 != 0 && key.m04 != 0 && fn_800C6128(key.m04)) {
                     if (m2428) {
-                        m2428(m2418, m241C, &mKeys[m2418][m241C], row, col, &key);
+                        m2428(m2418, m241C, mKeys[m2418][m241C], row, col, key);
                     }
                     m2418 = row;
                     m241C = col;
@@ -172,7 +172,7 @@ void SoftKeyboardBase<T, N>::vf0C() {
                 if (key.m00 != 0 && key.m04 != 0 && key.Contains_unk(pos)) {
                     if (m2418 != row || m241C != col) {
                         if (m2428) {
-                            m2428(m2418, m241C, &mKeys[m2418][m241C], row, col, &mKeys[row][col]);
+                            m2428(m2418, m241C, mKeys[m2418][m241C], row, col, mKeys[row][col]);
                         }
                         m2418 = row;
                         m241C = col;
@@ -189,13 +189,13 @@ void SoftKeyboardBase<T, N>::vf0C() {
     if (fn_800C7158()) {
         T c = mKeys[m2418][m241C].m04;
         if (m243C) {
-            m243C(m2418, m241C, &mKeys[m2418][m241C]);
+            m243C(m2418, m241C, mKeys[m2418][m241C]);
         } else {
             fn_800C6E60(c);
         }
     } else if (fn_800C71D0()) {
         if (m2450) {
-            m2450(m2418, m241C, &mKeys[m2418][m241C]);
+            m2450(m2418, m241C, mKeys[m2418][m241C]);
         }
     } else if (fn_800C7248()) {
         if (m2464) {
@@ -224,7 +224,7 @@ void SoftKeyboardBase<T, N>::vf10() {
         for (int col = 0; col < 32; col++) {
             Key& key = mKeys[row][col];
             if (key.m00 != 0 && key.m04 != 0) {
-                m24A0(row, col, &key, m2424 == &key);
+                m24A0(row, col, key, m2424 == &key);
             }
         }
     }
@@ -388,7 +388,7 @@ void SoftKeyboardBase<T, N>::fn_800C7568(int row, int col) {
         m2418 = row;
         m241C = col;
         if (m2428) {
-            m2428(oldRow, oldCol, &mKeys[oldRow][oldCol], m2418, m241C, &mKeys[m2418][m241C]);
+            m2428(oldRow, oldCol, mKeys[oldRow][oldCol], m2418, m241C, mKeys[m2418][m241C]);
         }
     }
 }
@@ -397,7 +397,8 @@ void SoftKeyboardBase<T, N>::fn_800C7568(int row, int col) {
 // order and their weak helpers after them, as in the original
 template class SoftKeyboardBase<wchar_t, 0>;
 
-bool SoftKey_unk::Contains_unk(const Pos2_unk& p) const {
+template <class T, int N>
+bool SoftKeyboardBase<T, N>::Key::Contains_unk(const Pos2_unk& p) const {
     return mMin.x <= p.x && p.x < mMax.x && mMin.y <= p.y && p.y < mMax.y;
 }
 

@@ -165,9 +165,17 @@ RotaryRoom::~RotaryRoom() {
     }
 }
 
-// NONMATCHING: 96.23% - saved registers of the counters and the stack slots of the temporaries
-// differ; the locator loop recomputes the box address; the collision flags are reloaded before each
-// write in the original (as in vf10). Emits the weak MapPartsBase::vf24 and RotaryEntry_unk ctor.
+// inferred: scale of a model from its matrix (name invented)
+static inline void SetModelScale_unk(atn::Model* model, const atn::Matrix3x4& m) {
+    model->m54 = MaxScale_unk(m);
+}
+// inferred: places a model of the room at a matrix (name invented)
+static inline void PlaceModel_unk(atn::Model* model, const atn::Matrix3x4& m) {
+    *(atn::Matrix3x4*)model->mMtx.m = m;
+    SetModelScale_unk(model, m);
+}
+
+// Emits the weak MapPartsBase::vf24 and RotaryEntry_unk ctor.
 int RotaryRoom::vf0C() {
     if (fn_803EC91C() == 0) {
         m54 = 1;
@@ -193,24 +201,20 @@ int RotaryRoom::vf0C() {
             mEntries.Resize_unk(count, 0);
             fn_80424AD4();
             for (unsigned int i = 0; i < mEntries.mSize; i++) {
-                RotaryEntry_unk& e = mEntries.mData[i];
-                __SetTrans_unk(e.mMtx, e.mMtx.GetTrans_unk() + m6C);
+                RotaryEntry_unk& e = mEntries[i];
+                atn::Vector3 pos = e.mMtx.GetTrans_unk();
+                __SetTrans_unk(e.mMtx, pos + m6C);
                 switch (e.mType) {
-                case 0: {
-                    atn::Model* model = (atn::Model*)e.mObject;
-                    *(atn::Matrix3x4*)model->mMtx.m = e.mMtx;
-                    model->m54 = MaxScale_unk(e.mMtx);
+                case 0:
+                    PlaceModel_unk((atn::Model*)e.mObject, e.mMtx);
                     break;
-                }
                 case 4:
                     ((atn::ModelInstance*)e.mObject)->fn_8009EE30(e.mMtx);
                     break;
-                case 5: {
-                    GimmickCommon* g = (GimmickCommon*)e.mObject;
-                    g->m6C = g->m6C + m6C;
-                    g->m78 = g->m78 + m78;
+                case 5:
+                    ((GimmickCommon*)e.mObject)->m6C = ((GimmickCommon*)e.mObject)->m6C + m6C;
+                    ((GimmickCommon*)e.mObject)->m78 = ((GimmickCommon*)e.mObject)->m78 + m78;
                     break;
-                }
                 }
             }
             for (MapPartsBase* part = mGroup->mParts; part != 0; part = part->mNext) {
@@ -219,24 +223,27 @@ int RotaryRoom::vf0C() {
                     for (unsigned int j = 0; j < areas->mAreas.mSize; j++) {
                         MapArea* area = areas->mAreas.mData[j];
                         for (unsigned int k = 0; k < area->mSegments.mSize; k++) {
-                            area->mSegments.mData[k].mMin += m6C;
-                            area->mSegments.mData[k].mMax += m6C;
+                            atn::AABB_unk& seg = area->mSegments[k];
+                            seg.mMin += m6C;
+                            seg.mMax += m6C;
                         }
                     }
                 }
             }
             for (unsigned int i = 0; i < 25; i++) {
-                if (mColli[i].mHash != 0) {
+                RotaryColli_unk& colli = mColli[i];
+                if (colli.mHash != 0) {
                     for (MapPartsBase* part = mGroup->mParts; part != 0; part = part->mNext) {
                         if (part->mType == 6) {
                             MapPartsArea* areas = (MapPartsArea*)part;
                             for (unsigned int j = 0; j < areas->mAreas.mSize; j++) {
-                                if (areas->mAreas.mData[j]->mHash == mColli[i].mHash) {
-                                    mColli[i].m08 = areas;
+                                MapArea* area = areas->mAreas.mData[j];
+                                if (area->mHash == colli.mHash) {
+                                    colli.m08 = areas;
                                     break;
                                 }
                             }
-                            if (mColli[i].m08 != 0) {
+                            if (colli.m08 != 0) {
                                 break;
                             }
                         }
@@ -247,11 +254,10 @@ int RotaryRoom::vf0C() {
             box.mMin = atn::Vector3(1e16f, 1e16f, 1e16f);
             box.mMax = atn::Vector3(-1e16f, -1e16f, -1e16f);
             for (MapPartsBase* part = mGroup->mParts; part != 0; part = part->mNext) {
-                atn::AABB_unk pbox = part->vf24(0);
-                box = box.Merge_unk(pbox);
+                box = box.Merge_unk(part->vf24(0));
             }
-            mGroup->mBox.mMin = box.mMin;
-            mGroup->mBox.mMax = box.mMax;
+            MapTask* group = mGroup;
+            group->mBox = box;
             UpdateColli_unk();
             fn_80425498();
         }
@@ -355,20 +361,7 @@ void RotaryRoom::fn_80424AD4() {
     }
 }
 
-// The model of case 0 goes through PlaceModel_unk/SetModelScale_unk/MaxScale_unk (the model pointer is
-// a parameter of an inline: last saved register; the column temporaries one level deeper, as in the
-// original stack).
 // inferred: places every entry rotated by t (0 to 1) of the rotation offset around the room position
-// inferred: scale of a model from its matrix (name invented)
-static inline void SetModelScale_unk(atn::Model* model, const atn::Matrix3x4& m) {
-    model->m54 = MaxScale_unk(m);
-}
-// inferred: places a model of the room at a matrix (name invented)
-static inline void PlaceModel_unk(atn::Model* model, const atn::Matrix3x4& m) {
-    *(atn::Matrix3x4*)model->mMtx.m = m;
-    SetModelScale_unk(model, m);
-}
-
 void RotaryRoom::fn_80424FB4(float t) {
     for (unsigned int i = 0; i < mEntries.mSize; i++) {
         RotaryEntry_unk& e = mEntries.mData[i];
@@ -394,7 +387,11 @@ void RotaryRoom::fn_80424FB4(float t) {
     }
 }
 
-// NONMATCHING: 99.74% - registers of the area list and the list index in the first branch
+// inferred: area list whose segments are moved back (name invented)
+struct AreaRef_unk {
+    MapPartsArea* mArea;
+};
+
 // inferred: shows the area list of the current state and moves the others far away (sFar)
 void RotaryRoom::fn_80425498() {
     RotaryColli_unk* colli = mColli;
@@ -406,9 +403,10 @@ void RotaryRoom::fn_80425498() {
         if (i == m54) {
             mGroup->fn_804A0EFC(colli->m08);
             if (colli->m0C) {
-                MapPartsArea* areas = colli->m08;
-                for (unsigned int j = 0; j < areas->mAreas.size(); j++) {
-                    MapArea* a = areas->mAreas[j];
+                AreaRef_unk ref;
+                ref.mArea = colli->m08;
+                for (unsigned int j = 0; j < ref.mArea->mAreas.size(); j++) {
+                    MapArea* a = ref.mArea->mAreas[j];
                     for (unsigned int k = 0; k < a->mSegments.size(); k++) {
                         atn::AABB_unk& seg = a->mSegments[k];
                         seg.mMin -= sFar;

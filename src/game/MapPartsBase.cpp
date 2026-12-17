@@ -336,9 +336,6 @@ void MapPartsArea::ParseScene(atn::Scene* scene, atn::CsvTab& csv) {
 
 // inferred: reads the areas of the csv: the scene settings go to the current area (ParseScene), "AREA"
 // starts a new one with its first box and the fog, ambient color and key light of the current scene
-// NONMATCHING: 94.02% - the original keeps the current area in r28 (stored to the stack for push_back and
-// reloaded after it; here the new area is read back from the stack), other registers, and the offsets of
-// the keys in the string pool (ParseScene and vf1C, which come first and last in the pool, are not written)
 void MapPartsArea::fn_80494354() {
     atn::CsvTab csv(mFile.fn_80470580(), mFile.fn_8047059C());
     MapArea* area = 0;
@@ -351,9 +348,10 @@ void MapPartsArea::fn_80494354() {
             ParseScene(&area->mScene, csv);
         } else if (strcmp(key, "AREA") == 0) {
             MapArea* newArea = new ((MemoryTag)12, "", "", 0) MapArea;
-            strncpy(newArea->mName, csv.fn_8005B9CC(), 0x20);
-            newArea->mName[0x1F] = 0;
-            newArea->mHash = fn_800DC6B4(newArea->mName);
+            MapArea* added = newArea; // inferred: the original keeps the pointer in a register and in the stack
+            strncpy(added->mName, csv.fn_8005B9CC(), 0x20);
+            added->mName[0x1F] = 0;
+            added->mHash = fn_800DC6B4(added->mName);
             atn::AABB_unk box;
             box.mMin.x = fn_800DC288(csv.fn_8005B9CC());
             box.mMin.y = fn_800DC288(csv.fn_8005B9CC());
@@ -361,12 +359,12 @@ void MapPartsArea::fn_80494354() {
             box.mMax.x = fn_800DC288(csv.fn_8005B9CC());
             box.mMax.y = fn_800DC288(csv.fn_8005B9CC());
             box.mMax.z = fn_800DC288(csv.fn_8005B9CC());
-            newArea->mSegments.push_back(box);
-            *newArea->mScene.GetFog() = *fn_8008B964()->GetScene()->GetFog();
-            newArea->mScene.GetAmbientLight() = fn_8008B964()->GetScene()->GetAmbientLight();
-            newArea->mScene.AddLight_unk(*Event::GetViewLight_unk(fn_8008B964()));
-            newArea->mEffConfig = 0;
-            newArea->mRainPart = 0;
+            added->mSegments.push_back(box);
+            *added->mScene.GetFog() = *fn_8008B964()->GetScene()->GetFog();
+            added->mScene.GetAmbientLight() = fn_8008B964()->GetScene()->GetAmbientLight();
+            added->mScene.AddLight_unk(*Event::GetViewLight_unk(fn_8008B964()));
+            added->mEffConfig = 0;
+            added->mRainPart = 0;
             mAreas.push_back(newArea);
             area = newArea;
         } else if (strcmp(key, "AREA_BOX") == 0) {
@@ -422,8 +420,11 @@ inline void fn_804948F0(float* values, atn::CsvBase<char, 9, 13, 34>* csv) {
 // inferred: debug menu items (atn/MindowsCommon.h; folders are void* as in the other users)
 extern "C" int sprintf(char* buf, const char* format, ...);
 
+// inferred: element of the array of a vector (name invented)
+static inline MapArea*& AreaAt_unk(MapArea** areas, unsigned int i) {
+    return areas[i];
+}
 // inferred: debug menu of the areas: a folder per area with its scene settings, boxes and lights
-// NONMATCHING: 99.90% - mAreas[i] in the box/light loop conditions is added as offset+base (original base+offset).
 void MapPartsArea::vf1C(atn::MindowsFolder* menu) {
     for (int i = 0; i < mAreas.size(); i++) {
         atn::MindowsFolder* folder = menu->fn_8008937C(mAreas[i]->mName);
@@ -486,16 +487,16 @@ void MapPartsArea::vf1C(atn::MindowsFolder* menu) {
             clouds->fn_800874C8("BlendMode", &light->m00, 0, 6, 1, 0, 0);
             clouds->fn_800874C8("Frame Rate", &light->m48, 0, 1000, 1, 0, 0);
         }
-        for (unsigned int j = 0; j < mAreas[i]->mSegments.size(); j++) {
-            atn::AABB_unk& box = mAreas[i]->mSegments[j];
+        for (unsigned int j = 0; j < AreaAt_unk(mAreas.mData, i)->mSegments.size(); j++) {
+            atn::AABB_unk& box = AreaAt_unk(mAreas.mData, i)->mSegments[j];
             folder->fn_80087E9C("Box Min", &box.mMin.x, -1000000.0f, 1000000.0f, 1.0f, 0, 0);
             folder->fn_80087E9C("Box Max", &box.mMax.x, -1000000.0f, 1000000.0f, 1.0f, 0, 0);
         }
-        for (int j = 0; j < mAreas[i]->mScene.fn_800C23E8(); j++) {
+        for (int j = 0; j < AreaAt_unk(mAreas.mData, i)->mScene.fn_800C23E8(); j++) {
             char name[0x100];
             sprintf(name, "Light %d", j);
             atn::MindowsFolder* lightFolder = folder->fn_8008937C(name);
-            mAreas[i]->mScene.GetLight(j)->fn_80079BC8(lightFolder);
+            AreaAt_unk(mAreas.mData, i)->mScene.GetLight(j)->fn_80079BC8(lightFolder);
         }
         mAreas[i]->mScene.fn_800C2E30(folder);
     }
@@ -555,10 +556,20 @@ atn::AABB_unk MapPartsArea::vf24(atn::AABBTree* tree) {
 
 extern "C" int fn_80070D04(const MapPartsAreaParam_unk* cylinder, const atn::Sphere* sphere); // inferred: cylinder hit by the sphere
 
+// inferred: iterator of a vector, a class that holds a pointer (as std::__string_iterator_unk); name invented
+struct AreaIter_unk {
+    AreaIter_unk(MapArea** p) : mPtr(p) {}
+    MapArea* operator*() const { return *mPtr; }
+    AreaIter_unk& operator++() {
+        ++mPtr;
+        return *this;
+    }
+    bool operator!=(const AreaIter_unk& o) const { return mPtr != o.mPtr; }
+    MapArea** mPtr;
+};
 // inferred: area whose boxes or cylinders are hit by the sphere
-// NONMATCHING: 98.55% - the original keeps the area iterator in r31 and the element offset in r30
 MapArea* MapPartsArea::fn_804962B0(const atn::Sphere* sphere) {
-    for (MapArea** it = mAreas.begin(); it != mAreas.end(); it++) {
+    for (AreaIter_unk it(mAreas.begin()); it != AreaIter_unk(mAreas.end()); ++it) {
         for (unsigned int i = 0; i < (*it)->mSegments.size(); i++) {
             if ((*it)->mSegments[i].fn_800709F4(&sphere->mCenter) != 0) {
                 return *it;

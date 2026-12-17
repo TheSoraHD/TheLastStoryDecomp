@@ -1,0 +1,36 @@
+--- a/src/atn/Model.cpp
++++ b/src/atn/Model.cpp
+@@ -728,7 +728,7 @@
+             lbl_8087EEB8->fn_800697D8(msg);
+             index = -4;
+         }
+-        m104.m08[lod].mData[i] = index;
++        m104.m08[lod][i] = index;
+     }
+ }
+ 
+@@ -1112,7 +1112,7 @@
+             sBlinkDir_unk *= -1.0f;
+         }
+         sBlink_unk = ClampRef_unk(v, 0.0f, 1.0f);
+-        m15C->mMaterials.mData[0]->mColor =
++        m15C->mMaterials[0]->mColor =
+             ToGXColor_unk(m14C, m150, m154, m158);
+     }
+     MaterialSet_unk* mats = &m104;
+@@ -2149,13 +2149,13 @@
+     Res_unk* res;
+     mD8.clear();
+     for (int i = 0; i < GetRes_unk()->m44; i++) {
+-        mE4.mData[i] = -1;
++        mE4[i] = -1;
+     }
+     mD8 = edits;
+     for (unsigned int i = 0; i < mD8.mSize; i++) {
+         res = GetRes_unk();
+         for (int j = 0; j < res->m44; j++) {
+-            if (res->m48[j]->m14 == mD8.mData[i].m00) {
++            if (res->m48[j]->m14 == mD8[i].m00) {
+                 mE4.mData[j] = i;
+                 break;
+             }

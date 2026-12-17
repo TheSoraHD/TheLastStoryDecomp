@@ -407,8 +407,12 @@ void D2AMpMenuFriend::fn_804B7F88() {
     }
 }
 
-// NONMATCHING: 99.94% - register of `result` (r28 in the original; tried it declared at the top and
-// without the list local)
+// inferred: error code of the friend list
+struct FriendError_unk {
+    int mCode;
+    const int& Get_unk() const { return mCode; }
+};
+
 void D2AMpMenuFriend::fn_804B83F4() {
     if (D2ACommonDialog::sInstance->m4C != 0) {
         if (D2ACommonDialog::sInstance->fn_804AC734() != 0) {
@@ -457,8 +461,9 @@ void D2AMpMenuFriend::fn_804B83F4() {
             }
             lbl_8087F628->mFriendList.fn_8050EBC8(code, 0);
             MpFriendList_unk* list = &lbl_8087F628->mFriendList;
-            int result = list->mA04;
-            if (result == 0) {
+            FriendError_unk error;
+            error.mCode = list->mA04;
+            if (error.Get_unk() == 0) {
                 list->fn_8050EAE8();
                 fn_804F7EF0(&lbl_8087F628->mFriendList, 0x9F0);
                 m248 = 1;
@@ -467,13 +472,13 @@ void D2AMpMenuFriend::fn_804B83F4() {
             } else {
                 D2ACommonDialog::sInstance->fn_804AC83C(0, 1.0f, 1);
                 D2ACommonDialog::sInstance->fn_804ACD10();
-                if (result == 3) {
+                if (error.Get_unk() == 3) {
                     D2ACommonDialog::sInstance->fn_804AD1EC(lbl_8087F86C->Get_unk(0xEC));
                     fn_80117228(11);
-                } else if (result == 1) {
+                } else if (error.Get_unk() == 1) {
                     D2ACommonDialog::sInstance->fn_804AD1EC(lbl_8087F86C->Get_unk(0xED));
                     fn_80117228(11);
-                } else if (result == 2) {
+                } else if (error.Get_unk() == 2) {
                     D2ACommonDialog::sInstance->fn_804AD1EC(lbl_8087F86C->Get_unk(0xF5));
                     fn_80117228(11);
                 }
@@ -585,7 +590,15 @@ void D2AMpMenuFriend::fn_804B8E14() {
     }
 }
 
-// NONMATCHING: 97.70% - register allocation (the original uses one register less before the loop:
+// inferred: layout of a menu task through two accessors, as the original takes it in some calls (names invented)
+static inline atn::D2A_Layout_unk* LayoutOfData_unk(atn::D2A_Data* data) {
+    return &data->m10;
+}
+static inline atn::D2A_Layout_unk* LayoutOf_unk(MpD2A_unk* task) {
+    return LayoutOfData_unk(&task->mData);
+}
+
+// NONMATCHING: 99.18% - register allocation (the original uses one register less before the loop:
 // this in r17)
 void D2AMpMenuFriend::fn_804B9014() {
     char name[0x40] = {0};
@@ -594,15 +607,15 @@ void D2AMpMenuFriend::fn_804B9014() {
     MpFriendList_unk* list = &lbl_8087F628->mFriendList;
     rect = GetPaneRect_unk(m250, "basePoint");
     m254->fn_801F4728("pos0030(1)", &rect);
-    SetPaneText_unk(&m254->mData.m10, "string0028(1)", list->mName);
+    SetPaneText_unk(LayoutOf_unk(m254), "string0028(1)", list->mName);
     unsigned long long code = list->mFriendKey;
     if (code != 0) {
         m254->SetNumber_unk("code_first", code % 10000, -4);
         m254->SetNumber_unk("code_second", (code / 10000) % 10000, -4);
         m254->SetNumber_unk("code_third", (code / 10000 / 10000) % 10000, -4);
-        SetPaneValue3_unk(&m254->mData.m10, "showError", 0.0f);
+        SetPaneValue3_unk(LayoutOf_unk(m254), "showError", 0.0f);
     } else {
-        SetPaneValue3_unk(&m254->mData.m10, "showError", 1.0f);
+        SetPaneValue3_unk(LayoutOf_unk(m254), "showError", 1.0f);
     }
     const wchar_t* text;
     if (lbl_8087F610->mStateVar.mValue == 7) {
@@ -610,7 +623,7 @@ void D2AMpMenuFriend::fn_804B9014() {
     } else {
         text = lbl_8087F86C->Get_unk(0x11F);
     }
-    SetPaneText_unk(&m254->mData.m10, "string0027(1)", text);
+    SetPaneText_unk(LayoutOf_unk(m254), "string0027(1)", text);
     for (int i = 0; i < 10; i++) {
         unsigned int index = i + m2C8;
         sprintf(name, "null_00%02d(1)", nulls[i]);
@@ -619,35 +632,34 @@ void D2AMpMenuFriend::fn_804B9014() {
         if (index < mIds.size()) {
             unsigned long long fc = list->fn_8050F764(mIds[index]);
             if (list->fn_8050F868(mIds[index]) == 0) {
-                SetPaneText_unk(&m258[i]->mData.m10, "string0028(1)", lbl_8087F86C->Get_unk(0x120));
+                SetPaneText_unk(LayoutOf_unk(m258[i]), "string0028(1)", lbl_8087F86C->Get_unk(0x120));
             } else {
                 const wchar_t* str = list->fn_8050F724(mIds[index]);
-                SetPaneText_unk(&m258[i]->mData.m10, "string0028(1)", str[0] == 0 ? lbl_8087F86C->Get_unk(0x122) : str);
+                SetPaneText_unk(LayoutOf_unk(m258[i]), "string0028(1)", str[0] == 0 ? lbl_8087F86C->Get_unk(0x122) : str);
             }
-            SetPaneValue3_unk(&m258[i]->mData.m10, "showList", 1.0f);
+            SetPaneValue3_unk(LayoutOf_unk(m258[i]), "showList", 1.0f);
             m258[i]->SetNumber_unk("code_first", fc % 10000, -4);
             m258[i]->SetNumber_unk("code_second", (fc / 10000) % 10000, -4);
             m258[i]->SetNumber_unk("code_third", (fc / 10000 / 10000) % 10000, -4);
-            SetPaneValue3_unk(&m258[i]->mData.m10, "showError", 0.0f);
+            SetPaneValue3_unk(LayoutOf_unk(m258[i]), "showError", 0.0f);
             if (lbl_8087F628->mState >= 8) {
-                SetPaneText_unk(&m258[i]->mData.m10, "string0027(1)", lbl_8087F86C->Get_unk(fn_804B988C(mIds[index])));
+                SetPaneText_unk(LayoutOf_unk(m258[i]), "string0027(1)", lbl_8087F86C->Get_unk(fn_804B988C(mIds[index])));
             } else {
-                SetPaneText_unk(&m258[i]->mData.m10, "string0027(1)", L"");
+                SetPaneText_unk(LayoutOf_unk(m258[i]), "string0027(1)", L"");
             }
         } else {
-            SetPaneValue3_unk(&m258[i]->mData.m10, "showList", 0.0f);
-            SetPaneText_unk(&m258[i]->mData.m10, "code_first", L"");
-            SetPaneText_unk(&m258[i]->mData.m10, "code_second", L"");
-            SetPaneText_unk(&m258[i]->mData.m10, "code_third", L"");
-            SetPaneText_unk(&m258[i]->mData.m10, "string0028(1)", L"");
-            SetPaneText_unk(&m258[i]->mData.m10, "string0027(1)", L"");
+            SetPaneValue3_unk(LayoutOf_unk(m258[i]), "showList", 0.0f);
+            SetPaneText_unk(LayoutOf_unk(m258[i]), "code_first", L"");
+            SetPaneText_unk(LayoutOf_unk(m258[i]), "code_second", L"");
+            SetPaneText_unk(LayoutOf_unk(m258[i]), "code_third", L"");
+            SetPaneText_unk(LayoutOf_unk(m258[i]), "string0028(1)", L"");
+            SetPaneText_unk(LayoutOf_unk(m258[i]), "string0027(1)", L"");
             m258[i]->mSpeed = 0.0f;
             m258[i]->mFrame = 0.0f;
         }
     }
 }
 
-// NONMATCHING: 99.80% - index/layout registers of the L"" text
 void D2AMpMenuFriend::fn_804B9694() {
     char name[0x40] = {0};
     MpFriendList_unk* list = &lbl_8087F628->mFriendList;
@@ -660,11 +672,9 @@ void D2AMpMenuFriend::fn_804B9694() {
         int msg = fn_804B988C(mIds[index]);
         Play_unk(m258[i], 1, 0.0f);
         if (lbl_8087F628->mState >= 8) {
-            const wchar_t* text = lbl_8087F86C->Get_unk(msg);
-            atn::D2A_Layout_unk* layout = &m258[i]->mData.m10;
-            layout->fn_801FEE08(fn_800DC6B4("string0027(1)"), text);
+            SetPaneText_unk(LayoutOf_unk(m258[i]), "string0027(1)", lbl_8087F86C->Get_unk(msg));
         } else {
-            SetPaneText_unk(&m258[i]->mData.m10, "string0027(1)", L"");
+            SetPaneText_unk(LayoutOf_unk(m258[i]), "string0027(1)", L"");
         }
         if (msg == 0x11B) {
             m258[i]->mFrame = 3.0f;

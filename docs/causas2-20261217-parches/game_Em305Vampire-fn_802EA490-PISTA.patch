@@ -1,0 +1,47 @@
+--- a/src/game/Em305Vampire.cpp
++++ b/src/game/Em305Vampire.cpp
+@@ -520,6 +520,15 @@
+     return 0;
+ }
+ 
++static inline void SetJump_unk(Em305Vampire* p, const atn::Vector3& from, const atn::Vector3& to) {
++    p->m1544 = from;
++    p->m1550 = to;
++}
++
++static inline atn::Vector3 MoveOf_unk(const RouteWalker_unk& w) {
++    return w.m58;
++}
++
+ // NONMATCHING: 98.82% - the original loads the next route point with lwzux (address kept for the copy) and
+ // r3/r4 of the two vector copies (__VecCopy family); ~12 forms
+ // inferred: movement along the route; when the walker goes through a door of "door_route" it starts state 8
+@@ -529,12 +538,14 @@
+     atn::Vector3 rot = mRot;
+     if (m55C == 7) {
+         mRoute.fn_80126214();
+-        atn::Vector3 v = mRoute.m58;
++        atn::Vector3 v = MoveOf_unk(mRoute);
+         if (lbl_8087F430 != 0 && lbl_8087F430->m10D8 != 0 && mRoute.mDestPoint > 0 && mRoute.mPointA > 0) {
+             GameScene* table = lbl_8087F430->m10D8;
+-            int a = table->m98.mData[mRoute.mDestPoint - 1].mId;
+-            gs::MovePoint* to = &table->m98.mData[mRoute.mPointA - 1];
+-            int b = to->mId;
++            int a;
++            int b;
++            gs::MovePoint* to = &table->m98[mRoute.mPointA - 1];
++            b = to->mId;
++            a = table->m98[mRoute.mDestPoint - 1].mId;
+             VampireDoor_unk* door = FindDoor_unk(a, b);
+             if (door != 0) {
+                 atn::Vector3 dest = to->mPos;
+@@ -548,8 +559,7 @@
+                 mMotion.mTracks[0].m20 = 1.0f;
+                 mMotion.mTracks[0].m0C = 1.0f;
+                 mMotion.fn_80097C08(0, 2, 0.0f, 1, 0, 1, 0.1f);
+-                m1544 = mPos;
+-                m1550 = dest;
++                SetJump_unk(this, mPos, dest);
+                 m155C = door;
+                 return;
+             }

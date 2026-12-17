@@ -3223,19 +3223,23 @@ inline void SetKeyInt_unk(int i, const char* name, int value, unsigned int flags
     net->mKeys[i] = atn::net::NetFilterKey_unk(name, value, flags);
 }
 
-// NONMATCHING: 99.44% - r30/r31 of the manager and the friend list swapped, registers of the fourth key
+// inferred: value of the fourth key, kept by the friend list (name invented)
+static inline int PPFilterValue_unk(const MpFriendList_unk* list) {
+    return list->m1E8;
+}
+
 // inferred: sets the four int keys of the matchmaking filter (mode, m54C, m550 and a value of the friend list) and
 // starts the search
 int PPManager2_unk::fn_804DB474() {
     atn::net::Manager* net = lbl_8087F628;
-    MpFriendList_unk* list = &net->mFriendList;
+    MpFriendList_unk* const& list = PPFriendList_unk();
     for (int i = 0; i < 8; i++) {
         net->mKeys[i].mType = 0;
     }
     SetKeyInt_unk(0, list->fn_8050F8B0(0), this->mMode, 0);
     SetKeyInt_unk(1, list->fn_8050F8B0(1), this->m54C, 0);
     SetKeyInt_unk(2, list->fn_8050F8B0(2), this->m550, 1);
-    SetKeyInt_unk(3, list->fn_8050F8B0(3), list->m1E8, 1);
+    SetKeyInt_unk(3, list->fn_8050F8B0(3), PPFilterValue_unk(list), 1);
     int result = lbl_8087F628->fn_80509B20(0);
     this->mStateVar.fn_804FB220(11);
     return result;
@@ -5514,8 +5518,9 @@ void PPManager2_unk::fn_804E7628() {
 // inferred: sends the state of the own character, of the characters of this aid and of the other
 // characters (messages 0x1017 and 0x101E)
 // NONMATCHING: 99.19% - over the inline budget as in the original (the padded fn_804E80C8): every accessor
-// is called with bl; left: the empty PPCharaEntry_unk constructor is called (the original has no call
-// and no copy of it) and own/the second operand of mMove swapped (r28/r29) in the first block (regperm, ceros-20261210)
+// is called with bl; left: the empty PPCharaEntry_unk constructor is called (the original copies the entry with a
+// copy constructor, fn_804E7434: 99.74 with it, but fn_804E9C64 loses 0.3) and own/the second operand of mMove swapped (r28/r29) in the first block (regperm, ceros-20261210;
+// causas2-20261217: references, an inline of the block or of the getter: equal or worse)
 void PPManager2_unk::fn_804E7AC0() {
     fn_804EB870();
     int slot;
@@ -6095,7 +6100,6 @@ static inline float RandWarpOffset_unk() {
     return 5.0f * ((rand() % 1001) / 1000.0f) - 2.5f;
 }
 
-// NONMATCHING: 99.91% - register of the count of the list (the original reuses the one of the index)
 // inferred: places the character of a player on a warp point of its team: the kept one of its slot (m56C,
 // `keep`), else (in game mode 0, or 1 without `b`) the next one after the last chosen (m608) far enough from the
 // other players (50), else a random one, with a random offset; the main player keeps the choice in m608
@@ -6121,9 +6125,8 @@ void PPManager2_unk::fn_804EAA84(CharaTask* chara, int keep, int b) {
         if (keep != 0) {
             sel = this->m56C.m[index];
         } else if (this->mMode != 2 && (this->mMode == 0 || b == 0)) {
-            unsigned int num;
-            if (this->m608 >= 0 && (num = list.size()) > 2) {
-                sel = (this->m608 + rand() % (num - 2) + 1) % num;
+            if (this->m608 >= 0 && list.size() > 2) {
+                sel = (this->m608 + rand() % (list.size() - 2) + 1) % list.size();
                 gs::WarpPoint* point = list[sel];
                 int ok = 1;
                 for (int i = 0; i < (int)this->mPlayers.size(); i++) {
@@ -7026,13 +7029,9 @@ extern "C" void fn_804F4FC4(int aid);
 extern "C" void fn_804F50C4(unsigned int aid);
 extern "C" const void* fn_804EE4E4(const void* data);
 
-// NONMATCHING: 99.16% - the zero of m99B0 and the switch value in other registers (the original passes the
-// unsigned char of the type in r4 to the handlers fn_804EFF74, fn_804F1564, fn_804F2040 and fn_804F2450; see the notes
-// of escribir-20261116 qG3)
 // inferred: receive loop: the packet of `aid` (a new player gets a slot), then each of its messages goes to
 // its handler (in the work buffer); the answer asked by message 0x35 is sent after the loop
 extern "C" int fn_804EE040(unsigned int aid, void* data, unsigned int size) {
-    int type;
     fn_804D1694();
     (fn_804AE3BC())->fn_804EE4E0(aid, size);
     PPPlayer_unk* player = (fn_800F7F90())->fn_804DD158(aid);
@@ -7047,9 +7046,9 @@ extern "C" int fn_804EE040(unsigned int aid, void* data, unsigned int size) {
             (fn_800F7F90())->fn_804FC0D4(1);
         }
     }
-    data = (void*)fn_804EE4E4(data);
+    void* body = (void*)fn_804EE4E4(data);
     fn_804D1694();
-    unsigned char* cursor = (unsigned char*)fn_804AE3BC()->fn_8050E530(data, size);
+    unsigned char* cursor = (unsigned char*)fn_804AE3BC()->fn_8050E530(body, size);
     if (cursor == 0) {
         fn_804D1694();
         (fn_804AE3BC())->fn_804EE4E8(aid, size);
@@ -7061,7 +7060,7 @@ extern "C" int fn_804EE040(unsigned int aid, void* data, unsigned int size) {
     for (;;) {
         unsigned char* header = cursor;
         fn_804D1694();
-        type = (fn_804AE3BC())->fn_8050E410(&cursor, 1);
+        int type = (fn_804AE3BC())->fn_8050E410(&cursor, 1);
         if ((unsigned char)type == 0) {
             break;
         }
@@ -7112,7 +7111,7 @@ extern "C" int fn_804EE040(unsigned int aid, void* data, unsigned int size) {
             break;
         case 10:
         case 11:
-            player->fn_804EFF74(type);
+            player->fn_804EFF74((unsigned char)type);
             break;
         case 12:
             fn_804F1068();
@@ -7137,7 +7136,7 @@ extern "C" int fn_804EE040(unsigned int aid, void* data, unsigned int size) {
             break;
         case 19:
         case 44:
-            player->fn_804F1564(type);
+            player->fn_804F1564((unsigned char)type);
             break;
         case 20:
             player->fn_804F1950();
@@ -7156,14 +7155,14 @@ extern "C" int fn_804EE040(unsigned int aid, void* data, unsigned int size) {
             break;
         case 25:
         case 26:
-            fn_804F2040(type);
+            fn_804F2040((unsigned char)type);
             break;
         case 27:
             fn_804F2258();
             break;
         case 28:
         case 29:
-            fn_804F2450(type);
+            fn_804F2450((unsigned char)type);
             break;
         case 30:
             fn_804F2994();
@@ -8199,7 +8198,7 @@ static inline int IsSameTeam_unk(PPPlayer_unk* player, PPPlayer_unk* leader) {
     if (leader == 0 || player == 0 || !IsTeamPlayer_unk(player)) {
         return 0;
     }
-    return (player->mAid & 0xF) == leader->mAid;
+    return leader->mAid == (player->mAid & 0xF);
 }
 
 // inferred: message 0x18: marks the player and the players of its team (m26) and the team flag
@@ -8225,7 +8224,21 @@ void PPPlayer_unk::fn_804F1F34() {
 
 #include "game/SpecialEnemyBase.h"
 
-// NONMATCHING: 99.63% - r3/r5 of the inlined FindTeam_unk (as fn_804F2258)
+// inferred: slot of the team player of network id `aid` (none for a main player id), searched in the manager in use
+// (kept in a local, as the original); name invented
+static inline PPPlayer_unk* PPTeamSlot_unk(unsigned int aid) {
+    PPManager2_unk* mgr = (PPManager2_unk*)lbl_8087F610;
+    if ((aid & 0xF0) != 0) {
+        for (unsigned int i = 0; i < mgr->mPlayers.size(); i++) {
+            PPPlayer_unk* player = &mgr->mPlayers.begin()[(int)i];
+            if (aid == player->mAid) {
+                return player;
+            }
+        }
+    }
+    return 0;
+}
+
 // inferred: state of a character received from the server (only in the game, state 30): the character of a team
 // player (not the own one), or of the character list (index in the data); with `type` 26 the special enemies also
 // restore their state (vf114) from +0x15 of the data
@@ -8233,7 +8246,7 @@ extern "C" void fn_804F2040(unsigned int type) {
     if (((PPManager2_unk*)lbl_8087F610)->mStateVar.mValue == 30) {
         const PPMsgSpecialFull_unk* data = (const PPMsgSpecialFull_unk*)fn_804AE3BC()->GetWorkBuffer_unk();
         if (data->mChara.m12_1 == 0) {
-            PPPlayer_unk* player = PPFindTeam_unk(&((PPManager2_unk*)lbl_8087F610)->mPlayers, data->mIndex);
+            PPPlayer_unk* player = PPTeamSlot_unk(data->mIndex);
             fn_804AE3BC()->fn_8050E62C(player != 0, "enemy_status\n");
             if (data->mIndex != lbl_8087F628->GetMyAid_unk() && player->mRef.mChara != 0) {
                 fn_804CF640(&data->mChara, player->mRef.mChara);
@@ -8264,14 +8277,13 @@ extern "C" void fn_804F2040(unsigned int type) {
     }
 }
 
-// NONMATCHING: 99.72% - r3/r5 of the inlined search
 // inferred: state of a player slot (network id mAid) or of a character of the list (index mAid) received from the
 // server; a character of the list is revived or killed to follow the value m00
 extern "C" void fn_804F2258() {
     if (((PPManager2_unk*)lbl_8087F610)->mStateVar.mValue == 30) {
         const PPPlayerInfo_unk* data = (const PPPlayerInfo_unk*)fn_804AE3BC()->GetWorkBuffer_unk();
         if (!data->mIsEntry) {
-            PPPlayer_unk* player = PPFindTeam_unk(&((PPManager2_unk*)lbl_8087F610)->mPlayers, data->mAid);
+            PPPlayer_unk* player = PPTeamSlot_unk(data->mAid);
             fn_804AE3BC()->fn_8050E62C(player != 0, "enemy_sync\n");
             if (player->mRef.mChara != 0) {
                 player->mRef.mChara->mStatus.m04 = data->m00;
@@ -8308,8 +8320,6 @@ struct PPMsgEnemyLoc_unk {
     unsigned char mMotion[1];   // 0x31: packed motion (fn_804CF198)
 };
 
-// NONMATCHING: 99.16% - the original copies mStateVar twice for the vararg (a temporary, then the argument) and
-// reloads lbl_8087F610 after the inlined FindTeam_unk; the address registers of three copies (as fn_804EE4F0)
 // inferred: location of an enemy received from the server (only in the game, state 30): the character of a team
 // player through fn_804EE4F0, or a character of the list directly; with `type` 29 also its motion (the motion
 // commands of a new motion run once at frame 0)
@@ -8317,8 +8327,8 @@ extern "C" void fn_804F2450(unsigned int type) {
     if (((PPManager2_unk*)lbl_8087F610)->mStateVar.mValue == 30) {
         const PPMsgEnemyLoc_unk* data = (const PPMsgEnemyLoc_unk*)fn_804AE3BC()->GetWorkBuffer_unk();
         if (!data->mIsEntry) {
-            PPPlayer_unk* player = PPFindTeam_unk(&((PPManager2_unk*)lbl_8087F610)->mPlayers, (unsigned char)data->mIndex);
-            PPManager2_unk* mgr = (PPManager2_unk*)lbl_8087F610;
+            PPPlayer_unk* player = PPTeamSlot_unk((unsigned char)data->mIndex);
+            PPManager2_unk* mgr = PPManager2Ref_unk();
             fn_804AE3BC()->fn_8050E62C(player != 0, "enemy_update_loc(%x)(%x)(%x)\n", data->mIndex, mgr->m5C0,
                                        mgr->mStateVar);
             if (player->fn_804EE4F0(fn_804AE3BC()->GetWorkBuffer_unk()) == 1) {
@@ -8385,15 +8395,15 @@ struct PPMsgSpecialHit_unk {
     };
 };
 
-// NONMATCHING: 99.42% - only the reload of lbl_8087F610 before the second search (fn_800F7F90 there gives the
-// reload but other registers, 99.44%)
 // inferred: a hit on a special enemy dealt by another player (only in the game, state 30): the hit is rebuilt in
 // a BattleCalcParam_unk and given to vf40 of the enemy (SpecialEnemyBase ids, unless its flag 2 is set)
 extern "C" void fn_804F2994() {
     if (((PPManager2_unk*)lbl_8087F610)->mStateVar.mValue == 30) {
         const PPMsgSpecialHit_unk* data = (const PPMsgSpecialHit_unk*)fn_804AE3BC()->GetWorkBuffer_unk();
-        CharaTask* attacker = GetHitAttacker_unk(PPManager2Ref_unk(), &data->mRefs.mAttacker);
-        CharaTask* target = GetHitAttacker_unk(PPManager2Ref_unk(), &data->mRefs.mTarget);
+        PPManager2_unk* mgr = PPManager2Ref_unk();
+        CharaTask* attacker = GetHitAttacker_unk(mgr, &data->mRefs.mAttacker);
+        mgr = (PPManager2_unk*)lbl_8087F610;
+        CharaTask* target = GetHitAttacker_unk(mgr, &data->mRefs.mTarget);
         if (target != 0 && !target->IsFlag2_unk()) {
             switch (((BattleCharaTask*)target)->m146C) {
             case 19:
@@ -8637,8 +8647,21 @@ extern "C" void fn_804F3AF0() {
 }
 
 
-// NONMATCHING: 99.27% - saved registers of the counter, the offset and the manager of GetMyPlayer_unk
-// (r29/r28/r30 in the original), registers of the team test
+// inferred: player slot of the own aid, searched with the count in a local (as GetMyPlayer_unk); name invented
+static inline PPPlayer_unk* PPOwnSlot_unk() {
+    atn::net::Manager* net = lbl_8087F628;
+    PPManager2_unk* mgr = (PPManager2_unk*)lbl_8087F610;
+    unsigned char aid = net->GetMyAid_unk();
+    int n = (int)mgr->mPlayers.size();
+    for (int i = 0; i < n; i++) {
+        PPPlayer_unk* player = &mgr->mPlayers[i];
+        if (player->mFlags.mActive == 1 && aid == player->mAid) {
+            return player;
+        }
+    }
+    return 0;
+}
+
 // inferred: message 0x31: fn_804EAA84 on the characters of the players marked m30 and of the own team
 extern "C" void fn_804F3BAC() {
     if (PPManager2Ref_unk()->mStateVar.mValue != 30) {
@@ -8648,7 +8671,7 @@ extern "C" void fn_804F3BAC() {
         PPManager2_unk* mgr = PPManager2Ref_unk();
         PPPlayer_unk* player = mgr->fn_804D5F0C(i);
         if (player->mFlags.mActive && player->mRef.mChara != 0) {
-            if (player->mFlags.m30 == 1 || IsSameTeam_unk(player, GetMyPlayer_unk())) {
+            if (player->mFlags.m30 == 1 || IsSameTeam_unk(player, PPOwnSlot_unk())) {
                 ((PPManager2_unk*)lbl_8087F610)->fn_804EAA84(player->mRef.mChara, 1, 0);
             }
         }

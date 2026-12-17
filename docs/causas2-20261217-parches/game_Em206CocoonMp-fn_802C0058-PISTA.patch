@@ -1,0 +1,29 @@
+diff --git a/src/game/Em206CocoonMp.cpp b/src/game/Em206CocoonMp.cpp
+index 950d689..a14fc4f 100644
+--- a/src/game/Em206CocoonMp.cpp
++++ b/src/game/Em206CocoonMp.cpp
+@@ -1277,6 +1277,15 @@ void Em206CocoonMp::fn_802BF5C0() {
+     }
+ }
+ 
++static inline gs::WarpPoint* Place_unk(int id) {
++    GameScene* scene = lbl_8087F430->m10D8;
++    for (unsigned int i = 0; i < (unsigned int)scene->m78.mSize; i++) {
++        if (id == scene->m78[i].mId) {
++            return &scene->m78[i];
++        }
++    }
++    return 0;
++}
+ // NONMATCHING: 99.53% - r3/r4 crossing of the copy of the route point into m1514 (known blocker)
+ // inferred: state 15 (lands): after 1200 frames of ice mode jumps to the route point 500 (state 16),
+ // otherwise rolls again
+@@ -1292,7 +1301,7 @@ void Em206CocoonMp::fn_802C0058() {
+             mMotion.fn_80097C08(0, 0x168, 0.0f, 0, 0, 1, 0.025f);
+             mMotion.mTracks[0].m0C = 1.0f;
+             m1508 = mPos;
+-            m1514 = lbl_8087F430->m10D8->FindPlace_unk(500)->mPos;
++            m1514 = Place_unk(500)->mPos;
+             return;
+         }
+         StartRoll_unk();

@@ -1,0 +1,11 @@
+--- a/src/Event/ActionEffectPlay.cpp
++++ b/src/Event/ActionEffectPlay.cpp
+@@ -947,7 +947,7 @@
+     switch (phase) {
+     case 0: {
+         arg->fn_805381A0();
+-        EventManager_unk* manager = arg->fn_805381C8();
++        EventManager_unk* const& manager = arg->fn_805381C8();
+         AudioEntry_unk* entry = FindAudio_unk(manager, arg->GetParam_unk(0)->m04.i);
+         if (entry == 0) {
+             break;

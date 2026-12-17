@@ -499,6 +499,10 @@ extern "C" Pad_unk* lbl_8087EF70; // inferred: pad of the stick
 // inferred: target in front of the character for the cover actions (game/BattleTask.cpp, BattleAim_unk)
 
 // inferred: button of the cover attack (2 with the attack type A); name invented
+// inferred: crouched with the aim (flag 6); name invented
+static inline bool IsFlag6_unk(const CharaTask* c) {
+    return c->mFlag6;
+}
 // inferred: drops the lock-on target when it can no longer be targeted (name invented)
 // inferred: the reload of the global in fn_800E4278 (config is also in a local there)
 static inline GameConfig_unk* Config_unk() { return lbl_8087F0A8; }
@@ -892,11 +896,11 @@ void BattleCharaTask::fn_800E4278(GameTask* task) {
                 } else if (m648->m04 == 1) {
                     fn_800E7650((GameTask*)task, a, b);
                 }
-            } else if (mFlag6) {
+            } else if (IsFlag6_unk(this)) {
                 if (!lbl_8087F0A8->mInput.fn_801240B4(0x12)) {
                     fn_80155DAC(0);
                 }
-            } else if (!mFlag31) {
+            } else if (!IsOnLedge_unk()) {
                 mFlag5 = 0;
                 if (lbl_8087F0A8->mInput.fn_801231D0(0x11)) {
                     camera->fn_8037EF30(0, 1, -1.0f);
@@ -961,6 +965,27 @@ inline float HitFrame_unk(int motion) {
 // NONMATCHING: 98.2% - this/config in r29/r30 instead of r30/r31 (and other registers); `4 <= m560` keeps the
 // two compares of the original
 // inferred: update of the player characters with a weapon (states 0-4 of m58C: idle, attack, ...)
+// inferred: turns a vector around the vertical axis (name invented)
+static inline void TurnY_unk(atn::Vector3* v, float angle) {
+    Mtx m;
+    PSMTXRotRad(m, 'y', angle);
+    PSMTXMultVec(m, v, v);
+}
+// inferred: one of the hits was critical (name invented)
+static inline int HasCritical_unk(const HitResult_unk* results, int n) {
+    int critical = 0;
+    for (int i = 0; i < n; i++) {
+        if ((results[i].mFlags & 8) == 8) {
+            critical = 1;
+        }
+    }
+    return critical;
+}
+// inferred: battle manager (name invented)
+static inline BattleTask* Battle_unk() {
+    return lbl_8087F048;
+}
+
 void BattleCharaTask::fn_800E589C() {
     GameConfig_unk* config = lbl_8087F0A8;
     int grappled = 0;
@@ -984,10 +1009,10 @@ void BattleCharaTask::fn_800E589C() {
             if (m55C != 6 || (m560 != 13 && m560 != 29)) {
                 fn_8016DA4C();
             }
+            int attack = 0;
             m1424 = 0;
             mFlagC30 = 0;
             m58C = 0;
-            int attack = 0;
             if (m55C == 6 && 4 <= m560 && m560 < 12) {
                 attack = 1;
             }
@@ -1017,12 +1042,10 @@ void BattleCharaTask::fn_800E589C() {
                     if (SetConfig::sInstance->mControl.mAttackType == 0 || pressed != 0) {
                         if (fn_800E7214(&target.mChara, 1)) {
                             mFlagC30 = 1;
-                            m1444 = target.mPos;
+                            atn::VecAssign_unk(m1444, target.mPos);
                         } else if (pressed) {
                             mFlagC30 = 1;
-                            BattleTask* mgr = lbl_8087F048;
-                            atn::Vector3 dir = fn_80178018();
-                            CharaTask* chara = mgr->fn_800FFE68(this, &dir, 0, 0, config->mPlayer.mBtnAtkCorrectRadius,
+                            CharaTask* chara = Battle_unk()->fn_800FFE68(this, &fn_80178018(), 0, 0, config->mPlayer.mBtnAtkCorrectRadius,
                                                            0.5f * config->mPlayer.mBtnAtkCorrectTheta);
                             if (chara != 0) {
                                 target.mChara = chara;
@@ -1032,9 +1055,7 @@ void BattleCharaTask::fn_800E589C() {
                                 m1444.x = 0.0f;
                                 m1444.y = 0.0f;
                                 m1444.z = 10.0f;
-                                Mtx m;
-                                PSMTXRotRad(m, 'y', fn_80178018().y);
-                                PSMTXMultVec(m, &m1444, &m1444);
+                                TurnY_unk(&m1444, fn_80178018().y);
                                 m1444 += mPos;
                             }
                         }
@@ -1063,11 +1084,11 @@ void BattleCharaTask::fn_800E589C() {
                 m13B4 = 0.0f;
             }
         }
-        float frame = HitFrame_unk(mMotion.mTracks[0].m00);
         config = lbl_8087F0A8;
+        float frame = HitFrame_unk(mMotion.mTracks[0].m00);
         if (mFlagC29 && config->mPlayer.mAttackGuardWait > 0.0f && mMotion.mTracks[0].m08 >= frame) {
-            float rest = mMotion.fn_80097D7C(0) - frame;
-            float speed = rest / (rest + config->mPlayer.mAttackGuardWait);
+            float speed = mMotion.fn_80097D7C(0) - frame;
+            speed = speed / (speed + config->mPlayer.mAttackGuardWait);
             if (((unsigned int)mStatus.m14 & 0x2000) == 0x2000) {
                 speed *= lbl_8087F048->fn_8010CA34();
             }
@@ -1088,13 +1109,7 @@ void BattleCharaTask::fn_800E589C() {
                     if (m594 > 0) {
                         m594 -= n;
                     }
-                    int critical = 0;
-                    for (int i = 0; i < n; i++) {
-                        if ((results[i].mFlags & 8) == 8) {
-                            critical = 1;
-                        }
-                    }
-                    if (critical && (unsigned int)(m560 - 4) <= 1) {
+                    if (HasCritical_unk(results, n) && (unsigned int)(m560 - 4) <= 1) {
                         mFlagC29 = 1;
                     }
                 }
@@ -1154,11 +1169,29 @@ inline float HpRate_unk(CharaTask* c) {
     return c->mStatus.mParamB.m88 > 0 ? c->mStatus.m08 / c->mStatus.mParamB.m88 : 0.0f;
 }
 
-// NONMATCHING: 98.7% - the flag word is not reloaded before clearing mFlag5; registers of the magic slot
 // inferred: input of the player in the field: cursor of the field at full life, lock-on, crossbow,
 // attacks (fn_800E73EC) and the skills of the special button
+// inferred: flag 27, and behind a cover with a side (names invented)
+static inline bool IsFlag27_unk(const CharaTask* c) {
+    return c->mFlag27;
+}
+static inline bool IsCover_unk(const CharaTask* c) {
+    return c->mFlag31 && c->mC48 != 0;
+}
+// inferred: the first flag word of CharaTask (0x12A4) read as a whole; name invented
+struct CharaFlagsA_unk {
+    unsigned int mFlag31 : 1;
+    unsigned int mUnused30 : 24;
+    unsigned int mFlag6 : 1;
+    unsigned int mFlag5 : 1;
+    unsigned int mFlag4 : 1;
+    unsigned int mFlag3 : 1;
+    unsigned int mUnused2 : 3;
+};
 void BattleCharaTask::fn_800E62AC(GameTask* field, int a, int b) {
     GameConfig_unk* config = lbl_8087F0A8;
+    int special;
+    GameCamera* camera;
     int attack = 1;
     if (lbl_8087F610 == 0 && lbl_8087F430->fn_80375184() && atn::Abs_unk(HpRate_unk(this) - 1.0f) < 1.1920929e-7f &&
         lbl_8087F430->fn_80370174(0x88) == 0 && lbl_8087F0A8->mInput.fn_801231D0(0x31)) {
@@ -1211,10 +1244,16 @@ void BattleCharaTask::fn_800E62AC(GameTask* field, int a, int b) {
         if (release) {
             mFC0 = 0;
         }
-        if (m55C != 6) {
-            return;
-        }
-        if ((unsigned int)(m560 - 4) > 1 && m560 != 9) {
+        if (m55C == 6) {
+            switch (m560) {
+            case 4:
+            case 5:
+            case 9:
+                break;
+            default:
+                return;
+            }
+        } else {
             return;
         }
         attack = mMotion.mTracks[0].m08 >= config->mPlayer.mBtnAtkChargeStart;
@@ -1222,86 +1261,84 @@ void BattleCharaTask::fn_800E62AC(GameTask* field, int a, int b) {
         if (m1424 > 0) {
             m1424--;
         }
-        GameCamera* camera = &field->mCamera;
-        if (mFlag27) {
+        camera = &field->mCamera;
+        if (IsFlag27_unk(this)) {
             mFC0 = 0;
             attack = 0;
             mFlag5 = 0;
         } else {
-            int cover = 0;
-            if (mFlag31 && mC48 != 0) {
-                cover = 1;
-            }
-            if (cover) {
+            if (IsCover_unk(this)) {
                 mFC0 = 0;
                 mFlag5 = 0;
                 if (fn_800E70EC(0, a, b)) {
                     attack = 0;
                 }
-            } else if (mFlag6) {
-                mFC0 = 0;
-                mFlag5 = 0;
-                if (!lbl_8087F0A8->mInput.fn_801240B4(0x12)) {
-                    fn_80155DAC(0);
-                } else if ((unsigned int)(m50 - 0xAAE76) <= 1) {
-                    if (lbl_8087F0A8->mInput.fn_801237F0(0x17)) {
-                        CrossbowMenuTask::sInstance->fn_801E9ECC(-1, 1);
-                        fn_800C31F4(sBattleSe_unk[4], 0, -1, 1.0f);
-                    } else if (lbl_8087F0A8->mInput.fn_801237F0(0x18)) {
-                        CrossbowMenuTask::sInstance->fn_801E9ECC(1, 1);
-                        fn_800C31F4(sBattleSe_unk[4], 0, -1, 1.0f);
-                    } else if (lbl_8087F0A8->mInput.fn_801237F0(0x1A)) {
-                        CrossbowMenuTask::sInstance->fn_801E97DC();
-                        fn_800C31F4(sBattleSe_unk[4], 0, -1, 1.0f);
-                    } else if (lbl_8087F0A8->mInput.fn_801237F0(0x1B)) {
-                    }
-                    if (lbl_8087F0A8->mInput.fn_801231D0(6) && m640 <= 0 && mFB0 <= 0) {
-                        mFlagB8 = 0;
-                        fn_800E8FB8();
-                    }
-                }
-            } else if (m1208 != 0 || mFlag3 || mF54 != 0 || m139C != 0) {
-                mFC0 = 0;
-                attack = 0;
-                mFlag5 = 0;
-                if (lbl_8087F0A8->mInput.fn_801231D0(0x11)) {
-                    ((GameCamera*)camera)->fn_8037EF30(0, 1, -1.0f);
-                }
-            } else if (mFlag5) {
-                if (lbl_8087F0A8->mInput.fn_801231D0(0x16)) {
-                    fn_800E610C();
-                }
-                if (mFlag31) {
-                    mFC0 = 0;
-                } else if (lbl_8087F0A8->mInput.fn_801231D0(0x1E)) {
-                    if (mFC4 != 0) {
-                        BattleTask* mgr = lbl_8087F048;
-                        atn::Vector3 dir = fn_80178018();
-                        fn_8016DC14(mgr->fn_800FFE68(this, &dir, 0, 1, config->mPlayer.mLockOnLen, config->mPlayer.mLockOnTheta), 0);
-                        mFC0 = mFC4;
-                    } else {
-                        fn_8016DC14(mFC0, 0);
-                    }
-                } else {
-                    lbl_8087F048->fn_80108A54(this);
-                }
-                mFlag5 = 1;
-                if (fn_800E70EC(0, a, b)) {
-                    attack = 0;
-                }
-                if (!lbl_8087F0A8->mInput.fn_801240B4(7) && !mFlagB16) {
-                    mFlag5 = 0;
-                }
-            } else if (lbl_8087F0A8->mInput.fn_801231D0(0x16) &&
-                       ((b == 0 && a == -1) || !lbl_8087F0A8->mInput.fn_801231D0(2))) {
-                fn_800E610C();
-                attack = 0;
             } else {
-                attack = fn_800E73EC(field, a, b);
+                const CharaFlagsA_unk& flags = *(const CharaFlagsA_unk*)&mFlagsA_unk;
+                if (flags.mFlag6) {
+                    mFC0 = 0;
+                    mFlag5 = 0;
+                    if (!lbl_8087F0A8->mInput.fn_801240B4(0x12)) {
+                        fn_80155DAC(0);
+                    } else if ((unsigned int)(m50 - 0xAAE76) <= 1) {
+                        if (lbl_8087F0A8->mInput.fn_801237F0(0x17)) {
+                            CrossbowMenuTask::sInstance->fn_801E9ECC(-1, 1);
+                            fn_800C31F4(sBattleSe_unk[4], 0, -1, 1.0f);
+                        } else if (lbl_8087F0A8->mInput.fn_801237F0(0x18)) {
+                            CrossbowMenuTask::sInstance->fn_801E9ECC(1, 1);
+                            fn_800C31F4(sBattleSe_unk[4], 0, -1, 1.0f);
+                        } else if (lbl_8087F0A8->mInput.fn_801237F0(0x1A)) {
+                            CrossbowMenuTask::sInstance->fn_801E97DC();
+                            fn_800C31F4(sBattleSe_unk[4], 0, -1, 1.0f);
+                        } else if (lbl_8087F0A8->mInput.fn_801237F0(0x1B)) {
+                        }
+                        if (lbl_8087F0A8->mInput.fn_801231D0(6) && m640 <= 0 && mFB0 <= 0) {
+                            mFlagB8 = 0;
+                            fn_800E8FB8();
+                        }
+                    }
+                } else if (m1208 != 0 || flags.mFlag3 || mF54 != 0 || m139C != 0) {
+                    mFC0 = 0;
+                    attack = 0;
+                    mFlag5 = 0;
+                    if (lbl_8087F0A8->mInput.fn_801231D0(0x11)) {
+                        ((GameCamera*)camera)->fn_8037EF30(0, 1, -1.0f);
+                    }
+                } else if (flags.mFlag5) {
+                    if (lbl_8087F0A8->mInput.fn_801231D0(0x16)) {
+                        fn_800E610C();
+                    }
+                    if (mFlag31) {
+                        mFC0 = 0;
+                    } else if (lbl_8087F0A8->mInput.fn_801231D0(0x1E)) {
+                        if (mFC4 != 0) {
+                            BattleTask* mgr = lbl_8087F048;
+                            fn_8016DC14(mgr->fn_800FFE68(this, &fn_80178018(), 0, 1, config->mPlayer.mLockOnLen, config->mPlayer.mLockOnTheta), 0);
+                            mFC0 = mFC4;
+                        } else {
+                            fn_8016DC14(mFC0, 0);
+                        }
+                    } else {
+                        lbl_8087F048->fn_80108A54(this);
+                    }
+                    mFlag5 = 1;
+                    if (fn_800E70EC(0, a, b)) {
+                        attack = 0;
+                    }
+                    if (!lbl_8087F0A8->mInput.fn_801240B4(7) && !mFlagB16) {
+                        mFlag5 = 0;
+                    }
+                } else if (lbl_8087F0A8->mInput.fn_801231D0(0x16) &&
+                           ((b == 0 && a == -1) || !lbl_8087F0A8->mInput.fn_801231D0(2))) {
+                    fn_800E610C();
+                    attack = 0;
+                } else {
+                    attack = fn_800E73EC(field, a, b);
+                }
             }
         }
     }
-    int special = 0;
+    special = 0;
     if (attack && fn_80178078() < 0.3f) {
         special = 1;
     }
@@ -1331,7 +1368,7 @@ void BattleCharaTask::fn_800E62AC(GameTask* field, int a, int b) {
                         if (lbl_8087F610 == 0) {
                             fn_8016D74C(fn_80219344(this, 1), 0, 0);
                         } else {
-                            fn_8016D74C(fn_80219E6C(mStatus.m2CC[m145C].m[0]), 0, 0);
+                            fn_8016D74C(fn_80219E6C(((CharaTask*)this)->mStatus.m2CC[m145C].m[0]), 0, 0);
                         }
                     }
                     break;
@@ -1339,12 +1376,11 @@ void BattleCharaTask::fn_800E62AC(GameTask* field, int a, int b) {
                 case 3:
                     if (lbl_8087F610 != 0 && mStatus.m2CC[m145C].m[0] > 0 && HpRate_unk(this) >= 0.25f &&
                         (mStatus.m0C & 4) != 4) {
-                        fn_8016D74C(fn_80219E6C(mStatus.m2CC[m145C].m[0]), 0, 0);
+                        fn_8016D74C(fn_80219E6C(((CharaTask*)this)->mStatus.m2CC[m145C].m[0]), 0, 0);
                     }
                     break;
                 case 6: {
-                    CharaStatusPair_unk& magic = mStatus.m2CC[m145C];
-                    if (magic.m[0] != fn_8021921C(this, 4)) {
+                    if (mStatus.m2CC[m145C].m[0] != fn_8021921C(this, 4)) {
                         fn_800E9110();
                     }
                     break;
@@ -1355,8 +1391,7 @@ void BattleCharaTask::fn_800E62AC(GameTask* field, int a, int b) {
                     fn_800E9110();
                     break;
                 default: {
-                    CharaStatusPair_unk& magic = mStatus.m2CC[m145C];
-                    if (magic.m[0] > 0) {
+                    if (mStatus.m2CC[m145C].m[0] > 0) {
                         if ((unsigned int)m5C->m11C <= 2) {
                             if ((unsigned int)m50 == 0xAAE72) {
                                 if ((mStatus.m0C & 4) != 4) {
@@ -1365,7 +1400,7 @@ void BattleCharaTask::fn_800E62AC(GameTask* field, int a, int b) {
                             } else if ((unsigned int)(m50 - 0xAAE76) <= 1) {
                                 fn_80178208(new ((MemoryTag)3, "", "", 0) chr::ControlZanTackle(this));
                             } else if (HpRate_unk(this) >= 0.25f && (mStatus.m0C & 4) != 4) {
-                                fn_8016D74C(fn_80219E6C(magic.m[0]), 0, 0);
+                                fn_8016D74C(fn_80219E6C(((CharaTask*)this)->mStatus.m2CC[m145C].m[0]), 0, 0);
                             }
                         } else {
                             fn_800E9110();
@@ -1779,8 +1814,12 @@ void BattleCharaTask::vf44() {
     m1470.m00 = 0;
 }
 
-// NONMATCHING: 98.1% - cases 1 and 2 of mC48 become a range compare; the original keeps f1 = radius for
-// fn_80157444/fn_80157C34
+// inferred: direction of the camera of the field (name invented)
+static inline void CameraDir_unk(atn::Vector3& dir, GameTask* field) {
+    dir = field->mCamera.mCamera.mTarget - field->mCamera.mCamera.mPos;
+    PSVECNormalize(&dir, &dir);
+}
+
 // inferred: starts the attack `id` (200: normal attack) at `target`/`pos`; type and mode pass through to
 // CharaTask::fn_801562A0
 void BattleCharaTask::fn_800E8688(int id, int b, CharaTask* target, const atn::Vector3* point, int type, int mode) {
@@ -1789,15 +1828,15 @@ void BattleCharaTask::fn_800E8688(int id, int b, CharaTask* target, const atn::V
     }
     m1460 = 0;
     if (target != 0 && id == 200) {
-        atn::Vector3 d = target->mPos - mPos;
-        float dist = PSVECMag(&d) - target->m5B0;
+        float dist = (target->mPos - mPos).Length_unk() - target->m5B0;
         if (dist < target->vf70()) {
             int kind = target->vf68(this);
             if (kind != 0) {
                 target->vf6C(kind, this);
                 switch (kind) {
                 case 8: {
-                    atn::Vector3 dir(target->mPos.x - mPos.x, 0.0f, target->mPos.z - mPos.z);
+                    atn::Vector3 dir = target->mPos - mPos;
+                    dir.y = 0.0f;
                     PSVECNormalize(&dir, &dir);
                     m590 = lbl_8087F048->fn_800F8548();
                     m594 = 1;
@@ -1809,15 +1848,16 @@ void BattleCharaTask::fn_800E8688(int id, int b, CharaTask* target, const atn::V
                     m5A0 = 1.0f;
                     fn_80178208(new ((MemoryTag)3, "", "", 0)
                                     chr::ControlAttackLastOne(this, dir, target, 9, fn_80219E6C(0xE2)));
-                    m58C = 1;
                     mFlag5 = 0;
+                    m58C = 1;
                     return;
                 }
                 case 9:
                 case 10:
                 case 11:
                 case 12: {
-                    atn::Vector3 dir(target->mPos.x - mPos.x, 0.0f, target->mPos.z - mPos.z);
+                    atn::Vector3 dir = target->mPos - mPos;
+                    dir.y = 0.0f;
                     PSVECNormalize(&dir, &dir);
                     m590 = lbl_8087F048->fn_800F8548();
                     m594 = 1;
@@ -1829,8 +1869,8 @@ void BattleCharaTask::fn_800E8688(int id, int b, CharaTask* target, const atn::V
                     m5A0 = 1.0f;
                     fn_80178208(new ((MemoryTag)3, "", "", 0)
                                     chr::ControlAttackLastOne(this, dir, target, kind, fn_80219E6C(0xE2)));
-                    m58C = 1;
                     mFlag5 = 0;
+                    m58C = 1;
                     return;
                 }
                 }
@@ -1864,33 +1904,25 @@ void BattleCharaTask::fn_800E8688(int id, int b, CharaTask* target, const atn::V
         }
     }
     if (!found && mFlag31) {
-        switch (mC48) {
-        case 1:
-        case 2: {
+        if (mC48 == 1 || mC48 == 2) {
             mPos += mC48 == 1 ? mC14 * -5.0f : mC14 * 5.0f;
             atn::Vector3 dir;
-            dir = lbl_8087F430->mCamera.mCamera.mTarget - lbl_8087F430->mCamera.mCamera.mPos;
-            PSVECNormalize(&dir, &dir);
+            CameraDir_unk(dir, lbl_8087F430);
             dir *= 80.0f;
             found = 1;
             far = 1;
-            pos = mPos + dir;
+            atn::VecAssign_unk(pos, mPos + dir);
             fn_801539E0();
-            break;
-        }
-        case 3: {
+        } else if (mC48 == 3) {
             atn::Vector3 dir;
-            dir = lbl_8087F430->mCamera.mCamera.mTarget - lbl_8087F430->mCamera.mCamera.mPos;
-            PSVECNormalize(&dir, &dir);
+            CameraDir_unk(dir, lbl_8087F430);
             dir *= 80.0f;
             found = 1;
             type = 2;
             far = 1;
-            pos = mPos + dir;
+            atn::VecAssign_unk(pos, mPos + dir);
             fn_801539E0();
-            break;
-        }
-        default:
+        } else {
             pos.x = 0.0f;
             pos.y = 0.0f;
             pos.z = 1.0f;
@@ -1899,7 +1931,6 @@ void BattleCharaTask::fn_800E8688(int id, int b, CharaTask* target, const atn::V
             PSMTXMultVec(m, &pos, &pos);
             found = 1;
             pos += mPos;
-            break;
         }
     }
     atn::Vector3 rot = fn_80178018();
@@ -1945,21 +1976,21 @@ void BattleCharaTask::fn_800E8688(int id, int b, CharaTask* target, const atn::V
         m638 = hit;
     } else if (mFlagC30) {
         m594 = config->mPlayer.m274;
-        fn_80157444(hit, pos);
+        fn_80157444(hit, pos, radius);
     } else {
         m594 = id == 200 ? config->mPlayer.m270 : -1;
         if (mode == 2) {
             fn_8015783C(hit, pos, radius);
         } else if (mode == 4) {
-            fn_80157C34(hit, pos);
+            fn_80157C34(hit, pos, radius);
         } else if (target != 0 && mode == 5) {
             fn_8015802C(hit, target);
         } else {
             fn_801562A0(hit, pos, type, far, b, 0, radius);
         }
     }
-    m598 = 0;
     int manual = 0;
+    m598 = manual;
     if (config->mPlayer.m318 != 0) {
         if (mType == 0 && SetConfig::sInstance->mControl.mAttackType != 0) {
             manual = 1;
@@ -2005,18 +2036,16 @@ void BattleCharaTask::fn_800E8FB8() {
     }
 }
 
-// NONMATCHING: 98.8% - the skill entry is addressed from 0xAA0 (&mStatus.m2CC, kept in r4 before m145C is read;
-// operator[], mData[], begin() + i and a local reference all fold it into the offset) and stack slots of the
-// scaled direction temporaries
 void BattleCharaTask::fn_800E9110() {
-    HitInfo_unk* hit = fn_80219E6C(mStatus.m2CC[m145C].m[0]);
+    FixedArray_unk<CharaStatusPair_unk, 4>* const& skills = &mStatus.m2CC;
+    HitInfo_unk* hit = fn_80219E6C((*skills)[m145C].m[0]);
     atn::Vector3 pos = mPos;
     atn::Vector3 dir(0.0f, 0.0f, 50.0f);
     if (mFlag31 && mC48 != 0) {
         atn::Vector3 from;
         atn::Vector3 to;
         fn_800E932C(&from, &to, 1);
-        dir = to * 50.0f;
+        atn::VecAssign_unk(dir, to * 50.0f);
     } else {
         Mtx m;
         PSMTXRotRad(m, 'y', mRot.y);
@@ -2024,11 +2053,7 @@ void BattleCharaTask::fn_800E9110() {
     }
     pos += dir;
     if ((unsigned char)(hit->m02 - 3) <= 1) {
-        atn::Vector3 front(0.0f, 0.0f, 1.0f);
-        Mtx m2;
-        PSMTXRotRad(m2, 'y', mRot.y);
-        PSMTXMultVec(m2, &front, &front);
-        pos = mPos + front * 0.1f;
+        atn::VecAssign_unk(pos, mPos + FrontDir_unk(mRot) * 0.1f);
     }
     if (mFlag6) {
         lbl_8087F430->mCamera.fn_80389838(3);
@@ -2045,9 +2070,13 @@ inline atn::Vector3 AimDir_unk(GameTask* field) {
     PSVECNormalize(&dir, &dir);
     return dir;
 }
-// inferred: translation of a node matrix (name invented)
+// inferred: turns a vector around the vertical axis (name invented)
+static inline void RotateY_unk(atn::Vector3* v, float angle) {
+    Mtx m;
+    PSMTXRotRad(m, 'y', angle);
+    PSMTXMultVec(m, v, v);
+}
 
-// NONMATCHING: 99.86% - stack slots (the locals sit 0x30 lower than in the original)
 // inferred: start point and direction of a shot: in front of the character, or along the aim camera (crossbow,
 // mFlag31 with a cover side, or mFlag6) corrected towards the point it hits
 void BattleCharaTask::fn_800E932C(atn::Vector3* pos, atn::Vector3* dir, int fromShot) {
@@ -2080,9 +2109,7 @@ void BattleCharaTask::fn_800E932C(atn::Vector3* pos, atn::Vector3* dir, int from
                 dir->x = 0.0f;
                 dir->y = 0.0f;
                 dir->z = -1.0f;
-                Mtx m;
-                PSMTXRotRad(m, 'y', mRot.y);
-                PSMTXMultVec(m, dir, dir);
+                RotateY_unk(dir, mRot.y);
                 float shift = 0.0f;
                 switch (side) {
                 case 1:
@@ -2104,8 +2131,7 @@ void BattleCharaTask::fn_800E932C(atn::Vector3* pos, atn::Vector3* dir, int from
             *pos = fn_8017C9AC(this);
             if (m648 != 0 && m648->m04 != 0) {
                 atn::ColliResult_unk result;
-                atn::Vector3 to = *pos + *dir * 800.0f;
-                if (lbl_8087EE98->fn_8004ED34(&result, pos, &to, 4, &mColli, 0)) {
+                if (lbl_8087EE98->fn_8004ED34(&result, *pos, *pos + *dir * 800.0f, 4, &mColli, 0)) {
                     if (fromShot) {
                         *dir = result.m04 - shot;
                     } else {
@@ -2117,8 +2143,7 @@ void BattleCharaTask::fn_800E932C(atn::Vector3* pos, atn::Vector3* dir, int from
                     } else {
                         PSVECNormalize(dir, dir);
                     }
-                    atn::Vector3 aim = AimDir_unk(field);
-                    if (PSVECDotProduct(dir, &aim) < 0.25881904f) {
+                    if (Dot_unk(*dir, AimDir_unk(field)) < 0.25881904f) {
                         *dir = AimDir_unk(field);
                     }
                 }
@@ -2130,8 +2155,7 @@ void BattleCharaTask::fn_800E932C(atn::Vector3* pos, atn::Vector3* dir, int from
         *pos = fn_8017C9AC(this);
         if (m648 != 0) {
             atn::ColliResult_unk result;
-            atn::Vector3 to = *pos + *dir * 800.0f;
-            if (lbl_8087EE98->fn_8004ED34(&result, pos, &to, 4, &mColli, 0)) {
+            if (lbl_8087EE98->fn_8004ED34(&result, *pos, *pos + *dir * 800.0f, 4, &mColli, 0)) {
                 if (fromShot) {
                     *dir = result.m04 - shot;
                 } else if (mFlagB19) {
@@ -2146,8 +2170,7 @@ void BattleCharaTask::fn_800E932C(atn::Vector3* pos, atn::Vector3* dir, int from
                 } else {
                     PSVECNormalize(dir, dir);
                 }
-                atn::Vector3 aim = AimDir_unk(field);
-                if (PSVECDotProduct(dir, &aim) < 0.25881904f) {
+                if (Dot_unk(*dir, AimDir_unk(field)) < 0.25881904f) {
                     *dir = AimDir_unk(field);
                 }
             }
@@ -2178,48 +2201,6 @@ inline int WeaponSkill_unk(Arms* arms) {
     return id;
 }
 
-// inferred: controls (m560) that let the character move freely (name invented)
-inline bool IsFreeControl_unk(int id) {
-    switch (id) {
-    case 0x14:
-    case 0x42:
-        return false;
-    case 2:
-    case 3:
-    case 0x11:
-    case 0x12:
-    case 0x13:
-    case 0x15:
-    case 0x16:
-    case 0x17:
-    case 0x27:
-    case 0x34:
-    case 0x35:
-    case 0x41:
-    case 0x43:
-    case 0x47:
-    case 0x63:
-    case 0x6E:
-    case 0x6F:
-    case 0x70:
-    case 0x71:
-    case 0x72:
-    case 0x73:
-    case 0x74:
-    case 0x75:
-    case 0x76:
-    case 0x77:
-    case 0x7B:
-    case 0x7C:
-    case 0x7D:
-    case 0x7E:
-    case 0x7F:
-    case 0x8E:
-        return true;
-    }
-    return false;
-}
-
 // inferred: horizontal side direction of a rotation (name invented)
 static inline atn::Vector3 SideDir_unk(const atn::Vector3& rot) {
     atn::Vector3 up(0.0f, 1.0f, 0.0f);
@@ -2229,108 +2210,158 @@ static inline atn::Vector3 SideDir_unk(const atn::Vector3& rot) {
     return side;
 }
 
-// NONMATCHING: 98.5% - the result of IsFreeControl_unk is materialized (the original branches from its switch);
-// registers of the fn_800F8C6C arguments
+// inferred: the next hit of the attack control starts (name invented)
+static inline void NextHit_unk(BattleCharaTask* self) {
+    if (self->mControl && self->mControl->vf30() > self->m598) {
+        self->m598 = self->mControl->vf30();
+        self->m594 = 1;
+        self->m590 = lbl_8087F048->fn_800F8548();
+    }
+}
+
+// inferred: state 0 of fn_800E9ED8 (no attack): controls, walk to the goal and start of the attacks of the AI. The
+// controls in the switch leave the character free to move. Names invented
+inline void BattleCharaTask::UpdateFree_unk() {
+    if (m55C == 6) {
+        switch (m560) {
+        case 0x14:
+        case 0x42:
+            break;
+        case 2:
+        case 3:
+        case 0x11:
+        case 0x12:
+        case 0x13:
+        case 0x15:
+        case 0x16:
+        case 0x17:
+        case 0x27:
+        case 0x34:
+        case 0x35:
+        case 0x41:
+        case 0x43:
+        case 0x47:
+        case 0x63:
+        case 0x6E:
+        case 0x6F:
+        case 0x70:
+        case 0x71:
+        case 0x72:
+        case 0x73:
+        case 0x74:
+        case 0x75:
+        case 0x76:
+        case 0x77:
+        case 0x7B:
+        case 0x7C:
+        case 0x7D:
+        case 0x7E:
+        case 0x7F:
+        case 0x8E:
+            mC58.m2B0 = 0;
+            fn_80139560();
+            return;
+        }
+    }
+    if (m55C == 6 && m560 == 10) {
+        float frame = mMotion.mTracks[0].m08;
+        if (frame > 9.0f && frame < 12.0f && mControl) {
+            chr::ControlGuardCounter* control = static_cast<chr::ControlGuardCounter*>(mControl.get());
+            if (control != 0) {
+                control->mCounter = 1;
+                if (fn_8016E484()) {
+                    fn_800EB270(fn_8021AF98(2));
+                } else {
+                    fn_800EB270(mType == 2 ? 0xE5 : 0xD0);
+                }
+            }
+        }
+    } else if (m55C == 7) {
+        atn::Vector3 pos = mPos;
+        fn_80139560();
+        pos.x -= mPos.x;
+        pos.y -= mPos.y;
+        pos.z -= mPos.z;
+        if (m570 > 0.4f && atn::Abs_unk(pos.x) < 0.2f && atn::Abs_unk(pos.y) < 0.2f && atn::Abs_unk(pos.z) < 0.2f) {
+            if (++mC58.m2B0 > 1) {
+                if (fn_8016F67C()) {
+                    atn::Vector3 front = FrontDir_unk(mRot);
+                    vf74(front);
+                    mC58.m2B0 = 0;
+                } else if (fn_801725EC(&mPos, &m574, 0)) {
+                    mC58.m2B0 = 0;
+                }
+            }
+        } else {
+            mC58.m2B0 = 0;
+        }
+    } else if (mC58.mMode == 5 && mC58.mStep == 2) {
+        if (mType == 2 && mMotion.fn_80097D40(0x173) && lbl_8087F0A8->m080 > 0 &&
+            ((unsigned int)mStatus.mParamB.m9C & 0x1000) != 0x1000) {
+            m58C = 5;
+            fn_80158EF0(lbl_8087F0A8->m080);
+        } else {
+            fn_800EB270(WeaponSkill_unk((Arms*)m648));
+        }
+    } else if (mC58.mMode == 6 && mC58.mStep >= 1) {
+        fn_800EB4AC();
+    } else {
+        atn::Vector3 pos = mPos;
+        if (lbl_8087F610 == 0) {
+            fn_80139560();
+        } else if (mType == 3 && lbl_8087F8A0 != 0 && lbl_8087F8A0->mHead == this) {
+            int grappled = 0;
+            if (m55C == 6 && m560 == 28) {
+                grappled = 1;
+            }
+            fn_80139560();
+            if (grappled && (m55C != 6 || m560 != 28) && lbl_8087F430 != 0 && lbl_8087F430->mCamera.m7FC == 6) {
+                lbl_8087F430->fn_803748E0(1);
+                lbl_8087F430->mCamera.m8E0 = 1;
+            }
+        } else {
+            fn_80139560();
+        }
+        pos.x -= mPos.x;
+        pos.y -= mPos.y;
+        pos.z -= mPos.z;
+        if (m570 > 0.4f && atn::Abs_unk(pos.x) < 0.2f && atn::Abs_unk(pos.y) < 0.2f && atn::Abs_unk(pos.z) < 0.2f) {
+            if (++mC58.m2B0 > 1) {
+                CharaTask* other = 0;
+                if (fn_8016F67C()) {
+                    atn::Vector3 front = FrontDir_unk(mRot);
+                    vf74(front);
+                    mC58.m2B0 = 0;
+                } else if (!mFlagC25 && fn_801725EC(&mPos, &m574, &other)) {
+                    if (mC58.mMode == 5 && mC58.mStep == 1 && mC58.mD0 == 0 && mC58.mC4 != 0) {
+                        mC14 = SideDir_unk(mRot);
+                        m58C = 1;
+                        if (lbl_8087F048 != 0) {
+                            m590 = lbl_8087F048->fn_800F8548();
+                        }
+                        m594 = -1;
+                        CharaTask* target = mC58.mC4;
+                        float radius = target->m5B0;
+                        fn_801562A0(fn_80219E6C(200), target->mPos, 1, 1, 0, other, radius);
+                    }
+                    mC58.m2B0 = 0;
+                }
+            }
+        } else {
+            mC58.m2B0 = 0;
+        }
+    }
+}
+inline void BattleCharaTask::UpdateIdle_unk() {
+    UpdateFree_unk();
+}
+
 // inferred: update of the party members and enemies with a weapon (types 1-3; fn_800E589C for the player); the side
 // direction in SideDir_unk puts its vectors at the bottom of the stack, as in the original
 void BattleCharaTask::fn_800E9ED8() {
     switch (m58C) {
     case 0:
-        if (m55C == 6 && IsFreeControl_unk(m560)) {
-            mC58.m2B0 = 0;
-            fn_80139560();
-        } else if (m55C == 6 && m560 == 10) {
-            float frame = mMotion.mTracks[0].m08;
-            if (frame > 9.0f && frame < 12.0f && mControl) {
-                chr::ControlGuardCounter* control = static_cast<chr::ControlGuardCounter*>(mControl.get());
-                if (control != 0) {
-                    control->mCounter = 1;
-                    if (fn_8016E484()) {
-                        fn_800EB270(fn_8021AF98(2));
-                    } else {
-                        int id = 0xD0;
-                        if (mType == 2) {
-                            id = 0xE5;
-                        }
-                        fn_800EB270(id);
-                    }
-                }
-            }
-        } else if (m55C == 7) {
-            atn::Vector3 pos = mPos;
-            fn_80139560();
-            pos.x -= mPos.x;
-            pos.y -= mPos.y;
-            pos.z -= mPos.z;
-            if (m570 > 0.4f && atn::Abs_unk(pos.x) < 0.2f && atn::Abs_unk(pos.y) < 0.2f && atn::Abs_unk(pos.z) < 0.2f) {
-                if (++mC58.m2B0 > 1) {
-                    if (fn_8016F67C()) {
-                        atn::Vector3 front = FrontDir_unk(mRot);
-                        vf74(front);
-                        mC58.m2B0 = 0;
-                    } else if (fn_801725EC(&mPos, &m574, 0)) {
-                        mC58.m2B0 = 0;
-                    }
-                }
-            } else {
-                mC58.m2B0 = 0;
-            }
-        } else if (mC58.mMode == 5 && mC58.mStep == 2) {
-            if (mType == 2 && mMotion.fn_80097D40(0x173) && lbl_8087F0A8->m080 > 0 &&
-                ((unsigned int)mStatus.mParamB.m9C & 0x1000) != 0x1000) {
-                m58C = 5;
-                fn_80158EF0(lbl_8087F0A8->m080);
-            } else {
-                fn_800EB270(WeaponSkill_unk((Arms*)m648));
-            }
-        } else if (mC58.mMode == 6 && mC58.mStep >= 1) {
-            fn_800EB4AC();
-        } else {
-            atn::Vector3 pos = mPos;
-            if (lbl_8087F610 == 0) {
-                fn_80139560();
-            } else if (mType == 3 && lbl_8087F8A0 != 0 && lbl_8087F8A0->mHead == this) {
-                int grappled = 0;
-                if (m55C == 6 && m560 == 28) {
-                    grappled = 1;
-                }
-                fn_80139560();
-                if (grappled && (m55C != 6 || m560 != 28) && lbl_8087F430 != 0 && lbl_8087F430->mCamera.m7FC == 6) {
-                    lbl_8087F430->fn_803748E0(1);
-                    lbl_8087F430->mCamera.m8E0 = 1;
-                }
-            } else {
-                fn_80139560();
-            }
-            pos.x -= mPos.x;
-            pos.y -= mPos.y;
-            pos.z -= mPos.z;
-            if (m570 > 0.4f && atn::Abs_unk(pos.x) < 0.2f && atn::Abs_unk(pos.y) < 0.2f && atn::Abs_unk(pos.z) < 0.2f) {
-                if (++mC58.m2B0 > 1) {
-                    CharaTask* other = 0;
-                    if (fn_8016F67C()) {
-                        atn::Vector3 front = FrontDir_unk(mRot);
-                        vf74(front);
-                        mC58.m2B0 = 0;
-                    } else if (!mFlagC25 && fn_801725EC(&mPos, &m574, &other)) {
-                        if (mC58.mMode == 5 && mC58.mStep == 1 && mC58.mD0 == 0 && mC58.mC4 != 0) {
-                            mC14 = SideDir_unk(mRot);
-                            m58C = 1;
-                            if (lbl_8087F048 != 0) {
-                                m590 = lbl_8087F048->fn_800F8548();
-                            }
-                            m594 = -1;
-                            CharaTask* target = mC58.mC4;
-                            float radius = target->m5B0;
-                            fn_801562A0(fn_80219E6C(200), target->mPos, 1, 1, 0, other, radius);
-                        }
-                        mC58.m2B0 = 0;
-                    }
-                }
-            } else {
-                mC58.m2B0 = 0;
-            }
-        }
+        UpdateIdle_unk();
         break;
     case 1: {
         if (fn_80158BB4()) {
@@ -2351,11 +2382,7 @@ void BattleCharaTask::fn_800E9ED8() {
         }
         fn_80139560();
         if (lbl_8087F048 != 0 && fn_80158CA4()) {
-            if (mControl && mControl->vf30() > m598) {
-                m598 = mControl->vf30();
-                m594 = 1;
-                m590 = lbl_8087F048->fn_800F8548();
-            }
+            NextHit_unk(this);
             if (m594 != 0) {
                 fn_80144710();
                 HitResult_unk results[8];
@@ -2364,13 +2391,7 @@ void BattleCharaTask::fn_800E9ED8() {
                     if (m594 > 0) {
                         m594 -= n;
                     }
-                    int critical = 0;
-                    for (int i = 0; i < n; i++) {
-                        if ((results[i].mFlags & 8) == 8) {
-                            critical = 1;
-                        }
-                    }
-                    if (critical && (unsigned int)(m560 - 4) <= 1) {
+                    if (HasCritical_unk(results, n) && (unsigned int)(m560 - 4) <= 1) {
                         mFlagC29 = 1;
                     }
                 }
@@ -2951,13 +2972,23 @@ __declspec(noinline) int BattleCharaTask::fn_800EE640(CharaTask* chara) {
     return IsSameGroup_unk(chara, this);
 }
 
+// inferred: collision manager (name invented)
+static inline ColliManager_unk* Colli_unk() {
+    return lbl_8087EE98;
+}
 
-// NONMATCHING: 98.9% - registers and stack slots
+// inferred: segment between two points, raised from the ground (name invented)
+static inline void SetRaised_unk(atn::Vector3& from, atn::Vector3& to, const atn::Vector3& a, const atn::Vector3& b) {
+    from = a;
+    to = b;
+    from.y += 10.0f;
+    to.y += 10.0f;
+}
+
 // inferred: sends the character to the healing magic `effect` (or to the nearest one, or to a player who can
 // heal): state 1 of m1470.m00 with a point 0.7 of the way there put on the ground; returns 1 when it has to move
 int BattleCharaTask::fn_800EE794(SkillEffect* effect) {
     HitInfo_unk* hit;
-    PlayerTask* p;
     if (!CanAct_unk()) {
         return 0;
     }
@@ -2970,8 +3001,7 @@ int BattleCharaTask::fn_800EE794(SkillEffect* effect) {
             if (fn_800EE640(bullet->m08)) {
                 hit = bullet->m04;
                 if (hit != 0 && hit->fn_8021A984() && (hit->mAC & 0x1000000) != 0x1000000) {
-                    atn::Vector3 d = bullet->m10 - mPos;
-                    float dist = PSVECSquareMag(&d);
+                    float dist = (bullet->m10 - mPos).LengthSq_unk();
                     if (dist < best) {
                         best = dist;
                         effect = bullet;
@@ -2982,7 +3012,7 @@ int BattleCharaTask::fn_800EE794(SkillEffect* effect) {
         for (int i = 0; i < 32; i++) {
             SkillEffect* bullet = ((SkillEffectManager*)lbl_8087F9E8)->GetBullet_unk(i);
             if (fn_800EE640(bullet->m08)) {
-                HitInfo_unk* hit = bullet->m04;
+                hit = bullet->m04;
                 if (hit != 0 && hit->fn_8021A984() && (hit->mAC & 0x400000) == 0x400000 &&
                     (hit->mAC & 0x1000000) != 0x1000000) {
                     effect = bullet;
@@ -3002,8 +3032,7 @@ int BattleCharaTask::fn_800EE794(SkillEffect* effect) {
                 if (fn_800EE640(p)) {
                     HitInfo_unk* hit = p->mStatus.m2CC[0].m[0] > 0 ? fn_80219E6C(p->mStatus.m2CC[0].m[0]) : 0;
                     if (hit != 0 && hit->fn_8021A984()) {
-                        atn::Vector3 d = mPos - p->mPos;
-                        float dist = PSVECSquareMag(&d);
+                        float dist = (mPos - p->mPos).LengthSq_unk();
                         if (dist < best) {
                             best = dist;
                             healer = p;
@@ -3014,7 +3043,7 @@ int BattleCharaTask::fn_800EE794(SkillEffect* effect) {
             if (healer == 0) {
                 int ids[4] = {5, 1, 4, 6};
                 for (unsigned int i = 0; i < 4; i++) {
-                    p = lbl_8087F8A0->FindByName_unk(ids[i]);
+                    PlayerTask* p = lbl_8087F8A0->FindByName_unk(ids[i]);
                     if (fn_800EE640(p)) {
                         healer = p;
                         break;
@@ -3025,8 +3054,7 @@ int BattleCharaTask::fn_800EE794(SkillEffect* effect) {
                 float best = 1e16f;
                 for (PlayerTask* p = lbl_8087F8A0->mHead; p != 0; p = p->mNext) {
                     if (fn_800EE640(p) && (unsigned char)(p->m5C->m120[2] - 2) <= 1) {
-                        atn::Vector3 d = mPos - p->mPos;
-                        float dist = PSVECSquareMag(&d);
+                        float dist = (mPos - p->mPos).LengthSq_unk();
                         if (dist < best) {
                             best = dist;
                             healer = p;
@@ -3045,7 +3073,8 @@ int BattleCharaTask::fn_800EE794(SkillEffect* effect) {
             return 0;
         }
     }
-    atn::Vector3 dir(mPos.x - target.x, 0.0f, mPos.z - target.z);
+    atn::Vector3 dir = mPos - target;
+    dir.y = 0.0f;
     if (PSVECMag(&dir) > radius) {
         PSVECNormalize(&dir, &dir);
         PlayerState_unk state(1);
@@ -3054,32 +3083,22 @@ int BattleCharaTask::fn_800EE794(SkillEffect* effect) {
         atn::Vector3 from = state.m0C;
         atn::Vector3 to = from + atn::Vector3(0.0f, -400.0f, 0.0f);
         from.y += 10.0f;
-        ColliManager_unk* world = lbl_8087EE98;
         atn::ColliResult_unk result;
-        if (world->fn_8004ED34(&result, &from, &to, fn_80179D44() | 0x80000000, 0, 0)) {
+        if (Colli_unk()->fn_8004ED34(&result, &from, &to, fn_80179D44() | 0x80000000, 0, 0)) {
             state.m0C = result.m04;
         }
-        from = target;
-        to = state.m0C;
-        from.y += 10.0f;
-        to.y += 10.0f;
-        world = lbl_8087EE98;
-        if (world->fn_8004ED34(&result, &from, &to, fn_80179D44() | 0x80000000, 0, 0)) {
+        SetRaised_unk(from, to, target, state.m0C);
+        if (Colli_unk()->fn_8004ED34(&result, &from, &to, fn_80179D44() | 0x80000000, 0, 0)) {
             state.m0C = result.m04;
         }
-        from = state.m0C;
-        to = state.m0C;
+        to = from = state.m0C;
         from.y += 10.0f;
         to.y -= 10.0f;
-        world = lbl_8087EE98;
-        if (world->fn_8004ED34(&result, &from, &to, fn_80179D44() | 0x80000000, 0, 0)) {
+        if (Colli_unk()->fn_8004ED34(&result, &from, &to, fn_80179D44() | 0x80000000, 0, 0)) {
             state.m0C = result.m04;
         }
-        from = state.m0C;
-        from.y += 5.0f;
-        atn::Vector3 move(0.0f, 0.0f, 0.0f);
-        world = lbl_8087EE98;
-        if (world->fn_8004D388(&result, &from, &move, fn_80179D44() | 0x80000000, 0, 0, 5.0f)) {
+        (from = state.m0C).y += 5.0f;
+        if (Colli_unk()->fn_8004D388(&result, &from, &atn::Vector3(0.0f, 0.0f, 0.0f), fn_80179D44() | 0x80000000, 0, 0, 5.0f)) {
             state.m0C = result.m10;
             state.m0C.y -= 5.0f;
         }

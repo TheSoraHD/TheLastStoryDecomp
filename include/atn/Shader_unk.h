@@ -174,7 +174,7 @@ struct ShaderTexEntry_unk : ShaderTexEntryData_unk {
 
 // inferred: a shader (0x14 bytes)
 struct ShaderTex_unk {
-    ShaderTex_unk(void* model, atn::ShaderDesc_unk* desc);
+    ShaderTex_unk(void* model, const atn::ShaderDesc_unk* desc);
     ~ShaderTex_unk();
 
     atn::SimpleArray<ShaderTexEntry_unk> mTextures; // inferred: sorted by id

@@ -19,6 +19,66 @@ extern "C" double sqrt(double x);
 extern "C" atn::Vector3 lbl_807C7030; // inferred: zero vector
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 
+// inferred: methods of the interpolated value (only this file uses them)
+template <class T>
+inline void SongInterp_unk<T>::UpdateDelta_unk() {
+    mDelta = mTo - mFrom;
+}
+template <class T>
+inline void SongInterp_unk<T>::Start_unk(const T& to, float duration, float speed) {
+    mTime = 0.0f;
+    mDuration = duration;
+    mSpeed = speed;
+    mActive = true;
+    mFrom = mCur;
+    mTo = to;
+    mDelta = mCur - mFrom;
+    if (mDuration <= 0.0f) {
+        Finish_unk();
+    }
+}
+// inferred: interpolation in two steps (names invented)
+template <class T>
+inline T SongInterp_unk<T>::Part_unk(const T& a, const T& b, float t) {
+    return t * (b - a);
+}
+template <class T>
+inline T SongInterp_unk<T>::Mix_unk(const T& a, const T& b, float t) {
+    return Part_unk(a, b, t) + a;
+}
+template <class T>
+inline void SongInterp_unk<T>::SetCur_unk(const T& cur) {
+    mDelta = cur - mCur;
+    mCur = cur;
+}
+template <class T>
+inline void SongInterp_unk<T>::Update_unk() {
+    if (mActive) {
+        mTime += mSpeed;
+        if (mSpeed >= 0.0f) {
+            if (mTime < 0.0f) {
+                mCur = mFrom;
+                mTime = 0.0f;
+            } else if (mTime < mDuration) {
+                T cur = Mix_unk(mFrom, mTo, mTime / mDuration);
+                SetCur_unk(cur);
+            } else {
+                Finish_unk();
+            }
+        } else {
+            if (mTime < 0.0f) {
+                Finish_unk();
+            } else if (mTime < mDuration) {
+                T cur = Mix_unk(mFrom, mTo, mTime / mDuration);
+                SetCur_unk(cur);
+            } else {
+                mCur = mTo;
+                mTime = mDuration;
+            }
+        }
+    }
+}
+
 // inferred: atn::SoundRef helpers (names keep the address, as in game/GameBgm.cpp)
 
 
@@ -59,10 +119,9 @@ static const SongEntry_unk sSongs[] = {
 
 SongManager* SongManager::sInstance;
 
-// NONMATCHING: 92.19% - in the inlined constructor the original creates 1.0f before 0.0f (its
-// sdata2 pool starts with 1.0f) and reloads the three .sdata values without the frsp that we get
-// for 0.1f. Tried other initializer orders, the values as globals defined later, an inline helper
-// using 1.0f first.
+// NONMATCHING: 97.3% - in the inlined constructor the address of lbl_807C7030 is loaded before the zero and the
+// second value of mMinVolume gets a frsp. Tried the delta in the initializer list, values by accessor, defined
+// before, a speed with a default value (kept: it gives the order of the constants).
 SongManager* SongManager::fn_805A2240(atn::Task* parent) {
     if (parent != 0 && sInstance == 0) {
         sInstance = new ((MemoryTag)12, "", "", 0) SongManager(parent);
@@ -90,8 +149,8 @@ SongManager::~SongManager() {
     sInstance = 0;
 }
 
-// NONMATCHING: 99.02% - stack offsets and registers of the temporaries of the vector interpolation
-// and of the distance vector.
+// NONMATCHING: 99.7% - stack slots of two temporaries of the vector interpolation (the product and the difference
+// are swapped; with one more inline level they are right and the float registers are not).
 void SongManager::vf10() {
     if (mBgm == 0) {
         return;
@@ -121,7 +180,8 @@ void SongManager::vf10() {
             return;
         }
         atn::Vector3 dir = *mBgm->mSound.fn_800CB6C4() - leader->mPos;
-        float dist = sqrt(dir.x * dir.x + dir.z * dir.z);
+        float sq = dir.x * dir.x + dir.z * dir.z;
+        float dist = sqrt(sq);
         if (dist > 0.0f) {
             PSVECNormalize(&dir, &dir);
         }
@@ -218,7 +278,6 @@ void SongManager::fn_805A32C8(int song) {
     }
 }
 
-// NONMATCHING: 95.96% - the original loads 1.0f at the start of the function (scheduling).
 void SongManager::fn_805A3448(const atn::Vector3& pos) {
     mPos.Start_unk(pos, GetFade_unk());
 }

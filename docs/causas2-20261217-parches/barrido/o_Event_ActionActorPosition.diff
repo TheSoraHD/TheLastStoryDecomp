@@ -1,0 +1,32 @@
+--- a/src/Event/ActionActorPosition.cpp
++++ b/src/Event/ActionActorPosition.cpp
+@@ -843,6 +843,7 @@
+     }
+     actor->fn_80012D34(target, node, pos, mode, lbl_807C7030, 0, weight, 0.0f);
+ }
++template<class T> struct ObjS_unk { T m; };
+ 
+ // NONMATCHING: 95.79% - saved registers (the original gives r31/r30 to camera/mode and r28 to arg) and the
+ // volatile registers of the inlined lookups; the else branch has its own return (two returns in the original)
+@@ -850,7 +851,9 @@
+     float now = arg->fn_805381C8()->m198;
+     float frames = arg->GetParam_unk(12)->m04.f;
+     int camera = arg->GetParam_unk(13)->GetIndex_unk();
+-    int mode = arg->GetParam_unk(9)->GetIndex_unk();
++    ObjS_unk<int> o_mode;
++    o_mode.m = arg->GetParam_unk(9)->GetIndex_unk();
++    int const& mode = o_mode.m;
+     Section* section = arg->fn_805381A0();
+     EventManager_unk* manager = arg->fn_805381C8();
+     Actor* actor = manager->GetActors_unk()->Find_unk(section->m10);
+@@ -1701,7 +1704,9 @@
+         float max = (float)chara->mF98;
+         float cur = (float)chara->mF94;
+         cur = max <= cur ? max : cur;
+-        float lo = 0.0f;
++        ObjS_unk<float> o_lo;
++        o_lo.m = 0.0f;
++        float const& lo = o_lo.m;
+         cur = lo >= cur ? lo : cur;
+         float left = (float)arg->m14 - manager->m198;
+         float next;

@@ -1099,8 +1099,8 @@ void CosEditProtector::vf64() {
     }
     if (fn_8050FD20() != 0 && ((NewCampTask*)m48)->m458 >= 25.0f && fn_801CF334() != 0 &&
         fn_801CF334()->mChara != 0) {
-        atn::Vector3 v(0.0f, -(60.0f * MenuCommonTask::sInstance->fn_804A4280()), 0.0f);
-        (MenuCommonTask::sInstance)->fn_804A5E40(0x10, v, 0);
+        (MenuCommonTask::sInstance)
+            ->fn_804A5E40(0x10, atn::Vector3(0.0f, -(60.0f * MenuCommonTask::sInstance->fn_804A4280()), 0.0f), 0);
     }
 }
 

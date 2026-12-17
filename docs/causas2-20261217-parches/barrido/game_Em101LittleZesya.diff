@@ -1,0 +1,14 @@
+--- a/src/game/Em101LittleZesya.cpp
++++ b/src/game/Em101LittleZesya.cpp
+@@ -748,9 +748,9 @@
+     fn_800DD3FC(text, lbl_8087F1E4->Get_unk(0xAB), m60->mName);
+     lbl_8087F048->fn_80109828(text);
+     if (m15BC != 0) {
+-        m1590 = m14C4.mData[Nearest_unk(m15A8.m08)];
++        m1590 = m14C4[Nearest_unk(m15A8.m08)];
+     } else {
+-        m1590 = m14C4.mData[Nearest_unk(PartyCenter_unk())];
++        m1590 = m14C4[Nearest_unk(PartyCenter_unk())];
+     }
+     // inferred: the third argument is the address of the destination (CharaTask declares it int)
+     fn_8016D74C(m1520, 0, &m1590);

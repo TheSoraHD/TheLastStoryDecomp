@@ -1,0 +1,21 @@
+--- a/src/game/Em312DarkServant.cpp
++++ b/src/game/Em312DarkServant.cpp
+@@ -260,6 +260,7 @@
+     vf100(6);
+     m156C = m1570;
+ }
++template<class T> struct ObjS_unk { T m; };
+ 
+ // NONMATCHING: 98.43% - saved registers of the recursion of fn_8030E5C8 inlined three levels deep (documented
+ // blocker)
+@@ -267,7 +268,9 @@
+     if (CharaTask::mFlag2) {
+         return;
+     }
+-    int prev = m58C;
++    ObjS_unk<int> o_prev;
++    o_prev.m = m58C;
++    int const& prev = o_prev.m;
+     m14BC = 0;
+     m14C0 = 0;
+     m14C4 = 0;

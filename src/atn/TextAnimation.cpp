@@ -1,7 +1,7 @@
 #include "atn/Task.h"
 #include "atn/RenderSetting_unk.h"
 #include "std/string.h"
-#include "std/vector_object_unk.h"
+#include "std/vector_wstring_push_unk.h"
 #include "std/new.h"
 #include "atn/Memory.h"
 #include "std/string_members.h"
@@ -27,6 +27,25 @@ namespace std {
 template <>
 inline void vector<atn::TextAnimEntry_unk>::__push_unk(size_type, const atn::TextAnimEntry_unk& x) {
     __vec_object_unk<atn::TextAnimEntry_unk>::__push_unk(*this, x);
+}
+template <>
+inline void __vec_object_unk<Event::PathLengths_unk>::__construct_unk(Event::PathLengths_unk* p, const Event::PathLengths_unk& x) {
+    new (p) vector<float>(x);
+}
+template <>
+inline void __vec_object_unk<Event::PathLengths_unk>::__push_fast_unk(vector<Event::PathLengths_unk>& v, unsigned int n, const Event::PathLengths_unk& x) {
+    new (v.mData + n) vector<float>(x);
+    v.mSize++;
+}
+// inferred: the lists of times are moved as raw bytes (memcpy and memset), as the strings
+template <>
+inline void __vec_object_unk<Event::PathLengths_unk>::__push_front_unk(
+    __vec_object_buf_unk<Event::PathLengths_unk>& buf, Event::PathLengths_unk* first, Event::PathLengths_unk* last) {
+    __vec_push_front_raw_unk(buf, first, last);
+}
+template <>
+inline void vector<Event::PathLengths_unk>::__push_unk(size_type, const Event::PathLengths_unk& x) {
+    __vec_object_unk<Event::PathLengths_unk>::__push_unk(*this, x);
 }
 
 } // namespace std
@@ -340,84 +359,6 @@ void TextAnimation::fn_800DAA3C(int arg) {
     }
 }
 
-// inferred: MSL moves the inner vectors as raw bytes when the vector of vectors reallocates (memcpy and memset
-// in push_back 0x800DB6E0; same machinery as std/vector_wstring.h)
-// NONMATCHING (push_back 0x800DB6E0): 84.3% - the original keeps the old buffer bounds in registers across
-// the swap and tests the element pointer in the destroy loops
-namespace std {
-template <>
-struct __vec_split_base_unk<vector<float> > {
-    __vec_split_base_unk(void* alloc) {
-        unsigned int* w = (unsigned int*)this;
-        w[0] = 0;
-        w[1] = 0;
-        w[2] = 0;
-        mAlloc = alloc;
-    }
-    ~__vec_split_base_unk() {
-        if (mData != 0) {
-            unsigned int n = mSize;
-            vector<float>* p = mData + n;
-            unsigned int& size = mSize;
-            size -= n;
-            for (; n != 0; n--) {
-                --p;
-                p->~vector();
-            }
-            ::operator delete(mData);
-        }
-    }
-    vector<float>* mData;
-    unsigned int mSize;
-    unsigned int mCap;
-    void* mAlloc;
-};
-
-template <>
-struct __vec_split_unk<vector<float> > : public __vec_split_base_unk<vector<float> > {
-    enum { __clear_src_unk = 1 }; // inferred: see std/vector.h
-    __vec_split_unk(void* alloc) : __vec_split_base_unk<vector<float> >(alloc), mStart(0) {}
-    vector<float>* begin() { return this->mData + mStart; }
-    void push_back(const vector<float>& x) {
-        new (begin() + this->mSize) vector<float>(x);
-        this->mSize++;
-    }
-    void __append_copies_unk(unsigned int n, const vector<float>& x) {
-        for (; n != 0; n--) {
-            push_back(x);
-        }
-    }
-    // inferred: moves [first, last) in front of the stored elements as raw bytes
-    void __push_front_unk(vector<float>* first, vector<float>* last) {
-        // inferred: a byte difference, so that (data + size) - data is not folded 
-        int n = ((char*)last - (char*)first) / (int)sizeof(vector<float>);
-        mStart -= n;
-        memcpy(this->mData + mStart, first, n * sizeof(vector<float>));
-        memset(first, 0, n * sizeof(vector<float>));
-        this->mSize += n;
-    }
-    void clear() {
-        vector<float>* b = begin();
-        vector<float>* p = b + this->mSize;
-        while (p > b) {
-            --p;
-            p->~vector();
-        }
-        this->mSize = 0;
-    }
-    unsigned int mStart;
-};
-
-template <>
-inline void vector<vector<float> >::__swap_out_unk(__vec_split_unk<vector<float> >& buf) {
-    buf.__push_front_unk(this->mData, this->mData + this->mSize);
-    __vec_swap_unk(this->mCap, buf.mCap);
-    __vec_swap_unk(this->mData, buf.mData);
-    __vec_swap_unk(this->mSize, buf.mSize);
-    buf.clear();
-}
-
-} // namespace std
 
 // NONMATCHING: 99.4% - operandos del mullw; el original llama al destructor de vector<float> por la copia
 // 0x8000D844, que symbols.txt llama Event::PathLengths_unk::~PathLengths_unk (Event/Puppeteer_CharaTask)
@@ -428,8 +369,7 @@ void TextAnimation::fn_800DAB68(TextAnimEntry_unk* text) {
     if (text->m40 != 0) {
         for (int i = 0; i < (int)self->m48.size(); i++) {
             if (self->m48[i].mSlot == text->mSlot) {
-                int delay = self->m6C[i];
-                restart += (int)self->m78[i] + (self->m48[i].mText.size() - 1) * delay;
+                restart += (int)self->m78[i] + (self->m48[i].mText.size() - 1) * (int)self->m6C[i];
             }
         }
     }
@@ -437,7 +377,7 @@ void TextAnimation::fn_800DAB68(TextAnimEntry_unk* text) {
     self->m48.push_back(*text);
     self->m48.back().ResetTime_unk();
     self->m54.push_back(0);
-    std::vector<float> times;
+    Event::PathLengths_unk times;
     for (int i = 0; i < (int)text->mText.size(); i++) {
         times.push_back(0.0f);
     }
@@ -453,14 +393,20 @@ void TextAnimation::fn_800DAB68(TextAnimEntry_unk* text) {
     self->m78.push_back(d);
 }
 
-// NONMATCHING: 98.14% - registros (constante cero) y orden de operandos de lfsx.
+// inferred: last visible character of a text
+static inline int Last_unk(const std::vector<int>& v, int i) {
+    const int& last = v[i];
+    return last;
+}
+
 // inferred: shows every character of the texts at once
 void TextAnimation::fn_800DBC1C() {
     for (int i = 0; i < (int)this->m48.size(); i++) {
         this->m54[i] = this->m48[i].mText.size() - 1;
         this->m84[i] = 0;
-        for (int j = 0; j < this->m54[i] + 1; j++) {
-            this->m60[i][j] = this->m78[i];
+        for (int j = 0; j < Last_unk(this->m54, i) + 1; j++) {
+            const float& t = this->m78[i];
+            this->m60[i][j] = t;
         }
     }
 }

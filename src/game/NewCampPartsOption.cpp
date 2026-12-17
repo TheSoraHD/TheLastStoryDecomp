@@ -366,6 +366,11 @@ inline void NewCampOptionItem_unk::Update_unk() {
     }
 }
 
+// inferred: item of a page (the index by reference; names of the inline helpers invented)
+static inline NewCampOptionItem_unk& ItemOf_unk(NewCampOptionPage_unk& page, const int& j) {
+    return page.mItems[j];
+}
+
 // NONMATCHING: 97.62% - register allocation of the page/item loop (r29-r31); tried page/item pointers and an item inline
 void NewCampPartsOption::vf10() {
     vf20();
@@ -381,13 +386,11 @@ void NewCampPartsOption::vf10() {
         float v = 0.2f + mD4;
         mD4 = 0.0f < v ? 0.0f : v;
     }
-    float arrow = m180;
-    if (arrow > 0.0f) {
-        float v = arrow - 0.2f;
+    if (m180 > 0.0f) {
+        float v = m180 - 0.2f;
         m180 = 0.0f > v ? 0.0f : v;
-    }
-    if (arrow < 0.0f) {
-        float v = 0.2f + arrow;
+    } else if (m180 < 0.0f) {
+        float v = 0.2f + m180;
         m180 = 0.0f < v ? 0.0f : v;
     }
 }
@@ -783,16 +786,34 @@ void NewCampPartsOption::vf20() {
     }
 }
 
-// NONMATCHING: 97.53% - register allocation of the first loop (same as NewCampPartsStatus/Hint::vf3C)
+// inferred: entry of a part (the index by reference; name invented)
+static inline NewCampPartsEntry_unk& EntryOf_unk(NewCampPartsBase* parts, const int& i) {
+    return parts->m50[i];
+}
+// inferred: shows or hides the d2anime of an entry (name invented)
+static inline void SetVisible_unk(NewCampPartsEntry_unk& entry, int visible) {
+    if (entry.mAnime != 0) {
+        entry.mAnime->mVisible = visible;
+    }
+}
+
+// inferred: shows or hides the d2anime of the items of a page
+static inline void ShowItems_unk(NewCampOptionPage_unk& page, int visible) {
+    if (page.mAnime != 0) {
+        page.mAnime->mVisible = visible;
+    }
+    for (int j = 0; j < page.mCount; j++) {
+        if (ItemOf_unk(page, j).mAnime != 0) {
+            ItemOf_unk(page, j).mAnime->mVisible = visible;
+        }
+    }
+}
 void NewCampPartsOption::vf3C(int show) {
     for (int i = 0; i < m4C; i++) {
-        NewCampPartsEntry_unk* entry = &m50[i];
-        if (entry->m3C != 0) {
-            if (entry->mAnime != 0) {
-                entry->mAnime->mVisible = show;
-            }
-            if (m50[i].mModel != 0) {
-                m50[i].mModel->mHidden = show == 0;
+        if (EntryOf_unk(this, i).m3C) {
+            SetVisible_unk(EntryOf_unk(this, i), show);
+            if (EntryOf_unk(this, i).mModel != 0) {
+                EntryOf_unk(this, i).mModel->mHidden = show == 0;
             }
         }
     }
@@ -801,15 +822,7 @@ void NewCampPartsOption::vf3C(int show) {
         if (i == mE8 && show == 0) {
             visible = 1;
         }
-        if (mPages[i].mAnime != 0) {
-            mPages[i].mAnime->mVisible = visible;
-        }
-        for (int j = 0; j < mPages[i].mCount; j++) {
-            atn::D3AnimeInstance* anime = mPages[i].mItems[j].mAnime;
-            if (anime != 0) {
-                anime->mVisible = visible;
-            }
-        }
+        ShowItems_unk(mPages[i], visible);
         if (i == 0) {
             mController[0]->mVisible = visible;
             mController[1]->mVisible = visible;
@@ -1154,9 +1167,12 @@ inline void ShowHelp_unk(const NewCampOptionDef_unk* def) {
     }
 }
 
+static inline void* Pad_unk() {
+    return lbl_8087EF70;
+}
 // NONMATCHING: 99.19% - r30/r31 of the pad and the option swapped; the original evaluates MenuCommonTask::sInstance first (a member call?)
 void NewCampPartsOption::fn_80525A08(int count, int ofs) {
-    void* pad = lbl_8087EF70;
+    void* pad = Pad_unk();
     m84 = count;
     m80 = mE4 - ofs;
     fn_80510D64(1, 3);
@@ -1303,7 +1319,6 @@ void NewCampPartsOption::vf48() {
     }
 }
 
-// NONMATCHING: 97.75% - register allocation (r26-r31 rotated)
 void NewCampOptionItem_unk::fn_80526358(int cursor, atn::D3Anime* page) {
     NewCampOptionInst_unk* inst = GetInst_unk(mAnime);
     if (inst == 0 || page == 0 || page->GetTask() == 0) {
@@ -1324,11 +1339,12 @@ void NewCampOptionItem_unk::fn_80526358(int cursor, atn::D3Anime* page) {
         return;
     }
     int value = mValue;
-    NewCampOptionInst_unk* text = GetInst_unk(mAnime);
+    NewCampOptionInst_unk* const& text = GetInst_unk(mAnime);
     if (text != 0 && mChoices != 0) {
         if (IsMoving_unk(this) && text->mSpeed > 0.0f) {
-            if (value - 1 >= 0) {
-                text->SetText_unk("conf_before", fn_80116EB8(&mChoices[value - 1]));
+            int before = value - 1;
+            if (before >= 0) {
+                text->SetText_unk("conf_before", fn_80116EB8(&mChoices[before]));
             }
             text->SetText_unk("conf_after", fn_80116EB8(&mChoices[value]));
         } else {

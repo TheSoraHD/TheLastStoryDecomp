@@ -567,7 +567,7 @@ public:
     void fn_80168F3C();
     void fn_80168F5C();
     void fn_80168F94();
-    void fn_8016939C(int a, int flags, float f); // inferred: chr::ControlCliffhang
+    void fn_8016939C(int a, float f, int flags); // inferred: chr::ControlCliffhang
     bool fn_8016DCD4(); // inferred: CanReact_unk out of line
     bool fn_8016DDB0(int force); // inferred: can start an action (force skips fn_8016DCD4)
     void fn_8016DF3C(int type); // inferred: changes mType (player <-> other)
@@ -685,7 +685,7 @@ public:
     bool IsPlayer() const { return mType == 0; }
     void fn_80141674(void* target, float a, float b);
     void fn_80140588(const atn::Vector3* target, float a, float b);
-    void fn_801426A4(void* target, float a, float b);
+    void fn_801426A4(const atn::Vector3* target, float a, float b);
     // inferred: inlined in vf34 (names invented)
     float GetF94Rate_unk() { return 1.0f - (float)mF94 / (float)mF98; }
     bool HasRideParts_unk();
@@ -855,9 +855,9 @@ public:
     // inferred: starts an attack (chr::ControlAttack*) toward `pos`
     void fn_801562A0(HitInfo_unk* hit, const atn::Vector3& pos, int type, int a, int b, CharaTask* target,
                      float dist);
-    void fn_80157444(HitInfo_unk* hit, const atn::Vector3& pos);
+    void fn_80157444(HitInfo_unk* hit, const atn::Vector3& pos, float);
     void fn_8015783C(HitInfo_unk* hit, const atn::Vector3& pos, float dist); // inferred: all callers pass f1 (unused here)
-    void fn_80157C34(HitInfo_unk* hit, const atn::Vector3& pos);
+    void fn_80157C34(HitInfo_unk* hit, const atn::Vector3& pos, float);
     void fn_8015802C(HitInfo_unk* hit, CharaTask* target);
     // inferred: name invented
     void SetHit_unk(HitInfo_unk* hit) {

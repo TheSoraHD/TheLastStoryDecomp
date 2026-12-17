@@ -1,0 +1,12 @@
+--- a/src/gmk/OnOff.cpp
++++ b/src/gmk/OnOff.cpp
+@@ -281,7 +281,8 @@
+     if (mHasBox != 0) {
+         atn::Matrix3x4 mtx;
+         OnOffBox_unk box;
+-        __MtxCopy(mtx.m, mMtx.m);
++__typeof__(&mMtx) const& zp_unk = &mMtx;
++        __MtxCopy(mtx.m, zp_unk->m);
+         atn::Vector3 pos = mtx.GetTrans_unk();
+         mtx.m[0][3] = 0.0f;
+         mtx.m[1][3] = 0.0f;

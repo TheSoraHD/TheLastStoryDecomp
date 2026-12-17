@@ -1,0 +1,11 @@
+--- a/src/Event/ActionActorPosition.cpp
++++ b/src/Event/ActionActorPosition.cpp
+@@ -850,7 +850,7 @@
+     float now = arg->fn_805381C8()->m198;
+     float frames = arg->GetParam_unk(12)->m04.f;
+     int camera = arg->GetParam_unk(13)->GetIndex_unk();
+-    int mode = arg->GetParam_unk(9)->GetIndex_unk();
++    int const& mode = arg->GetParam_unk(9)->GetIndex_unk();
+     Section* section = arg->fn_805381A0();
+     EventManager_unk* manager = arg->fn_805381C8();
+     Actor* actor = manager->GetActors_unk()->Find_unk(section->m10);

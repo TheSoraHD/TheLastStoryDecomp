@@ -1,0 +1,12 @@
+--- a/src/game/NewTitleTask.cpp
++++ b/src/game/NewTitleTask.cpp
+@@ -143,8 +143,8 @@
+     rs->m240 = blur;
+     mDamage0 = lbl_8087EFA8->m374;
+     mDamage0.mColor = RsColor_unk(0.0f, 0.0f, 0.0f, 1.0f);
++    mDamage0.mZoom = -0.55f;
+     mDamage0.mEnabled = 1;
+-    mDamage0.mZoom = -0.55f;
+     mDamage1 = mDamage0;
+     mDamage = &mDamage0;
+     if (lbl_8087F0A8->m15C != 0) {

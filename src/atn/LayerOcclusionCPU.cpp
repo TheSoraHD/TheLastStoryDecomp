@@ -123,8 +123,6 @@ extern "C" void LayerOcclusionPool_unk(float* out) {
     out[3] = 1.0f;
 }
 
-// NONMATCHING: 99.7% - the four values are stored to the stack in the right order but the
-// original gives the first one f3 and the second f2 (ours the other way round)
 // inferred: halves a buffer, keeping the nearest of each 2x2 block
 static void fn_800B3978(float* dst, const float* src, int w, int h) {
     int halfW = w / 2;
@@ -132,14 +130,11 @@ static void fn_800B3978(float* dst, const float* src, int w, int h) {
     for (int y = 0; y < halfH; y++) {
         float* d = &dst[y * halfW];
         for (int x = 0; x < halfW; x++) {
-            float b;
-            float c;
-            float e;
-            float m;
-            m = src[w * (y * 2) + x * 2];
-            b = src[w * (y * 2) + x * 2 + 1];
-            c = src[w * (y * 2 + 1) + x * 2];
-            e = src[w * (y * 2 + 1) + x * 2 + 1];
+            float a = src[w * (y * 2) + x * 2];
+            float b = src[w * (y * 2) + x * 2 + 1];
+            float c = src[w * (y * 2 + 1) + x * 2];
+            float e = src[w * (y * 2 + 1) + x * 2 + 1];
+            float m = a;
             m = Min_unk(m, b);
             m = Min_unk(m, c);
             m = Min_unk(m, e);

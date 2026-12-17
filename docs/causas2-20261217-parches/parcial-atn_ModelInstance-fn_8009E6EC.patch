@@ -1,0 +1,50 @@
+diff --git a/src/atn/ModelInstance.cpp b/src/atn/ModelInstance.cpp
+index 2db6e90..37ca610 100644
+--- a/src/atn/ModelInstance.cpp
++++ b/src/atn/ModelInstance.cpp
+@@ -94,6 +94,33 @@ inline int HasShadow_unk(ModelBase* model) {
+     return shadow;
+ }
+ 
++inline int HasShadow2_unk(ModelBase* model, const unsigned int& flags) {
++    int shadow = false;
++    int cast = true;
++    if ((flags & 0x400) != 0x400 && (flags & 0x800) != 0x800) {
++        cast = false;
++    }
++    if (cast) {
++        atn::Scene* lens = model->m1DC;
++        int enabled = true;
++        if (lens == 0) {
++            lens = atn::RenderManager::instance_->mScene;
++        }
++        if (lens->mReflectChara == 0 && (flags & 0x1000) != 0x1000) {
++            enabled = false;
++        }
++        if (enabled) {
++            shadow = true;
++        }
++    }
++    return shadow;
++}
++
++inline int HasShadow3_unk(ModelBase* model) {
++    return HasShadow2_unk(model, model->mFlags);
++}
++
++
+ // NONMATCHING: 99.11% - register choices of the bools of the inlined shadow tests (shadow/cast r3/r4 in the
+ // original); DataOf_unk/DrawOrderOf_unk (Val_unk probe) fixed the reloads of the flags (97.53 -> 99.11)
+ // inferred: data of an instance; draw order of a model (names invented; read through an inline, found with the
+@@ -140,8 +167,9 @@ void ModelInstance::fn_8009E6EC(int arg) {
+     if ((mData->mModel.mFlags & 4) == 4 && mVisible) {
+         atn::RenderManager::instance_->AddRender(this, 3, mData->mModel.m98);
+     }
+-    if (HasShadow_unk(&mData->mModel)) {
+-        if ((mData->mModel.mFlags & 0x400) == 0x400) {
++    unsigned int shadowFlags = mData->mModel.mFlags;
++    if (HasShadow2_unk(&mData->mModel, shadowFlags)) {
++        if ((shadowFlags & 0x400) == 0x400) {
+             if (mShadowVisible) {
+                 atn::Scene* lens = mData->mModel.m1DC;
+                 if (lens == 0) {

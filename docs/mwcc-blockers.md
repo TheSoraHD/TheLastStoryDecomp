@@ -1019,3 +1019,8 @@ en variable antes de la llamada. Pista sin probar del todo: en `fn_804C23E4` el 
 - `data` (fichero cargado) que hay que repartir entre el cero/la base de cadenas y el `lis` de las cadenas (ChaseParam fn_8020A90C): ni local (posicion 0) ni local de inline (detras del `lis`). (causas-20261216 qS)
 - `atn/EffectManager`, `locale`: no tocados en esta cola. (causas-20261216 qV)
 - RESUELTO (causas-20261217): `m4D8`/`m97C` del modo de camara (lineas de Em101LittleZesyaSecond, EnemyTrista, EnemyQuarkStand, Em101ElderZesya, EnemyJill y Em206EggMonster): `GameCameraModeParam_unk* const& cam = &field->mCamera.m46C;`.
+- 0 copiado de otro registro en DrawHelper (7 funciones, ~9 KB): sigue sin forma. (causas2-20261217 qK2)
+- Familia `CanTarget_unk` de los gimmicks (`li; mr`, 8 funciones): sin forma. (causas2-20261217 qQ)
+- GraphicsDevice: temporal de `map * 3` repartido antes (fn_80073194, fn_80073A6C): sin forma. (causas2-20261217 qK2)
+- D2A_Texture ctor (692 B, `mr r30, r3` antes que `mr r31, r5`): 6 formas mas (id en local, por valor, const, orden de `mType`), ninguna lo mueve. (causas2-20261217)
+- EffectSystem fn_80230780 (dos `lwz` cruzados en el `else`): 7 formas de `mEntries[param->m40]`; GameSoundControl fn_803CDF84: 8; AreaEffConfig fn_80043014: 7; D2AMpMenu fn_804B0A78: 5; D2AMpMenuSetMessage fn_804CCB54: 8; ControlKnockdown vf0C: 10; TeamAI fn_805B228C (hueco del `fctiwz`): 13. Ninguna baja. (causas2-20261217)

@@ -1,0 +1,21 @@
+--- a/src/game/Em301LShade.cpp
++++ b/src/game/Em301LShade.cpp
+@@ -1429,7 +1429,7 @@
+                 unsigned int index = ShadeRand_unk(list.mSize);
+                 list.mData[index]->mStatus.fn_8013310C(0x100, 0);
+                 list.mData[index]->fn_80166D3C(1);
+-                list.erase(&list.mData[index]);
++                list.erase(&list[index]);
+                 done = 1;
+             }
+         }
+@@ -1511,8 +1511,8 @@
+         if (places.size() <= i) {
+             break;
+         }
++        gs::WarpPoint* place = places[i];
+         EnemyTask* e = enemies[i];
+-        gs::WarpPoint* place = places[i];
+         lbl_8087F048->fn_80107850((atn::Model*)&e->mMotion);
+         lbl_8087F048->fn_801077A8((atn::Model*)&e->mMotion, (atn::Model*)&e->mMotion);
+         fn_80232B7C(e, 1000);

@@ -1,0 +1,12 @@
+--- a/src/game/BattleCharaTask.cpp
++++ b/src/game/BattleCharaTask.cpp
+@@ -2009,7 +2009,8 @@
+ // operator[], mData[], begin() + i and a local reference all fold it into the offset) and stack slots of the
+ // scaled direction temporaries
+ void BattleCharaTask::fn_800E9110() {
+-    HitInfo_unk* hit = fn_80219E6C(mStatus.m2CC[m145C].m[0]);
++__typeof__(&mStatus) const& zp_unk = &mStatus;
++    HitInfo_unk* hit = fn_80219E6C(zp_unk->m2CC[m145C].m[0]);
+     atn::Vector3 pos = mPos;
+     atn::Vector3 dir(0.0f, 0.0f, 50.0f);
+     if (mFlag31 && mC48 != 0) {

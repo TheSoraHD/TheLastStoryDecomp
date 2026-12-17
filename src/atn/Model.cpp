@@ -320,23 +320,22 @@ inline bool HasStage_unk(Material_unk* m, int id) {
 
 // inferred: loads the model, its materials ("material" next to the model, or `node`) and sets the
 // draw priority from the hash of the file name
-// NONMATCHING: 98.8% - registers (this/path in r30/r31 instead of r29/r30), and "material" follows a "" in the pool
 void ModelBase::fn_8008AD4C(const char* path, const char* node) {
     m20C_31_24 = 1;
     mLods[0].mHandle.vf0C(path);
     std::string mat;
     if (node == 0) {
-        mat.assign(path);
+        mat = path;
         mat = fn_8006AD24(mat, std::string("material"));
     } else {
-        mat.assign(node);
+        mat = node;
     }
     if (fn_8006AA20(mat.c_str())) {
         mFC.vf0C(mat.c_str());
     }
     unsigned int lo = fn_800DC6B4(fn_8006B174(std::string(path)).c_str());
     unsigned int hi = fn_800DC6B4(fn_8006B174(std::string(path)).c_str());
-    m98 = 1e-5f * (float)((hi & 0xFF00) | (lo & 0xFF));
+    m98 = 1e-5f * (float)((lo & 0xFF) | (hi & 0xFF00));
 }
 
 const char* ModelBase::fn_8008B130() {
@@ -711,7 +710,7 @@ inline int FindMaterial_unk(const SimpleArray<Material_unk*>& mats, unsigned int
     return index;
 }
 
-// NONMATCHING: 91.6% - registers and frame (the original keeps two more saved registers around the string)
+// NONMATCHING: 99.4% - r5-r7 of the inlined material search and the shared "" of Resize_unk
 void ModelBase::fn_8008C62C(int lod) {
     Res_unk* main = (Res_unk*)mLods[0].m08;
     ModelLod_unk* l = &mLods[lod];
@@ -728,7 +727,7 @@ void ModelBase::fn_8008C62C(int lod) {
             lbl_8087EEB8->fn_800697D8(msg);
             index = -4;
         }
-        m104.m08[lod].mData[i] = index;
+        m104.m08[lod][i] = index;
     }
 }
 
@@ -786,8 +785,8 @@ void ModelBase::fn_8008C950() {
     mE4.Resize_unk(((Res_unk*)lod->m08)->m44, 6);
     mEC.Resize_unk(((Res_unk*)lod->m08)->m44, 6);
     for (int i = 0; i < ((Res_unk*)lod->m08)->m44; i++) {
-        mE4.mData[i] = -1;
-        mEC.mData[i] = 1;
+        mE4[i] = -1;
+        mEC[i] = 1;
     }
     m90 = lod->mHandle.fn_80476130();
     res = (Res_unk*)lod->m08;
@@ -800,8 +799,8 @@ void ModelBase::fn_8008C950() {
 // inferred: the occlusion data of the model needs no test (flag 2, no occlusion data, or ready), as in
 // fn_8008CD60; name invented
 static inline bool IsReady_unk(ModelBase* model) {
-    bool ready = true;
     bool noOcclusion = true;
+    bool ready = true;
     if ((model->mFlags & 2) != 2 && model->mLods[0].mHandle.fn_80476194() == 0) {
         noOcclusion = false;
     }
@@ -823,10 +822,10 @@ static inline bool IsReflected_unk(ModelBase* model) {
     bool mirror = (model->mFlags & 0x400) == 0x400 || (model->mFlags & 0x800) == 0x800;
     if (mirror) {
         Scene* scene = model->m1DC;
+        bool chara = true;
         if (scene == 0) {
             scene = RenderManager::instance_->mScene;
         }
-        bool chara = true;
         if (scene->mReflectChara == 0 && (model->mFlags & 0x1000) != 0x1000) {
             chara = false;
         }
@@ -839,9 +838,24 @@ static inline bool IsReflected_unk(ModelBase* model) {
 
 // inferred: queues the model in the render passes of its flags (only the occlusion pass while its occlusion
 // data is pending); updates the scene of the bounding sphere and draws the debug joints and sphere
-// NONMATCHING: 97.3% - the test of 0x10000 is materialized as a value in the original (subf/or/srwi) and mFlags is
-// reloaded for each pass test (the occlusion and reflection conditions are the inline bools IsReady_unk and
-// IsReflected_unk, shared with fn_8008D78C)
+static inline bool LacksFlag_unk(const ModelBase* model, unsigned int flag) {
+    return !((model->mFlags & flag) == flag);
+}
+
+static inline unsigned int FlagsOf_unk(const ModelBase* model) {
+    return model->mFlags;
+}
+
+static inline MtxPtr NodeMtx_unk(const ModelBase* model, int index) {
+    return (index < 0) ? 0 : model->mMtx.mNodes[index].m;
+}
+
+static inline Vector3 TransOf_unk(const Mtx m) {
+    return Vector3(m[0][3], m[1][3], m[2][3]);
+}
+
+// NONMATCHING: 99.85% - order of two li and registers of IsReflected_unk (the mirror test in r0, the result in r3); the
+// occlusion and reflection conditions are the inline bools IsReady_unk and IsReflected_unk, shared with fn_8008D78C
 void Model::fn_8008CD60() {
     if (mLods[0].mHandle.fn_804761B0()) {
         RenderManager::instance_->AddRender(this, 0, m98);
@@ -851,10 +865,10 @@ void Model::fn_8008CD60() {
         return;
     }
     RenderManager::instance_->AddRender(this, 2, 0.0f);
-    if ((mFlags & 0x10000) != 0x10000) {
+    if (LacksFlag_unk(this, 0x10000)) {
         m1DC = RenderManager::instance_->fn_800C122C(fn_80094F98());
     }
-    if ((mFlags & 0x400000) == 0x400000) {
+    if (HasFlag_unk(this, 0x400000)) {
         RenderManager::instance_->AddRender(this, 0x10, m98);
         return;
     }
@@ -867,10 +881,10 @@ void Model::fn_8008CD60() {
         if (IsReflected_unk(this)) {
             RenderManager::instance_->AddRender(this, 4, m98);
         }
-        if ((mFlags & 0x1000000) != 0x1000000 && (mFlags & 0x10) == 0x10) {
+        if ((FlagsOf_unk(this) & 0x1000000) != 0x1000000 && (mFlags & 0x10) == 0x10) {
             RenderManager::instance_->AddRender(this, 8, m98);
         }
-        if ((mFlags & 0x1000000) != 0x1000000 && (mFlags & 0x20) == 0x20) {
+        if ((FlagsOf_unk(this) & 0x1000000) != 0x1000000 && (mFlags & 0x20) == 0x20) {
             RenderManager::instance_->AddRender(this, 6, m98);
         }
         if ((mFlags & 0x4000) == 0x4000) {
@@ -883,12 +897,12 @@ void Model::fn_8008CD60() {
     }
     if (lbl_8087EFA8->m00C != 0) {
         for (int i = 0; i < GetRes_unk()->m44; i++) {
-            MtxPtr m = GetNodeMtx_unk(i);
+            MtxPtr m = NodeMtx_unk(this, i);
             NodeRes_unk* joint = GetRes_unk()->m48[i];
-            lbl_8087EEB0->fn_80063D3C(Vector3(m[0][3], m[1][3], m[2][3]), 0.5f, m98, 0xFFFFFFFF);
+            lbl_8087EEB0->fn_80063D3C(TransOf_unk(m), 0.5f, m98, 0xFFFFFFFF);
             if (joint->m1C >= 0) {
-                MtxPtr p = GetNodeMtx_unk(joint->m1C);
-                lbl_8087EEB0->fn_80063764(Vector3(p[0][3], p[1][3], p[2][3]), Vector3(m[0][3], m[1][3], m[2][3]), m98,
+                MtxPtr p = NodeMtx_unk(this, joint->m1C);
+                lbl_8087EEB0->fn_80063764(TransOf_unk(p), TransOf_unk(m), m98,
                                           0xFFFFFFFF);
             }
         }
@@ -1112,7 +1126,7 @@ void ModelBase::fn_8008E818(RenderManager* view) {
             sBlinkDir_unk *= -1.0f;
         }
         sBlink_unk = ClampRef_unk(v, 0.0f, 1.0f);
-        m15C->mMaterials.mData[0]->mColor =
+        m15C->mMaterials[0]->mColor =
             ToGXColor_unk(m14C, m150, m154, m158);
     }
     MaterialSet_unk* mats = &m104;
@@ -1220,7 +1234,7 @@ static inline void SetBox_unk(AABB_unk* box, const Vector3& min, const Vector3& 
 // of the shadow model in the shadow pass), culled by the frustum and by the shadow distance from the camera
 // position `pos`; when `bounds` is given, writes the box of the caster: the box of the sphere for a small
 // model, else the boxes of the visible joints (fn_8008EEDC, which gets `view` unused)
-// NONMATCHING: 98.2% - registers (the original keeps the level of detail in r31 and this in r26), the address
+// NONMATCHING: 98.98% - registers (the original keeps the level of detail in r31 and this in r26), the address
 // registers of the inlined matrix of fn_80094F98 and the stack slot of the copy of the shadow sphere center
 int ModelBase::vf14(const Matrix3x4* view, const Vector3* pos, const Frustum_unk* frustum, AABB_unk* bounds) {
     ModelLod_unk* lod;
@@ -1240,7 +1254,10 @@ int ModelBase::vf14(const Matrix3x4* view, const Vector3* pos, const Frustum_unk
     if (bounds != 0) {
         if (sphere.mRadius < 15.0f * mAC) {
             float r = sphere.mRadius;
-            *bounds = AABB_unk(sphere.mCenter - Vector3(r, r, r), sphere.mCenter + Vector3(r, r, r));
+            AABB_unk box;
+            box.mMin = sphere.mCenter - Vector3(r, r, r);
+            box.mMax = sphere.mCenter + Vector3(r, r, r);
+            *bounds = box;
         } else {
             NodeRes_unk* root = ((Res_unk*)lod->m08)->m48[0];
             SetBox_unk(bounds, Vector3(1e16f, 1e16f, 1e16f), Vector3(-1e16f, -1e16f, -1e16f));
@@ -1255,13 +1272,13 @@ void ModelBase::vf1C() {
 
 // NONMATCHING: 97.9% - registers (the original keeps &mMtx in r29 and this in r30)
 void ModelBase::CalcMatrixStack(const MotionBuffer* motion, ModelNodeCallback_unk callback) {
-    Mtx_unk& mtx = mMtx;
-    Res_unk* data = (Res_unk*)mLods[m50].m08;
+    Mtx_unk* mtx = GetMtx_unk();
     const int* remap = mLods[m50].m10.mData;
+    Res_unk* data = (Res_unk*)mLods[m50].m08;
     if (data == 0) {
         return;
     }
-    ModelPose_unk pose(data, mtx.mNodes.mData, remap, mB8, mCC.mData, mCC.mSize);
+    ModelPose_unk pose(data, mtx->mNodes.mData, remap, mB8, mCC.mData, mCC.mSize);
     if (!callback.empty()) {
         pose.fn_80090584(callback);
     }
@@ -1269,9 +1286,9 @@ void ModelBase::CalcMatrixStack(const MotionBuffer* motion, ModelNodeCallback_un
         pose.SetEdits_unk(mE4.mData, mD8.mData, mD8.mSize);
     }
     if (motion == 0) {
-        pose.fn_8009A584(mtx);
+        pose.fn_8009A584(*mtx);
     } else {
-        pose.fn_8009A5A8(mtx, motion);
+        pose.fn_8009A5A8(*mtx, motion);
     }
 }
 } // namespace atn
@@ -1869,20 +1886,19 @@ extern "C" double tan(double x);
 
 // inferred: picks the level of detail from the distance of the bounding sphere to the camera, scaled by
 // the field of view (the bounding sphere fn_80094F98 is inlined, as in the original)
-// NONMATCHING: 98.9% - registers (the sphere temporaries and the node offsets)
 void Model::fn_80092A4C() {
     if (m20C_23_16 <= 1) {
         return;
     }
     Sphere_unk sphere = fn_80094F98();
-    RenderManager* rm = RenderManager::instance_;
-    Vector3 d = sphere.mCenter - rm->mCamera.mPos;
+    const Camera& camera = RenderManager::instance_->mCamera;
+    Vector3 d = sphere.mCenter - camera.mPos;
     float dist = PSVECMag(&d) - sphere.mRadius;
     m20C_15_8 = m50;
     float min = 0.0f;
     min = min > dist ? min : dist;
     float t0 = tan(1.0471976f); // inferred: 60 degrees
-    float t1 = tan(rm->mCamera.GetFovy_unk());
+    float t1 = tan(camera.GetFovy_unk());
     m50 = m20C_23_16 - 1;
     float limit = min * (t1 / t0);
     while (m50 != 0) {
@@ -1962,7 +1978,7 @@ static inline int FindJointIndex_unk(ModelData_unk* res, unsigned int hash) {
 
 // inferred: maps the joints of a level of detail to the joints of the main model (by name hash; a
 // joint named as the level file maps to the joint named as the main file)
-// NONMATCHING: 97.9% - the original keeps two offsets (joints and map) and the -1 in saved registers
+// NONMATCHING: 98.8% - registers and the shared "" of Resize_unk
 void ModelBase::fn_80093158(ModelLod_unk* lod) {
     ModelLod_unk* main = &mLods[0];
     std::string lodName = fn_8006B174(std::string(lod->mHandle.fn_80473F18()));
@@ -1979,18 +1995,18 @@ void ModelBase::fn_80093158(ModelLod_unk* lod) {
         if (lod == main) {
             continue;
         }
-        lod->m10.mData[i] = -1;
+        lod->m10[i] = -1;
         Res_unk* mres = GetRes_unk();
         for (int j = 0; j < mres->m44; j++) {
             if (joint->m14 == mres->m48[j]->m14) {
-                lod->m10.mData[i] = j;
+                lod->m10[i] = j;
                 break;
             }
         }
-        if (lod->m10.mData[i] == -1 && lodName.compare(joint->m10) == 0) {
-            lod->m10.mData[i] = root;
+        if (lod->m10[i] == -1 && lodName.compare(joint->m10) == 0) {
+            lod->m10[i] = root;
         }
-        if (lod->m10.mData[i] == -1) {
+        if (lod->m10[i] == -1) {
             char msg[0x100];
             sprintf(msg, "LOD Node '%s' not found in model %s", (const char*)joint->m10, mLods[0].mHandle.fn_80473F18());
             lbl_8087EEB8->fn_800697D8(msg);
@@ -2144,18 +2160,17 @@ void Model::fn_80093F58(const void* p) {
 }
 
 // inferred: replaces the node edits and rebuilds the node -> edit table
-// NONMATCHING: 98.1% - registers of the -1 fill loop and of the copy in the inlined Assign_unk
 void Model::fn_80094420(const SimpleVector<NodeEdit_unk>& edits) {
     Res_unk* res;
     mD8.clear();
     for (int i = 0; i < GetRes_unk()->m44; i++) {
-        mE4.mData[i] = -1;
+        mE4[i] = -1;
     }
     mD8 = edits;
     for (unsigned int i = 0; i < mD8.mSize; i++) {
         res = GetRes_unk();
         for (int j = 0; j < res->m44; j++) {
-            if (res->m48[j]->m14 == mD8.mData[i].m00) {
+            if (res->m48[j]->m14 == mD8[i].m00) {
                 mE4.mData[j] = i;
                 break;
             }
@@ -2286,6 +2301,12 @@ void Model::fn_80094F14(float u, float v) {
 
 // inferred: bounding sphere in world space: the center of the box through the world matrix, or the
 // matrix of the node mB0 (the middle of the nodes mB0 and mB4 if both are set)
+static inline Vector3 MulPoint_unk(const Matrix3x4& m, const Vector3& v) {
+    Vector3 r = v;
+    PSMTXMultVec(m.m, &r, &r);
+    return r;
+}
+
 Model::Sphere_unk Model::fn_80094F98() {
     Matrix3x4 mtx = mMtx;
     if (mB0 >= 0) {
@@ -2296,10 +2317,8 @@ Model::Sphere_unk Model::fn_80094F98() {
         }
     }
     float scale = m54 * mAC;
-    Vector3 center = mSphere.mCenter;
-    PSMTXMultVec(mtx.m, &center, &center);
     Sphere_unk sphere;
-    sphere.mCenter = center;
+    sphere.mCenter = MulPoint_unk(mtx, mSphere.mCenter);
     sphere.mRadius = mSphere.mRadius * scale;
     return sphere;
 }
@@ -2643,12 +2662,12 @@ float Model::fn_80097D7C(int track) {
     return 0.0f;
 }
 
-// NONMATCHING: 97% - registers of the inlined node search
+// NONMATCHING: 99.3% - r10/r11 of the inlined node search
 void Model::fn_80097D9C(Model* src) {
     for (int i = 0; i < ((Res_unk*)mLods[0].m08)->m44; i++) {
-        int j = FindNodeRes_unk((Res_unk*)src->mLods[0].m08, ((Res_unk*)mLods[0].m08)->m48[i]->m14);
+        int j = FindNodeRes_unk(src->GetRes_unk(), GetRes_unk()->m48[i]->m14);
         if (j >= 0) {
-            m21C.mData[i] = src->m21C.mData[j];
+            m21C[i] = src->m21C[j];
         }
     }
 }

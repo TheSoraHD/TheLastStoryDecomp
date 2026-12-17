@@ -16,6 +16,7 @@
 #include "game/HitInfo_unk.h"
 #include "db/PlayerParam_unk.h"
 #include "macros.h"
+#include "math/VecAssign_unk.h"
 #include "chr/CharaEquip_unk.h"
 #include "game/BattleTask.h"
 #include "game/DamageResult_unk.h"
@@ -65,7 +66,8 @@ inline void CharaStatus::UpdatePartFlag_unk() {
         m0C &= ~0x100000;
         m10 &= ~0x100000;
         for (unsigned int i = 0; i < GetParts_unk(mChara).mSize; i++) {
-            if (GetParts_unk(mChara).mData[i]->m274->mF0 != 0) {
+            const chr::CharaPart_unk* const& part = GetParts_unk(mChara).mData[i];
+            if (part->m274->mF0 != 0) {
                 m0C |= 0x100000;
                 m10 |= 0x100000;
                 return;
@@ -329,7 +331,8 @@ inline bool TestBit_unk(const unsigned int* bits, int bit) {
     return (bits[bit / 32] & mask) == mask;
 }
 inline void SetBit_unk(unsigned int* bits, int bit) {
-    bits[bit / 32] |= 1 << (bit % 32);
+    unsigned int old = bits[bit / 32];
+    bits[bit / 32] = old | (1u << (bit % 32));
 }
 
 // inferred: counterpart of fn_80134674 (never emitted on its own); name invented
@@ -338,7 +341,8 @@ inline void CharaStatus::ClearBit_unk(int bit) {
         return;
     }
     if (TestBit_unk(m1A8.mBits, bit)) {
-        m1A8.mBits[bit / 32] &= ~(1 << (bit % 32));
+        unsigned int old = m1A8.mBits[bit / 32];
+        m1A8.mBits[bit / 32] = old & ~(1u << (bit % 32));
     }
 }
 
@@ -409,8 +413,6 @@ void CharaStatus::fn_8012CE4C(int kind) {
     }
 }
 
-// NONMATCHING: 97.5% - the loop that resets m2CC walks a pointer (the original uses base + offset, with the
-// zero in the register of `set`). Tried: unsigned and shared counters, a helper, sizeof bound.
 void CharaStatus::fn_8012D180() {
     int kind = fn_80219558(mChara->m50);
     if (kind < 0 || 7 <= kind) {
@@ -437,7 +439,7 @@ void CharaStatus::fn_8012D180() {
         owned[i] = ok ? (int)lbl_8087EE68->fn_800185B4(mChara, items[i]) : 0;
     }
     for (int i = 0; i < 4; i++) {
-        m2CC.mData[i] = CharaStatusPair_unk(0);
+        m2CC.mData[(unsigned int)i] = CharaStatusPair_unk(0);
     }
     switch (kind) {
     case 0:
@@ -951,8 +953,6 @@ int CharaStatus::fn_8012F3D8() {
 }
 
 
-// NONMATCHING: 99.8% - registers of the loop that clears the bits one by one (constants 0 and 1 and the
-// ctr count swapped; tried the mask inline, an int mask, the tests in another order or nested).
 // inferred: applies (remove == 0) or removes the status flags `flags`; returns 1 when a status
 // started, -1 when it was resisted, 0 otherwise. Names of the arguments are invented.
 int CharaStatus::fn_8012F440(int flags, int power, int remove, int damage, int strong, int both, int effect) {
@@ -995,7 +995,7 @@ int CharaStatus::fn_8012F440(int flags, int power, int remove, int damage, int s
     if ((old & 0x1) == 0x1 && (m0C & 0x1) != 0x1) {
         mChara->fn_80168048();
     } else if ((old & 0x1) != 0x1 && (m0C & 0x1) == 0x1) {
-        if ((immune & 0x1) == 0 && mChara->mFlag22 != 1) {
+        if ((immune & 0x1) == 0 && mChara->GetFlag22_unk() != 1) {
             if (strong) {
                 fn_80133130(0x1, 1, both);
             } else {
@@ -1311,7 +1311,7 @@ int CharaStatus::fn_8012F440(int flags, int power, int remove, int damage, int s
             BattleTask* fx = lbl_8087F048;
             if (fx != 0) {
                 CharaTask* chara = mChara;
-                chr::Motion_unk* motion = &chara->mMotion;
+                atn::Model* motion = chara->GetModel_unk();
                 fx->fn_80107F20(motion, motion, chara->vf90());
             }
             fn_80133130(0x2000000, power > 0 ? power : 240, both);
@@ -1332,7 +1332,7 @@ int CharaStatus::fn_8012F440(int flags, int power, int remove, int damage, int s
         }
         atn::Vector3 pos;
         if (node != 0) {
-            pos = ((atn::Matrix3x4*)node)->GetTrans_unk();
+            atn::VecAssign_unk(pos, ((atn::Matrix3x4*)node)->GetTrans_unk());
         } else {
             pos = mChara->mPos;
         }
@@ -1389,7 +1389,8 @@ int CharaStatus::fn_801334CC(int level) {
         return 0;
     }
     level = level > 69 ? 69 : level;
-    return (int)(50.0f * (float)pow((float)level, 2.0));
+    int need = (int)(50.0f * (float)pow((float)level, 2.0));
+    return need;
 }
 
 // inferred: fixed levels for some kinds of character (0x80737288); names invented
@@ -1449,8 +1450,6 @@ struct StatusSim_unk {
     float m138;
 };
 
-// NONMATCHING: 99.9% - only the stack slot of the int conversions in the inlined fn_801334CC differs: the
-// original reuses the slot of the experience bonus (16 bytes less of frame).
 int CharaStatus::fn_8013354C(int exp, LevelUpResult_unk* result) {
     int level = mParamA.m78;
     if (level >= 99) {
@@ -1783,8 +1782,6 @@ void CharaStatus::fn_8013459C() {
     }
 }
 
-// NONMATCHING: 98.1% - registers only (the original keeps the constant 1 in r4 and the word
-// index in r7). Tried: mask/word locals, test and set written in place, helpers with a mask local.
 void CharaStatus::fn_80134674(int bit) {
     if ((unsigned int)bit > 127) {
         return;

@@ -1,0 +1,22 @@
+diff --git a/src/atn/Loader.cpp b/src/atn/Loader.cpp
+index 1583e34..8fc0862 100644
+--- a/src/atn/Loader.cpp
++++ b/src/atn/Loader.cpp
+@@ -415,14 +415,14 @@ void Loader::vf14() {
+         fn_8046E410();
+     }
+     std::list<PfsArchive_unk*>::iterator it = mArchives.begin();
+-    std::list<PfsArchive_unk*>::iterator end = mArchives.end();
+-    while (it != end) {
++    std::list<PfsArchive_unk*>::iterator cur;
++    while ((cur = it) != mArchives.end()) {
+         PfsArchive_unk* archive = *it;
+         if (archive->mRefCount <= 0) {
+             int pending = IsPending_unk(this, archive);
+             if (pending == 0) {
+                 if (archive->m74 != 0) {
+-                    it = mArchives.erase(it);
++                    it = mArchives.erase(cur);
+                     delete archive;
+                 } else {
+                     if (IsLoaded_unk(archive)) {

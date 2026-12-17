@@ -751,7 +751,6 @@ void EventCamera_unk::fn_801157DC() {
     mUp = up;
 }
 
-// NONMATCHING: 98.5% - one float temporary at 0x14 instead of 0x18; the original calls ToRotation_unk/Length_unk/WrapAngle_unk without emitting their weak copies here (poolcheck: +-pi/2 floats)
 void EventCamera_unk::fn_801162A4(int arg) {
     int padControl = 0;
     if (fn_8000DB1C()->fn_80112F54() && fn_8000DB1C()->fn_80112F54()->IsPadCamera_unk()) {
@@ -797,6 +796,7 @@ void EventCamera_unk::fn_801162A4(int arg) {
     fn_801144A8();
     atn::Vector3 savedTarget(*GetTarget_unk());
     float savedFovy = GetFovy_unk();
+    float sign;
     float sx = -fn_800A56A8(GetPad_unk(), 0, 0, 0);
     if (fn_800A58D0(GetPad_unk(), 0)) {
         sx += -fn_800A56A8(GetPad_unk(), 0, 2, 0);
@@ -805,7 +805,6 @@ void EventCamera_unk::fn_801162A4(int arg) {
         sx *= -1.0f;
     }
     sx = MIN(1.0f, MAX(-1.0f, sx));
-    float sign;
     if (fn_80011220(sx) > 0.2f) {
         fn_80112220(sx, sx, sign);
         sx = (sx - 0.2f) / 0.8f;
@@ -835,8 +834,8 @@ void EventCamera_unk::fn_801162A4(int arg) {
         zoom = 1.0f;
     }
     m644 = 0.075f * (sx - m644) + m644;
-    m64C = 0.075f * (zoom - m64C) + m64C;
     m648 = 0.075f * (sy - m648) + m648;
+    m64C = 0.075f * (zoom - m64C) + m64C;
     if (padControl) {
         atn::Vector2_unk ang;
         float k = MAX(0.0f, MIN(1.0f, (GetFovy_unk() - atn::DegToRad_unk(15.0f)) / atn::DegToRad_unk(25.0f)));
@@ -853,7 +852,8 @@ void EventCamera_unk::fn_801162A4(int arg) {
         atn::Matrix3x4 m = fn_800109E0(rot);
         target = pos + atn::Vector3(0.0f, 0.0f, len).Transform_unk(m);
         SetTarget_unk(target);
-        SetFovy_unk(GetFovy_unk() * (1.0f - 0.5f * m64C));
+        float fovy = GetFovy_unk();
+        SetFovy_unk(fovy * (1.0f - 0.5f * m64C));
     }
     if (m638 < m63C && m63C > 0.0f) {
         float t = 1.0f;
@@ -861,8 +861,9 @@ void EventCamera_unk::fn_801162A4(int arg) {
         t = MIN(t, m638 / m63C);
         SetPosition(atn::Lerp_unk<atn::Vector3>(*m444.GetPosition_unk(), *GetPosition_unk(), t));
         SetTarget_unk(atn::Lerp_unk<atn::Vector3>(*m444.GetTarget_unk(), *GetTarget_unk(), t));
+        float fovy2;
         float fovy = GetFovy_unk();
-        float fovy2 = m444.GetFovy_unk();
+        fovy2 = m444.GetFovy_unk();
         SetFovy_unk(fn_800F8524(&fovy2, &fovy, t));
     }
     fn_8004B378();

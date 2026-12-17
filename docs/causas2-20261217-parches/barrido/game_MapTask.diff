@@ -1,0 +1,19 @@
+--- a/src/game/MapTask.cpp
++++ b/src/game/MapTask.cpp
+@@ -472,11 +472,12 @@
+             deferred = 1;
+         }
+         lbl_8087EFA8->m398 = deferred;
++__typeof__(&lbl_8087EF8C->mGodRay.mColor) const& zp_unk = &lbl_8087EF8C->mGodRay.mColor;
+         // inferred: the current god ray color is cleared
+-        lbl_8087EF8C->mGodRay.mColor.r = 0.0f;
+-        lbl_8087EF8C->mGodRay.mColor.g = 0.0f;
+-        lbl_8087EF8C->mGodRay.mColor.b = 0.0f;
+-        lbl_8087EF8C->mGodRay.mColor.a = 0.0f;
++        zp_unk->r = 0.0f;
++        zp_unk->g = 0.0f;
++        zp_unk->b = 0.0f;
++        zp_unk->a = 0.0f;
+         for (int i = 0; i < 0x14; i++) {
+             if (atn::RenderManager::instance_->mLayers[i] != 0) {
+                 atn::RenderManager::instance_->mLayers[i]->m04 = 1;

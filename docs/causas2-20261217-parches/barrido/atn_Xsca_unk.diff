@@ -1,0 +1,11 @@
+--- a/src/atn/Xsca_unk.cpp
++++ b/src/atn/Xsca_unk.cpp
+@@ -116,7 +116,7 @@
+         it.mChunk = it.fn_805BECA0();
+     }
+     mNames.reset(new ((MemoryTag)6, "", "", 0) std::string[mCount]);
+-    for (unsigned int i = 0; i < mCount; i++) {
++    for (int i = 0; i < mCount; i++) {
+         if (mSwapped) {
+             __ReadNameSwapped_unk(mNames[i], mEntries[i].mChunk);
+         } else {

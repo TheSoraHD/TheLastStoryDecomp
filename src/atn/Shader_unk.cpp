@@ -166,9 +166,10 @@ void Sort_unk(T* first, T* last, Compare& comp) {
 // NONMATCHING: 98.3% - the original loads desc->mA48 before the member stores and allocates the
 // loop registers in another order; tried locals declared before the loop (with the stage built by a
 // new-expression, `name` declared before the loop gives 96.4%).
-ShaderTex_unk::ShaderTex_unk(void* model, atn::ShaderDesc_unk* desc) : mDesc(desc) {
+// inferred: const parameter: its first field is read before the stores of the members
+ShaderTex_unk::ShaderTex_unk(void* model, const atn::ShaderDesc_unk* desc) : mDesc((atn::ShaderDesc_unk*)desc) {
     mTextures.Resize_unk(desc->mA48, 6);
-    mOrder.Resize_unk(mDesc->mA48, 6);
+    mOrder.Resize_unk(mDesc->mA48, 6, 0);
     for (unsigned int i = 0; i < mTextures.mSize; i++) {
         const char* name = mDesc->mA4C[i];
         int id = fn_8007B078(name);
@@ -178,7 +179,9 @@ ShaderTex_unk::ShaderTex_unk(void* model, atn::ShaderDesc_unk* desc) : mDesc(des
             buf[0xFF] = 0;
             lbl_8087EEB8->fn_800697D8(buf);
         }
-        ShaderTexEntryData_unk entry = {id, i, 0};
+        ShaderTexEntryData_unk entry = {id};
+        entry.mBind = 0;
+        entry.mIndex = i;
         const char* texture = fn_80081C34(id);
         if (texture != 0) {
             TexStage_unk* bind = new ((MemoryTag)6, "", "", 0) TexStage_unk(-1);

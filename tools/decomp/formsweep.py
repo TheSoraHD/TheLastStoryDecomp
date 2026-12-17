@@ -4,7 +4,7 @@ Barrido de las formas que cerraron funciones en causas-20261216, en todas las pe
 cada funcion prueba UNA mutacion de su cuerpo, se compila una vez y se puntua cada funcion por separado (raw de clasdiff.py, inmune a
 @N); la que baja (sin subir est) se queda. Formas: `X.mData[i]` <-> `X[i]`; `[i]` -> `[(unsigned int)i]`/`[(int)i]`; global leido por
 un accesor; `a = b` de Vector3 por VecAssign_unk; `* 0.5f` <-> `/ 2.0f`; `f = 1`/`true` -> `f++`; `const T x = ..` y alias `const T&`
-de un local; local de un solo uso metido en la expresion; `for (int i` <-> `unsigned int`. Deja el fuente como estaba y
+de un local; local de un solo uso metido en la expresion; con --alias (o --solo-alias), `T* const& p = &obj->miembro;`; con --sonda, GetModel_unk(), size(), int<->bool, declarar arriba y un accesor (ValS_unk, que es solo una sonda) en cada lectura de miembro; `for (int i` <-> `unsigned int`. Deja el fuente como estaba y
 escribe en <salida>/<unidad>.diff lo que mejora, y en <salida>/log.txt una linea por funcion que baja (CERRADA si raw 0)."""
 import sys, re, os, json, subprocess, time, difflib, collections
 import clasdiff as C
@@ -48,7 +48,7 @@ def muts(b, t):                  # lista de (descripcion, cuerpo nuevo, ayudante
     def sub(d, m, r, h=''): R.append((d, b[:m.start()] + r + b[m.end():], h))
     for m in re.finditer(r'\.mData\[', b): sub('mData[]->[]', m, '[')
     for m in re.finditer(r'(?<=\w)\[([a-z]\w{0,9})\]', b):
-        sub('[(unsigned int)]', m, '[(unsigned int)%s]' % m.group(1)); sub('[(int)]', m, '[(int)%s]' % m.group(1))
+        sub('[(unsigned int)]', m, '[(unsigned int)%s]' % m.group(1)); sub('[(int)]', m, '[(int)%s]' % m.group(1)); sub('[(unsigned long)]', m, '[(unsigned long)%s]' % m.group(1))
     for m in re.finditer(r'(?<=[a-z0-9])\[([a-z]\w{0,9})\](?=\.)', b): sub('[]->mData[]', m, '.mData[%s]' % m.group(1))
     for g in dict.fromkeys(GL.findall(b)):
         ty = re.search(r'extern[^;\n]*?([\w:]+)\s*\*\s*' + g + r'\s*;', ALLH)
@@ -76,7 +76,81 @@ def muts(b, t):                  # lista de (descripcion, cuerpo nuevo, ayudante
         v = re.sub(r'^.*?(\w+)$', r'\1', x.split(' = ')[0]); w = re.sub(r'^.*?(\w+)$', r'\1', y.split(' = ')[0])
         if re.search(r'\b%s\b' % re.escape(v), y) or re.search(r'\b%s\b' % re.escape(w), x): continue
         sub('intercambio', m, '%s%s;\n%s%s;' % (m.group(1), y, m.group(1), x))
+    R = [] if SOLO or OBJ else R
+    if OBJ: R += objetos(b)
+    if ALIAS: R += aliases(b)
+    if SONDA: R += sondas(b)
     return R
+OBJ = '--objetos' in a
+def objetos(b):                  # un valor guardado en un objeto de un campo va detras de los @N (sin constructor) o delante (con el)
+    R = []
+    for m in re.finditer(r'(?m)^(\s*)((?:const )?(?:unsigned )?(?:int|float|bool|\w+(?:::\w+)*\*)) (\w+) = ([^;\n]+);\n', b):
+        i, T, v, e = m.groups(); rest = b[m.end():]; T = T.replace('const ', '') if not T.endswith('*') else T
+        if re.search(r'(?<![.>\w])%s\s*(=[^=]|\+\+|--|[+\-*/|&]=)|(\+\+|--|&)%s\b' % (v, v), rest): continue
+        ind = i.split('\n')[-1]
+        R.append(('objeto ' + v, b[:m.start()] + '%sObjS_unk<%s> o_%s;\n%so_%s.m = %s;\n%s%s const& %s = o_%s.m;\n' % (i, T, v, ind, v, e, ind, T, v, v) + rest, 'template<class T> struct ObjS_unk { T m; };\n'))
+        R.append(('objeto con ctor ' + v, b[:m.start()] + '%sObjC_unk<%s> o_%s(%s);\n%s%s const& %s = o_%s.m;\n' % (i, T, v, e, ind, T, v, v) + rest, 'template<class T> struct ObjC_unk { T m; ObjC_unk(T x) : m(x) {} };\n'))
+    return R
+SONDA = '--sonda' in a; SMAX = opt('--max-sonda', 70)
+VAL = 'template<class T> static inline const T& ValS_unk(const T& x) { return x; }\n'
+def sondas(b):                   # solo dicen DONDE hace falta un accesor (ValS_unk no se commitea: se sustituye por el accesor con nombre)
+    R = []
+    def sub(d, m, r, h=''): R.append((d, b[:m.start()] + r + b[m.end():], h))
+    for m in re.finditer(r'&(\w+)->mMotion\b(?!\.)', b): sub('GetModel_unk()', m, m.group(1) + '->GetModel_unk()')
+    for m in re.finditer(r'(?<=[\w\])])\.mSize\b(?!\s*(?:=[^=]|\+\+|--|[+\-]=))', b): sub('size()', m, '.size()'); sub('(int)size()', m, '.size()') if False else None
+    for m in re.finditer(r'\(float\)__fabs\(', b): sub('Abs_unk', m, 'atn::Abs_unk(')
+    for m in re.finditer(r'(?m)^(\s+)(int|bool) (\w+) = ([^;\n?]*(?:==|!=|<|>|&&|\|\|)[^;\n?]*);$', b): sub('int<->bool', m, '%s%s %s = %s;' % (m.group(1), 'bool' if m.group(2) == 'int' else 'int', m.group(3), m.group(4)))
+    for m in re.finditer(r'(?m)^(\s+)((?:const )?\w+(?:::\w+)*\*?) (\w+) = ([^;\n]+);\n', b):   # declarar al principio del bloque
+        if m.group(2) in ('return', 'const') or m.group(2).startswith('const'): continue
+        d = 0; i = m.start()
+        while i > 0:
+            i -= 1
+            if b[i] == '}': d += 1
+            elif b[i] == '{':
+                if d == 0: break
+                d -= 1
+        if b[i+1:i+2] == '\n' and i + 2 < m.start() - 1 and re.match(r'(int|float|bool|unsigned|short|.*\*)$', m.group(2)):
+            R.append(('declarar arriba', b[:i+2] + '%s%s %s;\n' % (m.group(1).split('\n')[-1], m.group(2), m.group(3)) + b[i+2:m.start()] + '%s%s = %s;\n' % (m.group(1), m.group(3), m.group(4)) + b[m.end():], ''))
+    for m in re.finditer(r'(?<![\w.>&])((?:\w+->)(?:\w+(?:->|\.))*m\w+)(?=\s*(?:[,;)+\-*/<>]|==|!=|&&|\|\|))(?!\s*(?:\+\+|--|[+\-*/]=))', b):
+        if b[max(0, m.start()-1)] == '&': continue
+        sub('accesor en ' + m.group(1), m, 'ValS_unk(%s)' % m.group(1), VAL)
+    for m in re.finditer(r'(?<![\w.>&:])(m[0-9A-Z]\w*(?:\.\w+)*)(?=\s*(?:[,;)+\-*/<>]|==|!=|&&|\|\|))(?!\s*(?:\+\+|--|[+\-*/]=))', b):
+        if b[max(0, m.start()-1)] == '&': continue
+        sub('accesor en ' + m.group(1), m, 'ValS_unk(%s)' % m.group(1), VAL)
+    return R[:SMAX]
+SOLO = '--solo-alias' in a; ALIAS = SOLO or '--alias' in a; AMAX = opt('--max-alias', 40)
+def aliases(b):                  # `T* const& p = &obj->miembro;` donde el original guarda un addi que nosotros plegamos (causas-20261217)
+    R = []; P = collections.OrderedDict()
+    for m in re.finditer(r'(?<![\w.>&])((?:\w+->|lbl_80[0-9A-F]{6}->|m\w+\.)?(?:\w+\.)*\w+)\.(?=[a-zA-Z_]\w*)', b):
+        e = m.group(1)
+        if re.match(r'\d', e) or ('->' not in e and not re.match(r'm[0-9A-Z]', e)): continue
+        c = e.split('.')         # tambien los prefijos: a->mB.mC.x -> a->mB.mC y a->mB
+        for k in range(len(c), 0, -1):
+            q = '.'.join(c[:k])
+            if ('->' in q or re.match(r'm[0-9A-Z]', q)): P.setdefault(q, []).append(m.start())
+    for e, S in P.items():
+        for s0 in dict.fromkeys((S[0], S[-1])):
+            d = 0; i = s0             # inicio del bloque que lo contiene
+            while i > 0:
+                i -= 1
+                if b[i] == '}': d += 1
+                elif b[i] == '{':
+                    if d == 0: break
+                    d -= 1
+            j = i; d = 0              # fin del bloque
+            while j < len(b):
+                if b[j] == '{': d += 1
+                elif b[j] == '}':
+                    d -= 1
+                    if d == 0: break
+                j += 1
+            st = max(b.rfind(';\n', i, s0), b.rfind('{\n', i, s0), b.rfind('}\n', i, s0)) + 2
+            for pos in dict.fromkeys((st, i + 2)):
+                if pos < i + 1 or b[pos-1:pos] != '\n': continue
+                z = re.sub(r'(?<![\w.>&])' + re.escape(e) + r'\.(?=[a-zA-Z_])', 'zp_unk->', b[pos:j])
+                if 'zp_unk->' not in z: continue
+                R.append(('alias T* const& %s %s' % (e, 'bloque' if pos == i + 2 else 'sentencia'), b[:pos] + '__typeof__(&%s) const& zp_unk = &%s;\n' % (e, e) + z + b[j:], ''))
+    return R[:AMAX]
 import glob
 ALLH = ''.join(open(p, encoding='latin-1').read() for p in glob.glob('include/**/*.h', recursive=True))
 def compile_(u):

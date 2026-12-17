@@ -8,18 +8,6 @@
 
 namespace atn {
 
-// inferred: one key of the grid (0x1C bytes)
-struct SoftKey_unk {
-    SoftKey_unk() : m00(0) {}
-    bool Contains_unk(const Vector2_unk& p) const;
-    int m00; // inferred: key enabled
-    wchar_t m04; // inferred: character
-    // inferred: corners of the key (atn::SoftKeyboardU::fn_80503AB8 copies them as two Vector2_unk)
-    Vector2_unk mMin; // 0x08
-    Vector2_unk mMax; // 0x10
-    int m18;
-};
-
 // inferred: zero-terminated text buffer
 template <class T, int Size>
 struct Text_unk {
@@ -30,7 +18,17 @@ struct Text_unk {
 template <class T, int N>
 class SoftKeyboardBase {
 public:
-    typedef SoftKey_unk Key;
+    // inferred: one key of the grid (0x1C bytes)
+    struct Key {
+        Key() : m00(0) {}
+        bool Contains_unk(const Vector2_unk& p) const;
+        int m00; // inferred: key enabled
+        wchar_t m04; // inferred: character
+        // inferred: corners of the key (atn::SoftKeyboardU::fn_80503AB8 copies them as two Vector2_unk)
+        Vector2_unk mMin; // 0x08
+        Vector2_unk mMax; // 0x10
+        int m18;
+    };
 
     SoftKeyboardBase();
     virtual ~SoftKeyboardBase();
@@ -63,13 +61,13 @@ public:
     int m241C; // inferred: cursor column
     unsigned int m2420; // inferred: max length
     Key* m2424; // inferred: key under the cursor
-    boost::function<void(int, int, Key*, int, int, Key*)> m2428; // inferred: cursor moved
-    boost::function<void(int, int, Key*)> m243C; // inferred: key decided
-    boost::function<void(int, int, Key*)> m2450;
+    boost::function<void(int, int, const Key&, int, int, const Key&)> m2428; // inferred: cursor moved
+    boost::function<void(int, int, const Key&)> m243C; // inferred: key decided
+    boost::function<void(int, int, const Key&)> m2450;
     boost::function<void()> m2464;
     boost::function<void()> m2478; // inferred: backspace
     boost::function<void()> m248C;
-    boost::function<void(int, int, Key*, bool)> m24A0; // inferred: draw a key
+    boost::function<void(int, int, const Key&, bool)> m24A0; // inferred: draw a key
 };
 
 } // namespace atn

@@ -75,11 +75,7 @@ public:
     PBoneOutForce();
     virtual ~PBoneOutForce();
     // inferred: non-const reference (a copy from a const vector would store x and y first)
-    virtual void vf28(Vector3& force) {
-        if (m04 != 0) {
-            m2C = force;
-        }
-    }
+    virtual void vf28(Vector3& force);
     virtual void vf34();
 };
 

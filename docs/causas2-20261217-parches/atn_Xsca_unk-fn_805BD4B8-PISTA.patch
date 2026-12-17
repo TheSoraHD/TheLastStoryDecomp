@@ -1,0 +1,29 @@
+diff --git a/src/atn/Xsca_unk.cpp b/src/atn/Xsca_unk.cpp
+index df05eaa..6aac2ed 100644
+--- a/src/atn/Xsca_unk.cpp
++++ b/src/atn/Xsca_unk.cpp
+@@ -95,6 +95,12 @@ static inline void __ReadName_unk(std::string& name, XsfChunk_unk* chunk) {
+ // the other way round, same open case as the push_back of std/vector.h), the two temporaries of
+ // the inlined growth helper are swapped on the stack, and the loop strides take other registers.
+ // inferred: reads the chunk list: one entry and one name per curve set
++static inline void __ReadNameTo_unk(std::string& name, XsfChunk_unk* const& chunk) {
++    __ReadName_unk(name, chunk);
++}
++static inline void __ReadNameSwappedTo_unk(std::string& name, XsfChunk_unk* const& chunk) {
++    __ReadNameSwapped_unk(name, chunk);
++}
+ int Xsca_unk::fn_805BD4B8() {
+     XsfFile_unk file(mData);
+     if (!file.mValid) {
+@@ -118,9 +124,9 @@ int Xsca_unk::fn_805BD4B8() {
+     mNames.reset(new ((MemoryTag)6, "", "", 0) std::string[mCount]);
+     for (unsigned int i = 0; i < mCount; i++) {
+         if (mSwapped) {
+-            __ReadNameSwapped_unk(mNames[i], mEntries[i].mChunk);
++            __ReadNameSwappedTo_unk(mNames[(int)i], mEntries[i].mChunk);
+         } else {
+-            __ReadName_unk(mNames[i], mEntries[i].mChunk);
++            __ReadNameTo_unk(mNames[(int)i], mEntries[i].mChunk);
+         }
+     }
+     return 1;
