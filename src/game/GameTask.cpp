@@ -2646,7 +2646,7 @@ int GameTask::fn_8036DBC0(const atn::Vector3* pos, const atn::Vector3* move, Cha
 extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 
 // inferred: friend in front of the leader and close enough to talk (called by BattleCharaTask)
-// NONMATCHING: 99.7% - r28/r29 swapped (the found flag and the int-to-float constant)
+// inferred: the flag is a count (found++): the assigned constant takes the register of the int-to-float constant
 EnemyTask* GameTask::fn_8036DDD4() {
     PlayerTask* leader = lbl_8087F8A0->mHead;
     atn::Vector3 dir(0.0f, 0.0f, 1.0f);
@@ -2678,7 +2678,7 @@ EnemyTask* GameTask::fn_8036DDD4() {
         }
         int found = 0;
         if (dist < range * range && PSVECDotProduct(&d, &dir) > 0.1f) {
-            found = 1;
+            found++;
         }
         if (found) {
             return chara;
