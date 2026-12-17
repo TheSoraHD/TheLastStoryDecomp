@@ -556,6 +556,12 @@ struct CosEditEquipLess_unk {
     }
 };
 } // namespace
+// inferred: absolute value that reuses its parameter (the registers of the four predicates below depend on it;
+// name invented)
+inline float FAbs_unk(float x) {
+    x = (float)__fabs(x);
+    return x;
+}
 struct CosEditArmourLess_unk {
     bool operator()(const CosEditItem_unk& a, const CosEditItem_unk& b) const {
         if (a.mIndex == b.mIndex) {
@@ -567,14 +573,12 @@ struct CosEditArmourLess_unk {
             }
             return false;
         }
-        float vb = ((EquipParamEntry_unk*)b.mItem)->m08;
-        float va = ((EquipParamEntry_unk*)a.mItem)->m08;
-        if ((float)__fabs(va - vb) < 1.1920929e-7f) {
+        if (FAbs_unk(((EquipParamEntry_unk*)a.mItem)->m08 - ((EquipParamEntry_unk*)b.mItem)->m08) < 1.1920929e-7f) {
             ItemParamEntry_unk* na = fn_80211480(a.mItem->fn_8020EF80());
             ItemParamEntry_unk* nb = fn_80211480(b.mItem->fn_8020EF80());
             return wcscmp(na->mName, nb->mName) < 0;
         }
-        return va > vb;
+        return ((EquipParamEntry_unk*)a.mItem)->m08 > ((EquipParamEntry_unk*)b.mItem)->m08;
     }
 };
 struct CosEditRobeLess_unk {
@@ -588,14 +592,12 @@ struct CosEditRobeLess_unk {
             }
             return false;
         }
-        float vb = ((EquipParamEntry_unk*)b.mItem)->m0C;
-        float va = ((EquipParamEntry_unk*)a.mItem)->m0C;
-        if ((float)__fabs(va - vb) < 1.1920929e-7f) {
+        if (FAbs_unk(((EquipParamEntry_unk*)a.mItem)->m0C - ((EquipParamEntry_unk*)b.mItem)->m0C) < 1.1920929e-7f) {
             ItemParamEntry_unk* na = fn_80211480(a.mItem->fn_8020EF80());
             ItemParamEntry_unk* nb = fn_80211480(b.mItem->fn_8020EF80());
             return wcscmp(na->mName, nb->mName) < 0;
         }
-        return va > vb;
+        return ((EquipParamEntry_unk*)a.mItem)->m0C > ((EquipParamEntry_unk*)b.mItem)->m0C;
     }
 };
 
@@ -1450,14 +1452,12 @@ struct CosEditWeaponArmourLess_unk {
             }
             return false;
         }
-        float vb = ((CosEditWeaponStat_unk*)b.mItem)->mAttack;
-        float va = ((CosEditWeaponStat_unk*)a.mItem)->mAttack;
-        if ((float)__fabs(va - vb) < 1.1920929e-7f) {
+        if (FAbs_unk(((CosEditWeaponStat_unk*)a.mItem)->mAttack - ((CosEditWeaponStat_unk*)b.mItem)->mAttack) < 1.1920929e-7f) {
             ItemParamEntry_unk* na = fn_80211480(a.mItem->fn_80206BE4());
             ItemParamEntry_unk* nb = fn_80211480(b.mItem->fn_80206BE4());
             return wcscmp(na->mName, nb->mName) < 0;
         }
-        return va > vb;
+        return ((CosEditWeaponStat_unk*)a.mItem)->mAttack > ((CosEditWeaponStat_unk*)b.mItem)->mAttack;
     }
 };
 struct CosEditWeaponRobeLess_unk {
@@ -1474,14 +1474,12 @@ struct CosEditWeaponRobeLess_unk {
             }
             return false;
         }
-        float vb = ((CosEditWeaponStat_unk*)b.mItem)->mMagic;
-        float va = ((CosEditWeaponStat_unk*)a.mItem)->mMagic;
-        if ((float)__fabs(va - vb) < 1.1920929e-7f) {
+        if (FAbs_unk(((CosEditWeaponStat_unk*)a.mItem)->mMagic - ((CosEditWeaponStat_unk*)b.mItem)->mMagic) < 1.1920929e-7f) {
             ItemParamEntry_unk* na = fn_80211480(a.mItem->fn_80206BE4());
             ItemParamEntry_unk* nb = fn_80211480(b.mItem->fn_80206BE4());
             return wcscmp(na->mName, nb->mName) < 0;
         }
-        return va > vb;
+        return ((CosEditWeaponStat_unk*)a.mItem)->mMagic > ((CosEditWeaponStat_unk*)b.mItem)->mMagic;
     }
 };
 

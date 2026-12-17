@@ -24,8 +24,9 @@ struct MslIter_unk {
         mPtr--;
         return *this;
     }
-    T* operator+(int n) const { return mPtr + n; }
-    T* operator-(int n) const { return mPtr + -n; }
+    // inferred: both return an iterator (the original copies the result with the copy constructor, 0x801DC038)
+    MslIter_unk operator+(int n) const { return mPtr + n; }
+    MslIter_unk operator-(int n) const { return mPtr + -n; }
     T* mPtr;
 };
 template <class T>
@@ -71,7 +72,6 @@ struct MslRef_unk<T&> {
 };
 
 // inferred: median of three of the quicksort below (MSL __sort; see game/CharaTask.cpp)
-// NONMATCHING: 86-98% (registers); 32-40% when the original calls the iterator operators out of line
 template <class Iter, class Compare>
 void MslMedian3_unk(Iter a, Iter b, Iter c, Compare& comp) {
     bool ca = !comp(*c, *a);
@@ -126,10 +126,8 @@ inline void MslSelectionSort_unk(Iter first, Iter last, Compare& comp) {
 
 // inferred: MSL __sort of the lists (quicksort with a selection sort below 21 elements, the pivots move with
 // a counter of each instantiation; as game/CharaTask.cpp Sort_unk)
-// 100% in ShopBase and NewCampPartsItem (CategoryLess); elsewhere NONMATCHING: 78-96% with inline predicates
-// (registers and scheduling); 0% when the original is over the inlining budget and calls the iterator
-// operators, the selection sort and the median out of line (here they are inlined); see
-// game/CosEditItemList_unk.cpp and game/NewCampPartsItem.cpp
+// over the inlining budget the original calls the iterator operators, the selection sort and the median out of
+// line; see game/CosEditItemList_unk.cpp and game/NewCampPartsItem.cpp
 template <class Iter, class Compare>
 void MslSort_unk(Iter first, Iter last, Compare comp) {
     typedef typename MslRef_unk<Compare>::type CompareRef;
