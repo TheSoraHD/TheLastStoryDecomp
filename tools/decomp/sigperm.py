@@ -68,6 +68,28 @@ def scan(u):
         if x and y: R[s] = (C.cnt(C.norm(x, 1, 1), C.norm(y, 1, 1)), C.cnt(x, y), x)
     return R
 def build(u): return subprocess.run(['ninja', '-j1', 'build/SLSP01/src/%s.o' % u], capture_output=True).returncode == 0
+if '--climb' in a:               # --climb fn unidad[,unidad]: mueve un parametro cada vez (firmas largas) mientras bajen est/raw
+    i = a.index('--climb'); n, us = a[i+1], a[i+2].split(','); r = decl(n); k = [bool(FL.search(x)) for x in r]; seen = {}
+    def ev(o):
+        o = tuple(o)
+        if o not in seen:
+            N = perm(n, o)
+            for p, t in N.items(): open(p, 'w', encoding='latin-1').write(t)
+            try: seen[o] = tuple(map(sum, zip(*[v[:2] for u in us if build(u) for v in scan(u).values()])))
+            finally:
+                for p in N: open(p, 'w', encoding='latin-1').write(SRC[p])
+        return seen[o]
+    best = tuple(range(len(r))); bv = ev(best); print('base', bv, [' '.join(x.split()) for x in r], flush=True); go = True
+    while go:
+        go = False
+        for x in range(len(r)):
+            for j in range(len(r)):
+                o = [y for y in best if y != x]; o.insert(j, x)
+                if [y for y in o if k[y]] != sorted(y for y in o if k[y]) or [y for y in o if not k[y]] != sorted(y for y in o if not k[y]): continue
+                v = ev(o)
+                if v < bv: best, bv, go = tuple(o), v, True; print(v, list(best), flush=True)
+    for u in us: build(u)
+    sys.exit(0)
 P = collections.defaultdict(lambda: collections.Counter()); B = {}
 for u in sorted({f['u'] for f in F if f['est'] >= 1}):
     if not os.path.exists('build/SLSP01/src/%s.o' % u): continue
