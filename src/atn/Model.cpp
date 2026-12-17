@@ -799,8 +799,8 @@ void ModelBase::fn_8008C950() {
 // inferred: the occlusion data of the model needs no test (flag 2, no occlusion data, or ready), as in
 // fn_8008CD60; name invented
 static inline bool IsReady_unk(ModelBase* model) {
-    bool ready = true;
     bool noOcclusion = true;
+    bool ready = true;
     if ((model->mFlags & 2) != 2 && model->mLods[0].mHandle.fn_80476194() == 0) {
         noOcclusion = false;
     }
@@ -822,10 +822,10 @@ static inline bool IsReflected_unk(ModelBase* model) {
     bool mirror = (model->mFlags & 0x400) == 0x400 || (model->mFlags & 0x800) == 0x800;
     if (mirror) {
         Scene* scene = model->m1DC;
+        bool chara = true;
         if (scene == 0) {
             scene = RenderManager::instance_->mScene;
         }
-        bool chara = true;
         if (scene->mReflectChara == 0 && (model->mFlags & 0x1000) != 0x1000) {
             chara = false;
         }
@@ -838,9 +838,24 @@ static inline bool IsReflected_unk(ModelBase* model) {
 
 // inferred: queues the model in the render passes of its flags (only the occlusion pass while its occlusion
 // data is pending); updates the scene of the bounding sphere and draws the debug joints and sphere
-// NONMATCHING: 97.3% - the test of 0x10000 is materialized as a value in the original (subf/or/srwi) and mFlags is
-// reloaded for each pass test (the occlusion and reflection conditions are the inline bools IsReady_unk and
-// IsReflected_unk, shared with fn_8008D78C)
+static inline bool LacksFlag_unk(const ModelBase* model, unsigned int flag) {
+    return !((model->mFlags & flag) == flag);
+}
+
+static inline unsigned int FlagsOf_unk(const ModelBase* model) {
+    return model->mFlags;
+}
+
+static inline MtxPtr NodeMtx_unk(const ModelBase* model, int index) {
+    return (index < 0) ? 0 : model->mMtx.mNodes[index].m;
+}
+
+static inline Vector3 TransOf_unk(const Mtx m) {
+    return Vector3(m[0][3], m[1][3], m[2][3]);
+}
+
+// NONMATCHING: 99.85% - order of two li and registers of IsReflected_unk (the mirror test in r0, the result in r3); the
+// occlusion and reflection conditions are the inline bools IsReady_unk and IsReflected_unk, shared with fn_8008D78C
 void Model::fn_8008CD60() {
     if (mLods[0].mHandle.fn_804761B0()) {
         RenderManager::instance_->AddRender(this, 0, m98);
@@ -850,10 +865,10 @@ void Model::fn_8008CD60() {
         return;
     }
     RenderManager::instance_->AddRender(this, 2, 0.0f);
-    if ((mFlags & 0x10000) != 0x10000) {
+    if (LacksFlag_unk(this, 0x10000)) {
         m1DC = RenderManager::instance_->fn_800C122C(fn_80094F98());
     }
-    if ((mFlags & 0x400000) == 0x400000) {
+    if (HasFlag_unk(this, 0x400000)) {
         RenderManager::instance_->AddRender(this, 0x10, m98);
         return;
     }
@@ -866,10 +881,10 @@ void Model::fn_8008CD60() {
         if (IsReflected_unk(this)) {
             RenderManager::instance_->AddRender(this, 4, m98);
         }
-        if ((mFlags & 0x1000000) != 0x1000000 && (mFlags & 0x10) == 0x10) {
+        if ((FlagsOf_unk(this) & 0x1000000) != 0x1000000 && (mFlags & 0x10) == 0x10) {
             RenderManager::instance_->AddRender(this, 8, m98);
         }
-        if ((mFlags & 0x1000000) != 0x1000000 && (mFlags & 0x20) == 0x20) {
+        if ((FlagsOf_unk(this) & 0x1000000) != 0x1000000 && (mFlags & 0x20) == 0x20) {
             RenderManager::instance_->AddRender(this, 6, m98);
         }
         if ((mFlags & 0x4000) == 0x4000) {
@@ -882,12 +897,12 @@ void Model::fn_8008CD60() {
     }
     if (lbl_8087EFA8->m00C != 0) {
         for (int i = 0; i < GetRes_unk()->m44; i++) {
-            MtxPtr m = GetNodeMtx_unk(i);
+            MtxPtr m = NodeMtx_unk(this, i);
             NodeRes_unk* joint = GetRes_unk()->m48[i];
-            lbl_8087EEB0->fn_80063D3C(Vector3(m[0][3], m[1][3], m[2][3]), 0.5f, m98, 0xFFFFFFFF);
+            lbl_8087EEB0->fn_80063D3C(TransOf_unk(m), 0.5f, m98, 0xFFFFFFFF);
             if (joint->m1C >= 0) {
-                MtxPtr p = GetNodeMtx_unk(joint->m1C);
-                lbl_8087EEB0->fn_80063764(Vector3(p[0][3], p[1][3], p[2][3]), Vector3(m[0][3], m[1][3], m[2][3]), m98,
+                MtxPtr p = NodeMtx_unk(this, joint->m1C);
+                lbl_8087EEB0->fn_80063764(TransOf_unk(p), TransOf_unk(m), m98,
                                           0xFFFFFFFF);
             }
         }
