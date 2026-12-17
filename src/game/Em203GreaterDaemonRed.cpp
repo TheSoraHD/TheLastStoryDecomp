@@ -854,9 +854,16 @@ void Em203GreaterDaemonRed::fn_80296B8C(int wait) {
     }
 }
 
+// inferred: position between a and b by the fraction t; one frame of the hover to m1540 (names invented)
+static inline atn::Vector3 LerpV_unk(const atn::Vector3& a, const atn::Vector3& b, float t) {
+    return (b - a) * t + a;
+}
+static inline void Hover_unk(Em203GreaterDaemonRed* self) {
+    float t = 0.5f * (1.0f + (float)sin(3.1415927f * self->m152C - 1.5707964f));
+    self->mPos = LerpV_unk(self->m154C, self->m1540->mPos, t);
+}
+
 // inferred: state 6/7 (hovers to the route point m1540)
-// NONMATCHING: 99.97% - stack slots: the original puts the result of the interpolation of mPos below
-// its two inner temporaries and the temporary of state 1 above them
 void Em203GreaterDaemonRed::fn_80296DB8() {
     if (m14B4 == 0) {
         atn::Vector3 point = m1540->mPos;
@@ -867,8 +874,7 @@ void Em203GreaterDaemonRed::fn_80296DB8() {
             ToIdle_unk();
         } else {
             m152C += 1.0f / m1670;
-            float t = 0.5f * (1.0f + (float)sin(3.1415927f * m152C - 1.5707964f));
-            mPos = (m1540->mPos - m154C) * t + m154C;
+            Hover_unk(this);
             if (m152C >= 1.0f) {
                 m1528 = m1540->mIndex;
             }

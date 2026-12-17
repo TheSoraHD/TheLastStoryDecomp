@@ -761,8 +761,13 @@ int Em203GreaterDaemonRedMp::fn_8029F3F4() {
     return 1;
 }
 
+// inferred: one frame of the hover to the route point m1570 (name invented)
+static inline void Hover_unk(Em203GreaterDaemonRedMp* self) {
+    float t = 0.5f * (1.0f + (float)sin(3.1415927f * self->m155C - 1.5707964f));
+    self->mPos = LerpV_unk(self->m159C, self->m1570->mPos, t);
+}
+
 // inferred: state 6/7 (hovers to the route point m1570)
-// NONMATCHING: 99.97% - stack slots of the interpolation temporaries (as Red fn_80296DB8)
 void Em203GreaterDaemonRedMp::fn_8029F3FC() {
     if (m14D8 == 0) {
         atn::Vector3 point = m1570->mPos;
@@ -773,8 +778,7 @@ void Em203GreaterDaemonRedMp::fn_8029F3FC() {
             ToIdle_unk();
         } else {
             m155C += 1.0f / m168C;
-            float t = 0.5f * (1.0f + (float)sin(3.1415927f * m155C - 1.5707964f));
-            mPos = (m1570->mPos - m159C) * t + m159C;
+            Hover_unk(this);
             if (m155C >= 1.0f) {
                 m1558 = m1570->mIndex;
             }
