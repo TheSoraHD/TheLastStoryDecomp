@@ -384,14 +384,25 @@ void PathChara_unk::fn_8043E770() {
         mState = 1;
     }
 }
-// NONMATCHING: 96.33% - stack slots of the temporaries of the inlined ToRotation_unk (0xC lower in the
-// original) and float registers of the turn; same .sdata2 order issue as vf6C.
+// inferred: names invented
+static inline float YawOf_unk(const atn::Vector3& rot) {
+    return rot.y;
+}
+static inline void SetPos_unk(CharaTask* chara, const atn::Vector3& pos) {
+    chara->mPos = pos;
+}
+static inline void SetRot_unk(CharaTask* chara, const atn::Vector3& rot) {
+    chara->mRot = rot;
+}
+static inline void RotateY_unk(atn::Matrix3x4& m, float yaw) {
+    PSMTXRotRad(m.m, 'y', yaw);
+}
 // inferred: forward direction for the yaw (its matrix is a local of the inline: the original frame is 0x30
 // smaller than with the matrix in the caller); name invented
-static inline atn::Vector3 PathFront_unk(float yaw) {
+static inline atn::Vector3 PathFront_unk(const float& yaw) {
     atn::Vector3 fwd(0.0f, 0.0f, 1.0f);
     atn::Matrix3x4 m;
-    PSMTXRotRad(m.m, 'y', yaw);
+    RotateY_unk(m, yaw);
     PSMTXMultVec(m.m, &fwd, &fwd);
     return fwd;
 }
@@ -408,18 +419,17 @@ void PathChara_unk::fn_8043EA64(int skip) {
                 atn::Vector3 d = target - mChara->mPos;
                 atn::Vector3 rot = mChara->mRot;
                 float dist = d.Length_unk();
-                atn::Vector3 want = d.ToRotation_unk();
-                float turn = atn::WrapAngle_unk(want.y - rot.y);
+                float turn = atn::WrapAngle_unk(YawOf_unk(d.ToRotation_unk()) - rot.y);
                 if (atn::Abs_unk(turn) > 0.034906585f) {
                     turn = turn > 0.0f ? 0.034906585f : -0.034906585f;
                 }
                 rot.y += turn;
-                mChara->mRot = rot;
+                SetRot_unk(mChara, rot);
                 atn::Vector3 pos = mChara->mPos;
                 pos += PathFront_unk(mChara->mRot.y) * mSpeed;
                 mChara->mPos = pos;
                 if (dist < 10.0f) {
-                    if (++mPoint >= (int)owner->mPoints.size()) {
+                    if (++mPoint >= (int)owner->mPoints.mSize) {
                         mPoint = 0;
                         if (mOwner->mLoop == 0) {
                             mState = 0;
@@ -432,9 +442,10 @@ void PathChara_unk::fn_8043EA64(int skip) {
             }
         }
         if (skip == 0 && mOwner->mUpperMotions.size() != 0) {
-            mTimer++;
             atn::Model* motion = &mChara->mMotion;
-            if (mTimer >= mOwner->mUpperInterval + rand() % 100) {
+            mTimer++;
+            int interval = mOwner->mUpperInterval;
+            if (mTimer >= interval + rand() % 100) {
                 mTimer = 0;
                 motion->fn_80097C08(3, 0xEF + rand() % mOwner->mUpperMotions.size(), 0.0f, 0, 0, 1, 0.1f);
             }
@@ -444,8 +455,8 @@ void PathChara_unk::fn_8043EA64(int skip) {
             }
         }
     } else {
-        mChara->mPos = atn::Vector3(0.0f, -1000.0f, 0.0f);
-        mChara->mRot = lbl_807C7030;
+        SetPos_unk(mChara, atn::Vector3(0.0f, -1000.0f, 0.0f));
+        SetRot_unk(mChara, lbl_807C7030);
         mChara->mMotion.fn_80097CCC(3, 0.0f);
         mTimer = 0;
     }
