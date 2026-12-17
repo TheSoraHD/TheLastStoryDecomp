@@ -22,7 +22,7 @@ int BehaviorFollow::vf0C(Action* arg, int phase) {
             atn::Vector3 pos = arg->fn_805382BC(1);
             float radius = arg->GetParam_unk(5)->m04.f;
             RouteWalker_unk* walker = &actor->fn_800128FC()->mC58.m0C;
-            walker->fn_80128A30(&pos, &pos, 8, 0.0f);
+            walker->fn_80128A30(&pos, &pos, 0.0f, 8);
             walker->mRadius = radius;
             walker->fn_801255C8();
             actor->SetWait_unk(0);
@@ -59,7 +59,7 @@ int BehaviorFollow::vf08(Action* arg) {
         atn::Vector3 pos = arg->fn_805382BC(1);
         float radius = arg->GetParam_unk(5)->m04.f;
         if (LengthSq_unk(pos - actor->fn_80010374()) > radius * radius) {
-            walker->fn_80128A30(&pos, &pos, 8, 0.0f);
+            walker->fn_80128A30(&pos, &pos, 0.0f, 8);
             walker->mRadius = radius;
             walker->fn_801255C8();
             actor->SetWait_unk(0);

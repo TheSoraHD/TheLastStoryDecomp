@@ -104,7 +104,7 @@ public:
     void fn_80371790();
     void fn_80374D64();
     void fn_80370B78(unsigned int color, int frames, int arg, float speed); // inferred: fade out
-    void fn_80370BD0(int frames, int arg, float speed);                     // inferred: fade in
+    void fn_80370BD0(int frames, float speed, int arg);                     // inferred: fade in
     void fn_80371320(PlayerTask* player); // inferred: new leader
     void fn_8037177C();
     void fn_803731E8();

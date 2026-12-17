@@ -63,7 +63,7 @@ void GameSoundControl::fn_803CDAE4() {
     if (lbl_8087F430 != 0 && lbl_8087F430->fn_803761FC() && GameBgm::sInstance != 0) {
         int state = GameBgm::sInstance->m84 != 0 ? GameBgm::sInstance->mNext.mId : GameBgm::sInstance->mReq.mId;
         if (state <= 0 || state == 0x67) {
-            GameBgm::sInstance->fn_8037D4C0(0x65, 0, 1, 0, 1.0f);
+            GameBgm::sInstance->fn_8037D4C0(0x65, 1.0f, 0, 1, 0);
         }
     }
 }
@@ -76,22 +76,22 @@ void GameSoundControl::fn_803CDB68() {
         if (state->m38C90.m10 == 0) {
             if (state->m38C90.m0C >= 3) {
                 if (state->m38C90.m00 * 2 <= state->m38C90.m04) {
-                    GameBgm::sInstance->fn_8037D4C0(0x6B, 0, 1, 0, 1.0f);
+                    GameBgm::sInstance->fn_8037D4C0(0x6B, 1.0f, 0, 1, 0);
                 } else {
-                    GameBgm::sInstance->fn_8037D4C0(0x66, 0, 1, 0, 1.0f);
+                    GameBgm::sInstance->fn_8037D4C0(0x66, 1.0f, 0, 1, 0);
                 }
             } else {
-                GameBgm::sInstance->fn_8037D4C0(0x65, 0, 1, 0, 1.0f);
+                GameBgm::sInstance->fn_8037D4C0(0x65, 1.0f, 0, 1, 0);
             }
         } else {
-            GameBgm::sInstance->fn_8037D4C0(0xC9, 0, 1, 0, 1.0f);
+            GameBgm::sInstance->fn_8037D4C0(0xC9, 1.0f, 0, 1, 0);
         }
     }
 }
 
 void GameSoundControl::fn_803CDC48() {
     if (lbl_8087F430 != 0 && lbl_8087F430->fn_803761FC() && GameBgm::sInstance != 0) {
-        GameBgm::sInstance->fn_8037D4C0(0x67, 0, 1, 0, 1.0f);
+        GameBgm::sInstance->fn_8037D4C0(0x67, 1.0f, 0, 1, 0);
     }
 }
 
@@ -179,10 +179,10 @@ void GameSoundControl::fn_803CDF84() {
         if (prev != cur) {
             switch (cur) {
             case 1:
-                GameBgm::sInstance->fn_8037D4C0(0x6C, 0, 1, 0, 1.0f);
+                GameBgm::sInstance->fn_8037D4C0(0x6C, 1.0f, 0, 1, 0);
                 break;
             case 3:
-                GameBgm::sInstance->fn_8037D4C0(0x6B, 0, 1, 0, 1.0f);
+                GameBgm::sInstance->fn_8037D4C0(0x6B, 1.0f, 0, 1, 0);
                 break;
             }
         }

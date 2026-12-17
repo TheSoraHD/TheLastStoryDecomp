@@ -210,7 +210,7 @@ void CrowdManager::fn_801EB188() {
     CrowdWalkerList_unk walkers;
     CrowdSimulation* sim = CrowdSimulation::sInstance;
     for (int i = 0; i < (int)sim->mWalkers.mSize; i++) {
-        CrowdWalker_unk* walker = &sim->mWalkers.mData[i];
+        CrowdWalker_unk* walker = &sim->mWalkers[i];
         if (walker->mChara != 0) {
             continue;
         }
@@ -264,9 +264,6 @@ void CrowdManager::fn_801EB188() {
     }
 }
 
-// NONMATCHING: 98.3% - the original shares the zero register between `walker->mChara = 0` and the loop
-// offset (li r4, 0); tried NULL/(void*)i, store orders, chained assignments, inline search helper.
-// Registers of routes/sim/npc fixed by the declaration order (routes, sim, npc, i).
 void CrowdManager::fn_801EB7C4(CrowdWalker_unk* walker) {
     void* routes;
     CrowdSimulation* sim = CrowdSimulation::sInstance;
@@ -276,12 +273,12 @@ void CrowdManager::fn_801EB7C4(CrowdWalker_unk* walker) {
     mGroupCount.mData[npc->m142C]--;
     routes = lbl_8087F430->m10D8;
     int point = ((GameScene*)routes)->fn_803C1560(&npc->mPos, npc->fn_80179D44(), 0, 0, 1, -1.0f);
-    i = 0;
     walker->mPoint = point;
     walker->mDest = point;
     walker->mChara = 0;
+    i = 0;
     for (; i < (int)sim->mWalkers.mSize; i++) {
-        if (walker == &sim->mWalkers.mData[i]) {
+        if (walker == &sim->mWalkers[i]) {
             break;
         }
     }

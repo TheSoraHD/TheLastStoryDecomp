@@ -1231,8 +1231,7 @@ void DrawHelper::fn_80063200(unsigned int segments, unsigned int color, float x,
     atn::RenderManager::instance_->AddRender(cmd, 0xD, a);
 }
 
-void DrawHelper::fn_80063484(unsigned int segments, unsigned int color, float x, float y, float z, float rot, float a,
-                             float radius, float angle) {
+void DrawHelper::fn_80063484(unsigned int segments, float x, float y, float z, float rot, float a, float radius, float angle, unsigned int color) {
     ComDrawLine* cmd = m04.New_unk<ComDrawLine>();
     if (cmd == 0) {
         return;

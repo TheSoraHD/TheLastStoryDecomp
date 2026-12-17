@@ -911,7 +911,7 @@ int ActionMusicPlay::vf0C(Action* arg, int phase) {
                     fade = fade * 2 / 3;
                 }
             }
-            GameBgm::sInstance->fn_8037D4C0(id, fade, 1, 0, volume);
+            GameBgm::sInstance->fn_8037D4C0(id, volume, fade, 1, 0);
         }
     }
     return 0;

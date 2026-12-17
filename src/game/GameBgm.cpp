@@ -277,7 +277,7 @@ void GameBgm::vf10() {
         }
     } else if (mState == 6) {
         if (mCur->mSound.fn_800CB58C() == 0) {
-            fn_8037D4C0(0, 0, 0, 0, 1.0f);
+            fn_8037D4C0(0, 1.0f, 0, 0, 0);
             m80 = 0;
         }
         if (lbl_8087F418 == 0) {
@@ -371,7 +371,7 @@ static inline unsigned int __BgmSoundId_unk(int id) {
     return engine->fn_80049B74(fn_8037C71C(id));
 }
 
-int GameBgm::fn_8037D4C0(int id, int fade, int b, int c, float volume) {
+int GameBgm::fn_8037D4C0(int id, float volume, int fade, int b, int c) {
     if (0 < id && id <= 6) {
         id = sBgmIds[id];
     }
@@ -420,7 +420,7 @@ void GameBgm::fn_8037D684(int a, int b) {
     if (m84 == 0 && mReq.mId > 0) {
         MapTask* info = lbl_8087F430->GetCurrentMap();
         if ((a != info->mType || b != info->mId) && m84 == 0 && (mReq.mId == 0x191 || mReq.mId == 0x1F5)) {
-            fn_8037D4C0(0, 45, 1, 0, 1.0f);
+            fn_8037D4C0(0, 1.0f, 45, 1, 0);
         }
     }
 }
@@ -432,7 +432,7 @@ void GameBgm::fn_8037D758() {
     int id = lbl_8087F430->fn_80370174(0x38F);
     float volume = lbl_8087F430->fn_80370174(0x390) / 100.0f;
     if (id > 0) {
-        fn_8037D4C0(id, 60, 1, 0, volume);
+        fn_8037D4C0(id, volume, 60, 1, 0);
     }
 }
 

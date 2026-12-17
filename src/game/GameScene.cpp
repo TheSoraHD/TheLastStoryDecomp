@@ -272,7 +272,7 @@ GameScene::~GameScene() {
     if (m140 != 0 && GameBgm::sInstance != 0) {
         GameBgm* bgm = GameBgm::sInstance;
         if (m140->mBgm == (bgm->m84 != 0 ? bgm->mNext.mId : bgm->mReq.mId)) {
-            bgm->fn_8037D4C0(0, 60, 1, 0, 1.0f);
+            bgm->fn_8037D4C0(0, 1.0f, 60, 1, 0);
             m140 = 0;
         }
     }
@@ -837,10 +837,10 @@ void GameScene::fn_803C1E3C() {
     if (box != 0) {
         if (box != m140 && box->mBgm != GetBgm_unk(GameBgm::sInstance)) {
             float vol = box->m28;
-            GameBgm::sInstance->fn_8037D4C0(box->mBgm, box->m2C, 1, 0, vol);
+            GameBgm::sInstance->fn_8037D4C0(box->mBgm, vol, box->m2C, 1, 0);
         }
     } else if (m140 != 0 && m140->mBgm == GetBgm_unk(GameBgm::sInstance)) {
-        GameBgm::sInstance->fn_8037D4C0(0, 60, 1, 0, 1.0f);
+        GameBgm::sInstance->fn_8037D4C0(0, 1.0f, 60, 1, 0);
     }
     m140 = box;
 }

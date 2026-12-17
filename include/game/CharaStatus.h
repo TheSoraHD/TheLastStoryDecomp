@@ -37,9 +37,9 @@ public:
     void fn_801286F0(int link, const atn::Vector3* dest, int arg); // inferred: follows a link
     void fn_80128818(int id, const atn::Vector3* dest, int arg);   // inferred: goes to a named place
     void fn_80128930(CharaTask* target, const atn::Vector3* dest, int arg); // inferred: follows a character
-    void fn_80128A30(const atn::Vector3* pos, const atn::Vector3* dest, int arg, float radius);
-    void fn_80128B20(CharaTask* target, const atn::Vector3* dest, int arg, float radius); // mode 6
-    void fn_80128C08(CharaTask* target, const atn::Vector3* dest, int arg, float arg2);  // mode 7
+    void fn_80128A30(const atn::Vector3* pos, const atn::Vector3* dest, float radius, int arg);
+    void fn_80128B20(CharaTask* target, const atn::Vector3* dest, float radius, int arg); // mode 6
+    void fn_80128C08(CharaTask* target, const atn::Vector3* dest, float arg2, int arg);  // mode 7
     int fn_80127EF4(); // inferred: stops unless the flag of m48 is set
     int fn_801255C8(); // inferred: starts the planned route (nonzero on success, fn_8016F824)
     void fn_80126214(); // inferred: update (called every frame by CharaTask::fn_80139560)

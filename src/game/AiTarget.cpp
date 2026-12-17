@@ -489,7 +489,7 @@ void AIManager::vf14() {
                 atn::Vector3 pos = chara->mPos;
                 float angle = 0.017453292f * res->m50;
                 atn::Vector3 rot = chara->mRot;
-                dh->fn_80063484(12, 0xFFFFFF00, pos.x, 3.0f + pos.y, pos.z, rot.y, z, res->m4C, angle);
+                dh->fn_80063484(12, pos.x, 3.0f + pos.y, pos.z, rot.y, z, res->m4C, angle, 0xFFFFFF00);
                 dh->fn_80063200(12, 0xFFFF9900, pos.x, 3.0f + pos.y, pos.z, z, res->m58);
             }
             if (ai->m0C.mLink > 0) {
@@ -1137,7 +1137,6 @@ extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" void PSVECCrossProduct(const atn::Vector3* a, const atn::Vector3* b, atn::Vector3* axb);
 #include "game/U16Table_unk.h"
 
-// NONMATCHING: 92.7% - scheduling of the loads of mB4 and of the last float argument
 // inferred: the original module calls it with a C name (AI/AiCommon_unk), so it stays extern "C"
 // inferred: route point for `chara` (its group, and the sub group while flag 2 of mD8 is set) in the
 // direction it faces (AI/AiCommon_unk fn_8001BA88)
@@ -1148,8 +1147,7 @@ extern "C" int fn_80018C80(AIManager* ai, CharaTask* chara, int arg4, int arg5, 
         if ((chara->mC58.mD8 & 2) == 2) {
             sub = chara->mC58.mB8;
         }
-        ret = ai->fn_80018D5C(&chara->mPos, chara->mC58.mB4, sub, arg4, arg5, chara->fn_80179D44(), 1,
-                              chara->mRot.y, range, min, max);
+        ret = ai->fn_80018D5C(&chara->mPos, chara->mRot.y, chara->mC58.mB4, sub, arg4, arg5, chara->fn_80179D44(), 1, range, min, max);
     } else {
         ret = 0;
     }
@@ -1160,8 +1158,7 @@ extern "C" int fn_80018C80(AIManager* ai, CharaTask* chara, int arg4, int arg5, 
 // VecAssign_unk (Val_unk probe and the stack slots of the original)
 // inferred: random move point seen from `pos` facing `dir` (cone of `range` degrees) between the distances
 // min and max, linked to the nearest point (weighted by m1C when arg4 >= 0)
-int AIManager::fn_80018D5C(const atn::Vector3* pos, int group, int arg3, int arg4, int arg5, int mask, int arg7,
-                           float dir, float range, float min, float max) {
+int AIManager::fn_80018D5C(const atn::Vector3* pos, float dir, int group, int arg3, int arg4, int arg5, int mask, int arg7, float range, float min, float max) {
     GameScene* scene = TableOf_unk(lbl_8087F430);
     int result = 0;
     if (scene != 0) {

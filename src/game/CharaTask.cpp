@@ -1562,7 +1562,7 @@ int CharaTask::fn_8013A4E8(float* a, atn::Vector3* rot, float* b) {
                 } else if (mC58.mMode == 8) {
                     route->fn_80128818(mC58.mPlace, &mPos, 0);
                 } else {
-                    route->fn_80128A30(&mC58.mDest, &mPos, 8, 0.0f);
+                    route->fn_80128A30(&mC58.mDest, &mPos, 0.0f, 8);
                     route->mRadius = mC58.mRadius;
                 }
                 route->fn_801255C8();
@@ -1721,7 +1721,7 @@ int CharaTask::fn_8013A4E8(float* a, atn::Vector3* rot, float* b) {
             float radius;
             if (fn_80139EF4()->fn_80018240(this, &pos, &radius)) {
                 mC58.mStep = 1;
-                route->fn_80128A30(&pos, &mPos, 8, 0.0f);
+                route->fn_80128A30(&pos, &mPos, 0.0f, 8);
                 route->mRadius = 0.75f * radius;
                 route->fn_801255C8();
             } else {
@@ -1748,7 +1748,7 @@ int CharaTask::fn_8013A4E8(float* a, atn::Vector3* rot, float* b) {
             atn::Vector3 pos;
             if (fn_80139EF4()->fn_80017F18(this, &pos)) {
                 mC58.mStep = 1;
-                route->fn_80128A30(&pos, &mPos, 8, 0.0f);
+                route->fn_80128A30(&pos, &mPos, 0.0f, 8);
                 route->mRadius = 20.0f;
                 route->fn_801255C8();
             } else {
@@ -1818,7 +1818,7 @@ int CharaTask::fn_8013A4E8(float* a, atn::Vector3* rot, float* b) {
                 mC58.mStep = 2;
                 mC58.mDone_unk = 0;
                 if (mC58.m110 != 0 && mC58.m110->fn_8013C514()) {
-                    route->fn_80128A30(&mC58.mDest, &mPos, 8, 0.0f);
+                    route->fn_80128A30(&mC58.mDest, &mPos, 0.0f, 8);
                 } else if (mC58.m10C != 0) {
                     route->fn_80128930(mC58.m10C, &mPos, 0);
                 }
@@ -1841,7 +1841,7 @@ int CharaTask::fn_8013A4E8(float* a, atn::Vector3* rot, float* b) {
                 float dist = (mC58.mDest - mPos).Length_unk();
                 if (mC58.m110 != 0 && mC58.m110->fn_8013C514()) {
                     if (dist > mC58.mRadius) {
-                        route->fn_80128A30(&mC58.mDest, &mPos, 8, 0.0f);
+                        route->fn_80128A30(&mC58.mDest, &mPos, 0.0f, 8);
                         route->mRadius = 0.8f * mC58.mRadius;
                         route->fn_801255C8();
                     } else {
@@ -9576,7 +9576,7 @@ void CharaTask::fn_80170A20(CharaTask* target, float radius, int arg) {
 
 // inferred: routes to the position `pos`
 void CharaTask::fn_80170F20(const atn::Vector3* pos, int arg, float a, float radius) {
-    mRoute.fn_80128A30(pos, &mPos, arg, a);
+    mRoute.fn_80128A30(pos, &mPos, a, arg);
     if (radius >= 1.0f) {
         mRoute.mRadius = radius;
     }
@@ -9587,7 +9587,7 @@ void CharaTask::fn_80170F20(const atn::Vector3* pos, int arg, float a, float rad
 
 // inferred: follows the character `target` (route mode 6)
 void CharaTask::fn_80171420(CharaTask* target, int arg, float radius) {
-    mRoute.fn_80128B20(target, &mPos, arg, radius);
+    mRoute.fn_80128B20(target, &mPos, radius, arg);
     if (mRoute.fn_801255C8()) {
         fn_801718F8();
     }

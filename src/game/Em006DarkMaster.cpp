@@ -187,17 +187,14 @@ void Em006DarkMaster::vf100(int state) {
         }
         GameScene* routes = lbl_8087F430 != 0 ? lbl_8087F430->m10D8 : 0;
         AIManager* search = lbl_8087EE68;
-        int point = search->fn_80018D5C(&mPos, mC58.mB4, 0, -1, 0, fn_80179D44(), 1, 3.1415927f + mRot.y, 240.0f,
-                                        100.0f, 200.0f);
+        int point = search->fn_80018D5C(&mPos, 3.1415927f + mRot.y, mC58.mB4, 0, -1, 0, fn_80179D44(), 1, 240.0f, 100.0f, 200.0f);
         if (point <= 0) {
             search = lbl_8087EE68;
-            point = search->fn_80018D5C(&mPos, mC58.mB4, 0, -1, 0, fn_80179D44(), 1, 3.1415927f + mRot.y, 240.0f,
-                                        30.0f, 200.0f);
+            point = search->fn_80018D5C(&mPos, 3.1415927f + mRot.y, mC58.mB4, 0, -1, 0, fn_80179D44(), 1, 240.0f, 30.0f, 200.0f);
         }
         if (point <= 0) {
             search = lbl_8087EE68;
-            point = search->fn_80018D5C(&mPos, mC58.mB4, 0, -1, 0, fn_80179D44(), 1, 3.1415927f + mRot.y, 360.0f,
-                                        30.0f, 100.0f);
+            point = search->fn_80018D5C(&mPos, 3.1415927f + mRot.y, mC58.mB4, 0, -1, 0, fn_80179D44(), 1, 360.0f, 30.0f, 100.0f);
         }
         if (point > 0) {
             m14FC = routes->fn_803C11A4(point);
