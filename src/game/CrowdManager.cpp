@@ -142,9 +142,9 @@ void CrowdManager::vf14() {
     if (mDebug == 0) {
         return;
     }
-    lbl_8087EEB0->fn_80062C8C(16, 0x6600FF00, mCenter.x, mCenter.y, mCenter.z, 0.0f, mInner, 100.0f);
-    lbl_8087EEB0->fn_80062C8C(16, 0x66FFFF00, mCenter.x, mCenter.y, mCenter.z, 0.0f, mOuter, 100.0f);
-    lbl_8087EEB0->fn_80062C8C(16, 0x66FF0000, mCenter.x, mCenter.y, mCenter.z, 0.0f, mKill, 100.0f);
+    lbl_8087EEB0->fn_80062C8C(16, mCenter.x, mCenter.y, mCenter.z, 0.0f, mInner, 100.0f, 0x6600FF00);
+    lbl_8087EEB0->fn_80062C8C(16, mCenter.x, mCenter.y, mCenter.z, 0.0f, mOuter, 100.0f, 0x66FFFF00);
+    lbl_8087EEB0->fn_80062C8C(16, mCenter.x, mCenter.y, mCenter.z, 0.0f, mKill, 100.0f, 0x66FF0000);
     for (int i = 0; i < (int)CrowdSimulation::sInstance->mWalkers.mSize; i++) {
         wchar_t wtext[0x100];
         char text[0x100];
@@ -154,14 +154,14 @@ void CrowdManager::vf14() {
             if (walker->mPoint == walker->mDest) {
                 color = 0x66FFFF00;
             }
-            lbl_8087EEB0->fn_80062C8C(16, color, walker->mPos.x, walker->mPos.y, walker->mPos.z, 0.0f, 5.0f, 10.0f);
+            lbl_8087EEB0->fn_80062C8C(16, walker->mPos.x, walker->mPos.y, walker->mPos.z, 0.0f, 5.0f, 10.0f, color);
             lbl_8087EEB0->fn_80063764(walker->mPos, walker->mNext, 0.0f, -1);
             atn::Vector3 tip = walker->mPos + walker->mDir * 10.0f;
             lbl_8087EEB0->fn_80063764(walker->mPos, tip, 0.0f, 0xFF0000FF);
         } else {
             CrowdColor_unk color(1.0f, 0.0f, 0.0f, 1.0f);
-            lbl_8087EEB0->fn_80062C8C(16, CrowdRGBA_unk(color), walker->mPos.x, walker->mPos.y, walker->mPos.z, 0.0f,
-                                      5.0f, 10.0f);
+            lbl_8087EEB0->fn_80062C8C(16, walker->mPos.x, walker->mPos.y, walker->mPos.z, 0.0f, 5.0f, 10.0f,
+                        CrowdRGBA_unk(color));
         }
         if (LengthSq_unk(atn::RenderManager::instance_->mCamera.mPos - walker->mPos) < 1600.0f) {
             atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(walker->mPos);
