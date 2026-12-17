@@ -87,8 +87,19 @@ extern "C" float PSVECDotProduct(const atn::Vector3* a, const atn::Vector3* b);
 extern "C" double fmod(double x, double y);
 extern "C" int sprintf(char* buf, const char* fmt, ...);
 
-// NONMATCHING: 96.97% - registers of the inlined FindPlace_unk loops (the original keeps the table in r11 for
-// all of them) and scheduling of the stores of the ids 0x44D-0x452; ~4 variants
+// inferred: loaded scene (name invented; register order of the searches of the constructor)
+static inline GameScene* GhoulScene_unk() { return lbl_8087F430->m10D8; }
+
+// inferred: GameScene::FindPlace_unk with the id first (register order; name invented)
+static inline gs::WarpPoint* GhoulFindPlaceId_unk(int id, GameScene* table) {
+    for (unsigned int i = 0; i < table->m78.size(); i++) {
+        if (id == table->m78[i].mId) {
+            return &table->m78[i];
+        }
+    }
+    return 0;
+}
+
 Em309Ghoul::Em309Ghoul(atn::Task* parent, EnemyInfo_unk* info)
     : EnemyTask(parent, (void*)info->m20), m14EC(0), m14F0(0), m14F4(0), m14F8(0), m14FC(0.0f), m151C(0), m1520(0),
       m15B0(0), m15B4(1000), m15B8(0), m15BC(0), m15C4(0), m15E4(0), m15EC(0), m15F0(1), m1624(0), m1628(1),
@@ -128,7 +139,7 @@ Em309Ghoul::Em309Ghoul(atn::Task* parent, EnemyInfo_unk* info)
         }
     }
     for (int i = 0; i < 3; i++) {
-        gs::WarpPoint* place = lbl_8087F430->m10D8->FindPlace_unk(m1500[i]);
+        gs::WarpPoint* place = GhoulFindPlaceId_unk(m1500[i], GhoulScene_unk());
         if (place != 0) {
             m150C[i] = place;
         } else {
@@ -136,19 +147,19 @@ Em309Ghoul::Em309Ghoul(atn::Task* parent, EnemyInfo_unk* info)
             m1668 = 1;
         }
     }
-    GameScene* table = lbl_8087F430->m10D8;
-    gs::WarpPoint* center = table->FindPlace_unk(0x385);
+    GameScene* table = GhoulScene_unk();
+    gs::WarpPoint* center = GhoulFindPlaceId_unk(0x385, table);
     if (center != 0) {
         m1600 = center;
-        m1608 = table->FindPlace_unk(0x385)->mPos;
+        m1608 = GhoulFindPlaceId_unk(0x385, table)->mPos;
     } else {
         m166A = 1;
     }
     int id = 0x321;
     for (int i = 0; i < 2; i++) {
         for (int j = 0; j < 2; j++) {
-            m14C4[i][j] = id;
-            gs::WarpPoint* place = table->FindPlace_unk(id++);
+            m14C4[i][j] = id++;
+            gs::WarpPoint* place = GhoulFindPlaceId_unk(m14C4[i][j], table);
             if (place != 0) {
                 atn::Vector3 pos = place->mPos;
                 m1638[i][j].x = pos.x;
@@ -158,13 +169,11 @@ Em309Ghoul::Em309Ghoul(atn::Task* parent, EnemyInfo_unk* info)
             }
         }
     }
-    m14D4[0] = 0x44D;
-    m14D4[1] = 0x44E;
-    m14D4[2] = 0x44F;
-    m14D4[3] = 0x450;
-    m14D4[4] = 0x451;
-    m14D4[5] = 0x452;
-    m1604 = table->FindPlace_unk(0x450);
+    id = 0x44D;
+    for (int i = 0; i < 6; i++) {
+        m14D4[i] = id++;
+    }
+    m1604 = GhoulFindPlaceId_unk(0x450, table);
     mFlag21 = 1;
     m166C = fn_8020A81C("em_dg010Boss");
     m1670 = fn_8020A81C("em_dg010Boss_B");
