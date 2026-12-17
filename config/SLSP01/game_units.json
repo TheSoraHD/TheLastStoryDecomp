@@ -461,7 +461,7 @@
    "atn::SoundRef",
    "atn::SoundManager"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/Task.cpp",
@@ -1151,7 +1151,7 @@
   "classes": [
    "atn::D3Anime"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/D3AnimeInstance.cpp",
@@ -3563,7 +3563,7 @@
   "classes": [
    "atn::PostFxRain"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/MapInstance_unk.cpp",
@@ -3695,7 +3695,7 @@
   "classes": [
    "atn::PostFxGodRay"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "atn/Scene.cpp",
