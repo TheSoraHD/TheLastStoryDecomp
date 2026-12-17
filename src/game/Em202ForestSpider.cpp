@@ -770,7 +770,6 @@ inline atn::Vector3 SpiderNeg_unk(const atn::Vector3& v) {
     return atn::Vector3(-v.x, -v.y, -v.z);
 }
 
-// NONMATCHING: 99.58% - stack slots: the original places the locals of state 0x75 above those of state 0x74
 // (state 10, pulls the caught character; flow, calls and constants checked against the original)
 void Em202ForestSpider::vf114() {
     int ok = 0;
@@ -779,19 +778,23 @@ void Em202ForestSpider::vf114() {
         int state = c->m560;
         if (state == 0x74) {
             m14DC = 0;
+            atn::Vector3 d = c->mPos - mPos;
+            d.y = 0.0f;
             float target = 1.5707964f + c->mRot.y;
-            atn::Vector3 d(c->mPos.x - mPos.x, 0.0f, c->mPos.z - mPos.z);
             m18F8 = atn::WrapAngle_unk(d.ToRotationZ_unk().y - target) / 10.0f;
             ok = 1;
         } else if (state == 0x75) {
-            atn::Vector3 d(c->mPos.x - mPos.x, 0.0f, c->mPos.z - mPos.z);
+            atn::Vector3 d = c->mPos - mPos;
+            d.y = 0.0f;
             float dist = PSVECMag(&d);
             if (m14DC <= 10) {
                 float step = dist - 40.0f;
                 atn::Vector3 pos = m18EC->mPos;
                 step = MIN(step, 1.5f);
                 step = MAX(step, -1.5f);
-                m18EC->mPos = SpiderNeg_unk(d).GetNormalize() * step + pos;
+                atn::Vector3 move = SpiderNeg_unk(d).GetNormalize() * step;
+                CharaTask* chara = m18EC;
+                chara->mPos = move + pos;
                 atn::Vector3 rot = m18EC->mRot;
                 rot.y += m18F8;
                 m18EC->mRot = rot;
@@ -803,7 +806,8 @@ void Em202ForestSpider::vf114() {
                 float step = dist - 40.0f;
                 atn::Vector3 pos = m18EC->mPos;
                 step = MIN(step, m18FC);
-                m18EC->mPos = SpiderNeg_unk(d).GetNormalize() * step + pos;
+                atn::Vector3 move = SpiderNeg_unk(d).GetNormalize() * step;
+                m18EC->mPos = move + pos;
             }
             ok = 1;
         }

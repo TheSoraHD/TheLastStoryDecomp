@@ -613,10 +613,8 @@ static inline atn::Vector3 Negate_unk(const atn::Vector3& v) {
     return atn::Vector3(-v.x, -v.y, -v.z);
 }
 
-// inferred: dash attack in front (names invented)
-inline void Em202Spider::Dash_unk(const atn::Vector3& rot) {
-    atn::Vector3 pos(mPos);
-    atn::Vector3 fwd(0.0f, 0.0f, 1.0f);
+// inferred: dash attack in front; the position and the front vector come by value (names invented)
+inline void Em202Spider::Dash_unk(const atn::Vector3& rot, atn::Vector3 pos, atn::Vector3 fwd) {
     Mtx m;
     PSMTXRotRad(m, 'y', mRot.y);
     PSMTXMultVec(m, &fwd, &fwd);
@@ -624,8 +622,6 @@ inline void Em202Spider::Dash_unk(const atn::Vector3& rot) {
     lbl_8087F048->fn_800F8C6C(0, 0, this, m1514, m590, rot.y - mRot.y, 30, -1);
 }
 
-// NONMATCHING: 99.76% - stack slots of the position/front vectors of the dash (the original puts them below
-// the temporaries of the turn, at 0x134/0x128; in the body they go above them, in the helper at the bottom)
 // inferred: movement of the frame (route in state 7, escape from the target when it is too near)
 void Em202Spider::fn_8027EB14() {
     float speed = 0.0f;
@@ -639,7 +635,8 @@ void Em202Spider::fn_8027EB14() {
         if (speed > 0.0001f) {
             rot = dir.GetNormalize().ToRotation_unk();
         }
-        dir = m14EC->mPos - mPos;
+        CharaTask* target = m14EC;
+        dir = target->mPos - mPos;
         dir.y = 0.0f;
         float dist = dir.Length_unk();
         if (m58C == 7) {
@@ -651,7 +648,7 @@ void Em202Spider::fn_8027EB14() {
         }
         if (m58C - 6U > 2 && dist < m14DC) {
             if (dist < 0.8f * m14DC) {
-                rot = Negate_unk(dir.GetNormalize().ToRotation_unk());
+                atn::VecAssign_unk(rot, Negate_unk(dir.GetNormalize().ToRotation_unk()));
                 rate = 1.0f;
             } else {
                 rate = 0.0f;
@@ -661,7 +658,7 @@ void Em202Spider::fn_8027EB14() {
         if (m151C != 0) {
             rate *= 2.0f;
             if (m1514 != 0) {
-                Dash_unk(rot);
+                Dash_unk(rot, atn::Vector3(mPos), atn::Vector3(0.0f, 0.0f, 1.0f));
             }
         }
     } else if (m55C == 6) {
