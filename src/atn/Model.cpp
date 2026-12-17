@@ -1554,7 +1554,7 @@ void ModelBase::fn_80091C10(const ModelBase* src, const int* map, int reset) {
                 mMtx.mNodes.mData[joint->m18].SetIdentity();
             }
         } else {
-            const Matrix3x4* s = (index < 0) ? 0 : &src->mMtx.mNodes.mData[index];
+            const Matrix3x4* s = (index < 0) ? 0 : &src->mMtx.mNodes[index];
             mMtx.mNodes.mData[joint->m18] = *s;
         }
     }
@@ -3306,25 +3306,28 @@ extern "C" void fn_8009A2C0(atn::Matrix3x4** out, const atn::Matrix3x4* mats, co
 }
 
 extern "C" void fn_8009A490(Mtx* out, const Mtx* a, const Mtx* b, int n, const Mtx root) {
+    const Mtx* pa = a;
+    const Mtx* pb = b;
     while (n != 0) {
-        PSMTXConcat(*b, *a, *out);
+        PSMTXConcat(*pb, *pa, *out);
         PSMTXConcat(root, *out, *out);
         out++;
         n--;
-        a++;
-        b++;
+        pa++;
+        pb++;
     }
 }
 
 // inferred: out[i] = root * mats[index[i]] * a[i]
-// NONMATCHING: 97.5% - register allocation of the pointers
 extern "C" void fn_8009A504(Mtx* out, const Mtx* a, const Mtx* mats, const int* index, int n, const Mtx root) {
+    const int* p = index;
+    const Mtx* pa = a;
     while (n != 0) {
-        PSMTXConcat(mats[*index], *a, *out);
+        PSMTXConcat(mats[*p], *pa, *out);
         PSMTXConcat(root, *out, *out);
         out++;
-        a++;
-        index++;
+        pa++;
+        p++;
         n--;
     }
 }
