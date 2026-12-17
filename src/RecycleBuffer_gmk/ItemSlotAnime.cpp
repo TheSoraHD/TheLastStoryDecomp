@@ -425,7 +425,7 @@ void ItemSlotAnime::fn_8044E88C() {
             D2A_TaskInstance32_unk* t = m00->m14[i];
             t->mFrame = i * 3.0f + 2.0f;
             t->mSpeed = 1.0f;
-            ((D2A_TaskInstance32_unk*)t)->SetValue3_unk(sColorPane, 0, 200.0f);
+            ((D2A_TaskInstance32_unk*)t)->SetValue3_unk(sColorPane, 200.0f, 0);
         }
         fn_8044F96C();
     }
@@ -775,10 +775,10 @@ void ItemSlotAnime::fn_8044F96C() {
                 float rate = FadeIn_unk(ok->mFrame) < 1.0f ? FadeIn_unk(ok->mFrame) : 1.0f;
                 float alpha = 200.0f * rate;
                 for (int i = 0; i < 3; i++) {
-                    ((D2A_TaskInstance32_unk*)m00->m14[i])->SetValue3_unk(sColorPane, 0, alpha);
+                    ((D2A_TaskInstance32_unk*)m00->m14[i])->SetValue3_unk(sColorPane, alpha, 0);
                 }
                 for (int i = 0; i < 3; i++) {
-                    ((D2A_TaskInstance32_unk*)ok)->SetValue3_unk(sOkColorPanes[i], 0, alpha);
+                    ((D2A_TaskInstance32_unk*)ok)->SetValue3_unk(sOkColorPanes[i], alpha, 0);
                     if (mFlag29 || i != 0) {
                 ((D2A_TaskInstance32_unk*)ok)->SetText_unk(sOkTextPanes[i], mTexts[1].mStr);
             } else {
@@ -798,10 +798,10 @@ void ItemSlotAnime::fn_8044F96C() {
         float rate = FadeOut_unk(ok->mFrame) < 1.0f ? FadeOut_unk(ok->mFrame) : 1.0f;
         float alpha = 200.0f * rate;
         for (int i = 0; i < 3; i++) {
-            ((D2A_TaskInstance32_unk*)m00->m14[i])->SetValue3_unk(sColorPane, 0, alpha);
+            ((D2A_TaskInstance32_unk*)m00->m14[i])->SetValue3_unk(sColorPane, alpha, 0);
         }
         for (int i = 0; i < 3; i++) {
-            ((D2A_TaskInstance32_unk*)ok)->SetValue3_unk(sOkColorPanes[i], 0, 200.0f);
+            ((D2A_TaskInstance32_unk*)ok)->SetValue3_unk(sOkColorPanes[i], 200.0f, 0);
             if (mFlag29 || i != 0) {
                 ((D2A_TaskInstance32_unk*)ok)->SetText_unk(sOkTextPanes[i], mTexts[1].mStr);
             } else {

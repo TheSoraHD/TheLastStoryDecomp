@@ -602,9 +602,9 @@ extern "C" void fn_804A4930(MenuLayout_unk* layout, int pos, int count, int page
 // inferred: same as fn_804A473C for a layout anime
 extern "C" void fn_804A4934(MenuLayout_unk* layout, int pos, int count, int page) {
     if (layout != 0) {
-        layout->SetValue3_unk("col0001", 0, 0.0f);
+        layout->SetValue3_unk("col0001", 0.0f, 0);
         if (count > page) {
-            layout->SetValue3_unk("col0001", 0, 255.0f);
+            layout->SetValue3_unk("col0001", 255.0f, 0);
             void* track = layout->GetTrack_unk("s_hightMax");
             if (track != 0) {
                 float max = (((atn::D2A_Track_unk*)track)->mTables)->fn_801F0544(0);

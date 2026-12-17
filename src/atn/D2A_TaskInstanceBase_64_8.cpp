@@ -259,7 +259,7 @@ void D2A_TaskInstanceBase<N, M>::SetValue1_unk(const char* name, int index, floa
 }
 
 template <int N, int M>
-void D2A_TaskInstanceBase<N, M>::SetValue3_unk(const char* name, int index, float value) {
+void D2A_TaskInstanceBase<N, M>::SetValue3_unk(const char* name, float value, int index) {
     SetParam_unk(this, 3, index, name, value);
 }
 
@@ -294,24 +294,24 @@ void D2A_TaskInstanceBase<N, M>::SetValues2_unk(const char* name, Vector4_unk uv
 
 template <int N, int M>
 void D2A_TaskInstanceBase<N, M>::SetColor_unk(const char* name, unsigned int color) {
-    SetValue3_unk(name, 0, (float)(color >> 24));
-    SetValue3_unk(name, 1, (float)((color >> 16) & 0xFF));
-    SetValue3_unk(name, 2, (float)((color >> 8) & 0xFF));
-    SetValue3_unk(name, 3, (float)(color & 0xFF));
+    SetValue3_unk(name, (float)(color >> 24), 0);
+    SetValue3_unk(name, (float)((color >> 16) & 0xFF), 1);
+    SetValue3_unk(name, (float)((color >> 8) & 0xFF), 2);
+    SetValue3_unk(name, (float)(color & 0xFF), 3);
 }
 
 template <int N, int M>
 void D2A_TaskInstanceBase<N, M>::SetColor_unk(const char* name, float r, float g, float b) {
-    SetValue3_unk(name, 1, r);
-    SetValue3_unk(name, 2, g);
-    SetValue3_unk(name, 3, b);
+    SetValue3_unk(name, r, 1);
+    SetValue3_unk(name, g, 2);
+    SetValue3_unk(name, b, 3);
 }
 
 template <int N, int M>
 void D2A_TaskInstanceBase<N, M>::SetColor255_unk(const char* name, Color rgb) {
-    SetValue3_unk(name, 1, 255.0f * rgb.r);
-    SetValue3_unk(name, 2, 255.0f * rgb.g);
-    SetValue3_unk(name, 3, 255.0f * rgb.b);
+    SetValue3_unk(name, 255.0f * rgb.r, 1);
+    SetValue3_unk(name, 255.0f * rgb.g, 2);
+    SetValue3_unk(name, 255.0f * rgb.b, 3);
 }
 
 // inferred: replaces the text of the same pane or adds it (name invented)
@@ -416,7 +416,7 @@ template void D2A_TaskInstanceBase<32, 8>::SetValue1_unk(const char* name, int i
 template void D2A_TaskInstanceBase<32, 8>::SetValues1_unk(const char* name, D2A_DrawRect& r);
 template void D2A_TaskInstanceBase<32, 8>::SetValues1Rect_unk(const char* name, D2A_DrawRect& r);
 template void D2A_TaskInstanceBase<32, 8>::SetValues2_unk(const char* name, Vector4_unk uv);
-template void D2A_TaskInstanceBase<32, 8>::SetValue3_unk(const char* name, int index, float value);
+template void D2A_TaskInstanceBase<32, 8>::SetValue3_unk(const char* name, float value, int index);
 template void D2A_TaskInstanceBase<32, 8>::SetColor_unk(const char* name, unsigned int color);
 template void D2A_TaskInstanceBase<32, 8>::SetColor_unk(const char* name, float r, float g, float b);
 template void D2A_TaskInstanceBase<32, 8>::SetColor255_unk(const char* name, Color rgb);
