@@ -285,38 +285,56 @@ void ReplayChara_unk::fn_8056BAA4(atn::Model* model) {
 }
 extern "C" __declspec(noinline) void fn_8056D60C(ReplayModel_unk* dst, atn::Model* model);
 
-void ReplayRecorder_unk::fn_8056BD34() {
-    int i = 0;
-    if (m460 > 0) {
-    for (; i < m460; i++) {
-        ReplayChara_unk* entry = &mCharas[i];
-        atn::Model* model = &entry->mChara->mMotion;
-        int node = entry->mNode;
-        model->m20C_15_8 = model->m50;
-        model->m50 = node;
-        model->m34C = entry->m06;
-        Mtx mtx;
-        for (unsigned int j = 0; j < 12; j++) {
-            unsigned int r = j >> 2;
-            unsigned int c = j & 3;
-            mtx[r][c] = FromHalf_unk(entry->mMtx[r][c]);
-        }
-        float angle = FromHalf_unk(entry->mAngle);
-        ReplayBlend_unk out;
-        out.mBlend = 0;
-        Mtx world;
-        PSMTXConcat(m464.m, mtx, world);
-        fn_8056A9E4(model, entry->mTracks, 4, world, &out, entry, angle);
-        atn::Vector3 pos(model->mMtx.m[0][3], model->mMtx.m[1][3], model->mMtx.m[2][3]);
-        atn::Vector3 d = atn::RenderManager::instance_->mCamera.mPos - pos;
-        float dist = d.LengthSq_unk();
-        if (entry->mMotion >= 0) {
-            entry->mChara->fn_8014DEE4(entry->mMotion, 1, 0);
-        } else {
-            entry->mChara->fn_8014EEC4(1);
-        }
-        entry->mChara->fn_80148B38(dist);
+// inferred: matrix of the replay data (half floats) to floats (name invented)
+static inline void UnpackMtx_unk(Mtx dst, const short (*src)[4]) {
+    for (unsigned int j = 0; j < 12; j++) {
+        unsigned int r = j >> 2;
+        unsigned int c = j & 3;
+        dst[r][c] = FromHalf_unk(src[r][c]);
     }
+}
+
+// inferred: puts a recorded character back, relative to the matrix `leader` (name invented)
+static inline void RestoreChara_unk(ReplayChara_unk* entry, Mtx leader) {
+    atn::Model* model = &entry->mChara->mMotion;
+    int node = entry->mNode;
+    model->m20C_15_8 = model->m50;
+    model->m50 = node;
+    model->m34C = entry->m06;
+    Mtx world;
+    Mtx mtx;
+    float (*m)[4] = mtx;
+    ReplayBlend_unk out;
+    UnpackMtx_unk(m, entry->mMtx);
+    float angle = FromHalf_unk(entry->mAngle);
+    out.mBlend = 0;
+    PSMTXConcat(leader, m, world);
+    fn_8056A9E4(model, entry->mTracks, 4, world, &out, entry, angle);
+    float dist = (atn::RenderManager::instance_->mCamera.mPos - model->mMtx.GetTrans_unk()).LengthSq_unk();
+    if (entry->mMotion >= 0) {
+        entry->mChara->fn_8014DEE4(entry->mMotion, 1, 0);
+    } else {
+        entry->mChara->fn_8014EEC4(1);
+    }
+    entry->mChara->fn_80148B38(dist);
+}
+
+// inferred: puts a recorded model back (name invented)
+static inline void RestoreModel_unk(ReplayModel_unk* entry, Mtx leader) {
+    atn::Model* model = entry->mModel;
+    Mtx world;
+    Mtx mtx;
+    float (*m)[4] = mtx;
+    ReplayBlend_unk out;
+    UnpackMtx_unk(m, entry->mMtx);
+    out.mBlend = 0;
+    PSMTXConcat(leader, m, world);
+    fn_8056A9E4(model, &entry->mTrack, 1, world, &out, 0, 0.0f);
+}
+
+void ReplayRecorder_unk::fn_8056BD34() {
+    for (int i = 0; i < m460; i++) {
+        RestoreChara_unk(&mCharas[i], m464.m);
     }
 }
 
