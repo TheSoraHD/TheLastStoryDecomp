@@ -2219,21 +2219,19 @@ struct DrawFadeText_unk {
 
 // inferred: text that fades out at the left and right ends of a window of width m74 (fade of m74 * m78),
 // drawn one character at a time
-// NONMATCHING: 92.3% - the original keeps the buffer base and an offset for the visible characters (ours
-// walks a pointer), so the registers differ
 void DrawHelper::ComDrawFontSideFade::vf10(RenderManager* view) {
     int len = wcslen(mText);
-    float fade = m74 * m78;
     Font_unk* font = lbl_8087EEC8;
-    int count = 0;
     DrawFadeText_unk* buf = (DrawFadeText_unk*)&font->m332A0;
-    buf->mLength = len;
+    int count = 0;
     float x = m14 - m70;
+    float fade = m74 * m78;
     float right = (m74 - fade) - m1C;
+    buf->mLength = len;
     for (int i = 0; i < len; i++) {
         wchar_t c = mText[i];
         if (0.0f <= x && x <= m74 - m1C) {
-            DrawFadeChar_unk* e = &buf->mChars[count];
+            DrawFadeChar_unk* e = &buf->mChars[(unsigned int)count];
             if (x < fade) {
                 e->mAlpha = (unsigned int)(255.0f * (x / fade)) << 24;
             } else if (right < x) {
@@ -2301,7 +2299,7 @@ void DrawHelper::ComDrawFontSideFade::vf10(RenderManager* view) {
         m0C |= 0x10;
     }
     for (int i = 0; i < count; i++) {
-        DrawFadeChar_unk* e = &buf->mChars[i];
+        DrawFadeChar_unk* e = &buf->mChars[(unsigned int)i];
         lbl_8087EEC8->fn_8006D7B0(view, e->mX, m18, m1C, m20, e->mStr, (mColor & 0xFFFFFF) | e->mAlpha, m0C, m08,
                     m28, (m6C & 0xFFFFFF) | e->mAlpha, m64.x, m64.y);
     }
