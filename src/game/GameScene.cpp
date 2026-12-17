@@ -2290,17 +2290,16 @@ int GameScene::fn_803CB474(GameSceneRoute_unk* out, CharaTask* chara, int point,
     return 0;
 }
 
-// NONMATCHING: 99.65% - registers of the byte offset and of the base of mBC in the loop (swapped)
 int GameScene::fn_803CB618(GameSceneRoute_unk* out, CharaTask* chara) {
     int point = chara->mC38 - 1;
     if (chara->fn_80153B44() == 2) {
         point = chara->mC3C - 1;
     }
     for (unsigned int i = 0; i < mBC.size(); i++) {
-        if (mBC[i].m08 == 0 || point != mBC[i].mFrom) {
+        if (mBC.mData[i].m08 == 0 || point != mBC.mData[i].mFrom) {
             continue;
         }
-        int to = mBC[i].mTo;
+        int to = mBC.mData[i].mTo;
         atn::Vector3 dir = mAC[to].mPos - chara->mPos;
         atn::Vector3 link2 = mAC[to].mPos - mAC[point].mPos;
         out->mDir = dir;
