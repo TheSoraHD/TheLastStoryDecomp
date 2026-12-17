@@ -1728,14 +1728,14 @@
   "classes": [
    "Em308InvertCrab"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em308ParmCrab.cpp",
   "classes": [
    "Em308ParmCrab"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/Em309Ghoul.cpp",
