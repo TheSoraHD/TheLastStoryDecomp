@@ -1465,6 +1465,8 @@ void GameEventScript::fn_80399148() {
 
 // inferred: frames the camera rests on a camera event (kind 7) before it starts, by the field flag 0x121
 // (.rodata 0x8074EEE0; name invented)
+// inferred: names of the kinds of menu (.rodata 0x8074E440; nobody uses the table; name invented)
+static const char* const sMenuNames_unk[] = {"NONE", "\203V\203\207\203b\203v"};
 // inferred: names of the script commands (Shift-JIS, debug output; .rodata of this unit)
 extern "C" const char* const lbl_8074EB1C[111] = {
     "\225\317\220\224\203Z\203b\203g",
@@ -1582,6 +1584,16 @@ extern "C" const char* const lbl_8074EB1C[111] = {
 static const char* const sFlagScopes_unk[] = {"L", "G"};
 static const char* const sValueTypes_unk[] = {"", "L", "G", "Rand"};
 static const char* const sFlagOps_unk[] = {"=", "+=", "-=", "*=", "/=", "==", "!=", "<", "<=", ">", ">="};
+// inferred: sizes of the script commands in bytes (declared in game/EventScriptCmd_unk.h)
+extern "C" const int lbl_8074ED24[111] = {
+    28, 16, 20, 20, 28, 8, 136, 24, 56, 140, 12, 44, 8, 40, 8, 28,
+    32, 24, 12, 32, 16, 24, 24, 32, 8, 32, 32, 28, 40, 40, 32, 24,
+    44, 36, 36, 36, 36, 36, 36, 60, 24, 44, 36, 24, 28, 32, 28, 28,
+    24, 40, 40, 44, 40, 36, 68, 60, 40, 44, 36, 48, 32, 48, 44, 40,
+    32, 32, 32, 28, 44, 24, 36, 36, 44, 44, 40, 40, 68, 32, 36, 44,
+    40, 40, 32, 40, 32, 32, 40, 44, 44, 36, 36, 28, 52, 36, 48, 44,
+    48, 52, 80, 32, 32, 40, 40, 40, 40, 44, 44, 40, 40, 40, 32,
+};
 static const int sLookDelays_unk[] = {90, 30};
 // inferred: UI sound names (.rodata of this unit)
 extern "C" const char* const lbl_8074EF78[9] = {
