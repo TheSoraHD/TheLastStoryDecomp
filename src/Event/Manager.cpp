@@ -2093,15 +2093,19 @@ inline bool IsCutState_unk(Sequence* seq) {
     return seq->m194 == 11 || seq->m194 == 12;
 }
 
-// NONMATCHING: 99.4% - registers of the inlined Camera_unk copy (frustum loop) and of seq/the camera offset
+// inferred: copies a camera (inlined; name invented)
+static inline void SetCamera_unk(Camera_unk& dst, const Camera_unk& src) {
+    dst = src;
+}
+
 // inferred: after the sequences: copies the camera m1A94, updates the cameras of a running cut and
 // the pending changes of the manager
 void PostSequence::vf10() {
     if (lbl_8087F540->m1A94 != 0) {
-        (Camera_unk&)lbl_8087F540->mCameras[lbl_8087F540->m1A98] = *lbl_8087F540->m1A94;
+        SetCamera_unk(lbl_8087F540->mCameras[lbl_8087F540->m1A98], *lbl_8087F540->m1A94);
         lbl_8087F540->mCameras[lbl_8087F540->m1A98].fn_801162A4(1);
     }
-    Sequence* seq = lbl_8087F540->m70;
+    Sequence* seq = lbl_8087F540->fn_80112F54();
     if (seq != 0 && (seq->m194 == 10 || IsCutState_unk(seq))) {
         for (int i = 0; i < 4; i++) {
             lbl_8087F540->mCameras[i].fn_801162A4(i == lbl_8087F540->m1A38);
@@ -2190,7 +2194,7 @@ void Manager::fn_804881B8(Sequence* seq, const char* name, int fade, int stopBgm
     }
     if (!(flags & 0x80000000)) {
         m1E78 = 1;
-        m1E7C = name;
+        m1E7C.assign(name);
         m1E8C = 0.0f;
         m1E88 = 0.0f;
         flags |= 0x80000000;
