@@ -5650,7 +5650,7 @@ int PPManager2_unk::fn_804E82C4(int slot) {
     if (msg == 0) {
         return 0;
     }
-    this->m2B70 = lbl_8087F498->fn_803E9B7C(msg->mVoice, 0, 1, 1.0f);
+    this->m2B70 = lbl_8087F498->fn_803E9B7C(msg->mVoice, 1.0f, 0, 1);
     if (this->fn_804DD158(lbl_8087F628->GetMyAid_unk()) == 0) {
         return 1;
     }
@@ -7799,7 +7799,7 @@ void PPPlayer_unk::fn_804EFE98() {
     if (lbl_8087F628 != 0 && fn_804AE3BC() != 0 && fn_804AE3BC()->GetWorkBuffer_unk() != 0) {
         const unsigned int* data = (const unsigned int*)fn_804AE3BC()->GetWorkBuffer_unk();
         if (lbl_8087F498 != 0) {
-            lbl_8087F498->fn_803E9B7C(data[0], data[1], 1, 1.0f);
+            lbl_8087F498->fn_803E9B7C(data[0], 1.0f, data[1], 1);
         }
     }
 }

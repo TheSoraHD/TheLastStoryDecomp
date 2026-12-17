@@ -336,7 +336,7 @@ atn::SoundRef GameVoice::fn_803E9608(const char* name, int offset, int steal, fl
     return channel->mSound;
 }
 
-atn::SoundRef GameVoice::fn_803E9B7C(unsigned int id, int offset, int steal, float volume) {
+atn::SoundRef GameVoice::fn_803E9B7C(unsigned int id, float volume, int offset, int steal) {
     atn::SoundRef ref;
     if (mRequests.size() >= 32) {
         return ref;
