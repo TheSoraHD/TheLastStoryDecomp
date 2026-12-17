@@ -514,14 +514,20 @@ atn::Task* GameScene::fn_803C0C2C(unsigned int index) {
     return 0;
 }
 
-// NONMATCHING: 99% - volatile registers of the warp point loop (index and leader swapped)
+static inline CrowdManager* Crowd_unk() {
+    return CrowdManager::sInstance;
+}
+static inline PlayerTask* Leader_unk() {
+    return lbl_8087F8A0->mHead;
+}
 void GameScene::fn_803C0F48(int warp) {
     for (unsigned int i = 0; i < 6; i++) {
         m998[i].fn_80470528();
     }
     for (unsigned int i = 0; i < m78.size(); i++) {
         if (warp == m78[i].mId) {
-            lbl_8087F8A0->mHead->mPos = m78[i].mPos;
+            atn::Vector3& at = Leader_unk()->mPos;
+            at = m78[i].mPos;
             atn::Vector3 rot(0.0f, m78[i].m14, 0.0f);
             lbl_8087F8A0->mHead->SetRot_unk(rot);
             Mtx m;
@@ -540,7 +546,7 @@ void GameScene::fn_803C0F48(int warp) {
     GimmickManager::instance_->fn_803EE374(0);
     m134->fn_800D246C(0);
     m134->fn_80394C68();
-    CrowdManager::sInstance->mCenter = lbl_8087F8A0->mHead->mPos;
+    Crowd_unk()->mCenter = lbl_8087F8A0->mHead->mPos;
     CrowdManager::sInstance->fn_801EB078();
     PlayerTask* leader = lbl_8087F8A0->mHead;
     if (leader != 0) {
@@ -600,6 +606,9 @@ struct NearPoint_unk {
 
 // NONMATCHING: 99.56% - stack slots of the offset to the point and of the ray end (swapped) and f30/f31 of
 // the radius
+static inline int IsHit_unk(const atn::Vector3& from, const atn::Vector3& to, int mask) {
+    return lbl_8087EE98->fn_8004ED34(0, &from, &to, mask | 0x80000000, 0, 0);
+}
 int GameScene::fn_803C1560(const atn::Vector3* pos, int mask, int group, int type, int check, float radius) {
     NearPoint_unk near[4];
     int worst = 0;
@@ -645,9 +654,7 @@ int GameScene::fn_803C1560(const atn::Vector3* pos, int mask, int group, int typ
     for (int i = 0; i < 4; i++) {
         if (near[i].mIndex != 0 && bestDist > near[i].mDist) {
             if (check != 0) {
-                atn::Vector3 to = near[i].mPos + up;
-                atn::Vector3 from = *pos + up;
-                if (lbl_8087EE98->fn_8004ED34(0, &from, &to, mask | 0x80000000, 0, 0) != 0) {
+                if (IsHit_unk(*pos + up, near[i].mPos + up, mask) != 0) {
                     continue;
                 }
             }
