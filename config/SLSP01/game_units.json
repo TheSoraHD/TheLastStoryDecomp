@@ -2325,7 +2325,7 @@
   "classes": [
    "gmk::RotaryRoom"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "gmk/SparkCube.cpp",
