@@ -1759,20 +1759,17 @@ void CosEditProtector::fn_801E7098(CosEditWeaponItem_unk* item, int list, int* c
 // inferred: d2anime task seen through its layout (as in game/CosEditProtector.cpp)
 
 extern "C" const CosEditListUV_unk lbl_807C7040; // inferred: empty texture rectangle
+// inferred: layout of a task; name invented
+inline atn::D2A_Layout_unk& Layout_unk(atn::D2A_Task* task) {
+    return task->mData.m10;
+}
 // inferred: sets a text of the layout (the layout address is taken before the hash)
 inline void SetListText_unk(atn::D2A_Task* task, const char* name, const wchar_t* text) {
-    // inferred: the layout of the task as a byte offset (with &task->mData.m10 MWCC computes it again after
-    // the hash instead of keeping it in a saved register: fn_801E714C 99.42 -> 89.70)
-    atn::D2A_Layout_unk* layout = (atn::D2A_Layout_unk*)((char*)task + 0x58);
-    layout->fn_801FEE08(fn_800DC6B4(name), text);
-}
-// inferred: sets a texture rectangle of the task (by value, as SetUV_unk of game/CosEditProtector.cpp)
-inline void SetTaskUV_unk(atn::D2A_Task* task, const char* name, const CosEditListUV_unk& uv) {
-    task->SetParam2_unk(name, uv);
+    atn::D2A_Layout_unk& layout = Layout_unk(task);
+    layout.fn_801FEE08(fn_800DC6B4(name), text);
 }
 
 // inferred: shows the weapons and the protectors that the member wears (names and icons)
-// NONMATCHING: 98.7% - registers of the item/data temporaries; pool offsets until the rest of the unit is written
 void CosEditProtector::fn_801E714C(int member, atn::D2A_Task* task) {
     int icon;
     if (task == 0) {
@@ -1786,50 +1783,50 @@ void CosEditProtector::fn_801E714C(int member, atn::D2A_Task* task) {
         icon = (Inventory::instance_)->fn_80444BE8(data);
         SetListText_unk(task, "main", data->mName);
         uv = (Inventory::instance_)->fn_80444C50(icon);
-        SetTaskUV_unk(task, "mainIconUv", uv);
+        task->SetParam2_unk("mainIconUv", uv);
     } else {
         SetListText_unk(task, "main", L"\x2015\x2015\x2015\x2015");
         uv = lbl_807C7040;
-        SetTaskUV_unk(task, "mainIconUv", uv);
+        task->SetParam2_unk("mainIconUv", uv);
     }
-    item = fn_801CFA5C(member, 1);
-    data = fn_80211480(item->fn_80206BE4());
-    if (item != 0 && data != 0) {
-        int icon = (Inventory::instance_)->fn_80444BE8(data);
-        SetListText_unk(task, "sub", data->mName);
+    WeaponParamEntry_unk* sub = fn_801CFA5C(member, 1);
+    ItemParamEntry_unk* subData = fn_80211480(sub->fn_80206BE4());
+    if (sub != 0 && subData != 0) {
+        icon = (Inventory::instance_)->fn_80444BE8(subData);
+        SetListText_unk(task, "sub", subData->mName);
         uv = (Inventory::instance_)->fn_80444C50(icon);
-        SetTaskUV_unk(task, "subIconUv", uv);
+        task->SetParam2_unk("subIconUv", uv);
     } else {
         SetListText_unk(task, "sub", L"\x2015\x2015\x2015\x2015");
         uv = lbl_807C7040;
-        SetTaskUV_unk(task, "subIconUv", uv);
+        task->SetParam2_unk("subIconUv", uv);
     }
     EquipParamEntry_unk* entry = fn_8020ED84(0, equip->mProtectors[0].mId);
     int id = entry->fn_8020EF80();
-    data = fn_80211480(id);
-    if (entry != 0 && data != 0) {
-        SetListText_unk(task, "protector01", data->mName);
+    ItemParamEntry_unk* upper = fn_80211480(id);
+    if (entry != 0 && upper != 0) {
+        SetListText_unk(task, "protector01", upper->mName);
         uv = (Inventory::instance_)->fn_80444C50((Inventory::instance_)->fn_80444B64(id));
-        SetTaskUV_unk(task, "upIconUv", uv);
+        task->SetParam2_unk("upIconUv", uv);
     } else {
         SetListText_unk(task, "protector01", L"\x2015\x2015\x2015\x2015");
         uv = lbl_807C7040;
-        SetTaskUV_unk(task, "upIconUv", uv);
+        task->SetParam2_unk("upIconUv", uv);
     }
-    entry = fn_8020ED84(1, equip->mProtectors[1].mId);
-    if (entry->fn_8020EF4C()) {
-        entry = fn_8020ED84(0, equip->mProtectors[0].mId);
+    EquipParamEntry_unk* low = fn_8020ED84(1, equip->mProtectors[1].mId);
+    if (low->fn_8020EF4C()) {
+        low = fn_8020ED84(0, equip->mProtectors[0].mId);
     }
-    id = entry->fn_8020EF80();
-    data = fn_80211480(id);
-    if (entry != 0 && data != 0) {
-        SetListText_unk(task, "protector02", data->mName);
-        uv = (Inventory::instance_)->fn_80444C50((Inventory::instance_)->fn_80444B64(id));
-        SetTaskUV_unk(task, "lowIconUv", uv);
+    int lowerId = low->fn_8020EF80();
+    ItemParamEntry_unk* lower = fn_80211480(lowerId);
+    if (low != 0 && lower != 0) {
+        SetListText_unk(task, "protector02", lower->mName);
+        uv = (Inventory::instance_)->fn_80444C50((Inventory::instance_)->fn_80444B64(lowerId));
+        task->SetParam2_unk("lowIconUv", uv);
     } else {
         SetListText_unk(task, "protector02", L"\x2015\x2015\x2015\x2015");
         uv = lbl_807C7040;
-        SetTaskUV_unk(task, "lowIconUv", uv);
+        task->SetParam2_unk("lowIconUv", uv);
     }
 }
 
@@ -1868,18 +1865,22 @@ inline void StatDiff_unk(int* diff, int* values, const CharaParam_unk& cur, cons
     }
 }
 
+// inferred: first stat of the list (the prefix of fn_80117200(0)) as a whole number; name invented
+static inline int FirstStat_unk(const CharaParam_unk& param) {
+    return (int)param.m00;
+}
+
 // inferred: shows the stats of the member with the selected equipment (values, up/down arrows and colours)
-// NONMATCHING: 99.4% - registers of this/member/equip; pool offsets until the rest of the unit is written
 void CosEditProtector::fn_801E75F8(int member, CharaStatus* status, atn::D3Anime* base, NewCampPartsEntry_unk* entry) {
     if (entry == 0 || entry->mAnime == 0 || entry->mAnime->GetTask() == 0) {
         return;
     }
     atn::D2A_Task* task = (atn::D2A_Task*)entry->mAnime->GetTask();
-    Inventory::Equip_unk* equip = &Inventory::instance_->mEquip[member];
+    Inventory::Equip_unk* equip = EquipOf_unk(member);
     CharaParam_unk cur = fn_80134800(status, member, 0, 0, 0, 0, 0, 0);
     int values[5];
     int diff[5];
-    values[0] = (int)cur.m00;
+    values[0] = FirstStat_unk(cur);
     values[1] = (int)cur.m08;
     values[4] = (int)cur.m04;
     values[3] = (int)cur.m0C;
