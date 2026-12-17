@@ -376,8 +376,6 @@ void MiniMapTask::fn_804A9EB4() {
 extern "C" float fn_800DC288(const char* s); // inferred: string to float
 extern "C" int fn_800DC12C(const char* s);   // inferred: string to int
 
-// NONMATCHING: 99.67% - register order of the constants kept over the loop (1 in r26, 0 in r29 and the
-// stack addresses in the original); tried the size in a local, the marker as an index or a pointer
 // inferred: reads the csv of the minimap: markers ("LOCATION"), radar, point, arrow, off areas, lower layer
 void MiniMapTask::fn_804AA490() {
     atn::Csv csv((const char*)m50.fn_80470580(), m50.fn_8047059C());
@@ -465,8 +463,6 @@ void MiniMapTask::fn_804AAD54(int marker) {
     mMarkers[marker].m00 = -1;
 }
 
-// NONMATCHING: 99.58% - registers of the inlined fn_804AABA8 (r8/r9/r11 for the argument copy and the
-// constants); tried push_back with the capacity check, operator[] in the search loop
 void MiniMapTask::fn_804AAD68(CharaTask* chara, const atn::Color* color) {
     if (chara == 0) {
         return;

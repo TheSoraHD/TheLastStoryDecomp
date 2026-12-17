@@ -25,15 +25,18 @@ extern "C" int fn_8006AA20(const char* path);
 extern "C" atn::SoundRef fn_800C344C(const char* name, const void* pos, int arg2, int arg3, float volume); // inferred: 3D sound
 extern "C" atn::SoundRef fn_800C31F4(const char* name, int arg2, int arg3, float volume); // inferred: 2D sound
 
-
 #include "game/VoiceEntry_unk.h"
 
 extern "C" GameTask* lbl_8087F430;
 extern "C" Event::Manager* lbl_8087F540;
 
 // inferred: sound id of a voice name (0 without a name; name invented)
+static inline unsigned int SoundId_unk(atn::AudioDevice* device, const char* name) {
+    return device->fn_80049B74(name);
+}
+
 static inline unsigned int VoiceId_unk(const char* name) {
-    return name != 0 ? lbl_8087EE90->fn_80049B74(name) : 0;
+    return name != 0 ? SoundId_unk(lbl_8087EE90, name) : 0;
 }
 
 // inferred: the message window of the HUD is free or has `time` left at most (name invented)
@@ -55,6 +58,31 @@ static inline atn::SoundCore* NewVoice_unk(unsigned int id) {
     lbl_8087EFE8->m34C8 = 0;
     atn::SoundCore* sound = lbl_8087EFE8->fn_800D0AB0(id);
     lbl_8087EFE8->m34C8 = 1;
+    return sound;
+}
+
+// inferred: voice `name` ready to play, 0 if there is no sound (names invented)
+static inline atn::SoundCore* CreateVoice_unk(const char* name, int offset) {
+    atn::SoundCore* sound = NewVoice_unk(lbl_8087EE90->fn_80049B74(name));
+    if (sound == 0) {
+        return 0;
+    }
+    sound->mA8 = lbl_8087EFE8->fn_800CFDA0(2);
+    sound->mAC = lbl_8087EFE8->fn_800CFDC8(8);
+    sound->fn_800CA7D4(offset);
+    sound->fn_800C93D4(name);
+    return sound;
+}
+
+static inline atn::SoundCore* CreateVoice_unk(const char* name, const atn::Vector3* pos, int offset) {
+    atn::SoundCore* sound = NewVoice_unk(lbl_8087EE90->fn_80049B74(name));
+    if (sound == 0) {
+        return 0;
+    }
+    sound->mA8 = lbl_8087EFE8->fn_800CFDA0(2);
+    sound->mAC = lbl_8087EFE8->fn_800CFDC8(8);
+    sound->fn_800CA7D4(offset);
+    sound->fn_800C97F8(name, pos);
     return sound;
 }
 
@@ -245,7 +273,6 @@ void GameVoiceChannel_unk::CheckPreparedId_unk(unsigned int id) {
     }
 }
 
-// NONMATCHING: 99.0% - the voice id goes through r3 instead of r4 (VoiceId_unk); register of the id
 atn::SoundRef GameVoice::fn_803E907C(const char* name, const atn::Vector3* pos, int offset, int steal, float volume) {
     atn::SoundRef ref;
     if (mRequests.size() >= 32) {
@@ -258,16 +285,7 @@ atn::SoundRef GameVoice::fn_803E907C(const char* name, const atn::Vector3* pos, 
     channel->CheckPrepared_unk(name);
     if (!channel->mPlaying) {
         channel->Stop_unk(0);
-        atn::SoundCore* sound = NewVoice_unk(lbl_8087EE90->fn_80049B74(name));
-        if (sound == 0) {
-            sound = 0;
-        } else {
-            sound->mA8 = lbl_8087EFE8->fn_800CFDA0(2);
-            sound->mAC = lbl_8087EFE8->fn_800CFDC8(8);
-            sound->fn_800CA7D4(offset);
-            sound->fn_800C97F8(name, pos);
-        }
-        channel->mSound = (atn::SoundObject*)sound;
+        channel->mSound = (atn::SoundObject*)CreateVoice_unk(name, pos, offset);
         if (channel->mSound.mPtr == 0) {
             return ref;
         }
@@ -287,7 +305,6 @@ atn::SoundRef GameVoice::fn_803E907C(const char* name, const atn::Vector3* pos, 
     return channel->mSound;
 }
 
-// NONMATCHING: 99.0% - as fn_803E907C
 atn::SoundRef GameVoice::fn_803E9608(const char* name, int offset, int steal, float volume) {
     atn::SoundRef ref;
     if (mRequests.size() >= 32) {
@@ -300,16 +317,7 @@ atn::SoundRef GameVoice::fn_803E9608(const char* name, int offset, int steal, fl
     channel->CheckPrepared_unk(name);
     if (!channel->mPlaying) {
         channel->Stop_unk(0);
-        atn::SoundCore* sound = NewVoice_unk(lbl_8087EE90->fn_80049B74(name));
-        if (sound == 0) {
-            sound = 0;
-        } else {
-            sound->mA8 = lbl_8087EFE8->fn_800CFDA0(2);
-            sound->mAC = lbl_8087EFE8->fn_800CFDC8(8);
-            sound->fn_800CA7D4(offset);
-            sound->fn_800C93D4(name);
-        }
-        channel->mSound = (atn::SoundObject*)sound;
+        channel->mSound = (atn::SoundObject*)CreateVoice_unk(name, offset);
         if (channel->mSound.mPtr == 0) {
             return ref;
         }
@@ -377,7 +385,6 @@ static inline void LoadLip_unk(GameVoiceChannel_unk* channel, const char* name) 
     }
 }
 
-// NONMATCHING: 99.83% - r23/r24 swapped between the id of the inlined CheckPrepared_unk and the sound
 // inferred: plays the voice `name` of `chara` (3D at the character when `at` is set) and loads its lip sync
 atn::SoundRef GameVoice::fn_803EA09C(CharaTask* chara, const char* name, int at, int steal, int offset, float volume) {
     atn::SoundRef ref;
@@ -395,27 +402,9 @@ atn::SoundRef GameVoice::fn_803EA09C(CharaTask* chara, const char* name, int at,
         if (engine->fn_80049B2C(engine->fn_80049B74(name))) {
             if (at != 0 && chara != 0) {
                 const atn::Vector3* pos = &chara->mPos;
-                atn::SoundCore* sound = NewVoice_unk(lbl_8087EE90->fn_80049B74(name));
-                if (sound == 0) {
-                    sound = 0;
-                } else {
-                    sound->mA8 = lbl_8087EFE8->fn_800CFDA0(2);
-                    sound->mAC = lbl_8087EFE8->fn_800CFDC8(8);
-                    sound->fn_800CA7D4(0);
-                    sound->fn_800C97F8(name, pos);
-                }
-                channel->mSound = (atn::SoundObject*)sound;
+                channel->mSound = (atn::SoundObject*)CreateVoice_unk(name, pos, 0);
             } else {
-                atn::SoundCore* sound = NewVoice_unk(lbl_8087EE90->fn_80049B74(name));
-                if (sound == 0) {
-                    sound = 0;
-                } else {
-                    sound->mA8 = lbl_8087EFE8->fn_800CFDA0(2);
-                    sound->mAC = lbl_8087EFE8->fn_800CFDC8(8);
-                    sound->fn_800CA7D4(0);
-                    sound->fn_800C93D4(name);
-                }
-                channel->mSound = (atn::SoundObject*)sound;
+                channel->mSound = (atn::SoundObject*)CreateVoice_unk(name, 0);
             }
         } else if (at != 0 && chara != 0) {
             channel->mSound = fn_800C344C(name, &chara->mPos, offset, 2, volume);
@@ -558,23 +547,13 @@ void GameVoice::fn_803EAF60(CharaTask* chara) {
     }
 }
 
-// NONMATCHING: 98.31% - the id goes through r3 instead of r4
 int GameVoice::fn_803EB038(const char* name, int offset) {
     GameVoiceChannel_unk* channel = fn_803EB7E4(VoiceId_unk(name), 0);
     if (channel == 0 || channel->mPlaying || channel->mPrepared) {
         return 0;
     }
     channel->Stop_unk(0);
-    atn::SoundCore* sound = NewVoice_unk(lbl_8087EE90->fn_80049B74(name));
-    if (sound == 0) {
-        sound = 0;
-    } else {
-        sound->mA8 = lbl_8087EFE8->fn_800CFDA0(2);
-        sound->mAC = lbl_8087EFE8->fn_800CFDC8(8);
-        sound->fn_800CA7D4(offset);
-        sound->fn_800C93D4(name);
-    }
-    channel->mSound = (atn::SoundObject*)sound;
+    channel->mSound = (atn::SoundObject*)CreateVoice_unk(name, offset);
     if (channel->mSound.mPtr != 0) {
         channel->mPlaying = 1;
     }

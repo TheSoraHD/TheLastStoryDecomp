@@ -213,12 +213,15 @@ GameUI* GameUI::fn_803CE910(atn::Task* parent) {
     return lbl_8087F490;
 }
 
-// NONMATCHING: 98.1% - scheduling only: (1) the original keeps the load of the list count (Clear of 0x30C)
-// after the six resets of m318, here it is hoisted above them (the scheduling windows of the block end one
-// node earlier); (2) the zero of the resets after the 0x5BC loop is materialised twice in the original (r3
-// up to mB08, r30 from mB20 on, across the memset) and once here (r30). Wrapper structs with constructors
-// (W262C_unk, W25CC_unk, W2568_unk, MarkerList_unk) were needed for the scheduling windows and the loop
-// bounds of the arrays; `m30C.clear()` is the lwz/subf of the inlined clear.
+// inferred: clear() of a vector of plain elements, without the destruction loop (names invented)
+template <class T>
+static inline void ClearPlain_unk(std::vector<T>& list) {
+    unsigned int n = list.mSize;
+    list.mSize -= n;
+}
+
+// Wrapper structs with constructors (W262C_unk, W25CC_unk, W2568_unk, MarkerList_unk) were needed for the
+// scheduling windows and the loop bounds of the arrays.
 GameUI::GameUI(atn::Task* parent)
     : atn::Task(parent), m48(0.0f), m4C(-1.0f), m834(0), mD84(0), mD88(0),
       mD8C(0), mDA4(0), mDA8(0), mDAC(0), mDB0(0), mDC8(0), m1118(0), m1130(0), m1140(0), m1144(0), m1148(0), m114C(0), m1150(0), m1154(0), m1170(0), m15B4(0), m15B8(0),
@@ -230,7 +233,7 @@ GameUI::GameUI(atn::Task* parent)
             m318[i].mInst[j] = 0;
         }
     }
-    m30C.clear();
+    ClearPlain_unk(m30C);
     m3D8 = 0;
     m3DC[0] = 0;
     m3DC[1] = 0;
@@ -501,10 +504,13 @@ void GameUI::fn_803CFC78() {
 }
 
 // inferred: creates the parts of the HUD (d2anime tasks and instances; called by game/GameTask, released by
-// fn_803D11B4); the paths used in every pass of a loop are locals of the loop (the original keeps them in
-// registers, and they come first in the string pool)
-// NONMATCHING: 99.5% - register allocation of the loops (the original gives the hoisted paths the higher
-// registers and the induction pointers the lower ones)
+// fn_803D11B4)
+// inferred: the paths used in every pass of a loop stay in registers as arguments of this inline (the original
+// gives them the higher registers); name invented
+template <class T>
+static inline T* CreateInst_unk(atn::Task* parent, const char* path) {
+    return T::Create(parent, path);
+}
 void GameUI::fn_803D022C() {
     m50.m0C = D2A_TaskInstance32_unk::Create(this, "/data/d2anime/ui_player_hpmp.d2a");
     m50.m0C->fn_800D246C(1);
@@ -533,16 +539,9 @@ void GameUI::fn_803D022C() {
     m50.m2C = D2A_TaskInstance32_unk::Create(this, "/data/d2anime/ui_player_lvup.d2a");
     m50.m2C->fn_800D246C(1);
     for (int i = 0; i < 6; i++) {
-        const char* hpmp = "/data/d2anime/ui_friend_hpmp.d2a";
-        const char* tpShine = "/data/d2anime/ui_friend_tp_shine.d2a";
-        const char* help = "/data/d2anime/ui_friend_icon_help_loop.d2a";
-        const char* heal = "/data/d2anime/ui_friend_heal.d2a";
-        const char* lvup = "/data/d2anime/ui_friend_lvup.d2a";
-        const char* magStart = "data/d2anime/ui_friend_icon_mag_start.d2a";
-        const char* magDefault = "data/d2anime/ui_friend_icon_default.d2a";
-        mB0[i].m0C = D2A_TaskInstance32_unk::Create(this, hpmp);
+        mB0[i].m0C = CreateInst_unk<D2A_TaskInstance32_unk>(this, "/data/d2anime/ui_friend_hpmp.d2a");
         mB0[i].m0C->fn_800D246C(1);
-        mB0[i].m10 = D2A_TaskInstance32_unk::Create(this, tpShine);
+        mB0[i].m10 = CreateInst_unk<D2A_TaskInstance32_unk>(this, "/data/d2anime/ui_friend_tp_shine.d2a");
         mB0[i].m10->fn_800D246C(1);
         if (lbl_8087F610 != 0 && !lbl_8087F610->IsShowLevel_unk()) {
             mB0[i].m14 = 0;
@@ -550,7 +549,7 @@ void GameUI::fn_803D022C() {
             mB0[i].m14 = D2A_TaskInstance32_unk::Create(this, "/data/d2anime/ui_friend_lv.d2a");
             mB0[i].m14->fn_800D246C(1);
         }
-        mB0[i].m18 = D2A_TaskInstance32_unk::Create(this, help);
+        mB0[i].m18 = CreateInst_unk<D2A_TaskInstance32_unk>(this, "/data/d2anime/ui_friend_icon_help_loop.d2a");
         mB0[i].m18->fn_800D246C(1);
         if (lbl_8087F610 != 0 && !lbl_8087F610->IsShowLevel_unk()) {
             mB0[i].m1C = 0;
@@ -558,13 +557,13 @@ void GameUI::fn_803D022C() {
             mB0[i].m1C = D2A_TaskInstance32_unk::Create(this, "/data/d2anime/ui_friend_last.d2a");
             mB0[i].m1C->fn_800D246C(1);
         }
-        mB0[i].m20 = D2A_TaskInstance32_unk::Create(this, heal);
+        mB0[i].m20 = CreateInst_unk<D2A_TaskInstance32_unk>(this, "/data/d2anime/ui_friend_heal.d2a");
         mB0[i].m20->fn_800D246C(1);
-        mB0[i].m2C = D2A_TaskInstance32_unk::Create(this, lvup);
+        mB0[i].m2C = CreateInst_unk<D2A_TaskInstance32_unk>(this, "/data/d2anime/ui_friend_lvup.d2a");
         mB0[i].m2C->fn_800D246C(1);
-        m318[i].m14 = D2A_TaskInstance32_unk::Create(this, magStart);
+        m318[i].m14 = CreateInst_unk<D2A_TaskInstance32_unk>(this, "data/d2anime/ui_friend_icon_mag_start.d2a");
         m318[i].m14->fn_800D246C(0);
-        m318[i].m18 = D2A_TaskInstance32_unk::Create(this, magDefault);
+        m318[i].m18 = CreateInst_unk<D2A_TaskInstance32_unk>(this, "data/d2anime/ui_friend_icon_default.d2a");
         m318[i].m18->fn_800D246C(0);
         for (int j = 0; j < 5; j++) {
             if (j == 0) {
@@ -581,11 +580,9 @@ void GameUI::fn_803D022C() {
     m3EC->fn_800D246C(1);
     m3EC->mVisible = 0;
     for (int i = 0; i < 8; i++) {
-        const char* hp = "/data/d2anime/ui_hp.d2a";
-        const char* shine = "/data/d2anime/ui_hp_shine.d2a";
-        m574[i] = D2A_TaskInstance32_unk::Create(this, hp);
+        m574[i] = CreateInst_unk<D2A_TaskInstance32_unk>(this, "/data/d2anime/ui_hp.d2a");
         m574[i]->fn_800D246C(1);
-        m594[i] = D2A_TaskInstance32_unk::Create(this, shine);
+        m594[i] = CreateInst_unk<D2A_TaskInstance32_unk>(this, "/data/d2anime/ui_hp_shine.d2a");
         m594[i]->fn_800D246C(1);
     }
     m5B8 = fn_801F3FF8(this, "/data/d2anime/ui_hp.d2a", 0);
@@ -593,13 +590,11 @@ void GameUI::fn_803D022C() {
     m3D8 = fn_801F3FF8(this, "/data/d2anime/ui_boss_frame.d2a", 0);
     m3D8->fn_800D246C(1);
     for (int i = 0; i < 4; i++) {
-        const char* path = "/data/d2anime/ui_boss_hp.d2a";
-        m3DC[i] = D2A_TaskInstance32_unk::Create(this, path);
+        m3DC[i] = CreateInst_unk<D2A_TaskInstance32_unk>(this, "/data/d2anime/ui_boss_hp.d2a");
         m3DC[i]->fn_800D246C(1);
     }
     for (int i = 0; i < 6; i++) {
-        const char* path = "/data/d2anime/ui_point_down_op.d2a";
-        m6FC[i] = D2A_TaskInstance32_unk::Create(this, path);
+        m6FC[i] = CreateInst_unk<D2A_TaskInstance32_unk>(this, "/data/d2anime/ui_point_down_op.d2a");
         m6FC[i]->fn_800D246C(1);
     }
     m714[0] = fn_801F3FF8(this, "/data/d2anime/ui_lever_open.d2a", 0);
@@ -615,8 +610,7 @@ void GameUI::fn_803D022C() {
     m730 = fn_801F3FF8(this, "/data/d2anime/ui_event_button.d2a", 0);
     m730->fn_800D246C(1);
     for (int i = 0; i < 12; i++) {
-        const char* path = "/data/d2anime/ui_object_lock.d2a";
-        m8A0[i] = D2A_TaskInstance32_unk::Create(this, path);
+        m8A0[i] = CreateInst_unk<D2A_TaskInstance32_unk>(this, "/data/d2anime/ui_object_lock.d2a");
         m8A0[i]->fn_800D246C(1);
     }
     mA84 = fn_801F3FF8(this, "/data/d2anime/ui_aspect_event.d2a", 0);
@@ -691,7 +685,7 @@ void GameUI::fn_803D022C() {
 
 // inferred: creates the rest of the HUD (marker textures, gauges of the overlook view, result and replay
 // parts, effects); called by game/GameTask, released by fn_803D11B4
-// NONMATCHING: 99.5% - register allocation of the loops (counters and induction pointers swapped)
+
 void GameUI::fn_803D0B20() {
     if (mDC8 == 0) {
         mDC8 = 1;
@@ -706,26 +700,21 @@ void GameUI::fn_803D0B20() {
             }
         }
         for (int i = 0; i < 10; i++) {
-            const char* point = "/data/d2anime/ui_magic_point.d2a";
-            const char* speed = "/data/d2anime/ui_magic_speed.d2a";
-            const char* giga = "/data/d2anime/ui_magic_point_giga.d2a";
-            mA90[i] = D2A_TaskInstance32_unk::Create(this, point);
+            mA90[i] = CreateInst_unk<D2A_TaskInstance32_unk>(this, "/data/d2anime/ui_magic_point.d2a");
             mA90[i]->fn_800D246C(1);
-            mAB8[i] = atn::D2A_TaskInstanceBase<8, 2>::Create(this, speed);
+            mAB8[i] = CreateInst_unk<atn::D2A_TaskInstanceBase<8, 2> >(this, "/data/d2anime/ui_magic_speed.d2a");
             mAB8[i]->fn_800D246C(1);
-            mAE0[i] = atn::D2A_TaskInstanceBase<8, 2>::Create(this, giga);
+            mAE0[i] = CreateInst_unk<atn::D2A_TaskInstanceBase<8, 2> >(this, "/data/d2anime/ui_magic_point_giga.d2a");
             mAE0[i]->fn_800D246C(1);
         }
         for (int i = 0; i < 32; i++) {
-            const char* path = "data/d2anime/ui_overlook_info.d2a";
-            mF14[i] = atn::D2A_TaskInstanceBase<64, 8>::Create(this, path);
+            mF14[i] = CreateInst_unk<atn::D2A_TaskInstanceBase<64, 8> >(this, "data/d2anime/ui_overlook_info.d2a");
             mF14[i]->fn_800D246C(1);
             mF94[i] = 0;
             m1014[i] = i;
         }
         for (int i = 0; i < 8; i++) {
-            const char* path = "/data/d2anime/ui_overlook_skill.d2a";
-            m10B4[i] = D2A_TaskInstance32_unk::Create(this, path);
+            m10B4[i] = CreateInst_unk<D2A_TaskInstance32_unk>(this, "/data/d2anime/ui_overlook_skill.d2a");
             m10B4[i]->fn_800D246C(1);
             m10D4[i] = 0;
         }
@@ -740,15 +729,13 @@ void GameUI::fn_803D0B20() {
         m848[0] = fn_801F3FF8(this, "/data/d2anime/ui_point_slash.d2a", 0);
         m848[0]->fn_800D246C(1);
         for (int i = 0; i < 4; i++) {
-            const char* path = "/data/d2anime/ui_point_slash.d2a";
-            m848[i + 1] = D2A_TaskInstance32_unk::Create(this, path);
+            m848[i + 1] = CreateInst_unk<D2A_TaskInstance32_unk>(this, "/data/d2anime/ui_point_slash.d2a");
             m848[i + 1]->fn_800D246C(1);
         }
         m874[0] = fn_801F3FF8(this, "/data/d2anime/ui_point_slash.d2a", 0);
         m874[0]->fn_800D246C(1);
         for (int i = 0; i < 4; i++) {
-            const char* path = "/data/d2anime/ui_point_slash.d2a";
-            m874[i + 1] = D2A_TaskInstance32_unk::Create(this, path);
+            m874[i + 1] = CreateInst_unk<D2A_TaskInstance32_unk>(this, "/data/d2anime/ui_point_slash.d2a");
             m874[i + 1]->fn_800D246C(1);
         }
         mB08[0] = fn_801F3FF8(this, "data/d2anime/ui_replay_open.d2a", 0);
@@ -812,8 +799,7 @@ void GameUI::fn_803D0B20() {
         m2564 = fn_801F3FF8(this, "/data/d2anime/ui_circle_break.d2b", 0);
         m2564->fn_800D246C(1);
         for (int i = 0; i < 4; i++) {
-            const char* path = "/data/d2anime/ui_sield.d2a";
-            m2610[i] = atn::D2A_TaskInstanceBase<8, 2>::Create(this, path);
+            m2610[i] = CreateInst_unk<atn::D2A_TaskInstanceBase<8, 2> >(this, "/data/d2anime/ui_sield.d2a");
             m2610[i]->fn_800D246C(1);
         }
         m2628 = (GameUIGauge_unk*)fn_801F3FF8(this, "/data/d2anime/ui_lockon.d2b", 0);
@@ -5182,16 +5168,13 @@ void GameUI::fn_803E2410(CharaTask* chara) {
 // inferred: next magic point gauge of the HUD (mA90/mAB8/mAE0[mA8C]) at `pos`: `frames` left (seconds and
 // sub-second frame), colour by `kind`, `count` points lit (the giga gauge when more than one) and the
 // speed gauge when `speed`
-// NONMATCHING: 98.26% - registers of point/giga/gauge and the load order of the colour (r first in the
-// original, as the copy constructor of atn::Color: with GameUIColor_unk derived from atn::Color the order is
-// right but the GameUI ctor drops to 95 %). 93.4 -> 98.26 calling SetColor255_unk in place (the frame is equal)
 void GameUI::fn_803E2A30(int kind, int frames, atn::Vector3 pos, int count, int speed) {
     if (mA8C < 10) {
         int seconds = fn_803CE854(frames);
         int sub = fn_803CE8A8(frames);
         GameUIInst_unk* point = mA90[mA8C];
-        GameUISmallInst_unk* giga = AsSmallInst_unk(mAB8[mA8C]);
-        GameUISmallInst_unk* gauge = AsSmallInst_unk(mAE0[mA8C]);
+        GameUISmallInst_unk* giga = (GameUISmallInst_unk*)(mAB8[mA8C]);
+        GameUISmallInst_unk* gauge = (GameUISmallInst_unk*)(mAE0[mA8C]);
         point->MeltTask();
         point->SetValue1_unk("basePoint", 0, pos.x);
         point->SetValue1_unk("basePoint", 1, pos.y);
@@ -5237,7 +5220,7 @@ void GameUI::fn_803E2A30(int kind, int frames, atn::Vector3 pos, int count, int 
         } else {
             color = GameUIColor_unk(240, 170, 0, 255);
         }
-        point->SetColor255_unk("baseColor", atn::Color(color.r, color.g, color.b, color.a));
+        point->SetColor255_unk("baseColor", (const atn::Color&)color);
         point->SetValue0_unk("colOn", 0.0f);
         point->SetValue0_unk("colR", 255.0f * color.r);
         point->SetValue0_unk("colG", 255.0f * color.g);
@@ -5245,9 +5228,9 @@ void GameUI::fn_803E2A30(int kind, int frames, atn::Vector3 pos, int count, int 
         for (int i = 0; i < 12; i++) {
             char name[64];
             sprintf(name, "pointCol%02d", i + 1);
-            point->SetValue3_unk(name, 0, (lit && i < max) ? 255.0f : 0.0f);
+            point->SetValue3_unk(name, (lit && i < max) ? 255.0f : 0.0f, 0);
         }
-        point->SetValue3_unk("hateCol", 0, many ? 255.0f : 0.0f);
+        point->SetValue3_unk("hateCol", many ? 255.0f : 0.0f, 0);
         if (many) {
             giga->MeltTask();
             giga->SetValue0_unk("colOn", 0.0f);
@@ -5641,10 +5624,10 @@ void GameUI::fn_803E4100() {
     m764.Reset_unk();
     m780.Reset_unk();
     for (int i = 0; i < 3; i++) {
-        m814[i * 2]->mFrame = m814[i * 2]->mData.mEndFrame;
+        m814[i * 2]->SetEnd_unk();
     }
     for (int i = 0; i < 3; i++) {
-        m814[i * 2 + 1]->mFrame = m814[i * 2 + 1]->mData.mEndFrame;
+        m814[i * 2 + 1]->SetEnd_unk();
     }
     m834 = 0;
 }
@@ -5751,7 +5734,6 @@ void GameUI::fn_803E4510() {
 
 // inferred: resets the HUD (called by game/GameTask); inlines fn_803E4100, fn_803E0D4C, fn_803E32EC,
 // fn_803CF74C, fn_803E4510, fn_803E43B8 and fn_803E4434
-// NONMATCHING: 99.2% - r5/r6 of the first gauge and of the pointer of the mB0 loop swapped
 void GameUI::fn_803E454C() {
     fn_803E41AC(0);
     m263C->fn_803B57B0(1);

@@ -107,7 +107,7 @@ public:
     void SetValues1_unk(const char* name, D2A_DrawRect& r);
     void SetValues1Rect_unk(const char* name, D2A_DrawRect& r); // inferred: x, y and z only
     void SetValues2_unk(const char* name, Vector4_unk uv); // inferred: texture rectangle
-    void SetValue3_unk(const char* name, int index, float value);
+    void SetValue3_unk(const char* name, float value, int index);
     void SetColor_unk(const char* name, unsigned int color);
     void SetColor_unk(const char* name, float r, float g, float b);
     // inferred: [0,1] channels; the callers copy the whole atn::Color (16 bytes; GameUI fn_803E4E58)

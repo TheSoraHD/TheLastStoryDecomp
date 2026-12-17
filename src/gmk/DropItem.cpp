@@ -398,7 +398,7 @@ static inline void SetLayoutValue3_unk(atn::FixedArray_unk<DropLayout_unk*, 2>& 
                                        float value) {
     for (DropLayout_unk** it = &layouts.mData[0]; it != &layouts.mData[layouts.mSize]; it++) {
         if (*it != 0) {
-            (*it)->SetValue3_unk(name, index, value);
+            (*it)->SetValue3_unk(name, value, index);
         }
     }
 }
