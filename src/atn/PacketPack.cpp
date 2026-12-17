@@ -9339,6 +9339,19 @@ static inline void PPDebugTextA_unk(int line, const char* text, unsigned int col
     lbl_8087EEB0->fn_800616C0(30.0f, 15.0f * line + 60.0f, -1000.0f, 15.0f, 15.0f, text, color, 0.0f, 1, 0, 0);
 }
 // inferred: number of players of the session (m264)
+// inferred: local play instead of DWC (the original reads it through the global, not through the pointer of the
+// caller: fn_804F8464)
+static inline unsigned char PPIsLocalPlay_unk() {
+    return lbl_8087F628->mC215;
+}
+// inferred: own aid (body of atn::net::Manager::GetMyAid_unk)
+static inline unsigned char PPOwnAid_unk(atn::net::Manager* net) {
+    if (PPIsLocalPlay_unk() == 0) {
+        return net->mFlags.mB12 ? 0 : DWC_GetMyAID();
+    } else {
+        return net->mFlags.mB12 ? 0 : fn_806A8E40();
+    }
+}
 static inline int PPNumNetPlayers_unk(atn::net::Manager* net) {
     return net->m264;
 }
@@ -9347,9 +9360,6 @@ static inline atn::Font_unk* PPDebugFont_unk() {
     return lbl_8087EEC8;
 }
 
-// NONMATCHING: 99.71% - registers of the loops of the hosts (net/info/offset) and the players (slot, color,
-// offset) and of the MP::Manager2 pointer (r25 in the original), and the offsets of @wstringBase0 (L"%s: %s" of
-// fn_804F50DC, not written yet, goes first)
 // inferred: debug page of the network (m51C): state of the connection, traffic, settings of the game, the hosts
 // of the session (m520) and the player slots (m524)
 void PPManager2_unk::fn_804F8464() {
@@ -9420,10 +9430,10 @@ void PPManager2_unk::fn_804F8464() {
         for (int i = 0; i < PPNumNetPlayers_unk(lbl_8087F628); i++) {
             unsigned int color = 0xFFFFFFFF;
             atn::net::Manager* net = lbl_8087F628;
-            atn::net::NetPlayerInfo_unk* info = &net->mPlayers.mData[i];
+            atn::net::NetPlayerInfo_unk* info = &net->mPlayers[(unsigned int)i];
             if (!info->mFlags.mConnected) {
                 color = 0xFF808080;
-            } else if (info->mAid == net->GetMyAid_unk()) {
+            } else if (info->mAid == PPOwnAid_unk(net)) {
                 color = 0xFFFFFF40;
             }
             itow(i, num, 10);
