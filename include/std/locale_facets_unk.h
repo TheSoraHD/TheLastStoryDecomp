@@ -317,11 +317,12 @@ inline void __install_unk(const locale& loc) {
 }
 template <class C>
 inline const numpunct<C>& __use_numpunct_unk(const locale& loc) {
+    const tr1::__shared_ptr_base_unk<__locale_imp>& sp = loc.mImp;
     size_t i = numpunct<C>::id.get();
     const locale::facet* f;
-    if (i >= loc.mImp.mPtr->facets_.size() || (f = loc.mImp.mPtr->facets_[i]) == 0) {
+    if (i >= sp.mPtr->facets_.size() || (f = sp.mPtr->facets_[i]) == 0) {
         __install_unk<numpunct<C> >(loc);
-        f = loc.mImp.mPtr->facets_[i];
+        f = sp.mPtr->facets_[i];
     }
     return *(const numpunct<C>*)f;
 }
