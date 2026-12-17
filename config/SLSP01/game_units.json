@@ -1882,7 +1882,7 @@
   "classes": [
    "EnvSeManager"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/EnvSeBase.cpp",
@@ -2829,7 +2829,7 @@
   "classes": [
    "MP::D2AMpMenuCockpit"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "MP/D2AMpMenuFriend.cpp",
@@ -2975,7 +2975,7 @@
   "classes": [
    "NewCampPartsStatus"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/NewCampPartsTop.cpp",
@@ -3278,7 +3278,7 @@
   "classes": [
    "TownTask"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/TownTpcLoader.cpp",
@@ -3774,7 +3774,7 @@
    "chr::ControlMountleQuadruped",
    "chr::ControlMountle"
   ],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/PlayerInput_unk.cpp",
@@ -3815,7 +3815,7 @@
  {
   "name": "game/DamageCalc_unk.cpp",
   "classes": [],
-  "matching": false
+  "matching": true
  },
  {
   "name": "game/ItemManager_unk.cpp",
