@@ -182,7 +182,7 @@ protected:
 
 // inferred: std::reverse as inlined in the digit helpers
 template <class I>
-inline void __reverse_unk(I first, I last) {
+inline void __reverse_unk(I first, I last, random_access_iterator_tag) {
     if (first != last) {
         while (first < --last) {
             char t = *first;
@@ -192,6 +192,15 @@ inline void __reverse_unk(I first, I last) {
         }
     }
 }
+template <class I>
+inline void __reverse_unk(I first, I last) {
+    __reverse_unk(first, last, random_access_iterator_tag());
+}
+
+// inferred: a name of a facet, or nan and inf (one inline level more than operator= alone: the stack slots of the
+// iterator tags are in the order of the original, 0x80243188 and 0x8023F848)
+template <class C>
+inline void __set_name_unk(basic_string<C>& s, const basic_string<C>& n) { s = n; }
 
 template <class C>
 class numpunct : public locale::facet {
@@ -201,8 +210,8 @@ public:
 
     // inferred: inlined in num_put::do_put(bool) (0x8023C0C0); the names are literals of .data
     explicit numpunct(size_t refs = 0) : locale::facet(refs), decimal_point_('.'), thousands_sep_(',') {
-        truename_ = __literal("true", C());
-        falsename_ = __literal("false", C());
+        __set_name_unk(truename_, __literal("true", C()));
+        __set_name_unk(falsename_, __literal("false", C()));
     }
 
     char_type decimal_point() const;
@@ -297,12 +306,38 @@ void __put_grouping_float(C dp, C sep, const S& grouping, S& s) {
     }
 }
 
-// NONMATCHING: 89.5% (unsigned long long), 94.4% (unsigned long) - one saved register less (registers of the
-// grouping counters), stack slots of the name temporaries of the inlined numpunct constructor swapped
+// inferred: use_facet for the numpunct of a locale: here the table of the locale is read before the facet is built
+// (0x802430A8; the ctype ones read it after)
+template <class Facet>
+inline void __install_unk(const locale& loc) {
+    const tr1::__shared_ptr_base_unk<__locale_imp>& sp = loc.mImp;
+    __locale_imp* imp = sp.mPtr;
+    Facet* f = new Facet;
+    imp->replace(f, Facet::id.get());
+}
+template <class C>
+inline const numpunct<C>& __use_numpunct_unk(const locale& loc) {
+    size_t i = numpunct<C>::id.get();
+    const locale::facet* f;
+    if (i >= loc.mImp.mPtr->facets_.size() || (f = loc.mImp.mPtr->facets_[i]) == 0) {
+        __install_unk<numpunct<C> >(loc);
+        f = loc.mImp.mPtr->facets_[i];
+    }
+    return *(const numpunct<C>*)f;
+}
+
 // inferred: digits of an unsigned integer in the base of the stream flags (8, 10 or 16, upper case letters
 // with uppercase), grouped with the numpunct of the stream unless noGroup, written backwards then reversed;
 // returns their count (weak copies 0x80242A8C for unsigned long long and 0x80242FF4 for unsigned long; name
 // invented)
+// inferred: the flags as a small object (the test for uppercase is made from the masked value, 0x80243388)
+struct __fmtmask_unk {
+    __fmtmask_unk(int v) : v_(v) {}
+    __fmtmask_unk operator&(__fmtmask_unk o) const { return __fmtmask_unk(v_ & o.v_); }
+    operator bool() const { return v_ != 0; }
+
+    int v_;
+};
 template <class C, class U>
 int __put_digits_unk(ios_base& str, U v, C* buf, const ctype<C>& ct, bool noGroup) {
     locale loc = str.getloc();
@@ -310,7 +345,7 @@ int __put_digits_unk(ios_base& str, U v, C* buf, const ctype<C>& ct, bool noGrou
         *buf = ct.widen('0');
         return 1;
     }
-    const numpunct<C>& np = use_facet<numpunct<C> >(loc);
+    const numpunct<C>& np = __use_numpunct_unk<C>(loc);
     unsigned int base = 10;
     switch (str.flags() & __basefield_unk) {
     case __oct_unk:
@@ -322,10 +357,10 @@ int __put_digits_unk(ios_base& str, U v, C* buf, const ctype<C>& ct, bool noGrou
     }
     C* p = buf;
     string g = np.grouping();
+    bool group = g.size() != 0;
     unsigned int gi = 0;
     unsigned char cnt = 0;
     unsigned char gsize = 0;
-    bool group = g.size() != 0;
     if (group) {
         gsize = g[0];
         if (gsize == 0) {
@@ -336,9 +371,9 @@ int __put_digits_unk(ios_base& str, U v, C* buf, const ctype<C>& ct, bool noGrou
         group = false;
     }
     C sep = group ? np.thousands_sep() : C();
-    bool upper = (str.flags() & __uppercase_unk) != 0;
+    bool upper = (__fmtmask_unk(str.flags()) & __fmtmask_unk(__uppercase_unk)).v_;
     while (v != 0) {
-        unsigned int d = v % base;
+        U d = v % base;
         C c;
         if (d < 10) {
             c = ct.widen((char)('0' + d));
@@ -347,8 +382,8 @@ int __put_digits_unk(ios_base& str, U v, C* buf, const ctype<C>& ct, bool noGrou
         } else {
             c = ct.widen((char)('a' - 10 + d));
         }
-        v /= base;
         *p++ = c;
+        v /= base;
         if (v != 0 && group && ++cnt == gsize) {
             *p++ = sep;
             if (++gi < g.size()) {
@@ -373,7 +408,7 @@ inline O __put_padded_unk(O out, ios_base& str, C fill, const C* pre, int npre, 
     if (str.mWidth > npre + n) {
         pad = str.mWidth - (npre + n);
     }
-    unsigned short adjust = str.flags() & __adjustfield_unk;
+    unsigned int adjust = str.flags() & __adjustfield_unk;
     if (adjust != __left_unk && adjust != __internal_unk) {
         for (int i = 0; i < pad; i++) {
             *out++ = fill;
@@ -443,7 +478,7 @@ inline O __put_padded_pre_unk(O out, ios_base& str, C fill, const C (&pre)[N], i
     if (str.mWidth > npre + n) {
         pad = str.mWidth - (npre + n);
     }
-    unsigned short adjust = str.flags() & __adjustfield_unk;
+    unsigned int adjust = str.flags() & __adjustfield_unk;
     if (adjust != __left_unk && adjust != __internal_unk) {
         for (int i = 0; i < pad; i++) {
             *out++ = fill;
@@ -505,6 +540,24 @@ inline O __put_hex_unk(O out, ios_base& str, C fill, U v) {
         npre = 2;
     }
     C buf[0x20];
+    int n = __put_digits_unk(str, v, buf, ct, false);
+    return __put_padded_buf_unk(out, str, fill, pre, npre, buf, n);
+}
+// inferred: the same with the digits in a buffer of the caller (0x8023FD90: one object with the text and the digits)
+template <class C, class O, class U>
+inline O __put_hex_to_unk(O out, ios_base& str, C fill, U v, C (&buf)[0x20]) {
+    int npre = 0;
+    const ctype<C>& ct = use_facet<ctype<C> >(str.getloc());
+    C pre[3]; // inferred: larger than the two characters used (a 2 byte array is written before the flags are read)
+    if ((str.flags() & __showbase_unk) != 0) {
+        pre[0] = ct.widen('0');
+        if ((str.flags() & __uppercase_unk) != 0) {
+            pre[1] = ct.widen('X');
+        } else {
+            pre[1] = ct.widen('x');
+        }
+        npre = 2;
+    }
     int n = __put_digits_unk(str, v, buf, ct, false);
     return __put_padded_buf_unk(out, str, fill, pre, npre, buf, n);
 }
@@ -617,19 +670,34 @@ typename num_put<C, O>::iter_type num_put<C, O>::do_put(iter_type out, ios_base&
     }
 }
 
-// NONMATCHING: 88% - stack slots of the two name temporaries of the inlined numpunct constructor swapped,
-// registers of the facet and the table
 // inferred: saves the format state of a stream (flags, width, precision and exceptions) and restores it, which
 // clears the state again (inlined by do_put(const void*); name invented)
+// inferred: bitmask operators of the stream flags (the masks of setf are built as 16 bit values, 0x8023FD90)
+inline ios_base::fmtflags operator~(ios_base::fmtflags a) {
+    return ios_base::fmtflags((unsigned short)~int(a));
+}
+inline ios_base::fmtflags operator&(ios_base::fmtflags a, ios_base::fmtflags b) {
+    return ios_base::fmtflags(int(a) & int(b));
+}
+inline ios_base::fmtflags operator|(ios_base::fmtflags a, ios_base::fmtflags b) {
+    return ios_base::fmtflags(int(a) | int(b));
+}
+// inferred: ios_base::setf with one and two arguments
+inline void __setf_unk(ios_base& s, ios_base::fmtflags f) {
+    s.mFlags = ios_base::fmtflags(s.mFlags) | f;
+}
+inline void __setf_unk(ios_base& s, ios_base::fmtflags f, ios_base::fmtflags mask) {
+    s.mFlags = (ios_base::fmtflags(s.mFlags) & ~mask);
+    s.mFlags |= f & mask;
+}
 struct __save_format_unk {
     explicit __save_format_unk(ios_base& s)
-        : str_(s), width_(s.mWidth), precision_(s.mPrecision), flags_(s.mFlags), exceptions_(s.mExceptions) {}
+        : str_(s), width_(s.mWidth), precision_(s.mPrecision), flags_(s.flags()), exceptions_(s.mExceptions) {}
     ~__save_format_unk() {
         str_.mFlags = flags_;
         str_.mWidth = width_;
         str_.mPrecision = precision_;
-        str_.mExceptions = exceptions_;
-        str_.clear((ios_base::iostate)str_.mState);
+        str_.exceptions((ios_base::iostate)exceptions_);
     }
 
     ios_base& str_;
@@ -639,23 +707,27 @@ struct __save_format_unk {
     unsigned char exceptions_;
 };
 
-// NONMATCHING: 83% - stack slots of the saved format and the buffers, registers of the copy loops
 // inferred: pointer output (0x8023FD90): formatted as 0x and eight hexadecimal digits padded with zeros to ten
 // characters (internal), with the format of the stream saved and restored around it; then the ten characters
 // padded with the fill character to the width of the stream
 template <class C, class O>
 typename num_put<C, O>::iter_type num_put<C, O>::do_put(iter_type out, ios_base& str, char_type fill,
                                                         const void* v) const {
-    C buf[0x10];
+    struct {
+        C text[12];
+        C digits[0x20];
+    } buf;
     {
         __save_format_unk save(str);
-        str.mFlags = (((str.mFlags & ~__basefield_unk) | __hex_unk | __showbase_unk) & ~__adjustfield_unk) |
-                     __internal_unk;
+        __setf_unk(str, ios_base::fmtflags(__hex_unk), ios_base::fmtflags(__basefield_unk));
+        __setf_unk(str, ios_base::fmtflags(__showbase_unk));
+        __setf_unk(str, ios_base::fmtflags(__internal_unk), ios_base::fmtflags(__adjustfield_unk));
         str.mWidth = 10;
-        C zero = use_facet<ctype<C> >(str.getloc()).widen('0');
-        __put_hex_unk(buf, str, zero, (unsigned long)v);
+        const ctype<C>& ct = use_facet<ctype<C> >(str.getloc());
+        C zero = ct.widen('0');
+        __put_hex_to_unk(buf.text, str, zero, (unsigned long)v, buf.digits);
     }
-    return __put_padded_unk(out, str, fill, buf, 0, buf, 10);
+    return __put_padded_buf_unk(out, str, fill, buf.text, 0, buf.text, 10);
 }
 
 // inferred: bool output (0x8023C0C0): without boolalpha as a long; else the true or false name of the
@@ -664,36 +736,10 @@ typename num_put<C, O>::iter_type num_put<C, O>::do_put(iter_type out, ios_base&
 template <class C, class O>
 typename num_put<C, O>::iter_type num_put<C, O>::do_put(iter_type out, ios_base& str, char_type fill, bool v) const {
     if ((str.flags() & __boolalpha_unk) != 0) {
-        const numpunct<C>& np = use_facet<numpunct<C> >(str.getloc());
+        const numpunct<C>& np = __use_numpunct_unk<C>(str.getloc());
         basic_string<C> s = v ? np.truename() : np.falsename();
-        int n = s.size();
-        const C* p = s.data();
-        int pad = 0;
-        if (str.mWidth > n) {
-            pad = str.mWidth - n;
-        }
-        unsigned short adjust = str.flags() & __adjustfield_unk;
-        if (adjust != __left_unk && adjust != __internal_unk) {
-            for (int i = 0; i < pad; i++) {
-                *out = fill;
-            }
-        }
-        if (adjust == __internal_unk) {
-            for (int i = 0; i < pad; i++) {
-                *out = fill;
-            }
-        }
-        for (int i = 0; i < n; i++) {
-            *out = *p++;
-        }
-        if (adjust == __left_unk) {
-            for (int i = 0; i < pad; i++) {
-                *out = fill;
-            }
-        }
-        str.mWidth = 0;
-        return out;
-    }
+        C pre[1]; // inferred: no prefix
+        return __put_padded_pre_unk(out, str, fill, pre, 0, s.data(), (int)s.size());    }
     return do_put(out, str, fill, (long)v);
 }
 

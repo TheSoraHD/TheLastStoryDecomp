@@ -533,7 +533,7 @@ inline void basic_string<T, Tr, A>::__pop_back_unk() {
 }
 template <class T, class Tr, class A>
 inline basic_string<T, Tr, A>& basic_string<T, Tr, A>::__erase_at_unk(const T* p) {
-    return erase(p - data(), 1);
+    return replace(p - data(), 1, (const T*)0, (const T*)0);
 }
 
 // inferred: upper case of a range (MSL inline)
@@ -590,7 +590,7 @@ template <class C>
 int __put_float_scientific_unk(ios_base& str, basic_string<C>& s, long double v) {
     locale loc = str.getloc();
     const ctype<C>& ct = use_facet<ctype<C> >(loc);
-    const numpunct<C>& np = use_facet<numpunct<C> >(loc);
+    const numpunct<C>& np = __use_numpunct_unk<C>(loc);
     C zero = ct.widen('0');
     C dp = np.decimal_point();
     C e;
@@ -653,7 +653,7 @@ template <class C>
 void __put_float_fixed_unk(ios_base& str, basic_string<C>& s, long double v) {
     locale loc = str.getloc();
     const ctype<C>& ct = use_facet<ctype<C> >(loc);
-    const numpunct<C>& np = use_facet<numpunct<C> >(loc);
+    const numpunct<C>& np = __use_numpunct_unk<C>(loc);
     C zero = ct.widen('0');
     C one = ct.widen('1');
     C dp = np.decimal_point();
@@ -740,7 +740,7 @@ void __put_float_general_unk(ios_base& str, basic_string<C>& s, long double v) {
     int exp = __put_float_scientific_unk(str, s, v);
     locale loc = str.getloc();
     const ctype<C>& ct = use_facet<ctype<C> >(loc);
-    const numpunct<C>& np = use_facet<numpunct<C> >(loc);
+    const numpunct<C>& np = __use_numpunct_unk<C>(loc);
     C zero = ct.widen('0');
     C dp = np.decimal_point();
     if (exp >= -4 && exp < prec) {
@@ -769,7 +769,8 @@ void __put_float_general_unk(ios_base& str, basic_string<C>& s, long double v) {
             }
             ++q;
             if (q != end) {
-                s.erase(q - s.data(), end - q);
+                size_t n = end - q;
+                s.erase(q - s.data(), n);
             }
             if (s[s.size() - 1] == dp) {
                 s.__pop_back_unk();
@@ -792,7 +793,8 @@ void __put_float_general_unk(ios_base& str, basic_string<C>& s, long double v) {
         }
         ++q;
         if (q != p) {
-            s.erase(q - s.data(), p - q);
+            size_t n = p - q;
+            s.erase(q - s.data(), n);
         }
         if (s.data()[2] == e) {
             s.erase(1, 1);
@@ -804,23 +806,24 @@ void __put_float_general_unk(ios_base& str, basic_string<C>& s, long double v) {
 // do_put(long double); name invented)
 template <class C>
 inline void __put_float_unk(ios_base& str, basic_string<C>& s, long double v) {
+    basic_string<C>& t = s;
     if (__fpclassifyd(v) > 2) {
         switch (str.flags() & (__fixed_unk | __scientific_unk)) {
         case __fixed_unk:
-            __put_float_fixed_unk(str, s, v);
+            __put_float_fixed_unk(str, t, v);
             break;
         case __scientific_unk:
-            __put_float_scientific_unk(str, s, v);
+            __put_float_scientific_unk(str, t, v);
             break;
         default:
-            __put_float_general_unk(str, s, v);
+            __put_float_general_unk(str, t, v);
             break;
         }
     } else {
         if (__fpclassifyd(v) == 1) {
-            s = __literal("nan", C());
+            __set_name_unk(s, __literal("nan", C()));
         } else {
-            s = __literal("inf", C());
+            __set_name_unk(s, __literal("inf", C()));
         }
         if ((str.flags() & __uppercase_unk) != 0) {
             const ctype<C>& ct = use_facet<ctype<C> >(str.getloc());
@@ -829,9 +832,6 @@ inline void __put_float_unk(ios_base& str, basic_string<C>& s, long double v) {
     }
 }
 
-// NONMATCHING: 85.8% - the string is passed through a saved register in the original, registers of the facet
-// (the replace of use_facet), stack slots of the iterator tags of the string assignments (90.2% with the
-// ostreambuf_iterator::operator= of docs/paralelo-20261113-qD2.patch, which renumbers GameEventScript)
 // inferred: float output (0x8023F5E0): the sign (or + with showpos) as a prefix; a finite value formatted fixed,
 // scientific or general after the flags; else nan or inf (upper case with uppercase); then padded like the
 // integers
