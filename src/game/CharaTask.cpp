@@ -2685,13 +2685,34 @@ static inline atn::Vector3 Cross_unk(const atn::Vector3& a, const atn::Vector3& 
     return r;
 }
 
-// NONMATCHING: 99.06% - the target is a const pointer (97.8 -> 99.1: target->y is loaded before the
-// prologue saves); left: the operand order of dt, the m6B8 damping (original reloads m6B8.x and subtracts
-// z first) and source/destination registers of the vector copies (r3/r4 swapped).
+// inferred: part of `v` lost in a frame; name invented
+static inline atn::Vector3 Friction_unk(const atn::Vector3& v, float dt) {
+    return atn::Vector3(v.x * MIN(1.0f, 0.19999999f * dt), v.y * MIN(1.0f, 0.19999999f * dt),
+                        v.z * MIN(1.0f, 0.19999999f * dt));
+}
+// inferred: name invented
+static inline float GetSpeed_unk(const chr::Motion_unk* motion) {
+    return motion->m350;
+}
+static inline bool IsKindId_unk(const void* p) { return *(const unsigned int*)p == 0x1A; }
+static inline bool IsFloorKind_unk(const atn::ColliResult_unk& result) {
+    bool kind = false;
+    if (result.m34 != 0 && IsKindId_unk(result.m34)) {
+        kind = true;
+    }
+    return kind;
+}
+static inline bool IsOnFloor_unk(CharaTask* chara, const atn::ColliResult_unk& result) {
+    bool hit = false;
+    if (IsFloorKind_unk(result) && !chara->fn_8013C404(0x4000000)) {
+        hit = true;
+    }
+    return hit;
+}
 // inferred: movement while sliding/pushed (called by vf34 when mFC0 is set); `target` holds the
 // wanted rotation
 void CharaTask::fn_80140588(const atn::Vector3* target, float a, float b) {
-    float dt = mMotion.m350 * lbl_8087EFA8->m3A4;
+    float dt = GetSpeed_unk(&mMotion) * lbl_8087EFA8->m3A4;
     atn::Vector3 pos(mPos);
     atn::Vector3 rot(mRot);
     atn::Vector3 vel;
@@ -2724,8 +2745,7 @@ void CharaTask::fn_80140588(const atn::Vector3* target, float a, float b) {
     vel.x += m6B8.x * dt;
     vel.z += m6B8.z * dt;
     vel.y += m6B8.y;
-    m6B8 -= atn::Vector3(m6B8.x * MIN(1.0f, 0.19999999f * dt), m6B8.y * MIN(1.0f, 0.19999999f * dt),
-                         m6B8.z * MIN(1.0f, 0.19999999f * dt));
+    m6B8 -= Friction_unk(m6B8, dt);
     m6B8.y = 0.0f;
     if (!(m6B8.Length_unk() >= 0.1f)) {
         m6B8.x = 0.0f;
@@ -2739,7 +2759,8 @@ void CharaTask::fn_80140588(const atn::Vector3* target, float a, float b) {
     bool updateRot = true;
     if (LengthSq_unk(atn::RenderManager::instance_->mCamera.mPos - mPos) < 202500.0f) {
         atn::ColliResult_unk result;
-        atn::Vector3 start(pos);
+        atn::Vector3 start;
+        atn::VecAssign_unk(start, pos);
         Sphere_unk sphere = fn_80176548(pos);
         unsigned int mask = fn_80179D44();
         bool town;
@@ -2761,7 +2782,8 @@ void CharaTask::fn_80140588(const atn::Vector3* target, float a, float b) {
             vel.y = 0.0f;
             pos += vel;
         } else {
-            pos = result.m10;
+            const atn::Vector3& hitPos = result.m10;
+            pos = hitPos;
             pos -= m5A4;
             pos.y -= sphere.mRadius;
         }
@@ -2787,8 +2809,8 @@ void CharaTask::fn_80140588(const atn::Vector3* target, float a, float b) {
                 m13A0 = result.m44;
             }
         }
-        mFlag3 = IsLanded_unk(result);
-        if (fn_8013C404(0x200000)) {
+        mFlag3 = IsOnFloor_unk(this, result);
+        if ((m54C & 0x200000) == 0x200000) {
             mFlag3 = 1;
         }
         m634 = result.m34 != 0 ? *(unsigned int*)result.m34 : -1;
@@ -2845,7 +2867,8 @@ void CharaTask::fn_80140588(const atn::Vector3* target, float a, float b) {
         pos.y = 0.0f;
         vel.y = 0.0f;
     }
-    atn::Vector3 dir(mFC0->mPos.x - pos.x, 0.0f, mFC0->mPos.z - pos.z);
+    atn::Vector3 dir = mFC0->mPos - pos;
+    dir.y = 0.0f;
     if (atn::Abs_unk(PSVECSquareMag(&dir)) < 1.1920929e-7f) {
         dir.x = 0.0f;
         dir.y = 0.0f;
@@ -2854,14 +2877,16 @@ void CharaTask::fn_80140588(const atn::Vector3* target, float a, float b) {
     dir.Normalize_unk();
     dir.fn_80139F60();
     float turn = atn::WrapAngle_unk(dir.y - rot.y);
+    float y = rot.y;
     float speed = m56C;
     if (mFlag3 && fn_8013C404(0x200000)) {
         speed *= 0.1f;
     }
-    float k = 0.75f * atn::Abs_unk(turn / 3.1415927f);
+    float k = atn::Abs_unk(turn / 3.1415927f);
+    k *= 0.75f;
     speed *= 1.0f + k;
     float step = turn * speed;
-    rot.y += MIN(turn, MAX(0.5f, step));
+    rot.y = y + MIN(turn, MAX(0.5f, step));
     m580 += 0.25f * (0.7f * turn) - 0.4f * m580;
     if (atn::Abs_unk(m580) < 0.001f) {
         m580 = 0.0f;
@@ -3099,8 +3124,7 @@ void CharaTask::fn_801426A4(void* target, float a, float b) {
         m574.y += -98.1f / (float)(lbl_8087F0A8->m030 * lbl_8087F0A8->m030);
     }
     vel += m6B8;
-    m6B8 -= atn::Vector3(m6B8.x * MIN(1.0f, 0.19999999f * dt), m6B8.y * MIN(1.0f, 0.19999999f * dt),
-                         m6B8.z * MIN(1.0f, 0.19999999f * dt));
+    m6B8 -= Friction_unk(m6B8, dt);
     m6B8.y = 0.0f;
     if (!(m6B8.Length_unk() >= 0.1f)) {
         m6B8.x = 0.0f;
@@ -3127,7 +3151,8 @@ void CharaTask::fn_801426A4(void* target, float a, float b) {
             }
         }
         atn::ColliResult_unk result;
-        atn::Vector3 start(pos);
+        atn::Vector3 start;
+        atn::VecAssign_unk(start, pos);
         Sphere_unk sphere = fn_80176548(pos);
         unsigned int mask = fn_80179D44();
         bool town;
@@ -3149,7 +3174,8 @@ void CharaTask::fn_801426A4(void* target, float a, float b) {
             vel.y = 0.0f;
             pos += vel;
         } else {
-            pos = result.m10;
+            const atn::Vector3& hitPos = result.m10;
+            pos = hitPos;
             pos -= m5A4;
             if (mStatus.mParamB.fn_801404E0(0x40)) {
                 pos.y += sphere.mRadius;
@@ -3182,8 +3208,8 @@ void CharaTask::fn_801426A4(void* target, float a, float b) {
                 m13A0 = result.m44;
             }
         }
-        mFlag3 = IsLanded_unk(result);
-        if (fn_8013C404(0x200000)) {
+        mFlag3 = IsOnFloor_unk(this, result);
+        if ((m54C & 0x200000) == 0x200000) {
             mFlag3 = 1;
         }
         m634 = result.m34 != 0 ? *(unsigned int*)result.m34 : -1;
