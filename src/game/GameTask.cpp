@@ -4576,9 +4576,12 @@ void GameTask::fn_803737C0() {
 }
 
 extern "C" const char* fn_800EFE3C(int id); // inferred: sound name of a voice
+// inferred: render settings (accessor; name invented)
+static inline atn::RenderConfig* Render_unk() {
+    return lbl_8087EFA8;
+}
+
 // inferred: update of the replay rewind (field state 0 with m5598 frames to rewind)
-// NONMATCHING: 99.5% - registers of the colour matrix block (left count and render settings swapped; tried
-// m55A0-- first, --m55A0, the copy constructor); the store through SetColorMatrix is the original one
 void GameTask::fn_80373AE8() {
     if (m5598 > 0) {
         if (m559C > 0) {
@@ -4613,9 +4616,9 @@ void GameTask::fn_80373AE8() {
             return;
         }
         if (m55A0 > 0) {
-            int left = m55A0 - 1;
-            m55A0 = left;
-            ColorMatrixParam_unk cm = lbl_8087EFA8->m324;
+            m55A0--;
+            int left = m55A0;
+            ColorMatrixParam_unk cm = Render_unk()->m324;
             float step = 0.125f;
             if (left > 16) {
                 cm.mMonoRate = step * (float)(24 - left) + 1.0f;
