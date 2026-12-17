@@ -3,6 +3,7 @@
 #include "atn/PostFx.h"
 #include "atn/GraphicsDevice.h"
 #include "atn/PostFxGodRay.h"
+#include "math/VecAssign_unk.h"
 #include "atn/Texture_unk.h"
 #include "atn/LoadHandle.h"
 #include "atn/Sphere.h"
@@ -235,15 +236,28 @@ int PostFxGodRay::fn_800AEF4C() {
     return mParams != 0 ? mParams->mEnabled : 0;
 }
 
-// NONMATCHING: 97.59% - stack slots of the case 0 temporaries and FPR of the screen size
+// inferred: direction of a camera and position on the screen in [0, 1] (names invented)
+static inline Vector3 CameraDir_unk(const atn::Camera& cam) {
+    return (cam.mTarget - cam.mPos).GetNormalize();
+}
+static inline Vector2_unk ScreenRate_unk(const Vector3& s, float w, float h) {
+    Vector2_unk r;
+    r.x = s.x / w;
+    r.y = s.y / h;
+    return r;
+}
+// inferred: updates the center and the intensity of the rays from the mode
 void PostFxGodRay::fn_800AEF68() {
+    atn::RenderManager* rm = atn::RenderManager::instance_;
     mParams = &lbl_8087EFA8->m264;
-    atn::Scene* o = atn::RenderManager::instance_->fn_800C1424();
+    atn::Scene* o = rm->fn_800C1424();
     if (o->mGodRaySet != 0) {
         mParams = &o->mGodRay;
     }
-    float fw = lbl_8087EEE0->mWidth;
-    float fh = lbl_8087EEE0->mHeight;
+    int iw = lbl_8087EEE0->mWidth;
+    int ih = lbl_8087EEE0->mHeight;
+    float fw = iw;
+    float fh = ih;
     GodRayParam_unk* p = mParams;
     atn::RenderManager* fb;
     switch (p->mMode) {
@@ -252,20 +266,18 @@ void PostFxGodRay::fn_800AEF68() {
         if (p->mDirectional) {
             Vector3 dir(p->mPos);
             if (IsZero2_unk(dir)) {
-                dir = Vector3(0.0f, 1.0f, 0.0f);
+                VecAssign_unk(dir, Vector3(0.0f, 1.0f, 0.0f));
             }
-            pos = atn::RenderManager::instance_->mCamera.mPos + dir.GetNormalize() * 800.0f;
+            VecAssign_unk(pos, atn::RenderManager::instance_->mCamera.mPos + dir.GetNormalize() * 800.0f);
         }
         Sphere sph;
         sph.mCenter = pos;
         sph.mRadius = p->mRadius;
         Vector3 scr = atn::RenderManager::instance_->GetScreenPosition(pos);
-        mScreen = Vector2_unk(scr.x / fw, scr.y / fh);
+        mScreen = ScreenRate_unk(scr, fw, fh);
         fb = atn::RenderManager::instance_;
         Vector3 a = (pos - fb->mCamera.mPos).GetNormalize();
-        fb = atn::RenderManager::instance_;
-        Vector3 b = (fb->mCamera.mTarget - fb->mCamera.mPos).GetNormalize();
-        Vector3 c = b.GetNormalize();
+        Vector3 c = CameraDir_unk(atn::RenderManager::instance_->mCamera).GetNormalize();
         float d = PSVECDotProduct(&a, &c);
         if (d < 0.01) {
             mIntensity = 0.0f;
@@ -289,7 +301,7 @@ void PostFxGodRay::fn_800AEF68() {
         mIntensity = 1.0f;
         Vector3 dir(p->mPos);
         if (IsZero2_unk(dir)) {
-            dir = Vector3(0.0f, 1.0f, 0.0f);
+            VecAssign_unk(dir, Vector3(0.0f, 1.0f, 0.0f));
         }
         dir.Normalize_unk();
         Matrix3x4 m = atn::RenderManager::instance_->mCamera.mView.GetRotation_unk();
@@ -304,7 +316,7 @@ void PostFxGodRay::fn_800AEF68() {
         mIntensity = 1.0f;
         Vector3 dir(p->mPos);
         if (IsZero2_unk(dir)) {
-            dir = Vector3(0.5f, 0.5f, 0.0f);
+            VecAssign_unk(dir, Vector3(0.5f, 0.5f, 0.0f));
         }
         mScreen = Vector2_unk(dir.x, dir.y);
         break;
