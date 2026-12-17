@@ -190,7 +190,7 @@ void Np131LivingArmor::vf14() {
     sChecked = 0;
     fn_80149A30();
     if (lbl_8087F0A8->mDrawCharaColli != 0) {
-        lbl_8087EEB0->fn_80063484(20, 0xFFFF0000, mPos.x, 3.0f + mPos.y, mPos.z, mRot.y, 0.0f, 12.0f, 1.5707964f);
+        lbl_8087EEB0->fn_80063484(20, mPos.x, 3.0f + mPos.y, mPos.z, mRot.y, 0.0f, 12.0f, 1.5707964f, 0xFFFF0000);
     }
 }
 

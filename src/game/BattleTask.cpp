@@ -1487,10 +1487,8 @@ void BattleTask::vf14() {
                 atn::Vector3 bottom = shot->mPos;
                 top.y = top.y + shot->mRadius;
                 bottom.y = bottom.y - shot->mRadius;
-                fn_800F7250()->fn_80063484(16, color, top.x, top.y, top.z, shot->mDir.y, 0.0f, shot->mRadius,
-                                           HitArc_unk(shot->mData));
-                fn_800F7250()->fn_80063484(16, color, bottom.x, bottom.y, bottom.z, shot->mDir.y, 0.0f,
-                                           shot->mRadius, HitArc_unk(shot->mData));
+                fn_800F7250()->fn_80063484(16, top.x, top.y, top.z, shot->mDir.y, 0.0f, shot->mRadius, HitArc_unk(shot->mData), color);
+                fn_800F7250()->fn_80063484(16, bottom.x, bottom.y, bottom.z, shot->mDir.y, 0.0f, shot->mRadius, HitArc_unk(shot->mData), color);
                 fn_800F7250()->fn_80063764(top, bottom, 0.0f, color);
                 atn::Vector3 v(0.0f, 0.0f, shot->mRadius);
                 RotateY_unk(v, shot->mDir.y - 0.5f * HitArc_unk(shot->mData));

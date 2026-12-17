@@ -132,7 +132,7 @@ public:
     void fn_80062C8C(unsigned int segments, float x, float y, float z, float a, float radius, float b,
                      unsigned int color);
     void fn_80063200(unsigned int segments, unsigned int color, float x, float y, float z, float a, float radius);
-    void fn_80063484(unsigned int segments, unsigned int color, float x, float y, float z, float rot, float a, float radius, float angle);
+    void fn_80063484(unsigned int segments, float x, float y, float z, float rot, float a, float radius, float angle, unsigned int color);
     void fn_80063764(const Vector3& a, const Vector3& b, float width, unsigned int color);
     void fn_800638B0(float a, float b, const Vector3& from, const Vector3& to, unsigned int color);
     void fn_80063D3C(const Vector3& pos, float radius, float arg, unsigned int color);

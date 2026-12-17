@@ -489,7 +489,7 @@ void AIManager::vf14() {
                 atn::Vector3 pos = chara->mPos;
                 float angle = 0.017453292f * res->m50;
                 atn::Vector3 rot = chara->mRot;
-                dh->fn_80063484(12, 0xFFFFFF00, pos.x, 3.0f + pos.y, pos.z, rot.y, z, res->m4C, angle);
+                dh->fn_80063484(12, pos.x, 3.0f + pos.y, pos.z, rot.y, z, res->m4C, angle, 0xFFFFFF00);
                 dh->fn_80063200(12, 0xFFFF9900, pos.x, 3.0f + pos.y, pos.z, z, res->m58);
             }
             if (ai->m0C.mLink > 0) {

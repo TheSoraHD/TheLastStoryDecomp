@@ -172,7 +172,7 @@ void Em401_01_WhiteLeoPard::vf14() {
     diffuse.a = 0.5f * (1.0f + s);
     mMotion.fn_80094958("em405_efc", &diffuse, &LeoColor_unk(material->m20), &LeoColor_unk(material->m1C));
     if (lbl_8087F0A8->mDrawCharaColli != 0) {
-        lbl_8087EEB0->fn_80063484(20, 0xFFFF0000, mPos.x, 3.0f + mPos.y, mPos.z, mRot.y, 0.0f, 12.0f, 1.5707964f);
+        lbl_8087EEB0->fn_80063484(20, mPos.x, 3.0f + mPos.y, mPos.z, mRot.y, 0.0f, 12.0f, 1.5707964f, 0xFFFF0000);
     }
 }
 

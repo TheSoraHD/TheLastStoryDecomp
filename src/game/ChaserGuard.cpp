@@ -160,8 +160,6 @@ inline bool ChaserGuard::IsPlayerNear_unk() {
     return dist < range * range;
 }
 
-// NONMATCHING: 99.2% - scheduling of the loads before the fan drawing (the rotation is computed
-// after the first color load in the target).
 void ChaserGuard::fn_8017D13C() {
     mC58.mC4 = lbl_8087F8A0->mHead;
     mC58.m11C.m01 = 0;
@@ -239,8 +237,9 @@ void ChaserGuard::fn_8017D13C() {
                                                       : Color4f_unk(0.1f, 0.1f, 0.0f, 1.0f)));
             break;
         }
-        float rot = mRot.y + mLook.mRot.y;
-        lbl_8087EEB0->fn_80063484(12, ToArgb_unk(color), mPos.x, 15.0f + mPos.y, mPos.z, rot, 0.0f, range, lbl_8087F0A8->m4DC.mVisAngle);
+        float yaw = mRot.y;
+        float rot = yaw + mLook.mRot.y;
+        lbl_8087EEB0->fn_80063484(12, mPos.x, 15.0f + mPos.y, mPos.z, rot, 0.0f, range, lbl_8087F0A8->m4DC.mVisAngle, ToArgb_unk(color));
         atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(mPos + atn::Vector3(0.0f, 25.0f, 0.0f));
         if (screen.z > 0.0f && screen.z < 1.0f) {
             wchar_t text[0x100];
@@ -250,8 +249,6 @@ void ChaserGuard::fn_8017D13C() {
     }
 }
 
-// NONMATCHING: 99.89% - r3/r4 of ++m14D4 (the original increments in place). 97.1 -> 99.89 with the push
-// vector as a named copy scaled in place (`*=`) and the distances in SqDist_unk (its d is an inline local).
 // inferred: squared distance of two points (name invented)
 static inline float SqDist_unk(const atn::Vector3& a, const atn::Vector3& b) {
     atn::Vector3 d = a - b;
@@ -286,7 +283,9 @@ void ChaserGuard::fn_8017E650() {
         }
     } else {
         m1504 = 0;
-        if (++m14D4 > lbl_8087F0A8->m4DC.mLoseTime) {
+        ++m14D4;
+        const int& limit = lbl_8087F0A8->m4DC.mLoseTime;
+        if (m14D4 > limit) {
             fn_8017F4A0(4);
             return;
         }

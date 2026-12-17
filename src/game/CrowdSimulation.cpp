@@ -37,22 +37,24 @@ void fn_CrowdFileStripped_unk(const char* path) {
     OSReport("Error reading crowd file '%s'", path);
 }
 
-// NONMATCHING: 97.89% - registers only (`this` one register lower, hour/count swapped); same size as the
-// original since IsValidHours_unk takes the unsigned index of the loops (one offset register). Reusing `hour`
-// for the route point gives 98.67 but is wrong: the hour test of the next groups would read the point (more
-// walkers than reserved; crash in vf10 on the PC, enlazar5)
+// inferred: names invented. They leave the constant of the int to float conversion in the last saved register
+static inline unsigned int CountOf_unk(const CrowdDesc_unk* desc, unsigned int i) { return desc->mGroups[i].mCount; }
+static inline unsigned int NumGroups_unk(const CrowdDesc_unk* desc) { return desc->mNumGroups; }
+
 CrowdSimulation::CrowdSimulation(atn::Task* parent, CrowdDesc_unk* data)
     : atn::Task(parent), m48(0), mDesc(data) {
-    int hour = -1;
     unsigned int count = 0;
+    int hour = -1;
     if (lbl_8087F430 != 0) {
         hour = lbl_8087F430->m10D0;
     }
     for (unsigned int i = 0; i < mDesc->mNumGroups; i++) {
         if (hour >= 0) {
             CrowdGroup_unk* group = &mDesc->mGroups[i];
-            if (group->mStart >= 0 && group->mEnd > 0 && IsValidHours_unk(i)) {
-                if (hour < group->mStart || group->mEnd < hour) {
+            int start;
+            int end;
+            if ((start = group->mStart) >= 0 && (end = group->mEnd) > 0 && IsValidHours_unk(i)) {
+                if (hour < start || end < hour) {
                     continue;
                 }
             }
@@ -61,7 +63,7 @@ CrowdSimulation::CrowdSimulation(atn::Task* parent, CrowdDesc_unk* data)
     }
     mWalkers.Resize_unk(count, 3);
     int index = 0;
-    for (unsigned int i = 0; i < mDesc->mNumGroups; i++) {
+    for (unsigned int i = 0; i < NumGroups_unk(mDesc); i++) {
         if (hour >= 0) {
             CrowdGroup_unk* group = &mDesc->mGroups[i];
             if (group->mStart >= 0 && group->mEnd > 0 && IsValidHours_unk(i)) {
@@ -70,7 +72,7 @@ CrowdSimulation::CrowdSimulation(atn::Task* parent, CrowdDesc_unk* data)
                 }
             }
         }
-        for (unsigned int j = 0; j < mDesc->mGroups[i].mCount; j++) {
+        for (unsigned int j = 0; j < CountOf_unk(mDesc, i); j++) {
             int point = lbl_8087EE68->fn_80016C10(mDesc->mGroups[i].mRoute, boost::function<int(gs::MovePoint*)>());
             mWalkers[index].mGroup = i;
             mWalkers[index].mPoint = point;

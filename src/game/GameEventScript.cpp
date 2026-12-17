@@ -419,14 +419,14 @@ int GameEventScript::vf0C() {
 // inferred: prepares the flags of the points of the scene (GameScene::fn_803C0F48): one per point, the boxes
 // of the event boxes and the groups of boxes and spheres (each one with the others of its group)
 void GameEventScript::fn_80394C68() {
-    m114.Resize_unk(mScene->m80.size(), 1);
-    m11C.Resize_unk(mScene->m88.size(), 1);
-    m124.Resize_unk(mScene->m90.size(), 1);
-    mFC.Resize_unk(mScene->mE4.size(), 1);
-    m10C.Resize_unk(mScene->mEC.size(), 1);
-    m104.Resize_unk(mScene->mE4.size(), 1);
-    m144.Resize_unk(mScene->mE4.size(), 1);
-    m14C.Resize_unk(mScene->mEC.size(), 1);
+    m114.Resize_unk(mScene->m80.mSize, 1);
+    m11C.Resize_unk(mScene->m88.mSize, 1);
+    m124.Resize_unk(mScene->m90.mSize, 1);
+    mFC.Resize_unk(mScene->mE4.mSize, 1);
+    m10C.Resize_unk(mScene->mEC.mSize, 1);
+    m104.Resize_unk(mScene->mE4.mSize, 1);
+    m144.Resize_unk(mScene->mE4.mSize, 1);
+    m14C.Resize_unk(mScene->mEC.mSize, 1);
     GameScene* scene = mScene;
     for (unsigned int i = 0; i < scene->mE4.size(); i++) {
         gs::EventBox& box = scene->mE4[i];
@@ -6254,7 +6254,6 @@ static inline gs::EventBox* RunningBox_unk(GameEventScript* self) {
     return FindBoxIn_unk(self->mScene, self->m9C == 5 ? self->mA0 : -1);
 }
 
-// NONMATCHING: 99.2% - registers of the angle (PI + rotation) and the store of `wait` in SetNext_unk
 // inferred: steps of the opening of a chest or gimmick by a character (m10/m14): m20 flags 0x2 walk to the
 // front of the gimmick (stopped by walls), 0x4 face it, 0x8 locks the leader, 0x10 the chest of the running
 // event box, 0x1 gives the item m24; m0C the message to the gimmick (1: 5, 2: none, else 3), m08 1 plays the
@@ -6290,17 +6289,16 @@ void GameEventScript::fn_803A9DBC(ScriptResult_unk& result, const ScriptCmd_unk*
             if (((unsigned int)args->m20 & 2) == 2) {
                 atn::ColliResult_unk hit;
                 atn::Vector3 up(0.0f, 5.0f, 0.0f);
-                atn::Vector3 base = gimmick->m6C + up;
-                atn::Vector3 ahead = gimmick->m6C + front * 20.0f + up;
                 // inferred: the ray goes from the point ahead back to the gimmick
-                if (lbl_8087EE98->fn_8004ED34(&hit, &ahead, &base, 0x80000000, 0, 0)) {
-                    pos = hit.m10 + front * offset;
+                if (lbl_8087EE98->fn_8004ED34(&hit, &(gimmick->m6C + front * 20.0f + up), &(gimmick->m6C + up), 0x80000000, 0, 0)) {
+                    SetPos_unk(pos, hit.m10 + front * offset);
                 }
                 pos.y = chara->mPos.y;
             } else {
                 pos = chara->mPos;
             }
-            chara->fn_80170F20(&pos, 0, gimmick->m78.y + 3.1415927f, 3.0f);
+            float yaw = gimmick->m78.y;
+            chara->fn_80170F20(&pos, 0, 3.1415927f + yaw, 3.0f);
             mBC = 0;
         }
         if (((unsigned int)args->m20 & 8) == 8) {
