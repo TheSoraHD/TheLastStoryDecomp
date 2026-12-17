@@ -2040,9 +2040,19 @@ inline bool CharaTask::HasRideParts_unk() {
     return false;
 }
 
-// NONMATCHING: 95.6% - the flag word of the mFlag31 test stays in r3 (the original reloads it for
-// fn_80139EB0), and from/to of the ray test get r30/r31 the other way round; tried accessors, local
-// orders, an inline ray-test helper.
+// inferred: mFlag31 read through a const pointer, as fn_8013C3A8 (the original reloads the word); name invented
+static inline int IsFalling_unk(const CharaTask* chara) {
+    return chara->mFlag31;
+}
+
+// inferred: vertical line of the ground test, 5 units above and below `pos`; name invented
+static inline void SetGroundLine_unk(atn::Vector3& to, atn::Vector3& from, const atn::Vector3& pos) {
+    from = pos;
+    from.y += 5.0f;
+    to = pos;
+    to.y -= 5.0f;
+}
+
 void CharaTask::vf34(const atn::Vector3& rot, int arg, float a, float b) {
     atn::Vector3 oldPos(mPos);
     atn::Vector3 oldRot(mRot);
@@ -2063,16 +2073,13 @@ void CharaTask::vf34(const atn::Vector3& rot, int arg, float a, float b) {
             b = MIN(1.2f, b);
         }
     }
-    if (fn_8013C3A8()) {
+    if (IsFalling_unk(this)) {
         m13AC = 0;
         if (mC48 != 0) {
             atn::ColliResult_unk result;
             atn::Vector3 to;
             atn::Vector3 from;
-            from = mPos;
-            to = mPos;
-            from.y += 5.0f;
-            to.y -= 5.0f;
+            SetGroundLine_unk(to, from, mPos);
             ColliManager_unk* colli = lbl_8087EE98;
             if (colli->fn_8004ED34(&result, &from, &to, fn_80179D44() | 0x80000000, 0, 0) != 0) {
                 mFlag3 = IsLanded_unk(result);
@@ -8877,11 +8884,41 @@ void CharaTask::fn_80167F1C() {
     }
 }
 
-// inferred: restores the camera mode saved by fn_80167F1C (also inlined in vf48)
-// NONMATCHING: ~45% by line (same instructions, different registers/schedule) - the original keeps
-// &state->m324.m34 in a register (addi r5,r10,0x358) for the read and the write of m34; tried:
-// temporary or named state, reloading lbl_8087EFA8, a reference/pointer to m324, a mode local, explicit
-// operator= and copy constructor in the old CameraState_unk view.
+// inferred: the four rows, from references (the original keeps the address of the last one in a register);
+// names invented
+static inline void SetRows_unk(ColorMatrixParam_unk& dst, const RsVector4_unk& r0, const RsVector4_unk& r1,
+                               const RsVector4_unk& r2, const RsVector4_unk& r3) {
+    dst.mRows[0] = r0;
+    dst.mRows[1] = r1;
+    dst.mRows[2] = r2;
+    dst.mRows[3] = r3;
+}
+
+// inferred: the matrix `o` with the state that the character saved (mFlag19)
+inline ColorMatrixParam_unk::ColorMatrixParam_unk(const CharaTask* chara, const ColorMatrixParam_unk& o) {
+    SetRows_unk(*this, o.mRows[0], o.mRows[1], o.mRows[2], o.mRows[3]);
+    mPriority = o.mPriority;
+    mEnabled = chara->mFlag19;
+    mMono = 0;
+    mMonoRate = 0.0f;
+}
+
+// inferred: name invented
+static inline void CopyColorMatrix_unk(ColorMatrixParam_unk& dst, const ColorMatrixParam_unk& src) {
+    dst.mEnabled = src.mEnabled;
+    SetRows_unk(dst, src.mRows[0], src.mRows[1], src.mRows[2], src.mRows[3]);
+    dst.mPriority = src.mPriority;
+    dst.mMono = src.mMono;
+    dst.mMonoRate = src.mMonoRate;
+}
+
+// inferred: name invented
+static inline void RestoreColorMatrix_unk(CharaTask* chara, atn::RenderConfig* state) {
+    ColorMatrixParam_unk matrix(chara, state->m324);
+    CopyColorMatrix_unk(state->m324, matrix);
+}
+
+// inferred: restores the color matrix changed by fn_80167F1C (also inlined in vf48)
 void CharaTask::fn_80168048() {
     if (lbl_8087F048 != 0) {
         lbl_8087F048->fn_801079B0(&mMotion);
@@ -8889,7 +8926,7 @@ void CharaTask::fn_80168048() {
     if (mFlag20 && mType == 0) {
         mFlag20 = 0;
         atn::RenderConfig* state = lbl_8087EFA8;
-        state->m324 = ColorMatrixParam_unk(mFlag19, state->m324);
+        RestoreColorMatrix_unk(this, state);
     }
 }
 
