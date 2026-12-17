@@ -1,0 +1,27 @@
+diff --git a/src/game/GameEventScript.cpp b/src/game/GameEventScript.cpp
+index bc1bd16..cc8d7a2 100644
+--- a/src/game/GameEventScript.cpp
++++ b/src/game/GameEventScript.cpp
+@@ -6768,10 +6768,7 @@ __declspec(noinline) inline int GameEventScript::CountSpheres_unk(atn::SimpleArr
+     int count = 0;
+     for (unsigned int i = 0; i < spheres.size(); i++) {
+         gs::EventSphere& sphere = spheres[i];
+-        int group = i;
+-        if (sphere.m20 >= 0) {
+-            group = sphere.m20;
+-        }
++        int group = sphere.m20 >= 0 ? sphere.m20 : i;
+         int script = states[group].m00;
+         if (script >= 0) {
+             const ScriptEventConds_unk* e = (const ScriptEventConds_unk*)FindEvent_unk(spheres[group].m18[script]);
+@@ -6786,9 +6783,7 @@ __declspec(noinline) inline int GameEventScript::CountSpheres_unk(atn::SimpleArr
+                     if (leader != 0 && !leader->mFlag31) {
+                         margin = 2.0f;
+                     }
+-                    atn::Vector3 to = sphere.mPos - d * sphere.m14 * 1.2f;
+-                    atn::Vector3 from = pos + d * margin;
+-                    if (lbl_8087EE98->fn_8004ECC0(0, &from, &to, 0x80000010, 0, 0) != 0 &&
++                    if (lbl_8087EE98->fn_8004ECC0(0, &(pos + d * margin), &(sphere.mPos - d * sphere.m14 * 1.2f), 0x80000010, 0, 0) != 0 &&
+                         (lbl_8087F430 == 0 || lbl_8087F430->fn_80370174(206) == 0)) {
+                         continue;
+                     }

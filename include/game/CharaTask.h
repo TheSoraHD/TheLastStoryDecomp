@@ -567,7 +567,7 @@ public:
     void fn_80168F3C();
     void fn_80168F5C();
     void fn_80168F94();
-    void fn_8016939C(int a, int flags, float f); // inferred: chr::ControlCliffhang
+    void fn_8016939C(int a, float f, int flags); // inferred: chr::ControlCliffhang
     bool fn_8016DCD4(); // inferred: CanReact_unk out of line
     bool fn_8016DDB0(int force); // inferred: can start an action (force skips fn_8016DCD4)
     void fn_8016DF3C(int type); // inferred: changes mType (player <-> other)

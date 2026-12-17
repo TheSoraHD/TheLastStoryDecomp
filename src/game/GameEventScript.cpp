@@ -194,7 +194,7 @@ static inline ScriptCmd_unk* ScriptEndOf_unk(ScriptData_unk* data) {
 // blocks, 0x45 closes one); the end of the script if missing (name invented)
 static inline ScriptCmd_unk* SkipBlock_unk(ScriptData_unk* data, const ScriptCmd_unk* cmd) {
     ScriptCmd_unk* end = &data->mCmds;
-    for (unsigned int i = 0; i < data->mCmdCount; i++) {
+    for (unsigned int i = 0, n = data->mCmdCount; i < n; i++) {
         end = (ScriptCmd_unk*)((char*)end + lbl_8074ED24[end->mCmd]);
     }
     ScriptCmd_unk* next = (ScriptCmd_unk*)((const char*)cmd + lbl_8074ED24[cmd->mCmd]);
@@ -213,16 +213,6 @@ static inline ScriptCmd_unk* SkipBlock_unk(ScriptData_unk* data, const ScriptCmd
         next = (ScriptCmd_unk*)((char*)next + lbl_8074ED24[next->mCmd]);
     }
     return next;
-}
-// inferred: sets the mode of the members of a team, keeping the previous one (name invented)
-static inline void SetTeamMode_unk(TeamAI_unk* team, int mode) {
-    if (team != 0) {
-        for (int i = 0; i < team->mNumMembers; i++) {
-            CharaTask* member = team->mMembers[i];
-            member->mF18 = member->mF14;
-            member->mF14 = mode;
-        }
-    }
 }
 // inferred: view of the commands that name a motion of a character (names invented)
 // inferred: view of the commands that name a sound (names invented)
@@ -1475,6 +1465,8 @@ void GameEventScript::fn_80399148() {
 
 // inferred: frames the camera rests on a camera event (kind 7) before it starts, by the field flag 0x121
 // (.rodata 0x8074EEE0; name invented)
+// inferred: names of the kinds of menu (.rodata 0x8074E440; nobody uses the table; name invented)
+static const char* const sMenuNames_unk[] = {"NONE", "\203V\203\207\203b\203v"};
 // inferred: names of the script commands (Shift-JIS, debug output; .rodata of this unit)
 extern "C" const char* const lbl_8074EB1C[111] = {
     "\225\317\220\224\203Z\203b\203g",
@@ -1592,6 +1584,16 @@ extern "C" const char* const lbl_8074EB1C[111] = {
 static const char* const sFlagScopes_unk[] = {"L", "G"};
 static const char* const sValueTypes_unk[] = {"", "L", "G", "Rand"};
 static const char* const sFlagOps_unk[] = {"=", "+=", "-=", "*=", "/=", "==", "!=", "<", "<=", ">", ">="};
+// inferred: sizes of the script commands in bytes (declared in game/EventScriptCmd_unk.h)
+extern "C" const int lbl_8074ED24[111] = {
+    28, 16, 20, 20, 28, 8, 136, 24, 56, 140, 12, 44, 8, 40, 8, 28,
+    32, 24, 12, 32, 16, 24, 24, 32, 8, 32, 32, 28, 40, 40, 32, 24,
+    44, 36, 36, 36, 36, 36, 36, 60, 24, 44, 36, 24, 28, 32, 28, 28,
+    24, 40, 40, 44, 40, 36, 68, 60, 40, 44, 36, 48, 32, 48, 44, 40,
+    32, 32, 32, 28, 44, 24, 36, 36, 44, 44, 40, 40, 68, 32, 36, 44,
+    40, 40, 32, 40, 32, 32, 40, 44, 44, 36, 36, 28, 52, 36, 48, 44,
+    48, 52, 80, 32, 32, 40, 40, 40, 40, 44, 44, 40, 40, 40, 32,
+};
 static const int sLookDelays_unk[] = {90, 30};
 // inferred: UI sound names (.rodata of this unit)
 extern "C" const char* const lbl_8074EF78[9] = {
@@ -1859,7 +1861,6 @@ void GameEventScript::fn_80399734() {
     }
 }
 
-// NONMATCHING: 99.96% - the comparison of the facing test goes to r0 before r23 (mfcr)
 // inferred: same as fn_8039AF50 for the talk event boxes (with m40, the leader must also face the box)
 void GameEventScript::fn_8039AB10() {
     atn::Sphere sphere;
@@ -1884,7 +1885,7 @@ void GameEventScript::fn_8039AB10() {
                     atn::Vector3 dir(0.0f, 0.0f, 1.0f);
                     PSMTXRotRad(r, 'y', leader->mRot.y);
                     PSMTXMultVec(r, &dir, &dir);
-                    facing = PSVECDotProduct(&front, &dir) > 0.70710677f;
+                    facing &= PSVECDotProduct(&front, &dir) > 0.70710677f;
                 }
                 facing &= fn_803ACE18(i, &sphere, 0);
                 if (facing && CanStartTalk_unk(leader) && !TalkAllowed_unk(this)) {
@@ -4256,8 +4257,6 @@ static inline gs::InteractionPoint* PrevInteraction_unk(GameScene* scene, gs::In
     return 0;
 }
 
-// NONMATCHING: 99.97% - case 5 reads m14 through the incoming cmd register (r5; ours r30); case 13
-// through atn::Copy_unk (97.23 -> 99.97)
 // inferred: cliff hanging of the leader (m08: 5 grabs/leaves, 10 moves between the two points of a
 // connection, 13 climbs along the link of the point); m10 bit 0 leaves, bit 5 takes the reverse link
 void GameEventScript::fn_803A372C(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
@@ -4268,7 +4267,7 @@ void GameEventScript::fn_803A372C(ScriptResult_unk& result, const ScriptCmd_unk*
         if ((flags & 1) != 1) {
             switch (args->m08) {
             case 5:
-                leader->fn_8016939C(args->m0C, flags, args->m14);
+                leader->fn_8016939C(args->m0C, args->m14, flags);
                 break;
             case 10: {
                 gs::InteractionPoint* point = FindInteraction_unk(mScene, args->m0C);
@@ -4618,8 +4617,29 @@ static inline bool IsTargetable_unk(CharaTask* chara) {
     return chara->IsFree_unk() && !chara->IsGrappled_unk();
 }
 
-// NONMATCHING: 99.3% - stack slots of the bullet position (front/center/pos) and registers of the other
-// member loops and of the effects
+// inferred: plays an effect on the model of the character (name invented)
+static inline void PlayOn_unk(atn::EfpFile* efp, CharaTask* chara) {
+    atn::Vector3 pos;
+    atn::Vector3 rot(0.0f, 0.0f, 0.0f);
+    pos.Set_unk(0.0f, 0.0f, 0.0f);
+    EffectColor_unk color(1.0f, 1.0f, 1.0f, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, chara->GetModel_unk(), 0, pos, rot, color, -1, -1, 1, 1.0f);
+}
+
+// inferred: plays an effect at the place of the character (name invented)
+static inline void PlayAt_unk(atn::EfpFile* efp, CharaTask* chara, float scale) {
+    lbl_8087F3C0->fn_8023A8B4(efp, 0, 0, chara->mPos, chara->mRot, EffectColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, scale);
+}
+
+// inferred: unit vector the character looks at (name invented)
+static inline atn::Vector3 FrontDir_unk(const CharaTask* chara) {
+    Mtx m;
+    atn::Vector3 front(0.0f, 0.0f, 1.0f);
+    PSMTXRotRad(m, 'y', chara->mRot.y);
+    PSMTXMultVec(m, &front, &front);
+    return front;
+}
+
 // inferred: the skill m18 on the members of the team (m10, m14): m1C 0 its damage, 1 as a bullet in front of
 // each, 2 its effects; without the hit the skill effects are stopped. Without the team, m1C 2 plays the
 // battle effect on the character m10/m14
@@ -4642,11 +4662,7 @@ void GameEventScript::fn_803A4A7C(ScriptResult_unk& result, const ScriptCmd_unk*
                             fn_8003EA3C(&damage, hit, member, member, 0, &lbl_807C6B90, 0, 0);
                         } else if (args->m1C == 1 && lbl_8087F048 != 0) {
                             lbl_8087F048->m3E39C = 1;
-                            Mtx m;
-                            atn::Vector3 front(0.0f, 0.0f, 1.0f);
-                            PSMTXRotRad(m, 'y', member->mRot.y);
-                            PSMTXMultVec(m, &front, &front);
-                            atn::Vector3 pos = member->fn_801781B0() + front;
+                            atn::Vector3 pos = member->fn_801781B0() + FrontDir_unk(member);
                             BattleTask* battle = lbl_8087F048;
                             battle->fn_800FAB80(member, hit, battle->fn_800F8548(), &pos, &member->mRot, 0, 30, -1, -1,
                                         0.0f, 1.0f);
@@ -4655,8 +4671,9 @@ void GameEventScript::fn_803A4A7C(ScriptResult_unk& result, const ScriptCmd_unk*
                     }
                 }
             } else {
+                int i;
                 CharaTask** members = team->mMembers;
-                for (int i = 0; i < team->mNumMembers; members++, i++) {
+                for (i = 0; i < team->mNumMembers; members++, i++) {
                     CharaTask* member = (CharaTask*)*members;
                     if (IsTargetable_unk(member) && lbl_8087F9E8 != 0) {
                         lbl_8087F9E8->fn_8059C2A8(member, 0);
@@ -4664,28 +4681,31 @@ void GameEventScript::fn_803A4A7C(ScriptResult_unk& result, const ScriptCmd_unk*
                 }
             }
         } else {
-            atn::EfpFile* battleEfp = fn_800EFBC4(args->m18);
+            atn::EfpFile* efp = fn_800EFBC4(args->m18);
+            CharaTask** list;
             atn::EfpFile* skillEfp = fn_800EFC64(args->m18);
             atn::EfpFile* charaEfp = fn_800EFDA0(args->m18);
-            if (battleEfp != 0 || skillEfp != 0 || charaEfp != 0) {
-                CharaTask** members = team->mMembers;
-                for (int i = 0; i < team->mNumMembers; members++, i++) {
-                    CharaTask* member = (CharaTask*)*members;
+            if (efp != 0 || skillEfp != 0 || charaEfp != 0) {
+                int i;
+                list = team->mMembers;
+                for (i = 0; i < team->mNumMembers; list++, i++) {
+                    CharaTask* member = (CharaTask*)*list;
                     fn_80232B7C(member, 9997);
-                    if (battleEfp != 0) {
-                        lbl_8087F3C0->fn_8023A8B4(battleEfp, member->GetModel_unk(), 0, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(0.0f, 0.0f, 0.0f), EffectColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
+                    if (efp != 0) {
+                        PlayOn_unk(efp, member);
                     }
                     if (skillEfp != 0) {
-                        lbl_8087F3C0->fn_8023A8B4(skillEfp, member->GetModel_unk(), 0, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(0.0f, 0.0f, 0.0f), EffectColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
+                        PlayOn_unk(skillEfp, member);
                     }
                     if (charaEfp != 0) {
                         float scale = member->vf90();
-                        lbl_8087F3C0->fn_8023A8B4(charaEfp, 0, 0, member->mPos, member->mRot, EffectColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, scale);
+                        PlayAt_unk(charaEfp, member, scale);
                     }
                 }
             } else {
+                int i;
                 CharaTask** members = team->mMembers;
-                for (int i = 0; i < team->mNumMembers; members++, i++) {
+                for (i = 0; i < team->mNumMembers; members++, i++) {
                     lbl_8087F3C0->fn_80239DAC(*members, 9997, 1);
                 }
             }
@@ -4696,7 +4716,7 @@ void GameEventScript::fn_803A4A7C(ScriptResult_unk& result, const ScriptCmd_unk*
             atn::EfpFile* efp = fn_800EFBC4(args->m18);
             if (efp != 0) {
                 fn_80232B7C(chara, 999);
-                lbl_8087F3C0->fn_8023A8B4(efp, chara->GetModel_unk(), 0, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(0.0f, 0.0f, 0.0f), EffectColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
+                PlayOn_unk(efp, chara);
             } else {
                 lbl_8087F3C0->fn_80239DAC(chara, 999, 1);
             }
@@ -4742,12 +4762,32 @@ void GameEventScript::fn_803A5118(ScriptResult_unk& result, const ScriptCmd_unk*
 }
 
 // inferred: sets the mode of the members of three teams (pairs m08/m0C, m10/m14, m18/m1C) to 0, 1 and 2
-// NONMATCHING: 98.5% - the member pointer and the member swap r5/r7
 void GameEventScript::fn_803A5384(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
     const ScriptArgs_unk* args = static_cast<const ScriptArgs_unk*>(cmd);
-    SetTeamMode_unk(lbl_8087FA00->Find_unk(args->m08, args->m0C), 0);
-    SetTeamMode_unk(lbl_8087FA00->Find_unk(args->m10, args->m14), 1);
-    SetTeamMode_unk(lbl_8087FA00->Find_unk(args->m18, args->m1C), 2);
+    TeamAI_unk* team = lbl_8087FA00->Find_unk(args->m08, args->m0C);
+    if (team != 0) {
+        for (int i = 0; i < team->mNumMembers; i++) {
+            CharaTask* member = team->mMembers[i];
+            member->mF18 = member->mF14;
+            member->mF14 = 0;
+        }
+    }
+    team = lbl_8087FA00->Find_unk(args->m10, args->m14);
+    if (team != 0) {
+        for (int i = 0; i < team->mNumMembers; i++) {
+            CharaTask* member = team->mMembers[i];
+            member->mF18 = member->mF14;
+            member->mF14 = 1;
+        }
+    }
+    team = lbl_8087FA00->Find_unk(args->m18, args->m1C);
+    if (team != 0) {
+        for (int i = 0; i < team->mNumMembers; i++) {
+            CharaTask* member = team->mMembers[i];
+            member->mF18 = member->mF14;
+            member->mF14 = 2;
+        }
+    }
     result.SetNext_unk(cmd);
 }
 
@@ -5035,7 +5075,6 @@ void GameEventScript::fn_803A5F88(ScriptResult_unk& result, const ScriptCmd_unk*
     result.mNext = NextCmd_unk(cmd);
 }
 
-// NONMATCHING: 99.5% - the counter and the count of the end loop of SkipBlock_unk swap r4/r5
 // inferred: conditional block: runs it when fn_8039C7F0 holds, else goes on after its end (as
 // fn_803AADCC)
 void GameEventScript::fn_803A5FF8(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {
@@ -6516,7 +6555,6 @@ void GameEventScript::fn_803AAD58(ScriptResult_unk& result, const ScriptCmd_unk*
     result.SetNext_unk(cmd);
 }
 
-// NONMATCHING: 99.5% - the counter and the count of the end loop of SkipBlock_unk swap r4/r5
 // inferred: block (closed by command 0x45, nested by 0x44): runs it when the counter m10D0 of the field
 // lies in [m08, m0C], else goes on after its end
 void GameEventScript::fn_803AADCC(ScriptResult_unk& result, const ScriptCmd_unk* cmd) {

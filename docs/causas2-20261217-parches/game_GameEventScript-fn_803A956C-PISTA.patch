@@ -1,0 +1,36 @@
+diff --git a/src/game/GameEventScript.cpp b/src/game/GameEventScript.cpp
+index bc1bd16..9acca3d 100644
+--- a/src/game/GameEventScript.cpp
++++ b/src/game/GameEventScript.cpp
+@@ -6108,17 +6108,16 @@ void GameEventScript::fn_803A956C(ScriptResult_unk& result, const ScriptCmd_unk*
+     case 1: {
+         GameTask* field = lbl_8087F430;
+         if (field != 0 && ((unsigned int)args->m10 & 4) != 4 && ((unsigned int)args->m10 & 0x20) != 0x20) {
+-            float t; float amp; float scale;
+-            t = (float)mBC / (float)mC0;
+             GameCameraOffset_unk shake;
+-            amp = 1.0f - (float)sin(0.5f * (3.1415927f * t));
+-            scale = field->mCamera.mCamera.mDist / 3.0f;
++            float t = (float)mBC / (float)mC0;
++            float amp = 1.0f - (float)sin(0.5f * (3.1415927f * t));
++            float scale = field->mCamera.mCamera.mDist / 3.0f;
+             if (((unsigned int)args->m10 & 0x20) != 0x20) {
+                 if (args->m0C == 1) {
+                     scale *= -1.0f;
+                 }
+                 shake.mTarget.x = 0.0f;
+-                shake.mTarget.y = amp * scale;
++                shake.mTarget.y = scale * amp;
+                 shake.mTarget.z = 0.0f;
+             } else {
+                 if (args->m0C == 0) {
+@@ -6132,7 +6131,8 @@ void GameEventScript::fn_803A956C(ScriptResult_unk& result, const ScriptCmd_unk*
+                 shake.mTarget.y = 0.7f * amp;
+                 shake.mTarget.z = 0.0f;
+             }
+-            field->mCamera.mOffset = shake;
++            GameCameraOffset_unk& offset = field->mCamera.mOffset;
++            offset = shake;
+             if (++mBC < mC0) {
+                 break;
+             }
