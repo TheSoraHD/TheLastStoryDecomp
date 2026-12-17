@@ -20,6 +20,8 @@ typedef atn::Color RsColor_unk;
 // inferred: rows of the color matrix: atn::Vector4_unk (same copy as ButtonUv_unk)
 typedef atn::Vector4_unk RsVector4_unk;
 
+class CharaTask;
+
 // inferred: color matrix post effect parameters
 struct ColorMatrixParam_unk {
     ColorMatrixParam_unk() : mEnabled(0), mPriority(0), mMono(0), mMonoRate(1.0f) {
@@ -38,6 +40,8 @@ struct ColorMatrixParam_unk {
         mMono = mono;
         mMonoRate = 0.0f;
     }
+    // inferred: the matrix turned off by the character that turned it on (defined in game/CharaTask.cpp)
+    ColorMatrixParam_unk(const CharaTask*, const ColorMatrixParam_unk&);
     void fn_800BBFE8(RsCsv_unk* csv);
     void fn_800BC194(atn::MindowsFolder* menu);
 
