@@ -555,10 +555,20 @@ atn::AABB_unk MapPartsArea::vf24(atn::AABBTree* tree) {
 
 extern "C" int fn_80070D04(const MapPartsAreaParam_unk* cylinder, const atn::Sphere* sphere); // inferred: cylinder hit by the sphere
 
+// inferred: iterator of a vector, a class that holds a pointer (as std::__string_iterator_unk); name invented
+struct AreaIter_unk {
+    AreaIter_unk(MapArea** p) : mPtr(p) {}
+    MapArea* operator*() const { return *mPtr; }
+    AreaIter_unk& operator++() {
+        ++mPtr;
+        return *this;
+    }
+    bool operator!=(const AreaIter_unk& o) const { return mPtr != o.mPtr; }
+    MapArea** mPtr;
+};
 // inferred: area whose boxes or cylinders are hit by the sphere
-// NONMATCHING: 98.55% - the original keeps the area iterator in r31 and the element offset in r30
 MapArea* MapPartsArea::fn_804962B0(const atn::Sphere* sphere) {
-    for (MapArea** it = mAreas.begin(); it != mAreas.end(); it++) {
+    for (AreaIter_unk it(mAreas.begin()); it != AreaIter_unk(mAreas.end()); ++it) {
         for (unsigned int i = 0; i < (*it)->mSegments.size(); i++) {
             if ((*it)->mSegments[i].fn_800709F4(&sphere->mCenter) != 0) {
                 return *it;
