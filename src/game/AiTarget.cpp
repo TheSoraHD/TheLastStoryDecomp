@@ -1347,7 +1347,16 @@ static inline void SafeNormalize_unk(atn::Vector3* v) {
     }
 }
 
-// NONMATCHING: 99% - register allocation and the order of the bit index computation
+// inferred: group of the character (inlined accessor; name invented)
+static inline int GroupOf_unk(const CharaTask* c) {
+    return c->mC58.mB4;
+}
+
+// inferred: cosine of an angle in degrees (name invented)
+static inline float CosDeg_unk(float angle) {
+    return cos(0.017453292f * angle);
+}
+
 // inferred: nearest hide point for `chara` in the cone `dir`/`angle` that hides it from its target (mC58.mC4;
 // the target is ignored when `arg` is set, without a target or in another group); writes the point beside it
 // with fn_80019E88 (AI/AiCommon_unk)
@@ -1359,20 +1368,20 @@ int AIManager::fn_800197A4(atn::Vector3* out, int* kind, CharaTask* chara, const
         if (target == 0) {
             arg = 1;
         } else {
-            int group = chara->mC58.mB4;
+            int group = GroupOf_unk(chara);
             enemy = target->mPos;
-            if (group > 0 && target->mC58.mB4 > 0 && group != target->mC58.mB4) {
+            if (group > 0 && GroupOf_unk(target) > 0 && group != GroupOf_unk(target)) {
                 arg = 1;
             }
         }
     }
-    int best = 0;
-    int bestLink = 0;
     int group = chara->mC58.mB4;
     int sub = chara->mC58.mB8;
     GameScene* scene = TableOf_unk(lbl_8087F430);
+    int best = 0;
+    int bestLink = 0;
     float bestDist = 1.0e16f;
-    float limit = cos(0.017453292f * angle);
+    float limit = CosDeg_unk(angle);
     atn::Vector3 away = enemy - self;
     float enemyDist = PSVECSquareMag(&away);
     if (!((float)__fabs(enemyDist) < 1.1920929e-7f)) {
@@ -1380,7 +1389,7 @@ int AIManager::fn_800197A4(atn::Vector3* out, int* kind, CharaTask* chara, const
     }
     memset(sHideVisited_unk, 0, sizeof(sHideVisited_unk));
     for (unsigned int i = 0; i < scene->mB4.size(); i++) {
-        gs::HideLink_unk* link = &scene->mB4.mData[i];
+        gs::HideLink_unk* link = &scene->mB4[i];
         if (link->m08 == 0) {
             continue;
         }
@@ -1399,9 +1408,8 @@ int AIManager::fn_800197A4(atn::Vector3* out, int* kind, CharaTask* chara, const
         if (arg == 0) {
             atn::Vector3 toEnemy = enemy - link->mMid;
             SafeNormalize_unk(&toEnemy);
-            atn::Vector3 up(0.0f, 1.0f, 0.0f);
             atn::Vector3 normal;
-            PSVECCrossProduct(&up, &toEnemy, &normal);
+            PSVECCrossProduct(&atn::Vector3(0.0f, 1.0f, 0.0f), &toEnemy, &normal);
             SafeNormalize_unk(&normal);
             if (PSVECDotProduct(&normal, &side) < 0.70710677f) {
                 continue;
@@ -1415,12 +1423,10 @@ int AIManager::fn_800197A4(atn::Vector3* out, int* kind, CharaTask* chara, const
         }
         for (unsigned int k = 0; k < 2; k++) {
             gs::HidePoint* p = points[k];
-            unsigned int word = sHideVisited_unk[p->mIndex / 32];
-            unsigned int mask = 1 << (p->mIndex % 32);
-            if ((mask & word) == mask) {
+            if ((sHideVisited_unk[p->mIndex / 32] & (1 << (p->mIndex % 32))) == (1 << (p->mIndex % 32))) {
                 continue;
             }
-            sHideVisited_unk[p->mIndex / 32] = word | mask;
+            sHideVisited_unk[p->mIndex / 32] |= 1 << (p->mIndex % 32);
             if (points[k]->m38 == 0) {
                 continue;
             }
