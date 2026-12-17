@@ -3499,12 +3499,10 @@ static inline bool IsOwnStatus_unk(PPManager2_unk* mgr, int id) {
     return strcmp(code, fields[5]) == 0;
 }
 
-// NONMATCHING: 99.68% - r30/r31 of the friend list and of the hoisted text pointer of the temporary string swapped
 // inferred: takes the names of the friends from their status messages (field 2) and saves the list if one changed
 void PPManager2_unk::fn_804DC858() {
-    MpFriendList_unk* list;
     int changed = 0;
-    list = &lbl_8087F628->mFriendList;
+    MpFriendList_unk* const& list = PPFriendList_unk();
     for (int id = list->fn_8050F5A8(0); id != -1; id = list->fn_8050F664(0)) {
         if (IsOwnStatus_unk(this, id) == 1) {
             char* fields[6];
@@ -4024,7 +4022,19 @@ int PPManager2_unk::fn_804DDE34(int) {
 }
 
 
-// NONMATCHING: 98.90% - registers of the inlined searches fn_804DD158 and of the loops (own/counter, aid/index)
+// inferred: fn_804DD574 for the hosts whose slot has no m00B0
+static inline void PPStartHosts_unk(PPManager2_unk* mgr) {
+    for (int i = 0; i < GetNumHosts_unk(lbl_8087F628); i++) {
+        PPPlayer_unk* player = mgr->fn_804DD158(GetHostAid_unk(i));
+        if (player != 0 && player->mFlags.mActive == 1 && player->mB0 == -1) {
+            mgr->fn_804DD574(player->mAid, 0);
+        }
+    }
+}
+// inferred: slot `i`, not checked
+static inline PPPlayer_unk* PPSlotAt_unk(PPManager2_unk* mgr, int i) {
+    return &mgr->mPlayers[i];
+}
 // inferred: on the server: keeps the flags and m00B0 of every slot (mD4/mD8), fn_804DDA04, fn_804DD574 for the hosts
 // whose slot has no m00B0, fn_804DCA54 and the state of its own slot (mode 2) to everybody
 int PPManager2_unk::fn_804DDFFC() {
@@ -4032,17 +4042,12 @@ int PPManager2_unk::fn_804DDFFC() {
         fn_804E9360();
         PPPlayer_unk* own = fn_804DD158(lbl_8087F628->GetMyAid_unk());
         for (unsigned int i = 0; i < this->mPlayers.size(); i++) {
-            PPPlayer_unk* player = &this->mPlayers[i];
+            PPPlayer_unk* player = PPSlotAt_unk(this, i);
             player->mD4 = player->mFlagWord;
             player->mD8 = player->mB0;
         }
         fn_804DDA04();
-        for (int i = 0; i < GetNumHosts_unk(lbl_8087F628); i++) {
-            PPPlayer_unk* player = fn_804DD158(GetHostAid_unk(i));
-            if (player != 0 && player->mFlags.mActive == 1 && player->mB0 == -1) {
-                fn_804DD574(player->mAid, 0);
-            }
-        }
+        PPStartHosts_unk(this);
         fn_804DCA54();
         this->fn_804D824C(own, 2);
         fn_804AE3BC()->fn_8050DDDC(-1, 1);
@@ -4964,8 +4969,23 @@ void PPManager2_unk::fn_804E4EB0() {
     }
 }
 
-// NONMATCHING: 97.31% - registers (the original shares the zero of the counter with the static of the message) and
-// the reloads of m564 and of the slot count in the inlined slot loops
+// inferred: tells the other players the end of the effect of a slot (message 0x103A)
+static inline void PPSendEffectEnd_unk(PPPlayer_unk* player) {
+    NetMsgI_unk<PPId_unk> msg(0x103A);
+    PPId_unk* data = &msg.mData;
+    data->m00 = player->mAid;
+    data->m01 = 0;
+    fn_804AE3BC()->fn_8050E094(-1, 0x103A, data, 1);
+    fn_804AE3BC()->fn_8050DDDC(-1, 1);
+}
+// inferred: second flag word of a character
+static inline unsigned int PPFlagsA_unk(CharaTask* chara) {
+    return chara->mFlagsA_unk;
+}
+// inferred: the voices of the game
+static inline GameVoice* PPVoice_unk() {
+    return lbl_8087F498;
+}
 // inferred: update of the game: the timers mD50 of the slots (at 0 the effect 0x4FC1 ends and message 0x103A
 // tells it), the end of the game (score m568, time limit m564, one side or one player left, game mode 2: no
 // player alive or the bosses defeated: m2B80 = 1 or 3, m50C), the cockpit (time and team scores), fn_804E4EB0,
@@ -4987,12 +5007,7 @@ void PPManager2_unk::fn_804E5BC4() {
             }
         }
         if (player->mFlags.mActive == 1 && player != 0) {
-            NetMsgI_unk<PPId_unk> msg(0x103A);
-            PPId_unk* data = &msg.mData;
-            data->m00 = player->mAid;
-            data->m01 = 0;
-            fn_804AE3BC()->fn_8050E094(-1, 0x103A, data, 1);
-            fn_804AE3BC()->fn_8050DDDC(-1, 1);
+            PPSendEffectEnd_unk(player);
         }
         player->mD50 = -1;
     }
@@ -5075,7 +5090,7 @@ void PPManager2_unk::fn_804E5BC4() {
                     if (chara == 0 || (chara->mFlags & 4) == 4) {
                         continue;
                     }
-                    unsigned int flags = chara->mFlagsA_unk;
+                    unsigned int flags = PPFlagsA_unk(chara);
                     if (((flags >> 22) & 1) != 1) {
                         continue;
                     }
@@ -5118,7 +5133,7 @@ void PPManager2_unk::fn_804E5BC4() {
     fn_804E6518();
     if (this->mMode != 2 && this->m50C == 0 && lbl_8087F498 != 0 && lbl_8087F498->fn_803EBA54() != 0 &&
         !this->m2B74.fn_800CB58C() && rand() % 90 == 0) {
-        GameVoice* voice = lbl_8087F498;
+        GameVoice* voice = PPVoice_unk();
         this->m2B74 = voice->fn_803E9608(lbl_80791018[(unsigned int)rand() % 36], 0, 1, 1.0f);
     }
     if (this->mStateVar.mValue == 30 && this->m50C == 0) {
@@ -5319,13 +5334,15 @@ struct PPPlayerInfo_unk {
     unsigned char mAid;
 };
 
-// NONMATCHING: 99.31% - registers (mgr, own and the loop variables; aid/offset of the inlined search fn_804DD158 as
-// fn_804E448C)
+// inferred: the main character
+static inline CharaTask* PPHead_unk() {
+    return ((PlayerManager*)fn_8000D9E8())->GetHead_unk();
+}
 // inferred: sends the state of the own player (message 0x1015), of the team players of this machine and of the
 // characters of the list (message 0x101C)
 void PPManager2_unk::fn_804E6DD0() {
     PPPlayer_unk* own = this->fn_804DD158(lbl_8087F628->GetMyAid_unk());
-    CharaTask* head = ((PlayerManager*)fn_8000D9E8())->GetHead_unk();
+    CharaTask* head = PPHead_unk();
     {
         NetMsgI_unk<PPPlayerInfo_unk, 10> msg(0x1015);
         PPPlayerInfo_unk* data = &msg.mData;

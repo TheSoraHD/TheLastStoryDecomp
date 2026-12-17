@@ -126,18 +126,24 @@ void D2ACommonDialog::fn_804AC83C(int repeat, float speed, int type) {
     m48 = 0;
 }
 
-// NONMATCHING: 99.70% - the task of the last Play_unk gets r26 instead of r27 (tried a helper for
-// the pane values, a block and a local)
+// inferred: SetPaneValue_unk with the layout by reference (taken last, as in the original)
+static inline void SetPaneValueRef_unk(atn::D2A_Layout_unk* const& layout, const char* name, int index, float value) {
+    SetPaneValue_unk(layout, name, index, value);
+}
+// inferred: places and plays the window with the cursor
+static inline void PlayCursor_unk(D2ACommonDialog* dialog, int repeat, float speed) {
+    SetPaneValue_unk(&dialog->m64->mData.m10, "cursor_pos(1)", 1, 9.0f);
+    SetPaneValue_unk(&dialog->m64->mData.m10, "pos0009(1)", 1, 27.5f);
+    SetPaneValue_unk(&dialog->m64->mData.m10, "pos0002", 1, 9.0f);
+    SetPaneValue_unk(&dialog->m64->mData.m10, "pos0004", 1, 30.0f);
+    SetPaneValueRef_unk(&dialog->m64->mData.m10, "pos0003", 1, -40.0f);
+    Play_unk(dialog->m64, repeat, speed);
+}
 void D2ACommonDialog::fn_804AC96C(int repeat, float speed, int cursor, int type) {
     if (type == 0) {
         Play_unk(m60, repeat, speed);
     } else if (type == 1) {
-        SetPaneValue_unk(&m64->mData.m10, "cursor_pos(1)", 1, 9.0f);
-        SetPaneValue_unk(&m64->mData.m10, "pos0009(1)", 1, 27.5f);
-        SetPaneValue_unk(&m64->mData.m10, "pos0002", 1, 9.0f);
-        SetPaneValue_unk(&m64->mData.m10, "pos0004", 1, 30.0f);
-        SetPaneValue_unk(&m64->mData.m10, "pos0003", 1, -40.0f);
-        Play_unk(m64, repeat, speed);
+        PlayCursor_unk(this, repeat, speed);
     }
     m4C = 3;
     m48 = cursor;

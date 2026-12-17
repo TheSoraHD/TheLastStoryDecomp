@@ -357,7 +357,6 @@ MpTextEntry_unk::MpTextEntry_unk() {
 // ---------------------------------------------------------------------------------------------
 #include "MP/MpLevel_unk.h"
 
-// NONMATCHING: 99.1% - registers of the point rows
 void MpLevelTable_unk::fn_80507310(const char* data, int size) {
     atn::Csv csv(data, size);
     while (csv.fn_8005BBF8()) {
@@ -400,7 +399,7 @@ void MpLevelTable_unk::fn_80507310(const char* data, int size) {
                 }
             }
         } else if (strcmp(name, "point") == 0) {
-            int(*row)[3] = this->mPoints;
+            int row = 0;
             while (csv.fn_8005BBF8()) {
                 const char* f2 = csv.fn_8005B9CC();
                 if (f2[0] == ';') {
@@ -411,7 +410,7 @@ void MpLevelTable_unk::fn_80507310(const char* data, int size) {
                 }
                 csv.fn_8005B9CC();
                 for (int k = 2; k >= 0; k--) {
-                    (*row)[k] = atoi(csv.fn_8005B9CC());
+                    this->mPoints[row][k] = atoi(csv.fn_8005B9CC());
                 }
                 row++;
             }
