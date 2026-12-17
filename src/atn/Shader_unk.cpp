@@ -70,10 +70,8 @@ static inline T* MinElement_unk(T* first, T* last, Compare& comp) {
 
 static int sSortOffset = -4; // inferred: pivot offset of the quicksort, -4 to 4
 
-// NONMATCHING: 90.3% - quicksort of the textures (MSL __sort, same reconstruction as game/CharaTask
-// Sort_unk): the original materializes the negated comparisons of the partition loops as bools
-// (xor/srawi/and) and reloads the pivot key; tried std::less-like comparator with operator< of the
-// entry, int keys.
+// inferred: quicksort of the textures (MSL __sort, same reconstruction as game/CharaTask Sort_unk); the first
+// partition loop of the second half tests the comparison as an int (the original materializes it)
 template <class T, class Compare>
 void Sort_unk(T* first, T* last, Compare& comp) {
     while (true) {
@@ -142,7 +140,7 @@ void Sort_unk(T* first, T* last, Compare& comp) {
             }
             if (i < j) {
                 while (true) {
-                    while (!comp(*first, *i)) {
+                    while ((int)comp(*first, *i) == 0) {
                         i++;
                     }
                     while (comp(*first, *--j)) {
