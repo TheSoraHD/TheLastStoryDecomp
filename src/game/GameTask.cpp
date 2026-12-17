@@ -1143,10 +1143,13 @@ static inline void PlaceSecondMember_unk(GameScene* scene, PlayerTask* second, c
 }
 
 // inferred: warp point `id` of the scene
+static inline gs::WarpPoint* At_unk(const atn::SimpleArray<gs::WarpPoint>& a, unsigned int i) {
+    return &a.mData[i];
+}
 static inline gs::WarpPoint* FindWarpPoint_unk(GameScene* scene, int id) {
     for (unsigned int i = 0; i < scene->m78.size(); i++) {
-        if (id == scene->m78.mData[i].mId) {
-            return &scene->m78.mData[i];
+        if (id == At_unk(scene->m78, i)->mId) {
+            return At_unk(scene->m78, i);
         }
     }
     return 0;
@@ -2006,10 +2009,11 @@ static inline float GetHeapFree_unk(atn::DLAllocator* heap) {
     return (unsigned int)heap->fn_80084F84() / 1048576.0f;
 }
 
-// NONMATCHING: 99.2% - registers: y in f31 in the original (f29 here; tried the heap values declared first or in
-// an inline) and the 0x4330 constant of the conversions at the start
+static inline bool IsInfoShown_unk(const GameConfig_unk* c) {
+    return c->mDrawGameInfo != 0;
+}
 void GameTask::vf14() {
-    if (lbl_8087F0A8->mDrawGameInfo != 0) {
+    if (IsInfoShown_unk(lbl_8087F0A8)) {
         lbl_8087EEB0->mA0 = 0x13;
         float y = 45.0f;
         wchar_t text[0x100];
@@ -2031,7 +2035,8 @@ void GameTask::vf14() {
                 Event::Sequence* sequence = lbl_8087F540->m70;
                 lbl_8087EEC8->fn_8006F2F0(name, sequence->mName.c_str(), 0x100);
                 if (sequence->fn_80541210() != 0) {
-                    fn_800DD3FC(text, L"Event: %s  cut %d", name, sequence->fn_80541210()->mIndex);
+                    int cut = sequence->fn_80541210()->mIndex;
+                    fn_800DD3FC(text, L"Event: %s  cut %d", name, cut);
                 } else {
                     fn_800DD3FC(text, L"Event: %s", name);
                 }
@@ -2039,19 +2044,18 @@ void GameTask::vf14() {
                 y += 15.0f;
             }
             if (lbl_8087F0A8->m194 != 0) {
-                unsigned int seconds = m5744 / 30;
-                fn_800DD3FC(text, L"PlayTime: %02d:%02d", seconds / 60, seconds % 60);
+                fn_800DD3FC(text, L"PlayTime: %02d:%02d", m5744 / 30 / 60, m5744 / 30 % 60);
                 DrawDebugLine_unk(text, y, 14.0f, 0.0f);
                 y += 15.0f;
             }
         }
         // inferred: the manager is kept and the heap address recomputed for each virtual call (0x8036BC40)
         atn::MemoryManager* mm = atn::MemoryManager::Instance();
-        float used1 = GetHeapUsed_unk(mm->mMem1);
+        float used1 = (unsigned int)((int)mm->mMem1.vf14() - (int)mm->mMem1.vf18() + 4) / 1048576.0f;
         mm = atn::MemoryManager::Instance();
-        float used2 = GetHeapUsed_unk(mm->mMem2);
+        float used2 = (unsigned int)((int)mm->mMem2.vf14() - (int)mm->mMem2.vf18() + 4) / 1048576.0f;
         mm = atn::MemoryManager::Instance();
-        float usedDbg = GetHeapUsed_unk(mm->mOverflow);
+        float usedDbg = (unsigned int)((int)mm->mOverflow.vf14() - (int)mm->mOverflow.vf18() + 4) / 1048576.0f;
         float free1 = GetHeapFree_unk(&atn::MemoryManager::Instance()->mMem1);
         float free2 = GetHeapFree_unk(&atn::MemoryManager::Instance()->mMem2);
         float freeDbg = GetHeapFree_unk(&atn::MemoryManager::Instance()->mOverflow);
@@ -2084,16 +2088,18 @@ void GameTask::vf14() {
     CrossbowMenuTask::sInstance->FreezeTask();
     PlayerTask* leader = lbl_8087F8A0->mHead;
     if (m54E4 == 0 && mCamera.m7FC != 6 && mCamera.m7FC != 5) {
-        if ((leader->m648 != 0 && leader->m648->m04 == 1) ||
+        const chr::CharaPart_unk* part = leader->m648;
+        if ((part != 0 && part->m04 == 1) ||
             (leader->mFlag6 && !(leader->m50 != 700022 && leader->m50 != 700023))) {
             CrossbowMenuTask::sInstance->MeltTask();
         }
     }
     lbl_8087F490->fn_803D2A6C();
     lbl_8087F490->fn_803D83A8();
+    GameUI* ui;
+    int swing = SetConfig::sInstance->mSwingReplay;
     int showIcons = 0;
     int tacView = 0;
-    int swing = SetConfig::sInstance->mSwingReplay;
     switch (m54E4) {
     case 1:
         m5620->MeltTask();
@@ -2125,7 +2131,7 @@ void GameTask::vf14() {
         if (m5590 == 0) {
             break;
         }
-        GameUI* ui = lbl_8087F490;
+        ui = lbl_8087F490;
         if ((m5594 != 0 && m55A4 > 0) || m55B8 > 0) {
             if ((!swing && IsIconHidden_unk(ui->mB08[0]) && IsIconHidden_unk(ui->mB08[1])) ||
                 (swing && IsIconHidden_unk(ui->mB08[2]) && IsIconHidden_unk(ui->mB08[3]))) {
@@ -2165,25 +2171,27 @@ void GameTask::vf14() {
         break;
     }
     case 7: {
-        GameUI* ui = lbl_8087F490;
-        if (!IsIconHidden_unk(ui->mB20[0]) && IsIconHidden_unk(ui->mB08[5]) && IsIconEnd_unk(ui->mB20[0])) {
-            ui->mB20[0]->FreezeTask();
-            ui->mB08[5]->MeltTask();
+        GameUI& ui = *lbl_8087F490;
+        atn::Task* stop = ui.mB20[0];
+        if (!IsIconHidden_unk(stop) && IsIconHidden_unk(ui.mB08[5]) && IsIconEnd_unk(stop)) {
+            stop->FreezeTask();
+            ui.mB08[5]->MeltTask();
         }
-        if (!IsIconHidden_unk(ui->mB08[4]) && IsIconEnd_unk(ui->mB08[4])) {
-            ui->mB08[4]->FreezeTask();
+        if (!IsIconHidden_unk(ui.mB08[4]) && IsIconEnd_unk(ui.mB08[4])) {
+            ui.mB08[4]->FreezeTask();
         }
         m5590->fn_8056F2F8(-m5598);
         if (mFinish.m394 != 0 && m5598 == 0) {
-            ((atn::D2A_Task*)ui->mB08[5])->SetLayoutValue_unk("iconOn", 0.0f);
+            ((atn::D2A_Task*)ui.mB08[5])->SetLayoutValue_unk("iconOn", 0.0f);
             showIcons = 1;
         }
         break;
     }
     case 14: {
         GameUI* ui = lbl_8087F490;
-        if (!IsIconHidden_unk(ui->mB20[0]) && IsIconHidden_unk(ui->mB08[5]) && IsIconEnd_unk(ui->mB20[0])) {
-            ui->mB20[0]->FreezeTask();
+        atn::Task* stop = ui->mB20[0];
+        if (!IsIconHidden_unk(stop) && IsIconHidden_unk(ui->mB08[5]) && IsIconEnd_unk(stop)) {
+            stop->FreezeTask();
             ui->mB08[5]->MeltTask();
         }
         if (!IsIconHidden_unk(ui->mB08[4]) && IsIconEnd_unk(ui->mB08[4])) {
@@ -2197,8 +2205,7 @@ void GameTask::vf14() {
             }
         }
         break;
-    }
-    case 8:
+    }    case 8:
         m5620->MeltTask();
         if (m5590 != 0) {
             HideReplayIcons_unk(lbl_8087F490);
@@ -3382,11 +3389,10 @@ int GameTask::fn_8036FD4C() {
 }
 
 // inferred: GameScene::FindPlace_unk with the array read inside the loop (as in game/Em208Queen.cpp)
-static inline gs::WarpPoint* FindRoutePlace_unk(GameScene* table, int id) {
-    for (unsigned int i = 0; i < table->m78.size(); i++) {
-        gs::WarpPoint* places = table->m78.mData;
-        if (id == places[i].mId) {
-            return &places[i];
+static inline gs::WarpPoint* FindRoutePlace_unk(GameScene* scene, int id) {
+    for (unsigned int i = 0; i < scene->m78.size(); i++) {
+        if (id == At_unk(scene->m78, i)->mId) {
+            return At_unk(scene->m78, i);
         }
     }
     return 0;
@@ -3394,7 +3400,6 @@ static inline gs::WarpPoint* FindRoutePlace_unk(GameScene* table, int id) {
 
 // inferred: start position of the party: from the save data, else from the route place of the entry
 // (called by game/GameScene)
-// NONMATCHING: 98.7% - registers of the inlined FindRoutePlace_unk loops (the id in r6/r8, ours r3)
 void GameTask::fn_8036FE74(atn::Vector3* pos, atn::Vector3* rot) {
     *pos = lbl_807C7030;
     *rot = lbl_807C7030;
@@ -3408,7 +3413,8 @@ void GameTask::fn_8036FE74(atn::Vector3* pos, atn::Vector3* rot) {
         GameScene* table = (GameScene*)this->m550C.mScene;
         gs::WarpPoint* place = FindRoutePlace_unk(table, this->m550C.m14);
         if (place == 0) {
-            place = FindRoutePlace_unk(table, table->m70);
+            int id = table->m70;
+            place = FindRoutePlace_unk(table, id);
         }
         if (place != 0) {
             *pos = place->mPos;
@@ -3426,7 +3432,8 @@ void GameTask::fn_8036FE74(atn::Vector3* pos, atn::Vector3* rot) {
         GameScene* table = (GameScene*)this->m10D8;
         gs::WarpPoint* place = FindRoutePlace_unk(table, this->mOption.m10);
         if (place == 0) {
-            place = FindRoutePlace_unk(table, table->m70);
+            int id = table->m70;
+            place = FindRoutePlace_unk(table, id);
         }
         if (place != 0) {
             *pos = place->mPos;
