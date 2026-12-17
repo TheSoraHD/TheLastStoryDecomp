@@ -105,8 +105,14 @@ void MotionObject::Start() {
     fn_804137F4();
 }
 
-// NONMATCHING: 97.86% - register allocation (this in r24 instead of r25), the stack of the ray test of
-// the character loop.
+// inferred: frame of motion track 0 (names invented)
+static inline void SetFrame_unk(atn::Model* model, float frame) {
+    model->mTracks[0].m08 = frame;
+}
+static inline float GetFrame_unk(const atn::Model* model) {
+    return model->mTracks[0].m08;
+}
+
 void MotionObject::vf10() {
     if (mStateDone != 0) {
         mStateDone = 0;
@@ -114,16 +120,16 @@ void MotionObject::vf10() {
         vf40(&msg);
     }
     atn::Model* model = vf38();
-    MotionState_unk* state = &mStates[m54];
-    MotionEfp_unk* efp = &mEfp[m54];
-    MotionColli_unk* colli = &mColli[m54];
     MotionPlay_unk* play = &mPlay[m54];
+    MotionColli_unk* colli = &mColli[m54];
+    MotionEfp_unk* efp = &mEfp[m54];
+    MotionState_unk* state = &mStates[m54];
     if (m54 != mPrevState) {
         MotionEfp_unk* prevEfp = &mEfp[mPrevState];
         MotionColli_unk* prevColli = &mColli[mPrevState];
         if (mHasModel[m54] != 0) {
             mModels[m54].fn_80097C08(0, play->mMotion, play->mBlend, play->mLoop, play->mReverse, 1, 0.1f);
-            mModels[m54].mTracks[0].m08 = play->mFrame;
+            SetFrame_unk(&mModels[m54], play->mFrame);
         } else {
             mB0.fn_803F10AC(0);
         }
@@ -172,7 +178,7 @@ void MotionObject::vf10() {
         int frames = state->mFrames;
         if (frames > 0) {
             if (model->fn_80097D7C(0) >= frames) {
-                if (model->mTracks[0].m08 >= frames) {
+                if (GetFrame_unk(model) >= frames) {
                     mStateDone = 1;
                 }
             } else if (mFrame >= frames) {
@@ -191,12 +197,11 @@ void MotionObject::vf10() {
             for (CharaTask* chara = lbl_8087F8A0->mHead; chara != 0;
                  chara = static_cast<PlayerTask*>(chara)->mNext) {
                 atn::Vector3 pos(chara->mPos);
-                atn::Vector3 from(pos);
-                atn::Vector3 to(pos);
-                from.y += 10.0f;
-                to.y -= 10.0f;
+                atn::Vector3 ray[2] = {pos, pos};
+                ray[0].y += 10.0f;
+                ray[1].y -= 10.0f;
                 atn::ColliResult_unk result;
-                if (lbl_8087EE98->fn_8004ED34(&result, &from, &to, 0x80000000, 0, 0) != 0 &&
+                if (lbl_8087EE98->fn_8004ED34(&result, &ray[0], &ray[1], 0x80000000, 0, 0) != 0 &&
                     result.m38 == colli->mObject) {
                     chara->mPos = result.m04;
                     chara->fn_80144710();
@@ -375,12 +380,8 @@ void MotionObject::vf20() {
     }
 }
 
-// NONMATCHING: 99.94% - the CSV size temporary gets r22 instead of r25 (data/size read into
-// locals first fixes the rest)
 void MotionObject::vf24() {
-    unsigned long size = mBinary.fn_8047059C();
-    const char* data = (const char*)mBinary.fn_80470580();
-    atn::CsvTab csv(data, size);
+    atn::CsvTab csv((const char*)mBinary.fn_80470580(), mBinary.fn_8047059C());
     csv.fn_8005BCE8(lbl_8087D710);
     int model = 0;
     int fade = 0;
@@ -399,9 +400,9 @@ void MotionObject::vf24() {
             mColli[model].mNode = mModels[model].GetNodeMtx_unk(csv.fn_8005B9CC());
             mActionEnabled[model] = atoi(csv.fn_8005B9CC());
         } else if (strcmp(field, "STATE_SETTING") == 0) {
-            MotionState_unk* state = &mStates[atoi(csv.fn_8005B9CC())];
-            state->mNext = atoi(csv.fn_8005B9CC());
-            state->mFrames = atoi(csv.fn_8005B9CC());
+            int no = atoi(csv.fn_8005B9CC());
+            mStates[no].mNext = atoi(csv.fn_8005B9CC());
+            mStates[no].mFrames = atoi(csv.fn_8005B9CC());
         } else if (strcmp(field, "BOUND_CENTER_NODE") == 0) {
             mBoundNode.Set_unk(csv.fn_8005B9CC());
         } else if (strcmp(field, "MATALPHA") == 0) {
