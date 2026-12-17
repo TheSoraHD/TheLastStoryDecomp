@@ -274,8 +274,18 @@ template <class T> inline T Clamp_unk(T v, const T& lo, const T& hi) {
     return v < lo ? lo : (v > hi ? hi : v);
 }
 
-// NONMATCHING: 97.38% - `this` and the path of the map file swap r26/r27; GameTask is loaded once for the
-// camera block (the original reloads it) and the rain part is loaded after the clamp limits
+// inferred: helpers of vf0C (names invented); the game task by reference: the block reads the global again
+static inline GameTask* const& Game_unk() {
+    return lbl_8087F430;
+}
+static inline void SetXsca_unk(GameTask* game, void* xsca, float scale) {
+    game->mCamera.m8F4 = xsca;
+    game->mCamera.m8FC = scale;
+}
+static inline void SetCount_unk(MapPartsRain* rain, int count) {
+    rain->mRain.mCount = Clamp_unk(count, lbl_8087E0D8, lbl_8087E0DC);
+}
+
 // inferred: loads the parts once the map file is ready, then waits for the camera files
 int MapTask::vf0C() {
     if (m74 == 0) {
@@ -291,7 +301,8 @@ int MapTask::vf0C() {
         folder->fn_8008771C("BlendSpeed", &m114, 0.0f, 1.0f, 0.01f, 0, 0);
         fn_8049ED90();
         m74 = 1;
-        if (mF4 == 0) {
+        int loadsMap = mF4; // inferred: set by the gimmicks that load a map; name invented
+        if (loadsMap == 0) {
             atn::RenderConfig* setting = lbl_8087EFA8;
             setting->m03C.r = m78;
             setting->m03C.g = m7C;
@@ -301,12 +312,11 @@ int MapTask::vf0C() {
         mFile.fn_80473F88();
     }
     if (fn_800D3FA4() && !m60.fn_80473F50() && !m68.fn_80473F50()) {
-        if (lbl_8087F430 != 0 && (lbl_8087FA20 == 0 || lbl_8087FA20 == this) && mType != 5 && mType != 6) {
+        if (Game_unk() != 0 && (lbl_8087FA20 == 0 || lbl_8087FA20 == this) && mType != 5 && mType != 6) {
             lbl_8087F430->mCamera.fn_8037DD00();
             fn_804A04AC(0, 0, -1, 0);
             float scale = m54 != 0 ? m54->m64 : 1.0f;
-            lbl_8087F430->mCamera.m8F4 = m68.fn_804786F8();
-            lbl_8087F430->mCamera.m8FC = scale;
+            SetXsca_unk(lbl_8087F430, m68.fn_804786F8(), scale);
         }
         MapPartsBase* part;
         for (part = mParts; part != 0; part = part->mNext) {
@@ -326,15 +336,15 @@ int MapTask::vf0C() {
         mF0 = lbl_8087EFA8->mDof.mNearEnd;
         int count = 0;
         for (unsigned int i = 0; i < mAreas.mSize; i++) {
-            MapPartsArea* list = mAreas.mData[i];
-            for (unsigned int j = 0; j < list->mAreas.size(); j++) {
-                MapArea* area = list->mAreas[j];
+            std::vector<MapArea*>& list = mAreas.mData[i]->mAreas;
+            for (unsigned int j = 0; j < list.size(); j++) {
+                MapArea* area = list[j];
                 MapPartsRain* rain = area->mRainPart;
                 if (rain != 0) {
                     if (rain->mOn != 0) {
                         count = count > rain->mRain.mCount ? count : rain->mRain.mCount;
                     } else {
-                        rain->mRain.mCount = Clamp_unk(0, lbl_8087E0D8, lbl_8087E0DC);
+                        SetCount_unk(area->mRainPart, 0);
                     }
                     area->mRainPart->fn_800D246C(0);
                     if (mNextArea != 0) {
@@ -348,7 +358,7 @@ int MapTask::vf0C() {
                 MapArea* area = mNextArea->mAreas[j];
                 if (area->mRainPart != 0) {
                     area->mRainPart->mOn = 1;
-                    area->mRainPart->mRain.mCount = Clamp_unk(count, lbl_8087E0D8, lbl_8087E0DC);
+                    SetCount_unk(area->mRainPart, count);
                     area->mRainPart->fn_804948D8();
                     area->mRainPart->fn_800D246C(0);
                 }
