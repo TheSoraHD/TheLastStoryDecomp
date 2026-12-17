@@ -721,8 +721,8 @@ void LastCocoonEgg::fn_8045531C() {
 // inferred: plays an effect bound to a matrix (kind 5; as in game/EnemyQuarkSecond.cpp)
 // inferred: party member that can be targeted (as IsBurstTarget_unk of game/EnemyQuarkSecond.cpp)
 inline bool EggIsTarget_unk(CharaTask* c) {
-    bool active;
     bool free;
+    bool active;
     bool r;
     r = false;
     active = false;
@@ -758,11 +758,13 @@ inline atn::Vector3 EggNodePos_unk(MtxPtr m) {
     return atn::Vector3(m[0][3], m[1][3], m[2][3]);
 }
 
+// inferred: squared length of a temporary (name invented)
+static inline float EggLenSq_unk(const atn::Vector3& d) { return PSVECSquareMag(&d); }
+// inferred: linear interpolation (name invented)
+static inline float EggMix_unk(float a, float b, float t) { return (b - a) * t + a; }
 // inferred: life drain: every 40 frames that an attacker keeps bullets on it, the egg drains 50 hit points per
 // bullet (leaving at least one) into an orb that flies from the attacker's spine back to the egg and heals it
 // on arrival; also tells the game task (event m14) the first time an attacker gets the state 0x20000
-// NONMATCHING: 98.7% - registers (the constants of the loops, the flags of the target test) and stack slots of the
-// position temporaries; the offset of "spine" in @stringBase0 (strings of fn_804562E4 not written); 3 variants
 void LastCocoonEgg::fn_80455638() {
     for (unsigned int i = 0; i < m19A0.size(); i++) {
         LastCocoonEggPart_unk& part = m19A0[i];
@@ -802,23 +804,25 @@ void LastCocoonEgg::fn_80455638() {
             }
         }
     }
+    LastCocoonEggSeg_unk* seg;
     for (int i = 0; i < 32; i++) {
-        LastCocoonEggSeg_unk* seg = &m19AC[i];
+        seg = &m19AC[i];
         if (seg->m00 != 0) {
-            atn::Vector3 dir(seg->m20.x - seg->m14.x, 0.0f, seg->m20.z - seg->m14.z);
+            atn::Vector3 dir = seg->m20 - seg->m14;
+            dir.y = 0.0f;
             PSVECNormalize(&dir, &dir);
-            atn::Vector3 d(seg->m20.x - seg->m04.x, 0.0f, seg->m20.z - seg->m04.z);
+            atn::Vector3 d = seg->m20 - seg->m04;
+            d.y = 0.0f;
             if (PSVECSquareMag(&d) < 2.25f) {
                 dir *= PSVECMag(&d);
             } else {
                 dir *= 1.5f;
             }
             seg->m04 += dir;
-            seg->m04.y = (seg->m20.y - seg->m04.y) * 0.2f + seg->m04.y;
+            seg->m04.y = EggMix_unk(seg->m04.y, seg->m20.y, 0.2f);
             seg->m2C.SetIdentity();
             seg->m2C.fn_801479E4(seg->m04);
-            atn::Vector3 diff(seg->m04.x - seg->m20.x, seg->m04.y - seg->m20.y, seg->m04.z - seg->m20.z);
-            if (PSVECSquareMag(&diff) < 1.0f) {
+            if (EggLenSq_unk(atn::Vector3(seg->m04.x - seg->m20.x, seg->m04.y - seg->m20.y, seg->m04.z - seg->m20.z)) < 1.0f) {
                 lbl_8087F3C0->fn_80239DAC(seg, 0, 0);
                 DamageResult_unk damage;
                 damage.mType = 1;

@@ -1,0 +1,14 @@
+diff --git a/src/game/Em202ForestSpider.cpp b/src/game/Em202ForestSpider.cpp
+index 613f7e9..dd25be7 100644
+--- a/src/game/Em202ForestSpider.cpp
++++ b/src/game/Em202ForestSpider.cpp
+@@ -1247,8 +1247,7 @@ void Em202ForestSpider::fn_80277DC4() {
+             m.SetRotationY_unk(1.5707964f);
+             PSMTXMultVec(m.m, &off, &off);
+             atn::Vector3 pos = mPos + off;
+-            atn::Vector3 r = off.ToRotation_unk();
+-            atn::Vector3 rot(0.0f, r.y, 0.0f);
++            atn::Vector3 rot(0.0f, off.ToRotation_unk().y, 0.0f);
+             e->mFlag15 = 0;
+             e->mFlags &= ~4;
+             e->fn_80176ACC();

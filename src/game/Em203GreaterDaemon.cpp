@@ -2144,14 +2144,14 @@ int Em203GreaterDaemon::fn_80292C9C() {
 }
 
 // inferred: chooses the HoverPoint farthest from the leader and moves towards it
-// NONMATCHING: 99.84% - registers of the address of the leader copy (r3/r4 swapped)
 // inferred: returns 0 without HoverPoints and 1 otherwise (li r3 at both exits); the leader copy starts as the
 // zero vector
 int Em203GreaterDaemon::fn_80292DB4() {
     if (m14E8.size() == 0) {
         return 0;
     }
-    atn::Vector3 leader = lbl_807C7030;
+    atn::Vector3 leader;
+    atn::VecAssign_unk(leader, lbl_807C7030);
     leader = lbl_8087F8A0->mHead->mPos;
     int far = -1;
     float best = 0.0f;
@@ -2168,7 +2168,7 @@ int Em203GreaterDaemon::fn_80292DB4() {
     (void)a;
     (void)b;
     m1530 = m14E8[far];
-    m151C = m1530->mPos - mPos;
+    atn::VecAssign_unk(m151C, m1530->mPos - mPos);
     m151C.y = 0.0f;
     return 1;
 }
