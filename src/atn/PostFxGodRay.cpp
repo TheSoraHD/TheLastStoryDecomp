@@ -169,23 +169,34 @@ extern "C" void fn_800AE568(GXTexObj* src, void* dst, int w, int h, int fmt, flo
     GXSetTevDirect(3);
 }
 
+// inferred: a plain texture object (the sizes as int; name invented)
+static inline void InitTex_unk(GXTexObj* obj, void* image, int w, int h, int fmt) {
+    GXInitTexObj(obj, image, w, h, fmt, 0, 0, 0);
+}
+// inferred: size and format of a texture (names invented)
+static inline int TexW_unk(const Texture_unk* t) {
+    return GXGetTexObjWidth(&t->mObj);
+}
+static inline int TexH_unk(const Texture_unk* t) {
+    return GXGetTexObjHeight(&t->mObj);
+}
+static inline int TexF_unk(const Texture_unk* t) {
+    return GXGetTexObjFmt(&t->mObj);
+}
 // inferred: clears the ramp texture (the last texel is white); the float is not used
-// NONMATCHING: 92.5% - register of the width and the width/height conversions before fn_800C0D4C
 extern "C" void fn_800AECD4(Texture_unk* tex, float value) {
     unsigned char* data = (unsigned char*)tex->mImage;
-    int h = GXGetTexObjHeight(&tex->mObj);
-    int w = GXGetTexObjWidth(&tex->mObj);
-    int off = 0;
+    int h = TexH_unk(tex);
+    int w = TexW_unk(tex);
     for (int y = 0; y < h; y++) {
         for (int x = 0; x < w; x++) {
-            data[off + x] = 0;
+            data[y * w + x] = 0;
         }
-        off += w;
     }
     data[w * h - 1] = 0xFF;
-    fn_800C0D4C(tex->mImage, GXGetTexObjFmt(&tex->mObj), GXGetTexObjWidth(&tex->mObj), GXGetTexObjHeight(&tex->mObj));
-    GXInitTexObj(&tex->mObj, tex->mImage, GXGetTexObjWidth(&tex->mObj), GXGetTexObjHeight(&tex->mObj),
-                 GXGetTexObjFmt(&tex->mObj), 0, 0, 0);
+    fn_800C0D4C(tex->mImage, TexF_unk(tex), TexW_unk(tex), TexH_unk(tex));
+    InitTex_unk(&tex->mObj, tex->mImage, TexW_unk(tex), TexH_unk(tex),
+                TexF_unk(tex));
     GXInitTexObjLOD(&tex->mObj, 0, 0, 0.0f, 0.0f, 0.0f, 0, 0, 0);
 }
 
