@@ -936,7 +936,7 @@ void D2AMpMenuSetMessage::fn_804CC7A4() {
 }
 
 // inferred: fills the message list of the current category and list
-// NONMATCHING: 99.87% - r29/r31 swapped in the third loop (this + 4n and L"") and r22/r23 for the last text
+// NONMATCHING: 99.93% - r29/r31 swapped in the third loop (this + 4n and L"")
 void D2AMpMenuSetMessage::fn_804CCB54() {
     unsigned int index;
     unsigned int n = 0;

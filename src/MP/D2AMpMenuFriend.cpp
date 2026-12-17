@@ -593,7 +593,7 @@ static inline atn::D2A_Layout_unk* LayoutOf_unk(MpD2A_unk* task) {
     return LayoutOfData_unk(&task->mData);
 }
 
-// NONMATCHING: 97.70% - register allocation (the original uses one register less before the loop:
+// NONMATCHING: 99.18% - register allocation (the original uses one register less before the loop:
 // this in r17)
 void D2AMpMenuFriend::fn_804B9014() {
     char name[0x40] = {0};
