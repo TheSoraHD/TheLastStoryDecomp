@@ -128,7 +128,7 @@ void PostFxGamma::fn_800AD340() {
     const GammaParams_unk& p = rp->m3DC;
     int changed = 0;
     for (int i = 0; i < 8; i++) {
-        changed = changed || mParams.mGamma[i] != p.mGamma[i];
+        changed = changed || mParams.mGamma[i] != p.mGamma[(unsigned int)i];
     }
     if (changed) {
         mParams = rp->m3DC;
@@ -136,20 +136,25 @@ void PostFxGamma::fn_800AD340() {
     }
 }
 
+// inferred: conversion of an image with the size and format of its texture object
+static inline void ConvertImage_unk(void* image, const GXTexObj* obj) {
+    int width;
+    int height = GXGetTexObjHeight(obj);
+    width = GXGetTexObjWidth(obj);
+    fn_800C0D4C(image, GXGetTexObjFmt(obj), width, height);
+}
 // inferred: builds the ramp texture (one row per exponent)
-// NONMATCHING: 99.19% - r30/r31 swapped (exponent pointer and int->float constant)
-void PostFxGamma::fn_800AD484() {
+__declspec(noinline) void PostFxGamma::fn_800AD484() {
     unsigned char* data = (unsigned char*)mRamp.mImage;
     for (int y = 0; y < GXGetTexObjHeight(&mRamp.mObj); y++) {
-        unsigned char* row = data + y * 0x40;
         for (int x = 0; x < GXGetTexObjWidth(&mRamp.mObj); x++) {
             float v = (float)x / 63.0f;
             float r = v / GAMMA_MAX((float)pow(v, mParams.mGamma[y]), 0.001f) / 4.0f;
             float c = r < gGammaRampMin_unk ? gGammaRampMin_unk : (r > gGammaRampMax_unk ? gGammaRampMax_unk : r);
-            row[x] = 255.0f * c;
+            data[y * 0x40 + x] = 255.0f * c;
         }
     }
-    fn_800C0D4C(data, GXGetTexObjFmt(&mRamp.mObj), GXGetTexObjWidth(&mRamp.mObj), GXGetTexObjHeight(&mRamp.mObj));
+    ConvertImage_unk(data, &mRamp.mObj);
 }
 
 // inferred: average of the luminance of the last frames into mAverage
