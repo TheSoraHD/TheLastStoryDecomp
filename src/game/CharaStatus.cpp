@@ -16,6 +16,7 @@
 #include "game/HitInfo_unk.h"
 #include "db/PlayerParam_unk.h"
 #include "macros.h"
+#include "math/VecAssign_unk.h"
 #include "chr/CharaEquip_unk.h"
 #include "game/BattleTask.h"
 #include "game/DamageResult_unk.h"
@@ -65,7 +66,8 @@ inline void CharaStatus::UpdatePartFlag_unk() {
         m0C &= ~0x100000;
         m10 &= ~0x100000;
         for (unsigned int i = 0; i < GetParts_unk(mChara).mSize; i++) {
-            if (GetParts_unk(mChara).mData[i]->m274->mF0 != 0) {
+            const chr::CharaPart_unk* const& part = GetParts_unk(mChara).mData[i];
+            if (part->m274->mF0 != 0) {
                 m0C |= 0x100000;
                 m10 |= 0x100000;
                 return;
@@ -949,8 +951,6 @@ int CharaStatus::fn_8012F3D8() {
 }
 
 
-// NONMATCHING: 99.8% - registers of the loop that clears the bits one by one (constants 0 and 1 and the
-// ctr count swapped; tried the mask inline, an int mask, the tests in another order or nested).
 // inferred: applies (remove == 0) or removes the status flags `flags`; returns 1 when a status
 // started, -1 when it was resisted, 0 otherwise. Names of the arguments are invented.
 int CharaStatus::fn_8012F440(int flags, int power, int remove, int damage, int strong, int both, int effect) {
@@ -993,7 +993,7 @@ int CharaStatus::fn_8012F440(int flags, int power, int remove, int damage, int s
     if ((old & 0x1) == 0x1 && (m0C & 0x1) != 0x1) {
         mChara->fn_80168048();
     } else if ((old & 0x1) != 0x1 && (m0C & 0x1) == 0x1) {
-        if ((immune & 0x1) == 0 && mChara->mFlag22 != 1) {
+        if ((immune & 0x1) == 0 && mChara->GetFlag22_unk() != 1) {
             if (strong) {
                 fn_80133130(0x1, 1, both);
             } else {
@@ -1309,7 +1309,7 @@ int CharaStatus::fn_8012F440(int flags, int power, int remove, int damage, int s
             BattleTask* fx = lbl_8087F048;
             if (fx != 0) {
                 CharaTask* chara = mChara;
-                chr::Motion_unk* motion = &chara->mMotion;
+                atn::Model* motion = chara->GetModel_unk();
                 fx->fn_80107F20(motion, motion, chara->vf90());
             }
             fn_80133130(0x2000000, power > 0 ? power : 240, both);
@@ -1330,7 +1330,7 @@ int CharaStatus::fn_8012F440(int flags, int power, int remove, int damage, int s
         }
         atn::Vector3 pos;
         if (node != 0) {
-            pos = ((atn::Matrix3x4*)node)->GetTrans_unk();
+            atn::VecAssign_unk(pos, ((atn::Matrix3x4*)node)->GetTrans_unk());
         } else {
             pos = mChara->mPos;
         }
