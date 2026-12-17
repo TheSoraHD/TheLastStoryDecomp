@@ -418,21 +418,34 @@ GimmickStateCommand::~GimmickStateCommand() {
 }
 
 // inferred: starts the sounds of the gimmick sound table when the state changes
-// NONMATCHING: 97.52% - register allocation of the table loop (the original keeps the zero of the new
-// entry and the index in separate registers, one more saved register)
+// inferred: accessors of the state command (names invented; read through inlines for the register order)
+static inline atn::Vector3 NodePos_unk(MtxPtr m) {
+    return atn::Vector3(m[0][3], m[1][3], m[2][3]);
+}
+
+static inline int IdOf_unk(const GimmickCommon* gimmick) {
+    return gimmick->mId;
+}
+
+static inline const gmk::SeTable* SeTableAt_unk(const atn::SimpleVector<gmk::SeTable>& tables, unsigned int i) {
+    return &tables.mData[i];
+}
+
 void GimmickStateCommand::vf10() {
     if (m58 > 0) {
         m58--;
         mState = mGimmick->m54;
     } else {
+        int state;
         int prev = mState;
-        int state = mGimmick->m54;
+        state = mGimmick->m54;
+        int i;
         if (prev != state) {
             fn_803F1A38(0);
             GimmickManager* mgr = GimmickManager::instance_;
-            for (int i = 0; i < mgr->mSeTables.mSize; i++) {
-                const gmk::SeTable* table = &mgr->mSeTables.mData[i];
-                if (table->mId == mGimmick->mId && table->m08 == state && (table->m04 == 0 || table->m04 == prev)) {
+            for (i = 0; i < mgr->mSeTables.mSize; i++) {
+                const gmk::SeTable* table = SeTableAt_unk(mgr->mSeTables, i);
+                if (table->mId == IdOf_unk(mGimmick) && table->m08 == state && (table->m04 == 0 || table->m04 == prev)) {
                     if (mEntries.size() < 16) {
                         Entry_unk entry;
                         entry.mTable = table;
@@ -447,11 +460,12 @@ void GimmickStateCommand::vf10() {
         fn_803F1A38(1);
         return;
     }
+    const gmk::SeTable* table;
     for (Entry_unk* it = &mEntries.mData[0]; it != &mEntries.mData[mEntries.mSize]; it++) {
         if (it->mDone != 0) {
             continue;
         }
-        const gmk::SeTable* table = it->mTable;
+        table = it->mTable;
         if (table != 0 && table->m08 != mState) {
             continue;
         }
@@ -483,7 +497,7 @@ void GimmickStateCommand::vf10() {
                             node = mGimmick->vf38()->GetNodeMtxByHash_unk(table->mHash);
                         }
                         if (node != 0) {
-                            pos += atn::Vector3(node[0][3], node[1][3], node[2][3]);
+                            pos += NodePos_unk(node);
                         } else {
                             pos += mGimmick->m6C;
                         }
