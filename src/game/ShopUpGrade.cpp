@@ -109,13 +109,12 @@ inline WeaponParamEntry_unk::~WeaponParamEntry_unk() {}
 // NONMATCHING: 99.42% - register allocation: the original keeps the offset of the member in r31 (`worn`
 // declared at the top, from declsweep)
 void ShopUpGrade::fn_8058AABC() {
-    int worn;
     for (unsigned int i = 0; i < 0x600; i++) {
         Inventory::Item_unk* item = Inventory::instance_->fn_80444804(i);
         if (item != 0 && item->mCode >= 1000000 && item->mCount <= 0) {
-            worn = 0;
+            int worn = 0;
             for (unsigned int j = 0; j < 7; j++) {
-                Inventory::Equip_unk& equip = Inventory::instance_->mEquip[j];
+                Inventory::Equip_unk& equip = Inventory::instance_->mEquip[(int)j];
                 if (fn_8020EF04(item->mCode)) {
                     EquipParamEntry_unk* param = fn_8020EFEC(item->mCode);
                     if (param != 0 &&
@@ -425,7 +424,7 @@ void ShopUpGrade::vf1C(int state) {
 }
 
 // inferred: whether `code` is in the list ended by a negative value (inline, name invented)
-inline bool Contains_unk(const int* list, int code) {
+inline bool Contains_unk(int code, const int* list) {
     for (; *list >= 0; list++) {
         if (code == *list) {
             return true;
@@ -434,7 +433,29 @@ inline bool Contains_unk(const int* list, int code) {
     return false;
 }
 
-// NONMATCHING: 98.67% - register allocation (the original keeps the entry in r31 and this in r27)
+// inferred: adds a loaded part or weapon of a member to the list that the task waits for (name invented)
+static inline void AddReload_unk(ShopUpGrade* self, int kind, chr::CharaEquip_unk* equip, PlayerTask* player) {
+    ShopUpGradeReload_unk reload;
+    reload.mKind = kind;
+    reload.mEquip = equip;
+    reload.mChara = player;
+    self->PushReload_unk(reload);
+}
+// inferred: gives a protector to a member (the four parts of vf20; name invented)
+static inline void EquipPart_unk(ShopUpGrade* self, int member, EquipParamEntry_unk* p, int id) {
+    int chara = fn_80219544(member);
+    int index = p->mKind + member * 4;
+    PlayerTask* player = lbl_8087F8A0->fn_8054A33C(member);
+    if (player != 0) {
+        unsigned int* data = (unsigned int*)(Inventory::instance_)->fn_8044D034(index);
+        int options = Inventory::instance_->mPlayers[member].fn_801347C8(p->mKind);
+        chr::CharaEquip_unk* equip = new ((MemoryTag)6, "", "", 0)
+            chr::CharaEquip_unk(p->mKind, id, index, player, data, 0, options, 1, 1);
+        AddReload_unk(self, 0, equip, player);
+    }
+    Inventory::instance_->fn_8044D060(p->mKind, id, index, chara);
+}
+
 void ShopUpGrade::vf20(int result) {
     if (result == 0 || result == 1) {
         ShopUpGradeEntry_unk* entry = &mItems[mCursors[mTab]];
@@ -457,87 +478,19 @@ void ShopUpGrade::vf20(int result) {
                     } else if (param->mKind == 1) {
                         pair = fn_8020ED84(3, param->mId);
                     }
-                    {
-                        int member = entry->mMember;
-                        int chara = fn_80219544(member);
-                        int index = param->mKind + member * 4;
-                        PlayerTask* player = lbl_8087F8A0->fn_8054A33C(member);
-                        if (player != 0) {
-                            unsigned int* data = (unsigned int*)(Inventory::instance_)->fn_8044D034(index);
-                            int options = Inventory::instance_->mPlayers[member].fn_801347C8(param->mKind);
-                            chr::CharaEquip_unk* equip = new ((MemoryTag)6, "", "", 0)
-                                chr::CharaEquip_unk(param->mKind, id, index, player, data, 0, options, 1, 1);
-                            ShopUpGradeReload_unk reload;
-                            reload.mKind = 0;
-                            reload.mEquip = equip;
-                            reload.mChara = player;
-                            PushReload_unk(reload);
-                        }
-                        Inventory::instance_->fn_8044D060(param->mKind, id, index, chara);
-                    }
-                    {
-                        int member = entry->mMember;
-                        int chara = fn_80219544(member);
-                        int index = pair->mKind + member * 4;
-                        PlayerTask* player = lbl_8087F8A0->fn_8054A33C(member);
-                        if (player != 0) {
-                            unsigned int* data = (unsigned int*)(Inventory::instance_)->fn_8044D034(index);
-                            int options = Inventory::instance_->mPlayers[member].fn_801347C8(pair->mKind);
-                            chr::CharaEquip_unk* equip = new ((MemoryTag)6, "", "", 0)
-                                chr::CharaEquip_unk(pair->mKind, id, index, player, data, 0, options, 1, 1);
-                            ShopUpGradeReload_unk reload;
-                            reload.mKind = 0;
-                            reload.mEquip = equip;
-                            reload.mChara = player;
-                            PushReload_unk(reload);
-                        }
-                        Inventory::instance_->fn_8044D060(pair->mKind, id, index, chara);
-                    }
+    EquipPart_unk(this, entry->mMember, param, id);
+    EquipPart_unk(this, entry->mMember, pair, id);
                     if (param->mKind == 0 && param->fn_8020EF4C()) {
                         EquipParamEntry_unk* a = fn_8020ED84(1, param->mId);
                         EquipParamEntry_unk* b = fn_8020ED84(3, param->mId);
-                        {
-                            int member = entry->mMember;
-                            int chara = fn_80219544(member);
-                            int index = a->mKind + member * 4;
-                            PlayerTask* player = lbl_8087F8A0->fn_8054A33C(member);
-                            if (player != 0) {
-                                unsigned int* data = (unsigned int*)(Inventory::instance_)->fn_8044D034(index);
-                                int options = Inventory::instance_->mPlayers[member].fn_801347C8(a->mKind);
-                                chr::CharaEquip_unk* equip = new ((MemoryTag)6, "", "", 0)
-                                    chr::CharaEquip_unk(a->mKind, id, index, player, data, 0, options, 1, 1);
-                                ShopUpGradeReload_unk reload;
-                                reload.mKind = 0;
-                                reload.mEquip = equip;
-                                reload.mChara = player;
-                                PushReload_unk(reload);
-                            }
-                            Inventory::instance_->fn_8044D060(a->mKind, id, index, chara);
-                        }
-                    {
-                        int member = entry->mMember;
-                        int chara = fn_80219544(member);
-                        int index = b->mKind + member * 4;
-                        PlayerTask* player = lbl_8087F8A0->fn_8054A33C(member);
-                        if (player != 0) {
-                            unsigned int* data = (unsigned int*)(Inventory::instance_)->fn_8044D034(index);
-                            int options = Inventory::instance_->mPlayers[member].fn_801347C8(b->mKind);
-                            chr::CharaEquip_unk* equip = new ((MemoryTag)6, "", "", 0)
-                                chr::CharaEquip_unk(b->mKind, id, index, player, data, 0, options, 1, 1);
-                            ShopUpGradeReload_unk reload;
-                            reload.mKind = 0;
-                            reload.mEquip = equip;
-                            reload.mChara = player;
-                            PushReload_unk(reload);
-                        }
-                        Inventory::instance_->fn_8044D060(b->mKind, id, index, chara);
-                    }
+    EquipPart_unk(this, entry->mMember, a, id);
+    EquipPart_unk(this, entry->mMember, b, id);
                     }
                     fn_8058D994(entry, 0);
                 } else if (fn_80206B9C(code)) {
                     WeaponParamEntry_unk* weapon = fn_80206C50(code);
-                    int member = entry->mMember;
                     int slot = entry->mSlot;
+                    int member = entry->mMember;
                     int chara = fn_80219544(member);
                     PlayerTask* player = lbl_8087F8A0->fn_8054A33C(member);
                     (Inventory::instance_)->fn_8044D104(slot, weapon->mId, -1, chara);
@@ -548,11 +501,7 @@ void ShopUpGrade::vf20(int result) {
                         if (part >= 0) {
                             player->fn_8014DEE4(part, 0, 1);
                         }
-                        ShopUpGradeReload_unk reload;
-                        reload.mKind = 1;
-                        reload.mEquip = 0;
-                        reload.mChara = player;
-                        PushReload_unk(reload);
+                        AddReload_unk(this, 1, 0, player);
                     }
                     fn_8058D994(entry, 0);
                 }
@@ -571,7 +520,7 @@ void ShopUpGrade::vf20(int result) {
             fn_80117228(0x1C);
             // inferred: weapons whose upgrade plays the second effect
             int codes[7] = {0x1882F, 0x18830, 0x18831, 0x18832, 0x18833, 0x18834, -1};
-            bool found = Contains_unk(codes, m26108);
+            bool found = Contains_unk(m26108, codes);
             if (found) {
                 m26080 = 1;
                 fn_80117228(0x1D);
