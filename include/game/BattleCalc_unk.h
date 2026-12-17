@@ -2,6 +2,7 @@
 #define GAME_BATTLECALC_UNK_H
 
 #include "math/Vec.h"
+#include "game/DamageResult_unk.h"
 
 class CharaTask;
 struct HitInfo_unk;
@@ -14,12 +15,7 @@ struct BattleCalcParam_unk;
 struct BattleCalcParam_unk {
     void fn_800E2A24();
     // inferred: inlined in the constructor of BattleTask (0x800F1430)
-    BattleCalcParam_unk() : m64(0), m68(0), m6C(0), m70(0), m74(0), m78(-1) {
-        mFlag31 = 0;
-        mFlag30 = 0;
-        mFlag29 = 0;
-        mFlag28 = 0;
-        m7C = -1;
+    BattleCalcParam_unk() {
         fn_800E2A24();
     }
     CharaTask* m00;   // inferred: attacker (read as HitMsg_unk::mAttacker by CharaTask::vf3C)
@@ -41,20 +37,7 @@ struct BattleCalcParam_unk {
     int m58;
     float m5C;
     float m60;
-    int m64;
-    int m68;
-    int m6C;
-    int m70;
-    int m74;
-    int m78;
-    int m7C;
-    // inferred: m64..m80 are the DamageResult_unk of the hit (BattleTask passes (DamageResult_unk*)&m64): the same
-    // four flags as DamageResult_unk::mFlag31..mFlag28 at the top of the word
-    unsigned int mFlag31 : 1;
-    unsigned int mFlag30 : 1;
-    unsigned int mFlag29 : 1;
-    unsigned int mFlag28 : 1;
-    unsigned int mFlags27_0 : 28;
+    DamageResult_unk mResult; // 0x64: inferred: damage of the hit (shown by BattleTask::fn_80108C10)
     int m84;
     int m88;
     int m8C;
