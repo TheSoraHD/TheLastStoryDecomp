@@ -33,15 +33,10 @@ namespace atn {
 class EffectManager;
 }
 extern "C" atn::EffectManager* lbl_8087F3C0;
-// inferred: [0,1] float channel to 0..255 (as in atn/D2A_Window.cpp; name invented)
+// inferred: [0,1] float channel to 0..255 (name invented; with `?:` the channels take the registers of
+// fn_80301DDC)
 inline unsigned int GhoulToU8_unk(float f) {
-    if (f >= 1.0f) {
-        return 255;
-    }
-    if (f <= 0.0f) {
-        return 0;
-    }
-    return (unsigned int)(f * 255.0f + 0.5f);
+    return f >= 1.0f ? 255 : (f <= 0.0f ? 0 : (unsigned int)(f * 255.0f + 0.5f));
 }
 // inferred: RGBA color of the engine (atn::Color4f_unk, see game/Em310Gargoyle.cpp)
 #include "math/Color4f_unk.h"
@@ -250,6 +245,19 @@ inline void Em309Ghoul::StartAttack_unk() {
     lbl_8087F048->fn_80109828(text);
 }
 
+// inferred: rotation z, y, x from the angles `rot` into `*p` (as MakeRotZYX_unk of game/HitUtil_unk.h; name invented)
+static inline void MakeRot_unk(atn::Matrix3x4* p, const atn::Vector3& rot) {
+    p->SetIdentity();
+    if (0.0f != rot.z) {
+        atn::Matrix3x4::RotateAxis_unk(*p, 'z', rot.z);
+    }
+    if (0.0f != rot.y) {
+        atn::Matrix3x4::RotateAxis_unk(*p, 'y', rot.y);
+    }
+    if (0.0f != rot.x) {
+        atn::Matrix3x4::RotateAxis_unk(*p, 'x', rot.x);
+    }
+}
 // inferred: back to the idle state 0 (name invented)
 inline void Em309Ghoul::ResetState_unk() {
     m14F0 = 0;
@@ -261,7 +269,6 @@ inline void Em309Ghoul::ResetState_unk() {
     m15F0++;
 }
 
-// NONMATCHING: 99.80% - the frame is 0xB0 bytes bigger (slots of the inlined state helpers) and the pool offsets
 void Em309Ghoul::vf10() {
     fn_802FF6C4();
     m14F4++;
@@ -285,7 +292,8 @@ void Em309Ghoul::vf10() {
                 lbl_8087F048->fn_800F8C6C(0, 0, this, skill, id, 0.0f, 30, -1);
             }
             if (m1690 != 0) {
-                lbl_8087EEB0->fn_80063D3C(mPos, mStatus.mParamB.m28 + fn_80219E6C(0x64A)->m40, 0.0f, 0xFFFF0000);
+                HitInfo_unk* skill = fn_80219E6C(0x64A);
+                lbl_8087EEB0->fn_80063D3C(mPos, mStatus.mParamB.m28 + skill->m40, 0.0f, 0xFFFF0000);
             }
             break;
         }
@@ -302,7 +310,8 @@ void Em309Ghoul::vf10() {
                 lbl_8087F048->fn_800F8C6C(0, 0, this, skill, id, 0.0f, 30, -1);
             }
             if (m1690 != 0) {
-                lbl_8087EEB0->fn_80063D3C(mPos, mStatus.mParamB.m28 + fn_80219E6C(0x64B)->m40, 0.0f, 0xFFFF0000);
+                HitInfo_unk* skill = fn_80219E6C(0x64B);
+                lbl_8087EEB0->fn_80063D3C(mPos, mStatus.mParamB.m28 + skill->m40, 0.0f, 0xFFFF0000);
             }
             break;
         }
@@ -370,11 +379,11 @@ void Em309Ghoul::vf10() {
     if (m166A == 0) {
         lbl_8087EEB0->fn_80063200(1, 0xFF0000FF, m1608.x, m1608.y, m1608.z, 1000.0f, 10.0f);
     }
-    char buf[0x68];
+    char buf[32];
     sprintf(buf, "%3f %3f %3f", mRot.x, mRot.y, mRot.z);
     lbl_8087EEB0->fn_800616C0(100.0f, 100.0f, 1000.0f, 15.0f, 15.0f, buf, 0xFF0000FF, 0.0f, 1, 1, 0);
     if (fn_80304B40()) {
-        char text[0x78];
+        char text[8];
         sprintf(text, "!");
         lbl_8087EEB0->fn_800616C0(300.0f, 100.0f, 1000.0f, 10.0f, 10.0f, text, 0xFFFF0000, 0.0f, 1, 1, 0);
     }
@@ -1212,8 +1221,6 @@ inline void GhoulRotate_unk(atn::Matrix3x4& m, char axis, float rad) {
     }
 }
 
-// NONMATCHING: 99.59% - GPR numbering (r28/r30 of the -1/0 constants and of the colors) and the load order of
-// m16A4 in the second rotation; ~5 variants (helpers, declaration orders)
 // inferred: update of state 6: after "ChargeTime" frames plays motion 0x147 with the effects m1540/m1558 and
 // shows message 0x14D; the shake (fn_80304FC0) starts at frame 40
 void Em309Ghoul::fn_80301DDC() {
@@ -1256,57 +1263,13 @@ void Em309Ghoul::fn_80301DDC() {
             Mtx ra;
             atn::Matrix3x4 mb;
             Mtx rb;
-            Mtx rxa;
-            Mtx txa;
-            Mtx rya;
-            Mtx tya;
-            Mtx rza;
-            Mtx tza;
-            Mtx rxb;
-            Mtx txb;
-            Mtx ryb;
-            Mtx tyb;
-            Mtx rzb;
-            Mtx tzb;
             atn::Vector3 a(0.0f, 0.0f, m16AC);
-            atn::Matrix3x4* pa = &ma;
-            pa->SetIdentity();
-            if (0.0f != mRot.z) {
-                PSMTXRotRad(rza, 'z', mRot.z);
-                PSMTXConcat(pa->m, rza, tza);
-                __MtxCopy(pa->m, tza);
-            }
-            if (0.0f != mRot.y) {
-                PSMTXRotRad(rya, 'y', mRot.y);
-                PSMTXConcat(pa->m, rya, tya);
-                __MtxCopy(pa->m, tya);
-            }
-            if (0.0f != mRot.x) {
-                PSMTXRotRad(rxa, 'x', mRot.x);
-                PSMTXConcat(pa->m, rxa, txa);
-                __MtxCopy(pa->m, txa);
-            }
+            MakeRot_unk(&ma, mRot);
             PSMTXMultVec(ma.m, &a, &a);
             PSMTXRotRad(ra, 'y', 0.017453292f * (-m16A4 / 2.0f));
             PSMTXMultVec(ra, &a, &a);
             atn::Vector3 b(0.0f, 0.0f, m16AC);
-            atn::Matrix3x4* pb = &mb;
-            pb->SetIdentity();
-            if (0.0f != mRot.z) {
-                PSMTXRotRad(rzb, 'z', mRot.z);
-                PSMTXConcat(pb->m, rzb, tzb);
-                __MtxCopy(pb->m, tzb);
-            }
-            if (0.0f != mRot.y) {
-                PSMTXRotRad(ryb, 'y', mRot.y);
-                PSMTXConcat(pb->m, ryb, tyb);
-                __MtxCopy(pb->m, tyb);
-            }
-            if (0.0f != mRot.x) {
-                PSMTXRotRad(rxb, 'x', mRot.x);
-                PSMTXConcat(pb->m, rxb, txb);
-                __MtxCopy(pb->m, txb);
-            }
+            MakeRot_unk(&mb, mRot);
             PSMTXMultVec(mb.m, &b, &b);
             PSMTXRotRad(rb, 'y', 0.017453292f * (m16A4 / 2.0f));
             PSMTXMultVec(rb, &b, &b);
@@ -1316,7 +1279,6 @@ void Em309Ghoul::fn_80301DDC() {
     }
 }
 
-// NONMATCHING: 99.71% - GPR numbering (r26-r29 rotated: bullet manager, 0x43300000, constant address); ~4 variants
 // inferred: update of state 8: after "ChargeTime" frames plays motion 0x147, then throws bullets 0x64C along
 // the facing (5 units more every frame) with the effect m1558 until frame 30
 void Em309Ghoul::fn_803026F0() {
@@ -1340,30 +1302,8 @@ void Em309Ghoul::fn_803026F0() {
         }
     } else if (m14F0 == 1) {
         atn::Matrix3x4 m;
-        Mtx rx;
-        Mtx tx;
-        Mtx ry;
-        Mtx ty;
-        Mtx rz;
-        Mtx tz;
         atn::Vector3 dir(0.0f, 0.0f, 5.0f);
-        atn::Matrix3x4* p = &m;
-        p->SetIdentity();
-        if (0.0f != mRot.z) {
-            PSMTXRotRad(rz, 'z', mRot.z);
-            PSMTXConcat(p->m, rz, tz);
-            __MtxCopy(p->m, tz);
-        }
-        if (0.0f != mRot.y) {
-            PSMTXRotRad(ry, 'y', mRot.y);
-            PSMTXConcat(p->m, ry, ty);
-            __MtxCopy(p->m, ty);
-        }
-        if (0.0f != mRot.x) {
-            PSMTXRotRad(rx, 'x', mRot.x);
-            PSMTXConcat(p->m, rx, tx);
-            __MtxCopy(p->m, tx);
-        }
+        MakeRot_unk(&m, mRot);
         PSMTXMultVec(m.m, &dir, &dir);
         if ((float)m14F4 > 30.0f) {
             m14F4 = 0;
@@ -1374,8 +1314,7 @@ void Em309Ghoul::fn_803026F0() {
         }
         BattleTask* mgr = lbl_8087F048;
         atn::Vector3 pos = mPos + dir * (float)m14F4;
-        int id = mgr->fn_800F8548();
-        mgr->fn_800FAB80(this, fn_80219E6C(0x64C), id, &pos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
+        mgr->fn_800FAB80(this, fn_80219E6C(0x64C), mgr->fn_800F8548(), &pos, &mRot, 0, 30, -1, -1, 0.0f, 1.0f);
         lbl_8087F3C0->fn_80239DAC(this, m15B4, 0);
         m15B4++;
         fn_80232B7C(this, m15B4);
@@ -1959,8 +1898,6 @@ int Em309Ghoul::fn_80304B40() {
     return 0;
 }
 
-// NONMATCHING: 99.23% - GPR numbering (r29/r30 of the loop counter and the matrix pointer, r5-r10 of the copy
-// addresses); ~6 variants
 // inferred: shake (from frame 40 of state 6, 90 frames): three bullets 0x64C fan out from the ghoul (facing and
 // +-7.5 degrees), each frame one step (10 units) further; stops the effects 1000..m15B4 and 0x66 at the end
 void Em309Ghoul::fn_80304FC0() {
@@ -1977,89 +1914,23 @@ void Em309Ghoul::fn_80304FC0() {
     atn::Matrix3x4 m0;
     atn::Matrix3x4 m1;
     atn::Matrix3x4 m2;
-    Mtx rx0;
-    Mtx tx0;
-    Mtx ry0;
-    Mtx ty0;
-    Mtx rz0;
-    Mtx tz0;
-    Mtx rx1;
-    Mtx tx1;
-    Mtx ry1;
-    Mtx ty1;
-    Mtx rz1;
-    Mtx tz1;
-    Mtx rx2;
-    Mtx tx2;
-    Mtx ry2;
-    Mtx ty2;
-    Mtx rz2;
-    Mtx tz2;
     atn::Vector3 d0(0.0f, 0.0f, 10.0f);
     atn::Vector3 d1(0.0f, 0.0f, 10.0f);
     atn::Vector3 d2(0.0f, 0.0f, 10.0f);
-    atn::Matrix3x4* p0 = &m0;
-    p0->SetIdentity();
-    if (0.0f != mRot.z) {
-        PSMTXRotRad(rz0, 'z', mRot.z);
-        PSMTXConcat(p0->m, rz0, tz0);
-        __MtxCopy(p0->m, tz0);
-    }
-    if (0.0f != mRot.y) {
-        PSMTXRotRad(ry0, 'y', mRot.y);
-        PSMTXConcat(p0->m, ry0, ty0);
-        __MtxCopy(p0->m, ty0);
-    }
-    if (0.0f != mRot.x) {
-        PSMTXRotRad(rx0, 'x', mRot.x);
-        PSMTXConcat(p0->m, rx0, tx0);
-        __MtxCopy(p0->m, tx0);
-    }
+    MakeRot_unk(&m0, mRot);
     PSMTXMultVec(m0.m, &d0, &d0);
     atn::Vector3 rot1(mRot);
     rot1.y += 0.1308997f;
-    atn::Matrix3x4* p1 = &m1;
-    p1->SetIdentity();
-    if (0.0f != rot1.z) {
-        PSMTXRotRad(rz1, 'z', rot1.z);
-        PSMTXConcat(p1->m, rz1, tz1);
-        __MtxCopy(p1->m, tz1);
-    }
-    if (0.0f != rot1.y) {
-        PSMTXRotRad(ry1, 'y', rot1.y);
-        PSMTXConcat(p1->m, ry1, ty1);
-        __MtxCopy(p1->m, ty1);
-    }
-    if (0.0f != rot1.x) {
-        PSMTXRotRad(rx1, 'x', rot1.x);
-        PSMTXConcat(p1->m, rx1, tx1);
-        __MtxCopy(p1->m, tx1);
-    }
+    MakeRot_unk(&m1, rot1);
     PSMTXMultVec(m1.m, &d1, &d1);
     atn::Vector3 rot2(mRot);
     rot2.y += -0.1308997f;
-    atn::Matrix3x4* p2 = &m2;
-    p2->SetIdentity();
-    if (0.0f != rot2.z) {
-        PSMTXRotRad(rz2, 'z', rot2.z);
-        PSMTXConcat(p2->m, rz2, tz2);
-        __MtxCopy(p2->m, tz2);
-    }
-    if (0.0f != rot2.y) {
-        PSMTXRotRad(ry2, 'y', rot2.y);
-        PSMTXConcat(p2->m, ry2, ty2);
-        __MtxCopy(p2->m, ty2);
-    }
-    if (0.0f != rot2.x) {
-        PSMTXRotRad(rx2, 'x', rot2.x);
-        PSMTXConcat(p2->m, rx2, tx2);
-        __MtxCopy(p2->m, tx2);
-    }
+    MakeRot_unk(&m2, rot2);
     PSMTXMultVec(m2.m, &d2, &d2);
     // inferred: d1 and d2 are scaled from d0 (the rotated d1/d2 are lost; as in the original)
-    d0 = d0 * (float)m15BC;
-    d1 = d0 * (float)m15BC;
-    d2 = d0 * (float)m15BC;
+    atn::VecAssign_unk(d0, d0 * (float)m15BC);
+    atn::VecAssign_unk(d1, d0 * (float)m15BC);
+    atn::VecAssign_unk(d2, d0 * (float)m15BC);
     d0.y = 10.0f;
     d1.y = 10.0f;
     d2.y = 10.0f;
