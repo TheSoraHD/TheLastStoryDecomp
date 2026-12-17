@@ -4617,8 +4617,29 @@ static inline bool IsTargetable_unk(CharaTask* chara) {
     return chara->IsFree_unk() && !chara->IsGrappled_unk();
 }
 
-// NONMATCHING: 99.3% - stack slots of the bullet position (front/center/pos) and registers of the other
-// member loops and of the effects
+// inferred: plays an effect on the model of the character (name invented)
+static inline void PlayOn_unk(atn::EfpFile* efp, CharaTask* chara) {
+    atn::Vector3 pos;
+    atn::Vector3 rot(0.0f, 0.0f, 0.0f);
+    pos.Set_unk(0.0f, 0.0f, 0.0f);
+    EffectColor_unk color(1.0f, 1.0f, 1.0f, 1.0f);
+    lbl_8087F3C0->fn_8023A8B4(efp, chara->GetModel_unk(), 0, pos, rot, color, -1, -1, 1, 1.0f);
+}
+
+// inferred: plays an effect at the place of the character (name invented)
+static inline void PlayAt_unk(atn::EfpFile* efp, CharaTask* chara, float scale) {
+    lbl_8087F3C0->fn_8023A8B4(efp, 0, 0, chara->mPos, chara->mRot, EffectColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, scale);
+}
+
+// inferred: unit vector the character looks at (name invented)
+static inline atn::Vector3 FrontDir_unk(const CharaTask* chara) {
+    Mtx m;
+    atn::Vector3 front(0.0f, 0.0f, 1.0f);
+    PSMTXRotRad(m, 'y', chara->mRot.y);
+    PSMTXMultVec(m, &front, &front);
+    return front;
+}
+
 // inferred: the skill m18 on the members of the team (m10, m14): m1C 0 its damage, 1 as a bullet in front of
 // each, 2 its effects; without the hit the skill effects are stopped. Without the team, m1C 2 plays the
 // battle effect on the character m10/m14
@@ -4641,11 +4662,7 @@ void GameEventScript::fn_803A4A7C(ScriptResult_unk& result, const ScriptCmd_unk*
                             fn_8003EA3C(&damage, hit, member, member, 0, &lbl_807C6B90, 0, 0);
                         } else if (args->m1C == 1 && lbl_8087F048 != 0) {
                             lbl_8087F048->m3E39C = 1;
-                            Mtx m;
-                            atn::Vector3 front(0.0f, 0.0f, 1.0f);
-                            PSMTXRotRad(m, 'y', member->mRot.y);
-                            PSMTXMultVec(m, &front, &front);
-                            atn::Vector3 pos = member->fn_801781B0() + front;
+                            atn::Vector3 pos = member->fn_801781B0() + FrontDir_unk(member);
                             BattleTask* battle = lbl_8087F048;
                             battle->fn_800FAB80(member, hit, battle->fn_800F8548(), &pos, &member->mRot, 0, 30, -1, -1,
                                         0.0f, 1.0f);
@@ -4654,8 +4671,9 @@ void GameEventScript::fn_803A4A7C(ScriptResult_unk& result, const ScriptCmd_unk*
                     }
                 }
             } else {
+                int i;
                 CharaTask** members = team->mMembers;
-                for (int i = 0; i < team->mNumMembers; members++, i++) {
+                for (i = 0; i < team->mNumMembers; members++, i++) {
                     CharaTask* member = (CharaTask*)*members;
                     if (IsTargetable_unk(member) && lbl_8087F9E8 != 0) {
                         lbl_8087F9E8->fn_8059C2A8(member, 0);
@@ -4663,28 +4681,31 @@ void GameEventScript::fn_803A4A7C(ScriptResult_unk& result, const ScriptCmd_unk*
                 }
             }
         } else {
-            atn::EfpFile* battleEfp = fn_800EFBC4(args->m18);
+            atn::EfpFile* efp = fn_800EFBC4(args->m18);
+            CharaTask** list;
             atn::EfpFile* skillEfp = fn_800EFC64(args->m18);
             atn::EfpFile* charaEfp = fn_800EFDA0(args->m18);
-            if (battleEfp != 0 || skillEfp != 0 || charaEfp != 0) {
-                CharaTask** members = team->mMembers;
-                for (int i = 0; i < team->mNumMembers; members++, i++) {
-                    CharaTask* member = (CharaTask*)*members;
+            if (efp != 0 || skillEfp != 0 || charaEfp != 0) {
+                int i;
+                list = team->mMembers;
+                for (i = 0; i < team->mNumMembers; list++, i++) {
+                    CharaTask* member = (CharaTask*)*list;
                     fn_80232B7C(member, 9997);
-                    if (battleEfp != 0) {
-                        lbl_8087F3C0->fn_8023A8B4(battleEfp, member->GetModel_unk(), 0, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(0.0f, 0.0f, 0.0f), EffectColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
+                    if (efp != 0) {
+                        PlayOn_unk(efp, member);
                     }
                     if (skillEfp != 0) {
-                        lbl_8087F3C0->fn_8023A8B4(skillEfp, member->GetModel_unk(), 0, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(0.0f, 0.0f, 0.0f), EffectColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
+                        PlayOn_unk(skillEfp, member);
                     }
                     if (charaEfp != 0) {
                         float scale = member->vf90();
-                        lbl_8087F3C0->fn_8023A8B4(charaEfp, 0, 0, member->mPos, member->mRot, EffectColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, scale);
+                        PlayAt_unk(charaEfp, member, scale);
                     }
                 }
             } else {
+                int i;
                 CharaTask** members = team->mMembers;
-                for (int i = 0; i < team->mNumMembers; members++, i++) {
+                for (i = 0; i < team->mNumMembers; members++, i++) {
                     lbl_8087F3C0->fn_80239DAC(*members, 9997, 1);
                 }
             }
@@ -4695,7 +4716,7 @@ void GameEventScript::fn_803A4A7C(ScriptResult_unk& result, const ScriptCmd_unk*
             atn::EfpFile* efp = fn_800EFBC4(args->m18);
             if (efp != 0) {
                 fn_80232B7C(chara, 999);
-                lbl_8087F3C0->fn_8023A8B4(efp, chara->GetModel_unk(), 0, atn::Vector3(0.0f, 0.0f, 0.0f), atn::Vector3(0.0f, 0.0f, 0.0f), EffectColor_unk(1.0f, 1.0f, 1.0f, 1.0f), -1, -1, 1, 1.0f);
+                PlayOn_unk(efp, chara);
             } else {
                 lbl_8087F3C0->fn_80239DAC(chara, 999, 1);
             }
