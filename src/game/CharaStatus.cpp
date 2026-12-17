@@ -331,7 +331,8 @@ inline bool TestBit_unk(const unsigned int* bits, int bit) {
     return (bits[bit / 32] & mask) == mask;
 }
 inline void SetBit_unk(unsigned int* bits, int bit) {
-    bits[bit / 32] |= 1 << (bit % 32);
+    unsigned int old = bits[bit / 32];
+    bits[bit / 32] = old | (1u << (bit % 32));
 }
 
 // inferred: counterpart of fn_80134674 (never emitted on its own); name invented
@@ -340,7 +341,8 @@ inline void CharaStatus::ClearBit_unk(int bit) {
         return;
     }
     if (TestBit_unk(m1A8.mBits, bit)) {
-        m1A8.mBits[bit / 32] &= ~(1 << (bit % 32));
+        unsigned int old = m1A8.mBits[bit / 32];
+        m1A8.mBits[bit / 32] = old & ~(1u << (bit % 32));
     }
 }
 
@@ -1387,7 +1389,8 @@ int CharaStatus::fn_801334CC(int level) {
         return 0;
     }
     level = level > 69 ? 69 : level;
-    return (int)(50.0f * (float)pow((float)level, 2.0));
+    int need = (int)(50.0f * (float)pow((float)level, 2.0));
+    return need;
 }
 
 // inferred: fixed levels for some kinds of character (0x80737288); names invented
@@ -1447,8 +1450,6 @@ struct StatusSim_unk {
     float m138;
 };
 
-// NONMATCHING: 99.9% - only the stack slot of the int conversions in the inlined fn_801334CC differs: the
-// original reuses the slot of the experience bonus (16 bytes less of frame).
 int CharaStatus::fn_8013354C(int exp, LevelUpResult_unk* result) {
     int level = mParamA.m78;
     if (level >= 99) {
@@ -1781,8 +1782,6 @@ void CharaStatus::fn_8013459C() {
     }
 }
 
-// NONMATCHING: 98.1% - registers only (the original keeps the constant 1 in r4 and the word
-// index in r7). Tried: mask/word locals, test and set written in place, helpers with a mask local.
 void CharaStatus::fn_80134674(int bit) {
     if ((unsigned int)bit > 127) {
         return;
