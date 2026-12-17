@@ -118,24 +118,26 @@ void EnvSeManager::vf10() {
     fn_8035ECCC();
 }
 
-// NONMATCHING: 99.61% - register allocation of the loop (the offset and `current` take swapped
-// non-volatile registers)
+// inferred: draws the name of the area (names of the two helpers invented)
+static inline void DrawName_unk(const EnvSeArea_unk& area, bool current) {
+    atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(area.mMtx.GetTrans_unk());
+    if (0.0f < screen.z && screen.z < 1.0f) {
+        char text[0x100];
+        sprintf(text, "Area[%d] %s\0", area.mId, area.mData.mName);
+        lbl_8087EEB0->fn_800616C0(screen.x, screen.y, 0.0f, 12.0f, 12.0f, text,
+                                  current ? 0xFFFFFFFF : 0xFF7F7F7F, 0.0f, 1, 1, 0);
+    }
+}
+// inferred: draws the box and the name of the area (`id`: current area)
+static inline void DrawArea_unk(const EnvSeArea_unk& area, int id) {
+    bool current = id == area.mId;
+    lbl_8087EEB0->fn_800629F0(lbl_807C7030, area.mSize, 0.0f, current ? 0xFFFF80FF : 0xFF7F407F, &area.mMtx);
+    DrawName_unk(area, current);
+}
 void EnvSeManager::vf14() {
     if (m1A4 > 0) {
-        EnvSeArea_unk* area;
-        bool current;
-        unsigned int i;
-        for (i = 0; i < (unsigned int)mAreas.mSize; i++) {
-            current = mAreas[i].mId == m84;
-            area = &mAreas[i];
-            lbl_8087EEB0->fn_800629F0(lbl_807C7030, area->mSize, 0.0f, current ? 0xFFFF80FF : 0xFF7F407F, &area->mMtx);
-            atn::Vector3 screen = atn::RenderManager::instance_->GetScreenPosition(area->mMtx.GetTrans_unk());
-            if (0.0f < screen.z && screen.z < 1.0f) {
-                char text[0x100];
-                sprintf(text, "Area[%d] %s\0", area->mId, area->mData.mName);
-                lbl_8087EEB0->fn_800616C0(screen.x, screen.y, 0.0f, 12.0f, 12.0f, text,
-                                          current ? 0xFFFFFFFF : 0xFF7F7F7F, 0.0f, 1, 1, 0);
-            }
+        for (unsigned int i = 0; i < (unsigned int)mAreas.mSize; i++) {
+            DrawArea_unk(mAreas[i], m84);
         }
     }
 }

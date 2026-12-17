@@ -181,8 +181,7 @@ inline void RotateRecord_unk(atn::Matrix3x4& self, const atn::Vector3& rot) {
     atn::Matrix3x4* p = &m;
     p->SetIdentity();
     RotateEulerZYX_unk(*p, rot);
-    PSMTXConcat(self.m, p->m, t.m);
-    self = t;
+    PSMTXConcat(self.m, p->m, t.m);    self = t;
 }
 
 // inferred: matrix of a record: translation, then rotations z, y, x (weak copy 0x80498354; inlined
@@ -200,8 +199,8 @@ static inline float RandRange_unk(float min, float max) {
 }
 
 
-// NONMATCHING: 99.64% - order of the hoisted stack addresses of mode 2 (the matrix of the last
-// UpdateRecordMatrix_unk is set up first) and of the record address of the count test
+// NONMATCHING: 99.93% - in mode 2 the address of the matrix of the last UpdateRecordMatrix_unk is hoisted first
+// (tried the matrix by reference, one more inline level, the concatenation in an inline)
 // inferred: effects of the records: mode 0 records are started once (with the effect colour and a random
 // scale), mode 1 records are restarted every m8C (+- m90) frames; then the swinging parts are updated
 void MapPartsGimmickLoc::vf10() {
@@ -229,8 +228,8 @@ void MapPartsGimmickLoc::vf10() {
                 effects->fn_8023A02C(&mRecords[i], 0, 8);
             }
             effects->fn_8023A02C(&mRecords[i], 0, 0x40);
-            int count = mRecords[i].m8C;
-            if (count > 0 || mRecords[i].m90 > 0) {
+            if (mRecords[i].m8C > 0 || mRecords[i].m90 > 0) {
+                int count = mRecords[i].m8C;
                 if (mRecords[i].m90 > 0) {
                     count += rand() % (mRecords[i].m90 * 2) - mRecords[i].m90;
                 }
