@@ -48,7 +48,7 @@ def muts(b, t):                  # lista de (descripcion, cuerpo nuevo, ayudante
     def sub(d, m, r, h=''): R.append((d, b[:m.start()] + r + b[m.end():], h))
     for m in re.finditer(r'\.mData\[', b): sub('mData[]->[]', m, '[')
     for m in re.finditer(r'(?<=\w)\[([a-z]\w{0,9})\]', b):
-        sub('[(unsigned int)]', m, '[(unsigned int)%s]' % m.group(1)); sub('[(int)]', m, '[(int)%s]' % m.group(1))
+        sub('[(unsigned int)]', m, '[(unsigned int)%s]' % m.group(1)); sub('[(int)]', m, '[(int)%s]' % m.group(1)); sub('[(unsigned long)]', m, '[(unsigned long)%s]' % m.group(1))
     for m in re.finditer(r'(?<=[a-z0-9])\[([a-z]\w{0,9})\](?=\.)', b): sub('[]->mData[]', m, '.mData[%s]' % m.group(1))
     for g in dict.fromkeys(GL.findall(b)):
         ty = re.search(r'extern[^;\n]*?([\w:]+)\s*\*\s*' + g + r'\s*;', ALLH)
