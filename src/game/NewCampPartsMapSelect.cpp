@@ -815,12 +815,17 @@ void NewCampPartsMapSelect::vf14() {
     }
 }
 
+// inferred: state of the route of a destination (0 without route); name invented. Its only call, in vf20, drops the result as the original (regla 2, D1 de causas2 aprobada 2026-12-18)
+static inline int RouteState_unk(NewCampPartsMapSelect* self, int id) {
+    MapSelectRoute_unk* route = self->FindRoute_unk(id);
+    return route != 0 ? route->m08 : 0;
+}
 // inferred: destination that the camp was opened with (name invented)
 static inline const int& OpenOf_unk(atn::Task* t) {
     return ((NewCampTask*)t)->mOpen.m04;
 }
 
-// NONMATCHING: est 7 - the original keeps the test of the route found (dead): docs/causas2-20261217-parches/
+// inferred: the original looks up the route of the destination and tests it without using the result (dead call, approved 2026-12-18)
 void NewCampPartsMapSelect::vf20() {
     if (m96) {
         for (int i = 0; i < m4C; i++) {
@@ -842,7 +847,7 @@ void NewCampPartsMapSelect::vf20() {
         m19A8 = 0;
         m19B0 = 0;
         if (FindRouteIndex_unk(OpenOf_unk(m48)) > 0) {
-            FindRoute_unk(OpenOf_unk(m48));
+            RouteState_unk(this, OpenOf_unk(m48));
         }
         m19A0 = m19A4;
         SetCursor_unk(this, m19A0);
