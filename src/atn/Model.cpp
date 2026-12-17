@@ -1618,8 +1618,7 @@ struct ModelColor_unk {
 
 // inferred: appends a bone to the fixed array (name invented)
 inline void PushBone_unk(Model* model, PBoneInterface* bone) {
-    new (&model->m388[model->m384]) PBoneInterface*(bone);
-    model->m384++;
+    model->m384.push_back(bone);
 }
 
 // NONMATCHING: 83% - the copy of dir is scheduled before the arguments
@@ -2445,7 +2444,7 @@ void Model::fn_80096218(SimpleVector<unsigned int>* list, void* arg) {
 // inferred: the motion slots are built with the out-of-line constructor of MotionSlot_unk (0x800A03A0).
 // Pending (unit, not this function): the "" of the pool is at 0xA in the original.
 Model::Model(int flags, int motions)
-    : ModelBase(flags), m34C(1), m350(1.0f), m384(0), m3A8(0.0f, 0.0f, 0.0f), m3B4(0.0f), m3B8(0.0f), m3BC(0),
+    : ModelBase(flags), m34C(1), m350(1.0f), m3A8(0.0f, 0.0f, 0.0f), m3B4(0.0f), m3B8(0.0f), m3BC(0),
       m3C0(-1), m3C4(0.0f) {
     m3C8[0] = 0;
     NewNodePoses_unk();
@@ -2469,13 +2468,13 @@ Model::Model(int flags, int motions)
 }
 
 Model::~Model() {
-    for (unsigned int i = 0; i < m384; i++) {
-        delete m388[i];
+    for (unsigned int i = 0; i < m384.mSize; i++) {
+        delete m384.mData[i];
     }
 }
 
 void Model::fn_800973C0(CsvTab* csv) {
-    if (m384 < 8) {
+    if (m384.size() < 8) {
         int type = fn_800DC12C(csv->fn_8005B9CC());
         if (type == 0) {
             PBoneInterface* bone = new ((MemoryTag)6, "", "", 0) PBoneBasic;
@@ -2490,14 +2489,14 @@ void Model::fn_800973C0(CsvTab* csv) {
 }
 
 void Model::fn_80097510() {
-    for (unsigned int i = 0; i < m384; i++) {
-        m388[i]->vf0C();
+    for (unsigned int i = 0; i < m384.mSize; i++) {
+        m384.mData[i]->vf0C();
     }
 }
 
 // inferred: pushes the physics bones in the wind direction (random strength and angle) and updates them
 void Model::fn_8009757C() {
-    for (unsigned int i = 0; i < m384; i++) {
+    for (unsigned int i = 0; i < m384.mSize; i++) {
         if (m3BC > 0) {
             Vector3 dir(m3A8);
             float b;
@@ -2507,9 +2506,9 @@ void Model::fn_8009757C() {
             Mtx rot;
             PSMTXRotRad(rot, 'y', 0.08726646f * ((rand() % 1001) / 1000.0f));
             PSMTXMultVec(rot, &dir, &dir);
-            m388[i]->vf28(dir);
+            m384.mData[i]->vf28(dir);
         }
-        m388[i]->vf10();
+        m384.mData[i]->vf10();
     }
     m3BC--;
 }

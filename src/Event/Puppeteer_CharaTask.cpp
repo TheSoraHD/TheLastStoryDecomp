@@ -680,8 +680,7 @@ inline bool ToBool_unk(unsigned int v) {
 
 // inferred: start of the event: saves in m18 and m24 the state of the character that fn_8000FAE8 gives back
 // (control mode, task and collision flags, node edits, physics bones) and takes the character over
-// NONMATCHING: 96.7% - registers (this in r29 in the original) and the physics bones walked from the
-// address of their count (atn::Model::m384/m388 as one array)
+// NONMATCHING: 98.6% - registers
 void Actor::fn_8000F1EC() {
     if (m18_0 == 1) {
         return;
@@ -717,9 +716,9 @@ void Actor::fn_8000F1EC() {
         m24.m10 = GetChara_unk()->mPos;
         m24.m1C = GetChara_unk()->mRot;
         m24.m28.clear();
-        atn::Model* bones = GetChara_unk()->GetModel_unk();
-        for (int i = 0; i < (int)bones->m384; i++) {
-            m24.m28.push_back(bones->m388[i]->vf24());
+        atn::FixedArray_unk<atn::PBoneInterface*, 8>& bones = GetChara_unk()->GetModel_unk()->m384;
+        for (int i = 0; i < (int)bones.size(); i++) {
+            m24.m28.push_back(bones.mData[(unsigned int)i]->vf24());
         }
         GetChara_unk()->fn_8016E970(8);
         GetChara_unk()->mFlags |= 4;
@@ -789,10 +788,8 @@ inline void SetBool_unk(bool& b, unsigned int on) {
 
 // inferred: end of the event: gives back to the character the state that fn_8000F1EC saved in m18 and m24
 // (flags, control mode, motions, node edits, position, physics bones)
-// NONMATCHING: 92.9% - the original reloads m18 for each saved bit of a character (here it stays in a
-// register), saves r28-r31 one by one (one register more here), walks the physics bones from the address of
-// their count (atn::Model::m384/m388 as one array) and keeps the camera offset (GameCameraOffset_unk) lower in
-// the frame; "z" is placed elsewhere in the string pool
+// NONMATCHING: 98.2% - the original reloads m18 and m13FC where they stay in a register here, and keeps the
+// camera offset (GameCameraOffset_unk) lower in the frame; "z" is placed elsewhere in the string pool
 void Actor::fn_8000FAE8() {
     if (m18_0) {
         switch (m20) {
@@ -861,9 +858,9 @@ void Actor::fn_8000FAE8() {
                 GetChara_unk()->fn_80148B38(0.0f);
             }
             GetChara_unk()->mFlag7 = 1;
-            atn::Model* bones = GetChara_unk()->GetModel_unk();
-            for (int i = 0; i < (int)bones->m384; i++) {
-                bones->m388[i]->vf20(m24.m28[i]);
+            atn::FixedArray_unk<atn::PBoneInterface*, 8>& bones = GetChara_unk()->GetModel_unk()->m384;
+            for (int i = 0; i < (int)bones.size(); i++) {
+                bones.mData[(unsigned int)i]->vf20(m24.m28[i]);
             }
             CharaTask* chara = GetChara_unk();
             if (chara->m13FC != 0) {

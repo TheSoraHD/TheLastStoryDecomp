@@ -25,7 +25,7 @@ Decisiones de `causas-20261216`/`causas-20261217` contestadas por el usuario el 
   **Pendiente de fn_80160170:** la forma natural de la cadena `IsDebugField_unk` (r3/r0 en el original, r0/r5 con
   las inline normales). Unas 60 formas probadas. La misma cadena sigue abierta en `CharaTask::fn_8015F568`: si se
   resuelve alli, traerla aqui y quitar las dos inline.
-- **D3 (`atn::Model::m384/m388` como un solo `FixedArray_unk`):** aprobada, para una sesion nueva. Parche:
-  `docs/causas-20261216-parches/pendiente-atn_Model_unk-m384-FixedArray.patch` (renumera 69 unidades).
+- **D3 (`atn::Model::m384/m388` como un solo `FixedArray_unk`):** aprobada y aplicada el 2026-12-17 en
+  `model-m384`. Notas: `docs/model-m384-20261217.md`.
 
 El port no se ha sincronizado: no cambia la logica y entra en la sincronizacion siguiente.
