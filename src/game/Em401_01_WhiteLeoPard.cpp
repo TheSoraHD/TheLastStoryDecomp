@@ -68,7 +68,10 @@ typedef boost::function<void(atn::Matrix3x4*, const atn::NodeChunk&, const atn::
                         std::allocator<boost::function_base> >
     NodeCallback_unk;
 extern "C" void fn_800F29D0(atn::Model* model, NodeCallback_unk callback);
-extern "C" void fn_8031F2A4(atn::Model* model, boost::function<void(atn::MotionBuffer*, int)> callback);
+// inferred: sets the second node pose callback of a model (also called by game/Em403WarLion.cpp); weak copy, emitted after vf0C
+extern "C" inline void fn_8031F2A4(atn::Model* model, boost::function<void(atn::MotionBuffer*, int)> callback) {
+    model->m35C = callback;
+}
 
 int Em401_01_WhiteLeoPard::vf0C() {
     int result = 1;
@@ -105,11 +108,6 @@ int Em401_01_WhiteLeoPard::vf0C() {
         return 1;
     }
     return 0;
-}
-
-// inferred: sets the second node pose callback of a model (also called by game/Em403WarLion.cpp)
-extern "C" void fn_8031F2A4(atn::Model* model, boost::function<void(atn::MotionBuffer*, int)> callback) {
-    model->m35C = callback;
 }
 
 // inferred: mFlag28 of the leader (accessor; name invented)
@@ -269,12 +267,11 @@ extern "C" double cos(double x);
 extern "C" float PSVECSquareMag(const atn::Vector3* v); // inferred: squared length
 extern "C" atn::RenderConfig* lbl_8087EFA8;
 
-// inferred: GameScene::FindPlace_unk with the array read inside the loop (as in game/Em208Queen.cpp)
+// inferred: GameScene::FindPlace_unk with the array read inside the loop through operator[]
 static inline gs::WarpPoint* FindRoutePlace2_unk(GameScene* table, int id) {
     for (unsigned int i = 0; i < table->m78.size(); i++) {
-        gs::WarpPoint* places = table->m78.mData;
-        if (id == places[i].mId) {
-            return &places[i];
+        if (id == table->m78[i].mId) {
+            return &table->m78[i];
         }
     }
     return 0;
@@ -366,17 +363,26 @@ void Em401_01_WhiteLeoPard::fn_8031FE4C() {
     }
 }
 
-// NONMATCHING: 99.79% - r3/r4/r5 of the inlined FindPlace loops and of the copies of the first vectors
-// (~8 variants of the loop and of the declaration order)
+// inferred: the scene of the game task (name invented)
+static inline GameScene* GetScene_unk() {
+    GameTask* task = lbl_8087F430;
+    return task->m10D8;
+}
+
+// inferred: the zero vector by value (name invented)
+static inline atn::Vector3 Zero_unk() {
+    return lbl_807C7030;
+}
+
 // inferred: moves towards the target (state 4), along the route (state 7) or runs the control (state 6);
 // near the target it attacks (fn_800EB270), far from it it starts the jump (state 6)
 void Em401_01_WhiteLeoPard::fn_803202E0() {
-    GameScene* table = lbl_8087F430->m10D8;
+    GameScene* table = GetScene_unk();
     float speed = 0.0f;
     float rate = 1.0f;
     float dist = 1e16f;
     atn::Vector3 rot(mRot);
-    atn::Vector3 d(lbl_807C7030);
+    atn::Vector3 d(Zero_unk());
     if (mC58.mC4 != 0) {
         d = mC58.mC4->mPos - mPos;
         d.y = 0.0f;
