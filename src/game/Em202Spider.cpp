@@ -227,10 +227,9 @@ inline void PlayModelEffect_unk(Em202Spider* self, int id, atn::EfpFile* efp) {
     lbl_8087F3C0->fn_8023A8B4(efp, &self->mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
 }
 
-// inferred: attack hit of the skill (name invented)
-inline void Em202Spider::Attack_unk(HitInfo_unk* const& skill) {
-    int id = m590;
-    lbl_8087F048->fn_800F8C6C(0, 0, this, skill, id, 0.0f, 30, -1);
+// inferred: melee hit of `self` with the skill (name invented)
+static inline void SkillHit_unk(CharaTask* self, HitInfo_unk* skill, int id) {
+    lbl_8087F048->fn_800F8C6C(0, 0, self, skill, id, 0.0f, 30, -1);
 }
 
 // inferred: back to state 0 (names invented)
@@ -243,12 +242,44 @@ inline void Em202Spider::ResetState_unk() {
     lbl_8087F3C0->fn_80239DAC(this, 200, 0);
 }
 
-// NONMATCHING: 99.23% - stack slots (the original keeps the effect locals and the distance of the target loop
-// below the capsule temporaries), order of the stores of m61C/m620, r4/r5 of id/index in the place lookups
-// and of the skill/id loads; about 20 variants (named locals, components, inline helpers, references)
+// inferred: squared distance (name invented)
+static inline float TargetDistSq_unk(const atn::Vector3& a, const atn::Vector3& b) {
+    atn::Vector3 d = a - b;
+    return PSVECSquareMag(&d);
+}
+// inferred: effect on the model with no offset (name invented)
+static inline void StartEffect_unk(atn::EfpFile* efp, atn::Model* model) {
+    atn::Vector3 pos;
+    atn::Vector3 rot;
+    Color4f_unk color;
+    rot.x = 0.0f;
+    rot.y = 0.0f;
+    rot.z = 0.0f;
+    pos.x = 0.0f;
+    pos.y = 0.0f;
+    pos.z = 0.0f;
+    color.r = 1.0f;
+    color.g = 1.0f;
+    color.b = 1.0f;
+    color.a = 1.0f;
+    atn::EffectManager* mgr = lbl_8087F3C0;
+    mgr->fn_8023A8B4(efp, model, 0, pos, rot, color, -1, -1, 1, 1.0f);
+}
+// inferred: the same lookup with the id read by the inline (name invented)
+static inline gs::WarpPoint* FindRouteKey_unk(const int& key) {
+    GameScene* table = lbl_8087F430->m10D8;
+    int id = key;
+    for (unsigned int i = 0; i < table->m78.size(); i++) {
+        gs::WarpPoint* places = table->m78.mData;
+        if (id == places[i].mId) {
+            return &places[i];
+        }
+    }
+    return 0;
+}
+
 void Em202Spider::vf10() {
     atn::Vector3 pos;
-    atn::Vector3 top;
     mC58.mC8 = (int)mC58.mC4; // inferred: previous target (mC8 is an int in the shared header)
     if (m58C == 6 || m58C == 9) {
         m1454 = 0;
@@ -258,8 +289,7 @@ void Em202Spider::vf10() {
         CharaTask* target = 0;
         for (CharaTask* c = lbl_8087F8A0->mHead; c != 0; c = NextChara_unk(c)) {
             if (c->CanAct_unk()) {
-                atn::Vector3 d = c->mPos - mPos;
-                float dist = PSVECSquareMag(&d);
+                float dist = TargetDistSq_unk(c->mPos, mPos);
                 if (dist < best) {
                     best = dist;
                     target = c;
@@ -279,21 +309,7 @@ void Em202Spider::vf10() {
         if (m154C != 0) {
             m154C = 0;
             fn_80232B7C(this, 1000);
-            atn::Vector3 pos;
-            atn::Vector3 rot;
-            Color4f_unk color;
-            rot.x = 0.0f;
-            rot.y = 0.0f;
-            rot.z = 0.0f;
-            pos.x = 0.0f;
-            pos.y = 0.0f;
-            pos.z = 0.0f;
-            color.r = 1.0f;
-            color.g = 1.0f;
-            color.b = 1.0f;
-            color.a = 1.0f;
-            atn::EffectManager* mgr = lbl_8087F3C0;
-            mgr->fn_8023A8B4(&m1550, &mMotion, 0, pos, rot, color, -1, -1, 1, 1.0f);
+            StartEffect_unk(&m1550, &mMotion);
         }
         if (m55C == 2) {
             fn_8016E970(3);
@@ -306,7 +322,7 @@ void Em202Spider::vf10() {
             } else {
                 float f = mMotion.mTracks[0].m08;
                 if (f >= 17.0f && f <= 22.0f) {
-                    Attack_unk(m1508);
+                    SkillHit_unk(this, m1508, m590);
                 }
             }
             break;
@@ -318,7 +334,7 @@ void Em202Spider::vf10() {
             } else {
                 float f = mMotion.mTracks[0].m08;
                 if (f >= 18.0f && f <= 20.0f) {
-                    Attack_unk(m150C);
+                    SkillHit_unk(this, m150C, m590);
                 }
             }
             break;
@@ -330,7 +346,7 @@ void Em202Spider::vf10() {
             } else {
                 float f = mMotion.mTracks[0].m08;
                 if (f >= 12.0f && f <= 17.0f) {
-                    Attack_unk(m1510);
+                    SkillHit_unk(this, m1510, m590);
                 }
             }
             break;
@@ -342,7 +358,7 @@ void Em202Spider::vf10() {
             fn_8027FA7C();
             break;
         case 7: {
-            gs::WarpPoint* place = FindRoutePlace3_unk(m1504);
+            gs::WarpPoint* place = FindRouteKey_unk(m1504);
             if (FlatDistSq_unk(mPos, place->mPos) < 100.0f) {
                 m151C = 0;
                 fn_80281924(m14EC);
@@ -352,7 +368,7 @@ void Em202Spider::vf10() {
             break;
         }
         case 8: {
-            gs::WarpPoint* place = FindRoutePlace3_unk(m1504);
+            gs::WarpPoint* place = FindRouteKey_unk(m1504);
             if (FlatDistSq_unk(mPos, place->mPos) < 100.0f) {
                 if (m14F0 < 2) {
                     m1504 = m14F4[m14F0];
@@ -417,16 +433,17 @@ void Em202Spider::vf10() {
     m5B0 = m14E0;
     fn_8014C540();
     fn_80145334();
-    pos = mPos;
+    atn::Vector3& feet = pos;
+    feet = mPos;
     pos.y -= 7.0f;
     if (m58C == 5) {
         atn::Vector3 off = FrontDir_unk(this) * 20.0f;
         pos += off;
         m620 = m5B0;
-        m614 = pos;
+        m614 = feet;
         m614.y += m620;
     }
-    top = pos;
+    atn::Vector3 top = pos;
     top.y = mPos.y + m5B0;
     mColli.m3C = pos;
     mColli.m48 = top;
