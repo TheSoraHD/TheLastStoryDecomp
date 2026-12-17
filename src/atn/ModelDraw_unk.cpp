@@ -267,7 +267,7 @@ void fn_8009C84C(Material_unk* mat);
 void fn_8009CC28(DrawMesh_unk* mesh, Material_unk* mat, DrawShader_unk* shader, int flag, float dist);
 void fn_8009D1A4(Material_unk* mat);
 void fn_8009D58C(DrawEntry_unk* entry, DrawNode_unk* node, DrawPart_unk* part, int visible);
-void fn_8009DCE0(Material_unk* mat);
+void fn_8009DCE0(const Material_unk* mat);
 void fn_8009DE60(DrawCmd_unk* cmd, float dist);
 void fn_8009E448(DrawEntry_unk* entry, DrawNode_unk* root);
 }
@@ -991,13 +991,15 @@ void fn_8009D58C(DrawEntry_unk* entry, DrawNode_unk* node, DrawPart_unk* part, i
 }
 
 // NONMATCHING: 95.19% - register allocation (loop locals get the highest registers in the original)
-void fn_8009DCE0(Material_unk* mat) {
+void fn_8009DCE0(const Material_unk* mat) {
+    int index;
+    int id;
     DrawShader_unk* shader = (DrawShader_unk*)mat->m08;
     int hint = 0;
-    for (unsigned int i = 0; i < shader->mTextures.mSize; i++) {
+    for (int i = 0; i < shader->mTextures.size(); i++) {
         DrawTexEntry_unk* entry = &shader->mTextures[i];
-        int id = entry->mId;
-        int index = entry->mIndex;
+        id = entry->mId;
+        index = entry->mIndex;
         if (id == 0xB) {
             TexStage_unk* stage;
             for (; hint < mat->m4A && mat->m0C[hint].mId < id; hint++) {
@@ -1008,9 +1010,10 @@ void fn_8009DCE0(Material_unk* mat) {
             } else {
                 stage = entry->mBind;
             }
+            atn::Texture_unk* t;
             void* tex = 0;
             if (stage != 0) {
-                atn::Texture_unk* t = stage->mTexture;
+                t = stage->mTexture;
                 if (t != 0 && TexReady_unk(t)) {
                     tex = stage->mTexture;
                 } else if (shader->mTextures[i].mBind != 0) {

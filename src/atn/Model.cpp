@@ -320,23 +320,22 @@ inline bool HasStage_unk(Material_unk* m, int id) {
 
 // inferred: loads the model, its materials ("material" next to the model, or `node`) and sets the
 // draw priority from the hash of the file name
-// NONMATCHING: 98.8% - registers (this/path in r30/r31 instead of r29/r30), and "material" follows a "" in the pool
 void ModelBase::fn_8008AD4C(const char* path, const char* node) {
     m20C_31_24 = 1;
     mLods[0].mHandle.vf0C(path);
     std::string mat;
     if (node == 0) {
-        mat.assign(path);
+        mat = path;
         mat = fn_8006AD24(mat, std::string("material"));
     } else {
-        mat.assign(node);
+        mat = node;
     }
     if (fn_8006AA20(mat.c_str())) {
         mFC.vf0C(mat.c_str());
     }
     unsigned int lo = fn_800DC6B4(fn_8006B174(std::string(path)).c_str());
     unsigned int hi = fn_800DC6B4(fn_8006B174(std::string(path)).c_str());
-    m98 = 1e-5f * (float)((hi & 0xFF00) | (lo & 0xFF));
+    m98 = 1e-5f * (float)((lo & 0xFF) | (hi & 0xFF00));
 }
 
 const char* ModelBase::fn_8008B130() {
@@ -1982,18 +1981,18 @@ void ModelBase::fn_80093158(ModelLod_unk* lod) {
         if (lod == main) {
             continue;
         }
-        lod->m10.mData[i] = -1;
+        lod->m10[i] = -1;
         Res_unk* mres = GetRes_unk();
         for (int j = 0; j < mres->m44; j++) {
             if (joint->m14 == mres->m48[j]->m14) {
-                lod->m10.mData[i] = j;
+                lod->m10[i] = j;
                 break;
             }
         }
-        if (lod->m10.mData[i] == -1 && lodName.compare(joint->m10) == 0) {
-            lod->m10.mData[i] = root;
+        if (lod->m10[i] == -1 && lodName.compare(joint->m10) == 0) {
+            lod->m10[i] = root;
         }
-        if (lod->m10.mData[i] == -1) {
+        if (lod->m10[i] == -1) {
             char msg[0x100];
             sprintf(msg, "LOD Node '%s' not found in model %s", (const char*)joint->m10, mLods[0].mHandle.fn_80473F18());
             lbl_8087EEB8->fn_800697D8(msg);
