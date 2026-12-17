@@ -21,6 +21,8 @@
 #include "atn/Layer3D.h"
 #include "atn/ColorMatrixParam_unk.h"
 #include "atn/ModelVtx_unk.h"
+#include "atn/Array_unk.h"
+#include "atn/FixedArray.h"
 #include "macros.h"
 
 // inferred: up to four lights sorted by distance (atn/LightUtil_unk.cpp). The two selectors are
@@ -121,15 +123,10 @@ struct DrawDesc_unk {
     unsigned char m024[0x54 - 0x24];
     GXColor m054;
     unsigned char m058[0x80 - 0x58];
-    int m080;              // inferred: number of colour channels
-    DrawChan_unk m084[4];  // inferred: colour channels
-    unsigned char m0E4_pad[0xE4 - 0xE4];
-    int m0E4;              // inferred: number of texture stages
-    unsigned char m0E8[0xEC - 0xE8];
-    int m0EC;              // inferred: number of texture coordinates
-    DrawTexGen_unk** m0F0;
-    unsigned char m0F4[0xF8 - 0xF4];
-    DrawTexMtxSrc_unk** m0F8;
+    atn::FixedArray_unk<DrawChan_unk, 4> mChans;        // 0x080: inferred: colour channels
+    atn::SimpleArray<void*> mTexInfos;                  // 0x0E4: inferred: texture stages (ShaderTexInfo_unk)
+    atn::SimpleArray<DrawTexGen_unk*> mTexGens;         // 0x0EC: inferred: texture coordinates
+    atn::SimpleArray<DrawTexMtxSrc_unk*> mTexMtxs;      // 0x0F4
     int m0FC;              // inferred: number of indirect matrices
     unsigned char m100[0x140 - 0x100];
     DrawIndMtx_unk m140[4];
@@ -140,10 +137,8 @@ struct DrawDesc_unk {
 
 // inferred: shader of a material (ShaderTex_unk of atn/Shader_unk.h)
 struct DrawShader_unk {
-    unsigned int mTexCount;
-    DrawTexEntry_unk* mTex;
-    unsigned int mOrderCount;
-    int* mOrder;
+    atn::SimpleArray<DrawTexEntry_unk> mTextures;
+    atn::SimpleArray<int> mOrder;
     DrawDesc_unk* mDesc;
 };
 
@@ -266,8 +261,8 @@ void fn_8009B93C(DrawEntry_unk* entry);
 void fn_8009B9E8(Material_unk* mat, DrawMesh_unk* mesh, DrawSubMesh_unk* sub, Mtx* mtx, int* cache);
 void fn_8009BB9C(Material_unk* mat, DrawMesh_unk* mesh, Mtx* mtx);
 void fn_8009BF3C(DrawMesh_unk* mesh, Material_unk* mat, atn::Scene* lens, DrawColor_unk* color);
-void fn_8009C508(Material_unk* mat);
-void fn_8009C688(Material_unk* mat);
+void fn_8009C508(const Material_unk* mat);
+void fn_8009C688(const Material_unk* mat);
 void fn_8009C84C(Material_unk* mat);
 void fn_8009CC28(DrawMesh_unk* mesh, Material_unk* mat, DrawShader_unk* shader, int flag, float dist);
 void fn_8009D1A4(Material_unk* mat);
@@ -392,7 +387,7 @@ void fn_8009B9E8(Material_unk* mat, DrawMesh_unk* mesh, DrawSubMesh_unk* sub, Mt
     }
 }
 
-// NONMATCHING: 95.64% - register allocation (the address of the matrix copy gets r31 here, r23 in the
+// NONMATCHING: 98.36% - saved registers (the original keeps the description in the lowest one, r22)
 // original), f29/f30; the projected modes (1-4) come after the mode-0 block as in the original
 void fn_8009BB9C(Material_unk* mat, DrawMesh_unk* mesh, Mtx* mtx) {
     int i;
@@ -400,10 +395,10 @@ void fn_8009BB9C(Material_unk* mat, DrawMesh_unk* mesh, Mtx* mtx) {
     int texMtx = 0x40;
     i = 0;
     DrawDesc_unk* desc = ((DrawShader_unk*)mat->m08)->mDesc;
-    for (; i < desc->m0EC; i++) {
-        src = desc->m0F8[i];
-        DrawTexGen_unk* gen = desc->m0F0[i];
-        TexStage_unk* stage = FindStage_unk(mat, &((DrawShader_unk*)mat->m08)->mTex[((DrawShader_unk*)mat->m08)->mOrder[i]]);
+    for (; i < desc->mTexGens.mSize; i++) {
+        src = desc->mTexMtxs[i];
+        DrawTexGen_unk* gen = desc->mTexGens[i];
+        TexStage_unk* stage = FindStage_unk(mat, &((DrawShader_unk*)mat->m08)->mTextures[((DrawShader_unk*)mat->m08)->mOrder[i]]);
         Mtx uvm;
         UvMtx_unk(uvm, stage->mUv);
         int mode = src->m10;
@@ -570,18 +565,22 @@ void fn_8009BF3C(DrawMesh_unk* mesh, Material_unk* mat, atn::Scene* lens, DrawCo
     lbl_8087EEE0->fn_800761A8();
 }
 
-// NONMATCHING: 90.72% - the original keeps the address of the light set in a saved register (one more saved register)
-void fn_8009C508(Material_unk* mat) {
+// inferred: channel id (name invented)
+static inline int ChanOf_unk(const DrawChan_unk* ch) {
+    return ch->m00;
+}
+
+void fn_8009C508(const Material_unk* mat) {
     DrawDesc_unk* desc = ((DrawShader_unk*)mat->m08)->mDesc;
-    DrawChan_unk* ch = desc->m084;
-    for (int i = 0; i < desc->m080; i++, ch++) {
+    for (int i = 0; i < (int)desc->mChans.mSize; i++) {
+        DrawChan_unk* ch = &desc->mChans[i];
         int attn = 1;
         if (ch->m14 == 0) {
             attn = 0;
         }
         unsigned int mask = 1;
         int enable = 0;
-        if (mat->m4C == -1 || (ch->m00 >= 2 && ch->m00 <= 3)) {
+        if (mat->m4C == -1 || ((unsigned int)(ch->m00 - 2) <= 1)) {
             enable = ch->m04 != 0;
         } else if (mat->m4C == 3) {
             enable = 1;
@@ -593,14 +592,15 @@ void fn_8009C508(Material_unk* mat) {
         }
         if (enable) {
             LightSet_unk lights = LightSet_unk::fn_8007A41C(lbl_8087EEF8);
-            for (int j = 0; j < lights.mCount; j++) {
+            const LightSet_unk& set = lights;
+            for (int j = 0; j < set.mCount; j++) {
                 mask |= 1 << (j + 2);
-                lbl_8087EEE0->fn_8007642C(j + 2, lights.mLight[j]);
+                lbl_8087EEE0->fn_8007642C(j + 2, set.mLight[j]);
             }
         }
         int matSrc;
         int ambSrc;
-        if ((ch->m00 & 1) == 0) {
+        if ((ChanOf_unk(ch) & 1) == 0) {
             matSrc = mat->m4E;
             ambSrc = mat->m50;
         } else {
@@ -611,14 +611,15 @@ void fn_8009C508(Material_unk* mat) {
     }
 }
 
-// NONMATCHING: 92.89% - register allocation of the loop
-void fn_8009C688(Material_unk* mat) {
-    DrawShader_unk* const& shader = (DrawShader_unk*)mat->m08;
+// NONMATCHING: 99.78% - r4/r6 of the entry pointer and the stage count
+void fn_8009C688(const Material_unk* mat) {
+    DrawShader_unk* shader = (DrawShader_unk*)mat->m08;
+    int id;
     int hint = 0;
-    unsigned int n = shader->mTexCount;
-    for (unsigned int i = 0; i < n; i++) {
-        DrawTexEntry_unk* entry = &shader->mTex[i];
-        int id = entry->mId;
+    unsigned int n = shader->mTextures.mSize;
+    for (int i = 0; i < n; i++) {
+        DrawTexEntry_unk* entry = &shader->mTextures[i];
+        id = entry->mId;
         void* tex = 0;
         switch (id) {
         case 0x14:
@@ -632,7 +633,8 @@ void fn_8009C688(Material_unk* mat) {
             break;
         default: {
             TexStage_unk* stage;
-            for (; hint < mat->m4A && mat->m0C[hint].mId < id; hint++) {
+            const Material_unk* m = mat;
+            for (; hint < m->m4A && m->m0C[hint].mId < id; hint++) {
             }
             if (hint < mat->m4A && id == mat->m0C[hint].mId) {
                 stage = &mat->m0C[hint];
@@ -644,8 +646,8 @@ void fn_8009C688(Material_unk* mat) {
                 atn::Texture_unk* t = stage->mTexture;
                 if (t != 0 && TexReady_unk(t)) {
                     tex = stage->mTexture;
-                } else if (shader->mTex[i].mBind != 0) {
-                    tex = shader->mTex[i].mBind->mTexture;
+                } else if (shader->mTextures[i].mBind != 0) {
+                    tex = shader->mTextures[i].mBind->mTexture;
                 }
             }
             break;
@@ -657,20 +659,19 @@ void fn_8009C688(Material_unk* mat) {
         if (tex == 0) {
             tex = &lbl_8087EEB0->m10;
         }
-        lbl_8087EEE0->fn_800763C0(shader->mTex[i].mIndex, (atn::Texture*)tex);
+        lbl_8087EEE0->fn_800763C0(shader->mTextures[i].mIndex, (atn::Texture*)tex);
     }
 }
 
 static inline const float& MaxRef_unk(const float& a, const float& b) { return a < b ? b : a; }
 
-// NONMATCHING: 95.12% - register allocation and scheduling of the scale loop
+// NONMATCHING: 99.76% - r8/r10 of the index and the offset of the inlined stage search
 void fn_8009C84C(Material_unk* mat) {
-    DrawShader_unk* shader = (DrawShader_unk*)mat->m08;
+    DrawShader_unk* shader = GetShader_unk(mat);
     DrawDesc_unk* desc = shader->mDesc;
-    DrawIndMtx_unk* ind = desc->m140;
-    for (int i = 0; i < desc->m0FC; i++, ind++) {
-        DrawIndMtx_unk im = *ind;
-        TexStage_unk* stage = FindStage_unk(mat, &((DrawShader_unk*)mat->m08)->mTex[shader->mOrder[im.m00]]);
+    for (int i = 0; i < desc->m0FC; i++) {
+        DrawIndMtx_unk im = desc->m140[i];
+        TexStage_unk* stage = FindStage_unk(mat, &((DrawShader_unk*)mat->m08)->mTextures[shader->mOrder[im.m00]]);
         Mtx uvm;
         UvMtx_unk(uvm, stage->mIndUv);
         float m[2][3];
@@ -693,12 +694,11 @@ void fn_8009C84C(Material_unk* mat) {
             }
             if (mx >= 1.0f || mx < -1.0f) {
                 again = 1;
-                m[0][0] *= 0.5f;
-                m[0][1] *= 0.5f;
-                m[0][2] *= 0.5f;
-                m[1][0] *= 0.5f;
-                m[1][1] *= 0.5f;
-                m[1][2] *= 0.5f;
+                for (int r = 0; r < 2; r++) {
+                    for (int c = 0; c < 3; c++) {
+                        m[r][c] *= 0.5f;
+                    }
+                }
                 if (first == 0) {
                     scale++;
                 }
@@ -820,7 +820,7 @@ void fn_8009D1A4(Material_unk* mat) {
     TexStage_unk* stage;
     atn::Texture_unk* t;
     int width = 0;
-    for (int i = 0; i < ((DrawShader_unk*)mat->m08)->mDesc->m0E4; i++) {
+    for (int i = 0; i < ((DrawShader_unk*)mat->m08)->mDesc->mTexInfos.mSize; i++) {
         stage = &mat->m0C[i];
         if (stage->mId == 0) {
             t = stage->mTexture;
@@ -994,8 +994,8 @@ void fn_8009D58C(DrawEntry_unk* entry, DrawNode_unk* node, DrawPart_unk* part, i
 void fn_8009DCE0(Material_unk* mat) {
     DrawShader_unk* shader = (DrawShader_unk*)mat->m08;
     int hint = 0;
-    for (unsigned int i = 0; i < shader->mTexCount; i++) {
-        DrawTexEntry_unk* entry = &shader->mTex[i];
+    for (unsigned int i = 0; i < shader->mTextures.mSize; i++) {
+        DrawTexEntry_unk* entry = &shader->mTextures[i];
         int id = entry->mId;
         int index = entry->mIndex;
         if (id == 0xB) {
@@ -1013,8 +1013,8 @@ void fn_8009DCE0(Material_unk* mat) {
                 atn::Texture_unk* t = stage->mTexture;
                 if (t != 0 && TexReady_unk(t)) {
                     tex = stage->mTexture;
-                } else if (shader->mTex[i].mBind != 0) {
-                    tex = shader->mTex[i].mBind->mTexture;
+                } else if (shader->mTextures[i].mBind != 0) {
+                    tex = shader->mTextures[i].mBind->mTexture;
                 }
             }
             if (id == 0xB && lbl_8087EFA8->m028 != 0) {
