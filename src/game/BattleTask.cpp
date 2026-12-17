@@ -907,6 +907,7 @@ inline BattleShots_unk::iterator& BattleShots_unk::iterator::operator++() {
 inline bool BattleShots_unk::iterator::operator!=(iterator o) const {
     return mIndex != o.mIndex;
 }
+// inferred: drops the oldest record of the debug ring, and its size (names invented)
 static inline void PopShot_unk(BattleShots_unk& shots) {
     shots.mHead = (shots.mHead + 1) & 31;
     shots.mCount--;
@@ -2276,8 +2277,7 @@ inline bool IsSoftBullet_unk(const HitInfo_unk* data) {
 // reaches (fn_800FBE70, fn_800FCD24), sends a hit message to the gimmicks in range, plays the hit effects
 // (fn_800FB1BC), raises the gauge for a player and records the test when the debug ring is enabled. Returns
 // whether a character was hit. Called by game/Bullet.
-// NONMATCHING: 96.9% - float registers of the scale, range and distance; the original clears x/y of the record
-// vectors first (a constructor) and reaches the ring through its address; .sdata2 pool
+// NONMATCHING: 99.9% - only f29/f30/f31 of the scale, the range and the distance (the distance is f31)
 int BattleTask::fn_800FAB80(CharaTask* attacker, HitInfo_unk* data, int id, const atn::Vector3* pos,
                            const atn::Vector3* rot, int any, int time, int, int type, float f1, float f2) {
     m38A5C.fn_800E2A24();
@@ -2395,10 +2395,7 @@ extern "C" SkillEffect* fn_8059B66C(void* mgr, HitInfo_unk* skill, CharaTask* us
                                     const atn::Vector3* pos, const atn::Vector3* rot,
                                     boost::function<void(SkillEffect*)> callback, float rate);
 
-// inferred: effects of a hit of `chara` with `data` at `pos`: the skill effect lit by the map, its sound, the
-// sub skill (the data itself when `self`, else the bullet data->m6C) unless `flags` has 0x20000000, and event
-// 15 to the character listeners. Called by game/Bullet, game/DamageCalc_unk and others.
-// NONMATCHING: 98.3% - stack slots of the sphere and the light swapped, registers of the listener loop, .sdata2 pool
+// inferred: calls the listeners of the event `id` (as game/Bullet.cpp; name invented)
 static inline void NotifyListeners_unk(CharaListeners_unk* listeners, int id, CharaTask* chara, void* arg) {
     if (listeners->mEnabled != 0) {
         for (int i = 0; i < (int)listeners->mList.size(); i++) {
@@ -2409,6 +2406,10 @@ static inline void NotifyListeners_unk(CharaListeners_unk* listeners, int id, Ch
         }
     }
 }
+
+// inferred: effects of a hit of `chara` with `data` at `pos`: the skill effect lit by the map, its sound, the
+// sub skill (the data itself when `self`, else the bullet data->m6C) unless `flags` has 0x20000000, and event
+// 15 to the character listeners. Called by game/Bullet, game/DamageCalc_unk and others.
 void BattleTask::fn_800FB1BC(CharaTask* chara, HitInfo_unk* data, const atn::Vector3* pos,
                             const atn::Vector3* rot, unsigned int flags, int self, float scale) {
     if (data == 0) {
@@ -2802,8 +2803,6 @@ static inline atn::Vector3 HitFront_unk(const float& yaw) {
 // against `chara`, raised by the critical and combo states and the count of the control, lowered by some states
 // of `chara`, or the fixed level of the hit; push away from `attacker`, scaled by GameConfig::mForceRatio with a
 // minimum for the characters with mFlag10) go through fn_800FDF14. called by CharaTask
-// NONMATCHING: 99.8% - stack slots: in the original `n` and the matrix of the else branch are below the other
-// locals, and 0x30 bytes at 0xD8 are not used
 void BattleTask::fn_800FC410(CharaTask* attacker, CharaTask* chara, int index, HitInfo_unk* hit, int id,
                             int frames) {
     m38A5C.fn_800E2A24();
@@ -2909,7 +2908,6 @@ void BattleTask::fn_800FC410(CharaTask* attacker, CharaTask* chara, int index, H
 // from `pos` scaled by the level of the bullet against `chara`; no push for the bullet 0x139 of a character with
 // mFlag31) go through fn_800FDF14 and are copied to `out`. In multiplayer a guarding character takes the bullets
 // 0x131 and 0x142 as a "guard" popup. C name
-// NONMATCHING: 98.5% - stack slots of the locals (as in fn_800FC410), copy of the record pairs
 void BattleTask::fn_800FCD24(CharaTask* attacker, CharaTask* chara, int index, HitInfo_unk* data, int id,
                             const atn::Vector3* pos, int time, BattleCalcParam_unk* out, float, float rate) {
     if (lbl_8087F610 != 0 && (chara->mStatus.m14 & 1u) == 1 && data != 0 && (data->mId == 0x142 || data->mId == 0x131)) {
@@ -2979,7 +2977,6 @@ void BattleTask::fn_800FCD24(CharaTask* attacker, CharaTask* chara, int index, H
 // inferred: hit of `attacker` on `chara` with `data`: fills the attack parameters m38A5C (the point of the hit
 // on the surface of `chara`, toward the attacker or else along the facing of `chara`, and the direction) and
 // runs them through fn_800FDF14. Called by CharaTask and Em314Ivy.
-// NONMATCHING: 99.75% - stack slots: `n` and the negated copy are below the other locals in the original
 // inferred: -v component by component (name invented)
 
 int BattleTask::fn_800FD658(CharaTask* attacker, CharaTask* chara, HitInfo_unk* data, int a, int flag,
@@ -3741,7 +3738,7 @@ static inline float HeightOf_unk(const CharaTask* chara) {
 // inferred: aim of `chara` at the nearest hit sphere of the character found ahead by fn_800FFE68 (2 * `range`,
 // full turn): within `range` (on the ground plane with a height limit in multiplayer modes 0/1) and inside the cone
 // `angle` unless mFlagB9 (then the reference point is 24 lower). called by BattleCharaTask
-// NONMATCHING: 97.3% - register allocation (integer and float registers permuted)
+// NONMATCHING: 98.9% - only integer registers (`target` is the lowest saved one in the original)
 int BattleTask::fn_801004FC(BattleTarget_unk* out, CharaTask* chara, const atn::Vector3* rot,
                            float range, float angle) {
     CharaTask* target = fn_800FFE68(chara, rot, 0, 0, 2.0f * range, 6.2831855f);
@@ -3823,7 +3820,7 @@ extern "C" GameUI* lbl_8087F490;
 // inferred: aim of `chara` among the characters near the player (GameUI::m85C): the hit sphere ahead of the facing
 // `rot->y`, within `range` and the cone `angle`, with the smallest distance weighted by the angle (a sphere at the
 // center of `chara` wins at once). called by BattleCharaTask
-// NONMATCHING: 99% - integer registers of the loops (list, counters, target and index permuted)
+// NONMATCHING: 99.75% - only r27/r28 (`other` and the pointer of the outer loop) swapped
 int BattleTask::fn_8010089C(BattleTarget_unk* out, CharaTask* chara, const atn::Vector3* rot,
                            float range, float angle) {
     CharaTask* other;
@@ -6820,7 +6817,6 @@ void BattleTask::fn_8010C00C(CharaTask* chara) {
 // inferred: hate table m391E0: for every character that can act, the value toward each other one not on its side
 // (wounds of the other, nearness within 200, bonus 200 for the other kind of character, the attackers already on
 // a BattleCharaTask and the party member kinds); 1 at least toward the players
-// NONMATCHING: 98.98% - register allocation of the loops (rows, characters and counters permuted)
 void BattleTask::fn_8010C3E4() {
     for (int i = 0; i < mCharaCount; i++) {
         int* row = m391E0[i].m;
