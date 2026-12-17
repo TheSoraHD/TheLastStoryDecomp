@@ -52,15 +52,14 @@ int ControlAppear::vf0C() {
     return 0;
 }
 
-// NONMATCHING: 98.8% - the character, the entry and the result temporary get r5/r3/r4 instead of
-// r4/r5/r3.
 void ControlAppear::vf40() {
     Motion_unk* motion = &mChara->mMotion;
     float frame = motion->mTracks[0].m08;
     float t = frame / motion->fn_80097D7C(0);
     Chara_unk* chara = mChara;
-    Motion_unk::Entry_unk* e = &motion->m21C.mData[chara->m524];
-    chara->mPos = e->mPos + mStart + mOffset * t;
+    Motion_unk::Entry_unk* entries = motion->m21C.mData;
+    Motion_unk::Entry_unk* e = &entries[chara->m524];
+    mChara->mPos = e->mPos + mStart + mOffset * t;
     e->mPos.x = 0.0f;
     e->mPos.y = 0.0f;
     e->mPos.z = 0.0f;
