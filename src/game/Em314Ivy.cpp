@@ -67,8 +67,13 @@ static inline void PushSphere_unk(const CharaTask::Item14_unk& sphere, atn::Simp
 
 Em314Ivy::~Em314Ivy() {}
 
-// NONMATCHING: 98.67% - saved registers (this in r25, the new array of the inlined reserve in r24 in the
-// original)
+// inferred: appends the spheres of one list to another (name invented; register order of vf0C)
+static inline void PushSpheres_unk(atn::SimpleVector<CharaTask::Item14_unk>& from, atn::SimpleVector<CharaTask::Item14_unk>& to) {
+    for (unsigned int i = 0; i < from.mSize; i++) {
+        to.push_back(from.mData[i]);
+    }
+}
+
 // inferred: once loaded, collects the route points where the ivy can appear and keeps its damage spheres
 // apart while it is hidden
 int Em314Ivy::vf0C() {
@@ -100,7 +105,7 @@ int Em314Ivy::vf0C() {
                     break;
                 }
                 if (i == table->mA0.mData[point - 1].fn_803CD958(i - 1)) {
-                    mPoints.push_back(&table->m98.mData[i - 1]);
+                    mPoints.push_back(&table->m98[i - 1]);
                 }
             }
             atn::FixedArray_unk<gs::MovePoint*, 0x20> more;
@@ -110,7 +115,7 @@ int Em314Ivy::vf0C() {
                     if (more.size() >= 0x20) {
                         break;
                     }
-                    gs::MovePoint* p = &table->m98.mData[i - 1];
+                    gs::MovePoint* p = &table->m98[i - 1];
                     bool found = false;
                     for (unsigned int k = 0; k < mPoints.size(); k++) {
                         if (mPoints.mData[k] == p) {
@@ -123,11 +128,11 @@ int Em314Ivy::vf0C() {
                     }
                 }
             }
-            for (unsigned int k = 0; k < more.size(); k++) {
+            for (int k = 0; k < more.size(); k++) {
                 if (mPoints.size() >= 0x20) {
                     break;
                 }
-                mPoints.push_back(more.mData[k]);
+                mPoints.push_back(more[k]);
             }
         }
     }
@@ -140,9 +145,7 @@ int Em314Ivy::vf0C() {
     vfFC();
     if (m624.mSize != 0) {
         m1510.clear();
-        for (unsigned int i = 0; i < m624.mSize; i++) {
-            PushSphere_unk(m624.mData[i], m1510);
-        }
+        PushSpheres_unk(m624, m1510);
         m624.clear();
     }
     return 1;
